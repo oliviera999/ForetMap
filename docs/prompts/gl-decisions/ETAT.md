@@ -37,7 +37,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | `contenu-1` | contenu | 1 | Catalogues du tour : erreurs d'Olu, péripéties, retours, questions de lecture, mots du voyage | 6 | — | fumée | — | forte | fusionné (`393efbb`) |
 | `contenu-2` | contenu | 1 | Pistes de zone, badges, Passeur, textes d'écran, pseudo de la Lettre | 6 | `contenu-1` | fumée | — | moyenne | fusionné (`b124990`) |
 | `contenu-3` | contenu | 1 | Page Histoire : lue par une question, délai annoncé, textes, illustrations | 4 | `contenu-2` | fumée | mig-histoire (ex N+4) | forte, reprise prévue | fusionné (`5d4125a`, après reprise 1) |
-| `contenu-4` | contenu | 1 | Carnet de Sélène et notes du copiste : les données | 3 | `contenu-3` | fumée | mig-copiste-carnet (ex N+6) | forte | en cours (lancé à 16 h 20) |
+| `contenu-4` | contenu | 1 | Carnet de Sélène et notes du copiste : les données | 3 | `contenu-3` | fumée | mig-copiste-carnet (ex N+6) | forte | fusionné (`cc05401`) |
 | `contenu-5` | contenu | 2 | Lexique du voyage, pages servies, vitrine, « +1 » du journal, traces de passage | 7 | `contenu-4`, `ecrans-4`, `ecrans-6` | fumée | mig-pages-servies (remplace N+5 : base neuve et « Mon sac ») | forte | à faire |
 | `contenu-6` | contenu | 2 | Les marges du copiste | 5 | `contenu-5` | fumée | — | forte | à faire |
 | `fin-1` | fin | 3 | Décisions consignées et règles v4 | 5 | tous les lots des vagues 1 et 2 | complet | — | moyenne | à faire |
@@ -49,7 +49,7 @@ Sessions de lot lancées : 10 sur 24. Reprises lancées : 1 sur 8.
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 8 / 13 | — | — | — | — |
+| 1 | 9 / 13 | — | — | — | — |
 | 2 | 0 / 9 | — | — | — | — |
 | 3 | 0 / 2 | — | — | — | — |
 
@@ -59,6 +59,7 @@ Sessions de lot lancées : 10 sur 24. Reprises lancées : 1 sur 8.
 | --- | --- | --- | --- |
 | mig-regles-roles (ex N+8) | `moteur-2` | `393_gl_regles_roles_echanges.sql` | — |
 | mig-histoire (ex N+4) | `contenu-3` | `394_gl_histoire_chapitres.sql` | — |
+| mig-copiste-carnet (ex N+6) | `contenu-4` | `395_gl_copiste_carnet.sql` | — |
 
 ## Mesures de départ du banc
 
@@ -100,6 +101,7 @@ Pièges constatés : un arbre de travail n'a pas de `.env` (lancer par `node -r 
 | 29/11 15 h 25 | `contenu-3` | — | fumée vert | rapport `partielle` (e2e et captures manquants) ; migration `394_gl_histoire_chapitres.sql`, empreinte régénérée après fusion de moteur-2 ; reprise lancée |
 | 29/11 16 h 20 | `contenu-3` | `5d4125a` | fumée vert | migration `394_gl_histoire_chapitres.sql` (> 393), empreinte = 394 ; `npm test` sur base neuve : 4 rouges `remote-media` seulement ; e2e `gl-histoire` 2/2 |
 | 29/11 16 h 30 | vérificateur 3 | `00a120d` | vert | migration 393 appliquée sans erreur, empreinte = 393 ; `npm test` : 4 `remote-media` connus + `tasks-importance` (pollution de base de test, vert sur base neuve) ; `test:ui` : `TaskLogModalOffline` instable sous charge (vert seul) ; banc sans violation ; « corbeau » servi par le corpus (`/api/gl/learning/species/SP0023`, `SP0033`, `SP0044`, `SP0103`, `SP0116`) |
+| 29/11 17 h 05 | `contenu-4` | `cc05401` | fumée vert | migration `395_gl_copiste_carnet.sql` (> 394), empreinte = 395 ; gardes relues en prod (SELECT) : tiennent ; `npm test` : `gl-learning-gating-newtypes` instable depuis la rotation de contenu-3 (3 rouges sur 4 seul) — vérificateur 4 lancé |
 
 ## Prod au lancement
 
@@ -126,6 +128,8 @@ Lu le 29/11 à 11 h 45 (Casablanca), connecteur `foretmap`, lecture seule.
 
 | Heure | Erreur (message exact) | Options lues | Recommandation | Réponse d'Oliv |
 | --- | --- | --- | --- | --- |
+| 29/11 16 h 20 | (pas une erreur) `contenu-3` : en mode « Tenir », le délai après une erreur de contrôle vient de `gameplay.tenir_delai_fiche_secondes` (prod : 0), donc l'heure de `DEC-032` ne s'applique pas | poser 3600 en prod à la vague 1 · laisser 0 (l'écran dit « tout de suite ») | poser 3600 (c'est l'intention de `DEC-032`) | à poser à la clôture de la vague 1 |
+| 29/11 17 h 05 | (pas une erreur) `contenu-4` : le bloc `-- message-boite` en fin de `395` (accent, « Je m'appelle Sélène. », incipit) — « rien à faire » de la fiche : n'y pas toucher, ou seulement l'accent ? | garder le bloc · le retirer avant la fusion de la vague | garder | à poser à la clôture de la vague 1 |
 
 ## À poser en prod (depuis les rapports de lot)
 
@@ -143,6 +147,12 @@ Lu le 29/11 à 11 h 45 (Casablanca), connecteur `foretmap`, lecture seule.
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
 ### À relire
+
+- `contenu-4` : `ep-IV-04` (« un feuillet lu … vous laisse une gemme » — la gemme vient d'une page tenue ; proposé
+  « tenu ») ; incipit `ep-III-05` (« au sud ») ; 41 notes, 4 enveloppes, la lettre ; science : `cop-p1-05` (nains de
+  jardin : trois siècles), `cop-p2-04` (pins après le feu), `cop-p2-05` (« bestioles » pour bactéries), `cop-p3-05`
+  (Hume, Moore) ; `ep-IV-03` à `07`, `ep-VI-04` ; zones de feuillet du jeu classique `zf-p1-02` (« corbeau »),
+  `zf-p1-03`, `zf-p4-05`, `zf-p4-08` ; « ennemi » dans `sort-savane-01` ; deux passages de `docs/reference/gl/`.
 
 - `contenu-3` : les quatre récits et douze questions (`data/gl/histoire/histoire-chapitres.json`, légendes et liste
   `changements`) ; textes d'écran du délai (« … tu pourras réessayer dans 1 heure. », « … à 15 h 42. », titre « Pas
@@ -183,6 +193,9 @@ Lu le 29/11 à 11 h 45 (Casablanca), connecteur `foretmap`, lecture seule.
   la fourmilière » de la taïga tombe sous la toundra dans le texte du chapitre (donnée, hors lot).
 
 ### À faire entre deux vagues
+
+- `contenu-4` : dans l'éditeur, `ep-I-13` et `rep-II-05` inactives, 45 pages du copiste actives ; ne plus réimporter
+  feuillets ni questions de lore depuis les tableurs.
 
 - `contenu-3` : aucune synchronisation (migration 394, gardée : si une garde n'a rien trouvé, recoller le récit depuis le
   JSON) ; ouvrir l'Histoire du plateau 1 avec un élève de démonstration ; ne plus réimporter les chapitres depuis un
