@@ -30,7 +30,6 @@ const SORTS = Object.freeze({
   CORDEE: 'SL045',
 });
 
-const MAX_RELANCES_BOUCLE = 4;
 const MAX_FOUILLES_PAR_EQUIPE = 5;
 const MAX_PAGES_TENUES_PAR_SEANCE = 2;
 const MAX_TENTATIVES_LECTURE = 2;
@@ -387,9 +386,12 @@ async function repondreCase(ctx, equipe, operateur, markerId) {
   return rep.body.correct ? rep.body.tenir || null : null;
 }
 
-/** Traite une arrivée (question, péripétie) pour l'équipe bénéficiaire ; renvoie `relance`. */
+/**
+ * Traite une arrivée (question, péripétie) pour l'équipe bénéficiaire. Une bonne réponse donne
+ * une case de plus (trois sous le voile), jamais un second jet (décisions du 24/11/2026).
+ */
 async function traiterArrivee(ctx, equipe, operateur, arrivee) {
-  if (!arrivee) return false;
+  if (!arrivee) return;
   if (arrivee.peripetie?.id) {
     await appel(ctx, equipe, 'peripetie', operateur, {
       method: 'post',
@@ -401,38 +403,35 @@ async function traiterArrivee(ctx, equipe, operateur, arrivee) {
   if (arrivee.question && arrivee.markerId) {
     const bonus = await repondreCase(ctx, equipe, operateur, arrivee.markerId);
     if (bonus?.arrival) {
-      // La case bonus (+1) peut porter une péripétie ; une question y est traitée au tour suivant.
+      // La case du bonus peut porter une péripétie ; une case question n'y pose pas la sienne
+      // (jamais deux questions de suite : le serveur sert `arrival.question = false`).
       await traiterArrivee(ctx, equipe, operateur, { ...bonus.arrival, question: false });
     }
-    return !!bonus?.bonus?.relance;
   }
-  return false;
 }
 
+/** Un jet par équipe et par tour : une bonne réponse de case ne rend plus le dé. */
 async function jeterEtAvancer(ctx, equipe, operateur) {
-  for (let i = 0; i < MAX_RELANCES_BOUCLE; i += 1) {
-    const jet = await lancerDes(ctx, equipe, operateur);
-    if (!jet) return;
-    const beneficiaire =
-      Number(jet.beneficiaryTeamId) === equipe.id
-        ? equipe
-        : ctx.equipeParId(jet.beneficiaryTeamId) || equipe;
-    const benefOperateur = beneficiaire === equipe ? operateur : ctx.operateurDe(beneficiaire);
-    let arrivee = jet.arrival;
-    if (arrivee?.enSuspens) {
-      // Relance encore possible : la case attend. Le banc ne lance pas Relance, il garde le jet
-      // (la case s'applique, péripétie comprise) — `lib/glArriveeSuspendue.js`.
-      const garde = await appel(ctx, beneficiaire, 'garder', benefOperateur, {
-        method: 'post',
-        path: api(ctx, '/tenir/arrivee/garder'),
-        body: {},
-      });
-      await ctx.verifierInvariants('jet gardé', beneficiaire);
-      arrivee = garde.status === 200 ? garde.body?.arrival || null : null;
-    }
-    const relance = await traiterArrivee(ctx, beneficiaire, benefOperateur, arrivee);
-    if (!relance || beneficiaire !== equipe) return;
+  const jet = await lancerDes(ctx, equipe, operateur);
+  if (!jet) return;
+  const beneficiaire =
+    Number(jet.beneficiaryTeamId) === equipe.id
+      ? equipe
+      : ctx.equipeParId(jet.beneficiaryTeamId) || equipe;
+  const benefOperateur = beneficiaire === equipe ? operateur : ctx.operateurDe(beneficiaire);
+  let arrivee = jet.arrival;
+  if (arrivee?.enSuspens) {
+    // Relance encore possible : la case attend. Le banc ne lance pas Relance, il garde le jet
+    // (la case s'applique, péripétie comprise) — `lib/glArriveeSuspendue.js`.
+    const garde = await appel(ctx, beneficiaire, 'garder', benefOperateur, {
+      method: 'post',
+      path: api(ctx, '/tenir/arrivee/garder'),
+      body: {},
+    });
+    await ctx.verifierInvariants('jet gardé', beneficiaire);
+    arrivee = garde.status === 200 ? garde.body?.arrival || null : null;
   }
+  await traiterArrivee(ctx, beneficiaire, benefOperateur, arrivee);
 }
 
 // ---------------------------------------------------------------------

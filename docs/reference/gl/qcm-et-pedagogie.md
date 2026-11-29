@@ -238,8 +238,10 @@ Autrement dit : le QCM ne garde pas la porte du feuillet, il garde la porte du
 
 ## « Tenir à deux » : la question qui ne punit jamais
 
-Sur une **case question**, la bonne réponse donne **+1 case et on relance** ; une mauvaise réponse
-ne retire rien (« Pas encore… »). En **fouillant** une page, l'équipe répond à la question fixe de
+Sur une **case question**, la bonne réponse donne **une case de plus, trois si l'équipe est sous
+le voile**, et une sonde du plateau (l'équipe touche un dessin et lit « chaud », « tiède » ou
+« froid ») ; elle ne fait plus relancer le dé. Une mauvaise réponse ne retire rien
+(« Pas encore… »). En **fouillant** une page, l'équipe répond à la question fixe de
 la page (puis, si elle a déjà été tentée, à une question du même thème) : juste, la page est
 trouvée ; sinon, elle est révélée (son contour apparaît pour tous) et c'est tout. Pour **tenir** une
 page, l'autre peuple répond à sa question de lecture : on peut réessayer sans limite, mais

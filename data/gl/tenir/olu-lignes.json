@@ -109,7 +109,7 @@
       "id": "olu-14",
       "moment": "question",
       "expression": "joie",
-      "texte": "Juste ! Une case de plus, et on relance. Le savoir fait marcher.",
+      "texte": "Juste ! La caravane avance, et vous pouvez sonder le plateau.",
       "variables": []
     },
     {
@@ -137,7 +137,7 @@
       "id": "olu-18",
       "moment": "question",
       "expression": "neutre",
-      "texte": "Le Gestionnaire a tranché. Je respecte un Gestionnaire qui tranche.",
+      "texte": "La ou le Gestionnaire a tranché. Une équipe qui tranche, j'aime ça.",
       "variables": []
     },
     {

@@ -269,6 +269,26 @@ router.post(
       }
     }
 
+    // Jamais deux questions de suite (décision 37, 24/11/2026) : une case question où le bonus
+    // d'une bonne réponse a posé l'équipe ne pose pas la sienne ce tour — pour personne, prof
+    // compris : c'est une règle du jeu, pas un droit. Un nouveau jet qui y ramène l'équipe la
+    // rouvre (`glTour.caseSansQuestion`).
+    if (isTenirGame(settings, game)) {
+      const glTour = require('../../../lib/glTour');
+      const sansQuestion = await glTour.caseSansQuestion(db, {
+        gameId,
+        roundNumber: Number(game.current_round_number) || 0,
+        teamId,
+        markerId,
+      });
+      if (sansQuestion) {
+        return res.status(409).json({
+          error: glTour.REFUS_REPONDRE.CASE_SANS_QUESTION,
+          code: 'CASE_SANS_QUESTION',
+        });
+      }
+    }
+
     // Anti-farm : présenter la question d'un repère suppose d'y être posé. Sans cette garde,
     // un joueur pouvait re-présenter la même question à volonté (retrigger `every_arrival`) et
     // gonfler le score d'équipe sans se déplacer. Le MJ garde la présentation à distance —

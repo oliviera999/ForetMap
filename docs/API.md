@@ -421,7 +421,14 @@ une autre équipe ni vers une projection ; les payloads privés du journal sont 
 
 Champs et comportements étendus en mode tenir : `POST /dice-roll` → 400 si `count ≠ tenir_des_count`,
 sinon 409 `TENIR_LANCER` (passer par `/tenir/lancer`) ; `POST /turn/next` → 409 `TENIR_TOUR` ;
-`POST /qcm/answer` : aucun score, bonne réponse de case = +1 case et dé réarmé (`relance_bonus`),
+`POST /qcm/answer` : aucun score ; bonne réponse de case = une case de plus, trois si l'équipe
+est sous le voile au moment de la réponse, **sans relance** (décisions du 24/11/2026). Réponse :
+`tenir: { bonusCase, bonus: { cases: 1 | 3, sousVoile, relance: false }, target, arrival }` ;
+évènement `relance_bonus` (nom gardé) avec `cases`, `sousVoile`, `relance: false` et, sous le
+voile, `sortDuVoile`. La case d'arrivée du bonus joue, sauf une case question
+(`arrival.question` vaut `false` : jamais deux questions de suite) ; l'effet `relance_case`
+n'est plus écrit. `POST …/markers/:markerId/present-question` → 409 `CASE_SANS_QUESTION` pour
+la case question où ce bonus a posé l'équipe, tant qu'aucun jet ne l'y ramène ;
 retour « Pas encore… », 403 `GL_QCM_TOKEN_CHASSE` pour un jeton de chasse ; `POST /vitality/*`
 (geste exceptionnel du prof) : en gemmes seulement, motif ≥ 3 caractères, |delta| ≤ 3, plafond ;
 `GET /games/:id` :
@@ -785,8 +792,7 @@ Au tableau, rien ne change. En `hybride` et sur `tablette`, les équipes jouent 
 - **Case Souffle (M3)** : `GET …/tenir/tour` → chaque équipe porte `unDe` (« Au prochain tour :
   un seul dé », visible de tous) et `desProchainJet` (1 ou `des_count`) ; `POST …/tenir/lancer`
   tire un dé (serveur) ou attend **une** face (physique, sinon 400) au premier lancer d'un tour
-  qui suit une case Souffle ; la relance d'une question juste se joue à deux dés, une Relance
-  (sort) relance le seul dé. Le payload `dice_roll` porte `unDe: true` ; évènements
+  qui suit une case Souffle ; une Relance (sort) relance le seul dé. Le payload `dice_roll` porte `unDe: true` ; évènements
   `un_de_pose`, `un_de_joue`. Plus d'erreur `TOUR_PASSE`, plus d'effet `tour_passe`. L'arrivée
   (`arrival`) porte `unDe`. L'état ne dure qu'un tour : posé au tour N et non joué au tour
   N + 1, il s'efface à `POST …/tenir/tour/ouvrir` du tour N + 2 ; le tour de pose ne se réécrit

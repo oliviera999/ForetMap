@@ -124,8 +124,35 @@ test('page lue : le titre de la page, jamais son code ; Olu se reprend sans équ
   assert.match(auto.body, /Olu se reprend/);
   const equipe = present('olu_corrige', { correction: 'Le baobab est un arbre.', teamId: 1 });
   assert.equal(equipe.title, 'Olu corrigé');
-  const relance = present('relance_bonus', { relance: false, roundNumber: 1 });
-  assert.match(relance.body, /relance du tour est déjà prise/);
+  // Bonne réponse de case (décisions 17 et 37, 24/11/2026) : une case, trois sous le voile ;
+  // plus jamais de relance. Le journal garde sa tournure, « {équipe} a bien répondu : … ».
+  const uneCase = present('relance_bonus', {
+    cases: 1,
+    sousVoile: false,
+    relance: false,
+    roundNumber: 1,
+  });
+  assert.equal(uneCase.title, 'Bonne réponse');
+  assert.match(uneCase.body, /a bien répondu : une case de plus \(tour 1\)\.$/);
+  assert.ok(!/relance/i.test(uneCase.body));
+  const troisCases = present('relance_bonus', {
+    cases: 3,
+    sousVoile: true,
+    sortDuVoile: false,
+    relance: false,
+  });
+  assert.match(troisCases.body, /a bien répondu : trois cases de plus\.$/);
+  const sortie = present('relance_bonus', {
+    cases: 3,
+    sousVoile: true,
+    sortDuVoile: true,
+    relance: false,
+  });
+  assert.match(sortie.body, /a bien répondu : trois cases de plus : l’équipe sort du voile\.$/);
+  // Une partie d'avant la décision garde son libellé : la bonne réponse y rendait le dé.
+  const ancienne = present('relance_bonus', { cases: 1, relance: true });
+  assert.equal(ancienne.title, 'Relance');
+  assert.match(ancienne.body, /\+1 case et une relance/);
   const effet = present('spell_effect', { spellName: 'Progression', type: 'move_delta', delta: 1 });
   assert.match(effet.body, /Progression.*le pion avance d’une case/);
 });

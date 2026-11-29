@@ -317,8 +317,11 @@ les dés physiques d'un clic. Les **absences** du jour retirent un élève du po
 carnet personnel du tour. Le **retrait** (conduite) se décide élève par élève : il joue, fouille et
 lit, mais ne verse pas au pot et ne voit pas le Marché, jusqu'à la levée ; le motif reste pour vous.
 
-**Depuis la simulation du 7 novembre 2026.** Une bonne réponse de case donne **une seule relance
-par équipe et par tour** ; les suivantes donnent +1 case sans relance. **Progression** et
+**Depuis le 24 novembre 2026.** Une bonne réponse de case fait avancer l'équipe d'**une case, de
+trois si elle est sous le voile**, et lui donne une sonde du plateau ; elle ne fait plus relancer
+le dé. La case où ce bonus la pose joue, sauf une case question : jamais deux questions de suite.
+
+**Depuis la simulation du 7 novembre 2026.** **Progression** et
 **Relance** ne se lancent que juste après le jet de l'équipe (si une autre équipe a joué depuis,
 le sort attend le prochain jet) et Progression avance ou recule du nombre de cases choisi, 2 gemmes
 la case (six cases au plus par lancement), sans appliquer la case d'arrivée. Les cases positives du plateau donnent leur mouvement, sans ressource : seule la case

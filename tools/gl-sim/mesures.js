@@ -48,6 +48,7 @@ function mesurerEnsembleUnifie({
   compteurs,
   rangs,
   rangsParSeance = [],
+  campIndex = null,
 }) {
   // Gestes de chasse utiles : pages trouvées ou réparées, révélations « converties » (zone
   // révélée par une fouille ou la Lanterne puis trouvée), au crédit de l'équipe qui les a faits.
@@ -83,6 +84,21 @@ function mesurerEnsembleUnifie({
   };
   const ecarts = rangsParSeance.map(ecartDe).filter((x) => x != null);
   const ecartAvantSeuil = ecartDe(rangs);
+  // Étalement de la caravane (lot moteur-4 : le bonus d'une question de case ne doit pas le
+  // creuser) : cases entre l'équipe la plus avancée et la dernière, en fin de séance. « Au
+  // camp » : à la fin de la séance où la première équipe y arrive (la dernière séance sinon).
+  const etalement = (liste) => {
+    const xs = liste.map((r) => Number(r.rang)).filter((x) => Number.isFinite(x));
+    return xs.length ? Math.max(...xs) - Math.min(...xs) : null;
+  };
+  const etalements = rangsParSeance.map(etalement).filter((x) => x != null);
+  const seanceDuCamp =
+    campIndex != null
+      ? rangsParSeance.find((liste) => liste.some((r) => Number(r.rang) >= Number(campIndex)))
+      : null;
+  const derniereSeance = rangsParSeance.length ? rangsParSeance[rangsParSeance.length - 1] : null;
+  const ecartAuCamp =
+    seanceDuCamp || derniereSeance ? etalement(seanceDuCamp || derniereSeance) : null;
   return {
     sansFouillePct: compteurs.couplesFouille
       ? pourcent(compteurs.couplesSansFouille, compteurs.couplesFouille)
@@ -100,6 +116,8 @@ function mesurerEnsembleUnifie({
     // séance ; et la valeur juste avant la clôture.
     ecartLicornesGnomes: ecarts.length ? arrondi(moy(ecarts), 2) : null,
     ecartLicornesGnomesAvantSeuil: ecartAvantSeuil != null ? arrondi(ecartAvantSeuil, 2) : null,
+    ecartCasesAuCamp: ecartAuCamp,
+    ecartCasesMoyen: etalements.length ? arrondi(moy(etalements), 2) : null,
   };
 }
 
@@ -243,6 +261,15 @@ async function mesurerBadges(ctx) {
   };
 }
 
+/** Rang du camp (dernière case du chemin) de la partie, ou `null`. */
+async function rangDuCamp(db, gameId) {
+  const row = await db.queryOne(
+    'SELECT COUNT(*) AS n FROM gl_chapter_markers WHERE chapter_id = (SELECT chapter_id FROM gl_games WHERE id = ?)',
+    [gameId],
+  );
+  return Number(row?.n) > 0 ? Number(row.n) - 1 : null;
+}
+
 /**
  * Mesures d'un chapitre (à appeler après la clôture).
  * @param {object} ctx contexte de chapitre
@@ -345,6 +372,7 @@ async function mesurerChapitre(ctx, deroule) {
     compteurs: ctx.compteurs,
     rangs: deroule.rangs || [],
     rangsParSeance: deroule.rangsParSeance || [],
+    campIndex: await rangDuCamp(db, gameId),
   });
   const uneMonnaie = mesurerUneMonnaie({
     gemmes: totaux,
@@ -403,7 +431,13 @@ async function mesurerChapitre(ctx, deroule) {
     peripeties: evts.filter((e) => e.type === 'peripetie').length,
     chapardeur: evts.some((e) => e.type === 'chapardeur'),
     sortsLances: evts.filter((e) => e.type === 'spell_cast').length,
+    // Dés rendus par une bonne réponse de case : 0 depuis le 24/11/2026 (clé gardée pour les
+    // rapports déjà produits). `bonnesReponsesCase` compte les bonus, `bonusSousVoile` ceux de
+    // trois cases.
     relancesCase: evts.filter((e) => e.type === 'relance_bonus' && e.payload.relance === true)
+      .length,
+    bonnesReponsesCase: evts.filter((e) => e.type === 'relance_bonus').length,
+    bonusSousVoile: evts.filter((e) => e.type === 'relance_bonus' && Number(e.payload.cases) === 3)
       .length,
     honneurs,
     honneursDansEvenement: seuil ? seuil.payload?.honneurs != null : null,
