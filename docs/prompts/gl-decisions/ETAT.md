@@ -60,7 +60,27 @@ Sessions de lot lancées : 3 sur 24. Reprises lancées : 0 sur 8.
 
 ## Mesures de départ du banc
 
-(tableau rendu par le sous-agent de la section 3 de `ORCHESTRATION.md`)
+Mesuré le 29/11 sur `886b654` (base `foretmap_depart_sim`, graine 14, 5 exécutions par scénario). Code de sortie 0
+pour les deux scénarios, **0 violation**, 0 erreur 5xx, 0 fuite de bourse. Gemmes, reculs et pages : moyennes des 5
+exécutions ; voile : médiane / moyenne.
+
+| Scénario · classe · plateau | carnet | écart L-G | gemmes sorts/élève | reculs lumière | voile méd/moy % | pages trouvées | attendus (manqués) |
+|---|---|---|---|---|---|---|---|
+| ens.-unifié · moyenne · P1 | 20 % | -0,10 | 0,83 | 0 | 25 / 15 | 7,4 | 10/11 (partGnomes 62,5 ; cible 40–55) |
+| ens.-unifié · moyenne · P2 | 20 % | 0,14 | 0,73 | 0 | 0 / 20 | 6,0 | 8/10 (equipesSousVoile 0, cible 30–45 ; partGnomes 66,7) |
+| ens.-unifié · moyenne · P3 | 20 % | -3,05 | 0,68 | 0,2 | 50 / 50 | 8,6 | 9/10 (partGnomes 70) |
+| ens.-unifié · moyenne · P4 | 20 % | 1,50 | 0,74 | 0 | 25 / 30 | 7,2 | 8/11 (equipesSousVoile 25, cible 50–70 ; partGnomes 66,7 ; doublePlafond 55, cible ≤ 25) |
+| ens.-unifié · difficulté · P1 | 20 % | 2,28 | 0,70 | 0,4 | 50 / 40 | 6,0 | 9/10 (partGnomes 62,5) |
+| ens.-unifié · difficulté · P2 | 0 % | -1,74 | 0,82 | 0 | 25 / 30 | 5,2 | 8/9 (partGnomes 60) |
+| ens.-unifié · difficulté · P3 | 0 % | 0,80 | 0,75 | 0,4 | 75 / 70 | 7,0 | 8/9 (partGnomes 75) |
+| ens.-unifié · difficulté · P4 | 0 % | -0,02 | 0,82 | 0,2 | 75 / 70 | 5,8 | 10/10 |
+| multi-appareils · moyenne · P1 | 20 % | 0,05 | 0,78 | 0,2 | 0 / 20 | 6,8 | 11/12 (equipesSousVoile 0, cible 15–30) |
+
+Attendus déjà manqués au départ (ne sont donc pas des alertes d'un lot) : `partGnomes` hors cible dans 7 groupes sur 8
+d'ensemble-unifié ; voile trop rare en moyenne P2 et P4 et en multi-appareils ; `doublePlafond` en moyenne P4.
+
+Pièges constatés : un arbre de travail n'a pas de `.env` (lancer par `node -r dotenv/config` avec
+`DOTENV_CONFIG_PATH=/home/user/ForetMap/.env`) ; `gl:sim:db` exige que la base existe (`CREATE DATABASE` avant).
 
 ## Journal des fusions
 
