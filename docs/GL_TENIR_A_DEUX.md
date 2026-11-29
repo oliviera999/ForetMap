@@ -97,6 +97,7 @@ chasse initialisées, les Héritages de la classe versés.
 | 373 | ensemble unifié (M1, M19) : **une seule monnaie** — cause `depart` du grand livre ; sorts « Tenir » en `gemmes` ; `gl_tenir_parures.rare`, `gl_player_parures` (garde-robe, reprise des parures déjà achetées) ; conversion des bourses des parties « Tenir » non closes (gemmes = min(8, gemmes + cœurs), journal `gl_tenir_conversion_monnaie`, ligne `migration` au livre) ; réserves de la caravane en gemmes ; pots en collecte qui portaient des cœurs annulés ; repère `gl_tenir_monnaie_unique` (invariant `COEURS_HORS_JEU`) |
 | 396 | question de case (24/11/2026) : textes des cases question de `gl_chapter_markers` (`description`, `effet_mecanique`) — une case, trois sous le voile, la sonde ; gardés par les anciens textes exacts |
 | 397 | la sonde : `gl_game_chasse_empreintes.sonde` (0 = fouille, 1 = sonde) ; les lecteurs de fouilles ne comptent que `sonde = 0` |
+| 398 | la Lumière venue de la Trame : `gl_game_lumiere.trame_total` (ce que les défis de la Trame ont apporté dans la partie, plafonné à `tenir_lumiere_palier` par `ajouterLumiereTx`) |
 
 Le chargeur `npm run gl:import:tenir -- --fichier tous|<nom> [--dry-run] [--forcer] [--strict]`
 (`lib/glTenirImport.js`, données `data/gl/tenir/`, README des clés) reste maître des catalogues ;
@@ -440,7 +441,10 @@ question »). **Plus de fenêtre du plateau en « Tenir »** : `computeMarkerArr
 sienne. **La piste d'un « pas encore »** s'ouvre en feuille (`useGlTenirPiste`, `GLTenirPiste`,
 prop `lectureSeule` de `GLSpeciesDetailModal` et `GLGlossaryPopover`) sur la tablette d'équipe
 et au poste du prof. La ligne d'Olu `olu-pf-comptes`
-est dite par l'écran lui-même (`useGlTenirOlu`, option `ligneDeLEcran`), sans évènement.
+est dite par l'écran lui-même (`useGlTenirOlu`, option `ligneDeLEcran`), sans évènement. La ligne
+`olu-pf-main` (« Un seul écran joue à la fois. ») vient du serveur : évènement `main_prise`, écrit
+par la garde d'équipe à la première main gardée quand un autre écran de l'équipe est connecté
+(`lib/glEquipeEtat.js › direLaPremiereMain`).
 Phases en mots d'élève : `src/gl/constants/tenirPhases.js`. Tests : `tests-ui/gl/glTenirMoment.test.js`,
 `GLTenirEcranEquipe.test.jsx`, e2e `gl-tenir-tablettes`, `gl-tenir-escalier`.
 

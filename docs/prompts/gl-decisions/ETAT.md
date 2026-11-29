@@ -22,7 +22,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | `moteur-2` | moteur | 1 | Les rôles du tour s'échangent | 3 | `moteur-1`, `contenu-1`, `contenu-2` | seuils | mig-regles-roles (ex N+8) | moyenne | fusionné (`eb223ef`) |
 | `moteur-3` | moteur | 1 | Escalier et règles de séance | 5 | `moteur-2`, `contenu-2`, `ecrans-1` | seuils | — | forte | fusionné (`bd7b4ef`, après reprise 3) |
 | `moteur-4` | moteur | 1 | La question de case récompensée et la sonde | 3 | `moteur-3`, `ecrans-2` | seuils | mig-cases-question (ex N+2) ; mig-sonde (ex N+7) | forte | fusionné (`825b0d23c`) |
-| `moteur-5` | moteur | 1 | Trame, Lumière, appareils | 4 | `moteur-4` | seuils | mig-lumiere-trame (ex N+1) | moyenne | en cours (lancé à 22 h 25) |
+| `moteur-5` | moteur | 1 | Trame, Lumière, appareils | 4 | `moteur-4` | seuils | mig-lumiere-trame (ex N+1) | moyenne | fusionné (`0d6efc3e1`) |
 | `ecrans-1` | ecrans | 1 | Portes et surfaces, bilan Team Spirit, onglets des biomes, message d'état | 6 | — | fumée | — | moyenne | fusionné (`920d9de`) |
 | `ecrans-2` | ecrans | 1 | L'erreur d'Olu visible, la question sans sa réponse visible | 4 | `ecrans-1`, `moteur-1` | fumée | — | moyenne | fusionné (`fc3f355`) |
 | `ecrans-3` | ecrans | 1 | Les mascottes sautent de case en case | 5 | `ecrans-2` | fumée | — | moyenne | fusionné (`1af6676`) |
@@ -49,7 +49,7 @@ Sessions de lot lancées : 13 sur 24. Reprises lancées : 3 sur 8.
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 11 / 13 | — | — | — | — |
+| 1 | 12 / 13 | — | — | — | — |
 | 2 | 0 / 9 | — | — | — | — |
 | 3 | 0 / 2 | — | — | — | — |
 
@@ -62,6 +62,7 @@ Sessions de lot lancées : 13 sur 24. Reprises lancées : 3 sur 8.
 | mig-copiste-carnet (ex N+6) | `contenu-4` | `395_gl_copiste_carnet.sql` | — |
 | mig-cases-question (ex N+2) | `moteur-4` | `396_gl_cases_question_sonde_textes.sql` | — |
 | mig-sonde (ex N+7) | `moteur-4` | `397_gl_chasse_empreintes_sonde.sql` | — |
+| mig-lumiere-trame (ex N+1) | `moteur-5` | `398_gl_lumiere_trame_total.sql` | — |
 
 ## Mesures de départ du banc
 
@@ -111,6 +112,7 @@ Pièges constatés : un arbre de travail n'a pas de `.env` (lancer par `node -r 
 | 29/11 21 h 00 | vérificateur 5 | `7cba62c` | vert | `npm test` : seuls les 4 `remote-media` ; `test:ui` 6 952, `test:content` 0 échec, build OK ; banc `ensemble-unifie`, `multi-appareils`, `escalier` sans violation (attendus manqués d'équilibre : `partGnomes`, `equipesSousVoile`, `carnetComplet`, `doublePlafond`, `pagesTenues` en escalier) |
 | 29/11 22 h 20 | `moteur-4` | `825b0d23c` | seuils vert (code 0, 0 violation ; 4 alertes à 5 exécutions, 2 tiennent à 15 : carnet complet 80 % en moyenne P2, reculs de Lumière 0,23 → 0,67 — expliquées par la décision 17, question à Oliv) | migrations 396, 397 (au-dessus de 395) ; empreinte = 397 ; gardes de 396 relues en prod à 22 h 15 : 61 cases à l'ancienne `description` et 61 à l'ancien `effet_mecanique`, la migration s'appliquera ; hors liste : `routes/gl/games/markers.js`, `useGlTenirEquipe.js` ; `npm test` 7 rouges hors G&L ; moteur-5, ecrans-4 et vérificateur 6 lancés |
 | 29/11 22 h 55 | vérificateur 6 | `079a1fe` | vert | `npm test` : 4 rouges connus (3 `remote-media`, « Polices locales des fiches tutoriels ») ; `test:ui` 6 967, `test:content` 0 échec, build OK, miroirs à jour ; banc `ensemble-unifie` 5/5, `multi-appareils` 5/5, `escalier` 3/3 sans violation (attendus manqués = ceux expliqués par moteur-4) |
+| 29/11 23 h 40 | `moteur-5` | `0d6efc3e1` | seuils vert (`ensemble-unifie` identique ; `multi-appareils` dans la variabilité du départ) | migration 398 (au-dessus de 397), empreinte régénérée ; nouveau scénario `trame-equipe` (5/5 verts, Lumière de la Trame plafonnée à 100) ; `gl:sim:db` vide aussi `gl_trame_defis`/`gl_trame_reussites` ; hors liste : `lib/realtime.js`, `lib/glJournalPresentTenir.js` ; `check:bundle` 509,9 inchangé ; vérificateur 7 lancé |
 
 ## Prod au lancement
 
@@ -157,6 +159,8 @@ Lu le 29/11 à 11 h 45 (Casablanca), connecteur `foretmap`, lecture seule.
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
 ### À relire
+
+- `moteur-5` : libellé de journal de `main_prise` (« Plusieurs écrans », non donné par la fiche) ; la ligne d'Olu `olu-pf-main` se dit sur tous les écrans de la classe, y compris celui qui joue.
 
 - `moteur-4` : `olu-18` porte le texte de la fiche mais nomme toujours « la ou le Gestionnaire » ; libellés de `GLTenirSettings.jsx` sur la relance devenus inexacts ; phrase de règle proposée « la case où ce bonus pose l'équipe joue, sauf une case question (jamais deux questions de suite) » ; la sonde n'a ni bouton ni rôle affiché jusqu'à `ecrans-7`.
 
@@ -214,6 +218,8 @@ Lu le 29/11 à 11 h 45 (Casablanca), connecteur `foretmap`, lecture seule.
 
 ### À faire entre deux vagues
 
+- `moteur-5` : rien à écrire (398 au démarrage) ; sur la classe de démonstration : deux écrans pour une équipe (ligne d'Olu de la main) ; un défi « fils de l'adaptation » sur deux comptes (deux ordres, le même après rechargement) ; les parties en cours gardent leur Lumière, le plafond de la Trame y repart de 0.
+
 - `moteur-4` : rien à écrire (396, 397 au démarrage ; `olu-lignes` se resynchronise seul) ; vérifier que `olu-lignes` ne montre aucun écart (109 lignes) et que les 61 cases question disent le nouveau texte.
 
 - `moteur-3` : rien à écrire (`gameplay.tenir_relance` sans ligne en base : défaut éteint) ; catalogues `sorts`,
@@ -257,3 +263,6 @@ Lu le 29/11 à 11 h 45 (Casablanca), connecteur `foretmap`, lecture seule.
 - Hors chantier : le banc relève « corbeau » (feuillet « Comment faire taire un corbeau… ») et une fois « ennemi » dans
   la copie du contenu de prod `data/gl/sim/contenu-prod-2026-11-07.json` : « corbeau » touche la règle « oiseau jamais
   nommé », à revoir côté contenu en prod.
+- Hors lot (signalé par `moteur-5`, non corrigé) : l'étude d'une espèce peut révéler la page apportée par l'oiseau et
+  sert `modeApparition: 'corbeau'` à un élève (le banc l'arrêterait : `MOT_INTERDIT`) ; au plateau 2, il ne reste que 3
+  pages à gagner par un défi.

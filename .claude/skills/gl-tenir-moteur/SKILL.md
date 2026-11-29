@@ -193,6 +193,10 @@ Trois écrans, aucune règle : ils rangent ce que le serveur sert. Rien n'y ouvr
   un cas dans `clesPremiereFois`, une ligne `premiere_fois` dans `olu-lignes.json`.
   Exception : `olu-pf-comptes` n'a aucun évènement — c'est la tablette qui la dit elle-même,
   une fois par onglet (`useGlTenirOlu`, option `ligneDeLEcran`).
+  `olu-pf-main` a le sien, `main_prise`, écrit hors d'une route : la garde d'équipe l'insère à la
+  première main **gardée** quand un autre écran de la même équipe est connecté
+  (`lib/glEquipeEtat.js › direLaPremiereMain`, sockets de la salle par
+  `lib/realtime.js › listGlGameSocketAuths`) ; il n'existe que s'il porte la ligne.
 - **Tout type émis a un libellé** dans `lib/glJournalPresentTenir.js` et figure dans
   `TENIR_EVENT_TYPES` (`tests/gl-journal-tenir-exhaustif.test.js` le vérifie). Le libellé
   respecte les garde-fous (skill `gl-tenir-garde-fous`).

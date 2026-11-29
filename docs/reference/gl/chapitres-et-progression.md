@@ -338,7 +338,7 @@ l'a trouvée ne gagne rien de plus). Les Gnomes réparent les pages pâlies.
   question sur cinq vient d'un biome déjà traversé. Réglages : « Questions de case : difficulté
   maximale par plateau » et « Questions de case d'un biome déjà traversé ».
 - **Lumière** : une jauge commune qui ne descend jamais. Chaque carte Team Spirit gardée ajoute 1,
-  l'erreur d'Olu corrigée ajoute 1, un défi de la Trame réussi en équipe ajoute 10. À 100, le voile
+  l'erreur d'Olu corrigée ajoute 1, un défi de la Trame réussi en équipe ajoute 10 (les défis apportent au plus 100 par chapitre). À 100, le voile
   recule de 5 tout seul et la jauge repart à zéro : plus rien à choisir. Les cartes ne font plus
   avancer les pions.
 
