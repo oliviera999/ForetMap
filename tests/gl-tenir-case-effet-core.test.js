@@ -153,7 +153,7 @@ test('cases positives (M3) : leur mouvement, sans ressource ; brut → plateau ;
       { h: effet.healthDelta, p: effet.powerDelta, n: effet.neutralise, t: effet.tonalite },
       { h: 0, p: 0, n: 'gain', t: 'positif' },
     );
-    assert.equal(formatTenirCaseEffet(effet), 'Une case favorable : on repart, sans gain.');
+    assert.equal(formatTenirCaseEffet(effet), 'Belle rencontre : la caravane repart.');
     const mouvement = resolveTenirCaseEffet(avance, teamType);
     assert.deepEqual({ h: mouvement.healthDelta, m: mouvement.moveDelta }, { h: 0, m: 2 });
     assert.equal(formatTenirCaseEffet(mouvement), 'L’équipe avance de 2 cases.');
@@ -168,7 +168,7 @@ test('cases positives (M3) : leur mouvement, sans ressource ; brut → plateau ;
     { h: brut.healthDelta, n: brut.neutralise, a: brut.applique },
     { h: 0, n: 'gain', a: false },
   );
-  assert.equal(formatTenirCaseEffet(brut), 'Une case favorable : on repart, sans gain.');
+  assert.equal(formatTenirCaseEffet(brut), 'Belle rencontre : la caravane repart.');
   const brutPerte = resolveTenirCaseEffet(perteNeutre, 'gnome', { casesPositives: 'brut' });
   assert.equal(brutPerte.healthDelta, 0);
   const brutMouvement = resolveTenirCaseEffet(avance, 'unicorn', { casesPositives: 'brut' });
@@ -235,7 +235,7 @@ test('sans effet : texte vide ; péripétie annoncée ; jamais de chaîne interd
 test('formatMarkerEffectSummary : calculé en mode tenir, texte d’auteur hors tenir', () => {
   assert.equal(
     formatMarkerEffectSummary(positive, 'gnome', { tenir: true }),
-    'Une case favorable : on repart, sans gain.',
+    'Belle rencontre : la caravane repart.',
   );
   assert.equal(formatMarkerEffectSummary(positive, 'gnome'), '+2 cœurs');
   assert.equal(

@@ -208,7 +208,7 @@ export function formatTenirCaseEffet(effet, options = {}) {
     } else if (effet.neutralise === 'perte') {
       text = 'Le biome éprouve la caravane : rien n’est retiré, on s’abrite puis on repart.';
     } else if (effet.neutralise === 'gain') {
-      text = 'Une case favorable : on repart, sans gain.';
+      text = 'Belle rencontre : la caravane repart.';
     }
   }
   if (options.peripetie) {
