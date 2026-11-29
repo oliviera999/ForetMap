@@ -16,7 +16,7 @@ const TENIR_FLAGS = [
   ['gameplay.tenir_vent', 'Vent de la caravane (dernière équipe +3 à l’ouverture)'],
   ['gameplay.tenir_voile', 'Le voile'],
   ['gameplay.tenir_marche', 'Marché (place, dons, parures)'],
-  ['gameplay.tenir_marche_pendant_tour', 'Marché pendant le tour (tablette / hybride)'],
+  ['gameplay.tenir_marche_pendant_tour', 'Marché pendant le tour (tablettes)'],
   [
     'gameplay.tenir_lecture_pendant_tour',
     'Lire et tenir une page pendant le tour (sinon : en veillée)',
@@ -55,6 +55,34 @@ const TENIR_FLAGS = [
     'Ancien déclenchement des zones feuillets à la traversée',
   ],
 ];
+
+/**
+ * Surfaces proposées (décision 25, « S2 », 23/11) : Tablettes et Tableau. `hybride` reste dans le
+ * moteur pour les anciennes parties : un sélecteur qui la porte l'affiche en option désactivée
+ * (`SurfaceOptions`), sans la proposer.
+ */
+export const TENIR_SURFACE_OPTIONS = Object.freeze([
+  ['tablette', 'Tablettes (les équipes jouent en même temps)'],
+  ['tableau', 'Tableau (une équipe à la fois, le prof porte les gestes)'],
+]);
+
+/** Options d'un sélecteur de surface ; `current` hors liste (ancienne valeur) : désactivée. */
+export function SurfaceOptions({ current }) {
+  return (
+    <>
+      {current === 'hybride' ? (
+        <option value="hybride" disabled>
+          Hybride (ancienne valeur)
+        </option>
+      ) : null}
+      {TENIR_SURFACE_OPTIONS.map(([value, label]) => (
+        <option key={value} value={value}>
+          {label}
+        </option>
+      ))}
+    </>
+  );
+}
 
 const TENIR_NUMBERS = [
   ['gameplay.tenir_des_count', 'Dés du geste Lancer', 1, 5],
@@ -105,7 +133,7 @@ const TENIR_NUMBERS = [
   ['gameplay.tenir_sablier_secondes', 'Sablier au tableau (secondes)', 10, 3600],
   [
     'gameplay.tenir_sablier_phase_secondes',
-    'Sablier du tour, hybride et tablette (secondes, 0 = sans)',
+    'Sablier du tour, tablettes (secondes, 0 = sans)',
     0,
     3600,
   ],
@@ -245,9 +273,7 @@ export function GLTenirSettings({ settings, savingKey, onSaveSetting, onToggle }
           disabled={savingKey === 'gameplay.tenir_surface'}
           onChange={(event) => onSaveSetting('gameplay.tenir_surface', event.target.value)}
         >
-          <option value="tableau">Tableau (une équipe active, sablier)</option>
-          <option value="hybride">Hybride (tablettes d’équipe + tableau)</option>
-          <option value="tablette">Tablette (équipes en parallèle)</option>
+          <SurfaceOptions current={surface} />
         </select>
       </label>
       <label>

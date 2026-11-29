@@ -69,7 +69,7 @@ La v3 applique **l'ensemble unifié** des six audits du 15 novembre : 19 décisi
 - **Page** = un feuillet du corpus mis en jeu dans une **zone** de chasse. États : `endormie`, `revelee`, `trouvee`, `tenue`, `palie`, `reparee` (puis `tenue`).
 - **Bourse** : les **gemmes** (`power_points`), une par élève (§ 8).
 - **Voile** : une position (rang de case) par partie, −1 avant le premier dé gris.
-- **Surface** d'une partie : `tablette` (défaut) ou `tableau`. La surface `hybride` existe encore dans le moteur, mais n'est plus proposée (M12).
+- **Surface** d'une partie : deux surfaces proposées, `tablette` (« Tablettes », défaut) et `tableau` (« Tableau »). La surface `hybride` reste dans le moteur pour les anciennes parties ; les sélecteurs ne la proposent plus et l'affichent « Hybride (ancienne valeur) », désactivée, tant qu'elle n'est pas changée (M12).
 
 ## 3. Le tour
 

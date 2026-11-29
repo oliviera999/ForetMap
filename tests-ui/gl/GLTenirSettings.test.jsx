@@ -50,8 +50,28 @@ describe('GLTenirSettings', () => {
     renderSettings({ onToggle, onSaveSetting });
     fireEvent.click(screen.getByLabelText('Le voile'));
     expect(onToggle).toHaveBeenCalledWith('gameplay.tenir_voile', true);
-    fireEvent.change(screen.getAllByRole('combobox')[0], { target: { value: 'hybride' } });
-    expect(onSaveSetting).toHaveBeenCalledWith('gameplay.tenir_surface', 'hybride');
+    fireEvent.change(screen.getAllByRole('combobox')[0], { target: { value: 'tablette' } });
+    expect(onSaveSetting).toHaveBeenCalledWith('gameplay.tenir_surface', 'tablette');
+  });
+
+  // Décision 25 (« S2 », 23/11) : deux surfaces proposées, Tablettes et Tableau.
+  test('le sélecteur de surface ne propose que tableau et tablette', () => {
+    renderSettings();
+    const options = [...screen.getAllByRole('combobox')[0].querySelectorAll('option')];
+    expect(options.map((o) => o.value).sort()).toEqual(['tableau', 'tablette']);
+    expect(screen.getByText('Tablettes (les équipes jouent en même temps)')).toBeInTheDocument();
+    expect(
+      screen.getByText('Tableau (une équipe à la fois, le prof porte les gestes)'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Hybride/)).toBeNull();
+    expect(screen.getByText('Marché pendant le tour (tablettes)')).toBeInTheDocument();
+  });
+
+  test('réglage à `hybride` → option désactivée affichée', () => {
+    renderSettings({ settings: { 'gameplay.tenir_surface': '"hybride"' } });
+    expect(screen.getAllByRole('combobox')[0].value).toBe('hybride');
+    const ancienne = screen.getByRole('option', { name: 'Hybride (ancienne valeur)' });
+    expect(ancienne.disabled).toBe(true);
   });
 
   test('un nombre est enregistré au blur avec sa valeur entière', () => {
