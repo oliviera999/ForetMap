@@ -294,8 +294,9 @@ Trois repères utiles :
 ## La séance « Tenir à deux »
 
 > Une partie créée avec la mouture active joue en profil **Complet** ; le panneau « Tenir à deux »
-> de la console permet de passer en profil **Court** ou de **revenir aux règles classiques**
-> (profil « aucun ») tant que la partie n'est pas close. Le profil « Prologue » n'existe plus :
+> de la console permet de passer en profil **Court** tant que la partie n'est pas close.
+> « Tenir à deux » est le jeu de G&L : on ne peut plus revenir aux règles classiques (une
+> ancienne partie sans profil joue encore le jeu classique). Le profil « Prologue » n'existe plus :
 > au chapitre 1, **l'escalier** le remplace (voir « Apprendre en jouant », plus bas).
 
 Quand une partie joue la mouture « Tenir à deux », le tour se joue **par phases** depuis l'écran

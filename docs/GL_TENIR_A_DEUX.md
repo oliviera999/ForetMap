@@ -43,8 +43,9 @@ faux, raté, perdu, classement`) : liste unique dans `src/shared/glGardeFousCore
 
 `isTenirGame(settings, game)` = réglage `gameplay.tenir_enabled` **et** `gl_games.tenir_profil`
 non nul (`complet` | `court` ; le profil `prologue` a disparu, l'escalier du chapitre 1 le
-remplace). Une partie créée avec le réglage actif reçoit `complet` ;
-`PUT /tenir/profil` change le profil et pose des surcharges (`tenir_overrides_json`, clés
+remplace). Une partie créée avec le réglage actif reçoit `complet` ; une partie sans profil
+(ancienne partie) joue encore le jeu classique ; on ne peut plus y revenir (`profil: null` refusé,
+décision 16 du 23/11). `PUT /tenir/profil` change le profil et pose des surcharges (`tenir_overrides_json`, clés
 `OVERRIDABLE_KEYS` de `lib/glTenir.js`). Résolution : défauts ← `gl_settings` ← écarts du profil
 ← surcharges ← escalier du chapitre 1 (`resolveTenirSettings`). Surface (`tableau` | `hybride` | `tablette`) et mode de
 dés par surface (`resolveSurface`, `resolveDesMode`). Au passage `draft → live`, le chemin

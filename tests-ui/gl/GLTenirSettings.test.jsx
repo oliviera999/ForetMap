@@ -18,9 +18,8 @@ describe('GLTenirSettings', () => {
   test('rend les interrupteurs, la surface et les plafonds', () => {
     renderSettings();
     expect(screen.getByText(/Tenir à deux \(mouture v2\)/)).toBeInTheDocument();
-    expect(
-      screen.getByText('Mouture « Tenir à deux » active (nouvelles parties)'),
-    ).toBeInTheDocument();
+    // « Tenir à deux » est le seul jeu (décision 16) : la mouture ne se coupe plus d'ici.
+    expect(screen.queryByText(/Mouture « Tenir à deux » active/)).toBeNull();
     expect(screen.getByText('Surface par défaut d’une nouvelle partie')).toBeInTheDocument();
     // Ensemble unifié (M1) : une seule monnaie — le plafond des cœurs a quitté ces réglages.
     expect(screen.queryByText('Cœurs maximum')).toBeNull();
@@ -30,7 +29,7 @@ describe('GLTenirSettings', () => {
   test('reflète les valeurs courantes (booléen, enum entre guillemets, json)', () => {
     renderSettings({
       settings: {
-        'gameplay.tenir_enabled': true,
+        'gameplay.tenir_questions_de_case': true,
         'gameplay.tenir_voile': false,
         'gameplay.tenir_surface': '"tablette"',
         'gameplay.tenir_fouilles_par_tour': 2,
