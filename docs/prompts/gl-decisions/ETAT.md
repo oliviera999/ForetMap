@@ -36,14 +36,14 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | `ecrans-11` | ecrans | 2 | Les moments forts et les sons du tour | 5 | `ecrans-10` | fumée | — | moyenne | à faire |
 | `contenu-1` | contenu | 1 | Catalogues du tour : erreurs d'Olu, péripéties, retours, questions de lecture, mots du voyage | 6 | — | fumée | — | forte | fusionné (`393efbb`) |
 | `contenu-2` | contenu | 1 | Pistes de zone, badges, Passeur, textes d'écran, pseudo de la Lettre | 6 | `contenu-1` | fumée | — | moyenne | fusionné (`b124990`) |
-| `contenu-3` | contenu | 1 | Page Histoire : lue par une question, délai annoncé, textes, illustrations | 4 | `contenu-2` | fumée | mig-histoire (ex N+4) | forte, reprise prévue | fusionné (`5d4125a`, après reprise 1) |
+| `contenu-3` | contenu | 1 | Page Histoire : lue par une question, délai annoncé, textes, illustrations | 4 | `contenu-2` | fumée | mig-histoire (ex N+4) | forte, reprise prévue | fusionné (`5d4125a`) ; reprise 2 en cours (test de gating, lancée à 17 h 35) |
 | `contenu-4` | contenu | 1 | Carnet de Sélène et notes du copiste : les données | 3 | `contenu-3` | fumée | mig-copiste-carnet (ex N+6) | forte | fusionné (`cc05401`) |
 | `contenu-5` | contenu | 2 | Lexique du voyage, pages servies, vitrine, « +1 » du journal, traces de passage | 7 | `contenu-4`, `ecrans-4`, `ecrans-6` | fumée | mig-pages-servies (remplace N+5 : base neuve et « Mon sac ») | forte | à faire |
 | `contenu-6` | contenu | 2 | Les marges du copiste | 5 | `contenu-5` | fumée | — | forte | à faire |
 | `fin-1` | fin | 3 | Décisions consignées et règles v4 | 5 | tous les lots des vagues 1 et 2 | complet | — | moyenne | à faire |
 | `fin-2` | fin | 3 | Docs de référence, docs du prof, skills, vérifications complètes | 4 | `fin-1` | complet | — | forte, reprise prévue | à faire |
 
-Sessions de lot lancées : 10 sur 24. Reprises lancées : 1 sur 8.
+Sessions de lot lancées : 10 sur 24. Reprises lancées : 2 sur 8.
 
 ## Vagues
 
@@ -102,6 +102,7 @@ Pièges constatés : un arbre de travail n'a pas de `.env` (lancer par `node -r 
 | 29/11 16 h 20 | `contenu-3` | `5d4125a` | fumée vert | migration `394_gl_histoire_chapitres.sql` (> 393), empreinte = 394 ; `npm test` sur base neuve : 4 rouges `remote-media` seulement ; e2e `gl-histoire` 2/2 |
 | 29/11 16 h 30 | vérificateur 3 | `00a120d` | vert | migration 393 appliquée sans erreur, empreinte = 393 ; `npm test` : 4 `remote-media` connus + `tasks-importance` (pollution de base de test, vert sur base neuve) ; `test:ui` : `TaskLogModalOffline` instable sous charge (vert seul) ; banc sans violation ; « corbeau » servi par le corpus (`/api/gl/learning/species/SP0023`, `SP0033`, `SP0044`, `SP0103`, `SP0116`) |
 | 29/11 17 h 05 | `contenu-4` | `cc05401` | fumée vert | migration `395_gl_copiste_carnet.sql` (> 394), empreinte = 395 ; gardes relues en prod (SELECT) : tiennent ; `npm test` : `gl-learning-gating-newtypes` instable depuis la rotation de contenu-3 (3 rouges sur 4 seul) — vérificateur 4 lancé |
+| 29/11 17 h 35 | vérificateur 4 | `b667f9a` | **non vert** | migrations 394 et 395 sans erreur, empreinte = 395 ; `test:ui`, `test:content`, build, banc verts ; `tests/gl-learning-gating-newtypes.test.js:112` rouge 5/5 sur base neuve : le test suppose la première question, la rotation de contenu-3 (`a1b8b0309`, `orderGatingLinksForReader`) la mélange — le test est faux, pas la route ; reprise 2 de `contenu-3` ; aucun lot du couloir contenu ne se lance avant réparation |
 
 ## Prod au lancement
 
