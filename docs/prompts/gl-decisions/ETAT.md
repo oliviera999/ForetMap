@@ -18,13 +18,13 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 
 | Lot | Couloir | Vague | Titre | Étapes | Attend | Banc | Migration | Charge | État |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `moteur-1` | moteur | 1 | Moteur du tour | 4 | — | seuils | — | moyenne | en cours (lancé à 11 h 50) |
+| `moteur-1` | moteur | 1 | Moteur du tour | 4 | — | seuils | — | moyenne | fusionné (`a4c1d3b`) |
 | `moteur-2` | moteur | 1 | Les rôles du tour s'échangent | 3 | `moteur-1`, `contenu-1`, `contenu-2` | seuils | mig-regles-roles (ex N+8) | moyenne | à faire |
 | `moteur-3` | moteur | 1 | Escalier et règles de séance | 5 | `moteur-2`, `contenu-2`, `ecrans-1` | seuils | — | forte | à faire |
 | `moteur-4` | moteur | 1 | La question de case récompensée et la sonde | 3 | `moteur-3`, `ecrans-2` | seuils | mig-cases-question (ex N+2) ; mig-sonde (ex N+7) | forte | à faire |
 | `moteur-5` | moteur | 1 | Trame, Lumière, appareils | 4 | `moteur-4` | seuils | mig-lumiere-trame (ex N+1) | moyenne | à faire |
 | `ecrans-1` | ecrans | 1 | Portes et surfaces, bilan Team Spirit, onglets des biomes, message d'état | 6 | — | fumée | — | moyenne | fusionné (`920d9de`) |
-| `ecrans-2` | ecrans | 1 | L'erreur d'Olu visible, la question sans sa réponse visible | 4 | `ecrans-1`, `moteur-1` | fumée | — | moyenne | à faire |
+| `ecrans-2` | ecrans | 1 | L'erreur d'Olu visible, la question sans sa réponse visible | 4 | `ecrans-1`, `moteur-1` | fumée | — | moyenne | en cours (lancé à 13 h 00) |
 | `ecrans-3` | ecrans | 1 | Les mascottes sautent de case en case | 5 | `ecrans-2` | fumée | — | moyenne | à faire |
 | `ecrans-4` | ecrans | 1 | Au tableau, un seul écran d'équipe | 7 | `ecrans-3`, `moteur-4` | seuils | — | forte, reprise prévue | à faire |
 | `ecrans-5` | ecrans | 2 | Le son : la projection chante | 3 | `ecrans-4` | fumée | — | légère | à faire |
@@ -43,13 +43,13 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | `fin-1` | fin | 3 | Décisions consignées et règles v4 | 5 | tous les lots des vagues 1 et 2 | complet | — | moyenne | à faire |
 | `fin-2` | fin | 3 | Docs de référence, docs du prof, skills, vérifications complètes | 4 | `fin-1` | complet | — | forte, reprise prévue | à faire |
 
-Sessions de lot lancées : 4 sur 24. Reprises lancées : 0 sur 8.
+Sessions de lot lancées : 5 sur 24. Reprises lancées : 0 sur 8.
 
 ## Vagues
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 2 / 13 | — | — | — | — |
+| 1 | 3 / 13 | — | — | — | — |
 | 2 | 0 / 9 | — | — | — | — |
 | 3 | 0 / 2 | — | — | — | — |
 
@@ -88,6 +88,7 @@ Pièges constatés : un arbre de travail n'a pas de `.env` (lancer par `node -r 
 | --- | --- | --- | --- | --- |
 | 29/11 12 h 35 | `ecrans-1` | `920d9de` | fumée vert (attendus manqués = départ) | aucune migration ; rapport : `npm test` 13 rouges côté ForêtMap (tâches, référents, relais média, polices), déjà rouges avant le lot selon lui — à confirmer par le vérificateur |
 | 29/11 12 h 45 | `contenu-1` | `393efbb` | fumée vert (attendus manqués = départ) | aucune migration ; `npm test` 9 rouges hors G&L (seul `tasks-importance` rouge rejoué seul) ; import strict de `qcm-feedbacks-zones` refusé sur base du dépôt pour 6 QCM (écart annoncé par la fiche) ; le lot a écrasé un `e.sh` d'une autre session dans le scratchpad partagé |
+| 29/11 13 h 00 | `moteur-1` | `a4c1d3b` | seuils vert (ensemble-unifie identique au départ ; `multi-appareils` varie d'une passe à l'autre, même au départ) | aucune migration ; une ligne hors couloir (`routes/gl/games/tenir-tour.js`, message `FIN_DE_L_ORDRE`) ; piège : relancer `gl:sim:db` avant chaque scénario pour garder la graine comparable ; vérificateur lancé |
 
 ## Prod au lancement
 
@@ -130,6 +131,10 @@ Lu le 29/11 à 11 h 45 (Casablanca), connecteur `foretmap`, lecture seule.
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
 ### À relire
+
+- `moteur-1` : « Toutes les équipes ont joué. » (refus au tableau) ; « horodatage incohérent » (diagnostic). Rien à
+  poser en prod ; les heures fausses déjà enregistrées (partie 16, tour 2) ne sont pas réécrites. Hors chantier :
+  poser `time_zone` sur les connexions MySQL.
 
 - `contenu-1` : erreurs d'Olu `olu-78` à `81`, sept textes retouchés, trois lignes de l'oiseau ; science `olu-61`
   (mélèze / bouleaux, proposition de reformulation) et `olu-55` (manchots) ; les 18 péripéties ; les 35 pistes et 4
