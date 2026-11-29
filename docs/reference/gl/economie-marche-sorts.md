@@ -335,7 +335,7 @@ Dans **Contenus → Sortilèges**, les sorts du grimoire « Tenir à deux » por
   reculer, relancer le dé, voir les cases à venir…).
 
 On enregistre avec le bouton **Enregistrer**. Un réglage qui casse une règle du jeu est refusé et
-la raison s'affiche : moment inconnu, effet mal formé, mot interdit dans un texte d'élève…
+la raison s'affiche : moment inconnu, effet mal formé, mot interdit dans un texte d'élève (emoji compris), héritage qui reverserait plus que le coût du sort (un sort ne crée jamais de gemme), déplacement d'une autre équipe vers l'arrière (un sort n'attaque jamais)…
 Le chapitre où un sort s'ouvre se règle toujours dans **Contenus → Chapitres**.
 
 Le grimoire vient du fichier `sorts.json` du dépôt. Un sort réglé ici est marqué **réglé ici** :

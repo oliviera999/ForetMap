@@ -109,6 +109,25 @@ test('buildTenirSpellUpdate : mêmes règles que le chargeur, colonnes dérivée
   assert.match(json.errors.join(' | '), /JSON illisible/);
   const interdit = buildTenirSpellUpdate({ effet_court: 'Le corbeau passe.' }, current);
   assert.match(interdit.errors.join(' | '), /chaîne interdite/);
+  const emoji = buildTenirSpellUpdate({ emoji: 'corbeau' }, current);
+  assert.match(emoji.errors.join(' | '), /chaîne interdite.*emoji/);
+
+  // Garde-fous hors schéma : aucune ressource créée, aucune attaque.
+  const heritage = buildTenirSpellUpdate(
+    { cout: 1, effet_auto_json: { type: 'heritage', montant: 5 } },
+    current,
+  );
+  assert.match(heritage.errors.join(' | '), /aucune ressource créée/);
+  const heritageOk = buildTenirSpellUpdate(
+    { cout: 3, effet_auto_json: { type: 'heritage', montant: 3 } },
+    current,
+  );
+  assert.deepEqual(heritageOk.errors, []);
+  const bourrasque = buildTenirSpellUpdate(
+    { effet_auto_json: { type: 'move_delta_cible', delta: -3 } },
+    current,
+  );
+  assert.match(bourrasque.errors.join(' | '), /vers l'avant/);
 });
 
 test('GET …/tenir : réglages de jeu et entrée au format du fichier', async () => {

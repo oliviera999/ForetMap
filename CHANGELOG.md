@@ -15,7 +15,9 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   refusait jusque-là (409). On y règle le texte, le coût, la famille, le peuple, l'activation,
   le moment de lancement, la limite de lancements, l'exécution (automatique ou par le prof) et
   l'effet automatique (JSON, avec un modèle par type d'effet). Les règles du chargeur de
-  `sorts.json` sont rejouées côté serveur.
+  `sorts.json` sont rejouées côté serveur, plus deux garde-fous : un héritage ne reverse pas
+  plus que le coût du sort, un déplacement d'une autre équipe se fait vers l'avant ; l'emoji
+  passe aussi le crible des chaînes interdites.
 - Un sort réglé ici est marqué (`gl_spells.modifie_interface_at`, migration 392) : la
   synchronisation du fichier ne l'écrase plus et ne le repasse pas en « proposé ». « Revenir à
   la version du fichier » recharge sa seule entrée. « Copier l'entrée sorts.json » sert à
