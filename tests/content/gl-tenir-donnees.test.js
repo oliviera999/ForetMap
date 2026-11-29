@@ -35,8 +35,9 @@ const EXPECTED = {
   // 15 badges + « Bon rangeur » (ensemble unifié, M21).
   badges: ['badges', 16],
   // 77 lignes de commentaire + 24 « première fois » (ensemble unifié, M8 ; « les comptes »,
-  // dite par la tablette d'équipe, depuis le chantier « écrans de séance »).
-  'olu-lignes': ['lignes', 101],
+  // dite par la tablette d'équipe, depuis le chantier « écrans de séance ») + 4 erreurs du
+  // plateau 1 (olu-78 à olu-81, chantier « décisions », lot contenu-1).
+  'olu-lignes': ['lignes', 105],
   parures: ['parures', 12],
   sorts: ['sorts', 25],
 };
@@ -101,6 +102,25 @@ test('défis de case : 16 défis, 4 par plateau, complets, sans mot interdit ; l
       .filter((l) => l.moment === 'defi_case_pas_encore')
       .every((l) => /^Pas encore/.test(l.texte)),
     '« Pas encore », jamais « Non »',
+  );
+});
+
+test('erreurs d’Olu : au moins 6 au plateau 1 (une ligne « tous » compte pour chaque plateau)', (t) => {
+  const erreurs = readJson('olu-lignes').lignes.filter((l) => l.moment === 'erreur');
+  const auPlateau = (n) =>
+    erreurs.filter(
+      (l) => l.plateaux === 'tous' || (Array.isArray(l.plateaux) && l.plateaux.includes(n)),
+    );
+  for (const l of erreurs) {
+    assert.ok(String(l.correction || '').trim(), `${l.id} : correction`);
+    assert.equal(findForbiddenString(l.texte), null, `${l.id}.texte`);
+    assert.equal(findForbiddenString(l.correction), null, `${l.id}.correction`);
+  }
+  const p1 = auPlateau(1);
+  assert.ok(p1.length >= 6, `plateau 1 : ${p1.length} erreurs (${p1.map((l) => l.id).join(', ')})`);
+  // Plateaux 2 à 4 : compte rendu sans seuil (diagnostic seulement).
+  t.diagnostic(
+    `erreurs d'Olu par plateau : ${[1, 2, 3, 4].map((n) => `${n}:${auPlateau(n).length}`).join(' ')}`,
   );
 });
 

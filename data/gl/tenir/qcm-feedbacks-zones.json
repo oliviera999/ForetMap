@@ -1,18 +1,18 @@
 {
  "format": "gl.qcm.feedbacks/2",
- "note": "Remplacement gardé : n'écrire un retour que si la colonne est vide ou commence par « Non » (retour d'origine). Une retouche d'auteur n'est jamais écrasée.",
+ "note": "Remplacement gardé : n'écrire un retour que si la colonne est vide ou commence par « Non » (retour d'origine). Une retouche d'auteur n'est jamais écrasée. Questions des zones du plateau 1 réécrites le 23/11 (audit de la partie 16) ; la migration 344, gardée par l'ancien énoncé, ne s'applique plus.",
  "feedbacks": {
   "QCM0069": {
-   "b": "Les fourmis magnan vivent et chassent ensemble, par millions : c'est leur force.",
-   "c": "Les ouvrières n'ont pas d'ailes : elles marchent, en colonne serrée sur le sol.",
-   "d": "Ce sont d'autres fourmis, en Amérique, qui portent des feuilles ; les magnan, elles, chassent.",
-   "e": "Au contraire : elles n'ont pas de nid fixe, la colonie se déplace sans cesse en chassant."
+   "a": "Les magnans mordent fort et sont des millions : peu d'oiseaux s'y frottent. Que font les autres petites bêtes quand la colonne arrive ?",
+   "b": "Les magnans ne protègent personne : tout ce qui ne fuit pas risque d'être mordu.",
+   "c": "Les fourmis qui coupent des feuilles vivent en Amérique. Les magnans, elles, chassent.",
+   "e": "Les fourmis ne transportent pas d'eau. Ce qui compte se passe devant la colonne, pas derrière."
   },
   "QCM0251": {
-   "b": "Le baobab est plutôt trapu : 20 à 25 m de haut, mais un tronc énorme.",
-   "c": "Il pousse très lentement, et peut vivre plus de mille ans.",
-   "d": "Ses fruits (le pain de singe) se mangent : animaux et humains en raffolent.",
-   "e": "Il perd ses feuilles en saison sèche pour économiser l'eau, mais il en porte à la saison des pluies."
+   "a": "Un éléphant ne mange pas d'insectes : il mange des plantes. Et en saison sèche, qu'est-ce qui manque le plus ?",
+   "b": "Ce n'est pas un marquage : les éléphants arrachent et mâchent le bois. Que contient-il ?",
+   "c": "Pour se gratter, un tronc suffit, sans l'abîmer. Ici, l'éléphant arrache et avale le bois.",
+   "d": "Il y a parfois des abeilles dans les vieux baobabs, mais l'éléphant, lui, avale le bois du tronc."
   },
   "QCM0436": {
    "b": "On les trouve autour de la Méditerranée, là où l'été est chaud et sec.",
@@ -61,17 +61,17 @@
   "question_code": "GQCM0766",
   "biome_slug": "savane",
   "categorie_slug": "faune",
-  "question": "Pendant que son groupe creuse le sable pour trouver des insectes, un suricate reste debout sur une butte. Pourquoi ?",
-  "choix_a": "Il monte la garde et prévient les autres si un rapace ou un chacal approche",
-  "choix_b": "Il attend que les autres lui apportent à manger parce qu'il est le chef",
-  "choix_c": "Il cherche des fruits dans les arbres",
-  "choix_d": "Il écoute s'il va pleuvoir",
-  "choix_e": "Il compte les petits pour n'en oublier aucun",
+  "question": "Chez les suricates, la sentinelle change souvent. Qu'est-ce que ça permet au groupe ?",
+  "choix_a": "Chacun peut manger à son tour.",
+  "choix_b": "Le chef se repose pendant que les autres travaillent.",
+  "choix_c": "Les petits apprennent à creuser plus vite.",
+  "choix_d": "Les rapaces ne voient plus personne.",
+  "choix_e": "Le groupe n'a plus besoin de cri d'alarme.",
   "reponse_correcte": "A",
-  "feedback_correct": "Oui : c'est la sentinelle. Elle guette le ciel et le sol, et pousse un cri d'alarme différent pour un rapace ou pour un prédateur au sol. Les sentinelles se relaient : chacun guette à son tour.",
-  "feedback_b": "Chez les suricates, chacun cherche sa nourriture ; celui qui est debout ne mange pas, il surveille.",
-  "feedback_c": "Les suricates mangent surtout des insectes et des petits animaux du sol, pas des fruits.",
-  "feedback_d": "Il ne regarde pas les nuages : il guette les prédateurs, pour tout le groupe.",
-  "feedback_e": "Ce sont des adultes « nounous », restés au terrier, qui gardent les petits ; la sentinelle, elle, surveille les prédateurs."
+  "feedback_correct": "Oui : une sentinelle ne mange pas, elle guette. En se relayant, chaque suricate peut chercher sa nourriture, et le groupe n'est jamais sans guetteur. Elle crie différemment pour un rapace ou pour un chacal.",
+  "feedback_b": "Chez les suricates, la garde tourne : ce n'est pas un rôle réservé au chef. Que gagne chacun, à tour de rôle ?",
+  "feedback_c": "Les petits apprennent au terrier, avec des adultes qui les gardent. La sentinelle, elle, surveille.",
+  "feedback_d": "Les rapaces voient très bien depuis le ciel. La sentinelle ne cache personne : elle prévient.",
+  "feedback_e": "Au contraire : c'est la sentinelle qui pousse le cri d'alarme. Sans elle, personne ne prévient."
  }
 }

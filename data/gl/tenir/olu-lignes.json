@@ -417,9 +417,9 @@
       "id": "olu-55",
       "moment": "erreur",
       "expression": "explique",
-      "texte": "Le manchot vole très bien, c'est connu.",
+      "texte": "Au pôle Nord, on croise des manchots.",
       "variables": [],
-      "correction": "Le manchot ne vole pas ; il « vole » sous l'eau avec ses ailes.",
+      "correction": "Les manchots vivent dans l'hémisphère Sud ; il n'y en a pas dans le Grand Nord.",
       "plateaux": [
         4
       ]
@@ -428,9 +428,9 @@
       "id": "olu-56",
       "moment": "erreur",
       "expression": "explique",
-      "texte": "Le baobab est un animal très lent.",
+      "texte": "Le baobab pousse au cœur de la forêt équatoriale.",
       "variables": [],
-      "correction": "Le baobab est un arbre.",
+      "correction": "Il pousse dans la savane : son tronc garde l'eau pour la saison sèche.",
       "plateaux": [
         1
       ]
@@ -452,7 +452,7 @@
       "expression": "explique",
       "texte": "Les champignons sont des plantes.",
       "variables": [],
-      "correction": "Les champignons ne sont ni des plantes ni des animaux ; ce sont des décomposeurs.",
+      "correction": "Les champignons ne sont ni des plantes ni des animaux : ils forment un groupe à part, et beaucoup sont des décomposeurs.",
       "plateaux": "tous"
     },
     {
@@ -483,7 +483,7 @@
       "expression": "explique",
       "texte": "Les arbres de la taïga perdent toutes leurs feuilles en hiver.",
       "variables": [],
-      "correction": "La plupart sont des conifères à aiguilles persistantes ; seul le mélèze les perd.",
+      "correction": "La plupart sont des conifères qui gardent leurs aiguilles ; le mélèze les perd, comme les bouleaux.",
       "plateaux": [
         4
       ]
@@ -517,7 +517,7 @@
       "expression": "explique",
       "texte": "Les termites mangent de la viande.",
       "variables": [],
-      "correction": "Elles mangent du bois et des végétaux morts ; ce sont des décomposeurs.",
+      "correction": "Ils mangent du bois et des végétaux morts : ce sont des décomposeurs.",
       "plateaux": [
         1
       ]
@@ -622,6 +622,50 @@
       "expression": "explique",
       "texte": "La Trame se resserre. Chaque lien retrouvé compte.",
       "variables": []
+    },
+    {
+      "id": "olu-78",
+      "moment": "erreur",
+      "expression": "explique",
+      "texte": "Le lion est le roi de la jungle.",
+      "variables": [],
+      "correction": "Le lion vit dans la savane, pas dans la forêt équatoriale.",
+      "plateaux": [
+        1
+      ]
+    },
+    {
+      "id": "olu-79",
+      "moment": "erreur",
+      "expression": "explique",
+      "texte": "Le sol de la forêt équatoriale est très riche.",
+      "variables": [],
+      "correction": "Il est pauvre : les feuilles mortes y sont décomposées et réutilisées très vite.",
+      "plateaux": [
+        1
+      ]
+    },
+    {
+      "id": "olu-80",
+      "moment": "erreur",
+      "expression": "explique",
+      "texte": "Dans la forêt équatoriale, il ne pleut presque jamais.",
+      "variables": [],
+      "correction": "Il y pleut presque tous les jours, toute l'année.",
+      "plateaux": [
+        1
+      ]
+    },
+    {
+      "id": "olu-81",
+      "moment": "erreur",
+      "expression": "explique",
+      "texte": "Dans la savane, les arbres perdent leurs feuilles à cause du froid.",
+      "variables": [],
+      "correction": "Ils les perdent à la saison sèche, pour garder leur eau.",
+      "plateaux": [
+        1
+      ]
     },
     {
       "id": "olu-pf-avancer",

@@ -119,8 +119,10 @@ polygones ne sont jamais envoyés aux élèves.
 - **Écriture gardée** : une colonne n'est écrite que si elle est vide ou commence par « Non »
   (retour d'origine). Une retouche d'auteur n'est jamais écrasée ; relancer ne réécrit rien.
 - Une question absente de la base est écartée avec un avertissement (erreur en `--strict`).
-- `remplacement` : nouvelle rédaction de `GQCM0766` (suricate). Elle est posée par la migration
-  344, gardée par l'ancien énoncé exact ; le chargeur ne fait que la relire (chaînes interdites).
+- `remplacement` : rédaction de `GQCM0766` (suricate) en prod depuis le 23/11/2026 (questions des
+  zones du plateau 1 réécrites par le connecteur). La migration 344, gardée par l'ancien énoncé
+  exact, posait la rédaction précédente et ne s'applique plus ; le chargeur ne fait que relire ce
+  bloc (chaînes interdites).
 
 ## `questions-vives.json`
 
