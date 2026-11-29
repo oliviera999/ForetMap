@@ -1374,6 +1374,16 @@
     'bandeau bandeau'
     'carte carte';
 }
+/* L'erreur du jour d'Olu (décision 15) : une rangée au-dessus du plateau ; la colonne de droite
+   garde toute sa hauteur. */
+.gl-projection--olu {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'bandeau bandeau'
+    'olu cote'
+    'plateau cote'
+    'faits faits';
+}
 .gl-projection h1,
 .gl-projection h2,
 .gl-projection h4,
@@ -1422,6 +1432,37 @@
 }
 .gl-projection__erreur {
   flex-basis: 100%;
+}
+
+/* L'erreur du jour d'Olu : la phrase en grand, l'appel en petit, la correction en italique. */
+.gl-projection__olu {
+  grid-area: olu;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  min-width: 0;
+  padding: 0.3em 0.7em;
+  border: 1px solid var(--gl-border);
+  border-inline-start: 0.2em solid var(--gl-color-accent);
+  border-radius: var(--gl-radius-lg);
+  background: var(--gl-surface);
+}
+.gl-projection__olu-texte {
+  display: grid;
+  gap: 0.15em;
+  min-width: 0;
+}
+.gl-projection__olu-phrase {
+  font-size: 1.35em;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.gl-projection__olu-appel {
+  font-size: 0.8em;
+  color: var(--gl-color-text-muted);
+}
+.gl-projection__olu-correction em {
+  font-style: italic;
 }
 
 /* Le plateau : toute la hauteur de sa cellule, rien ne se touche. */

@@ -4,6 +4,8 @@ import { acquireGlSocket, subscribeGlGame } from '../../realtime/glSocketClient.
 import { GLTourJournal } from '../mj/GLTourJournal.jsx';
 import { GLGameBoard } from '../GLGameBoard.jsx';
 import { GLMascotAvatar } from '../GLMascotAvatar.jsx';
+import { MascotSpeaker } from '../../../shared/components/MascotSpeaker.jsx';
+import { useGlNarrator } from '../../hooks/useGlNarrator.js';
 import { GLButton } from '../ui/GLButton.jsx';
 import { numeroCase } from '../../../shared/glCaseNumeroCore.js';
 import { GLSablier } from './GLSablier.jsx';
@@ -57,6 +59,41 @@ export function mentionsDEquipe(team, voile) {
 }
 
 const NOOP = () => {};
+
+/** Sous la phrase d'Olu, en projection (décision 15). */
+export const OLU_ERREUR_APPEL = "Une bêtise s'est glissée. Qui la trouve ?";
+
+/**
+ * Ce que la projection montre de l'erreur du jour d'Olu (pur, décision 15), ou `null` :
+ *
+ * - ouverture et jeu : la phrase servie (`round.oluErreur.texte`) ; une fois qu'une équipe l'a
+ *   trouvée (le prof l'a désignée, la correction est alors servie), son nom et la correction ;
+ * - clôture : la correction seule ;
+ * - souffle, ou aucune erreur (réglage coupé, marche 2 pas montée) : rien.
+ *
+ * La correction ne s'affiche que servie : le serveur ne la donne qu'après le geste du prof, ou
+ * à la clôture du tour.
+ *
+ * @returns {null|{ etat: 'phrase'|'trouvee'|'correction', texte: string, correction: string,
+ *   equipe: string }}
+ */
+export function erreurDOluEnProjection(round, teams = []) {
+  const erreur = round?.oluErreur;
+  const texte = String(erreur?.texte || '').trim();
+  if (!texte) return null;
+  const correction = String(erreur.correction || '').trim();
+  const phase = String(round?.phase || '');
+  if (phase === 'clos') {
+    return correction ? { etat: 'correction', texte, correction, equipe: '' } : null;
+  }
+  if (phase !== 'ouverture' && phase !== 'jeu') return null;
+  if (round.oluCorrigeTeamId != null && correction) {
+    const equipe =
+      (teams || []).find((t) => Number(t.id) === Number(round.oluCorrigeTeamId))?.name || '';
+    return { etat: 'trouvee', texte, correction, equipe };
+  }
+  return { etat: 'phrase', texte, correction: '', equipe: '' };
+}
 
 /**
  * Lien de projection révoqué (clôture du chapitre) ou échu : le serveur refuse la relecture.
@@ -178,9 +215,13 @@ export function GLProjectionView({ gameId, token, refreshKey = 0 }) {
   const carteOuverte = carteDisponible && (vueChoisie ? vueChoisie === 'carte' : accroche);
   const titreCarte = accroche ? 'À la prochaine séance' : 'La page du jour';
   const boardMovement = useMemo(() => resolveBoardMovementConfig(state?.game || {}), [state?.game]);
+  // L'erreur du jour d'Olu : sur le plateau seulement (la carte « À la prochaine séance » prime).
+  const erreurOlu = carteOuverte || auCamp ? null : erreurDOluEnProjection(round, tour?.teams);
   return (
     <div
-      className={`gl-projection${carteOuverte ? ' gl-projection--carte' : ''}`}
+      className={`gl-projection${carteOuverte ? ' gl-projection--carte' : ''}${
+        erreurOlu ? ' gl-projection--olu' : ''
+      }`}
       data-testid="gl-projection"
       data-vue={carteOuverte ? 'carte' : 'plateau'}
     >
@@ -261,6 +302,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0 }) {
         </section>
       ) : (
         <>
+          {erreurOlu ? <ProjectionErreurOlu erreur={erreurOlu} /> : null}
           <section className="gl-projection__board" data-testid="gl-projection-board">
             {state?.game && markers.length ? (
               <GLGameBoard
@@ -324,6 +366,53 @@ export function GLProjectionView({ gameId, token, refreshKey = 0 }) {
         </>
       )}
     </div>
+  );
+}
+
+/**
+ * L'erreur du jour d'Olu, en bloc fixe au-dessus du plateau : la tête d'Olu, « Olu : « … » » et,
+ * dessous, l'appel à la trouver ; puis l'équipe qui l'a trouvée et la correction en italique.
+ */
+function ProjectionErreurOlu({ erreur }) {
+  const { narrator } = useGlNarrator();
+  return (
+    <section
+      className={`gl-projection__olu gl-projection__olu--${erreur.etat}`}
+      data-testid="gl-projection-olu"
+      data-etat={erreur.etat}
+      aria-live="polite"
+    >
+      <MascotSpeaker
+        className="gl-projection__olu-tete"
+        narrator={narrator}
+        expression={erreur.etat === 'phrase' ? 'complice' : 'montre'}
+        size="face"
+      />
+      <div className="gl-projection__olu-texte">
+        {erreur.etat === 'correction' ? (
+          <p className="gl-projection__olu-correction" data-testid="gl-projection-olu-correction">
+            <em>{erreur.correction}</em>
+          </p>
+        ) : (
+          <>
+            <p className="gl-projection__olu-phrase" data-testid="gl-projection-olu-phrase">
+              Olu : « {erreur.texte} »
+            </p>
+            {erreur.etat === 'trouvee' ? (
+              <p
+                className="gl-projection__olu-correction"
+                data-testid="gl-projection-olu-correction"
+              >
+                {erreur.equipe ? <strong>{erreur.equipe} a trouvé ! </strong> : null}
+                <em>{erreur.correction}</em>
+              </p>
+            ) : (
+              <p className="gl-projection__olu-appel">{OLU_ERREUR_APPEL}</p>
+            )}
+          </>
+        )}
+      </div>
+    </section>
   );
 }
 

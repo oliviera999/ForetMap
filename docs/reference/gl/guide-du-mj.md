@@ -302,7 +302,8 @@ Trois repères utiles :
 Quand une partie joue la mouture « Tenir à deux », le tour se joue **par phases** depuis l'écran
 « Jouer le tour » de la console, projeté au tableau : **ouverture** (ordre des équipes : la plus
 en retard d'abord ; dès le deuxième tour, le vent de la caravane pousse la dernière de trois cases ;
-Olu glisse son erreur du jour), **jeu** (les équipes jettent, lancent, répondent, fouillent, lisent),
+l'erreur du jour d'Olu s'affiche en projection et sur les tablettes ; vous désignez l'équipe qui
+l'a trouvée depuis la console), **jeu** (les équipes jettent, lancent, répondent, fouillent, lisent),
 **souffle** (vous lancez le dé gris : le voile avance ; vous pouvez aussi le laisser dormir une
 semaine), **clos** (bilan Team Spirit : cartes gardées par équipe).
 
@@ -732,7 +733,10 @@ tour. Rien ne change dans les règles ni dans ce que font les boutons.
   rien envoyer.
 - **L'erreur d'Olu** : sous la phrase d'Olu, la question **« Qui a trouvé l'erreur d'Olu ? »**
   et un bouton au nom de chaque équipe (ils s'appelaient « corrigé par … »). Le bloc est
-  maintenant sous les équipes, avec la bulle d'Olu.
+  maintenant sous les équipes, avec la bulle d'Olu. La phrase s'affiche aussi en projection
+  (« Une bêtise s'est glissée. Qui la trouve ? ») et dans la bulle d'Olu des tablettes ; la
+  correction n'y paraît qu'après votre clic sur l'équipe qui l'a trouvée (ou à la clôture du
+  tour, en projection).
 - **Quand le réseau tombe**, la console le dit en français (« Pas de réseau pour l'instant : le
   serveur ne répond pas… ») au lieu d'un message technique en anglais. Sur une tablette
   d'équipe, la phrase vouvoie l'équipe (« … prévenez le prof. ») ; sur le compte d'un

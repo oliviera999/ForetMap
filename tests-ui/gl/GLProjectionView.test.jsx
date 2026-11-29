@@ -40,6 +40,7 @@ vi.mock('../../src/gl/components/mj/GLTourJournal.jsx', () => ({
 import {
   GLProjectionView,
   PROJECTION_FERMEE,
+  erreurDOluEnProjection,
   mentionsDEquipe,
   pageEtatLabel,
   pageEtatLigne,
@@ -174,7 +175,13 @@ describe('GLProjectionView', () => {
    * colonne de droite, faits marquants), lue du fond de la salle.
    */
   describe('mode tableau', () => {
-    const partie = ({ phase = 'jeu', status = 'live', passeur = null, lumiere = null } = {}) =>
+    const partie = ({
+      phase = 'jeu',
+      status = 'live',
+      passeur = null,
+      lumiere = null,
+      tourEnPlus = {},
+    } = {}) =>
       apiGlMock.mockImplementation((path) => {
         if (path === '/api/gl/games/9') {
           return Promise.resolve({
@@ -198,7 +205,7 @@ describe('GLProjectionView', () => {
         }
         if (path === '/api/gl/games/9/tenir/tour') {
           return Promise.resolve({
-            round: { number: 3, phase, equipeActiveId: 8, passeur },
+            round: { number: 3, phase, equipeActiveId: 8, passeur, ...tourEnPlus },
             teams: [
               {
                 id: 7,
@@ -409,6 +416,86 @@ describe('GLProjectionView', () => {
       // La page du jour reste à portée d'un clic.
       fireEvent.click(screen.getByRole('button', { name: 'La page du jour' }));
       expect(screen.getByTestId('gl-projection-page').textContent).toContain('Le chemin continue.');
+    });
+
+    // Décision 15 : l'erreur du jour d'Olu se voit en projection ; la correction n'arrive
+    // qu'après que le prof a désigné l'équipe qui l'a trouvée, ou à la clôture du tour.
+    describe('erreur du jour d’Olu', () => {
+      const ERREUR = { id: 'olu-55', texte: 'Au pôle Nord, on croise des manchots.' };
+      const CORRECTION = 'Les manchots vivent dans l’hémisphère Sud.';
+      const bloc = () => screen.queryByTestId('gl-projection-olu');
+
+      test.each(['ouverture', 'jeu'])(
+        'en %s : la phrase et l’appel, sans la correction',
+        async (phase) => {
+          partie({ phase, tourEnPlus: { oluErreur: ERREUR, oluCorrigeTeamId: null } });
+          render(<GLProjectionView gameId={9} token="t" />);
+          await waitFor(() => expect(bloc()).toBeTruthy());
+          expect(screen.getByTestId('gl-projection-olu-phrase').textContent).toBe(
+            'Olu : « Au pôle Nord, on croise des manchots. »',
+          );
+          expect(bloc().textContent).toContain("Une bêtise s'est glissée. Qui la trouve ?");
+          expect(bloc().textContent).not.toContain('hémisphère');
+          expect(screen.getByTestId('gl-projection').classList.contains('gl-projection--olu')).toBe(
+            true,
+          );
+          expect(findForbiddenString(bloc().textContent)).toBeNull();
+        },
+      );
+
+      test('trouvée : le nom de l’équipe, puis la correction en italique', async () => {
+        partie({
+          tourEnPlus: { oluErreur: { ...ERREUR, correction: CORRECTION }, oluCorrigeTeamId: 7 },
+        });
+        render(<GLProjectionView gameId={9} token="t" />);
+        await waitFor(() => expect(bloc()).toBeTruthy());
+        const correction = screen.getByTestId('gl-projection-olu-correction');
+        expect(correction.textContent).toBe(`Les Racines a trouvé ! ${CORRECTION}`);
+        expect(correction.querySelector('em').textContent).toBe(CORRECTION);
+        expect(bloc().textContent).not.toContain('Qui la trouve');
+      });
+
+      test('au souffle : le bloc s’efface', async () => {
+        partie({
+          phase: 'souffle',
+          tourEnPlus: { oluErreur: { ...ERREUR, correction: CORRECTION }, oluCorrigeTeamId: 7 },
+        });
+        render(<GLProjectionView gameId={9} token="t" />);
+        await waitFor(() => expect(screen.getByTestId('stub-board')).toBeTruthy());
+        expect(bloc()).toBeNull();
+      });
+
+      test('à la clôture : la carte prime ; sur le plateau, la correction seule', async () => {
+        partie({
+          phase: 'clos',
+          passeur: PAGE,
+          tourEnPlus: { oluErreur: { ...ERREUR, correction: CORRECTION }, oluCorrigeTeamId: null },
+        });
+        render(<GLProjectionView gameId={9} token="t" />);
+        await screen.findByTestId('gl-projection-accroche');
+        expect(bloc()).toBeNull();
+        fireEvent.click(screen.getByRole('button', { name: 'Voir le plateau' }));
+        expect(bloc().dataset.etat).toBe('correction');
+        expect(bloc().textContent).toBe(CORRECTION);
+      });
+
+      test('sans erreur servie (réglage coupé, marche 2 pas montée) : rien', async () => {
+        partie({ tourEnPlus: { oluErreur: null } });
+        render(<GLProjectionView gameId={9} token="t" />);
+        await waitFor(() => expect(screen.getByTestId('stub-board')).toBeTruthy());
+        expect(bloc()).toBeNull();
+        expect(screen.getByTestId('gl-projection').classList.contains('gl-projection--olu')).toBe(
+          false,
+        );
+      });
+
+      test('erreurDOluEnProjection : jamais la correction avant le geste du prof', () => {
+        const servie = { ...ERREUR, correction: CORRECTION };
+        expect(erreurDOluEnProjection({ phase: 'jeu', oluErreur: servie }).etat).toBe('phrase');
+        expect(erreurDOluEnProjection({ phase: 'jeu', oluErreur: servie }).correction).toBe('');
+        expect(erreurDOluEnProjection({ phase: 'clos', oluErreur: ERREUR })).toBeNull();
+        expect(erreurDOluEnProjection(null)).toBeNull();
+      });
     });
   });
 

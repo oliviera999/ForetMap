@@ -89,6 +89,7 @@ export function GLTenirEcranEquipe({
     sortsDisponibles: !!onJeter,
     ligneDeLEcran,
     onLigneDeLEcranDite: noterComptesDits,
+    erreurDuJour: true,
   });
   const {
     pret,

@@ -898,6 +898,34 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     });
   });
 
+  // Décision 15 : la bulle d'Olu de l'écran d'équipe dit l'erreur du jour, sans la correction
+  // tant que le prof n'a pas désigné l'équipe qui l'a trouvée.
+  test('erreur du jour d’Olu : la phrase dans la bulle, puis « {équipe} a trouvé : {correction} »', async () => {
+    const erreur = { id: 'olu-55', texte: 'Au pôle Nord, on croise des manchots.' };
+    const correction = 'Les manchots vivent dans l’hémisphère Sud.';
+    const { rerender } = render(
+      ecran({ tenir: tenirWith(TOUT, { round: { number: 2, phase: 'jeu', oluErreur: erreur } }) }),
+    );
+    await waitFor(() => expect(screen.getByTestId('gl-olu-bulle')).toHaveTextContent(erreur.texte));
+    expect(screen.getByTestId('gl-olu-bulle')).not.toHaveTextContent('hémisphère');
+    rerender(
+      ecran({
+        tenir: tenirWith(TOUT, {
+          round: {
+            number: 2,
+            phase: 'jeu',
+            oluErreur: { ...erreur, correction },
+            oluCorrigeTeamId: 3,
+          },
+        }),
+      }),
+    );
+    expect(screen.getByTestId('gl-olu-bulle')).toHaveTextContent(
+      `Gnomes A a trouvé : ${correction}`,
+    );
+    expect(findForbiddenString(screen.getByTestId('gl-olu-bulle').textContent)).toBeNull();
+  });
+
   test('rien à montrer sans équipe ou sans « Tenir à deux »', () => {
     const { container, rerender } = render(ecran({ teamId: 99 }));
     expect(container).toBeEmptyDOMElement();
