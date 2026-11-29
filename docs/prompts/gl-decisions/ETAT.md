@@ -34,8 +34,8 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | `ecrans-9` | ecrans | 2 | Le plateau : symboles gravés, figurines, voile qui pâlit, fil doré | 5 | `ecrans-8` | fumée | — | moyenne | à faire |
 | `ecrans-10` | ecrans | 2 | La fouille et l'oiseau | 6 | `ecrans-9` | fumée | — | moyenne | à faire |
 | `ecrans-11` | ecrans | 2 | Les moments forts et les sons du tour | 5 | `ecrans-10` | fumée | — | moyenne | à faire |
-| `contenu-1` | contenu | 1 | Catalogues du tour : erreurs d'Olu, péripéties, retours, questions de lecture, mots du voyage | 6 | — | fumée | — | forte | en cours (lancé à 11 h 50) |
-| `contenu-2` | contenu | 1 | Pistes de zone, badges, Passeur, textes d'écran, pseudo de la Lettre | 6 | `contenu-1` | fumée | — | moyenne | à faire |
+| `contenu-1` | contenu | 1 | Catalogues du tour : erreurs d'Olu, péripéties, retours, questions de lecture, mots du voyage | 6 | — | fumée | — | forte | fusionné (`393efbb`) |
+| `contenu-2` | contenu | 1 | Pistes de zone, badges, Passeur, textes d'écran, pseudo de la Lettre | 6 | `contenu-1` | fumée | — | moyenne | en cours (lancé à 12 h 45) |
 | `contenu-3` | contenu | 1 | Page Histoire : lue par une question, délai annoncé, textes, illustrations | 4 | `contenu-2` | fumée | mig-histoire (ex N+4) | forte, reprise prévue | à faire |
 | `contenu-4` | contenu | 1 | Carnet de Sélène et notes du copiste : les données | 3 | `contenu-3` | fumée | mig-copiste-carnet (ex N+6) | forte | à faire |
 | `contenu-5` | contenu | 2 | Lexique du voyage, pages servies, vitrine, « +1 » du journal, traces de passage | 7 | `contenu-4`, `ecrans-4`, `ecrans-6` | fumée | mig-pages-servies (remplace N+5 : base neuve et « Mon sac ») | forte | à faire |
@@ -43,13 +43,13 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | `fin-1` | fin | 3 | Décisions consignées et règles v4 | 5 | tous les lots des vagues 1 et 2 | complet | — | moyenne | à faire |
 | `fin-2` | fin | 3 | Docs de référence, docs du prof, skills, vérifications complètes | 4 | `fin-1` | complet | — | forte, reprise prévue | à faire |
 
-Sessions de lot lancées : 3 sur 24. Reprises lancées : 0 sur 8.
+Sessions de lot lancées : 4 sur 24. Reprises lancées : 0 sur 8.
 
 ## Vagues
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 1 / 13 | — | — | — | — |
+| 1 | 2 / 13 | — | — | — | — |
 | 2 | 0 / 9 | — | — | — | — |
 | 3 | 0 / 2 | — | — | — | — |
 
@@ -87,6 +87,7 @@ Pièges constatés : un arbre de travail n'a pas de `.env` (lancer par `node -r 
 | Heure | Lot | Commit | Banc | Remarque |
 | --- | --- | --- | --- | --- |
 | 29/11 12 h 35 | `ecrans-1` | `920d9de` | fumée vert (attendus manqués = départ) | aucune migration ; rapport : `npm test` 13 rouges côté ForêtMap (tâches, référents, relais média, polices), déjà rouges avant le lot selon lui — à confirmer par le vérificateur |
+| 29/11 12 h 45 | `contenu-1` | `393efbb` | fumée vert (attendus manqués = départ) | aucune migration ; `npm test` 9 rouges hors G&L (seul `tasks-importance` rouge rejoué seul) ; import strict de `qcm-feedbacks-zones` refusé sur base du dépôt pour 6 QCM (écart annoncé par la fiche) ; le lot a écrasé un `e.sh` d'une autre session dans le scratchpad partagé |
 
 ## Prod au lancement
 
@@ -130,6 +131,12 @@ Lu le 29/11 à 11 h 45 (Casablanca), connecteur `foretmap`, lecture seule.
 
 ### À relire
 
+- `contenu-1` : erreurs d'Olu `olu-78` à `81`, sept textes retouchés, trois lignes de l'oiseau ; science `olu-61`
+  (mélèze / bouleaux, proposition de reformulation) et `olu-55` (manchots) ; les 18 péripéties ; les 35 pistes et 4
+  textes de lecture (bonne réponse = choix le plus long dans 26 cas sur 36, non corrigé) ; mots du voyage laissés
+  (SL027, SL050, etc.) ; noms au masculin seul (missions, titres) ; retours de lore qui nomment la bonne réponse
+  (contenu en base, hors chantier).
+
 - `ecrans-1` : message d'élève « L’équipe vient de jouer. Voici où vous en êtes. » ; libellés prof des surfaces
   (« Tablettes (les équipes jouent en même temps) », « Tableau (une équipe à la fois, le prof porte les gestes) »,
   « Hybride (ancienne valeur) », « Bilan déjà enregistré : à vérifier ») ; libellés de réglage « Marché pendant le
@@ -137,6 +144,12 @@ Lu le 29/11 à 11 h 45 (Casablanca), connecteur `foretmap`, lecture seule.
   la fourmilière » de la taïga tombe sous la toundra dans le texte du chapitre (donnée, hors lot).
 
 ### À faire entre deux vagues
+
+- `contenu-1` : constater qu'aucun catalogue n'est en écart (`olu-lignes`, `peripeties`, `qcm-feedbacks-zones`,
+  `questions-lecture`, `sorts`, `missions`, `parures`, `defis-cases`) ; rallumer `tenir_chapardeur` seulement au
+  plateau 2 ; ne plus réimporter le corpus QCM depuis le tableur. Rien à poser en prod. Choix sans demander : le test
+  de contenu « --dry-run en base » admet les 6 écarts QCM (0069, 0251, 0436, 0195, 0369, 0138) sur une base sans les
+  réécritures de prod (témoin QCM0009), réversible.
 
 - `ecrans-1` : ouvrir les biomes des plateaux 1 à 4 (un onglet par biome, biotope puis biocénose ; pas d'image en
   double) ; enregistrer un bilan Team Spirit avec une carte retirée et le rouvrir ; réglages « Tenir » sans case de
