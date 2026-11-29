@@ -141,6 +141,46 @@ const glLoreFeuilletQuerySchema = z.object({
   teamId: glLoreFeuilletIdQueryValue,
 });
 
+/**
+ * Décision 12 (chantier G&L « décisions », 19/11/2026) : le pseudo de l'autrice ou de l'auteur
+ * d'une Lettre validée (page `plume-<id>`, source `lettre`) n'est servi qu'à elle ou lui et aux
+ * membres de son équipe dans la partie de la Lettre. Renvoie, parmi `codes`, les pages dont
+ * `discoveredBy` / `discoveredByPlayerId` sont masqués pour ce joueur. (Le prof passe par la vue
+ * MJ, qui ne sert pas ces champs ; la projection n'a pas accès à ces routes.)
+ */
+async function lettresAuteurMasque(playerId, codes) {
+  const ids = [
+    ...new Set(
+      (codes || [])
+        .map((c) => /^plume-(\d+)$/.exec(String(c)))
+        .filter(Boolean)
+        .map((m) => Number(m[1])),
+    ),
+  ];
+  if (!ids.length) return new Set();
+  try {
+    const rows = await queryAll(
+      `SELECT p.id, p.player_id,
+              EXISTS (SELECT 1 FROM gl_team_members a
+                        INNER JOIN gl_team_members b
+                                ON b.game_id = a.game_id AND b.team_id = a.team_id
+                       WHERE a.game_id = p.game_id AND a.player_id = p.player_id
+                         AND b.player_id = ?) AS coequipier
+         FROM gl_voyageur_plumes p
+        WHERE p.source = 'lettre' AND p.id IN (${ids.map(() => '?').join(', ')})`,
+      [playerId, ...ids],
+    );
+    return new Set(
+      rows
+        .filter((r) => Number(r.player_id) !== Number(playerId) && !Number(r.coequipier))
+        .map((r) => `plume-${Number(r.id)}`),
+    );
+  } catch (err) {
+    if (err?.errno === 1146) return new Set();
+    throw err;
+  }
+}
+
 /** GET /api/gl/lore/demo-feuillets — arc découverte visiteur (allowlist curée, indépendant du module carnet). */
 router.get(
   '/demo-feuillets',
@@ -249,15 +289,17 @@ router.get(
 
     const rows = await queryAll(sql, params);
     const previewFields = gameplay.loreFeuilletPreviewFields;
+    const auteurMasque = await lettresAuteurMasque(playerId, foundCodes);
     const items = rows.map((row) => {
       const state = playerStates.get(String(row.feuillet_code));
       const found = !!state && isFeuilletFound(state.status);
+      const auteurVisible = found && !auteurMasque.has(String(row.feuillet_code));
       const formatted = formatFeuilletRow(row, {
         isMj: false,
         progressStatus: found ? state.status : 'locked',
         effacementPct: found ? state.effacement_pct : 0,
-        discoveredBy: found ? state.discovered_by_name : null,
-        discoveredByPlayerId: found ? state.discovered_by_player_id : null,
+        discoveredBy: auteurVisible ? state.discovered_by_name : null,
+        discoveredByPlayerId: auteurVisible ? state.discovered_by_player_id : null,
         discoveredSource: found ? state.discovered_source : null,
       });
       return found ? formatted : maskLockedFeuillet(formatted, previewFields);
@@ -317,13 +359,14 @@ router.get(
     const found = !!state && isFeuilletFound(state.status);
 
     if (found) {
+      const auteurVisible = !(await lettresAuteurMasque(playerId, [code])).has(code);
       return res.json({
         feuillet: formatFeuilletRow(row, {
           isMj: false,
           progressStatus: state.status,
           effacementPct: state.effacement_pct,
-          discoveredBy: state.discovered_by_name,
-          discoveredByPlayerId: state.discovered_by_player_id,
+          discoveredBy: auteurVisible ? state.discovered_by_name : null,
+          discoveredByPlayerId: auteurVisible ? state.discovered_by_player_id : null,
           discoveredSource: state.discovered_source,
         }),
       });
