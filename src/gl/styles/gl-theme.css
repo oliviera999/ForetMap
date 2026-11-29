@@ -6663,13 +6663,14 @@ body.gl-glossary-popover-open {
   text-align: center;
 }
 .gl-history .gl-history__figures { display: grid; grid-template-columns: 1fr; gap: 0 1rem; }
-@media (min-width: 900px) {
+/* 900 px demandés ; la garde des points de rupture impose l'échelle (lg = 1024 px). */
+@media (min-width: 1024px) {
   .gl-history .gl-history__figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .gl-history .gl-history__gallery-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 0.85rem; }
 .gl-history .gl-history__gallery-grid .gl-history__figure { margin: 0.6rem 0; }
 .gl-history .gl-history__reading,
-.gl-history .gl-history__reading-line { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px dashed #c4b5a0; }
+.gl-history .gl-history__reading-line { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px dashed var(--gl-border); }
 .gl-history .gl-history__reading-line { color: var(--gl-color-text-muted); font-style: italic; }
 
 .gl-selene-carnet__coupe,
