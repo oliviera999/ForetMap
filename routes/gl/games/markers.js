@@ -408,6 +408,10 @@ router.post(
         questionCode: draw.questionCode,
         qcmSet: draw.qcmSet || (isLore ? 'lore' : 'biome'),
         markerLabel: marker.label,
+        // La question telle qu'elle est posée à l'équipe — énoncé et choix dans l'ordre montré,
+        // jamais la bonne réponse : la projection la lit avec la classe (lot ecrans-4, décision 27).
+        question: String(presentation.question || ''),
+        choices: (presentation.choices || []).map((c) => String(c?.text ?? '')),
       },
     });
     emitGlGameEvent(gameId, presentedEvent);
