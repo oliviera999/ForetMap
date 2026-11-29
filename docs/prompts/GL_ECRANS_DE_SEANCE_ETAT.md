@@ -24,9 +24,11 @@ lot 5 = PR #717 (`main` v1.257.0). **Lot 6 (S6) : fini, poussé sur
 quand sa CI sera verte.** Le chantier est clos côté sessions : il ne reste que cette fusion et
 ce qu'Oliv doit faire ensuite (section S6, « Après la fusion »).
 
-**Décision attendue d'Oliv (laissée par S4)** : en surface « tableau », l'ancien écran d'équipe
-est gardé tel quel (garde-fou 12). « Tout au tableau », touché en pleine séance, fait donc
-repasser les tablettes à l'ancien écran. Détail et marche à suivre dans la section S4.
+**Décision attendue d'Oliv (laissée par S4)** — **tranchée par Oliv le 23/11 : nouvel écran
+partout (chantier G&L décisions, lot ecrans-4)**. L'ancien écran d'équipe a disparu : en surface
+« tableau » (et après « Tout au tableau »), les tablettes montrent le même écran en trois choses,
+dont la carte dit « Le tour se joue au tableau. ». Le texte d'origine de S4 (ancien écran gardé
+au tableau, garde-fou 12) reste plus bas, dans la section S4, pour mémoire.
 
 **Changement de plan du 20/11 au soir (demande d'Oliv : « merge et continue »).** Le lot de S1
 est fusionné sur `main` par la PR [#711](https://github.com/oliviera999/ForetMap/pull/711), avec

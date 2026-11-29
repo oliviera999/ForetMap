@@ -427,8 +427,19 @@ même sur la tablette (`GLTeamSessionView`, tour ouvert ou non) et sur le compte
   réel est coupé — `useGlTempsReelCoupe` — ou l'état périmé) et son tiroir `GLTenirTiroir`.
 
 Toute la logique (instantané du tour, question de case, Olu, péripétie, main, version d'état,
-présences) vit dans `useGlTenirEquipe` (`src/gl/hooks/`), lue aussi par l'ancien écran
-`GLTenirEquipeView`, **gardé tel quel en surface `tableau`**. La ligne d'Olu `olu-pf-comptes`
+présences) vit dans `useGlTenirEquipe` (`src/gl/hooks/`). **Un seul écran d'équipe** depuis le
+29/11/2026 (décision du 23/11) : l'ancien écran empilé a été supprimé ; en surface `tableau`,
+le serveur n'ouvre aucun geste à l'équipe et la carte dit « Le tour se joue au tableau. ».
+**Au tableau, le poste du prof** : `GLTourScreen` monte `GLTourEquipeActive` (bloc « Équipe
+active ») à la place de la carte de l'équipe active — l'écran d'équipe avec `agirPourEquipe`
+(chaque geste porte `teamId` : `useGlChasse`, `useGlTenirTour`, `useGlQuestionDeCase` ; bourses
+masquées ; plateau sans fenêtre de case) et `finDuTour` (état `suivante` de la carte :
+« Équipe suivante », ou « Le voile avance » pour la dernière équipe ; « Passer » ; « Passer la
+question »). **Plus de fenêtre du plateau en « Tenir »** : `computeMarkerArrivalEnabled`
+(`src/gl/utils/glGameplayRules.js`) rend faux pour un élève ; seul le plateau du prof garde la
+sienne. **La piste d'un « pas encore »** s'ouvre en feuille (`useGlTenirPiste`, `GLTenirPiste`,
+prop `lectureSeule` de `GLSpeciesDetailModal` et `GLGlossaryPopover`) sur la tablette d'équipe
+et au poste du prof. La ligne d'Olu `olu-pf-comptes`
 est dite par l'écran lui-même (`useGlTenirOlu`, option `ligneDeLEcran`), sans évènement.
 Phases en mots d'élève : `src/gl/constants/tenirPhases.js`. Tests : `tests-ui/gl/glTenirMoment.test.js`,
 `GLTenirEcranEquipe.test.jsx`, e2e `gl-tenir-tablettes`, `gl-tenir-escalier`.

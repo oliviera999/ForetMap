@@ -347,6 +347,32 @@ describe('GLTourEquipeActive — le bloc « Équipe active » de la console, au 
     });
   });
 
+  test('une péripétie déjà passée (évènement `peripetie_passee` de l’équipe) ne revient pas', async () => {
+    const peripetie = {
+      id: 5,
+      eventType: 'peripetie',
+      teamId: 2,
+      payload: { id: 'per-1', texte: 'Une mangouste a volé le dé.' },
+      createdAt: new Date().toISOString(),
+    };
+    const passee = (teamId) => ({
+      id: 6,
+      eventType: 'peripetie_passee',
+      teamId,
+      payload: { id: 'per-1' },
+      createdAt: new Date().toISOString(),
+    });
+    // Passée par une autre équipe : elle reste à lire.
+    const autre = etatDePartie({ events: [peripetie, passee(1)] });
+    const { rerender } = render(bloc({ gameState: autre, tenir: autre.tenir }));
+    expect(await screen.findByRole('button', { name: 'On passe' })).toBeInTheDocument();
+    // Passée pour cette équipe (une tablette, ou le poste) : la carte revient aux gestes.
+    const vue = etatDePartie({ events: [peripetie, passee(2)] });
+    rerender(bloc({ gameState: vue, tenir: vue.tenir }));
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'On passe' })).toBeNull());
+    expect(appels('/tenir/peripetie/passer')).toHaveLength(0);
+  });
+
   test('sorts et péripétie : la liste des sorts est lue pour l’équipe ; « On passe » porte `teamId`', async () => {
     const etat = etatDePartie({
       events: [

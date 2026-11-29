@@ -76,7 +76,7 @@ Côté serveur : `assertActionOuverte` (`lib/glTour.js`) pour lancer / répondre
 Les routes prof portent `requireGlPermission('gl.game.manage')`.
 
 L'écran lit les droits servis (`tenir.permissions`) et **cache** un geste fermé : il ne l'ouvre
-jamais, et ne le montre plus grisé (sauf l'ancien écran, gardé en surface `tableau`).
+jamais, et ne le montre plus grisé.
 
 ## Plusieurs appareils par équipe (ensemble unifié, M13)
 
@@ -128,11 +128,21 @@ Trois écrans, aucune règle : ils rangent ce que le serveur sert. Rien n'y ouvr
   état nouveau a toujours une sortie** (geste, temps réel ou « Continuer »).
 - **Toute la logique de l'écran** (instantané du tour, question de case, Olu, péripétie, état
   périmé, main, version d'état, présences, jet en suspens) vit dans le hook `useGlTenirEquipe`
-  (`src/gl/hooks/`), lu par le nouvel écran **et** par l'ancien : une correction vaut pour les
-  deux. `useGlTempsReelCoupe` dit quand le socket est coupé depuis plus de 4 s.
-- **Surface `tableau`** : `GLTenirEquipeView` (l'ancien écran, cinq boutons grisés) est gardé
-  tel quel aux deux points de montage (`auTableau`, `ecranEquipeEnTrois`). Ne pas le supprimer
-  sans décision.
+  (`src/gl/hooks/`). `useGlTempsReelCoupe` dit quand le socket est coupé depuis plus de 4 s.
+- **Un seul écran d'équipe** (décision du 23/11/2026) : l'ancien écran empilé a disparu. En
+  surface `tableau`, le serveur n'ouvre aucun geste à l'équipe ; la carte dit « Le tour se joue
+  au tableau. ».
+- **Au tableau, le poste du prof** : `GLTourScreen` monte `GLTourEquipeActive` (bloc « Équipe
+  active ») — l'écran d'équipe avec `agirPourEquipe` : chaque geste porte le `teamId` de l'équipe
+  active (`useGlChasse`, `useGlTenirTour`, `useGlQuestionDeCase`, option `teamId`), les bourses
+  sont masquées, le plateau n'ouvre aucune fenêtre. `finDuTour` donne à la carte son état
+  `suivante` (« Équipe suivante » ; « Le voile avance » pour la dernière équipe), « Passer » et
+  « Passer la question ». Le serveur refuse de passer la main sur une question de case sans
+  aucune réponse (409 `QUESTION_DUE`, `equipeSuivanteTx`). Un geste nouveau de l'écran d'équipe
+  doit donc passer son `teamId` quand le hook en reçoit un.
+- **Plus de fenêtre du plateau en « Tenir »** : `markerArrivalEnabled` est faux pour une
+  tablette, un compte d'élève, le bloc et la projection (`computeMarkerArrivalEnabled`) ; seul
+  le plateau du prof garde la sienne. Le moteur applique lui-même la case de chaque arrivée.
 - **Un geste nouveau à l'écran** : son droit dans `maintenantVousPouvez`, sa place dans
   `ORDRE_DES_GESTES`, son libellé dans `glTenirMoment.js` (au « vous » : le test de contenu
   `tests/content/gl-adresse-ecran-equipe.test.js` relit ces fichiers), `data-geste="<geste>"`

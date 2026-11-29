@@ -67,12 +67,20 @@ export function useGlTenirEquipe({
   const perms = tenir?.permissions || {};
   const events = gameState?.events || [];
   // Péripétie de mon équipe non encore passée (case événement sans texte, spec § 13).
+  // Passée ailleurs — un autre appareil de l'équipe, ou le poste du prof au tableau —, elle est
+  // passée pour tous : l'évènement `peripetie_passee` de l'équipe porte son identifiant.
   const peripetie = useMemo(() => {
+    const passeesAilleurs = new Set();
     for (let i = events.length - 1; i >= 0; i -= 1) {
       const e = events[i];
-      if (e.eventType !== 'peripetie' || Number(e.teamId) !== Number(teamId)) continue;
+      if (Number(e.teamId) !== Number(teamId)) continue;
+      if (e.eventType === 'peripetie_passee') {
+        if (e.payload?.id) passeesAilleurs.add(String(e.payload.id));
+        continue;
+      }
+      if (e.eventType !== 'peripetie') continue;
       const id = e.payload?.id || `evt-${e.id}`;
-      if (peripetiesPassees.has(id)) return null;
+      if (peripetiesPassees.has(id) || passeesAilleurs.has(String(id))) return null;
       const age = Date.now() - new Date(e.createdAt || 0).getTime();
       if (Number.isFinite(age) && age > PERIPETIE_MAX_MS) return null;
       return { id, texte: e.payload?.texte || '', eventId: e.id };
