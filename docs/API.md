@@ -455,6 +455,19 @@ n'est mis en suspens (`arrival.enSuspens` absent, `round.arriveesEnSuspens` vide
 l'escalier (marche 5 au plateau 1) et tout ce qui suit s'applique. `GET|PUT …/admin/spells/:code/tenir`
 porte `eteintParReglage: true` pour un sort que son réglage éteint.
 
+**Progression, déplacement libre** (29 novembre 2026) : l'effet `move_delta` admet, à côté de
+`choix: [..]`, la forme `{ pas_libre: true, cout_par_case, max_cases }` (`max_cases` de 0 à 20,
+0 = sans plafond, 6 par défaut). `POST …/spell-casts/drafts { spellCode, teamId, effectParams:
+{ delta } }` : `delta` entier non nul, au plus `max_cases` en valeur absolue — sinon 400
+`SPELL_PARAM_DELTA` ; au-delà du camp ou avant le départ, 409 `NO_PATH` (« Le chemin s'arrête
+avant. ») ; bourses et réserve trop courtes, 409 `SPELL_GEMMES_CASES` (« Pas assez de gemmes pour
+{n} cases. »). Le coût (`draft.required.gems`) vaut `cout_par_case × |delta|`, calculé par le
+serveur à chaque lecture du pot et au lancement ; le chemin est rejoué au lancement (409 `NO_PATH`,
+rien n'est débité). `GET …/tenir/sorts` : le sort porte `coutParCase`, `deltaMin`, `deltaMax`
+(bornes du chemin, du plafond et de ce que l'équipe peut payer) et `effetPublic` ; il n'est servi
+que si une case au moins est payable. `effet_public` des sorts d'un chapitre porte `pas_libre`,
+`cout_par_case`, `max_cases`.
+
 **Relance** (effet `reroll`, 9 novembre 2026) : brouillon et lancement exigent un jet de l'équipe
 en suspens (sinon 409 `SPELL_FENETRE`, « … tant que la case d'arrivée ne s'est pas appliquée ») ;
 l'effet annule ce jet (événements `jet_annule` puis `move` de retour avec

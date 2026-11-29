@@ -6,6 +6,9 @@ import {
   tenirFormToPayload,
   tenirSpellToForm,
   EFFECT_TEMPLATES,
+  PAS_LIBRE_LABELS,
+  pasLibreDuJson,
+  reglerPasLibre,
 } from '../../src/gl/utils/glSpellTenirForm.js';
 
 vi.mock('../../src/gl/services/apiGL.js', () => ({
@@ -160,6 +163,76 @@ describe('GLSpellTenirEditor — sort éteint par un réglage', () => {
   });
 });
 
+describe('GLSpellTenirEditor — Progression, déplacement libre', () => {
+  const PROGRESSION = {
+    ...FARCE,
+    spell_code: 'SL002',
+    nom: 'Progression',
+    cout: 2,
+    fenetre: 'apres_jet',
+    limite: { par: 'tour', n: 1, portee: 'equipe' },
+    effet_auto_json: {
+      type: 'move_delta',
+      pas_libre: true,
+      cout_par_case: 2,
+      max_cases: 6,
+      appliquer_case: false,
+    },
+  };
+
+  test('prix de la case et plafond se règlent en clair ; l’enregistrement garde les trois champs', async () => {
+    vi.mocked(apiGL).mockImplementation((url, method, body) => {
+      if (String(url) !== '/api/gl/admin/spells/SL002/tenir') return Promise.resolve({});
+      return Promise.resolve(
+        method === 'PUT'
+          ? { ok: true, spell: { ...PROGRESSION, ...body }, dansFichier: true }
+          : { spell: PROGRESSION, dansFichier: true },
+      );
+    });
+    render(<GLSpellTenirEditor code="SL002" />);
+    const prix = await screen.findByLabelText('Prix d’une case (gemmes)');
+    const plafond = screen.getByLabelText('Cases au plus par lancement (0 = sans plafond)');
+    await waitFor(() => expect(prix).toHaveValue(2));
+    expect(plafond).toHaveValue(6);
+    fireEvent.change(plafond, { target: { value: '0' } });
+    fireEvent.change(prix, { target: { value: '3' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    await waitFor(() => {
+      const put = vi.mocked(apiGL).mock.calls.find(([, m]) => m === 'PUT');
+      expect(put).toBeTruthy();
+      expect(put[2].effet_auto_json).toEqual({
+        type: 'move_delta',
+        pas_libre: true,
+        cout_par_case: 3,
+        max_cases: 0,
+        appliquer_case: false,
+      });
+    });
+  });
+
+  test('modèle et réglages (pur) : la forme libre, un champ vidé ou illisible ne change rien', () => {
+    expect(EFFECT_TEMPLATES.move_delta).toEqual({
+      type: 'move_delta',
+      pas_libre: true,
+      cout_par_case: 2,
+      max_cases: 6,
+      appliquer_case: false,
+    });
+    const json = JSON.stringify(EFFECT_TEMPLATES.move_delta);
+    expect(pasLibreDuJson(json).cout_par_case).toBe(2);
+    expect(pasLibreDuJson('{"type":"move_delta","choix":[-1,1]}')).toBe(null);
+    expect(pasLibreDuJson('{oups')).toBe(null);
+    expect(JSON.parse(reglerPasLibre(json, 'max_cases', '4')).max_cases).toBe(4);
+    expect(reglerPasLibre(json, 'max_cases', '')).toBe(json);
+    expect(reglerPasLibre(json, 'max_cases', '2.5')).toBe(json);
+    expect(reglerPasLibre(json, 'autre', '2')).toBe(json);
+    expect(Object.values(PAS_LIBRE_LABELS)).toEqual([
+      'Prix d’une case (gemmes)',
+      'Cases au plus par lancement (0 = sans plafond)',
+    ]);
+  });
+});
+
 describe('GLSpellsEditorPanel — nouveau sort du grimoire', () => {
   test('crée un sort de toute pièce à partir d’un modèle d’effet', async () => {
     vi.mocked(apiGL).mockImplementation((url, method, body) => {
@@ -197,7 +270,7 @@ describe('GLSpellsEditorPanel — nouveau sort du grimoire', () => {
         nom: 'Grand Pas',
         cout: 2,
         execution: 'auto',
-        effet_auto_json: { type: 'move_delta', choix: [-1, 1] },
+        effet_auto_json: { type: 'move_delta', pas_libre: true, cout_par_case: 2, max_cases: 6 },
       });
     });
     expect(await screen.findByText(/SL051 créé/)).toBeInTheDocument();

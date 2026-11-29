@@ -256,6 +256,14 @@ sorts marqués, gardés tels quels. Un sort peut aussi être **créé** depuis l
 (`POST /api/gl/admin/spells/tenir`, code `SL###` attribué) : absent du fichier, il naît marqué et
 reste en base tant qu'on ne le reporte pas ici.
 
+**Progression** (`SL002`, décision du 29/11/2026) : `effet_auto_json` vaut `{ type: "move_delta",
+pas_libre: true, cout_par_case: 2, max_cases: 6, appliquer_case: false }` — l'équipe avance ou
+recule du nombre de cases qu'elle choisit ; le coût vaut `cout_par_case × nombre de cases`, calculé
+par le serveur (`cout` porte le prix d'une case, affiché à l'écran) ; `max_cases` plafonne un
+lancement (0 à 20, 0 = sans plafond, 6 si absent). L'ancienne forme `choix: [-1, 1]` reste
+valide (`exemple/sorts.json` la garde). Prix de la case et plafond se règlent aussi dans
+Contenus → Sortilèges.
+
 **Mentorat et Lettre** (M23) : leurs textes vivent dans `effet_auto_json` — `{ type: "mentorat",
 consigne, critere_prof, retour_pas_encore, retour_valide }` et `{ type: "lettre", presentation,
 amorces: [{ code, titre, texte }], retour_pas_encore, retour_valide, relecture_prof: [ … ] }`.

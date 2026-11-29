@@ -9,10 +9,13 @@ import {
   FENETRE_LABELS,
   LIMITE_PAR_LABELS,
   LIMITE_PORTEE_LABELS,
+  PAS_LIBRE_LABELS,
   PEUPLE_LABELS,
   STATUT_LABELS,
   effectTypeOf,
+  pasLibreDuJson,
   prettyJson,
+  reglerPasLibre,
   tenirFormToPayload,
   tenirSpellToForm,
 } from '../../utils/glSpellTenirForm.js';
@@ -177,6 +180,8 @@ export function GLSpellTenirEditor({ code = null, onSaved, onCreated }) {
       effetType = '';
     }
   }
+  // Déplacement libre (Progression) : prix de la case et plafond se règlent en clair.
+  const pasLibre = form.effetActif ? pasLibreDuJson(form.effetJson) : null;
 
   return (
     <div className="gl-form gl-spell-tenir-editor" data-testid="gl-spell-tenir-editor">
@@ -332,6 +337,37 @@ export function GLSpellTenirEditor({ code = null, onSaved, onCreated }) {
                 <Options labels={EFFECT_TYPE_LABELS} />
               </GLSelect>
             </GLField>
+            {pasLibre ? (
+              <div className="gl-inline-actions gl-inline-actions--wrap">
+                <GLField label={PAS_LIBRE_LABELS.cout_par_case}>
+                  <GLInput
+                    type="number"
+                    min={1}
+                    value={pasLibre.cout_par_case ?? ''}
+                    onChange={(e) =>
+                      setField(
+                        'effetJson',
+                        reglerPasLibre(form.effetJson, 'cout_par_case', e.target.value),
+                      )
+                    }
+                  />
+                </GLField>
+                <GLField label={PAS_LIBRE_LABELS.max_cases}>
+                  <GLInput
+                    type="number"
+                    min={0}
+                    max={20}
+                    value={pasLibre.max_cases ?? 6}
+                    onChange={(e) =>
+                      setField(
+                        'effetJson',
+                        reglerPasLibre(form.effetJson, 'max_cases', e.target.value),
+                      )
+                    }
+                  />
+                </GLField>
+              </div>
+            ) : null}
             <GLField
               label="Réglages de l’effet (JSON)"
               hint={

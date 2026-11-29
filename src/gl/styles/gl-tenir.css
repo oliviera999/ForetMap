@@ -263,6 +263,15 @@
   display: grid;
   gap: 0.25rem;
 }
+/* Progression (déplacement libre) : sens, nombre de cases, prix — cibles tactiles d'au moins 44 px. */
+.gl-spell-pas .gl-btn {
+  min-width: 44px;
+  min-height: 44px;
+}
+.gl-spell-pas__nombre {
+  align-items: center;
+  margin-top: 0.5rem;
+}
 .gl-tenir-honneurs__texte,
 .gl-bestiaire__item p {
   white-space: pre-wrap;

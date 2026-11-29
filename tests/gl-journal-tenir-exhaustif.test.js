@@ -127,5 +127,5 @@ test('page lue : le titre de la page, jamais son code ; Olu se reprend sans équ
   const relance = present('relance_bonus', { relance: false, roundNumber: 1 });
   assert.match(relance.body, /relance du tour est déjà prise/);
   const effet = present('spell_effect', { spellName: 'Progression', type: 'move_delta', delta: 1 });
-  assert.match(effet.body, /Progression.*\+1 case/);
+  assert.match(effet.body, /Progression.*le pion avance d’une case/);
 });

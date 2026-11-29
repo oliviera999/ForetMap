@@ -484,7 +484,7 @@ Dans une partie du plateau 1 qui monte l'**escalier** (voir
 ## Ajustements du 7 novembre 2026
 
 - **Progression** et **Relance** se lancent juste après le jet de l'équipe, avant qu'une autre
-  équipe ne joue (Relance : voir plus bas, depuis le 9 novembre elle annule le jet) ; Progression déplace d'une case sans appliquer la case d'arrivée (réglage
+  équipe ne joue (Relance : voir plus bas, depuis le 9 novembre elle annule le jet) ; Progression avance ou recule du nombre de cases choisi, 2 gemmes la case (six cases au plus par lancement), sans appliquer la case d'arrivée (réglage
   « Progression : appliquer la case d'arrivée »).
 - Une bonne réponse de case donne **une relance par équipe et par tour** ; ensuite, +1 case
   seulement (réglage « Relances de case par équipe et par tour », 0 = sans limite).

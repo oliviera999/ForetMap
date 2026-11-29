@@ -230,6 +230,66 @@ test('routes …/tenir : permission gl.content.manage requise', async () => {
   await request(app).get(`/api/gl/admin/spells/${CODE}/tenir`).expect(401);
 });
 
+test('Progression (SL002), déplacement libre : l’éditeur garde prix de la case et plafond ; l’entrée copiée est complète', async () => {
+  const libre = {
+    type: 'move_delta',
+    pas_libre: true,
+    cout_par_case: 3,
+    max_cases: 0,
+    appliquer_case: false,
+  };
+  try {
+    // Le garde-fou « déplacer une autre équipe se fait vers l'avant » ne vise pas Progression
+    // (pion de sa propre équipe, en avant comme en arrière).
+    const res = await auth(request(app).put('/api/gl/admin/spells/SL002/tenir'))
+      .send({ cout: 3, effet_auto_json: libre })
+      .expect(200);
+    assert.deepEqual(res.body.spell.effet_auto_json, libre);
+    assert.ok(res.body.spell.modifie_interface_at);
+    // « Copier l'entrée sorts.json » : l'effet complet, avec ses trois champs.
+    assert.deepEqual(res.body.entreeFichier.effet_auto_json, libre);
+    assert.equal(res.body.entreeFichier.cout, 3);
+    const row = await queryOne("SELECT effet_auto_json FROM gl_spells WHERE spell_code = 'SL002'");
+    assert.deepEqual(JSON.parse(row.effet_auto_json), libre);
+    // La part publique servie aux écrans porte le prix et le plafond.
+    const chapitre = await queryOne(
+      "SELECT chapter_id FROM gl_chapter_spells WHERE spell_code = 'SL002' LIMIT 1",
+    );
+    const servis = (await loadSpellsForChapterIds(db, [chapitre.chapter_id])).get(
+      Number(chapitre.chapter_id),
+    );
+    assert.deepEqual(servis.find((x) => x.spell_code === 'SL002').effet_public, {
+      type: 'move_delta',
+      pas_libre: true,
+      cout_par_case: 3,
+      max_cases: 0,
+    });
+    // Mêmes règles que le chargeur : un déplacement libre sans prix, ou un plafond hors bornes.
+    for (const mauvais of [
+      { type: 'move_delta', pas_libre: true },
+      { ...libre, max_cases: 21 },
+      { ...libre, cout_par_case: 0 },
+    ]) {
+      const refus = await auth(request(app).put('/api/gl/admin/spells/SL002/tenir')).send({
+        effet_auto_json: mauvais,
+      });
+      assert.equal(refus.status, 400, JSON.stringify(refus.body));
+    }
+    // L'ancienne forme (valeurs fixes) reste admise.
+    await auth(request(app).put('/api/gl/admin/spells/SL002/tenir'))
+      .send({ effet_auto_json: { type: 'move_delta', choix: [-1, 1], appliquer_case: false } })
+      .expect(200);
+  } finally {
+    const back = await auth(
+      request(app).post('/api/gl/admin/spells/SL002/tenir/revenir-fichier'),
+    ).expect(200);
+    assert.deepEqual(
+      back.body.spell.effet_auto_json,
+      SORTS.sorts.find((x) => x.code === 'SL002').effet_auto_json,
+    );
+  }
+});
+
 test('effetPublic : type seul, plus les choix d’un déplacement ; compteAide par effet', () => {
   assert.deepEqual(effetPublic({ type: 'mentorat', consigne: 'x', critere_prof: 'secret' }), {
     type: 'mentorat',
@@ -239,6 +299,10 @@ test('effetPublic : type seul, plus les choix d’un déplacement ; compteAide p
     choix: [2],
   });
   assert.deepEqual(effetPublic({ kind: 'farce' }), { type: 'mascotte_danse' });
+  assert.deepEqual(
+    effetPublic({ type: 'move_delta', pas_libre: true, cout_par_case: 2, appliquer_case: false }),
+    { type: 'move_delta', pas_libre: true, cout_par_case: 2, max_cases: 6 },
+  );
   assert.equal(effetPublic(null), null);
   assert.equal(compteAide('SL039', null), true);
   assert.equal(compteAide('SL099', { type: 'abri', compte_aide: true }), true);

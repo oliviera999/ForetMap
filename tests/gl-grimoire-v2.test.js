@@ -301,11 +301,11 @@ test('Relance : pas avant le jet ; après le jet la case attend, Relance annule 
   });
   assert.equal(res.status, 200, JSON.stringify(res.body));
   assert.equal(await teamIndex(gB().id), depart + 3);
-  assert.deepEqual(res.body.draft.required, { gems: 1, hearts: 0 });
+  assert.deepEqual(res.body.draft.required, { gems: 2, hearts: 0 });
   // C1 : la case d'arrivée (ici une Trame) n'est pas appliquée — aucune ressource créée.
   assert.equal(res.body.effectResult?.arrival, undefined, 'case non appliquée');
   const apres = await totalBourses();
-  assert.equal(apres.g, avant.g - 1);
+  assert.equal(apres.g, avant.g - 2);
   assert.equal(apres.h, avant.h, 'les cœurs ne bougent pas');
 });
 

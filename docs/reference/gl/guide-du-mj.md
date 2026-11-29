@@ -320,8 +320,8 @@ lit, mais ne verse pas au pot et ne voit pas le Marché, jusqu'à la levée ; le
 **Depuis la simulation du 7 novembre 2026.** Une bonne réponse de case donne **une seule relance
 par équipe et par tour** ; les suivantes donnent +1 case sans relance. **Progression** et
 **Relance** ne se lancent que juste après le jet de l'équipe (si une autre équipe a joué depuis,
-le sort attend le prochain jet) et Progression déplace d'une case sans appliquer la case
-d'arrivée. Les cases positives du plateau donnent leur mouvement, sans ressource : seule la case
+le sort attend le prochain jet) et Progression avance ou recule du nombre de cases choisi, 2 gemmes
+la case (six cases au plus par lancement), sans appliquer la case d'arrivée. Les cases positives du plateau donnent leur mouvement, sans ressource : seule la case
 Trame donne une gemme (depuis le 18 novembre 2026, il n'y a plus qu'une monnaie, les gemmes). Les **péripéties** sortent aussi sur les cases sans effet (Averse
 tropicale, Lion à l'affût…), avec la description de la case au-dessus. Un élève en **retrait**
 peut lire et tenir une page. Les **parures** sans image s'achètent quand même : une pastille sur

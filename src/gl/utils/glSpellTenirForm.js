@@ -71,7 +71,15 @@ export const EFFECT_TYPE_LABELS = Object.freeze({
 
 /** Modèle minimal valide par type (forme du fichier livré). */
 export const EFFECT_TEMPLATES = Object.freeze({
-  move_delta: { type: 'move_delta', choix: [-1, 1], appliquer_case: false },
+  // Progression (décision du 29/11/2026) : le nombre de cases au choix, payé à la case, plafonné
+  // par lancement (`max_cases`, 0 = sans plafond). L'ancienne forme `choix: [-1, 1]` reste lue.
+  move_delta: {
+    type: 'move_delta',
+    pas_libre: true,
+    cout_par_case: 2,
+    max_cases: 6,
+    appliquer_case: false,
+  },
   reroll: { type: 'reroll', annule_precedent: true },
   mascotte_danse: { type: 'mascotte_danse', duree_s: 10 },
   heritage: {
@@ -231,4 +239,33 @@ export function tenirFormToPayload(form) {
       effet_auto_json: effet,
     },
   };
+}
+
+/** Libellés des deux réglages d'un déplacement libre (`move_delta` avec `pas_libre`). */
+export const PAS_LIBRE_LABELS = Object.freeze({
+  cout_par_case: 'Prix d’une case (gemmes)',
+  max_cases: 'Cases au plus par lancement (0 = sans plafond)',
+});
+
+/**
+ * Effet d'un formulaire (`effetJson`) quand c'est un déplacement libre lisible, sinon `null` :
+ * l'éditeur propose alors ses deux réglages en clair, à côté du JSON.
+ */
+export function pasLibreDuJson(effetJson) {
+  try {
+    const effet = JSON.parse(effetJson || 'null');
+    return effet && effectTypeOf(effet) === 'move_delta' && effet.pas_libre === true ? effet : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+/** Réécrit un réglage entier d'un déplacement libre dans le JSON de l'effet. */
+export function reglerPasLibre(effetJson, cle, valeur) {
+  const effet = pasLibreDuJson(effetJson);
+  const n = Number(valeur);
+  if (!effet || !PAS_LIBRE_LABELS[cle] || String(valeur).trim() === '' || !Number.isInteger(n)) {
+    return effetJson;
+  }
+  return prettyJson({ ...effet, [cle]: n });
 }
