@@ -226,3 +226,10 @@ Aucun réglage changé par le lot. **À vérifier** : si « Tenir à deux » est
 - Banc fumée rejoué : vert (les deux scénarios jusqu'au bout, 0 violation, 0 5xx, 0 bourse
   d'autrui, 0 mot interdit). Attendus manqués : `partGnomes`, `equipesSousVoile`, `doublePlafond`,
   ceux du départ ; `multi-appareils` 12/12.
+
+## Correctif après vérification de l'intégration (29/11)
+
+- `tests/gl-learning-gating-newtypes.test.js` : le défi `ecosystem` de `savane` porte aussi
+  `GQCM9103` (corpus) de même poids ; avec la rotation, la première question dépend du lecteur.
+  Le test vérifie désormais que sa question figure parmi celles du défi (route inchangée). Cinq
+  passes sur base neuve vertes ; tests G&L learning/gating : 210 verts.

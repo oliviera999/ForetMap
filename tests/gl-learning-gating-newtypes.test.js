@@ -109,7 +109,12 @@ test('GL — challenge de gating disponible pour content_page et ecosystem', asy
       .expect(200);
     assert.equal(res.body.required, true, `${type} doit exiger un quiz`);
     assert.equal(res.body.pending_count, 1);
-    assert.equal(res.body.questions[0].question_code, glq);
+    // L'ordre des questions est propre à chaque lecteur (G&L, « la question tourne ») : le
+    // corpus peut lier d'autres questions de même poids à la ressource (savane → GQCM9103).
+    assert.ok(
+      res.body.questions.some((q) => q.question_code === glq),
+      `${type} : la question du test figure parmi les questions du défi`,
+    );
   }
 });
 
