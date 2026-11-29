@@ -18,7 +18,7 @@ route, table, réglage ni donnée de catalogue ne change.
 | --- | --- | --- |
 | 26 du prompt | 23/11 soir | Toute la doc G&L réécrite au présent pour « Tenir » seul ; deux docs du prof au dépôt. |
 | 16 et 25 du prompt | 23/11 | « Tenir à deux » est le seul jeu ; deux surfaces, « Tablettes » et « Tableau ». |
-| 19, 20, 24 du prompt | 23/11 | Escalier en cinq marches, une par jour ; page témoin derrière la dernière équipe ; Relance retiré. |
+| 19, 20, 24 du prompt | 23/11 | Escalier en cinq marches, une par jour ; page témoin derrière la dernière équipe ; Relance éteint par un réglage, rallumable (précisé le 29/11, `DEC-099`) ; Progression à la case (`DEC-100`). |
 | 23 du prompt | 23/11 soir | Un seul écran d'équipe ; au tableau, le bloc « Équipe active » de la console. |
 | 37 du prompt | 24/11 | Question de case : une case, trois sous le voile, une sonde. |
 | 35 de l'addendum 4 | 24/11 | L'Éclaireuse ou l'Éclaireur fouille ; l'Opératrice ou l'Opérateur répond et sonde. |
@@ -134,8 +134,9 @@ Règles de la doc de référence, pour toutes les étapes :
      encarts « Décidé le 23 novembre, pas encore en place » disparaissent.
   5. **Page témoin** (essentiel l. 57 ; déroulé l. 113) : à la marche 3, c'est la zone endormie la plus avancée
      derrière la dernière équipe qui pâlit, plus une zone « près du départ ».
-  6. **Relance retiré** : grimoire à 18 sorts ; déroulé l. 114, « trois sorts de plus » est faux (marche 5 : deux
-     sorts, Farce et Question).
+  6. **Relance éteint par défaut** (réglage « Sort Relance », rallumable) : 18 sorts ouverts ; déroulé l. 114, « trois
+     sorts de plus » est faux (marche 5 : deux sorts, Farce et Question, trois si Relance est allumé).
+     **Progression** : l'équipe choisit le sens et le nombre de cases, 2 gemmes la case (plafond réglable).
   7. **« Mon sac »** (déroulé l. 14 et 104) remplace « le Seuil » : fermé pendant le tour, ouvert à la veillée.
      Décris ce que l'élève y trouve d'après le code fusionné (dont les marges du copiste et « Mon journal »).
   8. **Deux surfaces** : « Tablettes » et « Tableau » ; « Tout au tableau » reste le passage d'urgence.
@@ -383,7 +384,8 @@ pas les images.
      désigner trouvée : la correction s'affiche ; deux écrans pour une équipe : la ligne d'Olu de la main ;
    - une question de case et une question de zone : le plateau est flouté derrière et à côté, plus rien ne s'y lit ;
      il redevient net après la réponse ;
-   - deux tours clos le même jour : une seule marche ; Relance n'apparaît nulle part ;
+   - deux tours clos le même jour : une seule marche ; Relance n'apparaît nulle part tant que son réglage est éteint ;
+   - Progression : l'équipe choisit le sens et le nombre de cases, et paie 2 gemmes par case ;
    - une bonne réponse à une question de case : la caravane avance d'une case (de trois si l'équipe est sous le
      voile), puis « Sondez le plateau » (une sonde par bonne réponse) ; une sonde dans une zone dit « chaud », n'ouvre
      rien, et laisse les deux fouilles intactes ;

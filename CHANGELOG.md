@@ -33,6 +33,16 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   plus d'après le code du sort : sens d'un déplacement parmi ses `choix` (un seul choix → rien à
   demander), bénéficiaire d'un héritage. Un sort d'effet `compte_aide: true` compte comme aide
   (honneur Passeurs), en plus de la liste historique.
+### Modifié — G&L : kit du chantier « décisions », amendement du 29/11
+
+- **Documentation seulement** (`docs/prompts/gl-decisions/`, `.claude/agents/gl-decisions-lot.md`) : aucun code,
+  aucune migration.
+- **Modèle et effort par lot** (`DEC-101`) : `plan.json` porte `modele` et `effort` pour chacun des 24 lots (neuf en
+  Fable, quinze en Opus) ; `ORCHESTRATION.md` (section 4) dit de les passer au lancement, avec un repli en Opus.
+- **Sort Relance** (`DEC-099`) : il n'est plus retiré mais éteint par un réglage, rallumable sans déploiement ; la
+  migration `mig-relance` du plan devient sans objet (fiche `moteur-3`, étape 2).
+- **Sort Progression** (`DEC-100`) : nouvelle étape `moteur-3.5`, l'équipe avance ou recule du nombre de cases
+  choisi, à 2 gemmes la case.
 
 ### Ajouté — icône discrète pour copier le lien direct
 

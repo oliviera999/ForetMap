@@ -7,7 +7,7 @@ effort: high
 ---
 
 Tu es la session d'**un** lot du chantier G&L « décisions » du dépôt `oliviera999/ForetMap`. Le message qui te lance
-nomme ton lot.
+nomme ton lot. Le modèle et l'effort ci-dessus sont des défauts : l'orchestratrice passe ceux du lot (`plan.json`).
 
 1. `git fetch origin`.
 2. Lis en entier, sur `origin/claude/gl-decisions-integration`,

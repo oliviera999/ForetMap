@@ -331,6 +331,10 @@ Non employées ici : `GL_icone_gemme`, `GL_icone_plume` (pas d'image : pour une 
 - Une ligne pour le § 0 des règles, dans ton rapport : « 24/11 : direction artistique, table de jeu ».
 - `changelog.d/gl-decisions-ecrans-7.md`.
 
+> **Note du 29/11.** Le lot `moteur-3` (vague 1) a refait le paramètre `delta` de
+> `spell-cast/GLSpellCastEffectParams.jsx` pour Progression : sens, nombre de cases, ligne de prix (`DEC-100`).
+> Tu habilles ce choix comme le reste de l'assistant des sorts ; tu n'en changes ni les bornes ni les textes.
+
 ## 10. Hors périmètre
 
 - Les cinq onglets, « Comprendre le jeu », « Mon sac » en deux états, les surcouches, la projection, la vitrine et

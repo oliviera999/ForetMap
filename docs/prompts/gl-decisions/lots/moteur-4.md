@@ -1,7 +1,7 @@
 # Lot moteur-4 — La question de case récompensée et la sonde
 
 > Chantier G&L « décisions » · vague 1 · couloir moteur · charge forte · banc : seuils
-> Branche : `claude/gl-decisions-moteur-4` · Attend : moteur-3, ecrans-2 · Modèle : Opus, effort élevé
+> Branche : `claude/gl-decisions-moteur-4` · Attend : moteur-3, ecrans-2 · Modèle : Fable, effort très élevé
 > Lis d'abord `docs/prompts/gl-decisions/REGLES_COMMUNES.md`.
 
 ## 1. Ce que fait ce lot

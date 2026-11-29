@@ -61,7 +61,7 @@ tableau le 23/11), questions de lecture (constat du 24/11), émoji en tête d'un
     les deux `retour_pas_encore` de `sorts.json` (lot contenu-2) ;
   - `src/shared/glSortMomentsCore.js`, les missions `mis-09` et `mis-13`, le `critere` du badge `trouveur` (lot
     moteur-2) ;
-  - `SL005`, `olu-41`, l'escalier (lot moteur-3) ; `olu-14`, `olu-18`, `olu-pf-sonde` (lot moteur-4) ;
+  - `SL002`, `SL005`, `olu-40`, `olu-41`, l'escalier (lot moteur-3) ; `olu-14`, `olu-18`, `olu-pf-sonde` (lot moteur-4) ;
   - `data/gl/tenir/titres.json` (décision d'Oliv) ; `migrations/344_gl_tenir_retours_qcm.sql` (migration déjà
     appliquée) ; `lib/glChapardeur.js`.
 
@@ -433,7 +433,7 @@ Les catalogues de ce lot ne sont **pas** en prod tant que la vague n'est pas sur
 
 - Les quatre erreurs d'Olu ajoutées et les sept textes d'erreur retouchés ; les trois lignes de l'oiseau.
 - Les dix-huit péripéties. `per-01` garde le mot « relance » (« relance de la main qui n'écrit pas ») : le lot
-  moteur-3 retire le sort Relance et ce mot du jeu ; à garder ou à changer (« lance »).
+  moteur-3 éteint le sort Relance par un réglage (il reste rallumable) ; à garder ou à changer (« lance »).
 - `per-23` (« Celui qui bouge dit un mot gentil à un coéquipier ») n'est pas réécrite : masculin seul, mais ce n'est
   pas un nom de rôle.
 - Les 35 pistes des questions de lecture et les quatre textes retouchés.

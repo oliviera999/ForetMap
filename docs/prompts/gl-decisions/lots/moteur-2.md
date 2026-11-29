@@ -1,7 +1,7 @@
 # Lot moteur-2 — Les rôles du tour s'échangent
 
 > Chantier G&L « décisions » · vague 1 · couloir moteur · charge moyenne · banc : seuils
-> Branche : `claude/gl-decisions-moteur-2` · Attend : moteur-1, contenu-1, contenu-2 · Modèle : Opus, effort élevé
+> Branche : `claude/gl-decisions-moteur-2` · Attend : moteur-1, contenu-1, contenu-2 · Modèle : Fable, effort élevé
 > Lis d'abord `docs/prompts/gl-decisions/REGLES_COMMUNES.md`.
 
 ## 1. Ce que fait ce lot
