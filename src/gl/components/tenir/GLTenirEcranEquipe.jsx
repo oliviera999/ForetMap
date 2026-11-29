@@ -13,6 +13,7 @@ import {
   empreinteDuTiroir,
   estSousVoile,
   momentDeLEquipe,
+  porteeParLeVent,
   tourEstJoue,
 } from '../../utils/glTenirMoment.js';
 
@@ -243,6 +244,8 @@ export function GLTenirEcranEquipe({
       pathIndex: maVue?.pathIndex,
       voilePosition: tenir.state?.voilePosition,
     }),
+    // Tant que le tour n'est pas lu, on ne sait pas si l'équipe a lancé : rien.
+    vent: !!maVue && porteeParLeVent({ round, teamId, aLance }),
   });
   const onGeste = (geste) => {
     // Le geste suivant acquitte le retour resté à l'écran.

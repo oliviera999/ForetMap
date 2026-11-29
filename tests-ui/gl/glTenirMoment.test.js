@@ -13,6 +13,7 @@ import {
   empreinteDuTiroir,
   estSousVoile,
   momentDeLEquipe,
+  porteeParLeVent,
   retourDuMoment,
   tourEstJoue,
 } from '../../src/gl/utils/glTenirMoment.js';
@@ -482,6 +483,35 @@ describe('bandeauxDuMoment', () => {
       'Au prochain tour : un seul dé.',
     );
   });
+
+  // Lot ecrans-2, étape 2 : le vent de la caravane se dit au lieu d'un résumé vide.
+  test('le vent de la caravane : une ligne, avec son repère de test ; sans le drapeau, rien', () => {
+    expect(bandeauxDuMoment({ vent: true })).toEqual([
+      {
+        cle: 'vent',
+        fort: null,
+        texte: 'Porté par le vent : la case ne joue pas.',
+        testId: 'gl-tenir-vent',
+      },
+    ]);
+    expect(bandeauxDuMoment({ vent: false })).toEqual([]);
+  });
+});
+
+describe('porteeParLeVent', () => {
+  const tour = (over = {}) => ({ number: 2, phase: 'jeu', ventTeamId: 2, ...over });
+  test('l’équipe posée par le vent, en ouverture ou en jeu, tant qu’elle n’a pas lancé', () => {
+    expect(porteeParLeVent({ round: tour(), teamId: 2 })).toBe(true);
+    expect(porteeParLeVent({ round: tour({ phase: 'ouverture' }), teamId: '2' })).toBe(true);
+  });
+  test('ni après son jet, ni pour une autre équipe, ni au souffle, ni sans vent', () => {
+    expect(porteeParLeVent({ round: tour(), teamId: 2, aLance: true })).toBe(false);
+    expect(porteeParLeVent({ round: tour(), teamId: 3 })).toBe(false);
+    expect(porteeParLeVent({ round: tour({ phase: 'souffle' }), teamId: 2 })).toBe(false);
+    expect(porteeParLeVent({ round: tour({ phase: 'clos' }), teamId: 2 })).toBe(false);
+    expect(porteeParLeVent({ round: tour({ ventTeamId: null }), teamId: 2 })).toBe(false);
+    expect(porteeParLeVent({ round: null, teamId: 2 })).toBe(false);
+  });
 });
 
 describe('estSousVoile', () => {
@@ -572,6 +602,7 @@ describe('textes de la carte du moment : garde-fous', () => {
         desProchainJet: 1,
         enRetrait: true,
         sousVoile: true,
+        vent: true,
       }).flatMap((l) => [l.fort, l.texte]),
       ...bandeauxDuMoment({ unDe: true }).map((l) => l.texte),
       ...['froid', 'tiede', 'chaud', 'deja_trouvee', 'palie', 'page_trouvee', 'pas_encore'].map(

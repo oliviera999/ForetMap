@@ -898,6 +898,39 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     });
   });
 
+  // Lot ecrans-2, étape 2 : l'équipe que le vent a posée le lit, jusqu'à son jet.
+  test('vent de la caravane : la ligne pour mon équipe tant qu’elle n’a pas lancé ; rien après, ni pour une autre', async () => {
+    const tourDuVent = { round: { number: 2, phase: 'jeu', ventTeamId: 2 } };
+    brancher(
+      { ...tourDuVent, teams: [{ id: 2, hasRolledDiceThisRound: false }] },
+      { '/chasse': {} },
+    );
+    const { unmount } = render(ecran({ tenir: tenirWith(TOUT, tourDuVent) }));
+    await waitFor(() =>
+      expect(screen.getByTestId('gl-tenir-vent')).toHaveTextContent(
+        'Porté par le vent : la case ne joue pas.',
+      ),
+    );
+    unmount();
+
+    // Après son jet : la ligne part.
+    brancher({ ...tourDuVent, teams: [{ id: 2, hasRolledDiceThisRound: true }] });
+    const apres = render(ecran({ tenir: tenirWith(TOUT, tourDuVent) }));
+    await waitFor(() => expect(etatDuMoment()).toBeTruthy());
+    await waitFor(() =>
+      expect(apiGlMock.mock.calls.some(([p]) => String(p).endsWith('/tenir/tour'))).toBe(true),
+    );
+    await waitFor(() => expect(screen.queryByTestId('gl-tenir-vent')).toBeNull());
+    apres.unmount();
+
+    // Une autre équipe que la mienne : rien.
+    const autre = { round: { number: 2, phase: 'jeu', ventTeamId: 3 } };
+    brancher({ ...autre, teams: [{ id: 2, hasRolledDiceThisRound: false }] });
+    render(ecran({ tenir: tenirWith(TOUT, autre) }));
+    await waitFor(() => expect(etatDuMoment()).toBe('geste'));
+    expect(screen.queryByTestId('gl-tenir-vent')).toBeNull();
+  });
+
   // Décision 15 : la bulle d'Olu de l'écran d'équipe dit l'erreur du jour, sans la correction
   // tant que le prof n'a pas désigné l'équipe qui l'a trouvée.
   test('erreur du jour d’Olu : la phrase dans la bulle, puis « {équipe} a trouvé : {correction} »', async () => {

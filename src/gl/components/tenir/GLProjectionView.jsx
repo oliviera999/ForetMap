@@ -12,6 +12,7 @@ import { GLSablier } from './GLSablier.jsx';
 import { GLDefisCasePanel } from './GLDefisCasePanel.jsx';
 import { GLCeQuiChange } from './GLCeQuiChange.jsx';
 import { resolveBoardMovementConfig } from '../../utils/glBoardPath.js';
+import { porteeParLeVent, TEXTE_VENT_DE_LA_CARAVANE } from '../../utils/glTenirMoment.js';
 import { PHASE_AUCUN_TOUR, titreDuTour } from '../../constants/tenirPhases.js';
 
 /** États d'une page du carnet → libellé affiché (jamais l'état brut). */
@@ -42,8 +43,11 @@ export function pageEtatLigne(page) {
   return equipe ? `${label} par ${equipe}` : label;
 }
 
-/** Ce qu'une pastille d'équipe dit en plus de sa case (mêmes mots que l'écran d'équipe). */
-export function mentionsDEquipe(team, voile) {
+/**
+ * Ce qu'une pastille d'équipe dit en plus de sa case (mêmes mots que l'écran d'équipe).
+ * `round` : le tour servi ; l'équipe que le vent de la caravane a posée le dit jusqu'à son jet.
+ */
+export function mentionsDEquipe(team, voile, round = null) {
   const mentions = [];
   if (team?.auCamp) mentions.push('au camp');
   if (voile >= 0 && team?.pathIndex != null && team.pathIndex <= voile) {
@@ -54,6 +58,9 @@ export function mentionsDEquipe(team, voile) {
     mentions.push(
       team.desProchainJet === 1 ? 'ce tour-ci : un seul dé' : 'au prochain tour : un seul dé',
     );
+  }
+  if (porteeParLeVent({ round, teamId: team?.id, aLance: !!team?.hasRolledDiceThisRound })) {
+    mentions.push(TEXTE_VENT_DE_LA_CARAVANE);
   }
   return mentions;
 }
@@ -338,6 +345,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0 }) {
                   team={t}
                   fiche={teams.find((e) => Number(e.id) === Number(t.id)) || null}
                   voile={voile}
+                  round={round}
                   active={
                     round?.equipeActiveId != null && Number(round.equipeActiveId) === Number(t.id)
                   }
@@ -417,8 +425,8 @@ function ProjectionErreurOlu({ erreur }) {
 }
 
 /** Une équipe en grosse pastille : mascotte, nom, case, et ce qui la concerne ce tour-ci. */
-function ProjectionEquipe({ team, fiche, voile, active }) {
-  const mentions = mentionsDEquipe(team, voile);
+function ProjectionEquipe({ team, fiche, voile, active, round }) {
+  const mentions = mentionsDEquipe(team, voile, round);
   return (
     <li
       className={`gl-projection__team gl-projection__team--${team.type}${active ? ' is-active' : ''}`}

@@ -418,6 +418,16 @@ describe('GLProjectionView', () => {
       expect(screen.getByTestId('gl-projection-page').textContent).toContain('Le chemin continue.');
     });
 
+    // Lot ecrans-2, étape 2 : la pastille de l'équipe que le vent a posée le dit, jusqu'à son jet.
+    test('vent de la caravane : la pastille de l’équipe posée par le vent porte la phrase', async () => {
+      partie({ tourEnPlus: { ventTeamId: 7 } });
+      render(<GLProjectionView gameId={9} token="t" />);
+      await waitFor(() => expect(screen.getByTestId('stub-board')).toBeTruthy());
+      const [racines, crinieres] = [...document.querySelectorAll('.gl-projection__team')];
+      expect(racines.textContent).toContain('Porté par le vent : la case ne joue pas.');
+      expect(crinieres.textContent).not.toContain('vent');
+    });
+
     // Décision 15 : l'erreur du jour d'Olu se voit en projection ; la correction n'arrive
     // qu'après que le prof a désigné l'équipe qui l'a trouvée, ou à la clôture du tour.
     describe('erreur du jour d’Olu', () => {
@@ -547,6 +557,21 @@ describe('GLProjectionView', () => {
     expect(mentionsDEquipe({ pathIndex: 9, unDe: true, desProchainJet: 1 }, 2)).toEqual([
       'ce tour-ci : un seul dé',
     ]);
+  });
+
+  test('mentionsDEquipe : le vent de la caravane, jusqu’au jet de l’équipe, en ouverture ou en jeu', () => {
+    const VENT = 'Porté par le vent : la case ne joue pas.';
+    const tour = { number: 2, phase: 'jeu', ventTeamId: 7 };
+    expect(mentionsDEquipe({ id: 7, pathIndex: 4 }, 2, tour)).toEqual([VENT]);
+    expect(mentionsDEquipe({ id: 7, pathIndex: 4 }, 2, { ...tour, phase: 'ouverture' })).toEqual([
+      VENT,
+    ]);
+    expect(mentionsDEquipe({ id: 7, pathIndex: 4, hasRolledDiceThisRound: true }, 2, tour)).toEqual(
+      [],
+    );
+    expect(mentionsDEquipe({ id: 8, pathIndex: 4 }, 2, tour)).toEqual([]);
+    expect(mentionsDEquipe({ id: 7, pathIndex: 4 }, 2, { ...tour, phase: 'souffle' })).toEqual([]);
+    expect(mentionsDEquipe({ id: 7, pathIndex: 4 }, 2)).toEqual([]);
   });
 
   test('pageEtatLabel : tous les états ont un libellé', () => {
