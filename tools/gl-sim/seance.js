@@ -332,14 +332,18 @@ async function jouerSeance(ctx, numero, opts = {}) {
     : [...ctx.partie.equipes];
 
   if (ctx.partie.surface === 'tableau') {
-    for (const eq of equipesOrdonnees) {
+    for (const [i, eq] of equipesOrdonnees.entries()) {
       await jouerEquipe(ctx, eq, tour);
-      await ctx.client.appel({
-        token: ctx.mjToken,
-        method: 'post',
-        path: api(ctx, '/tenir/tour/equipe-suivante'),
-        geste: 'equipe-suivante',
-      });
+      // Après la dernière équipe de l'ordre, le serveur refuse (409 FIN_DE_L_ORDRE) : le prof
+      // passe au voile.
+      if (i < equipesOrdonnees.length - 1) {
+        await ctx.client.appel({
+          token: ctx.mjToken,
+          method: 'post',
+          path: api(ctx, '/tenir/tour/equipe-suivante'),
+          geste: 'equipe-suivante',
+        });
+      }
       tour = await lireTour(ctx);
     }
   } else if (opts.parallele) {
