@@ -970,9 +970,12 @@ sorts (`SL002` et les deux du peuple), la jauge de Lumière ; 5 le Marché, les 
 - Le profil `prologue` est supprimé (migration 369 : `complet` + escalier à la séance atteinte).
 
 **Olu « première fois » (M8).** `olu-lignes.json` porte 25 lignes de moment `premiere_fois`
-(`cle`, `seance_escalier`). Deux n'ont aucun évènement : `main` (en attente) et `comptes`, que la
-tablette d'équipe dit elle-même, une fois. Le serveur désigne les autres sur l'évènement qui les
-déclenche :
+(`cle`, `seance_escalier`). Une seule n'a aucun évènement : `comptes`, que la tablette d'équipe
+dit elle-même, une fois. La clé `main` est portée par l'évènement `main_prise`
+`{ roundNumber, geste, olu }` : la première main qu'un écran **garde** dans la partie alors qu'un
+autre écran de la même équipe est connecté (sockets de la salle de la partie) ; il n'est écrit
+que s'il porte la ligne, une fois par partie, jamais en surface `tableau`. Le serveur désigne les
+autres sur l'évènement qui les déclenche :
 `payload.olu: [{ id, teamId? }]` (clé gardée publique sur un payload privé), une seule fois par
 partie — par équipe quand la ligne porte `{equipe}` —, mémoire `gl_game_olu_premieres` ; dans
 l'escalier, jamais avant la séance de la ligne. Une ligne ne se dit pas pour ce que la partie n'a

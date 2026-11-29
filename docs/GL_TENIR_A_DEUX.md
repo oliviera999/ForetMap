@@ -430,7 +430,10 @@ même sur la tablette (`GLTeamSessionView`, tour ouvert ou non) et sur le compte
 Toute la logique (instantané du tour, question de case, Olu, péripétie, main, version d'état,
 présences) vit dans `useGlTenirEquipe` (`src/gl/hooks/`), lue aussi par l'ancien écran
 `GLTenirEquipeView`, **gardé tel quel en surface `tableau`**. La ligne d'Olu `olu-pf-comptes`
-est dite par l'écran lui-même (`useGlTenirOlu`, option `ligneDeLEcran`), sans évènement.
+est dite par l'écran lui-même (`useGlTenirOlu`, option `ligneDeLEcran`), sans évènement. La ligne
+`olu-pf-main` (« Un seul écran joue à la fois. ») vient du serveur : évènement `main_prise`, écrit
+par la garde d'équipe à la première main gardée quand un autre écran de l'équipe est connecté
+(`lib/glEquipeEtat.js › direLaPremiereMain`).
 Phases en mots d'élève : `src/gl/constants/tenirPhases.js`. Tests : `tests-ui/gl/glTenirMoment.test.js`,
 `GLTenirEcranEquipe.test.jsx`, e2e `gl-tenir-tablettes`, `gl-tenir-escalier`.
 
