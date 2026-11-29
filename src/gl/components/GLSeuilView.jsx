@@ -10,6 +10,7 @@ import { GLDefisEntree } from './defis/GLDefisEntree.jsx';
 import { GLCeQuiChange } from './tenir/GLCeQuiChange.jsx';
 import { GLSeuilLettre, GLSeuilMentorat } from './GLSeuilPagesVoyageur.jsx';
 import { GLSeuilGardeRobe } from './GLSeuilGardeRobe.jsx';
+import { GLCopisteMarges, GLCopisteNouvelleNote, useCopisteMarges } from './GLCopisteMarges.jsx';
 import { GLButDeLAnnee } from './tenir/GLButDeLAnnee.jsx';
 import {
   GL_VOYAGEUR_SFX_CHANGED_EVENT,
@@ -314,6 +315,9 @@ export function GLSeuilView({ onNavigateTab, modules }) {
     retenterMentorat,
     gesteParure,
   } = useGLVoyageur();
+  // Les marges du copiste (lot contenu-6) : lues une fois le sac ouvert. Le lot ecrans-8 passera
+  // `tourOuvert` aux deux morceaux (les marges sont à la veillée).
+  const copiste = useCopisteMarges({ actif: !!data });
   const [levelUp, setLevelUp] = useState(null);
   const [gesture, setGesture] = useState(null);
   const [sfxMuted, setSfxMuted] = useState(() => isVoyageurSfxMuted());
@@ -397,6 +401,8 @@ export function GLSeuilView({ onNavigateTab, modules }) {
           </button>
         ) : null}
       </header>
+
+      <GLCopisteNouvelleNote marges={copiste.marges} />
 
       {levelUp ? (
         <div className="gl-seuil-levelup" role="status">
@@ -555,6 +561,9 @@ export function GLSeuilView({ onNavigateTab, modules }) {
         onEcrire={ecrireLettre}
       />
       <GLSeuilMentorat mentorat={data.mentorat} onRetenter={retenterMentorat} />
+
+      {/* Les marges du copiste : une note au crayon reparaît à chaque page tenue par la caravane. */}
+      <GLCopisteMarges marges={copiste.marges} />
 
       {/* M19 : les parures gardées toute l'année, et le but de l'année (jamais un bouton). */}
       <GLSeuilGardeRobe gardeRobe={data.gardeRobe} onGeste={gesteParure} />

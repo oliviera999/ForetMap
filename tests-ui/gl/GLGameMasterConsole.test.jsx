@@ -90,6 +90,71 @@ describe('GLGameMasterConsole', () => {
     await waitFor(() => expect(apiGlMock).toHaveBeenCalledWith('/api/gl/games?classId=1'));
   });
 
+  test('« Marges du copiste » ouvre le mode grand texte pour la classe de la partie', async () => {
+    await import('../../src/gl/components/mj/GLCopisteMargesProf.jsx');
+    apiGlMock.mockImplementation((path) => {
+      if (String(path).startsWith('/api/gl/copiste/marges')) {
+        return Promise.resolve({
+          compteurs: { pagesSelene: 1, notesAllumees: 1, notesTotal: 41 },
+          liasses: [
+            {
+              liasse: 'copiste-p1',
+              titre: 'Le premier monde',
+              notes: [
+                {
+                  code: 'cop-p1-01',
+                  titre: 'Le café',
+                  texte: 'pardon pour la tache',
+                  allumee: true,
+                },
+                {
+                  code: 'cop-p1-02',
+                  titre: 'Comment on entre',
+                  texte: 'elle écrit',
+                  allumee: false,
+                },
+              ],
+            },
+          ],
+          enveloppes: [],
+          partie: {
+            gameId: 42,
+            classId: 1,
+            plateau: 1,
+            dessin: 'baobab',
+            tenir: true,
+            terminee: false,
+            enveloppeOuverte: false,
+            doubleFondOuvert: false,
+            dernierMonde: false,
+          },
+        });
+      }
+      if (String(path).startsWith('/api/gl/games') && !String(path).includes('/42')) {
+        return Promise.resolve([
+          { id: 42, name: 'Partie active', status: 'live', className: '6e A', teamsCount: 1 },
+        ]);
+      }
+      return Promise.resolve(null);
+    });
+    render(<GLGameMasterConsole {...baseProps} gameState={null} />);
+    const actions = await screen.findAllByRole('button', { name: 'Marges du copiste' });
+    expect(screen.queryByTestId('gl-copiste-marges')).toBeNull();
+    fireEvent.click(actions[0]);
+
+    const bloc = await screen.findByTestId('gl-copiste-marges');
+    expect(apiGlMock).toHaveBeenCalledWith('/api/gl/copiste/marges?gameId=42');
+    expect(bloc.classList.contains('gl-copiste-marges--grand-texte')).toBe(true);
+    expect(within(bloc).getByText('pardon pour la tache')).toBeTruthy();
+    // Une note éteinte reste une ligne pointillée : l'écran peut être projeté.
+    expect(bloc.textContent).not.toContain('elle écrit');
+    // Partie non terminée : rien à ouvrir.
+    expect(screen.queryByRole('button', { name: /Ouvrir l'enveloppe/ })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
+    await waitFor(() => expect(screen.queryByTestId('gl-copiste-marges')).toBeNull());
+  });
+
   test('affiche la bannière partie active et le formulaire d’édition', async () => {
     render(<GLGameMasterConsole {...baseProps} gameState={loadedGameState} />);
 
