@@ -360,8 +360,8 @@ séance**. C'est l'**escalier du chapitre 1**, qui remplace l'ancien profil « P
    (deux fouilles, chaud, tiède, froid), et les défis de la Trame hors du tour.
 2. **Séance 2** : tenir une page (la page trouvée attend un lecteur de l'autre peuple),
    l'erreur du jour d'Olu et le défi de case.
-3. **Séance 3** : le voile et son premier dé gris, la **page témoin** (une zone proche du
-   départ pâlit toute seule, pour que les Gnomes essaient la réparation).
+3. **Séance 3** : le voile et son premier dé gris, la **page témoin** (une zone juste
+   derrière la dernière équipe pâlit toute seule, pour que les Gnomes essaient la réparation).
 4. **Séance 4** : trois sorts et la jauge de Lumière.
 5. **Séance 5** : le Marché et les derniers sorts. Ensuite, plus rien de nouveau.
 

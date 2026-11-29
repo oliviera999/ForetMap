@@ -922,7 +922,9 @@ sorts (`SL002` et les deux du peuple), la jauge de Lumière ; 5 le Marché, les 
   palier ne tombe avant la séance 4 — d'ici là, la jauge s'arrête un point sous le palier
   (`lumiere_palier` − 1), sans palier en attente.
 - **Page témoin** : à l'ouverture du tour de la séance 3 (ou sur « Ouvrir la suite » pendant un
-  tour), la zone `endormie` la plus proche du départ passe `palie`, une seule fois par partie.
+  tour), une zone `endormie` passe `palie`, une seule fois par partie : celle au plus grand
+  `rang_case` inférieur ou égal au rang de la dernière équipe encore en route (hors camp) ; s'il
+  n'y en a pas, la plus proche du départ.
 - Évènements : `escalier_pas` `{ pas, modules, sorts, motif: 'tour_clos' | 'prof', roundNumber }`,
   `page_temoin` `{ zoneKey, roundNumber }`.
 - Le profil `prologue` est supprimé (migration 369 : `complet` + escalier à la séance atteinte).

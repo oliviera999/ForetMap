@@ -594,8 +594,9 @@ Au chapitre 1, on n'explique plus les règles : la classe les rencontre, une à 
   appui n'ouvre pas deux marches. La case à cocher de la même ligne coupe l'escalier (tout
   s'ouvre) ou le remet ; le bouton « Revenir aux réglages du profil », lui, n'y touche pas : il
   n'efface que vos autres surcharges (vent, voile, Marché, chapardeur, péripéties, surface).
-- **La page témoin.** À l'ouverture de la séance 3, une zone qui dormait encore, près du départ,
-  pâlit toute seule : les Gnomes découvrent la réparation sans que rien ne soit en jeu. Une
+- **La page témoin.** À l'ouverture de la séance 3, une zone qui dormait encore, juste derrière
+  la dernière équipe (ou, s'il n'y en a pas derrière elle, la plus proche du départ), pâlit toute
+  seule : les Gnomes découvrent la réparation sans que rien ne soit en jeu. Une
   seule fois par partie.
 - **Olu dit le geste, une seule fois.** La première fois qu'un geste arrive dans la partie (le
   premier lancer, la première fouille, le premier dé gris, le premier sort…), Olu le dit en une
