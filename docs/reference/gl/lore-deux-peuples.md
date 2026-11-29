@@ -83,8 +83,8 @@ peuple »_.
 > là-dessous plus d'habitants que dans toute une ville. J'ai compté, gratté, senti.
 > J'ai noté des chiffres — hauteur, humidité, petites bêtes au décimètre carré. Le
 > soir, ma page était solide comme un caillou. Mais il lui manquait quelque chose :
-> elle ne racontait rien. Le Souffle n'aime pas les chiffres, il rôde autour des
-> pages muettes. Demain, il me faudra une histoire.
+> elle ne racontait rien. Les pages muettes sont celles qui pâlissent le plus vite.
+> Demain, il me faudra une histoire.
 
 ### Feuillet « Ce que garde une licorne » _(voix : Sélène, forme licorne)_
 
@@ -94,13 +94,12 @@ peuple »_.
 > histoire sans preuves est une porte ouverte au Souffle. Demain, il me faudra des
 > mains de gnome pour vérifier chaque phrase au ras du sol.
 
-### Feuillet « Les formes de Sélène » _(voix : le copiste)_
+### Feuillet « Les formes de Sélène » _(voix : Sélène, signé « — S. »)_
 
-> On me demande souvent : Sélène était-elle gnome ou licorne ? J'ai recopié tout son
-> carnet, et voici ma réponse : elle était **le passage de l'un à l'autre**. Les plus
-> belles pages — celles que le Souffle n'a jamais pu mordre — sont écrites des deux
-> écritures à la fois : la petite, serrée, pleine de mesures ; et la grande, penchée,
-> pleine de vent. Faites comme elle. Changez de forme sans regret à chaque seuil, et
+> Là-bas, on m'a souvent demandé si j'étais gnome ou licorne. Les deux, l'une après
+> l'autre. Mes plus belles pages sont écrites des deux écritures à la fois : la petite,
+> serrée, pleine de mesures, et la grande, penchée, pleine de vent. Ce sont celles qui
+> n'ont jamais pâli. Faites comme moi : changez de forme sans regret à chaque seuil, et
 > prêtez votre regard à l'autre peuple.
 
 ## 4. Pistes de questions (QCM lore)
