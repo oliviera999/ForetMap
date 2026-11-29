@@ -41,6 +41,12 @@ export function GLTenirTiroir({
   /** Tablette d'équipe : pas de badges ni de proposition de chimère ; « Changer d'équipe ». */
   tablette = false,
   onChangerEquipe = null,
+  /**
+   * Poste du prof (bloc « Équipe active » de la console, écran recopiable au vidéoprojecteur) :
+   * aucune bourse, ni « Changer d'équipe », ni badges, ni proposition de chimère ; le défi à
+   * préparer reste dans la console (le prof y lit ceux de toutes les équipes).
+   */
+  auPoste = false,
   /** Modules G&L (`rewardsEnabled` conditionne « Mes badges ») ; `null` = tout allumé. */
   modules = null,
   presence = null,
@@ -83,7 +89,8 @@ export function GLTenirTiroir({
 
   if (!ouvert) return null;
   const cases = casesEnPastilles(casesAVenir);
-  const bourses = boursesDeLEquipe(membres);
+  const bourses = auPoste ? [] : boursesDeLEquipe(membres);
+  const sansCompte = tablette || auPoste;
   return (
     <aside
       id={id}
@@ -148,7 +155,7 @@ export function GLTenirTiroir({
           </p>
         ) : null}
         {/* Rappel du défi à préparer : il vit aussi dans la carte du moment, tour terminé. */}
-        <GLDefisCasePanel gameId={gameId} refreshKey={cleDeRelecture} />
+        {auPoste ? null : <GLDefisCasePanel gameId={gameId} refreshKey={cleDeRelecture} />}
         <GLPresencePanel
           presence={presence}
           mates={membres}
@@ -169,10 +176,10 @@ export function GLTenirTiroir({
           >
             {peutLire ? <p className="gl-hint gl-role-conseil">{ROLES_EN_CONSEIL.lire}</p> : null}
             <GLCarnetClasseView chasse={chasse} readOnly={!peutLire} />
-            <GLBestiairePanel gameId={gameId} canPropose={!tablette} />
+            <GLBestiairePanel gameId={gameId} canPropose={!sansCompte} />
           </section>
         ) : null}
-        {tablette ? null : (
+        {sansCompte ? null : (
           <section className="gl-tenir-tiroir__badges">
             <GLButton
               type="button"
@@ -189,7 +196,7 @@ export function GLTenirTiroir({
             ) : null}
           </section>
         )}
-        {tablette && onChangerEquipe ? (
+        {tablette && !auPoste && onChangerEquipe ? (
           <GLButton
             type="button"
             variant="ghost"

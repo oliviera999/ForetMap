@@ -8,6 +8,7 @@ import { GLTourSablier } from './GLTourSablier.jsx';
 import { GLSablier, GLSablierReglage } from '../tenir/GLSablier.jsx';
 import { GLTourDesSaisie } from './GLTourDesSaisie.jsx';
 import { GLTourSouffle } from './GLTourSouffle.jsx';
+import { GLTourEquipeActive } from './GLTourEquipeActive.jsx';
 import { GLTeamSpiritPanel } from './GLTeamSpiritPanel.jsx';
 import { GLTourJournal } from './GLTourJournal.jsx';
 import { GLClassLinkPanel } from './GLClassLinkPanel.jsx';
@@ -130,6 +131,10 @@ export function jourDuTour(jour) {
  * voile », Olu, absences, Team Spirit), journal à côté.
  * Toute action passe par le serveur puis recharge (`onReloadGame`).
  *
+ * Au tableau, pendant le jeu, la carte de l'équipe active laisse sa place au bloc « Équipe
+ * active » (`GLTourEquipeActive`) : l'écran de cette équipe, d'où le prof joue ses gestes pour
+ * elle. Il lui faut l'état de la partie (`gameState`, pour le plateau) ; sans lui, la carte reste.
+ *
  * Tant qu'il est monté, la barre du haut de l'application est en « mode séance » (une ligne).
  */
 export function GLTourScreen({
@@ -143,6 +148,8 @@ export function GLTourScreen({
   showFailure,
   voyageurSoundsEnabled = false,
   events = [],
+  /** État de la partie (`toGameViewModel`) : le plateau du bloc « Équipe active », au tableau. */
+  gameState = null,
 }) {
   const { confirm, prompt } = useAppDialogs();
   const olu = useGlTenirOlu({ gameId: game?.id, events, teams, enabled: !!game?.id });
@@ -211,6 +218,15 @@ export function GLTourScreen({
     const ordre = round?.ordre?.length ? round.ordre : (view?.teams || []).map((t) => t.id);
     return ordre.map((id) => byId.get(Number(id))).filter(Boolean);
   }, [view, round]);
+
+  // Au tableau, pendant le jeu : l'écran de l'équipe active remplace sa carte.
+  const equipeActiveId = round?.equipeActiveId != null ? Number(round.equipeActiveId) : null;
+  const equipeActive =
+    surface === 'tableau' && round?.phase === 'jeu' && equipeActiveId != null
+      ? orderedTeams.find((t) => Number(t.id) === equipeActiveId) || null
+      : null;
+  const blocEquipeActive =
+    !!equipeActive && (gameState?.teams || []).some((t) => Number(t.id) === equipeActiveId);
 
   const act = useCallback(
     async (fn) => {
@@ -502,8 +518,43 @@ export function GLTourScreen({
               showFailure={showFailure}
             />
           </div>
+          {blocEquipeActive ? (
+            <GLTourEquipeActive
+              key={equipeActiveId}
+              gameState={gameState}
+              tenir={tenir}
+              teamId={equipeActiveId}
+              vue={equipeActive}
+              token={token}
+              onReloadGame={onReloadGame}
+              pied={
+                <>
+                  <GLButton
+                    type="button"
+                    variant="secondary"
+                    disabled={tourApi.busy}
+                    onClick={() => act(() => tourApi.equipeSuivante())}
+                  >
+                    Équipe suivante
+                  </GLButton>
+                  {/* La correction de position reste au prof, sous l'écran de l'équipe. */}
+                  <GLTourDesSaisie
+                    sansJet
+                    allowLibre
+                    disabled={tourApi.busy}
+                    onLancer={(body) =>
+                      act(() => tourApi.lancer({ ...body, teamId: equipeActiveId }))
+                    }
+                  />
+                </>
+              }
+            />
+          ) : null}
           <div className="gl-tour-teams">
-            {orderedTeams.map((team) => (
+            {(blocEquipeActive
+              ? orderedTeams.filter((t) => Number(t.id) !== equipeActiveId)
+              : orderedTeams
+            ).map((team) => (
               <TeamCard
                 key={team.id}
                 team={team}
@@ -631,7 +682,10 @@ export function GLTourScreen({
             />
           ) : null}
 
-          <GLOluBulle line={olu.line} speakerName={olu.speakerName} frozen={olu.frozen} />
+          {/* Le bloc « Équipe active » porte déjà la bulle d'Olu, dans sa carte du moment. */}
+          {blocEquipeActive ? null : (
+            <GLOluBulle line={olu.line} speakerName={olu.speakerName} frozen={olu.frozen} />
+          )}
           {round?.oluErreur ? (
             <section className="gl-gameplay-block gl-tour-olu" data-testid="gl-tour-olu">
               <p className="gl-tour-olu__phrase">Olu : « {round.oluErreur.texte} »</p>

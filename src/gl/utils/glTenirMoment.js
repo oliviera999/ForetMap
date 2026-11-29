@@ -163,6 +163,8 @@ export function tourEstJoue({ aLance = false, auCamp = false, fouilles = null } 
  * @param {boolean} [p.partieFinie] la partie est close (l'équipe est au camp)
  * @param {boolean} [p.spectateur] élève absent du tour ou en retrait : il voit, il ne joue pas
  * @param {string|null} [p.surface] surface de la partie (`tableau` : le prof porte les gestes)
+ * @param {boolean} [p.poste] l'écran est le poste du prof, qui agit pour l'équipe active (bloc
+ *   « Équipe active » de la console) : « Le tour se joue au tableau. » ne lui est pas dit
  * @param {boolean} [p.tourJoue] le tour de l'équipe est joué (`tourEstJoue`)
  * @param {boolean} [p.presenceOuverte] l'équipe peut dire qui manque (présences du tour)
  * @param {boolean} [p.aucunGeste] aucun geste joué ce tour (`aucunGesteDuTour`)
@@ -191,6 +193,7 @@ export function momentDeLEquipe({
   partieFinie = false,
   spectateur = false,
   surface = null,
+  poste = false,
   tourJoue = false,
   presenceOuverte = false,
   aucunGeste = false,
@@ -278,7 +281,7 @@ export function momentDeLEquipe({
   const regarde = { texte: MESSAGE_SPECTATEUR, spectateur: true };
   if (enJeu) {
     if (spectateur) return dire('joue', regarde);
-    if (surface === 'tableau') return dire('joue', { texte: TEXTES_DU_MOMENT.tableau });
+    if (surface === 'tableau' && !poste) return dire('joue', { texte: TEXTES_DU_MOMENT.tableau });
     return dire('joue', { texte: tourJoue ? TEXTES_DU_MOMENT.joue : TEXTES_DU_MOMENT.patience });
   }
   if (phase === 'souffle') return dire('souffle', { texte: TEXTES_DU_MOMENT.souffle });

@@ -8,11 +8,15 @@ import { GLButton } from '../ui/GLButton.jsx';
  *
  * L'avance libre est une correction, pas un geste du tour : elle attend derrière « Corriger la
  * position… » (écrans de séance, K6) au lieu d'occuper chaque carte d'équipe en permanence.
+ *
+ * `sansJet` : la correction seule, sans la saisie du jet (bloc « Équipe active » de la console,
+ * au tableau : le jet se joue sur l'écran de l'équipe, juste au-dessus).
  */
 export function GLTourDesSaisie({
   count = 2,
   desMode = 'physique',
   allowLibre = false,
+  sansJet = false,
   disabled = false,
   onLancer,
 }) {
@@ -23,7 +27,7 @@ export function GLTourDesSaisie({
 
   return (
     <div className="gl-tour-des" data-testid="gl-tour-des">
-      {desMode === 'physique' ? (
+      {sansJet ? null : desMode === 'physique' ? (
         <form
           className="gl-inline-actions"
           onSubmit={(e) => {

@@ -43,6 +43,8 @@ export function GLTenirMoment({
   lignes = [],
   gameId,
   teamName = '',
+  /** Poste du prof : équipe pour laquelle l'écran agit (ses sorts sont lus pour elle). */
+  pourEquipe = null,
   /** Réglages de la partie (`tenir.settings`) : délai de débat, dés. */
   settings = null,
   /** Bloc `tenir.equipe` : les appareils qui demandent à rejoindre l'équipe. */
@@ -317,6 +319,7 @@ export function GLTenirMoment({
           {moment.sorts && onJeterSort ? (
             <GLSortsParMoment
               gameId={gameId}
+              teamId={pourEquipe}
               refreshKey={cleDeRelecture}
               disabled={occupe}
               onJeter={(code) => onJeterSort(code)}

@@ -31,6 +31,8 @@ const PERIPETIE_MAX_MS = 10 * 60 * 1000;
  * @param {object|null} [p.ligneDeLEcran] ligne d'Olu que l'écran dit lui-même, une fois
  * @param {Function} [p.onLigneDeLEcranDite]
  * @param {boolean} [p.erreurDuJour] la bulle d'Olu dit l'erreur du jour (écran en trois choses)
+ * @param {number|null} [p.pourEquipe] poste du prof (surface « tableau ») : l'écran agit pour
+ *   cette équipe, et chaque geste porte son identifiant — le serveur l'exige d'un prof
  */
 export function useGlTenirEquipe({
   gameState,
@@ -42,17 +44,20 @@ export function useGlTenirEquipe({
   ligneDeLEcran = null,
   onLigneDeLEcranDite = null,
   erreurDuJour = false,
+  pourEquipe = null,
 }) {
   const gameId = gameState?.game?.id;
   const tourApi = useGlTenirTour({
     gameId,
     enabled: !!gameId && !!tenir?.enabled,
     onChanged: onReloadGame,
+    teamId: pourEquipe,
   });
   // Question de case due à l'arrivée du tour (lot 2) : « Répondre » la présente, même si un
   // sort a déplacé l'équipe entre-temps.
   const caseQuestion = useGlQuestionDeCase({
     gameId,
+    teamId: pourEquipe,
     onChanged: async () => {
       await tourApi.refresh();
       await onReloadGame?.();
@@ -178,7 +183,10 @@ export function useGlTenirEquipe({
 
   const pret = !!tenir?.enabled && !!team;
   const settings = tenir?.settings || null;
-  const fouilles = chasse?.carnet?.fouilles || null;
+  const maVue = (tourApi.tour?.teams || []).find((t) => Number(t.id) === Number(teamId)) || null;
+  // Les fouilles de l'équipe viennent de son carnet ; le carnet du prof n'en porte pas, mais le
+  // tour les lui sert pour chaque équipe (`teams[].fouilles`) : le poste du prof les lit là.
+  const fouilles = chasse?.carnet?.fouilles || maVue?.fouilles || null;
   // E4 : réserve de la caravane de l'équipe (servie seulement à ses membres et au prof).
   const reserve =
     settings?.surplus_reserve !== false
@@ -187,7 +195,6 @@ export function useGlTenirEquipe({
   const questionDue =
     (round?.questionsEnAttente || []).find((q) => Number(q.teamId) === Number(teamId)) || null;
   // Les six cases à venir (lot 2) : affichées gratuitement avant le jet.
-  const maVue = (tourApi.tour?.teams || []).find((t) => Number(t.id) === Number(teamId)) || null;
   const casesAVenir =
     round?.phase === 'jeu' && maVue && !maVue.hasRolledDiceThisRound && !maVue.auCamp
       ? maVue.casesAVenir || []

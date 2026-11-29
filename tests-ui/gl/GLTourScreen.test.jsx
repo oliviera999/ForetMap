@@ -1,5 +1,5 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor, fireEvent, act } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, act, within } from '@testing-library/react';
 import { GLTourScreen } from '../../src/gl/components/mj/GLTourScreen.jsx';
 import { useGlModeSeance } from '../../src/gl/utils/glModeSeance.js';
 
@@ -13,6 +13,20 @@ vi.mock('../../src/shared/components/AppDialogsProvider.jsx', () => ({
     confirm: vi.fn().mockResolvedValue(true),
     prompt: vi.fn().mockResolvedValue(''),
   }),
+}));
+// Bloc « Équipe active » (surface tableau) : aucun socket ; le plateau a ses propres tests.
+vi.mock('../../src/gl/realtime/glSocketClient.js', () => ({
+  acquireGlSocket: () => ({ socket: null, release() {} }),
+  subscribeGlGame: () => () => {},
+}));
+vi.mock('../../src/gl/components/GLMapView.jsx', () => ({
+  GLMapView: (props) => (
+    <div
+      data-testid="plateau"
+      data-equipe={String(props.playerTeamId)}
+      data-arrivee={String(props.markerArrivalEnabled)}
+    />
+  ),
 }));
 
 const teams = [
@@ -311,6 +325,123 @@ describe('GLTourScreen', () => {
         {},
       ),
     );
+  });
+
+  /**
+   * Lot ecrans-4.2 : au tableau, pendant le jeu, l'écran de l'équipe active remplace sa carte
+   * dans la console. Le prof y joue ses gestes pour elle ; aucune bourse n'y est montrée.
+   */
+  describe('au tableau, avec l’état de la partie : le bloc « Équipe active »', () => {
+    const etatDePartie = () => ({
+      game: { id: 7, name: 'Partie', status: 'live' },
+      teams,
+      markers: [],
+      events: [],
+      roster: [
+        { playerId: 10, teamId: 2, pseudo: 'joueur-a', powerPoints: 4 },
+        { playerId: 11, teamId: 1, pseudo: 'joueur-b', powerPoints: 6 },
+      ],
+      tenir: {
+        ...tenir,
+        state: { voilePosition: -1 },
+        round: { number: 1, phase: 'jeu', ordre: [2, 1], equipeActiveId: 2 },
+        permissions: {
+          jeter: true,
+          lancer: true,
+          repondre: true,
+          fouiller: true,
+          lire: true,
+          tenir: true,
+        },
+        reserves: [],
+      },
+    });
+    const monter = (etat = etatDePartie()) =>
+      render(
+        <GLTourScreen
+          game={{ id: 7 }}
+          teams={teams}
+          roster={etat.roster}
+          tenir={etat.tenir}
+          token="tok"
+          onReloadGame={vi.fn()}
+          gameState={etat}
+        />,
+      );
+
+    test('l’écran de l’équipe active prend la place de sa carte ; les autres cartes restent, sans bourse nulle part dans le bloc', async () => {
+      monter();
+      const bloc = await screen.findByTestId('gl-tour-equipe-active');
+      expect(bloc).toHaveTextContent('Équipe active : Licornes A');
+      expect(bloc).toHaveAttribute('data-team-id', '2');
+      const ecran = await screen.findByTestId('gl-tenir-equipe');
+      expect(ecran).toHaveAttribute('data-poste', 'true');
+      expect(screen.getByTestId('plateau')).toHaveAttribute('data-equipe', '2');
+      expect(screen.getByTestId('plateau')).toHaveAttribute('data-arrivee', 'false');
+      // La carte de l'équipe active a disparu ; celle de l'autre équipe reste, en lecture.
+      expect(screen.queryByTestId('gl-tour-team-2')).toBeNull();
+      const autre = screen.getByTestId('gl-tour-team-1');
+      expect(autre.querySelector('button[type="submit"]').disabled).toBe(true);
+      // Bourses masquées dans le bloc (l'écran du prof peut être recopié au vidéoprojecteur).
+      expect(screen.queryByTestId('gl-tenir-bourses')).toBeNull();
+      expect(bloc.textContent).not.toMatch(/💎|joueur-a/);
+      // Une seule bulle d'Olu : celle de la carte du moment.
+      expect(document.querySelectorAll('[data-testid="gl-olu-bulle"]').length).toBeLessThanOrEqual(
+        1,
+      );
+    });
+
+    test('sous le bloc : « Équipe suivante » appelle le serveur ; « Corriger la position… » reste au prof', async () => {
+      monter();
+      const bloc = await screen.findByTestId('gl-tour-equipe-active');
+      fireEvent.click(within(bloc).getByRole('button', { name: 'Équipe suivante' }));
+      await waitFor(() =>
+        expect(apiGlMock).toHaveBeenCalledWith(
+          '/api/gl/games/7/tenir/tour/equipe-suivante',
+          'POST',
+          {},
+        ),
+      );
+      fireEvent.click(within(bloc).getByTestId('gl-tour-corriger-position'));
+      const libre = within(bloc).getByTestId('gl-tour-des-libre');
+      fireEvent.change(within(libre).getByLabelText('Motif de l’avance libre'), {
+        target: { value: 'pion mal posé' },
+      });
+      fireEvent.click(within(libre).getByRole('button', { name: 'Avancer' }));
+      await waitFor(() =>
+        expect(apiGlMock).toHaveBeenCalledWith('/api/gl/games/7/tenir/lancer', 'POST', {
+          mode: 'libre',
+          cases: 1,
+          motif: 'pion mal posé',
+          teamId: 2,
+        }),
+      );
+    });
+
+    test('hors de la phase de jeu, ou en surface tablette : pas de bloc, les cartes comme avant', async () => {
+      apiGlMock.mockImplementation(async (path) => {
+        if (path.endsWith('/tenir/tour')) {
+          return tourView({ round: { ...tourView().round, phase: 'ouverture' } });
+        }
+        if (path.includes('/journal/')) return { events: [], teams: [] };
+        return { ok: true };
+      });
+      const { unmount } = monter();
+      await waitFor(() => expect(screen.getAllByTestId(/gl-tour-team-/)).toHaveLength(2));
+      expect(screen.queryByTestId('gl-tour-equipe-active')).toBeNull();
+      unmount();
+      apiGlMock.mockImplementation(async (path) => {
+        if (path.endsWith('/tenir/tour')) return tourView({ surface: 'tablette' });
+        if (path.endsWith('/tenir/sessions')) return { sessions: [] };
+        if (path.includes('/journal/')) return { events: [], teams: [] };
+        return { ok: true };
+      });
+      const etat = etatDePartie();
+      etat.tenir.surface = 'tablette';
+      monter(etat);
+      await waitFor(() => expect(screen.getAllByTestId(/gl-tour-team-/)).toHaveLength(2));
+      expect(screen.queryByTestId('gl-tour-equipe-active')).toBeNull();
+    });
   });
 
   test('sans tour ouvert : bouton « Ouvrir le tour »', async () => {

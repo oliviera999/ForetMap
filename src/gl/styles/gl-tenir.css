@@ -2310,3 +2310,53 @@
     overflow-y: visible;
   }
 }
+
+/*
+ * ── Bloc « Équipe active » de la console (`GLTourEquipeActive`, surface « tableau ») ──
+ * L'écran de l'équipe active, monté dans « Jouer le tour » à la place de sa carte. L'écran
+ * d'équipe remplit la hauteur qu'on lui donne : ici, une part de la fenêtre, pour que le plateau
+ * reste lisible quand l'écran du prof est recopié au vidéoprojecteur (1 920 × 1 080).
+ */
+.gl-tour-equipe-active {
+  display: grid;
+  gap: var(--gl-space-2);
+  min-width: 0;
+  padding: var(--gl-space-2);
+  border: 2px solid var(--gl-accent-warm);
+  border-radius: var(--gl-radius-lg);
+  background: var(--gl-surface);
+}
+.gl-tour-equipe-active__tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--gl-space-1) var(--gl-space-3);
+}
+.gl-tour-equipe-active__tete h3 {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+.gl-tour-equipe-active__ecran {
+  display: flex;
+  flex-direction: column;
+  height: clamp(28rem, 68vh, 46rem);
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--gl-border);
+  border-radius: var(--gl-radius-md);
+}
+.gl-tour-equipe-active__pied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gl-space-2) var(--gl-space-3);
+}
+.gl-tour-equipe-active__pied .gl-tour-des {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gl-space-1) var(--gl-space-2);
+}
+.gl-tour-equipe-active__pied .gl-tour-des__libre {
+  margin-top: 0;
+}
