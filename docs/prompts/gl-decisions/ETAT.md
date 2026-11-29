@@ -99,6 +99,7 @@ Pièges constatés : un arbre de travail n'a pas de `.env` (lancer par `node -r 
 | 29/11 15 h 10 | vérificateur 2 | `548fcc3` | vert | `npm test` : seuls les 4 `remote-media` connus ; `test:ui` 6 915, `test:content` 0 échec, build OK, miroirs CJS à jour ; banc 15/15 sans violation. Vérificateur 3 lancé sur `0361818` (après moteur-2) |
 | 29/11 15 h 25 | `contenu-3` | — | fumée vert | rapport `partielle` (e2e et captures manquants) ; migration `394_gl_histoire_chapitres.sql`, empreinte régénérée après fusion de moteur-2 ; reprise lancée |
 | 29/11 16 h 20 | `contenu-3` | `5d4125a` | fumée vert | migration `394_gl_histoire_chapitres.sql` (> 393), empreinte = 394 ; `npm test` sur base neuve : 4 rouges `remote-media` seulement ; e2e `gl-histoire` 2/2 |
+| 29/11 16 h 30 | vérificateur 3 | `00a120d` | vert | migration 393 appliquée sans erreur, empreinte = 393 ; `npm test` : 4 `remote-media` connus + `tasks-importance` (pollution de base de test, vert sur base neuve) ; `test:ui` : `TaskLogModalOffline` instable sous charge (vert seul) ; banc sans violation ; « corbeau » servi par le corpus (`/api/gl/learning/species/SP0023`, `SP0033`, `SP0044`, `SP0103`, `SP0116`) |
 
 ## Prod au lancement
 
