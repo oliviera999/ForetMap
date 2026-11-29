@@ -227,6 +227,10 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     const { rerender } = render(ecran());
     await waitFor(() => expect(etatDuMoment()).toBe('geste'));
     expect(gestesMontres()).not.toContain('repondre');
+    // Décision 27 : le plateau n'est flouté que pendant une question.
+    const plateauDeLEcran = screen.getByTestId('gl-tenir-plateau');
+    expect(plateauDeLEcran).not.toHaveClass('is-question-ouverte');
+    expect(plateauDeLEcran).not.toHaveAttribute('aria-hidden');
 
     // Une question attend l'équipe : un évènement arrive, l'écran relit son tour.
     etat.tour = {
@@ -239,12 +243,18 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     await screen.findByText('Qui disperse les graines du figuier ?');
     expect(etatDuMoment()).toBe('question');
     expect(gestesMontres()).toEqual([]);
+    // La question de la case est ouverte : le plateau à côté se floute, la réponse ne s'y lit pas.
+    expect(screen.getByTestId('gl-tenir-plateau')).toHaveClass('is-question-ouverte');
+    expect(screen.getByTestId('gl-tenir-plateau')).toHaveAttribute('aria-hidden', 'true');
     fireEvent.click(screen.getByLabelText('Le vent seul'));
     expect(screen.queryByTestId('gl-tenir-debat')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Valider' }));
     const retour = await screen.findByTestId('gl-tenir-case-retour');
     expect(retour.textContent).toBe('Pas encore : le figuier compte sur un oiseau.');
     expect(etatDuMoment()).toBe('retour');
+    // Répondue : le plateau redevient net.
+    expect(screen.getByTestId('gl-tenir-plateau')).not.toHaveClass('is-question-ouverte');
+    expect(screen.getByTestId('gl-tenir-plateau')).not.toHaveAttribute('aria-hidden');
     expect(apiGlMock).toHaveBeenCalledWith(
       '/api/gl/games/7/qcm/answer',
       'POST',
@@ -457,6 +467,43 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     expect(gestesMontres()).toEqual(['fouiller']);
     fireEvent.click(screen.getByRole('button', { name: 'Arrêter de fouiller' }));
     expect(setFouilleMode).toHaveBeenLastCalledWith(false);
+  });
+
+  // Décision 27 : la question d'une zone (« Une page dort ici ») floute aussi le plateau ; la
+  // fouille, elle, n'est pas une question.
+  test('question de zone : le plateau se floute ; il redevient net quand la question se ferme', async () => {
+    const chasse = (question) => ({
+      carnet: { pages: [], fouilles: { restantes: 1, quota: 2, sousVoile: false } },
+      fouilleMode: false,
+      setFouilleMode: vi.fn(),
+      refresh: vi.fn(),
+      question,
+      repondre: vi.fn(),
+      clearQuestion: vi.fn(),
+    });
+    const question = {
+      questionCode: 'CZ-P1-01',
+      presentationToken: 'jeton',
+      question: 'Quel animal vit dans cette zone ?',
+      choices: [
+        { id: 'c1', text: 'Le renne' },
+        { id: 'c2', text: 'Le chameau' },
+      ],
+    };
+    const { rerender } = render(ecran({ chasse: chasse({ question }) }));
+    await waitFor(() => expect(etatDuMoment()).toBe('question'));
+    expect(screen.getByTestId('gl-tenir-plateau')).toHaveClass('is-question-ouverte');
+    expect(screen.getByTestId('gl-tenir-plateau')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByTestId('gl-tenir-plateau')).not.toHaveClass('is-fouille');
+
+    rerender(ecran({ chasse: chasse(null) }));
+    await waitFor(() => expect(etatDuMoment()).toBe('geste'));
+    expect(screen.getByTestId('gl-tenir-plateau')).not.toHaveClass('is-question-ouverte');
+    expect(screen.getByTestId('gl-tenir-plateau')).not.toHaveAttribute('aria-hidden');
+    // Une fouille en cours n'est pas une question : le plateau reste net, au bord doré.
+    rerender(ecran({ chasse: { ...chasse(null), fouilleMode: true } }));
+    await waitFor(() => expect(screen.getByTestId('gl-tenir-plateau')).toHaveClass('is-fouille'));
+    expect(screen.getByTestId('gl-tenir-plateau')).not.toHaveClass('is-question-ouverte');
   });
 
   test('fouille armée, puis le droit se ferme (dernière fouille jouée ailleurs, phase qui change) : le plateau se désarme seul', async () => {

@@ -257,6 +257,7 @@ export function GLTenirEcranEquipe({
     else if (geste === 'lire') tiroir.ouvrir('carnet');
     else if (geste === 'jeter') setSortsOuverts((v) => !v);
   };
+  const questionOuverte = moment.etat === 'question';
   // La présence se dit dans la carte du moment tant que l'équipe n'a rien joué ; ensuite, dans
   // le tiroir. Jamais aux deux endroits à la fois, et jamais à l'élève qui regarde le tour.
   const presenceAuTiroir = moment.presence || spectateur ? null : presence;
@@ -284,9 +285,14 @@ export function GLTenirEcranEquipe({
         occupe={tourApi.busy}
       />
       <div className="gl-tenir-ecran__corps">
+        {/* Pendant une question (case ou zone), le plateau se floute et sort de l'arbre
+            d'accessibilité : la réponse ne se lit pas sur le dessin (décision 27). */}
         <div
-          className={`gl-tenir-ecran__plateau${moment.fouille ? ' is-fouille' : ''}`}
+          className={`gl-tenir-ecran__plateau${moment.fouille ? ' is-fouille' : ''}${
+            questionOuverte ? ' is-question-ouverte' : ''
+          }`}
           data-testid="gl-tenir-plateau"
+          aria-hidden={questionOuverte ? 'true' : undefined}
         >
           {board}
         </div>

@@ -2165,6 +2165,20 @@
 .gl-tenir-ecran__plateau .gl-board-scene .gl-board {
   min-height: 0;
 }
+/* Décision 27 : pendant une question (case ou zone), le plateau se floute — la réponse ne se
+   lit pas sur le dessin. Il redevient net dès que la question est répondue, fermée ou passée. */
+.gl-tenir-ecran__plateau {
+  transition: filter 200ms ease;
+}
+.gl-tenir-ecran__plateau.is-question-ouverte {
+  filter: blur(14px) saturate(0.3) brightness(0.75);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-tenir-ecran__plateau {
+    transition: none;
+  }
+}
 /* En fouille : le plateau attend un toucher, il prend le bord doré. */
 .gl-tenir-ecran__plateau.is-fouille::after {
   content: '';
