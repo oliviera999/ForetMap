@@ -163,6 +163,19 @@ export function GLQcmModal({
   // Énoncé et propositions : le glossaire n'y est consultable qu'APRÈS la réponse —
   // ouvrir le terme lié donnait la réponse (cf. `quizGlossaryReveal`).
   const answeringGlossaryProps = glossaryPropsWhileAnswering(inlineGlossaryProps, showAnswer);
+  // Décision I3 : les puces du glossaire n'apparaissent qu'avec le retour — celles du retour, ou,
+  // s'il n'en porte pas, celles de la présentation (la rangée apparaît, elle ne disparaît pas).
+  const termesOuPresentation = (duRetour, deLaPresentation) =>
+    Array.isArray(duRetour) && duRetour.length
+      ? duRetour
+      : Array.isArray(deLaPresentation)
+        ? deLaPresentation
+        : [];
+  const termesLoreLies = termesOuPresentation(
+    result?.loreGlossaryTerms,
+    presentation?.loreGlossaryTerms,
+  );
+  const termesLies = termesOuPresentation(result?.glossaryTerms, presentation?.glossaryTerms);
 
   return (
     <div className="gl-qcm-modal" role="dialog" aria-label="Quiz">
@@ -212,42 +225,6 @@ export function GLQcmModal({
                   </label>
                 ))}
               </div>
-              {Array.isArray(presentation.loreGlossaryTerms) &&
-              presentation.loreGlossaryTerms.length > 0 ? (
-                <div className="gl-qcm-modal__glossary">
-                  <strong>Glossaire lore :</strong>
-                  <div className="gl-glossary-chips">
-                    {presentation.loreGlossaryTerms.map((term) => (
-                      <button
-                        key={term.lore_code}
-                        type="button"
-                        className="gl-glossary-chip"
-                        onClick={() => onOpenLoreTerm?.(term.lore_code)}
-                      >
-                        {term.terme}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ) : null}
-              {Array.isArray(presentation.glossaryTerms) &&
-              presentation.glossaryTerms.length > 0 ? (
-                <div className="gl-qcm-modal__glossary">
-                  <strong>Glossaire scientifique :</strong>
-                  <div className="gl-glossary-chips">
-                    {presentation.glossaryTerms.map((term) => (
-                      <button
-                        key={term.glossary_code}
-                        type="button"
-                        className="gl-glossary-chip"
-                        onClick={() => onOpenGlossaryTerm?.(term.glossary_code)}
-                      >
-                        {term.terme}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ) : null}
             </div>
             <footer className="gl-qcm-popover__footer">
               <GLButton
@@ -284,11 +261,11 @@ export function GLQcmModal({
                 onOpenLoreTerm={onOpenLoreTerm}
                 seed={questionCode}
               />
-              {Array.isArray(result.loreGlossaryTerms) && result.loreGlossaryTerms.length > 0 ? (
+              {termesLoreLies.length > 0 ? (
                 <div className="gl-qcm-modal__glossary">
                   <strong>Termes lore liés :</strong>
                   <div className="gl-glossary-chips">
-                    {result.loreGlossaryTerms.map((term) => (
+                    {termesLoreLies.map((term) => (
                       <button
                         key={term.lore_code}
                         type="button"
@@ -301,11 +278,11 @@ export function GLQcmModal({
                   </div>
                 </div>
               ) : null}
-              {Array.isArray(result.glossaryTerms) && result.glossaryTerms.length > 0 ? (
+              {termesLies.length > 0 ? (
                 <div className="gl-qcm-modal__glossary">
                   <strong>Termes liés :</strong>
                   <div className="gl-glossary-chips">
-                    {result.glossaryTerms.map((term) => (
+                    {termesLies.map((term) => (
                       <button
                         key={term.glossary_code}
                         type="button"
