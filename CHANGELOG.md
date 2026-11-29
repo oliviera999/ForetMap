@@ -9,6 +9,21 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Ajouté — régler les sorts du grimoire « Tenir à deux » depuis l'interface (G&L)
+
+- Contenus → Sortilèges ouvre un formulaire dédié pour les sorts du grimoire v2, que l'éditeur
+  refusait jusque-là (409). On y règle le texte, le coût, la famille, le peuple, l'activation,
+  le moment de lancement, la limite de lancements, l'exécution (automatique ou par le prof) et
+  l'effet automatique (JSON, avec un modèle par type d'effet). Les règles du chargeur de
+  `sorts.json` sont rejouées côté serveur.
+- Un sort réglé ici est marqué (`gl_spells.modifie_interface_at`, migration 392) : la
+  synchronisation du fichier ne l'écrase plus et ne le repasse pas en « proposé ». « Revenir à
+  la version du fichier » recharge sa seule entrée. « Copier l'entrée sorts.json » sert à
+  reporter le réglage dans le dépôt.
+- Routes `GET|PUT /api/gl/admin/spells/:code/tenir` et
+  `POST /api/gl/admin/spells/:code/tenir/revenir-fichier`.
+- Le chargeur passe désormais aussi la `cible` d'un sort au crible des chaînes interdites.
+
 ### Ajouté — icône discrète pour copier le lien direct
 
 - Pied de discussion forum, de chaque message, des fiches lieu (zone / repère) et des

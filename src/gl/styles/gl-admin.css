@@ -1767,3 +1767,9 @@
 .gl-mj-demo-block h4 {
   margin: 0 0 6px;
 }
+
+/* Éditeur des sorts du grimoire v2 « Tenir à deux » : réglages JSON de l'effet. */
+.gl-spell-tenir-editor .gl-code-textarea {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+}

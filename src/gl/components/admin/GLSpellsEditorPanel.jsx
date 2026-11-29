@@ -12,6 +12,7 @@ import {
   spellToForm,
 } from '../../utils/glSpellsEditorForm.js';
 import { GLSpellFormField } from './GLSpellFormField.jsx';
+import { GLSpellTenirEditor } from './GLSpellTenirEditor.jsx';
 import { GLButton } from '../ui/GLButton.jsx';
 import { GLField } from '../ui/GLField.jsx';
 import { GLInput } from '../ui/GLInput.jsx';
@@ -74,6 +75,13 @@ export function GLSpellsEditorPanel() {
   });
 
   const filteredItems = useMemo(() => filterSpells(items, filterQ), [items, filterQ]);
+  // Grimoire v2 « Tenir à deux » : éditeur dédié (le CRUD historique refuse ces sorts).
+  const selectedIsTenir = useMemo(
+    () =>
+      Boolean(selectedCode) &&
+      items.some((row) => row.spell_code === selectedCode && Number(row.tenir_v2) === 1),
+    [items, selectedCode],
+  );
   const visibleCodes = useMemo(() => filteredItems.map((row) => row.spell_code), [filteredItems]);
 
   const bulk = useGlSpellsBulkEdit({
@@ -238,6 +246,11 @@ export function GLSpellsEditorPanel() {
                     <span aria-hidden="true">{row.emoji || '✨'}</span> <strong>{row.nom}</strong>
                     <span className="gl-hint">{row.spell_code}</span>
                     {casterBadge ? <span className="gl-badge">{casterBadge}</span> : null}
+                    {Number(row.tenir_v2) === 1 ? (
+                      <span className="gl-badge gl-badge--info">
+                        {row.modifie_interface_at ? 'Grimoire · réglé ici' : 'Grimoire'}
+                      </span>
+                    ) : null}
                   </button>
                 </li>
               );
@@ -254,29 +267,33 @@ export function GLSpellsEditorPanel() {
         </aside>
 
         <div>
-          <div className="gl-form">
-            {FORM_FIELDS.map((key) => (
-              <GLSpellFormField
-                key={key}
-                fieldKey={key}
-                value={form[key]}
-                onChange={setField}
-                disabled={key === 'spell_code' && Boolean(selectedCode)}
-              />
-            ))}
-            <div className="gl-inline-actions">
-              {selectedCode ? (
-                <GLButton
-                  type="button"
-                  variant="danger"
-                  onClick={deleteSpell}
-                  disabled={loading || saveStatus === 'saving'}
-                >
-                  Supprimer
-                </GLButton>
-              ) : null}
+          {selectedIsTenir ? (
+            <GLSpellTenirEditor key={selectedCode} code={selectedCode} onSaved={loadList} />
+          ) : (
+            <div className="gl-form">
+              {FORM_FIELDS.map((key) => (
+                <GLSpellFormField
+                  key={key}
+                  fieldKey={key}
+                  value={form[key]}
+                  onChange={setField}
+                  disabled={key === 'spell_code' && Boolean(selectedCode)}
+                />
+              ))}
+              <div className="gl-inline-actions">
+                {selectedCode ? (
+                  <GLButton
+                    type="button"
+                    variant="danger"
+                    onClick={deleteSpell}
+                    disabled={loading || saveStatus === 'saving'}
+                  >
+                    Supprimer
+                  </GLButton>
+                ) : null}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </section>

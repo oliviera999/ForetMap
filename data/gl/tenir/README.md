@@ -226,6 +226,14 @@ coûte 8 gemmes : c'est le but de l'année, affiché grisé dès le chapitre 1. 
 `propose` et n'est ouvert à aucun chapitre ; la Cordée (fenêtre `jeu`, `effet_auto_json.prochain_tour`)
 agit au tour suivant et `offerte_plateau_4` la rend gratuite une fois par équipe au plateau 4.
 
+**Réglage depuis l'interface** (migration 392) : Contenus → Sortilèges règle un sort v2 avec
+les mêmes règles que le chargeur (`PUT /api/gl/admin/spells/:code/tenir`,
+`lib/glSpellTenirEdit.js`) et pose `gl_spells.modifie_interface_at`. Tant que la marque reste,
+le chargeur ne réécrit pas ce sort et ne le repasse pas en `propose` (rapport `conserves`, un
+avertissement par sort). « Revenir à la version du fichier »
+(`POST …/:code/tenir/revenir-fichier`) recharge la seule entrée et efface la marque. Les
+rattachements `gl_chapter_spells` restent réécrits depuis `ouverture_par_chapitre`.
+
 **Mentorat et Lettre** (M23) : leurs textes vivent dans `effet_auto_json` — `{ type: "mentorat",
 consigne, critere_prof, retour_pas_encore, retour_valide }` et `{ type: "lettre", presentation,
 amorces: [{ code, titre, texte }], retour_pas_encore, retour_valide, relecture_prof: [ … ] }`.

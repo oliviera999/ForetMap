@@ -320,6 +320,32 @@ s'appliquent aussitôt ; ceux du prof (Question, Conseil, Pause, Rôle…) entre
 file : vous touchez « Honorer » quand c'est fait, ou « Refuser et rembourser ». Aucun sort ne crée
 de ressource (« Nommer », qui en rendait, est sorti du grimoire le 17 novembre 2026).
 
+### Régler un sort du grimoire depuis l'interface
+
+Dans **Contenus → Sortilèges**, les sorts du grimoire « Tenir à deux » portent la pastille
+**Grimoire**. En cliquant sur l'un d'eux, vous ouvrez un formulaire qui lui est propre :
+
+- **Texte** : nom, emoji, cible, et l'effet tel que les élèves le lisent ;
+- **Coût et lanceurs** : coût en gemmes, famille, peuple qui peut lancer ;
+- **Activation** : actif (lançable en partie) ou inactif (sorti du grimoire), moment de
+  lancement (avant le jet, après le jet, phase jeu, au camp…), et, si besoin, un nombre de
+  lancements limité (par exemple 1 par tour et par équipe, 1 par chapitre et par élève) ;
+- **Effet** : automatique (le jeu applique l'effet) ou par le prof (le sort entre dans votre
+  file) ; l'effet automatique se règle en JSON, à partir d'un modèle par type d'effet (avancer ou
+  reculer, relancer le dé, voir les cases à venir…).
+
+On enregistre avec le bouton **Enregistrer**. Un réglage qui casse une règle du jeu est refusé et
+la raison s'affiche : moment inconnu, effet mal formé, mot interdit dans un texte d'élève…
+Le chapitre où un sort s'ouvre se règle toujours dans **Contenus → Chapitres**.
+
+Le grimoire vient du fichier `sorts.json` du dépôt. Un sort réglé ici est marqué **réglé ici** :
+une mise à jour du fichier ne l'écrase plus. **Revenir à la version du fichier** efface vos
+réglages pour ce sort et reprend ceux du fichier. Pour qu'un réglage survive à une
+réinstallation, utilisez **Copier l'entrée sorts.json** et faites-la recopier dans le dépôt.
+
+> ⚠️ **Point d'attention** — Un réglage s'applique aux lancements suivants de **toutes les
+> parties** en cours, pas seulement à une partie.
+
 ## Ensemble unifié : gains et grimoire (17 novembre 2026)
 
 - **Gains en gemmes** : une page tenue rapporte **une gemme à chaque lecteur présent** (l'équipe qui
