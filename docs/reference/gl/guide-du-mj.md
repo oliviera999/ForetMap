@@ -589,8 +589,8 @@ Au chapitre 1, on n'explique plus les règles : la classe les rencontre, une à 
   « L'écran d'équipe en trois choses ». Elle reste telle quelle quand la partie se joue au
   tableau.)_ En tête de l'écran d'équipe, la liste des gestes possibles à
   cet instant, chacun avec le rôle qu'il appelle : **Gestionnaire** (lancer les dés),
-  **Éclaireuse ou Éclaireur** (la question de la case), **Opératrice ou Opérateur** (les
-  fouilles), **Secrétaire** (lire et faire tenir une page), **Assistante ou Assistant** (les
+  **Éclaireuse ou Éclaireur** (les fouilles), **Opératrice ou Opérateur** (la question de la
+  case), **Secrétaire** (lire et faire tenir une page), **Assistante ou Assistant** (les
   sorts ; dans une équipe de quatre, aussi la question). Les rôles sont un **conseil** : n'importe
   quel membre peut toucher le bouton, l'application ne vérifie rien.
 - **« Ce qui change », au camp.** À la fin du chapitre, trois lignes annoncent le suivant : le

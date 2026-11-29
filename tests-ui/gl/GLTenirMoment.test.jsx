@@ -109,7 +109,7 @@ describe('GLTenirMoment', () => {
     expect(screen.getByTestId('gl-tenir-fouilles')).toHaveTextContent(
       'Touchez la carte · 2 fouilles',
     );
-    expect(screen.getByTestId('gl-tenir-maintenant')).toHaveTextContent('Opératrice ou Opérateur');
+    expect(screen.getByTestId('gl-tenir-maintenant')).toHaveTextContent('Éclaireuse ou Éclaireur');
     expect(screen.queryByTestId('gl-tenir-puces')).toBeNull();
     const arreter = screen.getByRole('button', { name: 'Arrêter de fouiller' });
     expect(arreter).toHaveAttribute('data-geste', 'fouiller');

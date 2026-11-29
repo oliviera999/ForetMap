@@ -449,6 +449,7 @@ router.post(
   }),
 );
 
+// Chemin historique : désigne l'élève qui fouille, l'Éclaireuse ou l'Éclaireur depuis le 24/11.
 router.put(
   '/games/:id/tenir/tour/operateurs',
   requireGlPermission('gl.game.manage'),

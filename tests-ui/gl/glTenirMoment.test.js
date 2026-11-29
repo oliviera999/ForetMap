@@ -151,7 +151,7 @@ describe('momentDeLEquipe — état « geste »', () => {
     expect(moment).toMatchObject({
       etat: 'geste',
       geste: 'repondre',
-      role: 'Éclaireuse ou Éclaireur',
+      role: 'Opératrice ou Opérateur',
       libelle: 'Répondre à la question',
     });
     // Trois puces au plus : lancer, fouiller, lire — « jeter » ne tient plus.
@@ -220,7 +220,7 @@ describe('momentDeLEquipe — état « geste »', () => {
       etat: 'geste',
       geste: 'fouiller',
       fouille: true,
-      role: 'Opératrice ou Opérateur',
+      role: 'Éclaireuse ou Éclaireur',
       detail: '2 fouilles',
     });
     expect(moment.puces).toEqual([]);
