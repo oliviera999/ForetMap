@@ -25,6 +25,14 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - Routes `GET|PUT /api/gl/admin/spells/:code/tenir` et
   `POST /api/gl/admin/spells/:code/tenir/revenir-fichier`.
 - Le chargeur passe désormais aussi la `cible` d'un sort au crible des chaînes interdites.
+- **+ Nouveau sort du grimoire** : création d'un sort de toute pièce sur un type d'effet déjà
+  connu du moteur (`POST /api/gl/admin/spells/tenir`, code attribué par le serveur). Né marqué,
+  il garde ses rattachements aux chapitres à la synchronisation du fichier.
+- L'assistant de lancement demande ses paramètres d'après le **type d'effet** (part publique
+  `effet_public` / `effetPublic` servie par le serveur, sans les champs réservés au prof) et non
+  plus d'après le code du sort : sens d'un déplacement parmi ses `choix` (un seul choix → rien à
+  demander), bénéficiaire d'un héritage. Un sort d'effet `compte_aide: true` compte comme aide
+  (honneur Passeurs), en plus de la liste historique.
 
 ### Ajouté — icône discrète pour copier le lien direct
 

@@ -15,10 +15,11 @@ const { normalizeSpellCodeList, parseSpellCodesFromQuery } = require('../../lib/
 const { buildSpellBulkPatch, buildSpellBulkUpdateSql } = require('../../lib/glSpellBulkPatch');
 const {
   updateTenirSpell,
+  createTenirSpell,
   tenirSpellToDto,
   tenirSpellToFileEntry,
 } = require('../../lib/glSpellTenirEdit');
-const { reloadTenirSpellFromFile } = require('../../lib/glTenirSync');
+const { reloadTenirSpellFromFile, codesSortsDuFichier } = require('../../lib/glTenirSync');
 const { logAudit } = require('../../lib/auditLog');
 const { z, validate } = require('../../lib/validate');
 const asyncHandler = require('../../lib/asyncHandler');
@@ -469,6 +470,36 @@ router.put(
   }),
 );
 
+/**
+ * POST /api/gl/admin/spells/tenir — crée un sort du grimoire v2 de toute pièce (type d'effet
+ * connu du moteur). Code SL### attribué par le serveur ; né « modifié depuis l'interface ».
+ */
+router.post(
+  '/admin/spells/tenir',
+  requireGlPermission('gl.content.manage'),
+  asyncHandler(async (req, res) => {
+    const result = await withTransaction((tx) => createTenirSpell(tx, req.body || {}));
+    if (result.status !== 201) {
+      return res
+        .status(result.status)
+        .json({ error: result.error, ...(result.details ? { details: result.details } : {}) });
+    }
+    const code = result.spell.spell_code;
+    await logAudit('gl_spell_tenir_create', 'gl_spells', code, 'Sort du grimoire créé', {
+      req,
+      payload: { fields: Object.keys(req.body || {}) },
+    });
+    const row = await queryOne('SELECT * FROM gl_spells WHERE spell_code = ? LIMIT 1', [code]);
+    return res.status(201).json({
+      ok: true,
+      created: true,
+      spell: result.spell,
+      entreeFichier: tenirSpellToFileEntry(row),
+      dansFichier: codesSortsDuFichier().has(code),
+    });
+  }),
+);
+
 function normalizeParamCode(req) {
   return String(req.params.code || '')
     .trim()
@@ -492,7 +523,11 @@ router.get(
         .status(409)
         .json({ error: 'Ce sort n’appartient pas au grimoire « Tenir à deux »' });
     }
-    return res.json({ spell: tenirSpellToDto(row), entreeFichier: tenirSpellToFileEntry(row) });
+    return res.json({
+      spell: tenirSpellToDto(row),
+      entreeFichier: tenirSpellToFileEntry(row),
+      dansFichier: codesSortsDuFichier().has(code),
+    });
   }),
 );
 
@@ -518,7 +553,12 @@ router.put(
       payload: { fields: Object.keys(req.body || {}) },
     });
     const row = await queryOne('SELECT * FROM gl_spells WHERE spell_code = ? LIMIT 1', [code]);
-    return res.json({ ok: true, spell: result.spell, entreeFichier: tenirSpellToFileEntry(row) });
+    return res.json({
+      ok: true,
+      spell: result.spell,
+      entreeFichier: tenirSpellToFileEntry(row),
+      dansFichier: codesSortsDuFichier().has(code),
+    });
   }),
 );
 
@@ -561,6 +601,7 @@ router.post(
       ok: true,
       spell: tenirSpellToDto(saved),
       entreeFichier: tenirSpellToFileEntry(saved),
+      dansFichier: codesSortsDuFichier().has(code),
     });
   }),
 );

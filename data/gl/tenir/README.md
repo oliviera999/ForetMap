@@ -232,7 +232,10 @@ les mêmes règles que le chargeur (`PUT /api/gl/admin/spells/:code/tenir`,
 le chargeur ne réécrit pas ce sort et ne le repasse pas en `propose` (rapport `conserves`, un
 avertissement par sort). « Revenir à la version du fichier »
 (`POST …/:code/tenir/revenir-fichier`) recharge la seule entrée et efface la marque. Les
-rattachements `gl_chapter_spells` restent réécrits depuis `ouverture_par_chapitre`.
+rattachements `gl_chapter_spells` sont réécrits depuis `ouverture_par_chapitre`, sauf ceux des
+sorts marqués, gardés tels quels. Un sort peut aussi être **créé** depuis l'interface
+(`POST /api/gl/admin/spells/tenir`, code `SL###` attribué) : absent du fichier, il naît marqué et
+reste en base tant qu'on ne le reporte pas ici.
 
 **Mentorat et Lettre** (M23) : leurs textes vivent dans `effet_auto_json` — `{ type: "mentorat",
 consigne, critere_prof, retour_pas_encore, retour_valide }` et `{ type: "lettre", presentation,

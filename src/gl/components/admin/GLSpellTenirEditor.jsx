@@ -44,13 +44,18 @@ function formatDate(value) {
  * (le serveur rejoue les règles du chargeur de `sorts.json`) ; un sort réglé ici est protégé de
  * la synchronisation du fichier jusqu'à « Revenir à la version du fichier ».
  *
- * @param {string} code code du sort (SL###)
+ * Sans `code` : création d'un sort de toute pièce (`POST /api/gl/admin/spells/tenir`).
+ *
+ * @param {string|null} code code du sort (SL###), `null` pour en créer un
  * @param {() => void} [onSaved] rappel après enregistrement (recharger la liste)
+ * @param {(spell: object) => void} [onCreated] rappel après création (sélectionner le sort)
  */
-export function GLSpellTenirEditor({ code, onSaved }) {
+export function GLSpellTenirEditor({ code = null, onSaved, onCreated }) {
+  const creation = !code;
   const { confirm } = useAppDialogs();
   const [spell, setSpell] = useState(null);
   const [entreeFichier, setEntreeFichier] = useState(null);
+  const [dansFichier, setDansFichier] = useState(false);
   const [form, setForm] = useState(() => tenirSpellToForm(null));
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -60,6 +65,7 @@ export function GLSpellTenirEditor({ code, onSaved }) {
   const applyServer = useCallback((res) => {
     setSpell(res?.spell || null);
     setEntreeFichier(res?.entreeFichier || null);
+    setDansFichier(res?.dansFichier === true);
     setForm(tenirSpellToForm(res?.spell || null));
     setDirty(false);
   }, []);
@@ -68,6 +74,7 @@ export function GLSpellTenirEditor({ code, onSaved }) {
     let cancelled = false;
     setErrors([]);
     setInfo('');
+    if (!code) return undefined;
     apiGL(`/api/gl/admin/spells/${encodeURIComponent(code)}/tenir`)
       .then((res) => {
         if (!cancelled) applyServer(res);
@@ -100,6 +107,11 @@ export function GLSpellTenirEditor({ code, onSaved }) {
     setBusy(true);
     setErrors([]);
     try {
+      if (creation) {
+        const res = await apiGL('/api/gl/admin/spells/tenir', 'POST', payload);
+        onCreated?.(res?.spell || null);
+        return;
+      }
       const res = await apiGL(
         `/api/gl/admin/spells/${encodeURIComponent(code)}/tenir`,
         'PUT',
@@ -167,9 +179,15 @@ export function GLSpellTenirEditor({ code, onSaved }) {
     <div className="gl-form gl-spell-tenir-editor" data-testid="gl-spell-tenir-editor">
       <p className="gl-hint">
         <span className="gl-badge gl-badge--info">Grimoire « Tenir à deux »</span>{' '}
-        {spell?.modifie_interface_at ? (
+        {creation ? (
+          <span>
+            Nouveau sort : choisissez un type d’effet connu du jeu. Le code SL### est attribué à
+            l’enregistrement ; le sort devient lançable une fois rattaché à un chapitre.
+          </span>
+        ) : spell?.modifie_interface_at ? (
           <span className="gl-badge">
-            Réglé ici le {formatDate(spell.modifie_interface_at)} — protégé de sorts.json
+            Réglé ici le {formatDate(spell.modifie_interface_at)} —{' '}
+            {dansFichier ? 'protégé de sorts.json' : 'créé ici, absent de sorts.json'}
           </span>
         ) : (
           <span>Version du fichier sorts.json.</span>
@@ -333,9 +351,9 @@ export function GLSpellTenirEditor({ code, onSaved }) {
 
       <div className="gl-inline-actions gl-inline-actions--wrap">
         <GLButton type="button" onClick={save} disabled={busy || !dirty}>
-          {busy ? 'Enregistrement…' : 'Enregistrer'}
+          {busy ? 'Enregistrement…' : creation ? 'Créer le sort' : 'Enregistrer'}
         </GLButton>
-        {spell?.modifie_interface_at ? (
+        {spell?.modifie_interface_at && dansFichier ? (
           <GLButton type="button" variant="secondary" onClick={revenirFichier} disabled={busy}>
             Revenir à la version du fichier
           </GLButton>

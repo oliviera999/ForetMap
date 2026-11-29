@@ -26,6 +26,8 @@ export function GLSpellsEditorPanel() {
   const [categorySlug, setCategorySlug] = useState('');
   const [filterQ, setFilterQ] = useState('');
   const [bulkError, setBulkError] = useState('');
+  // Création d'un sort du grimoire v2 de toute pièce (éditeur dédié, sans code).
+  const [creatingTenir, setCreatingTenir] = useState(false);
 
   const listPath = useMemo(() => {
     if (!categorySlug) return null;
@@ -241,7 +243,10 @@ export function GLSpellsEditorPanel() {
                   <button
                     type="button"
                     className={selectedCode === row.spell_code ? 'is-active' : ''}
-                    onClick={() => loadItem(row.spell_code)}
+                    onClick={() => {
+                      setCreatingTenir(false);
+                      loadItem(row.spell_code);
+                    }}
                   >
                     <span aria-hidden="true">{row.emoji || '✨'}</span> <strong>{row.nom}</strong>
                     <span className="gl-hint">{row.spell_code}</span>
@@ -259,15 +264,41 @@ export function GLSpellsEditorPanel() {
           <GLButton
             type="button"
             variant="secondary"
-            onClick={startNew}
+            onClick={() => {
+              setCreatingTenir(false);
+              startNew();
+            }}
             disabled={loading || !categorySlug}
           >
             + Nouveau sort
           </GLButton>
+          <GLButton
+            type="button"
+            variant="secondary"
+            onClick={() => setCreatingTenir(true)}
+            disabled={loading}
+          >
+            + Nouveau sort du grimoire
+          </GLButton>
         </aside>
 
         <div>
-          {selectedIsTenir ? (
+          {creatingTenir ? (
+            <GLSpellTenirEditor
+              key="nouveau-sort-grimoire"
+              code={null}
+              onCreated={(spell) => {
+                setCreatingTenir(false);
+                if (!spell?.spell_code) return;
+                setInfo(
+                  `Sort ${spell.spell_code} créé. Rattachez-le à un chapitre pour le lancer.`,
+                );
+                if (spell.category_slug) setCategorySlug(spell.category_slug);
+                loadItem(spell.spell_code);
+                loadList();
+              }}
+            />
+          ) : selectedIsTenir ? (
             <GLSpellTenirEditor key={selectedCode} code={selectedCode} onSaved={loadList} />
           ) : (
             <div className="gl-form">

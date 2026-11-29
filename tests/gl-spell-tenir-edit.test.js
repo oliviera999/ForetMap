@@ -18,6 +18,8 @@ const { initSchema, execute, queryOne } = db;
 const { signAuthToken } = require('../middleware/requireTeacher');
 const { importSorts } = require('../lib/glTenirImport');
 const { buildTenirSpellUpdate } = require('../lib/glSpellTenirEdit');
+const { effetPublic, compteAide } = require('../lib/glSpellEffects');
+const { loadSpellsForChapterIds } = require('../lib/glChapterSpells');
 const { ensureTenirCorpus } = require('./helpers/glTenirFixtures');
 
 const SORTS = JSON.parse(
@@ -29,6 +31,7 @@ const fileEntry = SORTS.sorts.find((s) => s.code === CODE);
 const stamp = Date.now();
 const legacyCode = `SL8${String(stamp).slice(-3)}`;
 let token = '';
+const crees = [];
 
 function auth(req) {
   return req.set('Authorization', `Bearer ${token}`);
@@ -60,6 +63,10 @@ after(async () => {
   await execute('UPDATE gl_spells SET modifie_interface_at = NULL WHERE spell_code = ?', [CODE]);
   await importSorts(db, SORTS);
   await execute('DELETE FROM gl_spells WHERE spell_code = ?', [legacyCode]);
+  for (const code of crees) {
+    await execute('DELETE FROM gl_chapter_spells WHERE spell_code = ?', [code]);
+    await execute('DELETE FROM gl_spells WHERE spell_code = ?', [code]);
+  }
 });
 
 test('buildTenirSpellUpdate : mêmes règles que le chargeur, colonnes dérivées', () => {
@@ -221,4 +228,78 @@ test('routes …/tenir : 409 hors grimoire v2 ; le CRUD historique refuse toujou
 
 test('routes …/tenir : permission gl.content.manage requise', async () => {
   await request(app).get(`/api/gl/admin/spells/${CODE}/tenir`).expect(401);
+});
+
+test('effetPublic : type seul, plus les choix d’un déplacement ; compteAide par effet', () => {
+  assert.deepEqual(effetPublic({ type: 'mentorat', consigne: 'x', critere_prof: 'secret' }), {
+    type: 'mentorat',
+  });
+  assert.deepEqual(effetPublic({ type: 'move_delta', choix: [2] }), {
+    type: 'move_delta',
+    choix: [2],
+  });
+  assert.deepEqual(effetPublic({ kind: 'farce' }), { type: 'mascotte_danse' });
+  assert.equal(effetPublic(null), null);
+  assert.equal(compteAide('SL039', null), true);
+  assert.equal(compteAide('SL099', { type: 'abri', compte_aide: true }), true);
+  assert.equal(compteAide('SL099', { type: 'abri' }), false);
+});
+
+test('POST /admin/spells/tenir crée un sort de toute pièce, protégé de la synchronisation', async () => {
+  await auth(request(app).post('/api/gl/admin/spells/tenir'))
+    .send({ nom: '', cout: 1, fenetre: 'jeu', execution: 'auto' })
+    .expect(400);
+
+  const res = await auth(request(app).post('/api/gl/admin/spells/tenir'))
+    .send({
+      nom: 'Grand Pas',
+      famille: 'commun',
+      peuple: 'any',
+      cout: 2,
+      fenetre: 'avant_jet',
+      limite: { par: 'seance', n: 1, portee: 'equipe' },
+      execution: 'auto',
+      effet_court: 'Ton équipe avance de deux cases.',
+      effet_auto_json: { type: 'move_delta', choix: [2], appliquer_case: false },
+    })
+    .expect(201);
+  const code = res.body.spell.spell_code;
+  crees.push(code);
+  assert.match(code, /^SL\d{3}$/);
+  assert.equal(res.body.spell.category_slug, 'mouvement');
+  assert.ok(res.body.spell.modifie_interface_at);
+  const row = await queryOne('SELECT * FROM gl_spells WHERE spell_code = ?', [code]);
+  assert.equal(Number(row.tenir_v2), 1);
+  assert.equal(row.statut, 'officiel');
+  assert.equal(row.approval_mode, 'auto');
+
+  // Rattaché à un chapitre depuis l'écran Chapitres : la synchronisation garde le lien.
+  const chap = await queryOne(
+    'SELECT chapter_id FROM gl_chapter_spells WHERE spell_code = ? LIMIT 1',
+    ['SL002'],
+  );
+  assert.ok(chap, 'un chapitre du corpus ouvre SL002');
+  await execute(
+    'INSERT INTO gl_chapter_spells (chapter_id, spell_code, order_index) VALUES (?, ?, 999)',
+    [chap.chapter_id, code],
+  );
+  const rep = await importSorts(db, SORTS);
+  assert.deepEqual(rep.errors, []);
+  const lien = await queryOne(
+    'SELECT 1 AS ok FROM gl_chapter_spells WHERE chapter_id = ? AND spell_code = ?',
+    [chap.chapter_id, code],
+  );
+  assert.ok(lien, 'rattachement gardé');
+  const kept = await queryOne('SELECT statut FROM gl_spells WHERE spell_code = ?', [code]);
+  assert.equal(kept.statut, 'officiel', 'absent du fichier mais pas repassé en propose');
+
+  // L'assistant reçoit la part publique de l'effet (et rien d'autre).
+  const map = await loadSpellsForChapterIds(db, [chap.chapter_id]);
+  const servi = map.get(Number(chap.chapter_id)).find((sp) => sp.spell_code === code);
+  assert.deepEqual(servi.effet_public, { type: 'move_delta', choix: [2] });
+  const mentorat = map.get(Number(chap.chapter_id)).find((sp) => sp.spell_code === 'SL027');
+  if (mentorat) assert.deepEqual(Object.keys(mentorat.effet_public), ['type']);
+
+  // Pas de « revenir au fichier » pour un sort qui n'y est pas.
+  await auth(request(app).post(`/api/gl/admin/spells/${code}/tenir/revenir-fichier`)).expect(409);
 });

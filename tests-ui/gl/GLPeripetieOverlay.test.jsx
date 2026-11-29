@@ -75,6 +75,32 @@ describe('GLSpellCastEffectParams', () => {
       neededParams({ tenir_v2: true, spell_code: 'SL005', ressource: 'choix', cible: 'equipe' }),
     ).toEqual([]);
     expect(neededParams({ spell_code: 'SCT01' })).toEqual([]);
+    // Par type d'effet (part publique servie par le serveur), quel que soit le code du sort.
+    expect(
+      neededParams({
+        tenir_v2: true,
+        spell_code: 'SL051',
+        effet_public: { type: 'move_delta', choix: [-2, 2] },
+      }),
+    ).toEqual(['delta']);
+    expect(
+      neededParams({
+        tenirV2: true,
+        spellCode: 'SL052',
+        effetPublic: { type: 'move_delta', choix: [2] },
+      }),
+    ).toEqual([]);
+    expect(
+      neededParams({ tenir_v2: true, spell_code: 'SL002', effet_public: { type: 'reroll' } }),
+    ).toEqual([]);
+    expect(
+      neededParams({
+        tenir_v2: true,
+        spell_code: 'SL053',
+        cible: 'eleve',
+        effet_public: { type: 'heritage' },
+      }),
+    ).toEqual(['heritage']);
     // Plus de ressource à choisir : le brouillon n'en porte pas, même si on en fournit une.
     expect(buildDraftOptions({ ressource: 'coeurs', delta: 1 })).toEqual({
       partnerTeamId: undefined,

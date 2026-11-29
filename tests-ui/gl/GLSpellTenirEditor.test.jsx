@@ -77,15 +77,26 @@ describe('GLSpellsEditorPanel — sort du grimoire v2', () => {
           ],
         });
       }
+      if (u === '/api/gl/admin/spells/tenir' && method === 'POST') {
+        return Promise.resolve({
+          ok: true,
+          spell: { ...FARCE, ...body, spell_code: 'SL051', category_slug: 'mouvement' },
+        });
+      }
       if (u === '/api/gl/admin/spells/SL036/tenir' && method === 'PUT') {
         return Promise.resolve({
           ok: true,
           spell: { ...FARCE, ...body, modifie_interface_at: '2026-11-29T10:00:00Z' },
           entreeFichier: { code: 'SL036' },
+          dansFichier: true,
         });
       }
       if (u === '/api/gl/admin/spells/SL036/tenir') {
-        return Promise.resolve({ spell: FARCE, entreeFichier: { code: 'SL036' } });
+        return Promise.resolve({
+          spell: FARCE,
+          entreeFichier: { code: 'SL036' },
+          dansFichier: true,
+        });
       }
       if (u === '/api/gl/admin/spells/SL036') {
         return Promise.resolve({ spell: { spell_code: 'SL036', nom: 'Farce' } });
@@ -124,5 +135,49 @@ describe('GLSpellsEditorPanel — sort du grimoire v2', () => {
         .mocked(apiGL)
         .mock.calls.some(([u, m]) => u === '/api/gl/admin/spells/SL036' && m === 'PUT'),
     ).toBe(false);
+  });
+});
+
+describe('GLSpellsEditorPanel — nouveau sort du grimoire', () => {
+  test('crée un sort de toute pièce à partir d’un modèle d’effet', async () => {
+    vi.mocked(apiGL).mockImplementation((url, method, body) => {
+      const u = String(url);
+      if (u === '/api/gl/spell-categories')
+        return Promise.resolve([{ slug: 'mouvement', nom: 'Mouvement' }]);
+      if (u.includes('/api/gl/admin/spells?')) {
+        return Promise.resolve({ category: { slug: 'mouvement' }, items: [] });
+      }
+      if (u === '/api/gl/admin/spells/tenir' && method === 'POST') {
+        return Promise.resolve({
+          ok: true,
+          spell: { ...body, spell_code: 'SL051', category_slug: 'mouvement' },
+        });
+      }
+      return Promise.resolve({ spell: null });
+    });
+    render(<GLSpellsEditorPanel />);
+    fireEvent.click(await screen.findByRole('button', { name: '+ Nouveau sort du grimoire' }));
+    await screen.findByTestId('gl-spell-tenir-editor');
+    fireEvent.change(screen.getByLabelText('Nom'), { target: { value: 'Grand Pas' } });
+    fireEvent.change(screen.getByLabelText('Coût en gemmes'), { target: { value: '2' } });
+    fireEvent.change(screen.getByLabelText('Exécution'), { target: { value: 'auto' } });
+    fireEvent.click(screen.getByLabelText('Effet automatique'));
+    fireEvent.change(screen.getByLabelText('Partir d’un modèle'), {
+      target: { value: 'move_delta' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Créer le sort' }));
+    await waitFor(() => {
+      const post = vi
+        .mocked(apiGL)
+        .mock.calls.find(([u, m]) => u === '/api/gl/admin/spells/tenir' && m === 'POST');
+      expect(post).toBeTruthy();
+      expect(post[2]).toMatchObject({
+        nom: 'Grand Pas',
+        cout: 2,
+        execution: 'auto',
+        effet_auto_json: { type: 'move_delta', choix: [-1, 1] },
+      });
+    });
+    expect(await screen.findByText(/SL051 créé/)).toBeInTheDocument();
   });
 });
