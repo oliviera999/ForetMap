@@ -106,6 +106,7 @@ Pièges constatés : un arbre de travail n'a pas de `.env` (lancer par `node -r 
 | 29/11 17 h 55 | `contenu-3` (reprise 2) | `1edbf3a47` | — | test de gating corrigé (la question du test parmi celles du défi), route inchangée ; 5/5 sur base neuve, 210 tests learning/gating verts |
 | 29/11 18 h 05 | `moteur-3` | — | seuils vert, alertes après 3.5 | rapport `partielle` (5 captures manquantes) ; alertes `ecartLicornesGnomes` (moyenne P4 1,50 → 0,72 ; difficulté P3 0,80 → -0,02, P4) et `reculsLumiere` (difficulté P3 0,4 → 0,6, une exécution) : acceptées comme expliquées par `DEC-100` (Progression change les trajectoires à graine égale) ; prod lue : `SL002`/`SL005` sans `modifie_interface_at`, aucun sort réglé depuis l'interface ; au-delà de la fiche : en « Tenir », `game.chapter_spells` ne sert que les sorts ouverts ; reprise lancée |
 | 29/11 20 h 20 | `moteur-3` | `bd7b4ef` | seuils vert (alertes après 3.5 acceptées, `DEC-100`) | aucune migration ; 5 captures faites ; `npm test` base neuve : `remote-media` + `api.test` (assigned_count, instable, aussi sans le lot) ; `gl-ensemble-unifie-souffle` corrigé ; vérificateur 5 lancé |
+| 29/11 21 h 00 | vérificateur 5 | `7cba62c` | vert | `npm test` : seuls les 4 `remote-media` ; `test:ui` 6 952, `test:content` 0 échec, build OK ; banc `ensemble-unifie`, `multi-appareils`, `escalier` sans violation (attendus manqués d'équilibre : `partGnomes`, `equipesSousVoile`, `carnetComplet`, `doublePlafond`, `pagesTenues` en escalier) |
 
 ## Prod au lancement
 
