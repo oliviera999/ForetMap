@@ -1,7 +1,7 @@
 # Lot ecrans-4 — Au tableau, un seul écran d'équipe
 
 > Chantier G&L « décisions » · vague 1 · couloir écrans · charge forte, reprise prévue · banc : seuils
-> Branche : `claude/gl-decisions-ecrans-4` · Attend : ecrans-3, moteur-4 · Modèle : Opus, effort élevé
+> Branche : `claude/gl-decisions-ecrans-4` · Attend : ecrans-3, moteur-4 · Modèle : Fable, effort très élevé
 > Lis d'abord `docs/prompts/gl-decisions/REGLES_COMMUNES.md`.
 
 ## 1. Ce que fait ce lot

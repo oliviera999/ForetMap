@@ -21,7 +21,7 @@ Ce kit **remplace** le prompt orchestrateur du 23-24/11 et ses quatre addenda (g
 | `instantanes/` | les lots à migration | état de la prod relevé le 24/11, en lecture seule |
 | `sources/` | les lots qui les citent | textes et données versés **mot pour mot** (exclus de Prettier) |
 | `verifs/` | relecture | sorties des contrôles du kit |
-| `.claude/agents/gl-decisions-lot.md` (racine du dépôt) | l'orchestratrice | le sous-agent d'un lot : sa propre copie du dépôt, Opus, effort élevé |
+| `.claude/agents/gl-decisions-lot.md` (racine du dépôt) | l'orchestratrice | le sous-agent d'un lot : sa propre copie du dépôt ; modèle et effort donnés par `plan.json`, lot par lot (Fable ou Opus) |
 
 Règles de fusion du chantier (Oliv, 24/11) : aucune attente de CI ; seul le banc local (`tools/gl-sim/`) décide ;
 intégration par vagues. S'y ajoute un choix de Claude, gardé faute d'avis contraire : pas de fusion sur `main` le

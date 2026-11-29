@@ -37,32 +37,32 @@ tests).
 
 `plan.json` (même dossier) est la forme lisible par un script de ce tableau.
 
-| Lot | Couloir | Vague | Titre | Étapes | Attend | Banc | Migration | Charge |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `moteur-1` | moteur | 1 | Moteur du tour | 4 | — | seuils | — | moyenne |
-| `moteur-2` | moteur | 1 | Les rôles du tour s'échangent | 3 | `moteur-1`, `contenu-1`, `contenu-2` | seuils | mig-regles-roles (ex N+8) | moyenne |
-| `moteur-3` | moteur | 1 | Escalier et règles de séance | 4 | `moteur-2`, `contenu-2`, `ecrans-1` | seuils | mig-relance (ex N+3, seulement si l'import ne suffit pas) | forte |
-| `moteur-4` | moteur | 1 | La question de case récompensée et la sonde | 3 | `moteur-3`, `ecrans-2` | seuils | mig-cases-question (ex N+2) ; mig-sonde (ex N+7) | forte |
-| `moteur-5` | moteur | 1 | Trame, Lumière, appareils | 4 | `moteur-4` | seuils | mig-lumiere-trame (ex N+1) | moyenne |
-| `ecrans-1` | ecrans | 1 | Portes et surfaces, bilan Team Spirit, onglets des biomes, message d'état | 6 | — | fumée | — | moyenne |
-| `ecrans-2` | ecrans | 1 | L'erreur d'Olu visible, la question sans sa réponse visible | 4 | `ecrans-1`, `moteur-1` | fumée | — | moyenne |
-| `ecrans-3` | ecrans | 1 | Les mascottes sautent de case en case | 5 | `ecrans-2` | fumée | — | moyenne |
-| `ecrans-4` | ecrans | 1 | Au tableau, un seul écran d'équipe | 7 | `ecrans-3`, `moteur-4` | seuils | — | forte, reprise prévue |
-| `ecrans-5` | ecrans | 2 | Le son : la projection chante | 3 | `ecrans-4` | fumée | — | légère |
-| `ecrans-6` | ecrans | 2 | Les mots du voyage à l'écran, « Mon sac », la visite d'Olu, le fond du plateau | 4 | `ecrans-5`, `contenu-2` | fumée | — | moyenne |
-| `ecrans-7` | ecrans | 2 | La table de jeu I : matières, tablette d'équipe, gemmes, typographie, barre | 5 | `ecrans-6`, `contenu-6` | fumée | — | forte |
-| `ecrans-8` | ecrans | 2 | La table de jeu II : cinq onglets, « Mon sac » en deux états, surcouches, projection | 4 | `ecrans-7`, `contenu-6` | fumée | — | forte, reprise prévue |
-| `ecrans-9` | ecrans | 2 | Le plateau : symboles gravés, figurines, voile qui pâlit, fil doré | 5 | `ecrans-8` | fumée | — | moyenne |
-| `ecrans-10` | ecrans | 2 | La fouille et l'oiseau | 6 | `ecrans-9` | fumée | — | moyenne |
-| `ecrans-11` | ecrans | 2 | Les moments forts et les sons du tour | 5 | `ecrans-10` | fumée | — | moyenne |
-| `contenu-1` | contenu | 1 | Catalogues du tour : erreurs d'Olu, péripéties, retours, questions de lecture, mots du voyage | 6 | — | fumée | — | forte |
-| `contenu-2` | contenu | 1 | Pistes de zone, badges, Passeur, textes d'écran, pseudo de la Lettre | 6 | `contenu-1` | fumée | — | moyenne |
-| `contenu-3` | contenu | 1 | Page Histoire : lue par une question, délai annoncé, textes, illustrations | 4 | `contenu-2` | fumée | mig-histoire (ex N+4) | forte, reprise prévue |
-| `contenu-4` | contenu | 1 | Carnet de Sélène et notes du copiste : les données | 3 | `contenu-3` | fumée | mig-copiste-carnet (ex N+6) | forte |
-| `contenu-5` | contenu | 2 | Lexique du voyage, pages servies, vitrine, « +1 » du journal, traces de passage | 7 | `contenu-4`, `ecrans-4`, `ecrans-6` | fumée | mig-pages-servies (remplace N+5 : base neuve et « Mon sac ») | forte |
-| `contenu-6` | contenu | 2 | Les marges du copiste | 5 | `contenu-5` | fumée | — | forte |
-| `fin-1` | fin | 3 | Décisions consignées et règles v4 | 5 | tous les lots des vagues 1 et 2 | complet | — | moyenne |
-| `fin-2` | fin | 3 | Docs de référence, docs du prof, skills, vérifications complètes | 4 | `fin-1` | complet | — | forte, reprise prévue |
+| Lot | Couloir | Vague | Titre | Étapes | Attend | Banc | Migration | Charge | Modèle, effort |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `moteur-1` | moteur | 1 | Moteur du tour | 4 | — | seuils | — | moyenne | Opus, élevé |
+| `moteur-2` | moteur | 1 | Les rôles du tour s'échangent | 3 | `moteur-1`, `contenu-1`, `contenu-2` | seuils | mig-regles-roles (ex N+8) | moyenne | Fable, élevé |
+| `moteur-3` | moteur | 1 | Escalier et règles de séance | 5 | `moteur-2`, `contenu-2`, `ecrans-1` | seuils | — | forte | Fable, élevé |
+| `moteur-4` | moteur | 1 | La question de case récompensée et la sonde | 3 | `moteur-3`, `ecrans-2` | seuils | mig-cases-question (ex N+2) ; mig-sonde (ex N+7) | forte | Fable, très élevé |
+| `moteur-5` | moteur | 1 | Trame, Lumière, appareils | 4 | `moteur-4` | seuils | mig-lumiere-trame (ex N+1) | moyenne | Fable, élevé |
+| `ecrans-1` | ecrans | 1 | Portes et surfaces, bilan Team Spirit, onglets des biomes, message d'état | 6 | — | fumée | — | moyenne | Opus, élevé |
+| `ecrans-2` | ecrans | 1 | L'erreur d'Olu visible, la question sans sa réponse visible | 4 | `ecrans-1`, `moteur-1` | fumée | — | moyenne | Opus, élevé |
+| `ecrans-3` | ecrans | 1 | Les mascottes sautent de case en case | 5 | `ecrans-2` | fumée | — | moyenne | Opus, élevé |
+| `ecrans-4` | ecrans | 1 | Au tableau, un seul écran d'équipe | 7 | `ecrans-3`, `moteur-4` | seuils | — | forte, reprise prévue | Fable, très élevé |
+| `ecrans-5` | ecrans | 2 | Le son : la projection chante | 3 | `ecrans-4` | fumée | — | légère | Opus, élevé |
+| `ecrans-6` | ecrans | 2 | Les mots du voyage à l'écran, « Mon sac », la visite d'Olu, le fond du plateau | 4 | `ecrans-5`, `contenu-2` | fumée | — | moyenne | Opus, élevé |
+| `ecrans-7` | ecrans | 2 | La table de jeu I : matières, tablette d'équipe, gemmes, typographie, barre | 5 | `ecrans-6`, `contenu-6` | fumée | — | forte | Opus, élevé |
+| `ecrans-8` | ecrans | 2 | La table de jeu II : cinq onglets, « Mon sac » en deux états, surcouches, projection | 4 | `ecrans-7`, `contenu-6` | fumée | — | forte, reprise prévue | Fable, élevé |
+| `ecrans-9` | ecrans | 2 | Le plateau : symboles gravés, figurines, voile qui pâlit, fil doré | 5 | `ecrans-8` | fumée | — | moyenne | Opus, élevé |
+| `ecrans-10` | ecrans | 2 | La fouille et l'oiseau | 6 | `ecrans-9` | fumée | — | moyenne | Opus, élevé |
+| `ecrans-11` | ecrans | 2 | Les moments forts et les sons du tour | 5 | `ecrans-10` | fumée | — | moyenne | Opus, élevé |
+| `contenu-1` | contenu | 1 | Catalogues du tour : erreurs d'Olu, péripéties, retours, questions de lecture, mots du voyage | 6 | — | fumée | — | forte | Opus, élevé |
+| `contenu-2` | contenu | 1 | Pistes de zone, badges, Passeur, textes d'écran, pseudo de la Lettre | 6 | `contenu-1` | fumée | — | moyenne | Opus, élevé |
+| `contenu-3` | contenu | 1 | Page Histoire : lue par une question, délai annoncé, textes, illustrations | 4 | `contenu-2` | fumée | mig-histoire (ex N+4) | forte, reprise prévue | Opus, élevé |
+| `contenu-4` | contenu | 1 | Carnet de Sélène et notes du copiste : les données | 3 | `contenu-3` | fumée | mig-copiste-carnet (ex N+6) | forte | Fable, élevé |
+| `contenu-5` | contenu | 2 | Lexique du voyage, pages servies, vitrine, « +1 » du journal, traces de passage | 7 | `contenu-4`, `ecrans-4`, `ecrans-6` | fumée | mig-pages-servies (remplace N+5 : base neuve et « Mon sac ») | forte | Opus, élevé |
+| `contenu-6` | contenu | 2 | Les marges du copiste | 5 | `contenu-5` | fumée | — | forte | Fable, élevé |
+| `fin-1` | fin | 3 | Décisions consignées et règles v4 | 5 | tous les lots des vagues 1 et 2 | complet | — | moyenne | Fable, élevé |
+| `fin-2` | fin | 3 | Docs de référence, docs du prof, skills, vérifications complètes | 4 | `fin-1` | complet | — | forte, reprise prévue | Opus, élevé |
 
 **Couloirs.** Un couloir possède ses fichiers ; deux lots du même couloir ne tournent jamais ensemble. Dans un
 couloir, l'ordre est celui du tableau.
@@ -113,8 +113,13 @@ celui dont le plus de lots dépendent (chemin critique de la vague 1 : `moteur-1
 ## 4. Lancer un lot
 
 - **Outil** : le sous-agent `gl-decisions-lot` (défini dans `.claude/agents/gl-decisions-lot.md` : sa propre copie du
-  dépôt, Opus, effort élevé), lancé **en arrière-plan**. S'il n'est pas proposé, un sous-agent général avec
-  `isolation: worktree`, modèle Opus.
+  dépôt), lancé **en arrière-plan**. S'il n'est pas proposé, un sous-agent général avec `isolation: worktree`.
+- **Modèle et effort : ceux du lot.** Passe au lancement les champs `modele` et `effort` de `plan.json` (colonne
+  « Modèle, effort » du tableau de la section 2), tels quels : `fable` ou `opus`, `high` ou `xhigh`. C'est une
+  consigne d'Oliv (29/11, `DEC-101`) : neuf lots en Fable, là où une erreur est subtile et chère, quinze en Opus.
+  Si le modèle demandé est refusé ou indisponible, relance le lot en Opus, effort élevé, et écris dans `ETAT.md`
+  « repli de modèle » sur la ligne du lot : ce n'est pas une reprise. Une reprise garde le modèle de son lot. Toi,
+  tu restes en Opus, effort élevé.
 - **Message de lancement, mot pour mot** (remplace `<id>` et `<titre>`) :
 
   > Chantier « G&L décisions » du dépôt oliviera999/ForetMap. Tu es la session du lot <id> (<titre>), et seulement de
@@ -245,7 +250,7 @@ Oliv de relancer le même prompt.
 
 - **Le sous-agent ne démarre pas, ou n'a pas le droit de pousser** (deux essais) : lance le lot par une session sans
   écran, depuis ton terminal, en arrière-plan :
-  `claude -p "<message de lancement>" --model opus --worktree gl-decisions-<id> > /tmp/gl-decisions-<id>.log 2>&1 &`
+  `claude -p "<message de lancement>" --model <modele du lot> --worktree gl-decisions-<id> > /tmp/gl-decisions-<id>.log 2>&1 &`
   (ajoute le mode de permission qu'il faut pour qu'elle puisse écrire et pousser : `claude --help` ; non vérifié)
   puis suis sa branche comme à la section 5.
 - **Rien de tout cela ne marche** : écris en tête de `ETAT.md` « relais manuel », avec les messages de lancement des

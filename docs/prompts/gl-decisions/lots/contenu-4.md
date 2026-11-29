@@ -1,7 +1,7 @@
 # Lot contenu-4 — Carnet de Sélène et notes du copiste : les données
 
 > Chantier G&L « décisions » · vague 1 · couloir contenu · charge forte · banc : fumée
-> Branche : `claude/gl-decisions-contenu-4` · Attend : contenu-3 · Modèle : Opus, effort élevé
+> Branche : `claude/gl-decisions-contenu-4` · Attend : contenu-3 · Modèle : Fable, effort élevé
 > Lis d'abord `docs/prompts/gl-decisions/REGLES_COMMUNES.md`.
 
 ## 1. Ce que fait ce lot
