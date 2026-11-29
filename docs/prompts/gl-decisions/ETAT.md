@@ -28,7 +28,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | `ecrans-3` | ecrans | 1 | Les mascottes sautent de case en case | 5 | `ecrans-2` | fumée | — | moyenne | fusionné (`1af6676`) |
 | `ecrans-4` | ecrans | 1 | Au tableau, un seul écran d'équipe | 7 | `ecrans-3`, `moteur-4` | seuils | — | forte, reprise prévue | fusionné (`9812a8721`) |
 | `ecrans-5` | ecrans | 2 | Le son : la projection chante | 3 | `ecrans-4` | fumée | — | légère | fusionné (`1a946984f`) |
-| `ecrans-6` | ecrans | 2 | Les mots du voyage à l'écran, « Mon sac », la visite d'Olu, le fond du plateau | 4 | `ecrans-5`, `contenu-2` | fumée | — | moyenne | en cours (lancé le 29/11 21 h 10) |
+| `ecrans-6` | ecrans | 2 | Les mots du voyage à l'écran, « Mon sac », la visite d'Olu, le fond du plateau | 4 | `ecrans-5`, `contenu-2` | fumée | — | moyenne | fusionné (`67cb14c67`) |
 | `ecrans-7` | ecrans | 2 | La table de jeu I : matières, tablette d'équipe, gemmes, typographie, barre | 5 | `ecrans-6`, `contenu-6` | fumée | — | forte | à faire |
 | `ecrans-8` | ecrans | 2 | La table de jeu II : cinq onglets, « Mon sac » en deux états, surcouches, projection | 4 | `ecrans-7`, `contenu-6` | fumée | — | forte, reprise prévue | à faire |
 | `ecrans-9` | ecrans | 2 | Le plateau : symboles gravés, figurines, voile qui pâlit, fil doré | 5 | `ecrans-8` | fumée | — | moyenne | à faire |
@@ -38,19 +38,19 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | `contenu-2` | contenu | 1 | Pistes de zone, badges, Passeur, textes d'écran, pseudo de la Lettre | 6 | `contenu-1` | fumée | — | moyenne | fusionné (`b124990`) |
 | `contenu-3` | contenu | 1 | Page Histoire : lue par une question, délai annoncé, textes, illustrations | 4 | `contenu-2` | fumée | mig-histoire (ex N+4) | forte, reprise prévue | fusionné (`5d4125a`, puis `1edbf3a47` après reprise 2) |
 | `contenu-4` | contenu | 1 | Carnet de Sélène et notes du copiste : les données | 3 | `contenu-3` | fumée | mig-copiste-carnet (ex N+6) | forte | fusionné (`cc05401`) |
-| `contenu-5` | contenu | 2 | Lexique du voyage, pages servies, vitrine, « +1 » du journal, traces de passage | 7 | `contenu-4`, `ecrans-4`, `ecrans-6` | fumée | mig-pages-servies (remplace N+5 : base neuve et « Mon sac ») | forte | à faire |
+| `contenu-5` | contenu | 2 | Lexique du voyage, pages servies, vitrine, « +1 » du journal, traces de passage | 7 | `contenu-4`, `ecrans-4`, `ecrans-6` | fumée | mig-pages-servies (remplace N+5 : base neuve et « Mon sac ») | forte | en cours (lancé le 29/11 21 h 52) |
 | `contenu-6` | contenu | 2 | Les marges du copiste | 5 | `contenu-5` | fumée | — | forte | à faire |
 | `fin-1` | fin | 3 | Décisions consignées et règles v4 | 5 | tous les lots des vagues 1 et 2 | complet | — | moyenne | à faire |
 | `fin-2` | fin | 3 | Docs de référence, docs du prof, skills, vérifications complètes | 4 | `fin-1` | complet | — | forte, reprise prévue | à faire |
 
-Sessions de lot lancées : 15 sur 24. Reprises lancées : 3 sur 8.
+Sessions de lot lancées : 16 sur 24. Reprises lancées : 3 sur 8.
 
 ## Vagues
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 13 / 13 (clôture `7a8fac5`, vérifications vertes) | #778 (fusionnée le 29/11 à 20 h 36) | `10bf1be` | 1.268.0 (`ad12764`) | 1.268.0 (déployée le 29/11 à 20 h 40, révision `ad12764`) |
-| 2 | 1 / 9 | — | — | — | — |
+| 2 | 2 / 9 | — | — | — | — |
 | 3 | 0 / 2 | — | — | — | — |
 
 ## Migrations (étiquette → fichier)
@@ -120,6 +120,7 @@ Pièges constatés : un arbre de travail n'a pas de `.env` (lancer par `node -r 
 | 29/11 20 h 35 | clôture vague 1 | `7a8fac5` | vert | `origin/main` déjà contenu, aucune renumérotation (393 → 398) ; 13 fragments reportés sous `[Non publié]` et supprimés ; empreinte = 398 ; lint, format, `test:ui` 7 013, `test:content`, build, `check:runtime`, `check:bundle` (509,9 / 510) verts ; `npm test` 4 rouges connus ; e2e G&L 70 passés, `gl-histoire` vert seul sur base neuve, `gl-tenir-escalier` instable (1/3) ; banc `ensemble-unifie` 10/10 et `multi-appareils` 5/5 sans violation, attendus manqués = connus. Réponses d'Oliv reçues aux trois questions |
 | 29/11 20 h 45 | vague 1 en prod | `ad12764` | — | 7 bis fini : 1.268.0 servie, 398 appliquée, catalogues à jour, `tenir_delai_fiche_secondes` = 3600 ; vague 2 ouverte : seul `ecrans-5` a toutes ses attentes (la vague 2 est une chaîne : ecrans-5 → ecrans-6 → contenu-5 → contenu-6 → ecrans-7 → ecrans-8 → 9 → 10 → 11) |
 | 29/11 21 h 10 | `ecrans-5` | `1a946984f` | fumée vert (15/15, attendus manqués = départ) | aucune migration, aucun fichier serveur ; musique sur la projection seule après « Activer le son » (clé locale `gl_projection_son_active`), atténuée à × 0,4 pendant une question ; `GLZoneMusicMuteButton` supprimé ; e2e `gl-tenir-projection` adapté ; `check:bundle` 509,9 ; `ecrans-6` lancé |
+| 29/11 21 h 52 | `ecrans-6` | `67cb14c67` | fumée vert (`ensemble-unifie` 10/10, `multi-appareils` 5/5 ; « corbeau » du corpus de Sélène, alerte hors chantier connue) | aucune migration ; 6.2 dans `GLTourContext.jsx` (`paused`), `useGuidedTour` inchangé ; test `gl-mots-du-voyage` avec liste blanche commentée ; incident local : une passe de `test:content` sur la base partagée `foretmap_test` (sans effet en prod) ; `check:bundle` 509,9 ; `contenu-5` lancé |
 
 ## Prod au lancement
 
@@ -183,6 +184,8 @@ cases au nouveau texte, 0 à l'ancien. Aucune autre écriture : rien d'autre dan
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
 ### À relire
+
+- `ecrans-6` : liste blanche de `gl-mots-du-voyage` — 7 chaînes du Marché et des sorts à réécrire au-delà du mot (propositions au rapport) ; 5 champs de catalogue attendent l'avis d'Oliv : `olu-14`, `SL027`, `SL050`, `trame-reparer`, `ep-III-03` ; `olu-pf-comptes` attend `contenu-5`.
 
 - `ecrans-5` : l'atténuation de la musique suit aussi les tablettes (plateau flouté) ; la musique de zone est tue partout (la route des zones refuse la projection) : faut-il couper `modules.zone_music_enabled` ?
 
