@@ -23,7 +23,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | `moteur-3` | moteur | 1 | Escalier et règles de séance | 5 | `moteur-2`, `contenu-2`, `ecrans-1` | seuils | — | forte | à faire |
 | `moteur-4` | moteur | 1 | La question de case récompensée et la sonde | 3 | `moteur-3`, `ecrans-2` | seuils | mig-cases-question (ex N+2) ; mig-sonde (ex N+7) | forte | à faire |
 | `moteur-5` | moteur | 1 | Trame, Lumière, appareils | 4 | `moteur-4` | seuils | mig-lumiere-trame (ex N+1) | moyenne | à faire |
-| `ecrans-1` | ecrans | 1 | Portes et surfaces, bilan Team Spirit, onglets des biomes, message d'état | 6 | — | fumée | — | moyenne | en cours (lancé à 11 h 50) |
+| `ecrans-1` | ecrans | 1 | Portes et surfaces, bilan Team Spirit, onglets des biomes, message d'état | 6 | — | fumée | — | moyenne | fusionné (`920d9de`) |
 | `ecrans-2` | ecrans | 1 | L'erreur d'Olu visible, la question sans sa réponse visible | 4 | `ecrans-1`, `moteur-1` | fumée | — | moyenne | à faire |
 | `ecrans-3` | ecrans | 1 | Les mascottes sautent de case en case | 5 | `ecrans-2` | fumée | — | moyenne | à faire |
 | `ecrans-4` | ecrans | 1 | Au tableau, un seul écran d'équipe | 7 | `ecrans-3`, `moteur-4` | seuils | — | forte, reprise prévue | à faire |
@@ -49,7 +49,7 @@ Sessions de lot lancées : 3 sur 24. Reprises lancées : 0 sur 8.
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 0 / 13 | — | — | — | — |
+| 1 | 1 / 13 | — | — | — | — |
 | 2 | 0 / 9 | — | — | — | — |
 | 3 | 0 / 2 | — | — | — | — |
 
@@ -86,6 +86,7 @@ Pièges constatés : un arbre de travail n'a pas de `.env` (lancer par `node -r 
 
 | Heure | Lot | Commit | Banc | Remarque |
 | --- | --- | --- | --- | --- |
+| 29/11 12 h 35 | `ecrans-1` | `920d9de` | fumée vert (attendus manqués = départ) | aucune migration ; rapport : `npm test` 13 rouges côté ForêtMap (tâches, référents, relais média, polices), déjà rouges avant le lot selon lui — à confirmer par le vérificateur |
 
 ## Prod au lancement
 
@@ -129,6 +130,18 @@ Lu le 29/11 à 11 h 45 (Casablanca), connecteur `foretmap`, lecture seule.
 
 ### À relire
 
+- `ecrans-1` : message d'élève « L’équipe vient de jouer. Voici où vous en êtes. » ; libellés prof des surfaces
+  (« Tablettes (les équipes jouent en même temps) », « Tableau (une équipe à la fois, le prof porte les gestes) »,
+  « Hybride (ancienne valeur) », « Bilan déjà enregistré : à vérifier ») ; libellés de réglage « Marché pendant le
+  tour (tablettes) » et « Sablier du tour, tablettes (secondes, 0 = sans) » ; plateau 4 : la coupe « la rivière et
+  la fourmilière » de la taïga tombe sous la toundra dans le texte du chapitre (donnée, hors lot).
+
 ### À faire entre deux vagues
+
+- `ecrans-1` : ouvrir les biomes des plateaux 1 à 4 (un onglet par biome, biotope puis biocénose ; pas d'image en
+  double) ; enregistrer un bilan Team Spirit avec une carte retirée et le rouvrir ; réglages « Tenir » sans case de
+  coupure ni « Hybride » ; ne plus réimporter le corpus QCM depuis le tableur. Rien à poser en prod. Choix sans
+  demander : images d'en-tête sous le titre de l'onglet ; `cartes_json` du bilan = cartes retirées (colonne CSV
+  `cartes_nommees` au nom trompeur). Capture `appareils-etat-perime.png` à refaire (e2e `gl-tenir-tablettes`).
 
 ### Alertes de banc et lots bloqués
