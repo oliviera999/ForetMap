@@ -87,7 +87,7 @@ Un tour est un objet serveur à **phases** : `ouverture` → `jeu` → `souffle`
 | Voile (dé gris)                                    | prof                        | prof                                                                   |
 | Retrait, avance libre, absences, file des demandes | prof                        | prof                                                                   |
 
-- Au `tableau`, une seule équipe est **active** à la fois (bouton « équipe suivante ») et un **sablier** client (réglage, 180 s) tourne ; rien n'est annulé quand il sonne. Rien ne change au tableau sans décision.
+- Au `tableau`, une seule équipe est **active** à la fois (bouton « équipe suivante » ; après la dernière équipe de l'ordre, le serveur refuse — 409 `FIN_DE_L_ORDRE`, « Toutes les équipes ont joué. » — et le tour passe au voile) et un **sablier** client (réglage, 180 s) tourne ; rien n'est annulé quand il sonne. Rien ne change au tableau sans décision.
 - Sur `tablette`, les équipes agissent **en parallèle** pendant `jeu` ; le moteur accepte des actions simultanées d'équipes différentes (une action par équipe à la fois, verrouillage par équipe).
 - **Plusieurs appareils par équipe** (M13) : une équipe peut jouer sur plusieurs écrans — des tablettes de classe, les comptes de ses élèves.
   - **Version d'état** : chaque équipe en partie porte un compteur qui avance à chaque geste ; tout geste envoie la version vue. Périmée, le geste est refusé **sans perte** : « L'équipe a déjà joué ce geste. Voici où vous en êtes. », et l'écran se recharge. De deux gestes partis au même instant, un seul passe.

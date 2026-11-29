@@ -7,3 +7,8 @@
 - **Erreur du jour d'Olu sans répétition** (décision 18) : tirée sans remise dans la partie ; aucune erreur ne
   revient tant que le pool du plateau n'est pas épuisé, et le cycle suivant ne commence jamais par celle du
   tour précédent. Replis inchangés (« tous », puis toutes).
+- **Fin de l'ordre au tableau** (décision 18) : après la dernière équipe de l'ordre,
+  `POST /api/gl/games/:id/tenir/tour/equipe-suivante` répond 409 `FIN_DE_L_ORDRE` (« Toutes les équipes ont
+  joué. ») sans rien écrire, au lieu de rendre la main à la première équipe ; le prof passe au voile. La
+  console garde son bouton « Équipe suivante » jusqu'au lot ecrans-4. Le banc n'appelle plus « équipe
+  suivante » après la dernière équipe.

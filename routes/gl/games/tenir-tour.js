@@ -41,6 +41,7 @@ const ERROR_MESSAGES = {
   NO_TEAMS: 'Aucune équipe sur cette partie',
   NO_PATH: 'Le chapitre n’a pas de chemin numéroté',
   AUCUN_TOUR: 'Aucun tour ouvert',
+  FIN_DE_L_ORDRE: 'Toutes les équipes ont joué.',
   PHASE_INVALIDE: 'Phase invalide (jeu, souffle, clos)',
   PHASE_ORDRE: 'Les phases se suivent : ouverture → jeu → souffle → clos',
   FACE_INVALIDE: 'Face de dé invalide (1 à 6)',
