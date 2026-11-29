@@ -19,7 +19,7 @@
       "id": "per-03",
       "plateau": 1,
       "biome_slug": "jungle_afc",
-      "texte": "Une colonne de fourmis traverse le plateau : l'équipe se lève, fait le tour de sa table en file indienne, et se rassied. Personne ne marche sur la colonne.",
+      "texte": "Une colonne de fourmis traverse le chemin : l'équipe se lève, fait le tour de sa table en file indienne, et se rassied. Personne ne marche sur la colonne.",
       "passable": true
     },
     {

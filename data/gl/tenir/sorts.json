@@ -356,7 +356,7 @@
       },
       "cible": "deux_equipes",
       "execution": "auto",
-      "effet_court": "Vous offrez la Cordée à une équipe de l'autre peuple : au prochain tour, le meilleur de vos deux jets vaut pour les deux, et le voile ne vous touche pas. Au plateau 4, la première Cordée de chaque équipe est offerte.",
+      "effet_court": "Vous offrez la Cordée à une équipe de l'autre peuple : au prochain tour, le meilleur de vos deux jets vaut pour les deux, et le voile ne vous touche pas. Dans le quatrième monde, la première Cordée de chaque équipe est offerte.",
       "effet_auto_json": {
         "type": "cordee",
         "paye": "lanceuse",
@@ -526,7 +526,7 @@
       },
       "cible": "classe",
       "execution": "prof",
-      "effet_court": "expliquer deux minutes à la classe une page ou une espèce ; payé une fois, un « pas encore » se retente sans repayer",
+      "effet_court": "expliquer deux minutes à toute la caravane une page ou une espèce ; payé une fois, un « pas encore » se retente sans repayer",
       "effet_auto_json": {
         "type": "mentorat",
         "un_par_seance": true,
@@ -553,10 +553,10 @@
       },
       "cible": "carnet_classe",
       "execution": "prof",
-      "effet_court": "une page écrite par l'élève entre au carnet de la classe, en marge, après relecture ; un « pas encore » se réécrit sans repayer",
+      "effet_court": "une page écrite par l'élève entre au carnet de la caravane, en marge, après relecture ; un « pas encore » se réécrit sans repayer",
       "effet_auto_json": {
         "type": "lettre",
-        "presentation": "Une Lettre, c'est une page à toi, en marge du carnet de Sélène. Ton professeur la relit, puis elle entre au carnet de la classe.",
+        "presentation": "Une Lettre, c'est une page à toi, en marge du carnet de Sélène. Ton professeur la relit, puis elle entre au carnet de la caravane.",
         "amorces": [
           {
             "code": "vu",
@@ -575,7 +575,7 @@
           }
         ],
         "retour_pas_encore": "Pas encore : ta page a besoin d'un détail de plus. Lis la piste de ton professeur et réécris-la quand tu veux. Tu n'as rien à repayer.",
-        "retour_valide": "Ta page est entrée au carnet de la classe, en marge. Elle y restera.",
+        "retour_valide": "Ta page est entrée au carnet de la caravane, en marge. Elle y restera.",
         "relecture_prof": [
           "Ni le visage de Sélène, ni le nom de l'oiseau, ni le copiste.",
           "Le Souffle se décrit par ce qu'on voit (ça pâlit, ça se tait), jamais comme quelqu'un.",
@@ -712,7 +712,7 @@
         "n": 1,
         "portee": "eleve"
       },
-      "effet_court": "indice complet d'une page du carnet de la classe (titre et détail, sans le polygone)",
+      "effet_court": "indice complet d'une page du carnet de la caravane (titre et détail, sans le polygone)",
       "execution": "auto",
       "perimetre": "inclus"
     },
@@ -740,7 +740,7 @@
         "n": 1,
         "portee": "eleve"
       },
-      "effet_court": "une fouille personnelle en veillée : verdict seulement (froid, tiède, chaud), empreinte partagée avec la classe",
+      "effet_court": "une fouille personnelle en veillée : verdict seulement (froid, tiède, chaud), empreinte partagée avec la caravane",
       "execution": "auto",
       "perimetre": "inclus"
     },
