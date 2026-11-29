@@ -560,9 +560,12 @@ export function GLChaptersAdminView() {
                 resolveDisplayMarkdown={resolveStoryMarkdown}
               />
               <span className="gl-hint">
-                Astuce : <code>![légende](scene:N)</code> intercale la N-ième scène de récit du
-                chapitre (médiathèque <code>GL_recit_0N-chapN_*</code>) dans le texte ; les autres
-                scènes restent en galerie de fin.
+                Astuce : <code>![légende](scene:point-d-eau-tari)</code> intercale la scène nommée
+                (clé médiathèque sans le préfixe <code>GL_recit_0N-chapN_</code>, cherchée dans ce
+                chapitre puis dans les autres) ; <code>![légende](scene:N)</code> reste compris
+                (N-ième scène du chapitre). La légende devient celle de l’image. Si le texte cite au
+                moins une scène, les autres ne s’affichent pas ; sinon, elles restent en galerie de
+                fin.
               </span>
             </label>
             <label>

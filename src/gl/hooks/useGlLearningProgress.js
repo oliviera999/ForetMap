@@ -10,6 +10,7 @@ const EMPTY = Object.freeze({
   feuillet_codes: [],
   content_page_slugs: [],
   ecosystem_slugs: [],
+  chapter_story_plateaux: [],
 });
 
 /**
@@ -36,6 +37,7 @@ export function useGlLearningProgress(authToken) {
         feuillet_codes: pick('feuillet_codes'),
         content_page_slugs: pick('content_page_slugs'),
         ecosystem_slugs: pick('ecosystem_slugs'),
+        chapter_story_plateaux: pick('chapter_story_plateaux'),
       });
     } catch {
       setData(EMPTY);

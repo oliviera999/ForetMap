@@ -1447,6 +1447,11 @@ router.get(
 
     const params = [];
     let sql = `${LORE_QUESTION_SELECT} WHERE statut = 'actif'`;
+    // Les questions de catégorie `histoire` ne servent qu'au contrôle de la page Histoire
+    // (présentées par code) : jamais dans la liste où un élève pioche (lot contenu-3).
+    if (!hasGlPermission(req.glAuth, 'gl.content.manage')) {
+      sql += " AND categorie_slug <> 'histoire'";
+    }
     if (chapitreSlug) {
       sql += ' AND chapitre_slug = ?';
       params.push(chapitreSlug);

@@ -61,6 +61,7 @@ const { z, validate } = require('../../lib/validate');
 const asyncHandler = require('../../lib/asyncHandler');
 const { sendSafeError } = require('../../lib/safeErrorResponse');
 
+const { isEleveGlUserType, isRecitProfSeul } = require('../../lib/glChapterStoryAccess');
 const router = express.Router();
 
 // O-audit §4 — PUT /admin/:id : champs éditables déclaratifs (buildDynamicUpdate).
@@ -244,7 +245,12 @@ const MARKER_UPDATE_FIELDS = [
 const idParamSchema = z.object({ id: z.coerce.number().finite() });
 const markerIdParamSchema = z.object({ markerId: z.coerce.number().finite() });
 
-async function readChapterFull(slugOrId) {
+/**
+ * @param {string|number} slugOrId
+ * @param {{ userType?: string|null }} [options] lecteur : un élève (`gl_player`, `gl_guest`) ne
+ *   reçoit jamais le récit d'un chapitre réservé au prof (`CHAPITRES_RECIT_PROF_SEUL`).
+ */
+async function readChapterFull(slugOrId, { userType = null } = {}) {
   const isNumeric = typeof slugOrId === 'number' || /^\d+$/.test(String(slugOrId || ''));
   const chapter = isNumeric
     ? await queryOne(
@@ -270,6 +276,7 @@ async function readChapterFull(slugOrId) {
         [normalizeSlug(slugOrId)],
       );
   if (!chapter) return null;
+  if (isEleveGlUserType(userType) && isRecitProfSeul(chapter.slug)) chapter.story_markdown = '';
   chapter.map_image_frame = parseMapImageFrameJson(chapter.map_image_frame_json);
   delete chapter.map_image_frame_json;
   attachChapterTheme(chapter);
@@ -325,7 +332,7 @@ router.get(
   asyncHandler(async (req, res) => {
     const slug = normalizeSlug(req.params.slug);
     if (!slug) return res.status(400).json({ error: 'Slug invalide' });
-    const data = await readChapterFull(slug);
+    const data = await readChapterFull(slug, { userType: req.glAuth?.userType ?? null });
     if (!data) return res.status(404).json({ error: 'Chapitre introuvable' });
     return res.json({
       chapter: data.chapter,

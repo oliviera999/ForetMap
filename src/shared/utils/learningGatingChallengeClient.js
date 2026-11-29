@@ -14,6 +14,9 @@ import {
   oluSeriesProgressSentence,
 } from './oluLearningVoice.js';
 
+/** Voix des textes du conditionnement côté G&L (option `voix: 'gl'`, lot contenu-3). */
+export const GATING_VOICE_GL = 'gl';
+
 export function createFmGatingHandlers(api) {
   return {
     fetchChallenge(resourceType, resourceRef) {
@@ -65,6 +68,8 @@ export function createGlGatingHandlers(apiGL) {
     return dataset === 'qcm_lore' ? '/api/gl/lore/qcm' : '/api/gl/qcm';
   }
   return {
+    /** Voix des textes du conditionnement (lue par le bouton et le panneau de question). */
+    voix: GATING_VOICE_GL,
     fetchChallenge(resourceType, resourceRef) {
       const params = new URLSearchParams({
         resourceType: String(resourceType),
@@ -92,12 +97,94 @@ export function isCooldownLocked(cooldown) {
   return !!(cooldown && cooldown.locked);
 }
 
+// ---------------------------------------------------------------------------------------------
+// Voix Gnomes & Licornes (`voix: 'gl'`, lot contenu-3) : toutes les ressources conditionnées de
+// G&L disent le délai en clair, avant de répondre et après une erreur, au ton « Pas encore ».
+// Sans l'option, les textes de ForêtMap ne changent pas.
+// ---------------------------------------------------------------------------------------------
+
+function isGlVoice(options) {
+  return String(options?.voix || '') === GATING_VOICE_GL;
+}
+
+/** Délai en toutes lettres : « 1 heure », « 2 heures », « 30 minutes ». */
+export function formatRetryDelayWords(hours) {
+  const h = Math.max(0, Number(hours) || 0);
+  if (h <= 0) return '';
+  if (h < 1) {
+    const minutes = Math.max(1, Math.round(h * 60));
+    return minutes === 1 ? '1 minute' : `${minutes} minutes`;
+  }
+  const whole = Math.round(h * 100) / 100;
+  if (Number.isInteger(whole)) return whole === 1 ? '1 heure' : `${whole} heures`;
+  const totalMinutes = Math.round(h * 60);
+  const hh = Math.floor(totalMinutes / 60);
+  const mm = totalMinutes % 60;
+  return `${hh} ${hh === 1 ? 'heure' : 'heures'} ${mm} ${mm === 1 ? 'minute' : 'minutes'}`;
+}
+
+/** Heure du jour de l'appareil à laquelle le délai finit : « 15 h 42 » (`''` si inconnue). */
+export function formatRetryClock(lockedUntil) {
+  if (!lockedUntil) return '';
+  const date = lockedUntil instanceof Date ? lockedUntil : new Date(lockedUntil);
+  if (Number.isNaN(date.getTime())) return '';
+  return `${date.getHours()} h ${String(date.getMinutes()).padStart(2, '0')}`;
+}
+
+/** Échéance d'un bloc `cooldown` (ou d'un résumé) : `locked_until`, sinon maintenant + reste. */
+export function cooldownDeadline(cooldown, nowMs = Date.now()) {
+  if (!cooldown) return null;
+  if (cooldown.locked_until) {
+    const ms = Date.parse(cooldown.locked_until);
+    if (Number.isFinite(ms)) return new Date(ms);
+  }
+  const remaining = Number(cooldown.remaining_ms);
+  if (Number.isFinite(remaining) && remaining > 0) return new Date(nowMs + remaining);
+  return null;
+}
+
+/**
+ * Avertissement visible SOUS le bouton, avant de répondre (G&L).
+ * @param {{ resourceType?: string, hours?: number, tolerance?: number, ask?: number }} params
+ */
+export function buildGlAckWarning({ resourceType = '', hours = 0, tolerance = 0, ask = 1 } = {}) {
+  const n = Math.max(1, Number(ask) || 1);
+  const questions = n === 1 ? '1 question' : `${n} questions`;
+  const head =
+    resourceType === 'chapter_story'
+      ? `${questions} sur ce que tu viens de lire.`
+      : `${questions} avant de valider.`;
+  const h = Math.max(0, Number(hours) || 0);
+  if (h <= 0) return `${head} Si tu te trompes, tu peux réessayer tout de suite.`;
+  const tol = Math.max(0, Number(tolerance) || 0);
+  if (tol > 0) {
+    const droit = tol === 1 ? '1 erreur' : `${tol} erreurs`;
+    return `${head} Tu as droit à ${droit} ; ensuite, tu pourras réessayer dans ${formatRetryDelayWords(h)}.`;
+  }
+  return `${head} Si tu te trompes, tu pourras réessayer dans ${formatRetryDelayWords(h)}.`;
+}
+
+/** Après une mauvaise réponse qui pose le délai (G&L) : l'heure à laquelle réessayer. */
+export function buildGlRetryAtMessage(cooldown) {
+  const clock = formatRetryClock(cooldownDeadline(cooldown));
+  if (!clock) return 'Relis le texte : tu pourras réessayer plus tard.';
+  return `Relis le texte : tu pourras réessayer à ${clock}.`;
+}
+
+/** Pendant le délai, sur la page, à la place du bouton (G&L). */
+export function buildGlLockedPageMessage(cooldown) {
+  const clock = formatRetryClock(cooldownDeadline(cooldown));
+  if (!clock) return 'Pas encore validé. Tu pourras réessayer plus tard.';
+  return `Pas encore validé. Tu pourras réessayer à ${clock}.`;
+}
+
 /**
  * Message de verrou après une erreur au QCM de validation.
  * @param {object} cooldown bloc { locked, remaining_days, ... }
  * @param {string} [itemTitle]
  */
-export function buildCooldownLockMessage(cooldown, itemTitle = '') {
+export function buildCooldownLockMessage(cooldown, itemTitle = '', options = {}) {
+  if (isGlVoice(options)) return buildGlLockedPageMessage(cooldown);
   // Temps restant calculé par le serveur (« 5 h », « 1 j 2 h », « 40 min ») ; repli sur
   // l'ancien champ en jours pour un serveur antérieur.
   const remaining = cooldownRemainingLabel(cooldown) || 'quelques minutes';
@@ -184,7 +271,13 @@ export function pendingChallengeQuestions(challenge) {
  *   le serveur (`retry_cooldown_hours`, `retry_hours`, ancien `retry_days`)
  * @param {string} [seed] graine du tirage de variante (référence de la ressource)
  */
-export function buildGatingQuizIntroMessage(pendingCount, itemTitle = '', retry = 0, seed = '') {
+export function buildGatingQuizIntroMessage(
+  pendingCount,
+  itemTitle = '',
+  retry = 0,
+  seed = '',
+  options = {},
+) {
   const n = Math.max(0, Number(pendingCount) || 0);
   if (n <= 0) return '';
   const label = itemTitle ? `« ${itemTitle} »` : 'ce contenu';
@@ -198,7 +291,11 @@ export function buildGatingQuizIntroMessage(pendingCount, itemTitle = '', retry 
   // question ratée se ferme.
   const target = isQuestionScopedPolicy(source) ? 'cette question' : 'la validation';
   let consequence;
-  if (hours <= 0) {
+  if (isGlVoice(options) && hours <= 0) {
+    consequence = 'Si tu te trompes, tu peux réessayer tout de suite.';
+  } else if (isGlVoice(options) && left <= 0) {
+    consequence = `Prends ton temps : si tu te trompes, tu pourras réessayer dans ${formatRetryDelayWords(hours)}.`;
+  } else if (hours <= 0) {
     consequence = "Tu pourras réessayer tout de suite en cas d'erreur.";
   } else if (left > 0) {
     consequence =
@@ -255,8 +352,9 @@ export function readToleranceState(source) {
  * @param {object} challenge réponse de /api/learning/gating/challenge
  * @returns {string[]} une ligne par règle, dans l'ordre où elles s'appliquent
  */
-export function buildGatingRules(challenge) {
+export function buildGatingRules(challenge, options = {}) {
   if (!challenge?.required) return [];
+  const glVoice = isGlVoice(options);
   const rules = [];
 
   const gatingTotal = Math.max(
@@ -295,9 +393,15 @@ export function buildGatingRules(challenge) {
   const questionScoped = isQuestionScopedPolicy(challenge) && hours > 0;
   // En portée « question seule », c'est la QUESTION qui se ferme, pas la validation :
   // annoncer « la validation sera bloquée » contredisait la règle suivante.
-  const target = questionScoped ? 'la question ratée' : 'la validation';
+  const target = questionScoped
+    ? glVoice
+      ? 'cette question'
+      : 'la question ratée'
+    : 'la validation';
   const { tolerance, left } = readToleranceState(challenge);
-  if (hours <= 0) {
+  if (glVoice && tolerance <= 0) {
+    // G&L : le délai est déjà dit, en clair, par l'introduction (« Prends ton temps… »).
+  } else if (hours <= 0) {
     rules.push('En cas d’erreur, tu peux réessayer tout de suite.');
   } else if (tolerance <= 0) {
     rules.push(`Une seule erreur et ${target} sera bloquée ${lockLabel}.`);
@@ -314,18 +418,28 @@ export function buildGatingRules(challenge) {
   }
   if (questionScoped) {
     rules.push(
-      'Une erreur ne bloque que la question ratée : tu peux continuer avec les autres questions.',
+      glVoice
+        ? 'Une erreur ne met en pause que cette question : tu peux continuer avec les autres.'
+        : 'Une erreur ne bloque que la question ratée : tu peux continuer avec les autres questions.',
     );
   }
   const lockedNow = Array.isArray(challenge.cooldown?.locked_questions)
     ? challenge.cooldown.locked_questions.length
     : 0;
   if (lockedNow > 0 && !challenge.cooldown?.locked) {
-    rules.push(
-      lockedNow === 1
-        ? 'Une question ratée est encore bloquée ; elle te sera reposée plus tard.'
-        : `${lockedNow} questions ratées sont encore bloquées ; elles te seront reposées plus tard.`,
-    );
+    if (glVoice) {
+      rules.push(
+        lockedNow === 1
+          ? 'Une question est encore en pause ; elle te sera reposée plus tard.'
+          : `${lockedNow} questions sont encore en pause ; elles te seront reposées plus tard.`,
+      );
+    } else {
+      rules.push(
+        lockedNow === 1
+          ? 'Une question ratée est encore bloquée ; elle te sera reposée plus tard.'
+          : `${lockedNow} questions ratées sont encore bloquées ; elles te seront reposées plus tard.`,
+      );
+    }
   }
   const lockMode = String(challenge.lock_mode || '').toLowerCase();
   if (lockMode === 'strict') {
