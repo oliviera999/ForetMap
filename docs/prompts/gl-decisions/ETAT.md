@@ -36,20 +36,20 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | `ecrans-11` | ecrans | 2 | Les moments forts et les sons du tour | 5 | `ecrans-10` | fumée | — | moyenne | à faire |
 | `contenu-1` | contenu | 1 | Catalogues du tour : erreurs d'Olu, péripéties, retours, questions de lecture, mots du voyage | 6 | — | fumée | — | forte | fusionné (`393efbb`) |
 | `contenu-2` | contenu | 1 | Pistes de zone, badges, Passeur, textes d'écran, pseudo de la Lettre | 6 | `contenu-1` | fumée | — | moyenne | fusionné (`b124990`) |
-| `contenu-3` | contenu | 1 | Page Histoire : lue par une question, délai annoncé, textes, illustrations | 4 | `contenu-2` | fumée | mig-histoire (ex N+4) | forte, reprise prévue | partielle → reprise 1 (lancée à 15 h 25 : e2e `gl-histoire` et captures) |
-| `contenu-4` | contenu | 1 | Carnet de Sélène et notes du copiste : les données | 3 | `contenu-3` | fumée | mig-copiste-carnet (ex N+6) | forte | à faire |
+| `contenu-3` | contenu | 1 | Page Histoire : lue par une question, délai annoncé, textes, illustrations | 4 | `contenu-2` | fumée | mig-histoire (ex N+4) | forte, reprise prévue | fusionné (`5d4125a`, après reprise 1) |
+| `contenu-4` | contenu | 1 | Carnet de Sélène et notes du copiste : les données | 3 | `contenu-3` | fumée | mig-copiste-carnet (ex N+6) | forte | en cours (lancé à 16 h 20) |
 | `contenu-5` | contenu | 2 | Lexique du voyage, pages servies, vitrine, « +1 » du journal, traces de passage | 7 | `contenu-4`, `ecrans-4`, `ecrans-6` | fumée | mig-pages-servies (remplace N+5 : base neuve et « Mon sac ») | forte | à faire |
 | `contenu-6` | contenu | 2 | Les marges du copiste | 5 | `contenu-5` | fumée | — | forte | à faire |
 | `fin-1` | fin | 3 | Décisions consignées et règles v4 | 5 | tous les lots des vagues 1 et 2 | complet | — | moyenne | à faire |
 | `fin-2` | fin | 3 | Docs de référence, docs du prof, skills, vérifications complètes | 4 | `fin-1` | complet | — | forte, reprise prévue | à faire |
 
-Sessions de lot lancées : 9 sur 24. Reprises lancées : 1 sur 8.
+Sessions de lot lancées : 10 sur 24. Reprises lancées : 1 sur 8.
 
 ## Vagues
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 7 / 13 | — | — | — | — |
+| 1 | 8 / 13 | — | — | — | — |
 | 2 | 0 / 9 | — | — | — | — |
 | 3 | 0 / 2 | — | — | — | — |
 
@@ -58,6 +58,7 @@ Sessions de lot lancées : 9 sur 24. Reprises lancées : 1 sur 8.
 | Étiquette | Lot | Fichier dans l'intégration | Fichier sur `main` |
 | --- | --- | --- | --- |
 | mig-regles-roles (ex N+8) | `moteur-2` | `393_gl_regles_roles_echanges.sql` | — |
+| mig-histoire (ex N+4) | `contenu-3` | `394_gl_histoire_chapitres.sql` | — |
 
 ## Mesures de départ du banc
 
@@ -97,6 +98,7 @@ Pièges constatés : un arbre de travail n'a pas de `.env` (lancer par `node -r 
 | 29/11 14 h 55 | `moteur-2` | `eb223ef` | seuils vert (ensemble-unifie identique au départ ; multi-appareils varie) | migration `393_gl_regles_roles_echanges.sql` (> 392) ; empreinte de schéma régénérée ; `npm test` 6 rouges connus (`api.test` ×3, `remote-media` ×3) ; `check:bundle` à 509,9 Ko pour 510 (marge mince) |
 | 29/11 15 h 10 | vérificateur 2 | `548fcc3` | vert | `npm test` : seuls les 4 `remote-media` connus ; `test:ui` 6 915, `test:content` 0 échec, build OK, miroirs CJS à jour ; banc 15/15 sans violation. Vérificateur 3 lancé sur `0361818` (après moteur-2) |
 | 29/11 15 h 25 | `contenu-3` | — | fumée vert | rapport `partielle` (e2e et captures manquants) ; migration `394_gl_histoire_chapitres.sql`, empreinte régénérée après fusion de moteur-2 ; reprise lancée |
+| 29/11 16 h 20 | `contenu-3` | `5d4125a` | fumée vert | migration `394_gl_histoire_chapitres.sql` (> 393), empreinte = 394 ; `npm test` sur base neuve : 4 rouges `remote-media` seulement ; e2e `gl-histoire` 2/2 |
 
 ## Prod au lancement
 
@@ -128,6 +130,7 @@ Lu le 29/11 à 11 h 45 (Casablanca), connecteur `foretmap`, lecture seule.
 
 | Lot | Réglage ou donnée | Valeur | Raison | Fait le |
 | --- | --- | --- | --- | --- |
+| `contenu-3` | `gameplay.tenir_delai_fiche_secondes` (prod : 0) | 3600 ? | en mode « Tenir », le délai après une erreur de contrôle vient de ce réglage et non de `gating.retry_cooldown_hours` : à 0, l'heure de `DEC-032` (H2) n'existe pas et l'écran dit « tout de suite ». Le rapport le donne « à vérifier », `DEC-032` dit « aucun réglage ne change » : **question à Oliv avant de poser** | — |
 
 ## Écritures en prod
 
@@ -139,6 +142,11 @@ Lu le 29/11 à 11 h 45 (Casablanca), connecteur `foretmap`, lecture seule.
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
 ### À relire
+
+- `contenu-3` : les quatre récits et douze questions (`data/gl/histoire/histoire-chapitres.json`, légendes et liste
+  `changements`) ; textes d'écran du délai (« … tu pourras réessayer dans 1 heure. », « … à 15 h 42. », titre « Pas
+  encore », verdict « Pas encore. ») ; proposition de texte avec une tolérance d'erreurs (prod : 0), à trancher ;
+  règles « question seule » ; lire l'Histoire ne donne rien (à confirmer).
 
 - `moteur-2` : **`olu-18`** (« Le Gestionnaire a tranché… ») contredit l'échange des rôles — à Oliv de dire qui
   « tranche » (le texte prévu au lot moteur-4 garde « La ou le Gestionnaire ») ; `mis-09`, `mis-13` ; critère du
@@ -174,6 +182,10 @@ Lu le 29/11 à 11 h 45 (Casablanca), connecteur `foretmap`, lecture seule.
   la fourmilière » de la taïga tombe sous la toundra dans le texte du chapitre (donnée, hors lot).
 
 ### À faire entre deux vagues
+
+- `contenu-3` : aucune synchronisation (migration 394, gardée : si une garde n'a rien trouvé, recoller le récit depuis le
+  JSON) ; ouvrir l'Histoire du plateau 1 avec un élève de démonstration ; ne plus réimporter les chapitres depuis un
+  tableur avec une colonne « histoire ».
 
 - `moteur-2` : constater le rechargement de `missions` et `badges` ; page « Les règles du jeu » : « … et l'Éclaireuse ou
   l'Éclaireur montre l'endroit. » (migration 393, gardée : si la page a été retouchée, corriger à la main) ; cartes
