@@ -191,6 +191,10 @@ Runtime — **accès** : les feuillets ne sont **pas lisibles par défaut**. Le 
 
 Runtime — **obtention** : découverte à l’entrée en zone (`POST /api/gl/lore/games/:id/feuillets/:code/present`), première étude d’espèce (`POST /api/gl/learning/species/:code` avec `gameId`), **ou** — si l'acquisition ③ est activée — toute **première consultation gatée** d'un élément consultable (`POST /api/gl/learning/mark/:type/:ref`, glossaire, tutoriel) qui attribue un feuillet du **pool du chapitre** à l'équipe (`feuilletRevealed`). Le **nom du découvreur** est mémorisé (`gl_game_feuillet_states.discovered_by_*`) et affiché (« Découvert par … »). Onglet joueur **Carnet de Sélène** ; réglages plateforme/partie (`gameplay.lore_*` dont `lore_feuillet_acquisition_enabled` / `_channels`, `modules.lore_carnet_enabled`). Détail : `docs/AUDIT_FEUILLETS_ACCES.md`.
 
+## Notes du copiste (`data/gl/copiste/`)
+
+`notes.json` (format `copiste-notes v1`) : les 41 notes du copiste (liasses `copiste-p1` à `copiste-p4` et `copiste-juin`) et les 4 enveloppes (`copiste-enveloppe`), mot pour mot. **Le fichier fait foi** : la migration `gl_copiste_carnet` est générée depuis lui et pose ces textes dans `gl_lore_feuillets` (`type = 'copiste'`, `feuillet_code` = `code`) ; aucune note ne s'écrit en base seulement. La `legende` d'une enveloppe n'a pas de colonne en base : elle se lit dans le fichier. Les anciennes pages du copiste restent en base, inactives. Contrôle : `tests/content/gl-copiste-notes.test.js`, avec sa propre liste de mots (le filtre commun ne s'applique pas à la voix du copiste).
+
 ## « Tenir à deux » (données JSON)
 
 Répertoire `tenir/` : contenus de la mouture « Tenir à deux » (zones de chasse, questions de
