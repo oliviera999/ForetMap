@@ -20,7 +20,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `moteur-1` | moteur | 1 | Moteur du tour | 4 | — | seuils | — | moyenne | fusionné (`a4c1d3b`) |
 | `moteur-2` | moteur | 1 | Les rôles du tour s'échangent | 3 | `moteur-1`, `contenu-1`, `contenu-2` | seuils | mig-regles-roles (ex N+8) | moyenne | fusionné (`eb223ef`) |
-| `moteur-3` | moteur | 1 | Escalier et règles de séance | 5 | `moteur-2`, `contenu-2`, `ecrans-1` | seuils | — | forte | en cours (lancé à 14 h 55) |
+| `moteur-3` | moteur | 1 | Escalier et règles de séance | 5 | `moteur-2`, `contenu-2`, `ecrans-1` | seuils | — | forte | partielle → reprise 3 (lancée à 18 h 05 : captures, `npm test` sur base neuve) |
 | `moteur-4` | moteur | 1 | La question de case récompensée et la sonde | 3 | `moteur-3`, `ecrans-2` | seuils | mig-cases-question (ex N+2) ; mig-sonde (ex N+7) | forte | à faire |
 | `moteur-5` | moteur | 1 | Trame, Lumière, appareils | 4 | `moteur-4` | seuils | mig-lumiere-trame (ex N+1) | moyenne | à faire |
 | `ecrans-1` | ecrans | 1 | Portes et surfaces, bilan Team Spirit, onglets des biomes, message d'état | 6 | — | fumée | — | moyenne | fusionné (`920d9de`) |
@@ -43,7 +43,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | `fin-1` | fin | 3 | Décisions consignées et règles v4 | 5 | tous les lots des vagues 1 et 2 | complet | — | moyenne | à faire |
 | `fin-2` | fin | 3 | Docs de référence, docs du prof, skills, vérifications complètes | 4 | `fin-1` | complet | — | forte, reprise prévue | à faire |
 
-Sessions de lot lancées : 10 sur 24. Reprises lancées : 2 sur 8.
+Sessions de lot lancées : 10 sur 24. Reprises lancées : 3 sur 8.
 
 ## Vagues
 
@@ -104,6 +104,7 @@ Pièges constatés : un arbre de travail n'a pas de `.env` (lancer par `node -r 
 | 29/11 17 h 05 | `contenu-4` | `cc05401` | fumée vert | migration `395_gl_copiste_carnet.sql` (> 394), empreinte = 395 ; gardes relues en prod (SELECT) : tiennent ; `npm test` : `gl-learning-gating-newtypes` instable depuis la rotation de contenu-3 (3 rouges sur 4 seul) — vérificateur 4 lancé |
 | 29/11 17 h 35 | vérificateur 4 | `b667f9a` | **non vert** | migrations 394 et 395 sans erreur, empreinte = 395 ; `test:ui`, `test:content`, build, banc verts ; `tests/gl-learning-gating-newtypes.test.js:112` rouge 5/5 sur base neuve : le test suppose la première question, la rotation de contenu-3 (`a1b8b0309`, `orderGatingLinksForReader`) la mélange — le test est faux, pas la route ; reprise 2 de `contenu-3` ; aucun lot du couloir contenu ne se lance avant réparation |
 | 29/11 17 h 55 | `contenu-3` (reprise 2) | `1edbf3a47` | — | test de gating corrigé (la question du test parmi celles du défi), route inchangée ; 5/5 sur base neuve, 210 tests learning/gating verts |
+| 29/11 18 h 05 | `moteur-3` | — | seuils vert, alertes après 3.5 | rapport `partielle` (5 captures manquantes) ; alertes `ecartLicornesGnomes` (moyenne P4 1,50 → 0,72 ; difficulté P3 0,80 → -0,02, P4) et `reculsLumiere` (difficulté P3 0,4 → 0,6, une exécution) : acceptées comme expliquées par `DEC-100` (Progression change les trajectoires à graine égale) ; prod lue : `SL002`/`SL005` sans `modifie_interface_at`, aucun sort réglé depuis l'interface ; au-delà de la fiche : en « Tenir », `game.chapter_spells` ne sert que les sorts ouverts ; reprise lancée |
 
 ## Prod au lancement
 
