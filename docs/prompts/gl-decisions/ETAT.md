@@ -49,7 +49,7 @@ Sessions de lot lancées : 13 sur 24. Reprises lancées : 3 sur 8.
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 13 / 13 | — | — | — | — |
+| 1 | 13 / 13 (clôture `7a8fac5`, vérifications vertes) | — | — | — | — |
 | 2 | 0 / 9 | — | — | — | — |
 | 3 | 0 / 2 | — | — | — | — |
 
@@ -110,11 +110,12 @@ Pièges constatés : un arbre de travail n'a pas de `.env` (lancer par `node -r 
 | 29/11 18 h 05 | `moteur-3` | — | seuils vert, alertes après 3.5 | rapport `partielle` (5 captures manquantes) ; alertes `ecartLicornesGnomes` (moyenne P4 1,50 → 0,72 ; difficulté P3 0,80 → -0,02, P4) et `reculsLumiere` (difficulté P3 0,4 → 0,6, une exécution) : acceptées comme expliquées par `DEC-100` (Progression change les trajectoires à graine égale) ; prod lue : `SL002`/`SL005` sans `modifie_interface_at`, aucun sort réglé depuis l'interface ; au-delà de la fiche : en « Tenir », `game.chapter_spells` ne sert que les sorts ouverts ; reprise lancée |
 | 29/11 20 h 20 | `moteur-3` | `bd7b4ef` | seuils vert (alertes après 3.5 acceptées, `DEC-100`) | aucune migration ; 5 captures faites ; `npm test` base neuve : `remote-media` + `api.test` (assigned_count, instable, aussi sans le lot) ; `gl-ensemble-unifie-souffle` corrigé ; vérificateur 5 lancé |
 | 29/11 21 h 00 | vérificateur 5 | `7cba62c` | vert | `npm test` : seuls les 4 `remote-media` ; `test:ui` 6 952, `test:content` 0 échec, build OK ; banc `ensemble-unifie`, `multi-appareils`, `escalier` sans violation (attendus manqués d'équilibre : `partGnomes`, `equipesSousVoile`, `carnetComplet`, `doublePlafond`, `pagesTenues` en escalier) |
-| 29/11 22 h 20 | `moteur-4` | `825b0d23c` | seuils vert (code 0, 0 violation ; 4 alertes à 5 exécutions, 2 tiennent à 15 : carnet complet 80 % en moyenne P2, reculs de Lumière 0,23 → 0,67 — expliquées par la décision 17, question à Oliv) | migrations 396, 397 (au-dessus de 395) ; empreinte = 397 ; gardes de 396 relues en prod à 22 h 15 : 61 cases à l'ancienne `description` et 61 à l'ancien `effet_mecanique`, la migration s'appliquera ; hors liste : `routes/gl/games/markers.js`, `useGlTenirEquipe.js` ; `npm test` 7 rouges hors G&L ; moteur-5, ecrans-4 et vérificateur 6 lancés |
-| 29/11 22 h 55 | vérificateur 6 | `079a1fe` | vert | `npm test` : 4 rouges connus (3 `remote-media`, « Polices locales des fiches tutoriels ») ; `test:ui` 6 967, `test:content` 0 échec, build OK, miroirs à jour ; banc `ensemble-unifie` 5/5, `multi-appareils` 5/5, `escalier` 3/3 sans violation (attendus manqués = ceux expliqués par moteur-4) |
-| 29/11 23 h 40 | `moteur-5` | `0d6efc3e1` | seuils vert (`ensemble-unifie` identique ; `multi-appareils` dans la variabilité du départ) | migration 398 (au-dessus de 397), empreinte régénérée ; nouveau scénario `trame-equipe` (5/5 verts, Lumière de la Trame plafonnée à 100) ; `gl:sim:db` vide aussi `gl_trame_defis`/`gl_trame_reussites` ; hors liste : `lib/realtime.js`, `lib/glJournalPresentTenir.js` ; `check:bundle` 509,9 inchangé ; vérificateur 7 lancé |
-| 30/11 00 h 30 | vérificateur 7 | `d3215dd` | vert | `npm test` : 4 rouges connus (3 `remote-media`, « Polices locales ») ; `test:ui` 6 967, `test:content` 0 échec, build OK, miroirs à jour ; banc `ensemble-unifie`, `multi-appareils` (interblocages InnoDB rejoués), `trame-equipe` 5/5 sans violation ; attendus manqués = départ, plus `partEntre4et6`/`pagesTenues` (38 %) sur `trame-equipe`, scénario neuf sans mesure de départ, non compté comme régression |
-| 30/11 01 h 55 | `ecrans-4` | `9812a8721` | seuils vert (`ensemble-unifie`, `tableau-pur` identiques ; `multi-appareils` dans sa variabilité ; carnet complet 80 % au plateau 1 déjà présent) | aucune migration ; correctif de test `tests/gl-tour-phases.test.js` (409 `QUESTION_DUE`, une fois sur cinq) ; hors couloir : `routes/gl/games/markers.js` (deux champs) ; `check:bundle` 509,9 ; vague 1 complète (13/13) : clôture lancée, pas de vérificateur séparé (la clôture rejoue tout et le banc) |
+| 29/11 18 h 20 | `moteur-4` | `825b0d23c` | seuils vert (code 0, 0 violation ; 4 alertes à 5 exécutions, 2 tiennent à 15 : carnet complet 80 % en moyenne P2, reculs de Lumière 0,23 → 0,67 — expliquées par la décision 17, question à Oliv) | migrations 396, 397 (au-dessus de 395) ; empreinte = 397 ; gardes de 396 relues en prod à 22 h 15 : 61 cases à l'ancienne `description` et 61 à l'ancien `effet_mecanique`, la migration s'appliquera ; hors liste : `routes/gl/games/markers.js`, `useGlTenirEquipe.js` ; `npm test` 7 rouges hors G&L ; moteur-5, ecrans-4 et vérificateur 6 lancés |
+| 29/11 18 h 55 | vérificateur 6 | `079a1fe` | vert | `npm test` : 4 rouges connus (3 `remote-media`, « Polices locales des fiches tutoriels ») ; `test:ui` 6 967, `test:content` 0 échec, build OK, miroirs à jour ; banc `ensemble-unifie` 5/5, `multi-appareils` 5/5, `escalier` 3/3 sans violation (attendus manqués = ceux expliqués par moteur-4) |
+| 29/11 19 h 35 | `moteur-5` | `0d6efc3e1` | seuils vert (`ensemble-unifie` identique ; `multi-appareils` dans la variabilité du départ) | migration 398 (au-dessus de 397), empreinte régénérée ; nouveau scénario `trame-equipe` (5/5 verts, Lumière de la Trame plafonnée à 100) ; `gl:sim:db` vide aussi `gl_trame_defis`/`gl_trame_reussites` ; hors liste : `lib/realtime.js`, `lib/glJournalPresentTenir.js` ; `check:bundle` 509,9 inchangé ; vérificateur 7 lancé |
+| 29/11 20 h 00 | vérificateur 7 | `d3215dd` | vert | `npm test` : 4 rouges connus (3 `remote-media`, « Polices locales ») ; `test:ui` 6 967, `test:content` 0 échec, build OK, miroirs à jour ; banc `ensemble-unifie`, `multi-appareils` (interblocages InnoDB rejoués), `trame-equipe` 5/5 sans violation ; attendus manqués = départ, plus `partEntre4et6`/`pagesTenues` (38 %) sur `trame-equipe`, scénario neuf sans mesure de départ, non compté comme régression |
+| 29/11 20 h 05 | `ecrans-4` | `9812a8721` | seuils vert (`ensemble-unifie`, `tableau-pur` identiques ; `multi-appareils` dans sa variabilité ; carnet complet 80 % au plateau 1 déjà présent) | aucune migration ; correctif de test `tests/gl-tour-phases.test.js` (409 `QUESTION_DUE`, une fois sur cinq) ; hors couloir : `routes/gl/games/markers.js` (deux champs) ; `check:bundle` 509,9 ; vague 1 complète (13/13) : clôture lancée, pas de vérificateur séparé (la clôture rejoue tout et le banc) |
+| 29/11 20 h 35 | clôture vague 1 | `7a8fac5` | vert | `origin/main` déjà contenu, aucune renumérotation (393 → 398) ; 13 fragments reportés sous `[Non publié]` et supprimés ; empreinte = 398 ; lint, format, `test:ui` 7 013, `test:content`, build, `check:runtime`, `check:bundle` (509,9 / 510) verts ; `npm test` 4 rouges connus ; e2e G&L 70 passés, `gl-histoire` vert seul sur base neuve, `gl-tenir-escalier` instable (1/3) ; banc `ensemble-unifie` 10/10 et `multi-appareils` 5/5 sans violation, attendus manqués = connus. Réponses d'Oliv reçues aux trois questions |
 
 ## Prod au lancement
 
@@ -141,15 +142,25 @@ Lu le 29/11 à 11 h 45 (Casablanca), connecteur `foretmap`, lecture seule.
 
 | Heure | Erreur (message exact) | Options lues | Recommandation | Réponse d'Oliv |
 | --- | --- | --- | --- | --- |
-| 29/11 16 h 20 | (pas une erreur) `contenu-3` : en mode « Tenir », le délai après une erreur de contrôle vient de `gameplay.tenir_delai_fiche_secondes` (prod : 0), donc l'heure de `DEC-032` ne s'applique pas | poser 3600 en prod à la vague 1 · laisser 0 (l'écran dit « tout de suite ») | poser 3600 (c'est l'intention de `DEC-032`) | à poser à la clôture de la vague 1 |
-| 29/11 17 h 05 | (pas une erreur) `contenu-4` : le bloc `-- message-boite` en fin de `395` (accent, « Je m'appelle Sélène. », incipit) — « rien à faire » de la fiche : n'y pas toucher, ou seulement l'accent ? | garder le bloc · le retirer avant la fusion de la vague | garder | à poser à la clôture de la vague 1 |
-| 29/11 22 h 20 | (pas une erreur) `moteur-4` : équilibre après la décision 17 — un chapitre dure deux tiers à trois quarts de séance de plus (7 chapitres sur 120 clos au plafond de six séances du banc), carnet complet à 80 % en classe moyenne au plateau 2, bonus sous le voile sur 5 % des bonnes réponses | garder tel quel · régler les fouilles ou la longueur dans un lot à part | garder tel quel pour la vague 1, à juger sur une classe réelle | à poser à la clôture de la vague 1 |
+| 29/11 16 h 20 | (pas une erreur) `contenu-3` : en mode « Tenir », le délai après une erreur de contrôle vient de `gameplay.tenir_delai_fiche_secondes` (prod : 0), donc l'heure de `DEC-032` ne s'applique pas | poser 3600 en prod à la vague 1 · laisser 0 (l'écran dit « tout de suite ») | poser 3600 (c'est l'intention de `DEC-032`) | **poser 3600** (Oliv, 29/11 20 h 30) |
+| 29/11 17 h 05 | (pas une erreur) `contenu-4` : le bloc `-- message-boite` en fin de `395` (accent, « Je m'appelle Sélène. », incipit) — « rien à faire » de la fiche : n'y pas toucher, ou seulement l'accent ? | garder le bloc · le retirer avant la fusion de la vague | garder | **garder** (Oliv, 29/11 20 h 30) |
+| 29/11 18 h 20 | (pas une erreur) `moteur-4` : équilibre après la décision 17 — un chapitre dure deux tiers à trois quarts de séance de plus (7 chapitres sur 120 clos au plafond de six séances du banc), carnet complet à 80 % en classe moyenne au plateau 2, bonus sous le voile sur 5 % des bonnes réponses | garder tel quel · régler les fouilles ou la longueur dans un lot à part | garder tel quel pour la vague 1, à juger sur une classe réelle | **garder, juger en classe** (Oliv, 29/11 20 h 30) |
+
+## Décisions d'Oliv à revoir peut-être
+
+(Oliv, 29/11 : « garde ces décisions en note, on y reviendra peut-être ».)
+
+| Date | Sujet | Choix retenu | Autre option | Ce qui pourrait la faire revoir |
+| --- | --- | --- | --- | --- |
+| 29/11 | Délai après une erreur de contrôle en « Tenir » (`gameplay.tenir_delai_fiche_secondes`, `DEC-032`) | 3600 s, posé en prod à la vague 1 | 0 (« tout de suite ») | l'heure d'attente gêne en classe ; revenir en arrière = un réglage, sans code |
+| 29/11 | Bloc `-- message-boite` en fin de `395_gl_copiste_carnet.sql` | gardé tel quel | le retirer | le texte de la boîte ne convient pas ; le changer = une migration de correction |
+| 29/11 | Équilibre après la décision 17 (chapitre plus long de 2/3 à 3/4 de séance, 7 chapitres sur 120 au plafond de six séances du banc ; carnet complet 80 % en classe moyenne au plateau 2 ; bonus sous le voile sur 5 % des bonnes réponses) | rien réglé, juger sur une classe réelle | un lot de réglage hors chantier (fouilles, longueur) | une séance réelle trop longue ou un carnet trop vite complet ; mesures dans le journal des fusions (`moteur-4`) |
 
 ## À poser en prod (depuis les rapports de lot)
 
 | Lot | Réglage ou donnée | Valeur | Raison | Fait le |
 | --- | --- | --- | --- | --- |
-| `contenu-3` | `gameplay.tenir_delai_fiche_secondes` (prod : 0) | 3600 ? | en mode « Tenir », le délai après une erreur de contrôle vient de ce réglage et non de `gating.retry_cooldown_hours` : à 0, l'heure de `DEC-032` (H2) n'existe pas et l'écran dit « tout de suite ». Le rapport le donne « à vérifier », `DEC-032` dit « aucun réglage ne change » : **question à Oliv avant de poser** | — |
+| `contenu-3` | `gameplay.tenir_delai_fiche_secondes` (prod : 0) | 3600 (réponse d'Oliv, 29/11) | en mode « Tenir », le délai après une erreur de contrôle vient de ce réglage et non de `gating.retry_cooldown_hours` : à 0, l'heure de `DEC-032` (H2) n'existe pas et l'écran dit « tout de suite ». Le rapport le donne « à vérifier », `DEC-032` dit « aucun réglage ne change » : réponse d'Oliv : poser 3600 | — |
 
 ## Écritures en prod
 
@@ -269,6 +280,8 @@ Lu le 29/11 à 11 h 45 (Casablanca), connecteur `foretmap`, lecture seule.
 - Hors chantier : le banc relève « corbeau » (feuillet « Comment faire taire un corbeau… ») et une fois « ennemi » dans
   la copie du contenu de prod `data/gl/sim/contenu-prod-2026-11-07.json` : « corbeau » touche la règle « oiseau jamais
   nommé », à revoir côté contenu en prod.
+- e2e `gl-tenir-escalier` (test de `moteur-3`) instable : 1 échec sur 3 rejoué seul sur base neuve (écran d'équipe resté
+  `data-etat="attente"` au lieu de `geste` après l'ouverture du tour, ligne 130) ; relevé à la clôture de la vague 1.
 - Hors lot (signalé par `moteur-5`, non corrigé) : l'étude d'une espèce peut révéler la page apportée par l'oiseau et
   sert `modeApparition: 'corbeau'` à un élève (le banc l'arrêterait : `MOT_INTERDIT`) ; au plateau 2, il ne reste que 3
   pages à gagner par un défi.
