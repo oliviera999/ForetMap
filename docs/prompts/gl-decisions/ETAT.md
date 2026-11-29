@@ -27,8 +27,8 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | `ecrans-2` | ecrans | 1 | L'erreur d'Olu visible, la question sans sa réponse visible | 4 | `ecrans-1`, `moteur-1` | fumée | — | moyenne | fusionné (`fc3f355`) |
 | `ecrans-3` | ecrans | 1 | Les mascottes sautent de case en case | 5 | `ecrans-2` | fumée | — | moyenne | fusionné (`1af6676`) |
 | `ecrans-4` | ecrans | 1 | Au tableau, un seul écran d'équipe | 7 | `ecrans-3`, `moteur-4` | seuils | — | forte, reprise prévue | fusionné (`9812a8721`) |
-| `ecrans-5` | ecrans | 2 | Le son : la projection chante | 3 | `ecrans-4` | fumée | — | légère | en cours (lancé le 29/11 à 20 h 50) |
-| `ecrans-6` | ecrans | 2 | Les mots du voyage à l'écran, « Mon sac », la visite d'Olu, le fond du plateau | 4 | `ecrans-5`, `contenu-2` | fumée | — | moyenne | à faire |
+| `ecrans-5` | ecrans | 2 | Le son : la projection chante | 3 | `ecrans-4` | fumée | — | légère | fusionné (`1a946984f`) |
+| `ecrans-6` | ecrans | 2 | Les mots du voyage à l'écran, « Mon sac », la visite d'Olu, le fond du plateau | 4 | `ecrans-5`, `contenu-2` | fumée | — | moyenne | en cours (lancé le 29/11 21 h 10) |
 | `ecrans-7` | ecrans | 2 | La table de jeu I : matières, tablette d'équipe, gemmes, typographie, barre | 5 | `ecrans-6`, `contenu-6` | fumée | — | forte | à faire |
 | `ecrans-8` | ecrans | 2 | La table de jeu II : cinq onglets, « Mon sac » en deux états, surcouches, projection | 4 | `ecrans-7`, `contenu-6` | fumée | — | forte, reprise prévue | à faire |
 | `ecrans-9` | ecrans | 2 | Le plateau : symboles gravés, figurines, voile qui pâlit, fil doré | 5 | `ecrans-8` | fumée | — | moyenne | à faire |
@@ -43,14 +43,14 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | `fin-1` | fin | 3 | Décisions consignées et règles v4 | 5 | tous les lots des vagues 1 et 2 | complet | — | moyenne | à faire |
 | `fin-2` | fin | 3 | Docs de référence, docs du prof, skills, vérifications complètes | 4 | `fin-1` | complet | — | forte, reprise prévue | à faire |
 
-Sessions de lot lancées : 14 sur 24. Reprises lancées : 3 sur 8.
+Sessions de lot lancées : 15 sur 24. Reprises lancées : 3 sur 8.
 
 ## Vagues
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 13 / 13 (clôture `7a8fac5`, vérifications vertes) | #778 (fusionnée le 29/11 à 20 h 36) | `10bf1be` | 1.268.0 (`ad12764`) | 1.268.0 (déployée le 29/11 à 20 h 40, révision `ad12764`) |
-| 2 | 0 / 9 | — | — | — | — |
+| 2 | 1 / 9 | — | — | — | — |
 | 3 | 0 / 2 | — | — | — | — |
 
 ## Migrations (étiquette → fichier)
@@ -119,6 +119,7 @@ Pièges constatés : un arbre de travail n'a pas de `.env` (lancer par `node -r 
 | 29/11 20 h 05 | `ecrans-4` | `9812a8721` | seuils vert (`ensemble-unifie`, `tableau-pur` identiques ; `multi-appareils` dans sa variabilité ; carnet complet 80 % au plateau 1 déjà présent) | aucune migration ; correctif de test `tests/gl-tour-phases.test.js` (409 `QUESTION_DUE`, une fois sur cinq) ; hors couloir : `routes/gl/games/markers.js` (deux champs) ; `check:bundle` 509,9 ; vague 1 complète (13/13) : clôture lancée, pas de vérificateur séparé (la clôture rejoue tout et le banc) |
 | 29/11 20 h 35 | clôture vague 1 | `7a8fac5` | vert | `origin/main` déjà contenu, aucune renumérotation (393 → 398) ; 13 fragments reportés sous `[Non publié]` et supprimés ; empreinte = 398 ; lint, format, `test:ui` 7 013, `test:content`, build, `check:runtime`, `check:bundle` (509,9 / 510) verts ; `npm test` 4 rouges connus ; e2e G&L 70 passés, `gl-histoire` vert seul sur base neuve, `gl-tenir-escalier` instable (1/3) ; banc `ensemble-unifie` 10/10 et `multi-appareils` 5/5 sans violation, attendus manqués = connus. Réponses d'Oliv reçues aux trois questions |
 | 29/11 20 h 45 | vague 1 en prod | `ad12764` | — | 7 bis fini : 1.268.0 servie, 398 appliquée, catalogues à jour, `tenir_delai_fiche_secondes` = 3600 ; vague 2 ouverte : seul `ecrans-5` a toutes ses attentes (la vague 2 est une chaîne : ecrans-5 → ecrans-6 → contenu-5 → contenu-6 → ecrans-7 → ecrans-8 → 9 → 10 → 11) |
+| 29/11 21 h 10 | `ecrans-5` | `1a946984f` | fumée vert (15/15, attendus manqués = départ) | aucune migration, aucun fichier serveur ; musique sur la projection seule après « Activer le son » (clé locale `gl_projection_son_active`), atténuée à × 0,4 pendant une question ; `GLZoneMusicMuteButton` supprimé ; e2e `gl-tenir-projection` adapté ; `check:bundle` 509,9 ; `ecrans-6` lancé |
 
 ## Prod au lancement
 
@@ -183,6 +184,8 @@ cases au nouveau texte, 0 à l'ancien. Aucune autre écriture : rien d'autre dan
 
 ### À relire
 
+- `ecrans-5` : l'atténuation de la musique suit aussi les tablettes (plateau flouté) ; la musique de zone est tue partout (la route des zones refuse la projection) : faut-il couper `modules.zone_music_enabled` ?
+
 - `ecrans-4` : textes hors fiche (refus `QUESTION_DUE` « Une question de case attend cette équipe : posez-la, ou passez-la. », motif de passage, journal « Le prof passe à l'équipe suivante… », « Question passée », `PAS_DE_QUESTION`, bouton « Le voile dort », titre « La question de la case · {équipe} », ligne d'état du bloc, repli de la piste) ; à juger en classe : la feuille de la piste montre « Référence catalogue », Olu dit encore aux tablettes « touchez le dessin » au tableau (`olu-pf-chercher`), le bloc fait défiler la console sur un écran de 1080 points ; libellés de Relance de `GLTenirSettings.jsx` inexacts.
 
 - `moteur-5` : libellé de journal de `main_prise` (« Plusieurs écrans », non donné par la fiche) ; la ligne d'Olu `olu-pf-main` se dit sur tous les écrans de la classe, y compris celui qui joue.
@@ -242,6 +245,8 @@ cases au nouveau texte, 0 à l'ancien. Aucune autre écriture : rien d'autre dan
   la fourmilière » de la taïga tombe sous la toundra dans le texte du chapitre (donnée, hors lot).
 
 ### À faire entre deux vagues
+
+- `ecrans-5` : rien à poser ; sur la projection, « Activer le son » une fois par poste, vérifier la musique de chaque biome et l'atténuation pendant une question.
 
 - `ecrans-4` : rien à régler ; sur la classe de démonstration, une partie en surface « tableau », un tour joué depuis le bloc « Équipe active », une tablette à côté (« Le tour se joue au tableau. »), la projection pendant une question.
 
