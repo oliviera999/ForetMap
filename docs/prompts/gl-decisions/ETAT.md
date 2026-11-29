@@ -20,8 +20,8 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `moteur-1` | moteur | 1 | Moteur du tour | 4 | — | seuils | — | moyenne | fusionné (`a4c1d3b`) |
 | `moteur-2` | moteur | 1 | Les rôles du tour s'échangent | 3 | `moteur-1`, `contenu-1`, `contenu-2` | seuils | mig-regles-roles (ex N+8) | moyenne | fusionné (`eb223ef`) |
-| `moteur-3` | moteur | 1 | Escalier et règles de séance | 5 | `moteur-2`, `contenu-2`, `ecrans-1` | seuils | — | forte | partielle → reprise 3 (lancée à 18 h 05 : captures, `npm test` sur base neuve) |
-| `moteur-4` | moteur | 1 | La question de case récompensée et la sonde | 3 | `moteur-3`, `ecrans-2` | seuils | mig-cases-question (ex N+2) ; mig-sonde (ex N+7) | forte | à faire |
+| `moteur-3` | moteur | 1 | Escalier et règles de séance | 5 | `moteur-2`, `contenu-2`, `ecrans-1` | seuils | — | forte | fusionné (`bd7b4ef`, après reprise 3) |
+| `moteur-4` | moteur | 1 | La question de case récompensée et la sonde | 3 | `moteur-3`, `ecrans-2` | seuils | mig-cases-question (ex N+2) ; mig-sonde (ex N+7) | forte | en cours (lancé à 20 h 20) |
 | `moteur-5` | moteur | 1 | Trame, Lumière, appareils | 4 | `moteur-4` | seuils | mig-lumiere-trame (ex N+1) | moyenne | à faire |
 | `ecrans-1` | ecrans | 1 | Portes et surfaces, bilan Team Spirit, onglets des biomes, message d'état | 6 | — | fumée | — | moyenne | fusionné (`920d9de`) |
 | `ecrans-2` | ecrans | 1 | L'erreur d'Olu visible, la question sans sa réponse visible | 4 | `ecrans-1`, `moteur-1` | fumée | — | moyenne | fusionné (`fc3f355`) |
@@ -43,13 +43,13 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | `fin-1` | fin | 3 | Décisions consignées et règles v4 | 5 | tous les lots des vagues 1 et 2 | complet | — | moyenne | à faire |
 | `fin-2` | fin | 3 | Docs de référence, docs du prof, skills, vérifications complètes | 4 | `fin-1` | complet | — | forte, reprise prévue | à faire |
 
-Sessions de lot lancées : 10 sur 24. Reprises lancées : 3 sur 8.
+Sessions de lot lancées : 11 sur 24. Reprises lancées : 3 sur 8.
 
 ## Vagues
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 9 / 13 | — | — | — | — |
+| 1 | 10 / 13 | — | — | — | — |
 | 2 | 0 / 9 | — | — | — | — |
 | 3 | 0 / 2 | — | — | — | — |
 
@@ -105,6 +105,7 @@ Pièges constatés : un arbre de travail n'a pas de `.env` (lancer par `node -r 
 | 29/11 17 h 35 | vérificateur 4 | `b667f9a` | **non vert** | migrations 394 et 395 sans erreur, empreinte = 395 ; `test:ui`, `test:content`, build, banc verts ; `tests/gl-learning-gating-newtypes.test.js:112` rouge 5/5 sur base neuve : le test suppose la première question, la rotation de contenu-3 (`a1b8b0309`, `orderGatingLinksForReader`) la mélange — le test est faux, pas la route ; reprise 2 de `contenu-3` ; aucun lot du couloir contenu ne se lance avant réparation |
 | 29/11 17 h 55 | `contenu-3` (reprise 2) | `1edbf3a47` | — | test de gating corrigé (la question du test parmi celles du défi), route inchangée ; 5/5 sur base neuve, 210 tests learning/gating verts |
 | 29/11 18 h 05 | `moteur-3` | — | seuils vert, alertes après 3.5 | rapport `partielle` (5 captures manquantes) ; alertes `ecartLicornesGnomes` (moyenne P4 1,50 → 0,72 ; difficulté P3 0,80 → -0,02, P4) et `reculsLumiere` (difficulté P3 0,4 → 0,6, une exécution) : acceptées comme expliquées par `DEC-100` (Progression change les trajectoires à graine égale) ; prod lue : `SL002`/`SL005` sans `modifie_interface_at`, aucun sort réglé depuis l'interface ; au-delà de la fiche : en « Tenir », `game.chapter_spells` ne sert que les sorts ouverts ; reprise lancée |
+| 29/11 20 h 20 | `moteur-3` | `bd7b4ef` | seuils vert (alertes après 3.5 acceptées, `DEC-100`) | aucune migration ; 5 captures faites ; `npm test` base neuve : `remote-media` + `api.test` (assigned_count, instable, aussi sans le lot) ; `gl-ensemble-unifie-souffle` corrigé ; vérificateur 5 lancé |
 
 ## Prod au lancement
 
@@ -151,6 +152,14 @@ Lu le 29/11 à 11 h 45 (Casablanca), connecteur `foretmap`, lecture seule.
 
 ### À relire
 
+- `moteur-3` : textes posés de la fiche (`olu-pf-marche`, `olu-40`, `effet_court` de `SL002`, bandeau « Le tour du
+  {date} est resté ouvert. Le clore ? », Progression « Avancer / Reculer / {n} cases : {prix} gemmes / Le chemin
+  s'arrête avant. », libellés du journal) ; textes ajoutés hors fiche (« Pas assez de gemmes pour 1 case. », refus
+  « Progression : un nombre de cases entier, de 1 à 6. », « Une case de moins / de plus », « Clore le tour ») ;
+  règle : une partie créée le matin de la séance 1 ne monte pas à la clôture du premier tour ; marche 2 : proposé
+  d'ajouter « le défi de case » à `ESCALIER_LABELS` ; `olu-pf-erreur_du_jour` parle de la jauge de Lumière (montrée
+  seulement à la séance 4) ; plafond de 6 cases (`max_cases`, choix de Claude).
+
 - `contenu-4` : `ep-IV-04` (« un feuillet lu … vous laisse une gemme » — la gemme vient d'une page tenue ; proposé
   « tenu ») ; incipit `ep-III-05` (« au sud ») ; 41 notes, 4 enveloppes, la lettre ; science : `cop-p1-05` (nains de
   jardin : trois siècles), `cop-p2-04` (pins après le feu), `cop-p2-05` (« bestioles » pour bactéries), `cop-p3-05`
@@ -196,6 +205,10 @@ Lu le 29/11 à 11 h 45 (Casablanca), connecteur `foretmap`, lecture seule.
   la fourmilière » de la taïga tombe sous la toundra dans le texte du chapitre (donnée, hors lot).
 
 ### À faire entre deux vagues
+
+- `moteur-3` : rien à écrire (`gameplay.tenir_relance` sans ligne en base : défaut éteint) ; catalogues `sorts`,
+  `olu-lignes`, `reglages-defaut` rechargés seuls au déploiement (`SL002`/`SL005` non réglés depuis l'interface, lu le
+  29/11 à 18 h 05).
 
 - `contenu-4` : dans l'éditeur, `ep-I-13` et `rep-II-05` inactives, 45 pages du copiste actives ; ne plus réimporter
   feuillets ni questions de lore depuis les tableurs.
