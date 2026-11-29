@@ -47,6 +47,8 @@ const CODE_POOL = `atte-pool-${stamp}`;
 const CODE_HORS = `atte-hors-${stamp}`;
 const CODE_REPARE = `atte-rep-${stamp}`;
 const CODE_CLOTURE = `atte-clo-${stamp}`;
+// Une page du copiste marquée pour la liasse de fin : elle n'en fait plus partie (lot contenu-4).
+const CODE_NOTE = `atte-cop-${stamp}`;
 const SPECIES_CODE = `AT${String(stamp).slice(-6)}`;
 
 let chapterId = null;
@@ -120,8 +122,10 @@ before(async () => {
     CODE_OUVERTURE,
   ]);
   await insertFeuillet(CODE_CLOTURE, { titre: 'Clôture', ordre_recit: 147, liasse: 'copiste' });
-  await execute('UPDATE gl_lore_feuillets SET offert_cloture = 1 WHERE feuillet_code = ?', [
+  await insertFeuillet(CODE_NOTE, { titre: 'Note', type: 'copiste', liasse: 'copiste-juin' });
+  await execute('UPDATE gl_lore_feuillets SET offert_cloture = 1 WHERE feuillet_code IN (?, ?)', [
     CODE_CLOTURE,
+    CODE_NOTE,
   ]);
   await execute(
     `INSERT INTO gl_species (species_code, biome_slug, type, nom_commun, statut)
@@ -153,12 +157,13 @@ before(async () => {
 });
 
 after(async () => {
-  await execute('DELETE FROM gl_lore_feuillets WHERE feuillet_code IN (?, ?, ?, ?, ?)', [
+  await execute('DELETE FROM gl_lore_feuillets WHERE feuillet_code IN (?, ?, ?, ?, ?, ?)', [
     CODE_POOL,
     CODE_HORS,
     CODE_OUVERTURE,
     CODE_REPARE,
     CODE_CLOTURE,
+    CODE_NOTE,
   ]);
   await execute('DELETE FROM gl_species WHERE species_code = ?', [SPECIES_CODE]);
 });
@@ -279,7 +284,7 @@ test('lien direct : les canaux du corpus (français) correspondent aux ressource
   assert.deepStrictEqual(canalCandidatesForSource(null), []);
 });
 
-test('liasse du copiste : remise en bloc à la partie, puis idempotente', async () => {
+test('liasse de clôture : remise en bloc à la partie, puis idempotente, sans page du copiste', async () => {
   const premier = await grantClosingFeuilletsForGame(db, { gameId, actorId: '1' });
   assert.strictEqual(premier.teams, 1, 'toutes les équipes de la partie sont servies');
   assert.ok(premier.granted >= 1, 'au moins le feuillet de clôture doit être remis');
@@ -291,12 +296,17 @@ test('liasse du copiste : remise en bloc à la partie, puis idempotente', async 
   assert.strictEqual(state.status, 'discovered');
   assert.strictEqual(state.unlocked_via, 'cloture', 'la provenance distingue la remise de fin');
   assert.strictEqual(Number(state.effacement_pct), 0, 'un feuillet remis arrive entier');
+  const note = await queryOne(
+    'SELECT status FROM gl_game_feuillet_states WHERE game_id = ? AND team_id = ? AND feuillet_code = ?',
+    [gameId, teamId, CODE_NOTE],
+  );
+  assert.strictEqual(note ?? null, null, 'la liasse de clôture ne remet aucune page du copiste');
 
   const second = await grantClosingFeuilletsForGame(db, { gameId, actorId: '1' });
   assert.strictEqual(second.granted, 0, 'rejouée, la remise ne réattribue rien');
 });
 
-test('liasse du copiste : la remise manuelle du MJ est refusée aux joueurs et rejette une liasse inconnue', async () => {
+test('liasse de clôture : la remise manuelle du MJ est refusée aux joueurs et rejette une liasse inconnue', async () => {
   const refus = await request(app)
     .post(`/api/gl/lore/games/${gameId}/liasses/cloture`)
     .set('Authorization', `Bearer ${playerToken}`)

@@ -25,3 +25,8 @@
   depuis `data/gl/copiste/notes.json`, qui fait foi. Elles sont hors de tout groupe de pages de
   chapitre et hors des liasses : aucun écran ne les sert encore (route et écran : lot contenu-6).
 - « Les formes de Sélène » (`GL2P-04`) prend la voix de Sélène, signée « — S. ».
+- Les notes ne sortent par aucun autre chemin : le groupe de pages d'un chapitre, les liasses
+  d'ouverture et de clôture, le lien direct d'une consultation et les routes du carnet excluent
+  les pages du copiste (lecture par code : `404` pour un élève ; présentation : `404` élève,
+  `409` prof). La liasse de fin ne remet plus que les dernières pages de Sélène. Le prof
+  continue de tout lire dans **Contenus → Carnet de Sélène**.
