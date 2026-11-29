@@ -301,7 +301,7 @@ export function retourDuMoment({ verdict = null, caseRetour = null } = {}) {
  * Les bandeaux d'une ligne, au-dessus de la carte du moment : seulement ceux qui sont vrais.
  *
  * @param {object} p
- * @param {string} [p.etatPerime] « L'équipe a déjà joué ce geste. Voici où vous en êtes. »
+ * @param {string} [p.etatPerime] « L'équipe vient de jouer. Voici où vous en êtes. »
  * @param {{ name?: string }|null} [p.encordeePar] équipe qui offre sa cordée ce tour
  * @param {boolean} [p.unDe] un seul dé est dû (case Souffle)
  * @param {number|null} [p.desProchainJet] dés du prochain jet (1 = le seul dé est dû ce tour)

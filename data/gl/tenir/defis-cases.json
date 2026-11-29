@@ -24,8 +24,8 @@
    {
     "code": "d-p1-mime",
     "titre": "Mime de la savane",
-    "consigne": "Un joueur de l'équipe mime un animal de la savane en train d'utiliser son astuce pour survivre. La classe doit trouver l'animal ; l'équipe explique ensuite l'astuce.",
-    "critere": "La classe trouve l'animal et l'équipe explique une astuce juste (girafe et long cou pour les acacias, suricate sentinelle, éléphant qui creuse pour l'eau…).",
+    "consigne": "Une ou un membre de l'équipe mime un animal de la savane en train d'utiliser son astuce pour survivre. Les autres équipes doivent trouver l'animal ; l'équipe explique ensuite l'astuce.",
+    "critere": "Les autres équipes trouvent l'animal et l'équipe explique une astuce juste (girafe et long cou pour les acacias, suricate sentinelle, éléphant qui creuse pour l'eau…).",
     "notion": "adaptation",
     "duree_s": 45,
     "preparation": "Choisissez votre animal en secret et répétez le mime : l'astuce doit se voir."
@@ -44,8 +44,8 @@
    {
     "code": "d-p2-mime",
     "titre": "Mime du désert",
-    "consigne": "Un joueur de l'équipe mime comment un animal du désert résiste à la chaleur ou à la soif. La classe doit trouver l'animal ; l'équipe explique ensuite l'astuce.",
-    "critere": "La classe trouve l'animal et l'équipe explique une astuce juste (fennec et grandes oreilles, gerboise qui sort la nuit, dromadaire et ses réserves, addax qui tire l'eau des plantes…).",
+    "consigne": "Une ou un membre de l'équipe mime comment un animal du désert résiste à la chaleur ou à la soif. Les autres équipes doivent trouver l'animal ; l'équipe explique ensuite l'astuce.",
+    "critere": "Les autres équipes trouvent l'animal et l'équipe explique une astuce juste (fennec et grandes oreilles, gerboise qui sort la nuit, dromadaire et ses réserves, addax qui tire l'eau des plantes…).",
     "notion": "adaptation à la sécheresse",
     "duree_s": 45,
     "preparation": "Choisissez votre animal en secret et répétez le mime : l'astuce doit se voir."

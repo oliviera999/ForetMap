@@ -46,8 +46,9 @@ de Lumière ; 4 le Marché, trois sorts de plus.
 - File du prof (`lib/glDemandes.js`) : `des_a_valider`, `jet_en_suspens`, `sort_a_appliquer`
   (« Sort à honorer »), `plume` (« Lettre à relire »), `mentorat`, `chimere`, `defi_case`,
   `nommer`. Sorties automatiques dans `solderAttentesDeSeanceTx` (`lib/glTour.js`).
-- Surfaces : `tableau` (le prof porte les gestes de l'équipe active), `hybride`, `tablette`
-  (`resolveSurface`). Au tableau, rien ne change sans décision.
+- Surfaces : `tableau` (le prof porte les gestes de l'équipe active), `tablette`, et `hybride`
+  (anciennes parties seulement : plus proposée par les sélecteurs) (`resolveSurface`). Au
+  tableau, rien ne change sans décision.
 - Chaque phase est chronométrée (`gl_game_round_phases`, `lib/glRoundPhases.js`).
 - Sabliers : `lib/glSablier.js` + `src/shared/glSablierCore.js`, composant `GLSablier`.
 

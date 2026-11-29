@@ -202,7 +202,7 @@ test('version d’état : un geste périmé est refusé sans perte ; un geste re
   const rejoue = await geste(ctx, tablette.token, '/chasse/fouiller', LOIN, avant.version);
   assert.equal(rejoue.status, 409, JSON.stringify(rejoue.body));
   assert.equal(rejoue.body.code, 'ETAT_PERIME');
-  assert.equal(rejoue.body.error, 'L’équipe a déjà joué ce geste. Voici où vous en êtes.');
+  assert.equal(rejoue.body.error, 'L’équipe vient de jouer. Voici où vous en êtes.');
   assert.equal(
     rejoue.body.etatVersion.version,
     avant.version + 1,
