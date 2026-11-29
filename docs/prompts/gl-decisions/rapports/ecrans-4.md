@@ -15,8 +15,11 @@
 | `d624dc34d` | ecrans-4.5 — plus de fenêtre du plateau en « Tenir »                                               |
 | `d0c27b672` | ecrans-4.6 — la piste s'ouvre sur la tablette d'équipe (« Revenir au jeu »)                        |
 | `95b65e4cd` | ecrans-4.7 — e2e au tableau, docs, captures, banc « après », péripétie passée ailleurs             |
-| `15f6ecd2b` | fusion de `origin/claude/gl-decisions-integration` (une ligne de `ETAT.md`, aucun code)           |
-| dernier | rapport |
+| `15f6ecd2b` | fusion de l'intégration (vérification 6 : une ligne de `ETAT.md`) |
+| `013743450` | rapport (première version) |
+| `abaff7044` | fusion de l'intégration (**moteur-5**, arrivé pendant la clôture) ; un conflit de texte dans `docs/GL_TENIR_A_DEUX.md`, les deux apports gardés |
+| `b01175c05` | `tests/gl-tour-phases.test.js` : le test passe la question due avant « équipe suivante » |
+| dernier     | rapport mis à jour (ce commit)                                                                     |
 
 ## Étapes livrées
 
@@ -112,6 +115,10 @@ Aucune.
   `data-poste="true"` sur l'écran, `data-geste="suivante"` + `data-fin` (`equipe`, `voile`, `suite`, `dort`),
   `gl-tenir-passer`, `gl-tenir-passer-question`, `gl-projection-question`, classe `is-question-ouverte` du plateau
   projeté, `gl-tenir-piste-ouvrir`, `gl-tenir-piste-repli`, `gl-piste-revenir`.
+- **Un test d'un autre fichier adapté** : `tests/gl-tour-phases.test.js` (« tableau : un élève ne lance jamais… »)
+  tire un jet au hasard puis passe la main. Tombée sur une case question (deux jets sur neuf), l'équipe garde
+  désormais la main (409 `QUESTION_DUE`) : le test passe alors la question, puis la main. Sans cela il échouait
+  environ une fois sur cinq — vu après la fusion de moteur-5, corrigé dans `b01175c05`.
 - E2E : aucune spec ne montait l'ancien écran, aucune n'a dû être réécrite. La ligne de
   `e2e/gl-tenir-tablettes.spec.js` qui lit `gl-team-session-comptes` est une assertion d'absence, toujours vraie.
 
@@ -138,12 +145,26 @@ Régime **seuils**. Base `foretmap_ecrans_4_sim` recréée avant chaque scénari
 - `multi-appareils` n'est pas reproductible à graine égale (gestes envoyés au même instant) : carnet complet à
   20 % avant, 20 % après 4.3, puis 60, 60, 40 et 20 % sur quatre passes du code final ; écart Licornes-Gnomes de
   -1,73 à +0,54. Ce lot n'y change aucune règle (seulement le contenu de l'évènement `marker_question_presented`).
+- **Après la fusion de moteur-5** (quatrième passe) : `ensemble-unifie` et `tableau-pur` rendent encore les mêmes
+  chiffres ; `multi-appareils` 5/5, carnet complet 20 %.
 - **Alerte, déjà là avant le lot** : carnet complet à 80 % au plateau 1 (classe moyenne), au-dessus du seuil de
   60 %. Elle vient de l'intégration (moteur-4) ; ce lot ne la déplace pas.
 
 ## Vérifications
 
-Passées sur le commit 4.7 ; la fusion de l'intégration qui suit n'apporte qu'une ligne de `ETAT.md`.
+Passées sur le commit 4.7. **Puis moteur-5 est arrivé sur l'intégration** (serveur, banc, migration 398, aucun
+fichier d'écran) : fusionné, et rejoué ce que son code peut toucher —
+
+- tests serveur G&L (`tests/gl-*.test.js`, base neuve) : 2 066 tests, 0 rouge (après la correction du test des
+  phases ; la passe d'avant avait ce seul rouge) ;
+- `npm run test:content` : 265 tests, 0 échec ; lint et `format:check` verts ;
+- banc : les trois scénarios, voir plus haut ;
+- e2e sous le verrou : les sept specs de la fiche et `gl-tenir-trame-ordre-main` (moteur-5), 13/13.
+
+`npm run test:ui`, le build et `check:bundle` n'ont pas été rejoués après cette fusion : elle n'apporte aucun
+fichier de `src/`, de `tests-ui/` ni de cœur partagé. `npm test` en entier non plus (la suite G&L seule).
+
+Avant la fusion de moteur-5 :
 
 - `npm run lint` (0 erreur, avertissements préexistants), `npm run format:check` : verts.
 - `npm run test:ui` : 886 fichiers, 7 013 tests, verts.
@@ -220,6 +241,11 @@ doit dire « Le tour se joue au tableau. ») ; la projection pendant une questio
   `suivante` vient juste après dans `ETATS_DU_MOMENT`.
 - **Une case nouvelle qui veut une fenêtre** passe par la carte du moment : le plateau n'en ouvre plus en « Tenir ».
 - `finDuTour` = `{ derniere, fin: 'voile' | 'suite' | 'dort', onSuivante, onVoile, onPasser }`.
+- **Un test qui tire un jet au hasard au tableau puis passe la main** doit traiter 409 `QUESTION_DUE` (passer la
+  question : `POST …/qcm/answer { teamId, passer: true }`). Les jets fixés (`faces`) n'ont pas ce souci.
+- `tests/gl-tour-phases.test.js` lancé **seul** sur une base neuve a trois rouges qui ne viennent pas de ce lot (le
+  total du souffle vaut 7 au lieu de 8, les deux tests suivants en découlent) ; dans la suite complète il est vert.
+  Vu aussi sur la version d'avant ma correction.
 - En e2e, la page de la console ne se recharge pas (elle revient à la liste des parties) : attentes longues.
 - `tourOuvertNumero` d'`AppGL` exclut toujours le tableau (non touché).
 - `check:bundle` : 509,9 Ko pour 510 (inchangé par ce lot : tout est dans les morceaux de G&L).
