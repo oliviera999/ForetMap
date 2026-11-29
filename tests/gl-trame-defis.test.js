@@ -660,7 +660,7 @@ test('réglages : défis fermés, défis ouverts aux deux peuples, mode équipe 
   await profil({});
 });
 
-test('pages de veillée : ni page de route, ni page de l’oiseau, ni titre interdit ; la note d’auteur ne sort pas', async () => {
+test('pages de veillée : ni page de route, ni page de l’oiseau, ni titre interdit, ni page vierge ; la note d’auteur ne sort pas', async () => {
   const defis = require('../lib/glTrameDefis');
   // Le mot interdit est composé ici : aucun fichier du dépôt ne le porte dans un titre.
   const oiseau = ['cor', 'beau'].join('');
@@ -692,6 +692,39 @@ test('pages de veillée : ni page de route, ni page de l’oiseau, ni titre inte
   );
   assert.ok(chasse.length > 0);
   for (const z of chasse) assert.ok(!tirables.includes(String(z.feuillet_code)));
+
+  // Décision QV2 (24/11) : jamais une page vierge — ni par son type, ni par sa colonne `vierge`.
+  const vierges = [
+    ['trame-test-p1-vierge-type', 'vierge', 0, -106],
+    ['trame-test-p1-vierge-colonne', 'feuillet', 1, -105],
+  ];
+  for (const [code, type, vierge, ordre] of vierges) {
+    await db.execute(
+      `INSERT INTO gl_lore_feuillets (feuillet_code, type, vierge, titre, incipit, texte, texte_accessible,
+          biome_slug, plateau_number, mode_apparition, ordre_voyage, statut, created_at, updated_at)
+       VALUES (?, ?, ?, 'Page blanche', '', '', '', 'jungle_afc', 1, 'boite', ?, 'actif', NOW(), NOW())
+       ON DUPLICATE KEY UPDATE statut = 'actif', type = VALUES(type), vierge = VALUES(vierge),
+          ordre_voyage = VALUES(ordre_voyage)`,
+      [code, type, vierge, ordre],
+    );
+  }
+  const { resolveChapterFeuilletPool } = require('../lib/glFeuilletChapterPool');
+  const groupe = (await resolveChapterFeuilletPool(db, { chapterId: ctx.game.chapter_id })).map(
+    (f) => String(f.feuillet_code),
+  );
+  const sansVierge = (await defis.pagesTirables(db, ctx.game)).map((f) => String(f.feuillet_code));
+  for (const [code] of vierges) {
+    // Elles sont bien du chapitre, et en tête du voyage : seul `pageTirable` les écarte.
+    assert.ok(groupe.includes(code), `${code} est dans le groupe de pages du chapitre`);
+    assert.ok(!sansVierge.includes(code), `${code} ne se gagne pas par un défi`);
+  }
+  assert.equal(sansVierge[0], 'trame-test-p1-d', 'la page tirable suivante passe en tête');
+  assert.deepEqual(sansVierge, tirables, 'rien d’autre ne change');
+  // Rangées : la suite du fichier ne les croise plus.
+  await db.execute(
+    "UPDATE gl_lore_feuillets SET statut = 'inactif' WHERE feuillet_code IN (?, ?)",
+    vierges.map(([code]) => code),
+  );
 
   // La note d'un réseau est une note d'auteur : elle peut citer un lien accepté.
   await db.execute("UPDATE gl_trame_reseaux SET note = ? WHERE biome = 'jungle_afc'", [

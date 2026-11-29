@@ -213,11 +213,14 @@ ouvert (409 `DEFIS_FERMES`), une partie terminée n'en donne plus ; la lecture r
    tenues en veillée (`lib/glChasse.js › countPagesSemaine`). L'écran dit « Encore N pages à
    gagner cette semaine. » ; la limite atteinte, la réussite compte toujours, sans page de plus. Pages épuisées : « Le carnet de ce
    chapitre n'a plus de page en attente. » Une page est **tirable** (`pagesTirables`) si elle est
-   du chapitre et n'est : ni une page de zone de chasse (elle se cherche sur le plateau), ni une
+   du chapitre et n'est : ni une **page vierge** (`type = 'vierge'` ou colonne `vierge` à 1 :
+   rien à lire, décision QV2 du 24 novembre 2026 — `pageTirable` l'écarte avant tout autre
+   contrôle), ni une page de zone de chasse (elle se cherche sur le plateau), ni une
    page de route (`carnet_route` : le Passeur les lit, ou sa liste les a écartées), ni la page
    apportée par l'oiseau (mode `corbeau`), ni une page dont le titre ou l'incipit porte une
    chaîne interdite ou un terme `secret` du lore. Sur le corpus du 7 novembre 2026 : 18, 7, 12
-   et 14 pages tirables aux plateaux 1 à 4.
+   et 14 pages tirables aux plateaux 1 à 4 ; sur l'instantané du banc au 29 novembre 2026, une
+   fois la page vierge de chaque plateau écartée : 14, 3, 9 et 9.
 2. **Un point de regard** du proche (source `defi`, `lib/glVoyageur.js`).
 3. **Un badge** du moteur commun, famille « Défis de la Trame » (`lib/glRewardsCatalog.js`) :
 
