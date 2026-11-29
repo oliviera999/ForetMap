@@ -244,30 +244,30 @@ Chaque sort a : `code`, `nom`, `peuple`, `cout`, `fenetre` (quand il est lançab
 - **Titres** : un par honneur et par biome (`titres.json`), affiché sous la mascotte au chapitre suivant pour l'équipe qui l'a gagné (le titre suit les élèves dans Mes traversées quand les équipes changent) ; titres de mission (sceau) sur saisie du prof.
 - **Badges individuels** (moteur de badges commun, `docs/REWARDS_ENGINE.md` § 5, table `gl_player_rewards`) : des familles et **trois paliers** aux noms de la Trame — **Fil** 🧵, **Nœud** 🪢, **Étoffe** 🧶 — évalués au fil de l'eau, jamais retirés, célébrés avec Olu à l'écran de l'élève (jamais en projection), visibles dans Mes traversées, l'écran d'équipe et la vitrine du prof (triée par nom). Équité : on récompense l'effort, la curiosité, la persévérance et l'aide, **jamais** la justesse, la vitesse, l'arrivée ou un rang ; **aucun badge ne donne de ressource**. « Présence » = membre non absent au tour.
 
-  | Famille           | Badge                | Mesure                                                                                           | Fil · Nœud · Étoffe |
-  | ----------------- | -------------------- | ------------------------------------------------------------------------------------------------ | ------------------- |
-  | Chasse            | Fouilleur            | fouilles faites, quel que soit le verdict (par l'élève ou son équipe en sa présence)             | 5 · 20 · 50         |
-  | Chasse            | Trouveur             | pages trouvées, révélées ou réparées par son équipe en sa présence                               | 1 · 4 · 10          |
-  | Lecture           | Lecteur              | pages lues entièrement (tour ou veillée)                                                         | 3 · 10 · 25         |
-  | Lecture           | Porte-page           | pages tenues pour l'autre peuple (en sa présence ou par lui en veillée)                          | 1 · 4 · 10          |
-  | Persévérance      | Pas encore           | réussites après un « pas encore » sur la même zone, question de lecture ou case                  | 1 · 5 · 15          |
-  | Coopération       | Mains tendues        | dons faits au Marché                                                                             | 1 · 3 · 8           |
-  | Coopération       | Épaule               | sorts d'aide de son équipe (Abri, Relais, Cordée, Bourrasque) avec sa présence ou sa part au pot | 1 · 3 · 8           |
-  | Coopération       | Mains de la Trame    | pages réparées par son équipe gnome en sa présence                                               | 1 · 3 · 6           |
-  | Savoirs           | Nommeur              | espèces étudiées (fiche consultée entièrement)                                                   | 3 · 10 · 25         |
-  | Savoirs           | Cartographe          | pages biome étudiées                                                                             | 1 · 3 · 6           |
-  | Défis de la Trame | Tisserand            | niveaux de Retisser réussis (seul ou avec son équipe en sa présence)                             | 3 · 8 · 16          |
-  | Défis de la Trame | Voyant des fils      | trames altérées prévues                                                                          | 3 · 6 · 12          |
-  | Défis de la Trame | Gardien des fils     | plateaux dont les fils cachés sont retrouvés                                                     | 2 · 3 · 4           |
-  | Défis de la Trame | Réparateur           | plateaux réparés (Réparer la trame)                                                              | 2 · 3 · 4           |
-  | Veillée           | Veilleur             | meilleure série de semaines de veillée                                                           | 2 · 4 · 8           |
-  | Voyage            | Grand voyageur       | chapitres traversés                                                                              | 1 · 2 · 4           |
-  | Voyage            | Deux peuples         | a joué Gnome et Licorne (un seul palier)                                                         | 1                   |
-  | Badges décernés   | Chuchoteur           | mission secrète réussie (saisie prof existante)                                                  | décerné             |
-  | Badges décernés   | Correcteur du renard | erreur d'Olu corrigée (saisie prof existante)                                                    | décerné             |
-  | Badges décernés   | Esprit d'équipe      | décerné par le prof **avec un mot** (cartes Team Spirit)                                         | décerné             |
+  | Famille           | Badge                              | Mesure                                                                                           | Fil · Nœud · Étoffe |
+  | ----------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------ | ------------------- |
+  | Chasse            | Fouilleuse / Fouilleur             | fouilles faites, quel que soit le verdict (par l'élève ou son équipe en sa présence)             | 5 · 20 · 50         |
+  | Chasse            | Trouveuse / Trouveur               | pages trouvées, révélées ou réparées par son équipe en sa présence                               | 1 · 4 · 10          |
+  | Lecture           | Lectrice / Lecteur                 | pages lues entièrement (tour ou veillée)                                                         | 3 · 10 · 25         |
+  | Lecture           | Porte-page                         | pages tenues pour l'autre peuple (en sa présence ou par lui en veillée)                          | 1 · 4 · 10          |
+  | Persévérance      | Pas encore                         | réussites après un « pas encore » sur la même zone, question de lecture ou case                  | 1 · 5 · 15          |
+  | Coopération       | Mains tendues                      | dons faits au Marché                                                                             | 1 · 3 · 8           |
+  | Coopération       | Épaule                             | sorts d'aide de son équipe (Abri, Relais, Cordée, Bourrasque) avec sa présence ou sa part au pot | 1 · 3 · 8           |
+  | Coopération       | Mains de la Trame                  | pages réparées par son équipe gnome en sa présence                                               | 1 · 3 · 6           |
+  | Savoirs           | Nommeuse / Nommeur                 | espèces étudiées (fiche consultée entièrement)                                                   | 3 · 10 · 25         |
+  | Savoirs           | Cartographe                        | pages biome étudiées                                                                             | 1 · 3 · 6           |
+  | Défis de la Trame | Tisserande / Tisserand             | niveaux de Retisser réussis (seul ou avec son équipe en sa présence)                             | 3 · 8 · 16          |
+  | Défis de la Trame | Voyante / Voyant des fils          | trames altérées prévues                                                                          | 3 · 6 · 12          |
+  | Défis de la Trame | Gardienne / Gardien des fils       | plateaux dont les fils cachés sont retrouvés                                                     | 2 · 3 · 4           |
+  | Défis de la Trame | Réparatrice / Réparateur           | plateaux réparés (Réparer la trame)                                                              | 2 · 3 · 4           |
+  | Veillée           | Veilleuse / Veilleur               | meilleure série de semaines de veillée                                                           | 2 · 4 · 8           |
+  | Voyage            | Grande voyageuse / Grand voyageur  | chapitres traversés                                                                              | 1 · 2 · 4           |
+  | Voyage            | Deux peuples                       | a joué Gnome et Licorne (un seul palier)                                                         | 1                   |
+  | Badges décernés   | Chuchoteuse / Chuchoteur           | mission secrète réussie (saisie prof existante)                                                  | décerné             |
+  | Badges décernés   | Correctrice / Correcteur du renard | erreur d'Olu corrigée (saisie prof existante)                                                    | décerné             |
+  | Badges décernés   | Esprit d'équipe                    | décerné par le prof **avec un mot** (cartes Team Spirit)                                         | décerné             |
 
-  Renommés par L2, clés inchangées : « Passeur de page » → **Porte-page**, « Passeur de seuil » → **Grand voyageur** (le Passeur est celui qui lit la page de route), « Révélateur » → **Voyant des fils** (pour ne pas doubler le sceau des Révélatrices — nom proposé, à confirmer par Oliv). L'évènement de journal `pas_encore` nourrit la mesure Persévérance.
+  Seule source : `lib/glRewardsCatalog.js` (`data/gl/tenir/badges.json` et `gl_tenir_badges` sont hérités, non affichés). Titres en formes doubles (décision du 19/11) ; « Bonne rangeuse / Bon rangeur » compte « Le bon rôle » et « Le bon pays ». Renommés par L2, clés inchangées : « Passeur de page » → **Porte-page**, « Passeur de seuil » → **Grand voyageur** (le Passeur est celui qui lit la page de route), « Révélateur » → **Voyant des fils** (pour ne pas doubler le sceau des Révélatrices — nom proposé, à confirmer par Oliv). L'évènement de journal `pas_encore` nourrit la mesure Persévérance.
 
 ## 13. Greffes
 

@@ -162,6 +162,6 @@ test('le script CLI s’exécute en dry-run sur la base de test et résume sans 
   assert.ok(logs[0].startsWith('Dry-run :'), logs[0]);
   for (const p of ctx.players) assert.ok(!logs.join('\n').includes(p.pseudo));
   assert.deepEqual(formatDistribution({ 'lecture.pages.2': 3 }), [
-    `${'lecture.pages.2'.padEnd(28)} 📖 Lecteur palier 2 : 3 joueurs`,
+    `${'lecture.pages.2'.padEnd(28)} 📖 Lectrice / Lecteur palier 2 : 3 joueurs`,
   ]);
 });

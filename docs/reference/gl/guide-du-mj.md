@@ -482,8 +482,8 @@ parallèle. Au tableau, rien ne change.
     sans la réponse. Les indices sont gratuits et sans limite.
   - **Un défi ne donne aucune ressource.** La première réussite de chaque défi apporte à
     l'élève une page de veillée à son nom (quatre par semaine au plus, pages tenues en veillée
-    comprises), un point de regard et l'avancée d'un badge (Tisserand, Voyant des fils, Gardien
-    des fils, Réparateur, Bon rangeur).
+    comprises), un point de regard et l'avancée d'un badge (Tisserande / Tisserand, Voyante / Voyant
+    des fils, Gardienne / Gardien des fils, Réparatrice / Réparateur, Bonne rangeuse / Bon rangeur).
   - L'onglet « Défis » montre le **suivi** : par élève, ce qui est réussi et les indices
     demandés, dans l'ordre alphabétique, sans classement, avec un export. Les phrases « Dis
     pourquoi » écrites dans Réparer s'y lisent d'un coup d'œil.

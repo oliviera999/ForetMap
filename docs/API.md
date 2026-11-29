@@ -853,8 +853,8 @@ jamais ; leurs textes (amorces, consigne, retours) viennent de `sorts.json`
 `honneurs[].honneurLibelle` (« Avant-garde », « Gardiens du carnet », « Compagnons », « Esprit
 d'équipe », « Révélatrices », « Mains ») ; les messages `SPELL_FENETRE` des fenêtres `seuil` et
 `seuil_veillee` disent « au camp » ; `GET …/tenir/sorts` range ces sorts dans le moment « Au
-camp ou en veillée » ; badges `lecture.tenues` Porte-page, `voyage.chapitres` Grand voyageur,
-`trame.alteree` Voyant des fils.
+camp ou en veillée » ; badges `lecture.tenues` Porte-page, `voyage.chapitres` Grande voyageuse / Grand voyageur,
+`trame.alteree` Voyante / Voyant des fils.
 
 **Zones (M22, L5).**
 
@@ -1122,8 +1122,9 @@ trame altérée (trois scénarios par biome), `p<plateau>` pour les fils cachés
 
 **Réussite.** Pour l'élève — ou, en mode équipe, pour chaque membre présent — dont c'est la
 **première réussite de l'unité** : une ligne `gl_trame_reussites` (un point de regard `defi` dans
-le regard du proche, une unité pour les badges Tisserand, Voyant des fils, Gardien des fils —
-qui compte aussi les fils de l'adaptation —, Réparateur et Bon rangeur) et, sous le plafond
+le regard du proche, une unité pour les badges Tisserande / Tisserand, Voyante / Voyant des fils,
+Gardienne / Gardien des fils — qui compte aussi les fils de l'adaptation —, Réparatrice /
+Réparateur et Bonne rangeuse / Bon rangeur) et, sous le plafond
 hebdomadaire commun (`pages_par_semaine`), **une page de veillée** du chapitre à son nom
 (source `defi` ; jamais un feuillet de zone de chasse, une page de route, la page apportée par
 l'oiseau ni une page au titre interdit ; jamais de ressource). Le défi réussi, les réussites, la
@@ -1272,18 +1273,21 @@ célébration privée (jamais en projection), badge décerné = `gl.game.manage`
 | GET     | `/api/gl/rewards/games/:id`            | —                               | `gl.game.manage`. Vitrine d'une partie : `{ game:{id,name}, players:[{ id, name, families:{…}, total }], near:[{ studentId, name, key, title, emoji, value, nextThreshold, nextTier, remaining }], families[], tiers[], manualTypes[] }`. `players` par ordre alphabétique de pseudo, `near` = à un pas du palier suivant. Aucune clé de classement. 404 partie inconnue. |
 | POST    | `/api/gl/rewards/games/:id/award`      | `{ playerId, type, note }`      | `gl.game.manage`. Badge décerné (`type` ∈ `chuchoteur`, `renard`, `esprit_equipe`), mot obligatoire (280 caractères au plus) → 201 `{ reward }` (clé `manuel.<type>.<n>`) ; 400 mot vide ou type inconnu, 404 joueur hors partie. Évènement privé `badge` au journal (seul le nom est public).                                                                      |
 
-Catalogue (clé — titre — paliers) : `chasse.fouilles` Fouilleur 5·20·50 · `chasse.pages` Trouveur
-1·4·10 · `lecture.pages` Lecteur 3·10·25 · `lecture.tenues` Porte-page 1·4·10 ·
+Catalogue (clé — titre — paliers), seule source des badges (titres en formes doubles) :
+`chasse.fouilles` Fouilleuse / Fouilleur 5·20·50 · `chasse.pages` Trouveuse / Trouveur
+1·4·10 · `lecture.pages` Lectrice / Lecteur 3·10·25 · `lecture.tenues` Porte-page 1·4·10 ·
 `perseverance.pas_encore` Pas encore 1·5·15 (réussite après un « pas encore » sur la même zone,
 question de lecture ou case — évènement de journal `pas_encore`) · `cooperation.dons` Mains
 tendues 1·3·8 · `cooperation.aide` Épaule 1·3·8 · `cooperation.reparation` Mains de la Trame
-1·3·6 · `nature.especes` Nommeur 3·10·25 · `nature.biomes` Cartographe 1·3·6 ·
-`veillee.semaines` Veilleur 2·4·8 · `voyage.chapitres` Grand voyageur 1·2·4 ·
+1·3·6 · `nature.especes` Nommeuse / Nommeur 3·10·25 · `nature.biomes` Cartographe 1·3·6 ·
+`veillee.semaines` Veilleuse / Veilleur 2·4·8 · `voyage.chapitres` Grande voyageuse / Grand
+voyageur 1·2·4 ·
 `voyage.deux_peuples` Deux peuples (unique) · `manuel.chuchoteur`, `manuel.renard`,
-`manuel.esprit_equipe` (décernés). Famille `trame` (défis de la Trame) : Tisserand, Voyant des
-fils (l'ancien « Révélateur »), Gardien des fils, Réparateur.
+`manuel.esprit_equipe` (décernés). Famille `trame` (défis de la Trame) : Tisserande / Tisserand,
+Voyante / Voyant des fils (l'ancien « Révélateur »), Gardienne / Gardien des fils, Réparatrice /
+Réparateur, Bonne rangeuse / Bon rangeur.
 Les routes `POST /api/gl/games/:id/tenir/missions` et `…/tenir/tour/olu-corrige` décernent
-d'elles-mêmes Chuchoteur et Correcteur du renard aux membres présents de l'équipe (mot par
+d'elles-mêmes Chuchoteuse / Chuchoteur et Correctrice / Correcteur du renard aux membres présents de l'équipe (mot par
 défaut).
 
 ### Administration GL

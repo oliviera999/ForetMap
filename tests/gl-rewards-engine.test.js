@@ -86,11 +86,12 @@ test('catalogue : 21 entrées, paliers de la Trame, plus aucun badge réservé, 
   assert.deepEqual(
     GL_REWARD_CATALOGUE.filter((e) => e.family === 'trame').map((e) => [e.title, e.tiers[0]]),
     [
-      ['Tisserand', 3],
-      ['Voyant des fils', 3],
-      ['Gardien des fils', 2],
-      ['Réparateur', 2],
-      ['Bon rangeur', 2],
+      // Formes doubles (décision 10 du chantier G&L « décisions », lot contenu-2).
+      ['Tisserande / Tisserand', 3],
+      ['Voyante / Voyant des fils', 3],
+      ['Gardienne / Gardien des fils', 2],
+      ['Réparatrice / Réparateur', 2],
+      ['Bonne rangeuse / Bon rangeur', 2],
     ],
   );
   assert.deepEqual(

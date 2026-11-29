@@ -179,14 +179,21 @@ réussie » (équipe × chapitre → sceau + titre).
 
 ## `badges.json`
 
+**Hérité, non affiché.** La seule source des badges est `lib/glRewardsCatalog.js` (familles et
+paliers Fil, Nœud, Étoffe) ; ce fichier et la table `gl_tenir_badges` restent pour les anciennes
+parties et la reprise `lib/glRewardsBackfill.js`. Les noms suivent les titres du catalogue, en
+formes doubles (« Fouilleuse / Fouilleur », `premiere_page` et `trouveur` : « Trouveuse /
+Trouveur ») ; les seuils, eux, ne sont pas alignés.
+
 `{ "format", "badges": [ { code, nom, critere, regle: { type, seuil, source }, icone } ] }` —
 `regle.type` ∈ `compteur | serie_hebdo | saisie_prof | reserve` ; `seuil` entier ou `null`
 (`reserve`) ; `source` nomme le compteur à dériver des événements `gl_game_events` ou des tables
 existantes. `icone` est un mot-clé, pas un fichier. Aucun badge ne donne de ressource. Lexique
-(L2) : `passeur_de_seuil` s'appelle « Grand voyageur », `revelateur` « Voyant des fils » (les codes
+(L2) : `passeur_de_seuil` s'appelle « Grande voyageuse / Grand voyageur », `revelateur` « Voyante /
+Voyant des fils » (les codes
 ne changent pas). Ensemble unifié (M21) : `gardien_des_fils` compte aussi les fils de
-l'adaptation (source `defis_trame_fils`), et `bon_rangeur` (« Bon rangeur », source
-`defis_trame_ranger` : jeux de « Le bon rôle » ou « Le bon pays » rangés ; nom à confirmer).
+l'adaptation (source `defis_trame_fils`), et `bon_rangeur` (« Bonne rangeuse / Bon
+rangeur », source `defis_trame_ranger` : jeux de « Le bon rôle » ou « Le bon pays » rangés).
 
 ## `olu-lignes.json`
 

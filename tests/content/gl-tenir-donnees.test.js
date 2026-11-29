@@ -71,6 +71,29 @@ test('comptes attendus par fichier', () => {
   );
 });
 
+test('badges.json (hérité) : chaque badge relié au catalogue porte le titre du catalogue', () => {
+  // Décision 5 (lot contenu-2) : une seule source, `lib/glRewardsCatalog.js`. `badges.json` est
+  // hérité, non affiché ; ses noms suivent les titres du catalogue (formes doubles, décision 10).
+  const { LEGACY_MAP } = require('../../lib/glRewardsBackfill');
+  const { GL_REWARD_CATALOGUE } = require('../../lib/glRewardsCatalog');
+  const titres = new Map(GL_REWARD_CATALOGUE.map((e) => [e.key, e.title]));
+  const fichier = readJson('badges');
+  assert.match(fichier.format, /HÉRITÉ, non affiché/);
+  const ecarts = [];
+  let relies = 0;
+  for (const b of fichier.badges) {
+    const lien = LEGACY_MAP[b.code];
+    if (!lien) continue;
+    relies += 1;
+    const titre = titres.get(lien[0]);
+    if (b.nom !== titre) ecarts.push(`${b.code} : « ${b.nom} » au lieu de « ${titre} »`);
+  }
+  assert.equal(relies, Object.keys(LEGACY_MAP).length, 'les dix codes reliés sont dans le fichier');
+  assert.deepEqual(ecarts, []);
+  for (const b of fichier.badges)
+    assert.doesNotMatch(b.nom, /·/, `${b.code} : pas de point médian`);
+});
+
 test('Passeur : aucune page du plateau 1 n’est la page d’une zone active du plateau 1 (doublons des plateaux 2 à 4 listés)', (t) => {
   const passeur = readJson('passeur-plateau4');
   const zones = readJson('chasse-zones').zones.filter((z) => z.actif !== false);

@@ -68,16 +68,17 @@ test('titres.json : libellés du catalogue alignés ; le sceau licorne compte pa
 test('badges : Porte-page, Grand voyageur, Voyant des fils — clés inchangées', () => {
   const parCle = new Map(GL_REWARD_CATALOGUE.map((e) => [e.key, e.title]));
   assert.equal(parCle.get('lecture.tenues'), 'Porte-page');
-  assert.equal(parCle.get('voyage.chapitres'), 'Grand voyageur');
-  assert.equal(parCle.get('trame.alteree'), 'Voyant des fils');
+  // Formes doubles depuis le lot contenu-2 du chantier G&L « décisions » (décision 10).
+  assert.equal(parCle.get('voyage.chapitres'), 'Grande voyageuse / Grand voyageur');
+  assert.equal(parCle.get('trame.alteree'), 'Voyante / Voyant des fils');
   for (const titre of parCle.values()) {
     for (const ancien of ANCIENS) assert.doesNotMatch(titre, ancien);
     assert.notEqual(titre, 'Révélateur', 'ne double pas le sceau des Révélatrices');
   }
   const badges = lire('badges.json').badges;
   const noms = new Map(badges.map((b) => [b.code, b.nom]));
-  assert.equal(noms.get('passeur_de_seuil'), 'Grand voyageur');
-  assert.equal(noms.get('revelateur'), 'Voyant des fils');
+  assert.equal(noms.get('passeur_de_seuil'), 'Grande voyageuse / Grand voyageur');
+  assert.equal(noms.get('revelateur'), 'Voyante / Voyant des fils');
 });
 
 test('le camp : fenêtres des sorts, moment de l’écran et journal ne parlent plus de « seuil »', () => {
