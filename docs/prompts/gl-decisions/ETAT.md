@@ -36,14 +36,14 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | `ecrans-11` | ecrans | 2 | Les moments forts et les sons du tour | 5 | `ecrans-10` | fumée | — | moyenne | à faire |
 | `contenu-1` | contenu | 1 | Catalogues du tour : erreurs d'Olu, péripéties, retours, questions de lecture, mots du voyage | 6 | — | fumée | — | forte | fusionné (`393efbb`) |
 | `contenu-2` | contenu | 1 | Pistes de zone, badges, Passeur, textes d'écran, pseudo de la Lettre | 6 | `contenu-1` | fumée | — | moyenne | fusionné (`b124990`) |
-| `contenu-3` | contenu | 1 | Page Histoire : lue par une question, délai annoncé, textes, illustrations | 4 | `contenu-2` | fumée | mig-histoire (ex N+4) | forte, reprise prévue | en cours (lancé à 13 h 50) |
+| `contenu-3` | contenu | 1 | Page Histoire : lue par une question, délai annoncé, textes, illustrations | 4 | `contenu-2` | fumée | mig-histoire (ex N+4) | forte, reprise prévue | partielle → reprise 1 (lancée à 15 h 25 : e2e `gl-histoire` et captures) |
 | `contenu-4` | contenu | 1 | Carnet de Sélène et notes du copiste : les données | 3 | `contenu-3` | fumée | mig-copiste-carnet (ex N+6) | forte | à faire |
 | `contenu-5` | contenu | 2 | Lexique du voyage, pages servies, vitrine, « +1 » du journal, traces de passage | 7 | `contenu-4`, `ecrans-4`, `ecrans-6` | fumée | mig-pages-servies (remplace N+5 : base neuve et « Mon sac ») | forte | à faire |
 | `contenu-6` | contenu | 2 | Les marges du copiste | 5 | `contenu-5` | fumée | — | forte | à faire |
 | `fin-1` | fin | 3 | Décisions consignées et règles v4 | 5 | tous les lots des vagues 1 et 2 | complet | — | moyenne | à faire |
 | `fin-2` | fin | 3 | Docs de référence, docs du prof, skills, vérifications complètes | 4 | `fin-1` | complet | — | forte, reprise prévue | à faire |
 
-Sessions de lot lancées : 9 sur 24. Reprises lancées : 0 sur 8.
+Sessions de lot lancées : 9 sur 24. Reprises lancées : 1 sur 8.
 
 ## Vagues
 
@@ -96,6 +96,7 @@ Pièges constatés : un arbre de travail n'a pas de `.env` (lancer par `node -r 
 | 29/11 14 h 40 | `ecrans-3` | `1af6676` | fumée vert | aucune migration ; aucun fichier serveur ; `npm test` 8 rouges hors lot (`api.test` instable sous charge, `remote-media`, `mcp-api-bridge`) ; vérificateur lancé (trois fusions depuis le dernier) |
 | 29/11 14 h 55 | `moteur-2` | `eb223ef` | seuils vert (ensemble-unifie identique au départ ; multi-appareils varie) | migration `393_gl_regles_roles_echanges.sql` (> 392) ; empreinte de schéma régénérée ; `npm test` 6 rouges connus (`api.test` ×3, `remote-media` ×3) ; `check:bundle` à 509,9 Ko pour 510 (marge mince) |
 | 29/11 15 h 10 | vérificateur 2 | `548fcc3` | vert | `npm test` : seuls les 4 `remote-media` connus ; `test:ui` 6 915, `test:content` 0 échec, build OK, miroirs CJS à jour ; banc 15/15 sans violation. Vérificateur 3 lancé sur `0361818` (après moteur-2) |
+| 29/11 15 h 25 | `contenu-3` | — | fumée vert | rapport `partielle` (e2e et captures manquants) ; migration `394_gl_histoire_chapitres.sql`, empreinte régénérée après fusion de moteur-2 ; reprise lancée |
 
 ## Prod au lancement
 
