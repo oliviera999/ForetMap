@@ -130,6 +130,14 @@ export function GLQcmPopover({
   // Même règle que partout ailleurs : rien de consultable tant que l'élève n'a pas
   // répondu (cf. `quizGlossaryReveal`).
   const answeringGlossaryProps = glossaryPropsWhileAnswering(inlineGlossaryProps, showAnswer);
+  // Décision I3 : la rangée de puces du glossaire n'apparaît qu'avec le retour. Les termes du
+  // retour d'abord ; s'il n'en porte pas, ceux de la présentation (la rangée apparaît, elle ne
+  // disparaît pas).
+  const termesDuRetour =
+    (isLore ? displayResult?.loreGlossaryTerms : displayResult?.glossaryTerms) || [];
+  const termesLies = termesDuRetour.length
+    ? termesDuRetour
+    : (isLore ? presentation?.loreGlossaryTerms : presentation?.glossaryTerms) || [];
 
   return createPortal(
     <div
@@ -194,30 +202,6 @@ export function GLQcmPopover({
                     </label>
                   ))}
                 </div>
-                {(isLore ? presentation.loreGlossaryTerms : presentation.glossaryTerms)?.length >
-                0 ? (
-                  <div className="gl-qcm-modal__glossary">
-                    <strong>{isLore ? 'Lexique lore :' : 'Glossaire scientifique :'}</strong>
-                    <div className="gl-glossary-chips">
-                      {(isLore ? presentation.loreGlossaryTerms : presentation.glossaryTerms).map(
-                        (term) => (
-                          <button
-                            key={isLore ? term.lore_code : term.glossary_code}
-                            type="button"
-                            className="gl-glossary-chip"
-                            onClick={() =>
-                              isLore
-                                ? onOpenLoreTerm?.(term.lore_code)
-                                : onOpenGlossaryTerm?.(term.glossary_code)
-                            }
-                          >
-                            {term.terme}
-                          </button>
-                        ),
-                      )}
-                    </div>
-                  </div>
-                ) : null}
               </div>
               <footer className="gl-qcm-popover__footer">
                 <GLButton
@@ -254,27 +238,24 @@ export function GLQcmPopover({
                   onOpenLoreTerm={onOpenLoreTerm}
                   seed={questionCode}
                 />
-                {((isLore ? displayResult.loreGlossaryTerms : displayResult.glossaryTerms) || [])
-                  .length > 0 ? (
+                {termesLies.length > 0 ? (
                   <div className="gl-qcm-modal__glossary">
                     <strong>Termes liés :</strong>
                     <div className="gl-glossary-chips">
-                      {(isLore ? displayResult.loreGlossaryTerms : displayResult.glossaryTerms).map(
-                        (term) => (
-                          <button
-                            key={isLore ? term.lore_code : term.glossary_code}
-                            type="button"
-                            className="gl-glossary-chip"
-                            onClick={() =>
-                              isLore
-                                ? onOpenLoreTerm?.(term.lore_code)
-                                : onOpenGlossaryTerm?.(term.glossary_code)
-                            }
-                          >
-                            {term.terme}
-                          </button>
-                        ),
-                      )}
+                      {termesLies.map((term) => (
+                        <button
+                          key={isLore ? term.lore_code : term.glossary_code}
+                          type="button"
+                          className="gl-glossary-chip"
+                          onClick={() =>
+                            isLore
+                              ? onOpenLoreTerm?.(term.lore_code)
+                              : onOpenGlossaryTerm?.(term.glossary_code)
+                          }
+                        >
+                          {term.terme}
+                        </button>
+                      ))}
                     </div>
                   </div>
                 ) : null}

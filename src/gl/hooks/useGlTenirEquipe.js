@@ -31,6 +31,7 @@ const PERIPETIE_MAX_MS = 10 * 60 * 1000;
  * @param {boolean} [p.sortsDisponibles] l'écran sait ouvrir l'assistant de sort
  * @param {object|null} [p.ligneDeLEcran] ligne d'Olu que l'écran dit lui-même, une fois
  * @param {Function} [p.onLigneDeLEcranDite]
+ * @param {boolean} [p.erreurDuJour] la bulle d'Olu dit l'erreur du jour (écran en trois choses)
  */
 export function useGlTenirEquipe({
   gameState,
@@ -41,6 +42,7 @@ export function useGlTenirEquipe({
   sortsDisponibles = false,
   ligneDeLEcran = null,
   onLigneDeLEcranDite = null,
+  erreurDuJour = false,
 }) {
   const gameId = gameState?.game?.id;
   const tourApi = useGlTenirTour({
@@ -60,15 +62,6 @@ export function useGlTenirEquipe({
   const [peripetiesPassees, setPeripetiesPassees] = useState(() => new Set());
   const perms = tenir?.permissions || {};
   const events = gameState?.events || [];
-  const olu = useGlTenirOlu({
-    teamId,
-    gameId,
-    events,
-    teams: gameState?.teams || [],
-    enabled: !!gameId && !!tenir?.enabled,
-    ligneDeLEcran,
-    onLigneDeLEcranDite,
-  });
   // Péripétie de mon équipe non encore passée (case événement sans texte, spec § 13).
   const peripetie = useMemo(() => {
     for (let i = events.length - 1; i >= 0; i -= 1) {
@@ -162,6 +155,18 @@ export function useGlTenirEquipe({
       ? { ...roundLu, ...roundServi }
       : roundServi;
   }, [roundServi, roundLu]);
+  // L'erreur du jour d'Olu passe dans la bulle de l'écran en trois choses seulement (décision
+  // 15) : l'ancien écran du tableau et la console ne reçoivent pas le tour (garde-fou 12).
+  const olu = useGlTenirOlu({
+    teamId,
+    gameId,
+    events,
+    teams: gameState?.teams || [],
+    enabled: !!gameId && !!tenir?.enabled,
+    ligneDeLEcran,
+    onLigneDeLEcranDite,
+    round: erreurDuJour ? round : null,
+  });
   const sablier = tenir?.sablier || tourApi.tour?.sablier || null;
   const team = useMemo(
     () => (gameState?.teams || []).find((t) => Number(t.id) === Number(teamId)) || null,
