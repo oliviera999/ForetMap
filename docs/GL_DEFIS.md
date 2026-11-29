@@ -76,6 +76,22 @@ L'écran n'importe du cœur que ses constantes.
   cartes** du fichier et les liens entre elles. L'ordre des cartes dans le fichier fait les
   niveaux.
 - `buildFils(chapitre)` : le modèle des fils cachés d'un plateau.
+
+**L'ordre servi des cartes** (décision 6 du 19 novembre 2026) n'est pas celui du fichier. Le
+serveur mélange les cartes qu'il sert (`lib/glTrameDefis.js › ordreServi`), une fois le niveau
+choisi : l'ordre du fichier continue de faire les niveaux, et le serveur juge toujours contre
+les liens du catalogue. Le mélange est tiré d'une graine — la partie, le type, l'unité et le
+porteur du défi (l'élève, ou l'équipe en mode équipe) : il reste le même au rechargement et sur
+tous les écrans d'une équipe, et change d'un élève à l'autre. L'écran pose les cartes en ovale
+dans l'ordre reçu.
+
+| Défi                                                      | Ordre servi                                                                                                                                                                                             |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Les fils cachés, Les fils de l'adaptation                 | mélangé ; **jamais deux cartes d'un fil attendu côte à côte** (la dernière carte touche la première). `tests/content/gl-trame-catalogues.test.js` échoue si un jeu devient trop dense pour le permettre |
+| Retisser                                                  | mélangé, même règle ; aux premiers niveaux, quand le réseau est trop dense pour séparer toutes les paires, l'ordre servi est celui qui en garde le moins                                                |
+| Le bon rôle, Le bon pays, les six espèces de Réparer      | mélangé (le fichier les écrit par catégorie)                                                                                                                                                            |
+| La trame altérée ; espèces menacées et mesures de Réparer | ordre du fichier : le réseau est donné déjà tissé, l'ordre n'y dit rien de la réponse                                                                                                                   |
+
 - `normaliserEtat(type, etat, codes)` : ramène un état reçu à ses bornes — 60 flèches au plus
   entre cartes connues, textes de 280 caractères, coordonnées de 0 à 100. Tout le reste est
   écarté.
