@@ -137,7 +137,7 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
       {
         key: 'what',
         title: 'Ce qui t’attend',
-        body: 'Un royaume à parcourir en équipe, des feuillets à retrouver, un carnet à remplir. L’histoire, elle, je te laisse la découvrir — ce n’est pas la mienne à raconter.',
+        body: 'Un monde à traverser en équipe, des pages à retrouver, un carnet à remplir. L’histoire, je te laisse la découvrir : ce n’est pas la mienne à raconter.',
         bodyTeacher:
           'Les équipes parcourent le royaume, retrouvent des feuillets et réécrivent le carnet. Vous menez la partie depuis la console.',
         target: null,
@@ -147,7 +147,7 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
       {
         key: 'where',
         title: 'Où me retrouver',
-        body: 'Ce « ? », en haut de chaque écran. Un clic et je réexplique — autant de fois qu’il faudra, je ne compte pas.',
+        body: 'Le « ? », en bas à droite de chaque écran. Un clic et je réexplique, autant de fois qu’il faudra.',
         bodyTeacher:
           'Le « ? » de chaque écran rouvre l’aide, et cette visite. Les textes se réécrivent depuis Contenus.',
         target: null,
@@ -258,23 +258,23 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
     ],
   },
   maps: {
-    title: 'Les cartes',
+    title: 'Le chemin',
     steps: [
       {
         key: 'intro',
-        title: 'Les cartes du royaume',
-        body: 'Voilà le territoire du chapitre. Je l’ai parcouru en long et en large, et il me reste des coins entiers à explorer.',
-        bodyTeacher: 'La carte du chapitre en cours, telle que la voient les équipes.',
+        title: 'Le chemin',
+        body: 'Voilà le monde de ce chapitre. Ton équipe avance sur le chemin quand le tour est ouvert ; le reste du temps, regarde et prépare la suite.',
+        bodyTeacher: 'Le chemin du chapitre, tel que le voient les équipes.',
         target: null,
         placement: 'center',
         expression: 'montre',
       },
       {
         key: 'reperes',
-        title: 'Les repères',
-        body: 'Chaque repère cache quelque chose : une question, un effet, parfois un feuillet. Clique, tu verras bien.',
+        title: 'Les pages cachées',
+        body: 'Des pages du carnet dorment dans le paysage. Pendant le tour, l’écran dit quand chercher, et l’Éclaireuse ou l’Éclaireur touche l’endroit.',
         bodyTeacher:
-          'Les repères portent questions et effets. Vérifiez-les avant la séance : c’est ce qui rythmera la partie.',
+          'Les pages se cherchent dans le paysage pendant le tour ; tracez les zones avant la séance.',
         target: null,
         placement: 'center',
         expression: 'cherche',
@@ -423,8 +423,8 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
       GL_HUB_STEPS.monde,
       {
         key: 'lire',
-        title: 'Les mécaniques au calme',
-        body: 'Tours, déplacements, vitalité, échanges. Si une action t’a surpris pendant la séance, l’explication est ici.',
+        title: 'Les règles au calme',
+        body: 'Le tour, les pages, les gemmes, les sorts. Si quelque chose t’a surpris pendant la séance, l’explication est ici.',
         bodyTeacher: 'La page des règles, éditable depuis Contenus → Pages du monde.',
         target: null,
         placement: 'center',

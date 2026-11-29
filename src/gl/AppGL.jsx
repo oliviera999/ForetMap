@@ -88,6 +88,9 @@ import {
   isGlDemoRequested,
   readGlDemoModeFromUrl,
 } from './utils/glDemoMode.js';
+
+/** Drapeau de session du navigateur : la mémoire des visites de la vitrine est déjà remise à zéro. */
+const GL_DEMO_TOUR_SESSION_STORAGE_KEY = 'gl_discovery_demo_session_v1';
 const GLParentsDemoView = lazy(() =>
   import('./components/parents/GLParentsDemoView.jsx').then((m) => ({
     default: m.GLParentsDemoView,
@@ -233,8 +236,14 @@ export function AppGL() {
     apiGL('/api/gl/auth/guest', 'POST')
       .then((data) => {
         if (cancelled || !data?.authToken || !data?.auth) return;
+        // Mémoire des visites de la vitrine : remise à zéro une fois par session du navigateur
+        // (décision I5) — un rechargement ne rejoue pas les visites déjà vues, un nouveau
+        // visiteur (nouvel onglet privé, navigateur rouvert) les retrouve toutes.
         try {
-          localStorage.removeItem(GL_DEMO_TOUR_SEEN_STORAGE_KEY);
+          if (!sessionStorage.getItem(GL_DEMO_TOUR_SESSION_STORAGE_KEY)) {
+            localStorage.removeItem(GL_DEMO_TOUR_SEEN_STORAGE_KEY);
+            sessionStorage.setItem(GL_DEMO_TOUR_SESSION_STORAGE_KEY, '1');
+          }
         } catch (_) {
           /* stockage indisponible : la visite jouera sans mémoire */
         }
@@ -1012,6 +1021,7 @@ export function AppGL() {
             isModuleEnabled(modules, 'helpEnabled')
           }
           storageKey={guestDemoProfile ? GL_DEMO_TOUR_SEEN_STORAGE_KEY : undefined}
+          paused={tourOuvertPourMoi || ecranEquipePleinEcran}
         >
           <div
             className={`gl-app${compactNav ? ' gl-app--has-bottom-nav' : ''}${isGuest ? ' gl-app--discovery' : ''}${kioskMode ? ' gl-app--kiosque' : ''}${ecranEquipePleinEcran ? ' gl-app--ecran-equipe' : ''}`}

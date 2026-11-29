@@ -298,16 +298,6 @@ const LISTE_BLANCHE = [
   ],
   // — Étapes suivantes du lot (retirées par elles) ————————————————————————————
   [
-    'src/gl/constants/glDiscoveryTour.js',
-    'Un royaume à parcourir',
-    'réécrite à l’étape ecrans-6.2',
-  ],
-  [
-    'src/gl/constants/glDiscoveryTour.js',
-    'Chaque repère cache quelque chose',
-    'réécrite à l’étape ecrans-6.2',
-  ],
-  [
     'src/gl/components/GLSeuilView.jsx',
     'Le Seuil est l’accueil des joueurs',
     'réécrite à l’étape ecrans-6.4',
