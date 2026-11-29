@@ -49,6 +49,19 @@ test('normalizeIntroConfig conserve 9 scènes et les voix autorisées', () => {
   );
 });
 
+// Lot contenu-6 (décision 31) : l'intro par défaut n'a plus que deux voix. Le détail des textes
+// est contrôlé dans `tests/gl-intro-lib.test.js`.
+test('intro par défaut : le Passeur et Sélène, aucun texte ne dit « copiste »', () => {
+  const defaults = loadDefaultIntroConfig();
+  assert.ok(defaults.scenes.every((scene) => ['selene', 'passeur'].includes(scene.voice)));
+  const textes = [
+    ...Object.values(defaults.opening),
+    ...Object.values(defaults.finale),
+    ...defaults.scenes.flatMap((scene) => [scene.kicker, scene.text]),
+  ];
+  for (const texte of textes) assert.doesNotMatch(String(texte), /copiste|mangé|mord/i);
+});
+
 test('buildPublicIntroPayload résout les URLs de repli', () => {
   const payload = buildPublicIntroPayload(loadDefaultIntroConfig());
   assert.strictEqual(payload.enabled, true);
