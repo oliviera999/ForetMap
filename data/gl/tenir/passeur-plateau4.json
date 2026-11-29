@@ -3,7 +3,7 @@
   "regle": "Le mot du Passeur affiche la page `ordre` = numéro du tour (modulo la longueur de la liste) ; une page déjà lue dans la partie n'est pas reprise tant qu'il en reste.",
   "plateaux": {
     "1": {
-      "nb": 7,
+      "nb": 5,
       "pages": [
         {
           "feuillet_code": "ep-V-01",
@@ -20,17 +20,17 @@
           "ordre": 2
         },
         {
+          "feuillet_code": "ep-V-02",
+          "ordre_voyage": 6002,
+          "titre": "Toujours la chaleur. Une semaine plus tard, peut-être deux.",
+          "biome_slug": "jungle_afc",
+          "ordre": 3
+        },
+        {
           "feuillet_code": "ep-V-03",
           "ordre_voyage": 1052,
           "titre": "Encore les tropiques. La nuit du grand bruit.",
           "biome_slug": "savane",
-          "ordre": 3
-        },
-        {
-          "feuillet_code": "ep-I-colonne",
-          "ordre_voyage": 1053,
-          "titre": "Tropiques. La colonne.",
-          "biome_slug": "jungle_afc",
           "ordre": 4
         },
         {
@@ -39,24 +39,9 @@
           "titre": "Au bord des terres sèches.",
           "biome_slug": "savane",
           "ordre": 5
-        },
-        {
-          "feuillet_code": "ep-V-02",
-          "ordre_voyage": 6002,
-          "titre": "Toujours la chaleur. Une semaine plus tard, peut-être deux.",
-          "biome_slug": "jungle_afc",
-          "ordre": 6
-        },
-        {
-          "feuillet_code": "ep-VI-02",
-          "ordre_voyage": 7002,
-          "titre": "Comment faire taire un corbeau. Méthodes testées, par ordre d'échec croissant.",
-          "biome_slug": "jungle_afc",
-          "ordre": 7,
-          "avertissement": "le titre nomme le corbeau : afficher la page sans son titre côté élève, ou la passer"
         }
       ],
-      "note": "liste complète, ordre de voyage de la base ; ep-I-colonne est aussi la zone cz-p1-04 (double exposition acceptée)"
+      "note": "ordre du récit (V-02 avant V-03) ; ep-I-colonne retirée (page de la zone cz-p1-04) ; ep-VI-02 retirée (son texte écrit le cri de l'oiseau), décision d'Oliv du 23/11"
     },
     "2": {
       "nb": 7,

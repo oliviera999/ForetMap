@@ -176,6 +176,9 @@ async function loadCarnet(req, res, gameId) {
     game: ctx.game,
     settings: ctx.settings,
     viewerTeamId,
+    // Décision 12 : le pseudo de l'auteur d'une Lettre suit le lecteur (auteur, équipe, prof).
+    viewerPlayerId: viewer.kind === 'player' ? viewer.playerId : null,
+    viewerStaff: viewer.kind === 'mj',
     includeGeometry: viewer.kind === 'mj',
   });
   let fouilles = null;

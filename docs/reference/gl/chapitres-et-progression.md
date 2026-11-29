@@ -346,8 +346,9 @@ l'a trouvée ne gagne rien de plus). Les Gnomes réparent les pages pâlies.
 (Avant-garde, Gardiens du carnet, Compagnons, Esprit d'équipe), un par
 équipe au plus, deux sceaux de peuple (Révélatrices, Mains), un titre par honneur et par biome qui
 suit les élèves (affiché sous la mascotte au chapitre suivant) ; les **badges** individuels
-(Première page, Lecteur, Fouilleur, Trouveur, Mains tendues, Veilleur, Nommeur, Cartographe,
-Passeur de seuil ; Chuchoteur et Correcteur du renard à votre main) ne donnent aucune ressource et
+(Fouilleuse / Fouilleur, Trouveuse / Trouveur, Lectrice / Lecteur, Mains tendues, Veilleuse /
+Veilleur, Nommeuse / Nommeur, Cartographe, Grande voyageuse / Grand voyageur… ; Chuchoteuse /
+Chuchoteur et Correctrice / Correcteur du renard à votre main) ne donnent aucune ressource et
 ne font aucun classement. Les **missions** (papier) se saisissent « réussie » → sceau et titre.
 
 ## Ensemble unifié : le chapitre 1 s'apprend en jouant (17 novembre 2026)

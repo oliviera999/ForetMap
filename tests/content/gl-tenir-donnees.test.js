@@ -56,13 +56,60 @@ test('comptes attendus par fichier', () => {
   const passeur = readJson('passeur-plateau4');
   assert.deepEqual(
     Object.entries(passeur.plateaux).map(([k, v]) => `${k}:${v.pages.length}`),
-    ['1:7', '2:7', '3:9', '4:7'],
+    // Plateau 1 (décision du 23/11, lot contenu-2) : cinq pages dans l'ordre du récit, sans
+    // `ep-I-colonne` (page de la zone cz-p1-04) ni `ep-VI-02` (son texte écrit le cri de l'oiseau).
+    ['1:5', '2:7', '3:9', '4:7'],
+  );
+  assert.deepEqual(
+    passeur.plateaux['1'].pages.map((p) => p.feuillet_code),
+    ['ep-V-01', 'ep-I-sem', 'ep-V-02', 'ep-V-03', 'ep-seuil-1'],
   );
   // Ensemble unifié (M23) : la Plume est sortie du grimoire du voyageur.
   assert.deepEqual(
     readJson('sorts').voyageur.map((v) => v.code),
     ['seconde_chance', 'loupe', 'memoire', 'flair', 'messager'],
   );
+});
+
+test('badges.json (hérité) : chaque badge relié au catalogue porte le titre du catalogue', () => {
+  // Décision 5 (lot contenu-2) : une seule source, `lib/glRewardsCatalog.js`. `badges.json` est
+  // hérité, non affiché ; ses noms suivent les titres du catalogue (formes doubles, décision 10).
+  const { LEGACY_MAP } = require('../../lib/glRewardsBackfill');
+  const { GL_REWARD_CATALOGUE } = require('../../lib/glRewardsCatalog');
+  const titres = new Map(GL_REWARD_CATALOGUE.map((e) => [e.key, e.title]));
+  const fichier = readJson('badges');
+  assert.match(fichier.format, /HÉRITÉ, non affiché/);
+  const ecarts = [];
+  let relies = 0;
+  for (const b of fichier.badges) {
+    const lien = LEGACY_MAP[b.code];
+    if (!lien) continue;
+    relies += 1;
+    const titre = titres.get(lien[0]);
+    if (b.nom !== titre) ecarts.push(`${b.code} : « ${b.nom} » au lieu de « ${titre} »`);
+  }
+  assert.equal(relies, Object.keys(LEGACY_MAP).length, 'les dix codes reliés sont dans le fichier');
+  assert.deepEqual(ecarts, []);
+  for (const b of fichier.badges)
+    assert.doesNotMatch(b.nom, /·/, `${b.code} : pas de point médian`);
+});
+
+test('Passeur : aucune page du plateau 1 n’est la page d’une zone active du plateau 1 (doublons des plateaux 2 à 4 listés)', (t) => {
+  const passeur = readJson('passeur-plateau4');
+  const zones = readJson('chasse-zones').zones.filter((z) => z.actif !== false);
+  const doublons = {};
+  for (const [plateau, bloc] of Object.entries(passeur.plateaux)) {
+    const pagesDeZone = new Map(
+      zones.filter((z) => String(z.plateau) === plateau).map((z) => [z.feuillet_code, z.zone_key]),
+    );
+    doublons[plateau] = bloc.pages
+      .filter((p) => pagesDeZone.has(p.feuillet_code))
+      .map((p) => `${p.feuillet_code} (zone ${pagesDeZone.get(p.feuillet_code)})`);
+  }
+  for (const plateau of ['2', '3', '4']) {
+    t.diagnostic(`plateau ${plateau} : ${(doublons[plateau] || []).join(', ') || 'aucun doublon'}`);
+  }
+  assert.deepEqual(doublons['1'], []);
 });
 
 test('défis de case : 16 défis, 4 par plateau, complets, sans mot interdit ; lignes d’Olu des trois moments', () => {
