@@ -5,18 +5,22 @@
 // 4 plateaux : c'est le plateau 4 qui clôt le voyage (routes/gl/games/status.js).
 // Chantier « décisions », lot contenu-4 : la liasse ne porte plus aucune page du copiste, même
 // marquée `offert_cloture` (les notes du copiste ne se lisent que par leur propre route).
+// Lot contenu-6 (décision 42) : cela ne vaut plus que pour une partie **classique**. En partie
+// « Tenir », la clôture du plateau 4 ne remet rien : la liasse de fin part quand le prof ouvre
+// le double fond de la boîte (`POST /api/gl/copiste/ouvrir`).
 require('./helpers/setup');
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
 const request = require('supertest');
 const { app } = require('../server');
-const { initSchema, execute, queryOne } = require('../database');
+const { initSchema, execute, queryOne, queryAll } = require('../database');
 const {
   createGlAdmin,
   createGlClass,
   createGlGameWithTeams,
   signTokens,
 } = require('./helpers/glFixtures');
+const { createTenirGame } = require('./helpers/glTenirFixtures');
 
 const stamp = Date.now();
 const CODE_CLOTURE = `fin-clo-${stamp}`.slice(0, 64);
@@ -95,15 +99,46 @@ after(async () => {
   }
 });
 
-test('terminer une partie du plateau 4 remet la liasse de clôture, sans page du copiste', async () => {
+test('partie classique : terminer le plateau 4 remet la liasse de clôture, sans page du copiste', async () => {
   const { cloture, copiste } = await endGameOnPlateau(4);
   assert.ok(cloture, 'la liasse de clôture doit être remise');
   assert.strictEqual(cloture.unlocked_via, 'cloture');
   assert.strictEqual(copiste ?? null, null, 'une page du copiste ne part plus avec la liasse');
 });
 
-test('un plateau antérieur ne la remet pas (elle dévoilerait la fin)', async () => {
+test('partie classique : un plateau antérieur ne la remet pas (elle dévoilerait la fin)', async () => {
   const { cloture, copiste } = await endGameOnPlateau(3);
   assert.strictEqual(cloture ?? null, null);
   assert.strictEqual(copiste ?? null, null);
+});
+
+test('partie « Tenir » : la clôture du plateau 4 ne remet rien, le double fond remet la liasse', async () => {
+  const jeu = await createTenirGame({ plateau: 4, playerCount: 2, stamp: stamp + 1 });
+  const prof = { Authorization: `Bearer ${jeu.adminToken}` };
+  const remises = (code) =>
+    queryAll(
+      `SELECT team_id, unlocked_via FROM gl_game_feuillet_states
+        WHERE game_id = ? AND feuillet_code = ?`,
+      [jeu.game.id, code],
+    );
+  const ouvrir = (quoi) =>
+    request(app).post('/api/gl/copiste/ouvrir').set(prof).send({ gameId: jeu.game.id, quoi });
+  try {
+    await request(app).post(`/api/gl/games/${jeu.game.id}/end`).set(prof).expect(200);
+    assert.deepStrictEqual(await remises(CODE_CLOTURE), [], 'rien à la clôture');
+
+    await ouvrir('enveloppe').expect(200);
+    assert.deepStrictEqual(await remises(CODE_CLOTURE), [], 'rien à l’enveloppe');
+
+    await ouvrir('double_fond').expect(200);
+    const apres = await remises(CODE_CLOTURE);
+    assert.strictEqual(apres.length, jeu.teams.length, 'une fois par équipe');
+    assert.ok(apres.every((r) => r.unlocked_via === 'cloture'));
+    assert.deepStrictEqual(await remises(CODE_COPISTE), [], 'jamais une page du copiste');
+
+    await ouvrir('double_fond').expect(200);
+    assert.strictEqual((await remises(CODE_CLOTURE)).length, jeu.teams.length, 'une seule fois');
+  } finally {
+    await execute('DELETE FROM gl_games WHERE id = ?', [jeu.game.id]);
+  }
 });

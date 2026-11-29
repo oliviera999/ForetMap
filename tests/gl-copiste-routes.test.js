@@ -177,3 +177,236 @@ test('la lecture n’écrit rien : ni évènement de partie, ni surcharge', asyn
   ]);
   assert.strictEqual(partie[0].tenir_overrides_json, null);
 });
+
+// ---------------------------------------------------------------------
+// POST /api/gl/copiste/ouvrir — l'enveloppe du monde, le double fond
+// ---------------------------------------------------------------------
+
+const auth = (token) => ({ Authorization: `Bearer ${token}` });
+const ouvrir = (token, corps) =>
+  request(app).post('/api/gl/copiste/ouvrir').set(auth(token)).send(corps);
+
+async function surcharges(gameId) {
+  const rows = await queryAll('SELECT tenir_overrides_json FROM gl_games WHERE id = ?', [gameId]);
+  const brut = rows[0].tenir_overrides_json;
+  return brut == null ? null : JSON.parse(brut);
+}
+
+async function evenements(gameId, type) {
+  return queryAll('SELECT id FROM gl_game_events WHERE game_id = ? AND event_type = ?', [
+    gameId,
+    type,
+  ]);
+}
+
+test('ouvrir : réservé au staff ; partie non terminée : le camp n’est pas atteint', async () => {
+  const corps = { gameId: ctx.game.id, quoi: 'enveloppe' };
+  await ouvrir(ctx.players[0].token, corps).expect(403);
+  const tablette = await ouvrirTablette({ gameId: ctx.game.id, teamId: ctx.teams[0].id });
+  await ouvrir(tablette.token, corps).expect(403);
+  await request(app).post('/api/gl/copiste/ouvrir').send(corps).expect(401);
+
+  await ouvrir(ctx.adminToken, { quoi: 'enveloppe' }).expect(400);
+  await ouvrir(ctx.adminToken, { gameId: ctx.game.id, quoi: 'lettre' }).expect(400);
+  await ouvrir(ctx.adminToken, { gameId: 999999999, quoi: 'enveloppe' }).expect(404);
+
+  const tropTot = await ouvrir(ctx.adminToken, corps).expect(409);
+  assert.strictEqual(tropTot.body.code, 'COPISTE_CAMP');
+  assert.strictEqual(tropTot.body.error, "Le camp n'est pas encore atteint.");
+  assert.strictEqual(await surcharges(ctx.game.id), null, 'un refus n’écrit rien');
+  assert.strictEqual((await evenements(ctx.game.id, 'copiste_enveloppe')).length, 0);
+});
+
+test('ouvrir : une partie classique n’a pas d’enveloppe', async () => {
+  await execute('UPDATE gl_games SET tenir_profil = NULL, status = ? WHERE id = ?', [
+    'ended',
+    voisine.game.id,
+  ]);
+  const res = await ouvrir(voisine.adminToken, {
+    gameId: voisine.game.id,
+    quoi: 'enveloppe',
+  }).expect(409);
+  assert.strictEqual(res.body.code, 'TENIR_DISABLED');
+});
+
+test('ouvrir l’enveloppe au camp : tout le monde reparaît, les autres surcharges restent', async () => {
+  const avant = { surface: 'tablette', sablier_secondes: 120, escalier: true, escalier_pas: 3 };
+  await execute('UPDATE gl_games SET status = ?, tenir_overrides_json = ? WHERE id = ?', [
+    'ended',
+    JSON.stringify(avant),
+    ctx.game.id,
+  ]);
+
+  const res = await ouvrir(ctx.adminToken, { gameId: ctx.game.id, quoi: 'enveloppe' }).expect(200);
+  assert.strictEqual(res.body.ok, true);
+  assert.strictEqual(res.body.deja, false);
+  assert.strictEqual(res.body.partie.enveloppeOuverte, true);
+  assert.strictEqual(res.body.partie.doubleFondOuvert, false);
+  assert.ok(!('liasse' in res.body), 'l’enveloppe ne remet aucune liasse');
+
+  const apres = await surcharges(ctx.game.id);
+  const { copiste, ...reste } = apres;
+  assert.deepStrictEqual(reste, avant, 'surface, sablier et escalier sont intacts');
+  assert.deepStrictEqual(Object.keys(copiste), ['enveloppe_ouverte_at']);
+  assert.ok(Number.isFinite(Date.parse(copiste.enveloppe_ouverte_at)));
+  assert.strictEqual((await evenements(ctx.game.id, 'copiste_enveloppe')).length, 1);
+
+  // Second appel : rien ne change, aucun évènement de plus.
+  const encore = await ouvrir(ctx.adminToken, {
+    gameId: ctx.game.id,
+    quoi: 'enveloppe',
+  }).expect(200);
+  assert.strictEqual(encore.body.deja, true);
+  assert.deepStrictEqual(await surcharges(ctx.game.id), apres);
+  assert.strictEqual((await evenements(ctx.game.id, 'copiste_enveloppe')).length, 1);
+
+  // L'élève le voit aussi sur son compte : les sept notes et l'enveloppe.
+  const eleve = await lire(ctx.players[0].token).expect(200);
+  assert.strictEqual(eleve.body.compteurs.notesAllumees, 7);
+  assert.strictEqual(eleve.body.enveloppes[0].ouverte, true);
+  assert.strictEqual(eleve.body.enveloppes[0].titre, 'Enveloppe « baobab »');
+  assert.strictEqual(eleve.body.enveloppes[0].dessin, 'baobab');
+  assert.ok(eleve.body.enveloppes[0].legende && eleve.body.enveloppes[0].texte);
+  assert.strictEqual(eleve.body.enveloppes[1].ouverte, false);
+
+  // Le double fond ne s'ouvre pas depuis le premier monde.
+  const ailleurs = await ouvrir(ctx.adminToken, {
+    gameId: ctx.game.id,
+    quoi: 'double_fond',
+  }).expect(409);
+  assert.strictEqual(ailleurs.body.code, 'COPISTE_DOUBLE_FOND');
+});
+
+test('la clé copiste survit à l’escalier, à la surface, au sablier et aux surcharges du prof', async () => {
+  const jeu = await createTenirGame({
+    plateau: 1,
+    playerCount: 2,
+    stamp: stamp + 2,
+    overrides: { escalier: true, escalier_pas: 1 },
+  });
+  const pose = { enveloppe_ouverte_at: '2026-11-24T10:00:00.000Z' };
+  const api = (suffixe) => `/api/gl/games/${jeu.game.id}/tenir${suffixe}`;
+  const prof = auth(jeu.adminToken);
+  try {
+    await execute('UPDATE gl_games SET tenir_overrides_json = ? WHERE id = ?', [
+      JSON.stringify({ escalier: true, escalier_pas: 1, copiste: pose }),
+      jeu.game.id,
+    ]);
+
+    const marche = await request(app).post(api('/escalier/suite')).set(prof);
+    assert.strictEqual(marche.status, 200, JSON.stringify(marche.body));
+    assert.deepStrictEqual((await surcharges(jeu.game.id)).copiste, pose, 'après une marche');
+    assert.strictEqual((await surcharges(jeu.game.id)).escalier_pas, 2);
+
+    const surface = await request(app).post(api('/surface')).set(prof).send({ tableau: true });
+    assert.strictEqual(surface.status, 200, JSON.stringify(surface.body));
+    assert.deepStrictEqual((await surcharges(jeu.game.id)).copiste, pose, 'après la surface');
+    assert.strictEqual((await surcharges(jeu.game.id)).surface, 'tableau');
+
+    const sablier = await request(app).put(api('/sablier')).set(prof).send({ secondes: 120 });
+    assert.strictEqual(sablier.status, 200, JSON.stringify(sablier.body));
+    assert.deepStrictEqual((await surcharges(jeu.game.id)).copiste, pose, 'après le sablier');
+
+    const profil = await request(app)
+      .put(api('/profil'))
+      .set(prof)
+      .send({ overrides: { escalier: true, vent: false } });
+    assert.strictEqual(profil.status, 200, JSON.stringify(profil.body));
+    const finales = await surcharges(jeu.game.id);
+    assert.deepStrictEqual(finales.copiste, pose, 'après les surcharges du prof');
+    assert.strictEqual(finales.vent, false);
+    // Les gestes du copiste ne sont pas des réglages : l'écran du prof ne les reçoit pas, et
+    // ne peut donc pas les renvoyer.
+    assert.ok(!('copiste' in profil.body.settings), 'pas parmi les réglages résolus');
+    assert.ok(!('copiste' in profil.body.settings.overrides), 'pas parmi les surcharges servies');
+
+    // Seule la route du copiste l'écrit : le corps de PUT /tenir/profil ne la choisit pas.
+    const force = await request(app)
+      .put(api('/profil'))
+      .set(prof)
+      .send({ overrides: { copiste: { double_fond_ouvert_at: '2026-11-24T10:00:00.000Z' } } });
+    assert.strictEqual(force.status, 400);
+    assert.match(force.body.error, /Surcharge inconnue : copiste/);
+    assert.deepStrictEqual((await surcharges(jeu.game.id)).copiste, pose);
+  } finally {
+    await execute('DELETE FROM gl_games WHERE id = ?', [jeu.game.id]);
+  }
+});
+
+test('le double fond : après l’enveloppe du quatrième monde ; juin et la liasse de fin', async () => {
+  const codes = [1, 2, 3].map((n) => `cop-fin-${n}-${stamp}`.slice(0, 64));
+  const codeCopiste = `cop-fin-note-${stamp}`.slice(0, 64);
+  const jeu = await createTenirGame({ plateau: 4, playerCount: 2, stamp: stamp + 3 });
+  const corps = (quoi) => ({ gameId: jeu.game.id, quoi });
+  const pagesRemises = () =>
+    queryAll(
+      `SELECT feuillet_code, team_id, unlocked_via FROM gl_game_feuillet_states
+        WHERE game_id = ? AND feuillet_code IN (?, ?, ?, ?)`,
+      [jeu.game.id, ...codes, codeCopiste],
+    );
+  try {
+    for (const code of codes) {
+      await execute(
+        `INSERT INTO gl_lore_feuillets (feuillet_code, type, titre, statut, offert_cloture)
+         VALUES (?, 'scene', 'Une page de fin', 'actif', 1)`,
+        [code],
+      );
+    }
+    await execute(
+      `INSERT INTO gl_lore_feuillets (feuillet_code, type, titre, statut, offert_cloture)
+       VALUES (?, 'copiste', 'Une note marquée par mégarde', 'actif', 1)`,
+      [codeCopiste],
+    );
+    assert.strictEqual(jeu.game.tenir_overrides_json, null, 'colonne NULL au départ');
+
+    // Terminer la partie du plateau 4 ne remet plus rien, et n'ouvre rien.
+    await request(app)
+      .post(`/api/gl/games/${jeu.game.id}/end`)
+      .set(auth(jeu.adminToken))
+      .expect(200);
+    assert.deepStrictEqual(await pagesRemises(), [], 'aucune page de la liasse à la clôture');
+    const avantToutGeste = await lire(jeu.players[0].token).expect(200);
+    assert.strictEqual(avantToutGeste.body.compteurs.notesAllumees, 0);
+
+    // Le double fond attend l'enveloppe.
+    const tropTot = await ouvrir(jeu.adminToken, corps('double_fond')).expect(409);
+    assert.strictEqual(tropTot.body.code, 'COPISTE_DOUBLE_FOND');
+    assert.deepStrictEqual(await pagesRemises(), []);
+
+    await ouvrir(jeu.adminToken, corps('enveloppe')).expect(200);
+    assert.deepStrictEqual(Object.keys(await surcharges(jeu.game.id)), ['copiste']);
+    assert.deepStrictEqual(await pagesRemises(), [], 'l’enveloppe ne remet pas la liasse');
+    const auCamp = await lire(jeu.players[0].token).expect(200);
+    assert.strictEqual(auCamp.body.compteurs.notesAllumees, 10);
+    assert.strictEqual(liasse(auCamp.body, 'copiste-juin').titre, null);
+
+    const res = await ouvrir(jeu.adminToken, corps('double_fond')).expect(200);
+    assert.strictEqual(res.body.partie.doubleFondOuvert, true);
+    assert.strictEqual(res.body.liasse.teams, jeu.teams.length);
+    assert.ok(res.body.liasse.granted >= codes.length * jeu.teams.length);
+    const remises = await pagesRemises();
+    assert.strictEqual(remises.length, codes.length * jeu.teams.length, 'trois pages par équipe');
+    assert.ok(remises.every((r) => r.unlocked_via === 'cloture'));
+    assert.ok(!remises.some((r) => r.feuillet_code === codeCopiste), 'jamais une note du copiste');
+    assert.strictEqual((await evenements(jeu.game.id, 'copiste_double_fond')).length, 1);
+
+    // Une seule fois.
+    const encore = await ouvrir(jeu.adminToken, corps('double_fond')).expect(200);
+    assert.strictEqual(encore.body.deja, true);
+    assert.strictEqual(encore.body.liasse.granted, 0);
+    assert.strictEqual((await pagesRemises()).length, remises.length);
+    assert.strictEqual((await evenements(jeu.game.id, 'copiste_double_fond')).length, 1);
+
+    // Juin reparaît pour la caravane.
+    const juin = await lire(jeu.players[0].token).expect(200);
+    assert.strictEqual(juin.body.compteurs.notesAllumees, 18);
+    assert.strictEqual(liasse(juin.body, 'copiste-juin').titre, 'Sous le double fond');
+    assert.ok(liasse(juin.body, 'copiste-juin').notes.every((n) => n.allumee && n.texte));
+  } finally {
+    await execute('DELETE FROM gl_games WHERE id = ?', [jeu.game.id]);
+    await execute('DELETE FROM gl_lore_feuillets WHERE feuillet_code IN (?, ?, ?, ?)', [
+      ...codes,
+      codeCopiste,
+    ]);
+  }
+});
