@@ -27,7 +27,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | `ecrans-2` | ecrans | 1 | L'erreur d'Olu visible, la question sans sa réponse visible | 4 | `ecrans-1`, `moteur-1` | fumée | — | moyenne | fusionné (`fc3f355`) |
 | `ecrans-3` | ecrans | 1 | Les mascottes sautent de case en case | 5 | `ecrans-2` | fumée | — | moyenne | fusionné (`1af6676`) |
 | `ecrans-4` | ecrans | 1 | Au tableau, un seul écran d'équipe | 7 | `ecrans-3`, `moteur-4` | seuils | — | forte, reprise prévue | fusionné (`9812a8721`) |
-| `ecrans-5` | ecrans | 2 | Le son : la projection chante | 3 | `ecrans-4` | fumée | — | légère | à faire |
+| `ecrans-5` | ecrans | 2 | Le son : la projection chante | 3 | `ecrans-4` | fumée | — | légère | en cours (lancé le 29/11 à 20 h 50) |
 | `ecrans-6` | ecrans | 2 | Les mots du voyage à l'écran, « Mon sac », la visite d'Olu, le fond du plateau | 4 | `ecrans-5`, `contenu-2` | fumée | — | moyenne | à faire |
 | `ecrans-7` | ecrans | 2 | La table de jeu I : matières, tablette d'équipe, gemmes, typographie, barre | 5 | `ecrans-6`, `contenu-6` | fumée | — | forte | à faire |
 | `ecrans-8` | ecrans | 2 | La table de jeu II : cinq onglets, « Mon sac » en deux états, surcouches, projection | 4 | `ecrans-7`, `contenu-6` | fumée | — | forte, reprise prévue | à faire |
@@ -43,13 +43,13 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | `fin-1` | fin | 3 | Décisions consignées et règles v4 | 5 | tous les lots des vagues 1 et 2 | complet | — | moyenne | à faire |
 | `fin-2` | fin | 3 | Docs de référence, docs du prof, skills, vérifications complètes | 4 | `fin-1` | complet | — | forte, reprise prévue | à faire |
 
-Sessions de lot lancées : 13 sur 24. Reprises lancées : 3 sur 8.
+Sessions de lot lancées : 14 sur 24. Reprises lancées : 3 sur 8.
 
 ## Vagues
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 13 / 13 (clôture `7a8fac5`, vérifications vertes) | #778 (fusionnée le 29/11 à 20 h 36) | `10bf1be` | 1.268.0 (`ad12764`) | en attente du déploiement |
+| 1 | 13 / 13 (clôture `7a8fac5`, vérifications vertes) | #778 (fusionnée le 29/11 à 20 h 36) | `10bf1be` | 1.268.0 (`ad12764`) | 1.268.0 (déployée le 29/11 à 20 h 40, révision `ad12764`) |
 | 2 | 0 / 9 | — | — | — | — |
 | 3 | 0 / 2 | — | — | — | — |
 
@@ -57,12 +57,12 @@ Sessions de lot lancées : 13 sur 24. Reprises lancées : 3 sur 8.
 
 | Étiquette | Lot | Fichier dans l'intégration | Fichier sur `main` |
 | --- | --- | --- | --- |
-| mig-regles-roles (ex N+8) | `moteur-2` | `393_gl_regles_roles_echanges.sql` | — |
-| mig-histoire (ex N+4) | `contenu-3` | `394_gl_histoire_chapitres.sql` | — |
-| mig-copiste-carnet (ex N+6) | `contenu-4` | `395_gl_copiste_carnet.sql` | — |
-| mig-cases-question (ex N+2) | `moteur-4` | `396_gl_cases_question_sonde_textes.sql` | — |
-| mig-sonde (ex N+7) | `moteur-4` | `397_gl_chasse_empreintes_sonde.sql` | — |
-| mig-lumiere-trame (ex N+1) | `moteur-5` | `398_gl_lumiere_trame_total.sql` | — |
+| mig-regles-roles (ex N+8) | `moteur-2` | `393_gl_regles_roles_echanges.sql` | `393_gl_regles_roles_echanges.sql` |
+| mig-histoire (ex N+4) | `contenu-3` | `394_gl_histoire_chapitres.sql` | `394_gl_histoire_chapitres.sql` |
+| mig-copiste-carnet (ex N+6) | `contenu-4` | `395_gl_copiste_carnet.sql` | `395_gl_copiste_carnet.sql` |
+| mig-cases-question (ex N+2) | `moteur-4` | `396_gl_cases_question_sonde_textes.sql` | `396_gl_cases_question_sonde_textes.sql` |
+| mig-sonde (ex N+7) | `moteur-4` | `397_gl_chasse_empreintes_sonde.sql` | `397_gl_chasse_empreintes_sonde.sql` |
+| mig-lumiere-trame (ex N+1) | `moteur-5` | `398_gl_lumiere_trame_total.sql` | `398_gl_lumiere_trame_total.sql` |
 
 ## Mesures de départ du banc
 
@@ -90,6 +90,8 @@ Pièges constatés : un arbre de travail n'a pas de `.env` (lancer par `node -r 
 
 ## Journal des fusions
 
+(Heures : celles notées à partir de la fusion de `moteur-4` sont en UTC, relevées sur l'horloge du conteneur ; les précédentes sont approximatives.)
+
 | Heure | Lot | Commit | Banc | Remarque |
 | --- | --- | --- | --- | --- |
 | 29/11 12 h 35 | `ecrans-1` | `920d9de` | fumée vert (attendus manqués = départ) | aucune migration ; rapport : `npm test` 13 rouges côté ForêtMap (tâches, référents, relais média, polices), déjà rouges avant le lot selon lui — à confirmer par le vérificateur |
@@ -116,6 +118,7 @@ Pièges constatés : un arbre de travail n'a pas de `.env` (lancer par `node -r 
 | 29/11 20 h 00 | vérificateur 7 | `d3215dd` | vert | `npm test` : 4 rouges connus (3 `remote-media`, « Polices locales ») ; `test:ui` 6 967, `test:content` 0 échec, build OK, miroirs à jour ; banc `ensemble-unifie`, `multi-appareils` (interblocages InnoDB rejoués), `trame-equipe` 5/5 sans violation ; attendus manqués = départ, plus `partEntre4et6`/`pagesTenues` (38 %) sur `trame-equipe`, scénario neuf sans mesure de départ, non compté comme régression |
 | 29/11 20 h 05 | `ecrans-4` | `9812a8721` | seuils vert (`ensemble-unifie`, `tableau-pur` identiques ; `multi-appareils` dans sa variabilité ; carnet complet 80 % au plateau 1 déjà présent) | aucune migration ; correctif de test `tests/gl-tour-phases.test.js` (409 `QUESTION_DUE`, une fois sur cinq) ; hors couloir : `routes/gl/games/markers.js` (deux champs) ; `check:bundle` 509,9 ; vague 1 complète (13/13) : clôture lancée, pas de vérificateur séparé (la clôture rejoue tout et le banc) |
 | 29/11 20 h 35 | clôture vague 1 | `7a8fac5` | vert | `origin/main` déjà contenu, aucune renumérotation (393 → 398) ; 13 fragments reportés sous `[Non publié]` et supprimés ; empreinte = 398 ; lint, format, `test:ui` 7 013, `test:content`, build, `check:runtime`, `check:bundle` (509,9 / 510) verts ; `npm test` 4 rouges connus ; e2e G&L 70 passés, `gl-histoire` vert seul sur base neuve, `gl-tenir-escalier` instable (1/3) ; banc `ensemble-unifie` 10/10 et `multi-appareils` 5/5 sans violation, attendus manqués = connus. Réponses d'Oliv reçues aux trois questions |
+| 29/11 20 h 45 | vague 1 en prod | `ad12764` | — | 7 bis fini : 1.268.0 servie, 398 appliquée, catalogues à jour, `tenir_delai_fiche_secondes` = 3600 ; vague 2 ouverte : seul `ecrans-5` a toutes ses attentes (la vague 2 est une chaîne : ecrans-5 → ecrans-6 → contenu-5 → contenu-6 → ecrans-7 → ecrans-8 → 9 → 10 → 11) |
 
 ## Prod au lancement
 
@@ -160,7 +163,7 @@ Lu le 29/11 à 11 h 45 (Casablanca), connecteur `foretmap`, lecture seule.
 
 | Lot | Réglage ou donnée | Valeur | Raison | Fait le |
 | --- | --- | --- | --- | --- |
-| `contenu-3` | `gameplay.tenir_delai_fiche_secondes` (prod : 0) | 3600 (réponse d'Oliv, 29/11) | en mode « Tenir », le délai après une erreur de contrôle vient de ce réglage et non de `gating.retry_cooldown_hours` : à 0, l'heure de `DEC-032` (H2) n'existe pas et l'écran dit « tout de suite ». Le rapport le donne « à vérifier », `DEC-032` dit « aucun réglage ne change » : réponse d'Oliv : poser 3600 | — |
+| `contenu-3` | `gameplay.tenir_delai_fiche_secondes` (prod : 0) | 3600 (réponse d'Oliv, 29/11) | en mode « Tenir », le délai après une erreur de contrôle vient de ce réglage et non de `gating.retry_cooldown_hours` : à 0, l'heure de `DEC-032` (H2) n'existe pas et l'écran dit « tout de suite ». Le rapport le donne « à vérifier », `DEC-032` dit « aucun réglage ne change » : réponse d'Oliv : poser 3600 | 29/11 20 h 44 |
 
 ## Écritures en prod
 
@@ -168,6 +171,13 @@ Lu le 29/11 à 11 h 45 (Casablanca), connecteur `foretmap`, lecture seule.
 
 | Heure | Outil et action | Avant | Après |
 | --- | --- | --- | --- |
+| 29/11 20 h 44 | `gl_settings` set `gameplay.tenir_delai_fiche_secondes` (vague 1, `contenu-3`, réponse d'Oliv) | 0 (source base) | 3600 |
+
+Lecture 7 bis, vague 1 (29/11 20 h 43) : version servie 1.268.0, révision `ad12764` ; migrations 398 / 398, aucune en
+attente ; écart de schéma hors G&L inchangé (index `visit_tutorials.idx_visit_tutorials_active_sort`) ; catalogues :
+19 fichiers à jour, aucun écart (synchronisés seuls au démarrage, `olu-lignes` 109 lignes, avertissement connu
+`passeur p4 ordre 4 : ep-VI-09`) ; `db_backup` du 29/11 à 02 h 00 (18,6 h, vérifiée) ; migration 396 appliquée : 61
+cases au nouveau texte, 0 à l'ancien. Aucune autre écriture : rien d'autre dans « À poser en prod ».
 
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
