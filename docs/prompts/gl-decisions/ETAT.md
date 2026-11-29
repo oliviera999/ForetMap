@@ -49,7 +49,7 @@ Sessions de lot lancées : 13 sur 24. Reprises lancées : 3 sur 8.
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 13 / 13 (clôture `7a8fac5`, vérifications vertes) | — | — | — | — |
+| 1 | 13 / 13 (clôture `7a8fac5`, vérifications vertes) | #778 (fusionnée le 29/11 à 20 h 36) | `10bf1be` | 1.268.0 (`ad12764`) | en attente du déploiement |
 | 2 | 0 / 9 | — | — | — | — |
 | 3 | 0 / 2 | — | — | — | — |
 
