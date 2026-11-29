@@ -43,8 +43,9 @@ faux, raté, perdu, classement`) : liste unique dans `src/shared/glGardeFousCore
 
 `isTenirGame(settings, game)` = réglage `gameplay.tenir_enabled` **et** `gl_games.tenir_profil`
 non nul (`complet` | `court` ; le profil `prologue` a disparu, l'escalier du chapitre 1 le
-remplace). Une partie créée avec le réglage actif reçoit `complet` ;
-`PUT /tenir/profil` change le profil et pose des surcharges (`tenir_overrides_json`, clés
+remplace). Une partie créée avec le réglage actif reçoit `complet` ; une partie sans profil
+(ancienne partie) joue encore le jeu classique ; on ne peut plus y revenir (`profil: null` refusé,
+décision 16 du 23/11). `PUT /tenir/profil` change le profil et pose des surcharges (`tenir_overrides_json`, clés
 `OVERRIDABLE_KEYS` de `lib/glTenir.js`). Résolution : défauts ← `gl_settings` ← écarts du profil
 ← surcharges ← escalier du chapitre 1 (`resolveTenirSettings`). Surface (`tableau` | `hybride` | `tablette`) et mode de
 dés par surface (`resolveSurface`, `resolveDesMode`). Au passage `draft → live`, le chemin
@@ -270,7 +271,7 @@ Lot « Plusieurs appareils » (17 novembre 2026, partie d'exemple, élèves fict
 `e2e/gl-tenir-tablettes.spec.js`) : `tablette-attente.png` (la tablette attend d'être acceptée
 dans son équipe), `appareils-demande.png` (« Une tablette demande à rejoindre l'équipe. » sur un
 appareil déjà dans l'équipe), `appareils-la-main.png` (« Lina prépare un sort… », gestes éteints),
-`appareils-etat-perime.png` (l'écran arrivé en second : « L'équipe a déjà joué ce geste. Voici où
+`appareils-etat-perime.png` (l'écran arrivé en second : « L'équipe vient de jouer. Voici où
 vous en êtes. »).
 
 Lot « Défis de la Trame » (15 novembre 2026, partie d'exemple, élèves fictifs, produites par

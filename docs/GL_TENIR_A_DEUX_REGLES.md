@@ -69,7 +69,7 @@ La v3 applique **l'ensemble unifié** des six audits du 15 novembre : 19 décisi
 - **Page** = un feuillet du corpus mis en jeu dans une **zone** de chasse. États : `endormie`, `revelee`, `trouvee`, `tenue`, `palie`, `reparee` (puis `tenue`).
 - **Bourse** : les **gemmes** (`power_points`), une par élève (§ 8).
 - **Voile** : une position (rang de case) par partie, −1 avant le premier dé gris.
-- **Surface** d'une partie : `tablette` (défaut) ou `tableau`. La surface `hybride` existe encore dans le moteur, mais n'est plus proposée (M12).
+- **Surface** d'une partie : deux surfaces proposées, `tablette` (« Tablettes », défaut) et `tableau` (« Tableau »). La surface `hybride` reste dans le moteur pour les anciennes parties ; les sélecteurs ne la proposent plus et l'affichent « Hybride (ancienne valeur) », désactivée, tant qu'elle n'est pas changée (M12).
 
 ## 3. Le tour
 
@@ -90,7 +90,7 @@ Un tour est un objet serveur à **phases** : `ouverture` → `jeu` → `souffle`
 - Au `tableau`, une seule équipe est **active** à la fois (bouton « équipe suivante ») et un **sablier** client (réglage, 180 s) tourne ; rien n'est annulé quand il sonne. Rien ne change au tableau sans décision.
 - Sur `tablette`, les équipes agissent **en parallèle** pendant `jeu` ; le moteur accepte des actions simultanées d'équipes différentes (une action par équipe à la fois, verrouillage par équipe).
 - **Plusieurs appareils par équipe** (M13) : une équipe peut jouer sur plusieurs écrans — des tablettes de classe, les comptes de ses élèves.
-  - **Version d'état** : chaque équipe en partie porte un compteur qui avance à chaque geste ; tout geste envoie la version vue. Périmée, le geste est refusé **sans perte** : « L'équipe a déjà joué ce geste. Voici où vous en êtes. », et l'écran se recharge. De deux gestes partis au même instant, un seul passe.
+  - **Version d'état** : chaque équipe en partie porte un compteur qui avance à chaque geste ; tout geste envoie la version vue. Périmée, le geste est refusé **sans perte** : « L'équipe vient de jouer. Voici où vous en êtes. », et l'écran se recharge. De deux gestes partis au même instant, un seul passe.
   - **La main** : un geste décisif (répondre, fouiller, faire tenir une page, préparer un sort) prend la main pour **60 s au plus**. Les autres écrans de l'équipe affichent « Lina répond… » (prénom seul ; « Une autre tablette… » pour une tablette) et attendent. La main se rend à la fin du geste, à l'échéance, quand l'appareil se déconnecte, au changement de phase : aucun état d'attente sans sortie. Le prof n'est jamais retenu.
   - **Délai de débat** : sur une question de case, « Valider » s'allume après 8 s (réglage `delai_debat_secondes`, 0 = tout de suite). Un conseil tenu par l'écran : rien n'est retiré.
   - **Sessions d'équipe protégées** : une tablette qui touche la mascotte de son équipe **demande** à la rejoindre. Un appareil déjà dans l'équipe, ou le prof, l'accepte ; sans réponse, la demande expire seule au bout de 2 min. La première tablette de chaque équipe est acceptée par le prof (« Tout accepter » en début de séance).

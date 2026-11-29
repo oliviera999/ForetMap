@@ -9,6 +9,9 @@
 Comprendre d'où viennent et où vont les points du jeu — pour l'expliquer simplement
 aux élèves et régler des séances équilibrées.
 
+> **Le jeu classique (cœurs, score d'équipe) n'est plus proposé ; ce document le décrit pour les
+> anciennes parties.**
+
 > **« Tenir à deux » : une seule monnaie.** Depuis le 18 novembre 2026, une classe qui joue la
 > mouture « Tenir à deux » n'a plus qu'une bourse, les **gemmes 💎** : aucun écran n'y montre ni
 > n'y nomme de cœurs. Les trois premières parties de ce document (les deux jauges, le Marché, les

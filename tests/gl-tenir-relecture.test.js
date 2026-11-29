@@ -4,7 +4,7 @@
  * « Tenir à deux » v2 — non-régressions issues de la relecture de code (passe 2) :
  * diffusion temps réel expurgée, jeton de lecture vérifié avant écriture, permissions de
  * lecture et de Marché rejouées par surface, mode de dés borné, « on passe » validé, motif
- * libre privé, profil remis à null, état tenir lu sans écriture, titres groupés, CSV sans
+ * libre privé, profil `null` refusé, état tenir lu sans écriture, titres groupés, CSV sans
  * formule, parure payée en gemmes seulement (ni le corps de la requête ni une ligne de catalogue
  * « d'avant » ne rouvrent les cœurs), voyageur hors expédition, Trame sans `effects`.
  */
@@ -280,16 +280,19 @@ test('titres groupés : même résultat que le calcul par équipe', async () => 
   }
 });
 
-test('profil `null` : la partie revient aux règles classiques, puis `complet` la rétablit', async () => {
+test('profil `null` : 400, la partie garde son profil (plus de retour au classique)', async () => {
+  const before = await queryOne('SELECT tenir_profil FROM gl_games WHERE id = ?', [ctx.game.id]);
+  assert.ok(before.tenir_profil);
   const off = await request(app)
     .put(api('/tenir/profil'))
     .set(auth(ctx.adminToken))
     .send({ profil: null });
-  assert.equal(off.status, 200, JSON.stringify(off.body));
+  assert.equal(off.status, 400, JSON.stringify(off.body));
+  assert.equal(off.body.error, 'Profil invalide (complet ou court)');
   const row = await queryOne('SELECT tenir_profil FROM gl_games WHERE id = ?', [ctx.game.id]);
-  assert.equal(row.tenir_profil, null);
+  assert.equal(row.tenir_profil, before.tenir_profil);
   const state = await request(app).get(api('')).set(auth(ctx.adminToken));
-  assert.equal(state.body.tenir.enabled, false);
+  assert.equal(state.body.tenir.enabled, true);
   const on = await request(app)
     .put(api('/tenir/profil'))
     .set(auth(ctx.adminToken))

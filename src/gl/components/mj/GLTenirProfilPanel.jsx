@@ -1,12 +1,7 @@
 import { useEffect, useState } from 'react';
 import { apiGL } from '../../services/apiGL.js';
 import { GLButton } from '../ui/GLButton.jsx';
-
-const SURFACES = [
-  ['tableau', 'Tableau'],
-  ['hybride', 'Hybride'],
-  ['tablette', 'Tablette'],
-];
+import { SurfaceOptions } from '../settings/GLTenirSettings.jsx';
 
 /** Ce qu'une marche de l'escalier ouvre, dit au prof (jamais montré à un élève). */
 const MODULES_ESCALIER = Object.freeze({
@@ -136,11 +131,7 @@ export function GLTenirProfilPanel({ gameId, tenir, onChanged, showFailure }) {
               save({ overrides: { ...overrides, surface: event.target.value } });
             }}
           >
-            {SURFACES.map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
+            <SurfaceOptions current={surface} />
           </select>
         </label>
       </div>
