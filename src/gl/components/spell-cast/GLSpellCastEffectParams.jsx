@@ -32,17 +32,49 @@ export function limiteLabel(limite) {
  * Paramètres que l'assistant doit demander pour ce sort v2 (déduits de `cible` et `peuple`).
  * Ensemble unifié (M1) : une seule monnaie — plus de ressource à choisir.
  */
+/** Part publique de l'effet servie par le serveur (`effet_public` / `effetPublic`). */
+function effetPublicDe(spell) {
+  const e = spell?.effet_public ?? spell?.effetPublic ?? null;
+  return e && typeof e === 'object' ? e : null;
+}
+
+/**
+ * Valeurs proposées pour un déplacement au choix (`move_delta`) : `[-1, 1]` par défaut.
+ * Une seule valeur → rien à demander (le serveur applique celle-là).
+ */
+export function deltaChoix(spell) {
+  const e = effetPublicDe(spell);
+  const choix = Array.isArray(e?.choix) ? e.choix.map(Number).filter(Number.isInteger) : [];
+  return choix.length ? choix : [-1, 1];
+}
+
+/**
+ * Paramètres que l'assistant doit demander pour ce sort v2, déduits du **type d'effet** (part
+ * publique servie par le serveur), de `cible` et de `peuple` — plus du code du sort : un sort
+ * créé de toute pièce sur un type connu se lance tel quel. Repli sur les codes historiques
+ * (Progression SL002, Héritage SL033) quand la part publique manque.
+ * Ensemble unifié (M1) : une seule monnaie — plus de ressource à choisir.
+ */
 export function neededParams(spell) {
   if (!spell?.tenir_v2 && !spell?.tenirV2) return [];
   const out = [];
   const cible = String(spell.cible || '');
   const code = String(spell.spell_code || spell.spellCode || '');
+  const effet = effetPublicDe(spell);
+  const type = effet ? String(effet.type || '') : '';
   if (String(spell.peuple) === 'pacte') out.push('partenaire');
   if (cible === 'autre_equipe') out.push('cible');
-  if (code === 'SL002') out.push('delta');
+  if (effet ? type === 'move_delta' && deltaChoix(spell).length > 1 : code === 'SL002') {
+    out.push('delta');
+  }
   if (cible === 'zone_palie') out.push('zoneKey');
-  if (cible === 'eleve' && code === 'SL033') out.push('heritage');
+  if (cible === 'eleve' && (effet ? type === 'heritage' : code === 'SL033')) out.push('heritage');
   return out;
+}
+
+function deltaLabel(n) {
+  const abs = Math.abs(n);
+  return `${n > 0 ? '+' : '−'}${abs} case${abs > 1 ? 's' : ''}`;
 }
 
 /**
@@ -62,6 +94,7 @@ export function GLSpellCastEffectParams({
   busy = false,
 }) {
   const needs = neededParams(spell);
+  const choixDelta = deltaChoix(spell);
   const others = teams.filter((t) => Number(t.id) !== Number(teamId));
   const otherPeople = others.filter((t) => (teamType ? t.type !== teamType : true));
   const set = (k, v) => onChange?.({ ...(value || {}), [k]: v });
@@ -69,7 +102,7 @@ export function GLSpellCastEffectParams({
   const ready =
     (!needs.includes('partenaire') || v.partnerTeamId) &&
     (!needs.includes('cible') || v.targetTeamId) &&
-    (!needs.includes('delta') || v.delta === 1 || v.delta === -1) &&
+    (!needs.includes('delta') || choixDelta.includes(v.delta)) &&
     (!needs.includes('zoneKey') || v.zoneKey) &&
     (!needs.includes('heritage') || v.beneficiairePlayerId);
   return (
@@ -81,24 +114,17 @@ export function GLSpellCastEffectParams({
       {needs.includes('delta') ? (
         <fieldset className="gl-field">
           <legend>Sens</legend>
-          <label>
-            <input
-              type="radio"
-              name="delta"
-              checked={v.delta === 1}
-              onChange={() => set('delta', 1)}
-            />{' '}
-            +1 case
-          </label>{' '}
-          <label>
-            <input
-              type="radio"
-              name="delta"
-              checked={v.delta === -1}
-              onChange={() => set('delta', -1)}
-            />{' '}
-            −1 case
-          </label>
+          {choixDelta.map((n) => (
+            <label key={n}>
+              <input
+                type="radio"
+                name="delta"
+                checked={v.delta === n}
+                onChange={() => set('delta', n)}
+              />{' '}
+              {deltaLabel(n)}{' '}
+            </label>
+          ))}
         </fieldset>
       ) : null}
       {needs.includes('cible') ? (

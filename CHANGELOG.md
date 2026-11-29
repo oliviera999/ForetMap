@@ -9,6 +9,30 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Ajouté — régler les sorts du grimoire « Tenir à deux » depuis l'interface (G&L)
+
+- Contenus → Sortilèges ouvre un formulaire dédié pour les sorts du grimoire v2, que l'éditeur
+  refusait jusque-là (409). On y règle le texte, le coût, la famille, le peuple, l'activation,
+  le moment de lancement, la limite de lancements, l'exécution (automatique ou par le prof) et
+  l'effet automatique (JSON, avec un modèle par type d'effet). Les règles du chargeur de
+  `sorts.json` sont rejouées côté serveur, plus deux garde-fous : un héritage ne reverse pas
+  plus que le coût du sort, un déplacement d'une autre équipe se fait vers l'avant ; l'emoji
+  passe aussi le crible des chaînes interdites.
+- Un sort réglé ici est marqué (`gl_spells.modifie_interface_at`, migration 392) : la
+  synchronisation du fichier ne l'écrase plus et ne le repasse pas en « proposé ». « Revenir à
+  la version du fichier » recharge sa seule entrée. « Copier l'entrée sorts.json » sert à
+  reporter le réglage dans le dépôt.
+- Routes `GET|PUT /api/gl/admin/spells/:code/tenir` et
+  `POST /api/gl/admin/spells/:code/tenir/revenir-fichier`.
+- Le chargeur passe désormais aussi la `cible` d'un sort au crible des chaînes interdites.
+- **+ Nouveau sort du grimoire** : création d'un sort de toute pièce sur un type d'effet déjà
+  connu du moteur (`POST /api/gl/admin/spells/tenir`, code attribué par le serveur). Né marqué,
+  il garde ses rattachements aux chapitres à la synchronisation du fichier.
+- L'assistant de lancement demande ses paramètres d'après le **type d'effet** (part publique
+  `effet_public` / `effetPublic` servie par le serveur, sans les champs réservés au prof) et non
+  plus d'après le code du sort : sens d'un déplacement parmi ses `choix` (un seul choix → rien à
+  demander), bénéficiaire d'un héritage. Un sort d'effet `compte_aide: true` compte comme aide
+  (honneur Passeurs), en plus de la liste historique.
 ### Modifié — G&L : kit du chantier « décisions », amendement du 29/11
 
 - **Documentation seulement** (`docs/prompts/gl-decisions/`, `.claude/agents/gl-decisions-lot.md`) : aucun code,

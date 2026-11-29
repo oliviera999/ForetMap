@@ -13,6 +13,14 @@ const {
 } = require('../../lib/glSpellsImport');
 const { normalizeSpellCodeList, parseSpellCodesFromQuery } = require('../../lib/glChapterSpells');
 const { buildSpellBulkPatch, buildSpellBulkUpdateSql } = require('../../lib/glSpellBulkPatch');
+const {
+  updateTenirSpell,
+  createTenirSpell,
+  tenirSpellToDto,
+  tenirSpellToFileEntry,
+} = require('../../lib/glSpellTenirEdit');
+const { reloadTenirSpellFromFile, codesSortsDuFichier } = require('../../lib/glTenirSync');
+const { logAudit } = require('../../lib/auditLog');
 const { z, validate } = require('../../lib/validate');
 const asyncHandler = require('../../lib/asyncHandler');
 const { sendSafeError, looksInternal, isBusinessError } = require('../../lib/safeErrorResponse');
@@ -94,7 +102,7 @@ const SPELL_PLAYER_COLUMNS = `
 
 async function loadAdminSpellDetail(code) {
   const row = await queryOne(
-    `SELECT id, ${SPELL_LIST_COLUMNS}
+    `SELECT id, ${SPELL_LIST_COLUMNS}, tenir_v2, modifie_interface_at
        FROM gl_spells
       WHERE spell_code = ?
       LIMIT 1`,
@@ -225,7 +233,7 @@ router.get(
 
     const rows = await queryAll(
       `SELECT spell_code, category_slug, nom, emoji, cout_gemmes, cout_coeurs, cout_total_eq,
-              statut, caster_kind, approval_mode, cast_scope
+              statut, caster_kind, approval_mode, cast_scope, tenir_v2, modifie_interface_at
        FROM gl_spells
       WHERE category_slug = ?${statutClause}
       ORDER BY nom ASC
@@ -459,6 +467,142 @@ router.put(
     } catch (err) {
       return handleSpellCrudError(res, err);
     }
+  }),
+);
+
+/**
+ * POST /api/gl/admin/spells/tenir — crée un sort du grimoire v2 de toute pièce (type d'effet
+ * connu du moteur). Code SL### attribué par le serveur ; né « modifié depuis l'interface ».
+ */
+router.post(
+  '/admin/spells/tenir',
+  requireGlPermission('gl.content.manage'),
+  asyncHandler(async (req, res) => {
+    const result = await withTransaction((tx) => createTenirSpell(tx, req.body || {}));
+    if (result.status !== 201) {
+      return res
+        .status(result.status)
+        .json({ error: result.error, ...(result.details ? { details: result.details } : {}) });
+    }
+    const code = result.spell.spell_code;
+    await logAudit('gl_spell_tenir_create', 'gl_spells', code, 'Sort du grimoire créé', {
+      req,
+      payload: { fields: Object.keys(req.body || {}) },
+    });
+    const row = await queryOne('SELECT * FROM gl_spells WHERE spell_code = ? LIMIT 1', [code]);
+    return res.status(201).json({
+      ok: true,
+      created: true,
+      spell: result.spell,
+      entreeFichier: tenirSpellToFileEntry(row),
+      dansFichier: codesSortsDuFichier().has(code),
+    });
+  }),
+);
+
+function normalizeParamCode(req) {
+  return String(req.params.code || '')
+    .trim()
+    .toUpperCase();
+}
+
+/**
+ * GET /api/gl/admin/spells/:code/tenir — réglages de jeu d'un sort du grimoire v2 (effet
+ * automatique, fenêtre, limite, exécution…) et son entrée au format `sorts.json`.
+ */
+router.get(
+  '/admin/spells/:code/tenir',
+  requireGlPermission('gl.content.manage'),
+  validate({ params: spellCodeParamsSchema }),
+  asyncHandler(async (req, res) => {
+    const code = normalizeParamCode(req);
+    const row = await queryOne('SELECT * FROM gl_spells WHERE spell_code = ? LIMIT 1', [code]);
+    if (!row) return res.status(404).json({ error: 'Sort introuvable' });
+    if (Number(row.tenir_v2) !== 1) {
+      return res
+        .status(409)
+        .json({ error: 'Ce sort n’appartient pas au grimoire « Tenir à deux »' });
+    }
+    return res.json({
+      spell: tenirSpellToDto(row),
+      entreeFichier: tenirSpellToFileEntry(row),
+      dansFichier: codesSortsDuFichier().has(code),
+    });
+  }),
+);
+
+/**
+ * PUT /api/gl/admin/spells/:code/tenir — règle un sort du grimoire v2 depuis l'interface.
+ * Mêmes règles que le chargeur de `sorts.json` ; le sort est marqué « modifié depuis
+ * l'interface » et la synchronisation du fichier ne le réécrit plus.
+ */
+router.put(
+  '/admin/spells/:code/tenir',
+  requireGlPermission('gl.content.manage'),
+  validate({ params: spellCodeParamsSchema }),
+  asyncHandler(async (req, res) => {
+    const code = normalizeParamCode(req);
+    const result = await updateTenirSpell({ queryOne, queryAll, execute }, code, req.body || {});
+    if (result.status !== 200) {
+      return res
+        .status(result.status)
+        .json({ error: result.error, ...(result.details ? { details: result.details } : {}) });
+    }
+    await logAudit('gl_spell_tenir_update', 'gl_spells', code, 'Sort du grimoire réglé', {
+      req,
+      payload: { fields: Object.keys(req.body || {}) },
+    });
+    const row = await queryOne('SELECT * FROM gl_spells WHERE spell_code = ? LIMIT 1', [code]);
+    return res.json({
+      ok: true,
+      spell: result.spell,
+      entreeFichier: tenirSpellToFileEntry(row),
+      dansFichier: codesSortsDuFichier().has(code),
+    });
+  }),
+);
+
+/**
+ * POST /api/gl/admin/spells/:code/tenir/revenir-fichier — recharge ce sort depuis
+ * `sorts.json` et efface la marque « modifié depuis l'interface ».
+ */
+router.post(
+  '/admin/spells/:code/tenir/revenir-fichier',
+  requireGlPermission('gl.content.manage'),
+  validate({ params: spellCodeParamsSchema }),
+  asyncHandler(async (req, res) => {
+    const code = normalizeParamCode(req);
+    const row = await queryOne(
+      'SELECT spell_code, tenir_v2 FROM gl_spells WHERE spell_code = ? LIMIT 1',
+      [code],
+    );
+    if (!row) return res.status(404).json({ error: 'Sort introuvable' });
+    if (Number(row.tenir_v2) !== 1) {
+      return res
+        .status(409)
+        .json({ error: 'Ce sort n’appartient pas au grimoire « Tenir à deux »' });
+    }
+    const report = await reloadTenirSpellFromFile({ queryOne, queryAll, execute }, code);
+    if (report.refuse || report.upserted !== 1) {
+      return res.status(409).json({
+        error: 'Version du fichier introuvable ou invalide pour ce sort',
+        details: [...report.errors],
+      });
+    }
+    await logAudit(
+      'gl_spell_tenir_reset',
+      'gl_spells',
+      code,
+      'Sort du grimoire remis à la version du fichier',
+      { req },
+    );
+    const saved = await queryOne('SELECT * FROM gl_spells WHERE spell_code = ? LIMIT 1', [code]);
+    return res.json({
+      ok: true,
+      spell: tenirSpellToDto(saved),
+      entreeFichier: tenirSpellToFileEntry(saved),
+      dansFichier: codesSortsDuFichier().has(code),
+    });
   }),
 );
 
