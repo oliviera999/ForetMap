@@ -23,10 +23,6 @@ export function GLMapView({
   playerTeamId,
   mascotStateMachine,
   kingdomZones = [],
-  zoneMusicEnabled = false,
-  zoneMusicMuted = false,
-  onZoneMusicToggle,
-  onZoneMusicUnlock,
   brandThemeStyle = null,
   canSpellCast = false,
   onLaunchSpell,
@@ -105,10 +101,6 @@ export function GLMapView({
       currentTeamId={currentTeamId}
       mascotStateMachine={mascotStateMachine}
       kingdomZones={kingdomZones}
-      zoneMusicEnabled={zoneMusicEnabled}
-      zoneMusicMuted={zoneMusicMuted}
-      onZoneMusicToggle={onZoneMusicToggle}
-      onZoneMusicUnlock={onZoneMusicUnlock}
       brandThemeStyle={brandThemeStyle}
       canSpellCast={canSpellCast}
       onLaunchSpell={onLaunchSpell}

@@ -17,7 +17,8 @@ avance. Chaque chapitre (chaque biome) a sa propre carte.
   porter un contenu (texte et images qui s'ouvrent à l'arrivée d'une équipe — une fois
   par partie, une fois par équipe ou à chaque passage, selon le réglage) et une
   **musique d'ambiance** (module activable, avec fondu au passage d'une zone à
-  l'autre).
+  l'autre). Elle s'écoute dans le studio d'édition ; **pendant le jeu, elle se tait** : seule
+  la projection joue de la musique, celle du plateau.
 - **Les repères** : des points d'intérêt numérotés. Un repère a un type (départ,
   question, événement, souffle, arrivée…) et des **effets** quand une équipe s'y pose :
   gagner ou perdre des cœurs, des gemmes, du mouvement — et surtout, ces effets peuvent
@@ -40,7 +41,8 @@ avance. Chaque chapitre (chaque biome) a sa propre carte.
   sous-biome de cette case. Sur le plateau 4, elle passe de la taïga à l'été polaire, puis à
   la nuit polaire dès qu'une équipe atteint la case 32 « La nuit qui tombe » — et la nuit ne
   se lève plus, même si cette équipe recule ensuite. Une case-charnière garde la musique du
-  milieu d'avant. Sans sous-biome sur les cases, la musique reste celle du chapitre.
+  milieu d'avant. Sans sous-biome sur les cases, la musique reste celle du chapitre. Elle se
+  joue **sur la projection seule** : au premier lancement, touchez « Activer le son ».
 
 ## Naviguer sur le plateau
 

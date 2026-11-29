@@ -1,7 +1,6 @@
 import { GLBoardActionButton } from './GLBoardActionButton.jsx';
 import { IconClose } from '../../shared/icons.jsx';
 import { GLVirtualDiceDock } from './GLVirtualDiceDock.jsx';
-import { GLZoneMusicMuteButton } from './GLZoneMusicMuteButton.jsx';
 import { GLBoardTurnHud } from './GLBoardTurnHud.jsx';
 
 /**
@@ -19,9 +18,6 @@ export function GLBoardChrome({
   gameId = null,
   themeStyle = null,
   boardShellRef = null,
-  zoneMusicEnabled = false,
-  zoneMusicMuted = false,
-  onZoneMusicToggle,
   turnsEnabled = false,
   roundNumber = 0,
   canManageTurn = false,
@@ -99,12 +95,6 @@ export function GLBoardChrome({
             ariaLabel="Afficher la carte en plein écran"
             onClick={onOpenFullscreen}
           />
-        </div>
-      ) : null}
-
-      {zoneMusicEnabled ? (
-        <div className="gl-board-chrome-dock gl-board-chrome-dock--right">
-          <GLZoneMusicMuteButton visible muted={zoneMusicMuted} onToggle={onZoneMusicToggle} />
         </div>
       ) : null}
     </>

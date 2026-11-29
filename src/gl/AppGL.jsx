@@ -105,15 +105,9 @@ import {
 } from '../shared/privacy/externalAssets.js';
 import { GLMascotCatalogProvider } from './context/GLMascotCatalogContext.jsx';
 import { GlMapOverlaySettingsProvider } from './context/GlMapOverlaySettingsContext.jsx';
-import { MusicPlayer } from './components/MusicPlayer.jsx';
-import { GLZoneMusicMuteButton } from './components/GLZoneMusicMuteButton.jsx';
 import { loadGlAssetRuntime } from './assets/index.js';
 import { getRuntimeFeuilletZonesForPlateau } from './data/glFeuilletZonesBundle.js';
-import { pickZoneAtPct } from './utils/glZoneAtPct.js';
 import { isFeuilletZoneEditMode } from './utils/glFeuilletZoneEditMode.js';
-import { useGLZoneMusic, readStoredMuted, writeStoredMuted } from './hooks/useGLZoneMusic.js';
-import { useGLZoneMusicArrival } from './hooks/useGLZoneMusicArrival.js';
-import { usePrefersReducedMotion } from './hooks/usePrefersReducedMotion.js';
 import { useAppVersion } from '../hooks/useAppVersion.js';
 import { useGlLearningProgress } from './hooks/useGlLearningProgress.js';
 import { useGlGlossaryLinkIndex } from './hooks/useGlGlossaryLinkIndex.js';
@@ -141,7 +135,6 @@ import { GLTenirEcranEquipe } from './components/tenir/GLTenirEcranEquipe.jsx';
 import { importTargetNav } from './utils/glJournalImportMeta.js';
 import { useGlChasse } from './hooks/useGlChasse.js';
 import { reportUsage } from '../shared/usage/reportUsage.js';
-import { resolvePlateauMusicBiomeSlug } from './utils/glPlateauMusicProgress.js';
 
 export function AppGL() {
   const { session, auth, token, updateSession, logout } = useGLSession();
@@ -280,10 +273,7 @@ export function AppGL() {
   const [spellCastOpen, setSpellCastOpen] = useState(false);
   const [spellCastInitialCode, setSpellCastInitialCode] = useState(null);
   const [kingdomZones, setKingdomZones] = useState([]);
-  const [musicActiveZone, setMusicActiveZone] = useState(null);
-  const [zoneMusicMuted, setZoneMusicMuted] = useState(() => readStoredMuted());
   const [glViewMode, setGlViewMode] = useState('native'); // native | player
-  const prefersReducedMotion = usePrefersReducedMotion();
 
   const isAdmin = isGlAdminRole(auth);
   const appVersion = useAppVersion();
@@ -520,24 +510,10 @@ export function AppGL() {
     () => (isImpersonating ? glImpersonationBannerCopy(auth?.impersonatedBy) : null),
     [isImpersonating, auth?.impersonatedBy],
   );
-  const zoneMusicEnabled = isModuleEnabled(modules, 'zoneMusicEnabled');
   const feuilletZoneEditMode = isFeuilletZoneEditMode() && showStaffAdminUi;
   const chapterPlateauNumber = gameState?.game?.chapter_plateau_number ?? null;
-  const chapterMusicBiomeSlug = useMemo(() => {
-    const fromList = chapterBiomeSlugs[0];
-    if (fromList) return fromList;
-    return gameState?.game?.biome || null;
-  }, [chapterBiomeSlugs, gameState?.game?.biome]);
-  // Musique de plateau commune à la partie : biome de la case la plus avancée jamais
-  // atteinte (taïga → été polaire → nuit polaire sur le plateau 4, sans retour en arrière).
-  const plateauMusicBiomeSlug = useMemo(
-    () =>
-      resolvePlateauMusicBiomeSlug(
-        { markers: gameState?.markers, teams: gameState?.teams, events: gameState?.events },
-        chapterMusicBiomeSlug,
-      ),
-    [gameState?.markers, gameState?.teams, gameState?.events, chapterMusicBiomeSlug],
-  );
+  // La musique (piste du biome) joue sur la projection seule (lot ecrans-5,
+  // `GLProjectionView`) : ni lecteur ni bouton de musique ici, ni musique des zones.
 
   useEffect(() => {
     if (!token) return undefined;
@@ -557,44 +533,6 @@ export function AppGL() {
       }),
     [gameplaySettings, gameState?.game],
   );
-
-  const zoneMusicRuntimeActive = zoneMusicEnabled && Boolean(gameState?.game);
-
-  const { unlock: unlockZoneMusic, stopAll: stopZoneMusic } = useGLZoneMusic({
-    enabled: zoneMusicRuntimeActive,
-    userMuted: zoneMusicMuted,
-    activeZone: musicActiveZone,
-    prefersReducedMotion,
-  });
-
-  const handleMusicZoneEnter = useCallback(
-    (zone) => {
-      if (!zone?.id) return;
-      unlockZoneMusic();
-      setMusicActiveZone((prev) => (prev?.id === zone.id ? prev : zone));
-    },
-    [unlockZoneMusic],
-  );
-
-  useGLZoneMusicArrival({
-    teams: gameState?.teams || [],
-    kingdomZones,
-    enabled: zoneMusicRuntimeActive,
-    onZoneMusicEnter: handleMusicZoneEnter,
-  });
-
-  useEffect(() => {
-    if (zoneMusicRuntimeActive) return undefined;
-    setMusicActiveZone(null);
-    stopZoneMusic();
-    return undefined;
-  }, [zoneMusicRuntimeActive, stopZoneMusic]);
-
-  const musicGameId = gameState?.game?.id ?? null;
-  useEffect(() => {
-    setMusicActiveZone(null);
-    stopZoneMusic();
-  }, [musicGameId, stopZoneMusic]);
 
   const kingdomZonesRuntimeActive = Boolean(gameState?.game?.chapter_id);
 
@@ -623,31 +561,6 @@ export function AppGL() {
       cancelled = true;
     };
   }, [token, kingdomZonesRuntimeActive, gameState?.game?.chapter_id]);
-
-  const handleZoneMusicUnlock = useCallback(() => {
-    unlockZoneMusic();
-    setMusicActiveZone((prev) => {
-      if (prev) return prev;
-      for (const team of gameState?.teams || []) {
-        const zone = pickZoneAtPct(
-          kingdomZones,
-          Number(team?.position_x_pct ?? 50),
-          Number(team?.position_y_pct ?? 50),
-        );
-        if (zone) return zone;
-      }
-      return null;
-    });
-  }, [unlockZoneMusic, gameState?.teams, kingdomZones]);
-
-  const handleZoneMusicToggle = useCallback(() => {
-    setZoneMusicMuted((prev) => {
-      const next = !prev;
-      writeStoredMuted(next);
-      if (!next) handleZoneMusicUnlock();
-      return next;
-    });
-  }, [handleZoneMusicUnlock]);
 
   useEffect(() => {
     const hashRaw = window.location.hash.startsWith('#') ? window.location.hash.slice(1) : '';
@@ -1010,10 +923,6 @@ export function AppGL() {
         playerTeamId={auth?.teamId != null ? Number(auth.teamId) : null}
         mascotStateMachine={mascotStateMachine}
         kingdomZones={kingdomZones}
-        zoneMusicEnabled={zoneMusicEnabled}
-        zoneMusicMuted={zoneMusicMuted}
-        onZoneMusicToggle={handleZoneMusicToggle}
-        onZoneMusicUnlock={handleZoneMusicUnlock}
         brandThemeStyle={glBrandStyle}
         virtualDiceEnabled={virtualDiceEnabled}
         turnsEnabled={turnsEnabled}
@@ -1476,21 +1385,15 @@ export function AppGL() {
               chapterSpells={gameState?.game?.chapter_spells || []}
               onPickSpell={(code) => setSpellCastInitialCode(code)}
             />
-            <MusicPlayer
-              enabled={Boolean(token && gameState?.game)}
-              plateauNumber={chapterPlateauNumber}
-              introActive={chapterPlateauNumber == null && Boolean(gameState?.game)}
-              biomeSlug={plateauMusicBiomeSlug}
-            />
             {/*
              * Les commandes flottantes du coin bas-droit tiennent dans **un seul**
              * empilement : leur ordre et leur espacement viennent du flex, plus d'un
              * `bottom` choisi par chacune. Voir `src/shared/styles/floating-dock.css`.
              *
              * L'ordre du bas vers le haut suit celui que les joueurs connaissent déjà —
-             * la cloche au plus près du pouce, la musique au-dessus. Le « ? », qui vivait
-             * jusqu'ici en fin de contenu et changeait donc de place selon la longueur de
-             * l'onglet, prend le cran resté libre.
+             * la cloche au plus près du pouce. Le « ? », qui vivait jusqu'ici en fin de
+             * contenu et changeait donc de place selon la longueur de l'onglet, prend le cran
+             * au-dessus. Plus de bouton de musique : elle joue sur la projection seule.
              */}
             <FloatingDock label="Commandes rapides">
               {isModuleEnabled(modules, 'notificationsEnabled') && !isGuest ? (
@@ -1499,16 +1402,6 @@ export function AppGL() {
                   unreadCount={notifications.unreadCount}
                   onMarkAllRead={notifications.markAllRead}
                   onClear={notifications.clear}
-                />
-              ) : null}
-              {zoneMusicEnabled &&
-              zoneMusicRuntimeActive &&
-              (tab !== 'maps' || ecranEquipePleinEcran) &&
-              musicActiveZone ? (
-                <GLZoneMusicMuteButton
-                  visible
-                  muted={zoneMusicMuted}
-                  onToggle={handleZoneMusicToggle}
                 />
               ) : null}
               {isModuleEnabled(modules, 'helpEnabled') && tab !== 'my-journal' ? (
