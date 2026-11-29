@@ -21,12 +21,12 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | `moteur-1` | moteur | 1 | Moteur du tour | 4 | — | seuils | — | moyenne | fusionné (`a4c1d3b`) |
 | `moteur-2` | moteur | 1 | Les rôles du tour s'échangent | 3 | `moteur-1`, `contenu-1`, `contenu-2` | seuils | mig-regles-roles (ex N+8) | moyenne | fusionné (`eb223ef`) |
 | `moteur-3` | moteur | 1 | Escalier et règles de séance | 5 | `moteur-2`, `contenu-2`, `ecrans-1` | seuils | — | forte | fusionné (`bd7b4ef`, après reprise 3) |
-| `moteur-4` | moteur | 1 | La question de case récompensée et la sonde | 3 | `moteur-3`, `ecrans-2` | seuils | mig-cases-question (ex N+2) ; mig-sonde (ex N+7) | forte | en cours (lancé à 20 h 20) |
-| `moteur-5` | moteur | 1 | Trame, Lumière, appareils | 4 | `moteur-4` | seuils | mig-lumiere-trame (ex N+1) | moyenne | à faire |
+| `moteur-4` | moteur | 1 | La question de case récompensée et la sonde | 3 | `moteur-3`, `ecrans-2` | seuils | mig-cases-question (ex N+2) ; mig-sonde (ex N+7) | forte | fusionné (`825b0d23c`) |
+| `moteur-5` | moteur | 1 | Trame, Lumière, appareils | 4 | `moteur-4` | seuils | mig-lumiere-trame (ex N+1) | moyenne | en cours (lancé à 22 h 25) |
 | `ecrans-1` | ecrans | 1 | Portes et surfaces, bilan Team Spirit, onglets des biomes, message d'état | 6 | — | fumée | — | moyenne | fusionné (`920d9de`) |
 | `ecrans-2` | ecrans | 1 | L'erreur d'Olu visible, la question sans sa réponse visible | 4 | `ecrans-1`, `moteur-1` | fumée | — | moyenne | fusionné (`fc3f355`) |
 | `ecrans-3` | ecrans | 1 | Les mascottes sautent de case en case | 5 | `ecrans-2` | fumée | — | moyenne | fusionné (`1af6676`) |
-| `ecrans-4` | ecrans | 1 | Au tableau, un seul écran d'équipe | 7 | `ecrans-3`, `moteur-4` | seuils | — | forte, reprise prévue | à faire |
+| `ecrans-4` | ecrans | 1 | Au tableau, un seul écran d'équipe | 7 | `ecrans-3`, `moteur-4` | seuils | — | forte, reprise prévue | en cours (lancé à 22 h 25) |
 | `ecrans-5` | ecrans | 2 | Le son : la projection chante | 3 | `ecrans-4` | fumée | — | légère | à faire |
 | `ecrans-6` | ecrans | 2 | Les mots du voyage à l'écran, « Mon sac », la visite d'Olu, le fond du plateau | 4 | `ecrans-5`, `contenu-2` | fumée | — | moyenne | à faire |
 | `ecrans-7` | ecrans | 2 | La table de jeu I : matières, tablette d'équipe, gemmes, typographie, barre | 5 | `ecrans-6`, `contenu-6` | fumée | — | forte | à faire |
@@ -43,13 +43,13 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | `fin-1` | fin | 3 | Décisions consignées et règles v4 | 5 | tous les lots des vagues 1 et 2 | complet | — | moyenne | à faire |
 | `fin-2` | fin | 3 | Docs de référence, docs du prof, skills, vérifications complètes | 4 | `fin-1` | complet | — | forte, reprise prévue | à faire |
 
-Sessions de lot lancées : 11 sur 24. Reprises lancées : 3 sur 8.
+Sessions de lot lancées : 13 sur 24. Reprises lancées : 3 sur 8.
 
 ## Vagues
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 10 / 13 | — | — | — | — |
+| 1 | 11 / 13 | — | — | — | — |
 | 2 | 0 / 9 | — | — | — | — |
 | 3 | 0 / 2 | — | — | — | — |
 
@@ -60,6 +60,8 @@ Sessions de lot lancées : 11 sur 24. Reprises lancées : 3 sur 8.
 | mig-regles-roles (ex N+8) | `moteur-2` | `393_gl_regles_roles_echanges.sql` | — |
 | mig-histoire (ex N+4) | `contenu-3` | `394_gl_histoire_chapitres.sql` | — |
 | mig-copiste-carnet (ex N+6) | `contenu-4` | `395_gl_copiste_carnet.sql` | — |
+| mig-cases-question (ex N+2) | `moteur-4` | `396_gl_cases_question_sonde_textes.sql` | — |
+| mig-sonde (ex N+7) | `moteur-4` | `397_gl_chasse_empreintes_sonde.sql` | — |
 
 ## Mesures de départ du banc
 
@@ -107,6 +109,7 @@ Pièges constatés : un arbre de travail n'a pas de `.env` (lancer par `node -r 
 | 29/11 18 h 05 | `moteur-3` | — | seuils vert, alertes après 3.5 | rapport `partielle` (5 captures manquantes) ; alertes `ecartLicornesGnomes` (moyenne P4 1,50 → 0,72 ; difficulté P3 0,80 → -0,02, P4) et `reculsLumiere` (difficulté P3 0,4 → 0,6, une exécution) : acceptées comme expliquées par `DEC-100` (Progression change les trajectoires à graine égale) ; prod lue : `SL002`/`SL005` sans `modifie_interface_at`, aucun sort réglé depuis l'interface ; au-delà de la fiche : en « Tenir », `game.chapter_spells` ne sert que les sorts ouverts ; reprise lancée |
 | 29/11 20 h 20 | `moteur-3` | `bd7b4ef` | seuils vert (alertes après 3.5 acceptées, `DEC-100`) | aucune migration ; 5 captures faites ; `npm test` base neuve : `remote-media` + `api.test` (assigned_count, instable, aussi sans le lot) ; `gl-ensemble-unifie-souffle` corrigé ; vérificateur 5 lancé |
 | 29/11 21 h 00 | vérificateur 5 | `7cba62c` | vert | `npm test` : seuls les 4 `remote-media` ; `test:ui` 6 952, `test:content` 0 échec, build OK ; banc `ensemble-unifie`, `multi-appareils`, `escalier` sans violation (attendus manqués d'équilibre : `partGnomes`, `equipesSousVoile`, `carnetComplet`, `doublePlafond`, `pagesTenues` en escalier) |
+| 29/11 22 h 20 | `moteur-4` | `825b0d23c` | seuils vert (code 0, 0 violation ; 4 alertes à 5 exécutions, 2 tiennent à 15 : carnet complet 80 % en moyenne P2, reculs de Lumière 0,23 → 0,67 — expliquées par la décision 17, question à Oliv) | migrations 396, 397 (au-dessus de 395) ; empreinte = 397 ; gardes de 396 relues en prod à 22 h 15 : 61 cases à l'ancienne `description` et 61 à l'ancien `effet_mecanique`, la migration s'appliquera ; hors liste : `routes/gl/games/markers.js`, `useGlTenirEquipe.js` ; `npm test` 7 rouges hors G&L ; moteur-5, ecrans-4 et vérificateur 6 lancés |
 
 ## Prod au lancement
 
@@ -135,6 +138,7 @@ Lu le 29/11 à 11 h 45 (Casablanca), connecteur `foretmap`, lecture seule.
 | --- | --- | --- | --- | --- |
 | 29/11 16 h 20 | (pas une erreur) `contenu-3` : en mode « Tenir », le délai après une erreur de contrôle vient de `gameplay.tenir_delai_fiche_secondes` (prod : 0), donc l'heure de `DEC-032` ne s'applique pas | poser 3600 en prod à la vague 1 · laisser 0 (l'écran dit « tout de suite ») | poser 3600 (c'est l'intention de `DEC-032`) | à poser à la clôture de la vague 1 |
 | 29/11 17 h 05 | (pas une erreur) `contenu-4` : le bloc `-- message-boite` en fin de `395` (accent, « Je m'appelle Sélène. », incipit) — « rien à faire » de la fiche : n'y pas toucher, ou seulement l'accent ? | garder le bloc · le retirer avant la fusion de la vague | garder | à poser à la clôture de la vague 1 |
+| 29/11 22 h 20 | (pas une erreur) `moteur-4` : équilibre après la décision 17 — un chapitre dure deux tiers à trois quarts de séance de plus (7 chapitres sur 120 clos au plafond de six séances du banc), carnet complet à 80 % en classe moyenne au plateau 2, bonus sous le voile sur 5 % des bonnes réponses | garder tel quel · régler les fouilles ou la longueur dans un lot à part | garder tel quel pour la vague 1, à juger sur une classe réelle | à poser à la clôture de la vague 1 |
 
 ## À poser en prod (depuis les rapports de lot)
 
@@ -152,6 +156,8 @@ Lu le 29/11 à 11 h 45 (Casablanca), connecteur `foretmap`, lecture seule.
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
 ### À relire
+
+- `moteur-4` : `olu-18` porte le texte de la fiche mais nomme toujours « la ou le Gestionnaire » ; libellés de `GLTenirSettings.jsx` sur la relance devenus inexacts ; phrase de règle proposée « la case où ce bonus pose l'équipe joue, sauf une case question (jamais deux questions de suite) » ; la sonde n'a ni bouton ni rôle affiché jusqu'à `ecrans-7`.
 
 - `moteur-3` : textes posés de la fiche (`olu-pf-marche`, `olu-40`, `effet_court` de `SL002`, bandeau « Le tour du
   {date} est resté ouvert. Le clore ? », Progression « Avancer / Reculer / {n} cases : {prix} gemmes / Le chemin
@@ -206,6 +212,8 @@ Lu le 29/11 à 11 h 45 (Casablanca), connecteur `foretmap`, lecture seule.
   la fourmilière » de la taïga tombe sous la toundra dans le texte du chapitre (donnée, hors lot).
 
 ### À faire entre deux vagues
+
+- `moteur-4` : rien à écrire (396, 397 au démarrage ; `olu-lignes` se resynchronise seul) ; vérifier que `olu-lignes` ne montre aucun écart (109 lignes) et que les 61 cases question disent le nouveau texte.
 
 - `moteur-3` : rien à écrire (`gameplay.tenir_relance` sans ligne en base : défaut éteint) ; catalogues `sorts`,
   `olu-lignes`, `reglages-defaut` rechargés seuls au déploiement (`SL002`/`SL005` non réglés depuis l'interface, lu le
