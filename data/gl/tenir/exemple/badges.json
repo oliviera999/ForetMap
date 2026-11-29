@@ -37,7 +37,7 @@
     {
       "code": "trouveur",
       "nom": "Trouveuse / Trouveur",
-      "critere": "Trois pages trouvées pendant un tour où l'élève était saisi comme Opérateur.",
+      "critere": "Trois pages trouvées pendant un tour où l'élève fouillait pour son équipe.",
       "regle": {
         "type": "compteur",
         "seuil": 3,

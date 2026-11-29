@@ -58,14 +58,18 @@ export function rangerSortsParMoment(sorts = []) {
  * Les cinq rôles (ensemble unifié, M10) : conseillés, jamais bloquants. L'écran appelle le rôle,
  * n'importe quel membre peut agir — aucun contrôle serveur. Libellés à parité.
  *
- * Gestionnaire : lance les dés · Éclaireuse ou Éclaireur : répond à la question de case ·
- * Opératrice ou Opérateur : fouille · Secrétaire : lit et fait tenir · Assistante ou Assistant :
- * jette les sorts (à quatre, fait aussi l'Éclaireur).
+ * Gestionnaire : lance les dés · Éclaireuse ou Éclaireur : fouille (montre où chercher) ·
+ * Opératrice ou Opérateur : répond à la question de case · Secrétaire : lit et fait tenir ·
+ * Assistante ou Assistant : jette les sorts (à quatre, l'Assistante ou l'Assistant fait aussi
+ * l'Opératrice ou l'Opérateur).
+ *
+ * Décision du 24/11/2026 : les deux gestes du tour se sont échangés (avant, l'Éclaireuse ou
+ * l'Éclaireur répondait et l'Opératrice ou l'Opérateur fouillait). Seuls les libellés changent.
  */
 export const ROLES_TENIR = Object.freeze({
   lancer: 'Gestionnaire',
-  repondre: 'Éclaireuse ou Éclaireur',
-  fouiller: 'Opératrice ou Opérateur',
+  repondre: 'Opératrice ou Opérateur',
+  fouiller: 'Éclaireuse ou Éclaireur',
   lire: 'Secrétaire',
   jeter: 'Assistante ou Assistant',
 });
@@ -73,14 +77,17 @@ export const ROLES_TENIR = Object.freeze({
 /** À quel rôle de l'équipe revient chaque geste, en une phrase (un conseil, jamais un contrôle). */
 export const ROLES_EN_CONSEIL = Object.freeze({
   lancer: 'C’est le moment de la ou du Gestionnaire.',
-  repondre: 'C’est le moment de l’Éclaireuse ou de l’Éclaireur.',
-  fouiller: 'C’est le moment de l’Opératrice ou de l’Opérateur.',
+  repondre: 'C’est le moment de l’Opératrice ou de l’Opérateur.',
+  fouiller: 'C’est le moment de l’Éclaireuse ou de l’Éclaireur.',
   lire: 'C’est le moment de la ou du Secrétaire.',
   jeter: 'C’est le moment de l’Assistante ou de l’Assistant.',
   marche: 'C’est le moment de la ou du Gestionnaire.',
 });
 
-/** Rôle appelé pour un geste ; à quatre, l'Assistante ou l'Assistant répond aussi à la question. */
+/**
+ * Rôle appelé pour un geste ; à quatre, l'Assistante ou l'Assistant fait aussi l'Opératrice ou
+ * l'Opérateur : c'est elle ou lui qui répond à la question de case.
+ */
 export function roleDuGeste(geste, effectif = 5) {
   if (geste === 'repondre' && Number(effectif) > 0 && Number(effectif) <= 4) {
     return ROLES_TENIR.jeter;
