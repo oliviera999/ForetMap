@@ -594,3 +594,76 @@ test('A.4 — titre d’import résolu à l’affichage (renommage de la source)
     .set('Authorization', `Bearer ${playerToken}`)
     .expect(200);
 });
+
+// --- « +1 regard du loin » de « Mon journal » (chantier G&L « décisions », contenu-5.5) ---
+// Règle existante (lib/glVoyageur.js) : au plus 2 articles d'au moins 40 caractères par semaine.
+
+const CORPS_40 = 'Une page de mon journal, quarante signes.'; // 41 caractères
+const CORPS_39 = 'x'.repeat(39);
+
+async function newJournalPlayerToken(tag) {
+  const admin = await createGlAdmin({ email: `mj.journal.gain.${tag}.${stamp}@ecole.local` });
+  const cls = await createGlClass({ adminId: admin.id, name: `Classe gain ${tag} ${stamp}` });
+  const player = await createGlPlayer({ classId: cls.id, pseudo: `pj-gain-${tag}-${stamp}` });
+  return (await signTokens({ playerId: player.id, playerPseudo: player.pseudo })).playerToken;
+}
+
+function postArticle(token, bodyMarkdown) {
+  return request(app)
+    .post('/api/gl/player-journal/me/articles')
+    .set('Authorization', `Bearer ${token}`)
+    .send({ bodyMarkdown });
+}
+
+function putArticle(token, id, bodyMarkdown) {
+  return request(app)
+    .put(`/api/gl/player-journal/me/articles/${id}`)
+    .set('Authorization', `Bearer ${token}`)
+    .send({ bodyMarkdown });
+}
+
+async function setVoyageurModule(value) {
+  await execute(
+    `INSERT INTO gl_settings (\`key\`, value_json, updated_at)
+     VALUES ('modules.voyageur_enabled', ?, NOW())
+     ON DUPLICATE KEY UPDATE value_json = VALUES(value_json), updated_at = NOW()`,
+    [value ? 'true' : 'false'],
+  );
+  invalidateModulesCache();
+}
+
+test('journal « +1 » : vide → rien ; 40 caractères → voyageurGain ; réenregistré → rien ; 3e article → rien', async () => {
+  assert.ok(CORPS_40.length >= 40);
+  await setVoyageurModule(true);
+  const token = await newJournalPlayerToken('a');
+
+  const vide = await postArticle(token, '').expect(201);
+  assert.ok(!('voyageurGain' in vide.body), 'article vide : pas de gain');
+
+  const rempli = await putArticle(token, vide.body.article.id, CORPS_40).expect(200);
+  assert.deepStrictEqual(rempli.body.voyageurGain, { proche: 0, loin: 1 });
+
+  const encore = await putArticle(token, vide.body.article.id, CORPS_40).expect(200);
+  assert.ok(!('voyageurGain' in encore.body), 'réenregistré : pas de nouveau gain');
+
+  const deuxieme = await postArticle(token, CORPS_40).expect(201);
+  assert.deepStrictEqual(deuxieme.body.voyageurGain, { proche: 0, loin: 1 });
+
+  const troisieme = await postArticle(token, CORPS_40).expect(201);
+  assert.ok(!('voyageurGain' in troisieme.body), 'troisième article de la semaine : pas de gain');
+});
+
+test('journal « +1 » : module du voyageur éteint → rien ; 39 caractères → rien', async () => {
+  const tokenEteint = await newJournalPlayerToken('b');
+  await setVoyageurModule(false);
+  try {
+    const res = await postArticle(tokenEteint, CORPS_40).expect(201);
+    assert.ok(!('voyageurGain' in res.body), 'module éteint : pas de gain');
+  } finally {
+    await setVoyageurModule(true);
+  }
+
+  const tokenCourt = await newJournalPlayerToken('c');
+  const court = await postArticle(tokenCourt, CORPS_39).expect(201);
+  assert.ok(!('voyageurGain' in court.body), '39 caractères : pas de gain');
+});
