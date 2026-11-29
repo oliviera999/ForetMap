@@ -44,6 +44,39 @@ describe('resolveGlMarkdownForEditorDisplay', () => {
     expect(displayMarkdown).toBe(input);
     expect(originalSrcByResolved.size).toBe(0);
   });
+
+  test('scene:<nom> survit à un enregistrement par l’éditeur riche et reste résolu', () => {
+    // 1. Le prof écrit la forme markdown par nom ; l'aperçu la résout et garde l'originale.
+    const first = resolveGlMarkdownForEditorDisplay("![Le lac d'hiver.](scene:bbb) suite", {
+      scenes: SCENES,
+      withSceneRefs: true,
+    });
+    expect(first.displayMarkdown).toBe("![Le lac d'hiver.](/uploads/b.png) suite");
+    expect(first.originalSrcByResolved.get('/uploads/b.png')).toBe('scene:bbb');
+    // 2. L'éditeur riche enregistre la forme HTML avec la référence d'origine (turndown).
+    const saved = `<img src="scene:bbb" alt="Le lac d'hiver." class="gl-content-image" data-gl-frame='' loading="lazy" />`;
+    // 3. À la relecture, l'aperçu la résout encore et la trace pour le prochain enregistrement.
+    const second = resolveGlMarkdownForEditorDisplay(saved, {
+      scenes: SCENES,
+      withSceneRefs: true,
+    });
+    expect(second.displayMarkdown).toContain('src="/uploads/b.png"');
+    expect(second.displayMarkdown).toContain('data-gl-md-src="scene:bbb"');
+    expect(second.originalSrcByResolved.get('/uploads/b.png')).toBe('scene:bbb');
+  });
+
+  test('scene:<nom> d’un autre chapitre résolu par lookupByName', () => {
+    const lookupByName = (name) =>
+      name === 'toundra-hiver-aurores'
+        ? { key: 'recit_05-chap5_toundra-hiver-aurores', url: '/uploads/aurores.png' }
+        : null;
+    const { displayMarkdown } = resolveGlMarkdownForEditorDisplay(
+      '![Aurores](scene:toundra-hiver-aurores) ![x](scene:inconnue)',
+      { scenes: SCENES, withSceneRefs: true, lookupByName },
+    );
+    // Introuvable : gardée telle quelle dans l'éditeur (substitut posé plus loin).
+    expect(displayMarkdown).toBe('![Aurores](/uploads/aurores.png) ![x](scene:inconnue)');
+  });
 });
 
 describe('annotateEditorHtmlWithOriginalSrc', () => {
