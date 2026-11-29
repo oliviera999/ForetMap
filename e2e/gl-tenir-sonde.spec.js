@@ -6,7 +6,7 @@ const { servirPlateau } = require('./fixtures/gl-plateau.fixture');
 // Chantier G&L « décisions », lot moteur-4 — la question de case récompensée et la sonde :
 // - une bonne réponse à la question de la case fait avancer l'équipe d'une case, de trois si
 //   elle est sous le voile (c'est le cas joué ici), sans relance ;
-// - la carte du moment propose alors de sonder, avant de fouiller : « Sondez le plateau :
+// - la carte du moment propose alors de sonder, avant de fouiller : « Sondez le paysage :
 //   touchez un dessin. », plateau au bord doré ;
 // - le toucher lit « Sonde : chaud, une page dort tout près. » (ni question, ni page), laisse
 //   une empreinte que toute la classe voit, et les deux fouilles du tour restent intactes.
@@ -57,7 +57,7 @@ async function bonChoix(enonce) {
 }
 
 test.describe('GL — lot moteur-4 : la question de case récompensée et la sonde', () => {
-  test('tablette : bonne réponse sous le voile → trois cases, puis « Sondez le plateau », le verdict, et deux fouilles intactes', async ({
+  test('tablette : bonne réponse sous le voile → trois cases, puis « Sondez le paysage », le verdict, et deux fouilles intactes', async ({
     browser,
     request,
   }) => {
@@ -185,7 +185,7 @@ test.describe('GL — lot moteur-4 : la question de case récompensée et la son
       expect(moment).toHaveAttribute('data-etat', 'sonde', { timeout }),
     );
     await expect(page.getByTestId('gl-tenir-moment-sonde')).toHaveText(
-      'Sondez le plateau : touchez un dessin.',
+      'Sondez le paysage : touchez un dessin.',
     );
     await expect(plateau).toHaveClass(/is-fouille/);
     // La sonde n'est pas un bouton ; les deux fouilles sont là, en puce.

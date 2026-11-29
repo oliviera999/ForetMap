@@ -171,7 +171,7 @@ export function GLTenirTiroir({
             ref={carnetRef}
             className="gl-tenir-tiroir__carnet"
             tabIndex={-1}
-            aria-label="Carnet de la classe"
+            aria-label="Carnet de la caravane"
             data-testid="gl-tenir-tiroir-carnet"
           >
             {peutLire ? <p className="gl-hint gl-role-conseil">{ROLES_EN_CONSEIL.lire}</p> : null}

@@ -78,7 +78,7 @@ export const GL_HUB_STEPS = Object.freeze({
   }),
   monde: Object.freeze({
     key: 'hub-monde',
-    title: 'Le monde, pas la partie',
+    title: 'Le monde, pas la séance',
     body: 'Tu es dans « Le monde G&L » : l’introduction, les règles, le lexique du récit et les tutoriels. C’est ce qu’on lit au calme, en dehors d’une séance.',
     bodyTeacher:
       'Les pages de référence, hors partie. Elles s’éditent depuis Contenus si vous en avez les droits.',
@@ -89,7 +89,7 @@ export const GL_HUB_STEPS = Object.freeze({
   joueurs: Object.freeze({
     key: 'hub-joueurs',
     title: 'Ce qui se passe entre vous',
-    body: 'Tu es dans « Les joueurs » : le forum, le marché et les statistiques. Rien d’obligatoire ici — mais c’est là qu’une équipe s’organise.',
+    body: 'Tu es dans « La caravane » : le forum, le marché, ta bourse et tes progrès. Rien d’obligatoire ici — mais c’est là qu’une équipe s’organise.',
     bodyTeacher:
       'Forum, marché et statistiques. De quoi voir comment la classe s’organise pendant la séance.',
     target: '[data-gl-tour="subnav-joueurs"]',
@@ -137,7 +137,7 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
       {
         key: 'what',
         title: 'Ce qui t’attend',
-        body: 'Un royaume à parcourir en équipe, des feuillets à retrouver, un carnet à remplir. L’histoire, elle, je te laisse la découvrir — ce n’est pas la mienne à raconter.',
+        body: 'Un monde à traverser en équipe, des pages à retrouver, un carnet à remplir. L’histoire, je te laisse la découvrir : ce n’est pas la mienne à raconter.',
         bodyTeacher:
           'Les équipes parcourent le royaume, retrouvent des feuillets et réécrivent le carnet. Vous menez la partie depuis la console.',
         target: null,
@@ -147,7 +147,7 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
       {
         key: 'where',
         title: 'Où me retrouver',
-        body: 'Ce « ? », en haut de chaque écran. Un clic et je réexplique — autant de fois qu’il faudra, je ne compte pas.',
+        body: 'Le « ? », en bas à droite de chaque écran. Un clic et je réexplique, autant de fois qu’il faudra.',
         bodyTeacher:
           'Le « ? » de chaque écran rouvre l’aide, et cette visite. Les textes se réécrivent depuis Contenus.',
         target: null,
@@ -160,12 +160,12 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
   // — Le Seuil (accueil joueur) ———————————————————————————————————————————
 
   seuil: {
-    title: 'Le Seuil',
+    title: 'Mon sac',
     steps: [
       {
         key: 'intro',
         title: 'Ton point de départ',
-        body: 'Ici, c’est chez toi. Tout ce que tu apprends dans le jeu te fait grandir, même quand la classe ne joue pas.',
+        body: 'Ici, c’est chez toi. Tout ce que tu apprends dans le jeu te fait grandir, même quand la caravane ne joue pas.',
         bodyTeacher:
           'L’accueil de chaque élève : son niveau, son équipe et ses sortilèges personnels. Rien n’y attend votre validation.',
         target: null,
@@ -258,23 +258,23 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
     ],
   },
   maps: {
-    title: 'Les cartes',
+    title: 'Le chemin',
     steps: [
       {
         key: 'intro',
-        title: 'Les cartes du royaume',
-        body: 'Voilà le territoire du chapitre. Je l’ai parcouru en long et en large, et il me reste des coins entiers à explorer.',
-        bodyTeacher: 'La carte du chapitre en cours, telle que la voient les équipes.',
+        title: 'Le chemin',
+        body: 'Voilà le monde de ce chapitre. Ton équipe avance sur le chemin quand le tour est ouvert ; le reste du temps, regarde et prépare la suite.',
+        bodyTeacher: 'Le chemin du chapitre, tel que le voient les équipes.',
         target: null,
         placement: 'center',
         expression: 'montre',
       },
       {
         key: 'reperes',
-        title: 'Les repères',
-        body: 'Chaque repère cache quelque chose : une question, un effet, parfois un feuillet. Clique, tu verras bien.',
+        title: 'Les pages cachées',
+        body: 'Des pages du carnet dorment dans le paysage. Pendant le tour, l’écran dit quand chercher, et l’Éclaireuse ou l’Éclaireur touche l’endroit.',
         bodyTeacher:
-          'Les repères portent questions et effets. Vérifiez-les avant la séance : c’est ce qui rythmera la partie.',
+          'Les pages se cherchent dans le paysage pendant le tour ; tracez les zones avant la séance.',
         target: null,
         placement: 'center',
         expression: 'cherche',
@@ -365,13 +365,13 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
     ],
   },
   'selene-carnet': {
-    title: 'Le Carnet de Sélène',
+    title: 'Mes pages',
     steps: [
       GL_HUB_STEPS.adventure,
       {
         key: 'intro',
         title: 'Le carnet',
-        body: 'Les feuillets que ton équipe a retrouvés s’empilent ici. Tu peux les rouvrir tranquillement, une fois la séance passée.',
+        body: 'Les pages que ton équipe a retrouvées s’empilent ici. Tu peux les rouvrir tranquillement, une fois la séance passée.',
         bodyTeacher:
           'Les feuillets de l’équipe affichée. La distribution, elle, se règle dans Contenus.',
         target: null,
@@ -423,8 +423,8 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
       GL_HUB_STEPS.monde,
       {
         key: 'lire',
-        title: 'Les mécaniques au calme',
-        body: 'Tours, déplacements, vitalité, échanges. Si une action t’a surpris pendant la séance, l’explication est ici.',
+        title: 'Les règles au calme',
+        body: 'Le tour, les pages, les gemmes, les sorts. Si quelque chose t’a surpris pendant la séance, l’explication est ici.',
         bodyTeacher: 'La page des règles, éditable depuis Contenus → Pages du monde.',
         target: null,
         placement: 'center',
@@ -434,7 +434,7 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
     ],
   },
   'lore-glossary': {
-    title: 'Le lexique du récit',
+    title: 'Le lexique du voyage',
     steps: [
       GL_HUB_STEPS.monde,
       {
@@ -477,7 +477,7 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
       {
         key: 'fils',
         title: 'Poser, partager, s’organiser',
-        body: 'Une question, une trouvaille, un plan d’équipe. Ce que tu écris est lu par la classe — et par le MJ.',
+        body: 'Une question, une trouvaille, un plan d’équipe. Ce que tu écris est lu par la caravane — et par le prof.',
         bodyTeacher: 'Les échanges de la classe, lisibles par vous, et conservés après la séance.',
         target: '[data-gl-tour="forum-threads"]',
         placement: 'top',
@@ -504,13 +504,13 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
     ],
   },
   stats: {
-    title: 'Les statistiques',
+    title: 'Ma bourse et mes progrès',
     steps: [
       GL_HUB_STEPS.joueurs,
       {
         key: 'intro',
         title: 'Où tu en es',
-        body: 'Contenus appris, feuillets retrouvés, points. Un chiffre bas n’est pas un jugement — c’est ce qu’il te reste à explorer.',
+        body: 'Contenus appris, pages retrouvées, points. Un chiffre bas n’est pas un jugement — c’est ce qu’il te reste à explorer.',
         bodyTeacher:
           'La progression individuelle et de classe. Utile en fin de séance pour un bilan rapide.',
         target: null,
@@ -524,7 +524,7 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
   // — Journaux et console ————————————————————————————————————————————————
 
   journal: {
-    title: 'Le journal de partie',
+    title: 'Le journal de séance',
     steps: [
       {
         key: 'fil',

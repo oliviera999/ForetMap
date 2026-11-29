@@ -273,10 +273,7 @@ export function GLAuthView({
             </p>
           ))}
         </details>
-        <p className="gl-hint">
-          Connecte-toi avec ton pseudo ou ton identifiant. Ton profil (joueur, MJ ou admin) est
-          déterminé après connexion.
-        </p>
+        <p className="gl-hint">Connecte-toi avec ton pseudo.</p>
         {introModuleEnabled ? (
           <GLButton
             type="button"
@@ -296,7 +293,7 @@ export function GLAuthView({
         {error ? <p className="gl-error">⚠️ {error}</p> : null}
 
         <form onSubmit={login} className="gl-form">
-          <GLField htmlFor={fieldIds.identifier} label="Identifiant (pseudo ou e-mail)">
+          <GLField htmlFor={fieldIds.identifier} label="Ton pseudo">
             <GLInput
               id={fieldIds.identifier}
               value={identifier}

@@ -25,7 +25,7 @@ export function GLProfileModal({
         <div className="gl-profile-modal-actions">
           {typeof onOpenStats === 'function' ? (
             <GLButton type="button" variant="secondary" onClick={onOpenStats}>
-              Mes statistiques
+              Ma bourse et mes progrès
             </GLButton>
           ) : null}
           <GLButton type="button" variant="secondary" onClick={onClose}>

@@ -50,18 +50,18 @@ export function GLFeuilletPopover({
       overlayClassName="gl-feui-discovery-overlay"
       dialogClassName="gl-feui-discovery gl-feui-boite gl-feuillet-popover fade-in"
       dialogStyle={themeStyle || undefined}
-      ariaLabel={titre ? `Feuillet : ${titre}` : 'Feuillet'}
+      ariaLabel={titre ? `Page : ${titre}` : 'Page'}
       showCloseButton
       closeButtonClassName="gl-feui-discovery__close"
       closeButtonLabel="Fermer"
     >
       <header className="gl-feui-discovery__head">
         <p className="gl-feui-discovery__eyebrow">Carnet de voyage</p>
-        <h3>{titre || 'Feuillet'}</h3>
+        <h3>{titre || 'Page'}</h3>
       </header>
 
       {error ? <p className="gl-error">{error}</p> : null}
-      {loading ? <p className="gl-hint">Ouverture du feuillet…</p> : null}
+      {loading ? <p className="gl-hint">Ouverture de la page…</p> : null}
 
       {!loading && popover ? (
         <div

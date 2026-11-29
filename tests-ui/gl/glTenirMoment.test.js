@@ -307,7 +307,7 @@ describe('momentDeLEquipe — état « geste »', () => {
 });
 
 describe('momentDeLEquipe — la sonde', () => {
-  test('après la bonne réponse : « Sondez le plateau : touchez un dessin. », plateau en mode fouille', () => {
+  test('après la bonne réponse : « Sondez le paysage : touchez un dessin. », plateau en mode fouille', () => {
     const moment = momentDeLEquipe({
       maintenant: gestesApresLaBonneReponse(),
       fouillesRestantes: 2,
@@ -316,7 +316,7 @@ describe('momentDeLEquipe — la sonde', () => {
     expect(moment).toMatchObject({
       etat: 'sonde',
       geste: 'sonder',
-      texte: 'Sondez le plateau : touchez un dessin.',
+      texte: 'Sondez le paysage : touchez un dessin.',
       fouille: true,
       sonde: true,
       libelle: null,
@@ -640,7 +640,7 @@ describe('momentDeLEquipe — quand il n’y a rien à toucher', () => {
     // Hybride : l'équipe a lancé, la fenêtre de fouille du prof n'est pas encore ouverte.
     expect(momentDeLEquipe({ phase: 'jeu', tourJoue: false })).toMatchObject({
       etat: 'joue',
-      texte: 'Pour l’instant, regardez le plateau.',
+      texte: 'Pour l’instant, regardez le chemin.',
     });
     expect(tourEstJoue()).toBe(false);
     expect(tourEstJoue({ aLance: true })).toBe(true);

@@ -62,7 +62,7 @@ describe('GLSeleneCarnetView', () => {
   test('affiche l’état de jeu en français lisible (Trouvé), pas la valeur brute', async () => {
     render(<GLSeleneCarnetView gameState={{ game: { id: 1 }, teams: [{ id: 2 }] }} />);
     expect(await screen.findByText('Feuillet test')).toBeTruthy();
-    expect(screen.getByTitle('État de jeu : Trouvé')).toBeInTheDocument();
+    expect(screen.getByTitle('Cette page : Trouvé')).toBeInTheDocument();
     expect(screen.queryByText('discovered')).not.toBeInTheDocument();
   });
 
@@ -75,7 +75,7 @@ describe('GLSeleneCarnetView', () => {
     render(<GLSeleneCarnetView gameState={{ game: { id: 1 }, teams: [{ id: 2 }] }} />);
     await userEvent.click(await screen.findByText('Verrouillé'));
     expect(screen.queryByRole('button', { name: /Marquer comme étudié/ })).not.toBeInTheDocument();
-    expect(screen.getByText(/Feuillet non découvert/)).toBeInTheDocument();
+    expect(screen.getByText(/Page non découverte/)).toBeInTheDocument();
   });
 
   test('le compteur et les filtres sont masqués pour le MJ', async () => {

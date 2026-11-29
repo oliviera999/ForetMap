@@ -16,7 +16,7 @@ describe('GLStatsView', () => {
   it('affiche le chargement', () => {
     useGLPlayerStats.mockReturnValue({ data: null, loading: true, error: '', reload: vi.fn() });
     render(<GLStatsView mode="self" />);
-    expect(screen.getByText(/Chargement des statistiques/i)).toBeTruthy();
+    expect(screen.getByText(/Chargement…/i)).toBeTruthy();
   });
 
   it('affiche les stats perso avec vitalité et apprentissages', () => {
@@ -42,7 +42,7 @@ describe('GLStatsView', () => {
       reload: vi.fn(),
     });
     render(<GLStatsView mode="self" />);
-    expect(screen.getByText(/Mes statistiques/i)).toBeTruthy();
+    expect(screen.getByText(/Ma bourse et mes progrès/i)).toBeTruthy();
     expect(screen.getByText('5')).toBeTruthy();
     expect(screen.getByText(/Espèces étudiées/i)).toBeTruthy();
     expect(screen.getByText(/3 \/ 10/)).toBeTruthy();

@@ -74,7 +74,7 @@ describe('visite guidée GL', () => {
   test('lancé à la demande, il affiche la bulle signée du narrateur', async () => {
     renderTour();
     await userEvent.click(screen.getByRole('button', { name: '?' }));
-    expect(await screen.findByText('Les cartes du royaume')).toBeTruthy();
+    expect(await screen.findByText(/Voilà le monde de ce chapitre/)).toBeTruthy();
     await waitFor(() => expect(screen.getByText('OLU')).toBeTruthy());
     expect(document.querySelector('.discovery-tour')).toBeTruthy();
   });
@@ -83,7 +83,7 @@ describe('visite guidée GL', () => {
     renderTour({ isStaff: true });
     await userEvent.click(screen.getByRole('button', { name: '?' }));
     expect(
-      await screen.findByText('La carte du chapitre en cours, telle que la voient les équipes.'),
+      await screen.findByText('Le chemin du chapitre, tel que le voient les équipes.'),
     ).toBeTruthy();
   });
 
@@ -153,13 +153,15 @@ describe('accueil GL — OLU se présente à la première connexion', () => {
   test('à la toute première venue, l’accueil passe avant le parcours de l’onglet', async () => {
     renderTour({ enabled: true });
     expect(await screen.findByText('Salut, moi c’est OLU', {}, { timeout: 2000 })).toBeTruthy();
-    expect(screen.queryByText('Les cartes du royaume')).toBeNull();
+    expect(screen.queryByText(/Voilà le monde de ce chapitre/)).toBeNull();
   });
 
   test('une fois vu, l’onglet reprend son propre parcours', async () => {
     localStorage.setItem('gl_discovery_seen_v1', JSON.stringify({ [GL_WELCOME_TOUR_KEY]: true }));
     renderTour({ enabled: true });
-    expect(await screen.findByText('Les cartes du royaume', {}, { timeout: 2000 })).toBeTruthy();
+    expect(
+      await screen.findByText(/Voilà le monde de ce chapitre/, {}, { timeout: 2000 }),
+    ).toBeTruthy();
   });
 
   test('OLU ne raconte pas le lore : l’accueil renvoie l’histoire au jeu', async () => {
@@ -173,5 +175,104 @@ describe('accueil GL — OLU se présente à la première connexion', () => {
     renderTour({ enabled: false });
     await new Promise((resolve) => setTimeout(resolve, 800));
     expect(document.querySelector('.discovery-tour')).toBeNull();
+  });
+});
+
+/**
+ * Décision I5 de l'addendum 2 (24/11/2026) : la visite d'Olu ne démarre jamais pendant un tour,
+ * se ferme au changement d'onglet sans compter comme vue, et ne se relance pas à chaque
+ * sous-onglet.
+ */
+describe('la visite d’Olu se tient (lot ecrans-6.2)', () => {
+  beforeEach(() => {
+    apiGLMock.mockReset();
+    apiGLMock.mockResolvedValue(NARRATOR);
+    invalidateGlNarratorCache();
+    invalidateGlHelpConfigCache();
+    localStorage.clear();
+  });
+
+  function vus() {
+    return JSON.parse(localStorage.getItem('gl_discovery_seen_v1') || '{}');
+  }
+
+  test('tour ouvert pour l’élève : aucune bulle, et rien n’est marqué vu', async () => {
+    localStorage.setItem('gl_discovery_seen_v1', JSON.stringify({ [GL_WELCOME_TOUR_KEY]: true }));
+    renderTour({ enabled: true, paused: true });
+    await waitFor(() => expect(apiGLMock).toHaveBeenCalled());
+    await new Promise((resolve) => setTimeout(resolve, 900));
+    expect(document.querySelector('.discovery-tour')).toBeNull();
+    expect(vus().maps).toBeUndefined();
+  });
+
+  test('le tour s’ouvre pendant la visite : la bulle se ferme, la visite repartira', async () => {
+    localStorage.setItem('gl_discovery_seen_v1', JSON.stringify({ [GL_WELCOME_TOUR_KEY]: true }));
+    const { rerender } = renderTour({ enabled: true });
+    expect(
+      await screen.findByText(/Voilà le monde de ce chapitre/, {}, { timeout: 2000 }),
+    ).toBeTruthy();
+    rerender(
+      <GLTourProvider tab="maps" enabled paused>
+        <Probe />
+      </GLTourProvider>,
+    );
+    await waitFor(() => expect(document.querySelector('.discovery-tour')).toBeNull());
+    await waitFor(() => expect(vus().maps).toBeUndefined());
+  });
+
+  test('changement d’onglet : la bulle se ferme, le parcours n’est pas marqué vu', async () => {
+    localStorage.setItem('gl_discovery_seen_v1', JSON.stringify({ [GL_WELCOME_TOUR_KEY]: true }));
+    const { rerender } = renderTour({ enabled: true });
+    expect(
+      await screen.findByText(/Voilà le monde de ce chapitre/, {}, { timeout: 2000 }),
+    ).toBeTruthy();
+    rerender(
+      <GLTourProvider tab="world" enabled>
+        <Probe />
+      </GLTourProvider>,
+    );
+    await waitFor(() => expect(screen.queryByText(/Voilà le monde de ce chapitre/)).toBeNull());
+    await waitFor(() => expect(vus().maps).toBeUndefined());
+    // De retour sur l'onglet, la visite repart.
+    rerender(
+      <GLTourProvider tab="maps" enabled>
+        <Probe />
+      </GLTourProvider>,
+    );
+    expect(
+      await screen.findByText(/Voilà le monde de ce chapitre/, {}, { timeout: 2000 }),
+    ).toBeTruthy();
+    await waitFor(() => expect(vus().maps).toBe(true));
+  });
+
+  test('un sous-onglet d’un onglet principal déjà présenté ne lance pas de bulle', async () => {
+    // « Écosystèmes » vu : « Biodiversité », du même onglet principal (« La nature »), se tait.
+    localStorage.setItem(
+      'gl_discovery_seen_v1',
+      JSON.stringify({ [GL_WELCOME_TOUR_KEY]: true, ecosystemes: true }),
+    );
+    render(
+      <GLTourProvider tab="biodiversite" enabled>
+        <Probe />
+      </GLTourProvider>,
+    );
+    await waitFor(() => expect(apiGLMock).toHaveBeenCalled());
+    await new Promise((resolve) => setTimeout(resolve, 900));
+    expect(document.querySelector('.discovery-tour')).toBeNull();
+    expect(vus().biodiversite).toBeUndefined();
+  });
+
+  test('le « ? » rouvre la visite d’un onglet déjà vu', async () => {
+    localStorage.setItem(
+      'gl_discovery_seen_v1',
+      JSON.stringify({ [GL_WELCOME_TOUR_KEY]: true, maps: true }),
+    );
+    render(
+      <GLTourProvider tab="maps" enabled>
+        <Probe />
+      </GLTourProvider>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: '?' }));
+    expect(await screen.findByText(/Voilà le monde de ce chapitre/)).toBeTruthy();
   });
 });

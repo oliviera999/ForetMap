@@ -8,7 +8,7 @@ describe('GLTopBar', () => {
     render(
       <GLTopBar
         tabs={[
-          { id: 'maps', label: 'Cartes', icon: '🗺️' },
+          { id: 'maps', label: 'Le chemin', icon: '🗺️' },
           { id: 'forum', label: 'Forum', icon: '💬' },
         ]}
         activeTab="maps"
@@ -18,7 +18,7 @@ describe('GLTopBar', () => {
       />,
     );
 
-    expect(screen.getByRole('tab', { name: 'Cartes' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Le chemin' })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Forum' })).toBeInTheDocument();
     expect(screen.getByText('🗺️')).toHaveClass('gl-tab-icon');
     expect(screen.getByText('💬')).toHaveClass('gl-tab-icon');
@@ -27,7 +27,7 @@ describe('GLTopBar', () => {
   test('affiche la pastille version pour le staff admin', () => {
     render(
       <GLTopBar
-        tabs={[{ id: 'maps', label: 'Cartes', icon: '🗺️' }]}
+        tabs={[{ id: 'maps', label: 'Le chemin', icon: '🗺️' }]}
         activeTab="maps"
         onTabChange={() => {}}
         auth={{ displayName: 'MJ Test', userType: 'gl_admin' }}
@@ -44,7 +44,7 @@ describe('GLTopBar', () => {
   test('masque la pastille version pour les joueurs', () => {
     render(
       <GLTopBar
-        tabs={[{ id: 'maps', label: 'Cartes', icon: '🗺️' }]}
+        tabs={[{ id: 'maps', label: 'Le chemin', icon: '🗺️' }]}
         activeTab="maps"
         onTabChange={() => {}}
         auth={{ displayName: 'Joueur', userType: 'gl_player' }}

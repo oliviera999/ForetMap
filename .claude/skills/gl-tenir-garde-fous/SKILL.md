@@ -37,6 +37,33 @@ Ils priment sur toute autre règle. Source : `docs/GL_TENIR_A_DEUX_REGLES.md` §
     demande d'appareil (2 min) : elles échoient seules (M13).
 12. Au tableau (`surface = tableau`), le comportement existant ne change pas sans décision.
 
+## Les mots du voyage (règles § 1, garde-fou 13)
+
+À l'écran d'un élève **après la connexion** (décision I6 du 24/11/2026, « Mon sac » le même jour) :
+
+| Mot d'avant                                   | Mot d'après                                          |
+| --------------------------------------------- | ---------------------------------------------------- |
+| le plateau, comme lieu ou chapitre            | « le monde » (« ce monde », « le deuxième monde »)   |
+| le plateau, comme suite de cases              | « le chemin »                                        |
+| le plateau, comme dessin où dorment les pages | « le paysage »                                       |
+| la classe en jeu                              | « la caravane » (toute la classe, jamais une équipe) |
+| la classe dans un défi joué en vrai           | « les autres équipes »                               |
+| un joueur                                     | « une ou un membre de l'équipe »                     |
+| feuillet                                      | « page »                                             |
+| Le Seuil (nom d'écran)                        | « Mon sac » ; « ton sac » dans une phrase            |
+
+Restent : dé, case, tour, équipe, carte Job, carte Team Spirit, prof, séance. Jamais « partie »,
+« MJ », « maître du jeu », « statistiques ». Avant la connexion (connexion, lien de classe,
+données, vitrine des parents) et côté prof, rien ne change. Le code ne se renomme pas
+(`GL_SEUIL_TAB.id`, `GLSeuil*`, classes `gl-seuil*`, test-id).
+
+Test : `tests/content/gl-mots-du-voyage.test.js`. Il lit la liste explicite des sources du registre
+élève (`REGISTRE_ELEVE`), en extrait les chaînes **affichées** (commentaires, identifiants,
+classes, `bodyTeacher` écartés), l'aide par onglet (`title`, `body`) et les champs visibles des
+catalogues. Une exception se déclare dans `LISTE_BLANCHE` / `LISTE_BLANCHE_CATALOGUES` avec sa
+raison (écran du prof, jeu classique, vitrine, phrase à réécrire par Oliv) ; une exception qui ne
+sert plus fait échouer le test.
+
 ## Où vit la liste des mots interdits
 
 Source unique : `src/shared/glGardeFousCore.js` (miroir `lib/shared/`, `npm run sync:shared-cores`).

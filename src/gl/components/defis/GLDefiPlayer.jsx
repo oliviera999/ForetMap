@@ -216,7 +216,7 @@ function Reparer({ defi, vue, enregistrer }) {
 
       {defi.lecon ? (
         <section className="gl-trame-reparer__lecon" data-testid="gl-trame-lecon">
-          <h5>La leçon du plateau</h5>
+          <h5>La leçon de ce monde</h5>
           <p>{defi.lecon}</p>
           {!vue.leconLue ? (
             <GLButton

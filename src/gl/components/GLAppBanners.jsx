@@ -157,7 +157,7 @@ export function GLAppBanners({
 
       {narrationText ? (
         <div className="gl-narration-banner fade-in" role="status">
-          <strong>Narration du MJ :</strong> {narrationText}
+          <strong>Narration du prof :</strong> {narrationText}
         </div>
       ) : null}
 
@@ -175,7 +175,7 @@ export function GLAppBanners({
 
       {spellRejectedText ? (
         <FixedToast className="fm-toast--turn gl-spell-rejected-toast">
-          Sortilège refusé par le MJ : <strong>{spellRejectedText}</strong>.
+          Sortilège refusé par le prof : <strong>{spellRejectedText}</strong>.
         </FixedToast>
       ) : null}
     </>

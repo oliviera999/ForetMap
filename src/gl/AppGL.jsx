@@ -88,6 +88,9 @@ import {
   isGlDemoRequested,
   readGlDemoModeFromUrl,
 } from './utils/glDemoMode.js';
+
+/** Drapeau de session du navigateur : la mémoire des visites de la vitrine est déjà remise à zéro. */
+const GL_DEMO_TOUR_SESSION_STORAGE_KEY = 'gl_discovery_demo_session_v1';
 const GLParentsDemoView = lazy(() =>
   import('./components/parents/GLParentsDemoView.jsx').then((m) => ({
     default: m.GLParentsDemoView,
@@ -233,8 +236,14 @@ export function AppGL() {
     apiGL('/api/gl/auth/guest', 'POST')
       .then((data) => {
         if (cancelled || !data?.authToken || !data?.auth) return;
+        // Mémoire des visites de la vitrine : remise à zéro une fois par session du navigateur
+        // (décision I5) — un rechargement ne rejoue pas les visites déjà vues, un nouveau
+        // visiteur (nouvel onglet privé, navigateur rouvert) les retrouve toutes.
         try {
-          localStorage.removeItem(GL_DEMO_TOUR_SEEN_STORAGE_KEY);
+          if (!sessionStorage.getItem(GL_DEMO_TOUR_SESSION_STORAGE_KEY)) {
+            localStorage.removeItem(GL_DEMO_TOUR_SEEN_STORAGE_KEY);
+            sessionStorage.setItem(GL_DEMO_TOUR_SESSION_STORAGE_KEY, '1');
+          }
         } catch (_) {
           /* stockage indisponible : la visite jouera sans mémoire */
         }
@@ -749,7 +758,7 @@ export function AppGL() {
     if (narrationToast) {
       notifications.push({
         category: 'narration',
-        title: 'Narration du MJ',
+        title: 'Narration du prof',
         body: narrationToast.text,
         ts: narrationToast.ts,
       });
@@ -983,7 +992,7 @@ export function AppGL() {
           <section className="gl-panel">
             <h3>Rejoindre une équipe</h3>
             <p className="gl-hint" style={{ marginTop: 0 }}>
-              Sélectionnez une équipe sur la carte, puis confirmez l’affectation joueur.
+              Sélectionnez une équipe sur la carte, puis confirmez l’affectation.
             </p>
             <GLButton type="button" onClick={joinSelectedTeam}>
               Rejoindre l’équipe sélectionnée
@@ -1012,6 +1021,7 @@ export function AppGL() {
             isModuleEnabled(modules, 'helpEnabled')
           }
           storageKey={guestDemoProfile ? GL_DEMO_TOUR_SEEN_STORAGE_KEY : undefined}
+          paused={tourOuvertPourMoi || ecranEquipePleinEcran}
         >
           <div
             className={`gl-app${compactNav ? ' gl-app--has-bottom-nav' : ''}${isGuest ? ' gl-app--discovery' : ''}${kioskMode ? ' gl-app--kiosque' : ''}${ecranEquipePleinEcran ? ' gl-app--ecran-equipe' : ''}`}
@@ -1105,7 +1115,7 @@ export function AppGL() {
               spellRejectedText={spellRejectedToast?.spellName || null}
               tourOuvertLabel={
                 tourOuvertPourMoi && tab !== 'maps'
-                  ? 'Ton équipe joue en ce moment : rejoins-la sur le plateau.'
+                  ? 'Ton équipe joue en ce moment : rejoins-la sur le chemin.'
                   : null
               }
               onGoToTour={() => navigateTab('maps')}
@@ -1317,7 +1327,7 @@ export function AppGL() {
                 onClose={() => setShowPlayerStats(false)}
                 overlayClassName="fm-modal-overlay gl-stats-modal-overlay"
                 dialogClassName="fm-modal-panel gl-stats-modal-panel animate-pop fm-modal-panel--scroll-body"
-                ariaLabel="Mes statistiques"
+                ariaLabel="Ma bourse et mes progrès"
               >
                 <GLStatsView
                   gemmesSeules={monnaieUnique}

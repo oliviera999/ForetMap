@@ -7,9 +7,9 @@ export const IMPORT_TYPE_META = {
   species: { label: 'Fiche biodiversité', tab: 'biodiversite', icon: '🦋' },
   ecosystem: { label: 'Écosystème', tab: 'ecosystemes', icon: '🌍' },
   glossary: { label: 'Définition', tab: 'glossary', icon: '📖' },
-  lore_glossary: { label: 'Lexique lore', tab: 'lore-glossary', icon: '✨' },
+  lore_glossary: { label: 'Le lexique du voyage', tab: 'lore-glossary', icon: '✨' },
   tutorial: { label: 'Tutoriel', tab: 'tutorials', icon: '🎓' },
-  feuillet: { label: 'Feuillet de Sélène', tab: 'selene-carnet', icon: '📜' },
+  feuillet: { label: 'Page de Sélène', tab: 'selene-carnet', icon: '📜' },
   content_page: { label: 'Page du monde', tab: null, icon: '📄' },
 };
 

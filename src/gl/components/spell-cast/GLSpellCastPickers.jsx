@@ -2,7 +2,7 @@ import { GLButton } from '../ui/GLButton.jsx';
 import { glSpellCasterKindBadge, GL_TEAM_TYPE_LABELS } from '../../utils/glSpellFieldLabels.js';
 import { FENETRE_LABELS, limiteLabel } from './GLSpellCastEffectParams.jsx';
 
-const PEUPLE_LABELS = { gnome: 'Gnomes', unicorn: 'Licornes', pacte: 'Pacte', classe: 'Classe' };
+const PEUPLE_LABELS = { gnome: 'Gnomes', unicorn: 'Licornes', pacte: 'Pacte', classe: 'Caravane' };
 
 /**
  * Corps de l'étape « spell » : grille de sortilèges du chapitre.
@@ -93,8 +93,8 @@ export function GLSpellCastTeamPicker({
       {teams.length === 0 ? (
         <p className="gl-hint">
           {casterBadge
-            ? 'Aucune équipe du peuple requis n’est disponible pour vous dans cette partie.'
-            : 'Aucune équipe disponible pour vous dans cette partie.'}
+            ? 'Aucune équipe du peuple requis n’est disponible pour vous dans cette séance.'
+            : 'Aucune équipe disponible pour vous dans cette séance.'}
         </p>
       ) : (
         <div className="gl-spell-cast-teams">

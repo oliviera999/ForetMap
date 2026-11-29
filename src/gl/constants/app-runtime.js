@@ -7,7 +7,7 @@ export const GL_MOBILE_PRIMARY_TAB_IDS = ['seuil', 'maps', 'nature'];
  * « Le Seuil » : accueil du joueur — niveau du voyageur, expédition en cours, grimoire
  * personnel (module `voyageurEnabled`, `routes/gl/voyageur.js`).
  */
-export const GL_SEUIL_TAB = { id: 'seuil', label: 'Le Seuil', icon: '🌗' };
+export const GL_SEUIL_TAB = { id: 'seuil', label: 'Mon sac', icon: '🌗' };
 
 /** Sous-onglets regroupés dans « La nature ». */
 export const GL_NATURE_SUB_TABS = [
@@ -23,19 +23,19 @@ export const GL_NATURE_TAB = { id: 'nature', label: 'La nature', icon: '🌳' };
 /** Sous-onglets regroupés dans « L'aventure » (`module` = clé `modules.*` requise). */
 export const GL_ADVENTURE_SUB_TABS = [
   { id: 'history', label: 'Histoire', icon: '📜', module: 'journalEnabled' },
-  { id: 'selene-carnet', label: 'Carnet Sélène', icon: '📒', module: 'loreCarnetEnabled' },
+  { id: 'selene-carnet', label: 'Mes pages', icon: '📒', module: 'loreCarnetEnabled' },
   { id: 'spells', label: 'Sortilèges', icon: '✨' },
 ];
 
 export const GL_ADVENTURE_SUB_TAB_IDS = GL_ADVENTURE_SUB_TABS.map((tab) => tab.id);
 
-export const GL_ADVENTURE_TAB = { id: 'adventure', label: "L'aventure", icon: '🗡️' };
+export const GL_ADVENTURE_TAB = { id: 'adventure', label: "L'aventure", icon: '📜' };
 
 /** Sous-onglets regroupés dans « Le monde G&L » (`module` = clé `modules.*` requise). */
 export const GL_MONDE_SUB_TABS = [
   { id: 'world', label: 'Introduction', icon: '🌍' },
   { id: 'rules', label: 'Règles du jeu', icon: '📖' },
-  { id: 'lore-glossary', label: 'Lexique lore', icon: '📜', module: 'loreGlossaryEnabled' },
+  { id: 'lore-glossary', label: 'Le lexique du voyage', icon: '📜', module: 'loreGlossaryEnabled' },
   { id: 'tutorials', label: 'Tutoriels', icon: '🎓', module: 'tutorialsEnabled' },
 ];
 
@@ -47,12 +47,12 @@ export const GL_MONDE_TAB = { id: 'monde-gl', label: 'Le monde G&L', icon: '🌍
 export const GL_JOUEURS_SUB_TABS = [
   { id: 'forum', label: 'Forum', icon: '💬', module: 'forumEnabled' },
   { id: 'market', label: 'Marché', icon: '🤝', module: 'marketEnabled', requiresVitality: true },
-  { id: 'stats', label: 'Statistiques', icon: '📊' },
+  { id: 'stats', label: 'Ma bourse et mes progrès', icon: '📊' },
 ];
 
 export const GL_JOUEURS_SUB_TAB_IDS = GL_JOUEURS_SUB_TABS.map((tab) => tab.id);
 
-export const GL_JOUEURS_TAB = { id: 'joueurs', label: 'Les joueurs', icon: '👥' };
+export const GL_JOUEURS_TAB = { id: 'joueurs', label: 'La caravane', icon: '👥' };
 
 /** Onglet plateau démo — visible uniquement en Mode Découverte. */
 export const GL_DISCOVERY_TAB = { id: 'discovery', label: 'Découverte', icon: '🧭' };
@@ -72,7 +72,7 @@ export const GL_GUEST_PROFILE_TAB_IDS = Object.freeze({
 
 export const GL_PLAYER_TABS = [
   GL_SEUIL_TAB,
-  { id: 'maps', label: 'Cartes', icon: '🗺️' },
+  { id: 'maps', label: 'Le chemin', icon: '🗺️' },
   GL_NATURE_TAB,
   GL_ADVENTURE_TAB,
   GL_MONDE_TAB,

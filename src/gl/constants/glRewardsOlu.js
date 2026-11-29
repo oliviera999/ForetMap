@@ -10,7 +10,7 @@
  */
 export const GL_REWARDS_OLU_POOLS = Object.freeze({
   chasse: Object.freeze([
-    'Une page de plus qui sort de son sommeil. Le plateau a beau être grand, vous le connaissez mieux que moi.',
+    'Une page de plus qui sort de son sommeil. Ce monde a beau être grand, vous le connaissez mieux que moi.',
     'Fouiller, c’est écouter le sol. Vous commencez à l’entendre.',
     'J’ai compté vos fouilles sur mes doigts. J’ai manqué de doigts.',
   ]),
@@ -27,7 +27,7 @@ export const GL_REWARDS_OLU_POOLS = Object.freeze({
   cooperation: Object.freeze([
     'Un don, un sort pour les autres, une page réparée : la Trame tient parce que vous la tenez ensemble.',
     'Tendre la main, c’est plus rare que trouver une page. Je note les deux.',
-    'Les gnomes réparent, les licornes éclairent, et toi tu aides. Le royaume s’en souvient.',
+    'Les gnomes réparent, les licornes éclairent, et toi tu aides. Le monde s’en souvient.',
   ]),
   nature: Object.freeze([
     'Une fiche étudiée jusqu’au bout : les espèces aiment qu’on les nomme bien.',

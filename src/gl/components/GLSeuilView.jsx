@@ -26,7 +26,7 @@ const REGARD_META = {
 };
 
 const EXPEDITION_STATUS = {
-  live: 'Séance en cours : ton expédition est sur le plateau.',
+  live: 'Séance en cours : ton expédition est sur le chemin.',
   paused: 'Ton expédition campe entre deux séances. Ce que tu apprends ici te fait grandir.',
   draft: 'Ton expédition se prépare : la séance n’a pas encore commencé.',
   ended: 'Expédition terminée. La prochaine traversée se prépare.',
@@ -73,7 +73,7 @@ export function buildSeuilSuggestions(data, modules) {
     {
       id: 'carnet',
       icon: '📒',
-      label: 'Relis ton Carnet de Sélène',
+      label: 'Relis tes pages',
       tab: 'selene-carnet',
       module: 'loreCarnetEnabled',
     },
@@ -87,7 +87,7 @@ export function buildSeuilSuggestions(data, modules) {
     {
       id: 'lore',
       icon: '📜',
-      label: 'Découvre un mot du lexique lore',
+      label: 'Découvre un mot du lexique du voyage',
       tab: 'lore-glossary',
       module: 'loreGlossaryEnabled',
     },
@@ -111,7 +111,7 @@ export function buildSeuilSuggestions(data, modules) {
     out.push({
       id: 'board',
       icon: '🗺️',
-      label: 'Rejoins ton expédition sur le plateau',
+      label: 'Rejoins ton expédition sur le chemin',
       tab: 'maps',
     });
   }
@@ -352,7 +352,7 @@ export function GLSeuilView({ onNavigateTab, modules }) {
   if (loading && !data) {
     return (
       <div className="gl-seuil" role="status" aria-busy="true">
-        <p className="gl-seuil__loading">Le Seuil s’ouvre…</p>
+        <p className="gl-seuil__loading">Ton sac s’ouvre…</p>
       </div>
     );
   }
@@ -362,7 +362,7 @@ export function GLSeuilView({ onNavigateTab, modules }) {
       <div className="gl-seuil">
         <p className="gl-seuil__notice" role={errorStatus === 403 ? 'status' : 'alert'}>
           {errorStatus === 403
-            ? 'Le Seuil est l’accueil des joueurs : il montre le niveau et l’expédition d’un élève.'
+            ? 'Mon sac est l’espace personnel de l’élève : il montre son niveau et son expédition.'
             : error}
         </p>
       </div>
@@ -380,7 +380,7 @@ export function GLSeuilView({ onNavigateTab, modules }) {
     <div className="gl-seuil fade-in">
       <header className="gl-seuil__header">
         <div>
-          <h2>Le Seuil</h2>
+          <h2>Mon sac</h2>
           <p>Ton voyage avance à ton rythme, même entre deux séances.</p>
         </div>
         {soundsAllowed ? (
@@ -419,7 +419,7 @@ export function GLSeuilView({ onNavigateTab, modules }) {
           aria-labelledby="gl-seuil-moi"
           data-gl-tour="seuil-moi"
         >
-          <h3 id="gl-seuil-moi">Moi, voyageur</h3>
+          <h3 id="gl-seuil-moi">Moi, en voyage</h3>
           <div className="gl-seuil-face__identity">
             <LevelRing data={data} />
             <div>
@@ -482,7 +482,7 @@ export function GLSeuilView({ onNavigateTab, modules }) {
                 ) : null}
                 {exp.gameStatus === 'live' ? (
                   <GLButton type="button" variant="primary" onClick={() => onNavigateTab?.('maps')}>
-                    Rejoindre le plateau
+                    Rejoindre le chemin
                   </GLButton>
                 ) : null}
                 {/* Au camp (M8) : ce qui change au chapitre suivant — ton peuple, tes sorts, le plateau. */}

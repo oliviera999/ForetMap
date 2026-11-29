@@ -54,7 +54,7 @@ describe('GLMondeView', () => {
       />,
     );
 
-    expect(screen.queryByRole('tab', { name: /Lexique lore/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: /Le lexique du voyage/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('tab', { name: /Tutoriels/ })).not.toBeInTheDocument();
     expect(screen.getByRole('tab', { name: /Introduction/ })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: /Règles du jeu/ })).toBeInTheDocument();

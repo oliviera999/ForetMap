@@ -614,11 +614,11 @@ function ProjectionLumiere({ total, palier }) {
   const valeur = Math.max(0, Math.min(max, Number(total) || 0));
   return (
     <div className="gl-projection__lumiere" data-testid="gl-projection-lumiere">
-      <span className="gl-projection__lumiere-titre">Lumière de la classe</span>
+      <span className="gl-projection__lumiere-titre">Lumière de la caravane</span>
       <span className="gl-projection__lumiere-compte">
         {total} / {palier}
       </span>
-      <progress max={max} value={valeur} aria-label="Lumière de la classe" />
+      <progress max={max} value={valeur} aria-label="Lumière de la caravane" />
     </div>
   );
 }
@@ -632,7 +632,7 @@ function ProjectionCarnet({ carnet }) {
   return (
     <section className="gl-projection__chasse" data-testid="gl-projection-carnet">
       <h2>
-        Carnet de la classe · {carnet.tenues}/{carnet.total} pages tenues
+        Carnet de la caravane · {carnet.tenues}/{carnet.total} pages tenues
       </h2>
       <ol className="gl-projection__carnet">
         {(carnet.pages || []).map((p, i) => (
