@@ -95,6 +95,7 @@ Pièges constatés : un arbre de travail n'a pas de `.env` (lancer par `node -r 
 | 29/11 14 h 15 | `ecrans-2` | `fc3f355` | fumée vert | aucune migration ; `npm test` 6 rouges hors G&L ; e2e `gl-tenir-tablettes` passé à la relance |
 | 29/11 14 h 40 | `ecrans-3` | `1af6676` | fumée vert | aucune migration ; aucun fichier serveur ; `npm test` 8 rouges hors lot (`api.test` instable sous charge, `remote-media`, `mcp-api-bridge`) ; vérificateur lancé (trois fusions depuis le dernier) |
 | 29/11 14 h 55 | `moteur-2` | `eb223ef` | seuils vert (ensemble-unifie identique au départ ; multi-appareils varie) | migration `393_gl_regles_roles_echanges.sql` (> 392) ; empreinte de schéma régénérée ; `npm test` 6 rouges connus (`api.test` ×3, `remote-media` ×3) ; `check:bundle` à 509,9 Ko pour 510 (marge mince) |
+| 29/11 15 h 10 | vérificateur 2 | `548fcc3` | vert | `npm test` : seuls les 4 `remote-media` connus ; `test:ui` 6 915, `test:content` 0 échec, build OK, miroirs CJS à jour ; banc 15/15 sans violation. Vérificateur 3 lancé sur `0361818` (après moteur-2) |
 
 ## Prod au lancement
 
@@ -199,3 +200,7 @@ Lu le 29/11 à 11 h 45 (Casablanca), connecteur `foretmap`, lecture seule.
   `cartes_nommees` au nom trompeur). Capture `appareils-etat-perime.png` à refaire (e2e `gl-tenir-tablettes`).
 
 ### Alertes de banc et lots bloqués
+
+- Hors chantier : le banc relève « corbeau » (feuillet « Comment faire taire un corbeau… ») et une fois « ennemi » dans
+  la copie du contenu de prod `data/gl/sim/contenu-prod-2026-11-07.json` : « corbeau » touche la règle « oiseau jamais
+  nommé », à revoir côté contenu en prod.
