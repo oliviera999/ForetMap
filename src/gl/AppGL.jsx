@@ -749,7 +749,7 @@ export function AppGL() {
     if (narrationToast) {
       notifications.push({
         category: 'narration',
-        title: 'Narration du MJ',
+        title: 'Narration du prof',
         body: narrationToast.text,
         ts: narrationToast.ts,
       });
@@ -983,7 +983,7 @@ export function AppGL() {
           <section className="gl-panel">
             <h3>Rejoindre une équipe</h3>
             <p className="gl-hint" style={{ marginTop: 0 }}>
-              Sélectionnez une équipe sur la carte, puis confirmez l’affectation joueur.
+              Sélectionnez une équipe sur la carte, puis confirmez l’affectation.
             </p>
             <GLButton type="button" onClick={joinSelectedTeam}>
               Rejoindre l’équipe sélectionnée
@@ -1105,7 +1105,7 @@ export function AppGL() {
               spellRejectedText={spellRejectedToast?.spellName || null}
               tourOuvertLabel={
                 tourOuvertPourMoi && tab !== 'maps'
-                  ? 'Ton équipe joue en ce moment : rejoins-la sur le plateau.'
+                  ? 'Ton équipe joue en ce moment : rejoins-la sur le chemin.'
                   : null
               }
               onGoToTour={() => navigateTab('maps')}
@@ -1317,7 +1317,7 @@ export function AppGL() {
                 onClose={() => setShowPlayerStats(false)}
                 overlayClassName="fm-modal-overlay gl-stats-modal-overlay"
                 dialogClassName="fm-modal-panel gl-stats-modal-panel animate-pop fm-modal-panel--scroll-body"
-                ariaLabel="Mes statistiques"
+                ariaLabel="Ma bourse et mes progrès"
               >
                 <GLStatsView
                   gemmesSeules={monnaieUnique}

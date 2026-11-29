@@ -83,7 +83,7 @@ describe('GLLearnAndImport', () => {
       />,
     );
     await userEvent.click(screen.getByRole('button', { name: /Marquer comme appris/i }));
-    expect(screen.getByRole('dialog', { name: /Feuillet : Ours polaire/i })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: /Page : Ours polaire/i })).toBeInTheDocument();
     expect(screen.getByText('Texte du feuillet révélé.')).toBeInTheDocument();
   });
 

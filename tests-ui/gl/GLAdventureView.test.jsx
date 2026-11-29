@@ -63,7 +63,7 @@ describe('GLAdventureView', () => {
     );
 
     expect(screen.queryByRole('tab', { name: /Histoire/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole('tab', { name: /Carnet Sélène/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: /Mes pages/ })).not.toBeInTheDocument();
     expect(screen.getByRole('tab', { name: /Sortilèges/ })).toBeInTheDocument();
   });
 });

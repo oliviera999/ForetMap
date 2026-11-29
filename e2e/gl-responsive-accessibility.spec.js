@@ -36,7 +36,7 @@ test.describe('GL responsive & accessibilité', () => {
     await page.goto('/');
     await expect(page.locator('body')).toBeVisible();
 
-    const identifier = page.getByLabel(/Identifiant/);
+    const identifier = page.getByLabel(/Ton pseudo/);
     const password = page.getByLabel('Mot de passe');
     await expect(identifier).toBeVisible();
     await expect(password).toBeVisible();
@@ -57,12 +57,12 @@ test.describe('GL responsive & accessibilité', () => {
     // (dont « Le monde G&L ») passe dans « Plus ».
     await expect(page.locator('.gl-bottom-nav')).toBeVisible();
     await expect(page.getByRole('tab', { name: 'Le Seuil' })).toBeVisible();
-    await expect(page.getByRole('tab', { name: 'Cartes' })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Le chemin' })).toBeVisible();
     await expect(page.getByRole('tab', { name: 'La nature' })).toBeVisible();
     await expect(page.getByRole('button', { name: /Plus d'onglets/ })).toBeVisible();
 
-    await page.getByRole('tab', { name: 'Cartes' }).click();
-    await expect(page.getByRole('tab', { name: 'Cartes' })).toHaveAttribute(
+    await page.getByRole('tab', { name: 'Le chemin' }).click();
+    await expect(page.getByRole('tab', { name: 'Le chemin' })).toHaveAttribute(
       'aria-selected',
       'true',
     );
@@ -82,7 +82,7 @@ test.describe('GL responsive & accessibilité', () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await seedGlPlayerSession(page, seeded);
 
-    const mapsTab = page.getByRole('tab', { name: 'Cartes' });
+    const mapsTab = page.getByRole('tab', { name: 'Le chemin' });
     await expect(mapsTab).toHaveAttribute('aria-selected', 'true');
     await expect(mapsTab).toHaveAttribute('aria-controls', 'gl-tabpanel-maps');
 

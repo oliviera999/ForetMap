@@ -53,7 +53,7 @@ export function GLFeuilletDiscoveryPopover({
       <div
         className={`gl-feui-discovery ${modeClass}${effPct >= 100 ? ' is-effaced' : ''}`}
         role="dialog"
-        aria-label={feuillet?.titre ? `Feuillet : ${feuillet.titre}` : 'Feuillet découvert'}
+        aria-label={feuillet?.titre ? `Page : ${feuillet.titre}` : 'Page découverte'}
         aria-modal="true"
         onClick={(event) => event.stopPropagation()}
       >
@@ -61,7 +61,7 @@ export function GLFeuilletDiscoveryPopover({
           <p className="gl-feui-discovery__eyebrow">
             {zone?.label ? `Zone · ${zone.label}` : 'Carnet de Sélène'}
           </p>
-          <h3>{feuillet?.titre || 'Feuillet'}</h3>
+          <h3>{feuillet?.titre || 'Page'}</h3>
           {feuillet?.incipit ? (
             <p className="gl-feui-discovery__incipit">{feuillet.incipit}</p>
           ) : null}
@@ -76,7 +76,7 @@ export function GLFeuilletDiscoveryPopover({
         </header>
 
         {error ? <p className="gl-error">{error}</p> : null}
-        {loading ? <p className="gl-hint">Ouverture du feuillet…</p> : null}
+        {loading ? <p className="gl-hint">Ouverture de la page…</p> : null}
 
         {!loading && hasBody ? (
           <div

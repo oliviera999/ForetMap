@@ -78,7 +78,7 @@ export const GL_HUB_STEPS = Object.freeze({
   }),
   monde: Object.freeze({
     key: 'hub-monde',
-    title: 'Le monde, pas la partie',
+    title: 'Le monde, pas la séance',
     body: 'Tu es dans « Le monde G&L » : l’introduction, les règles, le lexique du récit et les tutoriels. C’est ce qu’on lit au calme, en dehors d’une séance.',
     bodyTeacher:
       'Les pages de référence, hors partie. Elles s’éditent depuis Contenus si vous en avez les droits.',
@@ -89,7 +89,7 @@ export const GL_HUB_STEPS = Object.freeze({
   joueurs: Object.freeze({
     key: 'hub-joueurs',
     title: 'Ce qui se passe entre vous',
-    body: 'Tu es dans « Les joueurs » : le forum, le marché et les statistiques. Rien d’obligatoire ici — mais c’est là qu’une équipe s’organise.',
+    body: 'Tu es dans « La caravane » : le forum, le marché, ta bourse et tes progrès. Rien d’obligatoire ici — mais c’est là qu’une équipe s’organise.',
     bodyTeacher:
       'Forum, marché et statistiques. De quoi voir comment la classe s’organise pendant la séance.',
     target: '[data-gl-tour="subnav-joueurs"]',
@@ -165,7 +165,7 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
       {
         key: 'intro',
         title: 'Ton point de départ',
-        body: 'Ici, c’est chez toi. Tout ce que tu apprends dans le jeu te fait grandir, même quand la classe ne joue pas.',
+        body: 'Ici, c’est chez toi. Tout ce que tu apprends dans le jeu te fait grandir, même quand la caravane ne joue pas.',
         bodyTeacher:
           'L’accueil de chaque élève : son niveau, son équipe et ses sortilèges personnels. Rien n’y attend votre validation.',
         target: null,
@@ -365,13 +365,13 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
     ],
   },
   'selene-carnet': {
-    title: 'Le Carnet de Sélène',
+    title: 'Mes pages',
     steps: [
       GL_HUB_STEPS.adventure,
       {
         key: 'intro',
         title: 'Le carnet',
-        body: 'Les feuillets que ton équipe a retrouvés s’empilent ici. Tu peux les rouvrir tranquillement, une fois la séance passée.',
+        body: 'Les pages que ton équipe a retrouvées s’empilent ici. Tu peux les rouvrir tranquillement, une fois la séance passée.',
         bodyTeacher:
           'Les feuillets de l’équipe affichée. La distribution, elle, se règle dans Contenus.',
         target: null,
@@ -434,7 +434,7 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
     ],
   },
   'lore-glossary': {
-    title: 'Le lexique du récit',
+    title: 'Le lexique du voyage',
     steps: [
       GL_HUB_STEPS.monde,
       {
@@ -477,7 +477,7 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
       {
         key: 'fils',
         title: 'Poser, partager, s’organiser',
-        body: 'Une question, une trouvaille, un plan d’équipe. Ce que tu écris est lu par la classe — et par le MJ.',
+        body: 'Une question, une trouvaille, un plan d’équipe. Ce que tu écris est lu par la caravane — et par le prof.',
         bodyTeacher: 'Les échanges de la classe, lisibles par vous, et conservés après la séance.',
         target: '[data-gl-tour="forum-threads"]',
         placement: 'top',
@@ -504,13 +504,13 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
     ],
   },
   stats: {
-    title: 'Les statistiques',
+    title: 'Ma bourse et mes progrès',
     steps: [
       GL_HUB_STEPS.joueurs,
       {
         key: 'intro',
         title: 'Où tu en es',
-        body: 'Contenus appris, feuillets retrouvés, points. Un chiffre bas n’est pas un jugement — c’est ce qu’il te reste à explorer.',
+        body: 'Contenus appris, pages retrouvées, points. Un chiffre bas n’est pas un jugement — c’est ce qu’il te reste à explorer.',
         bodyTeacher:
           'La progression individuelle et de classe. Utile en fin de séance pour un bilan rapide.',
         target: null,
@@ -524,7 +524,7 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
   // — Journaux et console ————————————————————————————————————————————————
 
   journal: {
-    title: 'Le journal de partie',
+    title: 'Le journal de séance',
     steps: [
       {
         key: 'fil',

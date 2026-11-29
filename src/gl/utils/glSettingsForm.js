@@ -250,7 +250,7 @@ export const MODULE_TOGGLES = [
   {
     key: 'modules.voyageur_enabled',
     label: 'Le Seuil (niveau du voyageur)',
-    hint: 'Onglet d’accueil des joueurs : niveau à deux regards (proche / loin), expédition en cours et grimoire personnel (sortilèges lançables hors séance). Éteint, les joueurs arrivent sur Cartes.',
+    hint: 'Onglet d’accueil des joueurs : niveau à deux regards (proche / loin), expédition en cours et grimoire personnel (sortilèges lançables hors séance). Éteint, les joueurs arrivent sur Le chemin.',
   },
   {
     key: 'modules.voyageur_sounds_enabled',

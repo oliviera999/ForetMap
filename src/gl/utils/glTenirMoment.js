@@ -70,11 +70,11 @@ export const TEXTES_DU_MOMENT = Object.freeze({
   jet_attente: 'Jet saisi : le prof valide.',
   joue: 'Votre tour est joué. Regardez les autres équipes.',
   /** Phase de jeu, rien d'ouvert, mais le tour de l'équipe n'est pas fini (fouille à venir…). */
-  patience: 'Pour l’instant, regardez le plateau.',
+  patience: 'Pour l’instant, regardez le chemin.',
   /** Surface « tableau » : le prof porte les gestes, l'écran de l'élève regarde. */
   tableau: 'Le tour se joue au tableau.',
   /** L'équipe a une sonde à jouer : le plateau attend son toucher. */
-  sonde: 'Sondez le plateau : touchez un dessin.',
+  sonde: 'Sondez le paysage : touchez un dessin.',
   souffle: 'Le voile avance.',
   camp: 'Vous êtes au camp : le chapitre est terminé.',
   clos: 'Le tour est terminé.',

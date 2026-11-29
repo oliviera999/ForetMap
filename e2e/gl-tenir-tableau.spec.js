@@ -333,7 +333,7 @@ test.describe('GL — lot ecrans-4 : au tableau, un seul écran d’équipe', ()
 
     // 3. Sonder : le plateau du bloc attend le toucher.
     await expect(bloc.getByTestId('gl-tenir-moment-sonde')).toContainText(
-      'Sondez le plateau : touchez un dessin.',
+      'Sondez le paysage : touchez un dessin.',
     );
     await expect(plateau).toHaveClass(/is-fouille/);
     await page.waitForTimeout(1_500);

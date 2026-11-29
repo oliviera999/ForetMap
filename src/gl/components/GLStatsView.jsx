@@ -55,7 +55,7 @@ const VITALITY_HISTORY_HINT =
 
 // « Tenir à deux » : même cumul, dit avec les mots de la classe (le prof, pas « MJ »).
 const GEMMES_HISTORY_HINT =
-  'Cumul sur toute ta vie en classe (gestes du prof, sorts lancés, échanges du Marché terminés). Ce n’est pas seulement la partie en cours.';
+  'Cumul sur toute ta vie dans la caravane (gestes du prof, sorts lancés, échanges du Marché terminés). Ce n’est pas seulement la séance en cours.';
 
 function VitalityStatsGrid({ stats, highlightPossessed = false, gemmesSeules = false }) {
   if (!stats || (stats.hearts == null && stats.gems == null)) return null;
@@ -72,7 +72,7 @@ function VitalityStatsGrid({ stats, highlightPossessed = false, gemmesSeules = f
             animateCount
             label="Gemmes dans ta bourse"
             highlight={highlightPossessed}
-            title="Solde actuel sur ton compte joueur"
+            title="Solde actuel sur ton compte"
           />
           <GlStatCard
             icon="⬆️"
@@ -101,7 +101,7 @@ function VitalityStatsGrid({ stats, highlightPossessed = false, gemmesSeules = f
           animateCount
           label="Cœurs possédés"
           highlight={highlightPossessed}
-          title="Solde actuel sur ton compte joueur"
+          title="Solde actuel sur ton compte"
         />
         <GlStatCard
           icon="💎"
@@ -109,7 +109,7 @@ function VitalityStatsGrid({ stats, highlightPossessed = false, gemmesSeules = f
           animateCount
           label="Gemmes possédées"
           highlight={highlightPossessed}
-          title="Solde actuel sur ton compte joueur"
+          title="Solde actuel sur ton compte"
         />
         <GlStatCard
           icon="⬆️"
@@ -318,7 +318,7 @@ export function GLStatsView({
   if (loading && !data) {
     return (
       <div className="gl-stats-view gl-stats-view--loading">
-        <p className="gl-hint">Chargement des statistiques…</p>
+        <p className="gl-hint">Chargement…</p>
       </div>
     );
   }
@@ -341,7 +341,7 @@ export function GLStatsView({
     return (
       <div className={`gl-stats-view fade-in ${compact ? 'gl-stats-view--compact' : ''}`}>
         <div className="gl-stats-head">
-          <h2 className="gl-stats-title">📊 Mes statistiques</h2>
+          <h2 className="gl-stats-title">Ma bourse et mes progrès</h2>
           {onClose ? (
             <GLButton type="button" variant="secondary" onClick={onClose}>
               Fermer
@@ -349,7 +349,7 @@ export function GLStatsView({
           ) : null}
         </div>
         <p className="gl-hint">
-          Bilan sur toute ta vie dans la classe
+          Bilan sur toute ta vie dans la caravane
           {data?.pseudo ? ` — ${data.pseudo}` : ''}.
         </p>
         {!vitalityOn ? (

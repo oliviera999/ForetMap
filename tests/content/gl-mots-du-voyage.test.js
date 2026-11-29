@@ -1,0 +1,602 @@
+'use strict';
+
+/**
+ * Gnomes & Licornes — les mots du voyage à l'écran d'un élève (décision I6 de l'addendum 2,
+ * 24/11/2026, option A ; chantier « décisions », lot ecrans-6).
+ *
+ * Après le miroir (la connexion), un élève lit « le monde », « le chemin », « le paysage » et
+ * « la caravane » (toute la classe, jamais une équipe) : jamais « plateau », « classe »,
+ * « joueur », « MJ », « maître du jeu », « feuillet », « statistiques ». Avant le miroir
+ * (connexion, lien de classe, données, vitrine des parents), rien ne change : ces écrans ne sont
+ * pas dans la liste ci-dessous.
+ *
+ * ## Méthode
+ *
+ * Le test ne cherche pas dans le texte brut des sources : il **extrait les chaînes affichées**.
+ * Un petit lecteur parcourt chaque source caractère par caractère, saute les commentaires (`//`,
+ * blocs, commentaires JSX), relève les littéraux (`'…'`, `"…"`, gabarits `` `…` `` sans leurs
+ * `${…}`) et le texte JSX (entre la fin d'une balise et `<` ou `{`). Ne sont pas des chaînes
+ * affichées, et sont écartés :
+ * - un littéral sans espace écrit comme un identifiant (`'feuillet'`, `'gl-seuil__titre'`,
+ *   `'selene-carnet'`) ;
+ * - la valeur d'un attribut ou d'une clé qui ne s'affiche pas (`className`, `data-testid`,
+ *   `key`, `id`, `bodyTeacher`…, liste `CLES_MUETTES`) ;
+ * - un chemin d'import, et un littéral comparé (`=== 'x'`, `case 'x'`).
+ *
+ * Pour le JSON d'aide, seuls `title` et `body` comptent (`bodyMj` est lu par le prof) ; pour les
+ * catalogues de `data/gl/tenir/`, les champs visibles listés dans `CHAMPS_CATALOGUE`.
+ *
+ * Une exception se déclare dans `LISTE_BLANCHE` (fichier, début de la chaîne, raison). Une
+ * exception qui ne correspond plus à rien fait échouer le test : on la retire.
+ */
+
+const fs = require('node:fs');
+const path = require('node:path');
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+
+const ROOT = path.join(__dirname, '..', '..');
+
+/** Les mots refusés à l'écran d'un élève, avec le mot du voyage à employer. */
+const MOTS_REFUSES = [
+  { re: /\bplateaux?\b/iu, conseil: '« le monde », « le chemin » ou « le paysage »' },
+  { re: /\bclasses?\b/iu, conseil: '« la caravane » (toute la classe) ou « les autres équipes »' },
+  { re: /\bjoueu(?:r|rs|se|ses)\b/iu, conseil: '« une ou un membre de l’équipe »' },
+  { re: /\bMJ\b/u, conseil: '« le prof »' },
+  { re: /ma[iî]tre du jeu/iu, conseil: '« le prof »' },
+  { re: /feuillet/iu, conseil: '« page »' },
+  { re: /statistique/iu, conseil: '« Ma bourse et mes progrès »' },
+];
+
+/**
+ * Registre élève : les sources dont les chaînes s'affichent à un élève après la connexion
+ * (tablette d'équipe, compte, Marché, sorts, popovers, toasts, projection, visite d'Olu côté
+ * élève). Reconstruit le 29/11/2026 à partir du balayage de la fiche du lot ecrans-6.
+ *
+ * Laissés hors de la liste :
+ * - avant le miroir : `GLAuthView.jsx`, `tenir/GLClassLinkEntry.jsx`,
+ *   `tenir/GLEquipeAppareils.jsx`, `parents/*` ;
+ * - prof : `defis/GLDefisConsolePanel.jsx`, `mj/*`, `admin/*`, `settings/*` ;
+ * - `GLMarkerEffectPopover.jsx` : la fenêtre d'effet de case du jeu classique, que le prof
+ *   applique (« Si vous l'appliquez », vitalité).
+ */
+const REGISTRE_ELEVE = [
+  ...lister('src/gl/components/tenir', ['GLClassLinkEntry.jsx', 'GLEquipeAppareils.jsx']),
+  ...lister('src/gl/components/defis', ['GLDefisConsolePanel.jsx']),
+  ...lister('src/gl/components/spell-cast', []),
+  'src/gl/components/GLSeuilView.jsx',
+  'src/gl/components/GLSeuilGardeRobe.jsx',
+  'src/gl/components/GLSeuilPagesVoyageur.jsx',
+  'src/gl/components/GLMarketView.jsx',
+  'src/gl/components/GLMarketPlacePanels.jsx',
+  'src/gl/components/GLSpellCastWizard.jsx',
+  'src/gl/components/GLSpellCastResultPopover.jsx',
+  'src/gl/components/GLSpellCatalog.jsx',
+  'src/gl/components/GLSpellPopover.jsx',
+  'src/gl/components/GLSpellsView.jsx',
+  'src/gl/components/GLFeuilletDiscoveryPopover.jsx',
+  'src/gl/components/GLFeuilletPopover.jsx',
+  'src/gl/components/GLGlossaryPopover.jsx',
+  'src/gl/components/GLLoreGlossaryPopover.jsx',
+  'src/gl/components/GLQcmPopover.jsx',
+  'src/gl/components/GLVirtualDicePopover.jsx',
+  'src/gl/components/GLZoneContentPopover.jsx',
+  'src/gl/components/GLVoyageurGainToast.jsx',
+  'src/gl/components/GLAppBanners.jsx',
+  'src/gl/components/GLStatsView.jsx',
+  'src/gl/components/GLSeleneCarnetView.jsx',
+  'src/gl/components/GLProfileModal.jsx',
+  'src/gl/utils/glTenirMoment.js',
+  'src/gl/utils/glJournalImportMeta.js',
+  'src/gl/hooks/useGLVoyageur.js',
+  'src/gl/constants/tenirTextes.js',
+  'src/gl/constants/glRewardsOlu.js',
+  'src/gl/constants/glDiscoveryTour.js',
+  'src/gl/constants/app-runtime.js',
+  'src/gl/AppGL.jsx',
+];
+
+/** Aide par onglet : entrées lues par le prof ou avant le miroir, hors contrôle. */
+const AIDE_HORS_REGISTRE = new Set([
+  'tab:discovery', // Mode Découverte des invités (vitrine)
+  'tab:parents', // vitrine des parents
+  'tab:users',
+  'tab:contents',
+  'tab:settings',
+  'tab:mascots',
+  'tab:mj',
+]);
+
+/** Champs visibles d'un élève dans les catalogues « Tenir à deux ». */
+const CHAMPS_CATALOGUE =
+  /^(texte|effet_court|description|consigne|titre|question|feedback_.+|correction)$/;
+
+/** Clés et attributs dont la valeur ne s'affiche pas. */
+const CLES_MUETTES = new Set([
+  'className',
+  'data-testid',
+  'data-gl-tour',
+  'key',
+  'id',
+  'type',
+  'role',
+  'variant',
+  'bodyTeacher',
+  'bodyMj',
+  'module',
+  'kind',
+  'href',
+  'src',
+  'name',
+  'htmlFor',
+  'expression',
+  'placement',
+  'target',
+  'tone',
+  'size',
+  'icon',
+  'mode',
+  'surface',
+  'phase',
+  'status',
+  'cause',
+  'event',
+  'value',
+  'autoComplete',
+  'inputMode',
+  'rel',
+  'method',
+  'as',
+  'testId',
+]);
+
+/**
+ * Exceptions : [fichier, début de la chaîne affichée, raison]. La chaîne est comparée après
+ * réduction des blancs.
+ */
+const LISTE_BLANCHE = [
+  // — Prof : écrans ou branches que seul le prof voit ————————————————————————
+  ['src/gl/constants/app-runtime.js', 'Console MJ', 'onglet du prof (GL_ADMIN_EXTRA_TABS)'],
+  ['src/gl/constants/glDiscoveryTour.js', 'Console du MJ', 'parcours `mj`, réservé au prof'],
+  [
+    'src/gl/constants/glDiscoveryTour.js',
+    'Le pilotage de la partie',
+    'parcours `mj`, réservé au prof',
+  ],
+  ['src/gl/components/GLAppBanners.jsx', 'Vue joueur (aperçu)', 'bandeau « Voir comme » du prof'],
+  [
+    'src/gl/components/GLAppBanners.jsx',
+    'Navigation limitée aux onglets joueur',
+    'bandeau « Voir comme » du prof',
+  ],
+  [
+    'src/gl/components/GLStatsView.jsx',
+    '📊 Statistiques des joueurs',
+    'vue « classe », réservée au prof (mode class)',
+  ],
+  [
+    'src/gl/components/GLStatsView.jsx',
+    'Classe',
+    'vue « classe », réservée au prof (libellé du filtre)',
+  ],
+  [
+    'src/gl/components/GLStatsView.jsx',
+    'Joueur #',
+    'vue « classe », réservée au prof (repli de pseudo)',
+  ],
+  [
+    'src/gl/components/GLStatsView.jsx',
+    'Choisis la classe à analyser.',
+    'vue « classe », réservée au prof',
+  ],
+  [
+    'src/gl/components/GLStatsView.jsx',
+    'Aucune classe active disponible.',
+    'vue « classe », réservée au prof',
+  ],
+  [
+    'src/gl/components/GLStatsView.jsx',
+    'joueur',
+    'vue « classe » : « n joueurs actifs dans cette classe »',
+  ],
+  ['src/gl/components/GLStatsView.jsx', 'dans cette classe.', 'vue « classe », réservée au prof'],
+  ['src/gl/components/GLStatsView.jsx', 'Cœurs (total classe)', 'vue « classe », réservée au prof'],
+  [
+    'src/gl/components/GLStatsView.jsx',
+    'Gemmes (total classe)',
+    'vue « classe », réservée au prof',
+  ],
+  [
+    'src/gl/components/GLStatsView.jsx',
+    'Espèces étudiées (classe)',
+    'vue « classe », réservée au prof',
+  ],
+  [
+    'src/gl/components/GLStatsView.jsx',
+    'Termes du glossaire scientifique (classe)',
+    'vue « classe », réservée au prof',
+  ],
+  [
+    'src/gl/components/GLStatsView.jsx',
+    'Tutoriels lus (classe)',
+    'vue « classe », réservée au prof',
+  ],
+  [
+    'src/gl/components/GLStatsView.jsx',
+    '🔍 Rechercher un joueur',
+    'vue « classe », réservée au prof',
+  ],
+  ['src/gl/components/GLStatsView.jsx', 'Rechercher un joueur', 'vue « classe », réservée au prof'],
+  [
+    'src/gl/components/GLStatsView.jsx',
+    'Aucun joueur ne correspond',
+    'vue « classe », réservée au prof',
+  ],
+  [
+    'src/gl/components/spell-cast/GLSpellCastRosterSection.jsx',
+    'Aucun joueur assigné aux équipes',
+    'consigne au prof (« Assignez… depuis la console »)',
+  ],
+  // — Jeu classique : branches que « Tenir à deux » n'affiche pas ———————————————
+  [
+    'src/gl/components/GLStatsView.jsx',
+    'Cumul sur toute la vie en classe',
+    'jeu classique (cœurs et gemmes)',
+  ],
+  // — Avant le miroir : vitrine des invités et des parents ——————————————————————
+  [
+    'src/gl/constants/glDiscoveryTour.js',
+    'Le plateau de démonstration',
+    'Mode Découverte des invités',
+  ],
+  ['src/gl/constants/glDiscoveryTour.js', 'L’introduction, le plateau', 'vitrine des parents'],
+  [
+    'src/gl/constants/glDiscoveryTour.js',
+    'Les équipes rencontrent ces questions sur le plateau',
+    'vitrine des parents',
+  ],
+  // — À relire par Oliv : phrases à réécrire au-delà du mot (rapport du lot ecrans-6) ——
+  [
+    'src/gl/components/GLMarketView.jsx',
+    'Joueur',
+    'repli d’un pseudo absent : à relire (proposition au rapport)',
+  ],
+  [
+    'src/gl/components/GLMarketPlacePanels.jsx',
+    'Joueur',
+    'repli d’un pseudo absent : à relire (proposition au rapport)',
+  ],
+  [
+    'src/gl/components/GLMarketView.jsx',
+    'Dès qu’un joueur coche',
+    'à réécrire (« joueur » = l’une des deux parties)',
+  ],
+  [
+    'src/gl/components/GLMarketView.jsx',
+    'Aucun autre joueur actif',
+    'à réécrire (proposition au rapport)',
+  ],
+  [
+    'src/gl/components/GLMarketView.jsx',
+    'Les offres sont figées : un joueur',
+    'à réécrire (proposition au rapport)',
+  ],
+  [
+    'src/gl/components/GLMarketView.jsx',
+    'L’autre joueur a accepté.',
+    'à réécrire (proposition au rapport)',
+  ],
+  [
+    'src/gl/components/GLMarketView.jsx',
+    'En attente de l’autre joueur.',
+    'à réécrire (proposition au rapport)',
+  ],
+  [
+    'src/gl/components/spell-cast/GLSpellCastRosterSection.jsx',
+    'Seuls ces joueurs peuvent alimenter',
+    'à réécrire : ce sont les élèves d’un peuple, pas une équipe (proposition au rapport)',
+  ],
+  // — Étapes suivantes du lot (retirées par elles) ————————————————————————————
+  [
+    'src/gl/constants/glDiscoveryTour.js',
+    'Un royaume à parcourir',
+    'réécrite à l’étape ecrans-6.2',
+  ],
+  [
+    'src/gl/constants/glDiscoveryTour.js',
+    'Chaque repère cache quelque chose',
+    'réécrite à l’étape ecrans-6.2',
+  ],
+  [
+    'src/gl/components/GLSeuilView.jsx',
+    'Le Seuil est l’accueil des joueurs',
+    'réécrite à l’étape ecrans-6.4',
+  ],
+];
+
+/** Exceptions des catalogues : [fichier, chemin du champ, raison]. */
+const LISTE_BLANCHE_CATALOGUES = [
+  ['olu-lignes.json', 'olu-14', '« sonder le plateau » : catalogue hors du lot, à relire par Oliv'],
+  [
+    'questions-lecture.json',
+    'ep-III-03',
+    '« un feuillet vide » dans le carnet de la voyageuse : à relire par Oliv',
+  ],
+  [
+    'sorts.json',
+    'SL027',
+    'Mentorat « tu expliques à la classe » : catalogue hors du lot, à relire par Oliv',
+  ],
+  [
+    'sorts.json',
+    'SL050',
+    '« la classe choisit… sort de classe libre » : catalogue hors du lot, à relire par Oliv',
+  ],
+  [
+    'trame-reparer.json',
+    'classement.consigne',
+    '« les 6 espèces du plateau » : catalogue hors du lot, à relire par Oliv',
+  ],
+];
+
+function lister(dir, exclus) {
+  return fs
+    .readdirSync(path.join(ROOT, dir))
+    .filter((f) => /\.(jsx?|mjs)$/.test(f) && !exclus.includes(f))
+    .map((f) => `${dir}/${f}`);
+}
+
+/**
+ * Chaînes d'une source JS / JSX : `{ texte, ligne, avant, genre }`. `avant` est le code (sans
+ * commentaires ni littéraux) qui précède un littéral, pour en lire la clé ou l'attribut.
+ */
+function extraireChaines(source) {
+  const sortie = [];
+  const n = source.length;
+  let i = 0;
+  let ligne = 1;
+  let code = '';
+  while (i < n) {
+    const c = source[i];
+    const d = source[i + 1];
+    if (c === '\n') {
+      ligne += 1;
+      code += c;
+      i += 1;
+    } else if (c === '/' && d === '/') {
+      while (i < n && source[i] !== '\n') i += 1;
+    } else if (c === '/' && d === '*') {
+      i += 2;
+      while (i < n && !(source[i] === '*' && source[i + 1] === '/')) {
+        if (source[i] === '\n') {
+          ligne += 1;
+          code += '\n';
+        }
+        i += 1;
+      }
+      i += 2;
+    } else if ((c === "'" || c === '"') && !/[\p{L}]/u.test(source[i - 1] || '')) {
+      // Une apostrophe collée à une lettre (texte JSX « l'intro ») n'ouvre pas de chaîne.
+      let j = i + 1;
+      let s = '';
+      while (j < n && source[j] !== c && source[j] !== '\n') {
+        if (source[j] === '\\') {
+          s += source[j + 1];
+          j += 2;
+        } else {
+          s += source[j];
+          j += 1;
+        }
+      }
+      if (source[j] !== c) {
+        code += c;
+        i += 1;
+      } else {
+        sortie.push({ texte: s, ligne, avant: code.slice(-80), genre: 'litteral' });
+        code += c + c;
+        i = j + 1;
+      }
+    } else if (c === '`') {
+      const debut = ligne;
+      let j = i + 1;
+      let s = '';
+      while (j < n && source[j] !== '`') {
+        if (source[j] === '\\') {
+          s += source[j + 1];
+          j += 2;
+        } else if (source[j] === '$' && source[j + 1] === '{') {
+          let profondeur = 1;
+          j += 2;
+          s += '{…}';
+          while (j < n && profondeur > 0) {
+            if (source[j] === '{') profondeur += 1;
+            else if (source[j] === '}') profondeur -= 1;
+            else if (source[j] === '\n') ligne += 1;
+            j += 1;
+          }
+        } else {
+          if (source[j] === '\n') ligne += 1;
+          s += source[j];
+          j += 1;
+        }
+      }
+      sortie.push({ texte: s, ligne: debut, avant: code.slice(-80), genre: 'litteral' });
+      code += '``';
+      i = j + 1;
+    } else {
+      code += c;
+      i += 1;
+    }
+  }
+  // Texte JSX : après la fin d'une balise (ou une expression `}`), jusqu'à `<` ou `{`.
+  const re =
+    /(?:<[A-Za-z][\w.]*(?:\s[^<>]*?)?|<\/[\w.]*|<)>([^<>{}]+)(?=<|\{)|\}([^<>{}]+)(?=<\/|<[A-Za-z]|\{)/g;
+  let m;
+  while ((m = re.exec(code))) {
+    const texte = m[1] ?? m[2];
+    if (!/\p{L}{2}/u.test(texte)) continue;
+    if (/&&|\|\||=>|\?\./.test(texte)) continue;
+    // Après `}` : écarter ce qui est du code (appel, opérateur, clé d'objet).
+    if (
+      m[2] !== undefined &&
+      /[;=]|=>|&&|\|\||\breturn\b|\bconst\b|\bif\b|\w\.\w|\w\(|^\s*[,)]|\w:\s*$|\?\s*\(/.test(texte)
+    ) {
+      continue;
+    }
+    const ligneTexte =
+      code.slice(0, m.index).split('\n').length + (texte.match(/^\s*/)[0].split('\n').length - 1);
+    sortie.push({ texte, ligne: ligneTexte, avant: '', genre: 'jsx' });
+  }
+  return sortie;
+}
+
+/** La chaîne extraite s'affiche-t-elle ? (voir « Méthode » en tête de fichier) */
+function estAffichee(chaine) {
+  const t = chaine.texte;
+  if (!/\p{L}/u.test(t)) return false;
+  if (chaine.genre !== 'litteral') return true;
+  if (!/\s/.test(t) && /^[a-z0-9_.\-:/#@$[\]{}…=?&%*]+$/.test(t)) return false;
+  if (/(^|\s)gl-|--/.test(t) && /^[\w-]+(\s+[\w-]+)*$/.test(t)) return false;
+  const cle = /([\w-]+)\s*[:=]\s*\{?\s*(?:\w+\s*\?\s*)?(?:''\s*:\s*)?$/.exec(chaine.avant);
+  if (cle && CLES_MUETTES.has(cle[1])) return false;
+  if (/(import|from|require\()\s*$/.test(chaine.avant)) return false;
+  if (/(===|!==|\bcase)\s*$/.test(chaine.avant)) return false;
+  return true;
+}
+
+const reduire = (s) => String(s).replace(/\s+/g, ' ').trim();
+
+function motRefuse(texte) {
+  for (const { re, conseil } of MOTS_REFUSES) {
+    const m = re.exec(texte);
+    if (m) return { mot: m[0], conseil };
+  }
+  return null;
+}
+
+function exceptionDe(fichier, texte, utilisees) {
+  const t = reduire(texte);
+  const idx = LISTE_BLANCHE.findIndex(([f, debut]) => f === fichier && t.startsWith(debut));
+  if (idx >= 0) utilisees.add(idx);
+  return idx >= 0;
+}
+
+test('l’extracteur garde les chaînes affichées et laisse le code', () => {
+  const source = [
+    "// Le plateau d'un commentaire",
+    "const k = 'feuillet';",
+    "const t = { body: 'Regardez le plateau.', bodyTeacher: 'Le MJ prépare la classe.' };",
+    'if (x === \'Joueur\') return <p className="gl-plateau">Le plateau garde ses pages</p>;',
+    '/* bloc : le joueur */',
+    "<span title={`Niveau ${n}`}>{n} joueur{n > 1 ? 's' : ''}</span>",
+  ].join('\n');
+  const vues = extraireChaines(source)
+    .filter(estAffichee)
+    .map((c) => reduire(c.texte));
+  assert.ok(vues.includes('Regardez le plateau.'));
+  assert.ok(vues.includes('Le plateau garde ses pages'));
+  assert.ok(vues.includes('joueur'));
+  assert.ok(!vues.some((v) => /commentaire|bloc|MJ prépare/.test(v)), vues.join(' | '));
+  assert.ok(!vues.includes('feuillet'));
+  assert.ok(!vues.includes('Joueur'));
+  assert.equal(motRefuse('Le chemin, le paysage, la caravane, Mon sac.'), null);
+});
+
+test('registre élève : aucun mot hors du voyage dans une chaîne affichée', () => {
+  const fautes = [];
+  const utilisees = new Set();
+  for (const rel of REGISTRE_ELEVE) {
+    assert.ok(fs.existsSync(path.join(ROOT, rel)), `${rel} n'existe plus : mettre la liste à jour`);
+    const source = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+    for (const chaine of extraireChaines(source)) {
+      if (!estAffichee(chaine)) continue;
+      const trouve = motRefuse(chaine.texte);
+      if (!trouve || exceptionDe(rel, chaine.texte, utilisees)) continue;
+      fautes.push(
+        `${rel}:${chaine.ligne} « ${trouve.mot} » → ${trouve.conseil} — ${reduire(chaine.texte).slice(0, 110)}`,
+      );
+    }
+  }
+  assert.deepEqual(fautes, [], `Mot hors du voyage à l'écran d'un élève :\n${fautes.join('\n')}`);
+  const orphelines = LISTE_BLANCHE.filter((_, i) => !utilisees.has(i)).map(
+    ([f, debut]) => `${f} — « ${debut} »`,
+  );
+  assert.deepEqual(
+    orphelines,
+    [],
+    `Exception de la liste blanche qui ne sert plus (à retirer) :\n${orphelines.join('\n')}`,
+  );
+});
+
+test('aide par onglet (data/gl/help.default.json) : titre et texte d’élève dans les mots du voyage', () => {
+  const { entries } = JSON.parse(
+    fs.readFileSync(path.join(ROOT, 'data', 'gl', 'help.default.json'), 'utf8'),
+  );
+  const fautes = [];
+  for (const [cle, entree] of Object.entries(entries)) {
+    if (AIDE_HORS_REGISTRE.has(cle)) continue;
+    for (const champ of ['title', 'body']) {
+      const trouve = motRefuse(entree[champ] || '');
+      if (trouve) fautes.push(`${cle}.${champ} « ${trouve.mot} » → ${trouve.conseil}`);
+    }
+  }
+  assert.deepEqual(fautes, [], `Aide d'onglet hors du voyage :\n${fautes.join('\n')}`);
+});
+
+test('catalogues « Tenir à deux » : champs visibles dans les mots du voyage', () => {
+  const dir = path.join(ROOT, 'data', 'gl', 'tenir');
+  const fautes = [];
+  const utilisees = new Set();
+  function parcourir(noeud, chemin, fichier, idParent) {
+    if (Array.isArray(noeud)) {
+      noeud.forEach((v, i) => parcourir(v, `${chemin}[${i}]`, fichier, idParent));
+      return;
+    }
+    if (!noeud || typeof noeud !== 'object') return;
+    const id = noeud.id || noeud.code || noeud.feuillet_code || idParent;
+    for (const [cle, valeur] of Object.entries(noeud)) {
+      if (typeof valeur === 'string' && CHAMPS_CATALOGUE.test(cle)) {
+        const trouve = motRefuse(valeur);
+        if (!trouve) continue;
+        const champ = `${chemin}.${cle}`.replace(/^\./, '');
+        const idx = LISTE_BLANCHE_CATALOGUES.findIndex(
+          ([f, marque]) => f === fichier && (marque === id || champ === marque),
+        );
+        if (idx >= 0) {
+          utilisees.add(idx);
+          continue;
+        }
+        fautes.push(
+          `${fichier} ${champ}${id ? ` (${id})` : ''} « ${trouve.mot} » → ${trouve.conseil}`,
+        );
+      } else {
+        parcourir(valeur, `${chemin}.${cle}`, fichier, id);
+      }
+    }
+  }
+  for (const fichier of fs.readdirSync(dir).filter((f) => f.endsWith('.json'))) {
+    parcourir(JSON.parse(fs.readFileSync(path.join(dir, fichier), 'utf8')), '', fichier, null);
+  }
+  assert.deepEqual(fautes, [], `Catalogue hors du voyage :\n${fautes.join('\n')}`);
+  const orphelines = LISTE_BLANCHE_CATALOGUES.filter((_, i) => !utilisees.has(i)).map(
+    ([f, marque]) => `${f} — ${marque}`,
+  );
+  assert.deepEqual(
+    orphelines,
+    [],
+    `Exception de catalogue qui ne sert plus :\n${orphelines.join('\n')}`,
+  );
+});
+
+test('les onglets d’un élève portent les noms du voyage', async () => {
+  const runtime = await import(path.join(ROOT, 'src', 'gl', 'constants', 'app-runtime.js'));
+  const libelles = runtime.GL_PLAYER_TABS.map((t) => t.label);
+  for (const attendu of ['Le chemin', 'La nature', 'L’aventure', 'Le monde G&L', 'La caravane']) {
+    assert.ok(
+      libelles.some((l) => l.replace("'", '’') === attendu),
+      `onglet « ${attendu} » absent (${libelles.join(', ')})`,
+    );
+  }
+  assert.equal(runtime.GL_SEUIL_TAB.id, 'seuil');
+  assert.equal(runtime.GL_ADVENTURE_TAB.icon, '📜');
+});

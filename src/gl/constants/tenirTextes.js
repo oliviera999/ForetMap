@@ -7,7 +7,7 @@ export const TENIR_OLU_FALLBACK = Object.freeze({
   ouverture: [{ texte: 'La caravane repart. On avance ensemble.', expression: 'neutre' }],
   jet: [{ texte: 'Les dés ont parlé : {equipe} avance.', expression: 'joie' }],
   question: [{ texte: 'Une question sur la route. On réfléchit à deux.', expression: 'pensif' }],
-  fouille: [{ texte: 'On fouille. Le plateau garde ses pages.', expression: 'curieux' }],
+  fouille: [{ texte: 'On fouille. Le paysage garde ses pages.', expression: 'curieux' }],
   tenir: [{ texte: 'Une page tenue à deux : elle ne s’effacera plus.', expression: 'joie' }],
   voile: [{ texte: 'Le voile avance. On tient.', expression: 'neutre' }],
   sort: [{ texte: 'Un sort est lancé.', expression: 'surpris' }],
@@ -47,7 +47,7 @@ export const TENIR_VERDICT_TEXTES = Object.freeze({
   zone: 'Une page dort ici : répondez à sa question.',
   deja_trouvee: 'Cette page est déjà trouvée.',
   palie: 'Cette zone a pâli : les Gnomes savent la réparer.',
-  page_trouvee: 'Page trouvée ! Elle entre au carnet de la classe.',
+  page_trouvee: 'Page trouvée ! Elle entre au carnet de la caravane.',
   pas_encore: 'Pas encore : la page dort encore ici.',
 });
 

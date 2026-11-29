@@ -24,7 +24,7 @@ export function GLCarnetClasseView({ chasse, teamId = null, readOnly = false }) 
   return (
     <section className="gl-carnet-classe gl-panel" data-testid="gl-carnet-classe">
       <header className="gl-carnet-classe__head">
-        <h3>Carnet de la classe</h3>
+        <h3>Carnet de la caravane</h3>
         <p className="gl-hint">
           {carnet.tenues}/{carnet.total} pages tenues · {carnet.trouvees} trouvées
           {carnet.carnetCompletAt ? ' · carnet complet' : ''}

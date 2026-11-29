@@ -41,7 +41,7 @@ describe('GLAuthView', () => {
     const onLogin = vi.fn();
     render(<GLAuthView onLogin={onLogin} />);
 
-    fireEvent.change(screen.getByLabelText(/Identifiant/), { target: { value: 'teamA' } });
+    fireEvent.change(screen.getByLabelText(/Ton pseudo/), { target: { value: 'teamA' } });
     fireEvent.change(screen.getByLabelText('Mot de passe'), { target: { value: '1234' } });
     fireEvent.click(screen.getByRole('button', { name: 'Franchir le miroir' }));
 
@@ -79,7 +79,7 @@ describe('GLAuthView', () => {
       .mockRejectedValueOnce(new Error('Identifiant ou mot de passe incorrect'));
     render(<GLAuthView onLogin={() => {}} />);
 
-    fireEvent.change(screen.getByLabelText(/Identifiant/), { target: { value: 'teamA' } });
+    fireEvent.change(screen.getByLabelText(/Ton pseudo/), { target: { value: 'teamA' } });
     fireEvent.change(screen.getByLabelText('Mot de passe'), { target: { value: 'bad' } });
     fireEvent.click(screen.getByRole('button', { name: 'Franchir le miroir' }));
 

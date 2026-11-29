@@ -380,7 +380,7 @@ describe('GLTenirMoment', () => {
     );
     rerender(<GLTenirMoment moment={momentDeLEquipe({ phase: 'jeu' })} gameId={7} />);
     expect(screen.getByTestId('gl-tenir-moment-joue')).toHaveTextContent(
-      'Pour l’instant, regardez le plateau.',
+      'Pour l’instant, regardez le chemin.',
     );
     rerender(
       <GLTenirMoment moment={momentDeLEquipe({ phase: 'jeu', surface: 'tableau' })} gameId={7} />,

@@ -110,7 +110,7 @@ describe('GLSeuilView', () => {
   test('affiche les deux faces : niveau à deux regards et expédition', async () => {
     apiGL.mockResolvedValueOnce(makeView());
     render(<GLSeuilView modules={allModules} onNavigateTab={() => {}} />);
-    expect(await screen.findByRole('heading', { name: 'Moi, voyageur' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Moi, en voyage' })).toBeInTheDocument();
     expect(screen.getByText('Pousse')).toBeInTheDocument();
     expect(document.querySelector('.gl-seuil-face__affinity')).toHaveTextContent(
       'Regard du proche',
@@ -136,7 +136,7 @@ describe('GLSeuilView', () => {
       makeView({ expedition: { ...makeView().expedition, gameStatus: 'live' } }),
     );
     render(<GLSeuilView modules={allModules} onNavigateTab={onNavigateTab} />);
-    await user.click(await screen.findByRole('button', { name: 'Rejoindre le plateau' }));
+    await user.click(await screen.findByRole('button', { name: 'Rejoindre le chemin' }));
     expect(onNavigateTab).toHaveBeenCalledWith('maps');
   });
 
@@ -260,7 +260,7 @@ describe('GLSeuilView — sons du voyageur', () => {
         onNavigateTab={() => {}}
       />,
     );
-    await screen.findByRole('heading', { name: 'Moi, voyageur' });
+    await screen.findByRole('heading', { name: 'Moi, en voyage' });
     expect(screen.queryByRole('button', { name: /Sons/ })).toBeNull();
   });
 });

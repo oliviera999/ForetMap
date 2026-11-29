@@ -56,7 +56,7 @@ export function GLTeamSessionView({ auth, token, onQuit, onEnded }) {
         onEnded?.(err.message || '');
         return;
       }
-      setError(err.message || 'Chargement de la partie impossible');
+      setError(err.message || 'Le voyage ne s’ouvre pas pour l’instant. Réessayez dans un moment.');
     }
   }, [gameId, onEnded]);
 
@@ -206,7 +206,7 @@ export function GLTeamSessionView({ auth, token, onQuit, onEnded }) {
           plateau('standard')
         ) : !error ? (
           <p className="gl-hint" role="status">
-            Chargement de la partie…
+            Chargement de la séance…
           </p>
         ) : null}
         <GLTenirPiste

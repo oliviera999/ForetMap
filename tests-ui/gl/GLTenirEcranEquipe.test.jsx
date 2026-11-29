@@ -151,7 +151,7 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     render(ecran({ tenir: tenirWith({}, { surface: 'hybride' }) }));
     await waitFor(() => expect(etatDuMoment()).toBe('joue'));
     expect(screen.getByTestId('gl-tenir-moment-joue')).toHaveTextContent(
-      'Pour l’instant, regardez le plateau.',
+      'Pour l’instant, regardez le chemin.',
     );
     expect(gestesMontres()).toEqual([]);
   });
@@ -682,13 +682,13 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
       events: Array.from({ length: n }, (_, i) => ({ id: i + 1, eventType: 'move', teamId: 9 })),
     });
 
-    test('après une bonne réponse : « Sondez le plateau : touchez un dessin. » avant la fouille, plateau armé au bord doré ; puis le verdict « Sonde : … » et « Continuer »', async () => {
+    test('après une bonne réponse : « Sondez le paysage : touchez un dessin. » avant la fouille, plateau armé au bord doré ; puis le verdict « Sonde : … » et « Continuer »', async () => {
       const setFouilleMode = vi.fn();
       const etat = brancher(tourAvecSonde(1));
       const { rerender } = render(ecran({ chasse: chasseAvec(setFouilleMode) }));
       await waitFor(() => expect(etatDuMoment()).toBe('sonde'));
       expect(screen.getByTestId('gl-tenir-moment-sonde')).toHaveTextContent(
-        'Sondez le plateau : touchez un dessin.',
+        'Sondez le paysage : touchez un dessin.',
       );
       // Le plateau passe en mode fouille de lui-même : son toucher enverra la sonde.
       expect(screen.getByTestId('gl-tenir-plateau')).toHaveClass('is-fouille');

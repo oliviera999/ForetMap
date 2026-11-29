@@ -61,7 +61,7 @@ describe('GLJoueursView', () => {
 
     expect(screen.queryByRole('tab', { name: /Forum/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('tab', { name: /Marché/ })).not.toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: /Statistiques/ })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /Ma bourse et mes progrès/ })).toBeInTheDocument();
   });
 
   test('affiche un message staff sur le marché hors aperçu joueur', () => {

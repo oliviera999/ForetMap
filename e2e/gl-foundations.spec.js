@@ -41,7 +41,7 @@ test.describe('Gnomes & Licornes foundations', () => {
       tab: 'maps',
     });
 
-    await expect(page.getByRole('tab', { name: 'Cartes' })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Le chemin' })).toBeVisible();
     await expect(page.getByRole('tab', { name: 'Le monde G&L' })).toBeVisible();
     await expect(page.locator('.gl-notifications-bell')).toBeVisible();
   });

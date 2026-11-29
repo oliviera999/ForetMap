@@ -123,7 +123,7 @@ export function GLSeleneCarnetView({
       <header className="gl-selene-carnet__head">
         <h2>Carnet de Sélène</h2>
         <p className="gl-hint">
-          Feuillets épars du voyage — découvertes sur la carte et lectures du passeur.
+          Pages éparses du voyage — découvertes sur la carte et lectures du passeur.
         </p>
         <div className="gl-selene-carnet__modes">
           <button
@@ -157,11 +157,7 @@ export function GLSeleneCarnetView({
               <strong>{foundCount}</strong> trouvé{foundCount > 1 ? 's' : ''} / {totalCount} du
               chapitre
             </p>
-            <div
-              className="gl-selene-carnet__filters"
-              role="group"
-              aria-label="Filtrer les feuillets"
-            >
+            <div className="gl-selene-carnet__filters" role="group" aria-label="Filtrer les pages">
               <button
                 type="button"
                 className={filterMode === 'all' ? 'is-active' : ''}
@@ -196,8 +192,8 @@ export function GLSeleneCarnetView({
           {!loading && !filteredItems.length && items.length ? (
             <p className="gl-hint">
               {filterMode === 'found'
-                ? 'Aucun feuillet trouvé pour le moment.'
-                : 'Aucun feuillet verrouillé — vous les avez tous trouvés !'}
+                ? 'Aucune page trouvée pour le moment.'
+                : 'Aucune page verrouillée — vous les avez toutes trouvées !'}
             </p>
           ) : null}
           {viewMode === 'liasse' ? (
@@ -225,7 +221,7 @@ export function GLSeleneCarnetView({
                                 className={`gl-selene-carnet__badge${
                                   locked ? ' gl-selene-carnet__badge--locked' : ''
                                 }`}
-                                title={`État de jeu : ${st.label}`}
+                                title={`Cette page : ${st.label}`}
                               >
                                 {st.icon} {st.label}
                               </span>
@@ -258,7 +254,7 @@ export function GLSeleneCarnetView({
                           className={`gl-selene-carnet__badge${
                             locked ? ' gl-selene-carnet__badge--locked' : ''
                           }`}
-                          title={`État de jeu : ${st.label}`}
+                          title={`Cette page : ${st.label}`}
                         >
                           {st.icon} {st.label}
                         </span>
@@ -273,7 +269,7 @@ export function GLSeleneCarnetView({
 
         <section className={`gl-selene-carnet__reader ${modeClass}`}>
           {!active ? (
-            <p className="gl-hint">Sélectionnez un feuillet dans la liste.</p>
+            <p className="gl-hint">Sélectionnez une page dans la liste.</p>
           ) : (
             <div
               className={
@@ -297,8 +293,8 @@ export function GLSeleneCarnetView({
                 ) : null}
                 {activeLocked ? (
                   <p className="gl-hint gl-selene-carnet__locked">
-                    🔒 Feuillet non découvert — trouvez-le sur la carte (traversée d’une zone
-                    feuillet) pour le lire.
+                    🔒 Page non découverte — trouvez-la sur la carte (traversée d’une zone de page)
+                    pour la lire.
                   </p>
                 ) : null}
                 {(() => {

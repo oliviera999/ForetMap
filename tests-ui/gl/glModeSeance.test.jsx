@@ -8,7 +8,7 @@ import {
 import { GLTopBar } from '../../src/gl/components/GLTopBar.jsx';
 
 const TABS = [
-  { id: 'maps', label: 'Cartes', icon: '🗺️' },
+  { id: 'maps', label: 'Le chemin', icon: '🗺️' },
   { id: 'mj', label: 'Console MJ', icon: '🎲' },
 ];
 
@@ -69,7 +69,7 @@ describe('mode séance de la console (K7)', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
     expect(screen.queryByTestId('gl-topbar-seance')).toBeNull();
-    expect(screen.getByRole('tab', { name: 'Cartes' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Le chemin' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Déconnexion' })).toBeInTheDocument();
     const replier = screen.getByRole('button', { name: 'Réduire le menu' });
     expect(replier).toHaveAttribute('aria-expanded', 'true');
