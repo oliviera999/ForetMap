@@ -63,6 +63,7 @@
     "peripeties": true,
     "olu_erreur_du_jour": true,
     "escalier": true,
+    "relance": false,
     "sablier_secondes": 180,
     "sablier_actif": true,
     "sablier_phase_secondes": 0,
@@ -116,6 +117,7 @@
     "questions_difficulte_max_par_plateau": "ensemble unifié (M9) : plafond de difficulté des questions de case par plateau ; les `difficulteMax` portés par les cases question sont ignorés en mode tenir (et retirés des données par la migration 359)",
     "questions_spirale": "M9 : part (en pour cent) des questions de case tirées dans un biome d'un plateau déjà traversé, à partir du plateau 2 ; 20 = une question sur cinq",
     "lumiere": "ensemble unifié (M17) : la Lumière, version simple — une jauge commune qui ne descend jamais ; chaque carte Team Spirit gardée ajoute 1, l'erreur d'Olu corrigée 1, un défi de la Trame réussi en mode équipe 10 ; au palier (100), le voile recule de recul_lumiere (5) d'office et la jauge repart à 0 ; plus de choix à enregistrer, plus de sort Lumière ; cartes_vers_cases retiré",
-    "escalier": "ensemble unifié (M8) : l'escalier du chapitre 1 — une partie créée au plateau 1 ouvre ses règles séance après séance (1 : avancer, chercher, défi de case, défis de la Trame ; 2 : tenir, l'erreur du jour d'Olu ; 3 : le voile, la page témoin, trois sorts, la jauge de Lumière ; 4 : le Marché, trois sorts) ; remplace le profil prologue ; l'état vit dans la partie (surcharges escalier et escalier_pas), le prof peut ouvrir la suite d'un clic ou couper l'escalier"
+    "relance": "décision du 29/11/2026 : le sort Relance (SL005) est éteint par défaut — il reste au catalogue, actif et lié à ses chapitres, mais aucun écran ne le propose et aucun jet n'attend ; à true, il revient (marche 5 de l'escalier au plateau 1) avec l'attente « Garder ce jet » ; se règle dans Réglages → Tenir, sans déploiement",
+    "escalier": "ensemble unifié (M8) : l'escalier du chapitre 1 — une partie créée au plateau 1 ouvre ses règles séance après séance (1 : avancer, chercher, défis de la Trame ; 2 : tenir, l'erreur du jour d'Olu, le défi de case ; 3 : le voile, la page témoin ; 4 : trois sorts, la jauge de Lumière ; 5 : le Marché, les derniers sorts), une marche par jour au plus à la clôture d'un tour (12 h) ; remplace le profil prologue ; l'état vit dans la partie (surcharges escalier et escalier_pas), le prof peut ouvrir la suite d'un clic ou couper l'escalier"
   }
 }

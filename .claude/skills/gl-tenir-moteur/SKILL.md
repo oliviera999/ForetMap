@@ -19,15 +19,24 @@ registre de `lib/glSettings.js`, puis `data/gl/tenir/reglages-defaut.json` (et s
 
 ## L'escalier du chapitre 1 (ensemble unifié, M8)
 
-Au plateau 1, les règles s'ouvrent séance après séance : 1 avancer, chercher, défi de case,
-défis de la Trame ; 2 tenir, l'erreur du jour ; 3 le voile, la page témoin, trois sorts, la jauge
-de Lumière ; 4 le Marché, trois sorts de plus.
+Au plateau 1, les règles s'ouvrent en **cinq** séances : 1 avancer, chercher, défis de la
+Trame ; 2 tenir, l'erreur du jour, le défi de case ; 3 le voile, la page témoin ; 4 trois sorts,
+la jauge de Lumière ; 5 le Marché, les derniers sorts.
 
 - Cœur pur `src/shared/glTenirEscalierCore.js` (miroir `lib/shared/`) : `escalierPourTour`,
   `etatEscalier`, `moduleOuvert(resolved, module)`, `sortOuvert(resolved, code)`.
 - Le **pas** vit dans les surcharges de la partie (`escalier`, `escalier_pas`) : posé par
   `POST /api/gl/games` au plateau 1 (réglage `tenir_escalier`), + 1 à la clôture d'un tour, + 1
   sur `POST …/tenir/escalier/suite` (`lib/glEscalier.js › avancerTx`), jamais en arrière.
+- **Une marche par jour** : à la clôture d'un tour, rien ne monte si la dernière montée (dernier
+  évènement `escalier_pas`, ou création de la partie) a moins de 12 h — comparé **en SQL**
+  (`derniereMonteeDePlusDUnJourTx`), jamais un `new Date()` contre une colonne écrite par
+  `NOW()`. « Ouvrir la suite » n'est pas bridé. Un test ou le banc vieillit ces dates par SQL.
+- **Sort éteint par un réglage** : `SORTS_A_REGLAGE` du cœur (`SL005` → `relance`, réglage
+  `gameplay.tenir_relance`, éteint par défaut). `sortOuvert` le ferme, escalier ou non ; le sort
+  reste au catalogue. Tout lecteur qui sert un sort à un écran passe par `sortOuvert`
+  (`buildSortsParMoment`, `game.chapter_spells`, `relanceDisponibleTx`, la ligne d'Olu
+  `lignesServies`). Éteint, aucun jet n'est mis en suspens.
   `PUT /tenir/profil` ne choisit jamais le pas.
 - `resolveTenirSettings` ferme déjà `voile`, `marche` et `olu_erreur_du_jour` : une règle qui lit
   ces réglages n'a rien à faire. Pour le reste, appeler `moduleOuvert` (`tenir`, `lumiere`,

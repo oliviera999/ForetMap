@@ -253,7 +253,7 @@ change pas.
 | Mot de passe oublié                             | —                                                                                                            | Gestion des joueurs → réinitialiser le mot de passe (ou forcer le changement à la prochaine connexion) |
 | Vérifier ce que voit un élève                   | —                                                                                                            | Prendre la main sur son compte (bandeau affiché, action tracée) ou basculer en « vue joueur »          |
 | Les sorts ne se lancent pas                     | Module Sortilèges désactivé, ou lancement réservé au MJ par le profil de séance                              | Réglages → modules / gameplay                                                                          |
-| Au chapitre 1, un bouton manque (sorts, Marché) | L'escalier ne l'a pas encore ouvert : sorts à la séance 3, Marché à la séance 4                              | Console → Profil → « Ouvrir la suite », ou décocher l'escalier                                         |
+| Au chapitre 1, un bouton manque (sorts, Marché) | L'escalier ne l'a pas encore ouvert : sorts à la séance 4, Marché à la séance 5                              | Console → Profil → « Ouvrir la suite », ou décocher l'escalier                                         |
 | OLU n'apparaît pas sur les feuillets            | Le narrateur a été éteint côté ForetMap (le réglage est commun)                                              | ForetMap → Paramètres → Narrateur OLU → rallumer l'interrupteur                                        |
 | Une visite guidée ne se relance pas             | L'onglet affiché n'en a pas (les écrans d'administration), ou le module d'aide est éteint                    | Ouvrir le « ? » : le bouton « ▶ Visite guidée » n'apparaît que si un parcours existe                   |
 | Un texte de visite réécrit ne s'affiche pas     | La réécriture est enregistrée mais la page n'a pas rechargé le parcours                                      | Rouvrir l'onglet ; en cas de doute, vérifier le champ dans Contenus → Visites guidées                  |
@@ -332,6 +332,10 @@ plateau » pour la démo et « test »). Les catalogues (zones, questions, péri
 se chargent seuls au démarrage ; Contenus → Chapitres → « Catalogues Tenir à deux » montre
 leur état et permet de les resynchroniser.
 
+**Depuis le 29 novembre 2026, le sort Relance est éteint par défaut** (Réglages → Tenir, case
+« Sort Relance ») : tant qu'il l'est, aucun écran ne le propose, un jet s'applique tout de suite,
+et rien de ce qui suit ne se produit. Ce qui suit vaut quand vous l'allumez.
+
 **Depuis le 9 novembre 2026 — Relance annule le jet.** Quand une équipe vient de jeter et peut
 encore lancer **Relance** (sorts actifs, Relance ouvert au chapitre, pas encore lancé ce tour,
 de quoi payer), sa mascotte avance mais **la case d'arrivée attend** : l'écran d'équipe affiche
@@ -348,8 +352,8 @@ s'applique tout de suite, comme avant.
 
 **Depuis le 19 novembre 2026 — ce que l'app vérifie elle-même pendant le tour.**
 
-- Au **chapitre 1**, tant que l'escalier n'a pas ouvert Relance (séance 4), un jet s'applique
-  tout de suite : plus de « Gardez ce jet, ou lancez Relance » pour un sort pas encore ouvert.
+- Au **chapitre 1**, tant que l'escalier n'a pas ouvert Relance (séance 5, et seulement si le
+  sort Relance est allumé), un jet s'applique tout de suite : plus de « Gardez ce jet, ou lancez Relance » pour un sort pas encore ouvert.
 - La **question d'une case** se présente et se joue pendant « À vous de jouer » (la phase
   « jeu »). Une fois le souffle lancé (« Le voile avance »), une question restée à l'écran d'une équipe ne se joue plus ; depuis votre
   écran, vous pouvez toujours la présenter. Au tableau, c'est vous qui la présentez et qui
@@ -497,7 +501,7 @@ parallèle. Au tableau, rien ne change.
 - **Le Marché depuis la tablette.** Le bouton « Marché » de la tablette demande d'abord « Qui
   agit ? » : l'élève qui vient avec sa bourse touche son prénom. Chaque geste est noté dans
   votre journal de partie.
-- **Trois règles tranchées.** Au chapitre 1, le Marché s'ouvre à la séance 4 (c'est l'escalier
+- **Trois règles tranchées.** Au chapitre 1, le Marché s'ouvre à la séance 5 (c'est l'escalier
   qui l'ouvre : voir « Apprendre en jouant »). Le profil
   **« Court »** réserve la lecture des pages à la veillée, pour une séance plus brève. La Farce
   ne vise plus une équipe déjà sous le voile. Détail dans
@@ -562,19 +566,27 @@ parallèle. Au tableau, rien ne change.
 Au chapitre 1, on n'explique plus les règles : la classe les rencontre, une à une.
 
 - **L'escalier du chapitre 1.** Une partie créée au plateau 1 ouvre ses règles séance après
-  séance. Rien à régler : chaque tour clos monte une marche.
+  séance. Rien à régler : la clôture d'un tour monte une marche, **une par jour au plus** (deux
+  tours clos à moins de 12 h d'écart n'en montent qu'une).
 
-  | Séance | Ce qui s'ouvre                                                                            |
-  | ------ | ----------------------------------------------------------------------------------------- |
-  | 1      | avancer, répondre à la question de case, fouiller, le défi de case, les défis de la Trame |
-  | 2      | tenir une page (elle attend un lecteur de l'autre peuple), l'erreur du jour d'Olu         |
-  | 3      | le voile et son dé gris, la page témoin, trois sorts, la jauge de Lumière                 |
-  | 4      | le Marché, trois sorts de plus                                                            |
+  | Séance | Ce qui s'ouvre                                                                                     |
+  | ------ | -------------------------------------------------------------------------------------------------- |
+  | 1      | avancer, répondre à la question de case, fouiller, les défis de la Trame                           |
+  | 2      | tenir une page (elle attend un lecteur de l'autre peuple), l'erreur du jour d'Olu, le défi de case |
+  | 3      | le voile et son dé gris, la page témoin                                                            |
+  | 4      | trois sorts, la jauge de Lumière                                                                   |
+  | 5      | le Marché, les derniers sorts (Farce, Question)                                                    |
 
-  Aux séances 5 et 6, rien de nouveau. Ce qui n'est pas encore ouvert **n'apparaît pas** à
+  À la séance 6, rien de nouveau. Ce qui n'est pas encore ouvert **n'apparaît pas** à
   l'écran des élèves : aucun bouton grisé. À la séance 1, une page trouvée se lit déjà ; elle se
   tiendra à la suivante. Les cartes Team Spirit gardées comptent dès la première séance, mais la
-  jauge de Lumière ne se montre qu'à la troisième.
+  jauge de Lumière ne se montre qu'à la quatrième.
+
+  **Un chapitre 1 joué en quatre séances n'atteint pas la marche 5** : le Marché, Farce et
+  Question s'ouvrent alors au plateau 2, où tout est ouvert. Pour les ouvrir quand même, touchez
+  « Ouvrir la suite » à la séance 4. La création de la partie compte comme la première marche :
+  une partie créée le matin même de la séance 1 ne monte pas à la clôture de son premier tour
+  (créez-la la veille, ou touchez « Ouvrir la suite »).
 
 - **« Ouvrir la suite ».** Votre classe va vite ? Dans le panneau « Profil » de la console, la
   ligne « Escalier du chapitre 1 » dit la séance atteinte et ce qui s'ouvrira ensuite ; le bouton

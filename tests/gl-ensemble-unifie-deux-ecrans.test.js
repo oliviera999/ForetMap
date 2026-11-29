@@ -190,7 +190,7 @@ test('« Ce qui change » (pur) : ton peuple, tes nouveaux sorts, le plateau', (
     });
   // 1 → 2 après l'escalier : tout est ouvert d'emblée, et le voile avance un peu plus vite.
   assert.equal(
-    change.lignePlateau(resolu({ escalier: true, escalier_pas: 4 }), 1).texte,
+    change.lignePlateau(resolu({ escalier: true, escalier_pas: 5 }), 1).texte,
     'Tout est ouvert dès la première séance ; le voile avance un peu plus vite.',
   );
   assert.equal(change.lignePlateau(resolu(null), 1).texte, 'Le voile avance un peu plus vite.');
@@ -226,7 +226,7 @@ before(async () => {
   p1 = await createTenirGame({
     stamp: Date.now(),
     plateau: 1,
-    overrides: { escalier: true, escalier_pas: 4 },
+    overrides: { escalier: true, escalier_pas: 5 },
   });
   // Le chapitre du plateau 2 doit exister avec ses sorts pour être annoncé.
   await createTenirGame({ stamp: Date.now() + 1, plateau: 2, status: 'draft' });

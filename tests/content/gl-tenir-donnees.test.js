@@ -299,8 +299,10 @@ test('grimoire v2 : chaque sort du § 10 présent avec fenêtre, limite et ouver
     assert.ok(['auto', 'prof'].includes(s.execution));
     if (s.execution === 'auto') assert.ok(s.effet_auto_json, `${code} effet auto`);
   }
-  // Ensemble unifié (M6) : 19 sorts au grimoire ; les sorts retirés restent au fichier, `actif:
-  // false`, et ne sont ouverts à aucun chapitre.
+  // Ensemble unifié (M6) : 19 sorts au catalogue, 18 ouverts par défaut (Relance, SL005, reste
+  // actif et lié à ses chapitres : c'est le réglage `tenir_relance` qui l'éteint, décision du
+  // 29/11/2026) ; les sorts retirés restent au fichier, `actif: false`, et ne sont ouverts à
+  // aucun chapitre.
   const retires = ['SL033', 'SL038', 'SL041', 'SL006', 'SL007', 'SL050'];
   const ouverts = Object.values(sorts.ouverture_par_chapitre).flat();
   for (const code of expected) {
@@ -312,6 +314,29 @@ test('grimoire v2 : chaque sort du § 10 présent avec fenêtre, limite et ouver
     }
   }
   assert.equal(ouverts.length, 19, 'grimoire à 19 sorts');
+  // Relance : au catalogue, actif, ouvert au chapitre 1 ; éteint par son réglage, pas par le fichier.
+  const escalier = require('../../lib/shared/glTenirEscalierCore');
+  assert.notEqual(byCode.get('SL005').actif, false, 'Relance reste actif');
+  assert.ok(sorts.ouverture_par_chapitre['1'].includes('SL005'), 'Relance reste lié au chapitre 1');
+  const eteints = Object.keys(escalier.SORTS_A_REGLAGE);
+  assert.deepEqual(eteints, ['SL005']);
+  assert.equal(
+    ouverts.filter((code) => !eteints.includes(code)).length,
+    18,
+    '18 ouverts par défaut',
+  );
+  assert.equal(
+    require('../../data/gl/tenir/reglages-defaut.json').defaut[escalier.SORTS_A_REGLAGE.SL005],
+    false,
+    'réglage `relance` éteint par défaut',
+  );
+  // L'escalier du chapitre 1 ouvre exactement les sorts du chapitre 1, ni plus ni moins.
+  assert.deepEqual(
+    [...escalier.ESCALIER_SORTS].sort(),
+    [...sorts.ouverture_par_chapitre['1']].sort(),
+    'sorts de l’escalier = ouverture du chapitre 1',
+  );
+  assert.equal(escalier.seanceDuSort('SL005'), escalier.ESCALIER_DERNIERE_SEANCE);
 });
 
 test('aucune chaîne interdite dans un champ visible des élèves', () => {

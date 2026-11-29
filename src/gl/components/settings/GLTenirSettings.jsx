@@ -51,6 +51,10 @@ const TENIR_FLAGS = [
     'Progression : appliquer la case d’arrivée (sinon ±1 case seulement)',
   ],
   [
+    'gameplay.tenir_relance',
+    'Sort Relance (éteint par défaut ; allumé, il rouvre l’attente « Garder ce jet »)',
+  ],
+  [
     'gameplay.feuillet_zone_traversal_enabled',
     'Ancien déclenchement des zones feuillets à la traversée',
   ],

@@ -10,7 +10,8 @@ Comprendre d'où viennent et où vont les points du jeu — pour l'expliquer sim
 aux élèves et régler des séances équilibrées.
 
 > **Le jeu classique (cœurs, score d'équipe) n'est plus proposé ; ce document le décrit pour les
-> anciennes parties.**
+> anciennes parties.** Le sort Relance est éteint par défaut (réglage « Sort Relance », Réglages →
+> Tenir) : tant qu'il l'est, aucun écran ne le propose et aucun jet n'attend.
 
 > **« Tenir à deux » : une seule monnaie.** Depuis le 18 novembre 2026, une classe qui joue la
 > mouture « Tenir à deux » n'a plus qu'une bourse, les **gemmes 💎** : aucun écran n'y montre ni
@@ -375,7 +376,7 @@ et on touche **Créer le sort** : le code (SL…) est attribué tout seul.
   suivant, un seul dé). Depuis le 18 novembre 2026, tous les sorts se paient en gemmes (voir
   « Une seule monnaie » plus bas).
 - **Grimoire à 19 sorts** : Nommer, Héritage, Boussole, Tablette, Musique et le sort « Lumière »
-  sortent. Chapitre 1 : Progression, Relance, Farce, Lanterne, Bourrasque, Sentier, Relais,
+  sortent. Chapitre 1 : Progression, Relance (éteint par défaut), Farce, Lanterne, Bourrasque, Sentier, Relais,
   Question ; chapitre 2 : Grand Regard, Abri, Cordée, Conseil, Pause, Rôle ; chapitre 3 : Esquive,
   Mentorat, Lettre, Choix ; troisième trimestre : Consécration.
 - **L'écran des sorts** range les sorts en cinq moments (avant de lancer, après le jet, pendant le
@@ -472,11 +473,11 @@ et on touche **Créer le sort** : le code (SL…) est attribué tout seul.
 Dans une partie du plateau 1 qui monte l'**escalier** (voir
 [Chapitres et progression](chapitres-et-progression.md)) :
 
-- **Les sorts s'ouvrent à la séance 3** : Progression, et les deux sorts du peuple (Lanterne et
-  Bourrasque pour les Licornes, Sentier et Relais pour les Gnomes). **Relance, Farce et Question
-  arrivent à la séance 4.** Avant, le bouton « Jeter un sort » n'apparaît pas sur l'écran
+- **Les sorts s'ouvrent à la séance 4** : Progression, et les deux sorts du peuple (Lanterne et
+  Bourrasque pour les Licornes, Sentier et Relais pour les Gnomes). **Farce et Question arrivent
+  à la séance 5** (et Relance, quand son réglage est allumé). Avant, le bouton « Jeter un sort » n'apparaît pas sur l'écran
   d'équipe ; un sort pas encore ouvert ne se prépare pas, même par le MJ.
-- **Le Marché s'ouvre à la séance 4.** D'ici là, l'onglet affiche « Le Marché est fermé pour
+- **Le Marché s'ouvre à la séance 5.** D'ici là, l'onglet affiche « Le Marché est fermé pour
   cette partie. » L'ancienne case « Marché fermé au chapitre 1 » n'existe plus.
 - Le MJ peut avancer d'une marche (« Ouvrir la suite ») ou couper l'escalier : tout s'ouvre.
 
@@ -495,6 +496,9 @@ Dans une partie du plateau 1 qui monte l'**escalier** (voir
 - Un élève en **retrait** lit et tient une page ; le Marché et le pot lui restent fermés.
 
 ## Relance annule le jet (9 novembre 2026)
+
+> Depuis le 29 novembre 2026, le sort Relance est **éteint par défaut**. Cette partie décrit ce
+> qui se passe quand le MJ l'allume (Réglages → Tenir, case « Sort Relance »).
 
 Relance sert à effacer un jet jugé nul — un petit score, une case d'arrivée défavorable. Pour que
 ce choix ait un sens, la case ne doit pas déjà avoir joué :

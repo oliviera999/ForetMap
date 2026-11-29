@@ -52,6 +52,9 @@ async function setGlSetting(key, value) {
   invalidateGameplayCache();
 }
 
+/** Réglage à passer à `createTenirGame({ settings })` pour jouer avec le sort Relance allumé. */
+const RELANCE_ALLUMEE = Object.freeze({ 'gameplay.tenir_relance': true });
+
 /** Réglages de base d'une suite « tenir » : mouture active, vitalité, plafonds 8/8, Marché. */
 async function enableTenirSettings(extra = {}) {
   const base = {
@@ -67,6 +70,9 @@ async function enableTenirSettings(extra = {}) {
     'gameplay.spell_cast_contribution_mode': 'coordinator',
     'gameplay.spell_cast_team_scope': 'own_team',
     'gameplay.marker_effect_auto_move_enabled': true,
+    // Défaut du produit (décision du 29/11/2026) : le sort Relance est éteint. Une suite qui
+    // éprouve l'arrivée en suspens l'allume par `settings: RELANCE_ALLUMEE`.
+    'gameplay.tenir_relance': false,
     ...extra,
   };
   for (const [key, value] of Object.entries(base)) await setGlSetting(key, value);
@@ -530,6 +536,7 @@ module.exports = {
   ouvrirTourEnJeu,
   BIOMES,
   setGlSetting,
+  RELANCE_ALLUMEE,
   enableTenirSettings,
   ensureTenirCorpus,
   ensureChapter,

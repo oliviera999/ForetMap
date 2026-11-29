@@ -56,6 +56,8 @@ export function GLSpellTenirEditor({ code = null, onSaved, onCreated }) {
   const [spell, setSpell] = useState(null);
   const [entreeFichier, setEntreeFichier] = useState(null);
   const [dansFichier, setDansFichier] = useState(false);
+  // Sort qu'un réglage éteint (Relance) : le serveur le dit, l'éditeur prévient.
+  const [eteintParReglage, setEteintParReglage] = useState(false);
   const [form, setForm] = useState(() => tenirSpellToForm(null));
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -66,6 +68,7 @@ export function GLSpellTenirEditor({ code = null, onSaved, onCreated }) {
     setSpell(res?.spell || null);
     setEntreeFichier(res?.entreeFichier || null);
     setDansFichier(res?.dansFichier === true);
+    setEteintParReglage(res?.eteintParReglage === true);
     setForm(tenirSpellToForm(res?.spell || null));
     setDirty(false);
   }, []);
@@ -196,6 +199,11 @@ export function GLSpellTenirEditor({ code = null, onSaved, onCreated }) {
       <p className="gl-hint">
         Le chapitre où le sort s’ouvre se règle dans Contenus → Chapitres (grimoire du chapitre).
       </p>
+      {eteintParReglage ? (
+        <p className="gl-hint" data-testid="gl-spell-tenir-eteint">
+          Éteint par le réglage « Sort Relance » (Réglages → Tenir).
+        </p>
+      ) : null}
       {errors.length ? (
         <div className="gl-error" role="alert">
           {errors.map((e) => (

@@ -1,6 +1,7 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { GLSpellsEditorPanel } from '../../src/gl/components/admin/GLSpellsEditorPanel.jsx';
+import { GLSpellTenirEditor } from '../../src/gl/components/admin/GLSpellTenirEditor.jsx';
 import {
   tenirFormToPayload,
   tenirSpellToForm,
@@ -135,6 +136,27 @@ describe('GLSpellsEditorPanel — sort du grimoire v2', () => {
         .mocked(apiGL)
         .mock.calls.some(([u, m]) => u === '/api/gl/admin/spells/SL036' && m === 'PUT'),
     ).toBe(false);
+  });
+});
+
+describe('GLSpellTenirEditor — sort éteint par un réglage', () => {
+  test('Relance, réglage éteint : l’éditeur le dit ; allumé, la ligne disparaît', async () => {
+    const RELANCE = { ...FARCE, spell_code: 'SL005', nom: 'Relance', fenetre: 'apres_jet' };
+    let eteint = true;
+    vi.mocked(apiGL).mockImplementation((url) =>
+      String(url) === '/api/gl/admin/spells/SL005/tenir'
+        ? Promise.resolve({ spell: RELANCE, dansFichier: true, eteintParReglage: eteint })
+        : Promise.resolve({}),
+    );
+    const { unmount } = render(<GLSpellTenirEditor code="SL005" />);
+    expect(await screen.findByTestId('gl-spell-tenir-eteint')).toHaveTextContent(
+      'Éteint par le réglage « Sort Relance » (Réglages → Tenir).',
+    );
+    unmount();
+    eteint = false;
+    render(<GLSpellTenirEditor code="SL005" />);
+    await screen.findByLabelText('Coût en gemmes');
+    expect(screen.queryByTestId('gl-spell-tenir-eteint')).toBeNull();
   });
 });
 

@@ -18,6 +18,7 @@ const { app } = require('../server');
 const db = require('../database');
 const { initSchema, execute, queryOne, queryAll, withTransaction } = db;
 const {
+  RELANCE_ALLUMEE,
   createTenirGame,
   importExempleChasse,
   ouvrirTourEnJeu,
@@ -86,7 +87,7 @@ before(async () => {
   await initSchema();
   // Plateau 3 : tout le grimoire v2 utile est ouvert (ouvertures cumulatives 1 → 3 ; celles par
   // chapitre sont testées dans gl-tenir-import).
-  ctx = await createTenirGame({ stamp: Date.now(), plateau: 3 });
+  ctx = await createTenirGame({ settings: RELANCE_ALLUMEE, stamp: Date.now(), plateau: 3 });
   await importExempleChasse(db, { game: ctx.game });
   await request(app).get(api('/tenir')).set(auth(ctx.adminToken)).expect(200);
   await ouvrirTourEnJeu(request, app, ctx);
@@ -640,7 +641,7 @@ test('Héritage : au seuil seulement, 1/chapitre/élève, versé à l’ouvertur
 
   const before = await readPlayerBourses(p(0).id);
   const settings = await getGameplaySettings();
-  const next = await createTenirGame({ stamp: Date.now() + 3 });
+  const next = await createTenirGame({ settings: RELANCE_ALLUMEE, stamp: Date.now() + 3 });
   const applied = await withTransaction((tx) =>
     appliquerHeritagesTx(tx, { gameId: next.game.id, classId: ctx.cls.id, settings }),
   );

@@ -30,6 +30,18 @@ const {
 
 const router = express.Router();
 
+/**
+ * Un sort qu'un réglage éteint (`SORTS_A_REGLAGE`, ex. Relance et `gameplay.tenir_relance`)
+ * l'est-il en ce moment ? L'éditeur du grimoire le dit au prof : le régler ici ne le rallume pas.
+ */
+async function eteintParReglage(code) {
+  const { SORTS_A_REGLAGE, sortEteintParReglage } = require('../../lib/shared/glTenirEscalierCore');
+  if (!SORTS_A_REGLAGE[String(code || '')]) return false;
+  const { getGameplaySettings } = require('../../lib/glSettings');
+  const { resolveTenirSettings } = require('../../lib/glTenir');
+  return sortEteintParReglage(resolveTenirSettings(await getGameplaySettings(), null), code);
+}
+
 // O7 — query `GET /spells` : reproduit exactement l'ancienne validation manuelle
 // `const spellCodes = parseSpellCodesFromQuery(req.query); if (spellCodes.length === 0) -> 400`.
 // La vérification est portée au niveau racine (path vide) pour que `formatZodError` renvoie le
@@ -496,6 +508,7 @@ router.post(
       spell: result.spell,
       entreeFichier: tenirSpellToFileEntry(row),
       dansFichier: codesSortsDuFichier().has(code),
+      eteintParReglage: await eteintParReglage(code),
     });
   }),
 );
@@ -527,6 +540,7 @@ router.get(
       spell: tenirSpellToDto(row),
       entreeFichier: tenirSpellToFileEntry(row),
       dansFichier: codesSortsDuFichier().has(code),
+      eteintParReglage: await eteintParReglage(code),
     });
   }),
 );
@@ -558,6 +572,7 @@ router.put(
       spell: result.spell,
       entreeFichier: tenirSpellToFileEntry(row),
       dansFichier: codesSortsDuFichier().has(code),
+      eteintParReglage: await eteintParReglage(code),
     });
   }),
 );
@@ -602,6 +617,7 @@ router.post(
       spell: tenirSpellToDto(saved),
       entreeFichier: tenirSpellToFileEntry(saved),
       dansFichier: codesSortsDuFichier().has(code),
+      eteintParReglage: await eteintParReglage(code),
     });
   }),
 );

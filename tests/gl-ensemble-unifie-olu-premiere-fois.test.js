@@ -61,6 +61,10 @@ before(async () => {
     overrides: { escalier: true, escalier_pas: 1 },
   });
   await importExempleChasse(db, { game: ctx.game });
+  // Une marche par jour : la partie est née la veille, la clôture du premier tour monte la 2.
+  await db.execute('UPDATE gl_games SET created_at = created_at - INTERVAL 13 HOUR WHERE id = ?', [
+    ctx.game.id,
+  ]);
 });
 
 test('catalogue : 24 lignes « première fois », une par clé, avec leur séance de l’escalier ; aucune ne gronde', () => {
@@ -91,7 +95,19 @@ test('évènement → clés : ce qu’Olu dirait, dans l’ordre (pur)', () => {
     'avancer',
     'tenir',
   ]);
+  // Séance 3 (le voile, la page témoin) : rien de plus à l'ouverture — ils se disent à leur
+  // propre évènement.
+  assert.deepEqual(cles({ eventType: 'tour_ouvert', escalier: s(3), plateau: 1 }), [
+    'avancer',
+    'tenir',
+  ]);
   assert.deepEqual(cles({ eventType: 'tour_ouvert', escalier: s(4), plateau: 1 }), [
+    'avancer',
+    'tenir',
+    'sorts',
+    'lumiere',
+  ]);
+  assert.deepEqual(cles({ eventType: 'tour_ouvert', escalier: s(5), plateau: 1 }), [
     'avancer',
     'tenir',
     'sorts',
@@ -102,9 +118,16 @@ test('évènement → clés : ce qu’Olu dirait, dans l’ordre (pur)', () => {
   assert.deepEqual(
     cles({
       eventType: 'escalier_pas',
-      payload: { pas: 3, motif: 'prof', modules: ['voile', 'page_temoin', 'sorts', 'lumiere'] },
+      payload: { pas: 4, motif: 'prof', modules: ['sorts', 'lumiere'] },
     }),
     ['sorts', 'lumiere'],
+  );
+  assert.deepEqual(
+    cles({
+      eventType: 'escalier_pas',
+      payload: { pas: 3, motif: 'prof', modules: ['voile', 'page_temoin'] },
+    }),
+    [],
   );
   assert.deepEqual(
     cles({
@@ -130,7 +153,7 @@ test('évènement → clés : ce qu’Olu dirait, dans l’ordre (pur)', () => {
   assert.deepEqual(
     cles({
       eventType: 'tour_ouvert',
-      escalier: { pas: 4 },
+      escalier: { pas: 5 },
       reglages: { lumiere: false, marche: false },
     }),
     ['avancer', 'tenir', 'sorts'],
@@ -171,7 +194,7 @@ test('évènement → clés : ce qu’Olu dirait, dans l’ordre (pur)', () => {
   // et « les comptes », que la tablette d'équipe dit elle-même (aucun évènement ne la désigne).
   const declenchees = new Set(
     [
-      { eventType: 'tour_ouvert', plateau: 4, escalier: s(4) },
+      { eventType: 'tour_ouvert', plateau: 4, escalier: s(5) },
       { eventType: 'tour_phase', payload: { phase: 'jeu' } },
       { eventType: 'tour_clos' },
       { eventType: 'pas_encore', payload: { kind: 'case' } },
@@ -201,7 +224,7 @@ test('en partie : la ligne est portée par l’évènement, une seule fois ; l�
     'tour_phase:olu-pf-role',
   ]);
   // Séance 1 : une page trouvée ne fait pas encore parler de « tenir » (séance 2), un bilan
-  // Team Spirit pas encore de la jauge de Lumière (séance 3). Rien n'est mémorisé.
+  // Team Spirit pas encore de la jauge de Lumière (séance 4). Rien n'est mémorisé.
   const trouvee = await emettre('page_trouvee', { zoneKey: 'cz-p1-01' }, ctx.teams[0].id);
   assert.equal(trouvee.payload.olu, undefined);
   const bilan = await emettre('team_spirit', {

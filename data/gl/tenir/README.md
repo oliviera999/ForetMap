@@ -240,7 +240,7 @@ Mentorat, SL033 Héritage ; SL036 à SL050 pour les nouveaux, SL022/029/034/035 
 sorts de `gl_spells` absents du fichier. **Une seule monnaie** (ensemble unifié, M1, PR 4) :
 `ressource` vaut toujours `gemmes` (`cartes` pour le seul sort de classe, sorti du grimoire) ; les
 valeurs `coeurs`, `peuple`, `choix` et `pacte` sont refusées par le chargeur. La Consécration
-coûte 8 gemmes : c'est le but de l'année, affiché grisé dès le chapitre 1. Ensemble unifié (M6, 17 novembre 2026) : **19 sorts** au grimoire ; un sort
+coûte 8 gemmes : c'est le but de l'année, affiché grisé dès le chapitre 1. Ensemble unifié (M6, 17 novembre 2026) : **19 sorts** au catalogue, **18 ouverts par défaut** — Relance (`SL005`) reste `actif` et lié à ses chapitres, mais le réglage `relance` (`gameplay.tenir_relance`, défaut `false`) l'éteint : aucun écran ne le propose, aucun jet n'attend ; à `true`, il revient sans déploiement ni import (`SORTS_A_REGLAGE` de `src/shared/glTenirEscalierCore.js`). Un sort
 `actif: false` (Nommer, Héritage, Boussole, Tablette, Musique, Lumière) reste au fichier, passe en
 `propose` et n'est ouvert à aucun chapitre ; la Cordée (fenêtre `jeu`, `effet_auto_json.prochain_tour`)
 agit au tour suivant et `offerte_plateau_4` la rend gratuite une fois par équipe au plateau 4.
@@ -273,7 +273,8 @@ La Plume en est sortie ; « Seconde chance » porte une `condition` : elle n'exi
 `defaut` : valeurs du profil `complet`, une clé par réglage `gameplay.tenir_<clé>` ; `profils` :
 `complet` (aucun écart) et `court` (`ecarts` appliqués par-dessus `defaut`). Le profil `prologue`
 a disparu (ensemble unifié, M8) : l'escalier du chapitre 1 le remplace — réglage `escalier`
-(`true` : une partie créée au plateau 1 ouvre ses règles séance après séance). `pages_par_semaine`
+(`true` : une partie créée au plateau 1 ouvre ses règles séance après séance, en **cinq marches**,
+une par jour au plus à la clôture d'un tour). `pages_par_semaine`
 (4) est la limite de veillée unique ; elle remplace `pages_veillee_par_semaine` et
 `defis_pages_par_semaine`. `max_health_points` a quitté le fichier (ensemble unifié, M1 : une seule
 monnaie ; `max_power_points`, 8, est le plafond de la bourse) — un fichier qui le porterait encore

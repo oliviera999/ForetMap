@@ -195,7 +195,7 @@ export function useGlTenirEquipe({
       : [];
   const des = maVue?.desProchainJet || settings?.des_count || 2;
   // Escalier du chapitre 1 (M8) : ce qui n'est pas encore ouvert n'est pas montré (jamais
-  // grisé). Les sorts arrivent à la séance 3 ; le Marché, à la séance 4, a son propre accès.
+  // grisé). Les sorts arrivent à la séance 4 ; le Marché, à la séance 5, a son propre accès.
   const escalier = tenir?.escalier || null;
   const sortsOuvertsParLEscalier = !escalier || escalier.sorts.length > 0;
   // « Maintenant, vous pouvez… » (M8) : les gestes possibles à cet instant, chacun avec l'appel
