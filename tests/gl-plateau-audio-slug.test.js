@@ -226,9 +226,39 @@ test('resolvePlateauAudioSlug — biomes hors trajet : clé unique, inchangée',
     resolvePlateauAudioSlug(4, 'desert_froid', null, ['plateau-4_desert-froid']),
     'plateau-4_desert-froid',
   );
-  // Sans leur clé historique, ils retombent sur la piste par défaut du plateau.
+  // Sans leur clé historique, ils retombent sur la piste par défaut du plateau (ecrans-5).
   assert.strictEqual(
     resoudre(resolvePlateauAudioSlug, MEDIATHEQUE_AUDIO, 4, 'desert_froid'),
     'taiga',
   );
+});
+
+/** Lot G&L ecrans-5, étape 3 — la musique d'intro de l'app ne prend plus une image. */
+test('resolveIntroAudioSlug — une clé d’image rend null, une clé audio rend la clé', async () => {
+  const { resolveIntroAudioSlug } = await import('../src/gl/utils/resolvePlateauAudioSlug.js');
+  const image = { relativePath: 'media-library/image/2026/10/intro_01_la-boite.png' };
+  // `intro_01_la-boite` est une image de l'intro : jamais une musique.
+  assert.strictEqual(
+    resolveIntroAudioSlug(['intro_01_la-boite'], { 'intro_01_la-boite': image }),
+    null,
+  );
+  // Ni par le repli sur toute clé `intro_*`.
+  const images = {
+    'intro_01_la-boite': image,
+    'intro_02_le-copiste': { relativePath: 'media-library/image/2026/10/intro_02.png' },
+  };
+  assert.strictEqual(resolveIntroAudioSlug(Object.keys(images), images), null);
+  // Sans index, on ne sait pas ce qu'est la clé : rien n'est retenu.
+  assert.strictEqual(resolveIntroAudioSlug(['intro_01_la-boite']), null);
+  // Une vraie piste audio est retenue, devant les images.
+  const avecSon = {
+    ...images,
+    intro_ambiance: { relativePath: 'media-library/audio/2026/11/intro_ambiance.mp3' },
+  };
+  assert.strictEqual(resolveIntroAudioSlug(Object.keys(avecSon), avecSon), 'intro_ambiance');
+  const autreSon = {
+    ...images,
+    'intro_theme-audio': { relativePath: 'media-library/audio/2026/11/theme.mp3' },
+  };
+  assert.strictEqual(resolveIntroAudioSlug(Object.keys(autreSon), autreSon), 'intro_theme-audio');
 });

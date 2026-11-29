@@ -157,12 +157,23 @@ export function resolvePlateauAudioSlug(
   return null;
 }
 
-export function resolveIntroAudioSlug(knownSlugs = []) {
+/**
+ * Clé audio de la musique d'intro de l'app, ou `null`.
+ *
+ * Seule une clé dont le `relativePath` passe par `/audio/` est retenue (`intro_01_la-boite`
+ * est une **image** de l'intro, lot ecrans-5) : sans index des clés, rien n'est retenu.
+ *
+ * @param {string[]|Set<string>} knownSlugs clés connues de la médiathèque
+ * @param {Record<string, { relativePath?: string }>|null} keyIndex index des clés
+ */
+export function resolveIntroAudioSlug(knownSlugs = [], keyIndex = null) {
   const set = toSet(knownSlugs);
+  const isAudio = (slug) => isAudioMediaKey(slug, keyIndex, { strict: true });
+  const intro = [...set].filter((slug) => slug.startsWith('intro_') && isAudio(slug));
   return (
-    pickExistingKey(['intro_ambiance', 'intro_loop', 'intro_01_la-boite'], set, () => true) ||
-    [...set].find((slug) => slug.startsWith('intro_') && slug.includes('audio')) ||
-    [...set].filter((slug) => slug.startsWith('intro_')).sort()[0] ||
+    pickExistingKey(['intro_ambiance', 'intro_loop', 'intro_01_la-boite'], set, isAudio) ||
+    intro.find((slug) => slug.includes('audio')) ||
+    intro.sort()[0] ||
     null
   );
 }
