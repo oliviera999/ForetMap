@@ -71,7 +71,10 @@
   d'arrivée doit être celle que donne leur **dernier lancer** (et un lancer ne sert qu'à un
   déplacement) ; si les dés virtuels sont coupés (dés physiques en classe), le jeu ne peut
   pas connaître le résultat et admet toute avance de 1 à 30 cases — la vérification reste
-  alors la vôtre.
+  alors la vôtre. En mode repères numérotés, une mascotte qui change de case **saute de case en
+  case** (en avançant comme en reculant) sur la tablette d'équipe, la projection et la console ;
+  au-delà de 12 cases, ou si l'appareil demande moins d'animations, elle se place d'un coup. La
+  fenêtre d'une case posée sur le plateau s'ouvre quand la mascotte y arrive.
 - **Les équipes pendant la partie** : un élève choisit ou change librement d'équipe tant que
   la partie est **en préparation**. Une fois la partie lancée, un élève sans équipe peut
   encore en rejoindre une, mais **un élève déjà placé ne change plus d'équipe tout seul** —
