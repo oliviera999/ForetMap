@@ -12,3 +12,6 @@
   joué. ») sans rien écrire, au lieu de rendre la main à la première équipe ; le prof passe au voile. La
   console garde son bouton « Équipe suivante » jusqu'au lot ecrans-4. Le banc n'appelle plus « équipe
   suivante » après la dernière équipe.
+- **Lumière : la jauge repart à 0** (décision 2 du 19/11) : au palier, un seul palier est compté par ajout et
+  la jauge repart à 0 (le dépassement n'est plus gardé) ; le voile recule une fois, pas deux. Le plafond
+  sous le palier tant que l'escalier du chapitre 1 n'a pas ouvert la Lumière ne change pas.
