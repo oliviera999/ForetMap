@@ -6,6 +6,10 @@
  * (`chapitre_scope` ≤ plateau le plus avancé de ses parties, hors brouillon). `tous`, `0` et
  * vide : tout le monde ; `fin` (et toute valeur non numérique) : le prof seul. Le prof voit
  * tout. La règle vaut pour la liste, l'index des liens, la fiche et ses termes liés.
+ *
+ * Étape 5.2 (décision QV5) : la fiche ne sert les notes d'auteur (`role_recit`,
+ * `correspondance_reelle`, `source`) qu'au prof ; la liste et l'index ne les servent à personne.
+ * Une tablette d'équipe (invité) est refusée par `requireGlAuth` (403 `guestBlocked`).
  */
 
 require('./helpers/setup');
@@ -15,6 +19,7 @@ const request = require('supertest');
 const { app } = require('../server');
 const { initSchema, execute, queryOne } = require('../database');
 const { invalidateGameplayCache } = require('../lib/glSettings');
+const { signAuthToken } = require('../middleware/requireTeacher');
 const { isLoreScopeOpenForPlateau } = require('../lib/glLoreGlossaryMatch');
 const {
   createGlAdmin,
@@ -42,7 +47,15 @@ const VISAGES = ['grise', 'silence', 'detricotage', 'effacement'];
 const NOMS_VISAGES = ['Grise', 'Silence', 'Détricotage', 'Effacement'];
 const CODES = Object.values(TERMES).map((t) => t.code);
 
+// Notes d'auteur (contenu-5.2, décision QV5) : au prof seulement.
+const NOTES = {
+  role_recit: `Note de rôle ${suffix}`,
+  correspondance_reelle: `Note de correspondance ${suffix}`,
+  source: `Note de source ${suffix}`,
+};
+
 let adminToken = '';
+let guestToken = '';
 const playerTokens = {};
 const chapterIds = [];
 const gameIds = [];
@@ -126,11 +139,30 @@ before(async () => {
   for (const t of Object.values(TERMES)) {
     await execute(
       `INSERT INTO gl_lore_glossary_terms
-         (lore_code, terme, categorie, niveau, definition_courte, chapitre_scope, statut)
-       VALUES (?, ?, 'concept', ?, ?, ?, 'actif')`,
-      [t.code, t.terme, t.niveau || 'recit', `Définition de ${t.terme}`, t.scope],
+         (lore_code, terme, categorie, niveau, definition_courte, definition_complete,
+          role_recit, correspondance_reelle, source, chapitre_scope, statut)
+       VALUES (?, ?, 'concept', ?, ?, ?, ?, ?, ?, ?, 'actif')`,
+      [
+        t.code,
+        t.terme,
+        t.niveau || 'recit',
+        `Définition de ${t.terme}`,
+        `Définition complète de ${t.terme}`,
+        NOTES.role_recit,
+        NOTES.correspondance_reelle,
+        NOTES.source,
+        t.scope,
+      ],
     );
   }
+  guestToken = await signAuthToken({
+    product: 'gl',
+    userType: 'gl_guest',
+    userId: `guest-monde-${stamp}`,
+    roleSlug: 'gl_observateur',
+    permissions: ['gl.read'],
+    displayName: 'Visiteur',
+  });
   for (const key of [...VISAGES, 'zero', 'fin']) {
     await execute('INSERT INTO gl_lore_glossary_relations (from_code, to_code) VALUES (?, ?)', [
       TERMES.tous.code,
@@ -175,16 +207,21 @@ async function visibleCodes(token) {
   const list = await get('/glossary', token).expect(200);
   const index = await get('/glossary/link-index', token).expect(200);
   const fiche = await get(`/glossary/${TERMES.tous.code}`, token).expect(200);
+  // La base de test partagée peut porter d'autres fiches : on ne lit que celles de ce test.
+  const ours = (items) => items.filter((row) => CODES.includes(row.lore_code));
   const mine = (items) =>
-    items
+    ours(items)
       .map((row) => row.lore_code)
-      .filter((code) => CODES.includes(code))
       .sort();
   return {
     list: mine(list.body.items),
     index: mine(index.body.items),
     related: mine(fiche.body.relatedTerms),
-    texte: JSON.stringify([list.body, index.body, fiche.body.relatedTerms]),
+    texte: JSON.stringify([
+      ours(list.body.items),
+      ours(index.body.items),
+      ours(fiche.body.relatedTerms),
+    ]),
   };
 }
 
@@ -244,4 +281,39 @@ test('prof : tous les termes, partout', async () => {
   assert.deepStrictEqual(seen.list, [...CODES].sort());
   assert.deepStrictEqual(seen.index, [...CODES].sort());
   assert.deepStrictEqual(seen.related, codesOf(...VISAGES, 'zero', 'fin'));
+});
+
+const CHAMPS_NOTES = ['role_recit', 'correspondance_reelle', 'source'];
+
+test('fiche (QV5) : un élève la reçoit sans les notes d’auteur', async () => {
+  const res = await get(`/glossary/${TERMES.tous.code}`, playerTokens.p1).expect(200);
+  for (const champ of CHAMPS_NOTES) {
+    assert.ok(!(champ in res.body.term), `« ${champ} » servi à un élève`);
+  }
+  assert.strictEqual(res.body.term.definition_courte, `Définition de ${TERMES.tous.terme}`);
+  assert.strictEqual(
+    res.body.term.definition_complete,
+    `Définition complète de ${TERMES.tous.terme}`,
+  );
+  assert.ok(!JSON.stringify(res.body).includes('Note de'), 'une note d’auteur a fui');
+});
+
+test('fiche (QV5) : le prof reçoit les notes d’auteur', async () => {
+  const res = await get(`/glossary/${TERMES.tous.code}`, adminToken).expect(200);
+  for (const champ of CHAMPS_NOTES) assert.strictEqual(res.body.term[champ], NOTES[champ]);
+});
+
+test('liste et index (QV5) : aucune note d’auteur, pour personne', async () => {
+  for (const token of [adminToken, playerTokens.p2]) {
+    const list = await get('/glossary', token).expect(200);
+    const index = await get('/glossary/link-index', token).expect(200);
+    assert.ok(!JSON.stringify([list.body, index.body]).includes('Note de'));
+  }
+});
+
+test('tablette d’équipe / invité : le lexique lui est refusé (403 guestBlocked)', async () => {
+  for (const path of ['/glossary', '/glossary/link-index', `/glossary/${TERMES.tous.code}`]) {
+    const res = await get(path, guestToken).expect(403);
+    assert.strictEqual(res.body.guestBlocked, true, path);
+  }
 });

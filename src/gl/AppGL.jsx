@@ -1355,6 +1355,7 @@ export function AppGL() {
               loreCode={loreGlossaryPopoverCode}
               onClose={closeLoreGlossaryPopover}
               onOpenFullGlossary={openLoreGlossaryFullTab}
+              isStaff={showStaffAdminUi}
             />
             <GLSpellPopover
               open={!!spellPopoverCode}

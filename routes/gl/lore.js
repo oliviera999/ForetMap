@@ -839,6 +839,9 @@ async function loadPlayerMaxPlateau(playerId) {
   return Number.isFinite(max) && max > 0 ? max : null;
 }
 
+/** Colonnes de la fiche réservées au prof (notes d'auteur du lexique). */
+const LORE_AUTHOR_NOTE_FIELDS = Object.freeze(['role_recit', 'correspondance_reelle', 'source']);
+
 /** Plateau du chapitre d'une partie (hors brouillon) ; `null` sinon. */
 async function loadGameMaxPlateau(gameId) {
   const id = Number(gameId);
@@ -981,9 +984,18 @@ router.get(
           )
     ).map((row) => ({ lore_code: row.lore_code, terme: row.terme, niveau: row.niveau }));
 
+    // Notes d'auteur (décision QV5 du 24/11/2026) : `role_recit`, `correspondance_reelle` et
+    // `source` disent ce que le jeu tait ; elles restent en base pour le prof et ne partent
+    // jamais vers un élève.
+    const servedTerm = mj
+      ? term
+      : Object.fromEntries(
+          Object.entries(term).filter(([key]) => !LORE_AUTHOR_NOTE_FIELDS.includes(key)),
+        );
+
     return res.json({
       term: {
-        ...term,
+        ...servedTerm,
         categorie_label: LORE_GLOSSARY_CATEGORY_LABELS[term.categorie] || term.categorie,
         niveau_label: LORE_NIVEAU_LABELS[term.niveau] || term.niveau,
       },
