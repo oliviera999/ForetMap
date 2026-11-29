@@ -213,6 +213,9 @@ export function useGlTenirEquipe({
     des,
     questionDue: !!questionDue,
     fouillesRestantes: fouilles ? fouilles.restantes : null,
+    // La sonde d'une bonne réponse de case (servie par le tour) ; sans chasse, pas de plateau
+    // à toucher.
+    sondesRestantes: chasse ? Number(maVue?.sondesRestantes) || 0 : 0,
     pagesATenir,
     sortsOuverts: sortsOuvertsParLEscalier && sortsDisponibles,
     defis: settings?.defis !== false,

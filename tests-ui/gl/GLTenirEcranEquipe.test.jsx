@@ -565,6 +565,160 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     expect(screen.getByTestId('gl-tenir-moment-souffle')).toHaveTextContent('Le voile avance.');
   });
 
+  // La sonde (chantier « décisions », lot moteur-4) : une bonne réponse à une question de case
+  // en donne une, que le tour sert à l'équipe (`sondesRestantes`).
+  describe('la sonde', () => {
+    const tourAvecSonde = (sondesRestantes) => ({
+      round: { number: 1, phase: 'jeu' },
+      teams: [{ id: 2, hasRolledDiceThisRound: true, sondesRestantes }],
+    });
+    const chasseAvec = (setFouilleMode, extra = {}) => ({
+      carnet: { pages: [], fouilles: { restantes: 2, quota: 2, sousVoile: false } },
+      fouilleMode: false,
+      sondeMode: false,
+      setFouilleMode,
+      refresh: vi.fn(),
+      ...extra,
+    });
+    /** Un évènement de plus dans la partie : l'écran relit le tour, comme en séance. */
+    const partieApres = (n) => ({
+      ...gameState,
+      events: Array.from({ length: n }, (_, i) => ({ id: i + 1, eventType: 'move', teamId: 9 })),
+    });
+
+    test('après une bonne réponse : « Sondez le plateau : touchez un dessin. » avant la fouille, plateau armé au bord doré ; puis le verdict « Sonde : … » et « Continuer »', async () => {
+      const setFouilleMode = vi.fn();
+      const etat = brancher(tourAvecSonde(1));
+      const { rerender } = render(ecran({ chasse: chasseAvec(setFouilleMode) }));
+      await waitFor(() => expect(etatDuMoment()).toBe('sonde'));
+      expect(screen.getByTestId('gl-tenir-moment-sonde')).toHaveTextContent(
+        'Sondez le plateau : touchez un dessin.',
+      );
+      // Le plateau passe en mode fouille de lui-même : son toucher enverra la sonde.
+      expect(screen.getByTestId('gl-tenir-plateau')).toHaveClass('is-fouille');
+      expect(screen.getByTestId('gl-tenir-equipe')).toHaveClass('is-fouille');
+      await waitFor(() => expect(setFouilleMode).toHaveBeenCalledWith(true, { sonde: true }));
+      // Aucun gros bouton : la sonde se joue sur le plateau. Les deux fouilles sont toujours là.
+      expect(document.querySelector('.gl-tenir-moment__gros')).toBeNull();
+      expect(gestesMontres()).toEqual(['fouiller', 'jeter']);
+      expect(document.querySelector('[data-geste="fouiller"]')).toHaveTextContent(
+        'Fouiller · 2 fouilles',
+      );
+      expect(findForbiddenString(screen.getByTestId('gl-tenir-equipe').textContent)).toBeNull();
+
+      // Le plateau est armé pour la sonde : la carte ne bouge pas, rien ne le désarme.
+      setFouilleMode.mockClear();
+      rerender(
+        ecran({ chasse: chasseAvec(setFouilleMode, { fouilleMode: true, sondeMode: true }) }),
+      );
+      expect(etatDuMoment()).toBe('sonde');
+      expect(setFouilleMode).not.toHaveBeenCalled();
+
+      // L'équipe touche un dessin : le verdict, préfixé « Sonde : », et « Continuer ».
+      etat.tour = tourAvecSonde(0);
+      const avant = lecturesDuTour();
+      rerender(
+        ecran({
+          gameState: partieApres(1),
+          chasse: chasseAvec(setFouilleMode, {
+            dernierVerdict: { verdict: 'chaud', sonde: true, at: 30 },
+          }),
+        }),
+      );
+      expect(etatDuMoment()).toBe('retour');
+      expect(screen.getByTestId('gl-tenir-retour')).toHaveTextContent(
+        'Sonde : chaud, une page dort tout près.',
+      );
+      expect(screen.getByTestId('gl-tenir-plateau')).not.toHaveClass('is-fouille');
+      await waitFor(() => expect(lecturesDuTour()).toBeGreaterThan(avant));
+      fireEvent.click(screen.getByTestId('gl-tenir-continuer'));
+      // La sonde est jouée : la carte passe à la fouille, deux fouilles intactes.
+      await waitFor(() => expect(etatDuMoment()).toBe('geste'));
+      const gros = document.querySelector('.gl-tenir-moment__gros');
+      expect(gros).toHaveAttribute('data-geste', 'fouiller');
+      expect(gros).toHaveTextContent('2 fouilles');
+      expect(setFouilleMode).not.toHaveBeenCalledWith(true, { sonde: true });
+    });
+
+    test('« Fouiller », en puce, passe à la fouille ; « Arrêter de fouiller » revient à la sonde', async () => {
+      const setFouilleMode = vi.fn();
+      brancher(tourAvecSonde(1));
+      const { rerender } = render(ecran({ chasse: chasseAvec(setFouilleMode) }));
+      await waitFor(() => expect(etatDuMoment()).toBe('sonde'));
+      rerender(
+        ecran({ chasse: chasseAvec(setFouilleMode, { fouilleMode: true, sondeMode: true }) }),
+      );
+      setFouilleMode.mockClear();
+      fireEvent.click(document.querySelector('[data-geste="fouiller"]'));
+      expect(setFouilleMode).toHaveBeenCalledWith(true);
+      // Le plateau attend une fouille : la carte est celle d'une fouille, sans rien réarmer.
+      setFouilleMode.mockClear();
+      rerender(ecran({ chasse: chasseAvec(setFouilleMode, { fouilleMode: true }) }));
+      expect(etatDuMoment()).toBe('geste');
+      expect(screen.getByTestId('gl-tenir-fouilles')).toHaveTextContent(
+        'Touchez la carte · 2 fouilles',
+      );
+      expect(setFouilleMode).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByRole('button', { name: 'Arrêter de fouiller' }));
+      expect(setFouilleMode).toHaveBeenLastCalledWith(false);
+      setFouilleMode.mockClear();
+      rerender(ecran({ chasse: chasseAvec(setFouilleMode) }));
+      expect(etatDuMoment()).toBe('sonde');
+      await waitFor(() => expect(setFouilleMode).toHaveBeenCalledWith(true, { sonde: true }));
+    });
+
+    test('sonde armée, puis elle n’est plus à jouer (un autre appareil l’a jouée, la phase change) : le plateau se désarme seul', async () => {
+      const setFouilleMode = vi.fn();
+      const etat = brancher(tourAvecSonde(1));
+      const armee = () => chasseAvec(setFouilleMode, { fouilleMode: true, sondeMode: true });
+      const { rerender } = render(ecran({ chasse: chasseAvec(setFouilleMode) }));
+      await waitFor(() => expect(etatDuMoment()).toBe('sonde'));
+      await waitFor(() => expect(setFouilleMode).toHaveBeenCalledWith(true, { sonde: true }));
+      rerender(ecran({ chasse: armee() }));
+      expect(setFouilleMode).not.toHaveBeenCalledWith(false);
+      // Un autre appareil de l'équipe joue la sonde : le tour relu n'en sert plus.
+      etat.tour = tourAvecSonde(0);
+      rerender(ecran({ gameState: partieApres(1), chasse: armee() }));
+      await waitFor(() => expect(setFouilleMode).toHaveBeenCalledWith(false));
+      expect(etatDuMoment()).toBe('geste');
+      expect(screen.getByTestId('gl-tenir-plateau')).not.toHaveClass('is-fouille');
+
+      // Le prof passe au voile pendant que la sonde attend : même chose.
+      etat.tour = tourAvecSonde(1);
+      setFouilleMode.mockClear();
+      rerender(
+        ecran({
+          gameState: partieApres(2),
+          chasse: armee(),
+          tenir: tenirWith({}, { round: { number: 1, phase: 'souffle' } }),
+        }),
+      );
+      await waitFor(() => expect(setFouilleMode).toHaveBeenCalledWith(false));
+      await waitFor(() => expect(etatDuMoment()).toBe('souffle'));
+    });
+
+    test('sans sonde, sans chasse ou sans le droit de fouiller : la carte ne la propose pas', async () => {
+      const setFouilleMode = vi.fn();
+      brancher(tourAvecSonde(0));
+      const { unmount } = render(ecran({ chasse: chasseAvec(setFouilleMode) }));
+      await waitFor(() => expect(etatDuMoment()).toBe('geste'));
+      expect(setFouilleMode).not.toHaveBeenCalledWith(true, { sonde: true });
+      unmount();
+      // Droit de fouiller fermé (fenêtre du prof en hybride) : la sonde attend avec lui.
+      brancher(tourAvecSonde(1));
+      render(
+        ecran({
+          chasse: chasseAvec(setFouilleMode),
+          tenir: tenirWith({ ...TOUT, fouiller: false }, { surface: 'hybride' }),
+        }),
+      );
+      await waitFor(() => expect(lecturesDuTour()).toBeGreaterThan(0));
+      await waitFor(() => expect(etatDuMoment()).toBe('geste'));
+      expect(screen.queryByTestId('gl-tenir-moment-sonde')).toBeNull();
+      expect(setFouilleMode).not.toHaveBeenCalledWith(true, { sonde: true });
+    });
+  });
+
   test('tiroir « L’équipe » : fermé par défaut ; « Lire » l’ouvre sur le carnet ; il garde les cases à venir et « Mes badges »', async () => {
     brancher({
       round: { number: 1, phase: 'jeu' },

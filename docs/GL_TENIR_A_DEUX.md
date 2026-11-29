@@ -418,8 +418,11 @@ même sur la tablette (`GLTeamSessionView`, tour ouvert ou non) et sur le compte
   panneau, un seul bouton « Recentrer ») ;
 - la carte du moment, `GLTenirMoment` : `momentDeLEquipe` (`src/gl/utils/glTenirMoment.js`,
   fonction pure) rend **un seul** état, le premier vrai de `ETATS_DU_MOMENT` ; en état `geste`,
-  un gros bouton selon `ORDRE_DES_GESTES` (répondre, lancer, fouiller, lire, sorts) et
-  `PUCES_MAX` puces. Un geste fermé est **absent** (plus de bouton grisé) ;
+  un gros bouton selon `ORDRE_DES_GESTES` (répondre, lancer, sonder, fouiller, lire, sorts) et
+  `PUCES_MAX` puces. Un geste fermé est **absent** (plus de bouton grisé). La sonde (`sonder`,
+  servie par `sondesRestantes` de `GET …/tenir/tour`) n'est jamais un bouton : en tête, elle
+  donne l'état `sonde` (« Sondez le plateau : touchez un dessin. »), et l'écran arme le plateau
+  (`useGlChasse › setFouilleMode(true, { sonde: true })`) ;
 - le bandeau `GLTenirBandeau` (phase, sablier, bourses, icône « Relire l'écran » si le temps
   réel est coupé — `useGlTempsReelCoupe` — ou l'état périmé) et son tiroir `GLTenirTiroir`.
 

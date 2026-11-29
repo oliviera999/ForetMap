@@ -725,6 +725,15 @@
       "variables": []
     },
     {
+      "id": "olu-pf-sonde",
+      "moment": "premiere_fois",
+      "cle": "sonde",
+      "seance_escalier": 1,
+      "expression": "explique",
+      "texte": "Je ne vois pas les pages, je sens leur chaleur. Touchez un dessin : chaud, tiède ou froid.",
+      "variables": []
+    },
+    {
       "id": "olu-pf-peripetie",
       "moment": "premiere_fois",
       "cle": "peripetie",

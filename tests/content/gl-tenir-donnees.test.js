@@ -34,11 +34,11 @@ const EXPECTED = {
   missions: ['missions', 20],
   // 15 badges + « Bon rangeur » (ensemble unifié, M21).
   badges: ['badges', 16],
-  // 77 lignes de commentaire + 24 « première fois » (ensemble unifié, M8 ; « les comptes »,
-  // dite par la tablette d'équipe, depuis le chantier « écrans de séance ») + 4 erreurs du
-  // plateau 1 (olu-78 à olu-81) + 3 lignes de l'oiseau (olu-oiseau-02 à 04) — chantier
-  // « décisions », lot contenu-1.
-  'olu-lignes': ['lignes', 108],
+  // 77 lignes de commentaire + 25 « première fois » (ensemble unifié, M8 ; « les comptes »,
+  // dite par la tablette d'équipe, depuis le chantier « écrans de séance » ; « la sonde »,
+  // chantier « décisions », lot moteur-4) + 4 erreurs du plateau 1 (olu-78 à olu-81) + 3 lignes
+  // de l'oiseau (olu-oiseau-02 à 04) — chantier « décisions », lot contenu-1.
+  'olu-lignes': ['lignes', 109],
   parures: ['parures', 12],
   sorts: ['sorts', 25],
 };

@@ -968,7 +968,7 @@ sorts (`SL002` et les deux du peuple), la jauge de Lumière ; 5 le Marché, les 
   `page_temoin` `{ zoneKey, roundNumber }`.
 - Le profil `prologue` est supprimé (migration 369 : `complet` + escalier à la séance atteinte).
 
-**Olu « première fois » (M8).** `olu-lignes.json` porte 24 lignes de moment `premiere_fois`
+**Olu « première fois » (M8).** `olu-lignes.json` porte 25 lignes de moment `premiere_fois`
 (`cle`, `seance_escalier`). Deux n'ont aucun évènement : `main` (en attente) et `comptes`, que la
 tablette d'équipe dit elle-même, une fois. Le serveur désigne les autres sur l'évènement qui les
 déclenche :

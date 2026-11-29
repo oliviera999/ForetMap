@@ -12,7 +12,7 @@
  */
 
 import { PHASE_AUCUN_TOUR } from '../constants/tenirPhases.js';
-import { TENIR_VERDICT_TEXTES } from '../constants/tenirTextes.js';
+import { TENIR_SONDE_TEXTES, TENIR_VERDICT_TEXTES } from '../constants/tenirTextes.js';
 import { MESSAGE_SPECTATEUR } from '../../shared/glMainCore.js';
 import { numeroCase } from '../../shared/glCaseNumeroCore.js';
 
@@ -20,6 +20,10 @@ import { numeroCase } from '../../shared/glCaseNumeroCore.js';
  * Les états de la carte du moment, du plus pressant au moins pressant : la carte affiche le
  * **premier vrai**. `camp` passe devant `clos` : une partie close a presque toujours son
  * dernier tour en phase `clos`, et « Ce qui change » ne se verrait jamais sinon.
+ *
+ * `sonde` (« Sondez le plateau : touchez un dessin. ») est le geste « sonder » quand il vient en
+ * tête : répondre et lancer passent avant lui (état `geste`), il passe avant fouiller, lire et
+ * les sorts. Le plateau est alors en mode fouille : le toucher envoie la sonde.
  */
 export const ETATS_DU_MOMENT = Object.freeze([
   'peripetie',
@@ -31,6 +35,7 @@ export const ETATS_DU_MOMENT = Object.freeze([
   'jet_attente',
   'retour',
   'geste',
+  'sonde',
   'joue',
   'souffle',
   'camp',
@@ -38,8 +43,19 @@ export const ETATS_DU_MOMENT = Object.freeze([
   'attente',
 ]);
 
-/** Ordre du gros bouton : le premier geste ouvert de cette liste. */
-export const ORDRE_DES_GESTES = Object.freeze(['repondre', 'lancer', 'fouiller', 'lire', 'jeter']);
+/**
+ * Ordre du gros bouton : le premier geste ouvert de cette liste. La sonde (`sonder`, une par
+ * bonne réponse à une question de case) n'est jamais un bouton : quand elle vient en tête, la
+ * carte passe à l'état `sonde` et le plateau attend le toucher.
+ */
+export const ORDRE_DES_GESTES = Object.freeze([
+  'repondre',
+  'lancer',
+  'sonder',
+  'fouiller',
+  'lire',
+  'jeter',
+]);
 
 /** Puces des autres gestes ouverts, sous le gros bouton. */
 export const PUCES_MAX = 3;
@@ -52,6 +68,8 @@ export const TEXTES_DU_MOMENT = Object.freeze({
   patience: 'Pour l’instant, regardez le plateau.',
   /** Surface « tableau » : le prof porte les gestes, l'écran de l'élève regarde. */
   tableau: 'Le tour se joue au tableau.',
+  /** L'équipe a une sonde à jouer : le plateau attend son toucher. */
+  sonde: 'Sondez le plateau : touchez un dessin.',
   souffle: 'Le voile avance.',
   camp: 'Vous êtes au camp : le chapitre est terminé.',
   clos: 'Le tour est terminé.',
@@ -137,7 +155,7 @@ export function tourEstJoue({ aLance = false, auCamp = false, fouilles = null } 
  * @param {object|null} [p.retour] retour non acquitté (`retourDuMoment`)
  * @param {Array<{ geste: string, role: string|null, texte: string }>} [p.maintenant]
  *   gestes ouverts à cet instant (`maintenantVousPouvez`, `glSortMomentsCore`)
- * @param {boolean} [p.fouilleMode] le plateau attend un toucher de fouille
+ * @param {boolean} [p.fouilleMode] le plateau attend un toucher de fouille (pas de sonde)
  * @param {number|null} [p.fouillesRestantes] fouilles encore possibles ce tour
  * @param {number} [p.des] dés du prochain jet (1 après une case Souffle)
  * @param {boolean} [p.sortsOuverts] la liste des sorts est dépliée
@@ -149,7 +167,7 @@ export function tourEstJoue({ aLance = false, auCamp = false, fouilles = null } 
  * @param {boolean} [p.presenceOuverte] l'équipe peut dire qui manque (présences du tour)
  * @param {boolean} [p.aucunGeste] aucun geste joué ce tour (`aucunGesteDuTour`)
  * @returns {{ etat: string, texte: string|null, geste: string|null, role: string|null,
- *   libelle: string|null, detail: string|null, fouille: boolean, sorts: boolean,
+ *   libelle: string|null, detail: string|null, fouille: boolean, sonde: boolean, sorts: boolean,
  *   presence: boolean, origine: string|null, spectateur: boolean,
  *   puces: Array<{ geste: string, role: string|null, texte: string, libelle: string,
  *   detail: string|null, court: string }> }}
@@ -184,6 +202,7 @@ export function momentDeLEquipe({
     libelle: null,
     detail: null,
     fouille: false,
+    sonde: false,
     sorts: false,
     presence: false,
     origine: null,
@@ -217,13 +236,30 @@ export function momentDeLEquipe({
   const fouilleEnCours = fouilleMode && gestes.some((m) => m.geste === 'fouiller');
   // Le geste suivant acquitte le retour : une fouille en cours passe devant lui.
   if (retour && !fouilleEnCours) return dire('retour');
-  if (gestes.length) {
-    const premier = fouilleEnCours ? gestes.find((m) => m.geste === 'fouiller') : gestes[0];
+  // La sonde : quand elle vient en tête (ni question à répondre, ni dés à lancer), la carte la
+  // propose avant la fouille — « Sondez le plateau : touchez un dessin. » — et le plateau attend
+  // le toucher. Elle n'enferme pas l'équipe : fouiller, lire et les sorts restent en puces ; une
+  // fouille engagée, ou la liste des sorts dépliée, passe devant elle, et elle revient ensuite.
+  const sonder = gestes.find((m) => m.geste === 'sonder') || null;
+  const boutons = gestes.filter((m) => m !== sonder);
+  const sortsDeplies = sortsOuverts && boutons.some((m) => m.geste === 'jeter');
+  if (sonder && gestes[0] === sonder && !fouilleEnCours && !sortsDeplies) {
+    return dire('sonde', {
+      geste: 'sonder',
+      role: sonder.role || null,
+      texte: TEXTES_DU_MOMENT.sonde,
+      fouille: true,
+      sonde: true,
+      puces: [...boutons, ...(trame ? [trame] : [])].slice(0, PUCES_MAX).map(habiller),
+    });
+  }
+  if (boutons.length) {
+    const premier = fouilleEnCours ? boutons.find((m) => m.geste === 'fouiller') : boutons[0];
     const principal = habiller(premier);
     // En fouille, la carte ne dit qu'une chose : « Touchez la carte ».
     const autres = fouilleEnCours
       ? []
-      : [...gestes.filter((m) => m !== premier), ...(trame ? [trame] : [])]
+      : [...boutons.filter((m) => m !== premier), ...(trame ? [trame] : [])]
           .slice(0, PUCES_MAX)
           .map(habiller);
     return dire('geste', {
@@ -233,7 +269,7 @@ export function momentDeLEquipe({
       libelle: principal.libelle,
       detail: principal.detail,
       fouille: fouilleEnCours,
-      sorts: !fouilleEnCours && sortsOuverts && gestes.some((m) => m.geste === 'jeter'),
+      sorts: !fouilleEnCours && sortsDeplies,
       presence: !fouilleEnCours && presenceOuverte && aucunGeste,
       puces: autres,
     });
@@ -259,17 +295,19 @@ export function momentDeLEquipe({
  * Une fouille qui ouvre une question (`zone`) n'est pas un retour : la question le dit déjà.
  *
  * @param {object} p
- * @param {{ verdict?: string, feedback?: string, piste?: object|null, at?: number }|null}
- *   [p.verdict] dernier verdict de chasse (`useGlChasse.dernierVerdict`)
+ * @param {{ verdict?: string, feedback?: string, piste?: object|null, at?: number,
+ *   sonde?: boolean }|null} [p.verdict] dernier verdict de chasse (`useGlChasse.dernierVerdict`) ;
+ *   `sonde` : c'est le verdict d'une sonde, dit avec le préfixe « Sonde : »
  * @param {{ texte?: string, at?: number, id?: number|string }|null} [p.caseRetour] retour d'une
  *   question de case ; `id` le distingue d'un autre retour arrivé au même instant
  * @returns {null | { cle: string, origine: 'chasse'|'case', verdict: string|null, texte: string,
- *   piste: object|null }}
+ *   piste: object|null, sonde?: true }} `sonde` n'est porté que par le retour d'une sonde
  */
 export function retourDuMoment({ verdict = null, caseRetour = null } = {}) {
   const candidats = [];
   if (verdict && verdict.verdict && verdict.verdict !== 'zone') {
-    const texte = String(verdict.feedback || TENIR_VERDICT_TEXTES[verdict.verdict] || '').trim();
+    const textes = verdict.sonde ? TENIR_SONDE_TEXTES : TENIR_VERDICT_TEXTES;
+    const texte = String(verdict.feedback || textes[verdict.verdict] || '').trim();
     if (texte) {
       candidats.push({
         cle: `chasse:${verdict.at ?? verdict.verdict}`,
@@ -277,6 +315,7 @@ export function retourDuMoment({ verdict = null, caseRetour = null } = {}) {
         verdict: String(verdict.verdict),
         texte,
         piste: verdict.piste?.texte ? verdict.piste : null,
+        ...(verdict.sonde ? { sonde: true } : {}),
         at: Number(verdict.at) || 0,
       });
     }

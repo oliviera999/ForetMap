@@ -19,6 +19,7 @@ import {
 } from '../../src/gl/utils/glTenirMoment.js';
 import { maintenantVousPouvez } from '../../src/shared/glSortMomentsCore.js';
 import { PHASE_AUCUN_TOUR } from '../../src/gl/constants/tenirPhases.js';
+import { TENIR_SONDE_TEXTES } from '../../src/gl/constants/tenirTextes.js';
 import { MESSAGE_SPECTATEUR } from '../../src/shared/glMainCore.js';
 import { findForbiddenString } from '../../src/shared/glGardeFousCore.js';
 
@@ -41,6 +42,11 @@ function gestesOuverts(extra = {}) {
     pagesATenir: 1,
     ...extra,
   });
+}
+
+/** L'équipe a lancé et répondu juste à la question de sa case : une sonde, puis ses fouilles. */
+function gestesApresLaBonneReponse(extra = {}) {
+  return gestesOuverts({ questionDue: false, aLance: true, sondesRestantes: 1, ...extra });
 }
 
 /** Une entrée où **tous** les états sont vrais en même temps : on en retire un à un. */
@@ -74,7 +80,9 @@ describe('momentDeLEquipe — un seul état, le premier vrai', () => {
       ['saisie_des', (e) => ({ ...e, saisieDes: false })],
       ['jet_attente', (e) => ({ ...e, jetEnAttente: false })],
       ['retour', (e) => ({ ...e, retour: null })],
-      ['geste', (e) => ({ ...e, maintenant: [] })],
+      // Répondre et lancer joués : il reste une sonde, qui passe devant la fouille.
+      ['geste', (e) => ({ ...e, maintenant: gestesApresLaBonneReponse() })],
+      ['sonde', (e) => ({ ...e, maintenant: [] })],
       // Hors de la phase de jeu, une question restée ouverte ne se montre plus.
       ['joue', (e) => ({ ...e, phase: 'souffle', questionCase: true, questionChasse: true })],
       ['souffle', (e) => ({ ...e, phase: 'clos' })],
@@ -142,8 +150,8 @@ describe('momentDeLEquipe — un seul état, le premier vrai', () => {
 });
 
 describe('momentDeLEquipe — état « geste »', () => {
-  test('le gros bouton suit l’ordre répondre, lancer, fouiller, lire, sorts', () => {
-    expect(ORDRE_DES_GESTES).toEqual(['repondre', 'lancer', 'fouiller', 'lire', 'jeter']);
+  test('le gros bouton suit l’ordre répondre, lancer, (sonder), fouiller, lire, sorts', () => {
+    expect(ORDRE_DES_GESTES).toEqual(['repondre', 'lancer', 'sonder', 'fouiller', 'lire', 'jeter']);
     const moment = momentDeLEquipe({
       maintenant: gestesOuverts(),
       phase: 'jeu',
@@ -292,6 +300,161 @@ describe('momentDeLEquipe — état « geste »', () => {
     expect(momentDeLEquipe({ ...base, aucunGeste: true, presenceOuverte: false }).presence).toBe(
       false,
     );
+  });
+});
+
+describe('momentDeLEquipe — la sonde', () => {
+  test('après la bonne réponse : « Sondez le plateau : touchez un dessin. », plateau en mode fouille', () => {
+    const moment = momentDeLEquipe({
+      maintenant: gestesApresLaBonneReponse(),
+      fouillesRestantes: 2,
+      phase: 'jeu',
+    });
+    expect(moment).toMatchObject({
+      etat: 'sonde',
+      geste: 'sonder',
+      texte: 'Sondez le plateau : touchez un dessin.',
+      fouille: true,
+      sonde: true,
+      libelle: null,
+    });
+    expect(moment.texte).toBe(TEXTES_DU_MOMENT.sonde);
+    // Les deux fouilles sont toujours là, en puce, avec ce qui reste ouvert.
+    expect(moment.puces.map((p) => [p.geste, p.court])).toEqual([
+      ['fouiller', 'Fouiller · 2 fouilles'],
+      ['lire', 'Lire'],
+      ['jeter', 'Jeter un sort'],
+    ]);
+  });
+
+  test('la sonde porte le rôle de qui vient de répondre : l’Opératrice ou l’Opérateur', () => {
+    const sonde = (effectif) =>
+      momentDeLEquipe({ maintenant: gestesApresLaBonneReponse({ effectif }), phase: 'jeu' });
+    expect(sonde(5).role).toBe('Opératrice ou Opérateur');
+    // À quatre, l'Assistante ou l'Assistant répond à la question : la sonde lui revient.
+    expect(sonde(4)).toMatchObject({ etat: 'sonde', role: 'Assistante ou Assistant' });
+    // Le rôle de la sonde est celui du geste « répondre », jamais celui de la fouille.
+    const repondre = momentDeLEquipe({ maintenant: gestesOuverts(), phase: 'jeu' });
+    expect(repondre).toMatchObject({ geste: 'repondre', role: sonde(5).role });
+  });
+
+  test('répondre et lancer passent avant elle, et elle n’est jamais un bouton', () => {
+    const question = momentDeLEquipe({
+      maintenant: gestesOuverts({ sondesRestantes: 1 }),
+      fouillesRestantes: 2,
+      phase: 'jeu',
+    });
+    expect(question).toMatchObject({ etat: 'geste', geste: 'repondre', sonde: false });
+    expect(question.puces.map((p) => p.geste)).toEqual(['lancer', 'fouiller', 'lire']);
+    const lancer = momentDeLEquipe({
+      maintenant: gestesOuverts({ questionDue: false, sondesRestantes: 1 }),
+      phase: 'jeu',
+    });
+    expect(lancer).toMatchObject({ etat: 'geste', geste: 'lancer', fouille: false });
+    expect(lancer.puces.some((p) => p.geste === 'sonder')).toBe(false);
+  });
+
+  test('une sonde sans fouille restante se joue quand même ; sans le droit de fouiller, jamais', () => {
+    const plusDeFouille = maintenantVousPouvez({
+      perms: { fouiller: true },
+      phase: 'jeu',
+      aLance: true,
+      fouillesRestantes: 0,
+      sondesRestantes: 1,
+    });
+    const moment = momentDeLEquipe({
+      maintenant: plusDeFouille,
+      fouillesRestantes: 0,
+      phase: 'jeu',
+    });
+    expect(moment).toMatchObject({ etat: 'sonde', fouille: true });
+    expect(moment.puces).toEqual([]);
+    const ferme = maintenantVousPouvez({
+      perms: { fouiller: false, jeter: true },
+      phase: 'jeu',
+      aLance: true,
+      sondesRestantes: 1,
+    });
+    expect(momentDeLEquipe({ maintenant: ferme, phase: 'jeu' })).toMatchObject({
+      etat: 'geste',
+      geste: 'jeter',
+    });
+    // Hors de la phase de jeu, le serveur a fermé le geste : la carte montre le voile.
+    expect(
+      momentDeLEquipe({
+        maintenant: maintenantVousPouvez({
+          perms: TOUT_OUVERT,
+          phase: 'souffle',
+          sondesRestantes: 1,
+        }),
+        phase: 'souffle',
+      }).etat,
+    ).toBe('souffle');
+  });
+
+  test('elle n’enferme pas l’équipe : une fouille engagée ou les sorts dépliés passent devant', () => {
+    const base = { maintenant: gestesApresLaBonneReponse(), fouillesRestantes: 2, phase: 'jeu' };
+    // L'équipe a touché « Fouiller » : la carte est celle d'une fouille, pas d'une sonde.
+    expect(momentDeLEquipe({ ...base, fouilleMode: true })).toMatchObject({
+      etat: 'geste',
+      geste: 'fouiller',
+      fouille: true,
+      sonde: false,
+    });
+    // « Jeter un sort » : la liste se déplie sous le geste suivant ; la sonde revient ensuite.
+    const sorts = momentDeLEquipe({ ...base, sortsOuverts: true });
+    expect(sorts).toMatchObject({ etat: 'geste', geste: 'fouiller', sorts: true, sonde: false });
+    expect(sorts.puces.map((p) => p.court)).toEqual(['Lire', 'Fermer les sorts']);
+    expect(momentDeLEquipe({ ...base, sortsOuverts: false }).etat).toBe('sonde');
+    // Sans sort à jeter, « sorts dépliés » ne cache rien.
+    const sansSort = gestesApresLaBonneReponse({ sortsOuverts: false });
+    expect(momentDeLEquipe({ ...base, maintenant: sansSort, sortsOuverts: true }).etat).toBe(
+      'sonde',
+    );
+  });
+
+  test('question, retour, main ailleurs : tout ce qui est plus pressant passe avant elle', () => {
+    const base = { maintenant: gestesApresLaBonneReponse(), phase: 'jeu' };
+    const retour = { cle: 'case:1', origine: 'case', verdict: null, texte: 'Bien vu.' };
+    expect(momentDeLEquipe({ ...base, retour }).etat).toBe('retour');
+    expect(momentDeLEquipe({ ...base, questionChasse: true }).etat).toBe('question');
+    expect(momentDeLEquipe({ ...base, mainAilleurs: { texte: '…' } }).etat).toBe('main_ailleurs');
+    expect(momentDeLEquipe({ ...base, peripetie: { id: 'p' } }).etat).toBe('peripetie');
+  });
+
+  test('puis le verdict, préfixé « Sonde : » ; « Continuer » rend la main à la fouille', () => {
+    expect(TENIR_SONDE_TEXTES).toEqual({
+      froid: 'Sonde : froid, la page dort plus loin.',
+      tiede: 'Sonde : tiède, on s’approche.',
+      chaud: 'Sonde : chaud, une page dort tout près.',
+    });
+    const retour = retourDuMoment({ verdict: { verdict: 'chaud', sonde: true, at: 12 } });
+    expect(retour).toEqual({
+      cle: 'chasse:12',
+      origine: 'chasse',
+      verdict: 'chaud',
+      texte: 'Sonde : chaud, une page dort tout près.',
+      piste: null,
+      sonde: true,
+    });
+    for (const verdict of ['froid', 'tiede']) {
+      expect(retourDuMoment({ verdict: { verdict, sonde: true, at: 1 } }).texte).toBe(
+        TENIR_SONDE_TEXTES[verdict],
+      );
+    }
+    // Le même verdict, pour une fouille : le texte d'une fouille, sans préfixe.
+    expect(retourDuMoment({ verdict: { verdict: 'chaud', at: 12 } }).texte).toBe(
+      'Chaud : la page est tout près.',
+    );
+    // La sonde jouée : le retour s'affiche, puis la fouille (les deux fouilles sont intactes).
+    const apres = gestesOuverts({ questionDue: false, aLance: true, sondesRestantes: 0 });
+    expect(momentDeLEquipe({ maintenant: apres, retour, phase: 'jeu' }).etat).toBe('retour');
+    expect(
+      momentDeLEquipe({ maintenant: apres, retour: null, fouillesRestantes: 2, phase: 'jeu' }),
+    ).toMatchObject({ etat: 'geste', geste: 'fouiller', detail: '2 fouilles', sonde: false });
+    // Deux sondes (deux bonnes réponses dans le tour, cas rare) : la carte la repropose.
+    const encore = gestesApresLaBonneReponse();
+    expect(momentDeLEquipe({ maintenant: encore, retour: null, phase: 'jeu' }).etat).toBe('sonde');
   });
 });
 
@@ -608,6 +771,8 @@ describe('textes de la carte du moment : garde-fous', () => {
       ...['froid', 'tiede', 'chaud', 'deja_trouvee', 'palie', 'page_trouvee', 'pas_encore'].map(
         (verdict) => retourDuMoment({ verdict: { verdict, at: 1 } }).texte,
       ),
+      ...Object.values(TENIR_SONDE_TEXTES),
+      momentDeLEquipe({ maintenant: gestesApresLaBonneReponse(), phase: 'jeu' }).texte,
       ...[
         momentDeLEquipe({ maintenant: gestesOuverts(), phase: 'jeu', fouillesRestantes: 1 }),
         momentDeLEquipe({

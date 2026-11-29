@@ -111,6 +111,41 @@ test('« Maintenant, vous pouvez… » : seulement ce qui est possible à cet in
     dire({ perms: { repondre: true }, phase: 'jeu', questionDue: true, effectif: 4 }),
     ['Assistante ou Assistant : la question de la case'],
   );
+  // La sonde (une par bonne réponse à une question de case) : dite avant la fouille, avec le
+  // rôle de qui vient de répondre — l'Opératrice ou l'Opérateur ; à quatre, l'Assistante ou
+  // l'Assistant. Elle suit le droit de fouiller, et ne dépend pas des fouilles restantes.
+  assert.deepEqual(
+    dire({
+      perms: TOUT,
+      phase: 'jeu',
+      aLance: true,
+      fouillesRestantes: 2,
+      sondesRestantes: 1,
+      sortsOuverts: false,
+    }),
+    ['Opératrice ou Opérateur : sonder le plateau', 'Éclaireuse ou Éclaireur : 2 fouilles'],
+  );
+  assert.deepEqual(
+    dire({
+      perms: { fouiller: true },
+      phase: 'jeu',
+      aLance: true,
+      fouillesRestantes: 0,
+      sondesRestantes: 2,
+      effectif: 4,
+    }),
+    ['Assistante ou Assistant : sonder le plateau'],
+  );
+  assert.equal(moments.roleDuGeste('sonder', 5), moments.roleDuGeste('repondre', 5));
+  assert.equal(moments.roleDuGeste('sonder', 4), moments.roleDuGeste('repondre', 4));
+  assert.equal(moments.roleDuGeste('sonder'), 'Opératrice ou Opérateur');
+  // Jamais sans le droit de fouiller, hors de la phase de jeu, ni sans sonde à jouer.
+  const sansSonde = (entree) => !dire(entree).some((l) => l.includes('sonder'));
+  assert.ok(sansSonde({ perms: { ...TOUT, fouiller: false }, phase: 'jeu', sondesRestantes: 1 }));
+  assert.ok(sansSonde({ perms: TOUT, phase: 'souffle', sondesRestantes: 1 }));
+  assert.ok(sansSonde({ perms: TOUT, phase: 'clos', sondesRestantes: 1 }));
+  assert.ok(sansSonde({ perms: TOUT, phase: 'jeu', aLance: true, sondesRestantes: 0 }));
+  assert.ok(sansSonde({ perms: TOUT, phase: 'jeu', aLance: true }));
   // Hors tour : les défis de la Trame (et une page à tenir en veillée) ; fermés, rien.
   assert.deepEqual(dire({ perms: { tenir: true }, phase: null, pagesATenir: 1 }), [
     'Secrétaire : 1 page à lire et à faire tenir',
