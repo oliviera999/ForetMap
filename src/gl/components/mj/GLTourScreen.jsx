@@ -713,6 +713,8 @@ export function GLTourScreen({
 
           {round && (round.phase === 'souffle' || round.phase === 'clos') ? (
             <GLTeamSpiritPanel
+              gameId={gameId}
+              roundNumber={view?.roundNumber}
               teams={teams}
               disabled={tourApi.busy}
               lumiere={view?.lumiere}
