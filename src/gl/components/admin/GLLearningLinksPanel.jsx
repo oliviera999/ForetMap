@@ -23,6 +23,7 @@ const RESOURCE_TYPE_LABELS = {
   feuillet: 'Feuillet Sélène',
   content_page: 'Page de contenu',
   ecosystem: 'Écosystème',
+  chapter_story: 'Histoire des chapitres',
 };
 const STATUS_LABELS = { suggested: 'Suggéré', approved: 'Approuvé', rejected: 'Rejeté' };
 

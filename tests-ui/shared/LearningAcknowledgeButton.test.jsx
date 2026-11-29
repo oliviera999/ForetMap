@@ -1,5 +1,5 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { LearningAcknowledgeButton } from '../../src/shared/components/LearningAcknowledgeButton.jsx';
 import { LEARNING_GATING_CHANGED_EVENT } from '../../src/shared/utils/learningGatingEvents.js';
 
@@ -162,5 +162,47 @@ describe('LearningAcknowledgeButton — série terminée mais contrôle inachev�
     expect(screen.getByText(/2 questions à réussir/)).toBeInTheDocument();
     expect(screen.queryByRole('checkbox')).toBeNull();
     expect(screen.getByRole('button', { name: 'Continuer le contrôle' })).toBeInTheDocument();
+  });
+});
+
+describe('LearningAcknowledgeButton — voix G&L (lot contenu-3)', () => {
+  test('pendant le délai, le bouton est absent ; il revient seul à l’échéance', () => {
+    vi.useFakeTimers();
+    try {
+      const until = new Date(Date.now() + 60 * 1000);
+      render(
+        <LearningAcknowledgeButton
+          voix="gl"
+          gatingHandlers={handlers()}
+          gatingResource={{ resourceType: 'chapter_story', resourceRef: '1' }}
+          gatingSummary={{ required: true, locked: true, locked_until: until.toISOString() }}
+          onSubmit={vi.fn()}
+        />,
+      );
+      expect(screen.queryByRole('button', { name: /Marquer comme lu/ })).toBeNull();
+      expect(screen.getByTestId('learning-gating-locked').textContent).toMatch(
+        /^Pas encore validé\. Tu pourras réessayer à \d{1,2} h \d{2}\.$/,
+      );
+      act(() => {
+        vi.advanceTimersByTime(61 * 1000);
+      });
+      expect(screen.getByRole('button', { name: /Marquer comme lu/ })).toBeInTheDocument();
+      expect(screen.queryByTestId('learning-gating-locked')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test('sans la voix G&L (ForêtMap), un résumé verrouillé garde le bouton et sa pastille', () => {
+    render(
+      <LearningAcknowledgeButton
+        gatingHandlers={handlers()}
+        gatingResource={resource}
+        gatingSummary={{ required: true, locked: true, remaining_label: '40 min' }}
+        onSubmit={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole('button', { name: /Marquer comme lu/ })).toBeInTheDocument();
+    expect(screen.queryByTestId('learning-gating-warning')).toBeNull();
   });
 });
