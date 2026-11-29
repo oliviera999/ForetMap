@@ -257,7 +257,8 @@ test('Progression sur une Trame ne crée pas de ressource nette (C1) : −coût 
     .post(api(`/spell-casts/drafts/${d.body.draft.id}/launch`))
     .set(auth(member.token));
   assert.equal(l.status, 200, JSON.stringify(l.body));
-  assert.equal(await total(), t0 - 1, 'Progression sur une Trame : −1 (coût), rien de créé');
+  // Une case de Progression coûte 2 gemmes (décision du 29/11/2026).
+  assert.equal(await total(), t0 - 2, 'Progression sur une Trame : −2 (coût), rien de créé');
 });
 
 test('cases positives (M3) : une case « +2 cœurs » du plateau ne donne aucune ressource (son mouvement seulement)', async () => {

@@ -246,7 +246,9 @@ function ensureSortsCatalogue() {
   if (!sortsSynchronises) {
     const db = require('../../database');
     const { syncTenirCatalogues } = require('../../lib/glTenirSync');
-    sortsSynchronises = syncTenirCatalogues(db, { fichier: 'sorts' }).then((res) => {
+    // `force` : une autre suite a pu charger le catalogue d'exemple (dont Progression garde
+    // l'ancienne forme) sans toucher à l'empreinte mémorisée — le fichier réel est rechargé.
+    sortsSynchronises = syncTenirCatalogues(db, { fichier: 'sorts', force: true }).then((res) => {
       const refuse = res.files.find((f) => f.status === 'refuse');
       if (refuse) throw new Error(`Catalogue des sorts refusé : ${JSON.stringify(refuse)}`);
       return res;

@@ -73,6 +73,13 @@ async function riches(c) {
 
 before(async () => {
   await db.initSchema();
+  // La ligne d'Olu qui nomme Relance, telle que le catalogue réel la porte : une autre suite a pu
+  // charger le catalogue d'exemple, qui ne l'a pas (et la route garde ses lignes cinq minutes).
+  await db.execute(
+    `INSERT INTO gl_tenir_olu_lignes (id, moment, expression, texte, variables_json, actif)
+     VALUES ('olu-41', 'sort', 'joie', 'Relance ! Le dé a droit à une seconde chance, comme tout le monde.', '[]', 1)
+     ON DUPLICATE KEY UPDATE actif = 1`,
+  );
 });
 
 after(async () => {
