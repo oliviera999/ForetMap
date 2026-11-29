@@ -13,7 +13,7 @@
       },
       "reponse": "B",
       "feedback_correct": "Oui : du sucre contre un voyage. L'arbre ne marche pas, l'oiseau lui prête ses ailes.",
-      "feedback_incorrect": "Pas encore. Relis le deuxième paragraphe : l'oiseau gobe les fruits, et les graines voyagent dans son ventre."
+      "feedback_incorrect": "Pas encore. Relis le deuxième paragraphe : il raconte le voyage du fruit."
     },
     {
       "zone_key": "cz-p1-02",
@@ -27,7 +27,7 @@
       },
       "reponse": "D",
       "feedback_correct": "Exactement : une langue assez longue pour se laver les yeux. Et des pattes de zèbre sur un corps de cheval sombre.",
-      "feedback_incorrect": "Pas encore. La toute première phrase de la page donne la réponse : regarde ce que l'okapi fait avec sa langue."
+      "feedback_incorrect": "Pas encore. La toute première phrase de la page parle de cette langue : relis-la."
     },
     {
       "zone_key": "cz-p1-03",
@@ -41,7 +41,7 @@
       },
       "reponse": "A",
       "feedback_correct": "Oui, une pomme de pin géante. C'est pour ça qu'on passe sans le voir : la corne sert à regarder, pas à frapper.",
-      "feedback_incorrect": "Pas encore. Relis le premier paragraphe : la page compare le pangolin à quelque chose qui pousse sur les pins."
+      "feedback_incorrect": "Pas encore. Relis le premier paragraphe : la page compare le pangolin à un objet de la forêt."
     },
     {
       "zone_key": "cz-p1-04",
@@ -55,7 +55,7 @@
       },
       "reponse": "B",
       "feedback_correct": "Oui : trois heures perchée dans le premier arbre, à regarder le fleuve noir s'écouler. Une bête faite de mille bêtes.",
-      "feedback_incorrect": "Pas encore. La page dit qu'elle a grimpé quelque part, les premières fourmis déjà sur ses bottes. Relis le deuxième paragraphe."
+      "feedback_incorrect": "Pas encore. Relis le deuxième paragraphe : les premières fourmis sont déjà sur ses bottes. Que fait-elle ?"
     },
     {
       "zone_key": "cz-p1-05",
@@ -69,7 +69,7 @@
       },
       "reponse": "C",
       "feedback_correct": "Oui. Il n'y a pas de « comme il doit être » : la nature n'est jamais deux fois la même, et ce n'est pas une maladie.",
-      "feedback_incorrect": "Pas encore. Relis la première phrase de la page : la savane de cette aube n'est pas celle d'hier, ni celle de demain."
+      "feedback_incorrect": "Pas encore. Relis la première phrase de la page, lentement : que dit-elle d'hier et de demain ?"
     },
     {
       "zone_key": "cz-p1-06",
@@ -83,7 +83,7 @@
       },
       "reponse": "D",
       "feedback_correct": "Oui : cinquante centimètres de langue noire et calleuse. Match nul entre l'arbre et la girafe depuis des millions d'années.",
-      "feedback_incorrect": "Pas encore. Relis le premier paragraphe : la girafe a un « truc » pour passer entre les épines, et il est dans sa bouche."
+      "feedback_incorrect": "Pas encore. Relis le premier paragraphe : la girafe a un « truc » pour passer entre les épines."
     },
     {
       "zone_key": "cz-p1-07",
@@ -97,7 +97,7 @@
       },
       "reponse": "B",
       "feedback_correct": "Oui. Droite comme un piquet, les yeux au ciel. Si un rapace approche, un cri, et tout le clan disparaît sous terre.",
-      "feedback_incorrect": "Pas encore. Relis le début de la page : l'un d'eux ne mange pas, il regarde quelque chose au-dessus de lui."
+      "feedback_incorrect": "Pas encore. Relis le début de la page : l'un d'eux ne fait pas comme les autres."
     },
     {
       "zone_key": "cz-p1-08",
@@ -111,7 +111,7 @@
       },
       "reponse": "C",
       "feedback_correct": "Oui. Sa mémoire était la carte. Quand une matriarche s'en va, c'est toute une bibliothèque de chemins qui part.",
-      "feedback_incorrect": "Pas encore. Relis le deuxième paragraphe : le point d'eau, la matriarche l'a déjà vu, il y a très longtemps."
+      "feedback_incorrect": "Pas encore. Relis le deuxième paragraphe : comment la matriarche sait-elle où aller ?"
     },
     {
       "zone_key": "cz-p2-01",
@@ -125,21 +125,21 @@
       },
       "reponse": "C",
       "feedback_correct": "Oui. Il ne boit pas, ou presque : toute son eau vient de ce qu'il mange. Le désert ne lui offre pas de rivière.",
-      "feedback_incorrect": "Pas encore. Relis le deuxième paragraphe : « le plus fou, c'est qu'il ne boit pas ». Alors d'où vient son eau ?"
+      "feedback_incorrect": "Pas encore. Relis le deuxième paragraphe : « le plus fou, c'est qu'il ne boit pas ». Alors, d'où vient son eau ?"
     },
     {
       "zone_key": "cz-p2-02",
       "feuillet_code": "ren-sahara-02",
       "question": "Que se passe-t-il quand on pose la rose de Jéricho dans l'eau ?",
       "choix": {
-        "A": "Elle se déplie comme une main qui s'ouvre, et le vert revient",
+        "A": "Elle s'ouvre et laisse partir ses graines",
         "B": "Elle fond et disparaît en quelques minutes",
         "C": "Elle flotte, sèche, et ne change pas",
         "D": "Elle devient rouge et se met à sentir fort"
       },
       "reponse": "A",
-      "feedback_correct": "Oui : en quelques heures, la boule grise s'ouvre et reverdit. Elle n'était pas morte, elle attendait.",
-      "feedback_incorrect": "Pas encore. Relis le passage où la voyageuse fait ce que le naturaliste lui a conseillé : la boule change de forme et de couleur."
+      "feedback_correct": "Oui : en quelques heures, la boule s'ouvre comme une main. Mais elle ne revit pas : elle libère ses graines, au moment où il y a de l'eau pour germer. Elle passe le relais.",
+      "feedback_incorrect": "Pas encore. Relis le deuxième paragraphe, là où la voyageuse suit le conseil du naturaliste."
     },
     {
       "zone_key": "cz-p2-03",
@@ -153,12 +153,12 @@
       },
       "reponse": "D",
       "feedback_correct": "Oui. Les anciens voyageurs n'avaient pas rêvé, ils avaient mal compté : de cette erreur est née une légende.",
-      "feedback_incorrect": "Pas encore. Relis le premier paragraphe : l'oryx a bien deux cornes, mais de profil, quelque chose les fait se confondre."
+      "feedback_incorrect": "Pas encore. Relis le premier paragraphe : l'oryx en a-t-il vraiment une seule ?"
     },
     {
       "zone_key": "cz-p2-04",
       "feuillet_code": "ep-I-05",
-      "question": "Quand le voile arrive, qu'est-ce qui s'en va en premier ?",
+      "question": "Quand le voile avance, qu'est-ce qui s'en va en premier ?",
       "choix": {
         "A": "Les animaux, qui partent vers le nord",
         "B": "Les couleurs : l'or vire au cendré, les fleurs déteignent",
@@ -167,7 +167,7 @@
       },
       "reponse": "B",
       "feedback_correct": "Oui : les couleurs partent les premières, comme un linge lavé trop de fois. Et personne ne s'alarme, on croit qu'il a fait sec.",
-      "feedback_incorrect": "Pas encore. Relis la page : « ce n'est pas encore la mort, c'est avant ». Qu'est-ce qui part en premier ?"
+      "feedback_incorrect": "Pas encore. Relis la page : qu'est-ce que la voyageuse voit disparaître avant tout le reste ?"
     },
     {
       "zone_key": "cz-p2-05",
@@ -181,7 +181,7 @@
       },
       "reponse": "C",
       "feedback_correct": "Oui, de vraies chèvres en équilibre à trois mètres du sol, qui broutent les fruits. La première fois, on croit à une farce.",
-      "feedback_incorrect": "Pas encore. Relis le deuxième paragraphe : les chèvres sont montées pour manger quelque chose."
+      "feedback_incorrect": "Pas encore. Relis le deuxième paragraphe : qu'est-ce que les chèvres cherchent là-haut ?"
     },
     {
       "zone_key": "cz-p2-06",
@@ -195,7 +195,7 @@
       },
       "reponse": "D",
       "feedback_correct": "Oui : des macaques sans queue, chez eux dans les forêts de cèdres du Moyen Atlas, jusqu'à 2 500 mètres d'altitude.",
-      "feedback_incorrect": "Pas encore. Relis le premier paragraphe : la page dit ce que ces singes n'ont pas, et pourquoi ils sont uniques dans la région."
+      "feedback_incorrect": "Pas encore. Relis le premier paragraphe : qu'est-ce qui rend ces magots uniques dans la région ?"
     },
     {
       "zone_key": "cz-p2-07",
@@ -209,7 +209,7 @@
       },
       "reponse": "B",
       "feedback_correct": "Oui : des cônes serrés comme des poings pendant des années, et c'est le feu qui les ouvre, sur un sol enfin nettoyé.",
-      "feedback_incorrect": "Pas encore. Relis le deuxième paragraphe : le pin gardait ses cônes fermés, et un événement brûlant les a ouverts."
+      "feedback_incorrect": "Pas encore. Relis le deuxième paragraphe : qu'est-ce qui a fini par ouvrir les cônes ?"
     },
     {
       "zone_key": "cz-p2-08",
@@ -255,7 +255,7 @@
       },
       "reponse": "B",
       "feedback_correct": "Oui. Six semaines de lumière, pas plus, avant que le sous-bois devienne une cave verte. Elles n'en gaspillent pas un jour.",
-      "feedback_incorrect": "Pas encore. Relis le deuxième paragraphe : que vont déployer les chênes et les hêtres, et quel effet cela a-t-il sur le sol ?"
+      "feedback_incorrect": "Pas encore. Relis le deuxième paragraphe : que se passe-t-il dans le sous-bois après mars ?"
     },
     {
       "zone_key": "cz-p3-03",
@@ -269,7 +269,7 @@
       },
       "reponse": "C",
       "feedback_correct": "Oui : « la toile sous les bois ». Un vieux chêne peut même nourrir un jeune plant resté à l'ombre, à travers ce réseau.",
-      "feedback_incorrect": "Pas encore. Relis le deuxième paragraphe : les racines « ne sont pas seules », et quelque chose circule entre les arbres."
+      "feedback_incorrect": "Pas encore. Relis le deuxième paragraphe : les racines « ne sont pas seules ». Avec qui travaillent-elles ?"
     },
     {
       "zone_key": "cz-p3-04",
@@ -283,7 +283,7 @@
       },
       "reponse": "D",
       "feedback_correct": "Oui. On ne pleure pas ce qu'on n'a jamais connu. C'est pour ça que la voyageuse note tout : pour qu'on ne prenne pas le vide pour le plein.",
-      "feedback_incorrect": "Pas encore. Relis le premier paragraphe : pour l'enfant, le ciel « avait toujours été ce ciel-ci »."
+      "feedback_incorrect": "Pas encore. Relis le premier paragraphe : comment l'enfant voit-il le ciel ?"
     },
     {
       "zone_key": "cz-p3-05",
@@ -311,7 +311,7 @@
       },
       "reponse": "C",
       "feedback_correct": "Oui. Le moucheron croit boire, reste collé, et la plante met sept à dix jours à le digérer, comme un estomac minuscule.",
-      "feedback_incorrect": "Pas encore. Relis le deuxième paragraphe : la rosette rouge porte quelque chose qui brille comme de la rosée."
+      "feedback_incorrect": "Pas encore. Relis le deuxième paragraphe : regarde bien la rosette rouge."
     },
     {
       "zone_key": "cz-p3-07",
@@ -325,7 +325,7 @@
       },
       "reponse": "D",
       "feedback_correct": "Oui. On la ramassait par tonnes : elle absorbe et elle empêche les microbes de prospérer. Une mousse de marais a sauvé des hommes.",
-      "feedback_incorrect": "Pas encore. Relis le deuxième paragraphe, celui qui a « bouleversé » la voyageuse : la sphaigne remplaçait quelque chose qui manquait."
+      "feedback_incorrect": "Pas encore. Relis le deuxième paragraphe, celui qui a « bouleversé » la voyageuse."
     },
     {
       "zone_key": "cz-p3-08",
@@ -339,7 +339,7 @@
       },
       "reponse": "B",
       "feedback_correct": "Oui : un oiseau couleur d'écorce, large gueule ouverte, qui attrape les moucherons en plein vol. Le bruit le plus effrayant de la lande, c'est quelqu'un qui dîne.",
-      "feedback_incorrect": "Pas encore. Relis le deuxième paragraphe : la voyageuse finit par voir décoller ce qui faisait ce bruit."
+      "feedback_incorrect": "Pas encore. Relis le deuxième paragraphe : la voyageuse finit par voir d'où venait le bruit."
     },
     {
       "zone_key": "cz-p3-09",
@@ -352,8 +352,8 @@
         "D": "Le soleil, caché par la brume"
       },
       "reponse": "B",
-      "feedback_correct": "Oui. Pas un chant, pas un seul. Le Silence ne fait pas de bruit, c'est sa ruse : il enlève, et on ne s'en aperçoit pas tout de suite.",
-      "feedback_incorrect": "Pas encore. Relis la première ligne de la page : ce qui manque, c'est quelque chose qu'on entend."
+      "feedback_correct": "Oui. Pas un chant, pas un seul. Le Silence ne fait pas de bruit : les chants s'éteignent un à un, et on ne s'en aperçoit pas tout de suite.",
+      "feedback_incorrect": "Pas encore. Relis la première ligne de la page."
     },
     {
       "zone_key": "cz-p3-10",
@@ -381,7 +381,7 @@
       },
       "reponse": "A",
       "feedback_correct": "Oui : manteau blanc et raquettes naturelles. Le lynx qui le suit porte les mêmes, et leurs deux vies montent et descendent sur un seul rythme.",
-      "feedback_incorrect": "Pas encore. Relis la première phrase : le lièvre change de manteau, et ses pattes aussi changent."
+      "feedback_incorrect": "Pas encore. Relis la première phrase : en hiver, le lièvre change de manteau, et pas seulement."
     },
     {
       "zone_key": "cz-p4-02",
@@ -395,7 +395,7 @@
       },
       "reponse": "B",
       "feedback_correct": "Oui : du fer dans les dents, dures comme des ciseaux. Avec ça, il coupe des arbres et barre le ruisseau.",
-      "feedback_incorrect": "Pas encore. Relis la première phrase de la page : la couleur des dents vient de ce qu'elles contiennent."
+      "feedback_incorrect": "Pas encore. Relis la première phrase de la page."
     },
     {
       "zone_key": "cz-p4-03",
@@ -437,7 +437,7 @@
       },
       "reponse": "D",
       "feedback_correct": "Oui : jusqu'à huit degrés de plus à l'intérieur. Un minuscule pot de fleurs solaire, où le bourdon polaire vient se réchauffer.",
-      "feedback_incorrect": "Pas encore. Relis le premier paragraphe : la fleur jaune a une forme particulière, et elle bouge pendant le jour sans fin."
+      "feedback_incorrect": "Pas encore. Relis le premier paragraphe, sur la fleur jaune."
     },
     {
       "zone_key": "cz-p4-06",
@@ -464,7 +464,7 @@
         "D": "Ils grimpent sur les rochers les plus hauts"
       },
       "reponse": "B",
-      "feedback_correct": "Oui. Fuir seul dans la neige, c'est mourir ; ensemble, ils sont imprenables. Le loup tourne autour et ne trouve aucune prise.",
+      "feedback_correct": "Oui. Fuir seul dans la neige, c'est se perdre. Ensemble, cornes vers l'extérieur, ils sont imprenables : le loup tourne autour et ne trouve aucune prise.",
       "feedback_incorrect": "Pas encore. Relis le deuxième paragraphe : « ils ne fuient pas ». Que font-ils à la place ?"
     },
     {
@@ -479,7 +479,7 @@
       },
       "reponse": "D",
       "feedback_correct": "Oui, trois millimètres. Un tapis épais a vu passer des siècles ; s'il est déchiré, il faut des dizaines d'années pour qu'il revienne.",
-      "feedback_incorrect": "Pas encore. Relis le deuxième paragraphe : « voici ce qu'on oublie en marchant dessus ». Le chiffre est tout petit."
+      "feedback_incorrect": "Pas encore. Relis le deuxième paragraphe : « voici ce qu'on oublie en marchant dessus »."
     },
     {
       "zone_key": "cz-p4-09",
@@ -493,7 +493,7 @@
       },
       "reponse": "C",
       "feedback_correct": "Oui. Ce blanc-là était plein : une bête, un lieu, un lien. Il faut le garder et dire « regardez, il y avait quelque chose ici ».",
-      "feedback_incorrect": "Pas encore. Relis la dernière ligne de la page : « un feuillet vide n'est pas une page que je n'ai pas écrite »."
+      "feedback_incorrect": "Pas encore. Relis la dernière ligne de la page."
     },
     {
       "zone_key": "cz-p4-10",
@@ -507,7 +507,7 @@
       },
       "reponse": "A",
       "feedback_correct": "Oui. Elle n'a pas le pouvoir de sauver les bêtes, seulement de les nommer : un nom tenu, c'est un être qu'on n'a pas tout à fait laissé partir.",
-      "feedback_incorrect": "Pas encore. Relis le deuxième paragraphe : « c'est contre l'Effacement que j'écris ». Pourquoi, exactement ?"
+      "feedback_incorrect": "Pas encore. Relis le deuxième paragraphe : pourquoi, exactement, écrit-elle ?"
     }
   ]
 }

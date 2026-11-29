@@ -163,6 +163,40 @@ test('zones : 8/8/10/10, ordre sans trou, une question de lecture par zone, code
   }
 });
 
+/** Mots d'un texte : minuscules, sans accents, mots entiers (lettres et chiffres). */
+const motsSansAccents = (texte) =>
+  String(texte || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+
+test('questions de lecture : la piste d’un « pas encore » dit où relire, sans donner la réponse', () => {
+  const failures = [];
+  for (const q of readJson('questions-lecture').questions) {
+    const dejaDansLaQuestion = new Set(motsSansAccents(q.question));
+    const motsReponse = new Set(
+      motsSansAccents(q.choix[q.reponse]).filter(
+        (m) => m.length >= 6 && !dejaDansLaQuestion.has(m),
+      ),
+    );
+    const pistes = [q.feedback_incorrect, ...Object.values(q.retours || {})].filter(Boolean);
+    for (const piste of pistes) {
+      for (const mot of motsSansAccents(piste)) {
+        if (motsReponse.has(mot)) failures.push(`${q.zone_key} : la piste dit « ${mot} »`);
+      }
+    }
+  }
+  assert.deepEqual(failures, []);
+  // Constat du 24/11 : la rose de Jéricho ne « reverdit » pas (sa page dit qu'elle est morte), et
+  // le Silence n'a pas de « ruse » (il n'est jamais personnifié).
+  const brut = fs.readFileSync(path.join(DIR, 'questions-lecture.json'), 'utf8').toLowerCase();
+  for (const interdit of ['reverdit', 'sa ruse']) {
+    assert.ok(!brut.includes(interdit), `questions-lecture.json contient « ${interdit} »`);
+  }
+});
+
 test('grimoire v2 : chaque sort du § 10 présent avec fenêtre, limite et ouverture', () => {
   const sorts = readJson('sorts');
   const expected = [
