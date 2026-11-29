@@ -30,7 +30,6 @@ const SORTS = Object.freeze({
   CORDEE: 'SL045',
 });
 
-const MAX_RELANCES_BOUCLE = 4;
 const MAX_FOUILLES_PAR_EQUIPE = 5;
 const MAX_PAGES_TENUES_PAR_SEANCE = 2;
 const MAX_TENTATIVES_LECTURE = 2;
@@ -387,9 +386,13 @@ async function repondreCase(ctx, equipe, operateur, markerId) {
   return rep.body.correct ? rep.body.tenir || null : null;
 }
 
-/** Traite une arrivée (question, péripétie) pour l'équipe bénéficiaire ; renvoie `relance`. */
+/**
+ * Traite une arrivée (question, péripétie) pour l'équipe bénéficiaire. Une bonne réponse donne
+ * une case de plus (trois sous le voile) et une sonde, jamais un second jet (décisions du
+ * 24/11/2026). La sonde se joue aussitôt : son empreinte guide les fouilles qui suivent.
+ */
 async function traiterArrivee(ctx, equipe, operateur, arrivee) {
-  if (!arrivee) return false;
+  if (!arrivee) return;
   if (arrivee.peripetie?.id) {
     await appel(ctx, equipe, 'peripetie', operateur, {
       method: 'post',
@@ -401,38 +404,36 @@ async function traiterArrivee(ctx, equipe, operateur, arrivee) {
   if (arrivee.question && arrivee.markerId) {
     const bonus = await repondreCase(ctx, equipe, operateur, arrivee.markerId);
     if (bonus?.arrival) {
-      // La case bonus (+1) peut porter une péripétie ; une question y est traitée au tour suivant.
+      // La case du bonus peut porter une péripétie ; une case question n'y pose pas la sienne
+      // (jamais deux questions de suite : le serveur sert `arrival.question = false`).
       await traiterArrivee(ctx, equipe, operateur, { ...bonus.arrival, question: false });
     }
-    return !!bonus?.bonus?.relance;
+    if (Number(bonus?.sondesRestantes) > 0) await sonder(ctx, equipe, operateur);
   }
-  return false;
 }
 
+/** Un jet par équipe et par tour : une bonne réponse de case ne rend plus le dé. */
 async function jeterEtAvancer(ctx, equipe, operateur) {
-  for (let i = 0; i < MAX_RELANCES_BOUCLE; i += 1) {
-    const jet = await lancerDes(ctx, equipe, operateur);
-    if (!jet) return;
-    const beneficiaire =
-      Number(jet.beneficiaryTeamId) === equipe.id
-        ? equipe
-        : ctx.equipeParId(jet.beneficiaryTeamId) || equipe;
-    const benefOperateur = beneficiaire === equipe ? operateur : ctx.operateurDe(beneficiaire);
-    let arrivee = jet.arrival;
-    if (arrivee?.enSuspens) {
-      // Relance encore possible : la case attend. Le banc ne lance pas Relance, il garde le jet
-      // (la case s'applique, péripétie comprise) — `lib/glArriveeSuspendue.js`.
-      const garde = await appel(ctx, beneficiaire, 'garder', benefOperateur, {
-        method: 'post',
-        path: api(ctx, '/tenir/arrivee/garder'),
-        body: {},
-      });
-      await ctx.verifierInvariants('jet gardé', beneficiaire);
-      arrivee = garde.status === 200 ? garde.body?.arrival || null : null;
-    }
-    const relance = await traiterArrivee(ctx, beneficiaire, benefOperateur, arrivee);
-    if (!relance || beneficiaire !== equipe) return;
+  const jet = await lancerDes(ctx, equipe, operateur);
+  if (!jet) return;
+  const beneficiaire =
+    Number(jet.beneficiaryTeamId) === equipe.id
+      ? equipe
+      : ctx.equipeParId(jet.beneficiaryTeamId) || equipe;
+  const benefOperateur = beneficiaire === equipe ? operateur : ctx.operateurDe(beneficiaire);
+  let arrivee = jet.arrival;
+  if (arrivee?.enSuspens) {
+    // Relance encore possible : la case attend. Le banc ne lance pas Relance, il garde le jet
+    // (la case s'applique, péripétie comprise) — `lib/glArriveeSuspendue.js`.
+    const garde = await appel(ctx, beneficiaire, 'garder', benefOperateur, {
+      method: 'post',
+      path: api(ctx, '/tenir/arrivee/garder'),
+      body: {},
+    });
+    await ctx.verifierInvariants('jet gardé', beneficiaire);
+    arrivee = garde.status === 200 ? garde.body?.arrival || null : null;
   }
+  await traiterArrivee(ctx, beneficiaire, benefOperateur, arrivee);
 }
 
 // ---------------------------------------------------------------------
@@ -445,6 +446,39 @@ async function lireCarnet(ctx, equipe, operateur) {
     path: api(ctx, '/chasse'),
   });
   return res.status === 200 ? res.body : null;
+}
+
+/**
+ * La sonde d'une bonne réponse de case, de la façon la plus simple : l'équipe touche le point
+ * que sa stratégie de fouille aurait choisi (page révélée, dernière empreinte chaude ou tiède,
+ * sinon loin des froids). Elle ne lit que « chaud », « tiède » ou « froid » ; l'empreinte, vue de
+ * toute la classe, fait converger les fouilles « futées » vers le point le plus chaud.
+ */
+async function sonder(ctx, equipe, operateur) {
+  const carnet = await lireCarnet(ctx, equipe, operateur);
+  if (!carnet) return;
+  const strategie = operateur
+    ? operateur.persona.strategieFouille
+    : ctx.rng.pick(equipe.presents)?.persona.strategieFouille || 'mixte';
+  const point = choisirPointFouille({
+    strategie,
+    rng: ctx.rng,
+    pages: carnet.pages,
+    empreintes: carnet.empreintes,
+    gnome: equipe.type === 'gnome',
+  });
+  const res = await appel(ctx, equipe, 'fouiller', operateur, {
+    method: 'post',
+    path: api(ctx, '/chasse/fouiller'),
+    body: { x: point.x, y: point.y, sonde: true },
+  });
+  await ctx.verifierInvariants('sonde', equipe);
+  if (res.status !== 201) return;
+  // Compteurs propres aux sondes : elles n'entrent ni dans `fouilles` ni dans `verdicts`.
+  ctx.compteurs.sondes = (ctx.compteurs.sondes || 0) + 1;
+  if (!ctx.compteurs.verdictsSonde) ctx.compteurs.verdictsSonde = {};
+  const verdict = String(res.body.verdict);
+  ctx.compteurs.verdictsSonde[verdict] = (ctx.compteurs.verdictsSonde[verdict] || 0) + 1;
 }
 
 async function repondreChasse(ctx, equipe, operateur, question) {
@@ -755,6 +789,7 @@ module.exports = {
   traiterArrivee,
   jeterEtAvancer,
   lireCarnet,
+  sonder,
   fouiller,
   ouvrirEtTenir,
   lireEtTenir,

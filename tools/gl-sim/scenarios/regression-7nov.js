@@ -192,20 +192,30 @@ async function assertions(ctx, mesures) {
     sondes.C2?.ok ?? null,
     `Relance / Progression refusées après le jet d'une autre équipe : ${sondes.C2?.detail || 'non sondé'}`,
   );
-  // C3 : au plus une relance de case par équipe et par tour.
-  const relances = await db.queryAll(
-    "SELECT round_number, team_id, COUNT(*) AS n FROM gl_game_tenir_effets WHERE game_id = ? AND kind = 'relance_case' GROUP BY round_number, team_id",
+  // C3 : la seule voie par laquelle le niveau scolaire accélérait une équipe est fermée
+  // (décisions du 24/11/2026) — une bonne réponse de case ne rend plus le dé : aucun effet
+  // `relance_case`, aucun `relance_bonus` avec `relance: true`, et un bonus d'une case ou de trois.
+  const relances = await db.queryOne(
+    "SELECT COUNT(*) AS n FROM gl_game_tenir_effets WHERE game_id = ? AND kind = 'relance_case'",
     [gameId],
   );
-  const max = relances.reduce((m, r) => Math.max(m, Number(r.n)), 0);
-  const sansRelance = await db.queryOne(
-    "SELECT COUNT(*) AS n FROM gl_game_events WHERE game_id = ? AND event_type = 'relance_bonus' AND JSON_EXTRACT(payload_json, '$.relance') = false",
+  const bonus = await db.queryAll(
+    "SELECT payload_json FROM gl_game_events WHERE game_id = ? AND event_type = 'relance_bonus'",
     [gameId],
   );
+  const lus = bonus.map((r) => {
+    try {
+      return JSON.parse(r.payload_json || '{}') || {};
+    } catch (_) {
+      return {};
+    }
+  });
+  const desRendus = lus.filter((p) => p.relance !== false).length;
+  const horsRegle = lus.filter((p) => Number(p.cases) !== (p.sousVoile === true ? 3 : 1)).length;
   push(
     'C3',
-    max <= 1,
-    `relances de case par équipe et par tour : max ${max} ; bonnes réponses au-delà (+1 case sans relance) : ${Number(sansRelance?.n) || 0}`,
+    Number(relances?.n) === 0 && desRendus === 0 && horsRegle === 0,
+    `bonnes réponses de case : ${lus.length} (dont ${lus.filter((p) => Number(p.cases) === 3).length} sous le voile, trois cases) ; effets relance_case : ${Number(relances?.n) || 0} ; dés rendus : ${desRendus} ; bonus hors règle : ${horsRegle}`,
   );
   // C4 : cases positives → au plus +1 gemme (plus rien depuis M3), jamais +2 ni une perte, et
   // jamais un cœur (M1, une seule monnaie).

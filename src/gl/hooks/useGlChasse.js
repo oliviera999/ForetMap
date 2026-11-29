@@ -6,12 +6,26 @@ import { repondreSansPerte } from '../utils/glReponseSansPerte.js';
  * « Tenir à deux » — la chasse côté client : carnet de la classe (`GET /chasse`), fouille au
  * clic, réponse à la question de chasse, ouverture et tenue d'une page. Comme pour le tour, la
  * vérité est côté serveur : chaque action recharge le carnet puis appelle `onChanged`.
+ *
+ * La sonde (une par bonne réponse à une question de case) passe par le même toucher du
+ * plateau : `setFouilleMode(true, { sonde: true })` arme le plateau pour une sonde
+ * (`sondeMode`), et `fouiller` envoie alors `sonde: true`. Elle ne lit que « chaud », « tiède »
+ * ou « froid » : ni question, ni page.
  */
 export function useGlChasse({ gameId, enabled = true, onChanged = null }) {
   const [carnet, setCarnet] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [fouilleMode, setFouilleMode] = useState(false);
+  /** `armee` : le plateau attend un toucher ; `sonde` : ce toucher est une sonde. */
+  const [mode, setMode] = useState({ armee: false, sonde: false });
+  const fouilleMode = mode.armee;
+  const sondeMode = mode.armee && mode.sonde;
+  const setFouilleMode = useCallback((armee, { sonde = false } = {}) => {
+    setMode((prev) => {
+      const suivant = { armee: !!armee, sonde: !!armee && !!sonde };
+      return prev.armee === suivant.armee && prev.sonde === suivant.sonde ? prev : suivant;
+    });
+  }, []);
   /** Question de chasse en cours `{ zoneKey, question }` ou page ouverte `{ page }`. */
   const [question, setQuestion] = useState(null);
   const [page, setPage] = useState(null);
@@ -62,22 +76,30 @@ export function useGlChasse({ gameId, enabled = true, onChanged = null }) {
   }, [gameId]);
 
   const fouiller = useCallback(
-    async ({ x, y, teamId = null }) => {
+    // `sonde` : par défaut, ce que le plateau attend (`sondeMode`) ; la console du prof peut
+    // le dire elle-même.
+    async ({ x, y, teamId = null, sonde = sondeMode }) => {
       const result = await run(() =>
         apiGL(`/api/gl/games/${gameId}/chasse/fouiller`, 'POST', {
           x,
           y,
           ...(teamId != null ? { teamId } : {}),
+          ...(sonde ? { sonde: true } : {}),
         }),
       );
       if (result) {
-        setDernierVerdict({ verdict: result.verdict, zoneKey: result.zoneKey, at: Date.now() });
+        setDernierVerdict({
+          verdict: result.verdict,
+          zoneKey: result.zoneKey,
+          ...(sonde ? { sonde: true } : {}),
+          at: Date.now(),
+        });
         if (result.question) setQuestion({ zoneKey: result.zoneKey, question: result.question });
         setFouilleMode(false);
       }
       return result;
     },
-    [gameId, run],
+    [gameId, run, sondeMode, setFouilleMode],
   );
 
   const repondre = useCallback(
@@ -160,6 +182,7 @@ export function useGlChasse({ gameId, enabled = true, onChanged = null }) {
     busy,
     refresh,
     fouilleMode,
+    sondeMode,
     setFouilleMode,
     question,
     clearQuestion: () => {

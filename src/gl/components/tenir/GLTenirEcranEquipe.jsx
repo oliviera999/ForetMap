@@ -160,7 +160,10 @@ export function GLTenirEcranEquipe({
   // phase (dernière fouille jouée par un autre appareil, main prise ailleurs, jet déjà fait) :
   // le plateau ne reste pas armé pour une fouille que le serveur refuserait, et la saisie des
   // dés ne se rouvre pas d'elle-même si le jet se rouvre plus tard.
-  const fouilleArmee = !!chasse?.fouilleMode;
+  // Le plateau s'arme pour une fouille (l'équipe a touché « Fouiller ») ou pour une sonde
+  // (la carte du moment la propose : voir plus bas) : jamais les deux à la fois.
+  const sondeArmee = !!chasse?.fouilleMode && !!chasse?.sondeMode;
+  const fouilleArmee = !!chasse?.fouilleMode && !sondeArmee;
   const fouilleOuverte = !mainAilleurs && maintenant.some((m) => m.geste === 'fouiller');
   const lancerOuvert = !mainAilleurs && maintenant.some((m) => m.geste === 'lancer');
   useEffect(() => {
@@ -201,14 +204,12 @@ export function GLTenirEcranEquipe({
   }, [rafraichirTour, rafraichirCarnet, onReloadGame]);
   const tempsReelCoupe = useGlTempsReelCoupe(token, { onRetour: relire });
 
-  if (!pret) return null;
-
   const fouilleMode = fouilleArmee && fouilleOuverte;
   const aLance = !!maVue?.hasRolledDiceThisRound;
   const cleDeRelecture = `${tourCle}:${events.length}`;
   // L'élève qui regarde ce tour (absent ou en retrait, sur son compte) n'a aucun droit ouvert :
   // ni « Garder ce jet », ni « Accepter » une tablette, ni les présences ne lui sont montrés.
-  const spectateur = tenir.spectateur === true;
+  const spectateur = tenir?.spectateur === true;
   const jetAGarder = spectateur ? null : jetEnSuspens;
   const moment = momentDeLEquipe({
     peripetie,
@@ -228,11 +229,26 @@ export function GLTenirEcranEquipe({
     phase: round?.phase || null,
     partieFinie: gameState?.game?.status === 'ended',
     spectateur,
-    surface: tenir.surface,
+    surface: tenir?.surface,
     tourJoue: tourEstJoue({ aLance, auCamp: !!maVue?.auCamp, fouilles }),
     presenceOuverte: !!presence,
     aucunGeste: aucunGesteDuTour({ aLance, fouilles }),
   });
+
+  // La sonde (une par bonne réponse à une question de case) : quand la carte du moment la
+  // propose (« Sondez le plateau : touchez un dessin. »), le plateau passe en mode fouille de
+  // lui-même et son toucher envoie la sonde ; dès que la carte montre autre chose (question,
+  // retour, fouille choisie par l'équipe, sonde jouée), il se désarme.
+  const sondeProposee = pret && moment.etat === 'sonde';
+  const plateauArme = !!chasse?.fouilleMode;
+  useEffect(() => {
+    if (!armerFouille) return;
+    if (sondeProposee && !plateauArme) armerFouille(true, { sonde: true });
+    else if (!sondeProposee && sondeArmee) armerFouille(false);
+  }, [sondeProposee, plateauArme, sondeArmee, armerFouille]);
+
+  if (!pret) return null;
+
   const lignes = bandeauxDuMoment({
     etatPerime,
     encordeePar,

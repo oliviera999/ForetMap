@@ -45,6 +45,17 @@ export const TENIR_VERDICT_TEXTES = Object.freeze({
 });
 
 /**
+ * Ce que l'écran d'équipe dit après une sonde (verdict servi par `POST /chasse/fouiller` avec
+ * `sonde: true`) : le retour d'une fouille tombée à côté, préfixé « Sonde : ». Une sonde ne lit
+ * que « chaud », « tiède » ou « froid ».
+ */
+export const TENIR_SONDE_TEXTES = Object.freeze({
+  froid: 'Sonde : froid, la page dort plus loin.',
+  tiede: 'Sonde : tiède, on s’approche.',
+  chaud: 'Sonde : chaud, une page dort tout près.',
+});
+
+/**
  * Une seule limite de veillée (ensemble unifié, M8) : pages tenues en veillée et pages gagnées
  * par un défi de la Trame partagent le même compteur hebdomadaire. Une réussite compte toujours
  * (regard, badge), même la semaine pleine.

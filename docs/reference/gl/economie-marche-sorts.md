@@ -486,8 +486,9 @@ Dans une partie du plateau 1 qui monte l'**escalier** (voir
 - **Progression** et **Relance** se lancent juste après le jet de l'équipe, avant qu'une autre
   équipe ne joue (Relance : voir plus bas, depuis le 9 novembre elle annule le jet) ; Progression avance ou recule du nombre de cases choisi, 2 gemmes la case (six cases au plus par lancement), sans appliquer la case d'arrivée (réglage
   « Progression : appliquer la case d'arrivée »).
-- Une bonne réponse de case donne **une relance par équipe et par tour** ; ensuite, +1 case
-  seulement (réglage « Relances de case par équipe et par tour », 0 = sans limite).
+- Une bonne réponse de case donne **une case de plus, trois sous le voile**, et une sonde du
+  plateau ; depuis le 24 novembre 2026, elle ne fait plus relancer le dé (le réglage « Relances
+  de case par équipe et par tour » ne sert plus).
 - Les cases positives à ressource du plateau donnent **+1 de la ressource du peuple**, comme la
   Trame ; une case neutre ne retire jamais de ressource (réglage « Cases positives à ressource »).
   _Remplacé le 17 novembre 2026 : une case positive donne son mouvement, sans ressource._

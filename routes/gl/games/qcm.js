@@ -162,7 +162,8 @@ router.post('/games/:id/qcm/answer', requireGlAuthOrTeam, gardeReponse, async (r
   if (String(game.status || '').toLowerCase() !== 'live') {
     return res.status(409).json({ error: 'La partie doit être en cours' });
   }
-  // « Tenir à deux » (spec § 4) : juste → +1 case et relance ; faux → rien ; jamais de score.
+  // « Tenir à deux » (règles § 4) : juste → une case de plus (trois sous le voile) et une sonde,
+  // sans relance ; « pas encore » → rien ; jamais de score.
   const tenirMode = isTenirGame(settings, game);
 
   // Mode classique : toutes les équipes jouent simultanément, plus de blocage « pas votre tour ».
@@ -416,9 +417,15 @@ router.post('/games/:id/qcm/answer', requireGlAuthOrTeam, gardeReponse, async (r
     tenir: tenirBonus
       ? {
           bonusCase: tenirBonus.applied,
-          // C3 : `{ cases: 1, relance: true|false }` — relance refusée au-delà de
-          // `tenir_relances_max_par_tour` (+1 case et case appliquée, dé non réarmé).
+          // `{ cases: 1 | 3, sousVoile, relance: false }` : une case, trois sous le voile ; le dé
+          // n'est plus réarmé (`tenir_relances_max_par_tour` ne sert plus ici). L'effet
+          // `relance_case` n'est plus écrit : l'effet `sonde` le remplace.
           bonus: tenirBonus.bonus || null,
+          // La sonde gagnée avec le bonus : ce que l'équipe peut encore sonder ce tour (absent
+          // quand la réponse ne rapporte rien : question déjà soldée).
+          ...(tenirBonus.applied
+            ? { sondesRestantes: Number(tenirBonus.sondesRestantes) || 0 }
+            : {}),
           target: tenirBonus.target || null,
           arrival: tenirBonus.arrival || null,
         }
