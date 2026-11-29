@@ -97,6 +97,7 @@ chasse initialisées, les Héritages de la classe versés.
 | 373 | ensemble unifié (M1, M19) : **une seule monnaie** — cause `depart` du grand livre ; sorts « Tenir » en `gemmes` ; `gl_tenir_parures.rare`, `gl_player_parures` (garde-robe, reprise des parures déjà achetées) ; conversion des bourses des parties « Tenir » non closes (gemmes = min(8, gemmes + cœurs), journal `gl_tenir_conversion_monnaie`, ligne `migration` au livre) ; réserves de la caravane en gemmes ; pots en collecte qui portaient des cœurs annulés ; repère `gl_tenir_monnaie_unique` (invariant `COEURS_HORS_JEU`) |
 | 396 | question de case (24/11/2026) : textes des cases question de `gl_chapter_markers` (`description`, `effet_mecanique`) — une case, trois sous le voile, la sonde ; gardés par les anciens textes exacts |
 | 397 | la sonde : `gl_game_chasse_empreintes.sonde` (0 = fouille, 1 = sonde) ; les lecteurs de fouilles ne comptent que `sonde = 0` |
+| 398 | la Lumière venue de la Trame : `gl_game_lumiere.trame_total` (ce que les défis de la Trame ont apporté dans la partie, plafonné à `tenir_lumiere_palier` par `ajouterLumiereTx`) |
 
 Le chargeur `npm run gl:import:tenir -- --fichier tous|<nom> [--dry-run] [--forcer] [--strict]`
 (`lib/glTenirImport.js`, données `data/gl/tenir/`, README des clés) reste maître des catalogues ;

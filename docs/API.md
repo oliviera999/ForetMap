@@ -828,7 +828,8 @@ Au tableau, rien ne change. En `hybride` et sur `tablette`, les équipes jouent 
   palier }` ; évènement `lumiere_palier { palier, recul, source }` suivi de `voile_recul`
   (`reason: 'lumiere'`, `oluId: 'olu-38'`).
 - **Défis de la Trame (M20)** : la réponse d'une réussite porte `reussite.piste` (zone révélée
-  ou `null`) et `reussite.lumiere` (10 en mode équipe, sinon 0) ; évènement `piste`
+  ou `null`) et `reussite.lumiere` (ce qui s'ajoute à la jauge : 10 en mode équipe, sinon 0 ; moins, puis
+  0, quand la Trame a déjà apporté `tenir_lumiere_palier` dans la partie) ; évènement `piste`
   (`via: 'defi_trame'`).
 
 #### Ensemble unifié, PR 1b — charge du prof, lexique, zones (17 novembre 2026)

@@ -1164,3 +1164,67 @@ test('ordre servi (API) : les fils de l’adaptation arrivent mélangés, le mê
     core.buildReseau(reseau('jungle_afc'), core.TRAME_NIVEAU_ALTEREE).cartes.map((c) => c.code),
   );
 });
+
+// ---------------------------------------------------------------------
+// Lot moteur-5 : la Trame apporte un palier de Lumière par chapitre au plus (décision 7 du 19/11)
+// ---------------------------------------------------------------------
+
+test('Lumière venue de la Trame : plafonnée au palier de la partie ; au plafond, la réussite d’équipe garde tout le reste', async () => {
+  const { resolveTenirSettings } = require('../lib/glTenir');
+  const partie = await db.queryOne('SELECT * FROM gl_games WHERE id = ?', [ctx.game.id]);
+  const palier = Number(resolveTenirSettings(await getGameplaySettings(), partie).lumiere_palier);
+  assert.ok(palier >= 10, `palier ${palier}`);
+  const jauge = () =>
+    db.queryOne('SELECT total, trame_total FROM gl_game_lumiere WHERE game_id = ?', [ctx.game.id]);
+  // La réussite d'équipe du début de la suite a déjà compté ses 10.
+  assert.equal(Number((await jauge()).trame_total), 10);
+  // La classe est à 5 du plafond : la prochaine réussite d'équipe n'apporte que 5.
+  await db.execute('UPDATE gl_game_lumiere SET total = 0, trame_total = ? WHERE game_id = ?', [
+    palier - 5,
+    ctx.game.id,
+  ]);
+  const equipe = team(3);
+  const finir = async (type, unite, fleches) => {
+    const ouvert = await ouvrir(ctx.adminToken, { type, unite, teamId: equipe.id });
+    assert.equal(ouvert.status, 201, JSON.stringify(ouvert.body));
+    const fin = await sauver(ctx.adminToken, ouvert.body.defi.id, ouvert.body.defi.revision, {
+      fleches: fleches.map((l) => ({ de: l.de, vers: l.vers })),
+    });
+    assert.equal(fin.status, 200, JSON.stringify(fin.body));
+    assert.equal(fin.body.defi.statut, 'reussi');
+    return fin.body.reussite;
+  };
+  const adapt = core.buildAdaptation(lire('trame-adaptations').biomes[0]);
+  const avant = await finir('adaptation', 'adaptation:jungle_afc', adapt.liens);
+  assert.equal(avant.premiere, true);
+  assert.equal(avant.lumiere, 5, 'l’ajout est coupé au plafond');
+  assert.deepEqual(
+    { total: Number((await jauge()).total), trame: Number((await jauge()).trame_total) },
+    { total: 5, trame: palier },
+  );
+  // Au plafond : la réussite compte (première réussite, ligne par membre), sans Lumière.
+  const evenements = async () =>
+    Number(
+      (
+        await db.queryOne(
+          "SELECT COUNT(*) AS n FROM gl_game_events WHERE game_id = ? AND event_type = 'lumiere_palier'",
+          [ctx.game.id],
+        )
+      ).n,
+    );
+  const paliersAvant = await evenements();
+  const fils = core.buildFils(lire('trame-fils').chapitres[0]);
+  const apres = await finir('fils', 'p1', fils.liens);
+  assert.equal(apres.premiere, true, 'la première réussite reste comptée');
+  assert.equal(apres.lumiere, 0, 'plus de Lumière venue de la Trame dans ce chapitre');
+  assert.deepEqual(
+    { total: Number((await jauge()).total), trame: Number((await jauge()).trame_total) },
+    { total: 5, trame: palier },
+  );
+  assert.equal(await evenements(), paliersAvant, 'aucun palier');
+  const reussites = await db.queryAll(
+    "SELECT player_id FROM gl_trame_reussites WHERE game_id = ? AND team_id = ? AND type = 'fils' AND unite = 'p1' AND mode = 'equipe'",
+    [ctx.game.id, equipe.id],
+  );
+  assert.ok(reussites.length >= 1, 'la réussite d’équipe est inscrite');
+});
