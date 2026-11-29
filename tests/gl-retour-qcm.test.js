@@ -144,3 +144,42 @@ test('aucune amorce « Non » ne sort, quel que soit le mode', () => {
     }
   }
 });
+
+test('émoji de verdict en tête : retiré à l’affichage, puis l’amorce « Non » (constat du 24/11)', () => {
+  const texte = "❌ Non : ce n'est pas une chasse au trésor";
+  assert.equal(nettoyerAmorce(texte), "Ce n'est pas une chasse au trésor");
+  // Mode « Tenir » : un seul « Pas encore », sans émoji ni « Non ».
+  assert.equal(
+    resoudreRetour({ feedback_b: texte }, { correct: false, selectedLetter: 'B' }, { tenir: true }),
+    "Pas encore. Ce n'est pas une chasse au trésor",
+  );
+  assert.equal(pasEncore(texte), "Pas encore. Ce n'est pas une chasse au trésor");
+  // « Presque : », « Piège ! », « Si ! » restent : seul l'émoji part.
+  assert.equal(nettoyerAmorce('❌ Presque : un être seul…'), 'Presque : un être seul…');
+  assert.equal(nettoyerAmorce('❌ Piège ! Regarde encore.'), 'Piège ! Regarde encore.');
+  assert.equal(nettoyerAmorce('❌ Si ! Elle revient.'), 'Si ! Elle revient.');
+  // Variante avec le sélecteur U+FE0F, et autres émojis de verdict.
+  assert.equal(nettoyerAmorce('✔️ Non, regarde la fiche.'), 'Regarde la fiche.');
+  assert.equal(nettoyerAmorce('✖ non : élan et renne diffèrent.'), 'Élan et renne diffèrent.');
+});
+
+test('émoji de verdict : « ✅ Oui : … » sur la bonne lettre perd son émoji, le reste ne bouge pas', () => {
+  assert.equal(
+    nettoyerAmorce('✅ Oui : c’est le tissu vivant du monde.'),
+    'Oui : c’est le tissu vivant du monde.',
+  );
+  assert.equal(
+    resoudreRetour({ feedback_correct: '✅ Oui : la sentinelle guette.' }, { correct: true }),
+    'Oui : la sentinelle guette.',
+  );
+  // Sans émoji : inchangé. Un émoji au milieu du texte ne bouge pas.
+  assert.equal(nettoyerAmorce('Le baobab garde l’eau.'), 'Le baobab garde l’eau.');
+  assert.equal(
+    nettoyerAmorce('Presque ✅ mais pas tout à fait.'),
+    'Presque ✅ mais pas tout à fait.',
+  );
+  assert.equal(
+    resoudreRetour({ feedback_correct: 'Oui : bien vu.' }, { correct: true }),
+    'Oui : bien vu.',
+  );
+});
