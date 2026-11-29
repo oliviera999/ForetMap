@@ -271,7 +271,7 @@ Lot « Plusieurs appareils » (17 novembre 2026, partie d'exemple, élèves fict
 `e2e/gl-tenir-tablettes.spec.js`) : `tablette-attente.png` (la tablette attend d'être acceptée
 dans son équipe), `appareils-demande.png` (« Une tablette demande à rejoindre l'équipe. » sur un
 appareil déjà dans l'équipe), `appareils-la-main.png` (« Lina prépare un sort… », gestes éteints),
-`appareils-etat-perime.png` (l'écran arrivé en second : « L'équipe a déjà joué ce geste. Voici où
+`appareils-etat-perime.png` (l'écran arrivé en second : « L'équipe vient de jouer. Voici où
 vous en êtes. »).
 
 Lot « Défis de la Trame » (15 novembre 2026, partie d'exemple, élèves fictifs, produites par

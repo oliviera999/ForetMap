@@ -32,7 +32,7 @@ const VERBES = Object.freeze({
   sort: 'prépare un sort',
 });
 
-export const MESSAGE_ETAT_PERIME = 'L’équipe a déjà joué ce geste. Voici où vous en êtes.';
+export const MESSAGE_ETAT_PERIME = 'L’équipe vient de jouer. Voici où vous en êtes.';
 export const MESSAGE_SPECTATEUR =
   'Tu regardes ce tour : tu vois tout, et tu joueras de nouveau au prochain. Si tu viens d’arriver, dis-le à ton équipe ou au prof.';
 

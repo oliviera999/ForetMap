@@ -507,7 +507,7 @@ parallèle. Au tableau, rien ne change.
 - **Un seul écran joue à la fois les gestes qui comptent.** Quand un appareil répond, fouille,
   fait tenir une page ou prépare un sort, les autres affichent « Lina répond… » et attendent,
   une minute au plus. Si deux écrans jouent le même geste au même instant, un seul compte ;
-  l'autre lit « L'équipe a déjà joué ce geste. Voici où vous en êtes. ». Vous, vous n'êtes
+  l'autre lit « L'équipe vient de jouer. Voici où vous en êtes. ». Vous, vous n'êtes
   jamais retenu : votre geste pour une équipe passe toujours.
 - **Le temps de se mettre d'accord.** Sur une question de case, le bouton « Valider » s'allume
   après huit secondes (réglage « Délai de débat », de 0 à 60 secondes ; 0 pour l'enlever).
@@ -690,7 +690,7 @@ qu'elle a à faire maintenant) et **Olu**. Sur une tablette, tout tient à l'éc
   bouton signale du nouveau (une page trouvée, la réserve qui bouge).
 - **Plus de bouton « Actualiser ».** L'écran suit le tour tout seul. Si le Wi-Fi de la tablette
   tombe, une flèche ronde **« Relire l'écran »** apparaît dans le bandeau ; elle apparaît aussi
-  quelques secondes après « L'équipe a déjà joué ce geste. Voici où vous en êtes. » Quand la
+  quelques secondes après « L'équipe vient de jouer. Voici où vous en êtes. » Quand la
   connexion revient, l'écran se relit de lui-même.
 - **Hors tour**, la tablette garde le même écran : le plateau, « Le prof ouvre bientôt le
   tour. », et le bouton « Défis de la Trame ». « Changer d'équipe » est dans le tiroir.

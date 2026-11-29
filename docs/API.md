@@ -1189,7 +1189,7 @@ Ce qu'une session d'équipe peut faire :
 - **Version d'état.** Le bloc `tenir` servi à un membre ou à une tablette de l'équipe porte
   `equipe: { gameId, teamId, version, main, appareils }`. Tout geste d'équipe renvoie la version
   vue dans l'en-tête `X-GL-Etat-Version` (ou `etatVersion` dans le corps). Périmée : 409
-  `ETAT_PERIME` `{ error: « L'équipe a déjà joué ce geste. Voici où vous en êtes. », code,
+  `ETAT_PERIME` `{ error: « L'équipe vient de jouer. Voici où vous en êtes. », code,
   etatVersion: { gameId, teamId, version } }`, **sans rien changer** — l'écran recharge. De deux
   gestes partis avec la même version, un seul passe. Un geste abouti rend
   `etatVersion: { gameId, teamId, version }` dans sa réponse ; un geste que le moteur refuse

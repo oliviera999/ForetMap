@@ -392,7 +392,7 @@ describe('GLTenirEquipeView', () => {
     expect(apiGlMock.mock.calls.length).toBeGreaterThan(lectures);
     // Le message reste lisible : le rechargement ne l'efface pas.
     const avis = await screen.findByTestId('gl-tenir-etat-perime');
-    expect(avis.textContent).toBe('L’équipe a déjà joué ce geste. Voici où vous en êtes.');
+    expect(avis.textContent).toBe('L’équipe vient de jouer. Voici où vous en êtes.');
     // Un autre appareil tient la main : pas ce message-là, le bandeau de la main suffit.
     window.dispatchEvent(new CustomEvent('gl:equipe-etat', { detail: { code: 'MAIN_AILLEURS' } }));
     expect(screen.getAllByTestId('gl-tenir-etat-perime')).toHaveLength(1);

@@ -107,20 +107,20 @@ describe('session d’équipe (tablette de classe)', () => {
     window.addEventListener('gl:equipe-etat', ecoute);
     statut = 409;
     corps = {
-      error: 'L’équipe a déjà joué ce geste. Voici où vous en êtes.',
+      error: 'L’équipe vient de jouer. Voici où vous en êtes.',
       code: 'ETAT_PERIME',
       etatVersion: { gameId: 7, teamId: 12, version: 6 },
     };
     await expect(apiGL('/api/gl/games/7/tenir/lancer', 'POST', {})).rejects.toMatchObject({
       status: 409,
       code: 'ETAT_PERIME',
-      message: 'L’équipe a déjà joué ce geste. Voici où vous en êtes.',
+      message: 'L’équipe vient de jouer. Voici où vous en êtes.',
     });
     window.removeEventListener('gl:equipe-etat', ecoute);
     expect(entendus).toEqual([
       {
         code: 'ETAT_PERIME',
-        message: 'L’équipe a déjà joué ce geste. Voici où vous en êtes.',
+        message: 'L’équipe vient de jouer. Voici où vous en êtes.',
         gameId: 7,
       },
     ]);

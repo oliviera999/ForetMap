@@ -6,7 +6,7 @@ import { GL_EQUIPE_ETAT_EVENT } from '../services/glEquipeEtatEvents.js';
 import { MESSAGE_ETAT_PERIME } from '../../shared/glMainCore.js';
 import { maintenantVousPouvez } from '../../shared/glSortMomentsCore.js';
 
-/** Durée d'affichage de « L'équipe a déjà joué ce geste. Voici où vous en êtes. » (ms). */
+/** Durée d'affichage de « L'équipe vient de jouer. Voici où vous en êtes. » (ms). */
 export const AVIS_ETAT_PERIME_MS = 12000;
 
 /** Une péripétie plus vieille que cela n'est plus présentée (ms). */

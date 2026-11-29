@@ -704,7 +704,7 @@ test.describe('GL — tablettes d’équipe par le lien de classe', () => {
       )
       .toBe(true);
     await expect(second.page.getByTestId('gl-tenir-etat-perime')).toHaveText(
-      'L’équipe a déjà joué ce geste. Voici où vous en êtes.',
+      'L’équipe vient de jouer. Voici où vous en êtes.',
     );
     // Tant que le message est là, l'icône « Relire l'écran » l'est aussi — et seulement alors.
     await expect(second.page.getByTestId('gl-tenir-reconnexion')).toBeVisible();

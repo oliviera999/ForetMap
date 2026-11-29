@@ -459,7 +459,7 @@ describe('bandeauxDuMoment', () => {
 
   test('seulement ceux qui sont vrais, avec leurs repères de test', () => {
     const lignes = bandeauxDuMoment({
-      etatPerime: 'L’équipe a déjà joué ce geste. Voici où vous en êtes.',
+      etatPerime: 'L’équipe vient de jouer. Voici où vous en êtes.',
       encordeePar: { name: 'Gnomes A' },
       unDe: true,
       desProchainJet: 1,
