@@ -19,7 +19,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | Lot | Couloir | Vague | Titre | Étapes | Attend | Banc | Migration | Charge | État |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `moteur-1` | moteur | 1 | Moteur du tour | 4 | — | seuils | — | moyenne | fusionné (`a4c1d3b`) |
-| `moteur-2` | moteur | 1 | Les rôles du tour s'échangent | 3 | `moteur-1`, `contenu-1`, `contenu-2` | seuils | mig-regles-roles (ex N+8) | moyenne | à faire |
+| `moteur-2` | moteur | 1 | Les rôles du tour s'échangent | 3 | `moteur-1`, `contenu-1`, `contenu-2` | seuils | mig-regles-roles (ex N+8) | moyenne | en cours (lancé à 13 h 50) |
 | `moteur-3` | moteur | 1 | Escalier et règles de séance | 5 | `moteur-2`, `contenu-2`, `ecrans-1` | seuils | — | forte | à faire |
 | `moteur-4` | moteur | 1 | La question de case récompensée et la sonde | 3 | `moteur-3`, `ecrans-2` | seuils | mig-cases-question (ex N+2) ; mig-sonde (ex N+7) | forte | à faire |
 | `moteur-5` | moteur | 1 | Trame, Lumière, appareils | 4 | `moteur-4` | seuils | mig-lumiere-trame (ex N+1) | moyenne | à faire |
@@ -35,21 +35,21 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | `ecrans-10` | ecrans | 2 | La fouille et l'oiseau | 6 | `ecrans-9` | fumée | — | moyenne | à faire |
 | `ecrans-11` | ecrans | 2 | Les moments forts et les sons du tour | 5 | `ecrans-10` | fumée | — | moyenne | à faire |
 | `contenu-1` | contenu | 1 | Catalogues du tour : erreurs d'Olu, péripéties, retours, questions de lecture, mots du voyage | 6 | — | fumée | — | forte | fusionné (`393efbb`) |
-| `contenu-2` | contenu | 1 | Pistes de zone, badges, Passeur, textes d'écran, pseudo de la Lettre | 6 | `contenu-1` | fumée | — | moyenne | en cours (lancé à 12 h 45) |
-| `contenu-3` | contenu | 1 | Page Histoire : lue par une question, délai annoncé, textes, illustrations | 4 | `contenu-2` | fumée | mig-histoire (ex N+4) | forte, reprise prévue | à faire |
+| `contenu-2` | contenu | 1 | Pistes de zone, badges, Passeur, textes d'écran, pseudo de la Lettre | 6 | `contenu-1` | fumée | — | moyenne | fusionné (`b124990`) |
+| `contenu-3` | contenu | 1 | Page Histoire : lue par une question, délai annoncé, textes, illustrations | 4 | `contenu-2` | fumée | mig-histoire (ex N+4) | forte, reprise prévue | en cours (lancé à 13 h 50) |
 | `contenu-4` | contenu | 1 | Carnet de Sélène et notes du copiste : les données | 3 | `contenu-3` | fumée | mig-copiste-carnet (ex N+6) | forte | à faire |
 | `contenu-5` | contenu | 2 | Lexique du voyage, pages servies, vitrine, « +1 » du journal, traces de passage | 7 | `contenu-4`, `ecrans-4`, `ecrans-6` | fumée | mig-pages-servies (remplace N+5 : base neuve et « Mon sac ») | forte | à faire |
 | `contenu-6` | contenu | 2 | Les marges du copiste | 5 | `contenu-5` | fumée | — | forte | à faire |
 | `fin-1` | fin | 3 | Décisions consignées et règles v4 | 5 | tous les lots des vagues 1 et 2 | complet | — | moyenne | à faire |
 | `fin-2` | fin | 3 | Docs de référence, docs du prof, skills, vérifications complètes | 4 | `fin-1` | complet | — | forte, reprise prévue | à faire |
 
-Sessions de lot lancées : 5 sur 24. Reprises lancées : 0 sur 8.
+Sessions de lot lancées : 7 sur 24. Reprises lancées : 0 sur 8.
 
 ## Vagues
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 3 / 13 | — | — | — | — |
+| 1 | 4 / 13 | — | — | — | — |
 | 2 | 0 / 9 | — | — | — | — |
 | 3 | 0 / 2 | — | — | — | — |
 
@@ -90,6 +90,7 @@ Pièges constatés : un arbre de travail n'a pas de `.env` (lancer par `node -r 
 | 29/11 12 h 45 | `contenu-1` | `393efbb` | fumée vert (attendus manqués = départ) | aucune migration ; `npm test` 9 rouges hors G&L (seul `tasks-importance` rouge rejoué seul) ; import strict de `qcm-feedbacks-zones` refusé sur base du dépôt pour 6 QCM (écart annoncé par la fiche) ; le lot a écrasé un `e.sh` d'une autre session dans le scratchpad partagé |
 | 29/11 13 h 00 | `moteur-1` | `a4c1d3b` | seuils vert (ensemble-unifie identique au départ ; `multi-appareils` varie d'une passe à l'autre, même au départ) | aucune migration ; une ligne hors couloir (`routes/gl/games/tenir-tour.js`, message `FIN_DE_L_ORDRE`) ; piège : relancer `gl:sim:db` avant chaque scénario pour garder la graine comparable ; vérificateur lancé |
 | 29/11 13 h 30 | vérificateur | `2387ca7` | vert | `test:ui`, `test:content`, build, banc verts ; `npm test` 4 rouges, tous dans `tests/remote-media.test.js`, dus au chemin de l'arbre de travail sous `.claude/` (dossier caché refusé par `sendFile`), aucun lot en cause. « corbeau » servi au banc : vient de l'instantané `data/gl/sim/contenu-prod-2026-11-07.json` déjà sur `main`. Piège : le shell exporte `DB_NAME=foretmap_test` (le `.env` ne passe pas devant) — un premier `db:init` a touché la base locale partagée `foretmap_test` ; forcer `DB_NAME` à l'avenir |
+| 29/11 13 h 50 | `contenu-2` | `b124990` | fumée vert | aucune migration ; `npm test` 7 rouges hors G&L ; tests de contenu sur base (pistes, cases P1) sautés faute de copie de prod ; en partie « Tenir », les pages du Passeur ne se gagnent plus par l'étude d'une fiche d'espèce |
 
 ## Prod au lancement
 
@@ -133,6 +134,11 @@ Lu le 29/11 à 11 h 45 (Casablanca), connecteur `foretmap`, lecture seule.
 
 ### À relire
 
+- `contenu-2` : 13 titres de badges en formes doubles ; deux retours « pas encore » (Mentorat, Lettre) ; « Belle
+  rencontre : la caravane repart. » (variante proposée : « l'équipe repart ») ; piste `cz-p4-08` « Lichen des rennes »
+  sautée (trois changements de ressources `cz-p4-01/10/06` non faits) ; juger si une fiche montrée contient encore la
+  réponse (`cz-p4-10` « banquise ») ; Lettre sans nom : rien ne s'affiche.
+
 - `moteur-1` : « Toutes les équipes ont joué. » (refus au tableau) ; « horodatage incohérent » (diagnostic). Rien à
   poser en prod ; les heures fausses déjà enregistrées (partie 16, tour 2) ne sont pas réécrites. Hors chantier :
   poser `time_zone` sur les connexions MySQL.
@@ -150,6 +156,9 @@ Lu le 29/11 à 11 h 45 (Casablanca), connecteur `foretmap`, lecture seule.
   la fourmilière » de la taïga tombe sous la toundra dans le texte du chapitre (donnée, hors lot).
 
 ### À faire entre deux vagues
+
+- `contenu-2` : catalogues `badges`, `sorts`, `passeur-plateau4` (synchronisés au déploiement, à constater) ; ensuite
+  retracer les 8 polygones des zones du plateau 1 et les reporter dans `chasse-zones.json`. Rien à poser en prod.
 
 - `contenu-1` : constater qu'aucun catalogue n'est en écart (`olu-lignes`, `peripeties`, `qcm-feedbacks-zones`,
   `questions-lecture`, `sorts`, `missions`, `parures`, `defis-cases`) ; rallumer `tenir_chapardeur` seulement au
