@@ -240,6 +240,7 @@ export function GLGameBoard({
     moveDelayMs: arrivalMoveDelayMs,
     onEffectAutoMove: handleEffectAutoMove,
     beforePresent: boardFocusBeforePresent,
+    boardMovement,
   });
 
   const qcmOpen = Boolean(questionPopover);
