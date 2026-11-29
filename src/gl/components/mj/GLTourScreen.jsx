@@ -112,6 +112,19 @@ function TeamCard({
 }
 
 /**
+ * Jour d'ouverture d'un tour, tel que le serveur le sert (`AAAA-MM-JJ`, date de la base) :
+ * « 23 novembre ». Lu champ par champ, sans fuseau : le jour affiché est celui du serveur.
+ */
+export function jourDuTour(jour) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(jour || ''));
+  if (!m) return '?';
+  return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).toLocaleDateString('fr-FR', {
+    day: 'numeric',
+    month: 'long',
+  });
+}
+
+/**
  * Écran du tour (prof) : bandeau du tour (phase, sablier, lien de projection, tablettes en une
  * ligne), puis les **demandes**, les équipes dans l'ordre figé, et le reste (dés en attente, « Le
  * voile », Olu, absences, Team Spirit), journal à côté.
@@ -238,6 +251,26 @@ export function GLTourScreen({
   }, [sonnerie, sonnerieKey, sablierPhase?.auto, round?.phase, phaseKey, act, tourApi]);
   const reglerSablier = useCallback((body) => act(() => tourApi.sablier(body)), [act, tourApi]);
 
+  /**
+   * Tour resté ouvert depuis plus de 12 h (drapeau du serveur, `round.resteOuvert`) : le prof le
+   * clôt d'un appui, par les gestes existants de passage de phase, jusqu'à `clos`. Le voile ne
+   * bouge pas (aucun dé gris lancé pour un tour oublié). Rien ne se fait sans cet appui.
+   */
+  async function cloreTourResteOuvert() {
+    await act(async () => {
+      let phase = round?.phase;
+      if (phase === 'ouverture') {
+        await tourApi.phase('jeu');
+        phase = 'jeu';
+      }
+      if (phase === 'jeu') {
+        await tourApi.phase('souffle', { dort: true });
+        phase = 'souffle';
+      }
+      return phase === 'souffle' ? tourApi.phase('clos') : null;
+    });
+  }
+
   async function cloreChapitre() {
     const ok = await confirm({
       message:
@@ -360,6 +393,24 @@ export function GLTourScreen({
         {tourApi.error ? (
           <p className="gl-error-banner" role="alert">
             <GLErreurTexte message={tourApi.error} />
+          </p>
+        ) : null}
+        {round?.resteOuvert && round.phase !== 'clos' ? (
+          <p
+            className="gl-hint gl-tour-reste-ouvert"
+            role="status"
+            data-testid="gl-tour-reste-ouvert"
+          >
+            Le tour du {jourDuTour(round.ouvertLe)} est resté ouvert. Le clore ?{' '}
+            <GLButton
+              type="button"
+              variant="secondary"
+              disabled={tourApi.busy}
+              onClick={cloreTourResteOuvert}
+              data-testid="gl-tour-reste-ouvert-clore"
+            >
+              Clore le tour
+            </GLButton>
           </p>
         ) : null}
         {/* Sablier et tablettes sur une même ligne : le bandeau reste court, les demandes

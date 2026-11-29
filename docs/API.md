@@ -437,6 +437,16 @@ entre présents non en retrait, reste au plus riche), `fenetre`, `limite`, `exec
 (`effectEvents`, `effect_applied_at` posé par le système) ou met le sort en file du prof
 (`spell_file`) ; `awaiting-effect` ne liste que les sorts `execution = 'prof'` ;
 `POST …/effect-applied { zoneKey }` applique « Nommer » (page pâlie → réparée, sans ressource).
+**Journal regroupé et tour resté ouvert** (29 novembre 2026). `GET /api/gl/journal/games/:id`, pour
+une partie « Tenir » : les pages données à l'ouverture (`feuillet_discovered`, `source: 'ouverture'`)
+sont servies en **une** ligne (`teamId: null`, `payload: { source: 'ouverture', regroupe: true,
+pages }`, « Les équipes reçoivent les pages d'ouverture. ») ; deux `page_lue` de la même page par
+la même équipe à moins de 60 s n'en font qu'une. Le regroupement se fait à la présentation : les
+évènements restent en base. `total` compte les lignes servies. La vue du tour (`round` de
+`GET …/tenir`, `GET …/tenir/tour`) porte `resteOuvert` (booléen : tour non clos ouvert depuis plus
+de 12 h, calculé par la base) et `ouvertLe` (`AAAA-MM-JJ`) ; la console affiche alors « Le tour du
+{date} est resté ouvert. Le clore ? ». Rien ne se clôt sans appui.
+
 **Relance éteint par un réglage** (29 novembre 2026) : `gameplay.tenir_relance` (booléen, défaut
 `false`). Éteint, le sort reste au catalogue (`gl_spells`, `gl_chapter_spells`) mais il est fermé
 pour toute partie « Tenir » : `POST …/spell-casts/drafts` → 409 `SPELL_ESCALIER`, `GET …/tenir/sorts`
