@@ -6,7 +6,7 @@ vi.mock('socket.io-client', () => ({ io: vi.fn() }));
 
 import { apiGL } from '../../src/gl/services/apiGL.js';
 import { io } from 'socket.io-client';
-import { useGlGameRuntime } from '../../src/gl/hooks/useGlGameRuntime.js';
+import { useGlGameRuntime, pickGuestChapter } from '../../src/gl/hooks/useGlGameRuntime.js';
 import { resetGlSocketClientForTests } from '../../src/gl/realtime/glSocketClient.js';
 import { GL_DEFAULT_GAMEPLAY } from '../../src/gl/utils/glGameplayRules.js';
 
@@ -120,6 +120,47 @@ describe('useGlGameRuntime', () => {
     expect(result.current.activeGameId).toBeNull();
     expect(result.current.gameState).toBeNull();
     expect(result.current.gameplaySettings).toEqual(GL_DEFAULT_GAMEPLAY);
+  });
+
+  it('invité : la vitrine sert le premier monde (plus petit plateau_number non nul)', async () => {
+    // Ancien ordre de la prod (0, 10, 10, 20…) : « test » et « foret-magique » passent devant.
+    mockApiRoutes({
+      '/api/gl/chapters': [
+        { id: 2, slug: 'test', title: 'ttt', order_index: 0, plateau_number: null },
+        { id: 1, slug: 'foret-magique', title: 'Forêt', order_index: 10, plateau_number: null },
+        { id: 4, slug: 'aride-chaud', title: 'Aride chaud', order_index: 10, plateau_number: 2 },
+        {
+          id: 3,
+          slug: 'tropiques-africains',
+          title: 'Tropiques africains',
+          order_index: 10,
+          plateau_number: 1,
+        },
+        { id: 5, slug: 'tempere-atlantique', order_index: 20, plateau_number: 3 },
+      ],
+      '/api/gl/auth/config': { modules: {} },
+      '/api/gl/chapters/tropiques-africains': {
+        chapter: { plateau_number: 1, title: 'Tropiques africains' },
+      },
+    });
+    const props = defaultProps({ isGuest: true, auth: { userType: 'gl_guest' } });
+    const { result } = renderRuntime(props);
+    await waitFor(() =>
+      expect(result.current.guestChapter).toEqual({
+        plateau_number: 1,
+        title: 'Tropiques africains',
+      }),
+    );
+    const calledUrls = vi.mocked(apiGL).mock.calls.map((call) => call[0]);
+    expect(calledUrls).not.toContain('/api/gl/chapters/test');
+  });
+
+  it('pickGuestChapter : sans numéro de plateau, le premier de la liste', () => {
+    expect(pickGuestChapter([{ slug: 'a' }, { slug: 'b', plateau_number: 0 }])).toEqual({
+      slug: 'a',
+    });
+    expect(pickGuestChapter([])).toBeNull();
+    expect(pickGuestChapter(null)).toBeNull();
   });
 
   it('socket temps réel : abonnement à la partie, toasts et rechargement sur événement', async () => {
