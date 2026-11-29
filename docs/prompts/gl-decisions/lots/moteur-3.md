@@ -176,10 +176,10 @@ Décision du 29/11 (`DEC-099`) : Relance n'est pas supprimé. Il est éteint pro
 sans déploiement ni import.
 
 > **Recalage du 29/11, 11 h 30** (`main` = `17ff94a`, v1.267.0). La PR #775 ajoute un éditeur des sorts (Contenus →
-> Sortilèges ; `lib/glSpellTenirEdit.js`, `GLSpellTenirEditor.jsx`, migration `392`) : un sort s'y passe de
+> Sortilèges ; `lib/glSpellTenirEdit.js`, `GLSpellTenirEditor.jsx`) : un sort s'y passe de
 > « officiel » à « proposé » (non lançable), et un sort réglé là (`gl_spells.modifie_interface_at`) n'est plus
 > réécrit par la synchronisation. Le lancement, la liste des sorts et `relanceDisponibleTx` exigent déjà
-> `statut = 'officiel'` : Oliv a donc pu fermer Relance avant toi, sans ce lot.
+> `statut = 'officiel'` : Oliv a pu fermer Relance sans ce lot.
 > **Le réglage reste la voie du lot** (une case, tous les chapitres, même défaut sur une base neuve et en prod). Les deux fermetures s'additionnent : lançable si le réglage est allumé **et** le sort « officiel ». En
 > plus : dans `GLSpellTenirEditor.jsx`, pour un sort de `SORTS_A_REGLAGE` au réglage éteint, la ligne « Éteint par
 > le réglage « Sort Relance » (Réglages → Tenir). » ; un test : réglage allumé, sort « proposé », le sort reste
