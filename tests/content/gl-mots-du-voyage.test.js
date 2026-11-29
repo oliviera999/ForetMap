@@ -311,13 +311,6 @@ const LISTE_BLANCHE = [
 
 /** Exceptions des catalogues : [fichier, chemin du champ, raison]. */
 const LISTE_BLANCHE_CATALOGUES = [
-  // En attente du lot contenu-5 : il retire l'exception en posant le texte du repli
-  // (`OLU_LIGNE_COMPTES`, « Le Marché et « Mon sac » s'ouvrent depuis le compte de chacun. »).
-  [
-    'olu-lignes.json',
-    'olu-pf-comptes',
-    'en attente du lot contenu-5 (« Mon sac » dans les catalogues)',
-  ],
   ['olu-lignes.json', 'olu-14', '« sonder le plateau » : catalogue hors du lot, à relire par Oliv'],
   [
     'questions-lecture.json',

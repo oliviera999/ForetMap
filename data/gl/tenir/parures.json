@@ -1,5 +1,5 @@
 {
-  "format": "parures v2 — comptoir du Marché (ensemble unifié, M19) ; payée en gemmes (2 à 8), une parure achetée reste à l'élève toute l'année (garde-robe du Seuil) et se pose sur la mascotte de son équipe du moment ; `rare` marque les deux ou trois plus chères ; elle ne s'échange pas ; aucun effet de jeu ; `asset` à renseigner quand le calque ou la pastille existe",
+  "format": "parures v2 — comptoir du Marché (ensemble unifié, M19) ; payée en gemmes (2 à 8), une parure achetée reste à l'élève toute l'année (garde-robe de « Mon sac ») et se pose sur la mascotte de son équipe du moment ; `rare` marque les deux ou trois plus chères ; elle ne s'échange pas ; aucun effet de jeu ; `asset` à renseigner quand le calque ou la pastille existe",
   "parures": [
     {
       "code": "couronne_lianes",
