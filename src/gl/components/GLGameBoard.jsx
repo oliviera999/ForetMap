@@ -180,6 +180,8 @@ export function GLGameBoard({
       teams,
       boardHeightPx,
       prefersReducedMotion,
+      markers,
+      boardMovement,
     });
 
   // Comportements ambiants data-driven par équipe (moteur partagé FM/GL).
