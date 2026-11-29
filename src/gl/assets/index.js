@@ -4,6 +4,7 @@ import placeholderUrl from './placeholder.svg?url';
 import { biomeAssetSlug } from '../data/biomes.registry.js';
 import { resolvePlateauBoardSlug } from '../utils/resolvePlateauBoardSlug.js';
 import {
+  isAudioMediaKey,
   resolvePlateauAudioSlug,
   resolveIntroAudioSlug,
 } from '../utils/resolvePlateauAudioSlug.js';
@@ -150,7 +151,9 @@ export function plateauAudio(plateauNumber, biomeSlug = null, saison = null) {
   if (stableKey) return audioByStableKey(stableKey);
   const slot = Number(plateauNumber);
   if (Number.isFinite(slot) && slot >= 1 && slot <= 5) {
-    return audio(`plateau-${slot}`);
+    // Repli sur le manifeste audio : seulement si sa clé n'est pas une image de la médiathèque.
+    const manifestKey = getAudioManifest()?.[`plateau-${slot}`]?.src || `plateau-${slot}`;
+    if (isAudioMediaKey(manifestKey, keysIndex)) return audio(`plateau-${slot}`);
   }
   return audioByStableKey(null);
 }
