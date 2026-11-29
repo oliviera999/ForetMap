@@ -95,6 +95,8 @@ chasse initialisées, les Héritages de la classe versés.
 | 370 | ensemble unifié (M8) : `gl_tenir_olu_lignes.id` à 48 caractères, colonnes `cle` et `seance_escalier` ; mémoire `gl_game_olu_premieres` (partie, clé, équipe ou 0) |
 | 371 | ensemble unifié (M13) : `gl_team_etat` (version d'état et main d'une équipe en partie) ; `gl_guest_tokens.accepted_at/accepted_by` (sessions d'équipe à accepter) ; réglage `gameplay.tenir_delai_debat_secondes` (8) |
 | 373 | ensemble unifié (M1, M19) : **une seule monnaie** — cause `depart` du grand livre ; sorts « Tenir » en `gemmes` ; `gl_tenir_parures.rare`, `gl_player_parures` (garde-robe, reprise des parures déjà achetées) ; conversion des bourses des parties « Tenir » non closes (gemmes = min(8, gemmes + cœurs), journal `gl_tenir_conversion_monnaie`, ligne `migration` au livre) ; réserves de la caravane en gemmes ; pots en collecte qui portaient des cœurs annulés ; repère `gl_tenir_monnaie_unique` (invariant `COEURS_HORS_JEU`) |
+| 396 | question de case (24/11/2026) : textes des cases question de `gl_chapter_markers` (`description`, `effet_mecanique`) — une case, trois sous le voile, la sonde ; gardés par les anciens textes exacts |
+| 397 | la sonde : `gl_game_chasse_empreintes.sonde` (0 = fouille, 1 = sonde) ; les lecteurs de fouilles ne comptent que `sonde = 0` |
 
 Le chargeur `npm run gl:import:tenir -- --fichier tous|<nom> [--dry-run] [--forcer] [--strict]`
 (`lib/glTenirImport.js`, données `data/gl/tenir/`, README des clés) reste maître des catalogues ;
@@ -167,7 +169,8 @@ défis de la Trame : [`GL_DEFIS.md`](GL_DEFIS.md)).
 
 `tour_ouvert`, `tour_phase`, `tour_clos`, `vent_caravane`, `cartes_vers_cases`, `dice_roll`
 (bénéficiaire), `avance_libre`, `des_saisie_attente`, `des_saisie_refusee`, `marker_effect`
-(`tonalite`, `sentier`), `peripetie`, `arrivee_camp`, `relance_bonus`, `fouille`, `sablier_regle`, `page_revelee`,
+(`tonalite`, `sentier`), `peripetie`, `arrivee_camp`, `relance_bonus`, `fouille`,
+`chasse_sonde` (la sonde d'une bonne réponse de case), `sablier_regle`, `page_revelee`,
 `page_trouvee`, `page_reparee`, `page_lue`, `page_tenue` (bourses privées), `carnet_complet`,
 `piste`, `voile_avance`, `voile_dort`, `voile_recul`, `chapardeur` (privé), `nid_rendu` (privé),
 `retrait`, `team_spirit`, `lumiere_palier`, `lumiere_choix`, `olu_erreur`, `olu_corrige`, `olu_bourse_pleine` (privé, E5),
@@ -195,7 +198,7 @@ tablette, contenu réel : plateau 1, 931 QCM, 205 feuillets, 276 espèces, ~1 40
 | --- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
 | C1  | Progression        | nombre de cases au choix, en avant ou en arrière, 2 gemmes la case (29/11/2026 ; avant : ±1 case), **sans** appliquer la case d'arrivée ; lançable seulement si le dernier jet du tour est celui de l'équipe   | `gameplay.tenir_progression_applique_case`     |
 | C2  | Relance            | même fenêtre que C1 (`gl_game_rounds.dernier_jet_json`)                                                                                                                                                        | —                                              |
-| C3  | Relances de case   | une seule par équipe et par tour ; au-delà +1 case sans relance (`/qcm/answer` → `tenir.bonus { cases, relance }`)                                                                                             | `gameplay.tenir_relances_max_par_tour` (0 = ∞) |
+| C3  | Relances de case   | **supprimées le 24/11/2026** : une case (trois sous le voile) et une sonde, sans relance (`/qcm/answer` → `tenir.bonus { cases, sousVoile, relance: false }`)                                                  | — (`tenir_relances_max_par_tour` : sans usage) |
 | C4  | Cases positives    | +1 ressource du peuple, comme la Trame ; une perte neutre hors Souffle ne retire rien                                                                                                                          | `gameplay.tenir_cases_positives`               |
 | C5  | Péripéties         | aussi sur les cases `behavior` sans effet de tonalité négative ou neutre ; jamais sur un Défi ; description de la case jointe                                                                                  | `gameplay.tenir_peripeties_cases_neutres`      |
 | C6  | Retrait            | l'élève en retrait ouvre et tient une page (gains d'équipe) ; Marché et pot inchangés                                                                                                                          | —                                              |

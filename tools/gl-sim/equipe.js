@@ -388,7 +388,8 @@ async function repondreCase(ctx, equipe, operateur, markerId) {
 
 /**
  * Traite une arrivée (question, péripétie) pour l'équipe bénéficiaire. Une bonne réponse donne
- * une case de plus (trois sous le voile), jamais un second jet (décisions du 24/11/2026).
+ * une case de plus (trois sous le voile) et une sonde, jamais un second jet (décisions du
+ * 24/11/2026). La sonde se joue aussitôt : son empreinte guide les fouilles qui suivent.
  */
 async function traiterArrivee(ctx, equipe, operateur, arrivee) {
   if (!arrivee) return;
@@ -407,6 +408,7 @@ async function traiterArrivee(ctx, equipe, operateur, arrivee) {
       // (jamais deux questions de suite : le serveur sert `arrival.question = false`).
       await traiterArrivee(ctx, equipe, operateur, { ...bonus.arrival, question: false });
     }
+    if (Number(bonus?.sondesRestantes) > 0) await sonder(ctx, equipe, operateur);
   }
 }
 
@@ -444,6 +446,39 @@ async function lireCarnet(ctx, equipe, operateur) {
     path: api(ctx, '/chasse'),
   });
   return res.status === 200 ? res.body : null;
+}
+
+/**
+ * La sonde d'une bonne réponse de case, de la façon la plus simple : l'équipe touche le point
+ * que sa stratégie de fouille aurait choisi (page révélée, dernière empreinte chaude ou tiède,
+ * sinon loin des froids). Elle ne lit que « chaud », « tiède » ou « froid » ; l'empreinte, vue de
+ * toute la classe, fait converger les fouilles « futées » vers le point le plus chaud.
+ */
+async function sonder(ctx, equipe, operateur) {
+  const carnet = await lireCarnet(ctx, equipe, operateur);
+  if (!carnet) return;
+  const strategie = operateur
+    ? operateur.persona.strategieFouille
+    : ctx.rng.pick(equipe.presents)?.persona.strategieFouille || 'mixte';
+  const point = choisirPointFouille({
+    strategie,
+    rng: ctx.rng,
+    pages: carnet.pages,
+    empreintes: carnet.empreintes,
+    gnome: equipe.type === 'gnome',
+  });
+  const res = await appel(ctx, equipe, 'fouiller', operateur, {
+    method: 'post',
+    path: api(ctx, '/chasse/fouiller'),
+    body: { x: point.x, y: point.y, sonde: true },
+  });
+  await ctx.verifierInvariants('sonde', equipe);
+  if (res.status !== 201) return;
+  // Compteurs propres aux sondes : elles n'entrent ni dans `fouilles` ni dans `verdicts`.
+  ctx.compteurs.sondes = (ctx.compteurs.sondes || 0) + 1;
+  if (!ctx.compteurs.verdictsSonde) ctx.compteurs.verdictsSonde = {};
+  const verdict = String(res.body.verdict);
+  ctx.compteurs.verdictsSonde[verdict] = (ctx.compteurs.verdictsSonde[verdict] || 0) + 1;
 }
 
 async function repondreChasse(ctx, equipe, operateur, question) {
@@ -754,6 +789,7 @@ module.exports = {
   traiterArrivee,
   jeterEtAvancer,
   lireCarnet,
+  sonder,
   fouiller,
   ouvrirEtTenir,
   lireEtTenir,

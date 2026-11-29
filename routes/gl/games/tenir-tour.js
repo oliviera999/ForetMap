@@ -151,6 +151,19 @@ async function fouillesDuTour(gameId, team, roundNumber, resolved) {
   }
 }
 
+/**
+ * Sondes que l'équipe peut encore jouer ce tour (une par bonne réponse à une question de case) :
+ * tolère l'absence du module de chasse, comme `fouillesDuTour`.
+ */
+async function sondesDuTour(gameId, team, roundNumber) {
+  try {
+    const chasse = require('../../../lib/glChasse');
+    return (await chasse.sondesRestantes(db, { gameId, roundNumber, teamId: team.id })).restantes;
+  } catch (_) {
+    return 0;
+  }
+}
+
 /** Équipe de celui qui lit : la sienne pour un élève, celle de la session pour une tablette. */
 async function equipeDuSpectateur(req, gameId) {
   const actor = actorOf(req);
@@ -204,6 +217,7 @@ router.get(
       return out;
     };
     const staff = isMj(req);
+    const viewerTeamId = await equipeDuSpectateur(req, gameId);
     // Chronométrage (migration 346) : durées par phase du tour courant, pour le prof seulement.
     let durees = null;
     if (staff && round) {
@@ -237,6 +251,11 @@ router.get(
           // Console du tour (prof) : quota de fouilles du tour, réparation E2 comprise.
           ...(staff && roundNumber > 0
             ? { fouilles: await fouillesDuTour(gameId, t, roundNumber, resolved) }
+            : {}),
+          // La sonde : servie au prof (toutes les équipes) et à l'équipe elle-même (élève ou
+          // tablette) ; jamais à une autre équipe ni à la projection.
+          ...(roundNumber > 0 && (staff || Number(t.id) === Number(viewerTeamId))
+            ? { sondesRestantes: await sondesDuTour(gameId, t, roundNumber) }
             : {}),
           // M3 : « Au prochain tour : un seul dé » (case Souffle), visible de tous ; `desProchainJet`
           // dit combien de dés l'équipe lance (ou saisit) à son prochain lancer.
@@ -272,7 +291,7 @@ router.get(
         roundNumber,
         surface: resolveSurface(game, settings),
         phase: round?.phase || null,
-        viewerTeamId: await equipeDuSpectateur(req, gameId),
+        viewerTeamId,
         staff,
       }),
       // Sabliers : même vue pour le prof, les élèves et la projection (aucun élément privé).

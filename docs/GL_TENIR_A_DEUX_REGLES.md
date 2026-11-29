@@ -155,7 +155,14 @@ Un tour est un objet serveur à **phases** : `ouverture` → `jeu` → `souffle`
   - dans une zone `palie` : réservée aux équipes **gnomes** (c'est la réparation) ; une équipe licorne lit « Cette zone a pâli : les Gnomes savent la réparer. », sans perdre sa fouille. Juste → `reparee` (= trouvée, découvreuse = l'équipe), sans aucune ressource.
   - dans une zone `trouvee` / `tenue` : rien (« déjà trouvée »).
   - à côté : verdict `froid` / `tiede` / `chaud` selon la distance au centroïde de la zone endormie ou pâlie la plus proche (réglage `fouille_seuils` `{ chaud: 0.06, tiede: 0.15 }`), une **empreinte** visible de toute la classe sur le plateau.
-- **L'oiseau, témoin** : à chaque fouille, la mascotte de l'oiseau vole jusqu'au point cliqué et joue un état selon le résultat. Muet, sans nom, sans bulle.
+- **La sonde** (décision du 24/11/2026) : une aide à la chasse, pas une fouille.
+  - **Une sonde par bonne réponse** à une question de case, à jouer dans le tour ; deux bonnes réponses dans un tour (cas rare) donnent deux sondes. Rien n'en reste à la clôture du tour.
+  - L'équipe **touche un dessin** du plateau et lit « chaud », « tiède » ou « froid ». Ni question, ni page, ni changement d'état d'une zone ; elle ne consomme ni n'ajoute de fouille. Même règle pour les deux peuples (une zone pâlie se sonde comme une autre).
+  - Verdict : celui d'une fouille tombée à côté (distance au centre de la zone endormie ou pâlie la plus proche, réglage `fouille_seuils`). **Dans une zone pas encore trouvée, au moins « chaud »**, même au bord d'une grande zone. Dans une zone déjà trouvée, le calcul ordinaire, sans dire qu'elle est trouvée.
+  - Son **empreinte** se voit sur le plateau de toute la classe, comme celle d'une fouille ; l'oiseau témoin vole vers le point sondé.
+  - Mêmes droits que la fouille (phase de jeu ; l'équipe sur tablettes, la fenêtre du prof en hybride, le prof pour l'équipe active au tableau). Sans sonde à jouer : « Pas de sonde ce tour-ci. »
+  - Le journal dit « {équipe} sonde le plateau : chaud. » (ou « tiède », « froid »). Les badges de chasse ne comptent pas les sondes.
+- **L'oiseau, témoin** : à chaque fouille ou sonde, la mascotte de l'oiseau vole jusqu'au point cliqué et joue un état selon le résultat. Muet, sans nom, sans bulle.
 - **Pistes** : quand un élève étudie entièrement la fiche d'une espèce liée à une page endormie du chapitre, ou réussit un défi de la Trame (M20), une page endormie se **révèle** à la classe. Jamais plus d'une piste par élève et par semaine (réglage `pistes_par_semaine`, 1), toutes sources confondues.
 - **Lanterne** (sort licorne) révèle la zone endormie la plus proche du pion.
 - **Carnet complet** (toutes les pages actives `tenue`) : +1 gemme à tout le groupe, voile −`recul_carnet_complet` (3), une seule fois.

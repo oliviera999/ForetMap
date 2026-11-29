@@ -299,6 +299,7 @@ async function mesurerChapitre(ctx, deroule) {
     'page_revelee',
     'un_de_joue',
     'lumiere_palier',
+    'chasse_sonde',
   ]);
   const sousVoile = new Set();
   const paliesUneFois = new Set();
@@ -438,6 +439,10 @@ async function mesurerChapitre(ctx, deroule) {
       .length,
     bonnesReponsesCase: evts.filter((e) => e.type === 'relance_bonus').length,
     bonusSousVoile: evts.filter((e) => e.type === 'relance_bonus' && Number(e.payload.cases) === 3)
+      .length,
+    // Sondes jouées (une par bonne réponse de case), et celles qui ont lu « chaud ».
+    sondes: evts.filter((e) => e.type === 'chasse_sonde').length,
+    sondesChaudes: evts.filter((e) => e.type === 'chasse_sonde' && e.payload.verdict === 'chaud')
       .length,
     honneurs,
     honneursDansEvenement: seuil ? seuil.payload?.honneurs != null : null,
