@@ -4,7 +4,8 @@
 d'écran demandées par la fiche (section 7), non faites faute de contexte (voir « Ce qui reste »).
 
 Branche `claude/gl-decisions-moteur-3`, partie de `origin/claude/gl-decisions-integration` (`0361818`), fusionnée
-avec l'intégration à `f33bc31` (lot `contenu-3` et sa migration `394`), sans conflit.
+deux fois avec l'intégration, sans conflit : à `f33bc31` (lot `contenu-3`, migration `394`), puis à `b667f9a` (lot
+`contenu-4`, migration `395`).
 
 ## Commits
 
@@ -17,7 +18,9 @@ avec l'intégration à `f33bc31` (lot `contenu-3` et sa migration `394`), sans c
 | `978c9b8` | tests du lot rendus indépendants du catalogue chargé avant eux |
 | `364d17e` | fusion de l'intégration (`f33bc31`) |
 | `670b314` | deux tests alignés (coût de Progression, jet à faces fixes) |
-| (ce commit) | rapport, fragment de changelog |
+| `aeac915` | rapport, fragment de changelog |
+| `2da0ecd` | seconde fusion de l'intégration (`b667f9a`) |
+| (ce commit) | rapport mis à jour après la seconde fusion |
 
 ## Étapes livrées
 
@@ -234,11 +237,16 @@ Passe finale sur le commit de fusion (`364d17e`, avec `contenu-3`) : les trois s
 0 erreur 5xx, 0 fuite. `ensemble-unifie` : les huit lignes du tableau « après 3.5 », à l'identique. `multi-appareils` :
 écart 0,09, gemmes 0,65, reculs 0,6, voile 50/45, pages 7,4. `escalier` : au bout, marche 5.
 
+Passe sur la seconde fusion (`2da0ecd`, avec `contenu-4`) : les trois scénarios en code 0, 0 violation, 0 erreur 5xx,
+0 fuite ; `ensemble-unifie` encore identique au tableau « après 3.5 » ; `multi-appareils` : écart -1,81, gemmes 0,95,
+reculs 0,2, voile 50/60, pages 7,0 ; `escalier` : au bout, marche 5.
+
 ## Vérifications
 
 - `npm run lint` (0 erreur), `format:check`, `sync:shared-cores:check` : verts.
 - `npm run test:ui` : 885 fichiers, 6 952 tests, verts (arbre fusionné).
-- `npm test` (arbre fusionné, `364d17e`) : 7 141 tests, 7 121 passés, 18 rouges.
+- `npm test` (seconde fusion, `2da0ecd`, arbre livré) : 7 199 tests, 7 177 passés, 20 rouges, **aucun du lot** — quatorze tests ForêtMap (tâches, référents, inscrits, `api.test`, anti-LVE), les trois de `remote-media`, et `gl-learning-gating-newtypes` (intermittent sur l'intégration seule aussi). `test:content` (256 passés, 8 sautés) et `test:ui` (885 fichiers, 6 952 tests) rejoués sur cet arbre : verts. Les e2e n'ont pas été rejoués après cette seconde fusion (elle n'apporte à `src/` qu'un fichier de données, `src/gl/data/zones_feuillets.json`) ; `lint`, `format:check` et `sync:shared-cores:check` y sont verts.
+- `npm test` (première fusion, `364d17e`) : 7 141 tests, 7 121 passés, 18 rouges.
   - **Deux du lot, corrigés ensuite (`670b314`) et rejoués seuls, verts** : `gl-tenir-simulation-7nov` (attendait
     Progression à 1 gemme) et `gl-tenir-economie-globale`, test E4 — devenu intermittent : le jet tiré au sort du
     test précédent, quand il tombait sur la Trame 2, l'appliquait aussitôt (Relance éteint), et E4 ne la recevait
