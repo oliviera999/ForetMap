@@ -1,10 +1,12 @@
 import { useId, useMemo, useState } from 'react';
 import { useGlChasse } from '../../hooks/useGlChasse.js';
 import { useGLSpellCast } from '../../hooks/useGLSpellCast.js';
+import { useGlTenirPiste } from '../../hooks/useGlTenirPiste.js';
 import { resolveBoardMovementConfig } from '../../utils/glBoardPath.js';
 import { GLMapView } from '../GLMapView.jsx';
 import { GLSpellCastWizard } from '../GLSpellCastWizard.jsx';
 import { GLTenirEcranEquipe } from '../tenir/GLTenirEcranEquipe.jsx';
+import { GLTenirPiste } from '../tenir/GLTenirPiste.jsx';
 import { numeroCase } from '../../../shared/glCaseNumeroCore.js';
 
 const NOOP = () => {};
@@ -55,6 +57,8 @@ export function GLTourEquipeActive({
     teamId,
   });
   const [sort, setSort] = useState({ open: false, code: null });
+  // La piste d'un « pas encore » : la même feuille que sur une tablette d'équipe.
+  const piste = useGlTenirPiste();
   const spellCast = useGLSpellCast({
     token,
     gameId,
@@ -112,6 +116,8 @@ export function GLTourEquipeActive({
           token={token}
           agirPourEquipe
           finDuTour={finDuTour}
+          onOuvrirPiste={piste.ouvrir}
+          pisteIllisible={piste.estIllisible}
           board={
             <GLMapView
               gameState={gameState}
@@ -141,6 +147,11 @@ export function GLTourEquipeActive({
         />
       </div>
       {pied ? <footer className="gl-tour-equipe-active__pied">{pied}</footer> : null}
+      <GLTenirPiste
+        piste={piste.piste}
+        onRevenir={piste.revenir}
+        onIllisible={piste.noterIllisible}
+      />
       <GLSpellCastWizard
         open={sort.open}
         onClose={() => setSort({ open: false, code: null })}

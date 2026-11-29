@@ -6,11 +6,13 @@ import { toGameViewModel } from '../../utils/glAppShellHelpers.js';
 import { resolveBoardMovementConfig } from '../../utils/glBoardPath.js';
 import { useGlChasse } from '../../hooks/useGlChasse.js';
 import { useGLSpellCast } from '../../hooks/useGLSpellCast.js';
+import { useGlTenirPiste } from '../../hooks/useGlTenirPiste.js';
 import { GLSpellCastWizard } from '../GLSpellCastWizard.jsx';
 import { GLMascotCatalogProvider } from '../../context/GLMascotCatalogContext.jsx';
 import { GLButton } from '../ui/GLButton.jsx';
 import { GLMapView } from '../GLMapView.jsx';
 import { GLTenirEcranEquipe } from './GLTenirEcranEquipe.jsx';
+import { GLTenirPiste } from './GLTenirPiste.jsx';
 
 const NOOP = () => {};
 /** Rechargement après un évènement temps réel : regroupé, et étalé entre tablettes. */
@@ -161,6 +163,8 @@ export function GLTeamSessionView({ auth, token, onQuit, onEnded }) {
   );
   const ouvrirSort = (code) =>
     setSort({ open: true, code: code ? String(code).toUpperCase() : null });
+  // La piste d'un « pas encore » s'ouvre ici, en feuille, par-dessus la carte du moment.
+  const piste = useGlTenirPiste();
 
   return (
     <GLMascotCatalogProvider token={null}>
@@ -192,6 +196,8 @@ export function GLTeamSessionView({ auth, token, onQuit, onEnded }) {
             chasse={chasse}
             tablette
             onChangerEquipe={onQuit}
+            onOuvrirPiste={piste.ouvrir}
+            pisteIllisible={piste.estIllisible}
             token={token}
             board={plateau('tenir')}
           />
@@ -203,6 +209,11 @@ export function GLTeamSessionView({ auth, token, onQuit, onEnded }) {
             Chargement de la partie…
           </p>
         ) : null}
+        <GLTenirPiste
+          piste={piste.piste}
+          onRevenir={piste.revenir}
+          onIllisible={piste.noterIllisible}
+        />
         <GLSpellCastWizard
           open={sort.open && tourOuvert}
           onClose={() => {

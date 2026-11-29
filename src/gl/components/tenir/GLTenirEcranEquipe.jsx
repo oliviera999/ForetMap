@@ -59,8 +59,14 @@ export function GLTenirEcranEquipe({
   /** Tablette d'équipe (lien de classe) : ni badges ni chimère à proposer ; « Changer d'équipe ». */
   tablette = false,
   onChangerEquipe = null,
-  /** Ouvre la fiche ou le mot du glossaire d'une piste (M22) ; `null` sur la tablette d'équipe. */
+  /**
+   * Ouvre la fiche ou le mot du glossaire d'une piste (M22) : une feuille en lecture seule sur la
+   * tablette d'équipe et au poste du prof (`useGlTenirPiste`, `GLTenirPiste`), l'onglet de la
+   * fiche sur le compte d'un élève.
+   */
   onOuvrirPiste = null,
+  /** `pisteIllisible(piste)` : la feuille n'a pas pu se lire — la carte montre le repli. */
+  pisteIllisible = null,
   /** Le plateau, déjà monté (`<GLMapView presentation="tenir" … />`). */
   board = null,
   /** Jeton de la session : sert à savoir si le temps réel est coupé. */
@@ -362,6 +368,7 @@ export function GLTenirEcranEquipe({
             onArreterFouille={() => chasse?.setFouilleMode(false)}
             onContinuer={acquitter}
             onOuvrirPiste={onOuvrirPiste}
+            pisteIllisible={pisteIllisible}
             onGarderJet={() => tourApi.garderJet()}
             onRelance={onJeter ? (code) => onJeter(code) : null}
             onLancer={async (body) => {

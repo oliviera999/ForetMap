@@ -14,6 +14,7 @@ import { GLEquipeAppareils } from './GLEquipeAppareils.jsx';
 import { ROLES_EN_CONSEIL } from '../../../shared/glSortMomentsCore.js';
 import { numeroCase } from '../../../shared/glCaseNumeroCore.js';
 import { TEXTES_DE_FIN } from '../../utils/glTenirMoment.js';
+import { pisteFicheEnRepli } from '../../constants/tenirTextes.js';
 
 /** Pictogramme (décoratif) des états où il n'y a rien à toucher. */
 const PICTOS = Object.freeze({
@@ -72,8 +73,14 @@ export function GLTenirMoment({
   onGeste = null,
   onArreterFouille = null,
   onContinuer = null,
-  /** Ouvre la fiche ou le mot du glossaire d'une piste (M22) ; `null` sur la tablette d'équipe. */
+  /**
+   * Ouvre la fiche ou le mot du glossaire d'une piste (M22). Sur la tablette d'équipe et au poste
+   * du prof : une feuille en lecture seule, par-dessus la carte ; sur le compte d'un élève :
+   * l'onglet de la fiche. `null` : le texte de la piste seul.
+   */
   onOuvrirPiste = null,
+  /** `pisteIllisible(piste)` : sa feuille n'a pas pu se lire ici — plus de bouton, le repli. */
+  pisteIllisible = null,
   onGarderJet = null,
   /** `onRelance(code)` : ouvre l'assistant de sort sur Relance ; `null` si les sorts sont fermés. */
   onRelance = null,
@@ -98,6 +105,7 @@ export function GLTenirMoment({
   if (!moment) return null;
   const { etat } = moment;
   const numeroJet = jetEnSuspens ? numeroCase(jetEnSuspens.index) : null;
+  const pisteEnRepli = !!retour?.piste && pisteIllisible?.(retour.piste) === true;
 
   /** Une puce : un autre geste ouvert, ou l'entrée des défis de la Trame. */
   const puce = (p) =>
@@ -309,16 +317,23 @@ export function GLTenirMoment({
           {retour.piste?.texte ? (
             <p className="gl-tenir-equipe__piste" data-testid="gl-tenir-piste-reponse">
               {retour.piste.texte}{' '}
-              {onOuvrirPiste ? (
+              {onOuvrirPiste && !pisteEnRepli ? (
                 <GLButton
                   type="button"
                   variant="ghost"
                   size="sm"
                   onClick={() => onOuvrirPiste(retour.piste)}
+                  data-testid="gl-tenir-piste-ouvrir"
                 >
                   {retour.piste.type === 'fiche' ? 'Ouvrir la fiche' : 'Ouvrir le glossaire'}
                 </GLButton>
               ) : null}
+            </p>
+          ) : null}
+          {/* La feuille n'a pas pu se lire ici : la carte dit où trouver la fiche. */}
+          {pisteEnRepli && retour.piste.type === 'fiche' && retour.piste.nom ? (
+            <p className="gl-tenir-equipe__piste" data-testid="gl-tenir-piste-repli">
+              {pisteFicheEnRepli(retour.piste.nom)}
             </p>
           ) : null}
           <GLButton type="button" onClick={() => onContinuer?.()} data-testid="gl-tenir-continuer">

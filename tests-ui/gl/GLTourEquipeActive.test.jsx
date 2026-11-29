@@ -407,6 +407,61 @@ describe('GLTourEquipeActive — le bloc « Équipe active » de la console, au 
     expect(enCours.onPasser).toHaveBeenCalledTimes(1);
   });
 
+  test('piste d’un « pas encore » : la même feuille que sur une tablette, en lecture seule, puis « Revenir au jeu »', async () => {
+    brancher({
+      routes: {
+        '/chasse/fouiller': {
+          verdict: 'zone',
+          zoneKey: 'z1',
+          question: {
+            presentationToken: 'jeton-zone',
+            questionCode: 'Q-Z1',
+            question: 'Quel animal gratte la terre ?',
+            choices: [
+              { id: 0, text: 'Le blaireau' },
+              { id: 1, text: 'La carpe' },
+            ],
+          },
+        },
+        '/chasse/repondre': {
+          correct: false,
+          zoneKey: 'z1',
+          feedback: 'Pas encore : la page dort ici.',
+          piste: {
+            type: 'fiche',
+            code: 'SP0277',
+            nom: 'Fourmi magnan',
+            texte: 'La réponse se trouve dans la fiche « Fourmi magnan ».',
+          },
+        },
+        '/species/SP0277': {
+          species: { species_code: 'SP0277', type: 'faune', nom_commun: 'Fourmi magnan' },
+        },
+      },
+    });
+    render(bloc());
+    await waitFor(() => expect(gestesMontres()).toContain('fouiller'));
+    fireEvent.click(document.querySelector('[data-geste="fouiller"]'));
+    await waitFor(() =>
+      expect(screen.getByTestId('plateau')).toHaveAttribute('data-fouille', 'true'),
+    );
+    fireEvent.click(screen.getByTestId('plateau'));
+    await screen.findByText('Quel animal gratte la terre ?');
+    fireEvent.click(screen.getByLabelText('La carpe'));
+    fireEvent.click(screen.getByRole('button', { name: 'Répondre' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Ouvrir la fiche' }));
+    const feuille = await screen.findByRole('dialog');
+    expect(within(feuille).getByRole('heading', { name: 'Fourmi magnan' })).toBeInTheDocument();
+    expect(
+      within(feuille)
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual(['Revenir au jeu']);
+    fireEvent.click(screen.getByTestId('gl-piste-revenir'));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(screen.getByTestId('gl-tenir-moment')).toHaveAttribute('data-etat', 'retour');
+  });
+
   test('rien à montrer sans l’équipe dans la partie lue', () => {
     const { container } = render(bloc({ teamId: 99 }));
     expect(container.querySelector('[data-testid="gl-tour-equipe-active"]')).toBeNull();

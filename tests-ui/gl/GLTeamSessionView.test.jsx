@@ -1,5 +1,5 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, within, act } from '@testing-library/react';
 import { resetGlTenirOluCache } from '../../src/gl/hooks/useGlTenirOlu.js';
 import { GLTeamSessionView } from '../../src/gl/components/tenir/GLTeamSessionView.jsx';
 
@@ -12,15 +12,20 @@ vi.mock('../../src/gl/realtime/glSocketClient.js', () => ({
   acquireGlSocket: () => ({ socket: null, release() {} }),
   subscribeGlGame: () => () => {},
 }));
+// Dernières props reçues par le plateau : un test peut y jouer le toucher d'une fouille.
+const plateauProps = { current: null };
 vi.mock('../../src/gl/components/GLMapView.jsx', () => ({
-  GLMapView: (props) => (
-    <div
-      data-testid="plateau"
-      data-arrivee={String(props.markerArrivalEnabled)}
-      data-equipe={String(props.playerTeamId)}
-      data-presentation={String(props.presentation)}
-    />
-  ),
+  GLMapView: (props) => {
+    plateauProps.current = props;
+    return (
+      <div
+        data-testid="plateau"
+        data-arrivee={String(props.markerArrivalEnabled)}
+        data-equipe={String(props.playerTeamId)}
+        data-presentation={String(props.presentation)}
+      />
+    );
+  },
 }));
 
 const auth = {
@@ -251,6 +256,180 @@ describe('GLTeamSessionView — tablette d’équipe', () => {
     expect(
       apiGlMock.mock.calls.filter(([p]) => String(p).endsWith('/present-question')),
     ).toHaveLength(1);
+  });
+
+  /**
+   * Lot ecrans-4.6 (décision I2) : sur la tablette d'équipe, la piste d'un « pas encore » s'ouvre
+   * en feuille, par-dessus la carte du moment — on lit, puis « Revenir au jeu ».
+   */
+  describe('la piste d’un « pas encore » s’ouvre sur la tablette', () => {
+    const FOUILLE = {
+      verdict: 'zone',
+      zoneKey: 'z1',
+      question: {
+        presentationToken: 'jeton-zone',
+        questionCode: 'Q-Z1',
+        question: 'Quel animal gratte la terre ?',
+        choices: [
+          { id: 0, text: 'Le blaireau' },
+          { id: 1, text: 'La carpe' },
+        ],
+      },
+    };
+    const brancherPiste = (piste, extra = {}) => {
+      const state = etat({ phase: 'jeu' });
+      const appels = [];
+      apiGlMock.mockImplementation(async (path, method) => {
+        appels.push([path, method]);
+        if (path === '/api/gl/games/7') return state;
+        if (path === '/api/gl/games/7/tenir/tour') return { round: state.tenir.round, teams: [] };
+        if (path === '/api/gl/games/7/chasse') {
+          return {
+            pages: [],
+            total: 0,
+            tenues: 0,
+            trouvees: 0,
+            fouilles: { quota: 2, restantes: 2 },
+          };
+        }
+        if (path === '/api/gl/games/7/tenir/olu') return { lignes: [], moments: {} };
+        if (path === '/api/gl/games/7/chasse/fouiller') return FOUILLE;
+        if (path === '/api/gl/games/7/chasse/repondre') {
+          return {
+            correct: false,
+            zoneKey: 'z1',
+            feedback: 'Pas encore : la page dort ici.',
+            piste,
+          };
+        }
+        for (const [fin, reponse] of Object.entries(extra)) {
+          if (String(path).startsWith(fin)) {
+            return typeof reponse === 'function' ? reponse() : reponse;
+          }
+        }
+        return {};
+      });
+      return appels;
+    };
+    /** L'équipe fouille, tombe sur une page, répond « pas encore » : la carte montre le retour. */
+    const jusquAuPasEncore = async () => {
+      render(<GLTeamSessionView auth={auth} token="tok" onQuit={vi.fn()} onEnded={vi.fn()} />);
+      await waitFor(() => expect(document.querySelector('[data-geste="fouiller"]')).toBeTruthy());
+      fireEvent.click(document.querySelector('[data-geste="fouiller"]'));
+      await waitFor(() => expect(screen.getByTestId('gl-tenir-fouilles')).toBeInTheDocument());
+      await act(async () => {
+        await plateauProps.current.onFouille({ x: 0.3, y: 0.4 });
+      });
+      await screen.findByText('Quel animal gratte la terre ?');
+      fireEvent.click(screen.getByLabelText('La carpe'));
+      fireEvent.click(screen.getByRole('button', { name: 'Répondre' }));
+      const retour = await screen.findByTestId('gl-tenir-retour');
+      expect(retour).toHaveTextContent('Pas encore : la page dort ici.');
+      return retour;
+    };
+    const FICHE = {
+      type: 'fiche',
+      code: 'SP0277',
+      nom: 'Fourmi magnan',
+      texte: 'La réponse se trouve dans la fiche « Fourmi magnan ».',
+    };
+
+    test('piste de fiche : le bouton, la feuille en lecture seule, « Revenir au jeu » → la même carte, et l’équipe peut réessayer', async () => {
+      const appels = brancherPiste(FICHE, {
+        '/api/gl/species/SP0277': {
+          species: {
+            species_code: 'SP0277',
+            type: 'faune',
+            nom_commun: 'Fourmi magnan',
+            role_ecologique: 'Chasse en colonne sur le sol de la forêt.',
+            wikipedia_url: 'https://fr.wikipedia.org/wiki/Dorylus',
+            glossaryTerms: [{ glossary_code: 'GL0001', terme: 'Colonie' }],
+          },
+        },
+      });
+      const retour = await jusquAuPasEncore();
+      expect(screen.getByTestId('gl-tenir-piste-reponse')).toHaveTextContent(FICHE.texte);
+      fireEvent.click(within(retour).getByRole('button', { name: 'Ouvrir la fiche' }));
+      // La feuille : la fiche, et un seul bouton.
+      const feuille = await screen.findByRole('dialog');
+      expect(within(feuille).getByRole('heading', { name: 'Fourmi magnan' })).toBeInTheDocument();
+      expect(feuille).toHaveTextContent('Chasse en colonne sur le sol de la forêt.');
+      const boutons = within(feuille).getAllByRole('button');
+      expect(boutons.map((b) => b.textContent)).toEqual(['Revenir au jeu']);
+      expect(within(feuille).queryAllByRole('link')).toHaveLength(0);
+      expect(feuille.textContent).not.toMatch(/Marquer comme appris|journal/i);
+      expect(appels.filter(([p]) => p === '/api/gl/species/SP0277')).toHaveLength(1);
+      // La carte du moment n'a pas bougé dessous.
+      expect(screen.getByTestId('gl-tenir-moment')).toHaveAttribute('data-etat', 'retour');
+      fireEvent.click(screen.getByTestId('gl-piste-revenir'));
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      // Même carte : le « pas encore », sa piste, « Continuer ».
+      expect(screen.getByTestId('gl-tenir-moment')).toHaveAttribute('data-etat', 'retour');
+      expect(screen.getByTestId('gl-tenir-retour')).toHaveTextContent(
+        'Pas encore : la page dort ici.',
+      );
+      expect(screen.getByRole('button', { name: 'Ouvrir la fiche' })).toBeInTheDocument();
+      // « Continuer », et l'équipe peut réessayer : il lui reste des fouilles.
+      fireEvent.click(screen.getByTestId('gl-tenir-continuer'));
+      await waitFor(() => expect(document.querySelector('[data-geste="fouiller"]')).toBeTruthy());
+    });
+
+    test('piste de glossaire : la fenêtre du mot, en lecture seule', async () => {
+      brancherPiste(
+        {
+          type: 'glossaire',
+          code: 'GL0042',
+          nom: 'canopée',
+          texte: 'La réponse se trouve au mot « canopée » du glossaire.',
+        },
+        {
+          '/api/gl/glossary/GL0042': {
+            term: {
+              glossary_code: 'GL0042',
+              terme: 'canopée',
+              categorie: 'ecosysteme',
+              definition_courte: 'Le toit de la forêt.',
+            },
+            relatedTerms: [{ glossary_code: 'GL0043', terme: 'sous-bois' }],
+            relatedSpecies: [],
+          },
+        },
+      );
+      const retour = await jusquAuPasEncore();
+      fireEvent.click(within(retour).getByRole('button', { name: 'Ouvrir le glossaire' }));
+      const feuille = await screen.findByRole('dialog');
+      await waitFor(() => expect(feuille).toHaveTextContent('Le toit de la forêt.'));
+      expect([...feuille.querySelectorAll('button')].map((b) => b.textContent)).toEqual([
+        'Revenir au jeu',
+      ]);
+      expect(feuille).not.toHaveTextContent('sous-bois');
+      fireEvent.click(screen.getByTestId('gl-piste-revenir'));
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      expect(screen.getByTestId('gl-tenir-moment')).toHaveAttribute('data-etat', 'retour');
+    });
+
+    test('sans piste : pas de bouton', async () => {
+      brancherPiste(null);
+      const retour = await jusquAuPasEncore();
+      expect(screen.queryByTestId('gl-tenir-piste-reponse')).toBeNull();
+      expect(within(retour).queryByRole('button', { name: /Ouvrir/ })).toBeNull();
+    });
+
+    test('fiche illisible depuis cette tablette : la feuille ne s’ouvre pas, la carte dit où la trouver', async () => {
+      brancherPiste(FICHE, {
+        '/api/gl/species/SP0277': () => {
+          throw new Error('Permission insuffisante');
+        },
+      });
+      const retour = await jusquAuPasEncore();
+      fireEvent.click(within(retour).getByRole('button', { name: 'Ouvrir la fiche' }));
+      const repli = await screen.findByTestId('gl-tenir-piste-repli');
+      expect(repli.textContent).toBe('La piste : la fiche « Fourmi magnan », dans La nature.');
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Ouvrir la fiche' })).toBeNull();
+      // Le refus du serveur n'est pas montré à l'équipe.
+      expect(document.body.textContent).not.toMatch(/Permission insuffisante/);
+    });
   });
 
   test('partie illisible : l’erreur s’affiche, et « Changer d’équipe » reste à portée', async () => {

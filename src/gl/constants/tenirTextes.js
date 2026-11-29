@@ -30,6 +30,13 @@ export const OLU_LIGNE_COMPTES = Object.freeze({
 });
 
 /**
+ * Repli de la piste d'un « pas encore » (décision I2) : la feuille de la fiche n'a pas pu se
+ * lire sur cet écran — la carte dit où la trouver, sans bouton. Le repli d'un mot du glossaire
+ * n'est pas encore écrit : la phrase de la piste, qui nomme déjà le mot, reste seule.
+ */
+export const pisteFicheEnRepli = (nom) => `La piste : la fiche « ${nom} », dans La nature.`;
+
+/**
  * Ce que l'écran d'équipe dit après une fouille (verdict servi par `POST /chasse/fouiller`).
  * Source unique : la carte du moment (`src/gl/utils/glTenirMoment.js › retourDuMoment`).
  */

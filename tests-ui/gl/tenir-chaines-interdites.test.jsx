@@ -347,7 +347,7 @@ describe('chaînes interdites côté élève (spec § 2)', () => {
     expect(texteInterdit(auTableau.texte)).toBeNull();
   });
 
-  test('piste de réponse (M22) : le texte seul sur la tablette, un bouton là où il y a des onglets', () => {
+  test('piste de réponse (M22) : le texte seul sans rien pour l’ouvrir, un bouton dès que l’écran sait l’ouvrir', () => {
     // Le retour d'une fouille n'est montré que s'il vient d'arriver : l'écran s'ouvre sans lui.
     const sans = { ...chasse, fouilleMode: false, question: null, dernierVerdict: null };
     const avec = { ...sans, dernierVerdict: { ...chasse.dernierVerdict, at: 10 } };
