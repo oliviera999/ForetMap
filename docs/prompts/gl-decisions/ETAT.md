@@ -38,19 +38,19 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | `contenu-2` | contenu | 1 | Pistes de zone, badges, Passeur, textes d'écran, pseudo de la Lettre | 6 | `contenu-1` | fumée | — | moyenne | fusionné (`b124990`) |
 | `contenu-3` | contenu | 1 | Page Histoire : lue par une question, délai annoncé, textes, illustrations | 4 | `contenu-2` | fumée | mig-histoire (ex N+4) | forte, reprise prévue | fusionné (`5d4125a`, puis `1edbf3a47` après reprise 2) |
 | `contenu-4` | contenu | 1 | Carnet de Sélène et notes du copiste : les données | 3 | `contenu-3` | fumée | mig-copiste-carnet (ex N+6) | forte | fusionné (`cc05401`) |
-| `contenu-5` | contenu | 2 | Lexique du voyage, pages servies, vitrine, « +1 » du journal, traces de passage | 7 | `contenu-4`, `ecrans-4`, `ecrans-6` | fumée | mig-pages-servies (remplace N+5 : base neuve et « Mon sac ») | forte | en cours (lancé le 29/11 21 h 52) |
-| `contenu-6` | contenu | 2 | Les marges du copiste | 5 | `contenu-5` | fumée | — | forte | à faire |
+| `contenu-5` | contenu | 2 | Lexique du voyage, pages servies, vitrine, « +1 » du journal, traces de passage | 7 | `contenu-4`, `ecrans-4`, `ecrans-6` | fumée | mig-pages-servies (remplace N+5 : base neuve et « Mon sac ») | forte | fusionné (`fa07e2748`) |
+| `contenu-6` | contenu | 2 | Les marges du copiste | 5 | `contenu-5` | fumée | — | forte | en cours (lancé le 29/11 22 h 41) |
 | `fin-1` | fin | 3 | Décisions consignées et règles v4 | 5 | tous les lots des vagues 1 et 2 | complet | — | moyenne | à faire |
 | `fin-2` | fin | 3 | Docs de référence, docs du prof, skills, vérifications complètes | 4 | `fin-1` | complet | — | forte, reprise prévue | à faire |
 
-Sessions de lot lancées : 16 sur 24. Reprises lancées : 3 sur 8.
+Sessions de lot lancées : 17 sur 24. Reprises lancées : 3 sur 8.
 
 ## Vagues
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 13 / 13 (clôture `7a8fac5`, vérifications vertes) | #778 (fusionnée le 29/11 à 20 h 36) | `10bf1be` | 1.268.0 (`ad12764`) | 1.268.0 (déployée le 29/11 à 20 h 40, révision `ad12764`) |
-| 2 | 2 / 9 | — | — | — | — |
+| 2 | 3 / 9 | — | — | — | — |
 | 3 | 0 / 2 | — | — | — | — |
 
 ## Migrations (étiquette → fichier)
@@ -63,6 +63,7 @@ Sessions de lot lancées : 16 sur 24. Reprises lancées : 3 sur 8.
 | mig-cases-question (ex N+2) | `moteur-4` | `396_gl_cases_question_sonde_textes.sql` | `396_gl_cases_question_sonde_textes.sql` |
 | mig-sonde (ex N+7) | `moteur-4` | `397_gl_chasse_empreintes_sonde.sql` | `397_gl_chasse_empreintes_sonde.sql` |
 | mig-lumiere-trame (ex N+1) | `moteur-5` | `398_gl_lumiere_trame_total.sql` | `398_gl_lumiere_trame_total.sql` |
+| mig-pages-servies (remplace N+5) | `contenu-5` | `399_gl_pages_servies.sql` | — |
 
 ## Mesures de départ du banc
 
@@ -121,6 +122,7 @@ Pièges constatés : un arbre de travail n'a pas de `.env` (lancer par `node -r 
 | 29/11 20 h 45 | vague 1 en prod | `ad12764` | — | 7 bis fini : 1.268.0 servie, 398 appliquée, catalogues à jour, `tenir_delai_fiche_secondes` = 3600 ; vague 2 ouverte : seul `ecrans-5` a toutes ses attentes (la vague 2 est une chaîne : ecrans-5 → ecrans-6 → contenu-5 → contenu-6 → ecrans-7 → ecrans-8 → 9 → 10 → 11) |
 | 29/11 21 h 10 | `ecrans-5` | `1a946984f` | fumée vert (15/15, attendus manqués = départ) | aucune migration, aucun fichier serveur ; musique sur la projection seule après « Activer le son » (clé locale `gl_projection_son_active`), atténuée à × 0,4 pendant une question ; `GLZoneMusicMuteButton` supprimé ; e2e `gl-tenir-projection` adapté ; `check:bundle` 509,9 ; `ecrans-6` lancé |
 | 29/11 21 h 52 | `ecrans-6` | `67cb14c67` | fumée vert (`ensemble-unifie` 10/10, `multi-appareils` 5/5 ; « corbeau » du corpus de Sélène, alerte hors chantier connue) | aucune migration ; 6.2 dans `GLTourContext.jsx` (`paused`), `useGuidedTour` inchangé ; test `gl-mots-du-voyage` avec liste blanche commentée ; incident local : une passe de `test:content` sur la base partagée `foretmap_test` (sans effet en prod) ; `check:bundle` 509,9 ; `contenu-5` lancé |
+| 29/11 22 h 41 | `contenu-5` | `fa07e2748` | fumée vert (`ensemble-unifie` 10/10, `multi-appareils` 5/5 ; attendus manqués connus) | migration 399 (`mig-pages-servies`, au-dessus de 398), empreinte = 399 ; prod lue : `rules` porte « ## Le Seuil » et « Le Seuil est ton espace à toi » (le bloc D s'appliquera ; le bloc A non, prod déjà réécrite) ; `gl-lexique-lore` rejoué à la main sur la prod (SQL) : aucun écart (LR0015, portée 4, visages du monde 4 seulement) ; hors liste : une ligne dans `AppGL.jsx` et `GLBiodiversityView.jsx` (`isStaff`) ; `contenu-6` et vérificateur 8 lancés |
 
 ## Prod au lancement
 
