@@ -34,12 +34,14 @@ export function GLIllustrationFigure({
   caption = '',
   figureClassName = '',
   imgClassName = '',
+  imgProps = null,
 }) {
   const [failedSrc, setFailedSrc] = useState('');
   if (!src || failedSrc === src) return null;
   return (
     <figure className={figureClassName || undefined}>
       <FallbackImage
+        {...(imgProps || {})}
         src={src}
         alt={alt}
         className={imgClassName || undefined}

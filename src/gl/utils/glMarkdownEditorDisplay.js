@@ -1,11 +1,11 @@
 /**
- * Résolution markdown GL pour l’aperçu WYSIWYG admin (legacy `gl-*`, `scene:N`).
+ * Résolution markdown GL pour l’aperçu WYSIWYG admin (legacy `gl-*`, `scene:N`, `scene:<nom>`).
  * Conserve une map resolved → original pour round-trip via `data-gl-md-src`.
  */
 import { resolveLegacyGlMediaUrl } from './glLegacyMediaUrl.js';
+import { replaceStorySceneRefs, storySceneCaption } from './glStorySceneRefs.js';
 
 const MD_IMAGE_RE = /!\[([^\]]*)\]\(([^)]+)\)/g;
-const SCENE_REF_RE = /!\[([^\]]*)\]\(\s*(scene:\d+)\s*\)/gi;
 const HTML_IMG_RE = /<img\b[^>]*>/gi;
 // `(?<![\w-])` : ne pas lire `data-gl-md-src="…"` comme l'attribut `src`.
 const HTML_SRC_ATTR_RE = /(?<![\w-])src=(['"])\s*([^'"]*?)\s*\1/i;
@@ -25,7 +25,7 @@ function escapeAttr(value) {
 
 /**
  * @param {string} markdown
- * @param {{ scenes?: Array<{ url?: string, caption?: string|null }>, resolveLegacyUrl?: (stableKey: string) => string|null, withSceneRefs?: boolean }} [options]
+ * @param {{ scenes?: Array<{ key?: string, url?: string, caption?: string|null }>, resolveLegacyUrl?: (stableKey: string) => string|null, withSceneRefs?: boolean, lookupByName?: (name: string) => object|null }} [options]
  * @returns {{ displayMarkdown: string, originalSrcByResolved: Map<string, string> }}
  */
 export function resolveGlMarkdownForEditorDisplay(markdown, options = {}) {
@@ -33,7 +33,12 @@ export function resolveGlMarkdownForEditorDisplay(markdown, options = {}) {
   const originalSrcByResolved = new Map();
   if (!raw) return { displayMarkdown: raw, originalSrcByResolved };
 
-  const { scenes = [], resolveLegacyUrl = null, withSceneRefs = false } = options;
+  const {
+    scenes = [],
+    resolveLegacyUrl = null,
+    withSceneRefs = false,
+    lookupByName = null,
+  } = options;
   let displayMarkdown = raw;
 
   if (typeof resolveLegacyUrl === 'function') {
@@ -49,28 +54,24 @@ export function resolveGlMarkdownForEditorDisplay(markdown, options = {}) {
     });
   }
 
-  if (withSceneRefs && Array.isArray(scenes) && scenes.length > 0) {
-    displayMarkdown = displayMarkdown.replace(SCENE_REF_RE, (match, alt, sceneRef) => {
-      const rank = Number(String(sceneRef || '').replace(/^scene:/i, ''));
-      const scene = scenes[rank - 1];
-      if (!scene?.url) return match;
-      originalSrcByResolved.set(scene.url, String(sceneRef).trim());
-      const label = String(alt || '').trim() || scene.caption || '';
-      return `![${label}](${scene.url})`;
-    });
-    // Forme HTML : c'est celle que l'éditeur riche réécrit à l'enregistrement
-    // (`<img src="scene:N" … data-gl-frame>`). Sans cette passe, une scène enregistrée une
+  if (withSceneRefs && Array.isArray(scenes)) {
+    // Même résolution que la page élève (`glStorySceneRefs.js`) : rang ou nom, forme markdown
+    // ou HTML. La forme HTML est celle que l'éditeur riche réécrit à l'enregistrement
+    // (`<img src="scene:…" … data-gl-frame>`) ; sans cette passe, une scène enregistrée une
     // première fois n'était plus résolue à la relecture (audit des bugs G&L 2026-11-19, E4).
-    displayMarkdown = displayMarkdown.replace(HTML_IMG_RE, (tag) => {
-      const srcMatch = tag.match(HTML_SRC_ATTR_RE);
-      const sceneRef = String(srcMatch?.[2] || '').trim();
-      if (!/^scene:\d+$/i.test(sceneRef)) return tag;
-      const scene = scenes[Number(sceneRef.replace(/^scene:/i, '')) - 1];
-      if (!scene?.url) return tag;
-      originalSrcByResolved.set(scene.url, sceneRef);
-      const resolvedTag = tag.replace(HTML_SRC_ATTR_RE, `src="${escapeAttr(scene.url)}"`);
-      if (/\bdata-gl-md-src=/i.test(resolvedTag)) return resolvedTag;
-      return resolvedTag.replace(/^<img\b/i, `<img data-gl-md-src="${escapeAttr(sceneRef)}"`);
+    // Une référence introuvable reste telle quelle (substitut posé par
+    // `protectUnresolvedEditorImages`).
+    displayMarkdown = replaceStorySceneRefs(displayMarkdown, scenes, {
+      lookupByName,
+      replace: ({ scene, raw, alt, form, ref }) => {
+        if (!scene?.url) return raw;
+        const sceneRef = `scene:${ref}`;
+        originalSrcByResolved.set(scene.url, sceneRef);
+        if (form === 'md') return `![${storySceneCaption(alt, scene)}](${scene.url})`;
+        const resolvedTag = raw.replace(HTML_SRC_ATTR_RE, `src="${escapeAttr(scene.url)}"`);
+        if (/\bdata-gl-md-src=/i.test(resolvedTag)) return resolvedTag;
+        return resolvedTag.replace(/^<img\b/i, `<img data-gl-md-src="${escapeAttr(sceneRef)}"`);
+      },
     });
   }
 

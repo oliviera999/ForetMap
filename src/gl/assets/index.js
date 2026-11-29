@@ -242,6 +242,24 @@ export function chapterIllustrations(chapterNumber) {
   return sortChapterScenes(list);
 }
 
+/**
+ * Scène de récit `recit_0N-chapN_<nom>` d'un chapitre quelconque (1 à 5), ou `null` : sert aux
+ * références `scene:<nom>` de l'Histoire hors du chapitre (le plateau 4 cite la toundra, rangée
+ * sous `recit_05-chap5_*` depuis la fusion des anciens chapitres 4 et 5).
+ */
+export function findRecitSceneByName(name) {
+  const wanted = String(name || '')
+    .trim()
+    .toLowerCase();
+  if (!wanted) return null;
+  for (let n = 1; n <= 5; n += 1) {
+    const prefix = chapterIllustrationPrefix(n);
+    const found = chapterIllustrations(n).find((scene) => scene.key === `${prefix}${wanted}`);
+    if (found) return found;
+  }
+  return null;
+}
+
 /** Couverture d'un chapitre : scène marquée `recitCover`, sinon la première. */
 export function chapterIllustration(chapterNumber) {
   const list = chapterIllustrations(chapterNumber);

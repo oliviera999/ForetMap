@@ -6637,6 +6637,37 @@ body.gl-glossary-popover-open {
 }
 .gl-chapter-scenes .gl-chapter-illustration { margin: 0; }
 
+/* Page Histoire (lot contenu-3) : colonne de lecture, figures légendées intercalées. */
+.gl-history { max-width: 68ch; margin-inline: auto; }
+.gl-history .gl-history__figure { margin: 1.25rem 0; text-align: center; }
+.gl-history .gl-history__figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 55vh;
+  margin-inline: auto;
+  object-fit: contain;
+  border-radius: 12px;
+}
+.gl-history .gl-history__figure--first img { max-height: 40vh; }
+.gl-history .gl-history__figure--portrait img { width: auto; max-width: 60%; }
+.gl-history .gl-history__figure figcaption {
+  margin-top: 0.4rem;
+  font-size: var(--text-sm); /* ≈ 0,9 rem : la garde typographique impose un jeton */
+  font-style: italic;
+  color: var(--gl-color-text-muted);
+  text-align: center;
+}
+.gl-history .gl-history__figures { display: grid; grid-template-columns: 1fr; gap: 0 1rem; }
+@media (min-width: 900px) {
+  .gl-history .gl-history__figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.gl-history .gl-history__gallery-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 0.85rem; }
+.gl-history .gl-history__gallery-grid .gl-history__figure { margin: 0.6rem 0; }
+.gl-history .gl-history__reading,
+.gl-history .gl-history__reading-line { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px dashed #c4b5a0; }
+.gl-history .gl-history__reading-line { color: var(--gl-color-text-muted); font-style: italic; }
+
 .gl-selene-carnet__coupe,
 .gl-feui-discovery__coupe { margin-top: 0.75rem; padding-top: 0.65rem; border-top: 1px dashed #c4b5a0; }
 .gl-selene-carnet__coupe summary,
