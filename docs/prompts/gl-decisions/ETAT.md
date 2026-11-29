@@ -26,7 +26,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | `ecrans-1` | ecrans | 1 | Portes et surfaces, bilan Team Spirit, onglets des biomes, message d'état | 6 | — | fumée | — | moyenne | fusionné (`920d9de`) |
 | `ecrans-2` | ecrans | 1 | L'erreur d'Olu visible, la question sans sa réponse visible | 4 | `ecrans-1`, `moteur-1` | fumée | — | moyenne | fusionné (`fc3f355`) |
 | `ecrans-3` | ecrans | 1 | Les mascottes sautent de case en case | 5 | `ecrans-2` | fumée | — | moyenne | fusionné (`1af6676`) |
-| `ecrans-4` | ecrans | 1 | Au tableau, un seul écran d'équipe | 7 | `ecrans-3`, `moteur-4` | seuils | — | forte, reprise prévue | en cours (lancé à 22 h 25) |
+| `ecrans-4` | ecrans | 1 | Au tableau, un seul écran d'équipe | 7 | `ecrans-3`, `moteur-4` | seuils | — | forte, reprise prévue | fusionné (`9812a8721`) |
 | `ecrans-5` | ecrans | 2 | Le son : la projection chante | 3 | `ecrans-4` | fumée | — | légère | à faire |
 | `ecrans-6` | ecrans | 2 | Les mots du voyage à l'écran, « Mon sac », la visite d'Olu, le fond du plateau | 4 | `ecrans-5`, `contenu-2` | fumée | — | moyenne | à faire |
 | `ecrans-7` | ecrans | 2 | La table de jeu I : matières, tablette d'équipe, gemmes, typographie, barre | 5 | `ecrans-6`, `contenu-6` | fumée | — | forte | à faire |
@@ -49,7 +49,7 @@ Sessions de lot lancées : 13 sur 24. Reprises lancées : 3 sur 8.
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 12 / 13 | — | — | — | — |
+| 1 | 13 / 13 | — | — | — | — |
 | 2 | 0 / 9 | — | — | — | — |
 | 3 | 0 / 2 | — | — | — | — |
 
@@ -114,6 +114,7 @@ Pièges constatés : un arbre de travail n'a pas de `.env` (lancer par `node -r 
 | 29/11 22 h 55 | vérificateur 6 | `079a1fe` | vert | `npm test` : 4 rouges connus (3 `remote-media`, « Polices locales des fiches tutoriels ») ; `test:ui` 6 967, `test:content` 0 échec, build OK, miroirs à jour ; banc `ensemble-unifie` 5/5, `multi-appareils` 5/5, `escalier` 3/3 sans violation (attendus manqués = ceux expliqués par moteur-4) |
 | 29/11 23 h 40 | `moteur-5` | `0d6efc3e1` | seuils vert (`ensemble-unifie` identique ; `multi-appareils` dans la variabilité du départ) | migration 398 (au-dessus de 397), empreinte régénérée ; nouveau scénario `trame-equipe` (5/5 verts, Lumière de la Trame plafonnée à 100) ; `gl:sim:db` vide aussi `gl_trame_defis`/`gl_trame_reussites` ; hors liste : `lib/realtime.js`, `lib/glJournalPresentTenir.js` ; `check:bundle` 509,9 inchangé ; vérificateur 7 lancé |
 | 30/11 00 h 30 | vérificateur 7 | `d3215dd` | vert | `npm test` : 4 rouges connus (3 `remote-media`, « Polices locales ») ; `test:ui` 6 967, `test:content` 0 échec, build OK, miroirs à jour ; banc `ensemble-unifie`, `multi-appareils` (interblocages InnoDB rejoués), `trame-equipe` 5/5 sans violation ; attendus manqués = départ, plus `partEntre4et6`/`pagesTenues` (38 %) sur `trame-equipe`, scénario neuf sans mesure de départ, non compté comme régression |
+| 30/11 01 h 55 | `ecrans-4` | `9812a8721` | seuils vert (`ensemble-unifie`, `tableau-pur` identiques ; `multi-appareils` dans sa variabilité ; carnet complet 80 % au plateau 1 déjà présent) | aucune migration ; correctif de test `tests/gl-tour-phases.test.js` (409 `QUESTION_DUE`, une fois sur cinq) ; hors couloir : `routes/gl/games/markers.js` (deux champs) ; `check:bundle` 509,9 ; vague 1 complète (13/13) : clôture lancée, pas de vérificateur séparé (la clôture rejoue tout et le banc) |
 
 ## Prod au lancement
 
@@ -160,6 +161,8 @@ Lu le 29/11 à 11 h 45 (Casablanca), connecteur `foretmap`, lecture seule.
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
 ### À relire
+
+- `ecrans-4` : textes hors fiche (refus `QUESTION_DUE` « Une question de case attend cette équipe : posez-la, ou passez-la. », motif de passage, journal « Le prof passe à l'équipe suivante… », « Question passée », `PAS_DE_QUESTION`, bouton « Le voile dort », titre « La question de la case · {équipe} », ligne d'état du bloc, repli de la piste) ; à juger en classe : la feuille de la piste montre « Référence catalogue », Olu dit encore aux tablettes « touchez le dessin » au tableau (`olu-pf-chercher`), le bloc fait défiler la console sur un écran de 1080 points ; libellés de Relance de `GLTenirSettings.jsx` inexacts.
 
 - `moteur-5` : libellé de journal de `main_prise` (« Plusieurs écrans », non donné par la fiche) ; la ligne d'Olu `olu-pf-main` se dit sur tous les écrans de la classe, y compris celui qui joue.
 
@@ -218,6 +221,8 @@ Lu le 29/11 à 11 h 45 (Casablanca), connecteur `foretmap`, lecture seule.
   la fourmilière » de la taïga tombe sous la toundra dans le texte du chapitre (donnée, hors lot).
 
 ### À faire entre deux vagues
+
+- `ecrans-4` : rien à régler ; sur la classe de démonstration, une partie en surface « tableau », un tour joué depuis le bloc « Équipe active », une tablette à côté (« Le tour se joue au tableau. »), la projection pendant une question.
 
 - `moteur-5` : rien à écrire (398 au démarrage) ; sur la classe de démonstration : deux écrans pour une équipe (ligne d'Olu de la main) ; un défi « fils de l'adaptation » sur deux comptes (deux ordres, le même après rechargement) ; les parties en cours gardent leur Lumière, le plafond de la Trame y repart de 0.
 
