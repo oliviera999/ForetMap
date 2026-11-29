@@ -1,11 +1,11 @@
 # Rapport du lot moteur-3 — Escalier et règles de séance
 
-**État** : `partielle` — les cinq étapes sont livrées, testées, et le banc est vert ; il manque les **captures**
-d'écran demandées par la fiche (section 7), non faites faute de contexte (voir « Ce qui reste »).
+**État** : `faite` — les cinq étapes sont livrées, testées, le banc est vert, et les cinq captures de la fiche
+sont faites (reprise du 29/11 au soir, voir « Reprise »).
 
 Branche `claude/gl-decisions-moteur-3`, partie de `origin/claude/gl-decisions-integration` (`0361818`), fusionnée
-deux fois avec l'intégration, sans conflit : à `f33bc31` (lot `contenu-3`, migration `394`), puis à `b667f9a` (lot
-`contenu-4`, migration `395`).
+trois fois avec l'intégration, sans conflit : à `f33bc31` (lot `contenu-3`, migration `394`), à `b667f9a` (lot
+`contenu-4`, migration `395`), puis à `d472609` (correction du test `gl-learning-gating-newtypes`).
 
 ## Commits
 
@@ -20,7 +20,9 @@ deux fois avec l'intégration, sans conflit : à `f33bc31` (lot `contenu-3`, mig
 | `670b314` | deux tests alignés (coût de Progression, jet à faces fixes) |
 | `aeac915` | rapport, fragment de changelog |
 | `2da0ecd` | seconde fusion de l'intégration (`b667f9a`) |
-| (ce commit) | rapport mis à jour après la seconde fusion |
+| `4d6e5b1` | rapport mis à jour après la seconde fusion |
+| `0d978b3` | troisième fusion de l'intégration (`d472609`) |
+| (ce commit) | reprise : captures, un test rendu sûr, rapport `faite` |
 
 ## Étapes livrées
 
@@ -105,11 +107,39 @@ deux fois avec l'intégration, sans conflit : à `f33bc31` (lot `contenu-3`, mig
   commentaire du cœur).
 - `mig-relance` : sans objet (fiche).
 
-## Ce qui reste (reprise)
+## Reprise (29/11, soir)
 
-- **Captures** `docs/captures/gl-decisions/moteur-3/` : le panneau « Profil » avec les cinq marches, le bandeau
-  « tour resté ouvert », le journal d'une partie neuve, le choix du nombre de cases de Progression, la case « Sort
-  Relance » des réglages. Aucune n'est faite. Tout le reste de la section 6 des règles communes est fait.
+- **Fusion** de `origin/claude/gl-decisions-integration` (`d472609`), sans conflit.
+- **Captures** (`docs/captures/gl-decisions/moteur-3/`), prises sur le build de production de l'arbre fusionné,
+  par un scénario Playwright temporaire (non versionné), sous le verrou :
+  - `profil-escalier-cinq-marches.png` : console, « Jeu en direct », escalier à la séance 3 sur 5 ;
+  - `bandeau-tour-reste-ouvert.png` : « Le tour du 28 novembre est resté ouvert. Le clore ? » et son bouton ;
+  - `journal-partie-neuve.png` : la ligne « Les équipes reçoivent les pages d'ouverture. » ;
+  - `progression-choix-des-cases.png` : compte d'élève, « Avancer », « Reculer », − et +, « 2 cases : 4 gemmes » ;
+  - `reglages-sort-relance.png` : la case « Sort Relance (éteint par défaut ; …) ».
+  Pas de capture « avant » : ces écrans n'avaient ni bandeau, ni choix de cases, ni case Relance.
+- **Build** de production refait ; `check:bundle` : 509,9 Ko pour 510. **e2e** de la fiche rejoués sur ce build :
+  3 passés.
+- **`npm test` complet sur une base recréée** (`DROP` puis `CREATE DATABASE foretmap_moteur_3_test`, `DB_NAME` et
+  `TEST_DB_NAME` forcés) : 7 215 tests, 7 205 passés, 8 rouges.
+  - `remote-media` : 3 lignes rouges (plus leur suite), attendues.
+  - **`api.test.js`, 3 rouges** (`GET /api/stats/me/:studentId` ×2, `GET /api/tasks/:id/logs`), ForêtMap. Rejoué seul,
+    trois fois : ces trois-là passent, c'est un **autre** test du même fichier qui tombe à chaque fois (« GET
+    /api/tasks côté élève expose assigned_count global »). Rejoué seul sur un instantané de l'intégration **sans ce
+    lot** : même échec. Hors lot (aucun fichier ForêtMap touché), dépendant de l'état de la base.
+  - **`gl-ensemble-unifie-souffle`, 1 rouge, du lot** : « tour suivant : un seul dé… ». Le dé unique est tiré au
+    sort ; une fois sur six il mène à l'autre case Souffle, qui s'applique aussitôt depuis que Relance est éteint.
+    J'avais corrigé l'attendu de `un_de_prochain_tour` (`0852016`) mais pas celui de `vue.unDe`, deux lignes plus bas.
+    Corrigé dans ce commit ; rejoué seul dix fois : 0 échec.
+  - `gl-learning-gating-newtypes` : vert (correction de l'intégration).
+- **Banc** (instantané de `0d978b3`, graine 14, 5 exécutions) : `ensemble-unifie` et `multi-appareils` en code 0,
+  0 violation, 0 erreur 5xx, 0 fuite. `ensemble-unifie` : les huit lignes du tableau « après 3.5 », à l'identique.
+  `multi-appareils` : carnet 40 %, écart -0,82, gemmes 0,90, reculs 0,6, voile 25/40, pages 7,4.
+- **Alertes de banc après 3.5** : acceptées par l'orchestratrice comme expliquées par `DEC-100` (trajectoires
+  changées à graine égale ; Lumière + 0,2 sur une seule exécution, dans le bruit). Elles restent écrites plus bas.
+- **Prod, lu par l'orchestratrice à 18 h 05** : `SL002` et `SL005` ont `modifie_interface_at` nul, aucun sort n'a
+  été réglé depuis l'interface. La synchronisation posera donc le nouvel effet de Progression : la réserve de
+  « À poser en prod » est levée.
 
 ## Choix faits sans demander
 
@@ -341,4 +371,3 @@ Points de règle :
   (`UPDATE gl_games SET created_at = created_at - INTERVAL 13 HOUR`) ou ses évènements `escalier_pas`.
 - **fin-2** : les deux docs du prof (essentiel, déroulé) restent à aligner sur les cinq marches et la marche par
   jour ; `docs/reference/gl/` est à jour pour ce lot.
-- **Captures** du lot : à faire (voir « Ce qui reste »).
