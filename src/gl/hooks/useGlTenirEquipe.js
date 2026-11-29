@@ -194,6 +194,19 @@ export function useGlTenirEquipe({
       : null;
   const questionDue =
     (round?.questionsEnAttente || []).find((q) => Number(q.teamId) === Number(teamId)) || null;
+  // La question due a-t-elle déjà reçu une réponse ce tour-ci ? Un « pas encore » la laisse due
+  // (l'équipe peut réessayer), et le journal de la partie le dit (`pas_encore`, `kind: 'case'`).
+  // Au poste du prof, elle ne retient alors plus la main (le serveur fait la même lecture).
+  const questionTentee =
+    !!questionDue &&
+    events.some(
+      (e) =>
+        e.eventType === 'pas_encore' &&
+        Number(e.teamId) === Number(teamId) &&
+        e.payload?.kind === 'case' &&
+        Number(e.payload?.markerId) === Number(questionDue.markerId) &&
+        Number(e.payload?.roundNumber) === Number(round?.number),
+    );
   // Les six cases à venir (lot 2) : affichées gratuitement avant le jet.
   const casesAVenir =
     round?.phase === 'jeu' && maVue && !maVue.hasRolledDiceThisRound && !maVue.auCamp
@@ -269,6 +282,7 @@ export function useGlTenirEquipe({
     fouilles,
     reserve,
     questionDue,
+    questionTentee,
     maVue,
     casesAVenir,
     des,

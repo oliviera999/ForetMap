@@ -227,6 +227,15 @@ export function GLTourScreen({
       : null;
   const blocEquipeActive =
     !!equipeActive && (gameState?.teams || []).some((t) => Number(t.id) === equipeActiveId);
+  // Fin du tour de l'équipe active, proposée par la carte du moment du bloc. Pour la dernière
+  // équipe de l'ordre, le bouton reprend le geste du voile que « Le voile » offre à cet instant :
+  // « Le voile avance » (dé gris tiré par l'app), « Passer à la suite » tant que l'escalier tient
+  // le voile fermé, « Le voile dort » quand le voile est éteint pour la partie.
+  const ordreDuTour = Array.isArray(round?.ordre) ? round.ordre : [];
+  const derniereEquipe =
+    ordreDuTour.length > 0 && Number(ordreDuTour[ordreDuTour.length - 1]) === equipeActiveId;
+  const finDeLOrdre =
+    voileFerme || round?.souffle?.ferme ? 'suite' : settings.voile !== false ? 'voile' : 'dort';
 
   const act = useCallback(
     async (fn) => {
@@ -285,6 +294,20 @@ export function GLTourScreen({
       }
       return phase === 'souffle' ? tourApi.phase('clos') : null;
     });
+  }
+
+  /**
+   * « Passer » : le prof passe à l'équipe suivante avant que l'équipe active ait fini. La trace
+   * reste au journal ; le motif, facultatif, n'est lu que du prof.
+   */
+  async function passerLaMain() {
+    const motif = await prompt({
+      message: 'Passer à l’équipe suivante ? Motif (facultatif, vu du prof seul)',
+      required: false,
+    });
+    if (motif == null) return;
+    const dit = String(motif).trim();
+    await act(() => tourApi.equipeSuivante({ passer: true, ...(dit ? { motif: dit } : {}) }));
   }
 
   async function cloreChapitre() {
@@ -527,26 +550,29 @@ export function GLTourScreen({
               vue={equipeActive}
               token={token}
               onReloadGame={onReloadGame}
+              finDuTour={{
+                derniere: derniereEquipe,
+                fin: finDeLOrdre,
+                onSuivante: () => act(() => tourApi.equipeSuivante()),
+                onVoile: () =>
+                  act(() =>
+                    tourApi.phase(
+                      'souffle',
+                      finDeLOrdre === 'voile' ? { faces: null, dort: false } : { dort: true },
+                    ),
+                  ),
+                onPasser: passerLaMain,
+              }}
               pied={
-                <>
-                  <GLButton
-                    type="button"
-                    variant="secondary"
-                    disabled={tourApi.busy}
-                    onClick={() => act(() => tourApi.equipeSuivante())}
-                  >
-                    Équipe suivante
-                  </GLButton>
-                  {/* La correction de position reste au prof, sous l'écran de l'équipe. */}
-                  <GLTourDesSaisie
-                    sansJet
-                    allowLibre
-                    disabled={tourApi.busy}
-                    onLancer={(body) =>
-                      act(() => tourApi.lancer({ ...body, teamId: equipeActiveId }))
-                    }
-                  />
-                </>
+                // La correction de position reste au prof, sous l'écran de l'équipe.
+                <GLTourDesSaisie
+                  sansJet
+                  allowLibre
+                  disabled={tourApi.busy}
+                  onLancer={(body) =>
+                    act(() => tourApi.lancer({ ...body, teamId: equipeActiveId }))
+                  }
+                />
               }
             />
           ) : null}

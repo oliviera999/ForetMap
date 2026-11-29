@@ -570,6 +570,174 @@ describe('GLTenirMoment', () => {
     for (const bouton of document.querySelectorAll('[data-geste]')) expect(bouton).toBeDisabled();
   });
 
+  /**
+   * Lot ecrans-4.3 — poste du prof, au tableau : finir le tour de l'équipe active depuis la carte.
+   */
+  describe('poste du prof, au tableau', () => {
+    const fini = () => gestes({ aLance: true, fouillesRestantes: 0, pagesATenir: 0 });
+    const auPoste = (extra = {}) =>
+      momentDeLEquipe({
+        maintenant: fini(),
+        phase: 'jeu',
+        surface: 'tableau',
+        poste: true,
+        ...extra,
+      });
+
+    test('l’équipe a fini : un seul gros bouton, « Équipe suivante », les sorts en puce', () => {
+      const onFinDuTour = vi.fn();
+      const onPasser = vi.fn();
+      render(
+        <GLTenirMoment
+          moment={auPoste()}
+          gameId={7}
+          onGeste={vi.fn()}
+          onFinDuTour={onFinDuTour}
+          onPasser={onPasser}
+        />,
+      );
+      expect(screen.getByTestId('gl-tenir-moment')).toHaveAttribute('data-etat', 'suivante');
+      const gros = document.querySelector('.gl-tenir-moment__gros');
+      expect(gros).toHaveTextContent('Équipe suivante');
+      expect(gros).toHaveAttribute('data-geste', 'suivante');
+      expect(gros).toHaveAttribute('data-fin', 'equipe');
+      expect(
+        within(screen.getByTestId('gl-tenir-puces'))
+          .getAllByRole('button')
+          .map((b) => b.getAttribute('data-geste')),
+      ).toEqual(['jeter']);
+      // Le lien « Passer » n'a plus lieu d'être : le gros bouton passe la main.
+      expect(screen.queryByTestId('gl-tenir-passer')).toBeNull();
+      fireEvent.click(gros);
+      expect(onFinDuTour).toHaveBeenCalledWith('equipe');
+    });
+
+    test.each([
+      ['voile', 'Le voile avance'],
+      ['suite', 'Passer à la suite'],
+      ['dort', 'Le voile dort'],
+    ])('dernière équipe (%s) : « %s » à la place d’« Équipe suivante »', (fin, libelle) => {
+      const onFinDuTour = vi.fn();
+      render(
+        <GLTenirMoment
+          moment={auPoste({ derniereEquipe: true, finDeLOrdre: fin })}
+          gameId={7}
+          onFinDuTour={onFinDuTour}
+        />,
+      );
+      const gros = document.querySelector('.gl-tenir-moment__gros');
+      expect(gros).toHaveTextContent(libelle);
+      expect(gros).toHaveAttribute('data-fin', fin);
+      expect(screen.queryByRole('button', { name: 'Équipe suivante' })).toBeNull();
+      fireEvent.click(gros);
+      expect(onFinDuTour).toHaveBeenCalledWith(fin);
+    });
+
+    test('avant la fin : « Passer », lien discret sous le geste en cours', () => {
+      const onPasser = vi.fn();
+      const moment = momentDeLEquipe({
+        maintenant: gestes({ aLance: true }),
+        fouillesRestantes: 2,
+        phase: 'jeu',
+        poste: true,
+      });
+      render(<GLTenirMoment moment={moment} gameId={7} onGeste={vi.fn()} onPasser={onPasser} />);
+      expect(document.querySelector('.gl-tenir-moment__gros')).toHaveAttribute(
+        'data-geste',
+        'fouiller',
+      );
+      const passer = screen.getByTestId('gl-tenir-passer');
+      expect(passer).toHaveTextContent('Passer');
+      expect(passer.className).toMatch(/gl-btn--ghost/);
+      fireEvent.click(passer);
+      expect(onPasser).toHaveBeenCalledTimes(1);
+      expect(screen.queryByTestId('gl-tenir-passer-question')).toBeNull();
+    });
+
+    test('pendant une sonde : « Passer » reste offert, sous la consigne', () => {
+      const moment = momentDeLEquipe({
+        maintenant: gestes({ aLance: true, sondesRestantes: 1 }),
+        phase: 'jeu',
+        poste: true,
+      });
+      render(<GLTenirMoment moment={moment} gameId={7} onPasser={vi.fn()} />);
+      expect(screen.getByTestId('gl-tenir-moment')).toHaveAttribute('data-etat', 'sonde');
+      expect(screen.getByTestId('gl-tenir-passer')).toBeInTheDocument();
+    });
+
+    test('question due : « Répondre à la question » et, en petit, « Passer la question » — pas de « Passer »', () => {
+      const onPasserQuestion = vi.fn();
+      const moment = momentDeLEquipe({
+        maintenant: gestes({ aLance: true, questionDue: true }),
+        fouillesRestantes: 2,
+        phase: 'jeu',
+        poste: true,
+      });
+      render(
+        <GLTenirMoment
+          moment={moment}
+          gameId={7}
+          onGeste={vi.fn()}
+          onPasser={vi.fn()}
+          onPasserQuestion={onPasserQuestion}
+        />,
+      );
+      expect(document.querySelector('.gl-tenir-moment__gros')).toHaveTextContent(
+        'Répondre à la question',
+      );
+      expect(screen.queryByTestId('gl-tenir-passer')).toBeNull();
+      const lien = screen.getByTestId('gl-tenir-passer-question');
+      expect(lien).toHaveTextContent('Passer la question');
+      fireEvent.click(lien);
+      expect(onPasserQuestion).toHaveBeenCalledTimes(1);
+    });
+
+    test('question posée : la carte de question, et « Passer la question » dessous', () => {
+      const onPasserQuestion = vi.fn();
+      const moment = momentDeLEquipe({
+        questionCase: true,
+        maintenant: gestes({ aLance: true, questionDue: true }),
+        phase: 'jeu',
+        poste: true,
+      });
+      render(
+        <GLTenirMoment
+          moment={moment}
+          gameId={7}
+          caseQuestion={{
+            question: {
+              questionCode: 'q-1',
+              presentationToken: 'jeton',
+              question: 'Que mange le fennec ?',
+              choices: [
+                { id: 'a', text: 'Des insectes' },
+                { id: 'b', text: 'Des algues' },
+              ],
+            },
+            busy: false,
+            repondre: vi.fn(),
+            fermer: vi.fn(),
+          }}
+          onPasserQuestion={onPasserQuestion}
+        />,
+      );
+      expect(screen.getByTestId('gl-tenir-question')).toBeInTheDocument();
+      fireEvent.click(screen.getByTestId('gl-tenir-passer-question'));
+      expect(onPasserQuestion).toHaveBeenCalledTimes(1);
+    });
+
+    test('sans les gestes de la console (tablette, compte d’un élève) : aucun de ces liens', () => {
+      const moment = momentDeLEquipe({
+        maintenant: gestes({ aLance: true, questionDue: true }),
+        phase: 'jeu',
+        poste: true,
+      });
+      render(<GLTenirMoment moment={moment} gameId={7} onGeste={vi.fn()} />);
+      expect(screen.queryByTestId('gl-tenir-passer')).toBeNull();
+      expect(screen.queryByTestId('gl-tenir-passer-question')).toBeNull();
+    });
+  });
+
   test('aucun mot interdit dans ce que la carte montre, état par état', () => {
     const etats = [
       momentDeLEquipe({
@@ -591,6 +759,17 @@ describe('GLTenirMoment', () => {
       momentDeLEquipe({ phase: 'clos', partieFinie: true }),
       momentDeLEquipe({ phase: 'ouverture' }),
       momentDeLEquipe({}),
+      // Poste du prof : la fin du tour d'une équipe, « Passer », « Passer la question ».
+      momentDeLEquipe({ phase: 'jeu', poste: true }),
+      momentDeLEquipe({ phase: 'jeu', poste: true, derniereEquipe: true }),
+      momentDeLEquipe({ phase: 'jeu', poste: true, derniereEquipe: true, finDeLOrdre: 'suite' }),
+      momentDeLEquipe({ phase: 'jeu', poste: true, derniereEquipe: true, finDeLOrdre: 'dort' }),
+      momentDeLEquipe({ maintenant: gestes({ aLance: true }), phase: 'jeu', poste: true }),
+      momentDeLEquipe({
+        maintenant: gestes({ aLance: true, questionDue: true }),
+        phase: 'jeu',
+        poste: true,
+      }),
     ];
     for (const moment of etats) {
       const { container, unmount } = render(
@@ -600,6 +779,9 @@ describe('GLTenirMoment', () => {
           gameId={7}
           settings={{ des_mode_effectif: 'physique' }}
           onQuitterSaisie={() => {}}
+          onFinDuTour={() => {}}
+          onPasser={() => {}}
+          onPasserQuestion={() => {}}
         />,
       );
       expect(findForbiddenString(container.textContent), moment.etat).toBeNull();

@@ -373,6 +373,40 @@ describe('GLTourEquipeActive — le bloc « Équipe active » de la console, au 
     );
   });
 
+  test('fin du tour de l’équipe (`finDuTour`) : la carte passe la main, mène au voile, ou laisse « Passer »', async () => {
+    const joue = { hasRolledDiceThisRound: true, fouilles: { quota: 2, restantes: 0 } };
+    const finDuTour = (extra = {}) => ({
+      derniere: false,
+      fin: 'voile',
+      onSuivante: vi.fn(),
+      onVoile: vi.fn(),
+      onPasser: vi.fn(),
+      ...extra,
+    });
+    // L'équipe a fini, une autre suit : « Équipe suivante ».
+    brancher({ tour: { equipe: joue } });
+    const suivante = finDuTour();
+    const { unmount } = render(bloc({ finDuTour: suivante }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Équipe suivante' }));
+    expect(suivante.onSuivante).toHaveBeenCalledTimes(1);
+    expect(suivante.onVoile).not.toHaveBeenCalled();
+    unmount();
+    // Dernière équipe de l'ordre : le geste du voile, jamais « Équipe suivante ».
+    const derniere = finDuTour({ derniere: true });
+    const vue = render(bloc({ finDuTour: derniere }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Le voile avance' }));
+    expect(derniere.onVoile).toHaveBeenCalledTimes(1);
+    expect(derniere.onSuivante).not.toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: 'Équipe suivante' })).toBeNull();
+    vue.unmount();
+    // Avant la fin : « Passer », en lien discret.
+    brancher();
+    const enCours = finDuTour();
+    render(bloc({ finDuTour: enCours }));
+    fireEvent.click(await screen.findByTestId('gl-tenir-passer'));
+    expect(enCours.onPasser).toHaveBeenCalledTimes(1);
+  });
+
   test('rien à montrer sans l’équipe dans la partie lue', () => {
     const { container } = render(bloc({ teamId: 99 }));
     expect(container.querySelector('[data-testid="gl-tour-equipe-active"]')).toBeNull();

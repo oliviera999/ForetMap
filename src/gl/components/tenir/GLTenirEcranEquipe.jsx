@@ -72,6 +72,13 @@ export function GLTenirEcranEquipe({
    * d'équipe », ni badges, ni proposition de chimère.
    */
   agirPourEquipe = false,
+  /**
+   * Poste du prof : comment finir le tour de l'équipe. `{ derniere, fin, onSuivante, onVoile,
+   * onPasser }` — `derniere` : l'équipe est la dernière de l'ordre ; `fin` : le geste du voile
+   * ouvert à cet instant (`voile`, `suite`, `dort`) ; `onSuivante` passe la main, `onVoile` mène
+   * au voile, `onPasser` passe la main avant la fin. Fourni par la console ; `null` ailleurs.
+   */
+  finDuTour = null,
 }) {
   const phaseServie = tenir?.round?.phase || null;
   const tourOuvert = !!phaseServie && phaseServie !== 'clos';
@@ -123,6 +130,7 @@ export function GLTenirEcranEquipe({
     fouilles,
     reserve,
     questionDue,
+    questionTentee,
     maVue,
     casesAVenir,
     des,
@@ -242,6 +250,9 @@ export function GLTenirEcranEquipe({
     spectateur,
     surface: tenir?.surface,
     poste: agirPourEquipe,
+    derniereEquipe: !!finDuTour?.derniere,
+    finDeLOrdre: finDuTour?.fin || 'voile',
+    questionTentee,
     tourJoue: tourEstJoue({ aLance, auCamp: !!maVue?.auCamp, fouilles }),
     presenceOuverte: !!presence,
     aucunGeste: aucunGesteDuTour({ aLance, fouilles }),
@@ -363,6 +374,18 @@ export function GLTenirEcranEquipe({
             onArrivee={(playerId) => tourApi.arrivee(playerId)}
             onJeterSort={onJeter ? (code) => onJeter(code) : null}
             onRecharger={onReloadGame}
+            onFinDuTour={
+              finDuTour
+                ? (fin) => {
+                    acquitter();
+                    return fin === 'equipe' ? finDuTour.onSuivante?.() : finDuTour.onVoile?.();
+                  }
+                : null
+            }
+            onPasser={finDuTour?.onPasser || null}
+            onPasserQuestion={
+              agirPourEquipe ? () => caseQuestion.passer(questionDue?.markerId ?? null) : null
+            }
           />
         </div>
         <GLTenirTiroir

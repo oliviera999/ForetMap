@@ -75,7 +75,8 @@ export function useGlTenirTour({ gameId, enabled = true, onChanged = null, teamI
     refresh,
     ouvrir: () => post('/tour/ouvrir'),
     phase: (phase, extra = {}) => post('/tour/phase', { phase, ...extra }),
-    equipeSuivante: () => post('/tour/equipe-suivante'),
+    // `{ passer: true, motif? }` : le prof passe la main avant la fin (trace au journal).
+    equipeSuivante: (corps = {}) => post('/tour/equipe-suivante', corps),
     absences: (playerIds) => post('/tour/absences', { playerIds }),
     // Présences (lot 2) : l'équipe dit qui manque ; un retardataire rejoint le tour.
     presences: (absents, equipe = null) => post('/presences', avecEquipe({ absents }, equipe)),

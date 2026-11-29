@@ -126,6 +126,93 @@ async function resolveQcmAnswerContext(req, gameId) {
   };
 }
 
+/**
+ * « Passer la question » (chantier G&L « décisions », lot ecrans-4) : au tableau, le prof passe
+ * la question de case due d'une équipe sans qu'elle y réponde — un champ de plus dans le corps de
+ * la réponse (`passer: true`, `markerId` facultatif), aucune route nouvelle. La question est
+ * soldée (`issue: 'passee'`) : elle n'attend plus l'équipe et ne rapporte plus rien ce tour. Sans
+ * effet : ni case, ni sonde, ni ressource, ni score ; l'évènement `question_case_passee` le dit
+ * au journal. Réservé au prof : c'est lui qui passe la main (403 `TENIR_PERMISSION` sinon).
+ *
+ * Verrou d'équipe d'abord, puis les questions dues — même ordre que `prendreQuestionDeCaseTx`.
+ */
+async function passerQuestionDeCase(req, res, { gameId, answerCtx, settings }) {
+  if (answerCtx.actorType !== 'mj') {
+    return res
+      .status(403)
+      .json({ error: REFUS_REPONDRE.TENIR_PERMISSION, code: 'TENIR_PERMISSION' });
+  }
+  const game = await queryOne(
+    'SELECT id, status, tenir_profil, current_round_number FROM gl_games WHERE id = ? LIMIT 1',
+    [gameId],
+  );
+  if (!game) return res.status(404).json({ error: 'Partie introuvable' });
+  if (String(game.status || '').toLowerCase() !== 'live') {
+    return res.status(409).json({ error: 'La partie doit être en cours' });
+  }
+  const roundNumber = Number(game.current_round_number) || 0;
+  if (!isTenirGame(settings, game) || !roundNumber) {
+    return res
+      .status(409)
+      .json({ error: 'Aucune question de case n’attend cette équipe.', code: 'PAS_DE_QUESTION' });
+  }
+  const teamId = answerCtx.teamId;
+  const markerDemande = req.body?.markerId != null ? parseId(req.body.markerId) : null;
+  const events = [];
+  let passees = [];
+  await withTransaction(async (tx) => {
+    await tx.queryOne('SELECT id FROM gl_teams WHERE id = ? AND game_id = ? LIMIT 1 FOR UPDATE', [
+      teamId,
+      gameId,
+    ]);
+    const rows = await tx.queryAll(
+      `SELECT id, payload_json FROM gl_game_tenir_effets
+        WHERE game_id = ? AND round_number = ? AND kind = 'question_case' AND team_id = ?
+          AND JSON_EXTRACT(COALESCE(payload_json, '{}'), '$.issue') IS NULL
+        ORDER BY id ASC FOR UPDATE`,
+      [gameId, roundNumber, teamId],
+    );
+    const dues = rows
+      .map((r) => {
+        let payload = {};
+        try {
+          payload =
+            typeof r.payload_json === 'string' ? JSON.parse(r.payload_json) : r.payload_json || {};
+        } catch (_) {
+          payload = {};
+        }
+        return { id: Number(r.id), markerId: Number(payload?.markerId) || null };
+      })
+      .filter((q) => markerDemande == null || q.markerId === markerDemande);
+    for (const q of dues) {
+      await tx.execute(
+        `UPDATE gl_game_tenir_effets
+            SET payload_json = JSON_SET(COALESCE(payload_json, '{}'), '$.issue', 'passee')
+          WHERE id = ?`,
+        [q.id],
+      );
+      events.push(
+        await insertGameEvent(tx, {
+          gameId,
+          teamId,
+          actorType: answerCtx.actorType,
+          actorId: answerCtx.actorId,
+          eventType: 'question_case_passee',
+          payload: { markerId: q.markerId, roundNumber },
+        }),
+      );
+    }
+    passees = dues.map((q) => q.markerId);
+  });
+  if (!passees.length) {
+    return res
+      .status(409)
+      .json({ error: 'Aucune question de case n’attend cette équipe.', code: 'PAS_DE_QUESTION' });
+  }
+  for (const evt of events) emitGlGameEvent(gameId, evt);
+  return res.json({ passee: true, markerIds: passees });
+}
+
 // M13 : répondre à la question de la case rend la main prise à sa présentation.
 const gardeReponse = gardeDEquipe({ rend: true, finit: 'repondre' });
 
@@ -140,6 +227,15 @@ router.post('/games/:id/qcm/answer', requireGlAuthOrTeam, gardeReponse, async (r
       .json({ error: answerCtx.error, ...(answerCtx.code ? { code: answerCtx.code } : {}) });
   }
   const teamIdForGame = answerCtx.teamId;
+
+  // « Passer la question » : aucune réponse n'est donnée, aucun jeton n'est lu ni consommé.
+  if (req.body?.passer === true) {
+    return passerQuestionDeCase(req, res, {
+      gameId,
+      answerCtx,
+      settings: await getGameplaySettings(),
+    });
+  }
 
   const questionCode = String(req.body?.questionCode || '')
     .trim()

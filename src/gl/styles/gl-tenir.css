@@ -2360,3 +2360,10 @@
 .gl-tour-equipe-active__pied .gl-tour-des__libre {
   margin-top: 0;
 }
+
+/* Poste du prof : « Passer » et « Passer la question », liens discrets sous le geste en cours. */
+.gl-tenir-moment__passer {
+  justify-self: start;
+  color: var(--gl-color-text-muted);
+  text-decoration: underline;
+}

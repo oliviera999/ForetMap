@@ -77,6 +77,35 @@ export function useGlQuestionDeCase({ gameId, onChanged = null, teamId = null })
     [gameId, question, onChanged, pourEquipe],
   );
 
+  /**
+   * « Passer la question » (poste du prof, au tableau) : la question de case due est soldée sans
+   * réponse — sans effet, rien ne se retire. Même route que la réponse, un champ de plus.
+   */
+  const passer = useCallback(
+    async (markerId = null) => {
+      if (!gameId || pourEquipe == null) return null;
+      setBusy(true);
+      setError('');
+      try {
+        const data = await apiGL(`/api/gl/games/${gameId}/qcm/answer`, 'POST', {
+          teamId: pourEquipe,
+          passer: true,
+          ...(markerId != null ? { markerId } : {}),
+        });
+        setFeedback('');
+        setQuestion(null);
+        await onChanged?.();
+        return data;
+      } catch (err) {
+        setError(err.message || 'Action impossible');
+        return null;
+      } finally {
+        setBusy(false);
+      }
+    },
+    [gameId, pourEquipe, onChanged],
+  );
+
   return {
     question,
     feedback,
@@ -84,6 +113,7 @@ export function useGlQuestionDeCase({ gameId, onChanged = null, teamId = null })
     error,
     presenter,
     repondre,
+    passer,
     // Le tour ou la phase a changé : la question n'a plus cours (le serveur a fermé « répondre »
     // et repris la main). On l'oublie ici, sans rien lui demander.
     oublier: () => setQuestion(null),

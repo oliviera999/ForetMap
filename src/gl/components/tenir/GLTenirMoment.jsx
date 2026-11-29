@@ -13,6 +13,7 @@ import { GLCeQuiChange } from './GLCeQuiChange.jsx';
 import { GLEquipeAppareils } from './GLEquipeAppareils.jsx';
 import { ROLES_EN_CONSEIL } from '../../../shared/glSortMomentsCore.js';
 import { numeroCase } from '../../../shared/glCaseNumeroCore.js';
+import { TEXTES_DE_FIN } from '../../utils/glTenirMoment.js';
 
 /** Pictogramme (décoratif) des états où il n'y a rien à toucher. */
 const PICTOS = Object.freeze({
@@ -84,6 +85,15 @@ export function GLTenirMoment({
   /** `onJeterSort(code)` : un sort choisi dans la liste dépliée. */
   onJeterSort = null,
   onRecharger = null,
+  /**
+   * Poste du prof, au tableau. `onFinDuTour(fin)` : le gros bouton de l'état `suivante`
+   * (« Équipe suivante », ou le geste du voile pour la dernière équipe) ; `onPasser` : le lien
+   * discret qui passe la main avant la fin ; `onPasserQuestion` : la question de case passée sans
+   * réponse. Sans eux, rien de cela n'est montré.
+   */
+  onFinDuTour = null,
+  onPasser = null,
+  onPasserQuestion = null,
 }) {
   if (!moment) return null;
   const { etat } = moment;
@@ -116,6 +126,37 @@ export function GLTenirMoment({
     </ul>
   ) : null;
 
+  /** Poste du prof : passer la main avant que l'équipe ait fini (lien discret, journalisé). */
+  const lienPasser =
+    moment.passer && onPasser ? (
+      <GLButton
+        type="button"
+        variant="ghost"
+        size="sm"
+        className="gl-tenir-moment__passer"
+        disabled={occupe}
+        onClick={() => onPasser()}
+        data-testid="gl-tenir-passer"
+      >
+        {TEXTES_DE_FIN.passer}
+      </GLButton>
+    ) : null;
+  /** Poste du prof : passer la question de case sans y répondre (sans effet, journalisé). */
+  const lienPasserQuestion =
+    moment.passerQuestion && onPasserQuestion ? (
+      <GLButton
+        type="button"
+        variant="ghost"
+        size="sm"
+        className="gl-tenir-moment__passer"
+        disabled={occupe || !!caseQuestion?.busy}
+        onClick={() => onPasserQuestion()}
+        data-testid="gl-tenir-passer-question"
+      >
+        {TEXTES_DE_FIN.passerQuestion}
+      </GLButton>
+    ) : null;
+
   /** États sans rien à toucher : un mot, et ce qui reste ouvert hors du tour. */
   const repos = (suite = null) => (
     <>
@@ -130,6 +171,7 @@ export function GLTenirMoment({
       </EmptyState>
       {suite}
       {puces}
+      {lienPasser}
     </>
   );
 
@@ -157,15 +199,18 @@ export function GLTenirMoment({
     case 'question':
       corps =
         moment.origine === 'case' ? (
-          <GLTenirQuestionCard
-            question={caseQuestion?.question}
-            title="La question de la case"
-            submitLabel="Valider"
-            delaiSecondes={Number(settings?.delai_debat_secondes) || 0}
-            disabled={!!caseQuestion?.busy}
-            onAnswer={(choiceId) => caseQuestion?.repondre(choiceId)}
-            onClose={caseQuestion?.fermer}
-          />
+          <>
+            <GLTenirQuestionCard
+              question={caseQuestion?.question}
+              title="La question de la case"
+              submitLabel="Valider"
+              delaiSecondes={Number(settings?.delai_debat_secondes) || 0}
+              disabled={!!caseQuestion?.busy}
+              onAnswer={(choiceId) => caseQuestion?.repondre(choiceId)}
+              onClose={caseQuestion?.fermer}
+            />
+            {lienPasserQuestion}
+          </>
         ) : (
           <GLTenirQuestionCard
             question={chasse?.question?.question}
@@ -316,6 +361,8 @@ export function GLTenirMoment({
             </GLButton>
           )}
           {puces}
+          {lienPasserQuestion}
+          {lienPasser}
           {moment.sorts && onJeterSort ? (
             <GLSortsParMoment
               gameId={gameId}
@@ -335,6 +382,24 @@ export function GLTenirMoment({
               onArrivee={(playerId) => onArrivee?.(playerId)}
             />
           ) : null}
+        </>
+      );
+      break;
+    case 'suivante':
+      // Poste du prof : l'équipe active a fini — un seul bouton passe la main (ou mène au voile).
+      corps = (
+        <>
+          <GLButton
+            type="button"
+            className="gl-tenir-moment__gros"
+            disabled={occupe}
+            data-geste="suivante"
+            data-fin={moment.fin || undefined}
+            onClick={() => onFinDuTour?.(moment.fin)}
+          >
+            <span className="gl-tenir-moment__gros-libelle">{moment.libelle}</span>
+          </GLButton>
+          {puces}
         </>
       );
       break;

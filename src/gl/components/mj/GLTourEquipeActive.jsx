@@ -23,7 +23,9 @@ const NOOP = () => {};
  * rejoue. Les droits des élèves au tableau ne changent pas : leurs écrans disent « Le tour se
  * joue au tableau. ».
  *
- * `pied` : ce que la console pose sous l'écran (passer la main, corriger la position).
+ * `finDuTour` : comment finir le tour de l'équipe (la carte du moment le propose quand elle a
+ * joué : « Équipe suivante », ou le geste du voile pour la dernière équipe ; « Passer » avant la
+ * fin). `pied` : ce que la console pose sous l'écran (corriger la position).
  */
 export function GLTourEquipeActive({
   /** État de la partie tel que le lit l'application (`toGameViewModel`). */
@@ -35,6 +37,8 @@ export function GLTourEquipeActive({
   vue = null,
   token = null,
   onReloadGame = null,
+  /** `{ derniere, fin, onSuivante, onVoile, onPasser }` : voir `GLTenirEcranEquipe`. */
+  finDuTour = null,
   pied = null,
 }) {
   const titreId = useId();
@@ -107,6 +111,7 @@ export function GLTourEquipeActive({
           chasse={chasse}
           token={token}
           agirPourEquipe
+          finDuTour={finDuTour}
           board={
             <GLMapView
               gameState={gameState}
