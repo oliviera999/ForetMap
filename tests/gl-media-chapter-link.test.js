@@ -89,8 +89,13 @@ test('liaison média → chapitre après import conventionnel (plateau, biome, f
 test('buildPublicIntroPayload résout GL_intro_* via médiathèque', async () => {
   const saved = await importFixtures();
   try {
-    const payload = buildPublicIntroPayload(loadDefaultIntroConfig());
-    assert.ok(payload.images.boite.includes('/uploads/media-library/'));
+    // L'image suit la clé de la scène, pas son identifiant : depuis l'intro à deux voix (lot
+    // contenu-6), « la boîte » est l'image de la deuxième scène, plus de la première.
+    const defaults = loadDefaultIntroConfig();
+    const scene = defaults.scenes.find((s) => s.imageKey === 'GL_intro_01_la-boite');
+    assert.ok(scene, 'une scène de l’intro par défaut porte l’image de la boîte');
+    const payload = buildPublicIntroPayload(defaults);
+    assert.ok(payload.images[scene.id].includes('/uploads/media-library/'));
     assert.strictEqual(payload.scenes.length, 9);
   } finally {
     cleanupSaved(saved);
