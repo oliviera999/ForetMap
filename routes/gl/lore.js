@@ -819,6 +819,61 @@ router.get(
   }),
 );
 
+/**
+ * Plateau le plus avancé des parties d'un élève (décision I4 du 24/11/2026) : ses équipes
+ * (`gl_team_members`), hors partie en brouillon, jusqu'au numéro de plateau du chapitre.
+ * `null` sans partie, ou si aucun chapitre de ses parties n'a de numéro.
+ */
+async function loadPlayerMaxPlateau(playerId) {
+  const id = Number(playerId);
+  if (!Number.isFinite(id) || id <= 0) return null;
+  const row = await queryOne(
+    `SELECT MAX(c.plateau_number) AS max_plateau
+       FROM gl_team_members m
+       JOIN gl_games g ON g.id = m.game_id
+       JOIN gl_chapters c ON c.id = g.chapter_id
+      WHERE m.player_id = ? AND g.status <> 'draft'`,
+    [id],
+  );
+  const max = Number(row?.max_plateau);
+  return Number.isFinite(max) && max > 0 ? max : null;
+}
+
+/** Plateau du chapitre d'une partie (hors brouillon) ; `null` sinon. */
+async function loadGameMaxPlateau(gameId) {
+  const id = Number(gameId);
+  if (!Number.isFinite(id) || id <= 0) return null;
+  const row = await queryOne(
+    `SELECT c.plateau_number AS max_plateau
+       FROM gl_games g JOIN gl_chapters c ON c.id = g.chapter_id
+      WHERE g.id = ? AND g.status <> 'draft' LIMIT 1`,
+    [id],
+  );
+  const max = Number(row?.max_plateau);
+  return Number.isFinite(max) && max > 0 ? max : null;
+}
+
+/**
+ * Audience du lexique du voyage pour cette requête : le prof voit tout ; un élève ne voit ni
+ * le tiers `secret`, ni ce qui dépasse le plafond de divulgâchage, ni les mondes qu'il n'a pas
+ * encore atteints (`chapitre_scope`). Les routes du lexique refusent les invités
+ * (`requireGlAuth`) ; les termes joints aux questions de lore (`gl.read`) peuvent servir une
+ * tablette d'équipe : elle lit le plateau de SA partie. Tout autre invité : aucun plateau.
+ */
+async function resolveLoreAudience(req, gameplay) {
+  const mj = isMj(req);
+  const audience = { isMj: mj, maxSpoilerLevel: gameplay.loreSpoilerMaxLevel, maxPlateau: null };
+  if (mj) return audience;
+  if (req.glAuth?.userType === 'gl_player') {
+    audience.maxPlateau = await loadPlayerMaxPlateau(req.glAuth.userId);
+  } else if (req.glAuth?.teamSession) {
+    audience.maxPlateau = await loadGameMaxPlateau(
+      req.glAuth.gameId ?? req.glAuth.teamSession.gameId,
+    );
+  }
+  return audience;
+}
+
 /** GET /api/gl/lore/glossary */
 router.get(
   '/glossary',
@@ -829,6 +884,7 @@ router.get(
       return res.status(404).json({ error: 'Module glossaire lore désactivé' });
 
     const gameplay = await getGameplaySettings();
+    const audience = await resolveLoreAudience(req, gameplay);
     const rows = await queryAll(
       `SELECT lore_code, terme, variantes, categorie, niveau, definition_courte, chapitre_scope, statut
        FROM gl_lore_glossary_terms
@@ -840,8 +896,7 @@ router.get(
       niveau: String(req.query?.niveau || '').trim() || null,
       q: String(req.query?.q || '').trim(),
       chapitreScope: String(req.query?.chapitreScope || '').trim() || null,
-      maxSpoilerLevel: gameplay.loreSpoilerMaxLevel,
-      isMj: isMj(req),
+      ...audience,
     }).map((row) => ({
       lore_code: row.lore_code,
       terme: row.terme,
@@ -865,9 +920,10 @@ router.get(
     const gameplay = await getGameplaySettings();
     const rows = filterLoreGlossaryRowsForAudience(
       await queryAll(
-        `SELECT lore_code, terme, variantes, niveau FROM gl_lore_glossary_terms WHERE statut = 'actif'`,
+        `SELECT lore_code, terme, variantes, niveau, chapitre_scope
+           FROM gl_lore_glossary_terms WHERE statut = 'actif'`,
       ),
-      { isMj: isMj(req), maxSpoilerLevel: gameplay.loreSpoilerMaxLevel },
+      await resolveLoreAudience(req, gameplay),
     );
     return res.json({
       items: rows.map((row) => ({
@@ -901,20 +957,21 @@ router.get(
       return res.status(404).json({ error: 'Terme introuvable' });
     if (!mj && term.niveau === 'secret')
       return res.status(403).json({ error: 'Terme secret — accès MJ' });
-    // Le plafond de divulgâchage vaut pour la fiche comme pour la liste.
-    const audience = { isMj: mj, maxSpoilerLevel: gameplay.loreSpoilerMaxLevel };
+    // Le plafond de divulgâchage et la portée de monde valent pour la fiche comme pour la liste.
+    const audience = await resolveLoreAudience(req, gameplay);
     if (!isLoreTermVisibleToAudience(term, audience))
       return res.status(403).json({ error: 'Terme non disponible pour l’instant' });
 
     const relatedRows = await queryAll(
-      `SELECT t.lore_code, t.terme, t.niveau, t.statut
+      `SELECT t.lore_code, t.terme, t.niveau, t.chapitre_scope, t.statut
        FROM gl_lore_glossary_relations r
        JOIN gl_lore_glossary_terms t ON t.lore_code = r.to_code
       WHERE r.from_code = ?
       ORDER BY t.terme ASC`,
       [code],
     );
-    // Termes liés : ni désactivés, ni secrets, ni au-dessus du plafond hors MJ.
+    // Termes liés : ni désactivés, ni secrets, ni au-dessus du plafond, ni d'un monde à venir
+    // hors MJ.
     const related = (
       mj
         ? relatedRows
@@ -1419,19 +1476,17 @@ router.post(
 
 /**
  * Index des termes joints aux questions (`loreGlossaryTerms`). Filtré comme la liste du
- * glossaire : hors MJ, ni terme secret ni terme au-dessus du plafond de divulgâchage.
+ * glossaire : hors MJ, ni terme secret, ni terme au-dessus du plafond de divulgâchage, ni
+ * terme d'un monde que l'élève n'a pas encore atteint.
  */
 async function loadLoreGlossaryLookupForQcm(req) {
   const gameplay = await getGameplaySettings();
   const rows = await queryAll(
-    `SELECT lore_code, terme, variantes, categorie, definition_courte, niveau
+    `SELECT lore_code, terme, variantes, categorie, definition_courte, niveau, chapitre_scope
        FROM gl_lore_glossary_terms WHERE statut = 'actif'`,
   );
   return buildLoreGlossaryLookupMap(
-    filterLoreGlossaryRowsForAudience(rows, {
-      isMj: isMj(req),
-      maxSpoilerLevel: gameplay.loreSpoilerMaxLevel,
-    }),
+    filterLoreGlossaryRowsForAudience(rows, await resolveLoreAudience(req, gameplay)),
   );
 }
 
