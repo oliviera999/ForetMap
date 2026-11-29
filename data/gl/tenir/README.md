@@ -51,7 +51,7 @@ montre comptes, écarts et dernier rapport, et permet de resynchroniser (`POST
 | `missions.json` | `id` | 20 |
 | `titres.json` | chemin `honneurs.<honneur>.<biome>` etc. | 16 + 8 + 20 |
 | `badges.json` | `code` | 16 |
-| `olu-lignes.json` | `id` (`actif: false` : la ligne reste au fichier, Olu ne la dit plus) | 101 (77 de commentaire, 24 « première fois ») |
+| `olu-lignes.json` | `id` (`actif: false` : la ligne reste au fichier, Olu ne la dit plus) | 108 (84 de commentaire, 24 « première fois ») |
 | `parures.json` | `code` | 12 |
 | `sorts.json` | `code` (table `gl_spells`) | 25 (19 actifs) + 5 voyageur |
 | `reglages-defaut.json` | clé de réglage `gameplay.tenir_*` | — |
@@ -190,7 +190,10 @@ l'adaptation (source `defis_trame_fils`), et `bon_rangeur` (« Bon rangeur », s
 - `moment = premiere_fois` (ensemble unifié, M8) : ligne dite **une seule fois par partie** — par équipe quand elle porte `{equipe}` —, à la première occurrence de l'évènement `cle`. `cle` (obligatoire, une ligne par clé, liste `PREMIERE_FOIS_CLES` de `lib/glTenirOlu.js` : `avancer`, `question_pas_encore`, `chercher`, `chaud_froid`, `peripetie`, `defi_case`, `trame`, `role`, `tenir`, `erreur_du_jour`, `voile`, `sous_le_voile`, `page_temoin`, `palissement`, `sorts`, `lumiere`, `marche`, `un_de_pose`, `un_de_joue`, `main`, `camp`, `cordee_offerte`, `lettre`, `comptes`) ; `seance_escalier` (0 à 6) : séance du chapitre 1 où la nouveauté s'ouvre, 0 = hors escalier — dans une partie qui monte l'escalier, la ligne ne se dit pas avant cette séance. `cle` et `seance_escalier` sont refusées sur tout autre moment. Identifiants `olu-pf-<cle>`. Olu dit le geste, jamais de morale. Deux clés n'ont aucun évènement : `main` (en attente) et `comptes` (« Le Marché et le Seuil s'ouvrent depuis le compte de chacun. »), que la tablette d'équipe dit elle-même, une fois par onglet, quand un tour est ouvert et que le Marché l'est aussi.
 - `expression` ∈ `neutre | joie | curieux | surpris | agace | pensif | explique | peur`.
 - `variables` : sous-ensemble de `equipe`, `n`, `biome`, calculé depuis les `{…}` du texte.
-- `moment = oiseau` : ligne dite **après** le passage de l'oiseau (Olu se fige pendant).
+- `moment = oiseau` : ligne dite **après** le passage de l'oiseau (Olu se fige pendant), à
+  l'évènement `chapardeur` ou `nid_rendu`. Cinq lignes, sans `plateaux` (le champ n'est lu que
+  pour `erreur`) : elles se taisent tant que `gameplay.tenir_chapardeur` est coupé, et se disent
+  sur tout plateau dès qu'il est rallumé. Jamais le nom ni le cri de l'oiseau.
 - `moment = erreur` : erreur volontaire d'Olu, une par séance au hasard ; `correction` est la phrase
   dite quand une équipe corrige, ou en fin de tour si personne ne corrige ; `plateaux` (`[1-4]`
   ou `"tous"`) : plateaux où l'erreur se tire — les élèves doivent pouvoir la corriger avec ce

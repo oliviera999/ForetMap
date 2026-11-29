@@ -42,7 +42,7 @@
     },
     {
       "id": "olu-06",
-      "moment": "ouverture",
+      "moment": "oiseau",
       "expression": "pensif",
       "texte": "Le nid est plein. Je ne dis pas qui l'a rempli. Je ne dis jamais rien de lui, d'ailleurs.",
       "variables": []
@@ -411,6 +411,27 @@
       "moment": "oiseau",
       "expression": "pensif",
       "texte": "… Bon. Le nid a une gemme de plus. La prochaine page trouvée la rendra à quelqu'un qui en a besoin.",
+      "variables": []
+    },
+    {
+      "id": "olu-oiseau-02",
+      "moment": "oiseau",
+      "expression": "surpris",
+      "texte": "Une plume sur une bourse. Il est passé. Il ne prend jamais tout : une seule chose qui brille.",
+      "variables": []
+    },
+    {
+      "id": "olu-oiseau-03",
+      "moment": "oiseau",
+      "expression": "pensif",
+      "texte": "Il garde ce qui brille, puis il le rend à qui en a besoin. Drôle d'oiseau.",
+      "variables": []
+    },
+    {
+      "id": "olu-oiseau-04",
+      "moment": "oiseau",
+      "expression": "curieux",
+      "texte": "Vous avez vu ? Il était là, et puis plus. Comme dans le carnet.",
       "variables": []
     },
     {

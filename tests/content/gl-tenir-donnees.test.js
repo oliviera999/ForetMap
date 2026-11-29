@@ -36,8 +36,9 @@ const EXPECTED = {
   badges: ['badges', 16],
   // 77 lignes de commentaire + 24 « première fois » (ensemble unifié, M8 ; « les comptes »,
   // dite par la tablette d'équipe, depuis le chantier « écrans de séance ») + 4 erreurs du
-  // plateau 1 (olu-78 à olu-81, chantier « décisions », lot contenu-1).
-  'olu-lignes': ['lignes', 105],
+  // plateau 1 (olu-78 à olu-81) + 3 lignes de l'oiseau (olu-oiseau-02 à 04) — chantier
+  // « décisions », lot contenu-1.
+  'olu-lignes': ['lignes', 108],
   parures: ['parures', 12],
   sorts: ['sorts', 25],
 };
@@ -122,6 +123,22 @@ test('erreurs d’Olu : au moins 6 au plateau 1 (une ligne « tous » compte pou
   t.diagnostic(
     `erreurs d'Olu par plateau : ${[1, 2, 3, 4].map((n) => `${n}:${auPlateau(n).length}`).join(' ')}`,
   );
+});
+
+test('Olu et l’oiseau : cinq lignes au moment « oiseau », sans plateau ni variable', () => {
+  const lignes = readJson('olu-lignes').lignes.filter((l) => l.moment === 'oiseau');
+  assert.deepEqual(lignes.map((l) => l.id).sort(), [
+    'olu-06',
+    'olu-54',
+    'olu-oiseau-02',
+    'olu-oiseau-03',
+    'olu-oiseau-04',
+  ]);
+  for (const l of lignes) {
+    assert.equal(l.plateaux, undefined, `${l.id} : tous plateaux`);
+    assert.deepEqual(l.variables, [], `${l.id} : sans variable`);
+    assert.equal(findForbiddenString(l.texte), null, `${l.id}.texte`);
+  }
 });
 
 test('zones : 8/8/10/10, ordre sans trou, une question de lecture par zone, codes uniques', () => {
