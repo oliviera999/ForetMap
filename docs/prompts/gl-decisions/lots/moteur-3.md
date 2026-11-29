@@ -23,7 +23,7 @@
 | Décision 19 du prompt | 23/11 | Escalier en cinq marches, une marche par jour au plus. | — |
 | Décision du 24/11 après-midi (escalier) | 24/11, vers 14 h 35 | Escalier : parties neuves seulement. Le nouvel escalier ne gère pas les parties déjà commencées ; aucun code de rattrapage. | (choix sur carte) « Parties neuves seulement » |
 | Décision 24 du prompt, précisée le 29/11 (`DEC-037`, `DEC-099`) | 23/11 soir, puis 29/11 à 10 h 35 | Le sort Relance n'est **pas supprimé** : il est désactivé proprement, et réactivable si besoin. Par défaut, 18 sorts au grimoire. | « Le sort de relance ne doit pas être supprimé mais désactivé proprement et activable si besoin. » |
-| Décision du 29/11 (`DEC-100`) | 29/11, 10 h 35 | Progression a sa logique propre : avancer ou reculer d'un nombre de cases au choix ; 2 gemmes par case avancée ou reculée. | « Le sort de progression doit avoir une logique particulière. On peut avancer ou reculer d'un nombre de cases au choix. Coût : 2 gemmes par case avancée ou reculée » |
+| Décision du 29/11 (`DEC-100`) | 29/11, 10 h 35 | Progression : nombre de cases au choix, en avant ou en arrière ; 2 gemmes par case. | « Le sort de progression doit avoir une logique particulière. On peut avancer ou reculer d'un nombre de cases au choix. Coût : 2 gemmes par case avancée ou reculée » |
 | Décision 20 du prompt | 23/11 | Page témoin : la zone endormie la plus avancée derrière la dernière équipe. | — |
 | Décision 18 du prompt (suite) | 23/11 | Correctifs de la partie 16 : journal regroupé, tour resté ouvert. | — |
 
@@ -33,15 +33,11 @@
   « cinq marches, une par jour ».
 - 12 h comme seuil de la « marche par jour » et du tour resté ouvert.
 - La page témoin n'est pas mise en évidence sur la projection : rien n'y est ajouté.
-- Relance s'éteint par **un réglage global**, `gameplay.tenir_relance` (défaut : éteint), lu en un seul point
-  (`sortOuvert`). Le sort reste au catalogue, actif et lié : rien n'est réécrit quand on l'allume ou qu'on
-  l'éteint. Le code de l'arrivée en suspens (`lib/glArriveeSuspendue.js`) reste tel quel : il sert quand Relance
-  est allumé.
-- Progression : **plafond de 6 cases par lancement** (réglage `gameplay.tenir_progression_max_cases`, 0 = sans
-  plafond). La décision dit « au choix », sans borne ; sans plafond, une équipe qui met ses bourses en commun
-  traverserait la moitié du chemin en un sort. Le coût se partage entre les membres comme pour tout sort ; la
-  limite (un par tour et par équipe), la fenêtre et la règle de la case d'arrivée ne changent pas ; reculer est
-  permis même si l'équipe se retrouve sous le voile.
+- Relance s'éteint par **un réglage global**, `gameplay.tenir_relance` (défaut : éteint) ; le sort reste au
+  catalogue, actif et lié ; le code de l'arrivée en suspens reste (étape moteur-3.2).
+- Progression : **plafond de 6 cases par lancement** (champ `max_cases` de l'effet, réglable dans Contenus →
+  Sortilèges ; 0 = sans plafond) : la décision dit « au choix », sans borne. Coût partagé entre les membres comme
+  tout sort ; limite, fenêtre et case d'arrivée inchangées ; reculer permis même sous le voile.
 - Les textes de l'étape moteur-3.5 (écran, journal, `olu-40`, libellés des réglages).
 - Texte de `olu-pf-marche` (étape moteur-3.2).
 - Le champ `seance_escalier` de cinq lignes « première fois » d'Olu suit le nouveau tableau (étape moteur-3.1,
@@ -59,7 +55,11 @@
 - `lib/glJournalPresentTenir.js`, `lib/glJournalPresent.js`, `routes/gl/journal.js` (regroupement du journal)
 - `lib/glSpellEffects.js` (effet `move_delta` seulement), `lib/glSpellEffectsApply.js` (cas `move_delta`
   seulement), `lib/glSpellCast.js` (`resolveRequired`, ses deux appels, la liste des sorts proposés),
-  `lib/glSettings.js` (deux réglages nouveaux)
+  `lib/glSettings.js` (un réglage nouveau)
+- L'éditeur des sorts de la PR #775, pour ce que les étapes 2 et 5 en demandent seulement :
+  `lib/glSpellTenirEdit.js`, `src/gl/utils/glSpellTenirForm.js`,
+  `src/gl/components/admin/GLSpellTenirEditor.jsx`, et leurs tests (`tests/gl-spell-tenir-edit.test.js`,
+  `tests-ui/gl/GLSpellTenirEditor.test.jsx`)
 - `src/gl/components/spell-cast/GLSpellCastEffectParams.jsx` (le paramètre `delta`), et
   `src/gl/components/GLSpellCastWizard.jsx` seulement si l'appel l'exige
 - Tests : `tests/gl-tenir-escalier-pure.test.js`, `tests/gl-ensemble-unifie-escalier.test.js`,
@@ -80,7 +80,7 @@
 | --- | --- |
 | `data/gl/tenir/sorts.json` | `SL002` seulement : `cout`, `effet_court`, `effet_auto_json` (étape moteur-3.5). `SL005` **ne change pas**. |
 | `data/gl/tenir/olu-lignes.json` (et `exemple/olu-lignes.json` si un test y lit ces lignes) | `olu-pf-marche` et `olu-40` : nouveaux textes ; `seance_escalier` de cinq lignes (étape moteur-3.1, point 6). `olu-41` reste active. |
-| `data/gl/tenir/reglages-defaut.json` et `exemple/reglages-defaut.json` | La note `escalier` (l. 143), qui récite les quatre marches : cinq marches. Deux réglages nouveaux : `"relance": false` et `"progression_max_cases": 6` (dans `exemple/`, `"relance": true` si tu préfères ne pas toucher aux tests de l'arrivée en suspens : dis ton choix). |
+| `data/gl/tenir/reglages-defaut.json` et `exemple/reglages-defaut.json` | La note `escalier` (l. 143), qui récite les quatre marches : cinq marches. Un réglage nouveau : `"relance": false` (dans `exemple/`, `"relance": true` si tu préfères ne pas toucher aux tests de l'arrivée en suspens : dis ton choix). |
 | `data/gl/tenir/README.md` | Les phrases qui disent « quatre marches » ou Relance ouvert par défaut ; la ligne de Progression. |
 | `src/gl/components/mj/GLTenirProfilPanel.jsx` | Libellés des marches (l. 15-25), seulement. |
 | `src/gl/components/settings/GLTenirSettings.jsx` | Deux libellés ajoutés et un corrigé (étapes moteur-3.2 et moteur-3.5), rien d'autre. |
@@ -175,7 +175,17 @@ Les étapes moteur-3.1 et moteur-3.2 se font **dans le même commit** : le test 
 Décision du 29/11 (`DEC-099`) : Relance n'est pas supprimé. Il est éteint proprement, et Oliv peut le rallumer
 sans déploiement ni import.
 
-- **Constat vérifié** (`main` = `3368463`, v1.266.0) :
+> **Recalage du 29/11, 11 h 30** (`main` = `17ff94a`, v1.267.0). La PR #775 ajoute un éditeur des sorts (Contenus →
+> Sortilèges ; `lib/glSpellTenirEdit.js`, `GLSpellTenirEditor.jsx`) : un sort s'y passe de
+> « officiel » à « proposé » (non lançable), et un sort réglé là (`gl_spells.modifie_interface_at`) n'est plus
+> réécrit par la synchronisation. Le lancement, la liste des sorts et `relanceDisponibleTx` exigent déjà
+> `statut = 'officiel'` : Oliv a pu fermer Relance sans ce lot.
+> **Le réglage reste la voie du lot** (une case, tous les chapitres, même défaut sur une base neuve et en prod). Les deux fermetures s'additionnent : lançable si le réglage est allumé **et** le sort « officiel ». En
+> plus : dans `GLSpellTenirEditor.jsx`, pour un sort de `SORTS_A_REGLAGE` au réglage éteint, la ligne « Éteint par
+> le réglage « Sort Relance » (Réglages → Tenir). » ; un test : réglage allumé, sort « proposé », le sort reste
+> fermé. Ne touche pas au statut de `SL005` en base.
+
+- **Constat** (lu sur `3368463`, avant la PR #775 : lignes à retrouver par `git grep`) :
 
   | Où | Constat |
   | --- | --- |
@@ -183,9 +193,7 @@ sans déploiement ni import.
   | `src/shared/glTenirEscalierCore.js › sortOuvert` (l. 137) | Seule fonction qui dit si un sort est ouvert pour une partie. Hors escalier, elle rend toujours `true`. |
   | `lib/glSpellCast.js` (l. 1110 et 2146), `lib/glArriveeSuspendue.js` (l. 144) | Les trois lecteurs : le lancement (409 `SPELL_ESCALIER`), la liste des sorts proposés (un sort fermé n'est pas montré), l'attente d'une case (`relanceDisponibleTx`). |
   | `lib/glArriveeSuspendue.js › relanceDisponibleTx` (l. 105) | Une arrivée n'est suspendue que si l'équipe peut encore lancer un sort d'effet `reroll`. |
-  | Écran et console | Relance entraîne l'état « Garder ce jet » / « Relance… » de la carte du moment, le bloc de console « Jets en attente (Relance possible) » et la règle « Relance rendue au souffle, premier jet réappliqué ». |
   | `lib/glSettings.js` (l. 349 et 887), `GLTenirSettings.jsx` (l. 48) | Gabarit d'un réglage booléen « Tenir » : `gameplay.tenir_progression_applique_case`. |
-  | Prod au 24/11 | `SL005` est `officiel` et lié à six chapitres (ids 1, 3, 4, 5, 6 et 7). Rien n'y change. |
 
 - **Changement attendu** :
   1. **Un réglage**, `gameplay.tenir_relance` (booléen, défaut `false`) : clé et validateur dans `lib/glSettings.js`,
@@ -275,42 +283,54 @@ sans déploiement ni import.
 
 Décision `DEC-100`. Un commit à part, après moteur-3.4.
 
-- **Constat vérifié** (`main` = `3368463`, v1.266.0) :
+> **Recalage du 29/11, 11 h 30** (`main` = `17ff94a`, v1.267.0 ; PR #775). L'assistant de lancement demande ses
+> paramètres **d'après le type d'effet**, depuis la part publique de l'effet (`effet_public` / `effetPublic`) ;
+> `GLSpellCastEffectParams.jsx` est réécrit ; `lib/glSpellEffects.js`, `glSpellEffectsApply.js` et `glSpellCast.js`
+> ont bougé ; un sort se règle depuis l'interface (`lib/glSpellTenirEdit.js` rejoue les règles du chargeur,
+> `src/gl/utils/glSpellTenirForm.js` porte un modèle d'effet par type). Donc :
+> (1) `pas_libre`, `cout_par_case` et `max_cases` doivent être connus **des quatre** : le chargeur de `sorts.json`,
+> `lib/glSpellTenirEdit.js` (sinon l'interface les refuse ou les perd), le modèle `move_delta` de
+> `glSpellTenirForm.js`, la part publique de l'effet ;
+> (2) le plafond vit dans l'effet (`max_cases`), pas dans un réglage : prix de la case et plafond se règlent au même
+> endroit, Contenus → Sortilèges ;
+> (3) le garde-fou de l'éditeur « un déplacement d'une autre équipe se fait vers l'avant » ne doit pas refuser
+> Progression (pion de sa propre équipe) : un test.
+> Tests en plus : un `PUT /api/gl/admin/spells/SL002/tenir` garde les trois champs ; « Copier l'entrée sorts.json »
+> rend l'effet complet. Si `SL002` est déjà marqué en prod, la synchronisation ne posera pas le nouvel effet :
+> écris-le dans ton rapport, « À poser en prod ».
+
+- **Constat** (lu sur `3368463`, v1.266.0, **avant** la PR #775 : à relire) :
 
   | Où | Constat |
   | --- | --- |
-  | `data/gl/tenir/sorts.json`, `SL002` (l. 50-62) | Progression : 1 gemme, fenêtre `apres_jet`, 1 par tour et par équipe, `effet_auto_json` = `{ type: 'move_delta', choix: [-1, 1], appliquer_case: false }`, `effet_court` « ±1 case, sans appliquer la case d'arrivée… ». |
-  | `lib/glSpellEffects.js` (l. 67-69 et 129) | Le validateur exige `choix[]` ; la table de repli porte la même définition. |
-  | `lib/glSpellEffectsApply.js` (l. 183-214) | `delta` doit être dans `choix` (400 `SPELL_PARAM_DELTA`) ; la cible vient de `targetMarkerAfterPathSteps` (409 `NO_PATH` hors du chemin) ; la case d'arrivée ne joue que si `resolved.progression_applique_case`. |
-  | `lib/glSpellCast.js › resolveRequired` (l. 427-431 ; appels l. 453 et 2172) | Le coût est fixe (`spell.cout`). Les membres présents se le partagent (`suggestContributions`), réserve de la caravane comprise. |
-  | `src/gl/components/spell-cast/GLSpellCastEffectParams.jsx` (l. 42, 72, 81-98, 182) | Deux boutons radio, +1 ou −1. Monté par `GLSpellCastWizard.jsx` (l. 420). |
-  | `lib/glJournalPresentTenir.js` (l. 37 et 473) | « le pion se déplace d'une case ». |
-  | `data/gl/tenir/olu-lignes.json`, `olu-40` (l. 303-307) | « Progression : une case, pas plus. Mais la bonne. » |
-  | `tools/gl-sim/equipe.js` (l. 239), `scenarios/regression-7nov.js` (l. 29 et 43) | Le banc lance Progression avec `delta` à ±1. |
+  | `data/gl/tenir/sorts.json`, `SL002` | Progression : 1 gemme, fenêtre `apres_jet`, 1 par tour et par équipe, effet `{ type: 'move_delta', choix: [-1, 1], appliquer_case: false }`. |
+  | `lib/glSpellEffects.js`, `lib/glSpellEffectsApply.js` | Le validateur exige `choix[]` (table de repli comprise) ; `delta` doit être dans `choix` (400 `SPELL_PARAM_DELTA`) ; cible par `targetMarkerAfterPathSteps` (409 `NO_PATH`) ; case d'arrivée seulement si `resolved.progression_applique_case`. |
+  | `lib/glSpellCast.js › resolveRequired` et ses deux appels | Coût fixe (`spell.cout`), partagé entre les membres présents (`suggestContributions`), réserve de la caravane comprise. |
+  | `lib/glJournalPresentTenir.js` ; `olu-40` | « le pion se déplace d'une case » ; « Progression : une case, pas plus. Mais la bonne. » |
+  | `tools/gl-sim/equipe.js`, `scenarios/regression-7nov.js` | Le banc lance Progression avec `delta` à ±1. |
 
 - **Changement attendu** :
   1. **Effet.** `SL002` devient `{ "type": "move_delta", "pas_libre": true, "cout_par_case": 2,
-     "appliquer_case": false }` dans `sorts.json` (avec `"cout": 2` et l'`effet_court` ci-dessous) et dans la table
+     "max_cases": 6, "appliquer_case": false }` dans `sorts.json` (avec `"cout": 2` et l'`effet_court` ci-dessous) et dans la table
      de repli de `lib/glSpellEffects.js`. Le validateur accepte pour `move_delta` soit `choix[]` d'entiers (inchangé),
-     soit `pas_libre: true` avec `cout_par_case` entier supérieur ou égal à 1.
+     soit `pas_libre: true` avec `cout_par_case` entier supérieur ou égal à 1 et, s'il est donné, `max_cases` entier
+     de 0 à 20 (0 = sans plafond ; absent = 6).
   2. **Application.** Avec `pas_libre`, `delta` est un entier non nul. S'il dépasse le plafond
-     (`resolved.progression_max_cases`, quand il est supérieur à 0) : 400 `SPELL_PARAM_DELTA`, avec le plafond. En
+     (`max_cases` de l'effet, quand il est supérieur à 0) : 400 `SPELL_PARAM_DELTA`, avec le plafond. En
      arrière jusqu'au départ, en avant jusqu'au camp : au-delà, 409 `NO_PATH`, et rien n'est débité (on ne paie
      jamais une case non parcourue). Le reste ne change pas : case d'arrivée selon le réglage existant, évènement
      `spell_effect` avec `delta`.
   3. **Coût.** `resolveRequired` reçoit les paramètres du lancement : pour un effet `pas_libre`, le coût vaut
      `cout_par_case × |delta|`. Il est calculé **par le serveur** au moment de débiter, jamais lu depuis l'écran.
      Sans `delta` valide : refus avant tout débit. Le partage entre membres et la réserve ne changent pas.
-  4. **Plafond.** Nouveau réglage `gameplay.tenir_progression_max_cases` (entier de 0 à 20, défaut `6`, 0 = pas
-     d'autre plafond que la bourse), sur le gabarit de `tenir_relances_max_par_tour` (`glInteger`) ; défaut dans
-     `reglages-defaut.json` (`"progression_max_cases": 6`) ; libellé dans `GLTenirSettings.jsx`.
-  5. **Ce que l'écran reçoit.** Dans la liste des sorts proposés (`lib/glSpellCast.js`, vers la l. 2146), `SL002`
-     porte `coutParCase`, `deltaMin` et `deltaMax` : les bornes du chemin, du plafond et de ce que l'équipe peut
-     payer. Le sort n'est proposé que si l'équipe peut payer au moins une case.
+  4. **Plafond.** Il vit dans l'effet (`max_cases`, point 1) : **aucun réglage nouveau**. Il se change dans
+     Contenus → Sortilèges (éditeur de la PR #775) ou dans `sorts.json`.
+  5. **Ce que l'écran reçoit.** Dans la liste des sorts proposés (`lib/glSpellCast.js`, vers la l. 2146), la part
+     publique de l'effet de `SL002` porte `pas_libre`, `cout_par_case` et `max_cases`, et le sort porte `deltaMin`
+     et `deltaMax` : les bornes du chemin, du plafond et de ce que l'équipe peut payer. Le sort n'est proposé que si l'équipe peut payer au moins une case.
   6. **Écran** (`GLSpellCastEffectParams.jsx`) : le sens (« Avancer » ou « Reculer »), puis le nombre de cases
      (boutons − et +, de 1 à la borne servie), puis la ligne de prix. Un nombre impossible n'est pas proposé :
-     absent, pas grisé. Cibles tactiles d'au moins 44 px. Les lignes 72 et 182 acceptent tout entier non nul dans
-     les bornes.
+     absent, pas grisé. Cibles tactiles d'au moins 44 px.
   7. **Journal** (`lib/glJournalPresentTenir.js`, l. 37 et 473) : le libellé dit le sens et le nombre.
   8. `olu-40` : nouveau texte. Le libellé du réglage existant est corrigé (il disait « ±1 case seulement »).
   9. **Ne change pas** : limite (1 par tour et par équipe), fenêtre (`apres_jet`), cible, exécution `auto`. Le bonus
@@ -327,8 +347,9 @@ Décision `DEC-100`. Un commit à part, après moteur-3.4.
   - journal : « le pion avance d'une case » · « le pion avance de {n} cases » · « le pion recule d'une case » ·
     « le pion recule de {n} cases »
   - `olu-40` : « Progression : en avant ou en arrière, vous choisissez le nombre de cases. Deux gemmes la case. »
-  - libellés des réglages (prof) : « Progression : nombre de cases au plus par lancement (0 = sans plafond) » ;
-    « Progression : appliquer la case d'arrivée (sinon, déplacement seul) »
+  - libellé du réglage existant (prof) : « Progression : appliquer la case d'arrivée (sinon, déplacement seul) »
+  - éditeur des sorts, modèle `move_delta` (prof) : « Prix d'une case (gemmes) » · « Cases au plus par lancement
+    (0 = sans plafond) »
 - **Tests** :
   - `tests/gl-progression-pas-libre.test.js` : +3 coûte 6 gemmes, −2 en coûte 4, partagées entre les membres ;
     `delta` nul, non entier ou au-dessus du plafond : 400 ; au-delà du camp ou avant le départ : 409, bourses
@@ -356,8 +377,9 @@ Décision `DEC-100`. Un commit à part, après moteur-3.4.
 
 Aucune. L'étiquette `mig-relance` de l'ancien plan est **sans objet** depuis le 29/11 (`DEC-099`) : Relance reste
 `officiel` et lié en base (six liens en prod au 24/11 : chapitres 1, 3, 4, 5, 6 et 7), et c'est le réglage qui le
-ferme. Les deux réglages nouveaux prennent leur défaut dans le code et dans `reglages-defaut.json` : aucune ligne à
-écrire en base.
+ferme. Le réglage nouveau (`tenir_relance`) prend son défaut dans le code et dans `reglages-defaut.json` ; le
+nouvel effet de Progression arrive par `sorts.json` : aucune ligne à écrire en base. La dernière migration de `main`
+est `392` depuis le 29/11.
 
 Aucune migration pour l'escalier : pas de rattrapage des parties en cours (décision du 24/11 après-midi).
 
@@ -398,8 +420,8 @@ Aucun fichier de `docs/prompts/gl-decisions/sources/` à lire : tous les textes 
 | `ESCALIER_SORTS` | `SL005` à la marche 4 | `SL005` à la marche 5 |
 | Montée à la clôture d'un tour | toujours | seulement si la dernière montée date de plus de 12 h |
 | `sortOuvert(resolved, 'SL005')` | suit l'escalier | `false` tant que `resolved.relance` ne vaut pas `true`, escalier ou non |
-| Réglages | — | `gameplay.tenir_relance` (défaut `false`), `gameplay.tenir_progression_max_cases` (défaut 6) |
-| `SL002` dans `sorts.json` | 1 gemme, `choix: [-1, 1]` | 2 gemmes par case, `pas_libre`, `cout_par_case: 2` |
+| Réglages | — | `gameplay.tenir_relance` (défaut `false`) |
+| `SL002` dans `sorts.json` | 1 gemme, `choix: [-1, 1]` | 2 gemmes par case, `pas_libre`, `cout_par_case: 2`, `max_cases: 6` |
 | Coût d'un lancement de `SL002` | `cout` | `cout_par_case × \|delta\|`, calculé par le serveur |
 | `SL002` dans la liste des sorts proposés | — | `coutParCase`, `deltaMin`, `deltaMax` |
 | `olu-40` | « Progression : une case, pas plus. Mais la bonne. » | texte de l'étape moteur-3.5 |
@@ -417,7 +439,7 @@ Aucun fichier de `docs/prompts/gl-decisions/sources/` à lire : tous les textes 
     « à 5, l'escalier est monté » ;
   - § 10 : **18 sorts ouverts par défaut, 19 avec Relance** ; Relance y reste, noté « éteint par défaut (réglage
     `tenir_relance`) », pas dans « Sortis du grimoire » ; ligne de Progression (l. 205) : 2 gemmes par case,
-    nombre de cases au choix, plafond du réglage ;
+    nombre de cases au choix, plafond de l'effet (`max_cases`) ;
   - § 3 : la règle « Relance rendue au souffle » et le bloc des jets en attente : « seulement quand
     Relance est allumé ».
 - Écris dans les règles (escalier) et dans `docs/reference/gl/guide-du-mj.md` (séance par séance, l. 253, 346, 495,
@@ -455,24 +477,18 @@ Aucun fichier de `docs/prompts/gl-decisions/sources/` à lire : tous les textes 
   pas 3 (la partie 16), les sorts et la Lumière se referment jusqu'à la marche 4 ; au pas 4, le Marché, Farce et
   Question se referment jusqu'à la marche 5. Les parties 16 et 17 sont des tests : crée une partie neuve pour la
   séance 1.
-- **La marche par jour et le jour de création.** L'ancien texte compte la création de la partie comme la « montée »
-  de la marche 1. Une partie créée **le matin même** de la séance 1 ne montera donc pas à la clôture du premier
-  tour (moins de 12 h) : la séance 2 se jouerait encore à la marche 1. Deux sorties : créer la partie la veille, ou
-  décider que seule une vraie montée compte (la création ne bride pas). La session code le texte tel quel et isole
-  ce calcul dans une fonction ; dis ce que tu préfères.
-- **Le mot « relance » reste à trois endroits** que ce lot ne touche pas :
-  - `src/gl/components/settings/GLTenirSettings.jsx`, l. 13 : « Question de case : juste → +1 case et on relance »
-    (faux après le lot moteur-4) ; l. 74 : « Relances de case par équipe et par tour (0 = sans limite) » (réglage
-    gardé au registre, sans effet après moteur-4) ;
-  - la péripétie `per-01` : « La ou le Gestionnaire relance de la main qui n'écrit pas. » (ici, c'est le dé de la
-    classe qu'on relance : texte décidé, gardé) ;
-  - le code : l'évènement `relance_bonus` et le réglage `tenir_relances_max_par_tour` gardent leur nom.
+- **La marche par jour et le jour de création.** La création de la partie compte comme la montée de la marche 1 :
+  une partie créée le matin même de la séance 1 ne monte pas à la clôture du premier tour (moins de 12 h). Deux
+  sorties : créer la partie la veille, ou décider que la création ne bride pas. La session code le texte tel quel et
+  isole ce calcul dans une fonction ; dis ce que tu préfères.
+- **Le mot « relance » reste à trois endroits** que ce lot ne touche pas : `GLTenirSettings.jsx` (l. 13 « … et on
+  relance », faux après le lot moteur-4 ; l. 74, réglage sans effet après moteur-4) ; la péripétie `per-01` (le dé
+  de la classe, texte décidé, gardé) ; l'évènement `relance_bonus` et le réglage `tenir_relances_max_par_tour`.
 - `olu-pf-marche` (nouveau texte, section 4).
-- **Relance** : éteint par la case « Sort Relance » (Réglages → Tenir), rallumable d'un clic, sans déploiement.
-  Allumé, il revient à la marche 5 au plateau 1 et tout de suite aux plateaux suivants, avec l'attente « Garder
-  ce jet ».
-- **Progression** : le plafond de 6 cases par lancement est un choix de Claude (réglage, 0 = sans plafond) ; les
-  textes de l'étape moteur-3.5 ; ce que dit le banc de la dépense de gemmes et des équipes sous le voile.
+- **Relance** : case « Sort Relance » (Réglages → Tenir), éteinte par défaut ; cochée, le sort revient (marche 5 au
+  plateau 1) avec l'attente « Garder ce jet ».
+- **Progression** : le plafond de 6 cases (champ `max_cases` de l'effet, Contenus → Sortilèges) est un choix de
+  Claude ; les textes de l'étape moteur-3.5 ; ce que dit le banc de la dépense de gemmes et du voile.
 - « Les équipes reçoivent les pages d'ouverture. » et « Le tour du {date} est resté ouvert. Le clore ? »
 
 **À faire après la vague**

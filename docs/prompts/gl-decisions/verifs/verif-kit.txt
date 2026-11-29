@@ -7,7 +7,7 @@
   (note) 3 étapes dans la fiche pour 1 au plan : étapes redécoupées
 
 == moteur-3
-  taille 38.8 Ko
+  taille 40.0 Ko
 
 == moteur-4
   taille 28.1 Ko

@@ -66,6 +66,29 @@ Sessions de lot lancées : 0 sur 24. Reprises lancées : 0 sur 8.
 | Heure | Lot | Commit | Banc | Remarque |
 | --- | --- | --- | --- | --- |
 
+## Prod au lancement
+
+(section 3, point 7 de `ORCHESTRATION.md` ; « connecteur absent » sinon)
+
+## Questions pour Oliv
+
+(section 10 de `ORCHESTRATION.md` : aucun repli sans réponse ; une réponse vaut pour les cas identiques)
+
+| Heure | Erreur (message exact) | Options lues | Recommandation | Réponse d'Oliv |
+| --- | --- | --- | --- | --- |
+
+## À poser en prod (depuis les rapports de lot)
+
+| Lot | Réglage ou donnée | Valeur | Raison | Fait le |
+| --- | --- | --- | --- | --- |
+
+## Écritures en prod
+
+(section 7 bis de `ORCHESTRATION.md`)
+
+| Heure | Outil et action | Avant | Après |
+| --- | --- | --- | --- |
+
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
 ### À relire

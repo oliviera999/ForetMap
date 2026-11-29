@@ -1,7 +1,9 @@
 # Chantier G&L « décisions » : ce qu'Oliv fait, et quand
 
-Le chantier tourne seul : un prompt, trois vagues, sans t'attendre. Rien de ce qui suit ne le bloque, sauf ce qui est
-marqué **nécessaire**.
+Le chantier tourne seul : un prompt, trois vagues. Tant que tout va bien, il ne te demande rien. **Devant une erreur,
+il ne fait aucun repli sans toi** : il lit ses options, continue ce qui ne dépend pas de ta réponse, puis te pose une
+question groupée (les options, sa recommandation), une fois par demi-heure au plus. Garde la session sous la main.
+Rien de ce qui suit ne le bloque, sauf ce qui est marqué **nécessaire**.
 
 ## Avant de lancer
 
@@ -10,7 +12,13 @@ marqué **nécessaire**.
 2. Les instructions du projet Claude disent encore « Gel jusqu'à deux séances jouées en classe : on corrige, on n'ajoute
    pas. » Les remplacer par : « Plus de gel depuis le 24/11 : le chantier « décisions » corrige, retire et ajoute ce que
    les décisions nommées demandent, rien d'autre. »
-3. Rien à faire en prod avant le lancement.
+3. Rien à faire en prod avant le lancement. Pour que la session finisse elle-même chaque déploiement (migrations,
+   catalogues, réglages nommés par les lots), le connecteur `foretmap` doit être dans la session Claude Code, et ta
+   boîte mail à portée : une synchronisation de catalogue peut demander un code à six chiffres, qu'elle te
+   demandera. Sans connecteur, les vérifications d'après-vague ci-dessous te reviennent.
+4. Les pastilles rouges de GitHub sur les PR du chantier ne comptent pas. Ce qui compte : le commit
+   `chore(release)` après chaque vague. S'il ne vient pas (quota d'Actions vraiment dépassé), la vague est sur
+   `main` mais rien n'est déployé : la session te le dira et te proposera quoi faire.
 
 ## Si la session s'arrête
 
@@ -20,7 +28,8 @@ laissé les messages à coller, un par lot, dans autant de sessions.
 
 ## Après la vague 1 (la séance jouable et juste)
 
-La vague 1 arrive sur `main` et se déploie. À ce moment :
+La vague 1 arrive sur `main` et se déploie. **Si le connecteur était dans la session, elle a déjà fait les points 1
+à 3** et l'a écrit dans `ETAT.md` (« Écritures en prod ») : tu relis. Sinon, à ce moment :
 
 1. Vérifier la version servie (`foretmap_health` par le connecteur) : elle doit être celle que `ETAT.md` note pour la
    vague 1. Si elle ne bouge pas en vingt minutes, GitHub Actions n'a pas publié : le dire à Claude.
@@ -39,10 +48,12 @@ La vague 1 arrive sur `main` et se déploie. À ce moment :
    branche d'intégration : sur GitHub, choisir la branche `claude/gl-decisions-integration`, puis
    `docs/prompts/gl-decisions/ETAT.md`.
 
-**Deux réglages nouveaux** (Réglages → Tenir), posés par le lot `moteur-3` : « Sort Relance », éteint par défaut,
-à cocher le jour où tu veux le retrouver (rien à déployer) ; « Progression : nombre de cases au plus par
-lancement », à 6 par défaut (0 = sans plafond). Le plafond de 6 est un choix de Claude : change-le si le banc ou la
-classe te le disent.
+**Relance et Progression.** Le lot `moteur-3` pose un réglage (Réglages → Tenir) : « Sort Relance », éteint par
+défaut, à cocher le jour où tu veux le retrouver (rien à déployer). Progression se règle comme tout sort depuis le
+29/11, dans Contenus → Sortilèges : le prix d'une case (2 gemmes) et le nombre de cases au plus par lancement (6 ;
+0 = sans plafond) sont dans son effet. Le plafond de 6 est un choix de Claude : change-le si le banc ou la classe te
+le disent. D'ici là, tu peux déjà éteindre Relance toi-même : Contenus → Sortilèges → Relance → activation
+« proposé » (un clic, réversible ; le sort ainsi réglé n'est plus réécrit par la synchronisation).
 
 Tu peux jouer en classe après la vague 1. La vague 2 continue pendant ce temps ; elle n'arrive pas sur `main` un jeudi
 entre 8 h et 15 h.
