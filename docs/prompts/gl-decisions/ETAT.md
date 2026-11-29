@@ -123,6 +123,7 @@ Pièges constatés : un arbre de travail n'a pas de `.env` (lancer par `node -r 
 | 29/11 21 h 10 | `ecrans-5` | `1a946984f` | fumée vert (15/15, attendus manqués = départ) | aucune migration, aucun fichier serveur ; musique sur la projection seule après « Activer le son » (clé locale `gl_projection_son_active`), atténuée à × 0,4 pendant une question ; `GLZoneMusicMuteButton` supprimé ; e2e `gl-tenir-projection` adapté ; `check:bundle` 509,9 ; `ecrans-6` lancé |
 | 29/11 21 h 52 | `ecrans-6` | `67cb14c67` | fumée vert (`ensemble-unifie` 10/10, `multi-appareils` 5/5 ; « corbeau » du corpus de Sélène, alerte hors chantier connue) | aucune migration ; 6.2 dans `GLTourContext.jsx` (`paused`), `useGuidedTour` inchangé ; test `gl-mots-du-voyage` avec liste blanche commentée ; incident local : une passe de `test:content` sur la base partagée `foretmap_test` (sans effet en prod) ; `check:bundle` 509,9 ; `contenu-5` lancé |
 | 29/11 22 h 41 | `contenu-5` | `fa07e2748` | fumée vert (`ensemble-unifie` 10/10, `multi-appareils` 5/5 ; attendus manqués connus) | migration 399 (`mig-pages-servies`, au-dessus de 398), empreinte = 399 ; prod lue : `rules` porte « ## Le Seuil » et « Le Seuil est ton espace à toi » (le bloc D s'appliquera ; le bloc A non, prod déjà réécrite) ; `gl-lexique-lore` rejoué à la main sur la prod (SQL) : aucun écart (LR0015, portée 4, visages du monde 4 seulement) ; hors liste : une ligne dans `AppGL.jsx` et `GLBiodiversityView.jsx` (`isStaff`) ; `contenu-6` et vérificateur 8 lancés |
+| 29/11 23 h 03 | vérificateur 8 | `739d3d6` | vert | `npm test` : 4 rouges connus (3 `remote-media`, « Polices locales ») ; `test:ui` 7 052, `test:content` 0 échec (399 passe), build OK, miroirs à jour ; banc `ensemble-unifie` 10/10, `multi-appareils` 5/5 sans violation (interblocages InnoDB rejoués) ; attendus manqués connus |
 
 ## Prod au lancement
 
@@ -250,6 +251,8 @@ cases au nouveau texte, 0 à l'ancien. Aucune autre écriture : rien d'autre dan
   la fourmilière » de la taïga tombe sous la toundra dans le texte du chapitre (donnée, hors lot).
 
 ### À faire entre deux vagues
+
+- `contenu-5` : rien à poser (399 au démarrage : renomme « ## Le Seuil » en « ## Mon sac » dans `rules`) ; vérifier qu'aucun catalogue n'est en écart ; relire « Les règles du jeu » ; vitrine `?demo=parents` en navigation privée (« La nature » montre les Tropiques africains, aucun message d'administration) ; compte de démonstration au plateau 1 : le lexique ne nomme aucun visage ; ne plus réimporter le lexique depuis le tableur.
 
 - `ecrans-5` : rien à poser ; sur la projection, « Activer le son » une fois par poste, vérifier la musique de chaque biome et l'atténuation pendant une question.
 
