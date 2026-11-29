@@ -25,7 +25,7 @@ export const TENIR_OLU_FALLBACK = Object.freeze({
  */
 export const OLU_LIGNE_COMPTES = Object.freeze({
   id: 'olu-pf-comptes',
-  texte: 'Le Marché et le Seuil s’ouvrent depuis le compte de chacun.',
+  texte: 'Le Marché et « Mon sac » s’ouvrent depuis le compte de chacun.',
   expression: 'explique',
 });
 

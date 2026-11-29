@@ -352,7 +352,7 @@ export function GLSeuilView({ onNavigateTab, modules }) {
   if (loading && !data) {
     return (
       <div className="gl-seuil" role="status" aria-busy="true">
-        <p className="gl-seuil__loading">Le Seuil s’ouvre…</p>
+        <p className="gl-seuil__loading">Ton sac s’ouvre…</p>
       </div>
     );
   }
@@ -362,7 +362,7 @@ export function GLSeuilView({ onNavigateTab, modules }) {
       <div className="gl-seuil">
         <p className="gl-seuil__notice" role={errorStatus === 403 ? 'status' : 'alert'}>
           {errorStatus === 403
-            ? 'Le Seuil est l’accueil des joueurs : il montre le niveau et l’expédition d’un élève.'
+            ? 'Mon sac est l’espace personnel de l’élève : il montre son niveau et son expédition.'
             : error}
         </p>
       </div>
@@ -380,7 +380,7 @@ export function GLSeuilView({ onNavigateTab, modules }) {
     <div className="gl-seuil fade-in">
       <header className="gl-seuil__header">
         <div>
-          <h2>Le Seuil</h2>
+          <h2>Mon sac</h2>
           <p>Ton voyage avance à ton rythme, même entre deux séances.</p>
         </div>
         {soundsAllowed ? (

@@ -173,7 +173,9 @@ describe('GLSeuilView', () => {
     err.status = 403;
     apiGL.mockRejectedValueOnce(err);
     render(<GLSeuilView modules={allModules} onNavigateTab={() => {}} />);
-    expect(await screen.findByText(/Le Seuil est l’accueil des joueurs/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/Mon sac est l’espace personnel de l’élève/),
+    ).toBeInTheDocument();
   });
 });
 

@@ -160,7 +160,7 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
   // — Le Seuil (accueil joueur) ———————————————————————————————————————————
 
   seuil: {
-    title: 'Le Seuil',
+    title: 'Mon sac',
     steps: [
       {
         key: 'intro',

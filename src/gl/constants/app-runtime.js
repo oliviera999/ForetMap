@@ -7,7 +7,7 @@ export const GL_MOBILE_PRIMARY_TAB_IDS = ['seuil', 'maps', 'nature'];
  * « Le Seuil » : accueil du joueur — niveau du voyageur, expédition en cours, grimoire
  * personnel (module `voyageurEnabled`, `routes/gl/voyageur.js`).
  */
-export const GL_SEUIL_TAB = { id: 'seuil', label: 'Le Seuil', icon: '🌗' };
+export const GL_SEUIL_TAB = { id: 'seuil', label: 'Mon sac', icon: '🌗' };
 
 /** Sous-onglets regroupés dans « La nature ». */
 export const GL_NATURE_SUB_TABS = [

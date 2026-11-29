@@ -46,6 +46,9 @@ const MOTS_REFUSES = [
   { re: /ma[iî]tre du jeu/iu, conseil: '« le prof »' },
   { re: /feuillet/iu, conseil: '« page »' },
   { re: /statistique/iu, conseil: '« Ma bourse et mes progrès »' },
+  // « Mon sac » (Oliv, 24/11, 14 h 16) : le nom d'écran « le Seuil » ne se lit plus. Le récit
+  // garde le nom commun, en minuscule (« j'ai traversé le seuil »).
+  { re: /\bSeuil\b/u, conseil: '« Mon sac » (nom d’écran) ou « ton sac » dans une phrase' },
 ];
 
 /**
@@ -88,6 +91,7 @@ const REGISTRE_ELEVE = [
   'src/gl/components/GLProfileModal.jsx',
   'src/gl/utils/glTenirMoment.js',
   'src/gl/utils/glJournalImportMeta.js',
+  'src/gl/utils/glPlayerJournalEmbed.js',
   'src/gl/hooks/useGLVoyageur.js',
   'src/gl/constants/tenirTextes.js',
   'src/gl/constants/glRewardsOlu.js',
@@ -296,16 +300,23 @@ const LISTE_BLANCHE = [
     'Seuls ces joueurs peuvent alimenter',
     'à réécrire : ce sont les élèves d’un peuple, pas une équipe (proposition au rapport)',
   ],
-  // — Étapes suivantes du lot (retirées par elles) ————————————————————————————
+  // — Récit : le nom commun garde sa place ————————————————————————————————————
   [
-    'src/gl/components/GLSeuilView.jsx',
-    'Le Seuil est l’accueil des joueurs',
-    'réécrite à l’étape ecrans-6.4',
+    'src/gl/utils/glPlayerJournalEmbed.js',
+    'ex. Seuil',
+    'exemple de recherche d’un chapitre ou d’une scène du récit (nom commun) : à relire par Oliv',
   ],
 ];
 
 /** Exceptions des catalogues : [fichier, chemin du champ, raison]. */
 const LISTE_BLANCHE_CATALOGUES = [
+  // En attente du lot contenu-5 : il retire l'exception en posant le texte du repli
+  // (`OLU_LIGNE_COMPTES`, « Le Marché et « Mon sac » s'ouvrent depuis le compte de chacun. »).
+  [
+    'olu-lignes.json',
+    'olu-pf-comptes',
+    'en attente du lot contenu-5 (« Mon sac » dans les catalogues)',
+  ],
   ['olu-lignes.json', 'olu-14', '« sonder le plateau » : catalogue hors du lot, à relire par Oliv'],
   [
     'questions-lecture.json',
@@ -490,6 +501,8 @@ test('l’extracteur garde les chaînes affichées et laisse le code', () => {
   assert.ok(!vues.includes('feuillet'));
   assert.ok(!vues.includes('Joueur'));
   assert.equal(motRefuse('Le chemin, le paysage, la caravane, Mon sac.'), null);
+  assert.equal(motRefuse('J’ai traversé le seuil sans y prendre de forme.'), null);
+  assert.equal(motRefuse('Ouvre le Seuil.').mot, 'Seuil');
 });
 
 test('registre élève : aucun mot hors du voyage dans une chaîne affichée', () => {
@@ -588,5 +601,7 @@ test('les onglets d’un élève portent les noms du voyage', async () => {
     );
   }
   assert.equal(runtime.GL_SEUIL_TAB.id, 'seuil');
+  assert.equal(runtime.GL_SEUIL_TAB.label, 'Mon sac');
+  assert.equal(runtime.GL_PLAYER_TABS[0].label, 'Mon sac');
   assert.equal(runtime.GL_ADVENTURE_TAB.icon, '📜');
 });

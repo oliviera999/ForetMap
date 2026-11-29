@@ -310,7 +310,7 @@ export function GLMarketComptoirPanel({ place }) {
       <h3>Comptoir des parures</h3>
       <p className="gl-hint">
         Une parure achetée est à toi toute l’année : elle se pose sur la mascotte de ton équipe, et
-        tu la retrouves dans ta garde-robe, au Seuil. Aucun effet de jeu.
+        tu la retrouves dans ta garde-robe, dans ton sac. Aucun effet de jeu.
       </p>
       {place.parures.portees.length ? (
         <p className="gl-market-parures-portees">

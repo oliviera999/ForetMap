@@ -155,7 +155,7 @@ describe('GLTeamSessionView — tablette d’équipe', () => {
     expect(screen.queryByTestId('gl-team-session-comptes')).toBeNull();
     await waitFor(() =>
       expect(screen.getByTestId('gl-olu-bulle')).toHaveTextContent(
-        'Le Marché et le Seuil s’ouvrent depuis le compte de chacun.',
+        'Le Marché et « Mon sac » s’ouvrent depuis le compte de chacun.',
       ),
     );
     fireEvent.click(screen.getByTestId('gl-tenir-tiroir-bouton'));
@@ -215,7 +215,7 @@ describe('GLTeamSessionView — tablette d’équipe', () => {
       expect(screen.queryByTestId('gl-team-session-comptes')).toBeNull();
       await waitFor(() =>
         expect(screen.getByTestId('gl-olu-bulle')).toHaveTextContent(
-          'Le Marché et le Seuil s’ouvrent depuis le compte de chacun.',
+          'Le Marché et « Mon sac » s’ouvrent depuis le compte de chacun.',
         ),
       );
       const plateau = within(screen.getByTestId('gl-tenir-plateau')).getByTestId('plateau');

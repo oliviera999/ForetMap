@@ -27,7 +27,7 @@ export function useGLVoyageur({ enabled = true } = {}) {
       setData(payload);
       return payload;
     } catch (err) {
-      setError(err?.message || 'Impossible de charger le Seuil.');
+      setError(err?.message || 'Ton sac ne s’ouvre pas pour l’instant.');
       setErrorStatus(err?.status ?? null);
       return null;
     } finally {

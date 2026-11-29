@@ -56,7 +56,7 @@ test.describe('GL responsive & accessibilité', () => {
     // Barre épinglée : Le Seuil, Cartes, La nature (GL_MOBILE_PRIMARY_TAB_IDS) ; le reste
     // (dont « Le monde G&L ») passe dans « Plus ».
     await expect(page.locator('.gl-bottom-nav')).toBeVisible();
-    await expect(page.getByRole('tab', { name: 'Le Seuil' })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Mon sac' })).toBeVisible();
     await expect(page.getByRole('tab', { name: 'Le chemin' })).toBeVisible();
     await expect(page.getByRole('tab', { name: 'La nature' })).toBeVisible();
     await expect(page.getByRole('button', { name: /Plus d'onglets/ })).toBeVisible();

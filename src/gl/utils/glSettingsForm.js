@@ -249,13 +249,13 @@ export const MODULE_TOGGLES = [
   },
   {
     key: 'modules.voyageur_enabled',
-    label: 'Le Seuil (niveau du voyageur)',
+    label: 'Mon sac (l’espace personnel de l’élève)',
     hint: 'Onglet d’accueil des joueurs : niveau à deux regards (proche / loin), expédition en cours et grimoire personnel (sortilèges lançables hors séance). Éteint, les joueurs arrivent sur Le chemin.',
   },
   {
     key: 'modules.voyageur_sounds_enabled',
     label: 'Sons du voyageur',
-    hint: 'Petits sons synthétisés (« +1 », niveau atteint, sortilèges, gestes de mascotte), à volume bas. Chaque élève peut aussi les couper depuis le Seuil. Éteindre ici les coupe pour toute la plateforme (utile en classe).',
+    hint: 'Petits sons synthétisés (« +1 », niveau atteint, sortilèges, gestes de mascotte), à volume bas. Chaque élève peut aussi les couper depuis Mon sac. Éteindre ici les coupe pour toute la plateforme (utile en classe).',
   },
   {
     key: 'modules.rewards_enabled',

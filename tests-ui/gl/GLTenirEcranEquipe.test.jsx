@@ -1109,8 +1109,8 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     });
   });
 
-  describe('Olu, sur la tablette : « Le Marché et le Seuil s’ouvrent depuis le compte de chacun. »', () => {
-    const LIGNE = 'Le Marché et le Seuil s’ouvrent depuis le compte de chacun.';
+  describe('Olu, sur la tablette : « Le Marché et « Mon sac » s’ouvrent depuis le compte de chacun. »', () => {
+    const LIGNE = 'Le Marché et « Mon sac » s’ouvrent depuis le compte de chacun.';
 
     test('dite une fois par la tablette, tour ouvert ; pas redite ensuite', async () => {
       const { unmount } = render(ecran({ tablette: true }));
