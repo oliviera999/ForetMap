@@ -115,19 +115,23 @@ router.put(
         .json({ error: 'Mouture « Tenir à deux » désactivée', code: 'TENIR_DISABLED' });
     }
     const rawProfil = req.body?.profil;
-    // `profil: null` explicite = retour aux règles classiques (`tenir_profil` remis à NULL) ;
-    // absent = profil inchangé (ou `complet` si la partie n'en avait pas).
-    let profil;
-    if (rawProfil === null) profil = null;
-    else if (rawProfil === undefined) profil = game.tenir_profil || 'complet';
-    else profil = String(rawProfil).trim().toLowerCase();
-    if (profil !== null && !TENIR_PROFILS.includes(profil)) {
-      return res.status(400).json({ error: 'Profil invalide (complet, court, ou null)' });
+    // « Tenir à deux » est le seul jeu de G&L (décision 16, 23/11) : `profil: null` (l'ancien
+    // retour aux règles classiques) est refusé, la partie garde son profil. Absent = profil
+    // inchangé (ou `complet` si la partie n'en avait pas).
+    const profil =
+      rawProfil === undefined
+        ? game.tenir_profil || 'complet'
+        : String(rawProfil ?? '')
+            .trim()
+            .toLowerCase();
+    if (!TENIR_PROFILS.includes(profil)) {
+      return res.status(400).json({ error: 'Profil invalide (complet ou court)' });
     }
     const checked = validateOverrides(req.body?.overrides);
     if (checked.error) return res.status(400).json({ error: checked.error });
     // L'escalier du chapitre 1 (M8) se coupe ou se remet ici ; son pas ne se choisit pas (il
-    // avance à la clôture d'un tour ou par « Ouvrir la suite », et ne recule jamais).
+    // avance à la clôture d'un tour — une marche par jour — ou par « Ouvrir la suite », et ne
+    // recule jamais).
     // Les surcharges se relisent et se réécrivent sous le verrou de la partie : sans lui, un
     // tour clos entre la lecture et l'écriture voyait son pas d'escalier remplacé par l'ancien.
     let resolved = null;
@@ -142,7 +146,7 @@ router.put(
           ? null
           : escalier.surchargesDuProf(checked.value, {
               actuelles: parseOverrides(enBase),
-              toursClos: await escalier.toursClos(tx, gameId),
+              seance: await escalier.seanceParJoursTx(tx, gameId),
             });
       const nextGame = {
         ...game,
@@ -335,8 +339,13 @@ router.get(
     if (!(await canAccessGlGame(req.glAuth, gameId))) {
       return res.status(403).json({ error: 'Accès partie refusé' });
     }
-    const lignes = await loadOluLignes();
-    const { EVENT_MOMENTS } = require('../../../lib/glTenirOlu');
+    const { EVENT_MOMENTS, lignesServies } = require('../../../lib/glTenirOlu');
+    // Une ligne qui nomme un sort fermé pour cette partie (Relance éteint) ne sort pas.
+    const game = await loadGame(gameId);
+    const settings = await getGameplaySettings();
+    const resolved =
+      game && isTenirGame(settings, game) ? resolveTenirSettings(settings, game) : null;
+    const lignes = lignesServies(await loadOluLignes(), resolved);
     res.set('Cache-Control', 'private, max-age=300');
     return res.json({ lignes, moments: EVENT_MOMENTS });
   }),

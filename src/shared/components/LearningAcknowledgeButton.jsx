@@ -13,6 +13,10 @@ import {
   isCooldownLocked,
   buildCooldownLockMessage,
   buildSessionPausedMessage,
+  buildGlAckWarning,
+  buildGlLockedPageMessage,
+  cooldownDeadline,
+  GATING_VOICE_GL,
 } from '../utils/learningGatingChallengeClient.js';
 import { oluAcknowledgeAside, oluAsideKindForResource } from '../utils/oluLearningVoice.js';
 
@@ -108,8 +112,20 @@ export function LearningAcknowledgeButton({
    * la lecture est alors gardée sur l'appareil).
    */
   confirmWhenChallengeUnavailable = null,
+  /**
+   * Voix des textes du conditionnement : `'gl'` (Gnomes & Licornes) dit le délai en clair sous
+   * le bouton et après une erreur, et remplace le bouton par l'heure de réessai pendant le
+   * délai. Par défaut, celle des `gatingHandlers` (G&L la porte) ; ForêtMap n'en a pas.
+   */
+  voix = null,
 }) {
+  const voice = voix ?? gatingHandlers?.voix ?? null;
+  const glVoice = voice === GATING_VOICE_GL;
   const [modalOpen, setModalOpen] = useState(false);
+  // G&L : échéance du délai connue de cet écran (verrou vu dans la fenêtre), et horloge qui
+  // fait revenir le bouton seul à l'échéance, sans rechargement.
+  const [localLock, setLocalLock] = useState(null);
+  const [nowMs, setNowMs] = useState(() => Date.now());
   const [flowPhase, setFlowPhase] = useState('loading');
   const [pendingQuestions, setPendingQuestions] = useState([]);
   const [questionIndex, setQuestionIndex] = useState(0);
@@ -120,6 +136,24 @@ export function LearningAcknowledgeButton({
   const [error, setError] = useState('');
 
   const busy = saving;
+
+  const summaryLock =
+    glVoice && gatingSummary?.locked ? cooldownDeadline(gatingSummary, nowMs) : null;
+  const localDeadline = glVoice && localLock ? cooldownDeadline(localLock, nowMs) : null;
+  const lockDeadlineMs = Math.max(summaryLock?.getTime() || 0, localDeadline?.getTime() || 0);
+  const pageLocked = glVoice && lockDeadlineMs > nowMs;
+
+  useEffect(() => {
+    if (!pageLocked) return undefined;
+    const delay = Math.max(0, lockDeadlineMs - Date.now()) + 250;
+    const timer = setTimeout(() => {
+      setNowMs(Date.now());
+      setLocalLock(null);
+      // Les annonces (résumé du contrôle) se rechargent : le bouton revient.
+      notifyLearningGatingChanged({ ...(gatingResource || {}), kind: 'unlocked' });
+    }, delay);
+    return () => clearTimeout(timer);
+  }, [pageLocked, lockDeadlineMs, gatingResource]);
 
   const resetModal = useCallback(() => {
     setChecked(false);
@@ -160,6 +194,7 @@ export function LearningAcknowledgeButton({
       setChallenge(challenge || null);
       if (challenge?.required && isCooldownLocked(challenge.cooldown)) {
         setCooldown(challenge.cooldown);
+        setLocalLock(challenge.cooldown);
         setFlowPhase('locked');
         return;
       }
@@ -194,6 +229,7 @@ export function LearningAcknowledgeButton({
     async (body) => {
       if (body?.cooldown && isCooldownLocked(body.cooldown)) {
         setCooldown(body.cooldown);
+        setLocalLock(body.cooldown);
         setFlowPhase('locked');
         return;
       }
@@ -317,6 +353,17 @@ export function LearningAcknowledgeButton({
     if (!busy) setModalOpen(false);
   }, [busy]);
 
+  /** G&L : une mauvaise réponse a posé le délai — la page le dira à la place du bouton. */
+  const handleCooldownLocked = useCallback(
+    (lock) => {
+      if (!glVoice || !lock) return;
+      setLocalLock(lock);
+      setNowMs(Date.now());
+      notifyLearningGatingChanged({ ...(gatingResource || {}), kind: 'answered' });
+    },
+    [glVoice, gatingResource],
+  );
+
   if (disabled) return null;
 
   if (isDone) {
@@ -324,6 +371,15 @@ export function LearningAcknowledgeButton({
       <span className={doneClassName} title={titleDone}>
         {labelDone}
       </span>
+    );
+  }
+
+  // G&L, pendant le délai : le bouton est absent (pas grisé), remplacé par l'heure de réessai.
+  if (pageLocked && !modalOpen) {
+    return (
+      <p className="learning-gating-locked-line" role="status" data-testid="learning-gating-locked">
+        {buildGlLockedPageMessage({ locked_until: new Date(lockDeadlineMs).toISOString() })}
+      </p>
     );
   }
 
@@ -348,7 +404,7 @@ export function LearningAcknowledgeButton({
   const { announceBadge, announceTitle } = buildButtonAnnounce(gatingSummary, itemTitle);
 
   const currentQuestion = pendingQuestions[questionIndex] || null;
-  const gatingRules = buildGatingRules(challenge);
+  const gatingRules = buildGatingRules(challenge, { voix: voice });
   // Bonnes réponses encore attendues AVANT cette série : la série peut n'en couvrir
   // qu'une partie (plafond « questions posées d'affilée »).
   const pendingTotal = Math.max(pendingQuestions.length, Number(challenge?.pending_count) || 0);
@@ -358,7 +414,28 @@ export function LearningAcknowledgeButton({
     itemTitle,
     challenge || cooldown,
     String(gatingResource?.resourceRef ?? itemTitle ?? ''),
+    { voix: voice },
   );
+
+  // G&L : l'avertissement se lit sous le bouton, en texte visible (pas en infobulle).
+  const glWarning =
+    glVoice &&
+    gatingSummary &&
+    gatingSummary.required &&
+    !gatingSummary.satisfied &&
+    !gatingSummary.locked &&
+    Number(gatingSummary.ask_count) > 0
+      ? buildGlAckWarning({
+          resourceType: gatingResource?.resourceType || '',
+          hours: Number(gatingSummary.retry_hours) || 0,
+          tolerance: Math.max(
+            0,
+            (Number(gatingSummary.allowed_wrong_attempts) || 0) -
+              (Number(gatingSummary.wrong_attempts) || 0),
+          ),
+          ask: Number(gatingSummary.ask_count) || 1,
+        })
+      : '';
 
   return (
     <>
@@ -382,6 +459,11 @@ export function LearningAcknowledgeButton({
         )}
       </button>
       {announceTitle ? <span className="sr-only">{announceTitle}</span> : null}
+      {glWarning ? (
+        <p className="learning-gating-warning" data-testid="learning-gating-warning">
+          {glWarning}
+        </p>
+      ) : null}
       {modalOpen ? (
         <Shell
           open={modalOpen}
@@ -428,9 +510,9 @@ export function LearningAcknowledgeButton({
 
           {flowPhase === 'locked' ? (
             <>
-              <h3 id="learning-ack-title">Réessaie plus tard</h3>
+              <h3 id="learning-ack-title">{glVoice ? 'Pas encore' : 'Réessaie plus tard'}</h3>
               <p className="tuto-read-ack-intro learning-gating-quiz__cooldown" role="alert">
-                {buildCooldownLockMessage(cooldown, itemTitle)}
+                {buildCooldownLockMessage(cooldown, itemTitle, { voix: voice })}
               </p>
               <div className="tuto-read-ack-actions">
                 <button
@@ -499,6 +581,8 @@ export function LearningAcknowledgeButton({
                 primaryBtnClassName={primaryBtnClassName}
                 ghostBtnClassName={ghostBtnClassName}
                 choiceAid={choiceAid}
+                voix={voice}
+                onCooldownLocked={handleCooldownLocked}
               />
             </>
           ) : null}

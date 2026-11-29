@@ -15,6 +15,7 @@ const request = require('supertest');
 const { app } = require('../server');
 const db = require('../database');
 const {
+  RELANCE_ALLUMEE,
   createTenirGame,
   setPlayerBourses,
   readPlayerBourses,
@@ -71,7 +72,7 @@ async function tourSuivant(c = ctx) {
 
 before(async () => {
   await db.initSchema();
-  ctx = await createTenirGame({ stamp: Date.now() });
+  ctx = await createTenirGame({ settings: RELANCE_ALLUMEE, stamp: Date.now() });
   await importExempleChasse(db, { game: ctx.game });
   for (const p of ctx.players) await setPlayerBourses(p.id, 6, 6);
   await ouvrirTourEnJeu(request, app, ctx);
@@ -345,7 +346,7 @@ test('« Nommer » sans objet : la page est réparée entre-temps, la ligne se r
 });
 
 test('au tableau, rien ne change : le jet d’une autre équipe applique d’office l’arrivée en suspens', async () => {
-  const tab = await createTenirGame({ stamp: Date.now() + 11 });
+  const tab = await createTenirGame({ settings: RELANCE_ALLUMEE, stamp: Date.now() + 11 });
   await db.execute(
     "UPDATE gl_games SET tenir_surface = 'tableau', tenir_overrides_json = NULL WHERE id = ?",
     [tab.game.id],

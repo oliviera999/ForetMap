@@ -10,12 +10,15 @@
  * - une question de taxonomie CRÉÉE par l'import passe à `usage_tenir = 0` ;
  * - une question existante garde le réglage du prof (l'import ne le touche pas) ;
  * - les autres questions créées restent posées en partie.
+ * Décisions 14 (19/11) et 34 (24/11) : les cinq questions remplacées par les zones (migration
+ * 365) et dix questions de case qui se lisent sur le plateau restent hors tirage sur une base
+ * neuve — même règle (création seulement), compteur `usage_tenir_remplacees`.
  */
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { isQuestionTaxonomie } = require('../lib/glUsageTenir');
-const { applyQcmImport } = require('../lib/glQcmImport');
+const { applyQcmImport, QUESTIONS_REMPLACEES_PAR_ZONES } = require('../lib/glQcmImport');
 
 test('isQuestionTaxonomie : même critère que la migration 345 (accents et casse ignorés)', () => {
   assert.equal(isQuestionTaxonomie('À quelle famille appartient le chêne vert ?'), true);
@@ -96,4 +99,75 @@ test('import à blanc (dryRun) : aucune écriture', async () => {
     },
   );
   assert.equal(writes.length, 0);
+});
+
+const CINQ_ZONES = ['QCM0213', 'QCM0612', 'QCM0618', 'QCM0605', 'QCM0451'];
+const DIX_PLATEAU = [
+  'QCM0092',
+  'QCM0278',
+  'QCM0272',
+  'QCM0663',
+  'QCM0431',
+  'QCM0439',
+  'QCM0192',
+  'QCM0611',
+  'QCM0619',
+  'QCM0135',
+];
+const idDe = (code) => Number(code.replace('QCM', ''));
+
+test('liste d’import : les cinq questions de la migration 365 et les dix de la décision 34', () => {
+  assert.deepEqual(
+    [...QUESTIONS_REMPLACEES_PAR_ZONES].sort(),
+    [...CINQ_ZONES, ...DIX_PLATEAU].sort(),
+  );
+});
+
+test('base neuve : l’import laisse les quinze questions hors tirage et le dit dans son rapport', async () => {
+  const { deps, writes } = fakeDeps();
+  const codes = [...CINQ_ZONES, ...DIX_PLATEAU];
+  const report = await applyQcmImport(
+    deps,
+    [categorie],
+    [
+      ...codes.map((code) => question(idDe(code), `Que mange cet animal (${code}) ?`)),
+      question(900, 'Que mange le renard polaire en hiver ?'),
+    ],
+  );
+  assert.equal(report.totals.valid, 16, JSON.stringify(report));
+  const retraits = writes.filter((w) => /SET usage_tenir = 0/.test(w.sql));
+  assert.equal(retraits.length, 1, 'un seul UPDATE groupé');
+  assert.deepEqual([...retraits[0].params].sort(), [...codes].sort());
+  assert.equal(report.totals.usage_tenir_remplacees, 15);
+  assert.equal(report.totals.usage_tenir_retirees, 0);
+});
+
+test('question de la liste remise à 1 par le prof (déjà en base) : l’import ne la change pas', async () => {
+  const { deps, writes } = fakeDeps({ existing: ['QCM0213', 'QCM0092'] });
+  const report = await applyQcmImport(
+    deps,
+    [categorie],
+    [
+      question(213, 'Quel arbre pousse dans cette zone ?'),
+      question(92, 'Quel animal vit ici ?'),
+      question(612, 'Quelle plante pousse ici ?'),
+    ],
+  );
+  const retraits = writes.filter((w) => /SET usage_tenir = 0/.test(w.sql));
+  assert.equal(retraits.length, 1);
+  assert.deepEqual(retraits[0].params, ['QCM0612']);
+  assert.equal(report.totals.usage_tenir_remplacees, 1);
+});
+
+test('taxonomie et liste d’import : une question dans les deux n’est retirée qu’une fois', async () => {
+  const { deps, writes } = fakeDeps();
+  const report = await applyQcmImport(
+    deps,
+    [categorie],
+    [question(213, 'Quel est le nom scientifique du renard polaire ?')],
+  );
+  const retraits = writes.filter((w) => /SET usage_tenir = 0/.test(w.sql));
+  assert.deepEqual(retraits[0].params, ['QCM0213']);
+  assert.equal(report.totals.usage_tenir_retirees, 1);
+  assert.equal(report.totals.usage_tenir_remplacees, 1);
 });

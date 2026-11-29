@@ -1,8 +1,10 @@
 'use strict';
 
-// Fin du voyage : terminer une partie du **dernier plateau** remet d'elle-même la liasse du
-// copiste. Depuis la fusion des chapitres 4 et 5 (migration 316), l'année se joue en
+// Fin du voyage : terminer une partie du **dernier plateau** remet d'elle-même la liasse de
+// clôture. Depuis la fusion des chapitres 4 et 5 (migration 316), l'année se joue en
 // 4 plateaux : c'est le plateau 4 qui clôt le voyage (routes/gl/games/status.js).
+// Chantier « décisions », lot contenu-4 : la liasse ne porte plus aucune page du copiste, même
+// marquée `offert_cloture` (les notes du copiste ne se lisent que par leur propre route).
 require('./helpers/setup');
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
@@ -18,6 +20,7 @@ const {
 
 const stamp = Date.now();
 const CODE_CLOTURE = `fin-clo-${stamp}`.slice(0, 64);
+const CODE_COPISTE = `fin-cop-${stamp}`.slice(0, 64);
 let adminToken = '';
 let adminId = null;
 let classId = null;
@@ -49,11 +52,13 @@ async function endGameOnPlateau(plateau) {
     .post(`/api/gl/games/${game.id}/end`)
     .set('Authorization', `Bearer ${adminToken}`)
     .expect(200);
-  return queryOne(
-    `SELECT unlocked_via FROM gl_game_feuillet_states
-      WHERE game_id = ? AND team_id = ? AND feuillet_code = ?`,
-    [game.id, teams[0].id, CODE_CLOTURE],
-  );
+  const etat = (code) =>
+    queryOne(
+      `SELECT unlocked_via FROM gl_game_feuillet_states
+        WHERE game_id = ? AND team_id = ? AND feuillet_code = ?`,
+      [game.id, teams[0].id, code],
+    );
+  return { cloture: await etat(CODE_CLOTURE), copiste: await etat(CODE_COPISTE) };
 }
 
 before(async () => {
@@ -69,25 +74,36 @@ before(async () => {
   adminToken = tokens.adminToken;
   await execute(
     `INSERT INTO gl_lore_feuillets (feuillet_code, type, titre, statut, offert_cloture)
-     VALUES (?, 'copiste', 'Le mot suspendu', 'actif', 1)`,
+     VALUES (?, 'scene', 'Le mot suspendu', 'actif', 1)`,
     [CODE_CLOTURE],
+  );
+  await execute(
+    `INSERT INTO gl_lore_feuillets (feuillet_code, type, titre, statut, offert_cloture)
+     VALUES (?, 'copiste', 'Une note du copiste', 'actif', 1)`,
+    [CODE_COPISTE],
   );
 });
 
 after(async () => {
-  await execute('DELETE FROM gl_lore_feuillets WHERE feuillet_code = ?', [CODE_CLOTURE]);
+  await execute('DELETE FROM gl_lore_feuillets WHERE feuillet_code IN (?, ?)', [
+    CODE_CLOTURE,
+    CODE_COPISTE,
+  ]);
   for (const id of chapterIds) {
     await execute('DELETE FROM gl_games WHERE chapter_id = ?', [id]);
     await execute('DELETE FROM gl_chapters WHERE id = ?', [id]);
   }
 });
 
-test('terminer une partie du plateau 4 remet la liasse du copiste', async () => {
-  const state = await endGameOnPlateau(4);
-  assert.ok(state, 'la liasse de clôture doit être remise');
-  assert.strictEqual(state.unlocked_via, 'cloture');
+test('terminer une partie du plateau 4 remet la liasse de clôture, sans page du copiste', async () => {
+  const { cloture, copiste } = await endGameOnPlateau(4);
+  assert.ok(cloture, 'la liasse de clôture doit être remise');
+  assert.strictEqual(cloture.unlocked_via, 'cloture');
+  assert.strictEqual(copiste ?? null, null, 'une page du copiste ne part plus avec la liasse');
 });
 
 test('un plateau antérieur ne la remet pas (elle dévoilerait la fin)', async () => {
-  assert.strictEqual((await endGameOnPlateau(3)) ?? null, null);
+  const { cloture, copiste } = await endGameOnPlateau(3);
+  assert.strictEqual(cloture ?? null, null);
+  assert.strictEqual(copiste ?? null, null);
 });

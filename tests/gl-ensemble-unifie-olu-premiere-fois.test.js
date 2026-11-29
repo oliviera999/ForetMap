@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Ensemble unifié, PR 2, étape 2.2 (M8) — Olu « première fois » : 23 lignes dites une seule
+ * Ensemble unifié, PR 2, étape 2.2 (M8) — Olu « première fois » : 25 lignes dites une seule
  * fois par partie (ou par équipe quand la ligne porte `{equipe}`), à la première occurrence d'un
  * évènement. Le serveur désigne la ligne sur l'évènement (`payload.olu`) et s'en souvient
  * (`gl_game_olu_premieres`) ; dans l'escalier du chapitre 1, jamais avant la séance qui ouvre
@@ -53,7 +53,7 @@ const emettre = (eventType, payload = {}, teamId = null, gameId = ctx.game.id) =
 
 before(async () => {
   await db.initSchema();
-  // Le catalogue réel des lignes (les 24 « première fois » comprises).
+  // Le catalogue réel des lignes (les 25 « première fois » comprises).
   const rep = await IMPORTERS['olu-lignes'](db, CATALOGUE, {});
   assert.deepEqual(rep.errors, []);
   ctx = await createTenirGame({
@@ -61,10 +61,14 @@ before(async () => {
     overrides: { escalier: true, escalier_pas: 1 },
   });
   await importExempleChasse(db, { game: ctx.game });
+  // Une marche par jour : la partie est née la veille, la clôture du premier tour monte la 2.
+  await db.execute('UPDATE gl_games SET created_at = created_at - INTERVAL 13 HOUR WHERE id = ?', [
+    ctx.game.id,
+  ]);
 });
 
-test('catalogue : 24 lignes « première fois », une par clé, avec leur séance de l’escalier ; aucune ne gronde', () => {
-  assert.equal(PREMIERES.length, 24);
+test('catalogue : 25 lignes « première fois », une par clé, avec leur séance de l’escalier ; aucune ne gronde', () => {
+  assert.equal(PREMIERES.length, 25);
   assert.deepEqual(PREMIERES.map((l) => l.cle).sort(), [...olu.PREMIERE_FOIS_CLES].sort());
   for (const l of PREMIERES) {
     assert.equal(l.id, `olu-pf-${l.cle}`);
@@ -91,7 +95,19 @@ test('évènement → clés : ce qu’Olu dirait, dans l’ordre (pur)', () => {
     'avancer',
     'tenir',
   ]);
+  // Séance 3 (le voile, la page témoin) : rien de plus à l'ouverture — ils se disent à leur
+  // propre évènement.
+  assert.deepEqual(cles({ eventType: 'tour_ouvert', escalier: s(3), plateau: 1 }), [
+    'avancer',
+    'tenir',
+  ]);
   assert.deepEqual(cles({ eventType: 'tour_ouvert', escalier: s(4), plateau: 1 }), [
+    'avancer',
+    'tenir',
+    'sorts',
+    'lumiere',
+  ]);
+  assert.deepEqual(cles({ eventType: 'tour_ouvert', escalier: s(5), plateau: 1 }), [
     'avancer',
     'tenir',
     'sorts',
@@ -102,9 +118,16 @@ test('évènement → clés : ce qu’Olu dirait, dans l’ordre (pur)', () => {
   assert.deepEqual(
     cles({
       eventType: 'escalier_pas',
-      payload: { pas: 3, motif: 'prof', modules: ['voile', 'page_temoin', 'sorts', 'lumiere'] },
+      payload: { pas: 4, motif: 'prof', modules: ['sorts', 'lumiere'] },
     }),
     ['sorts', 'lumiere'],
+  );
+  assert.deepEqual(
+    cles({
+      eventType: 'escalier_pas',
+      payload: { pas: 3, motif: 'prof', modules: ['voile', 'page_temoin'] },
+    }),
+    [],
   );
   assert.deepEqual(
     cles({
@@ -130,7 +153,7 @@ test('évènement → clés : ce qu’Olu dirait, dans l’ordre (pur)', () => {
   assert.deepEqual(
     cles({
       eventType: 'tour_ouvert',
-      escalier: { pas: 4 },
+      escalier: { pas: 5 },
       reglages: { lumiere: false, marche: false },
     }),
     ['avancer', 'tenir', 'sorts'],
@@ -144,6 +167,11 @@ test('évènement → clés : ce qu’Olu dirait, dans l’ordre (pur)', () => {
     assert.deepEqual(cles({ eventType: 'fouille', payload: { verdict } }), ['chaud_froid']);
   }
   assert.deepEqual(cles({ eventType: 'fouille', payload: { verdict: 'zone' } }), []);
+  // La sonde d'une bonne réponse de case : sa propre ligne, quel que soit le verdict ; elle ne
+  // dit pas « chaud, tiède, froid » des fouilles à sa place.
+  for (const verdict of ['chaud', 'tiede', 'froid']) {
+    assert.deepEqual(cles({ eventType: 'chasse_sonde', payload: { verdict } }), ['sonde']);
+  }
   assert.deepEqual(cles({ eventType: 'peripetie' }), ['peripetie']);
   assert.deepEqual(cles({ eventType: 'defi_case_recu' }), ['defi_case']);
   assert.deepEqual(cles({ eventType: 'page_trouvee' }), ['tenir']);
@@ -167,15 +195,24 @@ test('évènement → clés : ce qu’Olu dirait, dans l’ordre (pur)', () => {
   assert.deepEqual(cles({ eventType: 'voile_avance', payload: {} }), ['voile']);
   assert.deepEqual(cles({ eventType: 'dice_roll' }), []);
   assert.deepEqual(cles({ eventType: null, payload: null }), []);
-  // Chaque clé a un déclencheur — sauf « la main », qui attend le lot « plusieurs appareils »,
-  // et « les comptes », que la tablette d'équipe dit elle-même (aucun évènement ne la désigne).
+  // La main (lot moteur-5, décision 4 du 19/11) : la première main gardée par un écran quand un
+  // autre écran de l'équipe est connecté (`main_prise`, `lib/glEquipeEtat.js`). Une fois par
+  // partie, sans nom d'équipe ; au tableau, aucun écran d'équipe ne joue : rien.
+  assert.deepEqual(cles({ eventType: 'main_prise', teamId: 7 }), ['main']);
+  assert.deepEqual(cles({ eventType: 'main_prise', surface: 'tablette' }), ['main']);
+  assert.deepEqual(cles({ eventType: 'main_prise', surface: 'hybride' }), ['main']);
+  assert.deepEqual(cles({ eventType: 'main_prise', surface: 'tableau' }), []);
+  assert.ok(olu.PREMIERE_FOIS_EVENT_TYPES.includes('main_prise'));
+  // Chaque clé a un déclencheur — sauf « les comptes », que la tablette d'équipe dit elle-même
+  // (aucun évènement ne la désigne).
   const declenchees = new Set(
     [
-      { eventType: 'tour_ouvert', plateau: 4, escalier: s(4) },
+      { eventType: 'tour_ouvert', plateau: 4, escalier: s(5) },
       { eventType: 'tour_phase', payload: { phase: 'jeu' } },
       { eventType: 'tour_clos' },
       { eventType: 'pas_encore', payload: { kind: 'case' } },
       { eventType: 'fouille', payload: { verdict: 'chaud' } },
+      { eventType: 'chasse_sonde', payload: { verdict: 'froid' } },
       { eventType: 'peripetie' },
       { eventType: 'defi_case_recu' },
       { eventType: 'olu_erreur' },
@@ -185,11 +222,12 @@ test('évènement → clés : ce qu’Olu dirait, dans l’ordre (pur)', () => {
       { eventType: 'un_de_joue', teamId: 1 },
       { eventType: 'seuil_clos' },
       { eventType: 'spell_effect', payload: { type: 'lettre' } },
+      { eventType: 'main_prise' },
     ].flatMap((e) => olu.clesPremiereFois(e).map((c) => c.cle)),
   );
   assert.deepEqual(
     olu.PREMIERE_FOIS_CLES.filter((c) => !declenchees.has(c)),
-    ['main', 'comptes'],
+    ['comptes'],
   );
 });
 
@@ -201,7 +239,7 @@ test('en partie : la ligne est portée par l’évènement, une seule fois ; l�
     'tour_phase:olu-pf-role',
   ]);
   // Séance 1 : une page trouvée ne fait pas encore parler de « tenir » (séance 2), un bilan
-  // Team Spirit pas encore de la jauge de Lumière (séance 3). Rien n'est mémorisé.
+  // Team Spirit pas encore de la jauge de Lumière (séance 4). Rien n'est mémorisé.
   const trouvee = await emettre('page_trouvee', { zoneKey: 'cz-p1-01' }, ctx.teams[0].id);
   assert.equal(trouvee.payload.olu, undefined);
   const bilan = await emettre('team_spirit', {
@@ -216,6 +254,20 @@ test('en partie : la ligne est portée par l’évènement, une seule fois ; l�
   assert.deepEqual(f1.payload.olu, [{ id: 'olu-pf-chaud_froid' }]);
   const f2 = await emettre('fouille', { verdict: 'chaud' }, ctx.teams[1].id);
   assert.equal(f2.payload.olu, undefined);
+  // La première sonde de la partie : « Je ne vois pas les pages, je sens leur chaleur… », dite
+  // une fois (séance 1 de l'escalier : la sonde suit la question de case et la chasse).
+  const s1 = await emettre(
+    'chasse_sonde',
+    { verdict: 'tiede', teamId: ctx.teams[0].id },
+    ctx.teams[0].id,
+  );
+  assert.deepEqual(s1.payload.olu, [{ id: 'olu-pf-sonde' }]);
+  const s2 = await emettre(
+    'chasse_sonde',
+    { verdict: 'chaud', teamId: ctx.teams[1].id },
+    ctx.teams[1].id,
+  );
+  assert.equal(s2.payload.olu, undefined, 'la ligne de la sonde ne se redit pas');
   // Clore le tour : « les défis de la Trame sont ouverts ». La marche montée ne dit rien encore.
   for (const phase of ['souffle', 'clos']) {
     const r = await request(app).post(api('/tenir/tour/phase')).set(prof()).send({ phase });
@@ -223,6 +275,7 @@ test('en partie : la ligne est portée par l’évènement, une seule fois ; l�
   }
   assert.deepEqual((await lignesDites()).slice(3), [
     'fouille:olu-pf-chaud_froid',
+    'chasse_sonde:olu-pf-sonde',
     'tour_clos:olu-pf-trame',
   ]);
 
@@ -322,7 +375,7 @@ test('GET /tenir/olu : les lignes « première fois » sont servies avec les aut
   const res = await request(app).get(api('/tenir/olu')).set(auth(ctx.players[0].token));
   assert.equal(res.status, 200, JSON.stringify(res.body).slice(0, 200));
   const premieres = res.body.lignes.filter((l) => l.moment === 'premiere_fois');
-  assert.equal(premieres.length, 24);
+  assert.equal(premieres.length, 25);
   assert.ok(premieres.every((l) => l.id.startsWith('olu-pf-') && l.texte));
   assert.ok(res.body.lignes.every((l) => l.correction === undefined));
 });

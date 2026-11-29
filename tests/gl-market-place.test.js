@@ -482,19 +482,19 @@ test('retrait → 403 MARCHE_RETRAIT sur toute route du Marché', async () => {
   await execute('UPDATE gl_game_retraits SET sortie_at = NOW() WHERE player_id = ?', [c.id]);
 });
 
-test('escalier du chapitre 1 : Marché fermé jusqu’à la séance 4 (403 MARCHE_FERME), puis ouvert', async () => {
+test('escalier du chapitre 1 : Marché fermé jusqu’à la séance 5 (403 MARCHE_FERME), puis ouvert', async () => {
   const escalier = (pas) =>
     execute('UPDATE gl_games SET tenir_overrides_json = ? WHERE id = ?', [
       pas ? JSON.stringify({ escalier: true, escalier_pas: pas }) : null,
       ctx.game.id,
     ]);
-  for (const pas of [1, 2, 3]) {
+  for (const pas of [1, 2, 3, 4]) {
     await escalier(pas);
     const res = await request(app).get('/api/gl/market/annonces').set(auth(a));
     assert.equal(res.status, 403, `séance ${pas}`);
     assert.equal(res.body.code, 'MARCHE_FERME');
   }
-  await escalier(4);
+  await escalier(5);
   assert.equal((await request(app).get('/api/gl/market/annonces').set(auth(a))).status, 200);
   await escalier(null);
 });

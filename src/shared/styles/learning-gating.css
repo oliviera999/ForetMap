@@ -417,3 +417,18 @@
   background: rgba(245, 158, 11, 0.1);
   color: var(--ink-warning);
 }
+
+/* Voix G&L (lot contenu-3) : délai annoncé en texte visible sous le bouton, et ligne qui
+   remplace le bouton pendant le délai. ForêtMap n'émet pas ces classes. */
+.learning-gating-warning,
+.learning-gating-locked-line {
+  margin: 0.35rem 0 0;
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  color: var(--learning-gating-ink);
+  opacity: 0.85;
+}
+.learning-gating-locked-line {
+  font-weight: var(--fw-semibold);
+  opacity: 1;
+}

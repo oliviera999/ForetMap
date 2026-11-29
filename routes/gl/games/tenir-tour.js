@@ -41,6 +41,8 @@ const ERROR_MESSAGES = {
   NO_TEAMS: 'Aucune équipe sur cette partie',
   NO_PATH: 'Le chapitre n’a pas de chemin numéroté',
   AUCUN_TOUR: 'Aucun tour ouvert',
+  FIN_DE_L_ORDRE: 'Toutes les équipes ont joué.',
+  QUESTION_DUE: 'Une question de case attend cette équipe : posez-la, ou passez-la.',
   PHASE_INVALIDE: 'Phase invalide (jeu, souffle, clos)',
   PHASE_ORDRE: 'Les phases se suivent : ouverture → jeu → souffle → clos',
   FACE_INVALIDE: 'Face de dé invalide (1 à 6)',
@@ -150,6 +152,19 @@ async function fouillesDuTour(gameId, team, roundNumber, resolved) {
   }
 }
 
+/**
+ * Sondes que l'équipe peut encore jouer ce tour (une par bonne réponse à une question de case) :
+ * tolère l'absence du module de chasse, comme `fouillesDuTour`.
+ */
+async function sondesDuTour(gameId, team, roundNumber) {
+  try {
+    const chasse = require('../../../lib/glChasse');
+    return (await chasse.sondesRestantes(db, { gameId, roundNumber, teamId: team.id })).restantes;
+  } catch (_) {
+    return 0;
+  }
+}
+
 /** Équipe de celui qui lit : la sienne pour un élève, celle de la session pour une tablette. */
 async function equipeDuSpectateur(req, gameId) {
   const actor = actorOf(req);
@@ -203,6 +218,7 @@ router.get(
       return out;
     };
     const staff = isMj(req);
+    const viewerTeamId = await equipeDuSpectateur(req, gameId);
     // Chronométrage (migration 346) : durées par phase du tour courant, pour le prof seulement.
     let durees = null;
     if (staff && round) {
@@ -236,6 +252,11 @@ router.get(
           // Console du tour (prof) : quota de fouilles du tour, réparation E2 comprise.
           ...(staff && roundNumber > 0
             ? { fouilles: await fouillesDuTour(gameId, t, roundNumber, resolved) }
+            : {}),
+          // La sonde : servie au prof (toutes les équipes) et à l'équipe elle-même (élève ou
+          // tablette) ; jamais à une autre équipe ni à la projection.
+          ...(roundNumber > 0 && (staff || Number(t.id) === Number(viewerTeamId))
+            ? { sondesRestantes: await sondesDuTour(gameId, t, roundNumber) }
             : {}),
           // M3 : « Au prochain tour : un seul dé » (case Souffle), visible de tous ; `desProchainJet`
           // dit combien de dés l'équipe lance (ou saisit) à son prochain lancer.
@@ -271,7 +292,7 @@ router.get(
         roundNumber,
         surface: resolveSurface(game, settings),
         phase: round?.phase || null,
-        viewerTeamId: await equipeDuSpectateur(req, gameId),
+        viewerTeamId,
         staff,
       }),
       // Sabliers : même vue pour le prof, les élèves et la projection (aucun élément privé).
@@ -412,6 +433,9 @@ router.post(
           gameId,
           actorId: req.glAuth.userId,
           settings: ctx.settings,
+          // « Passer » (facultatifs) : le prof passe la main avant la fin, avec ou sans motif.
+          passer: req.body?.passer === true,
+          motif: normalizeOptionalString(req.body?.motif),
         });
       });
       emitAll(gameId, result.events);
@@ -448,6 +472,7 @@ router.post(
   }),
 );
 
+// Chemin historique : désigne l'élève qui fouille, l'Éclaireuse ou l'Éclaireur depuis le 24/11.
 router.put(
   '/games/:id/tenir/tour/operateurs',
   requireGlPermission('gl.game.manage'),

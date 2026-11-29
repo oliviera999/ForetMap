@@ -64,9 +64,12 @@ function valeurSql(v) {
  * Tables de **jeu et de personnes** G&L (vidées à chaque préparation). Les dictionnaires semés
  * par les migrations (catégories de sorts, glossaires, tutoriels, mascottes…) sont conservés ;
  * les catalogues Tenir (`gl_chasse_zones`, `gl_tenir_*`) sont réécrits par la synchronisation.
+ * Les défis de la Trame **joués** (`gl_trame_defis`, `gl_trame_reussites`) sont des tables de
+ * partie : vidées aussi, sinon une partie neuve hérite des réussites de la précédente (même
+ * identifiant). Les catalogues `gl_trame_*` restent.
  */
 const TABLES_JEU_RE =
-  /^(gl_games|gl_teams|gl_team_members|gl_team_scores|gl_game_.*|gl_players|gl_player_.*|gl_classes|gl_class_.*|gl_admins|gl_market_.*|gl_spell_cast_.*|gl_action_requests|gl_qcm_attempts|gl_qcm_presentation_uses|gl_learning_acknowledgements|gl_resource_gating_cooldowns|gl_resource_ledger|gl_voyageur_.*|gl_forum_.*|gl_tutorial_reads|gl_mascot_assignments)$/;
+  /^(gl_games|gl_teams|gl_team_members|gl_team_scores|gl_game_.*|gl_players|gl_player_.*|gl_classes|gl_class_.*|gl_admins|gl_market_.*|gl_spell_cast_.*|gl_action_requests|gl_qcm_attempts|gl_qcm_presentation_uses|gl_learning_acknowledgements|gl_resource_gating_cooldowns|gl_resource_ledger|gl_voyageur_.*|gl_forum_.*|gl_tutorial_reads|gl_mascot_assignments|gl_trame_defis|gl_trame_reussites)$/;
 
 /** Tables à vider : contenu remplacé par l'instantané + jeu / personnes. */
 async function listerTablesGl(db, dbName) {

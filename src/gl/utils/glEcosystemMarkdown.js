@@ -13,7 +13,12 @@ import {
 
 const MD_IMAGE_RE = /!\[([^\]]*)\]\(([^)]+)\)/g;
 
-/** Titres de section génériques déjà rendus par l’UI (h4 Biotope / Biocénose). */
+/**
+ * Titres génériques exacts `## Biotope` / `## Biocénose`, retirés du markdown. L’écran ne rend
+ * aucun titre « Biotope » / « Biocénose » (biotope et biocénose sont fusionnés en un bloc) ; les
+ * titres longs (« Le biotope — milieu de vie », « La biocénose — communauté du vivant ») restent :
+ * ils sont le seul séparateur visible entre les deux.
+ */
 const REDUNDANT_HEADING_RE = /^##\s+biotope\s*$|^##\s+bioc[eé]nose\s*$/gim;
 
 /**

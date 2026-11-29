@@ -332,14 +332,33 @@ async function jouerSeance(ctx, numero, opts = {}) {
     : [...ctx.partie.equipes];
 
   if (ctx.partie.surface === 'tableau') {
-    for (const eq of equipesOrdonnees) {
+    for (const [i, eq] of equipesOrdonnees.entries()) {
       await jouerEquipe(ctx, eq, tour);
-      await ctx.client.appel({
-        token: ctx.mjToken,
-        method: 'post',
-        path: api(ctx, '/tenir/tour/equipe-suivante'),
-        geste: 'equipe-suivante',
-      });
+      // Après la dernière équipe de l'ordre, le serveur refuse (409 FIN_DE_L_ORDRE) : le prof
+      // passe au voile.
+      if (i < equipesOrdonnees.length - 1) {
+        const passerLaMain = () =>
+          ctx.client.appel({
+            token: ctx.mjToken,
+            method: 'post',
+            path: api(ctx, '/tenir/tour/equipe-suivante'),
+            geste: 'equipe-suivante',
+          });
+        const suite = await passerLaMain();
+        // Une question de case attend encore l'équipe, sans aucune réponse (le robot répond à
+        // l'arrivée ; il ne reste que le cas d'une présentation refusée) : le serveur retient la
+        // main (409 QUESTION_DUE). Le prof passe la question, puis la main.
+        if (suite.status === 409 && suite.body?.code === 'QUESTION_DUE') {
+          await ctx.client.appel({
+            token: ctx.mjToken,
+            method: 'post',
+            path: api(ctx, '/qcm/answer'),
+            body: { teamId: eq.id, passer: true },
+            geste: 'question-passee',
+          });
+          await passerLaMain();
+        }
+      }
       tour = await lireTour(ctx);
     }
   } else if (opts.parallele) {

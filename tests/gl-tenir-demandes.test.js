@@ -37,7 +37,12 @@ const phase = (body) =>
 before(async () => {
   await db.initSchema();
   // Plateau 2 : « Pause » (sort du prof) y est ouverte.
-  ctx = await createTenirGame({ stamp: Date.now(), plateau: 2 });
+  ctx = await createTenirGame({
+    stamp: Date.now(),
+    plateau: 2,
+    // La file réunit aussi les jets en suspens : ils n'existent que si le sort Relance est allumé.
+    settings: require('./helpers/glTenirFixtures').RELANCE_ALLUMEE,
+  });
   for (const p of ctx.players) await setPlayerBourses(p.id, 5, 5);
 });
 

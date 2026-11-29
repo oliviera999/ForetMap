@@ -30,6 +30,13 @@ export const OLU_LIGNE_COMPTES = Object.freeze({
 });
 
 /**
+ * Repli de la piste d'un « pas encore » (décision I2) : la feuille de la fiche n'a pas pu se
+ * lire sur cet écran — la carte dit où la trouver, sans bouton. Le repli d'un mot du glossaire
+ * n'est pas encore écrit : la phrase de la piste, qui nomme déjà le mot, reste seule.
+ */
+export const pisteFicheEnRepli = (nom) => `La piste : la fiche « ${nom} », dans La nature.`;
+
+/**
  * Ce que l'écran d'équipe dit après une fouille (verdict servi par `POST /chasse/fouiller`).
  * Source unique : la carte du moment (`src/gl/utils/glTenirMoment.js › retourDuMoment`).
  */
@@ -42,6 +49,17 @@ export const TENIR_VERDICT_TEXTES = Object.freeze({
   palie: 'Cette zone a pâli : les Gnomes savent la réparer.',
   page_trouvee: 'Page trouvée ! Elle entre au carnet de la classe.',
   pas_encore: 'Pas encore : la page dort encore ici.',
+});
+
+/**
+ * Ce que l'écran d'équipe dit après une sonde (verdict servi par `POST /chasse/fouiller` avec
+ * `sonde: true`) : le retour d'une fouille tombée à côté, préfixé « Sonde : ». Une sonde ne lit
+ * que « chaud », « tiède » ou « froid ».
+ */
+export const TENIR_SONDE_TEXTES = Object.freeze({
+  froid: 'Sonde : froid, la page dort plus loin.',
+  tiede: 'Sonde : tiède, on s’approche.',
+  chaud: 'Sonde : chaud, une page dort tout près.',
 });
 
 /**

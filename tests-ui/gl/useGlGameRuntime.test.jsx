@@ -310,4 +310,24 @@ describe('useGlGameRuntime', () => {
     rerender(defaultProps({ showStaffAdminUi: true, isMjMapControls: true, isAdmin: true }));
     expect(result.current.markerArrivalEnabled).toBe(true);
   });
+
+  it('markerArrivalEnabled : faux en « Tenir à deux » pour un élève (la carte du moment pose la question), vrai pour le prof', async () => {
+    mockApiRoutes({
+      '/api/gl/chapters': [],
+      '/api/gl/auth/config': {},
+      '/api/gl/auth/me': { auth: { userType: 'gl_player', userId: 7, gameId: 42 } },
+      '/api/gl/gameplay-settings': { settings: { qcmMjOnly: false } },
+      '/api/gl/games/42': {
+        game: { id: 42, status: 'live' },
+        teams: [{ id: 5, name: 'Gnomes' }],
+        tenir: { enabled: true, surface: 'tablette' },
+      },
+    });
+    const { result, rerender } = renderRuntime(defaultProps());
+    await waitFor(() => expect(result.current.gameState?.tenir?.enabled).toBe(true));
+    expect(result.current.markerArrivalEnabled).toBe(false);
+    // Le plateau du prof garde sa fenêtre de case (« Si vous l'appliquez… »).
+    rerender(defaultProps({ showStaffAdminUi: true, isMjMapControls: true, isAdmin: true }));
+    expect(result.current.markerArrivalEnabled).toBe(true);
+  });
 });

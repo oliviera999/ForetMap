@@ -86,7 +86,9 @@ export function GLChapterScenesAdminPanel({ plateauNumber, onInfo, onError }) {
         (plateau {chapterNumber || 'prologue'}). Elles s’affichent dans l’Histoire dans l’ordre
         ci-dessous (champ « Ordre », sinon ordre alphabétique des clés). La scène « couverture »
         illustre la Biodiversité et sert de repli au fond de plateau. Dans le texte de l’Histoire,{' '}
-        <code>![légende](scene:N)</code> intercale la N-ième scène à cet endroit.
+        <code>![légende](scene:nom)</code> intercale la scène nommée (sa clé sans le préfixe{' '}
+        <code>GL_recit_0N-chapN_</code>) à cet endroit ; <code>![légende](scene:N)</code>, la N-ième
+        scène. La légende écrite dans le texte passe avant celle de ce panneau.
       </p>
       {loading ? <p className="gl-hint">Chargement…</p> : null}
       {!loading && scenes.length === 0 ? (

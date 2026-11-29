@@ -73,7 +73,21 @@ before(async () => {
   });
   await importExempleChasse(db, { game: ctx.game });
   await setGlSetting('gameplay.tenir_escalier', true);
+  // Une marche par jour : la création de la partie vaut montée de la marche 1. La partie est
+  // née la veille, pour que la clôture du premier tour monte bien la marche 2.
+  await db.execute('UPDATE gl_games SET created_at = created_at - INTERVAL 13 HOUR WHERE id = ?', [
+    ctx.game.id,
+  ]);
 });
+
+/** Vieillit de 13 h la dernière montée de l'escalier : le lendemain, pour la règle du jour. */
+async function lendemain() {
+  await db.execute(
+    `UPDATE gl_game_events SET created_at = created_at - INTERVAL 13 HOUR
+      WHERE game_id = ? AND event_type = 'escalier_pas'`,
+    [ctx.game.id],
+  );
+}
 
 after(async () => {
   await setGlSetting('gameplay.tenir_escalier', true);
@@ -99,11 +113,11 @@ test('création : une partie du plateau 1 monte l’escalier ; pas ailleurs, pas
   assert.deepEqual(p1.body.tenir.settings.overrides, { escalier: true, escalier_pas: 1 });
   assert.deepEqual(p1.body.tenir.escalier, {
     pas: 1,
-    dernier: 4,
+    dernier: 5,
     monte: false,
-    modules: ['avancer', 'chercher', 'defi_case', 'trame'],
+    modules: ['avancer', 'chercher', 'trame'],
     sorts: [],
-    prochaine: { seance: 2, modules: ['tenir', 'erreur_du_jour'], sorts: [] },
+    prochaine: { seance: 2, modules: ['tenir', 'erreur_du_jour', 'defi_case'], sorts: [] },
   });
   assert.equal(p1.body.tenir.settings.voile, false);
   assert.equal(p1.body.tenir.settings.marche, false);
@@ -112,7 +126,7 @@ test('création : une partie du plateau 1 monte l’escalier ; pas ailleurs, pas
   assert.deepEqual(p2.body.tenir.settings.overrides, {});
   // Copier la configuration d'une partie avancée : les surcharges suivent, pas sa séance.
   await db.execute('UPDATE gl_games SET tenir_overrides_json = ? WHERE id = ?', [
-    JSON.stringify({ escalier: true, escalier_pas: 4, peripeties: false }),
+    JSON.stringify({ escalier: true, escalier_pas: 5, peripeties: false }),
     p1.body.game.id,
   ]);
   const copie = await creer(1, { copyFromGameId: p1.body.game.id });
@@ -189,7 +203,7 @@ test('séance 1 : on avance et on cherche ; ni voile, ni erreur du jour, ni sort
   assert.equal(marche.body.code, 'MARCHE_FERME');
 
   // Les cartes Team Spirit gardées comptent déjà, mais la jauge n'est pas encore montrée et un
-  // palier ne tombe pas avant la séance 3.
+  // palier ne tombe pas avant la séance 4.
   await db.execute(
     `INSERT INTO gl_game_lumiere (game_id, total, paliers_json, updated_at) VALUES (?, 97, '[]', NOW())
      ON DUPLICATE KEY UPDATE total = 97, paliers_json = '[]'`,
@@ -224,13 +238,13 @@ test('séance 1 : on avance et on cherche ; ni voile, ni erreur du jour, ni sort
 
 test('séance 2 : la clôture du tour monte une marche — tenir s’ouvre (dès la veillée), l’erreur du jour arrive', async () => {
   const vue = await tenir();
-  assert.equal(vue.escalier.pas, 2, 'tours clos + 1');
+  assert.equal(vue.escalier.pas, 2, 'un tour clos, le lendemain de la création');
   assert.deepEqual(vue.settings.overrides, { escalier: true, escalier_pas: 2 });
   const marches = await evenements('escalier_pas');
   assert.equal(marches.length, 1);
   assert.deepEqual(JSON.parse(marches[0].payload_json), {
     pas: 2,
-    modules: ['tenir', 'erreur_du_jour'],
+    modules: ['tenir', 'erreur_du_jour', 'defi_case'],
     sorts: [],
     motif: 'tour_clos',
     roundNumber: 1,
@@ -266,20 +280,18 @@ test('séance 2 : la clôture du tour monte une marche — tenir s’ouvre (dès
   assert.equal((await evenements('page_temoin')).length, 0);
 });
 
-test('« Ouvrir la suite » : le prof monte une marche tout de suite — le voile, trois sorts, et la page témoin se pose', async () => {
+test('« Ouvrir la suite » : le prof monte une marche tout de suite, même le jour d’une autre — le voile, et la page témoin se pose', async () => {
   const refuse = await request(app)
     .post(api('/tenir/escalier/suite'))
     .set(auth(membre(equipe('gnome')).token));
   assert.equal(refuse.status, 403, 'réservé au prof');
 
   assert.equal(await etatPage('cz-p1-02'), 'endormie');
+  // La marche 2 vient d'être montée (moins de 12 h) : le prof n'est pas bridé.
   const suite = await request(app).post(api('/tenir/escalier/suite')).set(prof());
   assert.equal(suite.status, 200, JSON.stringify(suite.body));
   assert.equal(suite.body.escalier.pas, 3);
-  assert.deepEqual(suite.body.ouvert, {
-    modules: ['voile', 'page_temoin', 'sorts', 'lumiere'],
-    sorts: ['SL002', 'SL037', 'SL039', 'SL042', 'SL044'],
-  });
+  assert.deepEqual(suite.body.ouvert, { modules: ['voile', 'page_temoin'], sorts: [] });
   // Double appui (ou deux onglets) : la même demande, partie de la séance 2, est déjà servie —
   // elle ne monte pas une seconde marche, sur laquelle on ne pourrait pas revenir.
   const marchesAvant = (await evenements('escalier_pas')).length;
@@ -298,7 +310,8 @@ test('« Ouvrir la suite » : le prof monte une marche tout de suite — le voil
     .set(prof())
     .send({ pas: 'deux' });
   assert.equal(invalide.status, 400);
-  // La page témoin : la zone encore endormie la plus proche du départ pâlit, une seule fois.
+  // La page témoin : aucune zone endormie derrière les équipes (elles sont au départ) — la zone
+  // encore endormie la plus proche du départ pâlit, une seule fois.
   const temoins = await evenements('page_temoin');
   assert.equal(temoins.length, 1);
   assert.equal(JSON.parse(temoins[0].payload_json).zoneKey, 'cz-p1-02');
@@ -330,6 +343,50 @@ test('« Ouvrir la suite » : le prof monte une marche tout de suite — le voil
   assert.equal(gnome.body.verdict, 'zone');
   assert.ok(gnome.body.question, 'la question de zone est posée aux Gnomes');
 
+  // Les sorts et la jauge de Lumière attendent la séance 4.
+  const sorts = await request(app)
+    .get(api(`/tenir/sorts?teamId=${equipe('gnome').id}`))
+    .set(prof());
+  assert.deepEqual(
+    sorts.body.moments.flatMap((m) => m.sorts),
+    [],
+  );
+  const tropTot = await request(app)
+    .post(api('/spell-casts/drafts'))
+    .set(prof())
+    .send({ spellCode: 'SL002', teamId: equipe('gnome').id });
+  assert.equal(tropTot.body.code, 'SPELL_ESCALIER', 'Progression attend la séance 4');
+  const spirit = await request(app).get(api('/tenir/tour/team-spirit')).set(prof());
+  assert.equal(spirit.body.lumiere.active, false, 'jauge pas encore montrée');
+
+  // Le dé gris se lance : le voile avance pour la première fois.
+  const souffle = await phase('souffle', { faces: [2] });
+  assert.equal(souffle.status, 200, JSON.stringify(souffle.body));
+  assert.equal(souffle.body.souffle.ferme, undefined);
+  assert.deepEqual(souffle.body.souffle.faces, [2]);
+  assert.equal((await evenements('voile_avance')).length, 1);
+  // Une marche par jour : ce tour se clôt le jour où la marche 3 a été montée, rien ne monte.
+  assert.equal((await phase('clos')).status, 200);
+  assert.equal((await tenir()).escalier.pas, 3);
+  assert.equal((await evenements('escalier_pas')).length, 2);
+});
+
+test('séance 4 : trois sorts pour chaque peuple, et la jauge de Lumière', async () => {
+  await ouvrirTourEnJeu(request, app, ctx);
+  const suite = await request(app).post(api('/tenir/escalier/suite')).set(prof());
+  assert.equal(suite.status, 200, JSON.stringify(suite.body));
+  assert.equal(suite.body.escalier.pas, 4);
+  assert.deepEqual(suite.body.ouvert, {
+    modules: ['sorts', 'lumiere'],
+    sorts: ['SL002', 'SL037', 'SL039', 'SL042', 'SL044'],
+  });
+  const marches = await evenements('escalier_pas');
+  const libelle = presentJournalEvent({
+    eventType: 'escalier_pas',
+    payload: JSON.parse(marches[marches.length - 1].payload_json),
+  });
+  assert.match(libelle.body, /trois sorts, la jauge de Lumière/);
+
   // Trois sorts pour chaque peuple : Progression et les deux du peuple. L'écran ne montre que
   // ce qui est lançable et payable à cet instant : jamais un sort d'une marche pas montée.
   const codes = async (team) =>
@@ -350,17 +407,26 @@ test('« Ouvrir la suite » : le prof monte une marche tout de suite — le voil
     licornes.every((c) => ['SL002', 'SL037', 'SL039'].includes(c)),
     licornes.join(' '),
   );
-  // Un sort de la marche se prépare ; Relance attend la séance 4.
+  // Le grimoire servi avec l'état de la partie ne porte que les sorts ouverts.
+  const etat = await request(app).get(`/api/gl/games/${ctx.game.id}`).set(prof());
+  assert.deepEqual(etat.body.game.chapter_spells.map((sp) => sp.spell_code).sort(), [
+    'SL002',
+    'SL037',
+    'SL039',
+    'SL042',
+    'SL044',
+  ]);
+  // Un sort de la marche se prépare ; Farce attend la séance 5.
   const relais = await request(app)
     .post(api('/spell-casts/drafts'))
     .set(prof())
     .send({ spellCode: 'SL044', teamId: equipe('gnome').id });
   assert.equal(relais.status, 201, JSON.stringify(relais.body));
-  const relance = await request(app)
+  const farce = await request(app)
     .post(api('/spell-casts/drafts'))
     .set(prof())
-    .send({ spellCode: 'SL005', teamId: equipe('gnome').id });
-  assert.equal(relance.body.code, 'SPELL_ESCALIER', 'Relance attend la séance 4');
+    .send({ spellCode: 'SL036', teamId: equipe('gnome').id });
+  assert.equal(farce.body.code, 'SPELL_ESCALIER', 'Farce attend la séance 5');
 
   // La jauge de Lumière se montre ; le palier resté en attente tombe au premier ajout.
   const spirit = await request(app).get(api('/tenir/tour/team-spirit')).set(prof());
@@ -379,57 +445,69 @@ test('« Ouvrir la suite » : le prof monte une marche tout de suite — le voil
     0,
     '99 + 1 − 100',
   );
-
-  // Le dé gris se lance : le voile avance pour la première fois.
-  const souffle = await phase('souffle', { faces: [2] });
-  assert.equal(souffle.status, 200, JSON.stringify(souffle.body));
-  assert.equal(souffle.body.souffle.ferme, undefined);
-  assert.deepEqual(souffle.body.souffle.faces, [2]);
-  assert.equal((await evenements('voile_avance')).length, 1);
-  assert.equal((await phase('clos')).status, 200);
+  // Le lendemain, la clôture du tour monte la dernière marche.
+  await lendemain();
+  await cloreLeTour();
 });
 
-test('séance 4 et après : le Marché et les trois derniers sorts ; l’escalier est monté, il ne redescend jamais', async () => {
+test('séance 5 et après : le Marché et les derniers sorts ; l’escalier est monté, il ne redescend jamais', async () => {
   const vue = await tenir();
-  assert.equal(vue.escalier.pas, 4, 'deux tours clos + une avance du prof');
+  assert.equal(vue.escalier.pas, 5, 'deux clôtures à un jour d’écart + deux avances du prof');
   assert.equal(vue.escalier.monte, true);
   assert.equal(vue.escalier.prochaine, null);
   assert.equal(vue.settings.marche, true);
+  // Relance est éteint par défaut : la marche 5 n'annonce que les deux sorts qu'elle ouvre.
+  const marches = await evenements('escalier_pas');
+  assert.equal(marches.length, 4);
+  const derniere = JSON.parse(marches[3].payload_json);
+  assert.deepEqual(
+    { pas: derniere.pas, modules: derniere.modules, sorts: derniere.sorts, motif: derniere.motif },
+    { pas: 5, modules: ['marche'], sorts: ['SL036', 'SL004'], motif: 'tour_clos' },
+  );
+  const libelle = presentJournalEvent({ eventType: 'escalier_pas', payload: derniere });
+  assert.match(libelle.body, /le Marché, 2 sorts de plus/);
   const licorne = membre(equipe('unicorn'));
   assert.equal(
     (await request(app).get('/api/gl/market/annonces').set(auth(licorne.token))).status,
     200,
   );
   await ouvrirTourEnJeu(request, app, ctx);
-  // Les trois derniers sorts se préparent : Relance, Farce, Question.
+  // Les derniers sorts se préparent : Farce, Question. Relance, éteint, reste fermé.
   for (const spellCode of ['SL036', 'SL004']) {
     const pret = await request(app)
       .post(api('/spell-casts/drafts'))
       .set(prof())
       .send({ spellCode, teamId: equipe('unicorn').id });
-    assert.notEqual(pret.body.code, 'SPELL_ESCALIER', `${spellCode} ouvert à la séance 4`);
+    assert.notEqual(pret.body.code, 'SPELL_ESCALIER', `${spellCode} ouvert à la séance 5`);
   }
+  const relance = await request(app)
+    .post(api('/spell-casts/drafts'))
+    .set(prof())
+    .send({ spellCode: 'SL005', teamId: equipe('unicorn').id });
+  assert.equal(relance.status, 409, JSON.stringify(relance.body));
+  assert.equal(relance.body.code, 'SPELL_ESCALIER', 'Relance est éteint par son réglage');
   // La page témoin ne se repose pas.
   assert.equal((await evenements('page_temoin')).length, 1);
 
   const haut = await request(app).post(api('/tenir/escalier/suite')).set(prof());
   assert.equal(haut.status, 409);
   assert.equal(haut.body.code, 'ESCALIER_MONTE');
-  // Clore un tour de plus ne change rien, et n'écrit plus de marche.
+  // Clore un tour de plus, même le lendemain, ne change rien et n'écrit plus de marche.
+  await lendemain();
   await cloreLeTour();
-  assert.equal((await tenir()).escalier.pas, 4);
-  assert.equal((await evenements('escalier_pas')).length, 3);
+  assert.equal((await tenir()).escalier.pas, 5);
+  assert.equal((await evenements('escalier_pas')).length, 4);
 
   // Le pas ne se choisit pas : un profil renvoyé avec un pas plus petit le garde tel quel.
   const profil = (overrides) =>
     request(app).put(api('/tenir/profil')).set(prof()).send({ profil: 'complet', overrides });
   const recul = await profil({ surface: 'tablette', escalier: true, escalier_pas: 1 });
   assert.equal(recul.status, 200, JSON.stringify(recul.body));
-  assert.equal(recul.body.settings.escalier_pas, 4);
+  assert.equal(recul.body.settings.escalier_pas, 5);
   // Un profil renvoyé sans parler de l'escalier ne le fait pas reculer non plus (le pas est
   // relu sous le verrou de la partie au moment d'écrire).
   const garde = await profil({ surface: 'tablette', escalier: true, chapardeur: false });
-  assert.equal(garde.body.settings.escalier_pas, 4);
+  assert.equal(garde.body.settings.escalier_pas, 5);
   // Coupé : tout est ouvert, « Ouvrir la suite » n'a plus d'objet.
   const coupe = await profil({ surface: 'tablette', escalier: false });
   assert.equal(coupe.body.settings.escalier, false);
@@ -437,9 +515,11 @@ test('séance 4 et après : le Marché et les trois derniers sorts ; l’escalie
   const inactif = await request(app).post(api('/tenir/escalier/suite')).set(prof());
   assert.equal(inactif.status, 409);
   assert.equal(inactif.body.code, 'ESCALIER_INACTIF');
-  // Remis : il repart de la séance en cours (tours clos + 1, borné à la dernière marche).
+  // Remis : il repart de la séance que les clôtures de tour auraient atteinte à une marche par
+  // jour — ici la 2 (un seul tour clos plus de 12 h après la création, les autres le même
+  // jour) ; les avances du prof ne se rejouent pas.
   const remis = await profil({ surface: 'tablette', escalier: true });
-  assert.equal(remis.body.settings.escalier_pas, 4);
+  assert.equal(remis.body.settings.escalier_pas, 2);
 
   const inv = await checkTenirInvariantsFromDb(db, ctx.game.id, {
     settings: await getGameplaySettings(),

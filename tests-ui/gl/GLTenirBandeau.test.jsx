@@ -44,6 +44,19 @@ describe('GLTenirBandeau', () => {
     expect(bourses[2].textContent).toBe('joueur-c');
   });
 
+  test('poste du prof (`boursesMasquees`) : aucune bourse, aucun pseudo dans le bandeau', () => {
+    render(
+      <GLTenirBandeau
+        team={team}
+        round={{ number: 1, phase: 'jeu' }}
+        membres={membres}
+        boursesMasquees
+      />,
+    );
+    expect(screen.queryByTestId('gl-tenir-bourses')).toBeNull();
+    expect(screen.getByTestId('gl-tenir-bandeau').textContent).not.toMatch(/💎|joueur-a/);
+  });
+
   test('le sablier ne se montre qu’en phase de jeu, s’il tourne', () => {
     const sablier = { phase: { secondes: 180, restantSecondes: 95, enPause: false } };
     const { rerender } = render(

@@ -176,6 +176,27 @@ describe('GLTenirTiroir', () => {
     expect(onChangerEquipe).toHaveBeenCalledTimes(1);
   });
 
+  test('poste du prof (`auPoste`) : ni bourses, ni badges, ni chimère à proposer, ni « Changer d’équipe », ni défi', async () => {
+    apiGlMock.mockResolvedValue({
+      defis: [{ id: 1, code: 'D1', statut: 'a_preparer', titre: 'Le pont', consigne: 'Bâtir.' }],
+      chimeres: [],
+    });
+    render(tiroir({ auPoste: true, tablette: true, onChangerEquipe: vi.fn() }));
+    await waitFor(() => expect(screen.getByTestId('gl-bestiaire')).toBeInTheDocument());
+    expect(screen.queryByTestId('gl-tenir-tiroir-bourses')).toBeNull();
+    expect(screen.getByTestId('gl-tenir-tiroir').textContent).not.toMatch(/joueur-a💎|💎 4/);
+    expect(screen.queryByRole('button', { name: 'Mes badges' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Proposer/ })).toBeNull();
+    expect(screen.queryByTestId('gl-tenir-changer-equipe')).toBeNull();
+    // Le prof lit les défis de toutes les équipes dans la console : pas de rappel ici.
+    expect(screen.queryByTestId('gl-defis-case')).toBeNull();
+    expect(apiGlMock.mock.calls.some(([p]) => String(p).endsWith('/defis-case'))).toBe(false);
+    // Le carnet reste, avec « Lire ».
+    expect(
+      within(screen.getByTestId('gl-tenir-tiroir-carnet')).getByRole('button', { name: 'Lire' }),
+    ).toBeInTheDocument();
+  });
+
   test('les bourses y sont aussi (le téléphone n’a pas la place dans le bandeau)', () => {
     render(tiroir());
     const bourses = within(screen.getByTestId('gl-tenir-tiroir-bourses')).getAllByRole('listitem');

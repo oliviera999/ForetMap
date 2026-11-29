@@ -54,6 +54,12 @@ export function GLGlossaryPopover({
   showFullGlossaryLink = true,
   learningProgress,
   glossaryLinkItems = [],
+  /**
+   * Le mot ouvert comme **piste** depuis l'écran d'équipe (« Tenir à deux », décision I2) : une
+   * feuille à lire, puis on revient au jeu. Ni bouton d'accusé, ni import au journal, ni lien
+   * vers le glossaire complet, ni terme lié à ouvrir ; un seul bouton, « Revenir au jeu ».
+   */
+  lectureSeule = false,
 }) {
   const titleId = useId();
   const [activeCode, setActiveCode] = useState(null);
@@ -219,14 +225,16 @@ export function GLGlossaryPopover({
           ) : (
             <h3 id={titleId}>{term?.terme || 'Glossaire scientifique'}</h3>
           )}
-          <button
-            type="button"
-            className="gl-glossary-popover__close"
-            onClick={requestClose}
-            aria-label="Fermer la fiche glossaire"
-          >
-            ✕
-          </button>
+          {lectureSeule ? null : (
+            <button
+              type="button"
+              className="gl-glossary-popover__close"
+              onClick={requestClose}
+              aria-label="Fermer la fiche glossaire"
+            >
+              ✕
+            </button>
+          )}
         </header>
 
         {error ? <p className="gl-error gl-glossary-popover__error">{error}</p> : null}
@@ -295,7 +303,9 @@ export function GLGlossaryPopover({
               ) : null}
             </div>
 
-            {Array.isArray(detail.relatedTerms) && detail.relatedTerms.length > 0 ? (
+            {!lectureSeule &&
+            Array.isArray(detail.relatedTerms) &&
+            detail.relatedTerms.length > 0 ? (
               <div className="gl-glossary-popover__related">
                 <h4>Termes liés</h4>
                 <div className="gl-glossary-chips">
@@ -316,7 +326,12 @@ export function GLGlossaryPopover({
         ) : null}
 
         <footer className="gl-glossary-popover__footer">
-          {activeGlossaryCode && learningProgress ? (
+          {lectureSeule ? (
+            <GLButton type="button" onClick={requestClose} data-testid="gl-piste-revenir">
+              Revenir au jeu
+            </GLButton>
+          ) : null}
+          {activeGlossaryCode && learningProgress && !lectureSeule ? (
             <GLLearningAcknowledgeButton
               acknowledgePath={`/api/gl/learning/glossary/${encodeURIComponent(activeGlossaryCode)}`}
               resourceType="glossary"
@@ -336,7 +351,7 @@ export function GLGlossaryPopover({
               onAcknowledged={() => learningProgress.markLocal('glossary', activeGlossaryCode)}
             />
           ) : null}
-          {activeGlossaryCode ? (
+          {activeGlossaryCode && !lectureSeule ? (
             <GLJournalImportButton
               resourceType="glossary"
               resourceRef={activeGlossaryCode}
@@ -344,7 +359,7 @@ export function GLGlossaryPopover({
               learned={isLearned}
             />
           ) : null}
-          {showFullGlossaryLink ? (
+          {showFullGlossaryLink && !lectureSeule ? (
             <GLButton type="button" variant="ghost" onClick={openFullGlossary}>
               Voir le glossaire scientifique complet
             </GLButton>

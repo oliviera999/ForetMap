@@ -7,6 +7,7 @@ const { normalizeEventRow, redactGameEventsForViewer } = require('../../lib/glGa
 const { viewerFromAuth } = require('../../lib/glTenirView');
 const { canAccessGlGame } = require('../../lib/glGameAccess');
 const { presentJournalEvent, buildTeamsById } = require('../../lib/glJournalPresent');
+const { regrouperJournal } = require('../../lib/glJournalPresentTenir');
 const { getGameplaySettings } = require('../../lib/glSettings');
 const { isTenirGame } = require('../../lib/glTenir');
 const { z, validate } = require('../../lib/validate');
@@ -81,14 +82,14 @@ router.get('/games/:id', validate({ query: journalGameQuerySchema }), async (req
   } catch (_) {
     tenir = false;
   }
-  const events = redactGameEventsForViewer(rows.map(normalizeEventRow), viewer).map(
-    (normalized) => {
-      return {
-        ...normalized,
-        presentation: presentJournalEvent(normalized, { teamsById, forPlayer: true, tenir }),
-      };
-    },
-  );
+  // « Tenir » : les pages d'ouverture en une ligne, une lecture répétée dite une fois.
+  const visibles = redactGameEventsForViewer(rows.map(normalizeEventRow), viewer);
+  const events = (tenir ? regrouperJournal(visibles) : visibles).map((normalized) => {
+    return {
+      ...normalized,
+      presentation: presentJournalEvent(normalized, { teamsById, forPlayer: true, tenir }),
+    };
+  });
   return res.json({ events, total: events.length, teams });
 });
 

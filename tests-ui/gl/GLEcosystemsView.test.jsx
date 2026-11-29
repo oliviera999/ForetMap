@@ -62,4 +62,50 @@ describe('GLEcosystemsView', () => {
     expect(screen.getByText('Humide')).toBeInTheDocument();
     expect(screen.queryByText('Sec')).not.toBeInTheDocument();
   });
+
+  // Décision B1 (24/11) : format des chapitres (titre commun, puis ### par biome) — chaque onglet
+  // montre son biotope et sa biocénose. Extrait abrégé de l'instantané de prod du 7/11 (plateau 1).
+  test('format des chapitres : le second onglet montre son texte, pas celui du premier', async () => {
+    const user = userEvent.setup();
+    render(
+      <GLEcosystemsView
+        gameState={{
+          game: {
+            biotope_markdown: [
+              '## Le biotope — milieu de vie',
+              "### Jungle d'Afrique centrale",
+              'Il pleut presque chaque jour sur l’équateur.',
+              '### Savane',
+              'Plus au sud, deux saisons seulement se partagent l’année.',
+            ].join('\n\n'),
+            biocenose_markdown: [
+              '## La biocénose — communauté du vivant',
+              "### Jungle d'Afrique centrale",
+              'Des lianes grimpent vers la lumière.',
+              '### Savane',
+              'Des hardes de gnous broutent l’herbe.',
+            ].join('\n\n'),
+            chapter_biomes: [
+              { slug: 'jungle_afc', nom: "Jungle d'Afrique centrale" },
+              { slug: 'savane', nom: 'Savane tropicale' },
+            ],
+          },
+        }}
+      />,
+    );
+
+    expect(screen.getByText('Il pleut presque chaque jour sur l’équateur.')).toBeInTheDocument();
+    expect(screen.queryByText(/Plus au sud/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/gnous/)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: 'Savane tropicale' }));
+    expect(screen.getByText(/Plus au sud/)).toBeInTheDocument();
+    expect(screen.getByText(/gnous/)).toBeInTheDocument();
+    expect(screen.queryByText(/presque chaque jour/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/lianes/)).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Le biotope — milieu de vie' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'La biocénose — communauté du vivant' }),
+    ).toBeInTheDocument();
+  });
 });

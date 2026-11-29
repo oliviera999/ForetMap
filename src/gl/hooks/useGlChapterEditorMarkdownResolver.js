@@ -1,5 +1,10 @@
 import { useCallback, useMemo } from 'react';
-import { chapterIllustrations, img, GL_ASSET_PLACEHOLDER_URL } from '../assets/index.js';
+import {
+  chapterIllustrations,
+  findRecitSceneByName,
+  img,
+  GL_ASSET_PLACEHOLDER_URL,
+} from '../assets/index.js';
 import { useGlAssetsReady } from '../components/GLFeuilletIllustration.jsx';
 import { resolveGlMarkdownForEditorDisplay } from '../utils/glMarkdownEditorDisplay.js';
 
@@ -32,6 +37,7 @@ export function useGlChapterEditorMarkdownResolver(plateauNumber) {
         scenes: withSceneRefs ? scenes : [],
         resolveLegacyUrl: assetsReady ? resolveLegacyUrl : null,
         withSceneRefs,
+        lookupByName: withSceneRefs && assetsReady ? findRecitSceneByName : null,
       }),
     [assetsReady, resolveLegacyUrl, scenes],
   );

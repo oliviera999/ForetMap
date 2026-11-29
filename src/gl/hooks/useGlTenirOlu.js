@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { apiGL } from '../services/apiGL.js';
 import { useGlNarrator } from './useGlNarrator.js';
 import { TENIR_OLU_FALLBACK } from '../constants/tenirTextes.js';
@@ -50,6 +50,42 @@ function pick(list, seed) {
 /** Temps laissé à une ligne « première fois » avant que la suivante (ou une autre) la remplace. */
 export const OLU_PREMIERE_FOIS_MS = 9000;
 
+/** Phases où l'erreur du jour d'Olu se lit à la tablette d'équipe (décision 15). */
+const PHASES_DE_L_ERREUR = new Set(['ouverture', 'jeu']);
+
+/**
+ * L'erreur du jour d'Olu, telle que la bulle de la tablette la dit (pur, décision 15) : la
+ * phrase servie (`round.oluErreur.texte`) pendant l'ouverture et le jeu ; une fois qu'une équipe
+ * l'a trouvée (le prof l'a désignée : `round.oluCorrigeTeamId`, la correction est alors
+ * servie), « {équipe} a trouvé : {correction} ». Rien hors de ces phases, rien sans erreur
+ * (réglage coupé, marche 2 de l'escalier pas encore montée : `round.oluErreur` vaut `null`).
+ * La correction ne se montre jamais avant le geste du prof : le serveur ne la sert pas avant.
+ *
+ * @param {object|null} round tour servi (`tenir.round`)
+ * @param {Map<number, string>} [teamNames] nom des équipes par identifiant
+ * @param {Array<{ id: string, expression?: string }>} [lignes] catalogue d'Olu (expression)
+ * @returns {null|{ id: string, texte: string, expression: string, moment: 'erreur' }}
+ */
+export function ligneErreurDuJour(round, teamNames = new Map(), lignes = []) {
+  const erreur = round?.oluErreur;
+  const texte = String(erreur?.texte || '').trim();
+  if (!texte || !PHASES_DE_L_ERREUR.has(String(round?.phase || ''))) return null;
+  const expression =
+    (Array.isArray(lignes) ? lignes : []).find((l) => l.id === erreur.id)?.expression || 'pensif';
+  if (round.oluCorrigeTeamId == null) {
+    return { id: `erreur-${round.number}`, texte, expression, moment: 'erreur' };
+  }
+  const correction = String(erreur.correction || '').trim();
+  if (!correction) return null;
+  const equipe = teamNames.get(Number(round.oluCorrigeTeamId)) || '';
+  return {
+    id: `erreur-trouvee-${round.number}`,
+    texte: equipe ? `${equipe} a trouvé : ${correction}` : correction,
+    expression,
+    moment: 'erreur',
+  };
+}
+
 const cleDe = (e) => e?.id ?? `${e?.eventType}-${e?.createdAt}`;
 
 /**
@@ -67,6 +103,12 @@ const cleDe = (e) => e?.id ?? `${e?.eventType}-${e?.createdAt}`;
  * s'ouvrent depuis le compte de chacun. »). Le texte du catalogue passe devant celui reçu, qui
  * sert de repli quand le catalogue n'a pas pu être lu (une ligne retirée du catalogue ne se dit
  * plus) ; elle prend son tour dans la même file. `onLigneDeLEcranDite(id)` : c'est fait.
+ *
+ * `round` (facultatif, seul l'écran d'équipe le passe ; la console ne le passe pas) : l'erreur
+ * du jour d'Olu devient la ligne **de fond** de la bulle pendant l'ouverture et le jeu
+ * (`ligneErreurDuJour`). Une autre ligne (évènement, « première fois ») passe devant le temps
+ * d'être lue (`OLU_PREMIERE_FOIS_MS`), puis la bulle revient à l'erreur du jour ; elle s'efface
+ * avec la phase `souffle`. Sans `round`, le moment `erreur` reste muet, comme avant.
  * @returns {{ line: null|{ id, texte, expression, moment }, speakerName, frozen }}
  */
 export function useGlTenirOlu({
@@ -77,9 +119,13 @@ export function useGlTenirOlu({
   teamId = null,
   ligneDeLEcran = null,
   onLigneDeLEcranDite = null,
+  round = null,
 }) {
   const [data, setData] = useState(cache);
-  const [line, setLine] = useState(null);
+  // `at` : l'instant où la ligne a pris la bulle (sert à rendre la bulle à l'erreur du jour).
+  const [line, setLineBrute] = useState(null);
+  const setLine = useCallback((l) => setLineBrute(l ? { ...l, at: Date.now() } : null), []);
+  const [, setRelecture] = useState(0);
   const lastSeenRef = useRef(null);
   const fileRef = useRef([]);
   const timerRef = useRef(null);
@@ -194,7 +240,7 @@ export function useGlTenirOlu({
       expression: chosen.expression || 'neutre',
       moment,
     });
-  }, [events, data, enabled, teamNames, teamId, lancerLaFile]);
+  }, [events, data, enabled, teamNames, teamId, lancerLaFile, setLine]);
 
   // La ligne que l'écran dit lui-même : une fois par montage, dès que le catalogue est lu.
   const ligneDeLEcranId = ligneDeLEcran?.id || null;
@@ -222,5 +268,26 @@ export function useGlTenirOlu({
     onDiteRef.current?.(ligneDeLEcranId);
   }, [enabled, data, ligneDeLEcranId, lancerLaFile]);
 
-  return { line, speakerName, frozen };
+  // L'erreur du jour (écran d'équipe seulement) : la ligne de fond de la bulle.
+  const ligneErreur = useMemo(
+    () => (round ? ligneErreurDuJour(round, teamNames, data?.lignes) : null),
+    [round, teamNames, data],
+  );
+  const ligneAt = line?.at || 0;
+  // Une ligne dite par-dessus l'erreur du jour lui rend la bulle, le temps d'être lue écoulé.
+  useEffect(() => {
+    if (!ligneErreur || !ligneAt) return undefined;
+    const reste = ligneAt + OLU_PREMIERE_FOIS_MS - Date.now();
+    if (reste <= 0) return undefined;
+    const timer = setTimeout(() => setRelecture((n) => n + 1), reste + 20);
+    return () => clearTimeout(timer);
+  }, [ligneErreur, ligneAt]);
+
+  let affichee = line
+    ? { id: line.id, texte: line.texte, expression: line.expression, moment: line.moment }
+    : null;
+  if (ligneErreur && (!line || Date.now() >= ligneAt + OLU_PREMIERE_FOIS_MS)) {
+    affichee = ligneErreur;
+  }
+  return { line: affichee, speakerName, frozen };
 }

@@ -6,12 +6,16 @@ import { repondreSansPerte } from '../utils/glReponseSansPerte.js';
  * « Tenir à deux », lot 2 — question de case due à l'arrivée du tour : l'écran d'équipe la
  * présente par le geste « Répondre », même si un sort a déplacé l'équipe entre-temps. Le
  * serveur décide (jeton de présentation, question due) ; ici on affiche et on transmet.
+ *
+ * `teamId` : l'écran agit pour cette équipe depuis le poste du prof (surface « tableau ») ; la
+ * présentation et la réponse portent alors son identifiant, que le serveur exige d'un prof.
  */
-export function useGlQuestionDeCase({ gameId, onChanged = null }) {
+export function useGlQuestionDeCase({ gameId, onChanged = null, teamId = null }) {
   const [question, setQuestion] = useState(null);
   const [feedback, setFeedback] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const pourEquipe = teamId != null ? Number(teamId) : null;
 
   const presenter = useCallback(
     async (markerId) => {
@@ -22,7 +26,7 @@ export function useGlQuestionDeCase({ gameId, onChanged = null }) {
         const data = await apiGL(
           `/api/gl/games/${gameId}/markers/${markerId}/present-question`,
           'POST',
-          {},
+          pourEquipe != null ? { teamId: pourEquipe } : {},
         );
         setFeedback('');
         setQuestion({
@@ -40,7 +44,7 @@ export function useGlQuestionDeCase({ gameId, onChanged = null }) {
         setBusy(false);
       }
     },
-    [gameId],
+    [gameId, pourEquipe],
   );
 
   const repondre = useCallback(
@@ -53,6 +57,7 @@ export function useGlQuestionDeCase({ gameId, onChanged = null }) {
           questionCode: question.questionCode,
           presentationToken: question.presentationToken,
           choiceId,
+          ...(pourEquipe != null ? { teamId: pourEquipe } : {}),
         });
         // Le retour du serveur est affiché tel quel (« Pas encore… » : rien n'est retiré).
         setFeedback(data?.feedback || '');
@@ -69,7 +74,36 @@ export function useGlQuestionDeCase({ gameId, onChanged = null }) {
         setBusy(false);
       }
     },
-    [gameId, question, onChanged],
+    [gameId, question, onChanged, pourEquipe],
+  );
+
+  /**
+   * « Passer la question » (poste du prof, au tableau) : la question de case due est soldée sans
+   * réponse — sans effet, rien ne se retire. Même route que la réponse, un champ de plus.
+   */
+  const passer = useCallback(
+    async (markerId = null) => {
+      if (!gameId || pourEquipe == null) return null;
+      setBusy(true);
+      setError('');
+      try {
+        const data = await apiGL(`/api/gl/games/${gameId}/qcm/answer`, 'POST', {
+          teamId: pourEquipe,
+          passer: true,
+          ...(markerId != null ? { markerId } : {}),
+        });
+        setFeedback('');
+        setQuestion(null);
+        await onChanged?.();
+        return data;
+      } catch (err) {
+        setError(err.message || 'Action impossible');
+        return null;
+      } finally {
+        setBusy(false);
+      }
+    },
+    [gameId, pourEquipe, onChanged],
   );
 
   return {
@@ -79,13 +113,17 @@ export function useGlQuestionDeCase({ gameId, onChanged = null }) {
     error,
     presenter,
     repondre,
+    passer,
     // Le tour ou la phase a changé : la question n'a plus cours (le serveur a fermé « répondre »
     // et repris la main). On l'oublie ici, sans rien lui demander.
     oublier: () => setQuestion(null),
-    // Fermer sans répondre rend la main à l'équipe (M13) ; elle expirerait seule sinon.
+    // Fermer sans répondre rend la main à l'équipe (M13) ; elle expirerait seule sinon. Le prof
+    // au poste n'en prend aucune : rien à rendre.
     fermer: () => {
       setQuestion(null);
-      if (gameId) apiGL(`/api/gl/games/${gameId}/tenir/main/rendre`, 'POST', {}).catch(() => {});
+      if (gameId && pourEquipe == null) {
+        apiGL(`/api/gl/games/${gameId}/tenir/main/rendre`, 'POST', {}).catch(() => {});
+      }
     },
   };
 }

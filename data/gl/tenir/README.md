@@ -51,7 +51,7 @@ montre comptes, écarts et dernier rapport, et permet de resynchroniser (`POST
 | `missions.json` | `id` | 20 |
 | `titres.json` | chemin `honneurs.<honneur>.<biome>` etc. | 16 + 8 + 20 |
 | `badges.json` | `code` | 16 |
-| `olu-lignes.json` | `id` (`actif: false` : la ligne reste au fichier, Olu ne la dit plus) | 101 (77 de commentaire, 24 « première fois ») |
+| `olu-lignes.json` | `id` (`actif: false` : la ligne reste au fichier, Olu ne la dit plus) | 109 (84 de commentaire, 25 « première fois ») |
 | `parures.json` | `code` | 12 |
 | `sorts.json` | `code` (table `gl_spells`) | 25 (19 actifs) + 5 voyageur |
 | `reglages-defaut.json` | clé de réglage `gameplay.tenir_*` | — |
@@ -119,8 +119,17 @@ polygones ne sont jamais envoyés aux élèves.
 - **Écriture gardée** : une colonne n'est écrite que si elle est vide ou commence par « Non »
   (retour d'origine). Une retouche d'auteur n'est jamais écrasée ; relancer ne réécrit rien.
 - Une question absente de la base est écartée avec un avertissement (erreur en `--strict`).
-- `remplacement` : nouvelle rédaction de `GQCM0766` (suricate). Elle est posée par la migration
-  344, gardée par l'ancien énoncé exact ; le chargeur ne fait que la relire (chaînes interdites).
+- Les retours suivent les énoncés **de prod** : questions des zones du plateau 1 réécrites le
+  23/11/2026, des plateaux 2 à 4 le 24/11 (les questions ne vivent qu'en base). Sur une base
+  construite depuis le dépôt (anciens énoncés), l'import signale « … est la bonne réponse » pour
+  `QCM0069`, `QCM0251`, `QCM0436`, `QCM0195`, `QCM0369` et `QCM0138` : ces lignes sont écartées en
+  mode tolérant, le fichier est refusé en `--strict`. Les questions de prod des plateaux 2 à 4
+  sont copiées dans `tests/fixtures/gl-questions-zones-p2-p4.json` (test
+  `tests/content/gl-zones-indice-reponse.test.js` : une question ne se répond pas par son indice).
+- `remplacement` : rédaction de `GQCM0766` (suricate) en prod depuis le 23/11/2026 (questions des
+  zones du plateau 1 réécrites par le connecteur). La migration 344, gardée par l'ancien énoncé
+  exact, posait la rédaction précédente et ne s'applique plus ; le chargeur ne fait que relire ce
+  bloc (chaînes interdites).
 
 ## `questions-vives.json`
 
@@ -170,14 +179,21 @@ réussie » (équipe × chapitre → sceau + titre).
 
 ## `badges.json`
 
+**Hérité, non affiché.** La seule source des badges est `lib/glRewardsCatalog.js` (familles et
+paliers Fil, Nœud, Étoffe) ; ce fichier et la table `gl_tenir_badges` restent pour les anciennes
+parties et la reprise `lib/glRewardsBackfill.js`. Les noms suivent les titres du catalogue, en
+formes doubles (« Fouilleuse / Fouilleur », `premiere_page` et `trouveur` : « Trouveuse /
+Trouveur ») ; les seuils, eux, ne sont pas alignés.
+
 `{ "format", "badges": [ { code, nom, critere, regle: { type, seuil, source }, icone } ] }` —
 `regle.type` ∈ `compteur | serie_hebdo | saisie_prof | reserve` ; `seuil` entier ou `null`
 (`reserve`) ; `source` nomme le compteur à dériver des événements `gl_game_events` ou des tables
 existantes. `icone` est un mot-clé, pas un fichier. Aucun badge ne donne de ressource. Lexique
-(L2) : `passeur_de_seuil` s'appelle « Grand voyageur », `revelateur` « Voyant des fils » (les codes
+(L2) : `passeur_de_seuil` s'appelle « Grande voyageuse / Grand voyageur », `revelateur` « Voyante /
+Voyant des fils » (les codes
 ne changent pas). Ensemble unifié (M21) : `gardien_des_fils` compte aussi les fils de
-l'adaptation (source `defis_trame_fils`), et `bon_rangeur` (« Bon rangeur », source
-`defis_trame_ranger` : jeux de « Le bon rôle » ou « Le bon pays » rangés ; nom à confirmer).
+l'adaptation (source `defis_trame_fils`), et `bon_rangeur` (« Bonne rangeuse / Bon
+rangeur », source `defis_trame_ranger` : jeux de « Le bon rôle » ou « Le bon pays » rangés).
 
 ## `olu-lignes.json`
 
@@ -185,10 +201,13 @@ l'adaptation (source `defis_trame_fils`), et `bon_rangeur` (« Bon rangeur », s
 
 - `id` : 48 caractères au plus.
 - `moment` ∈ `ouverture | jet | question | fouille | tenir | voile | sort | seuil | peripetie | bestiaire | oiseau | erreur | bourse_pleine | defi_case_recu | defi_case_releve | defi_case_pas_encore | defi_trame_reussi | premiere_fois` (`bourse_pleine` : E5, au moins trois membres d'une équipe au plafond, dit une fois par séance à l'écran d'équipe, jamais en projection).
-- `moment = premiere_fois` (ensemble unifié, M8) : ligne dite **une seule fois par partie** — par équipe quand elle porte `{equipe}` —, à la première occurrence de l'évènement `cle`. `cle` (obligatoire, une ligne par clé, liste `PREMIERE_FOIS_CLES` de `lib/glTenirOlu.js` : `avancer`, `question_pas_encore`, `chercher`, `chaud_froid`, `peripetie`, `defi_case`, `trame`, `role`, `tenir`, `erreur_du_jour`, `voile`, `sous_le_voile`, `page_temoin`, `palissement`, `sorts`, `lumiere`, `marche`, `un_de_pose`, `un_de_joue`, `main`, `camp`, `cordee_offerte`, `lettre`, `comptes`) ; `seance_escalier` (0 à 6) : séance du chapitre 1 où la nouveauté s'ouvre, 0 = hors escalier — dans une partie qui monte l'escalier, la ligne ne se dit pas avant cette séance. `cle` et `seance_escalier` sont refusées sur tout autre moment. Identifiants `olu-pf-<cle>`. Olu dit le geste, jamais de morale. Deux clés n'ont aucun évènement : `main` (en attente) et `comptes` (« Le Marché et le Seuil s'ouvrent depuis le compte de chacun. »), que la tablette d'équipe dit elle-même, une fois par onglet, quand un tour est ouvert et que le Marché l'est aussi.
+- `moment = premiere_fois` (ensemble unifié, M8) : ligne dite **une seule fois par partie** — par équipe quand elle porte `{equipe}` —, à la première occurrence de l'évènement `cle`. `cle` (obligatoire, une ligne par clé, liste `PREMIERE_FOIS_CLES` de `lib/glTenirOlu.js` : `avancer`, `question_pas_encore`, `chercher`, `chaud_froid`, `sonde`, `peripetie`, `defi_case`, `trame`, `role`, `tenir`, `erreur_du_jour`, `voile`, `sous_le_voile`, `page_temoin`, `palissement`, `sorts`, `lumiere`, `marche`, `un_de_pose`, `un_de_joue`, `main`, `camp`, `cordee_offerte`, `lettre`, `comptes`) ; `seance_escalier` (0 à 6) : séance du chapitre 1 où la nouveauté s'ouvre, 0 = hors escalier — dans une partie qui monte l'escalier, la ligne ne se dit pas avant cette séance. `cle` et `seance_escalier` sont refusées sur tout autre moment. Identifiants `olu-pf-<cle>`. Olu dit le geste, jamais de morale. La clé `main` a son évènement, `main_prise` : la première main qu'un écran garde dans la partie alors qu'un autre écran de la même équipe est connecté (`lib/glEquipeEtat.js › direLaPremiereMain`) ; au tableau, rien. Une seule clé n'a aucun évènement : `comptes` (« Le Marché et le Seuil s'ouvrent depuis le compte de chacun. »), que la tablette d'équipe dit elle-même, une fois par onglet, quand un tour est ouvert et que le Marché l'est aussi.
 - `expression` ∈ `neutre | joie | curieux | surpris | agace | pensif | explique | peur`.
 - `variables` : sous-ensemble de `equipe`, `n`, `biome`, calculé depuis les `{…}` du texte.
-- `moment = oiseau` : ligne dite **après** le passage de l'oiseau (Olu se fige pendant).
+- `moment = oiseau` : ligne dite **après** le passage de l'oiseau (Olu se fige pendant), à
+  l'évènement `chapardeur` ou `nid_rendu`. Cinq lignes, sans `plateaux` (le champ n'est lu que
+  pour `erreur`) : elles se taisent tant que `gameplay.tenir_chapardeur` est coupé, et se disent
+  sur tout plateau dès qu'il est rallumé. Jamais le nom ni le cri de l'oiseau.
 - `moment = erreur` : erreur volontaire d'Olu, une par séance au hasard ; `correction` est la phrase
   dite quand une équipe corrige, ou en fin de tour si personne ne corrige ; `plateaux` (`[1-4]`
   ou `"tous"`) : plateaux où l'erreur se tire — les élèves doivent pouvoir la corriger avec ce
@@ -221,7 +240,7 @@ Mentorat, SL033 Héritage ; SL036 à SL050 pour les nouveaux, SL022/029/034/035 
 sorts de `gl_spells` absents du fichier. **Une seule monnaie** (ensemble unifié, M1, PR 4) :
 `ressource` vaut toujours `gemmes` (`cartes` pour le seul sort de classe, sorti du grimoire) ; les
 valeurs `coeurs`, `peuple`, `choix` et `pacte` sont refusées par le chargeur. La Consécration
-coûte 8 gemmes : c'est le but de l'année, affiché grisé dès le chapitre 1. Ensemble unifié (M6, 17 novembre 2026) : **19 sorts** au grimoire ; un sort
+coûte 8 gemmes : c'est le but de l'année, affiché grisé dès le chapitre 1. Ensemble unifié (M6, 17 novembre 2026) : **19 sorts** au catalogue, **18 ouverts par défaut** — Relance (`SL005`) reste `actif` et lié à ses chapitres, mais le réglage `relance` (`gameplay.tenir_relance`, défaut `false`) l'éteint : aucun écran ne le propose, aucun jet n'attend ; à `true`, il revient sans déploiement ni import (`SORTS_A_REGLAGE` de `src/shared/glTenirEscalierCore.js`). Un sort
 `actif: false` (Nommer, Héritage, Boussole, Tablette, Musique, Lumière) reste au fichier, passe en
 `propose` et n'est ouvert à aucun chapitre ; la Cordée (fenêtre `jeu`, `effet_auto_json.prochain_tour`)
 agit au tour suivant et `offerte_plateau_4` la rend gratuite une fois par équipe au plateau 4.
@@ -236,6 +255,14 @@ rattachements `gl_chapter_spells` sont réécrits depuis `ouverture_par_chapitre
 sorts marqués, gardés tels quels. Un sort peut aussi être **créé** depuis l'interface
 (`POST /api/gl/admin/spells/tenir`, code `SL###` attribué) : absent du fichier, il naît marqué et
 reste en base tant qu'on ne le reporte pas ici.
+
+**Progression** (`SL002`, décision du 29/11/2026) : `effet_auto_json` vaut `{ type: "move_delta",
+pas_libre: true, cout_par_case: 2, max_cases: 6, appliquer_case: false }` — l'équipe avance ou
+recule du nombre de cases qu'elle choisit ; le coût vaut `cout_par_case × nombre de cases`, calculé
+par le serveur (`cout` porte le prix d'une case, affiché à l'écran) ; `max_cases` plafonne un
+lancement (0 à 20, 0 = sans plafond, 6 si absent). L'ancienne forme `choix: [-1, 1]` reste
+valide (`exemple/sorts.json` la garde). Prix de la case et plafond se règlent aussi dans
+Contenus → Sortilèges.
 
 **Mentorat et Lettre** (M23) : leurs textes vivent dans `effet_auto_json` — `{ type: "mentorat",
 consigne, critere_prof, retour_pas_encore, retour_valide }` et `{ type: "lettre", presentation,
@@ -254,7 +281,8 @@ La Plume en est sortie ; « Seconde chance » porte une `condition` : elle n'exi
 `defaut` : valeurs du profil `complet`, une clé par réglage `gameplay.tenir_<clé>` ; `profils` :
 `complet` (aucun écart) et `court` (`ecarts` appliqués par-dessus `defaut`). Le profil `prologue`
 a disparu (ensemble unifié, M8) : l'escalier du chapitre 1 le remplace — réglage `escalier`
-(`true` : une partie créée au plateau 1 ouvre ses règles séance après séance). `pages_par_semaine`
+(`true` : une partie créée au plateau 1 ouvre ses règles séance après séance, en **cinq marches**,
+une par jour au plus à la clôture d'un tour). `pages_par_semaine`
 (4) est la limite de veillée unique ; elle remplace `pages_veillee_par_semaine` et
 `defis_pages_par_semaine`. `max_health_points` a quitté le fichier (ensemble unifié, M1 : une seule
 monnaie ; `max_power_points`, 8, est le plafond de la bourse) — un fichier qui le porterait encore

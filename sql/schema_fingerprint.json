@@ -1,7 +1,7 @@
 {
   "format": 1,
   "description": "Empreinte du schéma attendu (base fraîche du dépôt), hors tables gl_* et tables étrangères connues. Régénérer : node scripts/schema-fingerprint.js --write (sur une base fraîche à jour).",
-  "migration": "392_gl_spells_modifie_interface.sql",
+  "migration": "398_gl_lumiere_trame_total.sql",
   "tables": {
     "app_settings": {
       "columns": {

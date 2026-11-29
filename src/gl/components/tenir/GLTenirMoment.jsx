@@ -13,6 +13,8 @@ import { GLCeQuiChange } from './GLCeQuiChange.jsx';
 import { GLEquipeAppareils } from './GLEquipeAppareils.jsx';
 import { ROLES_EN_CONSEIL } from '../../../shared/glSortMomentsCore.js';
 import { numeroCase } from '../../../shared/glCaseNumeroCore.js';
+import { TEXTES_DE_FIN } from '../../utils/glTenirMoment.js';
+import { pisteFicheEnRepli } from '../../constants/tenirTextes.js';
 
 /** Pictogramme (décoratif) des états où il n'y a rien à toucher. */
 const PICTOS = Object.freeze({
@@ -43,6 +45,8 @@ export function GLTenirMoment({
   lignes = [],
   gameId,
   teamName = '',
+  /** Poste du prof : équipe pour laquelle l'écran agit (ses sorts sont lus pour elle). */
+  pourEquipe = null,
   /** Réglages de la partie (`tenir.settings`) : délai de débat, dés. */
   settings = null,
   /** Bloc `tenir.equipe` : les appareils qui demandent à rejoindre l'équipe. */
@@ -69,8 +73,14 @@ export function GLTenirMoment({
   onGeste = null,
   onArreterFouille = null,
   onContinuer = null,
-  /** Ouvre la fiche ou le mot du glossaire d'une piste (M22) ; `null` sur la tablette d'équipe. */
+  /**
+   * Ouvre la fiche ou le mot du glossaire d'une piste (M22). Sur la tablette d'équipe et au poste
+   * du prof : une feuille en lecture seule, par-dessus la carte ; sur le compte d'un élève :
+   * l'onglet de la fiche. `null` : le texte de la piste seul.
+   */
   onOuvrirPiste = null,
+  /** `pisteIllisible(piste)` : sa feuille n'a pas pu se lire ici — plus de bouton, le repli. */
+  pisteIllisible = null,
   onGarderJet = null,
   /** `onRelance(code)` : ouvre l'assistant de sort sur Relance ; `null` si les sorts sont fermés. */
   onRelance = null,
@@ -82,10 +92,20 @@ export function GLTenirMoment({
   /** `onJeterSort(code)` : un sort choisi dans la liste dépliée. */
   onJeterSort = null,
   onRecharger = null,
+  /**
+   * Poste du prof, au tableau. `onFinDuTour(fin)` : le gros bouton de l'état `suivante`
+   * (« Équipe suivante », ou le geste du voile pour la dernière équipe) ; `onPasser` : le lien
+   * discret qui passe la main avant la fin ; `onPasserQuestion` : la question de case passée sans
+   * réponse. Sans eux, rien de cela n'est montré.
+   */
+  onFinDuTour = null,
+  onPasser = null,
+  onPasserQuestion = null,
 }) {
   if (!moment) return null;
   const { etat } = moment;
   const numeroJet = jetEnSuspens ? numeroCase(jetEnSuspens.index) : null;
+  const pisteEnRepli = !!retour?.piste && pisteIllisible?.(retour.piste) === true;
 
   /** Une puce : un autre geste ouvert, ou l'entrée des défis de la Trame. */
   const puce = (p) =>
@@ -114,6 +134,37 @@ export function GLTenirMoment({
     </ul>
   ) : null;
 
+  /** Poste du prof : passer la main avant que l'équipe ait fini (lien discret, journalisé). */
+  const lienPasser =
+    moment.passer && onPasser ? (
+      <GLButton
+        type="button"
+        variant="ghost"
+        size="sm"
+        className="gl-tenir-moment__passer"
+        disabled={occupe}
+        onClick={() => onPasser()}
+        data-testid="gl-tenir-passer"
+      >
+        {TEXTES_DE_FIN.passer}
+      </GLButton>
+    ) : null;
+  /** Poste du prof : passer la question de case sans y répondre (sans effet, journalisé). */
+  const lienPasserQuestion =
+    moment.passerQuestion && onPasserQuestion ? (
+      <GLButton
+        type="button"
+        variant="ghost"
+        size="sm"
+        className="gl-tenir-moment__passer"
+        disabled={occupe || !!caseQuestion?.busy}
+        onClick={() => onPasserQuestion()}
+        data-testid="gl-tenir-passer-question"
+      >
+        {TEXTES_DE_FIN.passerQuestion}
+      </GLButton>
+    ) : null;
+
   /** États sans rien à toucher : un mot, et ce qui reste ouvert hors du tour. */
   const repos = (suite = null) => (
     <>
@@ -128,6 +179,7 @@ export function GLTenirMoment({
       </EmptyState>
       {suite}
       {puces}
+      {lienPasser}
     </>
   );
 
@@ -155,15 +207,18 @@ export function GLTenirMoment({
     case 'question':
       corps =
         moment.origine === 'case' ? (
-          <GLTenirQuestionCard
-            question={caseQuestion?.question}
-            title="La question de la case"
-            submitLabel="Valider"
-            delaiSecondes={Number(settings?.delai_debat_secondes) || 0}
-            disabled={!!caseQuestion?.busy}
-            onAnswer={(choiceId) => caseQuestion?.repondre(choiceId)}
-            onClose={caseQuestion?.fermer}
-          />
+          <>
+            <GLTenirQuestionCard
+              question={caseQuestion?.question}
+              title="La question de la case"
+              submitLabel="Valider"
+              delaiSecondes={Number(settings?.delai_debat_secondes) || 0}
+              disabled={!!caseQuestion?.busy}
+              onAnswer={(choiceId) => caseQuestion?.repondre(choiceId)}
+              onClose={caseQuestion?.fermer}
+            />
+            {lienPasserQuestion}
+          </>
         ) : (
           <GLTenirQuestionCard
             question={chasse?.question?.question}
@@ -262,16 +317,23 @@ export function GLTenirMoment({
           {retour.piste?.texte ? (
             <p className="gl-tenir-equipe__piste" data-testid="gl-tenir-piste-reponse">
               {retour.piste.texte}{' '}
-              {onOuvrirPiste ? (
+              {onOuvrirPiste && !pisteEnRepli ? (
                 <GLButton
                   type="button"
                   variant="ghost"
                   size="sm"
                   onClick={() => onOuvrirPiste(retour.piste)}
+                  data-testid="gl-tenir-piste-ouvrir"
                 >
                   {retour.piste.type === 'fiche' ? 'Ouvrir la fiche' : 'Ouvrir le glossaire'}
                 </GLButton>
               ) : null}
+            </p>
+          ) : null}
+          {/* La feuille n'a pas pu se lire ici : la carte dit où trouver la fiche. */}
+          {pisteEnRepli && retour.piste.type === 'fiche' && retour.piste.nom ? (
+            <p className="gl-tenir-equipe__piste" data-testid="gl-tenir-piste-repli">
+              {pisteFicheEnRepli(retour.piste.nom)}
             </p>
           ) : null}
           <GLButton type="button" onClick={() => onContinuer?.()} data-testid="gl-tenir-continuer">
@@ -314,9 +376,12 @@ export function GLTenirMoment({
             </GLButton>
           )}
           {puces}
+          {lienPasserQuestion}
+          {lienPasser}
           {moment.sorts && onJeterSort ? (
             <GLSortsParMoment
               gameId={gameId}
+              teamId={pourEquipe}
               refreshKey={cleDeRelecture}
               disabled={occupe}
               onJeter={(code) => onJeterSort(code)}
@@ -332,6 +397,24 @@ export function GLTenirMoment({
               onArrivee={(playerId) => onArrivee?.(playerId)}
             />
           ) : null}
+        </>
+      );
+      break;
+    case 'suivante':
+      // Poste du prof : l'équipe active a fini — un seul bouton passe la main (ou mène au voile).
+      corps = (
+        <>
+          <GLButton
+            type="button"
+            className="gl-tenir-moment__gros"
+            disabled={occupe}
+            data-geste="suivante"
+            data-fin={moment.fin || undefined}
+            onClick={() => onFinDuTour?.(moment.fin)}
+          >
+            <span className="gl-tenir-moment__gros-libelle">{moment.libelle}</span>
+          </GLButton>
+          {puces}
         </>
       );
       break;

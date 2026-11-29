@@ -2884,7 +2884,11 @@ a.gl-glossary-inline-link:hover,
     max(12px, env(safe-area-inset-right, 0px))
     max(12px, env(safe-area-inset-bottom, 0px))
     max(12px, env(safe-area-inset-left, 0px));
-  background: rgba(15, 23, 42, 0.48);
+  /* Décision 27 : une question ne se lit jamais avec sa réponse visible sur le plateau. Le fond
+     est presque opaque, au vert pétrole du jeu (--gl-color-primary), et flouté. */
+  background: rgba(1, 58, 64, 0.94);
+  -webkit-backdrop-filter: blur(16px) saturate(0.4);
+  backdrop-filter: blur(16px) saturate(0.4);
 }
 
 .gl-qcm-popover-overlay .gl-btn--primary {
@@ -6636,6 +6640,38 @@ body.gl-glossary-popover-open {
   margin-top: 1.25rem;
 }
 .gl-chapter-scenes .gl-chapter-illustration { margin: 0; }
+
+/* Page Histoire (lot contenu-3) : colonne de lecture, figures légendées intercalées. */
+.gl-history { max-width: 68ch; margin-inline: auto; }
+.gl-history .gl-history__figure { margin: 1.25rem 0; text-align: center; }
+.gl-history .gl-history__figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 55vh;
+  margin-inline: auto;
+  object-fit: contain;
+  border-radius: 12px;
+}
+.gl-history .gl-history__figure--first img { max-height: 40vh; }
+.gl-history .gl-history__figure--portrait img { width: auto; max-width: 60%; }
+.gl-history .gl-history__figure figcaption {
+  margin-top: 0.4rem;
+  font-size: var(--text-sm); /* ≈ 0,9 rem : la garde typographique impose un jeton */
+  font-style: italic;
+  color: var(--gl-color-text-muted);
+  text-align: center;
+}
+.gl-history .gl-history__figures { display: grid; grid-template-columns: 1fr; gap: 0 1rem; }
+/* 900 px demandés ; la garde des points de rupture impose l'échelle (lg = 1024 px). */
+@media (min-width: 1024px) {
+  .gl-history .gl-history__figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.gl-history .gl-history__gallery-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 0.85rem; }
+.gl-history .gl-history__gallery-grid .gl-history__figure { margin: 0.6rem 0; }
+.gl-history .gl-history__reading,
+.gl-history .gl-history__reading-line { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px dashed var(--gl-border); }
+.gl-history .gl-history__reading-line { color: var(--gl-color-text-muted); font-style: italic; }
 
 .gl-selene-carnet__coupe,
 .gl-feui-discovery__coupe { margin-top: 0.75rem; padding-top: 0.65rem; border-top: 1px dashed #c4b5a0; }

@@ -10,8 +10,8 @@
  *   de son plateau ;
  * - la zone `cz-p2-08` porte le feuillet `ep-I-06`, sa question et sa question de lecture.
  *
- * Porte sur les DONNÉES semées par la migration 365 et les catalogues : une base neuve de CI
- * (sans biomes ni corpus) le dit et passe.
+ * Porte sur les DONNÉES semées par la migration 365 et les catalogues : sur une base neuve de CI
+ * (sans biomes ni corpus), chaque contrôle est sauté (`t.skip`), avec sa raison.
  */
 
 require('../helpers/setup');
@@ -36,7 +36,7 @@ async function corpusPresent(t) {
     "SELECT COUNT(*) AS n FROM gl_qcm_questions WHERE statut = 'actif' AND question_code REGEXP '^G?QCM[0-9]'",
   );
   if (Number(row?.n) >= SEUIL_CORPUS) return true;
-  t.diagnostic(`Corpus QCM absent (${Number(row?.n) || 0} questions) : contrôle sauté`);
+  t.skip(`Corpus QCM absent (${Number(row?.n) || 0} questions) : contrôle sauté`);
   return false;
 }
 
@@ -49,7 +49,7 @@ async function corpusPresent(t) {
 async function cataloguePresent(t) {
   const row = await db.queryOne('SELECT COUNT(*) AS n FROM gl_chasse_zones WHERE actif = 1');
   if (Number(row?.n) >= 30) return true;
-  t.diagnostic(`Catalogue des zones absent (${Number(row?.n) || 0} zones) : contrôle sauté`);
+  t.skip(`Catalogue des zones absent (${Number(row?.n) || 0} zones) : contrôle sauté`);
   return false;
 }
 
@@ -173,7 +173,7 @@ test('L5 : cz-p2-08 est active avec le feuillet ep-I-06, sa question et sa quest
     "SELECT z.actif, z.feuillet_code, z.question_code, z.geometrie_prete, f.plateau_number, f.statut FROM gl_chasse_zones z LEFT JOIN gl_lore_feuillets f ON f.feuillet_code = z.feuillet_code WHERE z.zone_key = 'cz-p2-08'",
   );
   if (!zone) {
-    t.diagnostic('Catalogue des zones absent : contrôle sauté');
+    t.skip('Catalogue des zones absent : contrôle sauté');
     return;
   }
   assert.equal(Number(zone.actif), 1);

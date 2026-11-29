@@ -9,6 +9,7 @@ export const LEARNING_TYPE_TO_FIELD = {
   feuillet: 'feuillet_codes',
   content_page: 'content_page_slugs',
   ecosystem: 'ecosystem_slugs',
+  chapter_story: 'chapter_story_plateaux',
 };
 
 export function isLearnedIn(res, type, ref) {

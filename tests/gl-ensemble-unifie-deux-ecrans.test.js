@@ -26,26 +26,35 @@ const dire = (input) =>
   moments.maintenantVousPouvez(input).map((m) => `${m.role || 'Toute l’équipe'} : ${m.texte}`);
 const auth = (t) => ({ Authorization: `Bearer ${t}` });
 
-test('cinq rôles (M10), à parité, en conseil : Gestionnaire, Éclaireuse ou Éclaireur, Opératrice ou Opérateur, Secrétaire, Assistante ou Assistant', () => {
+test('cinq rôles (M10), à parité, en conseil : Gestionnaire, Éclaireuse ou Éclaireur (fouille), Opératrice ou Opérateur (répond), Secrétaire, Assistante ou Assistant', () => {
+  // Décision du 24/11/2026 : les deux gestes du tour se sont échangés.
   assert.deepEqual(moments.ROLES_TENIR, {
     lancer: 'Gestionnaire',
-    repondre: 'Éclaireuse ou Éclaireur',
-    fouiller: 'Opératrice ou Opérateur',
+    repondre: 'Opératrice ou Opérateur',
+    fouiller: 'Éclaireuse ou Éclaireur',
     lire: 'Secrétaire',
     jeter: 'Assistante ou Assistant',
   });
-  assert.equal(moments.roleDuGeste('fouiller'), 'Opératrice ou Opérateur');
-  // À quatre, l'Assistante ou l'Assistant fait aussi l'Éclaireur.
-  assert.equal(moments.roleDuGeste('repondre', 5), 'Éclaireuse ou Éclaireur');
+  assert.equal(moments.roleDuGeste('fouiller'), 'Éclaireuse ou Éclaireur');
+  // À quatre, l'Assistante ou l'Assistant fait aussi l'Opératrice ou l'Opérateur.
+  assert.equal(moments.roleDuGeste('fouiller', 4), 'Éclaireuse ou Éclaireur');
+  assert.equal(moments.roleDuGeste('repondre', 5), 'Opératrice ou Opérateur');
   assert.equal(moments.roleDuGeste('repondre', 4), 'Assistante ou Assistant');
-  assert.equal(moments.roleDuGeste('repondre', 0), 'Éclaireuse ou Éclaireur');
+  assert.equal(moments.roleDuGeste('repondre', 0), 'Opératrice ou Opérateur');
   assert.equal(moments.roleDuGeste('lancer', 4), 'Gestionnaire');
   assert.equal(moments.roleDuGeste('trame'), null);
   for (const [geste, phrase] of Object.entries(moments.ROLES_EN_CONSEIL)) {
     assert.match(phrase, /^C’est le moment d/, geste);
     assert.equal(findForbiddenString(phrase), null, geste);
   }
-  assert.match(moments.ROLES_EN_CONSEIL.fouiller, /Opératrice ou de l’Opérateur/);
+  assert.equal(
+    moments.ROLES_EN_CONSEIL.fouiller,
+    'C’est le moment de l’Éclaireuse ou de l’Éclaireur.',
+  );
+  assert.equal(
+    moments.ROLES_EN_CONSEIL.repondre,
+    'C’est le moment de l’Opératrice ou de l’Opérateur.',
+  );
   assert.match(moments.ROLES_EN_CONSEIL.jeter, /Assistante ou de l’Assistant/);
 });
 
@@ -60,15 +69,15 @@ test('« Maintenant, vous pouvez… » : seulement ce qui est possible à cet in
     }),
     [
       'Gestionnaire : lancer les dés',
-      'Éclaireuse ou Éclaireur : la question de la case',
-      'Opératrice ou Opérateur : 2 fouilles',
+      'Opératrice ou Opérateur : la question de la case',
+      'Éclaireuse ou Éclaireur : 2 fouilles',
       'Secrétaire : 1 page à lire et à faire tenir',
       'Assistante ou Assistant : les sorts',
     ],
   );
   // Dés lancés, une fouille de moins, plus de question : la liste suit.
   assert.deepEqual(dire({ perms: TOUT, phase: 'jeu', aLance: true, fouillesRestantes: 1 }), [
-    'Opératrice ou Opérateur : 1 fouille',
+    'Éclaireuse ou Éclaireur : 1 fouille',
     'Assistante ou Assistant : les sorts',
   ]);
   // Après une case Souffle : un seul dé, dit sans drame.
@@ -80,7 +89,7 @@ test('« Maintenant, vous pouvez… » : seulement ce qui est possible à cet in
     'Assistante ou Assistant : les sorts',
   ]);
   assert.deepEqual(dire({ perms: { fouiller: true }, phase: 'jeu' }), [
-    'Opératrice ou Opérateur : fouiller',
+    'Éclaireuse ou Éclaireur : fouiller',
   ]);
   assert.deepEqual(dire({ perms: { tenir: true }, phase: 'jeu', pagesATenir: 3 }), [
     'Secrétaire : 3 pages à lire et à faire tenir',
@@ -95,13 +104,48 @@ test('« Maintenant, vous pouvez… » : seulement ce qui est possible à cet in
       pagesATenir: 2,
       sortsOuverts: false,
     }),
-    ['Opératrice ou Opérateur : 2 fouilles'],
+    ['Éclaireuse ou Éclaireur : 2 fouilles'],
   );
   // À quatre, la question revient à l'Assistante ou à l'Assistant.
   assert.deepEqual(
     dire({ perms: { repondre: true }, phase: 'jeu', questionDue: true, effectif: 4 }),
     ['Assistante ou Assistant : la question de la case'],
   );
+  // La sonde (une par bonne réponse à une question de case) : dite avant la fouille, avec le
+  // rôle de qui vient de répondre — l'Opératrice ou l'Opérateur ; à quatre, l'Assistante ou
+  // l'Assistant. Elle suit le droit de fouiller, et ne dépend pas des fouilles restantes.
+  assert.deepEqual(
+    dire({
+      perms: TOUT,
+      phase: 'jeu',
+      aLance: true,
+      fouillesRestantes: 2,
+      sondesRestantes: 1,
+      sortsOuverts: false,
+    }),
+    ['Opératrice ou Opérateur : sonder le plateau', 'Éclaireuse ou Éclaireur : 2 fouilles'],
+  );
+  assert.deepEqual(
+    dire({
+      perms: { fouiller: true },
+      phase: 'jeu',
+      aLance: true,
+      fouillesRestantes: 0,
+      sondesRestantes: 2,
+      effectif: 4,
+    }),
+    ['Assistante ou Assistant : sonder le plateau'],
+  );
+  assert.equal(moments.roleDuGeste('sonder', 5), moments.roleDuGeste('repondre', 5));
+  assert.equal(moments.roleDuGeste('sonder', 4), moments.roleDuGeste('repondre', 4));
+  assert.equal(moments.roleDuGeste('sonder'), 'Opératrice ou Opérateur');
+  // Jamais sans le droit de fouiller, hors de la phase de jeu, ni sans sonde à jouer.
+  const sansSonde = (entree) => !dire(entree).some((l) => l.includes('sonder'));
+  assert.ok(sansSonde({ perms: { ...TOUT, fouiller: false }, phase: 'jeu', sondesRestantes: 1 }));
+  assert.ok(sansSonde({ perms: TOUT, phase: 'souffle', sondesRestantes: 1 }));
+  assert.ok(sansSonde({ perms: TOUT, phase: 'clos', sondesRestantes: 1 }));
+  assert.ok(sansSonde({ perms: TOUT, phase: 'jeu', aLance: true, sondesRestantes: 0 }));
+  assert.ok(sansSonde({ perms: TOUT, phase: 'jeu', aLance: true }));
   // Hors tour : les défis de la Trame (et une page à tenir en veillée) ; fermés, rien.
   assert.deepEqual(dire({ perms: { tenir: true }, phase: null, pagesATenir: 1 }), [
     'Secrétaire : 1 page à lire et à faire tenir',
@@ -181,7 +225,7 @@ test('« Ce qui change » (pur) : ton peuple, tes nouveaux sorts, le plateau', (
     });
   // 1 → 2 après l'escalier : tout est ouvert d'emblée, et le voile avance un peu plus vite.
   assert.equal(
-    change.lignePlateau(resolu({ escalier: true, escalier_pas: 4 }), 1).texte,
+    change.lignePlateau(resolu({ escalier: true, escalier_pas: 5 }), 1).texte,
     'Tout est ouvert dès la première séance ; le voile avance un peu plus vite.',
   );
   assert.equal(change.lignePlateau(resolu(null), 1).texte, 'Le voile avance un peu plus vite.');
@@ -217,7 +261,7 @@ before(async () => {
   p1 = await createTenirGame({
     stamp: Date.now(),
     plateau: 1,
-    overrides: { escalier: true, escalier_pas: 4 },
+    overrides: { escalier: true, escalier_pas: 5 },
   });
   // Le chapitre du plateau 2 doit exister avec ses sorts pour être annoncé.
   await createTenirGame({ stamp: Date.now() + 1, plateau: 2, status: 'draft' });

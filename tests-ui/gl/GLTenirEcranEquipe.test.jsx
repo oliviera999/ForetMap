@@ -16,8 +16,9 @@ vi.mock('../../src/gl/realtime/glSocketClient.js', () => ({
 /**
  * Chantier « écrans de séance », étape 4 — l'écran d'équipe en trois choses, monté en entier :
  * le bandeau, le plateau reçu, **une** carte du moment, le tiroir « L'équipe ». Ces tests
- * reprennent les scénarios de l'ancien écran empilé (`GLTenirEquipeView.test.jsx`, gardé pour
- * la surface « tableau ») : ce qui était un bouton grisé est désormais un bouton **absent**.
+ * reprennent les scénarios de l'ancien écran empilé (supprimé le 29/11/2026 : un seul écran
+ * d'équipe, quelle que soit la surface) : ce qui était un bouton grisé est désormais un bouton
+ * **absent**.
  */
 
 const TOUT = { jeter: true, lancer: true, repondre: true, fouiller: true, lire: true, tenir: true };
@@ -227,6 +228,10 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     const { rerender } = render(ecran());
     await waitFor(() => expect(etatDuMoment()).toBe('geste'));
     expect(gestesMontres()).not.toContain('repondre');
+    // Décision 27 : le plateau n'est flouté que pendant une question.
+    const plateauDeLEcran = screen.getByTestId('gl-tenir-plateau');
+    expect(plateauDeLEcran).not.toHaveClass('is-question-ouverte');
+    expect(plateauDeLEcran).not.toHaveAttribute('aria-hidden');
 
     // Une question attend l'équipe : un évènement arrive, l'écran relit son tour.
     etat.tour = {
@@ -239,12 +244,18 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     await screen.findByText('Qui disperse les graines du figuier ?');
     expect(etatDuMoment()).toBe('question');
     expect(gestesMontres()).toEqual([]);
+    // La question de la case est ouverte : le plateau à côté se floute, la réponse ne s'y lit pas.
+    expect(screen.getByTestId('gl-tenir-plateau')).toHaveClass('is-question-ouverte');
+    expect(screen.getByTestId('gl-tenir-plateau')).toHaveAttribute('aria-hidden', 'true');
     fireEvent.click(screen.getByLabelText('Le vent seul'));
     expect(screen.queryByTestId('gl-tenir-debat')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Valider' }));
     const retour = await screen.findByTestId('gl-tenir-case-retour');
     expect(retour.textContent).toBe('Pas encore : le figuier compte sur un oiseau.');
     expect(etatDuMoment()).toBe('retour');
+    // Répondue : le plateau redevient net.
+    expect(screen.getByTestId('gl-tenir-plateau')).not.toHaveClass('is-question-ouverte');
+    expect(screen.getByTestId('gl-tenir-plateau')).not.toHaveAttribute('aria-hidden');
     expect(apiGlMock).toHaveBeenCalledWith(
       '/api/gl/games/7/qcm/answer',
       'POST',
@@ -255,6 +266,97 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     fireEvent.click(screen.getByTestId('gl-tenir-continuer'));
     await waitFor(() => expect(etatDuMoment()).toBe('geste'));
     expect(screen.queryByTestId('gl-tenir-case-retour')).toBeNull();
+  });
+
+  test('délai de débat : « Valider » ne s’allume qu’après le délai réglé', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      brancher(
+        { round: { number: 1, phase: 'jeu', questionsEnAttente: [{ teamId: 2, markerId: 31 }] } },
+        {
+          '/markers/31/present-question': {
+            questionCode: 'TEX-P1-01',
+            presentation: {
+              presentationToken: 'jeton',
+              question: 'Qui disperse les graines du figuier ?',
+              choices: [
+                { id: 'c1', text: 'Le calao' },
+                { id: 'c2', text: 'Le vent seul' },
+              ],
+            },
+          },
+        },
+      );
+      const tenir = tenirWith();
+      tenir.settings = { ...tenir.settings, delai_debat_secondes: 8 };
+      render(ecran({ tenir }));
+      fireEvent.click(await screen.findByRole('button', { name: 'Répondre à la question' }));
+      await screen.findByText('Qui disperse les graines du figuier ?');
+      fireEvent.click(screen.getByLabelText('Le calao'));
+      const valider = screen.getByRole('button', { name: 'Valider' });
+      expect(valider.disabled).toBe(true);
+      expect(screen.getByTestId('gl-tenir-debat').textContent).toMatch(/s’allume dans 8 s/);
+      await vi.advanceTimersByTimeAsync(5000);
+      await waitFor(() =>
+        expect(screen.getByTestId('gl-tenir-debat').textContent).toMatch(/dans 3 s/),
+      );
+      expect(valider.disabled).toBe(true);
+      await vi.advanceTimersByTimeAsync(3500);
+      await waitFor(() => expect(valider.disabled).toBe(false));
+      expect(screen.queryByTestId('gl-tenir-debat')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  /**
+   * Un seul écran d'équipe (décision du 23/11/2026) : au tableau, le serveur n'ouvre aucun geste
+   * à l'équipe ; la tablette et le compte d'un élève montrent le même écran, dont la carte dit
+   * que le tour se joue au tableau.
+   */
+  test('surface « tableau » : le même écran ; en phase de jeu, « Le tour se joue au tableau. », sans bouton', async () => {
+    const auTableau = (phase) =>
+      tenirWith({}, { surface: 'tableau', round: phase ? { number: 1, phase } : null });
+    brancher({ round: { number: 1, phase: 'jeu' } });
+    const { rerender } = render(ecran({ tenir: auTableau('jeu') }));
+    await waitFor(() => expect(etatDuMoment()).toBe('joue'));
+    expect(screen.getByTestId('gl-tenir-equipe')).toHaveAttribute('data-surface', 'tableau');
+    expect(screen.getByTestId('gl-tenir-moment-joue')).toHaveTextContent(
+      'Le tour se joue au tableau.',
+    );
+    expect(gestesMontres()).toEqual([]);
+    expect(document.querySelectorAll('button:disabled')).toHaveLength(0);
+    // Le reste de l'écran ne change pas : bandeau, plateau, bouton du tiroir.
+    expect(screen.getByTestId('gl-tenir-bandeau')).toHaveTextContent('Licornes A');
+    expect(
+      within(screen.getByTestId('gl-tenir-plateau')).getByTestId('plateau-recu'),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId('gl-tenir-tiroir-bouton')).toBeInTheDocument();
+    // Hors de la phase de jeu, la carte dit ce qu'elle dit sur toute surface.
+    brancher({ round: { number: 1, phase: 'ouverture' } });
+    rerender(ecran({ tenir: auTableau('ouverture') }));
+    await waitFor(() =>
+      expect(screen.getByTestId('gl-tenir-moment-attente')).toHaveTextContent(
+        'Le tour s’ouvre : à vous de jouer dans un instant.',
+      ),
+    );
+    brancher({ round: { number: 1, phase: 'souffle' } });
+    rerender(ecran({ tenir: auTableau('souffle') }));
+    await waitFor(() =>
+      expect(screen.getByTestId('gl-tenir-moment-souffle')).toHaveTextContent('Le voile avance.'),
+    );
+    brancher({ round: { number: 1, phase: 'clos' } });
+    rerender(ecran({ tenir: auTableau('clos') }));
+    await waitFor(() =>
+      expect(screen.getByTestId('gl-tenir-moment-clos')).toHaveTextContent('Le tour est terminé.'),
+    );
+    brancher({ round: null });
+    rerender(ecran({ tenir: auTableau(null) }));
+    await waitFor(() =>
+      expect(screen.getByTestId('gl-tenir-moment-attente')).toHaveTextContent(
+        'Le prof ouvre bientôt le tour.',
+      ),
+    );
   });
 
   test('la main ailleurs : « Lina répond… », aucun geste ; l’écran se rallume à l’échéance', async () => {
@@ -421,7 +523,7 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     expect(lecturesDuTour()).toBeGreaterThan(lectures);
     // Le message reste lisible : le rechargement ne l'efface pas.
     const avis = await screen.findByTestId('gl-tenir-etat-perime');
-    expect(avis.textContent).toBe('L’équipe a déjà joué ce geste. Voici où vous en êtes.');
+    expect(avis.textContent).toBe('L’équipe vient de jouer. Voici où vous en êtes.');
     // Un autre appareil tient la main : pas ce message-là.
     window.dispatchEvent(new CustomEvent('gl:equipe-etat', { detail: { code: 'MAIN_AILLEURS' } }));
     expect(screen.getAllByTestId('gl-tenir-etat-perime')).toHaveLength(1);
@@ -457,6 +559,43 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     expect(gestesMontres()).toEqual(['fouiller']);
     fireEvent.click(screen.getByRole('button', { name: 'Arrêter de fouiller' }));
     expect(setFouilleMode).toHaveBeenLastCalledWith(false);
+  });
+
+  // Décision 27 : la question d'une zone (« Une page dort ici ») floute aussi le plateau ; la
+  // fouille, elle, n'est pas une question.
+  test('question de zone : le plateau se floute ; il redevient net quand la question se ferme', async () => {
+    const chasse = (question) => ({
+      carnet: { pages: [], fouilles: { restantes: 1, quota: 2, sousVoile: false } },
+      fouilleMode: false,
+      setFouilleMode: vi.fn(),
+      refresh: vi.fn(),
+      question,
+      repondre: vi.fn(),
+      clearQuestion: vi.fn(),
+    });
+    const question = {
+      questionCode: 'CZ-P1-01',
+      presentationToken: 'jeton',
+      question: 'Quel animal vit dans cette zone ?',
+      choices: [
+        { id: 'c1', text: 'Le renne' },
+        { id: 'c2', text: 'Le chameau' },
+      ],
+    };
+    const { rerender } = render(ecran({ chasse: chasse({ question }) }));
+    await waitFor(() => expect(etatDuMoment()).toBe('question'));
+    expect(screen.getByTestId('gl-tenir-plateau')).toHaveClass('is-question-ouverte');
+    expect(screen.getByTestId('gl-tenir-plateau')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByTestId('gl-tenir-plateau')).not.toHaveClass('is-fouille');
+
+    rerender(ecran({ chasse: chasse(null) }));
+    await waitFor(() => expect(etatDuMoment()).toBe('geste'));
+    expect(screen.getByTestId('gl-tenir-plateau')).not.toHaveClass('is-question-ouverte');
+    expect(screen.getByTestId('gl-tenir-plateau')).not.toHaveAttribute('aria-hidden');
+    // Une fouille en cours n'est pas une question : le plateau reste net, au bord doré.
+    rerender(ecran({ chasse: { ...chasse(null), fouilleMode: true } }));
+    await waitFor(() => expect(screen.getByTestId('gl-tenir-plateau')).toHaveClass('is-fouille'));
+    expect(screen.getByTestId('gl-tenir-plateau')).not.toHaveClass('is-question-ouverte');
   });
 
   test('fouille armée, puis le droit se ferme (dernière fouille jouée ailleurs, phase qui change) : le plateau se désarme seul', async () => {
@@ -516,6 +655,160 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     );
     await waitFor(() => expect(etatDuMoment()).toBe('souffle'));
     expect(screen.getByTestId('gl-tenir-moment-souffle')).toHaveTextContent('Le voile avance.');
+  });
+
+  // La sonde (chantier « décisions », lot moteur-4) : une bonne réponse à une question de case
+  // en donne une, que le tour sert à l'équipe (`sondesRestantes`).
+  describe('la sonde', () => {
+    const tourAvecSonde = (sondesRestantes) => ({
+      round: { number: 1, phase: 'jeu' },
+      teams: [{ id: 2, hasRolledDiceThisRound: true, sondesRestantes }],
+    });
+    const chasseAvec = (setFouilleMode, extra = {}) => ({
+      carnet: { pages: [], fouilles: { restantes: 2, quota: 2, sousVoile: false } },
+      fouilleMode: false,
+      sondeMode: false,
+      setFouilleMode,
+      refresh: vi.fn(),
+      ...extra,
+    });
+    /** Un évènement de plus dans la partie : l'écran relit le tour, comme en séance. */
+    const partieApres = (n) => ({
+      ...gameState,
+      events: Array.from({ length: n }, (_, i) => ({ id: i + 1, eventType: 'move', teamId: 9 })),
+    });
+
+    test('après une bonne réponse : « Sondez le plateau : touchez un dessin. » avant la fouille, plateau armé au bord doré ; puis le verdict « Sonde : … » et « Continuer »', async () => {
+      const setFouilleMode = vi.fn();
+      const etat = brancher(tourAvecSonde(1));
+      const { rerender } = render(ecran({ chasse: chasseAvec(setFouilleMode) }));
+      await waitFor(() => expect(etatDuMoment()).toBe('sonde'));
+      expect(screen.getByTestId('gl-tenir-moment-sonde')).toHaveTextContent(
+        'Sondez le plateau : touchez un dessin.',
+      );
+      // Le plateau passe en mode fouille de lui-même : son toucher enverra la sonde.
+      expect(screen.getByTestId('gl-tenir-plateau')).toHaveClass('is-fouille');
+      expect(screen.getByTestId('gl-tenir-equipe')).toHaveClass('is-fouille');
+      await waitFor(() => expect(setFouilleMode).toHaveBeenCalledWith(true, { sonde: true }));
+      // Aucun gros bouton : la sonde se joue sur le plateau. Les deux fouilles sont toujours là.
+      expect(document.querySelector('.gl-tenir-moment__gros')).toBeNull();
+      expect(gestesMontres()).toEqual(['fouiller', 'jeter']);
+      expect(document.querySelector('[data-geste="fouiller"]')).toHaveTextContent(
+        'Fouiller · 2 fouilles',
+      );
+      expect(findForbiddenString(screen.getByTestId('gl-tenir-equipe').textContent)).toBeNull();
+
+      // Le plateau est armé pour la sonde : la carte ne bouge pas, rien ne le désarme.
+      setFouilleMode.mockClear();
+      rerender(
+        ecran({ chasse: chasseAvec(setFouilleMode, { fouilleMode: true, sondeMode: true }) }),
+      );
+      expect(etatDuMoment()).toBe('sonde');
+      expect(setFouilleMode).not.toHaveBeenCalled();
+
+      // L'équipe touche un dessin : le verdict, préfixé « Sonde : », et « Continuer ».
+      etat.tour = tourAvecSonde(0);
+      const avant = lecturesDuTour();
+      rerender(
+        ecran({
+          gameState: partieApres(1),
+          chasse: chasseAvec(setFouilleMode, {
+            dernierVerdict: { verdict: 'chaud', sonde: true, at: 30 },
+          }),
+        }),
+      );
+      expect(etatDuMoment()).toBe('retour');
+      expect(screen.getByTestId('gl-tenir-retour')).toHaveTextContent(
+        'Sonde : chaud, une page dort tout près.',
+      );
+      expect(screen.getByTestId('gl-tenir-plateau')).not.toHaveClass('is-fouille');
+      await waitFor(() => expect(lecturesDuTour()).toBeGreaterThan(avant));
+      fireEvent.click(screen.getByTestId('gl-tenir-continuer'));
+      // La sonde est jouée : la carte passe à la fouille, deux fouilles intactes.
+      await waitFor(() => expect(etatDuMoment()).toBe('geste'));
+      const gros = document.querySelector('.gl-tenir-moment__gros');
+      expect(gros).toHaveAttribute('data-geste', 'fouiller');
+      expect(gros).toHaveTextContent('2 fouilles');
+      expect(setFouilleMode).not.toHaveBeenCalledWith(true, { sonde: true });
+    });
+
+    test('« Fouiller », en puce, passe à la fouille ; « Arrêter de fouiller » revient à la sonde', async () => {
+      const setFouilleMode = vi.fn();
+      brancher(tourAvecSonde(1));
+      const { rerender } = render(ecran({ chasse: chasseAvec(setFouilleMode) }));
+      await waitFor(() => expect(etatDuMoment()).toBe('sonde'));
+      rerender(
+        ecran({ chasse: chasseAvec(setFouilleMode, { fouilleMode: true, sondeMode: true }) }),
+      );
+      setFouilleMode.mockClear();
+      fireEvent.click(document.querySelector('[data-geste="fouiller"]'));
+      expect(setFouilleMode).toHaveBeenCalledWith(true);
+      // Le plateau attend une fouille : la carte est celle d'une fouille, sans rien réarmer.
+      setFouilleMode.mockClear();
+      rerender(ecran({ chasse: chasseAvec(setFouilleMode, { fouilleMode: true }) }));
+      expect(etatDuMoment()).toBe('geste');
+      expect(screen.getByTestId('gl-tenir-fouilles')).toHaveTextContent(
+        'Touchez la carte · 2 fouilles',
+      );
+      expect(setFouilleMode).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByRole('button', { name: 'Arrêter de fouiller' }));
+      expect(setFouilleMode).toHaveBeenLastCalledWith(false);
+      setFouilleMode.mockClear();
+      rerender(ecran({ chasse: chasseAvec(setFouilleMode) }));
+      expect(etatDuMoment()).toBe('sonde');
+      await waitFor(() => expect(setFouilleMode).toHaveBeenCalledWith(true, { sonde: true }));
+    });
+
+    test('sonde armée, puis elle n’est plus à jouer (un autre appareil l’a jouée, la phase change) : le plateau se désarme seul', async () => {
+      const setFouilleMode = vi.fn();
+      const etat = brancher(tourAvecSonde(1));
+      const armee = () => chasseAvec(setFouilleMode, { fouilleMode: true, sondeMode: true });
+      const { rerender } = render(ecran({ chasse: chasseAvec(setFouilleMode) }));
+      await waitFor(() => expect(etatDuMoment()).toBe('sonde'));
+      await waitFor(() => expect(setFouilleMode).toHaveBeenCalledWith(true, { sonde: true }));
+      rerender(ecran({ chasse: armee() }));
+      expect(setFouilleMode).not.toHaveBeenCalledWith(false);
+      // Un autre appareil de l'équipe joue la sonde : le tour relu n'en sert plus.
+      etat.tour = tourAvecSonde(0);
+      rerender(ecran({ gameState: partieApres(1), chasse: armee() }));
+      await waitFor(() => expect(setFouilleMode).toHaveBeenCalledWith(false));
+      expect(etatDuMoment()).toBe('geste');
+      expect(screen.getByTestId('gl-tenir-plateau')).not.toHaveClass('is-fouille');
+
+      // Le prof passe au voile pendant que la sonde attend : même chose.
+      etat.tour = tourAvecSonde(1);
+      setFouilleMode.mockClear();
+      rerender(
+        ecran({
+          gameState: partieApres(2),
+          chasse: armee(),
+          tenir: tenirWith({}, { round: { number: 1, phase: 'souffle' } }),
+        }),
+      );
+      await waitFor(() => expect(setFouilleMode).toHaveBeenCalledWith(false));
+      await waitFor(() => expect(etatDuMoment()).toBe('souffle'));
+    });
+
+    test('sans sonde, sans chasse ou sans le droit de fouiller : la carte ne la propose pas', async () => {
+      const setFouilleMode = vi.fn();
+      brancher(tourAvecSonde(0));
+      const { unmount } = render(ecran({ chasse: chasseAvec(setFouilleMode) }));
+      await waitFor(() => expect(etatDuMoment()).toBe('geste'));
+      expect(setFouilleMode).not.toHaveBeenCalledWith(true, { sonde: true });
+      unmount();
+      // Droit de fouiller fermé (fenêtre du prof en hybride) : la sonde attend avec lui.
+      brancher(tourAvecSonde(1));
+      render(
+        ecran({
+          chasse: chasseAvec(setFouilleMode),
+          tenir: tenirWith({ ...TOUT, fouiller: false }, { surface: 'hybride' }),
+        }),
+      );
+      await waitFor(() => expect(lecturesDuTour()).toBeGreaterThan(0));
+      await waitFor(() => expect(etatDuMoment()).toBe('geste'));
+      expect(screen.queryByTestId('gl-tenir-moment-sonde')).toBeNull();
+      expect(setFouilleMode).not.toHaveBeenCalledWith(true, { sonde: true });
+    });
   });
 
   test('tiroir « L’équipe » : fermé par défaut ; « Lire » l’ouvre sur le carnet ; il garde les cases à venir et « Mes badges »', async () => {
@@ -896,6 +1189,67 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
       expect(screen.queryByText(LIGNE)).toBeNull();
       expect(window.sessionStorage.getItem('gl_olu_comptes_dits')).toBeNull();
     });
+  });
+
+  // Lot ecrans-2, étape 2 : l'équipe que le vent a posée le lit, jusqu'à son jet.
+  test('vent de la caravane : la ligne pour mon équipe tant qu’elle n’a pas lancé ; rien après, ni pour une autre', async () => {
+    const tourDuVent = { round: { number: 2, phase: 'jeu', ventTeamId: 2 } };
+    brancher(
+      { ...tourDuVent, teams: [{ id: 2, hasRolledDiceThisRound: false }] },
+      { '/chasse': {} },
+    );
+    const { unmount } = render(ecran({ tenir: tenirWith(TOUT, tourDuVent) }));
+    await waitFor(() =>
+      expect(screen.getByTestId('gl-tenir-vent')).toHaveTextContent(
+        'Porté par le vent : la case ne joue pas.',
+      ),
+    );
+    unmount();
+
+    // Après son jet : la ligne part.
+    brancher({ ...tourDuVent, teams: [{ id: 2, hasRolledDiceThisRound: true }] });
+    const apres = render(ecran({ tenir: tenirWith(TOUT, tourDuVent) }));
+    await waitFor(() => expect(etatDuMoment()).toBeTruthy());
+    await waitFor(() =>
+      expect(apiGlMock.mock.calls.some(([p]) => String(p).endsWith('/tenir/tour'))).toBe(true),
+    );
+    await waitFor(() => expect(screen.queryByTestId('gl-tenir-vent')).toBeNull());
+    apres.unmount();
+
+    // Une autre équipe que la mienne : rien.
+    const autre = { round: { number: 2, phase: 'jeu', ventTeamId: 3 } };
+    brancher({ ...autre, teams: [{ id: 2, hasRolledDiceThisRound: false }] });
+    render(ecran({ tenir: tenirWith(TOUT, autre) }));
+    await waitFor(() => expect(etatDuMoment()).toBe('geste'));
+    expect(screen.queryByTestId('gl-tenir-vent')).toBeNull();
+  });
+
+  // Décision 15 : la bulle d'Olu de l'écran d'équipe dit l'erreur du jour, sans la correction
+  // tant que le prof n'a pas désigné l'équipe qui l'a trouvée.
+  test('erreur du jour d’Olu : la phrase dans la bulle, puis « {équipe} a trouvé : {correction} »', async () => {
+    const erreur = { id: 'olu-55', texte: 'Au pôle Nord, on croise des manchots.' };
+    const correction = 'Les manchots vivent dans l’hémisphère Sud.';
+    const { rerender } = render(
+      ecran({ tenir: tenirWith(TOUT, { round: { number: 2, phase: 'jeu', oluErreur: erreur } }) }),
+    );
+    await waitFor(() => expect(screen.getByTestId('gl-olu-bulle')).toHaveTextContent(erreur.texte));
+    expect(screen.getByTestId('gl-olu-bulle')).not.toHaveTextContent('hémisphère');
+    rerender(
+      ecran({
+        tenir: tenirWith(TOUT, {
+          round: {
+            number: 2,
+            phase: 'jeu',
+            oluErreur: { ...erreur, correction },
+            oluCorrigeTeamId: 3,
+          },
+        }),
+      }),
+    );
+    expect(screen.getByTestId('gl-olu-bulle')).toHaveTextContent(
+      `Gnomes A a trouvé : ${correction}`,
+    );
+    expect(findForbiddenString(screen.getByTestId('gl-olu-bulle').textContent)).toBeNull();
   });
 
   test('rien à montrer sans équipe ou sans « Tenir à deux »', () => {

@@ -17,6 +17,7 @@ const TYPE_TABS = [
   { type: 'feuillet', label: 'Feuillets' },
   { type: 'content_page', label: 'Pages de contenu' },
   { type: 'ecosystem', label: 'Écosystèmes' },
+  { type: 'chapter_story', label: 'Histoire des chapitres' },
 ];
 
 // G3 — réglages du conditionnement par QCM (gating.*). Écrit via l'endpoint dédié

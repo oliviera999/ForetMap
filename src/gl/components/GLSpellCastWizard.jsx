@@ -46,6 +46,8 @@ export function GLSpellCastWizard({
   pagesPalies = [],
   /** Tablette de l'équipe (lot 2) : pot partagé automatiquement, aucune saisie de part. */
   tablette = false,
+  /** Poste du prof au tableau (bloc « Équipe active ») : le pot ne montre que son total. */
+  potMasque = false,
 }) {
   const { confirm } = useAppDialogs();
   const titleId = useId();
@@ -426,6 +428,7 @@ export function GLSpellCastWizard({
             pagesPalies={pagesPalies}
             value={effectParams}
             onChange={setEffectParams}
+            gameId={gameId}
             onSubmit={handleParamsSubmit}
             busy={spellCast?.busy || fundLoading}
           />
@@ -460,6 +463,7 @@ export function GLSpellCastWizard({
                 onUpdateContrib={updateContrib}
                 onContribBlur={handleContribBlur}
                 tablette={tablette}
+                potMasque={potMasque}
                 onExclure={
                   spellCast.exclure
                     ? (targetId, exclu) =>

@@ -124,10 +124,11 @@ test('Lumière : chaque carte ajoute 1, la jauge ne descend jamais ; au palier, 
       .set(auth(ctx.adminToken))
       .send({ bilans: ctx.teams.map((t) => ({ teamId: t.id, cartesGardees: 3 })) });
     assert.equal(res.status, 200, JSON.stringify(res.body));
-    // 12 cartes : un palier (10) franchi → recul de 5 d'office, la jauge repart à 2.
+    // 12 cartes : un palier (10) franchi → recul de 5 d'office, la jauge repart à 0 (décision 2
+    // du 19/11 : le dépassement n'est pas gardé).
     assert.deepEqual(
       { total: res.body.lumiere.total, paliers: res.body.lumiere.paliers },
-      { total: 2, paliers: 1 },
+      { total: 0, paliers: 1 },
     );
     const palierEvt = await queryOne(
       "SELECT payload_json FROM gl_game_events WHERE game_id = ? AND event_type = 'lumiere_palier' ORDER BY id DESC LIMIT 1",
@@ -148,14 +149,14 @@ test('Lumière : chaque carte ajoute 1, la jauge ne descend jamais ; au palier, 
       .send({ bilans: ctx.teams.map((t) => ({ teamId: t.id, cartesGardees: 1 })) });
     assert.equal(baisse.status, 200);
     let lum = await queryOne('SELECT total FROM gl_game_lumiere WHERE game_id = ?', [ctx.game.id]);
-    assert.equal(Number(lum.total), 2, 'jamais décrémentée');
+    assert.equal(Number(lum.total), 0, 'jamais décrémentée');
     await request(app)
       .put(api('/tenir/tour/team-spirit'))
       .set(auth(ctx.adminToken))
       .send({ bilans: [{ teamId: ctx.teams[0].id, cartesGardees: 3 }] })
       .expect(200);
     lum = await queryOne('SELECT total FROM gl_game_lumiere WHERE game_id = ?', [ctx.game.id]);
-    assert.equal(Number(lum.total), 2, 'remonté à 3 : déjà compté, rien de plus');
+    assert.equal(Number(lum.total), 0, 'remonté à 3 : déjà compté, rien de plus');
     await request(app)
       .put(api('/tenir/tour/team-spirit'))
       .set(auth(ctx.adminToken))
@@ -164,7 +165,7 @@ test('Lumière : chaque carte ajoute 1, la jauge ne descend jamais ; au palier, 
     lum = await queryOne('SELECT total FROM gl_game_lumiere WHERE game_id = ?', [ctx.game.id]);
     assert.equal(
       Number(lum.total),
-      4,
+      2,
       'seule la différence au-delà de ce qui a été compté (3 → 5)',
     );
   } finally {

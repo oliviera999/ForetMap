@@ -8,6 +8,7 @@ import { GLTourSablier } from './GLTourSablier.jsx';
 import { GLSablier, GLSablierReglage } from '../tenir/GLSablier.jsx';
 import { GLTourDesSaisie } from './GLTourDesSaisie.jsx';
 import { GLTourSouffle } from './GLTourSouffle.jsx';
+import { GLTourEquipeActive } from './GLTourEquipeActive.jsx';
 import { GLTeamSpiritPanel } from './GLTeamSpiritPanel.jsx';
 import { GLTourJournal } from './GLTourJournal.jsx';
 import { GLClassLinkPanel } from './GLClassLinkPanel.jsx';
@@ -112,10 +113,27 @@ function TeamCard({
 }
 
 /**
+ * Jour d'ouverture d'un tour, tel que le serveur le sert (`AAAA-MM-JJ`, date de la base) :
+ * « 23 novembre ». Lu champ par champ, sans fuseau : le jour affiché est celui du serveur.
+ */
+export function jourDuTour(jour) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(jour || ''));
+  if (!m) return '?';
+  return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).toLocaleDateString('fr-FR', {
+    day: 'numeric',
+    month: 'long',
+  });
+}
+
+/**
  * Écran du tour (prof) : bandeau du tour (phase, sablier, lien de projection, tablettes en une
  * ligne), puis les **demandes**, les équipes dans l'ordre figé, et le reste (dés en attente, « Le
  * voile », Olu, absences, Team Spirit), journal à côté.
  * Toute action passe par le serveur puis recharge (`onReloadGame`).
+ *
+ * Au tableau, pendant le jeu, la carte de l'équipe active laisse sa place au bloc « Équipe
+ * active » (`GLTourEquipeActive`) : l'écran de cette équipe, d'où le prof joue ses gestes pour
+ * elle. Il lui faut l'état de la partie (`gameState`, pour le plateau) ; sans lui, la carte reste.
  *
  * Tant qu'il est monté, la barre du haut de l'application est en « mode séance » (une ligne).
  */
@@ -130,6 +148,8 @@ export function GLTourScreen({
   showFailure,
   voyageurSoundsEnabled = false,
   events = [],
+  /** État de la partie (`toGameViewModel`) : le plateau du bloc « Équipe active », au tableau. */
+  gameState = null,
 }) {
   const { confirm, prompt } = useAppDialogs();
   const olu = useGlTenirOlu({ gameId: game?.id, events, teams, enabled: !!game?.id });
@@ -199,6 +219,24 @@ export function GLTourScreen({
     return ordre.map((id) => byId.get(Number(id))).filter(Boolean);
   }, [view, round]);
 
+  // Au tableau, pendant le jeu : l'écran de l'équipe active remplace sa carte.
+  const equipeActiveId = round?.equipeActiveId != null ? Number(round.equipeActiveId) : null;
+  const equipeActive =
+    surface === 'tableau' && round?.phase === 'jeu' && equipeActiveId != null
+      ? orderedTeams.find((t) => Number(t.id) === equipeActiveId) || null
+      : null;
+  const blocEquipeActive =
+    !!equipeActive && (gameState?.teams || []).some((t) => Number(t.id) === equipeActiveId);
+  // Fin du tour de l'équipe active, proposée par la carte du moment du bloc. Pour la dernière
+  // équipe de l'ordre, le bouton reprend le geste du voile que « Le voile » offre à cet instant :
+  // « Le voile avance » (dé gris tiré par l'app), « Passer à la suite » tant que l'escalier tient
+  // le voile fermé, « Le voile dort » quand le voile est éteint pour la partie.
+  const ordreDuTour = Array.isArray(round?.ordre) ? round.ordre : [];
+  const derniereEquipe =
+    ordreDuTour.length > 0 && Number(ordreDuTour[ordreDuTour.length - 1]) === equipeActiveId;
+  const finDeLOrdre =
+    voileFerme || round?.souffle?.ferme ? 'suite' : settings.voile !== false ? 'voile' : 'dort';
+
   const act = useCallback(
     async (fn) => {
       const result = await fn();
@@ -237,6 +275,40 @@ export function GLTourScreen({
     }
   }, [sonnerie, sonnerieKey, sablierPhase?.auto, round?.phase, phaseKey, act, tourApi]);
   const reglerSablier = useCallback((body) => act(() => tourApi.sablier(body)), [act, tourApi]);
+
+  /**
+   * Tour resté ouvert depuis plus de 12 h (drapeau du serveur, `round.resteOuvert`) : le prof le
+   * clôt d'un appui, par les gestes existants de passage de phase, jusqu'à `clos`. Le voile ne
+   * bouge pas (aucun dé gris lancé pour un tour oublié). Rien ne se fait sans cet appui.
+   */
+  async function cloreTourResteOuvert() {
+    await act(async () => {
+      let phase = round?.phase;
+      if (phase === 'ouverture') {
+        await tourApi.phase('jeu');
+        phase = 'jeu';
+      }
+      if (phase === 'jeu') {
+        await tourApi.phase('souffle', { dort: true });
+        phase = 'souffle';
+      }
+      return phase === 'souffle' ? tourApi.phase('clos') : null;
+    });
+  }
+
+  /**
+   * « Passer » : le prof passe à l'équipe suivante avant que l'équipe active ait fini. La trace
+   * reste au journal ; le motif, facultatif, n'est lu que du prof.
+   */
+  async function passerLaMain() {
+    const motif = await prompt({
+      message: 'Passer à l’équipe suivante ? Motif (facultatif, vu du prof seul)',
+      required: false,
+    });
+    if (motif == null) return;
+    const dit = String(motif).trim();
+    await act(() => tourApi.equipeSuivante({ passer: true, ...(dit ? { motif: dit } : {}) }));
+  }
 
   async function cloreChapitre() {
     const ok = await confirm({
@@ -362,6 +434,24 @@ export function GLTourScreen({
             <GLErreurTexte message={tourApi.error} />
           </p>
         ) : null}
+        {round?.resteOuvert && round.phase !== 'clos' ? (
+          <p
+            className="gl-hint gl-tour-reste-ouvert"
+            role="status"
+            data-testid="gl-tour-reste-ouvert"
+          >
+            Le tour du {jourDuTour(round.ouvertLe)} est resté ouvert. Le clore ?{' '}
+            <GLButton
+              type="button"
+              variant="secondary"
+              disabled={tourApi.busy}
+              onClick={cloreTourResteOuvert}
+              data-testid="gl-tour-reste-ouvert-clore"
+            >
+              Clore le tour
+            </GLButton>
+          </p>
+        ) : null}
         {/* Sablier et tablettes sur une même ligne : le bandeau reste court, les demandes
             et les équipes montent d'autant. */}
         <div className="gl-tour-screen__outils">
@@ -451,8 +541,46 @@ export function GLTourScreen({
               showFailure={showFailure}
             />
           </div>
+          {blocEquipeActive ? (
+            <GLTourEquipeActive
+              key={equipeActiveId}
+              gameState={gameState}
+              tenir={tenir}
+              teamId={equipeActiveId}
+              vue={equipeActive}
+              token={token}
+              onReloadGame={onReloadGame}
+              finDuTour={{
+                derniere: derniereEquipe,
+                fin: finDeLOrdre,
+                onSuivante: () => act(() => tourApi.equipeSuivante()),
+                onVoile: () =>
+                  act(() =>
+                    tourApi.phase(
+                      'souffle',
+                      finDeLOrdre === 'voile' ? { faces: null, dort: false } : { dort: true },
+                    ),
+                  ),
+                onPasser: passerLaMain,
+              }}
+              pied={
+                // La correction de position reste au prof, sous l'écran de l'équipe.
+                <GLTourDesSaisie
+                  sansJet
+                  allowLibre
+                  disabled={tourApi.busy}
+                  onLancer={(body) =>
+                    act(() => tourApi.lancer({ ...body, teamId: equipeActiveId }))
+                  }
+                />
+              }
+            />
+          ) : null}
           <div className="gl-tour-teams">
-            {orderedTeams.map((team) => (
+            {(blocEquipeActive
+              ? orderedTeams.filter((t) => Number(t.id) !== equipeActiveId)
+              : orderedTeams
+            ).map((team) => (
               <TeamCard
                 key={team.id}
                 team={team}
@@ -580,7 +708,10 @@ export function GLTourScreen({
             />
           ) : null}
 
-          <GLOluBulle line={olu.line} speakerName={olu.speakerName} frozen={olu.frozen} />
+          {/* Le bloc « Équipe active » porte déjà la bulle d'Olu, dans sa carte du moment. */}
+          {blocEquipeActive ? null : (
+            <GLOluBulle line={olu.line} speakerName={olu.speakerName} frozen={olu.frozen} />
+          )}
           {round?.oluErreur ? (
             <section className="gl-gameplay-block gl-tour-olu" data-testid="gl-tour-olu">
               <p className="gl-tour-olu__phrase">Olu : « {round.oluErreur.texte} »</p>
@@ -713,6 +844,8 @@ export function GLTourScreen({
 
           {round && (round.phase === 'souffle' || round.phase === 'clos') ? (
             <GLTeamSpiritPanel
+              gameId={gameId}
+              roundNumber={view?.roundNumber}
               teams={teams}
               disabled={tourApi.busy}
               lumiere={view?.lumiere}

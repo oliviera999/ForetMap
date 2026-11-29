@@ -23,7 +23,7 @@ const { app } = require('../server');
 const db = require('../database');
 const { initSchema, execute, queryOne } = db;
 const { importChasseZones, importQuestionsLecture } = require('../lib/glTenirImport');
-const { pisteDeReponse } = require('../lib/glChasse');
+const { pisteDeReponse, motsDeReponse, texteDeBonneReponse } = require('../lib/glChasse');
 const {
   createTenirGame,
   importExempleChasse,
@@ -146,6 +146,66 @@ test('M22 : un terme de glossaire relié à la zone passe avant la fiche ; une r
   const repli = await pisteDeReponse(db, { especes: [SP], glossaire: [GL] });
   assert.equal(repli.type, 'fiche');
   await execute("UPDATE gl_glossary_terms SET statut = 'actif' WHERE glossary_code = ?", [GL]);
+});
+
+test('décision 3 : une ressource dont le nom est un mot de la bonne réponse est sautée', async () => {
+  const QC = `TQ${String(stamp).slice(-9)}`;
+  const SP2 = `TSQ${String(stamp).slice(-9)}`;
+  const GL2 = `GL9${String(stamp).slice(-3)}`;
+  await execute(
+    `INSERT INTO gl_qcm_categories (slug, nom, order_index, created_at, updated_at)
+     VALUES ('test-piste', 'test-piste', 0, NOW(), NOW()) ON DUPLICATE KEY UPDATE updated_at = NOW()`,
+  );
+  await execute(
+    `INSERT INTO gl_qcm_questions (question_code, biome_slug, categorie_slug, question, choix_a, choix_b,
+       choix_c, choix_d, choix_e, reponse_correcte, reponse_texte, statut, usage_tenir)
+     VALUES (?, 'jungle_afc', 'test-piste', 'Que fait la Canopée de test quand il pleut ?',
+       'Elle sèche.', 'Elle retient la pluie : la Fourmi s’abrite.', 'Elle brûle.', 'Elle tombe.',
+       'Elle chante.', 'B', 'Elle retient la pluie : la fourmi s’abrite.', 'actif', 1)`,
+    [QC],
+  );
+  await execute(
+    `INSERT INTO gl_species (species_code, biome_slug, type, nom_commun, statut, created_at, updated_at)
+     VALUES (?, 'jungle_afc', 'faune', 'Éléphant de forêt', 'actif', NOW(), NOW())`,
+    [SP2],
+  );
+  await execute(
+    `INSERT INTO gl_glossary_terms (glossary_code, terme, categorie, niveau, definition_courte, all_biomes, statut, created_at, updated_at)
+     VALUES (?, 'île', 'ecosysteme', 'base', 'Une terre entourée d’eau.', 0, 'actif', NOW(), NOW())`,
+    [GL2],
+  );
+  try {
+    // Le terme « canopée de test » n'est que dans la question : il reste la piste.
+    const garde = await pisteDeReponse(db, { questionCode: QC, glossaire: [GL], especes: [SP] });
+    assert.equal(garde.code, GL);
+    // La fiche « Fourmi de test » nomme « fourmi », mot de la bonne réponse (majuscule, sans
+    // accent ni ponctuation) : sautée, la fiche suivante prend le relais.
+    const sautee = await pisteDeReponse(db, { questionCode: QC, especes: [SP, SP2] });
+    assert.equal(sautee.code, SP2);
+    assert.equal(sautee.nom, 'Éléphant de forêt');
+    // Toutes les ressources sautées : aucune piste.
+    assert.equal(await pisteDeReponse(db, { questionCode: QC, especes: [SP] }), null);
+    // Un nom de moins de quatre lettres ne déclenche pas la garde.
+    assert.deepEqual(motsDeReponse('île'), []);
+    await execute(
+      "UPDATE gl_qcm_questions SET reponse_texte = 'Elle protège une île.', choix_b = 'Elle protège une île.' WHERE question_code = ?",
+      [QC],
+    );
+    const court = await pisteDeReponse(db, { questionCode: QC, glossaire: [GL2] });
+    assert.equal(court.code, GL2);
+    // Sans question fixe (question de secours), aucune garde : la première ressource.
+    assert.equal((await pisteDeReponse(db, { especes: [SP] })).code, SP);
+    // Accents et majuscules : comparaison sans accents ; bonne réponse = texte et bon choix.
+    assert.deepEqual(motsDeReponse('ÉLÉPHANT, forêt !'), ['elephant', 'foret']);
+    assert.equal(
+      texteDeBonneReponse({ reponse_texte: 'A', reponse_correcte: 'C', choix_c: 'Le bon choix' }),
+      'A Le bon choix',
+    );
+  } finally {
+    await execute('DELETE FROM gl_qcm_questions WHERE question_code = ?', [QC]).catch(() => {});
+    await execute('DELETE FROM gl_species WHERE species_code = ?', [SP2]).catch(() => {});
+    await execute('DELETE FROM gl_glossary_terms WHERE glossary_code = ?', [GL2]).catch(() => {});
+  }
 });
 
 test('M22 : la piste ne suit que la question de la zone — après une question de secours, aucune piste', async () => {

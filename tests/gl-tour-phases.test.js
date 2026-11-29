@@ -98,10 +98,21 @@ test('tableau : un élève ne lance jamais ; le prof lance pour l’équipe acti
     .send({ mode: 'serveur', teamId: ctx.teams[1].id });
   assert.equal(ok.status, 201, JSON.stringify(ok.body));
   assert.equal(ok.body.total >= 2 && ok.body.total <= 12, true);
-  const next = await request(app)
-    .post(api('/tenir/tour/equipe-suivante'))
-    .set(auth(ctx.adminToken));
-  assert.equal(next.status, 200);
+  const suivante = () =>
+    request(app).post(api('/tenir/tour/equipe-suivante')).set(auth(ctx.adminToken));
+  let next = await suivante();
+  // Lot ecrans-4 : le jet est tiré au hasard ; tombée sur une case question, l'équipe garde la
+  // main tant que sa question n'a reçu aucune réponse (409 `QUESTION_DUE`). Le prof la passe.
+  if (next.status === 409) {
+    assert.equal(next.body.code, 'QUESTION_DUE', JSON.stringify(next.body));
+    const passee = await request(app)
+      .post(api('/qcm/answer'))
+      .set(auth(ctx.adminToken))
+      .send({ teamId: ctx.teams[1].id, passer: true });
+    assert.equal(passee.status, 200, JSON.stringify(passee.body));
+    next = await suivante();
+  }
+  assert.equal(next.status, 200, JSON.stringify(next.body));
   assert.equal(next.body.equipeActiveId, Number(ctx.teams[2].id));
 });
 

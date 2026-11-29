@@ -9,10 +9,13 @@ import {
   FENETRE_LABELS,
   LIMITE_PAR_LABELS,
   LIMITE_PORTEE_LABELS,
+  PAS_LIBRE_LABELS,
   PEUPLE_LABELS,
   STATUT_LABELS,
   effectTypeOf,
+  pasLibreDuJson,
   prettyJson,
+  reglerPasLibre,
   tenirFormToPayload,
   tenirSpellToForm,
 } from '../../utils/glSpellTenirForm.js';
@@ -56,6 +59,8 @@ export function GLSpellTenirEditor({ code = null, onSaved, onCreated }) {
   const [spell, setSpell] = useState(null);
   const [entreeFichier, setEntreeFichier] = useState(null);
   const [dansFichier, setDansFichier] = useState(false);
+  // Sort qu'un réglage éteint (Relance) : le serveur le dit, l'éditeur prévient.
+  const [eteintParReglage, setEteintParReglage] = useState(false);
   const [form, setForm] = useState(() => tenirSpellToForm(null));
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -66,6 +71,7 @@ export function GLSpellTenirEditor({ code = null, onSaved, onCreated }) {
     setSpell(res?.spell || null);
     setEntreeFichier(res?.entreeFichier || null);
     setDansFichier(res?.dansFichier === true);
+    setEteintParReglage(res?.eteintParReglage === true);
     setForm(tenirSpellToForm(res?.spell || null));
     setDirty(false);
   }, []);
@@ -174,6 +180,8 @@ export function GLSpellTenirEditor({ code = null, onSaved, onCreated }) {
       effetType = '';
     }
   }
+  // Déplacement libre (Progression) : prix de la case et plafond se règlent en clair.
+  const pasLibre = form.effetActif ? pasLibreDuJson(form.effetJson) : null;
 
   return (
     <div className="gl-form gl-spell-tenir-editor" data-testid="gl-spell-tenir-editor">
@@ -196,6 +204,11 @@ export function GLSpellTenirEditor({ code = null, onSaved, onCreated }) {
       <p className="gl-hint">
         Le chapitre où le sort s’ouvre se règle dans Contenus → Chapitres (grimoire du chapitre).
       </p>
+      {eteintParReglage ? (
+        <p className="gl-hint" data-testid="gl-spell-tenir-eteint">
+          Éteint par le réglage « Sort Relance » (Réglages → Tenir).
+        </p>
+      ) : null}
       {errors.length ? (
         <div className="gl-error" role="alert">
           {errors.map((e) => (
@@ -324,6 +337,37 @@ export function GLSpellTenirEditor({ code = null, onSaved, onCreated }) {
                 <Options labels={EFFECT_TYPE_LABELS} />
               </GLSelect>
             </GLField>
+            {pasLibre ? (
+              <div className="gl-inline-actions gl-inline-actions--wrap">
+                <GLField label={PAS_LIBRE_LABELS.cout_par_case}>
+                  <GLInput
+                    type="number"
+                    min={1}
+                    value={pasLibre.cout_par_case ?? ''}
+                    onChange={(e) =>
+                      setField(
+                        'effetJson',
+                        reglerPasLibre(form.effetJson, 'cout_par_case', e.target.value),
+                      )
+                    }
+                  />
+                </GLField>
+                <GLField label={PAS_LIBRE_LABELS.max_cases}>
+                  <GLInput
+                    type="number"
+                    min={0}
+                    max={20}
+                    value={pasLibre.max_cases ?? 6}
+                    onChange={(e) =>
+                      setField(
+                        'effetJson',
+                        reglerPasLibre(form.effetJson, 'max_cases', e.target.value),
+                      )
+                    }
+                  />
+                </GLField>
+              </div>
+            ) : null}
             <GLField
               label="Réglages de l’effet (JSON)"
               hint={

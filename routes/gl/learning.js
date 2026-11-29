@@ -4,6 +4,7 @@ const express = require('express');
 const { queryOne, queryAll, execute } = require('../../database');
 const {
   requireGlAuth,
+  requireGlAuthOrTeam,
   isMj,
   actorTypeOf,
   hasGlPermission,
@@ -196,7 +197,11 @@ async function maybeAwardFeuilletFromConsultation(req, { source, sourceRef }) {
   }
 }
 
-async function handleAcknowledge(req, res, { targetType, resolveTarget, skipGating = false }) {
+async function handleAcknowledge(
+  req,
+  res,
+  { targetType, resolveTarget, skipGating = false, rewards = true },
+) {
   const confirm = parseConfirmBody(req.body);
   if (!confirm.ok) return res.status(400).json({ error: confirm.error });
   const reader = buildReaderKey(req.glAuth);
@@ -225,7 +230,8 @@ async function handleAcknowledge(req, res, { targetType, resolveTarget, skipGati
   // sert qu'à dispenser du contrôle). Des requêtes parallèles ne gagnent ainsi qu'une page.
   const { first } = await recordLearningAck(db, reader, targetType, code);
   const response = { success: true, target_type: targetType, target_code: code };
-  if (first) {
+  // `rewards: false` (Histoire d'un chapitre) : ni page, ni regard du voyageur.
+  if (first && rewards) {
     const feuilletRevealed = await maybeAwardFeuilletFromConsultation(req, {
       source: targetType,
       sourceRef: code,
@@ -396,6 +402,44 @@ router.post(
         );
         return !!row;
       },
+    });
+  },
+);
+
+/** Refus de la validation de l'Histoire pour tout lecteur qui n'est pas un compte d'élève. */
+const CHAPTER_STORY_READER_ERROR = "Chacune et chacun valide l'histoire depuis son compte.";
+
+/**
+ * POST /api/gl/learning/chapter-story/:plateau — « Marquer comme lu » l'Histoire d'un chapitre
+ * (référence = numéro du plateau, en texte). Seul un compte d'élève (`gl_player`) valide, depuis
+ * son compte : ni la tablette d'équipe (`gl_guest`) ni le prof ne valident à sa place, et lire
+ * l'histoire en classe ne valide rien. Aucune récompense (ni page, ni regard, ni évènement).
+ */
+router.post(
+  '/chapter-story/:plateau',
+  // La tablette d'équipe (invité à session d'équipe) passe l'authentification pour recevoir
+  // le refus qui lui est propre ; un invité ordinaire reste refusé par le middleware.
+  requireGlAuthOrTeam,
+  validate({ body: confirmBodySchema }),
+  async (req, res) => {
+    if (req.glAuth?.userType !== 'gl_player') {
+      return res.status(403).json({ error: CHAPTER_STORY_READER_ERROR });
+    }
+    const raw = String(req.params.plateau ?? '').trim();
+    if (!/^\d{1,2}$/.test(raw) || Number(raw) < 1) {
+      return res.status(400).json({ error: 'Plateau invalide' });
+    }
+    const plateau = String(Number(raw));
+    req.params.code = plateau;
+    const reader = buildReaderKey(req.glAuth);
+    const alreadyAcked = reader
+      ? await hasExistingLearningAck(reader, 'chapter_story', plateau)
+      : false;
+    return handleAcknowledge(req, res, {
+      targetType: 'chapter_story',
+      skipGating: alreadyAcked,
+      rewards: false,
+      resolveTarget: (targetCode) => resourceExists(db, 'chapter_story', targetCode),
     });
   },
 );

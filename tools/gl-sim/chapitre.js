@@ -92,6 +92,22 @@ async function potsDesEquipes(db, partie) {
 }
 
 /**
+ * « Le lendemain » pour l'escalier du chapitre 1 (base `_sim` seulement) : la création de la
+ * partie et ses évènements `escalier_pas` reculent de 13 h, pour que la clôture du tour de la
+ * séance qui vient monte sa marche (`lib/glEscalier.js › derniereMonteeDePlusDUnJourTx`).
+ */
+async function vieillirEscalier(db, gameId) {
+  await db.execute('UPDATE gl_games SET created_at = created_at - INTERVAL 13 HOUR WHERE id = ?', [
+    gameId,
+  ]);
+  await db.execute(
+    `UPDATE gl_game_events SET created_at = created_at - INTERVAL 13 HOUR
+      WHERE game_id = ? AND event_type = 'escalier_pas'`,
+    [gameId],
+  );
+}
+
+/**
  * @param {object} p
  * @param {object} p.base `{ client, db, oracle, rng, horloge, mjToken, classe, joueurs }`
  * @param {object} p.scenario
@@ -192,6 +208,10 @@ async function jouerChapitre({
   let finParCamp = false;
   for (let s = 1; s <= seancesMax; s += 1) {
     const prof = scenario.prof || {};
+    // Escalier du chapitre 1 : une marche par jour au plus. La règle compare `NOW()` de la base à
+    // la dernière montée, alors que l'horloge du banc est simulée : entre deux séances (une
+    // semaine pour la classe), on vieillit de 13 h la création de la partie et ses montées.
+    if (scenario.escalier === true) await vieillirEscalier(ctx.db, partie.gameId);
     potsParSeance.push(await potsDesEquipes(ctx.db, partie));
     const resume = await jouerSeance(ctx, s, {
       voileDort: typeof prof.voileDort === 'function' ? prof.voileDort(s) : prof.voileDort === true,

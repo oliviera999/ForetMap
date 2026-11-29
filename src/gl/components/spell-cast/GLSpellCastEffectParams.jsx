@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+import { apiGL } from '../../services/apiGL.js';
 import { GLButton } from '../ui/GLButton.jsx';
 
 export const FENETRE_LABELS = Object.freeze({
@@ -49,6 +51,64 @@ export function deltaChoix(spell) {
 }
 
 /**
+ * Déplacement libre (Progression, décision du 29/11/2026) : l'équipe choisit le sens et le nombre
+ * de cases, et paie à la case. `null` pour un déplacement à valeurs fixes (`choix`).
+ * @returns {null|{ coutParCase: number, maxCases: number }} `maxCases` 0 = sans plafond
+ */
+export function pasLibreDe(spell) {
+  const e = effetPublicDe(spell);
+  if (!e || String(e.type || '') !== 'move_delta' || e.pas_libre !== true) return null;
+  const cout = Number(e.cout_par_case);
+  const max = Number(e.max_cases);
+  return {
+    coutParCase: Number.isInteger(cout) && cout >= 1 ? cout : 1,
+    maxCases: Number.isInteger(max) && max >= 0 ? max : 6,
+  };
+}
+
+/** Ligne de prix d'un déplacement libre : « 1 case : 2 gemmes », « 3 cases : 6 gemmes ». */
+export function prixDesCases(n, coutParCase) {
+  const prix = n * coutParCase;
+  return n === 1
+    ? `1 case : ${prix} gemme${prix > 1 ? 's' : ''}`
+    : `${n} cases : ${prix} gemme${prix > 1 ? 's' : ''}`;
+}
+
+/**
+ * Bornes d'un déplacement libre pour une équipe : celles que le serveur sert dans la liste des
+ * sorts proposés (`GET …/tenir/sorts` : chemin, plafond, ce que l'équipe peut payer). Tant
+ * qu'elles ne sont pas connues, seul le plafond de l'effet borne — le serveur refuse le reste.
+ */
+function useBornesPasLibre({ spell, gameId, teamId }) {
+  const libre = pasLibreDe(spell);
+  const code = String(spell?.spell_code || spell?.spellCode || '');
+  const [bornes, setBornes] = useState(null);
+  const actif = !!libre && !!gameId && teamId != null;
+  useEffect(() => {
+    if (!actif) return undefined;
+    let annule = false;
+    setBornes(null);
+    apiGL(`/api/gl/games/${gameId}/tenir/sorts?teamId=${teamId}`)
+      .then((data) => {
+        if (annule) return;
+        const sort = (Array.isArray(data?.moments) ? data.moments : [])
+          .flatMap((m) => m.sorts || [])
+          .find((x) => String(x.code) === code);
+        if (sort && Number.isInteger(sort.deltaMin) && Number.isInteger(sort.deltaMax)) {
+          setBornes({ deltaMin: sort.deltaMin, deltaMax: sort.deltaMax });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      annule = true;
+    };
+  }, [actif, gameId, teamId, code]);
+  if (!libre) return null;
+  const plafond = libre.maxCases > 0 ? libre.maxCases : 20;
+  return bornes || { deltaMin: -plafond, deltaMax: plafond };
+}
+
+/**
  * Paramètres que l'assistant doit demander pour ce sort v2, déduits du **type d'effet** (part
  * publique servie par le serveur), de `cible` et de `peuple` — plus du code du sort : un sort
  * créé de toute pièce sur un type connu se lance tel quel. Repli sur les codes historiques
@@ -64,7 +124,11 @@ export function neededParams(spell) {
   const type = effet ? String(effet.type || '') : '';
   if (String(spell.peuple) === 'pacte') out.push('partenaire');
   if (cible === 'autre_equipe') out.push('cible');
-  if (effet ? type === 'move_delta' && deltaChoix(spell).length > 1 : code === 'SL002') {
+  if (
+    effet
+      ? type === 'move_delta' && (effet.pas_libre === true || deltaChoix(spell).length > 1)
+      : code === 'SL002'
+  ) {
     out.push('delta');
   }
   if (cible === 'zone_palie') out.push('zoneKey');
@@ -78,8 +142,76 @@ function deltaLabel(n) {
 }
 
 /**
- * Formulaire des paramètres d'un sort v2 : sens de Progression, équipe cible, partenaire du
- * pacte, page pâlie (Nommer), bénéficiaire (Héritage).
+ * Déplacement libre : le sens (« Avancer » ou « Reculer »), le nombre de cases (− et +, de 1 à
+ * la borne servie), puis la ligne de prix. Un sens ou un nombre impossible n'est pas proposé :
+ * absent, jamais grisé.
+ */
+function PasLibre({ delta, bornes, coutParCase, onDelta }) {
+  const avant = Math.max(0, Number(bornes.deltaMax) || 0);
+  const arriere = Math.max(0, -(Number(bornes.deltaMin) || 0));
+  const sens = delta < 0 ? -1 : delta > 0 ? 1 : 0;
+  const n = Math.abs(delta);
+  const borne = sens < 0 ? arriere : avant;
+  const choisir = (s) => onDelta(s * Math.min(Math.max(n, 1), s < 0 ? arriere : avant));
+  return (
+    <fieldset className="gl-field gl-spell-pas" data-testid="gl-spell-pas-libre">
+      <legend>Sens</legend>
+      <div className="gl-inline-actions">
+        {avant >= 1 ? (
+          <GLButton
+            type="button"
+            variant={sens > 0 ? 'primary' : 'secondary'}
+            aria-pressed={sens > 0}
+            onClick={() => choisir(1)}
+          >
+            Avancer
+          </GLButton>
+        ) : null}
+        {arriere >= 1 ? (
+          <GLButton
+            type="button"
+            variant={sens < 0 ? 'primary' : 'secondary'}
+            aria-pressed={sens < 0}
+            onClick={() => choisir(-1)}
+          >
+            Reculer
+          </GLButton>
+        ) : null}
+      </div>
+      {sens !== 0 ? (
+        <div className="gl-inline-actions gl-spell-pas__nombre">
+          {n > 1 ? (
+            <GLButton
+              type="button"
+              variant="secondary"
+              aria-label="Une case de moins"
+              onClick={() => onDelta(sens * (n - 1))}
+            >
+              −
+            </GLButton>
+          ) : null}
+          <strong data-testid="gl-spell-pas-prix" aria-live="polite">
+            {prixDesCases(n, coutParCase)}
+          </strong>
+          {n < borne ? (
+            <GLButton
+              type="button"
+              variant="secondary"
+              aria-label="Une case de plus"
+              onClick={() => onDelta(sens * (n + 1))}
+            >
+              +
+            </GLButton>
+          ) : null}
+        </div>
+      ) : null}
+    </fieldset>
+  );
+}
+
+/**
+ * Formulaire des paramètres d'un sort v2 : sens et nombre de cases de Progression, équipe cible,
+ * partenaire du pacte, page pâlie (Nommer), bénéficiaire (Héritage).
  */
 export function GLSpellCastEffectParams({
   spell,
@@ -92,9 +224,13 @@ export function GLSpellCastEffectParams({
   onChange,
   onSubmit,
   busy = false,
+  /** Partie en cours : sert à lire les bornes d'un déplacement libre (Progression). */
+  gameId = null,
 }) {
   const needs = neededParams(spell);
   const choixDelta = deltaChoix(spell);
+  const libre = pasLibreDe(spell);
+  const bornes = useBornesPasLibre({ spell, gameId, teamId });
   const others = teams.filter((t) => Number(t.id) !== Number(teamId));
   const otherPeople = others.filter((t) => (teamType ? t.type !== teamType : true));
   const set = (k, v) => onChange?.({ ...(value || {}), [k]: v });
@@ -102,7 +238,13 @@ export function GLSpellCastEffectParams({
   const ready =
     (!needs.includes('partenaire') || v.partnerTeamId) &&
     (!needs.includes('cible') || v.targetTeamId) &&
-    (!needs.includes('delta') || choixDelta.includes(v.delta)) &&
+    (!needs.includes('delta') ||
+      (libre
+        ? Number.isInteger(v.delta) &&
+          v.delta !== 0 &&
+          v.delta >= bornes.deltaMin &&
+          v.delta <= bornes.deltaMax
+        : choixDelta.includes(v.delta))) &&
     (!needs.includes('zoneKey') || v.zoneKey) &&
     (!needs.includes('heritage') || v.beneficiairePlayerId);
   return (
@@ -111,7 +253,15 @@ export function GLSpellCastEffectParams({
         <p className="gl-hint">Fenêtre : {FENETRE_LABELS[spell.fenetre] || spell.fenetre}</p>
       ) : null}
       {spell?.limite ? <p className="gl-hint">Limite : {limiteLabel(spell.limite)}</p> : null}
-      {needs.includes('delta') ? (
+      {needs.includes('delta') && libre ? (
+        <PasLibre
+          delta={Number.isInteger(v.delta) ? v.delta : 0}
+          bornes={bornes}
+          coutParCase={libre.coutParCase}
+          onDelta={(n) => set('delta', n)}
+        />
+      ) : null}
+      {needs.includes('delta') && !libre ? (
         <fieldset className="gl-field">
           <legend>Sens</legend>
           {choixDelta.map((n) => (
@@ -205,7 +355,9 @@ export function GLSpellCastEffectParams({
 /** Corps de brouillon (`startDraft`) à partir des paramètres saisis. */
 export function buildDraftOptions(params = {}) {
   const effectParams = {};
-  if (params.delta === 1 || params.delta === -1) effectParams.delta = params.delta;
+  // Entier non nul : ±1 pour un déplacement à valeurs fixes, le nombre de cases choisi pour un
+  // déplacement libre (le serveur rejoue les bornes et calcule le prix).
+  if (Number.isInteger(params.delta) && params.delta !== 0) effectParams.delta = params.delta;
   if (params.targetTeamId) effectParams.targetTeamId = Number(params.targetTeamId);
   if (params.zoneKey) effectParams.zoneKey = String(params.zoneKey);
   if (params.beneficiairePlayerId) {

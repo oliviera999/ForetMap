@@ -40,9 +40,12 @@ vi.mock('../../src/gl/components/mj/GLTourJournal.jsx', () => ({
 import {
   GLProjectionView,
   PROJECTION_FERMEE,
+  erreurDOluEnProjection,
   mentionsDEquipe,
   pageEtatLabel,
   pageEtatLigne,
+  questionsPoseesEnProjection,
+  QUESTION_POSEE_MAX_MS,
 } from '../../src/gl/components/tenir/GLProjectionView.jsx';
 import { findForbiddenString } from '../../src/shared/glGardeFousCore.js';
 
@@ -174,7 +177,13 @@ describe('GLProjectionView', () => {
    * colonne de droite, faits marquants), lue du fond de la salle.
    */
   describe('mode tableau', () => {
-    const partie = ({ phase = 'jeu', status = 'live', passeur = null, lumiere = null } = {}) =>
+    const partie = ({
+      phase = 'jeu',
+      status = 'live',
+      passeur = null,
+      lumiere = null,
+      tourEnPlus = {},
+    } = {}) =>
       apiGlMock.mockImplementation((path) => {
         if (path === '/api/gl/games/9') {
           return Promise.resolve({
@@ -198,7 +207,7 @@ describe('GLProjectionView', () => {
         }
         if (path === '/api/gl/games/9/tenir/tour') {
           return Promise.resolve({
-            round: { number: 3, phase, equipeActiveId: 8, passeur },
+            round: { number: 3, phase, equipeActiveId: 8, passeur, ...tourEnPlus },
             teams: [
               {
                 id: 7,
@@ -410,10 +419,289 @@ describe('GLProjectionView', () => {
       fireEvent.click(screen.getByRole('button', { name: 'La page du jour' }));
       expect(screen.getByTestId('gl-projection-page').textContent).toContain('Le chemin continue.');
     });
+
+    // Lot ecrans-2, étape 2 : la pastille de l'équipe que le vent a posée le dit, jusqu'à son jet.
+    test('vent de la caravane : la pastille de l’équipe posée par le vent porte la phrase', async () => {
+      partie({ tourEnPlus: { ventTeamId: 7 } });
+      render(<GLProjectionView gameId={9} token="t" />);
+      await waitFor(() => expect(screen.getByTestId('stub-board')).toBeTruthy());
+      const [racines, crinieres] = [...document.querySelectorAll('.gl-projection__team')];
+      expect(racines.textContent).toContain('Porté par le vent : la case ne joue pas.');
+      expect(crinieres.textContent).not.toContain('vent');
+    });
+
+    // Décision 15 : l'erreur du jour d'Olu se voit en projection ; la correction n'arrive
+    // qu'après que le prof a désigné l'équipe qui l'a trouvée, ou à la clôture du tour.
+    describe('erreur du jour d’Olu', () => {
+      const ERREUR = { id: 'olu-55', texte: 'Au pôle Nord, on croise des manchots.' };
+      const CORRECTION = 'Les manchots vivent dans l’hémisphère Sud.';
+      const bloc = () => screen.queryByTestId('gl-projection-olu');
+
+      test.each(['ouverture', 'jeu'])(
+        'en %s : la phrase et l’appel, sans la correction',
+        async (phase) => {
+          partie({ phase, tourEnPlus: { oluErreur: ERREUR, oluCorrigeTeamId: null } });
+          render(<GLProjectionView gameId={9} token="t" />);
+          await waitFor(() => expect(bloc()).toBeTruthy());
+          expect(screen.getByTestId('gl-projection-olu-phrase').textContent).toBe(
+            'Olu : « Au pôle Nord, on croise des manchots. »',
+          );
+          expect(bloc().textContent).toContain("Une bêtise s'est glissée. Qui la trouve ?");
+          expect(bloc().textContent).not.toContain('hémisphère');
+          expect(screen.getByTestId('gl-projection').classList.contains('gl-projection--olu')).toBe(
+            true,
+          );
+          expect(findForbiddenString(bloc().textContent)).toBeNull();
+        },
+      );
+
+      test('trouvée : le nom de l’équipe, puis la correction en italique', async () => {
+        partie({
+          tourEnPlus: { oluErreur: { ...ERREUR, correction: CORRECTION }, oluCorrigeTeamId: 7 },
+        });
+        render(<GLProjectionView gameId={9} token="t" />);
+        await waitFor(() => expect(bloc()).toBeTruthy());
+        const correction = screen.getByTestId('gl-projection-olu-correction');
+        expect(correction.textContent).toBe(`Les Racines a trouvé ! ${CORRECTION}`);
+        expect(correction.querySelector('em').textContent).toBe(CORRECTION);
+        expect(bloc().textContent).not.toContain('Qui la trouve');
+      });
+
+      test('au souffle : le bloc s’efface', async () => {
+        partie({
+          phase: 'souffle',
+          tourEnPlus: { oluErreur: { ...ERREUR, correction: CORRECTION }, oluCorrigeTeamId: 7 },
+        });
+        render(<GLProjectionView gameId={9} token="t" />);
+        await waitFor(() => expect(screen.getByTestId('stub-board')).toBeTruthy());
+        expect(bloc()).toBeNull();
+      });
+
+      test('à la clôture : la carte prime ; sur le plateau, la correction seule', async () => {
+        partie({
+          phase: 'clos',
+          passeur: PAGE,
+          tourEnPlus: { oluErreur: { ...ERREUR, correction: CORRECTION }, oluCorrigeTeamId: null },
+        });
+        render(<GLProjectionView gameId={9} token="t" />);
+        await screen.findByTestId('gl-projection-accroche');
+        expect(bloc()).toBeNull();
+        fireEvent.click(screen.getByRole('button', { name: 'Voir le plateau' }));
+        expect(bloc().dataset.etat).toBe('correction');
+        expect(bloc().textContent).toBe(CORRECTION);
+      });
+
+      test('sans erreur servie (réglage coupé, marche 2 pas montée) : rien', async () => {
+        partie({ tourEnPlus: { oluErreur: null } });
+        render(<GLProjectionView gameId={9} token="t" />);
+        await waitFor(() => expect(screen.getByTestId('stub-board')).toBeTruthy());
+        expect(bloc()).toBeNull();
+        expect(screen.getByTestId('gl-projection').classList.contains('gl-projection--olu')).toBe(
+          false,
+        );
+      });
+
+      test('erreurDOluEnProjection : jamais la correction avant le geste du prof', () => {
+        const servie = { ...ERREUR, correction: CORRECTION };
+        expect(erreurDOluEnProjection({ phase: 'jeu', oluErreur: servie }).etat).toBe('phrase');
+        expect(erreurDOluEnProjection({ phase: 'jeu', oluErreur: servie }).correction).toBe('');
+        expect(erreurDOluEnProjection({ phase: 'clos', oluErreur: ERREUR })).toBeNull();
+        expect(erreurDOluEnProjection(null)).toBeNull();
+      });
+    });
   });
 
   // Relecture garde-fous (lot 6) : à la clôture du chapitre le lien est révoqué, et la classe
   // lisait le refus brut du serveur, sans savoir quoi faire (garde-fou 11).
+  /**
+   * Lot ecrans-4.4 (décision 27, part « projection ») : pendant qu'une question de case est
+   * posée, le plateau de la projection est flouté ; au tableau, la question de l'équipe active se
+   * lit par-dessus — énoncé et choix, jamais la bonne réponse.
+   */
+  describe('question de case posée', () => {
+    const il_y_a = (ms) => new Date(Date.now() - ms).toISOString();
+    const presentee = (extra = {}) => ({
+      id: 21,
+      teamId: 7,
+      eventType: 'marker_question_presented',
+      createdAt: il_y_a(5_000),
+      payload: {
+        markerId: 2,
+        questionCode: 'QCM0042',
+        markerLabel: 'Le gué',
+        question: 'Qui disperse les graines du figuier ?',
+        choices: ['Le calao', 'Le vent seul', 'La pluie'],
+      },
+      ...extra,
+    });
+    const reponse = (correct) => ({
+      id: 22,
+      teamId: 7,
+      eventType: 'qcm_answer',
+      createdAt: il_y_a(1_000),
+      payload: { markerId: 2, questionCode: 'QCM0042', correct, choiceId: 1 },
+    });
+    const brancher = ({
+      events = [presentee()],
+      dues = [{ teamId: 7, markerId: 2 }],
+      phase = 'jeu',
+      surface = 'tableau',
+      active = 7,
+    } = {}) =>
+      apiGlMock.mockImplementation((path) => {
+        if (path === '/api/gl/games/9') {
+          return Promise.resolve({
+            game: { id: 9, name: 'Classe 6e', plateau_number: 1, status: 'live' },
+            markers: [
+              { id: 1, x_pct: 5, y_pct: 20, order_index: 0 },
+              { id: 2, x_pct: 15, y_pct: 20, order_index: 1 },
+            ],
+            teams: [
+              { id: 7, name: 'Les Racines', type: 'gnome', position_marker_id: 2 },
+              { id: 8, name: 'Les Crinières', type: 'unicorn', position_marker_id: 1 },
+            ],
+            tenir: { state: { voilePosition: -1 } },
+            events: [
+              { id: 10, teamId: null, eventType: 'tour_ouvert', payload: { roundNumber: 2 } },
+              ...events,
+            ],
+          });
+        }
+        if (path === '/api/gl/games/9/tenir/tour') {
+          return Promise.resolve({
+            surface,
+            round: { number: 2, phase, equipeActiveId: active, questionsEnAttente: dues },
+            teams: [
+              { id: 7, name: 'Les Racines', type: 'gnome', pathIndex: 1, auCamp: false },
+              { id: 8, name: 'Les Crinières', type: 'unicorn', pathIndex: 0, auCamp: false },
+            ],
+          });
+        }
+        if (path === '/api/gl/games/9/chasse') {
+          return Promise.resolve({ tenues: 0, total: 0, pages: [], empreintes: [], kraa: null });
+        }
+        return Promise.resolve(null);
+      });
+    const plateau = () => screen.getByTestId('gl-projection-board');
+
+    test('au tableau : plateau flouté, la question de l’équipe active et ses choix — aucune marque de la bonne réponse', async () => {
+      brancher();
+      render(<GLProjectionView gameId={9} token="t" />);
+      const question = await screen.findByTestId('gl-projection-question');
+      expect(plateau()).toHaveClass('is-question-ouverte');
+      expect(plateau()).toHaveAttribute('aria-hidden', 'true');
+      expect(question).toHaveTextContent('La question de la case');
+      expect(question).toHaveTextContent('Les Racines');
+      expect(question).toHaveTextContent('Qui disperse les graines du figuier ?');
+      expect(
+        within(question)
+          .getAllByRole('listitem')
+          .map((li) => li.textContent),
+      ).toEqual(['Le calao', 'Le vent seul', 'La pluie']);
+      // Lecture seule : rien à toucher, rien qui distingue un choix d'un autre.
+      expect(
+        question.querySelectorAll('button, input, [aria-checked], [data-correct]'),
+      ).toHaveLength(0);
+      expect(new Set([...question.querySelectorAll('li')].map((li) => li.className)).size).toBe(1);
+      expect(findForbiddenString(question.textContent)).toBeNull();
+    });
+
+    test('question répondue (juste ou « pas encore ») ou passée : le plateau redevient net', async () => {
+      // « Pas encore » : la question reste due, mais elle n'est plus à l'écran de l'équipe.
+      brancher({ events: [presentee(), reponse(false)] });
+      const { unmount } = render(<GLProjectionView gameId={9} token="t" />);
+      await waitFor(() => expect(screen.getByTestId('stub-board')).toBeTruthy());
+      expect(plateau()).not.toHaveClass('is-question-ouverte');
+      expect(plateau()).not.toHaveAttribute('aria-hidden');
+      expect(screen.queryByTestId('gl-projection-question')).toBeNull();
+      unmount();
+      // Bonne réponse, ou question passée : elle n'est plus due.
+      brancher({ events: [presentee(), reponse(true)], dues: [] });
+      render(<GLProjectionView gameId={9} token="t" />);
+      await waitFor(() => expect(screen.getByTestId('stub-board')).toBeTruthy());
+      expect(plateau()).not.toHaveClass('is-question-ouverte');
+      expect(screen.queryByTestId('gl-projection-question')).toBeNull();
+    });
+
+    test('question due mais pas encore présentée, ou hors de la phase de jeu : plateau net', async () => {
+      brancher({ events: [] });
+      const { unmount } = render(<GLProjectionView gameId={9} token="t" />);
+      await waitFor(() => expect(screen.getByTestId('stub-board')).toBeTruthy());
+      expect(plateau()).not.toHaveClass('is-question-ouverte');
+      unmount();
+      brancher({ phase: 'souffle' });
+      render(<GLProjectionView gameId={9} token="t" />);
+      await waitFor(() => expect(screen.getByTestId('stub-board')).toBeTruthy());
+      expect(plateau()).not.toHaveClass('is-question-ouverte');
+      expect(screen.queryByTestId('gl-projection-question')).toBeNull();
+    });
+
+    test('sur tablettes (plusieurs équipes à la fois) : le plateau se floute, sans afficher la question', async () => {
+      brancher({ surface: 'tablette' });
+      render(<GLProjectionView gameId={9} token="t" />);
+      await waitFor(() => expect(plateau()).toHaveClass('is-question-ouverte'));
+      expect(screen.queryByTestId('gl-projection-question')).toBeNull();
+    });
+
+    test('sans le texte dans l’évènement (présentation d’avant ce lot) : le flou vaut quand même', async () => {
+      const sansTexte = presentee();
+      delete sansTexte.payload.question;
+      delete sansTexte.payload.choices;
+      brancher({ events: [sansTexte] });
+      render(<GLProjectionView gameId={9} token="t" />);
+      await waitFor(() => expect(plateau()).toHaveClass('is-question-ouverte'));
+      expect(screen.queryByTestId('gl-projection-question')).toBeNull();
+    });
+
+    test('questionsPoseesEnProjection (pur) : due, présentée ce tour-ci, sans réponse depuis, et récente', () => {
+      const round = { number: 2, phase: 'jeu', questionsEnAttente: [{ teamId: 7, markerId: 2 }] };
+      const debut = { id: 10, teamId: null, eventType: 'tour_ouvert', payload: { roundNumber: 2 } };
+      const posee = questionsPoseesEnProjection({ round, events: [debut, presentee()] });
+      expect(posee).toEqual([
+        {
+          teamId: 7,
+          markerId: 2,
+          texte: 'Qui disperse les graines du figuier ?',
+          choix: ['Le calao', 'Le vent seul', 'La pluie'],
+        },
+      ]);
+      // Une présentation d'un tour précédent ne compte pas.
+      expect(questionsPoseesEnProjection({ round, events: [presentee({ id: 5 }), debut] })).toEqual(
+        [],
+      );
+      // Une autre équipe, un autre repère : rien.
+      expect(
+        questionsPoseesEnProjection({ round, events: [debut, presentee({ teamId: 8 })] }),
+      ).toEqual([]);
+      // Représentée après un « pas encore » : de nouveau posée.
+      expect(
+        questionsPoseesEnProjection({
+          round,
+          events: [debut, presentee(), reponse(false), presentee({ id: 23 })],
+        }),
+      ).toHaveLength(1);
+      // Passée : elle n'attend plus (même si le tour la listait encore).
+      expect(
+        questionsPoseesEnProjection({
+          round,
+          events: [
+            debut,
+            presentee(),
+            { id: 24, teamId: 7, eventType: 'question_case_passee', payload: { markerId: 2 } },
+          ],
+        }),
+      ).toEqual([]);
+      // Présentée il y a plus de quinze minutes : la présentation ne vaut plus.
+      expect(
+        questionsPoseesEnProjection({
+          round,
+          events: [debut, presentee({ createdAt: il_y_a(QUESTION_POSEE_MAX_MS + 60_000) })],
+        }),
+      ).toEqual([]);
+      expect(questionsPoseesEnProjection({ round: null, events: [] })).toEqual([]);
+    });
+  });
+
   test('lien révoqué ou échu (403) : une phrase qui dit qui a la main, pas le refus du serveur', async () => {
     apiGlMock.mockImplementation((path) => {
       if (path === '/api/gl/games/9/chasse') return Promise.resolve(null);
@@ -460,6 +748,21 @@ describe('GLProjectionView', () => {
     expect(mentionsDEquipe({ pathIndex: 9, unDe: true, desProchainJet: 1 }, 2)).toEqual([
       'ce tour-ci : un seul dé',
     ]);
+  });
+
+  test('mentionsDEquipe : le vent de la caravane, jusqu’au jet de l’équipe, en ouverture ou en jeu', () => {
+    const VENT = 'Porté par le vent : la case ne joue pas.';
+    const tour = { number: 2, phase: 'jeu', ventTeamId: 7 };
+    expect(mentionsDEquipe({ id: 7, pathIndex: 4 }, 2, tour)).toEqual([VENT]);
+    expect(mentionsDEquipe({ id: 7, pathIndex: 4 }, 2, { ...tour, phase: 'ouverture' })).toEqual([
+      VENT,
+    ]);
+    expect(mentionsDEquipe({ id: 7, pathIndex: 4, hasRolledDiceThisRound: true }, 2, tour)).toEqual(
+      [],
+    );
+    expect(mentionsDEquipe({ id: 8, pathIndex: 4 }, 2, tour)).toEqual([]);
+    expect(mentionsDEquipe({ id: 7, pathIndex: 4 }, 2, { ...tour, phase: 'souffle' })).toEqual([]);
+    expect(mentionsDEquipe({ id: 7, pathIndex: 4 }, 2)).toEqual([]);
   });
 
   test('pageEtatLabel : tous les états ont un libellé', () => {

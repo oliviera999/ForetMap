@@ -141,6 +141,55 @@ const glLoreFeuilletQuerySchema = z.object({
   teamId: glLoreFeuilletIdQueryValue,
 });
 
+/**
+ * Décision 12 (chantier G&L « décisions », 19/11/2026) : le pseudo de l'autrice ou de l'auteur
+ * d'une Lettre validée (page `plume-<id>`, source `lettre`) n'est servi qu'à elle ou lui et aux
+ * membres de son équipe dans la partie de la Lettre. Renvoie, parmi `codes`, les pages dont
+ * `discoveredBy` / `discoveredByPlayerId` sont masqués pour ce joueur. (Le prof passe par la vue
+ * MJ, qui ne sert pas ces champs ; la projection n'a pas accès à ces routes.)
+ */
+async function lettresAuteurMasque(playerId, codes) {
+  const ids = [
+    ...new Set(
+      (codes || [])
+        .map((c) => /^plume-(\d+)$/.exec(String(c)))
+        .filter(Boolean)
+        .map((m) => Number(m[1])),
+    ),
+  ];
+  if (!ids.length) return new Set();
+  try {
+    const rows = await queryAll(
+      `SELECT p.id, p.player_id,
+              EXISTS (SELECT 1 FROM gl_team_members a
+                        INNER JOIN gl_team_members b
+                                ON b.game_id = a.game_id AND b.team_id = a.team_id
+                       WHERE a.game_id = p.game_id AND a.player_id = p.player_id
+                         AND b.player_id = ?) AS coequipier
+         FROM gl_voyageur_plumes p
+        WHERE p.source = 'lettre' AND p.id IN (${ids.map(() => '?').join(', ')})`,
+      [playerId, ...ids],
+    );
+    return new Set(
+      rows
+        .filter((r) => Number(r.player_id) !== Number(playerId) && !Number(r.coequipier))
+        .map((r) => `plume-${Number(r.id)}`),
+    );
+  } catch (err) {
+    if (err?.errno === 1146) return new Set();
+    throw err;
+  }
+}
+
+/**
+ * Les notes du copiste (`type = 'copiste'`) vivent dans `gl_lore_feuillets`, mais aucune route du
+ * carnet ne les sert à un élève ni n'écrit d'état d'équipe pour elles : elles ne se lisent que
+ * par leur propre route (lot contenu-6). Le prof continue de tout lire (liste, page, éditeur).
+ */
+function isCopisteFeuillet(row) {
+  return String(row?.type || '') === 'copiste';
+}
+
 /** GET /api/gl/lore/demo-feuillets — arc découverte visiteur (allowlist curée, indépendant du module carnet). */
 router.get(
   '/demo-feuillets',
@@ -239,8 +288,9 @@ router.get(
       orParts.push(`f.feuillet_code IN (${foundCodes.map(() => '?').join(', ')})`);
       params.push(...foundCodes);
     }
+    // Une note du copiste n'est jamais servie par le carnet à un élève, même trouvée.
     let sql = `SELECT ${FEUILLET_SELECT} FROM gl_lore_feuillets f
-               WHERE f.statut = 'actif' AND (${orParts.join(' OR ')})`;
+               WHERE f.statut = 'actif' AND f.type <> 'copiste' AND (${orParts.join(' OR ')})`;
     if (liasse) {
       sql += ' AND f.liasse = ?';
       params.push(liasse);
@@ -249,15 +299,17 @@ router.get(
 
     const rows = await queryAll(sql, params);
     const previewFields = gameplay.loreFeuilletPreviewFields;
+    const auteurMasque = await lettresAuteurMasque(playerId, foundCodes);
     const items = rows.map((row) => {
       const state = playerStates.get(String(row.feuillet_code));
       const found = !!state && isFeuilletFound(state.status);
+      const auteurVisible = found && !auteurMasque.has(String(row.feuillet_code));
       const formatted = formatFeuilletRow(row, {
         isMj: false,
         progressStatus: found ? state.status : 'locked',
         effacementPct: found ? state.effacement_pct : 0,
-        discoveredBy: found ? state.discovered_by_name : null,
-        discoveredByPlayerId: found ? state.discovered_by_player_id : null,
+        discoveredBy: auteurVisible ? state.discovered_by_name : null,
+        discoveredByPlayerId: auteurVisible ? state.discovered_by_player_id : null,
         discoveredSource: found ? state.discovered_source : null,
       });
       return found ? formatted : maskLockedFeuillet(formatted, previewFields);
@@ -307,6 +359,8 @@ router.get(
     }
 
     // --- Joueur : accès conditionné à la découverte. ---
+    // Une note du copiste ne se lit pas par le carnet : pour un élève, elle n'existe pas ici.
+    if (isCopisteFeuillet(row)) return res.status(404).json({ error: 'Feuillet introuvable' });
     const playerId = req.glAuth.userId;
     const [accessibleBiomes, playerStates, gameplay] = await Promise.all([
       resolveAccessiblePlayerBiomes(db, playerId),
@@ -317,13 +371,14 @@ router.get(
     const found = !!state && isFeuilletFound(state.status);
 
     if (found) {
+      const auteurVisible = !(await lettresAuteurMasque(playerId, [code])).has(code);
       return res.json({
         feuillet: formatFeuilletRow(row, {
           isMj: false,
           progressStatus: state.status,
           effacementPct: state.effacement_pct,
-          discoveredBy: state.discovered_by_name,
-          discoveredByPlayerId: state.discovered_by_player_id,
+          discoveredBy: auteurVisible ? state.discovered_by_name : null,
+          discoveredByPlayerId: auteurVisible ? state.discovered_by_player_id : null,
           discoveredSource: state.discovered_source,
         }),
       });
@@ -422,6 +477,13 @@ router.post(
     );
     if (!feuillet || feuillet.statut !== 'actif')
       return res.status(404).json({ error: 'Feuillet introuvable' });
+    // Une note du copiste ne se présente à aucune équipe, prof compris : la présenter écrirait
+    // un état d'équipe et pousserait son titre aux tablettes par le journal.
+    if (isCopisteFeuillet(feuillet)) {
+      return isMj(req)
+        ? res.status(409).json({ error: 'Une note du copiste ne se présente pas à une équipe' })
+        : res.status(404).json({ error: 'Feuillet introuvable' });
+    }
 
     // Garde de portée : hors MJ, on ne peut faire apparaître qu'un feuillet que le
     // chapitre est censé proposer (pool biome / plateau / pays, ou lot d'ouverture).
@@ -594,6 +656,17 @@ router.post(
     if (!isMj(req) && !(await teamOwnsFeuillet(gameId, teamCtx.teamId, code))) {
       return res.status(409).json({ error: 'Feuillet non trouvé par cette équipe' });
     }
+    // Le prof n'est pas soumis à la garde de possession : sans ce contrôle, il créait un état
+    // d'équipe pour une note du copiste (un élève, lui, ne peut pas en posséder).
+    if (isMj(req)) {
+      const page = await queryOne(
+        'SELECT type FROM gl_lore_feuillets WHERE feuillet_code = ? LIMIT 1',
+        [code],
+      );
+      if (isCopisteFeuillet(page)) {
+        return res.status(409).json({ error: 'Une note du copiste ne se lit pas par le carnet' });
+      }
+    }
 
     await upsertFeuilletState(db, {
       gameId,
@@ -629,10 +702,10 @@ router.post(
       return res.status(403).json({ error: 'Accès partie refusé' });
 
     const feuillet = await queryOne(
-      'SELECT tenir FROM gl_lore_feuillets WHERE feuillet_code = ? LIMIT 1',
+      'SELECT tenir, type FROM gl_lore_feuillets WHERE feuillet_code = ? LIMIT 1',
       [code],
     );
-    if (!feuillet || !canHoldFeuillet(feuillet)) {
+    if (!feuillet || isCopisteFeuillet(feuillet) || !canHoldFeuillet(feuillet)) {
       return res.status(409).json({ error: 'Ce feuillet ne peut pas être tenu' });
     }
 
@@ -729,16 +802,19 @@ router.get(
     ]);
     const previewFields = gameplay.loreFeuilletPreviewFields;
     return res.json({
-      items: candidates.map((row) => {
-        const state = playerStates.get(String(row.feuillet_code));
-        const found = !!state && isFeuilletFound(state.status);
-        const formatted = formatFeuilletRow(row, {
-          isMj: false,
-          progressStatus: found ? state.status : 'locked',
-          effacementPct: found ? state.effacement_pct : 0,
-        });
-        return found ? formatted : maskLockedFeuillet(formatted, previewFields);
-      }),
+      // Une note du copiste n'est candidate d'aucune zone pour un élève, même liée à la zone.
+      items: candidates
+        .filter((row) => !isCopisteFeuillet(row))
+        .map((row) => {
+          const state = playerStates.get(String(row.feuillet_code));
+          const found = !!state && isFeuilletFound(state.status);
+          const formatted = formatFeuilletRow(row, {
+            isMj: false,
+            progressStatus: found ? state.status : 'locked',
+            effacementPct: found ? state.effacement_pct : 0,
+          });
+          return found ? formatted : maskLockedFeuillet(formatted, previewFields);
+        }),
     });
   }),
 );
@@ -1404,6 +1480,11 @@ router.get(
 
     const params = [];
     let sql = `${LORE_QUESTION_SELECT} WHERE statut = 'actif'`;
+    // Les questions de catégorie `histoire` ne servent qu'au contrôle de la page Histoire
+    // (présentées par code) : jamais dans la liste où un élève pioche (lot contenu-3).
+    if (!hasGlPermission(req.glAuth, 'gl.content.manage')) {
+      sql += " AND categorie_slug <> 'histoire'";
+    }
     if (chapitreSlug) {
       sql += ' AND chapitre_slug = ?';
       params.push(chapitreSlug);

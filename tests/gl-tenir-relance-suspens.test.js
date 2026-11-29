@@ -15,6 +15,7 @@ const request = require('supertest');
 const { app } = require('../server');
 const { initSchema, execute, queryAll, queryOne } = require('../database');
 const {
+  RELANCE_ALLUMEE,
   createTenirGame,
   ouvrirTourEnJeu,
   setGlSetting,
@@ -45,7 +46,7 @@ async function suspens(teamId) {
 
 before(async () => {
   await initSchema();
-  ctx = await createTenirGame({ stamp: Date.now(), plateau: 1 });
+  ctx = await createTenirGame({ settings: RELANCE_ALLUMEE, stamp: Date.now(), plateau: 1 });
   await request(app).get(api('/tenir')).set(auth(ctx.adminToken)).expect(200);
   await ouvrirTourEnJeu(request, app, ctx);
 });
