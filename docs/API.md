@@ -490,7 +490,11 @@ quand l'espèce étudiée est liée au feuillet d'une page endormie (zone → `r
 - **`gl_qcm_questions.usage_tenir`** (« posée en partie », défaut `1`) : à `0`, la question
   ne sort plus du tirage d'une case ni d'une question de secours de fouille en partie « Tenir à
   deux ». Elle reste active partout ailleurs. Les questions fixes des zones de chasse ne passent
-  pas par ce filtre.
+  pas par ce filtre. `POST /api/gl/admin/qcm/import` met `usage_tenir = 0` aux questions qu'il
+  **crée** quand elles sont de taxonomie (compteur `totals.usage_tenir_retirees`) ou dans la liste
+  `QUESTIONS_REMPLACEES_PAR_ZONES` de `lib/glQcmImport.js` (quinze codes : migration 365 et
+  décision 34 ; compteur `totals.usage_tenir_remplacees`) ; une question existante garde son
+  réglage.
 - `GET /api/gl/admin/qcm/questions` (`gl.content.manage`) accepte `?usageTenir=1|0` et renvoie
   `usage_tenir` (booléen) par question ; `POST` / `PUT /api/gl/admin/qcm/questions[/:code]`
   acceptent `usage_tenir` (booléen ; absent = valeur gardée). Le cinquième choix (`choix_e`) est
