@@ -481,18 +481,30 @@ test('Olu, la main : dite une fois par partie, à la première main gardée quan
   const path = require('node:path');
   const realtime = require('../lib/realtime');
   const olu = require('../lib/glTenirOlu');
-  const { IMPORTERS } = require('../lib/glTenirImport');
   const { presentJournalEvent } = require('../lib/glJournalPresent');
   const catalogue = JSON.parse(
     fs.readFileSync(path.join(__dirname, '..', 'data', 'gl', 'tenir', 'olu-lignes.json'), 'utf8'),
   );
-  assert.deepEqual((await IMPORTERS['olu-lignes'](db, catalogue, {})).errors, []);
-  olu.invalidatePremiereFoisCache();
+  const ligne = catalogue.lignes.find((l) => l.id === 'olu-pf-main');
   // Le texte du catalogue ne change pas (fiche du lot).
   assert.equal(
-    catalogue.lignes.find((l) => l.id === 'olu-pf-main').texte,
+    ligne.texte,
     'Un seul écran joue à la fois. Vous voyez ce que fait votre camarade ; à la prochaine action, cet écran reprend la main.',
   );
+  assert.deepEqual([ligne.moment, ligne.cle, ligne.seance_escalier], ['premiere_fois', 'main', 0]);
+  // Seule cette ligne est posée, et la table est rendue comme elle était : la base de test est
+  // partagée, et d'autres suites comptent sur les lignes qu'elles y ont laissées.
+  const ligneAvant = await db.queryOne('SELECT * FROM gl_tenir_olu_lignes WHERE id = ?', [
+    ligne.id,
+  ]);
+  await db.execute(
+    `INSERT INTO gl_tenir_olu_lignes (id, moment, cle, seance_escalier, expression, texte, variables_json, actif)
+     VALUES (?, 'premiere_fois', 'main', 0, 'neutre', ?, '[]', 1)
+     ON DUPLICATE KEY UPDATE moment = 'premiere_fois', cle = 'main', seance_escalier = 0,
+       texte = VALUES(texte), actif = 1`,
+    [ligne.id, ligne.texte],
+  );
+  olu.invalidatePremiereFoisCache();
 
   const ctx = await nouvellePartie();
   const quiz = ctx.markers.find((m) => m.event_type === 'quiz');
@@ -637,6 +649,23 @@ test('Olu, la main : dite une fois par partie, à la première main gardée quan
   } finally {
     realtime.listGlGameSocketAuths = origine.lister;
     realtime.emitGlGameEvent = origine.emettre;
+    if (ligneAvant) {
+      await db.execute(
+        `UPDATE gl_tenir_olu_lignes
+            SET moment = ?, cle = ?, seance_escalier = ?, texte = ?, actif = ? WHERE id = ?`,
+        [
+          ligneAvant.moment,
+          ligneAvant.cle,
+          ligneAvant.seance_escalier,
+          ligneAvant.texte,
+          ligneAvant.actif,
+          ligne.id,
+        ],
+      );
+    } else {
+      await db.execute('DELETE FROM gl_tenir_olu_lignes WHERE id = ?', [ligne.id]);
+    }
+    olu.invalidatePremiereFoisCache();
   }
 });
 
