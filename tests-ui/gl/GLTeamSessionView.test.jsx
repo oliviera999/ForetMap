@@ -134,7 +134,8 @@ describe('GLTeamSessionView — tablette d’équipe', () => {
     expect(screen.getByTestId('gl-tenir-bourses')).toHaveTextContent('💎 3');
     expect(document.body.textContent).not.toMatch(/❤️/);
     expect(screen.getByTestId('plateau').getAttribute('data-equipe')).toBe('12');
-    expect(screen.getByTestId('plateau').getAttribute('data-arrivee')).toBe('true');
+    // Décision I1 : en « Tenir », le plateau n'ouvre aucune fenêtre de case, tour ouvert compris.
+    expect(screen.getByTestId('plateau').getAttribute('data-arrivee')).toBe('false');
     // Aucune route réservée à un compte n'est appelée.
     const chemins = apiGlMock.mock.calls.map((c) => c[0]);
     expect(chemins.some((p) => /rewards|auth\/me|market/.test(p))).toBe(false);
@@ -213,6 +214,43 @@ describe('GLTeamSessionView — tablette d’équipe', () => {
       // Le plateau de la tablette ne présente aucune case : au tableau, le prof pose la question.
       expect(plateau.getAttribute('data-arrivee')).toBe('false');
     });
+  });
+
+  // Décision I1 (lot ecrans-4.5) : une seule présentation de la question — celle de la carte.
+  test('équipe posée sur une case question : la carte du moment pose la question, le plateau n’ouvre aucune fenêtre', async () => {
+    const state = etat({ phase: 'jeu' });
+    state.tenir.round.questionsEnAttente = [{ teamId: 12, markerId: 31 }];
+    apiGlMock.mockImplementation(async (path) => {
+      if (path === '/api/gl/games/7') return state;
+      if (path === '/api/gl/games/7/tenir/tour') return { round: state.tenir.round, teams: [] };
+      if (path === '/api/gl/games/7/chasse') return { pages: [], total: 0, tenues: 0, trouvees: 0 };
+      if (path === '/api/gl/games/7/tenir/olu') return { lignes: [], moments: {} };
+      if (path === '/api/gl/games/7/markers/31/present-question') {
+        return {
+          questionCode: 'TEX-P1-01',
+          presentation: {
+            presentationToken: 'jeton',
+            question: 'Qui disperse les graines du figuier ?',
+            choices: [
+              { id: 0, text: 'Le calao' },
+              { id: 1, text: 'Le vent seul' },
+            ],
+          },
+        };
+      }
+      return {};
+    });
+    render(<GLTeamSessionView auth={auth} token="tok" onQuit={vi.fn()} onEnded={vi.fn()} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Répondre à la question' }));
+    await screen.findByText('Qui disperse les graines du figuier ?');
+    expect(screen.getAllByTestId('gl-tenir-question')).toHaveLength(1);
+    expect(screen.getByTestId('plateau').getAttribute('data-arrivee')).toBe('false');
+    expect(document.querySelector('.gl-qcm-popover__body')).toBeNull();
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    // Une seule présentation demandée au serveur.
+    expect(
+      apiGlMock.mock.calls.filter(([p]) => String(p).endsWith('/present-question')),
+    ).toHaveLength(1);
   });
 
   test('partie illisible : l’erreur s’affiche, et « Changer d’équipe » reste à portée', async () => {

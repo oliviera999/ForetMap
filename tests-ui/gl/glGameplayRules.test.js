@@ -3,6 +3,7 @@ import {
   GL_DEFAULT_GAMEPLAY,
   computeCanRequestAction,
   computeCanSpellCast,
+  computeMarkerArrivalEnabled,
   computePlayerVitality,
   findPlayerMascotId,
 } from '../../src/gl/utils/glGameplayRules.js';
@@ -40,6 +41,53 @@ describe('computeCanRequestAction', () => {
     expect(computeCanRequestAction({ ...base, gameplaySettings: turns, currentTeamId: null })).toBe(
       true,
     );
+  });
+});
+
+/**
+ * Lot ecrans-4.5 (décision I1) : en « Tenir à deux », le plateau d'un élève n'ouvre plus ses
+ * propres fenêtres de question et d'effet — tout passe par la carte du moment.
+ */
+describe('computeMarkerArrivalEnabled', () => {
+  const tenir = { tenir: { enabled: true } };
+  const classique = { tenir: null };
+
+  test('partie « Tenir » : jamais pour un élève, quel que soit le réglage des QCM', () => {
+    for (const qcmMjOnly of [false, true]) {
+      expect(
+        computeMarkerArrivalEnabled({
+          showStaffAdminUi: false,
+          gameplaySettings: { qcmMjOnly },
+          gameState: tenir,
+        }),
+      ).toBe(false);
+    }
+  });
+
+  test('partie classique : la fenêtre s’ouvre comme avant, sauf QCM réservés au maître du jeu', () => {
+    const eleve = (qcmMjOnly, gameState = classique) =>
+      computeMarkerArrivalEnabled({
+        showStaffAdminUi: false,
+        gameplaySettings: { qcmMjOnly },
+        gameState,
+      });
+    expect(eleve(false)).toBe(true);
+    expect(eleve(true)).toBe(false);
+    // Sans partie chargée, ou bloc « tenir » éteint : le jeu classique.
+    expect(eleve(false, null)).toBe(true);
+    expect(eleve(false, { tenir: { enabled: false } })).toBe(true);
+  });
+
+  test('le plateau du prof garde sa fenêtre, en « Tenir » comme en classique', () => {
+    for (const gameState of [tenir, classique]) {
+      expect(
+        computeMarkerArrivalEnabled({
+          showStaffAdminUi: true,
+          gameplaySettings: { qcmMjOnly: true },
+          gameState,
+        }),
+      ).toBe(true);
+    }
   });
 });
 

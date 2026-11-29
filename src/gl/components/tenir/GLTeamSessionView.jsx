@@ -144,7 +144,9 @@ export function GLTeamSessionView({ auth, token, onQuit, onEnded }) {
       canMoveMascot={false}
       boardMovement={boardMovement}
       canRequestAction={false}
-      markerArrivalEnabled={tourOuvert && tenir?.permissions?.repondre === true}
+      // Une session d'équipe ne vit qu'en « Tenir à deux » : question, zone et effet passent
+      // par la carte du moment, le plateau n'ouvre aucune fenêtre de case (décision I1).
+      markerArrivalEnabled={false}
       selectedTeamId={teamId}
       currentTeamId={round?.equipeActiveId ?? null}
       playerTeamId={teamId}
