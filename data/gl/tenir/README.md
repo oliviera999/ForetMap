@@ -119,6 +119,13 @@ polygones ne sont jamais envoyés aux élèves.
 - **Écriture gardée** : une colonne n'est écrite que si elle est vide ou commence par « Non »
   (retour d'origine). Une retouche d'auteur n'est jamais écrasée ; relancer ne réécrit rien.
 - Une question absente de la base est écartée avec un avertissement (erreur en `--strict`).
+- Les retours suivent les énoncés **de prod** : questions des zones du plateau 1 réécrites le
+  23/11/2026, des plateaux 2 à 4 le 24/11 (les questions ne vivent qu'en base). Sur une base
+  construite depuis le dépôt (anciens énoncés), l'import signale « … est la bonne réponse » pour
+  `QCM0069`, `QCM0251`, `QCM0436`, `QCM0195`, `QCM0369` et `QCM0138` : ces lignes sont écartées en
+  mode tolérant, le fichier est refusé en `--strict`. Les questions de prod des plateaux 2 à 4
+  sont copiées dans `tests/fixtures/gl-questions-zones-p2-p4.json` (test
+  `tests/content/gl-zones-indice-reponse.test.js` : une question ne se répond pas par son indice).
 - `remplacement` : rédaction de `GQCM0766` (suricate) en prod depuis le 23/11/2026 (questions des
   zones du plateau 1 réécrites par le connecteur). La migration 344, gardée par l'ancien énoncé
   exact, posait la rédaction précédente et ne s'applique plus ; le chargeur ne fait que relire ce
