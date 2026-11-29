@@ -195,8 +195,16 @@ test('évènement → clés : ce qu’Olu dirait, dans l’ordre (pur)', () => {
   assert.deepEqual(cles({ eventType: 'voile_avance', payload: {} }), ['voile']);
   assert.deepEqual(cles({ eventType: 'dice_roll' }), []);
   assert.deepEqual(cles({ eventType: null, payload: null }), []);
-  // Chaque clé a un déclencheur — sauf « la main », qui attend le lot « plusieurs appareils »,
-  // et « les comptes », que la tablette d'équipe dit elle-même (aucun évènement ne la désigne).
+  // La main (lot moteur-5, décision 4 du 19/11) : la première main gardée par un écran quand un
+  // autre écran de l'équipe est connecté (`main_prise`, `lib/glEquipeEtat.js`). Une fois par
+  // partie, sans nom d'équipe ; au tableau, aucun écran d'équipe ne joue : rien.
+  assert.deepEqual(cles({ eventType: 'main_prise', teamId: 7 }), ['main']);
+  assert.deepEqual(cles({ eventType: 'main_prise', surface: 'tablette' }), ['main']);
+  assert.deepEqual(cles({ eventType: 'main_prise', surface: 'hybride' }), ['main']);
+  assert.deepEqual(cles({ eventType: 'main_prise', surface: 'tableau' }), []);
+  assert.ok(olu.PREMIERE_FOIS_EVENT_TYPES.includes('main_prise'));
+  // Chaque clé a un déclencheur — sauf « les comptes », que la tablette d'équipe dit elle-même
+  // (aucun évènement ne la désigne).
   const declenchees = new Set(
     [
       { eventType: 'tour_ouvert', plateau: 4, escalier: s(5) },
@@ -214,11 +222,12 @@ test('évènement → clés : ce qu’Olu dirait, dans l’ordre (pur)', () => {
       { eventType: 'un_de_joue', teamId: 1 },
       { eventType: 'seuil_clos' },
       { eventType: 'spell_effect', payload: { type: 'lettre' } },
+      { eventType: 'main_prise' },
     ].flatMap((e) => olu.clesPremiereFois(e).map((c) => c.cle)),
   );
   assert.deepEqual(
     olu.PREMIERE_FOIS_CLES.filter((c) => !declenchees.has(c)),
-    ['main', 'comptes'],
+    ['comptes'],
   );
 });
 

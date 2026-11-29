@@ -460,6 +460,215 @@ test('la main n’attend jamais sans sortie : échéance à 60 s, « rendre », 
   assert.equal(Number(reste.n), 0);
 });
 
+// ---------------------------------------------------------------------
+// Lot moteur-5 (décision 4 du 19/11) : Olu dit « la main » — une fois par partie, à la première
+// main qu'un écran garde alors qu'un autre écran de la même équipe est connecté.
+// ---------------------------------------------------------------------
+
+/** Ce que la socket d'une tablette d'équipe sait d'elle (`socket.data.auth`). */
+function authDeTablette(session) {
+  const claims = require('../lib/auth/jwtPipeline').verifyJwtToken(
+    session.token,
+    require('../middleware/requireTeacher').JWT_SECRET,
+  );
+  return { userType: 'gl_guest', teamSession: claims.team_session };
+}
+/** Ce que la socket du compte d'un élève sait de lui. */
+const authDEleve = (eleve) => ({ userType: 'gl_player', userId: String(eleve.id) });
+
+test('Olu, la main : dite une fois par partie, à la première main gardée quand un autre écran de l’équipe est connecté ; jamais seul, jamais au tableau', async () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const realtime = require('../lib/realtime');
+  const olu = require('../lib/glTenirOlu');
+  const { presentJournalEvent } = require('../lib/glJournalPresent');
+  const catalogue = JSON.parse(
+    fs.readFileSync(path.join(__dirname, '..', 'data', 'gl', 'tenir', 'olu-lignes.json'), 'utf8'),
+  );
+  const ligne = catalogue.lignes.find((l) => l.id === 'olu-pf-main');
+  // Le texte du catalogue ne change pas (fiche du lot).
+  assert.equal(
+    ligne.texte,
+    'Un seul écran joue à la fois. Vous voyez ce que fait votre camarade ; à la prochaine action, cet écran reprend la main.',
+  );
+  assert.deepEqual([ligne.moment, ligne.cle, ligne.seance_escalier], ['premiere_fois', 'main', 0]);
+  // Seule cette ligne est posée, et la table est rendue comme elle était : la base de test est
+  // partagée, et d'autres suites comptent sur les lignes qu'elles y ont laissées.
+  const ligneAvant = await db.queryOne('SELECT * FROM gl_tenir_olu_lignes WHERE id = ?', [
+    ligne.id,
+  ]);
+  await db.execute(
+    `INSERT INTO gl_tenir_olu_lignes (id, moment, cle, seance_escalier, expression, texte, variables_json, actif)
+     VALUES (?, 'premiere_fois', 'main', 0, 'neutre', ?, '[]', 1)
+     ON DUPLICATE KEY UPDATE moment = 'premiere_fois', cle = 'main', seance_escalier = 0,
+       texte = VALUES(texte), actif = 1`,
+    [ligne.id, ligne.texte],
+  );
+  olu.invalidatePremiereFoisCache();
+
+  const ctx = await nouvellePartie();
+  const quiz = ctx.markers.find((m) => m.event_type === 'quiz');
+  // Les écrans connectés à la salle de la partie : ici, ce que le test décide.
+  let ecrans = [];
+  const emis = [];
+  const origine = {
+    lister: realtime.listGlGameSocketAuths,
+    emettre: realtime.emitGlGameEvent,
+  };
+  realtime.listGlGameSocketAuths = (gameId) =>
+    Number(gameId) === Number(ctx.game.id) ? ecrans : [];
+  realtime.emitGlGameEvent = (gameId, evt) => emis.push({ gameId: Number(gameId), evt });
+  const evenements = async (gameId = ctx.game.id) =>
+    (
+      await db.queryAll(
+        "SELECT team_id, payload_json FROM gl_game_events WHERE game_id = ? AND event_type = 'main_prise' ORDER BY id ASC",
+        [gameId],
+      )
+    ).map((e) => ({ teamId: Number(e.team_id), payload: JSON.parse(e.payload_json || '{}') }));
+  const memoire = async (gameId = ctx.game.id) =>
+    db.queryAll("SELECT team_id FROM gl_game_olu_premieres WHERE game_id = ? AND cle = 'main'", [
+      gameId,
+    ]);
+  /** Deux tablettes pour l'équipe `i`, posée sur une case à question. */
+  const equiper = async (partie, i) => {
+    const team = partie.teams[i];
+    const case_ = partie.markers.find((m) => m.event_type === 'quiz');
+    await db.execute('UPDATE gl_teams SET position_marker_id = ? WHERE id = ?', [
+      case_.id,
+      team.id,
+    ]);
+    const a = await ouvrirTablette({ gameId: partie.game.id, teamId: team.id });
+    const b = await ouvrirTablette({ gameId: partie.game.id, teamId: team.id });
+    return { team, a, b };
+  };
+  /** La tablette A ouvre la question de la case : elle prend la main et la garde. */
+  const garderLaMain = async (equipe) => {
+    const res = await geste(ctx, equipe.a.token, `/markers/${quiz.id}/present-question`);
+    assert.equal(res.status, 200, JSON.stringify(res.body));
+    const chezB = (await vue(ctx, equipe.b.token)).equipe.main;
+    assert.equal(chezB?.moi, false, 'la main est tenue par l’autre tablette');
+  };
+
+  try {
+    // 1. Un seul écran de l'équipe est connecté : Olu ne dit rien.
+    const seule = await equiper(ctx, 0);
+    ecrans = [authDeTablette(seule.a)];
+    await garderLaMain(seule);
+    assert.deepEqual(await evenements(), []);
+    // La même tablette sur deux onglets, c'est un seul porteur : pas « un autre écran ».
+    const porteurA = equipeEtat.porteurDeLAuth(authDeTablette(seule.a));
+    const autres = (liste) => {
+      ecrans = liste;
+      return equipeEtat.autresEcransDeLEquipe(db, {
+        gameId: ctx.game.id,
+        teamId: seule.team.id,
+        porteur: porteurA,
+      });
+    };
+    assert.deepEqual(await autres([authDeTablette(seule.a), authDeTablette(seule.a)]), []);
+    assert.deepEqual(await autres([authDeTablette(seule.a), authDeTablette(seule.b)]), [
+      equipeEtat.porteurDeLAuth(authDeTablette(seule.b)),
+    ]);
+    // Le compte d'un élève de l'équipe compte ; celui d'un élève d'une autre équipe, non.
+    const [eleve] = membres(ctx, 0);
+    const [ailleurs] = membres(ctx, 1);
+    assert.deepEqual(await autres([authDEleve(eleve), authDEleve(ailleurs)]), [`p:${eleve.id}`]);
+
+    // 2. Les autres écrans connectés sont ceux d'une autre équipe : rien non plus.
+    const voisine = await equiper(ctx, 1);
+    ecrans = [authDeTablette(voisine.a), authDeTablette(seule.b), authDEleve(membres(ctx, 0)[0])];
+    await garderLaMain(voisine);
+    assert.deepEqual(await evenements(), []);
+    assert.deepEqual(await memoire(), []);
+
+    // 3. Une tablette et le compte d'un élève de la même équipe : la ligne est dite, une fois.
+    const deux = await equiper(ctx, 2);
+    ecrans = [authDeTablette(deux.a), authDEleve(membres(ctx, 2)[0])];
+    await garderLaMain(deux);
+    const dits = await evenements();
+    assert.equal(dits.length, 1);
+    assert.equal(dits[0].teamId, Number(deux.team.id));
+    assert.deepEqual(dits[0].payload.olu, [{ id: 'olu-pf-main' }], 'sans nom d’équipe');
+    assert.equal(dits[0].payload.geste, 'repondre');
+    assert.equal((await memoire()).length, 1);
+    assert.equal(emis.length, 1, 'l’évènement part vers la salle de la partie');
+    assert.equal(emis[0].gameId, Number(ctx.game.id));
+    assert.equal(emis[0].evt.eventType, 'main_prise');
+    assert.deepEqual(emis[0].evt.payload.olu, [{ id: 'olu-pf-main' }]);
+    // Rien de privé dans l'évènement : ni porteur, ni prénom, ni solde.
+    assert.deepEqual(Object.keys(dits[0].payload).sort(), ['geste', 'olu', 'roundNumber']);
+    // Son libellé de journal, pour l'élève comme pour le prof.
+    for (const forPlayer of [true, false]) {
+      const libelle = presentJournalEvent(
+        { eventType: 'main_prise', payload: dits[0].payload, teamId: deux.team.id },
+        { teamsById: new Map(ctx.teams.map((t) => [Number(t.id), t])), forPlayer, tenir: true },
+      );
+      assert.ok(libelle?.title && libelle?.body, 'un libellé propre');
+      assert.equal(findForbiddenString(`${libelle.title} ${libelle.body}`), null);
+    }
+
+    // 4. Deuxième main de la partie, deux tablettes d'une autre équipe : plus jamais.
+    const suivante = await equiper(ctx, 3);
+    ecrans = [authDeTablette(suivante.a), authDeTablette(suivante.b)];
+    await garderLaMain(suivante);
+    assert.equal((await evenements()).length, 1);
+    assert.equal(emis.length, 1);
+
+    // 5. Une main prise et rendue dans le même geste (les autres écrans n'ont rien vu) ne dit
+    //    rien, même dans une partie neuve à deux écrans.
+    const autre = await nouvellePartie();
+    const e = await equiper(autre, 2);
+    realtime.listGlGameSocketAuths = () => [authDeTablette(e.a), authDeTablette(e.b)];
+    const fouille = await geste(autre, e.a.token, '/chasse/fouiller', LOIN);
+    assert.equal(fouille.status, 201, JSON.stringify(fouille.body));
+    assert.equal((await vue(autre, e.b.token)).equipe.main, null);
+    assert.deepEqual(await evenements(autre.game.id), []);
+
+    // 6. Au tableau, aucun écran d'équipe ne joue : la ligne ne se dit pas.
+    const profil = await request(app)
+      .put(api(autre, '/tenir/profil'))
+      .set(auth(autre.adminToken))
+      .send({ profil: 'complet', overrides: { surface: 'tableau' } });
+    assert.equal(profil.status, 200, JSON.stringify(profil.body));
+    const porteur = equipeEtat.porteurDeLAuth(authDeTablette(e.a));
+    for (const surface of ['tableau', 'tablette']) {
+      // `tablette` : même si l'appelant se trompe de surface, la partie, elle, est au tableau.
+      const dit = await equipeEtat.direLaPremiereMain(db, {
+        gameId: autre.game.id,
+        teamId: e.team.id,
+        porteur,
+        geste: 'repondre',
+        roundNumber: 1,
+        surface,
+      });
+      assert.equal(dit, null, surface);
+    }
+    assert.deepEqual(await evenements(autre.game.id), []);
+    assert.deepEqual(await memoire(autre.game.id), []);
+    assert.equal(emis.length, 1);
+  } finally {
+    realtime.listGlGameSocketAuths = origine.lister;
+    realtime.emitGlGameEvent = origine.emettre;
+    if (ligneAvant) {
+      await db.execute(
+        `UPDATE gl_tenir_olu_lignes
+            SET moment = ?, cle = ?, seance_escalier = ?, texte = ?, actif = ? WHERE id = ?`,
+        [
+          ligneAvant.moment,
+          ligneAvant.cle,
+          ligneAvant.seance_escalier,
+          ligneAvant.texte,
+          ligneAvant.actif,
+          ligne.id,
+        ],
+      );
+    } else {
+      await db.execute('DELETE FROM gl_tenir_olu_lignes WHERE id = ?', [ligne.id]);
+    }
+    olu.invalidatePremiereFoisCache();
+  }
+});
+
 test('sessions d’équipe protégées : une tablette n’entre que si un appareil de l’équipe, ou le prof, l’accepte', async () => {
   const ctx = await nouvellePartie();
   const team = ctx.teams[0];
