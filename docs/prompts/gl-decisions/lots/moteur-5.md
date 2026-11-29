@@ -1,7 +1,7 @@
 # Lot moteur-5 — Trame, Lumière, appareils
 
 > Chantier G&L « décisions » · vague 1 · couloir moteur · charge moyenne · banc : seuils
-> Branche : `claude/gl-decisions-moteur-5` · Attend : moteur-4 · Modèle : Opus, effort élevé
+> Branche : `claude/gl-decisions-moteur-5` · Attend : moteur-4 · Modèle : Fable, effort élevé
 > Lis d'abord `docs/prompts/gl-decisions/REGLES_COMMUNES.md`.
 
 ## 1. Ce que fait ce lot

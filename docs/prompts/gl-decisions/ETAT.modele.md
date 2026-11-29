@@ -19,7 +19,7 @@ Ce fichier est le modèle : l'orchestratrice le copie en `ETAT.md` au départ (v
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `moteur-1` | moteur | 1 | Moteur du tour | 4 | — | seuils | — | moyenne | à faire |
 | `moteur-2` | moteur | 1 | Les rôles du tour s'échangent | 3 | `moteur-1`, `contenu-1`, `contenu-2` | seuils | mig-regles-roles (ex N+8) | moyenne | à faire |
-| `moteur-3` | moteur | 1 | Escalier et règles de séance | 4 | `moteur-2`, `contenu-2`, `ecrans-1` | seuils | mig-relance (ex N+3, seulement si l'import ne suffit pas) | forte | à faire |
+| `moteur-3` | moteur | 1 | Escalier et règles de séance | 5 | `moteur-2`, `contenu-2`, `ecrans-1` | seuils | — | forte | à faire |
 | `moteur-4` | moteur | 1 | La question de case récompensée et la sonde | 3 | `moteur-3`, `ecrans-2` | seuils | mig-cases-question (ex N+2) ; mig-sonde (ex N+7) | forte | à faire |
 | `moteur-5` | moteur | 1 | Trame, Lumière, appareils | 4 | `moteur-4` | seuils | mig-lumiere-trame (ex N+1) | moyenne | à faire |
 | `ecrans-1` | ecrans | 1 | Portes et surfaces, bilan Team Spirit, onglets des biomes, message d'état | 6 | — | fumée | — | moyenne | à faire |

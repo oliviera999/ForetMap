@@ -1,7 +1,7 @@
 # Lot ecrans-8 — La table de jeu II : cinq onglets, « Mon sac » en deux états, surcouches, projection
 
 > Chantier G&L « décisions » · vague 2 · couloir ecrans · charge forte, reprise prévue · banc : fumée
-> Branche : `claude/gl-decisions-ecrans-8` · Attend : ecrans-7, contenu-6 · Modèle : Opus, effort élevé
+> Branche : `claude/gl-decisions-ecrans-8` · Attend : ecrans-7, contenu-6 · Modèle : Fable, effort élevé
 > Lis d'abord `docs/prompts/gl-decisions/REGLES_COMMUNES.md`.
 
 ## 1. Ce que fait ce lot
