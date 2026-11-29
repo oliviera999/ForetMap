@@ -1436,6 +1436,14 @@
   gap: 0.6em;
   margin-inline-start: auto;
 }
+/* « Activer le son » (lot ecrans-5) : montré une fois sur le poste de projection. */
+.gl-projection .gl-plateau-music:empty {
+  display: none;
+}
+.gl-projection .gl-plateau-music__activer {
+  min-height: 44px;
+  white-space: nowrap;
+}
 .gl-projection .gl-tour-sablier__time {
   font-size: 1.35em;
 }

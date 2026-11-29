@@ -148,6 +148,10 @@ describe('GLTeamSessionView — tablette d’équipe', () => {
     // phrase n'est plus posée sous l'écran : Olu la dit, une fois.
     expect(screen.queryByTestId('gl-team-session-marche')).toBeNull();
     expect(screen.queryByText('Marché')).toBeNull();
+    // Lot ecrans-5 : la musique joue sur la projection seule — ni lecteur ni bouton de musique.
+    expect(screen.queryByTestId('gl-zone-music-toggle')).toBeNull();
+    expect(screen.queryByTestId('gl-plateau-music')).toBeNull();
+    expect(screen.queryByText('Activer le son')).toBeNull();
     expect(screen.queryByTestId('gl-team-session-comptes')).toBeNull();
     await waitFor(() =>
       expect(screen.getByTestId('gl-olu-bulle')).toHaveTextContent(

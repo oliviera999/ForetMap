@@ -125,6 +125,10 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     // Tiroir fermé par défaut : les cases à venir n'encombrent plus l'écran.
     expect(screen.queryByTestId('gl-tenir-tiroir')).toBeNull();
     expect(screen.queryByTestId('gl-tenir-cases-a-venir')).toBeNull();
+    // Lot ecrans-5 : la musique joue sur la projection seule — ni lecteur ni bouton ici.
+    expect(screen.queryByTestId('gl-zone-music-toggle')).toBeNull();
+    expect(screen.queryByTestId('gl-plateau-music')).toBeNull();
+    expect(screen.queryByText('Activer le son')).toBeNull();
     expect(findForbiddenString(racine.textContent)).toBeNull();
   });
 

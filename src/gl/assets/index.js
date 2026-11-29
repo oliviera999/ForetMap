@@ -4,6 +4,7 @@ import placeholderUrl from './placeholder.svg?url';
 import { biomeAssetSlug } from '../data/biomes.registry.js';
 import { resolvePlateauBoardSlug } from '../utils/resolvePlateauBoardSlug.js';
 import {
+  isAudioMediaKey,
   resolvePlateauAudioSlug,
   resolveIntroAudioSlug,
 } from '../utils/resolvePlateauAudioSlug.js';
@@ -150,16 +151,29 @@ export function plateauAudio(plateauNumber, biomeSlug = null, saison = null) {
   if (stableKey) return audioByStableKey(stableKey);
   const slot = Number(plateauNumber);
   if (Number.isFinite(slot) && slot >= 1 && slot <= 5) {
-    return audio(`plateau-${slot}`);
+    // Repli sur le manifeste audio : seulement si sa clé n'est pas une image de la médiathèque.
+    const manifestKey = getAudioManifest()?.[`plateau-${slot}`]?.src || `plateau-${slot}`;
+    if (isAudioMediaKey(manifestKey, keysIndex)) return audio(`plateau-${slot}`);
   }
   return audioByStableKey(null);
 }
 
+/**
+ * Musique d'intro de l'app : seule une clé audio de la médiathèque est retenue (une image de
+ * l'intro, `intro_01_la-boite`, ne devient jamais un son). Repli sur le manifeste audio
+ * (`intro`, dont le `src` est `null` dans la copie embarquée) seulement si sa clé est un son ;
+ * sinon `url: null` et aucun lecteur n'est créé.
+ */
 export function introAudio() {
-  const knownSlugs = Object.keys(getKeysIndex());
-  const stableKey = resolveIntroAudioSlug(knownSlugs);
+  const keysIndex = getKeysIndex();
+  const stableKey = resolveIntroAudioSlug(Object.keys(keysIndex), keysIndex);
   if (stableKey) return audioByStableKey(stableKey);
-  return audio('intro');
+  const entry = getAudioManifest()?.intro;
+  const manifestKey = String(entry?.src || '').trim();
+  if (manifestKey && isAudioMediaKey(manifestKey, keysIndex, { strict: true })) {
+    return audio('intro');
+  }
+  return audioByStableKey(null, { loop: entry?.loop ?? true, gain: entry?.gain ?? 0.7 });
 }
 
 export function feuilletIllustration(code) {

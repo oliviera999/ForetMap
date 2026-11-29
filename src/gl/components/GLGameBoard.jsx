@@ -100,10 +100,6 @@ export function GLGameBoard({
   currentTeamId,
   mascotStateMachine,
   kingdomZones = EMPTY_LIST,
-  zoneMusicEnabled = false,
-  zoneMusicMuted = false,
-  onZoneMusicToggle,
-  onZoneMusicUnlock,
   brandThemeStyle = null,
   canSpellCast = false,
   onLaunchSpell,
@@ -699,9 +695,7 @@ export function GLGameBoard({
         boardHeightPxRef.current = height;
         setBoardHeightPx(height);
       }}
-      onMapPointerDown={() => onZoneMusicUnlock?.()}
       onMapClick={(pct, event) => {
-        onZoneMusicUnlock?.();
         if (feuilletZoneEditMode) {
           plateauPlacement.handleMapClick?.(pct, event);
           return;
@@ -747,9 +741,6 @@ export function GLGameBoard({
         gameId={gameId}
         themeStyle={brandThemeStyle}
         boardShellRef={boardShellRef}
-        zoneMusicEnabled={zoneMusicEnabled}
-        zoneMusicMuted={zoneMusicMuted}
-        onZoneMusicToggle={onZoneMusicToggle}
         turnsEnabled={turnsEnabled}
         roundNumber={roundNumber}
         canManageTurn={canManageTurn}

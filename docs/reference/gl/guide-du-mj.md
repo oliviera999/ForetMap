@@ -225,7 +225,7 @@ prévoit une.
 
 ## Les boutons en pictogramme s'expliquent au survol
 
-Les commandes qui n'affichent qu'une icône — les dés, la musique, le plein écran, le
+Les commandes qui n'affichent qu'une icône — les dés, le plein écran, le
 « ? », la cloche de notifications — montrent leur libellé quand on les survole, qu'on
 les atteint au clavier, ou qu'on garde le doigt dessus sur tablette. Ce n'est plus
 l'infobulle du navigateur : elle mettait une à deux secondes, ne réagissait pas au
@@ -674,8 +674,12 @@ salle (réglée pour un vidéoprojecteur en 1920 × 1080).
   plateau » revient au plateau ; le bouton « À la prochaine séance », en haut, rouvre la carte.
 - **Pendant la phase « Le voile avance »**, le plateau reste à l'écran. La page du Passeur
   s'ouvre en grand par le bouton « La page du jour », en haut à droite, et se referme par
-  « Voir le plateau ». Ce sont les deux seuls boutons de la projection : ils changent ce qui est
-  affiché, jamais la partie.
+  « Voir le plateau ». Avec « Activer le son », ce sont les seuls boutons de la projection : ils
+  changent ce qui est affiché ou entendu, jamais la partie.
+- **La musique se joue sur la projection** (et nulle part ailleurs : ni tablette, ni compte
+  d'élève, ni console). Au premier lancement de la projection sur un poste, touchez **« Activer
+  le son »** : le navigateur exige ce geste, le poste s'en souvient ensuite. Pendant une question
+  de case, la musique baisse.
 - **Au camp** (chapitre clos), « Ce qui change au prochain chapitre » prend la place des faits
   marquants, en bas. **Attention : clore le chapitre ferme le lien de projection en cours.** La
   projection déjà ouverte affiche alors « Cette projection est fermée. Le prof peut en ouvrir

@@ -158,7 +158,7 @@ L'écran central du jeu : la carte du chapitre en cours, avec les **zones** du r
 les **repères** (points d'intérêt qui peuvent déclencher une question ou un contenu) et
 les **mascottes** des équipes. Le MJ (ou les joueurs, selon le réglage choisi) déplace
 les mascottes ; arriver sur certaines zones ou repères déclenche des QCM, des
-découvertes de feuillets, de la musique…
+découvertes de feuillets… (la musique, elle, se joue sur la projection seule).
 
 Le MJ et l'admin disposent d'un **studio d'édition visuelle** pour dessiner les zones,
 placer les repères et y associer textes, images et questions.

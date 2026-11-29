@@ -134,7 +134,11 @@ test.describe('GL — projection, mode tableau', () => {
     await expect(pages.first()).toContainText('dort encore');
     await expect(page.getByTestId('gl-projection-carnet')).not.toContainText('Là où');
     // Rien à toucher pendant le jeu : les cases du plateau elles-mêmes ne sont plus des boutons.
-    await expect(projection.locator('button')).toHaveCount(0);
+    // Seule exception (lot ecrans-5) : « Activer le son », touché une fois sur le poste.
+    await expect(projection.getByRole('button', { name: 'Activer le son' })).toBeVisible();
+    await expect(
+      projection.locator('button:not([data-testid="gl-projection-activer-son"])'),
+    ).toHaveCount(0);
     expect(await plateau.locator('.gl-board-marker--statique').count()).toBeGreaterThan(0);
     await expect(projection).not.toContainText(INTERDITS);
 

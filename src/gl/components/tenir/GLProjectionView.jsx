@@ -14,6 +14,8 @@ import { GLCeQuiChange } from './GLCeQuiChange.jsx';
 import { resolveBoardMovementConfig } from '../../utils/glBoardPath.js';
 import { porteeParLeVent, TEXTE_VENT_DE_LA_CARAVANE } from '../../utils/glTenirMoment.js';
 import { PHASE_AUCUN_TOUR, titreDuTour } from '../../constants/tenirPhases.js';
+import { MusicPlayer } from '../MusicPlayer.jsx';
+import { resolvePlateauMusicBiomeSlug } from '../../utils/glPlateauMusicProgress.js';
 
 /** États d'une page du carnet → libellé affiché (jamais l'état brut). */
 export const PAGE_ETAT_LABELS = Object.freeze({
@@ -193,6 +195,11 @@ const RELOAD_JITTER_MS = 500;
  * le dessin) ; au tableau, la question de l'équipe active — énoncé et choix, jamais la bonne
  * réponse — se lit par-dessus.
  *
+ * La projection est le seul écran G&L qui joue de la musique (lot ecrans-5) : la piste du biome,
+ * après un « Activer le son » touché une fois sur ce poste (`MusicPlayer`), plus bas pendant
+ * une question posée. La musique des zones se tait : la liste des zones d'un chapitre est
+ * refusée à une session de projection.
+ *
  * À la clôture du tour, la carte « À la prochaine séance » remplace l'écran (page du jour,
  * indice d'une page qui dort, défis à préparer) ; « Voir le plateau » y ramène. Pendant le
  * souffle et au camp, la page du jour s'ouvre de la même façon, à la demande.
@@ -304,6 +311,23 @@ export function GLProjectionView({ gameId, token, refreshKey = 0 }) {
           (q) => q.texte && q.choix.length && Number(q.teamId) === Number(round?.equipeActiveId),
         ) || null
       : null;
+  // La musique de plateau joue ici seulement (lot ecrans-5) : piste du biome de la case la
+  // plus avancée jamais atteinte (taïga → été polaire → nuit polaire), biome du chapitre sinon.
+  const chapterPlateauNumber = state?.game?.chapter_plateau_number ?? null;
+  const chapterMusicBiomeSlug =
+    (Array.isArray(state?.game?.chapter_biomes) ? state.game.chapter_biomes : [])
+      .map((b) => b?.slug)
+      .find(Boolean) ||
+    state?.game?.biome ||
+    null;
+  const plateauMusicBiomeSlug = useMemo(
+    () =>
+      resolvePlateauMusicBiomeSlug(
+        { markers: state?.markers, teams: state?.teams, events: state?.events },
+        chapterMusicBiomeSlug,
+      ),
+    [state?.markers, state?.teams, state?.events, chapterMusicBiomeSlug],
+  );
   return (
     <div
       className={`gl-projection${carteOuverte ? ' gl-projection--carte' : ''}${
@@ -322,6 +346,15 @@ export function GLProjectionView({ gameId, token, refreshKey = 0 }) {
           ) : null}
         </p>
         <div className="gl-projection__outils">
+          {/* Le son de la classe : « Activer le son » une fois sur ce poste ; la musique baisse
+              pendant qu'une question est posée. */}
+          <MusicPlayer
+            enabled={Boolean(state?.game)}
+            plateauNumber={chapterPlateauNumber}
+            introActive={chapterPlateauNumber == null && Boolean(state?.game)}
+            biomeSlug={plateauMusicBiomeSlug}
+            attenue={questionOuverte}
+          />
           {tour?.sablier?.phase && round?.phase === 'jeu' ? (
             <GLSablier
               mode="phase"
