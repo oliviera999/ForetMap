@@ -297,6 +297,9 @@ export function retourDuMoment({ verdict = null, caseRetour = null } = {}) {
   return retour;
 }
 
+/** Ce que lit l'équipe que le vent de la caravane a posée (tablette et projection). */
+export const TEXTE_VENT_DE_LA_CARAVANE = 'Porté par le vent : la case ne joue pas.';
+
 /**
  * Les bandeaux d'une ligne, au-dessus de la carte du moment : seulement ceux qui sont vrais.
  *
@@ -307,6 +310,8 @@ export function retourDuMoment({ verdict = null, caseRetour = null } = {}) {
  * @param {number|null} [p.desProchainJet] dés du prochain jet (1 = le seul dé est dû ce tour)
  * @param {boolean} [p.enRetrait] l'élève est en retrait jusqu'à la fin du tour
  * @param {boolean} [p.sousVoile] la mascotte de l'équipe est sous le voile
+ * @param {boolean} [p.vent] le vent de la caravane a posé l'équipe à l'ouverture du tour, et elle
+ *   n'a pas encore lancé (la case d'arrivée ne se joue pas)
  * @returns {Array<{ cle: string, fort: string|null, texte: string, testId: string }>}
  */
 export function bandeauxDuMoment({
@@ -316,6 +321,7 @@ export function bandeauxDuMoment({
   desProchainJet = null,
   enRetrait = false,
   sousVoile = false,
+  vent = false,
 } = {}) {
   const lignes = [];
   if (etatPerime) {
@@ -362,7 +368,26 @@ export function bandeauxDuMoment({
       testId: 'gl-tenir-sous-voile',
     });
   }
+  if (vent) {
+    lignes.push({
+      cle: 'vent',
+      fort: null,
+      texte: TEXTE_VENT_DE_LA_CARAVANE,
+      testId: 'gl-tenir-vent',
+    });
+  }
   return lignes;
+}
+
+/**
+ * Le vent de la caravane a-t-il posé cette équipe, sans qu'elle ait encore lancé ? Le vent
+ * pousse la dernière équipe à l'ouverture du tour (`round.ventTeamId`) et ne joue jamais la case
+ * d'arrivée : la phrase se dit pendant l'ouverture et le jeu, jusqu'au jet de l'équipe.
+ */
+export function porteeParLeVent({ round = null, teamId = null, aLance = false } = {}) {
+  if (aLance || teamId == null || round?.ventTeamId == null) return false;
+  if (round.phase !== 'ouverture' && round.phase !== 'jeu') return false;
+  return Number(round.ventTeamId) === Number(teamId);
 }
 
 /**

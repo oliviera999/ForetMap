@@ -109,6 +109,63 @@ describe('GLQcmPopover', () => {
     expect(onOpenGlossaryTerm).not.toHaveBeenCalled();
   });
 
+  // Décision I3 (lot ecrans-2) : pendant une question, rien n'est consultable. La rangée de
+  // puces sous les choix n'est pas rendue ; elle apparaît avec le retour.
+  test.each([
+    ['biome', 'QCM0001', { glossaryTerms: [{ glossary_code: 'GL0001', terme: 'Biome' }] }, {}],
+    ['lore', 'LQCM0001', { loreGlossaryTerms: [{ lore_code: 'LG001', terme: 'Le voile' }] }, {}],
+    [
+      'biome, retour avec ses termes',
+      'QCM0001',
+      { glossaryTerms: [{ glossary_code: 'GL0001', terme: 'Biome' }] },
+      { glossaryTerms: [{ glossary_code: 'GL0002', terme: 'Désert' }] },
+    ],
+  ])(
+    'puces du glossaire (%s) : aucune avant la réponse, présentes avec le retour',
+    async (_cas, questionCode, termes, termesDuRetour) => {
+      const user = userEvent.setup();
+      const onOpenGlossaryTerm = vi.fn();
+      const onOpenLoreTerm = vi.fn();
+      vi.mocked(apiGL).mockResolvedValue({
+        correct: false,
+        feedback: 'Pas encore : regarde où il fait chaud.',
+        ...termesDuRetour,
+      });
+      render(
+        <PopoverWithParentResult
+          open
+          marker={{ id: 5, label: 'Repère quiz' }}
+          gameId={42}
+          questionCode={questionCode}
+          presentation={{
+            presentationToken: 'token-test',
+            question: 'Le fennec vit où ?',
+            choices: [
+              { id: 0, text: 'Désert' },
+              { id: 1, text: 'Banquise' },
+            ],
+            ...termes,
+          }}
+          onOpenGlossaryTerm={onOpenGlossaryTerm}
+          onOpenLoreTerm={onOpenLoreTerm}
+          onClose={vi.fn()}
+        />,
+      );
+      expect(document.querySelectorAll('.gl-glossary-chip')).toHaveLength(0);
+      expect(screen.queryByText(/Glossaire scientifique|Lexique lore/)).not.toBeInTheDocument();
+
+      await user.click(screen.getByLabelText('Banquise'));
+      await user.click(screen.getByRole('button', { name: /C'est cette réponse !/i }));
+      await waitFor(() => expect(screen.getByText('Termes liés :')).toBeInTheDocument());
+      const puces = [...document.querySelectorAll('.gl-glossary-chip')];
+      const attendu =
+        termesDuRetour.glossaryTerms || termes.glossaryTerms || termes.loreGlossaryTerms;
+      expect(puces.map((p) => p.textContent)).toEqual(attendu.map((t) => t.terme));
+      await user.click(puces[0]);
+      expect(onOpenGlossaryTerm.mock.calls.length + onOpenLoreTerm.mock.calls.length).toBe(1);
+    },
+  );
+
   test('applique themeStyle sur le portail (hors .gl-app)', () => {
     render(
       <GLQcmPopover
