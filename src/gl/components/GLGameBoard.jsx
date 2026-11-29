@@ -180,6 +180,8 @@ export function GLGameBoard({
       teams,
       boardHeightPx,
       prefersReducedMotion,
+      markers,
+      boardMovement,
     });
 
   // Comportements ambiants data-driven par équipe (moteur partagé FM/GL).
@@ -238,6 +240,7 @@ export function GLGameBoard({
     moveDelayMs: arrivalMoveDelayMs,
     onEffectAutoMove: handleEffectAutoMove,
     beforePresent: boardFocusBeforePresent,
+    boardMovement,
   });
 
   const qcmOpen = Boolean(questionPopover);
