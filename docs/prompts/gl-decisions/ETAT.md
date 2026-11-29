@@ -19,8 +19,8 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | Lot | Couloir | Vague | Titre | Étapes | Attend | Banc | Migration | Charge | État |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `moteur-1` | moteur | 1 | Moteur du tour | 4 | — | seuils | — | moyenne | fusionné (`a4c1d3b`) |
-| `moteur-2` | moteur | 1 | Les rôles du tour s'échangent | 3 | `moteur-1`, `contenu-1`, `contenu-2` | seuils | mig-regles-roles (ex N+8) | moyenne | en cours (lancé à 13 h 50) |
-| `moteur-3` | moteur | 1 | Escalier et règles de séance | 5 | `moteur-2`, `contenu-2`, `ecrans-1` | seuils | — | forte | à faire |
+| `moteur-2` | moteur | 1 | Les rôles du tour s'échangent | 3 | `moteur-1`, `contenu-1`, `contenu-2` | seuils | mig-regles-roles (ex N+8) | moyenne | fusionné (`eb223ef`) |
+| `moteur-3` | moteur | 1 | Escalier et règles de séance | 5 | `moteur-2`, `contenu-2`, `ecrans-1` | seuils | — | forte | en cours (lancé à 14 h 55) |
 | `moteur-4` | moteur | 1 | La question de case récompensée et la sonde | 3 | `moteur-3`, `ecrans-2` | seuils | mig-cases-question (ex N+2) ; mig-sonde (ex N+7) | forte | à faire |
 | `moteur-5` | moteur | 1 | Trame, Lumière, appareils | 4 | `moteur-4` | seuils | mig-lumiere-trame (ex N+1) | moyenne | à faire |
 | `ecrans-1` | ecrans | 1 | Portes et surfaces, bilan Team Spirit, onglets des biomes, message d'état | 6 | — | fumée | — | moyenne | fusionné (`920d9de`) |
@@ -43,13 +43,13 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | `fin-1` | fin | 3 | Décisions consignées et règles v4 | 5 | tous les lots des vagues 1 et 2 | complet | — | moyenne | à faire |
 | `fin-2` | fin | 3 | Docs de référence, docs du prof, skills, vérifications complètes | 4 | `fin-1` | complet | — | forte, reprise prévue | à faire |
 
-Sessions de lot lancées : 8 sur 24. Reprises lancées : 0 sur 8.
+Sessions de lot lancées : 9 sur 24. Reprises lancées : 0 sur 8.
 
 ## Vagues
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 6 / 13 | — | — | — | — |
+| 1 | 7 / 13 | — | — | — | — |
 | 2 | 0 / 9 | — | — | — | — |
 | 3 | 0 / 2 | — | — | — | — |
 
@@ -57,6 +57,7 @@ Sessions de lot lancées : 8 sur 24. Reprises lancées : 0 sur 8.
 
 | Étiquette | Lot | Fichier dans l'intégration | Fichier sur `main` |
 | --- | --- | --- | --- |
+| mig-regles-roles (ex N+8) | `moteur-2` | `393_gl_regles_roles_echanges.sql` | — |
 
 ## Mesures de départ du banc
 
@@ -93,6 +94,7 @@ Pièges constatés : un arbre de travail n'a pas de `.env` (lancer par `node -r 
 | 29/11 13 h 50 | `contenu-2` | `b124990` | fumée vert | aucune migration ; `npm test` 7 rouges hors G&L ; tests de contenu sur base (pistes, cases P1) sautés faute de copie de prod ; en partie « Tenir », les pages du Passeur ne se gagnent plus par l'étude d'une fiche d'espèce |
 | 29/11 14 h 15 | `ecrans-2` | `fc3f355` | fumée vert | aucune migration ; `npm test` 6 rouges hors G&L ; e2e `gl-tenir-tablettes` passé à la relance |
 | 29/11 14 h 40 | `ecrans-3` | `1af6676` | fumée vert | aucune migration ; aucun fichier serveur ; `npm test` 8 rouges hors lot (`api.test` instable sous charge, `remote-media`, `mcp-api-bridge`) ; vérificateur lancé (trois fusions depuis le dernier) |
+| 29/11 14 h 55 | `moteur-2` | `eb223ef` | seuils vert (ensemble-unifie identique au départ ; multi-appareils varie) | migration `393_gl_regles_roles_echanges.sql` (> 392) ; empreinte de schéma régénérée ; `npm test` 6 rouges connus (`api.test` ×3, `remote-media` ×3) ; `check:bundle` à 509,9 Ko pour 510 (marge mince) |
 
 ## Prod au lancement
 
@@ -136,6 +138,10 @@ Lu le 29/11 à 11 h 45 (Casablanca), connecteur `foretmap`, lecture seule.
 
 ### À relire
 
+- `moteur-2` : **`olu-18`** (« Le Gestionnaire a tranché… ») contredit l'échange des rôles — à Oliv de dire qui
+  « tranche » (le texte prévu au lot moteur-4 garde « La ou le Gestionnaire ») ; `mis-09`, `mis-13` ; critère du
+  badge `trouveur` ; à quatre, « Assistante ou Assistant » au-dessus de « Répondre à la question ».
+
 - `ecrans-3` : aucun texte d'élève ; à juger en classe : 550 ms par case, 12 cases au plus, recul case par case sans
   geste de joie, fenêtre de case après les sauts ; phrase ajoutée au guide du MJ (« Les déplacements »).
 
@@ -166,6 +172,10 @@ Lu le 29/11 à 11 h 45 (Casablanca), connecteur `foretmap`, lecture seule.
   la fourmilière » de la taïga tombe sous la toundra dans le texte du chapitre (donnée, hors lot).
 
 ### À faire entre deux vagues
+
+- `moteur-2` : constater le rechargement de `missions` et `badges` ; page « Les règles du jeu » : « … et l'Éclaireuse ou
+  l'Éclaireur montre l'endroit. » (migration 393, gardée : si la page a été retouchée, corriger à la main) ; cartes
+  Job papier (ligne « Au tour de jeu »).
 
 - `ecrans-3` : sur la classe de démonstration, en tablettes, projection ouverte : un jet, la mascotte saute de case en
   case. Rien à poser en prod.
