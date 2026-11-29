@@ -138,7 +138,6 @@ import {
   removeClassLinkTokenFromUrl,
 } from './utils/glTeamSession.js';
 import { GLTenirEcranEquipe } from './components/tenir/GLTenirEcranEquipe.jsx';
-import { GLTenirEquipeView } from './components/tenir/GLTenirEquipeView.jsx';
 import { importTargetNav } from './utils/glJournalImportMeta.js';
 import { useGlChasse } from './hooks/useGlChasse.js';
 import { reportUsage } from '../shared/usage/reportUsage.js';
@@ -808,19 +807,17 @@ export function AppGL() {
     tourRejointRef.current = tourOuvertNumero;
     navigateTab('maps');
   }, [tourOuvertNumero, navigateTab]);
-  // Écran d'équipe d'un compte élève (onglet du plateau, partie en cours). Surfaces hybride et
-  // tablette : l'écran en trois choses, qui prend toute la hauteur de la fenêtre. Surface
-  // « tableau » : l'ancien écran empilé, inchangé (garde-fou 12).
-  const ecranEquipeMonte =
-    !!gameState?.tenir?.enabled &&
-    showsPlayerChrome &&
-    auth?.teamId != null &&
-    String(gameState?.game?.status || '') === 'live';
+  // Écran d'équipe d'un compte élève (onglet du plateau, partie en cours) : l'écran en trois
+  // choses, qui prend toute la hauteur de la fenêtre, quelle que soit la surface (un seul écran
+  // d'équipe, décision du 23/11/2026). Au tableau, sa carte du moment dit « Le tour se joue au
+  // tableau. » : le prof porte les gestes depuis son poste.
   // Sans l'équipe du compte dans la partie affichée, l'écran d'équipe n'aurait rien à montrer
   // (et le plateau, qu'il porte, disparaîtrait avec lui) : le plateau classique reste alors.
   const ecranEquipeEnTrois =
-    ecranEquipeMonte &&
-    gameState.tenir.surface !== 'tableau' &&
+    !!gameState?.tenir?.enabled &&
+    showsPlayerChrome &&
+    auth?.teamId != null &&
+    String(gameState?.game?.status || '') === 'live' &&
     (gameState.teams || []).some((t) => Number(t.id) === Number(auth.teamId));
   const ecranEquipePleinEcran = ecranEquipeEnTrois && tab === 'maps';
   const tenirLayers = useMemo(
@@ -1072,19 +1069,6 @@ export function AppGL() {
     }
     return (
       <>
-        {/* Surface « tableau » : l'écran d'avant, inchangé (garde-fou 12). */}
-        {ecranEquipeMonte ? (
-          <GLTenirEquipeView
-            gameState={gameState}
-            tenir={gameState.tenir}
-            teamId={auth.teamId}
-            onReloadGame={reloadGame}
-            onJeter={jeterUnSort}
-            chasse={chasse}
-            modules={modules}
-            onOuvrirPiste={ouvrirPiste}
-          />
-        ) : null}
         {plateau('standard')}
         {showsPlayerChrome && gameState?.game && auth?.teamId == null && (
           <section className="gl-panel">

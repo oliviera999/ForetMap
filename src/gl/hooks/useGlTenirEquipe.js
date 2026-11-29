@@ -17,9 +17,8 @@ const PERIPETIE_MAX_MS = 10 * 60 * 1000;
  * de case, Olu, la péripétie à passer, l'état périmé, la main d'un autre appareil, et tout ce
  * qui s'en déduit (cases à venir, réserve, présences, jet en suspens, gestes ouverts).
  *
- * Une seule logique pour les deux rendus : l'écran en trois choses (`GLTenirEcranEquipe`,
- * surfaces hybride et tablette) et l'ancien écran empilé (`GLTenirEquipeView`, gardé pour la
- * surface « tableau »). Le hook ne décide d'aucun droit : il lit `tenir.permissions`, que le
+ * Toute la logique de l'écran en trois choses (`GLTenirEcranEquipe`), seul écran d'équipe sur
+ * toutes les surfaces. Le hook ne décide d'aucun droit : il lit `tenir.permissions`, que le
  * serveur rejoue à chaque geste.
  *
  * @param {object} p
@@ -155,8 +154,8 @@ export function useGlTenirEquipe({
       ? { ...roundLu, ...roundServi }
       : roundServi;
   }, [roundServi, roundLu]);
-  // L'erreur du jour d'Olu passe dans la bulle de l'écran en trois choses seulement (décision
-  // 15) : l'ancien écran du tableau et la console ne reçoivent pas le tour (garde-fou 12).
+  // L'erreur du jour d'Olu passe dans la bulle de l'écran d'équipe (décision 15) : sans
+  // `erreurDuJour`, le hook ne lui donne pas le tour.
   const olu = useGlTenirOlu({
     teamId,
     gameId,

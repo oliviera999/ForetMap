@@ -154,40 +154,64 @@ describe('GLTeamSessionView — tablette d’équipe', () => {
   });
 
   /**
-   * Garde-fou 12 — « au tableau, rien ne change sans décision » : quand la partie se joue au
-   * tableau (ou que le prof a repris tous les gestes, « Tout au tableau »), la tablette garde
-   * l'écran d'avant le chantier « écrans de séance ».
+   * Un seul écran d'équipe (décision du 23/11/2026) : quand la partie se joue au tableau (ou que
+   * le prof a repris tous les gestes, « Tout au tableau »), la tablette montre le même écran en
+   * trois choses. Le serveur ne lui ouvre aucun geste : sa carte du moment le dit.
    */
-  describe('surface « tableau » : l’ancien écran, inchangé', () => {
-    test('hors tour : l’en-tête de session, « Le tour n’est pas ouvert », le plateau classique', async () => {
+  describe('surface « tableau » : le même écran, la carte dit que le tour se joue au tableau', () => {
+    test('hors tour : l’écran en trois choses, qui attend le prof — plus d’en-tête de session', async () => {
       brancher(etat({ surface: 'tableau' }));
-      render(<GLTeamSessionView auth={auth} token="tok" onQuit={vi.fn()} onEnded={vi.fn()} />);
-      await waitFor(() => screen.getByTestId('gl-team-session-attente'));
-      expect(screen.getByText(/Le tour n’est pas ouvert/)).toBeTruthy();
-      expect(screen.getByRole('button', { name: 'Changer d’équipe' })).toBeTruthy();
-      expect(screen.getByText(/Sixième B/)).toBeTruthy();
-      expect(screen.queryByTestId('gl-tenir-bandeau')).toBeNull();
-      expect(screen.queryByTestId('gl-tenir-moment')).toBeNull();
-      expect(screen.getByTestId('plateau').getAttribute('data-presentation')).toBe('standard');
+      const onQuit = vi.fn();
+      render(<GLTeamSessionView auth={auth} token="tok" onQuit={onQuit} onEnded={vi.fn()} />);
+      const equipe = await screen.findByTestId('gl-tenir-equipe');
+      expect(equipe).toHaveAttribute('data-surface', 'tableau');
+      await waitFor(() =>
+        expect(screen.getByTestId('gl-tenir-moment-attente')).toHaveTextContent(
+          'Le prof ouvre bientôt le tour.',
+        ),
+      );
+      // L'ancien écran et ce qui l'entourait ont disparu.
+      expect(document.querySelector('.gl-team-session__head')).toBeNull();
+      expect(screen.queryByTestId('gl-team-session-attente')).toBeNull();
+      expect(screen.queryByText(/Le tour n’est pas ouvert/)).toBeNull();
+      expect(screen.queryByText(/Sixième B/)).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Actualiser' })).toBeNull();
+      expect(screen.getByTestId('gl-tenir-bandeau')).toHaveTextContent('Licornes A');
+      const plateau = within(screen.getByTestId('gl-tenir-plateau')).getByTestId('plateau');
+      expect(plateau.getAttribute('data-presentation')).toBe('tenir');
       expect(document.body.textContent).not.toMatch(/❤️|💎/);
+      // « Changer d'équipe » vit dans le tiroir, comme sur toute tablette.
+      fireEvent.click(screen.getByTestId('gl-tenir-tiroir-bouton'));
+      fireEvent.click(await screen.findByTestId('gl-tenir-changer-equipe'));
+      expect(onQuit).toHaveBeenCalled();
     });
 
-    test('tour ouvert : les cinq boutons de l’ancien écran et la phrase sur les comptes', async () => {
+    test('tour ouvert : « Le tour se joue au tableau. », aucun bouton de geste, aucun bouton grisé', async () => {
       const state = etat({ phase: 'jeu', surface: 'tableau' });
       // Au tableau, le prof porte les gestes : le serveur n'en ouvre aucun à l'équipe.
       state.tenir.permissions = {};
       brancher(state);
       render(<GLTeamSessionView auth={auth} token="tok" onQuit={vi.fn()} onEnded={vi.fn()} />);
-      await waitFor(() => screen.getByTestId('gl-tenir-equipe'));
-      expect(screen.queryByTestId('gl-tenir-moment')).toBeNull();
-      for (const geste of ['jeter', 'lancer', 'repondre', 'fouiller', 'lire']) {
-        expect(document.querySelector(`[data-geste="${geste}"]`).disabled).toBe(true);
-      }
-      expect(screen.getByRole('button', { name: 'Actualiser' })).toBeTruthy();
-      expect(screen.getByTestId('gl-team-session-comptes').textContent).toBe(
-        'Le Marché et le Seuil s’ouvrent depuis le compte de chacun.',
+      await waitFor(() =>
+        expect(screen.getByTestId('gl-tenir-moment')).toHaveAttribute('data-etat', 'joue'),
       );
-      expect(screen.getByTestId('plateau').getAttribute('data-presentation')).toBe('standard');
+      expect(screen.getByTestId('gl-tenir-moment-joue')).toHaveTextContent(
+        'Le tour se joue au tableau.',
+      );
+      expect(document.querySelectorAll('[data-geste]')).toHaveLength(0);
+      expect(document.querySelectorAll('button:disabled')).toHaveLength(0);
+      expect(screen.queryByRole('button', { name: 'Actualiser' })).toBeNull();
+      // La phrase sur les comptes n'est plus posée sous l'écran : Olu la dit, une fois.
+      expect(screen.queryByTestId('gl-team-session-comptes')).toBeNull();
+      await waitFor(() =>
+        expect(screen.getByTestId('gl-olu-bulle')).toHaveTextContent(
+          'Le Marché et le Seuil s’ouvrent depuis le compte de chacun.',
+        ),
+      );
+      const plateau = within(screen.getByTestId('gl-tenir-plateau')).getByTestId('plateau');
+      expect(plateau.getAttribute('data-presentation')).toBe('tenir');
+      // Le plateau de la tablette ne présente aucune case : au tableau, le prof pose la question.
+      expect(plateau.getAttribute('data-arrivee')).toBe('false');
     });
   });
 

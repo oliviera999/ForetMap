@@ -1,7 +1,6 @@
 import { describe, test, expect, vi } from 'vitest';
 import { render, fireEvent } from '@testing-library/react';
 import { GLTenirEcranEquipe } from '../../src/gl/components/tenir/GLTenirEcranEquipe.jsx';
-import { GLTenirEquipeView } from '../../src/gl/components/tenir/GLTenirEquipeView.jsx';
 import { GLCarnetClasseView } from '../../src/gl/components/tenir/GLCarnetClasseView.jsx';
 import { GLPeripetieOverlay } from '../../src/gl/components/tenir/GLPeripetieOverlay.jsx';
 import { GLChasseLayer } from '../../src/gl/components/tenir/GLChasseLayer.jsx';
@@ -169,16 +168,9 @@ const chasse = {
 };
 
 describe('chaînes interdites côté élève (spec § 2)', () => {
-  test('ancien écran d’équipe (surface « tableau »), carnet, question, calques, péripétie, bulle d’Olu, paramètres de sort', () => {
+  test('carnet, question, calques, péripétie, bulle d’Olu, paramètres de sort', () => {
     const { container } = render(
       <>
-        <GLTenirEquipeView
-          gameState={gameState}
-          tenir={tenir}
-          teamId={2}
-          onReloadGame={vi.fn()}
-          chasse={chasse}
-        />
         <GLCarnetClasseView chasse={chasse} teamId={2} />
         <GLTenirQuestionCard
           question={chasse.question.question}
@@ -222,16 +214,8 @@ describe('chaînes interdites côté élève (spec § 2)', () => {
       </>,
     );
     expect(texteInterdit(container.textContent)).toBeNull();
-    // M13 : ces textes sont bien à l'écran (le crible ci-dessus les a donc lus).
-    expect(container.querySelector('[data-testid="gl-tenir-main"]').textContent).toBe(
-      'Lina répond…',
-    );
-    expect(container.querySelector('[data-testid="gl-tenir-spectateur"]').textContent).toBe(
-      MESSAGE_SPECTATEUR,
-    );
-    expect(container.querySelector('[data-testid="gl-tenir-appareils"]').textContent).toContain(
-      '2 tablettes demandent à rejoindre l’équipe.',
-    );
+    // Ce texte est bien à l'écran (le crible ci-dessus l'a donc lu). Ceux de la main, du
+    // spectateur et des demandes d'appareil (M13) sont criblés avec l'écran d'équipe, plus bas.
     expect(container.querySelector('[data-testid="gl-tenir-debat"]').textContent).toContain(
       'Mettez-vous d’accord',
     );
@@ -354,6 +338,13 @@ describe('chaînes interdites côté élève (spec § 2)', () => {
     expect(texteDe('geste')).toContain('Touchez la carte');
     expect(texteDe('geste')).toContain('En retrait jusqu’à la fin du tour.');
     expect(texteDe('geste')).toContain('Votre mascotte est sous le voile.');
+    // Surface « tableau » : le même écran, et sa phrase passe au crible elle aussi.
+    const auTableau = monter({ ...base, surface: 'tableau', permissions: {} }, calme, {
+      gameState: { ...gameState, events: [] },
+    });
+    expect(auTableau.etat).toBe('joue');
+    expect(auTableau.texte).toContain('Le tour se joue au tableau.');
+    expect(texteInterdit(auTableau.texte)).toBeNull();
   });
 
   test('piste de réponse (M22) : le texte seul sur la tablette, un bouton là où il y a des onglets', () => {

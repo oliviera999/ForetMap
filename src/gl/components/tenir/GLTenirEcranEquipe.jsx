@@ -39,8 +39,9 @@ function comptesDejaDits() {
  * présentation `tenir`) : ce conteneur ne sait rien de la carte, il lui donne sa place.
  *
  * Aucune règle ici : les gestes montrés sont ceux de `tenir.permissions`, que le serveur rejoue.
- * L'écran **cache** un geste fermé, il n'en ouvre aucun. La surface « tableau » garde l'ancien
- * écran (`GLTenirEquipeView`) : garde-fou 12.
+ * L'écran **cache** un geste fermé, il n'en ouvre aucun. C'est le seul écran d'équipe, quelle que
+ * soit la surface (décision du 23/11/2026) : au tableau, le serveur n'ouvre aucun geste à
+ * l'équipe, et la carte du moment dit « Le tour se joue au tableau. ».
  */
 export function GLTenirEcranEquipe({
   gameState,
