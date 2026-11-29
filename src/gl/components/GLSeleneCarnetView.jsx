@@ -5,6 +5,7 @@ import { GLGlossaryMarkdown } from './GLGlossaryMarkdown.jsx';
 import { GLFeuilletIllustration, GLFeuilletCoupeIllustration } from './GLFeuilletIllustration.jsx';
 import { GLButton } from './ui/GLButton.jsx';
 import { GLLearnAndImport } from './GLLearnAndImport.jsx';
+import { GLTracePassage } from './GLTracePassage.jsx';
 import { feuilletProgressLabel } from '../utils/glFeuilletProgressLabels.js';
 
 function groupByLiasse(items) {
@@ -331,6 +332,9 @@ export function GLSeleneCarnetView({
                   <GLButton type="button" onClick={() => markRead(active.feuilletCode)}>
                     Marquer comme lu
                   </GLButton>
+                ) : null}
+                {active.feuilletCode && !activeLocked ? (
+                  <GLTracePassage type="feuillet" reference={active.feuilletCode} />
                 ) : null}
                 {active.feuilletCode && !activeLocked ? (
                   <GLLearnAndImport

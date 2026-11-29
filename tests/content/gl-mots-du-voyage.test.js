@@ -88,6 +88,7 @@ const REGISTRE_ELEVE = [
   'src/gl/components/GLAppBanners.jsx',
   'src/gl/components/GLStatsView.jsx',
   'src/gl/components/GLSeleneCarnetView.jsx',
+  'src/gl/components/GLTracePassage.jsx', // traces de passage (lot contenu-5)
   'src/gl/components/GLProfileModal.jsx',
   'src/gl/utils/glTenirMoment.js',
   'src/gl/utils/glJournalImportMeta.js',

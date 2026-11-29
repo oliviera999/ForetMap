@@ -6,9 +6,10 @@ import { GLLoreGlossaryView } from '../../src/gl/components/GLLoreGlossaryView.j
 
 vi.mock('../../src/gl/services/apiGL.js', () => ({
   apiGL: vi.fn(),
+  getGlSession: vi.fn(() => null),
 }));
 
-import { apiGL } from '../../src/gl/services/apiGL.js';
+import { apiGL, getGlSession } from '../../src/gl/services/apiGL.js';
 
 describe('GLSeleneCarnetView', () => {
   beforeEach(() => {
@@ -76,6 +77,28 @@ describe('GLSeleneCarnetView', () => {
     await userEvent.click(await screen.findByText('Verrouillé'));
     expect(screen.queryByRole('button', { name: /Marquer comme étudié/ })).not.toBeInTheDocument();
     expect(screen.getByText(/Page non découverte/)).toBeInTheDocument();
+  });
+
+  // Chantier G&L « décisions », contenu-5.6 : la trace de passage d'une page ouverte, sur le
+  // compte d'un élève.
+  test('page ouverte : la trace de passage s’affiche pour un élève', async () => {
+    vi.mocked(getGlSession).mockReturnValue({ auth: { userType: 'gl_player', userId: '7' } });
+    vi.mocked(apiGL).mockImplementation(async (url) => {
+      if (String(url).startsWith('/api/gl/learning/traces/feuillet/')) return { count: 3 };
+      return {
+        items: [
+          { feuilletCode: 'trace-p', titre: 'Page tracée', progressStatus: 'read', ordreVoyage: 1 },
+        ],
+      };
+    });
+    try {
+      render(<GLSeleneCarnetView gameState={{ game: { id: 1 }, teams: [{ id: 2 }] }} />);
+      await userEvent.click(await screen.findByText('Page tracée'));
+      expect(await screen.findByText('3 de la caravane ont déjà lu cette page.')).toBeTruthy();
+      expect(apiGL).toHaveBeenCalledWith('/api/gl/learning/traces/feuillet/trace-p');
+    } finally {
+      vi.mocked(getGlSession).mockReturnValue(null);
+    }
   });
 
   test('le compteur et les filtres sont masqués pour le MJ', async () => {
