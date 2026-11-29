@@ -2,9 +2,9 @@
 
 ## État
 
-**partielle** — étapes contenu-3.1 à contenu-3.4 livrées (code, données, tests) ; restent l'e2e
-`e2e/gl-histoire.spec.js` et les captures `docs/captures/gl-decisions/contenu-3/` (section 7 de la
-fiche). Dernier commit vert : voir « Commits » (le dernier de la branche).
+**faite** — étapes contenu-3.1 à contenu-3.4 livrées (code, données, tests), e2e
+`e2e/gl-histoire.spec.js` vert et captures `docs/captures/gl-decisions/contenu-3/` faites (reprise
+du 29/11).
 
 ## Commits
 
@@ -14,7 +14,8 @@ fiche). Dernier commit vert : voir « Commits » (le dernier de la branche).
   tirages, épilogue ; message serveur du verrou en G&L (3.4).
 - `1366cae` feat(gl) — contenu-3.3 b et 3.4 : écran, voix G&L du conditionnement.
 - `3b05dac` chore(gl) — `docs/API.md`, `changelog.d/gl-decisions-contenu-3.md`.
-- fusion de `origin/claude/gl-decisions-integration` (après ecrans-2), puis ce rapport.
+- fusion de `origin/claude/gl-decisions-integration` (après ecrans-2, puis moteur-2), rapport.
+- `7dd38de` feat(gl) — reprise : e2e, verdict « Pas encore » en voix G&L, captures.
 
 Les cinq commits a à e de contenu-3.3 sont regroupés en deux (serveur, écran) : les écarts sont
 dans le même fichier (`GLHistoryView.jsx` porte à la fois 3.2 et 3.3 b).
@@ -44,12 +45,20 @@ dans le même fichier (`GLHistoryView.jsx` porte à la fois 3.2 et 3.3 b).
 
 ## Étapes écartées / restantes
 
-- **E2E `e2e/gl-histoire.spec.js` : non fait** (reprise). Il faut un compte d'élève dans une
-  partie au plateau 1 dont le chapitre porte un récit avec scènes d'essai (fausses clés dans le
-  manifeste), une horloge simulée (`page.clock`) pour l'heure plus tard, et la tablette d'équipe.
-  Sur une base neuve, les quatre `UPDATE` de la migration n'écrivent rien (pas d'ancien texte) :
-  l'e2e doit poser lui-même un récit au plateau 1.
-- **Captures** (`docs/captures/gl-decisions/contenu-3/`) : non faites (même reprise).
+- **E2E** (`e2e/gl-histoire.spec.js`, 2 tests verts, sous le verrou) : compte d'élève, partie au
+  plateau 1 (chapitre d'essai portant le récit du JSON : sur une base neuve, la migration n'écrit
+  aucun récit), scènes d'essai servies par interception (`_keys.json` + SVG, fausses clés) ;
+  figures légendées, avertissement, mauvaise réponse (« Pas encore. », piste, heure), ligne pendant
+  le délai, verrou expiré en base + horloge de la page avancée d'une heure → **autre** question,
+  bonne réponse → « Histoire lue ✓ » ; plateau 4 : scène `recit_05-chap5_toundra-hiver-aurores`
+  citée, figures en rangée, pas de galerie.
+- **Tablette d'équipe dans l'e2e : écartée.** La vue de session d'équipe (`GLTeamSessionView`,
+  `src/gl/components/tenir/`) n'affiche pas du tout la page Histoire : la tablette n'y accède pas.
+  La ligne « Chacune et chacun… » (invité) est couverte par `tests-ui/gl/GLHistoryView.test.jsx`,
+  le 403 serveur par `tests/gl-learning-chapter-story.test.js`.
+- **Captures** (`docs/captures/gl-decisions/contenu-3/`) : Histoire des plateaux 1 et 4 à
+  1024 × 768 et 390 px, avertissement sous le bouton, après une mauvaise réponse, pendant le délai
+  (scènes d'essai : rectangles portant le nom de la scène).
 - Suivi du prof : `lib/learningGatingProgress.js` ne compte les lectures que pour ForêtMap ;
   aucune vue ajoutée (hors périmètre, comme dit la fiche).
 
@@ -133,6 +142,15 @@ contenu vérifie forme, longueur, pistes, garde-fous et scènes.
 
 ## À relire par Oliv
 
+- **Constat important (prod)** : quand « Tenir à deux » est actif, le délai après une erreur ne
+  vient pas de `gating.retry_cooldown_hours` mais de `gameplay.tenir_delai_fiche_secondes`
+  (`lib/glSettings.js › getGlGatingSiteSettings`, `retryCooldownForcedHours`, 0 par défaut).
+  L'e2e l'a montré : sans ce réglage, l'écran annonce « tu peux réessayer tout de suite ». Si la
+  prod joue la mouture avec 0 seconde, l'heure de la décision H2 n'existe pas : voir « À poser en
+  prod ». Les textes du lot suivent le délai réel, quel qu'il soit.
+- Verdict ajouté en voix G&L sous la question après une mauvaise réponse : « Pas encore. » (la
+  piste de la question suit ; rien ne l'affichait jusqu'ici dans le contrôle).
+
 - Les quatre récits et les douze questions (`data/gl/histoire/histoire-chapitres.json`), dans
   l'éditeur après le déploiement, en priorité les légendes et la liste `changements`.
 - Textes d'écran nouveaux (toutes les ressources de G&L) : « 1 question sur ce que tu viens de
@@ -160,7 +178,9 @@ contenu vérifie forme, longueur, pistes, garde-fous et scènes.
 
 ## À poser en prod
 
-Rien (aucun réglage ne change : `retry_cooldown_hours` 1, `allowed_wrong_attempts` 0).
+Aucun réglage changé par le lot. **À vérifier** : si « Tenir à deux » est actif en prod,
+`gl_settings` › `gameplay.tenir_delai_fiche_secondes` = `3600` pour que le délai d'une heure
+(décision H2) s'applique ; avec 0, l'erreur ne retarde rien et l'écran le dit.
 
 ## Ce que les lots suivants doivent savoir
 
@@ -171,7 +191,8 @@ Rien (aucun réglage ne change : `retry_cooldown_hours` 1, `allowed_wrong_attemp
   filtre `categorie_slug <> 'histoire'` pour les non-staff est en tête des conditions.
 - La voix G&L du conditionnement est dans `src/shared/utils/learningGatingChallengeClient.js`
   (`GATING_VOICE_GL`, `buildGlAckWarning`, `buildGlRetryAtMessage`, `buildGlLockedPageMessage`).
-- Reprise : écrire `e2e/gl-histoire.spec.js` et les captures (section 7 de la fiche).
+- Un e2e qui ouvre le contrôle doit poser `gameplay.tenir_delai_fiche_secondes` (il prime sur
+  `gating.retry_cooldown_hours` quand la mouture est active) : voir `e2e/gl-histoire.spec.js`.
 
 ## Résultats (après fusion de l'intégration, moteur-2 compris)
 
@@ -192,4 +213,16 @@ Rien (aucun réglage ne change : `retry_cooldown_hours` 1, `allowed_wrong_attemp
   interdit. Attendus manqués : `partGnomes`, `equipesSousVoile`, `doublePlafond` (déjà manqués
   au départ) ; `carnetComplet` manqué en `multi-appareils` (avertissement ; le lot ne touche pas
   au moteur, l'Histoire ne nourrit ni pages ni carnet).
-- E2E : non lancés (spec à écrire à la reprise).
+- E2E (reprise) : `e2e/gl-histoire.spec.js` 2/2 verts (build `NODE_ENV=production`, verrou).
+
+## Reprise du 29/11 (après fusion de l'intégration à jour)
+
+- `npm test` complet sur une base `foretmap_contenu_3_test` recréée (`DB_NAME` forcé) : 7 109
+  verts, 4 rouges, tous hors G&L et réseau : `tests/remote-media.test.js` (relais média, deux) et
+  polices locales des tutoriels. Les rouges de tâches ForêtMap (`api.test`, R9,
+  `tasks-importance`) de la première passe ne se reproduisent pas sur la base recréée (état de base
+  pollué).
+- `npm run test:ui` (partagé + Histoire) vert ; e2e `gl-histoire` 2/2 vert.
+- Banc fumée rejoué : vert (les deux scénarios jusqu'au bout, 0 violation, 0 5xx, 0 bourse
+  d'autrui, 0 mot interdit). Attendus manqués : `partGnomes`, `equipesSousVoile`, `doublePlafond`,
+  ceux du départ ; `multi-appareils` 12/12.
