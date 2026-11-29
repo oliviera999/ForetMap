@@ -127,7 +127,11 @@ test('C1/C2 : Progression refusée dès que l’équipe a fait un autre geste de
   assert.equal(ok.status, 200, JSON.stringify(ok.body));
   assert.equal(await posOf(gB.id), 2, '+1 case → Trame 1');
   assert.equal(ok.body.effectResult?.arrival, undefined, 'case non appliquée');
-  assert.equal(await totalBourses(gB.id), avant - 1, 'coût 1, aucune ressource de Trame créée');
+  assert.equal(
+    await totalBourses(gB.id),
+    avant - 2,
+    'coût 2 (une case), aucune ressource de Trame créée',
+  );
   const trame = await queryOne(
     "SELECT id FROM gl_game_events WHERE game_id = ? AND team_id = ? AND event_type = 'marker_effect' AND JSON_EXTRACT(payload_json, '$.markerId') = ?",
     [ctx.game.id, gB.id, ctx.markers[2].id],
