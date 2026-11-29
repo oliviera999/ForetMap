@@ -35,8 +35,16 @@ const CORR = JSON.parse(
     'utf8',
   ),
 );
-/** Types de pages du carnet de Sélène (les notes du copiste n'en sont pas). */
-const TYPES_CARNET = ['feuillet', 'scene', 'reponse', 'vierge', 'message'];
+/**
+ * Le mot de la boîte (`message-boite`, seule page de type `message`) : tout ce que la migration
+ * y écrit tient dans son bloc `-- message-boite`. Si Oliv fait retirer ce bloc, ce test suit seul :
+ * la page ne doit alors plus bouger du tout.
+ */
+const BLOC_BOITE = /^-- message-boite$/m.test(
+  fs.readFileSync(path.join(ROOT, 'migrations', MIGRATION), 'utf8'),
+);
+/** Types de pages du carnet de Sélène corrigées (les notes du copiste n'en sont pas). */
+const TYPES_CARNET = ['feuillet', 'scene', 'reponse', 'vierge', ...(BLOC_BOITE ? ['message'] : [])];
 const COLONNES_TEXTE = [
   'titre',
   'incipit',
@@ -145,6 +153,7 @@ function simuler(pages) {
     }
   }
   for (const [code, incipit] of Object.entries(CORR.incipits)) {
+    if (code === 'message-boite' && !BLOC_BOITE) continue;
     const page = parCode.get(code);
     if (page && page.statut === 'actif') page.incipit = incipit;
   }
@@ -352,8 +361,13 @@ test('trois pages corrigées et le mot de la boîte (décision 32)', async () =>
   assert.ok(!/krâ/i.test(course), 'sc-landes-course');
 
   const boite = await texte('message-boite');
-  assert.ok(boite.includes("Je m'appelle Sélène."), 'message-boite');
-  assert.ok(!boite.includes("Je m'appelle Selene."), 'message-boite');
+  if (BLOC_BOITE) {
+    assert.ok(boite.includes("Je m'appelle Sélène."), 'message-boite');
+    assert.ok(!boite.includes("Je m'appelle Selene."), 'message-boite');
+  } else {
+    const source = avant.find((p) => p.feuillet_code === 'message-boite');
+    assert.equal(boite, source.texte, 'message-boite : sans son bloc, la page ne bouge pas');
+  }
 });
 
 test('carnet : les 60 remplacements trouvent leur ancien texte, la base porte le texte attendu', async () => {
@@ -405,6 +419,7 @@ test('carnet : 128 incipits écrits, sans astérisque ni double espace', async (
   );
   assert.equal(rows.length, 128, 'les 128 pages sont dans l’instantané');
   for (const r of rows) {
+    if (r.feuillet_code === 'message-boite' && !BLOC_BOITE) continue;
     assert.equal(r.incipit, CORR.incipits[r.feuillet_code], `${r.feuillet_code} : incipit`);
   }
   const actifs = await queryAll(

@@ -185,7 +185,10 @@ test('corrections du carnet : la migration porte chaque texte du fichier', () =>
     const attendu = `REPLACE(${r.champ}, ${litteral(r.ancien)}, ${litteral(r.nouveau)})`;
     if (!sql.includes(attendu)) manques.push(`${r.code} (${r.champ}, remplacement ${i + 1})`);
   });
+  // Le mot de la boîte vit dans son bloc `-- message-boite`, qu'Oliv peut faire retirer.
+  const blocBoite = /^-- message-boite$/m.test(sql);
   for (const [code, texte] of Object.entries(CORR.incipits)) {
+    if (code === 'message-boite' && !blocBoite) continue;
     if (
       !sql.includes(`SET incipit = ${litteral(texte)}\n WHERE feuillet_code = ${litteral(code)}`)
     ) {
