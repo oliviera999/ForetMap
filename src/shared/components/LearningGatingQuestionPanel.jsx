@@ -268,6 +268,12 @@ export function LearningGatingQuestionPanel({
       ) : null}
       {showAnswer ? (
         <>
+          {glVoice && !result?.correct && !/^\s*Pas encore/i.test(String(feedbackText || '')) ? (
+            // Voix G&L : le verdict « Pas encore » d'abord, puis la piste de la question.
+            <p className="learning-gating-quiz__verdict" role="status">
+              Pas encore.
+            </p>
+          ) : null}
           <p
             className={
               result?.correct
