@@ -55,11 +55,12 @@ function monter(props = {}) {
       localContribs={localContribs}
       contributionMode={props.contributionMode || 'self_only'}
       playerId={props.playerId ?? null}
-      isStaff={false}
+      isStaff={props.isStaff ?? false}
       busy={false}
       onUpdateContrib={vi.fn()}
       onContribBlur={vi.fn()}
       tablette={props.tablette ?? true}
+      potMasque={props.potMasque ?? false}
       onExclure={onExclure}
     />,
   );
@@ -99,6 +100,19 @@ describe('pot de sort « Tenir à deux » — partage automatique et « pas moi 
     expect(ligne.textContent).toMatch(/ne verse pas cette fois/);
     fireEvent.click(screen.getByRole('button', { name: 'remettre' }));
     expect(onExclure).toHaveBeenCalledWith(2, false);
+  });
+
+  test('poste du prof au tableau (`potMasque`) : le total seul — ni ligne, ni part, ni solde, ni saisie', () => {
+    monter({ tablette: false, isStaff: true, potMasque: true });
+    // Le montant total reste lisible…
+    expect(document.querySelector('.gl-spell-cast-progress').textContent).toMatch(/2\/2/);
+    // … mais rien de ce qui appartient à un élève : cet écran peut être vidéoprojeté.
+    expect(screen.queryByTestId('gl-pot-ligne-1')).toBeNull();
+    expect(screen.queryByTestId('gl-pot-ligne-2')).toBeNull();
+    expect(screen.queryByText('joueur-a')).toBeNull();
+    expect(document.querySelectorAll('input').length).toBe(0);
+    expect(screen.queryByRole('button', { name: 'pas moi' })).toBeNull();
+    expect(document.body.textContent).not.toMatch(/il te restera/);
   });
 
   test('compte élève en mode coordinateur : la saisie reste, « pas moi » sur sa seule ligne', () => {

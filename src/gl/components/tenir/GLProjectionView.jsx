@@ -102,6 +102,72 @@ export function erreurDOluEnProjection(round, teams = []) {
   return { etat: 'phrase', texte, correction: '', equipe: '' };
 }
 
+/** Une présentation de question ne vaut que quinze minutes : passé ce délai, elle n'est plus posée. */
+export const QUESTION_POSEE_MAX_MS = 15 * 60 * 1000;
+
+/**
+ * Les questions de case **posées** à cet instant (pur ; décision 27, lot ecrans-4) : tant qu'une
+ * question est posée, la projection floute son plateau — la réponse ne se lit pas sur le dessin.
+ *
+ * Une question est posée quand elle est encore due (`round.questionsEnAttente`), qu'elle a été
+ * présentée ce tour-ci (`marker_question_presented`) et qu'aucune réponse ne l'a suivie
+ * (`qcm_answer` : un « pas encore » la laisse due, mais elle n'est plus à l'écran tant qu'on ne la
+ * représente pas ; `question_case_passee` : elle n'attend plus). Seulement pendant le jeu.
+ *
+ * `texte` et `choix` viennent de l'évènement de présentation, dans l'ordre montré à l'équipe ;
+ * la bonne réponse n'y figure jamais.
+ *
+ * @param {object} p
+ * @param {object|null} p.round tour servi (`GET /tenir/tour`)
+ * @param {Array<object>} [p.events] évènements de la partie (`GET /games/:id`)
+ * @param {number} [p.maintenant] horloge de l'écran (ms)
+ * @returns {Array<{ teamId: number, markerId: number, texte: string|null, choix: string[] }>}
+ */
+export function questionsPoseesEnProjection({
+  round = null,
+  events = [],
+  maintenant = Date.now(),
+}) {
+  if (!round || round.phase !== 'jeu') return [];
+  const dues = Array.isArray(round.questionsEnAttente) ? round.questionsEnAttente : [];
+  if (!dues.length) return [];
+  const liste = Array.isArray(events) ? events : [];
+  // Seuls les évènements du tour en cours comptent.
+  let debut = 0;
+  for (const e of liste) {
+    if (e?.eventType === 'tour_ouvert' && Number(e.payload?.roundNumber) === Number(round.number)) {
+      debut = Number(e.id) || 0;
+    }
+  }
+  const posees = [];
+  for (const q of dues) {
+    let presentee = null;
+    for (const e of liste) {
+      if ((Number(e?.id) || 0) < debut) continue;
+      if (Number(e.teamId) !== Number(q.teamId)) continue;
+      if (Number(e.payload?.markerId) !== Number(q.markerId)) continue;
+      if (e.eventType === 'marker_question_presented') presentee = e;
+      else if (e.eventType === 'qcm_answer' || e.eventType === 'question_case_passee') {
+        presentee = null;
+      }
+    }
+    if (!presentee) continue;
+    const age = maintenant - new Date(presentee.createdAt || 0).getTime();
+    if (Number.isFinite(age) && presentee.createdAt && age > QUESTION_POSEE_MAX_MS) continue;
+    const texte = String(presentee.payload?.question || '').trim();
+    const choix = Array.isArray(presentee.payload?.choices)
+      ? presentee.payload.choices.map((c) => String(c ?? '').trim()).filter(Boolean)
+      : [];
+    posees.push({
+      teamId: Number(q.teamId),
+      markerId: Number(q.markerId),
+      texte: texte || null,
+      choix,
+    });
+  }
+  return posees;
+}
+
 /**
  * Lien de projection révoqué (clôture du chapitre) ou échu : le serveur refuse la relecture.
  * La classe lit ce qu'il se passe et qui a la main, pas le refus brut du serveur.
@@ -122,6 +188,10 @@ const RELOAD_JITTER_MS = 500;
  *   bourse) ;
  * - à droite, les équipes en pastilles, la Lumière en jauge, le carnet de la classe en pages ;
  * - en bas, les trois derniers faits marquants (au camp : « Ce qui change »).
+ *
+ * Pendant qu'une question de case est posée, le plateau est flouté (la réponse ne se lit pas sur
+ * le dessin) ; au tableau, la question de l'équipe active — énoncé et choix, jamais la bonne
+ * réponse — se lit par-dessus.
  *
  * À la clôture du tour, la carte « À la prochaine séance » remplace l'écran (page du jour,
  * indice d'une page qui dort, défis à préparer) ; « Voir le plateau » y ramène. Pendant le
@@ -224,6 +294,16 @@ export function GLProjectionView({ gameId, token, refreshKey = 0 }) {
   const boardMovement = useMemo(() => resolveBoardMovementConfig(state?.game || {}), [state?.game]);
   // L'erreur du jour d'Olu : sur le plateau seulement (la carte « À la prochaine séance » prime).
   const erreurOlu = carteOuverte || auCamp ? null : erreurDOluEnProjection(round, tour?.teams);
+  // Une question de case est posée : le plateau se floute (décision 27). Au tableau, une seule
+  // équipe joue à la fois : sa question se lit avec la classe, par-dessus le plateau flouté.
+  const questionsPosees = questionsPoseesEnProjection({ round, events: state?.events });
+  const questionOuverte = questionsPosees.length > 0;
+  const questionMontree =
+    questionOuverte && tour?.surface === 'tableau'
+      ? questionsPosees.find(
+          (q) => q.texte && q.choix.length && Number(q.teamId) === Number(round?.equipeActiveId),
+        ) || null
+      : null;
   return (
     <div
       className={`gl-projection${carteOuverte ? ' gl-projection--carte' : ''}${
@@ -310,7 +390,13 @@ export function GLProjectionView({ gameId, token, refreshKey = 0 }) {
       ) : (
         <>
           {erreurOlu ? <ProjectionErreurOlu erreur={erreurOlu} /> : null}
-          <section className="gl-projection__board" data-testid="gl-projection-board">
+          {/* Pendant une question posée, le plateau se floute et sort de l'arbre
+              d'accessibilité, comme sur l'écran d'équipe : la réponse ne s'y lit pas. */}
+          <section
+            className={`gl-projection__board${questionOuverte ? ' is-question-ouverte' : ''}`}
+            data-testid="gl-projection-board"
+            aria-hidden={questionOuverte ? 'true' : undefined}
+          >
             {state?.game && markers.length ? (
               <GLGameBoard
                 presentation="projection"
@@ -337,6 +423,12 @@ export function GLProjectionView({ gameId, token, refreshKey = 0 }) {
               />
             ) : null}
           </section>
+          {questionMontree ? (
+            <ProjectionQuestion
+              question={questionMontree}
+              equipe={teams.find((t) => Number(t.id) === questionMontree.teamId)?.name || ''}
+            />
+          ) : null}
           <aside className="gl-projection__cote" data-testid="gl-projection-cote">
             <ul className="gl-projection__teams" aria-label="Les équipes">
               {(tour?.teams || []).map((t) => (
@@ -374,6 +466,31 @@ export function GLProjectionView({ gameId, token, refreshKey = 0 }) {
         </>
       )}
     </div>
+  );
+}
+
+/**
+ * La question de case posée à l'équipe active (au tableau), par-dessus le plateau flouté : son
+ * énoncé et ses choix, dans l'ordre montré à l'équipe. Lecture seule, jamais la bonne réponse.
+ */
+function ProjectionQuestion({ question, equipe }) {
+  return (
+    <section
+      className="gl-projection__question"
+      data-testid="gl-projection-question"
+      aria-live="polite"
+    >
+      <h2>
+        La question de la case
+        {equipe ? <span className="gl-projection__question-equipe"> · {equipe}</span> : null}
+      </h2>
+      <p className="gl-projection__question-enonce">{question.texte}</p>
+      <ul className="gl-projection__question-choix">
+        {question.choix.map((c, i) => (
+          <li key={`${i}-${c}`}>{c}</li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

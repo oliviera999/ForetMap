@@ -22,6 +22,13 @@ describe('GLTourDesSaisie — l’avance libre derrière « Corriger la position
     expect(screen.queryByRole('button', { name: 'Corriger la position…' })).toBeNull();
   });
 
+  test('`sansJet` (bloc « Équipe active ») : la correction seule, sans la saisie du jet', () => {
+    render(<GLTourDesSaisie sansJet allowLibre onLancer={vi.fn()} />);
+    expect(screen.queryByRole('button', { name: /Saisir le jet/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Lancer \d dés/ })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Corriger la position…' })).toBeInTheDocument();
+  });
+
   test('« Corriger la position… » ouvre l’avance libre ; le motif reste obligatoire', async () => {
     const onLancer = vi.fn().mockResolvedValue({ ok: true });
     render(<GLTourDesSaisie allowLibre onLancer={onLancer} />);

@@ -17,9 +17,8 @@ const PERIPETIE_MAX_MS = 10 * 60 * 1000;
  * de case, Olu, la péripétie à passer, l'état périmé, la main d'un autre appareil, et tout ce
  * qui s'en déduit (cases à venir, réserve, présences, jet en suspens, gestes ouverts).
  *
- * Une seule logique pour les deux rendus : l'écran en trois choses (`GLTenirEcranEquipe`,
- * surfaces hybride et tablette) et l'ancien écran empilé (`GLTenirEquipeView`, gardé pour la
- * surface « tableau »). Le hook ne décide d'aucun droit : il lit `tenir.permissions`, que le
+ * Toute la logique de l'écran en trois choses (`GLTenirEcranEquipe`), seul écran d'équipe sur
+ * toutes les surfaces. Le hook ne décide d'aucun droit : il lit `tenir.permissions`, que le
  * serveur rejoue à chaque geste.
  *
  * @param {object} p
@@ -32,6 +31,8 @@ const PERIPETIE_MAX_MS = 10 * 60 * 1000;
  * @param {object|null} [p.ligneDeLEcran] ligne d'Olu que l'écran dit lui-même, une fois
  * @param {Function} [p.onLigneDeLEcranDite]
  * @param {boolean} [p.erreurDuJour] la bulle d'Olu dit l'erreur du jour (écran en trois choses)
+ * @param {number|null} [p.pourEquipe] poste du prof (surface « tableau ») : l'écran agit pour
+ *   cette équipe, et chaque geste porte son identifiant — le serveur l'exige d'un prof
  */
 export function useGlTenirEquipe({
   gameState,
@@ -43,17 +44,20 @@ export function useGlTenirEquipe({
   ligneDeLEcran = null,
   onLigneDeLEcranDite = null,
   erreurDuJour = false,
+  pourEquipe = null,
 }) {
   const gameId = gameState?.game?.id;
   const tourApi = useGlTenirTour({
     gameId,
     enabled: !!gameId && !!tenir?.enabled,
     onChanged: onReloadGame,
+    teamId: pourEquipe,
   });
   // Question de case due à l'arrivée du tour (lot 2) : « Répondre » la présente, même si un
   // sort a déplacé l'équipe entre-temps.
   const caseQuestion = useGlQuestionDeCase({
     gameId,
+    teamId: pourEquipe,
     onChanged: async () => {
       await tourApi.refresh();
       await onReloadGame?.();
@@ -63,12 +67,20 @@ export function useGlTenirEquipe({
   const perms = tenir?.permissions || {};
   const events = gameState?.events || [];
   // Péripétie de mon équipe non encore passée (case événement sans texte, spec § 13).
+  // Passée ailleurs — un autre appareil de l'équipe, ou le poste du prof au tableau —, elle est
+  // passée pour tous : l'évènement `peripetie_passee` de l'équipe porte son identifiant.
   const peripetie = useMemo(() => {
+    const passeesAilleurs = new Set();
     for (let i = events.length - 1; i >= 0; i -= 1) {
       const e = events[i];
-      if (e.eventType !== 'peripetie' || Number(e.teamId) !== Number(teamId)) continue;
+      if (Number(e.teamId) !== Number(teamId)) continue;
+      if (e.eventType === 'peripetie_passee') {
+        if (e.payload?.id) passeesAilleurs.add(String(e.payload.id));
+        continue;
+      }
+      if (e.eventType !== 'peripetie') continue;
       const id = e.payload?.id || `evt-${e.id}`;
-      if (peripetiesPassees.has(id)) return null;
+      if (peripetiesPassees.has(id) || passeesAilleurs.has(String(id))) return null;
       const age = Date.now() - new Date(e.createdAt || 0).getTime();
       if (Number.isFinite(age) && age > PERIPETIE_MAX_MS) return null;
       return { id, texte: e.payload?.texte || '', eventId: e.id };
@@ -155,8 +167,8 @@ export function useGlTenirEquipe({
       ? { ...roundLu, ...roundServi }
       : roundServi;
   }, [roundServi, roundLu]);
-  // L'erreur du jour d'Olu passe dans la bulle de l'écran en trois choses seulement (décision
-  // 15) : l'ancien écran du tableau et la console ne reçoivent pas le tour (garde-fou 12).
+  // L'erreur du jour d'Olu passe dans la bulle de l'écran d'équipe (décision 15) : sans
+  // `erreurDuJour`, le hook ne lui donne pas le tour.
   const olu = useGlTenirOlu({
     teamId,
     gameId,
@@ -179,7 +191,10 @@ export function useGlTenirEquipe({
 
   const pret = !!tenir?.enabled && !!team;
   const settings = tenir?.settings || null;
-  const fouilles = chasse?.carnet?.fouilles || null;
+  const maVue = (tourApi.tour?.teams || []).find((t) => Number(t.id) === Number(teamId)) || null;
+  // Les fouilles de l'équipe viennent de son carnet ; le carnet du prof n'en porte pas, mais le
+  // tour les lui sert pour chaque équipe (`teams[].fouilles`) : le poste du prof les lit là.
+  const fouilles = chasse?.carnet?.fouilles || maVue?.fouilles || null;
   // E4 : réserve de la caravane de l'équipe (servie seulement à ses membres et au prof).
   const reserve =
     settings?.surplus_reserve !== false
@@ -187,8 +202,20 @@ export function useGlTenirEquipe({
       : null;
   const questionDue =
     (round?.questionsEnAttente || []).find((q) => Number(q.teamId) === Number(teamId)) || null;
+  // La question due a-t-elle déjà reçu une réponse ce tour-ci ? Un « pas encore » la laisse due
+  // (l'équipe peut réessayer), et le journal de la partie le dit (`pas_encore`, `kind: 'case'`).
+  // Au poste du prof, elle ne retient alors plus la main (le serveur fait la même lecture).
+  const questionTentee =
+    !!questionDue &&
+    events.some(
+      (e) =>
+        e.eventType === 'pas_encore' &&
+        Number(e.teamId) === Number(teamId) &&
+        e.payload?.kind === 'case' &&
+        Number(e.payload?.markerId) === Number(questionDue.markerId) &&
+        Number(e.payload?.roundNumber) === Number(round?.number),
+    );
   // Les six cases à venir (lot 2) : affichées gratuitement avant le jet.
-  const maVue = (tourApi.tour?.teams || []).find((t) => Number(t.id) === Number(teamId)) || null;
   const casesAVenir =
     round?.phase === 'jeu' && maVue && !maVue.hasRolledDiceThisRound && !maVue.auCamp
       ? maVue.casesAVenir || []
@@ -263,6 +290,7 @@ export function useGlTenirEquipe({
     fouilles,
     reserve,
     questionDue,
+    questionTentee,
     maVue,
     casesAVenir,
     des,

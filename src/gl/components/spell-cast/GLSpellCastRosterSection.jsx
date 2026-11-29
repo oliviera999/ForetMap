@@ -188,6 +188,11 @@ export function GLSpellCastRosterSection({
    */
   tablette = false,
   onExclure = null,
+  /**
+   * Poste du prof, bloc « Équipe active » de la console (écran recopiable au vidéoprojecteur) :
+   * le pot ne montre que son montant total, jamais la part ni le solde de chacun.
+   */
+  potMasque = false,
 }) {
   // « Tenir à deux » : le pot ne montre que les présents (`draft.presents`) ; un absent ou un
   // élève en retrait n'y apparaît jamais.
@@ -222,7 +227,7 @@ export function GLSpellCastRosterSection({
           prof.
         </p>
       ) : null}
-      {rosterEmpty ? (
+      {potMasque && !rosterEmpty ? null : rosterEmpty ? (
         <p className="gl-hint">
           Aucun joueur assigné aux équipes de cette partie. Assignez les joueurs depuis la console
           MJ (onglet Équipes / roster).

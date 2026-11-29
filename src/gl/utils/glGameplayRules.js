@@ -44,6 +44,24 @@ export function computeCanRequestAction({
 }
 
 /**
+ * Le plateau ouvre-t-il lui-même la fenêtre d'une case (question ou effet) quand une équipe y
+ * arrive ?
+ *
+ * - **Prof** (onglet du plateau d'un compte staff) : toujours — sa fenêtre d'effet porte « Si
+ *   vous l'appliquez… », seul chemin du prof vers l'application d'une case.
+ * - **« Tenir à deux »** (`gameState.tenir.enabled`), compte d'un élève : jamais. Question, zone
+ *   et effet ne passent que par la carte du moment de l'écran d'équipe (décision I1 du
+ *   24/11/2026) : deux présentations rivales de la même question, c'est une de trop. Le moteur du
+ *   tour applique lui-même la case de chaque arrivée ; rien ne compte sur cette fenêtre.
+ * - **Jeu classique** : oui, sauf quand les QCM sont réservés au maître du jeu (`qcmMjOnly`).
+ */
+export function computeMarkerArrivalEnabled({ showStaffAdminUi, gameplaySettings, gameState }) {
+  if (showStaffAdminUi) return true;
+  if (gameState?.tenir?.enabled) return false;
+  return !gameplaySettings?.qcmMjOnly;
+}
+
+/**
  * Vrai si le lancer de sort est permis : module ou réglage actif, vitalité
  * activée, partie en cours, restriction MJ respectée, et tour de l'équipe du
  * joueur si le jeu en tours est actif.

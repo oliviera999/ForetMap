@@ -1506,6 +1506,62 @@
   font-size: 0.56em;
 }
 
+/* Décision 27 : pendant une question de case posée, le plateau se floute comme celui de l'écran
+   d'équipe — la réponse ne se lit pas sur le dessin. Il redevient net dès la réponse. */
+.gl-projection__board {
+  transition: filter 200ms ease;
+}
+.gl-projection__board.is-question-ouverte {
+  filter: blur(14px) saturate(0.3) brightness(0.75);
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-projection__board {
+    transition: none;
+  }
+}
+/* La question posée à l'équipe active (au tableau) : dans la cellule du plateau, par-dessus lui. */
+.gl-projection__question {
+  grid-area: plateau;
+  align-self: center;
+  justify-self: center;
+  z-index: 1;
+  display: grid;
+  gap: 0.5em;
+  box-sizing: border-box;
+  width: min(92%, 34em);
+  max-height: 100%;
+  padding: 0.7em 0.9em;
+  overflow: hidden;
+  border: 2px solid var(--gl-border);
+  border-radius: var(--gl-radius-lg);
+  background: var(--gl-surface);
+  box-shadow: var(--gl-shadow-lg);
+}
+.gl-projection__question h2 {
+  font-size: 0.8em;
+  font-weight: 600;
+  color: var(--gl-color-text-muted);
+}
+.gl-projection__question-enonce {
+  font-size: 1.35em;
+  font-weight: 600;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.gl-projection__question-choix {
+  display: grid;
+  gap: 0.35em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gl-projection__question-choix li {
+  padding: 0.3em 0.6em;
+  border: 1px solid var(--gl-border);
+  border-radius: var(--gl-radius-md);
+  background: var(--gl-surface-muted);
+}
+
 /* Colonne de droite : les équipes, la Lumière, le carnet. */
 .gl-projection__cote {
   grid-area: cote;
@@ -2309,4 +2365,61 @@
   .gl-app--ecran-equipe .gl-tenir-ecran__action {
     overflow-y: visible;
   }
+}
+
+/*
+ * ── Bloc « Équipe active » de la console (`GLTourEquipeActive`, surface « tableau ») ──
+ * L'écran de l'équipe active, monté dans « Jouer le tour » à la place de sa carte. L'écran
+ * d'équipe remplit la hauteur qu'on lui donne : ici, une part de la fenêtre, pour que le plateau
+ * reste lisible quand l'écran du prof est recopié au vidéoprojecteur (1 920 × 1 080).
+ */
+.gl-tour-equipe-active {
+  display: grid;
+  gap: var(--gl-space-2);
+  min-width: 0;
+  padding: var(--gl-space-2);
+  border: 2px solid var(--gl-accent-warm);
+  border-radius: var(--gl-radius-lg);
+  background: var(--gl-surface);
+}
+.gl-tour-equipe-active__tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--gl-space-1) var(--gl-space-3);
+}
+.gl-tour-equipe-active__tete h3 {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+.gl-tour-equipe-active__ecran {
+  display: flex;
+  flex-direction: column;
+  height: clamp(28rem, 68vh, 46rem);
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--gl-border);
+  border-radius: var(--gl-radius-md);
+}
+.gl-tour-equipe-active__pied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gl-space-2) var(--gl-space-3);
+}
+.gl-tour-equipe-active__pied .gl-tour-des {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gl-space-1) var(--gl-space-2);
+}
+.gl-tour-equipe-active__pied .gl-tour-des__libre {
+  margin-top: 0;
+}
+
+/* Poste du prof : « Passer » et « Passer la question », liens discrets sous le geste en cours. */
+.gl-tenir-moment__passer {
+  justify-self: start;
+  color: var(--gl-color-text-muted);
+  text-decoration: underline;
 }

@@ -85,6 +85,34 @@ describe('useGlChasse — fouille et sonde par le même toucher', () => {
     expect(fouilles()).toEqual([{ x: 0.1, y: 0.1, teamId: 3, sonde: true }]);
   });
 
+  test('poste du prof (`teamId`) : chaque geste porte l’équipe, même si l’appelant passe `null` ; aucune main à rendre', async () => {
+    const { result } = renderHook(() => useGlChasse({ gameId: 7, teamId: 4 }));
+    await waitFor(() => expect(result.current.carnet).not.toBeNull());
+    await act(async () => {
+      await result.current.fouiller({ x: 0.2, y: 0.3 });
+    });
+    expect(fouilles()).toEqual([{ x: 0.2, y: 0.3, teamId: 4 }]);
+    // Le carnet de la classe appelle `ouvrir(zoneKey, null)` : l'équipe du poste vaut quand même.
+    await act(async () => {
+      await result.current.ouvrir('z1', null);
+    });
+    expect(apiGlMock).toHaveBeenCalledWith('/api/gl/games/7/chasse/pages/z1/ouvrir', 'POST', {
+      teamId: 4,
+    });
+    // Une équipe nommée par l'appelant prime.
+    await act(async () => {
+      await result.current.ouvrir('z2', 9);
+    });
+    expect(apiGlMock).toHaveBeenCalledWith('/api/gl/games/7/chasse/pages/z2/ouvrir', 'POST', {
+      teamId: 9,
+    });
+    // Fermer une page : le prof ne tient aucune main, rien n'est demandé au serveur.
+    act(() => result.current.closePage());
+    expect(apiGlMock.mock.calls.some(([path]) => String(path).endsWith('/tenir/main/rendre'))).toBe(
+      false,
+    );
+  });
+
   test('sonde refusée (« Pas de sonde ce tour-ci. ») : le message du serveur, aucun verdict', async () => {
     brancher(() => {
       const err = new Error('Pas de sonde ce tour-ci.');

@@ -74,7 +74,10 @@
   alors la vôtre. En mode repères numérotés, une mascotte qui change de case **saute de case en
   case** (en avançant comme en reculant) sur la tablette d'équipe, la projection et la console ;
   au-delà de 12 cases, ou si l'appareil demande moins d'animations, elle se place d'un coup. La
-  fenêtre d'une case posée sur le plateau s'ouvre quand la mascotte y arrive.
+  fenêtre d'une case posée sur le plateau s'ouvre quand la mascotte y arrive — sauf dans une
+  partie « Tenir à deux », depuis le 29 novembre 2026 : sur les écrans des élèves, le plateau
+  n'ouvre plus de fenêtre, la question et l'effet de la case passent par la carte du moment
+  (une seule présentation). Votre plateau, lui, garde sa fenêtre de case.
 - **Les équipes pendant la partie** : un élève choisit ou change librement d'équipe tant que
   la partie est **en préparation**. Une fois la partie lancée, un élève sans équipe peut
   encore en rejoindre une, mais **un élève déjà placé ne change plus d'équipe tout seul** —
@@ -310,7 +313,9 @@ l'a trouvée depuis la console), **jeu** (les équipes jettent, lancent, répond
 **souffle** (vous lancez le dé gris : le voile avance ; vous pouvez aussi le laisser dormir une
 semaine), **clos** (bilan Team Spirit : cartes gardées par équipe).
 
-Trois surfaces : au **tableau**, vous tenez tout (une équipe active à la fois, sablier) ; en
+Trois surfaces : au **tableau**, vous tenez tout (une équipe active à la fois, sablier ; depuis
+le 29 novembre 2026, le bloc **« Équipe active »** de « Jouer le tour » vous montre l'écran de
+cette équipe et vous y jouez ses gestes — voir « L'écran d'équipe en trois choses ») ; en
 **hybride**, chaque équipe lance ses dés et répond depuis sa tablette, et fouille quand vous
 ouvrez la fenêtre ; sur **tablette**, chaque équipe agit seule en phase jeu et vous validez
 les dés physiques d'un clic. Les **absences** du jour retirent un élève du pot des sorts et du
@@ -559,6 +564,10 @@ parallèle. Au tableau, rien ne change.
 - **Les zones de la carte : la réponse est sur le site.** Après un « Pas encore » à la question
   d'une zone, la tablette propose une **piste** : « La réponse se trouve dans la fiche … » (ou
   « au mot … du glossaire »), avec un bouton pour l'ouvrir. La piste ne donne jamais la réponse.
+  Depuis le 29 novembre 2026, sur la tablette d'équipe (et sur votre poste, au tableau), ce
+  bouton ouvre la fiche ou le mot **par-dessus la carte**, à lire seulement, avec un seul bouton,
+  **« Revenir au jeu »**, qui rend l'écran tel qu'il était. Sur le compte d'un élève, il ouvre
+  l'onglet de la fiche, comme avant.
   Elle ne suit que la question propre à la zone : quand la zone a déjà été tentée dans la partie,
   la question posée est une question de secours du même thème, et aucune piste n'est proposée.
   Cinq questions de zone ont été réécrites, et la zone du Sahara qui attendait son feuillet est
@@ -606,8 +615,8 @@ Au chapitre 1, on n'explique plus les règles : la classe les rencontre, une à 
   phrase, puis n'y revient plus. Vous n'avez rien à lancer.
 - **« Maintenant, vous pouvez… ».** _(Depuis le 20 novembre 2026, cette liste est devenue la
   carte du moment : un gros bouton pour le premier geste, les autres en petits boutons ; voir
-  « L'écran d'équipe en trois choses ». Elle reste telle quelle quand la partie se joue au
-  tableau.)_ En tête de l'écran d'équipe, la liste des gestes possibles à
+  « L'écran d'équipe en trois choses ». Depuis le 29 novembre 2026, c'est vrai aussi quand la
+  partie se joue au tableau.)_ En tête de l'écran d'équipe, la liste des gestes possibles à
   cet instant, chacun avec le rôle qu'il appelle : **Gestionnaire** (lancer les dés),
   **Éclaireuse ou Éclaireur** (les fouilles), **Opératrice ou Opérateur** (la question de la
   case), **Secrétaire** (lire et faire tenir une page), **Assistante ou Assistant** (les
@@ -720,11 +729,19 @@ qu'elle a à faire maintenant) et **Olu**. Sur une tablette, tout tient à l'éc
 - **Sur le compte d'un élève**, la barre de l'application reste en haut et l'écran d'équipe
   prend le reste de la fenêtre ; sur un téléphone, la carte du moment est une feuille en bas,
   au-dessus de la barre de navigation, et les bourses passent dans le tiroir.
-- **« Tout au tableau » et parties jouées au tableau : rien ne change.** Quand vous portez les
-  gestes (surface « tableau »), les écrans d'équipe gardent leur présentation d'avant : la
-  liste des boutons, grisés, au-dessus du plateau. Si vous touchez « Tout au tableau » en pleine
-  séance, les tablettes repassent donc à cet ancien écran, et reviennent au nouveau quand vous
-  rendez la main.
+- **« Tout au tableau » et parties jouées au tableau : le même écran** (depuis le 29 novembre
+  2026). Quand vous portez les gestes (surface « tableau »), les tablettes et les comptes des
+  élèves gardent l'écran en trois choses ; leur carte dit **« Le tour se joue au tableau. »** et
+  ne propose aucun geste. L'ancien écran, avec sa liste de boutons grisés, a disparu.
+- **Au tableau, vous jouez depuis le bloc « Équipe active ».** Dans « Jouer le tour », pendant
+  « À vous de jouer », ce bloc porte le nom de l'équipe active et son écran : vous — ou un élève
+  de l'équipe venu au poste — y lancez les dés, répondez à la question, sondez, fouillez, lisez
+  et faites tenir une page, jetez un sort. **Les bourses n'y figurent pas** (cet écran peut être
+  recopié au vidéoprojecteur). Quand l'équipe a joué, la carte propose **« Équipe suivante »** ;
+  un petit lien **« Passer »** passe la main avant la fin (avec un motif facultatif, que vous
+  seul voyez). Tant qu'une question de case attend l'équipe sans aucune réponse, on ne passe
+  pas : posez-la, ou touchez **« Passer la question »** (sans effet sur la partie). Après la
+  dernière équipe, le bouton devient **« Le voile avance »**.
 
 ### Écrans de séance : la console, en mode séance (20 novembre 2026)
 

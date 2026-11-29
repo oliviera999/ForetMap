@@ -56,12 +56,21 @@ function SpeciesFieldValue({
   );
 }
 
-function buildSpeciesDetailRows(species, fields, biomeNom, glossaryLinkItems, onOpenGlossaryTerm) {
+function buildSpeciesDetailRows(
+  species,
+  fields,
+  biomeNom,
+  glossaryLinkItems,
+  onOpenGlossaryTerm,
+  lectureSeule = false,
+) {
   return fields
     .map((key) => {
       if (key === 'wikipedia_title' && hasGlSpeciesFieldValue(species.wikipedia_url)) {
         return null;
       }
+      // Lecture seule : aucun lien qui ferait quitter la feuille (Wikipédia, sources, licences).
+      if (lectureSeule && (key === 'wikipedia_url' || isGlSpeciesUrlField(key))) return null;
       const value = species[key];
       if (!hasGlSpeciesFieldValue(value)) return null;
       return (
@@ -90,6 +99,7 @@ function SpeciesDetailFieldsSection({
   biomeNom,
   glossaryLinkItems,
   onOpenGlossaryTerm,
+  lectureSeule = false,
 }) {
   const rows = buildSpeciesDetailRows(
     species,
@@ -97,6 +107,7 @@ function SpeciesDetailFieldsSection({
     biomeNom,
     glossaryLinkItems,
     onOpenGlossaryTerm,
+    lectureSeule,
   );
   if (rows.length === 0) return null;
   return (
@@ -157,7 +168,13 @@ function SpeciesGlossarySection({ species, glossaryTerms, onOpenGlossaryTerm, gl
  *   onClose: () => void,
  *   onOpenGlossaryTerm?: (code: string) => void,
  *   glossaryLinkItems?: Array<{ glossary_code?: string, terme?: string, variantes?: string }>,
+ *   lectureSeule?: boolean,
  * }} props
+ *
+ * `lectureSeule` : la fiche ouverte comme **piste** depuis l'écran d'équipe (« Tenir à deux »,
+ * décision I2) — une feuille à lire, puis on revient au jeu. Ni bouton d'accusé (« Marquer comme
+ * appris »), ni import au journal, ni terme cliquable, ni lien qui ferait quitter la feuille ;
+ * un seul bouton, « Revenir au jeu ».
  */
 export function GLSpeciesDetailModal({
   species,
@@ -168,6 +185,7 @@ export function GLSpeciesDetailModal({
   onOpenGlossaryTerm,
   glossaryLinkItems = [],
   learningProgress,
+  lectureSeule = false,
 }) {
   const [feuilletDiscovery, setFeuilletDiscovery] = useState(null);
 
@@ -206,9 +224,10 @@ export function GLSpeciesDetailModal({
   }, [feuilletDiscovery?.feuilletCode, gameId]);
 
   const glossaryTerms = Array.isArray(species?.glossaryTerms) ? species.glossaryTerms : [];
+  // Lecture seule : aucun mot ne s'ouvre depuis la feuille (pas de terme cliquable).
   const mergedGlossaryLinkItems = useMemo(
-    () => mergeGlossaryLinkItems(glossaryLinkItems, glossaryTerms),
-    [glossaryLinkItems, glossaryTerms],
+    () => (lectureSeule ? [] : mergeGlossaryLinkItems(glossaryLinkItems, glossaryTerms)),
+    [glossaryLinkItems, glossaryTerms, lectureSeule],
   );
 
   if (!species) return null;
@@ -263,7 +282,7 @@ export function GLSpeciesDetailModal({
             </div>
           </div>
           <div className="gl-species-detail-modal__head-actions">
-            {speciesCode && learningProgress ? (
+            {speciesCode && learningProgress && !lectureSeule ? (
               <GLLearningAcknowledgeButton
                 acknowledgePath={`/api/gl/learning/species/${encodeURIComponent(speciesCode)}`}
                 requestBody={acknowledgeBody}
@@ -284,7 +303,7 @@ export function GLSpeciesDetailModal({
                 onAcknowledged={handleAcknowledged}
               />
             ) : null}
-            {speciesCode ? (
+            {speciesCode && !lectureSeule ? (
               <GLJournalImportButton
                 resourceType="species"
                 resourceRef={speciesCode}
@@ -292,9 +311,15 @@ export function GLSpeciesDetailModal({
                 learned={isLearned}
               />
             ) : null}
-            <GLButton type="button" variant="secondary" onClick={onClose}>
-              Fermer
-            </GLButton>
+            {lectureSeule ? (
+              <GLButton type="button" onClick={onClose} data-testid="gl-piste-revenir">
+                Revenir au jeu
+              </GLButton>
+            ) : (
+              <GLButton type="button" variant="secondary" onClick={onClose}>
+                Fermer
+              </GLButton>
+            )}
           </div>
         </div>
 
@@ -321,25 +346,31 @@ export function GLSpeciesDetailModal({
               fields={section.fields}
               biomeNom={biomeNom}
               glossaryLinkItems={mergedGlossaryLinkItems}
-              onOpenGlossaryTerm={onOpenGlossaryTerm}
+              onOpenGlossaryTerm={lectureSeule ? undefined : onOpenGlossaryTerm}
+              lectureSeule={lectureSeule}
             />
           ))}
-          <SpeciesGlossarySection
-            species={species}
-            glossaryTerms={glossaryTerms}
-            onOpenGlossaryTerm={onOpenGlossaryTerm}
-            glossaryLinkItems={mergedGlossaryLinkItems}
-          />
+          {/* Lecture seule : les termes liés sont des boutons vers le glossaire — pas ici. */}
+          {lectureSeule ? null : (
+            <SpeciesGlossarySection
+              species={species}
+              glossaryTerms={glossaryTerms}
+              onOpenGlossaryTerm={onOpenGlossaryTerm}
+              glossaryLinkItems={mergedGlossaryLinkItems}
+            />
+          )}
         </div>
       </DialogShell>
-      <GLFeuilletDiscoveryPopover
-        open={!!feuilletDiscovery}
-        feuillet={feuilletDiscovery}
-        onClose={closeFeuilletDiscovery}
-        onMarkRead={markFeuilletRead}
-        onOpenGlossaryTerm={onOpenGlossaryTerm}
-        glossaryLinkItems={mergedGlossaryLinkItems}
-      />
+      {lectureSeule ? null : (
+        <GLFeuilletDiscoveryPopover
+          open={!!feuilletDiscovery}
+          feuillet={feuilletDiscovery}
+          onClose={closeFeuilletDiscovery}
+          onMarkRead={markFeuilletRead}
+          onOpenGlossaryTerm={onOpenGlossaryTerm}
+          glossaryLinkItems={mergedGlossaryLinkItems}
+        />
+      )}
     </>
   );
 }

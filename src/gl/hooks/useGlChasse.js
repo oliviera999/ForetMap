@@ -11,8 +11,13 @@ import { repondreSansPerte } from '../utils/glReponseSansPerte.js';
  * plateau : `setFouilleMode(true, { sonde: true })` arme le plateau pour une sonde
  * (`sondeMode`), et `fouiller` envoie alors `sonde: true`. Elle ne lit que « chaud », « tiède »
  * ou « froid » : ni question, ni page.
+ *
+ * `teamId` : l'écran agit pour cette équipe depuis le poste du prof (surface « tableau ») ; la
+ * fouille, la sonde, la réponse de zone, l'ouverture et la tenue d'une page portent alors son
+ * identifiant, que le serveur exige d'un prof.
  */
-export function useGlChasse({ gameId, enabled = true, onChanged = null }) {
+export function useGlChasse({ gameId, enabled = true, onChanged = null, teamId = null }) {
+  const pourEquipe = teamId != null ? Number(teamId) : null;
   const [carnet, setCarnet] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -70,20 +75,27 @@ export function useGlChasse({ gameId, enabled = true, onChanged = null }) {
     [refresh, onChanged],
   );
 
-  /** Fermer sans répondre rend la main à l'équipe (M13) ; elle expirerait seule sinon. */
+  /**
+   * Fermer sans répondre rend la main à l'équipe (M13) ; elle expirerait seule sinon. Le prof au
+   * poste n'en prend aucune : rien à rendre.
+   */
   const rendreLaMain = useCallback(() => {
-    if (gameId) apiGL(`/api/gl/games/${gameId}/tenir/main/rendre`, 'POST', {}).catch(() => {});
-  }, [gameId]);
+    if (gameId && pourEquipe == null) {
+      apiGL(`/api/gl/games/${gameId}/tenir/main/rendre`, 'POST', {}).catch(() => {});
+    }
+  }, [gameId, pourEquipe]);
 
   const fouiller = useCallback(
     // `sonde` : par défaut, ce que le plateau attend (`sondeMode`) ; la console du prof peut
     // le dire elle-même.
-    async ({ x, y, teamId = null, sonde = sondeMode }) => {
+    async ({ x, y, teamId: nommee = null, sonde = sondeMode }) => {
+      // Une équipe nommée par l'appelant prime ; sinon celle du poste du prof, s'il y en a une.
+      const equipe = nommee ?? pourEquipe;
       const result = await run(() =>
         apiGL(`/api/gl/games/${gameId}/chasse/fouiller`, 'POST', {
           x,
           y,
-          ...(teamId != null ? { teamId } : {}),
+          ...(equipe != null ? { teamId: equipe } : {}),
           ...(sonde ? { sonde: true } : {}),
         }),
       );
@@ -99,18 +111,19 @@ export function useGlChasse({ gameId, enabled = true, onChanged = null }) {
       }
       return result;
     },
-    [gameId, run, sondeMode, setFouilleMode],
+    [gameId, run, sondeMode, setFouilleMode, pourEquipe],
   );
 
   const repondre = useCallback(
-    async (choiceId, teamId = null) => {
+    async (choiceId, nommee = null) => {
       if (!question?.question) return null;
+      const equipe = nommee ?? pourEquipe;
       const result = await run(() =>
         repondreSansPerte(`/api/gl/games/${gameId}/chasse/repondre`, {
           presentationToken: question.question.presentationToken,
           questionCode: question.question.questionCode,
           choiceId,
-          ...(teamId != null ? { teamId } : {}),
+          ...(equipe != null ? { teamId: equipe } : {}),
         }),
       );
       if (result) {
@@ -126,27 +139,29 @@ export function useGlChasse({ gameId, enabled = true, onChanged = null }) {
       }
       return result;
     },
-    [gameId, run, question],
+    [gameId, run, question, pourEquipe],
   );
 
   const ouvrir = useCallback(
-    async (zoneKey, teamId = null) => {
+    async (zoneKey, nommee = null) => {
+      const equipe = nommee ?? pourEquipe;
       const result = await run(() =>
         apiGL(
           `/api/gl/games/${gameId}/chasse/pages/${encodeURIComponent(zoneKey)}/ouvrir`,
           'POST',
-          teamId != null ? { teamId } : {},
+          equipe != null ? { teamId: equipe } : {},
         ),
       );
       if (result) setPage({ zoneKey, ...result });
       return result;
     },
-    [gameId, run],
+    [gameId, run, pourEquipe],
   );
 
   const tenir = useCallback(
-    async (choiceId, teamId = null) => {
+    async (choiceId, nommee = null) => {
       if (!page?.question) return null;
+      const equipe = nommee ?? pourEquipe;
       const result = await run(() =>
         repondreSansPerte(
           `/api/gl/games/${gameId}/chasse/pages/${encodeURIComponent(page.zoneKey)}/tenir`,
@@ -154,7 +169,7 @@ export function useGlChasse({ gameId, enabled = true, onChanged = null }) {
             presentationToken: page.question.presentationToken,
             questionCode: page.question.questionCode,
             choiceId,
-            ...(teamId != null ? { teamId } : {}),
+            ...(equipe != null ? { teamId: equipe } : {}),
           },
         ),
       );
@@ -173,7 +188,7 @@ export function useGlChasse({ gameId, enabled = true, onChanged = null }) {
       }
       return result;
     },
-    [gameId, run, page],
+    [gameId, run, page, pourEquipe],
   );
 
   return {

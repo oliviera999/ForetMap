@@ -34,13 +34,16 @@ function comptesDejaDits() {
  * maintenant) et Olu. Un bandeau fin porte la mascotte, la phase, le sablier et les bourses ; un
  * tiroir « L'équipe », fermé par défaut, garde le reste.
  *
- * Même composant pour la tablette d'équipe (`GLTeamSessionView`) et pour le compte d'un élève
- * (`AppGL`, onglet du plateau). Le plateau est reçu tout fait (`board`, un `GLMapView` en
- * présentation `tenir`) : ce conteneur ne sait rien de la carte, il lui donne sa place.
+ * Même composant pour la tablette d'équipe (`GLTeamSessionView`), pour le compte d'un élève
+ * (`AppGL`, onglet du plateau) et, au tableau, pour le poste du prof (`GLTourEquipeActive`, bloc
+ * « Équipe active » de la console : `agirPourEquipe`). Le plateau est reçu tout fait (`board`, un
+ * `GLMapView` en présentation `tenir`) : ce conteneur ne sait rien de la carte, il lui donne sa
+ * place.
  *
  * Aucune règle ici : les gestes montrés sont ceux de `tenir.permissions`, que le serveur rejoue.
- * L'écran **cache** un geste fermé, il n'en ouvre aucun. La surface « tableau » garde l'ancien
- * écran (`GLTenirEquipeView`) : garde-fou 12.
+ * L'écran **cache** un geste fermé, il n'en ouvre aucun. C'est le seul écran d'équipe, quelle que
+ * soit la surface (décision du 23/11/2026) : au tableau, le serveur n'ouvre aucun geste à
+ * l'équipe, et la carte du moment dit « Le tour se joue au tableau. ».
  */
 export function GLTenirEcranEquipe({
   gameState,
@@ -56,12 +59,32 @@ export function GLTenirEcranEquipe({
   /** Tablette d'équipe (lien de classe) : ni badges ni chimère à proposer ; « Changer d'équipe ». */
   tablette = false,
   onChangerEquipe = null,
-  /** Ouvre la fiche ou le mot du glossaire d'une piste (M22) ; `null` sur la tablette d'équipe. */
+  /**
+   * Ouvre la fiche ou le mot du glossaire d'une piste (M22) : une feuille en lecture seule sur la
+   * tablette d'équipe et au poste du prof (`useGlTenirPiste`, `GLTenirPiste`), l'onglet de la
+   * fiche sur le compte d'un élève.
+   */
   onOuvrirPiste = null,
+  /** `pisteIllisible(piste)` : la feuille n'a pas pu se lire — la carte montre le repli. */
+  pisteIllisible = null,
   /** Le plateau, déjà monté (`<GLMapView presentation="tenir" … />`). */
   board = null,
   /** Jeton de la session : sert à savoir si le temps réel est coupé. */
   token = null,
+  /**
+   * Poste du prof, surface « tableau » : l'écran agit **pour** l'équipe `teamId`. Chaque geste
+   * porte son identifiant (le serveur l'exige d'un prof, et lui seul peut agir ainsi), et les
+   * bourses sont masquées — cet écran peut être recopié au vidéoprojecteur. Ni « Changer
+   * d'équipe », ni badges, ni proposition de chimère.
+   */
+  agirPourEquipe = false,
+  /**
+   * Poste du prof : comment finir le tour de l'équipe. `{ derniere, fin, onSuivante, onVoile,
+   * onPasser }` — `derniere` : l'équipe est la dernière de l'ordre ; `fin` : le geste du voile
+   * ouvert à cet instant (`voile`, `suite`, `dort`) ; `onSuivante` passe la main, `onVoile` mène
+   * au voile, `onPasser` passe la main avant la fin. Fourni par la console ; `null` ailleurs.
+   */
+  finDuTour = null,
 }) {
   const phaseServie = tenir?.round?.phase || null;
   const tourOuvert = !!phaseServie && phaseServie !== 'clos';
@@ -91,6 +114,7 @@ export function GLTenirEcranEquipe({
     ligneDeLEcran,
     onLigneDeLEcranDite: noterComptesDits,
     erreurDuJour: true,
+    pourEquipe: agirPourEquipe ? teamId : null,
   });
   const {
     pret,
@@ -112,6 +136,7 @@ export function GLTenirEcranEquipe({
     fouilles,
     reserve,
     questionDue,
+    questionTentee,
     maVue,
     casesAVenir,
     des,
@@ -230,6 +255,10 @@ export function GLTenirEcranEquipe({
     partieFinie: gameState?.game?.status === 'ended',
     spectateur,
     surface: tenir?.surface,
+    poste: agirPourEquipe,
+    derniereEquipe: !!finDuTour?.derniere,
+    finDeLOrdre: finDuTour?.fin || 'voile',
+    questionTentee,
     tourJoue: tourEstJoue({ aLance, auCamp: !!maVue?.auCamp, fouilles }),
     presenceOuverte: !!presence,
     aucunGeste: aucunGesteDuTour({ aLance, fouilles }),
@@ -281,17 +310,19 @@ export function GLTenirEcranEquipe({
   return (
     <section
       className={`gl-tenir-ecran${tablette ? ' gl-tenir-ecran--tablette' : ''}${
-        moment.fouille ? ' is-fouille' : ''
-      }`}
+        agirPourEquipe ? ' gl-tenir-ecran--poste' : ''
+      }${moment.fouille ? ' is-fouille' : ''}`}
       aria-label={`Équipe ${team.name}`}
       data-testid="gl-tenir-equipe"
       data-surface={tenir.surface || undefined}
+      data-poste={agirPourEquipe ? 'true' : undefined}
     >
       <GLTenirBandeau
         team={team}
         round={round}
         sablier={sablier}
         membres={mates}
+        boursesMasquees={agirPourEquipe}
         tiroirOuvert={tiroir.ouvert}
         tiroirId={tiroirId}
         nouveaute={tiroir.nouveau}
@@ -318,6 +349,7 @@ export function GLTenirEcranEquipe({
             lignes={lignes}
             gameId={gameId}
             teamName={team.name}
+            pourEquipe={agirPourEquipe ? teamId : null}
             settings={settings}
             equipe={tenir.equipe || null}
             caseQuestion={caseQuestion}
@@ -336,6 +368,7 @@ export function GLTenirEcranEquipe({
             onArreterFouille={() => chasse?.setFouilleMode(false)}
             onContinuer={acquitter}
             onOuvrirPiste={onOuvrirPiste}
+            pisteIllisible={pisteIllisible}
             onGarderJet={() => tourApi.garderJet()}
             onRelance={onJeter ? (code) => onJeter(code) : null}
             onLancer={async (body) => {
@@ -348,6 +381,18 @@ export function GLTenirEcranEquipe({
             onArrivee={(playerId) => tourApi.arrivee(playerId)}
             onJeterSort={onJeter ? (code) => onJeter(code) : null}
             onRecharger={onReloadGame}
+            onFinDuTour={
+              finDuTour
+                ? (fin) => {
+                    acquitter();
+                    return fin === 'equipe' ? finDuTour.onSuivante?.() : finDuTour.onVoile?.();
+                  }
+                : null
+            }
+            onPasser={finDuTour?.onPasser || null}
+            onPasserQuestion={
+              agirPourEquipe ? () => caseQuestion.passer(questionDue?.markerId ?? null) : null
+            }
           />
         </div>
         <GLTenirTiroir
@@ -357,11 +402,12 @@ export function GLTenirEcranEquipe({
           onFermer={tiroir.fermer}
           gameId={gameId}
           casesAVenir={casesAVenir}
-          reserve={reserve}
+          reserve={agirPourEquipe ? null : reserve}
           chasse={chasse}
           peutLire={!!perms.lire}
           tablette={tablette}
           onChangerEquipe={onChangerEquipe}
+          auPoste={agirPourEquipe}
           modules={modules}
           presence={presenceAuTiroir}
           membres={mates}

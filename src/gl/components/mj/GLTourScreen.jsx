@@ -8,6 +8,7 @@ import { GLTourSablier } from './GLTourSablier.jsx';
 import { GLSablier, GLSablierReglage } from '../tenir/GLSablier.jsx';
 import { GLTourDesSaisie } from './GLTourDesSaisie.jsx';
 import { GLTourSouffle } from './GLTourSouffle.jsx';
+import { GLTourEquipeActive } from './GLTourEquipeActive.jsx';
 import { GLTeamSpiritPanel } from './GLTeamSpiritPanel.jsx';
 import { GLTourJournal } from './GLTourJournal.jsx';
 import { GLClassLinkPanel } from './GLClassLinkPanel.jsx';
@@ -130,6 +131,10 @@ export function jourDuTour(jour) {
  * voile », Olu, absences, Team Spirit), journal à côté.
  * Toute action passe par le serveur puis recharge (`onReloadGame`).
  *
+ * Au tableau, pendant le jeu, la carte de l'équipe active laisse sa place au bloc « Équipe
+ * active » (`GLTourEquipeActive`) : l'écran de cette équipe, d'où le prof joue ses gestes pour
+ * elle. Il lui faut l'état de la partie (`gameState`, pour le plateau) ; sans lui, la carte reste.
+ *
  * Tant qu'il est monté, la barre du haut de l'application est en « mode séance » (une ligne).
  */
 export function GLTourScreen({
@@ -143,6 +148,8 @@ export function GLTourScreen({
   showFailure,
   voyageurSoundsEnabled = false,
   events = [],
+  /** État de la partie (`toGameViewModel`) : le plateau du bloc « Équipe active », au tableau. */
+  gameState = null,
 }) {
   const { confirm, prompt } = useAppDialogs();
   const olu = useGlTenirOlu({ gameId: game?.id, events, teams, enabled: !!game?.id });
@@ -212,6 +219,24 @@ export function GLTourScreen({
     return ordre.map((id) => byId.get(Number(id))).filter(Boolean);
   }, [view, round]);
 
+  // Au tableau, pendant le jeu : l'écran de l'équipe active remplace sa carte.
+  const equipeActiveId = round?.equipeActiveId != null ? Number(round.equipeActiveId) : null;
+  const equipeActive =
+    surface === 'tableau' && round?.phase === 'jeu' && equipeActiveId != null
+      ? orderedTeams.find((t) => Number(t.id) === equipeActiveId) || null
+      : null;
+  const blocEquipeActive =
+    !!equipeActive && (gameState?.teams || []).some((t) => Number(t.id) === equipeActiveId);
+  // Fin du tour de l'équipe active, proposée par la carte du moment du bloc. Pour la dernière
+  // équipe de l'ordre, le bouton reprend le geste du voile que « Le voile » offre à cet instant :
+  // « Le voile avance » (dé gris tiré par l'app), « Passer à la suite » tant que l'escalier tient
+  // le voile fermé, « Le voile dort » quand le voile est éteint pour la partie.
+  const ordreDuTour = Array.isArray(round?.ordre) ? round.ordre : [];
+  const derniereEquipe =
+    ordreDuTour.length > 0 && Number(ordreDuTour[ordreDuTour.length - 1]) === equipeActiveId;
+  const finDeLOrdre =
+    voileFerme || round?.souffle?.ferme ? 'suite' : settings.voile !== false ? 'voile' : 'dort';
+
   const act = useCallback(
     async (fn) => {
       const result = await fn();
@@ -269,6 +294,20 @@ export function GLTourScreen({
       }
       return phase === 'souffle' ? tourApi.phase('clos') : null;
     });
+  }
+
+  /**
+   * « Passer » : le prof passe à l'équipe suivante avant que l'équipe active ait fini. La trace
+   * reste au journal ; le motif, facultatif, n'est lu que du prof.
+   */
+  async function passerLaMain() {
+    const motif = await prompt({
+      message: 'Passer à l’équipe suivante ? Motif (facultatif, vu du prof seul)',
+      required: false,
+    });
+    if (motif == null) return;
+    const dit = String(motif).trim();
+    await act(() => tourApi.equipeSuivante({ passer: true, ...(dit ? { motif: dit } : {}) }));
   }
 
   async function cloreChapitre() {
@@ -502,8 +541,46 @@ export function GLTourScreen({
               showFailure={showFailure}
             />
           </div>
+          {blocEquipeActive ? (
+            <GLTourEquipeActive
+              key={equipeActiveId}
+              gameState={gameState}
+              tenir={tenir}
+              teamId={equipeActiveId}
+              vue={equipeActive}
+              token={token}
+              onReloadGame={onReloadGame}
+              finDuTour={{
+                derniere: derniereEquipe,
+                fin: finDeLOrdre,
+                onSuivante: () => act(() => tourApi.equipeSuivante()),
+                onVoile: () =>
+                  act(() =>
+                    tourApi.phase(
+                      'souffle',
+                      finDeLOrdre === 'voile' ? { faces: null, dort: false } : { dort: true },
+                    ),
+                  ),
+                onPasser: passerLaMain,
+              }}
+              pied={
+                // La correction de position reste au prof, sous l'écran de l'équipe.
+                <GLTourDesSaisie
+                  sansJet
+                  allowLibre
+                  disabled={tourApi.busy}
+                  onLancer={(body) =>
+                    act(() => tourApi.lancer({ ...body, teamId: equipeActiveId }))
+                  }
+                />
+              }
+            />
+          ) : null}
           <div className="gl-tour-teams">
-            {orderedTeams.map((team) => (
+            {(blocEquipeActive
+              ? orderedTeams.filter((t) => Number(t.id) !== equipeActiveId)
+              : orderedTeams
+            ).map((team) => (
               <TeamCard
                 key={team.id}
                 team={team}
@@ -631,7 +708,10 @@ export function GLTourScreen({
             />
           ) : null}
 
-          <GLOluBulle line={olu.line} speakerName={olu.speakerName} frozen={olu.frozen} />
+          {/* Le bloc « Équipe active » porte déjà la bulle d'Olu, dans sa carte du moment. */}
+          {blocEquipeActive ? null : (
+            <GLOluBulle line={olu.line} speakerName={olu.speakerName} frozen={olu.frozen} />
+          )}
           {round?.oluErreur ? (
             <section className="gl-gameplay-block gl-tour-olu" data-testid="gl-tour-olu">
               <p className="gl-tour-olu__phrase">Olu : « {round.oluErreur.texte} »</p>

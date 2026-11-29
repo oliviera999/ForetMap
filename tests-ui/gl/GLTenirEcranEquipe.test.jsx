@@ -16,8 +16,9 @@ vi.mock('../../src/gl/realtime/glSocketClient.js', () => ({
 /**
  * Chantier « écrans de séance », étape 4 — l'écran d'équipe en trois choses, monté en entier :
  * le bandeau, le plateau reçu, **une** carte du moment, le tiroir « L'équipe ». Ces tests
- * reprennent les scénarios de l'ancien écran empilé (`GLTenirEquipeView.test.jsx`, gardé pour
- * la surface « tableau ») : ce qui était un bouton grisé est désormais un bouton **absent**.
+ * reprennent les scénarios de l'ancien écran empilé (supprimé le 29/11/2026 : un seul écran
+ * d'équipe, quelle que soit la surface) : ce qui était un bouton grisé est désormais un bouton
+ * **absent**.
  */
 
 const TOUT = { jeter: true, lancer: true, repondre: true, fouiller: true, lire: true, tenir: true };
@@ -265,6 +266,97 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     fireEvent.click(screen.getByTestId('gl-tenir-continuer'));
     await waitFor(() => expect(etatDuMoment()).toBe('geste'));
     expect(screen.queryByTestId('gl-tenir-case-retour')).toBeNull();
+  });
+
+  test('délai de débat : « Valider » ne s’allume qu’après le délai réglé', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      brancher(
+        { round: { number: 1, phase: 'jeu', questionsEnAttente: [{ teamId: 2, markerId: 31 }] } },
+        {
+          '/markers/31/present-question': {
+            questionCode: 'TEX-P1-01',
+            presentation: {
+              presentationToken: 'jeton',
+              question: 'Qui disperse les graines du figuier ?',
+              choices: [
+                { id: 'c1', text: 'Le calao' },
+                { id: 'c2', text: 'Le vent seul' },
+              ],
+            },
+          },
+        },
+      );
+      const tenir = tenirWith();
+      tenir.settings = { ...tenir.settings, delai_debat_secondes: 8 };
+      render(ecran({ tenir }));
+      fireEvent.click(await screen.findByRole('button', { name: 'Répondre à la question' }));
+      await screen.findByText('Qui disperse les graines du figuier ?');
+      fireEvent.click(screen.getByLabelText('Le calao'));
+      const valider = screen.getByRole('button', { name: 'Valider' });
+      expect(valider.disabled).toBe(true);
+      expect(screen.getByTestId('gl-tenir-debat').textContent).toMatch(/s’allume dans 8 s/);
+      await vi.advanceTimersByTimeAsync(5000);
+      await waitFor(() =>
+        expect(screen.getByTestId('gl-tenir-debat').textContent).toMatch(/dans 3 s/),
+      );
+      expect(valider.disabled).toBe(true);
+      await vi.advanceTimersByTimeAsync(3500);
+      await waitFor(() => expect(valider.disabled).toBe(false));
+      expect(screen.queryByTestId('gl-tenir-debat')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  /**
+   * Un seul écran d'équipe (décision du 23/11/2026) : au tableau, le serveur n'ouvre aucun geste
+   * à l'équipe ; la tablette et le compte d'un élève montrent le même écran, dont la carte dit
+   * que le tour se joue au tableau.
+   */
+  test('surface « tableau » : le même écran ; en phase de jeu, « Le tour se joue au tableau. », sans bouton', async () => {
+    const auTableau = (phase) =>
+      tenirWith({}, { surface: 'tableau', round: phase ? { number: 1, phase } : null });
+    brancher({ round: { number: 1, phase: 'jeu' } });
+    const { rerender } = render(ecran({ tenir: auTableau('jeu') }));
+    await waitFor(() => expect(etatDuMoment()).toBe('joue'));
+    expect(screen.getByTestId('gl-tenir-equipe')).toHaveAttribute('data-surface', 'tableau');
+    expect(screen.getByTestId('gl-tenir-moment-joue')).toHaveTextContent(
+      'Le tour se joue au tableau.',
+    );
+    expect(gestesMontres()).toEqual([]);
+    expect(document.querySelectorAll('button:disabled')).toHaveLength(0);
+    // Le reste de l'écran ne change pas : bandeau, plateau, bouton du tiroir.
+    expect(screen.getByTestId('gl-tenir-bandeau')).toHaveTextContent('Licornes A');
+    expect(
+      within(screen.getByTestId('gl-tenir-plateau')).getByTestId('plateau-recu'),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId('gl-tenir-tiroir-bouton')).toBeInTheDocument();
+    // Hors de la phase de jeu, la carte dit ce qu'elle dit sur toute surface.
+    brancher({ round: { number: 1, phase: 'ouverture' } });
+    rerender(ecran({ tenir: auTableau('ouverture') }));
+    await waitFor(() =>
+      expect(screen.getByTestId('gl-tenir-moment-attente')).toHaveTextContent(
+        'Le tour s’ouvre : à vous de jouer dans un instant.',
+      ),
+    );
+    brancher({ round: { number: 1, phase: 'souffle' } });
+    rerender(ecran({ tenir: auTableau('souffle') }));
+    await waitFor(() =>
+      expect(screen.getByTestId('gl-tenir-moment-souffle')).toHaveTextContent('Le voile avance.'),
+    );
+    brancher({ round: { number: 1, phase: 'clos' } });
+    rerender(ecran({ tenir: auTableau('clos') }));
+    await waitFor(() =>
+      expect(screen.getByTestId('gl-tenir-moment-clos')).toHaveTextContent('Le tour est terminé.'),
+    );
+    brancher({ round: null });
+    rerender(ecran({ tenir: auTableau(null) }));
+    await waitFor(() =>
+      expect(screen.getByTestId('gl-tenir-moment-attente')).toHaveTextContent(
+        'Le prof ouvre bientôt le tour.',
+      ),
+    );
   });
 
   test('la main ailleurs : « Lina répond… », aucun geste ; l’écran se rallume à l’échéance', async () => {
