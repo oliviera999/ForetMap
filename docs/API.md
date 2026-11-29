@@ -1336,6 +1336,22 @@ Compléments (suite S1–S6, audit `docs/AUDIT_EXPERIENCE_JOUEUR_GL_2026-10-03.m
 - **`voyageurGain`** (« +1 » immédiat) : `{ proche, loin }` ajouté, pour un joueur et module allumé, aux réponses de `POST /api/gl/learning/{species,glossary,tutorials,mark}` au **premier** acquis d'une ressource comptée (+1 au regard du loin si un feuillet est révélé au passage), et de `POST /api/gl/qcm/questions/:code/answer`, `POST /api/gl/lore/qcm/questions/:code/answer`, `POST /api/gl/games/:id/qcm/answer` à la **première** bonne réponse du joueur à cette question. Le client (`apiGL`) émet l'événement `gl:voyageur-gain`.
 - `GET /api/gl/stats/class` (MJ) : chaque joueur porte `voyageur: { level, points, stage, affinity, proche, loin }` quand le module est allumé (calcul groupé, une requête par source).
 
+### Les marges du copiste (`/api/gl/copiste`)
+
+Les notes au crayon du copiste (`gl_lore_feuillets`, `type = 'copiste'`, liasses `copiste-p1` à
+`copiste-p4`, `copiste-juin`, `copiste-enveloppe`) reparaissent pour **la caravane** — la classe,
+jamais un élève seul : une note par page de Sélène tenue (`gl_game_chasse_pages.tenue_at`), dans
+l'ordre de l'arc ; le reste d'un monde et son enveloppe quand le prof ouvre l'enveloppe au camp ;
+les notes de juin quand il ouvre le double fond. C'est un calcul (`lib/glCopisteMarges.js`) :
+la lecture n'écrit rien, les notes ne donnent rien en jeu. Module `modules.lore_carnet_enabled`
+(sinon `404`). Sur chaque plateau, la partie de la classe retenue est la plus avancée (terminée
+d'abord ; puis double fond ou enveloppe ouverts ; puis le plus de pages tenues) ; une partie
+`draft` est ignorée.
+
+| Méthode | Route                    | Corps / query              | Réponse |
+| ------- | ------------------------ | -------------------------- | ------- |
+| GET     | `/api/gl/copiste/marges` | staff : `?gameId=` ou `?classId=` | Auth GL inscrit (`requireGlAuth`). **Élève** (`gl_player`) : sa classe, quoi que dise la requête. **Staff** (`gl_admin`) : la classe de la partie `gameId` (ce que fait la console ; `404` si la partie n'existe pas) ou la classe `classId` ; `400` sans l'un ni l'autre. **Tablette d'équipe, projection, invité de la vitrine** : `403` (`guestBlocked`). Réponse : `{ compteurs: { pagesSelene, notesAllumees, notesTotal }, liasses: [{ liasse, titre, notes: [{ code, titre, texte, allumee }] }], enveloppes: [{ code, plateau, dessin, titre, legende, texte, ouverte }] }`. `pagesSelene` : pages tenues par la caravane (la partie retenue de chaque monde) ; `notesTotal` : 41 (33 notes des mondes et 8 de juin ; les enveloppes ne comptent pas). Titres des liasses : « Le premier monde », « Le deuxième monde », « Le troisième monde », « Le quatrième monde », « Sous le double fond » ; `dessin` : `baobab`, `dune`, `feuille`, `flocon` ; la `legende` d'une enveloppe vient de `data/gl/copiste/notes.json`. **Pour un élève, le serveur n'envoie pas ce qui est éteint** : une note éteinte se réduit à `{ code, allumee: false }`, une enveloppe fermée à `{ code, plateau, ouverte: false }`, une liasse sans aucune note allumée a `titre: null`. Le staff reçoit tout (notes éteintes comprises, pour préparer la lecture) et, avec `gameId`, un bloc `partie: { gameId, classId, plateau, dessin, tenir, terminee, enveloppeOuverte, doubleFondOuvert, dernierMonde }` |
+
 ### Badges G&L (`/api/gl/rewards`)
 
 Badges individuels « Tenir à deux » (règles `docs/GL_TENIR_A_DEUX_REGLES.md` § 12) sur le
