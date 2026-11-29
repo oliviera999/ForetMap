@@ -156,6 +156,47 @@ router.get(
   }),
 );
 
+/** Types qui portent une trace de passage : la fiche d'espèce et la page du carnet. */
+const TRACE_TYPES = new Set(['species', 'feuillet']);
+
+/**
+ * GET /api/gl/learning/traces/:resourceType/:ref — traces de passage (décision du 24/11/2026 à
+ * 13 h 53) : combien d'élèves de la classe du lecteur ont déjà un accusé sur cette ressource,
+ * le lecteur non compté. Réponse `{ count }`, rien d'autre : jamais un prénom, un identifiant,
+ * une date ni un score. Aucune écriture. Staff ou élève sans classe : `{ count: 0 }`. Une page
+ * que l'élève ne peut pas lire : 404 (même garde que `resourceExists`).
+ */
+router.get(
+  '/traces/:resourceType/:ref',
+  requireGlAuth,
+  asyncHandler(async (req, res) => {
+    const resourceType = String(req.params.resourceType || '').trim();
+    const ref = normalizeResourceRef(req.params.ref);
+    if (!TRACE_TYPES.has(resourceType) || !ref) {
+      return res.status(400).json({ error: 'Type de ressource sans trace' });
+    }
+    if (!(await resourceExists(db, resourceType, ref, { glAuth: req.glAuth }))) {
+      return res.status(404).json({ error: 'Ressource introuvable' });
+    }
+    if (req.glAuth?.userType !== 'gl_player') return res.json({ count: 0 });
+    const readerId = Number(req.glAuth.userId);
+    const me = await queryOne('SELECT class_id FROM gl_players WHERE id = ? LIMIT 1', [readerId]);
+    const classId = Number(me?.class_id);
+    if (!Number.isFinite(classId) || classId <= 0) return res.json({ count: 0 });
+    const row = await queryOne(
+      `SELECT COUNT(DISTINCT a.reader_user_id) AS cnt
+         FROM gl_learning_acknowledgements a
+         JOIN gl_players p ON p.id = CAST(a.reader_user_id AS UNSIGNED)
+        WHERE a.reader_user_type = 'gl_player'
+          AND a.target_type = ? AND a.target_code = ?
+          AND p.class_id = ? AND p.id <> ?`,
+      [resourceType, ref, classId, readerId],
+    );
+    const count = Number(row?.cnt);
+    return res.json({ count: Number.isFinite(count) && count > 0 ? Math.trunc(count) : 0 });
+  }),
+);
+
 /** GET /api/gl/learning/me — progression du lecteur connecté. */
 router.get('/me', requireGlAuth, async (req, res) => {
   const reader = buildReaderKey(req.glAuth);

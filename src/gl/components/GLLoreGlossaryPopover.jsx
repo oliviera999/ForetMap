@@ -23,6 +23,8 @@ export function GLLoreGlossaryPopover({
   loreCode = null,
   onClose,
   onOpenFullGlossary,
+  // Notes d'auteur (« Rôle récit », « Correspondance réelle ») : au prof seulement (QV5).
+  isStaff = false,
 }) {
   const titleId = useId();
   const [term, setTerm] = useState(null);
@@ -113,12 +115,12 @@ export function GLLoreGlossaryPopover({
               <p className="gl-lore-glossary-popover__short">{term.definition_courte}</p>
             ) : null}
             {term.definition_complete ? <p>{term.definition_complete}</p> : null}
-            {term.role_recit ? (
+            {isStaff && term.role_recit ? (
               <p>
                 <strong>Rôle récit :</strong> {term.role_recit}
               </p>
             ) : null}
-            {term.correspondance_reelle ? (
+            {isStaff && term.correspondance_reelle ? (
               <p>
                 <strong>Correspondance réelle :</strong> {term.correspondance_reelle}
               </p>

@@ -14,9 +14,17 @@ describe('GLSpeciesCatalog', () => {
     vi.mocked(apiGL).mockReset();
   });
 
-  test('affiche un hint si aucun biome catalogue', () => {
-    render(<GLSpeciesCatalog biomes={[]} />);
+  test('sans biome : le staff lit le message d’administration', () => {
+    render(<GLSpeciesCatalog biomes={[]} isStaff />);
     expect(screen.getByText(/Aucun biome du catalogue/i)).toBeInTheDocument();
+    expect(screen.getByText(/Un MJ peut en choisir/i)).toBeInTheDocument();
+  });
+
+  test('sans biome : un élève ou un invité lit « Les espèces de ce monde arrivent bientôt. »', () => {
+    render(<GLSpeciesCatalog biomes={[]} />);
+    expect(screen.getByText('Les espèces de ce monde arrivent bientôt.')).toBeInTheDocument();
+    expect(screen.queryByText(/Un MJ peut en choisir/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Aucun biome du catalogue/i)).not.toBeInTheDocument();
   });
 
   test('affiche les espèces groupées par type en tuiles compactes', async () => {

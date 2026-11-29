@@ -175,6 +175,8 @@ export function GLSpeciesCatalog({
   onOpenGlossaryTerm,
   glossaryLinkItems = [],
   learningProgress,
+  // Le message d'administration (« Un MJ peut en choisir… ») n'est montré qu'au staff (I8).
+  isStaff = false,
 }) {
   const normalizedBiomes = useMemo(
     () =>
@@ -197,6 +199,7 @@ export function GLSpeciesCatalog({
   }, [normalizedBiomes]);
 
   if (normalizedBiomes.length === 0) {
+    if (!isStaff) return <p className="gl-hint">Les espèces de ce monde arrivent bientôt.</p>;
     return (
       <p className="gl-hint">
         Aucun biome du catalogue n’est lié à ce chapitre. Un MJ peut en choisir dans{' '}

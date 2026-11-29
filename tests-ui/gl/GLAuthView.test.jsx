@@ -34,6 +34,25 @@ describe('GLAuthView', () => {
     expect(logo.getAttribute('decoding')).toBe('async');
   });
 
+  // Chantier G&L « décisions », contenu-5.4 (I8) : l'image d'accueil de la marque est montée
+  // par `GLBrandHub`, au-dessus de la carte de connexion — une seule fois.
+  test('l’image d’accueil de la marque apparaît une seule fois', async () => {
+    const heroUrl = '/uploads/gl_brand/optim/hero-abc-w1600.webp';
+    apiGlMock.mockResolvedValueOnce({
+      title: 'G&L',
+      subtitle: '',
+      allowGoogleStaff: false,
+      brand: { slots: { hero: { imageUrl: heroUrl } } },
+    });
+    const { container } = render(<GLAuthView onLogin={() => {}} />);
+    await waitFor(() => {
+      expect(container.querySelectorAll('.gl-brand-hub__hero')).toHaveLength(1);
+    });
+    const html = container.innerHTML;
+    expect(html.split('hero-abc-w1600.webp').length - 1).toBe(1);
+    expect(container.querySelector(`img[src="${heroUrl}"]`)).toBeNull();
+  });
+
   test('soumet le formulaire et appelle onLogin', async () => {
     apiGlMock
       .mockResolvedValueOnce({ title: 'G&L', subtitle: '', allowGoogleStaff: false })
