@@ -9,6 +9,19 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Modifié — G&L : kit du chantier « décisions », second amendement du 29/11
+
+- **Documentation seulement** (`docs/prompts/gl-decisions/`) : aucun code, aucune migration.
+- **Prod par le connecteur** (`DEC-102`) : la session orchestratrice lit la prod et finit elle-même le déploiement
+  de chaque vague (migrations en attente, catalogue en écart, réglages nommés par un lot), dans un cadre écrit
+  (`ORCHESTRATION.md`, section 7 bis) ; un lot n'écrit jamais en prod.
+- **Contrôles GitHub rouges** (`DEC-103`) : ils n'arrêtent pas une fusion ; sans `release.yml`, la session le
+  signale au lieu de continuer comme si la vague était déployée.
+- **Erreurs** (`DEC-104`) : plus de repli automatique ; la session lit ses options, puis pose une question groupée
+  (`ORCHESTRATION.md`, section 10).
+- **Fiche `moteur-3` recalée sur l'éditeur des sorts** (PR #775) : le plafond de Progression vit dans l'effet du sort
+  (`max_cases`), plus dans un réglage.
+
 ### Ajouté — régler les sorts du grimoire « Tenir à deux » depuis l'interface (G&L)
 
 - Contenus → Sortilèges ouvre un formulaire dédié pour les sorts du grimoire v2, que l'éditeur

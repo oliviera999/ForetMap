@@ -7,7 +7,8 @@
   (note) 3 étapes dans la fiche pour 1 au plan : étapes redécoupées
 
 == moteur-3
-  taille 38.8 Ko
+  taille 40.0 Ko
+  [TAILLE] 40.0 Ko > 40 Ko
 
 == moteur-4
   taille 28.1 Ko
@@ -80,4 +81,4 @@
 == Fichiers « À toi » de deux lots sans dépendance entre eux
   aucune
 
-== BILAN : CHEMIN=1, ILLISIBLE=2
+== BILAN : CHEMIN=1, ILLISIBLE=2, TAILLE=1

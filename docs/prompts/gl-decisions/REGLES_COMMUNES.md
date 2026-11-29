@@ -46,8 +46,13 @@ demandent, **rien d'autre**. Une idée d'amélioration hors de ta fiche va dans 
 
 **Technique**
 
-- Jamais le banc sur la prod (`tools/gl-sim/garde.js`). Aucune écriture en prod : ni connecteur, ni SQL, ni réglage, ni
-  synchronisation de catalogue.
+- Jamais le banc sur la prod (`tools/gl-sim/garde.js`). **Un lot n'écrit jamais en prod** : ni connecteur, ni SQL, ni
+  réglage, ni synchronisation de catalogue (l'orchestratrice, elle, finit le déploiement par le connecteur :
+  `ORCHESTRATION.md`, section 7 bis). Un réglage ou une donnée à poser en prod après ton lot : écris-le dans ton
+  rapport sous le titre « À poser en prod » (clé ou table, valeur, raison). Les contrôles GitHub seront rouges
+  (quota dépassé) : ils ne comptent pas, seul ton banc compte. Devant une erreur que ta fiche ne tranche pas, ne
+  cherche pas de contournement : rends `bloquée`, avec le message exact et les issues que tu vois ; c'est
+  l'orchestratrice qui demandera à Oliv.
 - Bourses privées vis-à-vis des autres équipes et de la projection, visibles sur l'écran de sa propre équipe.
 - Les droits viennent du serveur (`glTenirPermissionsCore`) : l'écran cache un geste fermé (absent, pas grisé), il
   n'en ouvre jamais. Aucun état d'attente sans sortie automatique.

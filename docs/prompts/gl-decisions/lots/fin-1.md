@@ -40,14 +40,14 @@ Mots d'Oliv qui figurent dans les textes : décision 37 du prompt, « Je suis to
 renommer le module de l'app qui s'appelle le seuil. Cela est source de confusion et contredit le passage d'un plateau à
 un autre », puis « Je valide ».
 
-**b. Le registre.** `docs/prompts/gl-decisions/DECISIONS.md` porte les 101 décisions du chantier, `DEC-001` à
-`DEC-101` : numéro d'origine et source, date, texte, mots d'Oliv, provenance, lot et étape, statut. C'est ta liste de
+**b. Le registre.** `docs/prompts/gl-decisions/DECISIONS.md` porte les 104 décisions du chantier, `DEC-001` à
+`DEC-104` : numéro d'origine et source, date, texte, mots d'Oliv, provenance, lot et étape, statut. C'est ta liste de
 contrôle : **tu ne le modifies pas**, tu n'en recopies pas le texte. Cite une décision par son identifiant et son
 numéro d'origine, toujours avec sa source (il y a deux « 34 » et deux « 37 »). Il fait 120 Ko : lis ses colonnes
 utiles par un petit script plutôt qu'en entier. Séries : 1 à 27, 34 et 37 du prompt ; H1 à H5 et B1 ; QV1 à QV5 de
 l'addendum 1 ; I1 à I10 de l'addendum 2 ; 28 à 33 et 42 de l'addendum 3 ; 34 à 41 de l'addendum 4 ; des décisions
 sans numéro (mascottes, vérité des cases et vent, réglages du Marché et du chapardeur, écritures en prod,
-orchestration) ; l'après-midi du 24/11 (`DEC-084` à `DEC-098`) ; le 29/11 (`DEC-099` à `DEC-101`).
+orchestration) ; l'après-midi du 24/11 (`DEC-084` à `DEC-098`) ; le 29/11 (`DEC-099` à `DEC-104`).
 
 **c. Décisions du 24/11 après-midi et du 29/11 dont ce lot écrit la ligne au § 0** (toutes d'Oliv ; absentes des anciens textes).
 
