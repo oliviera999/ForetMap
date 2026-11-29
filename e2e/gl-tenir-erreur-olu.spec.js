@@ -132,9 +132,10 @@ test.describe('GL — l’erreur du jour d’Olu, visible des élèves', () => {
     // La ligne « première fois » de la marche 2 passe d'abord ; la phrase suit.
     await expect(async () => {
       if (!(await bulle.isVisible())) await page.reload();
-      await expect(bulle).toContainText(erreur.texte, { timeout: 15_000 });
-    }).toPass({ timeout: 60_000 });
-    await expect(bulle).toHaveAttribute('data-moment', 'erreur');
+      // Les lignes « première fois » passent d'abord (9 s chacune) ; la phrase suit.
+      await expect(bulle).toHaveAttribute('data-moment', 'erreur', { timeout: 30_000 });
+      await expect(bulle).toContainText(erreur.texte, { timeout: 1_000 });
+    }).toPass({ timeout: 90_000 });
     await expect(equipe).not.toContainText(correction);
     await expect(equipe).not.toContainText(INTERDITS);
     const m = await mesuresTablette(page);
