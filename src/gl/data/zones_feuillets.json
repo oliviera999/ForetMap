@@ -48,7 +48,7 @@
    "declenchement": "traversee_unique",
    "cout_gemme": 1,
    "gain_coeur": 1,
-   "popover": "Selene regarde la savane. Elle comprend que la nature n'est jamais deux fois la même. Elle change sans arrêt, et c'est normal."
+   "popover": "Sélène regarde la savane. Elle comprend que la nature n'est jamais deux fois la même. Elle change sans arrêt, et c'est normal."
   },
   {
    "zone_id": "zf-p1-02",
@@ -97,7 +97,7 @@
    "declenchement": "traversee_unique",
    "cout_gemme": 1,
    "gain_coeur": 1,
-   "popover": "Un corbeau suit Selene depuis trois jours. Elle ne lui a pas donné de nom, mais elle lui parle."
+   "popover": "Un corbeau suit Sélène depuis trois jours. Elle ne lui a pas donné de nom, mais elle lui parle."
   },
   {
    "zone_id": "zf-p1-03",
@@ -146,7 +146,7 @@
    "declenchement": "traversee_unique",
    "cout_gemme": 1,
    "gain_coeur": 1,
-   "popover": "Selene cherchait un coupable, un monstre. Elle comprend que le Souffle n'est pas méchant. Le vrai problème, c'est qu'il va trop vite pour qu'on puisse réparer."
+   "popover": "Sélène cherchait un coupable, un monstre. Elle comprend que le Souffle n'est pas méchant. Le vrai problème, c'est qu'il va trop vite pour qu'on puisse réparer."
   },
   {
    "zone_id": "zf-p1-04",
@@ -244,7 +244,7 @@
    "declenchement": "traversee_unique",
    "cout_gemme": 1,
    "gain_coeur": 1,
-   "popover": "Selene voit la plaine perdre ses couleurs. Tout devient gris. C'est le premier signe que le milieu va mal."
+   "popover": "Sélène voit la plaine perdre ses couleurs. Tout devient gris. C'est le premier signe que le milieu va mal."
   },
   {
    "zone_id": "zf-p2-06",
@@ -293,7 +293,7 @@
    "declenchement": "traversee_unique",
    "cout_gemme": 1,
    "gain_coeur": 1,
-   "popover": "Un homme dit que la Nature est parfaite et que les humains sont sales. Selene n'est pas d'accord. Elle protège ce monde parce qu'elle l'aime, c'est tout."
+   "popover": "Un homme dit que la Nature est parfaite et que les humains sont sales. Sélène n'est pas d'accord. Elle protège ce monde parce qu'elle l'aime, c'est tout."
   },
   {
    "zone_id": "zf-p2-07",
@@ -342,7 +342,7 @@
    "declenchement": "traversee_unique",
    "cout_gemme": 1,
    "gain_coeur": 1,
-   "popover": "Selene remarque une chose étrange : quand elle nomme bien un animal, la page ne s'efface pas. Nommer, c'est garder."
+   "popover": "Sélène remarque une chose étrange : quand elle nomme bien un animal, la page ne s'efface pas. Nommer, c'est garder."
   },
   {
    "zone_id": "zf-p3-08",
@@ -391,7 +391,7 @@
    "declenchement": "traversee_unique",
    "cout_gemme": 1,
    "gain_coeur": 1,
-   "popover": "Un matin, Selene n'entend plus aucun oiseau. Les animaux ont disparu peu à peu, et personne ne l'a remarqué. C'est le Silence."
+   "popover": "Un matin, Sélène n'entend plus aucun oiseau. Les animaux ont disparu peu à peu, et personne ne l'a remarqué. C'est le Silence."
   },
   {
    "zone_id": "zf-p3-09",
@@ -489,7 +489,7 @@
    "declenchement": "traversee_unique",
    "cout_gemme": 1,
    "gain_coeur": 1,
-   "popover": "Selene répare mal, mais elle sait bien observer. Pour soigner la nature, il faut les deux : voir le problème, puis le réparer."
+   "popover": "Sélène répare mal, mais elle sait bien observer. Pour soigner la nature, il faut les deux : voir le problème, puis le réparer."
   },
   {
    "zone_id": "zf-p3-11",
@@ -636,7 +636,7 @@
    "declenchement": "traversee_unique",
    "cout_gemme": 1,
    "gain_coeur": 1,
-   "popover": "Selene est tentée de se croire en dehors de la nature. Mais non : elle en fait partie, comme tout le monde. Donc elle peut aussi aider à réparer."
+   "popover": "Sélène est tentée de se croire en dehors de la nature. Mais non : elle en fait partie, comme tout le monde. Donc elle peut aussi aider à réparer."
   },
   {
    "zone_id": "zf-p4-03",
@@ -685,7 +685,7 @@
    "declenchement": "traversee_unique",
    "cout_gemme": 1,
    "gain_coeur": 1,
-   "popover": "Selene s'aperçoit qu'elle oublie. Elle trouve un mot écrit de sa main dont elle ne se souvient pas. Alors elle écrit pour ne pas tout perdre."
+   "popover": "Sélène s'aperçoit qu'elle oublie. Elle trouve un mot écrit de sa main dont elle ne se souvient pas. Alors elle écrit pour ne pas tout perdre."
   },
   {
    "zone_id": "zf-p4-04",
@@ -734,7 +734,7 @@
    "declenchement": "traversee_unique",
    "cout_gemme": 1,
    "gain_coeur": 1,
-   "popover": "Deux voix disent à Selene d'abandonner. Elle répond : on a déjà réparé un trou dans le ciel en arrêtant le poison. Donc rien n'est joué."
+   "popover": "Deux voix disent à Sélène d'abandonner. Elle répond : on a déjà réparé un trou dans le ciel en arrêtant le poison. Donc rien n'est joué."
   },
   {
    "zone_id": "zf-p4-05",
@@ -832,7 +832,7 @@
    "declenchement": "traversee_unique",
    "cout_gemme": 1,
    "gain_coeur": 0,
-   "popover": "Selene écrit contre l'oubli. Le pire n'est pas qu'un animal disparaisse : c'est qu'on oublie même qu'il a existé."
+   "popover": "Sélène écrit contre l'oubli. Le pire n'est pas qu'un animal disparaisse : c'est qu'on oublie même qu'il a existé."
   },
   {
    "zone_id": "zf-p4-07",
@@ -881,7 +881,7 @@
    "declenchement": "traversee_unique",
    "cout_gemme": 0,
    "gain_coeur": 0,
-   "popover": "Selene voit de la cendre sur la neige et entend un grondement venu du sud, de chez elle. Elle se demande si le Souffle ne vient pas des humains."
+   "popover": "Sélène se pose une question qu'elle n'ose pas écrire."
   },
   {
    "zone_id": "zf-p4-08",
@@ -979,7 +979,7 @@
    "declenchement": "traversee_unique",
    "cout_gemme": 1,
    "gain_coeur": 1,
-   "popover": "Selene comprend qu'on ne finit jamais ce carnet. On le donne à la personne suivante, qui continue."
+   "popover": "Sélène comprend qu'on ne finit jamais ce carnet. On le donne à la personne suivante, qui continue."
   },
   {
    "zone_id": "zf-p4-10",
@@ -1028,7 +1028,7 @@
    "declenchement": "traversee_unique",
    "cout_gemme": 1,
    "gain_coeur": 1,
-   "popover": "Selene s'adresse à toi : prends le crayon, observe mieux qu'elle, répare ce qu'elle n'a pas pu, puis passe le relais."
+   "popover": "Sélène s'adresse à toi : prends le crayon, observe mieux qu'elle, répare ce qu'elle n'a pas pu, puis passe le relais."
   }
  ]
 }

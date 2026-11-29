@@ -796,6 +796,902 @@ UPDATE gl_lore_feuillets
  WHERE feuillet_code = 'sc-landes-course'
    AND LOCATE('il a lâché un « krâ » bien gras — moqueur, j''en suis sûre.', texte) > 0;
 
+-- [5] Carnet de Sélène : les 60 remplacements du fichier des corrections, dans son ordre
+-- (l'ordre compte pour ep-VI-04). Jamais de LIKE : les textes portent des apostrophes et des « ; ».
+-- ep-IV-03 (texte) : renversement : aucune direction pour le Souffle
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'Il y a une chose qui avance. Elle monte du sud, et elle ne s''arrête jamais.', 'Il y a une chose qui avance, et elle ne s''arrête jamais.')
+ WHERE feuillet_code = 'ep-IV-03'
+   AND LOCATE('Il y a une chose qui avance. Elle monte du sud, et elle ne s''arrête jamais.', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'Il y a une chose qui avance. Elle monte du sud, et elle ne s''arrête jamais.', ''))) = CHAR_LENGTH('Il y a une chose qui avance. Elle monte du sud, et elle ne s''arrête jamais.');
+
+-- ep-IV-03 (texte) : noms des quatre visages au plateau 1, avant leur plateau
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'D''abord les couleurs s''en vont — la Grise. Puis les chants se taisent — le Silence. Puis tout se défait, fil après fil — le Détricotage. Et enfin il ne reste que le blanc — l''Effacement.', 'D''abord les couleurs s''en vont. Puis les chants se taisent. Puis tout se défait, fil après fil. Et enfin il ne reste que le blanc.')
+ WHERE feuillet_code = 'ep-IV-03'
+   AND LOCATE('D''abord les couleurs s''en vont — la Grise. Puis les chants se taisent — le Silence. Puis tout se défait, fil après fil — le Détricotage. Et enfin il ne reste que le blanc — l''Effacement.', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'D''abord les couleurs s''en vont — la Grise. Puis les chants se taisent — le Silence. Puis tout se défait, fil après fil — le Détricotage. Et enfin il ne reste que le blanc — l''Effacement.', ''))) = CHAR_LENGTH('D''abord les couleurs s''en vont — la Grise. Puis les chants se taisent — le Silence. Puis tout se défait, fil après fil — le Détricotage. Et enfin il ne reste que le blanc — l''Effacement.');
+
+-- ep-IV-03 (texte) : renversement : la cause située derrière, au sud
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'Quelque chose le pousse, par-derrière, depuis le sud. Je ne sais pas encore quoi.', 'Quelque chose le fait avancer. Je ne sais pas encore quoi.')
+ WHERE feuillet_code = 'ep-IV-03'
+   AND LOCATE('Quelque chose le pousse, par-derrière, depuis le sud. Je ne sais pas encore quoi.', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'Quelque chose le pousse, par-derrière, depuis le sud. Je ne sais pas encore quoi.', ''))) = CHAR_LENGTH('Quelque chose le pousse, par-derrière, depuis le sud. Je ne sais pas encore quoi.');
+
+-- ep-IV-03 (texte_accessible) : Souffle agent (« force qui efface »)
+UPDATE gl_lore_feuillets
+   SET texte_accessible = REPLACE(texte_accessible, 'Le Souffle est une force qui avance et efface le monde derrière elle.', 'Le Souffle avance sans s''arrêter, et derrière lui le monde pâlit et s''efface.')
+ WHERE feuillet_code = 'ep-IV-03'
+   AND LOCATE('Le Souffle est une force qui avance et efface le monde derrière elle.', texte_accessible) > 0
+   AND (CHAR_LENGTH(texte_accessible) - CHAR_LENGTH(REPLACE(texte_accessible, 'Le Souffle est une force qui avance et efface le monde derrière elle.', ''))) = CHAR_LENGTH('Le Souffle est une force qui avance et efface le monde derrière elle.');
+
+-- ep-IV-07 (texte) : « monstre »
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'la réponse est au bout, le monstre m''attend au pôle, j''y arriverai', 'la réponse est au bout, elle m''attend au pôle, j''y arriverai')
+ WHERE feuillet_code = 'ep-IV-07'
+   AND LOCATE('la réponse est au bout, le monstre m''attend au pôle, j''y arriverai', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'la réponse est au bout, le monstre m''attend au pôle, j''y arriverai', ''))) = CHAR_LENGTH('la réponse est au bout, le monstre m''attend au pôle, j''y arriverai');
+
+-- ep-IV-07 (texte) : Souffle agent (« a tout pris »)
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'le seul endroit où le Souffle a déjà tout pris ?', 'le seul endroit où tout s''est déjà effacé ?')
+ WHERE feuillet_code = 'ep-IV-07'
+   AND LOCATE('le seul endroit où le Souffle a déjà tout pris ?', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'le seul endroit où le Souffle a déjà tout pris ?', ''))) = CHAR_LENGTH('le seul endroit où le Souffle a déjà tout pris ?');
+
+-- ep-IV-07 (texte) : renversement : « se retourner »
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'Regarde aussi, de temps en temps, derrière toi.)*', 'Regarde aussi, de temps en temps, autour de toi.)*')
+ WHERE feuillet_code = 'ep-IV-07'
+   AND LOCATE('Regarde aussi, de temps en temps, derrière toi.)*', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'Regarde aussi, de temps en temps, derrière toi.)*', ''))) = CHAR_LENGTH('Regarde aussi, de temps en temps, derrière toi.)*');
+
+-- ep-IV-07 (texte_accessible) : renversement : « se retourner » (tiers secret)
+UPDATE gl_lore_feuillets
+   SET texte_accessible = REPLACE(texte_accessible, 'Selene avoue sa peur : elle fuit toujours vers le nord. Mais elle se demande si ce n''est pas une erreur, et s''il ne faudrait pas, un jour, se retourner.', 'Sélène avoue sa peur : elle court toujours vers le nord. Et si elle se trompait ? Elle te conseille de regarder aussi autour de toi.')
+ WHERE feuillet_code = 'ep-IV-07'
+   AND LOCATE('Selene avoue sa peur : elle fuit toujours vers le nord. Mais elle se demande si ce n''est pas une erreur, et s''il ne faudrait pas, un jour, se retourner.', texte_accessible) > 0
+   AND (CHAR_LENGTH(texte_accessible) - CHAR_LENGTH(REPLACE(texte_accessible, 'Selene avoue sa peur : elle fuit toujours vers le nord. Mais elle se demande si ce n''est pas une erreur, et s''il ne faudrait pas, un jour, se retourner.', ''))) = CHAR_LENGTH('Selene avoue sa peur : elle fuit toujours vers le nord. Mais elle se demande si ce n''est pas une erreur, et s''il ne faudrait pas, un jour, se retourner.');
+
+-- ep-I-12 (texte) : non-dit (« le Souffle, c'est nous ») presque écrit
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'Un fil d''ici. Un fil des nôtres.', 'Un fil d''ici.')
+ WHERE feuillet_code = 'ep-I-12'
+   AND LOCATE('Un fil d''ici. Un fil des nôtres.', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'Un fil d''ici. Un fil des nôtres.', ''))) = CHAR_LENGTH('Un fil d''ici. Un fil des nôtres.');
+
+-- rep-II-04 (texte) : « monstre »
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'Un monstre que je pourrais montrer du doigt', 'Un coupable que je pourrais montrer du doigt')
+ WHERE feuillet_code = 'rep-II-04'
+   AND LOCATE('Un monstre que je pourrais montrer du doigt', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'Un monstre que je pourrais montrer du doigt', ''))) = CHAR_LENGTH('Un monstre que je pourrais montrer du doigt');
+
+-- rep-II-04 (texte) : chute sans bataille dite comme une certitude
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'J''ai peur qu''il n''y ait rien. Je crois que c''est justement ça que je trouverai : rien. Et que ce rien sera la vraie réponse.)*', 'J''ai peur qu''il n''y ait rien.)*')
+ WHERE feuillet_code = 'rep-II-04'
+   AND LOCATE('J''ai peur qu''il n''y ait rien. Je crois que c''est justement ça que je trouverai : rien. Et que ce rien sera la vraie réponse.)*', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'J''ai peur qu''il n''y ait rien. Je crois que c''est justement ça que je trouverai : rien. Et que ce rien sera la vraie réponse.)*', ''))) = CHAR_LENGTH('J''ai peur qu''il n''y ait rien. Je crois que c''est justement ça que je trouverai : rien. Et que ce rien sera la vraie réponse.)*');
+
+-- ep-seuil-2 (texte) : visage du plateau 3 nommé au plateau 2
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'des matins où aucun oiseau ne chante. Le Silence. Je croyais', 'des matins où aucun oiseau ne chante. Je croyais')
+ WHERE feuillet_code = 'ep-seuil-2'
+   AND LOCATE('des matins où aucun oiseau ne chante. Le Silence. Je croyais', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'des matins où aucun oiseau ne chante. Le Silence. Je croyais', ''))) = CHAR_LENGTH('des matins où aucun oiseau ne chante. Le Silence. Je croyais');
+
+-- ep-seuil-3 (texte) : visage du plateau 4 nommé au plateau 3
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'on entend les autres se tendre. Le Détricotage. Je ne sais pas encore ce que ce mot veut dire.', 'on entend les autres se tendre. Je ne sais pas encore ce que ça veut dire.')
+ WHERE feuillet_code = 'ep-seuil-3'
+   AND LOCATE('on entend les autres se tendre. Le Détricotage. Je ne sais pas encore ce que ce mot veut dire.', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'on entend les autres se tendre. Le Détricotage. Je ne sais pas encore ce que ce mot veut dire.', ''))) = CHAR_LENGTH('on entend les autres se tendre. Le Détricotage. Je ne sais pas encore ce que ce mot veut dire.');
+
+-- ep-IV-04 (texte) : économie v3 : nommer ne paie pas
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'Chaque nom tenu retient une page contre le Souffle, et vous laisse une gemme dans la main.', 'Chaque nom tenu retient une page contre le Souffle.')
+ WHERE feuillet_code = 'ep-IV-04'
+   AND LOCATE('Chaque nom tenu retient une page contre le Souffle, et vous laisse une gemme dans la main.', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'Chaque nom tenu retient une page contre le Souffle, et vous laisse une gemme dans la main.', ''))) = CHAR_LENGTH('Chaque nom tenu retient une page contre le Souffle, et vous laisse une gemme dans la main.');
+
+-- ep-IV-04 (texte) : économie v3 : la gemme vient de la page tenue
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'un feuillet lu est un feuillet sauvé ; un feuillet ignoré', 'un feuillet lu est un feuillet sauvé, et il vous laisse une gemme dans la main ; un feuillet ignoré')
+ WHERE feuillet_code = 'ep-IV-04'
+   AND LOCATE('un feuillet lu est un feuillet sauvé ; un feuillet ignoré', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'un feuillet lu est un feuillet sauvé ; un feuillet ignoré', ''))) = CHAR_LENGTH('un feuillet lu est un feuillet sauvé ; un feuillet ignoré');
+
+-- ep-IV-04 (texte) : économie v3 : plus de soin (cœurs)
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'pour avancer, pour vous soigner, pour vous entraider', 'pour avancer, pour vous abriter, pour vous entraider')
+ WHERE feuillet_code = 'ep-IV-04'
+   AND LOCATE('pour avancer, pour vous soigner, pour vous entraider', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'pour avancer, pour vous soigner, pour vous entraider', ''))) = CHAR_LENGTH('pour avancer, pour vous soigner, pour vous entraider');
+
+-- ep-IV-05 (texte) : économie v3 : les deux peuples ont des gemmes
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, ' Elles récoltent les gemmes.', '')
+ WHERE feuillet_code = 'ep-IV-05'
+   AND LOCATE(' Elles récoltent les gemmes.', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, ' Elles récoltent les gemmes.', ''))) = CHAR_LENGTH(' Elles récoltent les gemmes.');
+
+-- ep-IV-05 (texte) : économie v3 : plus de cœurs
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, ' Ils gardent les cœurs.', '')
+ WHERE feuillet_code = 'ep-IV-05'
+   AND LOCATE(' Ils gardent les cœurs.', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, ' Ils gardent les cœurs.', ''))) = CHAR_LENGTH(' Ils gardent les cœurs.');
+
+-- ep-IV-05 (texte) : parité
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'Ne t''attache pas à une seule forme : un bon gardien, au bout du voyage, aura été les deux.', 'Ne t''attache pas à une seule forme : au bout du voyage, une bonne gardienne ou un bon gardien aura été les deux.')
+ WHERE feuillet_code = 'ep-IV-05'
+   AND LOCATE('Ne t''attache pas à une seule forme : un bon gardien, au bout du voyage, aura été les deux.', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'Ne t''attache pas à une seule forme : un bon gardien, au bout du voyage, aura été les deux.', ''))) = CHAR_LENGTH('Ne t''attache pas à une seule forme : un bon gardien, au bout du voyage, aura été les deux.');
+
+-- ep-IV-05 (texte_accessible) : économie v3 : plus de cœurs
+UPDATE gl_lore_feuillets
+   SET texte_accessible = REPLACE(texte_accessible, 'tu deviens une Licorne (qui voit et nomme, avec des gemmes) ou un Gnome (qui répare et soigne, avec des cœurs).', 'tu deviens une Licorne (qui voit et nomme) ou un Gnome (qui répare et soigne).')
+ WHERE feuillet_code = 'ep-IV-05'
+   AND LOCATE('tu deviens une Licorne (qui voit et nomme, avec des gemmes) ou un Gnome (qui répare et soigne, avec des cœurs).', texte_accessible) > 0
+   AND (CHAR_LENGTH(texte_accessible) - CHAR_LENGTH(REPLACE(texte_accessible, 'tu deviens une Licorne (qui voit et nomme, avec des gemmes) ou un Gnome (qui répare et soigne, avec des cœurs).', ''))) = CHAR_LENGTH('tu deviens une Licorne (qui voit et nomme, avec des gemmes) ou un Gnome (qui répare et soigne, avec des cœurs).');
+
+-- ep-IV-06 (texte) : économie v3 : une monnaie ; le savoir ne paie pas
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'Deux choses se tiennent dans ta main. Les **gemmes** : ce que voir et comprendre laissent derrière, comme le sucre au fond d''une tasse — tu en gagnes chaque fois que tu sais pour de vrai. Et les **cœurs** : ta vie, ta force, ce que tu dépenses à marcher et ce qu''on te reprend quand tu tombes.', 'Une seule chose se tient dans ta main : les **gemmes**. On ne les gagne pas en sachant : savoir sert à marcher, pas à s''enrichir. Une gemme vient quand une page tient grâce à toi, ou quand quelqu''un te la passe.')
+ WHERE feuillet_code = 'ep-IV-06'
+   AND LOCATE('Deux choses se tiennent dans ta main. Les **gemmes** : ce que voir et comprendre laissent derrière, comme le sucre au fond d''une tasse — tu en gagnes chaque fois que tu sais pour de vrai. Et les **cœurs** : ta vie, ta force, ce que tu dépenses à marcher et ce qu''on te reprend quand tu tombes.', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'Deux choses se tiennent dans ta main. Les **gemmes** : ce que voir et comprendre laissent derrière, comme le sucre au fond d''une tasse — tu en gagnes chaque fois que tu sais pour de vrai. Et les **cœurs** : ta vie, ta force, ce que tu dépenses à marcher et ce qu''on te reprend quand tu tombes.', ''))) = CHAR_LENGTH('Deux choses se tiennent dans ta main. Les **gemmes** : ce que voir et comprendre laissent derrière, comme le sucre au fond d''une tasse — tu en gagnes chaque fois que tu sais pour de vrai. Et les **cœurs** : ta vie, ta force, ce que tu dépenses à marcher et ce qu''on te reprend quand tu tombes.');
+
+-- ep-IV-06 (texte) : économie v3 : les sorts du grimoire (Progression, Lanterne, Abri, Relais)
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'avancer plus vite, voir la route devant, se soigner, ramener un compagnon tombé.', 'avancer plus vite, éclairer un coin caché, abriter les autres, ramener près de soi ceux qui sont restés en arrière.')
+ WHERE feuillet_code = 'ep-IV-06'
+   AND LOCATE('avancer plus vite, voir la route devant, se soigner, ramener un compagnon tombé.', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'avancer plus vite, voir la route devant, se soigner, ramener un compagnon tombé.', ''))) = CHAR_LENGTH('avancer plus vite, voir la route devant, se soigner, ramener un compagnon tombé.');
+
+-- ep-IV-06 (texte) : le savoir ne paie pas
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'Le savoir a, pour de vrai, un poids qu''on peut dépenser.', 'Ce qu''on tient ensemble ici a, pour de vrai, un poids qu''on peut dépenser.')
+ WHERE feuillet_code = 'ep-IV-06'
+   AND LOCATE('Le savoir a, pour de vrai, un poids qu''on peut dépenser.', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'Le savoir a, pour de vrai, un poids qu''on peut dépenser.', ''))) = CHAR_LENGTH('Le savoir a, pour de vrai, un poids qu''on peut dépenser.');
+
+-- ep-IV-06 (texte) : économie v3 ; parité
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'soigner l''autre, lui passer une gemme, en léguer à celui qui viendra après vous.', 'abriter l''autre, lui passer une gemme, en garder pour qui viendra après vous.')
+ WHERE feuillet_code = 'ep-IV-06'
+   AND LOCATE('soigner l''autre, lui passer une gemme, en léguer à celui qui viendra après vous.', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'soigner l''autre, lui passer une gemme, en léguer à celui qui viendra après vous.', ''))) = CHAR_LENGTH('soigner l''autre, lui passer une gemme, en léguer à celui qui viendra après vous.');
+
+-- ep-IV-06 (texte_accessible) : le savoir ne paie pas
+UPDATE gl_lore_feuillets
+   SET texte_accessible = REPLACE(texte_accessible, 'Avec les gemmes (gagnées en sachant), tu achètes des pouvoirs.', 'Avec les gemmes, gagnées quand une page tient grâce à toi, tu achètes des pouvoirs.')
+ WHERE feuillet_code = 'ep-IV-06'
+   AND LOCATE('Avec les gemmes (gagnées en sachant), tu achètes des pouvoirs.', texte_accessible) > 0
+   AND (CHAR_LENGTH(texte_accessible) - CHAR_LENGTH(REPLACE(texte_accessible, 'Avec les gemmes (gagnées en sachant), tu achètes des pouvoirs.', ''))) = CHAR_LENGTH('Avec les gemmes (gagnées en sachant), tu achètes des pouvoirs.');
+
+-- sort-savane-01 (texte) : « savoir devenu pouvoir » (effet Matthieu)
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'Mais je l''ai compris ce jour-là — une gemme n''est pas un caillou magique. C''est du savoir devenu pouvoir, le sucre resté au fond de la tasse une fois qu''on a vraiment appris.', 'Mais je l''ai compris ce jour-là : le vrai pouvoir de la matriarche ne s''achète pas. C''est une mémoire, faite de chemins parcourus et transmis.')
+ WHERE feuillet_code = 'sort-savane-01'
+   AND LOCATE('Mais je l''ai compris ce jour-là — une gemme n''est pas un caillou magique. C''est du savoir devenu pouvoir, le sucre resté au fond de la tasse une fois qu''on a vraiment appris.', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'Mais je l''ai compris ce jour-là — une gemme n''est pas un caillou magique. C''est du savoir devenu pouvoir, le sucre resté au fond de la tasse une fois qu''on a vraiment appris.', ''))) = CHAR_LENGTH('Mais je l''ai compris ce jour-là — une gemme n''est pas un caillou magique. C''est du savoir devenu pouvoir, le sucre resté au fond de la tasse une fois qu''on a vraiment appris.');
+
+-- ep-V-05 (texte) : plus de cœurs
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'Elle n''avait plus de cœurs — elle tenait à peine debout.', 'Elle n''avait plus de forces — elle tenait à peine debout.')
+ WHERE feuillet_code = 'ep-V-05'
+   AND LOCATE('Elle n''avait plus de cœurs — elle tenait à peine debout.', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'Elle n''avait plus de cœurs — elle tenait à peine debout.', ''))) = CHAR_LENGTH('Elle n''avait plus de cœurs — elle tenait à peine debout.');
+
+-- ep-VIII-08 (texte) : plus de cœurs
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'qui n''avait plus de cœurs ni d''espoir', 'qui n''avait plus de forces ni d''espoir')
+ WHERE feuillet_code = 'ep-VIII-08'
+   AND LOCATE('qui n''avait plus de cœurs ni d''espoir', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'qui n''avait plus de cœurs ni d''espoir', ''))) = CHAR_LENGTH('qui n''avait plus de cœurs ni d''espoir');
+
+-- ep-VIII-08 (texte_accessible) : plus de cœurs
+UPDATE gl_lore_feuillets
+   SET texte_accessible = REPLACE(texte_accessible, 'qui n''avait plus de cœurs ni d''espoir', 'qui n''avait plus de forces ni d''espoir')
+ WHERE feuillet_code = 'ep-VIII-08'
+   AND LOCATE('qui n''avait plus de cœurs ni d''espoir', texte_accessible) > 0
+   AND (CHAR_LENGTH(texte_accessible) - CHAR_LENGTH(REPLACE(texte_accessible, 'qui n''avait plus de cœurs ni d''espoir', ''))) = CHAR_LENGTH('qui n''avait plus de cœurs ni d''espoir');
+
+-- ep-VI-04 (texte) : cri écrit avant juin
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'Lui : Krâ. *(ton vexé)*', 'Lui : *(un cri, vexé)*')
+ WHERE feuillet_code = 'ep-VI-04'
+   AND LOCATE('Lui : Krâ. *(ton vexé)*', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'Lui : Krâ. *(ton vexé)*', ''))) = CHAR_LENGTH('Lui : Krâ. *(ton vexé)*');
+
+-- ep-VI-04 (texte) : cri écrit avant juin
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'Lui : Krâ.', 'Lui : *(un cri)*')
+ WHERE feuillet_code = 'ep-VI-04'
+   AND LOCATE('Lui : Krâ.', texte) > 0;
+
+-- ep-VI-04 (texte) : cri écrit avant juin ; parité
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'Je précise, pour le lecteur sérieux : il n''a dit que « krâ ».', 'Je précise, pour qui me lit sérieusement : il n''a fait que crier.')
+ WHERE feuillet_code = 'ep-VI-04'
+   AND LOCATE('Je précise, pour le lecteur sérieux : il n''a dit que « krâ ».', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'Je précise, pour le lecteur sérieux : il n''a dit que « krâ ».', ''))) = CHAR_LENGTH('Je précise, pour le lecteur sérieux : il n''a dit que « krâ ».');
+
+-- ep-VI-02 (texte) : cri écrit avant juin
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'avec un petit « krâ » pincé.', 'avec un petit cri pincé.')
+ WHERE feuillet_code = 'ep-VI-02'
+   AND LOCATE('avec un petit « krâ » pincé.', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'avec un petit « krâ » pincé.', ''))) = CHAR_LENGTH('avec un petit « krâ » pincé.');
+
+-- ep-VI-07 (texte) : cri écrit avant juin
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'sauf « krâ », et toujours au mauvais moment.', 'sauf un cri, toujours le même, et toujours au mauvais moment.')
+ WHERE feuillet_code = 'ep-VI-07'
+   AND LOCATE('sauf « krâ », et toujours au mauvais moment.', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'sauf « krâ », et toujours au mauvais moment.', ''))) = CHAR_LENGTH('sauf « krâ », et toujours au mauvais moment.');
+
+-- ep-VIII-03 (texte) : cri écrit avant juin
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'Cri : « krâ », décliné', 'Cri : un seul, décliné')
+ WHERE feuillet_code = 'ep-VIII-03'
+   AND LOCATE('Cri : « krâ », décliné', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'Cri : « krâ », décliné', ''))) = CHAR_LENGTH('Cri : « krâ », décliné');
+
+-- ep-quot-1 (texte) : cri écrit avant juin
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'le premier « krâ » de l''oiseau', 'le premier cri de l''oiseau')
+ WHERE feuillet_code = 'ep-quot-1'
+   AND LOCATE('le premier « krâ » de l''oiseau', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'le premier « krâ » de l''oiseau', ''))) = CHAR_LENGTH('le premier « krâ » de l''oiseau');
+
+-- sc-taiga-corbeau (texte) : cri écrit avant juin
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'un « krâ » insolent en pleine figure', 'un cri insolent en pleine figure')
+ WHERE feuillet_code = 'sc-taiga-corbeau'
+   AND LOCATE('un « krâ » insolent en pleine figure', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'un « krâ » insolent en pleine figure', ''))) = CHAR_LENGTH('un « krâ » insolent en pleine figure');
+
+-- ep-I-08 (texte) : Souffle agent (« prend »)
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'Quand je passe trop vite, le Souffle la prend dans la nuit, et au matin la ligne a pâli.', 'Quand je passe trop vite, la page pâlit dans la nuit, et au matin la ligne n''est plus qu''une ombre.')
+ WHERE feuillet_code = 'ep-I-08'
+   AND LOCATE('Quand je passe trop vite, le Souffle la prend dans la nuit, et au matin la ligne a pâli.', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'Quand je passe trop vite, le Souffle la prend dans la nuit, et au matin la ligne a pâli.', ''))) = CHAR_LENGTH('Quand je passe trop vite, le Souffle la prend dans la nuit, et au matin la ligne a pâli.');
+
+-- ep-III-01 (texte) : Souffle agent (« prend ») ; parité
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'le Souffle ne prend pas que les bêtes. Il prend aussi celui qui se souvient d''elles.', 'ce ne sont pas que les bêtes qui s''effacent. Ceux qui se souviennent d''elles s''effacent un peu, eux aussi.')
+ WHERE feuillet_code = 'ep-III-01'
+   AND LOCATE('le Souffle ne prend pas que les bêtes. Il prend aussi celui qui se souvient d''elles.', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'le Souffle ne prend pas que les bêtes. Il prend aussi celui qui se souvient d''elles.', ''))) = CHAR_LENGTH('le Souffle ne prend pas que les bêtes. Il prend aussi celui qui se souvient d''elles.');
+
+-- ep-III-03 (texte) : Souffle agent (« a tout pris »)
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'Le Souffle est passé, et il a tout pris, jusqu''au souvenir que c''était écrit.', 'Le Souffle est passé, et tout s''est effacé, jusqu''au souvenir que c''était écrit.')
+ WHERE feuillet_code = 'ep-III-03'
+   AND LOCATE('Le Souffle est passé, et il a tout pris, jusqu''au souvenir que c''était écrit.', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'Le Souffle est passé, et il a tout pris, jusqu''au souvenir que c''était écrit.', ''))) = CHAR_LENGTH('Le Souffle est passé, et il a tout pris, jusqu''au souvenir que c''était écrit.');
+
+-- ep-III-03 (texte) : visage personnifié (« portrait », « ce qu'il sait faire »)
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'Ce rectangle blanc est le seul portrait qui reste de l''Effacement : la trace de son passage, la forme exacte de ce qu''il sait faire.', 'Ce rectangle blanc est la seule image qui reste de l''Effacement : la forme exacte de ce qui s''en va.')
+ WHERE feuillet_code = 'ep-III-03'
+   AND LOCATE('Ce rectangle blanc est le seul portrait qui reste de l''Effacement : la trace de son passage, la forme exacte de ce qu''il sait faire.', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'Ce rectangle blanc est le seul portrait qui reste de l''Effacement : la trace de son passage, la forme exacte de ce qu''il sait faire.', ''))) = CHAR_LENGTH('Ce rectangle blanc est le seul portrait qui reste de l''Effacement : la trace de son passage, la forme exacte de ce qu''il sait faire.');
+
+-- ep-III-03 (texte_accessible) : Souffle agent
+UPDATE gl_lore_feuillets
+   SET texte_accessible = REPLACE(texte_accessible, 'il y avait des mots, et le Souffle les a pris.', 'il y avait des mots, et ils se sont effacés.')
+ WHERE feuillet_code = 'ep-III-03'
+   AND LOCATE('il y avait des mots, et le Souffle les a pris.', texte_accessible) > 0
+   AND (CHAR_LENGTH(texte_accessible) - CHAR_LENGTH(REPLACE(texte_accessible, 'il y avait des mots, et le Souffle les a pris.', ''))) = CHAR_LENGTH('il y avait des mots, et le Souffle les a pris.');
+
+-- ep-III-05 (texte) : « ruse » du Souffle, comme ep-I-07
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'Voilà la ruse la plus douce et la plus terrible du Souffle. Il n''a pas besoin d''effacer nos souvenirs un à un. Il lui suffit d''attendre une génération.', 'Voilà la façon la plus douce et la plus terrible dont le monde s''efface. Pas besoin d''effacer nos souvenirs un à un : il suffit d''une génération.')
+ WHERE feuillet_code = 'ep-III-05'
+   AND LOCATE('Voilà la ruse la plus douce et la plus terrible du Souffle. Il n''a pas besoin d''effacer nos souvenirs un à un. Il lui suffit d''attendre une génération.', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'Voilà la ruse la plus douce et la plus terrible du Souffle. Il n''a pas besoin d''effacer nos souvenirs un à un. Il lui suffit d''attendre une génération.', ''))) = CHAR_LENGTH('Voilà la ruse la plus douce et la plus terrible du Souffle. Il n''a pas besoin d''effacer nos souvenirs un à un. Il lui suffit d''attendre une génération.');
+
+-- rep-II-03 (texte) : Souffle agent
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'Le Souffle l''avait prise dans la nuit, et moi avec, cette part de moi qui se souvenait.', 'Elle s''était effacée dans la nuit, et avec elle cette part de moi qui se souvenait.')
+ WHERE feuillet_code = 'rep-II-03'
+   AND LOCATE('Le Souffle l''avait prise dans la nuit, et moi avec, cette part de moi qui se souvenait.', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'Le Souffle l''avait prise dans la nuit, et moi avec, cette part de moi qui se souvenait.', ''))) = CHAR_LENGTH('Le Souffle l''avait prise dans la nuit, et moi avec, cette part de moi qui se souvenait.');
+
+-- GL2P-02 (texte) : « rôde » (mot interdit)
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'Le Souffle n''aime pas les chiffres, il rôde autour des pages muettes.', 'Les pages muettes sont celles qui pâlissent le plus vite.')
+ WHERE feuillet_code = 'GL2P-02'
+   AND LOCATE('Le Souffle n''aime pas les chiffres, il rôde autour des pages muettes.', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'Le Souffle n''aime pas les chiffres, il rôde autour des pages muettes.', ''))) = CHAR_LENGTH('Le Souffle n''aime pas les chiffres, il rôde autour des pages muettes.');
+
+-- ren-caduc-01 (texte) : Souffle agent
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'Le Souffle défait ; le geai, lui, sème en oubliant.', 'Là où tout se défait, le geai, lui, sème en oubliant.')
+ WHERE feuillet_code = 'ren-caduc-01'
+   AND LOCATE('Le Souffle défait ; le geai, lui, sème en oubliant.', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'Le Souffle défait ; le geai, lui, sème en oubliant.', ''))) = CHAR_LENGTH('Le Souffle défait ; le geai, lui, sème en oubliant.');
+
+-- ren-jungle-02 (texte) : Souffle agent
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'Le Souffle peut en effacer avant même qu''on les ait rencontrées', 'Certaines peuvent s''effacer avant même qu''on les ait rencontrées')
+ WHERE feuillet_code = 'ren-jungle-02'
+   AND LOCATE('Le Souffle peut en effacer avant même qu''on les ait rencontrées', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'Le Souffle peut en effacer avant même qu''on les ait rencontrées', ''))) = CHAR_LENGTH('Le Souffle peut en effacer avant même qu''on les ait rencontrées');
+
+-- ren-landes-01 (texte) : visage personnifié (« aime »)
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'Le Silence aime les milieux qu''on croit vides,', 'Le Silence gagne d''abord les milieux qu''on croit vides,')
+ WHERE feuillet_code = 'ren-landes-01'
+   AND LOCATE('Le Silence aime les milieux qu''on croit vides,', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'Le Silence aime les milieux qu''on croit vides,', ''))) = CHAR_LENGTH('Le Silence aime les milieux qu''on croit vides,');
+
+-- ren-sahara-02 (texte) : Souffle agent
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'C''est l''inverse de ce que fait la Grise : là où le Souffle retire la couleur,', 'C''est l''inverse de la Grise : là où la couleur se retire,')
+ WHERE feuillet_code = 'ren-sahara-02'
+   AND LOCATE('C''est l''inverse de ce que fait la Grise : là où le Souffle retire la couleur,', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'C''est l''inverse de ce que fait la Grise : là où le Souffle retire la couleur,', ''))) = CHAR_LENGTH('C''est l''inverse de ce que fait la Grise : là où le Souffle retire la couleur,');
+
+-- sc-landes-nuit (texte) : visage personnifié (« voudrait »)
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'Le Silence voudrait que ces endroits soient vides et muets. La lande lui répond,', 'On croit ces endroits vides et muets, et c''est là que le Silence gagne d''abord. La lande répond,')
+ WHERE feuillet_code = 'sc-landes-nuit'
+   AND LOCATE('Le Silence voudrait que ces endroits soient vides et muets. La lande lui répond,', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'Le Silence voudrait que ces endroits soient vides et muets. La lande lui répond,', ''))) = CHAR_LENGTH('Le Silence voudrait que ces endroits soient vides et muets. La lande lui répond,');
+
+-- sc-landes-course (texte_accessible) : aligné sur le texte corrigé par C1
+UPDATE gl_lore_feuillets
+   SET texte_accessible = REPLACE(texte_accessible, 'Le Silence avançait sur la lande comme une marée.', 'Le silence gagnait la lande comme une marée.')
+ WHERE feuillet_code = 'sc-landes-course'
+   AND LOCATE('Le Silence avançait sur la lande comme une marée.', texte_accessible) > 0
+   AND (CHAR_LENGTH(texte_accessible) - CHAR_LENGTH(REPLACE(texte_accessible, 'Le Silence avançait sur la lande comme une marée.', ''))) = CHAR_LENGTH('Le Silence avançait sur la lande comme une marée.');
+
+-- sort-caduc-01 (texte) : visage personnifié
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'le Silence fait son œuvre, les chants se raréfient', 'le Silence gagne, les chants se raréfient')
+ WHERE feuillet_code = 'sort-caduc-01'
+   AND LOCATE('le Silence fait son œuvre, les chants se raréfient', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'le Silence fait son œuvre, les chants se raréfient', ''))) = CHAR_LENGTH('le Silence fait son œuvre, les chants se raréfient');
+
+-- sort-caduc-01 (texte) : Souffle agent ; vocabulaire de combat
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'Le Souffle isole. La mycorhize relie. Tout le combat tient peut-être là-dedans.', 'Ce qui pâlit s''isole. La mycorhize relie. Tout tient peut-être là-dedans.')
+ WHERE feuillet_code = 'sort-caduc-01'
+   AND LOCATE('Le Souffle isole. La mycorhize relie. Tout le combat tient peut-être là-dedans.', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'Le Souffle isole. La mycorhize relie. Tout le combat tient peut-être là-dedans.', ''))) = CHAR_LENGTH('Le Souffle isole. La mycorhize relie. Tout le combat tient peut-être là-dedans.');
+
+-- sort-medit-01 (texte) : visage personnifié
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'La Grise voudrait nous faire croire que ce qui a pâli est mort.', 'Sous la Grise, on croit que ce qui a pâli est mort.')
+ WHERE feuillet_code = 'sort-medit-01'
+   AND LOCATE('La Grise voudrait nous faire croire que ce qui a pâli est mort.', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'La Grise voudrait nous faire croire que ce qui a pâli est mort.', ''))) = CHAR_LENGTH('La Grise voudrait nous faire croire que ce qui a pâli est mort.');
+
+-- sort-toundra-01 (texte) : visage personnifié
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'L''Effacement parie sur notre impatience. À nous de lui répondre', 'L''Effacement gagne là où l''on s''impatiente. À nous de répondre')
+ WHERE feuillet_code = 'sort-toundra-01'
+   AND LOCATE('L''Effacement parie sur notre impatience. À nous de lui répondre', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'L''Effacement parie sur notre impatience. À nous de lui répondre', ''))) = CHAR_LENGTH('L''Effacement parie sur notre impatience. À nous de lui répondre');
+
+-- ep-VIII-11 (texte) : parité (« allé »)
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'c''est que tu es allé loin, toi aussi.', 'c''est que tu as marché loin, toi aussi.')
+ WHERE feuillet_code = 'ep-VIII-11'
+   AND LOCATE('c''est que tu es allé loin, toi aussi.', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'c''est que tu es allé loin, toi aussi.', ''))) = CHAR_LENGTH('c''est que tu es allé loin, toi aussi.');
+
+-- ep-finale (texte) : parité (« le seul »)
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'tu es le seul, maintenant, à pouvoir encore le porter.', 'il n''y a plus que toi, maintenant, pour le porter encore.')
+ WHERE feuillet_code = 'ep-finale'
+   AND LOCATE('tu es le seul, maintenant, à pouvoir encore le porter.', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'tu es le seul, maintenant, à pouvoir encore le porter.', ''))) = CHAR_LENGTH('tu es le seul, maintenant, à pouvoir encore le porter.');
+
+-- page-landes (texte) : accord (Sélène parle)
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, 'le vent m''a saisi.', 'le vent m''a saisie.')
+ WHERE feuillet_code = 'page-landes'
+   AND LOCATE('le vent m''a saisi.', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, 'le vent m''a saisi.', ''))) = CHAR_LENGTH('le vent m''a saisi.');
+
+-- ep-VII-12 (texte) : guillemets droits dans une citation
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, '"oiseau bleu"', '“oiseau bleu”')
+ WHERE feuillet_code = 'ep-VII-12'
+   AND LOCATE('"oiseau bleu"', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, '"oiseau bleu"', ''))) = CHAR_LENGTH('"oiseau bleu"');
+
+-- ep-VII-12 (texte) : guillemets droits dans une citation
+UPDATE gl_lore_feuillets
+   SET texte = REPLACE(texte, '"poule noire"', '“poule noire”')
+ WHERE feuillet_code = 'ep-VII-12'
+   AND LOCATE('"poule noire"', texte) > 0
+   AND (CHAR_LENGTH(texte) - CHAR_LENGTH(REPLACE(texte, '"poule noire"', ''))) = CHAR_LENGTH('"poule noire"');
+
+-- [6] L'accent de « Sélène ». REPLACE est sensible à la casse : « SELENE » ne bouge pas.
+-- Pages actives du carnet (le mot de la boîte, seul de son type, est dans le bloc du bas).
+UPDATE gl_lore_feuillets
+   SET titre = REPLACE(titre, 'Selene', 'Sélène'),
+       incipit = REPLACE(incipit, 'Selene', 'Sélène'),
+       texte = REPLACE(texte, 'Selene', 'Sélène'),
+       texte_accessible = REPLACE(texte_accessible, 'Selene', 'Sélène'),
+       signature = REPLACE(signature, 'Selene', 'Sélène'),
+       idee_cle = REPLACE(idee_cle, 'Selene', 'Sélène'),
+       contexte = REPLACE(contexte, 'Selene', 'Sélène')
+ WHERE statut = 'actif'
+   AND type IN ('feuillet', 'scene', 'reponse', 'vierge');
+
+-- Questions de lore actives.
+UPDATE gl_qcm_lore_questions
+   SET question = REPLACE(question, 'Selene', 'Sélène'),
+       choix_a = REPLACE(choix_a, 'Selene', 'Sélène'),
+       choix_b = REPLACE(choix_b, 'Selene', 'Sélène'),
+       choix_c = REPLACE(choix_c, 'Selene', 'Sélène'),
+       choix_d = REPLACE(choix_d, 'Selene', 'Sélène'),
+       choix_e = REPLACE(choix_e, 'Selene', 'Sélène'),
+       reponse_texte = REPLACE(reponse_texte, 'Selene', 'Sélène'),
+       feedback_correct = REPLACE(feedback_correct, 'Selene', 'Sélène'),
+       feedback_a = REPLACE(feedback_a, 'Selene', 'Sélène'),
+       feedback_b = REPLACE(feedback_b, 'Selene', 'Sélène'),
+       feedback_c = REPLACE(feedback_c, 'Selene', 'Sélène'),
+       feedback_d = REPLACE(feedback_d, 'Selene', 'Sélène'),
+       feedback_e = REPLACE(feedback_e, 'Selene', 'Sélène')
+ WHERE statut = 'actif';
+
+-- [7] Incipits : nettoyés (ni astérisque ni double espace), coupés à une fin de phrase ou sur
+-- un mot entier suivi de « … ». Écrits sur chaque page active citée, quel que soit l'ancien.
+UPDATE gl_lore_feuillets SET incipit = 'Cette nuit, un fil que je croyais rompu s''est retendu.'
+ WHERE feuillet_code = 'ep-echo-02' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Mes gemmes ont brillé toutes seules, ce soir, au fond du sac.'
+ WHERE feuillet_code = 'ep-echo-04' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Il faut que je l''écrive très vite, avant de me convaincre que j''ai rêvé.'
+ WHERE feuillet_code = 'ep-echo-05' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'On m''avait dit : tu verras le monde comme il doit être. Joli mensonge.'
+ WHERE feuillet_code = 'ep-I-01' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Un corbeau me suit depuis le fleuve. Trois jours.'
+ WHERE feuillet_code = 'ep-I-02' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'On voudrait un coupable. Une bête à terrasser, une faute à montrer du doigt.'
+ WHERE feuillet_code = 'ep-I-03' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'La lumière dans la mer n''avait pas le choix. Moi, si.'
+ WHERE feuillet_code = 'ep-I-04' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'La Grise est arrivée sans bruit. Ce n''est pas encore la mort — c''est avant.'
+ WHERE feuillet_code = 'ep-I-05' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Un homme, au bord d''une piste, m''a parlé de la Nature avec une majuscule et les yeux mouillés.'
+ WHERE feuillet_code = 'ep-I-06' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Je me suis réveillée et il manquait quelque chose.'
+ WHERE feuillet_code = 'ep-I-07' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Chose étrange, vérifiée trois fois parce que je n''y croyais pas.'
+ WHERE feuillet_code = 'ep-I-08' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'J''ai trouvé pire que le poison qui tue. Il y a d''abord les fils morts : ces choses que la Trame ne sait…'
+ WHERE feuillet_code = 'ep-I-09' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Je ne suis pas un bon Gnome. Mes mains sont gauches, je replante de travers, la moitié de mes boutures meurent.'
+ WHERE feuillet_code = 'ep-I-10' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Le Détricotage, maintenant. Un fil cède et cent autres suivent.'
+ WHERE feuillet_code = 'ep-I-11' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Tentation, certains soirs : me croire étrangère à tout cela. Voyageuse, témoin, au-dehors.'
+ WHERE feuillet_code = 'ep-I-12' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Deux voix me suivent, aussi mauvaises l''une que l''autre.'
+ WHERE feuillet_code = 'ep-I-14' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Le dernier des quatre visages, enfin : l''Effacement.'
+ WHERE feuillet_code = 'ep-I-15' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Je croyais qu''il fallait finir le carnet.'
+ WHERE feuillet_code = 'ep-I-16' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'On fera de moi une légende, je le sens déjà. La voyageuse. La disparue.'
+ WHERE feuillet_code = 'ep-I-17' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Réveil en sursaut. Le sol bougeait. Pas un tremblement : le sol coulait, noir, luisant, vers moi.'
+ WHERE feuillet_code = 'ep-I-colonne' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Midi. Le seul coin d''ombre à des lieues, c''était le fond d''un oued — un lit de rivière à sec, parois fraîches.'
+ WHERE feuillet_code = 'ep-I-oued-1' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'On a couru vers la seule sortie : une pente raide, friable, trois fois ma taille.'
+ WHERE feuillet_code = 'ep-I-oued-2' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Un gamin, ce matin, au bord de la piste. Pieds nus, vif.'
+ WHERE feuillet_code = 'ep-I-sem' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'J''ai compris une chose que je n''ose pas relire : ce ne sont pas que les bêtes qui s''effacent.'
+ WHERE feuillet_code = 'ep-III-01' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Tu vas en trouver, des feuillets vides. Ne crois pas qu''ils sont neufs, ni que je les ai oubliés en chemin.'
+ WHERE feuillet_code = 'ep-III-03' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'J''ai croisé un vieil homme, au sud, qui parlait d''un ciel noir d''oiseaux, de soirs où le bourdonnement…'
+ WHERE feuillet_code = 'ep-III-05' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Étrange. À mesure que j''approche du pôle — de l''endroit où je crois trouver la fin de tout ceci — mes feuillets pâlissent…'
+ WHERE feuillet_code = 'ep-III-06' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Je n''ai pas traversé en grande pompe. Je regardais un scarabée grimper le long d''une tige — bêtement…'
+ WHERE feuillet_code = 'ep-IV-01' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Ce n''est pas un autre monde. J''ai mis du temps à l''admettre, et ça m''a fait du bien : c''est le mien, vu autrement.'
+ WHERE feuillet_code = 'ep-IV-02' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Il y a une chose qui avance, et elle ne s''arrête jamais. On l''appelle le Souffle.'
+ WHERE feuillet_code = 'ep-IV-03' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Je fais simple, pour une fois. Voici où aller, et comment.'
+ WHERE feuillet_code = 'ep-IV-04' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Tu ne traverses pas le miroir pour regarder le spectacle.'
+ WHERE feuillet_code = 'ep-IV-05' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Ne crois pas aux baguettes. Ici, la seule magie, c''est ce que ton attention et ton savoir te permettent de faire.'
+ WHERE feuillet_code = 'ep-IV-06' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Je vais te confier ma peur, pour que tu ne la prennes pas pour du courage.'
+ WHERE feuillet_code = 'ep-IV-07' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Voilà. Tu sais où aller — au nord. Comment — regarder, nommer, sauver, partager.'
+ WHERE feuillet_code = 'ep-IV-08' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Je quitte le pays de la Grise avec une drôle de victoire dans le sac : un coin de garrigue ravivé, trois couleurs tenues.'
+ WHERE feuillet_code = 'ep-seuil-2' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'On part à trois, maintenant. Le petit a rapiécé ses semelles ; le corbeau a inspecté nos sacs et prélevé…'
+ WHERE feuillet_code = 'ep-seuil-3' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Dernier feu avant la glace. Mes pages s''effacent plus vite, maintenant ; je les recopie le soir, à la…'
+ WHERE feuillet_code = 'ep-seuil-4' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Le corbeau est arrivé le troisième jour. Je n''avais rien demandé.'
+ WHERE feuillet_code = 'ep-V-01' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Aujourd''hui, deux choses. Une belle, une bête. La belle : à midi, un arbre entier s''est envolé.'
+ WHERE feuillet_code = 'ep-V-02' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Cette nuit-là, quelque chose d''énorme est passé près de moi dans le noir.'
+ WHERE feuillet_code = 'ep-V-03' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Le sable, c''est l''enfer des choses qui brillent : il n''y en a aucune, et le corbeau en est devenu invivable.'
+ WHERE feuillet_code = 'ep-V-04' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'J''ai croisé une voyageuse, plus bas. Elle n''avait plus de forces — elle tenait à peine debout.'
+ WHERE feuillet_code = 'ep-V-05' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'J''ai rencontré un petit. Tout neuf, à peine passé le miroir, qui s''émerveillait de tout et trébuchait sur tout.'
+ WHERE feuillet_code = 'ep-V-06' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'La rivière avait gonflé. Le petit voulait traverser quand même ; je lui ai dit non — et puis il a…'
+ WHERE feuillet_code = 'ep-V-07' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'J''ai recompté mes gemmes, par habitude. Puis j''ai fait une chose stupide : j''en ai donné une au corbeau.'
+ WHERE feuillet_code = 'ep-V-08' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Le froid change tout. On ne pense plus, on tient.'
+ WHERE feuillet_code = 'ep-V-09' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Un soir, il n''est pas revenu. J''ai attendu. J''ai fait semblant de ne pas attendre, ce qui est pire.'
+ WHERE feuillet_code = 'ep-V-10' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Ici, la nuit, le ciel s''allume. Des rideaux verts, roses par endroits, qui bougent sans un bruit, comme…'
+ WHERE feuillet_code = 'ep-V-11' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = '— Un bouton. Le premier. Geste fondateur.'
+ WHERE feuillet_code = 'ep-VI-01' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = '1. Lui demander gentiment. Résultat : il parle plus fort.'
+ WHERE feuillet_code = 'ep-VI-02' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Le corbeau a repéré, dans un arbre creux, quelque chose qui brillait — du miel, en fait, mais lui ne…'
+ WHERE feuillet_code = 'ep-VI-03' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Moi : Tu crois qu''on y arrivera, au bout ?'
+ WHERE feuillet_code = 'ep-VI-04' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Un matin, dans la brume, une forme énorme et pâle s''est avancée.'
+ WHERE feuillet_code = 'ep-VI-06' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Il ronfle. Il vole mes affaires et me les revend. Il commente mes décisions et n''en prend aucune.'
+ WHERE feuillet_code = 'ep-VI-07' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Le vent me l''a arraché des mains, au bord d''une falaise.'
+ WHERE feuillet_code = 'ep-VI-08' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Rien aujourd''hui. On a marché, on s''est arrêtés, j''ai fait du feu.'
+ WHERE feuillet_code = 'ep-VI-09' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Note pour plus tard : un corbeau, ça ne se dresse pas.'
+ WHERE feuillet_code = 'ep-VI-10' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Le petit nous a rattrapés et a demandé, tout droit, s''il pouvait faire la route avec nous.'
+ WHERE feuillet_code = 'ep-VII-01' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Catastrophe annoncée : le corbeau a appris au petit à voler des choses brillantes.'
+ WHERE feuillet_code = 'ep-VII-02' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'On longeait une rivière que le gel n''avait pas encore prise.'
+ WHERE feuillet_code = 'ep-VII-03' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'On a trouvé un homme assis. Pas tombé, pas blessé : assis, exprès, depuis longtemps, dans un coin encore…'
+ WHERE feuillet_code = 'ep-VII-04' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'J''ai vu le petit hésiter. Il était fatigué — on l''était tous.'
+ WHERE feuillet_code = 'ep-VII-05' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Au matin, j''ai dit au petit, sans regarder l''homme assis, pour ne pas l''humilier : « Il a raison sur tout. »'
+ WHERE feuillet_code = 'ep-VII-06' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Un lac qu''on croyait solide. Un craquement.'
+ WHERE feuillet_code = 'ep-VII-07' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Le petit allait mieux. Il a réclamé à manger, ce qui est bon signe chez les vivants.'
+ WHERE feuillet_code = 'ep-VII-08' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Ça devait arriver. Le petit a sa route, pas la mienne.'
+ WHERE feuillet_code = 'ep-VII-09' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'C''est bête, le silence d''après. La place vide à côté du feu.'
+ WHERE feuillet_code = 'ep-VII-10' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Le petit pose des questions idiotes. C''est lui qui les appelle comme ça ; moi, je n''ai pas encore trouvé…'
+ WHERE feuillet_code = 'ep-VII-12' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'L''odeur d''abord. Du bois brûlé, porté par le vent, alors qu''on ne voyait pas de feu.'
+ WHERE feuillet_code = 'ep-VII-feu' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Mauvaise nuit. Froid de pierre, plus rien à manger, et la pensée sale qui revient : tout ça pour quoi ?'
+ WHERE feuillet_code = 'ep-VII-rechute' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'La lande était plate, brune, élastique sous le pas comme une peau. Le petit a voulu courir devant.'
+ WHERE feuillet_code = 'ep-VII-tourb-1' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'J''ai failli sauter pour l''attraper. La pire idée : à deux, on s''enfonce deux fois plus.'
+ WHERE feuillet_code = 'ep-VII-tourb-2' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Je ne m''y attendais pas. Ce matin, le petit a sorti de son sac une boîte — une vraie, qu''il a fabriquée…'
+ WHERE feuillet_code = 'ep-VIII-01' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Espèce observée : le corbeau de route. (Corvus insupportabilis, si je puis me permettre.)'
+ WHERE feuillet_code = 'ep-VIII-03' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Un matin, le ciel et le sol sont devenus la même chose : du blanc qui vole, du blanc qui pique, plus de haut ni de bas.'
+ WHERE feuillet_code = 'ep-VIII-04' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'La route nous a ramenés près de l''endroit où nous avions laissé l''homme assis.'
+ WHERE feuillet_code = 'ep-VIII-05' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Ici, le temps est détraqué. On est arrivés quand le soleil ne se couchait pas : il tournait en rond…'
+ WHERE feuillet_code = 'ep-VIII-06' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'J''ai croisé une jeune, perdue, qui n''avait plus de forces ni d''espoir.'
+ WHERE feuillet_code = 'ep-VIII-08' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'J''ai choisi son nom. Je sais lequel, depuis quelques nuits.'
+ WHERE feuillet_code = 'ep-VIII-09' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Les pages se font courtes ; le froid commande. Bientôt, je n''écrirai plus que trois mots à la fois.'
+ WHERE feuillet_code = 'ep-VIII-10' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Si tu lis ceci, c''est que tu as marché loin, toi aussi. Bravo. Garde le carnet.'
+ WHERE feuillet_code = 'ep-VIII-11' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Dans ce pays-là, le seuil m''avait faite gnome.'
+ WHERE feuillet_code = 'GL2P-02' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Au pays suivant, le seuil m''a faite licorne.'
+ WHERE feuillet_code = 'GL2P-03' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Plus au nord, le monde a ralenti. Ici, quatre saisons se succèdent franchement (le climat tempéré), et…'
+ WHERE feuillet_code = 'page-caduc' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Quand je suis entrée sous les arbres, le jour s''est éteint.'
+ WHERE feuillet_code = 'page-jungle' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Quand les arbres se sont écartés, le vent m''a saisie.'
+ WHERE feuillet_code = 'page-landes' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'En descendant des montagnes, j''ai retrouvé les arbres — mais des arbres endurcis par le soleil.'
+ WHERE feuillet_code = 'page-medit' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Après la forêt, j''ai connu la soif. Le Sahara ne pardonne rien : il y tombe parfois moins d''eau en une…'
+ WHERE feuillet_code = 'page-sahara' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'J''ai marché des jours dans cette herbe couleur d''or.'
+ WHERE feuillet_code = 'page-savane' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Le froid, désormais, commandait tout. J''étais entrée dans la plus vaste forêt du monde — une ceinture…'
+ WHERE feuillet_code = 'page-taiga' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Au bout du monde, les arbres ont enfin disparu.'
+ WHERE feuillet_code = 'page-toundra-ete' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Puis le soleil s''est couché, et n''est plus revenu.'
+ WHERE feuillet_code = 'page-toundra-hiver' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Le geai des chênes ne tient pas en place : criard, affairé, il transporte les glands un par un et les…'
+ WHERE feuillet_code = 'ren-caduc-01' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Au sol, en mars, c''est une course. Les anémones blanches, puis les jacinthes bleues, se dépêchent de…'
+ WHERE feuillet_code = 'ren-caduc-02' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Je l''ai entendu bien avant de lever les yeux : un bruit d''ailes comme une locomotive lointaine, à plus d''un kilomètre.'
+ WHERE feuillet_code = 'ren-jungle-01' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Il a des pattes de zèbre et un corps de cheval sombre, une langue assez longue pour se laver les yeux.'
+ WHERE feuillet_code = 'ren-jungle-02' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'De loin, la lande a l''air pauvre : pas un arbre, juste un tapis ras qui ondule au vent.'
+ WHERE feuillet_code = 'ren-landes-01' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Le sol de la tourbière est si pauvre que rien n''y trouve à manger.'
+ WHERE feuillet_code = 'ren-landes-02' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Celui-là, je ne l''ai pas trouvé loin : c''est presque chez nous.'
+ WHERE feuillet_code = 'ren-medit-01' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Le vieux cèdre veillait depuis si longtemps qu''on aurait dit qu''il écoutait.'
+ WHERE feuillet_code = 'ren-medit-02' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Le fennec sort la nuit, deux oreilles énormes posées sur un corps minuscule.'
+ WHERE feuillet_code = 'ren-sahara-01' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'On la prend pour un fagot d''épines mortes, une boule grise roulée par le vent.'
+ WHERE feuillet_code = 'ren-sahara-02' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'La girafe mange un arbre qui se défend. L''acacia parasol porte des épines de sept centimètres ; elle…'
+ WHERE feuillet_code = 'ren-savane-01' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Pendant que le clan fouille le sable à la recherche d''insectes, l''un d''eux ne mange pas.'
+ WHERE feuillet_code = 'ren-savane-02' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Le lièvre d''Amérique — on l''appelle aussi lièvre à raquettes — change de manteau pour l''hiver : il…'
+ WHERE feuillet_code = 'ren-taiga-01' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Là où il y avait un ruisseau, le castor a fait un étang.'
+ WHERE feuillet_code = 'ren-taiga-02' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'L''été polaire est si court que tout se précipite.'
+ WHERE feuillet_code = 'ren-toundra-01' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Le harfang des neiges veille sur la toundra comme un guetteur blanc aux yeux jaunes.'
+ WHERE feuillet_code = 'ren-toundra-02' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Dans la nuit polaire, par moins quarante, les bœufs musqués tiennent grâce à leur toison — la plus…'
+ WHERE feuillet_code = 'ren-toundra-03' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Pas celle qu''on dira. On fera de moi une première, une fondatrice, celle par qui tout commence.'
+ WHERE feuillet_code = 'rep-II-01' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Sélène. La lune. Je ne l''ai pas choisi, mais il me va, et je crois savoir pourquoi.'
+ WHERE feuillet_code = 'rep-II-02' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Au début, pour voir. Rien de plus noble : la curiosité, l''envie de poser un nom sur chaque chose…'
+ WHERE feuillet_code = 'rep-II-03' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Voici ce qui me fait sourire, certains soirs. Tout, dans ce monde, bouge.'
+ WHERE feuillet_code = 'rep-II-04' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'On me demandera si tout cela est vrai, ou si je l''ai rêvé.'
+ WHERE feuillet_code = 'rep-II-06' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Je laisse cette boîte, et je sais déjà à qui elle s''ouvrira.'
+ WHERE feuillet_code = 'rep-II-08' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'La lande est nue : pas un arbre pour se cacher, rien que la bruyère rase jusqu''à l''horizon.'
+ WHERE feuillet_code = 'sc-landes-course' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Le soir tombait sur la lande, et quelque chose s''est mis à ronfler dans le noir.'
+ WHERE feuillet_code = 'sc-landes-nuit' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Quatrième pays, le froid pour de bon. Ce soir-là, un glouton est venu rôder autour de notre réserve.'
+ WHERE feuillet_code = 'sc-taiga-corbeau' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'En surface, la forêt se tait — le Silence gagne, les chants se raréfient.'
+ WHERE feuillet_code = 'sort-caduc-01' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Au sol, sous la canopée, il fait presque nuit en plein jour.'
+ WHERE feuillet_code = 'sort-jungle-01' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'La sphaigne n''a l''air de rien : une mousse spongieuse, verte, rousse ou dorée, qui fait la tourbière.'
+ WHERE feuillet_code = 'sort-landes-01' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Le feu était passé. La garrigue n''était plus qu''un champ de cendres, et j''ai cru, comme tout le monde, que c''était fini.'
+ WHERE feuillet_code = 'sort-medit-01' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'J''ai compris d''où venaient les Licornes le jour où j''ai vu passer un oryx algazelle.'
+ WHERE feuillet_code = 'sort-sahara-01' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'L''année était sèche à pierre fendre. Les jeunes éléphants tournaient en rond.'
+ WHERE feuillet_code = 'sort-savane-01' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'À l''automne, les saumons remontent la rivière jusqu''à leur lieu de naissance.'
+ WHERE feuillet_code = 'sort-taiga-01' AND statut = 'actif';
+UPDATE gl_lore_feuillets SET incipit = 'Ce tapis pâle qui couvre la toundra, ce n''est ni de la mousse ni de l''herbe : c''est le lichen des…'
+ WHERE feuillet_code = 'sort-toundra-01' AND statut = 'actif';
+
+-- [8] Deux pages éteintes plutôt que réécrites : leur sujet même est le renversement.
+-- Rien n'est effacé ; elles peuvent être rouvertes pour une lecture en juin.
+UPDATE gl_lore_feuillets
+   SET statut = 'inactif', offert_cloture = 0
+ WHERE feuillet_code IN ('ep-I-13', 'rep-II-05')
+   AND (statut <> 'inactif' OR offert_cloture <> 0);
+
+-- [9] Questions de lore « s'ouvre ainsi » : réécrites sur le nouvel incipit de leur page.
+-- Choix et bonne réponse ne changent pas (ce sont les titres des pages). Le LIKE est voulu ici :
+-- un préfixe sans texte libre.
+UPDATE gl_qcm_lore_questions SET question = 'Quel feuillet du carnet de Sélène s''ouvre ainsi : « Je n''irai pas plus loin que cette page. Pas parce que je m''arrête — parce que les mots, eux, s''arrêtent. » ?'
+ WHERE question_code = 'LQCM0309'
+   AND question LIKE 'Quel feuillet du carnet de Sel%s''ouvre ainsi%';
+UPDATE gl_qcm_lore_questions SET question = 'Quel feuillet du carnet de Sélène s''ouvre ainsi : « Aujourd''hui, rien d''utile. Je le note quand même — non : je le note justement parce que c''est inutile. » ?'
+ WHERE question_code = 'LQCM0310'
+   AND question LIKE 'Quel feuillet du carnet de Sel%s''ouvre ainsi%';
+UPDATE gl_qcm_lore_questions SET question = 'Quel feuillet du carnet de Sélène s''ouvre ainsi : « Je me suis surprise à noter une chose inutile : l''odeur de poussière mouillée, juste avant la pluie chaude. » ?'
+ WHERE question_code = 'LQCM0311'
+   AND question LIKE 'Quel feuillet du carnet de Sel%s''ouvre ainsi%';
+UPDATE gl_qcm_lore_questions SET question = 'Quel feuillet du carnet de Sélène s''ouvre ainsi : « Le corbeau est arrivé le troisième jour. Je n''avais rien demandé. » ?'
+ WHERE question_code = 'LQCM0313'
+   AND question LIKE 'Quel feuillet du carnet de Sel%s''ouvre ainsi%';
+UPDATE gl_qcm_lore_questions SET question = 'Quel feuillet du carnet de Sélène s''ouvre ainsi : « Aujourd''hui, deux choses. Une belle, une bête. La belle : à midi, un arbre entier s''est envolé. » ?'
+ WHERE question_code = 'LQCM0314'
+   AND question LIKE 'Quel feuillet du carnet de Sel%s''ouvre ainsi%';
+UPDATE gl_qcm_lore_questions SET question = 'Quel feuillet du carnet de Sélène s''ouvre ainsi : « Cette nuit-là, quelque chose d''énorme est passé près de moi dans le noir. » ?'
+ WHERE question_code = 'LQCM0315'
+   AND question LIKE 'Quel feuillet du carnet de Sel%s''ouvre ainsi%';
+UPDATE gl_qcm_lore_questions SET question = 'Quel feuillet du carnet de Sélène s''ouvre ainsi : « Le sable, c''est l''enfer des choses qui brillent : il n''y en a aucune, et le corbeau en est devenu invivable. » ?'
+ WHERE question_code = 'LQCM0316'
+   AND question LIKE 'Quel feuillet du carnet de Sel%s''ouvre ainsi%';
+UPDATE gl_qcm_lore_questions SET question = 'Quel feuillet du carnet de Sélène s''ouvre ainsi : « J''ai croisé une voyageuse, plus bas. Elle n''avait plus de forces — elle tenait à peine debout. » ?'
+ WHERE question_code = 'LQCM0317'
+   AND question LIKE 'Quel feuillet du carnet de Sel%s''ouvre ainsi%';
+UPDATE gl_qcm_lore_questions SET question = 'Quel feuillet du carnet de Sélène s''ouvre ainsi : « J''ai rencontré un petit. Tout neuf, à peine passé le miroir, qui s''émerveillait de tout et trébuchait sur tout. » ?'
+ WHERE question_code = 'LQCM0318'
+   AND question LIKE 'Quel feuillet du carnet de Sel%s''ouvre ainsi%';
+UPDATE gl_qcm_lore_questions SET question = 'Quel feuillet du carnet de Sélène s''ouvre ainsi : « La rivière avait gonflé. Le petit voulait traverser quand même ; je lui ai dit non — et puis il a… » ?'
+ WHERE question_code = 'LQCM0319'
+   AND question LIKE 'Quel feuillet du carnet de Sel%s''ouvre ainsi%';
+UPDATE gl_qcm_lore_questions SET question = 'Quel feuillet du carnet de Sélène s''ouvre ainsi : « J''ai recompté mes gemmes, par habitude. Puis j''ai fait une chose stupide : j''en ai donné une au corbeau. » ?'
+ WHERE question_code = 'LQCM0320'
+   AND question LIKE 'Quel feuillet du carnet de Sel%s''ouvre ainsi%';
+UPDATE gl_qcm_lore_questions SET question = 'Quel feuillet du carnet de Sélène s''ouvre ainsi : « Le froid change tout. On ne pense plus, on tient. » ?'
+ WHERE question_code = 'LQCM0321'
+   AND question LIKE 'Quel feuillet du carnet de Sel%s''ouvre ainsi%';
+UPDATE gl_qcm_lore_questions SET question = 'Quel feuillet du carnet de Sélène s''ouvre ainsi : « Un soir, il n''est pas revenu. J''ai attendu. J''ai fait semblant de ne pas attendre, ce qui est pire. » ?'
+ WHERE question_code = 'LQCM0322'
+   AND question LIKE 'Quel feuillet du carnet de Sel%s''ouvre ainsi%';
+UPDATE gl_qcm_lore_questions SET question = 'Quel feuillet du carnet de Sélène s''ouvre ainsi : « Ici, la nuit, le ciel s''allume. Des rideaux verts, roses par endroits, qui bougent sans un bruit, comme… » ?'
+ WHERE question_code = 'LQCM0323'
+   AND question LIKE 'Quel feuillet du carnet de Sel%s''ouvre ainsi%';
+UPDATE gl_qcm_lore_questions SET question = 'Quel feuillet du carnet de Sélène s''ouvre ainsi : « — Un bouton. Le premier. Geste fondateur. » ?'
+ WHERE question_code = 'LQCM0325'
+   AND question LIKE 'Quel feuillet du carnet de Sel%s''ouvre ainsi%';
+UPDATE gl_qcm_lore_questions SET question = 'Quel feuillet du carnet de Sélène s''ouvre ainsi : « 1. Lui demander gentiment. Résultat : il parle plus fort. » ?'
+ WHERE question_code = 'LQCM0326'
+   AND question LIKE 'Quel feuillet du carnet de Sel%s''ouvre ainsi%';
+UPDATE gl_qcm_lore_questions SET question = 'Quel feuillet du carnet de Sélène s''ouvre ainsi : « Le corbeau a repéré, dans un arbre creux, quelque chose qui brillait — du miel, en fait, mais lui ne… » ?'
+ WHERE question_code = 'LQCM0327'
+   AND question LIKE 'Quel feuillet du carnet de Sel%s''ouvre ainsi%';
+UPDATE gl_qcm_lore_questions SET question = 'Quel feuillet du carnet de Sélène s''ouvre ainsi : « Moi : Tu crois qu''on y arrivera, au bout ? » ?'
+ WHERE question_code = 'LQCM0328'
+   AND question LIKE 'Quel feuillet du carnet de Sel%s''ouvre ainsi%';
+UPDATE gl_qcm_lore_questions SET question = 'Quel feuillet du carnet de Sélène s''ouvre ainsi : « Un matin, dans la brume, une forme énorme et pâle s''est avancée. » ?'
+ WHERE question_code = 'LQCM0330'
+   AND question LIKE 'Quel feuillet du carnet de Sel%s''ouvre ainsi%';
+UPDATE gl_qcm_lore_questions SET question = 'Quel feuillet du carnet de Sélène s''ouvre ainsi : « Il ronfle. Il vole mes affaires et me les revend. Il commente mes décisions et n''en prend aucune. » ?'
+ WHERE question_code = 'LQCM0331'
+   AND question LIKE 'Quel feuillet du carnet de Sel%s''ouvre ainsi%';
+UPDATE gl_qcm_lore_questions SET question = 'Quel feuillet du carnet de Sélène s''ouvre ainsi : « Le vent me l''a arraché des mains, au bord d''une falaise. » ?'
+ WHERE question_code = 'LQCM0332'
+   AND question LIKE 'Quel feuillet du carnet de Sel%s''ouvre ainsi%';
+UPDATE gl_qcm_lore_questions SET question = 'Quel feuillet du carnet de Sélène s''ouvre ainsi : « Rien aujourd''hui. On a marché, on s''est arrêtés, j''ai fait du feu. » ?'
+ WHERE question_code = 'LQCM0333'
+   AND question LIKE 'Quel feuillet du carnet de Sel%s''ouvre ainsi%';
+UPDATE gl_qcm_lore_questions SET question = 'Quel feuillet du carnet de Sélène s''ouvre ainsi : « Note pour plus tard : un corbeau, ça ne se dresse pas. » ?'
+ WHERE question_code = 'LQCM0334'
+   AND question LIKE 'Quel feuillet du carnet de Sel%s''ouvre ainsi%';
+UPDATE gl_qcm_lore_questions SET question = 'Quel feuillet du carnet de Sélène s''ouvre ainsi : « Le petit nous a rattrapés et a demandé, tout droit, s''il pouvait faire la route avec nous. » ?'
+ WHERE question_code = 'LQCM0336'
+   AND question LIKE 'Quel feuillet du carnet de Sel%s''ouvre ainsi%';
+UPDATE gl_qcm_lore_questions SET question = 'Quel feuillet du carnet de Sélène s''ouvre ainsi : « Catastrophe annoncée : le corbeau a appris au petit à voler des choses brillantes. » ?'
+ WHERE question_code = 'LQCM0337'
+   AND question LIKE 'Quel feuillet du carnet de Sel%s''ouvre ainsi%';
+UPDATE gl_qcm_lore_questions SET question = 'Quel feuillet du carnet de Sélène s''ouvre ainsi : « On longeait une rivière que le gel n''avait pas encore prise. » ?'
+ WHERE question_code = 'LQCM0338'
+   AND question LIKE 'Quel feuillet du carnet de Sel%s''ouvre ainsi%';
+UPDATE gl_qcm_lore_questions SET question = 'Quel feuillet du carnet de Sélène s''ouvre ainsi : « On a trouvé un homme assis. Pas tombé, pas blessé : assis, exprès, depuis longtemps, dans un coin encore… » ?'
+ WHERE question_code = 'LQCM0339'
+   AND question LIKE 'Quel feuillet du carnet de Sel%s''ouvre ainsi%';
+UPDATE gl_qcm_lore_questions SET question = 'Quel feuillet du carnet de Sélène s''ouvre ainsi : « J''ai vu le petit hésiter. Il était fatigué — on l''était tous. » ?'
+ WHERE question_code = 'LQCM0340'
+   AND question LIKE 'Quel feuillet du carnet de Sel%s''ouvre ainsi%';
+UPDATE gl_qcm_lore_questions SET question = 'Quel feuillet du carnet de Sélène s''ouvre ainsi : « Au matin, j''ai dit au petit, sans regarder l''homme assis, pour ne pas l''humilier : « Il a raison sur tout. » » ?'
+ WHERE question_code = 'LQCM0341'
+   AND question LIKE 'Quel feuillet du carnet de Sel%s''ouvre ainsi%';
+UPDATE gl_qcm_lore_questions SET question = 'Quel feuillet du carnet de Sélène s''ouvre ainsi : « Un lac qu''on croyait solide. Un craquement. » ?'
+ WHERE question_code = 'LQCM0342'
+   AND question LIKE 'Quel feuillet du carnet de Sel%s''ouvre ainsi%';
+UPDATE gl_qcm_lore_questions SET question = 'Quel feuillet du carnet de Sélène s''ouvre ainsi : « Le petit allait mieux. Il a réclamé à manger, ce qui est bon signe chez les vivants. » ?'
+ WHERE question_code = 'LQCM0343'
+   AND question LIKE 'Quel feuillet du carnet de Sel%s''ouvre ainsi%';
+UPDATE gl_qcm_lore_questions SET question = 'Quel feuillet du carnet de Sélène s''ouvre ainsi : « Ça devait arriver. Le petit a sa route, pas la mienne. » ?'
+ WHERE question_code = 'LQCM0344'
+   AND question LIKE 'Quel feuillet du carnet de Sel%s''ouvre ainsi%';
+UPDATE gl_qcm_lore_questions SET question = 'Quel feuillet du carnet de Sélène s''ouvre ainsi : « C''est bête, le silence d''après. La place vide à côté du feu. » ?'
+ WHERE question_code = 'LQCM0345'
+   AND question LIKE 'Quel feuillet du carnet de Sel%s''ouvre ainsi%';
+UPDATE gl_qcm_lore_questions SET question = 'Quel feuillet du carnet de Sélène s''ouvre ainsi : « Je ne m''y attendais pas. Ce matin, le petit a sorti de son sac une boîte — une vraie, qu''il a fabriquée… » ?'
+ WHERE question_code = 'LQCM0347'
+   AND question LIKE 'Quel feuillet du carnet de Sel%s''ouvre ainsi%';
+UPDATE gl_qcm_lore_questions SET question = 'Quel feuillet du carnet de Sélène s''ouvre ainsi : « Espèce observée : le corbeau de route. (Corvus insupportabilis, si je puis me permettre.) » ?'
+ WHERE question_code = 'LQCM0349'
+   AND question LIKE 'Quel feuillet du carnet de Sel%s''ouvre ainsi%';
+UPDATE gl_qcm_lore_questions SET question = 'Quel feuillet du carnet de Sélène s''ouvre ainsi : « Un matin, le ciel et le sol sont devenus la même chose : du blanc qui vole, du blanc qui pique, plus de haut ni de bas. » ?'
+ WHERE question_code = 'LQCM0350'
+   AND question LIKE 'Quel feuillet du carnet de Sel%s''ouvre ainsi%';
+UPDATE gl_qcm_lore_questions SET question = 'Quel feuillet du carnet de Sélène s''ouvre ainsi : « La route nous a ramenés près de l''endroit où nous avions laissé l''homme assis. » ?'
+ WHERE question_code = 'LQCM0351'
+   AND question LIKE 'Quel feuillet du carnet de Sel%s''ouvre ainsi%';
+UPDATE gl_qcm_lore_questions SET question = 'Quel feuillet du carnet de Sélène s''ouvre ainsi : « Ici, le temps est détraqué. On est arrivés quand le soleil ne se couchait pas : il tournait en rond… » ?'
+ WHERE question_code = 'LQCM0352'
+   AND question LIKE 'Quel feuillet du carnet de Sel%s''ouvre ainsi%';
+UPDATE gl_qcm_lore_questions SET question = 'Quel feuillet du carnet de Sélène s''ouvre ainsi : « J''ai croisé une jeune, perdue, qui n''avait plus de forces ni d''espoir. » ?'
+ WHERE question_code = 'LQCM0354'
+   AND question LIKE 'Quel feuillet du carnet de Sel%s''ouvre ainsi%';
+UPDATE gl_qcm_lore_questions SET question = 'Quel feuillet du carnet de Sélène s''ouvre ainsi : « J''ai choisi son nom. Je sais lequel, depuis quelques nuits. » ?'
+ WHERE question_code = 'LQCM0355'
+   AND question LIKE 'Quel feuillet du carnet de Sel%s''ouvre ainsi%';
+UPDATE gl_qcm_lore_questions SET question = 'Quel feuillet du carnet de Sélène s''ouvre ainsi : « Les pages se font courtes ; le froid commande. Bientôt, je n''écrirai plus que trois mots à la fois. » ?'
+ WHERE question_code = 'LQCM0356'
+   AND question LIKE 'Quel feuillet du carnet de Sel%s''ouvre ainsi%';
+UPDATE gl_qcm_lore_questions SET question = 'Quel feuillet du carnet de Sélène s''ouvre ainsi : « Si tu lis ceci, c''est que tu as marché loin, toi aussi. Bravo. Garde le carnet. » ?'
+ WHERE question_code = 'LQCM0357'
+   AND question LIKE 'Quel feuillet du carnet de Sel%s''ouvre ainsi%';
+
+-- [10] Questions de lore éteintes : le motif s'ajoute une seule fois aux notes pédagogiques
+-- (garde sur l'absence du marqueur), puis la question devient inactive. Leurs liens restent.
+UPDATE gl_qcm_lore_questions
+   SET notes_pedagogiques = CONCAT_WS(' ', NULLIF(TRIM(notes_pedagogiques), ''), '[24/11 C1 ter] cite une ancienne page du copiste, archivée par le lot C (étape C1)')
+ WHERE question_code IN (
+     'LQCM0286', 'LQCM0287', 'LQCM0288', 'LQCM0289', 'LQCM0290', 'LQCM0291', 'LQCM0292', 'LQCM0293',
+     'LQCM0294', 'LQCM0295', 'LQCM0296', 'LQCM0297', 'LQCM0298', 'LQCM0299', 'LQCM0300', 'LQCM0301',
+     'LQCM0302', 'LQCM0303', 'LQCM0304', 'LQCM0305', 'LQCM0306', 'LQCM0307', 'LQCM0308'
+   )
+   AND (notes_pedagogiques IS NULL OR LOCATE('[24/11 C1 ter]', notes_pedagogiques) = 0);
+UPDATE gl_qcm_lore_questions
+   SET statut = 'inactif'
+ WHERE question_code IN (
+     'LQCM0286', 'LQCM0287', 'LQCM0288', 'LQCM0289', 'LQCM0290', 'LQCM0291', 'LQCM0292', 'LQCM0293',
+     'LQCM0294', 'LQCM0295', 'LQCM0296', 'LQCM0297', 'LQCM0298', 'LQCM0299', 'LQCM0300', 'LQCM0301',
+     'LQCM0302', 'LQCM0303', 'LQCM0304', 'LQCM0305', 'LQCM0306', 'LQCM0307', 'LQCM0308'
+   )
+   AND statut <> 'inactif';
+
+UPDATE gl_qcm_lore_questions
+   SET notes_pedagogiques = CONCAT_WS(' ', NULLIF(TRIM(notes_pedagogiques), ''), '[24/11 C1 ter] idée-clé de rep-II-05 (« il faut revenir chez soi, là où il commence ») : renversement ; la page devient inactive')
+ WHERE question_code IN (
+     'LQCM0239'
+   )
+   AND (notes_pedagogiques IS NULL OR LOCATE('[24/11 C1 ter]', notes_pedagogiques) = 0);
+UPDATE gl_qcm_lore_questions
+   SET statut = 'inactif'
+ WHERE question_code IN (
+     'LQCM0239'
+   )
+   AND statut <> 'inactif';
+
+UPDATE gl_qcm_lore_questions
+   SET notes_pedagogiques = CONCAT_WS(' ', NULLIF(TRIM(notes_pedagogiques), ''), '[24/11 C1 ter] ancien jeu (cœurs, cases asymétriques, gemmes gagnées par les bonnes réponses, anciens sorts) : contredit les règles v3 et les fiches LR0023 et LR0024 réécrites le 24/11')
+ WHERE question_code IN (
+     'LQCM0011', 'LQCM0012', 'LQCM0015', 'LQCM0063', 'LQCM0064', 'LQCM0065', 'LQCM0066', 'LQCM0105',
+     'LQCM0106', 'LQCM0107', 'LQCM0117', 'LQCM0118', 'LQCM0120', 'LQCM0122', 'LQCM0125', 'LQCM0126',
+     'LQCM0127', 'LQCM0130', 'LQCM0131', 'LQCM0132', 'LQCM0133', 'LQCM0135', 'LQCM0136', 'LQCM0138',
+     'LQCM0139'
+   )
+   AND (notes_pedagogiques IS NULL OR LOCATE('[24/11 C1 ter]', notes_pedagogiques) = 0);
+UPDATE gl_qcm_lore_questions
+   SET statut = 'inactif'
+ WHERE question_code IN (
+     'LQCM0011', 'LQCM0012', 'LQCM0015', 'LQCM0063', 'LQCM0064', 'LQCM0065', 'LQCM0066', 'LQCM0105',
+     'LQCM0106', 'LQCM0107', 'LQCM0117', 'LQCM0118', 'LQCM0120', 'LQCM0122', 'LQCM0125', 'LQCM0126',
+     'LQCM0127', 'LQCM0130', 'LQCM0131', 'LQCM0132', 'LQCM0133', 'LQCM0135', 'LQCM0136', 'LQCM0138',
+     'LQCM0139'
+   )
+   AND statut <> 'inactif';
+
 -- message-boite
 -- « À la classe qui vient », le mot de Sélène remis au démarrage. Oliv a dit « Rien à faire » sur
 -- ce mot ; le chantier y pose l'accent de « Sélène » (décision 32) et un incipit entier. Tout ce
@@ -804,3 +1700,17 @@ UPDATE gl_lore_feuillets
    SET texte = REPLACE(texte, 'Je m''appelle Selene.', 'Je m''appelle Sélène.')
  WHERE feuillet_code = 'message-boite'
    AND LOCATE('Je m''appelle Selene.', texte) > 0;
+
+UPDATE gl_lore_feuillets
+   SET titre = REPLACE(titre, 'Selene', 'Sélène'),
+       incipit = REPLACE(incipit, 'Selene', 'Sélène'),
+       texte = REPLACE(texte, 'Selene', 'Sélène'),
+       texte_accessible = REPLACE(texte_accessible, 'Selene', 'Sélène'),
+       signature = REPLACE(signature, 'Selene', 'Sélène'),
+       idee_cle = REPLACE(idee_cle, 'Selene', 'Sélène'),
+       contexte = REPLACE(contexte, 'Selene', 'Sélène')
+ WHERE statut = 'actif'
+   AND type = 'message';
+
+UPDATE gl_lore_feuillets SET incipit = 'Si vous lisez ces mots, c''est qu''on vous a confié la boîte.'
+ WHERE feuillet_code = 'message-boite' AND statut = 'actif';

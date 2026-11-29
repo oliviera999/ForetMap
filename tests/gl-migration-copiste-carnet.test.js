@@ -3,11 +3,14 @@
 /**
  * Migration `gl_copiste_carnet` (lot contenu-4, étiquette mig-copiste-carnet) : les anciennes pages
  * du copiste sont rangées (inactives, jamais effacées), 41 notes et 4 enveloppes entrent en base,
- * `GL2P-04` prend la voix de Sélène, trois pages et le mot de la boîte sont corrigés.
+ * `GL2P-04` prend la voix de Sélène, trois pages et le mot de la boîte sont corrigés ; puis les
+ * corrections du carnet de Sélène (60 remplacements, accent, 128 incipits, deux pages éteintes) et
+ * les questions de lore qui suivent (réécrites ou éteintes).
  *
  * Le test rejoue **le fichier lui-même** sur l'état d'avant : les pages de l'instantané du banc
  * (`data/gl/sim/contenu-prod-2026-11-07.json`), posées dans la base de test le temps du test, puis
- * retirées. Les tables retrouvent leur contenu d'avant à la fin.
+ * retirées. L'instantané n'a pas les questions de lore : le test en pose quelques-unes, d'essai.
+ * Les tables retrouvent leur contenu d'avant à la fin.
  */
 
 require('./helpers/setup');
@@ -26,6 +29,36 @@ const NOTES = JSON.parse(
   fs.readFileSync(path.join(ROOT, 'data', 'gl', 'copiste', 'notes.json'), 'utf8'),
 ).notes;
 const CODES_NOTES = NOTES.map((n) => n.code);
+const CORR = JSON.parse(
+  fs.readFileSync(
+    path.join(ROOT, 'data', 'gl', 'carnet', 'corrections-carnet-selene-2026-11-24.json'),
+    'utf8',
+  ),
+);
+/** Types de pages du carnet de Sélène (les notes du copiste n'en sont pas). */
+const TYPES_CARNET = ['feuillet', 'scene', 'reponse', 'vierge', 'message'];
+const COLONNES_TEXTE = [
+  'titre',
+  'incipit',
+  'texte',
+  'texte_accessible',
+  'signature',
+  'idee_cle',
+  'contexte',
+];
+/** Pages dont `texte` est réécrit par la première partie de la migration (contrôlées à part). */
+const TEXTE_ETAPE_1 = new Set([
+  'GL2P-04',
+  'ep-echo-02',
+  'ep-I-07',
+  'sc-landes-course',
+  'message-boite',
+]);
+const MARQUEUR = '[24/11 C1 ter]';
+const REECRITE = Object.keys(CORR.questions_lore.reecrire)[0];
+const NON_GABARIT = Object.keys(CORR.questions_lore.reecrire)[1];
+const COPISTE_CITEE = CORR.questions_lore.inactiver[0].codes[0];
+const DEJA_INACTIVE = 'LQCMT4901';
 const ISO_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/;
 
 const TABLES = [
@@ -34,6 +67,8 @@ const TABLES = [
 ];
 const sauvegarde = new Map();
 let avant = null;
+let attendu = null;
+let remplacementsTrouves = 0;
 
 async function run(sql, params = []) {
   const [res] = await pool.query(sql, params);
@@ -84,6 +119,88 @@ async function pagesAvant() {
   });
 }
 
+/**
+ * Rejoue en mémoire, sur les pages d'avant, la seconde partie de la migration (remplacements dans
+ * l'ordre du fichier, accent, incipits, pages éteintes) : ce que la base doit contenir ensuite.
+ * Compte au passage les remplacements qui trouvent leur ancien texte.
+ */
+function simuler(pages) {
+  const parCode = new Map(pages.map((p) => [String(p.feuillet_code), { ...p }]));
+  remplacementsTrouves = 0;
+  for (const r of CORR.remplacements) {
+    const page = parCode.get(r.code);
+    const texte = page ? page[r.champ] : null;
+    if (typeof texte !== 'string') continue;
+    const occurrences = texte.split(r.ancien).length - 1;
+    if (occurrences === 0 || (!r.toutes && occurrences !== 1)) continue;
+    page[r.champ] = texte.split(r.ancien).join(r.nouveau);
+    remplacementsTrouves += 1;
+  }
+  for (const page of parCode.values()) {
+    if (page.statut !== 'actif' || !TYPES_CARNET.includes(page.type)) continue;
+    for (const col of COLONNES_TEXTE) {
+      if (typeof page[col] === 'string') {
+        page[col] = page[col].split(CORR.accent.de).join(CORR.accent.vers);
+      }
+    }
+  }
+  for (const [code, incipit] of Object.entries(CORR.incipits)) {
+    const page = parCode.get(code);
+    if (page && page.statut === 'actif') page.incipit = incipit;
+  }
+  for (const { code } of CORR.feuillets_inactifs) {
+    const page = parCode.get(code);
+    if (page) Object.assign(page, { statut: 'inactif', offert_cloture: 0 });
+  }
+  return parCode;
+}
+
+/** Questions de lore d'essai : l'instantané du banc ne porte pas cette table. */
+async function questionsEssai() {
+  const scope = await queryOne('SELECT slug FROM gl_qcm_lore_scopes ORDER BY slug ASC LIMIT 1');
+  const categorie = await queryOne(
+    'SELECT slug FROM gl_qcm_lore_categories ORDER BY slug ASC LIMIT 1',
+  );
+  assert.ok(scope && categorie, 'scope et catégorie de lore attendus sur une base à jour');
+  const base = (code, numero, champs) => ({
+    question_code: code,
+    chapitre_slug: scope.slug,
+    categorie_slug: categorie.slug,
+    numero_dans_categorie: 94000 + numero,
+    question: 'Question',
+    choix_a: 'Le fil renoué',
+    choix_b: 'Pas un chant',
+    choix_c: 'Les formes de Selene',
+    choix_d: 'Autre page',
+    choix_e: '',
+    reponse_correcte: 'A',
+    reponse_texte: null,
+    notes_pedagogiques: null,
+    feedback_correct: null,
+    feedback_a: null,
+    statut: 'actif',
+    ...champs,
+  });
+  return [
+    base(REECRITE, 1, {
+      question:
+        "Quel feuillet du carnet de Selene s'ouvre ainsi : « Je n'irai pas plus loin que cette pa… » ?",
+      reponse_texte: 'Une page de Selene',
+      feedback_correct: 'Oui : Selene écrit ici.',
+      feedback_a: 'SELENE, en capitales, ne bouge pas.',
+    }),
+    // Une question que quelqu'un a déjà reformulée : hors gabarit, elle n'est pas réécrite.
+    base(NON_GABARIT, 2, { question: 'De quelle page de Selene vient cette phrase ?' }),
+    base(COPISTE_CITEE, 3, {
+      question:
+        "Quel feuillet du copiste s'ouvre ainsi : « Bon. Pour l'instant, elle se débrouille… » ?",
+    }),
+    base('LQCM0239', 4, { notes_pedagogiques: "Note d'auteur." }),
+    base('LQCM0117', 5, { notes_pedagogiques: '' }),
+    base(DEJA_INACTIVE, 6, { question: 'Que cherche Selene ?', statut: 'inactif' }),
+  ];
+}
+
 async function photo(table, cle) {
   return queryAll(`SELECT * FROM ${table} ORDER BY ${cle} ASC`);
 }
@@ -100,6 +217,8 @@ before(async () => {
   );
   avant = await pagesAvant();
   await upsertRows('gl_lore_feuillets', avant);
+  await upsertRows('gl_qcm_lore_questions', await questionsEssai());
+  attendu = simuler(avant);
   await runMigration();
 });
 
@@ -235,6 +354,131 @@ test('trois pages corrigées et le mot de la boîte (décision 32)', async () =>
   const boite = await texte('message-boite');
   assert.ok(boite.includes("Je m'appelle Sélène."), 'message-boite');
   assert.ok(!boite.includes("Je m'appelle Selene."), 'message-boite');
+});
+
+test('carnet : les 60 remplacements trouvent leur ancien texte, la base porte le texte attendu', async () => {
+  assert.equal(remplacementsTrouves, 60, 'remplacements appliqués sur l’instantané');
+  const rows = await queryAll(
+    `SELECT feuillet_code, statut, offert_cloture, ${COLONNES_TEXTE.join(', ')} FROM gl_lore_feuillets`,
+  );
+  const enBase = new Map(rows.map((r) => [String(r.feuillet_code), r]));
+  for (const [code, page] of attendu) {
+    const r = enBase.get(code);
+    assert.ok(r, `${code} : page absente`);
+    for (const col of COLONNES_TEXTE) {
+      if (col === 'texte' && TEXTE_ETAPE_1.has(code)) continue;
+      if (code === 'GL2P-04' && (col === 'signature' || col === 'incipit')) continue;
+      assert.equal(r[col], page[col], `${code} : ${col}`);
+    }
+    if (page.type !== 'copiste') assert.equal(r.statut, page.statut, `${code} : statut`);
+  }
+});
+
+test('carnet : ni cri, ni « du sud », ni « Selene », ni cœurs dans les pages actives', async () => {
+  const rows = await queryAll(
+    `SELECT feuillet_code, ${COLONNES_TEXTE.join(', ')} FROM gl_lore_feuillets
+      WHERE statut = 'actif' AND type IN (${TYPES_CARNET.map(() => '?').join(', ')})`,
+    TYPES_CARNET,
+  );
+  assert.ok(rows.length > 100, 'les pages du carnet sont là');
+  for (const r of rows) {
+    for (const col of COLONNES_TEXTE) {
+      const texte = r[col] || '';
+      // Seule `ep-finale`, le final de juin, garde le cri.
+      if (r.feuillet_code !== 'ep-finale') {
+        assert.ok(!/kr(?:â|aa)/i.test(texte), `${r.feuillet_code} (${col}) : cri de l’oiseau`);
+      }
+      assert.ok(!texte.includes('du sud'), `${r.feuillet_code} (${col}) : « du sud »`);
+      assert.ok(!texte.includes('Selene'), `${r.feuillet_code} (${col}) : « Selene » sans accent`);
+      assert.ok(!texte.includes('cœurs'), `${r.feuillet_code} (${col}) : « cœurs »`);
+    }
+  }
+});
+
+test('carnet : 128 incipits écrits, sans astérisque ni double espace', async () => {
+  const codes = Object.keys(CORR.incipits);
+  assert.equal(codes.length, 128);
+  const rows = await queryAll(
+    `SELECT feuillet_code, incipit FROM gl_lore_feuillets
+      WHERE feuillet_code IN (${codes.map(() => '?').join(', ')})`,
+    codes,
+  );
+  assert.equal(rows.length, 128, 'les 128 pages sont dans l’instantané');
+  for (const r of rows) {
+    assert.equal(r.incipit, CORR.incipits[r.feuillet_code], `${r.feuillet_code} : incipit`);
+  }
+  const actifs = await queryAll(
+    "SELECT feuillet_code, incipit FROM gl_lore_feuillets WHERE statut = 'actif' AND incipit IS NOT NULL",
+  );
+  for (const r of actifs) {
+    assert.ok(!r.incipit.includes('*'), `${r.feuillet_code} : astérisque dans l’incipit`);
+    assert.ok(!/ {2}/.test(r.incipit), `${r.feuillet_code} : deux espaces de suite dans l’incipit`);
+  }
+});
+
+test('carnet : ep-I-13 et rep-II-05 sont éteintes, jamais effacées', async () => {
+  for (const code of ['ep-I-13', 'rep-II-05']) {
+    const r = await queryOne(
+      'SELECT statut, offert_cloture, texte FROM gl_lore_feuillets WHERE feuillet_code = ?',
+      [code],
+    );
+    assert.ok(r, `${code} : page effacée`);
+    assert.equal(r.statut, 'inactif', code);
+    assert.equal(Number(r.offert_cloture), 0, code);
+    assert.ok(r.texte && r.texte.length > 50, `${code} : le texte reste en base`);
+  }
+});
+
+test('questions de lore : réécrites sous le gabarit, éteintes par code, accent posé', async () => {
+  const q = async (code) =>
+    queryOne('SELECT * FROM gl_qcm_lore_questions WHERE question_code = ?', [code]);
+
+  const reecrite = await q(REECRITE);
+  assert.equal(reecrite.question, CORR.questions_lore.reecrire[REECRITE]);
+  assert.equal(reecrite.statut, 'actif');
+  assert.equal(reecrite.choix_a, 'Le fil renoué', 'les choix ne changent pas');
+  assert.equal(reecrite.choix_c, 'Les formes de Sélène', 'accent dans un choix');
+  assert.equal(reecrite.reponse_texte, 'Une page de Sélène');
+  assert.equal(reecrite.feedback_correct, 'Oui : Sélène écrit ici.');
+  assert.equal(reecrite.feedback_a, 'SELENE, en capitales, ne bouge pas.');
+  assert.equal(reecrite.reponse_correcte, 'A');
+
+  const horsGabarit = await q(NON_GABARIT);
+  assert.equal(
+    horsGabarit.question,
+    'De quelle page de Sélène vient cette phrase ?',
+    'hors gabarit : accent posé, question non réécrite',
+  );
+
+  const copiste = await q(COPISTE_CITEE);
+  assert.equal(copiste.statut, 'inactif');
+  assert.ok(copiste.notes_pedagogiques.startsWith(`${MARQUEUR} cite une ancienne page du copiste`));
+
+  const idee = await q('LQCM0239');
+  assert.equal(idee.statut, 'inactif');
+  assert.ok(
+    idee.notes_pedagogiques.startsWith(`Note d'auteur. ${MARQUEUR} idée-clé de rep-II-05`),
+    'le motif s’ajoute à la note existante',
+  );
+  const ancienJeu = await q('LQCM0117');
+  assert.equal(ancienJeu.statut, 'inactif');
+  assert.ok(ancienJeu.notes_pedagogiques.startsWith(`${MARQUEUR} ancien jeu`));
+  for (const r of [copiste, idee, ancienJeu]) {
+    assert.equal(r.notes_pedagogiques.split(MARQUEUR).length - 1, 1, 'le marqueur une seule fois');
+  }
+
+  const dejaInactive = await q(DEJA_INACTIVE);
+  assert.equal(dejaInactive.question, 'Que cherche Selene ?', 'une question inactive ne bouge pas');
+
+  const actives = await queryAll(
+    "SELECT question_code, question FROM gl_qcm_lore_questions WHERE statut = 'actif'",
+  );
+  for (const r of actives) {
+    assert.ok(
+      !r.question.startsWith('Quel feuillet du copiste'),
+      `${r.question_code} : cite encore une ancienne page du copiste`,
+    );
+  }
 });
 
 test('un deuxième passage ne change aucune ligne', async () => {

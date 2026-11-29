@@ -209,6 +209,26 @@ test('copiste : la dernière note du plateau 4 se termine par « elle m’a sauv
   );
 });
 
+test('copiste : la migration porte chaque note du fichier, mot pour mot', () => {
+  const dir = path.join(ROOT, 'migrations');
+  const nom = fs.readdirSync(dir).find((f) => /^\d{3}_gl_copiste_carnet\.sql$/.test(f));
+  assert.ok(nom, 'migration gl_copiste_carnet introuvable');
+  const sql = fs.readFileSync(path.join(dir, nom), 'utf8');
+  const litteral = (s) => `'${s.replace(/'/g, "''")}'`;
+  const manques = [];
+  for (const note of NOTES) {
+    const incipit = [...note.texte].slice(0, 80).join('');
+    const attendu = [
+      `(${litteral(note.code)}, 'copiste', ${litteral(note.liasse)}, ${note.ordre},`,
+      `${litteral(note.titre)},`,
+      `${litteral(note.texte)},`,
+      `${litteral(incipit)},`,
+    ].join('\n   ');
+    if (!sql.includes(attendu)) manques.push(note.code);
+  }
+  aucun(manques, 'note absente de la migration (la régénérer depuis le fichier)');
+});
+
 test('copiste : le fichier du dépôt est celui du chantier, octet pour octet', (t) => {
   if (!fs.existsSync(SOURCE)) {
     t.skip('sources du chantier retirées du dépôt');

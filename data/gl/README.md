@@ -195,6 +195,10 @@ Runtime — **obtention** : découverte à l’entrée en zone (`POST /api/gl/lo
 
 `notes.json` (format `copiste-notes v1`) : les 41 notes du copiste (liasses `copiste-p1` à `copiste-p4` et `copiste-juin`) et les 4 enveloppes (`copiste-enveloppe`), mot pour mot. **Le fichier fait foi** : la migration `gl_copiste_carnet` est générée depuis lui et pose ces textes dans `gl_lore_feuillets` (`type = 'copiste'`, `feuillet_code` = `code`) ; aucune note ne s'écrit en base seulement. La `legende` d'une enveloppe n'a pas de colonne en base : elle se lit dans le fichier. Les anciennes pages du copiste restent en base, inactives. Contrôle : `tests/content/gl-copiste-notes.test.js`, avec sa propre liste de mots (le filtre commun ne s'applique pas à la voix du copiste).
 
+## Corrections du carnet de Sélène (`data/gl/carnet/`)
+
+`corrections-carnet-selene-2026-11-24.json` (format `corrections-carnet-selene v1`) : les corrections des pages actives du carnet relevées en prod le 24/11/2026 — 60 remplacements gardés par l'ancien texte exact (`texte`, `texte_accessible`), l'accent de « Sélène », 128 incipits, 2 pages éteintes (`ep-I-13`, `rep-II-05`), 42 questions de lore « s'ouvre ainsi » réécrites et 49 éteintes. **Le fichier fait foi** : la seconde partie de la migration `gl_copiste_carnet` est générée depuis lui (`gl_lore_feuillets`, `gl_qcm_lore_questions`). Contrôle : `tests/content/gl-carnet-selene-corrections.test.js`. Depuis cette migration, **ne plus réimporter** `corpus-feuillets-selene.xlsx` ni `qcm-lore-gnomes-et-licornes.xlsx` sans les avoir mis à jour : ces tableurs gardent les anciens textes, anciennes pages du copiste comprises.
+
 ## « Tenir à deux » (données JSON)
 
 Répertoire `tenir/` : contenus de la mouture « Tenir à deux » (zones de chasse, questions de
