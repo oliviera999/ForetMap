@@ -48,7 +48,11 @@ const TENIR_FLAGS = [
   ['gameplay.tenir_sablier_phase_auto', 'Sablier du tour : passer au souffle à la fin'],
   [
     'gameplay.tenir_progression_applique_case',
-    'Progression : appliquer la case d’arrivée (sinon ±1 case seulement)',
+    'Progression : appliquer la case d’arrivée (sinon, déplacement seul)',
+  ],
+  [
+    'gameplay.tenir_relance',
+    'Sort Relance (éteint par défaut ; allumé, il rouvre l’attente « Garder ce jet »)',
   ],
   [
     'gameplay.feuillet_zone_traversal_enabled',

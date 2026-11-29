@@ -237,11 +237,14 @@ test('Progression sur une Trame ne crée pas de ressource nette (C1) : −coût 
     .send({ phase: 'clos' })
     .expect(200);
   await ouvrirTourEnJeu(request, app, ctx);
-  // Jet de l'équipe (dernier jet du tour), puis placement juste avant la Trame 1.
+  // Jet de l'équipe (dernier jet du tour), puis placement juste avant la Trame 1. Faces fixes
+  // (3 : une case sans effet) : le sort Relance étant éteint par défaut, la case d'arrivée
+  // s'applique aussitôt — un jet tiré au sort qui tombait sur la Trame 2 la donnait une
+  // première fois, et le test E4, plus bas, ne la recevait plus dans le même tour.
   const jet = await request(app)
     .post(api('/tenir/lancer'))
     .set(auth(ctx.adminToken))
-    .send({ mode: 'serveur', teamId: team.id });
+    .send({ mode: 'physique', faces: [1, 2], teamId: team.id });
   assert.equal(jet.status, 201, JSON.stringify(jet.body));
   await execute('UPDATE gl_teams SET position_marker_id = ? WHERE id = ?', [
     ctx.markers[1].id,
@@ -257,7 +260,8 @@ test('Progression sur une Trame ne crée pas de ressource nette (C1) : −coût 
     .post(api(`/spell-casts/drafts/${d.body.draft.id}/launch`))
     .set(auth(member.token));
   assert.equal(l.status, 200, JSON.stringify(l.body));
-  assert.equal(await total(), t0 - 1, 'Progression sur une Trame : −1 (coût), rien de créé');
+  // Une case de Progression coûte 2 gemmes (décision du 29/11/2026).
+  assert.equal(await total(), t0 - 2, 'Progression sur une Trame : −2 (coût), rien de créé');
 });
 
 test('cases positives (M3) : une case « +2 cœurs » du plateau ne donne aucune ressource (son mouvement seulement)', async () => {

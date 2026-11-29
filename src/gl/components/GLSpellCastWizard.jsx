@@ -426,6 +426,7 @@ export function GLSpellCastWizard({
             pagesPalies={pagesPalies}
             value={effectParams}
             onChange={setEffectParams}
+            gameId={gameId}
             onSubmit={handleParamsSubmit}
             busy={spellCast?.busy || fundLoading}
           />

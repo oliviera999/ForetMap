@@ -15,7 +15,7 @@ const MODULES_ESCALIER = Object.freeze({
   page_temoin: 'la page témoin',
   sorts: 'trois sorts',
   lumiere: 'la jauge de Lumière',
-  marche: 'le Marché, trois sorts de plus',
+  marche: 'le Marché, les derniers sorts',
 });
 
 /** Réglage de la partie → module de l'escalier qui le tient fermé tant qu'il n'est pas ouvert. */

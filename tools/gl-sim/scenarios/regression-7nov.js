@@ -51,7 +51,8 @@ async function sondeProgression(ctx, tour) {
       const delta = Number(apres.t) - Number(avant.t);
       noter(
         'C1',
-        delta === -1 && r.body?.effectResult?.arrival === undefined,
+        // Une case de Progression coûte 2 gemmes (décision du 29/11/2026).
+        delta === -2 && r.body?.effectResult?.arrival === undefined,
         `Progression acceptée, Δ bourses = ${delta}, case appliquée = ${r.body?.effectResult?.arrival !== undefined}`,
       );
     } else {

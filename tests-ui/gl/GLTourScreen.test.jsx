@@ -664,3 +664,62 @@ describe('GLTourScreen', () => {
     });
   });
 });
+
+describe('GLTourScreen — tour resté ouvert', () => {
+  const monter = (round) => {
+    apiGlMock.mockReset();
+    apiGlMock.mockImplementation(async (path) => {
+      if (path.endsWith('/tenir/tour')) return tourView({ round });
+      if (path.includes('/journal/')) return { events: [], teams: [] };
+      return { ok: true };
+    });
+    return render(
+      <GLTourScreen
+        game={{ id: 7 }}
+        teams={teams}
+        roster={[]}
+        tenir={tenir}
+        token="tok"
+        onReloadGame={vi.fn()}
+      />,
+    );
+  };
+  const appelsDePhase = () =>
+    apiGlMock.mock.calls
+      .filter(([path]) => String(path).endsWith('/tenir/tour/phase'))
+      .map(([, , body]) => body);
+
+  test('ouvert depuis 13 h : le bandeau propose de le clore ; rien ne se clôt sans appui', async () => {
+    monter({
+      ...tourView().round,
+      phase: 'souffle',
+      souffle: { dort: true },
+      resteOuvert: true,
+      ouvertLe: '2026-11-23',
+    });
+    const bandeau = await screen.findByTestId('gl-tour-reste-ouvert');
+    expect(bandeau).toHaveTextContent('Le tour du 23 novembre est resté ouvert. Le clore ?');
+    expect(appelsDePhase()).toEqual([]);
+    fireEvent.click(screen.getByTestId('gl-tour-reste-ouvert-clore'));
+    await waitFor(() => expect(appelsDePhase()).toEqual([{ phase: 'clos' }]));
+  });
+
+  test('resté en phase de jeu : l’appui passe au souffle, le voile dort, puis clôt', async () => {
+    monter({ ...tourView().round, phase: 'jeu', resteOuvert: true, ouvertLe: '2026-11-23' });
+    fireEvent.click(await screen.findByTestId('gl-tour-reste-ouvert-clore'));
+    await waitFor(() =>
+      expect(appelsDePhase()).toEqual([{ phase: 'souffle', dort: true }, { phase: 'clos' }]),
+    );
+  });
+
+  test('ouvert depuis 2 h, ou déjà clos : pas de bandeau', async () => {
+    const vue = monter({ ...tourView().round, phase: 'jeu', resteOuvert: false });
+    await screen.findByTestId('gl-tour-titre');
+    await waitFor(() => expect(apiGlMock).toHaveBeenCalled());
+    expect(screen.queryByTestId('gl-tour-reste-ouvert')).toBeNull();
+    vue.unmount();
+    monter({ ...tourView().round, phase: 'clos', resteOuvert: true, ouvertLe: '2026-11-23' });
+    await screen.findByRole('button', { name: 'Ouvrir le tour' });
+    expect(screen.queryByTestId('gl-tour-reste-ouvert')).toBeNull();
+  });
+});

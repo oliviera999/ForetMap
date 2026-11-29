@@ -303,7 +303,7 @@
       "id": "olu-40",
       "moment": "sort",
       "expression": "explique",
-      "texte": "Progression : une case, pas plus. Mais la bonne.",
+      "texte": "Progression : en avant ou en arrière, vous choisissez le nombre de cases. Deux gemmes la case.",
       "variables": []
     },
     {
@@ -737,7 +737,7 @@
       "id": "olu-pf-defi_case",
       "moment": "premiere_fois",
       "cle": "defi_case",
-      "seance_escalier": 1,
+      "seance_escalier": 2,
       "expression": "curieux",
       "texte": "Une case Défi, c'est rare. Vous avez une semaine pour le préparer ; relevé, il fait reculer le voile.",
       "variables": []
@@ -820,7 +820,7 @@
       "id": "olu-pf-sorts",
       "moment": "premiere_fois",
       "cle": "sorts",
-      "seance_escalier": 3,
+      "seance_escalier": 4,
       "expression": "joie",
       "texte": "Le grimoire s'ouvre : trois sorts pour commencer. Chacun verse sa part dans le pot, et le sort part.",
       "variables": []
@@ -829,7 +829,7 @@
       "id": "olu-pf-lumiere",
       "moment": "premiere_fois",
       "cle": "lumiere",
-      "seance_escalier": 3,
+      "seance_escalier": 4,
       "expression": "explique",
       "texte": "La jauge de Lumière monte avec les cartes que la caravane garde. Pleine, elle fait reculer le voile de cinq cases.",
       "variables": []
@@ -838,9 +838,9 @@
       "id": "olu-pf-marche",
       "moment": "premiere_fois",
       "cle": "marche",
-      "seance_escalier": 4,
+      "seance_escalier": 5,
       "expression": "joie",
-      "texte": "Le Marché ouvre. Ce que tu achètes au comptoir, tu le gardes toute l'année.",
+      "texte": "Le Marché ouvre, hors du tour, depuis ton compte. Ce que tu y achètes, tu le gardes toute l'année.",
       "variables": []
     },
     {
@@ -903,7 +903,7 @@
       "id": "olu-pf-comptes",
       "moment": "premiere_fois",
       "cle": "comptes",
-      "seance_escalier": 4,
+      "seance_escalier": 5,
       "expression": "explique",
       "texte": "Le Marché et le Seuil s'ouvrent depuis le compte de chacun.",
       "variables": []

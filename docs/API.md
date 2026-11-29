@@ -438,6 +438,37 @@ entre présents non en retrait, reste au plus riche), `fenetre`, `limite`, `exec
 (`effectEvents`, `effect_applied_at` posé par le système) ou met le sort en file du prof
 (`spell_file`) ; `awaiting-effect` ne liste que les sorts `execution = 'prof'` ;
 `POST …/effect-applied { zoneKey }` applique « Nommer » (page pâlie → réparée, sans ressource).
+**Journal regroupé et tour resté ouvert** (29 novembre 2026). `GET /api/gl/journal/games/:id`, pour
+une partie « Tenir » : les pages données à l'ouverture (`feuillet_discovered`, `source: 'ouverture'`)
+sont servies en **une** ligne (`teamId: null`, `payload: { source: 'ouverture', regroupe: true,
+pages }`, « Les équipes reçoivent les pages d'ouverture. ») ; deux `page_lue` de la même page par
+la même équipe à moins de 60 s n'en font qu'une. Le regroupement se fait à la présentation : les
+évènements restent en base. `total` compte les lignes servies. La vue du tour (`round` de
+`GET …/tenir`, `GET …/tenir/tour`) porte `resteOuvert` (booléen : tour non clos ouvert depuis plus
+de 12 h, calculé par la base) et `ouvertLe` (`AAAA-MM-JJ`) ; la console affiche alors « Le tour du
+{date} est resté ouvert. Le clore ? ». Rien ne se clôt sans appui.
+
+**Relance éteint par un réglage** (29 novembre 2026) : `gameplay.tenir_relance` (booléen, défaut
+`false`). Éteint, le sort reste au catalogue (`gl_spells`, `gl_chapter_spells`) mais il est fermé
+pour toute partie « Tenir » : `POST …/spell-casts/drafts` → 409 `SPELL_ESCALIER`, `GET …/tenir/sorts`
+et `game.chapter_spells` ne le portent pas, `GET …/tenir/olu` ne sert pas sa ligne, et aucun jet
+n'est mis en suspens (`arrival.enSuspens` absent, `round.arriveesEnSuspens` vide). Allumé, il suit
+l'escalier (marche 5 au plateau 1) et tout ce qui suit s'applique. `GET|PUT …/admin/spells/:code/tenir`
+porte `eteintParReglage: true` pour un sort que son réglage éteint.
+
+**Progression, déplacement libre** (29 novembre 2026) : l'effet `move_delta` admet, à côté de
+`choix: [..]`, la forme `{ pas_libre: true, cout_par_case, max_cases }` (`max_cases` de 0 à 20,
+0 = sans plafond, 6 par défaut). `POST …/spell-casts/drafts { spellCode, teamId, effectParams:
+{ delta } }` : `delta` entier non nul, au plus `max_cases` en valeur absolue — sinon 400
+`SPELL_PARAM_DELTA` ; au-delà du camp ou avant le départ, 409 `NO_PATH` (« Le chemin s'arrête
+avant. ») ; bourses et réserve trop courtes, 409 `SPELL_GEMMES_CASES` (« Pas assez de gemmes pour
+{n} cases. »). Le coût (`draft.required.gems`) vaut `cout_par_case × |delta|`, calculé par le
+serveur à chaque lecture du pot et au lancement ; le chemin est rejoué au lancement (409 `NO_PATH`,
+rien n'est débité). `GET …/tenir/sorts` : le sort porte `coutParCase`, `deltaMin`, `deltaMax`
+(bornes du chemin, du plafond et de ce que l'équipe peut payer) et `effetPublic` ; il n'est servi
+que si une case au moins est payable. `effet_public` des sorts d'un chapitre porte `pas_libre`,
+`cout_par_case`, `max_cases`.
+
 **Relance** (effet `reroll`, 9 novembre 2026) : brouillon et lancement exigent un jet de l'équipe
 en suspens (sinon 409 `SPELL_FENETRE`, « … tant que la case d'arrivée ne s'est pas appliquée ») ;
 l'effet annule ce jet (événements `jet_annule` puis `move` de retour avec
@@ -730,7 +761,7 @@ Au tableau, rien ne change. En `hybride` et sur `tablette`, les équipes jouent 
 
 - **Marché au chapitre 1** : remplacé par l'escalier du chapitre 1 (voir « Ensemble unifié,
   PR 2 ») — `POST /api/gl/games` ne pose plus la surcharge `{ marche: false }` ; le Marché
-  s'ouvre à la séance 4.
+  s'ouvre à la séance 5.
 - **Profil `court`** (`PUT …/tenir/profil { profil: 'court' }`, à côté de `complet`) : `marche_pendant_tour: false` et `lecture_pendant_tour: false`. Pendant un tour
   ouvert, `permissions.lire` vaut `false` et `POST …/chasse/pages/:zoneKey/ouvrir` ou
   `…/tenir` répondent **409 `LECTURE_EN_VEILLEE`**, « À lire en veillée. » ; hors tour, tout
@@ -881,11 +912,12 @@ Prompt `docs/GL_ENSEMBLE_UNIFIE_PROMPT.md` § 7. Migrations 367 à 370.
 
 **L'escalier du chapitre 1 (M8).** Au plateau 1, les règles s'ouvrent séance après séance
 (cœur pur `src/shared/glTenirEscalierCore.js`, miroir `lib/shared/` ; côté partie
-`lib/glEscalier.js`) : 1 avancer, chercher, défi de case, défis de la Trame ; 2 tenir, l'erreur
-du jour ; 3 le voile, la page témoin, trois sorts (`SL002` et les deux du peuple), la jauge de
-Lumière ; 4 le Marché, trois sorts (`SL005`, `SL036`, `SL004`).
+`lib/glEscalier.js`), en cinq marches depuis le 29 novembre 2026 : 1 avancer, chercher, défis de
+la Trame ; 2 tenir, l'erreur du jour, le défi de case ; 3 le voile, la page témoin ; 4 trois
+sorts (`SL002` et les deux du peuple), la jauge de Lumière ; 5 le Marché, les derniers sorts
+(`SL036`, `SL004`, et `SL005` quand le réglage `tenir_relance` est allumé).
 
-- Le **pas** vit dans les surcharges de la partie (`escalier: true`, `escalier_pas: 1..4`).
+- Le **pas** vit dans les surcharges de la partie (`escalier: true`, `escalier_pas: 1..5`).
   `POST /api/gl/games` le pose à 1 sur un chapitre de plateau 1 quand `gameplay.tenir_escalier`
   est levé (copie de configuration comprise : la séance d'une autre partie ne se copie pas) ;
   il monte de 1 à chaque tour clos (`POST …/tenir/tour/phase { phase: 'clos' }`) et sur
@@ -899,15 +931,24 @@ Lumière ; 4 le Marché, trois sorts (`SL005`, `SL036`, `SL004`).
   comme pour l'équipe. `permissions.marche` suit le Marché de l'escalier.
 - Refus : `POST …/chasse/pages/:zoneKey/tenir` → 409 `ESCALIER_FERME` ;
   `POST …/spell-casts/drafts` → 409 `SPELL_ESCALIER` (« Ce sort s'ouvre plus tard dans le
-  chapitre. ») ; `GET …/tenir/sorts` ne liste pas un sort d'une marche pas montée ; Marché → 403
-  `MARCHE_FERME` jusqu'à la séance 4.
+  chapitre. ») ; `GET …/tenir/sorts` et `game.chapter_spells` (état d'une partie « Tenir ») ne
+  portent pas un sort d'une marche pas montée ; Marché → 403 `MARCHE_FERME` jusqu'à la séance 5.
+- **Cinq marches, une par jour** (29 novembre 2026) : `dernier` vaut 5 (1 avancer, chercher,
+  Trame ; 2 tenir, erreur du jour, défi de case ; 3 voile, page témoin ; 4 sorts, Lumière ;
+  5 Marché, derniers sorts). À la clôture d'un tour, la marche ne monte que si la dernière montée
+  (dernier `escalier_pas`, ou création de la partie) a plus de 12 h, comparé en base ;
+  `POST …/tenir/escalier/suite` n'est pas bridé. `sorts` de l'évènement `escalier_pas` ne liste
+  que les sorts réellement ouverts (un sort éteint par son réglage n'y est pas). Remis par
+  `PUT …/tenir/profil`, l'escalier repart de la séance atteinte à une marche par jour.
 - `POST …/tenir/tour/phase { phase: 'souffle' }` voile pas encore ouvert : `souffle: { faces: [],
   bonus: 0, total: 0, dort: true, ferme: true }`, aucun évènement `voile_avance` ni `voile_dort`.
 - Jauge de Lumière : les cartes comptent dès la séance 1 ; `lumiere.active` vaut `false` et aucun
-  palier ne tombe avant la séance 3 — d'ici là, la jauge s'arrête un point sous le palier
+  palier ne tombe avant la séance 4 — d'ici là, la jauge s'arrête un point sous le palier
   (`lumiere_palier` − 1), sans palier en attente.
 - **Page témoin** : à l'ouverture du tour de la séance 3 (ou sur « Ouvrir la suite » pendant un
-  tour), la zone `endormie` la plus proche du départ passe `palie`, une seule fois par partie.
+  tour), une zone `endormie` passe `palie`, une seule fois par partie : celle au plus grand
+  `rang_case` inférieur ou égal au rang de la dernière équipe encore en route (hors camp) ; s'il
+  n'y en a pas, la plus proche du départ.
 - Évènements : `escalier_pas` `{ pas, modules, sorts, motif: 'tour_clos' | 'prof', roundNumber }`,
   `page_temoin` `{ zoneKey, roundNumber }`.
 - Le profil `prologue` est supprimé (migration 369 : `complet` + escalier à la séance atteinte).

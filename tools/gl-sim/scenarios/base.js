@@ -117,7 +117,7 @@ const SCENARIOS = [
   scenario({
     id: 'escalier',
     description:
-      'Escalier du chapitre 1 : séance 1 avancer et chercher, 2 tenir, 3 le voile et les sorts, 4 le Marché.',
+      'Escalier du chapitre 1, une marche par séance : 1 avancer et chercher, 2 tenir, 3 le voile, 4 les sorts et la Lumière, 5 le Marché.',
     surface: 'tablette',
     escalier: true,
   }),

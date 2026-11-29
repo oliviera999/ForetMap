@@ -234,10 +234,53 @@ async function sortsAvantJet(ctx, equipe, operateur) {
   }
 }
 
-async function sortsApresJet(ctx, equipe, operateur) {
+/**
+ * Nombre de cases d'une Progression (déplacement libre, 29/11/2026) : le plus petit nombre qui
+ * remet l'équipe trois cases devant le voile, borné par ce que le serveur sert (`deltaMax` :
+ * chemin, plafond, bourses). L'équipe ne recule jamais. `0` : rien à lancer.
+ */
+function casesDeProgression({ pathIndex, voilePosition, deltaMax }) {
+  const max = Math.floor(Number(deltaMax) || 0);
+  if (max < 1) return 0;
+  const voulu = (Number(voilePosition) || 0) + 3 - (Number(pathIndex) || 0);
+  return Math.min(Math.max(1, voulu), max);
+}
+
+async function sortsApresJet(ctx, equipe, operateur, tour) {
   if (!ctx.rng.chance(penchant(equipe, 'sorts') * 0.3)) return;
+  if (!ctx.partie.sorts.has(SORTS.PROGRESSION)) return;
+  // La décision de lancer ne change pas ; seul le nombre de cases se calcule, d'après ce que
+  // l'écran de l'équipe reçoit (`GET …/tenir/sorts`) et la vue du tour après le jet.
+  const a = acteurPour(ctx, equipe, 'sort', operateur);
+  const servis = await ctx.client.appel({
+    token: a.token,
+    method: 'get',
+    path: api(ctx, `/tenir/sorts?teamId=${equipe.id}`),
+    acteur: a.acteur,
+    membres: a.membres,
+    geste: 'sorts-proposes',
+  });
+  const sort = (servis.body?.moments || [])
+    .flatMap((m) => m.sorts || [])
+    .find((x) => x.code === SORTS.PROGRESSION);
+  if (!sort) return;
+  const vue = await ctx.client.appel({
+    token: ctx.mjToken,
+    method: 'get',
+    path: api(ctx, '/tenir/tour'),
+    geste: 'tour-apres-jet',
+  });
+  const moi = (vue.body?.teams || []).find((t) => Number(t.id) === equipe.id);
+  const delta = casesDeProgression({
+    pathIndex: moi?.pathIndex,
+    // Le voile ne bouge pas pendant la phase de jeu : sa position est celle du début du tour.
+    voilePosition: tour?.voilePosition ?? -1,
+    // Avant le déplacement libre, le sort se lançait d'une case : on garde ce repli.
+    deltaMax: sort.deltaMax ?? 1,
+  });
+  if (delta < 1) return;
   await lancerSort(ctx, equipe, operateur, SORTS.PROGRESSION, {
-    effectParams: { delta: 1 },
+    effectParams: { delta },
   });
 }
 
@@ -694,7 +737,7 @@ async function jouerEquipe(ctx, equipe, tour) {
   const moi = tour.teams.find((t) => Number(t.id) === equipe.id);
   if (!moi?.auCamp) await sortsAvantJet(ctx, equipe, operateur);
   await jeterEtAvancer(ctx, equipe, operateur);
-  if (!moi?.auCamp) await sortsApresJet(ctx, equipe, operateur);
+  if (!moi?.auCamp) await sortsApresJet(ctx, equipe, operateur, tour);
   await sortsEntraide(ctx, equipe, operateur, tour);
   await fouiller(ctx, equipe, operateur);
   await lireEtTenir(ctx, equipe, operateur);
@@ -702,6 +745,7 @@ async function jouerEquipe(ctx, equipe, tour) {
 }
 
 module.exports = {
+  casesDeProgression,
   SORTS,
   api,
   acteurPour,

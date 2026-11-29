@@ -1,0 +1,146 @@
+import { describe, test, expect, vi, beforeEach } from 'vitest';
+import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import {
+  GLSpellCastEffectParams,
+  buildDraftOptions,
+  neededParams,
+  pasLibreDe,
+  prixDesCases,
+} from '../../src/gl/components/spell-cast/GLSpellCastEffectParams.jsx';
+
+const apiGlMock = vi.fn();
+vi.mock('../../src/gl/services/apiGL.js', () => ({
+  apiGL: (...args) => apiGlMock(...args),
+}));
+
+// Progression (décision du 29/11/2026) : l'équipe choisit le sens et le nombre de cases, et paie
+// à la case. L'écran ne propose que ce que le serveur sert : un sens ou un nombre impossible
+// est absent, jamais grisé.
+const PROGRESSION = {
+  spell_code: 'SL002',
+  nom: 'Progression',
+  tenir_v2: true,
+  cible: 'pion_equipe',
+  fenetre: 'apres_jet',
+  effet_public: { type: 'move_delta', pas_libre: true, cout_par_case: 2, max_cases: 6 },
+};
+
+function servir(bornes) {
+  apiGlMock.mockResolvedValue({
+    moments: [
+      {
+        key: 'apres_jet',
+        sorts: bornes ? [{ code: 'SL002', coutParCase: 2, ...bornes }] : [],
+      },
+    ],
+  });
+}
+
+/** Formulaire tenu par un état local, comme dans l'assistant. */
+function monter(props = {}) {
+  let valeur = props.initial || {};
+  let vue = null;
+  const onSubmit = props.onSubmit || vi.fn();
+  const rendu = () => (
+    <GLSpellCastEffectParams
+      spell={props.spell || PROGRESSION}
+      teamId={2}
+      gameId={7}
+      value={valeur}
+      onChange={(v) => {
+        valeur = v;
+        vue.rerender(rendu());
+      }}
+      onSubmit={onSubmit}
+    />
+  );
+  vue = render(rendu());
+  return { onSubmit, lire: () => valeur };
+}
+
+describe('GLSpellCastEffectParams — Progression, autant de cases que l’équipe en paie', () => {
+  beforeEach(() => {
+    apiGlMock.mockReset();
+  });
+
+  test('fonctions pures : déplacement libre, ligne de prix, corps du brouillon', () => {
+    expect(pasLibreDe(PROGRESSION)).toEqual({ coutParCase: 2, maxCases: 6 });
+    expect(
+      pasLibreDe({ tenir_v2: true, effet_public: { type: 'move_delta', choix: [-1, 1] } }),
+    ).toBe(null);
+    expect(pasLibreDe(null)).toBe(null);
+    expect(neededParams(PROGRESSION)).toEqual(['delta']);
+    expect(prixDesCases(1, 2)).toBe('1 case : 2 gemmes');
+    expect(prixDesCases(3, 2)).toBe('3 cases : 6 gemmes');
+    expect(prixDesCases(1, 1)).toBe('1 case : 1 gemme');
+    expect(buildDraftOptions({ delta: 3 }).effectParams).toEqual({ delta: 3 });
+    expect(buildDraftOptions({ delta: -4 }).effectParams).toEqual({ delta: -4 });
+    expect(buildDraftOptions({ delta: 0 }).effectParams).toBeUndefined();
+    expect(buildDraftOptions({ delta: 1.5 }).effectParams).toBeUndefined();
+  });
+
+  test('le sens, puis le nombre borné par ce que le serveur sert, puis le prix', async () => {
+    servir({ deltaMin: -2, deltaMax: 3 });
+    const { onSubmit, lire } = monter();
+    await waitFor(() =>
+      expect(apiGlMock).toHaveBeenCalledWith('/api/gl/games/7/tenir/sorts?teamId=2'),
+    );
+    const continuer = screen.getByRole('button', { name: 'Continuer' });
+    expect(continuer).toBeDisabled();
+    // Rien n'est choisi : pas de nombre, pas de prix.
+    expect(screen.queryByTestId('gl-spell-pas-prix')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Avancer' }));
+    expect(screen.getByTestId('gl-spell-pas-prix')).toHaveTextContent('1 case : 2 gemmes');
+    // À une case, pas de bouton « moins » : absent, pas grisé.
+    expect(screen.queryByRole('button', { name: 'Une case de moins' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Une case de plus' }));
+    expect(screen.getByTestId('gl-spell-pas-prix')).toHaveTextContent('2 cases : 4 gemmes');
+    fireEvent.click(screen.getByRole('button', { name: 'Une case de plus' }));
+    expect(screen.getByTestId('gl-spell-pas-prix')).toHaveTextContent('3 cases : 6 gemmes');
+    // À la borne servie (3), plus de bouton « plus ».
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Une case de plus' })).toBeNull(),
+    );
+    expect(lire().delta).toBe(3);
+    // Reculer : la borne arrière (2) ramène le nombre.
+    fireEvent.click(screen.getByRole('button', { name: 'Reculer' }));
+    expect(lire().delta).toBe(-2);
+    expect(screen.getByTestId('gl-spell-pas-prix')).toHaveTextContent('2 cases : 4 gemmes');
+    expect(screen.queryByRole('button', { name: 'Une case de plus' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Une case de moins' }));
+    expect(lire().delta).toBe(-1);
+    expect(screen.getByRole('button', { name: 'Continuer' })).toBeEnabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Continuer' }));
+    expect(onSubmit).toHaveBeenCalledWith({ delta: -1 });
+    // Aucun bouton grisé parmi les choix.
+    const choix = screen.getByTestId('gl-spell-pas-libre');
+    expect(choix.querySelectorAll('button:disabled')).toHaveLength(0);
+  });
+
+  test('un sens impossible n’est pas proposé (au départ : pas de « Reculer »)', async () => {
+    servir({ deltaMin: 0, deltaMax: 4 });
+    monter();
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Reculer' })).toBeNull());
+    expect(screen.getByRole('button', { name: 'Avancer' })).toBeInTheDocument();
+  });
+
+  test('bornes pas encore servies : le plafond de l’effet borne, le serveur refusera le reste', async () => {
+    servir(null);
+    const { lire } = monter({ initial: { delta: 6 } });
+    await waitFor(() => expect(apiGlMock).toHaveBeenCalled());
+    expect(screen.getByTestId('gl-spell-pas-prix')).toHaveTextContent('6 cases : 12 gemmes');
+    expect(screen.queryByRole('button', { name: 'Une case de plus' })).toBeNull();
+    expect(lire().delta).toBe(6);
+  });
+
+  test('un déplacement à valeurs fixes garde ses boutons radio', () => {
+    const ancien = {
+      ...PROGRESSION,
+      effet_public: { type: 'move_delta', choix: [-1, 1] },
+    };
+    monter({ spell: ancien });
+    expect(screen.getAllByRole('radio')).toHaveLength(2);
+    expect(screen.queryByTestId('gl-spell-pas-libre')).toBeNull();
+    expect(apiGlMock).not.toHaveBeenCalled();
+  });
+});

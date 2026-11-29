@@ -42,7 +42,7 @@ describe('escalier du chapitre 1 — écrans', () => {
     apiGlMock.mockResolvedValue({ round: { number: 1, phase: 'jeu' } });
   });
 
-  test('écran d’équipe : « Jeter un sort » n’existe pas avant la séance 3, puis il paraît', async () => {
+  test('écran d’équipe : « Jeter un sort » n’existe pas avant la séance 4, puis il paraît', async () => {
     const ecran = (pas) => (
       <GLTenirEcranEquipe
         gameState={gameState}
@@ -61,6 +61,8 @@ describe('escalier du chapitre 1 — écrans', () => {
     }
     expect(document.querySelectorAll('[data-geste]:disabled')).toHaveLength(0);
     rerender(ecran(3));
+    expect(document.querySelector('[data-geste="jeter"]')).toBeNull();
+    rerender(ecran(4));
     expect(document.querySelector('[data-geste="jeter"]')).toBeTruthy();
     // Hors escalier : rien n'est masqué.
     rerender(ecran(null));
@@ -102,9 +104,9 @@ describe('escalier du chapitre 1 — écrans', () => {
     const { rerender } = render(
       <GLTenirProfilPanel gameId={7} tenir={tenir(2)} onChanged={onChanged} />,
     );
-    expect(screen.getByTestId('gl-tenir-escalier-pas').textContent).toContain('séance 2 sur 4');
+    expect(screen.getByTestId('gl-tenir-escalier-pas').textContent).toContain('séance 2 sur 5');
     expect(screen.getByTestId('gl-tenir-escalier').textContent).toMatch(
-      /À la séance 3 s’ouvriront : le voile, la page témoin, trois sorts, la jauge de Lumière/,
+      /À la séance 3 s’ouvriront : le voile, la page témoin\./,
     );
     // Le profil prologue n'est plus proposé.
     expect(screen.queryByRole('option', { name: /Prologue/ })).toBeNull();
@@ -128,7 +130,7 @@ describe('escalier du chapitre 1 — écrans', () => {
       }),
     );
     // Escalier monté : plus rien à ouvrir. Hors escalier : la case est décochée.
-    rerender(<GLTenirProfilPanel gameId={7} tenir={tenir(4)} onChanged={onChanged} />);
+    rerender(<GLTenirProfilPanel gameId={7} tenir={tenir(5)} onChanged={onChanged} />);
     expect(screen.getByTestId('gl-tenir-escalier-pas').textContent).toContain('tout est ouvert');
     expect(screen.queryByTestId('gl-tenir-escalier-suite')).toBeNull();
     expect(screen.getByRole('checkbox', { name: /Le voile/ }).disabled).toBe(false);

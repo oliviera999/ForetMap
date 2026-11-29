@@ -358,16 +358,17 @@ Au plateau 1, les règles ne s'expliquent plus d'un bloc : elles **s'ouvrent sé
 séance**. C'est l'**escalier du chapitre 1**, qui remplace l'ancien profil « Prologue ».
 
 1. **Séance 1** : avancer (les dés, les cases, la question de case, les péripéties), chercher
-   (deux fouilles, chaud, tiède, froid), le défi de case, et les défis de la Trame hors du tour.
-2. **Séance 2** : tenir une page (la page trouvée attend un lecteur de l'autre peuple) et
-   l'erreur du jour d'Olu.
-3. **Séance 3** : le voile et son premier dé gris, la **page témoin** (une zone proche du
-   départ pâlit toute seule, pour que les Gnomes essaient la réparation), trois sorts, la jauge
-   de Lumière.
-4. **Séance 4** : le Marché et trois sorts de plus. Ensuite, plus rien de nouveau.
+   (deux fouilles, chaud, tiède, froid), et les défis de la Trame hors du tour.
+2. **Séance 2** : tenir une page (la page trouvée attend un lecteur de l'autre peuple),
+   l'erreur du jour d'Olu et le défi de case.
+3. **Séance 3** : le voile et son premier dé gris, la **page témoin** (une zone juste
+   derrière la dernière équipe pâlit toute seule, pour que les Gnomes essaient la réparation).
+4. **Séance 4** : trois sorts et la jauge de Lumière.
+5. **Séance 5** : le Marché et les derniers sorts. Ensuite, plus rien de nouveau.
 
-Chaque tour clos monte une marche ; le MJ peut en monter une de plus d'un bouton (« Ouvrir la
-suite »), jamais redescendre. Aux plateaux 2, 3 et 4, tout est ouvert dès la première séance.
+La clôture d'un tour monte une marche, une par jour au plus (12 h) ; le MJ peut en monter une de
+plus d'un bouton (« Ouvrir la suite »), jamais redescendre. Un chapitre 1 joué en quatre séances
+n'atteint donc pas la marche 5, sauf « Ouvrir la suite » à la séance 4. Aux plateaux 2, 3 et 4, tout est ouvert dès la première séance.
 
 **Au camp**, l'écran annonce « Ce qui change au prochain chapitre » en trois lignes : le peuple
 de l'élève, ses nouveaux sorts, et ce que le plateau apporte (davantage de pages à retrouver, un

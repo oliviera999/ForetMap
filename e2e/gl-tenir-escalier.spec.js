@@ -5,7 +5,7 @@ const { servirPlateau } = require('./fixtures/gl-plateau.fixture');
 
 // Ensemble unifié, PR 2 (M8, M10) — l'escalier du chapitre 1, sur la tablette d'une équipe.
 // Séance 1 : on avance et on cherche ; ni sorts ni voile. Le prof ouvre la suite : à la séance 3
-// les sorts paraissent et la page témoin se pose. L'écran d'équipe montre trois choses : le
+// la page témoin se pose, à la séance 4 les sorts paraissent. L'écran d'équipe montre trois choses : le
 // plateau, **une** carte du moment (le gros bouton du geste à faire, avec l'appel du rôle) et
 // Olu ; le reste est dans le tiroir « L'équipe ». À 1024 × 768, rien ne défile. À la clôture du
 // tour, la projection accroche la séance suivante.
@@ -207,12 +207,16 @@ test.describe('GL — escalier du chapitre 1', () => {
       'Fouiller · 1 fouille',
     );
 
-    // --- Le prof ouvre la suite, deux fois : séance 3 ----------------------------------------
+    // --- Le prof ouvre la suite, trois fois : séances 2, 3 (le voile, la page témoin), 4 (les
+    // sorts, la Lumière). « Ouvrir la suite » n'est pas bridé par la marche par jour. ----------
     const s2 = await poster('/tenir/escalier/suite');
     expect(s2.escalier.pas).toBe(2);
     const s3 = await poster('/tenir/escalier/suite');
     expect(s3.escalier.pas).toBe(3);
-    expect(s3.ouvert.modules).toEqual(['voile', 'page_temoin', 'sorts', 'lumiere']);
+    expect(s3.ouvert.modules).toEqual(['voile', 'page_temoin']);
+    const s4 = await poster('/tenir/escalier/suite');
+    expect(s4.escalier.pas).toBe(4);
+    expect(s4.ouvert.modules).toEqual(['sorts', 'lumiere']);
     // La page témoin : une zone encore endormie a pâli, une seule fois.
     const temoin = await db.queryAll(
       "SELECT payload_json FROM gl_game_events WHERE game_id = ? AND event_type = 'page_temoin'",
@@ -274,9 +278,11 @@ test.describe('GL — escalier du chapitre 1', () => {
 
     await ecran.context.close();
     await context.close();
-    // Le pas n'a fait que monter : deux avances du prof, puis la clôture du tour.
+    // Le pas n'a fait que monter : trois avances du prof. La clôture du tour, le même jour, ne
+    // monte pas une marche de plus (une marche par jour) : la dernière attend la séance suivante.
     const fin = await (await request.get(api('/tenir'), { headers: prof })).json();
     expect(fin.escalier.pas).toBe(4);
-    expect(fin.escalier.monte).toBe(true);
+    expect(fin.escalier.monte).toBe(false);
+    expect(fin.escalier.prochaine.seance).toBe(5);
   });
 });
