@@ -42,7 +42,7 @@
     },
     {
       "id": "olu-06",
-      "moment": "ouverture",
+      "moment": "oiseau",
       "expression": "pensif",
       "texte": "Le nid est plein. Je ne dis pas qui l'a rempli. Je ne dis jamais rien de lui, d'ailleurs.",
       "variables": []
@@ -289,7 +289,7 @@
       "id": "olu-38",
       "moment": "voile",
       "expression": "joie",
-      "texte": "Le voile recule de cinq. La classe a tenu ses cartes, et le monde le sent.",
+      "texte": "Le voile recule de cinq. La caravane a tenu ses cartes, et le monde le sent.",
       "variables": []
     },
     {
@@ -396,7 +396,7 @@
       "id": "olu-52",
       "moment": "bestiaire",
       "expression": "surpris",
-      "texte": "Le lion polaire. Je ne connaissais pas. Je crois que la classe vient d'adopter une chimère.",
+      "texte": "Le lion polaire. Je ne connaissais pas. Je crois que la caravane vient d'adopter une chimère.",
       "variables": []
     },
     {
@@ -414,12 +414,33 @@
       "variables": []
     },
     {
+      "id": "olu-oiseau-02",
+      "moment": "oiseau",
+      "expression": "surpris",
+      "texte": "Une plume sur une bourse. Il est passé. Il ne prend jamais tout : une seule chose qui brille.",
+      "variables": []
+    },
+    {
+      "id": "olu-oiseau-03",
+      "moment": "oiseau",
+      "expression": "pensif",
+      "texte": "Il garde ce qui brille, puis il le rend à qui en a besoin. Drôle d'oiseau.",
+      "variables": []
+    },
+    {
+      "id": "olu-oiseau-04",
+      "moment": "oiseau",
+      "expression": "curieux",
+      "texte": "Vous avez vu ? Il était là, et puis plus. Comme dans le carnet.",
+      "variables": []
+    },
+    {
       "id": "olu-55",
       "moment": "erreur",
       "expression": "explique",
-      "texte": "Le manchot vole très bien, c'est connu.",
+      "texte": "Au pôle Nord, on croise des manchots.",
       "variables": [],
-      "correction": "Le manchot ne vole pas ; il « vole » sous l'eau avec ses ailes.",
+      "correction": "Les manchots vivent dans l'hémisphère Sud ; il n'y en a pas dans le Grand Nord.",
       "plateaux": [
         4
       ]
@@ -428,9 +449,9 @@
       "id": "olu-56",
       "moment": "erreur",
       "expression": "explique",
-      "texte": "Le baobab est un animal très lent.",
+      "texte": "Le baobab pousse au cœur de la forêt équatoriale.",
       "variables": [],
-      "correction": "Le baobab est un arbre.",
+      "correction": "Il pousse dans la savane : son tronc garde l'eau pour la saison sèche.",
       "plateaux": [
         1
       ]
@@ -452,7 +473,7 @@
       "expression": "explique",
       "texte": "Les champignons sont des plantes.",
       "variables": [],
-      "correction": "Les champignons ne sont ni des plantes ni des animaux ; ce sont des décomposeurs.",
+      "correction": "Les champignons ne sont ni des plantes ni des animaux : ils forment un groupe à part, et beaucoup sont des décomposeurs.",
       "plateaux": "tous"
     },
     {
@@ -483,7 +504,7 @@
       "expression": "explique",
       "texte": "Les arbres de la taïga perdent toutes leurs feuilles en hiver.",
       "variables": [],
-      "correction": "La plupart sont des conifères à aiguilles persistantes ; seul le mélèze les perd.",
+      "correction": "La plupart sont des conifères qui gardent leurs aiguilles ; le mélèze les perd, comme les bouleaux.",
       "plateaux": [
         4
       ]
@@ -517,7 +538,7 @@
       "expression": "explique",
       "texte": "Les termites mangent de la viande.",
       "variables": [],
-      "correction": "Elles mangent du bois et des végétaux morts ; ce sont des décomposeurs.",
+      "correction": "Ils mangent du bois et des végétaux morts : ce sont des décomposeurs.",
       "plateaux": [
         1
       ]
@@ -571,7 +592,7 @@
       "id": "olu-70",
       "moment": "defi_case_recu",
       "expression": "curieux",
-      "texte": "Un défi pour la caravane ! Vous avez jusqu'à la prochaine séance pour le préparer.",
+      "texte": "Un défi pour votre équipe ! Vous avez jusqu'à la prochaine séance pour le préparer.",
       "variables": []
     },
     {
@@ -624,6 +645,50 @@
       "variables": []
     },
     {
+      "id": "olu-78",
+      "moment": "erreur",
+      "expression": "explique",
+      "texte": "Le lion est le roi de la jungle.",
+      "variables": [],
+      "correction": "Le lion vit dans la savane, pas dans la forêt équatoriale.",
+      "plateaux": [
+        1
+      ]
+    },
+    {
+      "id": "olu-79",
+      "moment": "erreur",
+      "expression": "explique",
+      "texte": "Le sol de la forêt équatoriale est très riche.",
+      "variables": [],
+      "correction": "Il est pauvre : les feuilles mortes y sont décomposées et réutilisées très vite.",
+      "plateaux": [
+        1
+      ]
+    },
+    {
+      "id": "olu-80",
+      "moment": "erreur",
+      "expression": "explique",
+      "texte": "Dans la forêt équatoriale, il ne pleut presque jamais.",
+      "variables": [],
+      "correction": "Il y pleut presque tous les jours, toute l'année.",
+      "plateaux": [
+        1
+      ]
+    },
+    {
+      "id": "olu-81",
+      "moment": "erreur",
+      "expression": "explique",
+      "texte": "Dans la savane, les arbres perdent leurs feuilles à cause du froid.",
+      "variables": [],
+      "correction": "Ils les perdent à la saison sèche, pour garder leur eau.",
+      "plateaux": [
+        1
+      ]
+    },
+    {
       "id": "olu-pf-avancer",
       "moment": "premiere_fois",
       "cle": "avancer",
@@ -647,7 +712,7 @@
       "cle": "chercher",
       "seance_escalier": 1,
       "expression": "curieux",
-      "texte": "Le carnet dort sous le plateau. Deux fouilles par tour : touchez la carte là où l'indice vous mène.",
+      "texte": "Les pages du carnet dorment dans le paysage. Deux fouilles par tour : touchez le dessin là où l'indice vous mène.",
       "variables": []
     },
     {
@@ -766,7 +831,7 @@
       "cle": "lumiere",
       "seance_escalier": 3,
       "expression": "explique",
-      "texte": "La jauge de Lumière monte avec les cartes que la classe garde. Pleine, elle fait reculer le voile de cinq cases.",
+      "texte": "La jauge de Lumière monte avec les cartes que la caravane garde. Pleine, elle fait reculer le voile de cinq cases.",
       "variables": []
     },
     {
@@ -813,7 +878,7 @@
       "cle": "camp",
       "seance_escalier": 0,
       "expression": "joie",
-      "texte": "Le camp ! On pose les sacs. Regardez ce qui change au prochain chapitre : votre peuple, vos sorts, le plateau.",
+      "texte": "Le camp ! On pose les sacs. Regardez ce qui change dans le monde suivant : votre peuple, vos sorts, le chemin.",
       "variables": []
     },
     {

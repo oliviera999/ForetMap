@@ -5,28 +5,28 @@
       "id": "per-01",
       "plateau": 1,
       "biome_slug": "savane",
-      "texte": "Une mangouste a volé le dé. L'Opérateur relance de la main qui n'écrit pas.",
+      "texte": "Une mangouste a volé le dé. La ou le Gestionnaire relance de la main qui n'écrit pas.",
       "passable": true
     },
     {
       "id": "per-02",
       "plateau": 1,
       "biome_slug": "jungle_afc",
-      "texte": "Pluie de mousson sur la caravane : l'équipe répond à la prochaine question en chuchotant, et le Gestionnaire tranche en mimant.",
+      "texte": "Pluie de mousson sur la caravane : l'équipe répond à la prochaine question en chuchotant, et l'Opératrice ou l'Opérateur tranche en mimant.",
       "passable": true
     },
     {
       "id": "per-03",
       "plateau": 1,
       "biome_slug": "jungle_afc",
-      "texte": "Une colonne de fourmis traverse le plateau : l'équipe se lève, fait le tour de sa table en file indienne, et se rassied. Personne ne marche sur la colonne.",
+      "texte": "Une colonne de fourmis traverse le chemin : l'équipe se lève, fait le tour de sa table en file indienne, et se rassied. Personne ne marche sur la colonne.",
       "passable": true
     },
     {
       "id": "per-04",
       "plateau": 1,
       "biome_slug": "jungle_afc",
-      "texte": "Un calao s'est posé sur la carte. L'Éclaireur désigne la fouille sans parler, du bout du nez.",
+      "texte": "Un calao s'est posé sur la carte. L'Éclaireuse ou l'Éclaireur désigne la fouille sans parler, du bout du nez.",
       "passable": true
     },
     {
@@ -40,14 +40,14 @@
       "id": "per-06",
       "plateau": 1,
       "biome_slug": "savane",
-      "texte": "Le baobab a soif : chaque membre dit un mot qui contient la lettre O avant que l'Opérateur ne lance.",
+      "texte": "Le baobab a soif : chaque membre dit un mot qui contient la lettre O avant que la ou le Gestionnaire ne lance.",
       "passable": true
     },
     {
       "id": "per-07",
       "plateau": 1,
       "biome_slug": "savane",
-      "texte": "Nuit dans la savane : l'équipe répond à la prochaine question les yeux fermés, en écoutant le Secrétaire lire deux fois.",
+      "texte": "Nuit dans la savane : l'équipe répond à la prochaine question les yeux fermés, en écoutant la ou le Secrétaire lire deux fois.",
       "passable": true
     },
     {
@@ -61,7 +61,7 @@
       "id": "per-09",
       "plateau": 2,
       "biome_slug": "sahara",
-      "texte": "Tempête de sable : le Gestionnaire tranche la prochaine réponse les yeux fermés, sur la seule voix de son équipe.",
+      "texte": "Tempête de sable : l'Opératrice ou l'Opérateur tranche la prochaine réponse les yeux fermés, sur la seule voix de son équipe.",
       "passable": true
     },
     {
@@ -75,28 +75,28 @@
       "id": "per-11",
       "plateau": 2,
       "biome_slug": "sahara",
-      "texte": "Mirage : l'Éclaireur désigne deux endroits à fouiller, l'équipe vote à main levée pour le bon.",
+      "texte": "Mirage : l'Éclaireuse ou l'Éclaireur désigne deux endroits à fouiller, l'équipe vote à main levée pour le bon.",
       "passable": true
     },
     {
       "id": "per-12",
       "plateau": 2,
       "biome_slug": "foret_mediterraneenne",
-      "texte": "Les chèvres sont montées dans l'arganier : l'Opérateur lance les dés debout sur une seule jambe.",
+      "texte": "Les chèvres sont montées dans l'arganier : la ou le Gestionnaire lance les dés debout sur une seule jambe.",
       "passable": true
     },
     {
       "id": "per-13",
       "plateau": 2,
       "biome_slug": "foret_mediterraneenne",
-      "texte": "Le vent chaud a séché les gorges : l'équipe répond à la prochaine question sans aucun mot, seulement par gestes, et le Secrétaire traduit.",
+      "texte": "Le vent chaud a séché les gorges : l'équipe répond à la prochaine question sans aucun mot, seulement par gestes, et la ou le Secrétaire traduit.",
       "passable": true
     },
     {
       "id": "per-14",
       "plateau": 2,
       "biome_slug": "foret_mediterraneenne",
-      "texte": "Cigales : pendant que l'Opérateur est au tableau, l'équipe fait « tssss » à voix basse sans s'arrêter, et se tait dès qu'il se rassoit.",
+      "texte": "Cigales : pendant que l'Éclaireuse ou l'Éclaireur cherche l'endroit, l'équipe fait « tssss » à voix basse sans s'arrêter, et se tait dès que la fouille est faite.",
       "passable": true
     },
     {
@@ -110,7 +110,7 @@
       "id": "per-16",
       "plateau": 2,
       "biome_slug": "sahara",
-      "texte": "Le fennec entend tout : l'équipe doit répondre à la prochaine question avant que l'Éclaireur ait compté jusqu'à vingt, en silence. Sinon, on répond quand même.",
+      "texte": "Le fennec entend tout : l'équipe doit répondre à la prochaine question avant que l'Éclaireuse ou l'Éclaireur ait compté jusqu'à vingt, en silence. Sinon, on répond quand même.",
       "passable": true
     },
     {
@@ -124,14 +124,14 @@
       "id": "per-18",
       "plateau": 3,
       "biome_slug": "landes",
-      "texte": "Brume sur la lande : l'Éclaireur désigne la fouille avec le dos de la main, sans un mot.",
+      "texte": "Brume sur la lande : l'Éclaireuse ou l'Éclaireur désigne la fouille avec le dos de la main, sans un mot.",
       "passable": true
     },
     {
       "id": "per-19",
       "plateau": 3,
       "biome_slug": "foret_caducifoliee",
-      "texte": "Le geai a caché un gland : avant de lancer, l'Opérateur doit retrouver, dans la trousse d'un coéquipier, un objet que l'équipe a choisi en secret.",
+      "texte": "Le geai a caché un gland : avant de lancer, la ou le Gestionnaire doit retrouver, dans la trousse d'un membre de l'équipe, un objet que l'équipe a choisi en secret.",
       "passable": true
     },
     {
@@ -145,7 +145,7 @@
       "id": "per-21",
       "plateau": 3,
       "biome_slug": "foret_caducifoliee",
-      "texte": "Le blaireau creuse : l'Opérateur lance les dés en les faisant rouler sous la main, sans les soulever.",
+      "texte": "Le blaireau creuse : la ou le Gestionnaire lance les dés en les faisant rouler sous la main, sans les soulever.",
       "passable": true
     },
     {
@@ -166,7 +166,7 @@
       "id": "per-24",
       "plateau": 3,
       "biome_slug": "foret_caducifoliee",
-      "texte": "Chouette de minuit : l'équipe fait son choix de réponse en se parlant seulement à l'oreille, en chaîne, du Gestionnaire au Secrétaire.",
+      "texte": "Chouette de minuit : l'équipe fait son choix de réponse en se parlant seulement à l'oreille, en chaîne, jusqu'à l'Opératrice ou l'Opérateur.",
       "passable": true
     },
     {
@@ -194,7 +194,7 @@
       "id": "per-28",
       "plateau": 4,
       "biome_slug": "toundra",
-      "texte": "Les lemmings passent sous la table : l'Opérateur lance les dés accroupi.",
+      "texte": "Les lemmings passent sous la table : la ou le Gestionnaire lance les dés à genoux.",
       "passable": true
     },
     {
@@ -222,7 +222,7 @@
       "id": "per-32",
       "plateau": 4,
       "biome_slug": "taiga",
-      "texte": "Le loup chante : l'Opérateur hurle une fois, doucement, à la lune, avant de lancer. S'il ne veut pas, le Gestionnaire le fait.",
+      "texte": "Le loup chante : la ou le Gestionnaire hurle une fois, doucement, à la lune, avant de lancer. Si elle ou il ne veut pas, la ou le Secrétaire le fait.",
       "passable": true
     }
   ]

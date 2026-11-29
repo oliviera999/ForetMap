@@ -12,7 +12,8 @@
  * - chaque question de lecture active a un `feedback_incorrect`.
  *
  * Sur le FICHIER `data/gl/tenir/qcm-feedbacks-zones.json` : 36 retours pour 9 questions, sans
- * amorce « Non » ni mot interdit, et le bloc `remplacement` est bien celui de la migration 344.
+ * amorce « Non » ni mot interdit, et le bloc `remplacement` (rédaction de `GQCM0766` en prod
+ * depuis le 23/11 ; la migration 344 posait la précédente) est complet et cohérent.
  *
  * Une base neuve de CI sans corpus le dit et passe (contrôles sur les lignes présentes).
  */
@@ -52,24 +53,27 @@ test('fichier : 36 retours pour 9 questions, sans amorce « Non » ni mot interd
   assert.deepEqual(failures, []);
 });
 
-test('fichier : le bloc `remplacement` est celui que pose la migration 344', () => {
+test('fichier : le bloc `remplacement` (GQCM0766) est complet, un retour par mauvais choix', () => {
+  // Rédaction en prod depuis le 23/11 (questions des zones du plateau 1 réécrites) : la
+  // migration 344, gardée par l'ancien énoncé, ne s'applique plus ; on contrôle le bloc lui-même.
   const r = FICHIER.remplacement;
   assert.equal(r.question_code, 'GQCM0766');
   assert.equal(r.reponse_correcte, 'A');
-  const sql = fs.readFileSync(
-    path.join(ROOT, 'migrations', '344_gl_tenir_retours_qcm.sql'),
-    'utf8',
-  );
-  const champs = ['question', 'choix_a', 'choix_b', 'choix_c', 'choix_d', 'choix_e'];
-  champs.push('feedback_correct', 'feedback_b', 'feedback_c', 'feedback_d', 'feedback_e');
-  for (const champ of champs) {
-    const valeur = String(r[champ] || '');
-    assert.ok(valeur.trim(), `remplacement.${champ} vide`);
+  for (const letter of LETTERS) {
+    assert.ok(String(r[`choix_${letter}`] || '').trim(), `remplacement.choix_${letter} vide`);
+  }
+  const bonne = r.reponse_correcte.toLowerCase();
+  assert.equal(r[`feedback_${bonne}`], undefined, 'la bonne lettre n’a pas de retour');
+  for (const letter of LETTERS.filter((l) => l !== bonne)) {
+    assert.ok(String(r[`feedback_${letter}`] || '').trim(), `remplacement.feedback_${letter} vide`);
+  }
+  assert.ok(String(r.feedback_correct || '').trim(), 'remplacement.feedback_correct vide');
+  for (const [champ, valeur] of Object.entries(r)) {
+    if (typeof valeur !== 'string') continue;
     assert.equal(findForbiddenString(valeur), null, `remplacement.${champ}`);
-    assert.ok(
-      sql.includes(`${champ} = '${valeur.replace(/'/g, "''")}'`),
-      `la migration 344 ne pose pas remplacement.${champ} tel quel`,
-    );
+    if (champ.startsWith('feedback_') && champ !== 'feedback_correct') {
+      assert.doesNotMatch(valeur, /^non([\s,.:!;]|$)/i, `remplacement.${champ} : amorce « Non »`);
+    }
   }
 });
 

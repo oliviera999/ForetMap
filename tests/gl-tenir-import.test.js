@@ -30,7 +30,7 @@ before(async () => {
 });
 
 test('findForbiddenString : mots interdits à la frontière de mot, « Grise » sensible à la casse', () => {
-  assert.equal(findForbiddenString("L'Opérateur relance"), null);
+  assert.equal(findForbiddenString('La ou le Gestionnaire relance'), null);
   assert.equal(findForbiddenString('une bande grise sur le chemin'), null);
   assert.equal(findForbiddenString('Quand la Grise arrive'), 'Grise');
   assert.equal(findForbiddenString('le corbeau se tait'), 'corbeau');
