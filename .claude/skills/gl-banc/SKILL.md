@@ -65,6 +65,12 @@ Options utiles : `--seances N`, `--plateaux 1,3`, `--mots-interdits souple|stric
   assertions `COEURS` et `PARURES` sont dures, `PLAFOND` et `BOURSES-FIN` sont des signaux. À
   relancer dès qu'on touche au prix d'un sort, à un gain ou au plafond.
 
+- **Défis de la Trame** : `trame-equipe` est le seul scénario qui en joue (les scénarios de
+  référence n'en jouent aucun). À la dernière séance du chapitre 1, le prof joue en mode équipe
+  les défis de chaque équipe ; assertions `TRAME-PLAFOND` (un palier de Lumière venu de la Trame
+  au plus), `TRAME-ORDRE` (cartes mélangées), `TRAME-VIERGE`. À relancer dès qu'on touche à
+  `lib/glTrameDefis.js` ou à la Lumière.
+
 ## Ce qui fait échouer
 
 Après **chaque geste** : `checkTenirInvariantsFromDb`, réponse 5xx, mot interdit dans une
