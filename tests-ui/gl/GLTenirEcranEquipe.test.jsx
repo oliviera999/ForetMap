@@ -12,6 +12,12 @@ vi.mock('../../src/gl/services/apiGL.js', () => ({
 vi.mock('../../src/gl/realtime/glSocketClient.js', () => ({
   acquireGlSocket: () => ({ socket: null, release() {} }),
 }));
+// Sons du tour (lot ecrans-11) : on note ce qui serait joué, rien ne sonne.
+const playTourSoundMock = vi.fn(() => true);
+vi.mock('../../src/gl/utils/glVoyageurSounds.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  playTourSound: (...args) => playTourSoundMock(...args),
+}));
 
 /**
  * Chantier « écrans de séance », étape 4 — l'écran d'équipe en trois choses, monté en entier :
@@ -1305,5 +1311,133 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     rerender(ecran({ modules: { tableDeJeuEnabled: false } }));
     expect(screen.getByTestId('gl-tenir-equipe')).not.toHaveClass('gl-table');
     expect(screen.getByTestId('gl-tenir-equipe')).not.toHaveAttribute('data-peuple');
+  });
+
+  test('les moments forts (lot ecrans-11) : jamais sur la tablette d’équipe', async () => {
+    const etat = brancher({ round: { number: 1, phase: 'jeu' } });
+    const { rerender } = render(ecran({ tablette: true }));
+    await screen.findByTestId('gl-tenir-equipe');
+    etat.tour = { round: { number: 2, phase: 'ouverture' } };
+    rerender(
+      ecran({
+        tablette: true,
+        tenir: tenirWith(TOUT, { round: { number: 2, phase: 'ouverture' } }),
+      }),
+    );
+    await waitFor(() => expect(screen.getByTestId('gl-tenir-phase')).toHaveTextContent('Tour 2'));
+    expect(screen.queryByTestId('gl-moment-fort')).toBeNull();
+  });
+
+  describe('la couleur du monde et la nuit polaire (lot ecrans-11)', () => {
+    const markers = [
+      { id: 1, order_index: 0, sous_biome_slug: 'taiga' },
+      { id: 2, order_index: 1, sous_biome_slug: 'toundra_ete' },
+      { id: 3, order_index: 2, sous_biome_slug: 'toundra_hiver' },
+    ];
+    const partie = (position, game = {}) => ({
+      ...gameState,
+      game: { ...gameState.game, ...game },
+      markers,
+      teams: gameState.teams.map((t) => ({ ...t, position_marker_id: position })),
+    });
+
+    test('le biome en cours sur la racine, avec sa teinte ; pas de nuit l’été', async () => {
+      render(ecran({ gameState: partie(2) }));
+      const racine = await screen.findByTestId('gl-tenir-equipe');
+      expect(racine).toHaveAttribute('data-biome', 'toundra');
+      expect(racine).toHaveAttribute('data-sous-biome', 'toundra_ete');
+      expect(racine).not.toHaveAttribute('data-nuit');
+      expect(racine.style.getPropertyValue('--gl-biome-ambient')).toBe('#6b5e14');
+    });
+
+    test('toundra_hiver : la nuit polaire, quel que soit le chapitre', async () => {
+      for (const chapitre of [6, 7]) {
+        const { unmount } = render(
+          ecran({ gameState: partie(3, { chapter_id: chapitre, chapter_plateau_number: 4 }) }),
+        );
+        const racine = await screen.findByTestId('gl-tenir-equipe');
+        expect(racine).toHaveAttribute('data-nuit', 'true');
+        expect(racine.style.getPropertyValue('--gl-nuit-fond')).toBe('#0f1d2e');
+        expect(racine.style.getPropertyValue('--gl-nuit-texte')).toBe('#eef2f6');
+        unmount();
+      }
+    });
+
+    test('biome sans teinte : le biome, aucune teinte ; table éteinte : rien', async () => {
+      const mangrove = {
+        ...gameState,
+        markers: [{ id: 1, order_index: 0, sous_biome_slug: 'mangrove' }],
+        teams: gameState.teams.map((t) => ({ ...t, position_marker_id: 1 })),
+      };
+      const { rerender } = render(ecran({ gameState: mangrove }));
+      const racine = await screen.findByTestId('gl-tenir-equipe');
+      expect(racine).toHaveAttribute('data-biome', 'mangrove');
+      expect(racine.style.getPropertyValue('--gl-biome-ambient')).toBe('');
+      rerender(ecran({ gameState: partie(3), modules: { tableDeJeuEnabled: false } }));
+      const eteinte = screen.getByTestId('gl-tenir-equipe');
+      expect(eteinte).not.toHaveAttribute('data-biome');
+      expect(eteinte).not.toHaveAttribute('data-nuit');
+      expect(eteinte.style.getPropertyValue('--gl-nuit-fond')).toBe('');
+    });
+
+    test('poste du prof : ni teinte ni nuit (la console reste l’outil ForêtMap)', async () => {
+      render(ecran({ gameState: partie(3), agirPourEquipe: true }));
+      const racine = await screen.findByTestId('gl-tenir-equipe');
+      expect(racine).not.toHaveAttribute('data-biome');
+      expect(racine).not.toHaveAttribute('data-nuit');
+    });
+  });
+
+  describe('les sons du tour (lot ecrans-11)', () => {
+    const avecEvenements = (events) => ({ ...gameState, events });
+    const ouvert = [{ id: 1, eventType: 'tour_ouvert', payload: { roundNumber: 1 } }];
+    beforeEach(() => playTourSoundMock.mockClear());
+
+    test('tablette : son propre jet sonne (verre pour des Licornes), celui d’une autre équipe non', async () => {
+      const { rerender } = render(ecran({ tablette: true, gameState: avecEvenements(ouvert) }));
+      await screen.findByTestId('gl-tenir-equipe');
+      rerender(
+        ecran({
+          tablette: true,
+          gameState: avecEvenements([...ouvert, { id: 2, eventType: 'dice_roll', teamId: 3 }]),
+        }),
+      );
+      await waitFor(() => expect(screen.getByTestId('gl-tenir-equipe')).toBeInTheDocument());
+      expect(playTourSoundMock).not.toHaveBeenCalled();
+      rerender(
+        ecran({
+          tablette: true,
+          gameState: avecEvenements([
+            ...ouvert,
+            { id: 2, eventType: 'dice_roll', teamId: 3 },
+            { id: 3, eventType: 'dice_roll', teamId: 2 },
+          ]),
+        }),
+      );
+      await waitFor(() =>
+        expect(playTourSoundMock).toHaveBeenCalledWith('des', {
+          surface: 'tablette',
+          people: 'unicorn',
+        }),
+      );
+      expect(playTourSoundMock).toHaveBeenCalledTimes(1);
+    });
+
+    test('compte d’un élève, tour ouvert : rien ne sonne', async () => {
+      const { rerender } = render(ecran({ gameState: avecEvenements(ouvert) }));
+      await screen.findByTestId('gl-tenir-equipe');
+      rerender(
+        ecran({
+          gameState: avecEvenements([
+            ...ouvert,
+            { id: 2, eventType: 'dice_roll', teamId: 2 },
+            { id: 3, eventType: 'qcm_answer', teamId: 2, payload: { correct: true } },
+            { id: 4, eventType: 'page_tenue', teamId: 2 },
+          ]),
+        }),
+      );
+      await waitFor(() => expect(screen.getByTestId('gl-tenir-equipe')).toBeInTheDocument());
+      expect(playTourSoundMock).not.toHaveBeenCalled();
+    });
   });
 });

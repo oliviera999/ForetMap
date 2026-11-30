@@ -20,6 +20,9 @@ import { GL_ICONE_VOILE, tableDeJeuActive, useGlTableDeJeu } from '../../utils/g
 import { GLIconePeinte } from '../GLIconePeinte.jsx';
 import { GLMascotCatalogProvider } from '../../context/GLMascotCatalogContext.jsx';
 import { useGlOverlay } from '../../utils/glOverlayQueue.js';
+import { GLMomentFort } from './GLMomentFort.jsx';
+import { mondeEnCours, racineDuMonde } from '../../utils/glMondeDeLaTable.js';
+import { useGlTourSons } from '../../hooks/useGlTourSons.js';
 
 /** États d'une page du carnet → libellé affiché (jamais l'état brut). */
 export const PAGE_ETAT_LABELS = Object.freeze({
@@ -339,12 +342,37 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
       ),
     [state?.markers, state?.teams, state?.events, chapterMusicBiomeSlug],
   );
+  // Le monde en cours (lot ecrans-11) : le même que celui de la musique — sa scène au camp.
+  const monde = useMemo(
+    () =>
+      mondeEnCours(
+        { markers: state?.markers, teams: state?.teams, events: state?.events },
+        chapterMusicBiomeSlug,
+      ),
+    [state?.markers, state?.teams, state?.events, chapterMusicBiomeSlug],
+  );
+  // La couleur du monde et la nuit polaire, sur la racine (table allumée seulement).
+  const racine = racineDuMonde(table, monde);
+  // Les sons du tour (lot ecrans-11), au tableau : bas et courts, après « Activer le son ».
+  // Le voile qui avance n'ajoute aucun son : la musique pâlit (`palir`).
+  const [palir, setPalir] = useState(0);
+  useGlTourSons({
+    surface: 'projection',
+    pret: Boolean(state && tour),
+    events: state?.events,
+    carnet,
+    auCamp,
+    teams,
+    plateau: chapterPlateauNumber,
+    onPalir: () => setPalir((n) => n + 1),
+  });
   return (
     <div
       className={`gl-projection${carteOuverte ? ' gl-projection--carte' : ''}${
         erreurOlu ? ' gl-projection--olu' : ''
       }${table.active ? ` ${table.className}` : ''}`}
-      style={table.style}
+      style={racine.style}
+      {...racine.attributs}
       data-testid="gl-projection"
       data-vue={carteOuverte ? 'carte' : 'plateau'}
     >
@@ -386,6 +414,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
             introActive={chapterPlateauNumber == null && Boolean(state?.game)}
             biomeSlug={plateauMusicBiomeSlug}
             attenue={questionOuverte}
+            palir={palir}
           />
           {tour?.sablier?.phase && round?.phase === 'jeu' ? (
             <GLSablier
@@ -536,6 +565,20 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
           </footer>
         </>
       )}
+      {/* Les moments forts du tour (lot ecrans-11) : au tableau seulement, un à la fois, jamais
+          par-dessus une question ; table éteinte, rien. */}
+      <GLMomentFort
+        pret={Boolean(state && tour)}
+        round={round}
+        voile={voile}
+        carnet={carnet}
+        auCamp={auCamp}
+        equipesDuTour={tour?.teams || null}
+        teams={teams}
+        questionOuverte={questionOuverte}
+        active={table.active}
+        monde={monde}
+      />
     </div>
   );
 }

@@ -546,3 +546,156 @@ présentation `projection`, et la projection ne reçoit jamais `fouilleMode`.
 | `tests-ui/gl/GLPageArrachee.test.jsx`                                      | une fois par page, pas chez une autre équipe, mouvement réduit, jamais au-dessus d'une question     |
 | `tests-ui/gl/GLGameBoard.test.jsx`                                         | reflet, lanterne, loupe (appui long, toucher bref, glisser dehors), projection                      |
 | `tests/gl-mascot-catalog.test.js`, `tests/gl-mascots.test.js`              | pack du témoin hors du choix et de l'affectation, servi à part (élève, staff, projection)           |
+
+## 14. Les moments forts, Olu en portrait, la couleur du monde, les sons (lot ecrans-11)
+
+Le lot `ecrans-11` anime le tour au tableau (décision 34), donne un visage à Olu, la couleur du
+monde aux écrans de la table, une scène à la péripétie et des sons au tour. Tout se coupe avec
+l'interrupteur de la table (§ 2), sauf les sons, qui suivent le réglage « Sons du jeu ».
+
+### Le monde en cours
+
+Une seule source : `src/gl/utils/glMondeDeLaTable.js` (`mondeEnCours`). C'est le monde qui choisit
+déjà la musique (lot ecrans-5) : le sous-biome de la case la plus avancée jamais atteinte par une
+équipe (`resolvePlateauMusicBiomeSlug`), le biome du chapitre sinon. Il ne recule jamais. La saison
+de la toundra se lit dans le sous-biome (`toundra_ete`, `toundra_hiver`), jamais dans un numéro de
+chapitre.
+
+Scènes du monde (camp et péripétie), clé de médiathèque par biome :
+
+| Biome                      | Clé de la scène                                    |
+| -------------------------- | -------------------------------------------------- |
+| `jungle_afc`               | `joie_jungle_lianes-chimpanzes`                    |
+| `savane`                   | `joie_savane_balade-matriarche-suricates`          |
+| `sahara`                   | `joie_sahara_oasis-baignade-glissade`              |
+| `foret_mediterraneenne`    | `recit_02-chap2_reconnaissance-pays-mediterraneen` |
+| `foret_caducifoliee`       | aucune (l'image prévue est réservée) : parchemin   |
+| `landes`                   | `recit_03-chap3_landes-nommer-ensemble`            |
+| `taiga`                    | `recit_04-chap4_taiga-marche-neige`                |
+| `toundra`, `toundra_ete`   | `recit_05-chap5_toundra-ete-ouverture`             |
+| `toundra`, `toundra_hiver` | `recit_05-chap5_toundra-hiver-aurores`             |
+
+Une clé qui ne résout pas d'image, ou un biome hors de la table (`mangrove`, `prairie_steppe`,
+`desert_froid`, case `transition`) : fond de parchemin.
+
+### Les quatre moments forts
+
+`src/gl/components/tenir/GLMomentFort.jsx`, monté par la projection seule (jamais la tablette
+d'équipe). Trois secondes au plus ; un seul à la fois, par la file des surcouches (rang `moment`,
+entre le retour d'une question et les gains, § 10) ; jamais au-dessus d'une question (un moment né
+pendant une question est oublié ; une question qui s'ouvre ferme le moment en cours) ; un moment
+qui n'a pas pu se montrer en dix secondes est oublié ; mouvement réduit : un bandeau immobile de
+2 s ; interrupteur coupé : rien. Décoratif (`aria-hidden`) : tout ce qu'il montre se lit déjà dans
+le bandeau et le carnet. Aucune bourse.
+
+| Moment          | D'où il se déduit (entre deux lectures de la projection)  | Scène                                                                                                                                                       |
+| --------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Le tour s'ouvre | `round.number` augmente, tour non clos                    | un parchemin se déroule : « Tour {n} » en Cinzel, puis s'enroule                                                                                            |
+| Le voile avance | `voilePosition` augmente                                  | le nom de la phase sur un ruban, `GL_icone_voile` en repère fixe ; le voile reste la perte de couleur du plateau                                            |
+| Une page tient  | une page du carnet passe à `tenue`                        | la vignette de la page du gris à la couleur, de gauche à droite (sans elle, son titre sur parchemin) ; un fil doré (Licornes) et un brun (Gnomes) se nouent |
+| Le camp         | une équipe de plus arrive au camp (`tour.teams[].auCamp`) | la scène du monde en fond (parchemin sans elle), les figurines des équipes autour d'un feu                                                                  |
+
+Il n'existe pas de carte « Au camp » : la scène du camp est posée dans le moment fort, par-dessus
+la projection, chaque fois qu'une équipe de plus arrive au camp (ses figurines, et celles des
+équipes déjà là, autour du feu). La fin de la partie ne peut pas le dire : la projection se ferme
+quand la partie finit (« Cette projection est fermée »), constaté en e2e. Les deux couleurs de peuple des fils ne
+vivent que dans cette scène ; le fil du plateau reste doré pour tous (§ 12).
+
+### Olu en portrait
+
+`GLOluBulle` avec `table` (la carte du moment le lui passe quand la table est allumée) : Olu parle
+depuis un médaillon peint (`GL_olu_portrait`, 72 px sur la tablette, 112 px en projection ; repli :
+son portrait actuel, `MascotSpeaker`, dans un cercle de laiton) posé dans le coin haut gauche ; sa
+ligne devient une note épinglée sur parchemin (punaise de laiton, − 1,5°, posée en 0,35 s ; rien
+d'animé en mouvement réduit). Le texte et les règles d'Olu ne changent pas ; `gl-olu-bulle` et
+`data-moment` restent sur la note. Olu figé : rien. La console du prof ne passe pas `table` : le
+paragraphe d'avant. La projection ne monte pas `GLOluBulle` (l'erreur du jour d'Olu y a son bloc,
+lot ecrans-2) ; la taille de 112 px est prête pour le jour où elle le montera.
+
+Les images clés des moments forts et de la note vivent dans `src/gl/styles/gl-table-anim.css`
+(chaque règle de `gl-table.css` doit être sous `.gl-table`), importée par les deux composants.
+
+### La couleur du monde, et la nuit polaire
+
+La racine de la tablette d'équipe, de l'écran d'équipe du compte d'un élève et de la projection
+porte `data-biome` (et `data-sous-biome`) du monde en cours, et la variable `--gl-biome-ambient`
+(`racineDuMonde`, `styleDuMonde`). La feuille lit la teinte sur les accents : filet du bandeau,
+bords des cartes et des lignes, halo de la carte du moment et du plateau de la projection ;
+jamais le bois. Les valeurs vivent dans `glMondeDeLaTable.js` (seule source, test de contraste),
+pas dans la feuille : le cliquet des couleurs (`tests/color-tokens-guard.test.js`) refuse un
+nouveau littéral en CSS.
+
+| Biome                   | Teinte    | Contraste sur parchemin `#f2e8d5` |
+| ----------------------- | --------- | --------------------------------- |
+| `jungle_afc`            | `#1e5a3c` | 6,69:1                            |
+| `savane`                | `#8a5a12` | 4,86:1                            |
+| `sahara`                | `#7d5a2a` | 5,13:1                            |
+| `foret_mediterraneenne` | `#56662a` | 5,19:1                            |
+| `foret_caducifoliee`    | `#8e3b17` | 6,20:1                            |
+| `landes`                | `#743a6c` | 6,74:1                            |
+| `taiga`                 | `#1e5f5f` | 6,05:1                            |
+| `toundra` (été polaire) | `#6b5e14` | 5,34:1                            |
+
+Un biome sans teinte (`mangrove`, `prairie_steppe`, `desert_froid`, case `transition`) : aucune
+teinte, les accents gardent leur couleur de base.
+
+**Nuit polaire** : quand le monde en cours est le sous-biome `toundra_hiver` (jamais un numéro de
+chapitre ; il est au plateau 4), la racine porte `data-nuit="true"` : le parchemin devient le bleu
+nuit `#0f1d2e`, l'encre `#eef2f6` (15,1:1), l'encre douce `#b8c6d4` (9,8:1), le filet `#6f88a3`,
+l'accent `#8fd4c4` (10:1) ; le plateau s'assombrit de 15 % (`brightness(0.85)` sur le dessin). Le
+bois et le laiton ne changent pas. Le voile reste une perte de couleur : il désature la peinture,
+ce qu'un assombrissement de 15 % ne cache pas. « Mon sac » à la veillée garde sa lueur de feu (il
+ne porte ni `data-biome` ni `data-nuit`). Le poste du prof et la table éteinte : rien. Un bouton
+secondaire posé sur la nuit (carte du moment, tiroir, péripétie, projection) prend l'encre
+claire.
+
+### La péripétie illustrée
+
+`GLPeripetieOverlay` avec `table` (et `monde`, passés par la carte du moment) : le panneau prend en
+fond la scène du monde en cours (table ci-dessus), assombrie à 35 % (`--gl-ombre`) ; le titre, le
+texte du catalogue, le compte à rebours de 30 s et « On passe » sont sur une carte de parchemin
+(encre `#2a2018` sur `#f2e8d5`, AA ; en nuit polaire, `#eef2f6` sur `#0f1d2e`). « Le biome » est
+le monde en cours (case la plus avancée jamais atteinte), pas la case de la péripétie. Clé absente,
+biome hors table ou forêt caducifoliée : fond de parchemin. Sans `table` : l'affichage d'avant.
+Le texte d'une péripétie n'est jamais réécrit ici.
+
+### Les sons du tour
+
+Même moteur de synthèse que les sons du voyageur (`src/gl/utils/glVoyageurSounds.js`, Web Audio,
+aucun fichier, aucune licence) ; le rattachement aux évènements dans `src/gl/utils/glTourSons.js`,
+joué par `useGlTourSons` (projection, tablette d'équipe). **Les Gnomes sonnent bois** (claquement
+sec, 820 Hz et un partiel à 1 960 Hz, 70 ms), **les Licornes sonnent verre** (do7 et un partiel
+inharmonique × 2,76, 320 ms). L'oiseau n'a que du bruit blanc passé dans un filtre passe-bande :
+jamais une note, jamais une voix, jamais un cri.
+
+| Moment            | Son                                                                | Né de                                                   | Projection | Tablette  |
+| ----------------- | ------------------------------------------------------------------ | ------------------------------------------------------- | ---------- | --------- |
+| Dés révélés       | trois claquements de bois (Gnomes) ou trois tintements de verre    | évènement `dice_roll` (peuple de son équipe)            | oui        | la sienne |
+| Bonne réponse     | tierce majeure résolue (do5 → mi5), 0,4 s                          | `qcm_answer` avec `payload.correct === true`            | oui        | oui       |
+| « Pas encore »    | deux notes douces qui montent d'une quarte (sol4 → do5) et restent | `pas_encore`                                            | oui        | oui       |
+| L'oiseau se pose  | trois souffles de bruit filtré (900 Hz)                            | `carnet.kraa.at` change (l'équipe : dernière `fouille`) | oui        | la sienne |
+| Page trouvée      | la note suivante du motif du plateau                               | `page_trouvee` (rang : pages déjà trouvées du carnet)   | oui        | oui       |
+| Page tenue        | bois et verre ensemble                                             | `page_tenue`                                            | oui        | oui       |
+| Le voile avance   | **aucun son** : la musique pâlit ; sans musique, silence           | `voile_avance`                                          | oui        | non       |
+| Palier de Lumière | le motif du plateau en entier, vite (70 ms par note)               | `lumiere_palier`                                        | oui        | non       |
+| Chapardeur        | quatre battements d'ailes plus vifs (bruit filtré, 1 100 Hz)       | `chapardeur` (l'équipe : `teamId` ou membre chapardé)   | oui        | la sienne |
+| Camp              | les notes trouvées du plateau, lentement (350 ms), sans trou       | `arrivee_camp` de la première équipe (`premiere`)       | oui        | non       |
+
+Motifs pentatoniques de 8 notes, un par plateau (un chapitre par plateau) : plateau 1 `do5 ré5
+mi5 sol5 mi5 la5 sol5 do6` ; plateau 2 `ré5 mi5 fa#5 la5 si5 la5 ré6 mi6` ; plateau 3 `sol4 la4 si4
+ré5 mi5 ré5 sol5 la5` ; plateau 4 `la4 do5 ré5 mi5 sol5 mi5 la5 do6`. La neuvième page reprend le
+motif au début, une octave au-dessus, et y reste.
+
+- **Volumes** : 0,22 en projection, 0,10 sur la tablette d'équipe ; rien sur le compte d'un élève ni
+  au poste du prof (`playTourSound` sans surface ne joue rien). « La sienne » : la tablette ne joue
+  ce son que pour un évènement de sa propre équipe. Quatre sons au plus par lecture, espacés de
+  450 ms. La première lecture ne sonne jamais.
+- **Au tableau**, rien ne sonne avant « Activer le son » sur ce poste (le geste crée aussi le
+  contexte audio). Sur la tablette, le premier toucher débloque le contexte audio.
+- **La musique pâlit** (`useGLPlateauMusic`, prop `palir` de `MusicPlayer`) : passe-bas de 8 000 à
+  600 Hz en 0,4 s et volume × 0,5, tenus 3 s, puis retour en 2 s. Les deux lecteurs sont branchés
+  une fois sur un `BiquadFilter` (`MediaElementSource`), seulement si le contexte audio tourne et
+  que la piste vient de la même origine (`/uploads/…`) — sinon le volume pâlit seul. Sans piste
+  qui joue : rien.
+- **Réglage** : `modules.voyageur_sounds_enabled`, libellé « Sons du jeu » ; il coupe aussi les sons
+  du tour. Le bouton de chaque élève (dans « Mon sac ») coupe ceux de son appareil.

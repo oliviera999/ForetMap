@@ -254,8 +254,8 @@ export const MODULE_TOGGLES = [
   },
   {
     key: 'modules.voyageur_sounds_enabled',
-    label: 'Sons du voyageur',
-    hint: 'Petits sons synthétisés (« +1 », niveau atteint, sortilèges, gestes de mascotte), à volume bas. Chaque élève peut aussi les couper depuis Mon sac. Éteindre ici les coupe pour toute la plateforme (utile en classe).',
+    label: 'Sons du jeu',
+    hint: 'Petits sons synthétisés (« +1 », niveau atteint, sortilèges, gestes de mascotte), à volume bas. Chaque élève peut aussi les couper depuis Mon sac. Éteindre ici les coupe pour toute la plateforme (utile en classe), y compris les sons du tour : dés, réponses, pages, oiseau, au tableau et sur les tablettes d’équipe.',
   },
   {
     key: 'modules.table_de_jeu_enabled',

@@ -42,6 +42,7 @@ describe('glOverlayQueue — la file', () => {
       'peripetie',
       'question',
       'retour',
+      'moment',
       'gain',
       'notification',
     ]);

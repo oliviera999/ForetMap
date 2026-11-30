@@ -652,3 +652,382 @@
     background: var(--gl-table-bois-uni);
   }
 }
+
+/*
+ * ── Les moments forts du tour, au tableau (lot ecrans-11, étape 1) ──
+ * `GLMomentFort`, monté par la projection seule : une courte scène centrée par-dessus le
+ * plateau, trois secondes au plus (`--gl-moment-duree`), jamais cliquable. Un seul à la fois
+ * (file des surcouches), jamais au-dessus d'une question. Mouvement réduit : `.is-reduit`, un
+ * bandeau immobile de 2 s. Aucun texte sur le bois : parchemin ou plaque.
+ */
+.gl-table .gl-moment-fort {
+  position: fixed;
+  inset: 0;
+  z-index: var(--fm-z-panel);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  animation: gl-moment-fondu var(--gl-moment-duree, 3s) ease-in-out both;
+}
+.gl-table .gl-moment-fort__parchemin,
+.gl-table .gl-moment-fort__ruban,
+.gl-table .gl-moment-fort__titre-page {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  border: 1px solid var(--gl-filet);
+  background: var(--gl-parchemin-grain), var(--gl-parchemin);
+  color: var(--gl-encre);
+  box-shadow: var(--gl-ombre-carte);
+}
+/* Le tour s'ouvre : le parchemin se déroule, puis s'enroule (largeur du papier). */
+.gl-table .gl-moment-fort__parchemin {
+  padding: 0.5em 1.4em;
+  border-radius: 6px;
+  font-size: clamp(48px, 5vw, 96px);
+  animation: gl-moment-deroule var(--gl-moment-duree, 3s) ease-in-out both;
+}
+.gl-table .gl-moment-fort__rouleau {
+  align-self: stretch;
+  width: 0.35em;
+  border-radius: 0.2em;
+  background: var(--gl-laiton);
+  box-shadow: inset 0 0 0 1px var(--gl-laiton-bord);
+}
+.gl-table .gl-moment-fort__titre {
+  white-space: nowrap;
+}
+/* Le voile avance : la phase sur un ruban, le pictogramme fixe à côté. */
+.gl-table .gl-moment-fort__ruban {
+  padding: 0.35em 1em;
+  border-radius: 10px;
+  font-size: clamp(32px, 3vw, 56px);
+  font-weight: var(--fw-bold);
+}
+/* Une page tient : la vignette du gris à la couleur, de gauche à droite ; deux fils se nouent. */
+.gl-table .gl-moment-fort__page {
+  display: grid;
+  justify-items: center;
+  gap: 0.4em;
+}
+.gl-table .gl-moment-fort__vignette {
+  position: relative;
+  display: block;
+  width: min(36vw, 520px);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 3px solid var(--gl-laiton-bord);
+  border-radius: 8px;
+  background: var(--gl-parchemin);
+  box-shadow: var(--gl-ombre-carte);
+}
+.gl-table .gl-moment-fort__vignette-gris,
+.gl-table .gl-moment-fort__vignette-couleur {
+  position: absolute;
+  inset: 0;
+  background: var(--gl-moment-vignette) center / cover no-repeat;
+}
+.gl-table .gl-moment-fort__vignette-gris {
+  filter: grayscale(1);
+}
+.gl-table .gl-moment-fort__vignette-couleur {
+  animation: gl-moment-couleur var(--gl-moment-duree, 3s) ease-out both;
+}
+.gl-table .gl-moment-fort__titre-page {
+  max-width: min(60vw, 900px);
+  margin: 0;
+  padding: 0.6em 1.2em;
+  border-radius: 10px;
+  font-size: clamp(32px, 3vw, 56px);
+  font-weight: var(--fw-bold);
+}
+.gl-table .gl-moment-fort__fils {
+  width: min(30vw, 420px);
+  height: auto;
+  overflow: visible;
+}
+.gl-table .gl-moment-fort__fil {
+  fill: none;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 130;
+  animation: gl-moment-fil var(--gl-moment-duree, 3s) ease-out both;
+}
+/* Deux couleurs de peuple, dans cette scène seulement (le fil du plateau reste doré). */
+.gl-table .gl-moment-fort__fil--licornes {
+  stroke: var(--accent-warning-solid);
+}
+.gl-table .gl-moment-fort__fil--gnomes {
+  stroke: var(--accent-bark);
+}
+.gl-table .gl-moment-fort__noeud {
+  fill: var(--gl-laiton-bord);
+  stroke: var(--accent-bark);
+  stroke-width: 2;
+  animation: gl-moment-noeud var(--gl-moment-duree, 3s) ease-out both;
+}
+.gl-table .gl-moment-fort__noeud {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+/* Le camp : la scène du monde (parchemin sans elle), les figurines autour d'un feu. */
+.gl-table .gl-moment-fort__camp {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(70vw, 1100px);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 3px solid var(--gl-laiton-bord);
+  border-radius: 12px;
+  background: var(--gl-parchemin-grain), var(--gl-parchemin);
+  box-shadow: var(--gl-ombre-carte);
+}
+.gl-table .gl-moment-fort__camp.has-scene {
+  background: var(--gl-moment-scene) center / cover no-repeat;
+}
+.gl-table .gl-moment-fort__feu {
+  position: absolute;
+  bottom: 22%;
+  left: 50%;
+  width: 7%;
+  aspect-ratio: 3 / 4;
+  border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%;
+  background: radial-gradient(
+    circle at 50% 75%,
+    var(--accent-sparkle) 0 20%,
+    var(--accent-warning-solid) 45%,
+    var(--accent-warning-deep) 75%
+  );
+  box-shadow: 0 0 40px 18px color-mix(in srgb, var(--accent-warning-solid) 45%, transparent);
+  transform: translateX(-50%);
+  animation: gl-moment-feu 0.5s ease-in-out infinite alternate;
+}
+.gl-table .gl-moment-fort__figurines {
+  position: absolute;
+  bottom: 12%;
+  left: 50%;
+  display: flex;
+  gap: clamp(12px, 3vw, 56px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transform: translateX(-50%);
+}
+.gl-table .gl-moment-fort__figurine {
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--gl-parchemin);
+  box-shadow: 0 0 0 2px var(--gl-laiton-bord);
+}
+/* Mouvement réduit : un bandeau immobile, rien ne bouge (la durée tombe à 2 s). */
+.gl-table .gl-moment-fort.is-reduit {
+  inset: auto 0 6vh;
+  place-items: end center;
+}
+.gl-table .gl-moment-fort.is-reduit,
+.gl-table .gl-moment-fort.is-reduit * {
+  animation: none !important;
+  clip-path: none !important;
+}
+.gl-table .gl-moment-fort.is-reduit .gl-moment-fort__parchemin,
+.gl-table .gl-moment-fort.is-reduit .gl-moment-fort__titre-page {
+  font-size: clamp(28px, 2.4vw, 44px);
+}
+.gl-table .gl-moment-fort.is-reduit .gl-moment-fort__vignette {
+  width: min(20vw, 280px);
+}
+.gl-table .gl-moment-fort.is-reduit .gl-moment-fort__camp {
+  width: min(40vw, 620px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-table .gl-moment-fort,
+  .gl-table .gl-moment-fort * {
+    animation: none !important;
+  }
+}
+
+/*
+ * ── Olu en portrait (lot ecrans-11, étape 2) ──
+ * `GLOluBulle` avec `table` : le médaillon peint d'Olu (`GL_olu_portrait`, 72 px sur la tablette,
+ * 112 px en projection, `--gl-olu-medaillon`) posé dans le coin haut gauche de sa note ; repli :
+ * son portrait actuel dans un cercle de laiton. La note : parchemin, punaise de laiton, − 1,5°.
+ * La console du prof garde le paragraphe d'avant (pas de `table`).
+ */
+.gl-table .gl-olu-portrait {
+  position: relative;
+  padding-top: calc(var(--gl-olu-medaillon, 72px) * 0.35);
+  padding-left: calc(var(--gl-olu-medaillon, 72px) * 0.55);
+}
+.gl-table .gl-olu-medaillon {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--gl-olu-medaillon, 72px);
+  height: var(--gl-olu-medaillon, 72px);
+  overflow: hidden;
+  border: 3px solid var(--gl-laiton-bord);
+  border-radius: 50%;
+  background: var(--gl-parchemin);
+  box-shadow:
+    inset 0 0 0 2px var(--gl-reflet),
+    var(--gl-ombre-carte);
+}
+.gl-table .gl-olu-medaillon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Repli : le portrait actuel d'Olu, agrandi au cercle. */
+.gl-table .gl-olu-medaillon--repli .gl-olu-medaillon__mascotte {
+  width: 78%;
+  height: 78%;
+}
+.gl-table .gl-olu-medaillon--repli .gl-olu-medaillon__mascotte :is(img, svg) {
+  width: 100%;
+  height: 100%;
+}
+.gl-table .gl-olu-note {
+  position: relative;
+  margin: 0;
+  padding: 0.7em 0.9em 0.7em calc(var(--gl-olu-medaillon, 72px) * 0.55);
+  border: 1px solid var(--gl-filet);
+  border-radius: 4px;
+  background: var(--gl-parchemin-grain), var(--gl-parchemin);
+  color: var(--gl-encre);
+  box-shadow: var(--gl-ombre-carte);
+  transform: rotate(-1.5deg);
+  animation: gl-olu-note-pose 0.35s ease-out both;
+}
+.gl-table .gl-olu-note__punaise {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--gl-laiton);
+  box-shadow:
+    inset 0 0 0 1px var(--gl-laiton-bord),
+    0 2px 2px var(--gl-ombre);
+  transform: translateX(-50%);
+}
+/* Mouvement réduit : la note est posée d'emblée, sans rotation animée. */
+.gl-table .gl-olu-portrait.is-reduit .gl-olu-note {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-table .gl-olu-note {
+    animation: none;
+  }
+}
+
+/*
+ * ── La couleur du monde, et la nuit polaire (lot ecrans-11, étape 3) ──
+ * La racine d'un écran de la table (tablette d'équipe, écran d'équipe du compte, projection)
+ * porte `data-biome` et la teinte du monde en cours (`--gl-biome-ambient`, posée par
+ * `glMondeDeLaTable.js › styleDuMonde`, AA sur le parchemin). Elle teinte les accents — filet du
+ * bandeau, bords des cartes, halo de la carte du moment —, jamais le bois. Un biome sans teinte :
+ * les accents gardent leur couleur de base (les replis des `var()`).
+ *
+ * Nuit polaire (`data-nuit`, sous-biome `toundra_hiver`, jamais un chapitre) : les cartes passent
+ * en bleu nuit, le texte en clair, le plateau s'assombrit de 15 % ; le voile, une perte de
+ * couleur, s'y lit encore. Le bois, le laiton et « Mon sac » à la veillée ne changent pas.
+ */
+.gl-table[data-biome] .gl-tenir-bandeau {
+  border-bottom-color: var(--gl-biome-ambient, var(--gl-laiton-bord));
+}
+.gl-table[data-biome] .gl-tenir-moment__lignes li {
+  border-left-color: var(--gl-biome-ambient, var(--gl-laiton-bord));
+}
+.gl-table[data-biome] .gl-tenir-moment__carte {
+  border-color: var(--gl-biome-ambient, var(--gl-filet));
+  box-shadow:
+    var(--gl-ombre-carte),
+    0 0 18px 2px color-mix(in srgb, var(--gl-biome-ambient, transparent) 45%, transparent);
+}
+.gl-projection.gl-table[data-biome] .gl-projection__banner {
+  border-bottom-color: var(--gl-biome-ambient, var(--gl-laiton-bord));
+}
+.gl-projection.gl-table[data-biome] .gl-projection__cote > :not(.gl-projection__teams),
+.gl-projection.gl-table[data-biome] .gl-projection__faits,
+.gl-projection.gl-table[data-biome] .gl-projection__olu,
+.gl-projection.gl-table[data-biome] .gl-projection__question,
+.gl-projection.gl-table[data-biome] .gl-projection__carte {
+  border-color: var(--gl-biome-ambient, var(--gl-filet));
+}
+.gl-projection.gl-table[data-biome] .gl-projection__board {
+  box-shadow:
+    inset 0 0 0 1px var(--gl-reflet),
+    var(--gl-ombre-carte),
+    0 0 22px 3px color-mix(in srgb, var(--gl-biome-ambient, transparent) 40%, transparent);
+}
+
+/* La nuit polaire : le parchemin devient la nuit, l'encre devient claire. */
+.gl-table[data-nuit='true'] {
+  --gl-parchemin: var(--gl-nuit-fond);
+  --gl-parchemin-grain: none;
+  --gl-encre: var(--gl-nuit-texte);
+  --gl-encre-douce: var(--gl-nuit-encre-douce);
+  --gl-filet: var(--gl-nuit-filet);
+}
+.gl-table[data-nuit='true'] .gl-tenir-tiroir__tete,
+.gl-table[data-nuit='true'] .gl-tenir-tiroir__tete h2 {
+  color: var(--gl-nuit-texte);
+}
+.gl-table[data-nuit='true'] .gl-tenir-ecran__plateau .gl-board,
+.gl-table[data-nuit='true'] .gl-projection__board .gl-board {
+  filter: brightness(var(--gl-nuit-luminosite, 0.85));
+}
+
+/*
+ * ── La péripétie illustrée (lot ecrans-11, étape 4) ──
+ * `GLPeripetieOverlay` avec `table` : le panneau prend en fond la scène du monde en cours
+ * (`--gl-peripetie-scene`), assombrie à 35 % (`--gl-ombre`) ; le texte sur une carte de
+ * parchemin (encre AA). Sans scène : le panneau en parchemin.
+ */
+.gl-table .gl-peripetie-overlay--table .gl-peripetie-overlay__scene {
+  display: grid;
+  place-items: center;
+  width: min(92vw, 960px);
+  min-height: min(70vh, 540px);
+  max-width: none;
+  padding: clamp(16px, 4vw, 48px);
+  border: 3px solid var(--gl-laiton-bord);
+  border-radius: 14px;
+  background: var(--gl-parchemin-grain), var(--gl-parchemin);
+  box-shadow: var(--gl-ombre-carte);
+}
+.gl-table .gl-peripetie-overlay--table .gl-peripetie-overlay__scene.has-scene {
+  background:
+    linear-gradient(var(--gl-ombre), var(--gl-ombre)),
+    var(--gl-peripetie-scene) center / cover no-repeat;
+}
+.gl-table .gl-peripetie-overlay__carte {
+  max-width: 40rem;
+  padding: 1.5rem;
+  border: 1px solid var(--gl-filet);
+  border-radius: 12px;
+  background: var(--gl-parchemin-grain), var(--gl-parchemin);
+  color: var(--gl-encre);
+  text-align: center;
+  box-shadow: var(--gl-ombre-carte);
+}
+.gl-table .gl-peripetie-overlay__carte .gl-hint {
+  color: var(--gl-encre-douce);
+}
+
+/* La nuit : un bouton secondaire posé sur la nuit (carte du moment, tiroir, péripétie, toute la
+   projection) prend l'encre claire ; sur le bandeau de laiton, il garde sa plaque claire. */
+.gl-table[data-nuit='true']
+  :is(.gl-tenir-moment__carte, .gl-tenir-tiroir__corps, .gl-peripetie-overlay__carte)
+  .gl-btn--secondary,
+.gl-projection.gl-table[data-nuit='true'] .gl-btn--secondary {
+  border-color: var(--gl-nuit-filet);
+  color: var(--gl-nuit-texte);
+}

@@ -1,20 +1,15 @@
 import { useCallback, useState } from 'react';
 import { useGLPlateauMusic } from '../hooks/useGLPlateauMusic.js';
 import { GLButton } from './ui/GLButton.jsx';
+import {
+  GL_PROJECTION_SON_KEY,
+  debloquerSons,
+  readProjectionSonActive,
+} from '../utils/glVoyageurSounds.js';
 
-/**
- * Clé `localStorage` du poste de projection : « le son a été activé ici » (lot ecrans-5).
- * Le geste « Activer le son » ne se redemande pas à chaque séance.
- */
-export const GL_PROJECTION_SON_KEY = 'gl_projection_son_active';
-
-export function readProjectionSonActive() {
-  try {
-    return localStorage.getItem(GL_PROJECTION_SON_KEY) === '1';
-  } catch (_) {
-    return false;
-  }
-}
+// Le poste de projection retient « le son a été activé ici » (lot ecrans-5) ; la clé vit avec
+// les sons, que le tour joue au tableau sous la même condition (lot ecrans-11).
+export { GL_PROJECTION_SON_KEY, readProjectionSonActive };
 
 function writeProjectionSonActive() {
   try {
@@ -34,6 +29,9 @@ function writeProjectionSonActive() {
  * navigateur la refuse quand même, le bouton revient (jamais un silence sans sortie).
  *
  * `attenue` : une question est montrée en projection, le volume baisse (× 0,4).
+ * `palir` : compteur — chaque fois qu'il augmente, le voile avance et la musique pâlit (lot
+ * ecrans-11 : passe-bas de 8 000 à 600 Hz, volume × 0,5 pendant 3 s, retour en 2 s). Sans
+ * musique, rien.
  */
 export function MusicPlayer({
   enabled = true,
@@ -42,6 +40,7 @@ export function MusicPlayer({
   biomeSlug = null,
   biomeSaison = null,
   attenue = false,
+  palir = 0,
   className = '',
 }) {
   const [memorise, setMemorise] = useState(readProjectionSonActive);
@@ -56,6 +55,7 @@ export function MusicPlayer({
     biomeSaison,
     unlocked,
     attenue,
+    palir,
     onBlocked,
   });
 
@@ -63,6 +63,8 @@ export function MusicPlayer({
     writeProjectionSonActive();
     setMemorise(true);
     setBloque(false);
+    // Le geste débloque aussi le contexte audio des sons du tour et du filtre de la musique.
+    debloquerSons();
     primeAudio();
   };
 
@@ -74,6 +76,7 @@ export function MusicPlayer({
       data-testid="gl-plateau-music"
       data-son={unlocked ? 'actif' : 'a-activer'}
       data-attenue={attenue ? 'true' : 'false'}
+      data-palir={palir || 0}
     >
       {unlocked ? null : (
         <GLButton

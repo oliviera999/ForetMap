@@ -15,7 +15,7 @@
    vitalité — les réglages avertissent), Sortilèges, journaux, dé virtuel, musique de
    zone, **Le Seuil** (l'accueil des joueurs, avec leur niveau de voyageur)… Si les
    petits sons du Seuil gênent en classe, l'admin peut les **couper pour tout le monde**
-   (module **Sons du voyageur**) ; chaque élève peut aussi couper les siens.
+   (module **Sons du jeu**) ; chaque élève peut aussi couper les siens.
 3. **Préparer le chapitre** : plateau prêt (zones, repères, effets — voir
    [Carte du royaume](carte-du-royaume.md)), questions en place, feuillets répartis.
 4. **Composer les équipes** et attribuer les mascottes **gnome ou licorne** — en
