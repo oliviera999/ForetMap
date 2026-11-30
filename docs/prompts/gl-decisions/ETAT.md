@@ -51,7 +51,7 @@ Sessions de lot lancées : 24 sur 24. Reprises lancées : 5 sur 8.
 | --- | --- | --- | --- | --- | --- |
 | 1 | 13 / 13 (clôture `7a8fac5`, vérifications vertes) | #778 (fusionnée le 29/11 à 20 h 36) | `10bf1be` | 1.268.0 (`ad12764`) | 1.268.0 (déployée le 29/11 à 20 h 40, révision `ad12764`) |
 | 2 | 9 / 9 (clôture `8d4c10c` + reprise d'ecrans-10 `6f6fdb4`, banc vert) | #780 (fusionnée le 30/11 à 13 h 21) | `1b101af` | 1.269.0 (`c1d2d8a`) | 1.269.0 (déployée le 30/11 à 13 h 30, révision `c1d2d8a`) |
-| 3 | 2 / 2 | — | — | — | — |
+| 3 | 2 / 2 (clôture `b609c69`, vérifications vertes après nettoyage du disque) | #781 (fusionnée le 30/11 à 16 h 00) | `6390021` | 1.270.0 (`8f31ffb`) | 1.270.0 (déployée le 30/11 à 16 h 06, révision `8f31ffb`) |
 
 ## Migrations (étiquette → fichier)
 
@@ -140,6 +140,7 @@ Pièges constatés : un arbre de travail n'a pas de `.env` (lancer par `node -r 
 | 30/11 14 h 31 | fin-1 | `0cdb948` | banc complet vert (`ensemble-unifie` 10/10, `multi-appareils` 5/5, `all` 87 exécutions sur 27 scénarios, 0 arrêt, 0 5xx, 0 fuite) ; aucune migration ; règles v4, 104 décisions (81 + 3 livrées, `DEC-038` pour fin-2, 19 hors chantier ou prod) ; `npm test` 4 échecs connus ; e2e `gl-*` 83 verts ; hors chantier : e2e `visit-mascot` rouge sur base neuve (aucun compte admin ForêtMap après `db:init`, fichier inchangé par le chantier) ; correction du compteur : la fusion d'ecrans-11 l'avait passé à 23 sans lancement, fin-1 est la 23e session et fin-2 la 24e |
 | 30/11 15 h 17 | fin-2 | `26b7b96` | banc complet vert (0 arrêt, 0 violation, 0 5xx, 0 fuite ; mesures d'`ensemble-unifie` identiques à fin-1) ; aucune migration ; 9 docs de `docs/reference/gl/` réécrites au présent, 2 docs du prof en tête de `READING_ORDER`, 6 skills réalignés, test `gl-reference-docs-vocabulaire` ; `DEC-030`, `DEC-038`, `DEC-088` livrées ; question de prod lue par l'orchestratrice : `gl_reference_docs` est vide en prod, aucune surcouche ne masque les docs réécrites ; vague 3 complète : clôture lancée |
 | 30/11 15 h 50 | clôture vague 3 (1er essai) | `b609c69` | fragments reportés au CHANGELOG, aucune migration ; vérification complète impossible : disque du conteneur plein (109 Mo libres ; 48 Go d'arbres de travail de lots finis, 2,6 Go de bases de lots) ; question à Oliv → « Tout nettoyer » : 96 bases `foretmap_*` de lots, vérificateurs et clôtures supprimées (restent `foretmap_test`, `foretmap_local`), 34 arbres de travail terminés supprimés (4 verrouillés gardés) ; 55 Go libres ; vérification de clôture relancée |
+| 30/11 16 h 15 | vague 3 sur `main`, fin du chantier | `6390021` | clôture relancée verte (`npm test` 4 rouges `remote-media`, `test:ui` 7 337/7 337, e2e G&L 83/83, banc 15/15 « ok ») ; PR #781 fusionnée à 16 h 00 ; v1.270.0 (`8f31ffb`) servie à 16 h 06 ; lecture 7 bis : 399/399, 0 écart de catalogue, rien à écrire ; rapport final : `RAPPORT_FINAL.md` |
 
 ## Prod au lancement
 
