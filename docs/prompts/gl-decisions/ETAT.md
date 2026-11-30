@@ -29,8 +29,8 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | `ecrans-4` | ecrans | 1 | Au tableau, un seul écran d'équipe | 7 | `ecrans-3`, `moteur-4` | seuils | — | forte, reprise prévue | fusionné (`9812a8721`) |
 | `ecrans-5` | ecrans | 2 | Le son : la projection chante | 3 | `ecrans-4` | fumée | — | légère | fusionné (`1a946984f`) |
 | `ecrans-6` | ecrans | 2 | Les mots du voyage à l'écran, « Mon sac », la visite d'Olu, le fond du plateau | 4 | `ecrans-5`, `contenu-2` | fumée | — | moyenne | fusionné (`67cb14c67`) |
-| `ecrans-7` | ecrans | 2 | La table de jeu I : matières, tablette d'équipe, gemmes, typographie, barre | 5 | `ecrans-6`, `contenu-6` | fumée | — | forte | en cours (lancé le 30/11 07 h 08) |
-| `ecrans-8` | ecrans | 2 | La table de jeu II : cinq onglets, « Mon sac » en deux états, surcouches, projection | 4 | `ecrans-7`, `contenu-6` | fumée | — | forte, reprise prévue | à faire |
+| `ecrans-7` | ecrans | 2 | La table de jeu I : matières, tablette d'équipe, gemmes, typographie, barre | 5 | `ecrans-6`, `contenu-6` | fumée | — | forte | fusionné |
+| `ecrans-8` | ecrans | 2 | La table de jeu II : cinq onglets, « Mon sac » en deux états, surcouches, projection | 4 | `ecrans-7`, `contenu-6` | fumée | — | forte, reprise prévue | en cours |
 | `ecrans-9` | ecrans | 2 | Le plateau : symboles gravés, figurines, voile qui pâlit, fil doré | 5 | `ecrans-8` | fumée | — | moyenne | à faire |
 | `ecrans-10` | ecrans | 2 | La fouille et l'oiseau | 6 | `ecrans-9` | fumée | — | moyenne | à faire |
 | `ecrans-11` | ecrans | 2 | Les moments forts et les sons du tour | 5 | `ecrans-10` | fumée | — | moyenne | à faire |
@@ -43,14 +43,14 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | `fin-1` | fin | 3 | Décisions consignées et règles v4 | 5 | tous les lots des vagues 1 et 2 | complet | — | moyenne | à faire |
 | `fin-2` | fin | 3 | Docs de référence, docs du prof, skills, vérifications complètes | 4 | `fin-1` | complet | — | forte, reprise prévue | à faire |
 
-Sessions de lot lancées : 18 sur 24. Reprises lancées : 3 sur 8.
+Sessions de lot lancées : 19 sur 24. Reprises lancées : 3 sur 8.
 
 ## Vagues
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 13 / 13 (clôture `7a8fac5`, vérifications vertes) | #778 (fusionnée le 29/11 à 20 h 36) | `10bf1be` | 1.268.0 (`ad12764`) | 1.268.0 (déployée le 29/11 à 20 h 40, révision `ad12764`) |
-| 2 | 4 / 9 | — | — | — | — |
+| 2 | 5 / 9 | — | — | — | — |
 | 3 | 0 / 2 | — | — | — | — |
 
 ## Migrations (étiquette → fichier)
@@ -125,6 +125,7 @@ Pièges constatés : un arbre de travail n'a pas de `.env` (lancer par `node -r 
 | 29/11 22 h 41 | `contenu-5` | `fa07e2748` | fumée vert (`ensemble-unifie` 10/10, `multi-appareils` 5/5 ; attendus manqués connus) | migration 399 (`mig-pages-servies`, au-dessus de 398), empreinte = 399 ; prod lue : `rules` porte « ## Le Seuil » et « Le Seuil est ton espace à toi » (le bloc D s'appliquera ; le bloc A non, prod déjà réécrite) ; `gl-lexique-lore` rejoué à la main sur la prod (SQL) : aucun écart (LR0015, portée 4, visages du monde 4 seulement) ; hors liste : une ligne dans `AppGL.jsx` et `GLBiodiversityView.jsx` (`isStaff`) ; `contenu-6` et vérificateur 8 lancés |
 | 29/11 23 h 03 | vérificateur 8 | `739d3d6` | vert | `npm test` : 4 rouges connus (3 `remote-media`, « Polices locales ») ; `test:ui` 7 052, `test:content` 0 échec (399 passe), build OK, miroirs à jour ; banc `ensemble-unifie` 10/10, `multi-appareils` 5/5 sans violation (interblocages InnoDB rejoués) ; attendus manqués connus |
 | 30/11 07 h 08 | `contenu-6` | `e55525f9c` | fumée vert (`ensemble-unifie` 10/10, `multi-appareils` 5/5) | aucune migration ; hors fiche : `public/gl/intro/index.html` suit maintenant voix, surtitre et image de la route (18 lignes), `mj/GLCopisteMargesProf.jsx` ; prod lue à sa demande : les 9 clés `GL_intro_*` résolvent vers `/uploads/` (pas de repli `copiste.png`), audio en repli local ; `content.intro` existe en base (texte d'avant : « Selene » sans accent, « celui qui recopie », scène `corbeau`) — le nouveau `data/gl/intro.default.json` n'y arrivera pas seul : question à Oliv ; `ecrans-7` lancé |
+| 30/11 08 h 11 | ecrans-7 | `f16f3fa` | banc fumée vert (ensemble-unifie 10/10, multi-appareils 5/5) ; aucune migration ; réglage `modules.table_de_jeu_enabled` (vrai) ; plafond hex du cliquet des couleurs 626 → 648 (écrit) ; `npm test` 10 échecs hors G&L |
 
 ## Prod au lancement
 
@@ -189,6 +190,8 @@ cases au nouveau texte, 0 à l'ancien. Aucune autre écriture : rien d'autre dan
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
 ### À relire
+
+ecrans-7 : plaques de rôle (« …, à toi »), décision 40, aide du réglage `modules.table_de_jeu_enabled` ; étiquette de la bourse devenue « voir ma bourse et mes progrès » (rapport `rapports/ecrans-7.md`).
 
 - `contenu-6` : l'action « Marges du copiste » est sur toutes les parties (la liste ne dit pas le mode) ; « la variante surnom » de la lettre n'est servie nulle part ; textes de l'intro posés tels quels depuis `sources/content-intro.json`.
 
