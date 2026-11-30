@@ -99,6 +99,7 @@ export function GLTrameFils({
       aria-hidden="true"
       focusable="false"
       pointerEvents="none"
+      style={{ '--gl-fil-halo': FIL_HALO }}
     >
       <defs>
         <radialGradient id={`${base}-halo`}>

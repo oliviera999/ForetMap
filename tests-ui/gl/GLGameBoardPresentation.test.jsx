@@ -298,6 +298,8 @@ describe('GLGameBoard — figurines (lot ecrans-9)', () => {
     expect(fanions.map((f) => f.dataset.sousVoile ?? null)).toEqual(['true', null]);
     // L'équipe dont c'est le tour : un liseré d'or sur son tissu.
     expect(fanions[1].classList.contains('gl-board-mascot__fanion--tour')).toBe(true);
+    expect(fanions[1].querySelector('path').getAttribute('stroke')).toBe('#c9a227');
+    expect(fanions[0].querySelector('path').getAttribute('stroke')).toBeNull();
     // Aucun mot du voile ni du titre à l'écran, hors du texte réservé aux lecteurs d'écran.
     expect(screen.queryByTestId('gl-board-mascot-titre')).toBeNull();
     expect(screen.queryByTestId('gl-board-mascot-voile')).toBeNull();

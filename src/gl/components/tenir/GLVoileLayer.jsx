@@ -30,6 +30,8 @@ export const VOILE_TRAIT = 14;
 export const VOILE_RAYON_PAGE = 6;
 /** La chaîne de filtres CSS que la matrice reproduit. */
 export const VOILE_FILTRE_CSS = 'grayscale(0.9) sepia(0.25) brightness(1.15) contrast(0.75)';
+/** Or des fils effilochés au bord du voile (le même que le fil de la Trame). */
+export const VOILE_FIL_COULEUR = '#c9a227';
 
 // Matrices des fonctions de filtre CSS (Filter Effects Module Level 1, § 13).
 function grayscale(a) {
@@ -217,7 +219,7 @@ function VoilePali({ sorted, pos, projection, imageUrl, carnet, prefersReducedMo
         style={{ '--gl-voile-x': Number(front.x_pct), '--gl-voile-y': Number(front.y_pct) }}
       >
         {FILS_AU_BORD.map((d) => (
-          <path key={d} className="gl-voile-fil" d={d} />
+          <path key={d} className="gl-voile-fil" d={d} stroke={VOILE_FIL_COULEUR} />
         ))}
       </g>
     </svg>

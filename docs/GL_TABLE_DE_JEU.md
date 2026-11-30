@@ -347,7 +347,7 @@ du tiroir suit la même table ; l'emoji (`icone`) reste au poste du prof.
 | Sorte                | Clé (forme `GL_`)      | Clé réelle          | Glyphe de repli                                   |
 | -------------------- | ---------------------- | ------------------- | ------------------------------------------------- |
 | `start`              | `GL_symbole_depart`    | `symbole_depart`    | une porte en arc                                  |
-| `question`           | `GL_symbole_question`  | `symbole_question`  | un point d'interrogation                          |
+| `question`, `quiz`   | `GL_symbole_question`  | `symbole_question`  | un point d'interrogation                          |
 | `event`              | `GL_symbole_peripetie` | `symbole_peripetie` | une étoile à huit branches fines                  |
 | `souffle`            | `GL_symbole_souffle`   | `symbole_souffle`   | une feuille dont la moitié s'efface en pointillés |
 | `trame`              | `GL_symbole_trame`     | `symbole_trame`     | trois fils qui se nouent                          |

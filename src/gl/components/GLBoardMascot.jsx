@@ -10,6 +10,8 @@ export const FANION_NOM_MAX = 12;
 const COULEUR_PAR_DEFAUT = '#22c55e';
 /** Encres du fanion : la plus contrastée des deux garantit l'AA (4,5:1) sur toute couleur. */
 export const FANION_ENCRES = Object.freeze({ foncee: '#000000', claire: '#ffffff' });
+/** Liseré d'or du tissu, pour l'équipe dont c'est le tour. */
+export const FANION_LISERE = '#c9a227';
 
 /** Le nom de l'équipe sur son fanion : 12 caractères au plus, coupé avec « … ». */
 export function nomDuFanion(nom) {
@@ -92,7 +94,7 @@ function Figurine({ team, sousVoile, tourEnCours, faceRight }) {
             preserveAspectRatio="none"
             focusable="false"
           >
-            <path d="M0 0H100L90 50L100 100H0Z" />
+            <path d="M0 0H100L90 50L100 100H0Z" stroke={tourEnCours ? FANION_LISERE : undefined} />
           </svg>
           <span className="gl-board-mascot__nom">{nom}</span>
         </span>
