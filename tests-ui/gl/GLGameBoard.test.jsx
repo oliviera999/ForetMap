@@ -154,6 +154,18 @@ describe('GLGameBoard', () => {
       expect(screen.getByTestId('gl-reflet-dore')).toHaveAttribute('data-passage', '2');
     });
 
+    test('la lanterne : montée en fouille sur la tablette, jamais au tableau ni interrupteur coupé', () => {
+      const { rerender, unmount } = render(plateau());
+      expect(screen.queryByTestId('gl-lanterne')).toBeNull();
+      rerender(plateau({ fouilleMode: true }));
+      expect(screen.getByTestId('gl-lanterne')).toHaveAttribute('aria-hidden', 'true');
+      rerender(plateau({ fouilleMode: true, presentation: 'projection' }));
+      expect(screen.queryByTestId('gl-lanterne')).toBeNull();
+      rerender(plateau({ fouilleMode: true, tableDeJeu: false }));
+      expect(screen.queryByTestId('gl-lanterne')).toBeNull();
+      unmount();
+    });
+
     test('pas de reflet en mouvement réduit, ni au tableau, ni interrupteur coupé', () => {
       reducedMotionRef.value = true;
       const { unmount } = render(plateau({ fouilleMode: true }));

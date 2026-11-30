@@ -2748,3 +2748,25 @@
     display: none;
   }
 }
+
+/*
+ * 2. La lanterne : fouille ou sonde armée, le paysage s'assombrit un peu, sauf un halo chaud
+ *    (rayon 9 % de la largeur du plateau, bord doux) qui suit le pointeur ou le doigt. Les
+ *    teintes viennent du composant (`--gl-lanterne-ombre`, `--gl-lanterne-halo`). Le calque ne
+ *    prend aucun toucher. Jamais au tableau (le plateau ne la monte pas en projection).
+ */
+.gl-lanterne {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  background: var(--gl-lanterne-ombre);
+}
+.gl-lanterne[data-halo='true'] {
+  background: radial-gradient(
+    circle var(--gl-lanterne-r, 4rem) at var(--gl-lanterne-x, 50%) var(--gl-lanterne-y, 50%),
+    var(--gl-lanterne-halo) 0%,
+    var(--gl-lanterne-halo) 55%,
+    var(--gl-lanterne-ombre) 100%
+  );
+}
