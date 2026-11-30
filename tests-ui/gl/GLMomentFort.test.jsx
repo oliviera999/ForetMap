@@ -80,6 +80,8 @@ describe('momentsNouveaux (pur)', () => {
       { type: 'tour', numero: 3 },
     ]);
     expect(momentsNouveaux(s({}), s({ voile: 4 }))).toEqual([{ type: 'voile' }]);
+    // Le premier pas du voile (hors du chemin → première case) compte aussi.
+    expect(momentsNouveaux(s({ voile: -1 }), s({ voile: 0 }))).toEqual([{ type: 'voile' }]);
     const page = momentsNouveaux(s({ carnet: carnet() }), s({ carnet: carnet(['z1']) }));
     expect(page).toEqual([{ type: 'page', zoneKey: 'z1', titre: 'Le baobab', feuilletCode: null }]);
     expect(momentsNouveaux(s({}), s({ auCamp: true }))).toEqual([{ type: 'camp' }]);

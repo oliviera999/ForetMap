@@ -76,7 +76,7 @@ export function momentsNouveaux(avant, apres) {
   if (apres.tour > avant.tour && apres.tour > 0 && apres.phase !== 'clos') {
     moments.push({ type: 'tour', numero: apres.tour });
   }
-  if (avant.voile >= 0 && apres.voile > avant.voile) {
+  if (apres.voile > avant.voile) {
     moments.push({ type: 'voile' });
   }
   if (avant.tenues && apres.tenues) {
