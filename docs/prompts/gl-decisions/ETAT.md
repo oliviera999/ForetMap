@@ -43,7 +43,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | `fin-1` | fin | 3 | Décisions consignées et règles v4 | 5 | tous les lots des vagues 1 et 2 | complet | — | moyenne | à faire |
 | `fin-2` | fin | 3 | Docs de référence, docs du prof, skills, vérifications complètes | 4 | `fin-1` | complet | — | forte, reprise prévue | à faire |
 
-Sessions de lot lancées : 20 sur 24. Reprises lancées : 3 sur 8.
+Sessions de lot lancées : 20 sur 24. Reprises lancées : 4 sur 8.
 
 ## Vagues
 
@@ -128,6 +128,7 @@ Pièges constatés : un arbre de travail n'a pas de `.env` (lancer par `node -r 
 | 30/11 08 h 11 | ecrans-7 | `f16f3fa` | banc fumée vert (ensemble-unifie 10/10, multi-appareils 5/5) ; aucune migration ; réglage `modules.table_de_jeu_enabled` (vrai) ; plafond hex du cliquet des couleurs 626 → 648 (écrit) ; `npm test` 10 échecs hors G&L |
 | 30/11 08 h 35 | vérificateur 9 | `ee3514c` | vert : `npm test` 4 échecs connus (remote-media), `test:ui` 7 110/7 110, `test:content` vert, build vert ; banc ensemble-unifie 10/10 et multi-appareils 5/5, 0 5xx, 0 fuite, attendus manqués connus seulement ; bundle JS 509,9/510 Ko, CSS 356,8/360 Ko (mesure en `NODE_ENV=production`) |
 | 30/11 09 h 37 | ecrans-8 | `8b267f2` | banc fumée vert (ensemble-unifie 10/10, multi-appareils 5/5) ; aucune migration ; e2e 47 verts ; questions de prod lues par l'orchestratrice : aucune clé `content.tour` en prod (bulles servies par le code), `modules.tutorials_enabled` = faux (base), `modules.forum_enabled` = vrai (défaut) |
+| 30/11 09 h 45 | ecrans-9 | — | première session arrêtée de l'extérieur après une minute, sans rien pousser ; relancée à la demande d'Oliv (« reprends »), comptée comme reprise |
 
 ## Prod au lancement
 
