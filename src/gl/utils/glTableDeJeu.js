@@ -43,6 +43,8 @@ export const GL_ICONE_VOILE = 'GL_icone_voile';
 export const GL_TABLE_COULEURS = Object.freeze({
   parchemin: '#f2e8d5',
   encre: '#2a2018',
+  /** Encre douce (aides, conseils) sur parchemin. */
+  encreDouce: '#5a4a3a',
   /** Arrêts du dégradé de laiton **sous le texte** (haut, milieu, bas). */
   laiton: Object.freeze(['#e8cc8a', '#d2ad5c', '#b8933f']),
   /** Ombre du laiton : son bord bas, jamais sous un texte. */

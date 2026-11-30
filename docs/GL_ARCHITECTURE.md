@@ -395,6 +395,8 @@ capabilities })`. `GLForumView` fournit `apiGL`, `/api/gl/forum/config` et le te
 ## Frontend GL (lot actuel)
 
 - Shell : `src/gl/AppGL.jsx`
+- Habillage des écrans d'élève (« table de jeu » : bois, parchemin, laiton, jetons de verre,
+  interrupteur `modules.table_de_jeu_enabled`) : voir `docs/GL_TABLE_DE_JEU.md`
 - Auth commune (identifiant + mot de passe) et OAuth Google (mode auto)
 - Onglets joueur : Cartes, La nature (Écosystèmes / Biodiversité / Glossaire scientifique), L’aventure (Histoire / Carnet Sélène / Sortilèges), Le monde G&L, Les joueurs, Journaux
 - Onglets admin : utilisateurs, reglages, mascottes, console MJ

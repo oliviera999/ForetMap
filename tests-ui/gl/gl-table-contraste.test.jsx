@@ -30,15 +30,16 @@ const AA = 4.5;
 
 describe('La table de jeu — contraste AA des jetons', () => {
   test('les couleurs de l’utilitaire sont celles de la feuille', () => {
-    const { parchemin, encre, laiton, grave, cuir } = GL_TABLE_COULEURS;
-    for (const couleur of [parchemin, encre, ...laiton, grave, cuir]) {
+    const { parchemin, encre, encreDouce, laiton, grave, cuir } = GL_TABLE_COULEURS;
+    for (const couleur of [parchemin, encre, encreDouce, ...laiton, grave, cuir]) {
       expect(FEUILLE).toContain(couleur.toLowerCase());
     }
   });
 
-  test('encre sur parchemin', () => {
-    const { encre, parchemin } = GL_TABLE_COULEURS;
+  test('encre et encre douce sur parchemin', () => {
+    const { encre, encreDouce, parchemin } = GL_TABLE_COULEURS;
     expect(contraste(encre, parchemin)).toBeGreaterThanOrEqual(AA);
+    expect(contraste(encreDouce, parchemin)).toBeGreaterThanOrEqual(AA);
   });
 
   test('texte gravé sur chaque arrêt du laiton qui passe sous le texte', () => {
