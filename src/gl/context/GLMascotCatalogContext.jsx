@@ -7,6 +7,8 @@ const GLMascotCatalogContext = createContext({
   extraCatalogEntries: [],
   temoin: null,
   temoinCatalogEntries: [],
+  // Hors provider, rien ne se charge : on ne fait pas attendre le rendu.
+  loaded: true,
   reload: async () => {},
 });
 
@@ -15,24 +17,36 @@ const GLMascotCatalogContext = createContext({
  * une mascotte. `temoin` (lot ecrans-10) : le pack de l'oiseau témoin, servi à part par
  * `GET /api/gl/mascots` — jamais dans une liste de choix — et `temoinCatalogEntries`, ses
  * entrées de rendu pour que l'oiseau s'anime. Sans `token` (tablette d'équipe, projection),
- * `temoinToken` lit le seul pack du témoin (`GET /api/gl/mascots/temoin`).
+ * `temoinToken` lit le catalogue **de rendu** (`GET /api/gl/mascots/affichage`) : les mascottes
+ * des équipes s'y animent et l'oiseau témoin aussi ; aucune liste de choix n'y est montée.
+ * `loaded` : faux jusqu'à la fin du premier chargement (vrai aussi après une erreur), pour que
+ * le plateau ne montre pas l'avatar de repli le temps de la requête.
  */
 export function GLMascotCatalogProvider({ token, temoinToken = null, children }) {
   const [mascots, setMascots] = useState([]);
   const [temoin, setTemoin] = useState(null);
+  const [loaded, setLoaded] = useState(false);
 
   const reload = useMemo(
     () => async () => {
       if (!token) {
         setMascots([]);
         setTemoin(null);
-        // Tablette d'équipe, projection : pas de catalogue de choix, mais l'oiseau témoin.
-        if (!temoinToken) return;
+        // Sans compte ni tablette / projection : rien à charger.
+        if (!temoinToken) {
+          setLoaded(true);
+          return;
+        }
+        // Tablette d'équipe, projection : le catalogue de rendu (mascottes + oiseau témoin).
         try {
-          const data = await apiGL('/api/gl/mascots/temoin');
+          const data = await apiGL('/api/gl/mascots/affichage');
+          setMascots(Array.isArray(data?.mascots) ? data.mascots : []);
           setTemoin(data?.temoin && data.temoin.id ? data.temoin : null);
         } catch (_) {
+          setMascots([]);
           setTemoin(null);
+        } finally {
+          setLoaded(true);
         }
         return;
       }
@@ -43,6 +57,8 @@ export function GLMascotCatalogProvider({ token, temoinToken = null, children })
       } catch (_) {
         setMascots([]);
         setTemoin(null);
+      } finally {
+        setLoaded(true);
       }
     },
     [token, temoinToken],
@@ -59,8 +75,8 @@ export function GLMascotCatalogProvider({ token, temoinToken = null, children })
   );
 
   const value = useMemo(
-    () => ({ mascots, extraCatalogEntries, temoin, temoinCatalogEntries, reload }),
-    [mascots, extraCatalogEntries, temoin, temoinCatalogEntries, reload],
+    () => ({ mascots, extraCatalogEntries, temoin, temoinCatalogEntries, loaded, reload }),
+    [mascots, extraCatalogEntries, temoin, temoinCatalogEntries, loaded, reload],
   );
 
   return (

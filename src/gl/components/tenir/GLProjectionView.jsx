@@ -366,135 +366,135 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
     plateau: chapterPlateauNumber,
     onPalir: () => setPalir((n) => n + 1),
   });
+  // Mascottes des équipes (plateau, pastilles, moments forts) et oiseau témoin : la projection lit
+  // le catalogue de rendu (`/api/gl/mascots/affichage`), jamais une liste de choix.
   return (
-    <div
-      className={`gl-projection${carteOuverte ? ' gl-projection--carte' : ''}${
-        erreurOlu ? ' gl-projection--olu' : ''
-      }${table.active ? ` ${table.className}` : ''}`}
-      style={racine.style}
-      {...racine.attributs}
-      data-testid="gl-projection"
-      data-vue={carteOuverte ? 'carte' : 'plateau'}
-    >
-      <header className="gl-projection__banner">
-        <h1>{state?.game?.name || 'Projection'}</h1>
-        <p className="gl-projection__tour" data-testid="gl-projection-tour">
-          {/* Le pictogramme du voile : un repère fixe, à côté des mots qui le nomment (la phase
+    <GLMascotCatalogProvider token={null} temoinToken={token}>
+      <div
+        className={`gl-projection${carteOuverte ? ' gl-projection--carte' : ''}${
+          erreurOlu ? ' gl-projection--olu' : ''
+        }${table.active ? ` ${table.className}` : ''}`}
+        style={racine.style}
+        {...racine.attributs}
+        data-testid="gl-projection"
+        data-vue={carteOuverte ? 'carte' : 'plateau'}
+      >
+        <header className="gl-projection__banner">
+          <h1>{state?.game?.name || 'Projection'}</h1>
+          <p className="gl-projection__tour" data-testid="gl-projection-tour">
+            {/* Le pictogramme du voile : un repère fixe, à côté des mots qui le nomment (la phase
               « Le voile avance », sa case). Décoratif ; sans image, le texte seul. */}
-          {table.active && round?.phase === 'souffle' ? (
-            <GLIconePeinte
-              cle={GL_ICONE_VOILE}
-              className="gl-icone-voile"
-              testId="gl-projection-icone-voile-phase"
-            />
-          ) : null}
-          {/* Tant que le tour n'est pas lu, on ne dit rien : jamais un « bientôt » à tort. */}
-          <strong>{round ? titreDuTour(round) : tour ? PHASE_AUCUN_TOUR : ''}</strong>
-          {voileNumero != null ? (
-            <span className="gl-projection__voile">
-              {' '}
-              ·{' '}
-              {table.active ? (
-                <GLIconePeinte
-                  cle={GL_ICONE_VOILE}
-                  className="gl-icone-voile"
-                  testId="gl-projection-icone-voile-case"
-                />
-              ) : null}
-              le voile est à la case {voileNumero}
-            </span>
-          ) : null}
-        </p>
-        <div className="gl-projection__outils">
-          {/* Le son de la classe : « Activer le son » une fois sur ce poste ; la musique baisse
+            {table.active && round?.phase === 'souffle' ? (
+              <GLIconePeinte
+                cle={GL_ICONE_VOILE}
+                className="gl-icone-voile"
+                testId="gl-projection-icone-voile-phase"
+              />
+            ) : null}
+            {/* Tant que le tour n'est pas lu, on ne dit rien : jamais un « bientôt » à tort. */}
+            <strong>{round ? titreDuTour(round) : tour ? PHASE_AUCUN_TOUR : ''}</strong>
+            {voileNumero != null ? (
+              <span className="gl-projection__voile">
+                {' '}
+                ·{' '}
+                {table.active ? (
+                  <GLIconePeinte
+                    cle={GL_ICONE_VOILE}
+                    className="gl-icone-voile"
+                    testId="gl-projection-icone-voile-case"
+                  />
+                ) : null}
+                le voile est à la case {voileNumero}
+              </span>
+            ) : null}
+          </p>
+          <div className="gl-projection__outils">
+            {/* Le son de la classe : « Activer le son » une fois sur ce poste ; la musique baisse
               pendant qu'une question est posée. */}
-          <MusicPlayer
-            enabled={Boolean(state?.game)}
-            plateauNumber={chapterPlateauNumber}
-            introActive={chapterPlateauNumber == null && Boolean(state?.game)}
-            biomeSlug={plateauMusicBiomeSlug}
-            attenue={questionOuverte}
-            palir={palir}
-          />
-          {tour?.sablier?.phase && round?.phase === 'jeu' ? (
-            <GLSablier
-              mode="phase"
-              secondes={tour.sablier.phase.secondes}
-              restantSecondes={tour.sablier.phase.restantSecondes}
-              enPause={tour.sablier.phase.enPause}
-              doneHint="le sablier a sonné"
-              testId="gl-sablier-phase"
+            <MusicPlayer
+              enabled={Boolean(state?.game)}
+              plateauNumber={chapterPlateauNumber}
+              introActive={chapterPlateauNumber == null && Boolean(state?.game)}
+              biomeSlug={plateauMusicBiomeSlug}
+              attenue={questionOuverte}
+              palir={palir}
             />
-          ) : null}
-          {carteDisponible && !carteOuverte ? (
+            {tour?.sablier?.phase && round?.phase === 'jeu' ? (
+              <GLSablier
+                mode="phase"
+                secondes={tour.sablier.phase.secondes}
+                restantSecondes={tour.sablier.phase.restantSecondes}
+                enPause={tour.sablier.phase.enPause}
+                doneHint="le sablier a sonné"
+                testId="gl-sablier-phase"
+              />
+            ) : null}
+            {carteDisponible && !carteOuverte ? (
+              <GLButton
+                type="button"
+                variant="secondary"
+                size="sm"
+                data-testid="gl-projection-ouvrir-carte"
+                onClick={() => setChoix({ moment, vue: 'carte' })}
+              >
+                {titreCarte}
+              </GLButton>
+            ) : null}
+          </div>
+          {error ? <p className="gl-error-banner gl-projection__erreur">{error}</p> : null}
+        </header>
+        {carteOuverte ? (
+          <section
+            className="gl-projection__carte"
+            data-testid={accroche ? 'gl-projection-accroche' : 'gl-projection-page'}
+          >
+            <h2>{accroche ? titreCarte : page?.titre || titreCarte}</h2>
+            <div className="gl-projection__carte-corps">
+              {page ? (
+                <blockquote className="gl-tour-passeur">
+                  {accroche && page.titre ? <strong>{page.titre}</strong> : null}
+                  <p>{page.texte}</p>
+                </blockquote>
+              ) : null}
+              <div className="gl-projection__carte-suite">
+                {accroche && indiceEndormi ? (
+                  <p className="gl-projection__indice" data-testid="gl-projection-accroche-indice">
+                    Une page dort encore : « {indiceEndormi} »
+                  </p>
+                ) : null}
+                {/* À la clôture du tour : les défis à préparer pour la semaine (jamais le critère). */}
+                {round?.phase === 'clos' ? (
+                  <GLDefisCasePanel
+                    gameId={gameId}
+                    refreshKey={cleRelecture}
+                    teams={teams}
+                    avecEquipe
+                  />
+                ) : null}
+              </div>
+            </div>
             <GLButton
               type="button"
               variant="secondary"
               size="sm"
-              data-testid="gl-projection-ouvrir-carte"
-              onClick={() => setChoix({ moment, vue: 'carte' })}
+              className="gl-projection__retour"
+              data-testid="gl-projection-voir-plateau"
+              onClick={() => setChoix({ moment, vue: 'plateau' })}
             >
-              {titreCarte}
+              Voir le plateau
             </GLButton>
-          ) : null}
-        </div>
-        {error ? <p className="gl-error-banner gl-projection__erreur">{error}</p> : null}
-      </header>
-      {carteOuverte ? (
-        <section
-          className="gl-projection__carte"
-          data-testid={accroche ? 'gl-projection-accroche' : 'gl-projection-page'}
-        >
-          <h2>{accroche ? titreCarte : page?.titre || titreCarte}</h2>
-          <div className="gl-projection__carte-corps">
-            {page ? (
-              <blockquote className="gl-tour-passeur">
-                {accroche && page.titre ? <strong>{page.titre}</strong> : null}
-                <p>{page.texte}</p>
-              </blockquote>
-            ) : null}
-            <div className="gl-projection__carte-suite">
-              {accroche && indiceEndormi ? (
-                <p className="gl-projection__indice" data-testid="gl-projection-accroche-indice">
-                  Une page dort encore : « {indiceEndormi} »
-                </p>
-              ) : null}
-              {/* À la clôture du tour : les défis à préparer pour la semaine (jamais le critère). */}
-              {round?.phase === 'clos' ? (
-                <GLDefisCasePanel
-                  gameId={gameId}
-                  refreshKey={cleRelecture}
-                  teams={teams}
-                  avecEquipe
-                />
-              ) : null}
-            </div>
-          </div>
-          <GLButton
-            type="button"
-            variant="secondary"
-            size="sm"
-            className="gl-projection__retour"
-            data-testid="gl-projection-voir-plateau"
-            onClick={() => setChoix({ moment, vue: 'plateau' })}
-          >
-            Voir le plateau
-          </GLButton>
-        </section>
-      ) : (
-        <>
-          {erreurOlu ? <ProjectionErreurOlu erreur={erreurOlu} /> : null}
-          {/* Pendant une question posée, le plateau se floute et sort de l'arbre
+          </section>
+        ) : (
+          <>
+            {erreurOlu ? <ProjectionErreurOlu erreur={erreurOlu} /> : null}
+            {/* Pendant une question posée, le plateau se floute et sort de l'arbre
               d'accessibilité, comme sur l'écran d'équipe : la réponse ne s'y lit pas. */}
-          <section
-            className={`gl-projection__board${questionOuverte ? ' is-question-ouverte' : ''}`}
-            data-testid="gl-projection-board"
-            aria-hidden={questionOuverte ? 'true' : undefined}
-          >
-            {state?.game && markers.length ? (
-              // L'oiseau témoin s'anime aussi au tableau (lot ecrans-10) : la projection ne lit
-              // pas le catalogue de choix, seulement le pack du témoin.
-              <GLMascotCatalogProvider token={null} temoinToken={token}>
+            <section
+              className={`gl-projection__board${questionOuverte ? ' is-question-ouverte' : ''}`}
+              data-testid="gl-projection-board"
+              aria-hidden={questionOuverte ? 'true' : undefined}
+            >
+              {state?.game && markers.length ? (
                 <GLGameBoard
                   presentation="projection"
                   chapter={state.game}
@@ -519,67 +519,67 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                   tenirLayers={tenirLayers}
                   tableDeJeu={table.active}
                 />
-              </GLMascotCatalogProvider>
-            ) : null}
-          </section>
-          {questionMontree ? (
-            <ProjectionQuestion
-              question={questionMontree}
-              equipe={teams.find((t) => Number(t.id) === questionMontree.teamId)?.name || ''}
-            />
-          ) : null}
-          <aside className="gl-projection__cote" data-testid="gl-projection-cote">
-            <ul className="gl-projection__teams" aria-label="Les équipes">
-              {(tour?.teams || []).map((t) => (
-                <ProjectionEquipe
-                  key={t.id}
-                  team={t}
-                  fiche={teams.find((e) => Number(e.id) === Number(t.id)) || null}
-                  voile={voile}
-                  round={round}
-                  active={
-                    round?.equipeActiveId != null && Number(round.equipeActiveId) === Number(t.id)
-                  }
-                  fanion={table.active}
-                />
-              ))}
-            </ul>
-            {tour?.lumiere?.active ? (
-              <ProjectionLumiere total={tour.lumiere.total} palier={tour.lumiere.palier} />
-            ) : null}
-            {carnet ? <ProjectionCarnet carnet={carnet} /> : null}
-          </aside>
-          <footer className="gl-projection__faits" data-testid="gl-projection-faits">
-            {/* Au camp : ce qui change au chapitre suivant, pour toute la classe. */}
-            {auCamp ? (
-              <GLCeQuiChange gameId={gameId} />
-            ) : (
-              <GLTourJournal
-                gameId={gameId}
-                token={token}
-                refreshKey={cleRelecture}
-                limit={3}
-                marquants
+              ) : null}
+            </section>
+            {questionMontree ? (
+              <ProjectionQuestion
+                question={questionMontree}
+                equipe={teams.find((t) => Number(t.id) === questionMontree.teamId)?.name || ''}
               />
-            )}
-          </footer>
-        </>
-      )}
-      {/* Les moments forts du tour (lot ecrans-11) : au tableau seulement, un à la fois, jamais
+            ) : null}
+            <aside className="gl-projection__cote" data-testid="gl-projection-cote">
+              <ul className="gl-projection__teams" aria-label="Les équipes">
+                {(tour?.teams || []).map((t) => (
+                  <ProjectionEquipe
+                    key={t.id}
+                    team={t}
+                    fiche={teams.find((e) => Number(e.id) === Number(t.id)) || null}
+                    voile={voile}
+                    round={round}
+                    active={
+                      round?.equipeActiveId != null && Number(round.equipeActiveId) === Number(t.id)
+                    }
+                    fanion={table.active}
+                  />
+                ))}
+              </ul>
+              {tour?.lumiere?.active ? (
+                <ProjectionLumiere total={tour.lumiere.total} palier={tour.lumiere.palier} />
+              ) : null}
+              {carnet ? <ProjectionCarnet carnet={carnet} /> : null}
+            </aside>
+            <footer className="gl-projection__faits" data-testid="gl-projection-faits">
+              {/* Au camp : ce qui change au chapitre suivant, pour toute la classe. */}
+              {auCamp ? (
+                <GLCeQuiChange gameId={gameId} />
+              ) : (
+                <GLTourJournal
+                  gameId={gameId}
+                  token={token}
+                  refreshKey={cleRelecture}
+                  limit={3}
+                  marquants
+                />
+              )}
+            </footer>
+          </>
+        )}
+        {/* Les moments forts du tour (lot ecrans-11) : au tableau seulement, un à la fois, jamais
           par-dessus une question ; table éteinte, rien. */}
-      <GLMomentFort
-        pret={Boolean(state && tour)}
-        round={round}
-        voile={voile}
-        carnet={carnet}
-        auCamp={auCamp}
-        equipesDuTour={tour?.teams || null}
-        teams={teams}
-        questionOuverte={questionOuverte}
-        active={table.active}
-        monde={monde}
-      />
-    </div>
+        <GLMomentFort
+          pret={Boolean(state && tour)}
+          round={round}
+          voile={voile}
+          carnet={carnet}
+          auCamp={auCamp}
+          equipesDuTour={tour?.teams || null}
+          teams={teams}
+          questionOuverte={questionOuverte}
+          active={table.active}
+          monde={monde}
+        />
+      </div>
+    </GLMascotCatalogProvider>
   );
 }
 

@@ -150,11 +150,52 @@ describe('GLProjectionView', () => {
       'data-gl-cible-page',
       'carnet',
     );
-    // L'oiseau s'anime aussi au tableau : le pack du témoin est lu à part.
+    // L'oiseau s'anime aussi au tableau : catalogue de rendu (mascottes + témoin), un seul appel,
+    // jamais le catalogue de choix.
     await waitFor(() =>
-      expect(apiGlMock.mock.calls.some(([p]) => p === '/api/gl/mascots/temoin')).toBe(true),
+      expect(apiGlMock.mock.calls.some(([p]) => p === '/api/gl/mascots/affichage')).toBe(true),
     );
     expect(apiGlMock.mock.calls.some(([p]) => p === '/api/gl/mascots')).toBe(false);
+    expect(apiGlMock.mock.calls.some(([p]) => p === '/api/gl/mascots/temoin')).toBe(false);
+  });
+
+  // Bug du 30/11/2026 : au tableau, les mascottes des équipes tombaient en avatar SVG de repli.
+  test('mascottes des équipes : le pack publié, rien pendant le chargement, jamais le repli', async () => {
+    const pack = {
+      id: 'srv-racines',
+      label: 'Gnome des racines',
+      type: 'gnome',
+      renderer: 'sprite_cut',
+      spriteCut: { stateFrames: { idle: { srcs: ['/uploads/p/idle_0.png'], fps: 8 } } },
+    };
+    let livrer;
+    const affichage = new Promise((resolve) => {
+      livrer = resolve;
+    });
+    const parDefaut = apiGlMock.getMockImplementation();
+    apiGlMock.mockImplementation((path) => {
+      if (path === '/api/gl/mascots/affichage') return affichage;
+      if (path === '/api/gl/games/9') {
+        return parDefaut(path).then((data) => ({
+          ...data,
+          teams: data.teams.map((t) => ({ ...t, mascot_id: pack.id })),
+        }));
+      }
+      return parDefaut(path);
+    });
+    render(<GLProjectionView gameId={9} token="t" />);
+    await waitFor(() => expect(screen.getByText('Les Racines')).toBeTruthy());
+    const pastille = () =>
+      screen.getByTestId('gl-projection').querySelector('.gl-projection__team .gl-mascot-avatar');
+    // Pendant le chargement : un emplacement vide, ni le pack ni l'ancien dessin.
+    expect(pastille()).toHaveAttribute('data-gl-mascot-render', 'loading');
+    expect(document.querySelector('.gl-projection__team .gl-mascot-svg')).toBeNull();
+    // Le plateau reçoit la même source (le provider l'enveloppe).
+    await act(async () => {
+      livrer({ mascots: [pack], temoin: null });
+    });
+    await waitFor(() => expect(pastille()).toHaveAttribute('data-gl-mascot-render', 'pack'));
+    expect(pastille()).toHaveAttribute('data-gl-mascot-id', pack.id);
   });
 
   /**
