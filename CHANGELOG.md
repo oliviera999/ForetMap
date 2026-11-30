@@ -9,6 +9,270 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Modifié — G&L : les moments forts et les sons du tour
+
+- **Quatre moments forts au tableau** (décision 34) : en « Tenir », interrupteur
+  `modules.table_de_jeu_enabled` allumé, la projection montre une courte scène quand le tour
+  s'ouvre (un parchemin se déroule : « Tour {n} »), quand le voile avance (le nom de la phase,
+  le pictogramme du voile à côté), quand une page tient (sa vignette passe du gris à la couleur,
+  deux fils se nouent) et au camp (la scène du monde, les figurines des équipes autour d'un feu).
+  Trois secondes au plus, un à la fois (file des surcouches), jamais par-dessus une question ;
+  un bandeau immobile de 2 s en mouvement réduit ; jamais sur la tablette d'équipe.
+- **Olu en portrait** : sur la tablette d'équipe, Olu parle depuis un médaillon peint
+  (`GL_olu_portrait` ; repli : son portrait actuel dans un cercle de laiton), sa ligne sur une
+  note épinglée. Ses phrases ne changent pas ; la console du prof garde l'affichage d'avant.
+- **La couleur du monde** : les accents de la tablette et de la projection (filet du bandeau,
+  bords des cartes, halo) prennent la teinte du monde traversé, sans toucher au bois. Dans la
+  nuit polaire (sous-biome `toundra_hiver`), tablette et projection passent en bleu nuit, texte
+  clair, plateau assombri de 15 %.
+- **La péripétie illustrée** : son panneau prend en fond la scène du monde traversé, le texte sur
+  une carte de parchemin (fond de parchemin sans image).
+- **Les sons du tour** : synthétisés, aucun fichier. Les Gnomes sonnent bois, les Licornes verre ;
+  dés, bonne réponse, « Pas encore », page trouvée (un motif de 8 notes par plateau), page tenue,
+  palier de Lumière, camp ; l'oiseau n'a que des battements d'ailes, jamais de cri. Volume 0,22
+  au tableau (après « Activer le son »), 0,10 sur la tablette d'équipe, rien sur le compte d'un
+  élève. Quand le voile avance, aucun son ne s'ajoute : la musique pâlit trois secondes.
+- **Réglage** : le module `modules.voyageur_sounds_enabled` s'appelle « Sons du jeu » ; il coupe
+  aussi les sons du tour (la clé ne change pas).
+
+### Modifié — G&L : la fouille et l'oiseau — lanterne, plumes, page qui s'arrache, loupe
+
+- **Le rôle et l'invitation** (décisions 34 et 35) : en « Tenir », interrupteur
+  `modules.table_de_jeu_enabled` allumé, la fouille armée montre la plaque « Éclaireuse ou
+  Éclaireur, à toi » et « Touchez le paysage là où l’indice vous mène. », le compte des fouilles
+  à côté ; la sonde montre « Opératrice ou Opérateur, à toi ». Un reflet doré traverse la
+  peinture une fois par armement (pas en mouvement réduit).
+- **La lanterne** : fouille ou sonde armée, le paysage s'assombrit un peu sauf un halo chaud qui
+  suit le pointeur ou naît sous le doigt ; le toucher qui fouille la pose une seconde. Jamais au
+  tableau.
+- **L'oiseau se pose et laisse une plume** (décision 37) : chaque fouille ou sonde laisse une
+  plume au point touché — couchée (froid), penchée (tiède), droite à pointe dorée (chaud), dorée
+  (une page dort ici) — nouée d'un ruban à la couleur de l'équipe ; deux plumes proches
+  s'écartent en éventail, elles pâlissent sous le voile, et l'oiseau les reprend autour d'une
+  page qui tient (affichage seulement). L'oiseau vole 0,9 s puis se pose ; il reste muet et sans
+  nom. Légende dans le tiroir « L'équipe ». Images `GL_plume_froid`, `GL_plume_tiede`,
+  `GL_plume_chaud`, `GL_plume_page`, avec une plume dessinée en repli.
+- **Le pack de l'oiseau témoin** (décision 41) : nouveau réglage `gameplay.oiseau_temoin_pack_id`
+  (vide par défaut). Posé, le pack désigné anime l'oiseau posé (un état par verdict) et n'est
+  plus proposé à une équipe : absent des listes de choix et de la composition automatique,
+  refusé à l'affectation (`POST /api/gl/mascots/assign`, 404). `GET /api/gl/mascots` le sert à
+  part (`temoin`) ; nouvelle route `GET /api/gl/mascots/temoin` pour la tablette d'équipe et la
+  projection.
+- **La page s'arrache du paysage** : quand une équipe trouve une page, une feuille au bord
+  déchiré sort de sa zone et vole jusqu'au carnet (le bouton « L'équipe » sur sa tablette, la
+  colonne du carnet au tableau), jamais au-dessus d'une question.
+- **La loupe de précision** : en fouille, sur écran tactile, un doigt posé 450 ms grossit le
+  paysage × 2 ; relâcher fouille une seule fois au point visé, glisser hors du plateau annule.
+- Interrupteur coupé : le disque, la silhouette et le texte d'avant (« Touchez la carte »).
+
+### Modifié — G&L : le plateau de la table de jeu — cases gravées, figurines, voile qui pâlit, fil doré
+
+- **Les cases gravées dans la pierre** (décisions 34 et 38) : en « Tenir », interrupteur
+  `modules.table_de_jeu_enabled` allumé, chaque case porte le symbole gravé de sa sorte
+  (`GL_symbole_*` de la médiathèque, sinon un glyphe SVG de repli au filtre « gravure ») au lieu
+  de son emoji ; le numéro devient un chiffre d'encre. Le symbole du Souffle est une feuille qui
+  s'efface. La pastille « cases à venir » du tiroir suit la même table ; le prof garde l'emoji.
+- **Les équipes en figurines** : socle de bois (`GL_socle`, sinon une ellipse) et fanion à la
+  couleur de l'équipe, nom coupé à 12 caractères, encre choisie pour l'AA. Il remplace les
+  pilules de titre et de voile ; sous le voile, le fanion pâlit, sans un mot. Le titre et la
+  distance au voile restent lus par un lecteur d'écran. Au moins 7 % de la largeur du plateau.
+- **Le tour sort du dessin** : en « Tenir », un élève lit le numéro du tour et la phase dans le
+  bandeau, plus « Tour n°… » sur le plateau. Le compteur du prof reste.
+- **Le voile pâlit la peinture** : plus de bande grise ; la même image du plateau, pâlie, révélée
+  par un masque sur le chemin recouvert (bord fibreux et flou) ; une page pâlie désature sa zone ;
+  quelques fils dorés au bord. Le voile glisse en 1,6 s quand il avance ou recule ; direct en
+  mouvement réduit.
+- **Le fil doré de la Trame** (décision 37) : chaque page tenue est reliée à la case la plus
+  proche par un fil doré, le même pour toutes les équipes ; il se dessine en 1,2 s et scintille
+  une fois au camp.
+- Interrupteur coupé, jeu classique, éditeur de chapitre et vitrine : l'affichage d'avant. Aucune
+  règle, aucune route, aucune donnée, aucun réglage. Doc : `docs/GL_TABLE_DE_JEU.md`, § 12.
+
+### Modifié — G&L : la table de jeu II — cinq onglets, « Mon sac » en deux états, surcouches, projection
+
+- **Cinq onglets, dans l'ordre du parcours** (décisions 34 et 39) : Mon sac, Le chemin, Le carnet
+  (Pages de la caravane, Mes pages, Le récit), La nature (Les biomes, Les espèces, Les mots), La
+  caravane (Le Marché, Mon journal, Forum). Icônes peintes (`GL_icone_sac`, `GL_icone_chemin`,
+  `GL_icone_carnet`, `GL_icone_nature`, `GL_icone_caravane`) ou libellé seul, sans emoji, pour un
+  élève ; le prof garde ses emoji. Au téléphone : Mon sac, Le chemin, Le carnet en bas, « Plus »
+  pour le reste. `GLAdventureView`, `GLMondeView` et `GLJoueursView` sont remplacées par
+  `GLCarnetView`, `GLCaravaneView` et `GLComprendrePanel`.
+- **« Comprendre le jeu »** remplace le « ? » du dock : l'aide de l'écran, Le monde, Les règles,
+  Le lexique du voyage, Revoir l'intro, Refaire la visite d'Olu. Les bulles d'Olu qui nommaient
+  le « ? » ou un regroupement retiré suivent.
+- **Prof** : Console MJ d'abord, les cinq onglets, puis Journal, Statistiques, Tutoriels et
+  Sortilèges, puis l'administration. Il ne perd aucune vue.
+- **Table de correspondance des anciens identifiants d'onglet** (`resolveGlTabDestination`) :
+  onglet mémorisé, liens profonds et liens de piste mènent toujours à un écran qui existe.
+- **« Mon sac », deux états, un seul écran** (décision du 24/11) : fermé pendant le tour (le sort
+  qui se lance d'ici, la bourse, « Rejoindre le chemin » ; pendant une question, la Loupe seule),
+  ouvert à la veillée (« Ce soir, tu peux… » en tête, puis tout le reste, sans bloc vide ni
+  phrase de manque). Sac dans la matière du peuple sur le bois ; toile et lueur du feu à la
+  veillée. Les sortilèges du chapitre et le carnet de la caravane y sont montés.
+- **Les marges du copiste** gardent leur écriture au crayon (graphite, italique à empattement,
+  papier réglé) et ne se montrent qu'à la veillée.
+- **Surcouches, une à la fois** (`src/gl/utils/glOverlayQueue.js`) : intro, visite d'Olu,
+  péripétie, question, retour, gain ou badge, notification. Le jeu passe toujours. Pendant un
+  tour ouvert sur l'écran d'équipe : ni visite guidée, ni toast de gain — les gains paraissent au
+  tour terminé. Un forum sans message est absent pour un élève.
+- **Projection, vitrine des parents, connexion** sur la table de jeu : bandeau en laiton,
+  colonne en parchemin, équipes en fanions à leur couleur, pictogramme du voile à côté des mots
+  qui le nomment ; fond bois et carte de parchemin à la connexion et dans la vitrine, sans
+  matière de peuple. Jamais une bourse en projection.
+- L'interrupteur `modules.table_de_jeu_enabled` coupe tout l'habillage de ce lot, pas la
+  navigation ni les deux états du sac. Doc : `docs/GL_TABLE_DE_JEU.md` (§ 8 à 11).
+
+### Modifié — G&L : la table de jeu I — matières, tablette d'équipe, gemmes, typographie, barre
+
+- **Table de jeu** (décisions 34, 38 et 40) : les écrans d'élève deviennent une table — bois sous
+  le plateau, parchemin, plaques de laiton, jetons de verre. Feuille `src/gl/styles/gl-table.css`
+  (tout sous `.gl-table`), posée par un seul utilitaire (`src/gl/utils/glTableDeJeu.js`). Le code
+  ne dépend d'aucune image : chaque matière a son repli CSS et prend l'image de la médiathèque
+  (`GL_table_bois`, `GL_cadre_gnome`, `GL_cadre_licorne`, `GL_gemme_verre`, `GL_icone_voile`) dès
+  qu'elle existe. Doc : `docs/GL_TABLE_DE_JEU.md`.
+- **Interrupteur** `modules.table_de_jeu_enabled` (défaut vrai), « Table de jeu (habillage,
+  animations, plumes de l'oiseau) » : éteint, l'affichage d'avant, sans rien changer aux règles ni
+  aux données. La tablette d'équipe reçoit désormais les modules.
+- **Tablette d'équipe** : cadre de son peuple (`data-peuple` gnome, licorne, neutre : chêne,
+  argent, laiton fin), bandeau en plaque de laiton, carte du moment sur parchemin avec la plaque de
+  rôle « …, à toi » (aussi à l'état « sonde »), gros bouton en laiton, tiroir de cuir. Le
+  pictogramme du voile se pose à côté du texte qui le nomme, décoratif ; sans image, le texte seul.
+- **Gemmes** : un jeton de verre (`GLJetonGemme`) remplace 💎 dans la barre, le bandeau, le tiroir
+  et le Marché quand la table est allumée ; la console garde ses emoji.
+- **Typographie** : Cinzel pour les seuls titres de monde, Caudex ailleurs ; petits textes à 15 px
+  au moins, corps à 16 px au compte d'un élève et 17 px sur la tablette ; boutons de 48 px.
+- **Barre d'un élève en une ligne** : médaillon rond de sa mascotte et nom (qui ouvrent « Mon
+  profil » et « Déconnexion »), bourse en jeton ; le « ? » reste dans le dock ; le staff garde sa
+  barre.
+- La bourse de la barre se lit « … — voir ma bourse et mes progrès » au lecteur d'écran (mot du
+  voyage, au lieu de « statistiques »).
+
+### Modifié — G&L : les marges du copiste, l'enveloppe du monde, le double fond, l'intro à deux voix
+
+- **« Les marges du copiste » dans « Mon sac »** (décision 29). Le copiste a tout écrit avant, pour « la
+  classe qui viendra » ; ses notes au crayon ont pâli avec le carnet. Chaque page de Sélène tenue par la
+  caravane en fait reparaître une, dans l'ordre de l'arc. L'élève les lit dans un bloc placé entre le
+  Mentorat et la garde-robe, avec deux compteurs (« Pages de Sélène tenues par la caravane : 3 », « Notes du
+  copiste : 3 / 41 ») ; les notes qui n'ont pas encore reparu sont des lignes pointillées. Le bloc reste
+  caché tant qu'aucune note n'a reparu. Quand une note reparaît, une ligne le dit une fois en haut de « Mon
+  sac » : « Une note au crayon est apparue dans les marges. » Les notes sont communes à toute la caravane et
+  ne donnent rien en jeu (ni gemme, ni Lumière, ni badge).
+- **L'enveloppe du monde et le double fond, sur un geste du prof.** Console : chaque partie porte l'action
+  « Marges du copiste », qui montre le même bloc en grand texte (à projeter ou à lire). Une fois la partie
+  terminée, « Ouvrir l'enveloppe « baobab » » (dune, feuille, flocon selon le monde) fait reparaître le reste
+  des notes du monde et l'enveloppe ; sur la partie du quatrième monde, « Ouvrir le double fond » fait
+  reparaître les notes de juin. Chaque geste demande une confirmation : les élèves le voient aussi sur leur
+  compte. **Rien ne s'ouvre seul** : ni à la clôture d'une partie, ni sur une tablette d'équipe, ni en
+  projection. Après « Clore le chapitre », une ligne d'aide : « Au camp : « Marges du copiste », puis ouvrez
+  l'enveloppe du monde. »
+- **La liasse de fin de Sélène part avec le double fond** (décision 42). En partie « Tenir », clore le
+  plateau 4 ne remet plus les dernières pages de Sélène (le mot suspendu) : le camp du plateau 4 se joue
+  parfois des semaines avant juin. Elles sont remises à toutes les équipes de la partie quand le prof ouvre
+  le double fond. Une partie classique garde sa remise à la clôture.
+- **Routes** : `GET /api/gl/copiste/marges` (un élève lit les notes de sa classe — ce qui est éteint part
+  sans titre ni texte ; le staff lit toute classe ; tablette d'équipe, projection et invité : `403`) et
+  `POST /api/gl/copiste/ouvrir` (`gl.game.manage`, `{ gameId, quoi: 'enveloppe' | 'double_fond' }`,
+  idempotent). Les deux dates vivent dans `gl_games.tenir_overrides_json`, clé `copiste`, gardée par toutes
+  les réécritures des surcharges (escalier, surface, sablier, profil) et refusée dans le corps de
+  `PUT /tenir/profil`. Journal : `copiste_enveloppe`, `copiste_double_fond`. Aucune migration.
+- **L'intro par défaut n'a plus que deux voix** (décision 31) : `data/gl/intro.default.json` reprend le
+  texte proposé le 24/11 (le Passeur et Sélène ; crédit « le carnet de Sélène — pour la classe qui
+  viendra », bouton « Prenez le crayon. »). Un réglage `content.intro` posé en prod prime toujours.
+
+### Corrigé — G&L : la page d'intro suit sa configuration
+
+- Les scènes de l'intro étaient construites avant que la configuration n'arrive : seul le texte suivait le
+  réglage, sous l'ancien surtitre et dans l'ancienne voix (l'intro à deux voix gardait « celui qui recopie »).
+  La voix, le surtitre et l'image de chaque scène suivent maintenant la configuration servie.
+
+### Modifié — G&L : lexique du voyage par monde, pages servies, vitrine, « +1 » du journal, traces de passage
+
+- **Le lexique du voyage suit le monde de l'élève** (décision I4). Pour un lecteur qui n'est pas du staff,
+  un terme n'est servi que si sa portée (`chapitre_scope`) est vide, `tous` ou `0`, ou un numéro de plateau
+  au plus égal au plateau le plus avancé de ses parties (hors brouillon) ; `fin` et toute portée non
+  numérique ne se lisent que chez le prof. La règle tient dans `isLoreTermVisibleToAudience` et vaut pour
+  les cinq chemins : la liste, l'index des liens, la fiche, ses termes liés et les termes joints aux
+  questions de lore. Le plafond `gameplay.lore_spoiler_max_level` garde son rôle.
+- **Les notes d'auteur restent chez le prof** (décision QV5). `GET /api/gl/lore/glossary/:code` ne renvoie
+  plus `role_recit`, `correspondance_reelle` ni `source` à un élève ; la fenêtre du lexique n'affiche
+  « Rôle récit » et « Correspondance réelle » qu'au staff. Nouveau test de contenu
+  `tests/content/gl-lexique-lore.test.js` sur les fiches lues par les élèves (mots interdits, « Selene »
+  sans accent, « +1 », visage avant son monde).
+- **Pages servies** (décisions I7 et « Mon sac ») : migration `399_gl_pages_servies.sql`. Une base neuve
+  reçoit « Les règles du jeu » d'aujourd'hui (au lieu de l'amorce « Le Maître du Jeu (MJ) pilote la
+  partie ») ; la section « ## Le Seuil » devient « ## Mon sac » (« Ton sac est ton espace à toi : … »), en
+  prod comme sur une base neuve. Les anciens textes de l'introduction et des grimoires ne sont remplacés
+  que là où ils restent.
+- **La vitrine des invités montre le premier monde** (décision I8) : le chapitre servi est celui du plus
+  petit numéro de plateau. Sans biome lié, le catalogue d'espèces dit « Les espèces de ce monde arrivent
+  bientôt. » ; le message « Un MJ peut en choisir… » n'est plus montré qu'au staff.
+- **« +1 regard du loin » dans « Mon journal »** : à l'enregistrement d'un article qui fait monter le compte
+  du journal (règle existante : deux articles d'au moins 40 caractères par semaine), la réponse porte
+  `voyageurGain` ; la pastille et le son existants suivent.
+- **Traces de passage** : sur une fiche d'espèce ou une page du carnet, l'élève lit combien de membres de la
+  caravane y sont déjà passés (« 4 de la caravane ont déjà lu cette page. », « Quelqu'un de la caravane a
+  déjà étudié cette espèce. ») ; rien à 0. Route `GET /api/gl/learning/traces/:resourceType/:ref`
+  (`{ count }` seulement, la classe du lecteur, lui non compté), composant `GLTracePassage`.
+- **« Mon sac » dans les catalogues** : ligne d'Olu `olu-pf-comptes` (« Le Marché et « Mon sac » s’ouvrent
+  depuis le compte de chacun. »), format des parures, note des réglages par défaut (« remise à zéro au
+  camp »), README des catalogues.
+
+### Modifié — G&L : les mots du voyage à l'écran d'un élève, « Mon sac », la visite d'Olu, le fond du plateau
+
+- **Les mots du voyage** (décision I6). Après la connexion, l'élève lit « le monde », « le chemin », « le
+  paysage » et « la caravane » : onglets « Le chemin » (ex-« Cartes »), « La caravane » (ex-« Les joueurs »),
+  « Le lexique du voyage », « Mes pages », « Ma bourse et mes progrès » ; icône de « L'aventure » 📜 ;
+  « Lumière de la caravane », « Carnet de la caravane », « Pour l'instant, regardez le chemin. », « Sondez le
+  paysage : touchez un dessin. », « Moi, en voyage », « Cette page : … » ; feuillet → page, MJ → prof dans les
+  popovers, le Marché, les sorts et l'aide par onglet (`data/gl/help.default.json`, `title` et `body`
+  seulement). Connexion : champ « Ton pseudo » (l'e-mail reste accepté). Rien ne change avant la connexion ni
+  côté prof.
+- **« Mon sac »** remplace « Le Seuil » comme nom de l'espace personnel de l'élève (onglet, titre, attente,
+  garde-robe, ligne d'Olu de repli, visite d'Olu, message d'erreur, deux libellés du réglage du prof). Aucun
+  identifiant ne change (`GL_SEUIL_TAB.id` vaut toujours `seuil`).
+- **La visite d'Olu se tient** (décision I5) : elle ne démarre jamais seule pendant un tour ni quand l'écran
+  d'équipe est monté ; un changement d'onglet la ferme sans la compter comme vue ; une visite par onglet
+  principal (les sous-onglets se taisent, le « ? » les rouvre) ; dans la vitrine `?demo=parents`, la mémoire
+  des visites tient pour la session du navigateur. Bulles `welcome`, `maps` et `rules` réécrites, sans
+  vitalité ni cœurs ; l'Éclaireuse ou l'Éclaireur touche l'endroit. Le moteur partagé `useGuidedTour` ne
+  change pas (ForêtMap inchangé).
+- **Le plateau sort de la nuit** (décision I9) : `.gl-board` quitte le bleu ciel de ForêtMap pour un dégradé de
+  la couleur du monde (`--gl-color-primary`) vers `#04191b`, liseré ocre doré à 40 %.
+- **Tests** : `tests/content/gl-mots-du-voyage.test.js` (chaînes affichées du registre élève, aide par onglet,
+  champs visibles des catalogues ; liste blanche commentée) et `tests/gl-board-fond-css.test.js`. Règles § 1
+  (garde-fou 13) et skill `gl-tenir-garde-fous` : le lexique du voyage.
+
+### Modifié — G&L : la musique joue sur la projection seule, après « Activer le son »
+
+- **La musique par biome joue enfin** (décision I10). La médiathèque de prod a importé les dix pistes sous
+  leur nom d'origine (`jungle`, `savane`, `desert`, `mediterranee (1)`, `mediterranee (2)`,
+  `foret caducifolie`, `landes`, `taiga`, `toundra jour`, `toundra nuit`) : chaque biome porte désormais une
+  liste de clés candidates, la clé `plateau-N_*` d'abord, puis le nom de la médiathèque
+  (`resolvePlateauAudioSlug`). Pour la forêt méditerranéenne, la piste « (2) » passe avant la « (1) ». La piste
+  par défaut d'un plateau suit la liste de son biome. Une clé n'est retenue que si son `relativePath` passe par
+  `/audio/` : une image homonyme ne devient jamais une musique, le repli par le manifeste audio non plus.
+- **La projection chante, les autres écrans se taisent.** `MusicPlayer` est monté dans `GLProjectionView`
+  (plateau du chapitre, biome de la case la plus avancée jamais atteinte, même règle qu'avant). Un bouton
+  **« Activer le son »**, montré une fois sur le poste de projection : le premier clic lance la piste et le
+  choix est mémorisé (`localStorage`, clé `gl_projection_son_active`) ; si le navigateur refuse quand même la
+  lecture, le bouton revient. Pendant une question de case posée (plateau flouté), volume × 0,4 en 600 ms,
+  retour au volume normal ensuite. `prefers-reduced-motion` ne coupe pas le son.
+- **Plus aucune musique ni bouton de musique ailleurs** : tablette d'équipe, compte d'élève et console. `AppGL`
+  ne monte plus `MusicPlayer`, ni la musique des zones (`useGLZoneMusic`, `useGLZoneMusicArrival`) ;
+  `GLZoneMusicMuteButton` (le bouton orphelin « Couper la musique des zones », en double) est supprimé, et le
+  plateau (`GLBoardChrome`, `GLGameBoard`, `GLMapView`) perd ses propriétés `zoneMusic*`. La musique des zones
+  se tait pendant le jeu : la liste des zones d'un chapitre est refusée à une session de projection, et aucune
+  route n'est ajoutée. L'aperçu d'une piste dans l'éditeur de zones du prof ne change pas. Aucun réglage ne
+  change (`modules.zone_music_enabled` garde sa valeur).
+- **La musique d'intro de l'app ne prend plus une image** (`intro_01_la-boite`) : `resolveIntroAudioSlug` ne
+  retient qu'une clé audio de la médiathèque, et `introAudio()` ne retombe sur le manifeste audio que si sa clé
+  est un son ; sinon aucun lecteur n'est créé.
+- Tests : `tests/gl-plateau-audio-slug.test.js` (jeu d'essai de la médiathèque construit),
+  `tests/gl-musique-projection-seule.test.js`, `tests-ui/gl/MusicPlayer.test.jsx`,
+  `tests-ui/gl/glAssetsAudio.test.js`, projection, tablette et écran d'équipe ; l'e2e `gl-zone-music` vérifie
+  désormais qu'aucun bouton de musique n'est monté sur le compte d'un élève. Guide du MJ, carte du royaume et
+  présentation : les phrases devenues fausses.
+
 ### Corrigé — affectation de groupe sur une tâche déjà faite
 
 - « Affecter groupe » sur une tâche collective déjà terminée (places prises, toutes les
