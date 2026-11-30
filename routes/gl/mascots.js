@@ -166,6 +166,22 @@ router.get(
 );
 
 /**
+ * GET /api/gl/mascots/affichage — catalogue **de rendu** pour les écrans qui affichent les
+ * mascottes sans en choisir (tablette d'équipe, projection) : `{ mascots, temoin }`, où
+ * `mascots` = les packs publiés sans celui de l'oiseau témoin et `temoin` = l'entrée de ce pack
+ * (ou `null`). Aucune donnée d'élève, aucune assignation. Ouvert à un compte, à une session
+ * d'équipe et à un jeton de projection. `GET /api/gl/mascots/temoin` reste servie.
+ */
+router.get(
+  '/affichage',
+  requireGlAuthOrProjection,
+  asyncHandler(async (_req, res) => {
+    const { choix, temoin } = await getGlMascotCatalogParts();
+    return res.json({ mascots: choix, temoin });
+  }),
+);
+
+/**
  * POST /api/gl/mascots/assign — assigne une mascotte à une équipe.
  *
  * Transactionnel : applique la même `mascot_id` sur `gl_teams` et insère/
