@@ -1262,4 +1262,31 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     rerender(ecran({ tenir: { ...tenirWith(), enabled: false } }));
     expect(container).toBeEmptyDOMElement();
   });
+
+  test('table de jeu (lot ecrans-7) : data-peuple gnome, licorne ou neutre ; aucune bourse de plus', async () => {
+    const teams = [
+      { id: 2, name: 'Licornes A', type: 'unicorn' },
+      { id: 3, name: 'Gnomes A', type: 'gnome' },
+      { id: 4, name: 'Chimères A', type: 'chimere' },
+    ];
+    const roster = [
+      ...gameState.roster,
+      { playerId: 12, teamId: 4, pseudo: 'joueur-c', powerPoints: 2 },
+    ];
+    const { rerender } = render(ecran({ gameState: { ...gameState, teams, roster } }));
+    const racine = await screen.findByTestId('gl-tenir-equipe');
+    expect(racine).toHaveClass('gl-table');
+    expect(racine).toHaveAttribute('data-peuple', 'licorne');
+    expect(screen.getByTestId('gl-tenir-bourses')).toHaveTextContent('joueur-a');
+    expect(racine).not.toHaveTextContent('joueur-b');
+    rerender(ecran({ gameState: { ...gameState, teams, roster }, teamId: 3 }));
+    expect(screen.getByTestId('gl-tenir-equipe')).toHaveAttribute('data-peuple', 'gnome');
+    expect(screen.getByTestId('gl-tenir-equipe')).not.toHaveTextContent('joueur-a');
+    rerender(ecran({ gameState: { ...gameState, teams, roster }, teamId: 4 }));
+    expect(screen.getByTestId('gl-tenir-equipe')).toHaveAttribute('data-peuple', 'neutre');
+    // Table éteinte : ni classe ni peuple, l'écran d'avant.
+    rerender(ecran({ modules: { tableDeJeuEnabled: false } }));
+    expect(screen.getByTestId('gl-tenir-equipe')).not.toHaveClass('gl-table');
+    expect(screen.getByTestId('gl-tenir-equipe')).not.toHaveAttribute('data-peuple');
+  });
 });

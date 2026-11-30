@@ -82,7 +82,7 @@ export function GLVitalityBadge({
         type="button"
         className="gl-vitality-badge gl-vitality-badge--button"
         role="status"
-        aria-label={`${label} — voir mes statistiques`}
+        aria-label={`${label} — voir ma bourse et mes progrès`}
         onClick={onClick}
       >
         {content}

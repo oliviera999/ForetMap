@@ -50,7 +50,7 @@ const PRODUCT_ENTRIES = [
 // verre —, déclarée une seule fois en custom properties en tête de `src/gl/styles/gl-table.css`
 // (la feuille ne peut pas vivre dans `src/shared/styles/`, budget de l'écran de connexion).
 // Le plafond monte exactement du nombre de ces littéraux (626 avant le lot).
-const CEILING_CSS_HEX = 647;
+const CEILING_CSS_HEX = 648;
 const CEILING_CSS_RGBA = 579;
 const CEILING_INLINE_COLOR = 144;
 

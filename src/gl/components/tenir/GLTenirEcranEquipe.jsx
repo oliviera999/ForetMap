@@ -7,7 +7,7 @@ import { GLTenirBandeau } from './GLTenirBandeau.jsx';
 import { GLTenirMoment } from './GLTenirMoment.jsx';
 import { GLTenirTiroir } from './GLTenirTiroir.jsx';
 import { OLU_LIGNE_COMPTES } from '../../constants/tenirTextes.js';
-import { tableDeJeuActive, useGlTableDeJeu } from '../../utils/glTableDeJeu.js';
+import { peupleDeLEquipe, tableDeJeuActive, useGlTableDeJeu } from '../../utils/glTableDeJeu.js';
 import {
   aucunGesteDuTour,
   bandeauxDuMoment,
@@ -320,6 +320,7 @@ export function GLTenirEcranEquipe({
         agirPourEquipe ? ' gl-tenir-ecran--poste' : ''
       }${moment.fouille ? ' is-fouille' : ''}${table.active ? ` ${table.className}` : ''}`}
       style={table.style}
+      data-peuple={table.active ? peupleDeLEquipe(team) : undefined}
       aria-label={`Équipe ${team.name}`}
       data-testid="gl-tenir-equipe"
       data-surface={tenir.surface || undefined}
@@ -338,6 +339,7 @@ export function GLTenirEcranEquipe({
         reconnexion={tempsReelCoupe || !!etatPerime}
         onReconnecter={relire}
         occupe={tourApi.busy}
+        table={table.active}
       />
       <div className="gl-tenir-ecran__corps">
         {/* Pendant une question (case ou zone), le plateau se floute et sort de l'arbre
@@ -401,6 +403,7 @@ export function GLTenirEcranEquipe({
             onPasserQuestion={
               agirPourEquipe ? () => caseQuestion.passer(questionDue?.markerId ?? null) : null
             }
+            table={table.active}
           />
         </div>
         <GLTenirTiroir

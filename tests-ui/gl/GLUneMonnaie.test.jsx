@@ -75,7 +75,7 @@ describe('une seule monnaie — la bourse à l’écran', () => {
     sansCoeur(container.innerHTML);
 
     rerender(<GLVitalityBadge power={1} gemmesSeules onClick={() => {}} />);
-    expect(screen.getByLabelText('1 gemme — voir mes statistiques')).toBeInTheDocument();
+    expect(screen.getByLabelText('1 gemme — voir ma bourse et mes progrès')).toBeInTheDocument();
   });
 
   test('geste du prof (roster) : une seule ligne, en gemmes', () => {

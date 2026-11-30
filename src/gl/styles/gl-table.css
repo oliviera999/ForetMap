@@ -48,8 +48,213 @@
   --gl-argent-lumiere: #eef2f6;
   --gl-argent-lisere: #16324f;
   --gl-cuir: #5a3b25;
+  /* Encre douce (aides, conseils) : AA sur parchemin (7:1). */
+  --gl-encre-douce: #5a4a3a;
+  /* Ombres et filets : une teinte chacun, réutilisée partout (cliquet des couleurs). */
+  --gl-ombre: rgba(0, 0, 0, 0.35);
+  --gl-ombre-forte: rgba(0, 0, 0, 0.45);
+  --gl-filet: rgba(90, 59, 37, 0.35);
+  --gl-reflet: rgba(255, 250, 230, 0.7);
+  --gl-ombre-carte: 0 6px 18px var(--gl-ombre);
   /* Verre : le reflet, puis le corps doré du jeton. */
   --gl-verre:
     radial-gradient(circle at 35% 30%, #fff8 0 18%, transparent 19%),
     radial-gradient(circle, #e9c46a, #b98a1e);
+}
+
+/*
+ * ── La tablette d'équipe dans la matière de son peuple (étape 2) ──
+ * `GLTenirEcranEquipe` porte `.gl-table` et `data-peuple` (gnome, licorne, neutre). Le cadre :
+ * l'image du peuple en `border-image` (9 tranches) quand elle existe, sinon son repli — chêne
+ * (double bord, ombre interne), argent (bord clair, liseré intérieur bleu nuit de 3 px), laiton
+ * fin pour une équipe sans peuple. Le bois est sous le plateau et autour de la carte du moment ;
+ * aucun texte ne s'y pose.
+ */
+.gl-tenir-ecran.gl-table {
+  --gl-cadre-largeur: 22px;
+  box-sizing: border-box;
+  background: var(--gl-table-bois);
+  color: var(--gl-encre);
+  font-family: var(--gl-font-body, var(--font-sans));
+}
+.gl-tenir-ecran.gl-table[data-peuple='gnome'] {
+  border: var(--gl-cadre-largeur) double var(--gl-chene-bord);
+  border-image: var(--gl-cadre-gnome-img, none) 18% / var(--gl-cadre-largeur) stretch;
+  box-shadow:
+    inset 0 0 0 2px var(--gl-chene-lumiere),
+    inset 0 0 14px 4px var(--gl-chene-ombre);
+}
+.gl-tenir-ecran.gl-table[data-peuple='licorne'] {
+  border: var(--gl-cadre-largeur) solid var(--gl-argent-bord);
+  border-image: var(--gl-cadre-licorne-img, none) 18% / var(--gl-cadre-largeur) stretch;
+  box-shadow:
+    inset 0 0 0 3px var(--gl-argent-lisere),
+    inset 0 0 0 5px var(--gl-argent-lumiere);
+}
+.gl-tenir-ecran.gl-table[data-peuple='neutre'] {
+  border: 4px solid var(--gl-laiton-bord);
+  border-image: var(--gl-laiton) 1;
+}
+@media (max-width: 1023px) {
+  .gl-tenir-ecran.gl-table {
+    --gl-cadre-largeur: 14px;
+  }
+}
+
+/* Le plateau peint est posé sur la table : le bois remplace le fond sombre de `.gl-board`
+   (lot ecrans-6), qui reste le repli quand la table est éteinte. */
+.gl-table .gl-tenir-ecran__plateau .gl-board {
+  border-color: var(--gl-ombre-forte);
+  background: var(--gl-table-bois);
+}
+.gl-table .gl-tenir-ecran__action {
+  border-color: transparent;
+  background: transparent;
+}
+
+/* Bandeau : une plaque de laiton pleine largeur, le nom de l'équipe gravé. */
+.gl-table .gl-tenir-bandeau {
+  border-bottom: 3px solid var(--gl-laiton-bord);
+  background: var(--gl-laiton);
+  color: var(--gl-grave);
+  text-shadow: var(--gl-grave-ombre);
+}
+.gl-table .gl-tenir-bandeau__nom,
+.gl-table .gl-tenir-bandeau__phase {
+  font-family: var(--gl-font-body, var(--font-sans));
+  font-weight: var(--fw-bold);
+  color: var(--gl-grave);
+}
+.gl-table .gl-tenir-bandeau__phase {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gl-space-1);
+}
+.gl-table .gl-tenir-bourse {
+  border-color: var(--gl-laiton-bord);
+  background: var(--gl-parchemin);
+  color: var(--gl-encre);
+  text-shadow: none;
+}
+.gl-table .gl-tenir-bandeau .gl-btn {
+  text-shadow: none;
+}
+
+/* Carte du moment : une carte de jeu posée sur la table, fond parchemin. */
+.gl-table .gl-tenir-moment__carte,
+.gl-table .gl-tenir-moment__lignes li {
+  --gl-surface: var(--gl-parchemin);
+  --gl-surface-muted: var(--gl-parchemin);
+  --gl-color-text: var(--gl-encre);
+  --gl-color-text-muted: var(--gl-encre-douce);
+  border-color: var(--gl-filet);
+  background: var(--gl-parchemin-grain), var(--gl-parchemin);
+  color: var(--gl-encre);
+}
+.gl-table .gl-tenir-moment__carte {
+  border-width: 1px;
+  border-radius: 14px;
+  box-shadow: var(--gl-ombre-carte);
+}
+.gl-table .gl-tenir-moment__lignes li {
+  display: flex;
+  align-items: center;
+  gap: var(--gl-space-1);
+  border-left-color: var(--gl-laiton-bord);
+}
+.gl-table .gl-tenir-moment .gl-hint {
+  color: var(--gl-encre-douce);
+}
+.gl-table .gl-olu-bulle {
+  border-color: var(--gl-filet);
+  background: var(--gl-parchemin);
+  color: var(--gl-encre);
+}
+
+/* La plaque de rôle, en haut de la carte, comme sur les cartes Job. */
+.gl-table .gl-tenir-moment__role {
+  justify-self: center;
+  padding: 4px var(--gl-space-3);
+  border: 1px solid var(--gl-laiton-bord);
+  border-radius: 6px;
+  background: var(--gl-laiton);
+  color: var(--gl-grave);
+  font-family: var(--gl-font-body, var(--font-sans));
+  letter-spacing: 0.02em;
+  text-transform: none;
+  text-shadow: var(--gl-grave-ombre);
+  box-shadow:
+    inset 0 1px 0 var(--gl-reflet),
+    0 2px 4px var(--gl-ombre);
+}
+
+/* Le gros bouton du geste : une plaque de laiton en relief. */
+.gl-table .gl-tenir-moment__gros.gl-btn {
+  min-height: 56px;
+  border: 1px solid var(--gl-laiton-bord);
+  border-bottom-width: 4px;
+  background: var(--gl-laiton);
+  color: var(--gl-grave);
+  text-shadow: var(--gl-grave-ombre);
+  box-shadow:
+    inset 0 1px 0 var(--gl-reflet),
+    0 4px 10px var(--gl-ombre);
+}
+@media (hover: hover) {
+  .gl-table .gl-tenir-moment__gros.gl-btn:hover:not(:disabled) {
+    background: var(--gl-laiton);
+    filter: brightness(1.06);
+  }
+}
+.gl-table .gl-tenir-moment__gros.gl-btn:active:not(:disabled) {
+  border-bottom-width: 2px;
+  transform: translateY(2px);
+}
+
+/* Le tiroir « L'équipe » : un carnet de cuir qui s'ouvre, pages parchemin. */
+.gl-table .gl-tenir-tiroir {
+  border-inline-end-color: var(--gl-chene-ombre);
+  background: var(--gl-cuir);
+}
+.gl-table .gl-tenir-tiroir__tete {
+  border-bottom-color: var(--gl-chene-ombre);
+  color: var(--gl-parchemin);
+}
+.gl-table .gl-tenir-tiroir__tete h2 {
+  color: var(--gl-parchemin);
+}
+.gl-table .gl-tenir-tiroir__corps {
+  --gl-surface: var(--gl-parchemin);
+  --gl-surface-muted: var(--gl-parchemin);
+  --gl-color-text: var(--gl-encre);
+  --gl-color-text-muted: var(--gl-encre-douce);
+  margin: 0 var(--gl-space-2) var(--gl-space-2);
+  border-radius: 6px;
+  background: var(--gl-parchemin-grain), var(--gl-parchemin);
+  color: var(--gl-encre);
+  box-shadow: inset 6px 0 10px -6px var(--gl-ombre-forte);
+}
+
+/* Le pictogramme du voile : un repère fixe à côté du mot, jamais à sa place. */
+.gl-table .gl-icone-voile {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  object-fit: contain;
+  vertical-align: -0.2em;
+}
+.gl-table .empty-state-icon .gl-icone-voile {
+  width: 2.5em;
+  height: 2.5em;
+}
+
+/* Une seule couche de matière sur un petit écran : bois uni, cadres minces. */
+@media (max-width: 640px) {
+  .gl-tenir-ecran.gl-table {
+    --gl-cadre-largeur: 6px;
+    background: var(--gl-table-bois-uni);
+  }
+  .gl-table .gl-tenir-ecran__plateau .gl-board {
+    background: var(--gl-table-bois-uni);
+  }
 }

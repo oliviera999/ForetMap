@@ -113,8 +113,9 @@ describe('la carte du moment : les gestes possibles, avec l’appel du rôle', (
     const gros = carte.querySelector('.gl-tenir-moment__gros');
     expect(gros.getAttribute('data-geste')).toBe('repondre');
     expect(gros.textContent).toBe('Répondre à la question');
+    // Table de jeu (lot ecrans-7) : la plaque de rôle tutoie le rôle appelé.
     expect(carte.querySelector('.gl-tenir-moment__role').textContent).toBe(
-      'Opératrice ou Opérateur',
+      'Opératrice ou Opérateur, à toi',
     );
     // Trois puces au plus : le cinquième geste ouvert (les sorts) attend qu'une place se libère.
     expect(puces()).toEqual([
@@ -147,7 +148,7 @@ describe('la carte du moment : les gestes possibles, avec l’appel du rôle', (
     await waitFor(() => expect(document.querySelector('[data-geste="repondre"]')).toBeTruthy());
     const carte = screen.getByTestId('gl-tenir-maintenant');
     expect(carte.querySelector('.gl-tenir-moment__role').textContent).toBe(
-      'Assistante ou Assistant',
+      'Assistante ou Assistant, à toi',
     );
     expect(puces()).toEqual([
       ['lancer', 'Gestionnaire', 'Lancer les dés'],
