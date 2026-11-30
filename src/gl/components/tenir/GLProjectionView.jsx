@@ -573,6 +573,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
         voile={voile}
         carnet={carnet}
         auCamp={auCamp}
+        equipesDuTour={tour?.teams || null}
         teams={teams}
         questionOuverte={questionOuverte}
         active={table.active}

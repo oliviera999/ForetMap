@@ -133,6 +133,29 @@ describe('sonsDuTour', () => {
     expect(sons([], { ...autre, auCamp: true })).toEqual([]);
   });
 
+  test('la première équipe arrive au camp : les notes trouvées, au tableau seulement', () => {
+    const avant = instantaneDesSons({ events: base, carnet: carnet(3) });
+    const apres = instantaneDesSons({
+      events: [
+        ...base,
+        { id: 2, eventType: 'arrivee_camp', teamId: 2, payload: { premiere: true } },
+      ],
+      carnet: carnet(3),
+    });
+    expect(sonsDuTour({ avant, apres, surface: 'projection', plateau: 1 })).toEqual([
+      { kind: 'camp', options: { plateau: 1, trouvees: 3 } },
+    ]);
+    expect(sonsDuTour({ avant, apres, surface: 'tablette', teamId: 2 })).toEqual([]);
+    const suivante = instantaneDesSons({
+      events: [
+        ...base,
+        { id: 2, eventType: 'arrivee_camp', teamId: 3, payload: { premiere: false } },
+      ],
+      carnet: carnet(3),
+    });
+    expect(sonsDuTour({ avant, apres: suivante, surface: 'projection' })).toEqual([]);
+  });
+
   test('le camp : les notes trouvées du chapitre, au tableau', () => {
     const avant = instantaneDesSons({ events: base, carnet: carnet(3) });
     const apres = instantaneDesSons({ events: base, carnet: carnet(3), auCamp: true });

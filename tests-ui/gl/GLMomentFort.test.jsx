@@ -84,7 +84,20 @@ describe('momentsNouveaux (pur)', () => {
     expect(momentsNouveaux(s({ voile: -1 }), s({ voile: 0 }))).toEqual([{ type: 'voile' }]);
     const page = momentsNouveaux(s({ carnet: carnet() }), s({ carnet: carnet(['z1']) }));
     expect(page).toEqual([{ type: 'page', zoneKey: 'z1', titre: 'Le baobab', feuilletCode: null }]);
-    expect(momentsNouveaux(s({}), s({ auCamp: true }))).toEqual([{ type: 'camp' }]);
+    expect(momentsNouveaux(s({}), s({ auCamp: true }))).toEqual([{ type: 'camp', equipes: null }]);
+    // Le camp se lit surtout à l'arrivée d'une équipe (la projection se ferme à la fin).
+    const equipes = (ids) => ids.map((id) => ({ id, auCamp: true }));
+    expect(
+      momentsNouveaux(
+        s({ equipesDuTour: [{ id: 1 }, { id: 2 }] }),
+        s({ equipesDuTour: [...equipes([2]), { id: 1 }] }),
+      ),
+    ).toEqual([{ type: 'camp', equipes: [2] }]);
+    expect(
+      momentsNouveaux(s({ equipesDuTour: equipes([2]) }), s({ equipesDuTour: equipes([2]) })),
+    ).toEqual([]);
+    // Tour pas encore lu : pas de camp au premier chargement des équipes.
+    expect(momentsNouveaux(s({}), s({ equipesDuTour: equipes([1, 2]) }))).toEqual([]);
   });
 
   test('un carnet lu pour la première fois ne fait pas tenir ses pages', () => {
@@ -198,6 +211,13 @@ describe('GLMomentFort', () => {
     expect(moment.textContent).not.toMatch(/💎|gemme|\b[47]\b/);
     expect(moment.querySelector('.gl-tenir-bourse')).toBeNull();
     expect(findForbiddenString(moment.textContent)).toBeNull();
+  });
+
+  test('le camp à l’arrivée d’une équipe : ses figurines autour du feu', () => {
+    const { rerender } = monter({ equipesDuTour: [{ id: 1 }, { id: 2 }] });
+    rerender({ equipesDuTour: [{ id: 1, auCamp: true }, { id: 2 }] });
+    const camp = screen.getByTestId('gl-moment-fort-camp');
+    expect(camp.querySelectorAll('.gl-moment-fort__figurine')).toHaveLength(1);
   });
 
   test('le camp avec la scène du monde', () => {

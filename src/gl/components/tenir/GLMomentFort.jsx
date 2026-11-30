@@ -21,7 +21,7 @@ import '../../styles/gl-table-anim.css';
  * | Le tour s'ouvre | `round.number` augmente (tour non clos)                                |
  * | Le voile avance | `voilePosition` augmente                                               |
  * | Une page tient  | une page du carnet passe à `tenue`                                     |
- * | Le camp         | la partie passe à `ended` (`auCamp`)                                   |
+ * | Le camp         | une équipe de plus arrive au camp (`tour.teams[].auCamp`)              |
  *
  * Règles : 3 s au plus ; un seul à la fois, par la file des surcouches (`moment`, après le
  * retour d'une question) ; **jamais au-dessus d'une question** — un moment né pendant une
@@ -43,7 +43,14 @@ export const MOMENT_ATTENTE_MAX_MS = 10000;
  * Ce que la projection sait du tour, réduit à ce qui fait un moment fort (pur). `null` tant que
  * la projection n'a rien lu : la première lecture ne fait jamais de moment.
  */
-export function instantaneDuTour({ pret = true, round = null, voile = -1, carnet = null, auCamp }) {
+export function instantaneDuTour({
+  pret = true,
+  round = null,
+  voile = -1,
+  carnet = null,
+  auCamp,
+  equipesDuTour = null,
+}) {
   if (!pret) return null;
   const pages = Array.isArray(carnet?.pages) ? carnet.pages : null;
   return {
@@ -56,13 +63,23 @@ export function instantaneDuTour({ pret = true, round = null, voile = -1, carnet
       : null,
     pages: pages || [],
     auCamp: !!auCamp,
+    // Les équipes arrivées au camp (la projection se ferme quand la partie finit : le camp se
+    // lit à l'arrivée des équipes, pas à la fin de la partie). `null` : tour pas lu.
+    auCampIds: Array.isArray(equipesDuTour)
+      ? equipesDuTour
+          .filter((t) => t?.auCamp)
+          .map((t) => Number(t.id))
+          .sort((a, b) => a - b)
+      : null,
   };
 }
 
 /** Clé stable d'un instantané (pour les dépendances d'effet). */
 function cleInstantane(s) {
   if (!s) return '';
-  return `${s.tour}|${s.phase}|${s.voile}|${s.tenues ? s.tenues.join(',') : '-'}|${s.auCamp}`;
+  return `${s.tour}|${s.phase}|${s.voile}|${s.tenues ? s.tenues.join(',') : '-'}|${s.auCamp}|${
+    s.auCampIds ? s.auCampIds.join(',') : '-'
+  }`;
 }
 
 /**
@@ -71,7 +88,7 @@ function cleInstantane(s) {
  */
 export function momentsNouveaux(avant, apres) {
   if (!avant || !apres) return [];
-  if (apres.auCamp) return avant.auCamp ? [] : [{ type: 'camp' }];
+  if (apres.auCamp) return avant.auCamp ? [] : [{ type: 'camp', equipes: apres.auCampIds }];
   const moments = [];
   if (apres.tour > avant.tour && apres.tour > 0 && apres.phase !== 'clos') {
     moments.push({ type: 'tour', numero: apres.tour });
@@ -92,6 +109,13 @@ export function momentsNouveaux(avant, apres) {
       });
     }
   }
+  // Le camp : une équipe de plus y arrive (les figurines de celles qui y sont, autour du feu).
+  if (avant.auCampIds && apres.auCampIds) {
+    const deja = new Set(avant.auCampIds);
+    if (apres.auCampIds.some((id) => !deja.has(id))) {
+      moments.push({ type: 'camp', equipes: apres.auCampIds });
+    }
+  }
   return moments;
 }
 
@@ -104,6 +128,7 @@ let sequence = 0;
  * @param {number} p.voile position du voile
  * @param {object|null} p.carnet carnet de la classe
  * @param {boolean} p.auCamp partie finie
+ * @param {Array<object>|null} [p.equipesDuTour] équipes du tour servi (`auCamp` de chacune)
  * @param {Array<object>} [p.teams] équipes de la partie (figurines du camp ; jamais leur bourse)
  * @param {boolean} [p.questionOuverte] une question de case est posée
  * @param {boolean} [p.active] table de jeu allumée
@@ -116,6 +141,7 @@ export function GLMomentFort({
   voile = -1,
   carnet = null,
   auCamp = false,
+  equipesDuTour = null,
   teams = [],
   questionOuverte = false,
   active = true,
@@ -125,7 +151,7 @@ export function GLMomentFort({
   const reduit = usePrefersReducedMotion();
   const [file, setFile] = useState([]);
   const precedent = useRef(null);
-  const instantane = instantaneDuTour({ pret, round, voile, carnet, auCamp });
+  const instantane = instantaneDuTour({ pret, round, voile, carnet, auCamp, equipesDuTour });
   const cle = cleInstantane(instantane);
   const instantaneRef = useRef(instantane);
   instantaneRef.current = instantane;
@@ -181,7 +207,9 @@ export function GLMomentFort({
       {courant.type === 'tour' ? <MomentTour numero={courant.numero} /> : null}
       {courant.type === 'voile' ? <MomentVoile /> : null}
       {courant.type === 'page' ? <MomentPage moment={courant} /> : null}
-      {courant.type === 'camp' ? <MomentCamp teams={teams} monde={monde} /> : null}
+      {courant.type === 'camp' ? (
+        <MomentCamp teams={teams} equipes={courant.equipes} monde={monde} />
+      ) : null}
     </div>
   );
 }
@@ -262,8 +290,11 @@ function MomentPage({ moment }) {
  * Le camp : la scène du monde en fond (parchemin sans elle), les figurines des équipes autour
  * d'un feu. Jamais une bourse.
  */
-function MomentCamp({ teams, monde }) {
+function MomentCamp({ teams, equipes = null, monde }) {
   const scene = useSceneDuMonde(monde);
+  // Les figurines des équipes arrivées au camp (toutes si on ne le sait pas).
+  const auCamp = Array.isArray(equipes) && equipes.length ? new Set(equipes) : null;
+  const figurines = (teams || []).filter((t) => !auCamp || auCamp.has(Number(t.id)));
   return (
     <div
       className={`gl-moment-fort__camp${scene ? ' has-scene' : ''}`}
@@ -273,7 +304,7 @@ function MomentCamp({ teams, monde }) {
     >
       <span className="gl-moment-fort__feu" />
       <ul className="gl-moment-fort__figurines">
-        {(teams || []).map((t) => (
+        {figurines.map((t) => (
           <li key={t.id} className="gl-moment-fort__figurine">
             <GLMascotAvatar
               mascotId={t.mascot_id}

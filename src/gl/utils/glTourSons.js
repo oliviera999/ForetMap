@@ -14,7 +14,7 @@
  * | Le voile avance  | évènement `voile_avance` : **aucun son**, la musique pâlit | oui     | non         |
  * | Palier de Lumière| évènement `lumiere_palier`                              | oui        | non         |
  * | Chapardeur       | évènement `chapardeur` (l'équipe : `teamId` ou membre)  | oui        | la sienne   |
- * | Camp             | la partie passe à `ended` (`auCamp`)                    | oui        | non         |
+ * | Camp             | `arrivee_camp` de la première équipe (`premiere`)       | oui        | non         |
  *
  * « La sienne » : la tablette ne joue ce son que pour un évènement de sa propre équipe. Le compte
  * d'un élève et la console du prof ne jouent rien (aucune surface).
@@ -114,6 +114,13 @@ export function sonsDuTour({
         break;
       case 'voile_avance':
         if (projection) sons.push({ kind: 'palir', options: {} });
+        break;
+      case 'arrivee_camp':
+        // La caravane arrive au camp : la première équipe (la projection se ferme à la fin de
+        // la partie, le camp ne s'entend qu'à l'arrivée).
+        if (projection && e.payload?.premiere === true) {
+          sons.push({ kind: 'camp', options: { plateau, trouvees: apres.pagesTrouvees } });
+        }
         break;
       case 'lumiere_palier':
         if (projection) sons.push({ kind: 'lumiere-palier', options: { plateau } });
