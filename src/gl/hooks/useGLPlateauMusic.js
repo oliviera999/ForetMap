@@ -2,11 +2,35 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { introAudio, loadGlAssetRuntime, plateauAudio } from '../assets/index.js';
 import { GL_ZONE_MUSIC_FADE_MS } from './useGLZoneMusic.js';
 import { clampAudioVolume } from '../utils/clampAudioVolume.js';
+import { glAudioContext } from '../utils/glVoyageurSounds.js';
 
 /** Volume de la musique pendant une question montrée en projection (× 0,4 ; lot ecrans-5). */
 export const GL_MUSIQUE_ATTENUATION = 0.4;
 /** Fondu de l'atténuation, à l'aller comme au retour. */
 export const GL_MUSIQUE_ATTENUATION_FADE_MS = 600;
+
+/**
+ * Le voile avance : la musique pâlit (lot ecrans-11). Passe-bas de 8 000 à 600 Hz et volume
+ * × 0,5, tenus 3 s, puis retour en 2 s. Aucun son n'est ajouté.
+ */
+export const GL_MUSIQUE_PALIR = Object.freeze({
+  frequenceHaute: 8000,
+  frequenceBasse: 600,
+  volume: 0.5,
+  descenteMs: 400,
+  tenueMs: 3000,
+  retourMs: 2000,
+});
+
+/** Une piste servie depuis la même origine (sinon, la router dans Web Audio la rendrait muette). */
+function memeOrigine(url) {
+  try {
+    if (typeof window === 'undefined') return false;
+    return new URL(url, window.location.href).origin === window.location.origin;
+  } catch (_) {
+    return false;
+  }
+}
 
 function cancelRaf(rafRef) {
   if (rafRef.current != null) {
@@ -64,6 +88,11 @@ function silence(node) {
  *   remontre son bouton, jamais un silence sans sortie.
  * - `attenue` : volume × 0,4 en 600 ms (question montrée en projection), retour au volume
  *   normal de la même façon. Le volume écrit vaut toujours `niveau de la piste × atténuation`.
+ * - `palir` (compteur) : chaque hausse fait pâlir la musique (voile qui avance, lot ecrans-11) :
+ *   les deux lecteurs passent par un filtre passe-bas (`MediaElementSource` + `BiquadFilter`,
+ *   branchés une fois, seulement si le contexte audio tourne et que la piste vient de la même
+ *   origine), et le volume suit `× 0,5`. Sans piste qui joue, ou avant « Activer le son » : rien.
+ *   Sans filtre possible : le volume seul.
  * - `prefers-reduced-motion` ne coupe pas le son.
  */
 export function useGLPlateauMusic({
@@ -74,6 +103,7 @@ export function useGLPlateauMusic({
   biomeSaison = null,
   unlocked = false,
   attenue = false,
+  palir = 0,
   onBlocked = null,
   fadeMs = GL_ZONE_MUSIC_FADE_MS,
   attenueFadeMs = GL_MUSIQUE_ATTENUATION_FADE_MS,
@@ -82,6 +112,11 @@ export function useGLPlateauMusic({
   // Niveau propre de chaque lecteur (fondu enchaîné), avant atténuation.
   const levelsRef = useRef({ a: 0, b: 0 });
   const masterRef = useRef(attenue ? GL_MUSIQUE_ATTENUATION : 1);
+  // Le voile qui avance : facteur de volume (1, ou 0,5 le temps de pâlir) et filtre branché.
+  const palirRef = useRef(1);
+  const palirRafRef = useRef(null);
+  const palirTimerRef = useRef(null);
+  const filtreRef = useRef(null);
   const activeSlotRef = useRef(null);
   const fadeRafRef = useRef(null);
   const masterRafRef = useRef(null);
@@ -97,7 +132,11 @@ export function useGLPlateauMusic({
 
   const applyVolume = useCallback((slot) => {
     const node = audiosRef.current[slot];
-    if (node) node.volume = clampAudioVolume(levelsRef.current[slot] * masterRef.current);
+    if (node) {
+      node.volume = clampAudioVolume(
+        levelsRef.current[slot] * masterRef.current * palirRef.current,
+      );
+    }
   }, []);
 
   const ensureAudios = useCallback(() => {
@@ -275,10 +314,81 @@ export function useGLPlateauMusic({
     });
   }, [attenue, attenueFadeMs, applyVolume]);
 
+  /**
+   * Branche une fois les deux lecteurs sur un filtre passe-bas, si c'est possible sans risque :
+   * contexte audio qui tourne (créé par le geste « Activer le son »), pistes de la même origine.
+   * Rend le filtre, ou `null` (le volume seul pâlira).
+   */
+  const brancherFiltre = useCallback(() => {
+    if (filtreRef.current) return filtreRef.current;
+    const ctx = glAudioContext({ creer: false });
+    if (!ctx || ctx.state !== 'running' || typeof ctx.createMediaElementSource !== 'function') {
+      return null;
+    }
+    const audios = audiosRef.current;
+    const noeuds = ['a', 'b'].map((slot) => audios[slot]).filter(Boolean);
+    if (!noeuds.length || noeuds.some((node) => node.src && !memeOrigine(node.src))) return null;
+    try {
+      const filtre = ctx.createBiquadFilter();
+      filtre.type = 'lowpass';
+      filtre.frequency.value = GL_MUSIQUE_PALIR.frequenceHaute;
+      for (const node of noeuds) ctx.createMediaElementSource(node).connect(filtre);
+      filtre.connect(ctx.destination);
+      filtreRef.current = { ctx, filtre };
+      return filtreRef.current;
+    } catch (_) {
+      return null;
+    }
+  }, []);
+
+  // Le voile avance : la musique pâlit, puis revient. Rien sans piste qui joue.
+  const palirVuRef = useRef(palir);
+  useEffect(() => {
+    if (palirVuRef.current === palir) return;
+    palirVuRef.current = palir;
+    if (!unlockedRef.current || !activeSlotRef.current || !lastTrackKeyRef.current) return;
+    const p = GL_MUSIQUE_PALIR;
+    const branche = brancherFiltre();
+    if (branche) {
+      const { ctx, filtre } = branche;
+      const t = ctx.currentTime;
+      const f = filtre.frequency;
+      f.cancelScheduledValues?.(t);
+      f.setValueAtTime(p.frequenceHaute, t);
+      f.exponentialRampToValueAtTime(p.frequenceBasse, t + p.descenteMs / 1000);
+      f.setValueAtTime(p.frequenceBasse, t + p.tenueMs / 1000);
+      f.exponentialRampToValueAtTime(p.frequenceHaute, t + (p.tenueMs + p.retourMs) / 1000);
+    }
+    const onStep = (value) => {
+      palirRef.current = value;
+      applyVolume('a');
+      applyVolume('b');
+    };
+    clearTimeout(palirTimerRef.current);
+    animate({
+      from: palirRef.current,
+      to: p.volume,
+      durationMs: p.descenteMs,
+      rafRef: palirRafRef,
+      onStep,
+    });
+    palirTimerRef.current = setTimeout(() => {
+      animate({
+        from: palirRef.current,
+        to: 1,
+        durationMs: p.retourMs,
+        rafRef: palirRafRef,
+        onStep,
+      });
+    }, p.tenueMs);
+  }, [palir, applyVolume, brancherFiltre]);
+
   useEffect(
     () => () => {
       cancelRaf(fadeRafRef);
       cancelRaf(masterRafRef);
+      cancelRaf(palirRafRef);
+      clearTimeout(palirTimerRef.current);
       pendingDoneRef.current = null;
       silence(audiosRef.current.a);
       silence(audiosRef.current.b);

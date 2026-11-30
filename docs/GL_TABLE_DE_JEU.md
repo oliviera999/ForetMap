@@ -654,3 +654,44 @@ texte du catalogue, le compte à rebours de 30 s et « On passe » sont sur une 
 le monde en cours (case la plus avancée jamais atteinte), pas la case de la péripétie. Clé absente,
 biome hors table ou forêt caducifoliée : fond de parchemin. Sans `table` : l'affichage d'avant.
 Le texte d'une péripétie n'est jamais réécrit ici.
+
+### Les sons du tour
+
+Même moteur de synthèse que les sons du voyageur (`src/gl/utils/glVoyageurSounds.js`, Web Audio,
+aucun fichier, aucune licence) ; le rattachement aux évènements dans `src/gl/utils/glTourSons.js`,
+joué par `useGlTourSons` (projection, tablette d'équipe). **Les Gnomes sonnent bois** (claquement
+sec, 820 Hz et un partiel à 1 960 Hz, 70 ms), **les Licornes sonnent verre** (do7 et un partiel
+inharmonique × 2,76, 320 ms). L'oiseau n'a que du bruit blanc passé dans un filtre passe-bande :
+jamais une note, jamais une voix, jamais un cri.
+
+| Moment            | Son                                                                | Né de                                                   | Projection | Tablette  |
+| ----------------- | ------------------------------------------------------------------ | ------------------------------------------------------- | ---------- | --------- |
+| Dés révélés       | trois claquements de bois (Gnomes) ou trois tintements de verre    | évènement `dice_roll` (peuple de son équipe)            | oui        | la sienne |
+| Bonne réponse     | tierce majeure résolue (do5 → mi5), 0,4 s                          | `qcm_answer` avec `payload.correct === true`            | oui        | oui       |
+| « Pas encore »    | deux notes douces qui montent d'une quarte (sol4 → do5) et restent | `pas_encore`                                            | oui        | oui       |
+| L'oiseau se pose  | trois souffles de bruit filtré (900 Hz)                            | `carnet.kraa.at` change (l'équipe : dernière `fouille`) | oui        | la sienne |
+| Page trouvée      | la note suivante du motif du plateau                               | `page_trouvee` (rang : pages déjà trouvées du carnet)   | oui        | oui       |
+| Page tenue        | bois et verre ensemble                                             | `page_tenue`                                            | oui        | oui       |
+| Le voile avance   | **aucun son** : la musique pâlit ; sans musique, silence           | `voile_avance`                                          | oui        | non       |
+| Palier de Lumière | le motif du plateau en entier, vite (70 ms par note)               | `lumiere_palier`                                        | oui        | non       |
+| Chapardeur        | quatre battements d'ailes plus vifs (bruit filtré, 1 100 Hz)       | `chapardeur` (l'équipe : `teamId` ou membre chapardé)   | oui        | la sienne |
+| Camp              | les notes trouvées du plateau, lentement (350 ms), sans trou       | la partie passe à `ended`                               | oui        | non       |
+
+Motifs pentatoniques de 8 notes, un par plateau (un chapitre par plateau) : plateau 1 `do5 ré5
+mi5 sol5 mi5 la5 sol5 do6` ; plateau 2 `ré5 mi5 fa#5 la5 si5 la5 ré6 mi6` ; plateau 3 `sol4 la4 si4
+ré5 mi5 ré5 sol5 la5` ; plateau 4 `la4 do5 ré5 mi5 sol5 mi5 la5 do6`. La neuvième page reprend le
+motif au début, une octave au-dessus, et y reste.
+
+- **Volumes** : 0,22 en projection, 0,10 sur la tablette d'équipe ; rien sur le compte d'un élève ni
+  au poste du prof (`playTourSound` sans surface ne joue rien). « La sienne » : la tablette ne joue
+  ce son que pour un évènement de sa propre équipe. Quatre sons au plus par lecture, espacés de
+  450 ms. La première lecture ne sonne jamais.
+- **Au tableau**, rien ne sonne avant « Activer le son » sur ce poste (le geste crée aussi le
+  contexte audio). Sur la tablette, le premier toucher débloque le contexte audio.
+- **La musique pâlit** (`useGLPlateauMusic`, prop `palir` de `MusicPlayer`) : passe-bas de 8 000 à
+  600 Hz en 0,4 s et volume × 0,5, tenus 3 s, puis retour en 2 s. Les deux lecteurs sont branchés
+  une fois sur un `BiquadFilter` (`MediaElementSource`), seulement si le contexte audio tourne et
+  que la piste vient de la même origine (`/uploads/…`) — sinon le volume pâlit seul. Sans piste
+  qui joue : rien.
+- **Réglage** : `modules.voyageur_sounds_enabled`, libellé « Sons du jeu » ; il coupe aussi les sons
+  du tour. Le bouton de chaque élève (dans « Mon sac ») coupe ceux de son appareil.

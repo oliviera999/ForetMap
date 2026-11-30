@@ -22,6 +22,7 @@ import { GLMascotCatalogProvider } from '../../context/GLMascotCatalogContext.js
 import { useGlOverlay } from '../../utils/glOverlayQueue.js';
 import { GLMomentFort } from './GLMomentFort.jsx';
 import { mondeEnCours, racineDuMonde } from '../../utils/glMondeDeLaTable.js';
+import { useGlTourSons } from '../../hooks/useGlTourSons.js';
 
 /** États d'une page du carnet → libellé affiché (jamais l'état brut). */
 export const PAGE_ETAT_LABELS = Object.freeze({
@@ -352,6 +353,19 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
   );
   // La couleur du monde et la nuit polaire, sur la racine (table allumée seulement).
   const racine = racineDuMonde(table, monde);
+  // Les sons du tour (lot ecrans-11), au tableau : bas et courts, après « Activer le son ».
+  // Le voile qui avance n'ajoute aucun son : la musique pâlit (`palir`).
+  const [palir, setPalir] = useState(0);
+  useGlTourSons({
+    surface: 'projection',
+    pret: Boolean(state && tour),
+    events: state?.events,
+    carnet,
+    auCamp,
+    teams,
+    plateau: chapterPlateauNumber,
+    onPalir: () => setPalir((n) => n + 1),
+  });
   return (
     <div
       className={`gl-projection${carteOuverte ? ' gl-projection--carte' : ''}${
@@ -400,6 +414,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
             introActive={chapterPlateauNumber == null && Boolean(state?.game)}
             biomeSlug={plateauMusicBiomeSlug}
             attenue={questionOuverte}
+            palir={palir}
           />
           {tour?.sablier?.phase && round?.phase === 'jeu' ? (
             <GLSablier

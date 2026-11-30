@@ -142,7 +142,7 @@ classement entre élèves.
 **Les sons.** Les « +1 », le passage de niveau, les sortilèges et les gestes de mascotte
 s'accompagnent de petits sons courts, à volume bas, fabriqués par le navigateur (aucun fichier
 audio). Chaque élève peut les couper avec le bouton **Sons activés / Sons coupés** en haut du
-Seuil ; l'admin peut les couper pour toute la plateforme (module **Sons du voyageur**), ce qui est
+Seuil ; l'admin peut les couper pour toute la plateforme (module **Sons du jeu**), ce qui est
 utile en classe.
 
 **Visite guidée.** À la première ouverture, OLU présente le Seuil en trois bulles (le point

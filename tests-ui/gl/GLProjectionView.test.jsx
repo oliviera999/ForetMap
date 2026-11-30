@@ -38,6 +38,12 @@ vi.mock('../../src/gl/assets/index.js', async (importOriginal) => ({
   plateauAudio: (...args) => plateauAudioMock(...args),
   introAudio: () => ({ url: null, loop: true, gain: 0.7 }),
 }));
+// Sons du tour (lot ecrans-11) : on note ce qui serait joué, rien ne sonne.
+const playTourSoundMock = vi.fn(() => true);
+vi.mock('../../src/gl/utils/glVoyageurSounds.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  playTourSound: (...args) => playTourSoundMock(...args),
+}));
 vi.mock('../../src/gl/components/mj/GLTourJournal.jsx', () => ({
   GLTourJournal: (props) => {
     journalMock(props);
@@ -1002,6 +1008,73 @@ describe('GLProjectionView', () => {
       await waitFor(() => expect(screen.getByTestId('stub-board')).toBeTruthy());
       expect(screen.getByTestId('gl-projection')).not.toHaveAttribute('data-biome');
       expect(screen.getByTestId('gl-projection')).not.toHaveAttribute('data-nuit');
+    });
+  });
+
+  describe('les sons du tour (lot ecrans-11)', () => {
+    function partieAvecEvenements() {
+      const etat = {
+        events: [{ id: 1, eventType: 'tour_ouvert', payload: { roundNumber: 2 } }],
+        voile: 3,
+      };
+      const base = apiGlMock.getMockImplementation();
+      apiGlMock.mockImplementation((path) => {
+        if (path === '/api/gl/games/9') {
+          return Promise.resolve({
+            game: { id: 9, name: 'Classe 6e', plateau_number: 1, chapter_plateau_number: 1 },
+            markers: [{ id: 1, x_pct: 5, y_pct: 20, order_index: 0 }],
+            teams: [{ id: 7, name: 'Les Racines', type: 'gnome', position_marker_id: 1 }],
+            events: etat.events,
+            tenir: { state: { voilePosition: etat.voile } },
+          });
+        }
+        return base(path);
+      });
+      return etat;
+    }
+
+    beforeEach(() => {
+      playTourSoundMock.mockClear();
+      localStorage.clear();
+    });
+
+    test('le voile avance : la musique pâlit, aucun son ajouté', async () => {
+      localStorage.setItem(GL_PROJECTION_SON_KEY, '1');
+      const etat = partieAvecEvenements();
+      const { rerender } = render(<GLProjectionView gameId={9} token="t" refreshKey={0} />);
+      await waitFor(() => expect(screen.getByTestId('stub-board')).toBeTruthy());
+      expect(screen.getByTestId('gl-plateau-music')).toHaveAttribute('data-palir', '0');
+      etat.events = [...etat.events, { id: 2, eventType: 'voile_avance', payload: {} }];
+      etat.voile = 4;
+      rerender(<GLProjectionView gameId={9} token="t" refreshKey={1} />);
+      await waitFor(() =>
+        expect(screen.getByTestId('gl-plateau-music')).toHaveAttribute('data-palir', '1'),
+      );
+      expect(playTourSoundMock).not.toHaveBeenCalled();
+    });
+
+    test('une bonne réponse sonne au tableau, au volume de la projection ; rien avant « Activer le son »', async () => {
+      const etat = partieAvecEvenements();
+      const { rerender } = render(<GLProjectionView gameId={9} token="t" refreshKey={0} />);
+      await waitFor(() => expect(screen.getByTestId('stub-board')).toBeTruthy());
+      etat.events = [
+        ...etat.events,
+        { id: 2, eventType: 'qcm_answer', teamId: 7, payload: { correct: true } },
+      ];
+      rerender(<GLProjectionView gameId={9} token="t" refreshKey={1} />);
+      await waitFor(() => expect(apiGlMock.mock.calls.length).toBeGreaterThan(3));
+      await act(async () => {});
+      // Le son n'est pas activé sur ce poste : rien.
+      expect(playTourSoundMock).not.toHaveBeenCalled();
+      localStorage.setItem(GL_PROJECTION_SON_KEY, '1');
+      etat.events = [
+        ...etat.events,
+        { id: 3, eventType: 'qcm_answer', teamId: 7, payload: { correct: true } },
+      ];
+      rerender(<GLProjectionView gameId={9} token="t" refreshKey={2} />);
+      await waitFor(() =>
+        expect(playTourSoundMock).toHaveBeenCalledWith('bonne-reponse', { surface: 'projection' }),
+      );
     });
   });
 });

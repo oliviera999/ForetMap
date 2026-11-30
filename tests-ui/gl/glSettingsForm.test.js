@@ -21,6 +21,15 @@ describe('constantes de réglages', () => {
     expect(new Set(keys).size).toBe(keys.length);
   });
 
+  // Lot ecrans-11 : le module des sons s'appelle « Sons du jeu » ; la clé ne change pas, et
+  // l'aide dit qu'il coupe aussi les sons du tour.
+  test('« Sons du jeu » : la clé modules.voyageur_sounds_enabled, l’aide nomme les sons du tour', () => {
+    const sons = MODULE_TOGGLES.find((t) => t.key === 'modules.voyageur_sounds_enabled');
+    expect(sons.label).toBe('Sons du jeu');
+    expect(sons.hint).toMatch(/sons du tour/);
+    expect(MODULE_TOGGLES.some((t) => t.label === 'Sons du voyageur')).toBe(false);
+  });
+
   test('chaque module a une clé unique', () => {
     const keys = MODULE_TOGGLES.map((t) => t.key);
     expect(new Set(keys).size).toBe(keys.length);

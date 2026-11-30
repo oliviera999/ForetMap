@@ -10,6 +10,7 @@ import { OLU_LIGNE_COMPTES } from '../../constants/tenirTextes.js';
 import { peupleDeLEquipe, tableDeJeuActive, useGlTableDeJeu } from '../../utils/glTableDeJeu.js';
 import { useGlOverlay } from '../../utils/glOverlayQueue.js';
 import { biomeDuChapitre, mondeEnCours, racineDuMonde } from '../../utils/glMondeDeLaTable.js';
+import { useGlTourSons } from '../../hooks/useGlTourSons.js';
 import {
   aucunGesteDuTour,
   bandeauxDuMoment,
@@ -305,6 +306,20 @@ export function GLTenirEcranEquipe({
     if (sondeProposee && !plateauArme) armerFouille(true, { sonde: true });
     else if (!sondeProposee && sondeArmee) armerFouille(false);
   }, [sondeProposee, plateauArme, sondeArmee, armerFouille]);
+
+  // Les sons du tour (lot ecrans-11) : sur la tablette d'équipe seulement (volume 0,10), et
+  // pour un jet, l'oiseau ou le chapardeur, seulement ceux de son équipe. Le compte d'un élève et
+  // le poste du prof ne jouent rien.
+  useGlTourSons({
+    surface: tablette && !agirPourEquipe ? 'tablette' : null,
+    pret: pret && !!events,
+    events,
+    carnet: chasse?.carnet || null,
+    teamId,
+    teams: gameState?.teams,
+    roster: gameState?.roster,
+    plateau: gameState?.game?.chapter_plateau_number ?? null,
+  });
 
   // File des surcouches (lot ecrans-8) : la question et son retour sont des états de la carte du
   // moment. Ils s'affichent toujours ; ils tiennent la place pour que rien ne les recouvre.

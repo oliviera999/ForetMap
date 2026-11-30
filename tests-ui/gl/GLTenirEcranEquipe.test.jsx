@@ -12,6 +12,12 @@ vi.mock('../../src/gl/services/apiGL.js', () => ({
 vi.mock('../../src/gl/realtime/glSocketClient.js', () => ({
   acquireGlSocket: () => ({ socket: null, release() {} }),
 }));
+// Sons du tour (lot ecrans-11) : on note ce qui serait joué, rien ne sonne.
+const playTourSoundMock = vi.fn(() => true);
+vi.mock('../../src/gl/utils/glVoyageurSounds.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  playTourSound: (...args) => playTourSoundMock(...args),
+}));
 
 /**
  * Chantier « écrans de séance », étape 4 — l'écran d'équipe en trois choses, monté en entier :
@@ -1379,6 +1385,59 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
       const racine = await screen.findByTestId('gl-tenir-equipe');
       expect(racine).not.toHaveAttribute('data-biome');
       expect(racine).not.toHaveAttribute('data-nuit');
+    });
+  });
+
+  describe('les sons du tour (lot ecrans-11)', () => {
+    const avecEvenements = (events) => ({ ...gameState, events });
+    const ouvert = [{ id: 1, eventType: 'tour_ouvert', payload: { roundNumber: 1 } }];
+    beforeEach(() => playTourSoundMock.mockClear());
+
+    test('tablette : son propre jet sonne (verre pour des Licornes), celui d’une autre équipe non', async () => {
+      const { rerender } = render(ecran({ tablette: true, gameState: avecEvenements(ouvert) }));
+      await screen.findByTestId('gl-tenir-equipe');
+      rerender(
+        ecran({
+          tablette: true,
+          gameState: avecEvenements([...ouvert, { id: 2, eventType: 'dice_roll', teamId: 3 }]),
+        }),
+      );
+      await waitFor(() => expect(screen.getByTestId('gl-tenir-equipe')).toBeInTheDocument());
+      expect(playTourSoundMock).not.toHaveBeenCalled();
+      rerender(
+        ecran({
+          tablette: true,
+          gameState: avecEvenements([
+            ...ouvert,
+            { id: 2, eventType: 'dice_roll', teamId: 3 },
+            { id: 3, eventType: 'dice_roll', teamId: 2 },
+          ]),
+        }),
+      );
+      await waitFor(() =>
+        expect(playTourSoundMock).toHaveBeenCalledWith('des', {
+          surface: 'tablette',
+          people: 'unicorn',
+        }),
+      );
+      expect(playTourSoundMock).toHaveBeenCalledTimes(1);
+    });
+
+    test('compte d’un élève, tour ouvert : rien ne sonne', async () => {
+      const { rerender } = render(ecran({ gameState: avecEvenements(ouvert) }));
+      await screen.findByTestId('gl-tenir-equipe');
+      rerender(
+        ecran({
+          gameState: avecEvenements([
+            ...ouvert,
+            { id: 2, eventType: 'dice_roll', teamId: 2 },
+            { id: 3, eventType: 'qcm_answer', teamId: 2, payload: { correct: true } },
+            { id: 4, eventType: 'page_tenue', teamId: 2 },
+          ]),
+        }),
+      );
+      await waitFor(() => expect(screen.getByTestId('gl-tenir-equipe')).toBeInTheDocument());
+      expect(playTourSoundMock).not.toHaveBeenCalled();
     });
   });
 });
