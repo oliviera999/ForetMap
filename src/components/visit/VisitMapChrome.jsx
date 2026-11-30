@@ -1,8 +1,9 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { IconFullscreen } from '../../shared/icons.jsx';
 import VisitMascotFallbackSvg from '../../shared/mascot/VisitMascotFallbackSvg.jsx';
 import { MapCategoryChips } from '../../shared/map-discover/MapCategoryChips.jsx';
+import { VisitPlaceSearch } from './VisitPlaceSearch.jsx';
 
 /** Diagramme circulaire de progression visite (viewBox carré, cercle centré). */
 const VISIT_PROGRESS_DONUT_VB = 40;
@@ -324,7 +325,6 @@ export function VisitMapChrome({
   /** Niveau du titre : `h1` en Visite invitée (aucun autre titre de page), `h2` sinon. */
   titleLevel = 2,
 }) {
-  const searchInputId = useId();
   const TitleTag = titleLevel === 1 ? 'h1' : 'h2';
   const hasCategories =
     Array.isArray(categoryCatalog) &&
@@ -333,10 +333,6 @@ export function VisitMapChrome({
     typeof onToggleCategory === 'function' &&
     typeof onResetCategories === 'function';
   const showDiscover = typeof onSearchQueryChange === 'function' || hasCategories || !!routesSlot;
-  const showSearchDropdown =
-    typeof onSelectSearchResult === 'function' &&
-    String(searchQuery || '').trim() &&
-    Array.isArray(searchResults);
 
   return (
     <div className="visit-map-card__chrome">
@@ -488,56 +484,12 @@ export function VisitMapChrome({
       {showDiscover ? (
         <div className="visit-map-card__chrome-discover" data-testid="visit-map-discover">
           {typeof onSearchQueryChange === 'function' ? (
-            <div className="visit-search">
-              <label className="fm-visually-hidden" htmlFor={searchInputId}>
-                Rechercher un lieu
-              </label>
-              <span className="visit-search__icon" aria-hidden>
-                🔍
-              </span>
-              <input
-                id={searchInputId}
-                type="search"
-                className="visit-search__input"
-                placeholder="Rechercher un lieu…"
-                value={searchQuery}
-                autoComplete="off"
-                data-testid="visit-place-search"
-                onChange={(event) => onSearchQueryChange(event.target.value)}
-              />
-              {searchQuery ? (
-                <button
-                  type="button"
-                  className="visit-search__clear"
-                  aria-label="Effacer la recherche"
-                  onClick={() => onSearchQueryChange('')}
-                >
-                  ✕
-                </button>
-              ) : null}
-              {showSearchDropdown ? (
-                <ul className="visit-search__results" aria-label="Résultats">
-                  {searchResults.length === 0 ? (
-                    <li className="visit-search__empty">Aucun lieu trouvé</li>
-                  ) : (
-                    searchResults.map(({ place }) => {
-                      const name = String(place?.name || place?.label || 'Lieu').trim();
-                      return (
-                        <li key={`${place.kind}:${place.id}`}>
-                          <button
-                            type="button"
-                            className="visit-search__result"
-                            onClick={() => onSelectSearchResult(place)}
-                          >
-                            {name}
-                          </button>
-                        </li>
-                      );
-                    })
-                  )}
-                </ul>
-              ) : null}
-            </div>
+            <VisitPlaceSearch
+              query={searchQuery}
+              onQueryChange={onSearchQueryChange}
+              results={searchResults}
+              onSelectResult={onSelectSearchResult}
+            />
           ) : null}
           {/*
             Parcours hors du bandeau scrollable des puces : comme `.plan-filters`, pour que

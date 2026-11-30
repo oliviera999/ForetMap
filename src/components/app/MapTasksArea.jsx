@@ -32,6 +32,10 @@ const PANEL_FALLBACK = <AppLoader text="Chargement…" className="loader--panel"
  *
  * Mobile : une fois un onglet visité, il reste monté mais masqué (`hidden`) pour
  * éviter le coût de remontage (image de plan, tuiles) à chaque aller-retour.
+ *
+ * Le panneau carte (`.map-tasks-panel--map`) est un conteneur flex en colonne : c'est lui qui
+ * transmet la hauteur de `main` à `.map-view-root`. Sans lui, la chaîne « remplir la hauteur »
+ * s'interrompait et la scène retombait sur son plancher de 160 px à toutes les tailles d'écran.
  */
 export function MapTasksArea({
   isTeacher,
@@ -183,12 +187,20 @@ export function MapTasksArea({
         </div>
       )}
       {!useSplitMapTasks && canAccessSoloMapTasks && keepMapMounted && (
-        <div hidden={tab !== 'map'} aria-hidden={tab !== 'map'}>
+        <div
+          className="map-tasks-panel map-tasks-panel--map"
+          hidden={tab !== 'map'}
+          aria-hidden={tab !== 'map'}
+        >
           <Suspense fallback={tab === 'map' ? PANEL_FALLBACK : null}>{mapView}</Suspense>
         </div>
       )}
       {!useSplitMapTasks && canAccessSoloMapTasks && keepTasksMounted && (
-        <div hidden={tab !== 'tasks'} aria-hidden={tab !== 'tasks'}>
+        <div
+          className="map-tasks-panel map-tasks-panel--tasks"
+          hidden={tab !== 'tasks'}
+          aria-hidden={tab !== 'tasks'}
+        >
           <Suspense fallback={tab === 'tasks' ? PANEL_FALLBACK : null}>{tasksView}</Suspense>
         </div>
       )}

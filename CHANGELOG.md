@@ -17,6 +17,28 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   aussi inscrite et créditée à la validation. Le refus est maintenant le même que pour
   une inscription individuelle : idée encore en discussion, tâche déjà faite, date de
   départ non atteinte, projet clos.
+### Corrigé — Cartes : même règle d'occupation de l'écran partout (Carte, Cartes & tâches, Visite)
+
+- **Onglet « Carte & Zones » / « Carte » seul : la carte remplit enfin l'écran.** Le panneau de
+  `MapTasksArea` qui l'enveloppe hors vue scindée n'était qu'un bloc : la chaîne flex « remplir la
+  hauteur » s'y arrêtait et la scène retombait sur son plancher de **160 px à toutes les tailles
+  d'écran** (sonde Playwright : 1334×160 en 1366×768, 1888×160 en 1920×1080). Il devient un
+  conteneur flex en colonne (`.map-tasks-panel--map`) : 388 / 520 / 700 px de haut selon l'écran,
+  comme le volet carte de la vue scindée.
+- **Visite connectée : le plan tient dans l'écran.** Son plafond était `70dvh`, aveugle à l'en-tête
+  et aux onglets du shell connecté : en 1366×768, le bas du plan tombait à 928 px. Nouveau hook
+  `useFitToViewportHeight` (`src/shared/hooks/`) : il mesure la place restante entre le haut du plan
+  et le bas de l'écran (moins la légende, le rembourrage de `main` et la barre basse) et la pose en
+  `--fm-map-fit-h` sur `.visit-map-card`. Le plan garde la forme de l'image (U5) ; même calcul en
+  Visite invitée (le plafond `78dvh` disparaît), plancher de 300 px inchangé.
+- **Visite : recherche et catégories sur une seule ligne.** La recherche devient une loupe de 44 px
+  (`VisitPlaceSearch`) qui se déplie en champ au clic, reste dépliée tant qu'une saisie est en cours
+  et se replie sur Échap ou quand on quitte un champ vide ; les puces de catégorie la suivent sur la
+  même ligne et y défilent.
+- Tests : `tests/map-layout-contract.test.js` (contrats CSS + calcul de hauteur),
+  `tests-ui/components/visit/VisitPlaceSearch.test.jsx`, cas ajouté à `MapTasksArea.test.jsx`.
+  Docs de référence : `visite-et-mascottes.md`, `carte-et-zones.md`.
+
 ### Modifié — G&L : au tableau, un seul écran d'équipe, et le poste du prof joue pour l'équipe active
 
 - **Un seul écran d'équipe, partout** (décision du 23/11/2026). L'ancien écran empilé (`GLTenirEquipeView`, cinq

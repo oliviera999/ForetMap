@@ -116,6 +116,14 @@ describe('MapTasksArea', () => {
     expect(probes.map[0].onNavigateToTasksForLocation).toBe(baseProps.onNavigateToTasksForLocation);
   });
 
+  test('onglet carte seul : le panneau porte la classe qui relaie la hauteur (flex)', async () => {
+    render(<MapTasksArea {...baseProps} tab="map" />);
+    await waitFor(() => expect(screen.getByTestId('map-view')).toBeInTheDocument());
+    const panel = screen.getByTestId('map-view').parentElement;
+    expect(panel).toHaveClass('map-tasks-panel', 'map-tasks-panel--map');
+    expect(panel?.hidden).toBe(false);
+  });
+
   test('onglet tâches seul : TasksView câblé avec les props élève', async () => {
     render(<MapTasksArea {...baseProps} tab="tasks" canEnrollOnTasks={false} canSelfAssignTasks />);
     expect(screen.queryByTestId('map-view')).toBeNull();
