@@ -904,6 +904,8 @@ describe('casesEnPastilles', () => {
       symbole: 'GL_symbole_trame',
     });
     expect(sorteDeCase({ eventType: 'finish' }).symbole).toBe('GL_symbole_camp');
+    // `quiz` est une case Question (les plateaux réels en portent).
+    expect(sorteDeCase({ eventType: 'quiz' }).symbole).toBe('GL_symbole_question');
     expect(sorteDeCase({ eventType: 'story' }).symbole).toBe('GL_symbole_recit');
     expect(sorteDeCase().symbole).toBe('GL_symbole_etape');
     expect(SYMBOLES_DE_CASE).toHaveLength(11);

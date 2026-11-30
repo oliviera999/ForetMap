@@ -535,6 +535,8 @@ const CASES = Object.freeze({
   narration: Object.freeze({ icone: '📖', mot: 'Récit', symbole: 'GL_symbole_recit' }),
 });
 const CASE_PAR_DEFAUT = Object.freeze({ icone: '📍', mot: 'Étape', symbole: 'GL_symbole_etape' });
+/** Types de repère qui se lisent comme une autre sorte (`quiz` est une case Question). */
+const ALIAS_DE_TYPE = Object.freeze({ quiz: 'question' });
 
 /** Les symboles gravés (clés de médiathèque), défaut compris, sans doublon. */
 export const SYMBOLES_DE_CASE = Object.freeze([
@@ -549,7 +551,8 @@ export const SYMBOLES_DE_CASE = Object.freeze([
  * @returns {{ icone: string, mot: string, symbole: string }}
  */
 export function sorteDeCase({ tonalite = null, eventType = null } = {}) {
-  const sorte = CASES[String(tonalite || '')] || CASES[String(eventType || '')];
+  const type = String(eventType || '');
+  const sorte = CASES[String(tonalite || '')] || CASES[ALIAS_DE_TYPE[type] || type];
   const { icone, mot, symbole } = sorte || CASE_PAR_DEFAUT;
   return { icone, mot, symbole };
 }

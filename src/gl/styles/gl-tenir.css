@@ -2439,7 +2439,8 @@
  *    case, ou le glyphe de repli à 58 % du diamètre, fondu dans la pierre peinte du plateau.
  */
 .gl-board-marker--grave {
-  --gl-case-d: 2.25rem;
+  /* Le diamètre de la case suit la taille des repères réglée pour le plateau (comme l'emoji). */
+  --gl-case-d: calc(var(--map-overlay-emoji-font-size, 1.15rem) * 2.6);
   width: var(--gl-case-d);
   height: var(--gl-case-d);
   min-width: 0;
@@ -2542,6 +2543,7 @@
 .gl-board-mascot__fanion {
   position: absolute;
   left: 74%;
+  width: 2px;
   bottom: 2%;
   z-index: -1;
   height: 125%;
