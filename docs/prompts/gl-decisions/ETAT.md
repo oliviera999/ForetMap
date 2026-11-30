@@ -30,8 +30,8 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | `ecrans-5` | ecrans | 2 | Le son : la projection chante | 3 | `ecrans-4` | fumée | — | légère | fusionné (`1a946984f`) |
 | `ecrans-6` | ecrans | 2 | Les mots du voyage à l'écran, « Mon sac », la visite d'Olu, le fond du plateau | 4 | `ecrans-5`, `contenu-2` | fumée | — | moyenne | fusionné (`67cb14c67`) |
 | `ecrans-7` | ecrans | 2 | La table de jeu I : matières, tablette d'équipe, gemmes, typographie, barre | 5 | `ecrans-6`, `contenu-6` | fumée | — | forte | fusionné |
-| `ecrans-8` | ecrans | 2 | La table de jeu II : cinq onglets, « Mon sac » en deux états, surcouches, projection | 4 | `ecrans-7`, `contenu-6` | fumée | — | forte, reprise prévue | en cours |
-| `ecrans-9` | ecrans | 2 | Le plateau : symboles gravés, figurines, voile qui pâlit, fil doré | 5 | `ecrans-8` | fumée | — | moyenne | à faire |
+| `ecrans-8` | ecrans | 2 | La table de jeu II : cinq onglets, « Mon sac » en deux états, surcouches, projection | 4 | `ecrans-7`, `contenu-6` | fumée | — | forte, reprise prévue | fusionné |
+| `ecrans-9` | ecrans | 2 | Le plateau : symboles gravés, figurines, voile qui pâlit, fil doré | 5 | `ecrans-8` | fumée | — | moyenne | en cours |
 | `ecrans-10` | ecrans | 2 | La fouille et l'oiseau | 6 | `ecrans-9` | fumée | — | moyenne | à faire |
 | `ecrans-11` | ecrans | 2 | Les moments forts et les sons du tour | 5 | `ecrans-10` | fumée | — | moyenne | à faire |
 | `contenu-1` | contenu | 1 | Catalogues du tour : erreurs d'Olu, péripéties, retours, questions de lecture, mots du voyage | 6 | — | fumée | — | forte | fusionné (`393efbb`) |
@@ -43,14 +43,14 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | `fin-1` | fin | 3 | Décisions consignées et règles v4 | 5 | tous les lots des vagues 1 et 2 | complet | — | moyenne | à faire |
 | `fin-2` | fin | 3 | Docs de référence, docs du prof, skills, vérifications complètes | 4 | `fin-1` | complet | — | forte, reprise prévue | à faire |
 
-Sessions de lot lancées : 19 sur 24. Reprises lancées : 3 sur 8.
+Sessions de lot lancées : 20 sur 24. Reprises lancées : 3 sur 8.
 
 ## Vagues
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 13 / 13 (clôture `7a8fac5`, vérifications vertes) | #778 (fusionnée le 29/11 à 20 h 36) | `10bf1be` | 1.268.0 (`ad12764`) | 1.268.0 (déployée le 29/11 à 20 h 40, révision `ad12764`) |
-| 2 | 5 / 9 | — | — | — | — |
+| 2 | 6 / 9 | — | — | — | — |
 | 3 | 0 / 2 | — | — | — | — |
 
 ## Migrations (étiquette → fichier)
@@ -127,6 +127,7 @@ Pièges constatés : un arbre de travail n'a pas de `.env` (lancer par `node -r 
 | 30/11 07 h 08 | `contenu-6` | `e55525f9c` | fumée vert (`ensemble-unifie` 10/10, `multi-appareils` 5/5) | aucune migration ; hors fiche : `public/gl/intro/index.html` suit maintenant voix, surtitre et image de la route (18 lignes), `mj/GLCopisteMargesProf.jsx` ; prod lue à sa demande : les 9 clés `GL_intro_*` résolvent vers `/uploads/` (pas de repli `copiste.png`), audio en repli local ; `content.intro` existe en base (texte d'avant : « Selene » sans accent, « celui qui recopie », scène `corbeau`) — le nouveau `data/gl/intro.default.json` n'y arrivera pas seul : question à Oliv ; `ecrans-7` lancé |
 | 30/11 08 h 11 | ecrans-7 | `f16f3fa` | banc fumée vert (ensemble-unifie 10/10, multi-appareils 5/5) ; aucune migration ; réglage `modules.table_de_jeu_enabled` (vrai) ; plafond hex du cliquet des couleurs 626 → 648 (écrit) ; `npm test` 10 échecs hors G&L |
 | 30/11 08 h 35 | vérificateur 9 | `ee3514c` | vert : `npm test` 4 échecs connus (remote-media), `test:ui` 7 110/7 110, `test:content` vert, build vert ; banc ensemble-unifie 10/10 et multi-appareils 5/5, 0 5xx, 0 fuite, attendus manqués connus seulement ; bundle JS 509,9/510 Ko, CSS 356,8/360 Ko (mesure en `NODE_ENV=production`) |
+| 30/11 09 h 37 | ecrans-8 | `8b267f2` | banc fumée vert (ensemble-unifie 10/10, multi-appareils 5/5) ; aucune migration ; e2e 47 verts ; questions de prod lues par l'orchestratrice : aucune clé `content.tour` en prod (bulles servies par le code), `modules.tutorials_enabled` = faux (base), `modules.forum_enabled` = vrai (défaut) |
 
 ## Prod au lancement
 
@@ -191,6 +192,8 @@ cases au nouveau texte, 0 à l'ancien. Aucune autre écriture : rien d'autre dan
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
 ### À relire
+
+ecrans-8 : trois bulles d'Olu (« ? » → « Comprendre le jeu »), « Observer, nommer, mesurer. » à la place de « Pour l'instant rien ici… », forum sans message caché à un élève, tutoriels sans entrée d'élève ni d'invité (module éteint en prod de toute façon) ; propositions de bulles et d'aide pour « Le carnet » et « La caravane » (rapport `rapports/ecrans-8.md`, captures `docs/captures/gl-decisions/ecrans-8/`).
 
 ecrans-7 : plaques de rôle (« …, à toi »), décision 40, aide du réglage `modules.table_de_jeu_enabled` ; étiquette de la bourse devenue « voir ma bourse et mes progrès » (rapport `rapports/ecrans-7.md`).
 
