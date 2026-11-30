@@ -174,6 +174,7 @@ export function GLGameBoard({
   const [pendingMarker, setPendingMarker] = useState(null);
   const [actionType, setActionType] = useState('explore');
   const [boardHeightPx, setBoardHeightPx] = useState(0);
+  const [boardWidthPx, setBoardWidthPx] = useState(0);
   const boardHeightPxRef = useRef(0);
   const boardShellRef = useRef(null);
   const mapGestures = useGlPctMapGestures({ enabled: !figee });
@@ -522,13 +523,26 @@ export function GLGameBoard({
   // publique, calculée à l'affichage). Rien tant que le voile n'est pas sur le plateau.
   const voilePosition = tenirLayers ? Number(tenirLayers.voilePosition ?? -1) : -1;
   const sortedPathMarkers = tenirLayers && voilePosition >= 0 ? sortMarkersByPath(markers) : null;
-  const voileLabelForTeam = (team) => {
+  const voileEcartForTeam = (team) => {
     if (!sortedPathMarkers) return null;
     const index = teamPathIndex(team, sortedPathMarkers);
     if (index == null || index < 0) return null;
-    const ecart = index - voilePosition;
+    return index - voilePosition;
+  };
+  const voileLabelForTeam = (team) => {
+    const ecart = voileEcartForTeam(team);
+    if (ecart == null) return null;
     if (ecart <= 0) return 'sous le voile';
     return `voile à ${ecart} case${ecart > 1 ? 's' : ''}`;
+  };
+  // Table de jeu (lot ecrans-9) : la figurine fait au moins 7 % de la largeur du plateau.
+  const figurineMinPx = table && boardWidthPx > 0 ? boardWidthPx * 0.07 : 0;
+  // Figurine : le nom se lit sur le fanion ; l'épingle garde la sélection, `data-team-id` et le
+  // nom pour un lecteur d'écran, avec le titre de l'équipe et le voile, qui ne s'écrivent plus.
+  const etiquetteDEpingle = (team) => {
+    if (!table) return null;
+    const precisions = [team.titre, voileLabelForTeam(team)].filter(Boolean);
+    return precisions.length ? `, ${precisions.join(', ')}` : null;
   };
   const canSelectTeam = Boolean(onSelectTeam) && teamList.length > 0 && !figee;
 
@@ -542,7 +556,9 @@ export function GLGameBoard({
   const boardShellClass = mapFullscreen
     ? 'gl-board-shell gl-board-shell--fullscreen'
     : 'gl-board-shell';
-  const boardClass = mapFullscreen ? 'gl-board gl-board--fullscreen' : 'gl-board';
+  const boardClass = `${mapFullscreen ? 'gl-board gl-board--fullscreen' : 'gl-board'}${
+    table ? ' gl-board--table' : ''
+  }`;
   // Épurée, la scène n'est plus une carte posée dans la page (`gl-panel`) : elle prend la place
   // que son conteneur lui donne.
   const sceneClass = epure
@@ -630,6 +646,12 @@ export function GLGameBoard({
             onSelect={handleSelectTeam}
             zIndex={6 + (isSelected ? 2 : 0)}
             voileLabel={voileLabelForTeam(team)}
+            figurine={table}
+            sousVoile={table && (voileEcartForTeam(team) ?? 1) <= 0}
+            tourEnCours={
+              table && currentTeamId != null && Number(currentTeamId) === Number(team.id)
+            }
+            tailleMinPx={figurineMinPx}
           />
         );
       })}
@@ -643,6 +665,11 @@ export function GLGameBoard({
         if (motion?.snapCenter) classes.push('is-on-marker');
         if (isSelected) classes.push('is-selected');
         if (isCurrentTurn) classes.push('is-current-turn');
+        if (table) classes.push('gl-board-team-pin--figurine');
+        const etiquette = etiquetteDEpingle(team);
+        const etiquetteNode = etiquette ? (
+          <span className="gl-visually-hidden">{etiquette}</span>
+        ) : null;
         if (figee) {
           // Projection : le nom de l'équipe se lit, rien ne se touche (un `span`, pas un bouton).
           // La position passe par des propriétés personnalisées ; la feuille la pose.
@@ -659,6 +686,7 @@ export function GLGameBoard({
               data-team-mascot={team.mascot_id || ''}
             >
               <span className="gl-board-team-pin-label">{team.name}</span>
+              {etiquetteNode}
             </span>
           );
         }
@@ -672,7 +700,7 @@ export function GLGameBoard({
               top: `${position.yp}%`,
               '--gl-team-color': team.color || '#22c55e',
             }}
-            title={team.name}
+            title={table && team.titre ? `${team.name} — ${team.titre}` : team.name}
             aria-selected={isSelected}
             data-team-id={team.id}
             data-team-mascot={team.mascot_id || ''}
@@ -682,6 +710,7 @@ export function GLGameBoard({
             }}
           >
             <span className="gl-board-team-pin-label">{team.name}</span>
+            {etiquetteNode}
           </button>
         );
       })}
@@ -699,7 +728,9 @@ export function GLGameBoard({
       cursor={
         feuilletZoneEditMode ? plateauPlacement.mapCursor : fouilleMode ? 'crosshair' : undefined
       }
-      onFitLayout={({ height }) => {
+      onFitLayout={({ height, fit }) => {
+        const largeur = Number(fit?.width);
+        if (Number.isFinite(largeur) && largeur > 0) setBoardWidthPx(largeur);
         if (!Number.isFinite(height) || height <= 0) return;
         boardHeightPxRef.current = height;
         setBoardHeightPx(height);

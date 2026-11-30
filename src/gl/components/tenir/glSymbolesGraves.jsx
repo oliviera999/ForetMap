@@ -166,7 +166,7 @@ export function GlypheGrave({ symbole, className = '' }) {
         strokeWidth="1.6"
         strokeLinecap="round"
         strokeLinejoin="round"
-        style={{ color: GRAVURE_TRAIT }}
+        color={GRAVURE_TRAIT}
       >
         <Dessin />
       </g>

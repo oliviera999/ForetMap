@@ -2501,3 +2501,125 @@
   width: 100%;
   height: 100%;
 }
+
+/*
+ * 2. Les équipes en figurines : un socle de bois sous le sprite (`GL_socle`, sinon une ellipse),
+ *    un fanion derrière, sur sa hampe, au nom et à la couleur de l'équipe. Sous le voile, le
+ *    fanion pâlit. La figurine fait au moins 7 % de la largeur du plateau (`--gl-figurine-min`,
+ *    posée par le plateau) ; elle marche case par case avec son socle (même élément).
+ */
+.gl-board .gl-board-mascot.gl-board-mascot--figurine .visit-map-mascot-rive-shell,
+.gl-board .gl-board-mascot.gl-board-mascot--figurine .visit-map-mascot-spritesheet-shell,
+.gl-board .gl-board-mascot.gl-board-mascot--figurine .visit-map-mascot-sprite-cut {
+  width: max(var(--gl-figurine-l, clamp(48px, 9vw, 64px)), var(--gl-figurine-min, 0px));
+  height: max(var(--gl-board-mascot-h), calc(var(--gl-figurine-min, 0px) * 1.125));
+}
+.gl-projection__board .gl-board {
+  --gl-figurine-l: clamp(48px, 4.4vw, 100px);
+}
+.gl-board-mascot__socle {
+  position: absolute;
+  left: 15%;
+  bottom: -6%;
+  z-index: -1;
+  width: 70%;
+  aspect-ratio: 10 / 3;
+  border-radius: 50%;
+  background: radial-gradient(#7a5535, #3f2a17);
+  box-shadow: 0 3px 6px rgba(20, 12, 4, 0.35);
+  pointer-events: none;
+}
+.gl-board-mascot__socle--image {
+  background: none;
+  box-shadow: none;
+  aspect-ratio: auto;
+}
+.gl-board-mascot__socle img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.gl-board-mascot__fanion {
+  position: absolute;
+  left: 74%;
+  bottom: 2%;
+  z-index: -1;
+  height: 125%;
+  transform: scaleX(var(--gl-fanion-sens, 1));
+  pointer-events: none;
+  transition: filter 1.6s ease;
+}
+.gl-board-mascot__hampe {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 2px;
+  height: 100%;
+  border-radius: 1px;
+  background: #5a3b25;
+}
+.gl-board-mascot__tissu {
+  position: absolute;
+  top: 0;
+  left: 2px;
+  display: block;
+  padding: 2px 12px 2px 5px;
+  white-space: nowrap;
+}
+.gl-board-mascot__etoffe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: var(--gl-fanion-fond, #22c55e);
+  filter: drop-shadow(0 1px 1px rgba(20, 12, 4, 0.35));
+}
+.gl-board-mascot__fanion--tour .gl-board-mascot__etoffe path {
+  stroke: #c9a227;
+  stroke-width: 6;
+  vector-effect: non-scaling-stroke;
+}
+.gl-board-mascot__nom {
+  position: relative;
+  display: block;
+  color: var(--gl-fanion-encre, #000);
+  font-family: 'Caudex', serif;
+  font-size: 11px;
+  font-weight: var(--fw-bold);
+  line-height: 1.2;
+}
+/* Sous le voile, le fanion pâlit : pas un mot, la couleur s'en va. */
+.gl-board-mascot__fanion--voile {
+  filter: grayscale(0.85) brightness(1.1);
+}
+/* L'épingle d'une figurine : le nom est sur le fanion ; elle garde la sélection, sans cadre. */
+.gl-board-team-pin.gl-board-team-pin--figurine {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+.gl-board-team-pin--figurine.is-selected,
+.gl-board-team-pin--figurine.is-current-turn {
+  outline: none;
+  box-shadow: none;
+}
+.gl-board-team-pin--figurine:focus-visible {
+  outline: 3px solid var(--gl-select-ink);
+}
+.gl-board-team-pin--figurine .gl-board-team-pin-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-board-mascot__fanion {
+    transition: none;
+  }
+}

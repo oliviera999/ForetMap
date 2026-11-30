@@ -271,3 +271,63 @@ describe('GLGameBoard — table de jeu (`tableDeJeu`)', () => {
     expect(graves()).toBe('oui');
   });
 });
+
+describe('GLGameBoard — figurines (lot ecrans-9)', () => {
+  const REPERES = [
+    { id: 1, x_pct: 10, y_pct: 50, order_index: 0 },
+    { id: 2, x_pct: 30, y_pct: 50, order_index: 1 },
+    { id: 3, x_pct: 50, y_pct: 50, order_index: 2 },
+    { id: 4, x_pct: 70, y_pct: 50, order_index: 3 },
+  ];
+  const equipes = [
+    { ...TEAMS[0], titre: 'Gardiennes du gué', position_marker_id: 1 },
+    { ...TEAMS[1], position_marker_id: 4 },
+  ];
+  const props = {
+    ...baseProps,
+    teams: equipes,
+    markers: REPERES,
+    currentTeamId: 2,
+    tenirLayers: { carnet: null, voilePosition: 1 },
+  };
+
+  test('table allumée : fanions, fanion pâli sous le voile, étiquette lue sur l’épingle', () => {
+    const { container } = render(<GLGameBoard {...props} tableDeJeu presentation="tenir" />);
+    const fanions = screen.getAllByTestId('gl-board-mascot-fanion');
+    expect(fanions.map((f) => f.textContent)).toEqual(['Les Racines', 'Les Crinièr…']);
+    expect(fanions.map((f) => f.dataset.sousVoile ?? null)).toEqual(['true', null]);
+    // L'équipe dont c'est le tour : un liseré d'or sur son tissu.
+    expect(fanions[1].classList.contains('gl-board-mascot__fanion--tour')).toBe(true);
+    // Aucun mot du voile ni du titre à l'écran, hors du texte réservé aux lecteurs d'écran.
+    expect(screen.queryByTestId('gl-board-mascot-titre')).toBeNull();
+    expect(screen.queryByTestId('gl-board-mascot-voile')).toBeNull();
+    const epingles = [...container.querySelectorAll('.gl-board-team-pin')];
+    expect(epingles.every((e) => e.classList.contains('gl-board-team-pin--figurine'))).toBe(true);
+    expect(epingles[0].textContent).toBe('Les Racines, Gardiennes du gué, sous le voile');
+    expect(epingles[0].querySelector('.gl-visually-hidden').textContent).toBe(
+      ', Gardiennes du gué, sous le voile',
+    );
+    expect(epingles[1].textContent).toBe('Les Crinières, voile à 2 cases');
+    expect(epingles[0].dataset.teamId).toBe('1');
+    expect(container.querySelector('.gl-board.gl-board--table')).not.toBeNull();
+  });
+
+  test('projection : figurines aussi, épingles en `span`', () => {
+    const { container } = render(<GLGameBoard {...props} tableDeJeu presentation="projection" />);
+    expect(screen.getAllByTestId('gl-board-mascot-fanion')).toHaveLength(2);
+    const epingles = [...container.querySelectorAll('.gl-board-team-pin')];
+    expect(epingles.map((e) => e.tagName)).toEqual(['SPAN', 'SPAN']);
+    expect(epingles[0].textContent).toContain('sous le voile');
+  });
+
+  test('interrupteur coupé : les pilules et les épingles d’aujourd’hui', () => {
+    const { container } = render(<GLGameBoard {...props} presentation="tenir" />);
+    expect(screen.queryByTestId('gl-board-mascot-fanion')).toBeNull();
+    expect(screen.getAllByTestId('gl-board-mascot-voile').map((v) => v.textContent)).toEqual([
+      'sous le voile',
+      'voile à 2 cases',
+    ]);
+    expect(container.querySelector('.gl-board-team-pin--figurine')).toBeNull();
+    expect(container.querySelector('.gl-board--table')).toBeNull();
+  });
+});
