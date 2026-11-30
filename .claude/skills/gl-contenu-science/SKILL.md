@@ -10,7 +10,7 @@ Le public : des élèves de 11 ans, cycle 3. Le contenu doit être **vrai**, **c
 
 ## Une question part d'une curiosité
 
-Jamais d'un nom à réciter. Étalon : les 40 questions de `data/gl/tenir/questions-vives.json`.
+Jamais d'un nom à réciter. Étalon : les 80 questions de `data/gl/tenir/questions-vives.json`.
 
 | À faire                                                               | À éviter                                             |
 | --------------------------------------------------------------------- | ---------------------------------------------------- |

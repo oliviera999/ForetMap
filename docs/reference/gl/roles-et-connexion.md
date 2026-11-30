@@ -13,12 +13,12 @@ pour les visiteurs, la gestion des mots de passe, la prise de main sur un compte
 
 ## Qui l'utilise ? Les quatre rôles
 
-| Rôle       | Qui c'est                                           | Ce qu'il peut faire                                                                                                                                        |
-| ---------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Joueur** | Un élève, avec un compte créé par le staff          | Jouer : lire les contenus, proposer des actions, déplacer sa mascotte (selon le réglage), lancer des sorts, tenir son carnet personnel, échanger au marché |
-| **Invité** | Un visiteur de passage, sans compte                 | Regarder seulement : découvrir le monde du jeu et les contenus « nature ». Aucune action, aucune modification                                              |
-| **MJ**     | Un enseignant (compte enseignant ForetMap)          | Tout animer et tout éditer : parties, équipes, joueurs (création, import, mots de passe), contenus (chapitres, cartes, questions, feuillets…)              |
-| **Admin**  | Un enseignant disposant des droits d'administration | Tout ce que fait le MJ, **plus** les réglages de la plateforme : modules, gameplay, marque, mode invité, liaison ForetMap, conditionnement par QCM         |
+| Rôle       | Qui c'est                                           | Ce qu'il peut faire                                                                                                                                                                       |
+| ---------- | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Joueur** | Un élève, avec un compte créé par le staff          | Depuis son compte : « Mon sac », le carnet, la nature, le Marché, son journal, les défis de la Trame ; pendant le tour, regarder l'écran de son équipe (ou y jouer, s'il sert à l'équipe) |
+| **Invité** | Un visiteur de passage, sans compte                 | Regarder seulement : découvrir le monde du jeu et les contenus « nature ». Aucune action, aucune modification                                                                             |
+| **MJ**     | Un enseignant (compte enseignant ForetMap)          | Tout animer et tout éditer : parties, équipes, joueurs (création, import, mots de passe), contenus (chapitres, cartes, questions, feuillets…)                                             |
+| **Admin**  | Un enseignant disposant des droits d'administration | Tout ce que fait le MJ, **plus** les réglages de la plateforme : modules, gameplay, marque, mode invité, liaison ForetMap, conditionnement par QCM                                        |
 
 Comment on obtient le rôle MJ ou Admin :
 
@@ -76,7 +76,7 @@ après connexion ». C'est le jeu qui reconnaît le type de compte :
 
 Trois façons d'entrer :
 
-- **Pseudo + mot de passe** : la voie classique pour les joueurs comme pour le staff.
+- **Pseudo + mot de passe** : la voie ordinaire pour les joueurs comme pour le staff.
 - **« Continuer avec Google »** : réservé aux adresses du lycée (domaines autorisés,
   configurables). Le jeu retrouve le compte joueur ou staff correspondant à l'adresse. Pour
   le **staff** (MJ, admin du jeu), l'adresse doit être celle d'un **compte enseignant
@@ -150,11 +150,10 @@ démonstration** du [Guide du MJ](guide-du-mj.md#une-partie-de-démonstration-po
   staff. La réponse à l'écran est toujours neutre, pour ne pas révéler quels comptes
   existent.
 - **Réinitialisation par le MJ** : sur la fiche d'un joueur, une seule commande de
-  **réinitialisation du mot de passe** permet d'en poser un nouveau (l'ancienne commande
-  héritée du « PIN » a disparu ; tout parle désormais de « mot de passe »). Le joueur est
+  **réinitialisation du mot de passe** permet d'en poser un nouveau. Le joueur est
   **déconnecté partout** (jeu et ForetMap) : un mot de passe changé invalide les sessions
   ouvertes, ce qui permet de reprendre un compte compromis sans attendre.
-- **En pleine séance « Tenir à deux »** (depuis le 17 novembre 2026) : sur l'écran « Jouer le
+- **En pleine séance** : sur l'écran « Jouer le
   tour », le bouton « Mot de passe oublié » en face d'un élève tire un **mot de passe provisoire**
   affiché **une seule fois**, à changer à sa prochaine connexion. Mêmes limites que la commande
   ci-dessus : droit de gérer les joueurs, et jamais sur un élève qui se connecte avec son compte
@@ -322,15 +321,14 @@ explicite d'un **Admin** (pas d'un MJ), supprimer les comptes miroirs orphelins.
 
 ## La tablette d'équipe (QR de la classe)
 
-Depuis le 15 novembre 2026, une équipe peut jouer une séance « Tenir à deux » sur une tablette
-de la classe, **sans qu'aucun élève ne se connecte**.
+Une équipe joue sa séance sur une tablette de la classe, **sans qu'aucun élève ne se connecte**.
 
 - Le MJ imprime une fois la **feuille de la classe** (bouton « QR de la classe » de l'écran
   « Jouer le tour », en dépliant la ligne des tablettes) : un QR et un code de huit caractères,
   valables toute l'année.
 - L'équipe scanne le QR avec l'appareil photo de la tablette — ou touche **« J'ai le code de la
   classe »** sur l'écran de connexion et tape le code — puis touche sa mascotte.
-- **La tablette demande alors à rejoindre l'équipe, et attend** (depuis le 17 novembre 2026).
+- **La tablette demande alors à rejoindre l'équipe, et attend.**
   La première tablette de chaque équipe est acceptée par le MJ : sur l'écran « Jouer le tour »,
   la ligne des tablettes dit « 1 tablette attend » et se déplie toute seule ;
   le bouton **« Tout accepter »** les fait entrer d'un seul appui en début de séance (ou
@@ -342,20 +340,21 @@ de la classe, **sans qu'aucun élève ne se connecte**.
 - La tablette a les droits d'un membre de l'équipe, pour cette partie et cette équipe
   seulement, pendant trois heures. Elle n'agit que lorsqu'un tour est ouvert ; le reste du
   temps elle montre le plateau et le carnet, en lecture seule.
-- **Son écran montre trois choses** (depuis le 20 novembre 2026) : le plateau, une seule carte
-  — ce que l'équipe a à faire maintenant — et Olu, sous un bandeau fin (équipe, phase, bourses).
-  Le reste (cases à venir, carnet, « Changer d'équipe ») est dans le tiroir « ☰ L'équipe ». Il
-  n'y a plus de bouton « Actualiser » : l'écran suit le tour, et une flèche « Relire l'écran »
-  n'apparaît que si la connexion tombe. Le détail est dans le
-  [guide du MJ](guide-du-mj.md), note « L'écran d'équipe en trois choses ».
+- **Son écran montre trois choses** : le plateau, une seule carte — ce que l'équipe a à faire
+  maintenant, le rôle écrit au-dessus — et Olu, sous un bandeau fin (équipe, phase, bourses de
+  l'équipe). Le reste (cases à venir, réserve de la caravane, carnet, présences, « Changer
+  d'équipe ») est dans le tiroir « L'équipe ». L'écran suit le tour tout seul ; une icône
+  « Relire l'écran » n'apparaît que si la connexion tombe. C'est le même écran que celui d'un
+  élève connecté et que le bloc « Équipe active » de votre console. Le détail est dans le
+  [guide du MJ](guide-du-mj.md).
 - **Quand aucun tour n'est ouvert, la tablette propose les « Défis de la Trame »** de son
   peuple, et les trois défis ouverts aux deux peuples, pour l'équipe : aucune bourse n'y est touchée, et la réussite vaut pour chaque membre
-  présent. Un élève connecté avec son compte les retrouve à son Seuil, pour lui seul.
-- **La tablette d'équipe ne touche la bourse de personne** (depuis le 17 novembre 2026). Elle
+  présent. Un élève connecté avec son compte les retrouve dans « Mon sac », pour lui seul.
+- **La tablette d'équipe ne touche la bourse de personne.** Elle
   fait les gestes de l'équipe : lancer les dés, répondre, fouiller, lire et faire tenir une
-  page, préparer un sort (le coût se partage tout seul entre les présents). **Le Marché, le
-  Seuil et « pas moi » passent par le compte de chacun** — ou par vous (Olu le dit une fois
-  sur la tablette). L'ancien « Qui agit ? » a disparu. Les gestes personnels (journal, badges, sorts réservés à un élève) restent eux
+  page, préparer un sort (le coût se partage tout seul entre les présents). **Le Marché, « Mon
+  sac » et « pas moi » passent par le compte de chacun** — ou par vous (Olu le dit une fois
+  sur la tablette) : aucun écran ne demande qui agit. Les gestes personnels (journal, badges, sorts réservés à un élève) restent eux
   aussi sur le compte de chacun.
 - **Plusieurs appareils pour une même équipe** : deux tablettes, ou une tablette et les comptes
   des élèves, peuvent servir la même équipe. Un seul joue à la fois les gestes qui comptent :
@@ -372,6 +371,22 @@ de la classe, **sans qu'aucun élève ne se connecte**.
 - Une tablette d'équipe ne remplace jamais une session ouverte avec un compte : sur un appareil
   où un élève est connecté, c'est son compte qui reste.
 
+## Deux surfaces : « Tablettes » ou « Tableau »
+
+Chaque partie se joue sur une **surface**, choisie dans les réglages « Tenir à deux » (pour toute la
+plateforme) ou dans le profil de la partie (console, onglet « Jeu en direct ») :
+
+- **« Tablettes (les équipes jouent en même temps) »** : chaque équipe joue sur sa tablette (ou sur les
+  comptes de ses élèves), pendant la phase de jeu ;
+- **« Tableau (une équipe à la fois, le prof porte les gestes) »** : seul le poste du prof joue, pour
+  l'équipe active, dans le bloc « Équipe active » de « Jouer le tour » ; les tablettes disent « Le tour
+  se joue au tableau. ».
+
+En cours de séance, « Tout au tableau » fait passer une partie jouée sur tablettes au tableau, et
+« Rendre la main aux équipes » la rend. Le réglage livré propose « Tableau » ; la plateforme du lycée
+propose « Tablettes ». Une très ancienne partie peut encore afficher une troisième valeur, grisée : il
+suffit de choisir l'une des deux.
+
 ## La projection (vidéoprojecteur)
 
 Pour une partie « Tenir à deux », le MJ génère depuis la console un **lien de projection** valable
@@ -380,7 +395,11 @@ plateau, les équipes, le voile, le carnet de la classe et les derniers faits ma
 lecture seule**, sans aucun geste de jeu, sans aucune bourse, sans le motif d'un retrait. Ses deux
 seuls boutons changent l'affichage (« La page du jour » ou « À la prochaine séance », et « Voir le
 plateau ») ; le détail est dans le [guide du MJ](guide-du-mj.md). Le lien s'éteint à la clôture
-du chapitre ou quand le MJ le révoque.
+du chapitre ou quand le MJ le révoque : l'écran dit alors « Cette projection est fermée. ».
+
+La musique du monde se joue **sur la projection seule** (jamais sur une tablette) : au premier
+lancement sur un poste, touchez « Activer le son ». Les sons du tour (dés, page trouvée, oiseau)
+sonnent aussi en projection, et, plus bas, sur la tablette de l'équipe concernée.
 
 L'écran projeté **suit le tour tout seul** : ouverture, phase, jets, carnet — rien à recharger.
 Le lien peut s'ouvrir **dans un autre onglet du poste du MJ** (poste unique relié au
@@ -393,5 +412,6 @@ revient de lui-même à la **page de connexion** au lieu de rester sur une appli
 ## Pour aller plus loin
 
 - Vue d'ensemble du jeu : [presentation.md](presentation.md)
-- Déroulement d'une partie : [chapitres-et-progression.md](chapitres-et-progression.md)
+- Pour mener la séance : [essentiel-mj.md](essentiel-mj.md), [deroule-partie.md](deroule-partie.md)
+- Chapitres et progression : [chapitres-et-progression.md](chapitres-et-progression.md)
 - Le plateau de jeu : [carte-du-royaume.md](carte-du-royaume.md)

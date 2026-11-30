@@ -5,17 +5,22 @@ description: Garde-fous non négociables de la mouture « Tenir à deux » de Gn
 
 # « Tenir à deux » — garde-fous
 
-Ils priment sur toute autre règle. Source : `docs/GL_TENIR_A_DEUX_REGLES.md` § 1.
+Ils priment sur toute autre règle. Source : `docs/GL_TENIR_A_DEUX_REGLES.md` (règles v4) § 1 ;
+l'historique des décisions est dans l'annexe A du même document.
 
 ## Les douze règles
 
-1. **Le Souffle n'est jamais personnifié** : un voile, une bande grise, des pages qui pâlissent.
+1. **Le Souffle n'est jamais personnifié** : un voile, une perte de couleur sur la peinture du
+   plateau (une bande grise quand la table de jeu est coupée), des pages qui pâlissent.
    Vocabulaire _tenir / résister_. Jamais monstre, ennemi, attaque, poursuite, visage ni voix.
 2. **L'oiseau n'est jamais nommé** dans une chaîne visible d'un élève. `kraa` reste un
    identifiant technique (code, clés de payload, `data-testid`).
 3. Aucun contenu du tiers `secret` du lore côté élève (`gl_lore_glossary_terms.niveau`).
 4. **L'erreur ne punit jamais.** Côté élève : « Pas encore… », « à discuter ». Jamais « Non »,
    jamais « faux ». Un défi n'échoue pas. Le mot « erreur » reste permis (l'erreur du jour d'Olu).
+   Une erreur ne coûte ni case, ni ressource, ni fouille, ni tour, ni temps d'attente. Écart
+   voulu, à juger en classe : la prod règle `tenir_delai_fiche_secondes` à 3 600 (une heure
+   avant de retenter une fiche ou l'Histoire ; règles § 14). Ne pas le « corriger » dans le code.
 5. **Aucune gemme pour un défi**, une bonne réponse, une lecture, une fouille (réparation
    comprise), un badge. Les gemmes viennent des pages tenues, de la Trame, du carnet complet,
    du Marché. **Une seule monnaie** (M1) : les cœurs ont quitté « Tenir à deux » — aucun écran,
@@ -27,13 +32,13 @@ Ils priment sur toute autre règle. Source : `docs/GL_TENIR_A_DEUX_REGLES.md` §
    entre les présents, reste un geste d'équipe).
 7. Aucune donnée d'élève dans les logs, tests, fixtures ou rapports (`joueur-a-<stamp>`).
 8. Isolement G&L / ForêtMap : `/api/gl/*`, `src/gl/`, `lib/gl*`, tables `gl_*`.
-9. Tout ce qui touche au réel passe par le prof. Le serveur rejoue les droits ; le client grise.
+9. Tout ce qui touche au réel passe par le prof. Le serveur rejoue les droits ; l'écran masque ce
+   qui est fermé (absent, jamais grisé).
 10. Toute écriture de bourse passe par `applyBourseDeltaTx` ; la réserve par `creditReserveTx` /
     `debitReserveTx` (`lib/glBourses.js`, causes du grand livre dans `CAUSES`).
 11. **Aucun état d'attente sans sortie automatique** : ce qui attend un geste (jet en suspens,
     défi, demande, Mentorat) se résout ou s'annule seul au changement de phase, à la clôture
-    du tour, à la séance suivante ou au camp (la fin de chapitre ; « le Seuil » ne désigne plus
-    que l'espace personnel de l'élève). De même la main d'un appareil (60 s au plus) et une
+    du tour, à la séance suivante ou au camp (la fin de chapitre). De même la main d'un appareil (60 s au plus) et une
     demande d'appareil (2 min) : elles échoient seules (M13).
 12. Au tableau (`surface = tableau`), le comportement existant ne change pas sans décision.
 

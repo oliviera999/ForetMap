@@ -9,6 +9,52 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Modifié — G&L : documentation de référence réécrite au présent, deux documents pour le prof
+
+- **Deux documents pour le prof**, en tête de la liste « Contenus → Doc de référence » :
+  « L'essentiel du maître du jeu » (`docs/reference/gl/essentiel-mj.md`) et « Déroulé d'une
+  partie » (`docs/reference/gl/deroule-partie.md`), mis à jour sur le jeu servi : rôles échangés,
+  question de case et sonde, escalier à cinq marches (une par jour), Relance éteint, « Mon sac »,
+  deux surfaces, bloc « Équipe active », marges du copiste, table de jeu. `READING_ORDER`
+  (`lib/glReferenceDocs.js`) les place avant `presentation`.
+- **Les neuf documents de `docs/reference/gl/`** réécrits au présent, pour « Tenir à deux » seul,
+  sans sections datées : une monnaie (les gemmes), cinq onglets de l'élève, guide du MJ complet,
+  chapitres et escalier, plateau, plumes et oiseau témoin, Marché et grimoire, questions et
+  défis ; un encadré unique sur les anciennes parties du jeu classique ; les réglages de la
+  plateforme du lycée signalés là où un prof les voit.
+- **L'audit d'août** sort de la doc de référence : `docs/AUDIT_MECANIQUES_GL_2026-08.md` (indexé
+  dans `docs/audits/README.md`).
+- **Garde de vocabulaire** : `tests/content/gl-reference-docs-vocabulaire.test.js` refuse un titre
+  daté, un autre nombre de mondes, le nom ou le cri de l'oiseau, un point médian, l'ancienne
+  troisième surface, et « cœur » hors de l'encadré des anciennes parties.
+- **Skills du dépôt** alignés (`gl-tenir-moteur`, `gl-tenir-garde-fous`, `gl-banc`,
+  `gl-contenu-science`, `foretmap-gl`, `foretmap-docs-reference`).
+
+### Modifié — G&L : règles « Tenir à deux » v4 et décisions du chantier consignées
+
+- **Règles v4** (`docs/GL_TENIR_A_DEUX_REGLES.md`) : la v3 réécrite au présent, sans règle
+  changée. Le corps (§ 1 à § 17, numéros gardés) dit ce que fait le jeu servi ; l'ancien § 0 et
+  les attendus de livraison partent en **annexe A, « Historique des décisions »**, avec les
+  décisions d'Oliv du 19 au 29 novembre. Précisé : un élève en Retrait reçoit la gemme d'une page
+  tenue par son équipe ; deux surfaces proposées (l'hybride reste dans le moteur) ; les dés par
+  surface (`tenir_des_mode_par_surface`) ; les valeurs de prod des réglages (Marché fermé pendant
+  le tour, chapardeur coupé, surface, sabliers, délai des fiches) ; « Mon sac » dans tout le
+  corps ; « corbeau », nom commun ; l'Histoire validée par une question ; l'interrupteur de la
+  table de jeu ; le badge « Bonne rangeuse / Bon rangeur » et les paliers de « Gardienne /
+  Gardien des fils » alignés sur le code.
+- **Audit du 18/11** (`docs/AUDIT_GL_ENSEMBLE_UNIFIE_2026-11-18.md`, § 4) : les 14 décisions à
+  trancher sont cochées, avec la réponse d'Oliv du 19/11.
+- **Nouveau : `docs/AUDIT_GL_PARTIE16_2026-11-23.md`** — résumé de la partie jouée au tableau le
+  23/11 (aucun chemin de fouille ni de lecture) et de ses corrections ; ligne ajoutée à
+  `docs/audits/README.md`.
+- **Docs techniques alignées** : `docs/GL_TENIR_A_DEUX.md` (une monnaie, « Tenir » seul jeu,
+  surfaces, « le camp »), `docs/GL_DEFIS.md` (piste et Lumière des défis de la Trame, badges en
+  formes doubles), `docs/GL_ARCHITECTURE.md` et `docs/API.md` (« Mon sac », « au camp ») ; encart
+  « fonction du jeu classique » en tête de `docs/GL_GAMEPLAY_PRESETS.md` et de
+  `docs/GL_FEUILLET_ZONES.md`.
+- Test : `tests/gl-ensemble-unifie-gains.test.js` gagne le cas « un élève en retrait reçoit la
+  gemme ». Aucun code, aucune route, aucune table, aucun réglage ne change.
+
 ### Modifié — G&L : les moments forts et les sons du tour
 
 - **Quatre moments forts au tableau** (décision 34) : en « Tenir », interrupteur

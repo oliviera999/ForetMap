@@ -40,18 +40,18 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | `contenu-4` | contenu | 1 | Carnet de Sélène et notes du copiste : les données | 3 | `contenu-3` | fumée | mig-copiste-carnet (ex N+6) | forte | fusionné (`cc05401`) |
 | `contenu-5` | contenu | 2 | Lexique du voyage, pages servies, vitrine, « +1 » du journal, traces de passage | 7 | `contenu-4`, `ecrans-4`, `ecrans-6` | fumée | mig-pages-servies (remplace N+5 : base neuve et « Mon sac ») | forte | fusionné (`fa07e2748`) |
 | `contenu-6` | contenu | 2 | Les marges du copiste | 5 | `contenu-5` | fumée | — | forte | fusionné (`e55525f9c`) |
-| `fin-1` | fin | 3 | Décisions consignées et règles v4 | 5 | tous les lots des vagues 1 et 2 | complet | — | moyenne | à faire |
-| `fin-2` | fin | 3 | Docs de référence, docs du prof, skills, vérifications complètes | 4 | `fin-1` | complet | — | forte, reprise prévue | à faire |
+| `fin-1` | fin | 3 | Décisions consignées et règles v4 | 5 | tous les lots des vagues 1 et 2 | complet | — | moyenne | fusionné |
+| `fin-2` | fin | 3 | Docs de référence, docs du prof, skills, vérifications complètes | 4 | `fin-1` | complet | — | forte, reprise prévue | fusionné |
 
-Sessions de lot lancées : 23 sur 24. Reprises lancées : 5 sur 8.
+Sessions de lot lancées : 24 sur 24. Reprises lancées : 5 sur 8.
 
 ## Vagues
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 13 / 13 (clôture `7a8fac5`, vérifications vertes) | #778 (fusionnée le 29/11 à 20 h 36) | `10bf1be` | 1.268.0 (`ad12764`) | 1.268.0 (déployée le 29/11 à 20 h 40, révision `ad12764`) |
-| 2 | 9 / 9 | — | — | — | — |
-| 3 | 0 / 2 | — | — | — | — |
+| 2 | 9 / 9 (clôture `8d4c10c` + reprise d'ecrans-10 `6f6fdb4`, banc vert) | #780 (fusionnée le 30/11 à 13 h 21) | `1b101af` | 1.269.0 (`c1d2d8a`) | 1.269.0 (déployée le 30/11 à 13 h 30, révision `c1d2d8a`) |
+| 3 | 2 / 2 | — | — | — | — |
 
 ## Migrations (étiquette → fichier)
 
@@ -135,6 +135,11 @@ Pièges constatés : un arbre de travail n'a pas de `.env` (lancer par `node -r 
 | 30/11 12 h 33 | ecrans-11 | `bfc8617` | banc fumée vert (10/10, 5/5, 0 5xx, 0 fuite) ; aucune migration ; CSS 358/360 Ko ; `test:ui` : `zLayers` rouge (z-index 40 de `gl-tenir.css`, rouge avant le lot selon lui) → à voir à la clôture ; vague 2 complète : clôture lancée |
 | 30/11 13 h 15 | clôture vague 2 | `8d4c10c` | main déjà incluse ; 399 sans renumérotation, empreinte à jour ; 9 fragments reportés au CHANGELOG ; vert : lint, format, `test:content`, build, `check:runtime`, `check:bundle` (JS 509,9/510, CSS 358/360) ; `npm test` 4 échecs `remote-media` (environnement) ; banc 0 échec, 0 5xx, attendus manqués connus seulement ; rouges tenus : `zLayers` (`7d55bf4`, ecrans-10.4), e2e `gl-tenir-tableau:497` (texte changé par ecrans-10.1), e2e `gl-profile` (bouton derrière le nom, ecrans-7.5) → tests en retard sur des changements voulus : reprise d'ecrans-10 pour les mettre à jour avant `main` |
 | 30/11 13 h 40 | reprise ecrans-10 | `6f6fdb4` | tests mis à jour sans changer le comportement : `.gl-page-arrachee` passe à `var(--fm-z-tooltip)` (80) dans l'échelle des calques, `gl-tenir-tableau` attend le texte de la tablette, `gl-profile` ouvre le menu du compte ; `test:ui` 7 336/7 337 (`MusicPlayer` instable), 4 e2e 7/7 ; vague 2 prête pour `main` |
+| 30/11 13 h 55 | vague 2 sur `main` | `1b101af` | PR #780 fusionnée par l'API à 13 h 21 ; publication v1.269.0 (`c1d2d8a`) ; servie à 13 h 30 ; lecture 7 bis saine (399/399, 0 écart de catalogue, sauvegarde 11,9 h) ; ancienne valeur de `content.intro` gardée dans « Écritures en prod » |
+| 30/11 14 h 00 | 7 bis vague 2 | — | écrit en prod : `content.intro` (nouveau texte, ancien sauvegardé) et `gameplay.oiseau_temoin_pack_id` ; intro vérifiée par la route publique ; vague 3 ouverte : `fin-1` lancé |
+| 30/11 14 h 31 | fin-1 | `0cdb948` | banc complet vert (`ensemble-unifie` 10/10, `multi-appareils` 5/5, `all` 87 exécutions sur 27 scénarios, 0 arrêt, 0 5xx, 0 fuite) ; aucune migration ; règles v4, 104 décisions (81 + 3 livrées, `DEC-038` pour fin-2, 19 hors chantier ou prod) ; `npm test` 4 échecs connus ; e2e `gl-*` 83 verts ; hors chantier : e2e `visit-mascot` rouge sur base neuve (aucun compte admin ForêtMap après `db:init`, fichier inchangé par le chantier) ; correction du compteur : la fusion d'ecrans-11 l'avait passé à 23 sans lancement, fin-1 est la 23e session et fin-2 la 24e |
+| 30/11 15 h 17 | fin-2 | `26b7b96` | banc complet vert (0 arrêt, 0 violation, 0 5xx, 0 fuite ; mesures d'`ensemble-unifie` identiques à fin-1) ; aucune migration ; 9 docs de `docs/reference/gl/` réécrites au présent, 2 docs du prof en tête de `READING_ORDER`, 6 skills réalignés, test `gl-reference-docs-vocabulaire` ; `DEC-030`, `DEC-038`, `DEC-088` livrées ; question de prod lue par l'orchestratrice : `gl_reference_docs` est vide en prod, aucune surcouche ne masque les docs réécrites ; vague 3 complète : clôture lancée |
+| 30/11 15 h 50 | clôture vague 3 (1er essai) | `b609c69` | fragments reportés au CHANGELOG, aucune migration ; vérification complète impossible : disque du conteneur plein (109 Mo libres ; 48 Go d'arbres de travail de lots finis, 2,6 Go de bases de lots) ; question à Oliv → « Tout nettoyer » : 96 bases `foretmap_*` de lots, vérificateurs et clôtures supprimées (restent `foretmap_test`, `foretmap_local`), 34 arbres de travail terminés supprimés (4 verrouillés gardés) ; 55 Go libres ; vérification de clôture relancée |
 
 ## Prod au lancement
 
@@ -183,7 +188,7 @@ Lu le 29/11 à 11 h 45 (Casablanca), connecteur `foretmap`, lecture seule.
 | Lot | Réglage ou donnée | Valeur | Raison | Fait le |
 | --- | --- | --- | --- | --- |
 | `contenu-3` | `gameplay.tenir_delai_fiche_secondes` (prod : 0) | 3600 (réponse d'Oliv, 29/11) | en mode « Tenir », le délai après une erreur de contrôle vient de ce réglage et non de `gating.retry_cooldown_hours` : à 0, l'heure de `DEC-032` (H2) n'existe pas et l'écran dit « tout de suite ». Le rapport le donne « à vérifier », `DEC-032` dit « aucun réglage ne change » : réponse d'Oliv : poser 3600 | 29/11 20 h 44 |
-| `ecrans-10` | `gameplay.oiseau_temoin_pack_id` (réglage neuf, vide par défaut) | `srv-c45f4983-ae08-4607-8e75-dd5659bc2793` (pack « Oiseau noir », publié, lu en prod le 30/11 à 11 h 40) | décision 41 : ce pack anime l'oiseau posé et n'est plus proposé aux équipes ; lu le 30/11 : aucune équipe ne l'a affecté (les 5 affectations `srv-` portent d'autres packs), donc aucune ne passera à l'avatar de repli ; à poser après le déploiement de la vague 2 (le réglage n'existe qu'à partir de là) | — |
+| `ecrans-10` | `gameplay.oiseau_temoin_pack_id` (réglage neuf, vide par défaut) | `srv-c45f4983-ae08-4607-8e75-dd5659bc2793` (pack « Oiseau noir », publié, lu en prod le 30/11 à 11 h 40) | décision 41 : ce pack anime l'oiseau posé et n'est plus proposé aux équipes ; lu le 30/11 : aucune équipe ne l'a affecté (les 5 affectations `srv-` portent d'autres packs), donc aucune ne passera à l'avatar de repli ; à poser après le déploiement de la vague 2 (le réglage n'existe qu'à partir de là) | 30/11 13 h 58 |
 
 ## Écritures en prod
 
@@ -192,6 +197,8 @@ Lu le 29/11 à 11 h 45 (Casablanca), connecteur `foretmap`, lecture seule.
 | Heure | Outil et action | Avant | Après |
 | --- | --- | --- | --- |
 | 29/11 20 h 44 | `gl_settings` set `gameplay.tenir_delai_fiche_secondes` (vague 1, `contenu-3`, réponse d'Oliv) | 0 (source base) | 3600 |
+| 30/11 13 h 58 | `gl_settings` set `content.intro` (vague 2, `contenu-6`, réponse d'Oliv) | ancien texte (source hors registre, sauvegardé ci-dessous) | `sources/content-intro.json` (= `data/gl/intro.default.json`) ; vérifié par `GET /api/gl/content/intro` (crédit « le carnet de Sélène — pour la classe qui viendra ») |
+| 30/11 13 h 58 | `gl_settings` set `gameplay.oiseau_temoin_pack_id` (vague 2, `ecrans-10`, décision 41) | « » (source défaut) | `srv-c45f4983-ae08-4607-8e75-dd5659bc2793` (pack « Oiseau noir », affecté à aucune équipe) |
 
 Lecture 7 bis, vague 1 (29/11 20 h 43) : version servie 1.268.0, révision `ad12764` ; migrations 398 / 398, aucune en
 attente ; écart de schéma hors G&L inchangé (index `visit_tutorials.idx_visit_tutorials_active_sort`) ; catalogues :
@@ -199,9 +206,25 @@ attente ; écart de schéma hors G&L inchangé (index `visit_tutorials.idx_visit
 `passeur p4 ordre 4 : ep-VI-09`) ; `db_backup` du 29/11 à 02 h 00 (18,6 h, vérifiée) ; migration 396 appliquée : 61
 cases au nouveau texte, 0 à l'ancien. Aucune autre écriture : rien d'autre dans « À poser en prod ».
 
+
+Lecture 7 bis de la vague 2 (30/11, 13 h 52 UTC) : version servie 1.269.0, révision `c1d2d8a` (commit de publication de la vague 2) ; migrations 399 sur 399, aucune en attente (la 399 a posé « ## Mon sac » dans `rules`, plus de « ## Le Seuil ») ; 19 catalogues à jour, aucun écart (synchronisation automatique à 13 h 26 : `reglages-defaut`, `olu-lignes`, `parures`) ; sauvegarde `db_backup` de 11,9 h (30/11, 03 h 00 heure du serveur) ; seul écart de schéma, hors G&L et déjà connu : `visit_tutorials.idx_visit_tutorials_active_sort`.
+
+Valeur de `content.intro` avant l'écriture de la vague 2 (lue le 30/11 à 13 h 52 UTC ; pour revenir en arrière : `gl_settings` set `content.intro` avec ce JSON) :
+
+<details><summary>ancienne valeur de <code>content.intro</code></summary>
+
+```json
+{"enabled":true,"opening":{"kicker":"une boîte vous a été confiée","titleHtml":"Gnomes <span class=\"amp\">&amp;</span> Licornes","credit":"le carnet de Selene — recopié par le copiste","button":"Ouvrir la boîte","foot":"jeu pédagogique d'écologie · cycle 3"},"finale":{"button":"Prends le crayon. Cours."},"audio":{"loopKey":"GL_intro_audio_loop","finalKey":"GL_intro_audio_final"},"scenes":[{"id":"boite","voice":"copiste","kicker":"avant d'ouvrir","text":"Cette boîte m'est tombée dessus. Une inconnue, un carnet qui s'efface, des feuillets dans tous les sens.","imageKey":"GL_intro_01_la-boite","hold":2600,"erase":false,"finale":false,"cta":false,"kb":[-3,-2],"kb0":[2,1]},{"id":"copiste","voice":"copiste","kicker":"celui qui recopie","text":"Je recopie quand même. Les blancs que tu verras ne sont pas des erreurs — ce sont des morceaux que le Souffle a mangé avant moi.","imageKey":"GL_intro_02_le-copiste","hold":3000,"erase":false,"finale":false,"cta":false,"kb":[3,-1],"kb0":[-2,1]},{"id":"carnet","voice":"selene","kicker":"la première page de la boîte","text":"Des noms s'effacent. J'en ai tenu autant que j'ai pu. Il en reste beaucoup, et moi, je ne peux plus.","imageKey":"GL_intro_03_le-carnet-de-selene","hold":1600,"erase":true,"finale":false,"cta":false,"kb":[-2,1],"kb0":[2,-1]},{"id":"miroir","voice":"selene","kicker":"comment on passe","text":"Ne vous regardez pas dans la plaque. Regardez au travers.","imageKey":"GL_intro_04_le-miroir-passage","hold":2800,"erase":false,"finale":false,"cta":false,"kb":[3,-2],"kb0":[-2,1]},{"id":"selene","voice":"selene","kicker":"celle qui est passée avant","text":"Je m'appelle Selene. Je suis seulement passée par là avant vous.","imageKey":"GL_intro_05_selene-au-seuil","hold":2800,"erase":false,"finale":false,"cta":false,"kb":[-2,-2],"kb0":[2,1]},{"id":"corbeau","voice":"copiste","kicker":"de l'équateur au pôle","text":"Elle a marché de la chaleur de l'équateur jusqu'à la glace du pôle. Puis son carnet est revenu seul, à moitié vide.","imageKey":"GL_intro_06_le-corbeau-messager","hold":2900,"erase":false,"finale":false,"cta":false,"kb":[3,1],"kb0":[-3,-1]},{"id":"souffle","voice":"passeur","kicker":"ici, maintenant","text":"Quelque chose ne va pas. Il fait un peu trop chaud pour la saison. Et ça se rapproche.","imageKey":"GL_intro_07_salle-de-classe","hold":2900,"erase":false,"finale":false,"cta":false,"kb":[-2,1],"kb0":[2,-1]},{"id":"seuil","voice":"selene","kicker":"votre tour","text":"Choisissez une chose vivante. Dites son nom, tous, à voix haute. Vous serez déjà de l'autre côté.","imageKey":"GL_intro_08_le-carnet-dans-la-savane","hold":3600,"erase":false,"finale":false,"cta":false,"kb":[2,-2],"kb0":[-2,1]},{"id":"bienvenue","voice":"selene","kicker":"de l'autre côté du miroir","text":"Bienvenue dans le monde de<br><span class=\"big\">Gnomes <i>&amp;</i> Licornes</span>","imageKey":"GL_intro_09_la-traversee-des-biomes","hold":99999,"erase":false,"finale":true,"cta":true,"kb":[0,-1],"kb0":[0,1]}]}
+```
+
+</details>
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
 ### À relire
+
+fin-2 : libellé faux du réglage « Question de case : juste → +1 case et on relance » (⚠️ dans les docs, code non touché) ; le code dit « Sondez le paysage » quand les règles v4 disent « plateau » ; délai d'une heure décrit tel quel ; captures `docs/captures/gl-decisions/fin-2/` en dessins de repli (rapport `rapports/fin-2.md`).
+
+fin-1 : l'annexe A des règles v4 (§ 0 et § 18 d'avant, 16 lignes du 19 au 29/11) ; ⚠️ § 14 : le garde-fou 4 dit « ni temps d'attente » alors que la prod fait attendre une heure après une erreur de contrôle (`tenir_delai_fiche_secondes` = 3600, réponse d'Oliv du 29/11, voir « Décisions à revoir ») (rapport `rapports/fin-1.md`).
 
 ecrans-11 : écart à trancher : la projection se ferme à la fin de partie, donc le moment « camp » naît à l'arrivée de chaque équipe au camp (son à la première) ; sons et musique qui pâlit à écouter en classe dans chaque navigateur ; nouveau `gl-table-anim.css`, rang `moment` dans `glOverlayQueue` (rapport `rapports/ecrans-11.md`).
 
@@ -278,6 +301,8 @@ ecrans-7 : plaques de rôle (« …, à toi »), décision 40, aide du réglage 
   la fourmilière » de la taïga tombe sous la toundra dans le texte du chapitre (donnée, hors lot).
 
 ### À faire entre deux vagues
+
+Vague 2 : « Revoir l'intro » (nouveau texte posé le 30/11 à 13 h 58 ; ancien texte dans « Écritures en prod » pour revenir en arrière).
 
 - `contenu-6` : supprimer les parties de test 16 et 17 (leurs pages tenues allument déjà des notes) ou jouer la séance 1 avec une autre classe de test ; partie de démonstration : tenir une page → « Les marges du copiste » dans « Mon sac », clore → « Ouvrir l'enveloppe « baobab » » ; avant le plateau 2, `gameplay.tenir_chapardeur` → vrai si Olu doit parler de l'oiseau.
 

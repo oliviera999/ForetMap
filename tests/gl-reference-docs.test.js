@@ -80,8 +80,17 @@ test('extractMarkdownSummary ignore titres, citations et séparateurs', () => {
 });
 
 test('compareReferenceSlugs suit l’ordre de lecture puis l’alphabet', () => {
-  const slugs = ['guide-du-mj', 'zzz-inconnu', 'presentation', 'aaa-inconnu'];
+  const slugs = [
+    'guide-du-mj',
+    'zzz-inconnu',
+    'presentation',
+    'deroule-partie',
+    'aaa-inconnu',
+    'essentiel-mj',
+  ];
   assert.deepStrictEqual([...slugs].sort(compareReferenceSlugs), [
+    'essentiel-mj',
+    'deroule-partie',
     'presentation',
     'guide-du-mj',
     'aaa-inconnu',
@@ -109,6 +118,12 @@ test('les documents de référence GL sont présents sur disque', () => {
   const slugs = listReferenceDocFileSlugs();
   assert.ok(slugs.includes(SLUG), 'presentation.md attendu dans docs/reference/gl');
   assert.ok(slugs.includes('guide-du-mj'), 'guide-du-mj.md attendu dans docs/reference/gl');
+  assert.ok(slugs.includes('essentiel-mj'), 'essentiel-mj.md attendu dans docs/reference/gl');
+  assert.ok(slugs.includes('deroule-partie'), 'deroule-partie.md attendu dans docs/reference/gl');
+  assert.ok(
+    !slugs.includes('audit-mecaniques-2026-08'),
+    'l’audit d’août est sorti de la doc de référence',
+  );
 });
 
 test('GET /api/gl/admin/reference-docs exige gl.content.manage', async () => {
@@ -123,7 +138,11 @@ test('GET /api/gl/admin/reference-docs liste les documents sans le Markdown', as
   assert.ok(item, 'presentation attendu dans la liste');
   assert.strictEqual(item.bodyMarkdown, undefined);
   assert.ok(String(item.title || '').length > 0);
-  assert.strictEqual(res.body[0].slug, SLUG, 'l’ordre de lecture place presentation en premier');
+  assert.deepStrictEqual(
+    res.body.slice(0, 3).map((row) => row.slug),
+    ['essentiel-mj', 'deroule-partie', SLUG],
+    'les deux documents du prof ouvrent la liste, puis presentation',
+  );
 });
 
 test('GET /api/gl/admin/reference-docs/:slug sert le fichier du dépôt par défaut', async () => {

@@ -253,7 +253,7 @@ groupe, répartition de rôles, objectif conserver un maximum de cartes.
 
 **État du code**  
 Aucune table / UI / mécanique « cartes Team Spirit / Job » dans le dépôt. Les audits
-(`audit-mecaniques-2026-08.md` option B1, `GL_EQUILIBRAGE_ANALYSE_RAPPORT.md`) traitent
+(`AUDIT_MECANIQUES_GL_2026-08.md` option B1, `GL_EQUILIBRAGE_ANALYSE_RAPPORT.md`) traitent
 déjà l’idée **Team Spirit → gemmes** comme pont papier→app, non construit. La composition
 d’équipes (`roles` dans les recettes) est un brassage de profils, **pas** ce jeu de cartes.
 
@@ -302,7 +302,7 @@ général des mécaniques ; synthèse pour équilibrage futur. Rappel : sorts à
 **État du code / doc**
 
 - Audits déjà structurants :
-  - `docs/reference/gl/audit-mecaniques-2026-08.md` (certif 23/08/2026),
+  - `docs/AUDIT_MECANIQUES_GL_2026-08.md` (certif 23/08/2026),
   - `docs/GL_EQUILIBRAGE_ANALYSE_RAPPORT.md`,
   - `docs/reference/gl/economie-marche-sorts.md`.
 - Constat central encore valide conceptuellement : économie longtemps **inerte** en séance
@@ -662,7 +662,7 @@ Automatiser Esquive / Consécration / etc. — **interdit** sans MJ.
 #### D.0 Objectif
 
 Note d’**arbitrage** (pas un 3ᵉ audit exploratoire), fondée sur
-`audit-mecaniques-2026-08.md` + dump récent.
+`AUDIT_MECANIQUES_GL_2026-08.md` + dump récent.
 
 #### D.1 Étapes
 

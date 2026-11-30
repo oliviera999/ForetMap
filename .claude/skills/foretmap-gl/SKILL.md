@@ -8,6 +8,17 @@ description: Sous-produit Gnomes & Licornes (GL) du monorepo ForetMap — routag
 Sous-produit **isolé** du monorepo. Détail : `.cursor/rules/foretmap-gl.mdc`,
 `.cursor/skills/foretmap-gl-project/SKILL.md`, `docs/GL_ARCHITECTURE.md`.
 
+## Le jeu : « Tenir à deux »
+
+« Tenir à deux » est **le** jeu de G&L (le jeu classique ne garde que ses anciennes parties,
+jusqu'au retrait de son code). Règles : `docs/GL_TENIR_A_DEUX_REGLES.md` (v4, § 1 à § 17, annexe A
+pour l'historique) ; dossier technique : `docs/GL_TENIR_A_DEUX.md` ; habillage :
+`docs/GL_TABLE_DE_JEU.md`. Skills : `gl-tenir-garde-fous` (avant tout texte d'élève),
+`gl-tenir-moteur`, `gl-tenir-catalogue`, `gl-banc`, `gl-contenu-science`. Doc du prof :
+`docs/reference/gl/` (au présent ; `essentiel-mj.md` et `deroule-partie.md` en tête). Deux
+surfaces proposées, « Tablettes » et « Tableau » ; une seule monnaie, les gemmes ; l'espace de
+l'élève s'appelle « Mon sac » à l'écran (identifiant `seuil` dans le code).
+
 ## Routage & isolement (non négociable)
 
 - Host `gl.*` (ou header `X-Foretmap-Product: gl`) → SPA `gl.html`

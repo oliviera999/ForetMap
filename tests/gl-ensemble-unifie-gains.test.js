@@ -95,6 +95,36 @@ test('page tenue au tour : +1 gemme aux lecteurs présents (gnomes compris), rie
   }
 });
 
+test('page tenue au tour : un élève en retrait reçoit la gemme (décision 1 du prompt, 19/11) — recevoir ne suit pas la règle du pot', async () => {
+  const ctx = await createTenirGame({ stamp: `${stamp}-retrait`, plateau: 1 });
+  await importExempleChasse(db, { game: ctx.game });
+  await request(app).get(api(ctx, '/tenir')).set(auth(ctx.adminToken)).expect(200);
+  for (const p of ctx.players) await setPlayerBourses(p.id, 3, 3);
+  await ouvrirTourEnJeu(request, app, ctx);
+  // Page trouvée par les Licornes A, tenue par les Gnomes A, dont un membre est en retrait.
+  await trouverPour(ctx, 2, 'cz-p1-01');
+  const [lecteur, enRetrait, ...autres] = membres(ctx, 0);
+  await execute(
+    'INSERT INTO gl_game_retraits (game_id, player_id, motif, entree_at) VALUES (?, ?, NULL, NOW())',
+    [ctx.game.id, enRetrait.id],
+  );
+  const res = await tenir(ctx, lecteur, 'cz-p1-01');
+  assert.equal(res.etat, 'tenue');
+  assert.deepEqual(
+    await readPlayerBourses(enRetrait.id),
+    { health: 3, power: 4 },
+    'en retrait, présent : +1 gemme comme les autres lecteurs',
+  );
+  for (const p of [lecteur, ...autres]) {
+    assert.deepEqual(await readPlayerBourses(p.id), { health: 3, power: 4 }, 'lecteur : +1 gemme');
+  }
+  const retrait = await queryOne(
+    'SELECT sortie_at FROM gl_game_retraits WHERE game_id = ? AND player_id = ?',
+    [ctx.game.id, enRetrait.id],
+  );
+  assert.equal(retrait.sortie_at, null, 'le retrait n’est pas levé par le gain');
+});
+
 test('veillée : le gain va aux membres de l’équipe du lecteur', async () => {
   const ctx = await createTenirGame({ stamp: `${stamp}-veillee`, plateau: 1 });
   await importExempleChasse(db, { game: ctx.game });
