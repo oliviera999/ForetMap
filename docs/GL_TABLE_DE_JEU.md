@@ -612,3 +612,35 @@ lot ecrans-2) ; la taille de 112 px est prête pour le jour où elle le montera.
 
 Les images clés des moments forts et de la note vivent dans `src/gl/styles/gl-table-anim.css`
 (chaque règle de `gl-table.css` doit être sous `.gl-table`), importée par les deux composants.
+
+### La couleur du monde, et la nuit polaire
+
+La racine de la tablette d'équipe, de l'écran d'équipe du compte d'un élève et de la projection
+porte `data-biome` (et `data-sous-biome`) du monde en cours, et la variable `--gl-biome-ambient`
+(`racineDuMonde`, `styleDuMonde`). La feuille lit la teinte sur les accents : filet du bandeau,
+bords des cartes et des lignes, halo de la carte du moment et du plateau de la projection ;
+jamais le bois. Les valeurs vivent dans `glMondeDeLaTable.js` (seule source, test de contraste),
+pas dans la feuille : le cliquet des couleurs (`tests/color-tokens-guard.test.js`) refuse un
+nouveau littéral en CSS.
+
+| Biome                   | Teinte    | Contraste sur parchemin `#f2e8d5` |
+| ----------------------- | --------- | --------------------------------- |
+| `jungle_afc`            | `#1e5a3c` | 6,69:1                            |
+| `savane`                | `#8a5a12` | 4,86:1                            |
+| `sahara`                | `#7d5a2a` | 5,13:1                            |
+| `foret_mediterraneenne` | `#56662a` | 5,19:1                            |
+| `foret_caducifoliee`    | `#8e3b17` | 6,20:1                            |
+| `landes`                | `#743a6c` | 6,74:1                            |
+| `taiga`                 | `#1e5f5f` | 6,05:1                            |
+| `toundra` (été polaire) | `#6b5e14` | 5,34:1                            |
+
+Un biome sans teinte (`mangrove`, `prairie_steppe`, `desert_froid`, case `transition`) : aucune
+teinte, les accents gardent leur couleur de base.
+
+**Nuit polaire** : quand le monde en cours est le sous-biome `toundra_hiver` (jamais un numéro de
+chapitre ; il est au plateau 4), la racine porte `data-nuit="true"` : le parchemin devient le bleu
+nuit `#0f1d2e`, l'encre `#eef2f6` (15,1:1), l'encre douce `#b8c6d4` (9,8:1), le filet `#6f88a3`,
+l'accent `#8fd4c4` (10:1) ; le plateau s'assombrit de 15 % (`brightness(0.85)` sur le dessin). Le
+bois et le laiton ne changent pas. Le voile reste une perte de couleur : il désature la peinture,
+ce qu'un assombrissement de 15 % ne cache pas. « Mon sac » à la veillée garde sa lueur de feu (il
+ne porte ni `data-biome` ni `data-nuit`). Le poste du prof et la table éteinte : rien.

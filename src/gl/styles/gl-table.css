@@ -926,3 +926,61 @@
     animation: none;
   }
 }
+
+/*
+ * ── La couleur du monde, et la nuit polaire (lot ecrans-11, étape 3) ──
+ * La racine d'un écran de la table (tablette d'équipe, écran d'équipe du compte, projection)
+ * porte `data-biome` et la teinte du monde en cours (`--gl-biome-ambient`, posée par
+ * `glMondeDeLaTable.js › styleDuMonde`, AA sur le parchemin). Elle teinte les accents — filet du
+ * bandeau, bords des cartes, halo de la carte du moment —, jamais le bois. Un biome sans teinte :
+ * les accents gardent leur couleur de base (les replis des `var()`).
+ *
+ * Nuit polaire (`data-nuit`, sous-biome `toundra_hiver`, jamais un chapitre) : les cartes passent
+ * en bleu nuit, le texte en clair, le plateau s'assombrit de 15 % ; le voile, une perte de
+ * couleur, s'y lit encore. Le bois, le laiton et « Mon sac » à la veillée ne changent pas.
+ */
+.gl-table[data-biome] .gl-tenir-bandeau {
+  border-bottom-color: var(--gl-biome-ambient, var(--gl-laiton-bord));
+}
+.gl-table[data-biome] .gl-tenir-moment__lignes li {
+  border-left-color: var(--gl-biome-ambient, var(--gl-laiton-bord));
+}
+.gl-table[data-biome] .gl-tenir-moment__carte {
+  border-color: var(--gl-biome-ambient, var(--gl-filet));
+  box-shadow:
+    var(--gl-ombre-carte),
+    0 0 18px 2px color-mix(in srgb, var(--gl-biome-ambient, transparent) 45%, transparent);
+}
+.gl-projection.gl-table[data-biome] .gl-projection__banner {
+  border-bottom-color: var(--gl-biome-ambient, var(--gl-laiton-bord));
+}
+.gl-projection.gl-table[data-biome] .gl-projection__cote > :not(.gl-projection__teams),
+.gl-projection.gl-table[data-biome] .gl-projection__faits,
+.gl-projection.gl-table[data-biome] .gl-projection__olu,
+.gl-projection.gl-table[data-biome] .gl-projection__question,
+.gl-projection.gl-table[data-biome] .gl-projection__carte {
+  border-color: var(--gl-biome-ambient, var(--gl-filet));
+}
+.gl-projection.gl-table[data-biome] .gl-projection__board {
+  box-shadow:
+    inset 0 0 0 1px var(--gl-reflet),
+    var(--gl-ombre-carte),
+    0 0 22px 3px color-mix(in srgb, var(--gl-biome-ambient, transparent) 40%, transparent);
+}
+
+/* La nuit polaire : le parchemin devient la nuit, l'encre devient claire. */
+.gl-table[data-nuit='true'] {
+  --gl-parchemin: var(--gl-nuit-fond);
+  --gl-parchemin-grain: none;
+  --gl-encre: var(--gl-nuit-texte);
+  --gl-encre-douce: var(--gl-nuit-encre-douce);
+  --gl-filet: var(--gl-nuit-filet);
+}
+.gl-table[data-nuit='true'] .gl-tenir-tiroir__tete,
+.gl-table[data-nuit='true'] .gl-tenir-tiroir__tete h2 {
+  color: var(--gl-nuit-texte);
+}
+.gl-table[data-nuit='true'] .gl-tenir-ecran__plateau .gl-board,
+.gl-table[data-nuit='true'] .gl-projection__board .gl-board {
+  filter: brightness(var(--gl-nuit-luminosite, 0.85));
+}

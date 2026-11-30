@@ -40,8 +40,8 @@ export const GL_SCENES_PAR_BIOME = Object.freeze({
 });
 
 /**
- * Teinte de chaque monde (`--gl-biome-ambient`), recopiée de `gl-table.css` (le test de
- * contraste la lit ici et vérifie qu'elle est bien celle de la feuille). Elle teinte les accents
+ * Teinte de chaque monde (`--gl-biome-ambient`, posée par `styleDuMonde` sur la racine, lue par
+ * `gl-table.css` ; seule source, avec son test de contraste). Elle teinte les accents
  * (filet du bandeau, bords des cartes, halo de la carte du moment), jamais le bois. Chacune est
  * AA sur le parchemin (4,5:1 au moins) : elle pourrait porter un texte.
  *
@@ -126,6 +126,57 @@ export function attributsDuMonde(monde, active = true) {
     'data-biome': monde.biome,
     'data-sous-biome': monde.sousBiome || undefined,
     'data-nuit': monde.nuit ? 'true' : undefined,
+  };
+}
+
+/**
+ * Variables CSS du monde, posées sur la racine (style) : la teinte (`--gl-biome-ambient`) et, la
+ * nuit, les couleurs du thème sombre (`--gl-nuit-*`), que `gl-table.css` lit. Les valeurs vivent
+ * ici, une seule fois, avec leur test de contraste : la feuille n'écrit aucune couleur en dur
+ * (cliquet de `tests/color-tokens-guard.test.js`). Table éteinte, ou monde sans teinte : rien.
+ * @returns {Record<string, string>}
+ */
+export function styleDuMonde(monde, active = true) {
+  if (!active || !monde?.biome) return {};
+  const style = {};
+  const teinte = teinteDuMonde(monde);
+  if (teinte) style['--gl-biome-ambient'] = teinte;
+  if (monde.nuit) {
+    style['--gl-nuit-fond'] = GL_NUIT_POLAIRE.fond;
+    style['--gl-nuit-texte'] = GL_NUIT_POLAIRE.texte;
+    style['--gl-nuit-encre-douce'] = GL_NUIT_POLAIRE.encreDouce;
+    style['--gl-nuit-filet'] = GL_NUIT_POLAIRE.filet;
+    style['--gl-nuit-luminosite'] = String(GL_NUIT_POLAIRE.luminosite);
+  }
+  return style;
+}
+
+/**
+ * Biome du chapitre d'une partie (repli du monde en cours quand aucune case n'est atteinte) :
+ * le premier biome rattaché au chapitre, sinon le biome de la partie.
+ */
+export function biomeDuChapitre(game) {
+  return (
+    (Array.isArray(game?.chapter_biomes) ? game.chapter_biomes : [])
+      .map((b) => b?.slug)
+      .find(Boolean) ||
+    game?.biome ||
+    null
+  );
+}
+
+/**
+ * Ce qu'une racine d'écran de la table reçoit du monde (attributs et style), fusionné avec le
+ * style de la table. Rien quand la table est éteinte.
+ * @param {{ active: boolean, style?: Record<string, string> }} table `useGlTableDeJeu`
+ * @param {object|null} monde `mondeEnCours`
+ */
+export function racineDuMonde(table, monde) {
+  const actif = !!table?.active;
+  const style = { ...(table?.style || {}), ...styleDuMonde(monde, actif) };
+  return {
+    attributs: attributsDuMonde(monde, actif),
+    style: Object.keys(style).length ? style : undefined,
   };
 }
 

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useGlTenirEquipe } from '../../hooks/useGlTenirEquipe.js';
 import { useGlTenirRetour } from '../../hooks/useGlTenirRetour.js';
 import { useGlTenirTiroir } from '../../hooks/useGlTenirTiroir.js';
@@ -9,6 +9,7 @@ import { GLTenirTiroir } from './GLTenirTiroir.jsx';
 import { OLU_LIGNE_COMPTES } from '../../constants/tenirTextes.js';
 import { peupleDeLEquipe, tableDeJeuActive, useGlTableDeJeu } from '../../utils/glTableDeJeu.js';
 import { useGlOverlay } from '../../utils/glOverlayQueue.js';
+import { biomeDuChapitre, mondeEnCours, racineDuMonde } from '../../utils/glMondeDeLaTable.js';
 import {
   aucunGesteDuTour,
   bandeauxDuMoment,
@@ -94,6 +95,27 @@ export function GLTenirEcranEquipe({
   // La table de jeu (lot ecrans-7) : sur la tablette et le compte d'un élève, jamais au poste
   // du prof (la console reste l'outil ForêtMap, décision 34).
   const table = useGlTableDeJeu(!agirPourEquipe && tableDeJeuActive(modules));
+  // La couleur du monde en cours et la nuit polaire (lot ecrans-11) : le monde de la musique,
+  // celui de la case la plus avancée jamais atteinte. Table éteinte ou poste du prof : rien.
+  const markersDeLaPartie = gameState?.markers;
+  const equipesDeLaPartie = gameState?.teams;
+  const evenementsDeLaPartie = gameState?.events;
+  const biomeChapitre = biomeDuChapitre(gameState?.game);
+  const monde = useMemo(
+    () =>
+      table.active
+        ? mondeEnCours(
+            {
+              markers: markersDeLaPartie,
+              teams: equipesDeLaPartie,
+              events: evenementsDeLaPartie,
+            },
+            biomeChapitre,
+          )
+        : null,
+    [table.active, markersDeLaPartie, equipesDeLaPartie, evenementsDeLaPartie, biomeChapitre],
+  );
+  const racine = racineDuMonde(table, monde);
   const phaseServie = tenir?.round?.phase || null;
   const tourOuvert = !!phaseServie && phaseServie !== 'clos';
   // Olu dit une fois, sur la tablette, où s'ouvrent le Marché et le Seuil — pas tant que le
@@ -325,7 +347,8 @@ export function GLTenirEcranEquipe({
       className={`gl-tenir-ecran${tablette ? ' gl-tenir-ecran--tablette' : ''}${
         agirPourEquipe ? ' gl-tenir-ecran--poste' : ''
       }${moment.fouille ? ' is-fouille' : ''}${table.active ? ` ${table.className}` : ''}`}
-      style={table.style}
+      style={racine.style}
+      {...racine.attributs}
       data-peuple={table.active ? peupleDeLEquipe(team) : undefined}
       aria-label={`Équipe ${team.name}`}
       data-testid="gl-tenir-equipe"

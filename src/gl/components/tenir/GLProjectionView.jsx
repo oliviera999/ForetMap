@@ -21,7 +21,7 @@ import { GLIconePeinte } from '../GLIconePeinte.jsx';
 import { GLMascotCatalogProvider } from '../../context/GLMascotCatalogContext.jsx';
 import { useGlOverlay } from '../../utils/glOverlayQueue.js';
 import { GLMomentFort } from './GLMomentFort.jsx';
-import { mondeEnCours } from '../../utils/glMondeDeLaTable.js';
+import { mondeEnCours, racineDuMonde } from '../../utils/glMondeDeLaTable.js';
 
 /** États d'une page du carnet → libellé affiché (jamais l'état brut). */
 export const PAGE_ETAT_LABELS = Object.freeze({
@@ -350,12 +350,15 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
       ),
     [state?.markers, state?.teams, state?.events, chapterMusicBiomeSlug],
   );
+  // La couleur du monde et la nuit polaire, sur la racine (table allumée seulement).
+  const racine = racineDuMonde(table, monde);
   return (
     <div
       className={`gl-projection${carteOuverte ? ' gl-projection--carte' : ''}${
         erreurOlu ? ' gl-projection--olu' : ''
       }${table.active ? ` ${table.className}` : ''}`}
-      style={table.style}
+      style={racine.style}
+      {...racine.attributs}
       data-testid="gl-projection"
       data-vue={carteOuverte ? 'carte' : 'plateau'}
     >

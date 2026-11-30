@@ -945,4 +945,63 @@ describe('GLProjectionView', () => {
       expect(screen.queryByTestId('gl-moment-fort')).toBeNull();
     });
   });
+
+  describe('la couleur du monde et la nuit polaire (lot ecrans-11)', () => {
+    function partieSur(sousBiome, extraGame = {}) {
+      const base = apiGlMock.getMockImplementation();
+      apiGlMock.mockImplementation((path) => {
+        if (path === '/api/gl/games/9') {
+          return Promise.resolve({
+            game: { id: 9, name: 'Classe 6e', plateau_number: 4, ...extraGame },
+            markers: [
+              { id: 1, x_pct: 5, y_pct: 20, order_index: 0, sous_biome_slug: 'taiga' },
+              { id: 2, x_pct: 15, y_pct: 20, order_index: 1, sous_biome_slug: sousBiome },
+            ],
+            teams: [{ id: 7, name: 'Les Racines', type: 'gnome', position_marker_id: 2 }],
+            tenir: { state: { voilePosition: 0 } },
+          });
+        }
+        return base(path);
+      });
+    }
+
+    test('le biome sur la racine ; toundra_ete : pas de nuit', async () => {
+      partieSur('toundra_ete');
+      render(<GLProjectionView gameId={9} token="t" />);
+      await waitFor(() =>
+        expect(screen.getByTestId('gl-projection')).toHaveAttribute('data-biome', 'toundra'),
+      );
+      const racine = screen.getByTestId('gl-projection');
+      expect(racine).not.toHaveAttribute('data-nuit');
+      expect(racine.style.getPropertyValue('--gl-biome-ambient')).toBe('#6b5e14');
+    });
+
+    test('toundra_hiver : la nuit polaire, quel que soit le chapitre', async () => {
+      for (const chapitre of [6, 7]) {
+        partieSur('toundra_hiver', { chapter_id: chapitre });
+        const { unmount } = render(<GLProjectionView gameId={9} token="t" />);
+        await waitFor(() =>
+          expect(screen.getByTestId('gl-projection')).toHaveAttribute('data-nuit', 'true'),
+        );
+        unmount();
+      }
+    });
+
+    test('biome sans teinte : aucune teinte ; table éteinte : ni biome ni nuit', async () => {
+      partieSur('desert_froid');
+      const { unmount } = render(<GLProjectionView gameId={9} token="t" />);
+      await waitFor(() =>
+        expect(screen.getByTestId('gl-projection')).toHaveAttribute('data-biome', 'desert_froid'),
+      );
+      expect(screen.getByTestId('gl-projection').style.getPropertyValue('--gl-biome-ambient')).toBe(
+        '',
+      );
+      unmount();
+      partieSur('toundra_hiver');
+      render(<GLProjectionView gameId={9} token="t" modules={{ tableDeJeuEnabled: false }} />);
+      await waitFor(() => expect(screen.getByTestId('stub-board')).toBeTruthy());
+      expect(screen.getByTestId('gl-projection')).not.toHaveAttribute('data-biome');
+      expect(screen.getByTestId('gl-projection')).not.toHaveAttribute('data-nuit');
+    });
+  });
 });
