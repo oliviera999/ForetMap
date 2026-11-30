@@ -45,7 +45,9 @@ vi.mock('../../src/gl/hooks/useGLBoardMascotMotion.js', () => ({
   useGLBoardMascotMotion: () => stubs.motion,
 }));
 vi.mock('../../src/gl/components/GLBoardMarkers.jsx', () => ({
-  GLBoardMarkers: () => <div data-testid="board-markers" />,
+  GLBoardMarkers: ({ graves }) => (
+    <div data-testid="board-markers" data-graves={graves ? 'oui' : 'non'} />
+  ),
 }));
 vi.mock('../../src/gl/hooks/usePrefersReducedMotion.js', () => ({
   usePrefersReducedMotion: () => false,
@@ -217,5 +219,55 @@ describe('GLMapView — transmet la présentation au plateau', () => {
     expect(nomsDesBoutons(container).filter((n) => /plateau/i.test(n))).toEqual([
       'Recentrer le plateau',
     ]);
+  });
+});
+
+// Lot ecrans-9 : la table de jeu ne vaut qu'en « Tenir » (`tenirLayers`), interrupteur allumé.
+describe('GLGameBoard — table de jeu (`tableDeJeu`)', () => {
+  const REPERES = [
+    { id: 1, x_pct: 10, y_pct: 50, order_index: 0 },
+    { id: 2, x_pct: 30, y_pct: 50, order_index: 1 },
+  ];
+  const enTenir = {
+    ...baseProps,
+    markers: REPERES,
+    tenirLayers: { carnet: null, voilePosition: -1 },
+  };
+  const graves = () => screen.getByTestId('board-markers').getAttribute('data-graves');
+
+  test('en « Tenir », table allumée : les cases sont gravées, dans les trois présentations', () => {
+    for (const presentation of ['standard', 'tenir', 'projection']) {
+      const { unmount } = render(
+        <GLGameBoard {...enTenir} tableDeJeu presentation={presentation} />,
+      );
+      expect(graves()).toBe('oui');
+      unmount();
+    }
+  });
+
+  test('interrupteur coupé, ou hors « Tenir » : les cases d’aujourd’hui', () => {
+    const coupe = render(<GLGameBoard {...enTenir} presentation="tenir" />);
+    expect(graves()).toBe('non');
+    coupe.unmount();
+    render(<GLGameBoard {...baseProps} markers={REPERES} tableDeJeu presentation="tenir" />);
+    expect(graves()).toBe('non');
+  });
+
+  test('GLMapView transmet l’interrupteur au plateau', () => {
+    const gameState = {
+      game: { id: 10, title: 'Plateau 1', map_image_url: '/maps/map-foret.svg' },
+      markers: REPERES,
+      teams: TEAMS,
+    };
+    render(
+      <GLMapView
+        gameState={gameState}
+        roster={ROSTER}
+        tenirLayers={enTenir.tenirLayers}
+        tableDeJeu
+        presentation="tenir"
+      />,
+    );
+    expect(graves()).toBe('oui');
   });
 });

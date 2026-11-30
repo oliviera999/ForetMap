@@ -144,3 +144,104 @@ describe('GLBoardMarkers', () => {
     expect(clics).toEqual([]);
   });
 });
+
+// Lot ecrans-9 : en « Tenir », table de jeu allumée, la case est gravée dans la pierre peinte.
+describe('GLBoardMarkers — cases gravées (`graves`)', () => {
+  const REPERES = [
+    {
+      id: 1,
+      label: 'Départ',
+      x_pct: 10,
+      y_pct: 20,
+      event_type: 'start',
+      emoji: '🏁',
+      display_mode: 'emoji',
+    },
+    {
+      id: 2,
+      label: 'Le gué',
+      x_pct: 20,
+      y_pct: 20,
+      event_type: 'question',
+      emoji: '❓',
+      display_mode: 'emoji',
+    },
+    {
+      id: 3,
+      label: 'Trame 1',
+      x_pct: 30,
+      y_pct: 20,
+      event_type: 'event',
+      emoji: '✨',
+      display_mode: 'emoji',
+      event_config: { eventMeta: { tonalite: 'trame' } },
+    },
+    {
+      id: 4,
+      label: 'Souffle 1',
+      x_pct: 40,
+      y_pct: 20,
+      event_type: 'souffle',
+      emoji: '🌫️',
+      display_mode: 'emoji',
+    },
+    {
+      id: 5,
+      label: 'Étape',
+      x_pct: 50,
+      y_pct: 20,
+      event_type: 'point',
+      emoji: '📍',
+      display_mode: 'emoji',
+    },
+  ];
+  const NUMEROS = new Map(REPERES.map((m, i) => [m.id, i + 1]));
+
+  test('en « Tenir » : le symbole de la sorte, plus aucun emoji ; le numéro reste', () => {
+    const { container } = render(
+      <GLBoardMarkers graves markers={REPERES} markerPathNumbers={NUMEROS} />,
+    );
+    expect(container.querySelector('.gl-board-marker__emoji')).toBeNull();
+    for (const m of REPERES) expect(container.textContent).not.toContain(m.emoji);
+    const symboles = [...container.querySelectorAll('.gl-board-marker .gl-symbole-grave')].map(
+      (s) => s.getAttribute('data-symbole'),
+    );
+    // La tonalité « trame » prime sur `event_type: 'event'`.
+    expect(symboles).toEqual([
+      'GL_symbole_depart',
+      'GL_symbole_question',
+      'GL_symbole_trame',
+      'GL_symbole_souffle',
+      'GL_symbole_etape',
+    ]);
+    expect(container.querySelectorAll('.gl-board-marker--grave')).toHaveLength(5);
+    expect(container.querySelectorAll('.gl-board-marker__path-number')).toHaveLength(5);
+    expect(container.querySelector('.gl-board-marker__path-number').textContent).toBe('1');
+  });
+
+  test('le nom et l’infobulle gardent le mot de la case', () => {
+    render(<GLBoardMarkers graves markers={REPERES} markerPathNumbers={NUMEROS} />);
+    expect(screen.getByRole('button', { name: 'Repère 1 — Départ' })).toBeTruthy();
+    // Le libellé ne dit pas la sorte : le mot s'y ajoute.
+    const gue = screen.getByRole('button', { name: 'Repère 2 — Le gué (Question)' });
+    expect(gue).toHaveAttribute('title', 'Repère 2 — Le gué (Question)');
+    expect(screen.getByRole('button', { name: 'Repère 3 — Trame 1' })).toBeTruthy();
+  });
+
+  test('statique (projection) : gravé aussi, toujours une image nommée', () => {
+    render(<GLBoardMarkers graves statique markers={[REPERES[3]]} />);
+    const repere = screen.getByRole('img', { name: 'Souffle 1' });
+    expect(repere.className).toBe(
+      'gl-board-marker gl-board-marker--grave gl-board-marker--statique',
+    );
+    expect(repere.querySelector('[data-symbole="GL_symbole_souffle"]')).not.toBeNull();
+  });
+
+  test('hors « Tenir » ou interrupteur coupé (`graves` faux) : l’emoji d’aujourd’hui', () => {
+    const { container } = render(<GLBoardMarkers markers={REPERES} />);
+    expect(container.querySelector('.gl-symbole-grave')).toBeNull();
+    expect(container.querySelectorAll('.gl-board-marker__emoji')).toHaveLength(5);
+    expect(container.querySelector('.gl-board-marker--grave')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Le gué' })).toBeTruthy();
+  });
+});

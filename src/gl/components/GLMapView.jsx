@@ -53,6 +53,8 @@ export function GLMapView({
   onFouille = null,
   /** Présentation du plateau, transmise telle quelle (`standard` | `tenir` | `projection`). */
   presentation = 'standard',
+  /** Table de jeu (`modules.table_de_jeu_enabled`) : transmise telle quelle au plateau. */
+  tableDeJeu = false,
 }) {
   const mjTeamSelection = canMoveMascot || boardMovement?.isNumberedPath;
   const watchTeamId = useMemo(() => {
@@ -130,6 +132,7 @@ export function GLMapView({
       fouilleMode={fouilleMode}
       onFouille={onFouille}
       presentation={presentation}
+      tableDeJeu={tableDeJeu}
     />
   );
 }

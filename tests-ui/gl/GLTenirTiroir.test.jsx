@@ -74,17 +74,34 @@ describe('GLTenirTiroir', () => {
     expect(findForbiddenString(panneau.textContent)).toBeNull();
   });
 
-  test('les cases à venir en pastilles : numéro, pictogramme, libellé court', () => {
+  test('les cases à venir en pastilles : numéro, symbole gravé, libellé court', () => {
     render(tiroir());
     const bloc = screen.getByTestId('gl-tenir-cases-a-venir');
     expect(within(bloc).getByRole('heading', { name: 'Les 3 cases à venir' })).toBeInTheDocument();
     const pastilles = within(bloc).getAllByRole('listitem');
-    expect(pastilles.map((p) => p.textContent)).toEqual(['5❓Le gué', '6🧵Trame', '7🌫️Souffle']);
+    // Table de jeu (lot ecrans-9) : le symbole gravé du plateau, plus d'emoji.
+    expect(pastilles.map((p) => p.textContent)).toEqual(['5Le gué', '6Trame', '7Souffle']);
+    expect(
+      pastilles.map((p) => p.querySelector('.gl-symbole-grave')?.getAttribute('data-symbole')),
+    ).toEqual(['GL_symbole_question', 'GL_symbole_trame', 'GL_symbole_souffle']);
     // Le pictogramme est un décor : il n'est pas lu.
     expect(pastilles[0].querySelector('.gl-tenir-case__icone')).toHaveAttribute(
       'aria-hidden',
       'true',
     );
+  });
+
+  test('interrupteur coupé ou poste du prof : l’emoji d’avant', () => {
+    const { unmount } = render(tiroir({ modules: { tableDeJeuEnabled: false } }));
+    const lire = () =>
+      within(screen.getByTestId('gl-tenir-cases-a-venir'))
+        .getAllByRole('listitem')
+        .map((p) => p.textContent);
+    expect(lire()).toEqual(['5❓Le gué', '6🧵Trame', '7🌫️Souffle']);
+    unmount();
+    render(tiroir({ auPoste: true }));
+    expect(lire()).toEqual(['5❓Le gué', '6🧵Trame', '7🌫️Souffle']);
+    expect(document.querySelector('.gl-symbole-grave')).toBeNull();
   });
 
   test('après le jet, plus de cases à venir : le bloc disparaît', () => {

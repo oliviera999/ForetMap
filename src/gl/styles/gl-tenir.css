@@ -2431,3 +2431,73 @@
   color: var(--gl-color-text-muted);
   text-decoration: underline;
 }
+
+/*
+ * Table de jeu, le plateau (lot ecrans-9, décisions 34 et 38) : en « Tenir », interrupteur
+ * `modules.table_de_jeu_enabled` allumé. Doc : `docs/GL_TABLE_DE_JEU.md`.
+ * 1. Les cases gravées : la pierre gravée de la médiathèque (`GL_symbole_*`) au diamètre de la
+ *    case, ou le glyphe de repli à 58 % du diamètre, fondu dans la pierre peinte du plateau.
+ */
+.gl-board-marker--grave {
+  --gl-case-d: 2.25rem;
+  width: var(--gl-case-d);
+  height: var(--gl-case-d);
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+.gl-symbole-grave {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.gl-symbole-grave__pierre {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.gl-symbole-grave__glyphe {
+  width: 58%;
+  height: 58%;
+  overflow: visible;
+  mix-blend-mode: multiply;
+  opacity: 0.8;
+}
+/* Le numéro de case : un petit chiffre d'encre au bord de la pierre, plus une pastille. */
+.gl-board-marker--grave .gl-board-marker__path-number {
+  top: auto;
+  right: -3px;
+  bottom: -3px;
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: #2a2018;
+  font-family: 'Caudex', serif;
+  font-size: 11px;
+  font-weight: var(--fw-bold);
+  line-height: 1;
+  text-shadow:
+    0 0 2px rgba(255, 248, 230, 0.9),
+    0 0 1px rgba(255, 248, 230, 0.9);
+}
+/* Tiroir « L'équipe » : le symbole des cases à venir, sans pierre dessous, à pleine taille. */
+.gl-tenir-case__icone .gl-symbole-grave {
+  display: inline-flex;
+  width: 1.3em;
+  height: 1.3em;
+  vertical-align: middle;
+}
+.gl-tenir-case__icone .gl-symbole-grave__glyphe {
+  width: 100%;
+  height: 100%;
+}

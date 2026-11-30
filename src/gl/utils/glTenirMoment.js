@@ -515,21 +515,44 @@ export function estSousVoile({ fouilles = null, pathIndex = null, voilePosition 
   return pion <= voile;
 }
 
-/** Pictogramme et mot court d'une case, par type (`event_type`) ou par tonalité. */
+/**
+ * Pictogramme, mot court et symbole gravé d'une case, par type (`event_type`) ou par tonalité.
+ * `icone` (emoji) sert à la console et au jeu classique ; `symbole` est la clé de médiathèque
+ * de la pierre gravée de la table de jeu (lot ecrans-9 ; `glSymbolesGraves.jsx` en donne le
+ * glyphe de repli). `img('GL_symbole_depart')` retrouve la clé réelle `symbole_depart`.
+ */
 const CASES = Object.freeze({
-  start: Object.freeze({ icone: '🏁', mot: 'Départ' }),
-  question: Object.freeze({ icone: '❓', mot: 'Question' }),
-  event: Object.freeze({ icone: '✨', mot: 'Péripétie' }),
-  souffle: Object.freeze({ icone: '🌫️', mot: 'Souffle' }),
-  trame: Object.freeze({ icone: '🧵', mot: 'Trame' }),
-  challenge: Object.freeze({ icone: '🎯', mot: 'Défi' }),
-  shortcut: Object.freeze({ icone: '↪️', mot: 'Raccourci' }),
-  frontier: Object.freeze({ icone: '🚩', mot: 'Frontière' }),
-  finish: Object.freeze({ icone: '⛺', mot: 'Camp' }),
-  story: Object.freeze({ icone: '📖', mot: 'Histoire' }),
-  narration: Object.freeze({ icone: '📖', mot: 'Récit' }),
+  start: Object.freeze({ icone: '🏁', mot: 'Départ', symbole: 'GL_symbole_depart' }),
+  question: Object.freeze({ icone: '❓', mot: 'Question', symbole: 'GL_symbole_question' }),
+  event: Object.freeze({ icone: '✨', mot: 'Péripétie', symbole: 'GL_symbole_peripetie' }),
+  souffle: Object.freeze({ icone: '🌫️', mot: 'Souffle', symbole: 'GL_symbole_souffle' }),
+  trame: Object.freeze({ icone: '🧵', mot: 'Trame', symbole: 'GL_symbole_trame' }),
+  challenge: Object.freeze({ icone: '🎯', mot: 'Défi', symbole: 'GL_symbole_defi' }),
+  shortcut: Object.freeze({ icone: '↪️', mot: 'Raccourci', symbole: 'GL_symbole_raccourci' }),
+  frontier: Object.freeze({ icone: '🚩', mot: 'Frontière', symbole: 'GL_symbole_frontiere' }),
+  finish: Object.freeze({ icone: '⛺', mot: 'Camp', symbole: 'GL_symbole_camp' }),
+  story: Object.freeze({ icone: '📖', mot: 'Histoire', symbole: 'GL_symbole_recit' }),
+  narration: Object.freeze({ icone: '📖', mot: 'Récit', symbole: 'GL_symbole_recit' }),
 });
-const CASE_PAR_DEFAUT = Object.freeze({ icone: '📍', mot: 'Étape' });
+const CASE_PAR_DEFAUT = Object.freeze({ icone: '📍', mot: 'Étape', symbole: 'GL_symbole_etape' });
+
+/** Les symboles gravés (clés de médiathèque), défaut compris, sans doublon. */
+export const SYMBOLES_DE_CASE = Object.freeze([
+  ...new Set([...Object.values(CASES).map((c) => c.symbole), CASE_PAR_DEFAUT.symbole]),
+]);
+
+/**
+ * La sorte d'une case : la tonalité (`trame`, `souffle`) prime sur le type, c'est elle qui dit
+ * ce que la case fait. Une sorte inconnue rend l'étape par défaut.
+ *
+ * @param {{ tonalite?: string|null, eventType?: string|null }} [c]
+ * @returns {{ icone: string, mot: string, symbole: string }}
+ */
+export function sorteDeCase({ tonalite = null, eventType = null } = {}) {
+  const sorte = CASES[String(tonalite || '')] || CASES[String(eventType || '')];
+  const { icone, mot, symbole } = sorte || CASE_PAR_DEFAUT;
+  return { icone, mot, symbole };
+}
 
 /** Longueur d'un libellé de case dans une pastille. */
 export const LIBELLE_DE_CASE_MAX = 18;
@@ -541,23 +564,23 @@ function couper(texte, max) {
 }
 
 /**
- * Les cases à venir, en pastilles : numéro humain, pictogramme, libellé court. La tonalité
- * (`trame`, `souffle`) prime sur le type : c'est elle qui dit ce que la case fait.
+ * Les cases à venir, en pastilles : numéro humain, pictogramme, symbole gravé, libellé court.
+ * La tonalité (`trame`, `souffle`) prime sur le type (`sorteDeCase`).
  *
  * @param {Array<{ index?: number, label?: string|null, eventType?: string, tonalite?: string|null }>}
  *   cases cases servies par `GET /tenir/tour` (`teams[].casesAVenir`)
- * @returns {Array<{ cle: string, numero: number|null, icone: string, libelle: string,
- *   complet: string }>}
+ * @returns {Array<{ cle: string, numero: number|null, icone: string, symbole: string,
+ *   libelle: string, complet: string }>}
  */
 export function casesEnPastilles(cases = []) {
   return (Array.isArray(cases) ? cases : []).map((c, i) => {
-    const sorte = CASES[String(c?.tonalite || '')] || CASES[String(c?.eventType || '')];
-    const { icone, mot } = sorte || CASE_PAR_DEFAUT;
+    const { icone, mot, symbole } = sorteDeCase({ tonalite: c?.tonalite, eventType: c?.eventType });
     const complet = String(c?.label || '').trim() || mot;
     return {
       cle: `${c?.index ?? `i${i}`}`,
       numero: numeroCase(c?.index),
       icone,
+      symbole,
       libelle: couper(complet, LIBELLE_DE_CASE_MAX),
       complet,
     };

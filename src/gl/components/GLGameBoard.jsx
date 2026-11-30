@@ -131,8 +131,16 @@ export function GLGameBoard({
   onFouille = null,
   /** `'standard'` (défaut) | `'tenir'` | `'projection'` : voir `GL_BOARD_PRESENTATIONS`. */
   presentation: presentationProp = 'standard',
+  /**
+   * Table de jeu (interrupteur `modules.table_de_jeu_enabled`, clé client `tableDeJeuEnabled`,
+   * posé par l'appelant pour un élève, une tablette ou la projection). Elle ne vaut qu'en
+   * « Tenir » (`tenirLayers` non nul) : symboles gravés, figurines, voile qui pâlit, fils dorés
+   * (lot ecrans-9). Faux : l'affichage d'avant.
+   */
+  tableDeJeu = false,
 }) {
   const presentation = resolveBoardPresentation(presentationProp);
+  const table = Boolean(tenirLayers) && tableDeJeu === true;
   // Scène épurée (écran d'équipe, projection) : le plateau seul, à la hauteur de son conteneur.
   const epure = presentation !== 'standard';
   // Au tableau, personne ne touche l'écran : ni pan, ni zoom, ni bouton.
@@ -577,6 +585,7 @@ export function GLGameBoard({
           selectedMarkerId={feuilletZoneEditMode ? plateauPlacement.selectedMarkerId : null}
           markerPathNumbers={markerPathNumbers}
           statique={figee}
+          graves={table && !feuilletZoneEditMode}
           onMarkerClick={
             feuilletZoneEditMode
               ? (marker) => plateauPlacement.selectMarker?.(marker.id)

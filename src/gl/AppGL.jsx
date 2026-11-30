@@ -1053,6 +1053,7 @@ export function AppGL() {
         fouilleMode={chasse.fouilleMode}
         onFouille={chasse.fouiller}
         presentation={presentation}
+        tableDeJeu={tableCompte.active}
       />
     );
     const ouvrirPiste = (piste) =>
