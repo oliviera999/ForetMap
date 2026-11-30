@@ -1,4 +1,9 @@
-import { MASCOT_MOVE_ACTOR_OPTIONS, readSelectSetting } from '../../utils/glSettingsForm.js';
+import {
+  MASCOT_MOVE_ACTOR_OPTIONS,
+  OISEAU_TEMOIN_SETTING,
+  readOiseauTemoinPackId,
+  readSelectSetting,
+} from '../../utils/glSettingsForm.js';
 
 /**
  * Bloc « Déplacement de la mascotte (mode classique) ».
@@ -29,6 +34,26 @@ export function GLMascotMoveSettings({ settings, savingKey, onSaveSetting }) {
       <p className="gl-hint">
         Détermine qui avance la mascotte sur le plateau : le MJ, ou chaque équipe une fois par tour.
       </p>
+      {/* Lot ecrans-10 : le pack de l'oiseau témoin. Champ non contrôlé, enregistré en sortie. */}
+      <label>
+        {OISEAU_TEMOIN_SETTING.label}
+        <input
+          key={readOiseauTemoinPackId(settings)}
+          type="text"
+          defaultValue={readOiseauTemoinPackId(settings)}
+          maxLength={120}
+          spellCheck={false}
+          disabled={savingKey === OISEAU_TEMOIN_SETTING.key}
+          data-testid="gl-reglage-oiseau-temoin"
+          onBlur={(event) => {
+            const valeur = event.target.value.trim();
+            if (valeur !== readOiseauTemoinPackId(settings)) {
+              onSaveSetting(OISEAU_TEMOIN_SETTING.key, valeur);
+            }
+          }}
+        />
+      </label>
+      <p className="gl-hint">{OISEAU_TEMOIN_SETTING.hint}</p>
     </div>
   );
 }

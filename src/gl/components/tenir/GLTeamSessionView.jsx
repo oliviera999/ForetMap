@@ -170,7 +170,7 @@ export function GLTeamSessionView({ auth, token, modules = null, onQuit, onEnded
   const piste = useGlTenirPiste();
 
   return (
-    <GLMascotCatalogProvider token={null}>
+    <GLMascotCatalogProvider token={null} temoinToken={token}>
       <div
         className={`gl-team-session${ecranPret ? ' gl-team-session--ecran' : ''}`}
         data-testid="gl-team-session"

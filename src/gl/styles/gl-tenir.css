@@ -2762,6 +2762,168 @@
   z-index: 4;
   background: var(--gl-lanterne-ombre);
 }
+/*
+ * 3. L'oiseau se pose et laisse une plume. La plume remplace la pastille : son pied au point
+ *    touché, 3,2 % de la largeur du plateau, un ruban à la couleur de l'équipe ; la posture
+ *    dit le verdict (la plume dessinée tourne autour de son pied, la plume peinte porte déjà
+ *    sa posture). Sous le voile, elle pâlit comme le fanion. L'oiseau vole 0,9 s, ailes
+ *    battantes, son ombre glissant sur la peinture ; avec le pack du témoin, il fait 4,2 %.
+ */
+.gl-plumes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.gl-plume {
+  position: absolute;
+  left: var(--gl-plume-x);
+  top: var(--gl-plume-y);
+  width: 3.2%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -100%) rotate(var(--gl-plume-angle, 0deg));
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 1px 1px var(--gl-ombre));
+}
+.gl-plume__svg,
+.gl-plume__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.gl-plume__image {
+  object-fit: contain;
+}
+.gl-plume__barbes {
+  fill: var(--gl-encre, var(--ink-strong));
+}
+.gl-plume__rachis,
+.gl-plume__encoches {
+  fill: none;
+  stroke: var(--gl-parchemin, var(--surface-plain));
+  stroke-linecap: round;
+}
+.gl-plume__rachis {
+  stroke-width: 0.7;
+}
+.gl-plume__encoches {
+  stroke-width: 0.4;
+  opacity: 0.7;
+}
+.gl-plume__pointe,
+.gl-plume--doree .gl-plume__barbes {
+  fill: var(--gl-plume-or);
+}
+.gl-plume__ruban,
+.gl-plume__noeud {
+  fill: var(--gl-team-color);
+  stroke: var(--gl-encre, var(--ink-strong));
+  stroke-width: 0.3;
+}
+.gl-plume--pale {
+  opacity: 0.6;
+}
+.gl-plume--pale .gl-plume__barbes {
+  fill: var(--ink-muted);
+}
+.gl-plume__eclat {
+  fill: none;
+  stroke: var(--gl-plume-or);
+  stroke-width: 0.8;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: gl-plume-eclat 0.9s ease-out 1;
+}
+@keyframes gl-plume-eclat {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+.gl-plume.is-sous-voile {
+  filter: grayscale(0.85) brightness(1.1);
+}
+.gl-plume.is-envol {
+  animation: gl-plume-envol 1s ease-in forwards;
+}
+@keyframes gl-plume-envol {
+  to {
+    opacity: 0;
+    translate: 0 -150%;
+  }
+}
+.gl-tenir-tiroir__plume-icone {
+  width: 1.4em;
+  height: 1.4em;
+  margin-right: 0.3em;
+  vertical-align: middle;
+  object-fit: contain;
+}
+.gl-kraa--table {
+  left: var(--gl-kraa-x);
+  top: var(--gl-kraa-y);
+}
+.gl-kraa--pack {
+  width: 4.2%;
+  height: auto;
+  aspect-ratio: 1;
+}
+.gl-kraa__sprite {
+  position: absolute;
+  inset: 0;
+}
+.gl-kraa__ombre {
+  position: absolute;
+  left: 50%;
+  bottom: -6%;
+  width: 60%;
+  height: 14%;
+  border-radius: 50%;
+  background: var(--gl-ombre);
+  opacity: 0.5;
+  transform: translateX(-50%);
+  transition:
+    transform 0.9s ease-in-out,
+    opacity 0.9s ease-in-out;
+}
+.gl-kraa.is-vol .gl-kraa__ombre {
+  opacity: 0.3;
+  transform: translateX(-50%) translateY(120%) scale(0.6);
+}
+.gl-kraa.is-vol .gl-kraa__svg {
+  translate: 0 -35%;
+}
+.gl-kraa.is-vol .gl-kraa__aile {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: gl-kraa-bat 0.2s ease-in-out infinite alternate;
+}
+@keyframes gl-kraa-bat {
+  to {
+    transform: scaleY(-0.6);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-plume__eclat,
+  .gl-kraa.is-vol .gl-kraa__aile {
+    animation: none;
+  }
+  .gl-plume.is-envol {
+    animation: none;
+    opacity: 0;
+  }
+  .gl-kraa--table,
+  .gl-kraa__ombre {
+    transition: none;
+  }
+}
+
 .gl-lanterne[data-halo='true'] {
   background: radial-gradient(
     circle var(--gl-lanterne-r, 4rem) at var(--gl-lanterne-x, 50%) var(--gl-lanterne-y, 50%),

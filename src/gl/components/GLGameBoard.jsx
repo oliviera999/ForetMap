@@ -650,6 +650,10 @@ export function GLGameBoard({
           carnet={tenirLayers.carnet}
           teams={teams}
           prefersReducedMotion={prefersReducedMotion}
+          table={table}
+          cheminRecouvert={
+            table && sortedPathMarkers ? sortedPathMarkers.slice(0, voilePosition + 1) : null
+          }
         />
       ) : null}
 
