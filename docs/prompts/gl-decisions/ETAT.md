@@ -40,8 +40,8 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | `contenu-4` | contenu | 1 | Carnet de Sélène et notes du copiste : les données | 3 | `contenu-3` | fumée | mig-copiste-carnet (ex N+6) | forte | fusionné (`cc05401`) |
 | `contenu-5` | contenu | 2 | Lexique du voyage, pages servies, vitrine, « +1 » du journal, traces de passage | 7 | `contenu-4`, `ecrans-4`, `ecrans-6` | fumée | mig-pages-servies (remplace N+5 : base neuve et « Mon sac ») | forte | fusionné (`fa07e2748`) |
 | `contenu-6` | contenu | 2 | Les marges du copiste | 5 | `contenu-5` | fumée | — | forte | fusionné (`e55525f9c`) |
-| `fin-1` | fin | 3 | Décisions consignées et règles v4 | 5 | tous les lots des vagues 1 et 2 | complet | — | moyenne | en cours |
-| `fin-2` | fin | 3 | Docs de référence, docs du prof, skills, vérifications complètes | 4 | `fin-1` | complet | — | forte, reprise prévue | à faire |
+| `fin-1` | fin | 3 | Décisions consignées et règles v4 | 5 | tous les lots des vagues 1 et 2 | complet | — | moyenne | fusionné |
+| `fin-2` | fin | 3 | Docs de référence, docs du prof, skills, vérifications complètes | 4 | `fin-1` | complet | — | forte, reprise prévue | en cours |
 
 Sessions de lot lancées : 24 sur 24. Reprises lancées : 5 sur 8.
 
@@ -51,7 +51,7 @@ Sessions de lot lancées : 24 sur 24. Reprises lancées : 5 sur 8.
 | --- | --- | --- | --- | --- | --- |
 | 1 | 13 / 13 (clôture `7a8fac5`, vérifications vertes) | #778 (fusionnée le 29/11 à 20 h 36) | `10bf1be` | 1.268.0 (`ad12764`) | 1.268.0 (déployée le 29/11 à 20 h 40, révision `ad12764`) |
 | 2 | 9 / 9 (clôture `8d4c10c` + reprise d'ecrans-10 `6f6fdb4`, banc vert) | #780 (fusionnée le 30/11 à 13 h 21) | `1b101af` | 1.269.0 (`c1d2d8a`) | 1.269.0 (déployée le 30/11 à 13 h 30, révision `c1d2d8a`) |
-| 3 | 0 / 2 | — | — | — | — |
+| 3 | 1 / 2 | — | — | — | — |
 
 ## Migrations (étiquette → fichier)
 
@@ -137,6 +137,7 @@ Pièges constatés : un arbre de travail n'a pas de `.env` (lancer par `node -r 
 | 30/11 13 h 40 | reprise ecrans-10 | `6f6fdb4` | tests mis à jour sans changer le comportement : `.gl-page-arrachee` passe à `var(--fm-z-tooltip)` (80) dans l'échelle des calques, `gl-tenir-tableau` attend le texte de la tablette, `gl-profile` ouvre le menu du compte ; `test:ui` 7 336/7 337 (`MusicPlayer` instable), 4 e2e 7/7 ; vague 2 prête pour `main` |
 | 30/11 13 h 55 | vague 2 sur `main` | `1b101af` | PR #780 fusionnée par l'API à 13 h 21 ; publication v1.269.0 (`c1d2d8a`) ; servie à 13 h 30 ; lecture 7 bis saine (399/399, 0 écart de catalogue, sauvegarde 11,9 h) ; ancienne valeur de `content.intro` gardée dans « Écritures en prod » |
 | 30/11 14 h 00 | 7 bis vague 2 | — | écrit en prod : `content.intro` (nouveau texte, ancien sauvegardé) et `gameplay.oiseau_temoin_pack_id` ; intro vérifiée par la route publique ; vague 3 ouverte : `fin-1` lancé |
+| 30/11 14 h 31 | fin-1 | `0cdb948` | banc complet vert (`ensemble-unifie` 10/10, `multi-appareils` 5/5, `all` 87 exécutions sur 27 scénarios, 0 arrêt, 0 5xx, 0 fuite) ; aucune migration ; règles v4, 104 décisions (81 + 3 livrées, `DEC-038` pour fin-2, 19 hors chantier ou prod) ; `npm test` 4 échecs connus ; e2e `gl-*` 83 verts ; hors chantier : e2e `visit-mascot` rouge sur base neuve (aucun compte admin ForêtMap après `db:init`, fichier inchangé par le chantier) ; correction du compteur : la fusion d'ecrans-11 l'avait passé à 23 sans lancement, fin-1 est la 23e session et fin-2 la 24e |
 
 ## Prod au lancement
 
@@ -218,6 +219,8 @@ Valeur de `content.intro` avant l'écriture de la vague 2 (lue le 30/11 à 13 h 
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
 ### À relire
+
+fin-1 : l'annexe A des règles v4 (§ 0 et § 18 d'avant, 16 lignes du 19 au 29/11) ; ⚠️ § 14 : le garde-fou 4 dit « ni temps d'attente » alors que la prod fait attendre une heure après une erreur de contrôle (`tenir_delai_fiche_secondes` = 3600, réponse d'Oliv du 29/11, voir « Décisions à revoir ») (rapport `rapports/fin-1.md`).
 
 ecrans-11 : écart à trancher : la projection se ferme à la fin de partie, donc le moment « camp » naît à l'arrivée de chaque équipe au camp (son à la première) ; sons et musique qui pâlit à écouter en classe dans chaque navigateur ; nouveau `gl-table-anim.css`, rang `moment` dans `glOverlayQueue` (rapport `rapports/ecrans-11.md`).
 
