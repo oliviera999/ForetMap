@@ -71,6 +71,18 @@ Options utiles : `--seances N`, `--plateaux 1,3`, `--mots-interdits souple|stric
   au plus), `TRAME-ORDRE` (cartes mélangées), `TRAME-VIERGE`. À relancer dès qu'on touche à
   `lib/glTrameDefis.js` ou à la Lumière.
 
+- **L'escalier du chapitre 1** : les scénarios de référence ne le montent pas
+  (`escalier: false`). Le scénario `escalier` (`base.js`) le monte, en vieillissant de 13 h la partie et sa
+  dernière montée avant chaque séance (une marche par jour). À relancer dès qu'on touche à
+  `glTenirEscalierCore.js`, à `lib/glEscalier.js` ou à ce que l'escalier ouvre.
+
+- **Question de case et sonde** : une bonne réponse donne une case de plus (trois sous le voile)
+  et une sonde, sans relance ; les robots jouent la sonde, et l'invariant `SONDES_DROIT` (jamais
+  plus de sondes jouées que gagnées) est rejoué à chaque geste. Les médianes de
+  `docs/GL_SIMULATION.md` § 5 datent d'avant cette règle : comparer aux mesures finales du
+  chantier « décisions » (rapport `docs/prompts/gl-decisions/rapports/fin-1.md`, section
+  « Banc »).
+
 ## Ce qui fait échouer
 
 Après **chaque geste** : `checkTenirInvariantsFromDb`, réponse 5xx, mot interdit dans une
