@@ -9,6 +9,21 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : les vraies mascottes des équipes sur la projection et la tablette d'équipe
+
+- **Le bug** : sur la projection et sur la tablette d'équipe, les mascottes des équipes
+  s'affichaient en vieil avatar SVG de repli (plateau, bandeau, pastilles, moments forts) : sans
+  compte, le catalogue des mascottes restait vide (`GET /api/gl/mascots` exige un compte), seul
+  le pack de l'oiseau témoin était lu.
+- **Nouvelle route** `GET /api/gl/mascots/affichage` (compte, session d'équipe ou jeton de
+  projection) : `{ mascots, temoin }`, les packs publiés sans celui du témoin, et le témoin à
+  part ; aucune donnée d'élève, aucune assignation. `GET /api/gl/mascots/temoin` reste servie.
+- **`GLMascotCatalogProvider`** la lit (un seul appel) quand il n'a qu'un `temoinToken`, et expose
+  `loaded` : tant que le premier chargement n'est pas fini, plateau et pastilles montrent un
+  emplacement vide de même taille, plus de « flash » de l'ancien dessin. Sur la projection, le
+  provider enveloppe désormais toute la vue (pastilles et moments forts compris), plus seulement
+  le plateau.
+
 ### Modifié — G&L : documentation de référence réécrite au présent, deux documents pour le prof
 
 - **Deux documents pour le prof**, en tête de la liste « Contenus → Doc de référence » :
