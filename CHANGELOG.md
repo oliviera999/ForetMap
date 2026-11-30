@@ -9,6 +9,17 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Documentation — G&L : seconde passe d'audit des bugs (30/11/2026)
+
+- `docs/AUDIT_BUGS_GL_2026-11-30.md` : six relectures en lecture seule du code G&L modifié depuis
+  le 19/11 (chantier « décisions ») et des zones non relues alors. 47 nouveaux constats, dont 7
+  importants vérifiés : soldes des élèves diffusés par l'évènement `vitality_change`, question de
+  case jouée sans arrivée de jet, double appui sur « Équipe suivante », réseau de la Trame
+  désactivé par une ligne écartée, métadonnées photo et Wikipédia des QCM effacées à
+  l'enregistrement, classe d'import de joueurs choisie par son nom, offre du Marché effacée.
+  État des 39 constats restés ouverts le 19/11 (37 présents). Lots et décisions proposés ;
+  indexé dans `docs/audits/README.md`. Aucun code modifié.
+
 ### Modifié — G&L : documentation de référence réécrite au présent, deux documents pour le prof
 
 - **Deux documents pour le prof**, en tête de la liste « Contenus → Doc de référence » :
