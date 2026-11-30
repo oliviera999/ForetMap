@@ -281,6 +281,78 @@
     0 1px 2px var(--gl-ombre);
 }
 
+/*
+ * ── La typographie (étape 4) ──
+ * Cinzel (`--gl-font-heading` de la marque) seulement pour les titres de monde : le titre du
+ * chapitre, la carte « Au camp », et `.gl-titre-monde` (cartouche, moments forts des lots
+ * suivants). Caudex (`--gl-font-body`) partout ailleurs ; les petits titres en Caudex gras. Les
+ * réglages de marque ne changent pas.
+ *
+ * Tailles : corps de 16 px au compte d'un élève, 17 px sur la tablette d'équipe et la carte du
+ * moment (22 px en projection : lot ecrans-8) ; les petits textes (aides, pastilles, plaques,
+ * petits boutons) jamais sous 15 px au compte, 17 px sur la tablette. Les jetons `--text-*` de
+ * la plateforme ne se redéclarent pas (`tests-ui/utils/breakpoints.test.js`) : la table pose
+ * ses planchers (`--gl-table-corps`, `--gl-table-petit`) en `max()`. Boutons : 48 px de haut au
+ * moins. `tests-ui/gl/gl-table-typographie.test.jsx` le vérifie sur cette feuille.
+ */
+.gl-table {
+  --gl-table-corps: 16px;
+  --gl-table-petit: 15px;
+  font-family: var(--gl-font-body, var(--font-sans));
+  font-size: var(--gl-table-corps);
+}
+.gl-tenir-ecran.gl-table {
+  --gl-table-corps: 17px;
+  --gl-table-petit: 17px;
+}
+.gl-table
+  :is(
+    small,
+    .gl-hint,
+    .gl-btn--sm,
+    .gl-board-action,
+    .gl-tenir-bourse,
+    .gl-tenir-case,
+    .gl-tenir-moment__role,
+    .gl-vitality-badge
+  ) {
+  font-size: max(var(--gl-table-petit), var(--text-sm));
+}
+.gl-tenir-ecran.gl-table
+  :is(
+    .gl-tenir-moment__lignes li,
+    .gl-tenir-moment__gros-detail,
+    .gl-tenir-moment__carte,
+    .gl-tenir-tiroir__corps,
+    .gl-olu-bulle,
+    .gl-tenir-bandeau__phase
+  ) {
+  font-size: max(var(--gl-table-corps), var(--text-base));
+}
+.gl-table :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--gl-font-body, var(--font-sans));
+  font-weight: var(--fw-bold);
+}
+.gl-table :is(.gl-game-board-head h2, .gl-ce-qui-change h4, .gl-titre-monde) {
+  font-family: var(--gl-font-heading, serif);
+}
+.gl-table .gl-btn,
+.gl-table .gl-btn--sm,
+.gl-table .gl-board-action {
+  min-height: 48px;
+}
+.gl-table .gl-board-action--icon-only {
+  min-width: 48px;
+}
+/* Les boutons posés sur le plateau restent lisibles sur le bois : une plaque claire, filet de
+   laiton. */
+.gl-table .gl-board-action--display,
+.gl-table .gl-board-action--tool {
+  border-color: var(--gl-laiton-bord);
+  background: var(--gl-parchemin);
+  color: var(--gl-encre);
+}
+
 /* Une seule couche de matière sur un petit écran : bois uni, cadres minces. */
 @media (max-width: 640px) {
   .gl-tenir-ecran.gl-table {
