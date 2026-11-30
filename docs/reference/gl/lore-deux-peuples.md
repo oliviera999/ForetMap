@@ -2,9 +2,9 @@
 
 > **Public : MJ et admins.** Corpus rédigé, prêt à coller dans les contenus du jeu
 > (pages du monde G&L, feuillets du Carnet de Sélène, questions du QCM lore).
-> Décision G1 du [registre](../INCOHERENCES.md) : donner enfin au titre du jeu son
-> ancrage narratif, en s'appuyant sur ce qui existe déjà — les mascottes typées
-> gnome/licorne et les effets de plateau différenciés selon le peuple.
+> Il donne au titre du jeu son ancrage narratif, en s'appuyant sur ce qui existe dans
+> le jeu : les mascottes typées gnome / licorne, et les deux rôles des peuples (les
+> Gnomes réparent, les Licornes révèlent ; une page ne tient qu'à deux).
 > Retour au sommaire : [../README.md](../README.md)
 
 ## 1. Le socle, en bref (pour le MJ)
@@ -19,7 +19,7 @@ licorne. Personne ne traverse « tel quel ».
   qu'on relie et ce qu'on raconte. Elles tiennent les noms **par le haut** — par
   l'histoire.
 
-Quand le Souffle mange un nom, il sépare la chose de son histoire. Pour réécrire une
+Quand un nom s'efface sous le Souffle, la chose se sépare de son histoire. Pour réécrire une
 ligne du carnet, il faut **les deux regards** : ce qu'un gnome retrouve, une licorne
 doit le raconter ; ce qu'une licorne se rappelle, un gnome doit le vérifier. C'est le
 **pacte du seuil**.
@@ -54,7 +54,7 @@ peuple »_.
 > réveillent **licornes** : hautes, vives, la crinière pleine de vent. Elles
 > entendent les histoires que les territoires se racontent, et s'en souviennent.
 >
-> Le Souffle, lui, mange les noms. Quand un nom disparaît, la chose et son histoire
+> Sous le Souffle, les noms pâlissent. Quand un nom disparaît, la chose et son histoire
 > se séparent : le gnome retrouve la chose, la licorne retrouve l'histoire. **Aucun
 > des deux ne peut réécrire une page seul.** C'est le pacte du seuil : deux peuples,
 > deux regards, un seul carnet.
@@ -105,7 +105,7 @@ peuple »_.
 ## 4. Pistes de questions (QCM lore)
 
 - Pourquoi personne ne traverse le miroir « tel quel » ? _(→ le seuil donne une forme)_
-- Que retrouve un gnome quand le Souffle a mangé un nom ? _(→ la chose ; la licorne
+- Que retrouve un gnome quand un nom s'est effacé ? _(→ la chose ; la licorne
   retrouve l'histoire)_
 - Pourquoi une équipe peut-elle changer de compagnon entre deux chapitres ?
   _(→ le seuil donne la forme dont le prochain territoire a besoin)_
@@ -115,33 +115,45 @@ peuple »_.
 
 ## 5. Intégration dans le jeu (mode d'emploi MJ/admin)
 
-> ✅ **Pré-intégré** : la page « Pourquoi Gnomes & Licornes ? » (Contenus → Pages,
-> page `deux-peuples`) et les 4 feuillets (codes `GL2P-01` à `GL2P-04`, statut actif)
-> sont désormais créés automatiquement à l'installation — sans jamais écraser un
+> ✅ **Pré-intégré** : la page « Pourquoi Gnomes & Licornes ? » (Contenus → Pages) et
+> les 4 feuillets du § 3 (actifs) sont créés à l'installation, sans jamais écraser un
 > contenu existant. Il reste au MJ à les mettre en scène (épingler la page, répartir
 > les feuillets sur les chapitres, créer les questions du §4).
 
-1. **Page du monde** : la page `deux-peuples` existe dans Contenus → Pages — la
+1. **Page du monde** : la page « Pourquoi Gnomes & Licornes ? » existe dans Contenus → Pages — la
    relire, l'épingler ou en copier le contenu en tête des Règles du jeu.
 2. **Feuillets** : les 4 feuillets du §3 existent dans Contenus → Carnet Sélène
-   (suggestion : « Le pacte du seuil » découvrable dès le prologue, les trois autres
+   (suggestion : « Le pacte du seuil » découvrable dès le premier monde, les trois autres
    répartis sur les premiers chapitres).
 3. **QCM lore** : décliner le §4 en questions dans Contenus → QCM lore (elles peuvent
    servir de déclencheurs de découverte des feuillets).
-4. **À la table** : quand un repère avantage un peuple et pénalise l'autre, le MJ
-   dispose de la phrase-clé — _« ce lieu est écrit pour l'autre peuple »_ — et peut
-   annoncer les changements de mascotte entre chapitres comme un passage de seuil.
+4. **À la table** : quand une zone pâlie attend les Gnomes, ou qu'une page trouvée
+   attend un lecteur de l'autre peuple, le MJ dispose de la phrase-clé — _« ce lieu
+   est écrit pour l'autre peuple »_ — et peut annoncer le changement de peuple entre
+   deux chapitres comme un passage de seuil.
 
 > ⚠️ **Cohérence** — Ce socle n'invente aucune règle : il donne un sens aux mécaniques
-> déjà en place (mascottes gnome/licorne des équipes, effets de repères différenciés
-> par peuple, chapitres-biomes séparés par des frontières). Si une future évolution du
+> du jeu (mascottes gnome / licorne des équipes, Gnomes qui réparent et Licornes qui
+> révèlent, page tenue par l'autre peuple, changement de peuple entre les chapitres,
+> mondes séparés par des frontières). Si une future évolution du
 > plateau contredit le récit (ou l'inverse), mettre à jour ce document dans le même
 > lot.
 
-## 6. Tenir à deux (mouture « Tenir à deux »)
+## 6. Tenir à deux
 
-Dans cette mouture, les deux peuples ne se complètent plus seulement par leurs regards : une page
-retrouvée par un peuple n'est **tenue** — à l'abri de l'effacement — que lorsque l'autre peuple l'a
-lue et comprise. Le voile n'est pas quelqu'un : c'est ce qui recouvre ce qu'on n'a pas partagé. Le
+En jeu, les deux peuples ne se complètent pas seulement par leurs regards : une page retrouvée par
+un peuple n'est **tenue** — à l'abri de l'effacement — que lorsque l'autre peuple l'a lue et
+comprise. Le voile n'est pas quelqu'un : c'est ce qui recouvre ce qu'on n'a pas partagé. Le
 chapardeur, l'oiseau, la caravane et le Passeur se rencontrent sans qu'on dévoile ce qui attend au
 bout du voyage : la doc du prof s'arrête là où les élèves découvrent.
+
+Les mots de l'écran suivent le récit. La fin d'un chapitre se dit **le camp**. L'espace personnel
+de l'élève s'appelle **« Mon sac »** : « le seuil » reste un mot du récit (« j'ai traversé le
+seuil »), pas le nom d'un écran. La classe entière est **la caravane**, jamais une équipe ; le
+plateau se dit « le monde », « le chemin » ou « le paysage ». Les rôles s'écrivent en formes
+doubles (« l'Éclaireuse ou l'Éclaireur »), sans point médian.
+
+## Pour aller plus loin
+
+[Présentation](presentation.md) · [Chapitres et progression](chapitres-et-progression.md) ·
+[Guide du MJ](guide-du-mj.md) · [Sommaire](../README.md)
