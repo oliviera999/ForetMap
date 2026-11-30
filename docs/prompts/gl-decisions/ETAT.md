@@ -43,7 +43,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | `fin-1` | fin | 3 | Décisions consignées et règles v4 | 5 | tous les lots des vagues 1 et 2 | complet | — | moyenne | à faire |
 | `fin-2` | fin | 3 | Docs de référence, docs du prof, skills, vérifications complètes | 4 | `fin-1` | complet | — | forte, reprise prévue | à faire |
 
-Sessions de lot lancées : 23 sur 24. Reprises lancées : 4 sur 8.
+Sessions de lot lancées : 23 sur 24. Reprises lancées : 5 sur 8.
 
 ## Vagues
 
@@ -133,6 +133,7 @@ Pièges constatés : un arbre de travail n'a pas de `.env` (lancer par `node -r 
 | 30/11 11 h 15 | vérificateur 10 | `14b4d2d` | vert : `npm test` 5 échecs connus (remote-media ×4, tasks-importance) ; les 3 échecs signalés par ecrans-9 (`gl-page-temoin-rang`, `mcp-domain-tasks`, `student-referents-visibility`) passent sur base propre → propres à l'environnement du lot ; `test:ui` 7 219 verts, `test:content` vert, build vert (miroirs CJS à jour) ; banc ensemble-unifie 10/10, multi-appareils 5/5, 0 5xx, 0 fuite ; bundle JS 509,9/510, CSS 356,8/360 |
 | 30/11 11 h 31 | ecrans-10 | `c5f6923` | banc fumée vert (10/10, 5/5, 0 5xx, 0 fuite) ; aucune migration ; pack du témoin séparé (route `GET /api/gl/mascots/temoin`), réglage neuf `gameplay.oiseau_temoin_pack_id` → « À poser en prod » (identifiant vérifié en prod) ; `npm test` : échecs hors G&L de base partagée (`tasks-group-visibility` en plus, repasse seul) |
 | 30/11 12 h 33 | ecrans-11 | `bfc8617` | banc fumée vert (10/10, 5/5, 0 5xx, 0 fuite) ; aucune migration ; CSS 358/360 Ko ; `test:ui` : `zLayers` rouge (z-index 40 de `gl-tenir.css`, rouge avant le lot selon lui) → à voir à la clôture ; vague 2 complète : clôture lancée |
+| 30/11 13 h 25 | clôture vague 2 | `8d4c10c` | main déjà incluse ; 399 sans renumérotation, empreinte à jour ; 9 fragments reportés au CHANGELOG ; vert : lint, format, `test:content`, build, `check:runtime`, `check:bundle` (JS 509,9/510, CSS 358/360) ; `npm test` 4 échecs `remote-media` (environnement) ; banc 0 échec, 0 5xx, attendus manqués connus seulement ; rouges tenus : `zLayers` (`7d55bf4`, ecrans-10.4), e2e `gl-tenir-tableau:497` (texte changé par ecrans-10.1), e2e `gl-profile` (bouton derrière le nom, ecrans-7.5) → tests en retard sur des changements voulus : reprise d'ecrans-10 pour les mettre à jour avant `main` |
 
 ## Prod au lancement
 
@@ -162,7 +163,7 @@ Lu le 29/11 à 11 h 45 (Casablanca), connecteur `foretmap`, lecture seule.
 | 29/11 16 h 20 | (pas une erreur) `contenu-3` : en mode « Tenir », le délai après une erreur de contrôle vient de `gameplay.tenir_delai_fiche_secondes` (prod : 0), donc l'heure de `DEC-032` ne s'applique pas | poser 3600 en prod à la vague 1 · laisser 0 (l'écran dit « tout de suite ») | poser 3600 (c'est l'intention de `DEC-032`) | **poser 3600** (Oliv, 29/11 20 h 30) |
 | 29/11 17 h 05 | (pas une erreur) `contenu-4` : le bloc `-- message-boite` en fin de `395` (accent, « Je m'appelle Sélène. », incipit) — « rien à faire » de la fiche : n'y pas toucher, ou seulement l'accent ? | garder le bloc · le retirer avant la fusion de la vague | garder | **garder** (Oliv, 29/11 20 h 30) |
 | 29/11 18 h 20 | (pas une erreur) `moteur-4` : équilibre après la décision 17 — un chapitre dure deux tiers à trois quarts de séance de plus (7 chapitres sur 120 clos au plafond de six séances du banc), carnet complet à 80 % en classe moyenne au plateau 2, bonus sous le voile sur 5 % des bonnes réponses | garder tel quel · régler les fouilles ou la longueur dans un lot à part | garder tel quel pour la vague 1, à juger sur une classe réelle | **garder, juger en classe** (Oliv, 29/11 20 h 30) |
-| 30/11 07 h 08 | (pas une erreur) `contenu-6` : `content.intro` existe en prod avec le texte d'avant (« Selene » sans accent, « celui qui recopie »), donc le nouveau texte (`data/gl/intro.default.json` = `sources/content-intro.json`) n'apparaît pas ; le rapport le range en « à faire par Oliv », pas en « à poser en prod » | le poser par le connecteur en 7 bis de la vague 2 (avant : sauvegarde de la valeur actuelle dans `ETAT.md`) · le laisser à Oliv (panneau « Intro » de l'admin) | le poser en 7 bis, puis « Revoir l'intro » par Oliv | à poser à la clôture de la vague 2 |
+| 30/11 07 h 08 | (pas une erreur) `contenu-6` : `content.intro` existe en prod avec le texte d'avant (« Selene » sans accent, « celui qui recopie »), donc le nouveau texte (`data/gl/intro.default.json` = `sources/content-intro.json`) n'apparaît pas ; le rapport le range en « à faire par Oliv », pas en « à poser en prod » | le poser par le connecteur en 7 bis de la vague 2 (avant : sauvegarde de la valeur actuelle dans `ETAT.md`) · le laisser à Oliv (panneau « Intro » de l'admin) | le poser en 7 bis, puis « Revoir l'intro » par Oliv | réponse d'Oliv (30/11 ~12 h 40) : « Je la pose » → en 7 bis de la vague 2 |
 
 ## Décisions d'Oliv à revoir peut-être
 
@@ -173,6 +174,8 @@ Lu le 29/11 à 11 h 45 (Casablanca), connecteur `foretmap`, lecture seule.
 | 29/11 | Délai après une erreur de contrôle en « Tenir » (`gameplay.tenir_delai_fiche_secondes`, `DEC-032`) | 3600 s, posé en prod à la vague 1 | 0 (« tout de suite ») | l'heure d'attente gêne en classe ; revenir en arrière = un réglage, sans code |
 | 29/11 | Bloc `-- message-boite` en fin de `395_gl_copiste_carnet.sql` | gardé tel quel | le retirer | le texte de la boîte ne convient pas ; le changer = une migration de correction |
 | 29/11 | Équilibre après la décision 17 (chapitre plus long de 2/3 à 3/4 de séance, 7 chapitres sur 120 au plafond de six séances du banc ; carnet complet 80 % en classe moyenne au plateau 2 ; bonus sous le voile sur 5 % des bonnes réponses) | rien réglé, juger sur une classe réelle | un lot de réglage hors chantier (fouilles, longueur) | une séance réelle trop longue ou un carnet trop vite complet ; mesures dans le journal des fusions (`moteur-4`) |
+| 30/11 | Texte de l'intro (`content.intro`, contenu-6) | nouveau texte posé par l'orchestratrice en 7 bis de la vague 2, ancienne valeur gardée dans `ETAT.md` | laisser l'ancien texte ou le poser soi-même | relecture par « Revoir l'intro » ; retour arrière = remettre l'ancienne valeur |
+| 30/11 | Moment « camp » (ecrans-11) | naît à l'arrivée de chaque équipe au camp, son à la première (la projection se ferme à la fin de partie) | un moment unique en fin de partie | le moment paraît répété ou mal placé en classe |
 
 ## À poser en prod (depuis les rapports de lot)
 
