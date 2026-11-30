@@ -121,6 +121,7 @@ export function GLPageArrachee({
     />
   ) : null;
   if (!vol || typeof document === 'undefined') return ancre;
+  // Hors de `.gl-table` (portail) : la couleur du parchemin et de l'encre suit la feuille.
   const masque = `gl-page-dechiree-${String(vol.cle).replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const feuille = (
     <div
@@ -136,7 +137,6 @@ export function GLPageArrachee({
         '--gl-page-dx': `${vol.dx}px`,
         '--gl-page-dy': `${vol.dy}px`,
         '--gl-page-l': `${vol.largeur}px`,
-        // Hors de `.gl-table` (portail) : la couleur du parchemin et de l'encre suit la feuille.
         '--gl-page-papier': GL_TABLE_COULEURS.parchemin,
         '--gl-page-encre': GL_TABLE_COULEURS.encreDouce,
       }}
