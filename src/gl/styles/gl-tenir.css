@@ -2941,6 +2941,28 @@
   }
 }
 
+/*
+ * 5. La loupe de précision : en fouille, sur écran tactile, un doigt posé 450 ms grossit le
+ *    paysage × 2 sous lui (transformation locale du calque de l'image, origine posée par le
+ *    crochet `useGlLoupeDePrecision`). Le long appui n'ouvre ni menu ni sélection.
+ */
+.gl-board--table .gl-board-fit-layer {
+  transition: transform 0.15s ease-out;
+}
+.gl-board--table.is-loupe .gl-board-fit-layer {
+  transform: scale(2);
+  transform-origin: var(--gl-loupe-ox, 50%) var(--gl-loupe-oy, 50%);
+}
+.gl-board--table {
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-board--table .gl-board-fit-layer {
+    transition: none;
+  }
+}
+
 .gl-tenir-tiroir__plume-icone {
   width: 1.4em;
   height: 1.4em;

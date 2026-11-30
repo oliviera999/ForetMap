@@ -12,7 +12,7 @@ import { GLMarkerEffectPopover } from './GLMarkerEffectPopover.jsx';
 import { GLPctMapCanvas } from './GLPctMapCanvas.jsx';
 import { MapFullscreenShell } from '../../shared/components/MapFullscreenShell.jsx';
 import { useMapFullscreen } from '../../shared/hooks/useMapFullscreen.js';
-import { useGlPctMapGestures } from '../hooks/useGlPctMapGestures.js';
+import { useGlLoupeDePrecision, useGlPctMapGestures } from '../hooks/useGlPctMapGestures.js';
 import { GLBoardFocusFx } from './GLBoardFocusFx.jsx';
 import { PlaceFocusStatusLive } from '../../shared/pct-map/PlaceFocusStatusLive.jsx';
 import { useGLBoardMascotMotion } from '../hooks/useGLBoardMascotMotion.js';
@@ -768,6 +768,12 @@ export function GLGameBoard({
     if (table && !figee) setLanternePosee({ x, y, cle: Date.now() });
     onFouille({ x: x / 100, y: y / 100 });
   };
+  // Table de jeu (lot ecrans-10) : la loupe de précision, appui long en mode fouille.
+  useGlLoupeDePrecision({
+    enabled: table && !figee && Boolean(fouilleMode) && Boolean(onFouille),
+    containerRef: mapGestures?.containerRef,
+    onFouille: envoyerFouille,
+  });
 
   const boardMapCanvas = (
     <GLPctMapCanvas
