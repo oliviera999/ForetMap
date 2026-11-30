@@ -711,8 +711,9 @@ qu'elle a à faire maintenant) et **Olu**. Sur une tablette, tout tient à l'éc
   rôle qu'il appelle (« GESTIONNAIRE »). Les autres gestes possibles sont de petits boutons
   dessous, trois au plus. **Un geste fermé n'est plus grisé : il n'est pas là.** Les rôles
   restent un conseil : n'importe qui peut toucher le bouton.
-- **Fouiller** : la carte dit « Touchez la carte · 2 fouilles », le plateau prend un bord doré,
-  et « Arrêter de fouiller » en sort. Après la fouille, la carte donne le retour (« Froid : la
+- **Fouiller** : la carte dit « Éclaireuse ou Éclaireur, à toi », puis « Touchez le paysage là
+  où l'indice vous mène. · 2 fouilles » (« Touchez la carte · 2 fouilles » si la table de jeu est
+  coupée), le plateau prend un bord doré, et « Arrêter de fouiller » en sort. Après la fouille, la carte donne le retour (« Froid : la
   page dort plus loin. », « Pas encore… » et où lire la réponse) ; l'équipe touche
   **« Continuer »** pour revenir à ses gestes.
 - **Le tiroir « L'équipe »** s'ouvre par le bouton du bandeau, par-dessus le plateau, et se

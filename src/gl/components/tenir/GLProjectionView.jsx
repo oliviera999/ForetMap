@@ -18,6 +18,8 @@ import { MusicPlayer } from '../MusicPlayer.jsx';
 import { resolvePlateauMusicBiomeSlug } from '../../utils/glPlateauMusicProgress.js';
 import { GL_ICONE_VOILE, tableDeJeuActive, useGlTableDeJeu } from '../../utils/glTableDeJeu.js';
 import { GLIconePeinte } from '../GLIconePeinte.jsx';
+import { GLMascotCatalogProvider } from '../../context/GLMascotCatalogContext.jsx';
+import { useGlOverlay } from '../../utils/glOverlayQueue.js';
 
 /** États d'une page du carnet → libellé affiché (jamais l'état brut). */
 export const PAGE_ETAT_LABELS = Object.freeze({
@@ -311,6 +313,9 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
   // équipe joue à la fois : sa question se lit avec la classe, par-dessus le plateau flouté.
   const questionsPosees = questionsPoseesEnProjection({ round, events: state?.events });
   const questionOuverte = questionsPosees.length > 0;
+  // La question tient sa place dans la file des surcouches (lot ecrans-10) : la page arrachée
+  // ne vole jamais par-dessus.
+  useGlOverlay('question', questionOuverte);
   const questionMontree =
     questionOuverte && tour?.surface === 'tableau'
       ? questionsPosees.find(
@@ -458,30 +463,34 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
             aria-hidden={questionOuverte ? 'true' : undefined}
           >
             {state?.game && markers.length ? (
-              <GLGameBoard
-                presentation="projection"
-                chapter={state.game}
-                markers={markers}
-                teams={teams}
-                gameId={state.game.id}
-                watchTeamId={null}
-                onMarkerClick={NOOP}
-                onBoardClick={NOOP}
-                onPlayerActionRequest={NOOP}
-                onSelectTeam={NOOP}
-                canMoveMascot={false}
-                canRequestAction={false}
-                markerArrivalEnabled={false}
-                boardMovement={boardMovement}
-                selectedTeamId={null}
-                currentTeamId={round?.equipeActiveId ?? null}
-                canSpellCast={false}
-                canRollDice={false}
-                showPlateauMarkers
-                showPlateauZones={false}
-                tenirLayers={tenirLayers}
-                tableDeJeu={table.active}
-              />
+              // L'oiseau témoin s'anime aussi au tableau (lot ecrans-10) : la projection ne lit
+              // pas le catalogue de choix, seulement le pack du témoin.
+              <GLMascotCatalogProvider token={null} temoinToken={token}>
+                <GLGameBoard
+                  presentation="projection"
+                  chapter={state.game}
+                  markers={markers}
+                  teams={teams}
+                  gameId={state.game.id}
+                  watchTeamId={null}
+                  onMarkerClick={NOOP}
+                  onBoardClick={NOOP}
+                  onPlayerActionRequest={NOOP}
+                  onSelectTeam={NOOP}
+                  canMoveMascot={false}
+                  canRequestAction={false}
+                  markerArrivalEnabled={false}
+                  boardMovement={boardMovement}
+                  selectedTeamId={null}
+                  currentTeamId={round?.equipeActiveId ?? null}
+                  canSpellCast={false}
+                  canRollDice={false}
+                  showPlateauMarkers
+                  showPlateauZones={false}
+                  tenirLayers={tenirLayers}
+                  tableDeJeu={table.active}
+                />
+              </GLMascotCatalogProvider>
             ) : null}
           </section>
           {questionMontree ? (
@@ -678,7 +687,12 @@ function ProjectionLumiere({ total, palier }) {
  */
 function ProjectionCarnet({ carnet }) {
   return (
-    <section className="gl-projection__chasse" data-testid="gl-projection-carnet">
+    <section
+      className="gl-projection__chasse"
+      data-testid="gl-projection-carnet"
+      // Cible de la page arrachée (lot ecrans-10) : la feuille trouvée vole jusqu'au carnet.
+      data-gl-cible-page="carnet"
+    >
       <h2>
         Carnet de la caravane · {carnet.tenues}/{carnet.total} pages tenues
       </h2>

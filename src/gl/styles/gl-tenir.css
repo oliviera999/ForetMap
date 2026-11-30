@@ -2717,3 +2717,323 @@
     animation: none;
   }
 }
+
+/*
+ * Lot ecrans-10 — la fouille et l'oiseau (table de jeu, interrupteur `modules.table_de_jeu_enabled`).
+ *
+ * 1. Le reflet doré : une fois par fouille armée, il traverse la peinture en 0,8 s.
+ */
+.gl-reflet-dore {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 5;
+}
+.gl-reflet-dore::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, var(--gl-reflet) 50%, transparent 65%);
+  transform: translateX(-100%);
+  animation: gl-reflet-dore 0.8s ease-out both;
+}
+@keyframes gl-reflet-dore {
+  to {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-reflet-dore {
+    display: none;
+  }
+}
+
+/*
+ * 2. La lanterne : fouille ou sonde armée, le paysage s'assombrit un peu, sauf un halo chaud
+ *    (rayon 9 % de la largeur du plateau, bord doux) qui suit le pointeur ou le doigt. Les
+ *    teintes viennent du composant (`--gl-lanterne-ombre`, `--gl-lanterne-halo`). Le calque ne
+ *    prend aucun toucher. Jamais au tableau (le plateau ne la monte pas en projection).
+ */
+.gl-lanterne {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  background: var(--gl-lanterne-ombre);
+}
+/*
+ * 3. L'oiseau se pose et laisse une plume. La plume remplace la pastille : son pied au point
+ *    touché, 3,2 % de la largeur du plateau, un ruban à la couleur de l'équipe ; la posture
+ *    dit le verdict (la plume dessinée tourne autour de son pied, la plume peinte porte déjà
+ *    sa posture). Sous le voile, elle pâlit comme le fanion. L'oiseau vole 0,9 s, ailes
+ *    battantes, son ombre glissant sur la peinture ; avec le pack du témoin, il fait 4,2 %.
+ */
+.gl-plumes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.gl-plume {
+  position: absolute;
+  left: var(--gl-plume-x);
+  top: var(--gl-plume-y);
+  width: 3.2%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -100%) rotate(var(--gl-plume-angle, 0deg));
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 1px 1px var(--gl-ombre));
+}
+.gl-plume__svg,
+.gl-plume__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.gl-plume__image {
+  object-fit: contain;
+}
+.gl-plume__barbes {
+  fill: var(--gl-encre, var(--ink-strong));
+}
+.gl-plume__rachis,
+.gl-plume__encoches {
+  fill: none;
+  stroke: var(--gl-parchemin, var(--surface-plain));
+  stroke-linecap: round;
+}
+.gl-plume__rachis {
+  stroke-width: 0.7;
+}
+.gl-plume__encoches {
+  stroke-width: 0.4;
+  opacity: 0.7;
+}
+.gl-plume__pointe,
+.gl-plume--doree .gl-plume__barbes {
+  fill: var(--gl-plume-or);
+}
+.gl-plume__ruban,
+.gl-plume__noeud {
+  fill: var(--gl-team-color);
+  stroke: var(--gl-encre, var(--ink-strong));
+  stroke-width: 0.3;
+}
+.gl-plume--pale {
+  opacity: 0.6;
+}
+.gl-plume--pale .gl-plume__barbes {
+  fill: var(--ink-muted);
+}
+.gl-plume__eclat {
+  fill: none;
+  stroke: var(--gl-plume-or);
+  stroke-width: 0.8;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: gl-plume-eclat 0.9s ease-out 1;
+}
+@keyframes gl-plume-eclat {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+.gl-plume.is-sous-voile {
+  filter: grayscale(0.85) brightness(1.1);
+}
+.gl-plume.is-envol {
+  animation: gl-plume-envol 1s ease-in forwards;
+}
+@keyframes gl-plume-envol {
+  to {
+    opacity: 0;
+    translate: 0 -150%;
+  }
+}
+/*
+ * 4. La page s'arrache du paysage : une feuille au bord déchiré sort du centre de la zone et
+ *    vole en arc jusqu'au carnet (bouton du tiroir sur la tablette, colonne du carnet au
+ *    tableau), 1,6 s ; échelle 0,2 → 1, rotation −8° → 6°. Mouvement réduit : la feuille
+ *    paraît à l'arrivée et s'estompe. La feuille vit dans un portail (position fixe).
+ */
+.gl-page-arrachee__ancre {
+  position: absolute;
+  left: var(--gl-page-x);
+  top: var(--gl-page-y);
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.gl-page-arrachee {
+  position: fixed;
+  left: var(--gl-page-x0);
+  top: var(--gl-page-y0);
+  z-index: 40;
+  width: var(--gl-page-l);
+  aspect-ratio: 3 / 4;
+  margin-left: calc(var(--gl-page-l) / -2);
+  margin-top: calc(var(--gl-page-l) * -0.667);
+  pointer-events: none;
+  opacity: 0;
+  filter: drop-shadow(0 3px 4px var(--gl-ombre, transparent));
+  animation: gl-page-arrachee 1.6s ease-in-out forwards;
+}
+.gl-page-arrachee__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.gl-page-arrachee__papier {
+  fill: var(--gl-page-papier);
+}
+.gl-page-arrachee__lignes {
+  fill: none;
+  stroke: var(--gl-page-encre);
+  stroke-width: 0.8;
+  opacity: 0.55;
+}
+@keyframes gl-page-arrachee {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(0.2) rotate(-8deg);
+  }
+  35% {
+    transform: translate(
+        calc(var(--gl-page-dx) * 0.3),
+        calc(var(--gl-page-dy) * 0.3 - var(--gl-page-l) * 1.5)
+      )
+      scale(1) rotate(0deg);
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--gl-page-dx), var(--gl-page-dy)) scale(1) rotate(6deg);
+  }
+}
+.gl-page-arrachee--reduite {
+  left: calc(var(--gl-page-x0) + var(--gl-page-dx));
+  top: calc(var(--gl-page-y0) + var(--gl-page-dy));
+  animation: gl-page-estompe 1.6s ease-out forwards;
+}
+@keyframes gl-page-estompe {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-page-arrachee {
+    left: calc(var(--gl-page-x0) + var(--gl-page-dx));
+    top: calc(var(--gl-page-y0) + var(--gl-page-dy));
+    animation: gl-page-estompe 1.6s ease-out forwards;
+  }
+}
+
+/*
+ * 5. La loupe de précision : en fouille, sur écran tactile, un doigt posé 450 ms grossit le
+ *    paysage × 2 sous lui (transformation locale du calque de l'image, origine posée par le
+ *    crochet `useGlLoupeDePrecision`). Le long appui n'ouvre ni menu ni sélection.
+ */
+.gl-board--table .gl-board-fit-layer {
+  transition: transform 0.15s ease-out;
+}
+.gl-board--table.is-loupe .gl-board-fit-layer {
+  transform: scale(2);
+  transform-origin: var(--gl-loupe-ox, 50%) var(--gl-loupe-oy, 50%);
+}
+.gl-board--table {
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-board--table .gl-board-fit-layer {
+    transition: none;
+  }
+}
+
+.gl-tenir-tiroir__plume-icone {
+  width: 1.4em;
+  height: 1.4em;
+  margin-right: 0.3em;
+  vertical-align: middle;
+  object-fit: contain;
+}
+.gl-kraa--table {
+  left: var(--gl-kraa-x);
+  top: var(--gl-kraa-y);
+}
+.gl-kraa--pack {
+  width: 4.2%;
+  height: auto;
+  aspect-ratio: 1;
+}
+.gl-kraa__sprite {
+  position: absolute;
+  inset: 0;
+}
+.gl-kraa__ombre {
+  position: absolute;
+  left: 50%;
+  bottom: -6%;
+  width: 60%;
+  height: 14%;
+  border-radius: 50%;
+  background: var(--gl-ombre);
+  opacity: 0.5;
+  transform: translateX(-50%);
+  transition:
+    transform 0.9s ease-in-out,
+    opacity 0.9s ease-in-out;
+}
+.gl-kraa.is-vol .gl-kraa__ombre {
+  opacity: 0.3;
+  transform: translateX(-50%) translateY(120%) scale(0.6);
+}
+.gl-kraa.is-vol .gl-kraa__svg {
+  translate: 0 -35%;
+}
+.gl-kraa.is-vol .gl-kraa__aile {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: gl-kraa-bat 0.2s ease-in-out infinite alternate;
+}
+@keyframes gl-kraa-bat {
+  to {
+    transform: scaleY(-0.6);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-plume__eclat,
+  .gl-kraa.is-vol .gl-kraa__aile {
+    animation: none;
+  }
+  .gl-plume.is-envol {
+    animation: none;
+    opacity: 0;
+  }
+  .gl-kraa--table,
+  .gl-kraa__ombre {
+    transition: none;
+  }
+}
+
+.gl-lanterne[data-halo='true'] {
+  background: radial-gradient(
+    circle var(--gl-lanterne-r, 4rem) at var(--gl-lanterne-x, 50%) var(--gl-lanterne-y, 50%),
+    var(--gl-lanterne-halo) 0%,
+    var(--gl-lanterne-halo) 55%,
+    var(--gl-lanterne-ombre) 100%
+  );
+}

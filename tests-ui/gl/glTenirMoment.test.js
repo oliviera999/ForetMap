@@ -240,6 +240,13 @@ describe('momentDeLEquipe — état « geste »', () => {
     expect(moment.puces).toEqual([]);
   });
 
+  test('table de jeu : la phrase d’invitation de la fouille (« vous », l’écran de l’équipe)', () => {
+    expect(TEXTES_DU_MOMENT.fouille).toBe('Touchez le paysage là où l’indice vous mène.');
+    expect(findForbiddenString(TEXTES_DU_MOMENT.fouille)).toBeNull();
+    // La phrase de la sonde reste celle du lot moteur-4.
+    expect(TEXTES_DU_MOMENT.sonde).toBe('Sondez le paysage : touchez un dessin.');
+  });
+
   test('le mode fouille ne rouvre pas un geste fermé', () => {
     const moment = momentDeLEquipe({
       maintenant: maintenantVousPouvez({ perms: { lancer: true }, phase: 'jeu' }),

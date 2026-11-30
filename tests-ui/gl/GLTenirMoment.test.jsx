@@ -117,6 +117,40 @@ describe('GLTenirMoment', () => {
     expect(onArreterFouille).toHaveBeenCalledTimes(1);
   });
 
+  test('table de jeu, fouille armée : la plaque de l’Éclaireuse ou l’Éclaireur, la phrase, le compte', () => {
+    const moment = momentDeLEquipe({
+      maintenant: gestes(),
+      fouilleMode: true,
+      fouillesRestantes: 2,
+      phase: 'jeu',
+    });
+    render(<GLTenirMoment moment={moment} gameId={7} table />);
+    expect(screen.getByTestId('gl-tenir-plaque-role')).toHaveTextContent(
+      'Éclaireuse ou Éclaireur, à toi',
+    );
+    const phrase = screen.getByTestId('gl-tenir-fouilles');
+    expect(phrase).toHaveTextContent('Touchez le paysage là où l’indice vous mène. · 2 fouilles');
+    // Le compte reste à l'écran, à côté de la phrase : aucune information n'est retirée.
+    expect(phrase.querySelector('.gl-tenir-moment__compte')).toHaveTextContent('2 fouilles');
+    expect(phrase).not.toHaveTextContent('Touchez la carte');
+  });
+
+  test('table de jeu, sonde armée : la plaque de l’Opératrice ou l’Opérateur, la phrase de la sonde', () => {
+    const moment = momentDeLEquipe({
+      maintenant: gestes({ aLance: true, sondesRestantes: 1 }),
+      phase: 'jeu',
+    });
+    render(<GLTenirMoment moment={moment} gameId={7} table />);
+    expect(screen.getByTestId('gl-tenir-moment')).toHaveAttribute('data-etat', 'sonde');
+    expect(screen.getByTestId('gl-tenir-plaque-role')).toHaveTextContent(
+      'Opératrice ou Opérateur, à toi',
+    );
+    expect(screen.getByTestId('gl-tenir-moment')).toHaveTextContent(
+      'Sondez le paysage : touchez un dessin.',
+    );
+    expect(screen.queryByTestId('gl-tenir-fouilles')).toBeNull();
+  });
+
   test('main ailleurs : qui joue, et rien d’autre', () => {
     const moment = momentDeLEquipe({
       mainAilleurs: { texte: 'joueur-a prépare un sort…' },

@@ -540,7 +540,7 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     expect(onReloadGame.mock.calls.length).toBeGreaterThan(avant.jeu);
   });
 
-  test('fouille : « Touchez la carte », le plateau prend le bord doré, « Arrêter de fouiller » en sort', async () => {
+  test('fouille : la plaque et la phrase d’invitation, le plateau prend le bord doré, « Arrêter de fouiller » en sort', async () => {
     const setFouilleMode = vi.fn();
     const chasse = (fouilleMode) => ({
       carnet: { pages: [], fouilles: { restantes: 2, quota: 2, sousVoile: false } },
@@ -555,14 +555,28 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     expect(setFouilleMode).toHaveBeenCalledWith(true);
 
     rerender(ecran({ chasse: chasse(true) }));
+    // Table de jeu (lot ecrans-10) : qui touche, et où ; le compte des fouilles reste à côté.
+    expect(screen.getByTestId('gl-tenir-plaque-role')).toHaveTextContent(
+      'Éclaireuse ou Éclaireur, à toi',
+    );
     expect(screen.getByTestId('gl-tenir-fouilles')).toHaveTextContent(
-      'Touchez la carte · 2 fouilles',
+      'Touchez le paysage là où l’indice vous mène. · 2 fouilles',
     );
     expect(screen.getByTestId('gl-tenir-plateau')).toHaveClass('is-fouille');
+    // Le bouton du tiroir (il contient le carnet) : la cible de la page arrachée (lot ecrans-10).
+    expect(screen.getByTestId('gl-tenir-tiroir-bouton')).toHaveAttribute(
+      'data-gl-cible-page',
+      'carnet',
+    );
     // En fouille, la carte ne dit qu'une chose.
     expect(gestesMontres()).toEqual(['fouiller']);
     fireEvent.click(screen.getByRole('button', { name: 'Arrêter de fouiller' }));
     expect(setFouilleMode).toHaveBeenLastCalledWith(false);
+    // Interrupteur coupé : l'ancien texte.
+    rerender(ecran({ chasse: chasse(true), modules: { tableDeJeuEnabled: false } }));
+    expect(screen.getByTestId('gl-tenir-fouilles')).toHaveTextContent(
+      'Touchez la carte · 2 fouilles',
+    );
   });
 
   // Décision 27 : la question d'une zone (« Une page dort ici ») floute aussi le plateau ; la
@@ -752,7 +766,10 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
       rerender(ecran({ chasse: chasseAvec(setFouilleMode, { fouilleMode: true }) }));
       expect(etatDuMoment()).toBe('geste');
       expect(screen.getByTestId('gl-tenir-fouilles')).toHaveTextContent(
-        'Touchez la carte · 2 fouilles',
+        'Touchez le paysage là où l’indice vous mène. · 2 fouilles',
+      );
+      expect(screen.getByTestId('gl-tenir-plaque-role')).toHaveTextContent(
+        'Éclaireuse ou Éclaireur, à toi',
       );
       expect(setFouilleMode).not.toHaveBeenCalled();
       fireEvent.click(screen.getByRole('button', { name: 'Arrêter de fouiller' }));

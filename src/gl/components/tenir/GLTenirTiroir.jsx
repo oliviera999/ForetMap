@@ -12,6 +12,11 @@ import { ROLES_EN_CONSEIL } from '../../../shared/glSortMomentsCore.js';
 import { boursesDeLEquipe, casesEnPastilles } from '../../utils/glTenirMoment.js';
 import { tableDeJeuActive } from '../../utils/glTableDeJeu.js';
 import { GLSymboleGrave } from './glSymbolesGraves.jsx';
+import { GLIconePeinte } from '../GLIconePeinte.jsx';
+
+/** Légende des plumes de l'oiseau (table de jeu, lot ecrans-10). */
+export const LEGENDE_DES_PLUMES =
+  'Les plumes de l’oiseau : couchée, froid ; penchée, tiède ; droite, chaud ; dorée, une page dort ici.';
 
 /**
  * Tiroir « L'équipe » de l'écran d'équipe (« Tenir à deux », écrans de séance) : fermé par
@@ -183,6 +188,13 @@ export function GLTenirTiroir({
             data-testid="gl-tenir-tiroir-carnet"
           >
             {peutLire ? <p className="gl-hint gl-role-conseil">{ROLES_EN_CONSEIL.lire}</p> : null}
+            {/* Table de jeu (lot ecrans-10) : la légende des plumes que l'oiseau laisse. */}
+            {symboles ? (
+              <p className="gl-tenir-tiroir__plumes" data-testid="gl-tenir-legende-plumes">
+                <GLIconePeinte cle="GL_plume_chaud" className="gl-tenir-tiroir__plume-icone" />
+                {LEGENDE_DES_PLUMES}
+              </p>
+            ) : null}
             <GLCarnetClasseView chasse={chasse} readOnly={!peutLire} />
             <GLBestiairePanel gameId={gameId} canPropose={!sansCompte} />
           </section>

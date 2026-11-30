@@ -403,6 +403,26 @@ export const MASCOT_MOVE_ACTOR_OPTIONS = [
 ];
 
 /**
+ * Pack de l'oiseau témoin (chantier G&L « décisions », lot ecrans-10, décision 41) : identifiant
+ * de catalogue (`srv-…`) du pack publié qui anime l'oiseau posé sur le plateau. Posé, ce pack
+ * n'est plus proposé à une équipe. Vide (défaut) : la silhouette, rien n'est exclu.
+ */
+export const OISEAU_TEMOIN_SETTING = Object.freeze({
+  key: 'gameplay.oiseau_temoin_pack_id',
+  label: 'Pack de l’oiseau témoin (identifiant du studio)',
+  hint:
+    'Le pack publié qui anime l’oiseau posé sur le plateau « Tenir à deux ». Il n’est alors ' +
+    'plus proposé aux équipes. Vide : l’oiseau garde sa silhouette, et le pack reste proposé.',
+});
+
+/** Identifiant du pack de l'oiseau témoin, `''` sans réglage. */
+export function readOiseauTemoinPackId(settings) {
+  return String(settings?.[OISEAU_TEMOIN_SETTING.key] ?? '')
+    .replace(/^"|"$/g, '')
+    .trim();
+}
+
+/**
  * Lit un drapeau gameplay booléen depuis l'objet `settings` (les valeurs
  * peuvent être un booléen ou la chaîne `'true'`).
  */

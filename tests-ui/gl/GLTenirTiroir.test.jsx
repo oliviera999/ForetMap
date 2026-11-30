@@ -148,6 +148,21 @@ describe('GLTenirTiroir', () => {
     expect(chasse.ouvrir).toHaveBeenCalledWith('z1', null);
   });
 
+  test('table de jeu : la légende des plumes de l’oiseau, dans le carnet (lot ecrans-10)', () => {
+    const { unmount } = render(tiroir());
+    const carnet = screen.getByTestId('gl-tenir-tiroir-carnet');
+    expect(within(carnet).getByTestId('gl-tenir-legende-plumes')).toHaveTextContent(
+      'Les plumes de l’oiseau : couchée, froid ; penchée, tiède ; droite, chaud ; dorée, une page dort ici.',
+    );
+    unmount();
+    // Interrupteur coupé, ou poste du prof : pas de plumes, pas de légende.
+    const coupe = render(tiroir({ modules: { tableDeJeuEnabled: false } }));
+    expect(screen.queryByTestId('gl-tenir-legende-plumes')).toBeNull();
+    coupe.unmount();
+    render(tiroir({ auPoste: true }));
+    expect(screen.queryByTestId('gl-tenir-legende-plumes')).toBeNull();
+  });
+
   test('geste « Lire » : le tiroir s’ouvre sur le carnet', () => {
     render(tiroir({ section: 'carnet' }));
     expect(screen.getByTestId('gl-tenir-tiroir')).toHaveAttribute('data-section', 'carnet');

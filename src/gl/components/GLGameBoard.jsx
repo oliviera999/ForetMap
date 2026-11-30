@@ -12,7 +12,7 @@ import { GLMarkerEffectPopover } from './GLMarkerEffectPopover.jsx';
 import { GLPctMapCanvas } from './GLPctMapCanvas.jsx';
 import { MapFullscreenShell } from '../../shared/components/MapFullscreenShell.jsx';
 import { useMapFullscreen } from '../../shared/hooks/useMapFullscreen.js';
-import { useGlPctMapGestures } from '../hooks/useGlPctMapGestures.js';
+import { useGlLoupeDePrecision, useGlPctMapGestures } from '../hooks/useGlPctMapGestures.js';
 import { GLBoardFocusFx } from './GLBoardFocusFx.jsx';
 import { PlaceFocusStatusLive } from '../../shared/pct-map/PlaceFocusStatusLive.jsx';
 import { useGLBoardMascotMotion } from '../hooks/useGLBoardMascotMotion.js';
@@ -53,6 +53,8 @@ import { resolveDicePathAdvance } from '../utils/glDicePathAdvance.js';
 import { GLChasseLayer } from './tenir/GLChasseLayer.jsx';
 import { GLVoileLayer } from './tenir/GLVoileLayer.jsx';
 import { GLTrameFils } from './tenir/GLTrameFils.jsx';
+import { GLLanterne, GLRefletDore } from './tenir/GLLanterne.jsx';
+import { GLPageArrachee } from './tenir/GLPageArrachee.jsx';
 
 /**
  * Défaut STABLE des props tableau : un littéral `[]` par défaut est un tableau neuf à chaque
@@ -173,6 +175,8 @@ export function GLGameBoard({
     [chapter?.map_image_url, conventionBoard, conventionChapter],
   );
   const [pendingMarker, setPendingMarker] = useState(null);
+  /** Table de jeu (lot ecrans-10) : le dernier toucher qui fouille, où la lanterne reste posée. */
+  const [lanternePosee, setLanternePosee] = useState(null);
   const [actionType, setActionType] = useState('explore');
   const [boardHeightPx, setBoardHeightPx] = useState(0);
   const [boardWidthPx, setBoardWidthPx] = useState(0);
@@ -630,11 +634,38 @@ export function GLGameBoard({
           auCamp={String(chapter?.status || '') === 'ended'}
         />
       ) : null}
+      {/* Table de jeu (lot ecrans-10) : la fouille armée, la peinture devient jouable. Jamais au
+          tableau : la projection ne voit pas la visée. */}
+      {table && !figee && !feuilletZoneEditMode ? (
+        <GLLanterne
+          actif={Boolean(fouilleMode)}
+          posee={lanternePosee}
+          cibleRef={mapGestures?.containerRef}
+        />
+      ) : null}
+      {/* Table de jeu (lot ecrans-10) : la page trouvée s'arrache du paysage et vole au carnet,
+          sur la tablette de l'équipe qui trouve et au tableau. */}
+      {table && tenirLayers?.carnet && !feuilletZoneEditMode ? (
+        <GLPageArrachee
+          carnet={tenirLayers.carnet}
+          equipeId={watchTeamId ?? null}
+          projection={figee}
+          bloquee={modalOpen}
+          prefersReducedMotion={prefersReducedMotion}
+        />
+      ) : null}
+      {table && !figee && !feuilletZoneEditMode ? (
+        <GLRefletDore actif={Boolean(fouilleMode)} prefersReducedMotion={prefersReducedMotion} />
+      ) : null}
       {tenirLayers?.carnet && !feuilletZoneEditMode ? (
         <GLChasseLayer
           carnet={tenirLayers.carnet}
           teams={teams}
           prefersReducedMotion={prefersReducedMotion}
+          table={table}
+          cheminRecouvert={
+            table && sortedPathMarkers ? sortedPathMarkers.slice(0, voilePosition + 1) : null
+          }
         />
       ) : null}
 
@@ -730,6 +761,20 @@ export function GLGameBoard({
     </>
   );
 
+  /** Un toucher qui fouille (x, y en % du plateau) : le point part au serveur, une fois. */
+  const envoyerFouille = (pct) => {
+    const x = Math.max(0, Math.min(100, Number(pct.x)));
+    const y = Math.max(0, Math.min(100, Number(pct.y)));
+    if (table && !figee) setLanternePosee({ x, y, cle: Date.now() });
+    onFouille({ x: x / 100, y: y / 100 });
+  };
+  // Table de jeu (lot ecrans-10) : la loupe de précision, appui long en mode fouille.
+  useGlLoupeDePrecision({
+    enabled: table && !figee && Boolean(fouilleMode) && Boolean(onFouille),
+    containerRef: mapGestures?.containerRef,
+    onFouille: envoyerFouille,
+  });
+
   const boardMapCanvas = (
     <GLPctMapCanvas
       imageUrl={imageUrl}
@@ -756,10 +801,7 @@ export function GLGameBoard({
         // « Tenir à deux » : en mode fouille, le clic est un point (x, y) normalisé 0–1,
         // la mascotte ne bouge pas.
         if (fouilleMode && onFouille) {
-          onFouille({
-            x: Math.max(0, Math.min(1, Number(pct.x) / 100)),
-            y: Math.max(0, Math.min(1, Number(pct.y) / 100)),
-          });
+          envoyerFouille(pct);
           return;
         }
         if (!canMoveMascot) return;

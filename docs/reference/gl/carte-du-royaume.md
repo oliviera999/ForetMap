@@ -183,11 +183,13 @@ Quatre types d'écart :
 ## « Tenir à deux » : les pages cachées, les empreintes, l'oiseau
 
 Chaque plateau cache des **pages** (huit au premier chapitre, dix ensuite). Les élèves **fouillent**
-en touchant le plateau : à côté, le plateau répond froid, tiède ou chaud et laisse une **empreinte**
-visible de toute la classe ; sur une page, une question s'ouvre. Les contours des pages révélées
-apparaissent pour tous ; l'emplacement exact ne l'est jamais. Un **oiseau** vole jusqu'au point
-touché et joue son humeur selon le résultat : il ne parle pas, personne ne le nomme ; Olu se tait
-pendant qu'il passe. Le **voile** se voit à la peinture du plateau qui perd sa couleur le long du
+en touchant le plateau : à côté, le plateau répond froid, tiède ou chaud, et l'oiseau laisse une
+**plume** visible de toute la classe (couchée, froid ; penchée, tiède ; droite, chaud ; dorée, une
+page dort ici ; un ruban à la couleur de l'équipe) ; sur une page, une question s'ouvre. Les
+contours des pages révélées apparaissent pour tous ; l'emplacement exact ne l'est jamais. Un
+**oiseau** vole jusqu'au point touché, **s'y pose** et joue son humeur selon le résultat : il ne
+parle pas, personne ne le nomme ; Olu se tait pendant qu'il passe. Table de jeu coupée : une
+pastille à la couleur de l'équipe à la place de la plume. Le **voile** se voit à la peinture du plateau qui perd sa couleur le long du
 chemin, du départ jusqu'à la dernière case recouverte (une bande grise quand la « Table de jeu » est
 coupée) ; les mascottes recouvertes ont l'air triste, sans un mot.
 
