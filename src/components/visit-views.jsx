@@ -36,6 +36,7 @@ import { VisitDetailPanel } from './visit/VisitDetailPanel.jsx';
 import { VisitTutorialsSection } from './visit/VisitTutorialsSection.jsx';
 import { VisitMapChrome } from './visit/VisitMapChrome.jsx';
 import { VisitProfToolsPanel } from './visit/VisitProfToolsPanel.jsx';
+import { useFitToViewportHeight } from '../shared/hooks/useFitToViewportHeight.js';
 import { VisitMapStage } from './visit/VisitMapStage.jsx';
 import { VisitDrawZonePreview } from './VisitDrawZonePreview.jsx';
 import { MapRoutePicker } from '../shared/map-routes/MapRoutePicker.jsx';
@@ -1009,6 +1010,15 @@ function VisitViewImpl({
    * redimensionnement et au défilement ; en plein écran, la valeur CSS par défaut s'applique.
    */
   const visitMapCardRef = useRef(null);
+  /**
+   * Plan calé sur la hauteur d'écran restante sous le bandeau (variable `--fm-map-fit-h`), en
+   * Visite connectée comme invitée : le plafond en `dvh` ignorait l'en-tête et les onglets du
+   * shell connecté, et le plan débordait sous le pli sur un écran de portable.
+   */
+  useFitToViewportHeight(visitMapCardRef, visitMapStageHostRef, {
+    // La carte n'est montée qu'après le premier chargement (loader plein écran avant).
+    enabled: !visitImmersion && !initialLoading,
+  });
   const [visitSidePanelTop, setVisitSidePanelTop] = useState(null);
   const hasVisitSelection = !!selected;
   // Fiche refermée (quel qu'en soit le geste) : la cale de défilement n'a plus lieu d'être.
