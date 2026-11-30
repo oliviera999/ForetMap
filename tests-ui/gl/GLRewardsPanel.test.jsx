@@ -112,7 +112,8 @@ describe('GLRewardsPanel (Mes badges G&L)', () => {
       '🧶 Étoffe (à venir)',
     ]);
     expect(screen.getByText(/encore 1 page trouvée pour 🪢 Nœud/)).toBeInTheDocument();
-    const celebration = screen.getByTestId('reward-celebration');
+    // La célébration prend sa place dans la file des surcouches (lot ecrans-8) : un rendu plus tard.
+    const celebration = await screen.findByTestId('reward-celebration');
     expect(celebration).toHaveTextContent('📜 Trouveur — 🧵 Fil');
     expect(celebration).not.toHaveTextContent('Bourgeon');
     const olu = screen.getByTestId('reward-celebration-olu');

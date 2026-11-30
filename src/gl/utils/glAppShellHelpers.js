@@ -104,16 +104,17 @@ export function glHubIdOfTab(tab) {
 /**
  * Sous-onglets visibles d'un regroupement. Un sous-onglet fermé est **absent**, jamais grisé :
  * module éteint, Marché sans vitalité, « Pages de la caravane » sans partie « Tenir à deux » en
- * cours (`options.chasse`).
+ * cours (`options.chasse`), forum sans aucun message pour un élève (`options.forumVide`).
  * @param {string} hubId
  * @param {object|null} modules
- * @param {{ vitalityEnabled?: boolean, chasse?: boolean }} [options]
+ * @param {{ vitalityEnabled?: boolean, chasse?: boolean, forumVide?: boolean }} [options]
  */
 export function filterGlSubTabs(hubId, modules, options = {}) {
   const hub = hubById(hubId);
   if (!hub) return [];
   return hub.subTabs.filter((subTab) => {
     if (subTab.chasse && !options.chasse) return false;
+    if (subTab.absentSiVide && options.forumVide) return false;
     if (subTab.requiresVitality && !options.vitalityEnabled) return false;
     if (subTab.module) return isModuleEnabled(modules, subTab.module);
     return true;
@@ -274,6 +275,7 @@ export function filterGlTabs({
   modules,
   vitalityEnabled,
   chasse = false,
+  forumVide = false,
   showStaffAdminUi,
   isGuest = false,
   guestProfile = null,
@@ -290,7 +292,7 @@ export function filterGlTabs({
       .filter(Boolean);
   }
 
-  const options = { vitalityEnabled: !!vitalityEnabled, chasse: !!chasse };
+  const options = { vitalityEnabled: !!vitalityEnabled, chasse: !!chasse, forumVide: !!forumVide };
   const playerTabs = GL_PLAYER_TABS.filter((tab) => {
     if (tab.id === GL_SEUIL_TAB.id) return isModuleEnabled(modules, 'voyageurEnabled');
     if (hubById(tab.id)) return filterGlSubTabs(tab.id, modules, options).length > 0;

@@ -147,6 +147,7 @@ import {
 import { GLTenirEcranEquipe } from './components/tenir/GLTenirEcranEquipe.jsx';
 import { GLCarnetClasseView } from './components/tenir/GLCarnetClasseView.jsx';
 import { importTargetNav } from './utils/glJournalImportMeta.js';
+import { useGlOverlayActiveKind } from './utils/glOverlayQueue.js';
 import { useGlChasse } from './hooks/useGlChasse.js';
 import { reportUsage } from '../shared/usage/reportUsage.js';
 
@@ -512,13 +513,39 @@ export function AppGL() {
   // « Tenir à deux » : chasse (carnet de la caravane, fouilles, pages) d'une partie en cours.
   const tenirChasseEnabled =
     !!gameState?.tenir?.enabled && String(gameState?.game?.status || '') === 'live';
+  /*
+   * Un sous-onglet vide est absent, pas grisé (lot ecrans-8, surcouches) : un forum sans aucun
+   * message ne se montre pas à un élève. Le prof le garde — c'est lui qui y écrit le premier.
+   * Relu à chaque changement d'onglet ; en cas d'erreur, le forum reste montré.
+   */
+  const forumAVerifier =
+    !!token && !isGuest && !showStaffAdminUi && isModuleEnabled(modules, 'forumEnabled');
+  const [forumVide, setForumVide] = useState(false);
+  useEffect(() => {
+    if (!forumAVerifier) {
+      setForumVide(false);
+      return undefined;
+    }
+    let annule = false;
+    apiGL('/api/gl/forum/threads?page=1&page_size=1')
+      .then((data) => {
+        if (!annule) setForumVide(Number(data?.total) === 0);
+      })
+      .catch(() => {
+        if (!annule) setForumVide(false);
+      });
+    return () => {
+      annule = true;
+    };
+  }, [forumAVerifier, tab]);
   /** Ce qui ouvre ou ferme un sous-onglet : un sous-onglet fermé est absent, jamais grisé. */
   const navOptions = useMemo(
     () => ({
       vitalityEnabled: !!gameplaySettings.vitalityEnabled,
       chasse: tenirChasseEnabled,
+      forumVide,
     }),
-    [gameplaySettings.vitalityEnabled, tenirChasseEnabled],
+    [gameplaySettings.vitalityEnabled, tenirChasseEnabled, forumVide],
   );
   const handleTabChange = useCallback(
     (tabId) => {
@@ -624,6 +651,7 @@ export function AppGL() {
         modules,
         vitalityEnabled: gameplaySettings.vitalityEnabled,
         chasse: tenirChasseEnabled,
+        forumVide,
         showStaffAdminUi,
         isGuest,
         guestProfile: guestDemoProfile,
@@ -633,6 +661,7 @@ export function AppGL() {
       modules,
       gameplaySettings.vitalityEnabled,
       tenirChasseEnabled,
+      forumVide,
       isGuest,
       guestDemoProfile,
     ],
@@ -800,6 +829,10 @@ export function AppGL() {
     String(gameState?.game?.status || '') === 'live' &&
     (gameState.teams || []).some((t) => Number(t.id) === Number(auth.teamId));
   const ecranEquipePleinEcran = ecranEquipeEnTrois && tab === 'maps';
+  // Surcouches (lot ecrans-8) : pendant un tour ouvert, sur l'écran d'équipe, ni visite guidée ni
+  // toast de gain ; pendant une question, rien n'est consultable.
+  const tourSurEcranEquipe = ecranEquipePleinEcran && tourDuSac.ouvert;
+  const surcoucheOuverte = useGlOverlayActiveKind();
   const tenirLayers = useMemo(
     () =>
       tenirChasseEnabled
@@ -1064,7 +1097,9 @@ export function AppGL() {
 
   // Le bouton « Comprendre le jeu » du dock (module d'aide) : aide de l'écran, monde, règles,
   // lexique, intro et visite d'Olu.
-  const helpDockVisible = isModuleEnabled(modules, 'helpEnabled');
+  // Pendant une question, rien n'est consultable : le bouton s'efface (décision I3).
+  const helpDockVisible =
+    isModuleEnabled(modules, 'helpEnabled') && surcoucheOuverte !== 'question';
   /*
    * Les sortilèges du chapitre vivent dans « Mon sac » (ils ont quitté la barre de l'élève avec
    * « L'aventure ») : le bloc n'existe que si le chapitre en propose.
@@ -1175,7 +1210,9 @@ export function AppGL() {
             />
 
             {showsPlayerChrome && !isGuest && isModuleEnabled(modules, 'voyageurEnabled') ? (
-              <GLVoyageurGainToast />
+              // Pendant un tour ouvert sur l'écran d'équipe, aucun toast de gain : les gains
+              // paraissent quand le tour se termine (lot ecrans-8, surcouches).
+              <GLVoyageurGainToast retenu={tourSurEcranEquipe} />
             ) : null}
             <GLAppBanners
               error={error}
@@ -1560,6 +1597,8 @@ export function AppGL() {
                   isStaff={showStaffAdminUi}
                   // « Mon journal » porte déjà son aide dans la page.
                   aideDeLOnglet={tab !== 'my-journal'}
+                  // Pendant un tour ouvert, sur l'écran d'équipe : pas de visite guidée.
+                  visiteFermee={tourSurEcranEquipe}
                   pages={comprendreSubTabs}
                   onOuvrirPage={navigateTab}
                   onRevoirIntro={

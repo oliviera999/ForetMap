@@ -1,12 +1,14 @@
 import { useCallback, useEffect } from 'react';
 
 import { withAppBase } from '../../shared/appBase.js';
+import { useGlOverlay } from '../utils/glOverlayQueue.js';
 
 export const GL_INTRO_SEEN_KEY = 'gl_intro_seen';
 export const GL_INTRO_DONE_MESSAGE = 'gl-intro-done';
 
 /**
- * Intro cinématique plein écran (iframe statique /gl/intro/).
+ * Intro cinématique plein écran (iframe statique /gl/intro/). Première de la file des surcouches
+ * (`glOverlayQueue`, lot ecrans-8) : elle attend son tour, et se ferme si le jeu passe.
  */
 export function GLIntroOverlay({ open, onComplete }) {
   const finish = useCallback(() => {
@@ -28,7 +30,10 @@ export function GLIntroOverlay({ open, onComplete }) {
     return () => window.removeEventListener('message', onMessage);
   }, [open, finish]);
 
-  if (!open) return null;
+  // Une seule surcouche à la fois : l'intro attend son tour ; le jeu qui passe la referme.
+  const sonTour = useGlOverlay('intro', !!open, { onEvict: onComplete });
+
+  if (!open || !sonTour) return null;
 
   return (
     <div className="gl-intro-overlay" data-testid="gl-intro-overlay">

@@ -33,6 +33,7 @@ import {
 import { useGlHelpReady } from '../hooks/useGlHelpContent.js';
 import { useGlNarrator } from '../hooks/useGlNarrator.js';
 import { useGlTourOverrides } from '../hooks/useGlTourOverrides.js';
+import { useGlOverlay, useGlOverlayActiveKind } from '../utils/glOverlayQueue.js';
 
 /**
  * Visite guidée **Gnomes & Licornes** : même moteur et même overlay que ForetMap
@@ -202,6 +203,15 @@ export function GLTourProvider({
     if (paused && isActive && enCoursRef.current?.auto) fermerSansMarquer();
   }, [paused, isActive, fermerSansMarquer]);
 
+  /*
+   * File des surcouches (lot ecrans-8) : la visite tient sa place tant qu'elle est ouverte, et
+   * n'en démarre pas d'elle-même par-dessus une autre surcouche. Une péripétie ou une question
+   * qui arrive la ferme d'office, sans la compter comme vue.
+   */
+  const sonTour = useGlOverlay('visite', isActive, { onEvict: fermerSansMarquer });
+  const surcoucheOuverte = useGlOverlayActiveKind();
+  const placePrise = !!surcoucheOuverte && surcoucheOuverte !== 'visite';
+
   // Le nom du locuteur ne s'affiche que si le narrateur est allumé et nommé (§9.4).
   const { narrator } = useGlNarrator();
   const speakerName = narrator && narrator.enabled !== false ? narrator.speakerName || '' : '';
@@ -220,7 +230,7 @@ export function GLTourProvider({
   useEffect(() => {
     clearTimeout(timerRef.current);
     if (!enabled || !tab || !helpReady || paused) return undefined;
-    if (isActive) return undefined;
+    if (isActive || placePrise) return undefined;
     const accueil = !hasSeenTour(GL_WELCOME_TOUR_KEY);
     const target = accueil ? GL_WELCOME_TOUR_KEY : tab;
     if (hasSeenTour(target)) return undefined;
@@ -231,7 +241,7 @@ export function GLTourProvider({
       if (startTour(target) && enCoursRef.current) enCoursRef.current.auto = true;
     }, AUTO_START_DELAY_MS);
     return () => clearTimeout(timerRef.current);
-  }, [tab, enabled, helpReady, paused, isActive, hasSeenTour, startTour]);
+  }, [tab, enabled, helpReady, paused, isActive, placePrise, hasSeenTour, startTour]);
 
   const value = useMemo(
     () => ({
@@ -249,7 +259,7 @@ export function GLTourProvider({
     <GLTourContext.Provider value={value}>
       {children}
       <GuidedTourOverlay
-        active={tour.active}
+        active={sonTour ? tour.active : null}
         isStaff={isStaff}
         speakerName={speakerName}
         narrator={narrator}

@@ -34,6 +34,7 @@ const HELP_SEEN_PREFIX = 'gl_help_seen:';
  * @param {Array<{id: string, label: string}>} [props.pages] pages visibles de « Comprendre le jeu »
  * @param {(tabId: string) => void} [props.onOuvrirPage]
  * @param {(() => void)|null} [props.onRevoirIntro] `null` : pas d'intro à revoir
+ * @param {boolean} [props.visiteFermee] un tour est ouvert sur l'écran d'équipe : pas de visite
  */
 export function GLHelpDock({
   tab,
@@ -43,6 +44,7 @@ export function GLHelpDock({
   pages = [],
   onOuvrirPage = null,
   onRevoirIntro = null,
+  visiteFermee = false,
 }) {
   const tour = useGLTour();
   const { narrator } = useGlNarrator();
@@ -58,7 +60,7 @@ export function GLHelpDock({
   }, [storageKey]);
 
   if (!tab) return null;
-  const canRunTour = !!tour?.hasTour?.(tab);
+  const canRunTour = !visiteFermee && !!tour?.hasTour?.(tab);
   const pulse = !!aideTexte && !seen;
 
   return (

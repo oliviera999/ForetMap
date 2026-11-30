@@ -8,6 +8,7 @@ import { GLTenirMoment } from './GLTenirMoment.jsx';
 import { GLTenirTiroir } from './GLTenirTiroir.jsx';
 import { OLU_LIGNE_COMPTES } from '../../constants/tenirTextes.js';
 import { peupleDeLEquipe, tableDeJeuActive, useGlTableDeJeu } from '../../utils/glTableDeJeu.js';
+import { useGlOverlay } from '../../utils/glOverlayQueue.js';
 import {
   aucunGesteDuTour,
   bandeauxDuMoment,
@@ -282,6 +283,11 @@ export function GLTenirEcranEquipe({
     if (sondeProposee && !plateauArme) armerFouille(true, { sonde: true });
     else if (!sondeProposee && sondeArmee) armerFouille(false);
   }, [sondeProposee, plateauArme, sondeArmee, armerFouille]);
+
+  // File des surcouches (lot ecrans-8) : la question et son retour sont des états de la carte du
+  // moment. Ils s'affichent toujours ; ils tiennent la place pour que rien ne les recouvre.
+  useGlOverlay('question', pret && moment.etat === 'question');
+  useGlOverlay('retour', pret && moment.etat === 'retour');
 
   if (!pret) return null;
 

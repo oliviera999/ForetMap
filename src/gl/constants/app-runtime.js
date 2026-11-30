@@ -71,7 +71,7 @@ export const GL_NATURE_TAB = {
 export const GL_CARAVANE_SUB_TABS = [
   { id: 'market', label: 'Le Marché', icon: '🤝', module: 'marketEnabled', requiresVitality: true },
   { id: 'my-journal', label: 'Mon journal', icon: '📔', module: 'playerJournalEnabled' },
-  { id: 'forum', label: 'Forum', icon: '💬', module: 'forumEnabled' },
+  { id: 'forum', label: 'Forum', icon: '💬', module: 'forumEnabled', absentSiVide: true },
 ];
 
 export const GL_CARAVANE_SUB_TAB_IDS = GL_CARAVANE_SUB_TABS.map((tab) => tab.id);
