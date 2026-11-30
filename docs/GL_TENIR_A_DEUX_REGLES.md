@@ -235,8 +235,9 @@ Chaque sort a : `code`, `nom`, `peuple`, `cout`, `fenetre` (quand il est lançab
   | Savoirs           | Cartographe                        | pages biome étudiées                                                                             | 1 · 3 · 6           |
   | Défis de la Trame | Tisserande / Tisserand             | niveaux de Retisser réussis (seul ou avec son équipe en sa présence)                             | 3 · 8 · 16          |
   | Défis de la Trame | Voyante / Voyant des fils          | trames altérées prévues                                                                          | 3 · 6 · 12          |
-  | Défis de la Trame | Gardienne / Gardien des fils       | plateaux dont les fils cachés sont retrouvés                                                     | 2 · 3 · 4           |
+  | Défis de la Trame | Gardienne / Gardien des fils       | jeux de fils démêlés : fils cachés d'un plateau, fils de l'adaptation d'un biome                 | 2 · 4 · 8           |
   | Défis de la Trame | Réparatrice / Réparateur           | plateaux réparés (Réparer la trame)                                                              | 2 · 3 · 4           |
+  | Défis de la Trame | Bonne rangeuse / Bon rangeur       | jeux rangés : « Le bon rôle », « Le bon pays »                                                   | 2 · 5 · 9           |
   | Veillée           | Veilleuse / Veilleur               | meilleure série de semaines de veillée                                                           | 2 · 4 · 8           |
   | Voyage            | Grande voyageuse / Grand voyageur  | chapitres traversés                                                                              | 1 · 2 · 4           |
   | Voyage            | Deux peuples                       | a joué Gnome et Licorne (un seul palier)                                                         | 1                   |

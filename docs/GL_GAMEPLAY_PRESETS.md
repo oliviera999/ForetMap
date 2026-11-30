@@ -1,5 +1,11 @@
 # Profils de gameplay GL
 
+> **Fonction du jeu classique, plus proposée depuis le 23/11 ; retirée avec le code du classique.**
+> Les profils de séance et les bascules décrits ici règlent l'ancien jeu classique. « Tenir à deux »
+> est le jeu de G&L (décision du 23/11/2026) : ses réglages sont dans
+> [`GL_TENIR_A_DEUX_REGLES.md`](GL_TENIR_A_DEUX_REGLES.md), § 15. Seule la dernière section, « Profils
+> « Tenir à deux » par partie », décrit le jeu d'aujourd'hui.
+
 Les réglages de partie Gnomes & Licornes sont des **toggles indépendants** dans `gl_settings` (clés `gameplay.*`). L’admin peut les activer un par un dans **Réglages → Gameplay**, ou appliquer un **profil de séance** en un clic.
 
 Référence technique : [GL_ARCHITECTURE.md](GL_ARCHITECTURE.md), [API.md](API.md) (`GET /api/gl/gameplay-settings`).
@@ -63,8 +69,9 @@ Avec `gameplay.turns_enabled=true` :
 
 La mouture « Tenir à deux » (réglage `gameplay.tenir_enabled`, clés `gameplay.tenir_*`,
 `docs/GL_TENIR_A_DEUX.md`) se règle **par partie** : `gl_games.tenir_profil` = `complet` (défauts)
-ou `prologue` (voile, Marché et chapardeur éteints, 8 zones) — un clic dans la console MJ, plus des
+ou `court` (le Marché et la lecture des pages se font en veillée ; il n'y a pas de profil
+`prologue`, l'escalier du chapitre 1 en tient lieu) — un clic dans la console MJ, plus des
 surcharges facultatives (`surface`, mode de dés, vent, voile, Marché, chapardeur, péripéties, zones
-par plateau, Lumière, cartes → cases). Une partie sans profil (ancienne partie) joue encore le jeu
+par plateau, Lumière, sabliers, défis, escalier). Une partie sans profil (ancienne partie) joue encore le jeu
 classique ; on ne peut plus y revenir (`PUT …/tenir/profil` refuse `profil: null`, et le réglage
 `gameplay.tenir_enabled` ne s'affiche plus dans l'écran des réglages).

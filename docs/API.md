@@ -763,7 +763,7 @@ Au tableau, rien ne change. En `hybride` et sur `tablette`, les équipes jouent 
   `avant_jet`, `apres_jet`) est **rendu** (statut `rembourse`,
   évènement `spell_rembourse`, `motif: 'cloture_tour'`) et sa ligne se ferme ; à l'ouverture du
   tour suivant, un sort d'activité resté sans effet (Question, Pause, Musique… : il s'applique
-  après le tour) est rendu de même (`motif: 'seance_suivante'`) ; au Seuil, tout se ferme
+  après le tour) est rendu de même (`motif: 'seance_suivante'`) ; au camp, tout se ferme
   (`motif: 'seuil'` ; les propositions d'élèves restent à relire dans leur panneau).
 - `POST /api/gl/games/:id/tenir/surface` `{ tableau: true | false }` — `gl.game.manage`. `true` :
   la surcharge `surface` passe à `tableau` (l'ancienne est gardée dans
@@ -841,7 +841,7 @@ Au tableau, rien ne change. En `hybride` et sur `tablette`, les équipes jouent 
 - **Grimoire (M6, M16)** : 19 sorts (`actif: false` pour Nommer, Héritage, Boussole, Tablette,
   Musique, Lumière) ; la fenêtre `avant_jets_pacte` disparaît ; Cordée en fenêtre `jeu`, effet
   au **prochain** tour (`gl_game_tenir_effets.round_number = tour + 1`), rendue au souffle de ce
-  tour si elle ne s'est pas faite, ou au Seuil. Au plateau 4, la première Cordée de chaque
+  tour si elle ne s'est pas faite, ou au camp. Au plateau 4, la première Cordée de chaque
   équipe est offerte : `GET …/spell-casts/drafts/:id` → `required { gems: 0, hearts: 0 }`,
   `offerte: true`, `ready` sans aucune part.
 - **Page tenue (M19)** : +1 gemme à chaque membre présent de l'équipe qui fait tenir ; rien à
@@ -868,9 +868,9 @@ jamais ; leurs textes (amorces, consigne, retours) viennent de `sorts.json`
   Mentorat est déjà payé : retente-le sans rien repayer. ») ; **Lettre** (`SL048`, coût 2)
   refusée de même si l'élève a une Lettre en cours. Lancé, le sort est soldé tout de suite
   (`effect_applied_at` posé, évènement `spell_effect` de type `lettre` ou `mentorat`) : il n'est
-  jamais « rendu » par les sorties automatiques. Module Seuil coupé (`modules.voyageur_enabled`) :
+  jamais « rendu » par les sorties automatiques. Module « Mon sac » coupé (`modules.voyageur_enabled`) :
   les deux sorts sont refusés **409 `SPELL_SANS_OBJET`** avant tout débit, puisqu'ils se jouent
-  depuis le Seuil. Le `spell` d'un pot (`draft.spell`) ne porte plus `effetAutoJson` : les champs
+  dans « Mon sac ». Le `spell` d'un pot (`draft.spell`) ne porte plus `effetAutoJson` : les champs
   réservés au prof (`critere_prof`, `relecture_prof`) ne quittent pas le serveur.
 - `GET /api/gl/voyageur/me` → `lettre` (`{ id, statut: a_ecrire|proposee|pas_encore|validee,
   amorce, titre, texte, piste, presentation, amorces[], retour }`) et `mentorat` (`{ id, gameId,
@@ -1080,7 +1080,7 @@ d'une partie « Tenir » ne la sert.
   rend en plus `catalogue[].rare`, `catalogue[].acquise`, `gardeRobe: [{ code, nom, description,
   rare, type, typeEffectif, asset, pelage, pastille, acquiseLe, posee }]` et `peutPoser`. À la
   clôture d'une partie, plus rien ne revient au comptoir.
-- Garde-robe, au Seuil (`/api/gl/voyageur`, compte d'élève) : `GET /garde-robe` →
+- Garde-robe, dans « Mon sac » (`/api/gl/voyageur`, compte d'élève) : `GET /garde-robe` →
   `{ parures, peutPoser, teamId, gameId }` ; `POST /garde-robe/:code/poser` pose une de ses
   parures sur la mascotte de son équipe du moment (gratuit, rejouable sans effet : `deja`) ;
   `POST /garde-robe/:code/ranger` la range (elle reste à lui). 404 pour une parure qu'il n'a pas,
@@ -1125,7 +1125,7 @@ bloque : le tour continue. Aucune ressource n'est jamais créée ni retirée.
   `defi_case_pas_encore`, rien d'autre. La ligne de la file se ferme. `{ ok, defiId, teamId,
   statut, recul }`. 400 `releve` absent, 404 `DEFI_INTROUVABLE`, **409 `DEFI_DEJA_JUGE`** à la
   seconde décision.
-- Sortie automatique : au Seuil, tout défi encore `a_preparer` passe à `annule`, sans effet, et
+- Sortie automatique : au camp, tout défi encore `a_preparer` passe à `annule`, sans effet, et
   sa ligne de file se ferme.
 - `GET …/tenir/demandes` : une ligne `defi_case` porte `payload: { consigne, critere, dureeS }`
   (route du prof seul).
@@ -1318,7 +1318,10 @@ Ce qu'une session d'équipe peut faire :
   colonne est vide ou commence par « Non ») et `questions-vives` (40 questions de case
   `VQCM0001…`, `statut` et `usage_tenir` gardés à la mise à jour).
 
-### Le Seuil — niveau du voyageur et grimoire (`/api/gl/voyageur`)
+### « Mon sac » — niveau du voyageur et grimoire (`/api/gl/voyageur`)
+
+L'espace personnel de l'élève s'appelle « Mon sac » à l'écran (décision du 24/11/2026) ; le code garde
+l'identifiant `seuil` et les routes `/api/gl/voyageur`.
 
 Réservé aux joueurs (`gl_player` → sinon `403`), module `modules.voyageur_enabled` (sinon `503`).
 Aucune action du MJ : le niveau est **calculé** à chaque lecture à partir de l'existant, et chaque
@@ -1460,7 +1463,7 @@ dans `gl_settings` :
 - `modules.zone_music_enabled`
 - `modules.virtual_dice_enabled` — lanceur de dés D6 (1 à 5) sur la carte de jeu (client uniquement, défaut `false`)
 - `modules.market_enabled`
-- `modules.voyageur_enabled` — « Le Seuil » : onglet d'accueil des joueurs, niveau du voyageur et grimoire personnel (défaut `true`, migration 317) ; éteint, les joueurs arrivent sur Cartes et `/api/gl/voyageur/*` répond `503`
+- `modules.voyageur_enabled` — « Mon sac » (identifiant `seuil` dans le code) : onglet d'accueil des joueurs, niveau du voyageur et grimoire personnel (défaut `true`, migration 317) ; éteint, les joueurs arrivent sur Cartes et `/api/gl/voyageur/*` répond `503`
 - `modules.voyageur_sounds_enabled` — sons synthétisés du voyageur côté client (« +1 », niveau, sortilèges, gestes) ; défaut `true`, aucun effet serveur. L'élève peut aussi les couper depuis le Seuil (préférence locale)
 - `modules.rewards_enabled` — badges individuels « Tenir à deux » sur le moteur commun (défaut `true`, migration 339) ; éteint, `/api/gl/rewards/*` répond `503` et les écrans (Mes traversées, écran d'équipe, vitrine MJ) se taisent. Les badges automatiques continuent d'être enregistrés en silence
 - `modules.table_de_jeu_enabled` — « Table de jeu » : habillage des écrans d'élève (bois, parchemin, laiton, jetons de verre, cadre du peuple ; plus tard animations et plumes) ; défaut `true`, aucun effet serveur. Éteint, l'affichage d'avant, sans rien changer aux règles ni aux données (`docs/GL_TABLE_DE_JEU.md`)

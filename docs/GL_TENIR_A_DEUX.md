@@ -2,9 +2,9 @@
 
 Mouture pédagogique coopérative de G&L : quatre équipes (deux gnomes, deux licornes), un tour à
 phases projeté, des pages cachées à fouiller puis à **tenir à deux** (l'autre peuple répond à la
-question de lecture), un voile qui avance, deux monnaies privées, un grimoire exécuté par le
+question de lecture), un voile qui avance, une monnaie privée (les gemmes), un grimoire exécuté par le
 serveur. Les **règles de référence** sont dans [`GL_TENIR_A_DEUX_REGLES.md`](GL_TENIR_A_DEUX_REGLES.md)
-(versées telles quelles) ; la doc non technique pour le prof est dans `docs/reference/gl/`.
+(v4, au présent ; l'historique des décisions y est en annexe A) ; la doc non technique pour le prof est dans `docs/reference/gl/`.
 
 ## Garde-fous (spec § 2) — tenus par le code et par les tests
 
@@ -45,13 +45,15 @@ faux, raté, perdu, classement`) : liste unique dans `src/shared/glGardeFousCore
 ## Mode « tenir » d'une partie
 
 `isTenirGame(settings, game)` = réglage `gameplay.tenir_enabled` **et** `gl_games.tenir_profil`
-non nul (`complet` | `court` ; le profil `prologue` a disparu, l'escalier du chapitre 1 le
-remplace). Une partie créée avec le réglage actif reçoit `complet` ; une partie sans profil
-(ancienne partie) joue encore le jeu classique ; on ne peut plus y revenir (`profil: null` refusé,
-décision 16 du 23/11). `PUT /tenir/profil` change le profil et pose des surcharges (`tenir_overrides_json`, clés
+non nul (`complet` | `court` ; il n'y a pas de profil `prologue`, l'escalier du chapitre 1 en
+tient lieu). **« Tenir à deux » est le jeu de G&L** (décision 16 du 23/11/2026) : une partie créée
+reçoit `complet`, aucun écran ne propose le jeu classique ni la case `gameplay.tenir_enabled`, et
+`profil: null` est refusé. Une partie sans profil (ancienne partie) joue encore le jeu classique,
+dont le code reste en place, comme voie de repli, jusqu'à son retrait (après deux séances jouées). `PUT /tenir/profil` change le profil et pose des surcharges (`tenir_overrides_json`, clés
 `OVERRIDABLE_KEYS` de `lib/glTenir.js`). Résolution : défauts ← `gl_settings` ← écarts du profil
-← surcharges ← escalier du chapitre 1 (`resolveTenirSettings`). Surface (`tableau` | `hybride` | `tablette`) et mode de
-dés par surface (`resolveSurface`, `resolveDesMode`). Au passage `draft → live`, le chemin
+← surcharges ← escalier du chapitre 1 (`resolveTenirSettings`). Surface (`tableau` et `tablette` proposées ; `hybride` gardée par le moteur pour les anciennes
+parties) et mode de dés par surface (`resolveSurface`, `resolveDesMode` : le réglage
+`gameplay.tenir_des_mode_par_surface`, la surcharge `des_mode` d'une partie prime). Au passage `draft → live`, le chemin
 numéroté est imposé, l'état de partie créé (chapardeur tiré entre les tours 2 et 4), les pages de
 chasse initialisées, les Héritages de la classe versés.
 
@@ -72,7 +74,7 @@ chasse initialisées, les Héritages de la classe versés.
 | 340 | contenu : les 11 sorts `officiel` hors v2 passent en `propose` (non lançables) ; cases 251 et 253 (P4) bornées en difficulté comme leurs voisines |
 | 344 | contenu : 17 retours de QCM réécrits (mot de la liste des garde-fous après retrait de l'amorce « Non »), question de zone `GQCM0766` (suricate) remplacée — chaque UPDATE gardé par l'ancienne valeur exacte |
 | 345 | `gl_qcm_questions.usage_tenir` (« posée en partie », défaut 1) ; `0` pour la taxonomie générée (« À quelle famille appartient… », « nom scientifique ») : hors du tirage des cases et des fouilles de secours, active ailleurs |
-| 346 | `gl_game_round_phases` (`game_id`, `round_number`, `phase`, `started_at`, `ended_at`) : chronométrage des phases d'un tour, écrit par `lib/glRoundPhases.js` (ouverture du tour, changement de phase, clôture du Seuil) |
+| 346 | `gl_game_round_phases` (`game_id`, `round_number`, `phase`, `started_at`, `ended_at`) : chronométrage des phases d'un tour, écrit par `lib/glRoundPhases.js` (ouverture du tour, changement de phase, clôture au camp) |
 | 347 | réglages `gameplay.tenir_sablier_actif`, `tenir_sablier_phase_secondes`, `tenir_sablier_phase_auto` (défauts) ; `gl_game_rounds.sablier_json` (état du sablier du tour : départ, pause, pauses cumulées) |
 | 348 | socle du jeu en parallèle : `gl_guest_tokens` (sessions d'équipe révocables, hachage du `jti`), `gl_game_demandes` (file unique des demandes au prof), cause `sort_rembourse` du grand livre |
 | 349 | lien de classe permanent : `gl_class_links` (un lien par classe, hachage du jeton, code à huit caractères sans caractère ambigu) |
@@ -243,7 +245,7 @@ chasse aux plateaux 3-4 (57 à 69 % des équipes dessous, 53 à 63 % des pages p
 | E1  | Vitesse du voile        | dé gris `1d6 + {1:3, 2:4, 3:5, 4:6}` : seul le plateau 1 ralentit                                                                                                       | `tenir_voile_bonus_par_plateau`                 |
 | E2  | Fouille de réparation   | +1 fouille par tour pour une équipe gnome, page pâlie seulement, comptée dans le quota (« 1 + 1 réparation »), refus `FOUILLE_REPARATION_SEULEMENT` ailleurs            | `tenir_fouilles_reparation_gnome` (1 ; 0 = off) |
 | E3  | Plancher de pâlissement | une zone de rang < 8 est traitée comme de rang 8 au passage du voile (`GREATEST`) ; géométrie et rang affiché inchangés                                                 | `tenir_palissement_rang_plancher` (8 ; 0 = off) |
-| E4  | Réserve de la caravane  | le surplus au plafond va à la réserve de l'équipe (ressource du peuple, par partie) ; elle paie en premier le pot des sorts ; visible équipe + prof ; zéro au Seuil     | `tenir_surplus_reserve` (true)                  |
+| E4  | Réserve de la caravane  | le surplus au plafond va à la réserve de l'équipe (en gemmes, par partie) ; elle paie en premier le pot des sorts ; visible équipe + prof ; zéro au camp                | `tenir_surplus_reserve` (true)                  |
 | E5  | Rappel d'Olu            | ≥ 3 membres au plafond → « Vos bourses débordent… » une fois par séance, écran d'équipe seulement (événement privé `olu_bourse_pleine`)                                 | `tenir_olu_bourse_pleine` (true)                |
 | E6  | Zones du plateau 2      | 8 zones actives depuis L5 (17 novembre : `cz-p2-08` avec le feuillet `ep-I-06`) ; 7 le 8 novembre, cette zone attendant son feuillet ; règle écrite « 8 / 8 / 10 / 10 » | `zones_par_plateau` (inchangé)                  |
 
@@ -298,6 +300,11 @@ chaque passage : ne pas les recommiter par mégarde).
 
 ## Surfaces et verrous
 
+Deux surfaces sont proposées dans les sélecteurs, `tablette` et `tableau` ; `hybride` reste dans
+le moteur pour les anciennes parties (sa ligne est gardée ci-dessous). Au tableau, la console du
+prof monte l'écran de l'équipe active (bloc « Équipe active ») : le prof, ou un élève venu au
+poste, y joue chaque geste pour elle — question, sonde, fouille, lecture, sorts.
+
 | Surface  | Lancer / répondre                                                  | Fouiller                                       | Lire | Marché pendant `jeu` |
 | -------- | ------------------------------------------------------------------ | ---------------------------------------------- | ---- | -------------------- |
 | tableau  | prof seulement (écran du tour, équipe active, l'une après l'autre) | prof                                           | oui  | non                  |
@@ -329,7 +336,7 @@ jouent en même temps** : il n'y a d'« équipe active » qu'au tableau. Ce qui 
   geste y prend une ligne, et **chaque ligne a sa sortie automatique** — sortie de la phase `jeu`
   (présences, dés à valider, jets en suspens), **clôture du tour** (sort du tour non appliqué,
   ex. Nommer : rendu à l'équipe), ouverture du tour suivant (sort d'activité non appliqué :
-  rendu), Seuil (tout le reste, défis de case compris).
+  rendu), camp (tout le reste, défis de case compris).
 - **« Tout au tableau »** (`POST …/tenir/surface`) : en pleine séance, le prof reprend la main ;
   les jets en suspens s'appliquent, les tablettes restent connectées sous les droits du tableau.
 
@@ -389,8 +396,8 @@ ouverts. En hybride et sur tablette, seule la fenêtre du sort décide.
 `lib/realtime.js › emitGlGameEvent` est le seul point d'émission vers la salle de partie
 (élèves, prof et projection partagent la même socket) : un payload `private: true` y est réduit
 à ses `publicKeys` (`redactPrivateEventPayload`). Le prof relit la version complète par HTTP.
-La clôture (`POST /end`) écrit `ended` et joue le Seuil dans **une seule transaction** : si le
-Seuil échoue, la partie reste en cours et le geste se rejoue.
+La clôture (`POST /end`) écrit `ended` et joue le camp (la clôture du chapitre, `lib/glSeuil.js`) dans **une seule
+transaction** : si le camp échoue, la partie reste en cours et le geste se rejoue.
 
 ## Projection
 
