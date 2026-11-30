@@ -268,7 +268,9 @@ describe('« Ce qui change » et accroche de fin de séance', () => {
     projection({ phase: 'jeu' });
     const { unmount } = render(<GLProjectionView gameId={9} token="t" />);
     await waitFor(() => expect(screen.getByTestId('gl-projection')).toBeInTheDocument());
-    await waitFor(() => expect(apiGlMock).toHaveBeenCalledTimes(3));
+    // Les trois lectures de la partie ; le catalogue de rendu des mascottes est lu à part.
+    const lectures = () => apiGlMock.mock.calls.filter(([p]) => p !== '/api/gl/mascots/affichage');
+    await waitFor(() => expect(lectures()).toHaveLength(3));
     expect(screen.queryByTestId('gl-projection-accroche')).toBeNull();
     unmount();
     projection({ status: 'ended' });

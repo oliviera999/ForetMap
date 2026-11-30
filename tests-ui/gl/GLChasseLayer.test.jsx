@@ -58,9 +58,11 @@ describe('GLMascotCatalogProvider — le choix et le rendu du pack témoin (lot 
     expect(sonde).toHaveAttribute('data-entrees', '1');
   });
 
-  test('tablette d’équipe ou projection : pas de catalogue de choix, seulement le témoin', async () => {
+  // Le catalogue de rendu (`/affichage`, bug du 30/11/2026) : les mascottes des équipes pour
+  // qu'elles s'animent, et le témoin toujours à part — jamais une liste de choix montée ici.
+  test('tablette d’équipe ou projection : le catalogue de rendu, le témoin à part', async () => {
     apiGlMock.mockReset();
-    apiGlMock.mockResolvedValue({ temoin });
+    apiGlMock.mockResolvedValue({ mascots: [{ id: 'srv-gnome' }], temoin });
     render(
       <GLMascotCatalogProvider token={null} temoinToken="jeton-equipe">
         <SondeDuCatalogue />
@@ -68,9 +70,11 @@ describe('GLMascotCatalogProvider — le choix et le rendu du pack témoin (lot 
     );
     const sonde = await screen.findByTestId('sonde-catalogue');
     await vi.waitFor(() => expect(sonde).toHaveAttribute('data-temoin', 'srv-oiseau'));
-    expect(apiGlMock).toHaveBeenCalledWith('/api/gl/mascots/temoin');
+    expect(apiGlMock).toHaveBeenCalledWith('/api/gl/mascots/affichage');
     expect(apiGlMock).not.toHaveBeenCalledWith('/api/gl/mascots');
-    expect(sonde).toHaveAttribute('data-choix', '');
+    expect(apiGlMock).not.toHaveBeenCalledWith('/api/gl/mascots/temoin');
+    expect(sonde).toHaveAttribute('data-choix', 'srv-gnome');
+    expect(sonde).toHaveAttribute('data-entrees', '1');
   });
 
   test('sans jeton ni témoin : rien n’est lu', () => {
