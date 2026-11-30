@@ -1,0 +1,55 @@
+/*
+ * ── La table de jeu (chantier G&L « décisions », lot ecrans-7) ──
+ * Décision 34 : « un jeu de plateau qui s'anime » — bois sous le paysage, parchemin, plaques de
+ * laiton, jetons de verre, cadre du peuple de l'équipe. Doc : `docs/GL_TABLE_DE_JEU.md`.
+ *
+ * Tout vit sous la classe racine `.gl-table`, posée par un seul utilitaire
+ * (`src/gl/utils/glTableDeJeu.js › useGlTableDeJeu`) quand le module « Table de jeu »
+ * (`modules.table_de_jeu_enabled`) est allumé. Éteint, la classe n'est posée nulle part et rien
+ * ici ne s'applique : l'affichage d'avant.
+ *
+ * Images (décision 38) : une feuille ne peut pas appeler `img()`. L'utilitaire pose l'adresse
+ * d'une image trouvée en variable (`--gl-table-bois-img`, `--gl-cadre-gnome-img`,
+ * `--gl-cadre-licorne-img`, `--gl-gemme-verre-img`) ; sans elle, le repli CSS ci-dessous.
+ *
+ * Garde-fous : le texte ne se pose jamais sur le bois (toujours parchemin, plaque ou carte), et
+ * il y est AA (`tests-ui/gl/gl-table-contraste.test.jsx`). Rien ici ne touche
+ * `src/shared/styles/*` ni `src/index.css`. Sous 640 px, une seule couche de matière : le bois
+ * devient une couleur unie, les cadres s'amincissent.
+ */
+
+/* ── Jetons de la table ── */
+.gl-table {
+  /* Bois : l'image en `cover`, centrée, sans répétition (sa vignette sombre n'est pas
+     raccordable) ; repli : un dégradé radial brun. */
+  --gl-table-bois-repli: radial-gradient(
+    120% 90% at 50% 40%,
+    #4a3424 0%,
+    #2b1d13 70%,
+    #1d130c 100%
+  );
+  --gl-table-bois-uni: #2b1d13;
+  --gl-table-bois:
+    var(--gl-table-bois-img, none) center / cover no-repeat, var(--gl-table-bois-repli);
+  /* Parchemin : un grain de bruit SVG très léger (opacité 0,05). */
+  --gl-parchemin: #f2e8d5;
+  --gl-parchemin-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23g)' opacity='.05'/%3E%3C/svg%3E");
+  --gl-encre: #2a2018;
+  /* Laiton : les arrêts sous le texte restent AA avec le texte gravé (4,8:1 au plus sombre) ;
+     l'ombre du métal (#8a6a26) passe au bord bas. */
+  --gl-laiton: linear-gradient(180deg, #e8cc8a 0%, #d2ad5c 55%, #b8933f 100%);
+  --gl-laiton-bord: #8a6a26;
+  --gl-grave: #3a2a10;
+  --gl-grave-ombre: 0 1px 0 rgba(255, 240, 200, 0.6);
+  --gl-chene-bord: #6b4a2b;
+  --gl-chene-lumiere: #8b6440;
+  --gl-chene-ombre: #3f2a17;
+  --gl-argent-bord: #c9d3dc;
+  --gl-argent-lumiere: #eef2f6;
+  --gl-argent-lisere: #16324f;
+  --gl-cuir: #5a3b25;
+  /* Verre : le reflet, puis le corps doré du jeton. */
+  --gl-verre:
+    radial-gradient(circle at 35% 30%, #fff8 0 18%, transparent 19%),
+    radial-gradient(circle, #e9c46a, #b98a1e);
+}

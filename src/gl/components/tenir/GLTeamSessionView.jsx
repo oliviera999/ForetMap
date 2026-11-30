@@ -37,9 +37,10 @@ const RELOAD_JITTER_MS = 500;
  * carte du moment dit « Le tour se joue au tableau. » : le prof porte les gestes depuis son poste.
  *
  * `onEnded(message)` : la session ne vaut plus (déconnectée par le prof, lien régénéré, partie
- * close) → retour au code de la classe. `onQuit` : « Changer d'équipe ».
+ * close) → retour au code de la classe. `onQuit` : « Changer d'équipe ». `modules` : les modules
+ * G&L, transmis à l'écran d'équipe (la table de jeu, lot ecrans-7).
  */
-export function GLTeamSessionView({ auth, token, onQuit, onEnded }) {
+export function GLTeamSessionView({ auth, token, modules = null, onQuit, onEnded }) {
   const gameId = Number(auth?.teamSession?.gameId) || null;
   const teamId = Number(auth?.teamSession?.teamId) || null;
   const [gameState, setGameState] = useState(null);
@@ -194,6 +195,7 @@ export function GLTeamSessionView({ auth, token, onQuit, onEnded }) {
             onReloadGame={reloadGame}
             onJeter={ouvrirSort}
             chasse={chasse}
+            modules={modules}
             tablette
             onChangerEquipe={onQuit}
             onOuvrirPiste={piste.ouvrir}

@@ -1462,6 +1462,7 @@ dans `gl_settings` :
 - `modules.voyageur_enabled` — « Le Seuil » : onglet d'accueil des joueurs, niveau du voyageur et grimoire personnel (défaut `true`, migration 317) ; éteint, les joueurs arrivent sur Cartes et `/api/gl/voyageur/*` répond `503`
 - `modules.voyageur_sounds_enabled` — sons synthétisés du voyageur côté client (« +1 », niveau, sortilèges, gestes) ; défaut `true`, aucun effet serveur. L'élève peut aussi les couper depuis le Seuil (préférence locale)
 - `modules.rewards_enabled` — badges individuels « Tenir à deux » sur le moteur commun (défaut `true`, migration 339) ; éteint, `/api/gl/rewards/*` répond `503` et les écrans (Mes traversées, écran d'équipe, vitrine MJ) se taisent. Les badges automatiques continuent d'être enregistrés en silence
+- `modules.table_de_jeu_enabled` — « Table de jeu » : habillage des écrans d'élève (bois, parchemin, laiton, jetons de verre, cadre du peuple ; plus tard animations et plumes) ; défaut `true`, aucun effet serveur. Éteint, l'affichage d'avant, sans rien changer aux règles ni aux données (`docs/GL_TABLE_DE_JEU.md`)
 
 Modifiables via `PUT /api/gl/admin/settings/:key` (validation booléenne stricte,
 permission `gl.settings.manage`).

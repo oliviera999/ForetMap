@@ -845,6 +845,7 @@ export function AppGL() {
         <GLTeamSessionView
           auth={auth}
           token={token}
+          modules={modules}
           onQuit={() => {
             logout();
             setClassLink({ open: true, token: null, notice: '' });

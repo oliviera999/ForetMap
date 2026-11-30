@@ -258,6 +258,11 @@ export const MODULE_TOGGLES = [
     hint: 'Petits sons synthétisés (« +1 », niveau atteint, sortilèges, gestes de mascotte), à volume bas. Chaque élève peut aussi les couper depuis Mon sac. Éteindre ici les coupe pour toute la plateforme (utile en classe).',
   },
   {
+    key: 'modules.table_de_jeu_enabled',
+    label: 'Table de jeu (habillage, animations, plumes de l’oiseau)',
+    hint: 'Les écrans des élèves deviennent une table de jeu : bois sous le paysage, parchemin, plaques de laiton, jetons de verre, cadre du peuple de l’équipe. Éteint : l’affichage d’avant, sans rien changer aux règles ni aux données.',
+  },
+  {
     key: 'modules.rewards_enabled',
     label: 'Badges individuels',
     hint: 'Badges par paliers (Fil, Nœud, Étoffe) calculés sur ce que chaque élève fait vraiment, célébrés en privé avec Olu, vitrine du prof sans classement. Aucun badge ne donne de ressource. Éteint, l’API /api/gl/rewards répond 503 et les écrans se taisent.',
