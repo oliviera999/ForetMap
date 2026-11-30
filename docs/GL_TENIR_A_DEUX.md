@@ -11,7 +11,10 @@ serveur. Les **règles de référence** sont dans [`GL_TENIR_A_DEUX_REGLES.md`](
 - Le Souffle n'est **jamais personnifié** : un voile (`gl_game_tenir_state.voile_position`), des
   pages qui pâlissent. Aucune ressource n'est retirée par le voile.
 - L'oiseau témoin est **muet et sans nom** côté élève (`GLKraaWitness`, `aria-hidden`, aucun
-  texte) ; l'identifiant technique `kraa` est toléré dans le code et les payloads.
+  texte) ; l'identifiant technique `kraa` est toléré dans le code et les payloads. Table de jeu
+  (lot ecrans-10) : il se pose à chaque fouille et y laisse une plume ; il peut prendre le sprite
+  d'un pack du studio (`gameplay.oiseau_temoin_pack_id`, jamais proposé à une équipe), et reste
+  muet, sans nom, sans bulle ni cri.
 - **L'erreur ne punit jamais** : une mauvaise réponse révèle (`revelee`) ou se repose ; retour
   « Pas encore… », une seule fois, par une seule fonction pour la chasse, la lecture et la
   question de case (`lib/glRetourQcm.js › resoudreRetour` : retour du choix, puis

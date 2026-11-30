@@ -422,3 +422,127 @@ versionnée : tout marche en replis (`docs/captures/gl-decisions/ecrans-9/`).
 | `tests-ui/gl/GLVoileLayer.test.jsx`                                               | couche pâlie et masque, page pâlie, glissement, mouvement réduit, aucune bande ; interrupteur coupé    |
 | `tests-ui/gl/GLTrameFils.test.jsx`                                                | un fil par page tenue, case la plus proche, aucun fil coloré par équipe, décor                         |
 | `tests-ui/gl/GLGameBoardPresentation.test.jsx`, `e2e/gl-tenir-projection.spec.js` | l'interrupteur de bout en bout, figurines et épingles, compteur absent pour un élève, voile au tableau |
+
+## 13. La fouille et l'oiseau (lot ecrans-10)
+
+Décisions 34, 35, 37, 38, 40 et 41 de l'addendum 4. Tout ce qui suit ne vaut qu'en « Tenir »,
+interrupteur allumé (`table = tenirLayers && tableDeJeu` dans `GLGameBoard`), et jamais à la
+console du prof. Interrupteur coupé : le disque, la silhouette et la carte du moment d'avant.
+Aucune règle ni route de jeu ne change.
+
+### Le rôle et l'invitation
+
+Fouille armée, la carte du moment montre la plaque « Éclaireuse ou Éclaireur, à toi » (le rôle
+que la carte sert déjà, suivi de « , à toi »), puis « Touchez le paysage là où l’indice vous
+mène. » (`TEXTES_DU_MOMENT.fouille`, « vous » : c'est l'écran de l'équipe), le compte des
+fouilles à côté (`.gl-tenir-moment__compte`). Sonde armée : plaque « Opératrice ou Opérateur, à
+toi » (à quatre, « Assistante ou Assistant, à toi » : le rôle servi), phrase du lot moteur-4. Une
+fois par armement, un reflet doré (`GLRefletDore`, `--gl-reflet`) traverse la peinture en 0,8 s ;
+rien en mouvement réduit.
+
+### La lanterne
+
+`GLLanterne` : fouille ou sonde armée, le paysage s'assombrit (`rgba(10,8,5,.28)`) sauf un halo
+chaud (`rgba(255,214,140,.18)`, rayon 9 % de la largeur du plateau, bord doux) qui suit le
+pointeur (`pointermove` sur le cadre) ; au toucher, il naît au contact. Le toucher qui fouille la
+pose une seconde là où il a touché. Calque `pointer-events: none` : le clic passe au plateau.
+Les teintes viennent du composant en propriétés personnalisées (cliquet des couleurs inchangé).
+
+### Les plumes
+
+Chaque empreinte (fouille ou sonde, `sonde` sur l'empreinte) est une plume (`GLPlume`, rendue par
+`GLChasseLayer` à la place du disque `gl-chasse-empreinte`) : pied au point touché, hauteur 3,2 %
+de la largeur du plateau, ruban noué au pied à la couleur de l'équipe (`--gl-team-color`).
+
+| Verdict        | Plume                                     | Clé d'image (forme `GL_` / réelle) | Repli dessiné                              |
+| -------------- | ----------------------------------------- | ---------------------------------- | ------------------------------------------ |
+| `froid`        | couchée à plat, gris ardoise, opacité 0,6 | `GL_plume_froid` / `plume_froid`   | rachis clair, barbes noires, tournée à 90° |
+| `tiede`        | plantée, penchée à 35°                    | `GL_plume_tiede` / `plume_tiede`   | tournée à 35°                              |
+| `chaud`        | plantée droite, pointe dorée              | `GL_plume_chaud` / `plume_chaud`   | droite, pointe dorée (`#c9a227`)           |
+| `zone`         | dorée entière, un éclat doré une fois     | `GL_plume_page` / `plume_page`     | toute dorée, éclat 0,9 s                   |
+| `deja_trouvee` | couchée, comme `froid`                    | `GL_plume_froid` / `plume_froid`   | comme `froid`                              |
+
+La plume peinte porte déjà sa posture (pas de rotation) ; la plume dessinée tourne autour de son
+pied. `<title>` garde le mot du verdict (« froid », « tiède », « chaud », « une page », « déjà
+trouvée »). Deux plumes à moins de 1,5 % s'écartent en éventail (± 12°, `eventailDesPlumes`). Les
+plumes restent tout le chapitre ; sous le voile (chemin recouvert, trait de 14 unités, ou zone
+d'une page pâlie : `plumeSousLeVoile`), elles pâlissent comme le fanion
+(`grayscale(.85) brightness(1.1)`). Quand une page tient, l'oiseau reprend les plumes à moins de
+6 % du centre de sa zone (fondu et montée, 1 s ; déjà tenue au chargement, elles n'y sont plus) :
+affichage seulement, rien n'est effacé en base ; le fil doré du lot ecrans-9 se dessine. Légende
+dans le tiroir « L'équipe », au-dessus du carnet : « Les plumes de l’oiseau : couchée, froid ;
+penchée, tiède ; droite, chaud ; dorée, une page dort ici. » (icône `GL_plume_chaud`, ou rien).
+
+### L'oiseau
+
+`GLKraaWitness` (`table`) : au verdict, il vole de son perchoir au point fouillé ou sondé en 0,9 s
+(transition existante), silhouette aux ailes battantes, son ombre glissant sur la peinture ; puis
+il se pose et joue 1,6 s l'état du verdict, puis reste perché. Au premier rendu il est déjà posé
+(une page rechargée ne rejoue rien). Toujours `aria-hidden`, sans texte, sans nom, sans bulle,
+sans cri ; Olu se fige pendant le vol et l'état (`freezeOlu`). Mouvement réduit : posé, sans vol
+ni état animé.
+
+**Le pack de l'oiseau témoin** (réglage `gameplay.oiseau_temoin_pack_id`, chaîne vide par défaut,
+libellé « Pack de l’oiseau témoin (identifiant du studio) » dans les réglages du prof, bloc du
+déplacement de la mascotte) : s'il désigne un pack publié, l'oiseau posé passe au sprite de ce
+pack (`GLMascotRenderer`, 4,2 % de la largeur du plateau) ; un état absent du pack retombe sur
+`idle` (le moteur de rendu le fait).
+
+| Verdict (`kraa.etat`) | État du pack |
+| --------------------- | ------------ |
+| `froid`               | `idle_side`  |
+| `tiede`               | `search`     |
+| `chaud`               | `happy_jump` |
+| `zone`                | `dig`        |
+| `page_trouvee`        | `treasure`   |
+| `page_tenue`          | `celebrate`  |
+| `deja_trouvee`        | `sleep`      |
+
+**Le choix et le rendu sont séparés.** Le réglage posé, le pack n'est plus proposé à une équipe :
+`getGlUnifiedMascotCatalog` (listes de choix, composition automatique) et
+`getGlUnifiedMascotById` (affectation à la main : `POST /api/gl/mascots/assign` répond 404) ne le
+voient plus. Le rendu le trouve par `getGlMascotCatalogParts().temoin` : `GET /api/gl/mascots`
+le sert à part (`temoin`), et `GET /api/gl/mascots/temoin` le sert seul à une tablette d'équipe
+et à la projection, qui ne lisent pas le catalogue de choix (`GLMascotCatalogProvider`,
+`temoinToken`). Le contexte expose `temoin` et `temoinCatalogEntries`, jamais mêlés à `mascots`.
+Réglage vide : rien n'est exclu, l'oiseau garde sa silhouette.
+
+### La page arrachée
+
+`GLPageArrachee` : au verdict `page_trouvee` (nouvel instant de l'oiseau, page passée à
+« trouvée » ou « réparée »), une feuille de parchemin (6 % de la largeur, bord déchiré par masque
+SVG) sort du centre de la zone, vole en arc (échelle 0,2 → 1, rotation −8° → 6°, 1,6 s) jusqu'au
+carnet : sur la tablette, le bouton du tiroir « L'équipe » (il contient le carnet ; aucun bouton
+du carnet n'existe dans le bandeau), au tableau la colonne du carnet ; les deux portent
+`data-gl-cible-page`. Jouée une fois par page, sur la tablette de l'équipe qui trouve et au
+tableau, jamais sur celle d'une autre équipe. Elle prend son tour dans la file des surcouches
+(rang `gain`) : jamais au-dessus d'une question ou d'un retour ; une question qui arrive en plein
+vol passe devant, la feuille repart ensuite (la projection tient la place de sa question,
+`useGlOverlay('question', …)`). Mouvement réduit : elle paraît à l'arrivée et s'estompe.
+
+### La loupe de précision
+
+Ajoutée sans décision d'Oliv. En mode fouille, sur écran tactile : un doigt posé 450 ms grossit
+le paysage × 2 sous lui (`useGlLoupeDePrecision`, transformation CSS locale du calque de l'image :
+`.gl-board--table.is-loupe`) ; relâcher fouille une seule fois au point sous le doigt (le clic que
+le navigateur envoie ensuite est avalé) ; glisser hors du plateau ou poser un second doigt annule.
+Un toucher bref fouille comme avant. Un doigt qui bouge avant 450 ms fait un pan, comme avant ;
+pendant la loupe, les mouvements du doigt visent et ne déplacent plus le plateau. Aucun texte.
+
+### Ce que voit la projection
+
+La projection reçoit le même carnet : l'oiseau qui vole et se pose, les plumes, la page qui
+s'arrache. Jamais la lanterne, ni le reflet, ni la loupe : le plateau ne les monte pas en
+présentation `projection`, et la projection ne reçoit jamais `fouilleMode`.
+
+### Tests du lot ecrans-10
+
+| Test                                                                       | Ce qu'il garde                                                                                      |
+| -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `GLTenirMoment`, `glTenirMoment`, `GLTenirEcranEquipe`, chaînes interdites | plaque et phrase en fouille, plaque en sonde, compte des fouilles, interrupteur coupé               |
+| `tests-ui/gl/GLLanterne.test.jsx`                                          | montée en fouille, sans toucher, halo qui suit, posée une seconde ; reflet une fois, rien en réduit |
+| `tests-ui/gl/GLPlume.test.jsx`                                             | une posture par verdict, ruban, titre, éventail, image ou repli, pâlie, envol                       |
+| `tests-ui/gl/GLChasseLayer.test.jsx`                                       | plus de disque, sonde en plume, reprise autour d'une page tenue, oiseau (pack, silhouette, réduit)  |
+| `tests-ui/gl/GLPageArrachee.test.jsx`                                      | une fois par page, pas chez une autre équipe, mouvement réduit, jamais au-dessus d'une question     |
+| `tests-ui/gl/GLGameBoard.test.jsx`                                         | reflet, lanterne, loupe (appui long, toucher bref, glisser dehors), projection                      |
+| `tests/gl-mascot-catalog.test.js`, `tests/gl-mascots.test.js`              | pack du témoin hors du choix et de l'affectation, servi à part (élève, staff, projection)           |
