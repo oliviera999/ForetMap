@@ -185,6 +185,41 @@ describe('GLGameBoard', () => {
     });
   });
 
+  // Étape 6 : au tableau, la classe voit le résultat d'une fouille, jamais sa visée.
+  test('projection : l’oiseau, les plumes et la page arrachée, jamais la lanterne', () => {
+    const avant = {
+      pages: [{ zoneKey: 'z1', etat: 'revelee', contour: { x: 0.4, y: 0.5 }, trouveePar: null }],
+      empreintes: [{ id: 1, teamId: 1, x: 0.2, y: 0.3, verdict: 'tiede', sonde: false }],
+      kraa: { x: 0.2, y: 0.3, etat: 'tiede', at: 't1' },
+    };
+    const apres = {
+      ...avant,
+      pages: [{ ...avant.pages[0], etat: 'trouvee', trouveePar: { id: 1, name: 'Eq' } }],
+      kraa: { x: 0.4, y: 0.5, etat: 'page_trouvee', at: 't2' },
+    };
+    const tableau = (carnet) => (
+      <GLGameBoard
+        {...baseProps}
+        watchTeamId={null}
+        presentation="projection"
+        tableDeJeu
+        tenirLayers={{ carnet, voilePosition: -1 }}
+        // Même si un appelant le passait, le tableau ne montre jamais la visée.
+        fouilleMode
+        onFouille={vi.fn()}
+      />
+    );
+    const { rerender } = render(tableau(avant));
+    expect(screen.queryByTestId('gl-lanterne')).toBeNull();
+    expect(screen.queryByTestId('gl-reflet-dore')).toBeNull();
+    expect(screen.getAllByTestId('gl-plume')).toHaveLength(1);
+    expect(screen.getByTestId('gl-kraa')).toHaveAttribute('data-phase', 'perche');
+    rerender(tableau(apres));
+    expect(screen.getByTestId('gl-kraa')).toHaveAttribute('data-phase', 'vol');
+    expect(screen.getByTestId('gl-page-arrachee')).toHaveAttribute('data-zone-key', 'z1');
+    expect(screen.queryByTestId('gl-lanterne')).toBeNull();
+  });
+
   describe('table de jeu, la loupe de précision (lot ecrans-10)', () => {
     const tenirLayers = { carnet: { pages: [], empreintes: [], kraa: null }, voilePosition: -1 };
     /** Le cadre fait 400 × 300 px ; l'image le remplit (le calque « fit » aussi). */
