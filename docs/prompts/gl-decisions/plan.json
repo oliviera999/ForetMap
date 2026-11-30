@@ -35,7 +35,9 @@
       "attend": [],
       "migrations": [],
       "banc": "seuils",
-      "charge": "moyenne"
+      "charge": "moyenne",
+      "modele": "opus",
+      "effort": "high"
     },
     {
       "id": "moteur-2",
@@ -55,7 +57,10 @@
         "mig-regles-roles (ex N+8)"
       ],
       "banc": "seuils",
-      "charge": "moyenne"
+      "charge": "moyenne",
+      "modele": "fable",
+      "effort": "high",
+      "modele_raison": "droits du tour rejoués par le serveur, migration"
     },
     {
       "id": "moteur-3",
@@ -66,7 +71,8 @@
         "20",
         "26",
         "21",
-        "25"
+        "25",
+        "PROGRESSION-1"
       ],
       "ex_lot": "5",
       "attend": [
@@ -74,11 +80,12 @@
         "contenu-2",
         "ecrans-1"
       ],
-      "migrations": [
-        "mig-relance (ex N+3, seulement si l'import ne suffit pas)"
-      ],
+      "migrations": [],
       "banc": "seuils",
-      "charge": "forte"
+      "charge": "forte",
+      "modele": "fable",
+      "effort": "high",
+      "modele_raison": "règles de séance, deux sorts refondus, parties neuves"
     },
     {
       "id": "moteur-4",
@@ -99,7 +106,10 @@
         "mig-sonde (ex N+7)"
       ],
       "banc": "seuils",
-      "charge": "forte"
+      "charge": "forte",
+      "modele": "fable",
+      "effort": "xhigh",
+      "modele_raison": "transactions du tour, sonde, seuils du banc"
     },
     {
       "id": "moteur-5",
@@ -120,7 +130,10 @@
         "mig-lumiere-trame (ex N+1)"
       ],
       "banc": "seuils",
-      "charge": "moyenne"
+      "charge": "moyenne",
+      "modele": "fable",
+      "effort": "high",
+      "modele_raison": "jauge de classe, migration"
     },
     {
       "id": "ecrans-1",
@@ -139,7 +152,9 @@
       "attend": [],
       "migrations": [],
       "banc": "fumée",
-      "charge": "moyenne"
+      "charge": "moyenne",
+      "modele": "opus",
+      "effort": "high"
     },
     {
       "id": "ecrans-2",
@@ -159,7 +174,9 @@
       ],
       "migrations": [],
       "banc": "fumée",
-      "charge": "moyenne"
+      "charge": "moyenne",
+      "modele": "opus",
+      "effort": "high"
     },
     {
       "id": "ecrans-3",
@@ -179,7 +196,9 @@
       ],
       "migrations": [],
       "banc": "fumée",
-      "charge": "moyenne"
+      "charge": "moyenne",
+      "modele": "opus",
+      "effort": "high"
     },
     {
       "id": "ecrans-4",
@@ -199,7 +218,10 @@
       ],
       "migrations": [],
       "banc": "seuils",
-      "charge": "forte, reprise prévue"
+      "charge": "forte, reprise prévue",
+      "modele": "fable",
+      "effort": "xhigh",
+      "modele_raison": "refonte de l'écran d'équipe, six lots en dépendent"
     },
     {
       "id": "ecrans-5",
@@ -217,7 +239,9 @@
       ],
       "migrations": [],
       "banc": "fumée",
-      "charge": "légère"
+      "charge": "légère",
+      "modele": "opus",
+      "effort": "high"
     },
     {
       "id": "ecrans-6",
@@ -237,7 +261,9 @@
       ],
       "migrations": [],
       "banc": "fumée",
-      "charge": "moyenne"
+      "charge": "moyenne",
+      "modele": "opus",
+      "effort": "high"
     },
     {
       "id": "ecrans-7",
@@ -258,7 +284,9 @@
       ],
       "migrations": [],
       "banc": "fumée",
-      "charge": "forte"
+      "charge": "forte",
+      "modele": "opus",
+      "effort": "high"
     },
     {
       "id": "ecrans-8",
@@ -278,7 +306,10 @@
       ],
       "migrations": [],
       "banc": "fumée",
-      "charge": "forte, reprise prévue"
+      "charge": "forte, reprise prévue",
+      "modele": "fable",
+      "effort": "high",
+      "modele_raison": "navigation entière, « Mon sac » en deux états"
     },
     {
       "id": "ecrans-9",
@@ -298,7 +329,9 @@
       ],
       "migrations": [],
       "banc": "fumée",
-      "charge": "moyenne"
+      "charge": "moyenne",
+      "modele": "opus",
+      "effort": "high"
     },
     {
       "id": "ecrans-10",
@@ -319,7 +352,9 @@
       ],
       "migrations": [],
       "banc": "fumée",
-      "charge": "moyenne"
+      "charge": "moyenne",
+      "modele": "opus",
+      "effort": "high"
     },
     {
       "id": "ecrans-11",
@@ -339,7 +374,9 @@
       ],
       "migrations": [],
       "banc": "fumée",
-      "charge": "moyenne"
+      "charge": "moyenne",
+      "modele": "opus",
+      "effort": "high"
     },
     {
       "id": "contenu-1",
@@ -358,7 +395,9 @@
       "attend": [],
       "migrations": [],
       "banc": "fumée",
-      "charge": "forte"
+      "charge": "forte",
+      "modele": "opus",
+      "effort": "high"
     },
     {
       "id": "contenu-2",
@@ -379,7 +418,9 @@
       ],
       "migrations": [],
       "banc": "fumée",
-      "charge": "moyenne"
+      "charge": "moyenne",
+      "modele": "opus",
+      "effort": "high"
     },
     {
       "id": "contenu-3",
@@ -400,7 +441,9 @@
         "mig-histoire (ex N+4)"
       ],
       "banc": "fumée",
-      "charge": "forte, reprise prévue"
+      "charge": "forte, reprise prévue",
+      "modele": "opus",
+      "effort": "high"
     },
     {
       "id": "contenu-4",
@@ -420,7 +463,10 @@
         "mig-copiste-carnet (ex N+6)"
       ],
       "banc": "fumée",
-      "charge": "forte"
+      "charge": "forte",
+      "modele": "fable",
+      "effort": "high",
+      "modele_raison": "soixante remplacements gardés en prod, garde-fous de lore"
     },
     {
       "id": "contenu-5",
@@ -446,7 +492,9 @@
         "mig-pages-servies (remplace N+5 : base neuve et « Mon sac »)"
       ],
       "banc": "fumée",
-      "charge": "forte"
+      "charge": "forte",
+      "modele": "opus",
+      "effort": "high"
     },
     {
       "id": "contenu-6",
@@ -466,7 +514,10 @@
       ],
       "migrations": [],
       "banc": "fumée",
-      "charge": "forte"
+      "charge": "forte",
+      "modele": "fable",
+      "effort": "high",
+      "modele_raison": "route nouvelle, gestes du prof, droits"
     },
     {
       "id": "fin-1",
@@ -507,7 +558,10 @@
       ],
       "migrations": [],
       "banc": "complet",
-      "charge": "moyenne"
+      "charge": "moyenne",
+      "modele": "fable",
+      "effort": "high",
+      "modele_raison": "cohérence de tout le chantier, règles v4"
     },
     {
       "id": "fin-2",
@@ -526,11 +580,21 @@
       ],
       "migrations": [],
       "banc": "complet",
-      "charge": "forte, reprise prévue"
+      "charge": "forte, reprise prévue",
+      "modele": "opus",
+      "effort": "high"
     }
   ],
   "plafond": {
     "sessions_de_lot": 24,
     "reprises": 8
+  },
+  "modeles": {
+    "regle": "Fable pour un lot qui touche le moteur côté serveur, porte une migration qui réécrit des données de prod, refond un composant racine ou tient un fichier que beaucoup d'autres lots modifient ; Opus pour les autres. Décision DEC-101 (29/11).",
+    "repli": "modèle refusé ou indisponible : Opus, effort élevé, noté dans ETAT.md",
+    "orchestratrice": {
+      "modele": "opus",
+      "effort": "high"
+    }
   }
 }

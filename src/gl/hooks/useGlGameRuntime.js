@@ -13,6 +13,7 @@ import {
   GL_DEFAULT_GAMEPLAY,
   computeCanRequestAction,
   computeCanSpellCast,
+  computeMarkerArrivalEnabled,
 } from '../utils/glGameplayRules.js';
 import {
   resolveBoardMovementConfig,
@@ -550,10 +551,17 @@ export function useGlGameRuntime({
     [isGuest, showStaffAdminUi, gameplaySettings, auth, currentTeamId],
   );
 
-  const markerArrivalEnabled = useMemo(() => {
-    if (showStaffAdminUi) return true;
-    return !gameplaySettings.qcmMjOnly;
-  }, [showStaffAdminUi, gameplaySettings.qcmMjOnly]);
+  // En « Tenir à deux », le plateau d'un élève n'ouvre plus ses propres fenêtres de case.
+  const tenirEnabled = !!gameState?.tenir?.enabled;
+  const markerArrivalEnabled = useMemo(
+    () =>
+      computeMarkerArrivalEnabled({
+        showStaffAdminUi,
+        gameplaySettings: { qcmMjOnly: gameplaySettings.qcmMjOnly },
+        gameState: { tenir: { enabled: tenirEnabled } },
+      }),
+    [showStaffAdminUi, gameplaySettings.qcmMjOnly, tenirEnabled],
+  );
 
   const canSpellCast = useMemo(
     () =>

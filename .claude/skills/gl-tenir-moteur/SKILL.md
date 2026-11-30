@@ -19,15 +19,24 @@ registre de `lib/glSettings.js`, puis `data/gl/tenir/reglages-defaut.json` (et s
 
 ## L'escalier du chapitre 1 (ensemble unifié, M8)
 
-Au plateau 1, les règles s'ouvrent séance après séance : 1 avancer, chercher, défi de case,
-défis de la Trame ; 2 tenir, l'erreur du jour ; 3 le voile, la page témoin, trois sorts, la jauge
-de Lumière ; 4 le Marché, trois sorts de plus.
+Au plateau 1, les règles s'ouvrent en **cinq** séances : 1 avancer, chercher, défis de la
+Trame ; 2 tenir, l'erreur du jour, le défi de case ; 3 le voile, la page témoin ; 4 trois sorts,
+la jauge de Lumière ; 5 le Marché, les derniers sorts.
 
 - Cœur pur `src/shared/glTenirEscalierCore.js` (miroir `lib/shared/`) : `escalierPourTour`,
   `etatEscalier`, `moduleOuvert(resolved, module)`, `sortOuvert(resolved, code)`.
 - Le **pas** vit dans les surcharges de la partie (`escalier`, `escalier_pas`) : posé par
   `POST /api/gl/games` au plateau 1 (réglage `tenir_escalier`), + 1 à la clôture d'un tour, + 1
   sur `POST …/tenir/escalier/suite` (`lib/glEscalier.js › avancerTx`), jamais en arrière.
+- **Une marche par jour** : à la clôture d'un tour, rien ne monte si la dernière montée (dernier
+  évènement `escalier_pas`, ou création de la partie) a moins de 12 h — comparé **en SQL**
+  (`derniereMonteeDePlusDUnJourTx`), jamais un `new Date()` contre une colonne écrite par
+  `NOW()`. « Ouvrir la suite » n'est pas bridé. Un test ou le banc vieillit ces dates par SQL.
+- **Sort éteint par un réglage** : `SORTS_A_REGLAGE` du cœur (`SL005` → `relance`, réglage
+  `gameplay.tenir_relance`, éteint par défaut). `sortOuvert` le ferme, escalier ou non ; le sort
+  reste au catalogue. Tout lecteur qui sert un sort à un écran passe par `sortOuvert`
+  (`buildSortsParMoment`, `game.chapter_spells`, `relanceDisponibleTx`, la ligne d'Olu
+  `lignesServies`). Éteint, aucun jet n'est mis en suspens.
   `PUT /tenir/profil` ne choisit jamais le pas.
 - `resolveTenirSettings` ferme déjà `voile`, `marche` et `olu_erreur_du_jour` : une règle qui lit
   ces réglages n'a rien à faire. Pour le reste, appeler `moduleOuvert` (`tenir`, `lumiere`,
@@ -46,8 +55,9 @@ de Lumière ; 4 le Marché, trois sorts de plus.
 - File du prof (`lib/glDemandes.js`) : `des_a_valider`, `jet_en_suspens`, `sort_a_appliquer`
   (« Sort à honorer »), `plume` (« Lettre à relire »), `mentorat`, `chimere`, `defi_case`,
   `nommer`. Sorties automatiques dans `solderAttentesDeSeanceTx` (`lib/glTour.js`).
-- Surfaces : `tableau` (le prof porte les gestes de l'équipe active), `hybride`, `tablette`
-  (`resolveSurface`). Au tableau, rien ne change sans décision.
+- Surfaces : `tableau` (le prof porte les gestes de l'équipe active), `tablette`, et `hybride`
+  (anciennes parties seulement : plus proposée par les sélecteurs) (`resolveSurface`). Au
+  tableau, rien ne change sans décision.
 - Chaque phase est chronométrée (`gl_game_round_phases`, `lib/glRoundPhases.js`).
 - Sabliers : `lib/glSablier.js` + `src/shared/glSablierCore.js`, composant `GLSablier`.
 
@@ -66,7 +76,7 @@ Côté serveur : `assertActionOuverte` (`lib/glTour.js`) pour lancer / répondre
 Les routes prof portent `requireGlPermission('gl.game.manage')`.
 
 L'écran lit les droits servis (`tenir.permissions`) et **cache** un geste fermé : il ne l'ouvre
-jamais, et ne le montre plus grisé (sauf l'ancien écran, gardé en surface `tableau`).
+jamais, et ne le montre plus grisé.
 
 ## Plusieurs appareils par équipe (ensemble unifié, M13)
 
@@ -118,11 +128,21 @@ Trois écrans, aucune règle : ils rangent ce que le serveur sert. Rien n'y ouvr
   état nouveau a toujours une sortie** (geste, temps réel ou « Continuer »).
 - **Toute la logique de l'écran** (instantané du tour, question de case, Olu, péripétie, état
   périmé, main, version d'état, présences, jet en suspens) vit dans le hook `useGlTenirEquipe`
-  (`src/gl/hooks/`), lu par le nouvel écran **et** par l'ancien : une correction vaut pour les
-  deux. `useGlTempsReelCoupe` dit quand le socket est coupé depuis plus de 4 s.
-- **Surface `tableau`** : `GLTenirEquipeView` (l'ancien écran, cinq boutons grisés) est gardé
-  tel quel aux deux points de montage (`auTableau`, `ecranEquipeEnTrois`). Ne pas le supprimer
-  sans décision.
+  (`src/gl/hooks/`). `useGlTempsReelCoupe` dit quand le socket est coupé depuis plus de 4 s.
+- **Un seul écran d'équipe** (décision du 23/11/2026) : l'ancien écran empilé a disparu. En
+  surface `tableau`, le serveur n'ouvre aucun geste à l'équipe ; la carte dit « Le tour se joue
+  au tableau. ».
+- **Au tableau, le poste du prof** : `GLTourScreen` monte `GLTourEquipeActive` (bloc « Équipe
+  active ») — l'écran d'équipe avec `agirPourEquipe` : chaque geste porte le `teamId` de l'équipe
+  active (`useGlChasse`, `useGlTenirTour`, `useGlQuestionDeCase`, option `teamId`), les bourses
+  sont masquées, le plateau n'ouvre aucune fenêtre. `finDuTour` donne à la carte son état
+  `suivante` (« Équipe suivante » ; « Le voile avance » pour la dernière équipe), « Passer » et
+  « Passer la question ». Le serveur refuse de passer la main sur une question de case sans
+  aucune réponse (409 `QUESTION_DUE`, `equipeSuivanteTx`). Un geste nouveau de l'écran d'équipe
+  doit donc passer son `teamId` quand le hook en reçoit un.
+- **Plus de fenêtre du plateau en « Tenir »** : `markerArrivalEnabled` est faux pour une
+  tablette, un compte d'élève, le bloc et la projection (`computeMarkerArrivalEnabled`) ; seul
+  le plateau du prof garde la sienne. Le moteur applique lui-même la case de chaque arrivée.
 - **Un geste nouveau à l'écran** : son droit dans `maintenantVousPouvez`, sa place dans
   `ORDRE_DES_GESTES`, son libellé dans `glTenirMoment.js` (au « vous » : le test de contenu
   `tests/content/gl-adresse-ecran-equipe.test.js` relit ces fichiers), `data-geste="<geste>"`
@@ -173,6 +193,10 @@ Trois écrans, aucune règle : ils rangent ce que le serveur sert. Rien n'y ouvr
   un cas dans `clesPremiereFois`, une ligne `premiere_fois` dans `olu-lignes.json`.
   Exception : `olu-pf-comptes` n'a aucun évènement — c'est la tablette qui la dit elle-même,
   une fois par onglet (`useGlTenirOlu`, option `ligneDeLEcran`).
+  `olu-pf-main` a le sien, `main_prise`, écrit hors d'une route : la garde d'équipe l'insère à la
+  première main **gardée** quand un autre écran de la même équipe est connecté
+  (`lib/glEquipeEtat.js › direLaPremiereMain`, sockets de la salle par
+  `lib/realtime.js › listGlGameSocketAuths`) ; il n'existe que s'il porte la ligne.
 - **Tout type émis a un libellé** dans `lib/glJournalPresentTenir.js` et figure dans
   `TENIR_EVENT_TYPES` (`tests/gl-journal-tenir-exhaustif.test.js` le vérifie). Le libellé
   respecte les garde-fous (skill `gl-tenir-garde-fous`).

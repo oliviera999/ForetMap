@@ -38,7 +38,7 @@ Les anciens lots sont donnés dans leur ancien ordre de priorité. Les nouveaux 
 
 ## 2. Étapes
 
-106 lignes pour les 106 étapes du plan. Une ancienne étape coupée en deux a deux lignes ; quatre étapes sont nouvelles.
+107 lignes pour les 107 étapes du plan. Une ancienne étape coupée en deux a deux lignes ; cinq étapes sont nouvelles.
 
 | Ancienne étape | Texte d'origine | Ancien lot | Nouvelle étape | Nom dans le plan | Titre | Remarque |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -70,7 +70,7 @@ Les anciens lots sont donnés dans leur ancien ordre de priorité. Les nouveaux 
 | 24 | prompt | 2 | `contenu-1.1`, `contenu-1.2`, `contenu-1.3`, `contenu-1.4`, `contenu-1.5` | 24 | Catalogues : erreurs d'Olu, péripéties, retours de zones | — |
 | 24 quinquies | prompt | 2 | `contenu-1.5` | 24 quinquies-Z | Questions qui se lisent sur le plateau ou dans l'indice | nommée « 24 quinquies-Z » pour la distinguer de celle de l'addendum 4 |
 | 25 | prompt | 5 | `moteur-3.4` | 25 | Journal et tour resté ouvert | — |
-| 26 | prompt | 5 | `moteur-3.2` | 26 | Retirer le sort Relance | — |
+| 26 | prompt | 5 | `moteur-3.2` | 26 | Éteindre le sort Relance par un réglage | précisée le 29/11 (`DEC-099`) : éteint et rallumable, pas retiré |
 | 27 | prompt | 3 | `ecrans-1.2` | 27 | Deux surfaces, pas trois | — |
 | 29 | prompt | 3 | `ecrans-1.4` | 29 | Bilan Team Spirit : le formulaire relit ce qui est enregistré | — |
 | 30 | prompt | 6 | `ecrans-2.3` | 30 | Une question ne se lit jamais avec sa réponse visible | — |
@@ -148,6 +148,7 @@ Les anciens lots sont donnés dans leur ancien ordre de priorité. Les nouveaux 
 | aucune | décisions du 24/11 après-midi | aucun | `contenu-5.7` | SAC-3 | « Mon sac » : catalogues et page des règles | étape nouvelle |
 | aucune | décisions du 24/11 après-midi | aucun | `contenu-5.5` | JOURNAL-1 | Le « +1 » de « Mon journal » | étape nouvelle |
 | aucune | décisions du 24/11 après-midi | aucun | `contenu-5.6` | TRACES-1 | Les traces de passage | étape nouvelle |
+| aucune | décision du 29/11 | aucun | `moteur-3.5` | PROGRESSION-1 | Progression : autant de cases que l'équipe en paie | étape nouvelle (`DEC-100`) |
 
 ## 3. Migrations
 
@@ -159,7 +160,7 @@ d'intégration (`REGLES_COMMUNES.md`, section 6).
 | --- | --- | --- | --- | --- |
 | `N+1` | 4, étape 7 | `mig-lumiere-trame` | `moteur-5` | à écrire. Garde vérifiée en prod le 24/11 : la colonne `trame_total` n'existe pas encore |
 | `N+2` | Q, étape 19 | `mig-cases-question` | `moteur-4` | à écrire. Garde vérifiée : 61 cases portent encore l'ancien texte |
-| `N+3` | 5, étape 26 | `mig-relance` | `moteur-3` | conditionnelle : seulement si l'import du catalogue ne suffit pas. Sans doute inutile : `SL005` est lié à six chapitres, et l'import passe le sort en « proposé » |
+| `N+3` | 5, étape 26 | `mig-relance` | `moteur-3` | **sans objet depuis le 29/11** (`DEC-099`) : Relance reste `officiel` et lié en base, c'est un réglage qui le ferme ; aucune migration |
 | `N+4` | H, étape H3 | `mig-histoire` | `contenu-3` | à écrire. `LQCM0358` à `LQCM0369` sont libres ; le plus haut code en prod est `LQCM0405` |
 | `N+5` | V, étape V4 | `mig-pages-servies` | `contenu-5` | sans objet en prod : ses sept écritures y sont depuis le 24/11 à 11 h 15. Remplacée par `mig-pages-servies` : aligner une base neuve sur la prod et renommer la section « Le Seuil » de la page des règles (colonne `body_markdown`) |
 | `N+6` | C, étapes C1 et C1 ter | `mig-copiste-carnet` | `contenu-4` | à écrire. Gardes vérifiées : 9 sur 9, et 60 remplacements sur 60 |

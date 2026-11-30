@@ -231,14 +231,17 @@ Le lot est **piloté par la donnée** : dans **Contenus → Carnet de Sélène**
 « offert à l'ouverture » d'un feuillet le fait entrer ou sortir du lot (modifiable aussi
 en masse sur une sélection). Aucun développement n'est nécessaire pour l'ajuster.
 
-### La liasse du copiste, en fin de voyage
+### La liasse de fin de voyage
 
-Le copiste ponctue déjà le voyage (un feuillet par milieu, un à l'entrée de chaque pays),
-mais sa **liasse personnelle** — sa préface, ses marginalia, ses trois actes, sa confession,
-et les deux pages qui expliquent que le carnet de Sélène s'arrête sur un mot suspendu — est
-d'un autre ordre : une réflexion _sur_ l'histoire, à lire quand elle a été vécue.
+Les dernières pages de Sélène — dont celles qui expliquent que son carnet s'arrête sur un mot
+suspendu — ne se trouvent pas en chemin : elles se lisent quand l'histoire a été vécue.
 
-Elle est donc **remise en bloc à la clôture** d'une partie du **dernier plateau** (chapitre
+> ⚠️ **Point d'attention** — Les anciennes pages du copiste ne font plus partie de cette
+> liasse : elles sont rangées (inactives, jamais effacées). Elles sont remplacées par 41 notes
+> et 4 enveloppes, qui existent dans le carnet du prof (**Contenus → Carnet de Sélène**) mais
+> qu'aucun écran d'élève ne montre encore : leur écran arrive dans une prochaine version.
+
+La liasse est donc **remise en bloc à la clôture** d'une partie du **dernier plateau** (chapitre
 adossé au plateau 4, le dernier de l'année) : la partie passe en « terminée », chaque équipe reçoit la liasse
 entière, sans QCM et sans coût. Deux raisons à ce déclenchement tardif : livrée plus tôt,
 elle dévoilerait la fin ; jamais livrée, elle laisserait croire qu'il manque un feuillet.
@@ -247,9 +250,7 @@ Pour une classe qui s'arrête avant le chapitre 4, ou pour une dernière séance
 peut **remettre une liasse à la demande** (ouverture ou clôture) depuis la console : la
 remise est sans effet sur les feuillets déjà trouvés, elle ne fait que compléter.
 
-La liasse se lit dans l'**ordre du récit** : les trois « actes » du copiste y sont placés là
-où son texte les appelle — le premier au début du voyage, le deuxième juste après la scène de
-la tourbière qu'il commente, le troisième en tout dernier, après les feuillets vierges.
+La liasse se lit dans l'**ordre du récit**.
 
 > ⚠️ **Point d'attention** — La découverte par zone-feuillet exige que le chapitre
 > soit **rattaché à un plateau** compatible (les plateaux joués sont 1 à 4). Un chapitre sans plateau rend
@@ -326,8 +327,7 @@ l'a trouvée ne gagne rien de plus). Les Gnomes réparent les pages pâlies.
 - **Case Souffle** : au tour suivant, l'équipe ne lance **qu'un dé** — le même effet pour les deux
   peuples, sur les quatre plateaux. Ni recul, ni tour passé, ni ressource retirée. L'écran d'équipe,
   la console et la projection affichent « Au prochain tour : un seul dé », puis « Ce tour-ci : un
-  seul dé » le tour où il est dû. Sentier l'empêche ; la relance gagnée par une bonne réponse se
-  joue à deux dés. **Cela ne dure qu'un tour** : une équipe qui ne lance pas au tour suivant
+  seul dé » le tour où il est dû. Sentier l'empêche. **Cela ne dure qu'un tour** : une équipe qui ne lance pas au tour suivant
   (absence, temps écoulé) retrouve ses deux dés au tour d'après.
 - **Cases** : une case Trame donne une gemme à chaque membre (aux deux peuples) ; une case positive
   donne son mouvement, sans ressource ; plus aucune case ne fait reculer.
@@ -338,7 +338,7 @@ l'a trouvée ne gagne rien de plus). Les Gnomes réparent les pages pâlies.
   question sur cinq vient d'un biome déjà traversé. Réglages : « Questions de case : difficulté
   maximale par plateau » et « Questions de case d'un biome déjà traversé ».
 - **Lumière** : une jauge commune qui ne descend jamais. Chaque carte Team Spirit gardée ajoute 1,
-  l'erreur d'Olu corrigée ajoute 1, un défi de la Trame réussi en équipe ajoute 10. À 100, le voile
+  l'erreur d'Olu corrigée ajoute 1, un défi de la Trame réussi en équipe ajoute 10 (les défis apportent au plus 100 par chapitre). À 100, le voile
   recule de 5 tout seul et la jauge repart à zéro : plus rien à choisir. Les cartes ne font plus
   avancer les pions.
 
@@ -346,8 +346,9 @@ l'a trouvée ne gagne rien de plus). Les Gnomes réparent les pages pâlies.
 (Avant-garde, Gardiens du carnet, Compagnons, Esprit d'équipe), un par
 équipe au plus, deux sceaux de peuple (Révélatrices, Mains), un titre par honneur et par biome qui
 suit les élèves (affiché sous la mascotte au chapitre suivant) ; les **badges** individuels
-(Première page, Lecteur, Fouilleur, Trouveur, Mains tendues, Veilleur, Nommeur, Cartographe,
-Passeur de seuil ; Chuchoteur et Correcteur du renard à votre main) ne donnent aucune ressource et
+(Fouilleuse / Fouilleur, Trouveuse / Trouveur, Lectrice / Lecteur, Mains tendues, Veilleuse /
+Veilleur, Nommeuse / Nommeur, Cartographe, Grande voyageuse / Grand voyageur… ; Chuchoteuse /
+Chuchoteur et Correctrice / Correcteur du renard à votre main) ne donnent aucune ressource et
 ne font aucun classement. Les **missions** (papier) se saisissent « réussie » → sceau et titre.
 
 ## Ensemble unifié : le chapitre 1 s'apprend en jouant (17 novembre 2026)
@@ -356,16 +357,17 @@ Au plateau 1, les règles ne s'expliquent plus d'un bloc : elles **s'ouvrent sé
 séance**. C'est l'**escalier du chapitre 1**, qui remplace l'ancien profil « Prologue ».
 
 1. **Séance 1** : avancer (les dés, les cases, la question de case, les péripéties), chercher
-   (deux fouilles, chaud, tiède, froid), le défi de case, et les défis de la Trame hors du tour.
-2. **Séance 2** : tenir une page (la page trouvée attend un lecteur de l'autre peuple) et
-   l'erreur du jour d'Olu.
-3. **Séance 3** : le voile et son premier dé gris, la **page témoin** (une zone proche du
-   départ pâlit toute seule, pour que les Gnomes essaient la réparation), trois sorts, la jauge
-   de Lumière.
-4. **Séance 4** : le Marché et trois sorts de plus. Ensuite, plus rien de nouveau.
+   (deux fouilles, chaud, tiède, froid), et les défis de la Trame hors du tour.
+2. **Séance 2** : tenir une page (la page trouvée attend un lecteur de l'autre peuple),
+   l'erreur du jour d'Olu et le défi de case.
+3. **Séance 3** : le voile et son premier dé gris, la **page témoin** (une zone juste
+   derrière la dernière équipe pâlit toute seule, pour que les Gnomes essaient la réparation).
+4. **Séance 4** : trois sorts et la jauge de Lumière.
+5. **Séance 5** : le Marché et les derniers sorts. Ensuite, plus rien de nouveau.
 
-Chaque tour clos monte une marche ; le MJ peut en monter une de plus d'un bouton (« Ouvrir la
-suite »), jamais redescendre. Aux plateaux 2, 3 et 4, tout est ouvert dès la première séance.
+La clôture d'un tour monte une marche, une par jour au plus (12 h) ; le MJ peut en monter une de
+plus d'un bouton (« Ouvrir la suite »), jamais redescendre. Un chapitre 1 joué en quatre séances
+n'atteint donc pas la marche 5, sauf « Ouvrir la suite » à la séance 4. Aux plateaux 2, 3 et 4, tout est ouvert dès la première séance.
 
 **Au camp**, l'écran annonce « Ce qui change au prochain chapitre » en trois lignes : le peuple
 de l'élève, ses nouveaux sorts, et ce que le plateau apporte (davantage de pages à retrouver, un

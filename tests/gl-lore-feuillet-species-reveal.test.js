@@ -14,7 +14,11 @@ const {
   assignPlayerToGameTeam,
   signTokens,
 } = require('./helpers/glFixtures');
-const { biomeToPays } = require('../lib/glLoreFeuilletSpeciesReveal');
+const {
+  biomeToPays,
+  pickFeuilletForSpeciesStudy,
+  pagesDuPasseur,
+} = require('../lib/glLoreFeuilletSpeciesReveal');
 
 const stamp = Date.now();
 let playerToken = '';
@@ -109,6 +113,38 @@ test('biomeToPays mappe le parcours équateur→pôle', () => {
   assert.strictEqual(biomeToPays('taiga'), 4);
   assert.strictEqual(biomeToPays('mangrove'), null);
   assert.strictEqual(biomeToPays('prairie'), null);
+});
+
+test('Tenir (lot contenu-2) : une page du Passeur ne se gagne pas par une fiche d’espèce', async () => {
+  const db = { queryAll, queryOne, execute };
+  // Pages du Passeur d'un plateau d'essai : seules les actives comptent.
+  const PLATEAU = 97;
+  await execute('DELETE FROM gl_tenir_passeur_pages WHERE plateau = ?', [PLATEAU]);
+  await execute(
+    `INSERT INTO gl_tenir_passeur_pages (plateau, ordre, feuillet_code, ordre_voyage, titre, biome_slug, actif)
+     VALUES (?, 1, 'test-p5-a', 900, 'Page de route', 'toundra', 1),
+            (?, 2, 'test-p5-c', 900, 'Ancienne page de route', 'toundra', 0)`,
+    [PLATEAU, PLATEAU],
+  );
+  try {
+    assert.deepStrictEqual(await pagesDuPasseur(db, PLATEAU), ['test-p5-a']);
+    assert.deepStrictEqual(await pagesDuPasseur(db, null), []);
+    const base = { gameId, teamId, speciesCode: 'SP-T01', biomeSlug: 'toundra' };
+    // Sans exclusion : la première page du pays ; avec, le canal `espece_pays` passe à la suivante.
+    assert.strictEqual((await pickFeuilletForSpeciesStudy(db, base)).feuillet_code, 'test-p5-a');
+    const exclure = await pagesDuPasseur(db, PLATEAU);
+    const choisi = await pickFeuilletForSpeciesStudy(db, { ...base, exclure });
+    assert.strictEqual(choisi.feuillet_code, 'test-p5-b');
+    // Le feuillet dédié à une espèce suit la même règle.
+    const dedie = await pickFeuilletForSpeciesStudy(db, {
+      ...base,
+      speciesCode: 'SP0049',
+      exclure: ['ep-VI-06'],
+    });
+    assert.notStrictEqual(dedie?.feuillet_code, 'ep-VI-06');
+  } finally {
+    await execute('DELETE FROM gl_tenir_passeur_pages WHERE plateau = ?', [PLATEAU]);
+  }
 });
 
 test('5 espèces toundra révèlent les feuillets espece_pays du pays 5 dans l ordre', async () => {

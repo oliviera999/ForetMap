@@ -167,6 +167,41 @@ describe('GLGlossaryPopover', () => {
     ).not.toBeInTheDocument();
   });
 
+  /**
+   * Lot ecrans-4.6 (décision I2) : le mot ouvert comme piste depuis l'écran d'équipe est une
+   * feuille en lecture seule, avec un seul bouton, « Revenir au jeu ».
+   */
+  test('lecture seule : ni accusé, ni import, ni lien vers le glossaire, ni terme lié — un seul bouton, « Revenir au jeu »', async () => {
+    vi.mocked(apiGL).mockResolvedValue(TERM_DETAIL);
+    const onClose = vi.fn();
+    const onOpenFullGlossary = vi.fn();
+    render(
+      <GLGlossaryPopover
+        open
+        glossaryCode="GL0001"
+        onClose={onClose}
+        onOpenFullGlossary={onOpenFullGlossary}
+        learningProgress={{ isGlossaryLearned: () => false, markLocal: vi.fn() }}
+        lectureSeule
+      />,
+    );
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Biome' })).toBeTruthy());
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.textContent).toContain('Grande région écologique homogène.');
+    const boutons = [...dialog.querySelectorAll('button')];
+    expect(boutons).toHaveLength(1);
+    expect(boutons[0].textContent).toBe('Revenir au jeu');
+    expect(boutons[0].getAttribute('data-testid')).toBe('gl-piste-revenir');
+    expect(screen.queryByText('Termes liés')).toBeNull();
+    expect(screen.queryByText('Voir le glossaire scientifique complet')).toBeNull();
+    expect(screen.queryByText('Marquer comme appris')).toBeNull();
+    expect(dialog.querySelectorAll('a')).toHaveLength(0);
+    fireEvent.click(boutons[0]);
+    await vi.advanceTimersByTimeAsync(400);
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    expect(onOpenFullGlossary).not.toHaveBeenCalled();
+  });
+
   test("n'est pas rendu quand fermé", () => {
     render(
       <GLGlossaryPopover

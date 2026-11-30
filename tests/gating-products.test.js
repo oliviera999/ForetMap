@@ -79,6 +79,7 @@ test('descripteurs : tables, types, capacités, source des questions (inchangés
   assert.equal(gl.resourceTypes, GL_RESOURCE_TYPES);
   assert.deepEqual([...fm.markable].sort(), ['glossary', 'plant', 'tutorial']);
   assert.deepEqual([...gl.markable].sort(), [
+    'chapter_story',
     'content_page',
     'ecosystem',
     'feuillet',
@@ -92,12 +93,16 @@ test('descripteurs : tables, types, capacités, source des questions (inchangés
     questionDatasets: false,
     teamAnswers: false,
     chapterGranularity: false,
+    rotatingQuestionOrder: false,
+    softLockMessages: false,
   });
   assert.deepEqual(gl.capabilities, {
     levelFilter: false,
     questionDatasets: true,
     teamAnswers: true,
     chapterGranularity: true,
+    rotatingQuestionOrder: true,
+    softLockMessages: true,
   });
   assert.equal(fm.questions.source, 'quiz_questions');
   assert.equal(fm.questions.levelColumn, 'niveau');

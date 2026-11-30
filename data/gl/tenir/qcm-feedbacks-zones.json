@@ -1,30 +1,30 @@
 {
  "format": "gl.qcm.feedbacks/2",
- "note": "Remplacement gardé : n'écrire un retour que si la colonne est vide ou commence par « Non » (retour d'origine). Une retouche d'auteur n'est jamais écrasée.",
+ "note": "Remplacement gardé : n'écrire un retour que si la colonne est vide ou commence par « Non » (retour d'origine). Une retouche d'auteur n'est jamais écrasée. Questions des zones du plateau 1 réécrites le 23/11 (audit de la partie 16) ; la migration 344, gardée par l'ancien énoncé, ne s'applique plus. Questions des zones des plateaux 2 à 4 réécrites le 24/11 ; les retours ci-dessus suivent les nouveaux énoncés.",
  "feedbacks": {
   "QCM0069": {
-   "b": "Les fourmis magnan vivent et chassent ensemble, par millions : c'est leur force.",
-   "c": "Les ouvrières n'ont pas d'ailes : elles marchent, en colonne serrée sur le sol.",
-   "d": "Ce sont d'autres fourmis, en Amérique, qui portent des feuilles ; les magnan, elles, chassent.",
-   "e": "Au contraire : elles n'ont pas de nid fixe, la colonie se déplace sans cesse en chassant."
+   "a": "Les magnans mordent fort et sont des millions : peu d'oiseaux s'y frottent. Que font les autres petites bêtes quand la colonne arrive ?",
+   "b": "Les magnans ne protègent personne : tout ce qui ne fuit pas risque d'être mordu.",
+   "c": "Les fourmis qui coupent des feuilles vivent en Amérique. Les magnans, elles, chassent.",
+   "e": "Les fourmis ne transportent pas d'eau. Ce qui compte se passe devant la colonne, pas derrière."
   },
   "QCM0251": {
-   "b": "Le baobab est plutôt trapu : 20 à 25 m de haut, mais un tronc énorme.",
-   "c": "Il pousse très lentement, et peut vivre plus de mille ans.",
-   "d": "Ses fruits (le pain de singe) se mangent : animaux et humains en raffolent.",
-   "e": "Il perd ses feuilles en saison sèche pour économiser l'eau, mais il en porte à la saison des pluies."
+   "a": "Un éléphant ne mange pas d'insectes : il mange des plantes. Et en saison sèche, qu'est-ce qui manque le plus ?",
+   "b": "Ce n'est pas un marquage : les éléphants arrachent et mâchent le bois. Que contient-il ?",
+   "c": "Pour se gratter, un tronc suffit, sans l'abîmer. Ici, l'éléphant arrache et avale le bois.",
+   "d": "Il y a parfois des abeilles dans les vieux baobabs, mais l'éléphant, lui, avale le bois du tronc."
   },
   "QCM0436": {
-   "b": "On les trouve autour de la Méditerranée, là où l'été est chaud et sec.",
-   "c": "Ce sont des arbres de terre sèche, pas des plantes d'eau.",
-   "d": "Au contraire, ils sont riches en résine, ce qui les rend d'ailleurs très inflammables.",
-   "e": "Ils gardent leurs aiguilles toute l'année : leur feuillage est persistant."
+   "a": "La cendre ne refroidit rien. Regarde plutôt ce que le feu a dégagé autour du sol.",
+   "c": "Les insectes reviennent vite après un feu. Qu'est-ce qui a changé au-dessus du sol ?",
+   "d": "Il n'y a pas de pluie spéciale après un feu. Pense à ce qui manquait au pied des grands arbres, avant.",
+   "e": "Une graine brûlée ne pousse plus. Celles des cônes fermés ont été protégées : où tombent-elles ?"
   },
   "QCM0195": {
-   "b": "Ces fleurs ont besoin des insectes pour être pollinisées : elles ne les fuient pas.",
-   "c": "Ce sont des plantes vivaces : elles reviennent chaque printemps grâce à leur bulbe ou leur tige souterraine.",
-   "d": "Elles en ont besoin, et les premiers bourdons du printemps viennent les visiter.",
-   "e": "Une plante n'a pas peur : elle profite de la lumière quand elle arrive jusqu'au sol, avant que les feuilles des arbres ne la cachent."
+   "a": "Ce ne sont pas des lianes : elles restent au ras du sol. Que reste-t-il d'elles quand tout est sombre ?",
+   "b": "Elles reviennent chaque année au même endroit. Comment, si on ne les voit plus en été ?",
+   "c": "Sans lumière, une fleur ne fabrique plus assez de sucre. Relis leur fiche : que font-elles de leurs réserves ?",
+   "d": "Une plante ne marche pas. Relis leur fiche : où vont leurs réserves quand les feuilles fanent ?"
   },
   "QCM0618": {
    "b": "Les tourbières sont des milieux d'eau douce, loin de la mer.",
@@ -39,39 +39,39 @@
    "e": "La mésange bleue picore insectes et graines dans les arbres, en plein jour."
   },
   "QCM0396": {
-   "b": "C'est l'inverse : l'étang du castor accueille poissons, grenouilles, insectes et oiseaux.",
-   "c": "Le castor ne visite pas les fleurs : il ronge les arbres pour se nourrir et construire.",
-   "d": "Le castor est herbivore ; c'est plutôt le loup qui le chasse.",
-   "e": "La tourbe vient des mousses qui s'accumulent sans pourrir ; le castor, lui, construit des barrages."
+   "b": "Un barrage de branches s'use : il faut le réparer sans cesse. Que devient l'eau quand personne ne le fait ?",
+   "c": "L'eau gèle l'hiver, pas toute l'année. Que devient l'eau retenue sans le barrage ?",
+   "d": "Seul le castor sait construire un barrage. Que devient l'eau retenue quand il part ?",
+   "e": "Le feu n'a rien à voir avec le départ du castor. Pense à l'eau qu'il retenait."
   },
   "QCM0369": {
-   "b": "Les conifères sont pollinisés par le vent ; un poisson ne peut pas le faire.",
-   "c": "Le saumon creuse un petit nid dans le gravier de la rivière pour ses œufs, pas des terriers dans les rives.",
-   "d": "Un poisson ne monte pas aux arbres ! Mais son corps finit par nourrir ceux de la berge.",
-   "e": "Le saumon ne transporte pas de graines : il transporte la richesse de la mer, dans son corps."
+   "a": "L'engrais des saumons aidait les arbres. Que se passe-t-il s'il manque ?",
+   "b": "Le saumon ne sale pas la rivière. Que perd le sol sans lui ?",
+   "c": "Les ours mangent aussi des baies, mais ils ne changent pas pour toujours. Pense plutôt aux arbres.",
+   "d": "Tout est relié dans la taïga. Relis la fiche du saumon : où finit son corps ?"
   },
   "QCM0138": {
-   "b": "Le pavot arctique est une toute petite plante ; ses fruits sont de petites capsules de graines.",
-   "c": "Pendant l'été polaire, il n'y a pas de nuit : il fleurit sous le soleil de minuit.",
-   "d": "Il pousse au sol pendant le court été, quand la neige a fondu.",
-   "e": "Dans la toundra, le vent et le froid gardent les plantes toutes petites : 10 à 15 cm."
+   "a": "Le vent ne profite de rien. Qui pourrait venir se poser au chaud dans la fleur ?",
+   "b": "Un renne ne se chauffe pas en mangeant une fleur. Qui est assez petit pour s'y poser ?",
+   "c": "La neige a déjà fondu quand le pavot fleurit. Qui vient se poser sur la fleur ?",
+   "e": "Aucun oiseau ne couve dans une fleur. Relis sa fiche : qui la pollinise ?"
   }
  },
  "remplacement": {
   "question_code": "GQCM0766",
   "biome_slug": "savane",
   "categorie_slug": "faune",
-  "question": "Pendant que son groupe creuse le sable pour trouver des insectes, un suricate reste debout sur une butte. Pourquoi ?",
-  "choix_a": "Il monte la garde et prévient les autres si un rapace ou un chacal approche",
-  "choix_b": "Il attend que les autres lui apportent à manger parce qu'il est le chef",
-  "choix_c": "Il cherche des fruits dans les arbres",
-  "choix_d": "Il écoute s'il va pleuvoir",
-  "choix_e": "Il compte les petits pour n'en oublier aucun",
+  "question": "Chez les suricates, la sentinelle change souvent. Qu'est-ce que ça permet au groupe ?",
+  "choix_a": "Chacun peut manger à son tour.",
+  "choix_b": "Le chef se repose pendant que les autres travaillent.",
+  "choix_c": "Les petits apprennent à creuser plus vite.",
+  "choix_d": "Les rapaces ne voient plus personne.",
+  "choix_e": "Le groupe n'a plus besoin de cri d'alarme.",
   "reponse_correcte": "A",
-  "feedback_correct": "Oui : c'est la sentinelle. Elle guette le ciel et le sol, et pousse un cri d'alarme différent pour un rapace ou pour un prédateur au sol. Les sentinelles se relaient : chacun guette à son tour.",
-  "feedback_b": "Chez les suricates, chacun cherche sa nourriture ; celui qui est debout ne mange pas, il surveille.",
-  "feedback_c": "Les suricates mangent surtout des insectes et des petits animaux du sol, pas des fruits.",
-  "feedback_d": "Il ne regarde pas les nuages : il guette les prédateurs, pour tout le groupe.",
-  "feedback_e": "Ce sont des adultes « nounous », restés au terrier, qui gardent les petits ; la sentinelle, elle, surveille les prédateurs."
+  "feedback_correct": "Oui : une sentinelle ne mange pas, elle guette. En se relayant, chaque suricate peut chercher sa nourriture, et le groupe n'est jamais sans guetteur. Elle crie différemment pour un rapace ou pour un chacal.",
+  "feedback_b": "Chez les suricates, la garde tourne : ce n'est pas un rôle réservé au chef. Que gagne chacun, à tour de rôle ?",
+  "feedback_c": "Les petits apprennent au terrier, avec des adultes qui les gardent. La sentinelle, elle, surveille.",
+  "feedback_d": "Les rapaces voient très bien depuis le ciel. La sentinelle ne cache personne : elle prévient.",
+  "feedback_e": "Au contraire : c'est la sentinelle qui pousse le cri d'alarme. Sans elle, personne ne prévient."
  }
 }

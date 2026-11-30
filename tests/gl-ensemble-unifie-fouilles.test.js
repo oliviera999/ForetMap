@@ -145,6 +145,53 @@ test('sous le voile : 1 fouille par tour (jamais 0) ; Abri rend le quota entier'
   assert.equal(abri.body.fouilles.quota, 2);
 });
 
+test('la sonde n’entre pas dans le quota : sous le voile, une fouille et la sonde ; fouilles épuisées, la sonde reste', async () => {
+  const ctx = await nouvellePartie('sonde');
+  // Le voile couvre tout le chemin sauf le camp : l'équipe, au départ, est dessous.
+  await execute('UPDATE gl_game_tenir_state SET voile_position = 10 WHERE game_id = ?', [
+    ctx.game.id,
+  ]);
+  const licorne = membre(ctx, 2);
+  // Le droit de sonder, tel que l'écrit une bonne réponse à une question de case.
+  const donnerUneSonde = () =>
+    execute(
+      `INSERT INTO gl_game_tenir_effets (game_id, round_number, team_id, kind, payload_json, created_at)
+       VALUES (?, 1, ?, 'sonde', '{}', NOW())`,
+      [ctx.game.id, ctx.teams[2].id],
+    );
+  const sonder = (point) => fouiller(ctx, licorne, { ...point, sonde: true });
+  const quota = async () =>
+    (await request(app).get(api(ctx, '/chasse')).set(auth(licorne.token)).expect(200)).body
+      .fouilles;
+
+  await donnerUneSonde();
+  const s1 = await sonder(LOIN);
+  assert.equal(s1.status, 201, JSON.stringify(s1.body));
+  assert.equal(s1.body.verdict, 'froid');
+  assert.deepEqual(
+    [(await quota()).quota, (await quota()).restantes],
+    [1, 1],
+    'sous le voile, la fouille unique reste entière après la sonde',
+  );
+  assert.equal((await fouiller(ctx, licorne, LOIN)).status, 201);
+  const epuise = await fouiller(ctx, licorne, { x: 0.9, y: 0.8 });
+  assert.equal(epuise.status, 409);
+  assert.equal(epuise.body.code, 'FOUILLES_EPUISEES');
+  // Plus de fouille, et plus de sonde : les deux refus ne se confondent pas.
+  const sansDroit = await sonder(LOIN);
+  assert.equal(sansDroit.status, 409);
+  assert.equal(sansDroit.body.code, 'PAS_DE_SONDE');
+  // Une seconde bonne réponse dans le tour : la sonde se joue, fouilles épuisées ou non.
+  await donnerUneSonde();
+  const s2 = await sonder(Z1);
+  assert.equal(s2.status, 201, JSON.stringify(s2.body));
+  assert.equal(s2.body.verdict, 'chaud');
+  assert.equal(s2.body.question, null);
+  assert.equal((await page(ctx, 'cz-p1-01'))?.etat ?? 'endormie', 'endormie');
+  const inv = await checkTenirInvariantsFromDb(db, ctx.game.id);
+  assert.deepEqual(inv.violations, []);
+});
+
 test('zone pâlie : refus licorne sans perte ; une équipe gnome la répare avec une fouille ordinaire', async () => {
   const ctx = await nouvellePartie('palie');
   await setPageEtat(ctx, 'cz-p1-02', 'palie');

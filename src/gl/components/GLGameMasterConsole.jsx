@@ -1068,6 +1068,7 @@ export function GLGameMasterConsole({
             onClose={() => setMjSection('live')}
             showFailure={showFailure}
             events={gameState?.events || []}
+            gameState={gameState}
           />
         )}
         {mjSection === 'live' && (

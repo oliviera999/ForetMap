@@ -362,7 +362,7 @@ de la classe, **sans qu'aucun élève ne se connecte**.
   quand un appareil répond à une question, fouille, fait tenir une page ou prépare un sort, les
   autres affichent **« Lina répond… »** (le prénom seul ; « Une autre tablette… » pour une
   tablette) et attendent, une minute au plus — leur écran ne propose alors aucun geste. Si deux écrans jouent le même geste au même
-  instant, un seul compte ; l'autre lit « L'équipe a déjà joué ce geste. Voici où vous en
+  instant, un seul compte ; l'autre lit « L'équipe vient de jouer. Voici où vous en
   êtes. » et se met à jour. Rien n'est jamais retiré à l'équipe.
 - **Un élève absent, ou mis en retrait, regarde** : s'il se connecte avec son compte pendant
   le tour, il voit tout et ne joue rien. Le tour clos, il rejoue.

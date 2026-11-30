@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { apiGL } from '../services/apiGL.js';
 import { isQuestionMarker } from '../utils/glMarkerEventConfig.js';
 import { shouldPresentMarkerOnArrival } from '../utils/glMarkerEffects.js';
@@ -10,6 +10,8 @@ import {
 } from '../utils/glMarkerArrivalSkip.js';
 import { useGLRecentPresentation } from './useGLZonePresence.js';
 import { awaitBeforePresent } from '../utils/glBeforePresent.js';
+import { planBoardHops } from '../utils/glBoardHops.js';
+import { sortMarkersByPath } from '../../shared/glBoardPathCore.js';
 
 function presentationKey(teamId, markerId) {
   return `${Number(teamId)}:${Number(markerId)}`;
@@ -31,8 +33,14 @@ export function useGLMarkerArrival({
   moveDelayMs = MAP_VIEW_MASCOT_MOVE_MS,
   onEffectAutoMove = null,
   beforePresent = null,
+  boardMovement = null,
 }) {
   const prevMarkerByTeamRef = useRef(new Map());
+  const isNumberedPath = Boolean(boardMovement?.isNumberedPath);
+  const sortedMarkers = useMemo(
+    () => (isNumberedPath ? sortMarkersByPath(Array.isArray(markers) ? markers : []) : []),
+    [isNumberedPath, markers],
+  );
   const { wasRecentPresentation, markRecentPresentation } = useGLRecentPresentation();
   const [questionPopover, setQuestionPopover] = useState(null);
   const [effectPopover, setEffectPopover] = useState(null);
@@ -228,31 +236,60 @@ export function useGLMarkerArrival({
     setQuestionPopover((prev) => (prev ? { ...prev, result } : prev));
   }, []);
 
+  // Ouverture programmée à l'arrivée de l'équipe suivie. Elle survit aux relectures des données
+  // (sauts : jusqu'à 12 × moveDelayMs) ; annulée si l'équipe change encore de case, si le suivi
+  // change (partie, équipe, activation) ou au démontage.
+  const pendingArrivalRef = useRef(null);
+  const cancelPendingArrival = useCallback(() => {
+    pendingArrivalRef.current?.();
+    pendingArrivalRef.current = null;
+  }, []);
+  useEffect(() => cancelPendingArrival, [enabled, watchTeamId, gameId, cancelPendingArrival]);
+
   useEffect(() => {
-    if (!enabled || watchTeamId == null || !gameId) return undefined;
+    if (!enabled || watchTeamId == null || !gameId) return;
     const team = (Array.isArray(teams) ? teams : []).find(
       (t) => Number(t.id) === Number(watchTeamId),
     );
-    if (!team) return undefined;
+    if (!team) return;
 
     const markerId = team.position_marker_id != null ? Number(team.position_marker_id) : null;
     const teamKey = Number(watchTeamId);
     const prev = prevMarkerByTeamRef.current.get(teamKey);
     if (!prevMarkerByTeamRef.current.has(teamKey)) {
       prevMarkerByTeamRef.current.set(teamKey, markerId);
-      return undefined;
+      return;
     }
-    if (markerId === prev) return undefined;
+    if (markerId === prev) return;
     prevMarkerByTeamRef.current.set(teamKey, markerId);
+    cancelPendingArrival();
 
-    if (!markerId) return undefined;
+    if (!markerId) return;
     const marker = (Array.isArray(markers) ? markers : []).find((m) => Number(m.id) === markerId);
-    if (!marker) return undefined;
-    if (consumeSkipMarkerArrival(Number(watchTeamId), markerId)) return undefined;
-    if (!isQuestionMarker(marker) && !shouldPresentMarkerOnArrival(marker)) return undefined;
+    if (!marker) return;
+    if (consumeSkipMarkerArrival(Number(watchTeamId), markerId)) return;
+    if (!isQuestionMarker(marker) && !shouldPresentMarkerOnArrival(marker)) return;
 
-    return schedulePresentOnArrival(marker, Number(watchTeamId));
-  }, [teams, markers, watchTeamId, enabled, gameId, schedulePresentOnArrival]);
+    // Chemin numéroté : la mascotte saute de case en case (useGLBoardMascotMotion) ; la fenêtre
+    // de la case attend le dernier saut (nombre de sauts × moveDelayMs, 0 sous mouvement réduit).
+    const plan = isNumberedPath
+      ? planBoardHops({ sortedMarkers, fromMarkerId: prev, toMarkerId: markerId })
+      : null;
+    const delay = plan?.length ? plan.length * moveDelayMs : moveDelayMs;
+    pendingArrivalRef.current =
+      schedulePresentOnArrival(marker, Number(watchTeamId), { moveDelayMs: delay }) || null;
+  }, [
+    teams,
+    markers,
+    watchTeamId,
+    enabled,
+    gameId,
+    schedulePresentOnArrival,
+    cancelPendingArrival,
+    isNumberedPath,
+    sortedMarkers,
+    moveDelayMs,
+  ]);
 
   return {
     popover: questionPopover,

@@ -55,7 +55,8 @@ async function assertions(ctx) {
       : livre.violations.map((v) => v.code).join(', '),
   );
 
-  // Un jet par équipe et par tour ; une Relance ou une bonne réponse de case en rend un de plus.
+  // Un jet par équipe et par tour ; seul le sort Relance en rend un de plus (une bonne réponse
+  // de case ne rend plus le dé : décisions du 24/11/2026).
   const jets = await db.queryAll(
     `SELECT team_id, JSON_EXTRACT(payload_json, '$.roundNumber') AS tour, COUNT(*) AS n
        FROM gl_game_events WHERE game_id = ? AND event_type = 'dice_roll'
@@ -65,16 +66,15 @@ async function assertions(ctx) {
   const rendus = await db.queryOne(
     `SELECT COUNT(*) AS n FROM gl_game_events
       WHERE game_id = ?
-        AND (event_type = 'relance_bonus'
-          OR (event_type = 'spell_cast'
-            AND JSON_UNQUOTE(JSON_EXTRACT(payload_json, '$.spellCode')) = 'SL005'))`,
+        AND event_type = 'spell_cast'
+        AND JSON_UNQUOTE(JSON_EXTRACT(payload_json, '$.spellCode')) = 'SL005'`,
     [gameId],
   );
   const enTrop = jets.reduce((acc, j) => acc + Math.max(0, Number(j.n) - 1), 0);
   push(
     'JETS',
     jets.length ? enTrop <= Number(rendus?.n || 0) : null,
-    `${jets.length} couple(s) équipe × tour ; ${enTrop} jet(s) en plus du premier, pour ${Number(rendus?.n || 0)} jet(s) rendu(s) par une bonne réponse de case ou une Relance`,
+    `${jets.length} couple(s) équipe × tour ; ${enTrop} jet(s) en plus du premier, pour ${Number(rendus?.n || 0)} jet(s) rendu(s) par une Relance`,
   );
 
   const sessions = await db.queryOne(

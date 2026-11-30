@@ -65,7 +65,7 @@ test('badges.csv : en-têtes et lignes (clé, titre, palier, date, mot) ; un jou
   const lines = res.text.replace('﻿', '').trim().split('\r\n');
   assert.equal(lines[0], 'eleve;prenom;nom;badge;libelle;palier;date;mot');
   assert.equal(lines.length, 3, res.text);
-  assert.ok(lines.some((l) => l.includes('chasse.pages.1;Trouveur;Fil;')));
+  assert.ok(lines.some((l) => l.includes('chasse.pages.1;Trouveuse / Trouveur;Fil;')));
   assert.ok(lines.some((l) => l.includes('manuel.esprit_equipe.1;Esprit d’équipe;;')));
   assert.ok(lines.some((l) => l.includes('Merci pour ta place laissée.')));
   assert.doesNotMatch(res.text, /classement|rang|total/i);

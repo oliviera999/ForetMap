@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const { queryOne, execute } = require('../database');
-const { createTenirGame } = require('../tests/helpers/glTenirFixtures');
+const { RELANCE_ALLUMEE, createTenirGame } = require('../tests/helpers/glTenirFixtures');
 const { mountGlSession } = require('./fixtures/gl.fixture');
 const { servirPlateau } = require('./fixtures/gl-plateau.fixture');
 
@@ -105,7 +105,14 @@ test.describe('GL — tablettes d’équipe par le lien de classe', () => {
     request,
   }) => {
     test.setTimeout(180_000);
-    const ctx = await createTenirGame({ stamp: Date.now(), plateau: 1, playerCount: 8 });
+    const ctx = await createTenirGame({
+      stamp: Date.now(),
+      plateau: 1,
+      playerCount: 8,
+      // Ce parcours éprouve le jet en suspens (« Garder ce jet ») : le sort Relance, éteint par
+      // défaut depuis le 29/11/2026, y est allumé.
+      settings: RELANCE_ALLUMEE,
+    });
     const gameId = Number(ctx.game.id);
     const prof = { Authorization: `Bearer ${ctx.adminToken}`, ...GL };
     const api = (path) => `/api/gl/games/${gameId}${path}`;
@@ -530,7 +537,14 @@ test.describe('GL — tablettes d’équipe par le lien de classe', () => {
     request,
   }) => {
     test.setTimeout(180_000);
-    const ctx = await createTenirGame({ stamp: Date.now(), plateau: 1, playerCount: 8 });
+    // Relance allumé, comme au premier parcours : le jet attend, aucune péripétie ne vient
+    // recouvrir l'écran entre deux gestes de ce scénario.
+    const ctx = await createTenirGame({
+      stamp: Date.now(),
+      plateau: 1,
+      playerCount: 8,
+      settings: RELANCE_ALLUMEE,
+    });
     const gameId = Number(ctx.game.id);
     const prof = { Authorization: `Bearer ${ctx.adminToken}`, ...GL };
     const api = (path) => `/api/gl/games/${gameId}${path}`;
@@ -704,7 +718,7 @@ test.describe('GL — tablettes d’équipe par le lien de classe', () => {
       )
       .toBe(true);
     await expect(second.page.getByTestId('gl-tenir-etat-perime')).toHaveText(
-      'L’équipe a déjà joué ce geste. Voici où vous en êtes.',
+      'L’équipe vient de jouer. Voici où vous en êtes.',
     );
     // Tant que le message est là, l'icône « Relire l'écran » l'est aussi — et seulement alors.
     await expect(second.page.getByTestId('gl-tenir-reconnexion')).toBeVisible();

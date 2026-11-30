@@ -4,12 +4,15 @@ import { acquireGlSocket, subscribeGlGame } from '../../realtime/glSocketClient.
 import { GLTourJournal } from '../mj/GLTourJournal.jsx';
 import { GLGameBoard } from '../GLGameBoard.jsx';
 import { GLMascotAvatar } from '../GLMascotAvatar.jsx';
+import { MascotSpeaker } from '../../../shared/components/MascotSpeaker.jsx';
+import { useGlNarrator } from '../../hooks/useGlNarrator.js';
 import { GLButton } from '../ui/GLButton.jsx';
 import { numeroCase } from '../../../shared/glCaseNumeroCore.js';
 import { GLSablier } from './GLSablier.jsx';
 import { GLDefisCasePanel } from './GLDefisCasePanel.jsx';
 import { GLCeQuiChange } from './GLCeQuiChange.jsx';
 import { resolveBoardMovementConfig } from '../../utils/glBoardPath.js';
+import { porteeParLeVent, TEXTE_VENT_DE_LA_CARAVANE } from '../../utils/glTenirMoment.js';
 import { PHASE_AUCUN_TOUR, titreDuTour } from '../../constants/tenirPhases.js';
 
 /** États d'une page du carnet → libellé affiché (jamais l'état brut). */
@@ -40,8 +43,11 @@ export function pageEtatLigne(page) {
   return equipe ? `${label} par ${equipe}` : label;
 }
 
-/** Ce qu'une pastille d'équipe dit en plus de sa case (mêmes mots que l'écran d'équipe). */
-export function mentionsDEquipe(team, voile) {
+/**
+ * Ce qu'une pastille d'équipe dit en plus de sa case (mêmes mots que l'écran d'équipe).
+ * `round` : le tour servi ; l'équipe que le vent de la caravane a posée le dit jusqu'à son jet.
+ */
+export function mentionsDEquipe(team, voile, round = null) {
   const mentions = [];
   if (team?.auCamp) mentions.push('au camp');
   if (voile >= 0 && team?.pathIndex != null && team.pathIndex <= voile) {
@@ -53,10 +59,114 @@ export function mentionsDEquipe(team, voile) {
       team.desProchainJet === 1 ? 'ce tour-ci : un seul dé' : 'au prochain tour : un seul dé',
     );
   }
+  if (porteeParLeVent({ round, teamId: team?.id, aLance: !!team?.hasRolledDiceThisRound })) {
+    mentions.push(TEXTE_VENT_DE_LA_CARAVANE);
+  }
   return mentions;
 }
 
 const NOOP = () => {};
+
+/** Sous la phrase d'Olu, en projection (décision 15). */
+export const OLU_ERREUR_APPEL = "Une bêtise s'est glissée. Qui la trouve ?";
+
+/**
+ * Ce que la projection montre de l'erreur du jour d'Olu (pur, décision 15), ou `null` :
+ *
+ * - ouverture et jeu : la phrase servie (`round.oluErreur.texte`) ; une fois qu'une équipe l'a
+ *   trouvée (le prof l'a désignée, la correction est alors servie), son nom et la correction ;
+ * - clôture : la correction seule ;
+ * - souffle, ou aucune erreur (réglage coupé, marche 2 pas montée) : rien.
+ *
+ * La correction ne s'affiche que servie : le serveur ne la donne qu'après le geste du prof, ou
+ * à la clôture du tour.
+ *
+ * @returns {null|{ etat: 'phrase'|'trouvee'|'correction', texte: string, correction: string,
+ *   equipe: string }}
+ */
+export function erreurDOluEnProjection(round, teams = []) {
+  const erreur = round?.oluErreur;
+  const texte = String(erreur?.texte || '').trim();
+  if (!texte) return null;
+  const correction = String(erreur.correction || '').trim();
+  const phase = String(round?.phase || '');
+  if (phase === 'clos') {
+    return correction ? { etat: 'correction', texte, correction, equipe: '' } : null;
+  }
+  if (phase !== 'ouverture' && phase !== 'jeu') return null;
+  if (round.oluCorrigeTeamId != null && correction) {
+    const equipe =
+      (teams || []).find((t) => Number(t.id) === Number(round.oluCorrigeTeamId))?.name || '';
+    return { etat: 'trouvee', texte, correction, equipe };
+  }
+  return { etat: 'phrase', texte, correction: '', equipe: '' };
+}
+
+/** Une présentation de question ne vaut que quinze minutes : passé ce délai, elle n'est plus posée. */
+export const QUESTION_POSEE_MAX_MS = 15 * 60 * 1000;
+
+/**
+ * Les questions de case **posées** à cet instant (pur ; décision 27, lot ecrans-4) : tant qu'une
+ * question est posée, la projection floute son plateau — la réponse ne se lit pas sur le dessin.
+ *
+ * Une question est posée quand elle est encore due (`round.questionsEnAttente`), qu'elle a été
+ * présentée ce tour-ci (`marker_question_presented`) et qu'aucune réponse ne l'a suivie
+ * (`qcm_answer` : un « pas encore » la laisse due, mais elle n'est plus à l'écran tant qu'on ne la
+ * représente pas ; `question_case_passee` : elle n'attend plus). Seulement pendant le jeu.
+ *
+ * `texte` et `choix` viennent de l'évènement de présentation, dans l'ordre montré à l'équipe ;
+ * la bonne réponse n'y figure jamais.
+ *
+ * @param {object} p
+ * @param {object|null} p.round tour servi (`GET /tenir/tour`)
+ * @param {Array<object>} [p.events] évènements de la partie (`GET /games/:id`)
+ * @param {number} [p.maintenant] horloge de l'écran (ms)
+ * @returns {Array<{ teamId: number, markerId: number, texte: string|null, choix: string[] }>}
+ */
+export function questionsPoseesEnProjection({
+  round = null,
+  events = [],
+  maintenant = Date.now(),
+}) {
+  if (!round || round.phase !== 'jeu') return [];
+  const dues = Array.isArray(round.questionsEnAttente) ? round.questionsEnAttente : [];
+  if (!dues.length) return [];
+  const liste = Array.isArray(events) ? events : [];
+  // Seuls les évènements du tour en cours comptent.
+  let debut = 0;
+  for (const e of liste) {
+    if (e?.eventType === 'tour_ouvert' && Number(e.payload?.roundNumber) === Number(round.number)) {
+      debut = Number(e.id) || 0;
+    }
+  }
+  const posees = [];
+  for (const q of dues) {
+    let presentee = null;
+    for (const e of liste) {
+      if ((Number(e?.id) || 0) < debut) continue;
+      if (Number(e.teamId) !== Number(q.teamId)) continue;
+      if (Number(e.payload?.markerId) !== Number(q.markerId)) continue;
+      if (e.eventType === 'marker_question_presented') presentee = e;
+      else if (e.eventType === 'qcm_answer' || e.eventType === 'question_case_passee') {
+        presentee = null;
+      }
+    }
+    if (!presentee) continue;
+    const age = maintenant - new Date(presentee.createdAt || 0).getTime();
+    if (Number.isFinite(age) && presentee.createdAt && age > QUESTION_POSEE_MAX_MS) continue;
+    const texte = String(presentee.payload?.question || '').trim();
+    const choix = Array.isArray(presentee.payload?.choices)
+      ? presentee.payload.choices.map((c) => String(c ?? '').trim()).filter(Boolean)
+      : [];
+    posees.push({
+      teamId: Number(q.teamId),
+      markerId: Number(q.markerId),
+      texte: texte || null,
+      choix,
+    });
+  }
+  return posees;
+}
 
 /**
  * Lien de projection révoqué (clôture du chapitre) ou échu : le serveur refuse la relecture.
@@ -78,6 +188,10 @@ const RELOAD_JITTER_MS = 500;
  *   bourse) ;
  * - à droite, les équipes en pastilles, la Lumière en jauge, le carnet de la classe en pages ;
  * - en bas, les trois derniers faits marquants (au camp : « Ce qui change »).
+ *
+ * Pendant qu'une question de case est posée, le plateau est flouté (la réponse ne se lit pas sur
+ * le dessin) ; au tableau, la question de l'équipe active — énoncé et choix, jamais la bonne
+ * réponse — se lit par-dessus.
  *
  * À la clôture du tour, la carte « À la prochaine séance » remplace l'écran (page du jour,
  * indice d'une page qui dort, défis à préparer) ; « Voir le plateau » y ramène. Pendant le
@@ -178,9 +292,23 @@ export function GLProjectionView({ gameId, token, refreshKey = 0 }) {
   const carteOuverte = carteDisponible && (vueChoisie ? vueChoisie === 'carte' : accroche);
   const titreCarte = accroche ? 'À la prochaine séance' : 'La page du jour';
   const boardMovement = useMemo(() => resolveBoardMovementConfig(state?.game || {}), [state?.game]);
+  // L'erreur du jour d'Olu : sur le plateau seulement (la carte « À la prochaine séance » prime).
+  const erreurOlu = carteOuverte || auCamp ? null : erreurDOluEnProjection(round, tour?.teams);
+  // Une question de case est posée : le plateau se floute (décision 27). Au tableau, une seule
+  // équipe joue à la fois : sa question se lit avec la classe, par-dessus le plateau flouté.
+  const questionsPosees = questionsPoseesEnProjection({ round, events: state?.events });
+  const questionOuverte = questionsPosees.length > 0;
+  const questionMontree =
+    questionOuverte && tour?.surface === 'tableau'
+      ? questionsPosees.find(
+          (q) => q.texte && q.choix.length && Number(q.teamId) === Number(round?.equipeActiveId),
+        ) || null
+      : null;
   return (
     <div
-      className={`gl-projection${carteOuverte ? ' gl-projection--carte' : ''}`}
+      className={`gl-projection${carteOuverte ? ' gl-projection--carte' : ''}${
+        erreurOlu ? ' gl-projection--olu' : ''
+      }`}
       data-testid="gl-projection"
       data-vue={carteOuverte ? 'carte' : 'plateau'}
     >
@@ -261,7 +389,14 @@ export function GLProjectionView({ gameId, token, refreshKey = 0 }) {
         </section>
       ) : (
         <>
-          <section className="gl-projection__board" data-testid="gl-projection-board">
+          {erreurOlu ? <ProjectionErreurOlu erreur={erreurOlu} /> : null}
+          {/* Pendant une question posée, le plateau se floute et sort de l'arbre
+              d'accessibilité, comme sur l'écran d'équipe : la réponse ne s'y lit pas. */}
+          <section
+            className={`gl-projection__board${questionOuverte ? ' is-question-ouverte' : ''}`}
+            data-testid="gl-projection-board"
+            aria-hidden={questionOuverte ? 'true' : undefined}
+          >
             {state?.game && markers.length ? (
               <GLGameBoard
                 presentation="projection"
@@ -288,6 +423,12 @@ export function GLProjectionView({ gameId, token, refreshKey = 0 }) {
               />
             ) : null}
           </section>
+          {questionMontree ? (
+            <ProjectionQuestion
+              question={questionMontree}
+              equipe={teams.find((t) => Number(t.id) === questionMontree.teamId)?.name || ''}
+            />
+          ) : null}
           <aside className="gl-projection__cote" data-testid="gl-projection-cote">
             <ul className="gl-projection__teams" aria-label="Les équipes">
               {(tour?.teams || []).map((t) => (
@@ -296,6 +437,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0 }) {
                   team={t}
                   fiche={teams.find((e) => Number(e.id) === Number(t.id)) || null}
                   voile={voile}
+                  round={round}
                   active={
                     round?.equipeActiveId != null && Number(round.equipeActiveId) === Number(t.id)
                   }
@@ -327,9 +469,81 @@ export function GLProjectionView({ gameId, token, refreshKey = 0 }) {
   );
 }
 
+/**
+ * La question de case posée à l'équipe active (au tableau), par-dessus le plateau flouté : son
+ * énoncé et ses choix, dans l'ordre montré à l'équipe. Lecture seule, jamais la bonne réponse.
+ */
+function ProjectionQuestion({ question, equipe }) {
+  return (
+    <section
+      className="gl-projection__question"
+      data-testid="gl-projection-question"
+      aria-live="polite"
+    >
+      <h2>
+        La question de la case
+        {equipe ? <span className="gl-projection__question-equipe"> · {equipe}</span> : null}
+      </h2>
+      <p className="gl-projection__question-enonce">{question.texte}</p>
+      <ul className="gl-projection__question-choix">
+        {question.choix.map((c, i) => (
+          <li key={`${i}-${c}`}>{c}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/**
+ * L'erreur du jour d'Olu, en bloc fixe au-dessus du plateau : la tête d'Olu, « Olu : « … » » et,
+ * dessous, l'appel à la trouver ; puis l'équipe qui l'a trouvée et la correction en italique.
+ */
+function ProjectionErreurOlu({ erreur }) {
+  const { narrator } = useGlNarrator();
+  return (
+    <section
+      className={`gl-projection__olu gl-projection__olu--${erreur.etat}`}
+      data-testid="gl-projection-olu"
+      data-etat={erreur.etat}
+      aria-live="polite"
+    >
+      <MascotSpeaker
+        className="gl-projection__olu-tete"
+        narrator={narrator}
+        expression={erreur.etat === 'phrase' ? 'complice' : 'montre'}
+        size="face"
+      />
+      <div className="gl-projection__olu-texte">
+        {erreur.etat === 'correction' ? (
+          <p className="gl-projection__olu-correction" data-testid="gl-projection-olu-correction">
+            <em>{erreur.correction}</em>
+          </p>
+        ) : (
+          <>
+            <p className="gl-projection__olu-phrase" data-testid="gl-projection-olu-phrase">
+              Olu : « {erreur.texte} »
+            </p>
+            {erreur.etat === 'trouvee' ? (
+              <p
+                className="gl-projection__olu-correction"
+                data-testid="gl-projection-olu-correction"
+              >
+                {erreur.equipe ? <strong>{erreur.equipe} a trouvé ! </strong> : null}
+                <em>{erreur.correction}</em>
+              </p>
+            ) : (
+              <p className="gl-projection__olu-appel">{OLU_ERREUR_APPEL}</p>
+            )}
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+
 /** Une équipe en grosse pastille : mascotte, nom, case, et ce qui la concerne ce tour-ci. */
-function ProjectionEquipe({ team, fiche, voile, active }) {
-  const mentions = mentionsDEquipe(team, voile);
+function ProjectionEquipe({ team, fiche, voile, active, round }) {
+  const mentions = mentionsDEquipe(team, voile, round);
   return (
     <li
       className={`gl-projection__team gl-projection__team--${team.type}${active ? ' is-active' : ''}`}

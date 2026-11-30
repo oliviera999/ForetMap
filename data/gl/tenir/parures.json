@@ -104,7 +104,7 @@
     {
       "code": "pelage_bestiaire",
       "nom": "Pelage du Bestiaire",
-      "description": "La mascotte prend le pelage d'une chimère de la classe : taches, rayures et couleurs que la science n'a jamais validées.",
+      "description": "La mascotte prend le pelage d'une chimère de la caravane : taches, rayures et couleurs que la science n'a jamais validées.",
       "prix": 7,
       "rare": true,
       "chapitre_min": 4,
@@ -115,7 +115,7 @@
     {
       "code": "pelage_neon",
       "nom": "Pelage néon",
-      "description": "Un pelage qui brille dans la nuit polaire, vert et rose comme une aurore, visible de tout le plateau.",
+      "description": "Un pelage qui brille dans la nuit polaire, vert et rose comme une aurore, visible de tout le chemin.",
       "prix": 8,
       "rare": true,
       "chapitre_min": 4,

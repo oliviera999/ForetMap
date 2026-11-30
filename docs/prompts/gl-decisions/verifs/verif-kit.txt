@@ -7,7 +7,7 @@
   (note) 3 étapes dans la fiche pour 1 au plan : étapes redécoupées
 
 == moteur-3
-  taille 27.2 Ko
+  taille 40.0 Ko
 
 == moteur-4
   taille 28.1 Ko
@@ -36,7 +36,7 @@
   taille 32.0 Ko
 
 == ecrans-7
-  taille 27.3 Ko
+  taille 27.6 Ko
 
 == ecrans-8
   taille 33.1 Ko
@@ -52,7 +52,7 @@
   taille 29.4 Ko
 
 == contenu-1
-  taille 38.8 Ko
+  taille 38.9 Ko
 
 == contenu-2
   taille 27.6 Ko
@@ -70,11 +70,11 @@
   taille 32.7 Ko
 
 == fin-1
-  taille 36.8 Ko
+  taille 37.5 Ko
   [ILLISIBLE] renvoi annexe X : …vérification seulement (ex-étape 1 de l'annexe C du prompt, la même que l'ex-étape 27)  …
 
 == fin-2
-  taille 36.8 Ko
+  taille 37.2 Ko
   [ILLISIBLE] renvoi annexe X : …documents pour le prof (ex-étape 4 de l'annexe C du prompt)  - **Constat vérifié** : les…
 
 == Fichiers « À toi » de deux lots sans dépendance entre eux

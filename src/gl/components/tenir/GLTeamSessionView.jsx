@@ -6,15 +6,13 @@ import { toGameViewModel } from '../../utils/glAppShellHelpers.js';
 import { resolveBoardMovementConfig } from '../../utils/glBoardPath.js';
 import { useGlChasse } from '../../hooks/useGlChasse.js';
 import { useGLSpellCast } from '../../hooks/useGLSpellCast.js';
+import { useGlTenirPiste } from '../../hooks/useGlTenirPiste.js';
 import { GLSpellCastWizard } from '../GLSpellCastWizard.jsx';
 import { GLMascotCatalogProvider } from '../../context/GLMascotCatalogContext.jsx';
 import { GLButton } from '../ui/GLButton.jsx';
 import { GLMapView } from '../GLMapView.jsx';
 import { GLTenirEcranEquipe } from './GLTenirEcranEquipe.jsx';
-import { GLTenirEquipeView } from './GLTenirEquipeView.jsx';
-import { GLCarnetClasseView } from './GLCarnetClasseView.jsx';
-import { GLDefisCasePanel } from './GLDefisCasePanel.jsx';
-import { GLDefisEntree } from '../defis/GLDefisEntree.jsx';
+import { GLTenirPiste } from './GLTenirPiste.jsx';
 
 const NOOP = () => {};
 /** Rechargement après un évènement temps réel : regroupé, et étalé entre tablettes. */
@@ -34,9 +32,9 @@ const RELOAD_JITTER_MS = 500;
  * Plusieurs appareils peuvent servir la même équipe : la main et la version d'état règlent qui
  * joue.
  *
- * Surface « tableau » (« Tout au tableau », ou partie jouée au tableau) : l'ancien écran empilé
- * reste tel quel (`GLTenirEquipeView` puis le plateau) — garde-fou 12, rien n'y change sans
- * décision.
+ * Surface « tableau » (« Tout au tableau », ou partie jouée au tableau) : le même écran (un seul
+ * écran d'équipe, décision du 23/11/2026). Le serveur n'ouvre aucun geste à la tablette, et la
+ * carte du moment dit « Le tour se joue au tableau. » : le prof porte les gestes depuis son poste.
  *
  * `onEnded(message)` : la session ne vaut plus (déconnectée par le prof, lien régénéré, partie
  * close) → retour au code de la classe. `onQuit` : « Changer d'équipe ».
@@ -136,7 +134,6 @@ export function GLTeamSessionView({ auth, token, onQuit, onEnded }) {
     [gameState?.teams, teamId],
   );
 
-  const auTableau = tenir?.surface === 'tableau';
   const ecranPret = !!gameState && !!tenir?.enabled && !!team;
   const plateau = (presentation) => (
     <GLMapView
@@ -149,7 +146,9 @@ export function GLTeamSessionView({ auth, token, onQuit, onEnded }) {
       canMoveMascot={false}
       boardMovement={boardMovement}
       canRequestAction={false}
-      markerArrivalEnabled={tourOuvert && tenir?.permissions?.repondre === true}
+      // Une session d'équipe ne vit qu'en « Tenir à deux » : question, zone et effet passent
+      // par la carte du moment, le plateau n'ouvre aucune fenêtre de case (décision I1).
+      markerArrivalEnabled={false}
       selectedTeamId={teamId}
       currentTeamId={round?.equipeActiveId ?? null}
       playerTeamId={teamId}
@@ -164,16 +163,18 @@ export function GLTeamSessionView({ auth, token, onQuit, onEnded }) {
   );
   const ouvrirSort = (code) =>
     setSort({ open: true, code: code ? String(code).toUpperCase() : null });
+  // La piste d'un « pas encore » s'ouvre ici, en feuille, par-dessus la carte du moment.
+  const piste = useGlTenirPiste();
 
   return (
     <GLMascotCatalogProvider token={null}>
       <div
-        className={`gl-team-session${ecranPret && !auTableau ? ' gl-team-session--ecran' : ''}`}
+        className={`gl-team-session${ecranPret ? ' gl-team-session--ecran' : ''}`}
         data-testid="gl-team-session"
       >
         {/* L'écran en trois choses porte son bandeau (et « Changer d'équipe » dans son tiroir) ;
-            tant qu'il n'est pas là — chargement, panne, surface « tableau » — cet en-tête reste. */}
-        {ecranPret && !auTableau ? null : (
+            tant qu'il n'est pas là — chargement, panne — cet en-tête reste. */}
+        {ecranPret ? null : (
           <header className="gl-team-session__head">
             <div>
               <strong>{team?.name || auth?.teamName || 'Équipe'}</strong>
@@ -185,7 +186,7 @@ export function GLTeamSessionView({ auth, token, onQuit, onEnded }) {
           </header>
         )}
         {error ? <p className="gl-error-banner">{error}</p> : null}
-        {ecranPret && !auTableau ? (
+        {ecranPret ? (
           <GLTenirEcranEquipe
             gameState={gameState}
             tenir={tenir}
@@ -195,51 +196,24 @@ export function GLTeamSessionView({ auth, token, onQuit, onEnded }) {
             chasse={chasse}
             tablette
             onChangerEquipe={onQuit}
+            onOuvrirPiste={piste.ouvrir}
+            pisteIllisible={piste.estIllisible}
             token={token}
             board={plateau('tenir')}
           />
         ) : gameState && tenir?.enabled ? (
-          <>
-            {/* Surface « tableau » : l'écran d'avant, inchangé (garde-fou 12). */}
-            {tourOuvert ? (
-              <GLTenirEquipeView
-                gameState={gameState}
-                tenir={tenir}
-                teamId={teamId}
-                onReloadGame={reloadGame}
-                onJeter={ouvrirSort}
-                chasse={chasse}
-                tablette
-              />
-            ) : null}
-            {tourOuvert ? (
-              <p className="gl-hint" data-testid="gl-team-session-comptes">
-                Le Marché et le Seuil s’ouvrent depuis le compte de chacun.
-              </p>
-            ) : null}
-            {tourOuvert ? null : (
-              <section className="gl-tenir-equipe" data-testid="gl-team-session-attente">
-                <p role="status">
-                  <strong>Le tour n’est pas ouvert.</strong> Regardez le plateau et le carnet de la
-                  classe en attendant le prof.
-                </p>
-                <GLButton type="button" variant="ghost" onClick={reloadGame}>
-                  Actualiser
-                </GLButton>
-                {/* Hors tour : le défi à préparer reste lisible (lecture seule). */}
-                <GLDefisCasePanel gameId={gameId} refreshKey={gameState?.events?.length || 0} />
-                {/* Hors tour : l'équipe qui a fini l'activité du jour peut relever un défi. */}
-                <GLDefisEntree gameId={gameId} />
-              </section>
-            )}
-            {plateau('standard')}
-            {!tourOuvert && chasse.carnet ? <GLCarnetClasseView chasse={chasse} readOnly /> : null}
-          </>
+          // L'équipe de la session n'est pas (ou plus) dans la partie lue : le plateau seul.
+          plateau('standard')
         ) : !error ? (
           <p className="gl-hint" role="status">
             Chargement de la partie…
           </p>
         ) : null}
+        <GLTenirPiste
+          piste={piste.piste}
+          onRevenir={piste.revenir}
+          onIllisible={piste.noterIllisible}
+        />
         <GLSpellCastWizard
           open={sort.open && tourOuvert}
           onClose={() => {

@@ -67,7 +67,7 @@ test('POST feuillet-zones present enregistre et renvoie le popover', async () =>
     .send({ teamId })
     .expect(200);
   assert.strictEqual(res.body?.zone?.zoneId, 'zf-p1-01');
-  assert.match(String(res.body?.zone?.popover || ''), /Selene/);
+  assert.match(String(res.body?.zone?.popover || ''), /Sélène/);
 });
 
 test('GET feuillet-zones presented liste la zone', async () => {

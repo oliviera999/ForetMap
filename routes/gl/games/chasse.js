@@ -2,7 +2,8 @@
 
 /**
  * « Tenir à deux » v2 — la chasse : `GET /games/:id/chasse` (carnet de la classe, empreintes,
- * voile, oiseau ; lisible en projection), `POST /chasse/fouiller`, `POST /chasse/repondre`,
+ * voile, oiseau ; lisible en projection), `POST /chasse/fouiller` (fouille, ou sonde avec
+ * `sonde: true` : chaud, tiède ou froid, sans question ni page), `POST /chasse/repondre`,
  * `POST /chasse/pages/:zoneKey/ouvrir`, `POST /chasse/pages/:zoneKey/tenir`,
  * `GET /chasse/carnet`. Préfixe réel `/api/gl/games/:id/…` (monté par routes/gl/games.js).
  *
@@ -36,6 +37,8 @@ const router = express.Router();
 const CHASSE_ERRORS = {
   POINT_INVALIDE: 'Point de fouille invalide (x, y entre 0 et 1)',
   FOUILLES_EPUISEES: 'Plus de fouille pour ce tour',
+  // La sonde : une par bonne réponse à une question de case, à jouer dans le tour.
+  PAS_DE_SONDE: 'Pas de sonde ce tour-ci.',
   CHASSE_SANS_QUESTION: 'Aucune question disponible pour cette zone',
   JETON_HORS_CHASSE: 'Ce jeton n’est pas une question de chasse',
   JETON_HORS_LECTURE: 'Ce jeton n’est pas une question de lecture',
@@ -176,6 +179,9 @@ async function loadCarnet(req, res, gameId) {
     game: ctx.game,
     settings: ctx.settings,
     viewerTeamId,
+    // Décision 12 : le pseudo de l'auteur d'une Lettre suit le lecteur (auteur, équipe, prof).
+    viewerPlayerId: viewer.kind === 'player' ? viewer.playerId : null,
+    viewerStaff: viewer.kind === 'mj',
     includeGeometry: viewer.kind === 'mj',
   });
   let fouilles = null;
@@ -264,11 +270,15 @@ router.post(
       teamIdFromBody: req.body?.teamId,
     });
     if (!ctx) return undefined;
+    // La sonde (décision 37, 24/11/2026) : même route, mêmes droits, même garde que la fouille ;
+    // elle ne lit que « chaud », « tiède » ou « froid » (409 `PAS_DE_SONDE` sans sonde à jouer).
+    const sonde = req.body?.sonde === true;
+    const geste = sonde ? chasse.sonderTx : chasse.fouillerTx;
     let result;
     try {
       result = await withTransaction((tx) =>
         avecGesteDEquipe(tx, gameId, ctx, () =>
-          chasse.fouillerTx(tx, {
+          geste(tx, {
             gameId,
             teamId: ctx.teamId,
             playerId: ctx.playerId,
@@ -285,12 +295,15 @@ router.post(
       return sendChasseError(res, err);
     }
     emitAll(gameId, result.events);
-    // Badges (hors transaction, jamais bloquant) : membres présents de l'équipe.
-    queueGlRewardsForTeam(gameId, ctx.teamId, {
-      roundNumber: ctx.roundNumber,
-      families: ['chasse'],
-      source: { type: 'fouille', ref: String(gameId) },
-    });
+    // Badges (hors transaction, jamais bloquant) : membres présents de l'équipe. Une sonde
+    // n'est pas une fouille : elle ne fait monter aucun badge de chasse.
+    if (!sonde) {
+      queueGlRewardsForTeam(gameId, ctx.teamId, {
+        roundNumber: ctx.roundNumber,
+        families: ['chasse'],
+        source: { type: 'fouille', ref: String(gameId) },
+      });
+    }
     const { events, ...rest } = result; // eslint-disable-line no-unused-vars
     // Une page dort ici : l'appareil qui a fouillé garde la main jusqu'à sa réponse.
     if (rest.question && req.glGarde) req.glGarde.rend = false;

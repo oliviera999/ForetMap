@@ -12,8 +12,9 @@ Le modèle sert à EXPLORER (une variante de réglages en quelques secondes) ; l
 
 Hypothèses par défaut (ajustables en ligne de commande) :
   - justesse 65 % (45 % en classe en difficulté) pour toute question (case, chasse, lecture) ;
-  - 2 dés par séance ; bonne réponse de case → +1 case et une relance (une par tour et par
-    équipe) ; au-delà, +1 case sans relance ;
+  - 2 dés par séance ; bonne réponse de case → une case de plus, trois si l'équipe est sous
+    le voile, sans relance (décisions du 24/11/2026) ; la sonde qu'elle donne n'est pas jouée
+    par le modèle (elle ne change ni la position ni le quota de fouilles) ;
   - vent de la caravane dès la séance 2 : l'unique dernière équipe avance de 3 cases ;
   - une équipe au camp jette pour l'équipe la plus en retard ;
   - cases à effet : deltaMove et passTurn de la branche du peuple (ou neutre), tels quels ;
@@ -215,15 +216,14 @@ def jouer_chapitre(rng, plateau, markers, camp, zones, h):
         case = markers[pos]
         if case["type"] == "quiz":
             if rng.random() < h["justesse"]:
-                pos2 = min(camp, pos + 1)
+                # Une case de plus, trois sous le voile ; le dé n'est plus rendu.
+                pos2 = min(camp, pos + (3 if pos <= voile else 1))
                 # La case bonus s'applique (sans nouvelle question).
                 if pos2 < camp and markers[pos2]["type"] != "quiz":
                     dm, pt = effet_case(markers[pos2], eq["peuple"])
                     if pt:
                         eq["passe"] = True
                     pos2 = max(0, min(camp, pos2 + dm))
-                if relance_dispo:
-                    return pos2, True, False
                 return pos2, False, relance_dispo
             return pos, False, relance_dispo
         dm, pt = effet_case(case, eq["peuple"])

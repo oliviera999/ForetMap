@@ -160,16 +160,18 @@ test('tour suivant : un seul dé tiré par l’app, l’état se consomme ; le t
     [ctx.game.id, licornes.id],
   );
   assert.equal(Number(joue.n), 1);
-  const e = await etat(licornes.id);
-  assert.equal(Number(e.un_de_prochain_tour), 0, 'l’état est consommé');
-  const vue = await vueEquipe(ctx, licornes.id);
-  assert.equal(vue.unDe, false);
-  // Le tour d'après : deux dés (sauf si le seul dé l'a posée sur l'autre case Souffle).
+  // Le sort Relance est éteint par défaut : la case d'arrivée s'applique aussitôt. Si le seul dé
+  // a posé l'équipe sur l'autre case Souffle, l'état vient d'être reposé pour le tour d'après.
   const surSouffle =
     Number(
       (await queryOne('SELECT position_marker_id FROM gl_teams WHERE id = ?', [licornes.id]))
         .position_marker_id,
     ) === Number(ctx.markers[10].id);
+  const e = await etat(licornes.id);
+  assert.equal(Number(e.un_de_prochain_tour), surSouffle ? 1 : 0, 'l’état est consommé');
+  const vue = await vueEquipe(ctx, licornes.id);
+  assert.equal(vue.unDe, surSouffle, 'reposé seulement si le dé mène à l’autre case Souffle');
+  // Le tour d'après : deux dés (sauf si le seul dé l'a posée sur l'autre case Souffle).
   await tourSuivant(ctx);
   assert.equal((await vueEquipe(ctx, licornes.id)).desProchainJet, surSouffle ? 1 : 2);
 });

@@ -18,6 +18,7 @@ const { app } = require('../server');
 const db = require('../database');
 const { initSchema, execute, queryOne, queryAll, withTransaction } = db;
 const {
+  RELANCE_ALLUMEE,
   createTenirGame,
   importExempleChasse,
   ouvrirTourEnJeu,
@@ -27,6 +28,7 @@ const {
 } = require('./helpers/glTenirFixtures');
 const { appliquerHeritagesTx } = require('../lib/glHeritage');
 const { getGameplaySettings } = require('../lib/glSettings');
+const { createTenirSpell } = require('../lib/glSpellTenirEdit');
 
 let ctx;
 const auth = (t) => ({ Authorization: `Bearer ${t}` });
@@ -85,7 +87,7 @@ before(async () => {
   await initSchema();
   // Plateau 3 : tout le grimoire v2 utile est ouvert (ouvertures cumulatives 1 → 3 ; celles par
   // chapitre sont testées dans gl-tenir-import).
-  ctx = await createTenirGame({ stamp: Date.now(), plateau: 3 });
+  ctx = await createTenirGame({ settings: RELANCE_ALLUMEE, stamp: Date.now(), plateau: 3 });
   await importExempleChasse(db, { game: ctx.game });
   await request(app).get(api('/tenir')).set(auth(ctx.adminToken)).expect(200);
   await ouvrirTourEnJeu(request, app, ctx);
@@ -120,6 +122,49 @@ test('Lanterne : licornes seulement, pot pré-rempli (1 + 1), effet auto → pag
   const again = await draft(p(2).token, { spellCode: 'SL037', teamId: lA().id });
   assert.equal(again.status, 409, JSON.stringify(again.body));
   assert.equal(again.body.code, 'SPELL_LIMITE');
+});
+
+test('Sort créé de toute pièce (type connu) : rattaché au chapitre, il se lance sans paramètre et son effet s’applique', async () => {
+  const cree = await createTenirSpell(db, {
+    nom: 'Grand Pas',
+    famille: 'commun',
+    peuple: 'any',
+    cout: 1,
+    fenetre: 'jeu',
+    limite: { par: 'tour', n: 1, portee: 'equipe' },
+    execution: 'auto',
+    effet_court: 'Ton équipe avance de deux cases.',
+    effet_auto_json: { type: 'move_delta', choix: [2], appliquer_case: false },
+  });
+  assert.equal(cree.status, 201, JSON.stringify(cree));
+  const code = cree.spell.spell_code;
+  await execute(
+    'INSERT INTO gl_chapter_spells (chapter_id, spell_code, order_index) VALUES (?, ?, 990)',
+    [ctx.chapter.id, code],
+  );
+  try {
+    await place(gB().id, 0);
+    const avant = await totalBourses();
+    const d = await draft(p(1).token, { spellCode: code, teamId: gB().id });
+    assert.equal(d.status, 201, JSON.stringify(d.body));
+    assert.deepEqual(d.body.draft.spell.effetPublic, { type: 'move_delta', choix: [2] });
+    assert.equal(d.body.draft.spell.effetAutoJson, undefined, 'effet complet jamais servi');
+    const l = await launch(p(1).token, d.body.draft.id);
+    assert.equal(l.status, 200, JSON.stringify(l.body));
+    assert.ok(l.body.draft.effectAppliedAt);
+    assert.equal(await teamIndex(gB().id), 2, 'deux cases, sans choix demandé');
+    const apres = await totalBourses();
+    assert.equal(apres.g, avant.g - 1);
+  } finally {
+    await place(gB().id, 0);
+    await execute(
+      'DELETE FROM gl_spell_cast_contributions WHERE draft_id IN (SELECT id FROM gl_spell_cast_drafts WHERE spell_code = ?)',
+      [code],
+    );
+    await execute('DELETE FROM gl_spell_cast_drafts WHERE spell_code = ?', [code]);
+    await execute('DELETE FROM gl_chapter_spells WHERE spell_code = ?', [code]);
+    await execute('DELETE FROM gl_spells WHERE spell_code = ?', [code]);
+  }
 });
 
 test('Abri : pot sans l’élève en retrait, cible une autre équipe, effet « abri » ce tour', async () => {
@@ -256,11 +301,11 @@ test('Relance : pas avant le jet ; après le jet la case attend, Relance annule 
   });
   assert.equal(res.status, 200, JSON.stringify(res.body));
   assert.equal(await teamIndex(gB().id), depart + 3);
-  assert.deepEqual(res.body.draft.required, { gems: 1, hearts: 0 });
+  assert.deepEqual(res.body.draft.required, { gems: 2, hearts: 0 });
   // C1 : la case d'arrivée (ici une Trame) n'est pas appliquée — aucune ressource créée.
   assert.equal(res.body.effectResult?.arrival, undefined, 'case non appliquée');
   const apres = await totalBourses();
-  assert.equal(apres.g, avant.g - 1);
+  assert.equal(apres.g, avant.g - 2);
   assert.equal(apres.h, avant.h, 'les cœurs ne bougent pas');
 });
 
@@ -596,7 +641,7 @@ test('Héritage : au seuil seulement, 1/chapitre/élève, versé à l’ouvertur
 
   const before = await readPlayerBourses(p(0).id);
   const settings = await getGameplaySettings();
-  const next = await createTenirGame({ stamp: Date.now() + 3 });
+  const next = await createTenirGame({ settings: RELANCE_ALLUMEE, stamp: Date.now() + 3 });
   const applied = await withTransaction((tx) =>
     appliquerHeritagesTx(tx, { gameId: next.game.id, classId: ctx.cls.id, settings }),
   );

@@ -23,6 +23,8 @@ export function GLTenirBandeau({
   sablier = null,
   /** Membres de l'équipe : le roster de la partie, déjà filtré sur elle. */
   membres = [],
+  /** Poste du prof (écran recopiable au vidéoprojecteur) : aucune bourse dans le bandeau. */
+  boursesMasquees = false,
   tiroirOuvert = false,
   tiroirId = undefined,
   nouveaute = false,
@@ -32,7 +34,7 @@ export function GLTenirBandeau({
   occupe = false,
 }) {
   if (!team) return null;
-  const bourses = boursesDeLEquipe(membres);
+  const bourses = boursesMasquees ? [] : boursesDeLEquipe(membres);
   return (
     <header className="gl-tenir-bandeau" data-testid="gl-tenir-bandeau">
       <div className="gl-tenir-bandeau__equipe">

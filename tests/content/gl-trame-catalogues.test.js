@@ -218,6 +218,33 @@ test('fils de l’adaptation : un jeu par biome, 9 cartes, 6 ou 7 fils, chaque c
   }
 });
 
+test('fils cachés, fils de l’adaptation : chaque jeu se sert mélangé sans deux cartes d’un fil côte à côte', () => {
+  // Décision 6 du 19/11 : le serveur mélange les cartes (`lib/glTrameDefis.js › ordreServi`) et
+  // ne met jamais côte à côte deux cartes d'un fil attendu. Un jeu trop dense (un fil entre
+  // presque toutes les cartes) ne le permettrait plus : il tomberait ici, sous son nom.
+  const { ordreServi } = require('../../lib/glTrameDefis');
+  const core = require('../../lib/shared/glTrameCore');
+  const jeux = [
+    ...readJson('trame-fils').chapitres.map((ch) => [`fils p${ch.plateau}`, core.buildFils(ch)]),
+    ...readJson('trame-adaptations').biomes.map((b) => [
+      `adaptation ${b.biome}`,
+      core.buildAdaptation(b),
+    ]),
+  ];
+  assert.equal(jeux.length, 12);
+  for (const [nom, model] of jeux) {
+    const codes = model.cartes.map((c) => c.code);
+    const paires = new Set(model.liens.flatMap((l) => [`${l.de}>${l.vers}`, `${l.vers}>${l.de}`]));
+    for (let porteur = 1; porteur <= 25; porteur += 1) {
+      const ordre = ordreServi(codes, { graine: `contenu|${nom}|p${porteur}`, liens: model.liens });
+      const voisines = ordre.filter((code, i) =>
+        paires.has(`${code}>${ordre[(i + 1) % ordre.length]}`),
+      );
+      assert.deepEqual(voisines, [], `${nom} : ${ordre.join(' ')}`);
+    }
+  }
+});
+
 test('ranger, adaptations : aucune chaîne interdite (ni dans leurs jumeaux d’exemple)', () => {
   for (const name of ['trame-ranger', 'trame-adaptations']) {
     for (const dossier of [DIR, path.join(DIR, 'exemple')]) {

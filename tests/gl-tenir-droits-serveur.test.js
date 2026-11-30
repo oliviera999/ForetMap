@@ -20,7 +20,12 @@ const assert = require('node:assert/strict');
 const request = require('supertest');
 const { app } = require('../server');
 const { initSchema, execute, queryAll, queryOne } = require('../database');
-const { createTenirGame, ouvrirTourEnJeu, setPlayerBourses } = require('./helpers/glTenirFixtures');
+const {
+  RELANCE_ALLUMEE,
+  createTenirGame,
+  ouvrirTourEnJeu,
+  setPlayerBourses,
+} = require('./helpers/glTenirFixtures');
 
 const auth = (t) => ({ Authorization: `Bearer ${t}` });
 const api = (c, path) => `/api/gl/games/${c.game.id}${path}`;
@@ -135,13 +140,38 @@ test('M1 — escalier, séance 1 : le jet s’applique aussitôt, Relance n’é
   assert.equal(suspendues.length, 0);
 });
 
-test('M1 — escalier, séance 4 : Relance ouverte, le jet reste en suspens', async () => {
-  const c = await partie({ plateau: 1, overrides: { escalier: true, escalier_pas: 4 } });
+test('M1 — escalier, séance 5, Relance allumé : le sort est ouvert, le jet reste en suspens', async () => {
+  // Relance allumé, mais pas encore ouvert par l'escalier (marche 4) : le jet s'applique.
+  const avant = await partie({
+    plateau: 1,
+    overrides: { escalier: true, escalier_pas: 4 },
+    settings: RELANCE_ALLUMEE,
+  });
+  await ouvrirTourEnJeu(request, app, avant);
+  for (const m of membres(avant, 0)) await setPlayerBourses(m.id, 3, 3);
+  const tot = await jet(avant, 0, [1, 1]);
+  assert.equal(tot.status, 201, JSON.stringify(tot.body));
+  assert.notEqual(tot.body.arrival?.enSuspens, true, JSON.stringify(tot.body.arrival));
+
+  const c = await partie({
+    plateau: 1,
+    overrides: { escalier: true, escalier_pas: 5 },
+    settings: RELANCE_ALLUMEE,
+  });
   await ouvrirTourEnJeu(request, app, c);
   for (const m of membres(c, 0)) await setPlayerBourses(m.id, 3, 3);
   const r = await jet(c, 0, [1, 1]);
   assert.equal(r.status, 201, JSON.stringify(r.body));
   assert.equal(r.body.arrival?.enSuspens, true, JSON.stringify(r.body.arrival));
+});
+
+test('M1 — escalier monté, Relance éteint (défaut) : le jet s’applique aussitôt', async () => {
+  const c = await partie({ plateau: 1, overrides: { escalier: true, escalier_pas: 5 } });
+  await ouvrirTourEnJeu(request, app, c);
+  for (const m of membres(c, 0)) await setPlayerBourses(m.id, 3, 3);
+  const r = await jet(c, 0, [1, 1]);
+  assert.equal(r.status, 201, JSON.stringify(r.body));
+  assert.notEqual(r.body.arrival?.enSuspens, true, JSON.stringify(r.body.arrival));
 });
 
 // ---------------------------------------------------------------------
@@ -164,18 +194,26 @@ test('M2 (a) — deux présentations de la même question : une seule bonne rép
   assert.equal(r1.status, 200, JSON.stringify(r1.body));
   assert.equal(r1.body.correct, true);
   assert.equal(r1.body.tenir.bonusCase, true);
+  assert.equal(r1.body.tenir.sondesRestantes, 1, 'la bonne réponse donne une sonde');
   assert.equal(await indexOf(c, c.teams[0].id), 2);
 
   const r2 = await repondreJuste(c, c.adminToken, pProf.body, { teamId: c.teams[0].id });
   assert.equal(r2.status, 200, JSON.stringify(r2.body));
   assert.equal(r2.body.correct, true);
   assert.equal(r2.body.tenir?.bonusCase, false, 'la question a déjà rapporté sa case');
+  assert.equal(r2.body.tenir?.sondesRestantes, undefined);
   assert.equal(await indexOf(c, c.teams[0].id), 2, 'une seule case gagnée');
   const bonus = await queryAll(
     "SELECT id FROM gl_game_events WHERE game_id = ? AND team_id = ? AND event_type = 'relance_bonus'",
     [c.game.id, c.teams[0].id],
   );
   assert.equal(bonus.length, 1);
+  // Une seule sonde aussi : le second jeton n'en donne pas une de plus.
+  const sondes = await queryAll(
+    "SELECT id FROM gl_game_tenir_effets WHERE game_id = ? AND team_id = ? AND kind = 'sonde'",
+    [c.game.id, c.teams[0].id],
+  );
+  assert.equal(sondes.length, 1);
 });
 
 test('M2 (a) — question due à l’arrivée d’un jet : deux jetons, une seule case', async () => {
@@ -334,6 +372,40 @@ test('M5 — hybride : fenêtre de fouille ouverte → `permissions.fouiller` se
   assert.equal((await vue(a.token)).fouiller, false);
 });
 
+test('hybride : la sonde suit le droit de fouiller — elle attend la fenêtre du prof', async () => {
+  const c = await partie();
+  await surface(c, 'hybride');
+  await ouvrirTourEnJeu(request, app, c);
+  const eleve = membres(c, 0)[0];
+  // En hybride, l'équipe répond depuis sa tablette : la bonne réponse lui donne une sonde.
+  await poser(c, 0, 1, ', last_dice_round_number = 1'); // Question 1
+  const p = await presenter(c, eleve.token, c.markers[1].id);
+  assert.equal(p.status, 200, JSON.stringify(p.body));
+  const r = await repondreJuste(c, eleve.token, p.body);
+  assert.equal(r.body.tenir?.sondesRestantes, 1, JSON.stringify(r.body));
+  const sonder = () =>
+    request(app)
+      .post(api(c, '/chasse/fouiller'))
+      .set(auth(eleve.token))
+      .send({ x: 0.5, y: 0.5, sonde: true });
+  const ferme = await sonder();
+  assert.equal(ferme.status, 403, JSON.stringify(ferme.body));
+  assert.equal(ferme.body.code, 'TENIR_PERMISSION');
+  await request(app)
+    .post(api(c, '/tenir/tour/fouille-fenetre'))
+    .set(auth(c.adminToken))
+    .send({ teamId: c.teams[0].id, ouverte: true })
+    .expect(200);
+  const ouvert = await sonder();
+  assert.equal(ouvert.status, 201, JSON.stringify(ouvert.body));
+  assert.equal(ouvert.body.sonde, true);
+  assert.ok(['chaud', 'tiede', 'froid'].includes(ouvert.body.verdict));
+  // Le refus n'a rien consommé : la sonde jouée était bien celle de la bonne réponse.
+  const encore = await sonder();
+  assert.equal(encore.status, 409);
+  assert.equal(encore.body.code, 'PAS_DE_SONDE');
+});
+
 // ---------------------------------------------------------------------
 // M3 — `present-arrival` ne défait pas « sans appliquer la case »
 // ---------------------------------------------------------------------
@@ -475,7 +547,7 @@ test('M3 — une équipe posée à la main par le prof : la case se présente et
 // ---------------------------------------------------------------------
 
 test('M4 — Relance lancée, dé jamais rejoué : au souffle, le sort est rendu et le jet annulé réappliqué', async () => {
-  const c = await partie();
+  const c = await partie({ settings: RELANCE_ALLUMEE });
   await surface(c, 'tablette');
   await ouvrirTourEnJeu(request, app, c);
   const eleve = membres(c, 0)[0];
@@ -522,7 +594,7 @@ test('M4 — Relance lancée, dé jamais rejoué : au souffle, le sort est rendu
 });
 
 test('M4 — équipe déplacée depuis l’annulation : le sort est rendu, le jet n’est pas rejoué', async () => {
-  const c = await partie();
+  const c = await partie({ settings: RELANCE_ALLUMEE });
   await surface(c, 'tablette');
   await ouvrirTourEnJeu(request, app, c);
   const eleve = membres(c, 0)[0];
@@ -538,7 +610,7 @@ test('M4 — équipe déplacée depuis l’annulation : le sort est rendu, le je
 });
 
 test('M4 — Relance rejouée : rien n’est rendu au souffle', async () => {
-  const c = await partie();
+  const c = await partie({ settings: RELANCE_ALLUMEE });
   await surface(c, 'tablette');
   await ouvrirTourEnJeu(request, app, c);
   const eleve = membres(c, 0)[0];

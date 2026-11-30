@@ -124,4 +124,29 @@ describe('GLCarnetClasseView', () => {
     expect(chasse.tenir).toHaveBeenCalledWith(0, 4);
     expect(container.textContent).not.toMatch(FORBIDDEN);
   });
+  test('Lettre (décision 12) : une marge sans `auteur` n’affiche que le titre ; avec, le pseudo suit', () => {
+    const base = chasseWith();
+    const sansNom = {
+      ...base,
+      carnet: {
+        ...base.carnet,
+        marge: [{ feuilletCode: 'plume-1', titre: 'Le soir au bivouac', auteur: null }],
+      },
+    };
+    const { unmount } = render(<GLCarnetClasseView chasse={sansNom} />);
+    const marge = screen.getByTestId('gl-carnet-marge');
+    expect(marge.querySelector('li').textContent).toBe('« Le soir au bivouac »');
+    expect(marge.querySelector('.gl-hint')).toBeNull();
+    unmount();
+
+    const avecNom = {
+      ...base,
+      carnet: {
+        ...base.carnet,
+        marge: [{ feuilletCode: 'plume-1', titre: 'Le soir au bivouac', auteur: 'plume-a' }],
+      },
+    };
+    render(<GLCarnetClasseView chasse={avecNom} />);
+    expect(screen.getByTestId('gl-carnet-marge').textContent).toMatch(/— plume-a/);
+  });
 });

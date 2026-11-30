@@ -1,9 +1,9 @@
 {
-  "format": "badges v1 — badges individuels calculés par l'app (ou saisis par le prof), sans ressource, affichés dans Mes traversées",
+  "format": "badges v1 — HÉRITÉ, non affiché : la source est lib/glRewardsCatalog.js (paliers)",
   "badges": [
     {
       "code": "premiere_page",
-      "nom": "Première page",
+      "nom": "Trouveuse / Trouveur",
       "critere": "Une première page du carnet de la classe est trouvée ou tenue par l'équipe de l'élève, en sa présence.",
       "regle": {
         "type": "compteur",
@@ -14,7 +14,7 @@
     },
     {
       "code": "lecteur",
-      "nom": "Lecteur",
+      "nom": "Lectrice / Lecteur",
       "critere": "Dix pages du corpus lues (ouvertes entièrement), en tour ou en veillée.",
       "regle": {
         "type": "compteur",
@@ -25,7 +25,7 @@
     },
     {
       "code": "fouilleur",
-      "nom": "Fouilleur",
+      "nom": "Fouilleuse / Fouilleur",
       "critere": "Cinq fouilles au verdict « chaud » (ou dans une zone) faites par l'élève ou par son équipe en sa présence.",
       "regle": {
         "type": "compteur",
@@ -36,8 +36,8 @@
     },
     {
       "code": "trouveur",
-      "nom": "Trouveur",
-      "critere": "Trois pages trouvées pendant un tour où l'élève était saisi comme Opérateur.",
+      "nom": "Trouveuse / Trouveur",
+      "critere": "Trois pages trouvées pendant un tour où l'élève fouillait pour son équipe.",
       "regle": {
         "type": "compteur",
         "seuil": 3,
@@ -58,7 +58,7 @@
     },
     {
       "code": "veilleur",
-      "nom": "Veilleur",
+      "nom": "Veilleuse / Veilleur",
       "critere": "Quatre semaines de veillée d'affilée (au moins une ouverture de page, une étude ou une action de Marché par semaine).",
       "regle": {
         "type": "serie_hebdo",
@@ -69,7 +69,7 @@
     },
     {
       "code": "nommeur",
-      "nom": "Nommeur",
+      "nom": "Nommeuse / Nommeur",
       "critere": "Dix espèces étudiées (fiche consultée entièrement).",
       "regle": {
         "type": "compteur",
@@ -91,7 +91,7 @@
     },
     {
       "code": "tisserand",
-      "nom": "Tisserand",
+      "nom": "Tisserande / Tisserand",
       "critere": "Trois niveaux de « Retisser » réussis, seul ou avec son équipe.",
       "regle": {
         "type": "compteur",
@@ -102,7 +102,7 @@
     },
     {
       "code": "revelateur",
-      "nom": "Voyant des fils",
+      "nom": "Voyante / Voyant des fils",
       "critere": "Trois scénarios de « La trame altérée » réussis, seul ou avec son équipe.",
       "regle": {
         "type": "compteur",
@@ -113,7 +113,7 @@
     },
     {
       "code": "gardien_des_fils",
-      "nom": "Gardien des fils",
+      "nom": "Gardienne / Gardien des fils",
       "critere": "Deux jeux de fils démêlés : « Les fils cachés » d'un plateau, ou « Les fils de l'adaptation » d'un biome.",
       "regle": {
         "type": "compteur",
@@ -124,7 +124,7 @@
     },
     {
       "code": "reparateur",
-      "nom": "Réparateur",
+      "nom": "Réparatrice / Réparateur",
       "critere": "« Réparer la trame » réussi sur deux plateaux.",
       "regle": {
         "type": "compteur",
@@ -135,7 +135,7 @@
     },
     {
       "code": "bon_rangeur",
-      "nom": "Bon rangeur",
+      "nom": "Bonne rangeuse / Bon rangeur",
       "critere": "Trois jeux de « Le bon rôle » ou « Le bon pays » rangés, seul ou avec son équipe.",
       "regle": {
         "type": "compteur",
@@ -146,7 +146,7 @@
     },
     {
       "code": "chuchoteur",
-      "nom": "Chuchoteur",
+      "nom": "Chuchoteuse / Chuchoteur",
       "critere": "Une mission secrète réussie avec son équipe (saisie prof « mission réussie »).",
       "regle": {
         "type": "saisie_prof",
@@ -157,7 +157,7 @@
     },
     {
       "code": "correcteur_du_renard",
-      "nom": "Correcteur du renard",
+      "nom": "Correctrice / Correcteur du renard",
       "critere": "L'équipe de l'élève a corrigé l'erreur volontaire d'Olu (saisie prof « corrigé par »).",
       "regle": {
         "type": "saisie_prof",
@@ -168,7 +168,7 @@
     },
     {
       "code": "passeur_de_seuil",
-      "nom": "Grand voyageur",
+      "nom": "Grande voyageuse / Grand voyageur",
       "critere": "Quatre chapitres traversés (quatre parties closes avec l'élève inscrit).",
       "regle": {
         "type": "compteur",

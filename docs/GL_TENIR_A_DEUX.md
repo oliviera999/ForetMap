@@ -43,8 +43,9 @@ faux, raté, perdu, classement`) : liste unique dans `src/shared/glGardeFousCore
 
 `isTenirGame(settings, game)` = réglage `gameplay.tenir_enabled` **et** `gl_games.tenir_profil`
 non nul (`complet` | `court` ; le profil `prologue` a disparu, l'escalier du chapitre 1 le
-remplace). Une partie créée avec le réglage actif reçoit `complet` ;
-`PUT /tenir/profil` change le profil et pose des surcharges (`tenir_overrides_json`, clés
+remplace). Une partie créée avec le réglage actif reçoit `complet` ; une partie sans profil
+(ancienne partie) joue encore le jeu classique ; on ne peut plus y revenir (`profil: null` refusé,
+décision 16 du 23/11). `PUT /tenir/profil` change le profil et pose des surcharges (`tenir_overrides_json`, clés
 `OVERRIDABLE_KEYS` de `lib/glTenir.js`). Résolution : défauts ← `gl_settings` ← écarts du profil
 ← surcharges ← escalier du chapitre 1 (`resolveTenirSettings`). Surface (`tableau` | `hybride` | `tablette`) et mode de
 dés par surface (`resolveSurface`, `resolveDesMode`). Au passage `draft → live`, le chemin
@@ -94,6 +95,9 @@ chasse initialisées, les Héritages de la classe versés.
 | 370 | ensemble unifié (M8) : `gl_tenir_olu_lignes.id` à 48 caractères, colonnes `cle` et `seance_escalier` ; mémoire `gl_game_olu_premieres` (partie, clé, équipe ou 0) |
 | 371 | ensemble unifié (M13) : `gl_team_etat` (version d'état et main d'une équipe en partie) ; `gl_guest_tokens.accepted_at/accepted_by` (sessions d'équipe à accepter) ; réglage `gameplay.tenir_delai_debat_secondes` (8) |
 | 373 | ensemble unifié (M1, M19) : **une seule monnaie** — cause `depart` du grand livre ; sorts « Tenir » en `gemmes` ; `gl_tenir_parures.rare`, `gl_player_parures` (garde-robe, reprise des parures déjà achetées) ; conversion des bourses des parties « Tenir » non closes (gemmes = min(8, gemmes + cœurs), journal `gl_tenir_conversion_monnaie`, ligne `migration` au livre) ; réserves de la caravane en gemmes ; pots en collecte qui portaient des cœurs annulés ; repère `gl_tenir_monnaie_unique` (invariant `COEURS_HORS_JEU`) |
+| 396 | question de case (24/11/2026) : textes des cases question de `gl_chapter_markers` (`description`, `effet_mecanique`) — une case, trois sous le voile, la sonde ; gardés par les anciens textes exacts |
+| 397 | la sonde : `gl_game_chasse_empreintes.sonde` (0 = fouille, 1 = sonde) ; les lecteurs de fouilles ne comptent que `sonde = 0` |
+| 398 | la Lumière venue de la Trame : `gl_game_lumiere.trame_total` (ce que les défis de la Trame ont apporté dans la partie, plafonné à `tenir_lumiere_palier` par `ajouterLumiereTx`) |
 
 Le chargeur `npm run gl:import:tenir -- --fichier tous|<nom> [--dry-run] [--forcer] [--strict]`
 (`lib/glTenirImport.js`, données `data/gl/tenir/`, README des clés) reste maître des catalogues ;
@@ -166,7 +170,8 @@ défis de la Trame : [`GL_DEFIS.md`](GL_DEFIS.md)).
 
 `tour_ouvert`, `tour_phase`, `tour_clos`, `vent_caravane`, `cartes_vers_cases`, `dice_roll`
 (bénéficiaire), `avance_libre`, `des_saisie_attente`, `des_saisie_refusee`, `marker_effect`
-(`tonalite`, `sentier`), `peripetie`, `arrivee_camp`, `relance_bonus`, `fouille`, `sablier_regle`, `page_revelee`,
+(`tonalite`, `sentier`), `peripetie`, `arrivee_camp`, `relance_bonus`, `fouille`,
+`chasse_sonde` (la sonde d'une bonne réponse de case), `sablier_regle`, `page_revelee`,
 `page_trouvee`, `page_reparee`, `page_lue`, `page_tenue` (bourses privées), `carnet_complet`,
 `piste`, `voile_avance`, `voile_dort`, `voile_recul`, `chapardeur` (privé), `nid_rendu` (privé),
 `retrait`, `team_spirit`, `lumiere_palier`, `lumiere_choix`, `olu_erreur`, `olu_corrige`, `olu_bourse_pleine` (privé, E5),
@@ -192,9 +197,9 @@ tablette, contenu réel : plateau 1, 931 QCM, 205 feuillets, 276 espèces, ~1 40
 
 | #   | Sujet              | Choix                                                                                                                                                                                                          | Réglage                                        |
 | --- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| C1  | Progression        | ±1 case **sans** appliquer la case d'arrivée ; lançable seulement si le dernier jet du tour est celui de l'équipe                                                                                              | `gameplay.tenir_progression_applique_case`     |
+| C1  | Progression        | nombre de cases au choix, en avant ou en arrière, 2 gemmes la case (29/11/2026 ; avant : ±1 case), **sans** appliquer la case d'arrivée ; lançable seulement si le dernier jet du tour est celui de l'équipe   | `gameplay.tenir_progression_applique_case`     |
 | C2  | Relance            | même fenêtre que C1 (`gl_game_rounds.dernier_jet_json`)                                                                                                                                                        | —                                              |
-| C3  | Relances de case   | une seule par équipe et par tour ; au-delà +1 case sans relance (`/qcm/answer` → `tenir.bonus { cases, relance }`)                                                                                             | `gameplay.tenir_relances_max_par_tour` (0 = ∞) |
+| C3  | Relances de case   | **supprimées le 24/11/2026** : une case (trois sous le voile) et une sonde, sans relance (`/qcm/answer` → `tenir.bonus { cases, sousVoile, relance: false }`)                                                  | — (`tenir_relances_max_par_tour` : sans usage) |
 | C4  | Cases positives    | +1 ressource du peuple, comme la Trame ; une perte neutre hors Souffle ne retire rien                                                                                                                          | `gameplay.tenir_cases_positives`               |
 | C5  | Péripéties         | aussi sur les cases `behavior` sans effet de tonalité négative ou neutre ; jamais sur un Défi ; description de la case jointe                                                                                  | `gameplay.tenir_peripeties_cases_neutres`      |
 | C6  | Retrait            | l'élève en retrait ouvre et tient une page (gains d'équipe) ; Marché et pot inchangés                                                                                                                          | —                                              |
@@ -270,7 +275,7 @@ Lot « Plusieurs appareils » (17 novembre 2026, partie d'exemple, élèves fict
 `e2e/gl-tenir-tablettes.spec.js`) : `tablette-attente.png` (la tablette attend d'être acceptée
 dans son équipe), `appareils-demande.png` (« Une tablette demande à rejoindre l'équipe. » sur un
 appareil déjà dans l'équipe), `appareils-la-main.png` (« Lina prépare un sort… », gestes éteints),
-`appareils-etat-perime.png` (l'écran arrivé en second : « L'équipe a déjà joué ce geste. Voici où
+`appareils-etat-perime.png` (l'écran arrivé en second : « L'équipe vient de jouer. Voici où
 vous en êtes. »).
 
 Lot « Défis de la Trame » (15 novembre 2026, partie d'exemple, élèves fictifs, produites par
@@ -414,15 +419,32 @@ même sur la tablette (`GLTeamSessionView`, tour ouvert ou non) et sur le compte
   panneau, un seul bouton « Recentrer ») ;
 - la carte du moment, `GLTenirMoment` : `momentDeLEquipe` (`src/gl/utils/glTenirMoment.js`,
   fonction pure) rend **un seul** état, le premier vrai de `ETATS_DU_MOMENT` ; en état `geste`,
-  un gros bouton selon `ORDRE_DES_GESTES` (répondre, lancer, fouiller, lire, sorts) et
-  `PUCES_MAX` puces. Un geste fermé est **absent** (plus de bouton grisé) ;
+  un gros bouton selon `ORDRE_DES_GESTES` (répondre, lancer, sonder, fouiller, lire, sorts) et
+  `PUCES_MAX` puces. Un geste fermé est **absent** (plus de bouton grisé). La sonde (`sonder`,
+  servie par `sondesRestantes` de `GET …/tenir/tour`) n'est jamais un bouton : en tête, elle
+  donne l'état `sonde` (« Sondez le plateau : touchez un dessin. »), et l'écran arme le plateau
+  (`useGlChasse › setFouilleMode(true, { sonde: true })`) ;
 - le bandeau `GLTenirBandeau` (phase, sablier, bourses, icône « Relire l'écran » si le temps
   réel est coupé — `useGlTempsReelCoupe` — ou l'état périmé) et son tiroir `GLTenirTiroir`.
 
 Toute la logique (instantané du tour, question de case, Olu, péripétie, main, version d'état,
-présences) vit dans `useGlTenirEquipe` (`src/gl/hooks/`), lue aussi par l'ancien écran
-`GLTenirEquipeView`, **gardé tel quel en surface `tableau`**. La ligne d'Olu `olu-pf-comptes`
-est dite par l'écran lui-même (`useGlTenirOlu`, option `ligneDeLEcran`), sans évènement.
+présences) vit dans `useGlTenirEquipe` (`src/gl/hooks/`). **Un seul écran d'équipe** depuis le
+29/11/2026 (décision du 23/11) : l'ancien écran empilé a été supprimé ; en surface `tableau`,
+le serveur n'ouvre aucun geste à l'équipe et la carte dit « Le tour se joue au tableau. ».
+**Au tableau, le poste du prof** : `GLTourScreen` monte `GLTourEquipeActive` (bloc « Équipe
+active ») à la place de la carte de l'équipe active — l'écran d'équipe avec `agirPourEquipe`
+(chaque geste porte `teamId` : `useGlChasse`, `useGlTenirTour`, `useGlQuestionDeCase` ; bourses
+masquées ; plateau sans fenêtre de case) et `finDuTour` (état `suivante` de la carte :
+« Équipe suivante », ou « Le voile avance » pour la dernière équipe ; « Passer » ; « Passer la
+question »). **Plus de fenêtre du plateau en « Tenir »** : `computeMarkerArrivalEnabled`
+(`src/gl/utils/glGameplayRules.js`) rend faux pour un élève ; seul le plateau du prof garde la
+sienne. **La piste d'un « pas encore »** s'ouvre en feuille (`useGlTenirPiste`, `GLTenirPiste`,
+prop `lectureSeule` de `GLSpeciesDetailModal` et `GLGlossaryPopover`) sur la tablette d'équipe
+et au poste du prof. La ligne d'Olu `olu-pf-comptes`
+est dite par l'écran lui-même (`useGlTenirOlu`, option `ligneDeLEcran`), sans évènement. La ligne
+`olu-pf-main` (« Un seul écran joue à la fois. ») vient du serveur : évènement `main_prise`, écrit
+par la garde d'équipe à la première main gardée quand un autre écran de l'équipe est connecté
+(`lib/glEquipeEtat.js › direLaPremiereMain`).
 Phases en mots d'élève : `src/gl/constants/tenirPhases.js`. Tests : `tests-ui/gl/glTenirMoment.test.js`,
 `GLTenirEcranEquipe.test.jsx`, e2e `gl-tenir-tablettes`, `gl-tenir-escalier`.
 

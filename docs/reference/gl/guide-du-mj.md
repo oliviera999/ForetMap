@@ -71,7 +71,13 @@
   d'arrivée doit être celle que donne leur **dernier lancer** (et un lancer ne sert qu'à un
   déplacement) ; si les dés virtuels sont coupés (dés physiques en classe), le jeu ne peut
   pas connaître le résultat et admet toute avance de 1 à 30 cases — la vérification reste
-  alors la vôtre.
+  alors la vôtre. En mode repères numérotés, une mascotte qui change de case **saute de case en
+  case** (en avançant comme en reculant) sur la tablette d'équipe, la projection et la console ;
+  au-delà de 12 cases, ou si l'appareil demande moins d'animations, elle se place d'un coup. La
+  fenêtre d'une case posée sur le plateau s'ouvre quand la mascotte y arrive — sauf dans une
+  partie « Tenir à deux », depuis le 29 novembre 2026 : sur les écrans des élèves, le plateau
+  n'ouvre plus de fenêtre, la question et l'effet de la case passent par la carte du moment
+  (une seule présentation). Votre plateau, lui, garde sa fenêtre de case.
 - **Les équipes pendant la partie** : un élève choisit ou change librement d'équipe tant que
   la partie est **en préparation**. Une fois la partie lancée, un élève sans équipe peut
   encore en rejoindre une, mais **un élève déjà placé ne change plus d'équipe tout seul** —
@@ -250,7 +256,7 @@ change pas.
 | Mot de passe oublié                             | —                                                                                                            | Gestion des joueurs → réinitialiser le mot de passe (ou forcer le changement à la prochaine connexion) |
 | Vérifier ce que voit un élève                   | —                                                                                                            | Prendre la main sur son compte (bandeau affiché, action tracée) ou basculer en « vue joueur »          |
 | Les sorts ne se lancent pas                     | Module Sortilèges désactivé, ou lancement réservé au MJ par le profil de séance                              | Réglages → modules / gameplay                                                                          |
-| Au chapitre 1, un bouton manque (sorts, Marché) | L'escalier ne l'a pas encore ouvert : sorts à la séance 3, Marché à la séance 4                              | Console → Profil → « Ouvrir la suite », ou décocher l'escalier                                         |
+| Au chapitre 1, un bouton manque (sorts, Marché) | L'escalier ne l'a pas encore ouvert : sorts à la séance 4, Marché à la séance 5                              | Console → Profil → « Ouvrir la suite », ou décocher l'escalier                                         |
 | OLU n'apparaît pas sur les feuillets            | Le narrateur a été éteint côté ForetMap (le réglage est commun)                                              | ForetMap → Paramètres → Narrateur OLU → rallumer l'interrupteur                                        |
 | Une visite guidée ne se relance pas             | L'onglet affiché n'en a pas (les écrans d'administration), ou le module d'aide est éteint                    | Ouvrir le « ? » : le bouton « ▶ Visite guidée » n'apparaît que si un parcours existe                   |
 | Un texte de visite réécrit ne s'affiche pas     | La réécriture est enregistrée mais la page n'a pas rechargé le parcours                                      | Rouvrir l'onglet ; en cas de doute, vérifier le champ dans Contenus → Visites guidées                  |
@@ -294,29 +300,36 @@ Trois repères utiles :
 ## La séance « Tenir à deux »
 
 > Une partie créée avec la mouture active joue en profil **Complet** ; le panneau « Tenir à deux »
-> de la console permet de passer en profil **Court** ou de **revenir aux règles classiques**
-> (profil « aucun ») tant que la partie n'est pas close. Le profil « Prologue » n'existe plus :
+> de la console permet de passer en profil **Court** tant que la partie n'est pas close.
+> « Tenir à deux » est le jeu de G&L : on ne peut plus revenir aux règles classiques (une
+> ancienne partie sans profil joue encore le jeu classique). Le profil « Prologue » n'existe plus :
 > au chapitre 1, **l'escalier** le remplace (voir « Apprendre en jouant », plus bas).
 
 Quand une partie joue la mouture « Tenir à deux », le tour se joue **par phases** depuis l'écran
 « Jouer le tour » de la console, projeté au tableau : **ouverture** (ordre des équipes : la plus
 en retard d'abord ; dès le deuxième tour, le vent de la caravane pousse la dernière de trois cases ;
-Olu glisse son erreur du jour), **jeu** (les équipes jettent, lancent, répondent, fouillent, lisent),
+l'erreur du jour d'Olu s'affiche en projection et sur les tablettes ; vous désignez l'équipe qui
+l'a trouvée depuis la console), **jeu** (les équipes jettent, lancent, répondent, fouillent, lisent),
 **souffle** (vous lancez le dé gris : le voile avance ; vous pouvez aussi le laisser dormir une
 semaine), **clos** (bilan Team Spirit : cartes gardées par équipe).
 
-Trois surfaces : au **tableau**, vous tenez tout (une équipe active à la fois, sablier) ; en
+Trois surfaces : au **tableau**, vous tenez tout (une équipe active à la fois, sablier ; depuis
+le 29 novembre 2026, le bloc **« Équipe active »** de « Jouer le tour » vous montre l'écran de
+cette équipe et vous y jouez ses gestes — voir « L'écran d'équipe en trois choses ») ; en
 **hybride**, chaque équipe lance ses dés et répond depuis sa tablette, et fouille quand vous
 ouvrez la fenêtre ; sur **tablette**, chaque équipe agit seule en phase jeu et vous validez
 les dés physiques d'un clic. Les **absences** du jour retirent un élève du pot des sorts et du
 carnet personnel du tour. Le **retrait** (conduite) se décide élève par élève : il joue, fouille et
 lit, mais ne verse pas au pot et ne voit pas le Marché, jusqu'à la levée ; le motif reste pour vous.
 
-**Depuis la simulation du 7 novembre 2026.** Une bonne réponse de case donne **une seule relance
-par équipe et par tour** ; les suivantes donnent +1 case sans relance. **Progression** et
+**Depuis le 24 novembre 2026.** Une bonne réponse de case fait avancer l'équipe d'**une case, de
+trois si elle est sous le voile**, et lui donne une sonde du plateau ; elle ne fait plus relancer
+le dé. La case où ce bonus la pose joue, sauf une case question : jamais deux questions de suite.
+
+**Depuis la simulation du 7 novembre 2026.** **Progression** et
 **Relance** ne se lancent que juste après le jet de l'équipe (si une autre équipe a joué depuis,
-le sort attend le prochain jet) et Progression déplace d'une case sans appliquer la case
-d'arrivée. Les cases positives du plateau donnent leur mouvement, sans ressource : seule la case
+le sort attend le prochain jet) et Progression avance ou recule du nombre de cases choisi, 2 gemmes
+la case (six cases au plus par lancement), sans appliquer la case d'arrivée. Les cases positives du plateau donnent leur mouvement, sans ressource : seule la case
 Trame donne une gemme (depuis le 18 novembre 2026, il n'y a plus qu'une monnaie, les gemmes). Les **péripéties** sortent aussi sur les cases sans effet (Averse
 tropicale, Lion à l'affût…), avec la description de la case au-dessus. Un élève en **retrait**
 peut lire et tenir une page. Les **parures** sans image s'achètent quand même : une pastille sur
@@ -326,6 +339,10 @@ le sélecteur de chapitres ne propose que les **plateaux** (case « Afficher les
 plateau » pour la démo et « test »). Les catalogues (zones, questions, péripéties, Olu, parures)
 se chargent seuls au démarrage ; Contenus → Chapitres → « Catalogues Tenir à deux » montre
 leur état et permet de les resynchroniser.
+
+**Depuis le 29 novembre 2026, le sort Relance est éteint par défaut** (Réglages → Tenir, case
+« Sort Relance ») : tant qu'il l'est, aucun écran ne le propose, un jet s'applique tout de suite,
+et rien de ce qui suit ne se produit. Ce qui suit vaut quand vous l'allumez.
 
 **Depuis le 9 novembre 2026 — Relance annule le jet.** Quand une équipe vient de jeter et peut
 encore lancer **Relance** (sorts actifs, Relance ouvert au chapitre, pas encore lancé ce tour,
@@ -343,8 +360,8 @@ s'applique tout de suite, comme avant.
 
 **Depuis le 19 novembre 2026 — ce que l'app vérifie elle-même pendant le tour.**
 
-- Au **chapitre 1**, tant que l'escalier n'a pas ouvert Relance (séance 4), un jet s'applique
-  tout de suite : plus de « Gardez ce jet, ou lancez Relance » pour un sort pas encore ouvert.
+- Au **chapitre 1**, tant que l'escalier n'a pas ouvert Relance (séance 5, et seulement si le
+  sort Relance est allumé), un jet s'applique tout de suite : plus de « Gardez ce jet, ou lancez Relance » pour un sort pas encore ouvert.
 - La **question d'une case** se présente et se joue pendant « À vous de jouer » (la phase
   « jeu »). Une fois le souffle lancé (« Le voile avance »), une question restée à l'écran d'une équipe ne se joue plus ; depuis votre
   écran, vous pouvez toujours la présenter. Au tableau, c'est vous qui la présentez et qui
@@ -481,8 +498,8 @@ parallèle. Au tableau, rien ne change.
     sans la réponse. Les indices sont gratuits et sans limite.
   - **Un défi ne donne aucune ressource.** La première réussite de chaque défi apporte à
     l'élève une page de veillée à son nom (quatre par semaine au plus, pages tenues en veillée
-    comprises), un point de regard et l'avancée d'un badge (Tisserand, Voyant des fils, Gardien
-    des fils, Réparateur, Bon rangeur).
+    comprises), un point de regard et l'avancée d'un badge (Tisserande / Tisserand, Voyante / Voyant
+    des fils, Gardienne / Gardien des fils, Réparatrice / Réparateur, Bonne rangeuse / Bon rangeur).
   - L'onglet « Défis » montre le **suivi** : par élève, ce qui est réussi et les indices
     demandés, dans l'ordre alphabétique, sans classement, avec un export. Les phrases « Dis
     pourquoi » écrites dans Réparer s'y lisent d'un coup d'œil.
@@ -492,7 +509,7 @@ parallèle. Au tableau, rien ne change.
 - **Le Marché depuis la tablette.** Le bouton « Marché » de la tablette demande d'abord « Qui
   agit ? » : l'élève qui vient avec sa bourse touche son prénom. Chaque geste est noté dans
   votre journal de partie.
-- **Trois règles tranchées.** Au chapitre 1, le Marché s'ouvre à la séance 4 (c'est l'escalier
+- **Trois règles tranchées.** Au chapitre 1, le Marché s'ouvre à la séance 5 (c'est l'escalier
   qui l'ouvre : voir « Apprendre en jouant »). Le profil
   **« Court »** réserve la lecture des pages à la veillée, pour une séance plus brève. La Farce
   ne vise plus une équipe déjà sous le voile. Détail dans
@@ -506,7 +523,7 @@ parallèle. Au tableau, rien ne change.
 - **Un seul écran joue à la fois les gestes qui comptent.** Quand un appareil répond, fouille,
   fait tenir une page ou prépare un sort, les autres affichent « Lina répond… » et attendent,
   une minute au plus. Si deux écrans jouent le même geste au même instant, un seul compte ;
-  l'autre lit « L'équipe a déjà joué ce geste. Voici où vous en êtes. ». Vous, vous n'êtes
+  l'autre lit « L'équipe vient de jouer. Voici où vous en êtes. ». Vous, vous n'êtes
   jamais retenu : votre geste pour une équipe passe toujours.
 - **Le temps de se mettre d'accord.** Sur une question de case, le bouton « Valider » s'allume
   après huit secondes (réglage « Délai de débat », de 0 à 60 secondes ; 0 pour l'enlever).
@@ -547,6 +564,10 @@ parallèle. Au tableau, rien ne change.
 - **Les zones de la carte : la réponse est sur le site.** Après un « Pas encore » à la question
   d'une zone, la tablette propose une **piste** : « La réponse se trouve dans la fiche … » (ou
   « au mot … du glossaire »), avec un bouton pour l'ouvrir. La piste ne donne jamais la réponse.
+  Depuis le 29 novembre 2026, sur la tablette d'équipe (et sur votre poste, au tableau), ce
+  bouton ouvre la fiche ou le mot **par-dessus la carte**, à lire seulement, avec un seul bouton,
+  **« Revenir au jeu »**, qui rend l'écran tel qu'il était. Sur le compte d'un élève, il ouvre
+  l'onglet de la fiche, comme avant.
   Elle ne suit que la question propre à la zone : quand la zone a déjà été tentée dans la partie,
   la question posée est une question de secours du même thème, et aucune piste n'est proposée.
   Cinq questions de zone ont été réécrites, et la zone du Sahara qui attendait son feuillet est
@@ -557,19 +578,27 @@ parallèle. Au tableau, rien ne change.
 Au chapitre 1, on n'explique plus les règles : la classe les rencontre, une à une.
 
 - **L'escalier du chapitre 1.** Une partie créée au plateau 1 ouvre ses règles séance après
-  séance. Rien à régler : chaque tour clos monte une marche.
+  séance. Rien à régler : la clôture d'un tour monte une marche, **une par jour au plus** (deux
+  tours clos à moins de 12 h d'écart n'en montent qu'une).
 
-  | Séance | Ce qui s'ouvre                                                                            |
-  | ------ | ----------------------------------------------------------------------------------------- |
-  | 1      | avancer, répondre à la question de case, fouiller, le défi de case, les défis de la Trame |
-  | 2      | tenir une page (elle attend un lecteur de l'autre peuple), l'erreur du jour d'Olu         |
-  | 3      | le voile et son dé gris, la page témoin, trois sorts, la jauge de Lumière                 |
-  | 4      | le Marché, trois sorts de plus                                                            |
+  | Séance | Ce qui s'ouvre                                                                                     |
+  | ------ | -------------------------------------------------------------------------------------------------- |
+  | 1      | avancer, répondre à la question de case, fouiller, les défis de la Trame                           |
+  | 2      | tenir une page (elle attend un lecteur de l'autre peuple), l'erreur du jour d'Olu, le défi de case |
+  | 3      | le voile et son dé gris, la page témoin                                                            |
+  | 4      | trois sorts, la jauge de Lumière                                                                   |
+  | 5      | le Marché, les derniers sorts (Farce, Question)                                                    |
 
-  Aux séances 5 et 6, rien de nouveau. Ce qui n'est pas encore ouvert **n'apparaît pas** à
+  À la séance 6, rien de nouveau. Ce qui n'est pas encore ouvert **n'apparaît pas** à
   l'écran des élèves : aucun bouton grisé. À la séance 1, une page trouvée se lit déjà ; elle se
   tiendra à la suivante. Les cartes Team Spirit gardées comptent dès la première séance, mais la
-  jauge de Lumière ne se montre qu'à la troisième.
+  jauge de Lumière ne se montre qu'à la quatrième.
+
+  **Un chapitre 1 joué en quatre séances n'atteint pas la marche 5** : le Marché, Farce et
+  Question s'ouvrent alors au plateau 2, où tout est ouvert. Pour les ouvrir quand même, touchez
+  « Ouvrir la suite » à la séance 4. La création de la partie compte comme la première marche :
+  une partie créée le matin même de la séance 1 ne monte pas à la clôture de son premier tour
+  (créez-la la veille, ou touchez « Ouvrir la suite »).
 
 - **« Ouvrir la suite ».** Votre classe va vite ? Dans le panneau « Profil » de la console, la
   ligne « Escalier du chapitre 1 » dit la séance atteinte et ce qui s'ouvrira ensuite ; le bouton
@@ -577,19 +606,20 @@ Au chapitre 1, on n'explique plus les règles : la classe les rencontre, une à 
   appui n'ouvre pas deux marches. La case à cocher de la même ligne coupe l'escalier (tout
   s'ouvre) ou le remet ; le bouton « Revenir aux réglages du profil », lui, n'y touche pas : il
   n'efface que vos autres surcharges (vent, voile, Marché, chapardeur, péripéties, surface).
-- **La page témoin.** À l'ouverture de la séance 3, une zone qui dormait encore, près du départ,
-  pâlit toute seule : les Gnomes découvrent la réparation sans que rien ne soit en jeu. Une
+- **La page témoin.** À l'ouverture de la séance 3, une zone qui dormait encore, juste derrière
+  la dernière équipe (ou, s'il n'y en a pas derrière elle, la plus proche du départ), pâlit toute
+  seule : les Gnomes découvrent la réparation sans que rien ne soit en jeu. Une
   seule fois par partie.
 - **Olu dit le geste, une seule fois.** La première fois qu'un geste arrive dans la partie (le
   premier lancer, la première fouille, le premier dé gris, le premier sort…), Olu le dit en une
   phrase, puis n'y revient plus. Vous n'avez rien à lancer.
 - **« Maintenant, vous pouvez… ».** _(Depuis le 20 novembre 2026, cette liste est devenue la
   carte du moment : un gros bouton pour le premier geste, les autres en petits boutons ; voir
-  « L'écran d'équipe en trois choses ». Elle reste telle quelle quand la partie se joue au
-  tableau.)_ En tête de l'écran d'équipe, la liste des gestes possibles à
+  « L'écran d'équipe en trois choses ». Depuis le 29 novembre 2026, c'est vrai aussi quand la
+  partie se joue au tableau.)_ En tête de l'écran d'équipe, la liste des gestes possibles à
   cet instant, chacun avec le rôle qu'il appelle : **Gestionnaire** (lancer les dés),
-  **Éclaireuse ou Éclaireur** (la question de la case), **Opératrice ou Opérateur** (les
-  fouilles), **Secrétaire** (lire et faire tenir une page), **Assistante ou Assistant** (les
+  **Éclaireuse ou Éclaireur** (les fouilles), **Opératrice ou Opérateur** (la question de la
+  case), **Secrétaire** (lire et faire tenir une page), **Assistante ou Assistant** (les
   sorts ; dans une équipe de quatre, aussi la question). Les rôles sont un **conseil** : n'importe
   quel membre peut toucher le bouton, l'application ne vérifie rien.
 - **« Ce qui change », au camp.** À la fin du chapitre, trois lignes annoncent le suivant : le
@@ -689,7 +719,7 @@ qu'elle a à faire maintenant) et **Olu**. Sur une tablette, tout tient à l'éc
   bouton signale du nouveau (une page trouvée, la réserve qui bouge).
 - **Plus de bouton « Actualiser ».** L'écran suit le tour tout seul. Si le Wi-Fi de la tablette
   tombe, une flèche ronde **« Relire l'écran »** apparaît dans le bandeau ; elle apparaît aussi
-  quelques secondes après « L'équipe a déjà joué ce geste. Voici où vous en êtes. » Quand la
+  quelques secondes après « L'équipe vient de jouer. Voici où vous en êtes. » Quand la
   connexion revient, l'écran se relit de lui-même.
 - **Hors tour**, la tablette garde le même écran : le plateau, « Le prof ouvre bientôt le
   tour. », et le bouton « Défis de la Trame ». « Changer d'équipe » est dans le tiroir.
@@ -699,11 +729,19 @@ qu'elle a à faire maintenant) et **Olu**. Sur une tablette, tout tient à l'éc
 - **Sur le compte d'un élève**, la barre de l'application reste en haut et l'écran d'équipe
   prend le reste de la fenêtre ; sur un téléphone, la carte du moment est une feuille en bas,
   au-dessus de la barre de navigation, et les bourses passent dans le tiroir.
-- **« Tout au tableau » et parties jouées au tableau : rien ne change.** Quand vous portez les
-  gestes (surface « tableau »), les écrans d'équipe gardent leur présentation d'avant : la
-  liste des boutons, grisés, au-dessus du plateau. Si vous touchez « Tout au tableau » en pleine
-  séance, les tablettes repassent donc à cet ancien écran, et reviennent au nouveau quand vous
-  rendez la main.
+- **« Tout au tableau » et parties jouées au tableau : le même écran** (depuis le 29 novembre
+  2026). Quand vous portez les gestes (surface « tableau »), les tablettes et les comptes des
+  élèves gardent l'écran en trois choses ; leur carte dit **« Le tour se joue au tableau. »** et
+  ne propose aucun geste. L'ancien écran, avec sa liste de boutons grisés, a disparu.
+- **Au tableau, vous jouez depuis le bloc « Équipe active ».** Dans « Jouer le tour », pendant
+  « À vous de jouer », ce bloc porte le nom de l'équipe active et son écran : vous — ou un élève
+  de l'équipe venu au poste — y lancez les dés, répondez à la question, sondez, fouillez, lisez
+  et faites tenir une page, jetez un sort. **Les bourses n'y figurent pas** (cet écran peut être
+  recopié au vidéoprojecteur). Quand l'équipe a joué, la carte propose **« Équipe suivante »** ;
+  un petit lien **« Passer »** passe la main avant la fin (avec un motif facultatif, que vous
+  seul voyez). Tant qu'une question de case attend l'équipe sans aucune réponse, on ne passe
+  pas : posez-la, ou touchez **« Passer la question »** (sans effet sur la partie). Après la
+  dernière équipe, le bouton devient **« Le voile avance »**.
 
 ### Écrans de séance : la console, en mode séance (20 novembre 2026)
 
@@ -731,7 +769,10 @@ tour. Rien ne change dans les règles ni dans ce que font les boutons.
   rien envoyer.
 - **L'erreur d'Olu** : sous la phrase d'Olu, la question **« Qui a trouvé l'erreur d'Olu ? »**
   et un bouton au nom de chaque équipe (ils s'appelaient « corrigé par … »). Le bloc est
-  maintenant sous les équipes, avec la bulle d'Olu.
+  maintenant sous les équipes, avec la bulle d'Olu. La phrase s'affiche aussi en projection
+  (« Une bêtise s'est glissée. Qui la trouve ? ») et dans la bulle d'Olu des tablettes ; la
+  correction n'y paraît qu'après votre clic sur l'équipe qui l'a trouvée (ou à la clôture du
+  tour, en projection).
 - **Quand le réseau tombe**, la console le dit en français (« Pas de réseau pour l'instant : le
   serveur ne répond pas… ») au lieu d'un message technique en anglais. Sur une tablette
   d'équipe, la phrase vouvoie l'équipe (« … prévenez le prof. ») ; sur le compte d'un

@@ -1,12 +1,7 @@
 import { useEffect, useState } from 'react';
 import { apiGL } from '../../services/apiGL.js';
 import { GLButton } from '../ui/GLButton.jsx';
-
-const SURFACES = [
-  ['tableau', 'Tableau'],
-  ['hybride', 'Hybride'],
-  ['tablette', 'Tablette'],
-];
+import { SurfaceOptions } from '../settings/GLTenirSettings.jsx';
 
 /** Ce qu'une marche de l'escalier ouvre, dit au prof (jamais montré à un élève). */
 const MODULES_ESCALIER = Object.freeze({
@@ -20,7 +15,7 @@ const MODULES_ESCALIER = Object.freeze({
   page_temoin: 'la page témoin',
   sorts: 'trois sorts',
   lumiere: 'la jauge de Lumière',
-  marche: 'le Marché, trois sorts de plus',
+  marche: 'le Marché, les derniers sorts',
 });
 
 /** Réglage de la partie → module de l'escalier qui le tient fermé tant qu'il n'est pas ouvert. */
@@ -136,11 +131,7 @@ export function GLTenirProfilPanel({ gameId, tenir, onChanged, showFailure }) {
               save({ overrides: { ...overrides, surface: event.target.value } });
             }}
           >
-            {SURFACES.map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
+            <SurfaceOptions current={surface} />
           </select>
         </label>
       </div>

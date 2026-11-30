@@ -12,7 +12,7 @@
  */
 
 import { PHASE_AUCUN_TOUR } from '../constants/tenirPhases.js';
-import { TENIR_VERDICT_TEXTES } from '../constants/tenirTextes.js';
+import { TENIR_SONDE_TEXTES, TENIR_VERDICT_TEXTES } from '../constants/tenirTextes.js';
 import { MESSAGE_SPECTATEUR } from '../../shared/glMainCore.js';
 import { numeroCase } from '../../shared/glCaseNumeroCore.js';
 
@@ -20,6 +20,14 @@ import { numeroCase } from '../../shared/glCaseNumeroCore.js';
  * Les états de la carte du moment, du plus pressant au moins pressant : la carte affiche le
  * **premier vrai**. `camp` passe devant `clos` : une partie close a presque toujours son
  * dernier tour en phase `clos`, et « Ce qui change » ne se verrait jamais sinon.
+ *
+ * `sonde` (« Sondez le plateau : touchez un dessin. ») est le geste « sonder » quand il vient en
+ * tête : répondre et lancer passent avant lui (état `geste`), il passe avant fouiller, lire et
+ * les sorts. Le plateau est alors en mode fouille : le toucher envoie la sonde.
+ *
+ * `suivante` n'existe qu'au **poste du prof** (bloc « Équipe active » de la console, au
+ * tableau) : l'équipe active a joué ce que le tour lui donnait, la carte propose de passer la
+ * main — « Équipe suivante », ou, pour la dernière équipe de l'ordre, le geste du voile.
  */
 export const ETATS_DU_MOMENT = Object.freeze([
   'peripetie',
@@ -31,6 +39,8 @@ export const ETATS_DU_MOMENT = Object.freeze([
   'jet_attente',
   'retour',
   'geste',
+  'sonde',
+  'suivante',
   'joue',
   'souffle',
   'camp',
@@ -38,8 +48,19 @@ export const ETATS_DU_MOMENT = Object.freeze([
   'attente',
 ]);
 
-/** Ordre du gros bouton : le premier geste ouvert de cette liste. */
-export const ORDRE_DES_GESTES = Object.freeze(['repondre', 'lancer', 'fouiller', 'lire', 'jeter']);
+/**
+ * Ordre du gros bouton : le premier geste ouvert de cette liste. La sonde (`sonder`, une par
+ * bonne réponse à une question de case) n'est jamais un bouton : quand elle vient en tête, la
+ * carte passe à l'état `sonde` et le plateau attend le toucher.
+ */
+export const ORDRE_DES_GESTES = Object.freeze([
+  'repondre',
+  'lancer',
+  'sonder',
+  'fouiller',
+  'lire',
+  'jeter',
+]);
 
 /** Puces des autres gestes ouverts, sous le gros bouton. */
 export const PUCES_MAX = 3;
@@ -52,12 +73,32 @@ export const TEXTES_DU_MOMENT = Object.freeze({
   patience: 'Pour l’instant, regardez le plateau.',
   /** Surface « tableau » : le prof porte les gestes, l'écran de l'élève regarde. */
   tableau: 'Le tour se joue au tableau.',
+  /** L'équipe a une sonde à jouer : le plateau attend son toucher. */
+  sonde: 'Sondez le plateau : touchez un dessin.',
   souffle: 'Le voile avance.',
   camp: 'Vous êtes au camp : le chapitre est terminé.',
   clos: 'Le tour est terminé.',
   ouverture: 'Le tour s’ouvre : à vous de jouer dans un instant.',
   attente: PHASE_AUCUN_TOUR,
 });
+
+/**
+ * Poste du prof, au tableau : les mots de la fin du tour d'une équipe. `equipe` passe la main à
+ * la suivante ; pour la dernière équipe de l'ordre, le bouton reprend le geste du voile que la
+ * console propose à cet instant (`voile`, `suite` tant que l'escalier tient le voile fermé,
+ * `dort` quand le voile est éteint pour la partie).
+ */
+export const TEXTES_DE_FIN = Object.freeze({
+  equipe: 'Équipe suivante',
+  voile: 'Le voile avance',
+  suite: 'Passer à la suite',
+  dort: 'Le voile dort',
+  passer: 'Passer',
+  passerQuestion: 'Passer la question',
+});
+
+/** Les gestes du voile que le bouton de la dernière équipe peut reprendre. */
+const FINS_DE_L_ORDRE = Object.freeze(['voile', 'suite', 'dort']);
 
 const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 
@@ -137,7 +178,7 @@ export function tourEstJoue({ aLance = false, auCamp = false, fouilles = null } 
  * @param {object|null} [p.retour] retour non acquitté (`retourDuMoment`)
  * @param {Array<{ geste: string, role: string|null, texte: string }>} [p.maintenant]
  *   gestes ouverts à cet instant (`maintenantVousPouvez`, `glSortMomentsCore`)
- * @param {boolean} [p.fouilleMode] le plateau attend un toucher de fouille
+ * @param {boolean} [p.fouilleMode] le plateau attend un toucher de fouille (pas de sonde)
  * @param {number|null} [p.fouillesRestantes] fouilles encore possibles ce tour
  * @param {number} [p.des] dés du prochain jet (1 après une case Souffle)
  * @param {boolean} [p.sortsOuverts] la liste des sorts est dépliée
@@ -145,12 +186,20 @@ export function tourEstJoue({ aLance = false, auCamp = false, fouilles = null } 
  * @param {boolean} [p.partieFinie] la partie est close (l'équipe est au camp)
  * @param {boolean} [p.spectateur] élève absent du tour ou en retrait : il voit, il ne joue pas
  * @param {string|null} [p.surface] surface de la partie (`tableau` : le prof porte les gestes)
+ * @param {boolean} [p.poste] l'écran est le poste du prof, qui agit pour l'équipe active (bloc
+ *   « Équipe active » de la console) : « Le tour se joue au tableau. » ne lui est pas dit, et la
+ *   carte propose de passer la main quand l'équipe a fini (état `suivante`)
+ * @param {boolean} [p.derniereEquipe] poste : l'équipe active est la dernière de l'ordre
+ * @param {'voile'|'suite'|'dort'} [p.finDeLOrdre] poste : le geste du voile ouvert à cet instant
+ * @param {boolean} [p.questionTentee] poste : la question de case due a déjà reçu une réponse ce
+ *   tour-ci (« pas encore ») — elle ne retient plus l'équipe, mais se retente
  * @param {boolean} [p.tourJoue] le tour de l'équipe est joué (`tourEstJoue`)
  * @param {boolean} [p.presenceOuverte] l'équipe peut dire qui manque (présences du tour)
  * @param {boolean} [p.aucunGeste] aucun geste joué ce tour (`aucunGesteDuTour`)
  * @returns {{ etat: string, texte: string|null, geste: string|null, role: string|null,
- *   libelle: string|null, detail: string|null, fouille: boolean, sorts: boolean,
+ *   libelle: string|null, detail: string|null, fouille: boolean, sonde: boolean, sorts: boolean,
  *   presence: boolean, origine: string|null, spectateur: boolean,
+ *   fin: 'equipe'|'voile'|'suite'|'dort'|null, passer: boolean, passerQuestion: boolean,
  *   puces: Array<{ geste: string, role: string|null, texte: string, libelle: string,
  *   detail: string|null, court: string }> }}
  */
@@ -173,6 +222,10 @@ export function momentDeLEquipe({
   partieFinie = false,
   spectateur = false,
   surface = null,
+  poste = false,
+  derniereEquipe = false,
+  finDeLOrdre = 'voile',
+  questionTentee = false,
   tourJoue = false,
   presenceOuverte = false,
   aucunGeste = false,
@@ -184,16 +237,26 @@ export function momentDeLEquipe({
     libelle: null,
     detail: null,
     fouille: false,
+    sonde: false,
     sorts: false,
     presence: false,
     origine: null,
     spectateur: false,
+    fin: null,
+    passer: false,
+    passerQuestion: false,
     puces: [],
   };
   const dire = (etat, extra = {}) => ({ ...rien, etat, ...extra });
   const habiller = (m) => habillerGeste(m, { des, fouillesRestantes, sortsOuverts });
   const ouverts = (Array.isArray(maintenant) ? maintenant : []).filter((m) => m && m.geste);
-  const gestes = ORDRE_DES_GESTES.map((g) => ouverts.find((m) => m.geste === g)).filter(Boolean);
+  // Poste du prof : une question de case déjà tentée ce tour-ci (« pas encore ») ne tient plus
+  // la première place — elle se retente, en puce, après les gestes que le tour donne.
+  const tentee = poste && questionTentee;
+  const ordre = tentee
+    ? [...ORDRE_DES_GESTES.filter((g) => g !== 'repondre'), 'repondre']
+    : ORDRE_DES_GESTES;
+  const gestes = ordre.map((g) => ouverts.find((m) => m.geste === g)).filter(Boolean);
   // Les défis de la Trame ne sont pas un geste du tour : jamais le gros bouton, une puce.
   const trame = ouverts.find((m) => m.geste === 'trame') || null;
   const pucesHorsTour = trame ? [habiller(trame)] : [];
@@ -205,7 +268,8 @@ export function momentDeLEquipe({
   // Une question ouverte ne survit pas à la phase de jeu : le serveur a fermé « répondre », et
   // la carte doit laisser voir « Le voile avance. » sans attendre un « Fermer ».
   const enJeu = phase === 'jeu';
-  if (questionCase && enJeu) return dire('question', { origine: 'case' });
+  // Au poste du prof, une question de case posée peut aussi se passer (sans effet).
+  if (questionCase && enJeu) return dire('question', { origine: 'case', passerQuestion: poste });
   if (questionChasse && enJeu) return dire('question', { origine: 'chasse' });
   if (jetEnSuspens) return dire('jet_suspens');
   // La saisie ne reste ouverte que tant que le jet est encore permis : un autre appareil de
@@ -217,13 +281,56 @@ export function momentDeLEquipe({
   const fouilleEnCours = fouilleMode && gestes.some((m) => m.geste === 'fouiller');
   // Le geste suivant acquitte le retour : une fouille en cours passe devant lui.
   if (retour && !fouilleEnCours) return dire('retour');
-  if (gestes.length) {
-    const premier = fouilleEnCours ? gestes.find((m) => m.geste === 'fouiller') : gestes[0];
+  // La sonde : quand elle vient en tête (ni question à répondre, ni dés à lancer), la carte la
+  // propose avant la fouille — « Sondez le plateau : touchez un dessin. » — et le plateau attend
+  // le toucher. Elle n'enferme pas l'équipe : fouiller, lire et les sorts restent en puces ; une
+  // fouille engagée, ou la liste des sorts dépliée, passe devant elle, et elle revient ensuite.
+  const sonder = gestes.find((m) => m.geste === 'sonder') || null;
+  const boutons = gestes.filter((m) => m !== sonder);
+  const sortsDeplies = sortsOuverts && boutons.some((m) => m.geste === 'jeter');
+  // Poste du prof, pendant le jeu. Une question de case due et jamais tentée retient l'équipe
+  // (le serveur refuse de passer la main : `QUESTION_DUE`) ; sinon, « Passer » est offert tant
+  // qu'une équipe suit dans l'ordre — après la dernière, le voile a son propre bloc.
+  const auPoste = poste && enJeu;
+  const questionRetient = auPoste && !tentee && boutons.some((m) => m.geste === 'repondre');
+  const passer = auPoste && !derniereEquipe && !questionRetient;
+  if (sonder && gestes[0] === sonder && !fouilleEnCours && !sortsDeplies) {
+    return dire('sonde', {
+      geste: 'sonder',
+      role: sonder.role || null,
+      texte: TEXTES_DU_MOMENT.sonde,
+      fouille: true,
+      sonde: true,
+      passer,
+      puces: [...boutons, ...(trame ? [trame] : [])].slice(0, PUCES_MAX).map(habiller),
+    });
+  }
+  // Poste du prof : l'équipe a joué ce que le tour lui donnait une fois (répondre, lancer,
+  // sonder, fouiller, lire). Les sorts restent ouverts tant qu'il y a des gemmes, et une
+  // question déjà tentée se retente : ni les uns ni l'autre ne retiennent la main — ils
+  // attendent en puces, à côté du bouton qui la passe.
+  if (auPoste && !fouilleEnCours && !sortsDeplies) {
+    const tiennent = boutons.filter(
+      (m) => m.geste !== 'jeter' && !(tentee && m.geste === 'repondre'),
+    );
+    if (!tiennent.length) {
+      const voile = FINS_DE_L_ORDRE.includes(finDeLOrdre) ? finDeLOrdre : 'voile';
+      const fin = derniereEquipe ? voile : 'equipe';
+      return dire('suivante', {
+        geste: 'suivante',
+        fin,
+        libelle: TEXTES_DE_FIN[fin],
+        puces: boutons.slice(0, PUCES_MAX).map(habiller),
+      });
+    }
+  }
+  if (boutons.length) {
+    const premier = fouilleEnCours ? boutons.find((m) => m.geste === 'fouiller') : boutons[0];
     const principal = habiller(premier);
     // En fouille, la carte ne dit qu'une chose : « Touchez la carte ».
     const autres = fouilleEnCours
       ? []
-      : [...gestes.filter((m) => m !== premier), ...(trame ? [trame] : [])]
+      : [...boutons.filter((m) => m !== premier), ...(trame ? [trame] : [])]
           .slice(0, PUCES_MAX)
           .map(habiller);
     return dire('geste', {
@@ -233,8 +340,10 @@ export function momentDeLEquipe({
       libelle: principal.libelle,
       detail: principal.detail,
       fouille: fouilleEnCours,
-      sorts: !fouilleEnCours && sortsOuverts && gestes.some((m) => m.geste === 'jeter'),
+      sorts: !fouilleEnCours && sortsDeplies,
       presence: !fouilleEnCours && presenceOuverte && aucunGeste,
+      passer: passer && !fouilleEnCours,
+      passerQuestion: questionRetient && principal.geste === 'repondre',
       puces: autres,
     });
   }
@@ -242,7 +351,7 @@ export function momentDeLEquipe({
   const regarde = { texte: MESSAGE_SPECTATEUR, spectateur: true };
   if (enJeu) {
     if (spectateur) return dire('joue', regarde);
-    if (surface === 'tableau') return dire('joue', { texte: TEXTES_DU_MOMENT.tableau });
+    if (surface === 'tableau' && !poste) return dire('joue', { texte: TEXTES_DU_MOMENT.tableau });
     return dire('joue', { texte: tourJoue ? TEXTES_DU_MOMENT.joue : TEXTES_DU_MOMENT.patience });
   }
   if (phase === 'souffle') return dire('souffle', { texte: TEXTES_DU_MOMENT.souffle });
@@ -259,17 +368,19 @@ export function momentDeLEquipe({
  * Une fouille qui ouvre une question (`zone`) n'est pas un retour : la question le dit déjà.
  *
  * @param {object} p
- * @param {{ verdict?: string, feedback?: string, piste?: object|null, at?: number }|null}
- *   [p.verdict] dernier verdict de chasse (`useGlChasse.dernierVerdict`)
+ * @param {{ verdict?: string, feedback?: string, piste?: object|null, at?: number,
+ *   sonde?: boolean }|null} [p.verdict] dernier verdict de chasse (`useGlChasse.dernierVerdict`) ;
+ *   `sonde` : c'est le verdict d'une sonde, dit avec le préfixe « Sonde : »
  * @param {{ texte?: string, at?: number, id?: number|string }|null} [p.caseRetour] retour d'une
  *   question de case ; `id` le distingue d'un autre retour arrivé au même instant
  * @returns {null | { cle: string, origine: 'chasse'|'case', verdict: string|null, texte: string,
- *   piste: object|null }}
+ *   piste: object|null, sonde?: true }} `sonde` n'est porté que par le retour d'une sonde
  */
 export function retourDuMoment({ verdict = null, caseRetour = null } = {}) {
   const candidats = [];
   if (verdict && verdict.verdict && verdict.verdict !== 'zone') {
-    const texte = String(verdict.feedback || TENIR_VERDICT_TEXTES[verdict.verdict] || '').trim();
+    const textes = verdict.sonde ? TENIR_SONDE_TEXTES : TENIR_VERDICT_TEXTES;
+    const texte = String(verdict.feedback || textes[verdict.verdict] || '').trim();
     if (texte) {
       candidats.push({
         cle: `chasse:${verdict.at ?? verdict.verdict}`,
@@ -277,6 +388,7 @@ export function retourDuMoment({ verdict = null, caseRetour = null } = {}) {
         verdict: String(verdict.verdict),
         texte,
         piste: verdict.piste?.texte ? verdict.piste : null,
+        ...(verdict.sonde ? { sonde: true } : {}),
         at: Number(verdict.at) || 0,
       });
     }
@@ -297,16 +409,21 @@ export function retourDuMoment({ verdict = null, caseRetour = null } = {}) {
   return retour;
 }
 
+/** Ce que lit l'équipe que le vent de la caravane a posée (tablette et projection). */
+export const TEXTE_VENT_DE_LA_CARAVANE = 'Porté par le vent : la case ne joue pas.';
+
 /**
  * Les bandeaux d'une ligne, au-dessus de la carte du moment : seulement ceux qui sont vrais.
  *
  * @param {object} p
- * @param {string} [p.etatPerime] « L'équipe a déjà joué ce geste. Voici où vous en êtes. »
+ * @param {string} [p.etatPerime] « L'équipe vient de jouer. Voici où vous en êtes. »
  * @param {{ name?: string }|null} [p.encordeePar] équipe qui offre sa cordée ce tour
  * @param {boolean} [p.unDe] un seul dé est dû (case Souffle)
  * @param {number|null} [p.desProchainJet] dés du prochain jet (1 = le seul dé est dû ce tour)
  * @param {boolean} [p.enRetrait] l'élève est en retrait jusqu'à la fin du tour
  * @param {boolean} [p.sousVoile] la mascotte de l'équipe est sous le voile
+ * @param {boolean} [p.vent] le vent de la caravane a posé l'équipe à l'ouverture du tour, et elle
+ *   n'a pas encore lancé (la case d'arrivée ne se joue pas)
  * @returns {Array<{ cle: string, fort: string|null, texte: string, testId: string }>}
  */
 export function bandeauxDuMoment({
@@ -316,6 +433,7 @@ export function bandeauxDuMoment({
   desProchainJet = null,
   enRetrait = false,
   sousVoile = false,
+  vent = false,
 } = {}) {
   const lignes = [];
   if (etatPerime) {
@@ -362,7 +480,26 @@ export function bandeauxDuMoment({
       testId: 'gl-tenir-sous-voile',
     });
   }
+  if (vent) {
+    lignes.push({
+      cle: 'vent',
+      fort: null,
+      texte: TEXTE_VENT_DE_LA_CARAVANE,
+      testId: 'gl-tenir-vent',
+    });
+  }
   return lignes;
+}
+
+/**
+ * Le vent de la caravane a-t-il posé cette équipe, sans qu'elle ait encore lancé ? Le vent
+ * pousse la dernière équipe à l'ouverture du tour (`round.ventTeamId`) et ne joue jamais la case
+ * d'arrivée : la phrase se dit pendant l'ouverture et le jeu, jusqu'au jet de l'équipe.
+ */
+export function porteeParLeVent({ round = null, teamId = null, aLance = false } = {}) {
+  if (aLance || teamId == null || round?.ventTeamId == null) return false;
+  if (round.phase !== 'ouverture' && round.phase !== 'jeu') return false;
+  return Number(round.ventTeamId) === Number(teamId);
 }
 
 /**

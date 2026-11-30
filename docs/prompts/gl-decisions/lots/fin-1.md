@@ -1,7 +1,7 @@
 # Lot fin-1 — Décisions consignées et règles v4
 
 > Chantier G&L « décisions » · vague 3 · couloir fin · charge moyenne · banc : complet
-> Branche : `claude/gl-decisions-fin-1` · Attend : tous les lots des vagues 1 et 2 · Modèle : Opus, effort élevé
+> Branche : `claude/gl-decisions-fin-1` · Attend : tous les lots des vagues 1 et 2 · Modèle : Fable, effort élevé
 > Lis d'abord `docs/prompts/gl-decisions/REGLES_COMMUNES.md`.
 
 ## 1. Ce que fait ce lot
@@ -30,7 +30,7 @@ tableau de toutes les décisions : livrée, ou écartée et pourquoi. Aucune rè
 | 20 du prompt | 23/11 | Page témoin : la zone endormie la plus avancée derrière la dernière équipe. |
 | 21 du prompt | 23/11 | « Corbeau », nom commun, permis dans les pages de Sélène ; `ep-VI-02` sort du Passeur. |
 | 23 du prompt | 23/11 soir | Un seul écran d'équipe, partout ; au tableau, la console monte l'écran de l'équipe active. |
-| 24 du prompt | 23/11 soir | Le sort Relance est retiré ; grimoire à 18 sorts. |
+| 24 du prompt, précisée le 29/11 (`DEC-099`) | 23/11 soir, 29/11 | Le sort Relance est éteint par un réglage, rallumable ; 18 sorts ouverts par défaut. |
 | 25 du prompt | 23/11 soir | Deux surfaces proposées, « Tablettes » et « Tableau » ; le moteur garde l'hybride. |
 | 26 du prompt | 23/11 soir | Toute la documentation G&L réécrite au présent pour « Tenir » seul (règles v4 ici). |
 | 37 du prompt | 24/11 | Question de case : une case, trois sous le voile, et une sonde ; fouilles inchangées. |
@@ -40,16 +40,16 @@ Mots d'Oliv qui figurent dans les textes : décision 37 du prompt, « Je suis to
 renommer le module de l'app qui s'appelle le seuil. Cela est source de confusion et contredit le passage d'un plateau à
 un autre », puis « Je valide ».
 
-**b. Le registre.** `docs/prompts/gl-decisions/DECISIONS.md` porte les 98 décisions du chantier, `DEC-001` à
-`DEC-098` : numéro d'origine et source, date, texte, mots d'Oliv, provenance, lot et étape, statut. C'est ta liste de
+**b. Le registre.** `docs/prompts/gl-decisions/DECISIONS.md` porte les 104 décisions du chantier, `DEC-001` à
+`DEC-104` : numéro d'origine et source, date, texte, mots d'Oliv, provenance, lot et étape, statut. C'est ta liste de
 contrôle : **tu ne le modifies pas**, tu n'en recopies pas le texte. Cite une décision par son identifiant et son
 numéro d'origine, toujours avec sa source (il y a deux « 34 » et deux « 37 »). Il fait 120 Ko : lis ses colonnes
 utiles par un petit script plutôt qu'en entier. Séries : 1 à 27, 34 et 37 du prompt ; H1 à H5 et B1 ; QV1 à QV5 de
 l'addendum 1 ; I1 à I10 de l'addendum 2 ; 28 à 33 et 42 de l'addendum 3 ; 34 à 41 de l'addendum 4 ; des décisions
 sans numéro (mascottes, vérité des cases et vent, réglages du Marché et du chapardeur, écritures en prod,
-orchestration) ; l'après-midi du 24/11 (`DEC-084` à `DEC-098`).
+orchestration) ; l'après-midi du 24/11 (`DEC-084` à `DEC-098`) ; le 29/11 (`DEC-099` à `DEC-104`).
 
-**c. Décisions du 24/11 après-midi dont ce lot écrit la ligne au § 0** (toutes d'Oliv ; absentes des anciens textes).
+**c. Décisions du 24/11 après-midi et du 29/11 dont ce lot écrit la ligne au § 0** (toutes d'Oliv ; absentes des anciens textes).
 
 | Registre | Heure | Décision |
 | --- | --- | --- |
@@ -60,6 +60,8 @@ orchestration) ; l'après-midi du 24/11 (`DEC-084` à `DEC-098`).
 | `DEC-093` | vers 14 h 35 | Une sonde **par bonne réponse** de case, à utiliser dans le tour. |
 | `DEC-097` | vers 14 h 40 | Histoire : après le délai d'une heure, la question tourne. |
 | `DEC-098` | 14 h 43 | L'icône du voile est un repère fixe, posé à côté des mots ; le voile se montre en pâlissant. |
+| `DEC-099` | 29/11, 10 h 35 | Le sort Relance n'est pas supprimé : éteint par un réglage, rallumable. |
+| `DEC-100` | 29/11, 10 h 35 | Progression : avancer ou reculer du nombre de cases choisi, 2 gemmes par case. |
 
 Les autres décisions de l'après-midi (fusion sur le seul banc local, vagues et prompt unique, mission `mis-13`, test
 propre aux notes du copiste, pack « Oiseau noir ») ne demandent pas de ligne au § 0. Mots d'Oliv : 13 h 53, « ok » ;
@@ -138,7 +140,7 @@ fusionné**, et ton rapport dit ce qui manque.
        de G&L : plus de retour au jeu classique depuis l'interface ou l'API ; le code du classique sera retiré après
        deux séances » ;
      - une ligne du **23/11 au soir** : décisions 23 à 25 du prompt (« un seul écran d'équipe ; le sort Relance est
-       retiré ; deux surfaces, tablettes et tableau ») ;
+       éteint par un réglage, rallumable (précisé le 29/11) ; deux surfaces, tablettes et tableau ») ;
      - « 23/11 : l'Histoire de chaque chapitre se valide par chaque élève, depuis son compte, avec une question ; le
        délai d'une heure après une erreur est annoncé » ;
      - « 24/11 : une bonne réponse à une question de case avance d'une case, de trois sous le voile, et donne une
@@ -180,7 +182,8 @@ fusionné**, et ton rapport dit ce qui manque.
     marches → cinq marches, une par jour (12 h), parties neuves seulement (moteur-3) ;
   - page témoin : toujours `cz-p1-05` (rang 5), loin derrière les équipes → la zone endormie la plus avancée
     derrière la dernière équipe (moteur-3) ;
-  - Relance, seul sort qui fait attendre une case → retiré, grimoire à 18 sorts (moteur-3) ;
+  - Relance, seul sort qui fait attendre une case → éteint par un réglage, 18 sorts ouverts par défaut (moteur-3) ;
+  - Progression, une case pour une gemme → le nombre de cases au choix, 2 gemmes la case (moteur-3) ;
   - journal : 20 lignes pour les pages d'ouverture ; un tour resté ouvert d'une séance à l'autre → une ligne ; un
     bandeau « Le tour du {date} est resté ouvert. Le clore ? » (moteur-3) ;
   - Passeur du plateau 1 : `ep-VI-02` écrit le cri de l'oiseau ; `ep-V-01`, gagnée par la fiche `SP0027`, est relue
@@ -242,7 +245,8 @@ fusionné**, et ton rapport dit ce qui manque.
   6. Vérifie contre le code fusionné que les règles disent ce que fait le moteur : escalier en cinq marches, une
      par jour ; question de case (une case, trois sous le voile, une sonde, sans relance) ; page témoin ; erreur
      d'Olu visible ; fin de l'ordre ; suite du tour au tableau ; Lumière qui repart à 0 ; un palier de Lumière par
-     chapitre pour la Trame, jamais de page vierge ; Relance retiré, 18 sorts ; rôles échangés ; « corbeau », nom
+     chapitre pour la Trame, jamais de page vierge ; Relance éteint par réglage, 18 sorts ouverts ; Progression à la
+     case ; rôles échangés ; « corbeau », nom
      commun, et les mots du voyage (§ 1) ; les marges du copiste ; l'interrupteur de la table de jeu. Un écart
      restant → « ⚠️ » en fin de section, et dans ton rapport.
 
@@ -308,7 +312,8 @@ DB_NAME=foretmap_fin_1_sim npm run gl:import:tenir -- --fichier tous --strict --
   palier unique de la Trame (moteur-5).
 - Écart de cases au camp ; part des équipes sous le voile ; pages trouvées ; carnet complet. Jalons : avant et après
   la question de case récompensée et la sonde (moteur-4).
-- Dépense de gemmes par élève et par chapitre. Jalons : avant et après le retrait de Relance (moteur-3).
+- Dépense de gemmes par élève et par chapitre. Jalons : avant et après Relance éteint, puis après la nouvelle
+  Progression (moteur-3).
 
 Une alerte (seuils des règles communes) : dis quelle décision l'explique. Inexpliquée : état `bloquée`, sans toucher
 aux réglages.
@@ -400,7 +405,8 @@ au § 0 les deux décisions de chantier (fusion sur le banc, vagues).
      désigner trouvée : la correction s'affiche ; deux écrans pour une équipe : la ligne d'Olu de la main ;
    - une question de case et une question de zone : le plateau est flouté derrière et à côté, plus rien ne s'y lit ;
      il redevient net après la réponse ;
-   - deux tours clos le même jour : une seule marche ; Relance n'apparaît nulle part ;
+   - deux tours clos le même jour : une seule marche ; Relance n'apparaît nulle part tant que son réglage est éteint ;
+   - Progression : l'équipe choisit le sens et le nombre de cases, et paie 2 gemmes par case ;
    - une bonne réponse à une question de case : la caravane avance d'une case (de trois si l'équipe est sous le
      voile), puis « Sondez le plateau » (une sonde par bonne réponse) ; une sonde dans une zone dit « chaud », n'ouvre
      rien, et laisse les deux fouilles intactes ;

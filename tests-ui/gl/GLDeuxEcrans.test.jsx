@@ -114,12 +114,12 @@ describe('la carte du moment : les gestes possibles, avec l’appel du rôle', (
     expect(gros.getAttribute('data-geste')).toBe('repondre');
     expect(gros.textContent).toBe('Répondre à la question');
     expect(carte.querySelector('.gl-tenir-moment__role').textContent).toBe(
-      'Éclaireuse ou Éclaireur',
+      'Opératrice ou Opérateur',
     );
     // Trois puces au plus : le cinquième geste ouvert (les sorts) attend qu'une place se libère.
     expect(puces()).toEqual([
       ['lancer', 'Gestionnaire', 'Lancer les dés'],
-      ['fouiller', 'Opératrice ou Opérateur', 'Fouiller · 2 fouilles'],
+      ['fouiller', 'Éclaireuse ou Éclaireur', 'Fouiller · 2 fouilles'],
       // Une seule page attend un lecteur de mon peuple : celle que l'autre peuple a trouvée.
       ['lire', 'Secrétaire', 'Lire'],
     ]);
@@ -151,7 +151,7 @@ describe('la carte du moment : les gestes possibles, avec l’appel du rôle', (
     );
     expect(puces()).toEqual([
       ['lancer', 'Gestionnaire', 'Lancer les dés'],
-      ['fouiller', 'Opératrice ou Opérateur', 'Fouiller · 2 fouilles'],
+      ['fouiller', 'Éclaireuse ou Éclaireur', 'Fouiller · 2 fouilles'],
     ]);
   });
 

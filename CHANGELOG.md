@@ -17,6 +17,380 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   aussi inscrite et créditée à la validation. Le refus est maintenant le même que pour
   une inscription individuelle : idée encore en discussion, tâche déjà faite, date de
   départ non atteinte, projet clos.
+### Modifié — G&L : au tableau, un seul écran d'équipe, et le poste du prof joue pour l'équipe active
+
+- **Un seul écran d'équipe, partout** (décision du 23/11/2026). L'ancien écran empilé (`GLTenirEquipeView`, cinq
+  boutons grisés) est supprimé avec son test. En surface `tableau` (et après « Tout au tableau »), la tablette et
+  le compte d'un élève montrent l'écran en trois choses ; le serveur n'ouvre aucun geste à l'équipe et la carte
+  du moment dit « Le tour se joue au tableau. ». Les droits ne changent pas.
+- **Au tableau, l'écran de l'équipe active dans la console.** Dans « Jouer le tour », en phase « jeu », le bloc
+  **« Équipe active : {nom} »** (`GLTourEquipeActive`) remplace la carte de l'équipe active : le même écran
+  d'équipe, monté avec `agirPourEquipe`. Le prof — ou un élève venu au poste — y lance, répond, sonde, fouille, lit
+  et fait tenir, jette un sort ; chaque geste porte le `teamId` de l'équipe (`useGlChasse`, `useGlTenirTour`,
+  `useGlQuestionDeCase`, option `teamId`). **Aucune route nouvelle.** Les bourses n'y figurent pas (bandeau,
+  tiroir, pot d'un sort réduit à son total) ; ni réserve, ni « Changer d'équipe », ni badges.
+- **Finir le tour d'une équipe.** Nouvel état `suivante` de la carte du moment, au poste du prof seulement :
+  « Équipe suivante » quand l'équipe a joué ce que le tour lui donnait ; pour la dernière équipe de l'ordre,
+  « Le voile avance » (« Passer à la suite » tant que l'escalier tient le voile fermé, « Le voile dort » si le
+  voile est éteint). Lien discret « Passer » avant la fin (motif facultatif, privé, journalisé :
+  `turn_change.passe`).
+- **Question due.** `POST …/tenir/tour/equipe-suivante` répond 409 `QUESTION_DUE`, sans rien écrire, tant qu'une
+  question de case de l'équipe active n'a reçu aucune réponse ce tour-ci et n'a pas été passée. Une réponse
+  donnée, juste ou non, lève le refus. « Passer la question » (prof seul) : `POST …/qcm/answer` avec
+  `{ teamId, passer: true }` solde la question (`issue: 'passee'`) sans effet ; évènement `question_case_passee`,
+  409 `PAS_DE_QUESTION` s'il n'y en a pas.
+- **La projection montre la question posée.** Pendant qu'une question de case est posée, le plateau de la
+  projection se floute (`is-question-ouverte`) ; au tableau, l'énoncé et les choix de la question de l'équipe
+  active se lisent par-dessus (jamais la bonne réponse). L'évènement `marker_question_presented` porte pour cela
+  `question` et `choices`, dans l'ordre montré à l'équipe.
+- **Plus de fenêtre du plateau en « Tenir »** (décision I1). `computeMarkerArrivalEnabled` rend faux pour une
+  tablette, un compte d'élève et le bloc de la console : la question et l'effet d'une case passent par la carte
+  du moment, une seule présentation. Le plateau du prof garde sa fenêtre de case ; le jeu classique ne change pas.
+- **La piste d'un « pas encore » s'ouvre sur la tablette** (décision I2). Sur la tablette d'équipe et au poste du
+  prof, « Ouvrir la fiche » / « Ouvrir le mot » ouvre une feuille en lecture seule (`GLTenirPiste`, prop
+  `lectureSeule` de `GLSpeciesDetailModal` et `GLGlossaryPopover`), avec un seul bouton, « Revenir au jeu », qui
+  rend la même carte. Si la fiche ne se lit pas, la carte dit où la trouver. Le compte d'un élève garde l'onglet.
+- **Péripétie passée ailleurs.** Une péripétie passée sur un écran de l'équipe, ou au poste du prof, se ferme sur
+  tous les écrans de l'équipe (l'écran lit l'évènement `peripetie_passee`) : la tablette ne la remontre plus.
+- **Banc** : au tableau, le robot passe une question due avant « équipe suivante ». Mesures inchangées à graine
+  égale (`ensemble-unifie`, `tableau-pur`).
+- **Tests** : `tests/gl-tenir-tableau-poste.test.js`, `tests/gl-tour-question-due.test.js`,
+  `tests/gl-tenir-piste-lecture.test.js`, `tests-ui/gl/GLTourEquipeActive.test.jsx`, `e2e/gl-tenir-tableau.spec.js`.
+
+### Modifié — G&L : cartes de la Trame mélangées, Lumière de la Trame plafonnée, ligne d'Olu de la main
+
+- **Défis de la Trame, cartes mélangées** (`lib/glTrameDefis.js › ordreServi`) : le serveur sert les cartes
+  dans un ordre mélangé, tiré d'une graine (la partie, le type, l'unité, le porteur du défi). L'ordre reste le
+  même au rechargement et sur tous les écrans d'une équipe ; il change d'un élève à l'autre. Dans les défis à
+  relier (Les fils cachés, Les fils de l'adaptation, Retisser), deux cartes d'un lien attendu ne sont jamais
+  côte à côte : relier chaque carte à sa voisine ne donne plus la solution. Aux premiers niveaux de Retisser,
+  quand le réseau est trop dense pour séparer toutes les paires, l'ordre servi est celui qui en garde le
+  moins. Les cartes à ranger (« Le bon rôle », « Le bon pays », les six espèces de Réparer), écrites par
+  catégorie au catalogue, sont mélangées elles aussi. La trame altérée garde l'ordre du catalogue. Le
+  jugement ne change pas : le serveur juge toujours contre les liens du catalogue, et l'ordre du fichier fait
+  toujours les niveaux.
+- **Lumière venue de la Trame** : dans une partie (un chapitre), les défis de la Trame réussis en mode équipe
+  apportent au plus `tenir_lumiere_palier` (100) à la jauge. Au-delà, une réussite garde tout le reste
+  (première réussite, page, piste, badge) mais n'ajoute plus de Lumière. Les cartes Team Spirit et l'erreur
+  d'Olu corrigée ne sont pas plafonnées. Compteur : colonne `gl_game_lumiere.trame_total` (migration 398),
+  lue et écrite par `ajouterLumiereTx` sous le même verrou que `total`. `reussite.lumiere` rend ce qui
+  s'ajoute pour de bon (10, moins au ras du plafond, puis 0). Pas de réglage de plus. Dans une partie en
+  cours, ce que la Trame a déjà apporté avant la migration n'est pas recompté : le plafond y repart de 0.
+- **Olu, la main** : la ligne `olu-pf-main` (« Un seul écran joue à la fois. Vous voyez ce que fait votre
+  camarade ; à la prochaine action, cet écran reprend la main. », texte inchangé) est branchée. Elle se dit
+  une fois par partie, à la première main qu'un écran **garde** (question de case ouverte, fouille qui ouvre
+  une question, sort en préparation) alors qu'un autre écran de la même équipe est connecté ; jamais avec un
+  seul écran, jamais en surface `tableau`. Nouvel évènement `main_prise` `{ roundNumber, geste, olu }`, écrit
+  par la garde d'équipe (`lib/glEquipeEtat.js › direLaPremiereMain`) seulement s'il porte la ligne ; libellé de
+  journal « Plusieurs écrans ». Les écrans connectés se lisent sur les sockets de la salle de la partie
+  (`lib/realtime.js › listGlGameSocketAuths`).
+- **Banc** : nouveau scénario `trame-equipe` (la séance de Trame : le prof joue en mode équipe les défis de
+  chaque équipe), seul scénario qui joue des défis de la Trame ; assertions `TRAME-PLAFOND`, `TRAME-ORDRE`,
+  `TRAME-VIERGE`. `npm run gl:sim:db` vide aussi les tables de partie de la Trame (`gl_trame_defis`,
+  `gl_trame_reussites`).
+
+### Corrigé — G&L : un défi de la Trame ne donne jamais de page vierge
+
+- `lib/glTrameDefis.js › pageTirable` écarte, avant tout autre contrôle, une page de type `vierge` ou dont la
+  colonne `vierge` vaut 1 : une récompense se lit. Quatre pages vierges actives entraient dans le groupe de
+  pages de leur chapitre. Aucune donnée ni réglage ne change ; la page vierge garde ses autres chemins.
+
+### Modifié — G&L : la question de case récompensée (une case, trois sous le voile) et la sonde
+
+- **Question de case** (`lib/glTour.js › bonneReponseDeCaseTx`) : une bonne réponse fait avancer l'équipe d'**une
+  case**, de **trois si elle est sous le voile** au moment de la réponse. Elle **ne fait plus relancer le dé** :
+  plus aucun effet `relance_case` n'est écrit, et `tenir_relances_max_par_tour` reste au registre sans servir.
+  L'évènement garde son nom, `relance_bonus`, avec `cases` (1 ou 3), `sousVoile`, `relance: false` et, sous le
+  voile, `sortDuVoile`. Le journal dit « une case de plus », « trois cases de plus » ou « trois cases de plus :
+  l'équipe sort du voile ».
+- **Jamais deux questions de suite** : la case d'arrivée du bonus joue, sauf une case question
+  (`applyArrivalTx`, option `sansQuestion`). `POST …/markers/:markerId/present-question` répond 409
+  `CASE_SANS_QUESTION` pour cette case, tant qu'aucun jet n'y ramène l'équipe. Au camp, on s'arrête au camp.
+- **La sonde** : une bonne réponse donne aussi **une sonde**, à jouer dans le tour (effet `sonde` de
+  `gl_game_tenir_effets`, sans stock). L'équipe touche un dessin du plateau et lit « chaud », « tiède » ou
+  « froid » : ni question, ni page, ni changement d'état, aucune fouille consommée, même règle pour les deux
+  peuples. Dans une zone pas encore trouvée, au moins « chaud ». Geste : `POST …/chasse/fouiller` avec
+  `sonde: true` (aucune route nouvelle, mêmes droits et même garde d'équipe que la fouille) ; refus 409
+  `PAS_DE_SONDE` (« Pas de sonde ce tour-ci. ») ; évènement `chasse_sonde` ; l'oiseau témoin vole vers le point.
+- **Empreintes** : colonne `gl_game_chasse_empreintes.sonde` (migration 397). L'empreinte d'une sonde se voit sur
+  le plateau de toute la classe (`sonde: true` dans `GET …/chasse`) ; le quota de fouilles, l'invariant
+  `FOUILLES_QUOTA`, les badges de chasse et le compteur de fouilles du diagnostic ne comptent que `sonde = 0`.
+  Nouvel invariant `SONDES_DROIT` (jamais plus de sondes jouées que gagnées).
+- **Vue du tour** : `GET …/tenir/tour` sert `sondesRestantes` par équipe, au prof et à l'équipe elle-même ;
+  `POST …/qcm/answer` sert `tenir.bonus { cases, sousVoile, relance: false }` et `tenir.sondesRestantes`.
+- **Écran d'équipe** : la carte du moment propose la sonde avant la fouille — « Sondez le plateau : touchez un
+  dessin. », plateau au bord doré, sans bouton ; fouiller, lire et les sorts restent en puces. Le verdict revient
+  comme le retour d'une fouille, préfixé « Sonde : ». Ordre des gestes : répondre, lancer, sonder, fouiller, lire,
+  sorts ; la sonde porte le rôle de qui vient de répondre (Opératrice ou Opérateur ; à quatre, Assistante ou
+  Assistant). Au tableau, la sonde n'a pas encore de bouton dans la console (le prof peut la jouer par l'API).
+- **Olu** : `olu-14` (« Juste ! La caravane avance, et vous pouvez sonder le plateau. »), `olu-18` en forme
+  double, nouvelle ligne « première fois » `olu-pf-sonde` (25 lignes « première fois »).
+- **Cases question** (migration 396) : les deux textes des cases question de `gl_chapter_markers` ne promettent
+  plus de relance ; chaque écriture est gardée par l'ancien texte exact.
+- **Banc** : les robots ne rejouent plus après une bonne réponse, et sondent ; mesures `bonnesReponsesCase`,
+  `bonusSousVoile`, `sondes`, `ecartCasesAuCamp`, `ecartCasesMoyen` ; assertions C3 (`regression-7nov`) et JETS
+  (`multi-appareils`) alignées ; modèle rapide Python aligné.
+- **Tests** : nouveaux `tests/gl-tenir-sonde.test.js`, `tests/gl-migration-cases-question.test.js`,
+  `tests-ui/gl/useGlChasse.test.jsx`, `e2e/gl-tenir-sonde.spec.js` ; `tests/gl-tenir-question-case.test.js`
+  réécrit.
+
+### Modifié — G&L : escalier en cinq marches, Relance éteint par un réglage, Progression à la case
+
+- **Escalier du chapitre 1 en cinq marches** (`src/shared/glTenirEscalierCore.js`, miroir `lib/shared/`) :
+  1 avancer, chercher, défis de la Trame ; 2 tenir, l'erreur du jour, le défi de case ; 3 le voile, la page
+  témoin ; 4 trois sorts, la jauge de Lumière ; 5 le Marché, les derniers sorts. **Une marche par jour au plus** :
+  à la clôture d'un tour, rien ne monte si la dernière montée (dernier `escalier_pas`, ou création de la partie) a
+  moins de 12 h, comparé en base (`lib/glEscalier.js › derniereMonteeDePlusDUnJourTx`). « Ouvrir la suite » n'est
+  pas bridé. Parties neuves seulement : aucun rattrapage, aucune migration.
+- **Sort Relance éteint par un réglage** : `gameplay.tenir_relance` (défaut éteint), case « Sort Relance » des
+  réglages. Le sort reste au catalogue, actif et lié ; `sortOuvert` le ferme, escalier ou non (`SORTS_A_REGLAGE`).
+  Éteint : 18 sorts au grimoire, aucun jet n'attend, la ligne d'Olu qui le nomme n'est pas servie, « Tes nouveaux
+  sorts » ne l'annonce pas, et l'état d'une partie « Tenir » ne sert plus que les sorts ouverts
+  (`game.chapter_spells`). L'éditeur des sorts le dit (« Éteint par le réglage « Sort Relance » … »).
+- **Progression : autant de cases que l'équipe en paie** : l'effet `move_delta` admet `pas_libre`, `cout_par_case`
+  et `max_cases` (6 par défaut, 0 = sans plafond). Coût `cout_par_case × |delta|`, calculé par le serveur ; refus
+  avant tout débit au-delà du plafond (400 `SPELL_PARAM_DELTA`), du chemin (409 `NO_PATH`) ou des bourses (409
+  `SPELL_GEMMES_CASES`). `GET …/tenir/sorts` sert `coutParCase`, `deltaMin`, `deltaMax` ; l'assistant propose le
+  sens, le nombre et le prix. Le journal dit le sens et le nombre.
+- **Page témoin** : la zone endormie la plus avancée derrière la dernière équipe encore en route ; sinon, comme
+  avant, la plus proche du départ.
+- **Journal** : les pages données à l'ouverture d'une partie se présentent en une ligne ; deux lectures de la même
+  page par la même équipe à moins de 60 s n'en font qu'une (`regrouperJournal`, à la présentation).
+- **Console** : un tour resté ouvert plus de 12 h (`round.resteOuvert`, calcul serveur) affiche un bandeau qui
+  propose de le clore ; rien ne se clôt sans appui.
+- **Catalogues** : `sorts.json` (`SL002`), `olu-lignes.json` (`olu-40`, `olu-pf-marche`, `seance_escalier` de cinq
+  lignes), `reglages-defaut.json` (`relance`, note `escalier`). Aucune migration.
+- **Banc** : le scénario `escalier` vieillit de 13 h la dernière montée entre deux séances ; les robots avancent,
+  par Progression, du nombre de cases qui les remet trois cases devant le voile.
+- **Tests** : nouveaux `tests/gl-escalier-marche-par-jour.test.js`, `gl-relance-reglage.test.js`,
+  `gl-page-temoin-rang.test.js`, `gl-journal-regroupe.test.js`, `gl-progression-pas-libre.test.js`,
+  `tests-ui/gl/GLSpellCastEffectParams.test.jsx` ; les suites de l'arrivée en suspens allument le réglage
+  (`RELANCE_ALLUMEE`).
+
+### Corrigé — G&L : coquilles et garde-fous du carnet de Sélène (cri de l'oiseau, cœurs de l'ancien jeu, visages nommés trop tôt, renversement, accent, débuts de pages coupés) ; questions de lore alignées
+
+- 60 remplacements dans les pages actives du carnet, chacun gardé par l'ancien texte exact
+  (migration `395_gl_copiste_carnet.sql`, depuis
+  `data/gl/carnet/corrections-carnet-selene-2026-11-24.json`, qui fait foi) : le cri de l'oiseau
+  devient « un cri », les cœurs de l'ancien jeu « des forces », une gemme vient d'une page tenue,
+  les visages ne sont plus nommés avant leur plateau, le Souffle n'a plus de direction ni de
+  verbe d'agent.
+- « Selene » devient « Sélène » dans les pages actives, dans les questions de lore actives et
+  dans les popovers des zones de feuillet ; 128 débuts de pages sont réécrits, coupés à une fin
+  de phrase ou sur un mot entier.
+- `ep-I-13` et `rep-II-05` deviennent inactives (leur sujet est le renversement) ; rien n'est
+  effacé. Le popover de la zone `zf-p4-07` devient « Sélène se pose une question qu'elle n'ose
+  pas écrire. ».
+- 42 questions de lore « s'ouvre ainsi » suivent les nouveaux débuts de pages ; 49 s'éteignent
+  (anciennes pages du copiste, renversement, ancien jeu), leur motif noté.
+- Trois pages corrigées (`ep-echo-02`, `ep-I-07`, `sc-landes-course`) et l'accent de « Sélène »
+  dans le mot de la boîte.
+
+### Modifié — G&L : les anciennes pages du copiste sont archivées ; 41 notes et 4 enveloppes réécrites entrent en base
+
+- Les 40 anciennes pages du copiste deviennent inactives et sortent de la liasse de fin ; rien
+  n'est effacé (migration `395_gl_copiste_carnet.sql`).
+- 41 notes (7 / 8 / 8 / 10 / 8) et 4 enveloppes entrent dans `gl_lore_feuillets`, mot pour mot,
+  depuis `data/gl/copiste/notes.json`, qui fait foi. Elles sont hors de tout groupe de pages de
+  chapitre et hors des liasses : aucun écran ne les sert encore (route et écran : lot contenu-6).
+- « Les formes de Sélène » (`GL2P-04`) prend la voix de Sélène, signée « — S. ».
+- Les notes ne sortent par aucun autre chemin : le groupe de pages d'un chapitre, les liasses
+  d'ouverture et de clôture, le lien direct d'une consultation et les routes du carnet excluent
+  les pages du copiste (lecture par code : `404` pour un élève ; présentation : `404` élève,
+  `409` prof). La liasse de fin ne remet plus que les dernières pages de Sélène. Le prof
+  continue de tout lire dans **Contenus → Carnet de Sélène**.
+
+### Modifié — G&L : page Histoire lue par une question, délai annoncé, textes et illustrations
+
+- Les récits des plateaux 1 à 4 sont réécrits dans les garde-fous du récit (migration
+  `394_gl_histoire_chapitres.sql`, gardée par l'ancien texte) ; douze questions du contrôle « Marquer comme lu »
+  (catégorie « Histoire des chapitres », `LQCM0358` à `LQCM0369`), jamais tirées au hasard.
+- Sous l'Histoire, chaque élève valide depuis son compte (« Marquer comme lu », une question sur
+  le texte) ; la tablette d'équipe lit « Chacune et chacun valide l'histoire depuis son compte. »,
+  le prof ne voit rien ; aucune récompense. `POST /api/gl/learning/chapter-story/:plateau`.
+- Toutes les ressources conditionnées de G&L annoncent le délai en clair sous le bouton, puis
+  l'heure de réessai après une erreur (« Pas encore ») ; le bouton revient seul à l'échéance ;
+  après le délai, la question posée change (ordre propre à chaque élève). ForêtMap inchangé.
+- Les scènes du récit se citent par nom (`scene:<nom>`), deviennent des figures légendées dans
+  le texte ; la galerie de fin ne reste que pour un récit qui n'en cite aucune.
+- L'épilogue `toundra-arctique` n'est plus servi aux élèves (lecture du prof en juin).
+
+### Modifié — G&L : les rôles du tour s'échangent (l'Éclaireuse ou l'Éclaireur fouille, l'Opératrice ou l'Opérateur répond)
+
+- **Écran d'équipe** (`src/shared/glSortMomentsCore.js`, miroir `lib/shared/`) : le rôle écrit au-dessus de
+  « Fouiller » devient « Éclaireuse ou Éclaireur », celui écrit au-dessus de « Répondre à la question » devient
+  « Opératrice ou Opérateur » (`ROLES_TENIR`, `ROLES_EN_CONSEIL`). À quatre, la question reste à l'Assistante ou à
+  l'Assistant. Aucune règle ne change : les rôles restent un conseil, le serveur ne lit jamais un rôle.
+- **Noms techniques gardés** : `operateurs_json`, `PUT …/tenir/tour/operateurs`, rôle `operateur` et source de badge
+  `pages_trouvees_operateur` désignent désormais l'élève qui fouille (commentaires « historique », aucune migration
+  de schéma).
+- **Catalogues** : missions `mis-09` et `mis-13` en formes doubles ; critère du badge hérité `trouveur` sans nom de
+  rôle (« … où l'élève fouillait pour son équipe »). Les dix-sept péripéties à rôles étaient déjà réécrites.
+- **Page « Les règles du jeu »** : migration `393_gl_regles_roles_echanges.sql`, gardée par l'ancienne phrase
+  exacte — « … et l'Éclaireuse ou l'Éclaireur montre l'endroit. ». Sans effet sur une base neuve.
+- **Tests** : quatre tests de rôles inversés ; nouveaux `tests/gl-tenir-badge-trouveur.test.js` (calcul inchangé du
+  compteur hérité), `tests/gl-migration-regles-roles.test.js` et `tests/content/gl-roles-catalogues.test.js` (seuls
+  la ou le Gestionnaire lancent les dés ; aucun nom de rôle au masculin seul dans les péripéties et les missions).
+- **Docs** : règles § 2, guide du MJ (« Maintenant, vous pouvez… »), `docs/API.md`.
+
+### Corrigé — G&L : les mascottes sautent de case en case
+
+- **Sur la tablette d'équipe, la projection et la console**, une mascotte que le serveur déplace sur un chemin
+  numéroté ne glisse plus en ligne droite à travers le décor : elle saute de case en case, 550 ms par case
+  (`useGLBoardMascotMotion`, nouveau planificateur pur `src/gl/utils/glBoardHops.js`).
+- **12 cases au plus** (`GL_BOARD_HOP_MAX_CASES`) : au-delà, la mascotte se place d'un coup, comme pour une case
+  absente du chemin, un premier affichage ou un plateau libre.
+- **Recul case par case**, sans geste de joie à l'arrivée ; plusieurs équipes déplacées ensemble sautent en
+  parallèle ; une position servie pendant un trajet est rattrapée à la fin du trajet.
+- **Mouvement réduit inchangé** : la mascotte se place d'un coup.
+- **La fenêtre d'une case posée sur le plateau** s'ouvre à l'arrivée de la mascotte (nombre de sauts × 550 ms), et
+  une relecture des données pendant les sauts ne l'annule plus (`useGLMarkerArrival`). La carte du moment n'attend
+  pas.
+
+### Modifié — G&L : l'erreur d'Olu visible, le vent qui se dit, la question sans sa réponse visible
+
+- **L'erreur du jour d'Olu se voit côté élèves** (décision 15) : en projection, un bloc fixe au-dessus du plateau
+  (« Olu : « … » », et dessous « Une bêtise s'est glissée. Qui la trouve ? ») ; sur l'écran d'équipe, la bulle
+  d'Olu revient à la phrase pendant l'ouverture et le jeu. La correction n'arrive qu'après que le prof a désigné
+  l'équipe qui l'a trouvée (« {équipe} a trouvé ! » et la correction en italique en projection, « {équipe} a
+  trouvé : {correction} » dans la bulle) ; à la clôture, la projection montre la correction seule ; tout s'efface au
+  souffle. La console et l'ancien écran du tableau ne changent pas.
+- **Le vent de la caravane se dit** : l'équipe que le vent a posée lit « Porté par le vent : la case ne joue pas. »
+  sur sa tablette (ligne `gl-tenir-vent`) et sur sa pastille en projection, pendant l'ouverture et le jeu, jusqu'à
+  son jet.
+- **La réponse d'une question ne se lit plus sur le plateau, derrière ou à côté de la fenêtre** (décision 27) : le
+  fond de la fenêtre de question d'une case devient presque opaque, au vert pétrole du jeu, et flouté ; sur l'écran
+  d'équipe, le plateau se floute (`is-question-ouverte`, `aria-hidden`) tant qu'une question de case ou de zone est
+  ouverte, et redevient net dès la réponse.
+- **Rien de consultable pendant une question** (décision I3) : dans les fenêtres de question (`GLQcmPopover`,
+  `GLQcmModal`), les puces du glossaire sous les choix n'apparaissent plus qu'avec le retour.
+
+### Modifié — G&L : pistes de zone, badges, Passeur, textes d'écran, pseudo de la Lettre
+
+- **Pistes de zone** (`lib/glChasse.js › pisteDeReponse`) : après un « pas encore », la piste saute un mot du
+  glossaire ou une fiche dont le nom contient un mot (quatre lettres ou plus, sans accents) de la bonne réponse de la
+  question fixe de la zone ; si tout est sauté, aucune piste. Nouveau test de contenu
+  `tests/content/gl-zones-piste-reponse.test.js` (joué seulement sur une base qui porte les réécritures de prod).
+- **Badges** : treize titres en formes doubles dans `lib/glRewardsCatalog.js`, seule source des badges
+  (« Fouilleuse / Fouilleur », « Trouveuse / Trouveur », « Correctrice / Correcteur du renard »…). `badges.json`
+  est marqué hérité, non affiché ; ses noms suivent les titres du catalogue.
+- **Mentorat et Lettre** : les retours « pas encore » ne renvoient plus à une piste du professeur qui n'existe
+  peut-être pas (« Si ton professeur a laissé une piste, lis-la »).
+- **Passeur du plateau 1** : cinq pages, dans l'ordre du récit (`ep-V-02` avant `ep-V-03`), sans `ep-I-colonne`
+  (page de la zone `cz-p1-04`) ni `ep-VI-02` (son texte écrit le cri de l'oiseau). En partie « Tenir », une page du
+  Passeur du plateau ne se gagne plus aussi par l'étude d'une fiche d'espèce.
+- **« Corbeau »** : le commentaire des garde-fous et le § 1 des règles disent que les feuillets du carnet et les
+  questions de lore qui parlent de l'oiseau des pages de Sélène ne passent pas par le filtre ; la liste ne change
+  pas.
+- **Cases favorables** : le texte de vérité devient « Belle rencontre : la caravane repart. ». Nouveau test de
+  contenu `tests/content/gl-cases-adresse.test.js` (aucune case du plateau 1 ne tutoie ; plateaux 2 à 4 comptés).
+- **Lettre** : le pseudo de l'autrice ou de l'auteur (`discoveredBy`, `discoveredByPlayerId` des routes du carnet,
+  `marge[].auteur` du carnet de la classe) n'est servi qu'à elle ou lui, à son équipe et au prof ; `null` pour la
+  projection et les autres équipes.
+
+### Corrigé — G&L : moteur du tour (chantier « décisions », lot moteur-1)
+
+- **Heures des tours** (décision 18 du 23/11) : `ended_at` et `chapardeur_at` de `gl_game_rounds` sont
+  écrits par `NOW()`, comme `started_at`, et plus par une heure JS ; un tour ne dure plus « −57 min ». Le
+  diagnostic d'une partie affiche `null` et la note « horodatage incohérent » pour une durée négative déjà
+  enregistrée (partie 16, tour 2).
+- **Erreur du jour d'Olu sans répétition** (décision 18) : tirée sans remise dans la partie ; aucune erreur ne
+  revient tant que le pool du plateau n'est pas épuisé, et le cycle suivant ne commence jamais par celle du
+  tour précédent. Replis inchangés (« tous », puis toutes).
+- **Fin de l'ordre au tableau** (décision 18) : après la dernière équipe de l'ordre,
+  `POST /api/gl/games/:id/tenir/tour/equipe-suivante` répond 409 `FIN_DE_L_ORDRE` (« Toutes les équipes ont
+  joué. ») sans rien écrire, au lieu de rendre la main à la première équipe ; le prof passe au voile. La
+  console garde son bouton « Équipe suivante » jusqu'au lot ecrans-4. Le banc n'appelle plus « équipe
+  suivante » après la dernière équipe.
+- **Lumière : la jauge repart à 0** (décision 2 du 19/11) : au palier, un seul palier est compté par ajout et
+  la jauge repart à 0 (le dépassement n'est plus gardé) ; le voile recule une fois, pas deux. Le plafond
+  sous le palier tant que l'escalier du chapitre 1 n'a pas ouvert la Lumière ne change pas.
+
+### Modifié — G&L : catalogues du tour (erreurs d'Olu, péripéties, retours, questions de lecture, mots du voyage)
+
+- **Erreurs d'Olu** (`olu-lignes.json`) : sept textes d'erreur retouchés et quatre erreurs ajoutées au plateau 1
+  (`olu-78` à `olu-81`), toutes corrigeables par des 6e ; sept erreurs se tirent au plateau 1.
+- **Olu et l'oiseau** : trois lignes au moment `oiseau` (`olu-oiseau-02` à `04`) ; `olu-06` quitte l'ouverture pour
+  ce moment. Aucune garde par plateau : elles se taisent tant que `gameplay.tenir_chapardeur` est coupé. 108 lignes.
+- **Péripéties** : dix-huit textes réécrits ; les rôles en formes doubles, avec les rôles du 24/11 (l'Éclaireuse ou
+  l'Éclaireur fouille, l'Opératrice ou l'Opérateur répond, la ou le Gestionnaire lance les dés).
+- **Questions de lecture** : 35 pistes « Pas encore » disent où relire, sans donner la réponse ; la rose de Jéricho
+  ne « reverdit » plus (`cz-p2-02`), le Silence n'a plus de « ruse » (`cz-p3-09`), le voile avance (`cz-p2-04`).
+- **Mots du voyage** : « la caravane », « le monde », « le chemin », « le paysage » dans `olu-lignes`, `sorts`
+  (Cordée, Mentorat, Lettre, Loupe, Flair), `peripeties`, `missions` (`mis-20`), `parures` et `defis-cases`.
+- **Retours des questions de zone** (`qcm-feedbacks-zones.json`) : alignés sur les questions réécrites en prod les 23
+  et 24/11 (`QCM0069`, `QCM0251`, `GQCM0766`, `QCM0436`, `QCM0195`, `QCM0396`, `QCM0369`, `QCM0138`).
+- **Retours de QCM** (`lib/glRetourQcm.js`) : un émoji de verdict en tête (« ❌ Non : … », « ✅ Oui : … ») est retiré à
+  l'affichage, avant l'amorce « Non » ; la base garde le texte d'auteur.
+- **Tests** : six erreurs d'Olu au plateau 1, pistes de lecture sans la réponse, bloc `remplacement` contrôlé sur
+  lui-même, nouveau test `tests/content/gl-zones-indice-reponse.test.js` (une question de zone ne se répond pas par
+  son indice), émojis de verdict.
+
+### Modifié — G&L : portes et surfaces, bilan Team Spirit, onglets des biomes, message d'état
+
+- « Tenir à deux » est le seul jeu de G&L : `PUT /api/gl/games/:id/tenir/profil` refuse
+  `profil: null` (400, « Profil invalide (complet ou court) ») et la case
+  `gameplay.tenir_enabled` sort de l'écran des réglages (la clé reste au registre, défaut `true`).
+  Une ancienne partie sans profil joue encore le jeu classique ; on ne peut plus y revenir.
+- Les surfaces proposées sont Tablettes et Tableau : « Tablettes (les équipes jouent en même
+  temps) », « Tableau (une équipe à la fois, le prof porte les gestes) ». Une ancienne valeur
+  `hybride` s'affiche « Hybride (ancienne valeur) », désactivée ; le moteur la garde.
+- Import QCM : les quinze questions sorties du tirage (migration 365 et décision 34) restent hors
+  tirage quand l'import les crée sur une base neuve (compteur `usage_tenir_remplacees`).
+- Bilan Team Spirit : rouvert, le panneau relit le bilan enregistré du tour et coche les cartes
+  retirées ; il envoie la liste `cartes` ; un second enregistrement n'efface plus les retraits.
+  Ancien bilan sans liste : « Bilan déjà enregistré : à vérifier ».
+- Page « Nature » : sur un plateau à deux biomes, chaque onglet montre le biotope et la biocénose
+  de son biome (`splitMarkdownByBiomes` lit les titres `###` et le titre commun).
+- Message de version d'état : « L’équipe vient de jouer. Voici où vous en êtes. »
+
+### Modifié — G&L : kit du chantier « décisions », second amendement du 29/11
+
+- **Documentation seulement** (`docs/prompts/gl-decisions/`) : aucun code, aucune migration.
+- **Prod par le connecteur** (`DEC-102`) : la session orchestratrice lit la prod et finit elle-même le déploiement
+  de chaque vague (migrations en attente, catalogue en écart, réglages nommés par un lot), dans un cadre écrit
+  (`ORCHESTRATION.md`, section 7 bis) ; un lot n'écrit jamais en prod.
+- **Contrôles GitHub rouges** (`DEC-103`) : ils n'arrêtent pas une fusion ; sans `release.yml`, la session le
+  signale au lieu de continuer comme si la vague était déployée.
+- **Erreurs** (`DEC-104`) : plus de repli automatique ; la session lit ses options, puis pose une question groupée
+  (`ORCHESTRATION.md`, section 10).
+- **Fiche `moteur-3` recalée sur l'éditeur des sorts** (PR #775) : le plafond de Progression vit dans l'effet du sort
+  (`max_cases`), plus dans un réglage.
+
+### Ajouté — régler les sorts du grimoire « Tenir à deux » depuis l'interface (G&L)
+
+- Contenus → Sortilèges ouvre un formulaire dédié pour les sorts du grimoire v2, que l'éditeur
+  refusait jusque-là (409). On y règle le texte, le coût, la famille, le peuple, l'activation,
+  le moment de lancement, la limite de lancements, l'exécution (automatique ou par le prof) et
+  l'effet automatique (JSON, avec un modèle par type d'effet). Les règles du chargeur de
+  `sorts.json` sont rejouées côté serveur, plus deux garde-fous : un héritage ne reverse pas
+  plus que le coût du sort, un déplacement d'une autre équipe se fait vers l'avant ; l'emoji
+  passe aussi le crible des chaînes interdites.
+- Un sort réglé ici est marqué (`gl_spells.modifie_interface_at`, migration 392) : la
+  synchronisation du fichier ne l'écrase plus et ne le repasse pas en « proposé ». « Revenir à
+  la version du fichier » recharge sa seule entrée. « Copier l'entrée sorts.json » sert à
+  reporter le réglage dans le dépôt.
+- Routes `GET|PUT /api/gl/admin/spells/:code/tenir` et
+  `POST /api/gl/admin/spells/:code/tenir/revenir-fichier`.
+- Le chargeur passe désormais aussi la `cible` d'un sort au crible des chaînes interdites.
+- **+ Nouveau sort du grimoire** : création d'un sort de toute pièce sur un type d'effet déjà
+  connu du moteur (`POST /api/gl/admin/spells/tenir`, code attribué par le serveur). Né marqué,
+  il garde ses rattachements aux chapitres à la synchronisation du fichier.
+- L'assistant de lancement demande ses paramètres d'après le **type d'effet** (part publique
+  `effet_public` / `effetPublic` servie par le serveur, sans les champs réservés au prof) et non
+  plus d'après le code du sort : sens d'un déplacement parmi ses `choix` (un seul choix → rien à
+  demander), bénéficiaire d'un héritage. Un sort d'effet `compte_aide: true` compte comme aide
+  (honneur Passeurs), en plus de la liste historique.
+### Modifié — G&L : kit du chantier « décisions », amendement du 29/11
+
+- **Documentation seulement** (`docs/prompts/gl-decisions/`, `.claude/agents/gl-decisions-lot.md`) : aucun code,
+  aucune migration.
+- **Modèle et effort par lot** (`DEC-101`) : `plan.json` porte `modele` et `effort` pour chacun des 24 lots (neuf en
+  Fable, quinze en Opus) ; `ORCHESTRATION.md` (section 4) dit de les passer au lancement, avec un repli en Opus.
+- **Sort Relance** (`DEC-099`) : il n'est plus retiré mais éteint par un réglage, rallumable sans déploiement ; la
+  migration `mig-relance` du plan devient sans objet (fiche `moteur-3`, étape 2).
+- **Sort Progression** (`DEC-100`) : nouvelle étape `moteur-3.5`, l'équipe avance ou recule du nombre de cases
+  choisi, à 2 gemmes la case.
 
 ### Ajouté — icône discrète pour copier le lien direct
 

@@ -6,12 +6,31 @@ import { repondreSansPerte } from '../utils/glReponseSansPerte.js';
  * « Tenir à deux » — la chasse côté client : carnet de la classe (`GET /chasse`), fouille au
  * clic, réponse à la question de chasse, ouverture et tenue d'une page. Comme pour le tour, la
  * vérité est côté serveur : chaque action recharge le carnet puis appelle `onChanged`.
+ *
+ * La sonde (une par bonne réponse à une question de case) passe par le même toucher du
+ * plateau : `setFouilleMode(true, { sonde: true })` arme le plateau pour une sonde
+ * (`sondeMode`), et `fouiller` envoie alors `sonde: true`. Elle ne lit que « chaud », « tiède »
+ * ou « froid » : ni question, ni page.
+ *
+ * `teamId` : l'écran agit pour cette équipe depuis le poste du prof (surface « tableau ») ; la
+ * fouille, la sonde, la réponse de zone, l'ouverture et la tenue d'une page portent alors son
+ * identifiant, que le serveur exige d'un prof.
  */
-export function useGlChasse({ gameId, enabled = true, onChanged = null }) {
+export function useGlChasse({ gameId, enabled = true, onChanged = null, teamId = null }) {
+  const pourEquipe = teamId != null ? Number(teamId) : null;
   const [carnet, setCarnet] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [fouilleMode, setFouilleMode] = useState(false);
+  /** `armee` : le plateau attend un toucher ; `sonde` : ce toucher est une sonde. */
+  const [mode, setMode] = useState({ armee: false, sonde: false });
+  const fouilleMode = mode.armee;
+  const sondeMode = mode.armee && mode.sonde;
+  const setFouilleMode = useCallback((armee, { sonde = false } = {}) => {
+    setMode((prev) => {
+      const suivant = { armee: !!armee, sonde: !!armee && !!sonde };
+      return prev.armee === suivant.armee && prev.sonde === suivant.sonde ? prev : suivant;
+    });
+  }, []);
   /** Question de chasse en cours `{ zoneKey, question }` ou page ouverte `{ page }`. */
   const [question, setQuestion] = useState(null);
   const [page, setPage] = useState(null);
@@ -56,39 +75,55 @@ export function useGlChasse({ gameId, enabled = true, onChanged = null }) {
     [refresh, onChanged],
   );
 
-  /** Fermer sans répondre rend la main à l'équipe (M13) ; elle expirerait seule sinon. */
+  /**
+   * Fermer sans répondre rend la main à l'équipe (M13) ; elle expirerait seule sinon. Le prof au
+   * poste n'en prend aucune : rien à rendre.
+   */
   const rendreLaMain = useCallback(() => {
-    if (gameId) apiGL(`/api/gl/games/${gameId}/tenir/main/rendre`, 'POST', {}).catch(() => {});
-  }, [gameId]);
+    if (gameId && pourEquipe == null) {
+      apiGL(`/api/gl/games/${gameId}/tenir/main/rendre`, 'POST', {}).catch(() => {});
+    }
+  }, [gameId, pourEquipe]);
 
   const fouiller = useCallback(
-    async ({ x, y, teamId = null }) => {
+    // `sonde` : par défaut, ce que le plateau attend (`sondeMode`) ; la console du prof peut
+    // le dire elle-même.
+    async ({ x, y, teamId: nommee = null, sonde = sondeMode }) => {
+      // Une équipe nommée par l'appelant prime ; sinon celle du poste du prof, s'il y en a une.
+      const equipe = nommee ?? pourEquipe;
       const result = await run(() =>
         apiGL(`/api/gl/games/${gameId}/chasse/fouiller`, 'POST', {
           x,
           y,
-          ...(teamId != null ? { teamId } : {}),
+          ...(equipe != null ? { teamId: equipe } : {}),
+          ...(sonde ? { sonde: true } : {}),
         }),
       );
       if (result) {
-        setDernierVerdict({ verdict: result.verdict, zoneKey: result.zoneKey, at: Date.now() });
+        setDernierVerdict({
+          verdict: result.verdict,
+          zoneKey: result.zoneKey,
+          ...(sonde ? { sonde: true } : {}),
+          at: Date.now(),
+        });
         if (result.question) setQuestion({ zoneKey: result.zoneKey, question: result.question });
         setFouilleMode(false);
       }
       return result;
     },
-    [gameId, run],
+    [gameId, run, sondeMode, setFouilleMode, pourEquipe],
   );
 
   const repondre = useCallback(
-    async (choiceId, teamId = null) => {
+    async (choiceId, nommee = null) => {
       if (!question?.question) return null;
+      const equipe = nommee ?? pourEquipe;
       const result = await run(() =>
         repondreSansPerte(`/api/gl/games/${gameId}/chasse/repondre`, {
           presentationToken: question.question.presentationToken,
           questionCode: question.question.questionCode,
           choiceId,
-          ...(teamId != null ? { teamId } : {}),
+          ...(equipe != null ? { teamId: equipe } : {}),
         }),
       );
       if (result) {
@@ -104,27 +139,29 @@ export function useGlChasse({ gameId, enabled = true, onChanged = null }) {
       }
       return result;
     },
-    [gameId, run, question],
+    [gameId, run, question, pourEquipe],
   );
 
   const ouvrir = useCallback(
-    async (zoneKey, teamId = null) => {
+    async (zoneKey, nommee = null) => {
+      const equipe = nommee ?? pourEquipe;
       const result = await run(() =>
         apiGL(
           `/api/gl/games/${gameId}/chasse/pages/${encodeURIComponent(zoneKey)}/ouvrir`,
           'POST',
-          teamId != null ? { teamId } : {},
+          equipe != null ? { teamId: equipe } : {},
         ),
       );
       if (result) setPage({ zoneKey, ...result });
       return result;
     },
-    [gameId, run],
+    [gameId, run, pourEquipe],
   );
 
   const tenir = useCallback(
-    async (choiceId, teamId = null) => {
+    async (choiceId, nommee = null) => {
       if (!page?.question) return null;
+      const equipe = nommee ?? pourEquipe;
       const result = await run(() =>
         repondreSansPerte(
           `/api/gl/games/${gameId}/chasse/pages/${encodeURIComponent(page.zoneKey)}/tenir`,
@@ -132,7 +169,7 @@ export function useGlChasse({ gameId, enabled = true, onChanged = null }) {
             presentationToken: page.question.presentationToken,
             questionCode: page.question.questionCode,
             choiceId,
-            ...(teamId != null ? { teamId } : {}),
+            ...(equipe != null ? { teamId: equipe } : {}),
           },
         ),
       );
@@ -151,7 +188,7 @@ export function useGlChasse({ gameId, enabled = true, onChanged = null }) {
       }
       return result;
     },
-    [gameId, run, page],
+    [gameId, run, page, pourEquipe],
   );
 
   return {
@@ -160,6 +197,7 @@ export function useGlChasse({ gameId, enabled = true, onChanged = null }) {
     busy,
     refresh,
     fouilleMode,
+    sondeMode,
     setFouilleMode,
     question,
     clearQuestion: () => {

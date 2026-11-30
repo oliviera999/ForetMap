@@ -182,6 +182,50 @@ describe('GLSpeciesDetailModal', () => {
     expect(screen.getByText('Texte du feuillet révélé.')).toBeInTheDocument();
   });
 
+  /**
+   * Lot ecrans-4.6 (décision I2) : la fiche ouverte comme piste depuis l'écran d'équipe est une
+   * feuille en lecture seule, avec un seul bouton, « Revenir au jeu ».
+   */
+  test('lecture seule : ni accusé, ni import au journal, ni terme cliquable, ni lien — un seul bouton, « Revenir au jeu »', async () => {
+    // Même pour un compte d'élève, à qui l'import au journal serait proposé.
+    localStorage.setItem('gl_session', JSON.stringify({ auth: { userType: 'gl_player' } }));
+    try {
+      const onClose = vi.fn();
+      const onOpenGlossaryTerm = vi.fn();
+      render(
+        <GLSpeciesDetailModal
+          species={{ ...fullSpecies, taxon_source_url: 'https://www.catalogueoflife.org/' }}
+          onClose={onClose}
+          onOpenGlossaryTerm={onOpenGlossaryTerm}
+          glossaryLinkItems={[{ glossary_code: 'GL0009', terme: 'renard' }]}
+          learningProgress={{ isSpeciesLearned: () => false, markLocal: vi.fn() }}
+          lectureSeule
+        />,
+      );
+      const dialog = screen.getByRole('dialog');
+      // La fiche se lit toujours.
+      expect(within(dialog).getByRole('heading', { name: 'Fennec' })).toBeInTheDocument();
+      expect(within(dialog).getByText('Prédateur nocturne')).toBeInTheDocument();
+      // Un seul bouton.
+      const boutons = within(dialog).getAllByRole('button');
+      expect(boutons).toHaveLength(1);
+      expect(boutons[0]).toHaveTextContent('Revenir au jeu');
+      expect(boutons[0]).toHaveAttribute('data-testid', 'gl-piste-revenir');
+      expect(within(dialog).queryByRole('button', { name: 'Marquer comme appris' })).toBeNull();
+      expect(within(dialog).queryByRole('button', { name: /journal/i })).toBeNull();
+      expect(within(dialog).queryByRole('button', { name: 'Fermer' })).toBeNull();
+      // Ni terme du glossaire à ouvrir, ni lien qui ferait quitter la feuille.
+      expect(within(dialog).queryByRole('button', { name: 'Biome' })).toBeNull();
+      expect(within(dialog).queryAllByRole('link')).toHaveLength(0);
+      expect(dialog.textContent).not.toMatch(/wikipedia\.org|catalogueoflife/);
+      await userEvent.click(boutons[0]);
+      expect(onClose).toHaveBeenCalledTimes(1);
+      expect(onOpenGlossaryTerm).not.toHaveBeenCalled();
+    } finally {
+      localStorage.removeItem('gl_session');
+    }
+  });
+
   test('masque les sections sans champ renseigné', () => {
     render(
       <GLSpeciesDetailModal

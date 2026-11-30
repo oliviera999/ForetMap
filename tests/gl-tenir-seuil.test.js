@@ -133,7 +133,10 @@ test('clôture forcée : la caravane porte les retardataires, parures gardées (
 });
 
 test('clôture : une case restée en suspens (Relance) s’applique avant la caravane', async () => {
-  const ctx = await createTenirGame({ stamp: Date.now() + 2 });
+  const ctx = await createTenirGame({
+    stamp: Date.now() + 2,
+    settings: require('./helpers/glTenirFixtures').RELANCE_ALLUMEE,
+  });
   await request(app)
     .get(`/api/gl/games/${ctx.game.id}/tenir`)
     .set(auth(ctx.adminToken))

@@ -1,7 +1,7 @@
 # Lot contenu-6 — Les marges du copiste
 
 > Chantier G&L « décisions » · vague 2 · couloir contenu · charge forte · banc : fumée
-> Branche : `claude/gl-decisions-contenu-6` · Attend : contenu-5 (et, par lui, contenu-4 et ecrans-6) · Modèle : Opus, effort élevé
+> Branche : `claude/gl-decisions-contenu-6` · Attend : contenu-5 (et, par lui, contenu-4 et ecrans-6) · Modèle : Fable, effort élevé
 > Lis d'abord `docs/prompts/gl-decisions/REGLES_COMMUNES.md`.
 
 ## 1. Ce que fait ce lot

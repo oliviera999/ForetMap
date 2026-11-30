@@ -9,6 +9,10 @@
 Comprendre d'où viennent et où vont les points du jeu — pour l'expliquer simplement
 aux élèves et régler des séances équilibrées.
 
+> **Le jeu classique (cœurs, score d'équipe) n'est plus proposé ; ce document le décrit pour les
+> anciennes parties.** Le sort Relance est éteint par défaut (réglage « Sort Relance », Réglages →
+> Tenir) : tant qu'il l'est, aucun écran ne le propose et aucun jet n'attend.
+
 > **« Tenir à deux » : une seule monnaie.** Depuis le 18 novembre 2026, une classe qui joue la
 > mouture « Tenir à deux » n'a plus qu'une bourse, les **gemmes 💎** : aucun écran n'y montre ni
 > n'y nomme de cœurs. Les trois premières parties de ce document (les deux jauges, le Marché, les
@@ -320,6 +324,49 @@ s'appliquent aussitôt ; ceux du prof (Question, Conseil, Pause, Rôle…) entre
 file : vous touchez « Honorer » quand c'est fait, ou « Refuser et rembourser ». Aucun sort ne crée
 de ressource (« Nommer », qui en rendait, est sorti du grimoire le 17 novembre 2026).
 
+### Régler un sort du grimoire depuis l'interface
+
+Dans **Contenus → Sortilèges**, les sorts du grimoire « Tenir à deux » portent la pastille
+**Grimoire**. En cliquant sur l'un d'eux, vous ouvrez un formulaire qui lui est propre :
+
+- **Texte** : nom, emoji, cible, et l'effet tel que les élèves le lisent ;
+- **Coût et lanceurs** : coût en gemmes, famille, peuple qui peut lancer ;
+- **Activation** : actif (lançable en partie) ou inactif (sorti du grimoire), moment de
+  lancement (avant le jet, après le jet, phase jeu, au camp…), et, si besoin, un nombre de
+  lancements limité (par exemple 1 par tour et par équipe, 1 par chapitre et par élève) ;
+- **Effet** : automatique (le jeu applique l'effet) ou par le prof (le sort entre dans votre
+  file) ; l'effet automatique se règle en JSON, à partir d'un modèle par type d'effet (avancer ou
+  reculer, relancer le dé, voir les cases à venir…).
+
+On enregistre avec le bouton **Enregistrer**. Un réglage qui casse une règle du jeu est refusé et
+la raison s'affiche : moment inconnu, effet mal formé, mot interdit dans un texte d'élève (emoji compris), héritage qui reverserait plus que le coût du sort (un sort ne crée jamais de gemme), déplacement d'une autre équipe vers l'arrière (un sort n'attaque jamais)…
+Le chapitre où un sort s'ouvre se règle toujours dans **Contenus → Chapitres**.
+
+Le grimoire vient du fichier `sorts.json` du dépôt. Un sort réglé ici est marqué **réglé ici** :
+une mise à jour du fichier ne l'écrase plus. **Revenir à la version du fichier** efface vos
+réglages pour ce sort et reprend ceux du fichier. Pour qu'un réglage survive à une
+réinstallation, utilisez **Copier l'entrée sorts.json** et faites-la recopier dans le dépôt.
+
+> ⚠️ **Point d'attention** — Un réglage s'applique aux lancements suivants de **toutes les
+> parties** en cours, pas seulement à une partie.
+
+### Créer un sort du grimoire de toute pièce
+
+**+ Nouveau sort du grimoire** (Contenus → Sortilèges) ouvre le même formulaire, vide. On choisit
+un **type d'effet** que le jeu sait déjà appliquer (avancer ou reculer, relancer le dé, voir les
+cases à venir, fouilles en plus, abri…), on règle ses valeurs (par exemple « avancer de 2 cases »)
+et on touche **Créer le sort** : le code (SL…) est attribué tout seul.
+
+- Le nouveau sort **n'est lançable qu'une fois rattaché à un chapitre** (Contenus → Chapitres).
+- Au chapitre 1, quand la partie monte l'escalier des séances, il ne s'ouvre qu'une fois
+  l'escalier monté.
+- L'assistant de lancement demande ce que l'effet exige, d'après son type : le sens si le
+  déplacement laisse un choix, rien s'il n'y en a qu'un, l'équipe visée si la cible est une autre
+  équipe.
+- Il n'existe pas dans `sorts.json` : il ne disparaît pas à une mise à jour du fichier. Pour le
+  garder dans le dépôt, **Copier l'entrée sorts.json** et la faire recopier.
+- Un comportement que le jeu ne connaît pas (un nouveau type d'effet) reste du développement.
+
 ## Ensemble unifié : gains et grimoire (17 novembre 2026)
 
 - **Gains en gemmes** : une page tenue rapporte **une gemme à chaque lecteur présent** (l'équipe qui
@@ -329,7 +376,7 @@ de ressource (« Nommer », qui en rendait, est sorti du grimoire le 17 novembre
   suivant, un seul dé). Depuis le 18 novembre 2026, tous les sorts se paient en gemmes (voir
   « Une seule monnaie » plus bas).
 - **Grimoire à 19 sorts** : Nommer, Héritage, Boussole, Tablette, Musique et le sort « Lumière »
-  sortent. Chapitre 1 : Progression, Relance, Farce, Lanterne, Bourrasque, Sentier, Relais,
+  sortent. Chapitre 1 : Progression, Relance (éteint par défaut), Farce, Lanterne, Bourrasque, Sentier, Relais,
   Question ; chapitre 2 : Grand Regard, Abri, Cordée, Conseil, Pause, Rôle ; chapitre 3 : Esquive,
   Mentorat, Lettre, Choix ; troisième trimestre : Consécration.
 - **L'écran des sorts** range les sorts en cinq moments (avant de lancer, après le jet, pendant le
@@ -426,21 +473,22 @@ de ressource (« Nommer », qui en rendait, est sorti du grimoire le 17 novembre
 Dans une partie du plateau 1 qui monte l'**escalier** (voir
 [Chapitres et progression](chapitres-et-progression.md)) :
 
-- **Les sorts s'ouvrent à la séance 3** : Progression, et les deux sorts du peuple (Lanterne et
-  Bourrasque pour les Licornes, Sentier et Relais pour les Gnomes). **Relance, Farce et Question
-  arrivent à la séance 4.** Avant, le bouton « Jeter un sort » n'apparaît pas sur l'écran
+- **Les sorts s'ouvrent à la séance 4** : Progression, et les deux sorts du peuple (Lanterne et
+  Bourrasque pour les Licornes, Sentier et Relais pour les Gnomes). **Farce et Question arrivent
+  à la séance 5** (et Relance, quand son réglage est allumé). Avant, le bouton « Jeter un sort » n'apparaît pas sur l'écran
   d'équipe ; un sort pas encore ouvert ne se prépare pas, même par le MJ.
-- **Le Marché s'ouvre à la séance 4.** D'ici là, l'onglet affiche « Le Marché est fermé pour
+- **Le Marché s'ouvre à la séance 5.** D'ici là, l'onglet affiche « Le Marché est fermé pour
   cette partie. » L'ancienne case « Marché fermé au chapitre 1 » n'existe plus.
 - Le MJ peut avancer d'une marche (« Ouvrir la suite ») ou couper l'escalier : tout s'ouvre.
 
 ## Ajustements du 7 novembre 2026
 
 - **Progression** et **Relance** se lancent juste après le jet de l'équipe, avant qu'une autre
-  équipe ne joue (Relance : voir plus bas, depuis le 9 novembre elle annule le jet) ; Progression déplace d'une case sans appliquer la case d'arrivée (réglage
+  équipe ne joue (Relance : voir plus bas, depuis le 9 novembre elle annule le jet) ; Progression avance ou recule du nombre de cases choisi, 2 gemmes la case (six cases au plus par lancement), sans appliquer la case d'arrivée (réglage
   « Progression : appliquer la case d'arrivée »).
-- Une bonne réponse de case donne **une relance par équipe et par tour** ; ensuite, +1 case
-  seulement (réglage « Relances de case par équipe et par tour », 0 = sans limite).
+- Une bonne réponse de case donne **une case de plus, trois sous le voile**, et une sonde du
+  plateau ; depuis le 24 novembre 2026, elle ne fait plus relancer le dé (le réglage « Relances
+  de case par équipe et par tour » ne sert plus).
 - Les cases positives à ressource du plateau donnent **+1 de la ressource du peuple**, comme la
   Trame ; une case neutre ne retire jamais de ressource (réglage « Cases positives à ressource »).
   _Remplacé le 17 novembre 2026 : une case positive donne son mouvement, sans ressource._
@@ -449,6 +497,9 @@ Dans une partie du plateau 1 qui monte l'**escalier** (voir
 - Un élève en **retrait** lit et tient une page ; le Marché et le pot lui restent fermés.
 
 ## Relance annule le jet (9 novembre 2026)
+
+> Depuis le 29 novembre 2026, le sort Relance est **éteint par défaut**. Cette partie décrit ce
+> qui se passe quand le MJ l'allume (Réglages → Tenir, case « Sort Relance »).
 
 Relance sert à effacer un jet jugé nul — un petit score, une case d'arrivée défavorable. Pour que
 ce choix ait un sens, la case ne doit pas déjà avoir joué :

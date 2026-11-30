@@ -76,6 +76,22 @@ L'écran n'importe du cœur que ses constantes.
   cartes** du fichier et les liens entre elles. L'ordre des cartes dans le fichier fait les
   niveaux.
 - `buildFils(chapitre)` : le modèle des fils cachés d'un plateau.
+
+**L'ordre servi des cartes** (décision 6 du 19 novembre 2026) n'est pas celui du fichier. Le
+serveur mélange les cartes qu'il sert (`lib/glTrameDefis.js › ordreServi`), une fois le niveau
+choisi : l'ordre du fichier continue de faire les niveaux, et le serveur juge toujours contre
+les liens du catalogue. Le mélange est tiré d'une graine — la partie, le type, l'unité et le
+porteur du défi (l'élève, ou l'équipe en mode équipe) : il reste le même au rechargement et sur
+tous les écrans d'une équipe, et change d'un élève à l'autre. L'écran pose les cartes en ovale
+dans l'ordre reçu.
+
+| Défi                                                      | Ordre servi                                                                                                                                                                                             |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Les fils cachés, Les fils de l'adaptation                 | mélangé ; **jamais deux cartes d'un fil attendu côte à côte** (la dernière carte touche la première). `tests/content/gl-trame-catalogues.test.js` échoue si un jeu devient trop dense pour le permettre |
+| Retisser                                                  | mélangé, même règle ; aux premiers niveaux, quand le réseau est trop dense pour séparer toutes les paires, l'ordre servi est celui qui en garde le moins                                                |
+| Le bon rôle, Le bon pays, les six espèces de Réparer      | mélangé (le fichier les écrit par catégorie)                                                                                                                                                            |
+| La trame altérée ; espèces menacées et mesures de Réparer | ordre du fichier : le réseau est donné déjà tissé, l'ordre n'y dit rien de la réponse                                                                                                                   |
+
 - `normaliserEtat(type, etat, codes)` : ramène un état reçu à ses bornes — 60 flèches au plus
   entre cartes connues, textes de 280 caractères, coordonnées de 0 à 100. Tout le reste est
   écarté.
@@ -197,11 +213,14 @@ ouvert (409 `DEFIS_FERMES`), une partie terminée n'en donne plus ; la lecture r
    tenues en veillée (`lib/glChasse.js › countPagesSemaine`). L'écran dit « Encore N pages à
    gagner cette semaine. » ; la limite atteinte, la réussite compte toujours, sans page de plus. Pages épuisées : « Le carnet de ce
    chapitre n'a plus de page en attente. » Une page est **tirable** (`pagesTirables`) si elle est
-   du chapitre et n'est : ni une page de zone de chasse (elle se cherche sur le plateau), ni une
+   du chapitre et n'est : ni une **page vierge** (`type = 'vierge'` ou colonne `vierge` à 1 :
+   rien à lire, décision QV2 du 24 novembre 2026 — `pageTirable` l'écarte avant tout autre
+   contrôle), ni une page de zone de chasse (elle se cherche sur le plateau), ni une
    page de route (`carnet_route` : le Passeur les lit, ou sa liste les a écartées), ni la page
    apportée par l'oiseau (mode `corbeau`), ni une page dont le titre ou l'incipit porte une
    chaîne interdite ou un terme `secret` du lore. Sur le corpus du 7 novembre 2026 : 18, 7, 12
-   et 14 pages tirables aux plateaux 1 à 4.
+   et 14 pages tirables aux plateaux 1 à 4 ; sur l'instantané du banc au 29 novembre 2026, une
+   fois la page vierge de chaque plateau écartée : 14, 3, 9 et 9.
 2. **Un point de regard** du proche (source `defi`, `lib/glVoyageur.js`).
 3. **Un badge** du moteur commun, famille « Défis de la Trame » (`lib/glRewardsCatalog.js`) :
 
