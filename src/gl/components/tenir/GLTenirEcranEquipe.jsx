@@ -433,6 +433,7 @@ export function GLTenirEcranEquipe({
               agirPourEquipe ? () => caseQuestion.passer(questionDue?.markerId ?? null) : null
             }
             table={table.active}
+            monde={monde}
           />
         </div>
         <GLTenirTiroir

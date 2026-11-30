@@ -984,3 +984,40 @@
 .gl-table[data-nuit='true'] .gl-projection__board .gl-board {
   filter: brightness(var(--gl-nuit-luminosite, 0.85));
 }
+
+/*
+ * ── La péripétie illustrée (lot ecrans-11, étape 4) ──
+ * `GLPeripetieOverlay` avec `table` : le panneau prend en fond la scène du monde en cours
+ * (`--gl-peripetie-scene`), assombrie à 35 % (`--gl-ombre`) ; le texte sur une carte de
+ * parchemin (encre AA). Sans scène : le panneau en parchemin.
+ */
+.gl-table .gl-peripetie-overlay--table .gl-peripetie-overlay__scene {
+  display: grid;
+  place-items: center;
+  width: min(92vw, 960px);
+  min-height: min(70vh, 540px);
+  max-width: none;
+  padding: clamp(16px, 4vw, 48px);
+  border: 3px solid var(--gl-laiton-bord);
+  border-radius: 14px;
+  background: var(--gl-parchemin-grain), var(--gl-parchemin);
+  box-shadow: var(--gl-ombre-carte);
+}
+.gl-table .gl-peripetie-overlay--table .gl-peripetie-overlay__scene.has-scene {
+  background:
+    linear-gradient(var(--gl-ombre), var(--gl-ombre)),
+    var(--gl-peripetie-scene) center / cover no-repeat;
+}
+.gl-table .gl-peripetie-overlay__carte {
+  max-width: 40rem;
+  padding: 1.5rem;
+  border: 1px solid var(--gl-filet);
+  border-radius: 12px;
+  background: var(--gl-parchemin-grain), var(--gl-parchemin);
+  color: var(--gl-encre);
+  text-align: center;
+  box-shadow: var(--gl-ombre-carte);
+}
+.gl-table .gl-peripetie-overlay__carte .gl-hint {
+  color: var(--gl-encre-douce);
+}

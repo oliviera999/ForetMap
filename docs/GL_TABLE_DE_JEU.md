@@ -644,3 +644,13 @@ l'accent `#8fd4c4` (10:1) ; le plateau s'assombrit de 15 % (`brightness(0.85)` s
 bois et le laiton ne changent pas. Le voile reste une perte de couleur : il désature la peinture,
 ce qu'un assombrissement de 15 % ne cache pas. « Mon sac » à la veillée garde sa lueur de feu (il
 ne porte ni `data-biome` ni `data-nuit`). Le poste du prof et la table éteinte : rien.
+
+### La péripétie illustrée
+
+`GLPeripetieOverlay` avec `table` (et `monde`, passés par la carte du moment) : le panneau prend en
+fond la scène du monde en cours (table ci-dessus), assombrie à 35 % (`--gl-ombre`) ; le titre, le
+texte du catalogue, le compte à rebours de 30 s et « On passe » sont sur une carte de parchemin
+(encre `#2a2018` sur `#f2e8d5`, AA ; en nuit polaire, `#eef2f6` sur `#0f1d2e`). « Le biome » est
+le monde en cours (case la plus avancée jamais atteinte), pas la case de la péripétie. Clé absente,
+biome hors table ou forêt caducifoliée : fond de parchemin. Sans `table` : l'affichage d'avant.
+Le texte d'une péripétie n'est jamais réécrit ici.
