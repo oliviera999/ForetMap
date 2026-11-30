@@ -353,6 +353,111 @@
   color: var(--gl-encre);
 }
 
+/*
+ * ── Une barre d'élève en une ligne (étape 5) ──
+ * Compte d'un élève (`.gl-topbar--table`, posée par `GLTopBar` quand la table est allumée) :
+ * la marque, les onglets (qui défilent plutôt que de passer à la ligne), puis le médaillon
+ * rond de la mascotte et le nom — qui ouvrent « Mon profil » et « Déconnexion » — et la bourse
+ * en jeton de verre. Le « ? » reste dans le dock. Le staff garde sa barre.
+ */
+.gl-table .gl-topbar--table {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--gl-space-3);
+}
+.gl-table .gl-topbar--table .gl-brand {
+  flex: none;
+}
+.gl-table .gl-topbar--table .gl-brand-logo {
+  width: 40px;
+  height: 40px;
+}
+.gl-table .gl-topbar--table .gl-brand-title {
+  white-space: nowrap;
+}
+.gl-table .gl-topbar--table .gl-tabs {
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  min-width: 0;
+  padding-block: 2px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.gl-table .gl-topbar--table .gl-tab {
+  flex: none;
+  white-space: nowrap;
+}
+.gl-table .gl-user--table {
+  flex: none;
+  flex-wrap: nowrap;
+  margin-inline-start: auto;
+}
+.gl-table .gl-compte {
+  position: relative;
+}
+.gl-table .gl-compte__bouton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gl-space-2);
+  min-height: 48px;
+  padding: 4px var(--gl-space-3) 4px 4px;
+  border: 1px solid var(--gl-laiton-bord);
+  border-radius: var(--gl-radius-pill);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+.gl-table .gl-compte__bouton:focus-visible {
+  outline: 2px solid var(--gl-color-on-dark);
+  outline-offset: 2px;
+}
+.gl-table .gl-topbar--table .gl-user-name {
+  display: inline;
+  max-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Le médaillon : la mascotte dans un cercle de parchemin cerclé de laiton. */
+.gl-table .gl-topbar-medaillon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--gl-parchemin);
+  box-shadow:
+    0 0 0 2px var(--gl-laiton-bord),
+    inset 0 0 0 1px var(--gl-reflet);
+}
+.gl-table .gl-compte__menu {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 6px);
+  z-index: var(--fm-z-panel);
+  display: grid;
+  gap: var(--gl-space-2);
+  min-width: 12rem;
+  padding: var(--gl-space-2);
+  border: 1px solid var(--gl-laiton-bord);
+  border-radius: 10px;
+  background: var(--gl-parchemin);
+  box-shadow: var(--gl-ombre-carte);
+}
+@media (max-width: 640px) {
+  .gl-table .gl-topbar--table .gl-brand-title {
+    display: none;
+  }
+  .gl-table .gl-topbar--table .gl-user-name {
+    max-width: 7rem;
+  }
+}
+
 /* Une seule couche de matière sur un petit écran : bois uni, cadres minces. */
 @media (max-width: 640px) {
   .gl-tenir-ecran.gl-table {
