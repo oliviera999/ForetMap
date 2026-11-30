@@ -220,7 +220,9 @@ Cartographie.
 
 ## Comment ça se passe — côté élève
 
-1. L'élève ouvre l'onglet **Carte**. Il peut zoomer, se déplacer, afficher ou masquer
+1. L'élève ouvre l'onglet **Carte**. La carte occupe **toute la place libre** sous la barre
+   d'outils, sur téléphone comme sur ordinateur (comme le volet carte de « Cartes, tâches et
+   tuto » sur grand écran). Il peut zoomer, se déplacer, afficher ou masquer
    les noms des zones, **ajuster la taille du texte sur la carte** (bouton « Aa » dans
    la barre d'outils : Normal, Grand, Très grand — mémorisé sur l'appareil), passer en
    plein écran. Sur téléphone, un bouton « Gestes » évite de déclencher la carte en

@@ -963,7 +963,7 @@
       min-height:0;
       min-width:0;
     }
-    .main > *:not(.map-view-root):not(.desktop-split-view) {
+    .main > *:not(.map-view-root):not(.desktop-split-view):not(.map-tasks-panel--map) {
       overflow-y:auto;
     }
     /* Visite sans connexion : pas de barre d’onglets basse — padding bas allégé (le reste inchangé). */
@@ -1078,7 +1078,7 @@
       min-height:0;
       min-width:0;
     }
-    .teacher-main > *:not(.top-tabs):not(.teacher-nav):not(.map-view-root):not(.desktop-split-view) {
+    .teacher-main > *:not(.top-tabs):not(.teacher-nav):not(.map-view-root):not(.desktop-split-view):not(.map-tasks-panel--map) {
       overflow-y:auto;
     }
     .map-view-root {
@@ -1124,6 +1124,15 @@
       min-height:0;
       overflow:auto;
       padding-right:2px;
+    }
+    /* Onglet carte seul (hors vue scindée) : le panneau de `MapTasksArea` relaie la hauteur de
+       `main` jusqu'à `.map-view-root`, comme `.desktop-split-pane--map` en vue scindée. Il n'était
+       qu'un bloc : la scène (`height:100%` d'un parent sans hauteur) tombait sur son plancher de
+       160 px quelle que soit la taille d'écran. */
+    .map-tasks-panel--map:not([hidden]) {
+      display:flex;
+      flex-direction:column;
+      overflow:hidden;
     }
     @media (min-width:1024px) {
       :root { --bottom-nav-height: var(--bottom-nav-height-desktop); }
@@ -5960,12 +5969,17 @@
        (58 dvh) laissait de grandes bandes vides au-dessus et au-dessous d'un plan large sur
        téléphone. La forme vient de la scène (`--fm-pct-content-aspect`, `SharedMapStage`) ;
        la hauteur reste plafonnée, et un plan en hauteur se centre au lieu de s'étirer. Plancher
-       de 300 px : la colonne de commandes (cinq boutons de 44 px) doit tenir dans le cadre. */
+       de 300 px : la colonne de commandes (cinq boutons de 44 px) doit tenir dans le cadre.
+       Plafond = hauteur d'écran restante sous le bandeau (`--fm-map-fit-h`, posée par
+       `useFitToViewportHeight` sur `.visit-map-card`) : le plan tient dans l'écran en Visite
+       connectée comme invitée, quelle que soit la hauteur de l'en-tête et des onglets.
+       Repli sans JS : l'ancien plafond en `dvh`. */
     .visit-view--map-forward .visit-map-stage:not(.visit-map-stage--fullscreen) {
+      --fm-visit-stage-max-h:var(--fm-map-fit-h, min(70dvh, 880px));
       width:100%;
       min-height:min(300px, 60dvh);
-      max-height:min(70dvh, 880px);
-      max-width:max(320px, calc(min(70dvh, 880px) * var(--fm-pct-content-ratio, 1.6)));
+      max-height:var(--fm-visit-stage-max-h);
+      max-width:max(320px, calc(var(--fm-visit-stage-max-h) * var(--fm-pct-content-ratio, 1.6)));
       margin-inline:auto;
       aspect-ratio:var(--fm-pct-content-aspect, 16 / 10);
     }
@@ -6143,14 +6157,49 @@
       background-position:right 7px center;
       font-weight:var(--fw-semibold);
     }
+    /* Une seule ligne : loupe (repliée, `VisitPlaceSearch`) · parcours · puces qui défilent.
+       La recherche dépliée prend sa place sur la même ligne ; les puces rétrécissent et
+       défilent dans leur rangée. */
     .visit-map-card__chrome-discover {
       display:flex;
-      flex-direction:column;
+      flex-direction:row;
+      flex-wrap:nowrap;
+      align-items:center;
       gap:8px;
       margin-top:8px;
       width:100%;
       min-width:0;
       max-width:100%;
+    }
+    .visit-map-card__chrome-discover > .visit-map-card__chrome-filters {
+      flex:1 1 auto;
+      width:auto;
+    }
+    .visit-search-toggle {
+      flex:0 0 auto;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      width:var(--tap-target, 44px);
+      height:var(--tap-target, 44px);
+      padding:0;
+      border-radius:50%;
+      border:1px solid rgba(82,183,136,.45);
+      background:var(--surface-plain);
+      color:var(--forest);
+      font-size:var(--text-md, 1.05rem);
+      cursor:pointer;
+      transition:background var(--motion-base) var(--ease-out), border-color var(--motion-base);
+    }
+    .visit-search-toggle:focus-visible {
+      outline:2px solid var(--forest);
+      outline-offset:2px;
+    }
+    @media (hover:hover) {
+      .visit-search-toggle:hover {
+        background:var(--tint-success);
+        border-color:var(--sage);
+      }
     }
     /* Même rôle que `.plan-filters__row` : la rangée scrolle, pas la fenêtre. */
     .visit-map-card__chrome-chips {
@@ -6185,6 +6234,12 @@
       box-sizing:border-box;
       min-width:0;
     }
+    /* Dépliée dans la ligne des puces : largeur bornée, jamais écrasée sous un champ utilisable. */
+    .visit-map-card__chrome-discover > .visit-search {
+      flex:0 1 18rem;
+      width:auto;
+      min-width:min(14rem, 72%);
+    }
     .visit-search:focus-within {
       outline:2px solid var(--forest);
       outline-offset:2px;
@@ -6206,6 +6261,23 @@
     .visit-search__input:focus {
       outline:none;
     }
+    /* Le champ hérite sinon des styles globaux (fond blanc, ombre de focus, rembourrage) qui
+       dessinaient un cadre dans la pilule ; le contour de focus est porté par `.visit-search`.
+       La croix native du type `search` doublait le bouton ✕ d'effacement. */
+    .visit-search .visit-search__input,
+    .visit-search .visit-search__input:focus {
+      padding:0;
+      background:transparent;
+      box-shadow:none;
+      -webkit-appearance:none;
+      appearance:none;
+    }
+    .visit-search__input::-webkit-search-cancel-button,
+    .visit-search__input::-webkit-search-decoration {
+      -webkit-appearance:none;
+      appearance:none;
+      display:none;
+    }
     .visit-search__clear {
       flex:0 0 auto;
       width:var(--tap-target, 44px);
@@ -6222,6 +6294,7 @@
       top:calc(100% + 4px);
       left:0;
       right:0;
+      min-width:min(16rem, 80vw);
       z-index:5;
       margin:0;
       padding:6px;
@@ -7307,11 +7380,11 @@
         display:flex;
         flex-direction:column;
       }
-      /* Plus haute sur grand écran, toujours à la forme du plan (U5). */
+      /* Toujours à la forme du plan (U5) ; le plafond de hauteur est celui de la Visite
+         connectée (`--fm-map-fit-h`, hauteur d'écran restante) — un seul calcul pour les deux. */
       .visit-view.visit-view--guest-public .visit-map-stage:not(.visit-map-stage--fullscreen) {
         flex:0 0 auto;
-        max-height:min(78dvh, 960px);
-        max-width:max(320px, calc(min(78dvh, 960px) * var(--fm-pct-content-ratio, 1.6)));
+        --fm-visit-stage-max-h:var(--fm-map-fit-h, min(78dvh, 960px));
       }
     }
 
