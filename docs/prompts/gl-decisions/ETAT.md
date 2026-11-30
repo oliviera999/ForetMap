@@ -32,8 +32,8 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | `ecrans-7` | ecrans | 2 | La table de jeu I : matières, tablette d'équipe, gemmes, typographie, barre | 5 | `ecrans-6`, `contenu-6` | fumée | — | forte | fusionné |
 | `ecrans-8` | ecrans | 2 | La table de jeu II : cinq onglets, « Mon sac » en deux états, surcouches, projection | 4 | `ecrans-7`, `contenu-6` | fumée | — | forte, reprise prévue | fusionné |
 | `ecrans-9` | ecrans | 2 | Le plateau : symboles gravés, figurines, voile qui pâlit, fil doré | 5 | `ecrans-8` | fumée | — | moyenne | fusionné |
-| `ecrans-10` | ecrans | 2 | La fouille et l'oiseau | 6 | `ecrans-9` | fumée | — | moyenne | en cours |
-| `ecrans-11` | ecrans | 2 | Les moments forts et les sons du tour | 5 | `ecrans-10` | fumée | — | moyenne | à faire |
+| `ecrans-10` | ecrans | 2 | La fouille et l'oiseau | 6 | `ecrans-9` | fumée | — | moyenne | fusionné |
+| `ecrans-11` | ecrans | 2 | Les moments forts et les sons du tour | 5 | `ecrans-10` | fumée | — | moyenne | en cours |
 | `contenu-1` | contenu | 1 | Catalogues du tour : erreurs d'Olu, péripéties, retours, questions de lecture, mots du voyage | 6 | — | fumée | — | forte | fusionné (`393efbb`) |
 | `contenu-2` | contenu | 1 | Pistes de zone, badges, Passeur, textes d'écran, pseudo de la Lettre | 6 | `contenu-1` | fumée | — | moyenne | fusionné (`b124990`) |
 | `contenu-3` | contenu | 1 | Page Histoire : lue par une question, délai annoncé, textes, illustrations | 4 | `contenu-2` | fumée | mig-histoire (ex N+4) | forte, reprise prévue | fusionné (`5d4125a`, puis `1edbf3a47` après reprise 2) |
@@ -43,14 +43,14 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | `fin-1` | fin | 3 | Décisions consignées et règles v4 | 5 | tous les lots des vagues 1 et 2 | complet | — | moyenne | à faire |
 | `fin-2` | fin | 3 | Docs de référence, docs du prof, skills, vérifications complètes | 4 | `fin-1` | complet | — | forte, reprise prévue | à faire |
 
-Sessions de lot lancées : 21 sur 24. Reprises lancées : 4 sur 8.
+Sessions de lot lancées : 22 sur 24. Reprises lancées : 4 sur 8.
 
 ## Vagues
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 13 / 13 (clôture `7a8fac5`, vérifications vertes) | #778 (fusionnée le 29/11 à 20 h 36) | `10bf1be` | 1.268.0 (`ad12764`) | 1.268.0 (déployée le 29/11 à 20 h 40, révision `ad12764`) |
-| 2 | 7 / 9 | — | — | — | — |
+| 2 | 8 / 9 | — | — | — | — |
 | 3 | 0 / 2 | — | — | — | — |
 
 ## Migrations (étiquette → fichier)
@@ -131,6 +131,7 @@ Pièges constatés : un arbre de travail n'a pas de `.env` (lancer par `node -r 
 | 30/11 09 h 45 | ecrans-9 | — | première session arrêtée de l'extérieur après une minute, sans rien pousser ; relancée à la demande d'Oliv (« reprends »), comptée comme reprise |
 | 30/11 10 h 34 | ecrans-9 | `cad74cd` | banc fumée vert (ensemble-unifie 10/10, multi-appareils 5/5) ; aucune migration, aucun fichier serveur ; prop `tableDeJeu` sur le plateau (console du prof inchangée) ; `npm test` 13 échecs dont 3 nouveaux à confirmer (`gl-page-temoin-rang`, `mcp-domain-tasks`, `student-referents-visibility`) → vérificateur 10 |
 | 30/11 11 h 15 | vérificateur 10 | `14b4d2d` | vert : `npm test` 5 échecs connus (remote-media ×4, tasks-importance) ; les 3 échecs signalés par ecrans-9 (`gl-page-temoin-rang`, `mcp-domain-tasks`, `student-referents-visibility`) passent sur base propre → propres à l'environnement du lot ; `test:ui` 7 219 verts, `test:content` vert, build vert (miroirs CJS à jour) ; banc ensemble-unifie 10/10, multi-appareils 5/5, 0 5xx, 0 fuite ; bundle JS 509,9/510, CSS 356,8/360 |
+| 30/11 11 h 31 | ecrans-10 | `c5f6923` | banc fumée vert (10/10, 5/5, 0 5xx, 0 fuite) ; aucune migration ; pack du témoin séparé (route `GET /api/gl/mascots/temoin`), réglage neuf `gameplay.oiseau_temoin_pack_id` → « À poser en prod » (identifiant vérifié en prod) ; `npm test` : échecs hors G&L de base partagée (`tasks-group-visibility` en plus, repasse seul) |
 
 ## Prod au lancement
 
@@ -177,6 +178,7 @@ Lu le 29/11 à 11 h 45 (Casablanca), connecteur `foretmap`, lecture seule.
 | Lot | Réglage ou donnée | Valeur | Raison | Fait le |
 | --- | --- | --- | --- | --- |
 | `contenu-3` | `gameplay.tenir_delai_fiche_secondes` (prod : 0) | 3600 (réponse d'Oliv, 29/11) | en mode « Tenir », le délai après une erreur de contrôle vient de ce réglage et non de `gating.retry_cooldown_hours` : à 0, l'heure de `DEC-032` (H2) n'existe pas et l'écran dit « tout de suite ». Le rapport le donne « à vérifier », `DEC-032` dit « aucun réglage ne change » : réponse d'Oliv : poser 3600 | 29/11 20 h 44 |
+| `ecrans-10` | `gameplay.oiseau_temoin_pack_id` (réglage neuf, vide par défaut) | `srv-c45f4983-ae08-4607-8e75-dd5659bc2793` (pack « Oiseau noir », publié, lu en prod le 30/11 à 11 h 40) | décision 41 : ce pack anime l'oiseau posé et n'est plus proposé aux équipes ; lu le 30/11 : aucune équipe ne l'a affecté (les 5 affectations `srv-` portent d'autres packs), donc aucune ne passera à l'avatar de repli ; à poser après le déploiement de la vague 2 (le réglage n'existe qu'à partir de là) | — |
 
 ## Écritures en prod
 
@@ -195,6 +197,8 @@ cases au nouveau texte, 0 à l'ancien. Aucune autre écriture : rien d'autre dan
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
 ### À relire
+
+ecrans-10 : la loupe (ajoutée sans décision) ; plumes petites sur la tablette (3,2 % de la largeur, ~19 px) (rapport `rapports/ecrans-10.md`).
 
 ecrans-9 : `team.titre` et « voile à N cases » réservés au lecteur d'écran sous la figurine ; lisibilité à 8 m du fanion (11 px) et des symboles gravés (~15 px sur tablette) ; les 11 glyphes de repli ; coût du voile non mesuré sur vraie tablette (rapport `rapports/ecrans-9.md`, captures `docs/captures/gl-decisions/ecrans-9/`).
 
