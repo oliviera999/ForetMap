@@ -17,6 +17,20 @@ vi.mock('../../src/gl/components/tenir/GLDefisCasePanel.jsx', () => ({
   GLDefisCasePanel: () => <div data-testid="stub-gl-defis-case" />,
 }));
 
+// Les marges du copiste ont leur propre test (GLCopisteMarges.test.jsx) : simulées ici pour que
+// leur lecture ne prenne pas une réponse dans la file du Seuil. Les deux morceaux gardent une
+// trace de ce qu'ils reçoivent, pour vérifier où « Mon sac » les monte.
+const useCopisteMarges = vi.fn(() => ({ marges: { compteurs: { notesAllumees: 3 } } }));
+vi.mock('../../src/gl/components/GLCopisteMarges.jsx', () => ({
+  useCopisteMarges: (...args) => useCopisteMarges(...args),
+  GLCopisteMarges: ({ marges }) => (
+    <div data-testid="stub-copiste-marges" data-notes={marges?.compteurs?.notesAllumees} />
+  ),
+  GLCopisteNouvelleNote: ({ marges }) => (
+    <div data-testid="stub-copiste-nouvelle-note" data-notes={marges?.compteurs?.notesAllumees} />
+  ),
+}));
+
 import { GLSeuilView, buildSeuilSuggestions } from '../../src/gl/components/GLSeuilView.jsx';
 import { GL_MODULE_DEFAULTS } from '../../src/gl/constants/modules.js';
 
@@ -103,6 +117,7 @@ function makeView(overrides = {}) {
 
 beforeEach(() => {
   apiGL.mockReset();
+  useCopisteMarges.mockClear();
   localStorage.clear();
 });
 
@@ -121,6 +136,27 @@ describe('GLSeuilView', () => {
     expect(screen.getByText('Avec : Lina, Sam')).toBeInTheDocument();
     expect(screen.getByText(/Au niveau 3 : le sortilège/)).toBeInTheDocument();
     expect(screen.getByText('S’ouvre au niveau 3')).toBeInTheDocument();
+  });
+
+  test('les marges du copiste : la ligne en tête, le bloc avant le grimoire', async () => {
+    apiGL.mockResolvedValueOnce(makeView());
+    render(<GLSeuilView modules={allModules} onNavigateTab={() => {}} />);
+    await screen.findByRole('heading', { name: 'Moi, en voyage' });
+    const suit = (avant, apres) =>
+      Boolean(avant.compareDocumentPosition(apres) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const ligne = screen.getByTestId('stub-copiste-nouvelle-note');
+    const bloc = screen.getByTestId('stub-copiste-marges');
+    const faces = document.querySelector('.gl-seuil__faces');
+    const grimoire = document.getElementById('gl-seuil-grimoire');
+    expect(suit(document.querySelector('.gl-seuil__header'), ligne)).toBe(true);
+    expect(suit(ligne, faces)).toBe(true);
+    expect(suit(faces, bloc)).toBe(true);
+    expect(suit(bloc, grimoire)).toBe(true);
+    expect(ligne.dataset.notes).toBe('3');
+    expect(bloc.dataset.notes).toBe('3');
+    // Lues une fois le sac ouvert, pas avant.
+    expect(useCopisteMarges.mock.calls[0][0]).toEqual({ actif: false });
+    expect(useCopisteMarges).toHaveBeenLastCalledWith({ actif: true });
   });
 
   test('sans équipe : la face expédition le dit franchement', async () => {

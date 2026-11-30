@@ -862,6 +862,9 @@ export function GLTourScreen({
             >
               Clore le chapitre
             </GLButton>
+            <p className="gl-hint">
+              Au camp : « Marges du copiste », puis ouvrez l'enveloppe du monde.
+            </p>
           </section>
         </main>
         <GLTourJournal gameId={gameId} token={token} refreshKey={refreshKey} />

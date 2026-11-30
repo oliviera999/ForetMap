@@ -794,6 +794,24 @@ window.applyGLTweaks = function(t){
         if (url) IMAGES[id] = url;
       }
     }
+    // Les scènes sont déjà construites quand la configuration arrive : ce qui a été posé à la
+    // construction (voix, surtitre, image) est remis d'après elle. Sans cela, seul le texte
+    // suivait le réglage, sous l'ancien surtitre et dans l'ancienne voix.
+    if (typeof SCENES !== 'undefined' && typeof sceneEls !== 'undefined') {
+      SCENES.forEach((s, i) => {
+        const el = sceneEls[i];
+        if (!el) return;
+        for (const c of [...el.classList]) if (c.indexOf('voice-') === 0) el.classList.remove(c);
+        el.classList.add('voice-' + s.voice);
+        const k = el.querySelector('.kicker');
+        if (k) k.textContent = s.kicker;
+        const bg = el.querySelector('.bg');
+        if (bg && typeof IMAGES !== 'undefined' && IMAGES[s.id]) {
+          bg.style.backgroundImage = `url("${IMAGES[s.id]}")`;
+          el.classList.add('has-img');
+        }
+      });
+    }
     if (payload.audio && typeof audLoop !== 'undefined') {
       if (payload.audio.loopUrl) audLoop.src = payload.audio.loopUrl;
       if (payload.audio.finalUrl) audFinal.src = payload.audio.finalUrl;

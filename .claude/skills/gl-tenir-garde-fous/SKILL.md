@@ -64,6 +64,28 @@ catalogues. Une exception se déclare dans `LISTE_BLANCHE` / `LISTE_BLANCHE_CATA
 raison (écran du prof, jeu classique, vitrine, phrase à réécrire par Oliv) ; une exception qui ne
 sert plus fait échouer le test.
 
+## Le copiste (règles § 1, garde-fou 14)
+
+Le copiste est l'adulte qui a eu la boîte avant le Passeur et n'a pas pu passer le miroir (le mot de Sélène le dit : les grands ne voient que leur reflet). Il a tout écrit avant, pour la classe qui viendra. Il n'a pas de nom, ne signe pas, ne montre pas son visage pendant l'année. Il ne parle que par ses notes au crayon, qui reparaissent une à une quand la caravane tient une page de Sélène (dans « Mon sac »), et par les enveloppes de la boîte, que le prof ouvre au camp. Il ne cite un passage du carnet qu'au monde où il se lit. Il ne dit pas qu'il n'a pas pu passer avant l'enveloppe du plateau 4. Le corbeau qu'il voit est imaginaire. Sélène n'est jamais dite morte : partie, effacée, encore en marche ou inventée, ce sont des hypothèses.
+
+- **Vocabulaire** : le copiste dit « l'oiseau », comme Olu et les écrans ; jamais son nom, et son
+  cri n'est écrit qu'en juin. Ses notes sont en minuscules, au crayon ; il vit avant le miroir et
+  peut dire « classe » (« à la classe qui vient ») : le texte des notes ne passe pas par le
+  registre élève, les chaînes de l'écran qui les montre, si.
+- **Rien ne s'ouvre seul.** Une note reparaît par page de Sélène tenue par la caravane ; le reste
+  d'un monde et son enveloppe, quand le prof ouvre l'enveloppe au camp ; les notes de juin et la
+  liasse de fin de Sélène, quand il ouvre le double fond. Ni la clôture d'une partie, ni une
+  tablette d'équipe, ni la projection n'ouvrent quoi que ce soit.
+- **Communes, et sans gain.** Les notes sont à toute la caravane (jamais à un élève), ne donnent
+  ni gemme, ni Lumière, ni badge. Une note éteinte n'est pas servie à un élève (ni titre, ni
+  texte) ; une enveloppe fermée non plus.
+- Où ça vit : `lib/glCopisteMarges.js` (le calcul, aucune écriture), `routes/gl/copiste.js`
+  (`GET /marges`, `POST /ouvrir`), `src/gl/components/GLCopisteMarges.jsx` (« Mon sac »),
+  `mj/GLCopisteMargesProf.jsx` (console, grand texte). Les notes ne passent par aucune route du
+  carnet (`type = 'copiste'` y est fermé).
+- Tests : `tests/content/gl-copiste-notes.test.js` (les textes), `tests/gl-copiste-marges.test.js`,
+  `tests/gl-copiste-routes.test.js`, `tests-ui/gl/GLCopisteMarges.test.jsx`.
+
 ## Où vit la liste des mots interdits
 
 Source unique : `src/shared/glGardeFousCore.js` (miroir `lib/shared/`, `npm run sync:shared-cores`).
