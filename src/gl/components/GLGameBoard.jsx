@@ -781,7 +781,9 @@ export function GLGameBoard({
         gameId={gameId}
         themeStyle={brandThemeStyle}
         boardShellRef={boardShellRef}
-        turnsEnabled={turnsEnabled}
+        // Table de jeu en « Tenir » (lot ecrans-9) : le tour se lit dans le bandeau, pas sur le
+        // dessin. Le compteur reste au prof (« Nouveau tour », outil de la console).
+        turnsEnabled={turnsEnabled && (!table || canManageTurn)}
         roundNumber={roundNumber}
         canManageTurn={canManageTurn}
         onNextTurn={onNextTurn}

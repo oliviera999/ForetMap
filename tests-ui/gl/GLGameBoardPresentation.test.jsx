@@ -331,3 +331,47 @@ describe('GLGameBoard — figurines (lot ecrans-9)', () => {
     expect(container.querySelector('.gl-board--table')).toBeNull();
   });
 });
+
+describe('GLGameBoard — le tour sort du dessin (lot ecrans-9)', () => {
+  const REPERES = [
+    { id: 1, x_pct: 10, y_pct: 50, order_index: 0 },
+    { id: 2, x_pct: 30, y_pct: 50, order_index: 1 },
+  ];
+  const avecTours = {
+    ...baseProps,
+    markers: REPERES,
+    turnsEnabled: true,
+    roundNumber: 3,
+  };
+  const enTenir = { ...avecTours, tenirLayers: { carnet: null, voilePosition: -1 } };
+
+  test('« Tenir », table allumée, vu par un élève : aucun compteur dans le plateau', () => {
+    for (const presentation of ['standard', 'tenir', 'projection']) {
+      const { container, unmount } = render(
+        <GLGameBoard {...enTenir} tableDeJeu presentation={presentation} />,
+      );
+      const plateau = container.querySelector('.gl-board-shell');
+      expect(plateau).not.toBeNull();
+      expect(plateau.querySelector('[data-testid="gl-board-turn-hud"]')).toBeNull();
+      expect(plateau.querySelector('[data-testid="gl-board-turn-counter"]')).toBeNull();
+      expect(plateau.textContent).not.toMatch(/Tour n°/);
+      unmount();
+    }
+  });
+
+  test('le jeu classique garde son compteur', () => {
+    render(<GLGameBoard {...avecTours} tableDeJeu />);
+    expect(screen.getByTestId('gl-board-turn-counter').textContent).toBe('Tour n°3');
+  });
+
+  test('interrupteur coupé : le compteur d’aujourd’hui en présentation standard', () => {
+    render(<GLGameBoard {...enTenir} />);
+    expect(screen.getByTestId('gl-board-turn-counter').textContent).toBe('Tour n°3');
+  });
+
+  test('le prof garde son outil de console (« Nouveau tour »)', () => {
+    render(<GLGameBoard {...enTenir} tableDeJeu canManageTurn onNextTurn={() => {}} />);
+    expect(screen.getByTestId('gl-board-turn-hud')).toBeTruthy();
+    expect(screen.getByTestId('gl-board-turn-next').textContent).toBe('Nouveau tour');
+  });
+});
