@@ -158,7 +158,7 @@ test.describe('GL — projection, mode tableau', () => {
     expect(jeu.faits.bas).toBeLessThanOrEqual(jeu.vue.h);
     await page.screenshot({ path: `${CAPTURES}/projection-1920x1080.png` });
 
-    // --- Le souffle : le voile avance, cerné d'un contour ; le fait marquant paraît en bas ----
+    // --- Le souffle : le voile avance et pâlit la peinture ; le fait marquant paraît en bas -----
     await poster('/tenir/tour/phase', { phase: 'souffle', faces: [2] });
     await expect(page.getByTestId('gl-projection-tour')).toContainText('Tour 1 — Le voile avance', {
       timeout: 15_000,
@@ -166,7 +166,15 @@ test.describe('GL — projection, mode tableau', () => {
     const voile = plateau.getByTestId('gl-voile-layer');
     await expect(voile).toBeVisible({ timeout: 15_000 });
     await expect(voile).toHaveClass(/gl-voile-layer--projection/);
-    await expect(voile.locator('.gl-voile-contour')).toHaveCount(1);
+    // Table de jeu (lot ecrans-9) : la même image du plateau, pâlie sous le masque du chemin
+    // recouvert ; plus de bande grise ni de contour.
+    await expect(voile).toHaveAttribute('data-mode', 'palir');
+    await expect(voile.locator('image.gl-voile-palir')).toHaveCount(1);
+    await expect(voile.locator('.gl-voile-contour, .gl-voile-bande')).toHaveCount(0);
+    // Les cases gravées, plus d'emoji ; les équipes en figurines.
+    await expect(plateau.locator('.gl-board-marker__emoji')).toHaveCount(0);
+    expect(await plateau.locator('.gl-board-marker--grave').count()).toBeGreaterThan(0);
+    await expect(plateau.getByTestId('gl-board-mascot-fanion')).toHaveCount(ctx.teams.length);
     const faits = page.getByTestId('gl-projection-faits');
     await expect(faits).toContainText('Le voile avance', { timeout: 15_000 });
     expect(await faits.locator('li').count()).toBeLessThanOrEqual(3);

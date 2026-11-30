@@ -187,8 +187,9 @@ en touchant le plateau : à côté, le plateau répond froid, tiède ou chaud et
 visible de toute la classe ; sur une page, une question s'ouvre. Les contours des pages révélées
 apparaissent pour tous ; l'emplacement exact ne l'est jamais. Un **oiseau** vole jusqu'au point
 touché et joue son humeur selon le résultat : il ne parle pas, personne ne le nomme ; Olu se tait
-pendant qu'il passe. Le **voile** se voit comme une bande grise le long du chemin, du départ jusqu'à
-la dernière case recouverte ; les mascottes recouvertes ont l'air triste, sans un mot.
+pendant qu'il passe. Le **voile** se voit à la peinture du plateau qui perd sa couleur le long du
+chemin, du départ jusqu'à la dernière case recouverte (une bande grise quand la « Table de jeu » est
+coupée) ; les mascottes recouvertes ont l'air triste, sans un mot.
 
 Côté admin, les polygones des pages se dessinent dans l'éditeur du chapitre (plateaux 1 à 4) ; une
 page sans polygone n'entre pas en jeu.

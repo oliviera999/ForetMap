@@ -33,6 +33,8 @@ dans les réglages des modules : « Table de jeu (habillage, animations, plumes 
 - **Éteint** : la classe `.gl-table` n'est posée nulle part, et rien de la feuille ne s'applique.
   Tout rend l'affichage d'avant : emoji des gemmes, plaque de rôle sans « à toi », émoji 🌫️ de
   l'état « Le voile avance. », barre d'élève d'avant. Ni les règles ni les données ne changent.
+  Sur le plateau en « Tenir » (lot ecrans-9, § 12) : emoji des cases, pilules sous la mascotte,
+  bande grise du voile, aucun fil.
 - Les lots suivants y accrochent les plumes de l'oiseau, les moments forts et la lanterne.
 - C'est la voie de repli si l'habillage gêne en classe.
 - `modules` absent (`null`, tests) : la table est allumée, comme les autres modules.
@@ -131,7 +133,8 @@ requête d'image). Une icône (le voile) passe par `GLIconePeinte` : l'image, ou
   solde (`tests-ui/gl/gl-table-jeton.test.jsx`).
 - **Adresse** : « vous » sur la tablette d'équipe ; « tu » au compte d'un élève et sur la plaque
   d'un rôle nommé.
-- Mouvement réduit respecté (la table n'ajoute aucune animation à ce jour).
+- Mouvement réduit respecté : le glissement du voile, le tracé du fil doré et son scintillement
+  au camp (lot ecrans-9) changent d'un coup.
 - Les composants de la table sont dans le registre élève de
   `tests/content/gl-mots-du-voyage.test.js`.
 
@@ -312,3 +315,110 @@ Aucune n'est versionnée : tout marche en replis (`docs/captures/gl-decisions/ec
 | `tests-ui/gl/glOverlayQueue.test.jsx`, `tests-ui/gl/gl-table-sous-onglets-vides.test.jsx`         | une surcouche à la fois, le jeu passe, gains retenus pendant le tour, sous-onglets vides absents       |
 | `tests-ui/gl/gl-table-projection.test.jsx`                                                        | fanions, jamais de bourse, pas de `data-peuple` en projection, à la connexion ni dans la vitrine       |
 | `e2e/gl-cinq-onglets.spec.js`, `e2e/gl-mon-sac.spec.js`, `e2e/gl-table-connexion-vitrine.spec.js` | la navigation réelle, le sac fermé qui tient sans défiler, les captures en replis                      |
+
+## 12. Le plateau : cases gravées, figurines, voile qui pâlit, fil doré (lot ecrans-9)
+
+Seulement en « Tenir » (`tenirLayers` non nul), interrupteur allumé. Le plateau
+(`GLGameBoard`) reçoit l'interrupteur par la prop `tableDeJeu`, posée par l'appelant : compte d'un
+élève (`AppGL`, la même valeur que la racine `.gl-table`), tablette d'équipe
+(`GLTeamSessionView`), projection (`GLProjectionView`). Jamais au poste du prof (bloc « Équipe
+active ») ni pour le staff. Le jeu classique, l'éditeur de chapitre et la vitrine ne la reçoivent
+pas : rien n'y change. Aucune règle, aucune route, aucune donnée, aucun réglage.
+
+**Ce que coupe l'interrupteur** : éteint, le plateau rend les emoji des cases et leur pastille de
+numéro, les pilules sous la mascotte (titre de l'équipe, « sous le voile », « voile à N cases »),
+la bande grise du voile (et son contour au tableau), aucun fil, et le compteur « Tour n°… » du
+plateau standard.
+
+### Les cases gravées
+
+En « Tenir », une case ne montre plus son emoji : elle porte le **symbole gravé** de sa sorte,
+lue comme les pastilles du tiroir (la tonalité `trame` ou `souffle` prime sur `event_type` ;
+`sorteDeCase` de `glTenirMoment.js`, qui rend `icone`, `mot` et `symbole`). Avec image, la pierre
+gravée entière (calcaire pâle, symbole en creux, fond transparent) se pose sur la pierre peinte,
+au diamètre de la case. Sans image, le glyphe SVG de `tenir/glSymbolesGraves.jsx` : 58 % du
+diamètre, `mix-blend-mode: multiply`, opacité 0,8, filtre « gravure » (`feOffset` 0,6 vers le
+bas, `feGaussianBlur` 0,4, trait `rgba(40,28,18,.78)`, reflet `rgba(255,248,230,.5)` vers le
+haut) ; la pierre peinte reste visible. Le numéro de case devient un chiffre d'encre (Caudex
+11 px) au bord de la pierre. Le nom et l'infobulle du repère gardent le mot de la case (ajouté au
+libellé quand celui-ci ne le porte pas : « Le gué (Question) »). La pastille « cases à venir »
+du tiroir suit la même table ; l'emoji (`icone`) reste au poste du prof.
+
+| Sorte                | Clé (forme `GL_`)      | Clé réelle          | Glyphe de repli                                   |
+| -------------------- | ---------------------- | ------------------- | ------------------------------------------------- |
+| `start`              | `GL_symbole_depart`    | `symbole_depart`    | une porte en arc                                  |
+| `question`           | `GL_symbole_question`  | `symbole_question`  | un point d'interrogation                          |
+| `event`              | `GL_symbole_peripetie` | `symbole_peripetie` | une étoile à huit branches fines                  |
+| `souffle`            | `GL_symbole_souffle`   | `symbole_souffle`   | une feuille dont la moitié s'efface en pointillés |
+| `trame`              | `GL_symbole_trame`     | `symbole_trame`     | trois fils qui se nouent                          |
+| `challenge`          | `GL_symbole_defi`      | `symbole_defi`      | deux mains qui se tiennent                        |
+| `shortcut`           | `GL_symbole_raccourci` | `symbole_raccourci` | une flèche courbe                                 |
+| `frontier`           | `GL_symbole_frontiere` | `symbole_frontiere` | un petit drapeau                                  |
+| `finish`             | `GL_symbole_camp`      | `symbole_camp`      | une tente                                         |
+| `story`, `narration` | `GL_symbole_recit`     | `symbole_recit`     | un livre ouvert                                   |
+| défaut               | `GL_symbole_etape`     | `symbole_etape`     | un point                                          |
+
+Le symbole du Souffle dit son effet (une feuille qui s'efface), jamais une chose qui agit.
+
+### Les figurines
+
+Sous le sprite, un **socle** de bois (`GL_socle`, sinon une ellipse
+`radial-gradient(#7a5535, #3f2a17)` à 70 % de la largeur du sprite, ombre douce) ; derrière, un
+**fanion** sur une hampe fine : tissu à la couleur de l'équipe, nom de l'équipe en Caudex gras
+11 px, 12 caractères au plus (coupé avec « … »), encre noire ou blanche, la plus contrastée (l'une
+des deux passe toujours l'AA). Le fanion remplace la pilule du titre ; il reste lisible quand la
+mascotte se retourne. Sous le voile, **le fanion pâlit** (`grayscale(.85) brightness(1.1)`) :
+aucun mot à l'écran. L'équipe dont c'est le tour : un liseré d'or sur son tissu. La figurine fait
+au moins 7 % de la largeur du plateau (tablette et projection), et marche case par case avec son
+socle (même élément). Le nom n'est plus écrit sur l'épingle : elle garde la sélection,
+`data-team-id` et, pour un lecteur d'écran, le nom, le titre de l'équipe et « sous le voile » ou
+« voile à N cases » (`.gl-visually-hidden`) ; le bouton de sélection de la mascotte les porte
+aussi.
+
+### Le tour sort du dessin
+
+Le numéro du tour et la phase se lisent dans le bandeau d'équipe (`gl-tenir-phase`) et dans le
+bandeau de projection (`gl-projection-tour`). En présentation standard d'une partie « Tenir » vue
+par un élève, le plateau ne montre plus « Tour n°… ». Le compteur du prof (« Nouveau tour ») reste,
+outil de la console.
+
+### Le voile pâlit la peinture
+
+Plus de bande grise : une seconde couche de l'image du plateau (la même, aucune image de plus),
+filtrée comme `grayscale(0.9) sepia(0.25) brightness(1.15) contrast(0.75)` (la chaîne composée en
+une matrice `feColorMatrix`, `matricePalir` de `GLVoileLayer.jsx`), est révélée par un masque SVG
+construit sur la polyligne des cases jusqu'à la position du voile : trait de 14 unités du repère
+0-100, bord fibreux (`feTurbulence` 0,9), flou (`feGaussianBlur` 2,5). Une page pâlie désature
+aussi sa zone (cercle de rayon 6 autour de son centre public). Au bord, quelques fils dorés
+effilochés : la Trame qui se défait. Quand le voile avance ou recule, la perte de couleur glisse
+en 1,6 s ; en mouvement réduit, elle change d'un coup. Jamais de forme, de visage, de teinte
+sombre ni d'ombre qui avance ; `GL_icone_voile` ne se pose pas sur le plateau (elle n'accompagne
+que des mots). `aria-label="le voile"` et `data-position` sont gardés. L'image est peinte deux
+fois : voir le rapport du lot pour le coût de rendu mesuré.
+
+### Le fil doré de la Trame
+
+Chaque page **tenue** tire un fil doré (`#c9a227`, 0,5 unité, halo
+`drop-shadow(0 0 1.2px #f4d77a)`) en courbe douce, du centre public de sa zone à la case la plus
+proche ; sa zone garde un halo doré très léger (0,18). Le fil se dessine en 1,2 s (direct en
+mouvement réduit) ; au camp, tous les fils scintillent une fois. Le même or pour toutes les
+équipes : un progrès collectif, jamais un classement. Aucun appel de plus (le carnet sert déjà le
+centre des pages tenues). Décor seulement (`aria-hidden`, `pointer-events: none`). Le lot
+ecrans-10 y branche les plumes (`filsDeLaTrame` donne les tracés).
+
+### Clés d'image du lot ecrans-9
+
+Les onze `GL_symbole_*` ci-dessus, `GL_socle` (socle rond de bois tourné, vu de trois quarts ;
+repli : l'ellipse) et `GL_icone_voile` (§ 4). Non employée : `GL_pierre_vierge`. Aucune n'est
+versionnée : tout marche en replis (`docs/captures/gl-decisions/ecrans-9/`).
+
+### Tests du lot ecrans-9
+
+| Test                                                                              | Ce qu'il garde                                                                                         |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `tests-ui/gl/glSymbolesGraves.test.jsx`                                           | un glyphe par sorte, le défaut, le filtre « gravure », la pierre gravée quand l'image existe           |
+| `tests-ui/gl/GLBoardMarkers.test.jsx`, `glTenirMoment`, `GLTenirTiroir`           | symbole en « Tenir », emoji ailleurs ; numéro toujours rendu ; `casesEnPastilles` gagne `symbole`      |
+| `tests-ui/gl/GLBoardMascot.test.jsx`                                              | socle et fanion, nom coupé à 12, contraste AA, fanion pâli sans mot, étiquette accessible              |
+| `tests-ui/gl/GLVoileLayer.test.jsx`                                               | couche pâlie et masque, page pâlie, glissement, mouvement réduit, aucune bande ; interrupteur coupé    |
+| `tests-ui/gl/GLTrameFils.test.jsx`                                                | un fil par page tenue, case la plus proche, aucun fil coloré par équipe, décor                         |
+| `tests-ui/gl/GLGameBoardPresentation.test.jsx`, `e2e/gl-tenir-projection.spec.js` | l'interrupteur de bout en bout, figurines et épingles, compteur absent pour un élève, voile au tableau |
