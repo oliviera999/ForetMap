@@ -2660,3 +2660,56 @@
     transition: none;
   }
 }
+
+/*
+ * 5. Le fil doré de la Trame : chaque page tenue est reliée au chemin. Le même or pour toutes
+ *    les équipes. Il se dessine en 1,2 s ; au camp, tous les fils scintillent une fois.
+ */
+.gl-trame-fils {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 0 1.2px #f4d77a);
+}
+.gl-trame-fil__trait {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: gl-trame-fil-trace 1.2s ease-out both;
+}
+@keyframes gl-trame-fil-trace {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.gl-trame-fils--camp .gl-trame-fil {
+  animation: gl-trame-fil-scintille 1.4s ease-in-out 1;
+}
+@keyframes gl-trame-fil-scintille {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  35% {
+    opacity: 0.4;
+  }
+  70% {
+    opacity: 1;
+    filter: brightness(1.35);
+  }
+}
+.gl-trame-fils--direct .gl-trame-fil__trait,
+.gl-trame-fils--direct .gl-trame-fil {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-trame-fil__trait,
+  .gl-trame-fils--camp .gl-trame-fil {
+    animation: none;
+  }
+}

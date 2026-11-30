@@ -52,6 +52,7 @@ import {
 import { resolveDicePathAdvance } from '../utils/glDicePathAdvance.js';
 import { GLChasseLayer } from './tenir/GLChasseLayer.jsx';
 import { GLVoileLayer } from './tenir/GLVoileLayer.jsx';
+import { GLTrameFils } from './tenir/GLTrameFils.jsx';
 
 /**
  * Défaut STABLE des props tableau : un littéral `[]` par défaut est un tableau neuf à chaque
@@ -619,6 +620,14 @@ export function GLGameBoard({
           imageUrl={table ? imageUrl : null}
           carnet={table ? tenirLayers.carnet : null}
           prefersReducedMotion={prefersReducedMotion}
+        />
+      ) : null}
+      {table && tenirLayers?.carnet && !feuilletZoneEditMode ? (
+        <GLTrameFils
+          carnet={tenirLayers.carnet}
+          markers={markers}
+          prefersReducedMotion={prefersReducedMotion}
+          auCamp={String(chapter?.status || '') === 'ended'}
         />
       ) : null}
       {tenirLayers?.carnet && !feuilletZoneEditMode ? (

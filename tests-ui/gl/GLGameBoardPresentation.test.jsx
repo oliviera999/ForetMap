@@ -407,3 +407,50 @@ describe('GLGameBoard — le voile pâlit la peinture (lot ecrans-9)', () => {
     }
   });
 });
+
+describe('GLGameBoard — le fil doré de la Trame (lot ecrans-9)', () => {
+  const avecPages = {
+    ...baseProps,
+    markers: [
+      { id: 1, x_pct: 10, y_pct: 50, order_index: 0 },
+      { id: 2, x_pct: 30, y_pct: 50, order_index: 1 },
+    ],
+    tenirLayers: {
+      carnet: {
+        pages: [
+          { zoneKey: 'z1', etat: 'tenue', contour: { x: 0.3, y: 0.3 } },
+          { zoneKey: 'z2', etat: 'tenue', contour: { x: 0.1, y: 0.7 } },
+        ],
+      },
+      voilePosition: -1,
+    },
+  };
+
+  test('table allumée : un fil par page tenue, sur la tablette comme au tableau', () => {
+    for (const presentation of ['tenir', 'projection']) {
+      const { unmount } = render(
+        <GLGameBoard {...avecPages} tableDeJeu presentation={presentation} />,
+      );
+      const calque = screen.getByTestId('gl-trame-fils');
+      expect(calque.querySelectorAll('.gl-trame-fil__trait')).toHaveLength(2);
+      unmount();
+    }
+  });
+
+  test('au camp, les fils scintillent ; interrupteur coupé : aucun fil', () => {
+    const camp = render(
+      <GLGameBoard
+        {...avecPages}
+        chapter={{ ...baseProps.chapter, status: 'ended' }}
+        tableDeJeu
+        presentation="projection"
+      />,
+    );
+    expect(screen.getByTestId('gl-trame-fils').classList.contains('gl-trame-fils--camp')).toBe(
+      true,
+    );
+    camp.unmount();
+    render(<GLGameBoard {...avecPages} presentation="tenir" />);
+    expect(screen.queryByTestId('gl-trame-fils')).toBeNull();
+  });
+});
