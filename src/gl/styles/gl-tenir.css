@@ -2431,3 +2431,289 @@
   color: var(--gl-color-text-muted);
   text-decoration: underline;
 }
+
+/*
+ * Table de jeu, le plateau (lot ecrans-9, décisions 34 et 38) : en « Tenir », interrupteur
+ * `modules.table_de_jeu_enabled` allumé. Doc : `docs/GL_TABLE_DE_JEU.md`.
+ * 1. Les cases gravées : la pierre gravée de la médiathèque (`GL_symbole_*`) au diamètre de la
+ *    case, ou le glyphe de repli à 58 % du diamètre, fondu dans la pierre peinte du plateau.
+ */
+.gl-board-marker--grave {
+  /* Le diamètre de la case suit la taille des repères réglée pour le plateau (comme l'emoji). */
+  --gl-case-d: calc(var(--map-overlay-emoji-font-size, 1.15rem) * 2.6);
+  width: var(--gl-case-d);
+  height: var(--gl-case-d);
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+.gl-symbole-grave {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.gl-symbole-grave__pierre {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.gl-symbole-grave__glyphe {
+  width: 58%;
+  height: 58%;
+  overflow: visible;
+  mix-blend-mode: multiply;
+  opacity: 0.8;
+}
+/* Le numéro de case : un petit chiffre d'encre au bord de la pierre, plus une pastille. */
+.gl-board-marker--grave .gl-board-marker__path-number {
+  top: auto;
+  right: -3px;
+  bottom: -3px;
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--gl-encre, var(--ink-base));
+  font-family: 'Caudex', serif;
+  font-size: 11px;
+  font-weight: var(--fw-bold);
+  line-height: 1;
+  text-shadow:
+    0 0 2px var(--gl-parchemin, var(--surface-plain)),
+    0 0 1px var(--gl-parchemin, var(--surface-plain));
+}
+/* Tiroir « L'équipe » : le symbole des cases à venir, sans pierre dessous, à pleine taille. */
+.gl-tenir-case__icone .gl-symbole-grave {
+  display: inline-flex;
+  width: 1.3em;
+  height: 1.3em;
+  vertical-align: middle;
+}
+.gl-tenir-case__icone .gl-symbole-grave__glyphe {
+  width: 100%;
+  height: 100%;
+}
+
+/*
+ * 2. Les équipes en figurines : un socle de bois sous le sprite (`GL_socle`, sinon une ellipse),
+ *    un fanion derrière, sur sa hampe, au nom et à la couleur de l'équipe. Sous le voile, le
+ *    fanion pâlit. La figurine fait au moins 7 % de la largeur du plateau (`--gl-figurine-min`,
+ *    posée par le plateau) ; elle marche case par case avec son socle (même élément).
+ */
+.gl-board .gl-board-mascot.gl-board-mascot--figurine .visit-map-mascot-rive-shell,
+.gl-board .gl-board-mascot.gl-board-mascot--figurine .visit-map-mascot-spritesheet-shell,
+.gl-board .gl-board-mascot.gl-board-mascot--figurine .visit-map-mascot-sprite-cut {
+  width: max(var(--gl-figurine-l, clamp(48px, 9vw, 64px)), var(--gl-figurine-min, 0px));
+  height: max(var(--gl-board-mascot-h), calc(var(--gl-figurine-min, 0px) * 1.125));
+}
+.gl-projection__board .gl-board {
+  --gl-figurine-l: clamp(48px, 4.4vw, 100px);
+}
+.gl-board-mascot__socle {
+  position: absolute;
+  left: 15%;
+  bottom: -6%;
+  z-index: -1;
+  width: 70%;
+  aspect-ratio: 10 / 3;
+  border-radius: 50%;
+  /* Repli : #7a5535 → #3f2a17, du cuir et du chêne de la table. */
+  background: radial-gradient(
+    color-mix(in srgb, var(--gl-cuir) 35%, var(--gl-chene-lumiere)),
+    var(--gl-chene-ombre)
+  );
+  box-shadow: 0 3px 6px var(--gl-ombre);
+  pointer-events: none;
+}
+.gl-board-mascot__socle--image {
+  background: none;
+  box-shadow: none;
+  aspect-ratio: auto;
+}
+.gl-board-mascot__socle img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.gl-board-mascot__fanion {
+  position: absolute;
+  left: 74%;
+  width: 2px;
+  bottom: 2%;
+  z-index: -1;
+  height: 125%;
+  transform: scaleX(var(--gl-fanion-sens, 1));
+  pointer-events: none;
+  transition: filter 1.6s ease;
+}
+.gl-board-mascot__hampe {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 2px;
+  height: 100%;
+  border-radius: 1px;
+  background: var(--gl-cuir);
+}
+.gl-board-mascot__tissu {
+  position: absolute;
+  top: 0;
+  left: 2px;
+  display: block;
+  padding: 2px 12px 2px 5px;
+  white-space: nowrap;
+}
+.gl-board-mascot__etoffe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: var(--gl-fanion-fond);
+  filter: drop-shadow(0 1px 1px var(--gl-ombre));
+}
+.gl-board-mascot__fanion--tour .gl-board-mascot__etoffe path {
+  stroke-width: 6;
+  vector-effect: non-scaling-stroke;
+}
+.gl-board-mascot__nom {
+  position: relative;
+  display: block;
+  color: var(--gl-fanion-encre);
+  font-family: 'Caudex', serif;
+  font-size: 11px;
+  font-weight: var(--fw-bold);
+  line-height: 1.2;
+}
+/* Sous le voile, le fanion pâlit : pas un mot, la couleur s'en va. */
+.gl-board-mascot__fanion--voile {
+  filter: grayscale(0.85) brightness(1.1);
+}
+/* L'épingle d'une figurine : le nom est sur le fanion ; elle garde la sélection, sans cadre. */
+.gl-board-team-pin.gl-board-team-pin--figurine {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+.gl-board-team-pin--figurine.is-selected,
+.gl-board-team-pin--figurine.is-current-turn {
+  outline: none;
+  box-shadow: none;
+}
+.gl-board-team-pin--figurine:focus-visible {
+  outline: 3px solid var(--gl-select-ink);
+}
+.gl-board-team-pin--figurine .gl-board-team-pin-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-board-mascot__fanion {
+    transition: none;
+  }
+}
+
+/*
+ * 4. Le voile pâlit la peinture : la couche pâlie de l'image du plateau, révélée par le masque
+ *    du chemin recouvert. Quand le voile avance, la perte de couleur glisse en 1,6 s.
+ *    Au bord, des fils dorés effilochés (la Trame qui se défait) : jamais une forme, jamais
+ *    une teinte sombre.
+ */
+.gl-voile-masque-chemin {
+  stroke-dashoffset: var(--gl-voile-reste, 100);
+  transition: stroke-dashoffset 1.6s ease-in-out;
+}
+.gl-voile-page-palie {
+  transition: opacity 1.6s ease-in-out;
+}
+.gl-voile-fils {
+  transform: translate(calc(var(--gl-voile-x, 0) * 1px), calc(var(--gl-voile-y, 0) * 1px));
+  transition: transform 1.6s ease-in-out;
+}
+.gl-voile-fil {
+  fill: none;
+  stroke-width: 0.35;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+.gl-voile-layer--direct .gl-voile-masque-chemin,
+.gl-voile-layer--direct .gl-voile-page-palie,
+.gl-voile-layer--direct .gl-voile-fils {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-voile-masque-chemin,
+  .gl-voile-page-palie,
+  .gl-voile-fils {
+    transition: none;
+  }
+}
+
+/*
+ * 5. Le fil doré de la Trame : chaque page tenue est reliée au chemin. Le même or pour toutes
+ *    les équipes. Il se dessine en 1,2 s ; au camp, tous les fils scintillent une fois.
+ */
+.gl-trame-fils {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 0 1.2px var(--gl-fil-halo));
+}
+.gl-trame-fil__trait {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: gl-trame-fil-trace 1.2s ease-out both;
+}
+@keyframes gl-trame-fil-trace {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.gl-trame-fils--camp .gl-trame-fil {
+  animation: gl-trame-fil-scintille 1.4s ease-in-out 1;
+}
+@keyframes gl-trame-fil-scintille {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  35% {
+    opacity: 0.4;
+  }
+  70% {
+    opacity: 1;
+    filter: brightness(1.35);
+  }
+}
+.gl-trame-fils--direct .gl-trame-fil__trait,
+.gl-trame-fils--direct .gl-trame-fil {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-trame-fil__trait,
+  .gl-trame-fils--camp .gl-trame-fil {
+    animation: none;
+  }
+}

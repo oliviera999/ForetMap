@@ -13,6 +13,7 @@ import { GLButton } from '../ui/GLButton.jsx';
 import { GLMapView } from '../GLMapView.jsx';
 import { GLTenirEcranEquipe } from './GLTenirEcranEquipe.jsx';
 import { GLTenirPiste } from './GLTenirPiste.jsx';
+import { tableDeJeuActive } from '../../utils/glTableDeJeu.js';
 
 const NOOP = () => {};
 /** Rechargement après un évènement temps réel : regroupé, et étalé entre tablettes. */
@@ -160,6 +161,7 @@ export function GLTeamSessionView({ auth, token, modules = null, onQuit, onEnded
       fouilleMode={chasse.fouilleMode}
       onFouille={chasse.fouiller}
       presentation={presentation}
+      tableDeJeu={tableDeJeuActive(modules)}
     />
   );
   const ouvrirSort = (code) =>

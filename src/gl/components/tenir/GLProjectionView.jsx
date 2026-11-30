@@ -480,6 +480,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                 showPlateauMarkers
                 showPlateauZones={false}
                 tenirLayers={tenirLayers}
+                tableDeJeu={table.active}
               />
             ) : null}
           </section>

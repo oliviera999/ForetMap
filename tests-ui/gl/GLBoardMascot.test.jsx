@@ -1,7 +1,12 @@
 // @vitest-environment jsdom
-import { describe, it, expect, beforeAll, vi } from 'vitest';
+import { describe, it, test, expect, beforeAll, vi } from 'vitest';
 import { render, fireEvent, screen } from '@testing-library/react';
-import { GLBoardMascot } from '../../src/gl/components/GLBoardMascot.jsx';
+import {
+  GLBoardMascot,
+  contraste,
+  couleursDuFanion,
+  nomDuFanion,
+} from '../../src/gl/components/GLBoardMascot.jsx';
 import { VISIT_MASCOT_STATE } from '../../src/utils/visitMascotState.js';
 
 const team = { id: 1, mascot_id: 'gl-gnome-mousse', name: 'Équipe A' };
@@ -39,5 +44,100 @@ describe('GLBoardMascot', () => {
     render(<GLBoardMascot {...baseProps} selectable isSelected onSelect={onSelect} />);
     fireEvent.click(screen.getByRole('button', { name: 'Sélectionner Équipe A' }));
     expect(onSelect).toHaveBeenCalledWith(1);
+  });
+});
+
+// Lot ecrans-9 : en « Tenir », table de jeu allumée, l'équipe est une figurine sur socle.
+describe('GLBoardMascot — figurine (`figurine`)', () => {
+  const equipe = { ...team, titre: 'Gardiennes du gué', color: '#65a30d' };
+
+  test('socle et fanion au nom de l’équipe ; plus de pilule de titre ni de voile', () => {
+    const { container } = render(
+      <GLBoardMascot {...baseProps} team={equipe} figurine voileLabel="voile à 3 cases" />,
+    );
+    expect(screen.getByTestId('gl-board-mascot-socle')).toBeTruthy();
+    const fanion = screen.getByTestId('gl-board-mascot-fanion');
+    expect(fanion.textContent).toBe('Équipe A');
+    expect(fanion.getAttribute('aria-hidden')).toBe('true');
+    expect(fanion.style.getPropertyValue('--gl-fanion-fond')).toBe('#65a30d');
+    expect(screen.queryByTestId('gl-board-mascot-titre')).toBeNull();
+    expect(screen.queryByTestId('gl-board-mascot-voile')).toBeNull();
+    expect(container.textContent).not.toMatch(/voile/);
+    expect(container.textContent).not.toMatch(/Gardiennes/);
+    expect(container.querySelector('.gl-board-mascot--figurine')).not.toBeNull();
+  });
+
+  test('sous le voile : le fanion pâlit, aucun mot à l’écran, l’étiquette reste accessible', () => {
+    const { container } = render(
+      <GLBoardMascot
+        {...baseProps}
+        team={equipe}
+        figurine
+        sousVoile
+        voileLabel="sous le voile"
+        selectable
+        onSelect={() => {}}
+      />,
+    );
+    const fanion = screen.getByTestId('gl-board-mascot-fanion');
+    expect(fanion.classList.contains('gl-board-mascot__fanion--voile')).toBe(true);
+    expect(fanion.dataset.sousVoile).toBe('true');
+    expect(container.textContent).not.toMatch(/sous le voile/);
+    expect(
+      screen.getByRole('button', {
+        name: 'Sélectionner Équipe A, Gardiennes du gué, sous le voile',
+      }),
+    ).toBeTruthy();
+  });
+
+  test('un nom de 20 caractères est coupé à 12, avec « … »', () => {
+    expect(nomDuFanion('Les Gardiens du Gué!')).toHaveLength(12);
+    expect(nomDuFanion('Les Gardiens du Gué!')).toBe('Les Gardien…');
+    expect(nomDuFanion('Les Racines')).toBe('Les Racines');
+    render(
+      <GLBoardMascot {...baseProps} team={{ ...equipe, name: 'Les Gardiens du Gué!' }} figurine />,
+    );
+    expect(screen.getByTestId('gl-board-mascot-fanion').textContent).toBe('Les Gardien…');
+  });
+
+  test('contraste AA du fanion : encre foncée sur couleur claire, claire sur couleur foncée', () => {
+    const clair = couleursDuFanion('#fde047');
+    expect(clair.encre).toBe('#000000');
+    expect(contraste(clair.fond, clair.encre)).toBeGreaterThanOrEqual(4.5);
+    const fonce = couleursDuFanion('#1e3a8a');
+    expect(fonce.encre).toBe('#ffffff');
+    expect(contraste(fonce.fond, fonce.encre)).toBeGreaterThanOrEqual(4.5);
+    // Toute couleur, même un gris moyen : l'une des deux encres passe l'AA.
+    for (const c of ['#777777', '#808080', '#22c55e', '#7c3aed', '#ef4444', '#0ea5e9']) {
+      const { fond, encre } = couleursDuFanion(c);
+      expect(contraste(fond, encre)).toBeGreaterThanOrEqual(4.5);
+    }
+    // Couleur absente ou illisible : la couleur des épingles.
+    expect(couleursDuFanion(null).fond).toBe('#22c55e');
+  });
+
+  test('la mascotte se retourne : le fanion reste lisible ; taille minimale posée', () => {
+    const { container } = render(
+      <GLBoardMascot
+        {...baseProps}
+        team={equipe}
+        figurine
+        motion={{ faceRight: false }}
+        tailleMinPx={63.4}
+      />,
+    );
+    expect(
+      screen.getByTestId('gl-board-mascot-fanion').style.getPropertyValue('--gl-fanion-sens'),
+    ).toBe('-1');
+    const racine = container.querySelector('[data-gl-board-mascot]');
+    expect(racine.style.getPropertyValue('--gl-figurine-min')).toBe('63px');
+  });
+
+  test('hors « Tenir » ou interrupteur coupé : les pilules d’aujourd’hui', () => {
+    render(<GLBoardMascot {...baseProps} team={equipe} voileLabel="sous le voile" />);
+    expect(screen.getByTestId('gl-board-mascot-titre').textContent).toBe('Gardiennes du gué');
+    expect(screen.getByTestId('gl-board-mascot-voile').textContent).toBe('sous le voile');
+    expect(screen.queryByTestId('gl-board-mascot-fanion')).toBeNull();
+    expect(screen.queryByTestId('gl-board-mascot-socle')).toBeNull();
   });
 });

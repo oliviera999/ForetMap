@@ -1,6 +1,17 @@
 import { useEffect, useState } from 'react';
 import { resolveMarkerAppearance } from '../utils/glMarkerAppearance.js';
 import { useResolveGlMarkerIconDisplayUrl } from '../hooks/useResolveGlMarkerIconDisplayUrl.js';
+import { markerTonaliteCore } from '../../shared/glTenirCaseEffetCore.js';
+import { sorteDeCase } from '../utils/glTenirMoment.js';
+import { GLSymboleGrave } from './tenir/glSymbolesGraves.jsx';
+
+/** Sorte d'un repère du plateau : la tonalité (`trame`, `souffle`) prime sur `event_type`. */
+export function sorteDuRepere(marker) {
+  return sorteDeCase({
+    tonalite: markerTonaliteCore(marker),
+    eventType: marker?.event_type ?? marker?.eventType ?? null,
+  });
+}
 
 function markerValue(marker, key) {
   const raw = Number(marker?.[key]);
@@ -50,6 +61,11 @@ export function GLBoardMarkers({
   onMarkerPointerDown,
   className = 'gl-board-marker',
   statique = false,
+  /**
+   * Table de jeu en « Tenir » (lot ecrans-9) : chaque case porte le symbole gravé de sa sorte,
+   * plus d'emoji. Faux ailleurs (jeu classique, éditeur, interrupteur coupé) : rien ne change.
+   */
+  graves = false,
 }) {
   const resolveIconUrl = useResolveGlMarkerIconDisplayUrl();
   if (!Array.isArray(markers) || markers.length === 0) return null;
@@ -58,12 +74,22 @@ export function GLBoardMarkers({
     const isSelected = selectedMarkerId != null && Number(selectedMarkerId) === Number(marker.id);
     const pathNumber =
       markerPathNumbers instanceof Map ? markerPathNumbers.get(Number(marker.id)) : null;
-    const classes = [className, `gl-board-marker--${appearance.displayMode}`];
+    const sorte = graves ? sorteDuRepere(marker) : null;
+    const classes = [
+      className,
+      graves ? `${className}--grave` : `gl-board-marker--${appearance.displayMode}`,
+    ];
     if (isSelected) classes.push('is-selected');
+    // Le symbole gravé dit la sorte de la case : son mot (« Question », « Trame »…) reste dans
+    // le nom du repère et son infobulle, ajouté quand le libellé ne le porte pas déjà.
+    const nomDuRepere =
+      sorte && !appearance.ariaLabel.toLowerCase().includes(sorte.mot.toLowerCase())
+        ? `${appearance.ariaLabel} (${sorte.mot})`
+        : appearance.ariaLabel;
     const ariaLabel =
       pathNumber != null
-        ? `Repère ${pathNumber}${appearance.ariaLabel ? ` — ${appearance.ariaLabel}` : ''}`
-        : appearance.ariaLabel;
+        ? `Repère ${pathNumber}${nomDuRepere ? ` — ${nomDuRepere}` : ''}`
+        : nomDuRepere;
     // Projection (`statique`) : la case se lit, elle ne se touche pas — une image nommée, pas
     // un bouton (ni clic, ni focus clavier).
     const Case = statique ? 'span' : 'button';
@@ -97,11 +123,15 @@ export function GLBoardMarkers({
             {pathNumber}
           </span>
         ) : null}
-        <MarkerVisual
-          appearance={appearance}
-          label={marker.label}
-          resolveIconUrl={resolveIconUrl}
-        />
+        {sorte ? (
+          <GLSymboleGrave symbole={sorte.symbole} />
+        ) : (
+          <MarkerVisual
+            appearance={appearance}
+            label={marker.label}
+            resolveIconUrl={resolveIconUrl}
+          />
+        )}
       </Case>
     );
   });

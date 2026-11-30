@@ -115,6 +115,11 @@ const REGISTRE_ELEVE = [
   'src/gl/components/GLMobileNav.jsx',
   'src/gl/components/GLNatureView.jsx',
   'src/gl/utils/glAppShellHelpers.js',
+  // Le plateau de la table de jeu (lot ecrans-9) : cases gravées, figurines ; les calques du
+  // voile et du fil doré (`glSymbolesGraves.jsx`, `GLVoileLayer.jsx`, `GLTrameFils.jsx`) sont
+  // sous `tenir/`, déjà listé.
+  'src/gl/components/GLBoardMarkers.jsx',
+  'src/gl/components/GLBoardMascot.jsx',
 ];
 
 /** Aide par onglet : entrées lues par le prof ou avant le miroir, hors contrôle. */

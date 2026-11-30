@@ -10,6 +10,8 @@ import { GLDefisCasePanel } from './GLDefisCasePanel.jsx';
 import { GLEquipeAppareils } from './GLEquipeAppareils.jsx';
 import { ROLES_EN_CONSEIL } from '../../../shared/glSortMomentsCore.js';
 import { boursesDeLEquipe, casesEnPastilles } from '../../utils/glTenirMoment.js';
+import { tableDeJeuActive } from '../../utils/glTableDeJeu.js';
+import { GLSymboleGrave } from './glSymbolesGraves.jsx';
 
 /**
  * Tiroir « L'équipe » de l'écran d'équipe (« Tenir à deux », écrans de séance) : fermé par
@@ -90,6 +92,9 @@ export function GLTenirTiroir({
 
   if (!ouvert) return null;
   const cases = casesEnPastilles(casesAVenir);
+  // Table de jeu (lot ecrans-9) : les cases à venir montrent le symbole gravé du plateau ;
+  // l'emoji reste au poste du prof (la console) et quand l'interrupteur est coupé.
+  const symboles = tableDeJeuActive(modules) && !auPoste;
   const bourses = auPoste ? [] : boursesDeLEquipe(membres);
   const sansCompte = tablette || auPoste;
   return (
@@ -140,7 +145,7 @@ export function GLTenirTiroir({
                 <li key={c.cle} className="gl-tenir-case" title={c.complet}>
                   <span className="gl-tenir-case__numero">{c.numero ?? '?'}</span>
                   <span className="gl-tenir-case__icone" aria-hidden="true">
-                    {c.icone}
+                    {symboles ? <GLSymboleGrave symbole={c.symbole} /> : c.icone}
                   </span>
                   <span className="gl-tenir-case__libelle">{c.libelle}</span>
                 </li>

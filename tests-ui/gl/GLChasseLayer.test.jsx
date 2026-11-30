@@ -47,7 +47,9 @@ describe('GLChasseLayer', () => {
   });
 });
 
-describe('GLVoileLayer', () => {
+// La table de jeu (voile qui pâlit) est testée dans `GLVoileLayer.test.jsx` (lot ecrans-9) ;
+// ici, l'affichage d'avant, rendu quand l'interrupteur de la table est coupé.
+describe('GLVoileLayer — interrupteur coupé : la bande grise d’avant', () => {
   const markers = [0, 1, 2, 3].map((i) => ({
     id: i + 1,
     order_index: i,
