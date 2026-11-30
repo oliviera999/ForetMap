@@ -1,0 +1,701 @@
+# Gnomes & Licornes — la table de jeu
+
+> Direction artistique « un jeu de plateau qui s'anime » (décisions 34, 38 et 40 de l'addendum 4,
+> 24/11/2026). Posée par le lot `ecrans-7` du chantier G&L « décisions » ; le lot `ecrans-8` y
+> ajoute la navigation en cinq onglets (§ 8), « Mon sac » en deux états (§ 9), les surcouches
+> (§ 10), puis la projection, la vitrine et la connexion (§ 11).
+
+Partout où un élève regarde, l'écran devient une table de jeu : le plateau peint est posé sur du
+bois, les textes sont sur du parchemin ou des plaques de laiton, les gemmes sont des jetons de
+verre, et chaque équipe joue dans le cadre de son peuple — chêne pour les Gnomes, argent pour les
+Licornes. La console du prof et les réglages restent l'outil ForêtMap (décision 34). **Aucune
+règle du jeu ne change.**
+
+## 1. Où vit le code
+
+| Élément                                                    | Fichier                                                                                                                                                                                          |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Feuille de la table (tout sous `.gl-table`)                | `src/gl/styles/gl-table.css`, importée par `src/gl/main.jsx` après `gl-tenir.css`                                                                                                                |
+| Seul endroit qui pose la table (classe, variables d'image) | `src/gl/utils/glTableDeJeu.js` (`useGlTableDeJeu`, `tableDeJeuActive`, `peupleDeLEquipe`, `plaqueDeRole`)                                                                                        |
+| Jeton de verre d'une gemme                                 | `src/gl/components/GLJetonGemme.jsx`                                                                                                                                                             |
+| Icône peinte de la médiathèque, ou rien                    | `src/gl/components/GLIconePeinte.jsx` (`useIconePeinte`)                                                                                                                                         |
+| Racines qui portent `.gl-table`                            | `GLTenirEcranEquipe` (tablette d'équipe et écran d'équipe du compte d'un élève, avec `data-peuple`) ; la racine `.gl-app` du compte d'un élève (`AppGL`, jamais pour le staff ni pour un invité) |
+
+Rien ne vit dans `src/shared/styles/*` ni dans `src/index.css` (budget de l'écran de connexion
+de ForêtMap). La feuille pèse 13,1 Ko minifiée (3,1 Ko compressée) après le lot ecrans-8 ;
+l'habillage de « Mon sac » vit dans `src/gl/styles/gl-seuil.css`, chargée avec sa vue.
+
+## 2. L'interrupteur « Table de jeu »
+
+Réglage `modules.table_de_jeu_enabled` (booléen, défaut vrai ; clé client `tableDeJeuEnabled`),
+dans les réglages des modules : « Table de jeu (habillage, animations, plumes de l'oiseau) ».
+
+- **Éteint** : la classe `.gl-table` n'est posée nulle part, et rien de la feuille ne s'applique.
+  Tout rend l'affichage d'avant : emoji des gemmes, plaque de rôle sans « à toi », émoji 🌫️ de
+  l'état « Le voile avance. », barre d'élève d'avant. Ni les règles ni les données ne changent.
+  Sur le plateau en « Tenir » (lot ecrans-9, § 12) : emoji des cases, pilules sous la mascotte,
+  bande grise du voile, aucun fil.
+- Les lots suivants y accrochent les plumes de l'oiseau, les moments forts et la lanterne.
+- C'est la voie de repli si l'habillage gêne en classe.
+- `modules` absent (`null`, tests) : la table est allumée, comme les autres modules.
+- Jamais au poste du prof (bloc « Équipe active » de la console, `agirPourEquipe`).
+
+## 3. Les matières (jetons de la feuille)
+
+| Variable                          | Valeur                                                                                                                                           | Rôle                                                                  |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
+| `--gl-table-bois`                 | image `GL_table_bois` en `cover`, centrée, sans répétition ; repli `radial-gradient(120% 90% at 50% 40%, #4a3424 0%, #2b1d13 70%, #1d130c 100%)` | sous le plateau, autour de la carte du moment                         |
+| `--gl-table-bois-uni`             | `#2b1d13`                                                                                                                                        | le bois sous 640 px                                                   |
+| `--gl-parchemin`                  | `#f2e8d5`, grain de bruit SVG (`--gl-parchemin-grain`, opacité 0,05)                                                                             | carte du moment, pages du tiroir, pastilles de bourse, menu du compte |
+| `--gl-encre` / `--gl-encre-douce` | `#2a2018` / `#5a4a3a`                                                                                                                            | texte sur parchemin (13:1 / 7:1)                                      |
+| `--gl-laiton`                     | `linear-gradient(180deg, #e8cc8a 0%, #d2ad5c 55%, #b8933f 100%)` ; bord `--gl-laiton-bord` `#8a6a26`                                             | bandeau, plaque de rôle, gros bouton, cadre neutre                    |
+| `--gl-grave`                      | `#3a2a10`, ombre claire `0 1px 0 rgba(255, 240, 200, 0.6)`                                                                                       | texte gravé sur laiton (4,8:1 au plus sombre)                         |
+| `--gl-chene-*`                    | bord `#6b4a2b`, lumière `#8b6440`, ombre `#3f2a17`                                                                                               | cadre des Gnomes                                                      |
+| `--gl-argent-*`                   | bord `#c9d3dc`, lumière `#eef2f6`, liseré `#16324f`                                                                                              | cadre des Licornes                                                    |
+| `--gl-cuir`                       | `#5a3b25`                                                                                                                                        | le tiroir « L'équipe » (parchemin dessus : 8:1)                       |
+| `--gl-verre`                      | `radial-gradient(circle at 35% 30%, #fff8 0 18%, transparent 19%), radial-gradient(circle, #e9c46a, #b98a1e)`                                    | jeton de verre sans image                                             |
+
+**Contraste** : tout texte posé sur une matière est AA (`tests-ui/gl/gl-table-contraste.test.jsx`).
+Le texte ne se pose jamais sur le bois : toujours sur parchemin, plaque ou carte. Le dégradé de
+laiton d'origine (`#b08d3c`, `#8a6a26`) donnait 4,4:1 et 2,7:1 sous le texte gravé : ses arrêts
+ont été éclaircis, et `#8a6a26` est resté l'ombre du métal, au bord bas.
+
+**Petit écran** (640 px et moins) : une seule couche de matière — le bois devient une couleur
+unie (l'image n'est pas demandée), les cadres s'amincissent à 6 px (14 px sous 1 024 px, 22 px
+au-dessus).
+
+## 4. Les images et leurs replis (décision 38)
+
+Le code ne dépend d'aucune image : chaque visuel a un repli CSS et prend l'image dès qu'elle
+existe dans la médiathèque sous sa clé.
+
+| Clé (forme `GL_`)  | Clé réelle      | Emploi                                                                                          | Repli                                                       |
+| ------------------ | --------------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `GL_table_bois`    | `table_bois`    | fond derrière le plateau, en `cover`                                                            | dégradé radial brun ; couleur unie sous 640 px              |
+| `GL_cadre_gnome`   | `cadre_gnome`   | cadre de la tablette d'une équipe Gnome (`border-image`, 9 tranches, `border-image-slice: 18%`) | double bord `--gl-chene-*`, ombre interne                   |
+| `GL_cadre_licorne` | `cadre_licorne` | cadre de la tablette d'une équipe Licorne                                                       | bord `--gl-argent-bord`, liseré intérieur bleu nuit de 3 px |
+| `GL_plaque_laiton` | `plaque_laiton` | facultative : aucun emploi aujourd'hui                                                          | le dégradé `--gl-laiton` est la règle                       |
+| `GL_gemme_verre`   | `gemme_verre`   | jeton de verre                                                                                  | `--gl-verre`, cercle de 1,2 em                              |
+| `GL_icone_voile`   | `icone_voile`   | pictogramme fixe à côté du mot « voile »                                                        | le texte seul                                               |
+
+Non employées ici : `GL_icone_gemme`, `GL_icone_plume` (pour une plume en icône :
+`GL_plume_chaud`), `GL_icone_seuil` (remplacée par `GL_icone_sac`, lot ecrans-8).
+
+**Comment le code trouve une image.** Une feuille CSS ne peut pas appeler `img()`. `img(clé)`
+(`src/gl/assets/index.js`) est synchrone : il rend le substitut (`GL_ASSET_PLACEHOLDER_URL`) tant
+que `loadGlAssetRuntime()` n'a pas fini, puis l'adresse de l'image si la clé existe ;
+`img('GL_table_bois')` retrouve `table_bois` par normalisation. `useGlTableDeJeu` pose, sur la
+racine `.gl-table`, une variable par image trouvée (`--gl-table-bois-img`, `--gl-cadre-gnome-img`,
+`--gl-cadre-licorne-img`, `--gl-gemme-verre-img`) et se recalcule quand l'index est chargé : le
+repli s'affiche d'abord, l'image ensuite. Aucun autre composant n'appelle la médiathèque pour une
+matière, et aucun appel réseau ne s'ajoute à l'index déjà chargé (chaque image trouvée reste une
+requête d'image). Une icône (le voile) passe par `GLIconePeinte` : l'image, ou rien.
+
+## 5. Ce que la table habille
+
+- **Tablette d'équipe** (`GLTenirEcranEquipe`) : racine `.gl-table` et
+  `data-peuple="gnome|licorne|neutre"` (type de la mascotte de l'équipe : `gnome`, `unicorn`,
+  sinon `neutre`) ; cadre du peuple ; bois sous le plateau (il remplace, sur la table, le fond
+  sombre de `.gl-board` posé par le lot ecrans-6, qui reste le repli table éteinte).
+- **Bandeau** : une plaque de laiton pleine largeur, nom de l'équipe gravé (Caudex gras), phase
+  en mots d'élève, jetons de la bourse, sablier.
+- **Carte du moment** : une carte de jeu posée sur la table — parchemin, coins de 14 px, ombre
+  portée `0 6px 18px` ; en haut, **la plaque de rôle** en laiton (« Opératrice ou Opérateur, à
+  toi », « Éclaireuse ou Éclaireur, à toi », « Gestionnaire, à toi », « Secrétaire, à toi »,
+  « Assistante ou Assistant, à toi » ; sans rôle : « Toute l'équipe »), aussi à l'état `sonde` ;
+  le gros bouton du geste est une plaque de laiton en relief (56 px au moins).
+- **Tiroir « L'équipe »** : un carnet de cuir, pages parchemin.
+- **Gemmes** (`GLJetonGemme`) : bourse de la barre, bandeau et tiroir de l'équipe, Marché. Le
+  composant rend l'émoji d'avant et le jeton ; la feuille cache l'un ou l'autre. Le compte et le
+  nom lisible (« gemmes ») ne changent pas.
+- **Typographie** : Cinzel (`--gl-font-heading`) seulement pour les titres de monde (titre du
+  chapitre, carte « Au camp », `.gl-titre-monde` pour les lots suivants) ; Caudex ailleurs, petits
+  titres en gras. Planchers : 15 px pour les petits textes et 16 px de corps au compte d'un élève,
+  17 px sur la tablette ; boutons de 48 px au moins. Les jetons `--text-*` de la plateforme ne se
+  redéclarent pas : la table pose `--gl-table-corps` et `--gl-table-petit` en `max()`.
+- **Barre d'un élève** (`GLTopBar`, `table`) : en une ligne — les onglets défilent plutôt que de
+  passer à la ligne ; le médaillon rond de la mascotte et le nom ouvrent « Mon profil » et
+  « Déconnexion » ; la bourse en jeton de verre. Le « ? » reste dans le dock. Le staff garde sa
+  barre (et la version, qu'il est seul à voir).
+
+## 6. Garde-fous de cette direction
+
+- **Le voile** n'est jamais dessiné comme une forme qui agit, une ombre qui avance seule, un
+  visage ni une couleur sombre. `GL_icone_voile` est un repère fixe, décoratif (`alt=""`,
+  `aria-hidden`), posé **à côté** du texte qui nomme le voile — la phase « Le voile avance » du
+  bandeau, l'état « Le voile avance. » de la carte du moment (à la place de l'émoji 🌫️), la ligne
+  « Votre mascotte est sous le voile. ». Elle ne remplace ni le texte ni la perte de couleur. Sans
+  image : le texte seul, sans émoji.
+- Jamais le visage de Sélène. Les cadres de peuple alternent filles et garçons ; rôles en formes
+  doubles, jamais de point médian.
+- **Bourses privées** : le jeton n'affiche un compte que sur l'écran de sa propre équipe et sur le
+  compte de l'élève ; jamais en projection, jamais au poste du prof, rien quand le serveur tait le
+  solde (`tests-ui/gl/gl-table-jeton.test.jsx`).
+- **Adresse** : « vous » sur la tablette d'équipe ; « tu » au compte d'un élève et sur la plaque
+  d'un rôle nommé.
+- Mouvement réduit respecté : le glissement du voile, le tracé du fil doré et son scintillement
+  au camp (lot ecrans-9) changent d'un coup.
+- Les composants de la table sont dans le registre élève de
+  `tests/content/gl-mots-du-voyage.test.js`.
+
+## 7. Tests
+
+| Test                                         | Ce qu'il garde                                                                                                                                                       |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tests-ui/gl/gl-table-interrupteur.test.jsx` | interrupteur coupé : aucune `.gl-table` ; allumé : la classe, en replis sans image ; jamais au poste du prof                                                         |
+| `tests-ui/gl/gl-table-contraste.test.jsx`    | contraste AA des jetons, couleurs identiques à la feuille                                                                                                            |
+| `tests-ui/gl/gl-table-tablette.test.jsx`     | plaque de rôle, pictogramme du voile décoratif                                                                                                                       |
+| `tests-ui/gl/gl-table-jeton.test.jsx`        | jeton et bourses privées                                                                                                                                             |
+| `tests-ui/gl/gl-table-typographie.test.jsx`  | contrôle **statique** de la feuille (jsdom ne calcule aucune mise en page) : aucune taille sous 15 px, planchers, boutons de 48 px, Cinzel aux seuls titres de monde |
+| `tests-ui/gl/GLTopBar.test.jsx`              | barre d'un élève : médaillon, nom, bourse, compte au clavier ; version au staff seul                                                                                 |
+| `tests-ui/gl/GLTenirEcranEquipe.test.jsx`    | `data-peuple` gnome, licorne, neutre                                                                                                                                 |
+
+## 8. Cinq onglets, dans l'ordre du parcours (lot ecrans-8)
+
+Un élève n'a plus que cinq onglets, et « Comprendre le jeu » dans le dock. `tab` vaut toujours
+l'identifiant d'un sous-onglet ; un regroupement se replie sur son premier sous-onglet visible.
+
+| #   | Onglet (identifiant)         | Sous-onglets (identifiant)                                                                                                                 |
+| --- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | **Mon sac** (`seuil`)        | —                                                                                                                                          |
+| 2   | **Le chemin** (`maps`)       | — (l'écran d'équipe pendant le tour, le plateau le reste du temps)                                                                         |
+| 3   | **Le carnet** (`carnet`)     | **Pages de la caravane** (`pages-caravane`, le carnet de la chasse) · **Mes pages** (`selene-carnet`) · **Le récit** (`history`)           |
+| 4   | **La nature** (`nature`)     | **Les biomes** (`ecosystemes`) · **Les espèces** (`biodiversite`) · **Les mots** (`glossary`)                                              |
+| 5   | **La caravane** (`caravane`) | **Le Marché** (`market`) · **Mon journal** (`my-journal`) · **Forum** (`forum`, seulement si le module est allumé et qu'il y a un message) |
+
+- **« Comprendre le jeu »** : le bouton du dock, à la place du « ? » (`GLHelpDock`, classe
+  `.gl-help-btn` gardée : c'est l'ancre de la dernière bulle des visites d'Olu). Il ouvre
+  `GLComprendrePanel` : l'aide de l'écran affiché quand elle existe, puis « Le monde », « Les
+  règles », « Le lexique du voyage », « Revoir l'intro », « Refaire la visite d'Olu ». Les trois
+  pages (`world`, `rules`, `lore-glossary`) s'affichent dans `GLComprendrePages`, hors de la
+  barre. Une entrée fermée est absente (module éteint, pas d'intro, écran sans visite, tour
+  ouvert sur l'écran d'équipe).
+- **Icônes** : `GL_icone_sac`, `GL_icone_chemin`, `GL_icone_carnet`, `GL_icone_nature`,
+  `GL_icone_caravane`, `GL_icone_comprendre` (28 px), montrées à un élève table allumée ; sans
+  image, le libellé seul, sans emoji. Le prof, une session invitée et la table éteinte gardent
+  les emoji.
+- **Téléphone** (640 px et moins) : Mon sac, Le chemin, Le carnet en bas ; « Plus » pour La nature
+  et La caravane.
+- **Prof** : Console MJ, les cinq onglets, puis les vues qu'il garde seul — Journal,
+  Statistiques, Tutoriels, Sortilèges —, puis Contenus, Gestion utilisateurs, Gestion mascottes,
+  Réglages plateforme. Il ne perd aucune vue.
+- **Sessions invitées** (Mode Découverte, vitrine des parents) : leur barre ne change pas ;
+  l'entrée « Le monde G&L » (`monde-gl`) montre les pages de « Comprendre le jeu ».
+- **Vues** : `GLCarnetView`, `GLCaravaneView`, `GLComprendrePanel` (panneau et pages) ont
+  remplacé `GLAdventureView`, `GLJoueursView` et `GLMondeView` ; barre de sous-onglets commune
+  `GLSousOnglets`.
+
+### Table de correspondance des anciens identifiants
+
+`resolveGlTabDestination` (`src/gl/utils/glAppShellHelpers.js`) dit où mène un identifiant, pour
+la session en cours ; la garde d'`AppGL` l'applique à l'onglet mémorisé (`localStorage`, clé
+`gl_active_tab`, lue et écrite sous `try/catch`), aux liens profonds et aux liens de piste
+(`importTargetNav`). Aucun identifiant ne mène à un écran vide ; un identifiant inconnu mène à
+l'accueil de la session.
+
+| Ancien identifiant                                                                                     | Élève                                                | Prof                        |
+| ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- | --------------------------- |
+| `adventure`                                                                                            | Le carnet (premier sous-onglet visible)              | idem                        |
+| `joueurs`                                                                                              | La caravane (premier sous-onglet visible)            | idem                        |
+| `monde-gl`, `world`                                                                                    | Comprendre le jeu › Le monde                         | idem                        |
+| `rules`, `lore-glossary`                                                                               | Comprendre le jeu › Les règles, Le lexique du voyage | idem                        |
+| `tutorials`                                                                                            | Comprendre le jeu › Les règles                       | son onglet « Tutoriels »    |
+| `spells`                                                                                               | Mon sac (les sortilèges du chapitre y sont)          | son onglet « Sortilèges »   |
+| `stats`                                                                                                | Mon sac, et « Ma bourse et mes progrès » s'ouvre     | son onglet « Statistiques » |
+| `journal`                                                                                              | Mon sac (« Ce qui change » s'en nourrit)             | son onglet « Journal »      |
+| `biotope`, `biocenose`                                                                                 | La nature › Les biomes, Les espèces                  | idem                        |
+| `history`, `selene-carnet`, `ecosystemes`, `biodiversite`, `glossary`, `market`, `forum`, `my-journal` | inchangés                                            | inchangés                   |
+
+Les parcours d'Olu par onglet (`glDiscoveryTour.js`) suivent : les bulles de regroupement de
+« L'aventure », « Le monde G&L » et « Les joueurs », devenues fausses, sont retirées ; « Le
+carnet » et « La caravane » n'en ont pas encore.
+
+## 9. « Mon sac », deux états, un seul écran (lot ecrans-8)
+
+`GLSeuilView` (les identifiants `seuil`, `gl-seuil*` ne se renomment pas). `AppGL` lui donne le
+tour de la partie de l'élève (`tour = { ouvert, question, gameId }`, lu dans
+`gameState.tenir.round.phase` — présente et différente de `clos`, partie en cours, quelle que
+soit la surface) et sa bourse (celle de la barre). Sans partie « Tenir à deux », c'est la veillée.
+
+|                 | Pendant le tour (`data-etat="ferme"`)                                                                                             | À la veillée (`data-etat="ouvert"`)                 |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Le sac          | fermé, posé sur la table de bois, dans la matière du peuple (`data-peuple`)                                                       | ouvert, son contenu étalé sur une toile près du feu |
+| Ce qu'il montre | le sort du grimoire du voyageur qui se lance d'ici, la bourse, « Rejoindre le chemin » ; **pendant une question, la Loupe seule** | tout, « Ce soir, tu peux… » en tête                 |
+| Règle           | un geste fermé est absent, pas grisé                                                                                              | jamais de bloc vide ni de phrase de manque          |
+
+- **Ordre du sac ouvert** : « Ce soir, tu peux… » ; Mon expédition (avec « Ce qui change » au
+  camp) ; le carnet de la caravane (les pages à lire et à tenir : la vue du carnet de la chasse,
+  montée telle quelle) ; les sortilèges du chapitre puis le grimoire du voyageur ; la Lettre ; le
+  Mentorat ; les marges du copiste ; les défis de la Trame puis le défi de case ; « Moi, en
+  voyage » ; les traversées et les badges ; la garde-robe ; le but de l'année.
+- **Question en cours** : un appareil de l'équipe tient la main pour répondre, fouiller ou tenir
+  une page (`tenir.equipe.main`, servi aux membres), ou une question de page est restée ouverte
+  sur l'appareil. Le rôle du jour n'est pas montré : aucune donnée servie ne le dit.
+- **Habillage** (`src/gl/styles/gl-seuil.css`, sous `.gl-table`) : sac fermé sur le bois — chêne
+  pour un Gnome, argent et liseré bleu nuit pour une Licorne —, titre sur une plaque de laiton ;
+  veillée sur une toile de lin (le parchemin mêlé de 22 % de cuir, à peu près `#d1c2ae`) sous une
+  lueur chaude (`#ffb45c` à 40 %, en haut) — **celle du feu, jamais la nuit du monde** ; blocs en
+  cartes de parchemin, boutons d'action en plaques de laiton, bourse en jeton de verre, titres
+  en Caudex gras. Deux états seulement. L'interrupteur coupe l'habillage, pas le nom ni les deux
+  états de contenu.
+- **Les marges du copiste** gardent leur écriture au crayon : gris graphite `#4a4a4a` sur papier
+  clair, italique à empattement, minuscules telles quelles, papier réglé et marge de gauche
+  tirée ; ni laiton ni Cinzel. Elles reçoivent l'état du tour (`tourOuvert`) : à la veillée
+  seulement.
+
+## 10. Surcouches : une à la fois (lot ecrans-8)
+
+`src/gl/utils/glOverlayQueue.js` (`glOverlayQueue`, `useGlOverlay`).
+
+1. **Une seule surcouche à la fois**, dans un ordre fixe : intro → visite d'Olu → péripétie →
+   question → retour → gain ou badge → notification. La suivante attend que la précédente se
+   ferme ; entre plusieurs qui attendent, l'ordre décide. **Le jeu passe toujours** : la
+   péripétie, la question et son retour (états de la carte du moment) prennent la place tout de
+   suite et ferment d'office une aide restée ouverte (intro revue, visite d'Olu — elle n'est pas
+   comptée comme vue) ; une annonce (gain, badge) cède et paraît ensuite. C'est la sortie de la
+   file : une surcouche qui ne se ferme pas ne bloque jamais une question.
+2. **Pendant un tour ouvert, sur un écran d'équipe** : ni visite guidée (aucune ne démarre, et
+   « Refaire la visite d'Olu » est absent), ni fenêtre du plateau (lot ecrans-4), ni toast de
+   gain — les gains s'additionnent et paraissent à « Tour terminé ». Seul le moment d'affichage
+   d'un gain change, jamais son calcul.
+3. **Une piste s'ouvre sur place**, en lecture seule ; « Revenir au jeu » rend le même écran
+   (lot ecrans-4).
+4. **Pendant une question, rien n'est consultable** (lot ecrans-2) ; le bouton « Comprendre le
+   jeu » s'efface aussi, et « Mon sac » se réduit à la Loupe.
+5. **Un geste fermé est absent, pas grisé**, y compris un sous-onglet vide : forum sans aucun
+   message (pour un élève ; le prof le garde, il y écrit le premier), « Mon journal » tant que
+   son module est éteint ; les tutoriels ne sont plus un sous-onglet d'élève.
+
+Branchés sur la file : `GLIntroOverlay` (intro), `GLTourContext` (visite), `GLPeripetieOverlay`
+(péripétie), `GLTenirEcranEquipe` (question, retour — deux lignes : ils tiennent la place, ils
+s'affichent toujours), `GLVoyageurGainToast` et `GLRewardsPanel` (gain ou badge). Les bandeaux
+du haut de l'application (narration, tour, sort refusé) et les fenêtres qu'un élève ouvre
+lui-même (profil, bourse, « Comprendre le jeu », notifications) ne sont pas des surcouches
+automatiques : ils ne passent pas par la file.
+
+## 11. Projection, vitrine des parents, connexion (lot ecrans-8)
+
+- **Projection** (`GLProjectionView`, qui reçoit `modules` pour l'interrupteur) : racine
+  `.gl-table`, **sans** `data-peuple` (la projection est à toute la caravane). Le bois sous tout
+  l'écran ; le bandeau en plaque de laiton ; le plateau dans un cadre de laiton fin (aucune image
+  de cadre prévue) ; la colonne, les faits du tour, l'erreur du jour d'Olu et la question en
+  cartes de parchemin ; les équipes en **fanions** à leur couleur (`--gl-team-color`), la mascotte
+  en médaillon, le nom et la case sur du parchemin. **Jamais une bourse.** Corps de 22 px au
+  moins. Le pictogramme `GL_icone_voile` se pose à côté des trois mentions qui nomment le voile :
+  « Le voile avance » (phase), « · le voile est à la case _n_ » (bandeau), « sous le voile »
+  (mention d'équipe) ; sans image, le texte seul. Adresse : « vous ».
+- **Connexion** (`GLAuthView`) et **vitrine des parents** (`GLParentsDemoView`) : fond bois
+  (`GL_table_bois` en `cover`, sinon son repli ; couleur unie sous 640 px) sous l'image d'accueil,
+  formulaire et contenu sur des cartes de parchemin. Avant le miroir, le vrai monde : **pas de
+  matière de peuple ici**. Le formulaire reste utilisable au clavier, contraste AA.
+- Interrupteur coupé : le rendu d'avant, sur les trois écrans.
+
+### Clés d'image du lot ecrans-8
+
+Aucune n'est versionnée : tout marche en replis (`docs/captures/gl-decisions/ecrans-8/`).
+
+| Clé (forme `GL_`)                                                                            | Emploi                                                            | Repli                                                             |
+| -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `GL_icone_sac`, `GL_icone_chemin`, `GL_icone_carnet`, `GL_icone_nature`, `GL_icone_caravane` | onglets d'un élève, 28 px                                         | le libellé seul, sans emoji                                       |
+| `GL_icone_comprendre`                                                                        | bouton « Comprendre le jeu » du dock, 28 px                       | le libellé seul, sans emoji                                       |
+| `GL_sac_gnome_ferme`, `GL_sac_licorne_ferme`                                                 | le sac fermé d'un élève, pendant le tour (facultatives)           | le bloc dans la matière du peuple (chêne ; argent et liseré bleu) |
+| `GL_sac_gnome_ouvert`, `GL_sac_licorne_ouvert`                                               | le sac ouvert, à la veillée (facultatives)                        | rien                                                              |
+| `GL_veillee_toile`                                                                           | matière de fond de la veillée (variable `--gl-veillee-toile-img`) | toile de lin unie et lueur chaude, en CSS                         |
+| `GL_gemme_verre`, `GL_table_bois`, `GL_icone_voile`                                          | déjà décrites au § 4 : bourse du sac, bois, pictogramme du voile  | § 4                                                               |
+
+`GL_icone_seuil` n'est plus employée (elle ne l'a jamais été par le code de la table).
+
+### Tests du lot ecrans-8
+
+| Test                                                                                              | Ce qu'il garde                                                                                         |
+| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `tests-ui/gl/glAppShellHelpers.test.js`, `tests-ui/gl/gl-table-navigation.test.jsx`               | cinq onglets, ordre, table de correspondance, téléphone, garde-fous des libellés                       |
+| `tests-ui/gl/GLTopBar.test.jsx`, `GLCarnetView`, `GLCaravaneView`, `GLComprendrePanel`            | barre sans emoji pour un élève, emoji du prof, sous-onglets, les cinq entrées de « Comprendre le jeu » |
+| `tests-ui/gl/GLSeuilView.test.jsx`, `tests-ui/gl/gl-table-sac.test.jsx`                           | les deux états du sac, la Loupe seule, jamais de bloc vide, contraste de la veillée, crayon du copiste |
+| `tests-ui/gl/glOverlayQueue.test.jsx`, `tests-ui/gl/gl-table-sous-onglets-vides.test.jsx`         | une surcouche à la fois, le jeu passe, gains retenus pendant le tour, sous-onglets vides absents       |
+| `tests-ui/gl/gl-table-projection.test.jsx`                                                        | fanions, jamais de bourse, pas de `data-peuple` en projection, à la connexion ni dans la vitrine       |
+| `e2e/gl-cinq-onglets.spec.js`, `e2e/gl-mon-sac.spec.js`, `e2e/gl-table-connexion-vitrine.spec.js` | la navigation réelle, le sac fermé qui tient sans défiler, les captures en replis                      |
+
+## 12. Le plateau : cases gravées, figurines, voile qui pâlit, fil doré (lot ecrans-9)
+
+Seulement en « Tenir » (`tenirLayers` non nul), interrupteur allumé. Le plateau
+(`GLGameBoard`) reçoit l'interrupteur par la prop `tableDeJeu`, posée par l'appelant : compte d'un
+élève (`AppGL`, la même valeur que la racine `.gl-table`), tablette d'équipe
+(`GLTeamSessionView`), projection (`GLProjectionView`). Jamais au poste du prof (bloc « Équipe
+active ») ni pour le staff. Le jeu classique, l'éditeur de chapitre et la vitrine ne la reçoivent
+pas : rien n'y change. Aucune règle, aucune route, aucune donnée, aucun réglage.
+
+**Ce que coupe l'interrupteur** : éteint, le plateau rend les emoji des cases et leur pastille de
+numéro, les pilules sous la mascotte (titre de l'équipe, « sous le voile », « voile à N cases »),
+la bande grise du voile (et son contour au tableau), aucun fil, et le compteur « Tour n°… » du
+plateau standard.
+
+### Les cases gravées
+
+En « Tenir », une case ne montre plus son emoji : elle porte le **symbole gravé** de sa sorte,
+lue comme les pastilles du tiroir (la tonalité `trame` ou `souffle` prime sur `event_type` ;
+`sorteDeCase` de `glTenirMoment.js`, qui rend `icone`, `mot` et `symbole`). Avec image, la pierre
+gravée entière (calcaire pâle, symbole en creux, fond transparent) se pose sur la pierre peinte,
+au diamètre de la case. Sans image, le glyphe SVG de `tenir/glSymbolesGraves.jsx` : 58 % du
+diamètre, `mix-blend-mode: multiply`, opacité 0,8, filtre « gravure » (`feOffset` 0,6 vers le
+bas, `feGaussianBlur` 0,4, trait `rgba(40,28,18,.78)`, reflet `rgba(255,248,230,.5)` vers le
+haut) ; la pierre peinte reste visible. Le numéro de case devient un chiffre d'encre (Caudex
+11 px) au bord de la pierre. Le nom et l'infobulle du repère gardent le mot de la case (ajouté au
+libellé quand celui-ci ne le porte pas : « Le gué (Question) »). La pastille « cases à venir »
+du tiroir suit la même table ; l'emoji (`icone`) reste au poste du prof.
+
+| Sorte                | Clé (forme `GL_`)      | Clé réelle          | Glyphe de repli                                   |
+| -------------------- | ---------------------- | ------------------- | ------------------------------------------------- |
+| `start`              | `GL_symbole_depart`    | `symbole_depart`    | une porte en arc                                  |
+| `question`, `quiz`   | `GL_symbole_question`  | `symbole_question`  | un point d'interrogation                          |
+| `event`              | `GL_symbole_peripetie` | `symbole_peripetie` | une étoile à huit branches fines                  |
+| `souffle`            | `GL_symbole_souffle`   | `symbole_souffle`   | une feuille dont la moitié s'efface en pointillés |
+| `trame`              | `GL_symbole_trame`     | `symbole_trame`     | trois fils qui se nouent                          |
+| `challenge`          | `GL_symbole_defi`      | `symbole_defi`      | deux mains qui se tiennent                        |
+| `shortcut`           | `GL_symbole_raccourci` | `symbole_raccourci` | une flèche courbe                                 |
+| `frontier`           | `GL_symbole_frontiere` | `symbole_frontiere` | un petit drapeau                                  |
+| `finish`             | `GL_symbole_camp`      | `symbole_camp`      | une tente                                         |
+| `story`, `narration` | `GL_symbole_recit`     | `symbole_recit`     | un livre ouvert                                   |
+| défaut               | `GL_symbole_etape`     | `symbole_etape`     | un point                                          |
+
+Le symbole du Souffle dit son effet (une feuille qui s'efface), jamais une chose qui agit.
+
+### Les figurines
+
+Sous le sprite, un **socle** de bois (`GL_socle`, sinon une ellipse
+`radial-gradient(#7a5535, #3f2a17)` à 70 % de la largeur du sprite, ombre douce) ; derrière, un
+**fanion** sur une hampe fine : tissu à la couleur de l'équipe, nom de l'équipe en Caudex gras
+11 px, 12 caractères au plus (coupé avec « … »), encre noire ou blanche, la plus contrastée (l'une
+des deux passe toujours l'AA). Le fanion remplace la pilule du titre ; il reste lisible quand la
+mascotte se retourne. Sous le voile, **le fanion pâlit** (`grayscale(.85) brightness(1.1)`) :
+aucun mot à l'écran. L'équipe dont c'est le tour : un liseré d'or sur son tissu. La figurine fait
+au moins 7 % de la largeur du plateau (tablette et projection), et marche case par case avec son
+socle (même élément). Le nom n'est plus écrit sur l'épingle : elle garde la sélection,
+`data-team-id` et, pour un lecteur d'écran, le nom, le titre de l'équipe et « sous le voile » ou
+« voile à N cases » (`.gl-visually-hidden`) ; le bouton de sélection de la mascotte les porte
+aussi.
+
+### Le tour sort du dessin
+
+Le numéro du tour et la phase se lisent dans le bandeau d'équipe (`gl-tenir-phase`) et dans le
+bandeau de projection (`gl-projection-tour`). En présentation standard d'une partie « Tenir » vue
+par un élève, le plateau ne montre plus « Tour n°… ». Le compteur du prof (« Nouveau tour ») reste,
+outil de la console.
+
+### Le voile pâlit la peinture
+
+Plus de bande grise : une seconde couche de l'image du plateau (la même, aucune image de plus),
+filtrée comme `grayscale(0.9) sepia(0.25) brightness(1.15) contrast(0.75)` (la chaîne composée en
+une matrice `feColorMatrix`, `matricePalir` de `GLVoileLayer.jsx`), est révélée par un masque SVG
+construit sur la polyligne des cases jusqu'à la position du voile : trait de 14 unités du repère
+0-100, bord fibreux (`feTurbulence` 0,9), flou (`feGaussianBlur` 2,5). Une page pâlie désature
+aussi sa zone (cercle de rayon 6 autour de son centre public). Au bord, quelques fils dorés
+effilochés : la Trame qui se défait. Quand le voile avance ou recule, la perte de couleur glisse
+en 1,6 s ; en mouvement réduit, elle change d'un coup. Jamais de forme, de visage, de teinte
+sombre ni d'ombre qui avance ; `GL_icone_voile` ne se pose pas sur le plateau (elle n'accompagne
+que des mots). `aria-label="le voile"` et `data-position` sont gardés. L'image est peinte deux
+fois : voir le rapport du lot pour le coût de rendu mesuré.
+
+### Le fil doré de la Trame
+
+Chaque page **tenue** tire un fil doré (`#c9a227`, 0,5 unité, halo
+`drop-shadow(0 0 1.2px #f4d77a)`) en courbe douce, du centre public de sa zone à la case la plus
+proche ; sa zone garde un halo doré très léger (0,18). Le fil se dessine en 1,2 s (direct en
+mouvement réduit) ; au camp, tous les fils scintillent une fois. Le même or pour toutes les
+équipes : un progrès collectif, jamais un classement. Aucun appel de plus (le carnet sert déjà le
+centre des pages tenues). Décor seulement (`aria-hidden`, `pointer-events: none`). Le lot
+ecrans-10 y branche les plumes (`filsDeLaTrame` donne les tracés).
+
+### Clés d'image du lot ecrans-9
+
+Les onze `GL_symbole_*` ci-dessus, `GL_socle` (socle rond de bois tourné, vu de trois quarts ;
+repli : l'ellipse) et `GL_icone_voile` (§ 4). Non employée : `GL_pierre_vierge`. Aucune n'est
+versionnée : tout marche en replis (`docs/captures/gl-decisions/ecrans-9/`).
+
+### Tests du lot ecrans-9
+
+| Test                                                                              | Ce qu'il garde                                                                                         |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `tests-ui/gl/glSymbolesGraves.test.jsx`                                           | un glyphe par sorte, le défaut, le filtre « gravure », la pierre gravée quand l'image existe           |
+| `tests-ui/gl/GLBoardMarkers.test.jsx`, `glTenirMoment`, `GLTenirTiroir`           | symbole en « Tenir », emoji ailleurs ; numéro toujours rendu ; `casesEnPastilles` gagne `symbole`      |
+| `tests-ui/gl/GLBoardMascot.test.jsx`                                              | socle et fanion, nom coupé à 12, contraste AA, fanion pâli sans mot, étiquette accessible              |
+| `tests-ui/gl/GLVoileLayer.test.jsx`                                               | couche pâlie et masque, page pâlie, glissement, mouvement réduit, aucune bande ; interrupteur coupé    |
+| `tests-ui/gl/GLTrameFils.test.jsx`                                                | un fil par page tenue, case la plus proche, aucun fil coloré par équipe, décor                         |
+| `tests-ui/gl/GLGameBoardPresentation.test.jsx`, `e2e/gl-tenir-projection.spec.js` | l'interrupteur de bout en bout, figurines et épingles, compteur absent pour un élève, voile au tableau |
+
+## 13. La fouille et l'oiseau (lot ecrans-10)
+
+Décisions 34, 35, 37, 38, 40 et 41 de l'addendum 4. Tout ce qui suit ne vaut qu'en « Tenir »,
+interrupteur allumé (`table = tenirLayers && tableDeJeu` dans `GLGameBoard`), et jamais à la
+console du prof. Interrupteur coupé : le disque, la silhouette et la carte du moment d'avant.
+Aucune règle ni route de jeu ne change.
+
+### Le rôle et l'invitation
+
+Fouille armée, la carte du moment montre la plaque « Éclaireuse ou Éclaireur, à toi » (le rôle
+que la carte sert déjà, suivi de « , à toi »), puis « Touchez le paysage là où l’indice vous
+mène. » (`TEXTES_DU_MOMENT.fouille`, « vous » : c'est l'écran de l'équipe), le compte des
+fouilles à côté (`.gl-tenir-moment__compte`). Sonde armée : plaque « Opératrice ou Opérateur, à
+toi » (à quatre, « Assistante ou Assistant, à toi » : le rôle servi), phrase du lot moteur-4. Une
+fois par armement, un reflet doré (`GLRefletDore`, `--gl-reflet`) traverse la peinture en 0,8 s ;
+rien en mouvement réduit.
+
+### La lanterne
+
+`GLLanterne` : fouille ou sonde armée, le paysage s'assombrit (`rgba(10,8,5,.28)`) sauf un halo
+chaud (`rgba(255,214,140,.18)`, rayon 9 % de la largeur du plateau, bord doux) qui suit le
+pointeur (`pointermove` sur le cadre) ; au toucher, il naît au contact. Le toucher qui fouille la
+pose une seconde là où il a touché. Calque `pointer-events: none` : le clic passe au plateau.
+Les teintes viennent du composant en propriétés personnalisées (cliquet des couleurs inchangé).
+
+### Les plumes
+
+Chaque empreinte (fouille ou sonde, `sonde` sur l'empreinte) est une plume (`GLPlume`, rendue par
+`GLChasseLayer` à la place du disque `gl-chasse-empreinte`) : pied au point touché, hauteur 3,2 %
+de la largeur du plateau, ruban noué au pied à la couleur de l'équipe (`--gl-team-color`).
+
+| Verdict        | Plume                                     | Clé d'image (forme `GL_` / réelle) | Repli dessiné                              |
+| -------------- | ----------------------------------------- | ---------------------------------- | ------------------------------------------ |
+| `froid`        | couchée à plat, gris ardoise, opacité 0,6 | `GL_plume_froid` / `plume_froid`   | rachis clair, barbes noires, tournée à 90° |
+| `tiede`        | plantée, penchée à 35°                    | `GL_plume_tiede` / `plume_tiede`   | tournée à 35°                              |
+| `chaud`        | plantée droite, pointe dorée              | `GL_plume_chaud` / `plume_chaud`   | droite, pointe dorée (`#c9a227`)           |
+| `zone`         | dorée entière, un éclat doré une fois     | `GL_plume_page` / `plume_page`     | toute dorée, éclat 0,9 s                   |
+| `deja_trouvee` | couchée, comme `froid`                    | `GL_plume_froid` / `plume_froid`   | comme `froid`                              |
+
+La plume peinte porte déjà sa posture (pas de rotation) ; la plume dessinée tourne autour de son
+pied. `<title>` garde le mot du verdict (« froid », « tiède », « chaud », « une page », « déjà
+trouvée »). Deux plumes à moins de 1,5 % s'écartent en éventail (± 12°, `eventailDesPlumes`). Les
+plumes restent tout le chapitre ; sous le voile (chemin recouvert, trait de 14 unités, ou zone
+d'une page pâlie : `plumeSousLeVoile`), elles pâlissent comme le fanion
+(`grayscale(.85) brightness(1.1)`). Quand une page tient, l'oiseau reprend les plumes à moins de
+6 % du centre de sa zone (fondu et montée, 1 s ; déjà tenue au chargement, elles n'y sont plus) :
+affichage seulement, rien n'est effacé en base ; le fil doré du lot ecrans-9 se dessine. Légende
+dans le tiroir « L'équipe », au-dessus du carnet : « Les plumes de l’oiseau : couchée, froid ;
+penchée, tiède ; droite, chaud ; dorée, une page dort ici. » (icône `GL_plume_chaud`, ou rien).
+
+### L'oiseau
+
+`GLKraaWitness` (`table`) : au verdict, il vole de son perchoir au point fouillé ou sondé en 0,9 s
+(transition existante), silhouette aux ailes battantes, son ombre glissant sur la peinture ; puis
+il se pose et joue 1,6 s l'état du verdict, puis reste perché. Au premier rendu il est déjà posé
+(une page rechargée ne rejoue rien). Toujours `aria-hidden`, sans texte, sans nom, sans bulle,
+sans cri ; Olu se fige pendant le vol et l'état (`freezeOlu`). Mouvement réduit : posé, sans vol
+ni état animé.
+
+**Le pack de l'oiseau témoin** (réglage `gameplay.oiseau_temoin_pack_id`, chaîne vide par défaut,
+libellé « Pack de l’oiseau témoin (identifiant du studio) » dans les réglages du prof, bloc du
+déplacement de la mascotte) : s'il désigne un pack publié, l'oiseau posé passe au sprite de ce
+pack (`GLMascotRenderer`, 4,2 % de la largeur du plateau) ; un état absent du pack retombe sur
+`idle` (le moteur de rendu le fait).
+
+| Verdict (`kraa.etat`) | État du pack |
+| --------------------- | ------------ |
+| `froid`               | `idle_side`  |
+| `tiede`               | `search`     |
+| `chaud`               | `happy_jump` |
+| `zone`                | `dig`        |
+| `page_trouvee`        | `treasure`   |
+| `page_tenue`          | `celebrate`  |
+| `deja_trouvee`        | `sleep`      |
+
+**Le choix et le rendu sont séparés.** Le réglage posé, le pack n'est plus proposé à une équipe :
+`getGlUnifiedMascotCatalog` (listes de choix, composition automatique) et
+`getGlUnifiedMascotById` (affectation à la main : `POST /api/gl/mascots/assign` répond 404) ne le
+voient plus. Le rendu le trouve par `getGlMascotCatalogParts().temoin` : `GET /api/gl/mascots`
+le sert à part (`temoin`), et `GET /api/gl/mascots/temoin` le sert seul à une tablette d'équipe
+et à la projection, qui ne lisent pas le catalogue de choix (`GLMascotCatalogProvider`,
+`temoinToken`). Le contexte expose `temoin` et `temoinCatalogEntries`, jamais mêlés à `mascots`.
+Réglage vide : rien n'est exclu, l'oiseau garde sa silhouette.
+
+### La page arrachée
+
+`GLPageArrachee` : au verdict `page_trouvee` (nouvel instant de l'oiseau, page passée à
+« trouvée » ou « réparée »), une feuille de parchemin (6 % de la largeur, bord déchiré par masque
+SVG) sort du centre de la zone, vole en arc (échelle 0,2 → 1, rotation −8° → 6°, 1,6 s) jusqu'au
+carnet : sur la tablette, le bouton du tiroir « L'équipe » (il contient le carnet ; aucun bouton
+du carnet n'existe dans le bandeau), au tableau la colonne du carnet ; les deux portent
+`data-gl-cible-page`. Jouée une fois par page, sur la tablette de l'équipe qui trouve et au
+tableau, jamais sur celle d'une autre équipe. Elle prend son tour dans la file des surcouches
+(rang `gain`) : jamais au-dessus d'une question ou d'un retour ; une question qui arrive en plein
+vol passe devant, la feuille repart ensuite (la projection tient la place de sa question,
+`useGlOverlay('question', …)`). Mouvement réduit : elle paraît à l'arrivée et s'estompe.
+
+### La loupe de précision
+
+Ajoutée sans décision d'Oliv. En mode fouille, sur écran tactile : un doigt posé 450 ms grossit
+le paysage × 2 sous lui (`useGlLoupeDePrecision`, transformation CSS locale du calque de l'image :
+`.gl-board--table.is-loupe`) ; relâcher fouille une seule fois au point sous le doigt (le clic que
+le navigateur envoie ensuite est avalé) ; glisser hors du plateau ou poser un second doigt annule.
+Un toucher bref fouille comme avant. Un doigt qui bouge avant 450 ms fait un pan, comme avant ;
+pendant la loupe, les mouvements du doigt visent et ne déplacent plus le plateau. Aucun texte.
+
+### Ce que voit la projection
+
+La projection reçoit le même carnet : l'oiseau qui vole et se pose, les plumes, la page qui
+s'arrache. Jamais la lanterne, ni le reflet, ni la loupe : le plateau ne les monte pas en
+présentation `projection`, et la projection ne reçoit jamais `fouilleMode`.
+
+### Tests du lot ecrans-10
+
+| Test                                                                       | Ce qu'il garde                                                                                      |
+| -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `GLTenirMoment`, `glTenirMoment`, `GLTenirEcranEquipe`, chaînes interdites | plaque et phrase en fouille, plaque en sonde, compte des fouilles, interrupteur coupé               |
+| `tests-ui/gl/GLLanterne.test.jsx`                                          | montée en fouille, sans toucher, halo qui suit, posée une seconde ; reflet une fois, rien en réduit |
+| `tests-ui/gl/GLPlume.test.jsx`                                             | une posture par verdict, ruban, titre, éventail, image ou repli, pâlie, envol                       |
+| `tests-ui/gl/GLChasseLayer.test.jsx`                                       | plus de disque, sonde en plume, reprise autour d'une page tenue, oiseau (pack, silhouette, réduit)  |
+| `tests-ui/gl/GLPageArrachee.test.jsx`                                      | une fois par page, pas chez une autre équipe, mouvement réduit, jamais au-dessus d'une question     |
+| `tests-ui/gl/GLGameBoard.test.jsx`                                         | reflet, lanterne, loupe (appui long, toucher bref, glisser dehors), projection                      |
+| `tests/gl-mascot-catalog.test.js`, `tests/gl-mascots.test.js`              | pack du témoin hors du choix et de l'affectation, servi à part (élève, staff, projection)           |
+
+## 14. Les moments forts, Olu en portrait, la couleur du monde, les sons (lot ecrans-11)
+
+Le lot `ecrans-11` anime le tour au tableau (décision 34), donne un visage à Olu, la couleur du
+monde aux écrans de la table, une scène à la péripétie et des sons au tour. Tout se coupe avec
+l'interrupteur de la table (§ 2), sauf les sons, qui suivent le réglage « Sons du jeu ».
+
+### Le monde en cours
+
+Une seule source : `src/gl/utils/glMondeDeLaTable.js` (`mondeEnCours`). C'est le monde qui choisit
+déjà la musique (lot ecrans-5) : le sous-biome de la case la plus avancée jamais atteinte par une
+équipe (`resolvePlateauMusicBiomeSlug`), le biome du chapitre sinon. Il ne recule jamais. La saison
+de la toundra se lit dans le sous-biome (`toundra_ete`, `toundra_hiver`), jamais dans un numéro de
+chapitre.
+
+Scènes du monde (camp et péripétie), clé de médiathèque par biome :
+
+| Biome                      | Clé de la scène                                    |
+| -------------------------- | -------------------------------------------------- |
+| `jungle_afc`               | `joie_jungle_lianes-chimpanzes`                    |
+| `savane`                   | `joie_savane_balade-matriarche-suricates`          |
+| `sahara`                   | `joie_sahara_oasis-baignade-glissade`              |
+| `foret_mediterraneenne`    | `recit_02-chap2_reconnaissance-pays-mediterraneen` |
+| `foret_caducifoliee`       | aucune (l'image prévue est réservée) : parchemin   |
+| `landes`                   | `recit_03-chap3_landes-nommer-ensemble`            |
+| `taiga`                    | `recit_04-chap4_taiga-marche-neige`                |
+| `toundra`, `toundra_ete`   | `recit_05-chap5_toundra-ete-ouverture`             |
+| `toundra`, `toundra_hiver` | `recit_05-chap5_toundra-hiver-aurores`             |
+
+Une clé qui ne résout pas d'image, ou un biome hors de la table (`mangrove`, `prairie_steppe`,
+`desert_froid`, case `transition`) : fond de parchemin.
+
+### Les quatre moments forts
+
+`src/gl/components/tenir/GLMomentFort.jsx`, monté par la projection seule (jamais la tablette
+d'équipe). Trois secondes au plus ; un seul à la fois, par la file des surcouches (rang `moment`,
+entre le retour d'une question et les gains, § 10) ; jamais au-dessus d'une question (un moment né
+pendant une question est oublié ; une question qui s'ouvre ferme le moment en cours) ; un moment
+qui n'a pas pu se montrer en dix secondes est oublié ; mouvement réduit : un bandeau immobile de
+2 s ; interrupteur coupé : rien. Décoratif (`aria-hidden`) : tout ce qu'il montre se lit déjà dans
+le bandeau et le carnet. Aucune bourse.
+
+| Moment          | D'où il se déduit (entre deux lectures de la projection)  | Scène                                                                                                                                                       |
+| --------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Le tour s'ouvre | `round.number` augmente, tour non clos                    | un parchemin se déroule : « Tour {n} » en Cinzel, puis s'enroule                                                                                            |
+| Le voile avance | `voilePosition` augmente                                  | le nom de la phase sur un ruban, `GL_icone_voile` en repère fixe ; le voile reste la perte de couleur du plateau                                            |
+| Une page tient  | une page du carnet passe à `tenue`                        | la vignette de la page du gris à la couleur, de gauche à droite (sans elle, son titre sur parchemin) ; un fil doré (Licornes) et un brun (Gnomes) se nouent |
+| Le camp         | une équipe de plus arrive au camp (`tour.teams[].auCamp`) | la scène du monde en fond (parchemin sans elle), les figurines des équipes autour d'un feu                                                                  |
+
+Il n'existe pas de carte « Au camp » : la scène du camp est posée dans le moment fort, par-dessus
+la projection, chaque fois qu'une équipe de plus arrive au camp (ses figurines, et celles des
+équipes déjà là, autour du feu). La fin de la partie ne peut pas le dire : la projection se ferme
+quand la partie finit (« Cette projection est fermée »), constaté en e2e. Les deux couleurs de peuple des fils ne
+vivent que dans cette scène ; le fil du plateau reste doré pour tous (§ 12).
+
+### Olu en portrait
+
+`GLOluBulle` avec `table` (la carte du moment le lui passe quand la table est allumée) : Olu parle
+depuis un médaillon peint (`GL_olu_portrait`, 72 px sur la tablette, 112 px en projection ; repli :
+son portrait actuel, `MascotSpeaker`, dans un cercle de laiton) posé dans le coin haut gauche ; sa
+ligne devient une note épinglée sur parchemin (punaise de laiton, − 1,5°, posée en 0,35 s ; rien
+d'animé en mouvement réduit). Le texte et les règles d'Olu ne changent pas ; `gl-olu-bulle` et
+`data-moment` restent sur la note. Olu figé : rien. La console du prof ne passe pas `table` : le
+paragraphe d'avant. La projection ne monte pas `GLOluBulle` (l'erreur du jour d'Olu y a son bloc,
+lot ecrans-2) ; la taille de 112 px est prête pour le jour où elle le montera.
+
+Les images clés des moments forts et de la note vivent dans `src/gl/styles/gl-table-anim.css`
+(chaque règle de `gl-table.css` doit être sous `.gl-table`), importée par les deux composants.
+
+### La couleur du monde, et la nuit polaire
+
+La racine de la tablette d'équipe, de l'écran d'équipe du compte d'un élève et de la projection
+porte `data-biome` (et `data-sous-biome`) du monde en cours, et la variable `--gl-biome-ambient`
+(`racineDuMonde`, `styleDuMonde`). La feuille lit la teinte sur les accents : filet du bandeau,
+bords des cartes et des lignes, halo de la carte du moment et du plateau de la projection ;
+jamais le bois. Les valeurs vivent dans `glMondeDeLaTable.js` (seule source, test de contraste),
+pas dans la feuille : le cliquet des couleurs (`tests/color-tokens-guard.test.js`) refuse un
+nouveau littéral en CSS.
+
+| Biome                   | Teinte    | Contraste sur parchemin `#f2e8d5` |
+| ----------------------- | --------- | --------------------------------- |
+| `jungle_afc`            | `#1e5a3c` | 6,69:1                            |
+| `savane`                | `#8a5a12` | 4,86:1                            |
+| `sahara`                | `#7d5a2a` | 5,13:1                            |
+| `foret_mediterraneenne` | `#56662a` | 5,19:1                            |
+| `foret_caducifoliee`    | `#8e3b17` | 6,20:1                            |
+| `landes`                | `#743a6c` | 6,74:1                            |
+| `taiga`                 | `#1e5f5f` | 6,05:1                            |
+| `toundra` (été polaire) | `#6b5e14` | 5,34:1                            |
+
+Un biome sans teinte (`mangrove`, `prairie_steppe`, `desert_froid`, case `transition`) : aucune
+teinte, les accents gardent leur couleur de base.
+
+**Nuit polaire** : quand le monde en cours est le sous-biome `toundra_hiver` (jamais un numéro de
+chapitre ; il est au plateau 4), la racine porte `data-nuit="true"` : le parchemin devient le bleu
+nuit `#0f1d2e`, l'encre `#eef2f6` (15,1:1), l'encre douce `#b8c6d4` (9,8:1), le filet `#6f88a3`,
+l'accent `#8fd4c4` (10:1) ; le plateau s'assombrit de 15 % (`brightness(0.85)` sur le dessin). Le
+bois et le laiton ne changent pas. Le voile reste une perte de couleur : il désature la peinture,
+ce qu'un assombrissement de 15 % ne cache pas. « Mon sac » à la veillée garde sa lueur de feu (il
+ne porte ni `data-biome` ni `data-nuit`). Le poste du prof et la table éteinte : rien. Un bouton
+secondaire posé sur la nuit (carte du moment, tiroir, péripétie, projection) prend l'encre
+claire.
+
+### La péripétie illustrée
+
+`GLPeripetieOverlay` avec `table` (et `monde`, passés par la carte du moment) : le panneau prend en
+fond la scène du monde en cours (table ci-dessus), assombrie à 35 % (`--gl-ombre`) ; le titre, le
+texte du catalogue, le compte à rebours de 30 s et « On passe » sont sur une carte de parchemin
+(encre `#2a2018` sur `#f2e8d5`, AA ; en nuit polaire, `#eef2f6` sur `#0f1d2e`). « Le biome » est
+le monde en cours (case la plus avancée jamais atteinte), pas la case de la péripétie. Clé absente,
+biome hors table ou forêt caducifoliée : fond de parchemin. Sans `table` : l'affichage d'avant.
+Le texte d'une péripétie n'est jamais réécrit ici.
+
+### Les sons du tour
+
+Même moteur de synthèse que les sons du voyageur (`src/gl/utils/glVoyageurSounds.js`, Web Audio,
+aucun fichier, aucune licence) ; le rattachement aux évènements dans `src/gl/utils/glTourSons.js`,
+joué par `useGlTourSons` (projection, tablette d'équipe). **Les Gnomes sonnent bois** (claquement
+sec, 820 Hz et un partiel à 1 960 Hz, 70 ms), **les Licornes sonnent verre** (do7 et un partiel
+inharmonique × 2,76, 320 ms). L'oiseau n'a que du bruit blanc passé dans un filtre passe-bande :
+jamais une note, jamais une voix, jamais un cri.
+
+| Moment            | Son                                                                | Né de                                                   | Projection | Tablette  |
+| ----------------- | ------------------------------------------------------------------ | ------------------------------------------------------- | ---------- | --------- |
+| Dés révélés       | trois claquements de bois (Gnomes) ou trois tintements de verre    | évènement `dice_roll` (peuple de son équipe)            | oui        | la sienne |
+| Bonne réponse     | tierce majeure résolue (do5 → mi5), 0,4 s                          | `qcm_answer` avec `payload.correct === true`            | oui        | oui       |
+| « Pas encore »    | deux notes douces qui montent d'une quarte (sol4 → do5) et restent | `pas_encore`                                            | oui        | oui       |
+| L'oiseau se pose  | trois souffles de bruit filtré (900 Hz)                            | `carnet.kraa.at` change (l'équipe : dernière `fouille`) | oui        | la sienne |
+| Page trouvée      | la note suivante du motif du plateau                               | `page_trouvee` (rang : pages déjà trouvées du carnet)   | oui        | oui       |
+| Page tenue        | bois et verre ensemble                                             | `page_tenue`                                            | oui        | oui       |
+| Le voile avance   | **aucun son** : la musique pâlit ; sans musique, silence           | `voile_avance`                                          | oui        | non       |
+| Palier de Lumière | le motif du plateau en entier, vite (70 ms par note)               | `lumiere_palier`                                        | oui        | non       |
+| Chapardeur        | quatre battements d'ailes plus vifs (bruit filtré, 1 100 Hz)       | `chapardeur` (l'équipe : `teamId` ou membre chapardé)   | oui        | la sienne |
+| Camp              | les notes trouvées du plateau, lentement (350 ms), sans trou       | `arrivee_camp` de la première équipe (`premiere`)       | oui        | non       |
+
+Motifs pentatoniques de 8 notes, un par plateau (un chapitre par plateau) : plateau 1 `do5 ré5
+mi5 sol5 mi5 la5 sol5 do6` ; plateau 2 `ré5 mi5 fa#5 la5 si5 la5 ré6 mi6` ; plateau 3 `sol4 la4 si4
+ré5 mi5 ré5 sol5 la5` ; plateau 4 `la4 do5 ré5 mi5 sol5 mi5 la5 do6`. La neuvième page reprend le
+motif au début, une octave au-dessus, et y reste.
+
+- **Volumes** : 0,22 en projection, 0,10 sur la tablette d'équipe ; rien sur le compte d'un élève ni
+  au poste du prof (`playTourSound` sans surface ne joue rien). « La sienne » : la tablette ne joue
+  ce son que pour un évènement de sa propre équipe. Quatre sons au plus par lecture, espacés de
+  450 ms. La première lecture ne sonne jamais.
+- **Au tableau**, rien ne sonne avant « Activer le son » sur ce poste (le geste crée aussi le
+  contexte audio). Sur la tablette, le premier toucher débloque le contexte audio.
+- **La musique pâlit** (`useGLPlateauMusic`, prop `palir` de `MusicPlayer`) : passe-bas de 8 000 à
+  600 Hz en 0,4 s et volume × 0,5, tenus 3 s, puis retour en 2 s. Les deux lecteurs sont branchés
+  une fois sur un `BiquadFilter` (`MediaElementSource`), seulement si le contexte audio tourne et
+  que la piste vient de la même origine (`/uploads/…`) — sinon le volume pâlit seul. Sans piste
+  qui joue : rien.
+- **Réglage** : `modules.voyageur_sounds_enabled`, libellé « Sons du jeu » ; il coupe aussi les sons
+  du tour. Le bouton de chaque élève (dans « Mon sac ») coupe ceux de son appareil.

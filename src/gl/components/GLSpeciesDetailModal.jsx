@@ -16,6 +16,7 @@ import { GLButton } from './ui/GLButton.jsx';
 import { GLLearningAcknowledgeButton } from './GLLearningAcknowledgeButton.jsx';
 import { GLJournalImportButton } from './GLJournalImportButton.jsx';
 import { GLFeuilletDiscoveryPopover } from './GLFeuilletDiscoveryPopover.jsx';
+import { GLTracePassage } from './GLTracePassage.jsx';
 import { apiGL } from '../services/apiGL.js';
 
 function SpeciesFieldValue({
@@ -302,6 +303,9 @@ export function GLSpeciesDetailModal({
                 isDone={isLearned}
                 onAcknowledged={handleAcknowledged}
               />
+            ) : null}
+            {speciesCode && learningProgress && !lectureSeule ? (
+              <GLTracePassage type="species" reference={speciesCode} />
             ) : null}
             {speciesCode && !lectureSeule ? (
               <GLJournalImportButton

@@ -18,6 +18,7 @@ export const GL_MODULE_DEFAULTS = {
   voyageurEnabled: true,
   voyageurSoundsEnabled: true,
   rewardsEnabled: true,
+  tableDeJeuEnabled: true,
 };
 
 export function normalizeGlModules(raw) {

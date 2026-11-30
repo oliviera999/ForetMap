@@ -144,7 +144,7 @@ export function GLSpellCatalog({ chapterSpells = [], onOpenSpell }) {
   if (spellCodes.length === 0) {
     return (
       <p className="gl-hint">
-        Aucun sort n’est lié à ce chapitre. Un MJ peut en choisir dans{' '}
+        Aucun sort n’est lié à ce chapitre. Le prof peut en choisir dans{' '}
         <strong>Contenus → Chapitres → Sorts du chapitre</strong>.
       </p>
     );

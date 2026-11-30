@@ -16,6 +16,8 @@ import {
   momentDeLEquipe,
   porteeParLeVent,
   retourDuMoment,
+  sorteDeCase,
+  SYMBOLES_DE_CASE,
   tourEstJoue,
 } from '../../src/gl/utils/glTenirMoment.js';
 import { maintenantVousPouvez } from '../../src/shared/glSortMomentsCore.js';
@@ -238,6 +240,13 @@ describe('momentDeLEquipe — état « geste »', () => {
     expect(moment.puces).toEqual([]);
   });
 
+  test('table de jeu : la phrase d’invitation de la fouille (« vous », l’écran de l’équipe)', () => {
+    expect(TEXTES_DU_MOMENT.fouille).toBe('Touchez le paysage là où l’indice vous mène.');
+    expect(findForbiddenString(TEXTES_DU_MOMENT.fouille)).toBeNull();
+    // La phrase de la sonde reste celle du lot moteur-4.
+    expect(TEXTES_DU_MOMENT.sonde).toBe('Sondez le paysage : touchez un dessin.');
+  });
+
   test('le mode fouille ne rouvre pas un geste fermé', () => {
     const moment = momentDeLEquipe({
       maintenant: maintenantVousPouvez({ perms: { lancer: true }, phase: 'jeu' }),
@@ -307,7 +316,7 @@ describe('momentDeLEquipe — état « geste »', () => {
 });
 
 describe('momentDeLEquipe — la sonde', () => {
-  test('après la bonne réponse : « Sondez le plateau : touchez un dessin. », plateau en mode fouille', () => {
+  test('après la bonne réponse : « Sondez le paysage : touchez un dessin. », plateau en mode fouille', () => {
     const moment = momentDeLEquipe({
       maintenant: gestesApresLaBonneReponse(),
       fouillesRestantes: 2,
@@ -316,7 +325,7 @@ describe('momentDeLEquipe — la sonde', () => {
     expect(moment).toMatchObject({
       etat: 'sonde',
       geste: 'sonder',
-      texte: 'Sondez le plateau : touchez un dessin.',
+      texte: 'Sondez le paysage : touchez un dessin.',
       fouille: true,
       sonde: true,
       libelle: null,
@@ -640,7 +649,7 @@ describe('momentDeLEquipe — quand il n’y a rien à toucher', () => {
     // Hybride : l'équipe a lancé, la fenêtre de fouille du prof n'est pas encore ouverte.
     expect(momentDeLEquipe({ phase: 'jeu', tourJoue: false })).toMatchObject({
       etat: 'joue',
-      texte: 'Pour l’instant, regardez le plateau.',
+      texte: 'Pour l’instant, regardez le chemin.',
     });
     expect(tourEstJoue()).toBe(false);
     expect(tourEstJoue({ aLance: true })).toBe(true);
@@ -876,6 +885,38 @@ describe('casesEnPastilles', () => {
     expect(pastilles[2].libelle.endsWith('…')).toBe(true);
     expect(pastilles[2].complet).toBe('La très longue clairière des fougères arborescentes');
     expect(pastilles[3]).toMatchObject({ numero: 8, libelle: 'Étape' });
+  });
+
+  test('le symbole gravé s’ajoute à l’emoji, qui reste pour la console (lot ecrans-9)', () => {
+    const pastilles = casesEnPastilles([
+      { index: 0, eventType: 'start' },
+      { index: 1, eventType: 'question' },
+      { index: 2, eventType: 'event', tonalite: 'souffle' },
+      { index: 3, eventType: 'narration' },
+      { index: 4, eventType: 'inconnu' },
+    ]);
+    expect(pastilles.map((p) => [p.icone, p.symbole])).toEqual([
+      ['🏁', 'GL_symbole_depart'],
+      ['❓', 'GL_symbole_question'],
+      ['🌫️', 'GL_symbole_souffle'],
+      ['📖', 'GL_symbole_recit'],
+      ['📍', 'GL_symbole_etape'],
+    ]);
+  });
+
+  test('sorteDeCase : la tonalité prime, onze symboles, l’étape par défaut', () => {
+    expect(sorteDeCase({ tonalite: 'trame', eventType: 'question' })).toEqual({
+      icone: '🧵',
+      mot: 'Trame',
+      symbole: 'GL_symbole_trame',
+    });
+    expect(sorteDeCase({ eventType: 'finish' }).symbole).toBe('GL_symbole_camp');
+    // `quiz` est une case Question (les plateaux réels en portent).
+    expect(sorteDeCase({ eventType: 'quiz' }).symbole).toBe('GL_symbole_question');
+    expect(sorteDeCase({ eventType: 'story' }).symbole).toBe('GL_symbole_recit');
+    expect(sorteDeCase().symbole).toBe('GL_symbole_etape');
+    expect(SYMBOLES_DE_CASE).toHaveLength(11);
+    expect(SYMBOLES_DE_CASE.every((s) => /^GL_symbole_[a-z]+$/.test(s))).toBe(true);
   });
 
   test('rien à venir', () => {

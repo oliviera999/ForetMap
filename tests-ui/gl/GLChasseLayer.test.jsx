@@ -1,8 +1,88 @@
-import { describe, test, expect, afterEach } from 'vitest';
+import { describe, test, expect, afterEach, vi } from 'vitest';
 import { render, screen, act } from '@testing-library/react';
-import { GLChasseLayer } from '../../src/gl/components/tenir/GLChasseLayer.jsx';
+import { GLChasseLayer, plumeSousLeVoile } from '../../src/gl/components/tenir/GLChasseLayer.jsx';
+import {
+  GLKraaWitness,
+  KRAA_ETATS_DU_PACK,
+  KRAA_VOL_MS,
+} from '../../src/gl/components/tenir/GLKraaWitness.jsx';
+
+const { apiGlMock } = vi.hoisted(() => ({ apiGlMock: vi.fn() }));
+vi.mock('../../src/gl/services/apiGL.js', () => ({ apiGL: (...args) => apiGlMock(...args) }));
+
+// Le sprite du pack : un repère, sans charger le moteur de rendu des mascottes.
+vi.mock('../../src/gl/components/GLMascotRenderer.jsx', () => ({
+  GLMascotRenderer: ({ mascotId, mascotState }) => (
+    <span data-testid="kraa-sprite" data-mascot={mascotId} data-state={mascotState} />
+  ),
+}));
 import { GLVoileLayer } from '../../src/gl/components/tenir/GLVoileLayer.jsx';
 import { isOluFrozen, resetOluFreeze } from '../../src/gl/utils/glOluFreeze.js';
+import {
+  GLMascotCatalogProvider,
+  useGLMascotCatalog,
+} from '../../src/gl/context/GLMascotCatalogContext.jsx';
+
+function SondeDuCatalogue() {
+  const { mascots, temoin, temoinCatalogEntries } = useGLMascotCatalog();
+  return (
+    <span
+      data-testid="sonde-catalogue"
+      data-choix={mascots.map((m) => m.id).join(',')}
+      data-temoin={temoin?.id || ''}
+      data-entrees={temoinCatalogEntries.length}
+    />
+  );
+}
+
+describe('GLMascotCatalogProvider — le choix et le rendu du pack témoin (lot ecrans-10)', () => {
+  const temoin = {
+    id: 'srv-oiseau',
+    label: 'Pack témoin',
+    renderer: 'sprite_cut',
+    spriteCut: { stateFrames: { idle: { srcs: ['/a.png'] } } },
+  };
+
+  test('compte : le catalogue de choix (sans le témoin) et le témoin à part', async () => {
+    apiGlMock.mockReset();
+    apiGlMock.mockResolvedValue({ mascots: [{ id: 'srv-gnome' }], assignments: [], temoin });
+    render(
+      <GLMascotCatalogProvider token="jeton">
+        <SondeDuCatalogue />
+      </GLMascotCatalogProvider>,
+    );
+    const sonde = await screen.findByTestId('sonde-catalogue');
+    await vi.waitFor(() => expect(sonde).toHaveAttribute('data-temoin', 'srv-oiseau'));
+    expect(apiGlMock).toHaveBeenCalledWith('/api/gl/mascots');
+    expect(sonde).toHaveAttribute('data-choix', 'srv-gnome');
+    expect(sonde).toHaveAttribute('data-entrees', '1');
+  });
+
+  test('tablette d’équipe ou projection : pas de catalogue de choix, seulement le témoin', async () => {
+    apiGlMock.mockReset();
+    apiGlMock.mockResolvedValue({ temoin });
+    render(
+      <GLMascotCatalogProvider token={null} temoinToken="jeton-equipe">
+        <SondeDuCatalogue />
+      </GLMascotCatalogProvider>,
+    );
+    const sonde = await screen.findByTestId('sonde-catalogue');
+    await vi.waitFor(() => expect(sonde).toHaveAttribute('data-temoin', 'srv-oiseau'));
+    expect(apiGlMock).toHaveBeenCalledWith('/api/gl/mascots/temoin');
+    expect(apiGlMock).not.toHaveBeenCalledWith('/api/gl/mascots');
+    expect(sonde).toHaveAttribute('data-choix', '');
+  });
+
+  test('sans jeton ni témoin : rien n’est lu', () => {
+    apiGlMock.mockReset();
+    render(
+      <GLMascotCatalogProvider token={null}>
+        <SondeDuCatalogue />
+      </GLMascotCatalogProvider>,
+    );
+    expect(apiGlMock).not.toHaveBeenCalled();
+  });
+});
 
 const FORBIDDEN =
   /monstre|ennemi|attaque|poursui|corbeau|Krâ|Kraa|Grise|\bfaux\b|raté|perdu|classement/;
@@ -47,7 +127,187 @@ describe('GLChasseLayer', () => {
   });
 });
 
-describe('GLVoileLayer', () => {
+describe('GLChasseLayer — table de jeu : les plumes de l’oiseau (lot ecrans-10)', () => {
+  const carnet = (extra = {}) => ({
+    pages: [],
+    empreintes: [
+      { id: 1, teamId: 7, x: 0.1, y: 0.2, verdict: 'chaud', sonde: false },
+      { id: 2, teamId: 8, x: 0.9, y: 0.9, verdict: 'froid', sonde: false },
+      { id: 3, teamId: 7, x: 0.5, y: 0.5, verdict: 'tiede', sonde: true },
+    ],
+    kraa: { x: 0.5, y: 0.5, etat: 'tiede', at: '2026-11-30T10:00:00Z' },
+    ...extra,
+  });
+  const teams = [
+    { id: 7, color: '#3366cc' },
+    { id: 8, color: '#cc3366' },
+  ];
+
+  test('plus de disque pour une fouille : une plume par empreinte, sonde comprise', () => {
+    const { container } = render(<GLChasseLayer carnet={carnet()} teams={teams} table />);
+    expect(container.querySelectorAll('.gl-chasse-empreinte')).toHaveLength(0);
+    const plumes = screen.getAllByTestId('gl-plume');
+    expect(plumes.map((p) => p.getAttribute('data-verdict'))).toEqual(['chaud', 'froid', 'tiede']);
+    const sonde = plumes[2];
+    expect(sonde).toHaveAttribute('data-sonde', 'true');
+    expect(sonde).toHaveAttribute('data-posture', 'penchee');
+    expect(sonde.style.getPropertyValue('--gl-team-color')).toBe('#3366cc');
+    expect(screen.getByTestId('gl-plumes')).toHaveAttribute('aria-hidden', 'true');
+    // L'oiseau reste muet : ni texte, ni nom.
+    const kraa = screen.getByTestId('gl-kraa');
+    expect(kraa).toHaveAttribute('aria-hidden', 'true');
+    expect(kraa.textContent).toBe('');
+    expect(container.textContent).not.toMatch(FORBIDDEN);
+  });
+
+  test('page tenue : l’oiseau reprend les plumes à moins de 6 % du centre de sa zone', () => {
+    const avecPage = carnet({
+      pages: [{ zoneKey: 'z1', etat: 'tenue', contour: { x: 0.12, y: 0.22 } }],
+    });
+    render(<GLChasseLayer carnet={avecPage} teams={teams} table />);
+    const verdicts = screen.getAllByTestId('gl-plume').map((p) => p.getAttribute('data-verdict'));
+    // La plume « chaud » (à 2,8 % du centre) n'est plus rendue ; les autres restent.
+    expect(verdicts).toEqual(['froid', 'tiede']);
+    // Rien n'est effacé du carnet : affichage seulement.
+    expect(avecPage.empreintes).toHaveLength(3);
+  });
+
+  test('page qui tient sous nos yeux : la plume proche s’envole une seconde, puis disparaît', () => {
+    vi.useFakeTimers();
+    try {
+      const sansPage = carnet({
+        pages: [{ zoneKey: 'z1', etat: 'trouvee', contour: { x: 0.12, y: 0.22 } }],
+      });
+      const { rerender } = render(<GLChasseLayer carnet={sansPage} teams={teams} table />);
+      expect(screen.getAllByTestId('gl-plume')).toHaveLength(3);
+      const tenue = { ...sansPage, pages: [{ ...sansPage.pages[0], etat: 'tenue' }] };
+      rerender(<GLChasseLayer carnet={tenue} teams={teams} table />);
+      const envol = screen
+        .getAllByTestId('gl-plume')
+        .find((p) => p.getAttribute('data-verdict') === 'chaud');
+      expect(envol).toHaveClass('is-envol');
+      act(() => {
+        vi.advanceTimersByTime(1100);
+      });
+      expect(screen.getAllByTestId('gl-plume')).toHaveLength(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test('sous le voile, la plume pâlit avec la peinture', () => {
+    const chemin = [
+      { x_pct: 0, y_pct: 20 },
+      { x_pct: 30, y_pct: 20 },
+    ];
+    expect(plumeSousLeVoile({ x: 10, y: 22 }, chemin, [])).toBe(true);
+    expect(plumeSousLeVoile({ x: 10, y: 40 }, chemin, [])).toBe(false);
+    expect(plumeSousLeVoile({ x: 70, y: 70 }, [], [{ x: 72, y: 71 }])).toBe(true);
+    render(<GLChasseLayer carnet={carnet()} teams={teams} table cheminRecouvert={chemin} />);
+    const [chaud, froid] = screen.getAllByTestId('gl-plume');
+    expect(chaud).toHaveClass('is-sous-voile');
+    expect(froid).not.toHaveClass('is-sous-voile');
+  });
+
+  test('interrupteur coupé : le disque d’avant, aucune plume', () => {
+    const { container } = render(<GLChasseLayer carnet={carnet()} teams={teams} />);
+    expect(container.querySelectorAll('.gl-chasse-empreinte')).toHaveLength(3);
+    expect(screen.queryByTestId('gl-plume')).toBeNull();
+    expect(screen.getByTestId('gl-kraa')).not.toHaveAttribute('data-phase');
+  });
+});
+
+describe('GLKraaWitness — table de jeu : l’oiseau vole et se pose (lot ecrans-10)', () => {
+  const pack = { id: 'srv-oiseau', label: 'Pack témoin' };
+  const kraa = (etat, at, x = 0.3) => ({ x, y: 0.4, etat, at });
+
+  test('sans pack : la silhouette ; il vole 0,9 s, joue le verdict 1,6 s, puis reste perché', () => {
+    vi.useFakeTimers();
+    try {
+      const { rerender } = render(<GLKraaWitness kraa={kraa('froid', 'a')} table />);
+      const oiseau = () => screen.getByTestId('gl-kraa');
+      // Premier rendu : déjà posé, rien ne rejoue.
+      expect(oiseau()).toHaveAttribute('data-phase', 'perche');
+      expect(oiseau()).toHaveAttribute('data-rendu', 'silhouette');
+      rerender(<GLKraaWitness kraa={kraa('chaud', 'b', 0.6)} table />);
+      expect(oiseau()).toHaveAttribute('data-phase', 'vol');
+      expect(oiseau()).toHaveClass('is-vol');
+      expect(oiseau().style.getPropertyValue('--gl-kraa-x')).toBe('60%');
+      expect(isOluFrozen()).toBe(true);
+      act(() => {
+        vi.advanceTimersByTime(KRAA_VOL_MS);
+      });
+      expect(oiseau()).toHaveAttribute('data-phase', 'pose');
+      expect(oiseau()).toHaveClass('is-playing');
+      act(() => {
+        vi.advanceTimersByTime(1600);
+      });
+      expect(oiseau()).toHaveAttribute('data-phase', 'perche');
+      expect(oiseau().querySelector('svg.gl-kraa__svg')).not.toBeNull();
+      expect(oiseau().textContent).toBe('');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test('avec le pack du témoin : le sprite, l’état du verdict en se posant, puis idle', () => {
+    vi.useFakeTimers();
+    try {
+      const { rerender } = render(
+        <GLKraaWitness kraa={kraa('froid', 'a')} table pack={pack} packEntries={[]} />,
+      );
+      const oiseau = () => screen.getByTestId('gl-kraa');
+      expect(oiseau()).toHaveAttribute('data-rendu', 'pack');
+      expect(oiseau()).toHaveAttribute('data-etat-pack', 'idle');
+      rerender(<GLKraaWitness kraa={kraa('zone', 'b')} table pack={pack} packEntries={[]} />);
+      // En vol, la silhouette aux ailes battantes.
+      expect(oiseau()).toHaveAttribute('data-rendu', 'silhouette');
+      act(() => {
+        vi.advanceTimersByTime(KRAA_VOL_MS);
+      });
+      expect(oiseau()).toHaveAttribute('data-rendu', 'pack');
+      expect(oiseau()).toHaveAttribute('data-etat-pack', 'dig');
+      expect(screen.getByTestId('kraa-sprite')).toHaveAttribute('data-state', 'dig');
+      expect(screen.getByTestId('kraa-sprite')).toHaveAttribute('data-mascot', 'srv-oiseau');
+      act(() => {
+        vi.advanceTimersByTime(1600);
+      });
+      expect(oiseau()).toHaveAttribute('data-etat-pack', 'idle');
+      expect(oiseau()).toHaveAttribute('aria-hidden', 'true');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test('la table verdict → état du pack', () => {
+    expect(KRAA_ETATS_DU_PACK).toEqual({
+      froid: 'idle_side',
+      tiede: 'search',
+      chaud: 'happy_jump',
+      zone: 'dig',
+      page_trouvee: 'treasure',
+      page_tenue: 'celebrate',
+      deja_trouvee: 'sleep',
+    });
+  });
+
+  test('mouvement réduit : posé, sans vol ni état animé', () => {
+    const { rerender } = render(
+      <GLKraaWitness kraa={kraa('froid', 'a')} table prefersReducedMotion pack={pack} />,
+    );
+    rerender(
+      <GLKraaWitness kraa={kraa('chaud', 'b', 0.7)} table prefersReducedMotion pack={pack} />,
+    );
+    const oiseau = screen.getByTestId('gl-kraa');
+    expect(oiseau).toHaveAttribute('data-phase', 'perche');
+    expect(oiseau).toHaveClass('gl-kraa--reduced');
+    expect(oiseau).toHaveAttribute('data-etat-pack', 'idle');
+  });
+});
+
+// La table de jeu (voile qui pâlit) est testée dans `GLVoileLayer.test.jsx` (lot ecrans-9) ;
+// ici, l'affichage d'avant, rendu quand l'interrupteur de la table est coupé.
+describe('GLVoileLayer — interrupteur coupé : la bande grise d’avant', () => {
   const markers = [0, 1, 2, 3].map((i) => ({
     id: i + 1,
     order_index: i,

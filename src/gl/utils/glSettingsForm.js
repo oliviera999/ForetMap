@@ -249,13 +249,18 @@ export const MODULE_TOGGLES = [
   },
   {
     key: 'modules.voyageur_enabled',
-    label: 'Le Seuil (niveau du voyageur)',
-    hint: 'Onglet d’accueil des joueurs : niveau à deux regards (proche / loin), expédition en cours et grimoire personnel (sortilèges lançables hors séance). Éteint, les joueurs arrivent sur Cartes.',
+    label: 'Mon sac (l’espace personnel de l’élève)',
+    hint: 'Onglet d’accueil des joueurs : niveau à deux regards (proche / loin), expédition en cours et grimoire personnel (sortilèges lançables hors séance). Éteint, les joueurs arrivent sur Le chemin.',
   },
   {
     key: 'modules.voyageur_sounds_enabled',
-    label: 'Sons du voyageur',
-    hint: 'Petits sons synthétisés (« +1 », niveau atteint, sortilèges, gestes de mascotte), à volume bas. Chaque élève peut aussi les couper depuis le Seuil. Éteindre ici les coupe pour toute la plateforme (utile en classe).',
+    label: 'Sons du jeu',
+    hint: 'Petits sons synthétisés (« +1 », niveau atteint, sortilèges, gestes de mascotte), à volume bas. Chaque élève peut aussi les couper depuis Mon sac. Éteindre ici les coupe pour toute la plateforme (utile en classe), y compris les sons du tour : dés, réponses, pages, oiseau, au tableau et sur les tablettes d’équipe.',
+  },
+  {
+    key: 'modules.table_de_jeu_enabled',
+    label: 'Table de jeu (habillage, animations, plumes de l’oiseau)',
+    hint: 'Les écrans des élèves deviennent une table de jeu : bois sous le paysage, parchemin, plaques de laiton, jetons de verre, cadre du peuple de l’équipe. Éteint : l’affichage d’avant, sans rien changer aux règles ni aux données.',
   },
   {
     key: 'modules.rewards_enabled',
@@ -396,6 +401,26 @@ export const MASCOT_MOVE_ACTOR_OPTIONS = [
   { value: 'mj', label: 'Maître du jeu (contrôle libre)' },
   { value: 'players', label: 'Joueurs (un déplacement par tour)' },
 ];
+
+/**
+ * Pack de l'oiseau témoin (chantier G&L « décisions », lot ecrans-10, décision 41) : identifiant
+ * de catalogue (`srv-…`) du pack publié qui anime l'oiseau posé sur le plateau. Posé, ce pack
+ * n'est plus proposé à une équipe. Vide (défaut) : la silhouette, rien n'est exclu.
+ */
+export const OISEAU_TEMOIN_SETTING = Object.freeze({
+  key: 'gameplay.oiseau_temoin_pack_id',
+  label: 'Pack de l’oiseau témoin (identifiant du studio)',
+  hint:
+    'Le pack publié qui anime l’oiseau posé sur le plateau « Tenir à deux ». Il n’est alors ' +
+    'plus proposé aux équipes. Vide : l’oiseau garde sa silhouette, et le pack reste proposé.',
+});
+
+/** Identifiant du pack de l'oiseau témoin, `''` sans réglage. */
+export function readOiseauTemoinPackId(settings) {
+  return String(settings?.[OISEAU_TEMOIN_SETTING.key] ?? '')
+    .replace(/^"|"$/g, '')
+    .trim();
+}
 
 /**
  * Lit un drapeau gameplay booléen depuis l'objet `settings` (les valeurs

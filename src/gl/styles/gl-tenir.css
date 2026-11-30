@@ -1436,6 +1436,14 @@
   gap: 0.6em;
   margin-inline-start: auto;
 }
+/* « Activer le son » (lot ecrans-5) : montré une fois sur le poste de projection. */
+.gl-projection .gl-plateau-music:empty {
+  display: none;
+}
+.gl-projection .gl-plateau-music__activer {
+  min-height: 44px;
+  white-space: nowrap;
+}
 .gl-projection .gl-tour-sablier__time {
   font-size: 1.35em;
 }
@@ -2422,4 +2430,610 @@
   justify-self: start;
   color: var(--gl-color-text-muted);
   text-decoration: underline;
+}
+
+/*
+ * Table de jeu, le plateau (lot ecrans-9, décisions 34 et 38) : en « Tenir », interrupteur
+ * `modules.table_de_jeu_enabled` allumé. Doc : `docs/GL_TABLE_DE_JEU.md`.
+ * 1. Les cases gravées : la pierre gravée de la médiathèque (`GL_symbole_*`) au diamètre de la
+ *    case, ou le glyphe de repli à 58 % du diamètre, fondu dans la pierre peinte du plateau.
+ */
+.gl-board-marker--grave {
+  /* Le diamètre de la case suit la taille des repères réglée pour le plateau (comme l'emoji). */
+  --gl-case-d: calc(var(--map-overlay-emoji-font-size, 1.15rem) * 2.6);
+  width: var(--gl-case-d);
+  height: var(--gl-case-d);
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+.gl-symbole-grave {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.gl-symbole-grave__pierre {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.gl-symbole-grave__glyphe {
+  width: 58%;
+  height: 58%;
+  overflow: visible;
+  mix-blend-mode: multiply;
+  opacity: 0.8;
+}
+/* Le numéro de case : un petit chiffre d'encre au bord de la pierre, plus une pastille. */
+.gl-board-marker--grave .gl-board-marker__path-number {
+  top: auto;
+  right: -3px;
+  bottom: -3px;
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--gl-encre, var(--ink-base));
+  font-family: 'Caudex', serif;
+  font-size: 11px;
+  font-weight: var(--fw-bold);
+  line-height: 1;
+  text-shadow:
+    0 0 2px var(--gl-parchemin, var(--surface-plain)),
+    0 0 1px var(--gl-parchemin, var(--surface-plain));
+}
+/* Tiroir « L'équipe » : le symbole des cases à venir, sans pierre dessous, à pleine taille. */
+.gl-tenir-case__icone .gl-symbole-grave {
+  display: inline-flex;
+  width: 1.3em;
+  height: 1.3em;
+  vertical-align: middle;
+}
+.gl-tenir-case__icone .gl-symbole-grave__glyphe {
+  width: 100%;
+  height: 100%;
+}
+
+/*
+ * 2. Les équipes en figurines : un socle de bois sous le sprite (`GL_socle`, sinon une ellipse),
+ *    un fanion derrière, sur sa hampe, au nom et à la couleur de l'équipe. Sous le voile, le
+ *    fanion pâlit. La figurine fait au moins 7 % de la largeur du plateau (`--gl-figurine-min`,
+ *    posée par le plateau) ; elle marche case par case avec son socle (même élément).
+ */
+.gl-board .gl-board-mascot.gl-board-mascot--figurine .visit-map-mascot-rive-shell,
+.gl-board .gl-board-mascot.gl-board-mascot--figurine .visit-map-mascot-spritesheet-shell,
+.gl-board .gl-board-mascot.gl-board-mascot--figurine .visit-map-mascot-sprite-cut {
+  width: max(var(--gl-figurine-l, clamp(48px, 9vw, 64px)), var(--gl-figurine-min, 0px));
+  height: max(var(--gl-board-mascot-h), calc(var(--gl-figurine-min, 0px) * 1.125));
+}
+.gl-projection__board .gl-board {
+  --gl-figurine-l: clamp(48px, 4.4vw, 100px);
+}
+.gl-board-mascot__socle {
+  position: absolute;
+  left: 15%;
+  bottom: -6%;
+  z-index: -1;
+  width: 70%;
+  aspect-ratio: 10 / 3;
+  border-radius: 50%;
+  /* Repli : #7a5535 → #3f2a17, du cuir et du chêne de la table. */
+  background: radial-gradient(
+    color-mix(in srgb, var(--gl-cuir) 35%, var(--gl-chene-lumiere)),
+    var(--gl-chene-ombre)
+  );
+  box-shadow: 0 3px 6px var(--gl-ombre);
+  pointer-events: none;
+}
+.gl-board-mascot__socle--image {
+  background: none;
+  box-shadow: none;
+  aspect-ratio: auto;
+}
+.gl-board-mascot__socle img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.gl-board-mascot__fanion {
+  position: absolute;
+  left: 74%;
+  width: 2px;
+  bottom: 2%;
+  z-index: -1;
+  height: 125%;
+  transform: scaleX(var(--gl-fanion-sens, 1));
+  pointer-events: none;
+  transition: filter 1.6s ease;
+}
+.gl-board-mascot__hampe {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 2px;
+  height: 100%;
+  border-radius: 1px;
+  background: var(--gl-cuir);
+}
+.gl-board-mascot__tissu {
+  position: absolute;
+  top: 0;
+  left: 2px;
+  display: block;
+  padding: 2px 12px 2px 5px;
+  white-space: nowrap;
+}
+.gl-board-mascot__etoffe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: var(--gl-fanion-fond);
+  filter: drop-shadow(0 1px 1px var(--gl-ombre));
+}
+.gl-board-mascot__fanion--tour .gl-board-mascot__etoffe path {
+  stroke-width: 6;
+  vector-effect: non-scaling-stroke;
+}
+.gl-board-mascot__nom {
+  position: relative;
+  display: block;
+  color: var(--gl-fanion-encre);
+  font-family: 'Caudex', serif;
+  font-size: 11px;
+  font-weight: var(--fw-bold);
+  line-height: 1.2;
+}
+/* Sous le voile, le fanion pâlit : pas un mot, la couleur s'en va. */
+.gl-board-mascot__fanion--voile {
+  filter: grayscale(0.85) brightness(1.1);
+}
+/* L'épingle d'une figurine : le nom est sur le fanion ; elle garde la sélection, sans cadre. */
+.gl-board-team-pin.gl-board-team-pin--figurine {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+.gl-board-team-pin--figurine.is-selected,
+.gl-board-team-pin--figurine.is-current-turn {
+  outline: none;
+  box-shadow: none;
+}
+.gl-board-team-pin--figurine:focus-visible {
+  outline: 3px solid var(--gl-select-ink);
+}
+.gl-board-team-pin--figurine .gl-board-team-pin-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-board-mascot__fanion {
+    transition: none;
+  }
+}
+
+/*
+ * 4. Le voile pâlit la peinture : la couche pâlie de l'image du plateau, révélée par le masque
+ *    du chemin recouvert. Quand le voile avance, la perte de couleur glisse en 1,6 s.
+ *    Au bord, des fils dorés effilochés (la Trame qui se défait) : jamais une forme, jamais
+ *    une teinte sombre.
+ */
+.gl-voile-masque-chemin {
+  stroke-dashoffset: var(--gl-voile-reste, 100);
+  transition: stroke-dashoffset 1.6s ease-in-out;
+}
+.gl-voile-page-palie {
+  transition: opacity 1.6s ease-in-out;
+}
+.gl-voile-fils {
+  transform: translate(calc(var(--gl-voile-x, 0) * 1px), calc(var(--gl-voile-y, 0) * 1px));
+  transition: transform 1.6s ease-in-out;
+}
+.gl-voile-fil {
+  fill: none;
+  stroke-width: 0.35;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+.gl-voile-layer--direct .gl-voile-masque-chemin,
+.gl-voile-layer--direct .gl-voile-page-palie,
+.gl-voile-layer--direct .gl-voile-fils {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-voile-masque-chemin,
+  .gl-voile-page-palie,
+  .gl-voile-fils {
+    transition: none;
+  }
+}
+
+/*
+ * 5. Le fil doré de la Trame : chaque page tenue est reliée au chemin. Le même or pour toutes
+ *    les équipes. Il se dessine en 1,2 s ; au camp, tous les fils scintillent une fois.
+ */
+.gl-trame-fils {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 0 1.2px var(--gl-fil-halo));
+}
+.gl-trame-fil__trait {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: gl-trame-fil-trace 1.2s ease-out both;
+}
+@keyframes gl-trame-fil-trace {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.gl-trame-fils--camp .gl-trame-fil {
+  animation: gl-trame-fil-scintille 1.4s ease-in-out 1;
+}
+@keyframes gl-trame-fil-scintille {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  35% {
+    opacity: 0.4;
+  }
+  70% {
+    opacity: 1;
+    filter: brightness(1.35);
+  }
+}
+.gl-trame-fils--direct .gl-trame-fil__trait,
+.gl-trame-fils--direct .gl-trame-fil {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-trame-fil__trait,
+  .gl-trame-fils--camp .gl-trame-fil {
+    animation: none;
+  }
+}
+
+/*
+ * Lot ecrans-10 — la fouille et l'oiseau (table de jeu, interrupteur `modules.table_de_jeu_enabled`).
+ *
+ * 1. Le reflet doré : une fois par fouille armée, il traverse la peinture en 0,8 s.
+ */
+.gl-reflet-dore {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 5;
+}
+.gl-reflet-dore::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, var(--gl-reflet) 50%, transparent 65%);
+  transform: translateX(-100%);
+  animation: gl-reflet-dore 0.8s ease-out both;
+}
+@keyframes gl-reflet-dore {
+  to {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-reflet-dore {
+    display: none;
+  }
+}
+
+/*
+ * 2. La lanterne : fouille ou sonde armée, le paysage s'assombrit un peu, sauf un halo chaud
+ *    (rayon 9 % de la largeur du plateau, bord doux) qui suit le pointeur ou le doigt. Les
+ *    teintes viennent du composant (`--gl-lanterne-ombre`, `--gl-lanterne-halo`). Le calque ne
+ *    prend aucun toucher. Jamais au tableau (le plateau ne la monte pas en projection).
+ */
+.gl-lanterne {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  background: var(--gl-lanterne-ombre);
+}
+/*
+ * 3. L'oiseau se pose et laisse une plume. La plume remplace la pastille : son pied au point
+ *    touché, 3,2 % de la largeur du plateau, un ruban à la couleur de l'équipe ; la posture
+ *    dit le verdict (la plume dessinée tourne autour de son pied, la plume peinte porte déjà
+ *    sa posture). Sous le voile, elle pâlit comme le fanion. L'oiseau vole 0,9 s, ailes
+ *    battantes, son ombre glissant sur la peinture ; avec le pack du témoin, il fait 4,2 %.
+ */
+.gl-plumes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.gl-plume {
+  position: absolute;
+  left: var(--gl-plume-x);
+  top: var(--gl-plume-y);
+  width: 3.2%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -100%) rotate(var(--gl-plume-angle, 0deg));
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 1px 1px var(--gl-ombre));
+}
+.gl-plume__svg,
+.gl-plume__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.gl-plume__image {
+  object-fit: contain;
+}
+.gl-plume__barbes {
+  fill: var(--gl-encre, var(--ink-strong));
+}
+.gl-plume__rachis,
+.gl-plume__encoches {
+  fill: none;
+  stroke: var(--gl-parchemin, var(--surface-plain));
+  stroke-linecap: round;
+}
+.gl-plume__rachis {
+  stroke-width: 0.7;
+}
+.gl-plume__encoches {
+  stroke-width: 0.4;
+  opacity: 0.7;
+}
+.gl-plume__pointe,
+.gl-plume--doree .gl-plume__barbes {
+  fill: var(--gl-plume-or);
+}
+.gl-plume__ruban,
+.gl-plume__noeud {
+  fill: var(--gl-team-color);
+  stroke: var(--gl-encre, var(--ink-strong));
+  stroke-width: 0.3;
+}
+.gl-plume--pale {
+  opacity: 0.6;
+}
+.gl-plume--pale .gl-plume__barbes {
+  fill: var(--ink-muted);
+}
+.gl-plume__eclat {
+  fill: none;
+  stroke: var(--gl-plume-or);
+  stroke-width: 0.8;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: gl-plume-eclat 0.9s ease-out 1;
+}
+@keyframes gl-plume-eclat {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+.gl-plume.is-sous-voile {
+  filter: grayscale(0.85) brightness(1.1);
+}
+.gl-plume.is-envol {
+  animation: gl-plume-envol 1s ease-in forwards;
+}
+@keyframes gl-plume-envol {
+  to {
+    opacity: 0;
+    translate: 0 -150%;
+  }
+}
+/*
+ * 4. La page s'arrache du paysage : une feuille au bord déchiré sort du centre de la zone et
+ *    vole en arc jusqu'au carnet (bouton du tiroir sur la tablette, colonne du carnet au
+ *    tableau), 1,6 s ; échelle 0,2 → 1, rotation −8° → 6°. Mouvement réduit : la feuille
+ *    paraît à l'arrivée et s'estompe. La feuille vit dans un portail (position fixe).
+ */
+.gl-page-arrachee__ancre {
+  position: absolute;
+  left: var(--gl-page-x);
+  top: var(--gl-page-y);
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.gl-page-arrachee {
+  position: fixed;
+  left: var(--gl-page-x0);
+  top: var(--gl-page-y0);
+  z-index: var(--fm-z-tooltip);
+  width: var(--gl-page-l);
+  aspect-ratio: 3 / 4;
+  margin-left: calc(var(--gl-page-l) / -2);
+  margin-top: calc(var(--gl-page-l) * -0.667);
+  pointer-events: none;
+  opacity: 0;
+  filter: drop-shadow(0 3px 4px var(--gl-ombre, transparent));
+  animation: gl-page-arrachee 1.6s ease-in-out forwards;
+}
+.gl-page-arrachee__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.gl-page-arrachee__papier {
+  fill: var(--gl-page-papier);
+}
+.gl-page-arrachee__lignes {
+  fill: none;
+  stroke: var(--gl-page-encre);
+  stroke-width: 0.8;
+  opacity: 0.55;
+}
+@keyframes gl-page-arrachee {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(0.2) rotate(-8deg);
+  }
+  35% {
+    transform: translate(
+        calc(var(--gl-page-dx) * 0.3),
+        calc(var(--gl-page-dy) * 0.3 - var(--gl-page-l) * 1.5)
+      )
+      scale(1) rotate(0deg);
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--gl-page-dx), var(--gl-page-dy)) scale(1) rotate(6deg);
+  }
+}
+.gl-page-arrachee--reduite {
+  left: calc(var(--gl-page-x0) + var(--gl-page-dx));
+  top: calc(var(--gl-page-y0) + var(--gl-page-dy));
+  animation: gl-page-estompe 1.6s ease-out forwards;
+}
+@keyframes gl-page-estompe {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-page-arrachee {
+    left: calc(var(--gl-page-x0) + var(--gl-page-dx));
+    top: calc(var(--gl-page-y0) + var(--gl-page-dy));
+    animation: gl-page-estompe 1.6s ease-out forwards;
+  }
+}
+
+/*
+ * 5. La loupe de précision : en fouille, sur écran tactile, un doigt posé 450 ms grossit le
+ *    paysage × 2 sous lui (transformation locale du calque de l'image, origine posée par le
+ *    crochet `useGlLoupeDePrecision`). Le long appui n'ouvre ni menu ni sélection.
+ */
+.gl-board--table .gl-board-fit-layer {
+  transition: transform 0.15s ease-out;
+}
+.gl-board--table.is-loupe .gl-board-fit-layer {
+  transform: scale(2);
+  transform-origin: var(--gl-loupe-ox, 50%) var(--gl-loupe-oy, 50%);
+}
+.gl-board--table {
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-board--table .gl-board-fit-layer {
+    transition: none;
+  }
+}
+
+.gl-tenir-tiroir__plume-icone {
+  width: 1.4em;
+  height: 1.4em;
+  margin-right: 0.3em;
+  vertical-align: middle;
+  object-fit: contain;
+}
+.gl-kraa--table {
+  left: var(--gl-kraa-x);
+  top: var(--gl-kraa-y);
+}
+.gl-kraa--pack {
+  width: 4.2%;
+  height: auto;
+  aspect-ratio: 1;
+}
+.gl-kraa__sprite {
+  position: absolute;
+  inset: 0;
+}
+.gl-kraa__ombre {
+  position: absolute;
+  left: 50%;
+  bottom: -6%;
+  width: 60%;
+  height: 14%;
+  border-radius: 50%;
+  background: var(--gl-ombre);
+  opacity: 0.5;
+  transform: translateX(-50%);
+  transition:
+    transform 0.9s ease-in-out,
+    opacity 0.9s ease-in-out;
+}
+.gl-kraa.is-vol .gl-kraa__ombre {
+  opacity: 0.3;
+  transform: translateX(-50%) translateY(120%) scale(0.6);
+}
+.gl-kraa.is-vol .gl-kraa__svg {
+  translate: 0 -35%;
+}
+.gl-kraa.is-vol .gl-kraa__aile {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: gl-kraa-bat 0.2s ease-in-out infinite alternate;
+}
+@keyframes gl-kraa-bat {
+  to {
+    transform: scaleY(-0.6);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-plume__eclat,
+  .gl-kraa.is-vol .gl-kraa__aile {
+    animation: none;
+  }
+  .gl-plume.is-envol {
+    animation: none;
+    opacity: 0;
+  }
+  .gl-kraa--table,
+  .gl-kraa__ombre {
+    transition: none;
+  }
+}
+
+.gl-lanterne[data-halo='true'] {
+  background: radial-gradient(
+    circle var(--gl-lanterne-r, 4rem) at var(--gl-lanterne-x, 50%) var(--gl-lanterne-y, 50%),
+    var(--gl-lanterne-halo) 0%,
+    var(--gl-lanterne-halo) 55%,
+    var(--gl-lanterne-ombre) 100%
+  );
 }

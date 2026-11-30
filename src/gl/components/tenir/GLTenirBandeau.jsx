@@ -3,6 +3,9 @@ import { GLMascotAvatar } from '../GLMascotAvatar.jsx';
 import { GLSablier } from './GLSablier.jsx';
 import { PHASE_AUCUN_TOUR, titreDuTour } from '../../constants/tenirPhases.js';
 import { boursesDeLEquipe } from '../../utils/glTenirMoment.js';
+import { GLIconePeinte } from '../GLIconePeinte.jsx';
+import { GLJetonGemme } from '../GLJetonGemme.jsx';
+import { GL_ICONE_VOILE } from '../../utils/glTableDeJeu.js';
 
 /**
  * Bandeau de l'écran d'équipe (« Tenir à deux », écrans de séance) : une seule ligne, toujours
@@ -32,6 +35,11 @@ export function GLTenirBandeau({
   reconnexion = false,
   onReconnecter = null,
   occupe = false,
+  /**
+   * Table de jeu (lot ecrans-7) : plaque de laiton ; la phase « Le voile avance » porte le
+   * pictogramme peint du voile (décoratif, à côté du texte ; sans image, le texte seul).
+   */
+  table = false,
 }) {
   if (!team) return null;
   const bourses = boursesMasquees ? [] : boursesDeLEquipe(membres);
@@ -51,6 +59,9 @@ export function GLTenirBandeau({
           dessous (la feuille de style décide, sans rien cacher). */}
       <div className="gl-tenir-bandeau__milieu">
         <p className="gl-tenir-bandeau__phase" data-testid="gl-tenir-phase">
+          {table && round?.phase === 'souffle' ? (
+            <GLIconePeinte cle={GL_ICONE_VOILE} className="gl-icone-voile" />
+          ) : null}
           {titreDuTour(round) || PHASE_AUCUN_TOUR}
         </p>
         {/* Sablier du tour : même état que la console du prof ; l'équipe le voit sans le régler. */}
@@ -75,7 +86,9 @@ export function GLTenirBandeau({
               <li key={b.id} className="gl-tenir-bourse" title={b.complet}>
                 <span className="gl-tenir-bourse__nom">{b.nom}</span>
                 {b.gemmes != null ? (
-                  <span className="gl-tenir-bourse__gemmes">💎 {b.gemmes}</span>
+                  <span className="gl-tenir-bourse__gemmes">
+                    <GLJetonGemme /> {b.gemmes}
+                  </span>
                 ) : null}
               </li>
             ))}
@@ -106,6 +119,8 @@ export function GLTenirBandeau({
             aria-controls={tiroirId}
             onClick={onTiroir}
             data-testid="gl-tenir-tiroir-bouton"
+            // Le tiroir contient le carnet : la page trouvée y vole (lot ecrans-10).
+            data-gl-cible-page="carnet"
           >
             <span aria-hidden="true">☰</span> L’équipe
             {nouveaute ? (

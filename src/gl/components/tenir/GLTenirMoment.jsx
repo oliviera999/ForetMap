@@ -13,8 +13,10 @@ import { GLCeQuiChange } from './GLCeQuiChange.jsx';
 import { GLEquipeAppareils } from './GLEquipeAppareils.jsx';
 import { ROLES_EN_CONSEIL } from '../../../shared/glSortMomentsCore.js';
 import { numeroCase } from '../../../shared/glCaseNumeroCore.js';
-import { TEXTES_DE_FIN } from '../../utils/glTenirMoment.js';
+import { TEXTES_DE_FIN, TEXTES_DU_MOMENT } from '../../utils/glTenirMoment.js';
 import { pisteFicheEnRepli } from '../../constants/tenirTextes.js';
+import { GLIconePeinte, useIconePeinte } from '../GLIconePeinte.jsx';
+import { GL_ICONE_VOILE, plaqueDeRole } from '../../utils/glTableDeJeu.js';
 
 /** Pictogramme (décoratif) des états où il n'y a rien à toucher. */
 const PICTOS = Object.freeze({
@@ -101,7 +103,15 @@ export function GLTenirMoment({
   onFinDuTour = null,
   onPasser = null,
   onPasserQuestion = null,
+  /**
+   * Table de jeu (lot ecrans-7) : la plaque de rôle dit « …, à toi », et le pictogramme peint du
+   * voile (`GL_icone_voile`, décoratif) prend la place de l'émoji 🌫️ — sans image, le texte seul.
+   */
+  table = false,
+  /** Monde en cours (lot ecrans-11) : la scène de la péripétie. */
+  monde = null,
 }) {
+  const iconeVoile = useIconePeinte(table ? GL_ICONE_VOILE : null);
   if (!moment) return null;
   const { etat } = moment;
   const numeroJet = jetEnSuspens ? numeroCase(jetEnSuspens.index) : null;
@@ -165,12 +175,32 @@ export function GLTenirMoment({
       </GLButton>
     ) : null;
 
+  /** La plaque du rôle appelé (« Toute l'équipe » sans rôle). */
+  const plaque = (
+    <p className="gl-tenir-moment__role" data-testid="gl-tenir-plaque-role">
+      {plaqueDeRole(moment.role, table)}
+    </p>
+  );
+  // Table allumée, l'état « Le voile avance. » porte le pictogramme peint du voile (un repère
+  // fixe, à côté du texte), jamais l'émoji ; sans image, le texte seul.
+  let pictogramme = PICTOS[etat] || null;
+  if (table && etat === 'souffle') {
+    pictogramme = iconeVoile ? (
+      <img
+        src={iconeVoile}
+        alt=""
+        className="gl-icone-peinte gl-icone-voile"
+        data-testid="gl-tenir-icone-voile"
+      />
+    ) : null;
+  }
+
   /** États sans rien à toucher : un mot, et ce qui reste ouvert hors du tour. */
   const repos = (suite = null) => (
     <>
       <EmptyState
         compact
-        icon={PICTOS[etat] || null}
+        icon={pictogramme}
         title={moment.spectateur ? null : moment.texte}
         role="status"
         testId={moment.spectateur ? 'gl-tenir-spectateur' : `gl-tenir-moment-${etat}`}
@@ -278,7 +308,7 @@ export function GLTenirMoment({
     case 'saisie_des':
       corps = (
         <>
-          <p className="gl-tenir-moment__role">{moment.role || 'Toute l’équipe'}</p>
+          {plaque}
           <p className="gl-hint gl-role-conseil">{ROLES_EN_CONSEIL.lancer}</p>
           <GLTourDesSaisie
             key={`des-${des}`}
@@ -345,12 +375,30 @@ export function GLTenirMoment({
     case 'geste':
       corps = (
         <>
-          <p className="gl-tenir-moment__role">{moment.role || 'Toute l’équipe'}</p>
+          {plaque}
           {moment.fouille ? (
             <>
-              <p className="gl-tenir-moment__fouille" role="status" data-testid="gl-tenir-fouilles">
-                Touchez la carte{moment.detail ? ` · ${moment.detail}` : ''}
-              </p>
+              {/* Table de jeu (lot ecrans-10) : la phrase d'invitation, le compte à côté. */}
+              {table ? (
+                <p
+                  className="gl-tenir-moment__fouille"
+                  role="status"
+                  data-testid="gl-tenir-fouilles"
+                >
+                  {TEXTES_DU_MOMENT.fouille}
+                  {moment.detail ? (
+                    <span className="gl-tenir-moment__compte">{` · ${moment.detail}`}</span>
+                  ) : null}
+                </p>
+              ) : (
+                <p
+                  className="gl-tenir-moment__fouille"
+                  role="status"
+                  data-testid="gl-tenir-fouilles"
+                >
+                  Touchez la carte{moment.detail ? ` · ${moment.detail}` : ''}
+                </p>
+              )}
               <GLButton
                 type="button"
                 variant="ghost"
@@ -426,6 +474,16 @@ export function GLTenirMoment({
       // Au camp : trois lignes pour le chapitre suivant (le peuple, les sorts, le plateau).
       corps = repos(<GLCeQuiChange gameId={gameId} />);
       break;
+    case 'sonde':
+      // La sonde revient à l'Opératrice ou l'Opérateur qui vient de répondre (lot moteur-4) : sa
+      // plaque, puis le texte de l'état (« Sondez le paysage : touchez un dessin. ») et les puces.
+      corps = (
+        <>
+          {moment.role ? plaque : null}
+          {repos()}
+        </>
+      );
+      break;
     default:
       corps = repos();
   }
@@ -441,6 +499,10 @@ export function GLTenirMoment({
         <ul className="gl-tenir-moment__lignes" data-testid="gl-tenir-lignes">
           {lignes.map((l) => (
             <li key={l.cle} role="status" data-testid={l.testId}>
+              {/* Table allumée : le pictogramme du voile à côté de « … sous le voile. » */}
+              {table && l.cle === 'sous_voile' ? (
+                <GLIconePeinte cle={GL_ICONE_VOILE} className="gl-icone-voile" />
+              ) : null}
               {l.fort ? <strong>{l.fort}</strong> : null}
               {l.fort ? ' ' : ''}
               {l.texte}
@@ -463,13 +525,21 @@ export function GLTenirMoment({
           {e}
         </p>
       ))}
-      <GLOluBulle line={olu?.line} speakerName={olu?.speakerName} frozen={!!olu?.frozen} />
+      {/* Table allumée (lot ecrans-11) : Olu en médaillon, sa ligne sur une note épinglée. */}
+      <GLOluBulle
+        line={olu?.line}
+        speakerName={olu?.speakerName}
+        frozen={!!olu?.frozen}
+        table={table}
+      />
       {etat === 'peripetie' ? (
         <GLPeripetieOverlay
           peripetie={peripetie}
           teamName={teamName}
           onPasser={onPasserPeripetie}
           busy={occupe}
+          table={table}
+          monde={monde}
         />
       ) : null}
     </section>

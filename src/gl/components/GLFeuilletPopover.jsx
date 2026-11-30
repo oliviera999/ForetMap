@@ -1,4 +1,5 @@
 import { DialogShell } from '../../components/DialogShell.jsx';
+import { GLJetonGemme } from './GLJetonGemme.jsx';
 import { MascotSpeaker } from '../../shared/components/MascotSpeaker.jsx';
 import { SpeechBubble } from '../../shared/components/SpeechBubble.jsx';
 import { useMediaQuery } from '../../shared/hooks/useMediaQuery.js';
@@ -50,18 +51,18 @@ export function GLFeuilletPopover({
       overlayClassName="gl-feui-discovery-overlay"
       dialogClassName="gl-feui-discovery gl-feui-boite gl-feuillet-popover fade-in"
       dialogStyle={themeStyle || undefined}
-      ariaLabel={titre ? `Feuillet : ${titre}` : 'Feuillet'}
+      ariaLabel={titre ? `Page : ${titre}` : 'Page'}
       showCloseButton
       closeButtonClassName="gl-feui-discovery__close"
       closeButtonLabel="Fermer"
     >
       <header className="gl-feui-discovery__head">
         <p className="gl-feui-discovery__eyebrow">Carnet de voyage</p>
-        <h3>{titre || 'Feuillet'}</h3>
+        <h3>{titre || 'Page'}</h3>
       </header>
 
       {error ? <p className="gl-error">{error}</p> : null}
-      {loading ? <p className="gl-hint">Ouverture du feuillet…</p> : null}
+      {loading ? <p className="gl-hint">Ouverture de la page…</p> : null}
 
       {!loading && popover ? (
         <div
@@ -85,7 +86,7 @@ export function GLFeuilletPopover({
         <div className="gl-feuillet-popover__mechanics" aria-label="Effets de jeu">
           {gemCost > 0 ? (
             <span className="gl-feuillet-popover__mech-item">
-              <span aria-hidden="true">💎</span>
+              <GLJetonGemme />
               {` Coût : ${gemCost} gemme${gemCost > 1 ? 's' : ''}`}
             </span>
           ) : null}

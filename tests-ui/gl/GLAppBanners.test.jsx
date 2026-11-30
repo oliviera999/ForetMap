@@ -61,7 +61,7 @@ describe('GLAppBanners', () => {
 
   test('bannière de narration MJ', () => {
     render(<GLAppBanners narrationText="La forêt s’éveille." />);
-    expect(screen.getByText('Narration du MJ :')).toBeInTheDocument();
+    expect(screen.getByText('Narration du prof :')).toBeInTheDocument();
     expect(screen.getByText(/La forêt s’éveille\./)).toBeInTheDocument();
   });
 

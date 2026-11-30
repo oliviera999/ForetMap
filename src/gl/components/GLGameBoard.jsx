@@ -12,7 +12,7 @@ import { GLMarkerEffectPopover } from './GLMarkerEffectPopover.jsx';
 import { GLPctMapCanvas } from './GLPctMapCanvas.jsx';
 import { MapFullscreenShell } from '../../shared/components/MapFullscreenShell.jsx';
 import { useMapFullscreen } from '../../shared/hooks/useMapFullscreen.js';
-import { useGlPctMapGestures } from '../hooks/useGlPctMapGestures.js';
+import { useGlLoupeDePrecision, useGlPctMapGestures } from '../hooks/useGlPctMapGestures.js';
 import { GLBoardFocusFx } from './GLBoardFocusFx.jsx';
 import { PlaceFocusStatusLive } from '../../shared/pct-map/PlaceFocusStatusLive.jsx';
 import { useGLBoardMascotMotion } from '../hooks/useGLBoardMascotMotion.js';
@@ -52,6 +52,9 @@ import {
 import { resolveDicePathAdvance } from '../utils/glDicePathAdvance.js';
 import { GLChasseLayer } from './tenir/GLChasseLayer.jsx';
 import { GLVoileLayer } from './tenir/GLVoileLayer.jsx';
+import { GLTrameFils } from './tenir/GLTrameFils.jsx';
+import { GLLanterne, GLRefletDore } from './tenir/GLLanterne.jsx';
+import { GLPageArrachee } from './tenir/GLPageArrachee.jsx';
 
 /**
  * Défaut STABLE des props tableau : un littéral `[]` par défaut est un tableau neuf à chaque
@@ -100,10 +103,6 @@ export function GLGameBoard({
   currentTeamId,
   mascotStateMachine,
   kingdomZones = EMPTY_LIST,
-  zoneMusicEnabled = false,
-  zoneMusicMuted = false,
-  onZoneMusicToggle,
-  onZoneMusicUnlock,
   brandThemeStyle = null,
   canSpellCast = false,
   onLaunchSpell,
@@ -135,8 +134,16 @@ export function GLGameBoard({
   onFouille = null,
   /** `'standard'` (défaut) | `'tenir'` | `'projection'` : voir `GL_BOARD_PRESENTATIONS`. */
   presentation: presentationProp = 'standard',
+  /**
+   * Table de jeu (interrupteur `modules.table_de_jeu_enabled`, clé client `tableDeJeuEnabled`,
+   * posé par l'appelant pour un élève, une tablette ou la projection). Elle ne vaut qu'en
+   * « Tenir » (`tenirLayers` non nul) : symboles gravés, figurines, voile qui pâlit, fils dorés
+   * (lot ecrans-9). Faux : l'affichage d'avant.
+   */
+  tableDeJeu = false,
 }) {
   const presentation = resolveBoardPresentation(presentationProp);
+  const table = Boolean(tenirLayers) && tableDeJeu === true;
   // Scène épurée (écran d'équipe, projection) : le plateau seul, à la hauteur de son conteneur.
   const epure = presentation !== 'standard';
   // Au tableau, personne ne touche l'écran : ni pan, ni zoom, ni bouton.
@@ -168,8 +175,11 @@ export function GLGameBoard({
     [chapter?.map_image_url, conventionBoard, conventionChapter],
   );
   const [pendingMarker, setPendingMarker] = useState(null);
+  /** Table de jeu (lot ecrans-10) : le dernier toucher qui fouille, où la lanterne reste posée. */
+  const [lanternePosee, setLanternePosee] = useState(null);
   const [actionType, setActionType] = useState('explore');
   const [boardHeightPx, setBoardHeightPx] = useState(0);
+  const [boardWidthPx, setBoardWidthPx] = useState(0);
   const boardHeightPxRef = useRef(0);
   const boardShellRef = useRef(null);
   const mapGestures = useGlPctMapGestures({ enabled: !figee });
@@ -518,13 +528,26 @@ export function GLGameBoard({
   // publique, calculée à l'affichage). Rien tant que le voile n'est pas sur le plateau.
   const voilePosition = tenirLayers ? Number(tenirLayers.voilePosition ?? -1) : -1;
   const sortedPathMarkers = tenirLayers && voilePosition >= 0 ? sortMarkersByPath(markers) : null;
-  const voileLabelForTeam = (team) => {
+  const voileEcartForTeam = (team) => {
     if (!sortedPathMarkers) return null;
     const index = teamPathIndex(team, sortedPathMarkers);
     if (index == null || index < 0) return null;
-    const ecart = index - voilePosition;
+    return index - voilePosition;
+  };
+  const voileLabelForTeam = (team) => {
+    const ecart = voileEcartForTeam(team);
+    if (ecart == null) return null;
     if (ecart <= 0) return 'sous le voile';
     return `voile à ${ecart} case${ecart > 1 ? 's' : ''}`;
+  };
+  // Table de jeu (lot ecrans-9) : la figurine fait au moins 7 % de la largeur du plateau.
+  const figurineMinPx = table && boardWidthPx > 0 ? boardWidthPx * 0.07 : 0;
+  // Figurine : le nom se lit sur le fanion ; l'épingle garde la sélection, `data-team-id` et le
+  // nom pour un lecteur d'écran, avec le titre de l'équipe et le voile, qui ne s'écrivent plus.
+  const etiquetteDEpingle = (team) => {
+    if (!table) return null;
+    const precisions = [team.titre, voileLabelForTeam(team)].filter(Boolean);
+    return precisions.length ? `, ${precisions.join(', ')}` : null;
   };
   const canSelectTeam = Boolean(onSelectTeam) && teamList.length > 0 && !figee;
 
@@ -538,7 +561,9 @@ export function GLGameBoard({
   const boardShellClass = mapFullscreen
     ? 'gl-board-shell gl-board-shell--fullscreen'
     : 'gl-board-shell';
-  const boardClass = mapFullscreen ? 'gl-board gl-board--fullscreen' : 'gl-board';
+  const boardClass = `${mapFullscreen ? 'gl-board gl-board--fullscreen' : 'gl-board'}${
+    table ? ' gl-board--table' : ''
+  }`;
   // Épurée, la scène n'est plus une carte posée dans la page (`gl-panel`) : elle prend la place
   // que son conteneur lui donne.
   const sceneClass = epure
@@ -581,6 +606,7 @@ export function GLGameBoard({
           selectedMarkerId={feuilletZoneEditMode ? plateauPlacement.selectedMarkerId : null}
           markerPathNumbers={markerPathNumbers}
           statique={figee}
+          graves={table && !feuilletZoneEditMode}
           onMarkerClick={
             feuilletZoneEditMode
               ? (marker) => plateauPlacement.selectMarker?.(marker.id)
@@ -594,13 +620,52 @@ export function GLGameBoard({
           markers={markers}
           position={tenirLayers.voilePosition ?? -1}
           variante={figee ? 'projection' : null}
+          table={table}
+          imageUrl={table ? imageUrl : null}
+          carnet={table ? tenirLayers.carnet : null}
+          prefersReducedMotion={prefersReducedMotion}
         />
+      ) : null}
+      {table && tenirLayers?.carnet && !feuilletZoneEditMode ? (
+        <GLTrameFils
+          carnet={tenirLayers.carnet}
+          markers={markers}
+          prefersReducedMotion={prefersReducedMotion}
+          auCamp={String(chapter?.status || '') === 'ended'}
+        />
+      ) : null}
+      {/* Table de jeu (lot ecrans-10) : la fouille armée, la peinture devient jouable. Jamais au
+          tableau : la projection ne voit pas la visée. */}
+      {table && !figee && !feuilletZoneEditMode ? (
+        <GLLanterne
+          actif={Boolean(fouilleMode)}
+          posee={lanternePosee}
+          cibleRef={mapGestures?.containerRef}
+        />
+      ) : null}
+      {/* Table de jeu (lot ecrans-10) : la page trouvée s'arrache du paysage et vole au carnet,
+          sur la tablette de l'équipe qui trouve et au tableau. */}
+      {table && tenirLayers?.carnet && !feuilletZoneEditMode ? (
+        <GLPageArrachee
+          carnet={tenirLayers.carnet}
+          equipeId={watchTeamId ?? null}
+          projection={figee}
+          bloquee={modalOpen}
+          prefersReducedMotion={prefersReducedMotion}
+        />
+      ) : null}
+      {table && !figee && !feuilletZoneEditMode ? (
+        <GLRefletDore actif={Boolean(fouilleMode)} prefersReducedMotion={prefersReducedMotion} />
       ) : null}
       {tenirLayers?.carnet && !feuilletZoneEditMode ? (
         <GLChasseLayer
           carnet={tenirLayers.carnet}
           teams={teams}
           prefersReducedMotion={prefersReducedMotion}
+          table={table}
+          cheminRecouvert={
+            table && sortedPathMarkers ? sortedPathMarkers.slice(0, voilePosition + 1) : null
+          }
         />
       ) : null}
 
@@ -625,6 +690,12 @@ export function GLGameBoard({
             onSelect={handleSelectTeam}
             zIndex={6 + (isSelected ? 2 : 0)}
             voileLabel={voileLabelForTeam(team)}
+            figurine={table}
+            sousVoile={table && (voileEcartForTeam(team) ?? 1) <= 0}
+            tourEnCours={
+              table && currentTeamId != null && Number(currentTeamId) === Number(team.id)
+            }
+            tailleMinPx={figurineMinPx}
           />
         );
       })}
@@ -638,6 +709,11 @@ export function GLGameBoard({
         if (motion?.snapCenter) classes.push('is-on-marker');
         if (isSelected) classes.push('is-selected');
         if (isCurrentTurn) classes.push('is-current-turn');
+        if (table) classes.push('gl-board-team-pin--figurine');
+        const etiquette = etiquetteDEpingle(team);
+        const etiquetteNode = etiquette ? (
+          <span className="gl-visually-hidden">{etiquette}</span>
+        ) : null;
         if (figee) {
           // Projection : le nom de l'équipe se lit, rien ne se touche (un `span`, pas un bouton).
           // La position passe par des propriétés personnalisées ; la feuille la pose.
@@ -654,6 +730,7 @@ export function GLGameBoard({
               data-team-mascot={team.mascot_id || ''}
             >
               <span className="gl-board-team-pin-label">{team.name}</span>
+              {etiquetteNode}
             </span>
           );
         }
@@ -667,7 +744,7 @@ export function GLGameBoard({
               top: `${position.yp}%`,
               '--gl-team-color': team.color || '#22c55e',
             }}
-            title={team.name}
+            title={table && team.titre ? `${team.name} — ${team.titre}` : team.name}
             aria-selected={isSelected}
             data-team-id={team.id}
             data-team-mascot={team.mascot_id || ''}
@@ -677,11 +754,26 @@ export function GLGameBoard({
             }}
           >
             <span className="gl-board-team-pin-label">{team.name}</span>
+            {etiquetteNode}
           </button>
         );
       })}
     </>
   );
+
+  /** Un toucher qui fouille (x, y en % du plateau) : le point part au serveur, une fois. */
+  const envoyerFouille = (pct) => {
+    const x = Math.max(0, Math.min(100, Number(pct.x)));
+    const y = Math.max(0, Math.min(100, Number(pct.y)));
+    if (table && !figee) setLanternePosee({ x, y, cle: Date.now() });
+    onFouille({ x: x / 100, y: y / 100 });
+  };
+  // Table de jeu (lot ecrans-10) : la loupe de précision, appui long en mode fouille.
+  useGlLoupeDePrecision({
+    enabled: table && !figee && Boolean(fouilleMode) && Boolean(onFouille),
+    containerRef: mapGestures?.containerRef,
+    onFouille: envoyerFouille,
+  });
 
   const boardMapCanvas = (
     <GLPctMapCanvas
@@ -694,14 +786,14 @@ export function GLGameBoard({
       cursor={
         feuilletZoneEditMode ? plateauPlacement.mapCursor : fouilleMode ? 'crosshair' : undefined
       }
-      onFitLayout={({ height }) => {
+      onFitLayout={({ height, fit }) => {
+        const largeur = Number(fit?.width);
+        if (Number.isFinite(largeur) && largeur > 0) setBoardWidthPx(largeur);
         if (!Number.isFinite(height) || height <= 0) return;
         boardHeightPxRef.current = height;
         setBoardHeightPx(height);
       }}
-      onMapPointerDown={() => onZoneMusicUnlock?.()}
       onMapClick={(pct, event) => {
-        onZoneMusicUnlock?.();
         if (feuilletZoneEditMode) {
           plateauPlacement.handleMapClick?.(pct, event);
           return;
@@ -709,10 +801,7 @@ export function GLGameBoard({
         // « Tenir à deux » : en mode fouille, le clic est un point (x, y) normalisé 0–1,
         // la mascotte ne bouge pas.
         if (fouilleMode && onFouille) {
-          onFouille({
-            x: Math.max(0, Math.min(1, Number(pct.x) / 100)),
-            y: Math.max(0, Math.min(1, Number(pct.y) / 100)),
-          });
+          envoyerFouille(pct);
           return;
         }
         if (!canMoveMascot) return;
@@ -747,10 +836,9 @@ export function GLGameBoard({
         gameId={gameId}
         themeStyle={brandThemeStyle}
         boardShellRef={boardShellRef}
-        zoneMusicEnabled={zoneMusicEnabled}
-        zoneMusicMuted={zoneMusicMuted}
-        onZoneMusicToggle={onZoneMusicToggle}
-        turnsEnabled={turnsEnabled}
+        // Table de jeu en « Tenir » (lot ecrans-9) : le tour se lit dans le bandeau, pas sur le
+        // dessin. Le compteur reste au prof (« Nouveau tour », outil de la console).
+        turnsEnabled={turnsEnabled && (!table || canManageTurn)}
         roundNumber={roundNumber}
         canManageTurn={canManageTurn}
         onNextTurn={onNextTurn}

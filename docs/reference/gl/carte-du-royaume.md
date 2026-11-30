@@ -17,7 +17,8 @@ avance. Chaque chapitre (chaque biome) a sa propre carte.
   porter un contenu (texte et images qui s'ouvrent à l'arrivée d'une équipe — une fois
   par partie, une fois par équipe ou à chaque passage, selon le réglage) et une
   **musique d'ambiance** (module activable, avec fondu au passage d'une zone à
-  l'autre).
+  l'autre). Elle s'écoute dans le studio d'édition ; **pendant le jeu, elle se tait** : seule
+  la projection joue de la musique, celle du plateau.
 - **Les repères** : des points d'intérêt numérotés. Un repère a un type (départ,
   question, événement, souffle, arrivée…) et des **effets** quand une équipe s'y pose :
   gagner ou perdre des cœurs, des gemmes, du mouvement — et surtout, ces effets peuvent
@@ -40,7 +41,8 @@ avance. Chaque chapitre (chaque biome) a sa propre carte.
   sous-biome de cette case. Sur le plateau 4, elle passe de la taïga à l'été polaire, puis à
   la nuit polaire dès qu'une équipe atteint la case 32 « La nuit qui tombe » — et la nuit ne
   se lève plus, même si cette équipe recule ensuite. Une case-charnière garde la musique du
-  milieu d'avant. Sans sous-biome sur les cases, la musique reste celle du chapitre.
+  milieu d'avant. Sans sous-biome sur les cases, la musique reste celle du chapitre. Elle se
+  joue **sur la projection seule** : au premier lancement, touchez « Activer le son ».
 
 ## Naviguer sur le plateau
 
@@ -181,12 +183,15 @@ Quatre types d'écart :
 ## « Tenir à deux » : les pages cachées, les empreintes, l'oiseau
 
 Chaque plateau cache des **pages** (huit au premier chapitre, dix ensuite). Les élèves **fouillent**
-en touchant le plateau : à côté, le plateau répond froid, tiède ou chaud et laisse une **empreinte**
-visible de toute la classe ; sur une page, une question s'ouvre. Les contours des pages révélées
-apparaissent pour tous ; l'emplacement exact ne l'est jamais. Un **oiseau** vole jusqu'au point
-touché et joue son humeur selon le résultat : il ne parle pas, personne ne le nomme ; Olu se tait
-pendant qu'il passe. Le **voile** se voit comme une bande grise le long du chemin, du départ jusqu'à
-la dernière case recouverte ; les mascottes recouvertes ont l'air triste, sans un mot.
+en touchant le plateau : à côté, le plateau répond froid, tiède ou chaud, et l'oiseau laisse une
+**plume** visible de toute la classe (couchée, froid ; penchée, tiède ; droite, chaud ; dorée, une
+page dort ici ; un ruban à la couleur de l'équipe) ; sur une page, une question s'ouvre. Les
+contours des pages révélées apparaissent pour tous ; l'emplacement exact ne l'est jamais. Un
+**oiseau** vole jusqu'au point touché, **s'y pose** et joue son humeur selon le résultat : il ne
+parle pas, personne ne le nomme ; Olu se tait pendant qu'il passe. Table de jeu coupée : une
+pastille à la couleur de l'équipe à la place de la plume. Le **voile** se voit à la peinture du plateau qui perd sa couleur le long du
+chemin, du départ jusqu'à la dernière case recouverte (une bande grise quand la « Table de jeu » est
+coupée) ; les mascottes recouvertes ont l'air triste, sans un mot.
 
 Côté admin, les polygones des pages se dessinent dans l'éditeur du chapitre (plateaux 1 à 4) ; une
 page sans polygone n'entre pas en jeu.

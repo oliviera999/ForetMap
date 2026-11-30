@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useGlTenirEquipe } from '../../hooks/useGlTenirEquipe.js';
 import { useGlTenirRetour } from '../../hooks/useGlTenirRetour.js';
 import { useGlTenirTiroir } from '../../hooks/useGlTenirTiroir.js';
@@ -7,6 +7,10 @@ import { GLTenirBandeau } from './GLTenirBandeau.jsx';
 import { GLTenirMoment } from './GLTenirMoment.jsx';
 import { GLTenirTiroir } from './GLTenirTiroir.jsx';
 import { OLU_LIGNE_COMPTES } from '../../constants/tenirTextes.js';
+import { peupleDeLEquipe, tableDeJeuActive, useGlTableDeJeu } from '../../utils/glTableDeJeu.js';
+import { useGlOverlay } from '../../utils/glOverlayQueue.js';
+import { biomeDuChapitre, mondeEnCours, racineDuMonde } from '../../utils/glMondeDeLaTable.js';
+import { useGlTourSons } from '../../hooks/useGlTourSons.js';
 import {
   aucunGesteDuTour,
   bandeauxDuMoment,
@@ -54,7 +58,10 @@ export function GLTenirEcranEquipe({
   onJeter = null,
   /** Résultat de `useGlChasse` (fouille au clic, question, carnet) ; `null` hors chasse. */
   chasse = null,
-  /** Modules G&L (`rewardsEnabled` conditionne « Mes badges ») ; `null` = tout allumé. */
+  /**
+   * Modules G&L (`rewardsEnabled` conditionne « Mes badges », `tableDeJeuEnabled` la table de
+   * jeu) ; `null` = tout allumé.
+   */
   modules = null,
   /** Tablette d'équipe (lien de classe) : ni badges ni chimère à proposer ; « Changer d'équipe ». */
   tablette = false,
@@ -86,6 +93,30 @@ export function GLTenirEcranEquipe({
    */
   finDuTour = null,
 }) {
+  // La table de jeu (lot ecrans-7) : sur la tablette et le compte d'un élève, jamais au poste
+  // du prof (la console reste l'outil ForêtMap, décision 34).
+  const table = useGlTableDeJeu(!agirPourEquipe && tableDeJeuActive(modules));
+  // La couleur du monde en cours et la nuit polaire (lot ecrans-11) : le monde de la musique,
+  // celui de la case la plus avancée jamais atteinte. Table éteinte ou poste du prof : rien.
+  const markersDeLaPartie = gameState?.markers;
+  const equipesDeLaPartie = gameState?.teams;
+  const evenementsDeLaPartie = gameState?.events;
+  const biomeChapitre = biomeDuChapitre(gameState?.game);
+  const monde = useMemo(
+    () =>
+      table.active
+        ? mondeEnCours(
+            {
+              markers: markersDeLaPartie,
+              teams: equipesDeLaPartie,
+              events: evenementsDeLaPartie,
+            },
+            biomeChapitre,
+          )
+        : null,
+    [table.active, markersDeLaPartie, equipesDeLaPartie, evenementsDeLaPartie, biomeChapitre],
+  );
+  const racine = racineDuMonde(table, monde);
   const phaseServie = tenir?.round?.phase || null;
   const tourOuvert = !!phaseServie && phaseServie !== 'clos';
   // Olu dit une fois, sur la tablette, où s'ouvrent le Marché et le Seuil — pas tant que le
@@ -276,6 +307,25 @@ export function GLTenirEcranEquipe({
     else if (!sondeProposee && sondeArmee) armerFouille(false);
   }, [sondeProposee, plateauArme, sondeArmee, armerFouille]);
 
+  // Les sons du tour (lot ecrans-11) : sur la tablette d'équipe seulement (volume 0,10), et
+  // pour un jet, l'oiseau ou le chapardeur, seulement ceux de son équipe. Le compte d'un élève et
+  // le poste du prof ne jouent rien.
+  useGlTourSons({
+    surface: tablette && !agirPourEquipe ? 'tablette' : null,
+    pret: pret && !!events,
+    events,
+    carnet: chasse?.carnet || null,
+    teamId,
+    teams: gameState?.teams,
+    roster: gameState?.roster,
+    plateau: gameState?.game?.chapter_plateau_number ?? null,
+  });
+
+  // File des surcouches (lot ecrans-8) : la question et son retour sont des états de la carte du
+  // moment. Ils s'affichent toujours ; ils tiennent la place pour que rien ne les recouvre.
+  useGlOverlay('question', pret && moment.etat === 'question');
+  useGlOverlay('retour', pret && moment.etat === 'retour');
+
   if (!pret) return null;
 
   const lignes = bandeauxDuMoment({
@@ -311,7 +361,10 @@ export function GLTenirEcranEquipe({
     <section
       className={`gl-tenir-ecran${tablette ? ' gl-tenir-ecran--tablette' : ''}${
         agirPourEquipe ? ' gl-tenir-ecran--poste' : ''
-      }${moment.fouille ? ' is-fouille' : ''}`}
+      }${moment.fouille ? ' is-fouille' : ''}${table.active ? ` ${table.className}` : ''}`}
+      style={racine.style}
+      {...racine.attributs}
+      data-peuple={table.active ? peupleDeLEquipe(team) : undefined}
       aria-label={`Équipe ${team.name}`}
       data-testid="gl-tenir-equipe"
       data-surface={tenir.surface || undefined}
@@ -330,6 +383,7 @@ export function GLTenirEcranEquipe({
         reconnexion={tempsReelCoupe || !!etatPerime}
         onReconnecter={relire}
         occupe={tourApi.busy}
+        table={table.active}
       />
       <div className="gl-tenir-ecran__corps">
         {/* Pendant une question (case ou zone), le plateau se floute et sort de l'arbre
@@ -393,6 +447,8 @@ export function GLTenirEcranEquipe({
             onPasserQuestion={
               agirPourEquipe ? () => caseQuestion.passer(questionDue?.markerId ?? null) : null
             }
+            table={table.active}
+            monde={monde}
           />
         </div>
         <GLTenirTiroir

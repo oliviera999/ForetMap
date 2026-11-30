@@ -56,8 +56,8 @@ test.describe('GL — Le Seuil (voyageur)', () => {
 
     await loginGlPlayer(page, seeded);
 
-    await expect(page.getByRole('heading', { name: 'Le Seuil', level: 2 })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Moi, voyageur' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Mon sac', level: 2 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Moi, en voyage' })).toBeVisible();
     await expect(page.locator('.gl-seuil-ring__level')).toHaveText('Niveau 2');
     await expect(page.locator('.gl-seuil-expedition__team')).toHaveText('Equipe A');
     await expect(page.getByText(/Séance en cours/)).toBeVisible();
@@ -76,7 +76,7 @@ test.describe('GL — Le Seuil (voyageur)', () => {
     // Un sort déjà servi ce chapitre « revient à la prochaine traversée » (GLSeuilView.jsx).
     await expect(spell).toContainText('revient à la prochaine traversée');
 
-    await page.getByRole('button', { name: 'Rejoindre le plateau' }).click();
+    await page.getByRole('button', { name: 'Rejoindre le chemin' }).click();
     await expect(page.locator('.gl-seuil')).toHaveCount(0);
     await request.put('/api/gl/admin/settings/gameplay.tenir_delai_fiche_secondes', {
       headers: { Authorization: `Bearer ${seeded.adminToken}` },

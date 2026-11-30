@@ -34,6 +34,8 @@ import '../shared/styles/empty-state.css';
 import './styles/gl-base.css';
 import './styles/gl-theme.css';
 import './styles/gl-tenir.css';
+// La table de jeu (lot ecrans-7) : après `gl-tenir.css`, elle l'habille sous `.gl-table`.
+import './styles/gl-table.css';
 import { AppGL } from './AppGL.jsx';
 import { ErrorBoundary } from '../components/ErrorBoundary.jsx';
 import { ImageLightboxProvider } from '../shared/components/ImageLightboxProvider.jsx';

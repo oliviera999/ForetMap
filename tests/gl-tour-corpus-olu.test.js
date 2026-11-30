@@ -141,15 +141,16 @@ test('accueil GL : bulles centrées, sans cible, avec variante MJ', async () => 
 test('parcours GL : chaque clé est un onglet où l’on atterrit vraiment', async () => {
   const { GL_DISCOVERY_TOURS, GL_WELCOME_TOUR_KEY } = await import(tourUrl);
   const runtimeUrl = pathToFileURL(join(__dirname, '../src/gl/constants/app-runtime.js')).href;
-  const { GL_VALID_TABS, GL_NATURE_TAB, GL_ADVENTURE_TAB, GL_MONDE_TAB, GL_JOUEURS_TAB } =
+  const { GL_VALID_TABS, GL_NATURE_TAB, GL_CARNET_TAB, GL_MONDE_TAB, GL_CARAVANE_TAB } =
     await import(runtimeUrl);
 
   /*
    * `resolveGlMainTabChange()` et `readStoredGlTab()` replient les identifiants de hub
-   * sur un sous-onglet : `tab` ne vaut donc **jamais** `nature`, `adventure`,
-   * `monde-gl` ni `joueurs`. Un parcours rangé sous l'un d'eux serait mort-né.
+   * sur un sous-onglet : `tab` ne vaut donc **jamais** `nature`, `carnet`, `caravane` ni
+   * `monde-gl` (lot ecrans-8 : cinq onglets). Un parcours rangé sous l'un d'eux serait
+   * mort-né — comme sous un ancien identifiant (`adventure`, `joueurs`).
    */
-  const HUB_IDS = [GL_NATURE_TAB.id, GL_ADVENTURE_TAB.id, GL_MONDE_TAB.id, GL_JOUEURS_TAB.id];
+  const HUB_IDS = [GL_NATURE_TAB.id, GL_CARNET_TAB.id, GL_MONDE_TAB.id, GL_CARAVANE_TAB.id];
   const reachable = new Set([...GL_VALID_TABS].filter((tab) => !HUB_IDS.includes(tab)));
 
   for (const key of Object.keys(GL_DISCOVERY_TOURS)) {
@@ -158,6 +159,20 @@ test('parcours GL : chaque clé est un onglet où l’on atterrit vraiment', asy
       reachable.has(key),
       `parcours ${key} : aucun onglet ne prend cette valeur, la visite ne se déclencherait jamais`,
     );
+  }
+});
+
+// Lot ecrans-8 : le « ? » du dock est devenu « Comprendre le jeu ».
+test('parcours GL : aucune bulle ne nomme plus le « ? » ni un regroupement retiré', async () => {
+  const { GL_DISCOVERY_TOURS, GL_HUB_STEPS } = await import(tourUrl);
+  assert.deepEqual(Object.keys(GL_HUB_STEPS), ['nature']);
+  for (const [key, tour] of Object.entries(GL_DISCOVERY_TOURS)) {
+    for (const text of tour.steps.flatMap(stepTexts)) {
+      assert.ok(!text.includes('« ? »'), `parcours ${key} : « ? » dans « ${text} »`);
+      for (const ancien of ['« L’aventure »', '« Le monde G&L »', '« Les joueurs »']) {
+        assert.ok(!text.includes(ancien), `parcours ${key} : ${ancien} dans une bulle`);
+      }
+    }
   }
 });
 

@@ -148,10 +148,14 @@ describe('GLTeamSessionView — tablette d’équipe', () => {
     // phrase n'est plus posée sous l'écran : Olu la dit, une fois.
     expect(screen.queryByTestId('gl-team-session-marche')).toBeNull();
     expect(screen.queryByText('Marché')).toBeNull();
+    // Lot ecrans-5 : la musique joue sur la projection seule — ni lecteur ni bouton de musique.
+    expect(screen.queryByTestId('gl-zone-music-toggle')).toBeNull();
+    expect(screen.queryByTestId('gl-plateau-music')).toBeNull();
+    expect(screen.queryByText('Activer le son')).toBeNull();
     expect(screen.queryByTestId('gl-team-session-comptes')).toBeNull();
     await waitFor(() =>
       expect(screen.getByTestId('gl-olu-bulle')).toHaveTextContent(
-        'Le Marché et le Seuil s’ouvrent depuis le compte de chacun.',
+        'Le Marché et « Mon sac » s’ouvrent depuis le compte de chacun.',
       ),
     );
     fireEvent.click(screen.getByTestId('gl-tenir-tiroir-bouton'));
@@ -211,7 +215,7 @@ describe('GLTeamSessionView — tablette d’équipe', () => {
       expect(screen.queryByTestId('gl-team-session-comptes')).toBeNull();
       await waitFor(() =>
         expect(screen.getByTestId('gl-olu-bulle')).toHaveTextContent(
-          'Le Marché et le Seuil s’ouvrent depuis le compte de chacun.',
+          'Le Marché et « Mon sac » s’ouvrent depuis le compte de chacun.',
         ),
       );
       const plateau = within(screen.getByTestId('gl-tenir-plateau')).getByTestId('plateau');

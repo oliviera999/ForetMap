@@ -24,7 +24,9 @@ const { emitGlGameEvent: emitTenirEvent } = require('../../../lib/realtime');
 const router = express.Router();
 
 /**
- * Dernier plateau du voyage : c'est là que la liasse du copiste se remet d'elle-même.
+ * Dernier plateau du voyage : en partie classique, c'est là que la liasse de fin se remet
+ * d'elle-même. En partie « Tenir », elle part quand le prof ouvre le double fond de la boîte
+ * (`POST /api/gl/copiste/ouvrir`), plus à la clôture.
  * L'année se joue en 4 plateaux depuis la fusion des chapitres 4 et 5 (taïga → toundra) ;
  * le chapitre « Toundra arctique » mis de côté n'a plus de plateau.
  */
@@ -199,11 +201,14 @@ async function updateGameStatus(req, res, nextStatus) {
       logger.warn({ err, gameId }, 'Compléments de clôture « Tenir à deux » en échec');
     }
   }
-  if (nextStatus === 'ended' && Number(gameRow.plateau_number) === LAST_PLATEAU) {
+  // Décision 42 (24/11/2026) : en « Tenir », la clôture du plateau 4 ne remet plus la liasse de
+  // fin de Sélène (le mot suspendu, le cri de l'oiseau) — le camp du plateau 4 se joue parfois
+  // des semaines avant juin. Elle part avec le double fond, sur un geste du prof.
+  if (nextStatus === 'ended' && !tenirMode && Number(gameRow.plateau_number) === LAST_PLATEAU) {
     try {
       await grantClosingFeuilletsForGame(db, { gameId, actorId: req.glAuth.userId });
     } catch (err) {
-      logger.warn({ err, gameId }, 'Liasse du copiste non remise');
+      logger.warn({ err, gameId }, 'Liasse de fin non remise');
     }
   }
 

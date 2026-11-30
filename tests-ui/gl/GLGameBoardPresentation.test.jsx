@@ -45,7 +45,9 @@ vi.mock('../../src/gl/hooks/useGLBoardMascotMotion.js', () => ({
   useGLBoardMascotMotion: () => stubs.motion,
 }));
 vi.mock('../../src/gl/components/GLBoardMarkers.jsx', () => ({
-  GLBoardMarkers: () => <div data-testid="board-markers" />,
+  GLBoardMarkers: ({ graves }) => (
+    <div data-testid="board-markers" data-graves={graves ? 'oui' : 'non'} />
+  ),
 }));
 vi.mock('../../src/gl/hooks/usePrefersReducedMotion.js', () => ({
   usePrefersReducedMotion: () => false,
@@ -168,7 +170,7 @@ describe('GLGameBoard — prop `presentation`', () => {
     expect(container.querySelector('.gl-board-world .gl-board-fit-layer img')).not.toBeNull();
   });
 
-  test('le voile : cerné d’un contour au tableau seulement', () => {
+  test('interrupteur coupé, le voile : cerné d’un contour au tableau seulement', () => {
     const avecVoile = {
       ...baseProps,
       markers: [
@@ -217,5 +219,240 @@ describe('GLMapView — transmet la présentation au plateau', () => {
     expect(nomsDesBoutons(container).filter((n) => /plateau/i.test(n))).toEqual([
       'Recentrer le plateau',
     ]);
+  });
+});
+
+// Lot ecrans-9 : la table de jeu ne vaut qu'en « Tenir » (`tenirLayers`), interrupteur allumé.
+describe('GLGameBoard — table de jeu (`tableDeJeu`)', () => {
+  const REPERES = [
+    { id: 1, x_pct: 10, y_pct: 50, order_index: 0 },
+    { id: 2, x_pct: 30, y_pct: 50, order_index: 1 },
+  ];
+  const enTenir = {
+    ...baseProps,
+    markers: REPERES,
+    tenirLayers: { carnet: null, voilePosition: -1 },
+  };
+  const graves = () => screen.getByTestId('board-markers').getAttribute('data-graves');
+
+  test('en « Tenir », table allumée : les cases sont gravées, dans les trois présentations', () => {
+    for (const presentation of ['standard', 'tenir', 'projection']) {
+      const { unmount } = render(
+        <GLGameBoard {...enTenir} tableDeJeu presentation={presentation} />,
+      );
+      expect(graves()).toBe('oui');
+      unmount();
+    }
+  });
+
+  test('interrupteur coupé, ou hors « Tenir » : les cases d’aujourd’hui', () => {
+    const coupe = render(<GLGameBoard {...enTenir} presentation="tenir" />);
+    expect(graves()).toBe('non');
+    coupe.unmount();
+    render(<GLGameBoard {...baseProps} markers={REPERES} tableDeJeu presentation="tenir" />);
+    expect(graves()).toBe('non');
+  });
+
+  test('GLMapView transmet l’interrupteur au plateau', () => {
+    const gameState = {
+      game: { id: 10, title: 'Plateau 1', map_image_url: '/maps/map-foret.svg' },
+      markers: REPERES,
+      teams: TEAMS,
+    };
+    render(
+      <GLMapView
+        gameState={gameState}
+        roster={ROSTER}
+        tenirLayers={enTenir.tenirLayers}
+        tableDeJeu
+        presentation="tenir"
+      />,
+    );
+    expect(graves()).toBe('oui');
+  });
+});
+
+describe('GLGameBoard — figurines (lot ecrans-9)', () => {
+  const REPERES = [
+    { id: 1, x_pct: 10, y_pct: 50, order_index: 0 },
+    { id: 2, x_pct: 30, y_pct: 50, order_index: 1 },
+    { id: 3, x_pct: 50, y_pct: 50, order_index: 2 },
+    { id: 4, x_pct: 70, y_pct: 50, order_index: 3 },
+  ];
+  const equipes = [
+    { ...TEAMS[0], titre: 'Gardiennes du gué', position_marker_id: 1 },
+    { ...TEAMS[1], position_marker_id: 4 },
+  ];
+  const props = {
+    ...baseProps,
+    teams: equipes,
+    markers: REPERES,
+    currentTeamId: 2,
+    tenirLayers: { carnet: null, voilePosition: 1 },
+  };
+
+  test('table allumée : fanions, fanion pâli sous le voile, étiquette lue sur l’épingle', () => {
+    const { container } = render(<GLGameBoard {...props} tableDeJeu presentation="tenir" />);
+    const fanions = screen.getAllByTestId('gl-board-mascot-fanion');
+    expect(fanions.map((f) => f.textContent)).toEqual(['Les Racines', 'Les Crinièr…']);
+    expect(fanions.map((f) => f.dataset.sousVoile ?? null)).toEqual(['true', null]);
+    // L'équipe dont c'est le tour : un liseré d'or sur son tissu.
+    expect(fanions[1].classList.contains('gl-board-mascot__fanion--tour')).toBe(true);
+    expect(fanions[1].querySelector('path').getAttribute('stroke')).toBe('#c9a227');
+    expect(fanions[0].querySelector('path').getAttribute('stroke')).toBeNull();
+    // Aucun mot du voile ni du titre à l'écran, hors du texte réservé aux lecteurs d'écran.
+    expect(screen.queryByTestId('gl-board-mascot-titre')).toBeNull();
+    expect(screen.queryByTestId('gl-board-mascot-voile')).toBeNull();
+    const epingles = [...container.querySelectorAll('.gl-board-team-pin')];
+    expect(epingles.every((e) => e.classList.contains('gl-board-team-pin--figurine'))).toBe(true);
+    expect(epingles[0].textContent).toBe('Les Racines, Gardiennes du gué, sous le voile');
+    expect(epingles[0].querySelector('.gl-visually-hidden').textContent).toBe(
+      ', Gardiennes du gué, sous le voile',
+    );
+    expect(epingles[1].textContent).toBe('Les Crinières, voile à 2 cases');
+    expect(epingles[0].dataset.teamId).toBe('1');
+    expect(container.querySelector('.gl-board.gl-board--table')).not.toBeNull();
+  });
+
+  test('projection : figurines aussi, épingles en `span`', () => {
+    const { container } = render(<GLGameBoard {...props} tableDeJeu presentation="projection" />);
+    expect(screen.getAllByTestId('gl-board-mascot-fanion')).toHaveLength(2);
+    const epingles = [...container.querySelectorAll('.gl-board-team-pin')];
+    expect(epingles.map((e) => e.tagName)).toEqual(['SPAN', 'SPAN']);
+    expect(epingles[0].textContent).toContain('sous le voile');
+  });
+
+  test('interrupteur coupé : les pilules et les épingles d’aujourd’hui', () => {
+    const { container } = render(<GLGameBoard {...props} presentation="tenir" />);
+    expect(screen.queryByTestId('gl-board-mascot-fanion')).toBeNull();
+    expect(screen.getAllByTestId('gl-board-mascot-voile').map((v) => v.textContent)).toEqual([
+      'sous le voile',
+      'voile à 2 cases',
+    ]);
+    expect(container.querySelector('.gl-board-team-pin--figurine')).toBeNull();
+    expect(container.querySelector('.gl-board--table')).toBeNull();
+  });
+});
+
+describe('GLGameBoard — le tour sort du dessin (lot ecrans-9)', () => {
+  const REPERES = [
+    { id: 1, x_pct: 10, y_pct: 50, order_index: 0 },
+    { id: 2, x_pct: 30, y_pct: 50, order_index: 1 },
+  ];
+  const avecTours = {
+    ...baseProps,
+    markers: REPERES,
+    turnsEnabled: true,
+    roundNumber: 3,
+  };
+  const enTenir = { ...avecTours, tenirLayers: { carnet: null, voilePosition: -1 } };
+
+  test('« Tenir », table allumée, vu par un élève : aucun compteur dans le plateau', () => {
+    for (const presentation of ['standard', 'tenir', 'projection']) {
+      const { container, unmount } = render(
+        <GLGameBoard {...enTenir} tableDeJeu presentation={presentation} />,
+      );
+      const plateau = container.querySelector('.gl-board-shell');
+      expect(plateau).not.toBeNull();
+      expect(plateau.querySelector('[data-testid="gl-board-turn-hud"]')).toBeNull();
+      expect(plateau.querySelector('[data-testid="gl-board-turn-counter"]')).toBeNull();
+      expect(plateau.textContent).not.toMatch(/Tour n°/);
+      unmount();
+    }
+  });
+
+  test('le jeu classique garde son compteur', () => {
+    render(<GLGameBoard {...avecTours} tableDeJeu />);
+    expect(screen.getByTestId('gl-board-turn-counter').textContent).toBe('Tour n°3');
+  });
+
+  test('interrupteur coupé : le compteur d’aujourd’hui en présentation standard', () => {
+    render(<GLGameBoard {...enTenir} />);
+    expect(screen.getByTestId('gl-board-turn-counter').textContent).toBe('Tour n°3');
+  });
+
+  test('le prof garde son outil de console (« Nouveau tour »)', () => {
+    render(<GLGameBoard {...enTenir} tableDeJeu canManageTurn onNextTurn={() => {}} />);
+    expect(screen.getByTestId('gl-board-turn-hud')).toBeTruthy();
+    expect(screen.getByTestId('gl-board-turn-next').textContent).toBe('Nouveau tour');
+  });
+});
+
+describe('GLGameBoard — le voile pâlit la peinture (lot ecrans-9)', () => {
+  const avecVoile = {
+    ...baseProps,
+    markers: [
+      { id: 1, x_pct: 10, y_pct: 50, order_index: 0 },
+      { id: 2, x_pct: 30, y_pct: 50, order_index: 1 },
+    ],
+    tenirLayers: {
+      carnet: { pages: [{ zoneKey: 'z1', etat: 'palie', contour: { x: 0.5, y: 0.5 } }] },
+      voilePosition: 1,
+    },
+  };
+
+  test('table allumée : la peinture du plateau pâlie, ni bande ni contour, au tableau aussi', () => {
+    for (const presentation of ['tenir', 'projection']) {
+      const { container, unmount } = render(
+        <GLGameBoard {...avecVoile} tableDeJeu presentation={presentation} />,
+      );
+      const layer = container.querySelector('[data-testid="gl-voile-layer"]');
+      expect(layer.getAttribute('data-mode')).toBe('palir');
+      expect(layer.getAttribute('aria-label')).toBe('le voile');
+      // La même image que le plateau, peinte une seconde fois.
+      const plateau = container.querySelector('.gl-board-fit-layer img');
+      expect(layer.querySelector('image').getAttribute('href')).toBe(plateau.getAttribute('src'));
+      expect(layer.querySelectorAll('.gl-voile-page-palie')).toHaveLength(1);
+      expect(container.querySelector('.gl-voile-bande')).toBeNull();
+      expect(container.querySelector('.gl-voile-contour')).toBeNull();
+      unmount();
+    }
+  });
+});
+
+describe('GLGameBoard — le fil doré de la Trame (lot ecrans-9)', () => {
+  const avecPages = {
+    ...baseProps,
+    markers: [
+      { id: 1, x_pct: 10, y_pct: 50, order_index: 0 },
+      { id: 2, x_pct: 30, y_pct: 50, order_index: 1 },
+    ],
+    tenirLayers: {
+      carnet: {
+        pages: [
+          { zoneKey: 'z1', etat: 'tenue', contour: { x: 0.3, y: 0.3 } },
+          { zoneKey: 'z2', etat: 'tenue', contour: { x: 0.1, y: 0.7 } },
+        ],
+      },
+      voilePosition: -1,
+    },
+  };
+
+  test('table allumée : un fil par page tenue, sur la tablette comme au tableau', () => {
+    for (const presentation of ['tenir', 'projection']) {
+      const { unmount } = render(
+        <GLGameBoard {...avecPages} tableDeJeu presentation={presentation} />,
+      );
+      const calque = screen.getByTestId('gl-trame-fils');
+      expect(calque.querySelectorAll('.gl-trame-fil__trait')).toHaveLength(2);
+      unmount();
+    }
+  });
+
+  test('au camp, les fils scintillent ; interrupteur coupé : aucun fil', () => {
+    const camp = render(
+      <GLGameBoard
+        {...avecPages}
+        chapter={{ ...baseProps.chapter, status: 'ended' }}
+        tableDeJeu
+        presentation="projection"
+      />,
+    );
+    expect(screen.getByTestId('gl-trame-fils').classList.contains('gl-trame-fils--camp')).toBe(
+      true,
+    );
+    camp.unmount();
+    render(<GLGameBoard {...avecPages} presentation="tenir" />);
+    expect(screen.queryByTestId('gl-trame-fils')).toBeNull();
   });
 });

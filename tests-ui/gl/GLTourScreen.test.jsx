@@ -118,6 +118,27 @@ describe('GLTourScreen', () => {
     expect(screen.getByTestId('gl-tour-olu')).toHaveTextContent('manchot');
   });
 
+  test('après « Clore le chapitre », une ligne d’aide vers les marges du copiste', async () => {
+    render(
+      <GLTourScreen
+        game={{ id: 7 }}
+        teams={teams}
+        roster={[]}
+        tenir={tenir}
+        token="tok"
+        onReloadGame={vi.fn()}
+      />,
+    );
+    const clore = await screen.findByRole('button', { name: 'Clore le chapitre' });
+    const aide = screen.getByText(
+      "Au camp : « Marges du copiste », puis ouvrez l'enveloppe du monde.",
+    );
+    expect(clore.parentElement).toBe(aide.parentElement);
+    expect(Boolean(clore.compareDocumentPosition(aide) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(
+      true,
+    );
+  });
+
   test('ordre de l’écran (K6) : bandeau, demandes, équipes, puis Olu et le reste', async () => {
     apiGlMock.mockImplementation(async (path) => {
       if (path.endsWith('/tenir/tour')) return tourView({ surface: 'tablette' });

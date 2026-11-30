@@ -24,6 +24,8 @@ test.describe('GL profil utilisateur', () => {
     );
     await page.reload();
 
+    // Table de jeu (lot ecrans-7.5) : « Mon profil » est derrière le médaillon et le nom.
+    await page.getByTestId('gl-topbar-compte-bouton').click();
     await page.getByRole('button', { name: 'Mon profil' }).click();
     const dialog = page.getByRole('dialog', { name: 'Mon profil GL' });
     await expect(dialog).toBeVisible();

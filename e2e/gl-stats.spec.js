@@ -78,12 +78,12 @@ test.describe('GL statistiques joueur', () => {
       { timeout: 20000 },
     );
 
-    await page.getByRole('status', { name: /voir mes statistiques/i }).click();
+    await page.getByRole('status', { name: /voir ma bourse et mes progrès/i }).click();
     await statsResponse;
 
-    const dialog = page.getByRole('dialog', { name: 'Mes statistiques' });
+    const dialog = page.getByRole('dialog', { name: 'Ma bourse et mes progrès' });
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole('heading', { name: /Mes statistiques/i })).toBeVisible();
+    await expect(dialog.getByRole('heading', { name: /Ma bourse et mes progrès/i })).toBeVisible();
     await expect(dialog.getByText(/Cœurs possédés/i)).toBeVisible();
     await expect(dialog.getByText(/Espèces étudiées/i)).toBeVisible();
   });

@@ -31,6 +31,14 @@ vi.mock('../../src/gl/components/GLLearningAcknowledgeButton.jsx', () => ({
   },
 }));
 
+// Trace de passage (contenu-5.6) : son contenu se teste dans GLTracePassage.test.jsx ; ici, son
+// seul montage, près du bouton « Marquer comme appris ».
+vi.mock('../../src/gl/components/GLTracePassage.jsx', () => ({
+  GLTracePassage({ type, reference }) {
+    return <span data-testid="gl-trace-mock">{`${type}:${reference}`}</span>;
+  },
+}));
+
 import { GLSpeciesDetailModal } from '../../src/gl/components/GLSpeciesDetailModal.jsx';
 const fullSpecies = {
   species_code: 'SP0001',
@@ -163,6 +171,21 @@ describe('GLSpeciesDetailModal', () => {
     expect(screen.getByRole('button', { name: /Marquer comme appris/i })).toBeInTheDocument();
   });
 
+  test('trace de passage : montée près du bouton, absente sans compte de progression', () => {
+    const learningProgress = { isSpeciesLearned: () => false, markLocal: vi.fn() };
+    const { unmount } = render(
+      <GLSpeciesDetailModal
+        species={fullSpecies}
+        onClose={vi.fn()}
+        learningProgress={learningProgress}
+      />,
+    );
+    expect(screen.getByTestId('gl-trace-mock')).toHaveTextContent('species:SP0001');
+    unmount();
+    render(<GLSpeciesDetailModal species={fullSpecies} onClose={vi.fn()} />);
+    expect(screen.queryByTestId('gl-trace-mock')).not.toBeInTheDocument();
+  });
+
   test('affiche le popover feuillet après révélation à l étude', async () => {
     const learningProgress = {
       isSpeciesLearned: () => false,
@@ -178,7 +201,7 @@ describe('GLSpeciesDetailModal', () => {
       />,
     );
     await userEvent.click(screen.getByRole('button', { name: /Marquer comme appris/i }));
-    expect(screen.getByRole('dialog', { name: /Feuillet : Ours polaire/i })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: /Page : Ours polaire/i })).toBeInTheDocument();
     expect(screen.getByText('Texte du feuillet révélé.')).toBeInTheDocument();
   });
 
@@ -203,6 +226,7 @@ describe('GLSpeciesDetailModal', () => {
         />,
       );
       const dialog = screen.getByRole('dialog');
+      expect(screen.queryByTestId('gl-trace-mock')).not.toBeInTheDocument();
       // La fiche se lit toujours.
       expect(within(dialog).getByRole('heading', { name: 'Fennec' })).toBeInTheDocument();
       expect(within(dialog).getByText('Prédateur nocturne')).toBeInTheDocument();

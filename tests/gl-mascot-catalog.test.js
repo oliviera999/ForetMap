@@ -14,9 +14,11 @@ const { pathToFileURL } = require('node:url');
 const { initSchema, execute, queryAll } = require('../database');
 const { createVisitMascotPack } = require('./helpers/glFixtures');
 const {
+  getGlMascotCatalogParts,
   getGlUnifiedMascotCatalog,
   getGlUnifiedMascotById,
 } = require('../lib/glUnifiedMascotCatalog');
+const { upsertGlSetting } = require('../lib/glSettings');
 
 const PALETTE_PATH = path.join(__dirname, '..', 'src', 'gl', 'utils', 'glMascotCatalog.js');
 const stamp = Date.now();
@@ -39,6 +41,7 @@ before(async () => {
 });
 
 after(async () => {
+  await upsertGlSetting('gameplay.oiseau_temoin_pack_id', '');
   for (const p of created) await execute('DELETE FROM visit_mascot_packs WHERE id = ?', [p.id]);
 });
 
@@ -114,4 +117,51 @@ test('palette de repli SVG : chaque entrée a un type, des couleurs et un id gl-
     assert.ok(/^#[0-9a-fA-F]{3,8}$/.test(entry.secondaryColor));
   }
   assert.equal(mod.getGlMascotById('inconnu'), null);
+});
+
+// Lot ecrans-10 (décision 41) : le pack de l'oiseau témoin n'est jamais proposé à une équipe,
+// mais l'oiseau doit le trouver pour s'animer — le choix et le rendu sont séparés.
+test('oiseau témoin, réglage vide : rien n’est exclu, aucun témoin', async () => {
+  await upsertGlSetting('gameplay.oiseau_temoin_pack_id', '');
+  const { choix, temoin } = await getGlMascotCatalogParts();
+  assert.equal(temoin, null);
+  assert.ok(choix.some((m) => m.id === olu.catalogId));
+  assert.ok(await getGlUnifiedMascotById(olu.catalogId));
+});
+
+test('oiseau témoin, réglage posé : absent du choix et de l’affectation, servi pour le rendu', async () => {
+  await upsertGlSetting('gameplay.oiseau_temoin_pack_id', gnome.catalogId);
+  try {
+    const { choix, temoin } = await getGlMascotCatalogParts();
+    assert.equal(temoin?.id, gnome.catalogId);
+    assert.equal(temoin?.renderer, 'sprite_cut', 'le rendu trouve le pack');
+    assert.ok(!choix.some((m) => m.id === gnome.catalogId));
+    assert.ok(
+      choix.some((m) => m.id === licorne.catalogId),
+      'les autres packs restent',
+    );
+    const catalog = await getGlUnifiedMascotCatalog();
+    assert.ok(!catalog.some((m) => m.id === gnome.catalogId), 'liste de choix sans le témoin');
+    assert.equal(await getGlUnifiedMascotById(gnome.catalogId), null, 'pas affectable');
+  } finally {
+    await upsertGlSetting('gameplay.oiseau_temoin_pack_id', '');
+  }
+  assert.ok(await getGlUnifiedMascotById(gnome.catalogId), 'réglage vidé : de nouveau proposé');
+});
+
+test('oiseau témoin, réglage vers un pack inconnu ou brouillon : aucun témoin, rien d’exclu', async () => {
+  await upsertGlSetting('gameplay.oiseau_temoin_pack_id', draft.catalogId);
+  try {
+    const { choix, temoin } = await getGlMascotCatalogParts();
+    assert.equal(temoin, null);
+    assert.ok(choix.some((m) => m.id === gnome.catalogId));
+  } finally {
+    await upsertGlSetting('gameplay.oiseau_temoin_pack_id', '');
+  }
+});
+
+test('la composition automatique lit le catalogue de choix (sans le témoin)', () => {
+  const fs = require('node:fs');
+  const src = fs.readFileSync(path.join(__dirname, '..', 'lib', 'glTeamComposition.js'), 'utf8');
+  assert.match(src, /deps\.getMascotCatalog \|\| getGlUnifiedMascotCatalog/);
 });

@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import '../styles/gl-rewards.css';
+import { useGlOverlay } from '../utils/glOverlayQueue.js';
 import { RewardsPanel } from '../../shared/rewards/RewardsPanel.jsx';
 import { useGlRewards } from '../hooks/useGlRewards.js';
 import { useGlNarrator } from '../hooks/useGlNarrator.js';
@@ -25,12 +27,28 @@ export function GLRewardsPanel({
   const enabled = modules ? isModuleEnabled(modules, 'rewardsEnabled') : true;
   const { data, markSeen, projection } = useGlRewards({ enabled });
   const { narrator, frozen } = useGlNarrator();
+  /*
+   * File des surcouches (lot ecrans-8) : la célébration d'un badge partage le rang « gain ». Elle
+   * attend son tour — le panneau reste en consultation (`readOnly`, sans célébration) tant qu'une
+   * autre surcouche est ouverte — et rend la place dès qu'elle se ferme.
+   */
+  const [fetes, setFetes] = useState('');
+  const nonVus = (data?.rewards || [])
+    .filter((r) => r && r.seen === false)
+    .map((r) => r.key)
+    .join('|');
+  const aFeter = enabled && !projection && !!nonVus && nonVus !== fetes;
+  const sonTour = useGlOverlay('gain', aFeter);
   if (!enabled || projection || !data) return null;
   return (
     <div className="gl-rewards" data-testid={testId}>
       <RewardsPanel
         data={data}
-        onSeen={markSeen}
+        readOnly={aFeter && !sonTour}
+        onSeen={() => {
+          setFetes(nonVus);
+          markSeen();
+        }}
         title={title}
         headingLevel={headingLevel}
         // Olu se fige tant que l'oiseau témoin joue : la célébration garde sa liste, sans bulle.

@@ -1559,7 +1559,7 @@ a.gl-glossary-inline-link:hover,
 }
 
 .gl-board-action--display {
-  border-color: #bae6fd;
+  border-color: rgba(201, 162, 39, 0.4);
   background: var(--gl-select-surface-soft);
   color: var(--gl-color-text);
 }
@@ -1779,8 +1779,11 @@ a.gl-glossary-inline-link:hover,
   min-height: 420px;
   overflow: hidden;
   border-radius: var(--gl-radius-md);
-  border: 1px solid #bae6fd;
-  background: #e0f2fe;
+  /* Décision I9 (addendum 2, 24/11/2026) : plus le bleu ciel de ForêtMap. Fond sombre à la couleur
+     du monde (`--gl-color-primary`, posée par le thème du chapitre), liseré à l'ocre doré de la
+     charte. La table de jeu (lot ecrans-7) se pose par-dessus ; ce fond reste son repli. */
+  border: 1px solid rgba(201, 162, 39, 0.4);
+  background: radial-gradient(120% 90% at 50% 45%, var(--gl-color-primary) 0%, #04191b 100%);
   --gl-board-mascot-h: clamp(54px, 10vw, 72px);
   --gl-board-team-label-gap: 6px;
 }
@@ -3378,6 +3381,49 @@ a.gl-glossary-inline-link:hover,
 
 .gl-help-btn.is-pulsing {
   animation: attentionPulse 1.6s ease-in-out infinite;
+}
+
+/*
+ * « Comprendre le jeu » (lot ecrans-8) : le bouton du dock porte son libellé — ou, quand la
+ * médiathèque l'a, son icône peinte (28 px) dans la pastille ronde d'avant.
+ */
+.gl-help-btn--comprendre {
+  width: auto;
+  height: auto;
+  min-height: 44px;
+  padding: 0 var(--gl-space-3);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.gl-help-btn--icone {
+  width: 44px;
+  padding: 0;
+}
+
+.gl-help-btn__icone,
+.gl-tab-icone {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.gl-comprendre__aide-titre {
+  margin: 0 0 6px;
+  font-size: var(--text-sm);
+}
+
+.gl-comprendre__entrees {
+  display: grid;
+  gap: var(--gl-space-2);
+  margin: var(--gl-space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gl-comprendre__entree {
+  justify-content: flex-start;
+  width: 100%;
 }
 
 .gl-help-dialog {

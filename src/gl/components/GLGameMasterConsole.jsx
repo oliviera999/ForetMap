@@ -34,6 +34,9 @@ const GLGameMasterConsoleLive = lazyAvecReprise(() => import('./mj/GLGameMasterC
 const GLDefisConsolePanel = lazyAvecReprise(() =>
   import('./defis/GLDefisConsolePanel.jsx').then((m) => ({ default: m.GLDefisConsolePanel })),
 );
+const GLCopisteMargesProf = lazyAvecReprise(() =>
+  import('./mj/GLCopisteMargesProf.jsx').then((m) => ({ default: m.GLCopisteMargesProf })),
+);
 
 function MjSectionFallback() {
   return <p className="gl-hint">Chargement de la section…</p>;
@@ -72,6 +75,8 @@ export function GLGameMasterConsole({
   onLaunchSpell = null,
 }) {
   const { confirm, prompt } = useAppDialogs();
+  // « Marges du copiste » : la partie dont le prof lit les notes en grand texte (lot contenu-6).
+  const [copisteGameId, setCopisteGameId] = useState(null);
   const [mjSection, setMjSection] = useState('parties');
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [createName, setCreateName] = useState('Partie découverte');
@@ -793,6 +798,14 @@ export function GLGameMasterConsole({
         <GLButton
           type="button"
           size="sm"
+          variant="secondary"
+          onClick={() => setCopisteGameId(Number(item.id))}
+        >
+          Marges du copiste
+        </GLButton>
+        <GLButton
+          type="button"
+          size="sm"
           variant="danger"
           onClick={() => removeGame(item.id)}
           disabled={busy}
@@ -1124,6 +1137,11 @@ export function GLGameMasterConsole({
           />
         )}
       </Suspense>
+      {copisteGameId ? (
+        <Suspense fallback={null}>
+          <GLCopisteMargesProf gameId={copisteGameId} onClose={() => setCopisteGameId(null)} />
+        </Suspense>
+      ) : null}
     </section>
   );
 }

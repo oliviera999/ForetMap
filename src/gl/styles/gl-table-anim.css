@@ -1,0 +1,78 @@
+/*
+ * ── Les animations de la table de jeu (lot ecrans-11) ──
+ * Les images clés des moments forts (`GLMomentFort`) et de la note d'Olu (`GLOluBulle`). Elles
+ * vivent à part de `gl-table.css`, dont chaque règle doit être sous `.gl-table`
+ * (`tests-ui/gl/gl-table-typographie.test.jsx`) ; importée par ces deux composants. Mouvement
+ * réduit : les règles de `gl-table.css` les coupent (`.is-reduit`, `prefers-reduced-motion`).
+ */
+@keyframes gl-moment-fondu {
+  0% {
+    opacity: 0;
+  }
+  12%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes gl-moment-deroule {
+  0% {
+    clip-path: inset(0 45% 0 45%);
+  }
+  25%,
+  80% {
+    clip-path: inset(0 0 0 0);
+  }
+  100% {
+    clip-path: inset(0 45% 0 45%);
+  }
+}
+@keyframes gl-moment-couleur {
+  0%,
+  15% {
+    clip-path: inset(0 100% 0 0);
+  }
+  65%,
+  100% {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes gl-moment-fil {
+  0%,
+  20% {
+    stroke-dashoffset: 130;
+  }
+  65%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes gl-moment-noeud {
+  0%,
+  60% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  75%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes gl-moment-feu {
+  to {
+    transform: translateX(-50%) scaleY(1.08);
+  }
+}
+@keyframes gl-olu-note-pose {
+  from {
+    opacity: 0;
+    transform: rotate(0deg) translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-1.5deg);
+  }
+}

@@ -13,6 +13,7 @@ import { GLButton } from '../ui/GLButton.jsx';
 import { GLMapView } from '../GLMapView.jsx';
 import { GLTenirEcranEquipe } from './GLTenirEcranEquipe.jsx';
 import { GLTenirPiste } from './GLTenirPiste.jsx';
+import { tableDeJeuActive } from '../../utils/glTableDeJeu.js';
 
 const NOOP = () => {};
 /** Rechargement après un évènement temps réel : regroupé, et étalé entre tablettes. */
@@ -37,9 +38,10 @@ const RELOAD_JITTER_MS = 500;
  * carte du moment dit « Le tour se joue au tableau. » : le prof porte les gestes depuis son poste.
  *
  * `onEnded(message)` : la session ne vaut plus (déconnectée par le prof, lien régénéré, partie
- * close) → retour au code de la classe. `onQuit` : « Changer d'équipe ».
+ * close) → retour au code de la classe. `onQuit` : « Changer d'équipe ». `modules` : les modules
+ * G&L, transmis à l'écran d'équipe (la table de jeu, lot ecrans-7).
  */
-export function GLTeamSessionView({ auth, token, onQuit, onEnded }) {
+export function GLTeamSessionView({ auth, token, modules = null, onQuit, onEnded }) {
   const gameId = Number(auth?.teamSession?.gameId) || null;
   const teamId = Number(auth?.teamSession?.teamId) || null;
   const [gameState, setGameState] = useState(null);
@@ -56,7 +58,7 @@ export function GLTeamSessionView({ auth, token, onQuit, onEnded }) {
         onEnded?.(err.message || '');
         return;
       }
-      setError(err.message || 'Chargement de la partie impossible');
+      setError(err.message || 'Le voyage ne s’ouvre pas pour l’instant. Réessayez dans un moment.');
     }
   }, [gameId, onEnded]);
 
@@ -159,6 +161,7 @@ export function GLTeamSessionView({ auth, token, onQuit, onEnded }) {
       fouilleMode={chasse.fouilleMode}
       onFouille={chasse.fouiller}
       presentation={presentation}
+      tableDeJeu={tableDeJeuActive(modules)}
     />
   );
   const ouvrirSort = (code) =>
@@ -167,7 +170,7 @@ export function GLTeamSessionView({ auth, token, onQuit, onEnded }) {
   const piste = useGlTenirPiste();
 
   return (
-    <GLMascotCatalogProvider token={null}>
+    <GLMascotCatalogProvider token={null} temoinToken={token}>
       <div
         className={`gl-team-session${ecranPret ? ' gl-team-session--ecran' : ''}`}
         data-testid="gl-team-session"
@@ -194,6 +197,7 @@ export function GLTeamSessionView({ auth, token, onQuit, onEnded }) {
             onReloadGame={reloadGame}
             onJeter={ouvrirSort}
             chasse={chasse}
+            modules={modules}
             tablette
             onChangerEquipe={onQuit}
             onOuvrirPiste={piste.ouvrir}
@@ -206,7 +210,7 @@ export function GLTeamSessionView({ auth, token, onQuit, onEnded }) {
           plateau('standard')
         ) : !error ? (
           <p className="gl-hint" role="status">
-            Chargement de la partie…
+            Chargement de la séance…
           </p>
         ) : null}
         <GLTenirPiste

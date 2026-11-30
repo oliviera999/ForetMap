@@ -20,7 +20,7 @@ function libelleUnite(d) {
       .join(' · ');
     if (pays) return pays;
   }
-  return `Plateau ${d.plateau}`;
+  return `Monde ${d.plateau}`;
 }
 
 /**
@@ -79,7 +79,7 @@ export function GLDefisView({ gameId, teamId = null }) {
   if (!liste.actifs) {
     return (
       <p className="gl-hint" role="status" data-testid="gl-defis-fermes">
-        Les défis de la Trame ne sont pas ouverts pour cette partie.
+        Les défis de la Trame ne sont pas ouverts pour cette séance.
       </p>
     );
   }

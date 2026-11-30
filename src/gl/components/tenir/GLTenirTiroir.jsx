@@ -1,3 +1,4 @@
+import { GLJetonGemme } from '../GLJetonGemme.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useOverlayHistoryBack } from '../../../shared/platform/useOverlayHistoryBack.js';
 import { GLButton } from '../ui/GLButton.jsx';
@@ -9,6 +10,13 @@ import { GLDefisCasePanel } from './GLDefisCasePanel.jsx';
 import { GLEquipeAppareils } from './GLEquipeAppareils.jsx';
 import { ROLES_EN_CONSEIL } from '../../../shared/glSortMomentsCore.js';
 import { boursesDeLEquipe, casesEnPastilles } from '../../utils/glTenirMoment.js';
+import { tableDeJeuActive } from '../../utils/glTableDeJeu.js';
+import { GLSymboleGrave } from './glSymbolesGraves.jsx';
+import { GLIconePeinte } from '../GLIconePeinte.jsx';
+
+/** Légende des plumes de l'oiseau (table de jeu, lot ecrans-10). */
+export const LEGENDE_DES_PLUMES =
+  'Les plumes de l’oiseau : couchée, froid ; penchée, tiède ; droite, chaud ; dorée, une page dort ici.';
 
 /**
  * Tiroir « L'équipe » de l'écran d'équipe (« Tenir à deux », écrans de séance) : fermé par
@@ -89,6 +97,9 @@ export function GLTenirTiroir({
 
   if (!ouvert) return null;
   const cases = casesEnPastilles(casesAVenir);
+  // Table de jeu (lot ecrans-9) : les cases à venir montrent le symbole gravé du plateau ;
+  // l'emoji reste au poste du prof (la console) et quand l'interrupteur est coupé.
+  const symboles = tableDeJeuActive(modules) && !auPoste;
   const bourses = auPoste ? [] : boursesDeLEquipe(membres);
   const sansCompte = tablette || auPoste;
   return (
@@ -122,7 +133,9 @@ export function GLTenirTiroir({
                 <li key={b.id} className="gl-tenir-bourse" title={b.complet}>
                   <span className="gl-tenir-bourse__nom">{b.nom}</span>
                   {b.gemmes != null ? (
-                    <span className="gl-tenir-bourse__gemmes">💎 {b.gemmes}</span>
+                    <span className="gl-tenir-bourse__gemmes">
+                      <GLJetonGemme /> {b.gemmes}
+                    </span>
                   ) : null}
                 </li>
               ))}
@@ -137,7 +150,7 @@ export function GLTenirTiroir({
                 <li key={c.cle} className="gl-tenir-case" title={c.complet}>
                   <span className="gl-tenir-case__numero">{c.numero ?? '?'}</span>
                   <span className="gl-tenir-case__icone" aria-hidden="true">
-                    {c.icone}
+                    {symboles ? <GLSymboleGrave symbole={c.symbole} /> : c.icone}
                   </span>
                   <span className="gl-tenir-case__libelle">{c.libelle}</span>
                 </li>
@@ -147,7 +160,7 @@ export function GLTenirTiroir({
         ) : null}
         {reserve ? (
           <p className="gl-tenir-tiroir__reserve" data-testid="gl-tenir-reserve">
-            Réserve de la caravane : 💎 {reserve.power}
+            Réserve de la caravane : <GLJetonGemme /> {reserve.power}
             <span className="fm-visually-hidden">
               {' '}
               (les gains au-dessus du plafond y vont ; elle paie d’abord les sorts de l’équipe)
@@ -171,10 +184,17 @@ export function GLTenirTiroir({
             ref={carnetRef}
             className="gl-tenir-tiroir__carnet"
             tabIndex={-1}
-            aria-label="Carnet de la classe"
+            aria-label="Carnet de la caravane"
             data-testid="gl-tenir-tiroir-carnet"
           >
             {peutLire ? <p className="gl-hint gl-role-conseil">{ROLES_EN_CONSEIL.lire}</p> : null}
+            {/* Table de jeu (lot ecrans-10) : la légende des plumes que l'oiseau laisse. */}
+            {symboles ? (
+              <p className="gl-tenir-tiroir__plumes" data-testid="gl-tenir-legende-plumes">
+                <GLIconePeinte cle="GL_plume_chaud" className="gl-tenir-tiroir__plume-icone" />
+                {LEGENDE_DES_PLUMES}
+              </p>
+            ) : null}
             <GLCarnetClasseView chasse={chasse} readOnly={!peutLire} />
             <GLBestiairePanel gameId={gameId} canPropose={!sansCompte} />
           </section>

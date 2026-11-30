@@ -47,15 +47,194 @@
   border: 1px solid var(--gl-border);
 }
 
-.gl-seuil__faces {
+/*
+ * « Mon sac », deux états (lot ecrans-8). Table éteinte : le contenu des deux états tient, sans
+ * habillage — le sac fermé est une carte simple, centrée.
+ */
+.gl-seuil-sac {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
+  justify-items: center;
+  width: min(100%, 34rem);
+  margin-inline: auto;
+  padding: 16px;
+  border: 1px solid var(--gl-border);
+  border-radius: var(--gl-radius-card);
+  background: var(--gl-surface);
 }
 
-@media (max-width: 767px) {
-  .gl-seuil__faces {
-    grid-template-columns: 1fr;
+.gl-seuil-sac .gl-seuil-grimoire__list {
+  width: 100%;
+}
+
+.gl-seuil-sac__gestes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.gl-seuil-sac__bourse {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 4px 14px;
+  border: 1px solid var(--gl-border);
+  border-radius: var(--gl-radius-pill);
+  background: var(--gl-surface-muted);
+  color: var(--gl-color-text);
+  font-weight: var(--fw-bold);
+}
+
+.gl-seuil-sac__image {
+  width: min(100%, 220px);
+  height: auto;
+}
+
+.gl-seuil-sac__image--ouvert {
+  justify-self: center;
+}
+
+/*
+ * ── Habillage de la table de jeu (jetons de `gl-table.css`) ──
+ * La racine porte `.gl-table`, `data-etat` et `data-peuple`. Deux états seulement :
+ * - `ferme` (pendant le tour) : le sac posé sur la table de bois, dans la matière du peuple —
+ *   chêne pour les Gnomes, argent et liseré bleu nuit pour les Licornes. Lumière du jour.
+ * - `ouvert` (à la veillée) : son contenu étalé sur une toile près du feu. La lueur est celle du
+ *   feu — chaude, en haut de la toile —, jamais la nuit du monde (au plateau 4, la nuit polaire
+ *   est un état du monde : les deux ne se confondent pas).
+ * Aucun texte ne se pose sur le bois : titre sur une plaque de laiton, contenu sur parchemin.
+ * Sur la toile claire, l'encre reste AA (`tests-ui/gl/gl-table-sac.test.jsx`).
+ */
+.gl-seuil.gl-table {
+  /* Toile de lin : le parchemin assombri d'un peu de cuir (à peu près #d1c2ae). */
+  --gl-veillee-toile-repli: color-mix(in srgb, var(--gl-parchemin) 78%, var(--gl-cuir));
+  /* Le feu : une lueur chaude qui tombe du haut de la toile, jamais une nuit. */
+  --gl-veillee-feu: #ffb45c;
+  --gl-veillee-lueur: radial-gradient(
+    110% 70% at 50% 0%,
+    color-mix(in srgb, var(--gl-veillee-feu) 40%, transparent) 0%,
+    transparent 72%
+  );
+  --gl-surface: var(--gl-parchemin);
+  --gl-surface-muted: var(--gl-parchemin);
+  --gl-color-text: var(--gl-encre);
+  --gl-color-text-muted: var(--gl-encre-douce);
+  --gl-border: var(--gl-filet);
+  padding: 16px;
+  border-radius: 14px;
+  color: var(--gl-encre);
+}
+
+.gl-seuil.gl-table[data-etat='ouvert'] {
+  background:
+    var(--gl-veillee-lueur),
+    var(--gl-veillee-toile-img, none) center / cover no-repeat,
+    var(--gl-veillee-toile-repli);
+}
+
+.gl-seuil.gl-table[data-etat='ferme'] {
+  justify-items: center;
+  background: var(--gl-table-bois);
+}
+
+.gl-seuil.gl-table .gl-seuil__header :is(h2, p) {
+  color: var(--gl-encre);
+}
+
+/* Sac fermé : le titre sur une plaque de laiton (jamais de texte sur le bois). */
+.gl-seuil.gl-table[data-etat='ferme'] .gl-seuil__header h2 {
+  padding: 6px 16px;
+  border: 1px solid var(--gl-laiton-bord);
+  border-radius: 8px;
+  background: var(--gl-laiton);
+  color: var(--gl-grave);
+  text-shadow: var(--gl-grave-ombre);
+  box-shadow:
+    inset 0 1px 0 var(--gl-reflet),
+    0 2px 4px var(--gl-ombre);
+}
+
+/* Le sac, dans la matière du peuple de l'élève. */
+.gl-seuil.gl-table .gl-seuil-sac {
+  border: 4px solid var(--gl-laiton-bord);
+  border-radius: 26px 26px 16px 16px;
+  background: var(--gl-cuir);
+  box-shadow: var(--gl-ombre-carte);
+}
+
+.gl-seuil.gl-table[data-peuple='gnome'] .gl-seuil-sac {
+  border-color: var(--gl-chene-bord);
+  background: linear-gradient(180deg, var(--gl-chene-lumiere), var(--gl-chene-bord));
+  box-shadow:
+    inset 0 0 0 3px var(--gl-chene-ombre),
+    var(--gl-ombre-carte);
+}
+
+.gl-seuil.gl-table[data-peuple='licorne'] .gl-seuil-sac {
+  border-color: var(--gl-argent-bord);
+  background: var(--gl-argent-lumiere);
+  box-shadow:
+    inset 0 0 0 3px var(--gl-argent-lisere),
+    var(--gl-ombre-carte);
+}
+
+/* Ce que le sac montre : des cartes de parchemin, la bourse en jeton de verre. */
+.gl-seuil.gl-table .gl-seuil-spell,
+.gl-seuil.gl-table .gl-seuil-sac__bourse {
+  border-color: var(--gl-filet);
+  background: var(--gl-parchemin-grain), var(--gl-parchemin);
+  color: var(--gl-encre);
+}
+
+.gl-seuil.gl-table .gl-seuil-sac__bourse {
+  min-height: 48px;
+}
+
+/* Les blocs de la veillée : des cartes de parchemin posées sur la toile. */
+.gl-seuil.gl-table
+  :is(.gl-seuil-face, .gl-seuil-tonight, .gl-seuil-grimoire, .gl-seuil-traversees, .gl-panel) {
+  border-color: var(--gl-filet);
+  background: var(--gl-parchemin-grain), var(--gl-parchemin);
+  color: var(--gl-encre);
+  box-shadow: var(--gl-ombre-carte);
+}
+
+/* Titres de bloc : Caudex gras (Cinzel reste aux titres de monde). */
+.gl-seuil.gl-table :is(h2, h3, h4) {
+  font-family: var(--gl-font-body, var(--font-sans));
+  font-weight: var(--fw-bold);
+}
+
+/* Boutons d'action : des plaques de laiton. */
+.gl-seuil.gl-table .gl-btn--primary {
+  border: 1px solid var(--gl-laiton-bord);
+  border-bottom-width: 3px;
+  background: var(--gl-laiton);
+  color: var(--gl-grave);
+  font-weight: var(--fw-bold);
+  text-shadow: var(--gl-grave-ombre);
+  box-shadow: inset 0 1px 0 var(--gl-reflet);
+}
+
+.gl-seuil.gl-table .gl-btn--primary:focus-visible {
+  outline: 2px solid var(--gl-encre);
+  outline-offset: 2px;
+}
+
+/* Une seule couche de matière sur un petit écran : bois uni, toile sans image. */
+@media (max-width: 640px) {
+  .gl-seuil.gl-table {
+    padding: 12px;
+  }
+
+  .gl-seuil.gl-table[data-etat='ferme'] {
+    background: var(--gl-table-bois-uni);
+  }
+
+  .gl-seuil.gl-table[data-etat='ouvert'] {
+    background: var(--gl-veillee-lueur), var(--gl-veillee-toile-repli);
   }
 }
 
@@ -606,4 +785,244 @@
   margin: 8px 0 0;
   padding: 8px;
   border-left: 3px solid var(--line-soft, currentColor);
+}
+
+/* Les marges du copiste (lot contenu-6) : le strict lisible, gris graphite sur papier clair,
+   distinct des pages de Sélène. L'écriture au crayon complète (italique à empattement, marge
+   réglée comme un cahier) est posée par le lot ecrans-8 sur ces mêmes classes. */
+.gl-copiste-marges {
+  --gl-copiste-graphite: #4a4a4a;
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line-muted);
+  border-radius: 12px;
+  background: var(--surface-plain);
+  color: var(--gl-copiste-graphite);
+}
+
+.gl-copiste-marges h3,
+.gl-copiste-marges h4 {
+  margin: 0;
+  color: var(--gl-copiste-graphite);
+}
+
+.gl-copiste-marges h3 {
+  font-size: var(--text-lg);
+}
+
+.gl-copiste-marges h4 {
+  font-size: var(--text-md);
+}
+
+.gl-copiste-marges__compteurs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+}
+
+.gl-copiste-marges__compteurs p {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.gl-copiste-marges__monde {
+  display: grid;
+  gap: 8px;
+}
+
+.gl-copiste-marges__notes {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gl-copiste-marges__note-titre {
+  margin: 0 0 2px;
+  font-weight: var(--fw-semibold);
+}
+
+.gl-copiste-marges__texte {
+  margin: 0;
+  line-height: var(--lh-relaxed, 1.6);
+  white-space: pre-line;
+}
+
+/* Une note éteinte : une ligne vide pointillée. On voit qu'il en reste, pas ce qu'elles disent. */
+.gl-copiste-marges__note--eteinte {
+  min-height: 1.4em;
+  border-bottom: 2px dotted var(--line-strong);
+  color: var(--ink-muted);
+}
+
+/* « […] », « [ici, je n'arrive pas à lire] » : gardés, en gris clair. */
+.gl-copiste-marges__trou {
+  color: var(--ink-muted);
+}
+
+.gl-copiste-marges__enveloppe {
+  display: grid;
+  gap: 4px;
+  padding: 12px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface-cool);
+}
+
+.gl-copiste-marges__enveloppe-titre,
+.gl-copiste-marges__legende {
+  margin: 0;
+}
+
+.gl-copiste-marges__enveloppe-titre {
+  font-weight: var(--fw-semibold);
+}
+
+/*
+ * L'écriture au crayon (lot ecrans-8), dans « Mon sac », table de jeu allumée : gris graphite sur
+ * papier clair (AA), minuscules telles quelles, à empattement et en italique, sur un papier réglé
+ * dont la marge de gauche est tirée comme dans un cahier. Distincte des pages de Sélène, qui
+ * gardent leur style. Ni laiton ni Cinzel dans ce bloc ; ses textes ne changent pas.
+ */
+.gl-table .gl-copiste-marges {
+  --gl-copiste-ligne: 1.7em;
+  padding: 16px 16px 16px 3.2rem;
+  border: 1px solid var(--gl-filet);
+  border-radius: 6px;
+  background:
+    linear-gradient(
+      90deg,
+      transparent 2.4rem,
+      var(--gl-filet) 2.4rem,
+      transparent calc(2.4rem + 2px)
+    ),
+    repeating-linear-gradient(
+      180deg,
+      transparent 0,
+      transparent calc(var(--gl-copiste-ligne) - 1px),
+      var(--line-muted) calc(var(--gl-copiste-ligne) - 1px),
+      var(--line-muted) var(--gl-copiste-ligne)
+    ),
+    var(--surface-plain);
+  color: var(--gl-copiste-graphite);
+  font-family: var(--gl-font-body, var(--font-serif, serif));
+  font-style: italic;
+  line-height: var(--gl-copiste-ligne);
+  box-shadow: none;
+}
+
+.gl-table .gl-copiste-marges :is(h3, h4),
+.gl-table .gl-copiste-marges__note-titre,
+.gl-table .gl-copiste-marges__enveloppe-titre {
+  color: var(--gl-copiste-graphite);
+  font-family: var(--gl-font-body, var(--font-serif, serif));
+  font-style: italic;
+  font-weight: var(--fw-bold);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.gl-table .gl-copiste-marges__texte,
+.gl-table .gl-copiste-marges__legende,
+.gl-table .gl-copiste-marges__compteurs p {
+  line-height: var(--gl-copiste-ligne);
+  text-transform: none;
+}
+
+.gl-table .gl-copiste-marges__enveloppe {
+  border-color: var(--gl-copiste-graphite);
+  background: var(--surface-plain);
+}
+
+@media (max-width: 640px) {
+  .gl-table .gl-copiste-marges {
+    padding-left: 2.2rem;
+    background:
+      linear-gradient(
+        90deg,
+        transparent 1.5rem,
+        var(--gl-filet) 1.5rem,
+        transparent calc(1.5rem + 2px)
+      ),
+      repeating-linear-gradient(
+        180deg,
+        transparent 0,
+        transparent calc(var(--gl-copiste-ligne) - 1px),
+        var(--line-muted) calc(var(--gl-copiste-ligne) - 1px),
+        var(--line-muted) var(--gl-copiste-ligne)
+      ),
+      var(--surface-plain);
+  }
+}
+
+/* Grand texte : lisible en projection (console du prof). */
+.gl-copiste-marges--grand-texte {
+  gap: 20px;
+  border: 0;
+  padding: 8px 0 0;
+}
+
+.gl-copiste-marges--grand-texte h3 {
+  font-size: var(--text-2xl);
+}
+
+.gl-copiste-marges--grand-texte h4,
+.gl-copiste-marges--grand-texte .gl-copiste-marges__note-titre,
+.gl-copiste-marges--grand-texte .gl-copiste-marges__enveloppe-titre {
+  font-size: var(--text-xl);
+}
+
+.gl-copiste-marges--grand-texte .gl-copiste-marges__texte,
+.gl-copiste-marges--grand-texte .gl-copiste-marges__legende {
+  font-size: var(--text-xl);
+}
+
+.gl-copiste-marges--grand-texte .gl-copiste-marges__compteurs p {
+  font-size: var(--text-md);
+}
+
+.gl-copiste-marges--grand-texte .gl-copiste-marges__notes {
+  gap: 20px;
+}
+
+/* La fenêtre du prof : toute la largeur utile, sur papier clair. */
+.log-modal.gl-copiste-prof {
+  max-width: min(1100px, calc(100vw - 32px));
+  background: var(--surface-plain);
+}
+
+.gl-copiste-prof__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 44px;
+  margin-right: 52px;
+}
+
+.gl-copiste-prof__fermer {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line-muted);
+  border-radius: var(--gl-radius-pill, 999px);
+  background: var(--surface-plain);
+  color: var(--ink-strong);
+  cursor: pointer;
+}
+
+/* La ligne du haut de « Mon sac » : une note a reparu depuis la dernière visite. */
+.gl-copiste-nouvelle-note {
+  margin: 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--line-strong);
+  border-radius: 4px;
+  background: var(--surface-plain);
+  color: var(--ink-strong);
 }

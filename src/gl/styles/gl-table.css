@@ -1,0 +1,1033 @@
+/*
+ * ── La table de jeu (chantier G&L « décisions », lot ecrans-7) ──
+ * Décision 34 : « un jeu de plateau qui s'anime » — bois sous le paysage, parchemin, plaques de
+ * laiton, jetons de verre, cadre du peuple de l'équipe. Doc : `docs/GL_TABLE_DE_JEU.md`.
+ *
+ * Tout vit sous la classe racine `.gl-table`, posée par un seul utilitaire
+ * (`src/gl/utils/glTableDeJeu.js › useGlTableDeJeu`) quand le module « Table de jeu »
+ * (`modules.table_de_jeu_enabled`) est allumé. Éteint, la classe n'est posée nulle part et rien
+ * ici ne s'applique : l'affichage d'avant.
+ *
+ * Images (décision 38) : une feuille ne peut pas appeler `img()`. L'utilitaire pose l'adresse
+ * d'une image trouvée en variable (`--gl-table-bois-img`, `--gl-cadre-gnome-img`,
+ * `--gl-cadre-licorne-img`, `--gl-gemme-verre-img`) ; sans elle, le repli CSS ci-dessous.
+ *
+ * Garde-fous : le texte ne se pose jamais sur le bois (toujours parchemin, plaque ou carte), et
+ * il y est AA (`tests-ui/gl/gl-table-contraste.test.jsx`). Rien ici ne touche
+ * `src/shared/styles/*` ni `src/index.css`. Sous 640 px, une seule couche de matière : le bois
+ * devient une couleur unie, les cadres s'amincissent.
+ */
+
+/* ── Jetons de la table ── */
+.gl-table {
+  /* Bois : l'image en `cover`, centrée, sans répétition (sa vignette sombre n'est pas
+     raccordable) ; repli : un dégradé radial brun. */
+  --gl-table-bois-uni: #2b1d13;
+  --gl-table-bois-repli: radial-gradient(
+    120% 90% at 50% 40%,
+    #4a3424 0%,
+    var(--gl-table-bois-uni) 70%,
+    #1d130c 100%
+  );
+  --gl-table-bois:
+    var(--gl-table-bois-img, none) center / cover no-repeat, var(--gl-table-bois-repli);
+  /* Parchemin : un grain de bruit SVG très léger (opacité 0,05). */
+  --gl-parchemin: #f2e8d5;
+  --gl-parchemin-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23g)' opacity='.05'/%3E%3C/svg%3E");
+  --gl-encre: #2a2018;
+  /* Laiton : les arrêts sous le texte restent AA avec le texte gravé (4,8:1 au plus sombre) ;
+     l'ombre du métal (#8a6a26) passe au bord bas. */
+  --gl-laiton: linear-gradient(180deg, #e8cc8a 0%, #d2ad5c 55%, #b8933f 100%);
+  --gl-laiton-bord: #8a6a26;
+  --gl-grave: #3a2a10;
+  --gl-grave-ombre: 0 1px 0 rgba(255, 240, 200, 0.6);
+  --gl-chene-bord: #6b4a2b;
+  --gl-chene-lumiere: #8b6440;
+  --gl-chene-ombre: #3f2a17;
+  --gl-argent-bord: #c9d3dc;
+  --gl-argent-lumiere: #eef2f6;
+  --gl-argent-lisere: #16324f;
+  --gl-cuir: #5a3b25;
+  /* Encre douce (aides, conseils) : AA sur parchemin (7:1). */
+  --gl-encre-douce: #5a4a3a;
+  /* Ombres et filets : une teinte chacun, réutilisée partout (cliquet des couleurs). */
+  --gl-ombre: rgba(0, 0, 0, 0.35);
+  --gl-ombre-forte: rgba(0, 0, 0, 0.45);
+  --gl-filet: rgba(90, 59, 37, 0.35);
+  --gl-reflet: rgba(255, 250, 230, 0.7);
+  --gl-ombre-carte: 0 6px 18px var(--gl-ombre);
+  /* Verre : le reflet, puis le corps doré du jeton. */
+  --gl-verre:
+    radial-gradient(circle at 35% 30%, #fff8 0 18%, transparent 19%),
+    radial-gradient(circle, #e9c46a, #b98a1e);
+}
+
+/*
+ * ── La tablette d'équipe dans la matière de son peuple (étape 2) ──
+ * `GLTenirEcranEquipe` porte `.gl-table` et `data-peuple` (gnome, licorne, neutre). Le cadre :
+ * l'image du peuple en `border-image` (9 tranches) quand elle existe, sinon son repli — chêne
+ * (double bord, ombre interne), argent (bord clair, liseré intérieur bleu nuit de 3 px), laiton
+ * fin pour une équipe sans peuple. Le bois est sous le plateau et autour de la carte du moment ;
+ * aucun texte ne s'y pose.
+ */
+.gl-tenir-ecran.gl-table {
+  --gl-cadre-largeur: 22px;
+  box-sizing: border-box;
+  background: var(--gl-table-bois);
+  color: var(--gl-encre);
+  font-family: var(--gl-font-body, var(--font-sans));
+}
+.gl-tenir-ecran.gl-table[data-peuple='gnome'] {
+  border: var(--gl-cadre-largeur) double var(--gl-chene-bord);
+  border-image: var(--gl-cadre-gnome-img, none) 18% / var(--gl-cadre-largeur) stretch;
+  box-shadow:
+    inset 0 0 0 2px var(--gl-chene-lumiere),
+    inset 0 0 14px 4px var(--gl-chene-ombre);
+}
+.gl-tenir-ecran.gl-table[data-peuple='licorne'] {
+  border: var(--gl-cadre-largeur) solid var(--gl-argent-bord);
+  border-image: var(--gl-cadre-licorne-img, none) 18% / var(--gl-cadre-largeur) stretch;
+  box-shadow:
+    inset 0 0 0 3px var(--gl-argent-lisere),
+    inset 0 0 0 5px var(--gl-argent-lumiere);
+}
+.gl-tenir-ecran.gl-table[data-peuple='neutre'] {
+  border: 4px solid var(--gl-laiton-bord);
+  border-image: var(--gl-laiton) 1;
+}
+@media (max-width: 1023px) {
+  .gl-tenir-ecran.gl-table {
+    --gl-cadre-largeur: 14px;
+  }
+}
+
+/* Le plateau peint est posé sur la table : le bois remplace le fond sombre de `.gl-board`
+   (lot ecrans-6), qui reste le repli quand la table est éteinte. */
+.gl-table .gl-tenir-ecran__plateau .gl-board {
+  border-color: var(--gl-ombre-forte);
+  background: var(--gl-table-bois);
+}
+.gl-table .gl-tenir-ecran__action {
+  border-color: transparent;
+  background: transparent;
+}
+
+/* Bandeau : une plaque de laiton pleine largeur, le nom de l'équipe gravé. */
+.gl-table .gl-tenir-bandeau {
+  border-bottom: 3px solid var(--gl-laiton-bord);
+  background: var(--gl-laiton);
+  color: var(--gl-grave);
+  text-shadow: var(--gl-grave-ombre);
+}
+.gl-table .gl-tenir-bandeau__nom,
+.gl-table .gl-tenir-bandeau__phase {
+  font-family: var(--gl-font-body, var(--font-sans));
+  font-weight: var(--fw-bold);
+  color: var(--gl-grave);
+}
+.gl-table .gl-tenir-bandeau__phase {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gl-space-1);
+}
+.gl-table .gl-tenir-bourse {
+  border-color: var(--gl-laiton-bord);
+  background: var(--gl-parchemin);
+  color: var(--gl-encre);
+  text-shadow: none;
+}
+.gl-table .gl-tenir-bandeau .gl-btn {
+  text-shadow: none;
+}
+
+/* Carte du moment : une carte de jeu posée sur la table, fond parchemin. */
+.gl-table .gl-tenir-moment__carte,
+.gl-table .gl-tenir-moment__lignes li {
+  --gl-surface: var(--gl-parchemin);
+  --gl-surface-muted: var(--gl-parchemin);
+  --gl-color-text: var(--gl-encre);
+  --gl-color-text-muted: var(--gl-encre-douce);
+  border-color: var(--gl-filet);
+  background: var(--gl-parchemin-grain), var(--gl-parchemin);
+  color: var(--gl-encre);
+}
+.gl-table .gl-tenir-moment__carte {
+  border-width: 1px;
+  border-radius: 14px;
+  box-shadow: var(--gl-ombre-carte);
+}
+.gl-table .gl-tenir-moment__lignes li {
+  display: flex;
+  align-items: center;
+  gap: var(--gl-space-1);
+  border-left-color: var(--gl-laiton-bord);
+}
+.gl-table .gl-tenir-moment .gl-hint {
+  color: var(--gl-encre-douce);
+}
+.gl-table .gl-olu-bulle {
+  border-color: var(--gl-filet);
+  background: var(--gl-parchemin);
+  color: var(--gl-encre);
+}
+
+/* La plaque de rôle, en haut de la carte, comme sur les cartes Job. */
+.gl-table .gl-tenir-moment__role {
+  justify-self: center;
+  padding: 4px var(--gl-space-3);
+  border: 1px solid var(--gl-laiton-bord);
+  border-radius: 6px;
+  background: var(--gl-laiton);
+  color: var(--gl-grave);
+  font-family: var(--gl-font-body, var(--font-sans));
+  letter-spacing: 0.02em;
+  text-transform: none;
+  text-shadow: var(--gl-grave-ombre);
+  box-shadow:
+    inset 0 1px 0 var(--gl-reflet),
+    0 2px 4px var(--gl-ombre);
+}
+
+/* Le gros bouton du geste : une plaque de laiton en relief. */
+.gl-table .gl-tenir-moment__gros.gl-btn {
+  min-height: 56px;
+  border: 1px solid var(--gl-laiton-bord);
+  border-bottom-width: 4px;
+  background: var(--gl-laiton);
+  color: var(--gl-grave);
+  text-shadow: var(--gl-grave-ombre);
+  box-shadow:
+    inset 0 1px 0 var(--gl-reflet),
+    0 4px 10px var(--gl-ombre);
+}
+@media (hover: hover) {
+  .gl-table .gl-tenir-moment__gros.gl-btn:hover:not(:disabled) {
+    background: var(--gl-laiton);
+    filter: brightness(1.06);
+  }
+}
+.gl-table .gl-tenir-moment__gros.gl-btn:active:not(:disabled) {
+  border-bottom-width: 2px;
+  transform: translateY(2px);
+}
+
+/* Le tiroir « L'équipe » : un carnet de cuir qui s'ouvre, pages parchemin. */
+.gl-table .gl-tenir-tiroir {
+  border-inline-end-color: var(--gl-chene-ombre);
+  background: var(--gl-cuir);
+}
+.gl-table .gl-tenir-tiroir__tete {
+  border-bottom-color: var(--gl-chene-ombre);
+  color: var(--gl-parchemin);
+}
+.gl-table .gl-tenir-tiroir__tete h2 {
+  color: var(--gl-parchemin);
+}
+.gl-table .gl-tenir-tiroir__corps {
+  --gl-surface: var(--gl-parchemin);
+  --gl-surface-muted: var(--gl-parchemin);
+  --gl-color-text: var(--gl-encre);
+  --gl-color-text-muted: var(--gl-encre-douce);
+  margin: 0 var(--gl-space-2) var(--gl-space-2);
+  border-radius: 6px;
+  background: var(--gl-parchemin-grain), var(--gl-parchemin);
+  color: var(--gl-encre);
+  box-shadow: inset 6px 0 10px -6px var(--gl-ombre-forte);
+}
+
+/* Le pictogramme du voile : un repère fixe à côté du mot, jamais à sa place. */
+.gl-table .gl-icone-voile {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  object-fit: contain;
+  vertical-align: -0.2em;
+}
+.gl-table .empty-state-icon .gl-icone-voile {
+  width: 2.5em;
+  height: 2.5em;
+}
+
+/*
+ * ── Les gemmes en jetons de verre (étape 3) ──
+ * `GLJetonGemme` rend l'émoji d'avant et un jeton. Table éteinte : le jeton est caché, l'émoji
+ * reste. Sous `.gl-table` : l'émoji se cache, le jeton se montre — l'image `GL_gemme_verre`
+ * quand elle existe, sinon le verre en CSS (cercle de 1,2 em). Les deux sont décoratifs : le
+ * compte et le nom lisible (« gemmes ») sont portés par ce qui les entoure.
+ */
+.gl-jeton-gemme {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: -0.15em;
+}
+.gl-jeton-gemme__verre {
+  display: none;
+}
+.gl-table .gl-jeton-gemme__emoji {
+  display: none;
+}
+.gl-table .gl-jeton-gemme__verre {
+  display: inline-block;
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
+  border-radius: 50%;
+  background-image: var(--gl-gemme-verre-img, var(--gl-verre));
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  box-shadow:
+    inset 0 -2px 3px var(--gl-ombre),
+    0 1px 2px var(--gl-ombre);
+}
+
+/*
+ * ── La typographie (étape 4) ──
+ * Cinzel (`--gl-font-heading` de la marque) seulement pour les titres de monde : le titre du
+ * chapitre, la carte « Au camp », et `.gl-titre-monde` (cartouche, moments forts des lots
+ * suivants). Caudex (`--gl-font-body`) partout ailleurs ; les petits titres en Caudex gras. Les
+ * réglages de marque ne changent pas.
+ *
+ * Tailles : corps de 16 px au compte d'un élève, 17 px sur la tablette d'équipe et la carte du
+ * moment (22 px en projection : lot ecrans-8) ; les petits textes (aides, pastilles, plaques,
+ * petits boutons) jamais sous 15 px au compte, 17 px sur la tablette. Les jetons `--text-*` de
+ * la plateforme ne se redéclarent pas (`tests-ui/utils/breakpoints.test.js`) : la table pose
+ * ses planchers (`--gl-table-corps`, `--gl-table-petit`) en `max()`. Boutons : 48 px de haut au
+ * moins. `tests-ui/gl/gl-table-typographie.test.jsx` le vérifie sur cette feuille.
+ */
+.gl-table {
+  --gl-table-corps: 16px;
+  --gl-table-petit: 15px;
+  font-family: var(--gl-font-body, var(--font-sans));
+  font-size: var(--gl-table-corps);
+}
+.gl-tenir-ecran.gl-table {
+  --gl-table-corps: 17px;
+  --gl-table-petit: 17px;
+}
+.gl-table
+  :is(
+    small,
+    .gl-hint,
+    .gl-btn--sm,
+    .gl-board-action,
+    .gl-tenir-bourse,
+    .gl-tenir-case,
+    .gl-tenir-moment__role,
+    .gl-vitality-badge
+  ) {
+  font-size: max(var(--gl-table-petit), var(--text-sm));
+}
+.gl-tenir-ecran.gl-table
+  :is(
+    .gl-tenir-moment__lignes li,
+    .gl-tenir-moment__gros-detail,
+    .gl-tenir-moment__carte,
+    .gl-tenir-tiroir__corps,
+    .gl-olu-bulle,
+    .gl-tenir-bandeau__phase
+  ) {
+  font-size: max(var(--gl-table-corps), var(--text-base));
+}
+.gl-table :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--gl-font-body, var(--font-sans));
+  font-weight: var(--fw-bold);
+}
+.gl-table :is(.gl-game-board-head h2, .gl-ce-qui-change h4, .gl-titre-monde) {
+  font-family: var(--gl-font-heading, serif);
+}
+.gl-table .gl-btn,
+.gl-table .gl-btn--sm,
+.gl-table .gl-board-action {
+  min-height: 48px;
+}
+.gl-table .gl-board-action--icon-only {
+  min-width: 48px;
+}
+/* Les boutons posés sur le plateau restent lisibles sur le bois : une plaque claire, filet de
+   laiton. */
+.gl-table .gl-board-action--display,
+.gl-table .gl-board-action--tool {
+  border-color: var(--gl-laiton-bord);
+  background: var(--gl-parchemin);
+  color: var(--gl-encre);
+}
+
+/*
+ * ── Une barre d'élève en une ligne (étape 5) ──
+ * Compte d'un élève (`.gl-topbar--table`, posée par `GLTopBar` quand la table est allumée) :
+ * la marque, les onglets (qui défilent plutôt que de passer à la ligne), puis le médaillon
+ * rond de la mascotte et le nom — qui ouvrent « Mon profil » et « Déconnexion » — et la bourse
+ * en jeton de verre. Le « ? » reste dans le dock. Le staff garde sa barre.
+ */
+.gl-table .gl-topbar--table {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--gl-space-3);
+}
+.gl-table .gl-topbar--table .gl-brand {
+  flex: none;
+}
+.gl-table .gl-topbar--table .gl-brand-logo {
+  width: 40px;
+  height: 40px;
+}
+.gl-table .gl-topbar--table .gl-brand-title {
+  white-space: nowrap;
+}
+.gl-table .gl-topbar--table .gl-tabs {
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  min-width: 0;
+  padding-block: 2px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.gl-table .gl-topbar--table .gl-tab {
+  flex: none;
+  white-space: nowrap;
+}
+.gl-table .gl-user--table {
+  flex: none;
+  flex-wrap: nowrap;
+  margin-inline-start: auto;
+}
+.gl-table .gl-compte {
+  position: relative;
+}
+.gl-table .gl-compte__bouton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gl-space-2);
+  min-height: 48px;
+  padding: 4px var(--gl-space-3) 4px 4px;
+  border: 1px solid var(--gl-laiton-bord);
+  border-radius: var(--gl-radius-pill);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+.gl-table .gl-compte__bouton:focus-visible {
+  outline: 2px solid var(--gl-color-on-dark);
+  outline-offset: 2px;
+}
+.gl-table .gl-topbar--table .gl-user-name {
+  display: inline;
+  max-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Le médaillon : la mascotte dans un cercle de parchemin cerclé de laiton. */
+.gl-table .gl-topbar-medaillon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--gl-parchemin);
+  box-shadow:
+    0 0 0 2px var(--gl-laiton-bord),
+    inset 0 0 0 1px var(--gl-reflet);
+}
+.gl-table .gl-compte__menu {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 6px);
+  z-index: var(--fm-z-panel);
+  display: grid;
+  gap: var(--gl-space-2);
+  min-width: 12rem;
+  padding: var(--gl-space-2);
+  border: 1px solid var(--gl-laiton-bord);
+  border-radius: 10px;
+  background: var(--gl-parchemin);
+  box-shadow: var(--gl-ombre-carte);
+}
+@media (max-width: 640px) {
+  .gl-table .gl-topbar--table .gl-brand-title {
+    display: none;
+  }
+  .gl-table .gl-topbar--table .gl-user-name {
+    max-width: 7rem;
+  }
+}
+
+/* Une seule couche de matière sur un petit écran : bois uni, cadres minces. */
+@media (max-width: 640px) {
+  .gl-tenir-ecran.gl-table {
+    --gl-cadre-largeur: 6px;
+    background: var(--gl-table-bois-uni);
+  }
+  .gl-table .gl-tenir-ecran__plateau .gl-board {
+    background: var(--gl-table-bois-uni);
+  }
+}
+
+/*
+ * ══ La table de jeu II (lot ecrans-8) ══
+ *
+ * ── Cinq onglets (étape 1) ──
+ * L'icône peinte d'un onglet (28 px, posée par `GLNavTabButton`) quand la médiathèque l'a ; sans
+ * image, le libellé seul, sans emoji — en bas de l'écran d'un téléphone, il prend la taille des
+ * petits textes de la table. « Comprendre le jeu » (le bouton du dock) : une plaque de laiton.
+ */
+.gl-table .gl-tab .gl-tab-icone,
+.gl-table .gl-nav-drawer-tab .gl-tab-icone,
+.gl-table .gl-bottom-nav-item .gl-tab-icone {
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+.gl-table .gl-bottom-nav-item .gl-tab-label {
+  font-size: var(--gl-table-petit);
+}
+.gl-table .gl-help-btn--comprendre {
+  border: 1px solid var(--gl-laiton-bord);
+  background: var(--gl-laiton);
+  color: var(--gl-grave);
+  font-family: var(--gl-font-body);
+  font-size: var(--gl-table-petit);
+  text-shadow: var(--gl-grave-ombre);
+}
+
+/*
+ * ── La projection, la vitrine et la connexion (étape 4) ──
+ * Projection (`GLProjectionView`, `.gl-table` sans peuple) : le bois sous tout l'écran, le bandeau
+ * en plaque de laiton, le plateau dans un cadre de laiton fin (aucune image de cadre prévue), la
+ * colonne en cartes de parchemin, les équipes en fanions à leur couleur — la mascotte en
+ * médaillon, le nom et la case sur du parchemin. Jamais une bourse. Corps de 22 px au moins.
+ * Aucun texte sur le bois.
+ */
+.gl-projection.gl-table {
+  --gl-table-corps: 22px;
+  --gl-table-petit: 17px;
+  --gl-surface: var(--gl-parchemin);
+  --gl-surface-muted: var(--gl-parchemin);
+  --gl-color-text: var(--gl-encre);
+  --gl-color-text-muted: var(--gl-encre-douce);
+  --gl-border: var(--gl-filet);
+  background: var(--gl-table-bois);
+  color: var(--gl-encre);
+  font-size: clamp(22px, 1.4vw, 32px);
+}
+.gl-projection.gl-table .gl-projection__banner {
+  align-items: center;
+  padding: 0.25em 0.7em;
+  border: 1px solid var(--gl-laiton-bord);
+  border-bottom-width: 3px;
+  border-radius: 10px;
+  background: var(--gl-laiton);
+  color: var(--gl-grave);
+  text-shadow: var(--gl-grave-ombre);
+  box-shadow: inset 0 1px 0 var(--gl-reflet);
+}
+.gl-projection.gl-table .gl-projection__banner h1 {
+  font-family: var(--gl-font-body, var(--font-sans));
+  font-weight: var(--fw-bold);
+}
+.gl-projection.gl-table .gl-projection__board {
+  border: 3px solid var(--gl-laiton-bord);
+  box-shadow:
+    inset 0 0 0 1px var(--gl-reflet),
+    var(--gl-ombre-carte);
+}
+.gl-projection.gl-table .gl-projection__cote > :not(.gl-projection__teams),
+.gl-projection.gl-table .gl-projection__faits,
+.gl-projection.gl-table .gl-projection__olu,
+.gl-projection.gl-table .gl-projection__question,
+.gl-projection.gl-table .gl-projection__carte {
+  padding: 0.35em 0.6em;
+  border: 1px solid var(--gl-filet);
+  border-radius: 10px;
+  background: var(--gl-parchemin-grain), var(--gl-parchemin);
+  color: var(--gl-encre);
+}
+/* Le fanion : une flamme à la couleur de l'équipe, sa mascotte en médaillon. */
+.gl-projection.gl-table .gl-projection__team--fanion {
+  gap: 0.4em;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--gl-filet);
+  border-radius: 6px 10px 10px 6px;
+  background: var(--gl-parchemin-grain), var(--gl-parchemin);
+  color: var(--gl-encre);
+}
+.gl-projection.gl-table .gl-projection__team--fanion.is-active {
+  outline: 0.14em solid var(--gl-laiton-bord);
+  outline-offset: -0.14em;
+}
+.gl-projection.gl-table .gl-projection__fanion {
+  display: grid;
+  flex: none;
+  align-self: stretch;
+  place-items: center;
+  padding: 0.2em 1.1em 0.2em 0.35em;
+  background: var(--gl-team-color, var(--gl-laiton-bord));
+  clip-path: polygon(0 0, 100% 0, 78% 50%, 100% 100%, 0 100%);
+}
+.gl-projection.gl-table .gl-projection__medaillon {
+  display: grid;
+  place-items: center;
+  width: 2.3em;
+  height: 2.3em;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--gl-parchemin);
+  box-shadow: 0 0 0 2px var(--gl-laiton-bord);
+}
+.gl-projection.gl-table .gl-projection__team-texte {
+  padding: 0.15em 0.5em 0.15em 0;
+}
+.gl-projection.gl-table .gl-icone-voile {
+  width: 1.1em;
+  height: 1.1em;
+  margin-inline-end: 0.25em;
+  vertical-align: -0.18em;
+}
+
+/*
+ * Connexion (`GLAuthView`) et vitrine des parents (`GLParentsDemoView`) : le bois (image
+ * `GL_table_bois` en `cover`, sinon son repli) sous l'image d'accueil, le formulaire et le contenu
+ * sur des cartes de parchemin. Avant le miroir, le vrai monde : **pas de matière de peuple ici**.
+ */
+.gl-auth.gl-table {
+  align-self: stretch;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  align-content: start;
+  background: var(--gl-table-bois);
+}
+.gl-auth.gl-table > * {
+  width: min(100%, 960px);
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+.gl-auth.gl-table .gl-auth-card,
+.gl-parents-demo.gl-table > * {
+  --gl-surface: var(--gl-parchemin);
+  --gl-surface-muted: var(--gl-parchemin);
+  --gl-color-text: var(--gl-encre);
+  --gl-color-text-muted: var(--gl-encre-douce);
+  border: 1px solid var(--gl-filet);
+  border-radius: 14px;
+  background: var(--gl-parchemin-grain), var(--gl-parchemin);
+  color: var(--gl-encre);
+  box-shadow: var(--gl-ombre-carte);
+}
+.gl-auth.gl-table .gl-auth-card {
+  max-width: 680px;
+}
+/* « Vos données » et la version : jamais sur le bois, une étiquette de parchemin. */
+.gl-auth.gl-table :is(.gl-auth-privacy, .gl-auth-version) {
+  width: fit-content;
+  padding: 4px 14px;
+  border-radius: var(--gl-radius-pill);
+  background: var(--gl-parchemin);
+  color: var(--gl-encre);
+}
+.gl-parents-demo.gl-table {
+  display: grid;
+  gap: var(--gl-space-3);
+  padding: var(--gl-space-3);
+  border: 0;
+  background: var(--gl-table-bois);
+}
+.gl-parents-demo.gl-table > * {
+  margin: 0;
+  padding: var(--gl-space-3);
+}
+@media (max-width: 640px) {
+  .gl-projection.gl-table,
+  .gl-auth.gl-table,
+  .gl-parents-demo.gl-table {
+    background: var(--gl-table-bois-uni);
+  }
+}
+
+/*
+ * ── Les moments forts du tour, au tableau (lot ecrans-11, étape 1) ──
+ * `GLMomentFort`, monté par la projection seule : une courte scène centrée par-dessus le
+ * plateau, trois secondes au plus (`--gl-moment-duree`), jamais cliquable. Un seul à la fois
+ * (file des surcouches), jamais au-dessus d'une question. Mouvement réduit : `.is-reduit`, un
+ * bandeau immobile de 2 s. Aucun texte sur le bois : parchemin ou plaque.
+ */
+.gl-table .gl-moment-fort {
+  position: fixed;
+  inset: 0;
+  z-index: var(--fm-z-panel);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  animation: gl-moment-fondu var(--gl-moment-duree, 3s) ease-in-out both;
+}
+.gl-table .gl-moment-fort__parchemin,
+.gl-table .gl-moment-fort__ruban,
+.gl-table .gl-moment-fort__titre-page {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  border: 1px solid var(--gl-filet);
+  background: var(--gl-parchemin-grain), var(--gl-parchemin);
+  color: var(--gl-encre);
+  box-shadow: var(--gl-ombre-carte);
+}
+/* Le tour s'ouvre : le parchemin se déroule, puis s'enroule (largeur du papier). */
+.gl-table .gl-moment-fort__parchemin {
+  padding: 0.5em 1.4em;
+  border-radius: 6px;
+  font-size: clamp(48px, 5vw, 96px);
+  animation: gl-moment-deroule var(--gl-moment-duree, 3s) ease-in-out both;
+}
+.gl-table .gl-moment-fort__rouleau {
+  align-self: stretch;
+  width: 0.35em;
+  border-radius: 0.2em;
+  background: var(--gl-laiton);
+  box-shadow: inset 0 0 0 1px var(--gl-laiton-bord);
+}
+.gl-table .gl-moment-fort__titre {
+  white-space: nowrap;
+}
+/* Le voile avance : la phase sur un ruban, le pictogramme fixe à côté. */
+.gl-table .gl-moment-fort__ruban {
+  padding: 0.35em 1em;
+  border-radius: 10px;
+  font-size: clamp(32px, 3vw, 56px);
+  font-weight: var(--fw-bold);
+}
+/* Une page tient : la vignette du gris à la couleur, de gauche à droite ; deux fils se nouent. */
+.gl-table .gl-moment-fort__page {
+  display: grid;
+  justify-items: center;
+  gap: 0.4em;
+}
+.gl-table .gl-moment-fort__vignette {
+  position: relative;
+  display: block;
+  width: min(36vw, 520px);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 3px solid var(--gl-laiton-bord);
+  border-radius: 8px;
+  background: var(--gl-parchemin);
+  box-shadow: var(--gl-ombre-carte);
+}
+.gl-table .gl-moment-fort__vignette-gris,
+.gl-table .gl-moment-fort__vignette-couleur {
+  position: absolute;
+  inset: 0;
+  background: var(--gl-moment-vignette) center / cover no-repeat;
+}
+.gl-table .gl-moment-fort__vignette-gris {
+  filter: grayscale(1);
+}
+.gl-table .gl-moment-fort__vignette-couleur {
+  animation: gl-moment-couleur var(--gl-moment-duree, 3s) ease-out both;
+}
+.gl-table .gl-moment-fort__titre-page {
+  max-width: min(60vw, 900px);
+  margin: 0;
+  padding: 0.6em 1.2em;
+  border-radius: 10px;
+  font-size: clamp(32px, 3vw, 56px);
+  font-weight: var(--fw-bold);
+}
+.gl-table .gl-moment-fort__fils {
+  width: min(30vw, 420px);
+  height: auto;
+  overflow: visible;
+}
+.gl-table .gl-moment-fort__fil {
+  fill: none;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 130;
+  animation: gl-moment-fil var(--gl-moment-duree, 3s) ease-out both;
+}
+/* Deux couleurs de peuple, dans cette scène seulement (le fil du plateau reste doré). */
+.gl-table .gl-moment-fort__fil--licornes {
+  stroke: var(--accent-warning-solid);
+}
+.gl-table .gl-moment-fort__fil--gnomes {
+  stroke: var(--accent-bark);
+}
+.gl-table .gl-moment-fort__noeud {
+  fill: var(--gl-laiton-bord);
+  stroke: var(--accent-bark);
+  stroke-width: 2;
+  animation: gl-moment-noeud var(--gl-moment-duree, 3s) ease-out both;
+}
+.gl-table .gl-moment-fort__noeud {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+/* Le camp : la scène du monde (parchemin sans elle), les figurines autour d'un feu. */
+.gl-table .gl-moment-fort__camp {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(70vw, 1100px);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 3px solid var(--gl-laiton-bord);
+  border-radius: 12px;
+  background: var(--gl-parchemin-grain), var(--gl-parchemin);
+  box-shadow: var(--gl-ombre-carte);
+}
+.gl-table .gl-moment-fort__camp.has-scene {
+  background: var(--gl-moment-scene) center / cover no-repeat;
+}
+.gl-table .gl-moment-fort__feu {
+  position: absolute;
+  bottom: 22%;
+  left: 50%;
+  width: 7%;
+  aspect-ratio: 3 / 4;
+  border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%;
+  background: radial-gradient(
+    circle at 50% 75%,
+    var(--accent-sparkle) 0 20%,
+    var(--accent-warning-solid) 45%,
+    var(--accent-warning-deep) 75%
+  );
+  box-shadow: 0 0 40px 18px color-mix(in srgb, var(--accent-warning-solid) 45%, transparent);
+  transform: translateX(-50%);
+  animation: gl-moment-feu 0.5s ease-in-out infinite alternate;
+}
+.gl-table .gl-moment-fort__figurines {
+  position: absolute;
+  bottom: 12%;
+  left: 50%;
+  display: flex;
+  gap: clamp(12px, 3vw, 56px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transform: translateX(-50%);
+}
+.gl-table .gl-moment-fort__figurine {
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--gl-parchemin);
+  box-shadow: 0 0 0 2px var(--gl-laiton-bord);
+}
+/* Mouvement réduit : un bandeau immobile, rien ne bouge (la durée tombe à 2 s). */
+.gl-table .gl-moment-fort.is-reduit {
+  inset: auto 0 6vh;
+  place-items: end center;
+}
+.gl-table .gl-moment-fort.is-reduit,
+.gl-table .gl-moment-fort.is-reduit * {
+  animation: none !important;
+  clip-path: none !important;
+}
+.gl-table .gl-moment-fort.is-reduit .gl-moment-fort__parchemin,
+.gl-table .gl-moment-fort.is-reduit .gl-moment-fort__titre-page {
+  font-size: clamp(28px, 2.4vw, 44px);
+}
+.gl-table .gl-moment-fort.is-reduit .gl-moment-fort__vignette {
+  width: min(20vw, 280px);
+}
+.gl-table .gl-moment-fort.is-reduit .gl-moment-fort__camp {
+  width: min(40vw, 620px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-table .gl-moment-fort,
+  .gl-table .gl-moment-fort * {
+    animation: none !important;
+  }
+}
+
+/*
+ * ── Olu en portrait (lot ecrans-11, étape 2) ──
+ * `GLOluBulle` avec `table` : le médaillon peint d'Olu (`GL_olu_portrait`, 72 px sur la tablette,
+ * 112 px en projection, `--gl-olu-medaillon`) posé dans le coin haut gauche de sa note ; repli :
+ * son portrait actuel dans un cercle de laiton. La note : parchemin, punaise de laiton, − 1,5°.
+ * La console du prof garde le paragraphe d'avant (pas de `table`).
+ */
+.gl-table .gl-olu-portrait {
+  position: relative;
+  padding-top: calc(var(--gl-olu-medaillon, 72px) * 0.35);
+  padding-left: calc(var(--gl-olu-medaillon, 72px) * 0.55);
+}
+.gl-table .gl-olu-medaillon {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--gl-olu-medaillon, 72px);
+  height: var(--gl-olu-medaillon, 72px);
+  overflow: hidden;
+  border: 3px solid var(--gl-laiton-bord);
+  border-radius: 50%;
+  background: var(--gl-parchemin);
+  box-shadow:
+    inset 0 0 0 2px var(--gl-reflet),
+    var(--gl-ombre-carte);
+}
+.gl-table .gl-olu-medaillon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Repli : le portrait actuel d'Olu, agrandi au cercle. */
+.gl-table .gl-olu-medaillon--repli .gl-olu-medaillon__mascotte {
+  width: 78%;
+  height: 78%;
+}
+.gl-table .gl-olu-medaillon--repli .gl-olu-medaillon__mascotte :is(img, svg) {
+  width: 100%;
+  height: 100%;
+}
+.gl-table .gl-olu-note {
+  position: relative;
+  margin: 0;
+  padding: 0.7em 0.9em 0.7em calc(var(--gl-olu-medaillon, 72px) * 0.55);
+  border: 1px solid var(--gl-filet);
+  border-radius: 4px;
+  background: var(--gl-parchemin-grain), var(--gl-parchemin);
+  color: var(--gl-encre);
+  box-shadow: var(--gl-ombre-carte);
+  transform: rotate(-1.5deg);
+  animation: gl-olu-note-pose 0.35s ease-out both;
+}
+.gl-table .gl-olu-note__punaise {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--gl-laiton);
+  box-shadow:
+    inset 0 0 0 1px var(--gl-laiton-bord),
+    0 2px 2px var(--gl-ombre);
+  transform: translateX(-50%);
+}
+/* Mouvement réduit : la note est posée d'emblée, sans rotation animée. */
+.gl-table .gl-olu-portrait.is-reduit .gl-olu-note {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-table .gl-olu-note {
+    animation: none;
+  }
+}
+
+/*
+ * ── La couleur du monde, et la nuit polaire (lot ecrans-11, étape 3) ──
+ * La racine d'un écran de la table (tablette d'équipe, écran d'équipe du compte, projection)
+ * porte `data-biome` et la teinte du monde en cours (`--gl-biome-ambient`, posée par
+ * `glMondeDeLaTable.js › styleDuMonde`, AA sur le parchemin). Elle teinte les accents — filet du
+ * bandeau, bords des cartes, halo de la carte du moment —, jamais le bois. Un biome sans teinte :
+ * les accents gardent leur couleur de base (les replis des `var()`).
+ *
+ * Nuit polaire (`data-nuit`, sous-biome `toundra_hiver`, jamais un chapitre) : les cartes passent
+ * en bleu nuit, le texte en clair, le plateau s'assombrit de 15 % ; le voile, une perte de
+ * couleur, s'y lit encore. Le bois, le laiton et « Mon sac » à la veillée ne changent pas.
+ */
+.gl-table[data-biome] .gl-tenir-bandeau {
+  border-bottom-color: var(--gl-biome-ambient, var(--gl-laiton-bord));
+}
+.gl-table[data-biome] .gl-tenir-moment__lignes li {
+  border-left-color: var(--gl-biome-ambient, var(--gl-laiton-bord));
+}
+.gl-table[data-biome] .gl-tenir-moment__carte {
+  border-color: var(--gl-biome-ambient, var(--gl-filet));
+  box-shadow:
+    var(--gl-ombre-carte),
+    0 0 18px 2px color-mix(in srgb, var(--gl-biome-ambient, transparent) 45%, transparent);
+}
+.gl-projection.gl-table[data-biome] .gl-projection__banner {
+  border-bottom-color: var(--gl-biome-ambient, var(--gl-laiton-bord));
+}
+.gl-projection.gl-table[data-biome] .gl-projection__cote > :not(.gl-projection__teams),
+.gl-projection.gl-table[data-biome] .gl-projection__faits,
+.gl-projection.gl-table[data-biome] .gl-projection__olu,
+.gl-projection.gl-table[data-biome] .gl-projection__question,
+.gl-projection.gl-table[data-biome] .gl-projection__carte {
+  border-color: var(--gl-biome-ambient, var(--gl-filet));
+}
+.gl-projection.gl-table[data-biome] .gl-projection__board {
+  box-shadow:
+    inset 0 0 0 1px var(--gl-reflet),
+    var(--gl-ombre-carte),
+    0 0 22px 3px color-mix(in srgb, var(--gl-biome-ambient, transparent) 40%, transparent);
+}
+
+/* La nuit polaire : le parchemin devient la nuit, l'encre devient claire. */
+.gl-table[data-nuit='true'] {
+  --gl-parchemin: var(--gl-nuit-fond);
+  --gl-parchemin-grain: none;
+  --gl-encre: var(--gl-nuit-texte);
+  --gl-encre-douce: var(--gl-nuit-encre-douce);
+  --gl-filet: var(--gl-nuit-filet);
+}
+.gl-table[data-nuit='true'] .gl-tenir-tiroir__tete,
+.gl-table[data-nuit='true'] .gl-tenir-tiroir__tete h2 {
+  color: var(--gl-nuit-texte);
+}
+.gl-table[data-nuit='true'] .gl-tenir-ecran__plateau .gl-board,
+.gl-table[data-nuit='true'] .gl-projection__board .gl-board {
+  filter: brightness(var(--gl-nuit-luminosite, 0.85));
+}
+
+/*
+ * ── La péripétie illustrée (lot ecrans-11, étape 4) ──
+ * `GLPeripetieOverlay` avec `table` : le panneau prend en fond la scène du monde en cours
+ * (`--gl-peripetie-scene`), assombrie à 35 % (`--gl-ombre`) ; le texte sur une carte de
+ * parchemin (encre AA). Sans scène : le panneau en parchemin.
+ */
+.gl-table .gl-peripetie-overlay--table .gl-peripetie-overlay__scene {
+  display: grid;
+  place-items: center;
+  width: min(92vw, 960px);
+  min-height: min(70vh, 540px);
+  max-width: none;
+  padding: clamp(16px, 4vw, 48px);
+  border: 3px solid var(--gl-laiton-bord);
+  border-radius: 14px;
+  background: var(--gl-parchemin-grain), var(--gl-parchemin);
+  box-shadow: var(--gl-ombre-carte);
+}
+.gl-table .gl-peripetie-overlay--table .gl-peripetie-overlay__scene.has-scene {
+  background:
+    linear-gradient(var(--gl-ombre), var(--gl-ombre)),
+    var(--gl-peripetie-scene) center / cover no-repeat;
+}
+.gl-table .gl-peripetie-overlay__carte {
+  max-width: 40rem;
+  padding: 1.5rem;
+  border: 1px solid var(--gl-filet);
+  border-radius: 12px;
+  background: var(--gl-parchemin-grain), var(--gl-parchemin);
+  color: var(--gl-encre);
+  text-align: center;
+  box-shadow: var(--gl-ombre-carte);
+}
+.gl-table .gl-peripetie-overlay__carte .gl-hint {
+  color: var(--gl-encre-douce);
+}
+
+/* La nuit : un bouton secondaire posé sur la nuit (carte du moment, tiroir, péripétie, toute la
+   projection) prend l'encre claire ; sur le bandeau de laiton, il garde sa plaque claire. */
+.gl-table[data-nuit='true']
+  :is(.gl-tenir-moment__carte, .gl-tenir-tiroir__corps, .gl-peripetie-overlay__carte)
+  .gl-btn--secondary,
+.gl-projection.gl-table[data-nuit='true'] .gl-btn--secondary {
+  border-color: var(--gl-nuit-filet);
+  color: var(--gl-nuit-texte);
+}

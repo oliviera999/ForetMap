@@ -68,6 +68,8 @@ const HISTORICAL_GAMEPLAY_KEYS = [
   // les clés `tenir_*` dans l'ordre de `TENIR_SETTING_KEYS` (lib/glSettings.js).
   'gameplay.feuillet_zone_traversal_enabled',
   ...require('../lib/glSettings').TENIR_SETTING_KEYS,
+  // Pack de l'oiseau témoin (chantier G&L « décisions », lot ecrans-10, décision 41).
+  'gameplay.oiseau_temoin_pack_id',
 ];
 
 const HISTORICAL_MODULE_KEYS = [
@@ -95,6 +97,8 @@ const HISTORICAL_MODULE_KEYS = [
   'modules.voyageur_sounds_enabled',
   // Badges individuels « Tenir à deux » sur le moteur commun (migration 339).
   'modules.rewards_enabled',
+  // Table de jeu : habillage des écrans d'élève (chantier G&L « décisions », lot ecrans-7).
+  'modules.table_de_jeu_enabled',
 ];
 
 test('les listes de clés gameplay / modules / gating sont inchangées', () => {
@@ -274,4 +278,18 @@ test('clé hors registre : valeur rendue telle quelle (contrat « persistée en 
     value: 'Titre libre',
   });
   assert.deepEqual(validateGlSettingValue('constructor', 1), { value: 1 });
+});
+
+test('oiseau témoin (lot ecrans-10) : chaîne vide par défaut, identifiant de 120 caractères au plus', () => {
+  const key = 'gameplay.oiseau_temoin_pack_id';
+  assert.equal(GL_SETTINGS_REGISTRY[key].type, 'string');
+  assert.equal(GL_SETTINGS_REGISTRY[key].default, '');
+  assert.equal(DEFAULT_GAMEPLAY.oiseauTemoinPackId, '');
+  assert.equal(camelKeyFor(key), 'oiseauTemoinPackId');
+  assert.equal(ok(key, '  srv-c45f4983  '), 'srv-c45f4983');
+  assert.equal(ok(key, ''), '');
+  assert.equal(
+    err(key, 'x'.repeat(121)),
+    'L’identifiant du pack doit être un texte de 120 caractères au plus',
+  );
 });

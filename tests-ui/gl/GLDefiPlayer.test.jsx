@@ -567,7 +567,7 @@ describe('GLDefiPlayer — ranger et fils de l’adaptation', () => {
     expect(role.querySelectorAll('li')).toHaveLength(1);
     expect(screen.getByTestId('gl-defi-ouvrir-ranger-role:savane').textContent).toBe('Savane');
     expect(pays.querySelectorAll('li')).toHaveLength(1);
-    expect(screen.getByTestId('gl-defi-ouvrir-ranger-pays:p1').textContent).toContain('Plateau 1');
+    expect(screen.getByTestId('gl-defi-ouvrir-ranger-pays:p1').textContent).toContain('Monde 1');
     expect(screen.getByTestId('gl-defi-ouvrir-adaptation-adaptation:savane').textContent).toBe(
       'Savane',
     );

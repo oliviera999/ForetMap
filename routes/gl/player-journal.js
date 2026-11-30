@@ -7,6 +7,7 @@ const { writeBufferToDisk, deleteFile } = require('../../lib/uploads');
 const { decodeUserContentImageBuffer } = require('../../lib/userContentImages');
 const { signUploadUrl } = require('../../lib/uploadsSignedUrls');
 const { getGlModulesSettings } = require('../../lib/glSettings');
+const { loadJournalCount, voyageurGainFor } = require('../../lib/glVoyageur');
 const {
   getArticlesForPlayer,
   getArticleDto,
@@ -54,6 +55,18 @@ function requireGlPlayer(req, res) {
     return false;
   }
   return true;
+}
+
+/**
+ * « +1 regard du loin » de « Mon journal » (décision du 24/11/2026 à 13 h 53) : si le compte du
+ * journal (règle existante, `loadJournalCount`) a monté entre avant et après l'écriture, la
+ * réponse porte `voyageurGain` ; sinon rien. `voyageurGainFor` rend null module éteint.
+ */
+async function journalGain(req, playerId, countBefore) {
+  const countAfter = await loadJournalCount({ queryOne }, playerId);
+  if (countAfter <= countBefore) return {};
+  const voyageurGain = await voyageurGainFor(req.glAuth, ['journal']);
+  return voyageurGain ? { voyageurGain } : {};
 }
 
 function parseArticleId(req, res) {
@@ -139,6 +152,7 @@ router.post(
     const validation = await validateArticleBody(bodyMarkdown, playerId);
     if (validation.error) return res.status(400).json({ error: validation.error });
 
+    const countBefore = await loadJournalCount({ queryOne }, playerId);
     const result = await execute(
       `INSERT INTO gl_player_journal_articles (player_id, title, body_markdown, created_at, updated_at)
        VALUES (?, ?, ?, NOW(), NOW())`,
@@ -148,7 +162,7 @@ router.post(
     // getArticleDto(insertId) est déjà le SELECT ciblé par id requis (la sérialisation
     // centralisée dans lib/glPlayerJournal.js garantit un DTO identique à l'octet près).
     const article = await getArticleDto(result.insertId);
-    return res.status(201).json({ article });
+    return res.status(201).json({ article, ...(await journalGain(req, playerId, countBefore)) });
   }),
 );
 
@@ -172,6 +186,7 @@ router.put(
     const validation = await validateArticleBody(bodyMarkdown, playerId);
     if (validation.error) return res.status(400).json({ error: validation.error });
 
+    const countBefore = await loadJournalCount({ queryOne }, playerId);
     await execute(
       `UPDATE gl_player_journal_articles
           SET title = ?, body_markdown = ?, updated_at = NOW()
@@ -179,7 +194,7 @@ router.put(
       [title, validation.bodyMarkdown, articleId, playerId],
     );
     const article = await getArticleDto(articleId);
-    return res.json({ article });
+    return res.json({ article, ...(await journalGain(req, playerId, countBefore)) });
   }),
 );
 

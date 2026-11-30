@@ -1,8 +1,30 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import { GuidedTourOverlay } from '../../shared/components/GuidedTourOverlay.jsx';
 import { useGuidedTour } from '../../shared/hooks/useGuidedTour.js';
 import { createTourRegistryApi } from '../../shared/tour/tourRegistryCore.js';
+import {
+  safeLocalStorageReadJson,
+  safeLocalStorageWriteJson,
+} from '../../shared/platform/browserStorage.js';
+import {
+  GL_CARNET_SUB_TAB_IDS,
+  GL_CARNET_TAB,
+  GL_CARAVANE_SUB_TAB_IDS,
+  GL_CARAVANE_TAB,
+  GL_COMPRENDRE_SUB_TAB_IDS,
+  GL_MONDE_TAB,
+  GL_NATURE_SUB_TAB_IDS,
+  GL_NATURE_TAB,
+} from '../constants/app-runtime.js';
 import {
   GL_DISCOVERY_TOURS,
   GL_SHARED_STEP_KEYS,
@@ -11,6 +33,7 @@ import {
 import { useGlHelpReady } from '../hooks/useGlHelpContent.js';
 import { useGlNarrator } from '../hooks/useGlNarrator.js';
 import { useGlTourOverrides } from '../hooks/useGlTourOverrides.js';
+import { useGlOverlay, useGlOverlayActiveKind } from '../utils/glOverlayQueue.js';
 
 /**
  * Visite guidée **Gnomes & Licornes** : même moteur et même overlay que ForetMap
@@ -37,6 +60,26 @@ const glTours = createTourRegistryApi(GL_DISCOVERY_TOURS, {
   sharedStepKeys: GL_SHARED_STEP_KEYS,
 });
 
+/**
+ * Onglets principaux et leurs sous-onglets (décision I5 de l'addendum 2, 24/11/2026) : **une
+ * visite par onglet principal**. `tab` vaut toujours l'identifiant du sous-onglet ; le premier
+ * sous-onglet visité d'un regroupement joue son parcours, les autres n'en lancent pas d'eux-mêmes
+ * (« Comprendre le jeu » les rouvre). Regroupements du lot ecrans-8 : Le carnet, La nature, La
+ * caravane, et les pages de « Comprendre le jeu ».
+ */
+const GL_TOUR_GROUPS = Object.freeze([
+  [GL_CARNET_TAB.id, GL_CARNET_SUB_TAB_IDS],
+  [GL_NATURE_TAB.id, GL_NATURE_SUB_TAB_IDS],
+  [GL_CARAVANE_TAB.id, GL_CARAVANE_SUB_TAB_IDS],
+  [GL_MONDE_TAB.id, GL_COMPRENDRE_SUB_TAB_IDS],
+]);
+
+/** Parcours du même onglet principal que `tab` (lui compris). */
+function tourGroupOf(tab) {
+  const group = GL_TOUR_GROUPS.find(([, ids]) => ids.includes(tab));
+  return group ? group[1] : [tab];
+}
+
 const GLTourContext = createContext({
   startTour: () => false,
   stopTour: () => {},
@@ -49,8 +92,14 @@ export function GLTourProvider({
   tab,
   isStaff = false,
   enabled = false,
-  // Les démos (`?demo=parents`) lisent une mémoire à part, remise à zéro à chaque
-  // ouverture : chaque visiteur d'un même téléphone doit voir la visite.
+  /**
+   * Un tour est ouvert pour l'élève, ou l'écran de son équipe est monté : aucune visite ne
+   * démarre d'elle-même, et une visite partie seule se ferme (décision I5). Elle partira à la
+   * visite suivante de l'onglet.
+   */
+  paused = false,
+  // Les démos (`?demo=parents`) lisent une mémoire à part, remise à zéro une fois par session du
+  // navigateur : chaque visiteur d'un même téléphone doit voir la visite.
   storageKey = GL_SEEN_STORAGE_KEY,
   children,
 }) {
@@ -68,8 +117,100 @@ export function GLTourProvider({
    * trace — et l'onglet étant alors marqué vu, la perte est définitive.
    */
   const helpReady = useGlHelpReady();
-  const { startTour, hasSeenTour, isActive } = tour;
+  const {
+    startTour: engineStartTour,
+    stopTour: engineStopTour,
+    hasSeenTour: engineHasSeenTour,
+    isActive,
+  } = tour;
   const timerRef = useRef(0);
+
+  /*
+   * Visite fermée de force (changement d'onglet, tour qui s'ouvre) : elle n'a pas été lue, elle
+   * ne compte pas comme vue. Le moteur partagé marque « vu » dès le démarrage (comportement de
+   * ForêtMap, inchangé) ; on retire ici la marque, en mémoire (`nonVus`) et dans le stockage,
+   * que l'on recorrige après chaque écriture du moteur tant que la visite n'a pas été rejouée.
+   */
+  const [nonVus, setNonVus] = useState(() => new Set());
+  const nonVusRef = useRef(nonVus);
+  nonVusRef.current = nonVus;
+  const hasSeenTour = useCallback(
+    (tabKey) => engineHasSeenTour(tabKey) && !nonVus.has(tabKey),
+    [engineHasSeenTour, nonVus],
+  );
+  useEffect(() => {
+    if (nonVus.size === 0) return;
+    const stored = safeLocalStorageReadJson(storageKey, null);
+    if (!stored || typeof stored !== 'object') return;
+    const keys = [...nonVus].filter((key) => stored[key]);
+    if (keys.length === 0) return;
+    const next = { ...stored };
+    for (const key of keys) delete next[key];
+    safeLocalStorageWriteJson(storageKey, next);
+  }, [nonVus, storageKey, engineHasSeenTour]);
+
+  /** La visite en cours : son parcours, l'onglet où elle est partie, et s'il était déjà vu. */
+  const enCoursRef = useRef(null);
+  const tabRef = useRef(tab);
+  tabRef.current = tab;
+
+  const startTour = useCallback(
+    (tabKey, options = {}) => {
+      const dejaVu = hasSeenTour(tabKey);
+      const rejoue = nonVusRef.current.has(tabKey);
+      const ok = engineStartTour(tabKey, rejoue ? { ...options, force: true } : options);
+      if (!ok) return false;
+      enCoursRef.current = { key: tabKey, tab: tabRef.current, dejaVu, auto: false };
+      if (rejoue) {
+        // Rejouée : la marque du moteur vaut de nouveau, stockage compris.
+        setNonVus((prev) => {
+          const next = new Set(prev);
+          next.delete(tabKey);
+          return next;
+        });
+        const stored = safeLocalStorageReadJson(storageKey, {}) || {};
+        safeLocalStorageWriteJson(storageKey, { ...stored, [tabKey]: true });
+      }
+      return true;
+    },
+    [engineStartTour, hasSeenTour, storageKey],
+  );
+
+  /** Ferme la visite en cours sans la compter comme vue (si elle ne l'était pas avant). */
+  const fermerSansMarquer = useCallback(() => {
+    const enCours = enCoursRef.current;
+    enCoursRef.current = null;
+    engineStopTour();
+    if (!enCours || enCours.dejaVu) return;
+    setNonVus((prev) => new Set(prev).add(enCours.key));
+  }, [engineStopTour]);
+
+  const stopTour = useCallback(() => {
+    enCoursRef.current = null;
+    engineStopTour();
+  }, [engineStopTour]);
+
+  // Changement d'onglet ou de sous-onglet : la visite en cours se ferme (I5). Sans cela, la bulle
+  // gardait le texte de l'onglet quitté.
+  useEffect(() => {
+    if (!isActive) return;
+    if (enCoursRef.current && enCoursRef.current.tab !== tab) fermerSansMarquer();
+  }, [tab, isActive, fermerSansMarquer]);
+
+  // Un tour s'ouvre pour l'élève : la visite partie seule se ferme, sans compter comme vue. Une
+  // visite rouverte par le « ? » reste : l'élève l'a demandée.
+  useEffect(() => {
+    if (paused && isActive && enCoursRef.current?.auto) fermerSansMarquer();
+  }, [paused, isActive, fermerSansMarquer]);
+
+  /*
+   * File des surcouches (lot ecrans-8) : la visite tient sa place tant qu'elle est ouverte, et
+   * n'en démarre pas d'elle-même par-dessus une autre surcouche. Une péripétie ou une question
+   * qui arrive la ferme d'office, sans la compter comme vue.
+   */
+  const sonTour = useGlOverlay('visite', isActive, { onEvict: fermerSansMarquer });
+  const surcoucheOuverte = useGlOverlayActiveKind();
+  const placePrise = !!surcoucheOuverte && surcoucheOuverte !== 'visite';
 
   // Le nom du locuteur ne s'affiche que si le narrateur est allumé et nommé (§9.4).
   const { narrator } = useGlNarrator();
@@ -81,47 +222,51 @@ export function GLTourProvider({
    * 1. **Première connexion** — OLU se présente (parcours `welcome`, bulles centrées).
    *    Il passe avant tout parcours d'onglet : se faire présenter la carte par quelqu'un
    *    qu'on n'a pas encore rencontré met la charrue avant les bœufs.
-   * 2. **Première découverte d'un onglet** — le parcours de l'onglet affiché.
+   * 2. **Première découverte d'un onglet principal** — le parcours du sous-onglet affiché, si
+   *    aucun parcours du même onglet principal n'a encore été vu.
    *
-   * Les deux partagent la même mémoire : l'accueil vu une fois ne revient plus, et
-   * l'onglet ouvert dans la foulée garde son propre parcours pour la fois suivante.
+   * Jamais pendant un tour (`paused`) : l'élève joue, la visite attendra.
    */
   useEffect(() => {
     clearTimeout(timerRef.current);
-    if (!enabled || !tab || !helpReady) return undefined;
-    if (isActive) return undefined;
-    const target = hasSeenTour(GL_WELCOME_TOUR_KEY) ? tab : GL_WELCOME_TOUR_KEY;
+    if (!enabled || !tab || !helpReady || paused) return undefined;
+    if (isActive || placePrise) return undefined;
+    const accueil = !hasSeenTour(GL_WELCOME_TOUR_KEY);
+    const target = accueil ? GL_WELCOME_TOUR_KEY : tab;
     if (hasSeenTour(target)) return undefined;
+    if (!accueil && tourGroupOf(tab).some((key) => key !== tab && hasSeenTour(key))) {
+      return undefined;
+    }
     timerRef.current = setTimeout(() => {
-      startTour(target);
+      if (startTour(target) && enCoursRef.current) enCoursRef.current.auto = true;
     }, AUTO_START_DELAY_MS);
     return () => clearTimeout(timerRef.current);
-  }, [tab, enabled, helpReady, isActive, hasSeenTour, startTour]);
+  }, [tab, enabled, helpReady, paused, isActive, placePrise, hasSeenTour, startTour]);
 
   const value = useMemo(
     () => ({
-      startTour: tour.startTour,
-      stopTour: tour.stopTour,
-      hasSeenTour: tour.hasSeenTour,
+      startTour,
+      stopTour,
+      hasSeenTour,
       hasTour: (tabKey) => glTours.hasTour(tabKey, isStaff),
       resetSeen: tour.resetSeen,
       isActive: tour.isActive,
     }),
-    [tour.startTour, tour.stopTour, tour.hasSeenTour, tour.resetSeen, tour.isActive, isStaff],
+    [startTour, stopTour, hasSeenTour, tour.resetSeen, tour.isActive, isStaff],
   );
 
   return (
     <GLTourContext.Provider value={value}>
       {children}
       <GuidedTourOverlay
-        active={tour.active}
+        active={sonTour ? tour.active : null}
         isStaff={isStaff}
         speakerName={speakerName}
         narrator={narrator}
         buttonClassNames={GL_TOUR_BUTTON_CLASS_NAMES}
         onNext={tour.nextStep}
         onPrev={tour.prevStep}
-        onStop={tour.stopTour}
+        onStop={stopTour}
       />
     </GLTourContext.Provider>
   );

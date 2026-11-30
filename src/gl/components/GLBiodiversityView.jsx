@@ -69,6 +69,7 @@ export function GLBiodiversityView({
           onOpenGlossaryTerm={onOpenGlossaryTerm}
           glossaryLinkItems={glossaryLinkItems}
           learningProgress={learningProgress}
+          isStaff={canManageContent}
         />
       ) : (
         <GLFoodWebPanel

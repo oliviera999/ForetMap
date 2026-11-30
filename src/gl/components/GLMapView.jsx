@@ -23,10 +23,6 @@ export function GLMapView({
   playerTeamId,
   mascotStateMachine,
   kingdomZones = [],
-  zoneMusicEnabled = false,
-  zoneMusicMuted = false,
-  onZoneMusicToggle,
-  onZoneMusicUnlock,
   brandThemeStyle = null,
   canSpellCast = false,
   onLaunchSpell,
@@ -57,6 +53,8 @@ export function GLMapView({
   onFouille = null,
   /** Présentation du plateau, transmise telle quelle (`standard` | `tenir` | `projection`). */
   presentation = 'standard',
+  /** Table de jeu (`modules.table_de_jeu_enabled`) : transmise telle quelle au plateau. */
+  tableDeJeu = false,
 }) {
   const mjTeamSelection = canMoveMascot || boardMovement?.isNumberedPath;
   const watchTeamId = useMemo(() => {
@@ -105,10 +103,6 @@ export function GLMapView({
       currentTeamId={currentTeamId}
       mascotStateMachine={mascotStateMachine}
       kingdomZones={kingdomZones}
-      zoneMusicEnabled={zoneMusicEnabled}
-      zoneMusicMuted={zoneMusicMuted}
-      onZoneMusicToggle={onZoneMusicToggle}
-      onZoneMusicUnlock={onZoneMusicUnlock}
       brandThemeStyle={brandThemeStyle}
       canSpellCast={canSpellCast}
       onLaunchSpell={onLaunchSpell}
@@ -138,6 +132,7 @@ export function GLMapView({
       fouilleMode={fouilleMode}
       onFouille={onFouille}
       presentation={presentation}
+      tableDeJeu={tableDeJeu}
     />
   );
 }

@@ -24,6 +24,21 @@ import { buildSpellCastResultViewModel } from '../utils/glSpellCastRules.js';
 import { clampDiceCount, rollDice } from '../utils/glVirtualDice.js';
 
 /**
+ * Chapitre servi à un invité (vitrine, décision I8 du 24/11/2026) : celui du plus petit
+ * `plateau_number` non nul, soit le premier monde ; à défaut, le premier de la liste.
+ */
+export function pickGuestChapter(chaptersData) {
+  const list = Array.isArray(chaptersData) ? chaptersData : [];
+  let best = null;
+  for (const chapter of list) {
+    const plateau = Number(chapter?.plateau_number);
+    if (!Number.isFinite(plateau) || plateau <= 0) continue;
+    if (!best || plateau < Number(best.plateau_number)) best = chapter;
+  }
+  return best || list[0] || null;
+}
+
+/**
  * Runtime de partie GL, extrait d'AppGL (audit §3.5) sans changement de comportement :
  * - état de partie (gameState, partie active, équipe sélectionnée) et données de
  *   référence (chapitres, classes, modules, config, profil, chapitre invité) ;
@@ -145,7 +160,7 @@ export function useGlGameRuntime({
         setModules(normalizeGlModules(configData?.modules));
         setGlConfig(configData || {});
         setGlSocketIoAllowWebsocket(configData?.realtime?.allow_websocket === true);
-        const first = Array.isArray(chaptersData) ? chaptersData[0] : null;
+        const first = pickGuestChapter(chaptersData);
         if (first?.slug) {
           try {
             const detail = await apiGL(`/api/gl/chapters/${encodeURIComponent(first.slug)}`);

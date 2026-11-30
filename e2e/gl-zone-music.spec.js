@@ -61,13 +61,24 @@ test.describe('GL musique des zones', () => {
     await request.delete(`/api/gl/kingdom-map/zones/${zoneId}`, { headers: adminHeaders });
   });
 
-  test('UI — bouton mute visible sur Cartes si module actif', async ({ request, page }) => {
+  /**
+   * Lot G&L ecrans-5 (décision I10) : la musique joue sur la projection seule. Le compte
+   * d'élève n'a plus ni bouton de musique des zones ni « Activer le son », même module allumé.
+   * (L'ancien doublon `GLBoardChrome` / `MusicPlayer`, cf. `docs/AUDIT_SUITE_E2E_2026-09-17.md`
+   * § 4, disparaît avec les deux boutons.)
+   */
+  test('UI — aucun bouton de musique sur le compte d’élève, même module actif', async ({
+    request,
+    page,
+  }) => {
     const seeded = await seedGlScenario('zone-music-ui');
+    const reglage = (value) =>
+      request.put('/api/gl/admin/settings/modules.zone_music_enabled', {
+        headers: { Authorization: `Bearer ${seeded.adminToken}` },
+        data: { value },
+      });
 
-    const enableZoneMusic = await request.put('/api/gl/admin/settings/modules.zone_music_enabled', {
-      headers: { Authorization: `Bearer ${seeded.adminToken}` },
-      data: { value: true },
-    });
+    const enableZoneMusic = await reglage(true);
     expect(enableZoneMusic.ok()).toBeTruthy();
 
     await page.setExtraHTTPHeaders({ 'X-Foretmap-Product': 'gl' });
@@ -90,12 +101,15 @@ test.describe('GL musique des zones', () => {
     );
     await page.reload();
 
-    // `.first()` : deux boutons portent le même `data-testid` **et** le même `aria-label`
-    // (`GLBoardChrome.jsx` et `MusicPlayer.jsx` montent tous deux `GLZoneMusicMuteButton`).
-    // Selon l'ordre de rendu, le mode strict voyait tantôt un élément, tantôt deux — d'où un
-    // test fragile qui échouait puis passait au retry. Le doublon lui-même reste à arbitrer
-    // (lequel des deux est le bon), et c'est aussi un défaut d'accessibilité : deux commandes
-    // annoncées à l'identique sur un même écran. Cf. `docs/AUDIT_SUITE_E2E_2026-09-17.md` § 4.
-    await expect(page.getByTestId('gl-zone-music-toggle').first()).toBeVisible();
+    try {
+      // Le plateau est monté (l'absence ne se constate pas sur une page vide).
+      await expect(page.locator('.gl-board-shell').first()).toBeVisible({ timeout: 20_000 });
+      await expect(page.getByTestId('gl-zone-music-toggle')).toHaveCount(0);
+      await expect(page.getByTestId('gl-plateau-music')).toHaveCount(0);
+      await expect(page.getByText('Activer le son')).toHaveCount(0);
+    } finally {
+      // Le module retrouve sa valeur par défaut pour les autres specs.
+      await reglage(false);
+    }
   });
 });

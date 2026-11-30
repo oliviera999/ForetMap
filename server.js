@@ -604,6 +604,8 @@ app.use('/api/gl/journal', glJournalRouter);
 app.use('/api/gl/player-journal', glPlayerJournalRouter);
 app.use('/api/gl/kingdom-map', glKingdomMapRouter);
 app.use('/api/gl/lore', glLoreRouter);
+// Les marges du copiste : notes au crayon reparues pour la caravane (« Mon sac », console du prof).
+app.use('/api/gl/copiste', require('./routes/gl/copiste'));
 
 app.use('/api', (req, res, next) => {
   // Frontière stricte : ne sauter la garde que pour /api/gl et /api/gl/*, pas pour

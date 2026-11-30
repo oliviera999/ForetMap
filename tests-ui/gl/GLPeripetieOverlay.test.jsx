@@ -1,5 +1,15 @@
-import { describe, test, expect, vi } from 'vitest';
+import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
+
+const imgMock = vi.fn(() => null);
+vi.mock('../../src/gl/assets/index.js', async (importOriginal) => {
+  const original = await importOriginal();
+  return {
+    ...original,
+    img: (cle) => imgMock(cle) || original.GL_ASSET_PLACEHOLDER_URL,
+  };
+});
+
 import { GLPeripetieOverlay } from '../../src/gl/components/tenir/GLPeripetieOverlay.jsx';
 import {
   GLSpellCastEffectParams,
@@ -29,6 +39,65 @@ describe('GLPeripetieOverlay', () => {
   test('sans péripétie : rien', () => {
     const { container } = render(<GLPeripetieOverlay peripetie={null} onPasser={vi.fn()} />);
     expect(container.innerHTML).toBe('');
+  });
+
+  // Lot ecrans-11, étape 4 : la péripétie illustrée par la scène du monde traversé.
+  describe('illustrée (table de jeu)', () => {
+    const peripetie = { id: 'per-2', texte: 'Une mangouste a volé le dé.' };
+    const savane = { biome: 'savane', saison: null, nuit: false };
+    beforeEach(() => {
+      imgMock.mockReset();
+      imgMock.mockImplementation(() => null);
+    });
+
+    test('avec scène : l’image en fond, le texte sur une carte de parchemin ; 30 s et « On passe » inchangés', () => {
+      vi.useFakeTimers();
+      imgMock.mockImplementation((cle) =>
+        cle === 'joie_savane_balade-matriarche-suricates' ? '/uploads/savane.webp' : null,
+      );
+      const onPasser = vi.fn();
+      render(<GLPeripetieOverlay peripetie={peripetie} table monde={savane} onPasser={onPasser} />);
+      expect(screen.getByTestId('gl-peripetie-overlay')).toHaveAttribute('role', 'dialog');
+      const scene = screen.getByTestId('gl-peripetie-scene');
+      expect(scene).toHaveAttribute('data-scene', 'image');
+      expect(scene.style.getPropertyValue('--gl-peripetie-scene')).toContain(
+        '/uploads/savane.webp',
+      );
+      const carte = screen.getByTestId('gl-peripetie-carte');
+      expect(carte).toHaveTextContent('Une mangouste a volé le dé.');
+      expect(carte).toHaveTextContent('30 s');
+      act(() => {
+        vi.advanceTimersByTime(30000);
+      });
+      expect(onPasser).toHaveBeenCalledWith(peripetie);
+      fireEvent.click(screen.getByRole('button', { name: 'On passe' }));
+      expect(onPasser).toHaveBeenCalledTimes(2);
+      vi.useRealTimers();
+    });
+
+    test('sans scène (clé absente, biome hors table, caducifoliée) : fond parchemin', () => {
+      for (const monde of [
+        savane,
+        { biome: 'mangrove', saison: null, nuit: false },
+        { biome: 'foret_caducifoliee', saison: null, nuit: false },
+        null,
+      ]) {
+        const { unmount } = render(
+          <GLPeripetieOverlay peripetie={peripetie} table monde={monde} onPasser={vi.fn()} />,
+        );
+        expect(screen.getByTestId('gl-peripetie-scene')).toHaveAttribute('data-scene', 'parchemin');
+        expect(screen.getByTestId('gl-peripetie-carte')).toHaveTextContent('On passe');
+        unmount();
+      }
+    });
+
+    test('interrupteur coupé (sans table) : l’affichage d’avant, sans scène ni carte', () => {
+      imgMock.mockImplementation(() => '/uploads/savane.webp');
+      render(<GLPeripetieOverlay peripetie={peripetie} monde={savane} onPasser={vi.fn()} />);
+      expect(screen.queryByTestId('gl-peripetie-scene')).toBeNull();
+      expect(screen.queryByTestId('gl-peripetie-carte')).toBeNull();
+      expect(screen.getByTestId('gl-peripetie-overlay')).toHaveTextContent('Péripétie');
+    });
   });
 });
 

@@ -9,7 +9,7 @@
       "body": "Cette page vous présente le jeu en cinq étapes : l’introduction, le plateau, une fiche nature, un quiz d’essai et ce que l’enfant apprend. Rien de ce que vous faites ici n’est enregistré."
     },
     "tab:maps": {
-      "title": "Les cartes",
+      "title": "Le chemin",
       "body": "Ici je garde les cartes du monde, chapitre par chapitre. Zoome, promène-toi, et clique un repère pour savoir ce qui s’y trouve.",
       "bodyMj": "Les cartes du chapitre en cours. Vérifiez avant la séance que les repères et les zones sont en place : c'est ce que verront les équipes."
     },
@@ -31,13 +31,13 @@
       "bodyMj": "Les définitions employées dans les fiches et les questions. Un terme qui manque s'ajoute depuis Contenus → Glossaire."
     },
     "tab:lore-glossary": {
-      "title": "Lexique du récit",
+      "title": "Le lexique du voyage",
       "body": "Le vocabulaire du monde : les noms, les lieux, les termes que le récit emploie sans les expliquer. À ouvrir quand une page te parle d’une chose que tu n’as jamais croisée.",
       "bodyMj": "Le vocabulaire du monde. Il alimente les infobulles du récit : l'enrichir profite à toutes les pages qui emploient ces mots."
     },
     "tab:selene-carnet": {
-      "title": "Le Carnet de Sélène",
-      "body": "Les feuillets retrouvés par ton équipe s’empilent ici, avec les récits qui les accompagnent. Tu peux les rouvrir depuis cette page, tranquillement, une fois la séance passée.",
+      "title": "Mes pages",
+      "body": "Les pages retrouvées par ton équipe s’empilent ici, avec les récits qui les accompagnent. Tu peux les rouvrir depuis cette page, tranquillement, une fois la séance passée.",
       "bodyMj": "Les feuillets retrouvés par l'équipe affichée. Pour distribuer, retirer ou vérifier un feuillet, passez par Contenus → Carnet de Sélène."
     },
     "tab:adventure": {
@@ -51,7 +51,7 @@
     },
     "tab:monde-gl": {
       "title": "Le monde G&L",
-      "body": "Tout ce qui explique le monde plutôt que la partie en cours : l’introduction, les règles, le lexique du récit et les tutoriels."
+      "body": "Tout ce qui explique le monde plutôt que la séance en cours : l’introduction, les règles, le lexique du récit et les tutoriels."
     },
     "tab:world": {
       "title": "Introduction",
@@ -59,12 +59,12 @@
     },
     "tab:spells": {
       "title": "Sortilèges",
-      "body": "La liste des sorts, ce qu’ils coûtent et ce qu’ils font. Certains sont réservés à un peuple, et selon les réglages c’est le MJ qui valide le lancement.",
+      "body": "La liste des sorts, ce qu’ils coûtent et ce qu’ils font. Certains sont réservés à un peuple, et selon les réglages c’est le prof qui valide le lancement.",
       "bodyMj": "Le catalogue des sorts. Selon le profil de séance, c'est vous qui validez les lancements — le réglage se trouve dans Réglages → Gameplay."
     },
     "tab:rules": {
       "title": "Règles du jeu",
-      "body": "Les mécaniques au calme, en dehors d’une partie : tours, déplacements, vitalité, échanges. Si une action t’a surpris pendant la séance, l’explication est ici."
+      "body": "Les mécaniques au calme, en dehors d’une séance : le tour, les pages, les gemmes, les sorts. Si une action t’a surpris pendant la séance, l’explication est ici."
     },
     "tab:tutorials": {
       "title": "Tutoriels",
@@ -72,31 +72,31 @@
       "bodyMj": "Les parcours guidés proposés aux élèves. Vous pouvez les modifier depuis cette page si vous avez les droits de contenu."
     },
     "tab:joueurs": {
-      "title": "Les joueurs",
-      "body": "Ce qui se passe entre vous : le forum, le marché et les statistiques. Rien d’obligatoire ici — mais c’est là qu’une équipe s’organise."
+      "title": "La caravane",
+      "body": "Ce qui se passe entre vous : le forum, le marché, ta bourse et tes progrès. Rien d’obligatoire ici — mais c’est là qu’une équipe s’organise."
     },
     "tab:forum": {
       "title": "Forum",
-      "body": "Pour poser une question, partager une trouvaille ou coordonner ton équipe. Ce que tu écris est lu par la classe et par le MJ.",
+      "body": "Pour poser une question, partager une trouvaille ou coordonner ton équipe. Ce que tu écris est lu par la caravane et par le prof.",
       "bodyMj": "Les échanges de la classe. Tout y est lisible par vous, et les messages restent après la séance."
     },
     "tab:market": {
       "title": "Marché",
-      "body": "Les échanges entre équipes : gemmes, feuillets et, selon les réglages, d’autres ressources. Regarde ce qui manque à ton équipe avant de proposer quoi que ce soit.",
+      "body": "Les échanges entre équipes : gemmes, pages et, selon les réglages, d’autres ressources. Regarde ce qui manque à ton équipe avant de proposer quoi que ce soit.",
       "bodyMj": "Les échanges entre équipes. Ce qui circule dépend des réglages du Marché ; les cœurs sont bloqués par défaut."
     },
     "tab:journal": {
-      "title": "Journal de partie",
+      "title": "Journal de séance",
       "body": "La trace de ce qui s’est passé pendant la séance, dans l’ordre. Pratique pour retrouver qui a fait quoi, et quand.",
       "bodyMj": "Le déroulé de la partie, dans l'ordre. C'est la trace à relire pour un bilan ou pour retrouver quand une action a eu lieu."
     },
     "tab:my-journal": {
       "title": "Aide — Mon journal",
-      "body": "• Geste clé : sur la page d'un élément (feuillet, espèce, définition, tutoriel, écosystème, page), clique « Marquer comme appris » (parfois après un court quiz qui valide la lecture).\n• Puis « + Ajouter à mon journal » : l'élément apparaît dans ton fil pour le retrouver facilement.\n• Épingle une entrée importante pour la garder en haut du fil.\n• Recherche, filtre et trie le fil pour retrouver rapidement une entrée.\n• Le texte accepte le markdown (titres, listes, liens).\n• Illustration : bouton « Ajouter une image » (compte dans le quota).\n• Encart : référence un sort, une espèce, un terme ou un chapitre du site.\n• La sauvegarde est automatique après une courte pause de frappe."
+      "body": "• Geste clé : sur la page d'un élément (page du carnet, espèce, définition, tutoriel, écosystème, page), clique « Marquer comme appris » (parfois après un court quiz qui valide la lecture).\n• Puis « + Ajouter à mon journal » : l'élément apparaît dans ton fil pour le retrouver facilement.\n• Épingle une entrée importante pour la garder en haut du fil.\n• Recherche, filtre et trie le fil pour retrouver rapidement une entrée.\n• Le texte accepte le markdown (titres, listes, liens).\n• Illustration : bouton « Ajouter une image » (compte dans le quota).\n• Encart : référence un sort, une espèce, un terme ou un chapitre du site.\n• La sauvegarde est automatique après une courte pause de frappe."
     },
     "tab:stats": {
-      "title": "Statistiques",
-      "body": "Où en est ta progression, et celle de la classe : contenus appris, feuillets retrouvés, points. Un chiffre bas n’est pas un jugement — c’est ce qu’il te reste à explorer."
+      "title": "Ma bourse et mes progrès",
+      "body": "Où en est ta progression, et celle de la caravane : contenus appris, pages retrouvées, points. Un chiffre bas n’est pas un jugement — c’est ce qu’il te reste à explorer."
     },
     "tab:users": {
       "title": "Gestion des utilisateurs",

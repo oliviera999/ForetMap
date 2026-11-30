@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useStickyHeaderScrolled } from '../../shared/hooks/useStickyHeaderScrolled.js';
 import { GL_MOBILE_PRIMARY_TAB_IDS } from '../constants/app-runtime.js';
 import { useGlCompactNav } from '../hooks/useGlCompactNav.js';
@@ -42,8 +42,33 @@ export function GLTopBar({
    * réduit à une ligne ; « Menu » redéplie les onglets et le compte.
    */
   seance = null,
+  /**
+   * Table de jeu (lot ecrans-7), compte d'un élève seulement : la barre tient en une ligne — le
+   * médaillon rond de sa mascotte et son nom (qui ouvrent « Mon profil » et « Déconnexion »),
+   * sa bourse en jeton de verre. Le « ? » reste dans le dock. Le staff garde sa barre.
+   */
+  table = false,
 }) {
   const isScrolled = useStickyHeaderScrolled();
+  const [compteOuvert, setCompteOuvert] = useState(false);
+  const compteId = useId();
+  const compteRef = useRef(null);
+  // Le menu du compte se referme à Échap, ou au toucher hors de lui.
+  useEffect(() => {
+    if (!compteOuvert) return undefined;
+    const fermerSiDehors = (event) => {
+      if (compteRef.current && !compteRef.current.contains(event.target)) setCompteOuvert(false);
+    };
+    const fermerAEchap = (event) => {
+      if (event.key === 'Escape') setCompteOuvert(false);
+    };
+    document.addEventListener('pointerdown', fermerSiDehors);
+    document.addEventListener('keydown', fermerAEchap);
+    return () => {
+      document.removeEventListener('pointerdown', fermerSiDehors);
+      document.removeEventListener('keydown', fermerAEchap);
+    };
+  }, [compteOuvert]);
   const compactNav = useGlCompactNav();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const enSeance = !!seance;
@@ -76,11 +101,70 @@ export function GLTopBar({
   );
 
   const overflowCount = Math.max(0, tabs.length - primaryTabs.length);
+  // Compte d'un élève, table allumée (lot ecrans-8) : icônes peintes ou libellés seuls, sans emoji.
+  const peint = table && !isGuestMode;
 
   function handleTabChange(tabId) {
     onTabChange(tabId);
     setDrawerOpen(false);
   }
+
+  const bourse =
+    vitalityEnabled && playerPowerPoints != null && (gemmesSeules || playerHealthPoints != null) ? (
+      <GLVitalityBadge
+        health={playerHealthPoints}
+        power={playerPowerPoints}
+        gemmesSeules={gemmesSeules}
+        plume={playerPlume}
+        onClick={typeof onOpenStats === 'function' ? onOpenStats : null}
+      />
+    ) : null;
+  const nomAffiche = auth?.displayName || auth?.roleSlug || 'Session';
+
+  // Table de jeu, compte d'un élève : médaillon et nom (qui ouvrent le compte), puis la bourse.
+  const compteTable = (
+    <div className="gl-user gl-user--table" data-testid="gl-topbar-compte">
+      <div className="gl-compte" ref={compteRef}>
+        <button
+          type="button"
+          className="gl-compte__bouton"
+          aria-expanded={compteOuvert}
+          aria-controls={compteId}
+          onClick={() => setCompteOuvert((v) => !v)}
+          data-testid="gl-topbar-compte-bouton"
+        >
+          {playerMascotId ? (
+            <span
+              className="gl-topbar-mascot gl-topbar-medaillon"
+              aria-hidden="true"
+              data-testid="gl-topbar-medaillon"
+            >
+              <GLMascotRenderer mascotId={playerMascotId} size={36} />
+            </span>
+          ) : null}
+          <span className="gl-user-name">{nomAffiche}</span>
+        </button>
+        {compteOuvert ? (
+          <div className="gl-compte__menu" id={compteId}>
+            <button
+              type="button"
+              className="gl-logout"
+              onClick={() => {
+                setCompteOuvert(false);
+                onOpenProfile?.();
+              }}
+            >
+              Mon profil
+            </button>
+            <button type="button" className="gl-logout" onClick={onLogout}>
+              Déconnexion
+            </button>
+          </div>
+        ) : null}
+      </div>
+      {bourse}
+    </div>
+  );
 
   const userChrome = isGuestMode ? (
     <div className="gl-user">
@@ -99,18 +183,8 @@ export function GLTopBar({
           <GLMascotRenderer mascotId={playerMascotId} size={32} />
         </span>
       ) : null}
-      {vitalityEnabled &&
-      playerPowerPoints != null &&
-      (gemmesSeules || playerHealthPoints != null) ? (
-        <GLVitalityBadge
-          health={playerHealthPoints}
-          power={playerPowerPoints}
-          gemmesSeules={gemmesSeules}
-          plume={playerPlume}
-          onClick={typeof onOpenStats === 'function' ? onOpenStats : null}
-        />
-      ) : null}
-      <span className="gl-user-name">{auth?.displayName || auth?.roleSlug || 'Session'}</span>
+      {bourse}
+      <span className="gl-user-name">{nomAffiche}</span>
       {canSwitchGlPlayerView ? (
         <>
           {glViewMode !== 'native' && typeof onGlViewModeNative === 'function' ? (
@@ -176,7 +250,9 @@ export function GLTopBar({
   return (
     <>
       <div
-        className={`gl-topbar${isScrolled ? ' is-scrolled' : ''}${compactNav ? ' gl-topbar--compact' : ''}`}
+        className={`gl-topbar${isScrolled ? ' is-scrolled' : ''}${compactNav ? ' gl-topbar--compact' : ''}${
+          table && !isGuestMode ? ' gl-topbar--table' : ''
+        }`}
         role="banner"
       >
         <div className="gl-brand">
@@ -186,7 +262,9 @@ export function GLTopBar({
             ) : null}
             <div>
               <div className="gl-brand-title">{title}</div>
-              {!compactNav ? <div className="gl-brand-subtitle">{subtitle}</div> : null}
+              {!compactNav && !(table && !isGuestMode) ? (
+                <div className="gl-brand-subtitle">{subtitle}</div>
+              ) : null}
             </div>
           </div>
         </div>
@@ -201,12 +279,13 @@ export function GLTopBar({
                 onTabChange={handleTabChange}
                 tabIdPrefix={GL_TAB_ID_PREFIX}
                 panelIdPrefix={GL_TABPANEL_ID_PREFIX}
+                peint={peint}
               />
             ))}
           </nav>
         ) : null}
 
-        {userChrome}
+        {table && !isGuestMode ? compteTable : userChrome}
         {enSeance ? (
           <button
             type="button"
@@ -231,6 +310,8 @@ export function GLTopBar({
             onOpenDrawer={() => setDrawerOpen(true)}
             tabIdPrefix={GL_TAB_ID_PREFIX}
             panelIdPrefix={GL_TABPANEL_ID_PREFIX}
+            peint={peint}
+            moreActive={tabs.some((tab) => tab.id === activeTab) && !primaryTabIds.has(activeTab)}
           />
           {drawerOpen ? (
             <GLMobileNavDrawer
@@ -241,6 +322,7 @@ export function GLTopBar({
               onTabChange={handleTabChange}
               tabIdPrefix={GL_TAB_ID_PREFIX}
               panelIdPrefix={GL_TABPANEL_ID_PREFIX}
+              peint={peint}
             />
           ) : null}
         </>

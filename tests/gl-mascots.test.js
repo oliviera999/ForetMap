@@ -16,6 +16,7 @@ const {
   signTokens,
 } = require('./helpers/glFixtures');
 const { signAuthToken } = require('../middleware/requireTeacher');
+const { upsertGlSetting } = require('../lib/glSettings');
 
 let adminToken = '';
 let playerToken = '';
@@ -183,6 +184,56 @@ test('POST /api/gl/mascots/assign accepte un pack publié sans peuple (choix man
   assert.strictEqual(res.body?.mascot?.id, untypedPack.catalogId);
   assert.strictEqual(res.body?.mascot?.source, 'foretmap');
   assert.strictEqual(res.body?.mascot?.type, null);
+});
+
+// Lot ecrans-10 (décision 41) : le pack de l'oiseau témoin n'est plus proposé ni affectable ;
+// il reste servi à part (`temoin`) pour que l'oiseau s'anime sur la tablette et au tableau.
+test('oiseau témoin : réglage posé, ni proposé ni affectable, servi à part pour le rendu', async () => {
+  const temoinId = mascotPool.gnomeIds[1];
+  await upsertGlSetting('gameplay.oiseau_temoin_pack_id', temoinId);
+  try {
+    for (const token of [playerToken, adminToken]) {
+      const res = await request(app)
+        .get(`/api/gl/mascots?gameId=${gameId}`)
+        .set('Authorization', `Bearer ${token}`)
+        .expect(200);
+      assert.ok(!res.body.mascots.some((m) => m.id === temoinId), 'absent du choix');
+      assert.strictEqual(res.body.temoin?.id, temoinId, 'le rendu le trouve (élève et staff)');
+      assert.ok(res.body.mascots.some((m) => m.id === licorneA));
+    }
+    // La projection (jeton invité) ne lit pas le catalogue de choix, mais trouve le témoin.
+    const projection = await request(app)
+      .post(`/api/gl/games/${gameId}/projection-token`)
+      .set('Authorization', `Bearer ${adminToken}`);
+    assert.strictEqual(projection.status, 201, JSON.stringify(projection.body));
+    await request(app)
+      .get('/api/gl/mascots')
+      .set('Authorization', `Bearer ${projection.body.token}`)
+      .expect(403);
+    const auTableau = await request(app)
+      .get('/api/gl/mascots/temoin')
+      .set('Authorization', `Bearer ${projection.body.token}`)
+      .expect(200);
+    assert.strictEqual(auTableau.body.temoin?.id, temoinId);
+    await request(app).get('/api/gl/mascots/temoin').expect(401);
+    const refus = await request(app)
+      .post('/api/gl/mascots/assign')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ gameId, teamId: teamBId, mascotId: temoinId })
+      .expect(404);
+    assert.match(refus.body.error, /inconnue/);
+  } finally {
+    await upsertGlSetting('gameplay.oiseau_temoin_pack_id', '');
+  }
+  const vide = await request(app)
+    .get('/api/gl/mascots')
+    .set('Authorization', `Bearer ${playerToken}`)
+    .expect(200);
+  assert.strictEqual(vide.body.temoin, null);
+  assert.ok(
+    vide.body.mascots.some((m) => m.id === temoinId),
+    'réglage vide : rien ne change',
+  );
 });
 
 test('GET /api/gl/mascots?gameId=... renvoie les assignations actuelles', async () => {

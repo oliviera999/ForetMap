@@ -12,6 +12,12 @@ vi.mock('../../src/gl/services/apiGL.js', () => ({
 vi.mock('../../src/gl/realtime/glSocketClient.js', () => ({
   acquireGlSocket: () => ({ socket: null, release() {} }),
 }));
+// Sons du tour (lot ecrans-11) : on note ce qui serait joué, rien ne sonne.
+const playTourSoundMock = vi.fn(() => true);
+vi.mock('../../src/gl/utils/glVoyageurSounds.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  playTourSound: (...args) => playTourSoundMock(...args),
+}));
 
 /**
  * Chantier « écrans de séance », étape 4 — l'écran d'équipe en trois choses, monté en entier :
@@ -125,6 +131,10 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     // Tiroir fermé par défaut : les cases à venir n'encombrent plus l'écran.
     expect(screen.queryByTestId('gl-tenir-tiroir')).toBeNull();
     expect(screen.queryByTestId('gl-tenir-cases-a-venir')).toBeNull();
+    // Lot ecrans-5 : la musique joue sur la projection seule — ni lecteur ni bouton ici.
+    expect(screen.queryByTestId('gl-zone-music-toggle')).toBeNull();
+    expect(screen.queryByTestId('gl-plateau-music')).toBeNull();
+    expect(screen.queryByText('Activer le son')).toBeNull();
     expect(findForbiddenString(racine.textContent)).toBeNull();
   });
 
@@ -147,7 +157,7 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     render(ecran({ tenir: tenirWith({}, { surface: 'hybride' }) }));
     await waitFor(() => expect(etatDuMoment()).toBe('joue'));
     expect(screen.getByTestId('gl-tenir-moment-joue')).toHaveTextContent(
-      'Pour l’instant, regardez le plateau.',
+      'Pour l’instant, regardez le chemin.',
     );
     expect(gestesMontres()).toEqual([]);
   });
@@ -536,7 +546,7 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     expect(onReloadGame.mock.calls.length).toBeGreaterThan(avant.jeu);
   });
 
-  test('fouille : « Touchez la carte », le plateau prend le bord doré, « Arrêter de fouiller » en sort', async () => {
+  test('fouille : la plaque et la phrase d’invitation, le plateau prend le bord doré, « Arrêter de fouiller » en sort', async () => {
     const setFouilleMode = vi.fn();
     const chasse = (fouilleMode) => ({
       carnet: { pages: [], fouilles: { restantes: 2, quota: 2, sousVoile: false } },
@@ -551,14 +561,28 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     expect(setFouilleMode).toHaveBeenCalledWith(true);
 
     rerender(ecran({ chasse: chasse(true) }));
+    // Table de jeu (lot ecrans-10) : qui touche, et où ; le compte des fouilles reste à côté.
+    expect(screen.getByTestId('gl-tenir-plaque-role')).toHaveTextContent(
+      'Éclaireuse ou Éclaireur, à toi',
+    );
     expect(screen.getByTestId('gl-tenir-fouilles')).toHaveTextContent(
-      'Touchez la carte · 2 fouilles',
+      'Touchez le paysage là où l’indice vous mène. · 2 fouilles',
     );
     expect(screen.getByTestId('gl-tenir-plateau')).toHaveClass('is-fouille');
+    // Le bouton du tiroir (il contient le carnet) : la cible de la page arrachée (lot ecrans-10).
+    expect(screen.getByTestId('gl-tenir-tiroir-bouton')).toHaveAttribute(
+      'data-gl-cible-page',
+      'carnet',
+    );
     // En fouille, la carte ne dit qu'une chose.
     expect(gestesMontres()).toEqual(['fouiller']);
     fireEvent.click(screen.getByRole('button', { name: 'Arrêter de fouiller' }));
     expect(setFouilleMode).toHaveBeenLastCalledWith(false);
+    // Interrupteur coupé : l'ancien texte.
+    rerender(ecran({ chasse: chasse(true), modules: { tableDeJeuEnabled: false } }));
+    expect(screen.getByTestId('gl-tenir-fouilles')).toHaveTextContent(
+      'Touchez la carte · 2 fouilles',
+    );
   });
 
   // Décision 27 : la question d'une zone (« Une page dort ici ») floute aussi le plateau ; la
@@ -678,13 +702,13 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
       events: Array.from({ length: n }, (_, i) => ({ id: i + 1, eventType: 'move', teamId: 9 })),
     });
 
-    test('après une bonne réponse : « Sondez le plateau : touchez un dessin. » avant la fouille, plateau armé au bord doré ; puis le verdict « Sonde : … » et « Continuer »', async () => {
+    test('après une bonne réponse : « Sondez le paysage : touchez un dessin. » avant la fouille, plateau armé au bord doré ; puis le verdict « Sonde : … » et « Continuer »', async () => {
       const setFouilleMode = vi.fn();
       const etat = brancher(tourAvecSonde(1));
       const { rerender } = render(ecran({ chasse: chasseAvec(setFouilleMode) }));
       await waitFor(() => expect(etatDuMoment()).toBe('sonde'));
       expect(screen.getByTestId('gl-tenir-moment-sonde')).toHaveTextContent(
-        'Sondez le plateau : touchez un dessin.',
+        'Sondez le paysage : touchez un dessin.',
       );
       // Le plateau passe en mode fouille de lui-même : son toucher enverra la sonde.
       expect(screen.getByTestId('gl-tenir-plateau')).toHaveClass('is-fouille');
@@ -748,7 +772,10 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
       rerender(ecran({ chasse: chasseAvec(setFouilleMode, { fouilleMode: true }) }));
       expect(etatDuMoment()).toBe('geste');
       expect(screen.getByTestId('gl-tenir-fouilles')).toHaveTextContent(
-        'Touchez la carte · 2 fouilles',
+        'Touchez le paysage là où l’indice vous mène. · 2 fouilles',
+      );
+      expect(screen.getByTestId('gl-tenir-plaque-role')).toHaveTextContent(
+        'Éclaireuse ou Éclaireur, à toi',
       );
       expect(setFouilleMode).not.toHaveBeenCalled();
       fireEvent.click(screen.getByRole('button', { name: 'Arrêter de fouiller' }));
@@ -1105,8 +1132,8 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     });
   });
 
-  describe('Olu, sur la tablette : « Le Marché et le Seuil s’ouvrent depuis le compte de chacun. »', () => {
-    const LIGNE = 'Le Marché et le Seuil s’ouvrent depuis le compte de chacun.';
+  describe('Olu, sur la tablette : « Le Marché et « Mon sac » s’ouvrent depuis le compte de chacun. »', () => {
+    const LIGNE = 'Le Marché et « Mon sac » s’ouvrent depuis le compte de chacun.';
 
     test('dite une fois par la tablette, tour ouvert ; pas redite ensuite', async () => {
       const { unmount } = render(ecran({ tablette: true }));
@@ -1257,5 +1284,160 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     expect(container).toBeEmptyDOMElement();
     rerender(ecran({ tenir: { ...tenirWith(), enabled: false } }));
     expect(container).toBeEmptyDOMElement();
+  });
+
+  test('table de jeu (lot ecrans-7) : data-peuple gnome, licorne ou neutre ; aucune bourse de plus', async () => {
+    const teams = [
+      { id: 2, name: 'Licornes A', type: 'unicorn' },
+      { id: 3, name: 'Gnomes A', type: 'gnome' },
+      { id: 4, name: 'Chimères A', type: 'chimere' },
+    ];
+    const roster = [
+      ...gameState.roster,
+      { playerId: 12, teamId: 4, pseudo: 'joueur-c', powerPoints: 2 },
+    ];
+    const { rerender } = render(ecran({ gameState: { ...gameState, teams, roster } }));
+    const racine = await screen.findByTestId('gl-tenir-equipe');
+    expect(racine).toHaveClass('gl-table');
+    expect(racine).toHaveAttribute('data-peuple', 'licorne');
+    expect(screen.getByTestId('gl-tenir-bourses')).toHaveTextContent('joueur-a');
+    expect(racine).not.toHaveTextContent('joueur-b');
+    rerender(ecran({ gameState: { ...gameState, teams, roster }, teamId: 3 }));
+    expect(screen.getByTestId('gl-tenir-equipe')).toHaveAttribute('data-peuple', 'gnome');
+    expect(screen.getByTestId('gl-tenir-equipe')).not.toHaveTextContent('joueur-a');
+    rerender(ecran({ gameState: { ...gameState, teams, roster }, teamId: 4 }));
+    expect(screen.getByTestId('gl-tenir-equipe')).toHaveAttribute('data-peuple', 'neutre');
+    // Table éteinte : ni classe ni peuple, l'écran d'avant.
+    rerender(ecran({ modules: { tableDeJeuEnabled: false } }));
+    expect(screen.getByTestId('gl-tenir-equipe')).not.toHaveClass('gl-table');
+    expect(screen.getByTestId('gl-tenir-equipe')).not.toHaveAttribute('data-peuple');
+  });
+
+  test('les moments forts (lot ecrans-11) : jamais sur la tablette d’équipe', async () => {
+    const etat = brancher({ round: { number: 1, phase: 'jeu' } });
+    const { rerender } = render(ecran({ tablette: true }));
+    await screen.findByTestId('gl-tenir-equipe');
+    etat.tour = { round: { number: 2, phase: 'ouverture' } };
+    rerender(
+      ecran({
+        tablette: true,
+        tenir: tenirWith(TOUT, { round: { number: 2, phase: 'ouverture' } }),
+      }),
+    );
+    await waitFor(() => expect(screen.getByTestId('gl-tenir-phase')).toHaveTextContent('Tour 2'));
+    expect(screen.queryByTestId('gl-moment-fort')).toBeNull();
+  });
+
+  describe('la couleur du monde et la nuit polaire (lot ecrans-11)', () => {
+    const markers = [
+      { id: 1, order_index: 0, sous_biome_slug: 'taiga' },
+      { id: 2, order_index: 1, sous_biome_slug: 'toundra_ete' },
+      { id: 3, order_index: 2, sous_biome_slug: 'toundra_hiver' },
+    ];
+    const partie = (position, game = {}) => ({
+      ...gameState,
+      game: { ...gameState.game, ...game },
+      markers,
+      teams: gameState.teams.map((t) => ({ ...t, position_marker_id: position })),
+    });
+
+    test('le biome en cours sur la racine, avec sa teinte ; pas de nuit l’été', async () => {
+      render(ecran({ gameState: partie(2) }));
+      const racine = await screen.findByTestId('gl-tenir-equipe');
+      expect(racine).toHaveAttribute('data-biome', 'toundra');
+      expect(racine).toHaveAttribute('data-sous-biome', 'toundra_ete');
+      expect(racine).not.toHaveAttribute('data-nuit');
+      expect(racine.style.getPropertyValue('--gl-biome-ambient')).toBe('#6b5e14');
+    });
+
+    test('toundra_hiver : la nuit polaire, quel que soit le chapitre', async () => {
+      for (const chapitre of [6, 7]) {
+        const { unmount } = render(
+          ecran({ gameState: partie(3, { chapter_id: chapitre, chapter_plateau_number: 4 }) }),
+        );
+        const racine = await screen.findByTestId('gl-tenir-equipe');
+        expect(racine).toHaveAttribute('data-nuit', 'true');
+        expect(racine.style.getPropertyValue('--gl-nuit-fond')).toBe('#0f1d2e');
+        expect(racine.style.getPropertyValue('--gl-nuit-texte')).toBe('#eef2f6');
+        unmount();
+      }
+    });
+
+    test('biome sans teinte : le biome, aucune teinte ; table éteinte : rien', async () => {
+      const mangrove = {
+        ...gameState,
+        markers: [{ id: 1, order_index: 0, sous_biome_slug: 'mangrove' }],
+        teams: gameState.teams.map((t) => ({ ...t, position_marker_id: 1 })),
+      };
+      const { rerender } = render(ecran({ gameState: mangrove }));
+      const racine = await screen.findByTestId('gl-tenir-equipe');
+      expect(racine).toHaveAttribute('data-biome', 'mangrove');
+      expect(racine.style.getPropertyValue('--gl-biome-ambient')).toBe('');
+      rerender(ecran({ gameState: partie(3), modules: { tableDeJeuEnabled: false } }));
+      const eteinte = screen.getByTestId('gl-tenir-equipe');
+      expect(eteinte).not.toHaveAttribute('data-biome');
+      expect(eteinte).not.toHaveAttribute('data-nuit');
+      expect(eteinte.style.getPropertyValue('--gl-nuit-fond')).toBe('');
+    });
+
+    test('poste du prof : ni teinte ni nuit (la console reste l’outil ForêtMap)', async () => {
+      render(ecran({ gameState: partie(3), agirPourEquipe: true }));
+      const racine = await screen.findByTestId('gl-tenir-equipe');
+      expect(racine).not.toHaveAttribute('data-biome');
+      expect(racine).not.toHaveAttribute('data-nuit');
+    });
+  });
+
+  describe('les sons du tour (lot ecrans-11)', () => {
+    const avecEvenements = (events) => ({ ...gameState, events });
+    const ouvert = [{ id: 1, eventType: 'tour_ouvert', payload: { roundNumber: 1 } }];
+    beforeEach(() => playTourSoundMock.mockClear());
+
+    test('tablette : son propre jet sonne (verre pour des Licornes), celui d’une autre équipe non', async () => {
+      const { rerender } = render(ecran({ tablette: true, gameState: avecEvenements(ouvert) }));
+      await screen.findByTestId('gl-tenir-equipe');
+      rerender(
+        ecran({
+          tablette: true,
+          gameState: avecEvenements([...ouvert, { id: 2, eventType: 'dice_roll', teamId: 3 }]),
+        }),
+      );
+      await waitFor(() => expect(screen.getByTestId('gl-tenir-equipe')).toBeInTheDocument());
+      expect(playTourSoundMock).not.toHaveBeenCalled();
+      rerender(
+        ecran({
+          tablette: true,
+          gameState: avecEvenements([
+            ...ouvert,
+            { id: 2, eventType: 'dice_roll', teamId: 3 },
+            { id: 3, eventType: 'dice_roll', teamId: 2 },
+          ]),
+        }),
+      );
+      await waitFor(() =>
+        expect(playTourSoundMock).toHaveBeenCalledWith('des', {
+          surface: 'tablette',
+          people: 'unicorn',
+        }),
+      );
+      expect(playTourSoundMock).toHaveBeenCalledTimes(1);
+    });
+
+    test('compte d’un élève, tour ouvert : rien ne sonne', async () => {
+      const { rerender } = render(ecran({ gameState: avecEvenements(ouvert) }));
+      await screen.findByTestId('gl-tenir-equipe');
+      rerender(
+        ecran({
+          gameState: avecEvenements([
+            ...ouvert,
+            { id: 2, eventType: 'dice_roll', teamId: 2 },
+            { id: 3, eventType: 'qcm_answer', teamId: 2, payload: { correct: true } },
+            { id: 4, eventType: 'page_tenue', teamId: 2 },
+          ]),
+        }),
+      );
+      await waitFor(() => expect(screen.getByTestId('gl-tenir-equipe')).toBeInTheDocument());
+      expect(playTourSoundMock).not.toHaveBeenCalled();
+    });
   });
 });

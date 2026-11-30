@@ -53,3 +53,41 @@ describe('GLLoreGlossaryPopover', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });
+
+describe('GLLoreGlossaryPopover — notes d’auteur (QV5)', () => {
+  const AVEC_NOTES = {
+    ...LORE_DETAIL,
+    term: {
+      ...LORE_DETAIL.term,
+      role_recit: 'Note de rôle pour le prof.',
+      correspondance_reelle: 'Note de correspondance pour le prof.',
+    },
+  };
+
+  beforeEach(() => {
+    vi.mocked(apiGL).mockReset();
+    vi.mocked(apiGL).mockResolvedValue(AVEC_NOTES);
+  });
+
+  test('un élève ne voit que le terme, les deux définitions et les termes liés', async () => {
+    render(<GLLoreGlossaryPopover open loreCode="LR001" onClose={vi.fn()} />);
+    await waitFor(() => {
+      expect(screen.getByText('Forêt embrumée du royaume.')).toBeInTheDocument();
+    });
+    expect(
+      screen.getByText('Une vaste forêt où le brouillard ne se lève jamais.'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Gnome')).toBeInTheDocument();
+    expect(screen.queryByText(/Rôle récit/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Correspondance réelle/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/pour le prof/)).not.toBeInTheDocument();
+  });
+
+  test('le staff voit « Rôle récit » et « Correspondance réelle »', async () => {
+    render(<GLLoreGlossaryPopover open loreCode="LR001" onClose={vi.fn()} isStaff />);
+    await waitFor(() => {
+      expect(screen.getByText(/Rôle récit/)).toBeInTheDocument();
+    });
+    expect(screen.getByText(/Correspondance réelle/)).toBeInTheDocument();
+  });
+});

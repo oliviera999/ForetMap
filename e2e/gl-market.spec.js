@@ -101,9 +101,9 @@ async function loginGlPlayer(page, seeded, which) {
   });
 }
 
-/** Ouvre Les joueurs → Marché et vérifie l'encart des règles sur l'onglet affiché par défaut. */
+/** Ouvre La caravane → Marché et vérifie l'encart des règles sur l'onglet affiché par défaut. */
 async function openMarket(page) {
-  await page.getByRole('tab', { name: /Les joueurs/i }).click();
+  await page.getByRole('tab', { name: /La caravane/i }).click();
   await page.getByRole('tab', { name: 'Marché' }).click();
   // Sur l'onglet par défaut (La place quand le Marché « Tenir à deux » est actif, les Échanges
   // sinon), l'encart « Comment fonctionne le marché ? » est visible.

@@ -12,34 +12,52 @@
  * | 2       | sahara / foret_mediterraneenne | plateau-1_desert-chaud / plateau-2_mediterranee           |
  * | 3       | foret_caducifoliee / landes    | plateau-4_foret-caducifoliee / plateau-3_landes           |
  * | 4       | taiga / toundra                | plateau-5_taiga / plateau-5_toundra-jour puis -nuit       |
+ *
+ * La médiathèque de prod a importé les pistes sous leur **nom d'origine** (`jungle`,
+ * `savane`, `desert`, `mediterranee (1)`…, constat du 24/11, lot G&L ecrans-5) : chaque biome
+ * porte donc une **liste de clés candidates**, la clé `plateau-N_*` d'abord, puis le nom de la
+ * médiathèque. Une clé n'est retenue que si c'est un son : quand l'index des clés est fourni,
+ * son `relativePath` doit passer par `/audio/` (une image homonyme ne devient jamais une
+ * musique).
  */
 import { resolveBiome, normalizeBiomeSlugKey } from '../data/biomes.registry.js';
 
-/** Biome canonique → clé audio (`_toundra` : jour ou nuit selon la saison). */
+/** Biome canonique → clés candidates, dans l'ordre (`_toundra` : jour ou nuit selon la saison). */
 const AUDIO_BY_BIOME = {
-  jungle_afc: 'plateau-1_jungle',
-  savane: 'plateau-2_savane',
-  sahara: 'plateau-1_desert-chaud',
-  foret_mediterraneenne: 'plateau-2_mediterranee',
-  foret_caducifoliee: 'plateau-4_foret-caducifoliee',
-  landes: 'plateau-3_landes',
-  taiga: 'plateau-5_taiga',
+  jungle_afc: ['plateau-1_jungle', 'jungle'],
+  savane: ['plateau-2_savane', 'savane'],
+  sahara: ['plateau-1_desert-chaud', 'desert'],
+  // La piste « (2) » passe avant la « (1) » (choix par défaut du lot ecrans-5).
+  foret_mediterraneenne: ['plateau-2_mediterranee', 'mediterranee (2)', 'mediterranee (1)'],
+  foret_caducifoliee: ['plateau-4_foret-caducifoliee', 'foret caducifolie'],
+  landes: ['plateau-3_landes', 'landes'],
+  taiga: ['plateau-5_taiga', 'taiga'],
   toundra: '_toundra',
-  // Hors trajet : pistes historiques conservées pour un chapitre qui les porterait encore.
-  mangrove: 'plateau-1_jungle',
-  prairie_steppe: 'plateau-4_foret-caducifoliee',
-  desert_froid: 'plateau-4_desert-froid',
+  // Hors trajet : pistes historiques conservées (clé unique) pour un chapitre qui les porterait
+  // encore.
+  mangrove: ['plateau-1_jungle'],
+  prairie_steppe: ['plateau-4_foret-caducifoliee'],
+  desert_froid: ['plateau-4_desert-froid'],
 };
 
-/** Piste par défaut d'un plateau (biome absent ou inconnu). */
-const DEFAULT_AUDIO_BY_PLATEAU = {
-  1: 'plateau-1_jungle',
-  2: 'plateau-1_desert-chaud',
-  3: 'plateau-4_foret-caducifoliee',
-  4: 'plateau-5_taiga',
+/** Toundra : clés candidates selon la saison (été → jour, hiver → nuit polaire). */
+const TOUNDRA_AUDIO = {
+  ete: ['plateau-5_toundra-jour', 'toundra jour'],
+  hiver: ['plateau-5_toundra-nuit', 'toundra nuit'],
+};
+
+/**
+ * Biome dont la piste joue par défaut sur un plateau (biome absent ou inconnu) : la piste par
+ * défaut suit la même liste de clés candidates que ce biome.
+ */
+const DEFAULT_BIOME_BY_PLATEAU = {
+  1: 'jungle_afc',
+  2: 'sahara',
+  3: 'foret_caducifoliee',
+  4: 'taiga',
   // Plus aucun chapitre narratif sur le plateau 5 (fusion des chapitres 4 et 5) ;
   // gardé pour un chapitre qu'un administrateur y rattacherait encore.
-  5: 'plateau-5_taiga',
+  5: 'taiga',
 };
 
 export function inferSaisonFromBiomeSlug(biomeSlug) {
@@ -52,16 +70,45 @@ export function inferSaisonFromBiomeSlug(biomeSlug) {
   return null;
 }
 
-function toundraAudioKey(saison) {
-  return saison === 'hiver' ? 'plateau-5_toundra-nuit' : 'plateau-5_toundra-jour';
+function toSet(knownSlugs) {
+  return knownSlugs instanceof Set ? knownSlugs : new Set(knownSlugs || []);
 }
 
-function pickExistingKey(candidates, knownSlugs) {
-  const set = knownSlugs instanceof Set ? knownSlugs : new Set(knownSlugs || []);
+function toIndex(keyIndex) {
+  return keyIndex && typeof keyIndex === 'object' ? keyIndex : null;
+}
+
+/**
+ * Une clé de la médiathèque est-elle un son ?
+ *
+ * - `strict: false` (défaut, musique de plateau) : sans index, ou pour une clé sans
+ *   `relativePath`, on laisse passer (rien ne dit que c'est une image) ;
+ * - `strict: true` : il faut un `relativePath` qui passe par `/audio/`.
+ *
+ * @param {string} slug
+ * @param {Record<string, { relativePath?: string }>|null} keyIndex
+ * @param {{ strict?: boolean }} [options]
+ */
+export function isAudioMediaKey(slug, keyIndex, { strict = false } = {}) {
+  const index = toIndex(keyIndex);
+  const rel = index?.[slug]?.relativePath;
+  if (!rel) return !strict;
+  return String(rel).replace(/\\/g, '/').includes('/audio/');
+}
+
+function pickExistingKey(candidates, set, isAudio) {
   for (const key of candidates) {
-    if (key && set.has(key)) return key;
+    if (key && set.has(key) && isAudio(key)) return key;
   }
   return null;
+}
+
+function candidatesForBiome(canon, saison) {
+  const mapped = canon ? AUDIO_BY_BIOME[canon] : null;
+  if (mapped === '_toundra') {
+    return saison === 'hiver' ? TOUNDRA_AUDIO.hiver : TOUNDRA_AUDIO.ete;
+  }
+  return Array.isArray(mapped) ? mapped : [];
 }
 
 /**
@@ -73,8 +120,8 @@ function pickExistingKey(candidates, knownSlugs) {
  * @param {'ete'|'hiver'|null} saison force la saison de la toundra
  * @param {string[]|Set<string>} knownSlugs clés connues de la médiathèque
  * @param {Record<string, { relativePath?: string }>|null} keyIndex index des clés : quand il
- *   est fourni, le repli par préfixe `plateau-N_` ne retient que des fichiers audio (une image
- *   de plateau `plateau-N_fond` ne doit jamais devenir une musique)
+ *   est fourni, seules des clés de fichiers audio sont retenues (une image de plateau
+ *   `plateau-N_fond`, ou une image homonyme d'une piste, ne doit jamais devenir une musique)
  */
 export function resolvePlateauAudioSlug(
   plateauNumber,
@@ -86,44 +133,47 @@ export function resolvePlateauAudioSlug(
   const n = Number(plateauNumber);
   if (!Number.isFinite(n) || n < 1 || n > 5) return null;
 
-  const set = knownSlugs instanceof Set ? knownSlugs : new Set(knownSlugs || []);
-  const defaultKey = DEFAULT_AUDIO_BY_PLATEAU[n] || null;
+  const set = toSet(knownSlugs);
+  const isAudio = (slug) => isAudioMediaKey(slug, keyIndex);
 
   const biome = biomeSlug ? resolveBiome(biomeSlug) : null;
   const canon = biome?.slugCanonique || normalizeBiomeSlugKey(biomeSlug);
   const effectiveSaison = saison || inferSaisonFromBiomeSlug(biomeSlug);
-  const mapped = canon ? AUDIO_BY_BIOME[canon] : null;
 
-  if (mapped === '_toundra') {
-    const toundraKey = toundraAudioKey(effectiveSaison);
-    if (set.has(toundraKey)) return toundraKey;
-  }
-
-  const hit = pickExistingKey([mapped !== '_toundra' ? mapped : null, defaultKey], set);
+  const hit = pickExistingKey(
+    [
+      ...candidatesForBiome(canon, effectiveSaison),
+      ...candidatesForBiome(DEFAULT_BIOME_BY_PLATEAU[n] || null, null),
+    ],
+    set,
+    isAudio,
+  );
   if (hit) return hit;
 
-  const index = keyIndex && typeof keyIndex === 'object' ? keyIndex : null;
-  const isAudioKey = (slug) => {
-    if (!index) return true;
-    const rel = index[slug]?.relativePath;
-    if (!rel) return true;
-    return String(rel).replace(/\\/g, '/').includes('/audio/');
-  };
   const prefix = `plateau-${n}_`;
-  const prefixMatches = [...set]
-    .filter((slug) => slug.startsWith(prefix) && isAudioKey(slug))
-    .sort();
+  const prefixMatches = [...set].filter((slug) => slug.startsWith(prefix) && isAudio(slug)).sort();
   if (prefixMatches.length > 0) return prefixMatches[0];
 
   return null;
 }
 
-export function resolveIntroAudioSlug(knownSlugs = []) {
-  const set = knownSlugs instanceof Set ? knownSlugs : new Set(knownSlugs || []);
+/**
+ * Clé audio de la musique d'intro de l'app, ou `null`.
+ *
+ * Seule une clé dont le `relativePath` passe par `/audio/` est retenue (`intro_01_la-boite`
+ * est une **image** de l'intro, lot ecrans-5) : sans index des clés, rien n'est retenu.
+ *
+ * @param {string[]|Set<string>} knownSlugs clés connues de la médiathèque
+ * @param {Record<string, { relativePath?: string }>|null} keyIndex index des clés
+ */
+export function resolveIntroAudioSlug(knownSlugs = [], keyIndex = null) {
+  const set = toSet(knownSlugs);
+  const isAudio = (slug) => isAudioMediaKey(slug, keyIndex, { strict: true });
+  const intro = [...set].filter((slug) => slug.startsWith('intro_') && isAudio(slug));
   return (
-    pickExistingKey(['intro_ambiance', 'intro_loop', 'intro_01_la-boite'], set) ||
-    [...set].find((slug) => slug.startsWith('intro_') && slug.includes('audio')) ||
-    [...set].filter((slug) => slug.startsWith('intro_')).sort()[0] ||
+    pickExistingKey(['intro_ambiance', 'intro_loop', 'intro_01_la-boite'], set, isAudio) ||
+    intro.find((slug) => slug.includes('audio')) ||
+    intro.sort()[0] ||
     null
   );
 }

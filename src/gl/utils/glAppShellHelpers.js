@@ -7,23 +7,23 @@
 import {
   GL_TAB_STORAGE_KEY,
   GL_PLAYER_TABS,
+  GL_MJ_TAB,
+  GL_STAFF_VIEW_TABS,
   GL_ADMIN_EXTRA_TABS,
   GL_VALID_TABS,
   GL_DISCOVERY_TAB,
   GL_GUEST_TAB_IDS,
   GL_GUEST_PROFILE_TAB_IDS,
   GL_PARENTS_TAB,
-  GL_NATURE_SUB_TAB_IDS,
+  GL_SEUIL_TAB,
+  GL_CARNET_SUB_TABS,
+  GL_CARNET_TAB,
+  GL_NATURE_SUB_TABS,
   GL_NATURE_TAB,
-  GL_ADVENTURE_SUB_TABS,
-  GL_ADVENTURE_SUB_TAB_IDS,
-  GL_ADVENTURE_TAB,
-  GL_MONDE_SUB_TABS,
-  GL_MONDE_SUB_TAB_IDS,
+  GL_CARAVANE_SUB_TABS,
+  GL_CARAVANE_TAB,
+  GL_COMPRENDRE_SUB_TABS,
   GL_MONDE_TAB,
-  GL_JOUEURS_SUB_TABS,
-  GL_JOUEURS_SUB_TAB_IDS,
-  GL_JOUEURS_TAB,
 } from '../constants/app-runtime.js';
 import { isModuleEnabled } from '../constants/modules.js';
 import { isGlGuest } from './glGuestMode.js';
@@ -41,129 +41,128 @@ export function decodeBase64UrlJson(value) {
   }
 }
 
-const GL_LEGACY_TAB_ALIASES = Object.freeze({
+/**
+ * Regroupements de la navigation : un onglet principal et ses sous-onglets. « Comprendre le jeu »
+ * (`monde-gl`) en est un, hors de la barre d'un élève : le bouton du dock y mène.
+ */
+const GL_HUBS = Object.freeze([
+  Object.freeze({ tab: GL_CARNET_TAB, subTabs: GL_CARNET_SUB_TABS }),
+  Object.freeze({ tab: GL_NATURE_TAB, subTabs: GL_NATURE_SUB_TABS }),
+  Object.freeze({ tab: GL_CARAVANE_TAB, subTabs: GL_CARAVANE_SUB_TABS }),
+  Object.freeze({ tab: GL_MONDE_TAB, subTabs: GL_COMPRENDRE_SUB_TABS }),
+]);
+
+/**
+ * **Table de correspondance des anciens identifiants d'onglet** (liens profonds, onglet mémorisé
+ * dans `localStorage`, pistes) — valable pour tout le monde. Un identifiant de regroupement se
+ * replie ensuite sur son premier sous-onglet visible.
+ */
+export const GL_LEGACY_TAB_ALIASES = Object.freeze({
   biotope: 'ecosystemes',
   biocenose: 'biodiversite',
+  adventure: GL_CARNET_TAB.id,
+  joueurs: GL_CARAVANE_TAB.id,
 });
 
-const GL_NATURE_SUB_TAB_SET = new Set(GL_NATURE_SUB_TAB_IDS);
-const GL_ADVENTURE_SUB_TAB_SET = new Set(GL_ADVENTURE_SUB_TAB_IDS);
-const GL_MONDE_SUB_TAB_SET = new Set(GL_MONDE_SUB_TAB_IDS);
-const GL_JOUEURS_SUB_TAB_SET = new Set(GL_JOUEURS_SUB_TAB_IDS);
+/**
+ * Vues retirées de la barre d'un élève (lot ecrans-8), que le prof garde en onglet : où mène
+ * leur identifiant pour un élève.
+ * - `spells` : les sortilèges du chapitre sont dans « Mon sac » ;
+ * - `journal` : le journal de la partie reste à la console, il nourrit « Ce qui change » dans
+ *   « Mon sac » ;
+ * - `stats` : « Ma bourse et mes progrès » s'ouvre par la bourse de la barre (`AppGL` l'ouvre en
+ *   arrivant) ;
+ * - `tutorials` : « Comprendre le jeu », les règles.
+ */
+export const GL_PLAYER_TAB_ALIASES = Object.freeze({
+  spells: GL_SEUIL_TAB.id,
+  journal: GL_SEUIL_TAB.id,
+  stats: GL_SEUIL_TAB.id,
+  tutorials: 'rules',
+});
 
-/** Sous-onglets visibles de « Les joueurs » selon modules et vitalité gameplay. */
-export function filterGlJoueursSubTabs(modules, { vitalityEnabled = false } = {}) {
-  return GL_JOUEURS_SUB_TABS.filter((subTab) => {
-    if (subTab.id === 'stats') return true;
-    if (subTab.requiresVitality) {
-      return isModuleEnabled(modules, subTab.module) && !!vitalityEnabled;
-    }
+function hubById(hubId) {
+  return GL_HUBS.find((hub) => hub.tab.id === hubId) || null;
+}
+
+function hubOfTab(tab) {
+  return (
+    GL_HUBS.find((hub) => hub.tab.id === tab || hub.subTabs.some((sub) => sub.id === tab)) || null
+  );
+}
+
+/** Ancien identifiant → identifiant d'aujourd'hui (table commune, sans égard au rôle). */
+export function resolveGlLegacyTab(tab) {
+  return GL_LEGACY_TAB_ALIASES[tab] || tab;
+}
+
+/** Identifiant du regroupement d'un onglet ou d'un sous-onglet, `null` s'il n'en a pas. */
+export function glHubIdOfTab(tab) {
+  return hubOfTab(resolveGlLegacyTab(tab))?.tab.id || null;
+}
+
+/**
+ * Sous-onglets visibles d'un regroupement. Un sous-onglet fermé est **absent**, jamais grisé :
+ * module éteint, Marché sans vitalité, « Pages de la caravane » sans partie « Tenir à deux » en
+ * cours (`options.chasse`), forum sans aucun message pour un élève (`options.forumVide`).
+ * @param {string} hubId
+ * @param {object|null} modules
+ * @param {{ vitalityEnabled?: boolean, chasse?: boolean, forumVide?: boolean }} [options]
+ */
+export function filterGlSubTabs(hubId, modules, options = {}) {
+  const hub = hubById(hubId);
+  if (!hub) return [];
+  return hub.subTabs.filter((subTab) => {
+    if (subTab.chasse && !options.chasse) return false;
+    if (subTab.absentSiVide && options.forumVide) return false;
+    if (subTab.requiresVitality && !options.vitalityEnabled) return false;
     if (subTab.module) return isModuleEnabled(modules, subTab.module);
     return true;
   });
 }
 
-/** Premier sous-onglet disponible de « Les joueurs ». */
-export function defaultGlJoueursSubTab(modules, { vitalityEnabled = false } = {}) {
-  return filterGlJoueursSubTabs(modules, { vitalityEnabled })[0]?.id || 'stats';
+/** Premier sous-onglet visible d'un regroupement, `null` s'il n'en reste aucun. */
+export function defaultGlSubTab(hubId, modules, options = {}) {
+  return filterGlSubTabs(hubId, modules, options)[0]?.id || null;
 }
 
-/** Sous-onglets visibles de « Le monde G&L » selon les modules activés. */
-export function filterGlMondeSubTabs(modules) {
-  return GL_MONDE_SUB_TABS.filter((subTab) => {
-    if (!subTab.module) return true;
-    return isModuleEnabled(modules, subTab.module);
-  });
+/** Sous-onglet actif d'un regroupement : `tab` s'il est visible, sinon le premier visible. */
+export function resolveGlSubTab(hubId, tab, modules, options = {}) {
+  const visible = filterGlSubTabs(hubId, modules, options);
+  const resolved = resolveGlLegacyTab(tab);
+  if (visible.some((subTab) => subTab.id === resolved)) return resolved;
+  return visible[0]?.id || null;
 }
 
-/** Premier sous-onglet disponible de « Le monde G&L ». */
-export function defaultGlMondeSubTab(modules) {
-  return filterGlMondeSubTabs(modules)[0]?.id || 'world';
-}
-
-/** Sous-onglets visibles de « L'aventure » selon les modules activés. */
-export function filterGlAdventureSubTabs(modules) {
-  return GL_ADVENTURE_SUB_TABS.filter((subTab) => {
-    if (!subTab.module) return true;
-    return isModuleEnabled(modules, subTab.module);
-  });
-}
-
-/** Premier sous-onglet disponible de « L'aventure ». */
-export function defaultGlAdventureSubTab(modules) {
-  return filterGlAdventureSubTabs(modules)[0]?.id || 'spells';
-}
-
-/** Sous-onglet actif de « La nature » (écosystèmes par défaut). */
-export function resolveGlNatureSubTab(tab) {
-  const resolved = GL_LEGACY_TAB_ALIASES[tab] || tab;
-  if (GL_NATURE_SUB_TAB_SET.has(resolved)) return resolved;
-  return 'ecosystemes';
-}
-
-/** Sous-onglet actif de « L'aventure » (premier disponible par défaut). */
-export function resolveGlAdventureSubTab(tab, modules) {
-  const resolved = tab;
-  const visibleIds = new Set(filterGlAdventureSubTabs(modules).map((subTab) => subTab.id));
-  if (visibleIds.has(resolved)) return resolved;
-  if (resolved === GL_ADVENTURE_TAB.id) return defaultGlAdventureSubTab(modules);
-  return defaultGlAdventureSubTab(modules);
-}
-
-/** Sous-onglet actif de « Le monde G&L » (introduction par défaut). */
-export function resolveGlMondeSubTab(tab, modules) {
-  const resolved = tab;
-  const visibleIds = new Set(filterGlMondeSubTabs(modules).map((subTab) => subTab.id));
-  if (visibleIds.has(resolved)) return resolved;
-  if (resolved === GL_MONDE_TAB.id) return defaultGlMondeSubTab(modules);
-  return defaultGlMondeSubTab(modules);
-}
-
-/** Sous-onglet actif de « Les joueurs » (premier disponible par défaut). */
-export function resolveGlJoueursSubTab(tab, modules, joueursOptions = {}) {
-  const resolved = tab;
-  const visibleIds = new Set(
-    filterGlJoueursSubTabs(modules, joueursOptions).map((subTab) => subTab.id),
-  );
-  if (visibleIds.has(resolved)) return resolved;
-  if (resolved === GL_JOUEURS_TAB.id) return defaultGlJoueursSubTab(modules, joueursOptions);
-  return defaultGlJoueursSubTab(modules, joueursOptions);
-}
-
-export function isGlNatureSubTab(tab) {
-  return GL_NATURE_SUB_TAB_SET.has(GL_LEGACY_TAB_ALIASES[tab] || tab);
-}
-
-export function isGlAdventureSubTab(tab) {
-  return GL_ADVENTURE_SUB_TAB_SET.has(tab);
-}
-
-export function isGlMondeSubTab(tab) {
-  return GL_MONDE_SUB_TAB_SET.has(tab);
-}
-
-export function isGlJoueursSubTab(tab) {
-  return GL_JOUEURS_SUB_TAB_SET.has(tab);
+/** Libellé de navigation d'un onglet ou d'un sous-onglet (`''` s'il n'en a pas). */
+export function glTabLabel(tab) {
+  const id = resolveGlLegacyTab(tab);
+  const tabs = [
+    ...GL_HUBS.flatMap((hub) => [...hub.subTabs, hub.tab]),
+    ...GL_PLAYER_TABS,
+    GL_MJ_TAB,
+    ...GL_STAFF_VIEW_TABS,
+    ...GL_ADMIN_EXTRA_TABS,
+    GL_DISCOVERY_TAB,
+    GL_PARENTS_TAB,
+  ];
+  return tabs.find((current) => current.id === id)?.label || '';
 }
 
 /** Onglet principal mis en surbrillance dans la barre de navigation. */
 export function resolveGlNavActiveTab(tab) {
-  if (tab === GL_NATURE_TAB.id || isGlNatureSubTab(tab)) return GL_NATURE_TAB.id;
-  if (tab === GL_ADVENTURE_TAB.id || isGlAdventureSubTab(tab)) return GL_ADVENTURE_TAB.id;
-  if (tab === GL_MONDE_TAB.id || isGlMondeSubTab(tab)) return GL_MONDE_TAB.id;
-  if (tab === GL_JOUEURS_TAB.id || isGlJoueursSubTab(tab)) return GL_JOUEURS_TAB.id;
-  return tab;
+  return glHubIdOfTab(tab) || tab;
 }
 
 /** Onglet mémorisé en localStorage, replié sur `world` si absent ou inconnu. */
 export function readStoredGlTab() {
   try {
     const raw = String(localStorage.getItem(GL_TAB_STORAGE_KEY) || '').trim();
-    const resolved = GL_LEGACY_TAB_ALIASES[raw] || raw;
-    if (resolved === GL_NATURE_TAB.id) return 'ecosystemes';
-    if (resolved === GL_ADVENTURE_TAB.id) return 'history';
-    if (resolved === GL_MONDE_TAB.id) return 'world';
-    if (resolved === GL_JOUEURS_TAB.id) return 'stats';
+    const resolved = resolveGlLegacyTab(raw);
+    // Un regroupement mémorisé (ancien identifiant) : son premier sous-onglet ; `AppGL` le
+    // replie ensuite sur le premier **visible** pour cette session.
+    const hub = hubById(resolved);
+    if (hub) return hub.subTabs[0].id;
     if (GL_VALID_TABS.has(resolved)) return resolved;
   } catch (_) {
     // noop
@@ -171,32 +170,34 @@ export function readStoredGlTab() {
   return 'world';
 }
 
-/** Changement d’onglet depuis la barre principale (parents → sous-onglet par défaut). */
-export function resolveGlMainTabChange(tabId, modules, joueursOptions = {}) {
-  if (tabId === GL_NATURE_TAB.id) return 'ecosystemes';
-  if (tabId === GL_ADVENTURE_TAB.id) return defaultGlAdventureSubTab(modules);
-  if (tabId === GL_MONDE_TAB.id) return defaultGlMondeSubTab(modules);
-  if (tabId === GL_JOUEURS_TAB.id) return defaultGlJoueursSubTab(modules, joueursOptions);
+/** Changement d’onglet depuis la barre principale (regroupement → premier sous-onglet visible). */
+export function resolveGlMainTabChange(tabId, modules, options = {}) {
+  if (hubById(tabId)) return defaultGlSubTab(tabId, modules, options) || tabId;
   return tabId;
 }
 
-export function isGlTabVisibleInNav(tab, tabs, modules, joueursOptions = {}) {
-  if (isGlNatureSubTab(tab)) {
-    return tabs.some((current) => current.id === GL_NATURE_TAB.id);
+/**
+ * **Où mène un identifiant d'onglet, ancien ou d'aujourd'hui, pour cette session.** Rend
+ * l'identifiant d'un écran qui existe, ou `null` (l'appelant prend alors l'onglet d'accueil) :
+ * aucun identifiant ne mène à un écran vide.
+ * @param {string} tab
+ * @param {{ tabs?: Array<{id: string}>, modules?: object|null, options?: object, staff?: boolean }} [ctx]
+ *   `tabs` : la barre de la session (`filterGlTabs`) ; `staff` : la barre du prof est affichée.
+ */
+export function resolveGlTabDestination(
+  tab,
+  { tabs = [], modules = null, options = {}, staff = false } = {},
+) {
+  let id = resolveGlLegacyTab(tab);
+  if (!staff && GL_PLAYER_TAB_ALIASES[id]) id = GL_PLAYER_TAB_ALIASES[id];
+  const inBar = (tabId) => tabs.some((current) => current.id === tabId);
+  const hub = hubOfTab(id);
+  if (hub) {
+    // « Comprendre le jeu » se rejoint par le dock : pas besoin d'entrée dans la barre.
+    if (hub.tab.id !== GL_MONDE_TAB.id && !inBar(hub.tab.id)) return null;
+    return resolveGlSubTab(hub.tab.id, id, modules, options);
   }
-  if (isGlAdventureSubTab(tab)) {
-    if (!tabs.some((current) => current.id === GL_ADVENTURE_TAB.id)) return false;
-    return filterGlAdventureSubTabs(modules).some((subTab) => subTab.id === tab);
-  }
-  if (isGlMondeSubTab(tab)) {
-    if (!tabs.some((current) => current.id === GL_MONDE_TAB.id)) return false;
-    return filterGlMondeSubTabs(modules).some((subTab) => subTab.id === tab);
-  }
-  if (isGlJoueursSubTab(tab)) {
-    if (!tabs.some((current) => current.id === GL_JOUEURS_TAB.id)) return false;
-    return filterGlJoueursSubTabs(modules, joueursOptions).some((subTab) => subTab.id === tab);
-  }
-  return tabs.some((current) => current.id === tab);
+  return inBar(id) ? id : null;
 }
 
 export function isGlAdminRole(auth) {
@@ -204,8 +205,8 @@ export function isGlAdminRole(auth) {
 }
 
 /**
- * Onglet d'atterrissage : console MJ pour le staff, découverte pour invité, « Le Seuil » pour
- * les joueurs (cartes si le module est éteint). `modules` absent (connexion, avant le premier
+ * Onglet d'atterrissage : console MJ pour le staff, découverte pour invité, « Mon sac » pour
+ * les élèves (le chemin si le module est éteint). `modules` absent (connexion, avant le premier
  * chargement de la config) = défauts : la garde de visibilité d'AppGL corrige ensuite.
  */
 export function defaultTabForGlAuth(auth, modules = null) {
@@ -262,12 +263,19 @@ export function parseGlOauthHash(hashRaw) {
 }
 
 /**
- * Onglets visibles : onglets joueur filtrés par modules (et vitalité pour le
- * marché), suivis des onglets admin si l'UI staff est affichée.
+ * Barre de la session.
+ * - **Élève** : les cinq onglets, dans l'ordre du parcours (un regroupement sans sous-onglet
+ *   visible est absent ; « Mon sac » suit son module).
+ * - **Prof** (`showStaffAdminUi`) : Console MJ d'abord, les cinq onglets dans le même ordre, puis
+ *   les vues qu'il garde seul (journal, statistiques, tutoriels, sortilèges), puis
+ *   l'administration.
+ * - **Session invitée** : sa barre d'avant (Mode Découverte, vitrine des parents).
  */
 export function filterGlTabs({
   modules,
   vitalityEnabled,
+  chasse = false,
+  forumVide = false,
   showStaffAdminUi,
   isGuest = false,
   guestProfile = null,
@@ -278,22 +286,21 @@ export function filterGlTabs({
       .map((id) => {
         if (id === GL_PARENTS_TAB.id) return GL_PARENTS_TAB;
         if (id === GL_DISCOVERY_TAB.id) return GL_DISCOVERY_TAB;
-        if (id === GL_NATURE_TAB.id) return GL_NATURE_TAB;
-        if (id === GL_ADVENTURE_TAB.id) return GL_ADVENTURE_TAB;
         if (id === GL_MONDE_TAB.id) return GL_MONDE_TAB;
         return GL_PLAYER_TABS.find((tab) => tab.id === id);
       })
       .filter(Boolean);
   }
 
+  const options = { vitalityEnabled: !!vitalityEnabled, chasse: !!chasse, forumVide: !!forumVide };
   const playerTabs = GL_PLAYER_TABS.filter((tab) => {
-    if (tab.id === GL_JOUEURS_TAB.id) {
-      return filterGlJoueursSubTabs(modules, { vitalityEnabled }).length > 0;
-    }
-    if (tab.id === 'journal') return isModuleEnabled(modules, 'journalEnabled');
-    if (tab.id === 'my-journal') return isModuleEnabled(modules, 'playerJournalEnabled');
-    if (tab.id === 'seuil') return isModuleEnabled(modules, 'voyageurEnabled');
+    if (tab.id === GL_SEUIL_TAB.id) return isModuleEnabled(modules, 'voyageurEnabled');
+    if (hubById(tab.id)) return filterGlSubTabs(tab.id, modules, options).length > 0;
     return true;
   });
-  return showStaffAdminUi ? [...playerTabs, ...GL_ADMIN_EXTRA_TABS] : playerTabs;
+  if (!showStaffAdminUi) return playerTabs;
+  const staffViews = GL_STAFF_VIEW_TABS.filter(
+    (tab) => !tab.module || isModuleEnabled(modules, tab.module),
+  );
+  return [GL_MJ_TAB, ...playerTabs, ...staffViews, ...GL_ADMIN_EXTRA_TABS];
 }

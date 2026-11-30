@@ -5,9 +5,13 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { queryOne, queryAll, execute, withTransaction } = require('../../database');
-const { requireGlAuth, requireGlPermission } = require('../../middleware/requireGlAuth');
 const {
-  getGlUnifiedMascotCatalog,
+  requireGlAuth,
+  requireGlAuthOrProjection,
+  requireGlPermission,
+} = require('../../middleware/requireGlAuth');
+const {
+  getGlMascotCatalogParts,
   getGlUnifiedMascotById,
 } = require('../../lib/glUnifiedMascotCatalog');
 const { validateGlMascotPack } = require('../../lib/gl-pack/mascotPack');
@@ -121,13 +125,17 @@ async function replaceGlPackAssetsFromArchive(packId, assetsMap) {
   return filenameToUploadUrl;
 }
 
-/** GET /api/gl/mascots — catalogue complet (auth GL requise, joueur ou MJ). */
+/**
+ * GET /api/gl/mascots — catalogue (auth GL requise, joueur ou MJ). `mascots` : les packs où l'on
+ * choisit une mascotte, sans le pack de l'oiseau témoin (`gameplay.oiseau_temoin_pack_id`) ;
+ * `temoin` : l'entrée de ce pack, servie pour que l'oiseau s'anime (ou `null`).
+ */
 router.get(
   '/',
   requireGlAuth,
   validate({ query: glMascotsCatalogQuerySchema }),
   asyncHandler(async (req, res) => {
-    const catalog = await getGlUnifiedMascotCatalog();
+    const { choix: catalog, temoin } = await getGlMascotCatalogParts();
     let assignments = [];
     const gameId = req.validatedQuery?.gameId;
     if (gameId != null) {
@@ -138,7 +146,22 @@ router.get(
         [gameId],
       );
     }
-    return res.json({ mascots: catalog, assignments });
+    return res.json({ mascots: catalog, assignments, temoin });
+  }),
+);
+
+/**
+ * GET /api/gl/mascots/temoin — le seul pack de l'oiseau témoin (lot ecrans-10), pour qu'il
+ * s'anime aussi sur une tablette d'équipe et au tableau, qui ne lisent pas le catalogue de
+ * choix. `{ temoin }` : l'entrée du pack désigné par `gameplay.oiseau_temoin_pack_id`, ou
+ * `null`. Ouvert à un compte, à une session d'équipe et à un jeton de projection.
+ */
+router.get(
+  '/temoin',
+  requireGlAuthOrProjection,
+  asyncHandler(async (_req, res) => {
+    const { temoin } = await getGlMascotCatalogParts();
+    return res.json({ temoin });
   }),
 );
 

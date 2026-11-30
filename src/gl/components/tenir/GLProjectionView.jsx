@@ -14,6 +14,15 @@ import { GLCeQuiChange } from './GLCeQuiChange.jsx';
 import { resolveBoardMovementConfig } from '../../utils/glBoardPath.js';
 import { porteeParLeVent, TEXTE_VENT_DE_LA_CARAVANE } from '../../utils/glTenirMoment.js';
 import { PHASE_AUCUN_TOUR, titreDuTour } from '../../constants/tenirPhases.js';
+import { MusicPlayer } from '../MusicPlayer.jsx';
+import { resolvePlateauMusicBiomeSlug } from '../../utils/glPlateauMusicProgress.js';
+import { GL_ICONE_VOILE, tableDeJeuActive, useGlTableDeJeu } from '../../utils/glTableDeJeu.js';
+import { GLIconePeinte } from '../GLIconePeinte.jsx';
+import { GLMascotCatalogProvider } from '../../context/GLMascotCatalogContext.jsx';
+import { useGlOverlay } from '../../utils/glOverlayQueue.js';
+import { GLMomentFort } from './GLMomentFort.jsx';
+import { mondeEnCours, racineDuMonde } from '../../utils/glMondeDeLaTable.js';
+import { useGlTourSons } from '../../hooks/useGlTourSons.js';
 
 /** États d'une page du carnet → libellé affiché (jamais l'état brut). */
 export const PAGE_ETAT_LABELS = Object.freeze({
@@ -193,6 +202,11 @@ const RELOAD_JITTER_MS = 500;
  * le dessin) ; au tableau, la question de l'équipe active — énoncé et choix, jamais la bonne
  * réponse — se lit par-dessus.
  *
+ * La projection est le seul écran G&L qui joue de la musique (lot ecrans-5) : la piste du biome,
+ * après un « Activer le son » touché une fois sur ce poste (`MusicPlayer`), plus bas pendant
+ * une question posée. La musique des zones se tait : la liste des zones d'un chapitre est
+ * refusée à une session de projection.
+ *
  * À la clôture du tour, la carte « À la prochaine séance » remplace l'écran (page du jour,
  * indice d'une page qui dort, défis à préparer) ; « Voir le plateau » y ramène. Pendant le
  * souffle et au camp, la page du jour s'ouvre de la même façon, à la demande.
@@ -201,7 +215,11 @@ const RELOAD_JITTER_MS = 500;
  * pour elle. La vue s'abonne donc elle-même aux évènements de la partie (`gl:game:event`,
  * `gl:game:equipe` — même patron que `GLTeamSessionView`) et se recharge à chacun.
  */
-export function GLProjectionView({ gameId, token, refreshKey = 0 }) {
+export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null }) {
+  // Table de jeu (lot ecrans-8) : bandeau en plaque de laiton, plateau dans un cadre neutre,
+  // colonne en cartes de parchemin, équipes en fanions. Jamais une bourse, jamais de matière de
+  // peuple (la projection est à toute la caravane). Interrupteur coupé : le rendu d'avant.
+  const table = useGlTableDeJeu(tableDeJeuActive(modules));
   const [state, setState] = useState(null);
   const [tour, setTour] = useState(null);
   const [carnet, setCarnet] = useState(null);
@@ -298,30 +316,106 @@ export function GLProjectionView({ gameId, token, refreshKey = 0 }) {
   // équipe joue à la fois : sa question se lit avec la classe, par-dessus le plateau flouté.
   const questionsPosees = questionsPoseesEnProjection({ round, events: state?.events });
   const questionOuverte = questionsPosees.length > 0;
+  // La question tient sa place dans la file des surcouches (lot ecrans-10) : la page arrachée
+  // ne vole jamais par-dessus.
+  useGlOverlay('question', questionOuverte);
   const questionMontree =
     questionOuverte && tour?.surface === 'tableau'
       ? questionsPosees.find(
           (q) => q.texte && q.choix.length && Number(q.teamId) === Number(round?.equipeActiveId),
         ) || null
       : null;
+  // La musique de plateau joue ici seulement (lot ecrans-5) : piste du biome de la case la
+  // plus avancée jamais atteinte (taïga → été polaire → nuit polaire), biome du chapitre sinon.
+  const chapterPlateauNumber = state?.game?.chapter_plateau_number ?? null;
+  const chapterMusicBiomeSlug =
+    (Array.isArray(state?.game?.chapter_biomes) ? state.game.chapter_biomes : [])
+      .map((b) => b?.slug)
+      .find(Boolean) ||
+    state?.game?.biome ||
+    null;
+  const plateauMusicBiomeSlug = useMemo(
+    () =>
+      resolvePlateauMusicBiomeSlug(
+        { markers: state?.markers, teams: state?.teams, events: state?.events },
+        chapterMusicBiomeSlug,
+      ),
+    [state?.markers, state?.teams, state?.events, chapterMusicBiomeSlug],
+  );
+  // Le monde en cours (lot ecrans-11) : le même que celui de la musique — sa scène au camp.
+  const monde = useMemo(
+    () =>
+      mondeEnCours(
+        { markers: state?.markers, teams: state?.teams, events: state?.events },
+        chapterMusicBiomeSlug,
+      ),
+    [state?.markers, state?.teams, state?.events, chapterMusicBiomeSlug],
+  );
+  // La couleur du monde et la nuit polaire, sur la racine (table allumée seulement).
+  const racine = racineDuMonde(table, monde);
+  // Les sons du tour (lot ecrans-11), au tableau : bas et courts, après « Activer le son ».
+  // Le voile qui avance n'ajoute aucun son : la musique pâlit (`palir`).
+  const [palir, setPalir] = useState(0);
+  useGlTourSons({
+    surface: 'projection',
+    pret: Boolean(state && tour),
+    events: state?.events,
+    carnet,
+    auCamp,
+    teams,
+    plateau: chapterPlateauNumber,
+    onPalir: () => setPalir((n) => n + 1),
+  });
   return (
     <div
       className={`gl-projection${carteOuverte ? ' gl-projection--carte' : ''}${
         erreurOlu ? ' gl-projection--olu' : ''
-      }`}
+      }${table.active ? ` ${table.className}` : ''}`}
+      style={racine.style}
+      {...racine.attributs}
       data-testid="gl-projection"
       data-vue={carteOuverte ? 'carte' : 'plateau'}
     >
       <header className="gl-projection__banner">
         <h1>{state?.game?.name || 'Projection'}</h1>
         <p className="gl-projection__tour" data-testid="gl-projection-tour">
+          {/* Le pictogramme du voile : un repère fixe, à côté des mots qui le nomment (la phase
+              « Le voile avance », sa case). Décoratif ; sans image, le texte seul. */}
+          {table.active && round?.phase === 'souffle' ? (
+            <GLIconePeinte
+              cle={GL_ICONE_VOILE}
+              className="gl-icone-voile"
+              testId="gl-projection-icone-voile-phase"
+            />
+          ) : null}
           {/* Tant que le tour n'est pas lu, on ne dit rien : jamais un « bientôt » à tort. */}
           <strong>{round ? titreDuTour(round) : tour ? PHASE_AUCUN_TOUR : ''}</strong>
           {voileNumero != null ? (
-            <span className="gl-projection__voile"> · le voile est à la case {voileNumero}</span>
+            <span className="gl-projection__voile">
+              {' '}
+              ·{' '}
+              {table.active ? (
+                <GLIconePeinte
+                  cle={GL_ICONE_VOILE}
+                  className="gl-icone-voile"
+                  testId="gl-projection-icone-voile-case"
+                />
+              ) : null}
+              le voile est à la case {voileNumero}
+            </span>
           ) : null}
         </p>
         <div className="gl-projection__outils">
+          {/* Le son de la classe : « Activer le son » une fois sur ce poste ; la musique baisse
+              pendant qu'une question est posée. */}
+          <MusicPlayer
+            enabled={Boolean(state?.game)}
+            plateauNumber={chapterPlateauNumber}
+            introActive={chapterPlateauNumber == null && Boolean(state?.game)}
+            biomeSlug={plateauMusicBiomeSlug}
+            attenue={questionOuverte}
+            palir={palir}
+          />
           {tour?.sablier?.phase && round?.phase === 'jeu' ? (
             <GLSablier
               mode="phase"
@@ -398,29 +492,34 @@ export function GLProjectionView({ gameId, token, refreshKey = 0 }) {
             aria-hidden={questionOuverte ? 'true' : undefined}
           >
             {state?.game && markers.length ? (
-              <GLGameBoard
-                presentation="projection"
-                chapter={state.game}
-                markers={markers}
-                teams={teams}
-                gameId={state.game.id}
-                watchTeamId={null}
-                onMarkerClick={NOOP}
-                onBoardClick={NOOP}
-                onPlayerActionRequest={NOOP}
-                onSelectTeam={NOOP}
-                canMoveMascot={false}
-                canRequestAction={false}
-                markerArrivalEnabled={false}
-                boardMovement={boardMovement}
-                selectedTeamId={null}
-                currentTeamId={round?.equipeActiveId ?? null}
-                canSpellCast={false}
-                canRollDice={false}
-                showPlateauMarkers
-                showPlateauZones={false}
-                tenirLayers={tenirLayers}
-              />
+              // L'oiseau témoin s'anime aussi au tableau (lot ecrans-10) : la projection ne lit
+              // pas le catalogue de choix, seulement le pack du témoin.
+              <GLMascotCatalogProvider token={null} temoinToken={token}>
+                <GLGameBoard
+                  presentation="projection"
+                  chapter={state.game}
+                  markers={markers}
+                  teams={teams}
+                  gameId={state.game.id}
+                  watchTeamId={null}
+                  onMarkerClick={NOOP}
+                  onBoardClick={NOOP}
+                  onPlayerActionRequest={NOOP}
+                  onSelectTeam={NOOP}
+                  canMoveMascot={false}
+                  canRequestAction={false}
+                  markerArrivalEnabled={false}
+                  boardMovement={boardMovement}
+                  selectedTeamId={null}
+                  currentTeamId={round?.equipeActiveId ?? null}
+                  canSpellCast={false}
+                  canRollDice={false}
+                  showPlateauMarkers
+                  showPlateauZones={false}
+                  tenirLayers={tenirLayers}
+                  tableDeJeu={table.active}
+                />
+              </GLMascotCatalogProvider>
             ) : null}
           </section>
           {questionMontree ? (
@@ -441,6 +540,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0 }) {
                   active={
                     round?.equipeActiveId != null && Number(round.equipeActiveId) === Number(t.id)
                   }
+                  fanion={table.active}
                 />
               ))}
             </ul>
@@ -465,6 +565,20 @@ export function GLProjectionView({ gameId, token, refreshKey = 0 }) {
           </footer>
         </>
       )}
+      {/* Les moments forts du tour (lot ecrans-11) : au tableau seulement, un à la fois, jamais
+          par-dessus une question ; table éteinte, rien. */}
+      <GLMomentFort
+        pret={Boolean(state && tour)}
+        round={round}
+        voile={voile}
+        carnet={carnet}
+        auCamp={auCamp}
+        equipesDuTour={tour?.teams || null}
+        teams={teams}
+        questionOuverte={questionOuverte}
+        active={table.active}
+        monde={monde}
+      />
     </div>
   );
 }
@@ -541,23 +655,38 @@ function ProjectionErreurOlu({ erreur }) {
   );
 }
 
-/** Une équipe en grosse pastille : mascotte, nom, case, et ce qui la concerne ce tour-ci. */
-function ProjectionEquipe({ team, fiche, voile, active, round }) {
+/**
+ * Une équipe : mascotte, nom, case, et ce qui la concerne ce tour-ci. Jamais sa bourse.
+ * `fanion` (table de jeu) : un fanion à la couleur de l'équipe, sa mascotte en médaillon — le nom
+ * et la case restent sur du parchemin. Sans lui : la grosse pastille d'avant.
+ */
+function ProjectionEquipe({ team, fiche, voile, active, round, fanion = false }) {
   const mentions = mentionsDEquipe(team, voile, round);
+  const mascotte = (
+    <GLMascotAvatar
+      mascotId={fiche?.mascot_id}
+      size={56}
+      fallbackType={team.type}
+      fallbackPrimaryColor={fiche?.color || undefined}
+      fallbackLabel={team.name}
+    />
+  );
   return (
     <li
-      className={`gl-projection__team gl-projection__team--${team.type}${active ? ' is-active' : ''}`}
+      className={`gl-projection__team gl-projection__team--${team.type}${active ? ' is-active' : ''}${
+        fanion ? ' gl-projection__team--fanion' : ''
+      }`}
       style={{ '--gl-team-color': fiche?.color || undefined }}
       aria-current={active ? 'true' : undefined}
       data-team-id={team.id}
     >
-      <GLMascotAvatar
-        mascotId={fiche?.mascot_id}
-        size={56}
-        fallbackType={team.type}
-        fallbackPrimaryColor={fiche?.color || undefined}
-        fallbackLabel={team.name}
-      />
+      {fanion ? (
+        <span className="gl-projection__fanion" data-testid="gl-projection-fanion">
+          <span className="gl-projection__medaillon">{mascotte}</span>
+        </span>
+      ) : (
+        mascotte
+      )}
       <div className="gl-projection__team-texte">
         <strong className="gl-projection__team-nom">{team.name}</strong>
         <span className="gl-projection__team-case">case {numeroCase(team.pathIndex) ?? '—'}</span>
@@ -565,6 +694,10 @@ function ProjectionEquipe({ team, fiche, voile, active, round }) {
           <span className="gl-projection__team-mentions">
             {mentions.map((m) => (
               <span key={m} className="gl-projection__mention">
+                {/* Le pictogramme du voile, à côté de la mention qui le nomme. */}
+                {fanion && /voile/.test(m) ? (
+                  <GLIconePeinte cle={GL_ICONE_VOILE} className="gl-icone-voile" />
+                ) : null}
                 {m}
               </span>
             ))}
@@ -581,11 +714,11 @@ function ProjectionLumiere({ total, palier }) {
   const valeur = Math.max(0, Math.min(max, Number(total) || 0));
   return (
     <div className="gl-projection__lumiere" data-testid="gl-projection-lumiere">
-      <span className="gl-projection__lumiere-titre">Lumière de la classe</span>
+      <span className="gl-projection__lumiere-titre">Lumière de la caravane</span>
       <span className="gl-projection__lumiere-compte">
         {total} / {palier}
       </span>
-      <progress max={max} value={valeur} aria-label="Lumière de la classe" />
+      <progress max={max} value={valeur} aria-label="Lumière de la caravane" />
     </div>
   );
 }
@@ -597,9 +730,14 @@ function ProjectionLumiere({ total, palier }) {
  */
 function ProjectionCarnet({ carnet }) {
   return (
-    <section className="gl-projection__chasse" data-testid="gl-projection-carnet">
+    <section
+      className="gl-projection__chasse"
+      data-testid="gl-projection-carnet"
+      // Cible de la page arrachée (lot ecrans-10) : la feuille trouvée vole jusqu'au carnet.
+      data-gl-cible-page="carnet"
+    >
       <h2>
-        Carnet de la classe · {carnet.tenues}/{carnet.total} pages tenues
+        Carnet de la caravane · {carnet.tenues}/{carnet.total} pages tenues
       </h2>
       <ol className="gl-projection__carnet">
         {(carnet.pages || []).map((p, i) => (
