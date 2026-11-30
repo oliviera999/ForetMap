@@ -53,27 +53,32 @@ test.describe('GL responsive & accessibilité', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await seedGlPlayerSession(page, seeded);
 
-    // Barre épinglée : Le Seuil, Cartes, La nature (GL_MOBILE_PRIMARY_TAB_IDS) ; le reste
-    // (dont « Le monde G&L ») passe dans « Plus ».
-    await expect(page.locator('.gl-bottom-nav')).toBeVisible();
-    await expect(page.getByRole('tab', { name: 'Mon sac' })).toBeVisible();
-    await expect(page.getByRole('tab', { name: 'Le chemin' })).toBeVisible();
-    await expect(page.getByRole('tab', { name: 'La nature' })).toBeVisible();
+    // Barre épinglée (lot ecrans-8) : Mon sac, Le chemin, Le carnet (GL_MOBILE_PRIMARY_TAB_IDS) ;
+    // La nature et La caravane passent dans « Plus ».
+    const barreDuBas = page.locator('.gl-bottom-nav');
+    await expect(barreDuBas).toBeVisible();
+    await expect(barreDuBas.getByRole('tab', { name: 'Mon sac' })).toBeVisible();
+    await expect(barreDuBas.getByRole('tab', { name: 'Le chemin' })).toBeVisible();
+    await expect(barreDuBas.getByRole('tab', { name: 'Le carnet' })).toBeVisible();
+    await expect(barreDuBas.getByRole('tab', { name: 'La nature' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: /Plus d'onglets/ })).toBeVisible();
 
-    await page.getByRole('tab', { name: 'Le chemin' }).click();
-    await expect(page.getByRole('tab', { name: 'Le chemin' })).toHaveAttribute(
+    await barreDuBas.getByRole('tab', { name: 'Le chemin' }).click();
+    await expect(barreDuBas.getByRole('tab', { name: 'Le chemin' })).toHaveAttribute(
       'aria-selected',
       'true',
     );
 
     await page.getByRole('button', { name: /Plus d'onglets/ }).click();
-    await expect(page.getByRole('dialog', { name: 'Navigation' })).toBeVisible();
-    await expect(page.getByRole('tab', { name: 'Le monde G&L' })).toBeVisible();
-    await expect(page.getByRole('tab', { name: "L'aventure" })).toBeVisible();
+    const tiroir = page.getByRole('dialog', { name: 'Navigation' });
+    await expect(tiroir).toBeVisible();
+    await expect(tiroir.getByRole('tab', { name: 'La nature' })).toBeVisible();
+    await expect(tiroir.getByRole('tab', { name: 'La caravane' })).toBeVisible();
+    await expect(tiroir.getByRole('tab', { name: 'Le monde G&L' })).toHaveCount(0);
+    await expect(tiroir.getByRole('tab', { name: /aventure/i })).toHaveCount(0);
 
-    await page.getByRole('tab', { name: "L'aventure" }).click();
-    await expect(page.getByRole('dialog', { name: 'Navigation' })).toBeHidden();
+    await tiroir.getByRole('tab', { name: 'La nature' }).click();
+    await expect(tiroir).toBeHidden();
     await expect(page.getByRole('button', { name: /Plus d'onglets/ })).toHaveClass(/is-active/);
   });
 
@@ -91,8 +96,8 @@ test.describe('GL responsive & accessibilité', () => {
       'aria-selected',
       'true',
     );
-    await page.getByRole('tab', { name: 'Glossaire' }).click();
-    await expect(page.getByRole('tab', { name: 'Glossaire' })).toHaveAttribute(
+    await page.getByRole('tab', { name: 'Les mots' }).click();
+    await expect(page.getByRole('tab', { name: 'Les mots' })).toHaveAttribute(
       'aria-selected',
       'true',
     );

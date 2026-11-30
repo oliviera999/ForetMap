@@ -1,14 +1,15 @@
 import { describe, test, expect, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 
 import { GLNatureView } from '../../src/gl/components/GLNatureView.jsx';
-import { GLAdventureView } from '../../src/gl/components/GLAdventureView.jsx';
-import { GLMondeView } from '../../src/gl/components/GLMondeView.jsx';
-import { GLJoueursView } from '../../src/gl/components/GLJoueursView.jsx';
-import { GLHelpDialog } from '../../src/gl/components/GLHelpDialog.jsx';
+import { GLCarnetView } from '../../src/gl/components/GLCarnetView.jsx';
+import { GLCaravaneView } from '../../src/gl/components/GLCaravaneView.jsx';
+import { GLComprendrePages } from '../../src/gl/components/GLComprendrePanel.jsx';
+import { GLHelpDock } from '../../src/gl/components/GLHelpDock.jsx';
 import { GL_MODULE_DEFAULTS } from '../../src/gl/constants/modules.js';
+import { filterGlSubTabs } from '../../src/gl/utils/glAppShellHelpers.js';
 
-// L'aide GL vient du réseau ; le bouton « ? » n'existe qu'une fois une entrée connue.
+// L'aide GL vient du réseau ; le bouton du dock n'en dépend plus pour exister.
 vi.mock('../../src/gl/services/apiGL.js', () => ({
   apiGL: vi.fn(async () => ({
     entries: { 'tab:maps': { title: 'Les cartes', body: 'La carte du chapitre en cours.' } },
@@ -19,6 +20,12 @@ import {
   GL_HUB_STEPS,
   GL_RELAUNCH_STEP,
 } from '../../src/gl/constants/glDiscoveryTour.js';
+import {
+  GL_CARNET_SUB_TAB_IDS,
+  GL_CARAVANE_SUB_TAB_IDS,
+  GL_COMPRENDRE_SUB_TAB_IDS,
+  GL_NATURE_SUB_TAB_IDS,
+} from '../../src/gl/constants/app-runtime.js';
 
 /**
  * Les ancres `data-gl-tour` **rendues**, pas seulement écrites.
@@ -28,12 +35,13 @@ import {
  * l'élément arrive dans le DOM. Une étape dont la cible ne se peint jamais est écartée
  * en silence par le moteur : le parcours rétrécit sans que rien ne le signale.
  *
- * Ces cas couvrent les quatre barres de sous-onglets, ancres des étapes d'orientation
- * partagées — donc celles qui, tombant, feraient disparaître une bulle de treize
- * parcours d'un coup.
+ * Lot ecrans-8 (cinq onglets) : seule « La nature » garde une étape d'orientation ; les
+ * bulles de « L'aventure », « Le monde G&L » et « Les joueurs », devenues fausses, sont
+ * retirées. Chaque barre de sous-onglets garde son ancre, pour les bulles à venir.
  */
 
 const allModules = Object.fromEntries(Object.keys(GL_MODULE_DEFAULTS).map((key) => [key, true]));
+const tout = { vitalityEnabled: true, chasse: true };
 
 function anchorOf(step) {
   const match = /^\[data-gl-tour="([a-z0-9-]+)"\]$/.exec(step.target || '');
@@ -54,85 +62,83 @@ describe('ancres de visite guidée GL', () => {
     expect(container.querySelector(anchorOf(GL_HUB_STEPS.nature))).not.toBeNull();
   });
 
-  test('la barre de sous-onglets « L’aventure » porte son ancre', () => {
-    const { container } = render(
-      <GLAdventureView
-        activeSubTab="history"
+  test('les barres « Le carnet », « La caravane » et « Comprendre le jeu » portent une ancre', () => {
+    const carnet = render(
+      <GLCarnetView
+        activeSubTab="pages-caravane"
         onSubTabChange={() => {}}
-        modules={allModules}
-        gameState={{ game: { id: 1, chapter_spells: [] } }}
-        onOpenGlossaryTerm={() => {}}
-        onOpenLoreTerm={() => {}}
-        onOpenSpell={() => {}}
-        canSpellCast={false}
-        onLaunchSpell={() => {}}
-        isMj={false}
+        subTabs={filterGlSubTabs('carnet', allModules, tout)}
       />,
     );
-    expect(container.querySelector(anchorOf(GL_HUB_STEPS.adventure))).not.toBeNull();
-  });
+    expect(carnet.container.querySelector('[data-gl-tour="subnav-carnet"]')).not.toBeNull();
+    carnet.unmount();
 
-  test('la barre de sous-onglets « Le monde G&L » porte son ancre', () => {
-    const { container } = render(
-      <GLMondeView
-        activeSubTab="world"
+    const caravane = render(
+      <GLCaravaneView
+        activeSubTab="market"
         onSubTabChange={() => {}}
-        modules={allModules}
-        auth={null}
-        onOpenGlossaryTerm={() => {}}
-      />,
-    );
-    expect(container.querySelector(anchorOf(GL_HUB_STEPS.monde))).not.toBeNull();
-  });
-
-  test('la barre de sous-onglets « Les joueurs » porte son ancre', () => {
-    const { container } = render(
-      <GLJoueursView
-        activeSubTab="stats"
-        onSubTabChange={() => {}}
-        modules={allModules}
-        vitalityEnabled
+        subTabs={filterGlSubTabs('caravane', allModules, tout)}
         includeMarket={false}
-        showStaffAdminUi={false}
-        canModerateForum={false}
-        auth={null}
-        classes={[]}
       />,
     );
-    expect(container.querySelector(anchorOf(GL_HUB_STEPS.joueurs))).not.toBeNull();
+    expect(caravane.container.querySelector('[data-gl-tour="subnav-caravane"]')).not.toBeNull();
+    caravane.unmount();
+
+    const comprendre = render(
+      <GLComprendrePages
+        activeSubTab="lore-glossary"
+        onSubTabChange={() => {}}
+        subTabs={filterGlSubTabs('monde-gl', allModules, tout)}
+      />,
+    );
+    expect(comprendre.container.querySelector('[data-gl-tour="subnav-comprendre"]')).not.toBeNull();
   });
 
-  test('le bouton « ? » reste atteignable par son sélecteur malgré l’enrobage', async () => {
+  test('le bouton « Comprendre le jeu » reste atteignable par le sélecteur de la relance', () => {
     /*
      * `GL_RELAUNCH_STEP` vise `.gl-help-btn` — l'étape finale de **toutes** les visites
-     * GL. Le bouton est depuis enrobé dans une infobulle, qui insère un `<span>` autour
-     * de lui : si la classe avait migré sur l'enrobage, la dernière bulle de chaque
-     * parcours aurait disparu en silence, sans qu'aucun test de contenu ne bronche.
+     * GL. Si la classe quittait le bouton du dock, la dernière bulle de chaque parcours
+     * disparaîtrait en silence, sans qu'aucun test de contenu ne bronche.
      */
-    const { container } = render(<GLHelpDialog helpKey="tab:maps" />);
-    await waitFor(() => expect(screen.getByRole('button', { name: /aide/i })).toBeInTheDocument());
+    const { container } = render(<GLHelpDock tab="maps" />);
+    expect(screen.getByRole('button', { name: 'Comprendre le jeu' })).toBeInTheDocument();
 
     const anchor = container.querySelector(GL_RELAUNCH_STEP.target);
     expect(anchor, `cible « ${GL_RELAUNCH_STEP.target} » introuvable`).not.toBeNull();
     expect(anchor.tagName).toBe('BUTTON');
+    // La bulle nomme le bouton tel qu'il s'affiche.
+    expect(GL_RELAUNCH_STEP.body).toContain('« Comprendre le jeu »');
+    expect(GL_RELAUNCH_STEP.body).not.toContain('« ? »');
   });
 
-  test('chaque étape d’orientation est bien partagée par les sous-onglets de son groupe', () => {
+  test('l’étape d’orientation de « La nature » est partagée par ses trois sous-onglets', () => {
     // Une étape de hub recopiée au lieu d'être référencée divergerait à la première
     // réécriture : le studio n'en propose qu'une seule pour tout le groupe.
-    const groups = {
-      nature: ['ecosystemes', 'biodiversite', 'glossary'],
-      adventure: ['history', 'selene-carnet', 'spells'],
-      monde: ['world', 'rules', 'lore-glossary', 'tutorials'],
-      joueurs: ['forum', 'market', 'stats'],
-    };
-    for (const [hub, tabs] of Object.entries(groups)) {
-      for (const tab of tabs) {
-        const first = GL_DISCOVERY_TOURS[tab]?.steps?.[0];
-        expect(first, `parcours ${tab} : aucune étape`).toBeDefined();
-        expect(first, `parcours ${tab} : n’ouvre pas sur l’étape « ${hub} »`).toBe(
-          GL_HUB_STEPS[hub],
-        );
+    for (const tab of GL_NATURE_SUB_TAB_IDS) {
+      const first = GL_DISCOVERY_TOURS[tab]?.steps?.[0];
+      expect(first, `parcours ${tab} : aucune étape`).toBeDefined();
+      expect(first, `parcours ${tab} : n’ouvre pas sur l’étape « nature »`).toBe(
+        GL_HUB_STEPS.nature,
+      );
+    }
+  });
+
+  test('aucune bulle de regroupement devenue fausse ne reste', () => {
+    expect(Object.keys(GL_HUB_STEPS)).toEqual(['nature']);
+    const autres = [
+      ...GL_CARNET_SUB_TAB_IDS,
+      ...GL_CARAVANE_SUB_TAB_IDS,
+      ...GL_COMPRENDRE_SUB_TAB_IDS,
+      'spells',
+      'stats',
+      'tutorials',
+    ];
+    for (const tab of autres) {
+      for (const step of GL_DISCOVERY_TOURS[tab]?.steps || []) {
+        expect(String(step.key), `parcours ${tab}`).not.toMatch(/^hub-/);
+        for (const texte of [step.body, step.bodyTeacher].filter(Boolean)) {
+          expect(texte, `parcours ${tab}`).not.toMatch(/L’aventure|Le monde G&L|Les joueurs/);
+        }
       }
     }
   });

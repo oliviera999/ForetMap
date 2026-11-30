@@ -11,7 +11,7 @@
  *
  * ⚠️ La navigation GL **replie les identifiants de hub sur un sous-onglet** :
  * `resolveGlMainTabChange()` et `readStoredGlTab()` traduisent `nature` en
- * `ecosystemes`, `adventure` en sa première entrée active, etc. Un parcours rangé sous
+ * `ecosystemes`, `carnet` en sa première entrée active, etc. Un parcours rangé sous
  * `nature` ne se déclencherait donc **jamais**. Les clés d'ici sont les onglets où l'on
  * atterrit vraiment — `tests/gl-tour-corpus-olu.test.js` le vérifie contre
  * `GL_VALID_TABS`.
@@ -39,14 +39,14 @@
 export const GL_RELAUNCH_STEP = Object.freeze({
   key: 'relaunch',
   title: 'Je reste dans le coin',
-  body: 'Ce « ? » me rappelle, sur n’importe quel onglet. Je ne suis jamais loin — c’est un peu ma spécialité.',
+  body: '« Comprendre le jeu » me rappelle, sur n’importe quel onglet. Je ne suis jamais loin — c’est un peu ma spécialité.',
   target: '.gl-help-btn',
   placement: 'left',
   expression: 'complice',
 });
 
 /**
- * **Étapes d'orientation des quatre regroupements.** Chaque sous-onglet d'un hub ouvre
+ * **Étapes d'orientation des regroupements.** Chaque sous-onglet d'un hub qui en a une ouvre
  * son parcours par celle de son groupe : elle désigne la barre de sous-onglets et dit
  * ce qu'il y a à côté.
  *
@@ -65,36 +65,6 @@ export const GL_HUB_STEPS = Object.freeze({
     target: '[data-gl-tour="subnav-nature"]',
     placement: 'bottom',
     expression: 'cherche',
-  }),
-  adventure: Object.freeze({
-    key: 'hub-adventure',
-    title: 'Le fil du chapitre',
-    body: 'Tu es dans « L’aventure » : l’histoire, le carnet et les sortilèges. C’est ici que je reviens quand j’ai perdu le fil.',
-    bodyTeacher:
-      'Récit, carnet et sortilèges du chapitre. Ce que les équipes consultent entre deux tours.',
-    target: '[data-gl-tour="subnav-adventure"]',
-    placement: 'bottom',
-    expression: 'parle',
-  }),
-  monde: Object.freeze({
-    key: 'hub-monde',
-    title: 'Le monde, pas la séance',
-    body: 'Tu es dans « Le monde G&L » : l’introduction, les règles, le lexique du récit et les tutoriels. C’est ce qu’on lit au calme, en dehors d’une séance.',
-    bodyTeacher:
-      'Les pages de référence, hors partie. Elles s’éditent depuis Contenus si vous en avez les droits.',
-    target: '[data-gl-tour="subnav-monde"]',
-    placement: 'bottom',
-    expression: 'parle',
-  }),
-  joueurs: Object.freeze({
-    key: 'hub-joueurs',
-    title: 'Ce qui se passe entre vous',
-    body: 'Tu es dans « La caravane » : le forum, le marché, ta bourse et tes progrès. Rien d’obligatoire ici — mais c’est là qu’une équipe s’organise.',
-    bodyTeacher:
-      'Forum, marché et statistiques. De quoi voir comment la classe s’organise pendant la séance.',
-    target: '[data-gl-tour="subnav-joueurs"]',
-    placement: 'bottom',
-    expression: 'complice',
   }),
 });
 
@@ -147,9 +117,9 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
       {
         key: 'where',
         title: 'Où me retrouver',
-        body: 'Le « ? », en bas à droite de chaque écran. Un clic et je réexplique, autant de fois qu’il faudra.',
+        body: '« Comprendre le jeu », en bas à droite de chaque écran. Un clic et je réexplique, autant de fois qu’il faudra.',
         bodyTeacher:
-          'Le « ? » de chaque écran rouvre l’aide, et cette visite. Les textes se réécrivent depuis Contenus.',
+          '« Comprendre le jeu », sur chaque écran, rouvre l’aide et cette visite. Les textes se réécrivent depuis Contenus.',
         target: null,
         placement: 'center',
         expression: 'complice',
@@ -286,7 +256,7 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
   // — La nature ————————————————————————————————————————————————————————
 
   ecosystemes: {
-    title: 'Écosystèmes',
+    title: 'Les biomes',
     steps: [
       GL_HUB_STEPS.nature,
       {
@@ -303,7 +273,7 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
     ],
   },
   biodiversite: {
-    title: 'Biodiversité',
+    title: 'Les espèces',
     steps: [
       GL_HUB_STEPS.nature,
       {
@@ -329,7 +299,7 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
     ],
   },
   glossary: {
-    title: 'Glossaire scientifique',
+    title: 'Les mots',
     steps: [
       GL_HUB_STEPS.nature,
       {
@@ -346,12 +316,11 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
     ],
   },
 
-  // — L'aventure ————————————————————————————————————————————————————————
+  // — Le carnet (et, pour le prof, les sortilèges) ————————————————————————————————————————————————————————
 
   history: {
-    title: 'L’histoire',
+    title: 'Le récit',
     steps: [
-      GL_HUB_STEPS.adventure,
       {
         key: 'recit',
         title: 'Le récit du chapitre',
@@ -367,7 +336,6 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
   'selene-carnet': {
     title: 'Mes pages',
     steps: [
-      GL_HUB_STEPS.adventure,
       {
         key: 'intro',
         title: 'Le carnet',
@@ -384,7 +352,6 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
   spells: {
     title: 'Les sortilèges',
     steps: [
-      GL_HUB_STEPS.adventure,
       {
         key: 'grimoire',
         title: 'Ce que chaque sort coûte',
@@ -399,12 +366,11 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
     ],
   },
 
-  // — Le monde G&L ———————————————————————————————————————————————————————
+  // — Comprendre le jeu (et, pour le prof, les tutoriels) ———————————————————————————————————————————————————————
 
   world: {
-    title: 'Introduction',
+    title: 'Le monde',
     steps: [
-      GL_HUB_STEPS.monde,
       {
         key: 'lire',
         title: 'Deux minutes bien placées',
@@ -418,9 +384,8 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
     ],
   },
   rules: {
-    title: 'Les règles du jeu',
+    title: 'Les règles',
     steps: [
-      GL_HUB_STEPS.monde,
       {
         key: 'lire',
         title: 'Les règles au calme',
@@ -436,7 +401,6 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
   'lore-glossary': {
     title: 'Le lexique du voyage',
     steps: [
-      GL_HUB_STEPS.monde,
       {
         key: 'chercher',
         title: 'Les mots du monde',
@@ -453,7 +417,6 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
   tutorials: {
     title: 'Les tutoriels',
     steps: [
-      GL_HUB_STEPS.monde,
       {
         key: 'liste',
         title: 'Dans l’ordre que tu veux',
@@ -468,12 +431,11 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
     ],
   },
 
-  // — Les joueurs ————————————————————————————————————————————————————————
+  // — La caravane (et, pour le prof, les statistiques) ————————————————————————————————————————————————————————
 
   forum: {
     title: 'Le forum',
     steps: [
-      GL_HUB_STEPS.joueurs,
       {
         key: 'fils',
         title: 'Poser, partager, s’organiser',
@@ -489,7 +451,6 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
   market: {
     title: 'Le marché',
     steps: [
-      GL_HUB_STEPS.joueurs,
       {
         key: 'offres',
         title: 'Ce qui circule',
@@ -506,7 +467,6 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
   stats: {
     title: 'Ma bourse et mes progrès',
     steps: [
-      GL_HUB_STEPS.joueurs,
       {
         key: 'intro',
         title: 'Où tu en es',

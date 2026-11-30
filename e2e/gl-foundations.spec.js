@@ -42,7 +42,12 @@ test.describe('Gnomes & Licornes foundations', () => {
     });
 
     await expect(page.getByRole('tab', { name: 'Le chemin' })).toBeVisible();
-    await expect(page.getByRole('tab', { name: 'Le monde G&L' })).toBeVisible();
+    // Lot ecrans-8 : le prof a la Console MJ d'abord, puis les cinq onglets ; « Le monde G&L »
+    // a quitté la barre — le bouton « Comprendre le jeu » du dock y mène.
+    await expect(page.getByRole('tab', { name: 'Console MJ' })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Le carnet' })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Le monde G&L' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Comprendre le jeu' })).toBeVisible();
     await expect(page.locator('.gl-notifications-bell')).toBeVisible();
   });
 });

@@ -101,6 +101,8 @@ export function GLTopBar({
   );
 
   const overflowCount = Math.max(0, tabs.length - primaryTabs.length);
+  // Compte d'un élève, table allumée (lot ecrans-8) : icônes peintes ou libellés seuls, sans emoji.
+  const peint = table && !isGuestMode;
 
   function handleTabChange(tabId) {
     onTabChange(tabId);
@@ -277,6 +279,7 @@ export function GLTopBar({
                 onTabChange={handleTabChange}
                 tabIdPrefix={GL_TAB_ID_PREFIX}
                 panelIdPrefix={GL_TABPANEL_ID_PREFIX}
+                peint={peint}
               />
             ))}
           </nav>
@@ -307,6 +310,8 @@ export function GLTopBar({
             onOpenDrawer={() => setDrawerOpen(true)}
             tabIdPrefix={GL_TAB_ID_PREFIX}
             panelIdPrefix={GL_TABPANEL_ID_PREFIX}
+            peint={peint}
+            moreActive={tabs.some((tab) => tab.id === activeTab) && !primaryTabIds.has(activeTab)}
           />
           {drawerOpen ? (
             <GLMobileNavDrawer
@@ -317,6 +322,7 @@ export function GLTopBar({
               onTabChange={handleTabChange}
               tabIdPrefix={GL_TAB_ID_PREFIX}
               panelIdPrefix={GL_TABPANEL_ID_PREFIX}
+              peint={peint}
             />
           ) : null}
         </>

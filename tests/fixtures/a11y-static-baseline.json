@@ -126,9 +126,6 @@
     "jsx-a11y/label-has-associated-control": 2,
     "jsx-a11y/no-static-element-interactions": 1
   },
-  "src/gl/components/GLAdventureView.jsx": {
-    "jsx-a11y/no-noninteractive-element-to-interactive-role": 1
-  },
   "src/gl/components/GLChaptersAdminView.jsx": {
     "jsx-a11y/label-has-associated-control": 4
   },
@@ -146,9 +143,6 @@
     "jsx-a11y/click-events-have-key-events": 1,
     "jsx-a11y/no-noninteractive-element-interactions": 1
   },
-  "src/gl/components/GLJoueursView.jsx": {
-    "jsx-a11y/no-noninteractive-element-to-interactive-role": 1
-  },
   "src/gl/components/GLLoreGlossaryPopover.jsx": {
     "jsx-a11y/click-events-have-key-events": 1,
     "jsx-a11y/no-noninteractive-element-interactions": 1
@@ -158,12 +152,6 @@
     "jsx-a11y/no-noninteractive-element-interactions": 1
   },
   "src/gl/components/GLMobileNav.jsx": {
-    "jsx-a11y/no-noninteractive-element-to-interactive-role": 1
-  },
-  "src/gl/components/GLMondeView.jsx": {
-    "jsx-a11y/no-noninteractive-element-to-interactive-role": 1
-  },
-  "src/gl/components/GLNatureView.jsx": {
     "jsx-a11y/no-noninteractive-element-to-interactive-role": 1
   },
   "src/gl/components/GLPctMapCanvas.jsx": {

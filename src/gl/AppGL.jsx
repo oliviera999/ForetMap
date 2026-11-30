@@ -3,7 +3,15 @@ import { apiGL, getGlSession } from './services/apiGL.js';
 import { useGLSession } from './hooks/useGLSession.js';
 import { useGlSessionState } from './hooks/useGlSessionState.js';
 import { useGlGameRuntime } from './hooks/useGlGameRuntime.js';
-import { GL_TAB_STORAGE_KEY, GL_VALID_TABS } from './constants/app-runtime.js';
+import {
+  GL_TAB_STORAGE_KEY,
+  GL_VALID_TABS,
+  GL_CARNET_TAB,
+  GL_NATURE_TAB,
+  GL_CARAVANE_TAB,
+  GL_MONDE_TAB,
+  GL_COMPRENDRE_LABEL,
+} from './constants/app-runtime.js';
 import { isModuleEnabled } from './constants/modules.js';
 import { tableDeJeuActive, useGlTableDeJeu } from './utils/glTableDeJeu.js';
 import {
@@ -13,13 +21,12 @@ import {
   toGameViewModel,
   parseGlOauthHash,
   filterGlTabs,
+  filterGlSubTabs,
+  glTabLabel,
   resolveGlNavActiveTab,
   resolveGlMainTabChange,
-  resolveGlNatureSubTab,
-  resolveGlAdventureSubTab,
-  resolveGlMondeSubTab,
-  resolveGlJoueursSubTab,
-  isGlTabVisibleInNav,
+  resolveGlSubTab,
+  resolveGlTabDestination,
 } from './utils/glAppShellHelpers.js';
 import { useTabBrowserHistory } from '../shared/platform/useTabBrowserHistory.js';
 import { computePlayerVitality, findPlayerMascotId } from './utils/glGameplayRules.js';
@@ -35,9 +42,11 @@ import { useGlModeSeance } from './utils/glModeSeance.js';
 import { useGLOverlays } from './hooks/useGLOverlays.js';
 import { GLMapView } from './components/GLMapView.jsx';
 import { GLNatureView } from './components/GLNatureView.jsx';
-import { GLAdventureView } from './components/GLAdventureView.jsx';
-import { GLMondeView } from './components/GLMondeView.jsx';
-import { GLJoueursView } from './components/GLJoueursView.jsx';
+import { GLCarnetView } from './components/GLCarnetView.jsx';
+import { GLCaravaneView } from './components/GLCaravaneView.jsx';
+import { GLComprendrePages } from './components/GLComprendrePanel.jsx';
+import { GLSpellsView } from './components/GLSpellsView.jsx';
+import { GLIntroOverlay } from './components/GLIntroOverlay.jsx';
 import { GLGlossaryPopover } from './components/GLGlossaryPopover.jsx';
 import { GLLoreGlossaryPopover } from './components/GLLoreGlossaryPopover.jsx';
 import { DialogShell } from '../components/DialogShell.jsx';
@@ -68,8 +77,8 @@ import { useGLNotificationCenter } from './hooks/useGLNotificationCenter.js';
 const GLJournalView = lazy(() =>
   import('./components/GLJournalView.jsx').then((m) => ({ default: m.GLJournalView })),
 );
-const GLPlayerJournalView = lazy(() =>
-  import('./components/GLPlayerJournalView.jsx').then((m) => ({ default: m.GLPlayerJournalView })),
+const GLTutorialsView = lazy(() =>
+  import('./components/GLTutorialsView.jsx').then((m) => ({ default: m.GLTutorialsView })),
 );
 const GLSeuilView = lazy(() =>
   import('./components/GLSeuilView.jsx').then((m) => ({ default: m.GLSeuilView })),
@@ -97,7 +106,7 @@ const GLParentsDemoView = lazy(() =>
     default: m.GLParentsDemoView,
   })),
 );
-import { GLHelpDock } from './components/GLHelpDock.jsx';
+import { GLHelpDock, GL_COMPRENDRE_BUTTON_ID } from './components/GLHelpDock.jsx';
 import { GLTourProvider } from './context/GLTourContext.jsx';
 import { GLProfileModal } from './components/GLProfileModal.jsx';
 import { GLStatsView } from './components/GLStatsView.jsx';
@@ -499,23 +508,38 @@ export function AppGL() {
     [navigateTab],
   );
 
-  const joueursNavOptions = useMemo(
+  // « Tenir à deux » : chasse (carnet de la caravane, fouilles, pages) d'une partie en cours.
+  const tenirChasseEnabled =
+    !!gameState?.tenir?.enabled && String(gameState?.game?.status || '') === 'live';
+  /** Ce qui ouvre ou ferme un sous-onglet : un sous-onglet fermé est absent, jamais grisé. */
+  const navOptions = useMemo(
     () => ({
       vitalityEnabled: !!gameplaySettings.vitalityEnabled,
-      includeMarket: showsPlayerChrome,
+      chasse: tenirChasseEnabled,
     }),
-    [gameplaySettings.vitalityEnabled, showsPlayerChrome],
+    [gameplaySettings.vitalityEnabled, tenirChasseEnabled],
   );
   const handleTabChange = useCallback(
     (tabId) => {
-      navigateTab(resolveGlMainTabChange(tabId, modules, joueursNavOptions));
+      navigateTab(resolveGlMainTabChange(tabId, modules, navOptions));
     },
-    [modules, joueursNavOptions, navigateTab],
+    [modules, navOptions, navigateTab],
   );
-  const natureSubTab = resolveGlNatureSubTab(tab);
-  const adventureSubTab = resolveGlAdventureSubTab(tab, modules);
-  const mondeSubTab = resolveGlMondeSubTab(tab, modules);
-  const joueursSubTab = resolveGlJoueursSubTab(tab, modules, joueursNavOptions);
+  const navActiveTab = resolveGlNavActiveTab(tab);
+  const carnetSubTabs = useMemo(
+    () => filterGlSubTabs(GL_CARNET_TAB.id, modules, navOptions),
+    [modules, navOptions],
+  );
+  const caravaneSubTabs = useMemo(
+    () => filterGlSubTabs(GL_CARAVANE_TAB.id, modules, navOptions),
+    [modules, navOptions],
+  );
+  const comprendreSubTabs = useMemo(
+    () => filterGlSubTabs(GL_MONDE_TAB.id, modules, navOptions),
+    [modules, navOptions],
+  );
+  // « Revoir l'intro » (entrée de « Comprendre le jeu ») rejoue l'intro de l'écran de connexion.
+  const [introRevue, setIntroRevue] = useState(false);
   const impersonationBanner = useMemo(
     () => (isImpersonating ? glImpersonationBannerCopy(auth?.impersonatedBy) : null),
     [isImpersonating, auth?.impersonatedBy],
@@ -598,11 +622,19 @@ export function AppGL() {
       filterGlTabs({
         modules,
         vitalityEnabled: gameplaySettings.vitalityEnabled,
+        chasse: tenirChasseEnabled,
         showStaffAdminUi,
         isGuest,
         guestProfile: guestDemoProfile,
       }),
-    [showStaffAdminUi, modules, gameplaySettings.vitalityEnabled, isGuest, guestDemoProfile],
+    [
+      showStaffAdminUi,
+      modules,
+      gameplaySettings.vitalityEnabled,
+      tenirChasseEnabled,
+      isGuest,
+      guestDemoProfile,
+    ],
   );
 
   useEffect(() => {
@@ -613,32 +645,23 @@ export function AppGL() {
     }
   }, [tab]);
 
+  /*
+   * Garde de la navigation (lot ecrans-8) : tout identifiant d'onglet — d'aujourd'hui, mémorisé
+   * avant ce lot, ou venu d'un lien de piste — mène à un écran qui existe pour cette session
+   * (`resolveGlTabDestination`), sinon à l'onglet d'accueil. Jamais d'écran vide.
+   */
   useEffect(() => {
-    if (resolveGlNavActiveTab(tab) === 'adventure') {
-      const normalized = resolveGlAdventureSubTab(tab, modules);
-      if (tab !== normalized) {
-        setTab(normalized);
-        return;
-      }
-    }
-    if (resolveGlNavActiveTab(tab) === 'monde-gl') {
-      const normalized = resolveGlMondeSubTab(tab, modules);
-      if (tab !== normalized) {
-        setTab(normalized);
-        return;
-      }
-    }
-    if (resolveGlNavActiveTab(tab) === 'joueurs') {
-      const normalized = resolveGlJoueursSubTab(tab, modules, joueursNavOptions);
-      if (tab !== normalized) {
-        setTab(normalized);
-        return;
-      }
-    }
-    if (!isGlTabVisibleInNav(tab, tabs, modules, joueursNavOptions)) {
-      setTab(defaultTabForGlAuth(auth, modules));
-    }
-  }, [tabs, tab, auth, modules, joueursNavOptions]);
+    const destination = resolveGlTabDestination(tab, {
+      tabs,
+      modules,
+      options: navOptions,
+      staff: showStaffAdminUi,
+    });
+    if (destination === tab) return;
+    // « Statistiques » n'est plus un onglet d'élève : sa bourse ouvre « Ma bourse et mes progrès ».
+    if (tab === 'stats' && showsPlayerChrome && !isGuest) setShowPlayerStats(true);
+    setTab(destination || defaultTabForGlAuth(auth, modules));
+  }, [tabs, tab, auth, modules, navOptions, showStaffAdminUi, showsPlayerChrome, isGuest]);
 
   // Sons du voyageur : l'admin peut les couper pour toute la plateforme (module).
   useEffect(() => {
@@ -705,9 +728,6 @@ export function AppGL() {
   // « Tenir à deux », ou que le serveur le dit pour la classe (`monnaieUnique`).
   const monnaieUnique = gemmesSeules({ gameplaySettings, gameState });
 
-  // « Tenir à deux » : chasse (carnet de la classe, fouilles, pages) d'une partie en cours.
-  const tenirChasseEnabled =
-    !!gameState?.tenir?.enabled && String(gameState?.game?.status || '') === 'live';
   const chasse = useGlChasse({
     gameId: gameState?.game?.id,
     enabled: tenirChasseEnabled,
@@ -1008,6 +1028,29 @@ export function AppGL() {
     );
   };
 
+  // Le bouton « Comprendre le jeu » du dock (module d'aide) : aide de l'écran, monde, règles,
+  // lexique, intro et visite d'Olu.
+  const helpDockVisible = isModuleEnabled(modules, 'helpEnabled');
+  /*
+   * Les sortilèges du chapitre vivent dans « Mon sac » (ils ont quitté la barre de l'élève avec
+   * « L'aventure ») : le bloc n'existe que si le chapitre en propose.
+   */
+  const chapitreADesSorts =
+    (gameState?.game?.chapter_spells || []).length > 0 ||
+    !!String(gameState?.game?.sortileges_markdown || '').trim();
+  const sortsDuChapitre = chapitreADesSorts ? (
+    <GLSpellsView
+      gameState={gameState}
+      brandSlots={glBrand?.slots}
+      onOpenSpell={openSpellPopover}
+      canSpellCast={canSpellCast}
+      onLaunchSpell={openSpellCastWizard}
+      glossaryLinkItems={glossaryLinkItems}
+      onOpenGlossaryTerm={openGlossaryPopover}
+      headingLevel={3}
+    />
+  ) : null;
+
   return (
     <GlMapOverlaySettingsProvider>
       <GLMascotCatalogProvider token={isGuest ? null : token}>
@@ -1051,7 +1094,7 @@ export function AppGL() {
             />
             <GLTopBar
               tabs={tabs}
-              activeTab={resolveGlNavActiveTab(tab)}
+              activeTab={navActiveTab}
               onTabChange={handleTabChange}
               auth={auth}
               platformTitle={glConfig?.title}
@@ -1131,8 +1174,12 @@ export function AppGL() {
               <div
                 className="gl-main-inner fade-in"
                 role="tabpanel"
-                id={`${GL_TABPANEL_ID_PREFIX}-${resolveGlNavActiveTab(tab)}`}
-                aria-labelledby={`${GL_TAB_ID_PREFIX}-${resolveGlNavActiveTab(tab)}`}
+                id={`${GL_TABPANEL_ID_PREFIX}-${navActiveTab}`}
+                {...(tabs.some((current) => current.id === navActiveTab)
+                  ? { 'aria-labelledby': `${GL_TAB_ID_PREFIX}-${navActiveTab}` }
+                  : helpDockVisible
+                    ? { 'aria-labelledby': GL_COMPRENDRE_BUTTON_ID }
+                    : { 'aria-label': glTabLabel(tab) || GL_COMPRENDRE_LABEL })}
               >
                 <Suspense
                   fallback={
@@ -1144,11 +1191,14 @@ export function AppGL() {
                     />
                   }
                 >
-                  {resolveGlNavActiveTab(tab) === 'monde-gl' ? (
-                    <GLMondeView
-                      activeSubTab={mondeSubTab}
+                  {/* « Comprendre le jeu » : par le bouton du dock ; pour une session invitée,
+                      c'est le contenu de son entrée « Le monde G&L ». */}
+                  {navActiveTab === GL_MONDE_TAB.id ? (
+                    <GLComprendrePages
+                      activeSubTab={resolveGlSubTab(GL_MONDE_TAB.id, tab, modules, navOptions)}
                       onSubTabChange={navigateTab}
-                      modules={modules}
+                      subTabs={comprendreSubTabs}
+                      sansEmoji={tableCompte.active}
                       auth={auth}
                       brandSlots={glBrand?.slots}
                       glossaryLinkItems={glossaryLinkItems}
@@ -1158,10 +1208,6 @@ export function AppGL() {
                       loreGlossaryPopoverCode={loreGlossaryPopoverCode}
                       onOpenLoreGlossaryPopover={openLoreGlossaryPopover}
                       onLoreGlossaryFocusHandled={clearLoreGlossaryFocus}
-                      tutorialFocusId={tutorialFocusId}
-                      onTutorialFocusHandled={clearTutorialFocus}
-                      canManageTutorials={showStaffAdminUi}
-                      learningProgress={isGuest ? null : learningProgress}
                     />
                   ) : null}
                   {tab === 'discovery' && isGuest ? (
@@ -1177,30 +1223,37 @@ export function AppGL() {
                   {tab === 'parents' && guestDemoProfile === 'parents' ? (
                     <GLParentsDemoView onNavigate={navigateTab} biomeSlugs={chapterBiomeSlugs} />
                   ) : null}
-                  {resolveGlNavActiveTab(tab) === 'adventure' ? (
-                    <GLAdventureView
-                      activeSubTab={adventureSubTab}
-                      onSubTabChange={navigateTab}
+                  {tab === 'seuil' && isModuleEnabled(modules, 'voyageurEnabled') && (
+                    <GLSeuilView
+                      onNavigateTab={navigateTab}
                       modules={modules}
+                      sortsDuChapitre={sortsDuChapitre}
+                    />
+                  )}
+                  {tab === 'maps' ? ongletDuPlateau() : null}
+                  {navActiveTab === GL_CARNET_TAB.id ? (
+                    <GLCarnetView
+                      activeSubTab={resolveGlSubTab(GL_CARNET_TAB.id, tab, modules, navOptions)}
+                      onSubTabChange={navigateTab}
+                      subTabs={carnetSubTabs}
+                      sansEmoji={tableCompte.active}
                       gameState={gameState}
-                      brandSlots={glBrand?.slots}
+                      chasse={chasse}
+                      peutLire={!!gameState?.tenir?.permissions?.lire}
                       glossaryLinkItems={glossaryLinkItems}
                       loreGlossaryLinkItems={loreGlossaryLinkItems}
                       onOpenGlossaryTerm={openGlossaryPopover}
                       onOpenLoreTerm={openLoreGlossaryPopover}
-                      onOpenSpell={openSpellPopover}
-                      canSpellCast={canSpellCast}
-                      onLaunchSpell={openSpellCastWizard}
                       feuilletFocusCode={feuilletFocusCode}
                       onFeuilletFocusHandled={clearFeuilletFocus}
                       isMj={showStaffAdminUi}
                     />
                   ) : null}
-                  {tab === 'maps' ? ongletDuPlateau() : null}
-                  {resolveGlNavActiveTab(tab) === 'nature' ? (
+                  {navActiveTab === GL_NATURE_TAB.id ? (
                     <GLNatureView
-                      activeSubTab={natureSubTab}
+                      activeSubTab={resolveGlSubTab(GL_NATURE_TAB.id, tab, modules, navOptions)}
                       onSubTabChange={navigateTab}
+                      sansEmoji={tableCompte.active}
                       gameState={effectiveGameState}
                       glossaryLinkItems={glossaryLinkItems}
                       onOpenGlossaryTerm={openGlossaryPopover}
@@ -1218,25 +1271,25 @@ export function AppGL() {
                       canManageContent={showStaffAdminUi}
                     />
                   ) : null}
-                  {resolveGlNavActiveTab(tab) === 'joueurs' ? (
-                    <GLJoueursView
-                      activeSubTab={joueursSubTab}
+                  {navActiveTab === GL_CARAVANE_TAB.id ? (
+                    <GLCaravaneView
+                      activeSubTab={resolveGlSubTab(GL_CARAVANE_TAB.id, tab, modules, navOptions)}
                       onSubTabChange={navigateTab}
-                      modules={modules}
-                      vitalityEnabled={!!gameplaySettings.vitalityEnabled}
+                      subTabs={caravaneSubTabs}
+                      sansEmoji={tableCompte.active}
+                      gameState={gameState}
                       heartsTradable={!monnaieUnique && !!gameplaySettings.marketHeartsEnabled}
                       gemmesSeules={monnaieUnique}
                       includeMarket={showsPlayerChrome}
-                      showStaffAdminUi={showStaffAdminUi}
                       canModerateForum={showStaffAdminUi}
                       auth={auth}
-                      classes={classes}
                       token={token}
                       classId={auth?.classId ?? glProfile?.class_id}
                       playerId={auth?.userId}
                       selfHealthPoints={glProfile?.health_points}
                       selfPowerPoints={glProfile?.power_points}
                       onTradeCompleted={reloadProfile}
+                      onNavigateFromJournal={handleNavigateFromImport}
                     />
                   ) : null}
                   {tab === 'users' && showStaffAdminUi && (
@@ -1244,6 +1297,40 @@ export function AppGL() {
                       auth={auth}
                       onImpersonationApplied={applyGlImpersonation}
                       onClassesChange={reloadClasses}
+                    />
+                  )}
+                  {/* Vues que le prof garde en onglet (retirées de la barre d'un élève). */}
+                  {tab === 'stats' && showStaffAdminUi && (
+                    <GLStatsView
+                      mode="class"
+                      classes={classes}
+                      auth={auth}
+                      vitalityEnabled={!!gameplaySettings.vitalityEnabled}
+                      gemmesSeules={monnaieUnique}
+                      modules={modules}
+                    />
+                  )}
+                  {tab === 'tutorials' &&
+                    showStaffAdminUi &&
+                    isModuleEnabled(modules, 'tutorialsEnabled') && (
+                      <GLTutorialsView
+                        canManage={showStaffAdminUi}
+                        learningProgress={learningProgress}
+                        glossaryLinkItems={glossaryLinkItems}
+                        onOpenGlossaryTerm={openGlossaryPopover}
+                        focusTutorialId={tutorialFocusId}
+                        onTutorialFocusHandled={clearTutorialFocus}
+                      />
+                    )}
+                  {tab === 'spells' && showStaffAdminUi && (
+                    <GLSpellsView
+                      gameState={gameState}
+                      brandSlots={glBrand?.slots}
+                      onOpenSpell={openSpellPopover}
+                      canSpellCast={canSpellCast}
+                      onLaunchSpell={openSpellCastWizard}
+                      glossaryLinkItems={glossaryLinkItems}
+                      onOpenGlossaryTerm={openGlossaryPopover}
                     />
                   )}
                   {tab === 'contents' && showStaffAdminUi && (
@@ -1276,24 +1363,17 @@ export function AppGL() {
                       onLaunchSpell={openSpellCastWizard}
                     />
                   )}
-                  {tab === 'journal' && isModuleEnabled(modules, 'journalEnabled') && (
-                    <GLJournalView
-                      gameId={activeGameId}
-                      token={token}
-                      canEmit={showStaffAdminUi}
-                      defaultTeamId={selectedTeamId}
-                      narrationEnabled={!!gameplaySettings.narrationEnabled}
-                    />
-                  )}
-                  {tab === 'seuil' && isModuleEnabled(modules, 'voyageurEnabled') && (
-                    <GLSeuilView onNavigateTab={navigateTab} modules={modules} />
-                  )}
-                  {tab === 'my-journal' && isModuleEnabled(modules, 'playerJournalEnabled') && (
-                    <GLPlayerJournalView
-                      gameState={gameState}
-                      onNavigateTab={handleNavigateFromImport}
-                    />
-                  )}
+                  {tab === 'journal' &&
+                    showStaffAdminUi &&
+                    isModuleEnabled(modules, 'journalEnabled') && (
+                      <GLJournalView
+                        gameId={activeGameId}
+                        token={token}
+                        canEmit={showStaffAdminUi}
+                        defaultTeamId={selectedTeamId}
+                        narrationEnabled={!!gameplaySettings.narrationEnabled}
+                      />
+                    )}
                 </Suspense>
               </div>
             </main>
@@ -1421,10 +1501,22 @@ export function AppGL() {
                   onClear={notifications.clear}
                 />
               ) : null}
-              {isModuleEnabled(modules, 'helpEnabled') && tab !== 'my-journal' ? (
-                <GLHelpDock tab={tab} isStaff={showStaffAdminUi} />
+              {helpDockVisible ? (
+                <GLHelpDock
+                  tab={tab}
+                  tabLabel={glTabLabel(tab)}
+                  isStaff={showStaffAdminUi}
+                  // « Mon journal » porte déjà son aide dans la page.
+                  aideDeLOnglet={tab !== 'my-journal'}
+                  pages={comprendreSubTabs}
+                  onOuvrirPage={navigateTab}
+                  onRevoirIntro={
+                    isModuleEnabled(modules, 'introEnabled') ? () => setIntroRevue(true) : null
+                  }
+                />
               ) : null}
             </FloatingDock>
+            <GLIntroOverlay open={introRevue} onComplete={() => setIntroRevue(false)} />
           </div>
         </GLTourProvider>
       </GLMascotCatalogProvider>

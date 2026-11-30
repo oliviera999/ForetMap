@@ -16,11 +16,11 @@ import {
   safeLocalStorageWriteJson,
 } from '../../shared/platform/browserStorage.js';
 import {
-  GL_ADVENTURE_SUB_TAB_IDS,
-  GL_ADVENTURE_TAB,
-  GL_JOUEURS_SUB_TAB_IDS,
-  GL_JOUEURS_TAB,
-  GL_MONDE_SUB_TAB_IDS,
+  GL_CARNET_SUB_TAB_IDS,
+  GL_CARNET_TAB,
+  GL_CARAVANE_SUB_TAB_IDS,
+  GL_CARAVANE_TAB,
+  GL_COMPRENDRE_SUB_TAB_IDS,
   GL_MONDE_TAB,
   GL_NATURE_SUB_TAB_IDS,
   GL_NATURE_TAB,
@@ -63,13 +63,14 @@ const glTours = createTourRegistryApi(GL_DISCOVERY_TOURS, {
  * Onglets principaux et leurs sous-onglets (décision I5 de l'addendum 2, 24/11/2026) : **une
  * visite par onglet principal**. `tab` vaut toujours l'identifiant du sous-onglet ; le premier
  * sous-onglet visité d'un regroupement joue son parcours, les autres n'en lancent pas d'eux-mêmes
- * (le « ? » les rouvre).
+ * (« Comprendre le jeu » les rouvre). Regroupements du lot ecrans-8 : Le carnet, La nature, La
+ * caravane, et les pages de « Comprendre le jeu ».
  */
 const GL_TOUR_GROUPS = Object.freeze([
+  [GL_CARNET_TAB.id, GL_CARNET_SUB_TAB_IDS],
   [GL_NATURE_TAB.id, GL_NATURE_SUB_TAB_IDS],
-  [GL_ADVENTURE_TAB.id, GL_ADVENTURE_SUB_TAB_IDS],
-  [GL_MONDE_TAB.id, GL_MONDE_SUB_TAB_IDS],
-  [GL_JOUEURS_TAB.id, GL_JOUEURS_SUB_TAB_IDS],
+  [GL_CARAVANE_TAB.id, GL_CARAVANE_SUB_TAB_IDS],
+  [GL_MONDE_TAB.id, GL_COMPRENDRE_SUB_TAB_IDS],
 ]);
 
 /** Parcours du même onglet principal que `tab` (lui compris). */

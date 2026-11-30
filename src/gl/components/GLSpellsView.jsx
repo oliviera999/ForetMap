@@ -11,15 +11,18 @@ export function GLSpellsView({
   onLaunchSpell,
   glossaryLinkItems = [],
   onOpenGlossaryTerm,
+  /** Niveau du titre : 2 en onglet (le prof), 3 comme bloc de « Mon sac » (lot ecrans-8). */
+  headingLevel = 2,
 }) {
   const introMarkdown = String(gameState?.game?.sortileges_markdown || '').trim();
   const chapterSpells = Array.isArray(gameState?.game?.chapter_spells)
     ? gameState.game.chapter_spells
     : [];
+  const Titre = headingLevel === 3 ? 'h3' : 'h2';
 
   return (
     <article className="gl-panel gl-spells-panel gl-grimoire gl-markdown fade-in">
-      <h2 className="gl-spells-panel__title">Sortilèges</h2>
+      <Titre className="gl-spells-panel__title">Sortilèges</Titre>
       {brandSlots?.card_spells ? <GLBrandPageBanner slot={brandSlots.card_spells} /> : null}
       {introMarkdown ? (
         <GLGlossaryMarkdown

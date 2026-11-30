@@ -303,7 +303,16 @@ function SpellCard({ spell, onCast, loadTargets }) {
  * « Le Seuil » — accueil du joueur à deux faces : moi (niveau à deux regards) et mon
  * expédition (l'équipe et sa mascotte), puis le grimoire du voyageur.
  */
-export function GLSeuilView({ onNavigateTab, modules }) {
+export function GLSeuilView({
+  onNavigateTab,
+  modules,
+  /**
+   * Les sortilèges du chapitre (catalogue et « Lancer un sortilège »), montés par `AppGL` :
+   * depuis le lot ecrans-8, ils vivent ici, avec le grimoire du voyageur. `null` : le chapitre
+   * n'en propose pas, le bloc est absent.
+   */
+  sortsDuChapitre = null,
+}) {
   const {
     data,
     loading,
@@ -568,6 +577,8 @@ export function GLSeuilView({ onNavigateTab, modules }) {
       {/* M19 : les parures gardées toute l'année, et le but de l'année (jamais un bouton). */}
       <GLSeuilGardeRobe gardeRobe={data.gardeRobe} onGeste={gesteParure} />
       <GLButDeLAnnee but={data.butDeLAnnee} />
+
+      {sortsDuChapitre}
 
       <section
         className="gl-seuil-grimoire"

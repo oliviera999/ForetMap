@@ -468,3 +468,30 @@
     background: var(--gl-table-bois-uni);
   }
 }
+
+/*
+ * ══ La table de jeu II (lot ecrans-8) ══
+ *
+ * ── Cinq onglets (étape 1) ──
+ * L'icône peinte d'un onglet (28 px, posée par `GLNavTabButton`) quand la médiathèque l'a ; sans
+ * image, le libellé seul, sans emoji — en bas de l'écran d'un téléphone, il prend la taille des
+ * petits textes de la table. « Comprendre le jeu » (le bouton du dock) : une plaque de laiton.
+ */
+.gl-table .gl-tab .gl-tab-icone,
+.gl-table .gl-nav-drawer-tab .gl-tab-icone,
+.gl-table .gl-bottom-nav-item .gl-tab-icone {
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+.gl-table .gl-bottom-nav-item .gl-tab-label {
+  font-size: var(--gl-table-petit);
+}
+.gl-table .gl-help-btn--comprendre {
+  border: 1px solid var(--gl-laiton-bord);
+  background: var(--gl-laiton);
+  color: var(--gl-grave);
+  font-family: var(--gl-font-body);
+  font-size: var(--gl-table-petit);
+  text-shadow: var(--gl-grave-ombre);
+}

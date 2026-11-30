@@ -26,13 +26,13 @@ describe('GLNatureView', () => {
     );
 
     expect(screen.getByRole('tablist', { name: 'La nature' })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: /Écosystèmes/ })).toHaveAttribute(
+    expect(screen.getByRole('tab', { name: /Les biomes/ })).toHaveAttribute(
       'aria-selected',
       'true',
     );
     expect(screen.getByRole('heading', { name: 'Écosystèmes' })).toBeInTheDocument();
 
-    await user.click(screen.getByRole('tab', { name: /Biodiversité/ }));
+    await user.click(screen.getByRole('tab', { name: /Les espèces/ }));
     expect(onSubTabChange).toHaveBeenCalledWith('biodiversite');
   });
 });
