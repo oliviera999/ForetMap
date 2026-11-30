@@ -55,8 +55,9 @@ vi.mock('../../src/gl/hooks/useGlPctMapGestures.js', () => ({
   useGlPctMapGestures: () => ({}),
 }));
 
+const reducedMotionRef = { value: false };
 vi.mock('../../src/gl/hooks/usePrefersReducedMotion.js', () => ({
-  usePrefersReducedMotion: () => false,
+  usePrefersReducedMotion: () => reducedMotionRef.value,
 }));
 
 const baseProps = {
@@ -75,6 +76,7 @@ const baseProps = {
 describe('GLGameBoard', () => {
   beforeEach(() => {
     markerArrivalEnabledRef.value = null;
+    reducedMotionRef.value = false;
     plateauBoardImgMock.mockClear();
   });
 
@@ -120,5 +122,49 @@ describe('GLGameBoard', () => {
       />,
     );
     expect(container.querySelector('[data-has-path-numbers="1"]')).toBeTruthy();
+  });
+
+  describe('table de jeu, la fouille armée (lot ecrans-10)', () => {
+    const tenirLayers = { carnet: { pages: [], empreintes: [], kraa: null }, voilePosition: -1 };
+    const plateau = (props = {}) => (
+      <GLGameBoard
+        {...baseProps}
+        tenirLayers={tenirLayers}
+        tableDeJeu
+        presentation="tenir"
+        fouilleMode={false}
+        onFouille={vi.fn()}
+        {...props}
+      />
+    );
+
+    test('le reflet doré traverse la peinture une fois par fouille armée', () => {
+      const { rerender } = render(plateau());
+      expect(screen.queryByTestId('gl-reflet-dore')).toBeNull();
+      rerender(plateau({ fouilleMode: true }));
+      const reflet = screen.getByTestId('gl-reflet-dore');
+      expect(reflet).toHaveAttribute('aria-hidden', 'true');
+      expect(reflet).toHaveAttribute('data-passage', '1');
+      // Un nouveau rendu, fouille toujours armée : le reflet ne rejoue pas.
+      rerender(plateau({ fouilleMode: true, roundNumber: 3 }));
+      expect(screen.getByTestId('gl-reflet-dore')).toHaveAttribute('data-passage', '1');
+      // Désarmée puis réarmée : il repasse, une fois.
+      rerender(plateau({ fouilleMode: false }));
+      rerender(plateau({ fouilleMode: true }));
+      expect(screen.getByTestId('gl-reflet-dore')).toHaveAttribute('data-passage', '2');
+    });
+
+    test('pas de reflet en mouvement réduit, ni au tableau, ni interrupteur coupé', () => {
+      reducedMotionRef.value = true;
+      const { unmount } = render(plateau({ fouilleMode: true }));
+      expect(screen.queryByTestId('gl-reflet-dore')).toBeNull();
+      unmount();
+      reducedMotionRef.value = false;
+      const projection = render(plateau({ fouilleMode: true, presentation: 'projection' }));
+      expect(screen.queryByTestId('gl-reflet-dore')).toBeNull();
+      projection.unmount();
+      render(plateau({ fouilleMode: true, tableDeJeu: false }));
+      expect(screen.queryByTestId('gl-reflet-dore')).toBeNull();
+    });
   });
 });

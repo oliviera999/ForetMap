@@ -13,7 +13,7 @@ import { GLCeQuiChange } from './GLCeQuiChange.jsx';
 import { GLEquipeAppareils } from './GLEquipeAppareils.jsx';
 import { ROLES_EN_CONSEIL } from '../../../shared/glSortMomentsCore.js';
 import { numeroCase } from '../../../shared/glCaseNumeroCore.js';
-import { TEXTES_DE_FIN } from '../../utils/glTenirMoment.js';
+import { TEXTES_DE_FIN, TEXTES_DU_MOMENT } from '../../utils/glTenirMoment.js';
 import { pisteFicheEnRepli } from '../../constants/tenirTextes.js';
 import { GLIconePeinte, useIconePeinte } from '../GLIconePeinte.jsx';
 import { GL_ICONE_VOILE, plaqueDeRole } from '../../utils/glTableDeJeu.js';
@@ -376,9 +376,27 @@ export function GLTenirMoment({
           {plaque}
           {moment.fouille ? (
             <>
-              <p className="gl-tenir-moment__fouille" role="status" data-testid="gl-tenir-fouilles">
-                Touchez la carte{moment.detail ? ` · ${moment.detail}` : ''}
-              </p>
+              {/* Table de jeu (lot ecrans-10) : la phrase d'invitation, le compte à côté. */}
+              {table ? (
+                <p
+                  className="gl-tenir-moment__fouille"
+                  role="status"
+                  data-testid="gl-tenir-fouilles"
+                >
+                  {TEXTES_DU_MOMENT.fouille}
+                  {moment.detail ? (
+                    <span className="gl-tenir-moment__compte">{` · ${moment.detail}`}</span>
+                  ) : null}
+                </p>
+              ) : (
+                <p
+                  className="gl-tenir-moment__fouille"
+                  role="status"
+                  data-testid="gl-tenir-fouilles"
+                >
+                  Touchez la carte{moment.detail ? ` · ${moment.detail}` : ''}
+                </p>
+              )}
               <GLButton
                 type="button"
                 variant="ghost"

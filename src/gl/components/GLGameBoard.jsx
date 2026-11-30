@@ -53,6 +53,7 @@ import { resolveDicePathAdvance } from '../utils/glDicePathAdvance.js';
 import { GLChasseLayer } from './tenir/GLChasseLayer.jsx';
 import { GLVoileLayer } from './tenir/GLVoileLayer.jsx';
 import { GLTrameFils } from './tenir/GLTrameFils.jsx';
+import { GLRefletDore } from './tenir/GLLanterne.jsx';
 
 /**
  * Défaut STABLE des props tableau : un littéral `[]` par défaut est un tableau neuf à chaque
@@ -629,6 +630,11 @@ export function GLGameBoard({
           prefersReducedMotion={prefersReducedMotion}
           auCamp={String(chapter?.status || '') === 'ended'}
         />
+      ) : null}
+      {/* Table de jeu (lot ecrans-10) : la fouille armée, la peinture devient jouable. Jamais au
+          tableau : la projection ne voit pas la visée. */}
+      {table && !figee && !feuilletZoneEditMode ? (
+        <GLRefletDore actif={Boolean(fouilleMode)} prefersReducedMotion={prefersReducedMotion} />
       ) : null}
       {tenirLayers?.carnet && !feuilletZoneEditMode ? (
         <GLChasseLayer

@@ -2717,3 +2717,34 @@
     animation: none;
   }
 }
+
+/*
+ * Lot ecrans-10 — la fouille et l'oiseau (table de jeu, interrupteur `modules.table_de_jeu_enabled`).
+ *
+ * 1. Le reflet doré : une fois par fouille armée, il traverse la peinture en 0,8 s.
+ */
+.gl-reflet-dore {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 5;
+}
+.gl-reflet-dore::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, var(--gl-reflet) 50%, transparent 65%);
+  transform: translateX(-100%);
+  animation: gl-reflet-dore 0.8s ease-out both;
+}
+@keyframes gl-reflet-dore {
+  to {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-reflet-dore {
+    display: none;
+  }
+}

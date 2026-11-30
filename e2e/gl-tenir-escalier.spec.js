@@ -184,7 +184,13 @@ test.describe('GL — escalier du chapitre 1', () => {
 
     // Fouiller : la carte du moment dit de toucher le plateau, qui prend le bord doré.
     await page.getByTestId('gl-tenir-puces').locator('[data-geste="fouiller"]').click();
-    await expect(page.getByTestId('gl-tenir-fouilles')).toHaveText('Touchez la carte · 2 fouilles');
+    // Table de jeu (lot ecrans-10) : la plaque dit qui touche, la phrase dit où ; le compte reste.
+    await expect(page.getByTestId('gl-tenir-fouilles')).toHaveText(
+      'Touchez le paysage là où l’indice vous mène. · 2 fouilles',
+    );
+    await expect(equipe.getByTestId('gl-tenir-plaque-role')).toHaveText(
+      'Éclaireuse ou Éclaireur, à toi',
+    );
     const plateau = page.getByTestId('gl-tenir-plateau');
     await expect(plateau).toHaveClass(/is-fouille/);
     await expect(equipe.getByRole('button', { name: 'Arrêter de fouiller' })).toBeVisible();
