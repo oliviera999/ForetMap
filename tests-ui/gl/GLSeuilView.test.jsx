@@ -121,6 +121,273 @@ beforeEach(() => {
   localStorage.clear();
 });
 
+/** `apres` vient-il après `avant` dans le document ? */
+const suit = (avant, apres) =>
+  Boolean(avant.compareDocumentPosition(apres) & Node.DOCUMENT_POSITION_FOLLOWING);
+
+/** Une vue de veillée complète, pour l'ordre des blocs. */
+function vueLive(overrides = {}) {
+  const base = makeView();
+  return makeView({
+    expedition: { ...base.expedition, gameStatus: 'live', gameId: 1 },
+    grimoire: [
+      ...base.grimoire,
+      {
+        code: 'loupe',
+        name: 'Loupe',
+        emoji: '🔍',
+        regard: 'proche',
+        levelRequired: 2,
+        description: 'Écarte une mauvaise réponse.',
+        targetKind: 'qcm',
+        unlocked: true,
+        charged: true,
+      },
+    ],
+    ...overrides,
+  });
+}
+
+describe('GLSeuilView — deux états, un seul écran (lot ecrans-8)', () => {
+  const bourse = { gemmes: 4, coeurs: 3, gemmesSeules: true };
+
+  test('tour ouvert : sac fermé — le sort qui se lance d’ici, la bourse, « Rejoindre le chemin »', async () => {
+    const user = userEvent.setup();
+    const onNavigateTab = vi.fn();
+    apiGL.mockResolvedValueOnce(vueLive());
+    render(
+      <GLSeuilView
+        modules={allModules}
+        onNavigateTab={onNavigateTab}
+        tour={{ ouvert: true, question: false, gameId: 1 }}
+        bourse={bourse}
+        sortsDuChapitre={<div data-testid="sorts-du-chapitre" />}
+        pagesDeLaCaravane={<div data-testid="pages-de-la-caravane" />}
+      />,
+    );
+    const racine = await screen.findByTestId('gl-seuil');
+    expect(racine).toHaveAttribute('data-etat', 'ferme');
+    expect(racine).toHaveAttribute('data-peuple', 'licorne');
+    expect(racine).toHaveClass('gl-table');
+    expect(screen.getByRole('heading', { name: 'Mon sac', level: 2 })).toBeInTheDocument();
+
+    // Le sort utilisable à cet instant : Seconde chance (prête, avec son bouton) — ni la Loupe
+    // (elle se lance pendant une question), ni un sort fermé.
+    const sac = screen.getByTestId('gl-seuil-sac');
+    expect(sac.querySelectorAll('.gl-seuil-spell')).toHaveLength(1);
+    expect(sac.querySelector('[data-spell="seconde_chance"]')).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Lancer' })).toBeEnabled();
+    // Sa bourse (écran personnel) : 4 gemmes, en jeton de verre.
+    const bourseAffichee = screen.getByTestId('gl-seuil-bourse');
+    expect(bourseAffichee).toHaveTextContent('4');
+    expect(bourseAffichee.querySelector('.gl-jeton-gemme')).not.toBeNull();
+
+    // Rien de la veillée : ni Lettre, ni garde-robe, ni marges, ni défis, ni regards, ni badges.
+    expect(screen.queryByText('Ce soir, tu peux…')).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Moi, en voyage' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Mon expédition' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Grimoire du voyageur' })).toBeNull();
+    for (const id of [
+      'stub-copiste-marges',
+      'stub-copiste-nouvelle-note',
+      'stub-gl-rewards',
+      'stub-gl-defis-case',
+      'sorts-du-chapitre',
+      'pages-de-la-caravane',
+      'gl-seuil-garde-robe',
+      'gl-but-annee',
+    ]) {
+      expect(screen.queryByTestId(id), id).not.toBeInTheDocument();
+    }
+    // Un geste fermé est absent, pas grisé.
+    expect(document.querySelector('button[disabled], [aria-disabled="true"]')).toBeNull();
+    expect(document.querySelector('.is-locked')).toBeNull();
+    // Les marges ne se lisent pas pendant le tour.
+    expect(useCopisteMarges).toHaveBeenLastCalledWith({ actif: false });
+
+    await user.click(screen.getByRole('button', { name: 'Rejoindre le chemin' }));
+    expect(onNavigateTab).toHaveBeenCalledWith('maps');
+  });
+
+  test('question en cours : la Loupe seule', async () => {
+    apiGL.mockResolvedValueOnce(vueLive());
+    render(
+      <GLSeuilView
+        modules={allModules}
+        onNavigateTab={() => {}}
+        tour={{ ouvert: true, question: true, gameId: 1 }}
+        bourse={bourse}
+      />,
+    );
+    const sac = await screen.findByTestId('gl-seuil-sac');
+    expect(screen.getByTestId('gl-seuil')).toHaveAttribute('data-etat', 'ferme');
+    expect(sac.querySelectorAll('.gl-seuil-spell')).toHaveLength(1);
+    expect(sac.querySelector('[data-spell="loupe"]')).not.toBeNull();
+    // Rien d'autre n'est consultable : ni bourse, ni autre sort, ni bouton.
+    expect(screen.queryByTestId('gl-seuil-bourse')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  test('question en cours, Loupe fermée : rien n’est grisé à sa place', async () => {
+    const vue = vueLive();
+    vue.grimoire = vue.grimoire.map((s) => (s.code === 'loupe' ? { ...s, charged: false } : s));
+    apiGL.mockResolvedValueOnce(vue);
+    render(
+      <GLSeuilView
+        modules={allModules}
+        onNavigateTab={() => {}}
+        tour={{ ouvert: true, question: true, gameId: 1 }}
+      />,
+    );
+    const sac = await screen.findByTestId('gl-seuil-sac');
+    expect(sac.querySelector('.gl-seuil-spell')).toBeNull();
+    expect(document.querySelector('.is-locked')).toBeNull();
+  });
+
+  test('partie « en cours » sans tour ouvert : le sac est ouvert, « Ce soir, tu peux… » en tête', async () => {
+    apiGL.mockResolvedValueOnce(vueLive());
+    render(
+      <GLSeuilView
+        modules={allModules}
+        onNavigateTab={() => {}}
+        tour={{ ouvert: false, question: false, gameId: 1 }}
+        bourse={bourse}
+        sortsDuChapitre={<div data-testid="sorts-du-chapitre" />}
+        pagesDeLaCaravane={<div data-testid="pages-de-la-caravane" />}
+      />,
+    );
+    const racine = await screen.findByTestId('gl-seuil');
+    expect(racine).toHaveAttribute('data-etat', 'ouvert');
+    expect(screen.queryByTestId('gl-seuil-sac')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Rejoindre le chemin' })).toBeInTheDocument();
+
+    // L'ordre des blocs du sac ouvert.
+    const blocs = [
+      screen.getByRole('heading', { name: 'Ce soir, tu peux…' }),
+      screen.getByRole('heading', { name: 'Mon expédition' }),
+      screen.getByTestId('pages-de-la-caravane'),
+      screen.getByTestId('sorts-du-chapitre'),
+      screen.getByRole('heading', { name: 'Grimoire du voyageur' }),
+      screen.getByTestId('stub-copiste-marges'),
+      screen.getByTestId('stub-gl-defis-case'),
+      screen.getByRole('heading', { name: 'Moi, en voyage' }),
+      screen.getByRole('heading', { name: 'Mes traversées' }),
+      screen.getByTestId('stub-gl-rewards'),
+    ];
+    for (let i = 1; i < blocs.length; i += 1) {
+      expect(suit(blocs[i - 1], blocs[i]), `bloc ${i}`).toBe(true);
+    }
+    // En tête : le premier titre de bloc de l'écran.
+    expect(racine.querySelector('h3')).toHaveTextContent('Ce soir, tu peux…');
+  });
+
+  test('sans partie « Tenir à deux », au camp, sans équipe : toujours la veillée', async () => {
+    for (const [tour, expedition] of [
+      [null, makeView().expedition],
+      [{ ouvert: false, question: false, gameId: null }, makeView().expedition],
+      [
+        { ouvert: false, question: false, gameId: 1 },
+        { ...makeView().expedition, gameStatus: 'ended' },
+      ],
+      // Un tour ouvert, mais l'élève n'a pas d'expédition : rien à fermer.
+      [{ ouvert: true, question: false, gameId: 1 }, null],
+      // Un tour ouvert dans une autre partie que la sienne.
+      [{ ouvert: true, question: false, gameId: 99 }, makeView().expedition],
+    ]) {
+      apiGL.mockResolvedValueOnce(makeView({ expedition }));
+      const { unmount } = render(
+        <GLSeuilView modules={allModules} onNavigateTab={() => {}} tour={tour} />,
+      );
+      expect(await screen.findByTestId('gl-seuil')).toHaveAttribute('data-etat', 'ouvert');
+      unmount();
+    }
+  });
+
+  test('compte sans rien à faire : aucun bloc vide, aucune phrase de manque', async () => {
+    apiGL.mockResolvedValueOnce(
+      makeView({
+        points: 0,
+        level: 1,
+        pointsToNextLevel: 5,
+        regards: { proche: { points: 0, sources: [] }, loin: { points: 0, sources: [] } },
+        grimoire: [],
+        traversees: [],
+        gestures: [],
+        expedition: null,
+      }),
+    );
+    const modules = {
+      ...allModules,
+      loreCarnetEnabled: false,
+      playerJournalEnabled: false,
+      loreGlossaryEnabled: false,
+    };
+    render(<GLSeuilView modules={modules} onNavigateTab={() => {}} />);
+    const racine = await screen.findByTestId('gl-seuil');
+    expect(racine).toHaveAttribute('data-etat', 'ouvert');
+    expect(racine).toHaveAttribute('data-peuple', 'neutre');
+    // La veillée montre ce qu'on peut faire…
+    expect(screen.getByRole('heading', { name: 'Ce soir, tu peux…' })).toBeInTheDocument();
+    expect(screen.getByText('Observer, nommer, mesurer.')).toBeInTheDocument();
+    // … jamais ce qu'on n'a pas fait.
+    expect(racine.textContent).not.toMatch(/rien ici|pas encore|aucun|vide/i);
+    expect(screen.queryByRole('heading', { name: 'Mes traversées' })).not.toBeInTheDocument();
+    // Aucune liste ni section sans contenu.
+    for (const liste of racine.querySelectorAll('ul, ol')) {
+      expect(liste.children.length, liste.className).toBeGreaterThan(0);
+    }
+  });
+
+  test('interrupteur coupé : pas de `.gl-table`, le titre reste « Mon sac », les deux états tiennent', async () => {
+    const modules = { ...allModules, tableDeJeuEnabled: false };
+    apiGL.mockResolvedValueOnce(vueLive());
+    const { unmount } = render(
+      <GLSeuilView
+        modules={modules}
+        onNavigateTab={() => {}}
+        tour={{ ouvert: true, question: false, gameId: 1 }}
+        bourse={bourse}
+      />,
+    );
+    const ferme = await screen.findByTestId('gl-seuil');
+    expect(ferme).not.toHaveClass('gl-table');
+    expect(document.querySelector('.gl-table')).toBeNull();
+    expect(ferme).toHaveAttribute('data-etat', 'ferme');
+    expect(screen.getByRole('heading', { name: 'Mon sac', level: 2 })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Rejoindre le chemin' })).toBeInTheDocument();
+    unmount();
+
+    apiGL.mockResolvedValueOnce(vueLive());
+    render(<GLSeuilView modules={modules} onNavigateTab={() => {}} tour={null} />);
+    const ouvert = await screen.findByTestId('gl-seuil');
+    expect(ouvert).not.toHaveClass('gl-table');
+    expect(ouvert).toHaveAttribute('data-etat', 'ouvert');
+    expect(screen.getByRole('heading', { name: 'Mon sac', level: 2 })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Ce soir, tu peux…' })).toBeInTheDocument();
+  });
+
+  test('le niveau atteint s’annonce à la veillée, pas pendant le tour', async () => {
+    localStorage.setItem('gl_voyageur_seen_level', '1');
+    apiGL.mockResolvedValueOnce(vueLive());
+    const { unmount } = render(
+      <GLSeuilView
+        modules={allModules}
+        onNavigateTab={() => {}}
+        tour={{ ouvert: true, question: false, gameId: 1 }}
+      />,
+    );
+    await screen.findByTestId('gl-seuil-sac');
+    expect(screen.queryByText('Niveau 2 atteint !')).not.toBeInTheDocument();
+    // Rien n'est perdu : la veillée l'annoncera.
+    expect(localStorage.getItem('gl_voyageur_seen_level')).toBe('1');
+    unmount();
+
+    apiGL.mockResolvedValueOnce(vueLive());
+    render(<GLSeuilView modules={allModules} onNavigateTab={() => {}} tour={null} />);
+    expect(await screen.findByText('Niveau 2 atteint !')).toBeInTheDocument();
+  });
+});
+
 describe('GLSeuilView', () => {
   test('affiche les deux faces : niveau à deux regards et expédition', async () => {
     apiGL.mockResolvedValueOnce(makeView());
@@ -138,20 +405,16 @@ describe('GLSeuilView', () => {
     expect(screen.getByText('S’ouvre au niveau 3')).toBeInTheDocument();
   });
 
-  test('les marges du copiste : la ligne en tête, le bloc avant le grimoire', async () => {
+  test('les marges du copiste : la ligne dans les annonces, le bloc après le grimoire', async () => {
     apiGL.mockResolvedValueOnce(makeView());
     render(<GLSeuilView modules={allModules} onNavigateTab={() => {}} />);
     await screen.findByRole('heading', { name: 'Moi, en voyage' });
-    const suit = (avant, apres) =>
-      Boolean(avant.compareDocumentPosition(apres) & Node.DOCUMENT_POSITION_FOLLOWING);
     const ligne = screen.getByTestId('stub-copiste-nouvelle-note');
     const bloc = screen.getByTestId('stub-copiste-marges');
-    const faces = document.querySelector('.gl-seuil__faces');
     const grimoire = document.getElementById('gl-seuil-grimoire');
     expect(suit(document.querySelector('.gl-seuil__header'), ligne)).toBe(true);
-    expect(suit(ligne, faces)).toBe(true);
-    expect(suit(faces, bloc)).toBe(true);
-    expect(suit(bloc, grimoire)).toBe(true);
+    expect(suit(ligne, grimoire)).toBe(true);
+    expect(suit(grimoire, bloc)).toBe(true);
     expect(ligne.dataset.notes).toBe('3');
     expect(bloc.dataset.notes).toBe('3');
     // Lues une fois le sac ouvert, pas avant.
@@ -237,10 +500,13 @@ describe('GLSeuilView — suite S2/S3/S6', () => {
     expect(screen.getByText('Avec : Noé')).toBeInTheDocument();
   });
 
-  test('Mes traversées vides : message d’attente', async () => {
+  test('aucune traversée : pas de bloc vide (les badges restent)', async () => {
     apiGL.mockResolvedValueOnce(makeView({ traversees: [] }));
     render(<GLSeuilView modules={allModules} onNavigateTab={() => {}} />);
-    expect(await screen.findByText(/Tes expéditions terminées viendront/)).toBeInTheDocument();
+    await screen.findByRole('heading', { name: 'Moi, en voyage' });
+    expect(screen.queryByRole('heading', { name: 'Mes traversées' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Tes expéditions terminées viendront/)).not.toBeInTheDocument();
+    expect(screen.getByTestId('stub-gl-rewards')).toBeInTheDocument();
   });
 
   test('geste débloqué : la mascotte de l’équipe parle ; geste verrouillé : niveau requis', async () => {

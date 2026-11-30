@@ -22,13 +22,13 @@
 .gl-table {
   /* Bois : l'image en `cover`, centrée, sans répétition (sa vignette sombre n'est pas
      raccordable) ; repli : un dégradé radial brun. */
+  --gl-table-bois-uni: #2b1d13;
   --gl-table-bois-repli: radial-gradient(
     120% 90% at 50% 40%,
     #4a3424 0%,
-    #2b1d13 70%,
+    var(--gl-table-bois-uni) 70%,
     #1d130c 100%
   );
-  --gl-table-bois-uni: #2b1d13;
   --gl-table-bois:
     var(--gl-table-bois-img, none) center / cover no-repeat, var(--gl-table-bois-repli);
   /* Parchemin : un grain de bruit SVG très léger (opacité 0,05). */

@@ -145,6 +145,7 @@ import {
   removeClassLinkTokenFromUrl,
 } from './utils/glTeamSession.js';
 import { GLTenirEcranEquipe } from './components/tenir/GLTenirEcranEquipe.jsx';
+import { GLCarnetClasseView } from './components/tenir/GLCarnetClasseView.jsx';
 import { importTargetNav } from './utils/glJournalImportMeta.js';
 import { useGlChasse } from './hooks/useGlChasse.js';
 import { reportUsage } from '../shared/usage/reportUsage.js';
@@ -661,7 +662,17 @@ export function AppGL() {
     // « Statistiques » n'est plus un onglet d'élève : sa bourse ouvre « Ma bourse et mes progrès ».
     if (tab === 'stats' && showsPlayerChrome && !isGuest) setShowPlayerStats(true);
     setTab(destination || defaultTabForGlAuth(auth, modules));
-  }, [tabs, tab, auth, modules, navOptions, showStaffAdminUi, showsPlayerChrome, isGuest]);
+  }, [
+    tabs,
+    tab,
+    auth,
+    modules,
+    navOptions,
+    showStaffAdminUi,
+    showsPlayerChrome,
+    isGuest,
+    setShowPlayerStats,
+  ]);
 
   // Sons du voyageur : l'admin peut les couper pour toute la plateforme (module).
   useEffect(() => {
@@ -747,6 +758,29 @@ export function AppGL() {
       ? Number(gameState.tenir.round.number) || 0
       : 0;
   const tourOuvertPourMoi = tourOuvertNumero > 0;
+  /*
+   * « Mon sac », deux états (lot ecrans-8) : fermé tant qu'un tour est ouvert pour la partie de
+   * l'élève — phase présente et différente de `clos`, partie en cours —, **quelle que soit la
+   * surface** (la condition de surface de `tourOuvertNumero` ne vaut pas ici). Sans partie
+   * « Tenir à deux », c'est la veillée.
+   * Une question est en cours pour son équipe quand un appareil de l'équipe tient la main pour
+   * répondre, fouiller ou tenir une page (`tenir.equipe.main`, servi aux membres), ou quand une
+   * question de page est restée ouverte sur cet appareil : le sac se réduit alors à la Loupe.
+   */
+  const phaseDuTour =
+    gameState?.tenir?.enabled && String(gameState?.game?.status || '') === 'live'
+      ? gameState.tenir.round?.phase || null
+      : null;
+  const tourDuSac = useMemo(() => {
+    const ouvert = !!phaseDuTour && phaseDuTour !== 'clos';
+    const main = gameState?.tenir?.equipe?.main || null;
+    return {
+      ouvert,
+      question:
+        ouvert && (!!chasse.question || ['repondre', 'fouiller', 'tenir'].includes(main?.geste)),
+      gameId: gameState?.game?.id ?? null,
+    };
+  }, [phaseDuTour, gameState?.tenir?.equipe?.main, gameState?.game?.id, chasse.question]);
   const tourRejointRef = useRef(0);
   useEffect(() => {
     if (!tourOuvertNumero || tourRejointRef.current === tourOuvertNumero) return;
@@ -1228,6 +1262,24 @@ export function AppGL() {
                       onNavigateTab={navigateTab}
                       modules={modules}
                       sortsDuChapitre={sortsDuChapitre}
+                      pagesDeLaCaravane={
+                        tenirChasseEnabled && chasse.carnet ? (
+                          <GLCarnetClasseView
+                            chasse={chasse}
+                            readOnly={!gameState?.tenir?.permissions?.lire}
+                          />
+                        ) : null
+                      }
+                      tour={tourDuSac}
+                      bourse={
+                        playerVitality
+                          ? {
+                              gemmes: playerVitality.power,
+                              coeurs: playerVitality.health,
+                              gemmesSeules: monnaieUnique,
+                            }
+                          : null
+                      }
                     />
                   )}
                   {tab === 'maps' ? ongletDuPlateau() : null}
