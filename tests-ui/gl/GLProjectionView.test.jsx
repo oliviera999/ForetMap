@@ -131,6 +131,26 @@ describe('GLProjectionView', () => {
     expect(document.body.textContent).not.toMatch(/endormie|palie\b|revelee|trouvee|reparee/);
   });
 
+  // Lot ecrans-10 : la projection voit le résultat d'une fouille, jamais sa visée.
+  test('la fouille au tableau : jamais armée, la cible de la page arrachée, l’oiseau témoin lu', async () => {
+    render(<GLProjectionView gameId={9} token="t" />);
+    await waitFor(() => expect(screen.getByTestId('stub-board')).toBeTruthy());
+    const props = boardMock.mock.calls.at(-1)[0];
+    // Pas de lanterne : le plateau du tableau ne reçoit jamais le mode fouille.
+    expect(props.fouilleMode).toBeUndefined();
+    expect(props.onFouille).toBeUndefined();
+    // Le carnet de la colonne est la cible de la feuille qui vole.
+    expect(screen.getByTestId('gl-projection-carnet')).toHaveAttribute(
+      'data-gl-cible-page',
+      'carnet',
+    );
+    // L'oiseau s'anime aussi au tableau : le pack du témoin est lu à part.
+    await waitFor(() =>
+      expect(apiGlMock.mock.calls.some(([p]) => p === '/api/gl/mascots/temoin')).toBe(true),
+    );
+    expect(apiGlMock.mock.calls.some(([p]) => p === '/api/gl/mascots')).toBe(false);
+  });
+
   /**
    * Audit du 19/11/2026, J1 — une projection est une session invitée : le runtime de l'app ne
    * recharge rien pour elle. La vue s'abonne elle-même aux évènements de la partie.

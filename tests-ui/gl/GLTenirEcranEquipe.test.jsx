@@ -563,6 +563,11 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
       'Touchez le paysage là où l’indice vous mène. · 2 fouilles',
     );
     expect(screen.getByTestId('gl-tenir-plateau')).toHaveClass('is-fouille');
+    // Le bouton du tiroir (il contient le carnet) : la cible de la page arrachée (lot ecrans-10).
+    expect(screen.getByTestId('gl-tenir-tiroir-bouton')).toHaveAttribute(
+      'data-gl-cible-page',
+      'carnet',
+    );
     // En fouille, la carte ne dit qu'une chose.
     expect(gestesMontres()).toEqual(['fouiller']);
     fireEvent.click(screen.getByRole('button', { name: 'Arrêter de fouiller' }));

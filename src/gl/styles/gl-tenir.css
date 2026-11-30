@@ -2858,6 +2858,89 @@
     translate: 0 -150%;
   }
 }
+/*
+ * 4. La page s'arrache du paysage : une feuille au bord déchiré sort du centre de la zone et
+ *    vole en arc jusqu'au carnet (bouton du tiroir sur la tablette, colonne du carnet au
+ *    tableau), 1,6 s ; échelle 0,2 → 1, rotation −8° → 6°. Mouvement réduit : la feuille
+ *    paraît à l'arrivée et s'estompe. La feuille vit dans un portail (position fixe).
+ */
+.gl-page-arrachee__ancre {
+  position: absolute;
+  left: var(--gl-page-x);
+  top: var(--gl-page-y);
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.gl-page-arrachee {
+  position: fixed;
+  left: var(--gl-page-x0);
+  top: var(--gl-page-y0);
+  z-index: 40;
+  width: var(--gl-page-l);
+  aspect-ratio: 3 / 4;
+  margin-left: calc(var(--gl-page-l) / -2);
+  margin-top: calc(var(--gl-page-l) * -0.667);
+  pointer-events: none;
+  opacity: 0;
+  filter: drop-shadow(0 3px 4px var(--gl-ombre, transparent));
+  animation: gl-page-arrachee 1.6s ease-in-out forwards;
+}
+.gl-page-arrachee__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.gl-page-arrachee__papier {
+  fill: var(--gl-page-papier);
+}
+.gl-page-arrachee__lignes {
+  fill: none;
+  stroke: var(--gl-page-encre);
+  stroke-width: 0.8;
+  opacity: 0.55;
+}
+@keyframes gl-page-arrachee {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(0.2) rotate(-8deg);
+  }
+  35% {
+    transform: translate(
+        calc(var(--gl-page-dx) * 0.3),
+        calc(var(--gl-page-dy) * 0.3 - var(--gl-page-l) * 1.5)
+      )
+      scale(1) rotate(0deg);
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--gl-page-dx), var(--gl-page-dy)) scale(1) rotate(6deg);
+  }
+}
+.gl-page-arrachee--reduite {
+  left: calc(var(--gl-page-x0) + var(--gl-page-dx));
+  top: calc(var(--gl-page-y0) + var(--gl-page-dy));
+  animation: gl-page-estompe 1.6s ease-out forwards;
+}
+@keyframes gl-page-estompe {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-page-arrachee {
+    left: calc(var(--gl-page-x0) + var(--gl-page-dx));
+    top: calc(var(--gl-page-y0) + var(--gl-page-dy));
+    animation: gl-page-estompe 1.6s ease-out forwards;
+  }
+}
+
 .gl-tenir-tiroir__plume-icone {
   width: 1.4em;
   height: 1.4em;

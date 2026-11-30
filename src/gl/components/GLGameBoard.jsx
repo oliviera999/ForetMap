@@ -54,6 +54,7 @@ import { GLChasseLayer } from './tenir/GLChasseLayer.jsx';
 import { GLVoileLayer } from './tenir/GLVoileLayer.jsx';
 import { GLTrameFils } from './tenir/GLTrameFils.jsx';
 import { GLLanterne, GLRefletDore } from './tenir/GLLanterne.jsx';
+import { GLPageArrachee } from './tenir/GLPageArrachee.jsx';
 
 /**
  * Défaut STABLE des props tableau : un littéral `[]` par défaut est un tableau neuf à chaque
@@ -640,6 +641,17 @@ export function GLGameBoard({
           actif={Boolean(fouilleMode)}
           posee={lanternePosee}
           cibleRef={mapGestures?.containerRef}
+        />
+      ) : null}
+      {/* Table de jeu (lot ecrans-10) : la page trouvée s'arrache du paysage et vole au carnet,
+          sur la tablette de l'équipe qui trouve et au tableau. */}
+      {table && tenirLayers?.carnet && !feuilletZoneEditMode ? (
+        <GLPageArrachee
+          carnet={tenirLayers.carnet}
+          equipeId={watchTeamId ?? null}
+          projection={figee}
+          bloquee={modalOpen}
+          prefersReducedMotion={prefersReducedMotion}
         />
       ) : null}
       {table && !figee && !feuilletZoneEditMode ? (
