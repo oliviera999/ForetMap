@@ -30,6 +30,8 @@ export const GL_TABLE_IMAGES = Object.freeze({
   '--gl-cadre-gnome-img': 'GL_cadre_gnome',
   '--gl-cadre-licorne-img': 'GL_cadre_licorne',
   '--gl-gemme-verre-img': 'GL_gemme_verre',
+  // « Mon sac » à la veillée (lot ecrans-8) : la toile près du feu.
+  '--gl-veillee-toile-img': 'GL_veillee_toile',
 });
 
 /** Pictogramme fixe du voile (« on garde l'image de voile », 24/11) : jamais une matière. */
@@ -53,6 +55,16 @@ export const GL_TABLE_COULEURS = Object.freeze({
   cuir: '#5a3b25',
   chene: Object.freeze({ bord: '#6b4a2b', lumiere: '#8b6440', ombre: '#3f2a17' }),
   argent: Object.freeze({ bord: '#c9d3dc', lumiere: '#eef2f6', lisere: '#16324f' }),
+  /**
+   * Toile de la veillée (« Mon sac » ouvert, `gl-seuil.css`) : le parchemin mêlé de cuir par
+   * `color-mix` (`veilleeToilePart` de parchemin). L'encre et l'encre douce y sont AA, sous la
+   * lueur du feu comme hors d'elle.
+   */
+  veilleeToilePart: 0.78,
+  /** Le feu de la veillée : une lueur chaude (40 % au plus fort), jamais une nuit. */
+  veilleeFeu: '#ffb45c',
+  /** Crayon des marges du copiste, sur papier clair. */
+  graphite: '#4a4a4a',
 });
 
 /** La table est-elle allumée ? `modules` absent (`null`) : oui, comme les autres modules. */

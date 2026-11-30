@@ -3383,6 +3383,49 @@ a.gl-glossary-inline-link:hover,
   animation: attentionPulse 1.6s ease-in-out infinite;
 }
 
+/*
+ * « Comprendre le jeu » (lot ecrans-8) : le bouton du dock porte son libellé — ou, quand la
+ * médiathèque l'a, son icône peinte (28 px) dans la pastille ronde d'avant.
+ */
+.gl-help-btn--comprendre {
+  width: auto;
+  height: auto;
+  min-height: 44px;
+  padding: 0 var(--gl-space-3);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.gl-help-btn--icone {
+  width: 44px;
+  padding: 0;
+}
+
+.gl-help-btn__icone,
+.gl-tab-icone {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.gl-comprendre__aide-titre {
+  margin: 0 0 6px;
+  font-size: var(--text-sm);
+}
+
+.gl-comprendre__entrees {
+  display: grid;
+  gap: var(--gl-space-2);
+  margin: var(--gl-space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gl-comprendre__entree {
+  justify-content: flex-start;
+  width: 100%;
+}
+
 .gl-help-dialog {
   width: min(560px, calc(100vw - 32px));
   padding: 18px;

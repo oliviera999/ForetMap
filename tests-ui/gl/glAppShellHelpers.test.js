@@ -7,6 +7,12 @@ import {
   toGameViewModel,
   parseGlOauthHash,
   filterGlTabs,
+  filterGlSubTabs,
+  glTabLabel,
+  resolveGlNavActiveTab,
+  resolveGlMainTabChange,
+  resolveGlSubTab,
+  resolveGlTabDestination,
 } from '../../src/gl/utils/glAppShellHelpers.js';
 import { GL_TAB_STORAGE_KEY } from '../../src/gl/constants/app-runtime.js';
 import { GL_MODULE_DEFAULTS } from '../../src/gl/constants/modules.js';
@@ -153,53 +159,60 @@ describe('parseGlOauthHash', () => {
   });
 });
 
-describe('filterGlTabs', () => {
+describe('filterGlTabs — cinq onglets, dans l’ordre du parcours (lot ecrans-8)', () => {
   const allModules = Object.fromEntries(Object.keys(GL_MODULE_DEFAULTS).map((k) => [k, true]));
 
-  test('joueur avec tous les modules : tous les onglets joueur, aucun admin', () => {
+  test('élève : Mon sac, Le chemin, Le carnet, La nature, La caravane — et rien d’autre', () => {
     const tabs = filterGlTabs({
       modules: allModules,
       vitalityEnabled: true,
+      chasse: true,
       showStaffAdminUi: false,
     });
-    const ids = tabs.map((t) => t.id);
-    expect(ids[0]).toBe('seuil');
-    expect(ids).toContain('maps');
-    expect(ids).toContain('joueurs');
-    expect(ids).toContain('nature');
-    expect(ids).toContain('adventure');
-    expect(ids).toContain('monde-gl');
-    expect(ids).toContain('joueurs');
-    expect(ids).not.toContain('ecosystemes');
-    expect(ids).not.toContain('biodiversite');
-    expect(ids).not.toContain('glossary');
-    expect(ids).not.toContain('history');
-    expect(ids).not.toContain('selene-carnet');
-    expect(ids).not.toContain('spells');
-    expect(ids).not.toContain('world');
-    expect(ids).not.toContain('rules');
-    expect(ids).not.toContain('tutorials');
-    expect(ids).not.toContain('lore-glossary');
-    expect(ids).not.toContain('forum');
-    expect(ids).not.toContain('market');
-    expect(ids).not.toContain('stats');
-    expect(ids).not.toContain('mj');
-    expect(ids).not.toContain('settings');
+    expect(tabs.map((t) => t.id)).toEqual(['seuil', 'maps', 'carnet', 'nature', 'caravane']);
+    expect(tabs.map((t) => t.label)).toEqual([
+      'Mon sac',
+      'Le chemin',
+      'Le carnet',
+      'La nature',
+      'La caravane',
+    ]);
+    // Chaque onglet a son icône peinte ; `GL_icone_seuil` n'est plus employée.
+    expect(tabs.map((t) => t.peinte)).toEqual([
+      'GL_icone_sac',
+      'GL_icone_chemin',
+      'GL_icone_carnet',
+      'GL_icone_nature',
+      'GL_icone_caravane',
+    ]);
   });
 
-  test('staff : onglets admin ajoutés après les onglets joueur', () => {
-    const tabs = filterGlTabs({
+  test('prof : Console MJ d’abord, les cinq onglets, ses vues, puis l’administration', () => {
+    const ids = filterGlTabs({
       modules: allModules,
       vitalityEnabled: true,
+      chasse: true,
       showStaffAdminUi: true,
-    });
-    const ids = tabs.map((t) => t.id);
-    expect(ids.indexOf('mj')).toBeGreaterThan(ids.indexOf('maps'));
-    expect(ids).toEqual(expect.arrayContaining(['users', 'contents', 'settings', 'mascots', 'mj']));
-    expect(ids).not.toContain('stats');
+    }).map((t) => t.id);
+    expect(ids).toEqual([
+      'mj',
+      'seuil',
+      'maps',
+      'carnet',
+      'nature',
+      'caravane',
+      'journal',
+      'stats',
+      'tutorials',
+      'spells',
+      'contents',
+      'users',
+      'mascots',
+      'settings',
+    ]);
   });
 
-  test('modules coupés → onglets gérés masqués', () => {
+  test('modules coupés → onglets et regroupements vides absents', () => {
     const modules = {
       ...allModules,
       journalEnabled: false,
@@ -209,178 +222,227 @@ describe('filterGlTabs', () => {
       loreCarnetEnabled: false,
       loreGlossaryEnabled: false,
       voyageurEnabled: false,
+      marketEnabled: false,
     };
-    const ids = filterGlTabs({ modules, vitalityEnabled: true, showStaffAdminUi: false }).map(
-      (t) => t.id,
-    );
-    for (const hidden of ['journal', 'forum', 'my-journal', 'seuil']) {
-      expect(ids).not.toContain(hidden);
-    }
-    expect(ids).toContain('maps');
-    expect(ids).toContain('nature');
-    expect(ids).toContain('adventure');
-    expect(ids).toContain('monde-gl');
-    expect(ids).toContain('joueurs');
-    expect(ids).not.toContain('tutorials');
-    expect(ids).not.toContain('lore-glossary');
-    expect(ids).not.toContain('market');
+    const eleve = filterGlTabs({ modules, vitalityEnabled: true, showStaffAdminUi: false });
+    // Ni « Mon sac » (module), ni « Le carnet » ni « La caravane » (aucun sous-onglet visible).
+    expect(eleve.map((t) => t.id)).toEqual(['maps', 'nature']);
+    const prof = filterGlTabs({ modules, vitalityEnabled: true, showStaffAdminUi: true });
+    expect(prof.map((t) => t.id)).not.toContain('journal');
+    expect(prof.map((t) => t.id)).not.toContain('tutorials');
+    expect(prof.map((t) => t.id)).toContain('stats');
   });
 
-  test('marché : exige le module ET la vitalité gameplay', async () => {
-    const { filterGlJoueursSubTabs } = await import('../../src/gl/utils/glAppShellHelpers.js');
-    const withoutVitality = filterGlJoueursSubTabs(allModules, {
-      vitalityEnabled: false,
-    });
-    expect(withoutVitality.map((t) => t.id)).not.toContain('market');
-    const moduleOff = filterGlJoueursSubTabs(
-      { ...allModules, marketEnabled: false },
-      { vitalityEnabled: true },
-    );
-    expect(moduleOff.map((t) => t.id)).not.toContain('market');
-    const staffOptions = filterGlJoueursSubTabs(allModules, { vitalityEnabled: true });
-    expect(staffOptions.map((t) => t.id)).toContain('market');
+  test('session invitée : sa barre d’avant', () => {
+    const ids = filterGlTabs({ modules: allModules, isGuest: true }).map((t) => t.id);
+    expect(ids).toEqual(['monde-gl', 'discovery', 'nature']);
   });
 });
 
-describe('onglet La nature', () => {
-  test('resolveGlNavActiveTab regroupe les sous-onglets SVT', async () => {
-    const {
-      resolveGlNavActiveTab,
-      resolveGlNatureSubTab,
-      resolveGlMainTabChange,
-      isGlNatureSubTab,
-      isGlTabVisibleInNav,
-    } = await import('../../src/gl/utils/glAppShellHelpers.js');
-    const allModules = Object.fromEntries(
-      Object.keys((await import('../../src/gl/constants/modules.js')).GL_MODULE_DEFAULTS).map(
-        (k) => [k, true],
-      ),
-    );
+describe('sous-onglets des regroupements', () => {
+  const allModules = Object.fromEntries(Object.keys(GL_MODULE_DEFAULTS).map((k) => [k, true]));
+  const tout = { vitalityEnabled: true, chasse: true };
 
+  test('libellés et ordre des sous-onglets', () => {
+    expect(filterGlSubTabs('carnet', allModules, tout).map((t) => t.label)).toEqual([
+      'Pages de la caravane',
+      'Mes pages',
+      'Le récit',
+    ]);
+    expect(filterGlSubTabs('nature', allModules, tout).map((t) => t.label)).toEqual([
+      'Les biomes',
+      'Les espèces',
+      'Les mots',
+    ]);
+    expect(filterGlSubTabs('caravane', allModules, tout).map((t) => t.label)).toEqual([
+      'Le Marché',
+      'Mon journal',
+      'Forum',
+    ]);
+    expect(filterGlSubTabs('monde-gl', allModules, tout).map((t) => t.label)).toEqual([
+      'Le monde',
+      'Les règles',
+      'Le lexique du voyage',
+    ]);
+  });
+
+  test('un sous-onglet fermé est absent : carnet de la chasse, Marché, modules', () => {
+    expect(filterGlSubTabs('carnet', allModules, { chasse: false }).map((t) => t.id)).toEqual([
+      'selene-carnet',
+      'history',
+    ]);
+    expect(
+      filterGlSubTabs('caravane', allModules, { vitalityEnabled: false }).map((t) => t.id),
+    ).toEqual(['my-journal', 'forum']);
+    expect(
+      filterGlSubTabs('caravane', { ...allModules, forumEnabled: false }, tout).map((t) => t.id),
+    ).toEqual(['market', 'my-journal']);
+    expect(
+      filterGlSubTabs('monde-gl', { ...allModules, loreGlossaryEnabled: false }, tout).map(
+        (t) => t.id,
+      ),
+    ).toEqual(['world', 'rules']);
+    expect(filterGlSubTabs('inconnu', allModules, tout)).toEqual([]);
+  });
+
+  test('surbrillance, repli d’un regroupement et sous-onglet actif', () => {
     expect(resolveGlNavActiveTab('glossary')).toBe('nature');
-    expect(resolveGlNavActiveTab('ecosystemes')).toBe('nature');
+    expect(resolveGlNavActiveTab('history')).toBe('carnet');
+    expect(resolveGlNavActiveTab('pages-caravane')).toBe('carnet');
+    expect(resolveGlNavActiveTab('my-journal')).toBe('caravane');
+    expect(resolveGlNavActiveTab('rules')).toBe('monde-gl');
     expect(resolveGlNavActiveTab('maps')).toBe('maps');
-    expect(resolveGlNatureSubTab('biodiversite')).toBe('biodiversite');
-    expect(resolveGlNatureSubTab('nature')).toBe('ecosystemes');
-    expect(resolveGlMainTabChange('nature', allModules)).toBe('ecosystemes');
-    expect(isGlNatureSubTab('glossary')).toBe(true);
-    expect(isGlNatureSubTab('maps')).toBe(false);
-    expect(isGlTabVisibleInNav('glossary', [{ id: 'nature' }, { id: 'maps' }], allModules)).toBe(
-      true,
-    );
-    expect(isGlTabVisibleInNav('forum', [{ id: 'nature' }, { id: 'maps' }], allModules)).toBe(
-      false,
+    expect(resolveGlNavActiveTab('seuil')).toBe('seuil');
+
+    expect(resolveGlMainTabChange('carnet', allModules, tout)).toBe('pages-caravane');
+    expect(resolveGlMainTabChange('carnet', allModules, { chasse: false })).toBe('selene-carnet');
+    expect(resolveGlMainTabChange('nature', allModules, tout)).toBe('ecosystemes');
+    expect(resolveGlMainTabChange('caravane', allModules, tout)).toBe('market');
+    expect(resolveGlMainTabChange('maps', allModules, tout)).toBe('maps');
+
+    expect(resolveGlSubTab('nature', 'biodiversite', allModules, tout)).toBe('biodiversite');
+    expect(resolveGlSubTab('nature', 'biocenose', allModules, tout)).toBe('biodiversite');
+    expect(resolveGlSubTab('nature', 'maps', allModules, tout)).toBe('ecosystemes');
+    expect(resolveGlSubTab('carnet', 'pages-caravane', allModules, { chasse: false })).toBe(
+      'selene-carnet',
     );
   });
 
-  test('readStoredGlTab mappe nature vers écosystèmes', () => {
+  test('libellé de navigation d’un onglet', () => {
+    expect(glTabLabel('ecosystemes')).toBe('Les biomes');
+    expect(glTabLabel('seuil')).toBe('Mon sac');
+    expect(glTabLabel('world')).toBe('Le monde');
+    expect(glTabLabel('onglet-fantome')).toBe('');
+  });
+});
+
+describe('table de correspondance des anciens identifiants d’onglet', () => {
+  const allModules = Object.fromEntries(Object.keys(GL_MODULE_DEFAULTS).map((k) => [k, true]));
+  const options = { vitalityEnabled: true, chasse: true };
+  const eleve = {
+    tabs: filterGlTabs({ modules: allModules, ...options, showStaffAdminUi: false }),
+    modules: allModules,
+    options,
+    staff: false,
+  };
+  const prof = {
+    tabs: filterGlTabs({ modules: allModules, ...options, showStaffAdminUi: true }),
+    modules: allModules,
+    options,
+    staff: true,
+  };
+
+  test('élève : chaque ancien identifiant a une destination, jamais un écran vide', () => {
+    const attendu = {
+      adventure: 'pages-caravane',
+      'monde-gl': 'world',
+      joueurs: 'market',
+      world: 'world',
+      rules: 'rules',
+      'lore-glossary': 'lore-glossary',
+      tutorials: 'rules',
+      spells: 'seuil',
+      stats: 'seuil',
+      journal: 'seuil',
+      biotope: 'ecosystemes',
+      biocenose: 'biodiversite',
+    };
+    for (const [ancien, destination] of Object.entries(attendu)) {
+      expect(resolveGlTabDestination(ancien, eleve), ancien).toBe(destination);
+    }
+  });
+
+  test('élève : les identifiants de sous-onglet qui survivent mènent à eux-mêmes', () => {
+    for (const id of [
+      'history',
+      'selene-carnet',
+      'ecosystemes',
+      'biodiversite',
+      'glossary',
+      'market',
+      'forum',
+      'my-journal',
+      'seuil',
+      'maps',
+    ]) {
+      expect(resolveGlTabDestination(id, eleve), id).toBe(id);
+    }
+  });
+
+  test('liens de piste (importTargetNav) : chaque cible ouvre un écran', async () => {
+    const { IMPORT_TYPE_META } = await import('../../src/gl/utils/glJournalImportMeta.js');
+    for (const meta of Object.values(IMPORT_TYPE_META)) {
+      if (!meta.tab) continue;
+      expect(resolveGlTabDestination(meta.tab, eleve), meta.tab).toBeTruthy();
+      expect(resolveGlTabDestination(meta.tab, prof), meta.tab).toBe(meta.tab);
+    }
+  });
+
+  test('prof : il garde toutes ses vues', () => {
+    for (const id of ['journal', 'stats', 'tutorials', 'spells', 'mj', 'contents', 'settings']) {
+      expect(resolveGlTabDestination(id, prof), id).toBe(id);
+    }
+    expect(resolveGlTabDestination('adventure', prof)).toBe('pages-caravane');
+    expect(resolveGlTabDestination('joueurs', prof)).toBe('market');
+  });
+
+  test('onglet inconnu, ou fermé pour la session → null (l’appelant prend l’accueil)', () => {
+    expect(resolveGlTabDestination('onglet-fantome', eleve)).toBeNull();
+    expect(resolveGlTabDestination('mj', eleve)).toBeNull();
+    const sansSac = {
+      ...eleve,
+      tabs: filterGlTabs({
+        modules: { ...allModules, voyageurEnabled: false },
+        ...options,
+        showStaffAdminUi: false,
+      }),
+    };
+    expect(resolveGlTabDestination('spells', sansSac)).toBeNull();
+    // Un sous-onglet fermé se replie sur le premier visible de son regroupement.
+    expect(
+      resolveGlTabDestination('pages-caravane', { ...eleve, options: { vitalityEnabled: true } }),
+    ).toBe('selene-carnet');
+  });
+
+  test('session invitée : « Le monde G&L » mène aux pages de « Comprendre le jeu »', () => {
+    const invite = {
+      tabs: filterGlTabs({ modules: allModules, isGuest: true }),
+      modules: allModules,
+      options: {},
+      staff: false,
+    };
+    expect(resolveGlTabDestination('monde-gl', invite)).toBe('world');
+    expect(resolveGlTabDestination('rules', invite)).toBe('rules');
+    expect(resolveGlTabDestination('seuil', invite)).toBeNull();
+    expect(resolveGlTabDestination('market', invite)).toBeNull();
+  });
+
+  test('onglet mémorisé : ancien regroupement, identifiant inconnu', () => {
     localStorage.setItem(GL_TAB_STORAGE_KEY, 'nature');
     expect(readStoredGlTab()).toBe('ecosystemes');
-  });
-});
-
-describe("onglet L'aventure", () => {
-  test('resolveGlNavActiveTab regroupe histoire, carnet et sortilèges', async () => {
-    const {
-      resolveGlNavActiveTab,
-      resolveGlAdventureSubTab,
-      resolveGlMainTabChange,
-      isGlAdventureSubTab,
-      filterGlAdventureSubTabs,
-      isGlTabVisibleInNav,
-    } = await import('../../src/gl/utils/glAppShellHelpers.js');
-    const { GL_MODULE_DEFAULTS } = await import('../../src/gl/constants/modules.js');
-    const allModules = Object.fromEntries(Object.keys(GL_MODULE_DEFAULTS).map((k) => [k, true]));
-    const modulesOff = { ...allModules, journalEnabled: false, loreCarnetEnabled: false };
-
-    expect(resolveGlNavActiveTab('history')).toBe('adventure');
-    expect(resolveGlNavActiveTab('spells')).toBe('adventure');
-    expect(resolveGlAdventureSubTab('spells', allModules)).toBe('spells');
-    expect(resolveGlAdventureSubTab('history', modulesOff)).toBe('spells');
-    expect(resolveGlMainTabChange('adventure', allModules)).toBe('history');
-    expect(resolveGlMainTabChange('adventure', modulesOff)).toBe('spells');
-    expect(isGlAdventureSubTab('selene-carnet')).toBe(true);
-    expect(filterGlAdventureSubTabs(modulesOff).map((t) => t.id)).toEqual(['spells']);
-    expect(isGlTabVisibleInNav('history', [{ id: 'adventure' }], modulesOff)).toBe(false);
-    expect(isGlTabVisibleInNav('spells', [{ id: 'adventure' }], modulesOff)).toBe(true);
-  });
-
-  test('readStoredGlTab mappe adventure vers histoire', () => {
     localStorage.setItem(GL_TAB_STORAGE_KEY, 'adventure');
-    expect(readStoredGlTab()).toBe('history');
-  });
-});
-
-describe('onglet Le monde G&L', () => {
-  test('resolveGlNavActiveTab regroupe introduction, règles, lore et tutoriels', async () => {
-    const {
-      resolveGlNavActiveTab,
-      resolveGlMondeSubTab,
-      resolveGlMainTabChange,
-      isGlMondeSubTab,
-      filterGlMondeSubTabs,
-      isGlTabVisibleInNav,
-    } = await import('../../src/gl/utils/glAppShellHelpers.js');
-    const { GL_MODULE_DEFAULTS } = await import('../../src/gl/constants/modules.js');
-    const allModules = Object.fromEntries(Object.keys(GL_MODULE_DEFAULTS).map((k) => [k, true]));
-    const modulesOff = { ...allModules, loreGlossaryEnabled: false, tutorialsEnabled: false };
-
-    expect(resolveGlNavActiveTab('world')).toBe('monde-gl');
-    expect(resolveGlNavActiveTab('rules')).toBe('monde-gl');
-    expect(resolveGlMondeSubTab('rules', allModules)).toBe('rules');
-    expect(resolveGlMondeSubTab('tutorials', modulesOff)).toBe('world');
-    expect(resolveGlMainTabChange('monde-gl', allModules)).toBe('world');
-    expect(isGlMondeSubTab('lore-glossary')).toBe(true);
-    expect(filterGlMondeSubTabs(modulesOff).map((t) => t.id)).toEqual(['world', 'rules']);
-    expect(isGlTabVisibleInNav('tutorials', [{ id: 'monde-gl' }], modulesOff)).toBe(false);
-    expect(isGlTabVisibleInNav('world', [{ id: 'monde-gl' }], modulesOff)).toBe(true);
-  });
-
-  test('readStoredGlTab mappe monde-gl vers introduction', () => {
+    expect(resolveGlNavActiveTab(readStoredGlTab())).toBe('carnet');
+    localStorage.setItem(GL_TAB_STORAGE_KEY, 'joueurs');
+    expect(resolveGlNavActiveTab(readStoredGlTab())).toBe('caravane');
     localStorage.setItem(GL_TAB_STORAGE_KEY, 'monde-gl');
     expect(readStoredGlTab()).toBe('world');
-  });
-});
-
-describe('onglet Les joueurs', () => {
-  test('resolveGlNavActiveTab regroupe forum, marché et statistiques', async () => {
-    const {
-      resolveGlNavActiveTab,
-      resolveGlJoueursSubTab,
-      resolveGlMainTabChange,
-      isGlJoueursSubTab,
-      filterGlJoueursSubTabs,
-      isGlTabVisibleInNav,
-    } = await import('../../src/gl/utils/glAppShellHelpers.js');
-    const { GL_MODULE_DEFAULTS } = await import('../../src/gl/constants/modules.js');
-    const allModules = Object.fromEntries(Object.keys(GL_MODULE_DEFAULTS).map((k) => [k, true]));
-    const modulesOff = { ...allModules, forumEnabled: false, marketEnabled: false };
-    const joueursOptions = { vitalityEnabled: true };
-
-    expect(resolveGlNavActiveTab('forum')).toBe('joueurs');
-    expect(resolveGlNavActiveTab('stats')).toBe('joueurs');
-    expect(resolveGlJoueursSubTab('stats', modulesOff, joueursOptions)).toBe('stats');
-    expect(resolveGlJoueursSubTab('forum', modulesOff, joueursOptions)).toBe('stats');
-    expect(resolveGlMainTabChange('joueurs', allModules, joueursOptions)).toBe('forum');
-    expect(isGlJoueursSubTab('market')).toBe(true);
-    expect(filterGlJoueursSubTabs(allModules, joueursOptions).map((t) => t.id)).toEqual([
-      'forum',
-      'market',
-      'stats',
-    ]);
-    expect(filterGlJoueursSubTabs(modulesOff, { vitalityEnabled: false }).map((t) => t.id)).toEqual(
-      ['stats'],
-    );
-    expect(isGlTabVisibleInNav('forum', [{ id: 'joueurs' }], modulesOff, joueursOptions)).toBe(
-      false,
-    );
-    expect(isGlTabVisibleInNav('stats', [{ id: 'joueurs' }], modulesOff, joueursOptions)).toBe(
-      true,
-    );
-  });
-
-  test('readStoredGlTab mappe joueurs vers statistiques', () => {
-    localStorage.setItem(GL_TAB_STORAGE_KEY, 'joueurs');
+    // Vues retirées de la barre d'un élève : l'identifiant reste lisible, la garde le replie.
+    localStorage.setItem(GL_TAB_STORAGE_KEY, 'stats');
     expect(readStoredGlTab()).toBe('stats');
+    localStorage.setItem(GL_TAB_STORAGE_KEY, 'onglet-fantome');
+    expect(readStoredGlTab()).toBe('world');
+    localStorage.clear();
+  });
+
+  test('stockage indisponible : lecture sous try/catch, repli', () => {
+    const original = Storage.prototype.getItem;
+    Storage.prototype.getItem = () => {
+      throw new Error('stockage bloqué');
+    };
+    try {
+      expect(readStoredGlTab()).toBe('world');
+    } finally {
+      Storage.prototype.getItem = original;
+    }
   });
 });

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { GLButton } from '../ui/GLButton.jsx';
+import { useGlOverlay } from '../../utils/glOverlayQueue.js';
 
 const DUREE_S = 30;
 
@@ -19,6 +20,9 @@ export function GLPeripetieOverlay({ peripetie, teamName = '', onPasser, busy = 
   useEffect(() => {
     if (peripetie && reste === 0) onPasser?.(peripetie);
   }, [reste, peripetie, onPasser]);
+  // File des surcouches (lot ecrans-8) : la péripétie est un état de la carte du moment — elle
+  // tient la place sans attendre, et ferme d'office une aide ou une annonce restée ouverte.
+  useGlOverlay('peripetie', !!peripetie);
   if (!peripetie) return null;
   return (
     <div

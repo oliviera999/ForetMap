@@ -1,10 +1,12 @@
-import { GL_NATURE_SUB_TABS } from '../constants/app-runtime.js';
+import { GL_NATURE_SUB_TABS, GL_NATURE_TAB } from '../constants/app-runtime.js';
 import { GLEcosystemsView } from './GLEcosystemsView.jsx';
 import { GLBiodiversityView } from './GLBiodiversityView.jsx';
 import { GLGlossaryView } from './GLGlossaryView.jsx';
+import { GLSousOnglets, panneauDeSousOnglet } from './GLSousOnglets.jsx';
 
 /**
- * Onglet « La nature » : regroupe écosystèmes, biodiversité et glossaire SVT.
+ * Onglet « La nature » : les biomes (écosystèmes), les espèces (biodiversité), les mots
+ * (glossaire scientifique).
  */
 export function GLNatureView({
   activeSubTab,
@@ -22,39 +24,22 @@ export function GLNatureView({
   learningProgress,
   journalImportEnabled = false,
   canManageContent = false,
+  /** Compte d'un élève, table de jeu allumée : sous-onglets sans emoji (lot ecrans-8). */
+  sansEmoji = false,
 }) {
   return (
     <div className="gl-nature-view fade-in">
-      <nav
-        className="gl-subtabs gl-nature-view__tabs"
+      <GLSousOnglets
+        groupe={GL_NATURE_TAB.id}
         data-gl-tour="subnav-nature"
-        role="tablist"
-        aria-label="La nature"
-      >
-        {GL_NATURE_SUB_TABS.map((subTab) => (
-          <button
-            key={subTab.id}
-            type="button"
-            role="tab"
-            id={`gl-nature-subtab-${subTab.id}`}
-            aria-selected={activeSubTab === subTab.id}
-            aria-controls={`gl-nature-panel-${subTab.id}`}
-            className={activeSubTab === subTab.id ? 'is-active' : ''}
-            onClick={() => onSubTabChange(subTab.id)}
-          >
-            <span className="foretmap-emoji-text-mixed" aria-hidden>
-              {subTab.icon}
-            </span>{' '}
-            {subTab.label}
-          </button>
-        ))}
-      </nav>
+        label={GL_NATURE_TAB.label}
+        subTabs={GL_NATURE_SUB_TABS}
+        activeSubTab={activeSubTab}
+        onSubTabChange={onSubTabChange}
+        sansEmoji={sansEmoji}
+      />
 
-      <div
-        role="tabpanel"
-        id={`gl-nature-panel-${activeSubTab}`}
-        aria-labelledby={`gl-nature-subtab-${activeSubTab}`}
-      >
+      <div {...panneauDeSousOnglet(GL_NATURE_TAB.id, activeSubTab)}>
         {activeSubTab === 'ecosystemes' ? (
           <GLEcosystemsView
             gameState={gameState}

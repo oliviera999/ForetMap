@@ -91,6 +91,8 @@ test.describe('GL carnet personnel (Mon journal)', () => {
 
     await loginGlPlayer(page, seeded, { tab: 'maps' });
 
+    // Lot ecrans-8 : « Mon journal » est un sous-onglet de « La caravane ».
+    await page.getByRole('tab', { name: 'La caravane' }).click();
     const tabBtn = page.getByRole('tab', { name: /Mon journal/i });
     await expect(tabBtn).toBeVisible();
     await tabBtn.click();

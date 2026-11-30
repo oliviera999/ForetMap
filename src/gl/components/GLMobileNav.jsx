@@ -1,4 +1,5 @@
 import { BottomSheet } from '../../shared/ui/BottomSheet.jsx';
+import { GLIconePeinte } from './GLIconePeinte.jsx';
 
 function GlNavTabButton({
   tab,
@@ -8,6 +9,11 @@ function GlNavTabButton({
   panelIdPrefix,
   className = 'gl-tab',
   showLabel = true,
+  /**
+   * Compte d'un élève, table de jeu allumée (lot ecrans-8) : l'icône peinte de l'onglet (28 px)
+   * quand la médiathèque l'a, sinon le libellé seul — jamais d'emoji. Le prof garde ses emoji.
+   */
+  peint = false,
 }) {
   const tabDomId = `${tabIdPrefix}-${tab.id}`;
   const panelId = `${panelIdPrefix}-${tab.id}`;
@@ -24,9 +30,13 @@ function GlNavTabButton({
       aria-label={showLabel ? undefined : tab.label}
       onClick={() => onTabChange(tab.id)}
     >
-      <span className="gl-tab-icon foretmap-emoji-text-mixed" aria-hidden>
-        {tab.icon || '📌'}
-      </span>
+      {peint ? (
+        <GLIconePeinte cle={tab.peinte} className="gl-tab-icone" />
+      ) : (
+        <span className="gl-tab-icon foretmap-emoji-text-mixed" aria-hidden>
+          {tab.icon || '📌'}
+        </span>
+      )}
       {showLabel ? <span className="gl-tab-label">{tab.label}</span> : null}
     </button>
   );
@@ -44,6 +54,7 @@ export function GLMobileNavDrawer({
   onTabChange,
   tabIdPrefix,
   panelIdPrefix,
+  peint = false,
 }) {
   function handleSelect(tabId) {
     onTabChange(tabId);
@@ -70,6 +81,7 @@ export function GLMobileNavDrawer({
             tabIdPrefix={tabIdPrefix}
             panelIdPrefix={panelIdPrefix}
             className="gl-nav-drawer-tab"
+            peint={peint}
           />
         ))}
       </div>
@@ -89,8 +101,15 @@ export function GLBottomNav({
   onOpenDrawer,
   tabIdPrefix,
   panelIdPrefix,
+  peint = false,
+  /**
+   * « Plus » est en surbrillance quand l'onglet affiché est l'un de ceux du tiroir. `null` : tout
+   * onglet qui n'est pas épinglé (comportement d'avant).
+   */
+  moreActive = null,
 }) {
-  const showMoreActive = primaryTabs.every((tab) => tab.id !== activeTab);
+  const showMoreActive =
+    moreActive == null ? primaryTabs.every((tab) => tab.id !== activeTab) : !!moreActive;
   return (
     <nav className="gl-bottom-nav" role="tablist" aria-label="Navigation principale">
       {primaryTabs.map((tab) => (
@@ -103,6 +122,7 @@ export function GLBottomNav({
           panelIdPrefix={panelIdPrefix}
           className="gl-bottom-nav-item"
           showLabel
+          peint={peint}
         />
       ))}
       <button

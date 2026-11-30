@@ -22,13 +22,13 @@
 .gl-table {
   /* Bois : l'image en `cover`, centrée, sans répétition (sa vignette sombre n'est pas
      raccordable) ; repli : un dégradé radial brun. */
+  --gl-table-bois-uni: #2b1d13;
   --gl-table-bois-repli: radial-gradient(
     120% 90% at 50% 40%,
     #4a3424 0%,
-    #2b1d13 70%,
+    var(--gl-table-bois-uni) 70%,
     #1d130c 100%
   );
-  --gl-table-bois-uni: #2b1d13;
   --gl-table-bois:
     var(--gl-table-bois-img, none) center / cover no-repeat, var(--gl-table-bois-repli);
   /* Parchemin : un grain de bruit SVG très léger (opacité 0,05). */
@@ -465,6 +465,190 @@
     background: var(--gl-table-bois-uni);
   }
   .gl-table .gl-tenir-ecran__plateau .gl-board {
+    background: var(--gl-table-bois-uni);
+  }
+}
+
+/*
+ * ══ La table de jeu II (lot ecrans-8) ══
+ *
+ * ── Cinq onglets (étape 1) ──
+ * L'icône peinte d'un onglet (28 px, posée par `GLNavTabButton`) quand la médiathèque l'a ; sans
+ * image, le libellé seul, sans emoji — en bas de l'écran d'un téléphone, il prend la taille des
+ * petits textes de la table. « Comprendre le jeu » (le bouton du dock) : une plaque de laiton.
+ */
+.gl-table .gl-tab .gl-tab-icone,
+.gl-table .gl-nav-drawer-tab .gl-tab-icone,
+.gl-table .gl-bottom-nav-item .gl-tab-icone {
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+.gl-table .gl-bottom-nav-item .gl-tab-label {
+  font-size: var(--gl-table-petit);
+}
+.gl-table .gl-help-btn--comprendre {
+  border: 1px solid var(--gl-laiton-bord);
+  background: var(--gl-laiton);
+  color: var(--gl-grave);
+  font-family: var(--gl-font-body);
+  font-size: var(--gl-table-petit);
+  text-shadow: var(--gl-grave-ombre);
+}
+
+/*
+ * ── La projection, la vitrine et la connexion (étape 4) ──
+ * Projection (`GLProjectionView`, `.gl-table` sans peuple) : le bois sous tout l'écran, le bandeau
+ * en plaque de laiton, le plateau dans un cadre de laiton fin (aucune image de cadre prévue), la
+ * colonne en cartes de parchemin, les équipes en fanions à leur couleur — la mascotte en
+ * médaillon, le nom et la case sur du parchemin. Jamais une bourse. Corps de 22 px au moins.
+ * Aucun texte sur le bois.
+ */
+.gl-projection.gl-table {
+  --gl-table-corps: 22px;
+  --gl-table-petit: 17px;
+  --gl-surface: var(--gl-parchemin);
+  --gl-surface-muted: var(--gl-parchemin);
+  --gl-color-text: var(--gl-encre);
+  --gl-color-text-muted: var(--gl-encre-douce);
+  --gl-border: var(--gl-filet);
+  background: var(--gl-table-bois);
+  color: var(--gl-encre);
+  font-size: clamp(22px, 1.4vw, 32px);
+}
+.gl-projection.gl-table .gl-projection__banner {
+  align-items: center;
+  padding: 0.25em 0.7em;
+  border: 1px solid var(--gl-laiton-bord);
+  border-bottom-width: 3px;
+  border-radius: 10px;
+  background: var(--gl-laiton);
+  color: var(--gl-grave);
+  text-shadow: var(--gl-grave-ombre);
+  box-shadow: inset 0 1px 0 var(--gl-reflet);
+}
+.gl-projection.gl-table .gl-projection__banner h1 {
+  font-family: var(--gl-font-body, var(--font-sans));
+  font-weight: var(--fw-bold);
+}
+.gl-projection.gl-table .gl-projection__board {
+  border: 3px solid var(--gl-laiton-bord);
+  box-shadow:
+    inset 0 0 0 1px var(--gl-reflet),
+    var(--gl-ombre-carte);
+}
+.gl-projection.gl-table .gl-projection__cote > :not(.gl-projection__teams),
+.gl-projection.gl-table .gl-projection__faits,
+.gl-projection.gl-table .gl-projection__olu,
+.gl-projection.gl-table .gl-projection__question,
+.gl-projection.gl-table .gl-projection__carte {
+  padding: 0.35em 0.6em;
+  border: 1px solid var(--gl-filet);
+  border-radius: 10px;
+  background: var(--gl-parchemin-grain), var(--gl-parchemin);
+  color: var(--gl-encre);
+}
+/* Le fanion : une flamme à la couleur de l'équipe, sa mascotte en médaillon. */
+.gl-projection.gl-table .gl-projection__team--fanion {
+  gap: 0.4em;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--gl-filet);
+  border-radius: 6px 10px 10px 6px;
+  background: var(--gl-parchemin-grain), var(--gl-parchemin);
+  color: var(--gl-encre);
+}
+.gl-projection.gl-table .gl-projection__team--fanion.is-active {
+  outline: 0.14em solid var(--gl-laiton-bord);
+  outline-offset: -0.14em;
+}
+.gl-projection.gl-table .gl-projection__fanion {
+  display: grid;
+  flex: none;
+  align-self: stretch;
+  place-items: center;
+  padding: 0.2em 1.1em 0.2em 0.35em;
+  background: var(--gl-team-color, var(--gl-laiton-bord));
+  clip-path: polygon(0 0, 100% 0, 78% 50%, 100% 100%, 0 100%);
+}
+.gl-projection.gl-table .gl-projection__medaillon {
+  display: grid;
+  place-items: center;
+  width: 2.3em;
+  height: 2.3em;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--gl-parchemin);
+  box-shadow: 0 0 0 2px var(--gl-laiton-bord);
+}
+.gl-projection.gl-table .gl-projection__team-texte {
+  padding: 0.15em 0.5em 0.15em 0;
+}
+.gl-projection.gl-table .gl-icone-voile {
+  width: 1.1em;
+  height: 1.1em;
+  margin-inline-end: 0.25em;
+  vertical-align: -0.18em;
+}
+
+/*
+ * Connexion (`GLAuthView`) et vitrine des parents (`GLParentsDemoView`) : le bois (image
+ * `GL_table_bois` en `cover`, sinon son repli) sous l'image d'accueil, le formulaire et le contenu
+ * sur des cartes de parchemin. Avant le miroir, le vrai monde : **pas de matière de peuple ici**.
+ */
+.gl-auth.gl-table {
+  align-self: stretch;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  align-content: start;
+  background: var(--gl-table-bois);
+}
+.gl-auth.gl-table > * {
+  width: min(100%, 960px);
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+.gl-auth.gl-table .gl-auth-card,
+.gl-parents-demo.gl-table > * {
+  --gl-surface: var(--gl-parchemin);
+  --gl-surface-muted: var(--gl-parchemin);
+  --gl-color-text: var(--gl-encre);
+  --gl-color-text-muted: var(--gl-encre-douce);
+  border: 1px solid var(--gl-filet);
+  border-radius: 14px;
+  background: var(--gl-parchemin-grain), var(--gl-parchemin);
+  color: var(--gl-encre);
+  box-shadow: var(--gl-ombre-carte);
+}
+.gl-auth.gl-table .gl-auth-card {
+  max-width: 680px;
+}
+/* « Vos données » et la version : jamais sur le bois, une étiquette de parchemin. */
+.gl-auth.gl-table :is(.gl-auth-privacy, .gl-auth-version) {
+  width: fit-content;
+  padding: 4px 14px;
+  border-radius: var(--gl-radius-pill);
+  background: var(--gl-parchemin);
+  color: var(--gl-encre);
+}
+.gl-parents-demo.gl-table {
+  display: grid;
+  gap: var(--gl-space-3);
+  padding: var(--gl-space-3);
+  border: 0;
+  background: var(--gl-table-bois);
+}
+.gl-parents-demo.gl-table > * {
+  margin: 0;
+  padding: var(--gl-space-3);
+}
+@media (max-width: 640px) {
+  .gl-projection.gl-table,
+  .gl-auth.gl-table,
+  .gl-parents-demo.gl-table {
     background: var(--gl-table-bois-uni);
   }
 }

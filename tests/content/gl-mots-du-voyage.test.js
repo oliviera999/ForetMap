@@ -107,6 +107,14 @@ const REGISTRE_ELEVE = [
   'src/gl/components/GLTopBar.jsx',
   'src/gl/components/GLVitalityDisplay.jsx',
   'src/gl/components/GLHelpDock.jsx',
+  // La table de jeu II (lot ecrans-8) : cinq onglets, « Comprendre le jeu », surcouches.
+  'src/gl/components/GLCarnetView.jsx',
+  'src/gl/components/GLCaravaneView.jsx',
+  'src/gl/components/GLComprendrePanel.jsx',
+  'src/gl/components/GLSousOnglets.jsx',
+  'src/gl/components/GLMobileNav.jsx',
+  'src/gl/components/GLNatureView.jsx',
+  'src/gl/utils/glAppShellHelpers.js',
 ];
 
 /** Aide par onglet : entrées lues par le prof ou avant le miroir, hors contrôle. */
@@ -169,7 +177,17 @@ const CLES_MUETTES = new Set([
  */
 const LISTE_BLANCHE = [
   // — Prof : écrans ou branches que seul le prof voit ————————————————————————
-  ['src/gl/constants/app-runtime.js', 'Console MJ', 'onglet du prof (GL_ADMIN_EXTRA_TABS)'],
+  ['src/gl/constants/app-runtime.js', 'Console MJ', 'onglet du prof (GL_MJ_TAB)'],
+  [
+    'src/gl/constants/app-runtime.js',
+    'Statistiques',
+    'onglet que le prof garde seul (GL_STAFF_VIEW_TABS) : statistiques de la classe',
+  ],
+  [
+    'src/gl/components/GLCaravaneView.jsx',
+    'Le marché d',
+    'message du prof hors aperçu (« réservé aux joueurs »), repris de l’ancienne vue',
+  ],
   ['src/gl/constants/glDiscoveryTour.js', 'Console du MJ', 'parcours `mj`, réservé au prof'],
   [
     'src/gl/constants/glDiscoveryTour.js',
@@ -597,14 +615,33 @@ test('catalogues « Tenir à deux » : champs visibles dans les mots du voyage',
 test('les onglets d’un élève portent les noms du voyage', async () => {
   const runtime = await import(path.join(ROOT, 'src', 'gl', 'constants', 'app-runtime.js'));
   const libelles = runtime.GL_PLAYER_TABS.map((t) => t.label);
-  for (const attendu of ['Le chemin', 'La nature', 'L’aventure', 'Le monde G&L', 'La caravane']) {
-    assert.ok(
-      libelles.some((l) => l.replace("'", '’') === attendu),
-      `onglet « ${attendu} » absent (${libelles.join(', ')})`,
-    );
-  }
+  // Lot ecrans-8 : cinq onglets, dans l'ordre du parcours.
+  assert.deepEqual(libelles, ['Mon sac', 'Le chemin', 'Le carnet', 'La nature', 'La caravane']);
   assert.equal(runtime.GL_SEUIL_TAB.id, 'seuil');
   assert.equal(runtime.GL_SEUIL_TAB.label, 'Mon sac');
-  assert.equal(runtime.GL_PLAYER_TABS[0].label, 'Mon sac');
-  assert.equal(runtime.GL_ADVENTURE_TAB.icon, '📜');
+  assert.equal(runtime.GL_COMPRENDRE_LABEL, 'Comprendre le jeu');
+  const sousOnglets = [
+    ...runtime.GL_CARNET_SUB_TABS,
+    ...runtime.GL_NATURE_SUB_TABS,
+    ...runtime.GL_CARAVANE_SUB_TABS,
+    ...runtime.GL_COMPRENDRE_SUB_TABS,
+  ].map((t) => t.label);
+  assert.deepEqual(sousOnglets, [
+    'Pages de la caravane',
+    'Mes pages',
+    'Le récit',
+    'Les biomes',
+    'Les espèces',
+    'Les mots',
+    'Le Marché',
+    'Mon journal',
+    'Forum',
+    'Le monde',
+    'Les règles',
+    'Le lexique du voyage',
+  ]);
+  // Aucun libellé de la barre ne nomme le voile : pas de pictogramme à poser à côté.
+  for (const libelle of [...libelles, ...sousOnglets, runtime.GL_COMPRENDRE_LABEL]) {
+    assert.ok(!/voile/i.test(libelle), `« ${libelle} » nomme le voile`);
+  }
 });

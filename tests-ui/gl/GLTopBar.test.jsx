@@ -1,6 +1,8 @@
 import { describe, test, expect, vi } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import { GLTopBar } from '../../src/gl/components/GLTopBar.jsx';
+import { GL_MODULE_DEFAULTS } from '../../src/gl/constants/modules.js';
+import { filterGlTabs } from '../../src/gl/utils/glAppShellHelpers.js';
 
 describe('GLTopBar', () => {
   test('affiche une icone et un libelle pour chaque onglet', () => {
@@ -137,6 +139,88 @@ describe('GLTopBar', () => {
       );
       expect(screen.getByRole('banner')).not.toHaveClass('gl-topbar--table');
       expect(screen.getByLabelText('Version 1.57.23')).toBeInTheDocument();
+    });
+  });
+
+  describe('cinq onglets (lot ecrans-8)', () => {
+    const allModules = Object.fromEntries(Object.keys(GL_MODULE_DEFAULTS).map((k) => [k, true]));
+    const options = { modules: allModules, vitalityEnabled: true, chasse: true };
+    const barre = (props = {}) => (
+      <GLTopBar
+        tabs={filterGlTabs({ ...options, showStaffAdminUi: false })}
+        activeTab="seuil"
+        onTabChange={() => {}}
+        auth={{ displayName: 'joueur-a', userType: 'gl_player' }}
+        onLogout={() => {}}
+        table
+        {...props}
+      />
+    );
+
+    test('élève : cinq onglets dans l’ordre du parcours, sans emoji', () => {
+      render(barre());
+      const onglets = within(
+        screen.getByRole('tablist', { name: 'Navigation Gnomes et Licornes' }),
+      ).getAllByRole('tab');
+      expect(onglets.map((o) => o.textContent)).toEqual([
+        'Mon sac',
+        'Le chemin',
+        'Le carnet',
+        'La nature',
+        'La caravane',
+      ]);
+      // Sans image dans la médiathèque : le libellé seul — ni emoji, ni icône de repli.
+      for (const onglet of onglets) {
+        expect(onglet.textContent).not.toMatch(/\p{Extended_Pictographic}/u);
+        expect(onglet.querySelector('.gl-tab-icon')).toBeNull();
+        expect(onglet.querySelector('img')).toBeNull();
+      }
+      for (const retire of [
+        /aventure/i,
+        'Le monde G&L',
+        'Les joueurs',
+        'Journal',
+        'Statistiques',
+        'Tutoriels',
+      ]) {
+        expect(screen.queryByRole('tab', { name: retire })).not.toBeInTheDocument();
+      }
+    });
+
+    test('table éteinte : l’élève retrouve les emoji d’avant, sur les mêmes cinq onglets', () => {
+      render(barre({ table: false }));
+      expect(screen.getAllByRole('tab')).toHaveLength(5);
+      expect(screen.getByText('🗺️')).toHaveClass('gl-tab-icon');
+    });
+
+    test('prof : Console MJ d’abord, ses emoji, et toutes ses vues', () => {
+      render(
+        barre({
+          tabs: filterGlTabs({ ...options, showStaffAdminUi: true }),
+          activeTab: 'mj',
+          auth: { displayName: 'MJ Test', userType: 'gl_admin' },
+          table: false,
+        }),
+      );
+      const onglets = screen.getAllByRole('tab');
+      expect(onglets.map((o) => o.querySelector('.gl-tab-label').textContent)).toEqual([
+        'Console MJ',
+        'Mon sac',
+        'Le chemin',
+        'Le carnet',
+        'La nature',
+        'La caravane',
+        'Journal',
+        'Statistiques',
+        'Tutoriels',
+        'Sortilèges',
+        'Contenus',
+        'Gestion utilisateurs',
+        'Gestion mascottes',
+        'Réglages plateforme',
+      ]);
+      expect(screen.getByText('🎲')).toHaveClass('gl-tab-icon');
+      expect(screen.getByText('🗺️')).toHaveClass('gl-tab-icon');
     });
   });
 });

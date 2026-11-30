@@ -5,6 +5,7 @@ import { apiGL } from '../services/apiGL.js';
 import { setGlSocketIoAllowWebsocket } from '../realtime/glSocketClient.js';
 import { GLBrandHub } from './GLBrandHub.jsx';
 import { GLIntroOverlay, hasSeenGlIntro } from './GLIntroOverlay.jsx';
+import { tableDeJeuActive, useGlTableDeJeu } from '../utils/glTableDeJeu.js';
 import { isModuleEnabled } from '../constants/modules.js';
 import {
   GL_AUTH_BACK_COVER,
@@ -230,9 +231,15 @@ export function GLAuthView({
   }
 
   const onKeyDown = (e) => e.key === 'Enter' && login(e);
+  // Table de jeu (lot ecrans-8) : fond bois sous l'image d'accueil, formulaire sur une carte de
+  // parchemin. Avant le miroir, le vrai monde : jamais de matière de peuple ici.
+  const table = useGlTableDeJeu(tableDeJeuActive(modules || config?.modules));
 
   return (
-    <main className="gl-auth auth-wrap">
+    <main
+      className={`gl-auth auth-wrap${table.active ? ` ${table.className}` : ''}`}
+      style={table.style}
+    >
       <GLIntroOverlay
         open={shouldShowIntro}
         onComplete={() => {

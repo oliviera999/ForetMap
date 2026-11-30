@@ -2,7 +2,8 @@
 
 > Direction artistique « un jeu de plateau qui s'anime » (décisions 34, 38 et 40 de l'addendum 4,
 > 24/11/2026). Posée par le lot `ecrans-7` du chantier G&L « décisions » ; le lot `ecrans-8` y
-> ajoutera les surcouches (« Mon sac », projection, vitrine, connexion).
+> ajoute la navigation en cinq onglets (§ 8), « Mon sac » en deux états (§ 9), les surcouches
+> (§ 10), puis la projection, la vitrine et la connexion (§ 11).
 
 Partout où un élève regarde, l'écran devient une table de jeu : le plateau peint est posé sur du
 bois, les textes sont sur du parchemin ou des plaques de laiton, les gemmes sont des jetons de
@@ -21,7 +22,8 @@ règle du jeu ne change.**
 | Racines qui portent `.gl-table`                            | `GLTenirEcranEquipe` (tablette d'équipe et écran d'équipe du compte d'un élève, avec `data-peuple`) ; la racine `.gl-app` du compte d'un élève (`AppGL`, jamais pour le staff ni pour un invité) |
 
 Rien ne vit dans `src/shared/styles/*` ni dans `src/index.css` (budget de l'écran de connexion
-de ForêtMap). La feuille pèse 9,1 Ko minifiée (2,4 Ko compressée).
+de ForêtMap). La feuille pèse 13,1 Ko minifiée (3,1 Ko compressée) après le lot ecrans-8 ;
+l'habillage de « Mon sac » vit dans `src/gl/styles/gl-seuil.css`, chargée avec sa vue.
 
 ## 2. L'interrupteur « Table de jeu »
 
@@ -144,3 +146,169 @@ requête d'image). Une icône (le voile) passe par `GLIconePeinte` : l'image, ou
 | `tests-ui/gl/gl-table-typographie.test.jsx`  | contrôle **statique** de la feuille (jsdom ne calcule aucune mise en page) : aucune taille sous 15 px, planchers, boutons de 48 px, Cinzel aux seuls titres de monde |
 | `tests-ui/gl/GLTopBar.test.jsx`              | barre d'un élève : médaillon, nom, bourse, compte au clavier ; version au staff seul                                                                                 |
 | `tests-ui/gl/GLTenirEcranEquipe.test.jsx`    | `data-peuple` gnome, licorne, neutre                                                                                                                                 |
+
+## 8. Cinq onglets, dans l'ordre du parcours (lot ecrans-8)
+
+Un élève n'a plus que cinq onglets, et « Comprendre le jeu » dans le dock. `tab` vaut toujours
+l'identifiant d'un sous-onglet ; un regroupement se replie sur son premier sous-onglet visible.
+
+| #   | Onglet (identifiant)         | Sous-onglets (identifiant)                                                                                                                 |
+| --- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | **Mon sac** (`seuil`)        | —                                                                                                                                          |
+| 2   | **Le chemin** (`maps`)       | — (l'écran d'équipe pendant le tour, le plateau le reste du temps)                                                                         |
+| 3   | **Le carnet** (`carnet`)     | **Pages de la caravane** (`pages-caravane`, le carnet de la chasse) · **Mes pages** (`selene-carnet`) · **Le récit** (`history`)           |
+| 4   | **La nature** (`nature`)     | **Les biomes** (`ecosystemes`) · **Les espèces** (`biodiversite`) · **Les mots** (`glossary`)                                              |
+| 5   | **La caravane** (`caravane`) | **Le Marché** (`market`) · **Mon journal** (`my-journal`) · **Forum** (`forum`, seulement si le module est allumé et qu'il y a un message) |
+
+- **« Comprendre le jeu »** : le bouton du dock, à la place du « ? » (`GLHelpDock`, classe
+  `.gl-help-btn` gardée : c'est l'ancre de la dernière bulle des visites d'Olu). Il ouvre
+  `GLComprendrePanel` : l'aide de l'écran affiché quand elle existe, puis « Le monde », « Les
+  règles », « Le lexique du voyage », « Revoir l'intro », « Refaire la visite d'Olu ». Les trois
+  pages (`world`, `rules`, `lore-glossary`) s'affichent dans `GLComprendrePages`, hors de la
+  barre. Une entrée fermée est absente (module éteint, pas d'intro, écran sans visite, tour
+  ouvert sur l'écran d'équipe).
+- **Icônes** : `GL_icone_sac`, `GL_icone_chemin`, `GL_icone_carnet`, `GL_icone_nature`,
+  `GL_icone_caravane`, `GL_icone_comprendre` (28 px), montrées à un élève table allumée ; sans
+  image, le libellé seul, sans emoji. Le prof, une session invitée et la table éteinte gardent
+  les emoji.
+- **Téléphone** (640 px et moins) : Mon sac, Le chemin, Le carnet en bas ; « Plus » pour La nature
+  et La caravane.
+- **Prof** : Console MJ, les cinq onglets, puis les vues qu'il garde seul — Journal,
+  Statistiques, Tutoriels, Sortilèges —, puis Contenus, Gestion utilisateurs, Gestion mascottes,
+  Réglages plateforme. Il ne perd aucune vue.
+- **Sessions invitées** (Mode Découverte, vitrine des parents) : leur barre ne change pas ;
+  l'entrée « Le monde G&L » (`monde-gl`) montre les pages de « Comprendre le jeu ».
+- **Vues** : `GLCarnetView`, `GLCaravaneView`, `GLComprendrePanel` (panneau et pages) ont
+  remplacé `GLAdventureView`, `GLJoueursView` et `GLMondeView` ; barre de sous-onglets commune
+  `GLSousOnglets`.
+
+### Table de correspondance des anciens identifiants
+
+`resolveGlTabDestination` (`src/gl/utils/glAppShellHelpers.js`) dit où mène un identifiant, pour
+la session en cours ; la garde d'`AppGL` l'applique à l'onglet mémorisé (`localStorage`, clé
+`gl_active_tab`, lue et écrite sous `try/catch`), aux liens profonds et aux liens de piste
+(`importTargetNav`). Aucun identifiant ne mène à un écran vide ; un identifiant inconnu mène à
+l'accueil de la session.
+
+| Ancien identifiant                                                                                     | Élève                                                | Prof                        |
+| ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- | --------------------------- |
+| `adventure`                                                                                            | Le carnet (premier sous-onglet visible)              | idem                        |
+| `joueurs`                                                                                              | La caravane (premier sous-onglet visible)            | idem                        |
+| `monde-gl`, `world`                                                                                    | Comprendre le jeu › Le monde                         | idem                        |
+| `rules`, `lore-glossary`                                                                               | Comprendre le jeu › Les règles, Le lexique du voyage | idem                        |
+| `tutorials`                                                                                            | Comprendre le jeu › Les règles                       | son onglet « Tutoriels »    |
+| `spells`                                                                                               | Mon sac (les sortilèges du chapitre y sont)          | son onglet « Sortilèges »   |
+| `stats`                                                                                                | Mon sac, et « Ma bourse et mes progrès » s'ouvre     | son onglet « Statistiques » |
+| `journal`                                                                                              | Mon sac (« Ce qui change » s'en nourrit)             | son onglet « Journal »      |
+| `biotope`, `biocenose`                                                                                 | La nature › Les biomes, Les espèces                  | idem                        |
+| `history`, `selene-carnet`, `ecosystemes`, `biodiversite`, `glossary`, `market`, `forum`, `my-journal` | inchangés                                            | inchangés                   |
+
+Les parcours d'Olu par onglet (`glDiscoveryTour.js`) suivent : les bulles de regroupement de
+« L'aventure », « Le monde G&L » et « Les joueurs », devenues fausses, sont retirées ; « Le
+carnet » et « La caravane » n'en ont pas encore.
+
+## 9. « Mon sac », deux états, un seul écran (lot ecrans-8)
+
+`GLSeuilView` (les identifiants `seuil`, `gl-seuil*` ne se renomment pas). `AppGL` lui donne le
+tour de la partie de l'élève (`tour = { ouvert, question, gameId }`, lu dans
+`gameState.tenir.round.phase` — présente et différente de `clos`, partie en cours, quelle que
+soit la surface) et sa bourse (celle de la barre). Sans partie « Tenir à deux », c'est la veillée.
+
+|                 | Pendant le tour (`data-etat="ferme"`)                                                                                             | À la veillée (`data-etat="ouvert"`)                 |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Le sac          | fermé, posé sur la table de bois, dans la matière du peuple (`data-peuple`)                                                       | ouvert, son contenu étalé sur une toile près du feu |
+| Ce qu'il montre | le sort du grimoire du voyageur qui se lance d'ici, la bourse, « Rejoindre le chemin » ; **pendant une question, la Loupe seule** | tout, « Ce soir, tu peux… » en tête                 |
+| Règle           | un geste fermé est absent, pas grisé                                                                                              | jamais de bloc vide ni de phrase de manque          |
+
+- **Ordre du sac ouvert** : « Ce soir, tu peux… » ; Mon expédition (avec « Ce qui change » au
+  camp) ; le carnet de la caravane (les pages à lire et à tenir : la vue du carnet de la chasse,
+  montée telle quelle) ; les sortilèges du chapitre puis le grimoire du voyageur ; la Lettre ; le
+  Mentorat ; les marges du copiste ; les défis de la Trame puis le défi de case ; « Moi, en
+  voyage » ; les traversées et les badges ; la garde-robe ; le but de l'année.
+- **Question en cours** : un appareil de l'équipe tient la main pour répondre, fouiller ou tenir
+  une page (`tenir.equipe.main`, servi aux membres), ou une question de page est restée ouverte
+  sur l'appareil. Le rôle du jour n'est pas montré : aucune donnée servie ne le dit.
+- **Habillage** (`src/gl/styles/gl-seuil.css`, sous `.gl-table`) : sac fermé sur le bois — chêne
+  pour un Gnome, argent et liseré bleu nuit pour une Licorne —, titre sur une plaque de laiton ;
+  veillée sur une toile de lin (le parchemin mêlé de 22 % de cuir, à peu près `#d1c2ae`) sous une
+  lueur chaude (`#ffb45c` à 40 %, en haut) — **celle du feu, jamais la nuit du monde** ; blocs en
+  cartes de parchemin, boutons d'action en plaques de laiton, bourse en jeton de verre, titres
+  en Caudex gras. Deux états seulement. L'interrupteur coupe l'habillage, pas le nom ni les deux
+  états de contenu.
+- **Les marges du copiste** gardent leur écriture au crayon : gris graphite `#4a4a4a` sur papier
+  clair, italique à empattement, minuscules telles quelles, papier réglé et marge de gauche
+  tirée ; ni laiton ni Cinzel. Elles reçoivent l'état du tour (`tourOuvert`) : à la veillée
+  seulement.
+
+## 10. Surcouches : une à la fois (lot ecrans-8)
+
+`src/gl/utils/glOverlayQueue.js` (`glOverlayQueue`, `useGlOverlay`).
+
+1. **Une seule surcouche à la fois**, dans un ordre fixe : intro → visite d'Olu → péripétie →
+   question → retour → gain ou badge → notification. La suivante attend que la précédente se
+   ferme ; entre plusieurs qui attendent, l'ordre décide. **Le jeu passe toujours** : la
+   péripétie, la question et son retour (états de la carte du moment) prennent la place tout de
+   suite et ferment d'office une aide restée ouverte (intro revue, visite d'Olu — elle n'est pas
+   comptée comme vue) ; une annonce (gain, badge) cède et paraît ensuite. C'est la sortie de la
+   file : une surcouche qui ne se ferme pas ne bloque jamais une question.
+2. **Pendant un tour ouvert, sur un écran d'équipe** : ni visite guidée (aucune ne démarre, et
+   « Refaire la visite d'Olu » est absent), ni fenêtre du plateau (lot ecrans-4), ni toast de
+   gain — les gains s'additionnent et paraissent à « Tour terminé ». Seul le moment d'affichage
+   d'un gain change, jamais son calcul.
+3. **Une piste s'ouvre sur place**, en lecture seule ; « Revenir au jeu » rend le même écran
+   (lot ecrans-4).
+4. **Pendant une question, rien n'est consultable** (lot ecrans-2) ; le bouton « Comprendre le
+   jeu » s'efface aussi, et « Mon sac » se réduit à la Loupe.
+5. **Un geste fermé est absent, pas grisé**, y compris un sous-onglet vide : forum sans aucun
+   message (pour un élève ; le prof le garde, il y écrit le premier), « Mon journal » tant que
+   son module est éteint ; les tutoriels ne sont plus un sous-onglet d'élève.
+
+Branchés sur la file : `GLIntroOverlay` (intro), `GLTourContext` (visite), `GLPeripetieOverlay`
+(péripétie), `GLTenirEcranEquipe` (question, retour — deux lignes : ils tiennent la place, ils
+s'affichent toujours), `GLVoyageurGainToast` et `GLRewardsPanel` (gain ou badge). Les bandeaux
+du haut de l'application (narration, tour, sort refusé) et les fenêtres qu'un élève ouvre
+lui-même (profil, bourse, « Comprendre le jeu », notifications) ne sont pas des surcouches
+automatiques : ils ne passent pas par la file.
+
+## 11. Projection, vitrine des parents, connexion (lot ecrans-8)
+
+- **Projection** (`GLProjectionView`, qui reçoit `modules` pour l'interrupteur) : racine
+  `.gl-table`, **sans** `data-peuple` (la projection est à toute la caravane). Le bois sous tout
+  l'écran ; le bandeau en plaque de laiton ; le plateau dans un cadre de laiton fin (aucune image
+  de cadre prévue) ; la colonne, les faits du tour, l'erreur du jour d'Olu et la question en
+  cartes de parchemin ; les équipes en **fanions** à leur couleur (`--gl-team-color`), la mascotte
+  en médaillon, le nom et la case sur du parchemin. **Jamais une bourse.** Corps de 22 px au
+  moins. Le pictogramme `GL_icone_voile` se pose à côté des trois mentions qui nomment le voile :
+  « Le voile avance » (phase), « · le voile est à la case _n_ » (bandeau), « sous le voile »
+  (mention d'équipe) ; sans image, le texte seul. Adresse : « vous ».
+- **Connexion** (`GLAuthView`) et **vitrine des parents** (`GLParentsDemoView`) : fond bois
+  (`GL_table_bois` en `cover`, sinon son repli ; couleur unie sous 640 px) sous l'image d'accueil,
+  formulaire et contenu sur des cartes de parchemin. Avant le miroir, le vrai monde : **pas de
+  matière de peuple ici**. Le formulaire reste utilisable au clavier, contraste AA.
+- Interrupteur coupé : le rendu d'avant, sur les trois écrans.
+
+### Clés d'image du lot ecrans-8
+
+Aucune n'est versionnée : tout marche en replis (`docs/captures/gl-decisions/ecrans-8/`).
+
+| Clé (forme `GL_`)                                                                            | Emploi                                                            | Repli                                                             |
+| -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `GL_icone_sac`, `GL_icone_chemin`, `GL_icone_carnet`, `GL_icone_nature`, `GL_icone_caravane` | onglets d'un élève, 28 px                                         | le libellé seul, sans emoji                                       |
+| `GL_icone_comprendre`                                                                        | bouton « Comprendre le jeu » du dock, 28 px                       | le libellé seul, sans emoji                                       |
+| `GL_sac_gnome_ferme`, `GL_sac_licorne_ferme`                                                 | le sac fermé d'un élève, pendant le tour (facultatives)           | le bloc dans la matière du peuple (chêne ; argent et liseré bleu) |
+| `GL_sac_gnome_ouvert`, `GL_sac_licorne_ouvert`                                               | le sac ouvert, à la veillée (facultatives)                        | rien                                                              |
+| `GL_veillee_toile`                                                                           | matière de fond de la veillée (variable `--gl-veillee-toile-img`) | toile de lin unie et lueur chaude, en CSS                         |
+| `GL_gemme_verre`, `GL_table_bois`, `GL_icone_voile`                                          | déjà décrites au § 4 : bourse du sac, bois, pictogramme du voile  | § 4                                                               |
+
+`GL_icone_seuil` n'est plus employée (elle ne l'a jamais été par le code de la table).
+
+### Tests du lot ecrans-8
+
+| Test                                                                                              | Ce qu'il garde                                                                                         |
+| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `tests-ui/gl/glAppShellHelpers.test.js`, `tests-ui/gl/gl-table-navigation.test.jsx`               | cinq onglets, ordre, table de correspondance, téléphone, garde-fous des libellés                       |
+| `tests-ui/gl/GLTopBar.test.jsx`, `GLCarnetView`, `GLCaravaneView`, `GLComprendrePanel`            | barre sans emoji pour un élève, emoji du prof, sous-onglets, les cinq entrées de « Comprendre le jeu » |
+| `tests-ui/gl/GLSeuilView.test.jsx`, `tests-ui/gl/gl-table-sac.test.jsx`                           | les deux états du sac, la Loupe seule, jamais de bloc vide, contraste de la veillée, crayon du copiste |
+| `tests-ui/gl/glOverlayQueue.test.jsx`, `tests-ui/gl/gl-table-sous-onglets-vides.test.jsx`         | une surcouche à la fois, le jeu passe, gains retenus pendant le tour, sous-onglets vides absents       |
+| `tests-ui/gl/gl-table-projection.test.jsx`                                                        | fanions, jamais de bourse, pas de `data-peuple` en projection, à la connexion ni dans la vitrine       |
+| `e2e/gl-cinq-onglets.spec.js`, `e2e/gl-mon-sac.spec.js`, `e2e/gl-table-connexion-vitrine.spec.js` | la navigation réelle, le sac fermé qui tient sans défiler, les captures en replis                      |
