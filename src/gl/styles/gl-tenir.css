@@ -2623,3 +2623,40 @@
     transition: none;
   }
 }
+
+/*
+ * 4. Le voile pâlit la peinture : la couche pâlie de l'image du plateau, révélée par le masque
+ *    du chemin recouvert. Quand le voile avance, la perte de couleur glisse en 1,6 s.
+ *    Au bord, des fils dorés effilochés (la Trame qui se défait) : jamais une forme, jamais
+ *    une teinte sombre.
+ */
+.gl-voile-masque-chemin {
+  stroke-dashoffset: var(--gl-voile-reste, 100);
+  transition: stroke-dashoffset 1.6s ease-in-out;
+}
+.gl-voile-page-palie {
+  transition: opacity 1.6s ease-in-out;
+}
+.gl-voile-fils {
+  transform: translate(calc(var(--gl-voile-x, 0) * 1px), calc(var(--gl-voile-y, 0) * 1px));
+  transition: transform 1.6s ease-in-out;
+}
+.gl-voile-fil {
+  fill: none;
+  stroke: #c9a227;
+  stroke-width: 0.35;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+.gl-voile-layer--direct .gl-voile-masque-chemin,
+.gl-voile-layer--direct .gl-voile-page-palie,
+.gl-voile-layer--direct .gl-voile-fils {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-voile-masque-chemin,
+  .gl-voile-page-palie,
+  .gl-voile-fils {
+    transition: none;
+  }
+}

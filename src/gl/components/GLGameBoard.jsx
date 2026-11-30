@@ -615,6 +615,10 @@ export function GLGameBoard({
           markers={markers}
           position={tenirLayers.voilePosition ?? -1}
           variante={figee ? 'projection' : null}
+          table={table}
+          imageUrl={table ? imageUrl : null}
+          carnet={table ? tenirLayers.carnet : null}
+          prefersReducedMotion={prefersReducedMotion}
         />
       ) : null}
       {tenirLayers?.carnet && !feuilletZoneEditMode ? (

@@ -170,7 +170,7 @@ describe('GLGameBoard — prop `presentation`', () => {
     expect(container.querySelector('.gl-board-world .gl-board-fit-layer img')).not.toBeNull();
   });
 
-  test('le voile : cerné d’un contour au tableau seulement', () => {
+  test('interrupteur coupé, le voile : cerné d’un contour au tableau seulement', () => {
     const avecVoile = {
       ...baseProps,
       markers: [
@@ -373,5 +373,37 @@ describe('GLGameBoard — le tour sort du dessin (lot ecrans-9)', () => {
     render(<GLGameBoard {...enTenir} tableDeJeu canManageTurn onNextTurn={() => {}} />);
     expect(screen.getByTestId('gl-board-turn-hud')).toBeTruthy();
     expect(screen.getByTestId('gl-board-turn-next').textContent).toBe('Nouveau tour');
+  });
+});
+
+describe('GLGameBoard — le voile pâlit la peinture (lot ecrans-9)', () => {
+  const avecVoile = {
+    ...baseProps,
+    markers: [
+      { id: 1, x_pct: 10, y_pct: 50, order_index: 0 },
+      { id: 2, x_pct: 30, y_pct: 50, order_index: 1 },
+    ],
+    tenirLayers: {
+      carnet: { pages: [{ zoneKey: 'z1', etat: 'palie', contour: { x: 0.5, y: 0.5 } }] },
+      voilePosition: 1,
+    },
+  };
+
+  test('table allumée : la peinture du plateau pâlie, ni bande ni contour, au tableau aussi', () => {
+    for (const presentation of ['tenir', 'projection']) {
+      const { container, unmount } = render(
+        <GLGameBoard {...avecVoile} tableDeJeu presentation={presentation} />,
+      );
+      const layer = container.querySelector('[data-testid="gl-voile-layer"]');
+      expect(layer.getAttribute('data-mode')).toBe('palir');
+      expect(layer.getAttribute('aria-label')).toBe('le voile');
+      // La même image que le plateau, peinte une seconde fois.
+      const plateau = container.querySelector('.gl-board-fit-layer img');
+      expect(layer.querySelector('image').getAttribute('href')).toBe(plateau.getAttribute('src'));
+      expect(layer.querySelectorAll('.gl-voile-page-palie')).toHaveLength(1);
+      expect(container.querySelector('.gl-voile-bande')).toBeNull();
+      expect(container.querySelector('.gl-voile-contour')).toBeNull();
+      unmount();
+    }
   });
 });
