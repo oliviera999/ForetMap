@@ -8,6 +8,7 @@ import { feuilletIllustration } from '../../assets/index.js';
 import { useGlAssetsReady } from '../GLFeuilletIllustration.jsx';
 import { GLIconePeinte } from '../GLIconePeinte.jsx';
 import { GLMascotAvatar } from '../GLMascotAvatar.jsx';
+import '../../styles/gl-table-anim.css';
 
 /**
  * Les moments forts du tour, au tableau (chantier G&L « décisions », lot ecrans-11, étape 1 ;

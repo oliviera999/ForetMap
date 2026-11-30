@@ -598,3 +598,17 @@ le bandeau et le carnet. Aucune bourse.
 Il n'existe pas de carte « Au camp » : la scène du camp est posée dans le moment fort, par-dessus
 la projection, au moment où la caravane arrive au camp. Les deux couleurs de peuple des fils ne
 vivent que dans cette scène ; le fil du plateau reste doré pour tous (§ 12).
+
+### Olu en portrait
+
+`GLOluBulle` avec `table` (la carte du moment le lui passe quand la table est allumée) : Olu parle
+depuis un médaillon peint (`GL_olu_portrait`, 72 px sur la tablette, 112 px en projection ; repli :
+son portrait actuel, `MascotSpeaker`, dans un cercle de laiton) posé dans le coin haut gauche ; sa
+ligne devient une note épinglée sur parchemin (punaise de laiton, − 1,5°, posée en 0,35 s ; rien
+d'animé en mouvement réduit). Le texte et les règles d'Olu ne changent pas ; `gl-olu-bulle` et
+`data-moment` restent sur la note. Olu figé : rien. La console du prof ne passe pas `table` : le
+paragraphe d'avant. La projection ne monte pas `GLOluBulle` (l'erreur du jour d'Olu y a son bloc,
+lot ecrans-2) ; la taille de 112 px est prête pour le jour où elle le montera.
+
+Les images clés des moments forts et de la note vivent dans `src/gl/styles/gl-table-anim.css`
+(chaque règle de `gl-table.css` doit être sous `.gl-table`), importée par les deux composants.

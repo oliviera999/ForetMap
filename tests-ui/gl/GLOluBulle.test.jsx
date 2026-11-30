@@ -1,0 +1,101 @@
+import { describe, test, expect, vi, beforeEach } from 'vitest';
+import { render, screen } from '@testing-library/react';
+
+const imgMock = vi.fn(() => null);
+vi.mock('../../src/gl/assets/index.js', async (importOriginal) => {
+  const original = await importOriginal();
+  return {
+    ...original,
+    img: (cle) => imgMock(cle) || original.GL_ASSET_PLACEHOLDER_URL,
+  };
+});
+vi.mock('../../src/gl/hooks/useGlNarrator.js', () => ({
+  useGlNarrator: () => ({
+    narrator: { enabled: true, speakerName: 'OLU', fallbackSilhouette: 'olu', portraits: {} },
+  }),
+}));
+
+import {
+  GLOluBulle,
+  GL_OLU_PORTRAIT,
+  OLU_MEDAILLON_PX,
+} from '../../src/gl/components/tenir/GLOluBulle.jsx';
+
+/**
+ * Lot ecrans-11, étape 2 — Olu en portrait : sur la table, un médaillon peint dans un coin et
+ * une note épinglée ; la ligne d'Olu, mot pour mot ; à la console, le paragraphe d'avant.
+ */
+
+const line = { moment: 'fouille', expression: 'curieux', texte: 'On fouille.' };
+
+function setReducedMotion(reduit) {
+  window.matchMedia = vi.fn(() => ({
+    matches: reduit,
+    media: '(prefers-reduced-motion: reduce)',
+    addEventListener() {},
+    removeEventListener() {},
+    addListener() {},
+    removeListener() {},
+  }));
+}
+
+describe('GLOluBulle — Olu en portrait', () => {
+  beforeEach(() => {
+    imgMock.mockReset();
+    imgMock.mockImplementation(() => null);
+    setReducedMotion(false);
+  });
+
+  test('table : le médaillon avec son image peinte, la note épinglée, la ligne mot pour mot', () => {
+    imgMock.mockImplementation((cle) => (cle === GL_OLU_PORTRAIT ? '/uploads/olu.webp' : null));
+    render(<GLOluBulle line={line} table />);
+    const medaillon = screen.getByTestId('gl-olu-medaillon');
+    expect(medaillon.querySelector('img')).toHaveAttribute('src', '/uploads/olu.webp');
+    expect(medaillon).not.toHaveAttribute('data-repli');
+    const bulle = screen.getByTestId('gl-olu-bulle');
+    expect(bulle).toHaveClass('gl-olu-note');
+    expect(bulle).toHaveAttribute('data-moment', 'fouille');
+    expect(bulle.querySelector('.gl-olu-note__punaise')).not.toBeNull();
+    expect(bulle.textContent).toBe('OLU : On fouille.');
+    // 72 px sur la tablette.
+    expect(screen.getByTestId('gl-olu-portrait').style.getPropertyValue('--gl-olu-medaillon')).toBe(
+      `${OLU_MEDAILLON_PX.tablette}px`,
+    );
+  });
+
+  test('sans image : le portrait de repli dans son cercle', () => {
+    render(<GLOluBulle line={line} table />);
+    const medaillon = screen.getByTestId('gl-olu-medaillon');
+    expect(medaillon).toHaveAttribute('data-repli', 'true');
+    expect(medaillon).toHaveClass('gl-olu-medaillon--repli');
+    expect(medaillon.querySelector('.gl-olu-medaillon__mascotte')).not.toBeNull();
+  });
+
+  test('en projection : 112 px', () => {
+    render(<GLOluBulle line={line} table surface="projection" />);
+    const portrait = screen.getByTestId('gl-olu-portrait');
+    expect(portrait).toHaveClass('gl-olu-portrait--projection');
+    expect(portrait.style.getPropertyValue('--gl-olu-medaillon')).toBe('112px');
+  });
+
+  test('Olu figé : rien, ni médaillon ni note', () => {
+    const { container } = render(<GLOluBulle line={line} table frozen />);
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  test('console du prof (sans table) : le paragraphe d’avant, sans médaillon', () => {
+    render(<GLOluBulle line={line} />);
+    const bulle = screen.getByTestId('gl-olu-bulle');
+    expect(bulle.tagName).toBe('P');
+    expect(bulle).not.toHaveClass('gl-olu-note');
+    expect(bulle.textContent).toBe('OLU : On fouille.');
+    expect(screen.queryByTestId('gl-olu-medaillon')).toBeNull();
+    expect(imgMock).not.toHaveBeenCalled();
+  });
+
+  test('mouvement réduit : pas de rotation animée', () => {
+    setReducedMotion(true);
+    render(<GLOluBulle line={line} table />);
+    expect(screen.getByTestId('gl-olu-portrait')).toHaveClass('is-reduit');
+  });
+});

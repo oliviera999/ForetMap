@@ -523,7 +523,13 @@ export function GLTenirMoment({
           {e}
         </p>
       ))}
-      <GLOluBulle line={olu?.line} speakerName={olu?.speakerName} frozen={!!olu?.frozen} />
+      {/* Table allumée (lot ecrans-11) : Olu en médaillon, sa ligne sur une note épinglée. */}
+      <GLOluBulle
+        line={olu?.line}
+        speakerName={olu?.speakerName}
+        frozen={!!olu?.frozen}
+        table={table}
+      />
       {etat === 'peripetie' ? (
         <GLPeripetieOverlay
           peripetie={peripetie}
