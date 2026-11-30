@@ -29,7 +29,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | `ecrans-4` | ecrans | 1 | Au tableau, un seul écran d'équipe | 7 | `ecrans-3`, `moteur-4` | seuils | — | forte, reprise prévue | fusionné (`9812a8721`) |
 | `ecrans-5` | ecrans | 2 | Le son : la projection chante | 3 | `ecrans-4` | fumée | — | légère | fusionné (`1a946984f`) |
 | `ecrans-6` | ecrans | 2 | Les mots du voyage à l'écran, « Mon sac », la visite d'Olu, le fond du plateau | 4 | `ecrans-5`, `contenu-2` | fumée | — | moyenne | fusionné (`67cb14c67`) |
-| `ecrans-7` | ecrans | 2 | La table de jeu I : matières, tablette d'équipe, gemmes, typographie, barre | 5 | `ecrans-6`, `contenu-6` | fumée | — | forte | à faire |
+| `ecrans-7` | ecrans | 2 | La table de jeu I : matières, tablette d'équipe, gemmes, typographie, barre | 5 | `ecrans-6`, `contenu-6` | fumée | — | forte | en cours (lancé le 30/11 07 h 08) |
 | `ecrans-8` | ecrans | 2 | La table de jeu II : cinq onglets, « Mon sac » en deux états, surcouches, projection | 4 | `ecrans-7`, `contenu-6` | fumée | — | forte, reprise prévue | à faire |
 | `ecrans-9` | ecrans | 2 | Le plateau : symboles gravés, figurines, voile qui pâlit, fil doré | 5 | `ecrans-8` | fumée | — | moyenne | à faire |
 | `ecrans-10` | ecrans | 2 | La fouille et l'oiseau | 6 | `ecrans-9` | fumée | — | moyenne | à faire |
@@ -39,18 +39,18 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | `contenu-3` | contenu | 1 | Page Histoire : lue par une question, délai annoncé, textes, illustrations | 4 | `contenu-2` | fumée | mig-histoire (ex N+4) | forte, reprise prévue | fusionné (`5d4125a`, puis `1edbf3a47` après reprise 2) |
 | `contenu-4` | contenu | 1 | Carnet de Sélène et notes du copiste : les données | 3 | `contenu-3` | fumée | mig-copiste-carnet (ex N+6) | forte | fusionné (`cc05401`) |
 | `contenu-5` | contenu | 2 | Lexique du voyage, pages servies, vitrine, « +1 » du journal, traces de passage | 7 | `contenu-4`, `ecrans-4`, `ecrans-6` | fumée | mig-pages-servies (remplace N+5 : base neuve et « Mon sac ») | forte | fusionné (`fa07e2748`) |
-| `contenu-6` | contenu | 2 | Les marges du copiste | 5 | `contenu-5` | fumée | — | forte | en cours (lancé le 29/11 22 h 41) |
+| `contenu-6` | contenu | 2 | Les marges du copiste | 5 | `contenu-5` | fumée | — | forte | fusionné (`e55525f9c`) |
 | `fin-1` | fin | 3 | Décisions consignées et règles v4 | 5 | tous les lots des vagues 1 et 2 | complet | — | moyenne | à faire |
 | `fin-2` | fin | 3 | Docs de référence, docs du prof, skills, vérifications complètes | 4 | `fin-1` | complet | — | forte, reprise prévue | à faire |
 
-Sessions de lot lancées : 17 sur 24. Reprises lancées : 3 sur 8.
+Sessions de lot lancées : 18 sur 24. Reprises lancées : 3 sur 8.
 
 ## Vagues
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 13 / 13 (clôture `7a8fac5`, vérifications vertes) | #778 (fusionnée le 29/11 à 20 h 36) | `10bf1be` | 1.268.0 (`ad12764`) | 1.268.0 (déployée le 29/11 à 20 h 40, révision `ad12764`) |
-| 2 | 3 / 9 | — | — | — | — |
+| 2 | 4 / 9 | — | — | — | — |
 | 3 | 0 / 2 | — | — | — | — |
 
 ## Migrations (étiquette → fichier)
@@ -124,6 +124,7 @@ Pièges constatés : un arbre de travail n'a pas de `.env` (lancer par `node -r 
 | 29/11 21 h 52 | `ecrans-6` | `67cb14c67` | fumée vert (`ensemble-unifie` 10/10, `multi-appareils` 5/5 ; « corbeau » du corpus de Sélène, alerte hors chantier connue) | aucune migration ; 6.2 dans `GLTourContext.jsx` (`paused`), `useGuidedTour` inchangé ; test `gl-mots-du-voyage` avec liste blanche commentée ; incident local : une passe de `test:content` sur la base partagée `foretmap_test` (sans effet en prod) ; `check:bundle` 509,9 ; `contenu-5` lancé |
 | 29/11 22 h 41 | `contenu-5` | `fa07e2748` | fumée vert (`ensemble-unifie` 10/10, `multi-appareils` 5/5 ; attendus manqués connus) | migration 399 (`mig-pages-servies`, au-dessus de 398), empreinte = 399 ; prod lue : `rules` porte « ## Le Seuil » et « Le Seuil est ton espace à toi » (le bloc D s'appliquera ; le bloc A non, prod déjà réécrite) ; `gl-lexique-lore` rejoué à la main sur la prod (SQL) : aucun écart (LR0015, portée 4, visages du monde 4 seulement) ; hors liste : une ligne dans `AppGL.jsx` et `GLBiodiversityView.jsx` (`isStaff`) ; `contenu-6` et vérificateur 8 lancés |
 | 29/11 23 h 03 | vérificateur 8 | `739d3d6` | vert | `npm test` : 4 rouges connus (3 `remote-media`, « Polices locales ») ; `test:ui` 7 052, `test:content` 0 échec (399 passe), build OK, miroirs à jour ; banc `ensemble-unifie` 10/10, `multi-appareils` 5/5 sans violation (interblocages InnoDB rejoués) ; attendus manqués connus |
+| 30/11 07 h 08 | `contenu-6` | `e55525f9c` | fumée vert (`ensemble-unifie` 10/10, `multi-appareils` 5/5) | aucune migration ; hors fiche : `public/gl/intro/index.html` suit maintenant voix, surtitre et image de la route (18 lignes), `mj/GLCopisteMargesProf.jsx` ; prod lue à sa demande : les 9 clés `GL_intro_*` résolvent vers `/uploads/` (pas de repli `copiste.png`), audio en repli local ; `content.intro` existe en base (texte d'avant : « Selene » sans accent, « celui qui recopie », scène `corbeau`) — le nouveau `data/gl/intro.default.json` n'y arrivera pas seul : question à Oliv ; `ecrans-7` lancé |
 
 ## Prod au lancement
 
@@ -153,6 +154,7 @@ Lu le 29/11 à 11 h 45 (Casablanca), connecteur `foretmap`, lecture seule.
 | 29/11 16 h 20 | (pas une erreur) `contenu-3` : en mode « Tenir », le délai après une erreur de contrôle vient de `gameplay.tenir_delai_fiche_secondes` (prod : 0), donc l'heure de `DEC-032` ne s'applique pas | poser 3600 en prod à la vague 1 · laisser 0 (l'écran dit « tout de suite ») | poser 3600 (c'est l'intention de `DEC-032`) | **poser 3600** (Oliv, 29/11 20 h 30) |
 | 29/11 17 h 05 | (pas une erreur) `contenu-4` : le bloc `-- message-boite` en fin de `395` (accent, « Je m'appelle Sélène. », incipit) — « rien à faire » de la fiche : n'y pas toucher, ou seulement l'accent ? | garder le bloc · le retirer avant la fusion de la vague | garder | **garder** (Oliv, 29/11 20 h 30) |
 | 29/11 18 h 20 | (pas une erreur) `moteur-4` : équilibre après la décision 17 — un chapitre dure deux tiers à trois quarts de séance de plus (7 chapitres sur 120 clos au plafond de six séances du banc), carnet complet à 80 % en classe moyenne au plateau 2, bonus sous le voile sur 5 % des bonnes réponses | garder tel quel · régler les fouilles ou la longueur dans un lot à part | garder tel quel pour la vague 1, à juger sur une classe réelle | **garder, juger en classe** (Oliv, 29/11 20 h 30) |
+| 30/11 07 h 08 | (pas une erreur) `contenu-6` : `content.intro` existe en prod avec le texte d'avant (« Selene » sans accent, « celui qui recopie »), donc le nouveau texte (`data/gl/intro.default.json` = `sources/content-intro.json`) n'apparaît pas ; le rapport le range en « à faire par Oliv », pas en « à poser en prod » | le poser par le connecteur en 7 bis de la vague 2 (avant : sauvegarde de la valeur actuelle dans `ETAT.md`) · le laisser à Oliv (panneau « Intro » de l'admin) | le poser en 7 bis, puis « Revoir l'intro » par Oliv | à poser à la clôture de la vague 2 |
 
 ## Décisions d'Oliv à revoir peut-être
 
@@ -187,6 +189,8 @@ cases au nouveau texte, 0 à l'ancien. Aucune autre écriture : rien d'autre dan
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
 ### À relire
+
+- `contenu-6` : l'action « Marges du copiste » est sur toutes les parties (la liste ne dit pas le mode) ; « la variante surnom » de la lettre n'est servie nulle part ; textes de l'intro posés tels quels depuis `sources/content-intro.json`.
 
 - `ecrans-6` : liste blanche de `gl-mots-du-voyage` — 7 chaînes du Marché et des sorts à réécrire au-delà du mot (propositions au rapport) ; 5 champs de catalogue attendent l'avis d'Oliv : `olu-14`, `SL027`, `SL050`, `trame-reparer`, `ep-III-03` ; `olu-pf-comptes` attend `contenu-5`.
 
@@ -251,6 +255,8 @@ cases au nouveau texte, 0 à l'ancien. Aucune autre écriture : rien d'autre dan
   la fourmilière » de la taïga tombe sous la toundra dans le texte du chapitre (donnée, hors lot).
 
 ### À faire entre deux vagues
+
+- `contenu-6` : supprimer les parties de test 16 et 17 (leurs pages tenues allument déjà des notes) ou jouer la séance 1 avec une autre classe de test ; partie de démonstration : tenir une page → « Les marges du copiste » dans « Mon sac », clore → « Ouvrir l'enveloppe « baobab » » ; avant le plateau 2, `gameplay.tenir_chapardeur` → vrai si Olu doit parler de l'oiseau.
 
 - `contenu-5` : rien à poser (399 au démarrage : renomme « ## Le Seuil » en « ## Mon sac » dans `rules`) ; vérifier qu'aucun catalogue n'est en écart ; relire « Les règles du jeu » ; vitrine `?demo=parents` en navigation privée (« La nature » montre les Tropiques africains, aucun message d'administration) ; compte de démonstration au plateau 1 : le lexique ne nomme aucun visage ; ne plus réimporter le lexique depuis le tableur.
 
