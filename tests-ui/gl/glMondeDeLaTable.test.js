@@ -135,6 +135,10 @@ describe('glMondeDeLaTable — les teintes et la nuit polaire', () => {
     expect(section).toMatch(/var\(--gl-biome-ambient/);
     expect(section).toMatch(/--gl-parchemin: var\(--gl-nuit-fond\)/);
     expect(section).toMatch(/brightness\(var\(--gl-nuit-luminosite/);
+    // Un bouton secondaire posé sur la nuit prend l'encre claire (sinon sombre sur sombre).
+    expect(section).toMatch(
+      /\.gl-btn--secondary \{\s*border-color: var\(--gl-nuit-filet\);\s*color: var\(--gl-nuit-texte\);/,
+    );
     expect(section).not.toMatch(/#[0-9a-f]{3,8}\b/i);
   });
 });

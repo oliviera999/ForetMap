@@ -588,15 +588,17 @@ qui n'a pas pu se montrer en dix secondes est oublié ; mouvement réduit : un b
 2 s ; interrupteur coupé : rien. Décoratif (`aria-hidden`) : tout ce qu'il montre se lit déjà dans
 le bandeau et le carnet. Aucune bourse.
 
-| Moment          | D'où il se déduit (entre deux lectures de la projection) | Scène                                                                                                                                                       |
-| --------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Le tour s'ouvre | `round.number` augmente, tour non clos                   | un parchemin se déroule : « Tour {n} » en Cinzel, puis s'enroule                                                                                            |
-| Le voile avance | `voilePosition` augmente                                 | le nom de la phase sur un ruban, `GL_icone_voile` en repère fixe ; le voile reste la perte de couleur du plateau                                            |
-| Une page tient  | une page du carnet passe à `tenue`                       | la vignette de la page du gris à la couleur, de gauche à droite (sans elle, son titre sur parchemin) ; un fil doré (Licornes) et un brun (Gnomes) se nouent |
-| Le camp         | la partie passe à `ended` (`auCamp`)                     | la scène du monde en fond (parchemin sans elle), les figurines des équipes autour d'un feu                                                                  |
+| Moment          | D'où il se déduit (entre deux lectures de la projection)  | Scène                                                                                                                                                       |
+| --------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Le tour s'ouvre | `round.number` augmente, tour non clos                    | un parchemin se déroule : « Tour {n} » en Cinzel, puis s'enroule                                                                                            |
+| Le voile avance | `voilePosition` augmente                                  | le nom de la phase sur un ruban, `GL_icone_voile` en repère fixe ; le voile reste la perte de couleur du plateau                                            |
+| Une page tient  | une page du carnet passe à `tenue`                        | la vignette de la page du gris à la couleur, de gauche à droite (sans elle, son titre sur parchemin) ; un fil doré (Licornes) et un brun (Gnomes) se nouent |
+| Le camp         | une équipe de plus arrive au camp (`tour.teams[].auCamp`) | la scène du monde en fond (parchemin sans elle), les figurines des équipes autour d'un feu                                                                  |
 
 Il n'existe pas de carte « Au camp » : la scène du camp est posée dans le moment fort, par-dessus
-la projection, au moment où la caravane arrive au camp. Les deux couleurs de peuple des fils ne
+la projection, chaque fois qu'une équipe de plus arrive au camp (ses figurines, et celles des
+équipes déjà là, autour du feu). La fin de la partie ne peut pas le dire : la projection se ferme
+quand la partie finit (« Cette projection est fermée »), constaté en e2e. Les deux couleurs de peuple des fils ne
 vivent que dans cette scène ; le fil du plateau reste doré pour tous (§ 12).
 
 ### Olu en portrait
@@ -643,7 +645,9 @@ nuit `#0f1d2e`, l'encre `#eef2f6` (15,1:1), l'encre douce `#b8c6d4` (9,8:1), le 
 l'accent `#8fd4c4` (10:1) ; le plateau s'assombrit de 15 % (`brightness(0.85)` sur le dessin). Le
 bois et le laiton ne changent pas. Le voile reste une perte de couleur : il désature la peinture,
 ce qu'un assombrissement de 15 % ne cache pas. « Mon sac » à la veillée garde sa lueur de feu (il
-ne porte ni `data-biome` ni `data-nuit`). Le poste du prof et la table éteinte : rien.
+ne porte ni `data-biome` ni `data-nuit`). Le poste du prof et la table éteinte : rien. Un bouton
+secondaire posé sur la nuit (carte du moment, tiroir, péripétie, projection) prend l'encre
+claire.
 
 ### La péripétie illustrée
 
@@ -675,7 +679,7 @@ jamais une note, jamais une voix, jamais un cri.
 | Le voile avance   | **aucun son** : la musique pâlit ; sans musique, silence           | `voile_avance`                                          | oui        | non       |
 | Palier de Lumière | le motif du plateau en entier, vite (70 ms par note)               | `lumiere_palier`                                        | oui        | non       |
 | Chapardeur        | quatre battements d'ailes plus vifs (bruit filtré, 1 100 Hz)       | `chapardeur` (l'équipe : `teamId` ou membre chapardé)   | oui        | la sienne |
-| Camp              | les notes trouvées du plateau, lentement (350 ms), sans trou       | la partie passe à `ended`                               | oui        | non       |
+| Camp              | les notes trouvées du plateau, lentement (350 ms), sans trou       | `arrivee_camp` de la première équipe (`premiere`)       | oui        | non       |
 
 Motifs pentatoniques de 8 notes, un par plateau (un chapitre par plateau) : plateau 1 `do5 ré5
 mi5 sol5 mi5 la5 sol5 do6` ; plateau 2 `ré5 mi5 fa#5 la5 si5 la5 ré6 mi6` ; plateau 3 `sol4 la4 si4

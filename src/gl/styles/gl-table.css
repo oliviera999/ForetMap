@@ -1021,3 +1021,13 @@
 .gl-table .gl-peripetie-overlay__carte .gl-hint {
   color: var(--gl-encre-douce);
 }
+
+/* La nuit : un bouton secondaire posé sur la nuit (carte du moment, tiroir, péripétie, toute la
+   projection) prend l'encre claire ; sur le bandeau de laiton, il garde sa plaque claire. */
+.gl-table[data-nuit='true']
+  :is(.gl-tenir-moment__carte, .gl-tenir-tiroir__corps, .gl-peripetie-overlay__carte)
+  .gl-btn--secondary,
+.gl-projection.gl-table[data-nuit='true'] .gl-btn--secondary {
+  border-color: var(--gl-nuit-filet);
+  color: var(--gl-nuit-texte);
+}
