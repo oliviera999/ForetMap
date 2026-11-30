@@ -33,7 +33,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | `ecrans-8` | ecrans | 2 | La table de jeu II : cinq onglets, « Mon sac » en deux états, surcouches, projection | 4 | `ecrans-7`, `contenu-6` | fumée | — | forte, reprise prévue | fusionné |
 | `ecrans-9` | ecrans | 2 | Le plateau : symboles gravés, figurines, voile qui pâlit, fil doré | 5 | `ecrans-8` | fumée | — | moyenne | fusionné |
 | `ecrans-10` | ecrans | 2 | La fouille et l'oiseau | 6 | `ecrans-9` | fumée | — | moyenne | fusionné |
-| `ecrans-11` | ecrans | 2 | Les moments forts et les sons du tour | 5 | `ecrans-10` | fumée | — | moyenne | en cours |
+| `ecrans-11` | ecrans | 2 | Les moments forts et les sons du tour | 5 | `ecrans-10` | fumée | — | moyenne | fusionné |
 | `contenu-1` | contenu | 1 | Catalogues du tour : erreurs d'Olu, péripéties, retours, questions de lecture, mots du voyage | 6 | — | fumée | — | forte | fusionné (`393efbb`) |
 | `contenu-2` | contenu | 1 | Pistes de zone, badges, Passeur, textes d'écran, pseudo de la Lettre | 6 | `contenu-1` | fumée | — | moyenne | fusionné (`b124990`) |
 | `contenu-3` | contenu | 1 | Page Histoire : lue par une question, délai annoncé, textes, illustrations | 4 | `contenu-2` | fumée | mig-histoire (ex N+4) | forte, reprise prévue | fusionné (`5d4125a`, puis `1edbf3a47` après reprise 2) |
@@ -43,14 +43,14 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | `fin-1` | fin | 3 | Décisions consignées et règles v4 | 5 | tous les lots des vagues 1 et 2 | complet | — | moyenne | à faire |
 | `fin-2` | fin | 3 | Docs de référence, docs du prof, skills, vérifications complètes | 4 | `fin-1` | complet | — | forte, reprise prévue | à faire |
 
-Sessions de lot lancées : 22 sur 24. Reprises lancées : 4 sur 8.
+Sessions de lot lancées : 23 sur 24. Reprises lancées : 4 sur 8.
 
 ## Vagues
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 13 / 13 (clôture `7a8fac5`, vérifications vertes) | #778 (fusionnée le 29/11 à 20 h 36) | `10bf1be` | 1.268.0 (`ad12764`) | 1.268.0 (déployée le 29/11 à 20 h 40, révision `ad12764`) |
-| 2 | 8 / 9 | — | — | — | — |
+| 2 | 9 / 9 | — | — | — | — |
 | 3 | 0 / 2 | — | — | — | — |
 
 ## Migrations (étiquette → fichier)
@@ -132,6 +132,7 @@ Pièges constatés : un arbre de travail n'a pas de `.env` (lancer par `node -r 
 | 30/11 10 h 34 | ecrans-9 | `cad74cd` | banc fumée vert (ensemble-unifie 10/10, multi-appareils 5/5) ; aucune migration, aucun fichier serveur ; prop `tableDeJeu` sur le plateau (console du prof inchangée) ; `npm test` 13 échecs dont 3 nouveaux à confirmer (`gl-page-temoin-rang`, `mcp-domain-tasks`, `student-referents-visibility`) → vérificateur 10 |
 | 30/11 11 h 15 | vérificateur 10 | `14b4d2d` | vert : `npm test` 5 échecs connus (remote-media ×4, tasks-importance) ; les 3 échecs signalés par ecrans-9 (`gl-page-temoin-rang`, `mcp-domain-tasks`, `student-referents-visibility`) passent sur base propre → propres à l'environnement du lot ; `test:ui` 7 219 verts, `test:content` vert, build vert (miroirs CJS à jour) ; banc ensemble-unifie 10/10, multi-appareils 5/5, 0 5xx, 0 fuite ; bundle JS 509,9/510, CSS 356,8/360 |
 | 30/11 11 h 31 | ecrans-10 | `c5f6923` | banc fumée vert (10/10, 5/5, 0 5xx, 0 fuite) ; aucune migration ; pack du témoin séparé (route `GET /api/gl/mascots/temoin`), réglage neuf `gameplay.oiseau_temoin_pack_id` → « À poser en prod » (identifiant vérifié en prod) ; `npm test` : échecs hors G&L de base partagée (`tasks-group-visibility` en plus, repasse seul) |
+| 30/11 12 h 33 | ecrans-11 | `bfc8617` | banc fumée vert (10/10, 5/5, 0 5xx, 0 fuite) ; aucune migration ; CSS 358/360 Ko ; `test:ui` : `zLayers` rouge (z-index 40 de `gl-tenir.css`, rouge avant le lot selon lui) → à voir à la clôture ; vague 2 complète : clôture lancée |
 
 ## Prod au lancement
 
@@ -197,6 +198,8 @@ cases au nouveau texte, 0 à l'ancien. Aucune autre écriture : rien d'autre dan
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
 ### À relire
+
+ecrans-11 : écart à trancher : la projection se ferme à la fin de partie, donc le moment « camp » naît à l'arrivée de chaque équipe au camp (son à la première) ; sons et musique qui pâlit à écouter en classe dans chaque navigateur ; nouveau `gl-table-anim.css`, rang `moment` dans `glOverlayQueue` (rapport `rapports/ecrans-11.md`).
 
 ecrans-10 : la loupe (ajoutée sans décision) ; plumes petites sur la tablette (3,2 % de la largeur, ~19 px) (rapport `rapports/ecrans-10.md`).
 
