@@ -1306,4 +1306,19 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     expect(screen.getByTestId('gl-tenir-equipe')).not.toHaveClass('gl-table');
     expect(screen.getByTestId('gl-tenir-equipe')).not.toHaveAttribute('data-peuple');
   });
+
+  test('les moments forts (lot ecrans-11) : jamais sur la tablette d’équipe', async () => {
+    const etat = brancher({ round: { number: 1, phase: 'jeu' } });
+    const { rerender } = render(ecran({ tablette: true }));
+    await screen.findByTestId('gl-tenir-equipe');
+    etat.tour = { round: { number: 2, phase: 'ouverture' } };
+    rerender(
+      ecran({
+        tablette: true,
+        tenir: tenirWith(TOUT, { round: { number: 2, phase: 'ouverture' } }),
+      }),
+    );
+    await waitFor(() => expect(screen.getByTestId('gl-tenir-phase')).toHaveTextContent('Tour 2'));
+    expect(screen.queryByTestId('gl-moment-fort')).toBeNull();
+  });
 });

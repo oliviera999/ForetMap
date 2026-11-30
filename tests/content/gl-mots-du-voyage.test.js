@@ -120,6 +120,11 @@ const REGISTRE_ELEVE = [
   // sous `tenir/`, déjà listé.
   'src/gl/components/GLBoardMarkers.jsx',
   'src/gl/components/GLBoardMascot.jsx',
+  // Moments forts, Olu en portrait, péripétie illustrée, sons du tour (lot ecrans-11) :
+  // `GLMomentFort.jsx`, `GLOluBulle.jsx`, `GLPeripetieOverlay.jsx` sont sous `tenir/`, déjà
+  // listé ; le monde de la table et les sons n'ont aucune chaîne affichée, ils sont lus quand même.
+  'src/gl/utils/glMondeDeLaTable.js',
+  'src/gl/utils/glVoyageurSounds.js',
 ];
 
 /** Aide par onglet : entrées lues par le prof ou avant le miroir, hors contrôle. */

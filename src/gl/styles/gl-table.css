@@ -652,3 +652,260 @@
     background: var(--gl-table-bois-uni);
   }
 }
+
+/*
+ * ── Les moments forts du tour, au tableau (lot ecrans-11, étape 1) ──
+ * `GLMomentFort`, monté par la projection seule : une courte scène centrée par-dessus le
+ * plateau, trois secondes au plus (`--gl-moment-duree`), jamais cliquable. Un seul à la fois
+ * (file des surcouches), jamais au-dessus d'une question. Mouvement réduit : `.is-reduit`, un
+ * bandeau immobile de 2 s. Aucun texte sur le bois : parchemin ou plaque.
+ */
+.gl-table .gl-moment-fort {
+  position: fixed;
+  inset: 0;
+  z-index: var(--fm-z-panel);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  animation: gl-moment-fondu var(--gl-moment-duree, 3s) ease-in-out both;
+}
+@keyframes gl-moment-fondu {
+  0% {
+    opacity: 0;
+  }
+  12%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.gl-table .gl-moment-fort__parchemin,
+.gl-table .gl-moment-fort__ruban,
+.gl-table .gl-moment-fort__titre-page {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  border: 1px solid var(--gl-filet);
+  background: var(--gl-parchemin-grain), var(--gl-parchemin);
+  color: var(--gl-encre);
+  box-shadow: var(--gl-ombre-carte);
+}
+/* Le tour s'ouvre : le parchemin se déroule, puis s'enroule (largeur du papier). */
+.gl-table .gl-moment-fort__parchemin {
+  padding: 0.5em 1.4em;
+  border-radius: 6px;
+  font-size: clamp(48px, 5vw, 96px);
+  animation: gl-moment-deroule var(--gl-moment-duree, 3s) ease-in-out both;
+}
+.gl-table .gl-moment-fort__rouleau {
+  align-self: stretch;
+  width: 0.35em;
+  border-radius: 0.2em;
+  background: var(--gl-laiton);
+  box-shadow: inset 0 0 0 1px var(--gl-laiton-bord);
+}
+.gl-table .gl-moment-fort__titre {
+  white-space: nowrap;
+}
+@keyframes gl-moment-deroule {
+  0% {
+    clip-path: inset(0 45% 0 45%);
+  }
+  25%,
+  80% {
+    clip-path: inset(0 0 0 0);
+  }
+  100% {
+    clip-path: inset(0 45% 0 45%);
+  }
+}
+/* Le voile avance : la phase sur un ruban, le pictogramme fixe à côté. */
+.gl-table .gl-moment-fort__ruban {
+  padding: 0.35em 1em;
+  border-radius: 10px;
+  font-size: clamp(32px, 3vw, 56px);
+  font-weight: var(--fw-bold);
+}
+/* Une page tient : la vignette du gris à la couleur, de gauche à droite ; deux fils se nouent. */
+.gl-table .gl-moment-fort__page {
+  display: grid;
+  justify-items: center;
+  gap: 0.4em;
+}
+.gl-table .gl-moment-fort__vignette {
+  position: relative;
+  display: block;
+  width: min(36vw, 520px);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 3px solid var(--gl-laiton-bord);
+  border-radius: 8px;
+  background: var(--gl-parchemin);
+  box-shadow: var(--gl-ombre-carte);
+}
+.gl-table .gl-moment-fort__vignette-gris,
+.gl-table .gl-moment-fort__vignette-couleur {
+  position: absolute;
+  inset: 0;
+  background: var(--gl-moment-vignette) center / cover no-repeat;
+}
+.gl-table .gl-moment-fort__vignette-gris {
+  filter: grayscale(1);
+}
+.gl-table .gl-moment-fort__vignette-couleur {
+  animation: gl-moment-couleur var(--gl-moment-duree, 3s) ease-out both;
+}
+@keyframes gl-moment-couleur {
+  0%,
+  15% {
+    clip-path: inset(0 100% 0 0);
+  }
+  65%,
+  100% {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.gl-table .gl-moment-fort__titre-page {
+  max-width: min(60vw, 900px);
+  margin: 0;
+  padding: 0.6em 1.2em;
+  border-radius: 10px;
+  font-size: clamp(32px, 3vw, 56px);
+  font-weight: var(--fw-bold);
+}
+.gl-table .gl-moment-fort__fils {
+  width: min(30vw, 420px);
+  height: auto;
+  overflow: visible;
+}
+.gl-table .gl-moment-fort__fil {
+  fill: none;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 130;
+  animation: gl-moment-fil var(--gl-moment-duree, 3s) ease-out both;
+}
+/* Deux couleurs de peuple, dans cette scène seulement (le fil du plateau reste doré). */
+.gl-table .gl-moment-fort__fil--licornes {
+  stroke: var(--accent-warning-solid);
+}
+.gl-table .gl-moment-fort__fil--gnomes {
+  stroke: var(--accent-bark);
+}
+.gl-table .gl-moment-fort__noeud {
+  fill: var(--gl-laiton-bord);
+  stroke: var(--accent-bark);
+  stroke-width: 2;
+  animation: gl-moment-noeud var(--gl-moment-duree, 3s) ease-out both;
+}
+@keyframes gl-moment-fil {
+  0%,
+  20% {
+    stroke-dashoffset: 130;
+  }
+  65%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes gl-moment-noeud {
+  0%,
+  60% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  75%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.gl-table .gl-moment-fort__noeud {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+/* Le camp : la scène du monde (parchemin sans elle), les figurines autour d'un feu. */
+.gl-table .gl-moment-fort__camp {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(70vw, 1100px);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 3px solid var(--gl-laiton-bord);
+  border-radius: 12px;
+  background: var(--gl-parchemin-grain), var(--gl-parchemin);
+  box-shadow: var(--gl-ombre-carte);
+}
+.gl-table .gl-moment-fort__camp.has-scene {
+  background: var(--gl-moment-scene) center / cover no-repeat;
+}
+.gl-table .gl-moment-fort__feu {
+  position: absolute;
+  bottom: 22%;
+  left: 50%;
+  width: 7%;
+  aspect-ratio: 3 / 4;
+  border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%;
+  background: radial-gradient(
+    circle at 50% 75%,
+    var(--accent-sparkle) 0 20%,
+    var(--accent-warning-solid) 45%,
+    var(--accent-warning-deep) 75%
+  );
+  box-shadow: 0 0 40px 18px color-mix(in srgb, var(--accent-warning-solid) 45%, transparent);
+  transform: translateX(-50%);
+  animation: gl-moment-feu 0.5s ease-in-out infinite alternate;
+}
+@keyframes gl-moment-feu {
+  to {
+    transform: translateX(-50%) scaleY(1.08);
+  }
+}
+.gl-table .gl-moment-fort__figurines {
+  position: absolute;
+  bottom: 12%;
+  left: 50%;
+  display: flex;
+  gap: clamp(12px, 3vw, 56px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transform: translateX(-50%);
+}
+.gl-table .gl-moment-fort__figurine {
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--gl-parchemin);
+  box-shadow: 0 0 0 2px var(--gl-laiton-bord);
+}
+/* Mouvement réduit : un bandeau immobile, rien ne bouge (la durée tombe à 2 s). */
+.gl-table .gl-moment-fort.is-reduit {
+  inset: auto 0 6vh;
+  place-items: end center;
+}
+.gl-table .gl-moment-fort.is-reduit,
+.gl-table .gl-moment-fort.is-reduit * {
+  animation: none !important;
+  clip-path: none !important;
+}
+.gl-table .gl-moment-fort.is-reduit .gl-moment-fort__parchemin,
+.gl-table .gl-moment-fort.is-reduit .gl-moment-fort__titre-page {
+  font-size: clamp(28px, 2.4vw, 44px);
+}
+.gl-table .gl-moment-fort.is-reduit .gl-moment-fort__vignette {
+  width: min(20vw, 280px);
+}
+.gl-table .gl-moment-fort.is-reduit .gl-moment-fort__camp {
+  width: min(40vw, 620px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-table .gl-moment-fort,
+  .gl-table .gl-moment-fort * {
+    animation: none !important;
+  }
+}

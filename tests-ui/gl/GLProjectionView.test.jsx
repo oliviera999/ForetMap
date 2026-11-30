@@ -902,4 +902,47 @@ describe('GLProjectionView', () => {
       expect(pageEtatLabel(etat)).toBe(libelle);
     }
   });
+
+  // Lot ecrans-11, étape 1 : la projection monte les moments forts.
+  describe('les moments forts (lot ecrans-11)', () => {
+    function tourVariable() {
+      const etat = { number: 2 };
+      const base = apiGlMock.getMockImplementation();
+      apiGlMock.mockImplementation((path) => {
+        if (path === '/api/gl/games/9/tenir/tour') {
+          return Promise.resolve({
+            round: { number: etat.number, phase: 'ouverture', equipeActiveId: null },
+            teams: [{ id: 7, name: 'Les Racines', type: 'gnome', pathIndex: 1, auCamp: false }],
+          });
+        }
+        return base(path);
+      });
+      return etat;
+    }
+
+    test('le tour s’ouvre : la projection montre « Tour {n} »', async () => {
+      const etat = tourVariable();
+      const { rerender } = render(<GLProjectionView gameId={9} token="t" refreshKey={0} />);
+      await waitFor(() => expect(screen.getByTestId('stub-board')).toBeTruthy());
+      expect(screen.queryByTestId('gl-moment-fort')).toBeNull();
+      etat.number = 3;
+      rerender(<GLProjectionView gameId={9} token="t" refreshKey={1} />);
+      const moment = await screen.findByTestId('gl-moment-fort');
+      expect(moment).toHaveAttribute('data-moment', 'tour');
+      expect(within(moment).getByText('Tour 3')).toBeTruthy();
+    });
+
+    test('interrupteur de la table coupé : aucun moment fort', async () => {
+      const etat = tourVariable();
+      const modules = { tableDeJeuEnabled: false };
+      const { rerender } = render(
+        <GLProjectionView gameId={9} token="t" refreshKey={0} modules={modules} />,
+      );
+      await waitFor(() => expect(screen.getByTestId('stub-board')).toBeTruthy());
+      etat.number = 3;
+      rerender(<GLProjectionView gameId={9} token="t" refreshKey={1} modules={modules} />);
+      await waitFor(() => expect(screen.getByText(/Tour 3/)).toBeTruthy());
+      expect(screen.queryByTestId('gl-moment-fort')).toBeNull();
+    });
+  });
 });

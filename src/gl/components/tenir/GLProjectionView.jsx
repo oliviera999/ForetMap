@@ -20,6 +20,8 @@ import { GL_ICONE_VOILE, tableDeJeuActive, useGlTableDeJeu } from '../../utils/g
 import { GLIconePeinte } from '../GLIconePeinte.jsx';
 import { GLMascotCatalogProvider } from '../../context/GLMascotCatalogContext.jsx';
 import { useGlOverlay } from '../../utils/glOverlayQueue.js';
+import { GLMomentFort } from './GLMomentFort.jsx';
+import { mondeEnCours } from '../../utils/glMondeDeLaTable.js';
 
 /** États d'une page du carnet → libellé affiché (jamais l'état brut). */
 export const PAGE_ETAT_LABELS = Object.freeze({
@@ -339,6 +341,15 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
       ),
     [state?.markers, state?.teams, state?.events, chapterMusicBiomeSlug],
   );
+  // Le monde en cours (lot ecrans-11) : le même que celui de la musique — sa scène au camp.
+  const monde = useMemo(
+    () =>
+      mondeEnCours(
+        { markers: state?.markers, teams: state?.teams, events: state?.events },
+        chapterMusicBiomeSlug,
+      ),
+    [state?.markers, state?.teams, state?.events, chapterMusicBiomeSlug],
+  );
   return (
     <div
       className={`gl-projection${carteOuverte ? ' gl-projection--carte' : ''}${
@@ -536,6 +547,19 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
           </footer>
         </>
       )}
+      {/* Les moments forts du tour (lot ecrans-11) : au tableau seulement, un à la fois, jamais
+          par-dessus une question ; table éteinte, rien. */}
+      <GLMomentFort
+        pret={Boolean(state && tour)}
+        round={round}
+        voile={voile}
+        carnet={carnet}
+        auCamp={auCamp}
+        teams={teams}
+        questionOuverte={questionOuverte}
+        active={table.active}
+        monde={monde}
+      />
     </div>
   );
 }

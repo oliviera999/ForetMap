@@ -546,3 +546,55 @@ présentation `projection`, et la projection ne reçoit jamais `fouilleMode`.
 | `tests-ui/gl/GLPageArrachee.test.jsx`                                      | une fois par page, pas chez une autre équipe, mouvement réduit, jamais au-dessus d'une question     |
 | `tests-ui/gl/GLGameBoard.test.jsx`                                         | reflet, lanterne, loupe (appui long, toucher bref, glisser dehors), projection                      |
 | `tests/gl-mascot-catalog.test.js`, `tests/gl-mascots.test.js`              | pack du témoin hors du choix et de l'affectation, servi à part (élève, staff, projection)           |
+
+## 14. Les moments forts, Olu en portrait, la couleur du monde, les sons (lot ecrans-11)
+
+Le lot `ecrans-11` anime le tour au tableau (décision 34), donne un visage à Olu, la couleur du
+monde aux écrans de la table, une scène à la péripétie et des sons au tour. Tout se coupe avec
+l'interrupteur de la table (§ 2), sauf les sons, qui suivent le réglage « Sons du jeu ».
+
+### Le monde en cours
+
+Une seule source : `src/gl/utils/glMondeDeLaTable.js` (`mondeEnCours`). C'est le monde qui choisit
+déjà la musique (lot ecrans-5) : le sous-biome de la case la plus avancée jamais atteinte par une
+équipe (`resolvePlateauMusicBiomeSlug`), le biome du chapitre sinon. Il ne recule jamais. La saison
+de la toundra se lit dans le sous-biome (`toundra_ete`, `toundra_hiver`), jamais dans un numéro de
+chapitre.
+
+Scènes du monde (camp et péripétie), clé de médiathèque par biome :
+
+| Biome                      | Clé de la scène                                    |
+| -------------------------- | -------------------------------------------------- |
+| `jungle_afc`               | `joie_jungle_lianes-chimpanzes`                    |
+| `savane`                   | `joie_savane_balade-matriarche-suricates`          |
+| `sahara`                   | `joie_sahara_oasis-baignade-glissade`              |
+| `foret_mediterraneenne`    | `recit_02-chap2_reconnaissance-pays-mediterraneen` |
+| `foret_caducifoliee`       | aucune (l'image prévue est réservée) : parchemin   |
+| `landes`                   | `recit_03-chap3_landes-nommer-ensemble`            |
+| `taiga`                    | `recit_04-chap4_taiga-marche-neige`                |
+| `toundra`, `toundra_ete`   | `recit_05-chap5_toundra-ete-ouverture`             |
+| `toundra`, `toundra_hiver` | `recit_05-chap5_toundra-hiver-aurores`             |
+
+Une clé qui ne résout pas d'image, ou un biome hors de la table (`mangrove`, `prairie_steppe`,
+`desert_froid`, case `transition`) : fond de parchemin.
+
+### Les quatre moments forts
+
+`src/gl/components/tenir/GLMomentFort.jsx`, monté par la projection seule (jamais la tablette
+d'équipe). Trois secondes au plus ; un seul à la fois, par la file des surcouches (rang `moment`,
+entre le retour d'une question et les gains, § 10) ; jamais au-dessus d'une question (un moment né
+pendant une question est oublié ; une question qui s'ouvre ferme le moment en cours) ; un moment
+qui n'a pas pu se montrer en dix secondes est oublié ; mouvement réduit : un bandeau immobile de
+2 s ; interrupteur coupé : rien. Décoratif (`aria-hidden`) : tout ce qu'il montre se lit déjà dans
+le bandeau et le carnet. Aucune bourse.
+
+| Moment          | D'où il se déduit (entre deux lectures de la projection) | Scène                                                                                                                                                       |
+| --------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Le tour s'ouvre | `round.number` augmente, tour non clos                   | un parchemin se déroule : « Tour {n} » en Cinzel, puis s'enroule                                                                                            |
+| Le voile avance | `voilePosition` augmente                                 | le nom de la phase sur un ruban, `GL_icone_voile` en repère fixe ; le voile reste la perte de couleur du plateau                                            |
+| Une page tient  | une page du carnet passe à `tenue`                       | la vignette de la page du gris à la couleur, de gauche à droite (sans elle, son titre sur parchemin) ; un fil doré (Licornes) et un brun (Gnomes) se nouent |
+| Le camp         | la partie passe à `ended` (`auCamp`)                     | la scène du monde en fond (parchemin sans elle), les figurines des équipes autour d'un feu                                                                  |
+
+Il n'existe pas de carte « Au camp » : la scène du camp est posée dans le moment fort, par-dessus
+la projection, au moment où la caravane arrive au camp. Les deux couleurs de peuple des fils ne
+vivent que dans cette scène ; le fil du plateau reste doré pour tous (§ 12).
