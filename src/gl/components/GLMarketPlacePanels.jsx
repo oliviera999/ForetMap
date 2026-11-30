@@ -1,3 +1,4 @@
+import { GLJetonGemme } from './GLJetonGemme.jsx';
 import { useState } from 'react';
 import { GLButton } from './ui/GLButton.jsx';
 import { GLField } from './ui/GLField.jsx';
@@ -340,7 +341,7 @@ export function GLMarketComptoirPanel({ place }) {
                   disabled={place.busy}
                   onClick={() => place.acheterParure(p.code)}
                 >
-                  💎 {p.prix}
+                  <GLJetonGemme /> {p.prix}
                 </GLButton>
               </span>
             ) : (

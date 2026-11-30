@@ -1,3 +1,5 @@
+import { GLJetonGemme } from './GLJetonGemme.jsx';
+
 // Libellés d'aide adaptés aux enfants (9–12 ans) : expliquent « ce que c'est »
 // derrière les cœurs et les gemmes, réutilisés en title + aria-label.
 const HEALTH_HELP = 'Cœurs : tes points de vie';
@@ -31,9 +33,7 @@ export function GLVitalityCounts({
         title={gemmesSeules ? GEMMES_HELP : POWER_HELP}
         aria-label={gemmesSeules ? GEMMES_HELP : POWER_HELP}
       >
-        <span className="foretmap-emoji-text-mixed" aria-hidden>
-          💎
-        </span>{' '}
+        <GLJetonGemme className="foretmap-emoji-text-mixed" />{' '}
         <span className="gl-vitality-count-value">{Number(power) || 0}</span>
       </span>
       {showHint ? (
