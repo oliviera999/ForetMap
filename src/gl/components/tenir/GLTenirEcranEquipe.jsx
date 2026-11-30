@@ -7,6 +7,7 @@ import { GLTenirBandeau } from './GLTenirBandeau.jsx';
 import { GLTenirMoment } from './GLTenirMoment.jsx';
 import { GLTenirTiroir } from './GLTenirTiroir.jsx';
 import { OLU_LIGNE_COMPTES } from '../../constants/tenirTextes.js';
+import { peupleDeLEquipe, tableDeJeuActive, useGlTableDeJeu } from '../../utils/glTableDeJeu.js';
 import {
   aucunGesteDuTour,
   bandeauxDuMoment,
@@ -54,7 +55,10 @@ export function GLTenirEcranEquipe({
   onJeter = null,
   /** Résultat de `useGlChasse` (fouille au clic, question, carnet) ; `null` hors chasse. */
   chasse = null,
-  /** Modules G&L (`rewardsEnabled` conditionne « Mes badges ») ; `null` = tout allumé. */
+  /**
+   * Modules G&L (`rewardsEnabled` conditionne « Mes badges », `tableDeJeuEnabled` la table de
+   * jeu) ; `null` = tout allumé.
+   */
   modules = null,
   /** Tablette d'équipe (lien de classe) : ni badges ni chimère à proposer ; « Changer d'équipe ». */
   tablette = false,
@@ -86,6 +90,9 @@ export function GLTenirEcranEquipe({
    */
   finDuTour = null,
 }) {
+  // La table de jeu (lot ecrans-7) : sur la tablette et le compte d'un élève, jamais au poste
+  // du prof (la console reste l'outil ForêtMap, décision 34).
+  const table = useGlTableDeJeu(!agirPourEquipe && tableDeJeuActive(modules));
   const phaseServie = tenir?.round?.phase || null;
   const tourOuvert = !!phaseServie && phaseServie !== 'clos';
   // Olu dit une fois, sur la tablette, où s'ouvrent le Marché et le Seuil — pas tant que le
@@ -311,7 +318,9 @@ export function GLTenirEcranEquipe({
     <section
       className={`gl-tenir-ecran${tablette ? ' gl-tenir-ecran--tablette' : ''}${
         agirPourEquipe ? ' gl-tenir-ecran--poste' : ''
-      }${moment.fouille ? ' is-fouille' : ''}`}
+      }${moment.fouille ? ' is-fouille' : ''}${table.active ? ` ${table.className}` : ''}`}
+      style={table.style}
+      data-peuple={table.active ? peupleDeLEquipe(team) : undefined}
       aria-label={`Équipe ${team.name}`}
       data-testid="gl-tenir-equipe"
       data-surface={tenir.surface || undefined}
@@ -330,6 +339,7 @@ export function GLTenirEcranEquipe({
         reconnexion={tempsReelCoupe || !!etatPerime}
         onReconnecter={relire}
         occupe={tourApi.busy}
+        table={table.active}
       />
       <div className="gl-tenir-ecran__corps">
         {/* Pendant une question (case ou zone), le plateau se floute et sort de l'arbre
@@ -393,6 +403,7 @@ export function GLTenirEcranEquipe({
             onPasserQuestion={
               agirPourEquipe ? () => caseQuestion.passer(questionDue?.markerId ?? null) : null
             }
+            table={table.active}
           />
         </div>
         <GLTenirTiroir

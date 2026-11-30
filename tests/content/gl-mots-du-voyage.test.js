@@ -100,6 +100,13 @@ const REGISTRE_ELEVE = [
   'src/gl/constants/glDiscoveryTour.js',
   'src/gl/constants/app-runtime.js',
   'src/gl/AppGL.jsx',
+  // La table de jeu (lot ecrans-7) : plaques de rôle, jetons, barre d'un élève.
+  'src/gl/utils/glTableDeJeu.js',
+  'src/gl/components/GLJetonGemme.jsx',
+  'src/gl/components/GLIconePeinte.jsx',
+  'src/gl/components/GLTopBar.jsx',
+  'src/gl/components/GLVitalityDisplay.jsx',
+  'src/gl/components/GLHelpDock.jsx',
 ];
 
 /** Aide par onglet : entrées lues par le prof ou avant le miroir, hors contrôle. */
@@ -170,6 +177,7 @@ const LISTE_BLANCHE = [
     'parcours `mj`, réservé au prof',
   ],
   ['src/gl/components/GLAppBanners.jsx', 'Vue joueur (aperçu)', 'bandeau « Voir comme » du prof'],
+  ['src/gl/components/GLTopBar.jsx', 'Passer en vue joueur', 'bascule de vue, réservée au staff'],
   [
     'src/gl/components/GLAppBanners.jsx',
     'Navigation limitée aux onglets joueur',

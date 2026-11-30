@@ -408,6 +408,9 @@ Styles : bloc « Projection, mode tableau » de `src/gl/styles/gl-tenir.css` ; e
 
 ## Écrans de séance (20 novembre 2026)
 
+> L'habillage de ces écrans (la table de jeu : cadre du peuple, plaque de rôle « …, à toi »,
+> jetons de verre, pictogramme du voile) est décrit dans `docs/GL_TABLE_DE_JEU.md`.
+
 Trois écrans servent en classe ; ce lot n'a changé aucune règle, aucun schéma, et une seule
 route (un champ optionnel sur l'envoi d'un média, voir « Accueil » plus bas).
 

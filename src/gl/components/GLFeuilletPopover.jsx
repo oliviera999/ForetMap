@@ -1,4 +1,5 @@
 import { DialogShell } from '../../components/DialogShell.jsx';
+import { GLJetonGemme } from './GLJetonGemme.jsx';
 import { MascotSpeaker } from '../../shared/components/MascotSpeaker.jsx';
 import { SpeechBubble } from '../../shared/components/SpeechBubble.jsx';
 import { useMediaQuery } from '../../shared/hooks/useMediaQuery.js';
@@ -85,7 +86,7 @@ export function GLFeuilletPopover({
         <div className="gl-feuillet-popover__mechanics" aria-label="Effets de jeu">
           {gemCost > 0 ? (
             <span className="gl-feuillet-popover__mech-item">
-              <span aria-hidden="true">💎</span>
+              <GLJetonGemme />
               {` Coût : ${gemCost} gemme${gemCost > 1 ? 's' : ''}`}
             </span>
           ) : null}

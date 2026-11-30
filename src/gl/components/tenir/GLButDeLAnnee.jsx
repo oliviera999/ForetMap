@@ -1,3 +1,5 @@
+import { GLJetonGemme } from '../GLJetonGemme.jsx';
+
 /**
  * Le but de l'année (ensemble unifié, M19) : la Consécration, visible **grisée** dès le
  * chapitre 1, avec son prix. Ce n'est pas un bouton : rien ne s'y lance. Elle dit seulement
@@ -18,7 +20,7 @@ export function GLButDeLAnnee({ but }) {
         <span className="foretmap-emoji-text-mixed" aria-hidden="true">
           {but.emoji || '🏅'}
         </span>{' '}
-        {but.nom} · {but.cout} 💎
+        {but.nom} · {but.cout} <GLJetonGemme />
       </span>
       <span className="gl-hint gl-but-annee__texte">
         {' '}

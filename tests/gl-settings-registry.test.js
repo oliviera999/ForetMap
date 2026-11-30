@@ -95,6 +95,8 @@ const HISTORICAL_MODULE_KEYS = [
   'modules.voyageur_sounds_enabled',
   // Badges individuels « Tenir à deux » sur le moteur commun (migration 339).
   'modules.rewards_enabled',
+  // Table de jeu : habillage des écrans d'élève (chantier G&L « décisions », lot ecrans-7).
+  'modules.table_de_jeu_enabled',
 ];
 
 test('les listes de clés gameplay / modules / gating sont inchangées', () => {

@@ -133,7 +133,8 @@ test.describe('GL — escalier du chapitre 1', () => {
     // au-dessus, les autres gestes ouverts en puces. Aucun bouton de sort, même grisé.
     const maintenant = page.getByTestId('gl-tenir-maintenant');
     await expect(maintenant).toBeVisible();
-    await expect(maintenant.locator('.gl-tenir-moment__role')).toHaveText('Gestionnaire');
+    // Table de jeu (lot ecrans-7, allumée par défaut) : la plaque tutoie le rôle appelé.
+    await expect(maintenant.locator('.gl-tenir-moment__role')).toHaveText('Gestionnaire, à toi');
     await expect(maintenant.locator('.gl-tenir-moment__gros')).toHaveAttribute(
       'data-geste',
       'lancer',

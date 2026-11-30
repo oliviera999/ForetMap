@@ -1,4 +1,5 @@
 import { GLInput } from '../ui/GLInput.jsx';
+import { GLJetonGemme } from '../GLJetonGemme.jsx';
 import { GLButton } from '../ui/GLButton.jsx';
 import {
   canEditContributionRow,
@@ -43,7 +44,7 @@ function RosterPlayerInputs({ player, row, required, busy, onUpdateContrib, onCo
       {required.gems > 0 ? (
         <label className="gl-spell-cast-roster__field">
           <span className="gl-visually-hidden">Gemmes pour</span>
-          <span aria-hidden="true">💎</span>
+          <GLJetonGemme />
           <GLInput
             type="number"
             min={0}
@@ -134,7 +135,8 @@ function RosterPlayerRow({
       <div className="gl-spell-cast-roster__identity">
         <strong>{formatPlayerLabel(player)}</strong>
         <span className="gl-spell-cast-roster__balance">
-          {player.healthPoints != null ? `❤️${player.healthPoints} · ` : ''}💎
+          {player.healthPoints != null ? `❤️${player.healthPoints} · ` : ''}
+          <GLJetonGemme />
           {player.powerPoints}
         </span>
         {blockedByCasterKind ? (

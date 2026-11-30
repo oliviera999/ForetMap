@@ -78,7 +78,7 @@ test.describe('GL statistiques joueur', () => {
       { timeout: 20000 },
     );
 
-    await page.getByRole('status', { name: /voir mes statistiques/i }).click();
+    await page.getByRole('status', { name: /voir ma bourse et mes progrès/i }).click();
     await statsResponse;
 
     const dialog = page.getByRole('dialog', { name: 'Ma bourse et mes progrès' });

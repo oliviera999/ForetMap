@@ -5,6 +5,7 @@ import { useGlSessionState } from './hooks/useGlSessionState.js';
 import { useGlGameRuntime } from './hooks/useGlGameRuntime.js';
 import { GL_TAB_STORAGE_KEY, GL_VALID_TABS } from './constants/app-runtime.js';
 import { isModuleEnabled } from './constants/modules.js';
+import { tableDeJeuActive, useGlTableDeJeu } from './utils/glTableDeJeu.js';
 import {
   readStoredGlTab,
   isGlAdminRole,
@@ -643,6 +644,9 @@ export function AppGL() {
   useEffect(() => {
     setVoyageurSoundsAllowed(isModuleEnabled(modules, 'voyageurSoundsEnabled'));
   }, [modules]);
+  // Table de jeu (lot ecrans-7) : posée sur la racine du compte d'un élève, jamais pour le staff
+  // ni pour un invité (vitrine, borne : lot ecrans-8). L'écran d'équipe la pose lui-même.
+  const tableCompte = useGlTableDeJeu(!isGuest && !isStaff && tableDeJeuActive(modules));
 
   useEffect(() => {
     const nextTitle = String(glConfig?.title || '').trim();
@@ -845,6 +849,7 @@ export function AppGL() {
         <GLTeamSessionView
           auth={auth}
           token={token}
+          modules={modules}
           onQuit={() => {
             logout();
             setClassLink({ open: true, token: null, notice: '' });
@@ -1024,8 +1029,8 @@ export function AppGL() {
           paused={tourOuvertPourMoi || ecranEquipePleinEcran}
         >
           <div
-            className={`gl-app${compactNav ? ' gl-app--has-bottom-nav' : ''}${isGuest ? ' gl-app--discovery' : ''}${kioskMode ? ' gl-app--kiosque' : ''}${ecranEquipePleinEcran ? ' gl-app--ecran-equipe' : ''}`}
-            style={glAppStyle}
+            className={`gl-app${compactNav ? ' gl-app--has-bottom-nav' : ''}${isGuest ? ' gl-app--discovery' : ''}${kioskMode ? ' gl-app--kiosque' : ''}${ecranEquipePleinEcran ? ' gl-app--ecran-equipe' : ''}${tableCompte.active ? ` ${tableCompte.className}` : ''}`}
+            style={tableCompte.style ? { ...glAppStyle, ...tableCompte.style } : glAppStyle}
           >
             <AppStatusSticky />
             {kioskMode && kioskAttract ? (
@@ -1089,6 +1094,7 @@ export function AppGL() {
               showVersion={showStaffAdminUi}
               appVersion={appVersion}
               seance={modeSeance}
+              table={tableCompte.active}
             />
 
             {showsPlayerChrome && !isGuest && isModuleEnabled(modules, 'voyageurEnabled') ? (
