@@ -31,8 +31,8 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | `ecrans-6` | ecrans | 2 | Les mots du voyage à l'écran, « Mon sac », la visite d'Olu, le fond du plateau | 4 | `ecrans-5`, `contenu-2` | fumée | — | moyenne | fusionné (`67cb14c67`) |
 | `ecrans-7` | ecrans | 2 | La table de jeu I : matières, tablette d'équipe, gemmes, typographie, barre | 5 | `ecrans-6`, `contenu-6` | fumée | — | forte | fusionné |
 | `ecrans-8` | ecrans | 2 | La table de jeu II : cinq onglets, « Mon sac » en deux états, surcouches, projection | 4 | `ecrans-7`, `contenu-6` | fumée | — | forte, reprise prévue | fusionné |
-| `ecrans-9` | ecrans | 2 | Le plateau : symboles gravés, figurines, voile qui pâlit, fil doré | 5 | `ecrans-8` | fumée | — | moyenne | en cours |
-| `ecrans-10` | ecrans | 2 | La fouille et l'oiseau | 6 | `ecrans-9` | fumée | — | moyenne | à faire |
+| `ecrans-9` | ecrans | 2 | Le plateau : symboles gravés, figurines, voile qui pâlit, fil doré | 5 | `ecrans-8` | fumée | — | moyenne | fusionné |
+| `ecrans-10` | ecrans | 2 | La fouille et l'oiseau | 6 | `ecrans-9` | fumée | — | moyenne | en cours |
 | `ecrans-11` | ecrans | 2 | Les moments forts et les sons du tour | 5 | `ecrans-10` | fumée | — | moyenne | à faire |
 | `contenu-1` | contenu | 1 | Catalogues du tour : erreurs d'Olu, péripéties, retours, questions de lecture, mots du voyage | 6 | — | fumée | — | forte | fusionné (`393efbb`) |
 | `contenu-2` | contenu | 1 | Pistes de zone, badges, Passeur, textes d'écran, pseudo de la Lettre | 6 | `contenu-1` | fumée | — | moyenne | fusionné (`b124990`) |
@@ -43,14 +43,14 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | `fin-1` | fin | 3 | Décisions consignées et règles v4 | 5 | tous les lots des vagues 1 et 2 | complet | — | moyenne | à faire |
 | `fin-2` | fin | 3 | Docs de référence, docs du prof, skills, vérifications complètes | 4 | `fin-1` | complet | — | forte, reprise prévue | à faire |
 
-Sessions de lot lancées : 20 sur 24. Reprises lancées : 4 sur 8.
+Sessions de lot lancées : 21 sur 24. Reprises lancées : 4 sur 8.
 
 ## Vagues
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 13 / 13 (clôture `7a8fac5`, vérifications vertes) | #778 (fusionnée le 29/11 à 20 h 36) | `10bf1be` | 1.268.0 (`ad12764`) | 1.268.0 (déployée le 29/11 à 20 h 40, révision `ad12764`) |
-| 2 | 6 / 9 | — | — | — | — |
+| 2 | 7 / 9 | — | — | — | — |
 | 3 | 0 / 2 | — | — | — | — |
 
 ## Migrations (étiquette → fichier)
@@ -129,6 +129,7 @@ Pièges constatés : un arbre de travail n'a pas de `.env` (lancer par `node -r 
 | 30/11 08 h 35 | vérificateur 9 | `ee3514c` | vert : `npm test` 4 échecs connus (remote-media), `test:ui` 7 110/7 110, `test:content` vert, build vert ; banc ensemble-unifie 10/10 et multi-appareils 5/5, 0 5xx, 0 fuite, attendus manqués connus seulement ; bundle JS 509,9/510 Ko, CSS 356,8/360 Ko (mesure en `NODE_ENV=production`) |
 | 30/11 09 h 37 | ecrans-8 | `8b267f2` | banc fumée vert (ensemble-unifie 10/10, multi-appareils 5/5) ; aucune migration ; e2e 47 verts ; questions de prod lues par l'orchestratrice : aucune clé `content.tour` en prod (bulles servies par le code), `modules.tutorials_enabled` = faux (base), `modules.forum_enabled` = vrai (défaut) |
 | 30/11 09 h 45 | ecrans-9 | — | première session arrêtée de l'extérieur après une minute, sans rien pousser ; relancée à la demande d'Oliv (« reprends »), comptée comme reprise |
+| 30/11 10 h 34 | ecrans-9 | `cad74cd` | banc fumée vert (ensemble-unifie 10/10, multi-appareils 5/5) ; aucune migration, aucun fichier serveur ; prop `tableDeJeu` sur le plateau (console du prof inchangée) ; `npm test` 13 échecs dont 3 nouveaux à confirmer (`gl-page-temoin-rang`, `mcp-domain-tasks`, `student-referents-visibility`) → vérificateur 10 |
 
 ## Prod au lancement
 
@@ -193,6 +194,8 @@ cases au nouveau texte, 0 à l'ancien. Aucune autre écriture : rien d'autre dan
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
 ### À relire
+
+ecrans-9 : `team.titre` et « voile à N cases » réservés au lecteur d'écran sous la figurine ; lisibilité à 8 m du fanion (11 px) et des symboles gravés (~15 px sur tablette) ; les 11 glyphes de repli ; coût du voile non mesuré sur vraie tablette (rapport `rapports/ecrans-9.md`, captures `docs/captures/gl-decisions/ecrans-9/`).
 
 ecrans-8 : trois bulles d'Olu (« ? » → « Comprendre le jeu »), « Observer, nommer, mesurer. » à la place de « Pour l'instant rien ici… », forum sans message caché à un élève, tutoriels sans entrée d'élève ni d'invité (module éteint en prod de toute façon) ; propositions de bulles et d'aide pour « Le carnet » et « La caravane » (rapport `rapports/ecrans-8.md`, captures `docs/captures/gl-decisions/ecrans-8/`).
 
