@@ -955,7 +955,7 @@ export function AppGL() {
       <div className="gl-app gl-app--guest gl-app--projection" style={glAppStyle}>
         {/* Session invitée : le runtime ne charge pas `gameState` pour elle — la vue s'abonne
             elle-même aux évènements de la partie. */}
-        <GLProjectionView gameId={Number(auth.projection.gameId)} token={token} />
+        <GLProjectionView gameId={Number(auth.projection.gameId)} token={token} modules={modules} />
       </div>
     );
   }
@@ -1292,7 +1292,11 @@ export function AppGL() {
                     />
                   ) : null}
                   {tab === 'parents' && guestDemoProfile === 'parents' ? (
-                    <GLParentsDemoView onNavigate={navigateTab} biomeSlugs={chapterBiomeSlugs} />
+                    <GLParentsDemoView
+                      onNavigate={navigateTab}
+                      biomeSlugs={chapterBiomeSlugs}
+                      modules={modules}
+                    />
                   ) : null}
                   {tab === 'seuil' && isModuleEnabled(modules, 'voyageurEnabled') && (
                     <GLSeuilView

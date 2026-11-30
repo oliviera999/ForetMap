@@ -16,6 +16,8 @@ import { porteeParLeVent, TEXTE_VENT_DE_LA_CARAVANE } from '../../utils/glTenirM
 import { PHASE_AUCUN_TOUR, titreDuTour } from '../../constants/tenirPhases.js';
 import { MusicPlayer } from '../MusicPlayer.jsx';
 import { resolvePlateauMusicBiomeSlug } from '../../utils/glPlateauMusicProgress.js';
+import { GL_ICONE_VOILE, tableDeJeuActive, useGlTableDeJeu } from '../../utils/glTableDeJeu.js';
+import { GLIconePeinte } from '../GLIconePeinte.jsx';
 
 /** États d'une page du carnet → libellé affiché (jamais l'état brut). */
 export const PAGE_ETAT_LABELS = Object.freeze({
@@ -208,7 +210,11 @@ const RELOAD_JITTER_MS = 500;
  * pour elle. La vue s'abonne donc elle-même aux évènements de la partie (`gl:game:event`,
  * `gl:game:equipe` — même patron que `GLTeamSessionView`) et se recharge à chacun.
  */
-export function GLProjectionView({ gameId, token, refreshKey = 0 }) {
+export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null }) {
+  // Table de jeu (lot ecrans-8) : bandeau en plaque de laiton, plateau dans un cadre neutre,
+  // colonne en cartes de parchemin, équipes en fanions. Jamais une bourse, jamais de matière de
+  // peuple (la projection est à toute la caravane). Interrupteur coupé : le rendu d'avant.
+  const table = useGlTableDeJeu(tableDeJeuActive(modules));
   const [state, setState] = useState(null);
   const [tour, setTour] = useState(null);
   const [carnet, setCarnet] = useState(null);
@@ -332,17 +338,38 @@ export function GLProjectionView({ gameId, token, refreshKey = 0 }) {
     <div
       className={`gl-projection${carteOuverte ? ' gl-projection--carte' : ''}${
         erreurOlu ? ' gl-projection--olu' : ''
-      }`}
+      }${table.active ? ` ${table.className}` : ''}`}
+      style={table.style}
       data-testid="gl-projection"
       data-vue={carteOuverte ? 'carte' : 'plateau'}
     >
       <header className="gl-projection__banner">
         <h1>{state?.game?.name || 'Projection'}</h1>
         <p className="gl-projection__tour" data-testid="gl-projection-tour">
+          {/* Le pictogramme du voile : un repère fixe, à côté des mots qui le nomment (la phase
+              « Le voile avance », sa case). Décoratif ; sans image, le texte seul. */}
+          {table.active && round?.phase === 'souffle' ? (
+            <GLIconePeinte
+              cle={GL_ICONE_VOILE}
+              className="gl-icone-voile"
+              testId="gl-projection-icone-voile-phase"
+            />
+          ) : null}
           {/* Tant que le tour n'est pas lu, on ne dit rien : jamais un « bientôt » à tort. */}
           <strong>{round ? titreDuTour(round) : tour ? PHASE_AUCUN_TOUR : ''}</strong>
           {voileNumero != null ? (
-            <span className="gl-projection__voile"> · le voile est à la case {voileNumero}</span>
+            <span className="gl-projection__voile">
+              {' '}
+              ·{' '}
+              {table.active ? (
+                <GLIconePeinte
+                  cle={GL_ICONE_VOILE}
+                  className="gl-icone-voile"
+                  testId="gl-projection-icone-voile-case"
+                />
+              ) : null}
+              le voile est à la case {voileNumero}
+            </span>
           ) : null}
         </p>
         <div className="gl-projection__outils">
@@ -474,6 +501,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0 }) {
                   active={
                     round?.equipeActiveId != null && Number(round.equipeActiveId) === Number(t.id)
                   }
+                  fanion={table.active}
                 />
               ))}
             </ul>
@@ -574,23 +602,38 @@ function ProjectionErreurOlu({ erreur }) {
   );
 }
 
-/** Une équipe en grosse pastille : mascotte, nom, case, et ce qui la concerne ce tour-ci. */
-function ProjectionEquipe({ team, fiche, voile, active, round }) {
+/**
+ * Une équipe : mascotte, nom, case, et ce qui la concerne ce tour-ci. Jamais sa bourse.
+ * `fanion` (table de jeu) : un fanion à la couleur de l'équipe, sa mascotte en médaillon — le nom
+ * et la case restent sur du parchemin. Sans lui : la grosse pastille d'avant.
+ */
+function ProjectionEquipe({ team, fiche, voile, active, round, fanion = false }) {
   const mentions = mentionsDEquipe(team, voile, round);
+  const mascotte = (
+    <GLMascotAvatar
+      mascotId={fiche?.mascot_id}
+      size={56}
+      fallbackType={team.type}
+      fallbackPrimaryColor={fiche?.color || undefined}
+      fallbackLabel={team.name}
+    />
+  );
   return (
     <li
-      className={`gl-projection__team gl-projection__team--${team.type}${active ? ' is-active' : ''}`}
+      className={`gl-projection__team gl-projection__team--${team.type}${active ? ' is-active' : ''}${
+        fanion ? ' gl-projection__team--fanion' : ''
+      }`}
       style={{ '--gl-team-color': fiche?.color || undefined }}
       aria-current={active ? 'true' : undefined}
       data-team-id={team.id}
     >
-      <GLMascotAvatar
-        mascotId={fiche?.mascot_id}
-        size={56}
-        fallbackType={team.type}
-        fallbackPrimaryColor={fiche?.color || undefined}
-        fallbackLabel={team.name}
-      />
+      {fanion ? (
+        <span className="gl-projection__fanion" data-testid="gl-projection-fanion">
+          <span className="gl-projection__medaillon">{mascotte}</span>
+        </span>
+      ) : (
+        mascotte
+      )}
       <div className="gl-projection__team-texte">
         <strong className="gl-projection__team-nom">{team.name}</strong>
         <span className="gl-projection__team-case">case {numeroCase(team.pathIndex) ?? '—'}</span>
@@ -598,6 +641,10 @@ function ProjectionEquipe({ team, fiche, voile, active, round }) {
           <span className="gl-projection__team-mentions">
             {mentions.map((m) => (
               <span key={m} className="gl-projection__mention">
+                {/* Le pictogramme du voile, à côté de la mention qui le nomme. */}
+                {fanion && /voile/.test(m) ? (
+                  <GLIconePeinte cle={GL_ICONE_VOILE} className="gl-icone-voile" />
+                ) : null}
                 {m}
               </span>
             ))}

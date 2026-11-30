@@ -2,6 +2,7 @@ import { getBuildBrand } from '../../../shared/brand/brandNames.js';
 import { privacyNoticeHref } from '../../../shared/privacy/privacyNoticePath.js';
 import { GLButton } from '../ui/GLButton.jsx';
 import { GLParentsDemoQuiz } from './GLParentsDemoQuiz.jsx';
+import { tableDeJeuActive, useGlTableDeJeu } from '../../utils/glTableDeJeu.js';
 
 /**
  * Onglet **« Pour les parents »** de la vitrine (`?demo=parents`) : visible seulement dans
@@ -60,13 +61,20 @@ const LEARNINGS = Object.freeze([
   },
 ]);
 
-export function GLParentsDemoView({ onNavigate, biomeSlugs = [] }) {
+export function GLParentsDemoView({ onNavigate, biomeSlugs = [], modules = null }) {
+  // Table de jeu (lot ecrans-8) : fond bois, contenu sur des cartes de parchemin. Avant le miroir,
+  // le vrai monde : jamais de matière de peuple ici (pas de `data-peuple`).
+  const table = useGlTableDeJeu(tableDeJeuActive(modules));
   const brand = getBuildBrand();
   const gameName = brand.glName || 'Gnomes & Licornes';
   const orgName = brand.orgName || '';
 
   return (
-    <article className="gl-panel gl-parents-demo fade-in" data-testid="gl-parents-demo">
+    <article
+      className={`gl-panel gl-parents-demo fade-in${table.active ? ` ${table.className}` : ''}`}
+      style={table.style}
+      data-testid="gl-parents-demo"
+    >
       <header className="gl-parents-demo__head">
         <p className="gl-parents-demo__eyebrow">Visite pour les parents</p>
         <h2>{gameName} en cinq minutes</h2>

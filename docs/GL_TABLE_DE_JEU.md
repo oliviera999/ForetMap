@@ -22,7 +22,8 @@ règle du jeu ne change.**
 | Racines qui portent `.gl-table`                            | `GLTenirEcranEquipe` (tablette d'équipe et écran d'équipe du compte d'un élève, avec `data-peuple`) ; la racine `.gl-app` du compte d'un élève (`AppGL`, jamais pour le staff ni pour un invité) |
 
 Rien ne vit dans `src/shared/styles/*` ni dans `src/index.css` (budget de l'écran de connexion
-de ForêtMap). La feuille pèse 9,1 Ko minifiée (2,4 Ko compressée).
+de ForêtMap). La feuille pèse 13,1 Ko minifiée (3,1 Ko compressée) après le lot ecrans-8 ;
+l'habillage de « Mon sac » vit dans `src/gl/styles/gl-seuil.css`, chargée avec sa vue.
 
 ## 2. L'interrupteur « Table de jeu »
 
@@ -268,3 +269,46 @@ s'affichent toujours), `GLVoyageurGainToast` et `GLRewardsPanel` (gain ou badge)
 du haut de l'application (narration, tour, sort refusé) et les fenêtres qu'un élève ouvre
 lui-même (profil, bourse, « Comprendre le jeu », notifications) ne sont pas des surcouches
 automatiques : ils ne passent pas par la file.
+
+## 11. Projection, vitrine des parents, connexion (lot ecrans-8)
+
+- **Projection** (`GLProjectionView`, qui reçoit `modules` pour l'interrupteur) : racine
+  `.gl-table`, **sans** `data-peuple` (la projection est à toute la caravane). Le bois sous tout
+  l'écran ; le bandeau en plaque de laiton ; le plateau dans un cadre de laiton fin (aucune image
+  de cadre prévue) ; la colonne, les faits du tour, l'erreur du jour d'Olu et la question en
+  cartes de parchemin ; les équipes en **fanions** à leur couleur (`--gl-team-color`), la mascotte
+  en médaillon, le nom et la case sur du parchemin. **Jamais une bourse.** Corps de 22 px au
+  moins. Le pictogramme `GL_icone_voile` se pose à côté des trois mentions qui nomment le voile :
+  « Le voile avance » (phase), « · le voile est à la case _n_ » (bandeau), « sous le voile »
+  (mention d'équipe) ; sans image, le texte seul. Adresse : « vous ».
+- **Connexion** (`GLAuthView`) et **vitrine des parents** (`GLParentsDemoView`) : fond bois
+  (`GL_table_bois` en `cover`, sinon son repli ; couleur unie sous 640 px) sous l'image d'accueil,
+  formulaire et contenu sur des cartes de parchemin. Avant le miroir, le vrai monde : **pas de
+  matière de peuple ici**. Le formulaire reste utilisable au clavier, contraste AA.
+- Interrupteur coupé : le rendu d'avant, sur les trois écrans.
+
+### Clés d'image du lot ecrans-8
+
+Aucune n'est versionnée : tout marche en replis (`docs/captures/gl-decisions/ecrans-8/`).
+
+| Clé (forme `GL_`)                                                                            | Emploi                                                            | Repli                                                             |
+| -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `GL_icone_sac`, `GL_icone_chemin`, `GL_icone_carnet`, `GL_icone_nature`, `GL_icone_caravane` | onglets d'un élève, 28 px                                         | le libellé seul, sans emoji                                       |
+| `GL_icone_comprendre`                                                                        | bouton « Comprendre le jeu » du dock, 28 px                       | le libellé seul, sans emoji                                       |
+| `GL_sac_gnome_ferme`, `GL_sac_licorne_ferme`                                                 | le sac fermé d'un élève, pendant le tour (facultatives)           | le bloc dans la matière du peuple (chêne ; argent et liseré bleu) |
+| `GL_sac_gnome_ouvert`, `GL_sac_licorne_ouvert`                                               | le sac ouvert, à la veillée (facultatives)                        | rien                                                              |
+| `GL_veillee_toile`                                                                           | matière de fond de la veillée (variable `--gl-veillee-toile-img`) | toile de lin unie et lueur chaude, en CSS                         |
+| `GL_gemme_verre`, `GL_table_bois`, `GL_icone_voile`                                          | déjà décrites au § 4 : bourse du sac, bois, pictogramme du voile  | § 4                                                               |
+
+`GL_icone_seuil` n'est plus employée (elle ne l'a jamais été par le code de la table).
+
+### Tests du lot ecrans-8
+
+| Test                                                                                              | Ce qu'il garde                                                                                         |
+| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `tests-ui/gl/glAppShellHelpers.test.js`, `tests-ui/gl/gl-table-navigation.test.jsx`               | cinq onglets, ordre, table de correspondance, téléphone, garde-fous des libellés                       |
+| `tests-ui/gl/GLTopBar.test.jsx`, `GLCarnetView`, `GLCaravaneView`, `GLComprendrePanel`            | barre sans emoji pour un élève, emoji du prof, sous-onglets, les cinq entrées de « Comprendre le jeu » |
+| `tests-ui/gl/GLSeuilView.test.jsx`, `tests-ui/gl/gl-table-sac.test.jsx`                           | les deux états du sac, la Loupe seule, jamais de bloc vide, contraste de la veillée, crayon du copiste |
+| `tests-ui/gl/glOverlayQueue.test.jsx`, `tests-ui/gl/gl-table-sous-onglets-vides.test.jsx`         | une surcouche à la fois, le jeu passe, gains retenus pendant le tour, sous-onglets vides absents       |
+| `tests-ui/gl/gl-table-projection.test.jsx`                                                        | fanions, jamais de bourse, pas de `data-peuple` en projection, à la connexion ni dans la vitrine       |
+| `e2e/gl-cinq-onglets.spec.js`, `e2e/gl-mon-sac.spec.js`, `e2e/gl-table-connexion-vitrine.spec.js` | la navigation réelle, le sac fermé qui tient sans défiler, les captures en replis                      |
