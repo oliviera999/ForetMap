@@ -85,17 +85,18 @@ Il poursuit trois objectifs, dans l'ordre :
 
 ### Gnomes & Licornes (GL)
 
-| Document                                                         | Contenu                                                                                                                    | Statut    |
-| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | --------- |
-| [gl/presentation.md](gl/presentation.md)                         | Vue d'ensemble : concept du jeu, rôles, tour des modules                                                                   | ✅ Rédigé |
-| [gl/lore-deux-peuples.md](gl/lore-deux-peuples.md)               | Socle narratif « Les deux peuples du seuil » : textes prêts à coller (page monde, feuillets, QCM lore)                     | ✅ Rédigé |
-| [gl/roles-et-connexion.md](gl/roles-et-connexion.md)             | Joueur, invité, MJ, admin : qui peut faire quoi                                                                            | ✅ Rédigé |
-| [gl/chapitres-et-progression.md](gl/chapitres-et-progression.md) | Chapitres, déroulement d'une partie, progression                                                                           | ✅ Rédigé |
-| [gl/carte-du-royaume.md](gl/carte-du-royaume.md)                 | La carte du royaume, zones, repères et effets gnome/licorne                                                                | ✅ Rédigé |
-| [gl/economie-marche-sorts.md](gl/economie-marche-sorts.md)       | Cœurs et gemmes, schéma des flux, marché, sortilèges                                                                       | ✅ Rédigé |
-| [gl/qcm-et-pedagogie.md](gl/qcm-et-pedagogie.md)                 | QCM biomes et lore, conditionnement du « marquer appris »                                                                  | ✅ Rédigé |
-| [gl/guide-du-mj.md](gl/guide-du-mj.md)                           | Guide pratique du MJ : avant/pendant/après + incidents courants                                                            | ✅ Rédigé |
-| [gl/audit-mecaniques-2026-08.md](gl/audit-mecaniques-2026-08.md) | **Audit des mécaniques de jeu (23/08/2026) et options de finition** : état certifié, écarts corrigés, décisions à trancher | ✅ Rédigé |
+| Document                                                         | Contenu                                                                                                            | Statut    |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | --------- |
+| [gl/essentiel-mj.md](gl/essentiel-mj.md)                         | **L'essentiel du maître du jeu** : en deux pages, vos gestes, les rôles, l'escalier du chapitre 1, les mots à dire | ✅ Rédigé |
+| [gl/deroule-partie.md](gl/deroule-partie.md)                     | **Déroulé d'une partie** : une séance minute par minute, un chapitre de bout en bout, la partie au tableau         | ✅ Rédigé |
+| [gl/presentation.md](gl/presentation.md)                         | Vue d'ensemble : une année en Quatre mondes, deux peuples, le carnet, le voile ; rôles et modules                  | ✅ Rédigé |
+| [gl/lore-deux-peuples.md](gl/lore-deux-peuples.md)               | Socle narratif « Les deux peuples du seuil » : textes prêts à coller (page monde, feuillets, QCM lore)             | ✅ Rédigé |
+| [gl/roles-et-connexion.md](gl/roles-et-connexion.md)             | Joueur, invité, MJ, admin ; connexion, tablette d'équipe, projection, deux surfaces                                | ✅ Rédigé |
+| [gl/chapitres-et-progression.md](gl/chapitres-et-progression.md) | Plateaux et chapitres, équipes, escalier, voile, carnet, camp, honneurs et badges                                  | ✅ Rédigé |
+| [gl/carte-du-royaume.md](gl/carte-du-royaume.md)                 | Le plateau, les cases, les zones de chasse, les plumes et l'oiseau témoin, le voile                                | ✅ Rédigé |
+| [gl/economie-marche-sorts.md](gl/economie-marche-sorts.md)       | Une monnaie (les gemmes), le Marché, les parures, le grimoire                                                      | ✅ Rédigé |
+| [gl/qcm-et-pedagogie.md](gl/qcm-et-pedagogie.md)                 | Question de case et sonde, question de zone et sa piste, lecture, défis, l'erreur qui révèle                       | ✅ Rédigé |
+| [gl/guide-du-mj.md](gl/guide-du-mj.md)                           | Le guide complet du MJ : avant, pendant, après la séance ; le camp ; les incidents                                 | ✅ Rédigé |
 
 _Le sommaire est complet ; il peut évoluer (fusion, découpage, ajout) selon les
 besoins. Vos éditions directes dans ces documents (marqueur `🔧 À implémenter`)

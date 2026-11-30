@@ -54,6 +54,32 @@ Au début d'une tâche (surtout si elle touche le fonctionnel) :
 4. Mettre à jour le sommaire de `docs/reference/README.md` (ligne + statut).
 5. Respecter l'isolement des produits : ForetMap et GL ne se mélangent pas.
 
+## Gnomes & Licornes (`docs/reference/gl/`)
+
+- **Au présent, pour « Tenir à deux » seul** : la doc dit ce qui est. Pas de section datée
+  (« Depuis le … », « (17 novembre) ») : l'historique vit dans `CHANGELOG.md`, les `docs/AUDIT_*`
+  et `docs/prompts/*`. Le jeu classique n'y est décrit que par l'encadré unique des anciennes
+  parties, dans `presentation.md`.
+- **Deux documents du prof** ouvrent la liste de l'application : `essentiel-mj.md` (« L'essentiel
+  du maître du jeu ») et `deroule-partie.md` (« Déroulé d'une partie »). L'ordre de lecture est
+  `READING_ORDER` de `lib/glReferenceDocs.js` (test `tests/gl-reference-docs.test.js`) ; un
+  nouveau document s'y range et dans le sommaire `docs/reference/gl/README.md`.
+- **Chaque libellé cité entre guillemets existe dans `src/gl`** (`git grep`), sinon on reformule
+  sans guillemets. Un geste décrit se retrouve dans `src/gl` ; une règle, dans
+  `docs/GL_TENIR_A_DEUX_REGLES.md` (v4) et le moteur.
+- **Réglages** : la doc décrit le défaut du code, et signale en « ⚠️ » les valeurs différentes
+  de la plateforme du lycée là où un prof les verrait. On nomme un réglage par son libellé
+  d'écran, jamais par sa clé.
+- **Garde de vocabulaire** : `tests/content/gl-reference-docs-vocabulaire.test.js` (job
+  « Contenu pédagogique ») refuse un titre daté, un nombre de mondes autre que quatre, le nom ou
+  le cri de l'oiseau, un point médian, l'ancienne troisième surface, et « cœur » hors de
+  `presentation.md` (deux fois au plus).
+- **Surcouches** : un document édité dans l'application (onglet « Contenus », « Doc de
+  référence ») masque le fichier du dépôt, même après une mise à jour ; « Réinitialiser depuis le
+  dépôt » rend la main au fichier. Après une réécriture, le rappeler à l'admin.
+- Les garde-fous de `gl-tenir-garde-fous` valent aussi pour ces documents (le voile n'agit pas,
+  l'oiseau ne se nomme pas, formes doubles).
+
 ## Style
 
 - Français, phrases complètes, ton d'un guide utilisateur.

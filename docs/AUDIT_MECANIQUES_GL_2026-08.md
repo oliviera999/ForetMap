@@ -4,7 +4,7 @@
 > Il fait l'état certifié des mécaniques au 23 août 2026, corrige les écarts constatés
 > entre le rapport de refonte et le code réel, et propose des **options chiffrées** pour
 > terminer le développement — pensées pour une classe de **6ème**.
-> Retour au sommaire : [../README.md](../README.md)
+> Retour au sommaire : [docs/reference/README.md](reference/README.md) — document sorti de `docs/reference/gl/` le 30/11/2026 : c'est un instantané, pas une référence
 
 **Sources de la certification :** dump de production du 23/08/2026 (133 tables) confronté
 au code de la branche courante. Les chiffres de ce document sont recomptés, pas repris.
@@ -311,5 +311,5 @@ gemme ne doit y être attachée.
 
 ## Pour aller plus loin
 
-[L'économie du jeu](economie-marche-sorts.md) · [La carte du royaume](carte-du-royaume.md) ·
-[QCM et pédagogie](qcm-et-pedagogie.md) · [Guide du MJ](guide-du-mj.md) · [Sommaire](../README.md)
+[L'économie du jeu](reference/gl/economie-marche-sorts.md) · [La carte du royaume](reference/gl/carte-du-royaume.md) ·
+[QCM et pédagogie](reference/gl/qcm-et-pedagogie.md) · [Guide du MJ](reference/gl/guide-du-mj.md) · [Sommaire](reference/README.md)

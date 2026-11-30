@@ -122,8 +122,14 @@ Trois écrans, aucune règle : ils rangent ce que le serveur sert. Rien n'y ouvr
 - **La carte du moment** est une fonction pure : `momentDeLEquipe(entrée)` de
   `src/gl/utils/glTenirMoment.js` rend **un seul** état, le premier vrai de `ETATS_DU_MOMENT`
   (`peripetie`, `main_ailleurs`, `appareil`, `question`, `jet_suspens`, `saisie_des`,
-  `jet_attente`, `retour`, `geste`, `joue`, `souffle`, `camp`, `clos`, `attente`). Le gros bouton
-  suit `ORDRE_DES_GESTES` (répondre, lancer, fouiller, lire, sorts), puis `PUCES_MAX` puces. Les
+  `jet_attente`, `retour`, `geste`, `sonde`, `suivante`, `joue`, `souffle`, `camp`, `clos`,
+  `attente`). Le gros bouton suit `ORDRE_DES_GESTES` (`repondre`, `lancer`, `sonder`,
+  `fouiller`, `lire`, `jeter`), puis `PUCES_MAX` puces. **La sonde n'est jamais un bouton** :
+  quand `sonder` vient en tête (ni question, ni dés), la carte passe à l'état `sonde`
+  (« Sondez le paysage : touchez un dessin. », `TEXTES_DU_MOMENT.sonde`), le plateau s'arme
+  seul (`useGlChasse().sondeMode`) et le toucher envoie `{ x, y, sonde: true }` ; fouiller,
+  lire et les sorts restent en puces. `jet_suspens` n'existe que Relance allumé. `suivante`
+  n'existe qu'au poste du prof (bloc « Équipe active »). Les
   gestes ouverts viennent de `maintenantVousPouvez` (`src/shared/glSortMomentsCore.js`). **Un
   état nouveau a toujours une sortie** (geste, temps réel ou « Continuer »).
 - **Toute la logique de l'écran** (instantané du tour, question de case, Olu, péripétie, état
@@ -157,6 +163,10 @@ Trois écrans, aucune règle : ils rangent ce que le serveur sert. Rien n'y ouvr
   `src/gl/utils/glModeSeance.js`), que `GLTopBar` lit pour se réduire. Les morceaux paresseux de
   la console passent par `lazyAvecReprise` ; une panne réseau rend une phrase française selon
   la session (`glNetworkFailureMessage`, `messagePourEquipe` pour un écran d'équipe).
+- **Table de jeu** (`modules.table_de_jeu_enabled`, défaut vrai ; `docs/GL_TABLE_DE_JEU.md`) :
+  habillage, plateau gravé, plumes de l'oiseau (`GLPlume`, `GLChasseLayer`), moments forts, sons
+  du tour (`useGlTourSons`). Coupé, l'affichage d'avant ; jamais au poste du prof. Aucune règle
+  n'y vit : un geste nouveau se branche sur le moteur, pas sur l'habillage.
 - Mises en page : blocs « Écran d'équipe en trois choses », « Mise en page de l'écran
   d'équipe » et « Projection, mode tableau » à la fin de `src/gl/styles/gl-tenir.css`. Points
   de bascule de `src/shared/breakpoints.js` seulement ; pas de `style={{ … }}` nouveau.
