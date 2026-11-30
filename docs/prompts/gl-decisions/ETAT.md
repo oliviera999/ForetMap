@@ -40,17 +40,17 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | `contenu-4` | contenu | 1 | Carnet de Sélène et notes du copiste : les données | 3 | `contenu-3` | fumée | mig-copiste-carnet (ex N+6) | forte | fusionné (`cc05401`) |
 | `contenu-5` | contenu | 2 | Lexique du voyage, pages servies, vitrine, « +1 » du journal, traces de passage | 7 | `contenu-4`, `ecrans-4`, `ecrans-6` | fumée | mig-pages-servies (remplace N+5 : base neuve et « Mon sac ») | forte | fusionné (`fa07e2748`) |
 | `contenu-6` | contenu | 2 | Les marges du copiste | 5 | `contenu-5` | fumée | — | forte | fusionné (`e55525f9c`) |
-| `fin-1` | fin | 3 | Décisions consignées et règles v4 | 5 | tous les lots des vagues 1 et 2 | complet | — | moyenne | à faire |
+| `fin-1` | fin | 3 | Décisions consignées et règles v4 | 5 | tous les lots des vagues 1 et 2 | complet | — | moyenne | en cours |
 | `fin-2` | fin | 3 | Docs de référence, docs du prof, skills, vérifications complètes | 4 | `fin-1` | complet | — | forte, reprise prévue | à faire |
 
-Sessions de lot lancées : 23 sur 24. Reprises lancées : 5 sur 8.
+Sessions de lot lancées : 24 sur 24. Reprises lancées : 5 sur 8.
 
 ## Vagues
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 13 / 13 (clôture `7a8fac5`, vérifications vertes) | #778 (fusionnée le 29/11 à 20 h 36) | `10bf1be` | 1.268.0 (`ad12764`) | 1.268.0 (déployée le 29/11 à 20 h 40, révision `ad12764`) |
-| 2 | 9 / 9 | — | — | — | — |
+| 2 | 9 / 9 (clôture `8d4c10c` + reprise d'ecrans-10 `6f6fdb4`, banc vert) | #780 (fusionnée le 30/11 à 13 h 21) | `1b101af` | 1.269.0 (`c1d2d8a`) | 1.269.0 (déployée le 30/11 à 13 h 30, révision `c1d2d8a`) |
 | 3 | 0 / 2 | — | — | — | — |
 
 ## Migrations (étiquette → fichier)
@@ -136,6 +136,7 @@ Pièges constatés : un arbre de travail n'a pas de `.env` (lancer par `node -r 
 | 30/11 13 h 15 | clôture vague 2 | `8d4c10c` | main déjà incluse ; 399 sans renumérotation, empreinte à jour ; 9 fragments reportés au CHANGELOG ; vert : lint, format, `test:content`, build, `check:runtime`, `check:bundle` (JS 509,9/510, CSS 358/360) ; `npm test` 4 échecs `remote-media` (environnement) ; banc 0 échec, 0 5xx, attendus manqués connus seulement ; rouges tenus : `zLayers` (`7d55bf4`, ecrans-10.4), e2e `gl-tenir-tableau:497` (texte changé par ecrans-10.1), e2e `gl-profile` (bouton derrière le nom, ecrans-7.5) → tests en retard sur des changements voulus : reprise d'ecrans-10 pour les mettre à jour avant `main` |
 | 30/11 13 h 40 | reprise ecrans-10 | `6f6fdb4` | tests mis à jour sans changer le comportement : `.gl-page-arrachee` passe à `var(--fm-z-tooltip)` (80) dans l'échelle des calques, `gl-tenir-tableau` attend le texte de la tablette, `gl-profile` ouvre le menu du compte ; `test:ui` 7 336/7 337 (`MusicPlayer` instable), 4 e2e 7/7 ; vague 2 prête pour `main` |
 | 30/11 13 h 55 | vague 2 sur `main` | `1b101af` | PR #780 fusionnée par l'API à 13 h 21 ; publication v1.269.0 (`c1d2d8a`) ; servie à 13 h 30 ; lecture 7 bis saine (399/399, 0 écart de catalogue, sauvegarde 11,9 h) ; ancienne valeur de `content.intro` gardée dans « Écritures en prod » |
+| 30/11 14 h 00 | 7 bis vague 2 | — | écrit en prod : `content.intro` (nouveau texte, ancien sauvegardé) et `gameplay.oiseau_temoin_pack_id` ; intro vérifiée par la route publique ; vague 3 ouverte : `fin-1` lancé |
 
 ## Prod au lancement
 
@@ -184,7 +185,7 @@ Lu le 29/11 à 11 h 45 (Casablanca), connecteur `foretmap`, lecture seule.
 | Lot | Réglage ou donnée | Valeur | Raison | Fait le |
 | --- | --- | --- | --- | --- |
 | `contenu-3` | `gameplay.tenir_delai_fiche_secondes` (prod : 0) | 3600 (réponse d'Oliv, 29/11) | en mode « Tenir », le délai après une erreur de contrôle vient de ce réglage et non de `gating.retry_cooldown_hours` : à 0, l'heure de `DEC-032` (H2) n'existe pas et l'écran dit « tout de suite ». Le rapport le donne « à vérifier », `DEC-032` dit « aucun réglage ne change » : réponse d'Oliv : poser 3600 | 29/11 20 h 44 |
-| `ecrans-10` | `gameplay.oiseau_temoin_pack_id` (réglage neuf, vide par défaut) | `srv-c45f4983-ae08-4607-8e75-dd5659bc2793` (pack « Oiseau noir », publié, lu en prod le 30/11 à 11 h 40) | décision 41 : ce pack anime l'oiseau posé et n'est plus proposé aux équipes ; lu le 30/11 : aucune équipe ne l'a affecté (les 5 affectations `srv-` portent d'autres packs), donc aucune ne passera à l'avatar de repli ; à poser après le déploiement de la vague 2 (le réglage n'existe qu'à partir de là) | — |
+| `ecrans-10` | `gameplay.oiseau_temoin_pack_id` (réglage neuf, vide par défaut) | `srv-c45f4983-ae08-4607-8e75-dd5659bc2793` (pack « Oiseau noir », publié, lu en prod le 30/11 à 11 h 40) | décision 41 : ce pack anime l'oiseau posé et n'est plus proposé aux équipes ; lu le 30/11 : aucune équipe ne l'a affecté (les 5 affectations `srv-` portent d'autres packs), donc aucune ne passera à l'avatar de repli ; à poser après le déploiement de la vague 2 (le réglage n'existe qu'à partir de là) | 30/11 13 h 58 |
 
 ## Écritures en prod
 
@@ -193,6 +194,8 @@ Lu le 29/11 à 11 h 45 (Casablanca), connecteur `foretmap`, lecture seule.
 | Heure | Outil et action | Avant | Après |
 | --- | --- | --- | --- |
 | 29/11 20 h 44 | `gl_settings` set `gameplay.tenir_delai_fiche_secondes` (vague 1, `contenu-3`, réponse d'Oliv) | 0 (source base) | 3600 |
+| 30/11 13 h 58 | `gl_settings` set `content.intro` (vague 2, `contenu-6`, réponse d'Oliv) | ancien texte (source hors registre, sauvegardé ci-dessous) | `sources/content-intro.json` (= `data/gl/intro.default.json`) ; vérifié par `GET /api/gl/content/intro` (crédit « le carnet de Sélène — pour la classe qui viendra ») |
+| 30/11 13 h 58 | `gl_settings` set `gameplay.oiseau_temoin_pack_id` (vague 2, `ecrans-10`, décision 41) | « » (source défaut) | `srv-c45f4983-ae08-4607-8e75-dd5659bc2793` (pack « Oiseau noir », affecté à aucune équipe) |
 
 Lecture 7 bis, vague 1 (29/11 20 h 43) : version servie 1.268.0, révision `ad12764` ; migrations 398 / 398, aucune en
 attente ; écart de schéma hors G&L inchangé (index `visit_tutorials.idx_visit_tutorials_active_sort`) ; catalogues :
@@ -291,6 +294,8 @@ ecrans-7 : plaques de rôle (« …, à toi »), décision 40, aide du réglage 
   la fourmilière » de la taïga tombe sous la toundra dans le texte du chapitre (donnée, hors lot).
 
 ### À faire entre deux vagues
+
+Vague 2 : « Revoir l'intro » (nouveau texte posé le 30/11 à 13 h 58 ; ancien texte dans « Écritures en prod » pour revenir en arrière).
 
 - `contenu-6` : supprimer les parties de test 16 et 17 (leurs pages tenues allument déjà des notes) ou jouer la séance 1 avec une autre classe de test ; partie de démonstration : tenir une page → « Les marges du copiste » dans « Mon sac », clore → « Ouvrir l'enveloppe « baobab » » ; avant le plateau 2, `gameplay.tenir_chapardeur` → vrai si Olu doit parler de l'oiseau.
 
