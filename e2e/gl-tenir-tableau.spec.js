@@ -588,7 +588,10 @@ test.describe('GL — lot ecrans-4 : au tableau, un seul écran d’équipe', ()
     const fouiller = page.locator('[data-geste="fouiller"]').first();
     await attendre(page, (timeout) => expect(fouiller).toBeVisible({ timeout }));
     await fouiller.click();
-    await expect(page.getByTestId('gl-tenir-fouilles')).toContainText('Touchez la carte');
+    // Tablette, table de jeu allumée (lot ecrans-10) : la phrase d'invitation de la fouille.
+    await expect(page.getByTestId('gl-tenir-fouilles')).toContainText(
+      'Touchez le paysage là où l’indice vous mène.',
+    );
     await toucher(page, page, ZONE_1);
     await expect(moment).toHaveAttribute('data-etat', 'question', { timeout: 20_000 });
     await repondre(page, { juste: false });

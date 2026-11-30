@@ -2876,7 +2876,7 @@
   position: fixed;
   left: var(--gl-page-x0);
   top: var(--gl-page-y0);
-  z-index: 40;
+  z-index: var(--fm-z-tooltip);
   width: var(--gl-page-l);
   aspect-ratio: 3 / 4;
   margin-left: calc(var(--gl-page-l) / -2);
