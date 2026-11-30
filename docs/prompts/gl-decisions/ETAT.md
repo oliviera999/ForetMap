@@ -130,6 +130,7 @@ Pièges constatés : un arbre de travail n'a pas de `.env` (lancer par `node -r 
 | 30/11 09 h 37 | ecrans-8 | `8b267f2` | banc fumée vert (ensemble-unifie 10/10, multi-appareils 5/5) ; aucune migration ; e2e 47 verts ; questions de prod lues par l'orchestratrice : aucune clé `content.tour` en prod (bulles servies par le code), `modules.tutorials_enabled` = faux (base), `modules.forum_enabled` = vrai (défaut) |
 | 30/11 09 h 45 | ecrans-9 | — | première session arrêtée de l'extérieur après une minute, sans rien pousser ; relancée à la demande d'Oliv (« reprends »), comptée comme reprise |
 | 30/11 10 h 34 | ecrans-9 | `cad74cd` | banc fumée vert (ensemble-unifie 10/10, multi-appareils 5/5) ; aucune migration, aucun fichier serveur ; prop `tableDeJeu` sur le plateau (console du prof inchangée) ; `npm test` 13 échecs dont 3 nouveaux à confirmer (`gl-page-temoin-rang`, `mcp-domain-tasks`, `student-referents-visibility`) → vérificateur 10 |
+| 30/11 11 h 15 | vérificateur 10 | `14b4d2d` | vert : `npm test` 5 échecs connus (remote-media ×4, tasks-importance) ; les 3 échecs signalés par ecrans-9 (`gl-page-temoin-rang`, `mcp-domain-tasks`, `student-referents-visibility`) passent sur base propre → propres à l'environnement du lot ; `test:ui` 7 219 verts, `test:content` vert, build vert (miroirs CJS à jour) ; banc ensemble-unifie 10/10, multi-appareils 5/5, 0 5xx, 0 fuite ; bundle JS 509,9/510, CSS 356,8/360 |
 
 ## Prod au lancement
 
