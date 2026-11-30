@@ -74,45 +74,74 @@ Chaque correction a son test, qui échoue sans elle.
 
 ## 4. Décisions à trancher
 
-- [ ] **Page tenue et Retrait (1a).** Un élève en Retrait reçoit quand même la gemme de la page
+Tranchées par Oliv le 19 novembre 2026 (« Ok pour les 14 décisions, ensuite on verra. »), puis
+appliquées par le chantier « décisions » (PR #778 et #780, v1.268.0 et v1.269.0). Le détail de
+chaque décision est au registre du chantier ; les règles disent l'état du jeu
+(`docs/GL_TENIR_A_DEUX_REGLES.md`, annexe A pour l'historique).
+
+- [x] **Page tenue et Retrait (1a).** Un élève en Retrait reçoit quand même la gemme de la page
       tenue par son équipe (`lib/glChasse.js › lecteursDuGainTx` ne retire que les absents).
       M19 dit « membre présent », M1 dit que la conduite ne passe par aucune monnaie.
-- [ ] **Jauge de Lumière au palier (1a).** Le code garde le reste (95 + 10 → recul, jauge à 5) ;
+      **Oliv, 19/11 :** il la reçoit. Le code le faisait déjà : les règles le disent (« membre
+      présent, Retrait compris ») et un test le garde (`tests/gl-ensemble-unifie-gains.test.js`).
+- [x] **Jauge de Lumière au palier (1a).** Le code garde le reste (95 + 10 → recul, jauge à 5) ;
       M17 et les règles disent « repart à 0 ». Corriger le code, ou le texte.
-- [ ] **Trois zones dont la piste donne la réponse (1b)** — voir § 5.2.
-- [ ] **`olu-pf-main` n'est jamais dite (PR 2).** La clé est déclarée mais aucun évènement ne la
+      **Oliv, 19/11 :** au palier, la jauge repart à 0, sans reste gardé. Le code est corrigé.
+- [x] **Trois zones dont la piste donne la réponse (1b)** — voir § 5.2.
+      **Oliv, 19/11 :** une piste de zone ne nomme jamais un mot de la bonne réponse ; la piste
+      saute la ressource dont le nom figure dans la réponse, et un test de contenu le garde.
+- [x] **`olu-pf-main` n'est jamais dite (PR 2).** La clé est déclarée mais aucun évènement ne la
       déclenche. La brancher (première main prise dans la partie), ou la retirer.
-- [ ] **Badge « Bon rangeur » : deux seuils (PR 2).** `badges.json` : « Trois jeux … », seuil 3 ;
+      **Oliv, 19/11 :** la brancher. Elle se dit à la première main prise, quand une équipe a
+      plusieurs écrans.
+- [x] **Badge « Bon rangeur » : deux seuils (PR 2).** `badges.json` : « Trois jeux … », seuil 3 ;
       `lib/glRewardsCatalog.js` : paliers 2 · 5 · 9. D'autres badges du catalogue plat
       s'écartent de même (Trouveur 3 contre 1 · 4 · 10, Lecteur 10 contre 3 · 10 · 25, Mains
       tendues 3 contre 1 · 3 · 8, Cartographe 2 contre 1 · 3 · 6, Veilleur 4 contre 2 · 4 · 8,
       Grand voyageur 4 contre 1 · 2 · 4).
-- [ ] **Ordre des cartes des « fils » (PR 2).** Les cartes sont servies dans l'ordre du
+      **Oliv, 19/11 :** une seule source pour les badges, `lib/glRewardsCatalog.js` ;
+      `data/gl/tenir/badges.json` devient un catalogue hérité, non affiché.
+- [x] **Ordre des cartes des « fils » (PR 2).** Les cartes sont servies dans l'ordre du
       catalogue : pour jungle, savane et sahara, relier chaque carte à sa voisine suffit. Les
       mélanger côté serveur ?
-- [ ] **Lumière et défis de la Trame (PR 2).** Cinq unités communes de plus par plateau, à + 10
+      **Oliv, 19/11 :** oui. Le serveur mélange les cartes, dans un ordre qui ne donne pas la
+      solution.
+- [x] **Lumière et défis de la Trame (PR 2).** Cinq unités communes de plus par plateau, à + 10
       chacune en mode équipe : jusqu'à trois reculs de voile par chapitre pour une cible d'un. À
       mesurer au banc.
-- [ ] **Plafond de la bourse (PR 4).** En fin d'année, 61 % (classe moyenne) et 27 % (classe en
+      **Oliv, 19/11 :** la Trame apporte un palier de Lumière par chapitre au plus.
+- [x] **Plafond de la bourse (PR 4).** En fin d'année, 61 % (classe moyenne) et 27 % (classe en
       difficulté) des élèves virtuels sont à 8 gemmes, pour un repère de 25 % au plus. Leviers :
       prix des sorts, prix des parures, plafond.
-- [ ] **Choix de la PR 4 faits sans demander** : réparer une page pâlie ne donne plus rien ; la
+      **Oliv, 19/11 :** décision après deux séances réelles ; levier : prix des sorts. Rien ne
+      change d'ici là.
+- [x] **Choix de la PR 4 faits sans demander** : réparer une page pâlie ne donne plus rien ; la
       bourse de départ est posée une seule fois par année scolaire ; parures rares à 7 et 8
       gemmes.
-- [ ] **Noms à confirmer** : badge « Voyant des fils » (ex-« Révélateur ») ; « Grand voyageur »,
+      **Oliv, 19/11 :** validés tels que fusionnés.
+- [x] **Noms à confirmer** : badge « Voyant des fils » (ex-« Révélateur ») ; « Grand voyageur »,
       « Bon rangeur », « Gardien des fils » au masculin seul ; titre « Passeur de Pages » non
       renommé (`data/gl/tenir/titres.json`).
-- [ ] **« Regarde la piste de ton professeur »** (retours « pas encore » du Mentorat et de la
+      **Oliv, 19/11 :** les noms de badges passent en formes doubles (« Voyante / Voyant des
+      fils »). `data/gl/tenir/titres.json` ne bouge pas : il attend, avec le plafond et les prix,
+      les deux premières séances réelles.
+- [x] **« Regarde la piste de ton professeur »** (retours « pas encore » du Mentorat et de la
       Lettre, `sorts.json`) : la piste reste facultative côté prof. La rendre obligatoire, ou
       adoucir le texte.
-- [ ] **Pseudo de l'auteur d'une Lettre** affiché dans le carnet de la classe, donc en
+      **Oliv, 19/11 :** adoucir le texte ; la piste reste facultative.
+- [x] **Pseudo de l'auteur d'une Lettre** affiché dans le carnet de la classe, donc en
       projection.
-- [ ] **Message de la version d'état (PR 3)** : « L'équipe a déjà joué ce geste. Voici où vous en
+      **Oliv, 19/11 :** le pseudo n'est servi qu'à l'auteur, à son équipe et au prof ; il est
+      caché en projection et aux autres équipes.
+- [x] **Message de la version d'état (PR 3)** : « L'équipe a déjà joué ce geste. Voici où vous en
       êtes. » est inexact quand la version a bougé pour une autre raison. Proposition de la PR,
       non appliquée : « L'équipe vient de jouer. Voici où vous en êtes. »
-- [ ] **Anciennes questions de zone sur une installation neuve (#665)** : `QCM0213`, `QCM0612`,
+      **Oliv, 19/11 :** le message devient « L'équipe vient de jouer. Voici où vous en êtes. »
+- [x] **Anciennes questions de zone sur une installation neuve (#665)** : `QCM0213`, `QCM0612`,
       `QCM0618`, `QCM0605`, `QCM0451` restent tirables si le corpus est importé après les
       migrations. Ajouter une règle à l'import ?
+      **Oliv, 19/11 :** les questions remplacées par les zones restent hors tirage
+      (`usage_tenir = 0`), même sur une installation neuve.
 
 ## 5. Textes à relire
 

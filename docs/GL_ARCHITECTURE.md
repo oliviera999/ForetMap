@@ -103,9 +103,10 @@ Préfixe : `/api/gl`
 - Mascottes (catalogue + assignation, `gl_mascot_assignments`) : `routes/gl/mascots.js`
 - Admin GL : `routes/gl/admin.js`
 
-### Le Seuil / voyageur
+### « Mon sac » (module Seuil / voyageur)
 
-Le Seuil est l'accueil joueur GL : il donne une progression personnelle hors séance, sans action
+« Mon sac » est l'espace personnel de l'élève (décision du 24/11/2026 : « Le Seuil » n'est plus un nom
+d'écran ; le code garde `seuil`, `GLSeuilView`, `lib/glSeuil.js`). C'est l'accueil joueur GL : il donne une progression personnelle hors séance, sans action
 du MJ, et reste isolé sous `/api/gl/voyageur/*`.
 
 | Couche         | Emplacement                                                                                                                                                                               | Rôle                                                                                                                                                                                                                                              |
@@ -353,7 +354,7 @@ Tables GL préfixées `gl_` :
 - Lancement de sortilèges (`migrations/109_gl_spell_cast.sql`, `110_gl_spell_cast_mj_only.sql`, `113_gl_spell_cast_game_scope.sql`, module `modules.spell_cast_enabled`)
   - Après déploiement d’un lot touchant les sortilèges : vérifier `schema_version >= 113` et la colonne `gl_spell_cast_drafts.roster_scope` (redémarrage Node pour appliquer les migrations au boot).
   - `gl_spell_cast_drafts` / `gl_spell_cast_contributions` — pool collaboratif ; `roster_scope` : `team` (joueur, une équipe) ou `game` (staff MJ, toutes équipes via `gl_team_members`)
-  - Coût : `cout_gemmes` → PP (💎), `cout_coeurs` → PV (❤️) sur `gl_players` ; débit au `launch`, stats via événement `spell_cast`
+  - Coût : `cout_gemmes` → PP (💎), `cout_coeurs` → PV (❤️) sur `gl_players` ; débit au `launch`, stats via événement `spell_cast`. Les cœurs ne valent que pour l'ancien jeu classique : en « Tenir à deux », tout sort se paie en gemmes (`docs/GL_TENIR_A_DEUX_REGLES.md`, § 8 et § 10)
   - Réglages : `gameplay.spell_cast_contribution_mode`, `gameplay.spell_cast_team_scope`, `gameplay.spell_cast_mj_only` (G8 — défaut `false` : les joueurs lancent ; le profil de séance « MJ + tours » le passe à `true` pour un lancement réservé au MJ, cf. `docs/GL_GAMEPLAY_PRESETS.md`)
   - Routes `/api/gl/games/:id/spell-casts/*`, logique `lib/glSpellCast.js`, UI `GLSpellCastWizard` (Sortilèges, carte, popover, **console MJ → Sortilèges**)
   - Événement `spell_cast` (+ `teamId` par contribution) + Socket.IO `gl:spell_cast:draft`

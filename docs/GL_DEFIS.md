@@ -4,10 +4,10 @@ Deux familles de défis vivent dans la mouture « Tenir à deux ». Elles n'ont 
 règle de fond : **un défi ne donne jamais de ressource** (garde-fou 5), et **l'erreur n'y punit
 jamais** (« Pas encore », jamais « faux »).
 
-| Famille               | Quand                                              | Qui juge                     | Ce que donne une réussite                                     |
-| --------------------- | -------------------------------------------------- | ---------------------------- | ------------------------------------------------------------- |
-| **Défi de case**      | Une équipe s'arrête sur une case « Défi d'équipe » | Le prof, d'un geste          | Le voile recule (`defi_recul`, 2 cases)                       |
-| **Défis de la Trame** | Hors du temps de jeu : activité finie, veillée     | L'app (cœur pur, au serveur) | Une page de veillée, un point de regard, l'avancée d'un badge |
+| Famille               | Quand                                              | Qui juge                     | Ce que donne une réussite                                                                                |
+| --------------------- | -------------------------------------------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------- |
+| **Défi de case**      | Une équipe s'arrête sur une case « Défi d'équipe » | Le prof, d'un geste          | Le voile recule (`defi_recul`, 2 cases)                                                                  |
+| **Défis de la Trame** | Hors du temps de jeu : activité finie, veillée     | L'app (cœur pur, au serveur) | Une page de veillée, un point de regard, l'avancée d'un badge, une piste ; en mode équipe, de la Lumière |
 
 Règles pour le prof : `docs/GL_TENIR_A_DEUX_REGLES.md` § 15. Routes : `docs/API.md` (« Défis de
 case », « Défis de la Trame »). Ce document décrit la mécanique des **défis de la Trame** et
@@ -48,7 +48,7 @@ d'adaptation. Aucun niveau à ouvrir : tous sont disponibles d'emblée. Mêmes r
 autres défis, jamais de gemme ; les solutions ne quittent pas le serveur.
 
 **Qui joue, et quand.** Un élève avec son compte joue en mode `individuel`, à tout moment
-(entrée « Défis de la Trame » du Seuil). Le mode `equipe` (`defis_mode_equipe`) est ouvert au
+(entrée « Défis de la Trame » de « Mon sac », l'espace personnel de l'élève — `GLSeuilView` dans le code). Le mode `equipe` (`defis_mode_equipe`) est ouvert au
 prof (onglet « Défis » de la console) et à la tablette d'une équipe **quand aucun tour n'est
 ouvert**. Un défi ne prend jamais de temps de jeu.
 
@@ -224,19 +224,25 @@ ouvert (409 `DEFIS_FERMES`), une partie terminée n'en donne plus ; la lecture r
 2. **Un point de regard** du proche (source `defi`, `lib/glVoyageur.js`).
 3. **Un badge** du moteur commun, famille « Défis de la Trame » (`lib/glRewardsCatalog.js`) :
 
-   | Badge            | Mesure                                                                           | Fil · Nœud · Étoffe |
-   | ---------------- | -------------------------------------------------------------------------------- | ------------------- |
-   | Tisserand        | niveaux de Retisser                                                              | 3 · 8 · 16          |
-   | Voyant des fils  | trames altérées                                                                  | 3 · 6 · 12          |
-   | Gardien des fils | jeux de fils démêlés : fils cachés d'un plateau, fils de l'adaptation d'un biome | 2 · 4 · 8           |
-   | Réparateur       | plateaux réparés                                                                 | 2 · 3 · 4           |
-   | Bon rangeur      | jeux rangés : Le bon rôle, Le bon pays (nom proposé, à confirmer)                | 2 · 5 · 9           |
+   | Badge                        | Mesure                                                                           | Fil · Nœud · Étoffe |
+   | ---------------------------- | -------------------------------------------------------------------------------- | ------------------- |
+   | Tisserande / Tisserand       | niveaux de Retisser                                                              | 3 · 8 · 16          |
+   | Voyante / Voyant des fils    | trames altérées                                                                  | 3 · 6 · 12          |
+   | Gardienne / Gardien des fils | jeux de fils démêlés : fils cachés d'un plateau, fils de l'adaptation d'un biome | 2 · 4 · 8           |
+   | Réparatrice / Réparateur     | plateaux réparés                                                                 | 2 · 3 · 4           |
+   | Bonne rangeuse / Bon rangeur | jeux rangés : Le bon rôle, Le bon pays                                           | 2 · 5 · 9           |
 
 4. L'évènement `defi_trame_reussi` au journal (type, biome ; jamais un nom d'élève) et une ligne
    d'Olu.
+5. **Une piste** (M20) : une page endormie du chapitre se révèle à la classe, dans la limite
+   d'une piste par élève et par semaine (`pistes_par_semaine`, toutes sources).
+6. En mode équipe, **+10 à la Lumière** de la classe — **un palier par chapitre au plus** pour la
+   Trame (décision du 19/11/2026) : une fois `lumiere_palier` points venus des défis dans la
+   partie (compteur `trame_total`, migration 398), une réussite garde sa page, sa piste et son
+   badge, sans Lumière de plus.
 
-Une réussite suivante de la même unité ne donne plus de page. **Jamais** une gemme, un
-recul du voile ou un rang.
+Une réussite suivante de la même unité ne donne plus de page. **Jamais** une gemme ni un rang ;
+le voile ne recule que par le palier de la Lumière (règles, § 11).
 
 **Une transaction, puis une écriture rattrapable.** Le passage du défi à « réussi », les lignes
 de réussite, la page décidée pour chaque élève (`page_feuillet_code`, plafond compté sous

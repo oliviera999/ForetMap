@@ -1,5 +1,11 @@
 # Zones feuillets (Gnomes & Licornes)
 
+> **Fonction du jeu classique, plus proposée depuis le 23/11 ; retirée avec le code du classique.**
+> Le calque de traversée et ses effets en gemmes ou en cœurs appartiennent à l'ancien jeu classique
+> (réglage `gameplay.feuillet_zone_traversal_enabled`, à `false` en « Tenir à deux », où les cœurs
+> n'existent pas). En « Tenir à deux », une page se cherche dans une zone de chasse : voir la
+> dernière section de ce document et [`GL_TENIR_A_DEUX_REGLES.md`](GL_TENIR_A_DEUX_REGLES.md), § 5.
+
 Calque de petits polygones sur la carte de jeu : à la **première traversée** par une équipe, un popover affiche le texte du feuillet (JSON) et applique les effets gemmes/cœurs.
 
 > **La traversée de zone n'est qu'un canal d'obtention parmi d'autres.** L'accès aux feuillets
