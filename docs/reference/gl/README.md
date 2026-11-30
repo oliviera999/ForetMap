@@ -13,7 +13,6 @@ sont des demandes de changement pour le code.
 | [qcm-et-pedagogie.md](qcm-et-pedagogie.md)                 | profs         | Questions de case (une case, sonde), fouilles, question de lecture, l'erreur qui révèle |
 | [economie-marche-sorts.md](economie-marche-sorts.md)       | profs         | Les deux monnaies, la place du Marché, dons, parures, grimoire v2, pot                  |
 | [lore-deux-peuples.md](lore-deux-peuples.md)               | profs, MJ     | Le socle du monde, tenir à deux, sans dévoiler la suite                                 |
-| [audit-mecaniques-2026-08.md](audit-mecaniques-2026-08.md) | MJ            | Audit des mécaniques (août 2026)                                                        |
 
 Les règles complètes de la mouture « Tenir à deux » (pour le concepteur) sont dans
 `docs/GL_TENIR_A_DEUX_REGLES.md` ; ce dossier-ci reste sans chemin de fichier, sans route ni table.
