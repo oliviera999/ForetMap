@@ -41,7 +41,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-decisions-integra
 | `contenu-5` | contenu | 2 | Lexique du voyage, pages servies, vitrine, « +1 » du journal, traces de passage | 7 | `contenu-4`, `ecrans-4`, `ecrans-6` | fumée | mig-pages-servies (remplace N+5 : base neuve et « Mon sac ») | forte | fusionné (`fa07e2748`) |
 | `contenu-6` | contenu | 2 | Les marges du copiste | 5 | `contenu-5` | fumée | — | forte | fusionné (`e55525f9c`) |
 | `fin-1` | fin | 3 | Décisions consignées et règles v4 | 5 | tous les lots des vagues 1 et 2 | complet | — | moyenne | fusionné |
-| `fin-2` | fin | 3 | Docs de référence, docs du prof, skills, vérifications complètes | 4 | `fin-1` | complet | — | forte, reprise prévue | en cours |
+| `fin-2` | fin | 3 | Docs de référence, docs du prof, skills, vérifications complètes | 4 | `fin-1` | complet | — | forte, reprise prévue | fusionné |
 
 Sessions de lot lancées : 24 sur 24. Reprises lancées : 5 sur 8.
 
@@ -51,7 +51,7 @@ Sessions de lot lancées : 24 sur 24. Reprises lancées : 5 sur 8.
 | --- | --- | --- | --- | --- | --- |
 | 1 | 13 / 13 (clôture `7a8fac5`, vérifications vertes) | #778 (fusionnée le 29/11 à 20 h 36) | `10bf1be` | 1.268.0 (`ad12764`) | 1.268.0 (déployée le 29/11 à 20 h 40, révision `ad12764`) |
 | 2 | 9 / 9 (clôture `8d4c10c` + reprise d'ecrans-10 `6f6fdb4`, banc vert) | #780 (fusionnée le 30/11 à 13 h 21) | `1b101af` | 1.269.0 (`c1d2d8a`) | 1.269.0 (déployée le 30/11 à 13 h 30, révision `c1d2d8a`) |
-| 3 | 1 / 2 | — | — | — | — |
+| 3 | 2 / 2 | — | — | — | — |
 
 ## Migrations (étiquette → fichier)
 
@@ -138,6 +138,7 @@ Pièges constatés : un arbre de travail n'a pas de `.env` (lancer par `node -r 
 | 30/11 13 h 55 | vague 2 sur `main` | `1b101af` | PR #780 fusionnée par l'API à 13 h 21 ; publication v1.269.0 (`c1d2d8a`) ; servie à 13 h 30 ; lecture 7 bis saine (399/399, 0 écart de catalogue, sauvegarde 11,9 h) ; ancienne valeur de `content.intro` gardée dans « Écritures en prod » |
 | 30/11 14 h 00 | 7 bis vague 2 | — | écrit en prod : `content.intro` (nouveau texte, ancien sauvegardé) et `gameplay.oiseau_temoin_pack_id` ; intro vérifiée par la route publique ; vague 3 ouverte : `fin-1` lancé |
 | 30/11 14 h 31 | fin-1 | `0cdb948` | banc complet vert (`ensemble-unifie` 10/10, `multi-appareils` 5/5, `all` 87 exécutions sur 27 scénarios, 0 arrêt, 0 5xx, 0 fuite) ; aucune migration ; règles v4, 104 décisions (81 + 3 livrées, `DEC-038` pour fin-2, 19 hors chantier ou prod) ; `npm test` 4 échecs connus ; e2e `gl-*` 83 verts ; hors chantier : e2e `visit-mascot` rouge sur base neuve (aucun compte admin ForêtMap après `db:init`, fichier inchangé par le chantier) ; correction du compteur : la fusion d'ecrans-11 l'avait passé à 23 sans lancement, fin-1 est la 23e session et fin-2 la 24e |
+| 30/11 15 h 17 | fin-2 | `26b7b96` | banc complet vert (0 arrêt, 0 violation, 0 5xx, 0 fuite ; mesures d'`ensemble-unifie` identiques à fin-1) ; aucune migration ; 9 docs de `docs/reference/gl/` réécrites au présent, 2 docs du prof en tête de `READING_ORDER`, 6 skills réalignés, test `gl-reference-docs-vocabulaire` ; `DEC-030`, `DEC-038`, `DEC-088` livrées ; question de prod lue par l'orchestratrice : `gl_reference_docs` est vide en prod, aucune surcouche ne masque les docs réécrites ; vague 3 complète : clôture lancée |
 
 ## Prod au lancement
 
@@ -219,6 +220,8 @@ Valeur de `content.intro` avant l'écriture de la vague 2 (lue le 30/11 à 13 h 
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
 ### À relire
+
+fin-2 : libellé faux du réglage « Question de case : juste → +1 case et on relance » (⚠️ dans les docs, code non touché) ; le code dit « Sondez le paysage » quand les règles v4 disent « plateau » ; délai d'une heure décrit tel quel ; captures `docs/captures/gl-decisions/fin-2/` en dessins de repli (rapport `rapports/fin-2.md`).
 
 fin-1 : l'annexe A des règles v4 (§ 0 et § 18 d'avant, 16 lignes du 19 au 29/11) ; ⚠️ § 14 : le garde-fou 4 dit « ni temps d'attente » alors que la prod fait attendre une heure après une erreur de contrôle (`tenir_delai_fiche_secondes` = 3600, réponse d'Oliv du 29/11, voir « Décisions à revoir ») (rapport `rapports/fin-1.md`).
 
