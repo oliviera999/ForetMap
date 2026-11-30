@@ -30,7 +30,10 @@ function GLMascotBoardPlaceholder({ mascotId, size = 48 }) {
       data-mascot-id={mascotId || ''}
       aria-hidden="true"
     >
-      <div className="visit-map-mascot-static" style={{ width: size, height: size }} />
+      <div
+        className="visit-map-mascot-static gl-mascot-attente"
+        style={{ '--gl-mascot-size': `${size}px` }}
+      />
     </div>
   );
 }

@@ -52,11 +52,11 @@ export function GLMascotAvatar({
   if (!pack && !loaded) {
     return (
       <span
-        className="gl-mascot-avatar"
+        className="gl-mascot-avatar gl-mascot-attente"
         data-gl-mascot-id={mascotId || ''}
         data-gl-mascot-render="loading"
         aria-hidden="true"
-        style={{ display: 'inline-block', width: size, height: size }}
+        style={{ '--gl-mascot-size': `${size}px` }}
       />
     );
   }
