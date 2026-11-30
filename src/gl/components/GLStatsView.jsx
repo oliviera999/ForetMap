@@ -1,4 +1,5 @@
 import { useMemo, useState, useEffect } from 'react';
+import { GLJetonGemme } from './GLJetonGemme.jsx';
 import { StatCard, StatsSummaryGrid } from '../../shared/components/StatsSummaryGrid.jsx';
 import { useGLPlayerStats } from '../hooks/useGLPlayerStats.js';
 import { GLButton } from './ui/GLButton.jsx';
@@ -67,7 +68,7 @@ function VitalityStatsGrid({ stats, highlightPossessed = false, gemmesSeules = f
         <p className="gl-hint gl-stats-note">{GEMMES_HISTORY_HINT}</p>
         <StatsSummaryGrid className="gl-stats-grid">
           <GlStatCard
-            icon="💎"
+            icon={<GLJetonGemme />}
             value={stats.gems}
             animateCount
             label="Gemmes dans ta bourse"
