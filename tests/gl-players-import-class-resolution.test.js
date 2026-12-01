@@ -5,9 +5,9 @@
 // démonstration comprises, et la simulation ne disait pas quelle classe était retenue.
 
 require('./helpers/setup');
-const { test, before } = require('node:test');
+const { test, before, after } = require('node:test');
 const assert = require('node:assert');
-const { initSchema, execute, queryOne } = require('../database');
+const { initSchema, execute, queryOne, queryAll } = require('../database');
 const { importPlayersFromRows } = require('../lib/gl/importPlayers');
 
 const stamp = Date.now();
@@ -34,6 +34,31 @@ async function insertClass(name, { isActive = 1, isDemo = 0 } = {}) {
 
 before(async () => {
   await initSchema();
+});
+
+/**
+ * Ménage (T7, audit du 02/12) : les classes `is_demo = 1` laissées ici étaient reprises par
+ * `findGlDemoClass` (la plus ancienne l'emporte) et l'e2e « partie de démonstration » se
+ * reconstruisait dans « 6e Demo … ». On retire, dans l'ordre des clés étrangères, les joueurs
+ * des classes du test, leur compte passerelle `users`, puis les classes portant le tampon.
+ */
+after(async () => {
+  const classes = await queryAll('SELECT id FROM gl_classes WHERE name LIKE ?', [`% ${stamp}`]);
+  for (const cls of classes) {
+    const players = await queryAll(
+      'SELECT id, linked_foretmap_user_id FROM gl_players WHERE class_id = ?',
+      [cls.id],
+    );
+    for (const player of players) {
+      await execute('DELETE FROM gl_players WHERE id = ?', [player.id]);
+      if (player.linked_foretmap_user_id) {
+        await execute("DELETE FROM users WHERE id = ? AND auth_provider = 'gl_bridge'", [
+          player.linked_foretmap_user_id,
+        ]);
+      }
+    }
+    await execute('DELETE FROM gl_classes WHERE id = ?', [cls.id]);
+  }
 });
 
 test('A12 : deux classes actives homonymes → « Nom de classe ambigu », aucun joueur créé', async () => {
