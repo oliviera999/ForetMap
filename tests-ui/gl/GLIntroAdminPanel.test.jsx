@@ -9,6 +9,16 @@ vi.mock('../../src/gl/services/apiGL.js', () => ({
   clearGlSession: vi.fn(),
 }));
 
+// E10 — on capture les fonctions passées à la médiathèque pour vérifier leur contrat
+// (`fetchItems` rend un tableau ; `removeItem(relativePath)` envoie `relative_path`).
+const mediaMenuProps = [];
+vi.mock('../../src/components/MediaLibraryMenu.jsx', () => ({
+  MediaLibraryMenu: (props) => {
+    mediaMenuProps.push(props);
+    return <div data-testid="stub-media-library" />;
+  },
+}));
+
 const INTRO = {
   enabled: true,
   opening: {
@@ -25,6 +35,7 @@ const INTRO = {
 
 beforeEach(() => {
   apiGlMock.mockReset();
+  mediaMenuProps.length = 0;
 });
 
 describe('GLIntroAdminPanel — anti-wipe après un chargement raté', () => {
@@ -80,5 +91,37 @@ describe('GLIntroAdminPanel — anti-wipe après un chargement raté', () => {
 
     expect(await screen.findByDisplayValue('Avant la traversée')).toBeTruthy();
     expect(screen.getByDisplayValue('Entrer dans le royaume')).toBeTruthy();
+  });
+});
+
+describe('GLIntroAdminPanel — médiathèque (E10)', () => {
+  test('la liste est un tableau et la suppression envoie relative_path', async () => {
+    const ITEM = { relativePath: 'media-library/gl/GL_intro_1.png', url: '/uploads/x.png' };
+    apiGlMock.mockImplementation((url, method, body) => {
+      if (url === '/api/gl/admin/content/intro' && !method) return Promise.resolve(INTRO);
+      if (url === '/api/gl/admin/media-library' && !method) {
+        return Promise.resolve({ items: [ITEM] });
+      }
+      if (url === '/api/gl/admin/media-library' && method === 'DELETE') {
+        return body?.relative_path
+          ? Promise.resolve({ ok: true })
+          : Promise.reject(new Error('relative_path requis'));
+      }
+      return Promise.reject(new Error(`Appel inattendu: ${method || 'GET'} ${url}`));
+    });
+
+    render(<GLIntroAdminPanel />);
+    await screen.findByDisplayValue('Avant la traversée');
+    const props = mediaMenuProps.at(-1);
+    expect(props).toBeTruthy();
+
+    const rows = await props.fetchItems();
+    expect(Array.isArray(rows)).toBe(true);
+    expect(rows).toEqual([ITEM]);
+
+    await expect(props.removeItem(ITEM.relativePath)).resolves.toEqual({ ok: true });
+    expect(apiGlMock).toHaveBeenCalledWith('/api/gl/admin/media-library', 'DELETE', {
+      relative_path: ITEM.relativePath,
+    });
   });
 });

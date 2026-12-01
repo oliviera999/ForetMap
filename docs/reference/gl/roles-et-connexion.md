@@ -30,6 +30,14 @@ Comment on obtient le rôle MJ ou Admin :
 - Un **enseignant non administrateur** ne peut entrer comme **MJ** que si un compte
   MJ a déjà été préparé pour lui dans GL ; sinon la connexion staff lui est refusée
   avec un message explicite.
+- **Un compte staff appartient à un seul enseignant.** Une fois relié à un enseignant
+  ForetMap, un compte MJ ou Admin du jeu ne peut pas être repris par un autre enseignant qui
+  se présenterait avec la même adresse (par exemple une adresse réattribuée) : la connexion
+  est refusée avec le message « Cette adresse est rattachée à un autre compte maître du
+  jeu », et le compte garde son titulaire et son rôle. Si le compte ForetMap du titulaire a
+  été **supprimé**, l'enseignant qui se connecte avec cette adresse reprend le compte staff.
+  Le cas d'un titulaire seulement **désactivé** reste pour l'instant celui d'avant : la
+  reprise est acceptée (règle à trancher).
 
 > ⚠️ **Point d'attention** — Il n'existe pas, aujourd'hui, d'écran dans GL pour
 > **créer ou promouvoir un compte MJ** : un enseignant non administrateur ne devient
@@ -68,11 +76,14 @@ L'écran de connexion demande simplement un **identifiant (pseudo ou e-mail)** e
 **mot de passe** — il précise : « Ton profil (joueur, MJ ou admin) est déterminé
 après connexion ». C'est le jeu qui reconnaît le type de compte :
 
-1. il cherche d'abord un **joueur** portant ce pseudo ;
+1. il cherche d'abord un **joueur** portant ce pseudo ; si deux joueurs répondent au même
+   identifiant (le pseudo de jeu de l'un est l'e-mail ou le pseudo ForetMap de l'autre), le
+   mot de passe est essayé sur chacun : chacun entre avec son propre mot de passe ;
 2. sinon (ou si le mot de passe ne correspond pas), il tente une connexion
    **enseignant** (MJ ou Admin, avec le compte ForetMap) ;
 3. si rien ne correspond, le message d'erreur reste volontairement vague, sans
-   révéler quel compte existe.
+   révéler quel compte existe — y compris pour un compte qui se connecte seulement par
+   Google : il reçoit le même « Identifiant ou mot de passe incorrect » qu'un compte absent.
 
 Trois façons d'entrer :
 
@@ -107,6 +118,10 @@ invitant à créer un compte), contenus « nature », extraits du lore. Un bande
 « Mode découverte » reste affiché, avec un bouton pour se connecter ou quitter.
 Dès qu'une action demande un compte, le jeu la refuse poliment. Un nouveau jet
 pendant que la mascotte avance est ignoré : elle termine d'abord son trajet.
+
+**Couper le mode découverte vaut tout de suite**, y compris pour les visiteurs déjà entrés :
+dès la page suivante, leur session invitée ne vaut plus rien et ils reviennent à l'écran de
+connexion. Les tablettes d'équipe et la projection ne dépendent pas de ce réglage.
 
 ### Les modes de démonstration (parents, borne)
 
@@ -199,6 +214,8 @@ exactement ce qu'il voit.
   consignés dans les journaux d'audit et de sécurité (qui a pris quel compte, quand).
 - Elle ne fonctionne **que vers des comptes joueurs** : impossible de prendre la
   main sur un autre MJ ou un Admin, et impossible d'enchaîner deux prises de main.
+- Deux gestes restent réservés à l'élève lui-même : **télécharger ses données** et
+  **rattacher ou détacher son compte élève ForetMap**.
 
 > ⚠️ **Point d'attention** — Pendant la prise de main, le staff agit **réellement**
 > au nom de l'élève : ce qu'il fait (réponses, achats, articles…) est enregistré sur
@@ -226,7 +243,12 @@ nouvelle saisie du mot de passe.
 
 Pour **détacher** son compte élève, le joueur redonne son mot de passe : le jeu lui recrée
 un compte à lui, avec ce même mot de passe, et le compte élève reprend son indépendance —
-là aussi sans être déconnecté.
+là aussi sans être déconnecté. Si la création de ce compte échoue, rien ne change : le joueur
+reste sur son compte élève et peut se reconnecter normalement.
+
+Rattacher ou détacher n'est possible que par l'élève lui-même : pendant un « Voir comme »
+(prise de contrôle par le staff), le jeu refuse avec « Liaison indisponible pendant une prise
+de contrôle ».
 
 > ℹ️ Le staff voit sur la fiche de chaque joueur s'il joue avec un **compte élève** (rattaché)
 > ou avec le compte **miroir** créé par le jeu.
@@ -255,6 +277,20 @@ inconnue…). Une ligne en erreur n'empêche pas les autres d'être créées : e
 le rapport, à côté de la liste des identifiants des joueurs créés.
 Les joueurs sont créés **sans équipe** (l'affectation se fait ensuite) et un compte
 ForetMap correspondant est automatiquement préparé pour chacun.
+
+- **Quelle classe reçoit les élèves ?** Le nom écrit dans la colonne « Classe » (sans tenir
+  compte des majuscules) doit désigner **une seule classe active**. Les classes désactivées
+  (celle de l'an dernier, par exemple) et la classe de démonstration sont ignorées. Le
+  rapport, analyse à blanc comprise, le dit ligne par ligne :
+  - « Classe introuvable » : aucune classe ne porte ce nom ;
+  - « Classe désactivée ou de démonstration » : seules des classes désactivées ou la
+    démonstration portent ce nom — réactiver la classe ou corriger le fichier ;
+  - « Nom de classe ambigu (N classes actives) » : plusieurs classes actives portent le même
+    nom — en renommer une (ou en désactiver une) avant d'importer.
+
+  Avant cette règle, la dernière classe créée de ce nom l'emportait sans avertissement, même
+  désactivée. L'écran d'import n'affiche pas encore le nom de la classe retenue : seul le
+  rapport technique le contient.
 
 > **Une équipe par partie.** Un joueur appartient à une équipe **dans chaque partie** où il
 > a été affecté, pas à une équipe « en général ». L'équipe qu'il voit (bandeau, carnet,
@@ -331,12 +367,25 @@ Une équipe joue sa séance sur une tablette de la classe, **sans qu'aucun élè
 - **La tablette demande alors à rejoindre l'équipe, et attend.**
   La première tablette de chaque équipe est acceptée par le MJ : sur l'écran « Jouer le tour »,
   la ligne des tablettes dit « 1 tablette attend » et se déplie toute seule ;
-  le bouton **« Tout accepter »** les fait entrer d'un seul appui en début de séance (ou
-  « Accepter » / « Refuser », une par une). Une tablette de plus pour la même équipe peut être
-  acceptée par un appareil déjà dans l'équipe, qui voit « Une tablette demande à rejoindre
-  l'équipe. ». Sans réponse, la demande s'éteint seule au bout de deux minutes : l'équipe
-  touche de nouveau sa mascotte. Le code de la classe ne suffit donc plus à jouer pour une
-  équipe qui n'est pas la sienne.
+  le bouton **« Tout accepter »** fait entrer d'un seul appui, en début de séance, **la première
+  tablette de chaque équipe qui n'en a pas encore** (ou « Accepter » / « Refuser », une par
+  une). Une deuxième demande pour la même équipe est signalée (« 2e tablette pour cette
+  équipe ») et n'entre pas par « Tout accepter » : elle s'accepte, ou se refuse, une par une, et
+  appuyer de nouveau sur « Tout accepter » ne la fait pas entrer. **Limite à connaître** :
+  « Tout accepter » ne sait pas qui tient la tablette. Si quelqu'un d'autre a demandé à entrer
+  dans une équipe avant la vraie tablette de cette équipe, c'est lui qui entre. En cas de doute,
+  « Déconnecter » sa tablette, puis acceptez la bonne une par une. Une tablette de plus pour la
+  même équipe peut aussi être acceptée par un appareil déjà dans l'équipe, qui voit « Une
+  tablette demande à rejoindre l'équipe. ». Sans réponse, la demande s'éteint seule au bout de
+  deux minutes : l'équipe touche de nouveau sa mascotte. Le code de la classe ne suffit donc
+  plus à jouer pour une équipe qui n'est pas la sienne.
+- **Une tablette déconnectée ne suit plus la partie.** « Déconnecter » une tablette, refuser
+  une demande ou régénérer le QR de la classe la coupe aussi du direct : elle ne reçoit plus ce
+  qui se passe dans la partie. Il en va de même, au plus tard une minute après, pour un joueur
+  désactivé ou retiré de la partie qui garde l'onglet ouvert.
+- **Tant que sa demande n'est pas acceptée, la tablette ne lit rien** : ni le plateau ni les
+  contenus du jeu. Elle sait seulement où en est sa demande (en attente, acceptée, refusée).
+  Une tablette refusée ou déconnectée par le MJ perd aussitôt toute lecture.
 - La tablette a les droits d'un membre de l'équipe, pour cette partie et cette équipe
   seulement, pendant trois heures. Elle n'agit que lorsqu'un tour est ouvert ; le reste du
   temps elle montre le plateau et le carnet, en lecture seule.
@@ -395,7 +444,8 @@ plateau, les équipes, le voile, le carnet de la classe et les derniers faits ma
 lecture seule**, sans aucun geste de jeu, sans aucune bourse, sans le motif d'un retrait. Ses deux
 seuls boutons changent l'affichage (« La page du jour » ou « À la prochaine séance », et « Voir le
 plateau ») ; le détail est dans le [guide du MJ](guide-du-mj.md). Le lien s'éteint à la clôture
-du chapitre ou quand le MJ le révoque : l'écran dit alors « Cette projection est fermée. ».
+du chapitre ou quand le MJ le révoque : l'écran dit alors « Cette projection est fermée. ». Un
+lien révoqué ne lit plus rien, ni la partie ni les contenus du jeu.
 
 La musique du monde se joue **sur la projection seule** (jamais sur une tablette) : au premier
 lancement sur un poste, touchez « Activer le son ». Les sons du tour (dés, page trouvée, oiseau)

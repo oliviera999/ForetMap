@@ -156,6 +156,9 @@ une Cordée offerte.
   chapitre : le peuple de chacun, ses nouveaux sorts, ce que le plateau apporte.
 - Un défi de case resté sans décision s'annule sans effet.
 - Télécharger les exports (Team Spirit, badges) ; au chapitre 1, ouvrir le **test « après »** sur olution.
+  L'export Team Spirit s'ouvre sur une ligne d'avertissement : la colonne « equipe » donne l'équipe **actuelle** de
+  l'élève, pas forcément celle du tour. Un élève absent à un tour, ou mis en retrait pendant ce tour (même un
+  instant), n'a pas de ligne pour ce tour.
 - Créer la partie suivante : copier la configuration, composer automatiquement.
 - Avant le plateau 2, si vous le voulez : rallumer l'oiseau chapardeur dans les réglages (coupé pour le chapitre 1 sur
   la plateforme du lycée).

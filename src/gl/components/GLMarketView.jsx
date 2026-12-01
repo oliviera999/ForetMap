@@ -1,5 +1,5 @@
 import { GLJetonGemme } from './GLJetonGemme.jsx';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useGLMarketTrade } from '../hooks/useGLMarketTrade.js';
 import { useGLMarketPlace } from '../hooks/useGLMarketPlace.js';
 import {
@@ -72,12 +72,26 @@ export function GLMarketView({
   // même si un ancien brouillon d'offre en contenait encore.
   const sentOfferHealth = heartsTradable ? offerHealth : 0;
 
+  // E14 — tout `gl:market:trade-changed` de la classe recharge l'échange actif dans un nouvel
+  // objet : `offerFeuillets` change alors d'identité sans changer de contenu. On ne
+  // resynchronise la saisie que si l'échange actif ou les valeurs du serveur changent vraiment,
+  // via une clé stable des valeurs (sinon le montant tapé était effacé avant la sortie du champ).
+  const serverOfferHealth = Number(mySide?.offerHealth) || 0;
+  const serverOfferPower = Number(mySide?.offerPower) || 0;
+  const serverOfferCodes = (mySide?.offerFeuillets || []).map((f) => f.feuilletCode);
+  const serverOfferKey = mySide
+    ? `${serverOfferHealth}|${serverOfferPower}|${serverOfferCodes.join(',')}`
+    : null;
+  const mySideRef = useRef(mySide);
+  mySideRef.current = mySide;
+
   useEffect(() => {
-    if (!mySide) return;
-    setOfferHealth(Number(mySide.offerHealth) || 0);
-    setOfferPower(Number(mySide.offerPower) || 0);
-    setOfferFeuillets((mySide.offerFeuillets || []).map((f) => f.feuilletCode));
-  }, [mySide?.offerHealth, mySide?.offerPower, mySide?.offerFeuillets, activeTrade?.id]);
+    const side = mySideRef.current;
+    if (!side) return;
+    setOfferHealth(Number(side.offerHealth) || 0);
+    setOfferPower(Number(side.offerPower) || 0);
+    setOfferFeuillets((side.offerFeuillets || []).map((f) => f.feuilletCode));
+  }, [serverOfferKey, activeTrade?.id]);
 
   function toggleFeuillet(code) {
     if (!canEditOffer) return;

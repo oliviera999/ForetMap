@@ -41,7 +41,9 @@ export const SPELL_BULK_FIELD_OPTIONS = [
  * @param {string[]} options.visibleCodes — codes des sorts affichés (après filtres)
  * @param {() => Promise<void>} options.reloadList — rechargement de la liste après application
  * @param {() => void} options.onApplyStart — remise à zéro des notifications avant l'appel
- * @param {(message: string) => void} options.onApplySuccess
+ * @param {(message: string, applied: { field: string, value: string, codes: string[] }) => void} options.onApplySuccess
+ *   — reçoit aussi le réglage appliqué et les codes visés, pour que l'appelant aligne une fiche
+ *   ouverte (audit 2026-11-30, E11)
  * @param {(message: string) => void} options.onApplyError
  */
 export function useGlSpellsBulkEdit({
@@ -94,10 +96,13 @@ export function useGlSpellsBulkEdit({
     if (!bulkField || !bulkValue || !checked.size) return;
     setBulkBusy(true);
     onApplyStart();
+    const codes = [...checked];
+    const field = bulkField;
+    const value = bulkValue;
     try {
       const res = await apiGL('/api/gl/admin/spells/bulk', 'POST', {
-        codes: [...checked],
-        patch: { [bulkField]: bulkValue },
+        codes,
+        patch: { [field]: value },
       });
       const updated = res?.updated ?? 0;
       const requested = res?.requested ?? checked.size;
@@ -106,6 +111,7 @@ export function useGlSpellsBulkEdit({
           ? `Édition en masse : ${updated} sortilège(s) modifié(s).`
           : `Édition en masse : ${updated} sortilège(s) modifié(s) sur ${requested} ` +
               '(les autres avaient déjà cette valeur).',
+        { field, value, codes },
       );
       setChecked(new Set());
       setBulkField('');

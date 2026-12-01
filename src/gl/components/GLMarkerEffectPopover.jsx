@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useBodyScrollLock } from '../../shared/platform/bodyScrollLock.js';
 import { useOverlayHistoryBack } from '../../shared/platform/useOverlayHistoryBack.js';
 import { createPortal } from 'react-dom';
@@ -50,6 +50,10 @@ export function GLMarkerEffectPopover({
   useBodyScrollLock(open);
   // Refus de « Appliquer les effets (MJ) » : dit au prof, la fenêtre reste ouverte.
   const [applyError, setApplyError] = useState('');
+  // J12 — garde de double clic : un seul envoi à la fois (ref, lue avant tout rendu), bouton
+  // désactivé pendant l'envoi.
+  const [applying, setApplying] = useState(false);
+  const applyingRef = useRef(false);
   useEffect(() => {
     setApplyError('');
   }, [open, marker?.id, teamId]);
@@ -73,6 +77,9 @@ export function GLMarkerEffectPopover({
 
   async function applyEffects() {
     if (!gameId || !marker?.id || teamId == null) return;
+    if (applyingRef.current) return;
+    applyingRef.current = true;
+    setApplying(true);
     try {
       await apiGL(`/api/gl/games/${gameId}/markers/${marker.id}/apply-effects`, 'POST', {
         teamId: Number(teamId),
@@ -82,6 +89,9 @@ export function GLMarkerEffectPopover({
       onClose?.();
     } catch (err) {
       setApplyError(err?.message || 'La case n’a pas pu être appliquée.');
+    } finally {
+      applyingRef.current = false;
+      setApplying(false);
     }
   }
 
@@ -167,7 +177,7 @@ export function GLMarkerEffectPopover({
         ) : null}
         <footer className="gl-marker-effect-popover__footer">
           {showManualApply || choixDuProf ? (
-            <GLButton type="button" onClick={applyEffects}>
+            <GLButton type="button" onClick={applyEffects} disabled={applying}>
               Appliquer les effets (MJ)
             </GLButton>
           ) : null}

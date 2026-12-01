@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { apiGL } from '../services/apiGL.js';
+import { useLatestRequest } from '../../shared/hooks/useLatestRequest.js';
 
 const CATEGORY_OPTIONS = [
   { value: '', label: 'Toutes catégories' },
@@ -41,11 +42,20 @@ export function GLGlossaryView({
   onFocusHandled,
   learningProgress,
 }) {
-  const chapterBiomes = Array.isArray(gameState?.game?.chapter_biomes)
-    ? gameState.game.chapter_biomes
-    : [];
-  const biomeSlugs = useMemo(
-    () => chapterBiomes.map((b) => b.slug).filter(Boolean),
+  // Mémoïsé (audit 2026-11-30, E22) : sans partie chargée, un `[]` neuf à chaque rendu
+  // relançait le chargement en boucle. La clé texte des slugs garde aussi la liste stable
+  // quand l'état de partie est relu avec les mêmes biomes.
+  const rawChapterBiomes = gameState?.game?.chapter_biomes;
+  const chapterBiomes = useMemo(
+    () => (Array.isArray(rawChapterBiomes) ? rawChapterBiomes : []),
+    [rawChapterBiomes],
+  );
+  const biomeSlugsKey = useMemo(
+    () =>
+      chapterBiomes
+        .map((b) => b.slug)
+        .filter(Boolean)
+        .join(','),
     [chapterBiomes],
   );
   const biomeLabel = useMemo(
@@ -60,24 +70,31 @@ export function GLGlossaryView({
   const [niveau, setNiveau] = useState('');
   const [search, setSearch] = useState('');
 
+  // « Dernière réponse gagne » (E22) : un filtre changé pendant un chargement en vol ne doit
+  // pas être écrasé par la réponse du filtre précédent.
+  const latest = useLatestRequest();
+
   const loadList = useCallback(async () => {
+    const isCurrent = latest();
     setLoading(true);
     setError('');
     try {
       const params = new URLSearchParams();
-      if (biomeSlugs.length > 0) params.set('biomeSlugs', biomeSlugs.join(','));
+      if (biomeSlugsKey) params.set('biomeSlugs', biomeSlugsKey);
       if (categorie) params.set('categorie', categorie);
       if (niveau) params.set('niveau', niveau);
       if (search.trim()) params.set('q', search.trim());
       const data = await apiGL(`/api/gl/glossary?${params.toString()}`);
+      if (!isCurrent()) return;
       setItems(Array.isArray(data?.items) ? data.items : []);
     } catch (err) {
+      if (!isCurrent()) return;
       setError(err.message || 'Chargement glossaire impossible');
       setItems([]);
     } finally {
-      setLoading(false);
+      if (isCurrent()) setLoading(false);
     }
-  }, [biomeSlugs, categorie, niveau, search]);
+  }, [latest, biomeSlugsKey, categorie, niveau, search]);
 
   useEffect(() => {
     loadList();

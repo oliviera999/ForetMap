@@ -221,13 +221,20 @@ export function useGlGameRuntime({
     }
   }, [isAdmin, activeGameId, auth?.gameId, isGuest]);
 
+  // « Dernière réponse gagne » (audit 30/11/2026, lot 4) : deux relectures croisées peuvent
+  // revenir dans le désordre (temps réel, geste, changement de partie active). Chaque appel prend
+  // un numéro ; seule la réponse du plus récent s'applique, erreur comprise.
+  const reloadSeqRef = useRef(0);
   const reloadGame = useCallback(async () => {
+    const seq = ++reloadSeqRef.current;
     if (isGuest || !activeGameId) return;
     try {
       const data = await apiGL(`/api/gl/games/${activeGameId}`);
+      if (seq !== reloadSeqRef.current) return;
       setGameState(toGameViewModel(data));
       setError('');
     } catch (err) {
+      if (seq !== reloadSeqRef.current) return;
       setError(err.message || 'Chargement partie impossible');
     }
   }, [activeGameId, isGuest, setError]);

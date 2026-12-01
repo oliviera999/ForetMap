@@ -66,12 +66,14 @@ router.use(requireGlPlayer);
 /**
  * « Tenir à deux » (spec § 8-9) : un élève en retrait ne voit pas le Marché (403
  * `MARCHE_RETRAIT`) ; une partie dont le Marché est coupé (`marche: false`), ou pas encore
- * ouvert par l'escalier du chapitre 1 (séance 5), le ferme aussi.
+ * ouvert par l'escalier du chapitre 1 (séance 5), le ferme aussi. Ces garde-fous valent pour
+ * la partie en cours, `live` ou en pause (S6).
  */
 router.use(
   asyncHandler(async (req, res, next) => {
     const playerId = Number(req.glAuth.userId);
-    const live = await marketPlace.findLiveGameForClass(req.glAuth.classId);
+    // S6 : partie `live` ou `paused` — en pause, les garde-fous tiennent toujours.
+    const live = await marketPlace.findCurrentGameForClass(req.glAuth.classId);
     if (!live) return next();
     const settings = await getGameplaySettings();
     if (!isTenirGame(settings, live)) return next();

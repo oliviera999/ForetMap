@@ -35,7 +35,6 @@ export function GLSpeciesEditorPanel() {
   const {
     items,
     selectedCode,
-    setSelectedCode,
     form,
     setForm,
     setField,
@@ -49,6 +48,7 @@ export function GLSpeciesEditorPanel() {
     loadList,
     loadItem,
     startNew,
+    closeItem,
     runAction,
   } = useGlAdminCrud({
     listPath,
@@ -138,7 +138,9 @@ export function GLSpeciesEditorPanel() {
           value={biomeSlug}
           onChange={(e) => {
             setBiomeSlug(e.target.value);
-            setSelectedCode(null);
+            // Ferme la fiche sans l'enregistrer : la garder ouverte sans code envoyait un
+            // POST du code existant à la frappe suivante (audit 2026-11-30, E15).
+            closeItem({ biome_slug: e.target.value });
           }}
         >
           {biomes.map((b) => (

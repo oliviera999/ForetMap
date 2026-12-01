@@ -287,3 +287,66 @@ test('Olu et le camp : une ligne ou une annonce qui nomme Relance suit le sort',
     }
   }
 });
+
+/**
+ * Audit du 30/11/2026, S15 — l'ouverture du sort et le peuple se rejouent au lancement. Règles
+ * § 10 : « éteint, … son lancement est refusé ». Un pot ouvert quand Relance était allumé ne se
+ * lance plus une fois le réglage éteint ; rien n'est débité, le pot reste en collecte.
+ */
+const boursesDe = async (c) =>
+  db.queryAll(
+    `SELECT id, health_points, power_points FROM gl_players
+      WHERE id IN (${c.players.map(() => '?').join(', ')}) ORDER BY id ASC`,
+    c.players.map((p) => p.id),
+  );
+const statutDu = async (draftId) =>
+  String(
+    (await db.queryOne('SELECT status FROM gl_spell_cast_drafts WHERE id = ?', [draftId])).status,
+  );
+
+test('S15 : pot de Relance ouvert, réglage éteint ensuite → lancement refusé (409), bourses intactes', async () => {
+  const c = await partie({ plateau: 1, settings: { [CLE]: true } });
+  try {
+    await riches(c);
+    await ouvrirTourEnJeu(request, app, c);
+    const r = await jet(c, 0, [1, 1]);
+    assert.equal(r.body.arrival?.enSuspens, true, JSON.stringify(r.body.arrival));
+    const pot = await brouillon(c, 0);
+    assert.equal(pot.status, 201, JSON.stringify(pot.body));
+
+    await setGlSetting(CLE, false);
+    const avant = await boursesDe(c);
+    const refus = await request(app)
+      .post(api(c, `/spell-casts/drafts/${pot.body.draft.id}/launch`))
+      .set(auth(c.adminToken));
+    assert.equal(refus.status, 409, JSON.stringify(refus.body));
+    assert.equal(refus.body.code, 'SPELL_ESCALIER');
+    assert.deepEqual(await boursesDe(c), avant, 'rien n’est débité');
+    assert.equal(await statutDu(pot.body.draft.id), 'collecting');
+  } finally {
+    await setGlSetting(CLE, false);
+  }
+});
+
+test('S15 : peuple de l’équipe changé après le pot → lancement refusé (403 SPELL_PEUPLE), bourses intactes', async () => {
+  // Relais (SL044) est un sort des gnomes, en phase « jeu », ouvert au plateau 2.
+  const c = await partie({ plateau: 2 });
+  await riches(c);
+  await ouvrirTourEnJeu(request, app, c);
+  const lanceur = membres(c, 0)[0];
+  const pot = await request(app)
+    .post(api(c, '/spell-casts/drafts'))
+    .set(auth(lanceur.token))
+    .send({ spellCode: 'SL044', teamId: c.teams[0].id });
+  assert.equal(pot.status, 201, JSON.stringify(pot.body));
+
+  await db.execute("UPDATE gl_teams SET type = 'unicorn' WHERE id = ?", [c.teams[0].id]);
+  const avant = await boursesDe(c);
+  const refus = await request(app)
+    .post(api(c, `/spell-casts/drafts/${pot.body.draft.id}/launch`))
+    .set(auth(lanceur.token));
+  assert.equal(refus.status, 403, JSON.stringify(refus.body));
+  assert.equal(refus.body.code, 'SPELL_PEUPLE');
+  assert.deepEqual(await boursesDe(c), avant, 'rien n’est débité');
+  assert.equal(await statutDu(pot.body.draft.id), 'collecting');
+});

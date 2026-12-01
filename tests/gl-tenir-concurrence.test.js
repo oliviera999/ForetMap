@@ -285,3 +285,81 @@ test('double clic sur « Ouvrir le tour » : un seul tour ouvert, un seul « tou
   );
   assert.equal(pourCeTour.length, 1, `un seul tour_ouvert pour le tour ${apres}`);
 });
+
+/**
+ * Audit du 30/11/2026, M8 — « Tout au tableau » (`POST /tenir/surface`) réécrivait les surcharges
+ * lues HORS transaction : une montée d'escalier commitée entre la lecture et l'écriture était
+ * perdue. Rejeu déterministe : la transaction du test monte l'escalier et retient le verrou de la
+ * partie pendant que la requête arrive ; la requête doit attendre puis repartir de ce qui est en
+ * base.
+ */
+test('« Tout au tableau » pendant une montée d’escalier : le pas monté n’est pas perdu', async () => {
+  await db.execute('UPDATE gl_games SET tenir_surface = ?, tenir_overrides_json = ? WHERE id = ?', [
+    'tablette',
+    JSON.stringify({ escalier: true, escalier_pas: 2 }),
+    ctx.game.id,
+  ]);
+  let verrouPris;
+  const pris = new Promise((resolve) => {
+    verrouPris = resolve;
+  });
+  let relacher;
+  const relache = new Promise((resolve) => {
+    relacher = resolve;
+  });
+  const montee = db.withTransaction(async (tx) => {
+    await tx.queryOne('SELECT tenir_overrides_json FROM gl_games WHERE id = ? FOR UPDATE', [
+      ctx.game.id,
+    ]);
+    await tx.execute('UPDATE gl_games SET tenir_overrides_json = ? WHERE id = ?', [
+      JSON.stringify({ escalier: true, escalier_pas: 3 }),
+      ctx.game.id,
+    ]);
+    verrouPris();
+    await relache;
+  });
+  let reponse;
+  try {
+    await pris;
+    reponse = request(app)
+      .post(api('/tenir/surface'))
+      .set(auth(ctx.adminToken))
+      .send({ tableau: true })
+      .then((r) => r);
+    // La requête a lu la partie et attend le verrou : sa requête SQL sur les surcharges est en
+    // cours sur une autre connexion (visible dans la liste des processus du même compte).
+    let enAttente = false;
+    for (let i = 0; i < 100 && !enAttente; i += 1) {
+      const rows = await db.queryAll(
+        `SELECT ID FROM information_schema.PROCESSLIST
+          WHERE ID <> CONNECTION_ID() AND INFO LIKE '%tenir_overrides_json%'
+            AND INFO NOT LIKE '%PROCESSLIST%'`,
+      );
+      enAttente = rows.length > 0;
+      if (!enAttente) await new Promise((r) => setTimeout(r, 20));
+    }
+    assert.ok(enAttente, 'la requête attend le verrou de la partie');
+  } finally {
+    relacher();
+  }
+  await montee;
+  const res = await reponse;
+  assert.equal(res.status, 200, JSON.stringify(res.body));
+  assert.equal(res.body.surface, 'tableau');
+  const row = await db.queryOne(
+    'SELECT tenir_surface, tenir_overrides_json FROM gl_games WHERE id = ?',
+    [ctx.game.id],
+  );
+  const overrides = JSON.parse(row.tenir_overrides_json);
+  assert.equal(overrides.escalier_pas, 3, 'la marche montée reste');
+  assert.equal(overrides.surface, 'tableau');
+  assert.equal(overrides.surface_avant_tableau, 'tablette');
+  assert.equal(row.tenir_surface, 'tableau');
+  // Déjà au tableau : refusé, rien n'est réécrit.
+  const deja = await request(app)
+    .post(api('/tenir/surface'))
+    .set(auth(ctx.adminToken))
+    .send({ tableau: true });
+  assert.equal(deja.status, 409, JSON.stringify(deja.body));
+  assert.equal(deja.body.code, 'SURFACE_DEJA');
+});

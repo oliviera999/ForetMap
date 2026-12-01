@@ -605,6 +605,8 @@ router.post(
             powerDelta: vitalityPayload.powerDelta,
             reason,
             results: vitalityPayload.vitalityResults,
+            // Bourses privées (garde-fou 6, S13) : en « Tenir », soldes et motif réservés au prof.
+            tenir: tenirCtx.tenir,
           });
           lastEvent = await insertGameEvent(tx, {
             gameId,
@@ -816,6 +818,8 @@ router.post(
             powerDelta: vitalityPayload.powerDelta,
             reason,
             results: vitalityPayload.vitalityResults,
+            // Bourses privées (garde-fou 6, S13) : en « Tenir », soldes et motif réservés au prof.
+            tenir: tenirCtx.tenir,
           });
         }
 

@@ -43,6 +43,7 @@ const ERROR_MESSAGES = {
   AUCUN_TOUR: 'Aucun tour ouvert',
   FIN_DE_L_ORDRE: 'Toutes les équipes ont joué.',
   QUESTION_DUE: 'Une question de case attend cette équipe : posez-la, ou passez-la.',
+  EQUIPE_CHANGEE: 'L’équipe active a déjà changé.',
   PHASE_INVALIDE: 'Phase invalide (jeu, souffle, clos)',
   PHASE_ORDRE: 'Les phases se suivent : ouverture → jeu → souffle → clos',
   FACE_INVALIDE: 'Face de dé invalide (1 à 6)',
@@ -436,9 +437,16 @@ router.post(
           // « Passer » (facultatifs) : le prof passe la main avant la fin, avec ou sans motif.
           passer: req.body?.passer === true,
           motif: normalizeOptionalString(req.body?.motif),
+          // Audit du 30/11, J13 (facultatif) : l'équipe active vue par l'écran.
+          equipeAttendue: req.body?.equipeAttendue ?? null,
         });
       });
       emitAll(gameId, result.events);
+      // M16 : une arrivée en suspens confirmée a fait naître une question due — la confirmation
+      // est validée et émise, la main ne passe pas.
+      if (result.refus) {
+        return res.status(409).json({ error: ERROR_MESSAGES[result.refus], code: result.refus });
+      }
       return res.json({ ok: true, equipeActiveId: result.equipeActiveId });
     } catch (err) {
       return sendTourError(res, err);
@@ -592,31 +600,40 @@ router.post(
     if (!ctx) return undefined;
     const versTableau = req.body?.tableau !== false;
     const { parseOverrides } = require('../../../lib/glTenir');
-    const actuelle = resolveSurface(ctx.game, ctx.settings);
-    const overrides = { ...parseOverrides(ctx.game.tenir_overrides_json) };
+    let actuelle;
     let surface;
-    if (versTableau) {
-      if (actuelle === 'tableau') {
-        return res
-          .status(409)
-          .json({ error: 'La partie se joue déjà au tableau', code: 'SURFACE_DEJA' });
-      }
-      overrides.surface_avant_tableau = actuelle;
-      overrides.surface = 'tableau';
-      surface = 'tableau';
-    } else {
-      if (!overrides.surface_avant_tableau) {
-        return res.status(409).json({
-          error: 'Rien à rendre : la partie n’a pas été passée au tableau',
-          code: 'SURFACE_DEJA',
-        });
-      }
-      surface = overrides.surface_avant_tableau;
-      overrides.surface = surface;
-      delete overrides.surface_avant_tableau;
-    }
+    let refus = null;
     const events = [];
     await withTransaction(async (tx) => {
+      // Audit du 30/11, M8 : surcharges relues sous le verrou de la partie (patron de
+      // `PUT /tenir/profil`) ; une montée d'escalier commitée entre-temps n'est pas écrasée.
+      const row = await tx.queryOne(
+        'SELECT tenir_overrides_json, tenir_surface FROM gl_games WHERE id = ? LIMIT 1 FOR UPDATE',
+        [gameId],
+      );
+      const enBase = row ? { ...ctx.game, ...row } : ctx.game;
+      actuelle = resolveSurface(enBase, ctx.settings);
+      const overrides = { ...parseOverrides(enBase.tenir_overrides_json) };
+      if (versTableau) {
+        if (actuelle === 'tableau') {
+          refus = { error: 'La partie se joue déjà au tableau', code: 'SURFACE_DEJA' };
+          return;
+        }
+        overrides.surface_avant_tableau = actuelle;
+        overrides.surface = 'tableau';
+        surface = 'tableau';
+      } else {
+        if (!overrides.surface_avant_tableau) {
+          refus = {
+            error: 'Rien à rendre : la partie n’a pas été passée au tableau',
+            code: 'SURFACE_DEJA',
+          };
+          return;
+        }
+        surface = overrides.surface_avant_tableau;
+        overrides.surface = surface;
+        delete overrides.surface_avant_tableau;
+      }
       await tx.execute(
         'UPDATE gl_games SET tenir_overrides_json = ?, tenir_surface = ?, updated_at = NOW() WHERE id = ?',
         [JSON.stringify(overrides), surface, gameId],
@@ -640,6 +657,7 @@ router.post(
         }),
       );
     });
+    if (refus) return res.status(409).json(refus);
     emitAll(gameId, events);
     return res.json({ ok: true, surface, from: actuelle, retourPossible: versTableau });
   }),

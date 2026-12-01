@@ -14,7 +14,33 @@ const {
   getClassMixingRate,
 } = require('../../../lib/glTeamComposition');
 
+const { getGameplaySettings } = require('../../../lib/glSettings');
+const { isTenirGame } = require('../../../lib/glTenir');
+
 const router = express.Router();
+
+/** Longueurs des colonnes `gl_teams` (P9) : au-delà, 400 au lieu d'un 500 `Data too long`. */
+const TEAM_NAME_MAX = 140;
+const TEAM_MASCOT_MAX = 120;
+/** Couleur d'équipe : `#rrggbb` (tient dans `gl_teams.color VARCHAR(32)`). */
+const TEAM_COLOR_RE = /^#[0-9a-f]{6}$/i;
+
+/**
+ * Contrôle de longueur et de format des champs d'équipe (P9). Un champ `null` n'est pas contrôlé.
+ * @returns {string|null} message d'erreur, ou `null` si tout est valide
+ */
+function teamFieldsError({ name = null, mascotId = null, color = null }) {
+  if (name != null && name.length > TEAM_NAME_MAX) {
+    return `Nom d’équipe trop long (${TEAM_NAME_MAX} caractères au plus)`;
+  }
+  if (mascotId != null && mascotId.length > TEAM_MASCOT_MAX) {
+    return `Identifiant de mascotte trop long (${TEAM_MASCOT_MAX} caractères au plus)`;
+  }
+  if (color != null && !TEAM_COLOR_RE.test(color)) {
+    return 'Couleur d’équipe invalide (format #rrggbb attendu)';
+  }
+  return null;
+}
 
 /**
  * Composition automatique (docs/GL_EQUIPES_AUTO_CONCEPTION.md) : outre `gl.team.manage`, la
@@ -169,6 +195,8 @@ router.post(
     if (!name) return res.status(400).json({ error: 'Nom d’équipe requis' });
     if (!['gnome', 'unicorn'].includes(type))
       return res.status(400).json({ error: 'Type équipe invalide' });
+    const fieldsError = teamFieldsError({ name, mascotId, color });
+    if (fieldsError) return res.status(400).json({ error: fieldsError });
     const gameRow = await queryOne('SELECT id FROM gl_games WHERE id = ? LIMIT 1', [gameId]);
     if (!gameRow) return res.status(404).json({ error: 'Partie introuvable' });
     let insertResult;
@@ -211,34 +239,80 @@ router.put(
     const gameId = parseId(req.params.id);
     const teamId = parseId(req.params.teamId);
     if (!gameId || !teamId) return res.status(400).json({ error: 'Identifiants invalides' });
-    const existing = await queryOne(
-      'SELECT id, game_id FROM gl_teams WHERE id = ? AND game_id = ? LIMIT 1',
-      [teamId, gameId],
-    );
-    if (!existing) return res.status(404).json({ error: 'Équipe introuvable' });
-
-    const name = req.body?.name == null ? null : normalizeOptionalString(req.body.name);
-    const type = req.body?.type == null ? null : String(req.body.type || '').toLowerCase();
-    const mascotId = req.body?.mascotId == null ? null : normalizeOptionalString(req.body.mascotId);
-    const color = req.body?.color == null ? null : normalizeOptionalString(req.body.color);
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
+    const name = body.name == null ? null : normalizeOptionalString(body.name);
+    const type = body.type == null ? null : String(body.type || '').toLowerCase();
+    // P2 : la mascotte ne change que si `mascotId` est présent dans le corps ; `mascotId: null`
+    // (choix « Aucune » de la console) la retire, son absence la garde.
+    const hasMascot = Object.hasOwn(body, 'mascotId');
+    const mascotId = hasMascot ? normalizeOptionalString(body.mascotId) : null;
+    const color = body.color == null ? null : normalizeOptionalString(body.color);
     if (name != null && !name) return res.status(400).json({ error: 'Nom d’équipe invalide' });
     if (type != null && !['gnome', 'unicorn'].includes(type)) {
       return res.status(400).json({ error: 'Type équipe invalide' });
     }
-    if (name == null && type == null && mascotId == null && color == null) {
+    if (name == null && type == null && !hasMascot && color == null) {
       return res.status(400).json({ error: 'Aucune modification fournie' });
     }
+    const lengthError = teamFieldsError({ name, mascotId });
+    if (lengthError) return res.status(400).json({ error: lengthError });
 
-    await execute(
-      `UPDATE gl_teams
-        SET name = COALESCE(?, name),
-            type = COALESCE(?, type),
-            mascot_id = ?,
-            color = COALESCE(?, color),
-            updated_at = NOW()
-      WHERE id = ? AND game_id = ?`,
-      [name, type, mascotId, color, teamId, gameId],
-    );
+    const gameplay = await getGameplaySettings();
+    let outcome = null;
+    await db.withTransaction(async (tx) => {
+      // Verrou de la partie : un démarrage concurrent attend la fin de cette mise à jour (P13).
+      const gameRow = await tx.queryOne(
+        'SELECT id, status, tenir_profil FROM gl_games WHERE id = ? LIMIT 1 FOR UPDATE',
+        [gameId],
+      );
+      const existing = gameRow
+        ? await tx.queryOne(
+            'SELECT id, type, color FROM gl_teams WHERE id = ? AND game_id = ? LIMIT 1 FOR UPDATE',
+            [teamId, gameId],
+          )
+        : null;
+      if (!existing) {
+        outcome = { status: 404, body: { error: 'Équipe introuvable' } };
+        return;
+      }
+      // P9 : une couleur hors motif n'est refusée que si elle change — la console renvoie la
+      // couleur actuelle, qui peut dater d'avant ce contrôle.
+      if (color != null && color !== existing.color) {
+        const colorError = teamFieldsError({ color });
+        if (colorError) {
+          outcome = { status: 400, body: { error: colorError } };
+          return;
+        }
+      }
+      // P13 : en « Tenir à deux », le peuple se fixe au démarrage (défis ouverts, pages de la
+      // chasse). La console renvoie toujours `type` : seul un type différent est refusé.
+      if (
+        type != null &&
+        type !== String(existing.type) &&
+        String(gameRow.status || '').toLowerCase() !== 'draft' &&
+        isTenirGame(gameplay, gameRow)
+      ) {
+        outcome = {
+          status: 409,
+          body: {
+            error: 'Partie « Tenir à deux » démarrée : le peuple d’une équipe ne change plus',
+            code: 'PEUPLE_VERROUILLE',
+          },
+        };
+        return;
+      }
+      await tx.execute(
+        `UPDATE gl_teams
+          SET name = COALESCE(?, name),
+              type = COALESCE(?, type),
+              mascot_id = IF(?, ?, mascot_id),
+              color = COALESCE(?, color),
+              updated_at = NOW()
+        WHERE id = ? AND game_id = ?`,
+        [name, type, hasMascot ? 1 : 0, mascotId, color, teamId, gameId],
+      );
+    });
+    if (outcome) return res.status(outcome.status).json(outcome.body);
     const updated = await queryOne('SELECT * FROM gl_teams WHERE id = ? AND game_id = ? LIMIT 1', [
       teamId,
       gameId,

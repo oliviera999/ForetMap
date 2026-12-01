@@ -45,7 +45,9 @@ réservés à l'admin ; ceux d'une partie se règlent depuis la console.
    « Péripéties »). « Revenir aux réglages du profil » efface vos retouches.
 3. **Composer les équipes** : onglet « Équipes & effectifs », « Composer automatiquement ». Quatre équipes, deux de
    chaque peuple ; la composition rebrasse la classe et fait changer de peuple chacun quand il le faut (entre les
-   chapitres 1 et 2, puis 3 et 4). Relire, déplacer, appliquer. Recomposer déconnecte les tablettes.
+   chapitres 1 et 2, puis 3 et 4). Relire, déplacer, appliquer. Recomposer déconnecte les tablettes. **Le peuple
+   d'une équipe se fixe au démarrage** : une fois la partie lancée, le menu « Type » de l'équipe est grisé (son nom,
+   sa mascotte et sa couleur restent modifiables) ; les défis ouverts et les pages de la chasse en dépendent.
 4. **La veille** : regarder les demandes (rien ne doit traîner) et les défis de case à juger.
 
 ## Pendant la séance

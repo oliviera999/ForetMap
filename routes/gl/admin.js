@@ -1549,11 +1549,20 @@ router.put(
     ]);
     if (!zone) return res.status(404).json({ error: 'Zone de chasse introuvable' });
     const polygone = req.body?.polygone;
+    // Dessin comme effacement posent `polygone_modifie_at` : la synchronisation du fichier ne
+    // réécrit plus cette géométrie (audit du 30/11/2026, C18, migration 400).
     if (polygone === null) {
       await execute(
         `UPDATE gl_chasse_zones SET polygone_json = NULL, centre_x = NULL, centre_y = NULL, rang_case = NULL,
-                geometrie_prete = 0, updated_at = NOW() WHERE zone_key = ?`,
+                geometrie_prete = 0, polygone_modifie_at = NOW(), updated_at = NOW() WHERE zone_key = ?`,
         [zoneKey],
+      );
+      await logAudit(
+        'gl_chasse_zone_polygone_efface',
+        'gl_chasse_zone',
+        zoneKey,
+        'Polygone de zone de chasse effacé',
+        { req, payload: { avait: zone.polygone_json != null } },
       );
       const cleared = await queryOne('SELECT * FROM gl_chasse_zones WHERE zone_key = ? LIMIT 1', [
         zoneKey,
@@ -1577,15 +1586,17 @@ router.put(
     );
     await execute(
       `UPDATE gl_chasse_zones SET polygone_json = ?, centre_x = ?, centre_y = ?, rang_case = ?,
-              geometrie_prete = 1, updated_at = NOW() WHERE zone_key = ?`,
+              geometrie_prete = 1, polygone_modifie_at = NOW(), updated_at = NOW() WHERE zone_key = ?`,
       [JSON.stringify(geo.polygone), geo.centre.x, geo.centre.y, geo.rangCase, zoneKey],
     );
-    await logAudit(req, {
-      action: 'gl_chasse_zone_polygone',
-      targetType: 'gl_chasse_zone',
-      targetId: zoneKey,
-      details: { points: geo.polygone.length, rangCase: geo.rangCase },
-    }).catch(() => {});
+    // Audit du 30/11/2026, C19 : signature de `logAudit` (action, type, cible, détails, options).
+    await logAudit(
+      'gl_chasse_zone_polygone',
+      'gl_chasse_zone',
+      zoneKey,
+      'Polygone de zone de chasse dessiné',
+      { req, payload: { points: geo.polygone.length, rangCase: geo.rangCase } },
+    );
     const updated = await queryOne('SELECT * FROM gl_chasse_zones WHERE zone_key = ? LIMIT 1', [
       zoneKey,
     ]);

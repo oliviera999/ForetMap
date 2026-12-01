@@ -28,6 +28,7 @@ export function useGlTrameDefi({ gameId, cible, onReussi = null }) {
   const enAttenteRef = useRef(null);
   const timerRef = useRef(null);
   const envoiRef = useRef(Promise.resolve());
+  const envoyerRef = useRef(null);
   const onReussiRef = useRef(onReussi);
   onReussiRef.current = onReussi;
 
@@ -64,7 +65,13 @@ export function useGlTrameDefi({ gameId, cible, onReussi = null }) {
       });
     return () => {
       annule = true;
-      if (timerRef.current) clearTimeout(timerRef.current);
+      // J11 — quitter (ou changer de défi) dans les 350 ms perdait le dernier geste : s'il
+      // attend, il part tout de suite, avec le défi auquel il appartient.
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+        if (enAttenteRef.current) void envoyerRef.current?.();
+      }
     };
   }, [gameId, type, unite, teamId, recevoir]);
 
@@ -106,6 +113,7 @@ export function useGlTrameDefi({ gameId, cible, onReussi = null }) {
     });
     return envoiRef.current;
   }, [defi?.id, gameId, recevoir]);
+  envoyerRef.current = envoyer;
 
   /** Applique un geste : l'écran change tout de suite, l'envoi part après un court délai. */
   const enregistrer = useCallback(

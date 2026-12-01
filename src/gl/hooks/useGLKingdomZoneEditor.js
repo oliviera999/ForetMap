@@ -126,8 +126,8 @@ export function useGLKingdomZoneEditor({
   // l'édition en cours : la piste audio ajoutée disparaissait et le MediaLibraryMenu
   // ouvert se démontait (« le menu se replie trop vite »).
   const loadedZoneIdRef = useRef(null);
-  useEffect(() => {
-    if (!selectedZone) {
+  const loadDraftsFromZone = useCallback((zone) => {
+    if (!zone) {
       loadedZoneIdRef.current = null;
       setDraftLabel('');
       setDraftColor(GL_KINGDOM_ZONE_DEFAULT_COLOR);
@@ -137,15 +137,23 @@ export function useGLKingdomZoneEditor({
       setDraftPopoverImages([]);
       return;
     }
+    loadedZoneIdRef.current = Number(zone.id);
+    setDraftLabel(zone.label || '');
+    setDraftColor(zone.color || GL_KINGDOM_ZONE_DEFAULT_COLOR);
+    setDraftMusicUrls(readZoneMusicUrls(zone));
+    setDraftMusicVolumePct(Math.round(readZoneMusicVolume(zone) * 100));
+    setDraftPopoverMarkdown(readZonePopoverMarkdown(zone));
+    setDraftPopoverImages(readZonePopoverImages(zone));
+  }, []);
+
+  useEffect(() => {
+    if (!selectedZone) {
+      loadDraftsFromZone(null);
+      return;
+    }
     if (loadedZoneIdRef.current === Number(selectedZone.id)) return;
-    loadedZoneIdRef.current = Number(selectedZone.id);
-    setDraftLabel(selectedZone.label || '');
-    setDraftColor(selectedZone.color || GL_KINGDOM_ZONE_DEFAULT_COLOR);
-    setDraftMusicUrls(readZoneMusicUrls(selectedZone));
-    setDraftMusicVolumePct(Math.round(readZoneMusicVolume(selectedZone) * 100));
-    setDraftPopoverMarkdown(readZonePopoverMarkdown(selectedZone));
-    setDraftPopoverImages(readZonePopoverImages(selectedZone));
-  }, [selectedZone]);
+    loadDraftsFromZone(selectedZone);
+  }, [selectedZone, loadDraftsFromZone]);
 
   const displayZones = useMemo(() => {
     if (!Array.isArray(zones)) return [];
@@ -156,15 +164,31 @@ export function useGLKingdomZoneEditor({
     });
   }, [zones, isEditingShape, selectedZoneId, shapeSession.points]);
 
+  // E17 — l'autosave des métadonnées est déclarée plus bas (elle dépend des brouillons) :
+  // `selectZone` la joint par ref pour envoyer la zone quittée avant d'en changer.
+  const flushZoneSaveRef = useRef(null);
+
   const selectZone = useCallback(
     (zoneId) => {
       if (isEditingShape) return;
+      // E17 — changer de zone dans les 800 ms de l'autosave perdait les frappes de la zone
+      // quittée, puis réenregistrait la zone suivante (la ligne de base de l'autosave était
+      // posée sur les anciens brouillons). On envoie d'abord la zone en cours, puis on pose
+      // les brouillons de la zone cible dans le même geste : nouvelle clé et nouvelle valeur
+      // arrivent ensemble, la ligne de base est celle de la zone cible.
+      if (Number(zoneId) !== Number(selectedZoneId)) {
+        void flushZoneSaveRef.current?.();
+        const target = Array.isArray(zones)
+          ? zones.find((zone) => Number(zone.id) === Number(zoneId)) || null
+          : null;
+        loadDraftsFromZone(target);
+      }
       setSelectedZoneId(zoneId);
       setMode('edit');
       setSelectedVertexIndex(null);
       setInsertVertexMode(false);
     },
-    [isEditingShape],
+    [isEditingShape, selectedZoneId, zones, loadDraftsFromZone],
   );
 
   const startShapeEdit = useCallback(() => {
@@ -253,12 +277,17 @@ export function useGLKingdomZoneEditor({
     ],
   );
 
-  const { status: zoneSaveStatus, error: zoneSaveError } = useDebouncedAutoSave({
+  const {
+    status: zoneSaveStatus,
+    error: zoneSaveError,
+    flush: flushZoneSave,
+  } = useDebouncedAutoSave({
     value: zoneMetaDraft,
     resetKey: selectedZoneId,
     enabled: Boolean(selectedZoneId) && mode === 'edit' && !isEditingShape,
     onSave: saveZoneMeta,
   });
+  flushZoneSaveRef.current = flushZoneSave;
 
   const clearZoneMusic = useCallback(async () => {
     if (!selectedZoneId) return;
