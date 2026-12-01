@@ -419,6 +419,9 @@ router.post('/games/:id/qcm/answer', requireGlAuthOrTeam, gardeReponse, async (r
               roundNumber: Number(game.current_round_number) || 0,
               teamId: teamIdForGame,
               markerId,
+              // M12 (audit du 01/12) : sans question due par un jet, seul le prof fait rapporter
+              // sa présentation à distance ; un élève ou une tablette, non.
+              actorKind: answerCtx.actorType === 'mj' ? 'mj' : 'player',
             })
           : false;
       if (verification.correct && tenirMode && markerId != null && !rapporte) {

@@ -194,6 +194,34 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   (`GET /api/gl/admin/staff`, `POST /api/gl/admin/staff/:id/detacher-foretmap`). Le lien
   `foretmap_user_id` est remis à vide et le geste est journalisé (`gl_staff_detach_foretmap`). Le
   message de refus de la connexion indique ce recours.
+### Corrigé — G&L « Tenir à deux » : cases question, arrivées, sorts de la séance (audit du 01/12, lot B)
+
+- **Une case question ne se joue qu'après un jet (M12)** : un élève ou une tablette ne présente
+  que la question due par le jet de son équipe ce tour, posé sur le repère ou non — après le vent,
+  un sort ou une pose à la main, `present-question` répond 409 `QUESTION_NON_DUE` (« Cette case ne
+  pose pas de question ce tour-ci. », texte existant). Sans trace, une bonne réponse ne rapporte
+  que pour le prof (présentation à distance). Le plateau du prof envoie `arrivee: true` et
+  n'ouvre plus seul une question non due ; la présentation manuelle reste possible. Le réglage
+  `progression_applique_case` reste l'exception assumée.
+- **Réglage « Question de case » coupé (M13)** : la case question devient une case ordinaire —
+  aucune trace, aucune question, plus de `QUESTION_DUE` à « Équipe suivante » (même pour une
+  trace antérieure), `present-question` refusé à tous. Libellé du réglage : « Question de case :
+  juste → une case de plus et une sonde ».
+- **Vent jusqu'au camp (M6)** : il compte comme une arrivée (« un seul dé » effacé, première
+  arrivée et Avant-garde, `arrivee_camp`) ; la ligne « Porté par le vent : la case ne joue pas. »
+  ne s'affiche plus dans ce cas. Nouvelle fonction `arriveeAuCampTx` (`lib/glTour.js`).
+- **Trame et équipe sans membre (M19)** : plus de `marker_effect` à deltas nuls qui marquait la
+  case « déjà appliquée » ; `apply-effects` répond 400 « Aucun joueur dans cette équipe pour cette
+  partie ».
+- **Sorts « à honorer » lancés en veillée (S4)** : à l'ouverture du tour N + 1, seuls les sorts
+  lancés jusqu'à la clôture du tour N sont rendus ; un sort de veillée garde sa ligne et sa demande
+  pendant toute la séance suivante.
+- Tests : `tests/gl-tenir-question-sans-jet.test.js`, `tests/gl-tenir-questions-de-case-coupees.test.js`,
+  `tests/gl-tenir-vent-camp.test.js`, `tests/gl-tenir-sorts-veillee.test.js`, M19 dans
+  `tests/gl-tenir-trame-equipe-vide.test.js` ; tests « M2 » et session d'équipe réécrits (question
+  notée due, y compris deux tests de `tests/gl-tenir-plusieurs-appareils.test.js`) ; Vitest du hook
+  d'arrivée, du réglage et du moment. Docs : `docs/API.md`, règles
+  §§ 3, 4, 10, guides de référence du MJ.
 
 ### Documentation — G&L : revue avant correction de l'audit du 1er décembre 2026
 

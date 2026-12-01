@@ -31,7 +31,10 @@ ni tour. L'élève lit « Pas encore. », puis une piste vers l'endroit où la r
   dessin) ; en projection aussi. Le tirage cherche d'abord une **question vive** du milieu de la case, puis une
   question du milieu adaptée au plateau ; à partir du plateau 2, une question sur cinq revient sur un milieu déjà
   traversé. Au tableau, tant que la question n'a pas reçu de réponse, la main ne passe pas (« Passer la question »
-  l'écarte, sans effet).
+  l'écarte, sans effet). **Une question par jet** : une équipe que le vent, un sort ou le prof pose sur une case
+  question n'y répond pas ; une équipe restée sur une case question d'un tour à l'autre relance sans nouvelle
+  question. Le prof peut toujours présenter une question à la main. Réglage « Question de case » coupé : la case
+  question devient une case ordinaire.
 - **La sonde** suit une bonne réponse de case : l'équipe touche un dessin et lit « chaud », « tiède » ou « froid ».
   Ni question, ni page ; dans une zone où une page dort, au moins « chaud » ; les fouilles restent entières. Une sonde
   se joue dans le tour, sinon elle se perd.
@@ -162,8 +165,6 @@ restant) ; « Débloquer » lève le verrou aussitôt. L'Histoire d'un chapitre 
 
 - **Une heure d'attente** après une erreur à une fiche ou à l'Histoire sur la plateforme du lycée : la règle veut
   qu'une erreur ne coûte rien, pas même du temps. L'écart est voulu, à juger en classe ; revenir à zéro est un réglage.
-- **Le libellé du réglage de la question de case** (Réglages, « Tenir à deux ») promet encore un second jet après une
-  bonne réponse : il n'y en a pas.
 - **Ne pas réimporter les tableurs de juin** (questions des biomes, questions de lore) : ils remettraient d'anciennes
   versions des questions réécrites depuis dans l'application.
 

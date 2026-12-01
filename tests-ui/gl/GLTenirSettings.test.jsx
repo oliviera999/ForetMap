@@ -44,6 +44,15 @@ describe('GLTenirSettings', () => {
     expect(screen.getByLabelText('Fouilles par équipe et par tour').value).toBe('2');
   });
 
+  // Audit du 01/12, M13 : la bonne réponse ne rend plus le dé.
+  test('libellé de la question de case : une case de plus et une sonde', () => {
+    renderSettings();
+    expect(
+      screen.getByText('Question de case : juste → une case de plus et une sonde'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/on relance/)).toBeNull();
+  });
+
   test('appelle onToggle sur un interrupteur et onSaveSetting sur la surface', () => {
     const onToggle = vi.fn();
     const onSaveSetting = vi.fn();
