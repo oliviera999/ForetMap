@@ -9,6 +9,22 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : évènements de partie, bourses privées et jet en attente (audit du 30/11, lot 5)
+
+- **S13** : en partie « Tenir », le geste du prof sur une bourse (`POST …/vitality/player|team`)
+  écrit un évènement `vitality_change` privé (`private: true`, seuls `healthDelta` et
+  `powerDelta` publics). Un joueur d'une autre équipe ne lit plus les soldes des élèves touchés ni
+  le motif, ni dans son journal, ni dans l'état de partie, ni par le temps réel ; le prof les voit
+  toujours. Le détail reste en base (statistiques des flux). Hors « Tenir », rien ne change ; les
+  évènements déjà en base ne sont pas repris.
+- **S11** : la route émet l'évènement écrit par sa transaction (`insertGameEvent`), et non plus
+  « le dernier évènement de la partie » relu hors transaction.
+- **P10** : repères numérotés, un déplacement automatique d'effet de case ou un déplacement de sort
+  ne consomme plus le jet en attente de l'équipe ; la destination est recalculée depuis la position
+  courante. Un déplacement du MJ consomme toujours le jet.
+- Tests : `tests/gl-tenir-vitality-privee.test.js`, `tests/gl-vitality-evenement-emis.test.js`,
+  `tests/gl-numbered-path-jet-en-attente.test.js` (nouveaux), `tests/gl-games-runtime.test.js`.
+
 ### Documentation — G&L : revue avant correction de l'audit des bugs du 30/11 (01/12/2026)
 
 - `docs/AUDIT_BUGS_GL_2026-11-30.md`, nouveau § 13 : les 87 constats encore ouverts (47 du 30/11,
