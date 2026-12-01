@@ -51,7 +51,16 @@ export function useGLVirtualDice({ prefersReducedMotion = false, resolveRoll = n
     setCount(diceCount - 1);
   }, [diceCount, phase, setCount]);
 
+  // J8 — un tirage serveur en vol est déjà enregistré par la partie : fermer le lanceur pendant
+  // l'animation ne doit pas l'invalider (le résultat arrive, le pion avance). Refs : `reset` reste
+  // stable pour le dock, qui l'appelle depuis un effet.
+  const phaseRef = useRef(phase);
+  phaseRef.current = phase;
+  const resolveRollRef = useRef(resolveRoll);
+  resolveRollRef.current = resolveRoll;
+
   const reset = useCallback(() => {
+    if (phaseRef.current === 'rolling' && resolveRollRef.current) return;
     rollSeqRef.current += 1;
     if (rollTimerRef.current != null) {
       clearTimeout(rollTimerRef.current);
