@@ -377,10 +377,13 @@ export function useGlGameRuntime({
     }
   }
 
-  /** MJ : déplace la mascotte de l'équipe active sélectionnée vers le marker cliqué. */
-  async function moveMascotToMarker(marker) {
+  /**
+   * MJ : déplace la mascotte vers le marker cliqué — de l'équipe sélectionnée, ou de
+   * `options.teamId` quand il est fourni (J24 : l'équipe du jet de dés).
+   */
+  async function moveMascotToMarker(marker, options = {}) {
     if (!isMjMapControls || !gameState?.game?.id || !marker?.id) return;
-    const teamId = resolveTargetTeamId();
+    const teamId = options?.teamId != null ? Number(options.teamId) : resolveTargetTeamId();
     if (teamId == null) return;
     try {
       await apiGL(`/api/gl/games/${gameState.game.id}/events`, 'POST', {
@@ -426,10 +429,13 @@ export function useGlGameRuntime({
     }
   }
 
-  /** MJ — mode repères numérotés : avance l'équipe active du score obtenu aux dés. */
+  /**
+   * MJ — mode repères numérotés : avance du score obtenu aux dés l'équipe du jet (`roll.teamId`,
+   * J24), à défaut l'équipe active sélectionnée.
+   */
   async function handleDiceRollAdvance(roll) {
     if (!canDiceAdvancePath || !gameState?.game?.id) return;
-    const teamId = resolveTargetTeamId();
+    const teamId = roll?.teamId != null ? Number(roll.teamId) : resolveTargetTeamId();
     if (teamId == null) return;
     const teams = Array.isArray(gameState?.teams) ? gameState.teams : [];
     const team = teams.find((item) => Number(item.id) === Number(teamId));
@@ -441,7 +447,7 @@ export function useGlGameRuntime({
       boardMovement.startIndex,
     );
     if (!target?.marker) return;
-    await moveMascotToMarker(target.marker);
+    await moveMascotToMarker(target.marker, { teamId });
   }
 
   /** Rafraîchit l'état après un jet joueur (sans avancement automatique). */
@@ -456,7 +462,9 @@ export function useGlGameRuntime({
    * préparation), tirage local sans enregistrement.
    *
    * @param {{ count?: number, values?: number[] }} request nombre de dés demandé
-   * @returns {Promise<{ values: number[], total: number } | null>} `null` = jet refusé
+   * @returns {Promise<{ values: number[], total: number, teamId: number|null } | null>}
+   *   `null` = jet refusé ; `teamId` (J24) = l'équipe pour laquelle le jet est fait, que
+   *   l'avancée réutilise au lieu de relire la sélection à l'arrivée du résultat.
    */
   async function recordDiceRoll(request) {
     const count = clampDiceCount(request?.count ?? request?.values?.length ?? 1);
@@ -467,7 +475,7 @@ export function useGlGameRuntime({
       setError('Choisissez une équipe avant de lancer les dés.');
       return null;
     }
-    if (!gameId || !live || teamId == null) return rollDice(count);
+    if (!gameId || !live || teamId == null) return { ...rollDice(count), teamId };
     try {
       const event = await apiGL(`/api/gl/games/${gameId}/teams/${teamId}/dice-roll`, 'POST', {
         count,
@@ -477,7 +485,7 @@ export function useGlGameRuntime({
         setError('Lancer les dés impossible');
         return null;
       }
-      return { values: values.map(Number), total: Number(event.payload.total) };
+      return { values: values.map(Number), total: Number(event.payload.total), teamId };
     } catch (err) {
       setError(err.message || 'Lancer les dés impossible');
       return null;

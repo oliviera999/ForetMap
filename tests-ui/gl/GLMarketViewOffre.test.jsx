@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, test, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 
 /**
  * E14 (audit G&L 2026-11-30, lot 12) — un `gl:market:trade-changed` d'un autre échange de la
@@ -93,5 +93,52 @@ describe('GLMarketView — saisie de l’offre (E14)', () => {
     rerender(<GLMarketView token="t" classId={3} playerId={1} marketPlaceEnabled={false} />);
 
     expect(screen.getByLabelText(/Gemmes/)).toHaveValue(3);
+  });
+});
+
+/**
+ * J23 (audit G&L 2026-12-01) — depuis E14, la saisie n'était remise aux valeurs du serveur que
+ * si celles-ci changeaient. Un envoi refusé (409 `TRADE_FROZEN`…) laissait donc le montant tapé
+ * à l'écran alors que le serveur gardait l'ancien, et un gel reçu avant la sortie du champ
+ * grisait le champ sur la valeur tapée, jamais envoyée.
+ */
+describe('GLMarketView — offre refusée ou gelée (J23)', () => {
+  beforeEach(() => {
+    marketState = makeMarket(makeTrade());
+  });
+
+  test('un envoi refusé à la sortie du champ remet les valeurs du serveur', async () => {
+    marketState.updateOffer = vi.fn(() => Promise.reject(new Error('TRADE_FROZEN')));
+    renderView();
+    const input = screen.getByLabelText(/Gemmes/);
+    fireEvent.change(input, { target: { value: '5' } });
+    fireEvent.blur(input);
+    expect(marketState.updateOffer).toHaveBeenCalledWith(0, 5, []);
+    await waitFor(() => expect(screen.getByLabelText(/Gemmes/)).toHaveValue(0));
+  });
+
+  test('une page cochée puis refusée par le serveur est décochée', async () => {
+    marketState.ownFeuillets = [{ feuilletCode: 'F1', titre: 'Page du chêne' }];
+    marketState.updateOffer = vi.fn(() => Promise.reject(new Error('TRADE_FROZEN')));
+    renderView();
+    const box = screen.getByRole('checkbox', { name: /Page du chêne/ });
+    fireEvent.click(box);
+    expect(marketState.updateOffer).toHaveBeenCalledWith(0, 0, ['F1']);
+    await waitFor(() =>
+      expect(screen.getByRole('checkbox', { name: /Page du chêne/ })).not.toBeChecked(),
+    );
+  });
+
+  test('un gel reçu avant la sortie du champ remet les valeurs du serveur', () => {
+    const { rerender } = renderView();
+    fireEvent.change(screen.getByLabelText(/Gemmes/), { target: { value: '5' } });
+
+    // Le camarade coche « J’accepte » : l'échange est relu gelé, aux mêmes valeurs serveur.
+    marketState = makeMarket({ ...makeTrade(), frozen: true });
+    rerender(<GLMarketView token="t" classId={3} playerId={1} marketPlaceEnabled={false} />);
+
+    const input = screen.getByLabelText(/Gemmes/);
+    expect(input).toBeDisabled();
+    expect(input).toHaveValue(0);
   });
 });

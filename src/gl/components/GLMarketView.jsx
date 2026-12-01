@@ -85,13 +85,26 @@ export function GLMarketView({
   const mySideRef = useRef(mySide);
   mySideRef.current = mySide;
 
-  useEffect(() => {
+  // J23 — remet la saisie aux dernières valeurs connues du serveur (envoi refusé, gel reçu).
+  function remettreValeursServeur() {
     const side = mySideRef.current;
     if (!side) return;
     setOfferHealth(Number(side.offerHealth) || 0);
     setOfferPower(Number(side.offerPower) || 0);
     setOfferFeuillets((side.offerFeuillets || []).map((f) => f.feuilletCode));
-  }, [serverOfferKey, activeTrade?.id]);
+  }
+
+  // J23 — `isFrozen` en dépendance : un gel reçu avant la sortie du champ (envoi jamais parti)
+  // remet aussi la saisie aux valeurs du serveur, au lieu de griser le montant tapé.
+  useEffect(remettreValeursServeur, [serverOfferKey, activeTrade?.id, isFrozen]);
+
+  // J23 — `runAction` relance l'erreur (message déjà affiché par le hook) : un envoi refusé
+  // remet la saisie aux valeurs du serveur, sinon l'élève croit offrir ce qu'il a tapé.
+  function envoyerOffre(health, power, feuillets) {
+    return Promise.resolve(market.updateOffer(health, power, feuillets)).catch(
+      remettreValeursServeur,
+    );
+  }
 
   function toggleFeuillet(code) {
     if (!canEditOffer) return;
@@ -99,7 +112,7 @@ export function GLMarketView({
       ? offerFeuillets.filter((c) => c !== code)
       : [...offerFeuillets, code];
     setOfferFeuillets(next);
-    market.updateOffer(sentOfferHealth, offerPower, next);
+    envoyerOffre(sentOfferHealth, offerPower, next);
   }
 
   const negotiatingTrades = market.trades.filter((t) => t.status === 'negotiating');
@@ -330,7 +343,7 @@ export function GLMarketView({
                             onChange={(e) => setOfferHealth(Number(e.target.value) || 0)}
                             onBlur={() => {
                               if (canEditOffer)
-                                market.updateOffer(offerHealth, offerPower, offerFeuillets);
+                                envoyerOffre(offerHealth, offerPower, offerFeuillets);
                             }}
                           />
                           {remainingAfter(selfHealthPoints, offerHealth) != null ? (
@@ -351,7 +364,7 @@ export function GLMarketView({
                           onChange={(e) => setOfferPower(Number(e.target.value) || 0)}
                           onBlur={() => {
                             if (canEditOffer)
-                              market.updateOffer(sentOfferHealth, offerPower, offerFeuillets);
+                              envoyerOffre(sentOfferHealth, offerPower, offerFeuillets);
                           }}
                         />
                         {remainingAfter(selfPowerPoints, offerPower) != null ? (

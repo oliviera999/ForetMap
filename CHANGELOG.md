@@ -162,6 +162,16 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - **Migration 402** : index `(player_id, spell_code, status, cast_at)` sur
   `gl_spell_cast_drafts` ; le recompte verrouillé de la limite par élève (Esquive, Consécration)
   ne verrouille plus les pots des autres classes (S20).
+### Correctif — G&L : offre du Marché refusée, jet de dés, guide du MJ (lot J du 01/12)
+
+- **Marché (J23)** : quand l'envoi d'une offre est refusé (Marché en pause, offres figées…), la
+  saisie revient aux montants et aux pages que le serveur a gardés, au lieu de montrer le montant
+  tapé ; un gel reçu avant la sortie du champ remet aussi la saisie aux valeurs du serveur.
+- **Dés, jeu classique (J24)** : le jet rend l'équipe pour laquelle il a été enregistré, et c'est
+  elle qui avance, même si le MJ sélectionne une autre équipe pendant l'animation.
+- **Guide du MJ (J25)** : § « Le tour au tableau » complété par le refus « L'équipe active a déjà
+  changé. » (double appui ou deux postes) et par « Actualiser », qui relit aussi le bloc
+  « Équipe active » sans perdre la saisie.
 
 ### Documentation — G&L : revue avant correction de l'audit du 1er décembre 2026
 

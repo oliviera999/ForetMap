@@ -456,14 +456,16 @@ export function GLGameBoard({
 
   const handleDiceRollResult = useCallback(
     async (roll) => {
+      // J24 — l'équipe du jet (enregistré pour elle) avance, pas celle sélectionnée à l'arrivée.
+      const rollTeamId = roll?.teamId != null ? Number(roll.teamId) : resolveActiveTeamId();
       const plan = resolveDicePathAdvance({
         markers,
         team: (Array.isArray(teams) ? teams : []).find(
-          (item) => Number(item.id) === Number(resolveActiveTeamId()),
+          (item) => Number(item.id) === Number(rollTeamId),
         ),
         roll,
         boardMovement,
-        teamId: resolveActiveTeamId(),
+        teamId: rollTeamId,
         markerArrivalEnabled,
       });
       if (plan && onDiceRollResult) {

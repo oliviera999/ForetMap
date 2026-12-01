@@ -164,6 +164,10 @@ poste, touchez ses gestes un à un : « Lancer les dés », « Répondre à la q
   (sans effet). Une réponse donnée, juste ou non, lève l'attente.
 - Après la dernière équipe, « Équipe suivante » laisse la place à **« Le voile avance »** (ou « Passer à la suite »,
   ou « Le voile dort »).
+- Si « Équipe suivante » ou « Passer » est touché deux fois de suite, ou depuis deux postes à la fois, seul le premier
+  appui compte : le second reçoit « L'équipe active a déjà changé. » et la main ne saute pas une équipe.
+- **« Actualiser »** (parmi les boutons de l'écran « Jouer le tour ») relit aussi le bloc « Équipe active », sans
+  perdre une saisie en cours : utile si le bloc semble en retard sur le jeu, par exemple après ce refus.
 - Les tablettes et les comptes des élèves disent « Le tour se joue au tableau. ».
 - « Rendre la main aux équipes » ramène la partie sur les tablettes.
 
