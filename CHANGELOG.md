@@ -9,6 +9,25 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Tests — tri des tâches par importance indépendant du volume de la base (1er décembre 2026)
+
+- **`tests/tasks-importance.test.js`** : le cas « GET /api/tasks trie par importance puis date
+  limite » cherchait ses trois tâches dans la première page de la carte `foret`
+  (`limit=500`, le plafond de l'API). Sur une base de test réutilisée (489 tâches sur `foret`
+  après deux `npm test`), la tâche sans importance, triée en dernier, sortait de la page et le
+  test échouait. Les trois tâches sont désormais rattachées à un projet créé pour l'occasion et
+  la liste est filtrée par `project_id` : elle ne ramène qu'elles, quel que soit le volume.
+- Le fichier supprime en fin de passage tout ce qu'il crée (tâches et projet), y compris la
+  tâche du cas « POST puis PUT » qui restait en base.
+- `tests/helpers/tasksListResponse.js` : le commentaire de `TASKS_LIST_TEST_LIMIT` signale que
+  ce plafond ne garantit pas de retrouver une tâche donnée.
+- Aucun changement de l'API. Vérifié sur base neuve et sur une base portant 779 tâches sur `foret`.
+- **Même fragilité ailleurs, non corrigée dans ce lot** : avec 600 tâches sans échéance sur
+  `foret`, 13 autres cas cherchant leur tâche dans la première page échouent, dans
+  `api.test.js`, `audit-fm-lot5-visibilite.test.js`, `lve-memory-lean.test.js`,
+  `security-access-controls.test.js`, `student-referents-visibility.test.js` et
+  `tasks-group-visibility.test.js`.
+
 ### Ajouté — G&L : l'audit de la médiathèque voit la table de jeu et « Mon sac » (1er décembre 2026)
 
 - **`lib/glMediaKeysAudit.js`** : l'audit (`npm run gl:audit:media-keys`, Contenus → Médiathèque →
