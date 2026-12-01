@@ -34,7 +34,8 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - Tests : `tests/gl-tenir-question-sans-jet.test.js`, `tests/gl-tenir-questions-de-case-coupees.test.js`,
   `tests/gl-tenir-vent-camp.test.js`, `tests/gl-tenir-sorts-veillee.test.js`, M19 dans
   `tests/gl-tenir-trame-equipe-vide.test.js` ; tests « M2 » et session d'équipe réécrits (question
-  notée due) ; Vitest du hook d'arrivée, du réglage et du moment. Docs : `docs/API.md`, règles
+  notée due, y compris deux tests de `tests/gl-tenir-plusieurs-appareils.test.js`) ; Vitest du hook
+  d'arrivée, du réglage et du moment. Docs : `docs/API.md`, règles
   §§ 3, 4, 10, guides de référence du MJ.
 
 ### Documentation — G&L : revue avant correction de l'audit du 1er décembre 2026
