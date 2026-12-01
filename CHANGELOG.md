@@ -144,6 +144,24 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - **M9** : l'aperçu des honneurs du prof compte la première arrivée au camp (Avant-garde).
 - **M10** : test qui fige la décision du 1er décembre (page tenue hors phase « jeu » = veillée,
   limite de la semaine comprise) ; une phrase au § 6 des règles.
+### Correctifs — G&L : parties et équipes (lot 10 de l'audit du 30/11)
+
+- **P2** : `PUT /api/gl/games/:id/teams/:teamId` ne change plus la mascotte quand `mascotId` est
+  absent du corps (mise à jour partielle d'un connecteur ou d'un script) ; `mascotId: null` la
+  retire toujours.
+- **P6** : `POST /api/gl/games/:id/turn/start` (jeu classique) répond 409 hors partie en cours et
+  relit le compteur sous verrou : deux appels simultanés ouvrent les tours 1 et 2.
+- **P7** : `POST /api/gl/games/:id/events` répond 404 pour une partie inexistante (au lieu de 500)
+  et pour une équipe d'une autre partie (le score n'est plus écrit).
+- **P9** : nom de partie (180), nom d'équipe (140), couleur (`#rrggbb`), mascotte (120), type
+  d'évènement et d'action (64), motif de score ou de résolution (180) : 400 au lieu d'un 500
+  `Data too long` ; la composition automatique borne aussi `teams[].mascotId` à 120.
+- **P11** : premier démarrage d'une partie atomique (statut, mode de déplacement, placement en case
+  départ, état « Tenir ») : un placement en échec laisse la partie en brouillon et `/start` peut
+  être relancé.
+- **P13** : en partie « Tenir à deux » démarrée, le peuple d'une équipe ne change plus
+  (`409 PEUPLE_VERROUILLE`) ; la console grise le menu « Type » avec une aide. Le jeu classique
+  n'est pas concerné.
 
 ### Documentation — G&L : revue avant correction de l'audit des bugs du 30/11 (01/12/2026)
 
