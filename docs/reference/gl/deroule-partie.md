@@ -49,7 +49,8 @@ Une douzaine de minutes de jeu, puis l'activité du jour.
 - L'ordre des équipes est fixé : la plus en retard joue d'abord. Dès le tour 2, une équipe seule en dernière place
   est poussée de trois cases par le vent ; sa carte dit « Porté par le vent : la case ne joue pas. ». Si le vent la
   pose au camp, c'est une arrivée : la phrase ne s'affiche pas, « un seul dé » s'efface, et la première équipe au camp
-  prend l'Avant-garde.
+  prend l'Avant-garde. De même pendant le tour, si une Bourrasque ou une Progression pose une équipe au camp : c'est
+  une arrivée, la case ne se joue pas. Une Bourrasque ne vise jamais une équipe déjà au camp.
 - **Olu glisse une erreur exprès** (à partir de la marche 2 du chapitre 1). Elle s'affiche en projection et sur
   chaque tablette d'équipe. La première équipe qui la corrige gagne un point de Lumière pour la classe.
 - Une phrase au plus sur la nouveauté du jour ; Olu la dit aussi à l'écran. On n'explique pas les règles : la classe

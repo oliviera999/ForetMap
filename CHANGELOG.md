@@ -145,6 +145,31 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - Tests : `tests/gl-staff-token-binding.test.js` (vraies connexions) ; doc `docs/API.md` et
   `docs/reference/gl/roles-et-connexion.md`. Avant déploiement : lire en prod
   `security.jwt_ttl_base_seconds`, qui borne la fenêtre des jetons anciens.
+### Corrigé — G&L : sorts et Marché (audit du 2 décembre 2026, lot C)
+
+- **S27** : une Bourrasque ou une Progression qui pose une équipe au camp vaut arrivée (décision
+  du 01/12) — « un seul dé » effacé, première arrivée notée (Avant-garde), évènement
+  `arrivee_camp` ; la case ne se joue pas. Une Progression qui joue la case arrivait déjà, une
+  seule fois (`lib/glSpellEffectsApply.js`).
+- **Bourrasque sur une équipe déjà au camp** (§ 13.4, point 3, tranché par le prof le 01/12) :
+  refusée avant tout débit, 409 `SPELL_CIBLE_AU_CAMP` (« Cette équipe est déjà au camp :
+  choisissez-en une autre. Rien n'est dépensé. ») à l'ouverture du pot, au lancement et sous
+  verrou dans l'effet ; `GET …/tenir/sorts` sert la liste `cibles` de la Bourrasque (équipes hors
+  camp) et ne la propose pas sans cible. Reste à brancher : l'assistant de lancement
+  (`GLSpellCastEffectParams.jsx`, hors du lot) ne lit pas encore `cibles`.
+- **S28** : le Relais demandé depuis le camp est refusé au bon motif, 409 `SPELL_DEPUIS_CAMP`
+  (« Votre équipe est déjà au camp : le Relais ne se lance pas d'ici. Rien n'est dépensé. »),
+  à l'ouverture du pot, au lancement et sous verrou (fenêtre étroite, § 13.4 point 15).
+- **S25** : répondre à une annonce quand l'échange déjà en cours avec l'auteur est figé par
+  « J'accepte » est refusé (409, « Un échange avec cette personne est déjà en cours et une offre
+  y est acceptée : termine-le ou annule-le dans l'onglet Échanges, puis réponds à nouveau. ») ;
+  l'échange garde son annonce et ses offres, la nouvelle annonce reste ouverte. Texte de
+  `TRADE_FROZEN` : « Les offres sont figées tant qu'une case « J'accepte » est cochée : décoche la tienne, ou demande à l'autre de décocher la sienne. »
+- **S26** (inchangé par décision) : `tests/gl-tenir-limite-seance-veillee.test.js` fige le
+  compte d'un sort de veillée dans la séance de la veillée ; l'exception du Mentorat est écrite.
+  **S24** (doc seule) : le donneur déduit le plafond du receveur par sa propre bourse, accepté.
+- Docs : `docs/API.md`, `docs/GL_TENIR_A_DEUX_REGLES.md`, `docs/reference/gl/`
+  (`economie-marche-sorts.md`, `deroule-partie.md`, `chapitres-et-progression.md`).
 
 ### Documentation — G&L : revue avant correction de l'audit du 2 décembre 2026
 
