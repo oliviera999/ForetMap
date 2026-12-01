@@ -64,6 +64,7 @@ const {
   verifyGlPlayerPassword,
   setGlPlayerPassword,
   toGlPlayerProfile,
+  isGlPseudoOtherAccountIdentifier,
 } = require('../../lib/glPlayerIdentity');
 const {
   syncForetmapUserForGlPlayer,
@@ -1111,6 +1112,19 @@ router.patch(
           [pseudo, account.id],
         );
         if (existingPseudo) return res.status(409).json({ error: 'Ce pseudo est déjà utilisé' });
+        // A6 (b), audit G&L du 01/12/2026 : pas de pseudo de jeu égal au pseudo ou à l'e-mail
+        // d'un autre compte ; seul un pseudo changé est contrôlé (les existants restent).
+        const changed =
+          pseudo.toLowerCase() !==
+          String(account.pseudo || '')
+            .trim()
+            .toLowerCase();
+        if (
+          changed &&
+          (await isGlPseudoOtherAccountIdentifier(pseudo, { ownUserId: account.user_id }))
+        ) {
+          return res.status(409).json({ error: 'Ce pseudo est déjà utilisé' });
+        }
       }
       if (email) {
         // L'e-mail vit sur le compte `users` : unicité sur l'ensemble des comptes.

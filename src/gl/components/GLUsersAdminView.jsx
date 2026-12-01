@@ -6,7 +6,8 @@ import { GLClassesPanel } from './admin/GLClassesPanel.jsx';
 import { GLPlayersPanel } from './admin/GLPlayersPanel.jsx';
 import { GLPlayersImportPanel } from './admin/GLPlayersImportPanel.jsx';
 import { GLPlayersExportPanel } from './admin/GLPlayersExportPanel.jsx';
-import { canGlStaffImpersonate } from '../utils/glStaffView.js';
+import { GLStaffAccountsPanel } from './admin/GLStaffAccountsPanel.jsx';
+import { canGlStaffImpersonate, isGlStaffAuth } from '../utils/glStaffView.js';
 import { useLatestRequest } from '../../shared/hooks/useLatestRequest.js';
 
 export function GLUsersAdminView({
@@ -65,6 +66,10 @@ export function GLUsersAdminView({
       />
       <GLPlayersImportPanel onReload={() => reload(classFilter)} />
       <GLPlayersExportPanel classFilter={classFilter} />
+      {/* Comptes maître du jeu : administrateur du jeu seul (recours A9, détachement). */}
+      {isGlStaffAuth(auth) && auth?.roleSlug === 'gl_admin' ? (
+        <GLStaffAccountsPanel currentAdminId={auth?.userId ?? null} />
+      ) : null}
     </section>
   );
 }

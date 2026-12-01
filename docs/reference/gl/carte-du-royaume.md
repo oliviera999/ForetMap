@@ -108,8 +108,11 @@ projection seule** (« Activer le son » au premier lancement) et pâlit un inst
   contour n'entre pas en jeu. Les zones vivent aussi dans le catalogue du jeu, livré avec l'application. **Un contour
   tracé ou effacé dans l'éditeur l'emporte sur le catalogue** : les synchronisations suivantes le gardent tel quel
   (le rapport de synchronisation le signale : « polygone dessiné à l'écran conservé »). Un contour effacé reste
-  effacé : la zone n'entre plus en jeu tant qu'il n'est pas retracé. Chaque tracé et chaque effacement est noté au
-  journal d'audit.
+  effacé : la zone n'entre plus en jeu tant qu'il n'est pas retracé. Une zone ainsi modifiée porte la mention
+  « modifiée à l'écran » et un bouton **« Revenir au contour du fichier »** : il reprend le contour du catalogue pour
+  cette seule zone, et les synchronisations suivantes la suivent de nouveau. Si le catalogue n'a pas de contour pour
+  cette zone, le retour est refusé et rien ne change. Chaque tracé, chaque effacement et chaque retour au fichier est
+  noté au journal d'audit.
 - **L'import en masse** : chapitres, cases et zones s'importent depuis un tableur.
 
 ## ⚠️ Points d'attention
