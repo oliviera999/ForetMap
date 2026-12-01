@@ -97,6 +97,23 @@ export function GLChasseZonesEditorPanel({ plateauNumber, mapImageUrl = null }) 
     }
   }
 
+  // Audit du 01/12/2026, C22 : rend la main au fichier pour une zone retracée ou effacée à
+  // l'écran (contour de `chasse-zones.json`, marque « modifiée à l'écran » levée).
+  async function revertZoneToFile(zoneKey) {
+    setBusy(true);
+    try {
+      await apiGL(
+        `/api/gl/admin/chasse-zones/${encodeURIComponent(zoneKey)}/revenir-fichier`,
+        'POST',
+      );
+      await load();
+    } catch (err) {
+      setError(err.message || 'Retour au contour du fichier impossible');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function exportJson() {
     try {
       const data = await apiGL('/api/gl/admin/chasse-zones');
@@ -177,6 +194,7 @@ export function GLChasseZonesEditorPanel({ plateauNumber, mapImageUrl = null }) 
               <div>
                 <strong>{z.zoneKey}</strong> · {z.feuilletCode} ·{' '}
                 {z.geometriePrete ? `prête (case ${z.rangCase ?? '?'})` : 'à dessiner'}
+                {z.modifieEcran ? ' · modifiée à l’écran' : ''}
                 <p className="gl-hint">{z.titrePrive}</p>
               </div>
               <span className="gl-inline-actions">
@@ -221,6 +239,16 @@ export function GLChasseZonesEditorPanel({ plateauNumber, mapImageUrl = null }) 
                     onClick={() => clearZone(z.zoneKey)}
                   >
                     Effacer
+                  </GLButton>
+                ) : null}
+                {z.modifieEcran && drawingKey !== z.zoneKey ? (
+                  <GLButton
+                    type="button"
+                    variant="ghost"
+                    disabled={busy}
+                    onClick={() => revertZoneToFile(z.zoneKey)}
+                  >
+                    Revenir au contour du fichier
                   </GLButton>
                 ) : null}
               </span>

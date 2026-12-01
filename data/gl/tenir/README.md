@@ -95,6 +95,13 @@ Le chargeur exige `polygone` **ou** `polygone_ref` pour activer une zone ; une z
 `null` est importée mais **refusée à l'activation** tant qu'Oliv n'a pas dessiné le polygone. Les
 polygones ne sont jamais envoyés aux élèves.
 
+Un contour **dessiné ou effacé dans l'éditeur** pose `polygone_modifie_at` : la synchronisation
+garde alors la géométrie de l'écran (avertissement « polygone dessiné à l'écran conservé »). Le
+bouton « Revenir au contour du fichier » de l'éditeur (`POST /api/gl/admin/chasse-zones/:zoneKey/revenir-fichier`,
+option `seulement` d'`importChasseZones`, audit du 01/12/2026, C22) recharge cette seule zone
+depuis ce fichier et lève la marque ; il est refusé si la zone est absente du fichier, invalide ou
+sans contour (`polygone` ou `polygone_ref`).
+
 ## `questions-lecture.json`
 
 `{ "format", "questions": [ { zone_key, feuillet_code, question, choix: {A,B,C,D}, reponse, feedback_correct, feedback_incorrect?, retours? } ] }`

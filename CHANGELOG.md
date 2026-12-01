@@ -172,6 +172,28 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - **Guide du MJ (J25)** : § « Le tour au tableau » complété par le refus « L'équipe active a déjà
   changé. » (double appui ou deux postes) et par « Actualiser », qui relit aussi le bloc
   « Équipe active » sans perdre la saisie.
+### Correctif — G&L : administration serveur et comptes (lot G de l'audit du 1er décembre 2026)
+
+- **Zones de chasse (C22)** : une zone retracée ou effacée à l'écran porte « modifiée à l'écran » et
+  un bouton **« Revenir au contour du fichier »** dans l'éditeur. Il recharge cette seule zone depuis
+  `chasse-zones.json` et lève la marque (`POST /api/gl/admin/chasse-zones/:zoneKey/revenir-fichier`,
+  option `seulement` d'`importChasseZones`, `reloadChasseZoneFromFile`). Journal
+  `gl_chasse_zone_reset` ; 404 zone inconnue, 409 zone absente du fichier ou sans contour.
+- **Médiathèque G&L (C23)** : « tout effacer » est réservé à l'administrateur du jeu (403 pour un MJ)
+  et refusé (409 `MEDIAS_UTILISES`) tant qu'un média est utilisé. Toute suppression est journalisée
+  (`gl_media_delete`).
+- **Pseudos de jeu (A6 (b))** : un pseudo égal au pseudo ou à l'e-mail du compte d'une autre personne
+  (enseignant, autre élève) est refusé à la création, à la modification (MJ et profil de l'élève) et
+  à l'import. Son propre compte lié et le compte que le pont rattacherait restent permis ; les
+  pseudos existants ne sont pas touchés. Moodle suffixe le pseudo au lieu de le refuser.
+- **Connexion staff (A9)** : une ligne maître du jeu liée à un enseignant dont le compte ForetMap est
+  **désactivé** n'est plus reprise. La connexion est refusée (403, message explicite) sans aucune
+  écriture : la voie administrateur ForetMap ne promeut plus la ligne `admin`.
+- **Recours A9, « Détacher du compte ForetMap »** (décision du prof du 01/12) : nouvelle section
+  « Comptes maître du jeu » dans Gestion utilisateurs, pour l'administrateur du jeu seul
+  (`GET /api/gl/admin/staff`, `POST /api/gl/admin/staff/:id/detacher-foretmap`). Le lien
+  `foretmap_user_id` est remis à vide et le geste est journalisé (`gl_staff_detach_foretmap`). Le
+  message de refus de la connexion indique ce recours.
 
 ### Documentation — G&L : revue avant correction de l'audit du 1er décembre 2026
 
