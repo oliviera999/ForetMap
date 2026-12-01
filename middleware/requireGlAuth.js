@@ -26,8 +26,20 @@ function attachActor(glAuth) {
 async function validateTeamSession(glAuth) {
   if (!glAuth?.teamSession) return false;
   const database = require('../database');
-  const { findValidTeamSession } = require('../lib/glGuestToken');
-  const session = await findValidTeamSession(database, glAuth.teamSession);
+  let session;
+  if (Object.prototype.hasOwnProperty.call(glAuth, 'teamSessionVerifiee')) {
+    // Déjà contrôlée par l'hydratation (A11) : on reprend son verdict, sans seconde lecture,
+    // et on note le passage de la tablette (au plus une fois par minute).
+    session = glAuth.teamSessionVerifiee;
+    if (session?.aNoter) {
+      await database.execute('UPDATE gl_guest_tokens SET last_seen_at = NOW() WHERE id = ?', [
+        session.id,
+      ]);
+    }
+  } else {
+    const { findValidTeamSession } = require('../lib/glGuestToken');
+    session = await findValidTeamSession(database, glAuth.teamSession);
+  }
   if (!session) return false;
   glAuth.teamSessionValide = true;
   glAuth.teamSessionId = session.id;
