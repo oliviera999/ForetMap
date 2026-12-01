@@ -44,3 +44,49 @@ describe('useGLVirtualDice — tirage serveur', () => {
     expect(result.current.lastRoll.values.length).toBe(result.current.diceCount);
   });
 });
+
+// J8 (audit G&L 2026-11-30, lot 12) — fermer le lanceur pendant l'animation appelait `reset()`,
+// qui invalidait un jet DÉJÀ enregistré par le serveur : l'élève ne voyait jamais son résultat
+// et le pion n'avançait pas.
+describe('useGLVirtualDice — fermeture pendant un tirage serveur (J8)', () => {
+  it('reset pendant le tirage serveur n’invalide pas le résultat', async () => {
+    let release;
+    const resolveRoll = vi.fn(
+      () =>
+        new Promise((resolve) => {
+          release = () => resolve({ values: [3], total: 3 });
+        }),
+    );
+    const { result } = renderHook(() =>
+      useGLVirtualDice({ prefersReducedMotion: true, resolveRoll }),
+    );
+    act(() => {
+      result.current.startRoll();
+    });
+    await waitFor(() => expect(resolveRoll).toHaveBeenCalled());
+    act(() => {
+      result.current.reset();
+    });
+    await act(async () => {
+      release();
+    });
+    await waitFor(() => expect(result.current.phase).toBe('result'));
+    expect(result.current.lastRoll).toEqual({ values: [3], total: 3 });
+  });
+
+  it('reset après le résultat ramène bien au repos', async () => {
+    const resolveRoll = vi.fn(async () => ({ values: [2], total: 2 }));
+    const { result } = renderHook(() =>
+      useGLVirtualDice({ prefersReducedMotion: true, resolveRoll }),
+    );
+    act(() => {
+      result.current.startRoll();
+    });
+    await waitFor(() => expect(result.current.phase).toBe('result'));
+    act(() => {
+      result.current.reset();
+    });
+    expect(result.current.phase).toBe('idle');
+    expect(result.current.lastRoll).toBeNull();
+  });
+});
