@@ -250,6 +250,13 @@ async function copierConfiguration(gameId, { tenir = false } = {}) {
   return out;
 }
 
+/** Longueurs des colonnes (P9) : au-delà, 400 au lieu d'un 500 `Data too long`. */
+const GAME_NAME_MAX = 180;
+const GAME_NAME_TOO_LONG = `Nom de partie trop long (${GAME_NAME_MAX} caractères au plus)`;
+const EVENT_TYPE_MAX = 64;
+const SCORE_REASON_MAX = 180;
+const TURN_NOT_LIVE = 'Un tour ne s’ouvre que sur une partie en cours';
+
 router.post(
   '/games',
   requireGlPermission('gl.game.manage'),
@@ -259,6 +266,7 @@ router.post(
     const name = normalizeOptionalString(req.body?.name) || 'Nouvelle partie';
     if (!classId || !chapterId)
       return res.status(400).json({ error: 'classId et chapterId requis' });
+    if (name.length > GAME_NAME_MAX) return res.status(400).json({ error: GAME_NAME_TOO_LONG });
 
     // Validation préalable des FK : évite un 500 ER_NO_REFERENCED_ROW_2 (cf. POST /api/gl/games en prod, v1.52.3).
     const classRow = await queryOne(
@@ -467,6 +475,9 @@ router.put(
 
     const nextName = hasName ? normalizeOptionalString(req.body.name) : null;
     if (hasName && !nextName) return res.status(400).json({ error: 'Nom de partie invalide' });
+    if (nextName && nextName.length > GAME_NAME_MAX) {
+      return res.status(400).json({ error: GAME_NAME_TOO_LONG });
+    }
 
     let nextChapterId = null;
     if (hasChapterId) {
@@ -613,6 +624,32 @@ router.post(
     const eventType = normalizeOptionalString(req.body?.eventType);
     const payload = req.body?.payload ?? {};
     if (!gameId || !eventType) return res.status(400).json({ error: 'gameId et eventType requis' });
+    // P9 : longueurs des colonnes `gl_game_events.event_type` et `gl_team_scores.last_reason`.
+    if (eventType.length > EVENT_TYPE_MAX) {
+      return res
+        .status(400)
+        .json({ error: `eventType trop long (${EVENT_TYPE_MAX} caractères au plus)` });
+    }
+    if (eventType === 'score') {
+      const scoreReason = normalizeOptionalString(payload?.reason);
+      if (scoreReason && scoreReason.length > SCORE_REASON_MAX) {
+        return res
+          .status(400)
+          .json({ error: `Motif trop long (${SCORE_REASON_MAX} caractères au plus)` });
+      }
+    }
+    // P7 : la partie doit exister, et l'équipe visée lui appartenir — avant toute écriture.
+    const gameExists = await queryOne('SELECT id FROM gl_games WHERE id = ? LIMIT 1', [gameId]);
+    if (!gameExists) return res.status(404).json({ error: 'Partie introuvable' });
+    if (teamId != null) {
+      const teamRow = await queryOne(
+        'SELECT id FROM gl_teams WHERE id = ? AND game_id = ? LIMIT 1',
+        [teamId, gameId],
+      );
+      if (!teamRow) {
+        return res.status(404).json({ error: 'Équipe introuvable dans cette partie' });
+      }
+    }
 
     const settings = await getGameplaySettings();
     const validated = validateEventPayload(eventType, payload, settings, { teamId });
@@ -707,7 +744,7 @@ async function startNextRound(req, res) {
     return res.status(409).json({ error: 'Tours desactivés dans les réglages' });
   }
   const game = await queryOne(
-    'SELECT id, current_round_number, tenir_profil FROM gl_games WHERE id = ? LIMIT 1',
+    'SELECT id, status, current_round_number, tenir_profil FROM gl_games WHERE id = ? LIMIT 1',
     [gameId],
   );
   if (!game) return res.status(404).json({ error: 'Partie introuvable' });
@@ -724,10 +761,25 @@ async function startNextRound(req, res) {
   if (Number(teamsCount?.cnt || 0) === 0) {
     return res.status(400).json({ error: 'Aucune équipe sur cette partie' });
   }
-  const previousRound = Number(game.current_round_number) || 0;
-  const nextRound = previousRound + 1;
+  // P6 : un tour ne s'ouvre que sur une partie en cours.
+  if (String(game.status || '').toLowerCase() !== 'live') {
+    return res.status(409).json({ error: TURN_NOT_LIVE });
+  }
+  let nextRound = 0;
+  let notLive = false;
   let roundEvent = null;
   await withTransaction(async (tx) => {
+    // P6 : compteur relu sous verrou — deux lancements simultanés donnent les tours N+1 et N+2.
+    const locked = await tx.queryOne(
+      'SELECT status, current_round_number FROM gl_games WHERE id = ? LIMIT 1 FOR UPDATE',
+      [gameId],
+    );
+    if (!locked || String(locked.status || '').toLowerCase() !== 'live') {
+      notLive = true;
+      return;
+    }
+    const previousRound = Number(locked.current_round_number) || 0;
+    nextRound = previousRound + 1;
     if (previousRound > 0) {
       await tx.execute(
         'UPDATE gl_game_rounds SET ended_at = NOW() WHERE game_id = ? AND round_number = ? AND ended_at IS NULL',
@@ -752,6 +804,7 @@ async function startNextRound(req, res) {
       payload: { roundNumber: nextRound },
     });
   });
+  if (notLive) return res.status(409).json({ error: TURN_NOT_LIVE });
   emitGlGameEvent(gameId, roundEvent);
   return res.json({ ok: true, roundNumber: nextRound, event: roundEvent });
 }

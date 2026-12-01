@@ -1,6 +1,6 @@
 const express = require('express');
 const db = require('../../../database');
-const { queryOne, queryAll, execute } = db;
+const { queryOne, execute } = db;
 const { requireGlPermission } = require('../../../middleware/requireGlAuth');
 const { normalizeEventRow, insertGameEvent } = require('../../../lib/glGameEvents');
 const { emitGlGameEvent } = require('../../../lib/realtime');
@@ -45,10 +45,10 @@ const TRANSITION_ERROR = Object.freeze({
   ended: 'Seule une partie en cours ou en pause peut être terminée',
 });
 
-async function placeTeamsOnPathStart(gameId, gameRow) {
+async function placeTeamsOnPathStart(tx, gameId, gameRow) {
   if (!gameRow?.chapter_id) return;
   if (resolveBoardMovementMode(gameRow) !== 'numbered_path') return;
-  const markerRows = await queryAll(
+  const markerRows = await tx.queryAll(
     `SELECT id, x_pct, y_pct, order_index
        FROM gl_chapter_markers
       WHERE chapter_id = ?
@@ -59,7 +59,7 @@ async function placeTeamsOnPathStart(gameId, gameRow) {
   const start = startMarker(sorted, resolveBoardPathStartIndex(gameRow));
   if (!start?.marker) return;
   // Mêmes valeurs pour toutes les équipes : un seul UPDATE sur la partie.
-  await execute(
+  await tx.execute(
     `UPDATE gl_teams
         SET position_marker_id = ?,
             position_x_pct = ?,
@@ -99,7 +99,35 @@ async function updateGameStatus(req, res, nextStatus) {
   // reste `live` et le prof peut réessayer ; sans cela, un `ended` déjà écrit rendait le
   // Seuil impossible à rejouer (409 « Transition impossible »).
   let seuil = null;
-  if (nextStatus === 'ended' && tenirMode) {
+  const firstStart = nextStatus === 'live' && current === 'draft';
+  if (firstStart) {
+    // P11 : premier démarrage atomique. Passage à `live`, mode de déplacement, placement sur la
+    // case départ et état « Tenir » forment une seule transaction : si l'un échoue, la partie
+    // reste en brouillon et le prof peut relancer `/start`. Le placement n'a lieu qu'ici :
+    // reprendre après pause ne doit pas téléporter les équipes (la doc MJ promet une reprise).
+    let claimedRows = 0;
+    await db.withTransaction(async (tx) => {
+      const claimed = await tx.execute(
+        'UPDATE gl_games SET status = ?, updated_at = NOW() WHERE id = ? AND status = ?',
+        [nextStatus, gameId, current],
+      );
+      claimedRows = Number(claimed?.affectedRows) || 0;
+      if (!claimedRows) return;
+      let boardRow = gameRow;
+      // « Tenir à deux » impose le chemin numéroté (dés, voile, chasse).
+      if (tenirMode && resolveBoardMovementMode(gameRow) !== 'numbered_path') {
+        await tx.execute("UPDATE gl_games SET board_movement_mode = 'numbered_path' WHERE id = ?", [
+          gameId,
+        ]);
+        boardRow = { ...gameRow, board_movement_mode: 'numbered_path' };
+      }
+      await placeTeamsOnPathStart(tx, gameId, boardRow);
+      if (tenirMode) await loadOrCreateTenirState(tx, gameId);
+    });
+    if (!claimedRows) {
+      return res.status(409).json({ error: 'La partie a changé d’état, réessayez' });
+    }
+  } else if (nextStatus === 'ended' && tenirMode) {
     const { cloreTenirPartieTx } = require('../../../lib/glSeuil');
     let claimedRows = 0;
     // Une erreur du Seuil remonte à asyncHandler : la transaction est annulée, la partie reste en cours.
@@ -129,19 +157,10 @@ async function updateGameStatus(req, res, nextStatus) {
     }
   }
   if (nextStatus === 'live') {
-    // Placement sur la case départ : uniquement au premier démarrage (brouillon → en cours).
-    // Reprendre après pause ne doit pas téléporter les équipes — la doc MJ promet une reprise.
-    if (current === 'draft') {
-      // « Tenir à deux » impose le chemin numéroté (dés, voile, chasse).
-      if (tenirMode && resolveBoardMovementMode(gameRow) !== 'numbered_path') {
-        await execute("UPDATE gl_games SET board_movement_mode = 'numbered_path' WHERE id = ?", [
-          gameId,
-        ]);
-        gameRow.board_movement_mode = 'numbered_path';
-      }
-      await placeTeamsOnPathStart(gameId, gameRow);
+    // Compléments du premier démarrage « Tenir », en best-effort après la transaction : pages
+    // de chasse et héritages ne doivent pas empêcher de jouer.
+    if (firstStart) {
       if (tenirMode) {
-        await loadOrCreateTenirState(db, gameId);
         try {
           const { initChassePagesForGame } = require('../../../lib/glChasse');
           await initChassePagesForGame(db, gameId);

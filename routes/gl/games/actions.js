@@ -10,6 +10,10 @@ const { getPlayerGameMembership } = require('../../../lib/gl/gamesRuntime');
 
 const router = express.Router();
 
+/** Longueurs des colonnes (P9) : au-delà, 400 au lieu d'un 500 `Data too long`. */
+const ACTION_TYPE_MAX = 64;
+const REASON_MAX = 180;
+
 /**
  * Demande d'action emise par un joueur. Le MJ resout via /actions/:actionId/resolve.
  * Refus si `gameplay.player_actions_enabled = false`. Mode classique : pas de blocage
@@ -29,6 +33,11 @@ router.post(
     }
     const actionType = normalizeOptionalString(req.body?.actionType);
     if (!actionType) return res.status(400).json({ error: 'actionType requis' });
+    if (actionType.length > ACTION_TYPE_MAX) {
+      return res
+        .status(400)
+        .json({ error: `actionType trop long (${ACTION_TYPE_MAX} caractères au plus)` });
+    }
     const payload = req.body?.payload ?? {};
 
     const player = await queryOne('SELECT id FROM gl_players WHERE id = ? LIMIT 1', [
@@ -81,6 +90,10 @@ router.post(
     const scoreDeltaRaw = req.body?.scoreDelta;
     const scoreDelta = scoreDeltaRaw == null ? 0 : Number(scoreDeltaRaw);
     const reason = normalizeOptionalString(req.body?.reason);
+    // Le motif finit dans `gl_team_scores.last_reason` (180).
+    if (reason && reason.length > REASON_MAX) {
+      return res.status(400).json({ error: `Motif trop long (${REASON_MAX} caractères au plus)` });
+    }
 
     const settings = await getGameplaySettings();
     let appliedDelta = 0;
