@@ -183,22 +183,38 @@ test.describe('GL — lot moteur-5 : cartes mélangées, ligne d’Olu de la mai
     await poster('/tenir/lancer', { mode: 'physique', teamId: gnomes.id, faces: [1, 1] });
 
     // Deux tablettes pour la même équipe, par le lien de la classe ; le prof les accepte.
+    // Décision A17 : « Tout accepter » ne fait entrer que la première tablette d'une équipe
+    // qui n'en a pas encore ; la seconde s'accepte une par une (T6, audit du 02/12).
     const lien = await (
       await request.get(`/api/gl/classes/${ctx.cls.id}/lien`, { headers: prof })
     ).json();
     const jeton = new URL(lien.url, 'http://gl.local/').searchParams.get('classe');
-    const rejoindre = async () => {
+    const accepterLaDemande = async () => {
+      const res = await request.get(api('/tenir/sessions'), { headers: prof });
+      expect(res.ok(), `/tenir/sessions : ${await res.text()}`).toBeTruthy();
+      const { demandes } = await res.json();
+      const demande = demandes.find((d) => d.teamId === Number(gnomes.id));
+      expect(demande, `demande des Gnomes : ${JSON.stringify(demandes)}`).toBeTruthy();
+      const ok = await poster(`/tenir/sessions/${demande.id}/accepter`);
+      expect(ok.ok, 'demande acceptée').toBe(true);
+    };
+    const rejoindre = async ({ premiere }) => {
       const tablette = await ouvrir(browser);
       await servirPlateau(tablette.page);
       await tablette.page.goto(`/?classe=${encodeURIComponent(jeton)}`);
       await tablette.page.getByTestId(`gl-class-link-team-${gnomes.id}`).click();
       await expect(tablette.page.getByTestId('gl-class-link-attente')).toBeVisible();
-      await poster('/tenir/sessions/accepter-tout');
+      if (premiere) {
+        const tout = await poster('/tenir/sessions/accepter-tout');
+        expect(tout.acceptees, 'première tablette de l’équipe').toBe(1);
+      } else {
+        await accepterLaDemande();
+      }
       await expect(tablette.page.getByTestId('gl-team-session')).toBeVisible();
       return tablette;
     };
-    const une = await rejoindre();
-    const deux = await rejoindre();
+    const une = await rejoindre({ premiere: true });
+    const deux = await rejoindre({ premiere: false });
     const gros = une.page.locator('.gl-tenir-moment__gros');
     await attendre(une.page, (timeout) =>
       expect(gros).toHaveAttribute('data-geste', 'repondre', { timeout }),

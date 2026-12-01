@@ -27,6 +27,8 @@ const { getGameplaySettings } = require('../lib/glSettings');
 const { invalidateGameplayCache } = require('../lib/glSettings');
 
 let ctx;
+/** Valeur du bonus du dé gris avant la suite (null : ligne absente). */
+let bonusAvant = null;
 const auth = (t) => ({ Authorization: `Bearer ${t}` });
 const api = (path) => `/api/gl/games/${ctx.game.id}${path}`;
 
@@ -46,6 +48,10 @@ before(async () => {
   await setGlSetting('gameplay.tenir_palissement_rang_plancher', 0);
   // E1 (bonus du dé gris {1:3,…} depuis le 8 novembre 2026) : cette suite garde l'arithmétique
   // d'origine (bonus 4 au plateau 1) ; la valeur E1 est testée dans gl-tenir-equilibrage.
+  const avant = await queryOne('SELECT value_json FROM gl_settings WHERE `key` = ?', [
+    'gameplay.tenir_voile_bonus_par_plateau',
+  ]);
+  bonusAvant = avant ? avant.value_json : null;
   await setGlSetting('gameplay.tenir_voile_bonus_par_plateau', { 1: 4, 2: 4, 3: 5, 4: 6 });
   // Rangs de case connus : cz-p1-01 près du départ, cz-p1-02 près du camp.
   await execute('UPDATE gl_chasse_zones SET rang_case = 2 WHERE zone_key = ?', ['cz-p1-01']);
@@ -64,9 +70,18 @@ before(async () => {
 
 after(async () => {
   await setGlSetting('gameplay.tenir_palissement_rang_plancher', 8);
-  await execute('DELETE FROM gl_settings WHERE `key` = ?', [
-    'gameplay.tenir_voile_bonus_par_plateau',
-  ]);
+  // T5 (audit du 02/12) : remettre la valeur trouvée (E1 sur une base neuve) au lieu de
+  // supprimer la ligne, qui laissait les fichiers suivants sur le défaut du code.
+  if (bonusAvant === null) {
+    await execute('DELETE FROM gl_settings WHERE `key` = ?', [
+      'gameplay.tenir_voile_bonus_par_plateau',
+    ]);
+  } else {
+    await execute('UPDATE gl_settings SET value_json = ?, updated_at = NOW() WHERE `key` = ?', [
+      typeof bonusAvant === 'string' ? bonusAvant : JSON.stringify(bonusAvant),
+      'gameplay.tenir_voile_bonus_par_plateau',
+    ]);
+  }
   invalidateGameplayCache();
 });
 

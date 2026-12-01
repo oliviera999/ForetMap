@@ -171,6 +171,23 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   **S24** (doc seule) : le donneur déduit le plafond du receveur par sa propre bourse, accepté.
 - Docs : `docs/API.md`, `docs/GL_TENIR_A_DEUX_REGLES.md`, `docs/reference/gl/`
   (`economie-marche-sorts.md`, `deroule-partie.md`, `chapitres-et-progression.md`).
+### Tests — G&L : lot K de l'audit du 2 décembre 2026 (T5 à T7, tests instables)
+
+- **T5 — `tests/gl-tour-phases.test.js`** ne dépend plus de l'ordre des fichiers : il fixe le bonus
+  du dé gris à la valeur E1 `{1:3,2:4,3:5,4:6}` dans `before()`, attend `4 + 3` et restaure la
+  valeur (ou supprime la ligne) dans `after()`. Seconde dépendance trouvée en le lançant seul : le
+  « mot du Passeur » n'existait que si `gl-tenir-import` avait chargé le jeu d'exemple avant ; la
+  suite pose une page du Passeur au plateau 1 quand la base n'en a aucune, et la retire en sortie.
+  Accessoires : `gl-settings-cache` remet les réglages `gameplay.%` qu'il efface,
+  `gl-voile` remet le bonus trouvé au lieu de supprimer la ligne, et
+  `data/gl/tenir/exemple/reglages-defaut.json` est aligné sur E1 (`"1": 3`).
+- **T6 — `e2e/gl-tenir-trame-ordre-main.spec.js`** suit la décision A17 : « Tout accepter » fait
+  entrer la première tablette de l'équipe, la seconde est acceptée une par une par le prof
+  (`GET /tenir/sessions`, puis `POST /tenir/sessions/:id/accepter`).
+- **T7 — `tests/gl-players-import-class-resolution.test.js`** fait son ménage dans un `after()` :
+  joueurs des classes du test, leur compte passerelle `users`, puis les classes portant son
+  tampon. Ses classes `is_demo = 1` ne détournent plus la partie de démonstration de l'e2e
+  `gl-demo-modes`.
 
 ### Documentation — G&L : revue avant correction de l'audit du 2 décembre 2026
 
