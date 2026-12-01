@@ -158,3 +158,56 @@ test('C23 — « tout effacer » par l’administrateur avec un média utilisé 
     .expect(200);
   assert.ok(liste.body.items.some((it) => it.relativePath === media.relativePath));
 });
+
+test('C28 — « tout effacer » : usage illisible → 503, rien supprimé, rien journalisé', async () => {
+  const mediaLibraryUsage = require('../lib/mediaLibraryUsage');
+  const media = await televerser();
+  const res = await execute(
+    `INSERT INTO gl_chapters (slug, title, map_image_url, created_at, updated_at)
+     VALUES (?, ?, ?, NOW(), NOW())`,
+    [`chapitre-media-c28-${stamp}`, `Chapitre média C28 ${stamp}`, media.url],
+  );
+  const chapitreC28 = Number(res.insertId);
+  const reelle = mediaLibraryUsage.collectMediaLibraryUsage;
+  try {
+    // Garde-fou : un média réellement utilisé, au cas où la route ignorerait la panne.
+    const usage = await reelle({ queryAll }, { app: 'gl' });
+    assert.ok(
+      Number(usage[media.relativePath]?.count) > 0,
+      'précondition : le média doit être compté comme utilisé',
+    );
+    const avantListe = await request(app)
+      .get('/api/gl/admin/media-library')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .expect(200);
+    const avant = (await lignesAudit('clear_all')).length;
+    let appelStrict = null;
+    mediaLibraryUsage.collectMediaLibraryUsage = async (_deps, options) => {
+      appelStrict = options;
+      throw new Error('table d’usage illisible');
+    };
+
+    const refus = await request(app)
+      .delete('/api/gl/admin/media-library')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ clear_all: true });
+    mediaLibraryUsage.collectMediaLibraryUsage = reelle;
+    assert.equal(refus.status, 503, JSON.stringify(refus.body));
+    assert.equal(refus.body.code, 'USAGE_ILLISIBLE');
+    assert.match(refus.body.error, /n’a pas pu être vérifié/);
+    assert.deepEqual(appelStrict, { app: 'gl', strict: true });
+    const apresListe = await request(app)
+      .get('/api/gl/admin/media-library')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .expect(200);
+    assert.deepEqual(
+      apresListe.body.items.map((it) => it.relativePath).sort(),
+      avantListe.body.items.map((it) => it.relativePath).sort(),
+      'liste inchangée',
+    );
+    assert.equal((await lignesAudit('clear_all')).length, avant, 'rien journalisé');
+  } finally {
+    mediaLibraryUsage.collectMediaLibraryUsage = reelle;
+    await execute('DELETE FROM gl_chapters WHERE id = ?', [chapitreC28]);
+  }
+});

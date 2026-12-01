@@ -22,6 +22,28 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   repères est journalisée (`gl_chapters_import_sync_reperes`).
 - **C26 bis** : `POST /api/gl/chapters/admin/:id/markers` relit le repère créé par son `insertId`
   (en création parallèle, une réponse pouvait porter le repère d'un autre appel).
+### Corrections — G&L : imports et administration serveur (audit du 2 décembre 2026, lot D)
+
+- **C24 — import des sorts** : la lecture verrouillante des sorts réglés à l'écran ne rend plus un
+  ensemble vide sur un interblocage ou un dépassement d'attente ; l'erreur remonte et
+  `withTransaction` rejoue l'import, qui garde le sort réglé (coût, rattachements) et le compte
+  « conservé ». Seule une colonne absente (base antérieure à la migration 392) est tolérée. Même
+  durcissement pour les zones de chasse dessinées à l'écran.
+- **C27 — « Revenir au contour du fichier »** ne reprend que la géométrie (polygone, centre, case la
+  plus proche sur les repères du chapitre en base, `geometrie_prete`, marque levée) ; l'indice, la
+  question, l'ordre, l'activation et `polygone_ref` ne bougent plus, et un feuillet ou une question
+  passés inactifs ne bloquent plus. Refus `409` avec un `code` et un message par cas
+  (`ZONE_ABSENTE_FICHIER`, `PLATEAU_DIFFERENT`, `SANS_CONTOUR`, `CONTOUR_INVALIDE`).
+- **C28 — « Tout effacer » de la médiathèque** : contrôle d'usage strict, sans cache ; une table
+  illisible (hors table absente) ou une source trop longue répond `503` `USAGE_ILLISIBLE`, sans rien
+  supprimer ni journaliser. Sources d'usage ajoutées : musiques des zones du royaume
+  (`music_url`, `music_urls_json`) et icônes des repères de chapitre (`icon_url`).
+- **E33 — détacher un compte maître du jeu** : le refus « aucun compte » et le libellé d'audit
+  nomment le logiciel par la marque ; les sockets G&L sont revérifiées dès le détachement.
+- Tests : `tests/gl-tenir-sorts-interblocage.test.js`, `tests/gl-staff-detach-route.test.js`
+  (nouveaux), `tests/gl-chasse-zones-admin.test.js`, `tests/media-library-usage.test.js`,
+  `tests/gl-media-library-suppression.test.js`. Docs : `docs/API.md`,
+  `docs/reference/gl/carte-du-royaume.md`.
 
 ### Documentation — G&L : revue avant correction de l'audit du 2 décembre 2026
 
