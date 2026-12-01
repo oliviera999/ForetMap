@@ -811,6 +811,23 @@ updated_at FROM gl_qcm_questions WHERE question_code IN ('QCM0069','QCM0251','QC
 part de `main` et la complète (consultation, condition « soldes présents » levée, débit, registre).
 Si elle est refermée, le lot A reprend tout.
 
+**Choix du prof (1er décembre 2026, après la revue)** — ils prévalent sur les défauts ci-dessus et
+sur les consignes du § 13.5 qu'ils contredisent :
+
+- **S24, ligne de journal du don** (point 3) : **le chiffre est gardé**. Les lots E et M ne touchent
+  ni au champ `gemmes` de l'évènement `don` ni à son libellé.
+- **S3, lanceur au camp** (point 4) : **refusé** (défaut confirmé) : sort non proposé, 409 avant
+  débit.
+- **C21, périmètre** (points 1 et 2) : **reporter les 29 questions réécrites en prod** (les 23 des
+  plateaux 2 à 4, les 5 du plateau 1 : QCM0068, QCM0063, QCM0098, QCM0281, QCM0277, et GQCM0766).
+  L'orchestratrice fournit au lot F les données de prod de ces 29 questions : elles remplacent la
+  lecture du point 1 et sont la source du nouveau contenu de la migration 404 (la fixture
+  `tests/fixtures/gl-questions-zones-p2-p4.json` sert de contrôle pour les 22 qu'elle couvre).
+  Garde de chaque `UPDATE` : l'énoncé exact d'une base construite depuis le dépôt (cliché du 07/11
+  rejoué, migrations comprises) ; pour GQCM0766, c'est donc le texte posé par la migration 344.
+- **#806** : **fusionnée dans `main`** le 1er décembre. Le préalable du lot A est rempli : le lot
+  part de `main` et complète #806.
+
 ### 13.5 Lots définitifs
 
 Quinze lots. Ils partent en parallèle, une session par lot, sauf le lot O, qui part après la fusion
