@@ -104,6 +104,8 @@ projection seule** (« Activer le son » au premier lancement) et pâlit un inst
 
 - **Le studio** (onglet « Contenus », chapitres) : placer les cases du chemin, leur sorte et leur milieu (un biome du
   chapitre, une de ses saisons, ou une case-charnière entre deux milieux), écrire leurs textes, choisir les musiques.
+  Supprimer une case où se trouve une équipe d'une partie non terminée demande une seconde confirmation, qui nomme
+  l'équipe et la partie : l'équipe repartira du départ.
 - **Les zones de chasse** se tracent dans l'éditeur du chapitre, sur le dessin même (plateaux 1 à 4) ; une page sans
   contour n'entre pas en jeu. Les zones vivent aussi dans le catalogue du jeu, livré avec l'application. **Un contour
   tracé ou effacé dans l'éditeur l'emporte sur le catalogue** : les synchronisations suivantes le gardent tel quel

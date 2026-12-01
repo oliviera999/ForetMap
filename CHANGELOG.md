@@ -188,6 +188,25 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   joueurs des classes du test, leur compte passerelle `users`, puis les classes portant son
   tampon. Ses classes `is_demo = 1` ne détournent plus la partie de démonstration de l'e2e
   `gl-demo-modes`.
+### Corrections — Enregistrement automatique des éditeurs (audit G&L du 2 décembre 2026, lot F)
+
+- **E31 (régression de #826)** : `useDebouncedAutoSave` ne renvoie plus, par défaut, la saisie
+  mise en file d'une fiche quittée pendant un envoi en vol : la file est vidée au changement de
+  clé. La nouvelle option `keepQueuedOnReset` (JSDoc : exige un `onSave` sans état) garde l'envoi
+  pour la fiche quittée ; elle est activée par `useAdminCrud` et l'éditeur des zones du royaume.
+  Les trois écrans fautifs sont corrigés en plus : la fiche biodiversité ForetMap n'envoie plus
+  `PUT /api/plants/A` avec le contenu de B (fiche lue par une ref) ; fermer l'éditeur des
+  tutoriels G&L pendant la création ne crée plus un second tutoriel ; taper pendant la création
+  d'un repère du studio ne crée plus un second repère (séance d'ajout).
+- **E32** : avec l'option, la file a une place par fiche, vidée dans l'ordre d'arrivée : la frappe
+  de la fiche quittée n'est plus écrasée par une frappe de la suivante, et un échec ne retire que
+  la place de la fiche en échec.
+- **E35** : tutoriels G&L, ouvrir B pendant la création de A ne pose plus l'id de A sur le
+  brouillon de B (A n'est plus écrasé) ; un second envoi de la même séance met à jour le tutoriel
+  créé au lieu d'en créer un autre.
+- **C26 (studio)** : supprimer un repère occupé (réponse 409 `REPERE_OCCUPE`) demande une seconde
+  confirmation qui nomme les équipes, puis renvoie `DELETE …?confirm=1` ; refusée, aucun second
+  appel. Contrat serveur porté par le lot E.
 
 ### Documentation — G&L : revue avant correction de l'audit du 2 décembre 2026
 
