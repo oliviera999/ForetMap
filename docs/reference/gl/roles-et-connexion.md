@@ -30,6 +30,14 @@ Comment on obtient le rôle MJ ou Admin :
 - Un **enseignant non administrateur** ne peut entrer comme **MJ** que si un compte
   MJ a déjà été préparé pour lui dans GL ; sinon la connexion staff lui est refusée
   avec un message explicite.
+- **Un compte staff appartient à un seul enseignant.** Une fois relié à un enseignant
+  ForetMap, un compte MJ ou Admin du jeu ne peut pas être repris par un autre enseignant qui
+  se présenterait avec la même adresse (par exemple une adresse réattribuée) : la connexion
+  est refusée avec le message « Cette adresse est rattachée à un autre compte maître du
+  jeu », et le compte garde son titulaire et son rôle. Si le compte ForetMap du titulaire a
+  été **supprimé**, l'enseignant qui se connecte avec cette adresse reprend le compte staff.
+  Le cas d'un titulaire seulement **désactivé** reste pour l'instant celui d'avant : la
+  reprise est acceptée (règle à trancher).
 
 > ⚠️ **Point d'attention** — Il n'existe pas, aujourd'hui, d'écran dans GL pour
 > **créer ou promouvoir un compte MJ** : un enseignant non administrateur ne devient
@@ -255,6 +263,20 @@ inconnue…). Une ligne en erreur n'empêche pas les autres d'être créées : e
 le rapport, à côté de la liste des identifiants des joueurs créés.
 Les joueurs sont créés **sans équipe** (l'affectation se fait ensuite) et un compte
 ForetMap correspondant est automatiquement préparé pour chacun.
+
+- **Quelle classe reçoit les élèves ?** Le nom écrit dans la colonne « Classe » (sans tenir
+  compte des majuscules) doit désigner **une seule classe active**. Les classes désactivées
+  (celle de l'an dernier, par exemple) et la classe de démonstration sont ignorées. Le
+  rapport, analyse à blanc comprise, le dit ligne par ligne :
+  - « Classe introuvable » : aucune classe ne porte ce nom ;
+  - « Classe désactivée ou de démonstration » : seules des classes désactivées ou la
+    démonstration portent ce nom — réactiver la classe ou corriger le fichier ;
+  - « Nom de classe ambigu (N classes actives) » : plusieurs classes actives portent le même
+    nom — en renommer une (ou en désactiver une) avant d'importer.
+
+  Avant cette règle, la dernière classe créée de ce nom l'emportait sans avertissement, même
+  désactivée. L'écran d'import n'affiche pas encore le nom de la classe retenue : seul le
+  rapport technique le contient.
 
 > **Une équipe par partie.** Un joueur appartient à une équipe **dans chaque partie** où il
 > a été affecté, pas à une équipe « en général ». L'équipe qu'il voit (bandeau, carnet,

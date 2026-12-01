@@ -9,6 +9,24 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : import de joueurs et connexion staff (audit du 30/11, lot 16)
+
+- **A12** — l'import de joueurs (`lib/gl/importPlayers.js`) ne retient plus « la dernière classe
+  de ce nom » : seules les classes actives hors démonstration sont candidates. Aucune classe →
+  « Classe introuvable » ; seulement des classes désactivées ou de démonstration → « Classe
+  désactivée ou de démonstration » ; plusieurs classes actives homonymes → « Nom de classe ambigu
+  (N classes actives) ». Le rapport, simulation comprise, liste les classes retenues
+  (`classes[] : { name, classId, className }`) et chaque identifiant restitué porte `classId`.
+- **A9 (partie sûre)** — connexion staff (`lib/glStaffAuth.js`) : une ligne `gl_admins` liée à un
+  autre enseignant dont le compte existe et est actif n'est plus reprise ni promue `admin` (403
+  « Cette adresse est rattachée à un autre compte maître du jeu. ») ; le lien `foretmap_user_id`
+  n'est rempli que s'il est vide ; un lien vers un compte disparu est repris ; le cas du compte lié
+  désactivé garde le comportement antérieur (reprise, à trancher) ; une ligne staff désactivée est
+  refusée sans aucune écriture.
+- Tests `tests/gl-players-import-class-resolution.test.js` et
+  `tests/gl-staff-login-no-takeover.test.js` ; `docs/API.md` et
+  `docs/reference/gl/roles-et-connexion.md` mis à jour.
+
 ### Documentation — G&L : revue avant correction de l'audit des bugs du 30/11 (01/12/2026)
 
 - `docs/AUDIT_BUGS_GL_2026-11-30.md`, nouveau § 13 : les 87 constats encore ouverts (47 du 30/11,
