@@ -45,6 +45,7 @@ vi.mock('../../src/utils/realtimeRefreshDelay', () => ({
 import { io } from 'socket.io-client';
 import { useGLSpellCast } from '../../src/gl/hooks/useGLSpellCast.js';
 import { resetGlSocketClientForTests } from '../../src/gl/realtime/glSocketClient.js';
+import { GL_TEMPS_REEL_REFUSE } from '../../src/gl/constants/tempsReel.js';
 
 function mountHook() {
   return renderHook(() =>
@@ -129,5 +130,53 @@ describe('useGLSpellCast — étalement du refetch de brouillon', () => {
       await vi.advanceTimersByTimeAsync(1000);
     });
     expect(apiGLMock).not.toHaveBeenCalled();
+  });
+});
+
+/**
+ * Audit G&L du 02/12, A26 : sorti de la salle de la partie, l'assistant de sort le dit ; rendu
+ * (`gl:game:subscribed`), il relit le pot ouvert ici et le message s'efface.
+ */
+describe('useGLSpellCast — retour en salle (A26)', () => {
+  it('refus → message ; accusé → relecture du pot ouvert, message effacé', async () => {
+    const { result, unmount } = mountHook();
+    await waitFor(() =>
+      expect(fakeSocket.on).toHaveBeenCalledWith('gl:game:subscribed', expect.any(Function)),
+    );
+    await ouvrirLePot(result);
+
+    act(() => {
+      fakeSocket.fire('gl:game:subscription-refused', { gameId: 3, error: 'refus' });
+    });
+    expect(result.current.error).toBe(GL_TEMPS_REEL_REFUSE);
+
+    vi.useFakeTimers();
+    act(() => {
+      fakeSocket.fire('gl:game:subscribed', { gameId: 3 });
+    });
+    expect(result.current.error).toBe('');
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(JITTERED_DELAY_MS);
+    });
+    expect(apiGLMock).toHaveBeenCalledWith('/api/gl/games/3/spell-casts/drafts/5');
+    unmount();
+  });
+
+  it('une autre erreur affichée n’est pas effacée par le retour', async () => {
+    const { result, unmount } = mountHook();
+    await waitFor(() =>
+      expect(fakeSocket.on).toHaveBeenCalledWith('gl:game:subscribed', expect.any(Function)),
+    );
+    act(() => {
+      fakeSocket.fire('gl:game:subscription-refused', { gameId: 3 });
+    });
+    act(() => {
+      result.current.setError('Pot introuvable');
+    });
+    act(() => {
+      fakeSocket.fire('gl:game:subscribed', { gameId: 3 });
+    });
+    expect(result.current.error).toBe('Pot introuvable');
+    unmount();
   });
 });

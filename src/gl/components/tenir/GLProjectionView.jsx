@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { apiGL } from '../../services/apiGL.js';
 import { acquireGlSocket, subscribeGlGame } from '../../realtime/glSocketClient.js';
 import { GLTourJournal } from '../mj/GLTourJournal.jsx';
@@ -23,6 +23,7 @@ import { useGlOverlay } from '../../utils/glOverlayQueue.js';
 import { GLMomentFort } from './GLMomentFort.jsx';
 import { mondeEnCours, racineDuMonde } from '../../utils/glMondeDeLaTable.js';
 import { useGlTourSons } from '../../hooks/useGlTourSons.js';
+import { GL_TEMPS_REEL_REFUSE } from '../../constants/tempsReel.js';
 
 /** États d'une page du carnet → libellé affiché (jamais l'état brut). */
 export const PAGE_ETAT_LABELS = Object.freeze({
@@ -234,12 +235,26 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
   const [evenements, setEvenements] = useState(0);
   // Écran choisi à la main (« Voir le plateau », ou le bouton qui rouvre la carte).
   const [choix, setChoix] = useState({ moment: '', vue: null });
+  // A26 (audit du 02/12) : sortie de la salle par le serveur, la projection se relit. Lien
+  // révoqué (403) : « projection fermée », comme avant ; relecture passée : le message du temps
+  // réel, et l'abonnement est réessayé tout de suite (une fois). Rendue à la salle : relecture.
+  // `{ reessayer }` tant que la salle est refusée, `null` sinon.
+  const refusRef = useRef(null);
 
   useEffect(() => {
     if (!token || !gameId) return undefined;
     const { socket, release } = acquireGlSocket(token);
     if (!socket) return undefined;
-    const unsubscribe = subscribeGlGame(token, gameId);
+    const unsubscribe = subscribeGlGame(token, gameId, {
+      onRefused: (detail) => {
+        refusRef.current = { reessayer: detail?.reessayer || null };
+        setEvenements((n) => n + 1);
+      },
+      onRetour: () => {
+        refusRef.current = null;
+        setEvenements((n) => n + 1);
+      },
+    });
     let timer = null;
     const onEvent = (evt) => {
       if (Number(evt?.gameId) !== Number(gameId)) return;
@@ -255,6 +270,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
     socket.on('gl:game:event', onEvent);
     socket.on('gl:game:equipe', onEvent);
     return () => {
+      refusRef.current = null;
       if (timer) clearTimeout(timer);
       socket.off('gl:game:event', onEvent);
       socket.off('gl:game:equipe', onEvent);
@@ -278,11 +294,22 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
         setState(s);
         setTour(t);
         setCarnet(c);
-        setError('');
+        const refus = refusRef.current;
+        if (refus) {
+          // Le serveur relit bien la partie : on réessaie la salle sans attendre son délai.
+          const reessayer = refus.reessayer;
+          refus.reessayer = null;
+          reessayer?.();
+        }
+        setError(refus ? GL_TEMPS_REEL_REFUSE : '');
       } catch (err) {
         if (cancelled) return;
         setError(
-          err?.status === 403 ? PROJECTION_FERMEE : err.message || 'Projection indisponible',
+          err?.status === 403
+            ? PROJECTION_FERMEE
+            : refusRef.current
+              ? GL_TEMPS_REEL_REFUSE
+              : err.message || 'Projection indisponible',
         );
       }
     }

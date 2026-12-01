@@ -13,14 +13,17 @@ const fauxSocket = {
   },
 };
 const abonnements = [];
+// Options du dernier abonnement (A26 : `onRefused`, `onRetour`).
+const optionsAbonnement = { current: null };
 
 vi.mock('../../src/gl/services/apiGL.js', () => ({
   apiGL: (...args) => apiGlMock(...args),
 }));
 vi.mock('../../src/gl/realtime/glSocketClient.js', () => ({
   acquireGlSocket: (token) => ({ socket: token ? fauxSocket : null, release() {} }),
-  subscribeGlGame: (token, gameId) => {
+  subscribeGlGame: (token, gameId, options) => {
     abonnements.push(Number(gameId));
+    optionsAbonnement.current = options || null;
     return () => {};
   },
 }));
@@ -63,6 +66,7 @@ import {
 } from '../../src/gl/components/tenir/GLProjectionView.jsx';
 import { findForbiddenString } from '../../src/shared/glGardeFousCore.js';
 import { GL_PROJECTION_SON_KEY } from '../../src/gl/components/MusicPlayer.jsx';
+import { GL_TEMPS_REEL_REFUSE } from '../../src/gl/constants/tempsReel.js';
 
 /**
  * Projection « Tenir à deux » : le plateau (composant de l'onglet Cartes) en lecture seule avec
@@ -77,6 +81,7 @@ describe('GLProjectionView', () => {
     plateauAudioMock.mockClear();
     socketEcouteurs.clear();
     abonnements.length = 0;
+    optionsAbonnement.current = null;
     apiGlMock.mockImplementation((path) => {
       if (path === '/api/gl/games/9') {
         return Promise.resolve({
@@ -901,6 +906,47 @@ describe('GLProjectionView', () => {
     render(<GLProjectionView gameId={9} token="t" />);
     await waitFor(() => expect(screen.getByText(PROJECTION_FERMEE)).toBeTruthy());
     expect(screen.queryByText(/Accès refusé/)).toBeNull();
+  });
+
+  /**
+   * Audit G&L du 02/12, A26 : sortie de la salle par le serveur, la projection se relit ; relue,
+   * elle dit qu'elle ne reçoit plus le voyage et réessaie tout de suite ; lien révoqué (403) :
+   * « projection fermée ». Rendue à la salle (accusé), elle se relit et le message s'efface.
+   */
+  test('A26 : refus → relecture, message et reessayer() ; retour → relecture, message effacé', async () => {
+    render(<GLProjectionView gameId={9} token="t" />);
+    await waitFor(() => expect(typeof optionsAbonnement.current?.onRefused).toBe('function'));
+    const relectures = () => apiGlMock.mock.calls.filter(([p]) => p === '/api/gl/games/9').length;
+    await waitFor(() => expect(relectures()).toBe(1));
+    const reessayer = vi.fn(() => true);
+    await act(async () => {
+      optionsAbonnement.current.onRefused({ gameId: '9', attempts: 1, reessayer });
+    });
+    await waitFor(() => expect(screen.getByText(GL_TEMPS_REEL_REFUSE)).toBeTruthy());
+    expect(relectures()).toBe(2);
+    expect(reessayer).toHaveBeenCalledTimes(1);
+    expect(findForbiddenString(GL_TEMPS_REEL_REFUSE)).toBeNull();
+
+    await act(async () => {
+      optionsAbonnement.current.onRetour({ gameId: '9' });
+    });
+    await waitFor(() => expect(screen.queryByText(GL_TEMPS_REEL_REFUSE)).toBeNull());
+    expect(relectures()).toBe(3);
+  });
+
+  test('A26 : refus puis relecture 403 → « projection fermée », sans réabonnement', async () => {
+    render(<GLProjectionView gameId={9} token="t" />);
+    await waitFor(() => expect(typeof optionsAbonnement.current?.onRefused).toBe('function'));
+    await waitFor(() => expect(apiGlMock).toHaveBeenCalledWith('/api/gl/games/9'));
+    apiGlMock.mockImplementation(() =>
+      Promise.reject(Object.assign(new Error('Accès refusé à cette partie'), { status: 403 })),
+    );
+    const reessayer = vi.fn(() => true);
+    await act(async () => {
+      optionsAbonnement.current.onRefused({ gameId: '9', attempts: 1, reessayer });
+    });
+    await waitFor(() => expect(screen.getByText(PROJECTION_FERMEE)).toBeTruthy());
+    expect(reessayer).not.toHaveBeenCalled();
   });
 
   test('une autre erreur garde son message', async () => {

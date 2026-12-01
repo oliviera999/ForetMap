@@ -9,6 +9,27 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrections — G&L : front de jeu et temps réel (audit du 2 décembre 2026, lot I)
+
+- **J26 — « Fermer » une question de case** : la fermeture ne referme plus la présentation d'un
+  autre écran. `POST /api/gl/games/:id/tenir/question-case/fermer` accepte `questionCode`
+  (facultatif) et n'écrit `question_case_fermee` que si la dernière présentation vient du **même
+  acteur** (prof, tablette ou élève) et, avec le code, de cette question. Le prof qui ferme sa
+  fenêtre pour laisser la tablette répondre ne lève plus le flou de la projection, et la tablette ne
+  referme plus l'« Autre question » du prof. La main se rend comme avant. Les deux écrans
+  (`useGLMarkerArrival`, `useGlQuestionDeCase`) envoient le code.
+- **J29 — journal de partie** : « dernière requête gagne » (`useGlGameJournal`) ; une réponse
+  « toutes équipes » tardive n'écrase plus la vue filtrée, et un rechargement différé armé avant un
+  changement de filtre ou de partie est annulé.
+- **A26 — retour en salle** : le serveur accuse un abonnement accepté (`gl:game:subscribed`,
+  `gl:class:subscribed`) ; le client efface alors le refus et prévient les écrans (`onRetour`), qui
+  se relisent. Pendant le refus, chaque écran (poste, compte d'élève, tablette, projection, Marché,
+  assistant de sort) affiche « Cet écran ne reçoit plus le voyage pour l'instant. Il réessaie tout
+  seul. » (`src/gl/constants/tempsReel.js`) et, si sa relecture passe, réessaie tout de suite
+  (`reessayer()`, une fois par série de refus) ; le journal de partie se relit au retour.
+  Commentaire de la durée du jeton G&L corrigé dans `lib/realtime.js`.
+- Docs : `docs/API.md`, `docs/reference/gl/guide-du-mj.md`, `docs/reference/gl/deroule-partie.md`.
+
 ### Documentation — G&L : revue avant correction de l'audit du 2 décembre 2026
 
 - **`docs/AUDIT_BUGS_GL_2026-12-02.md`, § 13** : revue des 32 constats et des trois points du § 12

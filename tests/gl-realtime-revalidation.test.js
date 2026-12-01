@@ -276,3 +276,97 @@ test('A20 : une socket dont le jeton a expiré est coupée à la revérification
   );
   assert.equal(await compterEvenements(sCourt, gameId), 0);
 });
+
+/**
+ * Audit G&L du 02/12, A26 : le serveur n'accusait pas un abonnement accepté. Le client, remis
+ * dans la salle après un refus, n'avait aucun signal pour relire la partie (l'écran restait figé
+ * jusqu'au prochain évènement). `gl:game:subscribed` / `gl:class:subscribed` suivent la pose de la
+ * salle ; un refus n'est jamais accusé.
+ */
+/** Premier `event` reçu par la socket dans le délai, sinon `null`. */
+function attendre(socket, event, ms = 3000) {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => {
+      socket.off(event, recu);
+      resolve(null);
+    }, ms);
+    function recu(payload) {
+      clearTimeout(timer);
+      resolve(payload ?? {});
+    }
+    socket.once(event, recu);
+  });
+}
+
+test('A26 : un abonnement accepté à la partie est accusé ; un refus ne l’est pas', async () => {
+  const ctx = await createTenirGame({ stamp: `${Date.now()}rv7` });
+  const autre = await createTenirGame({ stamp: `${Date.now()}rv7b` });
+  const gameId = Number(ctx.game.id);
+
+  const sJoueur = await connect(ctx.players[0].token);
+  const accuse = attendre(sJoueur, 'gl:game:subscribed');
+  sJoueur.emit('subscribe:gl-game', { gameId });
+  const recu = await accuse;
+  assert.ok(recu, 'abonnement accepté : accusé reçu');
+  assert.equal(Number(recu.gameId), gameId);
+
+  // Joueur d'une autre partie : refus, jamais d'accusé.
+  const sEtranger = await connect(autre.players[0].token);
+  const accuseEtranger = attendre(sEtranger, 'gl:game:subscribed', 1500);
+  const refus = attendre(sEtranger, 'gl:game:subscription-refused', 1500);
+  sEtranger.emit('subscribe:gl-game', { gameId });
+  assert.ok(await refus, 'partie étrangère : refus');
+  assert.equal(await accuseEtranger, null, 'aucun accusé sur un refus');
+});
+
+test('A26 : un joueur retiré puis remis dans son équipe reçoit l’accusé à son réabonnement', async () => {
+  const ctx = await createTenirGame({ stamp: `${Date.now()}rv8` });
+  const gameId = Number(ctx.game.id);
+  const joueur = ctx.players[0];
+  const sJoueur = await connect(joueur.token);
+  await abonner(sJoueur, gameId);
+
+  await db.execute('DELETE FROM gl_team_members WHERE game_id = ? AND player_id = ?', [
+    gameId,
+    joueur.id,
+  ]);
+  const refus = attendre(sJoueur, 'gl:game:subscription-refused');
+  await realtime.revalidateGlGameRoom(gameId);
+  assert.ok(await refus, 'retiré : refus');
+
+  // Réabonnement encore refusé tant qu'il n'est pas remis : pas d'accusé.
+  const accuseTropTot = attendre(sJoueur, 'gl:game:subscribed', 1500);
+  sJoueur.emit('subscribe:gl-game', { gameId });
+  assert.equal(await accuseTropTot, null);
+
+  await db.execute(
+    `INSERT INTO gl_team_members (game_id, team_id, player_id, joined_at) VALUES (?, ?, ?, NOW())`,
+    [gameId, joueur.teamId, joueur.id],
+  );
+  const accuse = attendre(sJoueur, 'gl:game:subscribed');
+  sJoueur.emit('subscribe:gl-game', { gameId });
+  const recu = await accuse;
+  assert.ok(recu, 'remis : accusé reçu');
+  assert.equal(Number(recu.gameId), gameId);
+  assert.equal(await compterEvenements(sJoueur, gameId), 1, 'le flux est rendu');
+});
+
+test('A26 : salle de classe — accusé pour un élève de la classe, rien pour une tablette refusée', async () => {
+  const ctx = await createTenirGame({ stamp: `${Date.now()}rv9` });
+  const classId = Number(ctx.cls.id);
+
+  const sJoueur = await connect(ctx.players[0].token);
+  const accuse = attendre(sJoueur, 'gl:class:subscribed');
+  sJoueur.emit('subscribe:gl-class', { classId });
+  const recu = await accuse;
+  assert.ok(recu, 'classe acceptée : accusé reçu');
+  assert.equal(Number(recu.classId), classId);
+
+  const tablette = await ouvrirTablette({ gameId: Number(ctx.game.id), teamId: ctx.teams[0].id });
+  const sTablette = await connect(tablette.token);
+  const accuseTablette = attendre(sTablette, 'gl:class:subscribed', 1500);
+  const refus = attendre(sTablette, 'gl:class:subscription-refused', 1500);
+  sTablette.emit('subscribe:gl-class', { classId });
+  assert.ok(await refus, 'tablette : la salle de classe est refusée');
+  assert.equal(await accuseTablette, null);
+});

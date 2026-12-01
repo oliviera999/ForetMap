@@ -176,7 +176,8 @@ bourses. Geste par geste :
 1. « Lancer les dés » ; la case d'arrivée s'applique.
 2. Sur une case question : « Répondre à la question », puis, après une bonne réponse, la sonde (toucher un dessin du
    plateau du bloc). Si la classe ne veut pas répondre : « Passer la question ». « Fermer » referme la question sans
-   y répondre : elle reste à jouer (la main ne passe toujours pas), et la projection lève son flou.
+   y répondre : elle reste à jouer (la main ne passe toujours pas), et la projection lève son flou. « Fermer » ne
+   referme que la question montrée par cet écran : celle qu'une tablette a reprise ensuite reste posée chez elle.
 3. « Fouiller » : toucher le dessin ; une question si c'est une zone.
 4. « Lire » : faire tenir une page de l'autre peuple.
 5. « Jeter un sort », au besoin.

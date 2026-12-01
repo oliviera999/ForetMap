@@ -3,15 +3,22 @@ import { render, screen, waitFor, fireEvent, within, act } from '@testing-librar
 import { resetGlTenirOluCache } from '../../src/gl/hooks/useGlTenirOlu.js';
 import { GLTeamSessionView } from '../../src/gl/components/tenir/GLTeamSessionView.jsx';
 import { GL_EQUIPE_ETAT_EVENT } from '../../src/gl/services/glEquipeEtatEvents.js';
+import { GL_TEMPS_REEL_REFUSE } from '../../src/gl/constants/tempsReel.js';
 
 const apiGlMock = vi.fn();
 vi.mock('../../src/gl/services/apiGL.js', () => ({
   apiGL: (...args) => apiGlMock(...args),
   getGlToken: () => 'tok',
 }));
+// Temps réel simulé : sans socket par défaut ; un test A26 en pose une et lit les options de
+// l'abonnement (`onRefused`, `onRetour`).
+const tempsReel = { socket: null, options: null };
 vi.mock('../../src/gl/realtime/glSocketClient.js', () => ({
-  acquireGlSocket: () => ({ socket: null, release() {} }),
-  subscribeGlGame: () => () => {},
+  acquireGlSocket: () => ({ socket: tempsReel.socket, release() {} }),
+  subscribeGlGame: (_token, _gameId, options) => {
+    tempsReel.options = options || null;
+    return () => {};
+  },
 }));
 // Dernières props reçues par le plateau : un test peut y jouer le toucher d'une fouille.
 const plateauProps = { current: null };
@@ -90,6 +97,8 @@ describe('GLTeamSessionView — tablette d’équipe', () => {
     apiGlMock.mockReset();
     resetGlTenirOluCache();
     window.sessionStorage.clear();
+    tempsReel.socket = null;
+    tempsReel.options = null;
   });
 
   // Bug du 30/11/2026 : sur la tablette, la mascotte de l'équipe tombait en avatar SVG de repli.
@@ -562,5 +571,65 @@ describe('GLTeamSessionView — tablette d’équipe', () => {
       });
       expect(screen.queryByText('Le serveur ne répond pas.')).toBeNull();
     });
+  });
+});
+
+/**
+ * Audit G&L du 02/12, A26 : sortie de la salle de sa partie par le serveur, la tablette se relit ;
+ * 401 → l'écran de fin existant ; 200 → le message du temps réel et un réabonnement immédiat.
+ * Rendue à la salle, elle se relit (le message s'efface).
+ */
+describe('GLTeamSessionView — retour en salle (A26)', () => {
+  beforeEach(() => {
+    apiGlMock.mockReset();
+    resetGlTenirOluCache();
+    window.sessionStorage.clear();
+    tempsReel.socket = { on: vi.fn(), off: vi.fn() };
+    tempsReel.options = null;
+  });
+
+  const relectures = () => apiGlMock.mock.calls.filter(([p]) => p === '/api/gl/games/7').length;
+
+  test('refus, relecture 200 → message et reessayer() ; retour → relecture, message effacé', async () => {
+    brancher(etat());
+    render(<GLTeamSessionView auth={auth} token="tok" onQuit={vi.fn()} onEnded={vi.fn()} />);
+    await screen.findByTestId('gl-tenir-equipe');
+    expect(typeof tempsReel.options?.onRefused).toBe('function');
+    const avant = relectures();
+    const reessayer = vi.fn(() => true);
+    await act(async () => {
+      tempsReel.options.onRefused({ gameId: '7', attempts: 1, retryInMs: 15000, reessayer });
+    });
+    await waitFor(() => expect(screen.getByText(GL_TEMPS_REEL_REFUSE)).toBeInTheDocument());
+    expect(relectures()).toBe(avant + 1);
+    expect(reessayer).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      tempsReel.options.onRetour({ gameId: '7' });
+    });
+    await waitFor(() => expect(screen.queryByText(GL_TEMPS_REEL_REFUSE)).toBeNull());
+    expect(relectures()).toBe(avant + 2);
+  });
+
+  test('refus, relecture 401 → écran de fin, sans réabonnement', async () => {
+    const state = etat();
+    brancher(state);
+    const onEnded = vi.fn();
+    render(<GLTeamSessionView auth={auth} token="tok" onQuit={vi.fn()} onEnded={onEnded} />);
+    await screen.findByTestId('gl-tenir-equipe');
+    const parDefaut = apiGlMock.getMockImplementation();
+    apiGlMock.mockImplementation(async (path) => {
+      if (path === '/api/gl/games/7') {
+        throw Object.assign(new Error('Session terminée'), { status: 401 });
+      }
+      return parDefaut(path);
+    });
+    const reessayer = vi.fn(() => true);
+    await act(async () => {
+      tempsReel.options.onRefused({ gameId: '7', attempts: 1, retryInMs: 15000, reessayer });
+    });
+    await waitFor(() => expect(onEnded).toHaveBeenCalledWith('Session terminée'));
+    expect(reessayer).not.toHaveBeenCalled();
+    expect(screen.queryByText(GL_TEMPS_REEL_REFUSE)).toBeNull();
   });
 });

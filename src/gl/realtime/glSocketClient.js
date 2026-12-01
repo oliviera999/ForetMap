@@ -14,6 +14,12 @@
  * ses abonnés sont prévenus (`onRefused`), et l'abonnement est réémis après 15 s, 30 s, puis 60 s
  * au plus, tant que la salle a des abonnés. Le serveur rejoue le droit de lecture à chaque
  * abonnement : un élève remis dans son équipe revient sans rechargement.
+ *
+ * Retour en salle (audit G&L du 02/12, A26) : le serveur accuse chaque abonnement accepté
+ * (`gl:game:subscribed`, `gl:class:subscribed`). Un accusé — ou un évènement reçu de la salle —
+ * après un refus efface le refus et prévient les abonnés (`onRetour`), qui relisent l'état : sans
+ * lui, l'écran restait figé jusqu'au prochain évènement. Le rappel `onRefused` reçoit aussi
+ * `reessayer()`, qui réabonne tout de suite (une seule fois par série de refus : jamais de boucle).
  */
 import { io } from 'socket.io-client';
 import { withAppBase } from '../../shared/appBase.js';
@@ -21,8 +27,13 @@ import { isSocketAuthRejection } from '../../utils/realtimeAuthRejection.js';
 import { getSocketIoClientOptions } from '../../utils/socketIoClientOptions.js';
 
 /**
- * Salle refusée par le serveur : nombre de refus d'affilée, minuteur du prochain réabonnement.
- * @typedef {{ attempts: number, timer: ReturnType<typeof setTimeout> | null }} GlRoomRefusal
+ * Salle refusée par le serveur : nombre de refus d'affilée, minuteur du prochain réabonnement,
+ * réabonnement immédiat déjà demandé (`reessayer()`) pour cette série.
+ * @typedef {{ attempts: number, timer: ReturnType<typeof setTimeout> | null, retried?: boolean }} GlRoomRefusal
+ */
+/**
+ * Abonné d'une salle : rappels de refus et de retour (facultatifs).
+ * @typedef {{ onRefused: Function | null, onRetour: Function | null }} GlRoomListener
  */
 /**
  * @typedef {{
@@ -31,7 +42,7 @@ import { getSocketIoClientOptions } from '../../utils/socketIoClientOptions.js';
  *   games: Map<string, number>,
  *   classes: Map<string, number>,
  *   refused: { game: Map<string, GlRoomRefusal>, class: Map<string, GlRoomRefusal> },
- *   listeners: { game: Map<string, Set<Function>>, class: Map<string, Set<Function>> },
+ *   listeners: { game: Map<string, Set<GlRoomListener>>, class: Map<string, Set<GlRoomListener>> },
  * }} GlSocketEntry
  */
 
@@ -88,6 +99,35 @@ function clearRefusal(entry, kind, roomKey) {
   entry.refused[kind].delete(roomKey);
 }
 
+/**
+ * Nouvelle connexion : les minuteurs n'ont plus d'objet (toutes les salles sont réémises) et le
+ * délai repart de 15 s ; la salle reste marquée refusée jusqu'à l'accusé du serveur, qui
+ * préviendra ses abonnés (`onRetour`).
+ */
+function resetRefusalTimers(entry) {
+  for (const kind of Object.keys(ROOM_KINDS)) {
+    for (const refusal of entry.refused[kind].values()) {
+      if (refusal.timer) clearTimeout(refusal.timer);
+      refusal.timer = null;
+      refusal.attempts = 0;
+      refusal.retried = false;
+    }
+  }
+}
+
+/** Prévient les abonnés d'une salle ; un abonné défaillant ne bloque pas les autres. */
+function notifyListeners(entry, kind, roomKey, key, detail) {
+  for (const listener of [...(entry.listeners[kind].get(roomKey) || [])]) {
+    const fn = listener?.[key];
+    if (typeof fn !== 'function') continue;
+    try {
+      fn(detail);
+    } catch {
+      /* un abonné défaillant ne bloque ni les autres ni le réabonnement */
+    }
+  }
+}
+
 function clearAllRefusals(entry) {
   for (const kind of Object.keys(ROOM_KINDS)) {
     for (const roomKey of [...entry.refused[kind].keys()]) clearRefusal(entry, kind, roomKey);
@@ -128,26 +168,42 @@ function onRoomRefused(entry, kind, payload) {
   const retryInMs = delays[Math.min(refusal.attempts, delays.length - 1)];
   refusal.attempts += 1;
   refusal.timer = setTimeout(() => retryRoom(entry, kind, roomKey), retryInMs);
+  const serie = refusal;
   const detail = {
     [ROOM_KINDS[kind].idKey]: roomKey,
     error: payload?.error ? String(payload.error) : null,
     attempts: refusal.attempts,
     retryInMs,
+    /**
+     * Réabonne tout de suite (A26), par exemple quand une relecture HTTP vient de réussir.
+     * Seulement au premier refus d'une série, et une fois : un refus qui se répète attend son
+     * délai (sinon relecture → réabonnement → refus tournerait en boucle).
+     * @returns {boolean} `true` si le réabonnement est parti
+     */
+    reessayer() {
+      if (entry.refused[kind].get(roomKey) !== serie) return false;
+      if (serie.attempts > 1 || serie.retried) return false;
+      serie.retried = true;
+      retryRoom(entry, kind, roomKey);
+      return true;
+    },
   };
-  for (const listener of [...(entry.listeners[kind].get(roomKey) || [])]) {
-    try {
-      listener(detail);
-    } catch {
-      /* un abonné défaillant ne bloque ni les autres ni le réabonnement */
-    }
-  }
+  notifyListeners(entry, kind, roomKey, 'onRefused', detail);
 }
 
-/** Un évènement reçu de la salle prouve qu'on y est revenu : le délai repart de 15 s. */
-function onRoomAlive(entry, kind, payload) {
+/**
+ * Retour en salle (A26) : accusé d'abonnement du serveur, ou évènement reçu de la salle. Après un
+ * refus, le refus s'efface (le délai repart de 15 s) et les abonnés sont prévenus (`onRetour`)
+ * pour relire l'état ; sans refus en cours, rien.
+ */
+function onRoomBack(entry, kind, payload) {
   const raw = payload?.[ROOM_KINDS[kind].idKey];
   if (raw == null || raw === '') return;
-  clearRefusal(entry, kind, String(raw));
+  const roomKey = String(raw);
+  if (!entry.refused[kind].has(roomKey)) return;
+  clearRefusal(entry, kind, roomKey);
+  if (!ROOM_KINDS[kind].rooms(entry).has(roomKey)) return;
+  notifyListeners(entry, kind, roomKey, 'onRetour', { [ROOM_KINDS[kind].idKey]: roomKey });
 }
 
 /**
@@ -186,13 +242,16 @@ export function acquireGlSocket(token) {
   const current = entry;
   // Nouvelle connexion : le serveur rejoue chaque droit, les délais en cours n'ont plus d'objet.
   socket.on('connect', () => {
-    clearAllRefusals(current);
+    resetRefusalTimers(current);
     emitCurrentRooms(current, { includeRefused: true });
   });
   socket.on('gl:game:subscription-refused', (payload) => onRoomRefused(current, 'game', payload));
   socket.on('gl:class:subscription-refused', (payload) => onRoomRefused(current, 'class', payload));
-  socket.on('gl:game:event', (payload) => onRoomAlive(current, 'game', payload));
-  socket.on('gl:market:trade-changed', (payload) => onRoomAlive(current, 'class', payload));
+  // A26 : accusé d'un abonnement accepté, ou évènement de la salle → retour après un refus.
+  socket.on('gl:game:subscribed', (payload) => onRoomBack(current, 'game', payload));
+  socket.on('gl:class:subscribed', (payload) => onRoomBack(current, 'class', payload));
+  socket.on('gl:game:event', (payload) => onRoomBack(current, 'game', payload));
+  socket.on('gl:market:trade-changed', (payload) => onRoomBack(current, 'class', payload));
   socket.on('presence:update', (payload) => {
     try {
       window.dispatchEvent(new CustomEvent('foretmap_presence', { detail: payload }));
@@ -234,23 +293,26 @@ function subscribeRoom(token, kind, id, options) {
   const rooms = ROOM_KINDS[kind].rooms(entry);
   bump(rooms, roomKey, 1);
   const onRefused = typeof options?.onRefused === 'function' ? options.onRefused : null;
-  if (onRefused) {
+  const onRetour = typeof options?.onRetour === 'function' ? options.onRetour : null;
+  /** @type {GlRoomListener | null} */
+  const listener = onRefused || onRetour ? { onRefused, onRetour } : null;
+  if (listener) {
     let set = entry.listeners[kind].get(roomKey);
     if (!set) {
       set = new Set();
       entry.listeners[kind].set(roomKey, set);
     }
-    set.add(onRefused);
+    set.add(listener);
   }
   emitCurrentRooms(entry);
   let done = false;
   return () => {
     if (done) return;
     done = true;
-    if (onRefused) {
+    if (listener) {
       const set = entry.listeners[kind].get(roomKey);
       if (set) {
-        set.delete(onRefused);
+        set.delete(listener);
         if (!set.size) entry.listeners[kind].delete(roomKey);
       }
     }
@@ -263,8 +325,13 @@ function subscribeRoom(token, kind, id, options) {
 /**
  * @param {string} token
  * @param {string|number} gameId
- * @param {{ onRefused?: (detail: { gameId: string, error: string|null, attempts: number, retryInMs: number }) => void }} [options]
- *   `onRefused` : appelé à chaque refus du serveur (le réabonnement différé est automatique).
+ * @param {{
+ *   onRefused?: (detail: { gameId: string, error: string|null, attempts: number, retryInMs: number, reessayer: () => boolean }) => void,
+ *   onRetour?: (detail: { gameId: string }) => void,
+ * }} [options]
+ *   `onRefused` : appelé à chaque refus du serveur (le réabonnement différé est automatique ;
+ *   `reessayer()` le hâte une fois par série). `onRetour` : la salle est rendue après un refus
+ *   (accusé du serveur, ou évènement reçu) — relire l'état.
  * @returns {() => void} désabonnement
  */
 export function subscribeGlGame(token, gameId, options) {
@@ -274,7 +341,10 @@ export function subscribeGlGame(token, gameId, options) {
 /**
  * @param {string} token
  * @param {string|number} classId
- * @param {{ onRefused?: (detail: { classId: string, error: string|null, attempts: number, retryInMs: number }) => void }} [options]
+ * @param {{
+ *   onRefused?: (detail: { classId: string, error: string|null, attempts: number, retryInMs: number, reessayer: () => boolean }) => void,
+ *   onRetour?: (detail: { classId: string }) => void,
+ * }} [options] mêmes rappels que `subscribeGlGame`
  * @returns {() => void}
  */
 export function subscribeGlClass(token, classId, options) {
@@ -298,7 +368,7 @@ export function resubscribeGlGame(token, gameId) {
 }
 
 /**
- * La partie est-elle refusée par le serveur (refus reçu, aucun évènement depuis) ?
+ * La partie est-elle refusée par le serveur (refus reçu, ni accusé ni évènement depuis) ?
  * @param {string} token
  * @param {string|number} gameId
  */

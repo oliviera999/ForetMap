@@ -119,7 +119,15 @@ classe, les trois derniers faits ; au-dessus du plateau, l'erreur du jour d'Olu.
 l'indice d'une page qui dort et les défis à préparer (« Voir le plateau » y revient). Pendant une question de case, le
 plateau de la projection se floute ; au tableau, la question de l'équipe active s'y lit, sans la bonne réponse. Une
 question refermée sans réponse (« Fermer », sur une tablette, au poste ou sur votre plateau) lève le flou aussitôt : elle
-reste à jouer, rien ne se retire, et le journal note « Question refermée ».
+reste à jouer, rien ne se retire, et le journal note « Question refermée ». « Fermer » ne referme que la question que
+**cet écran** a montrée : si la tablette a repris la question après votre plateau, fermer votre fenêtre laisse la
+question à l'écran de l'équipe, et le flou reste tant qu'elle répond (à l'inverse, après votre « Autre question »,
+c'est la fenêtre de la tablette qui ne referme rien).
+
+Un écran que le serveur sort de la partie (élève retiré de son équipe, par exemple) affiche « Cet écran ne
+reçoit plus le voyage pour l'instant. Il réessaie tout seul. » ; il réessaie au bout de 15 s, 30 s, puis toutes les
+minutes, et se remet à jour seul dès qu'il est accepté de nouveau (élève remis dans son équipe, par exemple). Une
+tablette dont la session est close revient au code de la classe, comme avant.
 
 **La musique du monde se joue sur la projection seule.** Au premier lancement sur un poste, touchez « Activer le
 son ». Les sons du tour (dés, bonne réponse, « pas encore », page trouvée, l'oiseau) sonnent en projection, et plus

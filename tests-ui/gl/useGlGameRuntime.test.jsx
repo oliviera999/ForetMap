@@ -9,6 +9,7 @@ import { io } from 'socket.io-client';
 import { useGlGameRuntime, pickGuestChapter } from '../../src/gl/hooks/useGlGameRuntime.js';
 import { resetGlSocketClientForTests } from '../../src/gl/realtime/glSocketClient.js';
 import { GL_DEFAULT_GAMEPLAY } from '../../src/gl/utils/glGameplayRules.js';
+import { GL_TEMPS_REEL_REFUSE } from '../../src/gl/constants/tempsReel.js';
 
 function makeFakeSocket() {
   const handlers = {};
@@ -221,6 +222,87 @@ describe('useGlGameRuntime', () => {
     expect(result.current.activeGameId).toBe(42);
     unmount();
     expect(fakeSocket.disconnect).toHaveBeenCalledTimes(1);
+  });
+
+  /**
+   * Audit G&L du 02/12, A26 : la partie refusée par le serveur affiche le message du temps réel,
+   * se relit, et — la relecture passée — réessaie l'abonnement tout de suite ; rendue à la salle
+   * (`gl:game:subscribed`), elle se relit encore (les évènements manqués ne sont pas rejoués).
+   */
+  it('A26 : refus → message, relecture puis réabonnement immédiat ; accusé → relecture', async () => {
+    const fakeSocket = makeFakeSocket();
+    vi.mocked(io).mockImplementation(() => fakeSocket);
+    mockApiRoutes({
+      '/api/gl/chapters': [],
+      '/api/gl/auth/config': {},
+      '/api/gl/auth/me': { auth: { userType: 'gl_player', userId: 7, gameId: 42 } },
+      '/api/gl/gameplay-settings': { settings: {} },
+      '/api/gl/games/42': { game: { id: 42 }, teams: [] },
+    });
+    const props = defaultProps();
+    const { result } = renderRuntime(props);
+    await waitFor(() => expect(result.current.gameState?.game?.id).toBe(42));
+    await waitFor(() => expect(fakeSocket.handlers['gl:game:event']).toBeTypeOf('function'));
+    act(() => {
+      fakeSocket.connected = true;
+      fakeSocket.handlers.connect();
+    });
+    const relectures = () =>
+      vi.mocked(apiGL).mock.calls.filter((call) => call[0] === '/api/gl/games/42').length;
+    const abonnements = () =>
+      fakeSocket.emit.mock.calls.filter(([n]) => n === 'subscribe:gl-game').length;
+    const avant = relectures();
+    const abonnesAvant = abonnements();
+    props.setError.mockClear();
+
+    await act(async () => {
+      fakeSocket.handlers['gl:game:subscription-refused']({ gameId: '42', error: 'refus' });
+    });
+    expect(props.setError).toHaveBeenCalledWith(GL_TEMPS_REEL_REFUSE);
+    await waitFor(() => expect(relectures()).toBe(avant + 1));
+    await waitFor(() => expect(abonnements()).toBe(abonnesAvant + 1));
+    expect(props.setError.mock.calls.at(-1)[0]).toBe(GL_TEMPS_REEL_REFUSE);
+
+    await act(async () => {
+      fakeSocket.handlers['gl:game:subscribed']({ gameId: '42' });
+    });
+    await waitFor(() => expect(relectures()).toBe(avant + 2));
+    await waitFor(() => expect(props.setError.mock.calls.at(-1)[0]).toBe(''));
+  });
+
+  it('A26 : refus et relecture refusée → le message reste, pas de réabonnement immédiat', async () => {
+    const fakeSocket = makeFakeSocket();
+    vi.mocked(io).mockImplementation(() => fakeSocket);
+    let refuse = false;
+    mockApiRoutes({
+      '/api/gl/chapters': [],
+      '/api/gl/auth/config': {},
+      '/api/gl/auth/me': { auth: { userType: 'gl_player', userId: 7, gameId: 42 } },
+      '/api/gl/gameplay-settings': { settings: {} },
+      '/api/gl/games/42': () => {
+        if (refuse) throw Object.assign(new Error('Accès partie refusé'), { status: 403 });
+        return { game: { id: 42 }, teams: [] };
+      },
+    });
+    const props = defaultProps();
+    const { result } = renderRuntime(props);
+    await waitFor(() => expect(result.current.gameState?.game?.id).toBe(42));
+    act(() => {
+      fakeSocket.connected = true;
+      fakeSocket.handlers.connect();
+    });
+    const abonnesAvant = fakeSocket.emit.mock.calls.filter(
+      ([n]) => n === 'subscribe:gl-game',
+    ).length;
+    refuse = true;
+    await act(async () => {
+      fakeSocket.handlers['gl:game:subscription-refused']({ gameId: '42' });
+    });
+    await waitFor(() => expect(props.setError.mock.calls.at(-1)[0]).toBe(GL_TEMPS_REEL_REFUSE));
+    expect(props.setError).toHaveBeenCalledWith('Accès partie refusé');
+    expect(fakeSocket.emit.mock.calls.filter(([n]) => n === 'subscribe:gl-game').length).toBe(
+      abonnesAvant,
+    );
   });
 
   it('socket : turn_change, round_start et spell_cast_rejected alimentent les bons toasts', async () => {
