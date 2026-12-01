@@ -9,6 +9,26 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrections — G&L : contenus servis et champs écrasés (lot 9 de l'audit du 30/11) (01/12/2026)
+
+- **C9** : une espèce archivée n'est plus servie aux joueurs : `GET /api/gl/species/:code` répond
+  404 sans `gl.content.manage`, et `GET /api/gl/food-web` ne sert plus que les liens entre espèces
+  actives. Le staff du contenu les lit toujours.
+- **C10** : vider un champ facultatif l'efface enfin (vide ou `null` → `NULL`, champ absent
+  inchangé) : description et couleur d'une zone du royaume, chapitre et repère d'un tutoriel,
+  chapitre d'un pack mascotte.
+- **C16** : `GET /api/gl/lore/qcm/draw` ne tire plus les questions « histoire » (contrôle de
+  lecture) pour un joueur ; option `excludeCategorySlugs` du tirage partagé.
+- **C17** (décision du 1er décembre) : l'export « Team Spirit » exclut l'élève absent au tour ou en
+  retrait pendant le tour (chevauchement, même bref), et s'ouvre sur une ligne d'avertissement :
+  la colonne « equipe » est l'équipe actuelle.
+- **E13** : enregistrer une question de QCM biomes depuis l'éditeur garde ses huit métadonnées
+  photo et Wikipédia ; une clé envoyée vide efface toujours. Import inchangé.
+- **E9** : l'éditeur de feuillet ne remet plus `legacy_id` à `NULL`, suit le nouveau rang après un
+  réordonnancement de liasse, et garde la saisie en cours quand on archive.
+- **P14** : envoi d'un asset de pack mascotte : identifiant non entier → 400, pack absent → 404
+  avant toute écriture, plus de fichier orphelin ni de 500.
+
 ### Documentation — G&L : revue avant correction de l'audit des bugs du 30/11 (01/12/2026)
 
 - `docs/AUDIT_BUGS_GL_2026-11-30.md`, nouveau § 13 : les 87 constats encore ouverts (47 du 30/11,
