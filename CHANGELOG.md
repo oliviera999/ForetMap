@@ -9,6 +9,20 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : report des retours de zone corrigés en prod (audit du 2 décembre 2026, C25)
+
+- **Migration `405_gl_zones_retours_corriges_prod.sql`** : reprend tel quel le SQL appliqué en prod
+  le 01/12/2026 avec l'accord du prof (8 retours et 2 énoncés de GQCM9305, QCM0182, QCM0195,
+  QCM0037, QCM0009 et QCM0364, dont les retours scientifiquement faux « endémique » et « personne
+  ne dort »), plus la nouvelle photo de QCM0037 (rose de Jéricho à la place d'un lotus). Chaque
+  `UPDATE` est gardé par l'ancienne valeur exacte (`BINARY`) : sans effet en prod, idempotent
+  ailleurs, une retouche n'est jamais écrasée.
+- Fixture `tests/fixtures/gl-questions-zones-p2-p4.json` et retour `c` de QCM0195 dans
+  `data/gl/tenir/qcm-feedbacks-zones.json` alignés sur la prod. Le générateur de la 404 annule les
+  remplacements de la 405 avant de générer : la 404, déjà appliquée en prod, ne change pas.
+- Tests : `tests/gl-migration-zones-reecritures.test.js` rejoue la 404 puis la 405 (état final =
+  fixture, second passage sans effet, gardes de la 405 sur un retour, un énoncé et la photo).
+
 ### Documentation — G&L : revue avant correction de l'audit du 2 décembre 2026
 
 - **`docs/AUDIT_BUGS_GL_2026-12-02.md`, § 13** : revue des 32 constats et des trois points du § 12
