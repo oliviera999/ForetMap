@@ -12,10 +12,11 @@ import {
  *
  * @param {object} [options]
  * @param {boolean} [options.prefersReducedMotion]
- * @param {((count: number) => Promise<{values:number[],total:number}|null>)|null} [options.resolveRoll]
+ * @param {((count: number) => Promise<{values:number[],total:number,teamId?:number}|null>)|null} [options.resolveRoll]
  *   Tirage SERVEUR (audit sécurité 2026-09-30, GL4) : appelé au lancement, en parallèle de
  *   l'animation ; le résultat affiché est celui qu'il renvoie. `null` (refus, erreur) ramène
  *   le lanceur au repos. Sans `resolveRoll`, tirage local (démo invité, partie hors ligne).
+ *   `teamId` renvoyé (J24) est gardé dans `lastRoll` : l'équipe du jet, pas la sélection.
  */
 export function useGLVirtualDice({ prefersReducedMotion = false, resolveRoll = null } = {}) {
   const [phase, setPhase] = useState('idle');
@@ -99,7 +100,11 @@ export function useGLVirtualDice({ prefersReducedMotion = false, resolveRoll = n
           setPhase('idle');
           return;
         }
-        setLastRoll({ values: result.values.map(Number), total: Number(result.total) });
+        // J24 — l'équipe pour laquelle le jet a été enregistré voyage avec le résultat :
+        // l'avancée ne relit pas la sélection, qui a pu changer pendant l'animation.
+        const roll = { values: result.values.map(Number), total: Number(result.total) };
+        if (result.teamId != null) roll.teamId = Number(result.teamId);
+        setLastRoll(roll);
         setPhase('result');
       });
     }, duration);

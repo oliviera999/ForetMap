@@ -9,6 +9,17 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Correctif — G&L : offre du Marché refusée, jet de dés, guide du MJ (lot J du 01/12)
+
+- **Marché (J23)** : quand l'envoi d'une offre est refusé (Marché en pause, offres figées…), la
+  saisie revient aux montants et aux pages que le serveur a gardés, au lieu de montrer le montant
+  tapé ; un gel reçu avant la sortie du champ remet aussi la saisie aux valeurs du serveur.
+- **Dés, jeu classique (J24)** : le jet rend l'équipe pour laquelle il a été enregistré, et c'est
+  elle qui avance, même si le MJ sélectionne une autre équipe pendant l'animation.
+- **Guide du MJ (J25)** : § « Le tour au tableau » complété par le refus « L'équipe active a déjà
+  changé. » (double appui ou deux postes) et par « Actualiser », qui relit aussi le bloc
+  « Équipe active » sans perdre la saisie.
+
 ### Documentation — G&L : revue avant correction de l'audit du 1er décembre 2026
 
 - **`docs/AUDIT_BUGS_GL_2026-12-01.md`, § 13** : revue sur `main` (v1.270.5) des 33 constats de
