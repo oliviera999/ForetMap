@@ -661,6 +661,30 @@ tableau, rien ne change.
 - Bourses privées : `GET …/spell-casts/drafts/:draftId` d'un pot « Tenir » répond 403 à une
   autre équipe, et l'annonce temps réel `gl:spell_cast:draft` ne porte plus que
   `{ draftId, type, teamId }` (l'écran qui a ouvert le pot le recharge).
+- **Contrôles rejoués au bon moment** (audit du 30/11/2026, lot 6) :
+  - `POST …/spell-casts/drafts` : l'équipe se contrôle **avant** tout contrôle « Tenir » ; un
+    élève ou une tablette qui ouvre un pot pour une équipe qu'il ne peut pas choisir reçoit
+    toujours **403 `TEAM_FORBIDDEN`**, jamais l'état de fenêtre, de limite ou de gemmes de
+    l'autre équipe (S14). La portée `any_team` n'est pas changée. Le refus `TEAM_FORBIDDEN`
+    porte désormais son `code` dans le corps.
+  - `POST …/drafts/:draftId/launch` (partie « Tenir ») rejoue l'ouverture du sort et le peuple
+    avant toute écriture : **409 `SPELL_ESCALIER`** si le sort s'est fermé depuis le pot (Relance
+    éteinte par `gameplay.tenir_relance`, marche de l'escalier), **403 `SPELL_PEUPLE`** si
+    l'équipe a changé de peuple (S15). Rien n'est débité, le pot reste en collecte.
+  - Lancement d'un sort à limite (« 1 par tour », « 1 par séance »…) ou personnel (Lettre,
+    Mentorat) : la transaction verrouille la partie puis recompte la limite par une lecture
+    verrouillante ; de deux lancements simultanés, un seul aboutit, l'autre reçoit **409
+    `SPELL_LIMITE`** sans débit (S5).
+  - `PUT …/contributions` en partie « Tenir » depuis un compte d'élève : le réglage
+    `gameplay.spell_cast_contribution_mode` ne s'applique plus ; la règle « bourse au
+    propriétaire » le remplace. Avec `self_only`, renvoyer le pot pré-rempli tel quel répond 200 ;
+    alourdir la part d'un camarade reste **403 `BOURSE_AU_PROPRIETAIRE`** (S9).
+  - Jeu classique : `PUT …/contributions` et `POST …/launch` répondent **403 `TEAM_FORBIDDEN`**
+    à un élève qui ne peut pas choisir l'équipe du pot (`gameplay.spell_cast_team_scope`) ; en
+    `any_team`, rien ne change ; un pot du prof pour toute la partie (`rosterScope: "game"`)
+    reste ouvert à son roster (S10).
+  - Progression refusée au lancement (plafond baissé depuis le pot) : **400 `SPELL_PARAM_DELTA`**
+    avec le libellé « Progression : un nombre de cases entier, de 1 à {n}. » (S18).
 
 #### Jets en suspens et fenêtres par équipe (lot 2, hybride et tablette)
 

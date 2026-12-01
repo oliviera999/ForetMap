@@ -9,6 +9,28 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : sorts, contrôles rejoués au bon moment (audit du 30/11, lot 6)
+
+- **S14** : à l'ouverture d'un pot, l'équipe se contrôle avant la fenêtre, la limite, le chemin et
+  les gemmes ; un élève (ou une tablette) qui demande une Progression pour une autre équipe reçoit
+  toujours 403 `TEAM_FORBIDDEN` et n'apprend plus rien de ses gemmes ni de son état de tour.
+- **S15** : le lancement rejoue l'ouverture du sort et le peuple de l'équipe ; une Relance éteinte
+  après l'ouverture du pot, ou une équipe qui a changé de peuple, ne lance plus (409
+  `SPELL_ESCALIER`, 403 `SPELL_PEUPLE`), sans débit.
+- **S5** : la limite d'un sort (« 1 par tour », Mentorat « 1 par séance »…) se recompte dans la
+  transaction du lancement, sous le verrou de la partie ; deux Relais ou deux Mentorats lancés en
+  même temps n'aboutissent plus tous les deux (409 `SPELL_LIMITE`, rien n'est débité).
+- **S9** : en « Tenir », le mode de contribution du jeu classique ne s'applique plus aux comptes
+  d'élèves ; avec `self_only` (défaut du registre), un pot à plusieurs se règle et se lance depuis
+  le compte d'un élève. Alourdir la part d'un camarade reste refusé.
+- **S10** : en jeu classique, un élève qui ne peut pas choisir l'équipe d'un pot (portée
+  `own_team`) ne le règle ni ne le lance plus (403 `TEAM_FORBIDDEN`).
+- **S18** : une Progression refusée au lancement affiche son propre libellé (« de 1 à n cases »),
+  plus celui de l'ancien sort à sens fixe.
+- Tests : `gl-spell-cast-autre-equipe-sonde`, `gl-tenir-limite-concurrente`,
+  `gl-spell-cast-self-only-tenir`, `gl-spell-cast-classique-autre-equipe` (nouveaux), cas ajoutés
+  à `gl-relance-reglage` et `gl-progression-pas-libre`. Doc : `docs/API.md`.
+
 ### Documentation — G&L : revue avant correction de l'audit des bugs du 30/11 (01/12/2026)
 
 - `docs/AUDIT_BUGS_GL_2026-11-30.md`, nouveau § 13 : les 87 constats encore ouverts (47 du 30/11,
