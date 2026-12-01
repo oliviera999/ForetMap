@@ -9,6 +9,18 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Correctif — G&L : temps réel, retour en salle et coupures (audit du 01/12, lot K)
+
+- **A18** : un écran sorti du direct par la revérification du serveur (élève retiré de son équipe,
+  par exemple) n'y revenait qu'au rechargement. Le client écoute désormais le refus, garde la salle
+  et se réabonne après 15 s, 30 s, puis 60 s au plus ; un élève remis dans son équipe retrouve le
+  direct sans recharger. Nouvel export `resubscribeGlGame(token, gameId)` pour un réabonnement
+  immédiat (`src/gl/realtime/glSocketClient.js`).
+- **A19 (projection)** : « nouveau lien » et la révocation de la projection sortent aussitôt
+  l'ancien écran du flux temps réel, au lieu d'attendre la passe des 60 s.
+- **A20** : la revérification coupe une socket dont le jeton a expiré ; un écran de projection
+  laissé ouvert ne reçoit plus le direct au-delà de ses douze heures.
+
 ### Documentation — G&L : revue avant correction de l'audit du 1er décembre 2026
 
 - **`docs/AUDIT_BUGS_GL_2026-12-01.md`, § 13** : revue sur `main` (v1.270.5) des 33 constats de
