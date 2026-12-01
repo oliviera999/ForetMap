@@ -237,6 +237,55 @@ describe('useAdminCrud (hook partagé ForetMap/GL)', () => {
     await waitFor(() => expect(result.current.info).toBe('Fiche créée'), { timeout: 3000 });
   });
 
+  it('`closeItem` ferme la fiche ouverte sans rien enregistrer (audit 2026-11-30, E15)', async () => {
+    const { request, calls } = makeRequest({
+      'GET /api/things': { items: [] },
+      'GET /api/things/T1': { thing: { thing_code: 'T1', label: 'Existante' } },
+    });
+    // Autosave actif dès qu'un libellé est saisi : c'est ce qui envoyait le POST du code existant.
+    const { result } = renderHook(() =>
+      useAdminCrud(baseOptions(request, { isAutoSaveReady: (form) => Boolean(form.label) })),
+    );
+    await waitFor(() => expect(result.current.items).toEqual([]));
+    await act(async () => {
+      await result.current.loadItem('T1');
+    });
+
+    await act(async () => {
+      result.current.closeItem({ biome_slug: 'savane' });
+    });
+
+    expect(result.current.selectedCode).toBeNull();
+    expect(result.current.form).toEqual({ ...EMPTY_FORM, biome_slug: 'savane' });
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    expect(calls.some((c) => c.method === 'POST' || c.method === 'PUT')).toBe(false);
+  });
+
+  it('liste : la dernière demande gagne, une réponse lente périmée est ignorée (E22)', async () => {
+    let releaseSlow;
+    const request = vi.fn((path) => {
+      if (path === '/api/things?f=a') {
+        return new Promise((resolve) => {
+          releaseSlow = () => resolve({ items: [{ thing_code: 'ANCIEN' }] });
+        });
+      }
+      return Promise.resolve({ items: [{ thing_code: 'RECENT' }] });
+    });
+    const { result, rerender } = renderHook(
+      ({ listPath }) => useAdminCrud(baseOptions(request, { listPath })),
+      { initialProps: { listPath: '/api/things?f=a' } },
+    );
+    rerender({ listPath: '/api/things?f=b' });
+    await waitFor(() => expect(result.current.items).toEqual([{ thing_code: 'RECENT' }]));
+
+    await act(async () => {
+      releaseSlow();
+      await Promise.resolve();
+    });
+
+    expect(result.current.items).toEqual([{ thing_code: 'RECENT' }]);
+  });
+
   it('`runAction` enveloppe une action et capture son erreur', async () => {
     const { request } = makeRequest({ 'GET /api/things': { items: [] } });
     const { result } = renderHook(() => useAdminCrud(baseOptions(request)));

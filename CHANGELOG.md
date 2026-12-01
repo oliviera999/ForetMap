@@ -9,6 +9,23 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : éditeurs à liste (audit des bugs du 30/11, lot 11)
+
+- **E15** — sorts et espèces : changer de catégorie ou de biome avec une fiche ouverte ferme la
+  fiche sans l'enregistrer. Avant, la frappe suivante envoyait un POST du code existant (409 en
+  boucle). Nouveau `closeItem(extra)` dans `useAdminCrud` (fiche fermée, formulaire vierge,
+  autosave réarmé sans envoi).
+- **E16** — un sort du grimoire « Tenir à deux » ouvert garde son éditeur dédié quand une
+  recherche l'exclut de la liste : la nature du sort est mémorisée à l'ouverture.
+- **E11** — éditeur de sorts : la catégorie choisie dans la fiche est enregistrée (elle était
+  remplacée par celle du filtre), et le filtre la suit après l'enregistrement ; après une édition
+  en masse, la fiche ouverte reprend la valeur appliquée, la frappe suivante ne la défait plus.
+  `useAdminCrud` accepte `onSaved(entité)` ; `useGlSpellsBulkEdit` passe `{ field, value, codes }`
+  à `onApplySuccess`.
+- **E22** — listes filtrées : « dernière réponse gagne » dans `useAdminCrud.loadList` (sorts,
+  espèces, glossaire G&L, éditeurs de QCM), dans la gestion des utilisateurs G&L et dans le
+  glossaire élève. Sans partie chargée, le glossaire élève ne se recharge plus en boucle.
+
 ### Documentation — G&L : revue avant correction de l'audit des bugs du 30/11 (01/12/2026)
 
 - `docs/AUDIT_BUGS_GL_2026-11-30.md`, nouveau § 13 : les 87 constats encore ouverts (47 du 30/11,

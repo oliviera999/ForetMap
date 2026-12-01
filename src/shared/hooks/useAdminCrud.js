@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useDebouncedAutoSave } from './useDebouncedAutoSave.js';
+import { useLatestRequest } from './useLatestRequest.js';
 
 /**
  * Squelette CRUD partagé des panneaux d'édition admin (ForetMap **et** GL) :
@@ -29,6 +30,7 @@ import { useDebouncedAutoSave } from './useDebouncedAutoSave.js';
  * @param {(form: object) => object} options.toPayload — formulaire → payload (contexte inclus par l'appelant)
  * @param {object} [options.newFormExtra] — champs additionnels d'un nouveau formulaire (ex. `{ biome_slug }`)
  * @param {(entity: object|undefined) => void} [options.onItemLoaded] — synchronisation après chargement d'une fiche
+ * @param {(entity: object|undefined) => void} [options.onSaved] — synchronisation après un enregistrement (POST/PUT)
  * @param {(form: object) => boolean} [options.isAutoSaveReady] — condition d'activation de l'autosave (défaut : activé)
  * @param {(form: object) => boolean|string} [options.canSave] — validation bloquante (`false` ou message d'erreur)
  * @param {(current: object, sent: object, serverForm: object) => object} [options.mergeServerForm] —
@@ -49,6 +51,7 @@ export function useAdminCrud({
   toPayload,
   newFormExtra,
   onItemLoaded,
+  onSaved,
   isAutoSaveReady,
   canSave,
   mergeServerForm,
@@ -64,8 +67,8 @@ export function useAdminCrud({
    * Clé de réinitialisation de l'autosave — état **explicite**, délibérément
    * découplé de `selectedCode`.
    *
-   * Elle ne change qu'aux deux moments où l'utilisateur change de fiche :
-   * ouverture (`loadItem`) et nouveau brouillon (`startNew`). Surtout, elle **ne
+   * Elle ne change qu'aux moments où l'utilisateur change de fiche :
+   * ouverture (`loadItem`), nouveau brouillon (`startNew`) et fermeture (`closeItem`). Surtout, elle **ne
    * change pas** quand `persist()` crée l'enregistrement : sinon la création
    * ferait muter la clé, `useDebouncedAutoSave` rebaselinerait sur la valeur
    * courante, et une frappe saisie pendant le POST en vol ne serait jamais
@@ -83,14 +86,29 @@ export function useAdminCrud({
 
   const itemPath = useCallback((code) => `${basePath}/${encodeURIComponent(code)}`, [basePath]);
 
+  /**
+   * « Dernière réponse gagne » (audit 2026-11-30, E22) : quand le filtre change pendant un
+   * chargement en vol, la réponse la plus ancienne peut arriver en dernier ; elle est ignorée.
+   * Une erreur périmée est ignorée de même (elle n'est pas relancée).
+   */
+  const latestList = useLatestRequest();
+
   const loadList = useCallback(async () => {
+    const isCurrent = latestList();
     if (!listPath) {
       setItems([]);
       return;
     }
-    const data = await request(listPath);
+    let data;
+    try {
+      data = await request(listPath);
+    } catch (err) {
+      if (!isCurrent()) return;
+      throw err;
+    }
+    if (!isCurrent()) return;
     setItems(Array.isArray(data?.items) ? data.items : []);
-  }, [listPath, request]);
+  }, [listPath, request, latestList]);
 
   useEffect(() => {
     loadList().catch((err) => setError(err.message || 'Chargement impossible'));
@@ -135,6 +153,24 @@ export function useAdminCrud({
     }
   }
 
+  /**
+   * Ferme la fiche ouverte sans rien enregistrer (audit 2026-11-30, E15) : à appeler quand un
+   * sélecteur de contexte (catégorie, biome) change. Sans elle, le formulaire de la fiche
+   * restait affiché avec `selectedCode` à `null`, et la frappe suivante partait en POST du code
+   * existant (409 en boucle). La clé de réinitialisation change : la baseline repart du
+   * formulaire vierge, aucun enregistrement n'est déclenché.
+   * @param {object} [extra] — champs du nouveau formulaire vierge (ex. `{ biome_slug }`)
+   */
+  const closeItem = useCallback(
+    (extra) => {
+      draftSeqRef.current += 1;
+      setSelectedCode(null);
+      setForm({ ...emptyForm, ...(extra || {}) });
+      setAutoSaveResetKey(`closed:${draftSeqRef.current}`);
+    },
+    [emptyForm],
+  );
+
   const persist = useCallback(async () => {
     const payload = toPayload(form);
     const isEdit = Boolean(selectedCode);
@@ -151,6 +187,7 @@ export function useAdminCrud({
       setForm(nextForm);
     }
     setInfo(isEdit ? updatedMessage : createdMessage);
+    onSaved?.(entity);
     await loadList();
     return { code, form: nextForm };
   }, [
@@ -164,6 +201,7 @@ export function useAdminCrud({
     toForm,
     toPayload,
     mergeServerForm,
+    onSaved,
     updatedMessage,
     createdMessage,
     loadList,
@@ -213,6 +251,7 @@ export function useAdminCrud({
     loadList,
     loadItem,
     startNew,
+    closeItem,
     runAction,
     /** Enregistre le formulaire courant (POST/PUT) → `{ code, form }`. Pour une soumission manuelle. */
     persist,
