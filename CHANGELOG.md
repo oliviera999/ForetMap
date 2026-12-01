@@ -77,6 +77,19 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - **Code mort (E30)** : suppression des restes du studio de packs GL (`glMascotPackToVisit.js` et
   son test, `MascotPackSpriteCutPreview.jsx`, `MascotPackValidationList.jsx`,
   `glPackValidationUi.js`) ; inventaires de style en ligne et de frontières d'import purgés.
+### Correctif — G&L : Marché, annonces, don et bourses privées (audit du 01/12, lot E)
+
+- **S19** : un élève qui répond à une annonce alors qu'il a déjà un échange en cours avec l'auteur
+  reprend cet échange, qui porte désormais l'annonce à laquelle il répond ; l'annonce qu'il portait
+  avant en est détachée et reste ouverte. À la conclusion, c'est la bonne annonce qui passe
+  `conclue`.
+- **S24** (garde-fou 6) : `POST /api/gl/market/dons` rend `{ ok: true, partiel }`, sans
+  `transferred` ni `surplus` ; un don partiel affiche au donneur « Une partie de ton don n'a pas pu
+  passer : elle te reste. », un receveur plein reçoit un refus générique (« Ce don ne peut pas
+  passer pour l'instant. »). La ligne de journal du don garde sa quantité (choix du prof).
+- **S13 (reprise)** : migration `403` — les anciens `vitality_change` des parties « Tenir » sont
+  marqués privés comme les nouveaux ; un élève d'une autre équipe n'y lit plus soldes ni motif. Jeu
+  classique intact, rejeu sans effet.
 
 ### Documentation — G&L : revue avant correction de l'audit du 1er décembre 2026
 

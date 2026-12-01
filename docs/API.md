@@ -513,13 +513,19 @@ d'abord les arrivées en suspens de la partie.
 
 **Marché v2 (`/api/gl/market`)** : `GET/POST/DELETE /annonces` (`cherche|offre|propose`),
 `POST /annonces/:id/repondre` (ouvre un échange pré-rempli), `POST /dons` (immédiat, plafond du
-receveur, surplus au donneur), `GET /parures`, `POST /parures/:code/acheter` (en gemmes ; la
+receveur, surplus au donneur ; 201 `{ ok: true, partiel }` sans aucun chiffre — `partiel` vrai
+quand une partie du don est restée au donneur ; 409 générique « Ce don ne peut pas passer pour
+l'instant. » quand rien ne peut passer : bourses privées, audit du 01/12/2026, S24 ; l'évènement
+de classe `don` garde la quantité passée), `GET /parures`, `POST /parures/:code/acheter` (en gemmes ; la
 parure achetée reste à l'élève toute l'année — voir « Ensemble unifié, PR 4 ») ; 403
 `MARCHE_RETRAIT` / `MARCHE_FERME` (hors fenêtre) / `MARCHE_PHASE` (action hors veillée en `tableau`,
 ou `marche_pendant_tour` faux — la lecture reste libre). Ces garde-fous valent pour la partie en
 cours de la classe, `live` **ou en pause** (audit du 30/11/2026, S6). Un échange ouvert par
 `POST /annonces/:id/repondre` porte son annonce (`gl_market_trades.annonce_id`, migration `401`) :
 quand il aboutit, l'annonce passe `conclue`, que le répondant soit le premier ou un suivant (S8).
+Un répondant qui a déjà un échange en cours avec l'auteur le reprend : l'échange prend alors
+l'annonce à laquelle il répond, et l'annonce qu'il portait avant en est détachée et reste ouverte
+(audit du 01/12/2026, S19).
 
 **Grimoire du voyageur** : `POST /api/gl/voyageur/spells/flair/cast { x, y }` (verdict seul,
 empreinte partagée ; en veillée seulement : un tour ouvert — phase autre que `clos` — ou une partie

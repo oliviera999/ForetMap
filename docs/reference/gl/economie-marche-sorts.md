@@ -54,9 +54,13 @@ Sur une tablette, personne n'a rien à calculer ; au tableau, le pot n'affiche q
 
 - **La place** : chaque élève peut poser une annonce — il cherche, il offre ou il propose des gemmes ou une page.
   Répondre à une annonce ouvre un **échange à deux**, négociable jusqu'à ce que les deux acceptent ; l'annonce se ferme
-  à la conclusion ou à la clôture de la partie.
+  à la conclusion ou à la clôture de la partie. Si l'élève qui répond avait déjà un échange en cours avec l'auteur
+  (ouvert depuis une autre annonce), cet échange reprend les termes de la nouvelle annonce : c'est elle qui se ferme
+  à la conclusion, l'autre reste ouverte.
 - **Le don** : des gemmes ou une copie de page, sans accord du receveur, aussitôt, dans la limite de son plafond (le
-  surplus reste au donneur).
+  surplus reste au donneur). Le donneur n'apprend jamais combien le receveur possède : si une partie seulement passe,
+  il lit « Une partie de ton don n'a pas pu passer : elle te reste. », sans chiffre ; si rien ne peut passer, « Ce
+  don ne peut pas passer pour l'instant. ». Le journal de la classe garde la ligne du don avec la quantité passée.
 - **Gemmes et pages, rien d'autre.** Les pages se copient : le découvreur garde son nom. Un élève sans gemme peut
   chercher et recevoir. Un élève en retrait ne voit pas la place.
 - **Le comptoir des parures** : douze parures, de 2 à 8 gemmes, dont deux rares. Une parure achetée reste à l'élève
