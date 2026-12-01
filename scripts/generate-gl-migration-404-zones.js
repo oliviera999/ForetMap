@@ -19,6 +19,12 @@
  *
  * En prod, l'énoncé a déjà changé : la migration n'y fait rien. `--check` compare le fichier
  * généré au fichier versionné (code de sortie 1 s'ils diffèrent).
+ *
+ * Migration 405 (audit du 02/12/2026, C25) : les extraits portent aussi les retours et énoncés
+ * corrigés en prod le 01/12/2026, que la 405 applique après la 404. La 404, déjà appliquée en
+ * prod, ne doit pas changer : avant de générer, le script annule dans les extraits les
+ * remplacements de texte de la 405, lus dans son fichier (nouveau texte → ancien texte). Il
+ * refuse d'écrire si une instruction de la 405 ne trouve pas son nouveau texte dans les extraits.
  */
 
 const fs = require('node:fs');
@@ -37,6 +43,7 @@ const FIXTURE_P1 = path.join(
   'gl-questions-reecrites-prod-p1-2026-12-01.json',
 );
 const FIXTURE_P2_P4 = path.join(ROOT, 'tests', 'fixtures', 'gl-questions-zones-p2-p4.json');
+const MIGRATION_405 = '405_gl_zones_retours_corriges_prod.sql';
 
 const CHAMPS = [
   'question',
@@ -68,13 +75,45 @@ function litteraux(stmt) {
   return [...stmt.matchAll(/'((?:[^']|'')*)'/g)].map((m) => m[1].replace(/''/g, "'"));
 }
 
-/** Questions réécrites en prod, dans l'ordre des extraits (plateau 1, puis 2 à 4). */
+/**
+ * Remplacements de texte de la migration 405 : `{ code, champ, nouveau, ancien }`. Seules les
+ * instructions d'une colonne de `CHAMPS` gardées par `BINARY` sur l'ancien texte sont retenues
+ * (la photo de QCM0037 n'est pas dans les extraits).
+ */
+function remplacements405() {
+  const fichier = path.join(MIGRATIONS, MIGRATION_405);
+  if (!fs.existsSync(fichier)) return [];
+  const re =
+    /^UPDATE gl_qcm_questions SET (\w+) = '((?:[^']|'')*)' WHERE question_code = '([^']+)' AND BINARY (\w+) = BINARY '((?:[^']|'')*)'$/;
+  const out = [];
+  for (const stmt of splitSqlStatements(fs.readFileSync(fichier, 'utf8'))) {
+    const m = re.exec(stmt.trim());
+    if (!m || !CHAMPS.includes(m[1])) continue;
+    if (m[4] !== m[1]) throw new Error(`${MIGRATION_405} : garde sur une autre colonne (${m[3]})`);
+    out.push({
+      code: m[3],
+      champ: m[1],
+      nouveau: m[2].replace(/''/g, "'"),
+      ancien: m[5].replace(/''/g, "'"),
+    });
+  }
+  return out;
+}
+
+/** Questions réécrites en prod (avant la 405), dans l'ordre des extraits (plateau 1, puis 2 à 4). */
 function questionsProd() {
   const p1 = lireJson(FIXTURE_P1).questions;
   const p2p4 = lireJson(FIXTURE_P2_P4);
   const toutes = [...p1, ...p2p4];
   const codes = toutes.map((q) => q.question_code);
   if (new Set(codes).size !== codes.length) throw new Error('code en double dans les extraits');
+  for (const r of remplacements405()) {
+    const q = toutes.find((x) => x.question_code === r.code);
+    if (!q || q[r.champ] !== r.nouveau) {
+      throw new Error(`${r.code} : ${r.champ} de la migration 405 absent des extraits`);
+    }
+    q[r.champ] = r.ancien;
+  }
   for (const q of toutes) {
     for (const c of CHAMPS) {
       if (!(c in q)) throw new Error(`${q.question_code} : champ ${c} absent de l'extrait`);
@@ -184,4 +223,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { genererSql, enoncesDepot, questionsProd };
+module.exports = { genererSql, enoncesDepot, questionsProd, remplacements405 };
