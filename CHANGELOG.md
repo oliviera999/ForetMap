@@ -9,6 +9,20 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Documentation — G&L : revue avant correction de l'audit du 2 décembre 2026
+
+- **`docs/AUDIT_BUGS_GL_2026-12-02.md`, § 13** : revue des 32 constats et des trois points du § 12
+  sans numéro sur `main` (v1.271.4), six relectures par domaine, rejeu par des tests jetables non
+  commités sur des bases locales. 32 points confirmés à corriger (dont C25, déjà corrigé en prod le
+  01/12 : seul le report dans le dépôt reste à faire), 3 confirmés inchangés par décision (S26, S24,
+  plateau du prof + Relance), aucun faux positif. Défauts nouveaux rattachés aux lots (profil staff
+  qui refait le lien, Bourrasque payée sur une équipe déjà au camp, formulaire de partie écrasé par
+  la console, sources d'usage manquantes de la médiathèque, création de repères concurrente…). Onze
+  lots définitifs sans fichier de code ni de test partagé, avec consignes autonomes ; migration 405
+  réservée au report de C25 ; opérations de prod déjà faites (C25) recopiées au § 13.6.
+- **§ 12** : décisions du prof du 1er décembre 2026 cochées. Index `docs/audits/README.md` mis à
+  jour. Aucun code applicatif modifié.
+
 ### Documentation — G&L : audit des bugs, quatrième passe (2 décembre 2026)
 
 - **`docs/AUDIT_BUGS_GL_2026-12-02.md`** : relecture du code de #826 (quinze lots de l'audit du
