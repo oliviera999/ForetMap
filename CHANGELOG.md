@@ -9,6 +9,30 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Correctifs — G&L : comptes et jetons invités (audit du 30/11, lot 14)
+
+- **A11** — la validité d'un jeton invité est relue à chaque requête, dans l'hydratation
+  (`lib/auth/glGuestValidity.js`, nouveau). Une tablette dont la demande est en attente ou
+  refusée, et une projection révoquée, gardent leur identité mais perdent toute permission
+  (403 sur les 28 routes de contenu ; `GET /class-link/demande` répond toujours). Couper le mode
+  découverte invalide aussi les jetons déjà émis (401). La lecture du réglage passe dans
+  `lib/glGuestMode.js`. Le middleware des tablettes reprend le verdict de l'hydratation, sans
+  seconde lecture.
+- **A6 (a)** — un pseudo de jeu égal à l'e-mail ou au pseudo du compte d'un autre joueur ne le
+  masque plus : `POST /api/gl/auth/login` essaie le mot de passe sur chaque candidat (trois au
+  plus, `findGlPlayerCandidatesByIdentifier`) avant le repli staff. Aucune règle d'unicité
+  nouvelle.
+- **A8** — `DELETE /api/gl/auth/link-foretmap` crée d'abord le compte miroir, puis bascule le
+  lien en un seul `UPDATE`, puis retire l'appartenance au groupe : une panne à la création rend
+  500 sans laisser le joueur sans connexion.
+- **A14** — `POST` et `DELETE /api/gl/auth/link-foretmap` refusés (403) pendant une prise de
+  contrôle.
+- **A15** — la connexion G&L ne révèle plus qu'un compte se connecte par Google : même message
+  générique qu'un compte absent.
+- Tests : `gl-guest-token-validity`, `gl-auth-identifier-ambiguity`,
+  `gl-auth-unlink-foretmap-atomic`, `gl-auth-link-foretmap-impersonation`,
+  `gl-auth-google-no-oracle`. Docs : `docs/API.md`, `docs/reference/gl/roles-et-connexion.md`.
+
 ### Documentation — G&L : revue avant correction de l'audit des bugs du 30/11 (01/12/2026)
 
 - `docs/AUDIT_BUGS_GL_2026-11-30.md`, nouveau § 13 : les 87 constats encore ouverts (47 du 30/11,

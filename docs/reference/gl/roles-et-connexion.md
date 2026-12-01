@@ -68,11 +68,14 @@ L'écran de connexion demande simplement un **identifiant (pseudo ou e-mail)** e
 **mot de passe** — il précise : « Ton profil (joueur, MJ ou admin) est déterminé
 après connexion ». C'est le jeu qui reconnaît le type de compte :
 
-1. il cherche d'abord un **joueur** portant ce pseudo ;
+1. il cherche d'abord un **joueur** portant ce pseudo ; si deux joueurs répondent au même
+   identifiant (le pseudo de jeu de l'un est l'e-mail ou le pseudo ForetMap de l'autre), le
+   mot de passe est essayé sur chacun : chacun entre avec son propre mot de passe ;
 2. sinon (ou si le mot de passe ne correspond pas), il tente une connexion
    **enseignant** (MJ ou Admin, avec le compte ForetMap) ;
 3. si rien ne correspond, le message d'erreur reste volontairement vague, sans
-   révéler quel compte existe.
+   révéler quel compte existe — y compris pour un compte qui se connecte seulement par
+   Google : il reçoit le même « Identifiant ou mot de passe incorrect » qu'un compte absent.
 
 Trois façons d'entrer :
 
@@ -107,6 +110,10 @@ invitant à créer un compte), contenus « nature », extraits du lore. Un bande
 « Mode découverte » reste affiché, avec un bouton pour se connecter ou quitter.
 Dès qu'une action demande un compte, le jeu la refuse poliment. Un nouveau jet
 pendant que la mascotte avance est ignoré : elle termine d'abord son trajet.
+
+**Couper le mode découverte vaut tout de suite**, y compris pour les visiteurs déjà entrés :
+dès la page suivante, leur session invitée ne vaut plus rien et ils reviennent à l'écran de
+connexion. Les tablettes d'équipe et la projection ne dépendent pas de ce réglage.
 
 ### Les modes de démonstration (parents, borne)
 
@@ -199,6 +206,8 @@ exactement ce qu'il voit.
   consignés dans les journaux d'audit et de sécurité (qui a pris quel compte, quand).
 - Elle ne fonctionne **que vers des comptes joueurs** : impossible de prendre la
   main sur un autre MJ ou un Admin, et impossible d'enchaîner deux prises de main.
+- Deux gestes restent réservés à l'élève lui-même : **télécharger ses données** et
+  **rattacher ou détacher son compte élève ForetMap**.
 
 > ⚠️ **Point d'attention** — Pendant la prise de main, le staff agit **réellement**
 > au nom de l'élève : ce qu'il fait (réponses, achats, articles…) est enregistré sur
@@ -226,7 +235,12 @@ nouvelle saisie du mot de passe.
 
 Pour **détacher** son compte élève, le joueur redonne son mot de passe : le jeu lui recrée
 un compte à lui, avec ce même mot de passe, et le compte élève reprend son indépendance —
-là aussi sans être déconnecté.
+là aussi sans être déconnecté. Si la création de ce compte échoue, rien ne change : le joueur
+reste sur son compte élève et peut se reconnecter normalement.
+
+Rattacher ou détacher n'est possible que par l'élève lui-même : pendant un « Voir comme »
+(prise de contrôle par le staff), le jeu refuse avec « Liaison indisponible pendant une prise
+de contrôle ».
 
 > ℹ️ Le staff voit sur la fiche de chaque joueur s'il joue avec un **compte élève** (rattaché)
 > ou avec le compte **miroir** créé par le jeu.
@@ -337,6 +351,9 @@ Une équipe joue sa séance sur une tablette de la classe, **sans qu'aucun élè
   l'équipe. ». Sans réponse, la demande s'éteint seule au bout de deux minutes : l'équipe
   touche de nouveau sa mascotte. Le code de la classe ne suffit donc plus à jouer pour une
   équipe qui n'est pas la sienne.
+- **Tant que sa demande n'est pas acceptée, la tablette ne lit rien** : ni le plateau ni les
+  contenus du jeu. Elle sait seulement où en est sa demande (en attente, acceptée, refusée).
+  Une tablette refusée ou déconnectée par le MJ perd aussitôt toute lecture.
 - La tablette a les droits d'un membre de l'équipe, pour cette partie et cette équipe
   seulement, pendant trois heures. Elle n'agit que lorsqu'un tour est ouvert ; le reste du
   temps elle montre le plateau et le carnet, en lecture seule.
@@ -395,7 +412,8 @@ plateau, les équipes, le voile, le carnet de la classe et les derniers faits ma
 lecture seule**, sans aucun geste de jeu, sans aucune bourse, sans le motif d'un retrait. Ses deux
 seuls boutons changent l'affichage (« La page du jour » ou « À la prochaine séance », et « Voir le
 plateau ») ; le détail est dans le [guide du MJ](guide-du-mj.md). Le lien s'éteint à la clôture
-du chapitre ou quand le MJ le révoque : l'écran dit alors « Cette projection est fermée. ».
+du chapitre ou quand le MJ le révoque : l'écran dit alors « Cette projection est fermée. ». Un
+lien révoqué ne lit plus rien, ni la partie ni les contenus du jeu.
 
 La musique du monde se joue **sur la projection seule** (jamais sur une tablette) : au premier
 lancement sur un poste, touchez « Activer le son ». Les sons du tour (dés, page trouvée, oiseau)
