@@ -485,7 +485,8 @@ de 12 h, calculé par la base) et `ouvertLe` (`AAAA-MM-JJ`) ; la console affiche
 
 **Relance éteint par un réglage** (29 novembre 2026) : `gameplay.tenir_relance` (booléen, défaut
 `false`). Éteint, le sort reste au catalogue (`gl_spells`, `gl_chapter_spells`) mais il est fermé
-pour toute partie « Tenir » : `POST …/spell-casts/drafts` → 409 `SPELL_ESCALIER`, `GET …/tenir/sorts`
+pour toute partie « Tenir » : `POST …/spell-casts/drafts` → 409 `SPELL_ETEINT` (`SPELL_ESCALIER`
+jusqu'au 01/12/2026), `GET …/tenir/sorts`
 et `game.chapter_spells` ne le portent pas, `GET …/tenir/olu` ne sert pas sa ligne, et aucun jet
 n'est mis en suspens (`arrival.enSuspens` absent, `round.arriveesEnSuspens` vide). Allumé, il suit
 l'escalier (marche 5 au plateau 1) et tout ce qui suit s'applique. `GET|PUT …/admin/spells/:code/tenir`
@@ -684,8 +685,9 @@ tableau, rien ne change.
     l'autre équipe (S14). La portée `any_team` n'est pas changée. Le refus `TEAM_FORBIDDEN`
     porte désormais son `code` dans le corps.
   - `POST …/drafts/:draftId/launch` (partie « Tenir ») rejoue l'ouverture du sort et le peuple
-    avant toute écriture : **409 `SPELL_ESCALIER`** si le sort s'est fermé depuis le pot (Relance
-    éteinte par `gameplay.tenir_relance`, marche de l'escalier), **403 `SPELL_PEUPLE`** si
+    avant toute écriture : **409 `SPELL_ESCALIER`** si le sort s'est fermé depuis le pot (marche
+    de l'escalier ; Relance éteinte par `gameplay.tenir_relance` : **409 `SPELL_ETEINT`** depuis
+    le 01/12/2026), **403 `SPELL_PEUPLE`** si
     l'équipe a changé de peuple (S15). Rien n'est débité, le pot reste en collecte.
   - Lancement d'un sort à limite (« 1 par tour », « 1 par séance »…) ou personnel (Lettre,
     Mentorat) : la transaction verrouille la partie puis recompte la limite par une lecture
@@ -701,6 +703,27 @@ tableau, rien ne change.
     reste ouvert à son roster (S10).
   - Progression refusée au lancement (plafond baissé depuis le pot) : **400 `SPELL_PARAM_DELTA`**
     avec le libellé « Progression : un nombre de cases entier, de 1 à {n}. » (S18).
+- **Relais, limites par trimestre, sort éteint** (audit du 01/12/2026, lot D) :
+  - **Relais** (SL044, effet `rejoindre_case_lanceur`) : il ne fait venir qu'une équipe
+    **strictement derrière** le lanceur (la plus en retard, hors camp). Sans équipe derrière
+    (égalité de case comprise), ou quand le lanceur est **au camp**, `GET …/tenir/sorts` ne le
+    propose pas, `POST …/drafts` et `POST …/drafts/:draftId/launch` répondent **409
+    `SPELL_AUCUNE_CIBLE`** (« Aucune équipe derrière vous : rien n'est dépensé. ») avant tout
+    débit. L'effet rejoue ce choix sous verrou, sur les positions courantes : si l'équipe
+    derrière est passée devant entre-temps, c'est la suivante qui vient, ou le même 409, et la
+    transaction annule le débit (S3).
+  - **Sort éteint par un réglage** (Relance, `gameplay.tenir_relance`) : `POST …/drafts` et
+    `POST …/launch` répondent **409 `SPELL_ETEINT`** (« Ce sort n'est pas en jeu : rien
+    n'a été dépensé. »), escalier ou non ; `SPELL_ESCALIER` reste réservé à un
+    sort d'une marche pas encore montée (S23).
+  - **Limite par trimestre** (Esquive) : un jour hors trimestre (vacances) compte dans le
+    trimestre qui précède — le trimestre k court de son début à la veille du début du suivant,
+    T3 jusqu'à la veille de T1 de l'année suivante. Un lancement du 15/12 et un autre du 26/12
+    sont dans le même trimestre : le second reçoit **409 `SPELL_LIMITE`** (S21). La fenêtre
+    `trimestre_3` (Consécration) ne change pas.
+  - Le recompte verrouillant d'une limite par trimestre ou par année et par élève passe par
+    l'index `(player_id, spell_code, status, cast_at)` (migration 402) : il ne verrouille plus
+    que les pots de l'élève (S20). Aucun changement de réponse.
 
 #### Jets en suspens et fenêtres par équipe (lot 2, hybride et tablette)
 

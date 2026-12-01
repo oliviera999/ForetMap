@@ -147,6 +147,21 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   pendant un envoi met en file un instantané (valeur, `onSave`, fiche) qui part à la fin de
   l'envoi, même si la fiche a changé. Les deux hooks servent aussi ForetMap (éditeur de quiz,
   fresque, tâches, tutoriels…).
+### Correctif — G&L : Relais, limites par trimestre, sort éteint (audit du 01/12/2026, lot D)
+
+- **Relais** : il ne fait venir qu'une équipe strictement derrière le lanceur (une équipe sur la
+  même case ne compte pas), et jamais depuis le camp. Sinon le sort n'est pas proposé, et le pot
+  comme le lancement sont refusés avant tout débit (« Aucune équipe derrière vous : rien n'est
+  dépensé. ») ; si l'équipe derrière passe devant au dernier moment, l'équipe suivante vient, ou
+  la transaction annule le débit (S3). Le banc ne lance plus le Relais sans équipe derrière.
+- **Esquive pendant les vacances** : un jour hors trimestre compte dans le trimestre qui précède
+  (Noël dans le 1er, l'été dans le 3e) ; une seconde Esquive le 26/12 après une le 15/12 est
+  refusée, même lancée dans une autre partie (S21).
+- **Relance éteinte** : son refus dit « Ce sort n'est pas en jeu : rien n'a été dépensé. »
+  (nouveau code `SPELL_ETEINT`), au lieu de promettre une ouverture plus tard (S23).
+- **Migration 402** : index `(player_id, spell_code, status, cast_at)` sur
+  `gl_spell_cast_drafts` ; le recompte verrouillé de la limite par élève (Esquive, Consécration)
+  ne verrouille plus les pots des autres classes (S20).
 
 ### Documentation — G&L : revue avant correction de l'audit du 1er décembre 2026
 

@@ -128,7 +128,7 @@ test('M1 — escalier, séance 1 : le jet s’applique aussitôt, Relance n’é
     .set(auth(c.adminToken))
     .send({ spellCode: 'SL005', teamId: c.teams[0].id });
   assert.equal(brouillon.status, 409, JSON.stringify(brouillon.body));
-  assert.equal(brouillon.body.code, 'SPELL_ESCALIER');
+  assert.equal(brouillon.body.code, 'SPELL_ETEINT');
   // … donc le jet n'attend pas un sort qui serait refusé.
   const r = await jet(c, 0, [1, 1]);
   assert.equal(r.status, 201, JSON.stringify(r.body));
