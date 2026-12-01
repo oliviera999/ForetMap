@@ -630,6 +630,23 @@ test('suivi du prof : tri alphabétique, unités et indices par élève, phrases
   assert.match(lignes[0], /^Élève;Équipe;Retisser : unités réussies/);
 });
 
+test('export CSV du suivi : un nom ou une équipe qui commence par = ou @ est neutralisé (P12)', () => {
+  const { suiviCsv } = require('../lib/glTrameDefis');
+  const defis = Object.fromEntries(core.TRAME_TYPES.map((t) => [t, { reussies: [], indices: 0 }]));
+  const csv = suiviCsv({
+    eleves: [{ nom: '=HYPERLINK("http://x";"y")', equipe: '@SOMME(A1)', defis, pages: 0 }],
+  });
+  const [, ligne] = csv.split('\n');
+  const cellules = ligne.split(';');
+  assert.equal(
+    cellules[0],
+    `"'=HYPERLINK(""http://x""`,
+    'nom préfixé d’une apostrophe, puis guillemets',
+  );
+  assert.ok(ligne.includes(`;'@SOMME(A1);`), ligne);
+  assert.ok(ligne.endsWith(';0'), 'les nombres produits par le code ne sont pas préfixés');
+});
+
 test('réglages : défis fermés, défis ouverts aux deux peuples, mode équipe fermé', async () => {
   const profil = (overrides) =>
     request(app)
@@ -789,6 +806,31 @@ test('fermer les défis en cours de séance arrête aussi un défi déjà ouvert
   assert.doesNotThrow(() => jouable({ status: 'live' }));
   assert.doesNotThrow(() => jouable({ status: 'paused' }));
   assert.throws(() => jouable({ status: 'ended' }), /DEFIS_FERMES/);
+  // Audit du 30/11/2026, C15 : une partie en brouillon n'est pas démarrée, aucun défi ne s'y joue.
+  assert.throws(() => jouable({ status: 'draft' }), /DEFIS_FERMES/);
+});
+
+test('partie en brouillon : défis fermés tant qu’elle n’a pas démarré (liste inactive, création 409)', async () => {
+  const brouillon = await createTenirGame({ stamp: `${Date.now()}b`, plateau: 1, status: 'draft' });
+  const [eleve] = brouillon.players.filter(
+    (p) => Number(p.teamId) === Number(brouillon.teams[0].id),
+  );
+  const base = `/api/gl/games/${brouillon.game.id}/defis`;
+  const liste = await request(app).get(base).set(auth(eleve.token));
+  assert.equal(liste.status, 200, JSON.stringify(liste.body).slice(0, 300));
+  assert.equal(liste.body.actifs, false);
+  assert.deepEqual(liste.body.defis, []);
+  const cree = await request(app)
+    .post(base)
+    .set(auth(eleve.token))
+    .send({ type: 'retisser', unite: 'jungle_afc:5' });
+  assert.equal(cree.status, 409, JSON.stringify(cree.body));
+  assert.equal(cree.body.code, 'DEFIS_FERMES');
+  const reussites = await db.queryOne(
+    'SELECT COUNT(*) AS n FROM gl_trame_defis WHERE game_id = ?',
+    [brouillon.game.id],
+  );
+  assert.equal(Number(reussites.n), 0, 'aucun défi créé');
 });
 
 test('une page décidée mais pas encore écrite au carnet est rattrapée à la lecture, une seule fois, sans ressource', async () => {

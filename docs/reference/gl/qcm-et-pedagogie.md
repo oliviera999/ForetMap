@@ -85,7 +85,9 @@ Six défis sur un même plateau de cartes, **hors du temps de jeu** : pour les �
 tablette, quand aucun tour n'est ouvert), pour une séance de toute la classe (onglet « Défis » de la console), et pour
 l'élève seul, à la maison, dans « Mon sac ». Les Gnomes ont **Retisser** et **Réparer la trame** ; les Licornes,
 **La trame altérée** et **Les fils cachés** ; les deux peuples, **Le bon rôle**, **Le bon pays** et **Les fils de
-l'adaptation**. Les cartes arrivent mélangées, dans le même ordre sur tous les écrans d'une équipe.
+l'adaptation**. Les cartes arrivent mélangées, dans le même ordre sur tous les écrans d'une équipe. Les défis
+s'ouvrent une fois la partie démarrée : rien ne se joue sur une partie en brouillon (la pause, elle, les laisse
+ouverts).
 
 Ils font travailler trois idées du programme : **un réseau trophique** (qui est mangé par qui), **l'effet d'un
 changement** sur un milieu, et **le lien entre un être vivant et son milieu** (son rôle, son pays, ses adaptations).
