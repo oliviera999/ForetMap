@@ -9,6 +9,10 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Sécurité
+
+- Dépendances : `npm audit fix` pour l'avis GHSA-37g9-w4hg-h9qr (`ws` 8.0.0–8.22.2, épuisement mémoire par réponses pong ; `ws` 8.23.1, `socket.io-adapter` 2.5.9), qui bloquait l'étape `npm audit` de la CI.
+
 ### Corrigé — G&L : repères des chapitres, serveur (audit du 2 décembre 2026, lot E)
 
 - **C26** : supprimer un repère sur lequel se trouve une équipe d'une partie non terminée (brouillon
