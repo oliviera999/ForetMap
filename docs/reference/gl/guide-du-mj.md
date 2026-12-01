@@ -117,7 +117,9 @@ case du voile, sablier), le plateau sans aucun bouton, les équipes en fanions, 
 classe, les trois derniers faits ; au-dessus du plateau, l'erreur du jour d'Olu. **Jamais une bourse.** Au voile,
 « La page du jour » ouvre la page de route du Passeur ; tour clos, « À la prochaine séance » montre la page du jour,
 l'indice d'une page qui dort et les défis à préparer (« Voir le plateau » y revient). Pendant une question de case, le
-plateau de la projection se floute ; au tableau, la question de l'équipe active s'y lit, sans la bonne réponse.
+plateau de la projection se floute ; au tableau, la question de l'équipe active s'y lit, sans la bonne réponse. Une
+question refermée sans réponse (« Fermer », sur une tablette, au poste ou sur votre plateau) lève le flou aussitôt : elle
+reste à jouer, rien ne se retire, et le journal note « Question refermée ».
 
 **La musique du monde se joue sur la projection seule.** Au premier lancement sur un poste, touchez « Activer le
 son ». Les sons du tour (dés, bonne réponse, « pas encore », page trouvée, l'oiseau) sonnent en projection, et plus
@@ -177,6 +179,10 @@ poste, touchez ses gestes un à un : « Lancer les dés », « Répondre à la q
 
 ## Après la séance
 
+- **L'aperçu des honneurs** : tant que le chapitre n'est pas clos, le bloc « Tenir à deux — honneurs, missions,
+  exports » (onglet « Jeu en direct ») dit « Si le chapitre se fermait maintenant » : pour chaque honneur et chaque sceau,
+  l'équipe en tête et sa valeur (« Avant-garde : Licornes A (arrivée au tour 3) », « Gardiens du carnet : Gnomes B
+  (7 pages tenues) »). Vous seul le voyez : ni la projection ni les tablettes.
 - **Les exports** : onglet « Jeu en direct », bloc « Tenir à deux — honneurs, missions, exports » : « Export Team
   Spirit (CSV) » (élève × séance, équipe du moment, cartes gardées) pour la compétence Coopérer, et « Export badges
   (CSV) ». La classe de démonstration n'y figure jamais.

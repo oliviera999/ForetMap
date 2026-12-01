@@ -209,10 +209,19 @@ export function useGLMarkerArrival({
     [enabled, gameId, watchTeamId, moveDelayMs, presentAtMarker],
   );
 
+  // Audit du 01/12, J17 : fermer une question présentée sans réponse le dit au serveur, qui
+  // écrit `question_case_fermee` en « Tenir » (la projection lève son flou) et ne fait rien
+  // ailleurs (jeu classique, question non due). Une question répondue n'a rien à dire.
   const closeQuestionPopover = useCallback(() => {
+    const ouverte = questionPopover;
     setQuestionPopover(null);
     excludeCodesRef.current = [];
-  }, []);
+    if (!gameId || !ouverte?.marker?.id || !ouverte.questionCode || ouverte.result) return;
+    apiGL(`/api/gl/games/${gameId}/tenir/question-case/fermer`, 'POST', {
+      markerId: Number(ouverte.marker.id),
+      ...(ouverte.teamId != null ? { teamId: Number(ouverte.teamId) } : {}),
+    }).catch(() => {});
+  }, [gameId, questionPopover]);
 
   const closeEffectPopover = useCallback(() => {
     setEffectPopover(null);

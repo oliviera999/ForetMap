@@ -863,6 +863,23 @@ describe('GLProjectionView', () => {
           ],
         }),
       ).toEqual([]);
+      // Audit du 01/12, J17 — refermée sans réponse (« Fermer ») : plus posée, le flou se lève…
+      const fermee = {
+        id: 25,
+        teamId: 7,
+        eventType: 'question_case_fermee',
+        payload: { markerId: 2, roundNumber: 2 },
+      };
+      expect(questionsPoseesEnProjection({ round, events: [debut, presentee(), fermee] })).toEqual(
+        [],
+      );
+      // … et représentée ensuite, elle est de nouveau posée.
+      expect(
+        questionsPoseesEnProjection({
+          round,
+          events: [debut, presentee(), fermee, presentee({ id: 26 })],
+        }),
+      ).toHaveLength(1);
       // Présentée il y a plus de quinze minutes : la présentation ne vaut plus.
       expect(
         questionsPoseesEnProjection({

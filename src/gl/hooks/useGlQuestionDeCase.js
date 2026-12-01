@@ -121,6 +121,24 @@ export function useGlQuestionDeCase({ gameId, onChanged = null, teamId = null })
     [gameId, pourEquipe, onChanged],
   );
 
+  /**
+   * « Fermer » sans répondre (audit du 01/12, J17) : la question reste due (rien ne se retire,
+   * elle reste à jouer). La route écrit `question_case_fermee`, que la projection lit comme la
+   * fin de la présentation (son flou se lève) ; pour un appareil, elle rend aussi la main (M13),
+   * qui expirerait seule sinon. Au poste du prof, elle porte l'équipe. Sans question ouverte,
+   * rien n'est envoyé ; un échec ne bloque rien (la main échoit seule, le flou au plus tard
+   * quinze minutes après).
+   */
+  const fermer = useCallback(() => {
+    const markerId = question?.markerId ?? null;
+    setQuestion(null);
+    if (!gameId || markerId == null) return;
+    apiGL(`/api/gl/games/${gameId}/tenir/question-case/fermer`, 'POST', {
+      markerId,
+      ...(pourEquipe != null ? { teamId: pourEquipe } : {}),
+    }).catch(() => {});
+  }, [gameId, question, pourEquipe]);
+
   return {
     question,
     feedback,
@@ -132,13 +150,6 @@ export function useGlQuestionDeCase({ gameId, onChanged = null, teamId = null })
     // Le tour ou la phase a changé : la question n'a plus cours (le serveur a fermé « répondre »
     // et repris la main). On l'oublie ici, sans rien lui demander.
     oublier: () => setQuestion(null),
-    // Fermer sans répondre rend la main à l'équipe (M13) ; elle expirerait seule sinon. Le prof
-    // au poste n'en prend aucune : rien à rendre.
-    fermer: () => {
-      setQuestion(null);
-      if (gameId && pourEquipe == null) {
-        apiGL(`/api/gl/games/${gameId}/tenir/main/rendre`, 'POST', {}).catch(() => {});
-      }
-    },
+    fermer,
   };
 }

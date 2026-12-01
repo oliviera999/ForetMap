@@ -138,7 +138,9 @@ ensuite, à chaque tour, son jet fait avancer l'équipe la plus en retard. Le pr
 
 - **Honneurs**, à la clôture, un par équipe au plus : **Avant-garde** (première au camp), **Gardiens du carnet** (le
   plus de pages tenues), **Compagnons** (le plus d'aide), **Esprit d'équipe** (le plus de cartes Team Spirit gardées).
-  Sceaux de peuple : **Révélatrices** (Licornes) et **Mains** (Gnomes).
+  Sceaux de peuple : **Révélatrices** (Licornes) et **Mains** (Gnomes). Avant la clôture, le prof en voit un aperçu dans sa console (« Si le
+  chapitre se fermait maintenant ») : l'équipe en tête et sa valeur pour chacun (« arrivée au tour 3 », « 7 pages
+  tenues », « 6 cartes gardées »…). Ni la projection ni les tablettes ne le montrent.
 - **Titres** : un par honneur et par biome, affiché sous la mascotte au chapitre suivant ; il suit les élèves dans
   « Mes traversées » quand les équipes changent. Une mission secrète réussie (saisie du prof) donne un sceau et un
   titre.
