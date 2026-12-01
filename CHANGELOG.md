@@ -9,6 +9,13 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Sécurité — dépendances : `cross-spawn` 7.1.2 et `engine.io` 6.6.13
+
+- `npm audit fix` (sans `--force`) : deux avis publiés récemment (cross-spawn critique,
+  engine.io élevé) faisaient échouer l'étape `npm audit --audit-level=high` du job `quality` sur
+  toute PR. Seul `package-lock.json` change ; les deux avis modérés restants (`uuid` via
+  `exceljs`) demandent une montée majeure et restent sous le seuil.
+
 ### Documentation — G&L : seconde passe d'audit des bugs (30/11/2026)
 
 - `docs/AUDIT_BUGS_GL_2026-11-30.md` : six relectures en lecture seule du code G&L modifié depuis
