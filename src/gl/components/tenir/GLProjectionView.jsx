@@ -121,7 +121,9 @@ export const QUESTION_POSEE_MAX_MS = 15 * 60 * 1000;
  * Une question est posée quand elle est encore due (`round.questionsEnAttente`), qu'elle a été
  * présentée ce tour-ci (`marker_question_presented`) et qu'aucune réponse ne l'a suivie
  * (`qcm_answer` : un « pas encore » la laisse due, mais elle n'est plus à l'écran tant qu'on ne la
- * représente pas ; `question_case_passee` : elle n'attend plus). Seulement pendant le jeu.
+ * représente pas ; `question_case_passee` : elle n'attend plus ; `question_case_fermee` : refermée
+ * sans réponse, elle reste due mais n'est plus à l'écran — audit du 01/12, J17). Seulement
+ * pendant le jeu.
  *
  * `texte` et `choix` viennent de l'évènement de présentation, dans l'ordre montré à l'équipe ;
  * la bonne réponse n'y figure jamais.
@@ -156,7 +158,11 @@ export function questionsPoseesEnProjection({
       if (Number(e.teamId) !== Number(q.teamId)) continue;
       if (Number(e.payload?.markerId) !== Number(q.markerId)) continue;
       if (e.eventType === 'marker_question_presented') presentee = e;
-      else if (e.eventType === 'qcm_answer' || e.eventType === 'question_case_passee') {
+      else if (
+        e.eventType === 'qcm_answer' ||
+        e.eventType === 'question_case_passee' ||
+        e.eventType === 'question_case_fermee'
+      ) {
         presentee = null;
       }
     }

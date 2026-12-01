@@ -9,6 +9,20 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Correctif — G&L : question refermée, aperçu des honneurs (audit du 1er décembre 2026, lot M)
+
+- **Question refermée (J17)** : « Fermer » une question de case sans y répondre (tablette, compte
+  d'un élève, poste du prof, fenêtre de la case du plateau du prof) appelle la nouvelle route
+  `POST /api/gl/games/:id/tenir/question-case/fermer`. Elle écrit `question_case_fermee` quand la
+  question est due et présentée en dernier ; la projection lève alors son flou au lieu d'attendre
+  quinze minutes. La question reste due (rien ne se retire, la main ne passe toujours pas) ; un
+  appareil rend sa main. Journal : « Question refermée ». Module `lib/glQuestionCaseFermee.js`.
+- **Aperçu des honneurs (M9)** : le bloc des honneurs de la console du prof affiche, tant
+  qu'aucun honneur n'est attribué, « Si le chapitre se fermait maintenant » : chaque honneur et
+  sceau, l'équipe en tête et sa valeur (« Avant-garde : Licornes A (arrivée au tour 3) »). Le prof
+  seul le voit ; `GET …/tenir/honneurs` ajoute `honneurLibelle`, `teamName`, `valeurLibelle` (et
+  `tour` pour l'Avant-garde) à l'aperçu.
+
 ### Documentation — G&L : revue avant correction de l'audit du 1er décembre 2026
 
 - **`docs/AUDIT_BUGS_GL_2026-12-01.md`, § 13** : revue sur `main` (v1.270.5) des 33 constats de
