@@ -54,6 +54,18 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   ou « traité en partie (#804) » avec le renvoi au constat du 01/12 ; index `docs/audits/README.md`
   mis à jour.
 
+### Corrigé — Forum : messages et sujets rognés sur grand écran
+
+- Sur ordinateur (≥ 1024 px), dès qu'un fil ou la liste des sujets dépassait la hauteur
+  disponible, chaque message était réduit à son en-tête (auteur, date) et le texte disparaissait ;
+  les titres des sujets étaient coupés à la première ligne, sans défilement possible. Les listes
+  sont des grilles plafonnées par `max-height` et leurs cartes portent `overflow: hidden` : les
+  rangées se comprimaient au lieu de faire défiler la liste. `grid-auto-rows: max-content` sur
+  `.forum-thread-list` et `.forum-post-list` (`src/shared/styles/forum.css`, partagée avec le
+  forum G&L) et sur `.context-comments-list` (commentaires contextuels, même motif). Téléphone et
+  tablette n'étaient pas touchés pour le forum (pas de plafond sous 1024 px).
+- Test de contrat `tests/forum-list-scroll-contract.test.js`.
+
 ### Corrigé — G&L : import de joueurs et connexion staff (audit du 30/11, lot 16)
 
 - **A12** — l'import de joueurs (`lib/gl/importPlayers.js`) ne retient plus « la dernière classe
