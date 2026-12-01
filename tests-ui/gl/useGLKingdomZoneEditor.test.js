@@ -127,3 +127,130 @@ describe('useGLKingdomZoneEditor — changer de zone pendant l’attente de l’
     expect(onUpdateZone).not.toHaveBeenCalledWith(2, expect.anything());
   });
 });
+
+describe('useGLKingdomZoneEditor — quitter une zone pendant l’attente ou l’envoi (lot H, E27)', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  /** `onUpdateZone` dont chaque appel reste en vol jusqu'à `release()`. */
+  function makeDeferredUpdate() {
+    const pending = [];
+    const onUpdateZone = vi.fn(
+      () =>
+        new Promise((resolve) => {
+          pending.push(resolve);
+        }),
+    );
+    const release = async () => {
+      pending.shift()?.();
+      await Promise.resolve();
+      await Promise.resolve();
+    };
+    return { onUpdateZone, release };
+  }
+
+  test.each([
+    ['toggleDrawMode', (r) => r.current.toggleDrawMode()],
+    ['cancelDrawMode', (r) => r.current.cancelDrawMode()],
+  ])('(a) %s dans les 800 ms envoie les frappes de la zone quittée', async (_name, gesture) => {
+    vi.useFakeTimers();
+    const onUpdateZone = vi.fn(async () => {});
+    const { result } = renderHook(() =>
+      useGLKingdomZoneEditor({ zones: [makeZone({ id: 1, label: 'A' })], onUpdateZone }),
+    );
+    act(() => {
+      result.current.selectZone(1);
+    });
+    act(() => {
+      result.current.setDraftLabel('A modifiée');
+    });
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+    await act(async () => {
+      gesture(result);
+    });
+    await act(async () => {
+      vi.advanceTimersByTime(2000);
+    });
+
+    expect(onUpdateZone).toHaveBeenCalledTimes(1);
+    expect(onUpdateZone).toHaveBeenCalledWith(1, expect.objectContaining({ label: 'A modifiée' }));
+  });
+
+  test('(b) frappe dans la zone cible pendant le PUT de la zone quittée : elle part', async () => {
+    vi.useFakeTimers();
+    const { onUpdateZone, release } = makeDeferredUpdate();
+    const zones = [makeZone({ id: 1, label: 'A' }), makeZone({ id: 2, label: 'B' })];
+    const { result } = renderHook(() => useGLKingdomZoneEditor({ zones, onUpdateZone }));
+
+    act(() => {
+      result.current.selectZone(1);
+    });
+    act(() => {
+      result.current.setDraftLabel('A modifiée');
+    });
+    await act(async () => {
+      result.current.selectZone(2);
+    });
+    expect(onUpdateZone).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      result.current.setDraftLabel('B modifiée');
+    });
+    await act(async () => {
+      await release();
+    });
+    await act(async () => {
+      vi.advanceTimersByTime(2000);
+    });
+
+    expect(onUpdateZone).toHaveBeenCalledTimes(2);
+    expect(onUpdateZone).toHaveBeenLastCalledWith(
+      2,
+      expect.objectContaining({ label: 'B modifiée' }),
+    );
+    await act(async () => {
+      await release();
+    });
+  });
+
+  test('(b′) même zone, frappe pendant le PUT : elle part au tour suivant', async () => {
+    vi.useFakeTimers();
+    const { onUpdateZone, release } = makeDeferredUpdate();
+    const { result } = renderHook(() =>
+      useGLKingdomZoneEditor({ zones: [makeZone({ id: 1, label: 'A' })], onUpdateZone }),
+    );
+
+    act(() => {
+      result.current.selectZone(1);
+    });
+    act(() => {
+      result.current.setDraftLabel('A modifiée');
+    });
+    await act(async () => {
+      vi.advanceTimersByTime(900);
+    });
+    expect(onUpdateZone).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      result.current.setDraftLabel('A modifiée encore');
+    });
+    await act(async () => {
+      await release();
+    });
+    await act(async () => {
+      vi.advanceTimersByTime(2000);
+    });
+
+    expect(onUpdateZone).toHaveBeenCalledTimes(2);
+    expect(onUpdateZone).toHaveBeenLastCalledWith(
+      1,
+      expect.objectContaining({ label: 'A modifiée encore' }),
+    );
+    await act(async () => {
+      await release();
+    });
+  });
+});

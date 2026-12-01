@@ -9,6 +9,26 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Correctif — éditeurs à enregistrement automatique : quitter une fiche ne perd ni n'écrase plus rien
+
+- **Fiche quittée pendant un enregistrement** (audit G&L du 01/12, E23) : fermer la fiche, changer
+  de catégorie ou de biome, ou ouvrir une autre fiche pendant l'envoi ne rouvre plus l'ancienne
+  fiche vide (la frappe suivante l'écrasait) et n'écrit plus le contenu de la nouvelle fiche sur
+  l'ancienne. Côté sorts, le filtre de catégorie choisi est gardé. `useAdminCrud` retient un
+  numéro de fiche ; une réponse arrivée après le changement de fiche n'est plus appliquée
+  (`persist` rend alors `stale: true`).
+- **Saisie des 800 dernières millisecondes** (E25, E27 a) : fermer la fiche, en ouvrir une autre,
+  préparer une nouvelle fiche, « Dessiner une zone » ou « Annuler dessin » envoient d'abord la
+  saisie en attente pour la fiche quittée, sans l'attendre. La suppression d'un sort la jette.
+- **Liste après un enregistrement** (E26) : un envoi en vol recharge la liste du filtre courant,
+  plus celle de l'ancien.
+- **Frappe pendant un envoi** (E27 b, b′) : `useDebouncedAutoSave` ne prend plus pour ligne de base
+  que ce qui est parti ; une frappe faite pendant l'envoi reste à enregistrer, et la réponse d'un
+  envoi parti d'une autre fiche ne touche plus la ligne de base de la fiche suivante. Un `flush`
+  pendant un envoi met en file un instantané (valeur, `onSave`, fiche) qui part à la fin de
+  l'envoi, même si la fiche a changé. Les deux hooks servent aussi ForetMap (éditeur de quiz,
+  fresque, tâches, tutoriels…).
+
 ### Documentation — G&L : revue avant correction de l'audit du 1er décembre 2026
 
 - **`docs/AUDIT_BUGS_GL_2026-12-01.md`, § 13** : revue sur `main` (v1.270.5) des 33 constats de

@@ -146,7 +146,9 @@ export function GLSpellsEditorPanel() {
           ? `Sort supprimé (retiré de ${unlinked} chapitre${unlinked > 1 ? 's' : ''}).`
           : 'Sort supprimé.',
       );
-      closeItem({ category_slug: categorySlug });
+      // Sort supprimé : la saisie en attente est jetée, elle visait une fiche qui n'existe plus
+      // (audit G&L du 01/12, lot H).
+      closeItem({ category_slug: categorySlug }, { discard: true });
       setSelectedTenir(false);
       await loadList();
     }, 'Suppression impossible');
