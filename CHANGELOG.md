@@ -57,6 +57,19 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   remplacements de la 405 avant de générer : la 404, déjà appliquée en prod, ne change pas.
 - Tests : `tests/gl-migration-zones-reecritures.test.js` rejoue la 404 puis la 405 (état final =
   fixture, second passage sans effet, gardes de la 405 sur un retour, un énoncé et la photo).
+### Corrigé — G&L : écrans d'administration de contenus (audit du 2 décembre 2026, lot G)
+
+- **E34 et N3, zones de chasse** : « Revenir au contour du fichier » et « Effacer » demandent une
+  confirmation en « danger » avant d'appeler le serveur (« Le contour tracé à la main sera remplacé
+  par celui du catalogue. ») ; un refus ne fait aucun appel, la réussite s'affiche.
+- **E36, photo de QCM** : l'adresse reste dans un brouillon pendant la frappe et ne s'enregistre qu'à
+  la sortie du champ (ou sur Entrée), si elle est valide (vide, `https://` ou `/uploads/` ; nouvelle
+  aide `adressePhotoValide`). Une adresse vidée puis remise ne part plus seule et ne fait plus vider
+  six métadonnées par le serveur ; une adresse invalide n'est pas enregistrée et un message le dit.
+- **E37, grimoire** : l'éditeur d'un sort « Tenir à deux » signale ses réglages non enregistrés
+  (`onDirtyChange`) ; le panneau des sortilèges demande confirmation avant d'ouvrir un autre sort,
+  un nouveau sort ou une autre catégorie. Docs de référence `carte-du-royaume.md`,
+  `qcm-et-pedagogie.md` et `economie-marche-sorts.md` mises à jour.
 
 ### Documentation — G&L : revue avant correction de l'audit du 2 décembre 2026
 

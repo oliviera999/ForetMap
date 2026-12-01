@@ -113,7 +113,10 @@ projection seule** (« Activer le son » au premier lancement) et pâlit un inst
   catalogue (tracé, centre, case la plus proche) ; l'indice, la question, l'ordre et l'activation de la zone ne
   bougent pas. Les synchronisations suivantes suivent de nouveau le catalogue pour ce contour. Si le catalogue n'a
   pas de contour pour cette zone, si son contour y est invalide, si la zone n'y figure pas ou s'y trouve sur un autre
-  plateau, le retour est refusé avec un message qui dit pourquoi, et rien ne change. Chaque tracé, chaque effacement et chaque retour au fichier est
+  plateau, le retour est refusé avec un message qui dit pourquoi, et rien ne change. **« Effacer » et « Revenir au
+  contour du fichier » demandent une confirmation** (« Le contour tracé à la main sera remplacé par celui du
+  catalogue. ») ; un refus ne change rien, et la réussite s'affiche sous le titre (« Contour de … effacé. »,
+  « Contour du fichier rétabli pour … »). Chaque tracé, chaque effacement et chaque retour au fichier est
   noté au journal d'audit.
 - **L'import en masse** : chapitres, cases et zones s'importent depuis un tableur.
 

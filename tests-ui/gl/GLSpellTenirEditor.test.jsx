@@ -276,3 +276,26 @@ describe('GLSpellsEditorPanel — nouveau sort du grimoire', () => {
     expect(await screen.findByText(/SL051 créé/)).toBeInTheDocument();
   });
 });
+
+describe('GLSpellTenirEditor — réglages non enregistrés signalés au panneau (E37)', () => {
+  test('onDirtyChange : faux au chargement, vrai à la saisie, faux après l’enregistrement', async () => {
+    vi.mocked(apiGL).mockReset();
+    vi.mocked(apiGL).mockImplementation((url, method, body) => {
+      if (method === 'PUT') {
+        return Promise.resolve({ ok: true, spell: { ...FARCE, ...body }, dansFichier: true });
+      }
+      return Promise.resolve({ spell: FARCE, dansFichier: true });
+    });
+    const onDirtyChange = vi.fn();
+    render(<GLSpellTenirEditor code="SL036" onDirtyChange={onDirtyChange} />);
+    const cout = await screen.findByLabelText('Coût en gemmes');
+    await waitFor(() => expect(cout).toHaveValue(1));
+    expect(onDirtyChange).toHaveBeenLastCalledWith(false);
+
+    fireEvent.change(cout, { target: { value: '3' } });
+    expect(onDirtyChange).toHaveBeenLastCalledWith(true);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    await waitFor(() => expect(onDirtyChange).toHaveBeenLastCalledWith(false));
+  });
+});

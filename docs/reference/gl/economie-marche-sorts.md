@@ -140,6 +140,11 @@ version du fichier » efface vos réglages. Pour qu'un réglage survive à une r
 sort à partir d'un effet que le jeu sait déjà appliquer (« Créer le sort ») ; il n'est lançable qu'une fois rattaché
 à un chapitre.
 
+Ce formulaire s'enregistre **au bouton « Enregistrer »**, pas tout seul comme le reste de l'écran. Avec des réglages
+non enregistrés, ouvrir un autre sort, cliquer « Nouveau sort » ou « Nouveau sort du grimoire », ou changer de
+catégorie demande d'abord une confirmation ; « Annuler » garde le formulaire tel quel. Fermer l'onglet ou quitter
+l'écran « Sortilèges » n'est pas surveillé : enregistrez avant.
+
 ## ⚠️ Points d'attention
 
 - **Plateforme du lycée** : le Marché y est fermé pendant le tour (il se tient à la veillée) et le chapardeur y est
