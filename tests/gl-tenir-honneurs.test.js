@@ -193,6 +193,83 @@ test('aperçu du prof : nom de l’honneur, équipe et valeur ; ni projection ni
   assert.equal(vueTablette.body.apercu, undefined, 'une tablette ne reçoit pas l’aperçu');
 });
 
+/**
+ * Audit du 02/12/2026, J27 — tour de l'Avant-garde. Un évènement `arrivee_camp` récent porte son
+ * `roundNumber`, lu d'abord. Un ancien évènement sans ce champ : le `roundNumber` du dernier
+ * `vent_caravane` de la même équipe entre le dernier `tour_ouvert` et l'arrivée (le vent souffle
+ * avant le `tour_ouvert` de son tour) ; sinon l'heuristique (dernier `tour_ouvert` avant
+ * l'arrivée, test précédent). Une partie par test.
+ */
+let stampJ27 = Date.now() + 1000;
+async function partieAvecPremiere() {
+  const c = await createTenirGame({ stamp: (stampJ27 += 1) });
+  await request(app).get(`/api/gl/games/${c.game.id}/tenir`).set(auth(c.adminToken)).expect(200);
+  await execute('UPDATE gl_game_tenir_state SET premiere_arrivee_team_id = ? WHERE game_id = ?', [
+    Number(c.teams[0].id),
+    c.game.id,
+  ]);
+  return c;
+}
+
+async function avantGardeDe(c) {
+  const res = await request(app)
+    .get(`/api/gl/games/${c.game.id}/tenir/honneurs`)
+    .set(auth(c.adminToken));
+  assert.equal(res.status, 200, JSON.stringify(res.body));
+  return res.body.apercu.honneurs.find((h) => h.honneur === 'eclaireurs');
+}
+
+test('Avant-garde : le `roundNumber` de l’arrivée prime sur le dernier tour ouvert', async () => {
+  const c = await partieAvecPremiere();
+  const gA = Number(c.teams[0].id);
+  await execute(
+    `INSERT INTO gl_game_events (game_id, team_id, actor_type, event_type, payload_json, created_at) VALUES
+      (?, NULL, 'system', 'tour_ouvert', ?, NOW()),
+      (?, ?, 'system', 'arrivee_camp', ?, NOW())`,
+    [
+      c.game.id,
+      JSON.stringify({ roundNumber: 1 }),
+      c.game.id,
+      gA,
+      JSON.stringify({ premiere: true, markerId: 1, roundNumber: 2 }),
+    ],
+  );
+  const ag = await avantGardeDe(c);
+  assert.equal(ag.tour, 2);
+  assert.equal(ag.valeurLibelle, 'arrivée au tour 2');
+});
+
+test('Avant-garde : ancien évènement sans `roundNumber`, posé par le vent → tour du vent', async () => {
+  const c = await partieAvecPremiere();
+  const [gA, gB] = c.teams.map((t) => Number(t.id));
+  await execute(
+    `INSERT INTO gl_game_events (game_id, team_id, actor_type, event_type, payload_json, created_at) VALUES
+      (?, NULL, 'system', 'tour_ouvert', ?, NOW()),
+      (?, ?, 'system', 'vent_caravane', ?, NOW()),
+      (?, ?, 'system', 'vent_caravane', ?, NOW()),
+      (?, ?, 'system', 'arrivee_camp', ?, NOW()),
+      (?, NULL, 'system', 'tour_ouvert', ?, NOW())`,
+    [
+      c.game.id,
+      JSON.stringify({ roundNumber: 4 }),
+      c.game.id,
+      gB,
+      JSON.stringify({ roundNumber: 9, cases: 3, markerId: 1 }),
+      c.game.id,
+      gA,
+      JSON.stringify({ roundNumber: 5, cases: 3, markerId: 1 }),
+      c.game.id,
+      gA,
+      JSON.stringify({ premiere: true, markerId: 1 }),
+      c.game.id,
+      JSON.stringify({ roundNumber: 5 }),
+    ],
+  );
+  const ag = await avantGardeDe(c);
+  assert.equal(ag.tour, 5, 'tour du vent de la même équipe, pas le dernier tour ouvert (4)');
+  assert.equal(ag.valeurLibelle, 'arrivée au tour 5');
+});
+
 test('attribuerHonneursTx : titres par biome, propagés aux membres, idempotent ; clôture de partie', async () => {
   const settings = await getGameplaySettings();
   const result = await withTransaction((tx) =>

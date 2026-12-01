@@ -766,12 +766,20 @@ Au tableau, rien ne change. En `hybride` et sur `tablette`, les équipes jouent 
   - Réglage `gameplay.tenir_questions_de_case` coupé : la case question est une case ordinaire.
     L'arrivée n'écrit aucune trace (`arrival.question: false`, `round.questionsEnAttente` vide),
     `present-question` répond 409 `QUESTION_NON_DUE` à tous, prof compris, et
-    `…/tenir/tour/equipe-suivante` ne répond plus `QUESTION_DUE`.
+    `…/tenir/tour/equipe-suivante` ne répond plus `QUESTION_DUE`. Une trace écrite avant la
+    coupure n'est plus servie non plus : `round.questionsEnAttente` reste vide dans
+    `GET /games/:id` et `GET …/tenir/tour` (audit du 02/12, M23).
   - `POST …/tenir/tour/ouvrir` : le vent de la caravane qui pose l'équipe au camp compte comme
     une arrivée — « un seul dé » effacé, première arrivée notée (Avant-garde), évènement
     `arrivee_camp`. `tour_ouvert` porte alors `ventAuCamp: true` ; `round.ventTeamId` reste nul
     (la ligne « Porté par le vent : la case ne joue pas. » ne s'affiche pas) ; la réponse et
     l'évènement `vent_caravane` nomment toujours l'équipe.
+  - Évènement `arrivee_camp` : payload `{ premiere, markerId, roundNumber }` — `roundNumber` est
+    le tour de l'arrivée (celui que le vent ouvre, ou le tour courant pour un jet ou un sort ;
+    audit du 02/12, J27). L'aperçu des honneurs du prof (`GET …/tenir/honneurs`, `apercu`) lit
+    ce champ pour l'Avant-garde (`tour`, « arrivée au tour N ») ; pour un ancien évènement sans
+    lui, le tour du dernier `vent_caravane` de la même équipe depuis le dernier `tour_ouvert`,
+    sinon celui du dernier `tour_ouvert` avant l'arrivée.
   - `POST …/tenir/tour/ouvrir` du tour N + 1 : seuls les sorts « à honorer » lancés jusqu'à la
     clôture du tour N sont rendus (`spell_rembourse`, `motif: 'seance_suivante'`). Un sort lancé
     en veillée garde sa ligne et sa demande « Sort à honorer » pendant toute la séance N + 1 ; il

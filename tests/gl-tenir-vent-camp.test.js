@@ -8,6 +8,8 @@
  * l'aperçu des honneurs du prof) et l'évènement `arrivee_camp` est écrit. La ligne « Porté par le
  * vent : la case ne joue pas. » ne s'affiche pas : le tour ne note pas l'équipe comme posée par
  * le vent sans jouer la case (`round.ventTeamId` nul), même si le vent a bien soufflé.
+ * Audit du 2 décembre, J27 : l'évènement porte le tour de l'arrivée (`roundNumber`), et l'aperçu
+ * dit « arrivée au tour 2 ».
  *
  * Repères (rang) : 0 Départ · … · 8 Étape 2 · 9 Question 3 · 10 Souffle 2 · 11 Camp.
  * Fixtures anonymes.
@@ -78,6 +80,9 @@ test('vent jusqu’au camp : un seul dé effacé, première arrivée, `arrivee_c
   );
   assert.equal(arrivees.length, 1);
   assert.equal(JSON.parse(arrivees[0].payload_json).premiere, true);
+  // Audit du 02/12, J27 : l'arrivée porte le tour qu'elle ouvre (le vent souffle avant
+  // l'évènement `tour_ouvert` du tour 2).
+  assert.equal(JSON.parse(arrivees[0].payload_json).roundNumber, 2, 'tour de l’arrivée');
   const vent = await queryAll(
     "SELECT id FROM gl_game_events WHERE game_id = ? AND team_id = ? AND event_type = 'vent_caravane'",
     [c.game.id, c.teams[0].id],
@@ -95,4 +100,7 @@ test('vent jusqu’au camp : un seul dé effacé, première arrivée, `arrivee_c
   const avantGarde = honneurs.body.apercu.honneurs.find((h) => h.honneur === 'eclaireurs');
   assert.ok(avantGarde, JSON.stringify(honneurs.body.apercu));
   assert.equal(Number(avantGarde.teamId), Number(c.teams[0].id));
+  // J27 : « arrivée au tour 2 », pas « au tour 1 » (le dernier `tour_ouvert` écrit avant).
+  assert.equal(avantGarde.tour, 2);
+  assert.equal(avantGarde.valeurLibelle, 'arrivée au tour 2');
 });

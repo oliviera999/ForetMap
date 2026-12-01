@@ -9,6 +9,24 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : moteur, question coupée, camp, chapardeur (audit du 2 décembre 2026, lot B)
+
+- **M23** : réglage « questions de case » coupé, une trace écrite avant la coupure n'est plus
+  servie dans `round.questionsEnAttente` (`GET /games/:id`, `GET …/tenir/tour`) : la tablette ne
+  garde plus « Répondre » sans issue (`loadRoundView`).
+- **J27** : l'évènement `arrivee_camp` porte le tour de l'arrivée (`roundNumber`) ;
+  `arriveeAuCampTx` le reçoit de ses appelants (vent : le tour qu'il ouvre). L'aperçu des honneurs
+  dit « arrivée au tour 2 » et non plus « au tour 1 » pour une équipe posée au camp par le vent ;
+  un ancien évènement retombe sur le tour du vent, puis sur l'heuristique d'avant.
+- **M24** : la conversion cœurs → gemmes de la migration 373 (cause `migration`) n'est plus
+  comptée en « gemmes gagnées ».
+- **Chapardeur et nid** (décision du 01/12) : les absents du tour ne sont plus visités ni servis
+  (le Retrait reste compté) ; la rendue passe la réserve de la caravane (gemme au plafond) ; sans
+  bénéficiaire, la gemme va à la réserve. Réserve coupée et personne de présent qui puisse la
+  recevoir : le nid reste en place jusqu'à la prochaine page (choix du prof, § 13.4 point 4).
+- **Doc** : `docs/API.md`, `docs/GL_TENIR_A_DEUX_REGLES.md` § 13, `economie-marche-sorts.md` ;
+  `guide-du-mj.md` explique le plateau du prof face à Relance (aucun code).
+
 ### Documentation — G&L : revue avant correction de l'audit du 2 décembre 2026
 
 - **`docs/AUDIT_BUGS_GL_2026-12-02.md`, § 13** : revue des 32 constats et des trois points du § 12
