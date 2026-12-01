@@ -489,7 +489,7 @@ nulle, `lib/auth/tokenEpoch.js:68`). Le rôle vient de la base.
 
 ## 9. Tests instables ou en échec
 
-- **T5 — Reste de #826 instruit : `tests/gl-tour-phases.test.js` dépend de l'ordre des fichiers**
+- **T5 — Reste de #826 instruit : `tests/gl-tour-phases.test.js` dépend de l'ordre des fichiers** — _traité (#840) ; `tests/gl-voile.test.js` laisse encore deux rangs de zone, T11 de l'[audit du 03/12](AUDIT_BUGS_GL_2026-12-03.md)_
   (rejoué).
   - `:125` attend un total de 4 + 4 = 8. Sur une base neuve, `gameplay.tenir_voile_bonus_par_plateau`
     vaut `{"1":3,…}` : la migration 330 pose `{1:4}`, puis `migrations/338_gl_tenir_equilibrage.sql:18-21`
@@ -507,7 +507,7 @@ nulle, `lib/auth/tokenEpoch.js:68`). Le rôle vient de la base.
     `tests/gl-voile.test.js:49`), ou vérifier `total === 4 + souffle.bonus`. Accessoirement : aligner
     le fichier d'exemple sur E1, faire restaurer `gl-settings-cache` et `gl-voile.test.js:66-70`.
 - **T6 — Reste de #826 instruit : `e2e/gl-tenir-trame-ordre-main.spec.js:146` est obsolète depuis
-  A17** (rejoué, base neuve).
+  A17** — _traité (#840) ; instabilité restante (tablette qui ne se relit pas à son entrée dans la salle), T10 et J32 de l'[audit du 03/12](AUDIT_BUGS_GL_2026-12-03.md)_ (rejoué, base neuve).
   - La spec (`:185-199`, commit `31e9f2f` du 29/11) fait rejoindre deux tablettes de la même équipe
     et accepte chacune par `POST /tenir/sessions/accepter-tout`. Depuis la correction d'A17 (#804,
     `a489995`, `lib/glGuestToken.js:135-175`), « Tout accepter » n'accepte que la première demande
@@ -518,7 +518,7 @@ nulle, `lib/auth/tokenEpoch.js:68`). Le rôle vient de la base.
   - Correction : accepter la seconde demande une à une (route de décision de la demande, par le prof
     ou par la première tablette), comme le prévoit A17.
 - **T7 — Reste de #826 instruit : `e2e/gl-demo-modes.spec.js:57` échoue sur une base où `npm test`
-  a tourné, à cause d'une classe « de démonstration » laissée par un test backend** (rejoué).
+  a tourné, à cause d'une classe « de démonstration » laissée par un test backend** — _traité (#840)_ (rejoué).
   - Sur `foretmap_test_r7` (schéma neuf), le test « console MJ : préparer la partie de
     démonstration » passe (2,6 s). Sur `foretmap_test`, juste après `npm test`, il échoue : la
     bannière montre la partie de démonstration rattachée à « 6e Demo 1796140117600 », pas à

@@ -67,11 +67,72 @@ Les numéros de ligne sont ceux de `8cd33da`.
 
 ### État des suites sur `main` (v1.271.6)
 
-{{ETAT_SUITES}}
+| Vérification                                                 | Résultat                                                                                                                                                                                                                    |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run lint`                                               | 0 erreur, 304 avertissements (comme au 02/12)                                                                                                                                                                               |
+| `npm run format:check`                                       | OK                                                                                                                                                                                                                          |
+| `npm run test:ui`                                            | 930 fichiers, 7 561 tests passés, 0 échec                                                                                                                                                                                   |
+| `npm test` (backend)                                         | 7 649 tests : 7 647 passés, 0 échec, 2 ignorés ; 24 min 23 s en local, sous la charge des six relectures                                                                                                                    |
+| `npm run test:content`                                       | 275 tests : 266 passés, 0 échec, 9 ignorés                                                                                                                                                                                  |
+| Banc `hybride-reference`, 5 passages, graine 14              | 5/5 ok ; attendus 10/12 (manqués : `equipesSousVoile`, `carnetComplet`) : identique à la référence                                                                                                                          |
+| `npm run build`                                              | OK, aucun miroir CJS modifié                                                                                                                                                                                                |
+| e2e `e2e/gl-*.spec.js` (chromium, base neuve, `--trace off`) | 82 passés, 2 ignorés, 0 instable (`gl-users-admin:93` et `:149` en 2,3 s chacun)                                                                                                                                            |
+| Rejeux ciblés (§ 9)                                          | `gl-users-admin` sur la base encrassée par `npm test` : vert, mais 17 à 19 s par test ; `gl-tenir-trame-ordre-main:146` × 3 : vert ; `tasks-full-cycle` × 2 sur la base encrassée : **rouge** (délai de 10 min dépassé, T9) |
+
+Le banc a demandé de créer la base `foretmap_sim` à la main : `npm run gl:sim:db` échoue sur une
+machine où elle n'existe pas (« Unknown database »), sans dire comment la créer (remarque, pas un
+constat de jeu). Les captures réécrites par les e2e ont été restaurées.
 
 ## 2. Synthèse
 
-{{SYNTHESE}}
+**28 nouveaux constats** : 1 important et 27 mineurs, dont 5 sur les tests et la CI (T8 à T12).
+Sur les constats que #840 déclarait corriger, **trois ne le sont qu'en partie** (S25 → S29 et
+S30, E36 → E38, A26 → J31 et J32) ; deux autres laissent un reste voisin (E32 sans l'option → E41,
+A21 → A27 pour la socket), et une correction a un effet de bord (C24 → C32). Aucune régression
+franche : les lots A, B, E, H et J tiennent ; les restes viennent de cas voisins que les consignes ne visaient pas.
+
+| N°  | Constat                                                                                                                             | Preuve                                         |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| C35 | QCM0195 : la photo légendée « Jacinthes des bois en fleurs » montre un oxalis et une euphorbe, en Israël                            | **Vérifié en prod** (connecteur, page Commons) |
+| M26 | Un nid laissé en place (décision) traverse le Seuil : gemme perdue sans trace, plume permanente au texte faux                       | Rejoué                                         |
+| S29 | Reprise d'un échange : une erreur de pré-remplissage autre que `TRADE_FROZEN` est encore avalée (reste de S25)                      | Rejoué                                         |
+| C32 | Une erreur dans un catalogue arrête toute la synchronisation, sans rapport ni empreinte                                             | Rejoué                                         |
+| A27 | Détachement pendant la passe de 60 s : la socket de l'ancien titulaire reste ouverte jusqu'à une minute                             | Rejoué                                         |
+| T9  | `tasks-full-cycle` : un test backend laisse le « mode borne » allumé, la déconnexion demande confirmation, l'aide e2e attend 10 min | Rejoué                                         |
+
+**Les restes demandés** :
+
+- **Nid laissé en place et camp (garde-fou 12)** : aucun état d'attente sans sortie au camp ni
+  ailleurs (aucun écran n'attend, l'arrivée, la fin de partie, la carte du moment et le journal
+  avancent). Le seul état sans sortie est la **plume** posée sur la bourse de l'élève chapardé, qui
+  reste jusqu'à la fin de la partie si le nid n'est jamais rendu, et la gemme disparaît au Seuil
+  (M26, à trancher).
+- **`compactReport`** (`lib/glTenirSync.js`) : compteurs justes ; il jette le code de refus, que la
+  route retrouve par motifs de texte, et l'écran cache la troncature (C33). Voisin : la boucle de
+  synchronisation n'a pas de `try` (C32).
+- **Reste de S25** : S29 (erreurs avalées autres que le gel) et S30 (part non couverte).
+- **`GLSpellCastEffectParams`** : le masque est exact (seuls les `move_delta_cible`), mais une cible
+  choisie avant la réponse reste envoyée (S31), et quand le serveur ne sert pas la Bourrasque, rien
+  n'est masqué et le refus invite à « en choisir une autre » qui n'existe pas (S32). Aucun débit
+  dans aucun cas.
+- **Contenus du lot J** : la nouvelle photo de QCM0037 est conforme (auteur, licence, lieu) ; ses
+  distracteurs commencent tous par « Pour… » sauf la bonne réponse (C36) ; « cycle de dix ans » juste
+  pour le lynx du Canada, mais attribué au lynx boréal par la légende, et deux fiches fausses (C37) ;
+  QCM0195 « en mai » acceptable, « bulbe ou tige souterraine » juste, mais **photo fausse** (C35).
+- **e2e** : `gl-users-admin:93` et `:149` (liste des joueurs non bornée qui grossit avec la base :
+  2,3 s sur base propre, 17 à 19 s après `npm test`, T8) ; `tasks-full-cycle` (T9, cause prouvée) ;
+  `gl-tenir-trame-ordre-main:146` (une tablette ne se relit pas à son entrée dans la salle, J32 et
+  T10).
+- **CI** : marge de 50 s sur le run sain le plus lent du 01/12 ; la somme des pires durées observées
+  dépasse 35 min (T12). Parade proposée sans toucher à `.github/` ici.
+
+Ce qui tient, relu sans constat (détail au § 10) : lot A entier (claim `staffUserId` sur toutes les
+voies, A22, A23, A24, A25), M23, J27, M24, chapardeur (absents, Retrait, réserve), B/C au camp (aucune
+double arrivée, Bourrasque refusée avant tout débit sur toutes les voies), S28, S26 (figé), C24, C27,
+C28, C26 serveur et import, migration 405 (rejouée, idempotente), J26, J29, A26 hors J31-J32, E31,
+E34, E37, J28, J30, P4, N2, `carte-du-royaume.md` après la résolution des conflits, zones non relues
+`glTenirMoment.js`, `glSettingsForm.js`, `glVoyageurSounds.js`, `lib/gl/teamComposition.js` hors
+C30-C31.
 
 ## 3. Moteur du tour
 
@@ -222,6 +283,18 @@ atteignable).
   appelé 0 fois (attendu 1). Correction : dans `subscribeRoom`, si la salle est refusée, appeler
   `onRefused` du nouvel écouteur avec le détail courant, `reessayer` rendant `false` (série déjà
   entamée). Fichiers : `glSocketClient.js`, `tests-ui/gl/glSocketClient.test.jsx`.
+
+- **J32 — Un écran qui s'abonne à une partie ne se relit pas à son entrée dans la salle : un
+  évènement émis entre sa première lecture et l'accusé est perdu jusqu'au suivant** (mineur, lu ;
+  A26 incomplet, cause probable de T10). `src/gl/realtime/glSocketClient.js:196-206`, `:251-252` :
+  l'accusé `gl:game:subscribed` ne prévient les abonnés (`onRetour`) qu'après un refus ; à la
+  première entrée, rien. `GLTeamSessionView.jsx:76-78` lit l'état au montage, avant que le socket
+  ne soit dans la salle, et ne relit ensuite que sur un évènement (`:100-112`) ; même schéma dans
+  `useGlGameRuntime.js`, `GLProjectionView.jsx`. Scénario : une seconde tablette rejoint l'équipe au
+  moment où la première prend la main ; elle affiche « Répondre » au lieu de « la main est
+  ailleurs », sans la ligne d'Olu, jusqu'au prochain évènement de la partie. Correction : prévenir
+  aussi les abonnés au **premier** accusé (option `onAbonne`, ou `onRetour` étendu), qui relisent
+  l'état ; un seul fichier, `glSocketClient.js`, plus les tests.
 
 Remarques (lues, sans gravité) : le texte `GL_TEMPS_REEL_REFUSE` (« … ne reçoit plus le voyage … »)
 s'affiche aussi en jeu classique et au Marché, où « le voyage » n'est pas le vocabulaire ; quand un
@@ -444,25 +517,113 @@ serveur hors #840 (`lib/glStaffAuth.js:337`, `:417`, `:460` ; `routes/gl/admin.j
 
 ## 9. Tests, e2e, CI
 
-{{SECTION_TESTS}}
+- **T8 — `e2e/gl-users-admin.spec.js:93` et `:149` : « Voir comme » ralentit avec le nombre de
+  joueurs de la base** (rejoué par mesure ; antérieur à #840).
+  - `GET /api/gl/admin/players` renvoie tous les joueurs, sans `LIMIT` (`routes/gl/admin.js:541-543`) ;
+    l'écran les charge sans filtre (`src/gl/components/GLUsersAdminView.jsx:29-31`) et dessine chaque
+    joueur deux fois (tableau et carte, `src/shared/ui/DataList.jsx`), avec cinq boutons
+    (`src/gl/components/admin/GLPlayersPanel.jsx:348-385`) ; le clic pose `setBusy(true)` (`:207`),
+    qui redessine toute la liste avant de rendre la main.
+  - La base e2e accumule les joueurs : `seedGlScenario` en sème un par appel (33 appels,
+    `e2e/fixtures/gl.fixture.js:56-61`), `e2e/global-setup.js` ne purge que `E2E %`, et `npm test`,
+    qui partage la base en local, laisse les siens (108 des 126 fichiers qui en créent).
+  - Mesure : base neuve (188 joueurs) → 2,2 à 2,8 s par test ; même spec sur `foretmap_test` après
+    `npm test` (2 990 joueurs) → **16,9 à 18,8 s**, vert mais au bord des délais (le clic ne rend pas
+    la main en 15 s sous charge, déjà noté dans `docs/prompts/GL_ECRANS_DE_SEANCE_ETAT.md:775`,
+    `:1038`, `:1173`). En Vitest jsdom : 50 joueurs, 92 ms de re-rendu ; 1 500, 674 ms.
+    `:149` est le plus fragile : il n'attend pas la réponse et laisse 8 s à la bannière (`:194`),
+    contre 20 s pour `:141`.
+  - Écartés : le jeton (accepté par la tolérance décidée), le sélecteur (pseudo unique, tri
+    `id DESC`), l'enregistrement automatique. Fragilité voisine : la fixture relit classe, partie et
+    joueur par `ORDER BY id DESC LIMIT 1` (`gl.fixture.js:17`, `:27`, `:61`).
+  - Correction (e2e, lot H) : filtrer l'écran sur la classe du scénario avant de cliquer, ou purger
+    les joueurs de test dans `global-setup.js` ; attendre la réponse et laisser 20 s à la bannière
+    dans `:149`. Côté application : § 12.
+- **T9 — `e2e/tasks-full-cycle.spec.js` : un test backend laisse le « mode borne » allumé, la
+  déconnexion demande confirmation, l'aide e2e attend jusqu'au délai de 10 min** (rejoué ;
+  ForetMap, antérieur).
+  - `tests/clear-site-data.test.js:59-61` prend la photo du réglage
+    `privacy.logout_clear_site_data_scope` dans `beforeEach`, donc avant **chaque** test ;
+    `after()` (`:64-67`) restaure la dernière, prise après que le test 2 a posé `cache_storage`
+    (`:83`). Après `npm test`, la base reste en `cache_storage` (vérifié sur `foretmap_test`).
+  - Avec ce réglage, `handleLogout` (`src/hooks/useAppSession.js:335-353`) demande « Mode borne : la
+    déconnexion efface aussi tout le stockage de ce site… Se déconnecter quand même ? ».
+    `logoutToAuth` (`e2e/fixtures/auth.fixture.js:193-207`) clique « Déconnexion » puis attend
+    « Se connecter » **sans délai** : le test reste suspendu jusqu'à son délai global (600 s), puis
+    `disableTeacherMode` (`:445-447`) tombe sur « page fermée ».
+  - Rejeu : deux passages sur `foretmap_test` après `npm test` → deux échecs à 10 min, le dialogue
+    « Confirmation » est dans l'instantané de page des deux. Sans ce réglage, la déconnexion ne
+    demande rien quand aucune action hors ligne n'attend (`useAppSession.js:345-352`, lu ; le
+    passage sur une base neuve n'a pas pu le montrer, le compte prof de test n'y étant pas semé). En
+    CI, le job `test` lance les smokes e2e sur la base de `npm test` : tout smoke qui se déconnecte y
+    est exposé.
+  - Correction (lot H) : photo prise dans `before()` (une fois) ; dans `logoutToAuth`, accepter le
+    dialogue de confirmation s'il paraît et borner l'attente (15 s).
+- **T10 — `e2e/gl-tenir-trame-ordre-main.spec.js:146` : la seconde tablette peut manquer la ligne
+  d'Olu** (lu, signalé pour la fréquence ; vert 3 fois sur 3 sur une machine calme, 20 à 21 s).
+  Le test attend que la seconde tablette affiche « Répondre » (état lu par `GET` au montage), puis
+  fait prendre la main à la première. La seconde ne voit la ligne d'Olu et l'état `main_ailleurs`
+  qu'en relisant l'état sur un évènement temps réel (`GLTeamSessionView.jsx:100-112`) ; si son
+  socket n'est pas encore dans la salle quand `main_prise` part, elle ne relit jamais (J32), et
+  `toContainText(LIGNE_DE_LA_MAIN, { timeout: 30_000 })` (`:238`) expire. Sous charge (CI, suite
+  complète), la fenêtre entre la première lecture et l'entrée dans la salle s'élargit. Correction :
+  J32 côté application (lot F) ; côté test, attendre l'accusé d'abonnement de la seconde tablette
+  avant le clic (lot H).
+- **T11 — `tests/gl-voile.test.js` laisse encore deux réglages de zone modifiés** (lu ; T5 complet
+  pour le bonus, pas pour tout le fichier). `:56-57` écrit `rang_case` 2 et 10 dans les zones
+  communes `cz-p1-01` et `cz-p1-02` sans les restaurer ; `after()` remet le plancher à 8 d'office
+  (`:72`) au lieu de la valeur lue. Ces rangs sont lus par le pâlissement (`lib/glVoile.js:142`) et
+  la page témoin (`lib/glEscalier.js:263`) dans les fichiers suivants ; aucun test rouge aujourd'hui.
+  Correction : lire puis restaurer dans `after()`.
+- **T12 — CI : le job `test` n'a plus de marge sous son `timeout-minutes: 30`** (mesuré sur les runs
+  du 01/12, `gh api …/actions/runs/{id}/jobs`).
+
+  | Run (01/12)           | Tests backend | Installation Playwright | Total du job        | Marge sous 30 min                      |
+  | --------------------- | ------------- | ----------------------- | ------------------- | -------------------------------------- |
+  | 46654950448 (13 h 18) | 15 min 15 s   | 8 min 37 s              | 25 min 26 s         | 4 min 34 s                             |
+  | 46662192859 (13 h 59) | 16 min 23 s   | 1 min 39 s              | 20 min 04 s         | 9 min 56 s                             |
+  | 46667896653 (14 h 29) | 22 min 43 s   | 3 min 12 s              | 28 min 10 s         | 1 min 50 s                             |
+  | 46675164666 (15 h 07) | 24 min 11 s   | 2 min 43 s              | 29 min 10 s         | **50 s**                               |
+  | 46741904955 (#840)    | 19 min 31 s   | 8 min 57 s              | coupé à 30 min 10 s | **négative** (smoke WebKit interrompu) |
+  - Le reste du job est presque fixe : 2 min 15 s à 2 min 50 s (conteneurs, `checkout`, `npm ci` 25
+    à 42 s, `db:init`, contenu 6 à 10 s, build 2 s, trois smokes 40 à 45 s).
+  - Les deux grandes étapes varient indépendamment : backend de 15 à 24 min (exécuteur 2 cœurs,
+    suite de 7 649 tests en séquence obligatoire), installation de 1 min 40 s à 9 min (miroir apt de
+    `--with-deps`, WebKit compris). La somme des pires valeurs observées vaut **24 min 11 s + 8 min
+    57 s + 2 min 50 s ≈ 36 min**. Le #840 n'est pas tombé à cause de lui : n'importe quelle PR peut
+    tomber dès que les deux tirages sont mauvais en même temps.
+  - Parade proposée (dans une PR à part, qui touche `.github/workflows/ci.yml` et
+    `docs/EXPLOITATION.md` § 11.2) :
+    1. **Lancer l'installation de Playwright en arrière-plan dès après `npm ci`**, en parallèle des
+       tests backend (CPU et MySQL d'un côté, réseau et apt de l'autre), et l'attendre juste avant
+       les smokes avec son code de sortie (`npx playwright install --with-deps chromium webkit >
+/tmp/pw.log 2>&1 & echo $! > /tmp/pw.pid`, puis `wait` et `cat /tmp/pw.log` si échec). Gain :
+       1 min 40 s à 9 min par run, sans minute facturée de plus. La borne de 20 min de l'étape passe
+       à l'étape d'attente.
+    2. Relever `timeout-minutes` du job à 40 en filet (un run sain resterait vers 20 à 27 min ; le
+       commentaire « ~15 min » du fichier est périmé).
+    3. Plus tard, si la suite continue de grossir : cache de `~/.cache/ms-playwright` par version de
+       Playwright (le téléchargement des navigateurs, pas l'apt), ou smokes dans un job séparé
+       (chaque job a son délai ; environ 2 min facturées de plus par run).
+  - Recommandation : 1 + 2 tout de suite.
 
 ## 10. Relu sans constat, non relu
 
 ### État des corrections de #840
 
-| Lot | Constats                                            | État                                                                                                           |
-| --- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| A   | A21, A22 (+ bis), A23, A24 (+ bis), A25, E33        | traités ; coupure de socket après un détachement pendant la passe (A27, avec D)                                |
-| B   | M23, J27, M24, chapardeur et nid, doc A′            | traités ; nid laissé en place jamais soldé au Seuil (M26, décision)                                            |
-| C   | S27, S28, S25, `TRADE_FROZEN`, Bourrasque, S26, S24 | traités ; S25 en partie (S29, S30) ; masque des cibles (S31, S32) ; docs (S33)                                 |
-| D   | C24, C27, C28 (+ sources), E33 (route)              | traités ; synchronisation arrêtée par une erreur (C32), code de refus par motifs de texte (C33), chimère (C34) |
-| E   | C26 (serveur, import), C26 bis                      | traités ; chemin d'un chapitre en jeu (C29, hors lots)                                                         |
-| F   | E31, E32, E35, C26 (studio)                         | traités ; E32 sans l'option (E41) ; studio, même famille qu'E35 (E39, antérieur)                               |
-| G   | E34 (+ N3), E36, E37                                | E34, E37 traités (libellé du bouton : E40) ; E36 en partie (E38)                                               |
-| H   | J28, J30, P4, N2                                    | traités                                                                                                        |
-| I   | J26, J29, A26                                       | J26, J29 traités (présentation laissée par un écran disparu : § 12) ; A26 en partie (J31)                      |
-| J   | C25 (+ photo de QCM0037)                            | traités ; contenus voisins à reprendre (C35 à C37)                                                             |
-| K   | T5, T6, T7                                          | {{ETAT_LOT_K}}                                                                                                 |
+| Lot | Constats                                            | État                                                                                                                               |
+| --- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| A   | A21, A22 (+ bis), A23, A24 (+ bis), A25, E33        | traités ; coupure de socket après un détachement pendant la passe (A27, avec D)                                                    |
+| B   | M23, J27, M24, chapardeur et nid, doc A′            | traités ; nid laissé en place jamais soldé au Seuil (M26, décision)                                                                |
+| C   | S27, S28, S25, `TRADE_FROZEN`, Bourrasque, S26, S24 | traités ; S25 en partie (S29, S30) ; masque des cibles (S31, S32) ; docs (S33)                                                     |
+| D   | C24, C27, C28 (+ sources), E33 (route)              | traités ; synchronisation arrêtée par une erreur (C32), code de refus par motifs de texte (C33), chimère (C34)                     |
+| E   | C26 (serveur, import), C26 bis                      | traités ; chemin d'un chapitre en jeu (C29, hors lots)                                                                             |
+| F   | E31, E32, E35, C26 (studio)                         | traités ; E32 sans l'option (E41) ; studio, même famille qu'E35 (E39, antérieur)                                                   |
+| G   | E34 (+ N3), E36, E37                                | E34, E37 traités (libellé du bouton : E40) ; E36 en partie (E38)                                                                   |
+| H   | J28, J30, P4, N2                                    | traités                                                                                                                            |
+| I   | J26, J29, A26                                       | J26, J29 traités (présentation laissée par un écran disparu : § 12) ; A26 en partie (J31, J32)                                     |
+| J   | C25 (+ photo de QCM0037)                            | traités ; contenus voisins à reprendre (C35 à C37)                                                                                 |
+| K   | T5, T6, T7                                          | T5 traité (reste T11) ; T6 traité (instabilité restante : T10, J32) ; T7 traité (aucune classe `is_demo` laissée après `npm test`) |
 
 ### Relu sans constat
 
@@ -570,9 +731,9 @@ pour un lot de moteur ou de sorts, `gl-relecteur-garde-fous` pour tout texte d'�
 | C   | Chemin des chapitres et composition       | high   | C29 (selon § 12), C30, C31     | `routes/gl/chapters.js`, `lib/glChaptersImport.js`, `lib/gl/teamComposition.js`, `lib/glTeamComposition.js`, `tests/gl-chapter-marker-delete-occupe.test.js`, `tests/gl-teams-compose-peuples.test.js`                                                                                                             | —         |
 | D   | Catalogues, médiathèque et détachement    | medium | C32, C33, C34, A27             | `lib/glTenirSync.js`, `lib/glTenirImport.js`, `routes/gl/admin.js`, `src/gl/components/admin/GLTenirCataloguesCard.jsx`, `lib/mediaLibraryUsage.js`, `lib/realtime.js`, `tests/gl-tenir-sync*.test.js`, `tests/media-library-usage.test.js`, `tests/gl-staff-detach-route.test.js`                                 | —         |
 | E   | Hook partagé et éditeurs d'administration | medium | E38, E39, E40, E41             | `src/shared/hooks/useDebouncedAutoSave.js`, `src/gl/components/admin/GLQcmQuestionEditorPanel.jsx`, `src/gl/components/GLChapterMapStudio.jsx`, `src/gl/components/GLChasseZonesEditorPanel.jsx`, `src/gl/components/admin/GLSpellsEditorPanel.jsx`, `src/gl/components/admin/GLSpellTenirEditor.jsx`, leurs tests | —         |
-| F   | Temps réel côté client                    | medium | J31 (et J26 : doc, § 12)       | `src/gl/realtime/glSocketClient.js`, `tests-ui/gl/glSocketClient.test.jsx`                                                                                                                                                                                                                                         | —         |
+| F   | Temps réel côté client                    | medium | J31, J32 (et J26 : doc, § 12)  | `src/gl/realtime/glSocketClient.js`, `tests-ui/gl/glSocketClient.test.jsx`                                                                                                                                                                                                                                         | —         |
 | G   | Contenus en prod (après accord)           | medium | C35, C36, C37                  | migration `406`, `tests/gl-migration-zones-reecritures.test.js` (ou un test neuf), `tests/content/*` concerné                                                                                                                                                                                                      | **406**   |
-| H   | Tests et e2e instables                    | medium | {{LOT_H_CONSTATS}}             | {{LOT_H_FICHIERS}}                                                                                                                                                                                                                                                                                                 | —         |
+| H   | Tests et e2e instables                    | medium | T8, T9, T10, T11               | `e2e/gl-users-admin.spec.js`, `e2e/global-setup.js` (ou `e2e/fixtures/gl.fixture.js`), `tests/clear-site-data.test.js`, `e2e/fixtures/auth.fixture.js`, `e2e/gl-tenir-trame-ordre-main.spec.js`, `tests/gl-voile.test.js`                                                                                          | —         |
 
 Précisions par lot :
 
@@ -666,4 +827,10 @@ Précisions par lot :
   - Conséquences de B : écran plus rapide dans un établissement à plusieurs centaines de joueurs ;
     export et filtres à revoir.
   - **Recommandation : A** dans le lot H ; B selon le nombre réel de joueurs en prod.
-{{A_TRANCHER_CI}}
+- [ ] **T12 — Parade CI** (hors G&L, mais elle bloque toute PR). Options : (1) installation de
+      Playwright en parallèle des tests backend ; (2) délai du job relevé à 40 min ; (3) cache des
+      navigateurs ou job de smokes séparé.
+  - Conséquences : (1) ne coûte aucune minute et retire jusqu'à 9 min du chemin critique ; (2) seul,
+    il ne fait que repousser l'échec et peut facturer jusqu'à 10 min de plus sur un run bloqué ; (3)
+    coûte environ 2 min par run pour un job séparé.
+  - **Recommandation : (1) + (2)**, dans une PR dédiée qui touche `.github/`.
