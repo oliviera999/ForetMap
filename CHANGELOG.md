@@ -9,6 +9,35 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Correctifs — G&L : écrans d'administration et gestes isolés (audit du 30/11, lot 12)
+
+- **E14** — Marché : le montant tapé dans une offre n'est plus effacé quand un autre échange de
+  la classe bouge. La saisie ne se resynchronise que si l'échange actif ou les valeurs du serveur
+  changent vraiment (`GLMarketView.jsx`).
+- **E17** — Zones du royaume : changer de zone dans les 800 ms de l'enregistrement automatique
+  envoie d'abord la zone quittée, puis charge la zone cible ; la zone suivante n'est plus
+  réenregistrée à l'identique (`useGLKingdomZoneEditor.js`).
+- **E18** — Réseau trophique : « Tous les biomes » se choisit enfin ; le premier biome n'est posé
+  qu'une fois, à l'ouverture (`GLFoodWebPanel.jsx`).
+- **E19** — « Mon sac » : le niveau déjà vu est propre à chaque compte ; sur une tablette
+  partagée, la montée de niveau d'un élève n'est plus masquée par celle d'un autre
+  (`GLSeuilView.jsx`, clé `gl_voyageur_seen_level:<compte>`).
+- **E20** — Fond des repères : glisser le curseur de couleur n'envoie plus un enregistrement par
+  mouvement. La couleur part après une courte pause ou à la sortie du champ, qui reste actif
+  pendant l'envoi (`GLMarkerBackgroundSettings.jsx`).
+- **E10** — Administration de l'intro : la médiathèque affiche les médias (la liste est lue dans
+  `items`) et la suppression envoie `relative_path` au lieu d'échouer en 400
+  (`GLIntroAdminPanel.jsx`).
+- **J8** — Dés virtuels : fermer le lanceur pendant l'animation n'annule plus un jet déjà tiré par
+  le serveur ; le résultat arrive et s'applique (`useGLVirtualDice.js`).
+- **J11** — Défi de la Trame : quitter l'écran dans les 350 ms d'un geste l'envoie tout de suite
+  au lieu de le perdre (`useGlTrameDefi.js`).
+- **J12** — « Appliquer les effets (MJ) » d'un repère : un double clic n'envoie qu'une demande ;
+  le bouton est désactivé pendant l'envoi (`GLMarkerEffectPopover.jsx`).
+- Tests : `GLMarketViewOffre`, `GLFoodWebPanel`, `GLMarkerBackgroundSettings`, `useGlTrameDefi`
+  (nouveaux) ; cas ajoutés dans `useGLKingdomZoneEditor`, `GLSeuilView`, `GLIntroAdminPanel`,
+  `useGLVirtualDice`, `GLMarkerEffectPopover`.
+
 ### Documentation — G&L : revue avant correction de l'audit des bugs du 30/11 (01/12/2026)
 
 - `docs/AUDIT_BUGS_GL_2026-11-30.md`, nouveau § 13 : les 87 constats encore ouverts (47 du 30/11,
