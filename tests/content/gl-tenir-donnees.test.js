@@ -432,42 +432,9 @@ test('en base : --dry-run du chargeur sur le jeu réel (codes, termes secrets) s
   }
   const { runImports } = require('../../scripts/gl-import-tenir');
   const reports = await runImports(db, { fichier: 'tous', dryRun: true, dossier: DIR });
-  // `qcm-feedbacks-zones.json` suit les questions de zone réécrites en prod les 23 et 24/11 (elles
-  // ne vivent qu'en base). Sur une base construite depuis le dépôt (anciens énoncés), le chargeur
-  // signale « … est la bonne réponse » pour ces six questions, et seulement pour elles : c'est
-  // attendu (lot contenu-1). Toute autre erreur fait échouer le test.
-  const ATTENDUES_SANS_REECRITURES = [
-    'QCM0069',
-    'QCM0251',
-    'QCM0436',
-    'QCM0195',
-    'QCM0369',
-    'QCM0138',
-  ];
-  const temoin = JSON.parse(
-    fs.readFileSync(
-      path.join(__dirname, '..', 'fixtures', 'gl-questions-zones-p2-p4.json'),
-      'utf8',
-    ),
-  ).find((q) => q.question_code === 'QCM0009');
-  const enBase = await db.queryOne(
-    "SELECT question FROM gl_qcm_questions WHERE question_code = 'QCM0009' LIMIT 1",
-  );
-  const sansReecritures = String(enBase?.question || '').trim() !== temoin.question.trim();
-  const attendue = (rep, err) =>
-    sansReecritures &&
-    rep.fichier === 'qcm-feedbacks-zones' &&
-    ATTENDUES_SANS_REECRITURES.some((code) =>
-      new RegExp(`^retours de ${code} : [a-e] est la bonne réponse`).test(err),
-    );
+  // Les questions de zone réécrites en prod les 23 et 24/11 sont reportées par la migration 404
+  // (audit du 01/12/2026, C21) : `qcm-feedbacks-zones.json` s'importe sans aucune erreur.
   for (const rep of reports) {
-    const ecartees = rep.errors.filter((err) => attendue(rep, err));
-    if (ecartees.length) {
-      t.diagnostic(
-        `base sans les réécritures des 23 et 24/11 : ${ecartees.length} écarts attendus`,
-      );
-    }
-    const errors = rep.errors.filter((err) => !attendue(rep, err));
-    assert.deepEqual(errors, [], `${rep.fichier}: ${errors.join(' | ')}`);
+    assert.deepEqual(rep.errors, [], `${rep.fichier}: ${rep.errors.join(' | ')}`);
   }
 });

@@ -17,7 +17,7 @@ const { app } = require('../server');
 const { initSchema, execute, queryOne } = db;
 const { signAuthToken } = require('../middleware/requireTeacher');
 const { importSorts } = require('../lib/glTenirImport');
-const { buildTenirSpellUpdate } = require('../lib/glSpellTenirEdit');
+const { buildTenirSpellUpdate, updateTenirSpell } = require('../lib/glSpellTenirEdit');
 const { effetPublic, compteAide } = require('../lib/glSpellEffects');
 const { loadSpellsForChapterIds } = require('../lib/glChapterSpells');
 const { ensureTenirCorpus } = require('./helpers/glTenirFixtures');
@@ -437,4 +437,45 @@ test('S17 — quatre créations simultanées : aucune 500, quatre codes distinct
   );
   const codes = reponses.map((r) => r.body.spell.spell_code);
   assert.equal(new Set(codes).size, 4, codes.join(', '));
+});
+
+// ---------------------------------------------------------------------
+// Audit du 01/12/2026 : S22 (marques « modifié depuis l'interface » relues dans la transaction)
+// ---------------------------------------------------------------------
+
+test('S22 — un réglage fait à l’écran entre la lecture de l’import et sa transaction est gardé', async () => {
+  await execute('UPDATE gl_spells SET modifie_interface_at = NULL WHERE spell_code = ?', [CODE]);
+  await importSorts(db, SORTS);
+  const depart = await queryOne('SELECT cout FROM gl_spells WHERE spell_code = ?', [CODE]);
+  assert.equal(Number(depart.cout), fileEntry.cout);
+
+  // L'import a déjà lu les marques quand le MJ enregistre son réglage, juste avant que la
+  // transaction d'écriture ne s'ouvre.
+  let regle = null;
+  const course = Object.create(db);
+  course.withTransaction = async (fn) => {
+    regle = await updateTenirSpell(db, CODE, { cout: fileEntry.cout + 2 });
+    return db.withTransaction(fn);
+  };
+  const rep = await importSorts(course, SORTS);
+  assert.equal(regle?.status, 200, JSON.stringify(regle));
+  assert.deepEqual(rep.errors, [], rep.errors.join(' | '));
+  const apres = await queryOne(
+    'SELECT cout, modifie_interface_at FROM gl_spells WHERE spell_code = ?',
+    [CODE],
+  );
+  assert.equal(Number(apres.cout), fileEntry.cout + 2, 'le réglage de l’écran n’est pas écrasé');
+  assert.ok(apres.modifie_interface_at);
+  assert.ok(
+    rep.warnings.some((w) => w.includes(`${CODE} conservé`)),
+    rep.warnings.join(' | '),
+  );
+  assert.ok(rep.conserves >= 1);
+
+  // Rapport à blanc : la lecture hors transaction suffit.
+  const blanc = await importSorts(db, SORTS, { dryRun: true });
+  assert.ok(blanc.warnings.some((w) => w.includes(`${CODE} conservé`)));
+
+  await execute('UPDATE gl_spells SET modifie_interface_at = NULL WHERE spell_code = ?', [CODE]);
+  await importSorts(db, SORTS);
 });

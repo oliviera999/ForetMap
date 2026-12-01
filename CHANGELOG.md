@@ -9,6 +9,22 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Correctif — G&L : catalogues, sorts écartés, codes de sorts, questions de zone (lot F)
+
+- **Sort écarté à la synchronisation** (audit du 01/12/2026, C20) : un sort de `sorts.json` refusé
+  par le chargeur en mode tolérant (une faute dans le fichier, un terme secret dans son effet)
+  garde ses rattachements aux chapitres et son statut, avec l'avertissement « sort X écarté :
+  rattachements aux chapitres conservés ». Il ne disparaît plus du grimoire de toutes les parties.
+- **Codes de sorts** (S22) : un sort créé à l'écran ne reçoit plus un code déjà pris dans
+  `sorts.json` ; un réglage enregistré à l'écran pendant une synchronisation n'est plus écrasé (les
+  marques « modifié depuis l'interface » sont relues sous verrou dans la transaction d'import).
+- **Questions de zone** (C21) : migration `404_gl_zones_reecritures_prod.sql`, générée par
+  `scripts/generate-gl-migration-404-zones.js`, qui reporte dans le dépôt les 36 questions de zone
+  réécrites en prod les 23 et 24/11 (énoncé, choix, bonne réponse, retours) ; chaque `UPDATE` est
+  gardé par l'ancien énoncé exact, sans effet en prod. L'import strict de
+  `qcm-feedbacks-zones.json` repasse sur une base construite depuis le dépôt. L'import signale un
+  retour du fichier non écrit parce que la colonne est déjà rédigée.
+
 ### Documentation — G&L : revue avant correction de l'audit du 1er décembre 2026
 
 - **`docs/AUDIT_BUGS_GL_2026-12-01.md`, § 13** : revue sur `main` (v1.270.5) des 33 constats de

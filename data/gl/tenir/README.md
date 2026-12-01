@@ -117,19 +117,26 @@ polygones ne sont jamais envoyés aux élèves.
   lettre reste vide (c'est `feedback_correct` qui sert). Un retour ne commence jamais par
   « Non » : à l'écran, l'app écrit « Pas encore. » devant.
 - **Écriture gardée** : une colonne n'est écrite que si elle est vide ou commence par « Non »
-  (retour d'origine). Une retouche d'auteur n'est jamais écrasée ; relancer ne réécrit rien.
+  (retour d'origine). Une retouche d'auteur n'est jamais écrasée ; relancer ne réécrit rien. Un
+  retour du fichier qui n'est pas écrit parce que la colonne porte déjà un **autre** texte est
+  signalé par un avertissement « retours de <code> : retour <x> non écrit, la colonne est déjà
+  rédigée » (aussi à blanc et en `--strict`, sans erreur ; un écart d'espaces ne compte pas) :
+  pour remplacer un retour rédigé, passer par l'éditeur de QCM ou par une migration gardée.
 - Une question absente de la base est écartée avec un avertissement (erreur en `--strict`).
 - Les retours suivent les énoncés **de prod** : questions des zones du plateau 1 réécrites le
-  23/11/2026, des plateaux 2 à 4 le 24/11 (les questions ne vivent qu'en base). Sur une base
-  construite depuis le dépôt (anciens énoncés), l'import signale « … est la bonne réponse » pour
-  `QCM0069`, `QCM0251`, `QCM0436`, `QCM0195`, `QCM0369` et `QCM0138` : ces lignes sont écartées en
-  mode tolérant, le fichier est refusé en `--strict`. Les questions de prod des plateaux 2 à 4
-  sont copiées dans `tests/fixtures/gl-questions-zones-p2-p4.json` (test
-  `tests/content/gl-zones-indice-reponse.test.js` : une question ne se répond pas par son indice).
+  23/11/2026, des plateaux 2 à 4 le 24/11. Ces réécritures sont reportées dans le dépôt par la
+  migration 404 (audit du 01/12/2026, C21), générée par
+  `node scripts/generate-gl-migration-404-zones.js` depuis les extraits de prod
+  `tests/fixtures/gl-questions-zones-p2-p4.json` et
+  `tests/fixtures/gl-questions-reecrites-prod-p1-2026-12-01.json` ; chaque `UPDATE` est gardé
+  par l'ancien énoncé exact (sans effet en prod). Une base construite depuis le dépôt porte donc
+  les énoncés de prod, et le fichier s'importe en `--strict` sans erreur (test « en base » de
+  `tests/content/gl-tenir-donnees.test.js`, à passer sur le banc). Test
+  `tests/content/gl-zones-indice-reponse.test.js` : une question ne se répond pas par son indice.
 - `remplacement` : rédaction de `GQCM0766` (suricate) en prod depuis le 23/11/2026 (questions des
-  zones du plateau 1 réécrites par le connecteur). La migration 344, gardée par l'ancien énoncé
-  exact, posait la rédaction précédente et ne s'applique plus ; le chargeur ne fait que relire ce
-  bloc (chaînes interdites).
+  zones du plateau 1 réécrites par le connecteur), reportée par la migration 404. La migration
+  344, gardée par l'ancien énoncé exact, posait la rédaction précédente ; le chargeur ne fait que
+  relire ce bloc (chaînes interdites).
 
 ## `questions-vives.json`
 
