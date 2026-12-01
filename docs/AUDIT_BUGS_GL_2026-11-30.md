@@ -15,6 +15,13 @@ Ce document ne corrige rien. Il couvre trois choses :
 Les constats du 19/11 ne sont pas répétés. Ceux d'ici continuent sa numérotation : M12 et suivants,
 S13…, et ainsi de suite.
 
+> **Suite donnée le 1er décembre 2026.** Les 16 lots du § 13.5 sont fusionnés par la PR #804
+> (lots #788 à #803). Chaque constat corrigé porte la mention « traité (#804) » ; le constat
+> d'origine est laissé tel quel. Une correction incomplète est dite « traitée en partie », avec le
+> renvoi au constat de l'[audit du 1er décembre](AUDIT_BUGS_GL_2026-12-01.md) qui en décrit le
+> reste. Ne sont pas traités : M12, M13, M14 et J17 (à trancher), M15 et E21 (faux positifs).
+> État des constats du 19/11 après #804 : fin du § 9.
+
 ## 1. Méthode et niveau de preuve
 
 Six relectures indépendantes, une par domaine : moteur du tour ; sorts, Marché et Copiste ;
@@ -116,18 +123,20 @@ Ce qui tient, relu sans constat (détail au § 10) :
   - `lib/glTour.js:2354-2370` relit `position_marker_id` par un SELECT simple après le
     `FOR UPDATE` de l'équipe.
   - Une Bourrasque validée entre-temps est perdue. Même motif que M7.
-- **M16 — `QUESTION_DUE` contrôlé avant la confirmation des arrivées en suspens** (mineur,
+- **M16 — `QUESTION_DUE` contrôlé avant la confirmation des arrivées en suspens** — _traité (#804)_ (mineur,
   signalé, Relance allumée seulement).
   - Dans `lib/glTour.js:822-849`, la question créée par `confirmerArriveesTx` naît après le
     contrôle.
   - La main passe et la question reste due sans que plus rien ne la propose.
-- **M17 — `olu-corrige` ne vérifie pas l'équipe** (mineur, lu). `routes/gl/games/tenir-tour.js:1061-1080`
+- **M17 — `olu-corrige` ne vérifie pas l'équipe** — _traité (#804)_ (mineur, lu). `routes/gl/games/tenir-tour.js:1061-1080`
   écrit le `teamId` du corps dans `olu_corrige_team_id` sans vérifier qu'il appartient à la partie,
   et crédite la Lumière.
 
 ## 4. Sorts, Marché, Copiste
 
-### S13 — Un geste du prof sur une bourse diffuse les soldes — Vérifié
+### S13 — Un geste du prof sur une bourse diffuse les soldes — Vérifié — Traité (#804)
+
+> _Traité (#804) pour `vitality_change` ; même motif resté sur `feuillet_discovered`, M18 de l'[audit du 01/12](AUDIT_BUGS_GL_2026-12-01.md)._
 
 - **Où** : `lib/gl/gamesRuntime.js:450-465` (`recordVitalityChangeEvent`),
   `routes/gl/games/vitality.js:100-119` et `:177-196`, `lib/glGameEvents.js:172-187`
@@ -149,31 +158,31 @@ Ce qui tient, relu sans constat (détail au § 10) :
 
 ### Autres constats
 
-- **S14 — Progression : sonder les gemmes d'une autre équipe** (mineur, lu).
+- **S14 — Progression : sonder les gemmes d'une autre équipe** — _traité (#804) ; le sous-point `any_team` reste à trancher_ (mineur, lu).
   - Dans `lib/glSpellCast.js:1316-1336`, le contrôle « assez de gemmes pour n cases » (409
     `SPELL_GEMMES_CASES`) passe avant celui de l'équipe (`canSelectTeam`, `:1370`).
   - En faisant varier `delta`, un élève apprend si une autre équipe atteint 2, 4… 12 gemmes.
   - Latent : avec `spell_cast_team_scope = any_team`, la réponse porte aussi le roster et les parts
     de l'autre équipe (`formatDraftPayload`), et cela vaut pour tous les sorts.
-- **S15 — Relance éteinte ou peuple changé : non rejoués au lancement** (mineur, lu).
+- **S15 — Relance éteinte ou peuple changé : non rejoués au lancement** — _traité (#804)_ (mineur, lu).
   - `sortOuvert` et le contrôle de peuple ne sont faits qu'à la création du pot
     (`lib/glSpellCast.js:1255`, `:1272-1277`), pas dans `launchDraft` (`:2389-2427`).
   - Les règles (§ 10) disent qu'une Relance éteinte voit son lancement refusé.
-- **S16 — Sort à 0 gemme : accepté par l'éditeur, proposé à l'écran, refusé par le moteur**
+- **S16 — Sort à 0 gemme : accepté par l'éditeur, proposé à l'écran, refusé par le moteur** — _traité (#804)_
   (mineur, lu).
   - `lib/glSpellTenirEdit.js:145-160` et `lib/glTenirImport.js:1823` acceptent `cout: 0`.
   - `buildSortsParMoment` sert ce sort comme lançable, puis l'ouverture du pot répond 400
     `SPELL_ZERO_COST` (`lib/glSpellCast.js:1347`).
-- **S17 — Deux créations de sort simultanées : 500** (mineur, lu). `prochainCodeGrimoire`
+- **S17 — Deux créations de sort simultanées : 500** — _traité en partie (#804) : création contre import non couverte, S22 de l'[audit du 01/12](AUDIT_BUGS_GL_2026-12-01.md)_ (mineur, lu). `prochainCodeGrimoire`
   (`lib/glSpellTenirEdit.js:261-273`) lit le plus grand code sans verrou ; l'index unique fait
   remonter `ER_DUP_ENTRY`.
-- **S18 — Progression refusée au lancement : libellé de l'ancien sort** (mineur, lu).
+- **S18 — Progression refusée au lancement : libellé de l'ancien sort** — _traité (#804)_ (mineur, lu).
   `lib/glSpellEffectsApply.js:191-192` appelle `fail` sans `pasLibre`, et l'élève lit « sens
   attendu (−1 ou +1) ». Rien n'est débité.
 
 ## 5. Front de jeu
 
-### J13 — Double appui sur « Équipe suivante » : une équipe sautée — Vérifié
+### J13 — Double appui sur « Équipe suivante » : une équipe sautée — Vérifié — Traité (#804)
 
 - **Où** : `src/gl/components/tenir/GLTenirMoment.jsx:455-461`,
   `src/gl/components/tenir/GLTenirEcranEquipe.jsx:419` et `:438-445`,
@@ -195,18 +204,18 @@ Ce qui tient, relu sans constat (détail au § 10) :
 ### Autres constats
 
 - **J14 — Le bloc « Équipe active » peut afficher un instantané périmé, et « Actualiser » ne le
-  relit pas** (mineur, signalé).
+  relit pas** — _traité (#804)_ (mineur, signalé).
   - `useGlTenirTour.refresh` (`:19-30`) n'a pas de garde « dernière réponse gagne », alors qu'il
     est appelé en parallèle par la clé du tour, la version d'équipe et `run`. Un geste refusé ne
     relit rien.
   - Cas extrême : le bloc propose une fouille déjà faite, le serveur refuse, et « Équipe suivante »
     n'apparaît pas.
-- **J15 — Question restée ouverte sur une tablette après « Tout au tableau »** (mineur, lu).
+- **J15 — Question restée ouverte sur une tablette après « Tout au tableau »** — _traité (#804)_ (mineur, lu).
   - La clé du tour (`numéro:phase`) ignore la surface, et `repondre` ne relit l'écran que sur
     `ETAT_PERIME` (`useGlQuestionDeCase.js:174-179`).
   - Après un refus 403 `TENIR_PERMISSION`, la carte reste affichée avec une erreur. Cela complète
     le reste `TENIR_PHASE` du 19/11.
-- **J16 — « Répondre » : double appui non gardé, deux tirages au poste du prof** (mineur, lu).
+- **J16 — « Répondre » : double appui non gardé, deux tirages au poste du prof** — _traité (#804)_ (mineur, lu).
   - `presenter` n'a pas de garde, et le bouton est grisé par `tourApi.busy`, pas par
     `caseQuestion.busy` (`GLTenirEcranEquipe.jsx:349`, `GLTenirMoment.jsx:413-418`).
   - Une question est brûlée, et le poste et la projection peuvent afficher deux énoncés différents.
@@ -215,27 +224,29 @@ Ce qui tient, relu sans constat (détail au § 10) :
   - `GLProjectionView.jsx:152-165` ne ferme la présentation que sur `qcm_answer` ou
     `question_case_passee`, et « Fermer » n'émet aucun évènement.
   - Il faut attendre jusqu'à 15 minutes, ou la fin de la phase de jeu.
-- **J18 — « Clore le chapitre » : échec muet, double clic non gardé** (mineur, lu).
+- **J18 — « Clore le chapitre » : échec muet, double clic non gardé** — _traité (#804)_ (mineur, lu).
   `GLTourScreen.jsx:313-326` appelle l'API hors de `run` : une promesse rejetée n'est attrapée par
   rien. Ce code est antérieur au 19/11.
-- **J19 — Péripétie : le compte à rebours part de chaque tablette de l'équipe** (mineur, lu).
+- **J19 — Péripétie : le compte à rebours part de chaque tablette de l'équipe** — _traité (#804)_ (mineur, lu).
   - À 0, chaque appareil envoie `/peripetie/passer` (`GLPeripetieOverlay.jsx:27-35`). Les envois
     suivants reçoivent `ETAT_PERIME` et affichent une erreur.
   - Un élève spectateur voit « On passe », que le serveur refuse.
-- **J20 — Réserves des équipes visibles dans la console projetable** (mineur, lu).
+- **J20 — Réserves des équipes visibles dans la console projetable** — _traité (#804)_ (mineur, lu).
   - Le bloc « Équipe active » masque les bourses parce qu'il peut être projeté. Les cartes des
     autres équipes, juste en dessous, affichent « réserve 💎 N » (`GLTourScreen.jsx:39`, `:62`).
   - Le serveur, lui, traite la réserve comme privée et n'en sert aucune à la projection.
-- **J21 — Olu : cache commun à toutes les parties, et un échec le fige** (mineur, lu).
+- **J21 — Olu : cache commun à toutes les parties, et un échec le fige** — _traité (#804)_ (mineur, lu).
   - Le cache de module de `useGlTenirOlu.js:6-29` n'est pas indexé par partie, alors que la route
     filtre selon les réglages de la partie (Relance éteinte, par exemple).
   - Un premier chargement en échec rend Olu muet jusqu'au rechargement : c'était la piste du § 10.
-- **J22 — Saisie de dés refusée : les faces tapées sont perdues** (mineur, lu).
+- **J22 — Saisie de dés refusée : les faces tapées sont perdues** — _traité (#804)_ (mineur, lu).
   `GLTenirEcranEquipe.jsx:428-431` ferme la saisie même quand `lancer` a échoué.
 
 ## 6. Contenus, imports, administration (serveur)
 
-### C13 — Trame : une ligne écartée désactive tout le réseau — Vérifié
+### C13 — Trame : une ligne écartée désactive tout le réseau — Vérifié — Traité (#804)
+
+> _Traité (#804) ; le même motif reste dans `importSorts`, C20 de l'[audit du 01/12](AUDIT_BUGS_GL_2026-12-01.md)._
 
 - **Où** : `lib/glTrameImport.js:274-279`, ainsi que `:465`, `:685`, `:725-730` et `:829-834`
   (fils, Ranger, Adaptation). À comparer avec `lib/glTenirImport.js:635-645`.
@@ -257,41 +268,43 @@ Ce qui tient, relu sans constat (détail au § 10) :
 
 ### Autres constats
 
-- **C14 — Synchronisation des catalogues au démarrage hors transaction** (mineur, vérifié).
+- **C14 — Synchronisation des catalogues au démarrage hors transaction** — _traité (#804)_ (mineur, vérifié).
   - `database.js:926` passe `{ queryAll, queryOne, execute }`, sans `withTransaction`. Le
     correctif C12 du 19/11 (#677) ne joue donc pas sur le chemin principal, celui de chaque
     déploiement.
   - `importSorts` n'est en transaction sur aucun chemin : il fait un `DELETE gl_chapter_spells`
     puis des `INSERT`.
-- **C15 — Défis de la Trame jouables sur une partie en brouillon** (mineur, vérifié).
+- **C15 — Défis de la Trame jouables sur une partie en brouillon** — _traité (#804)_ (mineur, vérifié).
   - `lib/glTrameDefis.js:50` : `PARTIE_CLOSE = ['ended']`.
   - Avant le démarrage, des élèves gagnent des pages, de la Lumière et des badges, et consomment le
     plafond hebdomadaire.
-- **C16 — Questions « histoire » encore tirées par `/qcm/draw`** (mineur, lu).
+- **C16 — Questions « histoire » encore tirées par `/qcm/draw`** — _traité (#804)_ (mineur, lu).
   - `routes/gl/lore.js:1639-1652` → `lib/gl/questionDrawShared.js:53-62` n'exclut pas
     `categorie_slug = 'histoire'`, alors que la liste et le tirage des cases le font.
   - En entraînement libre, la question de contrôle se retente sans le délai d'une heure.
-- **C17 — Export « Team Spirit » : séances attribuées à l'équipe actuelle, absences ignorées**
+- **C17 — Export « Team Spirit » : séances attribuées à l'équipe actuelle, absences ignorées** — _traité (#804)_
   (mineur, lu). `lib/glTenirExports.js:36-46` joint `gl_team_members`, qui donne l'équipe actuelle,
   et ne lit ni `gl_game_round_absences` ni `gl_game_retraits`.
-- **C18 — Zones de chasse : le fichier réécrase le polygone dessiné par le prof** (mineur, lu).
+- **C18 — Zones de chasse : le fichier réécrase le polygone dessiné par le prof** — _traité (#804) ; aucune levée de la marque, C22 de l'[audit du 01/12](AUDIT_BUGS_GL_2026-12-01.md)_ (mineur, lu).
   - `lib/glTenirImport.js:587-597` (`COALESCE(VALUES(polygone_json), …)`) écrase le dessin fait à
     l'écran, sans la garde « modifié depuis l'interface » qu'ont les sorts.
   - L'effacement d'un polygone n'est pas journalisé (`routes/gl/admin.js:1544-1555`).
-- **C19 — Journal d'audit du dessin de zone jamais écrit** (mineur, lu).
+- **C19 — Journal d'audit du dessin de zone jamais écrit** — _traité (#804)_ (mineur, lu).
   - `routes/gl/admin.js:1583-1588` appelle `logAudit(req, {…})` alors que la signature est
     `logAudit(action, targetType, targetId, details, options)` (`lib/auditLog.js:114`).
   - L'écriture échoue, et l'erreur est avalée.
-- **P13 — Peuple d'une équipe modifiable en pleine partie « Tenir »** (mineur, signalé).
+- **P13 — Peuple d'une équipe modifiable en pleine partie « Tenir »** — _traité (#804) en « Tenir » ; le jeu classique reste à trancher_ (mineur, signalé).
   - `routes/gl/games/teams.js:221-240` ne contrôle pas le statut.
   - Les défis ouverts et l'invariant `PAGE_ETAT` deviennent incohérents.
-- **P14 — Pack mascotte : identifiant non vérifié, fichier orphelin puis 500** (mineur, lu).
+- **P14 — Pack mascotte : identifiant non vérifié, fichier orphelin puis 500** — _traité (#804)_ (mineur, lu).
   `routes/gl/mascots.js:596-615` écrit le fichier avant l'`INSERT`, qui échoue sur la clé
   étrangère.
 
 ## 7. Front d'administration
 
-### E13 — Éditeur de QCM biomes : métadonnées photo et Wikipédia effacées — Vérifié
+### E13 — Éditeur de QCM biomes : métadonnées photo et Wikipédia effacées — Vérifié — Traité (#804)
+
+> _Traité (#804) ; la photo changée reste à trancher._
 
 - **Où** : `src/gl/utils/glQcmEditorForm.js:25-57` (`EMPTY_FORM`) ; `lib/glQcmCrud.js:50-64`
   (`OPTIONAL_EXTRA_FIELDS`) ; `lib/glQcmImport.js:418-429` (upsert).
@@ -310,7 +323,9 @@ Ce qui tient, relu sans constat (détail au § 10) :
   de présence), ou porter ces champs, masqués, dans le formulaire. Pour les questions déjà
   éditées, une reprise depuis le classeur est à évaluer.
 
-### E14 — Marché : le montant de l'offre effacé par un échange voisin — Lu
+### E14 — Marché : le montant de l'offre effacé par un échange voisin — Lu — Traité en partie (#804)
+
+> _Traité en partie (#804) : saisie non remise après un envoi refusé, J23 de l'[audit du 01/12](AUDIT_BUGS_GL_2026-12-01.md)._
 
 - **Où** : `src/gl/components/GLMarketView.jsx:74-79`, `src/gl/hooks/useGLMarketTrade.js:54-65`
   et `:95-99`.
@@ -328,31 +343,33 @@ Ce qui tient, relu sans constat (détail au § 10) :
 ### Autres constats
 
 - **E15 — Sorts et espèces : changer de catégorie ou de biome avec une fiche ouverte envoie un
-  POST du code existant** (mineur, lu). `GLSpellsEditorPanel.jsx:104-106` et `:149-157`,
+  POST du code existant** — _traité en partie (#804) : envoi en vol et saisie non envoyée, E23 et E25 de l'[audit du 01/12](AUDIT_BUGS_GL_2026-12-01.md)_ (mineur, lu). `GLSpellsEditorPanel.jsx:104-106` et `:149-157`,
   `GLSpeciesEditorPanel.jsx:91-93` : 409 « existe déjà », puis toute frappe échoue.
 - **E16 — Sort du grimoire ouvert : une recherche qui l'exclut bascule sur le formulaire
-  historique** (mineur, lu). `selectedIsTenir` est déduit de la liste filtrée
+  historique** — _traité (#804)_ (mineur, lu). `selectedIsTenir` est déduit de la liste filtrée
   (`GLSpellsEditorPanel.jsx:81-86`).
 - **E17 — Zones du royaume : changer de zone dans les 800 ms perd les frappes et réenregistre la
-  zone suivante** (mineur, signalé). `useGLKingdomZoneEditor.js:129-148` et `:256-261`.
-- **E18 — Réseau trophique : « Tous les biomes » impossible à choisir** (mineur, lu).
+  zone suivante** — _traité en partie (#804) : dessin de zone et frappe pendant l'envoi, E27 de l'[audit du 01/12](AUDIT_BUGS_GL_2026-12-01.md)_ (mineur, signalé). `useGLKingdomZoneEditor.js:129-148` et `:256-261`.
+- **E18 — Réseau trophique : « Tous les biomes » impossible à choisir** — _traité en partie (#804) : « Tous les biomes » sans espèces, E28 de l'[audit du 01/12](AUDIT_BUGS_GL_2026-12-01.md)_ (mineur, lu).
   `GLFoodWebPanel.jsx:32-34` remet aussitôt le premier biome.
-- **E19 — « Mon sac » : niveau déjà vu partagé entre comptes d'un même poste** (mineur, lu).
+- **E19 — « Mon sac » : niveau déjà vu partagé entre comptes d'un même poste** — _traité (#804)_ (mineur, lu).
   `GLSeuilView.jsx:25` : la clé `gl_voyageur_seen_level` n'est pas propre au compte, alors que
   `GLCopisteMarges.jsx:34-37` le fait bien.
-- **E20 — Couleur de fond des repères : un PUT par mouvement du curseur** (mineur, signalé).
+- **E20 — Couleur de fond des repères : un PUT par mouvement du curseur** — _traité (#804), avec une régression, E24 de l'[audit du 01/12](AUDIT_BUGS_GL_2026-12-01.md)_ (mineur, signalé).
   `GLMarkerBackgroundSettings.jsx:86-104` : envois parallèles sans ordre garanti.
 - **E21 — QR de la classe : feuille et tablettes de la partie précédente** (mineur, lu).
   `GLClassLinkPanel.jsx:48-74` ne remet pas `link`, `qr` et `open` à zéro au changement de classe.
-- **E22 — Listes filtrées sans garde « dernière réponse gagne »** (mineur, signalé). C'était une
+- **E22 — Listes filtrées sans garde « dernière réponse gagne »** — _traité en partie (#804) : rechargement lancé par un enregistrement, E26 de l'[audit du 01/12](AUDIT_BUGS_GL_2026-12-01.md)_ (mineur, signalé). C'était une
   piste du § 10, désormais instruite. `useAdminCrud.js:86-97`, `GLUsersAdminView.jsx:21-42`,
   `GLGlossaryView.jsx:63-84`, `GLCopisteMarges.jsx:76-102`.
-- **Code mort** : `GLMascotPackManager` et `GLMascotPackWysiwygEditor` ne sont plus montés. Ils
+- **Code mort** — _traité en partie (#804) : dépendances orphelines, E30 de l'[audit du 01/12](AUDIT_BUGS_GL_2026-12-01.md)_ : `GLMascotPackManager` et `GLMascotPackWysiwygEditor` ne sont plus montés. Ils
   porteraient un défaut de création en double s'ils l'étaient à nouveau.
 
 ## 8. Accès, comptes, temps réel
 
-### A12 — Import de joueurs : classe trouvée par son seul nom — Vérifié
+### A12 — Import de joueurs : classe trouvée par son seul nom — Vérifié — Traité (#804)
+
+> _Traité côté serveur (#804) ; l'écran n'affiche pas la classe retenue, E29 de l'[audit du 01/12](AUDIT_BUGS_GL_2026-12-01.md)._
 
 - **Où** : `lib/gl/importPlayers.js:85-86` et `:130`.
 - **Défaut** :
@@ -369,22 +386,22 @@ Ce qui tient, relu sans constat (détail au § 10) :
 
 ### Autres constats
 
-- **A13 — Une socket G&L n'est jamais revérifiée après son abonnement** (mineur, lu).
+- **A13 — Une socket G&L n'est jamais revérifiée après son abonnement** — _traité en partie (#804) : projection, rebrassage, retour en salle, expiration, A18 à A20 de l'[audit du 01/12](AUDIT_BUGS_GL_2026-12-01.md)_ (mineur, lu).
   - Dans `lib/realtime.js:420-439` et `:575-605`, le droit n'est vérifié qu'à `subscribe:gl-game`.
   - Une tablette déconnectée ou refusée, un lien de classe régénéré, un joueur retiré ou désactivé
     continuent de recevoir `gl:game:*` tant que l'onglet reste ouvert.
-- **A14 — `link-foretmap` accepté pendant une prise de contrôle** (mineur, lu ; réglage coupé par
+- **A14 — `link-foretmap` accepté pendant une prise de contrôle** — _traité (#804)_ (mineur, lu ; réglage coupé par
   défaut).
   - `routes/gl/auth.js:1358-1371` ne teste pas `impersonating`, alors que `/me/export` le fait.
   - Le jeton rendu n'a plus la marque de prise de contrôle.
-- **A15 — La connexion révèle les comptes Google sans mot de passe** (mineur, lu).
+- **A15 — La connexion révèle les comptes Google sans mot de passe** — _traité (#804)_ (mineur, lu).
   - `routes/gl/auth.js:160-171` répond « lié à Google » avec n'importe quel mot de passe.
   - ForetMap répond le message générique (`routes/auth.js:770-772`).
-- **A16 — Les commentaires G&L émettent vers la salle temps réel de ForetMap** (mineur, lu).
+- **A16 — Les commentaires G&L émettent vers la salle temps réel de ForetMap** — _traité (#804)_ (mineur, lu).
   - `routes/gl/context-comments.js:226`, `:254`, `:284`, `:334` → salle `context_comments`, que
     rejoignent les seules sockets ForetMap.
   - Les identifiants fuient d'un produit à l'autre, et l'écran G&L ne se met pas à jour.
-- **A17 — « Tout accepter » valide toute demande en attente** (mineur, lu, à trancher, § 12).
+- **A17 — « Tout accepter » valide toute demande en attente** — _traité (#804)_ (mineur, lu, à trancher, § 12).
   - Le code de classe est permanent (`routes/gl/class-link.js:126-144`, `:225-235`).
   - Il n'y a ni plafond par équipe ni signalement d'une seconde demande pour la même équipe.
 
@@ -412,6 +429,15 @@ Les pistes du § 10 de l'audit du 19/11 toujours ouvertes :
   `GLTeamSessionView.jsx:50-63`). Le prochain évènement temps réel corrige l'écran.
 - Olu reste muet après un premier échec (J21).
 - Les listes filtrées n'ont pas de garde (E22).
+
+**État après #804 (1er décembre 2026)** pour les constats du 19/11 de ce tableau :
+
+- traités (#804) : M7, M8, M9, M10 (figé par un test), S5, S6, S7, S9, S10, S11, P2, P6, P7,
+  P8, P9, P10 (hors déplacement par le MJ, à trancher), P11, P12, C9, C10, E9, E10, E11, J9, J11,
+  J12, reste `TENIR_PHASE`, garde de `reloadGame`, A6 (a), A8, A9 (partie sûre), A11. S5 laisse
+  un effet de bord (S20 de l'[audit du 01/12](AUDIT_BUGS_GL_2026-12-01.md)) ;
+- traités en partie (#804) : M11 (équipe vide : M19 et M20 du 01/12), S8 (S19), J8 (J24) ;
+- non traités, à trancher : M6, S3, S4, P4, P5, A6 (b), A9 avec compte lié désactivé.
 
 ## 10. Relu sans constat, et non relu
 
