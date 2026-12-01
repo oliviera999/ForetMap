@@ -34,6 +34,10 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   au lieu de le perdre (`useGlTrameDefi.js`).
 - **J12** — « Appliquer les effets (MJ) » d'un repère : un double clic n'envoie qu'une demande ;
   le bouton est désactivé pendant l'envoi (`GLMarkerEffectPopover.jsx`).
+- **Code mort** — studio de packs mascotte GL supprimé (`GLMascotPackManager.jsx`,
+  `GLMascotPackWysiwygEditor.jsx`, `GLMascotPackPreviewPanel.jsx`), monté nulle part ; les routes
+  `/api/gl/mascots/packs*` restent. Inventaires d'imports et de styles en ligne mis à jour ;
+  `docs/MASCOT_PACK.md` et `docs/BACKLOG_IDEES.md` aussi.
 - Tests : `GLMarketViewOffre`, `GLFoodWebPanel`, `GLMarkerBackgroundSettings`, `useGlTrameDefi`
   (nouveaux) ; cas ajoutés dans `useGLKingdomZoneEditor`, `GLSeuilView`, `GLIntroAdminPanel`,
   `useGLVirtualDice`, `GLMarkerEffectPopover`.
