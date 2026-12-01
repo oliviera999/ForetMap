@@ -20,6 +20,7 @@ import {
   formatGameTimestamp,
   gameToEditForm,
 } from '../utils/glGameEditForm.js';
+import { mergeAutoSaveForm } from '../utils/mergeAutoSaveForm.js';
 
 // Sections chargées à la demande, avec reprise : pendant un déploiement, un morceau qui ne se
 // charge pas ne laisse plus la console sur « Chargement de la section… ».
@@ -217,14 +218,34 @@ export function GLGameMasterConsole({
   // l'enregistrement automatique : l'ancien `useEffect` posait le formulaire un rendu après la
   // clé, l'enregistrement voyait une « modification » et envoyait un PUT parasite (« Partie mise
   // à jour » au simple clic sur « Ouvrir », simulation du 7 novembre 2026).
-  const gameFormKey = game?.id
-    ? `${game.id}:${serializeAutoSaveValue(gameToEditForm(game))}`
+  //
+  // N2 (audit G&L du 02/12) : la clé ne contient plus le formulaire sérialisé. Une partie qui
+  // change sous le même id (réponse du PUT, rechargement) est FUSIONNÉE dans le formulaire : un
+  // champ modifié depuis la dernière version connue du serveur garde la saisie (chapitre choisi
+  // pendant l'envoi du nom). La remise à zéro (formulaire remplacé, ligne de base reposée) ne
+  // vaut que pour une autre partie, ou un formulaire sans saisie locale.
+  const serverGameForm = game?.id ? gameToEditForm(game) : null;
+  const serverGameFormKey = game?.id
+    ? `${game.id}:${serializeAutoSaveValue(serverGameForm)}`
     : null;
-  const [appliedGameFormKey, setAppliedGameFormKey] = useState(null);
-  if (gameFormKey !== appliedGameFormKey) {
-    setAppliedGameFormKey(gameFormKey);
-    if (game?.id) setEditGameForm(gameToEditForm(game));
+  const [appliedServerGame, setAppliedServerGame] = useState({ key: null, id: null, form: null });
+  const [gameFormEpoch, setGameFormEpoch] = useState(0);
+  if (serverGameFormKey !== appliedServerGame.key) {
+    setAppliedServerGame({ key: serverGameFormKey, id: game?.id ?? null, form: serverGameForm });
+    if (game?.id) {
+      const sameGame = appliedServerGame.id === game.id && appliedServerGame.form;
+      const hasLocalEdits =
+        sameGame &&
+        serializeAutoSaveValue(editGameForm) !== serializeAutoSaveValue(appliedServerGame.form);
+      if (hasLocalEdits) {
+        setEditGameForm(mergeAutoSaveForm(editGameForm, appliedServerGame.form, serverGameForm));
+      } else {
+        setEditGameForm(serverGameForm);
+        setGameFormEpoch((value) => value + 1);
+      }
+    }
   }
+  const gameFormKey = game?.id ? `${game.id}:${gameFormEpoch}` : null;
 
   // Partie « Tenir à deux » en cours : « Jouer le tour » est l'onglet ouvert par défaut.
   const tenirLive = Boolean(gameState?.tenir?.enabled) && String(game?.status || '') === 'live';
@@ -269,20 +290,47 @@ export function GLGameMasterConsole({
 
   const persistGameEdits = useCallback(async () => {
     if (!game?.id) return editGameForm;
+    const sentForm = editGameForm;
     try {
-      const payload = buildGameEditPayload(editGameForm, gameStatus);
+      // J28 : le chapitre ne part que s'il diffère de celui de la partie (et jamais en « Tenir »
+      // hors brouillon).
+      const payload = buildGameEditPayload(sentForm, gameStatus, {
+        tenir: Boolean(gameState?.tenir?.enabled),
+        currentChapterId: game.chapter_id ?? null,
+      });
       const updated = await apiGL(`/api/gl/games/${game.id}`, 'PUT', payload);
+      const updatedGame = updated?.game || updated;
+      const nextForm = gameToEditForm(updatedGame);
+      // N2 : la réponse ne fait autorité que sur ce qui est parti ; une saisie faite pendant le
+      // vol est gardée (et partira au prochain enregistrement). La version serveur est notée
+      // comme connue, pour que la fusion du rendu ne la reprenne pas pour une saisie.
+      if (updatedGame?.id != null) {
+        setAppliedServerGame({
+          key: `${updatedGame.id}:${serializeAutoSaveValue(nextForm)}`,
+          id: updatedGame.id,
+          form: nextForm,
+        });
+      }
+      setEditGameForm((current) => mergeAutoSaveForm(current, sentForm, nextForm));
       onGameStateChange(updated);
       showSuccess('Partie mise à jour.');
       await loadGames();
-      const nextForm = gameToEditForm(updated?.game || updated);
-      setEditGameForm(nextForm);
       return nextForm;
     } catch (err) {
       showFailure(err.message || 'Mise à jour de partie impossible');
       throw err;
     }
-  }, [game?.id, editGameForm, gameStatus, onGameStateChange, showSuccess, showFailure, loadGames]);
+  }, [
+    game?.id,
+    game?.chapter_id,
+    gameState?.tenir?.enabled,
+    editGameForm,
+    gameStatus,
+    onGameStateChange,
+    showSuccess,
+    showFailure,
+    loadGames,
+  ]);
 
   const { status: gameSaveStatus, error: gameSaveError } = useDebouncedAutoSave({
     value: editGameForm,
