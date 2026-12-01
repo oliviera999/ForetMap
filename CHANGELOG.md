@@ -9,6 +9,19 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Tests — G&L : quatre tests instables stabilisés (audit du 01/12, lot L)
+
+- **T1** `tests-ui/gl/MusicPlayer.test.jsx` : la piste de la toundra dépend du biome demandé, plus
+  du rang de l'appel (`mockReturnValueOnce` consommé par l'appel relancé à la fin du chargement de
+  la médiathèque) ; implémentation du faux remise à chaque test.
+- **T2** `tests/gl-settings.test.js` remet `modules.journal_enabled` à sa valeur d'avant dans un
+  `finally` ; `e2e/gl-histoire.spec.js` allume lui-même le module du carnet, puis le remet.
+- **T3** `tests/gl-tenir-simulation-7nov.test.js` : jets à faces fixées (`physique`), plus de 2 tiré
+  au hasard qui posait gB sur la Trame.
+- **T4** `tests/gl-ensemble-unifie-zones.test.js` : une partie par test, prérequis posés dans le test
+  (question de zone déjà posée, zone trouvée) ; zones et questions de lecture photographiées puis
+  restaurées, écritures remises en `finally` ; codes de glossaire tirés libres en base.
+
 ### Documentation — G&L : revue avant correction de l'audit du 1er décembre 2026
 
 - **`docs/AUDIT_BUGS_GL_2026-12-01.md`, § 13** : revue sur `main` (v1.270.5) des 33 constats de
