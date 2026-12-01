@@ -21,6 +21,12 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   ordre de fusion, migrations 402 à 404 réservées ; points restés ouverts avec leur choix par défaut.
 - Décisions cochées au § 12 de l'audit du 01/12 et au § 13.4 de l'audit du 30/11 ; index
   `docs/audits/README.md` mis à jour. Aucun code applicatif modifié.
+### Correctif — G&L : une page trouvée ne diffuse plus les soldes de l'équipe
+
+- En partie « Tenir à deux », l'évènement d'une page découverte qui porte le nouveau solde de chaque
+  membre de l'équipe est privé. Un élève, une tablette ou la projection voient la page, pas ces
+  soldes. Le prof les voit toujours. Le débit de gemmes, quand le réglage du jeu classique est
+  encore allumé, n'est pas modifié.
 
 ### Documentation — G&L : audit des bugs, troisième passe (1er décembre 2026)
 
