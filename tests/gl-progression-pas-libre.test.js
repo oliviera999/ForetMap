@@ -362,6 +362,32 @@ test('plafond à 0 : seules la bourse et le chemin bornent', async () => {
   }
 });
 
+test('S18 : plafond baissé entre le pot et le lancement — 400 avec le libellé de Progression, rien n’est débité', async () => {
+  const avant = await db.queryOne(
+    "SELECT effet_auto_json FROM gl_spells WHERE spell_code = 'SL002'",
+  );
+  try {
+    const c = await apresLeJet(0, { index: 4, bourse: 3 });
+    const pot = await brouillon(c, 0, { delta: 3 });
+    assert.equal(pot.status, 201, JSON.stringify(pot.body));
+    // Le prof baisse le plafond à 2 cases : le pot de 3 cases ne se lance plus.
+    await db.execute("UPDATE gl_spells SET effet_auto_json = ? WHERE spell_code = 'SL002'", [
+      JSON.stringify({ ...PAS_LIBRE, max_cases: 2 }),
+    ]);
+    const bourses = somme(await gemmes(c, 0));
+    const refus = await lancer(c, 0, pot.body.draft.id);
+    assert.equal(refus.status, 400, JSON.stringify(refus.body));
+    assert.equal(refus.body.code, 'SPELL_PARAM_DELTA');
+    assert.equal(refus.body.error, 'Progression : un nombre de cases entier, de 1 à 2.');
+    assert.equal(somme(await gemmes(c, 0)), bourses, 'rien n’est débité');
+    assert.equal(await indexDe(c, 0), 4, 'l’équipe ne bouge pas');
+  } finally {
+    await db.execute("UPDATE gl_spells SET effet_auto_json = ? WHERE spell_code = 'SL002'", [
+      avant.effet_auto_json,
+    ]);
+  }
+});
+
 test('journal : le libellé dit le sens et le nombre', () => {
   const libelle = (delta) =>
     presentJournalEvent(
