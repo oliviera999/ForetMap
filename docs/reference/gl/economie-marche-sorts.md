@@ -97,7 +97,9 @@ Les sorts se rangent à l'écran en **cinq moments** : « Avant de lancer », «
   l'équipe et la laisse relancer, et chaque jet attend alors « Garder ce jet ». 18 sorts sur l'année, 19 avec lui.
 - **Pas de quota par tour** : chaque sort a sa propre limite (par tour, par séance, par chapitre, par élève).
 - **Les sorts du Travail** sont payés au lancement et entrent dans les demandes du prof : « Honorer », ou « Refuser et
-  rembourser » (en entier). Resté sans réponse, un sort du Travail est rendu à la séance suivante ou au camp.
+  rembourser » (en entier). Resté sans réponse, un sort du Travail est rendu à la séance suivante ou au camp. La
+  séance suivante se compte depuis le lancement : un sort lancé en veillée vaut toute la séance qui suit, puis il est
+  rendu s'il n'a pas été honoré.
 - **Le Mentorat** : un seul par séance et par classe (le second est refusé avant tout paiement : « Un Mentorat est
   déjà prévu aujourd'hui. »). Le prof juge : « Réussi », ou « Pas encore » avec une piste ; l'élève retente une autre
   séance sans repayer. Un Mentorat que le prof n'a pas écouté repasse seul en « pas encore » à la séance suivante.

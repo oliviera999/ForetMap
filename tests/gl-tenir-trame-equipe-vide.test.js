@@ -78,3 +78,36 @@ test('équipe sans membre : jet sur la Trame → 201, équipe au bon rang, aucun
   );
   assert.equal(Number(ledger[0]?.c) || 0, 0, 'aucun gain de Trame au grand livre');
 });
+
+// Audit du 1er décembre 2026, M19 : sans membre, l'arrivée n'écrit aucune marque « effet
+// appliqué » (sinon la Trame resterait marquée jouée pour l'équipe, qui n'en toucherait rien
+// même après l'arrivée d'un membre) ; « Appliquer les effets (MJ) » sur une équipe vide répond
+// 400 « Aucun joueur dans cette équipe pour cette partie », puis 200 une fois un membre arrivé.
+test('M19 — équipe vide sur la Trame : aucun `marker_effect`, 400, puis 200 avec un membre', async () => {
+  const team = ctx.teams[3];
+  const trame = ctx.markers[2];
+  const effets = await queryAll(
+    "SELECT id FROM gl_game_events WHERE game_id = ? AND team_id = ? AND event_type = 'marker_effect'",
+    [ctx.game.id, team.id],
+  );
+  assert.equal(effets.length, 0, 'aucune marque « effet appliqué » sans membre');
+
+  const vide = await request(app)
+    .post(`/api/gl/games/${ctx.game.id}/markers/${trame.id}/apply-effects`)
+    .set(auth(ctx.adminToken))
+    .send({ teamId: team.id });
+  assert.equal(vide.status, 400, JSON.stringify(vide.body));
+  assert.equal(vide.body.error, 'Aucun joueur dans cette équipe pour cette partie');
+
+  const membre = ctx.players.find((p) => p.teamId === Number(team.id));
+  await execute('INSERT INTO gl_team_members (game_id, team_id, player_id) VALUES (?, ?, ?)', [
+    ctx.game.id,
+    team.id,
+    membre.id,
+  ]);
+  const ok = await request(app)
+    .post(`/api/gl/games/${ctx.game.id}/markers/${trame.id}/apply-effects`)
+    .set(auth(ctx.adminToken))
+    .send({ teamId: team.id });
+  assert.equal(ok.status, 200, JSON.stringify(ok.body));
+});

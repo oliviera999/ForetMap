@@ -71,7 +71,11 @@ export function useGLMarkerArrival({
         result: null,
       });
       try {
-        const body = { excludeCodes };
+        // `arrivee: true` (audit du 01/12, M12 A′) : le plateau présente une ARRIVÉE. En « Tenir »,
+        // le serveur refuse (409) une question qui n'est pas due par un jet de ce tour — vent,
+        // sort, pose à la main — et aucune fenêtre ne s'ouvre ; hors « Tenir », le champ est
+        // ignoré. La présentation manuelle du prof passe par `useGlQuestionDeCase`, sans ce champ.
+        const body = { excludeCodes, arrivee: true };
         if (teamId != null) body.teamId = teamId;
         const data = await apiGL(
           `/api/gl/games/${gameId}/markers/${marker.id}/present-question`,

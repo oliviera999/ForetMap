@@ -64,7 +64,8 @@ C'est votre poste pendant le tour, en **mode séance** : la barre du haut se ré
   physiques), sorts du Travail à honorer (« Honorer », ou « Refuser et rembourser »), défis de case à juger
   (« Relevé » recule le voile de deux cases, « Pas encore » ne fait rien), Lettres à relire, Mentorats à écouter,
   chimères à relire. Rien n'y reste sans sortie : ce que vous n'avez pas traité se règle seul à la clôture du tour,
-  à la séance suivante ou au camp.
+  à la séance suivante ou au camp. Un sort lancé en veillée, entre deux séances, reste dans les demandes pendant
+  toute la séance qui suit : vous avez cette séance pour l'honorer.
 - **Les tablettes** : une ligne (« 4 tablettes connectées ✓ »), dépliée d'office si une tablette attend. « Tout
   accepter » fait entrer les tablettes en début de séance ; « Accepter », « Refuser » et « Déconnecter », une par
   une.
@@ -134,7 +135,10 @@ n'importe quel membre peut toucher. Ils tournent à chaque cours.
 **La question de case et la sonde.** Juste : l'équipe avance d'une case de plus (de trois si elle est sous le voile) et
 reçoit une sonde ; la carte dit « Sondez le paysage : touchez un dessin. ». La sonde dit « chaud », « tiède » ou
 « froid », jamais une page ; dans une zone où une page dort, au moins « chaud » ; les deux fouilles restent. Une sonde
-non jouée se perd à la clôture du tour. Le détail des questions : [Questions et pédagogie](qcm-et-pedagogie.md).
+non jouée se perd à la clôture du tour. Une question ne se joue qu'après un jet : une équipe posée sur une case
+question par le vent, un sort ou par vous n'y répond pas, et votre plateau n'ouvre plus seul une question qui n'est pas
+due. Vous pouvez toujours la présenter à la main. Le réglage « Question de case » coupé, la case question devient une
+case ordinaire : aucune question, et la main passe. Le détail des questions : [Questions et pédagogie](qcm-et-pedagogie.md).
 
 **Les plumes de l'oiseau.** À chaque fouille ou sonde, l'oiseau vole jusqu'au point touché, s'y pose et laisse une
 plume, qui reste tout le chapitre : couchée, froid ; penchée, tiède ; droite, chaud ; dorée, une page dort ici. Quand
@@ -275,8 +279,6 @@ compte au développement suivant.
 - **Une heure d'attente après une erreur.** La règle du jeu veut qu'une erreur ne coûte rien, pas même du temps ; la
   plateforme du lycée fait attendre une heure avant de retenter une fiche ou l'Histoire. L'écart est voulu, à juger
   en classe ; revenir à zéro est un réglage.
-- **Le libellé du réglage de la question de case** promet encore un second jet après une bonne réponse : il n'y en a
-  pas.
 - **Le sort Relance** est éteint (réglage « Sort Relance ») : aucun écran ne le propose ; le rallumer rouvre l'attente
   « Garder ce jet » après chaque jet.
 - **La page Histoire** ne s'ouvre pas sur la tablette d'équipe : chaque élève la valide depuis son compte.

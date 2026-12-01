@@ -135,6 +135,58 @@ describe('useGLMarkerArrival', () => {
 
     expect(result.current.popover).toBeNull();
   });
+
+  // Audit du 01/12, M12 (A′) : le plateau dit au serveur qu'il présente une ARRIVÉE ; en
+  // « Tenir », une question qui n'est pas due est refusée (409) et aucune fenêtre ne s'ouvre.
+  test('le corps porte toujours `arrivee: true`', async () => {
+    vi.mocked(apiGL).mockResolvedValue({
+      questionCode: 'QCM0001',
+      presentation: { question: 'Test ?', choices: [], presentationToken: 'tok' },
+    });
+    const { result } = renderHook(() =>
+      useGLMarkerArrival({
+        teams: [{ id: 1, position_marker_id: null }],
+        markers: [QUESTION_MARKER],
+        gameId: 42,
+        watchTeamId: 1,
+      }),
+    );
+    await act(async () => {
+      await result.current.presentAtMarker(QUESTION_MARKER, { teamId: 1, force: true });
+    });
+    expect(apiGL).toHaveBeenCalledWith(
+      '/api/gl/games/42/markers/10/present-question',
+      'POST',
+      expect.objectContaining({ teamId: 1, arrivee: true }),
+    );
+  });
+
+  test('question non due (409 `QUESTION_NON_DUE`) : aucune fenêtre ne s’ouvre', async () => {
+    const err = new Error('Cette case ne pose pas de question ce tour-ci.');
+    err.status = 409;
+    err.code = 'QUESTION_NON_DUE';
+    vi.mocked(apiGL).mockRejectedValue(err);
+    const { result } = renderHook(() =>
+      useGLMarkerArrival({
+        teams: [{ id: 1, position_marker_id: null }],
+        markers: [QUESTION_MARKER],
+        gameId: 42,
+        watchTeamId: 1,
+      }),
+    );
+    act(() => {
+      result.current.schedulePresentOnArrival(QUESTION_MARKER, 1, { force: true });
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(560);
+    });
+    expect(apiGL).toHaveBeenCalledWith(
+      '/api/gl/games/42/markers/10/present-question',
+      'POST',
+      expect.objectContaining({ arrivee: true }),
+    );
+    expect(result.current.popover).toBeNull();
+  });
 });
 
 // Lot ecrans-3 : sur un chemin numéroté, la fenêtre de case attend le dernier saut de la mascotte.
