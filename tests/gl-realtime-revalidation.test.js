@@ -196,3 +196,83 @@ test('A13 : « Déconnecter » une tablette (route du prof) la sort aussitôt du
   assert.ok(await Promise.race([refus.then(() => true), pause(3000).then(() => false)]));
   assert.equal(await compterEvenements(sTablette, gameId), 0);
 });
+
+/**
+ * Audit G&L du 01/12, A19 (projection) : « nouveau lien » et la révocation de la projection
+ * n'appelaient pas `revalidateGlGameRoom` ; l'ancien écran projeté gardait le direct jusqu'à la
+ * passe périodique (60 s).
+ */
+test('A19 : « nouveau lien » puis « révoquer » sortent la projection du flux en moins d’une seconde', async () => {
+  const ctx = await createTenirGame({ stamp: `${Date.now()}rv5` });
+  const gameId = Number(ctx.game.id);
+  const auth = { Authorization: `Bearer ${ctx.adminToken}` };
+
+  const premier = await request(app)
+    .post(`/api/gl/games/${gameId}/projection-token`)
+    .set(auth)
+    .send({});
+  assert.equal(premier.status, 201, JSON.stringify(premier.body));
+  const sAncien = await connect(premier.body.token);
+  await abonner(sAncien, gameId);
+
+  const refusAncien = new Promise((resolve) => {
+    sAncien.once('gl:game:subscription-refused', resolve);
+  });
+  const second = await request(app)
+    .post(`/api/gl/games/${gameId}/projection-token`)
+    .set(auth)
+    .send({});
+  assert.equal(second.status, 201, JSON.stringify(second.body));
+  assert.ok(
+    await Promise.race([refusAncien.then(() => true), pause(1000).then(() => false)]),
+    'nouveau lien : l’ancienne projection sort de la salle en moins d’une seconde',
+  );
+  assert.equal(await compterEvenements(sAncien, gameId), 0, 'ancienne projection : plus de flux');
+
+  const sNouveau = await connect(second.body.token);
+  await abonner(sNouveau, gameId);
+  const refusNouveau = new Promise((resolve) => {
+    sNouveau.once('gl:game:subscription-refused', resolve);
+  });
+  const revoke = await request(app)
+    .post(`/api/gl/games/${gameId}/projection-token`)
+    .set(auth)
+    .send({ revoke: true });
+  assert.equal(revoke.status, 200, JSON.stringify(revoke.body));
+  assert.ok(
+    await Promise.race([refusNouveau.then(() => true), pause(1000).then(() => false)]),
+    'révocation : la projection sort de la salle en moins d’une seconde',
+  );
+  assert.equal(await compterEvenements(sNouveau, gameId), 0, 'projection révoquée : plus de flux');
+});
+
+/**
+ * Audit G&L du 01/12, A20 : `revalidateGlSocket` réhydratait les claims gardés sans tester `exp`.
+ * Un écran de projection (jeton de 12 h) laissé ouvert recevait encore le direct le lendemain.
+ */
+test('A20 : une socket dont le jeton a expiré est coupée à la revérification', async () => {
+  const ctx = await createTenirGame({ stamp: `${Date.now()}rv6` });
+  const gameId = Number(ctx.game.id);
+  const joueur = ctx.players[0];
+  // Même jeton que le joueur, valable deux secondes seulement.
+  const { signJwtToken } = require('../lib/auth/jwtPipeline');
+  const { JWT_SECRET } = require('../middleware/requireTeacher');
+  const jwt = require('jsonwebtoken');
+  const { iat: _iat, exp: _exp, ...claims } = jwt.decode(joueur.token);
+  const court = signJwtToken(claims, JWT_SECRET, { expiresIn: 2 });
+
+  const sCourt = await connect(court);
+  await abonner(sCourt, gameId);
+  const { exp } = jwt.decode(court);
+  await pause(Math.max(0, exp * 1000 - Date.now()) + 100);
+
+  const coupure = new Promise((resolve) => {
+    sCourt.once('disconnect', resolve);
+  });
+  await realtime.revalidateGlGameRoom(gameId);
+  assert.ok(
+    await Promise.race([coupure.then(() => true), pause(3000).then(() => false)]),
+    'jeton expiré : la socket est coupée',
+  );
+  assert.equal(await compterEvenements(sCourt, gameId), 0);
+});

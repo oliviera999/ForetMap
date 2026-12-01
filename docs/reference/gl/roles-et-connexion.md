@@ -448,7 +448,13 @@ lecture seule**, sans aucun geste de jeu, sans aucune bourse, sans le motif d'un
 seuls boutons changent l'affichage (« La page du jour » ou « À la prochaine séance », et « Voir le
 plateau ») ; le détail est dans le [guide du MJ](guide-du-mj.md). Le lien s'éteint à la clôture
 du chapitre ou quand le MJ le révoque : l'écran dit alors « Cette projection est fermée. ». Un
-lien révoqué ne lit plus rien, ni la partie ni les contenus du jeu.
+lien révoqué ne lit plus rien, ni la partie ni les contenus du jeu. Générer un **nouveau lien**
+révoque l'ancien : l'écran qui l'affichait cesse **aussitôt** de suivre le tour (avant, il le
+suivait encore jusqu'à une minute). Un lien arrivé au bout de ses douze heures cesse aussi de
+suivre le tour, même si l'écran est resté ouvert.
+
+Quand le MJ retire un élève d'une équipe puis l'y remet, l'écran de l'élève reprend le direct de
+lui-même dans la minute, sans rechargement.
 
 La musique du monde se joue **sur la projection seule** (jamais sur une tablette) : au premier
 lancement sur un poste, touchez « Activer le son ». Les sons du tour (dés, page trouvée, oiseau)
