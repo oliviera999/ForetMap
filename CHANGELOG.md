@@ -9,6 +9,13 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Correctif — G&L : une page trouvée ne diffuse plus les soldes de l'équipe
+
+- En partie « Tenir à deux », l'évènement d'une page découverte qui porte le nouveau solde de chaque
+  membre de l'équipe est privé. Un élève, une tablette ou la projection voient la page, pas ces
+  soldes. Le prof les voit toujours. Le débit de gemmes, quand le réglage du jeu classique est
+  encore allumé, n'est pas modifié.
+
 ### Documentation — G&L : audit des bugs, troisième passe (1er décembre 2026)
 
 - **`docs/AUDIT_BUGS_GL_2026-12-01.md`** : relecture du code de #804 (16 lots de l'audit du 30/11),

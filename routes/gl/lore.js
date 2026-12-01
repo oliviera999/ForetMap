@@ -25,7 +25,11 @@ const { sendXlsxAttachment, wrapXlsxRoute } = require('../../lib/glXlsxAttachmen
 const { isFeuilletInChapterPool } = require('../../lib/glFeuilletChapterPool');
 const { FEUILLET_BUNDLES, grantFeuilletBundleForGame } = require('../../lib/glFeuilletBundleGrant');
 const { resolveTeamContext } = require('../../lib/glTeamContext');
-const { recordFeuilletEvent } = require('../../lib/glLoreFeuilletEvents');
+const {
+  recordFeuilletEvent,
+  evenementFeuilletSansSoldesPublics,
+} = require('../../lib/glLoreFeuilletEvents');
+const { isTenirGame } = require('../../lib/glTenir');
 const { insertGameEvent } = require('../../lib/glGameEvents');
 const { emitGlGameEvent } = require('../../lib/realtime');
 const {
@@ -458,7 +462,7 @@ router.post(
     }
 
     const game = await queryOne(
-      `SELECT id, chapter_id, status, lore_feuillet_retrigger, lore_effacement_enabled,
+      `SELECT id, chapter_id, status, tenir_profil, lore_feuillet_retrigger, lore_effacement_enabled,
             lore_gemme_costs_enabled, lore_heart_rewards_enabled
        FROM gl_games WHERE id = ? LIMIT 1`,
       [gameId],
@@ -506,6 +510,7 @@ router.post(
 
     const gameplaySettings = await getGameplaySettings();
     const loreSettings = resolveLoreSettings(game, gameplaySettings);
+    const tenir = isTenirGame(gameplaySettings, game);
 
     const kingdomZoneId = parseId(req.body?.kingdomZoneId ?? req.body?.zoneId);
     // Contrôle rapide hors transaction : évite d'ouvrir une tx pour un doublon
@@ -582,13 +587,16 @@ router.post(
           actorType,
           actorId: String(req.glAuth.userId),
           eventType: 'feuillet_discovered',
-          payload: {
-            feuilletCode: code,
-            titre: feuillet.titre,
-            kingdomZoneId,
-            effacementPct,
-            vitality: vitalityPayload,
-          },
+          payload: evenementFeuilletSansSoldesPublics(
+            {
+              feuilletCode: code,
+              titre: feuillet.titre,
+              kingdomZoneId,
+              effacementPct,
+              vitality: vitalityPayload,
+            },
+            tenir,
+          ),
         });
       });
     } catch (err) {
