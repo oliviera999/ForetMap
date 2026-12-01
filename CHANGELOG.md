@@ -9,6 +9,23 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrections — G&L : relectures d'état et temps réel côté écran (audit du 30/11, lot 4)
+
+- **`reloadGame`** (`useGlGameRuntime.js`, `GLTeamSessionView.jsx`) : chaque relecture de la
+  partie prend un numéro ; seule la réponse de la plus récente s'applique, erreur comprise. Une
+  lecture ancienne revenue la dernière (temps réel, geste, changement de partie active)
+  n'affiche plus un état périmé, et son erreur ne recouvre plus l'état récent.
+- **J19** (`useGlTenirEquipe.js`) : à la fin du compte à rebours d'une péripétie, chaque tablette
+  ferme chez elle et envoie « passer » en silence (`perimeSilencieux`). Les tablettes suivantes,
+  refusées par le serveur (`ETAT_PERIME`, voulu), n'affichent plus d'erreur. Un spectateur
+  n'envoie plus rien.
+- **J21** (`useGlTenirOlu.js`) : le catalogue d'Olu se garde par partie (`Map` par `gameId`, avec
+  une lecture en cours par partie). Un échec de lecture n'est plus mis en cache : Olu relit le
+  catalogue au prochain évènement ou au prochain montage, au lieu de rester muet jusqu'au
+  rechargement de la page.
+- Tests : `tests-ui/gl/useGlGameRuntime.test.jsx`, `GLTeamSessionView.test.jsx`,
+  `useGlTenirOlu.test.jsx`, et le nouveau `useGlTenirEquipePeripetie.test.jsx`.
+
 ### Documentation — G&L : revue avant correction de l'audit des bugs du 30/11 (01/12/2026)
 
 - `docs/AUDIT_BUGS_GL_2026-11-30.md`, nouveau § 13 : les 87 constats encore ouverts (47 du 30/11,

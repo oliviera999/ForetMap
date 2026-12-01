@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { apiGL } from '../../services/apiGL.js';
 import { GL_EQUIPE_ETAT_EVENT } from '../../services/glEquipeEtatEvents.js';
 import { acquireGlSocket, subscribeGlGame } from '../../realtime/glSocketClient.js';
@@ -47,13 +47,19 @@ export function GLTeamSessionView({ auth, token, modules = null, onQuit, onEnded
   const [gameState, setGameState] = useState(null);
   const [error, setError] = useState('');
 
+  // « Dernière réponse gagne » (audit 30/11/2026, lot 4) : la plus ancienne relecture peut
+  // revenir la dernière ; seule la réponse de l'appel le plus récent s'applique, erreur comprise.
+  const reloadSeqRef = useRef(0);
   const reloadGame = useCallback(async () => {
+    const seq = ++reloadSeqRef.current;
     if (!gameId) return;
     try {
       const data = await apiGL(`/api/gl/games/${gameId}`);
+      if (seq !== reloadSeqRef.current) return;
       setGameState(toGameViewModel(data));
       setError('');
     } catch (err) {
+      if (seq !== reloadSeqRef.current) return;
       if (err?.teamSessionEnded || err?.status === 401) {
         onEnded?.(err.message || '');
         return;
