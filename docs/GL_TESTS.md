@@ -86,7 +86,7 @@ Ce document centralise les commandes et la matrice de couverture pour Gnomes & L
 ### Mascottes, médias, carte
 
 - `gl-mascots.test.js`, `gl-mascots-errors.test.js`, `gl-mascots-query-validation.test.js`
-- `gl-mascot-catalog.test.js`, `gl-mascot-pack-to-visit.test.js`, `gl-visit-map-mascot-css.test.js`
+- `gl-mascot-catalog.test.js`, `gl-visit-map-mascot-css.test.js`
 - `gl-image-frame.test.js`, `gl-image-frame-parity.test.js`, `gl-asset-manifest.test.js`
 - `gl-zone-content.test.js`, `gl-zone-content-detect.test.js`, `gl-map-zone-detect.test.js`, `gl-zone-at-pct.test.js`
 - `gl-kingdom-map-query-validation.test.js`, `gl-biomes-registry.test.js`, `gl-plateau-board-slug.test.js`, `gl-plateau-audio-slug.test.js`

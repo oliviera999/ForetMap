@@ -64,7 +64,7 @@ alwaysApply: false
   `src/gl/hooks/useGLMascotStateMachine.js`. UI/preview partagée : `src/shared/mascot-pack/`.
 - Validation Zod `src/utils/glMascotPack.js` avec **miroir CJS** `lib/gl-pack/mascotPack.js`
   maintenu par **`npm run sync:gl-pack-lib`** (enchaîné au build) — indispensable pour la prod
-  « runtime » sans `src/`. Conversion `src/utils/glMascotPackToVisit.js` pour `sprite_cut`.
+  « runtime » sans `src/`.
 
 ## Cadres d'image GL
 - Tout cadrage image (charte, markdown, chapitres, avatar) passe par `src/utils/glImageFrame.js`
