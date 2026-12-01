@@ -91,7 +91,19 @@ router.get(
       [gameId],
     );
     // Aperçu (prof) : honneurs tels qu'ils seraient attribués maintenant — jamais un classement d'élèves.
-    const apercu = isMj(req) ? await computeHonneurs(db, gameId) : null;
+    // Audit du 30/11, M9 : la première arrivée au camp (Avant-garde) entre dans l'aperçu, comme
+    // à l'attribution.
+    let apercu = null;
+    if (isMj(req)) {
+      const state = await queryOne(
+        'SELECT premiere_arrivee_team_id FROM gl_game_tenir_state WHERE game_id = ? LIMIT 1',
+        [gameId],
+      );
+      apercu = await computeHonneurs(db, gameId, {
+        premiereArriveeTeamId:
+          state?.premiere_arrivee_team_id != null ? Number(state.premiere_arrivee_team_id) : null,
+      });
+    }
     return res.json({
       honneurs: rows.map((r) => ({
         ...r,

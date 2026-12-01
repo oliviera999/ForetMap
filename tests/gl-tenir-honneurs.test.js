@@ -96,6 +96,25 @@ test('computeHonneurs : un honneur par équipe au plus, le second va à la suiva
   assert.equal(sceaux.mains, gB, 'gnomes : le plus de pages réparées');
 });
 
+/**
+ * Audit du 30/11/2026, M9 — l'aperçu des honneurs servi au prof (`GET /tenir/honneurs`) appelait
+ * `computeHonneurs` sans la première arrivée : l'Avant-garde (`eclaireurs`) n'y figurait jamais.
+ */
+test('aperçu du prof : la première arrivée au camp donne l’Avant-garde, comme à l’attribution', async () => {
+  const [gA] = ctx.teams.map((t) => Number(t.id));
+  const res = await request(app).get(api('/tenir/honneurs')).set(auth(ctx.adminToken));
+  assert.equal(res.status, 200, JSON.stringify(res.body));
+  assert.ok(res.body.apercu, 'le prof reçoit l’aperçu');
+  const by = Object.fromEntries(res.body.apercu.honneurs.map((h) => [h.honneur, h.teamId]));
+  assert.equal(by.eclaireurs, gA, 'Avant-garde : la première équipe arrivée au camp');
+  const direct = await computeHonneurs(db, ctx.game.id, { premiereArriveeTeamId: gA });
+  assert.deepEqual(res.body.apercu.honneurs, direct.honneurs, 'même calcul qu’à l’attribution');
+  // Un élève ne reçoit jamais d'aperçu (pas de classement).
+  const eleve = await request(app).get(api('/tenir/honneurs')).set(auth(ctx.players[0].token));
+  assert.equal(eleve.status, 200, JSON.stringify(eleve.body));
+  assert.equal(eleve.body.apercu, undefined);
+});
+
 test('attribuerHonneursTx : titres par biome, propagés aux membres, idempotent ; clôture de partie', async () => {
   const settings = await getGameplaySettings();
   const result = await withTransaction((tx) =>

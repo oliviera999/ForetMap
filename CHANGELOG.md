@@ -9,6 +9,23 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : tour, fin de l'ordre, honneurs, surfaces (audit du 30/11, lot 1)
+
+- **J13 (serveur)** : `POST …/tenir/tour/equipe-suivante` accepte `equipeAttendue` (facultatif) ;
+  comparé sous le verrou du tour, il refuse un second « Équipe suivante » (ou « Passer ») arrivé
+  après que la main a déjà passé (409 `EQUIPE_CHANGEE`). Deux appuis rapprochés ne sautent plus
+  une équipe ; sans le champ, rien ne change.
+- **M16** : Relance allumée, au tableau, une arrivée en suspens sur une case question est
+  confirmée avant le contrôle de la question due ; « Équipe suivante » répond alors 409
+  `QUESTION_DUE` et la main reste, la confirmation validée et émise.
+- **M17** : `olu-corrige` refuse une équipe d'une autre partie ou inconnue (404 `TEAM_NOT_FOUND`)
+  au lieu de l'écrire et de créditer la Lumière.
+- **M8** : « Tout au tableau » (`POST …/tenir/surface`) relit les surcharges sous le verrou de la
+  partie : une montée d'escalier concurrente n'est plus perdue.
+- **M9** : l'aperçu des honneurs du prof compte la première arrivée au camp (Avant-garde).
+- **M10** : test qui fige la décision du 1er décembre (page tenue hors phase « jeu » = veillée,
+  limite de la semaine comprise) ; une phrase au § 6 des règles.
+
 ### Documentation — G&L : revue avant correction de l'audit des bugs du 30/11 (01/12/2026)
 
 - `docs/AUDIT_BUGS_GL_2026-11-30.md`, nouveau § 13 : les 87 constats encore ouverts (47 du 30/11,

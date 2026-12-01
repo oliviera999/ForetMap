@@ -138,7 +138,7 @@ Un tour est un objet serveur à **phases** : `ouverture` → `jeu` → `souffle`
 - Une page `trouvee` ou `reparee` est **tenue** quand une équipe **de l'autre peuple** que la découvreuse l'ouvre **et répond juste à sa question de lecture** (`questions-lecture.json` : une question par page, 4 choix, sur le contenu de la page ; retentatives illimitées, aucune perte). Un « pas encore » peut porter un retour propre au choix touché.
 - À l'instant où elle est tenue (M19) : **+1 gemme à chaque membre présent de l'équipe qui la fait tenir** (les lecteurs), **Retrait compris** : la conduite ne passe par aucune monnaie ; plafond appliqué ; **rien à l'équipe qui l'a trouvée**. En veillée, le gain va aux membres de l'équipe du lecteur. Payer et recevoir ne suivent pas la même règle, et c'est voulu : un membre en retrait ne verse pas au pot d'un sort (§ 8), mais il reçoit la gemme de la page que son équipe fait tenir.
 - Une page ouverte par une équipe du **même** peuple que la découvreuse passe `read` pour elle (lecture), sans gain. Une page tenue reste lisible par tous.
-- **Veillée** : un élève connecté peut ouvrir et tenir une page pour son équipe (limite hebdomadaire, § 14).
+- **Veillée** : un élève connecté peut ouvrir et tenir une page pour son équipe (limite hebdomadaire, § 14). Hors de la phase « jeu » (voile, ouverture du tour suivant, tour clos), une page ouverte ou tenue compte comme veillée, limite comprise (décision du 1er décembre 2026).
 - Lecture gratuite partout.
 
 ## 7. Le voile

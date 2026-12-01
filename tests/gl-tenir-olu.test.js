@@ -41,6 +41,41 @@ test('une erreur du jour par tour, servie à l’ouverture ; la correction ne so
   assert.equal(lignes.body.moments.dice_roll, 'jet');
 });
 
+/**
+ * Audit du 30/11/2026, M17 — `olu-corrige` écrivait le `teamId` du corps sans vérifier qu'il
+ * appartient à la partie, et créditait la Lumière. Une équipe d'une autre partie (ou inconnue)
+ * est refusée (404 `TEAM_NOT_FOUND`) sans rien écrire.
+ */
+test('olu-corrige : une équipe d’une autre partie (ou inconnue) → 404, rien n’est écrit', async () => {
+  const autre = await createTenirGame({ stamp: `olu-autre-${Date.now()}` });
+  const etrangere = autre.teams[0].id;
+  const compte = async (type) =>
+    Number(
+      (
+        await queryOne(
+          'SELECT COUNT(*) AS n FROM gl_game_events WHERE game_id = ? AND event_type LIKE ?',
+          [ctx.game.id, type],
+        )
+      ).n,
+    );
+  const lumiereAvant = await compte('lumiere%');
+  for (const teamId of [etrangere, 2147483000]) {
+    const res = await request(app)
+      .post(api('/tenir/tour/olu-corrige'))
+      .set(auth(ctx.adminToken))
+      .send({ teamId });
+    assert.equal(res.status, 404, JSON.stringify(res.body));
+    assert.equal(res.body.code, 'TEAM_NOT_FOUND');
+  }
+  const round = await queryOne(
+    'SELECT olu_corrige_team_id FROM gl_game_rounds WHERE game_id = ? AND round_number = 1',
+    [ctx.game.id],
+  );
+  assert.equal(round.olu_corrige_team_id, null, 'aucune équipe désignée');
+  assert.equal(await compte('olu_corrige'), 0, 'aucune correction au journal');
+  assert.equal(await compte('lumiere%'), lumiereAvant, 'Lumière inchangée');
+});
+
 test('corrigé par une équipe : événement olu_corrige avec la correction ; pas de Lumière si désactivée ; une seule fois', async () => {
   const team = ctx.teams[1];
   const res = await request(app)
