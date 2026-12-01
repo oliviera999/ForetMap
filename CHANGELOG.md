@@ -24,6 +24,19 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   flux : bourse de départ, réserve de la caravane ; un sort remboursé est déduit des dépenses ; les
   échanges du Marché restent lus dans leur table. Une partie sans grand livre (avant la migration
   334) garde l'ancien calcul (`lib/glPlayerStats.js`).
+### Correctif — G&L : une page trouvée en « Tenir » ne coûte aucune gemme et ne montre aucun solde
+
+- En partie « Tenir à deux », trouver une page (étude d'une espèce, terme du glossaire, page
+  présentée par le prof) ne débite plus aucune gemme, même avec le réglage du jeu classique
+  « Coûts en gemmes (feuillets) » allumé. Ce réglage est désormais **éteint par défaut**.
+- L'évènement de la page est privé dès qu'il porte une clé `vitality`, sans condition de débit ;
+  la consultation d'un élément (glossaire…) reconnaît enfin la partie « Tenir » : une autre
+  équipe et la projection voient la page, jamais les bourses. La traversée d'une zone feuillet
+  affiche un coût de 0 en « Tenir ».
+- Une page révélée pour une équipe sans membre (le prof vise une équipe vide) s'écrit sans débit,
+  au lieu d'un refus `TEAM_EMPTY` qui perdait la page après avoir consommé la « première étude ».
+  Sur la présentation de page, l'ancien `400` devient un succès sans débit.
+- Audit du 01/12/2026, constats M18 et M20 (lot A).
 
 ### Documentation — G&L : revue avant correction de l'audit du 1er décembre 2026
 

@@ -29,7 +29,9 @@ réussi, une arrivée ne rapportent aucune gemme, et une erreur n'en coûte aucu
 - **Ce qui en donne** : une page tenue (une gemme à chaque membre présent de l'équipe qui la fait tenir, retrait
   compris), une case Trame (une gemme à chaque membre), le carnet complet (une gemme à toute la classe), un don ou un
   échange au Marché. Réparer une page pâlie ne donne rien : la page réparée attend son lecteur de l'autre peuple.
-- **Ce qui en prend** : un sort, un échange, un don, une parure, l'oiseau chapardeur. Rien d'autre.
+- **Ce qui en prend** : un sort, un échange, un don, une parure, l'oiseau chapardeur. Rien d'autre : trouver une
+  page (étude d'une espèce, terme du glossaire, page présentée par le prof) ne coûte aucune gemme, même si le
+  réglage du jeu classique « Coûts en gemmes (feuillets) » est allumé (il est éteint par défaut).
 - **La réserve de la caravane** : un gain qui dépasserait le plafond d'un élève va à la réserve de son équipe. Elle
   paie en premier les sorts de l'équipe ; elle se lit dans le tiroir « L'équipe » (jamais en projection) et s'éteint
   au camp.
