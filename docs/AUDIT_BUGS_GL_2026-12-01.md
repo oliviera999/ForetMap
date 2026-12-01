@@ -22,6 +22,12 @@ Un préfixe nouveau, **T**, regroupe les tests instables ou en échec.
 L'audit du 30/11 porte désormais, sur chaque constat corrigé, la mention « traité (#804) » ou
 « traité en partie (#804) », avec le renvoi au constat d'ici qui en décrit le reste.
 
+> **État au 2 décembre 2026.** Les quinze lots du § 13.5 ont été fusionnés le 1er décembre par la PR
+> #826 (lots #810 à #825). Chaque constat corrigé porte la mention « traité (#826) » ou « traité en
+> partie (#826) », avec le renvoi au constat de l'[audit du 02/12](AUDIT_BUGS_GL_2026-12-02.md) qui
+> en décrit le reste ; les constats du 30/11 tranchés le 01/12 sont marqués dans le second tableau
+> du § 13.2. Le texte d'origine des constats n'est pas modifié.
+
 ## 1. Méthode et niveau de preuve
 
 Six relectures indépendantes, en lecture seule, une par domaine : moteur du tour ; sorts, Marché
@@ -84,7 +90,7 @@ Ce qui tient, relu sans constat (détail au § 9) :
 
 ## 3. Moteur du tour
 
-### M18 — « Tenir » : étudier une espèce débite toute l'équipe et diffuse les soldes — Rejoué
+### M18 — « Tenir » : étudier une espèce débite toute l'équipe et diffuse les soldes — Rejoué — Traité (#826)
 
 - **Où** : `lib/glLoreFeuilletEffects.js:59-61` (`applyFeuilletVitalityEffects`) ;
   `lib/glLoreFeuilletSpeciesReveal.js:207-237` ; `routes/gl/learning.js:380-405` ;
@@ -119,7 +125,7 @@ Ce qui tient, relu sans constat (détail au § 9) :
 
 ### Autres constats du moteur
 
-- **M19 — M11 : une équipe sans membre laisse une marque « effet appliqué » et un message faux**
+- **M19 — M11 : une équipe sans membre laisse une marque « effet appliqué » et un message faux** — _traité (#826)_
   (mineur, lu ; correction incomplète du lot 2).
   - `lib/glMarkerVitalityEffects.js:222-234` rend `{ applied: false, reason: 'TEAM_EMPTY' }` en
     gardant `vitalityRequired: true` et `resolvedEffect`.
@@ -130,7 +136,7 @@ Ce qui tient, relu sans constat (détail au § 9) :
   - `POST …/markers/:id/apply-effects` (`routes/gl/games/markers.js:791-808`) : l'ancien 400
     « Aucun joueur dans cette équipe » devient un 409 « Aucun delta cœur ou gemme à appliquer ».
   - Correction : traiter `reason === 'TEAM_EMPTY'` dans les deux chemins, sans `marker_effect`.
-- **M20 — Feuillet révélé pour une équipe vide : 500 et page perdue** (mineur, lu ; reste de #804,
+- **M20 — Feuillet révélé pour une équipe vide : 500 et page perdue** — _traité (#826)_ (mineur, lu ; reste de #804,
   même motif que M11).
   - `lib/glLoreFeuilletEffects.js:67` lève quand l'équipe n'a aucun membre et qu'une gemme est due
     (M18). Seul le prof peut viser une équipe vide (`teamId` du corps).
@@ -139,11 +145,11 @@ Ce qui tient, relu sans constat (détail au § 9) :
     révélée. Sur `POST /lore/.../present`, le refus est propre (400).
   - Correction : même traitement que M11 (`applied: false`, pas de débit), ou refus de l'équipe
     vide avant `recordLearningAck`.
-- **M21 — Un pâlissement réglé à 0 est remplacé par 10 %** (mineur, lu).
+- **M21 — Un pâlissement réglé à 0 est remplacé par 10 %** — _traité (#826)_ (mineur, lu).
   `lib/glVoile.js:93-94` : `Number(x) || 10` et `|| 50`, alors que le registre accepte 0
   (`lib/glSettings.js:867-868`). Un prof qui coupe le pâlissement voit quand même les pages pâlir
   de 10 % au souffle. Correction : `Number.isFinite`.
-- **M22 — « Gemmes gagnées / dépensées » ignore presque toutes les sources de « Tenir »** (mineur,
+- **M22 — « Gemmes gagnées / dépensées » ignore presque toutes les sources de « Tenir »** — _traité en partie (#826) : la conversion de la migration 373 est comptée comme gain, M24 de l'[audit du 02/12](AUDIT_BUGS_GL_2026-12-02.md)_ (mineur,
   lu ; piste du 19/11).
   - `lib/glPlayerStats.js:38-49`, `:94-108` ne lit que `vitality_change`, `spell_cast` et les
     échanges terminés du Marché.
@@ -167,7 +173,7 @@ Ce qui tient, relu sans constat (détail au § 9) :
 
 ## 4. Sorts, Marché, Copiste
 
-- **S19 — S8 : une annonce reste ouverte quand le second répondant reprend un échange existant**
+- **S19 — S8 : une annonce reste ouverte quand le second répondant reprend un échange existant** — _traité en partie (#826) : régression quand l'échange repris est figé, S25 de l'[audit du 02/12](AUDIT_BUGS_GL_2026-12-02.md)_
   (mineur, lu ; correction incomplète du lot 13).
   - `lib/glMarketPlace.js:301-304` reprend l'échange actif (`ACTIVE_TRADE_EXISTS`) ; `:323-332`
     ne pose `annonce_id` que s'il est `NULL` ; le pré-remplissage, lui, suit la nouvelle annonce.
@@ -175,7 +181,7 @@ Ce qui tient, relu sans constat (détail au § 9) :
     en premier. B répond à A2 : T est repris et rempli des termes de A2. A et B concluent : A1 passe
     `conclue`, A2 reste `ouverte` alors qu'elle est satisfaite.
   - Correction : à la reprise, écraser `annonce_id` par l'annonce à laquelle on répond.
-- **S20 — Le recomptage de S5 verrouille toute la table des pots pour Esquive et Consécration**
+- **S20 — Le recomptage de S5 verrouille toute la table des pots pour Esquive et Consécration** — _traité (#826)_
   (mineur, signalé : plan d'exécution non vérifié ; effet de bord du lot 6).
   - `lib/glSpellFenetres.js:200-232` lit en `LOCK IN SHARE MODE` avec un `WHERE` sur
     `spell_code, status, cast_at, player_id`, sans `game_id`, pour les limites par trimestre ou par
@@ -186,12 +192,12 @@ Ce qui tient, relu sans constat (détail au § 9) :
     s'interbloquer (rejouées deux fois par `withTransaction`, puis 500).
   - Correction : index `(player_id, spell_code, status)` (migration 402), ou lecture simple après
     le verrou de `gl_games`, déjà pris en tête de transaction. À confirmer par `EXPLAIN`.
-- **S21 — Esquive lancée pendant les vacances de Noël : comptée dans aucun trimestre** (mineur, lu ;
+- **S21 — Esquive lancée pendant les vacances de Noël : comptée dans aucun trimestre** — _traité (#826)_ (mineur, lu ;
   piste du 19/11).
   - `lib/glSpellFenetres.js:142-148` rend `null` hors trimestre, et `:200-213` se replie sur la
     partie. Un lancement du 26/12 n'entre ni dans T1 ni dans T2 : un second passe le 05/01.
   - Correction : rattacher la date à un trimestre (§ 12 : lequel).
-- **S22 — S17 : un sort créé à l'écran peut prendre le code d'une entrée écartée de `sorts.json`**
+- **S22 — S17 : un sort créé à l'écran peut prendre le code d'une entrée écartée de `sorts.json`** — _traité en partie (#826) : la lecture verrouillante avale un interblocage, C24 de l'[audit du 02/12](AUDIT_BUGS_GL_2026-12-02.md)_
   (mineur, signalé ; correction incomplète du lot 7).
   - `prochainCodeGrimoire` (`lib/glSpellTenirEdit.js:261-273`) prend le plus grand code en base
     - 1 sans regarder le fichier. Une entrée écartée en mode tolérant (S16 en ajoute un motif :
@@ -200,11 +206,11 @@ Ce qui tient, relu sans constat (détail au § 9) :
       `lib/glTenirImport.js:1998-2003`) avec un simple avertissement.
   - Correction : sauter les codes présents dans `sorts.json` ; relire `modifie_interface_at` dans
     la transaction de l'import.
-- **S23 — Relance éteinte au lancement : « Ce sort s'ouvre plus tard dans le chapitre. »** (mineur,
+- **S23 — Relance éteinte au lancement : « Ce sort s'ouvre plus tard dans le chapitre. »** — _traité (#826)_ (mineur,
   lu ; S15). `lib/glSpellCast.js:2486` renvoie le message de l'escalier (`:296-300`) aussi pour un
   sort éteint par réglage (`lib/shared/glTenirEscalierCore.js:167-168`). Le message promet faux.
   Correction : code et message propres, relus par `gl-relecteur-garde-fous`.
-- **S24 — Le don au Marché laisse deviner le solde d'un élève d'une autre équipe** (mineur, lu ;
+- **S24 — Le don au Marché laisse deviner le solde d'un élève d'une autre équipe** — _traité (#826) ; le solde du donneur reste parlant, § 12 de l'[audit du 02/12](AUDIT_BUGS_GL_2026-12-02.md)_ (mineur, lu ;
   garde-fou 6 ; à trancher, § 12).
   - La réponse du don rend `transferred` et `surplus` (`lib/glMarketPlace.js:440-444`, `:489-494`),
     soit `plafond − solde du receveur`. Un don de 1 à un élève plein reçoit 409
@@ -215,7 +221,7 @@ Ce qui tient, relu sans constat (détail au § 9) :
 ## 5. Front de jeu
 
 - **J23 — E14 : après un envoi d'offre refusé, la saisie du Marché n'est plus remise aux valeurs
-  du serveur** (mineur, lu ; effet de bord du lot 12).
+  du serveur** — _traité (#826)_ (mineur, lu ; effet de bord du lot 12).
   - Depuis E14, le champ n'est resynchronisé que si les valeurs du serveur changent
     (`src/gl/components/GLMarketView.jsx:82-94`). `onBlur` appelle `market.updateOffer` sans
     `catch` (`:331-334`, `:352-355`), et `runAction` relance l'erreur
@@ -225,20 +231,20 @@ Ce qui tient, relu sans constat (détail au § 9) :
     croyant offrir 5. La promesse rejetée n'est attrapée par rien.
   - Correction : dans `onBlur`, en cas d'échec, remettre les valeurs du serveur.
 - **J24 — J8 : un jet appliqué après fermeture du lanceur fait avancer l'équipe sélectionnée à
-  l'arrivée du résultat** (mineur, lu ; jeu classique ; correction incomplète du lot 12).
+  l'arrivée du résultat** — _traité (#826)_ (mineur, lu ; jeu classique ; correction incomplète du lot 12).
   - `useGLVirtualDice.js:62-63` laisse arriver le résultat ; le jet est enregistré pour l'équipe
     de l'envoi (`useGlGameRuntime.js:465`), mais `handleDiceRollResult`
     (`GLGameBoard.jsx:457-468`) relit l'équipe sélectionnée à l'arrivée (`:425-430`).
   - Le MJ lance pour A, ferme et sélectionne B pendant l'animation : le pion de B avance du total
     de A.
   - Correction : rendre `teamId` avec le résultat, et l'utiliser.
-- **J25 — Guide du MJ muet sur les gestes du lot 3** (mineur, lu).
+- **J25 — Guide du MJ muet sur les gestes du lot 3** — _traité (#826)_ (mineur, lu).
   `docs/reference/gl/guide-du-mj.md:150-163` ne dit rien du refus « L'équipe active a déjà
   changé. » (double appui ou deux postes), ni d'« Actualiser » qui relit aussi le bloc.
 
 ## 6. Contenus, imports, administration (serveur)
 
-### C20 — Sorts : un sort écarté à la synchronisation perd ses chapitres — Rejoué
+### C20 — Sorts : un sort écarté à la synchronisation perd ses chapitres — Rejoué — Traité (#826)
 
 - **Où** : `lib/glTenirImport.js:2073` (`written` ne retient que les lignes gardées),
   `:2094-2103` (`DELETE gl_chapter_spells` sur chaque chapitre, sauf les sorts modifiés à
@@ -254,7 +260,7 @@ Ce qui tient, relu sans constat (détail au § 9) :
 - **Correction** : ajouter les codes écartés aux sorts gardés (`gardes`), pour que leurs
   rattachements restent tels quels.
 
-### C21 — Retours des questions de zone : un retour rédigé n'est jamais remplacé — Rejoué
+### C21 — Retours des questions de zone : un retour rédigé n'est jamais remplacé — Rejoué — Traité (#826) ; contenus reportés à relire, C25 de l'[audit du 02/12](AUDIT_BUGS_GL_2026-12-02.md)
 
 - **Où** : `lib/glTenirImport.js:858-859` (règle « colonne vide ou commençant par Non »),
   `:940-946` (`UPDATE` soumis à cette règle) ; `lib/glTenirSync.js:163` ;
@@ -285,14 +291,14 @@ Ce qui tient, relu sans constat (détail au § 9) :
 
 ### Autres constats
 
-- **C22 — Zone de chasse retracée à l'écran : aucun moyen de rendre la main au fichier** (mineur,
+- **C22 — Zone de chasse retracée à l'écran : aucun moyen de rendre la main au fichier** — _traité en partie (#826) : portée du retour et confirmation, C27 et E34 de l'[audit du 02/12](AUDIT_BUGS_GL_2026-12-02.md)_ (mineur,
   lu ; C18 sans levée).
   - `routes/gl/admin.js:1557` et `:1589` posent `polygone_modifie_at` ; rien ne le remet à `NULL`.
   - `docs/reference/gl/carte-du-royaume.md:106-117` dit des zones du plateau 1 « retracées (puis
     reportées dans le catalogue) » : une fois retracée, la zone ignore définitivement le fichier,
     même quand le contour y est corrigé ensuite. Les sorts ont « Revenir à la version du fichier ».
   - Correction : à trancher (§ 12).
-- **C23 — Médiathèque G&L : suppression, « tout effacer » compris, sans journal** (mineur, lu ;
+- **C23 — Médiathèque G&L : suppression, « tout effacer » compris, sans journal** — _traité en partie (#826) : contrôle d'usage tolérant aux erreurs, C28 de l'[audit du 02/12](AUDIT_BUGS_GL_2026-12-02.md)_ (mineur, lu ;
   zone non relue). `DELETE /api/gl/admin/media-library` (`routes/gl/admin.js:1399-1413`,
   `lib/mediaLibrary.js:520-523`) supprime un fichier, une liste ou tout le périmètre `gl`
   (`clear_all: true`) sans `logAudit`, alors que l'envoi l'est. Correction : journaliser ; le
@@ -300,7 +306,7 @@ Ce qui tient, relu sans constat (détail au § 9) :
 
 ## 7. Front d'administration
 
-### E23 — Fermer la fiche pendant un enregistrement : fiche rouverte vide, puis vidée — Rejoué
+### E23 — Fermer la fiche pendant un enregistrement : fiche rouverte vide, puis vidée — Rejoué — Traité (#826)
 
 - **Où** : `src/shared/hooks/useAdminCrud.js:164-172` (`closeItem`), `:174-192` (`persist`) ;
   `src/gl/utils/mergeAutoSaveForm.js:17-27` ; `src/gl/components/admin/GLSpellsEditorPanel.jsx:83-85`
@@ -323,7 +329,7 @@ Ce qui tient, relu sans constat (détail au § 9) :
 
 ### Autres constats
 
-- **E24 — Couleur de fond des repères : deux envois rapprochés s'écrasent** (mineur, lu ;
+- **E24 — Couleur de fond des repères : deux envois rapprochés s'écrasent** — _traité (#826)_ (mineur, lu ;
   **régression** du lot 12, E20).
   - Le réglage est un objet entier ; `patchMode` repart de `backgrounds` du rendu courant
     (`GLMarkerBackgroundSettings.jsx:167-172`). Le champ n'étant plus désactivé pendant l'envoi
@@ -332,26 +338,26 @@ Ce qui tient, relu sans constat (détail au § 9) :
   - Scénario : couleur des libellés saisie, puis menu « Emojis » touché aussitôt : la couleur des
     libellés revient en arrière, sans message.
   - Correction : fusionner sur la dernière valeur envoyée (ref « valeur en vol »).
-- **E25 — Fermer la fiche jette sans prévenir la saisie des 800 dernières millisecondes** (mineur,
+- **E25 — Fermer la fiche jette sans prévenir la saisie des 800 dernières millisecondes** — _traité en partie (#826) : file à une place (E32) et envoi avec l'ancien `onSave` (E31, régression) de l'[audit du 02/12](AUDIT_BUGS_GL_2026-12-02.md)_ (mineur,
   lu ; E15). `closeItem` change la clé de réinitialisation, ce qui efface le minuteur
   (`useDebouncedAutoSave.js:100-105`). Correction : `flush` avant de fermer.
-- **E26 — Liste des sorts : un enregistrement en vol recharge l'ancien filtre** (mineur, lu ; E22).
+- **E26 — Liste des sorts : un enregistrement en vol recharge l'ancien filtre** — _traité (#826)_ (mineur, lu ; E22).
   `persist` appelle le `loadList` du rendu où l'envoi est parti (`useAdminCrud.js:191`) : sous une
   nouvelle recherche, la liste de l'ancienne s'affiche et la bonne réponse est jetée par la garde.
   Correction : appeler le dernier `loadList` par une ref.
-- **E27 — Zones du royaume : deux chemins voisins de E17** (mineur ; (a) lu, (b) signalé).
+- **E27 — Zones du royaume : deux chemins voisins de E17** — _traité (#826)_ (mineur ; (a) lu, (b) signalé).
   - (a) « Dessiner une zone » ou « Annuler dessin » dans les 800 ms perd les frappes
     (`useGLKingdomZoneEditor.js:354-365`) : seul `selectZone` envoie d'abord la zone quittée.
   - (b) Une frappe dans la zone cible pendant le PUT de la zone quittée est marquée enregistrée
     (`useDebouncedAutoSave.js:166`, `markSaved(valueRef.current)`) et perdue.
-- **E28 — Réseau trophique, « Tous les biomes » : aucune espèce, fiche inerte** (mineur, lu ;
+- **E28 — Réseau trophique, « Tous les biomes » : aucune espèce, fiche inerte** — _traité (#826)_ (mineur, lu ;
   E18). `GLFoodWebPanel.jsx:53-64` vide la liste d'espèces sans biome : « Voir la fiche » ne fait
   rien (élèves compris), et côté MJ « Modifier la relation » est bloqué par le menu requis.
-- **E29 — Import de joueurs : la classe retenue n'est pas affichée** (mineur, lu ; reste de #804,
+- **E29 — Import de joueurs : la classe retenue n'est pas affichée** — _traité (#826)_ (mineur, lu ; reste de #804,
   A12). `GLPlayersImportPanel.jsx:112-146` ne lit ni `report.classes` ni `skipped_invalid` ; les
   erreurs sont libellées par la clé technique (« className: ») et plafonnées à 20, sans total. La
   doc le dit déjà (`docs/reference/gl/roles-et-connexion.md:292-293`).
-- **E30 — Code mort laissé par la suppression du studio de packs** (mineur, grep).
+- **E30 — Code mort laissé par la suppression du studio de packs** — _traité (#826)_ (mineur, grep).
   `MascotPackSpriteCutPreview.jsx`, `src/gl/utils/glPackValidationUi.js`,
   `src/shared/mascot-pack/MascotPackValidationList.jsx` ne sont plus importés ;
   `glMascotPackSpriteCutToVisitValidation` ne sert plus qu'à un test ;
@@ -359,7 +365,7 @@ Ce qui tient, relu sans constat (détail au § 9) :
 
 ## 8. Accès, comptes, temps réel
 
-- **A18 — Une socket sortie de sa salle n'y revient pas** (mineur, lu ; effet de bord du lot 15,
+- **A18 — Une socket sortie de sa salle n'y revient pas** — _traité en partie (#826) : retour en salle sans relecture, A26 de l'[audit du 02/12](AUDIT_BUGS_GL_2026-12-02.md)_ (mineur, lu ; effet de bord du lot 15,
   A13).
   - La revérification sort la socket de la salle et émet `gl:game:subscription-refused`
     (`lib/realtime.js:776-786`), mais le client n'écoute pas cet évènement et ne se réabonne qu'à
@@ -369,19 +375,19 @@ Ce qui tient, relu sans constat (détail au § 9) :
     rechargement.
   - Correction : le client écoute le refus, relit la partie et se réabonne si la lecture réussit.
 - **A19 — Révoquer la projection ou rebrasser les équipes ne coupe le direct qu'au bout d'une
-  minute** (mineur, lu ; A13).
+  minute** — _traité (#826)_ (mineur, lu ; A13).
   - `routes/gl/games/tenir-tour.js:1192-1199` (révocation, nouveau lien) et
     `routes/gl/games/teams.js:130-134` (rebrassage, qui révoque les tablettes) n'appellent pas
     `revalidateGlGameRoom`, contrairement à `routes/gl/class-link.js:116`, `:231`, `:286`.
   - Un lien de projection photographié par un élève continue de recevoir le direct jusqu'à 60 s
     après « nouveau lien ».
-- **A20 — La revérification ignore l'expiration du jeton** (mineur, lu ; A13).
+- **A20 — La revérification ignore l'expiration du jeton** — _traité (#826)_ (mineur, lu ; A13).
   `lib/realtime.js:750-758` réhydrate les claims gardés sans tester `exp`. Un écran de projection
   (jeton de 12 h, `lib/glProjection.js:17`) laissé ouvert reçoit encore le direct le lendemain.
 
 ## 9. Tests instables ou en échec
 
-- **T1 — `tests-ui/gl/MusicPlayer.test.jsx` échoue à chaque passage, pas par intermittence**
+- **T1 — `tests-ui/gl/MusicPlayer.test.jsx` échoue à chaque passage, pas par intermittence** — _traité (#826)_
   (rejoué).
   - Le test « changement de biome » échoue seul comme dans la suite : aucun lecteur ne porte la
     piste de la toundra.
@@ -391,7 +397,7 @@ Ce qui tient, relu sans constat (détail au § 9) :
     le second rend la piste de la jungle, qui remplace la toundra.
   - Rejeu : avec `mockImplementation` qui rend la toundra pour `toundra_hiver`, le test passe. Le
     composant n'est pas en cause.
-- **T2 — `e2e/gl-histoire.spec.js` : cause probable, un réglage laissé par un test backend**
+- **T2 — `e2e/gl-histoire.spec.js` : cause probable, un réglage laissé par un test backend** — _traité (#826)_
   (lu ; reste de #804).
   - Le récit est un sous-onglet du carnet, soumis au module `journalEnabled`
     (`src/gl/constants/app-runtime.js:39`, `src/gl/utils/glAppShellHelpers.js:119`).
@@ -400,10 +406,10 @@ Ce qui tient, relu sans constat (détail au § 9) :
     tombent au premier `expect`. Le cas est déjà décrit dans
     `docs/prompts/gl-decisions/rapports/ecrans-8.md:332-335`.
   - Correction : restaurer le réglage dans le test backend ; poser le module dans la spec.
-- **T3 — `tests/gl-tenir-simulation-7nov.test.js` : dés tirés sans graine** (lu ; reste de #804).
+- **T3 — `tests/gl-tenir-simulation-7nov.test.js` : dés tirés sans graine** — _traité (#826)_ (lu ; reste de #804).
   Les jets `mode: 'serveur'` (`:85-94`) passent par `crypto.randomInt`. Un 2 pour gB (1 chance sur 36) le pose sur la Trame 1 de la fixture, et l'assertion « aucun effet de case journalisé »
   (`:132-139`) échoue. Correction : faces fixées en `mode: 'physique'`.
-- **T4 — `tests/gl-ensemble-unifie-zones.test.js` : tests chaînés et catalogues partagés** (signalé ;
+- **T4 — `tests/gl-ensemble-unifie-zones.test.js` : tests chaînés et catalogues partagés** — _traité (#826)_ (signalé ;
   reste de #804).
   - Trois tests supposent l'effet du précédent (`:205-307`) : un échec en amont fait tomber la
     suite en cascade.
@@ -658,25 +664,25 @@ l'écran d'import (E29, règle de marque).
 
 #### Constats du 30/11 tranchés le 01/12, et reste « aperçu des honneurs »
 
-| N°             | Statut             | Preuve | Où (`c8d874e`)                                                                                                                     | Précision de la revue                                                                                                                                   | Lot |
-| -------------- | ------------------ | ------ | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
-| M12            | confirmé           | R      | `routes/gl/games/markers.js:300-310` ; `lib/glTour.js:1475-1506` ; `routes/gl/games/qcm.js:415-423`                                | Vent → tablette présente et répond juste : rang + 1 et sonde. A′ : `useGLMarkerArrival.js:249-292`, activé pour le prof par `glGameplayRules.js:58-62`. | B   |
-| M13            | confirmé           | R      | `lib/glTour.js:1107-1127`, `:843-866`, `:2368` ; `GLTenirSettings.jsx:15`                                                          | Registre (`lib/glSettings.js:115`) et `reglages-defaut.json:16` déjà à `true` : rien à changer là.                                                      | B   |
-| M6             | confirmé           | R      | `lib/glTour.js:381-412`, `:1249-1279`                                                                                              | Ni Avant-garde, ni `arrivee_camp`, ni « un seul dé » effacé.                                                                                            | B   |
-| M14            | confirmé           | R      | `lib/glDefisCase.js:31-33`                                                                                                         | Une ligne.                                                                                                                                              | C   |
-| S3             | confirmé           | R      | `lib/glSpellEffectsApply.js:470-523` ; `lib/glTour.js:244-250`                                                                     | Effet et offre rejoués. `equipeLaPlusEnRetard` sert aussi les jets d'une équipe au camp : ne pas la changer.                                            | D   |
-| S4             | confirmé           | R      | `lib/glTour.js:350-368`, `:493-518` ; `lib/glSpellCast.js:2288-2333`                                                               | Exact.                                                                                                                                                  | B   |
-| J17            | confirmé           | R      | `GLProjectionView.jsx:135-178` ; `useGlQuestionDeCase.js:137-142`                                                                  | « Fermer » au poste du prof n'appelle rien ; même trou au plateau du prof (`useGLMarkerArrival.closeQuestionPopover`).                                  | M   |
-| P4             | confirmé           | R      | `routes/gl/games.js:450-558` ; `routes/gl/games/status.js:48-70`                                                                   | Les deux branches rejouées. `placeTeamsOnPathStart` existe (non exportée) et ne fait rien en déplacement libre.                                         | N   |
-| P5             | confirmé           | L      | `lib/glGameQcmScoring.js:44-104` ; `qcm.js:349-359`, `:449-466` ; `markers.js:300`                                                 | Les trois écarts sont toujours là.                                                                                                                      | O   |
-| P13            | confirmé           | R      | `routes/gl/games/teams.js:286-301`                                                                                                 | Le verrou « Tenir » de #804 est juste ; seule la condition `isTenirGame` est à retirer.                                                                 | N   |
-| P10            | confirmé, inchangé | R      | `lib/gl/gamesRuntime.js:167-181`, `:221-231`                                                                                       | Figé par deux tests verts. Rien à faire.                                                                                                                | —   |
-| A6 (b)         | confirmé           | R      | `routes/gl/admin.js:218-226`, `:544-546`, `:681-684` ; `routes/gl/auth.js:1107-1113` ; `lib/gl/importPlayers.js:44-51`, `:163-165` | 4 chemins sur 4 acceptent le pseudo `users` d'un autre compte. Le cas e-mail est déjà fermé (`lib/shared/pseudo.js:13`).                                | G   |
-| A9 (désactivé) | confirmé           | R      | `lib/glStaffAuth.js:45-52`                                                                                                         | Plus grave : par la voie administrateur ForetMap, le repreneur est **promu `admin`**.                                                                   | G   |
-| S13 (reprise)  | confirmé           | L      | `lib/gl/gamesRuntime.js:489-511` ; `lib/glGameEvents.js:172-187`                                                                   | Requête de reprise validée sur une base locale (1 ligne, puis 0 au second passage).                                                                     | E   |
-| S14            | confirmé, inchangé | R      | `lib/glSpellCast.js:1288-1309`                                                                                                     | Tests verts, défaut `own_team`. Rien à faire.                                                                                                           | —   |
-| E13 (photo)    | confirmé           | R      | `lib/glQcmCrud.js:191-206` ; `src/gl/utils/glQcmEditorForm.js:25-57`                                                               | Serveur et éditeur rejoués.                                                                                                                             | I   |
-| Aperçu (M9)    | confirmé           | R      | `GLTenirHonneursPanel.jsx:24-36` ; `routes/gl/games/tenir-honneurs.js:93-115`                                                      | La route sert l'aperçu au seul prof (`gl_admin`) ; le panneau l'ignore. Monté seulement dans les consoles du prof.                                      | M   |
+| N°             | Statut                                                            | Preuve | Où (`c8d874e`)                                                                                                                     | Précision de la revue                                                                                                                                   | Lot |
+| -------------- | ----------------------------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| M12            | confirmé ; traité (#826)                                          | R      | `routes/gl/games/markers.js:300-310` ; `lib/glTour.js:1475-1506` ; `routes/gl/games/qcm.js:415-423`                                | Vent → tablette présente et répond juste : rang + 1 et sonde. A′ : `useGLMarkerArrival.js:249-292`, activé pour le prof par `glGameplayRules.js:58-62`. | B   |
+| M13            | confirmé ; traité en partie (#826), M23 du 02/12                  | R      | `lib/glTour.js:1107-1127`, `:843-866`, `:2368` ; `GLTenirSettings.jsx:15`                                                          | Registre (`lib/glSettings.js:115`) et `reglages-defaut.json:16` déjà à `true` : rien à changer là.                                                      | B   |
+| M6             | confirmé ; traité (#826)                                          | R      | `lib/glTour.js:381-412`, `:1249-1279`                                                                                              | Ni Avant-garde, ni `arrivee_camp`, ni « un seul dé » effacé.                                                                                            | B   |
+| M14            | confirmé ; traité (#826)                                          | R      | `lib/glDefisCase.js:31-33`                                                                                                         | Une ligne.                                                                                                                                              | C   |
+| S3             | confirmé ; traité (#826), message au camp S28 du 02/12            | R      | `lib/glSpellEffectsApply.js:470-523` ; `lib/glTour.js:244-250`                                                                     | Effet et offre rejoués. `equipeLaPlusEnRetard` sert aussi les jets d'une équipe au camp : ne pas la changer.                                            | D   |
+| S4             | confirmé ; traité (#826)                                          | R      | `lib/glTour.js:350-368`, `:493-518` ; `lib/glSpellCast.js:2288-2333`                                                               | Exact.                                                                                                                                                  | B   |
+| J17            | confirmé ; traité en partie (#826), J26 du 02/12                  | R      | `GLProjectionView.jsx:135-178` ; `useGlQuestionDeCase.js:137-142`                                                                  | « Fermer » au poste du prof n'appelle rien ; même trou au plateau du prof (`useGLMarkerArrival.closeQuestionPopover`).                                  | M   |
+| P4             | confirmé ; traité (#826)                                          | R      | `routes/gl/games.js:450-558` ; `routes/gl/games/status.js:48-70`                                                                   | Les deux branches rejouées. `placeTeamsOnPathStart` existe (non exportée) et ne fait rien en déplacement libre.                                         | N   |
+| P5             | confirmé ; traité (#826)                                          | L      | `lib/glGameQcmScoring.js:44-104` ; `qcm.js:349-359`, `:449-466` ; `markers.js:300`                                                 | Les trois écarts sont toujours là.                                                                                                                      | O   |
+| P13            | confirmé ; traité (#826)                                          | R      | `routes/gl/games/teams.js:286-301`                                                                                                 | Le verrou « Tenir » de #804 est juste ; seule la condition `isTenirGame` est à retirer.                                                                 | N   |
+| P10            | confirmé, inchangé                                                | R      | `lib/gl/gamesRuntime.js:167-181`, `:221-231`                                                                                       | Figé par deux tests verts. Rien à faire.                                                                                                                | —   |
+| A6 (b)         | confirmé ; traité en partie (#826), A25 du 02/12                  | R      | `routes/gl/admin.js:218-226`, `:544-546`, `:681-684` ; `routes/gl/auth.js:1107-1113` ; `lib/gl/importPlayers.js:44-51`, `:163-165` | 4 chemins sur 4 acceptent le pseudo `users` d'un autre compte. Le cas e-mail est déjà fermé (`lib/shared/pseudo.js:13`).                                | G   |
+| A9 (désactivé) | confirmé ; traité (#826), le recours ouvre A21, A23, A24 du 02/12 | R      | `lib/glStaffAuth.js:45-52`                                                                                                         | Plus grave : par la voie administrateur ForetMap, le repreneur est **promu `admin`**.                                                                   | G   |
+| S13 (reprise)  | confirmé ; traité (#826)                                          | L      | `lib/gl/gamesRuntime.js:489-511` ; `lib/glGameEvents.js:172-187`                                                                   | Requête de reprise validée sur une base locale (1 ligne, puis 0 au second passage).                                                                     | E   |
+| S14            | confirmé, inchangé                                                | R      | `lib/glSpellCast.js:1288-1309`                                                                                                     | Tests verts, défaut `own_team`. Rien à faire.                                                                                                           | —   |
+| E13 (photo)    | confirmé ; traité en partie (#826), E36 du 02/12                  | R      | `lib/glQcmCrud.js:191-206` ; `src/gl/utils/glQcmEditorForm.js:25-57`                                                               | Serveur et éditeur rejoués.                                                                                                                             | I   |
+| Aperçu (M9)    | confirmé ; traité en partie (#826), J27 du 02/12                  | R      | `GLTenirHonneursPanel.jsx:24-36` ; `routes/gl/games/tenir-honneurs.js:93-115`                                                      | La route sert l'aperçu au seul prof (`gl_admin`) ; le panneau l'ignore. Monté seulement dans les consoles du prof.                                      | M   |
 
 ### 13.3 Décisions prises par le prof (1er décembre 2026)
 

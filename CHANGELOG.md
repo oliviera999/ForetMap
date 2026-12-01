@@ -9,6 +9,24 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Documentation — G&L : audit des bugs, quatrième passe (2 décembre 2026)
+
+- **`docs/AUDIT_BUGS_GL_2026-12-02.md`** : relecture du code de #826 (quinze lots de l'audit du
+  01/12), des zones non relues et des restes signalés par #826 ; six relectures par domaine, puis
+  rejeu des constats importants par des tests jetables. 32 constats, dont 6 importants : un jeton
+  staff revit après « Détacher du compte ForetMap » et agit sous la ligne du repreneur (A21) ; la
+  prise de contrôle puis « Quitter » rend une session staff neuve de pleine durée (A22) ; le hook
+  d'enregistrement automatique envoie une saisie en attente avec l'`onSave` d'une fiche quittée
+  (E31, régression, fiche plante ForetMap comprise) ; l'import des sorts avale un interblocage et
+  réécrit les sorts réglés à l'écran (C24, régression) ; retours de QCM faux reportés de la prod
+  (C25) ; tutoriel G&L écrasé par un autre (E35). Causes de trois tests en échec
+  (`gl-tour-phases` seul, `gl-tenir-trame-ordre-main:146` obsolète depuis A17,
+  `gl-demo-modes:57` dépendant de l'état de la base). Neuf lots proposés, quatorze points à
+  trancher. Aucun code applicatif modifié.
+- **`docs/AUDIT_BUGS_GL_2026-12-01.md`** : chaque constat corrigé par #826 porte « traité (#826) »,
+  ou « traité en partie (#826) » avec le renvoi au constat du 02/12 ; index `docs/audits/README.md`
+  mis à jour.
+
 ### Correctif — G&L (lot O de l'audit du 1er décembre 2026) : score QCM du jeu classique
 
 - **P5** (décision du prof du 01/12) : un point quand l'équipe répond juste à la question de la
