@@ -46,6 +46,7 @@ vi.mock('../../src/utils/realtimeRefreshDelay', () => ({
 import { io } from 'socket.io-client';
 import { useGLMarketTrade } from '../../src/gl/hooks/useGLMarketTrade.js';
 import { resetGlSocketClientForTests } from '../../src/gl/realtime/glSocketClient.js';
+import { GL_TEMPS_REEL_REFUSE } from '../../src/gl/constants/tempsReel.js';
 
 function mountHook() {
   return renderHook(() =>
@@ -162,5 +163,39 @@ describe('useGLMarketTrade — étalement des refetchs temps réel', () => {
     await waitFor(() => expect(io).toHaveBeenCalledTimes(1));
     a.unmount();
     b.unmount();
+  });
+});
+
+/**
+ * Audit G&L du 02/12, A26 : la salle de classe refusée par le serveur le dit (message du temps
+ * réel) ; rendue (`gl:class:subscribed`), le Marché se relit, étalé comme un évènement.
+ */
+describe('useGLMarketTrade — retour en salle (A26)', () => {
+  it('refus → message ; accusé → relecture étalée, message effacé', async () => {
+    const { result, unmount } = mountHook();
+    await waitFor(() => expect(apiGLMock).toHaveBeenCalled());
+    await waitFor(() =>
+      expect(fakeSocket.on).toHaveBeenCalledWith('gl:class:subscribed', expect.any(Function)),
+    );
+    await act(async () => {});
+    apiGLMock.mockClear();
+
+    act(() => {
+      fakeSocket.fire('gl:class:subscription-refused', { classId: 9, error: 'refus' });
+    });
+    expect(result.current.error).toBe(GL_TEMPS_REEL_REFUSE);
+    expect(apiGLMock).not.toHaveBeenCalled();
+
+    vi.useFakeTimers();
+    act(() => {
+      fakeSocket.fire('gl:class:subscribed', { classId: 9 });
+    });
+    expect(apiGLMock).not.toHaveBeenCalled();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(JITTERED_DELAY_MS);
+    });
+    expect(apiGLMock).toHaveBeenCalled();
+    expect(result.current.error).toBe('');
+    unmount();
   });
 });

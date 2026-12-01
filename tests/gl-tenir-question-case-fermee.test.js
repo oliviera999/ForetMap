@@ -261,3 +261,108 @@ test('journal : libellé de la question refermée, sans mot interdit', () => {
   );
   assert.equal(findForbiddenString(`${out.title} ${out.body}`), null);
 });
+
+/**
+ * Audit du 02/12/2026, J26 — « Fermer » ne referme que la présentation de celui qui ferme.
+ * Le plateau du prof présente seul la question à l'arrivée ; la tablette peut la présenter à
+ * nouveau (`every_arrival`). Sans garde, le prof qui ferme sa fenêtre pour laisser l'équipe
+ * répondre levait le flou de la projection pendant que l'équipe répondait (et l'inverse après
+ * « Autre question » du prof).
+ */
+function presenter(ctx, token, body = {}) {
+  return request(app)
+    .post(api(ctx, `/markers/${markerQuestion(ctx)}/present-question`))
+    .set(auth(token))
+    .send(body);
+}
+
+test('J26 : le prof ferme après la présentation de la tablette → rien n’est écrit', async () => {
+  const ctx = await nouvellePartie('tablette');
+  const team = ctx.teams[0];
+  await amenerSurLaQuestion(ctx, team.id);
+  const tablette = await ouvrirTablette({ gameId: ctx.game.id, teamId: team.id });
+
+  const prof = await presenter(ctx, ctx.adminToken, { teamId: team.id, arrivee: true });
+  assert.equal(prof.status, 200, JSON.stringify(prof.body));
+  const eleves = await presenter(ctx, tablette.token);
+  assert.equal(eleves.status, 200, JSON.stringify(eleves.body));
+
+  // Avec le code de sa propre présentation, comme sans code (client en cache) : rien.
+  const avecCode = await fermer(ctx, ctx.adminToken, {
+    markerId: markerQuestion(ctx),
+    teamId: team.id,
+    questionCode: prof.body.questionCode,
+  });
+  assert.equal(avecCode.status, 200, JSON.stringify(avecCode.body));
+  assert.equal(avecCode.body.fermee, false);
+  const sansCode = await fermer(ctx, ctx.adminToken, {
+    markerId: markerQuestion(ctx),
+    teamId: team.id,
+  });
+  assert.equal(sansCode.body.fermee, false);
+  assert.equal(await evenementsFermes(ctx, team.id), 0, 'la tablette répond : aucun flou levé');
+
+  // La tablette, elle, ferme bien sa propre présentation.
+  const parLaTablette = await fermer(ctx, tablette.token, {
+    markerId: markerQuestion(ctx),
+    questionCode: eleves.body.questionCode,
+  });
+  assert.equal(parLaTablette.body.fermee, true);
+  assert.equal(await evenementsFermes(ctx, team.id), 1);
+});
+
+test('J26 symétrique : la tablette ferme après « Autre question » du prof → rien, et la main se rend', async () => {
+  const ctx = await nouvellePartie('tablette');
+  const team = ctx.teams[0];
+  await amenerSurLaQuestion(ctx, team.id);
+  const tablette = await ouvrirTablette({ gameId: ctx.game.id, teamId: team.id });
+  const autre = await ouvrirTablette({ gameId: ctx.game.id, teamId: team.id });
+
+  const eleves = await presenter(ctx, tablette.token);
+  assert.equal(eleves.status, 200, JSON.stringify(eleves.body));
+  const prof = await presenter(ctx, ctx.adminToken, {
+    teamId: team.id,
+    excludeCodes: [eleves.body.questionCode],
+  });
+  assert.equal(prof.status, 200, JSON.stringify(prof.body));
+
+  const res = await fermer(ctx, tablette.token, {
+    markerId: markerQuestion(ctx),
+    questionCode: eleves.body.questionCode,
+  });
+  assert.equal(res.status, 200, JSON.stringify(res.body));
+  assert.equal(res.body.fermee, false);
+  assert.equal(await evenementsFermes(ctx, team.id), 0);
+  assert.equal(await mainDe(ctx, autre.token), null, 'la main se rend comme avant');
+});
+
+test('J26 : le prof présente X puis Y — fermer avec X ne fait rien, avec Y écrit', async () => {
+  const ctx = await nouvellePartie('tablette');
+  const team = ctx.teams[0];
+  await amenerSurLaQuestion(ctx, team.id);
+  const x = await presenter(ctx, ctx.adminToken, { teamId: team.id, arrivee: true });
+  assert.equal(x.status, 200, JSON.stringify(x.body));
+  const y = await presenter(ctx, ctx.adminToken, {
+    teamId: team.id,
+    excludeCodes: [x.body.questionCode],
+  });
+  assert.equal(y.status, 200, JSON.stringify(y.body));
+  assert.notEqual(y.body.questionCode, x.body.questionCode);
+
+  const avecX = await fermer(ctx, ctx.adminToken, {
+    markerId: markerQuestion(ctx),
+    teamId: team.id,
+    questionCode: x.body.questionCode,
+  });
+  assert.equal(avecX.status, 200, JSON.stringify(avecX.body));
+  assert.equal(avecX.body.fermee, false);
+  assert.equal(await evenementsFermes(ctx, team.id), 0);
+
+  const avecY = await fermer(ctx, ctx.adminToken, {
+    markerId: markerQuestion(ctx),
+    teamId: team.id,
+    questionCode: y.body.questionCode,
+  });
+  assert.equal(avecY.body.fermee, true);
+  assert.equal(await evenementsFermes(ctx, team.id), 1);
+});

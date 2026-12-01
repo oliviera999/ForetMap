@@ -15,7 +15,13 @@ export function useGlGameJournal({
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
+  // « Dernière requête gagne » (audit G&L du 02/12, J29 ; patron de `useGlGameRuntime`) : le prof
+  // filtre sur une équipe pendant que la requête « toutes équipes » est en vol, ou change de
+  // partie. Chaque appel prend un numéro ; seule la réponse du plus récent s'applique, erreur et
+  // fin de chargement comprises.
+  const reloadSeqRef = useRef(0);
   const reload = useCallback(async () => {
+    const seq = ++reloadSeqRef.current;
     if (!gameId) return;
     setLoading(true);
     try {
@@ -24,14 +30,16 @@ export function useGlGameJournal({
         params.set('teamId', String(teamFilterId));
       }
       const data = await apiGL(`/api/gl/journal/games/${gameId}?${params}`);
+      if (seq !== reloadSeqRef.current) return;
       const nextTeams = Array.isArray(data?.teams) ? data.teams : [];
       setTeams(nextTeams);
       setEvents(Array.isArray(data?.events) ? data.events : []);
       setError('');
     } catch (err) {
+      if (seq !== reloadSeqRef.current) return;
       setError(err.message || 'Chargement impossible');
     } finally {
-      setLoading(false);
+      if (seq === reloadSeqRef.current) setLoading(false);
     }
   }, [gameId, teamFilterId, limit]);
 
@@ -51,7 +59,8 @@ export function useGlGameJournal({
     if (!token || !gameId) return undefined;
     const { socket, release } = acquireGlSocket(token);
     if (!socket) return undefined;
-    const unsubGame = subscribeGlGame(token, gameId);
+    // A26 : refusée puis rendue par le serveur, la salle ne rejoue pas les évènements manqués.
+    const unsubGame = subscribeGlGame(token, gameId, { onRetour: () => reload() });
     const onEvent = (evt) => {
       if (Number(evt?.gameId) !== Number(gameId)) return;
       if (reloadDebounceRef.current) clearTimeout(reloadDebounceRef.current);
@@ -62,6 +71,10 @@ export function useGlGameJournal({
     };
     socket.on('gl:game:event', onEvent);
     return () => {
+      // J29 (b) : un rechargement différé armé avec l'ancien filtre (ou l'ancienne partie) ne
+      // part pas ; l'effet de chargement relit déjà avec le nouveau.
+      if (reloadDebounceRef.current) clearTimeout(reloadDebounceRef.current);
+      reloadDebounceRef.current = null;
       socket.off('gl:game:event', onEvent);
       unsubGame();
       release();
