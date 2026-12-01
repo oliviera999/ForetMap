@@ -20,6 +20,18 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - **Panneau d'audit** : nouvelle liste « image(s) facultative(s) absente(s) », sous le nom de
   fichier à téléverser (`GL_…`). Au 01/12, la prod n'en a aucune des 34.
 - Tests : `tests/gl-media-keys-table-de-jeu.test.js`, `tests-ui/gl/GLContentLibraryAuditPanel.test.jsx`.
+### Documentation — G&L : revue avant correction de l'audit du 1er décembre 2026
+
+- **`docs/AUDIT_BUGS_GL_2026-12-01.md`, § 13** : revue sur `main` (v1.270.5) des 33 constats de
+  l'audit du 01/12 et des constats du 30/11 tranchés par le prof le 01/12 ; six relectures par
+  domaine, rejeu par tests jetables sur des bases locales séparées. 48 constats confirmés à corriger
+  (39 rejoués rouges), P10 et S14 inchangés, aucun faux positif ; sept défauts voisins trouvés en
+  route (dont une fiche d'éditeur qui reçoit le contenu d'une autre, et le trou de #806 sur la
+  consultation). Décisions du prof reportées ; quinze lots définitifs avec consigne autonome
+  (fichiers autorisés, tests rouges d'abord, vérifications), quatre recouvrements nommés avec leur
+  ordre de fusion, migrations 402 à 404 réservées ; points restés ouverts avec leur choix par défaut.
+- Décisions cochées au § 12 de l'audit du 01/12 et au § 13.4 de l'audit du 30/11 ; index
+  `docs/audits/README.md` mis à jour. Aucun code applicatif modifié.
 ### Correctif — G&L : une page trouvée ne diffuse plus les soldes de l'équipe
 
 - En partie « Tenir à deux », l'évènement d'une page découverte qui porte le nouveau solde de chaque

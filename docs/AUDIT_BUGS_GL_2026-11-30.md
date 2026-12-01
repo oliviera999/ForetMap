@@ -669,6 +669,8 @@ Elles sont appliquées dans les consignes de lot du § 13.5 :
 Aucun lot ne corrige ces constats. Le défaut technique est confirmé pour chacun ; seule la règle
 manque.
 
+- [x] **Tranché le 1er décembre 2026 : A + A′.**
+
 **M12 — Case question jouée sans arrivée de jet.** Règles : § 4 de `GL_TENIR_A_DEUX_REGLES.md`
 (« une seule question par arrivée de jet »), § 3 (« Porté par le vent : la case ne joue pas »),
 garde-fou 11.
@@ -687,6 +689,8 @@ garde-fou 11.
 - **Recommandation : A + A′.** Effort high (`markers.js`, `prendreQuestionDeCaseTx`, `qcm.js`,
   plus `useGLMarkerArrival.js` pour A′).
 
+- [x] **Tranché le 1er décembre 2026 : A** (case ordinaire ; réglage actif par défaut ; libellé corrigé).
+
 **M13 — `questions_de_case = false`.**
 
 - **A. La case question devient ordinaire** : pas de trace, pas de question, pas de blocage
@@ -697,6 +701,8 @@ garde-fou 11.
 - **C. Retirer le réglage de l'écran** (il reste au registre).
 - **Recommandation : A**, avec le libellé du réglage corrigé (« juste → une case de plus et une
   sonde »). Effort high (`applyArrivalTx`).
+
+- [x] **Tranché le 1er décembre 2026 : A** (ouvert à la séance 2).
 
 **M14 — Défi de case et escalier.**
 
@@ -710,6 +716,8 @@ garde-fou 11.
 - **Recommandation : A** (`defisActifs = … && moduleOuvert(resolved, 'defi_case')`, une ligne).
   Effort medium.
 
+- [x] **Tranché le 1er décembre 2026 : A** (le vent qui pose au camp compte comme arrivée).
+
 **M6 — Le vent pose une équipe au camp sans « arrivée au camp ».**
 
 - **A. Le vent qui pose au camp compte comme arrivée** (Avant-garde, « un seul dé » effacé). Le
@@ -717,6 +725,8 @@ garde-fou 11.
 - **B. Le vent s'arrête une case avant le camp.**
 - **Recommandation : A** (extraire l'arrivée au camp d'`applyArrivalTx` et l'appeler après le
   vent). Effort high.
+
+- [x] **Tranché le 1er décembre 2026 : A** (strictement derrière le lanceur, sinon non proposé ou 409 avant débit).
 
 **S3 — Relais qui fait reculer.** Règles § 10 et `economie-marche-sorts.md` : l'équipe la plus en
 retard « rejoint » le lanceur ; Relais est un sort d'aide (honneur Compagnons, badge Épaule).
@@ -730,6 +740,8 @@ retard « rejoint » le lanceur ; Relais est un sort d'aide (honneur Compagnons,
 - **Recommandation : A.** Le test `tests/gl-tenir-relais-course.test.js:92-96` est à réécrire.
   Effort high.
 
+- [x] **Tranché le 1er décembre 2026 : B** (borne `cast_at` : un sort lancé en veillée vaut toute la séance suivante).
+
 **S4 — Sort « à honorer » lancé en veillée, rendu dès l'ouverture du tour suivant.** Sorts
 concernés : Esquive, Choix, Question, Conseil, Pause, Rôle, Consécration.
 
@@ -742,6 +754,8 @@ concernés : Esquive, Choix, Question, Conseil, Pause, Rôle, Consécration.
   rendu avant l'activité, contraire au § 10.
 - **Recommandation : B** (`rendreSortsEnAttenteTx` reçoit une borne `cast_at`). Effort high.
 
+- [x] **Tranché le 1er décembre 2026 : A** (évènement `question_case_fermee`, libellé relu par `gl-relecteur-garde-fous`).
+
 **J17 — Projection : après « Fermer » sans réponse, la question et le flou restent.**
 
 - **A. « Fermer » devient un évènement** (`question_case_fermee`) émis par `main/rendre` quand la
@@ -752,6 +766,8 @@ concernés : Esquive, Choix, Question, Conseil, Pause, Rôle, Consécration.
 - **Recommandation : A**, après le lot 3 (même hook `useGlQuestionDeCase.js`). Effort high.
   Rappel : refermer puis représenter tire une nouvelle question.
 
+- [x] **Tranché le 1er décembre 2026 : B** (jeu classique : case départ du nouveau plateau ; « Tenir » : refus hors brouillon).
+
 **P4 — Changer le chapitre d'une partie en pause.**
 
 - **A. Refuser le changement de chapitre hors brouillon**, pour toutes les parties. Le plus simple.
@@ -759,6 +775,8 @@ concernés : Esquive, Choix, Question, Conseil, Pause, Rôle, Consécration.
   à `NULL` en déplacement libre) ; **« Tenir » : refuser**.
 - **C. Remettre à zéro l'état « Tenir »** (voile, pages, questions dues) au changement.
 - **Recommandation : B.** Effort medium.
+
+- [x] **Tranché le 1er décembre 2026** : (a) arrivée par le jet ou par un déplacement du MJ, hors effet de case et hors sort ; (b) jeton lié à l'arrivée ; (c) la présentation à distance par le MJ ne rapporte pas.
 
 **P5 — Score QCM du jeu classique (éteint par défaut).**
 
@@ -772,20 +790,20 @@ concernés : Esquive, Choix, Question, Conseil, Pause, Rôle, Consécration.
 **Petites décisions appliquées par défaut dans les lots** (le prof peut les renverser avant le
 lancement du lot concerné) :
 
-| Constat | Choix retenu dans le lot                                                                                         | Alternative laissée de côté                                                     |
-| ------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| A6      | (a) essayer le mot de passe sur chaque joueur candidat de l'identifiant (lot 14)                                 | (b) interdire un pseudo égal à l'identifiant d'un autre compte : **à trancher** |
-| A9      | refuser la reprise quand le compte lié existe et est actif ; l'accepter quand il n'existe plus (lot 16)          | compte lié **désactivé** : comportement actuel gardé, **à trancher**            |
-| A12     | refuser un nom ambigu, une classe désactivée ou de démonstration (lot 16)                                        | accepter une classe unique désactivée                                           |
-| C18     | l'écran l'emporte sur le fichier, comme pour les sorts (`modifie_interface_at`) ; migration `400` (lot 7)        | le fichier fait foi                                                             |
-| E11     | la catégorie choisie dans la fiche est honorée (lot 11)                                                          | champ en lecture seule                                                          |
-| P10     | un déplacement d'effet de case ou de sort ne consomme plus le jet ; un `move` du MJ le consomme toujours (lot 5) | le `move` du MJ ne consomme pas le jet : **à trancher**                         |
-| P13     | peuple verrouillé hors brouillon pour les parties « Tenir » seulement (lot 10)                                   | même verrou pour le jeu classique : **à trancher**                              |
-| S7      | « veillée » = aucun tour ouvert ou tour clos (§ 14) (lot 13)                                                     | —                                                                               |
-| S8      | colonne `annonce_id` sur `gl_market_trades`, migration `401` (lot 13)                                            | variante sans migration, moins juste                                            |
-| S13     | les nouveaux évènements sont privés ; ceux déjà en base ne sont pas repris (lot 5)                               | reprise `JSON_SET` des anciens évènements : **à trancher**                      |
-| S14     | contrôle d'équipe remonté en tête ; portée `any_team` inchangée (lot 6)                                          | forcer `own_team` pour un élève en « Tenir » : **à trancher**                   |
-| E13     | métadonnées gardées si absentes du corps (lot 9)                                                                 | effacer les métadonnées photo quand `photo_url` change : **à trancher**         |
+| Constat | Choix retenu dans le lot                                                                                         | Alternative laissée de côté                                                                                                                                   |
+| ------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A6      | (a) essayer le mot de passe sur chaque joueur candidat de l'identifiant (lot 14)                                 | (b) interdire un pseudo égal à l'identifiant d'un autre compte : **[x] retenu le 01/12** (création et changement, import compris ; pseudos existants intacts) |
+| A9      | refuser la reprise quand le compte lié existe et est actif ; l'accepter quand il n'existe plus (lot 16)          | compte lié **désactivé** : **[x] tranché le 01/12** : reprise refusée, message clair                                                                          |
+| A12     | refuser un nom ambigu, une classe désactivée ou de démonstration (lot 16)                                        | accepter une classe unique désactivée                                                                                                                         |
+| C18     | l'écran l'emporte sur le fichier, comme pour les sorts (`modifie_interface_at`) ; migration `400` (lot 7)        | le fichier fait foi                                                                                                                                           |
+| E11     | la catégorie choisie dans la fiche est honorée (lot 11)                                                          | champ en lecture seule                                                                                                                                        |
+| P10     | un déplacement d'effet de case ou de sort ne consomme plus le jet ; un `move` du MJ le consomme toujours (lot 5) | le `move` du MJ ne consomme pas le jet : **[x] écarté le 01/12** (inchangé : le `move` du MJ consomme le jet)                                                 |
+| P13     | peuple verrouillé hors brouillon pour les parties « Tenir » seulement (lot 10)                                   | même verrou pour le jeu classique : **[x] retenu le 01/12** (toutes les parties)                                                                              |
+| S7      | « veillée » = aucun tour ouvert ou tour clos (§ 14) (lot 13)                                                     | —                                                                                                                                                             |
+| S8      | colonne `annonce_id` sur `gl_market_trades`, migration `401` (lot 13)                                            | variante sans migration, moins juste                                                                                                                          |
+| S13     | les nouveaux évènements sont privés ; ceux déjà en base ne sont pas repris (lot 5)                               | reprise `JSON_SET` des anciens évènements : **[x] retenue le 01/12** (migration, parties « Tenir »)                                                           |
+| S14     | contrôle d'équipe remonté en tête ; portée `any_team` inchangée (lot 6)                                          | forcer `own_team` pour un élève en « Tenir » : **[x] écarté le 01/12** (inchangé)                                                                             |
+| E13     | métadonnées gardées si absentes du corps (lot 9)                                                                 | effacer les métadonnées photo quand `photo_url` change : **[x] retenu le 01/12** (+ message dans l'éditeur)                                                   |
 
 ### 13.5 Lots définitifs
 
