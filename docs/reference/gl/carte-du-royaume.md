@@ -120,6 +120,9 @@ projection seule** (« Activer le son » au premier lancement) et pâlit un inst
 - **Les zones du plateau 1** sont encore des gabarits, pas posées sur les dessins : la fouille y tient de la loterie
   tant qu'elles ne sont pas retracées (puis reportées dans le catalogue).
 - **Supprimer un chapitre efface ses zones.** La suppression est refusée tant qu'une partie s'appuie sur le chapitre.
+- **Supprimer une case où se trouve une équipe d'une partie en cours** (ou en préparation) demande confirmation ;
+  l'équipe repartira du départ. La suppression est notée au journal. L'import en masse qui synchronise les cases
+  l'annonce dès la simulation (« dont N équipes renvoyées au départ ») et note au journal les cases supprimées.
 - **Le zoom maximal** du plateau n'est pas réglable.
 - **Images de la table de jeu** (pierres gravées, plumes peintes, socles) : tant que la médiathèque ne les a pas, le
   plateau montre des dessins de repli.

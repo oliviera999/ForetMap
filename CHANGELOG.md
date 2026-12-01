@@ -9,6 +9,20 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : repères des chapitres, serveur (audit du 2 décembre 2026, lot E)
+
+- **C26** : supprimer un repère sur lequel se trouve une équipe d'une partie non terminée (brouillon
+  compris) demande confirmation : `DELETE /api/gl/chapters/admin/markers/:markerId` répond 409
+  `REPERE_OCCUPE` avec la liste des équipes, rien n'est écrit ; `?confirm=1` supprime (l'équipe
+  repartira du départ). Toute suppression est journalisée (`gl_chapter_marker_delete`). Un repère
+  inconnu répond 404 au lieu de 200.
+- **C26, import** : la resynchronisation des repères compte, en simulation comme en application, les
+  équipes renvoyées au départ (`report.totals.teams_reset`, `report.reperes_occupes`) ; le panneau
+  d'import l'affiche (« dont N équipes renvoyées au départ ») ; une application qui supprime des
+  repères est journalisée (`gl_chapters_import_sync_reperes`).
+- **C26 bis** : `POST /api/gl/chapters/admin/:id/markers` relit le repère créé par son `insertId`
+  (en création parallèle, une réponse pouvait porter le repère d'un autre appel).
+
 ### Documentation — G&L : revue avant correction de l'audit du 2 décembre 2026
 
 - **`docs/AUDIT_BUGS_GL_2026-12-02.md`, § 13** : revue des 32 constats et des trois points du § 12

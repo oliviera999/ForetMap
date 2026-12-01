@@ -75,6 +75,19 @@ function makeTxDeps(store) {
           .filter((z) => Number(z.chapter_id) === Number(params[0]))
           .map((z) => ({ id: z.id, label: z.label }));
       }
+      // Audit GL du 02/12/2026 (C26) : la resynchronisation compte les équipes renvoyées au
+      // départ (lecture seule, par les deps transactionnels).
+      if (/FROM gl_teams t/.test(q)) {
+        const ids = params.map(Number);
+        return store.tables.gl_teams
+          .filter((t) => ids.includes(Number(t.position_marker_id)))
+          .map((t) => ({
+            team_id: t.id,
+            game_id: 1,
+            game_status: 'live',
+            position_marker_id: t.position_marker_id,
+          }));
+      }
       throw new Error(`Lecture inattendue : ${q}`);
     },
     async execute(sql, params = []) {
