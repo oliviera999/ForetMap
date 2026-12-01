@@ -19,6 +19,9 @@ const {
 const { TEAM_POLICIES } = require('../../lib/gl/teamComposition');
 const { requireGlPermission } = require('../../middleware/requireGlAuth');
 const { logAudit } = require('../../lib/auditLog');
+const { brandText } = require('../../lib/brand');
+// Appelé par l'objet module : les tests observent la revérification des sockets (E33).
+const realtime = require('../../lib/realtime');
 const {
   upsertGlSetting,
   validateGlSettingValue,
@@ -41,10 +44,11 @@ const {
   parseMediaLibraryDeleteRequest,
   executeMediaLibraryDeleteRequest,
 } = require('../../lib/mediaLibrary');
-const {
-  collectMediaLibraryUsage,
-  createMediaLibraryUsageCache,
-} = require('../../lib/mediaLibraryUsage');
+// Appelé par l'objet module pour `collectMediaLibraryUsage` (et non déstructuré) : les tests y
+// substituent une fonction qui lève (audit G&L du 02/12/2026, C28).
+const mediaLibraryUsage = require('../../lib/mediaLibraryUsage');
+
+const { createMediaLibraryUsageCache } = mediaLibraryUsage;
 const { loadMediaKeyIndex } = require('../../lib/glAssetManifest');
 const { ensureGlBrandVariant } = require('../../lib/glBrandImages');
 const { auditGlMediaKeys } = require('../../lib/glMediaKeysAudit');
@@ -1349,7 +1353,7 @@ router.get(
   '/media-library/usage',
   requireGlPermission('gl.content.manage'),
   asyncHandler(async (_req, res) => {
-    const usage = await collectMediaLibraryUsage(
+    const usage = await mediaLibraryUsage.collectMediaLibraryUsage(
       { queryAll },
       { app: 'gl', cache: glMediaUsageCache },
     );
@@ -1464,8 +1468,25 @@ router.delete(
             .status(403)
             .json({ error: 'Vider la médiathèque est réservé à un administrateur du jeu' });
         }
-        // Scan frais, sans cache : la décision ne doit pas reposer sur un usage périmé.
-        const usage = await collectMediaLibraryUsage({ queryAll }, { app: 'gl' });
+        // Scan frais et strict, sans cache : la décision ne doit pas reposer sur un usage périmé
+        // ni sur une source illisible (audit du 02/12/2026, C28 : toute panne du contrôle
+        // refuse la suppression, sans rien effacer ni journaliser).
+        let usage;
+        try {
+          usage = await mediaLibraryUsage.collectMediaLibraryUsage(
+            { queryAll },
+            { app: 'gl', strict: true },
+          );
+        } catch (err) {
+          req.log?.warn?.(
+            { err, code: err?.code },
+            'Médiathèque G&L : usage illisible, « tout effacer » refusé',
+          );
+          return res.status(503).json({
+            error: 'Médiathèque non vidée : l’usage des médias n’a pas pu être vérifié. Réessayez.',
+            code: 'USAGE_ILLISIBLE',
+          });
+        }
         const utilises = Object.keys(usage || {}).filter((key) => Number(usage[key]?.count) > 0);
         if (utilises.length) {
           return res.status(409).json({
@@ -1650,7 +1671,13 @@ router.post(
     const row = await queryOne(`${GL_STAFF_ADMIN_SELECT} WHERE a.id = ? LIMIT 1`, [id]);
     if (!row) return res.status(404).json({ error: 'Compte maître du jeu introuvable' });
     if (row.foretmap_user_id == null) {
-      return res.status(409).json({ error: 'Ce compte n’est rattaché à aucun compte ForetMap' });
+      // Audit du 02/12/2026, E33 : le nom du logiciel vient de la marque.
+      return res.status(409).json({
+        error: brandText(
+          'Ce compte n’est rattaché à aucun compte {app}',
+          'Ce compte n’est rattaché à aucun compte du site',
+        ),
+      });
     }
     if (String(row.id) === String(req.glAuth?.userId) && req.glAuth?.userType === 'gl_admin') {
       return res
@@ -1670,7 +1697,10 @@ router.post(
       'gl_staff_detach_foretmap',
       'gl_admin',
       String(id),
-      'Compte maître du jeu détaché de son compte ForetMap',
+      brandText(
+        'Compte maître du jeu détaché de son compte {app}',
+        'Compte maître du jeu détaché de son compte du site',
+      ),
       {
         req,
         payload: {
@@ -1681,6 +1711,11 @@ router.post(
         },
       },
     );
+    // Coupure immédiate de l'ancien titulaire (audit du 02/12/2026, E33) : ses sockets G&L sont
+    // revérifiées tout de suite, sans attendre la passe périodique. Ne rejette jamais.
+    void Promise.resolve()
+      .then(() => realtime.revalidateAllGlSockets())
+      .catch(() => {});
     const updated = await queryOne(`${GL_STAFF_ADMIN_SELECT} WHERE a.id = ? LIMIT 1`, [id]);
     return res.json(formatGlStaffAdminRow(updated));
   }),
@@ -1690,7 +1725,11 @@ router.post(
 // « Tenir à deux » : zones de chasse (catalogue, géométrie dessinée dans l'éditeur).
 // Les polygones ne sortent que par ces routes d'administration (`gl.content.manage`).
 // ---------------------------------------------------------------------
-const { computeZoneGeometry, isValidPolygon } = require('../../lib/glTenirImport');
+const {
+  computeZoneGeometry,
+  isValidPolygon,
+  codeRepriseContour,
+} = require('../../lib/glTenirImport');
 // Appelé par l'objet module (et non déstructuré) : les tests y substituent le jeu d'exemple.
 const glTenirSync = require('../../lib/glTenirSync');
 const { sortMarkersByPath: sortChasseMarkers } = require('../../lib/shared/glBoardPathCore');
@@ -1809,11 +1848,23 @@ router.put(
   }),
 );
 
+/** Message de refus de « Revenir au contour du fichier », par code (audit du 02/12/2026, C27). */
+const REPRISE_CONTOUR_MESSAGES = {
+  ZONE_ABSENTE_FICHIER:
+    'Cette zone n’existe pas dans le fichier du catalogue : aucun contour à reprendre',
+  ZONE_ABSENTE_BASE: 'Zone de chasse introuvable',
+  PLATEAU_DIFFERENT:
+    'Dans le fichier du catalogue, cette zone est sur un autre plateau : contour non repris',
+  SANS_CONTOUR: 'Le fichier du catalogue ne donne aucun contour pour cette zone',
+  CONTOUR_INVALIDE: 'Le contour de cette zone dans le fichier du catalogue est invalide',
+};
+
 /**
- * POST /chasse-zones/:zoneKey/revenir-fichier — recharge le contour de cette zone depuis
- * `chasse-zones.json` et lève la marque « modifié à l'écran » (audit du 01/12/2026, C22 ;
- * modèle des sorts, `…/tenir/revenir-fichier`). 404 zone inconnue ; 409 zone absente du
- * fichier, invalide ou sans contour.
+ * POST /chasse-zones/:zoneKey/revenir-fichier — reprend le seul contour de cette zone depuis
+ * `chasse-zones.json` (polygone, centre, case la plus proche) et lève la marque « modifié à
+ * l'écran » (audit du 01/12/2026, C22 ; géométrie seule depuis l'audit du 02/12/2026, C27 :
+ * indice, question, ordre et activation ne bougent pas). 404 zone inconnue ; 409 avec `code`
+ * (`ZONE_ABSENTE_FICHIER`, `PLATEAU_DIFFERENT`, `SANS_CONTOUR`, `CONTOUR_INVALIDE`) et `details`.
  */
 router.post(
   '/chasse-zones/:zoneKey/revenir-fichier',
@@ -1829,8 +1880,12 @@ router.post(
       zoneKey,
     );
     if (report.refuse || report.upserted !== 1) {
+      const code = codeRepriseContour(report);
       return res.status(409).json({
-        error: 'Contour du fichier introuvable ou invalide pour cette zone',
+        error:
+          REPRISE_CONTOUR_MESSAGES[code] ||
+          'Contour du fichier introuvable ou invalide pour cette zone',
+        ...(code ? { code } : {}),
         details: [...report.errors],
       });
     }

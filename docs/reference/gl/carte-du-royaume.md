@@ -109,9 +109,11 @@ projection seule** (« Activer le son » au premier lancement) et pâlit un inst
   tracé ou effacé dans l'éditeur l'emporte sur le catalogue** : les synchronisations suivantes le gardent tel quel
   (le rapport de synchronisation le signale : « polygone dessiné à l'écran conservé »). Un contour effacé reste
   effacé : la zone n'entre plus en jeu tant qu'il n'est pas retracé. Une zone ainsi modifiée porte la mention
-  « modifiée à l'écran » et un bouton **« Revenir au contour du fichier »** : il reprend le contour du catalogue pour
-  cette seule zone, et les synchronisations suivantes la suivent de nouveau. Si le catalogue n'a pas de contour pour
-  cette zone, le retour est refusé et rien ne change. Chaque tracé, chaque effacement et chaque retour au fichier est
+  « modifiée à l'écran » et un bouton **« Revenir au contour du fichier »** : il reprend seulement le contour du
+  catalogue (tracé, centre, case la plus proche) ; l'indice, la question, l'ordre et l'activation de la zone ne
+  bougent pas. Les synchronisations suivantes suivent de nouveau le catalogue pour ce contour. Si le catalogue n'a
+  pas de contour pour cette zone, si son contour y est invalide, si la zone n'y figure pas ou s'y trouve sur un autre
+  plateau, le retour est refusé avec un message qui dit pourquoi, et rien ne change. Chaque tracé, chaque effacement et chaque retour au fichier est
   noté au journal d'audit.
 - **L'import en masse** : chapitres, cases et zones s'importent depuis un tableur.
 
