@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { apiGL } from '../../services/apiGL.js';
 import { useAppDialogs } from '../../../shared/components/AppDialogsProvider.jsx';
 import {
@@ -52,8 +52,10 @@ function formatDate(value) {
  * @param {string|null} code code du sort (SL###), `null` pour en créer un
  * @param {() => void} [onSaved] rappel après enregistrement (recharger la liste)
  * @param {(spell: object) => void} [onCreated] rappel après création (sélectionner le sort)
+ * @param {(dirty: boolean) => void} [onDirtyChange] réglages non enregistrés ou non (audit G&L
+ *   du 02/12, E37 : le panneau demande confirmation avant de démonter l'éditeur)
  */
-export function GLSpellTenirEditor({ code = null, onSaved, onCreated }) {
+export function GLSpellTenirEditor({ code = null, onSaved, onCreated, onDirtyChange }) {
   const creation = !code;
   const { confirm } = useAppDialogs();
   const [spell, setSpell] = useState(null);
@@ -66,6 +68,14 @@ export function GLSpellTenirEditor({ code = null, onSaved, onCreated }) {
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState([]);
   const [info, setInfo] = useState('');
+
+  // E37 : l'état « réglages non enregistrés » remonte au panneau ; démonté, l'éditeur n'en a plus.
+  const onDirtyChangeRef = useRef(onDirtyChange);
+  onDirtyChangeRef.current = onDirtyChange;
+  useEffect(() => {
+    onDirtyChangeRef.current?.(dirty);
+  }, [dirty]);
+  useEffect(() => () => onDirtyChangeRef.current?.(false), []);
 
   const applyServer = useCallback((res) => {
     setSpell(res?.spell || null);

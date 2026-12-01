@@ -60,6 +60,23 @@ describe('GLSpellsEditorPanel', () => {
       }
       if (url === '/api/gl/admin/spells/SL001' && method === 'GET') return { spell: SPELL_SL001 };
       if (url === '/api/gl/admin/spells/SL002' && method === 'GET') return { spell: SPELL_SL002 };
+      if (url === '/api/gl/admin/spells/SL002/tenir') {
+        return {
+          spell: {
+            ...SPELL_SL002,
+            effet_court: 'Une gemme.',
+            famille: 'commun',
+            peuple: 'any',
+            cout: 1,
+            ressource: 'gemmes',
+            fenetre: 'jeu',
+            limite: null,
+            execution: 'auto',
+            effet_auto_json: null,
+          },
+          dansFichier: true,
+        };
+      }
       if (url === '/api/gl/admin/spells/SL001' && method === 'PUT') {
         return { ok: true, spell: { ...SPELL_SL001, ...body } };
       }
@@ -185,5 +202,80 @@ describe('GLSpellsEditorPanel', () => {
     await new Promise((resolve) => setTimeout(resolve, 1000));
     expect(apiCalls('PUT')).toHaveLength(1);
     expect(apiCalls('POST')).toHaveLength(0);
+  });
+
+  describe('grimoire : réglages non enregistrés (E37)', () => {
+    async function openTenirModifie() {
+      await openSpell('Sève du chêne');
+      const cout = await screen.findByLabelText('Coût en gemmes');
+      await waitFor(() => expect(cout).toHaveValue(1));
+      fireEvent.change(cout, { target: { value: '4' } });
+      return cout;
+    }
+
+    test('clic sur un autre sort refusé : l’éditeur et les réglages sont gardés', async () => {
+      const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);
+      await openTenirModifie();
+      fireEvent.click(screen.getByText('Test'));
+      await waitFor(() => expect(confirmSpy).toHaveBeenCalledTimes(1));
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(screen.getByTestId('gl-spell-tenir-editor')).toBeInTheDocument();
+      expect(screen.getByLabelText('Coût en gemmes')).toHaveValue(4);
+      expect(apiGL).not.toHaveBeenCalledWith('/api/gl/admin/spells/SL001');
+      confirmSpy.mockRestore();
+    });
+
+    test('clic sur un autre sort accepté : le sort change', async () => {
+      const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+      await openTenirModifie();
+      fireEvent.click(screen.getByText('Test'));
+      await waitFor(() => expect(screen.getByDisplayValue('SL001')).toBeInTheDocument());
+      expect(screen.queryByTestId('gl-spell-tenir-editor')).not.toBeInTheDocument();
+      expect(confirmSpy).toHaveBeenCalledTimes(1);
+      confirmSpy.mockRestore();
+    });
+
+    test('« + Nouveau sort » et « + Nouveau sort du grimoire » refusés : éditeur gardé', async () => {
+      const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);
+      await openTenirModifie();
+      fireEvent.click(screen.getByRole('button', { name: '+ Nouveau sort' }));
+      fireEvent.click(screen.getByRole('button', { name: '+ Nouveau sort du grimoire' }));
+      await waitFor(() => expect(confirmSpy).toHaveBeenCalledTimes(2));
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(screen.getByLabelText('Coût en gemmes')).toHaveValue(4);
+      confirmSpy.mockRestore();
+    });
+
+    test('catégorie changée refusée : filtre et éditeur gardés ; acceptée : fiche fermée', async () => {
+      const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);
+      await openTenirModifie();
+      const [filterSelect] = screen.getAllByLabelText('Catégorie');
+      fireEvent.change(filterSelect, { target: { value: 'mouvement' } });
+      await waitFor(() => expect(confirmSpy).toHaveBeenCalledTimes(1));
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(screen.getAllByLabelText('Catégorie')[0]).toHaveValue('vie');
+      expect(screen.getByLabelText('Coût en gemmes')).toHaveValue(4);
+
+      confirmSpy.mockReturnValue(true);
+      fireEvent.change(screen.getAllByLabelText('Catégorie')[0], {
+        target: { value: 'mouvement' },
+      });
+      await waitFor(() =>
+        expect(screen.queryByTestId('gl-spell-tenir-editor')).not.toBeInTheDocument(),
+      );
+      expect(screen.getAllByLabelText('Catégorie')[0]).toHaveValue('mouvement');
+      confirmSpy.mockRestore();
+    });
+
+    test('sans réglage en cours : aucune confirmation', async () => {
+      const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);
+      await openSpell('Sève du chêne');
+      const cout = await screen.findByLabelText('Coût en gemmes');
+      await waitFor(() => expect(cout).toHaveValue(1));
+      fireEvent.click(screen.getByText('Test'));
+      await waitFor(() => expect(screen.getByDisplayValue('SL001')).toBeInTheDocument());
+      expect(confirmSpy).not.toHaveBeenCalled();
+      confirmSpy.mockRestore();
+    });
   });
 });

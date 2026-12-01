@@ -88,7 +88,11 @@ partie » ; décochée, la question ne sort plus en partie. Deux banques se gèr
 import et export en tableur, un retour par choix) : les **questions des biomes** (le programme) et les **questions de
 lore** (l'histoire du jeu, Sélène, le voyage).
 
-**Changer la photo d'une question.** Quand on remplace l'adresse de la photo d'une question des biomes, l'éditeur
+**Changer la photo d'une question.** L'adresse de la photo ne s'enregistre qu'**à la sortie du champ** (ou sur
+Entrée), pas pendant la frappe : la vider un instant pour en coller une autre n'efface rien. Elle doit commencer par
+`https://` ou par `/uploads/` (une photo déposée sur le site) ; une adresse `http://` ou incomplète n'est pas
+enregistrée et un message le dit sous le champ. Un champ laissé vide à la sortie retire la photo. Quand on remplace
+l'adresse de la photo d'une question des biomes, l'éditeur
 vide le crédit et la licence de l'ancienne photo et affiche « Crédit et licence à renseigner pour la nouvelle
 photo. » ; à l'enregistrement, les autres informations de l'ancien fichier (version haute définition, nom du fichier,
 lien de licence…) sont effacées. La légende et le lien Wikipédia restent.

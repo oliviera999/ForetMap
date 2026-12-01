@@ -146,3 +146,21 @@ export function appliquerChangementPhoto(form, nextUrl, origine = null) {
   }
   return { form: next, avis: Boolean(trimmed(nextUrl)) };
 }
+
+/** E36, adresse de photo refusée : message affiché au prof, rien n'est enregistré. */
+export const ERREUR_ADRESSE_PHOTO =
+  'Adresse non enregistrée : elle doit commencer par https:// ou par /uploads/ (champ vide pour retirer la photo).';
+
+/**
+ * E36 (audit G&L du 02/12) — adresse de photo acceptée à la sortie du champ : vide (retrait de
+ * la photo), adresse `https://` ou chemin local qui commence par `/uploads/`, sans espace.
+ * `http://` est refusé.
+ *
+ * @param {unknown} url
+ * @returns {boolean}
+ */
+export function adressePhotoValide(url) {
+  const value = trimmed(url);
+  if (!value) return true;
+  return /^https:\/\/[^\s/]+\S*$/i.test(value) || /^\/uploads\/\S+$/.test(value);
+}

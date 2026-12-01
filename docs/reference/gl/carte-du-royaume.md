@@ -111,7 +111,9 @@ projection seule** (« Activer le son » au premier lancement) et pâlit un inst
   effacé : la zone n'entre plus en jeu tant qu'il n'est pas retracé. Une zone ainsi modifiée porte la mention
   « modifiée à l'écran » et un bouton **« Revenir au contour du fichier »** : il reprend le contour du catalogue pour
   cette seule zone, et les synchronisations suivantes la suivent de nouveau. Si le catalogue n'a pas de contour pour
-  cette zone, le retour est refusé et rien ne change. Chaque tracé, chaque effacement et chaque retour au fichier est
+  cette zone, le retour est refusé et rien ne change. **« Effacer » et « Revenir au contour du fichier » demandent
+  une confirmation** (« Le contour tracé à la main sera remplacé par celui du catalogue. ») ; un refus ne change rien,
+  et la réussite s'affiche sous le titre (« Contour de … effacé. », « Contour du fichier rétabli pour … »). Chaque tracé, chaque effacement et chaque retour au fichier est
   noté au journal d'audit.
 - **L'import en masse** : chapitres, cases et zones s'importent depuis un tableur.
 

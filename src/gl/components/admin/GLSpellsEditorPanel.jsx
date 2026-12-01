@@ -32,6 +32,9 @@ export function GLSpellsEditorPanel() {
   // Le déduire de la liste filtrée basculait sur le formulaire historique dès qu'une recherche
   // excluait le sort ouvert.
   const [selectedTenir, setSelectedTenir] = useState(false);
+  // Réglages non enregistrés dans l'éditeur du grimoire (seul éditeur à enregistrement manuel
+  // du panneau) : audit G&L du 02/12, E37.
+  const [tenirDirty, setTenirDirty] = useState(false);
 
   const listPath = useMemo(() => {
     if (!categorySlug) return null;
@@ -128,6 +131,20 @@ export function GLSpellsEditorPanel() {
     setForm((prev) => ({ ...prev, category_slug: categorySlug }));
   }, [categorySlug, setForm]);
 
+  /**
+   * E37 — avant tout geste qui démonte l'éditeur du grimoire (autre sort, nouveau sort,
+   * catégorie), demande confirmation s'il porte des réglages non enregistrés.
+   * @returns {Promise<boolean>} vrai si le geste peut continuer
+   */
+  async function confirmerQuitterGrimoire() {
+    if (!(selectedIsTenir || creatingTenir) || !tenirDirty) return true;
+    return confirm({
+      message:
+        'Les réglages de ce sort du grimoire ne sont pas enregistrés. Les abandonner ? Ils seront perdus.',
+      danger: true,
+    });
+  }
+
   async function deleteSpell() {
     if (!selectedCode) return;
     if (
@@ -169,12 +186,15 @@ export function GLSpellsEditorPanel() {
       <GLField label="Catégorie">
         <GLSelect
           value={categorySlug}
-          onChange={(e) => {
-            setCategorySlug(e.target.value);
+          onChange={async (e) => {
+            const nextSlug = e.target.value;
+            if (!(await confirmerQuitterGrimoire())) return;
+            setCategorySlug(nextSlug);
             // Ferme la fiche sans l'enregistrer : la garder ouverte sans code envoyait un
             // POST du code existant à la frappe suivante (audit 2026-11-30, E15).
-            closeItem({ category_slug: e.target.value });
+            closeItem({ category_slug: nextSlug });
             setSelectedTenir(false);
+            setCreatingTenir(false);
             // La sélection de lot porte sur des codes de la catégorie quittée :
             // la conserver appliquerait le réglage à des sorts hors écran.
             bulk.clearChecked();
@@ -267,7 +287,13 @@ export function GLSpellsEditorPanel() {
                   <button
                     type="button"
                     className={selectedCode === row.spell_code ? 'is-active' : ''}
-                    onClick={() => {
+                    onClick={async () => {
+                      // Le sort déjà ouvert : l'éditeur n'est pas démonté, rien à confirmer.
+                      if (!creatingTenir && row.spell_code === selectedCode) {
+                        loadItem(row.spell_code);
+                        return;
+                      }
+                      if (!(await confirmerQuitterGrimoire())) return;
                       setCreatingTenir(false);
                       loadItem(row.spell_code);
                     }}
@@ -288,7 +314,8 @@ export function GLSpellsEditorPanel() {
           <GLButton
             type="button"
             variant="secondary"
-            onClick={() => {
+            onClick={async () => {
+              if (!(await confirmerQuitterGrimoire())) return;
               setCreatingTenir(false);
               setSelectedTenir(false);
               startNew();
@@ -300,7 +327,11 @@ export function GLSpellsEditorPanel() {
           <GLButton
             type="button"
             variant="secondary"
-            onClick={() => setCreatingTenir(true)}
+            onClick={async () => {
+              if (creatingTenir) return;
+              if (!(await confirmerQuitterGrimoire())) return;
+              setCreatingTenir(true);
+            }}
             disabled={loading}
           >
             + Nouveau sort du grimoire
@@ -312,6 +343,7 @@ export function GLSpellsEditorPanel() {
             <GLSpellTenirEditor
               key="nouveau-sort-grimoire"
               code={null}
+              onDirtyChange={setTenirDirty}
               onCreated={(spell) => {
                 setCreatingTenir(false);
                 if (!spell?.spell_code) return;
@@ -324,7 +356,12 @@ export function GLSpellsEditorPanel() {
               }}
             />
           ) : selectedIsTenir ? (
-            <GLSpellTenirEditor key={selectedCode} code={selectedCode} onSaved={loadList} />
+            <GLSpellTenirEditor
+              key={selectedCode}
+              code={selectedCode}
+              onSaved={loadList}
+              onDirtyChange={setTenirDirty}
+            />
           ) : (
             <div className="gl-form">
               {FORM_FIELDS.map((key) => (

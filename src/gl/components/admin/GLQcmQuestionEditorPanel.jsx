@@ -5,7 +5,9 @@ import {
   EMPTY_FORM,
   FORM_FIELDS,
   AVIS_PHOTO_CHANGEE,
+  ERREUR_ADRESSE_PHOTO,
   TEXTAREA_FIELDS,
+  adressePhotoValide,
   appliquerChangementPhoto,
   filterQcmItems,
   formToPayload,
@@ -38,10 +40,22 @@ function pickPhotoOrigine(form) {
  * E13, photo changée (audit 01/12) — adresse de la photo : à chaque changement, crédit et
  * licence de l'ancienne photo sont vidés et un avis demande de les renseigner. L'origine est la
  * question telle qu'elle a été ouverte (relevée une fois par question sélectionnée).
+ *
+ * E36 (audit 02/12) — la frappe reste dans un brouillon local : l'adresse n'est appliquée au
+ * formulaire (donc enregistrée) qu'à la sortie du champ ou sur Entrée, et seulement si elle est
+ * valide. Une adresse vidée le temps d'une pause ne part plus seule, et le serveur ne vide plus
+ * les six métadonnées de la photo pour une adresse finalement remise.
  */
 function PhotoUrlField({ form, setField, selectedCode }) {
   const origineRef = useRef({ code: undefined, values: null });
   const [avis, setAvis] = useState(false);
+  const [brouillon, setBrouillon] = useState(null);
+  const [erreur, setErreur] = useState('');
+
+  useEffect(() => {
+    setBrouillon(null);
+    setErreur('');
+  }, [selectedCode]);
 
   useEffect(() => {
     if (origineRef.current.code === selectedCode) return;
@@ -50,22 +64,46 @@ function PhotoUrlField({ form, setField, selectedCode }) {
     setAvis(false);
   }, [selectedCode, form]);
 
+  function valider() {
+    if (brouillon === null) return;
+    if (!adressePhotoValide(brouillon)) {
+      setErreur(ERREUR_ADRESSE_PHOTO);
+      return;
+    }
+    const { form: next, avis: nextAvis } = appliquerChangementPhoto(
+      form,
+      brouillon.trim(),
+      origineRef.current.values,
+    );
+    for (const key of ['photo_url', 'photo_credit', 'photo_licence']) {
+      if (next[key] !== form[key]) setField(key, next[key]);
+    }
+    setAvis(nextAvis);
+    setErreur('');
+    setBrouillon(null);
+  }
+
   return (
     <GLField label={questionFieldLabel('photo_url')}>
       <GLInput
-        value={form.photo_url}
+        value={brouillon ?? form.photo_url ?? ''}
+        aria-invalid={erreur ? 'true' : undefined}
         onChange={(e) => {
-          const { form: next, avis: nextAvis } = appliquerChangementPhoto(
-            form,
-            e.target.value,
-            origineRef.current.values,
-          );
-          for (const key of ['photo_url', 'photo_credit', 'photo_licence']) {
-            if (next[key] !== form[key]) setField(key, next[key]);
-          }
-          setAvis(nextAvis);
+          setBrouillon(e.target.value);
+          setErreur('');
+        }}
+        onBlur={valider}
+        onKeyDown={(e) => {
+          if (e.key !== 'Enter') return;
+          e.preventDefault();
+          valider();
         }}
       />
+      {erreur ? (
+        <p className="gl-error" role="alert">
+          {erreur}
+        </p>
+      ) : null}
       {avis ? (
         <p className="gl-hint" role="status">
           {AVIS_PHOTO_CHANGEE}
