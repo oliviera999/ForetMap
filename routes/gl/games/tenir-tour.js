@@ -20,7 +20,7 @@ const equipeEtat = require('../../../lib/glEquipeEtat');
 const presences = require('../../../lib/glPresences');
 const { canAccessGlGame } = require('../../../lib/glGameAccess');
 const { getGameplaySettings } = require('../../../lib/glSettings');
-const { emitGlGameEvent } = require('../../../lib/realtime');
+const { emitGlGameEvent, revalidateGlGameRoom } = require('../../../lib/realtime');
 const { parseId, normalizeOptionalString } = require('../../../lib/shared/httpHelpers');
 const asyncHandler = require('../../../lib/asyncHandler');
 const { resolveTenirSettings, resolveSurface, resolveDesMode } = require('../../../lib/glTenir');
@@ -1191,12 +1191,16 @@ router.post(
     if (!game) return res.status(404).json({ error: 'Partie introuvable' });
     if (req.body?.revoke === true) {
       await revokeProjectionToken(db, gameId);
+      // L'écran projeté quitte le flux tout de suite, sans attendre la passe des 60 s (A19).
+      revalidateGlGameRoom(gameId);
       return res.json({ ok: true, revoked: true });
     }
     const { token, expiresIn } = await issueProjectionToken(db, {
       gameId,
       issuedBy: req.glAuth.userId,
     });
+    // Le nouveau lien révoque l'ancien : l'ancien écran quitte aussitôt le flux (A19).
+    revalidateGlGameRoom(gameId);
     const evt = await require('../../../lib/glGameEvents').insertGameEvent(db, {
       gameId,
       actorType: 'mj',

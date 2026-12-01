@@ -47,7 +47,9 @@ Une douzaine de minutes de jeu, puis l'activité du jour.
 ### 1. Le tour s'ouvre (une minute) · « Ouvrir le tour »
 
 - L'ordre des équipes est fixé : la plus en retard joue d'abord. Dès le tour 2, une équipe seule en dernière place
-  est poussée de trois cases par le vent ; sa carte dit « Porté par le vent : la case ne joue pas. ».
+  est poussée de trois cases par le vent ; sa carte dit « Porté par le vent : la case ne joue pas. ». Si le vent la
+  pose au camp, c'est une arrivée : la phrase ne s'affiche pas, « un seul dé » s'efface, et la première équipe au camp
+  prend l'Avant-garde.
 - **Olu glisse une erreur exprès** (à partir de la marche 2 du chapitre 1). Elle s'affiche en projection et sur
   chaque tablette d'équipe. La première équipe qui la corrige gagne un point de Lumière pour la classe.
 - Une phrase au plus sur la nouveauté du jour ; Olu la dit aussi à l'écran. On n'explique pas les règles : la classe
@@ -149,6 +151,8 @@ une Cordée offerte.
   l'équipe la plus en retard. Elle continue de fouiller, lire et jeter des sorts.
 - **« Clore le chapitre »** quand les quatre équipes sont au camp, ou à la date que vous avez fixée (la caravane porte
   les retardataires) : honneurs, sceaux, titres et badges s'attribuent seuls.
+- Avant de clore, le bloc des honneurs de la console vous donne un aperçu : pour chaque honneur et sceau, l'équipe en
+  tête et sa valeur (« Avant-garde : Licornes A (arrivée au tour 3) »). Vous seul le voyez.
 - **« Marges du copiste »** (liste des parties de la console) : lisez les notes du monde en grand texte, puis
   « Ouvrir l'enveloppe » au moment où la classe ouvre la vraie. Au camp du plateau 4 : faire souffler sur la plaque.
   En juin : « Ouvrir le double fond », et lire la lettre.
@@ -171,7 +175,8 @@ bourses. Geste par geste :
 
 1. « Lancer les dés » ; la case d'arrivée s'applique.
 2. Sur une case question : « Répondre à la question », puis, après une bonne réponse, la sonde (toucher un dessin du
-   plateau du bloc). Si la classe ne veut pas répondre : « Passer la question ».
+   plateau du bloc). Si la classe ne veut pas répondre : « Passer la question ». « Fermer » referme la question sans
+   y répondre : elle reste à jouer (la main ne passe toujours pas), et la projection lève son flou.
 3. « Fouiller » : toucher le dessin ; une question si c'est une zone.
 4. « Lire » : faire tenir une page de l'autre peuple.
 5. « Jeter un sort », au besoin.

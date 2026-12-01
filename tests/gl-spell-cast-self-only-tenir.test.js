@@ -59,6 +59,11 @@ test('S9 : `self_only` en « Tenir » — le pot renvoyé tel quel passe (200), 
   });
   for (const p of c.players) await setPlayerBourses(p.id, 3, 3);
   await ouvrirTourEnJeu(request, app, c);
+  // Le Relais ne fait venir qu'une équipe derrière le lanceur (audit du 01/12/2026, S3).
+  await db.execute('UPDATE gl_teams SET position_marker_id = ? WHERE id = ?', [
+    c.markers[4].id,
+    c.teams[0].id,
+  ]);
   const [eleve, camarade] = membres(c, 0);
   const pot = await request(app)
     .post(api(c, '/spell-casts/drafts'))

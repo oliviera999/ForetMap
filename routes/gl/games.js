@@ -37,6 +37,7 @@ const {
 const { serializeZonePopoverRow, zoneHasPopoverContent } = require('../../lib/glZoneContent');
 const { MARKER_QUESTION_RETRIGGER_VALUES } = require('../../lib/glSettings');
 const { resolveBoardMovementMode } = require('../../lib/glBoardPath');
+const { resetTeamsForNewChapter } = require('../../lib/glTeamPlacement');
 const { parseDiceCount, rollServerDice } = require('../../lib/glDiceRoll');
 const logger = require('../../lib/logger');
 // O10 — helpers runtime à I/O (DB) déplacés en l'état vers lib/gl/gamesRuntime.js
@@ -455,7 +456,7 @@ router.put(
     if (!gameId) return res.status(400).json({ error: 'Identifiant de partie invalide' });
 
     const existing = await queryOne(
-      'SELECT id, class_id, chapter_id, name, status FROM gl_games WHERE id = ? LIMIT 1',
+      'SELECT id, class_id, chapter_id, name, status, tenir_profil FROM gl_games WHERE id = ? LIMIT 1',
       [gameId],
     );
     if (!existing) return res.status(404).json({ error: 'Partie introuvable' });
@@ -480,6 +481,7 @@ router.put(
     }
 
     let nextChapterId = null;
+    let chapterChanged = false;
     if (hasChapterId) {
       nextChapterId = parseId(req.body.chapterId);
       if (!nextChapterId) return res.status(400).json({ error: 'chapterId invalide' });
@@ -487,6 +489,18 @@ router.put(
         return res
           .status(409)
           .json({ error: 'Chapitre modifiable uniquement en brouillon ou pause' });
+      }
+      // P4 : une partie « Tenir à deux » démarrée ne change plus de plateau. Le même chapitre,
+      // renvoyé par la console à chaque enregistrement, reste accepté.
+      chapterChanged = Number(nextChapterId) !== Number(existing.chapter_id);
+      if (chapterChanged && status !== 'draft') {
+        const gameplay = await getGameplaySettings();
+        if (isTenirGame(gameplay, existing)) {
+          return res.status(409).json({
+            error: 'Partie « Tenir à deux » démarrée : le chapitre ne change plus',
+            code: 'CHAPITRE_VERROUILLE',
+          });
+        }
       }
       const chapterRow = await queryOne('SELECT id FROM gl_chapters WHERE id = ? LIMIT 1', [
         nextChapterId,
@@ -542,8 +556,35 @@ router.put(
     sets.push(...updates, 'updated_at = NOW()');
     setParams.push(...params);
 
+    const updateSql = `UPDATE gl_games SET ${sets.join(', ')} WHERE id = ?`;
+    const updateParams = [...setParams, gameId];
     try {
-      await execute(`UPDATE gl_games SET ${sets.join(', ')} WHERE id = ?`, [...setParams, gameId]);
+      if (chapterChanged && status === 'paused') {
+        // P4 : jeu classique en pause, nouveau chapitre → les équipes quittent l'ancien plateau
+        // (case départ du nouveau, ou positions à NULL en déplacement libre). Statut relu sous
+        // verrou : une reprise concurrente ne doit pas voir le chapitre changer sans placement.
+        let conflict = null;
+        await withTransaction(async (tx) => {
+          const locked = await tx.queryOne(
+            'SELECT status FROM gl_games WHERE id = ? LIMIT 1 FOR UPDATE',
+            [gameId],
+          );
+          if (String(locked?.status || '').toLowerCase() !== 'paused') {
+            conflict = 'Chapitre modifiable uniquement en brouillon ou pause';
+            return;
+          }
+          await tx.execute(updateSql, updateParams);
+          const fresh = await tx.queryOne(
+            `SELECT id, chapter_id, board_movement_mode, board_path_start_index
+               FROM gl_games WHERE id = ? LIMIT 1`,
+            [gameId],
+          );
+          await resetTeamsForNewChapter(tx, gameId, fresh);
+        });
+        if (conflict) return res.status(409).json({ error: conflict });
+      } else {
+        await execute(updateSql, updateParams);
+      }
     } catch (err) {
       if (err && err.code === 'ER_NO_REFERENCED_ROW_2') {
         return res.status(409).json({ error: 'Classe ou chapitre supprimé entre-temps' });

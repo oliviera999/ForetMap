@@ -168,6 +168,15 @@ export function useGLKingdomZoneEditor({
   // `selectZone` la joint par ref pour envoyer la zone quittée avant d'en changer.
   const flushZoneSaveRef = useRef(null);
 
+  /**
+   * Envoie la saisie en attente de la zone quittée, sans attendre (E17, puis audit G&L du 01/12,
+   * E27 a) : tout geste qui quitte la zone passe par ici, sinon le changement de clé de
+   * l'autosave effaçait son minuteur et les frappes des 800 dernières millisecondes.
+   */
+  const quitterZone = useCallback(() => {
+    void flushZoneSaveRef.current?.();
+  }, []);
+
   const selectZone = useCallback(
     (zoneId) => {
       if (isEditingShape) return;
@@ -177,7 +186,7 @@ export function useGLKingdomZoneEditor({
       // les brouillons de la zone cible dans le même geste : nouvelle clé et nouvelle valeur
       // arrivent ensemble, la ligne de base est celle de la zone cible.
       if (Number(zoneId) !== Number(selectedZoneId)) {
-        void flushZoneSaveRef.current?.();
+        quitterZone();
         const target = Array.isArray(zones)
           ? zones.find((zone) => Number(zone.id) === Number(zoneId)) || null
           : null;
@@ -188,7 +197,7 @@ export function useGLKingdomZoneEditor({
       setSelectedVertexIndex(null);
       setInsertVertexMode(false);
     },
-    [isEditingShape, selectedZoneId, zones, loadDraftsFromZone],
+    [isEditingShape, selectedZoneId, zones, loadDraftsFromZone, quitterZone],
   );
 
   const startShapeEdit = useCallback(() => {
@@ -352,17 +361,19 @@ export function useGLKingdomZoneEditor({
   const mapCursor = mode === 'draw' || insertVertexMode ? 'crosshair' : 'default';
 
   const cancelDrawMode = useCallback(() => {
+    quitterZone();
     setMode('view');
     setSelectedZoneId(null);
     setDrawPoints([]);
-  }, []);
+  }, [quitterZone]);
 
   const toggleDrawMode = useCallback(() => {
+    quitterZone();
     const nextMode = mode === 'draw' ? 'view' : 'draw';
     setMode(nextMode);
     setSelectedZoneId(null);
     setDrawPoints([]);
-  }, [mode]);
+  }, [mode, quitterZone]);
 
   return {
     mode,

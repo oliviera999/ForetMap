@@ -49,6 +49,7 @@ const asyncHandler = require('../../../lib/asyncHandler');
 const { sendSafeError } = require('../../../lib/safeErrorResponse');
 const { isTenirGame, resolveTenirSettings } = require('../../../lib/glTenir');
 const { resolveMarkerEventConfig } = require('../../../lib/glMarkerEventConfig');
+const { resolvePresentationArrivalId } = require('../../../lib/glGameQcmScoring');
 
 const router = express.Router();
 
@@ -269,6 +270,18 @@ router.post(
       }
     }
 
+    // M13 (audit du 01/12) : réglage `questions_de_case` coupé → la case question est une case
+    // ordinaire ; elle ne pose de question à personne, prof compris.
+    if (isTenirGame(settings, game)) {
+      const glTour = require('../../../lib/glTour');
+      if (!glTour.questionsDeCaseActives(resolveTenirSettings(settings, game))) {
+        return res.status(409).json({
+          error: glTour.REFUS_REPONDRE.QUESTION_NON_DUE,
+          code: 'QUESTION_NON_DUE',
+        });
+      }
+    }
+
     // Jamais deux questions de suite (décision 37, 24/11/2026) : une case question où le bonus
     // d'une bonne réponse a posé l'équipe ne pose pas la sienne ce tour — pour personne, prof
     // compris : c'est une règle du jeu, pas un droit. Un nouveau jet qui y ramène l'équipe la
@@ -297,19 +310,63 @@ router.post(
     // « Tenir à deux », lot 2 (défaut relevé par le banc le 8 novembre) : la question est due à
     // l'ARRIVÉE du tour, pas à la position. Une équipe qu'une Bourrasque ou un Relais a déplacée
     // avant sa réponse garde sa question.
-    if (acteur.kind !== 'mj' && Number(team.position_marker_id) !== Number(markerId)) {
-      const due =
-        isTenirGame(settings, game) &&
-        (await require('../../../lib/glTour').questionDeCaseDue(db, {
-          gameId,
-          roundNumber: Number(game.current_round_number) || 0,
-          teamId,
-          markerId,
-        }));
-      if (!due) return res.status(409).json({ error: 'Votre équipe n’est pas sur ce repère' });
+    //
+    // M12 (audit du 01/12, décision A + A′) : en « Tenir », une case question ne se joue
+    // qu'après un jet. Un élève ou une tablette ne présente que la question DUE par le jet de
+    // son équipe ce tour, posé sur le repère ou non (vent, sort, pose à la main : 409). Le
+    // plateau du prof, qui présente seul à l'arrivée, envoie `arrivee: true` : même contrôle.
+    // Sans ce champ, le prof garde la présentation manuelle à distance.
+    const tenir = isTenirGame(settings, game);
+    const surLeRepere = Number(team.position_marker_id) === Number(markerId);
+    if (acteur.kind !== 'mj' && !tenir && !surLeRepere) {
+      return res.status(409).json({ error: 'Votre équipe n’est pas sur ce repère' });
+    }
+    // Une arrivée en suspens (Relance) sur ce repère : la présenter, c'est garder son jet, et la
+    // question naît à cette confirmation — elle compte comme due.
+    let confirmerPuisRelire = false;
+    if (tenir && (acteur.kind !== 'mj' || req.body?.arrivee === true)) {
+      const glTour = require('../../../lib/glTour');
+      const due = await glTour.questionDeCaseDue(db, {
+        gameId,
+        roundNumber: Number(game.current_round_number) || 0,
+        teamId,
+        markerId,
+      });
+      if (!due) {
+        const enSuspensIci =
+          acteur.kind !== 'mj' &&
+          surLeRepere &&
+          (
+            await require('../../../lib/glArriveeSuspendue').listEnSuspens(db, gameId, {
+              teamId: Number(teamId),
+            })
+          ).some((a) => Number(a.markerId) === Number(markerId));
+        if (!enSuspensIci) {
+          return res.status(409).json({
+            error: glTour.REFUS_REPONDRE.QUESTION_NON_DUE,
+            code: 'QUESTION_NON_DUE',
+          });
+        }
+        confirmerPuisRelire = true;
+      }
     }
     // « Tenir à deux » : répondre à la question de la case, c'est garder son jet (Relance).
     await garderArriveeEnSuspens({ gameId, game, settings, teamId, acteur });
+    if (confirmerPuisRelire) {
+      const glTour = require('../../../lib/glTour');
+      const dueApres = await glTour.questionDeCaseDue(db, {
+        gameId,
+        roundNumber: Number(game.current_round_number) || 0,
+        teamId,
+        markerId,
+      });
+      if (!dueApres) {
+        return res.status(409).json({
+          error: glTour.REFUS_REPONDRE.QUESTION_NON_DUE,
+          code: 'QUESTION_NON_DUE',
+        });
+      }
+    }
     const canPresent = await canPresentMarkerQuestion(
       { queryAll },
       {
@@ -382,12 +439,21 @@ router.post(
     const isLore = isLoreQuestionCode(draw.questionCode);
     const glossaryByKey = isLore ? await loadLoreGlossaryLookup() : await loadGlossaryLookup();
     const glossaryTerms = await enrichQuestionWithGlossary(questionRow, glossaryByKey);
+    // Jeu classique (audit du 01/12, P5) : la présentation est liée à l'arrivée de l'équipe
+    // sur ce repère (son jet ou un déplacement du MJ, ni effet de case ni sort). Équipe ailleurs
+    // (présentation à distance par le MJ) → aucune arrivée : la réponse ne rapportera pas.
+    const arrivalId = tenir
+      ? null
+      : await resolvePresentationArrivalId(
+          { queryOne },
+          { gameId, teamId, markerId, positionMarkerId: team.position_marker_id },
+        );
     let presentation;
     try {
-      // GL2 : partie, équipe et repère gravés dans le jeton — seule source lue par
-      // `POST /games/:id/qcm/answer` (jamais le corps de la requête).
+      // GL2 : partie, équipe et repère (et arrivée, P5) gravés dans le jeton — seule source lue
+      // par `POST /games/:id/qcm/answer` (jamais le corps de la requête).
       presentation = buildAnyPresentation(questionRow, glossaryTerms, {
-        game: { gameId, teamId, markerId },
+        game: { gameId, teamId, markerId, ...(arrivalId ? { arrivalId } : {}) },
       });
     } catch (err) {
       return sendSafeError(res, err, {
@@ -774,6 +840,14 @@ router.post(
         if (vitalityPayload?.alreadyApplied) {
           const err = new Error('MARKER_EFFECT_ALREADY_APPLIED');
           err.status = 409;
+          throw err;
+        }
+
+        // M19 (audit du 01/12) : une équipe sans membre n'a personne à créditer — 400 « Aucun
+        // joueur dans cette équipe pour cette partie », rien n'est écrit (`resolveVitalityError`).
+        if (vitalityPayload?.reason === 'TEAM_EMPTY') {
+          const err = new Error('TEAM_EMPTY');
+          err.status = 400;
           throw err;
         }
 

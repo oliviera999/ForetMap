@@ -195,3 +195,117 @@ test('C18 — effacement puis import : la zone reste vide, et l’effacement est
     await remettreAuFichier();
   }
 });
+
+// ---------------------------------------------------------------------
+// Audit du 01/12/2026 : C22 (« Revenir au contour du fichier »)
+// ---------------------------------------------------------------------
+
+const { importChasseZones } = require('../lib/glTenirImport');
+const EXEMPLE_JSON = JSON.parse(
+  require('node:fs').readFileSync(path.join(EXEMPLE, 'chasse-zones.json'), 'utf8'),
+);
+const lireZone = (zoneKey) =>
+  queryOne(
+    'SELECT polygone_json, geometrie_prete, rang_case, polygone_modifie_at, indice FROM gl_chasse_zones WHERE zone_key = ?',
+    [zoneKey],
+  );
+
+test('C22 — option `seulement` : recharge le seul contour du fichier et lève la marque', async () => {
+  try {
+    const dessin = await dessiner('cz-p1-02', CARRE);
+    assert.equal(dessin.status, 200);
+    // Une autre zone retracée à l'écran ne doit pas bouger.
+    await db.execute(
+      'UPDATE gl_chasse_zones SET polygone_modifie_at = NOW(), indice = ? WHERE zone_key = ?',
+      ['indice local', 'cz-p1-01'],
+    );
+    const rep = await importChasseZones(db, EXEMPLE_JSON, { seulement: 'cz-p1-02' });
+    assert.equal(rep.refuse, false, rep.errors.join(' | '));
+    assert.equal(rep.upserted, 1);
+    assert.equal(rep.desactives, 0);
+    const fichier = EXEMPLE_JSON.zones.find((z) => z.zone_key === 'cz-p1-02');
+    const apres = await lireZone('cz-p1-02');
+    assert.deepEqual(JSON.parse(apres.polygone_json), fichier.polygone);
+    assert.equal(Number(apres.geometrie_prete), 1);
+    assert.equal(apres.polygone_modifie_at, null);
+    const autre = await lireZone('cz-p1-01');
+    assert.ok(autre.polygone_modifie_at, 'la marque d’une autre zone reste');
+    assert.equal(autre.indice, 'indice local');
+
+    const absente = await importChasseZones(db, EXEMPLE_JSON, { seulement: 'cz-p1-09' });
+    assert.equal(absente.refuse, true);
+    assert.equal(absente.upserted, 0);
+
+    const sansContour = {
+      zones: EXEMPLE_JSON.zones.map((z) =>
+        z.zone_key === 'cz-p1-02' ? { ...z, polygone: undefined, polygone_ref: null } : z,
+      ),
+    };
+    await dessiner('cz-p1-02', CARRE);
+    const refus = await importChasseZones(db, sansContour, { seulement: 'cz-p1-02' });
+    assert.equal(refus.refuse, true);
+    assert.equal(refus.upserted, 0);
+    assert.deepEqual(JSON.parse((await lireZone('cz-p1-02')).polygone_json), CARRE);
+  } finally {
+    await db.execute('UPDATE gl_chasse_zones SET polygone_modifie_at = NULL WHERE zone_key = ?', [
+      'cz-p1-01',
+    ]);
+    await remettreAuFichier();
+  }
+});
+
+test('C22 — POST /chasse-zones/:zoneKey/revenir-fichier : contour du fichier, marque levée, journal', async () => {
+  // La route lit `data/gl/tenir` ; la base de test ne porte que le jeu d'exemple.
+  const glTenirSync = require('../lib/glTenirSync');
+  const reelle = glTenirSync.reloadChasseZoneFromFile;
+  glTenirSync.reloadChasseZoneFromFile = (base, key) => reelle(base, key, { dossier: EXEMPLE });
+  const zoneKey = 'cz-p1-02';
+  const fichier = EXEMPLE_JSON.zones.find((z) => z.zone_key === zoneKey);
+  try {
+    const dessin = await dessiner(zoneKey, CARRE);
+    assert.equal(dessin.status, 200);
+    assert.equal(dessin.body.modifieEcran, true);
+    const avant = await lignesAudit('gl_chasse_zone_reset', zoneKey);
+
+    const res = await request(app)
+      .post(`/api/gl/admin/chasse-zones/${zoneKey}/revenir-fichier`)
+      .set('Authorization', `Bearer ${adminToken}`);
+    assert.equal(res.status, 200, JSON.stringify(res.body));
+    assert.equal(res.body.modifieEcran, false);
+    assert.equal(res.body.geometriePrete, true);
+    assert.deepEqual(res.body.polygone, fichier.polygone);
+    const apres = await lireZone(zoneKey);
+    assert.equal(apres.polygone_modifie_at, null);
+    assert.equal(Number(apres.geometrie_prete), 1);
+    assert.deepEqual(JSON.parse(apres.polygone_json), fichier.polygone);
+    assert.equal(await lignesAudit('gl_chasse_zone_reset', zoneKey), avant + 1);
+
+    const inconnue = await request(app)
+      .post('/api/gl/admin/chasse-zones/cz-p9-99/revenir-fichier')
+      .set('Authorization', `Bearer ${adminToken}`);
+    assert.equal(inconnue.status, 404);
+    const joueur = await request(app)
+      .post(`/api/gl/admin/chasse-zones/${zoneKey}/revenir-fichier`)
+      .set('Authorization', `Bearer ${playerToken}`);
+    assert.equal(joueur.status, 403);
+  } finally {
+    glTenirSync.reloadChasseZoneFromFile = reelle;
+    await remettreAuFichier();
+  }
+});
+
+test('C22 — revenir-fichier : 409 pour une zone en base absente du fichier', async () => {
+  await db.execute(
+    `INSERT INTO gl_chasse_zones (zone_key, plateau, feuillet_code, titre_prive, indice, question_code, theme_secours, ordre, actif, updated_at)
+     VALUES ('cz-p4-99', 4, 'tenir-ex-p4-1', 'Hors fichier', 'Indice', 'TEX-P4-99', 'eau', 99, 0, NOW())`,
+  );
+  try {
+    const res = await request(app)
+      .post('/api/gl/admin/chasse-zones/cz-p4-99/revenir-fichier')
+      .set('Authorization', `Bearer ${adminToken}`);
+    assert.equal(res.status, 409);
+    assert.equal(await lignesAudit('gl_chasse_zone_reset', 'cz-p4-99'), 0);
+  } finally {
+    await db.execute('DELETE FROM gl_chasse_zones WHERE zone_key = ?', ['cz-p4-99']);
+  }
+});

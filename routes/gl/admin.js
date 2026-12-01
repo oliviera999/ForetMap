@@ -38,6 +38,7 @@ const { importPlayersFromRows } = require('../../lib/gl/importPlayers');
 const {
   saveMediaFromDataUrl,
   listMediaLibraryItems,
+  parseMediaLibraryDeleteRequest,
   executeMediaLibraryDeleteRequest,
 } = require('../../lib/mediaLibrary');
 const {
@@ -77,9 +78,13 @@ const {
   syncForetmapUserForGlPlayer,
   removeGlClassGroupMembership,
   findForeignStudentAccountByEmail,
+  findReusableStudentUserForGlPlayer,
   isBridgeAccount,
 } = require('../../lib/glGroupBridge');
-const { setGlPlayerPassword } = require('../../lib/glPlayerIdentity');
+const {
+  setGlPlayerPassword,
+  isGlPseudoOtherAccountIdentifier,
+} = require('../../lib/glPlayerIdentity');
 const { deleteStudentById } = require('../../lib/studentDeletion');
 const {
   buildGlIdentityReport,
@@ -223,6 +228,32 @@ async function ensurePseudoAvailable(pseudo, excludedPlayerId = null) {
       )
     : await queryOne('SELECT id FROM gl_players WHERE LOWER(pseudo) = LOWER(?) LIMIT 1', [pseudo]);
   return !existing;
+}
+
+/**
+ * A6 (b), audit G&L du 01/12/2026 : un pseudo de jeu égal au pseudo ou à l'e-mail d'un AUTRE
+ * compte `users` (enseignant, autre élève) est refusé — sauf le compte lié au joueur, ou celui
+ * que le pont rapprocherait (même e-mail, ou même pseudo + prénom/nom).
+ */
+async function isPseudoFreeOfOtherAccounts(
+  pseudo,
+  { player = null, classId, email, firstName, lastName },
+) {
+  const ownUserId = player?.linked_foretmap_user_id || null;
+  const reusable = ownUserId
+    ? null
+    : await findReusableStudentUserForGlPlayer({
+        classId,
+        email: email || null,
+        pseudo,
+        firstName,
+        lastName,
+        glPlayerId: player?.id ?? null,
+      });
+  return !(await isGlPseudoOtherAccountIdentifier(pseudo, {
+    ownUserId,
+    reusableUserId: reusable?.id || null,
+  }));
 }
 
 router.get(
@@ -541,7 +572,9 @@ router.post(
     if (!cls) {
       return res.status(404).json({ error: 'Classe introuvable' });
     }
-    const pseudoAvailable = await ensurePseudoAvailable(pseudo);
+    const pseudoAvailable =
+      (await ensurePseudoAvailable(pseudo)) &&
+      (await isPseudoFreeOfOtherAccounts(pseudo, { classId, email, firstName, lastName }));
     if (!pseudoAvailable) {
       return res.status(409).json({ error: 'Pseudo déjà utilisé' });
     }
@@ -626,7 +659,7 @@ router.put(
     const id = Number(req.params.id);
     if (!Number.isFinite(id)) return res.status(400).json({ error: 'Identifiant invalide' });
     const existing = await queryOne(
-      `SELECT p.id, p.pseudo, p.class_id, p.linked_foretmap_user_id,
+      `SELECT p.id, p.pseudo, p.class_id, p.linked_foretmap_user_id, p.first_name, p.last_name,
               u.auth_provider AS user_auth_provider, u.email AS user_email
          FROM gl_players p
          LEFT JOIN users u ON u.id = p.linked_foretmap_user_id
@@ -681,6 +714,24 @@ router.put(
     if (pseudo != null) {
       const pseudoAvailable = await ensurePseudoAvailable(pseudo, id);
       if (!pseudoAvailable) return res.status(409).json({ error: 'Pseudo déjà utilisé' });
+      // A6 (b) : seul un pseudo changé est contrôlé ; les pseudos existants restent.
+      const changed =
+        pseudo.toLowerCase() !==
+        String(existing.pseudo || '')
+          .trim()
+          .toLowerCase();
+      if (
+        changed &&
+        !(await isPseudoFreeOfOtherAccounts(pseudo, {
+          player: existing,
+          classId: Number.isFinite(classId) ? classId : existing.class_id,
+          email: emailProvided ? email : existing.user_email,
+          firstName: firstName ?? existing.first_name,
+          lastName: lastName ?? existing.last_name,
+        }))
+      ) {
+        return res.status(409).json({ error: 'Pseudo déjà utilisé' });
+      }
     }
     // GL1 : l'e-mail d'un VRAI compte élève (non miroir) n'appartient qu'à son titulaire. Le
     // réécrire ici permettait au MJ d'y mettre sa propre adresse, puis de passer par
@@ -1396,12 +1447,52 @@ router.post(
   }),
 );
 
+/** Chemins gardés dans la ligne d'audit d'une suppression (le reste est compté, pas listé). */
+const MEDIA_DELETE_AUDIT_MAX_PATHS = 20;
+
 router.delete(
   '/media-library',
   requireGlPermission('gl.content.manage'),
   asyncHandler(async (req, res) => {
     try {
+      // Audit du 01/12/2026, C23 : « tout effacer » réservé à l'administrateur du jeu et refusé
+      // tant qu'un média est utilisé ; toute suppression est journalisée.
+      const parsed = parseMediaLibraryDeleteRequest(req.body || {});
+      if (parsed.mode === 'clear_all') {
+        if (String(req.glAuth?.roleSlug || '') !== 'gl_admin') {
+          return res
+            .status(403)
+            .json({ error: 'Vider la médiathèque est réservé à un administrateur du jeu' });
+        }
+        // Scan frais, sans cache : la décision ne doit pas reposer sur un usage périmé.
+        const usage = await collectMediaLibraryUsage({ queryAll }, { app: 'gl' });
+        const utilises = Object.keys(usage || {}).filter((key) => Number(usage[key]?.count) > 0);
+        if (utilises.length) {
+          return res.status(409).json({
+            error: `Médiathèque non vidée : ${utilises.length} média(s) encore utilisé(s). Supprimez d'abord les médias inutilisés un à un.`,
+            code: 'MEDIAS_UTILISES',
+            utilises: utilises.length,
+          });
+        }
+      }
       const payload = executeMediaLibraryDeleteRequest(req.body || {}, { app: 'gl' });
+      const results = Array.isArray(payload?.results) ? payload.results : [];
+      // `audit_log.target_id` : 64 caractères ; le chemin complet reste dans `paths`.
+      const single = parsed.mode === 'single' ? parsed.relativePath : '';
+      const target = !single ? parsed.mode : single.length <= 64 ? single : `…${single.slice(-63)}`;
+      await logAudit('gl_media_delete', 'gl_media_library', target, 'Suppression de média G&L', {
+        req,
+        payload: {
+          mode: parsed.mode,
+          total: Number(payload?.total) || 0,
+          deleted: Number(payload?.deleted) || 0,
+          failed: Number(payload?.failed) || 0,
+          paths: results
+            .filter((row) => row?.ok)
+            .slice(0, MEDIA_DELETE_AUDIT_MAX_PATHS)
+            .map((row) => String(row.relativePath || '')),
+        },
+      });
       return res.json(payload);
     } catch (err) {
       if (Number.isFinite(err?.status)) {
@@ -1487,10 +1578,121 @@ router.post(
 );
 
 // ---------------------------------------------------------------------
+// Comptes maître du jeu (`gl_admins`) : liste et détachement du compte ForetMap (recours A9,
+// décision du prof du 01/12/2026). Réservé à l'administrateur du jeu.
+// ---------------------------------------------------------------------
+
+function isGlAdminRole(req) {
+  return String(req.glAuth?.roleSlug || '') === 'gl_admin';
+}
+
+function formatGlStaffAdminRow(row) {
+  const linkedId = row.foretmap_user_id != null ? String(row.foretmap_user_id) : null;
+  return {
+    id: Number(row.id),
+    email: row.email || '',
+    displayName: row.display_name || row.email || '',
+    role: String(row.role || 'mj').toLowerCase() === 'admin' ? 'admin' : 'mj',
+    isActive: Number(row.is_active) === 1,
+    lastSeen: row.last_seen || null,
+    foretmapUserId: linkedId,
+    // Compte ForetMap lié : `null` si aucun lien ; `exists: false` si le compte a disparu.
+    linkedForetmapUser: linkedId
+      ? {
+          id: linkedId,
+          exists: row.user_id != null,
+          displayName: row.user_display_name || row.user_pseudo || row.user_email || null,
+          email: row.user_email || null,
+          isActive: row.user_id != null ? Number(row.user_is_active) === 1 : false,
+        }
+      : null,
+  };
+}
+
+const GL_STAFF_ADMIN_SELECT = `
+  SELECT a.id, a.email, a.display_name, a.role, a.is_active, a.last_seen, a.foretmap_user_id,
+         u.id AS user_id, u.display_name AS user_display_name, u.pseudo AS user_pseudo,
+         u.email AS user_email, u.is_active AS user_is_active
+    FROM gl_admins a
+    LEFT JOIN users u ON u.id = a.foretmap_user_id`;
+
+/** GET /staff — comptes maître du jeu et leur compte ForetMap lié (administrateur seul). */
+router.get(
+  '/staff',
+  requireGlPermission('gl.settings.manage'),
+  asyncHandler(async (req, res) => {
+    if (!isGlAdminRole(req)) {
+      return res.status(403).json({ error: 'Réservé à un administrateur du jeu' });
+    }
+    const rows = await queryAll(
+      `${GL_STAFF_ADMIN_SELECT} ORDER BY a.is_active DESC, a.display_name ASC, a.id ASC`,
+    );
+    return res.json({ items: rows.map(formatGlStaffAdminRow) });
+  }),
+);
+
+/**
+ * POST /staff/:id/detacher-foretmap — met `foretmap_user_id` à `NULL` (A9, recours) : la
+ * prochaine connexion d'un enseignant avec cette adresse rattache la ligne à son compte.
+ * 404 ligne inconnue ; 409 aucun lien, ou son propre compte (il s'en couperait).
+ */
+router.post(
+  '/staff/:id/detacher-foretmap',
+  requireGlPermission('gl.settings.manage'),
+  asyncHandler(async (req, res) => {
+    if (!isGlAdminRole(req)) {
+      return res.status(403).json({ error: 'Réservé à un administrateur du jeu' });
+    }
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ error: 'Identifiant invalide' });
+    }
+    const row = await queryOne(`${GL_STAFF_ADMIN_SELECT} WHERE a.id = ? LIMIT 1`, [id]);
+    if (!row) return res.status(404).json({ error: 'Compte maître du jeu introuvable' });
+    if (row.foretmap_user_id == null) {
+      return res.status(409).json({ error: 'Ce compte n’est rattaché à aucun compte ForetMap' });
+    }
+    if (String(row.id) === String(req.glAuth?.userId) && req.glAuth?.userType === 'gl_admin') {
+      return res
+        .status(409)
+        .json({ error: 'Vous ne pouvez pas détacher votre propre compte maître du jeu' });
+    }
+    const previous = String(row.foretmap_user_id);
+    // Garde : n'écrit que si le lien n'a pas changé entre-temps.
+    const result = await execute(
+      'UPDATE gl_admins SET foretmap_user_id = NULL, updated_at = NOW() WHERE id = ? AND foretmap_user_id = ?',
+      [id, previous],
+    );
+    if (!Number(result?.affectedRows)) {
+      return res.status(409).json({ error: 'Le lien a changé entre-temps : rechargez la liste' });
+    }
+    await logAudit(
+      'gl_staff_detach_foretmap',
+      'gl_admin',
+      String(id),
+      'Compte maître du jeu détaché de son compte ForetMap',
+      {
+        req,
+        payload: {
+          previous_foretmap_user_id: previous,
+          previous_user_exists: row.user_id != null,
+          previous_user_active: row.user_id != null ? Number(row.user_is_active) === 1 : false,
+          role: String(row.role || ''),
+        },
+      },
+    );
+    const updated = await queryOne(`${GL_STAFF_ADMIN_SELECT} WHERE a.id = ? LIMIT 1`, [id]);
+    return res.json(formatGlStaffAdminRow(updated));
+  }),
+);
+
+// ---------------------------------------------------------------------
 // « Tenir à deux » : zones de chasse (catalogue, géométrie dessinée dans l'éditeur).
 // Les polygones ne sortent que par ces routes d'administration (`gl.content.manage`).
 // ---------------------------------------------------------------------
 const { computeZoneGeometry, isValidPolygon } = require('../../lib/glTenirImport');
+// Appelé par l'objet module (et non déstructuré) : les tests y substituent le jeu d'exemple.
+const glTenirSync = require('../../lib/glTenirSync');
 const { sortMarkersByPath: sortChasseMarkers } = require('../../lib/shared/glBoardPathCore');
 
 function formatChasseZoneAdminRow(row) {
@@ -1517,6 +1719,9 @@ function formatChasseZoneAdminRow(row) {
     themeSecours: row.theme_secours || null,
     ordre: Number(row.ordre) || 0,
     actif: Number(row.actif) === 1,
+    // Contour dessiné ou effacé à l'écran (`polygone_modifie_at`) : le fichier ne le réécrit
+    // plus ; « Revenir au contour du fichier » lève la marque (audit du 01/12/2026, C22).
+    modifieEcran: row.polygone_modifie_at != null,
     updatedAt: row.updated_at || null,
   };
 }
@@ -1600,6 +1805,52 @@ router.put(
     const updated = await queryOne('SELECT * FROM gl_chasse_zones WHERE zone_key = ? LIMIT 1', [
       zoneKey,
     ]);
+    return res.json(formatChasseZoneAdminRow(updated));
+  }),
+);
+
+/**
+ * POST /chasse-zones/:zoneKey/revenir-fichier — recharge le contour de cette zone depuis
+ * `chasse-zones.json` et lève la marque « modifié à l'écran » (audit du 01/12/2026, C22 ;
+ * modèle des sorts, `…/tenir/revenir-fichier`). 404 zone inconnue ; 409 zone absente du
+ * fichier, invalide ou sans contour.
+ */
+router.post(
+  '/chasse-zones/:zoneKey/revenir-fichier',
+  requireGlPermission('gl.content.manage'),
+  asyncHandler(async (req, res) => {
+    const zoneKey = String(req.params.zoneKey || '').trim();
+    const zone = await queryOne('SELECT * FROM gl_chasse_zones WHERE zone_key = ? LIMIT 1', [
+      zoneKey,
+    ]);
+    if (!zone) return res.status(404).json({ error: 'Zone de chasse introuvable' });
+    const report = await glTenirSync.reloadChasseZoneFromFile(
+      { queryOne, queryAll, execute },
+      zoneKey,
+    );
+    if (report.refuse || report.upserted !== 1) {
+      return res.status(409).json({
+        error: 'Contour du fichier introuvable ou invalide pour cette zone',
+        details: [...report.errors],
+      });
+    }
+    const updated = await queryOne('SELECT * FROM gl_chasse_zones WHERE zone_key = ? LIMIT 1', [
+      zoneKey,
+    ]);
+    await logAudit(
+      'gl_chasse_zone_reset',
+      'gl_chasse_zone',
+      zoneKey,
+      'Zone de chasse remise au contour du fichier',
+      {
+        req,
+        payload: {
+          avaitContour: zone.polygone_json != null,
+          etaitModifieeEcran: zone.polygone_modifie_at != null,
+          rangCase: updated?.rang_case != null ? Number(updated.rang_case) : null,
+        },
+      },
+    );
     return res.json(formatChasseZoneAdminRow(updated));
   }),
 );

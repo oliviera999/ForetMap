@@ -12,7 +12,10 @@ const { ensureRbacBootstrap } = require('../lib/rbac');
 const { resolveGlStaffLogin } = require('../lib/glStaffAuth');
 
 const stamp = Date.now();
-const CONFLICT = 'Cette adresse est rattachée à un autre compte maître du jeu.';
+const {
+  LINK_CONFLICT_ERROR: CONFLICT,
+  LINK_DISABLED_OWNER_ERROR: DISABLED_OWNER,
+} = require('../lib/glStaffAuth');
 
 async function insertTeacher(suffix, roleSlug) {
   const id = `teacher-takeover-${suffix}-${stamp}`;
@@ -143,4 +146,176 @@ test('A9 : ligne staff désactivée → refus sans aucune écriture', async () =
     role: 'mj',
     display_name: 'Nom d’origine',
   });
+});
+
+// ---------------------------------------------------------------------
+// Audit du 01/12/2026, A9 : titulaire existant mais DÉSACTIVÉ → refus sans écriture (il était
+// repris, et la voie administrateur ForetMap promouvait la ligne `admin`).
+// ---------------------------------------------------------------------
+
+test('A9 (désactivé) : le message de conflit indique le recours du détachement', () => {
+  assert.match(CONFLICT, /^Cette adresse est rattachée à un autre compte maître du jeu\./);
+  assert.match(CONFLICT, /détacher ce lien/);
+  assert.match(DISABLED_OWNER, /compte ForetMap est désactivé/);
+  assert.match(DISABLED_OWNER, /réactiver/);
+});
+
+test('A9 (désactivé) : un enseignant ne reprend pas la ligne d’un titulaire désactivé', async () => {
+  const inactif = await insertTeacher('inactif-prof', 'prof');
+  await execute('UPDATE users SET is_active = 0 WHERE id = ?', [inactif]);
+  const email = `mj.titulaire.inactif.${stamp}@ecole.local`;
+  const id = await insertGlAdmin(email, { linkedTo: inactif, role: 'mj' });
+  // Enseignant sans ligne staff propre (sinon sa ligne liée est rendue d'abord).
+  const repreneur = await insertTeacher('repreneur-prof', 'prof');
+  const result = await resolveGlStaffLogin({
+    email,
+    displayName: 'Repreneur',
+    teacherId: repreneur,
+    loginIdentifier: email,
+  });
+  assert.strictEqual(result.ok, false);
+  assert.strictEqual(result.status, 403);
+  assert.strictEqual(result.error, DISABLED_OWNER);
+  assert.deepStrictEqual(await readRow(id), {
+    foretmap_user_id: inactif,
+    role: 'mj',
+    display_name: 'Nom d’origine',
+  });
+});
+
+test('A9 (désactivé) : un administrateur ForetMap ne reprend ni ne promeut la ligne', async () => {
+  const inactif = await insertTeacher('inactif-admin', 'prof');
+  await execute('UPDATE users SET is_active = 0 WHERE id = ?', [inactif]);
+  const email = `mj.titulaire.inactif.admin.${stamp}@ecole.local`;
+  const id = await insertGlAdmin(email, { linkedTo: inactif, role: 'mj' });
+  const repreneurAdmin = await insertTeacher('repreneur-admin', 'admin');
+  const result = await resolveGlStaffLogin({
+    email,
+    displayName: 'Intrus admin',
+    googleSub: null,
+    teacherId: repreneurAdmin,
+  });
+  assert.strictEqual(result.ok, false);
+  assert.strictEqual(result.status, 403);
+  assert.strictEqual(result.error, DISABLED_OWNER);
+  assert.deepStrictEqual(await readRow(id), {
+    foretmap_user_id: inactif,
+    role: 'mj',
+    display_name: 'Nom d’origine',
+  });
+});
+
+// ---------------------------------------------------------------------
+// Recours A9 : « Détacher du compte ForetMap » (administrateur du jeu seul, journalisé)
+// ---------------------------------------------------------------------
+
+const request = require('supertest');
+const { app } = require('../server');
+const { signAuthToken } = require('../middleware/requireTeacher');
+
+async function staffToken(glAdminId, role) {
+  return signAuthToken({
+    product: 'gl',
+    userType: 'gl_admin',
+    userId: String(glAdminId),
+    roleSlug: role === 'admin' ? 'gl_admin' : 'gl_mj',
+    permissions: [],
+  });
+}
+
+const auditCount = async (id) =>
+  Number(
+    (
+      await queryOne(
+        "SELECT COUNT(*) AS n FROM audit_log WHERE action = 'gl_staff_detach_foretmap' AND target_type = 'gl_admin' AND target_id = ?",
+        [String(id)],
+      )
+    ).n,
+  );
+
+test('Détacher : réservé à l’administrateur du jeu ; met le lien à NULL et journalise', async () => {
+  const glAdminId = await insertGlAdmin(`gl.admin.detache.${stamp}@ecole.local`, {
+    linkedTo: null,
+    role: 'admin',
+  });
+  const glMjId = await insertGlAdmin(`gl.mj.detache.${stamp}@ecole.local`, {
+    linkedTo: null,
+    role: 'mj',
+  });
+  const adminToken = await staffToken(glAdminId, 'admin');
+  const mjToken = await staffToken(glMjId, 'mj');
+
+  const inactif = await insertTeacher('inactif-detache', 'prof');
+  await execute('UPDATE users SET is_active = 0 WHERE id = ?', [inactif]);
+  const email = `mj.a.detacher.${stamp}@ecole.local`;
+  const id = await insertGlAdmin(email, { linkedTo: inactif, role: 'mj' });
+
+  // Un MJ ne voit pas la liste et ne détache pas.
+  await request(app)
+    .get('/api/gl/admin/staff')
+    .set('Authorization', `Bearer ${mjToken}`)
+    .expect(403);
+  await request(app)
+    .post(`/api/gl/admin/staff/${id}/detacher-foretmap`)
+    .set('Authorization', `Bearer ${mjToken}`)
+    .expect(403);
+  assert.strictEqual((await readRow(id)).foretmap_user_id, inactif);
+  assert.strictEqual(await auditCount(id), 0);
+
+  const list = await request(app)
+    .get('/api/gl/admin/staff')
+    .set('Authorization', `Bearer ${adminToken}`)
+    .expect(200);
+  const listed = list.body.items.find((it) => it.id === id);
+  assert.ok(listed);
+  assert.strictEqual(listed.foretmapUserId, inactif);
+  assert.strictEqual(listed.linkedForetmapUser.isActive, false);
+
+  const res = await request(app)
+    .post(`/api/gl/admin/staff/${id}/detacher-foretmap`)
+    .set('Authorization', `Bearer ${adminToken}`);
+  assert.strictEqual(res.status, 200, JSON.stringify(res.body));
+  assert.strictEqual(res.body.foretmapUserId, null);
+  assert.strictEqual(res.body.linkedForetmapUser, null);
+  assert.deepStrictEqual(await readRow(id), {
+    foretmap_user_id: null,
+    role: 'mj',
+    display_name: 'Nom d’origine',
+  });
+  assert.strictEqual(await auditCount(id), 1);
+
+  // Le nouvel enseignant de l'adresse peut désormais se connecter : la ligne lui est rattachée.
+  const nouveau = await insertTeacher('nouveau-titulaire', 'prof');
+  const reprise = await resolveGlStaffLogin({
+    email,
+    displayName: 'Nouveau titulaire',
+    teacherId: nouveau,
+    loginIdentifier: email,
+  });
+  assert.strictEqual(reprise.ok, true, reprise.error);
+  assert.strictEqual(Number(reprise.admin.id), id);
+  assert.strictEqual((await readRow(id)).foretmap_user_id, nouveau);
+});
+
+test('Détacher : 404 compte inconnu, 409 sans lien ou sur son propre compte', async () => {
+  const glAdminId = await insertGlAdmin(`gl.admin.detache2.${stamp}@ecole.local`, {
+    linkedTo: owner,
+    role: 'admin',
+  });
+  const adminToken = await staffToken(glAdminId, 'admin');
+  await request(app)
+    .post('/api/gl/admin/staff/999999999/detacher-foretmap')
+    .set('Authorization', `Bearer ${adminToken}`)
+    .expect(404);
+  const libre = await insertGlAdmin(`gl.libre.${stamp}@ecole.local`, { linkedTo: null });
+  await request(app)
+    .post(`/api/gl/admin/staff/${libre}/detacher-foretmap`)
+    .set('Authorization', `Bearer ${adminToken}`)
+    .expect(409);
+  await request(app)
+    .post(`/api/gl/admin/staff/${glAdminId}/detacher-foretmap`)
+    .set('Authorization', `Bearer ${adminToken}`)
+    .expect(409);
+  assert.strictEqual((await readRow(glAdminId)).foretmap_user_id, owner);
+  assert.strictEqual(await auditCount(libre), 0);
 });

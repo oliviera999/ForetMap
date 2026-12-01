@@ -57,3 +57,47 @@ test('S8 : annonce satisfaite par le second répondant → statut `conclue`', as
   const annonce = await queryOne('SELECT statut FROM gl_market_annonces WHERE id = ?', [annonceId]);
   assert.equal(annonce.statut, 'conclue');
 });
+
+test('S19 : le second répondant reprend un échange existant → l’annonce satisfaite passe `conclue`, l’ancienne reste ouverte', async () => {
+  const [auteur, b, c] = ctx.players;
+  for (const p of [auteur, b, c]) await setPlayerBourses(p.id, 3, 5);
+  const a1 = await request(app)
+    .post('/api/gl/market/annonces')
+    .set(auth(auteur))
+    .send({ type: 'offre', offre: { gemmes: 1 } });
+  assert.equal(a1.status, 201, JSON.stringify(a1.body));
+  const t = await request(app).post(`/api/gl/market/annonces/${a1.body.id}/repondre`).set(auth(b));
+  assert.equal(t.status, 201, JSON.stringify(t.body));
+
+  const a2 = await request(app)
+    .post('/api/gl/market/annonces')
+    .set(auth(auteur))
+    .send({ type: 'offre', offre: { gemmes: 2 } });
+  assert.equal(a2.status, 201, JSON.stringify(a2.body));
+  const tc = await request(app).post(`/api/gl/market/annonces/${a2.body.id}/repondre`).set(auth(c));
+  assert.equal(tc.status, 201, JSON.stringify(tc.body));
+  const repris = await request(app)
+    .post(`/api/gl/market/annonces/${a2.body.id}/repondre`)
+    .set(auth(b));
+  assert.equal(repris.status, 201, JSON.stringify(repris.body));
+  assert.equal(repris.body.id, t.body.id, 'l’échange en cours est repris');
+
+  const lien = await queryOne('SELECT annonce_id FROM gl_market_trades WHERE id = ?', [t.body.id]);
+  assert.equal(
+    Number(lien.annonce_id),
+    a2.body.id,
+    'l’échange porte l’annonce à laquelle on répond',
+  );
+
+  for (const p of [auteur, b]) {
+    const acc = await request(app)
+      .patch(`/api/gl/market/trades/${t.body.id}/accept`)
+      .set(auth(p))
+      .send({ accepted: true });
+    assert.equal(acc.status, 200, JSON.stringify(acc.body));
+  }
+  const s1 = await queryOne('SELECT statut FROM gl_market_annonces WHERE id = ?', [a1.body.id]);
+  const s2 = await queryOne('SELECT statut FROM gl_market_annonces WHERE id = ?', [a2.body.id]);
+  assert.equal(s2.statut, 'conclue', 'A2, satisfaite, passe `conclue`');
+  assert.equal(s1.statut, 'ouverte', 'A1, détachée, reste ouverte');
+});

@@ -29,7 +29,9 @@ réussi, une arrivée ne rapportent aucune gemme, et une erreur n'en coûte aucu
 - **Ce qui en donne** : une page tenue (une gemme à chaque membre présent de l'équipe qui la fait tenir, retrait
   compris), une case Trame (une gemme à chaque membre), le carnet complet (une gemme à toute la classe), un don ou un
   échange au Marché. Réparer une page pâlie ne donne rien : la page réparée attend son lecteur de l'autre peuple.
-- **Ce qui en prend** : un sort, un échange, un don, une parure, l'oiseau chapardeur. Rien d'autre.
+- **Ce qui en prend** : un sort, un échange, un don, une parure, l'oiseau chapardeur. Rien d'autre : trouver une
+  page (étude d'une espèce, terme du glossaire, page présentée par le prof) ne coûte aucune gemme, même si le
+  réglage du jeu classique « Coûts en gemmes (feuillets) » est allumé (il est éteint par défaut).
 - **La réserve de la caravane** : un gain qui dépasserait le plafond d'un élève va à la réserve de son équipe. Elle
   paie en premier les sorts de l'équipe ; elle se lit dans le tiroir « L'équipe » (jamais en projection) et s'éteint
   au camp.
@@ -52,9 +54,13 @@ Sur une tablette, personne n'a rien à calculer ; au tableau, le pot n'affiche q
 
 - **La place** : chaque élève peut poser une annonce — il cherche, il offre ou il propose des gemmes ou une page.
   Répondre à une annonce ouvre un **échange à deux**, négociable jusqu'à ce que les deux acceptent ; l'annonce se ferme
-  à la conclusion ou à la clôture de la partie.
+  à la conclusion ou à la clôture de la partie. Si l'élève qui répond avait déjà un échange en cours avec l'auteur
+  (ouvert depuis une autre annonce), cet échange reprend les termes de la nouvelle annonce : c'est elle qui se ferme
+  à la conclusion, l'autre reste ouverte.
 - **Le don** : des gemmes ou une copie de page, sans accord du receveur, aussitôt, dans la limite de son plafond (le
-  surplus reste au donneur).
+  surplus reste au donneur). Le donneur n'apprend jamais combien le receveur possède : si une partie seulement passe,
+  il lit « Une partie de ton don n'a pas pu passer : elle te reste. », sans chiffre ; si rien ne peut passer, « Ce
+  don ne peut pas passer pour l'instant. ». Le journal de la classe garde la ligne du don avec la quantité passée.
 - **Gemmes et pages, rien d'autre.** Les pages se copient : le découvreur garde son nom. Un élève sans gemme peut
   chercher et recevoir. Un élève en retrait ne voit pas la place.
 - **Le comptoir des parures** : douze parures, de 2 à 8 gemmes, dont deux rares. Une parure achetée reste à l'élève
@@ -77,7 +83,7 @@ Les sorts se rangent à l'écran en **cinq moments** : « Avant de lancer », «
 | Licornes | Grand Regard | 3         | une fouille de plus pour chaque équipe ce tour-ci                                                                                 | le jeu         |
 | Gnomes   | Sentier      | 2         | avant le jet : la prochaine case Souffle ne fait rien à l'équipe                                                                  | le jeu         |
 | Gnomes   | Abri         | 2         | une autre équipe garde ses fouilles et ne pâlit pas ce tour-ci, même sous le voile                                                | le jeu         |
-| Gnomes   | Relais       | 3         | l'équipe la plus en retard rejoint la case du lanceur                                                                             | le jeu         |
+| Gnomes   | Relais       | 3         | l'équipe la plus en retard, si elle est derrière le lanceur, rejoint sa case                                                      | le jeu         |
 | Pacte    | Cordée       | 4         | offerte à une équipe de l'autre peuple : au prochain tour, les deux avancent du meilleur de leurs deux jets                       | le jeu         |
 | Travail  | Question     | 2         | poser une question au prof hors cartes, pendant l'activité                                                                        | le prof        |
 | Travail  | Conseil      | 2         | trente secondes avec une autre équipe                                                                                             | le prof        |
@@ -96,8 +102,19 @@ Les sorts se rangent à l'écran en **cinq moments** : « Avant de lancer », «
 - **Le sort Relance est éteint** (réglage « Sort Relance ») : aucun écran ne le propose. Rallumé, il annule le jet de
   l'équipe et la laisse relancer, et chaque jet attend alors « Garder ce jet ». 18 sorts sur l'année, 19 avec lui.
 - **Pas de quota par tour** : chaque sort a sa propre limite (par tour, par séance, par chapitre, par élève).
+- **Relais** : il n'est proposé que si une équipe est vraiment derrière celle qui le lance (une équipe sur la même
+  case ne compte pas), et jamais quand l'équipe qui le lance est au camp. Si l'équipe derrière passe devant entre la
+  préparation du pot et le lancement, le Relais fait venir l'équipe suivante encore derrière ; s'il n'en reste aucune,
+  le lancement est refusé et rien n'est dépensé : « Aucune équipe derrière vous : rien n'est dépensé. »
+- **Esquive, une fois par trimestre** : les vacances comptent dans le trimestre qui précède (Noël dans le 1er, l'été
+  dans le 3e). Une Esquive lancée le 15 décembre empêche une seconde le 26 ; la suivante se lance à la rentrée de
+  janvier.
+- **Relance éteinte** : si un élève ou le prof tente de la préparer, le refus dit « Ce sort n'est pas en jeu : rien n'a été
+  dépensé. » (et non plus « Ce sort s'ouvre plus tard dans le chapitre. »).
 - **Les sorts du Travail** sont payés au lancement et entrent dans les demandes du prof : « Honorer », ou « Refuser et
-  rembourser » (en entier). Resté sans réponse, un sort du Travail est rendu à la séance suivante ou au camp.
+  rembourser » (en entier). Resté sans réponse, un sort du Travail est rendu à la séance suivante ou au camp. La
+  séance suivante se compte depuis le lancement : un sort lancé en veillée vaut toute la séance qui suit, puis il est
+  rendu s'il n'a pas été honoré.
 - **Le Mentorat** : un seul par séance et par classe (le second est refusé avant tout paiement : « Un Mentorat est
   déjà prévu aujourd'hui. »). Le prof juge : « Réussi », ou « Pas encore » avec une piste ; l'élève retente une autre
   séance sans repayer. Un Mentorat que le prof n'a pas écouté repasse seul en « pas encore » à la séance suivante.

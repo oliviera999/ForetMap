@@ -1,10 +1,11 @@
 'use strict';
 
 /**
- * P13 (audit G&L du 30/11/2026, lot 10) : en partie « Tenir à deux », le peuple (`type`) d'une
- * équipe se fixe au démarrage. Hors brouillon, `PUT /games/:id/teams/:teamId` refuse un `type`
+ * P13 (audits G&L du 30/11/2026, lot 10, et du 01/12/2026, lot N) : le peuple (`type`) d'une
+ * équipe se fixe au démarrage, pour toutes les parties (« Tenir à deux » comme jeu classique,
+ * décision du prof du 01/12). Hors brouillon, `PUT /games/:id/teams/:teamId` refuse un `type`
  * différent du type actuel (409) ; renvoyer le même type (la console envoie toujours les quatre
- * champs) reste accepté. Le jeu classique n'est pas concerné (décision par défaut § 13.4).
+ * champs) reste accepté.
  */
 
 require('./helpers/setup');
@@ -110,8 +111,19 @@ test('« Tenir » en brouillon : changer de peuple reste possible', async () => 
   assert.strictEqual(await readType(teamId), 'unicorn');
 });
 
-test('jeu classique en cours : changer de peuple reste possible', async () => {
-  const { gameId, teamId } = await newGame('live', { tenir: false });
+for (const status of ['live', 'paused', 'ended']) {
+  test(`jeu classique ${status} : changer de peuple → 409, peuple inchangé`, async () => {
+    const { gameId, teamId } = await newGame(status, { tenir: false });
+    const res = await put(gameId, teamId, { type: 'unicorn' });
+    assert.strictEqual(res.status, 409);
+    assert.strictEqual(res.body.code, 'PEUPLE_VERROUILLE');
+    assert.strictEqual(res.body.error, 'Partie démarrée : le peuple d’une équipe ne change plus');
+    assert.strictEqual(await readType(teamId), 'gnome');
+  });
+}
+
+test('jeu classique en brouillon : changer de peuple reste possible', async () => {
+  const { gameId, teamId } = await newGame('draft', { tenir: false });
   await put(gameId, teamId, { type: 'unicorn' }).expect(200);
   assert.strictEqual(await readType(teamId), 'unicorn');
 });

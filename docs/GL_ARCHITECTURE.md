@@ -26,7 +26,7 @@ Couches **autorisées** (sans fusionner auth, thème `gl-theme` ni catalogues m�
 | OAuth pur             | `lib/shared/oauthCommon.js`                                                                                                                 | Fonctions Google OAuth strictement pures (listes de domaines/e-mails, configuration, autorisation) ; aucune session, cookie, redirection ni claim                                                                                                                                                        |
 | Helpers tâches        | `lib/tasks/taskQueries.js`                                                                                                                  | Cluster ForetMap partagé entre routes tâches / propositions / inscriptions ; les helpers d'écriture acceptent `dbx`/`tx` pour une transaction                                                                                                                                                            |
 | Tirage QCM / lore     | `lib/gl/questionDrawShared.js`                                                                                                              | Sélection commune des questions GL biome et lore, sans dupliquer la logique de pool                                                                                                                                                                                                                      |
-| Packs mascotte        | `src/shared/mascot-pack/` (validation UI, preview sprite_cut), `src/utils/glMascotPackToVisit.js`                                           | Studio GL + mapper `sprite_cut` → format visite                                                                                                                                                                                                                                                          |
+| Packs mascotte        | `src/shared/mascot-pack/`, schéma `src/gl/utils/glMascotPack.js` (miroir `lib/gl-pack/mascotPack.js`)                                       | Catalogue = packs publiés du studio ForêtMap ; studio GL et pont `glMascotPackToVisit` retirés (audits du 30/11 et du 01/12/2026)                                                                                                                                                                        |
 | Miroir serveur GL     | `lib/gl-pack/mascotPack.js` via **`npm run sync:gl-pack-lib`** (enchaîné par **`npm run build`**)                                           | Validation Zod `/api/gl/mascots/packs*` sans `src/`                                                                                                                                                                                                                                                      |
 | Miroir serveur visite | `lib/visit-pack/` via **`npm run sync:visit-pack-lib`**                                                                                     | Validation packs visite                                                                                                                                                                                                                                                                                  |
 | Renderer mascotte     | `VisitMapMascotRenderer` via `GLMascotRenderer`                                                                                             | Mascottes `foretmap` dans le plateau GL                                                                                                                                                                                                                                                                  |
@@ -387,7 +387,18 @@ Tables GL préfixées `gl_` :
   `gl:game:subscription-refused` / `gl:class:subscription-refused`. Passe périodique toutes les
   60 s (`setInterval` en `unref`, arrêté par `shutdownRealtime`), passe immédiate après une
   reprise de session (`socket.recovered`), et `revalidateGlGameRoom(gameId)` appelé par
-  `routes/gl/class-link.js` après « Déconnecter », un refus ou une régénération du lien.
+  `routes/gl/class-link.js` après « Déconnecter », un refus ou une régénération du lien, et par
+  `POST /games/:id/projection-token` après « nouveau lien » ou la révocation (audit du 01/12, A19).
+  Un jeton expiré (`claims.exp` dépassé) coupe la socket avant toute hydratation (A20).
+- **Retour en salle côté client** (audit du 01/12, A18, `src/gl/realtime/glSocketClient.js`) : le
+  client écoute `gl:game:subscription-refused` / `gl:class:subscription-refused`, marque la salle
+  « refusée » sans perdre son compteur de références, prévient les abonnés (option
+  `onRefused` de `subscribeGlGame` / `subscribeGlClass`) et réémet l'abonnement après 15 s, 30 s,
+  puis 60 s au plus, tant que la salle a des abonnés ; un autre abonnement ne contourne pas ce
+  délai, une salle libérée l'annule, un évènement reçu de la salle (ou une reconnexion) le remet à
+  zéro. Le serveur rejouant le droit à chaque abonnement, un élève remis dans son équipe revient
+  sans rechargement. `resubscribeGlGame(token, gameId)` réabonne tout de suite ;
+  `isGlGameSubscriptionRefused(token, gameId)` dit si la salle est refusée.
 - **Commentaires de contexte GL** : aucune émission temps réel (A16). La salle
   `domain:context_comments` est celle de ForetMap, et aucun écran GL ne lit ces signaux.
 

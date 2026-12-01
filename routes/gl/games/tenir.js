@@ -10,6 +10,7 @@ const db = require('../../../database');
 const { queryAll, queryOne, execute, withTransaction } = db;
 const {
   requireGlAuthOrProjection,
+  requireGlAuthOrTeam,
   requireGlPermission,
 } = require('../../../middleware/requireGlAuth');
 const { canAccessGlGame } = require('../../../lib/glGameAccess');
@@ -33,6 +34,9 @@ const { getPlayerGameMembership } = require('../../../lib/gl/gamesRuntime');
 const { buildGeneratedPassword } = require('../../../lib/gl/adminRouteHelpers');
 const { setGlPlayerPassword } = require('../../../lib/glPlayerIdentity');
 const { logAudit } = require('../../../lib/auditLog');
+const { resolveGesteActorOrRespond } = require('../../../lib/glActeur');
+const equipeEtat = require('../../../lib/glEquipeEtat');
+const { fermerQuestionDeCase } = require('../../../lib/glQuestionCaseFermee');
 
 const router = express.Router();
 
@@ -401,6 +405,69 @@ router.post(
     });
     emitGlGameEvent(gameId, { ...evt, payload: { entree, redacted: true } });
     return res.json({ ok: true, playerId, entree });
+  }),
+);
+
+/**
+ * POST /tenir/question-case/fermer — « Fermer » une question de case sans y répondre (audit du
+ * 01/12/2026, lot M, J17). Corps : `{ markerId, teamId? }` (`teamId` pour le prof).
+ *
+ * La question reste due (rien ne se retire, elle reste à jouer) ; l'évènement
+ * `question_case_fermee` dit à la projection qu'elle n'est plus à l'écran. Jamais refusée pour
+ * l'état de la question : sans question due et présentée, `{ ok: true, fermee: false }` ; un élève
+ * spectateur (absent ou en retrait) ne ferme rien. Pour un appareil (tablette, compte d'élève), la
+ * main se rend aussi, comme `POST /tenir/main/rendre`.
+ */
+router.post(
+  '/games/:id/tenir/question-case/fermer',
+  requireGlAuthOrTeam,
+  asyncHandler(async (req, res) => {
+    const gameId = parseId(req.params.id);
+    if (!gameId) return res.status(400).json({ error: 'Identifiant de partie invalide' });
+    if (!(await canAccessGlGame(req.glAuth, gameId))) {
+      return res.status(403).json({ error: 'Accès partie refusé' });
+    }
+    const acteur = await resolveGesteActorOrRespond(req, res, gameId, {
+      teamIdFromBody: req.body?.teamId ?? null,
+      // Le prof sans équipe : rien à fermer, pas un refus.
+      teamRequired: false,
+    });
+    if (!acteur) return undefined;
+    const teamId = Number(acteur.teamId) || null;
+    if (acteur.kind === 'player') {
+      const game = await queryOne(
+        'SELECT current_round_number FROM gl_games WHERE id = ? LIMIT 1',
+        [gameId],
+      );
+      const spectateur =
+        acteur.enRetrait ||
+        (await equipeEtat.estSpectateur(db, {
+          gameId,
+          playerId: acteur.playerId,
+          roundNumber: Number(game?.current_round_number) || 0,
+        }));
+      if (spectateur) return res.json({ ok: true, fermee: false });
+    }
+    const markerId = parseId(req.body?.markerId);
+    const { fermee, event } =
+      teamId && markerId
+        ? await fermerQuestionDeCase(db, {
+            gameId,
+            teamId,
+            markerId,
+            actorType: acteur.actorType,
+            actorId: acteur.actorId,
+          })
+        : { fermee: false, event: null };
+    if (event) emitGlGameEvent(gameId, event);
+    // Un appareil rend sa main (la question tenait « répondre ») ; le prof n'en tient jamais.
+    const porteur = equipeEtat.porteurDeLAuth(req.glAuth);
+    let rendue = false;
+    if (porteur && teamId) {
+      rendue = await equipeEtat.rendreLaMain(db, { gameId, teamId, porteur });
+      if (rendue) equipeEtat.signalerEquipe(gameId, teamId, 'main');
+    }
+    return res.json({ ok: true, fermee, rendue });
   }),
 );
 

@@ -29,6 +29,7 @@ const {
   importExempleChasse,
 } = require('./helpers/glTenirFixtures');
 const { invalidateModulesCache } = require('../lib/glSettings');
+const { assertLimite } = require('../lib/glSpellFenetres');
 
 const auth = (t) => ({ Authorization: `Bearer ${t}` });
 const api = (c, p) => `/api/gl/games/${c.game.id}${p}`;
@@ -124,6 +125,14 @@ test('S5 : deux Relais lancés en même temps — exactement un lancé, l’autr
   const c = await createTenirGame({ stamp: (stamp += 1), plateau: 2 });
   for (const p of c.players) await setPlayerBourses(p.id, 3, 3);
   await ouvrirTourEnJeu(request, app, c);
+  // Le Relais ne fait venir qu'une équipe derrière le lanceur (audit du 01/12/2026, S3) : les
+  // deux équipes gnomes passent en case 4, les licornes restent au départ.
+  for (const i of [0, 1]) {
+    await db.execute('UPDATE gl_teams SET position_marker_id = ? WHERE id = ?', [
+      c.markers[4].id,
+      c.teams[i].id,
+    ]);
+  }
   const pots = [await ouvrirPot(c, 0, 'SL044'), await ouvrirPot(c, 1, 'SL044')];
   const avant = [await bourses(c, 0), await bourses(c, 1)];
 
@@ -172,4 +181,38 @@ test('S5 : deux Mentorats lancés en même temps — un seul par séance, le sec
     [c.game.id],
   );
   assert.equal(Number(mentorats.n), 1, 'un seul Mentorat dans la file du prof');
+});
+
+test('S20 (audit du 01/12/2026) : la lecture verrouillante d’une limite par trimestre et par élève passe par un index', async () => {
+  // Esquive (SL010) : 1 par trimestre et par élève, toutes parties confondues — la lecture n'a
+  // pas de `game_id`. Sans index commençant par `player_id`, `LOCK IN SHARE MODE` parcourait la
+  // clé primaire et verrouillait les pots de toutes les classes (migration 402).
+  let lue = null;
+  await assertLimite(
+    {
+      queryOne: async (sql, params) => {
+        lue = { sql, params };
+        return { c: 0 };
+      },
+    },
+    {
+      spell: { spellCode: 'SL010', limiteJson: { par: 'trimestre', n: 1, portee: 'eleve' } },
+      gameId: 1,
+      teamId: 1,
+      playerId: 1,
+      resolved: {
+        trimestres: { 1: ['09-01', '12-20'], 2: ['01-05', '03-31'], 3: ['04-01', '07-10'] },
+      },
+      now: new Date('2026-11-10T10:00:00Z'),
+      verrou: true,
+    },
+  );
+  assert.match(lue.sql, /LOCK IN SHARE MODE/, 'la lecture reste verrouillante');
+  assert.doesNotMatch(lue.sql, /game_id/, 'elle compte toutes les parties de l’élève');
+  const plan = await db.queryAll(
+    `EXPLAIN ${lue.sql.replace(' LOCK IN SHARE MODE', '')}`,
+    lue.params,
+  );
+  assert.ok(plan[0].key, `index utilisé : ${JSON.stringify(plan)}`);
+  assert.notEqual(plan[0].type, 'ALL', JSON.stringify(plan));
 });

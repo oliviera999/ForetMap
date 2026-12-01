@@ -154,4 +154,36 @@ describe('GLSpellsEditorPanel', () => {
       expect(body.caster_kind).toBe('gnome');
     }
   });
+
+  test('catégorie changée pendant l’enregistrement : le filtre est gardé, la fiche reste fermée (E23)', async () => {
+    let releasePut;
+    const base = vi.mocked(apiGL).getMockImplementation();
+    vi.mocked(apiGL).mockImplementation(async (url, method = 'GET', body) => {
+      if (url === '/api/gl/admin/spells/SL001' && method === 'PUT') {
+        return new Promise((resolve) => {
+          releasePut = () => resolve({ ok: true, spell: { ...SPELL_SL001, ...body } });
+        });
+      }
+      return base(url, method, body);
+    });
+    await openSpell('Test');
+    await waitFor(() => expect(screen.getByDisplayValue('SL001')).toBeInTheDocument());
+
+    fireEvent.change(screen.getByLabelText('Nom'), { target: { value: 'Test modifié' } });
+    await waitFor(() => expect(apiCalls('PUT')).toHaveLength(1), { timeout: 3000 });
+
+    const [filterSelect] = screen.getAllByLabelText('Catégorie');
+    fireEvent.change(filterSelect, { target: { value: 'mouvement' } });
+    await waitFor(() => expect(screen.queryByDisplayValue('SL001')).not.toBeInTheDocument());
+
+    releasePut();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    expect(screen.getAllByLabelText('Catégorie')[0]).toHaveValue('mouvement');
+    expect(screen.queryByDisplayValue('SL001')).not.toBeInTheDocument();
+    expect(screen.queryByDisplayValue('Test modifié')).not.toBeInTheDocument();
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    expect(apiCalls('PUT')).toHaveLength(1);
+    expect(apiCalls('POST')).toHaveLength(0);
+  });
 });

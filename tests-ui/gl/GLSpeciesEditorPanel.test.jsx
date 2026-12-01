@@ -106,4 +106,68 @@ describe('GLSpeciesEditorPanel', () => {
     await new Promise((resolve) => setTimeout(resolve, 1100));
     expect(apiGlMock.mock.calls.filter(([, m]) => m === 'POST' || m === 'PUT')).toHaveLength(0);
   });
+
+  test('biome changé pendant l’enregistrement : aucun PUT avec le nouveau biome (E23)', async () => {
+    let releasePut;
+    const fennec = {
+      species_code: 'SP0001',
+      biome_slug: 'sahara',
+      type: 'faune',
+      nom_commun: 'Fennec',
+      statut: 'actif',
+    };
+    apiGlMock.mockImplementation(async (path, method = 'GET', body) => {
+      if (path === '/api/gl/biomes') {
+        return [
+          { slug: 'sahara', nom: 'Sahara' },
+          { slug: 'savane', nom: 'Savane' },
+        ];
+      }
+      if (String(path).startsWith('/api/gl/admin/species?biomeSlug=sahara')) {
+        return { items: [{ species_code: 'SP0001', nom_commun: 'Fennec', type: 'faune' }] };
+      }
+      if (String(path).startsWith('/api/gl/admin/species?')) return { items: [] };
+      if (path === '/api/gl/admin/species/next-code') return { species_code: 'SP0002' };
+      if (path === '/api/gl/admin/species/SP0001' && method === 'GET') return { species: fennec };
+      if (path === '/api/gl/admin/species/SP0001' && method === 'PUT') {
+        return new Promise((resolve) => {
+          releasePut = () => resolve({ ok: true, species: { ...fennec, ...body } });
+        });
+      }
+      if (method === 'POST') {
+        return { ok: true, species: { ...body, species_code: body.species_code || 'SP0002' } };
+      }
+      return {};
+    });
+    const writes = () => apiGlMock.mock.calls.filter(([, m]) => m === 'POST' || m === 'PUT');
+
+    render(<GLSpeciesEditorPanel />);
+    await waitFor(() => expect(screen.getByText('Fennec')).toBeInTheDocument());
+    fireEvent.click(screen.getByText('Fennec'));
+    await waitFor(() => expect(screen.getByDisplayValue('SP0001')).toBeInTheDocument());
+
+    fireEvent.change(screen.getByLabelText(/Nom commun/i), {
+      target: { value: 'Fennec du désert' },
+    });
+    await waitFor(() => expect(writes()).toHaveLength(1), { timeout: 3000 });
+
+    fireEvent.change(screen.getByLabelText('Biome du catalogue'), {
+      target: { value: 'savane' },
+    });
+    await waitFor(() => expect(screen.queryByDisplayValue('SP0001')).not.toBeInTheDocument());
+    releasePut();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    expect(screen.queryByDisplayValue('SP0001')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Biome du catalogue')).toHaveValue('savane');
+
+    // Une frappe dans le formulaire vierge ne touche pas SP0001.
+    fireEvent.change(screen.getByLabelText(/Nom commun/i), { target: { value: 'Lion' } });
+    await new Promise((resolve) => setTimeout(resolve, 1100));
+    expect(
+      writes().some(
+        ([path, , body]) => path === '/api/gl/admin/species/SP0001' && body.biome_slug === 'savane',
+      ),
+    ).toBe(false);
+  });
 });

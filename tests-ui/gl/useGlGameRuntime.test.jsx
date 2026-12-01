@@ -312,7 +312,82 @@ describe('useGlGameRuntime', () => {
       roll = await result.current.recordDiceRoll({ count: 2 });
     });
     expect(diceCalls).toEqual([{ method: 'POST', body: { count: 2 } }]);
-    expect(roll).toEqual({ values: [6, 1], total: 7 });
+    // J24 : le jet rend aussi l'équipe pour laquelle il a été enregistré.
+    expect(roll).toMatchObject({ values: [6, 1], total: 7 });
+    expect(roll.teamId).toBe(5);
+  });
+
+  // J24 (audit G&L 2026-12-01) — le jet était enregistré pour l'équipe de l'envoi, mais
+  // l'avancée relisait l'équipe sélectionnée à l'arrivée du résultat : le MJ lance pour A,
+  // sélectionne B pendant l'animation, et c'est le pion de B qui avançait du total de A.
+  it('recordDiceRoll puis handleDiceRollAdvance : l’équipe du jet avance, pas la sélection (J24)', async () => {
+    const moves = [];
+    mockApiRoutes({
+      '/api/gl/chapters': [],
+      '/api/gl/auth/config': { modules: { virtualDiceEnabled: true } },
+      '/api/gl/auth/me': { auth: { userType: 'gl_admin', userId: 1 } },
+      '/api/gl/gameplay-settings': { settings: { turnsEnabled: false } },
+      '/api/gl/games/42': {
+        game: { id: 42, status: 'live', board_movement_mode: 'numbered_path' },
+        teams: [
+          { id: 5, name: 'A', position_marker_id: 101 },
+          { id: 6, name: 'B', position_marker_id: 101 },
+        ],
+        markers: [
+          { id: 101, label: 'Départ', order_index: 0, x_pct: 10, y_pct: 10 },
+          { id: 102, label: 'Un', order_index: 1, x_pct: 20, y_pct: 10 },
+          { id: 103, label: 'Deux', order_index: 2, x_pct: 30, y_pct: 10 },
+          { id: 104, label: 'Trois', order_index: 3, x_pct: 40, y_pct: 10 },
+        ],
+      },
+    });
+    const baseImpl = vi.mocked(apiGL).getMockImplementation();
+    vi.mocked(apiGL).mockImplementation(async (url, method, body) => {
+      if (url === '/api/gl/games/42/teams/5/dice-roll') {
+        return { eventType: 'dice_roll', payload: { values: [2], total: 2 } };
+      }
+      if (url === '/api/gl/games/42/events' && method === 'POST') {
+        moves.push(body);
+        return {};
+      }
+      return baseImpl(url, method, body);
+    });
+    const props = defaultProps({
+      auth: { userType: 'gl_admin', userId: 1 },
+      isAdmin: true,
+      isMjMapControls: true,
+      showStaffAdminUi: true,
+      showsPlayerChrome: false,
+    });
+    const { result } = renderRuntime(props);
+    act(() => {
+      result.current.setActiveGameId(42);
+    });
+    await waitFor(() => expect(result.current.gameState?.game?.id).toBe(42));
+    await waitFor(() => expect(result.current.canDiceAdvancePath).toBe(true));
+    act(() => {
+      result.current.setSelectedTeamId(5);
+    });
+
+    let roll;
+    await act(async () => {
+      roll = await result.current.recordDiceRoll({ count: 1 });
+    });
+    expect(roll).toMatchObject({ values: [2], total: 2, teamId: 5 });
+
+    // Pendant l'animation, le MJ sélectionne l'équipe B.
+    act(() => {
+      result.current.setSelectedTeamId(6);
+    });
+    await act(async () => {
+      await result.current.handleDiceRollAdvance(roll);
+    });
+    expect(moves).toHaveLength(1);
+    expect(moves[0]).toMatchObject({
+      teamId: 5,
+      eventType: 'move',
+      payload: { markerId: 103 },
+    });
   });
 
   it('recordDiceRoll : refuse sans équipe active quand le jeu en tours est actif', async () => {

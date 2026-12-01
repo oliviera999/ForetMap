@@ -90,3 +90,31 @@ describe('useGLVirtualDice — fermeture pendant un tirage serveur (J8)', () => 
     expect(result.current.lastRoll).toBeNull();
   });
 });
+
+// J24 (audit G&L 2026-12-01) — le lanceur ne gardait que `{ values, total }` : l'équipe pour
+// laquelle le serveur a enregistré le jet était perdue, et l'avancée relisait la sélection.
+describe('useGLVirtualDice — équipe du jet (J24)', () => {
+  it('garde l’équipe renvoyée par resolveRoll avec le résultat', async () => {
+    const resolveRoll = vi.fn(async () => ({ values: [5], total: 5, teamId: 4 }));
+    const { result } = renderHook(() =>
+      useGLVirtualDice({ prefersReducedMotion: true, resolveRoll }),
+    );
+    act(() => {
+      result.current.startRoll();
+    });
+    await waitFor(() => expect(result.current.phase).toBe('result'));
+    expect(result.current.lastRoll).toEqual({ values: [5], total: 5, teamId: 4 });
+  });
+
+  it('sans équipe renvoyée, le résultat reste { values, total }', async () => {
+    const resolveRoll = vi.fn(async () => ({ values: [1], total: 1 }));
+    const { result } = renderHook(() =>
+      useGLVirtualDice({ prefersReducedMotion: true, resolveRoll }),
+    );
+    act(() => {
+      result.current.startRoll();
+    });
+    await waitFor(() => expect(result.current.phase).toBe('result'));
+    expect(result.current.lastRoll).toEqual({ values: [1], total: 1 });
+  });
+});

@@ -34,17 +34,28 @@ Comment on obtient le rôle MJ ou Admin :
   ForetMap, un compte MJ ou Admin du jeu ne peut pas être repris par un autre enseignant qui
   se présenterait avec la même adresse (par exemple une adresse réattribuée) : la connexion
   est refusée avec le message « Cette adresse est rattachée à un autre compte maître du
-  jeu », et le compte garde son titulaire et son rôle. Si le compte ForetMap du titulaire a
-  été **supprimé**, l'enseignant qui se connecte avec cette adresse reprend le compte staff.
-  Le cas d'un titulaire seulement **désactivé** reste pour l'instant celui d'avant : la
-  reprise est acceptée (règle à trancher).
+  jeu. Un administrateur du jeu peut détacher ce lien… », et le compte garde son titulaire et
+  son rôle. Si le compte ForetMap du titulaire a été **supprimé**, l'enseignant qui se
+  connecte avec cette adresse reprend le compte staff. Si le titulaire est seulement
+  **désactivé**, la reprise est refusée elle aussi, sans rien changer au compte (ni le lien,
+  ni le nom, ni le rôle — un administrateur ForetMap n'en devient pas Admin du jeu) : le
+  message invite à faire réactiver l'ancien compte, ou à faire détacher le lien.
+- **Détacher un compte staff de son enseignant** (administrateur du jeu seulement) : dans
+  **Gestion utilisateurs**, la section **« Comptes maître du jeu »** liste les comptes MJ et
+  Admin du jeu, avec l'enseignant ForetMap auquel chacun est relié (et s'il est désactivé ou
+  supprimé). Le bouton **« Détacher du compte ForetMap »** retire ce lien, après
+  confirmation : le prochain enseignant qui se connecte avec l'adresse du compte le reprend,
+  avec son rôle. Le geste est noté au journal d'audit. On ne peut pas détacher son propre
+  compte. ⚠️ Une session de jeu encore ouverte par l'ancien titulaire n'est pas coupée par le
+  détachement : elle tient jusqu'à son expiration (une semaine au plus).
 
 > ⚠️ **Point d'attention** — Il n'existe pas, aujourd'hui, d'écran dans GL pour
 > **créer ou promouvoir un compte MJ** : un enseignant non administrateur ne devient
 > MJ que si son compte a été préparé en dehors des écrans du jeu. Il en va de même
 > pour **désactiver ou réactiver un compte staff** et pour **rétrograder un Admin en
 > MJ** : aucun écran du jeu ne le permet aujourd'hui, cela demande une intervention
-> technique. Le circuit « comment nommer, retirer ou rétablir un MJ » mérite d'être
+> technique (seul le **détachement** d'un compte staff de son enseignant a son bouton,
+> voir plus haut). Le circuit « comment nommer, retirer ou rétablir un MJ » mérite d'être
 > outillé ou documenté.
 
 **Un MJ n'est pas cantonné à « sa » classe.** Dans G&L, il n'existe pas de périmètre de
@@ -99,6 +110,13 @@ Trois façons d'entrer :
   aussi pour ForetMap, et inversement. Le joueur peut d'ailleurs se connecter au jeu avec
   son pseudo de jeu, ou avec l'e-mail / le pseudo de son compte ForetMap, et se connecter à
   ForetMap avec son pseudo de jeu.
+- **Un pseudo de jeu ne reprend pas l'identifiant d'un autre compte.** Depuis décembre 2026,
+  un pseudo de jeu égal au pseudo (ou à l'e-mail) du compte ForetMap d'**une autre personne**
+  — un enseignant, un autre élève — est refusé (« Pseudo déjà utilisé ») : à la création d'un
+  joueur, quand le MJ ou l'élève le change, et à l'import (erreur de ligne). Reste permis :
+  reprendre le pseudo de **son propre** compte ForetMap, ou celui du compte élève que le jeu
+  rattache au joueur. Les pseudos déjà en place ne sont pas touchés. Un élève arrivé par
+  Moodle dont le pseudo est déjà pris de cette façon reçoit un pseudo de jeu suffixé (« -2 »).
 
 > ℹ️ **Transition** — un joueur créé avant cette unification, dont le compte ForetMap avait
 > son propre mot de passe, peut encore utiliser son ancien mot de passe de jeu **une
@@ -272,8 +290,8 @@ Le staff peut créer les comptes d'une classe entière d'un coup : télécharger
 **gabarit** (tableur), le remplir (prénom, nom, pseudo, e-mail facultatif, nom de la
 classe — qui doit déjà exister —, mot de passe facultatif), puis l'importer. Une
 **analyse à blanc** permet de vérifier le fichier avant de créer quoi que ce soit ;
-le rapport signale ligne par ligne les erreurs (pseudo manquant ou déjà pris, classe
-inconnue…). Une ligne en erreur n'empêche pas les autres d'être créées : elle figure dans
+le rapport signale ligne par ligne les erreurs (pseudo manquant ou déjà pris — y compris
+par le compte ForetMap d'une autre personne —, classe inconnue…). Une ligne en erreur n'empêche pas les autres d'être créées : elle figure dans
 le rapport, à côté de la liste des identifiants des joueurs créés.
 Les joueurs sont créés **sans équipe** (l'affectation se fait ensuite) et un compte
 ForetMap correspondant est automatiquement préparé pour chacun.
@@ -289,8 +307,11 @@ ForetMap correspondant est automatiquement préparé pour chacun.
     nom — en renommer une (ou en désactiver une) avant d'importer.
 
   Avant cette règle, la dernière classe créée de ce nom l'emportait sans avertissement, même
-  désactivée. L'écran d'import n'affiche pas encore le nom de la classe retenue : seul le
-  rapport technique le contient.
+  désactivée. Le rapport d'import (simulation comprise) affiche, pour chaque nom de classe du
+  fichier, la classe retenue : « Classe retenue : 6e A (écrit « 6a » dans le fichier) ». Il
+  indique aussi le nombre de lignes **ignorées** (lignes en erreur), et les erreurs par ligne
+  avec le nom du champ en clair (Prénom, Nom, Classe, Pseudo, E-mail, Mot de passe). Au-delà de
+  20 erreurs, le total est annoncé et seules les 20 premières sont listées.
 
 > **Une équipe par partie.** Un joueur appartient à une équipe **dans chaque partie** où il
 > a été affecté, pas à une équipe « en général ». L'équipe qu'il voit (bandeau, carnet,
@@ -445,7 +466,13 @@ lecture seule**, sans aucun geste de jeu, sans aucune bourse, sans le motif d'un
 seuls boutons changent l'affichage (« La page du jour » ou « À la prochaine séance », et « Voir le
 plateau ») ; le détail est dans le [guide du MJ](guide-du-mj.md). Le lien s'éteint à la clôture
 du chapitre ou quand le MJ le révoque : l'écran dit alors « Cette projection est fermée. ». Un
-lien révoqué ne lit plus rien, ni la partie ni les contenus du jeu.
+lien révoqué ne lit plus rien, ni la partie ni les contenus du jeu. Générer un **nouveau lien**
+révoque l'ancien : l'écran qui l'affichait cesse **aussitôt** de suivre le tour (avant, il le
+suivait encore jusqu'à une minute). Un lien arrivé au bout de ses douze heures cesse aussi de
+suivre le tour, même si l'écran est resté ouvert.
+
+Quand le MJ retire un élève d'une équipe puis l'y remet, l'écran de l'élève reprend le direct de
+lui-même dans la minute, sans rechargement.
 
 La musique du monde se joue **sur la projection seule** (jamais sur une tablette) : au premier
 lancement sur un poste, touchez « Activer le son ». Les sons du tour (dés, page trouvée, oiseau)

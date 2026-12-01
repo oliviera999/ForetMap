@@ -3,7 +3,7 @@
 /**
  * Ensemble unifié, PR 1b, étape 1.10 (M22, L5) — contenu des zones, sur le corpus réel :
  * - les 5 questions de zone réécrites (`GQCM9301` à `GQCM9305`) : 5 choix, la bonne réponse et
- *   un retour « Pas encore » par mauvais choix, aucune chaîne interdite ; les 5 anciennes sont
+ *   un retour par mauvais choix, sans amorce « Non » (l'écran écrit « Pas encore. »), aucune chaîne interdite ; les 5 anciennes sont
  *   sorties du tirage des parties ;
  * - la fiche `SP0277` (fourmi magnan) existe, dans son biome ;
  * - chaque zone active a une question présentable et une première fiche existante dans le biome
@@ -53,7 +53,7 @@ async function cataloguePresent(t) {
   return false;
 }
 
-test('les 5 questions de zone réécrites : 5 choix, retours « Pas encore », aucune chaîne interdite', async (t) => {
+test('les 5 questions de zone réécrites : 5 choix, un retour sans « Non » par mauvais choix, aucune chaîne interdite', async (t) => {
   if (!(await corpusPresent(t))) return;
   const rows = await db.queryAll(
     `SELECT * FROM gl_qcm_questions WHERE question_code IN (${REECRITES.map(() => '?').join(', ')})
@@ -77,7 +77,11 @@ test('les 5 questions de zone réécrites : 5 choix, retours « Pas encore », a
     assert.match(String(q.feedback_correct || ''), /\S/, `${code} : retour de la bonne réponse`);
     assert.equal(q[`feedback_${juste}`], null, `${code} : pas de retour sur la bonne lettre`);
     for (const l of lettres.filter((x) => x !== juste)) {
-      assert.match(String(q[`feedback_${l}`] || ''), /^Pas encore/, `${code} : retour ${l}`);
+      // Réécriture de prod du 24/11, reportée par la migration 404 : le retour d'un mauvais choix
+      // dit ce qui est vrai, sans amorce ; l'écran écrit « Pas encore. » devant (resoudreRetour).
+      const retour = String(q[`feedback_${l}`] || '');
+      assert.match(retour, /\S/, `${code} : retour ${l}`);
+      assert.doesNotMatch(retour, /^Non\b/, `${code} : retour ${l} sans « Non »`);
     }
     for (const texte of [
       q.question,

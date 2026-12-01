@@ -245,9 +245,33 @@ test('retours de zones : écrits si la colonne est vide ou commence par « Non �
       feedback_d: 'Retouche de l’auteur.',
     },
   );
-  // Idempotent : rien n'est plus « d'origine », rien n'est réécrit.
+  // Audit du 01/12/2026, C21 : un retour du fichier non écrit parce que la colonne est déjà
+  // rédigée (autre texte) est signalé, sans erreur.
+  const nonEcrit = `retours de ${code} : retour d non écrit, la colonne est déjà rédigée`;
+  assert.deepEqual(
+    rep.warnings.filter((w) => w.startsWith(`retours de ${code}`)),
+    [nonEcrit],
+    rep.warnings.join(' | '),
+  );
+  // Idempotent : rien n'est plus « d'origine », rien n'est réécrit. Les retours b et c, écrits
+  // au premier passage, sont identiques au fichier : seul d reste signalé.
   const encore = await importQcmFeedbacksZones(db, json, {});
   assert.equal(encore.upserted, 0);
+  assert.deepEqual(
+    encore.warnings.filter((w) => w.startsWith(`retours de ${code}`)),
+    [nonEcrit],
+  );
+  // Aussi en rapport à blanc et en strict, sans erreur ; un écart d'espaces ne compte pas.
+  for (const opts of [{ dryRun: true }, { dryRun: true, strict: true }]) {
+    const blanc = await importQcmFeedbacksZones(
+      db,
+      { feedbacks: { [code]: { b: '  Le sable est loin de la forêt. ', d: 'Autre texte.' } } },
+      opts,
+    );
+    assert.deepEqual(blanc.errors, []);
+    assert.equal(blanc.refuse, false);
+    assert.deepEqual(blanc.warnings, [nonEcrit], JSON.stringify(opts));
+  }
 
   // Refus de ligne : retour sur la bonne lettre, amorce « Non », chaîne interdite.
   const bad = await importQcmFeedbacksZones(

@@ -5,7 +5,9 @@ const { test, before } = require('node:test');
 const assert = require('node:assert/strict');
 const request = require('supertest');
 const { app } = require('../server');
-const { initSchema, execute, queryOne } = require('../database');
+const db = require('../database');
+const { initSchema, execute, queryOne } = db;
+const { insertGameEvent } = require('../lib/glGameEvents');
 const {
   createGlAdmin,
   createGlClass,
@@ -86,7 +88,17 @@ before(async () => {
      VALUES (?, ?, ?, NOW())`,
     [gameId, teamId, player.id],
   );
-  // L'équipe est posée sur le repère : present-question côté joueur exige d'y être (anti-farm).
+  // L'équipe ARRIVE sur le repère (déplacement de l'équipe, comme après son jet) :
+  // present-question côté joueur exige d'y être (anti-farm), et seul un point de la case où
+  // l'équipe arrive est compté (audit G&L du 01/12, P5) — une simple pose ne rapporte plus.
+  await insertGameEvent(db, {
+    gameId,
+    teamId,
+    actorType: 'team',
+    actorId: String(player.id),
+    eventType: 'move',
+    payload: { markerId },
+  });
   await execute('UPDATE gl_teams SET position_marker_id = ? WHERE id = ?', [markerId, teamId]);
 
   const tokens = await signTokens({
@@ -168,10 +180,11 @@ test('une nouvelle présentation reste jouable après un rejeu refusé (sans nou
     })
     .expect(200);
   assert.equal(answer.body.correct, true);
-  // Audit sécurité 2026-09-30 (GL2) : la même question, sur le même repère, sans que
-  // l'équipe se soit déplacée, est corrigée mais ne rapporte plus de point.
+  // Audit sécurité 2026-09-30 (GL2) et P5 (01/12) : la même question, sur le même repère,
+  // sans que l'équipe se soit déplacée, est corrigée mais ne rapporte plus de point — son
+  // arrivée a déjà rapporté.
   assert.equal(answer.body.scoreDelta, 0);
-  assert.equal(answer.body.scoreSkippedReason, 'question_already_scored');
+  assert.equal(answer.body.scoreSkippedReason, 'arrival_already_scored');
 
   const scoreRow = await queryOne(
     'SELECT score FROM gl_team_scores WHERE game_id = ? AND team_id = ? LIMIT 1',

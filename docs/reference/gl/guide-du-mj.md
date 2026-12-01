@@ -47,7 +47,11 @@ réservés à l'admin ; ceux d'une partie se règlent depuis la console.
    chaque peuple ; la composition rebrasse la classe et fait changer de peuple chacun quand il le faut (entre les
    chapitres 1 et 2, puis 3 et 4). Relire, déplacer, appliquer. Recomposer déconnecte les tablettes. **Le peuple
    d'une équipe se fixe au démarrage** : une fois la partie lancée, le menu « Type » de l'équipe est grisé (son nom,
-   sa mascotte et sa couleur restent modifiables) ; les défis ouverts et les pages de la chasse en dépendent.
+   sa mascotte et sa couleur restent modifiables) ; les défis ouverts et les pages de la chasse en dépendent. Le
+   jeu classique suit la même règle. **Le chapitre aussi** : hors brouillon, le menu « Chapitre » d'une partie
+   « Tenir à deux » est grisé ; pour changer de plateau, créez une nouvelle partie. En jeu classique, le chapitre
+   reste modifiable en pause, et les équipes repartent alors de la case départ du nouveau plateau (en déplacement
+   libre, elles n'ont plus de position jusqu'à ce que vous les posiez).
 4. **La veille** : regarder les demandes (rien ne doit traîner) et les défis de case à juger.
 
 ## Pendant la séance
@@ -64,7 +68,8 @@ C'est votre poste pendant le tour, en **mode séance** : la barre du haut se ré
   physiques), sorts du Travail à honorer (« Honorer », ou « Refuser et rembourser »), défis de case à juger
   (« Relevé » recule le voile de deux cases, « Pas encore » ne fait rien), Lettres à relire, Mentorats à écouter,
   chimères à relire. Rien n'y reste sans sortie : ce que vous n'avez pas traité se règle seul à la clôture du tour,
-  à la séance suivante ou au camp.
+  à la séance suivante ou au camp. Un sort lancé en veillée, entre deux séances, reste dans les demandes pendant
+  toute la séance qui suit : vous avez cette séance pour l'honorer.
 - **Les tablettes** : une ligne (« 4 tablettes connectées ✓ »), dépliée d'office si une tablette attend. « Tout
   accepter » fait entrer les tablettes en début de séance ; « Accepter », « Refuser » et « Déconnecter », une par
   une.
@@ -112,7 +117,9 @@ case du voile, sablier), le plateau sans aucun bouton, les équipes en fanions, 
 classe, les trois derniers faits ; au-dessus du plateau, l'erreur du jour d'Olu. **Jamais une bourse.** Au voile,
 « La page du jour » ouvre la page de route du Passeur ; tour clos, « À la prochaine séance » montre la page du jour,
 l'indice d'une page qui dort et les défis à préparer (« Voir le plateau » y revient). Pendant une question de case, le
-plateau de la projection se floute ; au tableau, la question de l'équipe active s'y lit, sans la bonne réponse.
+plateau de la projection se floute ; au tableau, la question de l'équipe active s'y lit, sans la bonne réponse. Une
+question refermée sans réponse (« Fermer », sur une tablette, au poste ou sur votre plateau) lève le flou aussitôt : elle
+reste à jouer, rien ne se retire, et le journal note « Question refermée ».
 
 **La musique du monde se joue sur la projection seule.** Au premier lancement sur un poste, touchez « Activer le
 son ». Les sons du tour (dés, bonne réponse, « pas encore », page trouvée, l'oiseau) sonnent en projection, et plus
@@ -134,7 +141,10 @@ n'importe quel membre peut toucher. Ils tournent à chaque cours.
 **La question de case et la sonde.** Juste : l'équipe avance d'une case de plus (de trois si elle est sous le voile) et
 reçoit une sonde ; la carte dit « Sondez le paysage : touchez un dessin. ». La sonde dit « chaud », « tiède » ou
 « froid », jamais une page ; dans une zone où une page dort, au moins « chaud » ; les deux fouilles restent. Une sonde
-non jouée se perd à la clôture du tour. Le détail des questions : [Questions et pédagogie](qcm-et-pedagogie.md).
+non jouée se perd à la clôture du tour. Une question ne se joue qu'après un jet : une équipe posée sur une case
+question par le vent, un sort ou par vous n'y répond pas, et votre plateau n'ouvre plus seul une question qui n'est pas
+due. Vous pouvez toujours la présenter à la main. Le réglage « Question de case » coupé, la case question devient une
+case ordinaire : aucune question, et la main passe. Le détail des questions : [Questions et pédagogie](qcm-et-pedagogie.md).
 
 **Les plumes de l'oiseau.** À chaque fouille ou sonde, l'oiseau vole jusqu'au point touché, s'y pose et laisse une
 plume, qui reste tout le chapitre : couchée, froid ; penchée, tiède ; droite, chaud ; dorée, une page dort ici. Quand
@@ -160,11 +170,19 @@ poste, touchez ses gestes un à un : « Lancer les dés », « Répondre à la q
   (sans effet). Une réponse donnée, juste ou non, lève l'attente.
 - Après la dernière équipe, « Équipe suivante » laisse la place à **« Le voile avance »** (ou « Passer à la suite »,
   ou « Le voile dort »).
+- Si « Équipe suivante » ou « Passer » est touché deux fois de suite, ou depuis deux postes à la fois, seul le premier
+  appui compte : le second reçoit « L'équipe active a déjà changé. » et la main ne saute pas une équipe.
+- **« Actualiser »** (parmi les boutons de l'écran « Jouer le tour ») relit aussi le bloc « Équipe active », sans
+  perdre une saisie en cours : utile si le bloc semble en retard sur le jeu, par exemple après ce refus.
 - Les tablettes et les comptes des élèves disent « Le tour se joue au tableau. ».
 - « Rendre la main aux équipes » ramène la partie sur les tablettes.
 
 ## Après la séance
 
+- **L'aperçu des honneurs** : tant que le chapitre n'est pas clos, le bloc « Tenir à deux — honneurs, missions,
+  exports » (onglet « Jeu en direct ») dit « Si le chapitre se fermait maintenant » : pour chaque honneur et chaque sceau,
+  l'équipe en tête et sa valeur (« Avant-garde : Licornes A (arrivée au tour 3) », « Gardiens du carnet : Gnomes B
+  (7 pages tenues) »). Vous seul le voyez : ni la projection ni les tablettes.
 - **Les exports** : onglet « Jeu en direct », bloc « Tenir à deux — honneurs, missions, exports » : « Export Team
   Spirit (CSV) » (élève × séance, équipe du moment, cartes gardées) pour la compétence Coopérer, et « Export badges
   (CSV) ». La classe de démonstration n'y figure jamais.
@@ -173,7 +191,11 @@ poste, touchez ses gestes un à un : « Lancer les dés », « Répondre à la q
 - **Les badges** tombent seuls, au fil du jeu, sans classement (voir [Chapitres et
   progression](chapitres-et-progression.md)).
 - **Les statistiques** : la progression de chaque élève et de la classe. Chaque élève porte une pastille de niveau du
-  voyageur, que les élèves ne voient pas entre eux : il n'y a pas de classement.
+  voyageur, que les élèves ne voient pas entre eux : il n'y a pas de classement. « Gemmes gagnées » et « Gemmes
+  dépensées » comptent tout ce qui est passé par la bourse de l'élève (pages tenues, Trame, carnet complet, dons,
+  parures, sorts…), à la valeur réellement reçue : un gain arrêté par le plafond ne compte que pour ce qui est entré.
+  La bourse de départ et la réserve de la caravane n'y figurent pas, et un sort remboursé n'est pas compté comme
+  dépensé.
 - **Les carnets personnels** (« Mon journal ») se consultent en lecture, s'exportent et s'impriment en livre.
 - **Le journal de la partie** garde la trace des faits du tour.
 
@@ -183,7 +205,7 @@ poste, touchez ses gestes un à un : « Lancer les dés », « Répondre à la q
   retard. Elle continue de fouiller, lire et jeter des sorts.
 - **« Clore le chapitre »** (bas de « Jouer le tour ») quand les quatre équipes sont au camp, ou à la date que vous
   avez fixée : honneurs, sceaux, titres et badges s'attribuent seuls ; un défi de case resté sans décision s'annule.
-  La clôture **ferme le lien de projection** : créez-en un nouveau pour montrer « Ce qui change » (le peuple de
+  La clôture **ferme le lien de projection**, et l'écran projeté cesse aussitôt de suivre la partie : créez-en un nouveau pour montrer « Ce qui change » (le peuple de
   chacun, ses nouveaux sorts, ce que le plateau suivant apporte).
 - **Les marges du copiste** : dans la liste des parties, « Marges du copiste » ouvre en grand texte les notes au crayon
   qui ont reparu (une par page de Sélène tenue par la caravane). Lisez-les, puis touchez « Ouvrir l'enveloppe » (avec
@@ -275,8 +297,6 @@ compte au développement suivant.
 - **Une heure d'attente après une erreur.** La règle du jeu veut qu'une erreur ne coûte rien, pas même du temps ; la
   plateforme du lycée fait attendre une heure avant de retenter une fiche ou l'Histoire. L'écart est voulu, à juger
   en classe ; revenir à zéro est un réglage.
-- **Le libellé du réglage de la question de case** promet encore un second jet après une bonne réponse : il n'y en a
-  pas.
 - **Le sort Relance** est éteint (réglage « Sort Relance ») : aucun écran ne le propose ; le rallumer rouvre l'attente
   « Garder ce jet » après chaque jet.
 - **La page Histoire** ne s'ouvre pas sur la tablette d'équipe : chaque élève la valide depuis son compte.

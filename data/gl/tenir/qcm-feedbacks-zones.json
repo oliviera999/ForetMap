@@ -1,6 +1,6 @@
 {
  "format": "gl.qcm.feedbacks/2",
- "note": "Remplacement gardé : n'écrire un retour que si la colonne est vide ou commence par « Non » (retour d'origine). Une retouche d'auteur n'est jamais écrasée. Questions des zones du plateau 1 réécrites le 23/11 (audit de la partie 16) ; la migration 344, gardée par l'ancien énoncé, ne s'applique plus. Questions des zones des plateaux 2 à 4 réécrites le 24/11 ; les retours ci-dessus suivent les nouveaux énoncés.",
+ "note": "Remplacement gardé : n'écrire un retour que si la colonne est vide ou commence par « Non » (retour d'origine). Une retouche d'auteur n'est jamais écrasée. Questions des zones du plateau 1 réécrites le 23/11 (audit de la partie 16) ; la migration 344, gardée par l'ancien énoncé, ne s'applique plus. Questions des zones des plateaux 2 à 4 réécrites le 24/11 ; les retours ci-dessus suivent les nouveaux énoncés. Toutes ces réécritures sont reportées dans le dépôt par la migration 404 (audit du 01/12/2026, C21). Un retour non écrit parce que la colonne est déjà rédigée (autre texte) est signalé par un avertissement.",
  "feedbacks": {
   "QCM0069": {
    "a": "Les magnans mordent fort et sont des millions : peu d'oiseaux s'y frottent. Que font les autres petites bêtes quand la colonne arrive ?",

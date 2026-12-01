@@ -43,44 +43,82 @@ export function useDebouncedAutoSave({
   const timerRef = useRef(null);
   const savingRef = useRef(false);
   /**
-   * Un enregistrement a été demandé pendant qu'un autre était encore en vol. Sans ce drapeau,
-   * `executeSave` sortait tout de suite et le minuteur déjà consommé n'était jamais reposé :
-   * la valeur la plus récente restait en mémoire, marquée à tort comme devant partir, jusqu'au
-   * prochain changement. Sur une fresque, le geste (carte, flèche) était perdu si l'écran
-   * s'éteignait entre-temps.
+   * Instantané en attente : un enregistrement a été demandé pendant qu'un autre était encore en
+   * vol. Sans file, `executeSave` sortait tout de suite et le minuteur déjà consommé n'était
+   * jamais reposé : la valeur la plus récente restait en mémoire, marquée à tort comme devant
+   * partir, jusqu'au prochain changement (sur une fresque, le geste était perdu si l'écran
+   * s'éteignait entre-temps). L'instantané garde sa valeur, son `onSave` et son époque : un
+   * `flush` fait en quittant une fiche part donc pour cette fiche, même si la clé a changé depuis
+   * (audit G&L du 01/12, E25).
    */
-  const queuedRef = useRef(false);
+  const queuedSnapshotRef = useRef(null);
+  /**
+   * Époque de la ligne de base, incrémentée à chaque changement de `resetKey` (audit G&L du
+   * 01/12, E23, E27) : la réponse d'un envoi parti sous une autre époque ne touche pas la ligne
+   * de base de la fiche suivante.
+   */
+  const epochRef = useRef(0);
+  /** Dernier envoi réussi `{ epoch, sent, saved }` (valeurs stockées), pour sauter un doublon. */
+  const lastSentRef = useRef(null);
   const mountedRef = useRef(true);
   const onSaveRef = useRef(onSave);
   const executeSaveRef = useRef(async () => {});
   const canSaveRef = useRef(canSave);
+  const enabledRef = useRef(enabled);
   const savedClearTimerRef = useRef(null);
 
   valueRef.current = value;
   onSaveRef.current = onSave;
   canSaveRef.current = canSave;
+  enabledRef.current = enabled;
 
-  const equalsBaseline = useCallback(
-    (next) => {
-      if (baselineRef.current === null) return true;
-      if (isEqual) return isEqual(next, baselineRef.current);
-      return serializeAutoSaveValue(next) === baselineRef.current;
+  const toStored = useCallback((v) => (useJson ? serializeAutoSaveValue(v) : v), [useJson]);
+
+  /** Compare une valeur à une valeur stockée (ligne de base, dernier envoi) ; `null` = rien à comparer. */
+  const sameAsStored = useCallback(
+    (next, stored) => {
+      if (stored === null) return true;
+      if (isEqual) return isEqual(next, stored);
+      return serializeAutoSaveValue(next) === stored;
     },
     [isEqual],
   );
 
+  /** Fige ce qui partirait maintenant : valeur, `onSave`, validation, époque. */
+  const takeSnapshot = useCallback(
+    () => ({
+      value: valueRef.current,
+      onSave: onSaveRef.current,
+      canSave: canSaveRef.current,
+      enabled: enabledRef.current,
+      epoch: epochRef.current,
+      baseline: baselineRef.current,
+    }),
+    [],
+  );
+
+  const equalsBaseline = useCallback(
+    (next) => sameAsStored(next, baselineRef.current),
+    [sameAsStored],
+  );
+
+  /** Affiche « enregistré » sans toucher à la ligne de base. */
+  const showSaved = useCallback(() => {
+    if (savedClearTimerRef.current) clearTimeout(savedClearTimerRef.current);
+    setStatus('saved');
+    setError('');
+    savedClearTimerRef.current = setTimeout(() => {
+      if (mountedRef.current) setStatus('idle');
+    }, SAVED_CLEAR_MS);
+  }, []);
+
   const markSaved = useCallback(
     (savedValue) => {
       const next = savedValue !== undefined ? savedValue : valueRef.current;
-      baselineRef.current = useJson ? serializeAutoSaveValue(next) : next;
-      if (savedClearTimerRef.current) clearTimeout(savedClearTimerRef.current);
-      setStatus('saved');
-      setError('');
-      savedClearTimerRef.current = setTimeout(() => {
-        if (mountedRef.current) setStatus('idle');
-      }, SAVED_CLEAR_MS);
+      baselineRef.current = toStored(next);
+      showSaved();
     },
-    [useJson],
+    [toStored, showSaved],
   );
 
   const resetBaseline = useCallback(
@@ -100,6 +138,7 @@ export function useDebouncedAutoSave({
   useEffect(() => {
     if (resetKeyRef.current !== resetKey) {
       resetKeyRef.current = resetKey;
+      epochRef.current += 1;
       resetBaseline(value);
     }
   }, [resetKey, value, resetBaseline]);
@@ -131,62 +170,101 @@ export function useDebouncedAutoSave({
     return () => emitAppStatus({ id, kind: 'clear' });
   }, []);
 
-  const executeSave = useCallback(async () => {
-    if (!enabled) return;
-    if (savingRef.current) {
-      queuedRef.current = true;
-      return;
-    }
-    const validation = canSaveRef.current?.();
-    if (validation === false) return;
-    if (typeof validation === 'string' && validation.trim()) {
-      setStatus('error');
-      setError(validation.trim());
-      return;
-    }
-    if (equalsBaseline(valueRef.current)) return;
+  /**
+   * L'instantané n'a rien à envoyer. Même époque : comparaison à la ligne de base. Autre époque
+   * (fiche quittée) : comparaison au dernier envoi de cette époque, sinon à la ligne de base
+   * qu'elle avait quand l'instantané a été pris.
+   */
+  const isSnapshotUnchanged = useCallback(
+    (snapshot) => {
+      if (snapshot.epoch === epochRef.current) return equalsBaseline(snapshot.value);
+      const last = lastSentRef.current;
+      if (last && last.epoch === snapshot.epoch) {
+        return sameAsStored(snapshot.value, last.sent) || sameAsStored(snapshot.value, last.saved);
+      }
+      return sameAsStored(snapshot.value, snapshot.baseline);
+    },
+    [equalsBaseline, sameAsStored],
+  );
 
-    savingRef.current = true;
-    queuedRef.current = false;
-    if (mountedRef.current) {
-      setStatus('saving');
-      setError('');
-    }
-    let failed = false;
-    try {
-      const savedValue = await onSaveRef.current();
-      if (!mountedRef.current) {
-        // L'écran est déjà parti. On retient ce qui vient d'être écrit (si l'appelant le
-        // renvoie) pour que le rattrapage ne reparte que si la saisie a encore changé.
-        if (savedValue !== undefined) {
-          baselineRef.current = useJson ? serializeAutoSaveValue(savedValue) : savedValue;
-        }
+  const executeSave = useCallback(
+    async (queued) => {
+      // Même époque : la valeur et l'`onSave` les plus récents font foi (ils contiennent, par
+      // exemple, le code attribué par une création qui vient d'aboutir).
+      const snapshot = queued && queued.epoch !== epochRef.current ? queued : takeSnapshot();
+      if (!snapshot.enabled) return;
+      if (savingRef.current) {
+        queuedSnapshotRef.current = snapshot;
         return;
       }
-      markSaved(savedValue !== undefined ? savedValue : valueRef.current);
-    } catch (err) {
-      failed = true;
-      // Pas de relance sur erreur tant que l'écran est là : un 409 ou un 400 referait la
-      // même requête en boucle. Après démontage, le rattrapage unique reste dû.
-      if (mountedRef.current) queuedRef.current = false;
-      if (!mountedRef.current) return;
-      setStatus('error');
-      setError(err?.message || 'Enregistrement impossible');
-    } finally {
-      savingRef.current = false;
-      // Après démontage aussi : le PUT déjà parti porte une saisie antérieure. Le suivant
-      // ne part qu'une fois celui-ci terminé, sinon le serveur (validation puis UPDATE)
-      // peut enregistrer l'ancien texte en dernier.
-      if (queuedRef.current && (!failed || !mountedRef.current)) {
-        queuedRef.current = false;
-        queueMicrotask(() => {
-          void executeSaveRef.current();
-        });
+      const validation = snapshot.canSave?.();
+      if (validation === false) return;
+      if (typeof validation === 'string' && validation.trim()) {
+        if (snapshot.epoch !== epochRef.current) return;
+        setStatus('error');
+        setError(validation.trim());
+        return;
       }
-    }
-  }, [enabled, equalsBaseline, markSaved, useJson]);
+      if (isSnapshotUnchanged(snapshot)) return;
+
+      savingRef.current = true;
+      queuedSnapshotRef.current = null;
+      if (mountedRef.current) {
+        setStatus('saving');
+        setError('');
+      }
+      let failed = false;
+      try {
+        const savedValue = await snapshot.onSave();
+        // La réponse ne fait autorité que sur ce qui est parti (`snapshot.value`) : une frappe
+        // faite pendant le vol reste à envoyer, même si `onSave` ne rend rien (E27 b′).
+        const saved = savedValue !== undefined ? savedValue : snapshot.value;
+        lastSentRef.current = {
+          epoch: snapshot.epoch,
+          sent: toStored(snapshot.value),
+          saved: toStored(saved),
+        };
+        const sameEpoch = snapshot.epoch === epochRef.current;
+        if (!mountedRef.current) {
+          // L'écran est déjà parti. On retient ce qui vient d'être écrit pour que le
+          // rattrapage ne reparte que si la saisie a encore changé.
+          if (sameEpoch) baselineRef.current = toStored(saved);
+          return;
+        }
+        // Fiche quittée pendant le vol : la ligne de base est celle de la fiche suivante, on n'y
+        // touche pas (E23, E27 b) ; seul le statut dit que l'envoi a abouti.
+        if (sameEpoch) markSaved(saved);
+        else showSaved();
+      } catch (err) {
+        failed = true;
+        // Pas de relance sur erreur tant que l'écran est là : un 409 ou un 400 referait la
+        // même requête en boucle. Après démontage, le rattrapage unique reste dû.
+        if (mountedRef.current) queuedSnapshotRef.current = null;
+        if (!mountedRef.current) return;
+        setStatus('error');
+        setError(err?.message || 'Enregistrement impossible');
+      } finally {
+        savingRef.current = false;
+        // Après démontage aussi : le PUT déjà parti porte une saisie antérieure. Le suivant
+        // ne part qu'une fois celui-ci terminé, sinon le serveur (validation puis UPDATE)
+        // peut enregistrer l'ancien texte en dernier.
+        const next = queuedSnapshotRef.current;
+        if (next && (!failed || !mountedRef.current)) {
+          queuedSnapshotRef.current = null;
+          queueMicrotask(() => {
+            void executeSaveRef.current(next);
+          });
+        }
+      }
+    },
+    [takeSnapshot, isSnapshotUnchanged, toStored, markSaved, showSaved],
+  );
   executeSaveRef.current = executeSave;
 
+  /**
+   * Envoie tout de suite la saisie en attente. Si un envoi est en vol, l'instantané est mis en
+   * file et part à la fin de cet envoi, sans être attendu ici.
+   */
   const flush = useCallback(async () => {
     if (timerRef.current) {
       clearTimeout(timerRef.current);
@@ -220,9 +298,7 @@ export function useDebouncedAutoSave({
   // 19/11, F5) : quand ses dépendances incluaient `enabled`, son nettoyage partait aussi au
   // passage d'`enabled` à faux — effacer le titre d'une tâche en édition envoyait aussitôt un
   // PUT au titre vide. `enabled` et la comparaison sont relus par ref au vrai démontage.
-  const enabledRef = useRef(enabled);
   const equalsBaselineRef = useRef(equalsBaseline);
-  enabledRef.current = enabled;
   equalsBaselineRef.current = equalsBaseline;
 
   useEffect(() => {
@@ -244,7 +320,7 @@ export function useDebouncedAutoSave({
       // en validation, s'écrivait après). On laisse finir, puis `executeSave` envoie la
       // saisie courante.
       if (savingRef.current) {
-        queuedRef.current = true;
+        queuedSnapshotRef.current = takeSnapshot();
         return;
       }
       // Best-effort après démontage : plus aucun état à mettre à jour, un échec
@@ -253,7 +329,7 @@ export function useDebouncedAutoSave({
         .then(() => onSaveRef.current())
         .catch(() => {});
     };
-  }, []);
+  }, [takeSnapshot]);
 
   const isDirty = baselineRef.current !== null && !equalsBaseline(value);
 

@@ -14,7 +14,11 @@ const request = require('supertest');
 const { app } = require('../server');
 const db = require('../database');
 const { initSchema, execute, queryOne, queryAll, withTransaction } = db;
-const { createTenirGame, importExempleChasse } = require('./helpers/glTenirFixtures');
+const {
+  createTenirGame,
+  importExempleChasse,
+  ouvrirTablette,
+} = require('./helpers/glTenirFixtures');
 const { computeHonneurs, attribuerHonneursTx, titreMajoritaire } = require('../lib/glHonneurs');
 const { cloreTenirPartieTx } = require('../lib/glSeuil');
 const { getGameplaySettings } = require('../lib/glSettings');
@@ -108,11 +112,85 @@ test('aperçu du prof : la première arrivée au camp donne l’Avant-garde, com
   const by = Object.fromEntries(res.body.apercu.honneurs.map((h) => [h.honneur, h.teamId]));
   assert.equal(by.eclaireurs, gA, 'Avant-garde : la première équipe arrivée au camp');
   const direct = await computeHonneurs(db, ctx.game.id, { premiereArriveeTeamId: gA });
-  assert.deepEqual(res.body.apercu.honneurs, direct.honneurs, 'même calcul qu’à l’attribution');
+  const brut = (liste) => liste.map(({ honneur, teamId, valeur }) => ({ honneur, teamId, valeur }));
+  assert.deepEqual(
+    brut(res.body.apercu.honneurs),
+    direct.honneurs,
+    'même calcul qu’à l’attribution',
+  );
+  assert.deepEqual(brut(res.body.apercu.sceaux), direct.sceaux);
   // Un élève ne reçoit jamais d'aperçu (pas de classement).
   const eleve = await request(app).get(api('/tenir/honneurs')).set(auth(ctx.players[0].token));
   assert.equal(eleve.status, 200, JSON.stringify(eleve.body));
   assert.equal(eleve.body.apercu, undefined);
+});
+
+/**
+ * Audit du 01/12/2026, lot M (aperçu des honneurs) — choix du prof : chaque entrée de l'aperçu
+ * porte le nom de l'honneur, l'équipe en tête **et sa valeur** (« Avant-garde : Gnomes A
+ * (arrivée au tour 3) »). Jamais servi à la projection ni à une tablette.
+ */
+test('aperçu du prof : nom de l’honneur, équipe et valeur ; ni projection ni tablette', async () => {
+  const [gA, gB, lA, lB] = ctx.teams.map((t) => Number(t.id));
+  // L'Avant-garde dit le tour de l'arrivée : un tour 3 ouvert, puis la première arrivée au camp.
+  await execute(
+    `INSERT INTO gl_game_events (game_id, team_id, actor_type, event_type, payload_json, created_at) VALUES
+      (?, NULL, 'system', 'tour_ouvert', ?, NOW()),
+      (?, ?, 'system', 'arrivee_camp', ?, NOW())`,
+    [
+      ctx.game.id,
+      JSON.stringify({ roundNumber: 3 }),
+      ctx.game.id,
+      gA,
+      JSON.stringify({ premiere: true, markerId: 1 }),
+    ],
+  );
+  const res = await request(app).get(api('/tenir/honneurs')).set(auth(ctx.adminToken));
+  assert.equal(res.status, 200, JSON.stringify(res.body));
+  const by = Object.fromEntries(res.body.apercu.honneurs.map((h) => [h.honneur, h]));
+  assert.deepEqual(
+    [by.eclaireurs.honneurLibelle, by.eclaireurs.teamName, by.eclaireurs.valeurLibelle],
+    ['Avant-garde', 'Gnomes A', 'arrivée au tour 3'],
+  );
+  assert.equal(by.eclaireurs.tour, 3);
+  assert.deepEqual(
+    [by.gardiens.honneurLibelle, by.gardiens.teamId, by.gardiens.valeurLibelle],
+    ['Gardiens du carnet', gB, '1 page tenue'],
+  );
+  assert.deepEqual(
+    [by.passeurs.honneurLibelle, by.passeurs.teamId, by.passeurs.valeurLibelle],
+    ['Compagnons', lB, '1 aide'],
+  );
+  assert.deepEqual(
+    [by.esprit.honneurLibelle, by.esprit.teamName, by.esprit.valeurLibelle],
+    ["Esprit d'équipe", 'Licornes A', '6 cartes gardées'],
+  );
+  const sceaux = Object.fromEntries(res.body.apercu.sceaux.map((h) => [h.honneur, h]));
+  assert.deepEqual(
+    [
+      sceaux.eclaireuses.honneurLibelle,
+      sceaux.eclaireuses.teamId,
+      sceaux.eclaireuses.valeurLibelle,
+    ],
+    ['Révélatrices', lA, '1 page trouvée ou zone révélée'],
+  );
+  assert.deepEqual(
+    [sceaux.mains.honneurLibelle, sceaux.mains.teamName, sceaux.mains.valeurLibelle],
+    ['Mains', 'Gnomes B', '1 page réparée'],
+  );
+
+  const projection = await request(app).post(api('/projection-token')).set(auth(ctx.adminToken));
+  assert.equal(projection.status, 201, JSON.stringify(projection.body));
+  const vueProjection = await request(app)
+    .get(api('/tenir/honneurs'))
+    .set(auth(projection.body.token));
+  assert.equal(vueProjection.status, 200, JSON.stringify(vueProjection.body));
+  assert.equal(vueProjection.body.apercu, undefined, 'la projection ne reçoit pas l’aperçu');
+
+  const tablette = await ouvrirTablette({ gameId: ctx.game.id, teamId: gA });
+  const vueTablette = await request(app).get(api('/tenir/honneurs')).set(auth(tablette.token));
+  assert.equal(vueTablette.status, 200, JSON.stringify(vueTablette.body));
+  assert.equal(vueTablette.body.apercu, undefined, 'une tablette ne reçoit pas l’aperçu');
 });
 
 test('attribuerHonneursTx : titres par biome, propagés aux membres, idempotent ; clôture de partie', async () => {
