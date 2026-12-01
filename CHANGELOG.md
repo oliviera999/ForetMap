@@ -9,6 +9,21 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Documentation — G&L : audit des bugs, troisième passe (1er décembre 2026)
+
+- **`docs/AUDIT_BUGS_GL_2026-12-01.md`** : relecture du code de #804 (16 lots de l'audit du 30/11),
+  des zones non relues et des restes signalés par #804 ; six relectures par domaine, puis rejeu des
+  constats importants par des tests jetables. 33 constats, dont 4 importants : en « Tenir »,
+  l'étude d'une espèce débite les gemmes de toute l'équipe et diffuse les soldes (M18) ; un sort
+  écarté à la synchronisation perd ses chapitres (C20) ; un retour de question de zone déjà rédigé
+  n'est jamais remplacé par le fichier (C21) ; fermer une fiche d'éditeur pendant un
+  enregistrement la vide (E23). Causes des tests instables (`MusicPlayer`, `gl-histoire`,
+  `gl-tenir-simulation-7nov`, `gl-ensemble-unifie-zones`). Douze lots proposés, sept décisions à
+  trancher. Aucun code applicatif modifié.
+- **`docs/AUDIT_BUGS_GL_2026-11-30.md`** : chaque constat corrigé par #804 porte « traité (#804) »,
+  ou « traité en partie (#804) » avec le renvoi au constat du 01/12 ; index `docs/audits/README.md`
+  mis à jour.
+
 ### Corrigé — G&L : import de joueurs et connexion staff (audit du 30/11, lot 16)
 
 - **A12** — l'import de joueurs (`lib/gl/importPlayers.js`) ne retient plus « la dernière classe
