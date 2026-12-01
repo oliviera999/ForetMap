@@ -1,4 +1,4 @@
-import { describe, test, expect } from 'vitest';
+import { describe, test, expect, vi, afterEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { useGLKingdomZoneEditor } from '../../src/gl/hooks/useGLKingdomZoneEditor.js';
 
@@ -86,5 +86,44 @@ describe('useGLKingdomZoneEditor — l’autovalidation ne doit pas écraser le 
       result.current.selectZone(5);
     });
     expect(result.current.draftMusicUrls).toEqual([AUDIO_B]);
+  });
+});
+
+describe('useGLKingdomZoneEditor — changer de zone pendant l’attente de l’autosave (E17)', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  test('les frappes de la zone quittée partent, la zone suivante n’est pas réenregistrée', async () => {
+    vi.useFakeTimers();
+    const zoneA = makeZone({ id: 1, label: 'A' });
+    const zoneB = makeZone({ id: 2, label: 'B' });
+    const onUpdateZone = vi.fn(async () => {});
+    const { result } = renderHook(() =>
+      useGLKingdomZoneEditor({ zones: [zoneA, zoneB], onUpdateZone }),
+    );
+
+    act(() => {
+      result.current.selectZone(1);
+    });
+    act(() => {
+      result.current.setDraftLabel('A modifiée');
+    });
+    // Moins de 800 ms plus tard, on clique sur une autre zone.
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+    await act(async () => {
+      result.current.selectZone(2);
+    });
+    expect(result.current.draftLabel).toBe('B');
+
+    await act(async () => {
+      vi.advanceTimersByTime(2000);
+    });
+
+    expect(onUpdateZone).toHaveBeenCalledTimes(1);
+    expect(onUpdateZone).toHaveBeenCalledWith(1, expect.objectContaining({ label: 'A modifiée' }));
+    expect(onUpdateZone).not.toHaveBeenCalledWith(2, expect.anything());
   });
 });

@@ -16,7 +16,9 @@ function speciesLabel(row) {
 }
 
 export function GLFoodWebPanel({ biomes = [], canManage = false, onOpenSpecies }) {
-  const [biomeSlug, setBiomeSlug] = useState(biomes[0]?.slug || '');
+  // E18 — `null` = pas encore choisi, `''` = « Tous les biomes ». On n'initialise qu'une fois :
+  // avant, l'effet remettait le premier biome dès que la valeur redevenait vide.
+  const [biomeSlug, setBiomeSlug] = useState(biomes[0]?.slug || null);
   const [items, setItems] = useState([]);
   const [species, setSpecies] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -30,7 +32,7 @@ export function GLFoodWebPanel({ biomes = [], canManage = false, onOpenSpecies }
   });
 
   useEffect(() => {
-    if (!biomeSlug && biomes[0]?.slug) setBiomeSlug(biomes[0].slug);
+    if (biomeSlug === null && biomes[0]?.slug) setBiomeSlug(biomes[0].slug);
   }, [biomeSlug, biomes]);
 
   const loadWeb = useCallback(async () => {
@@ -121,7 +123,7 @@ export function GLFoodWebPanel({ biomes = [], canManage = false, onOpenSpecies }
     <div className="gl-food-web-panel">
       <div className="gl-inline-actions">
         <GLField label="Biome">
-          <GLSelect value={biomeSlug} onChange={(e) => setBiomeSlug(e.target.value)}>
+          <GLSelect value={biomeSlug ?? ''} onChange={(e) => setBiomeSlug(e.target.value)}>
             <option value="">Tous les biomes</option>
             {biomes.map((biome) => (
               <option key={biome.slug} value={biome.slug}>

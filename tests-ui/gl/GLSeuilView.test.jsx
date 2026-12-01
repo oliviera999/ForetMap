@@ -3,10 +3,13 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 const apiGL = vi.fn();
+// E19 — la clé « niveau déjà vu » est propre au compte : la session simulée porte un userId.
+let glSession = { auth: { userId: 42 } };
 vi.mock('../../src/gl/services/apiGL.js', () => ({
   apiGL: (...args) => apiGL(...args),
-  getGlSession: () => null,
+  getGlSession: () => glSession,
 }));
+const SEEN_KEY = 'gl_voyageur_seen_level:42';
 // « Mes badges » (moteur commun) a son propre test (GLRewardsPanel.test.jsx) : isolé ici pour
 // que la file de réponses `mockResolvedValueOnce` reste celle du Seuil.
 vi.mock('../../src/gl/components/GLRewardsPanel.jsx', () => ({
@@ -119,6 +122,7 @@ beforeEach(() => {
   apiGL.mockReset();
   useCopisteMarges.mockClear();
   localStorage.clear();
+  glSession = { auth: { userId: 42 } };
 });
 
 /** `apres` vient-il après `avant` dans le document ? */
@@ -367,7 +371,7 @@ describe('GLSeuilView — deux états, un seul écran (lot ecrans-8)', () => {
   });
 
   test('le niveau atteint s’annonce à la veillée, pas pendant le tour', async () => {
-    localStorage.setItem('gl_voyageur_seen_level', '1');
+    localStorage.setItem(SEEN_KEY, '1');
     apiGL.mockResolvedValueOnce(vueLive());
     const { unmount } = render(
       <GLSeuilView
@@ -379,7 +383,7 @@ describe('GLSeuilView — deux états, un seul écran (lot ecrans-8)', () => {
     await screen.findByTestId('gl-seuil-sac');
     expect(screen.queryByText('Niveau 2 atteint !')).not.toBeInTheDocument();
     // Rien n'est perdu : la veillée l'annoncera.
-    expect(localStorage.getItem('gl_voyageur_seen_level')).toBe('1');
+    expect(localStorage.getItem(SEEN_KEY)).toBe('1');
     unmount();
 
     apiGL.mockResolvedValueOnce(vueLive());
@@ -460,11 +464,34 @@ describe('GLSeuilView', () => {
   });
 
   test('niveau monté depuis la dernière visite : célébration', async () => {
-    localStorage.setItem('gl_voyageur_seen_level', '1');
+    localStorage.setItem(SEEN_KEY, '1');
     apiGL.mockResolvedValueOnce(makeView());
     render(<GLSeuilView modules={allModules} onNavigateTab={() => {}} />);
     expect(await screen.findByText('Niveau 2 atteint !')).toBeInTheDocument();
-    await waitFor(() => expect(localStorage.getItem('gl_voyageur_seen_level')).toBe('2'));
+    await waitFor(() => expect(localStorage.getItem(SEEN_KEY)).toBe('2'));
+  });
+
+  test('E19 — deux comptes sur le même poste : chacun garde son niveau déjà vu', async () => {
+    // L'élève 2 passe au niveau 1.
+    glSession = { auth: { userId: 2 } };
+    apiGL.mockResolvedValueOnce(makeView({ level: 1 }));
+    const premier = render(<GLSeuilView modules={allModules} onNavigateTab={() => {}} />);
+    await waitFor(() => expect(localStorage.getItem('gl_voyageur_seen_level:2')).toBe('1'));
+    premier.unmount();
+
+    // L'élève 1, déjà au niveau 2, se connecte sur la même tablette.
+    glSession = { auth: { userId: 1 } };
+    apiGL.mockResolvedValueOnce(makeView({ level: 2 }));
+    const second = render(<GLSeuilView modules={allModules} onNavigateTab={() => {}} />);
+    await waitFor(() => expect(localStorage.getItem('gl_voyageur_seen_level:1')).toBe('2'));
+    second.unmount();
+
+    // L'élève 2 revient au niveau 2 : sa montée lui est bien annoncée.
+    glSession = { auth: { userId: 2 } };
+    apiGL.mockResolvedValueOnce(makeView({ level: 2 }));
+    render(<GLSeuilView modules={allModules} onNavigateTab={() => {}} />);
+    expect(await screen.findByText('Niveau 2 atteint !')).toBeInTheDocument();
+    expect(localStorage.getItem('gl_voyageur_seen_level:2')).toBe('2');
   });
 
   test('compte staff (403) : message d’explication, pas d’erreur brute', async () => {
