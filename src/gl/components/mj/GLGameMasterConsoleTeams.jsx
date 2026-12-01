@@ -13,8 +13,7 @@ import { GLTeamMixingRate } from './GLTeamMixingRate.jsx';
 
 const COMPOSE_LOCKED_HINT =
   'La composition automatique n’est possible que sur une partie en préparation.';
-const TYPE_LOCKED_HINT =
-  'Partie « Tenir à deux » démarrée : le peuple d’une équipe se fixe au démarrage.';
+const TYPE_LOCKED_HINT = 'Partie démarrée : le peuple d’une équipe se fixe au démarrage.';
 
 export default function GLGameMasterConsoleTeams({
   game,
@@ -48,9 +47,9 @@ export default function GLGameMasterConsoleTeams({
   const [mirrorMessage, setMirrorMessage] = useState('');
   const [mirrorError, setMirrorError] = useState('');
   const isDraft = String(game?.status || '') === 'draft';
-  // P13 : en « Tenir à deux », le peuple d'une équipe existante ne change plus hors brouillon
+  // P13 : le peuple d'une équipe existante ne change plus hors brouillon, pour toutes les parties
   // (le serveur répond 409 PEUPLE_VERROUILLE). Une nouvelle équipe garde le choix.
-  const typeLocked = Boolean(game?.tenir_profil) && !isDraft && editingTeamId != null;
+  const typeLocked = !isDraft && editingTeamId != null;
 
   async function runMirror(dryRun) {
     if (!game?.id || mirrorBusy) return;

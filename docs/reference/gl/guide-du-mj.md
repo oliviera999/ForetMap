@@ -47,7 +47,11 @@ réservés à l'admin ; ceux d'une partie se règlent depuis la console.
    chaque peuple ; la composition rebrasse la classe et fait changer de peuple chacun quand il le faut (entre les
    chapitres 1 et 2, puis 3 et 4). Relire, déplacer, appliquer. Recomposer déconnecte les tablettes. **Le peuple
    d'une équipe se fixe au démarrage** : une fois la partie lancée, le menu « Type » de l'équipe est grisé (son nom,
-   sa mascotte et sa couleur restent modifiables) ; les défis ouverts et les pages de la chasse en dépendent.
+   sa mascotte et sa couleur restent modifiables) ; les défis ouverts et les pages de la chasse en dépendent. Le
+   jeu classique suit la même règle. **Le chapitre aussi** : hors brouillon, le menu « Chapitre » d'une partie
+   « Tenir à deux » est grisé ; pour changer de plateau, créez une nouvelle partie. En jeu classique, le chapitre
+   reste modifiable en pause, et les équipes repartent alors de la case départ du nouveau plateau (en déplacement
+   libre, elles n'ont plus de position jusqu'à ce que vous les posiez).
 4. **La veille** : regarder les demandes (rien ne doit traîner) et les défis de case à juger.
 
 ## Pendant la séance
@@ -183,7 +187,7 @@ poste, touchez ses gestes un à un : « Lancer les dés », « Répondre à la q
   retard. Elle continue de fouiller, lire et jeter des sorts.
 - **« Clore le chapitre »** (bas de « Jouer le tour ») quand les quatre équipes sont au camp, ou à la date que vous
   avez fixée : honneurs, sceaux, titres et badges s'attribuent seuls ; un défi de case resté sans décision s'annule.
-  La clôture **ferme le lien de projection** : créez-en un nouveau pour montrer « Ce qui change » (le peuple de
+  La clôture **ferme le lien de projection**, et l'écran projeté cesse aussitôt de suivre la partie : créez-en un nouveau pour montrer « Ce qui change » (le peuple de
   chacun, ses nouveaux sorts, ce que le plateau suivant apporte).
 - **Les marges du copiste** : dans la liste des parties, « Marges du copiste » ouvre en grand texte les notes au crayon
   qui ont reparu (une par page de Sélène tenue par la caravane). Lisez-les, puis touchez « Ouvrir l'enveloppe » (avec
