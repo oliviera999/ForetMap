@@ -19,7 +19,8 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   refusée avant tout débit, 409 `SPELL_CIBLE_AU_CAMP` (« Cette équipe est déjà au camp :
   choisissez-en une autre. Rien n'est dépensé. ») à l'ouverture du pot, au lancement et sous
   verrou dans l'effet ; `GET …/tenir/sorts` sert la liste `cibles` de la Bourrasque (équipes hors
-  camp) et ne la propose pas sans cible.
+  camp) et ne la propose pas sans cible. Reste à brancher : l'assistant de lancement
+  (`GLSpellCastEffectParams.jsx`, hors du lot) ne lit pas encore `cibles`.
 - **S28** : le Relais demandé depuis le camp est refusé au bon motif, 409 `SPELL_DEPUIS_CAMP`
   (« Votre équipe est déjà au camp : le Relais ne se lance pas d'ici. Rien n'est dépensé. »),
   à l'ouverture du pot, au lancement et sous verrou (fenêtre étroite, § 13.4 point 15).
@@ -27,7 +28,7 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   « J'accepte » est refusé (409, « Un échange avec cette personne est déjà en cours et une offre
   y est acceptée : termine-le ou annule-le dans l'onglet Échanges, puis réponds à nouveau. ») ;
   l'échange garde son annonce et ses offres, la nouvelle annonce reste ouverte. Texte de
-  `TRADE_FROZEN` : « Les offres sont figées tant qu'une case « J'accepte » est cochée. »
+  `TRADE_FROZEN` : « Les offres sont figées tant qu'une case « J'accepte » est cochée : décoche la tienne, ou demande à l'autre de décocher la sienne. »
 - **S26** (inchangé par décision) : `tests/gl-tenir-limite-seance-veillee.test.js` fige le
   compte d'un sort de veillée dans la séance de la veillée ; l'exception du Mentorat est écrite.
   **S24** (doc seule) : le donneur déduit le plafond du receveur par sa propre bourse, accepté.

@@ -533,13 +533,13 @@ quand il aboutit, l'annonce passe `conclue`, que le répondant soit le premier o
 Un répondant qui a déjà un échange en cours avec l'auteur le reprend : l'échange prend alors
 l'annonce à laquelle il répond, et l'annonce qu'il portait avant en est détachée et reste ouverte
 (audit du 01/12/2026, S19). Sauf si cet échange est **figé** (une case « J'accepte » cochée) :
-`POST /annonces/:id/repondre` répond alors **409** « Un échange avec cette personne est déjà en
-cours et une offre y est acceptée : termine-le ou annule-le dans l'onglet Échanges, puis réponds
-à nouveau. » (code interne `ANNONCE_ECHANGE_FIGE`, le corps ne porte que `error`) ; l'échange
+`POST /annonces/:id/repondre` répond alors **409** « Tu as déjà un échange en cours avec cette
+personne, et une case « J'accepte » y est cochée. Termine-le ou annule-le dans l'onglet Échanges,
+puis réponds de nouveau. » (code interne `ANNONCE_ECHANGE_FIGE`, le corps ne porte que `error`) ; l'échange
 garde son annonce et ses offres, la nouvelle annonce reste ouverte sans échange. Annuler
 l'échange n'est pas bloqué par le gel (audit du 02/12/2026, S25). Le refus `TRADE_FROZEN` d'une
 offre modifiée dit désormais « Les offres sont figées tant qu'une case « J'accepte » est
-cochée. »
+cochée : décoche la tienne, ou demande à l'autre de décocher la sienne. »
 
 **Grimoire du voyageur** : `POST /api/gl/voyageur/spells/flair/cast { x, y }` (verdict seul,
 empreinte partagée ; en veillée seulement : un tour ouvert — phase autre que `clos` — ou une partie
@@ -741,7 +741,9 @@ tableau, rien ne change.
   déjà au camp : choisissez-en une autre. Rien n'est dépensé. ») ; l'effet rejoue le contrôle
   sous verrou et la transaction annule le débit. `GET …/tenir/sorts` sert, pour une Bourrasque,
   `cibles` (identifiants des équipes visables : ni la lanceuse, ni une équipe au camp) et ne la
-  propose pas quand cette liste est vide.
+  propose pas quand cette liste est vide. L'assistant de lancement
+  (`GLSpellCastEffectParams.jsx`) ne lit pas encore `cibles` : tant que ce branchement n'est pas
+  fait, il propose toutes les autres équipes, et le choix d'une équipe au camp reçoit le 409.
   - **Sort éteint par un réglage** (Relance, `gameplay.tenir_relance`) : `POST …/drafts` et
     `POST …/launch` répondent **409 `SPELL_ETEINT`** (« Ce sort n'est pas en jeu : rien
     n'a été dépensé. »), escalier ou non ; `SPELL_ESCALIER` reste réservé à un

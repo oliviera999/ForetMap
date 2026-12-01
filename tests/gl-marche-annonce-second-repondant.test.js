@@ -106,7 +106,7 @@ test('S19 : le second répondant reprend un échange existant → l’annonce sa
 // autre annonce — avant, la réponse passait (201) aux termes de la première annonce, et la
 // conclusion fermait la mauvaise. Refus : l'élève reste sur la place et lit la raison.
 const MESSAGE_FIGE =
-  'Un échange avec cette personne est déjà en cours et une offre y est acceptée : termine-le ou annule-le dans l’onglet Échanges, puis réponds à nouveau.';
+  'Tu as déjà un échange en cours avec cette personne, et une case « J’accepte » y est cochée. Termine-le ou annule-le dans l’onglet Échanges, puis réponds de nouveau.';
 
 /** A publie A1 (offre 1 gemme), B y répond, A coche « J'accepte » ; A publie A2 (offre 2). */
 async function echangeFige(auteur, b) {

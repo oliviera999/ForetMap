@@ -57,10 +57,11 @@ Sur une tablette, personne n'a rien à calculer ; au tableau, le pot n'affiche q
   à la conclusion ou à la clôture de la partie. Si l'élève qui répond avait déjà un échange en cours avec l'auteur
   (ouvert depuis une autre annonce), cet échange reprend les termes de la nouvelle annonce : c'est elle qui se ferme
   à la conclusion, l'autre reste ouverte. Sauf si l'un des deux a déjà coché « J'accepte » dans cet échange (les
-  offres sont alors figées) : la réponse est refusée et l'élève lit « Un échange avec cette personne est déjà en cours
-  et une offre y est acceptée : termine-le ou annule-le dans l'onglet Échanges, puis réponds à nouveau. ». Rien ne
+  offres sont alors figées) : la réponse est refusée et l'élève lit « Tu as déjà un échange en cours avec cette
+  personne, et une case « J'accepte » y est cochée. Termine-le ou annule-le dans l'onglet Échanges, puis réponds de
+  nouveau. ». Rien ne
   bouge ; il peut toujours annuler l'échange figé, puis répondre. Changer une offre figée dit « Les offres sont
-  figées tant qu'une case « J'accepte » est cochée. »
+  figées tant qu'une case « J'accepte » est cochée : décoche la tienne, ou demande à l'autre de décocher la sienne. »
 - **Le don** : des gemmes ou une copie de page, sans accord du receveur, aussitôt, dans la limite de son plafond (le
   surplus reste au donneur). Si une partie seulement passe, le donneur lit « Une partie de ton don n'a pas pu
   passer : elle te reste. » ; si rien ne peut passer, « Ce don ne peut pas passer pour l'instant. ». Ces messages ne
@@ -114,8 +115,9 @@ Les sorts se rangent à l'écran en **cinq moments** : « Avant de lancer », «
   le lancement est refusé et rien n'est dépensé : « Aucune équipe derrière vous : rien n'est dépensé. ». Si c'est
   l'équipe qui le lance qui est arrivée au camp entre-temps (une liste de sorts restée ouverte, ou l'assistant du
   prof), le refus dit : « Votre équipe est déjà au camp : le Relais ne se lance pas d'ici. Rien n'est dépensé. »
-- **Bourrasque** : une équipe déjà au camp n'apparaît pas dans le choix de la cible ; si toutes les autres équipes y
-  sont, le sort n'est pas proposé. Si la cible arrive au camp entre la préparation du pot et le lancement, le
+- **Bourrasque** : elle ne vise jamais une équipe déjà au camp ; si toutes les autres équipes y sont, le sort n'est
+  pas proposé. (Pour l'instant, l'écran de lancement liste encore toutes les autres équipes : choisir une équipe au
+  camp est refusé, sans rien dépenser, et il suffit d'en choisir une autre.) Si la cible arrive au camp entre la préparation du pot et le lancement, le
   lancement est refusé et rien n'est dépensé : « Cette équipe est déjà au camp : choisissez-en une autre. Rien n'est
   dépensé. » (décision du 1er décembre 2026).
 - **Arrivée au camp par un sort** : une Bourrasque ou une Progression qui pose une équipe au camp vaut une arrivée,
