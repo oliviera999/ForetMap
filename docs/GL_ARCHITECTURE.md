@@ -208,8 +208,10 @@ l'appelant (`assertMediaItemInScope`).
 - `GET /api/gl/admin/media-library/usage` — références en base (chapitres, zones, espèces, QCM,
   pages, journaux, intro) ; alimente les badges « Utilisée / Inutilisée ».
 - `GET /api/gl/admin/media-library/audit` — conventions attendues : plateaux, biomes, feuillets,
-  images d'intro, audio de plateaux, scènes de récit et clés `recit_*` suspectes. Équivalent en
-  ligne de commande : `npm run gl:audit:media-keys`.
+  images d'intro, audio de plateaux, scènes de récit et clés `recit_*` suspectes ; en facultatif
+  (`optionalMissing`), les images de la table de jeu et de « Mon sac » (`TABLE_DE_JEU_IMAGE_KEYS`,
+  cf. `docs/GL_TABLE_DE_JEU.md`) et le fond `plateau-4_fond`. Équivalent en ligne de commande :
+  `npm run gl:audit:media-keys`.
 - `GET /api/gl/admin/media-library/chapter-scenes?chapter=0..5` — scènes de récit d'un chapitre,
   d'après les clés stables `recit_…`.
 - `PATCH /api/gl/admin/media-library/scene-meta` — légende, ordre et drapeau de couverture dans

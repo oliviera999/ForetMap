@@ -38,6 +38,17 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   Sur la présentation de page, l'ancien `400` devient un succès sans débit.
 - Audit du 01/12/2026, constats M18 et M20 (lot A).
 
+### Ajouté — G&L : l'audit de la médiathèque voit la table de jeu et « Mon sac » (1er décembre 2026)
+
+- **`lib/glMediaKeysAudit.js`** : l'audit (`npm run gl:audit:media-keys`, Contenus → Médiathèque →
+  « Lancer l'audit ») contrôle aussi les 33 images de la table de jeu, des plumes, d'Olu en
+  portrait et de « Mon sac » (`TABLE_DE_JEU_IMAGE_KEYS`), et le fond canonique `plateau-4_fond`.
+  Toutes facultatives (chaque clé a un repli) : elles sont listées comme « images facultatives
+  absentes », sans changer le code de sortie du script. Les clés jamais appelées
+  (`icone_oiseau`, `icone_seuil`, `icone_gemme`, `icone_plume`, `plaque_laiton`) restent hors liste.
+- **Panneau d'audit** : nouvelle liste « image(s) facultative(s) absente(s) », sous le nom de
+  fichier à téléverser (`GL_…`). Au 01/12, la prod n'en a aucune des 34.
+- Tests : `tests/gl-media-keys-table-de-jeu.test.js`, `tests-ui/gl/GLContentLibraryAuditPanel.test.jsx`.
 ### Documentation — G&L : revue avant correction de l'audit du 1er décembre 2026
 
 - **`docs/AUDIT_BUGS_GL_2026-12-01.md`, § 13** : revue sur `main` (v1.270.5) des 33 constats de
