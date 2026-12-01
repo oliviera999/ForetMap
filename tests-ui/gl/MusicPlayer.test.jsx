@@ -81,6 +81,8 @@ describe('MusicPlayer (projection)', () => {
     horloge = 0;
     images = [];
     plateauAudioMock.mockClear();
+    // Implémentation remise à chaque test : un test qui la change ne déborde pas sur le suivant.
+    plateauAudioMock.mockImplementation(() => pistes.plateau);
     introAudioMock.mockClear();
     vi.stubGlobal('Audio', FauxAudio);
     vi.stubGlobal('requestAnimationFrame', (cb) => {
@@ -166,11 +168,18 @@ describe('MusicPlayer (projection)', () => {
     await waitFor(() => expect(lecteurActif()).toBeTruthy());
     const premier = lecteurActif();
     act(() => finirLesFondus());
-    plateauAudioMock.mockReturnValueOnce({
+    // La piste dépend du biome, pas du rang de l'appel : `plateauAudio` est rappelé quand l'index
+    // de la médiathèque finit de charger (`assetsPrets`), parfois après le changement de biome. Un
+    // `mockReturnValueOnce` était alors consommé par ce premier appel et le second rendait la
+    // jungle, qui remplaçait la toundra (échec intermittent, audit 01/12 T1).
+    const toundra = {
       url: '/uploads/media-library/audio/2026/11/toundra nuit.mp3',
       loop: true,
       gain: 0.7,
-    });
+    };
+    plateauAudioMock.mockImplementation((_plateau, biome) =>
+      biome === 'toundra_hiver' ? toundra : pistes.plateau,
+    );
     rerender(<MusicPlayer plateauNumber={4} biomeSlug="toundra_hiver" />);
     act(() => finirLesFondus());
     const second = lecteurs.find((l) => l.src.endsWith('toundra nuit.mp3'));
