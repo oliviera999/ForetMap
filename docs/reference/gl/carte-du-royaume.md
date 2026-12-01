@@ -109,9 +109,14 @@ projection seule** (« Activer le son » au premier lancement) et pâlit un inst
   tracé ou effacé dans l'éditeur l'emporte sur le catalogue** : les synchronisations suivantes le gardent tel quel
   (le rapport de synchronisation le signale : « polygone dessiné à l'écran conservé »). Un contour effacé reste
   effacé : la zone n'entre plus en jeu tant qu'il n'est pas retracé. Une zone ainsi modifiée porte la mention
-  « modifiée à l'écran » et un bouton **« Revenir au contour du fichier »** : il reprend le contour du catalogue pour
-  cette seule zone, et les synchronisations suivantes la suivent de nouveau. Si le catalogue n'a pas de contour pour
-  cette zone, le retour est refusé et rien ne change. Chaque tracé, chaque effacement et chaque retour au fichier est
+  « modifiée à l'écran » et un bouton **« Revenir au contour du fichier »** : il reprend seulement le contour du
+  catalogue (tracé, centre, case la plus proche) ; l'indice, la question, l'ordre et l'activation de la zone ne
+  bougent pas. Les synchronisations suivantes suivent de nouveau le catalogue pour ce contour. Si le catalogue n'a
+  pas de contour pour cette zone, si son contour y est invalide, si la zone n'y figure pas ou s'y trouve sur un autre
+  plateau, le retour est refusé avec un message qui dit pourquoi, et rien ne change. **« Effacer » et « Revenir au
+  contour du fichier » demandent une confirmation** (« Le contour tracé à la main sera remplacé par celui du
+  catalogue. ») ; un refus ne change rien, et la réussite s'affiche sous le titre (« Contour de … effacé. »,
+  « Contour du fichier rétabli pour … »). Chaque tracé, chaque effacement et chaque retour au fichier est
   noté au journal d'audit.
 - **L'import en masse** : chapitres, cases et zones s'importent depuis un tableur.
 
@@ -120,6 +125,10 @@ projection seule** (« Activer le son » au premier lancement) et pâlit un inst
 - **Les zones du plateau 1** sont encore des gabarits, pas posées sur les dessins : la fouille y tient de la loterie
   tant qu'elles ne sont pas retracées (puis reportées dans le catalogue).
 - **Supprimer un chapitre efface ses zones.** La suppression est refusée tant qu'une partie s'appuie sur le chapitre.
+- **Supprimer une case où se trouve une équipe d'une partie en cours** (ou en préparation) demande une seconde
+  confirmation, qui nomme l'équipe et la partie : l'équipe repartira du départ. La suppression est notée au journal.
+  L'import en masse qui synchronise les cases l'annonce dès la simulation (« dont N équipes renvoyées au départ ») et
+  note au journal les cases supprimées.
 - **Le zoom maximal** du plateau n'est pas réglable.
 - **Images de la table de jeu** (pierres gravées, plumes peintes, socles) : tant que la médiathèque ne les a pas, le
   plateau montre des dessins de repli.

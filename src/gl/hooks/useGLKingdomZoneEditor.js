@@ -295,6 +295,9 @@ export function useGLKingdomZoneEditor({
     resetKey: selectedZoneId,
     enabled: Boolean(selectedZoneId) && mode === 'edit' && !isEditingShape,
     onSave: saveZoneMeta,
+    // `saveZoneMeta` est une fermeture pure (zone et brouillon de son rendu) : la saisie en file
+    // d'une zone quittée part pour elle (audit G&L du 02/12, E31).
+    keepQueuedOnReset: true,
   });
   flushZoneSaveRef.current = flushZoneSave;
 

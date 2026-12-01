@@ -6,6 +6,7 @@ import {
   setGlSocketIoAllowWebsocket,
 } from '../realtime/glSocketClient.js';
 import { jitteredRefreshDelay } from '../../utils/realtimeRefreshDelay.js';
+import { GL_TEMPS_REEL_REFUSE } from '../constants/tempsReel.js';
 import { registerSkipMarkerArrival } from '../utils/glMarkerArrivalSkip.js';
 import { GL_MODULE_DEFAULTS, normalizeGlModules, isModuleEnabled } from '../constants/modules.js';
 import { toGameViewModel } from '../utils/glAppShellHelpers.js';
@@ -224,18 +225,21 @@ export function useGlGameRuntime({
   // « Dernière réponse gagne » (audit 30/11/2026, lot 4) : deux relectures croisées peuvent
   // revenir dans le désordre (temps réel, geste, changement de partie active). Chaque appel prend
   // un numéro ; seule la réponse du plus récent s'applique, erreur comprise.
+  // Rend `'ok'` ou `'erreur'` quand la réponse s'applique, `null` sinon (relecture dépassée).
   const reloadSeqRef = useRef(0);
   const reloadGame = useCallback(async () => {
     const seq = ++reloadSeqRef.current;
-    if (isGuest || !activeGameId) return;
+    if (isGuest || !activeGameId) return null;
     try {
       const data = await apiGL(`/api/gl/games/${activeGameId}`);
-      if (seq !== reloadSeqRef.current) return;
+      if (seq !== reloadSeqRef.current) return null;
       setGameState(toGameViewModel(data));
       setError('');
+      return 'ok';
     } catch (err) {
-      if (seq !== reloadSeqRef.current) return;
+      if (seq !== reloadSeqRef.current) return null;
       setError(err.message || 'Chargement partie impossible');
+      return 'erreur';
     }
   }, [activeGameId, isGuest, setError]);
 
@@ -255,7 +259,23 @@ export function useGlGameRuntime({
     if (isGuest || !token || !activeGameId) return undefined;
     const { socket, release } = acquireGlSocket(token);
     if (!socket) return undefined;
-    const unsubGame = subscribeGlGame(token, activeGameId);
+    let vivant = true;
+    // A26 (audit du 02/12) : sorti de la salle par le serveur, l'écran le dit et se relit ; si la
+    // relecture passe, l'abonnement est réessayé tout de suite. Rendu à la salle, il se relit
+    // (les évènements manqués ne sont pas rejoués), ce qui efface le message.
+    const unsubGame = subscribeGlGame(token, activeGameId, {
+      onRefused: (detail) => {
+        setError(GL_TEMPS_REEL_REFUSE);
+        reloadGame().then((etat) => {
+          if (!vivant || !etat) return;
+          if (etat === 'ok') detail?.reessayer?.();
+          setError(GL_TEMPS_REEL_REFUSE);
+        });
+      },
+      onRetour: () => {
+        reloadGame();
+      },
+    });
     let reloadTimer = null;
     const onEvent = (evt) => {
       if (Number(evt?.gameId) !== Number(activeGameId)) return;
@@ -301,6 +321,7 @@ export function useGlGameRuntime({
     };
     socket.on('gl:game:equipe', onEquipe);
     return () => {
+      vivant = false;
       if (reloadTimer) clearTimeout(reloadTimer);
       socket.off('gl:game:event', onEvent);
       socket.off('gl:game:equipe', onEquipe);
@@ -318,6 +339,7 @@ export function useGlGameRuntime({
     setTurnToast,
     setRoundToast,
     setSpellRejectedToast,
+    setError,
   ]);
 
   function resolveTargetTeamId() {

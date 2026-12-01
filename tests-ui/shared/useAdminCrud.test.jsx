@@ -507,6 +507,36 @@ describe('useAdminCrud (hook partagé ForetMap/GL)', () => {
       expect(result.current.form).toEqual(EMPTY_FORM);
     });
 
+    it('E32 — PUT de T1 en vol, frappe, ouverture de T2, frappe : la frappe de T1 part aussi', async () => {
+      const transport = makeDeferredRequest();
+      const { result } = renderCrud(transport);
+      await openAndType(result, transport, 'T1', 'Un A');
+      await waitForWrites(transport, 1);
+
+      // Frappe dans T1 pendant le PUT, puis ouverture de T2 : la frappe est mise en file.
+      await act(async () => {
+        result.current.setField('label', 'Un AB');
+      });
+      await openAndType(result, transport, 'T2', 'Deux C');
+      // Délai de l'enregistrement automatique de T2 écoulé pendant le même vol.
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+
+      for (let i = 0; i < 3; i += 1) {
+        await act(async () => {
+          await transport.release();
+        });
+      }
+      await waitForWrites(transport, 3);
+
+      expect(transport.writes().map((c) => `${c.method} ${c.path} ${c.body.label}`)).toEqual([
+        'PUT /api/things/T1 Un A',
+        'PUT /api/things/T1 Un AB',
+        'PUT /api/things/T2 Deux C',
+      ]);
+      expect(result.current.selectedCode).toBe('T2');
+      expect(result.current.form).toEqual({ thing_code: 'T2', label: 'Deux C' });
+    });
+
     it('E26 — PUT en vol puis nouveau filtre : liste et dernier GET du nouveau filtre', async () => {
       const transport = makeDeferredRequest();
       const { result, rerender } = renderCrud(transport);

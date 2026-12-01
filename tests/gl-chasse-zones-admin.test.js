@@ -309,3 +309,152 @@ test('C22 — revenir-fichier : 409 pour une zone en base absente du fichier', a
     await db.execute('DELETE FROM gl_chasse_zones WHERE zone_key = ?', ['cz-p4-99']);
   }
 });
+
+// ---------------------------------------------------------------------
+// Audit du 02/12/2026 : C27 (« Revenir au contour du fichier » ne reprend que la géométrie)
+// ---------------------------------------------------------------------
+
+const os = require('node:os');
+const fsC27 = require('node:fs');
+
+/** Dossier temporaire qui porte un `chasse-zones.json` modifié (la route lit un fichier). */
+function dossierAvec(json) {
+  const dir = fsC27.mkdtempSync(path.join(os.tmpdir(), 'gl-c27-'));
+  fsC27.writeFileSync(path.join(dir, 'chasse-zones.json'), JSON.stringify(json));
+  return dir;
+}
+
+/** Fait lire à la route le dossier `dir` le temps de `fn`. */
+async function avecDossier(dir, fn) {
+  const glTenirSync = require('../lib/glTenirSync');
+  const reelle = glTenirSync.reloadChasseZoneFromFile;
+  glTenirSync.reloadChasseZoneFromFile = (base, key) => reelle(base, key, { dossier: dir });
+  try {
+    return await fn();
+  } finally {
+    glTenirSync.reloadChasseZoneFromFile = reelle;
+  }
+}
+
+const revenir = (zoneKey) =>
+  request(app)
+    .post(`/api/gl/admin/chasse-zones/${zoneKey}/revenir-fichier`)
+    .set('Authorization', `Bearer ${adminToken}`);
+
+test('C27 — revenir-fichier : feuillet inactif → 200 ; indice, ordre et `actif` gardés, géométrie et marque reprises', async () => {
+  const zoneKey = 'cz-p1-02';
+  const fichier = EXEMPLE_JSON.zones.find((z) => z.zone_key === zoneKey);
+  try {
+    assert.equal((await dessiner(zoneKey, CARRE)).status, 200);
+    // Réglages faits en prod (connecteur, écran) qui ne viennent pas du fichier.
+    await db.execute(
+      'UPDATE gl_chasse_zones SET indice = ?, ordre = ?, actif = 0, polygone_ref = ? WHERE zone_key = ?',
+      ['indice corrigé en prod', 7, 'ref-locale', zoneKey],
+    );
+    await db.execute("UPDATE gl_lore_feuillets SET statut = 'inactif' WHERE feuillet_code = ?", [
+      fichier.feuillet_code,
+    ]);
+
+    const res = await avecDossier(EXEMPLE, () => revenir(zoneKey));
+    assert.equal(res.status, 200, JSON.stringify(res.body));
+    assert.equal(res.body.modifieEcran, false);
+    assert.equal(res.body.geometriePrete, true);
+    assert.deepEqual(res.body.polygone, fichier.polygone);
+
+    const apres = await queryOne(
+      'SELECT indice, ordre, actif, polygone_ref, polygone_json, centre_x, centre_y, rang_case, geometrie_prete, polygone_modifie_at FROM gl_chasse_zones WHERE zone_key = ?',
+      [zoneKey],
+    );
+    assert.equal(apres.indice, 'indice corrigé en prod', 'indice gardé');
+    assert.equal(Number(apres.ordre), 7, 'ordre gardé');
+    assert.equal(Number(apres.actif), 0, 'activation gardée');
+    assert.equal(apres.polygone_ref, 'ref-locale', 'polygone_ref non écrit');
+    assert.deepEqual(JSON.parse(apres.polygone_json), fichier.polygone);
+    const cx = fichier.polygone.reduce((a, p) => a + p[0], 0) / fichier.polygone.length;
+    assert.ok(Math.abs(Number(apres.centre_x) - cx) < 1e-6, 'centre recalculé');
+    assert.ok(Number.isInteger(Number(apres.rang_case)), 'rang recalculé');
+    assert.equal(Number(apres.geometrie_prete), 1);
+    assert.equal(apres.polygone_modifie_at, null, 'marque levée');
+  } finally {
+    await db.execute("UPDATE gl_lore_feuillets SET statut = 'actif' WHERE feuillet_code = ?", [
+      fichier.feuillet_code,
+    ]);
+    await remettreAuFichier();
+  }
+});
+
+test('C27 — revenir-fichier : zone sans contour dans le fichier → 409, message et code propres', async () => {
+  const zoneKey = 'cz-p1-02';
+  const dir = dossierAvec({
+    zones: EXEMPLE_JSON.zones.map((z) =>
+      z.zone_key === zoneKey ? { ...z, polygone: null, polygone_ref: null } : z,
+    ),
+  });
+  try {
+    assert.equal((await dessiner(zoneKey, CARRE)).status, 200);
+    const res = await avecDossier(dir, () => revenir(zoneKey));
+    assert.equal(res.status, 409);
+    assert.equal(res.body.code, 'SANS_CONTOUR');
+    assert.match(res.body.error, /aucun contour/i);
+    assert.ok(Array.isArray(res.body.details) && res.body.details.length >= 1);
+    assert.deepEqual(JSON.parse((await lireZone(zoneKey)).polygone_json), CARRE, 'rien écrit');
+  } finally {
+    fsC27.rmSync(dir, { recursive: true, force: true });
+    await remettreAuFichier();
+  }
+});
+
+test('C27 — revenir-fichier : contour invalide, plateau différent, zone absente du fichier → codes propres', async () => {
+  const zoneKey = 'cz-p1-02';
+  const invalide = dossierAvec({
+    zones: EXEMPLE_JSON.zones.map((z) =>
+      z.zone_key === zoneKey
+        ? {
+            ...z,
+            polygone: [
+              [0.1, 0.1],
+              [2, 0.2],
+            ],
+          }
+        : z,
+    ),
+  });
+  const plateau = dossierAvec({
+    zones: EXEMPLE_JSON.zones.map((z) => (z.zone_key === zoneKey ? { ...z, plateau: 2 } : z)),
+  });
+  const absente = dossierAvec({
+    zones: EXEMPLE_JSON.zones.filter((z) => z.zone_key !== zoneKey),
+  });
+  try {
+    const r1 = await avecDossier(invalide, () => revenir(zoneKey));
+    assert.equal(r1.status, 409);
+    assert.equal(r1.body.code, 'CONTOUR_INVALIDE');
+    assert.match(r1.body.error, /invalide/i);
+    const r2 = await avecDossier(plateau, () => revenir(zoneKey));
+    assert.equal(r2.status, 409);
+    assert.equal(r2.body.code, 'PLATEAU_DIFFERENT');
+    assert.match(r2.body.error, /plateau/i);
+    const r3 = await avecDossier(absente, () => revenir(zoneKey));
+    assert.equal(r3.status, 409);
+    assert.equal(r3.body.code, 'ZONE_ABSENTE_FICHIER');
+    assert.match(r3.body.error, /fichier/i);
+  } finally {
+    for (const d of [invalide, plateau, absente]) fsC27.rmSync(d, { recursive: true, force: true });
+    await remettreAuFichier();
+  }
+});
+
+test('C27 — option `seulement` en simulation : rien n’est écrit', async () => {
+  const zoneKey = 'cz-p1-02';
+  try {
+    assert.equal((await dessiner(zoneKey, CARRE)).status, 200);
+    const rep = await importChasseZones(db, EXEMPLE_JSON, { seulement: zoneKey, dryRun: true });
+    assert.equal(rep.refuse, false, rep.errors.join(' | '));
+    assert.deepEqual(rep.errors, []);
+    const apres = await lireZone(zoneKey);
+    assert.deepEqual(JSON.parse(apres.polygone_json), CARRE);
+    assert.ok(apres.polygone_modifie_at, 'marque gardée en simulation');
+  } finally {
+    await remettreAuFichier();
+  }
+});

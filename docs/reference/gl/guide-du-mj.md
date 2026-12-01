@@ -51,7 +51,12 @@ réservés à l'admin ; ceux d'une partie se règlent depuis la console.
    jeu classique suit la même règle. **Le chapitre aussi** : hors brouillon, le menu « Chapitre » d'une partie
    « Tenir à deux » est grisé ; pour changer de plateau, créez une nouvelle partie. En jeu classique, le chapitre
    reste modifiable en pause, et les équipes repartent alors de la case départ du nouveau plateau (en déplacement
-   libre, elles n'ont plus de position jusqu'à ce que vous les posiez).
+   libre, elles n'ont plus de position jusqu'à ce que vous les posiez). **Une confirmation est demandée** au choix
+   du nouveau chapitre (« Les équipes repartiront de la case départ du nouveau plateau. » en chemin numéroté, « Les
+   équipes n'auront plus de position sur le nouveau plateau. » en déplacement libre) : « Annuler » laisse le menu
+   sur le chapitre en cours et rien n'est enregistré. Revenir au chapitre de la partie ne demande rien, et changer
+   de chapitre en brouillon non plus. Le nom ou un réglage modifié pendant un enregistrement n'est plus écrasé par
+   la réponse : il part à l'enregistrement suivant.
 4. **La veille** : regarder les demandes (rien ne doit traîner) et les défis de case à juger.
 
 ## Pendant la séance
@@ -119,7 +124,15 @@ classe, les trois derniers faits ; au-dessus du plateau, l'erreur du jour d'Olu.
 l'indice d'une page qui dort et les défis à préparer (« Voir le plateau » y revient). Pendant une question de case, le
 plateau de la projection se floute ; au tableau, la question de l'équipe active s'y lit, sans la bonne réponse. Une
 question refermée sans réponse (« Fermer », sur une tablette, au poste ou sur votre plateau) lève le flou aussitôt : elle
-reste à jouer, rien ne se retire, et le journal note « Question refermée ».
+reste à jouer, rien ne se retire, et le journal note « Question refermée ». « Fermer » ne referme que la question que
+**cet écran** a montrée : si la tablette a repris la question après votre plateau, fermer votre fenêtre laisse la
+question à l'écran de l'équipe, et le flou reste tant qu'elle répond (à l'inverse, après votre « Autre question »,
+c'est la fenêtre de la tablette qui ne referme rien).
+
+Un écran que le serveur sort de la partie (élève retiré de son équipe, par exemple) affiche « Cet écran ne
+reçoit plus le voyage pour l'instant. Il réessaie tout seul. » ; il réessaie au bout de 15 s, 30 s, puis toutes les
+minutes, et se remet à jour seul dès qu'il est accepté de nouveau (élève remis dans son équipe, par exemple). Une
+tablette dont la session est close revient au code de la classe, comme avant.
 
 **La musique du monde se joue sur la projection seule.** Au premier lancement sur un poste, touchez « Activer le
 son ». Les sons du tour (dés, bonne réponse, « pas encore », page trouvée, l'oiseau) sonnent en projection, et plus
@@ -298,7 +311,11 @@ compte au développement suivant.
   plateforme du lycée fait attendre une heure avant de retenter une fiche ou l'Histoire. L'écart est voulu, à juger
   en classe ; revenir à zéro est un réglage.
 - **Le sort Relance** est éteint (réglage « Sort Relance ») : aucun écran ne le propose ; le rallumer rouvre l'attente
-  « Garder ce jet » après chaque jet.
+  « Garder ce jet » après chaque jet. Allumé, un jet qui s'arrête sur une case question attend la décision de
+  l'équipe : votre plateau n'ouvre pas la question à sa place. Quand l'équipe garde son jet (sur sa tablette, ou au
+  tableau sur la carte de l'équipe active), la carte propose « Répondre » ; votre plateau ne la rouvre pas seul :
+  présentez-la depuis la carte, ou à la main. Au tableau, « Équipe suivante » garde le jet d'office, puis attend la
+  réponse ou « Passer la question ».
 - **La page Histoire** ne s'ouvre pas sur la tablette d'équipe : chaque élève la valide depuis son compte.
 - **Les zones de chasse du plateau 1** sont encore des gabarits : à retracer sur les dessins avant la première
   séance.

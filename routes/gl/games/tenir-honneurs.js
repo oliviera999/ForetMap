@@ -81,27 +81,44 @@ function valeurLibelle(honneur, valeur, tour = null) {
 }
 
 /**
- * Tour de la première arrivée au camp : celui du dernier `tour_ouvert` avant l'évènement
- * `arrivee_camp` marqué `premiere`. `null` si on ne le sait pas (équipe posée hors tour).
+ * Tour de la première arrivée au camp (évènement `arrivee_camp` marqué `premiere`). Audit du
+ * 02/12, J27 : (1) le `roundNumber` de l'évènement (écrit depuis la correction) ; (2) ancien
+ * évènement sans ce champ : le `roundNumber` du dernier `vent_caravane` de la même équipe entre
+ * le dernier `tour_ouvert` et l'arrivée (le vent souffle avant le `tour_ouvert` de son tour) ;
+ * (3) sinon, celui du dernier `tour_ouvert` avant l'arrivée. `null` si on ne le sait pas (équipe
+ * posée hors tour).
  */
 async function tourDeLaPremiereArrivee(gameId, teamId) {
+  const tourValide = (v) => {
+    const n = Number(v);
+    return Number.isInteger(n) && n > 0 ? n : null;
+  };
   const arrivee = await queryOne(
-    `SELECT id FROM gl_game_events
+    `SELECT id, JSON_EXTRACT(COALESCE(payload_json, '{}'), '$.roundNumber') AS tour
+       FROM gl_game_events
       WHERE game_id = ? AND team_id = ? AND event_type = 'arrivee_camp'
         AND JSON_UNQUOTE(JSON_EXTRACT(COALESCE(payload_json, '{}'), '$.premiere')) = 'true'
       ORDER BY id ASC LIMIT 1`,
     [gameId, teamId],
   );
   if (!arrivee) return null;
+  const porte = tourValide(arrivee.tour);
+  if (porte) return porte;
   const ouvert = await queryOne(
-    `SELECT JSON_EXTRACT(COALESCE(payload_json, '{}'), '$.roundNumber') AS tour
+    `SELECT id, JSON_EXTRACT(COALESCE(payload_json, '{}'), '$.roundNumber') AS tour
        FROM gl_game_events
       WHERE game_id = ? AND event_type = 'tour_ouvert' AND id < ?
       ORDER BY id DESC LIMIT 1`,
     [gameId, arrivee.id],
   );
-  const tour = Number(ouvert?.tour);
-  return Number.isInteger(tour) && tour > 0 ? tour : null;
+  const vent = await queryOne(
+    `SELECT JSON_EXTRACT(COALESCE(payload_json, '{}'), '$.roundNumber') AS tour
+       FROM gl_game_events
+      WHERE game_id = ? AND team_id = ? AND event_type = 'vent_caravane' AND id < ? AND id > ?
+      ORDER BY id DESC LIMIT 1`,
+    [gameId, teamId, arrivee.id, Number(ouvert?.id) || 0],
+  );
+  return tourValide(vent?.tour) ?? tourValide(ouvert?.tour);
 }
 
 function sendErr(res, err) {

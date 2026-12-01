@@ -101,3 +101,92 @@ test('S19 : le second répondant reprend un échange existant → l’annonce sa
   assert.equal(s2.statut, 'conclue', 'A2, satisfaite, passe `conclue`');
   assert.equal(s1.statut, 'ouverte', 'A1, détachée, reste ouverte');
 });
+
+// Audit du 02/12/2026, S25 : un échange déjà figé par « J'accepte » ne se reprend pas depuis une
+// autre annonce — avant, la réponse passait (201) aux termes de la première annonce, et la
+// conclusion fermait la mauvaise. Refus : l'élève reste sur la place et lit la raison.
+const MESSAGE_FIGE =
+  'Tu as déjà un échange en cours avec cette personne, et une case « J’accepte » y est cochée. Termine-le ou annule-le dans l’onglet Échanges, puis réponds de nouveau.';
+
+/** A publie A1 (offre 1 gemme), B y répond, A coche « J'accepte » ; A publie A2 (offre 2). */
+async function echangeFige(auteur, b) {
+  for (const p of [auteur, b]) await setPlayerBourses(p.id, 3, 5);
+  const a1 = await request(app)
+    .post('/api/gl/market/annonces')
+    .set(auth(auteur))
+    .send({ type: 'offre', offre: { gemmes: 1 } });
+  assert.equal(a1.status, 201, JSON.stringify(a1.body));
+  const t = await request(app).post(`/api/gl/market/annonces/${a1.body.id}/repondre`).set(auth(b));
+  assert.equal(t.status, 201, JSON.stringify(t.body));
+  const coche = await request(app)
+    .patch(`/api/gl/market/trades/${t.body.id}/accept`)
+    .set(auth(auteur))
+    .send({ accepted: true });
+  assert.equal(coche.status, 200, JSON.stringify(coche.body));
+  const a2 = await request(app)
+    .post('/api/gl/market/annonces')
+    .set(auth(auteur))
+    .send({ type: 'offre', offre: { gemmes: 2 } });
+  assert.equal(a2.status, 201, JSON.stringify(a2.body));
+  return { a1: a1.body.id, a2: a2.body.id, tradeId: t.body.id };
+}
+
+const offreDe = async (tradeId, playerId) =>
+  Number(
+    (
+      await queryOne(
+        'SELECT offer_power FROM gl_market_trade_sides WHERE trade_id = ? AND player_id = ?',
+        [tradeId, playerId],
+      )
+    ).offer_power,
+  );
+
+async function refusFige(auteur, b, { a1, a2, tradeId }) {
+  const refus = await request(app).post(`/api/gl/market/annonces/${a2}/repondre`).set(auth(b));
+  assert.equal(refus.status, 409, JSON.stringify(refus.body));
+  assert.equal(refus.body.error, MESSAGE_FIGE);
+  const lien = await queryOne('SELECT annonce_id FROM gl_market_trades WHERE id = ?', [tradeId]);
+  assert.equal(Number(lien.annonce_id), a1, 'l’échange garde A1');
+  const s2 = await queryOne('SELECT statut, trade_id FROM gl_market_annonces WHERE id = ?', [a2]);
+  assert.equal(s2.statut, 'ouverte');
+  assert.equal(s2.trade_id, null, 'A2 n’est rattachée à aucun échange');
+  assert.equal(await offreDe(tradeId, auteur.id), 1, 'offre inchangée');
+}
+
+test('S25 : échange figé → reprise refusée ; la double acceptation conclut A1, A2 reste ouverte', async () => {
+  const [, , , auteur, b] = ctx.players;
+  const etat = await echangeFige(auteur, b);
+  await refusFige(auteur, b, etat);
+
+  const acc = await request(app)
+    .patch(`/api/gl/market/trades/${etat.tradeId}/accept`)
+    .set(auth(b))
+    .send({ accepted: true });
+  assert.equal(acc.status, 200, JSON.stringify(acc.body));
+  const s1 = await queryOne('SELECT statut FROM gl_market_annonces WHERE id = ?', [etat.a1]);
+  const s2 = await queryOne('SELECT statut FROM gl_market_annonces WHERE id = ?', [etat.a2]);
+  assert.equal(s1.statut, 'conclue', 'A1, satisfaite, passe `conclue`');
+  assert.equal(s2.statut, 'ouverte', 'A2 reste ouverte');
+});
+
+test('S25 : échange figé → reprise refusée ; A décoche, B répond à A2 → 201, l’échange porte A2', async () => {
+  const [, , , , , auteur, b] = ctx.players;
+  const etat = await echangeFige(auteur, b);
+  await refusFige(auteur, b, etat);
+
+  const decoche = await request(app)
+    .patch(`/api/gl/market/trades/${etat.tradeId}/accept`)
+    .set(auth(auteur))
+    .send({ accepted: false });
+  assert.equal(decoche.status, 200, JSON.stringify(decoche.body));
+  const repris = await request(app)
+    .post(`/api/gl/market/annonces/${etat.a2}/repondre`)
+    .set(auth(b));
+  assert.equal(repris.status, 201, JSON.stringify(repris.body));
+  assert.equal(repris.body.id, etat.tradeId, 'l’échange en cours est repris');
+  const lien = await queryOne('SELECT annonce_id FROM gl_market_trades WHERE id = ?', [
+    etat.tradeId,
+  ]);
+  assert.equal(Number(lien.annonce_id), etat.a2, 'l’échange porte A2');
+  assert.equal(await offreDe(etat.tradeId, auteur.id), 2, 'aux termes de A2');
+});

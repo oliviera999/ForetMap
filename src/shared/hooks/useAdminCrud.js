@@ -132,7 +132,10 @@ export function useAdminCrud({
 
   /**
    * Quitte la fiche affichée (audit G&L du 01/12, E23, E25) : la saisie en attente part tout de
-   * suite pour l'ancienne fiche (sans l'attendre, comme E17), puis le numéro de fiche change.
+   * suite pour l'ancienne fiche (sans l'attendre, comme E17), puis le numéro de fiche change. Si
+   * un envoi est en vol, elle attend son tour dans la file de l'enregistrement automatique et
+   * part ensuite, même une fois la fiche suivante ouverte : le hook est appelé avec
+   * `keepQueuedOnReset`, ce que permet `persist`, sans état (audit G&L du 02/12, E31, E32).
    * @param {{ flush?: boolean }} [options] — `flush: false` jette la saisie en attente
    * @returns {number} numéro de la nouvelle fiche
    */
@@ -268,6 +271,10 @@ export function useAdminCrud({
     // `useDebouncedAutoSave` rebaseline sur la valeur retournée : on lui rend le
     // formulaire seul, `persist` exposant en plus le code pour les appelants.
     onSave: useCallback(async () => (await persist()).form, [persist]),
+    // `persist` est sans état : formulaire, code et numéro de fiche viennent de sa fermeture,
+    // et `createdRef` est propre à chaque numéro de fiche. La saisie en file d'une fiche quittée
+    // part donc bien pour elle (audit G&L du 02/12, E31).
+    keepQueuedOnReset: true,
   });
   flushRef.current = flush;
 

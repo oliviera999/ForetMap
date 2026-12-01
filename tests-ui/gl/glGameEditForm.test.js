@@ -92,6 +92,36 @@ describe('buildGameEditPayload', () => {
     expect(payload.chapterId).toBe(3);
   });
 
+  test('J28 : chapitre identique à celui de la partie omis (pause, jeu classique)', () => {
+    const payload = buildGameEditPayload(fullForm, 'paused', { currentChapterId: 3 });
+    expect(payload).not.toHaveProperty('chapterId');
+    expect(payload.name).toBe('Partie');
+  });
+
+  test('J28 : chapitre identique omis en brouillon aussi (id numérique ou chaîne)', () => {
+    expect(buildGameEditPayload(fullForm, 'draft', { currentChapterId: '3' })).not.toHaveProperty(
+      'chapterId',
+    );
+  });
+
+  test('J28 : chapitre différent de celui de la partie envoyé', () => {
+    const payload = buildGameEditPayload(fullForm, 'paused', { currentChapterId: 1 });
+    expect(payload.chapterId).toBe(3);
+  });
+
+  test('J28 : « Tenir » en pause avec un formulaire périmé, chapitre omis', () => {
+    const payload = buildGameEditPayload(fullForm, 'paused', {
+      tenir: true,
+      currentChapterId: 1,
+    });
+    expect(payload).not.toHaveProperty('chapterId');
+  });
+
+  test('J28 : partie sans chapitre, chapitre choisi envoyé', () => {
+    const payload = buildGameEditPayload(fullForm, 'draft', { currentChapterId: null });
+    expect(payload.chapterId).toBe(3);
+  });
+
   test('retriggers vides deviennent null', () => {
     const payload = buildGameEditPayload(
       { ...fullForm, zoneContentRetrigger: '', loreFeuilletRetrigger: '' },

@@ -7,6 +7,9 @@ import { renderHook, act } from '@testing-library/react';
  * flou. Au poste du prof (`teamId`), sur la tablette ou le compte d'un élève (sans `teamId`), et
  * sur le plateau du prof (`useGLMarkerArrival`, fenêtre de la case). Sans question ouverte, rien
  * n'est envoyé.
+ *
+ * Audit du 02/12/2026, J26 : la fermeture porte le code de la question qu'elle ferme
+ * (`questionCode`) ; le serveur ne referme que la présentation de cet écran.
  */
 
 vi.mock('../../src/gl/services/apiGL.js', () => ({ apiGL: vi.fn() }));
@@ -44,7 +47,9 @@ describe('useGlQuestionDeCase — « Fermer »', () => {
       result.current.fermer();
     });
     expect(result.current.question).toBeNull();
-    expect(appelsFermer()).toEqual([[FERMER, 'POST', { markerId: 3, teamId: 5 }]]);
+    expect(appelsFermer()).toEqual([
+      [FERMER, 'POST', { markerId: 3, teamId: 5, questionCode: 'QCM0001' }],
+    ]);
     expect(apiGL).not.toHaveBeenCalledWith(
       '/api/gl/games/9/tenir/main/rendre',
       expect.anything(),
@@ -61,7 +66,7 @@ describe('useGlQuestionDeCase — « Fermer »', () => {
       result.current.fermer();
     });
     expect(result.current.question).toBeNull();
-    expect(appelsFermer()).toEqual([[FERMER, 'POST', { markerId: 4 }]]);
+    expect(appelsFermer()).toEqual([[FERMER, 'POST', { markerId: 4, questionCode: 'QCM0001' }]]);
   });
 
   test('sans question ouverte : aucun appel', () => {
@@ -110,7 +115,9 @@ describe('useGLMarkerArrival — fermer la fenêtre de la case (plateau du prof)
       result.current.closePopover();
     });
     expect(result.current.popover).toBeNull();
-    expect(appelsFermer()).toEqual([[FERMER, 'POST', { markerId: 10, teamId: 1 }]]);
+    expect(appelsFermer()).toEqual([
+      [FERMER, 'POST', { markerId: 10, teamId: 1, questionCode: 'QCM0001' }],
+    ]);
   });
 
   test('question déjà répondue, ou aucune fenêtre : aucun appel', async () => {

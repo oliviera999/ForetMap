@@ -217,9 +217,12 @@ export function useGLMarkerArrival({
     setQuestionPopover(null);
     excludeCodesRef.current = [];
     if (!gameId || !ouverte?.marker?.id || !ouverte.questionCode || ouverte.result) return;
+    // J26 (audit du 02/12) : le code de la question montrée part avec la fermeture ; le serveur
+    // ne referme que la présentation de ce plateau (une tablette qui l'a reprise répond en paix).
     apiGL(`/api/gl/games/${gameId}/tenir/question-case/fermer`, 'POST', {
       markerId: Number(ouverte.marker.id),
       ...(ouverte.teamId != null ? { teamId: Number(ouverte.teamId) } : {}),
+      questionCode: String(ouverte.questionCode),
     }).catch(() => {});
   }, [gameId, questionPopover]);
 

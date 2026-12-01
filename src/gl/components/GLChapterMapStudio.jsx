@@ -38,6 +38,27 @@ function sameDraft(a, b) {
   return a === b || JSON.stringify(a) === JSON.stringify(b);
 }
 
+/**
+ * Seconde confirmation d'une suppression de repère occupé (audit G&L du 02/12, C26) : nomme les
+ * équipes renvoyées au départ, au singulier ou au pluriel.
+ * @param {Array<{ teamId?: number, teamName?: string, gameId?: number, gameName?: string }>} [equipes]
+ */
+function messageRepereOccupe(equipes) {
+  const list = Array.isArray(equipes) ? equipes : [];
+  const noms = list
+    .map((e) => {
+      const equipe = String(e?.teamName || '').trim() || `équipe n° ${e?.teamId ?? '?'}`;
+      const partie = String(e?.gameName || '').trim() || `n° ${e?.gameId ?? '?'}`;
+      return `${equipe}, partie ${partie}`;
+    })
+    .join(' ; ');
+  const detail = noms ? ` (${noms})` : '';
+  if (list.length > 1) {
+    return `Des équipes sont sur cette case${detail} : elles repartiront du départ. Supprimer quand même ?`;
+  }
+  return `Une équipe est sur cette case${detail} : elle repartira du départ. Supprimer quand même ?`;
+}
+
 export function GLChapterMapStudio({
   chapterId,
   chapterSlug,
@@ -61,6 +82,11 @@ export function GLChapterMapStudio({
     eventConfig: defaultEventConfigForQuestion(),
   });
   const [effectsDraft, setEffectsDraft] = useState({ effects: null, eventMeta: null });
+  // Séance d'ajout (audit G&L du 02/12, E31 c) : incrémentée à chaque bascule du mode ajout.
+  // `persistMarker` la capture ; une fois son POST abouti, la séance est marquée « créée » et
+  // un second envoi de la même séance (frappe tapée pendant le POST) ne crée pas de doublon.
+  const addSessionRef = useRef(0);
+  const createdAddSessionRef = useRef(-1);
   // Dernier type d'évènement connu : les défauts d'apparence ne suivent qu'un CHANGEMENT de type.
   const eventTypeRef = useRef('question');
   // Incrémenté à chaque remise à zéro du formulaire : change l'identité des deux rappels
@@ -316,6 +342,10 @@ export function GLChapterMapStudio({
     if (!chapterId) return markerDraft;
     const payload = toMarkerPayload(markerForm, eventDraft, appearanceForm);
     if (!payload.label) throw new Error('Le label du repère est requis');
+    const addSession = addSessionRef.current;
+    const isCreation = !(selectedMarkerId != null && !isAddMode);
+    // Repère déjà créé par cette séance d'ajout : pas de second POST.
+    if (isCreation && createdAddSessionRef.current === addSession) return markerDraft;
     setSaving(true);
     try {
       if (selectedMarkerId != null && !isAddMode) {
@@ -325,6 +355,7 @@ export function GLChapterMapStudio({
         return markerDraft;
       }
       await apiGL(`/api/gl/chapters/admin/${chapterId}/markers`, 'POST', payload);
+      createdAddSessionRef.current = addSession;
       onInfo?.('Repère ajouté');
       setIsAddMode(false);
       resetForm();
@@ -364,8 +395,18 @@ export function GLChapterMapStudio({
   async function deleteMarker() {
     if (selectedMarkerId == null) return;
     if (!(await confirm({ message: 'Supprimer ce repère ?', danger: true }))) return;
+    const path = `/api/gl/chapters/admin/markers/${selectedMarkerId}`;
     try {
-      await apiGL(`/api/gl/chapters/admin/markers/${selectedMarkerId}`, 'DELETE');
+      try {
+        await apiGL(path, 'DELETE');
+      } catch (err) {
+        // Case occupée par une équipe d'une partie non terminée (audit G&L du 02/12, C26) :
+        // le serveur demande une confirmation, l'équipe repartira du départ.
+        if (err?.status !== 409 || err?.code !== 'REPERE_OCCUPE') throw err;
+        const message = messageRepereOccupe(err.body?.equipes);
+        if (!(await confirm({ message, danger: true }))) return;
+        await apiGL(`${path}?confirm=1`, 'DELETE');
+      }
       onInfo?.('Repère supprimé');
       setIsAddMode(false);
       resetForm();
@@ -461,6 +502,7 @@ export function GLChapterMapStudio({
       zoneEditor.cancelDrawMode();
     }
     resetForm();
+    addSessionRef.current += 1;
     setIsAddMode((prev) => !prev);
   };
 

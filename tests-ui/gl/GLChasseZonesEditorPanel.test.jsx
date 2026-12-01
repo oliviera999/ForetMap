@@ -3,6 +3,8 @@ import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { GLChasseZonesEditorPanel } from '../../src/gl/components/GLChasseZonesEditorPanel.jsx';
 
 // Audit du 01/12/2026, C22 : « Revenir au contour du fichier » pour une zone retracée à l'écran.
+// Audit du 02/12/2026, E34 et N3 : « Revenir au contour du fichier » et « Effacer » demandent
+// une confirmation (refus → aucun appel) et disent leur réussite.
 
 const apiGlMock = vi.fn();
 
@@ -40,6 +42,8 @@ const zone = (overrides) => ({
 describe('GLChasseZonesEditorPanel — revenir au contour du fichier (C22)', () => {
   beforeEach(() => {
     apiGlMock.mockReset();
+    vi.restoreAllMocks();
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
   });
 
   test('le bouton n’apparaît que pour une zone modifiée à l’écran', async () => {
@@ -88,5 +92,68 @@ describe('GLChasseZonesEditorPanel — revenir au contour du fichier (C22)', () 
     expect(
       await screen.findByText('Contour du fichier introuvable ou invalide'),
     ).toBeInTheDocument();
+  });
+});
+
+describe('GLChasseZonesEditorPanel — confirmation avant d’effacer un tracé (E34, N3)', () => {
+  beforeEach(() => {
+    apiGlMock.mockReset();
+    vi.restoreAllMocks();
+    apiGlMock.mockImplementation(async (_path, method) => {
+      if (method) return zone({ modifieEcran: false });
+      return { items: [zone({ modifieEcran: true })] };
+    });
+  });
+
+  test('« Revenir au contour du fichier » refusé : aucun appel', async () => {
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    render(<GLChasseZonesEditorPanel plateauNumber={1} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Revenir au contour du fichier' }));
+    await waitFor(() => expect(confirmSpy).toHaveBeenCalledTimes(1));
+    expect(confirmSpy.mock.calls[0][0]).toContain(
+      'Le contour tracé à la main sera remplacé par celui du catalogue.',
+    );
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(apiGlMock.mock.calls.filter(([, method]) => method === 'POST')).toHaveLength(0);
+  });
+
+  test('« Revenir au contour du fichier » accepté : appel et message de réussite', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    render(<GLChasseZonesEditorPanel plateauNumber={1} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Revenir au contour du fichier' }));
+    await waitFor(() =>
+      expect(apiGlMock).toHaveBeenCalledWith(
+        '/api/gl/admin/chasse-zones/cz-p1-01/revenir-fichier',
+        'POST',
+      ),
+    );
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Contour du fichier rétabli pour cz-p1-01.',
+    );
+  });
+
+  test('« Effacer » refusé : aucun appel', async () => {
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    render(<GLChasseZonesEditorPanel plateauNumber={1} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Effacer' }));
+    await waitFor(() => expect(confirmSpy).toHaveBeenCalledTimes(1));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(apiGlMock.mock.calls.filter(([, method]) => method === 'PUT')).toHaveLength(0);
+  });
+
+  test('« Effacer » accepté : contour vidé et message de réussite', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    render(<GLChasseZonesEditorPanel plateauNumber={1} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Effacer' }));
+    await waitFor(() =>
+      expect(apiGlMock).toHaveBeenCalledWith(
+        '/api/gl/admin/chasse-zones/cz-p1-01/polygone',
+        'PUT',
+        {
+          polygone: null,
+        },
+      ),
+    );
+    expect(await screen.findByRole('status')).toHaveTextContent('Contour de cz-p1-01 effacé.');
   });
 });

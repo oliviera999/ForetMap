@@ -5,6 +5,7 @@ const { requireGlPermission } = require('../../middleware/requireGlAuth');
 const { saveBase64ToDisk, deleteFile } = require('../../lib/uploads');
 const { serializeChapterTheme, validateChapterThemeInput } = require('../../lib/glBrand');
 const { normalizeOptionalString } = require('../../lib/shared/httpHelpers');
+const { logAudit } = require('../../lib/auditLog');
 const {
   parseBiomeSlugsFromBody,
   loadBiomesForChapterIds,
@@ -618,7 +619,7 @@ router.post(
 
     const chapter = await queryOne('SELECT id FROM gl_chapters WHERE id = ? LIMIT 1', [chapterId]);
     if (!chapter) return res.status(404).json({ error: 'Chapitre introuvable' });
-    await execute(
+    const { insertId } = await execute(
       `INSERT INTO gl_chapter_markers (
        chapter_id, x_pct, y_pct, event_type, label, description,
        sous_biome_slug, effet_mecanique,
@@ -643,10 +644,11 @@ router.post(
         writeFields.orderIndex,
       ],
     );
+    // Audit GL du 02/12/2026 (C26 bis) : relire le repère créé par `insertId`, et non « le
+    // dernier du chapitre » (en création parallèle, une réponse portait le repère d'un autre).
     const markerRow = await queryOne(
-      `SELECT ${MARKER_SELECT}
-       FROM gl_chapter_markers WHERE chapter_id = ? ORDER BY id DESC LIMIT 1`,
-      [chapterId],
+      `SELECT ${MARKER_SELECT} FROM gl_chapter_markers WHERE id = ? LIMIT 1`,
+      [insertId],
     );
     return res.status(201).json(formatMarkerRow(markerRow));
   }),
@@ -807,6 +809,29 @@ router.post(
           createdBy: req.glAuth?.userId != null ? Number(req.glAuth.userId) : null,
         }),
       );
+      // Audit GL du 02/12/2026 (C26) : une resynchronisation qui supprime des repères est
+      // journalisée (identifiants seulement), avec les équipes renvoyées au départ.
+      if (!dryRun && Number(report?.totals?.markers_deleted) > 0) {
+        await logAudit(
+          'gl_chapters_import_sync_reperes',
+          'gl_chapter_marker',
+          null,
+          'Resynchronisation des repères par import',
+          {
+            req,
+            payload: {
+              markersDeleted: Number(report.totals.markers_deleted),
+              teamsReset: Number(report.totals.teams_reset || 0),
+              equipes: (report.reperes_occupes || []).map((e) => ({
+                markerId: e.markerId,
+                teamId: e.teamId,
+                gameId: e.gameId,
+                gameStatus: e.gameStatus,
+              })),
+            },
+          },
+        );
+      }
       return res.json({ report });
     } catch (err) {
       return sendSafeError(res, err, {
@@ -892,7 +917,13 @@ router.post(
   }),
 );
 
-/** DELETE /api/gl/chapters/admin/markers/:markerId — supprime un marker. */
+/**
+ * DELETE /api/gl/chapters/admin/markers/:markerId — supprime un marker.
+ *
+ * Audit GL du 02/12/2026 (C26) : si une équipe d'une partie non terminée (brouillon compris)
+ * est posée sur ce repère, la suppression demande confirmation (409 `REPERE_OCCUPE`, puis
+ * `?confirm=1`) ; l'équipe repartira de la case départ. Toute suppression est journalisée.
+ */
 router.delete(
   '/admin/markers/:markerId',
   requireGlPermission('gl.content.manage'),
@@ -900,14 +931,66 @@ router.delete(
   asyncHandler(async (req, res) => {
     const markerId = Number(req.params.markerId);
     if (!Number.isFinite(markerId)) return res.status(400).json({ error: 'Identifiant invalide' });
-    // ON DELETE SET NULL côté gl_teams.position_marker_id => les équipes restent en jeu sans marker.
-    await withTransaction(async (tx) => {
+    const confirme = req.query?.confirm === '1';
+    const outcome = await withTransaction(async (tx) => {
+      const marker = await tx.queryOne(
+        'SELECT id, chapter_id, label FROM gl_chapter_markers WHERE id = ? LIMIT 1 FOR UPDATE',
+        [markerId],
+      );
+      if (!marker) return { status: 404 };
+      const rows = await tx.queryAll(
+        `SELECT t.id AS team_id, t.name AS team_name, g.id AS game_id, g.name AS game_name,
+                g.status AS game_status
+           FROM gl_teams t
+           JOIN gl_games g ON g.id = t.game_id
+          WHERE t.position_marker_id = ? AND g.status <> 'ended'
+          ORDER BY t.id
+          FOR UPDATE`,
+        [markerId],
+      );
+      const equipes = rows.map((r) => ({
+        teamId: Number(r.team_id),
+        teamName: r.team_name,
+        gameId: Number(r.game_id),
+        gameName: r.game_name,
+        gameStatus: String(r.game_status),
+      }));
+      if (equipes.length > 0 && !confirme) return { status: 409, equipes };
+      // ON DELETE SET NULL côté gl_teams.position_marker_id => les équipes restent en jeu sans marker.
       await tx.execute(
         'UPDATE gl_teams SET position_marker_id = NULL, updated_at = NOW() WHERE position_marker_id = ?',
         [markerId],
       );
       await tx.execute('DELETE FROM gl_chapter_markers WHERE id = ?', [markerId]);
+      return { status: 200, marker, equipes };
     });
+    if (outcome.status === 404) return res.status(404).json({ error: 'Marker introuvable' });
+    if (outcome.status === 409) {
+      return res.status(409).json({
+        error: 'Une équipe est sur cette case : elle repartira du départ.',
+        code: 'REPERE_OCCUPE',
+        equipes: outcome.equipes,
+      });
+    }
+    await logAudit(
+      'gl_chapter_marker_delete',
+      'gl_chapter_marker',
+      String(markerId),
+      'Suppression d’un repère de chapitre',
+      {
+        req,
+        payload: {
+          chapterId: Number(outcome.marker.chapter_id),
+          label: outcome.marker.label,
+          confirme,
+          equipes: outcome.equipes.map((e) => ({
+            teamId: e.teamId,
+            gameId: e.gameId,
+            gameStatus: e.gameStatus,
+          })),
+        },
+      },
+    );
     return res.json({ ok: true });
   }),
 );

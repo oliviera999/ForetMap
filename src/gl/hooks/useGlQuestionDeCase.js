@@ -131,11 +131,15 @@ export function useGlQuestionDeCase({ gameId, onChanged = null, teamId = null })
    */
   const fermer = useCallback(() => {
     const markerId = question?.markerId ?? null;
+    const questionCode = question?.questionCode ?? null;
     setQuestion(null);
     if (!gameId || markerId == null) return;
+    // J26 (audit du 02/12) : la fermeture porte la question qu'elle ferme ; le serveur ne
+    // referme que la présentation de cet écran, jamais celle du plateau du prof (ou l'inverse).
     apiGL(`/api/gl/games/${gameId}/tenir/question-case/fermer`, 'POST', {
       markerId,
       ...(pourEquipe != null ? { teamId: pourEquipe } : {}),
+      ...(questionCode ? { questionCode: String(questionCode) } : {}),
     }).catch(() => {});
   }, [gameId, question, pourEquipe]);
 

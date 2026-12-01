@@ -231,4 +231,133 @@ describe('glSocketClient — refus d’abonnement (A18)', () => {
     expect(onRefused.mock.calls.at(-1)[0].retryInMs).toBe(15_000);
     unsub();
   });
+
+  /**
+   * Audit G&L du 02/12, A26 : le serveur accuse un abonnement accepté (`gl:game:subscribed`,
+   * `gl:class:subscribed`). Après un refus, l'accusé (ou un évènement de la salle) efface le refus
+   * et prévient les abonnés (`onRetour`) ; sans refus, rien. `onRefused` reçoit `reessayer()`.
+   */
+  it('A26 : accusé après un refus → onRetour, la partie n’est plus refusée', () => {
+    acquireGlSocket('tok');
+    const onRetour = vi.fn();
+    const unsub = subscribeGlGame('tok', 12, { onRetour });
+    fire(fakeSocket, 'gl:game:subscription-refused', { gameId: 12 });
+    expect(onRetour).not.toHaveBeenCalled();
+    fire(fakeSocket, 'gl:game:subscribed', { gameId: 12 });
+    expect(onRetour).toHaveBeenCalledTimes(1);
+    expect(onRetour).toHaveBeenCalledWith({ gameId: '12' });
+    expect(isGlGameSubscriptionRefused('tok', 12)).toBe(false);
+    // Plus de réabonnement différé : le minuteur du refus est tombé.
+    const n = gameSubscribes(fakeSocket, 12);
+    vi.advanceTimersByTime(600_000);
+    expect(gameSubscribes(fakeSocket, 12)).toBe(n);
+    // Un second accusé, sans refus : rien.
+    fire(fakeSocket, 'gl:game:subscribed', { gameId: 12 });
+    expect(onRetour).toHaveBeenCalledTimes(1);
+    unsub();
+  });
+
+  it('A26 : accusé sans refus préalable → rien', () => {
+    acquireGlSocket('tok');
+    const onRetour = vi.fn();
+    const onRefused = vi.fn();
+    const unsub = subscribeGlGame('tok', 12, { onRetour, onRefused });
+    fire(fakeSocket, 'gl:game:subscribed', { gameId: 12 });
+    fire(fakeSocket, 'gl:game:event', { gameId: 12, eventType: 'tour' });
+    expect(onRetour).not.toHaveBeenCalled();
+    expect(onRefused).not.toHaveBeenCalled();
+    unsub();
+  });
+
+  it('A26 : un évènement de la partie après un refus vaut retour', () => {
+    acquireGlSocket('tok');
+    const onRetour = vi.fn();
+    const unsub = subscribeGlGame('tok', 12, { onRetour });
+    fire(fakeSocket, 'gl:game:subscription-refused', { gameId: 12 });
+    fire(fakeSocket, 'gl:game:event', { gameId: 12, eventType: 'tour' });
+    expect(onRetour).toHaveBeenCalledTimes(1);
+    expect(isGlGameSubscriptionRefused('tok', 12)).toBe(false);
+    unsub();
+  });
+
+  it('A26 : un abonné désinscrit n’est plus prévenu ; un accusé pour une autre partie ne compte pas', () => {
+    acquireGlSocket('tok');
+    const onRetour = vi.fn();
+    const autre = vi.fn();
+    const unsub = subscribeGlGame('tok', 12, { onRetour });
+    const unsubAutre = subscribeGlGame('tok', 12, { onRetour: autre });
+    unsubAutre();
+    fire(fakeSocket, 'gl:game:subscription-refused', { gameId: 12 });
+    fire(fakeSocket, 'gl:game:subscribed', { gameId: 13 });
+    expect(onRetour).not.toHaveBeenCalled();
+    expect(isGlGameSubscriptionRefused('tok', 12)).toBe(true);
+    fire(fakeSocket, 'gl:game:subscribed', { gameId: 12 });
+    expect(onRetour).toHaveBeenCalledTimes(1);
+    expect(autre).not.toHaveBeenCalled();
+    unsub();
+  });
+
+  it('A26 : reessayer() réabonne tout de suite, une fois, au premier refus d’une série seulement', () => {
+    acquireGlSocket('tok');
+    const onRefused = vi.fn();
+    const unsub = subscribeGlGame('tok', 12, { onRefused });
+    fire(fakeSocket, 'gl:game:subscription-refused', { gameId: 12 });
+    const premier = onRefused.mock.calls.at(-1)[0];
+    expect(typeof premier.reessayer).toBe('function');
+    const n = gameSubscribes(fakeSocket, 12);
+    expect(premier.reessayer()).toBe(true);
+    expect(gameSubscribes(fakeSocket, 12)).toBe(n + 1);
+    // Une seconde fois : rien (le délai en cours reste annulé, aucune boucle).
+    expect(premier.reessayer()).toBe(false);
+    expect(gameSubscribes(fakeSocket, 12)).toBe(n + 1);
+    // Nouveau refus de la même série : reessayer() n'agit plus, le délai de 30 s s'applique.
+    fire(fakeSocket, 'gl:game:subscription-refused', { gameId: 12 });
+    const second = onRefused.mock.calls.at(-1)[0];
+    expect(second.retryInMs).toBe(30_000);
+    expect(second.reessayer()).toBe(false);
+    expect(gameSubscribes(fakeSocket, 12)).toBe(n + 1);
+    vi.advanceTimersByTime(30_000);
+    expect(gameSubscribes(fakeSocket, 12)).toBe(n + 2);
+    // Après un retour, une nouvelle série rouvre reessayer().
+    fire(fakeSocket, 'gl:game:subscribed', { gameId: 12 });
+    fire(fakeSocket, 'gl:game:subscription-refused', { gameId: 12 });
+    expect(onRefused.mock.calls.at(-1)[0].reessayer()).toBe(true);
+    unsub();
+  });
+
+  it('A26 : reconnexion — la partie reste refusée jusqu’à l’accusé, qui prévient les abonnés', () => {
+    acquireGlSocket('tok');
+    const onRetour = vi.fn();
+    const unsub = subscribeGlGame('tok', 12, { onRetour });
+    fire(fakeSocket, 'gl:game:subscription-refused', { gameId: 12 });
+    const n = gameSubscribes(fakeSocket, 12);
+    fire(fakeSocket, 'connect');
+    expect(gameSubscribes(fakeSocket, 12)).toBe(n + 1);
+    expect(isGlGameSubscriptionRefused('tok', 12)).toBe(true);
+    // Le minuteur d'avant la reconnexion ne survit pas.
+    vi.advanceTimersByTime(600_000);
+    expect(gameSubscribes(fakeSocket, 12)).toBe(n + 1);
+    fire(fakeSocket, 'gl:game:subscribed', { gameId: 12 });
+    expect(onRetour).toHaveBeenCalledTimes(1);
+    unsub();
+  });
+
+  it('A26 : salle de classe — accusé ou évènement du Marché après refus → onRetour ; reessayer()', () => {
+    acquireGlSocket('tok');
+    const onRetour = vi.fn();
+    const onRefused = vi.fn();
+    const unsub = subscribeGlClass('tok', 5, { onRetour, onRefused });
+    fire(fakeSocket, 'gl:class:subscribed', { classId: 5 });
+    expect(onRetour).not.toHaveBeenCalled();
+    fire(fakeSocket, 'gl:class:subscription-refused', { classId: 5 });
+    const n = classSubscribes(fakeSocket, 5);
+    expect(onRefused.mock.calls.at(-1)[0].reessayer()).toBe(true);
+    expect(classSubscribes(fakeSocket, 5)).toBe(n + 1);
+    fire(fakeSocket, 'gl:class:subscribed', { classId: 5 });
+    expect(onRetour).toHaveBeenCalledWith({ classId: '5' });
+    fire(fakeSocket, 'gl:class:subscription-refused', { classId: 5 });
+    fire(fakeSocket, 'gl:market:trade-changed', { classId: 5 });
+    expect(onRetour).toHaveBeenCalledTimes(2);
+    unsub();
+  });
 });

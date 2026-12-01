@@ -410,7 +410,11 @@ router.post(
 
 /**
  * POST /tenir/question-case/fermer — « Fermer » une question de case sans y répondre (audit du
- * 01/12/2026, lot M, J17). Corps : `{ markerId, teamId? }` (`teamId` pour le prof).
+ * 01/12/2026, lot M, J17). Corps : `{ markerId, teamId?, questionCode? }` (`teamId` pour le
+ * prof ; `questionCode`, la question que l'écran ferme, facultatif pour un client en cache).
+ *
+ * J26 (audit du 02/12/2026) : seule la présentation du **même acteur** se referme (et, avec
+ * `questionCode`, seulement celle-là) ; la présentation d'un autre écran reste à l'écran.
  *
  * La question reste due (rien ne se retire, elle reste à jouer) ; l'évènement
  * `question_case_fermee` dit à la projection qu'elle n'est plus à l'écran. Jamais refusée pour
@@ -449,6 +453,10 @@ router.post(
       if (spectateur) return res.json({ ok: true, fermee: false });
     }
     const markerId = parseId(req.body?.markerId);
+    const questionCode =
+      typeof req.body?.questionCode === 'string'
+        ? req.body.questionCode.trim().slice(0, 64) || null
+        : null;
     const { fermee, event } =
       teamId && markerId
         ? await fermerQuestionDeCase(db, {
@@ -457,6 +465,7 @@ router.post(
             markerId,
             actorType: acteur.actorType,
             actorId: acteur.actorId,
+            questionCode,
           })
         : { fermee: false, event: null };
     if (event) emitGlGameEvent(gameId, event);

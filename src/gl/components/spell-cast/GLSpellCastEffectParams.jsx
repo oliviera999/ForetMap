@@ -109,6 +109,36 @@ function useBornesPasLibre({ spell, gameId, teamId }) {
 }
 
 /**
+ * Équipes que le serveur accepte comme cible d'un sort qui en vise une autre (Bourrasque) :
+ * `cibles` servi par `GET …/tenir/sorts` (une équipe déjà au camp n'y figure pas, décision du
+ * 1er décembre 2026). `null` tant que la liste n'est pas connue : toutes les autres équipes
+ * restent proposées, et le serveur refuse une cible au camp avant tout débit.
+ */
+function useCiblesServeur({ spell, gameId, teamId, actif }) {
+  const code = String(spell?.spell_code || spell?.spellCode || '');
+  const [cibles, setCibles] = useState(null);
+  const lire = actif && !!gameId && teamId != null && !!code;
+  useEffect(() => {
+    if (!lire) return undefined;
+    let annule = false;
+    setCibles(null);
+    apiGL(`/api/gl/games/${gameId}/tenir/sorts?teamId=${teamId}`)
+      .then((data) => {
+        if (annule) return;
+        const sort = (Array.isArray(data?.moments) ? data.moments : [])
+          .flatMap((m) => m.sorts || [])
+          .find((x) => String(x.code) === code);
+        if (sort && Array.isArray(sort.cibles)) setCibles(sort.cibles.map(Number));
+      })
+      .catch(() => {});
+    return () => {
+      annule = true;
+    };
+  }, [lire, gameId, teamId, code]);
+  return cibles;
+}
+
+/**
  * Paramètres que l'assistant doit demander pour ce sort v2, déduits du **type d'effet** (part
  * publique servie par le serveur), de `cible` et de `peuple` — plus du code du sort : un sort
  * créé de toute pièce sur un type connu se lance tel quel. Repli sur les codes historiques
@@ -231,7 +261,16 @@ export function GLSpellCastEffectParams({
   const choixDelta = deltaChoix(spell);
   const libre = pasLibreDe(spell);
   const bornes = useBornesPasLibre({ spell, gameId, teamId });
+  const ciblesServeur = useCiblesServeur({
+    spell,
+    gameId,
+    teamId,
+    actif: needs.includes('cible'),
+  });
   const others = teams.filter((t) => Number(t.id) !== Number(teamId));
+  const ciblesProposees = ciblesServeur
+    ? others.filter((t) => ciblesServeur.includes(Number(t.id)))
+    : others;
   const otherPeople = others.filter((t) => (teamType ? t.type !== teamType : true));
   const set = (k, v) => onChange?.({ ...(value || {}), [k]: v });
   const v = value || {};
@@ -285,7 +324,7 @@ export function GLSpellCastEffectParams({
             onChange={(e) => set('targetTeamId', Number(e.target.value) || null)}
           >
             <option value="">—</option>
-            {others.map((t) => (
+            {ciblesProposees.map((t) => (
               <option key={t.id} value={t.id}>
                 {t.name}
               </option>

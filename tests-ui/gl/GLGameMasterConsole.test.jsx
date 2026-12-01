@@ -1,5 +1,6 @@
-import { describe, test, expect, vi, beforeEach, beforeAll } from 'vitest';
-import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
+import { useState } from 'react';
+import { describe, test, expect, vi, beforeEach, beforeAll, afterEach } from 'vitest';
+import { render, screen, waitFor, fireEvent, within, act } from '@testing-library/react';
 import { GLGameMasterConsole } from '../../src/gl/components/GLGameMasterConsole.jsx';
 
 const apiGlMock = vi.fn();
@@ -225,6 +226,128 @@ describe('GLGameMasterConsole', () => {
 
     await waitFor(() => {
       expect(screen.getByText(/Sélectionnez ou créez une partie/i)).toBeTruthy();
+    });
+  });
+
+  describe('formulaire de partie (J28, N2)', () => {
+    /** Harnais qui garde `gameState` comme le parent : la réponse du PUT revient en props. */
+    function Harness({ initial }) {
+      const [state, setState] = useState(initial);
+      return (
+        <GLGameMasterConsole
+          {...baseProps}
+          gameState={state}
+          onGameStateChange={(next) => setState(next)}
+        />
+      );
+    }
+
+    function putCalls() {
+      return apiGlMock.mock.calls.filter(
+        ([path, method]) => path === '/api/gl/games/42' && method === 'PUT',
+      );
+    }
+
+    function stateWith(gamePatch, extra = {}) {
+      return {
+        ...loadedGameState,
+        ...extra,
+        game: { ...loadedGameState.game, ...gamePatch },
+      };
+    }
+
+    function installPut(handler) {
+      const base = apiGlMock.getMockImplementation();
+      apiGlMock.mockImplementation((path, method, body) => {
+        if (path === '/api/gl/games/42' && method === 'PUT') return handler(body);
+        return base(path, method, body);
+      });
+    }
+
+    let confirmSpy;
+    beforeEach(() => {
+      confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    });
+    afterEach(() => confirmSpy.mockRestore());
+
+    test('J28 : en pause (jeu classique), renommer n’envoie pas le chapitre inchangé', async () => {
+      const initial = stateWith({ status: 'paused' });
+      installPut((body) => Promise.resolve(stateWith({ status: 'paused', name: body.name }, {})));
+      render(<Harness initial={initial} />);
+      const input = await screen.findByDisplayValue('Partie active', {}, { timeout: 5000 });
+      fireEvent.change(input, { target: { value: 'Partie renommée' } });
+      await waitFor(() => expect(putCalls().length).toBe(1), { timeout: 3000 });
+      const body = putCalls()[0][2];
+      expect(body.name).toBe('Partie renommée');
+      expect(body).not.toHaveProperty('chapterId');
+    });
+
+    test('J28 : « Tenir » en pause, renommer n’envoie pas le chapitre', async () => {
+      const initial = stateWith({ status: 'paused' }, { tenir: { enabled: true } });
+      installPut((body) =>
+        Promise.resolve(
+          stateWith({ status: 'paused', name: body.name }, { tenir: { enabled: true } }),
+        ),
+      );
+      render(<Harness initial={initial} />);
+      const input = await screen.findByDisplayValue('Partie active', {}, { timeout: 5000 });
+      fireEvent.change(input, { target: { value: 'Partie Tenir' } });
+      await waitFor(() => expect(putCalls().length).toBe(1), { timeout: 3000 });
+      expect(putCalls()[0][2]).not.toHaveProperty('chapterId');
+    });
+
+    test('N2 : un chapitre choisi pendant l’envoi du nom n’est pas écrasé par la réponse', async () => {
+      const chapters = [
+        { id: 1, title: 'Chapitre test', plateau_number: 1 },
+        { id: 2, title: 'Chapitre deux', plateau_number: 2 },
+      ];
+      const initial = stateWith({ status: 'draft' });
+      let releaseFirst;
+      installPut((body) => {
+        if (putCalls().length === 1) {
+          return new Promise((resolve) => {
+            releaseFirst = () =>
+              resolve(stateWith({ status: 'draft', name: body.name, chapter_id: 1 }));
+          });
+        }
+        return Promise.resolve(
+          stateWith({ status: 'draft', name: body.name, chapter_id: body.chapterId ?? 1 }),
+        );
+      });
+      function HarnessChapters() {
+        const [state, setState] = useState(initial);
+        return (
+          <GLGameMasterConsole
+            {...baseProps}
+            chapters={chapters}
+            gameState={state}
+            onGameStateChange={(next) => setState(next)}
+          />
+        );
+      }
+      render(<HarnessChapters />);
+      const input = await screen.findByDisplayValue('Partie active', {}, { timeout: 5000 });
+      fireEvent.change(input, { target: { value: 'Nom tapé' } });
+      await waitFor(() => expect(putCalls().length).toBe(1), { timeout: 3000 });
+
+      // PUT du nom en vol : le prof choisit le chapitre 2.
+      await act(async () => {
+        fireEvent.change(screen.getByDisplayValue('Plateau 1 — Chapitre test'), {
+          target: { value: '2' },
+        });
+      });
+      expect(screen.getByDisplayValue('Plateau 2 — Chapitre deux')).toBeTruthy();
+
+      await act(async () => {
+        releaseFirst();
+      });
+      // La réponse (chapitre 1) ne ramène pas le menu en arrière…
+      expect(screen.getByDisplayValue('Plateau 2 — Chapitre deux')).toBeTruthy();
+      expect(screen.getByDisplayValue('Nom tapé')).toBeTruthy();
+      // … et le chapitre part au PUT suivant.
+      await waitFor(() => expect(putCalls().length).toBe(2), { timeout: 3000 });
+      expect(putCalls()[1][2].chapterId).toBe(2);
+      expect(putCalls()[1][2].name).toBe('Nom tapé');
     });
   });
 });

@@ -49,7 +49,8 @@ Une douzaine de minutes de jeu, puis l'activité du jour.
 - L'ordre des équipes est fixé : la plus en retard joue d'abord. Dès le tour 2, une équipe seule en dernière place
   est poussée de trois cases par le vent ; sa carte dit « Porté par le vent : la case ne joue pas. ». Si le vent la
   pose au camp, c'est une arrivée : la phrase ne s'affiche pas, « un seul dé » s'efface, et la première équipe au camp
-  prend l'Avant-garde.
+  prend l'Avant-garde. De même pendant le tour, si une Bourrasque ou une Progression pose une équipe au camp : c'est
+  une arrivée, la case ne se joue pas. Une Bourrasque ne vise jamais une équipe déjà au camp.
 - **Olu glisse une erreur exprès** (à partir de la marche 2 du chapitre 1). Elle s'affiche en projection et sur
   chaque tablette d'équipe. La première équipe qui la corrige gagne un point de Lumière pour la classe.
 - Une phrase au plus sur la nouveauté du jour ; Olu la dit aussi à l'écran. On n'explique pas les règles : la classe
@@ -176,7 +177,8 @@ bourses. Geste par geste :
 1. « Lancer les dés » ; la case d'arrivée s'applique.
 2. Sur une case question : « Répondre à la question », puis, après une bonne réponse, la sonde (toucher un dessin du
    plateau du bloc). Si la classe ne veut pas répondre : « Passer la question ». « Fermer » referme la question sans
-   y répondre : elle reste à jouer (la main ne passe toujours pas), et la projection lève son flou.
+   y répondre : elle reste à jouer (la main ne passe toujours pas), et la projection lève son flou. « Fermer » ne
+   referme que la question montrée par cet écran : celle qu'une tablette a reprise ensuite reste posée chez elle.
 3. « Fouiller » : toucher le dessin ; une question si c'est une zone.
 4. « Lire » : faire tenir une page de l'autre peuple.
 5. « Jeter un sort », au besoin.

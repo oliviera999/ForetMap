@@ -279,4 +279,121 @@ describe('GLChapterMapStudio', () => {
     });
     expect(onInfo).toHaveBeenCalledWith('Repère dupliqué');
   });
+
+  describe('supprimer un repère occupé (audit G&L du 02/12, C26, contrat du lot E)', () => {
+    const MARKER = { id: 9, label: 'Repère test', x_pct: 10, y_pct: 20, order_index: 0 };
+
+    function occupe(equipes) {
+      const err = new Error('Une équipe est sur cette case : elle repartira du départ.');
+      err.status = 409;
+      err.code = 'REPERE_OCCUPE';
+      err.body = { error: err.message, code: 'REPERE_OCCUPE', equipes };
+      return err;
+    }
+
+    function mountWithDelete(equipes) {
+      apiGlMock.mockImplementation(async (url, method) => {
+        if (String(url).includes('/api/gl/kingdom-map/zones')) return { zones: [] };
+        if (method === 'DELETE') {
+          if (String(url).endsWith('?confirm=1')) return { ok: true };
+          throw occupe(equipes);
+        }
+        return { items: [] };
+      });
+      const onReload = vi.fn();
+      const onInfo = vi.fn();
+      const onError = vi.fn();
+      render(
+        <GLChapterMapStudio
+          chapterId={42}
+          chapterSlug="foret-magique"
+          chapterTitle="Forêt magique"
+          mapImageUrl="/maps/map-foret.svg"
+          markers={[MARKER]}
+          zoneMusicEnabled={false}
+          onReload={onReload}
+          onError={onError}
+          onInfo={onInfo}
+        />,
+      );
+      return { onReload, onInfo, onError };
+    }
+
+    async function clickDelete() {
+      await waitFor(() => {
+        expect(screen.getByRole('button', { name: /Repère test/i })).toBeTruthy();
+      });
+      fireEvent.click(screen.getByRole('button', { name: /Repère test/i }));
+      await waitFor(() => {
+        expect(screen.getByRole('button', { name: /^Supprimer$/ })).toBeTruthy();
+      });
+      fireEvent.click(screen.getByRole('button', { name: /^Supprimer$/ }));
+    }
+
+    const deletes = () => apiGlMock.mock.calls.filter(([, method]) => method === 'DELETE');
+
+    test('409 REPERE_OCCUPE → seconde confirmation → `?confirm=1`', async () => {
+      const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+      const { onInfo, onReload, onError } = mountWithDelete([
+        { teamId: 3, teamName: 'Gnomes A', gameId: 7, gameName: 'Partie X', gameStatus: 'live' },
+      ]);
+      await clickDelete();
+
+      await waitFor(() => expect(deletes()).toHaveLength(2));
+      expect(deletes().map(([url]) => url)).toEqual([
+        '/api/gl/chapters/admin/markers/9',
+        '/api/gl/chapters/admin/markers/9?confirm=1',
+      ]);
+      expect(confirmSpy).toHaveBeenCalledTimes(2);
+      expect(confirmSpy.mock.calls[0][0]).toBe('Supprimer ce repère ?');
+      expect(confirmSpy.mock.calls[1][0]).toBe(
+        'Une équipe est sur cette case (Gnomes A, partie Partie X) : elle repartira du départ. Supprimer quand même ?',
+      );
+      await waitFor(() => expect(onInfo).toHaveBeenCalledWith('Repère supprimé'));
+      expect(onReload).toHaveBeenCalled();
+      expect(onError).not.toHaveBeenCalled();
+      confirmSpy.mockRestore();
+    });
+
+    test('plusieurs équipes : message au pluriel', async () => {
+      const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+      mountWithDelete([
+        { teamId: 3, teamName: 'Gnomes A', gameId: 7, gameName: 'Partie X', gameStatus: 'live' },
+        {
+          teamId: 4,
+          teamName: 'Licornes B',
+          gameId: 8,
+          gameName: 'Partie Y',
+          gameStatus: 'paused',
+        },
+      ]);
+      await clickDelete();
+
+      await waitFor(() => expect(deletes()).toHaveLength(2));
+      expect(confirmSpy.mock.calls[1][0]).toBe(
+        'Des équipes sont sur cette case (Gnomes A, partie Partie X ; Licornes B, partie Partie Y) : elles repartiront du départ. Supprimer quand même ?',
+      );
+      confirmSpy.mockRestore();
+    });
+
+    test('seconde confirmation refusée : aucun second appel', async () => {
+      const confirmSpy = vi
+        .spyOn(window, 'confirm')
+        .mockReturnValueOnce(true)
+        .mockReturnValueOnce(false);
+      const { onInfo, onError } = mountWithDelete([
+        { teamId: 3, teamName: 'Gnomes A', gameId: 7, gameName: 'Partie X', gameStatus: 'live' },
+      ]);
+      await clickDelete();
+
+      await waitFor(() => expect(confirmSpy).toHaveBeenCalledTimes(2));
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 20));
+      });
+      expect(deletes()).toHaveLength(1);
+      expect(onInfo).not.toHaveBeenCalledWith('Repère supprimé');
+      expect(onError).not.toHaveBeenCalled();
+      confirmSpy.mockRestore();
+    });
+  });
 });

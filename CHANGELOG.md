@@ -9,6 +9,209 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Sécurité
+
+- Dépendances : `npm audit fix` pour l'avis GHSA-37g9-w4hg-h9qr (`ws` 8.0.0–8.22.2, épuisement mémoire par réponses pong ; `ws` 8.23.1, `socket.io-adapter` 2.5.9), qui bloquait l'étape `npm audit` de la CI.
+
+### Corrigé — G&L : repères des chapitres, serveur (audit du 2 décembre 2026, lot E)
+
+- **C26** : supprimer un repère sur lequel se trouve une équipe d'une partie non terminée (brouillon
+  compris) demande confirmation : `DELETE /api/gl/chapters/admin/markers/:markerId` répond 409
+  `REPERE_OCCUPE` avec la liste des équipes, rien n'est écrit ; `?confirm=1` supprime (l'équipe
+  repartira du départ). Toute suppression est journalisée (`gl_chapter_marker_delete`). Un repère
+  inconnu répond 404 au lieu de 200.
+- **C26, import** : la resynchronisation des repères compte, en simulation comme en application, les
+  équipes renvoyées au départ (`report.totals.teams_reset`, `report.reperes_occupes`) ; le panneau
+  d'import l'affiche (« dont N équipes renvoyées au départ ») ; une application qui supprime des
+  repères est journalisée (`gl_chapters_import_sync_reperes`).
+- **C26 bis** : `POST /api/gl/chapters/admin/:id/markers` relit le repère créé par son `insertId`
+  (en création parallèle, une réponse pouvait porter le repère d'un autre appel).
+### Corrections — G&L : imports et administration serveur (audit du 2 décembre 2026, lot D)
+
+- **C24 — import des sorts** : la lecture verrouillante des sorts réglés à l'écran ne rend plus un
+  ensemble vide sur un interblocage ou un dépassement d'attente ; l'erreur remonte et
+  `withTransaction` rejoue l'import, qui garde le sort réglé (coût, rattachements) et le compte
+  « conservé ». Seule une colonne absente (base antérieure à la migration 392) est tolérée. Même
+  durcissement pour les zones de chasse dessinées à l'écran.
+- **C27 — « Revenir au contour du fichier »** ne reprend que la géométrie (polygone, centre, case la
+  plus proche sur les repères du chapitre en base, `geometrie_prete`, marque levée) ; l'indice, la
+  question, l'ordre, l'activation et `polygone_ref` ne bougent plus, et un feuillet ou une question
+  passés inactifs ne bloquent plus. Refus `409` avec un `code` et un message par cas
+  (`ZONE_ABSENTE_FICHIER`, `PLATEAU_DIFFERENT`, `SANS_CONTOUR`, `CONTOUR_INVALIDE`).
+- **C28 — « Tout effacer » de la médiathèque** : contrôle d'usage strict, sans cache ; une table
+  illisible (hors table absente) ou une source trop longue répond `503` `USAGE_ILLISIBLE`, sans rien
+  supprimer ni journaliser. Sources d'usage ajoutées : musiques des zones du royaume
+  (`music_url`, `music_urls_json`) et icônes des repères de chapitre (`icon_url`).
+- **E33 — détacher un compte maître du jeu** : le refus « aucun compte » et le libellé d'audit
+  nomment le logiciel par la marque ; les sockets G&L sont revérifiées dès le détachement.
+- Tests : `tests/gl-tenir-sorts-interblocage.test.js`, `tests/gl-staff-detach-route.test.js`
+  (nouveaux), `tests/gl-chasse-zones-admin.test.js`, `tests/media-library-usage.test.js`,
+  `tests/gl-media-library-suppression.test.js`. Docs : `docs/API.md`,
+  `docs/reference/gl/carte-du-royaume.md`.
+### Corrigé — G&L : report des retours de zone corrigés en prod (audit du 2 décembre 2026, C25)
+
+- **Migration `405_gl_zones_retours_corriges_prod.sql`** : reprend tel quel le SQL appliqué en prod
+  le 01/12/2026 avec l'accord du prof (8 retours et 2 énoncés de GQCM9305, QCM0182, QCM0195,
+  QCM0037, QCM0009 et QCM0364, dont les retours scientifiquement faux « endémique » et « personne
+  ne dort »), plus la nouvelle photo de QCM0037 (rose de Jéricho à la place d'un lotus). Chaque
+  `UPDATE` est gardé par l'ancienne valeur exacte (`BINARY`) : sans effet en prod, idempotent
+  ailleurs, une retouche n'est jamais écrasée.
+- Fixture `tests/fixtures/gl-questions-zones-p2-p4.json` et retour `c` de QCM0195 dans
+  `data/gl/tenir/qcm-feedbacks-zones.json` alignés sur la prod. Le générateur de la 404 annule les
+  remplacements de la 405 avant de générer : la 404, déjà appliquée en prod, ne change pas.
+- Tests : `tests/gl-migration-zones-reecritures.test.js` rejoue la 404 puis la 405 (état final =
+  fixture, second passage sans effet, gardes de la 405 sur un retour, un énoncé et la photo).
+### Corrigé — G&L : écrans d'administration de contenus (audit du 2 décembre 2026, lot G)
+
+- **E34 et N3, zones de chasse** : « Revenir au contour du fichier » et « Effacer » demandent une
+  confirmation en « danger » avant d'appeler le serveur (« Le contour tracé à la main sera remplacé
+  par celui du catalogue. ») ; un refus ne fait aucun appel, la réussite s'affiche.
+- **E36, photo de QCM** : l'adresse reste dans un brouillon pendant la frappe et ne s'enregistre qu'à
+  la sortie du champ (ou sur Entrée), si elle est valide (vide, `https://` ou `/uploads/` ; nouvelle
+  aide `adressePhotoValide`). Une adresse vidée puis remise ne part plus seule et ne fait plus vider
+  six métadonnées par le serveur ; une adresse invalide n'est pas enregistrée et un message le dit.
+- **E37, grimoire** : l'éditeur d'un sort « Tenir à deux » signale ses réglages non enregistrés
+  (`onDirtyChange`) ; le panneau des sortilèges demande confirmation avant d'ouvrir un autre sort,
+  un nouveau sort ou une autre catégorie. Docs de référence `carte-du-royaume.md`,
+  `qcm-et-pedagogie.md` et `economie-marche-sorts.md` mises à jour.
+### Corrigé — G&L : console du MJ, formulaire de partie (lot H de l'audit du 2 décembre 2026)
+
+- **J28** : l'enregistrement automatique du formulaire de partie n'envoie plus le chapitre que
+  s'il diffère de celui de la partie, et jamais en « Tenir à deux » hors brouillon
+  (`buildGameEditPayload(form, status, { tenir, currentChapterId })`). Un formulaire périmé ne fait
+  plus refuser tout le PUT (409 `CHAPITRE_VERROUILLE`) ni replacer les équipes en jeu classique.
+- **P4** (décision du 01/12) : en jeu classique, choisir un autre chapitre en pause demande une
+  confirmation dans la bannière, avec le message du mode de déplacement ; refusée, rien ne change ni
+  ne part. Revenir au chapitre de la partie, ou changer en brouillon, ne demande rien.
+- **J30** : l'aide sous le menu « Chapitre » en pause suit le mode de déplacement (« case départ »
+  en chemin numéroté ; « plus de position, posez-les » en déplacement libre).
+- **N2** : la réponse du serveur est fusionnée dans le formulaire (`mergeAutoSaveForm`) et la clé
+  de remise à zéro ne dépend plus que de la partie : un chapitre ou un nom saisi pendant un envoi
+  n'est plus écrasé, et part à l'enregistrement suivant.
+- Doc : `docs/reference/gl/guide-du-mj.md` (confirmation du changement de chapitre).
+### Corrigé — G&L : moteur, question coupée, camp, chapardeur (audit du 2 décembre 2026, lot B)
+
+- **M23** : réglage « questions de case » coupé, une trace écrite avant la coupure n'est plus
+  servie dans `round.questionsEnAttente` (`GET /games/:id`, `GET …/tenir/tour`) : la tablette ne
+  garde plus « Répondre » sans issue (`loadRoundView`).
+- **J27** : l'évènement `arrivee_camp` porte le tour de l'arrivée (`roundNumber`) ;
+  `arriveeAuCampTx` le reçoit de ses appelants (vent : le tour qu'il ouvre). L'aperçu des honneurs
+  dit « arrivée au tour 2 » et non plus « au tour 1 » pour une équipe posée au camp par le vent ;
+  un ancien évènement retombe sur le tour du vent, puis sur l'heuristique d'avant.
+- **M24** : la conversion cœurs → gemmes de la migration 373 (cause `migration`) n'est plus
+  comptée en « gemmes gagnées ».
+- **Chapardeur et nid** (décision du 01/12) : les absents du tour ne sont plus visités ni servis
+  (le Retrait reste compté) ; la rendue passe la réserve de la caravane (gemme au plafond) ; sans
+  bénéficiaire, la gemme va à la réserve. Réserve coupée et personne de présent qui puisse la
+  recevoir : le nid reste en place jusqu'à la prochaine page (choix du prof, § 13.4 point 4).
+- **Doc** : `docs/API.md`, `docs/GL_TENIR_A_DEUX_REGLES.md` § 13, `economie-marche-sorts.md` ;
+  `guide-du-mj.md` explique le plateau du prof face à Relance (aucun code).
+### Corrections — G&L : front de jeu et temps réel (audit du 2 décembre 2026, lot I)
+
+- **J26 — « Fermer » une question de case** : la fermeture ne referme plus la présentation d'un
+  autre écran. `POST /api/gl/games/:id/tenir/question-case/fermer` accepte `questionCode`
+  (facultatif) et n'écrit `question_case_fermee` que si la dernière présentation vient du **même
+  acteur** (prof, tablette ou élève) et, avec le code, de cette question. Le prof qui ferme sa
+  fenêtre pour laisser la tablette répondre ne lève plus le flou de la projection, et la tablette ne
+  referme plus l'« Autre question » du prof. La main se rend comme avant. Les deux écrans
+  (`useGLMarkerArrival`, `useGlQuestionDeCase`) envoient le code.
+- **J29 — journal de partie** : « dernière requête gagne » (`useGlGameJournal`) ; une réponse
+  « toutes équipes » tardive n'écrase plus la vue filtrée, et un rechargement différé armé avant un
+  changement de filtre ou de partie est annulé.
+- **A26 — retour en salle** : le serveur accuse un abonnement accepté (`gl:game:subscribed`,
+  `gl:class:subscribed`) ; le client efface alors le refus et prévient les écrans (`onRetour`), qui
+  se relisent. Pendant le refus, chaque écran (poste, compte d'élève, tablette, projection, Marché,
+  assistant de sort) affiche « Cet écran ne reçoit plus le voyage pour l'instant. Il réessaie tout
+  seul. » (`src/gl/constants/tempsReel.js`) et, si sa relecture passe, réessaie tout de suite
+  (`reessayer()`, une fois par série de refus) ; le journal de partie se relit au retour.
+  Commentaire de la durée du jeton G&L corrigé dans `lib/realtime.js`.
+- Docs : `docs/API.md`, `docs/reference/gl/guide-du-mj.md`, `docs/reference/gl/deroule-partie.md`.
+### Corrigé — G&L : jetons staff et comptes (audit du 2 décembre 2026, lot A)
+
+- **A21** : le jeton staff porte `staffUserId`, le compte ForetMap auquel la ligne `gl_admins`
+  était liée à l'émission (`null` sans lien), posé par `buildGlAdminClaims` pour toutes les voies
+  (mot de passe, Google, administrateur ForetMap, LTI, MCP, profil, mot de passe). L'hydratation
+  (`staffBindingMatches`) refuse le jeton après un détachement ou une reprise de la ligne : requêtes,
+  sockets à la revérification et prise de contrôle ouverte par ce jeton (`actorStaffUserId`). Jetons
+  émis avant la correction : acceptés sur une ligne liée à époque égale, ou sur une ligne sans lien
+  (défaut du § 13.4, point 1, option b), jusqu'à leur expiration.
+- **A22** : « Voir comme » n'expire plus après le jeton de l'acteur (`401` s'il lui reste moins de
+  60 s) ; « Quitter » rend la session d'origine (heure de début, époque et compte d'émission repris,
+  expiration bornée par la prise de contrôle) au lieu d'un jeton neuf de pleine durée.
+- **A23** : une ligne staff existante garde son rôle quel que soit le mode de connexion ; `admin`
+  n'est posé qu'à la création d'une ligne pour un administrateur ForetMap.
+- **A24, A24 bis** : « Changer mon mot de passe » et le profil staff refusent une ligne sans lien
+  (`403`, « reconnectez-vous pour le rattacher ») ; plus de repli par l'adresse ni de lien refait.
+- **A25** : synchronisation Moodle — `uniquePlayerPseudo` exige le compte du joueur (`ownUserId`),
+  le repli par pseudo qui pouvait donner à un élève l'identifiant d'un autre compte est retiré.
+- **E33** : écran « Comptes maître du jeu » et message du titulaire désactivé sans marque en dur
+  (`getBuildBrand()`, `brandText`), avec une formulation de repli sans nom de logiciel.
+- Tests : `tests/gl-staff-token-binding.test.js` (vraies connexions) ; doc `docs/API.md` et
+  `docs/reference/gl/roles-et-connexion.md`. Avant déploiement : lire en prod
+  `security.jwt_ttl_base_seconds`, qui borne la fenêtre des jetons anciens.
+### Corrigé — G&L : sorts et Marché (audit du 2 décembre 2026, lot C)
+
+- **S27** : une Bourrasque ou une Progression qui pose une équipe au camp vaut arrivée (décision
+  du 01/12) — « un seul dé » effacé, première arrivée notée (Avant-garde), évènement
+  `arrivee_camp` ; la case ne se joue pas. Une Progression qui joue la case arrivait déjà, une
+  seule fois (`lib/glSpellEffectsApply.js`).
+- **Bourrasque sur une équipe déjà au camp** (§ 13.4, point 3, tranché par le prof le 01/12) :
+  refusée avant tout débit, 409 `SPELL_CIBLE_AU_CAMP` (« Cette équipe est déjà au camp :
+  choisissez-en une autre. Rien n'est dépensé. ») à l'ouverture du pot, au lancement et sous
+  verrou dans l'effet ; `GET …/tenir/sorts` sert la liste `cibles` de la Bourrasque (équipes hors
+  camp) et ne la propose pas sans cible. L'assistant de lancement (`GLSpellCastEffectParams.jsx`)
+  lit `cibles` et ne propose plus une équipe au camp (branché à l'intégration ; test
+  `tests-ui/gl/GLSpellCastEffectParams.test.jsx`).
+- **S28** : le Relais demandé depuis le camp est refusé au bon motif, 409 `SPELL_DEPUIS_CAMP`
+  (« Votre équipe est déjà au camp : le Relais ne se lance pas d'ici. Rien n'est dépensé. »),
+  à l'ouverture du pot, au lancement et sous verrou (fenêtre étroite, § 13.4 point 15).
+- **S25** : répondre à une annonce quand l'échange déjà en cours avec l'auteur est figé par
+  « J'accepte » est refusé (409, « Un échange avec cette personne est déjà en cours et une offre
+  y est acceptée : termine-le ou annule-le dans l'onglet Échanges, puis réponds à nouveau. ») ;
+  l'échange garde son annonce et ses offres, la nouvelle annonce reste ouverte. Texte de
+  `TRADE_FROZEN` : « Les offres sont figées tant qu'une case « J'accepte » est cochée : décoche la tienne, ou demande à l'autre de décocher la sienne. »
+- **S26** (inchangé par décision) : `tests/gl-tenir-limite-seance-veillee.test.js` fige le
+  compte d'un sort de veillée dans la séance de la veillée ; l'exception du Mentorat est écrite.
+  **S24** (doc seule) : le donneur déduit le plafond du receveur par sa propre bourse, accepté.
+- Docs : `docs/API.md`, `docs/GL_TENIR_A_DEUX_REGLES.md`, `docs/reference/gl/`
+  (`economie-marche-sorts.md`, `deroule-partie.md`, `chapitres-et-progression.md`).
+### Tests — G&L : lot K de l'audit du 2 décembre 2026 (T5 à T7, tests instables)
+
+- **T5 — `tests/gl-tour-phases.test.js`** ne dépend plus de l'ordre des fichiers : il fixe le bonus
+  du dé gris à la valeur E1 `{1:3,2:4,3:5,4:6}` dans `before()`, attend `4 + 3` et restaure la
+  valeur (ou supprime la ligne) dans `after()`. Seconde dépendance trouvée en le lançant seul : le
+  « mot du Passeur » n'existait que si `gl-tenir-import` avait chargé le jeu d'exemple avant ; la
+  suite pose une page du Passeur au plateau 1 quand la base n'en a aucune, et la retire en sortie.
+  Accessoires : `gl-settings-cache` remet les réglages `gameplay.%` qu'il efface,
+  `gl-voile` remet le bonus trouvé au lieu de supprimer la ligne, et
+  `data/gl/tenir/exemple/reglages-defaut.json` est aligné sur E1 (`"1": 3`).
+- **T6 — `e2e/gl-tenir-trame-ordre-main.spec.js`** suit la décision A17 : « Tout accepter » fait
+  entrer la première tablette de l'équipe, la seconde est acceptée une par une par le prof
+  (`GET /tenir/sessions`, puis `POST /tenir/sessions/:id/accepter`).
+- **T7 — `tests/gl-players-import-class-resolution.test.js`** fait son ménage dans un `after()` :
+  joueurs des classes du test, leur compte passerelle `users`, puis les classes portant son
+  tampon. Ses classes `is_demo = 1` ne détournent plus la partie de démonstration de l'e2e
+  `gl-demo-modes`.
+### Corrections — Enregistrement automatique des éditeurs (audit G&L du 2 décembre 2026, lot F)
+
+- **E31 (régression de #826)** : `useDebouncedAutoSave` ne renvoie plus, par défaut, la saisie
+  mise en file d'une fiche quittée pendant un envoi en vol : la file est vidée au changement de
+  clé. La nouvelle option `keepQueuedOnReset` (JSDoc : exige un `onSave` sans état) garde l'envoi
+  pour la fiche quittée ; elle est activée par `useAdminCrud` et l'éditeur des zones du royaume.
+  Les trois écrans fautifs sont corrigés en plus : la fiche biodiversité ForetMap n'envoie plus
+  `PUT /api/plants/A` avec le contenu de B (fiche lue par une ref) ; fermer l'éditeur des
+  tutoriels G&L pendant la création ne crée plus un second tutoriel ; taper pendant la création
+  d'un repère du studio ne crée plus un second repère (séance d'ajout).
+- **E32** : avec l'option, la file a une place par fiche, vidée dans l'ordre d'arrivée : la frappe
+  de la fiche quittée n'est plus écrasée par une frappe de la suivante, et un échec ne retire que
+  la place de la fiche en échec.
+- **E35** : tutoriels G&L, ouvrir B pendant la création de A ne pose plus l'id de A sur le
+  brouillon de B (A n'est plus écrasé) ; un second envoi de la même séance met à jour le tutoriel
+  créé au lieu d'en créer un autre.
+- **C26 (studio)** : supprimer un repère occupé (réponse 409 `REPERE_OCCUPE`) demande une seconde
+  confirmation qui nomme les équipes, puis renvoie `DELETE …?confirm=1` ; refusée, aucun second
+  appel. Contrat serveur porté par le lot E.
+
 ### Documentation — G&L : revue avant correction de l'audit du 2 décembre 2026
 
 - **`docs/AUDIT_BUGS_GL_2026-12-02.md`, § 13** : revue des 32 constats et des trois points du § 12
