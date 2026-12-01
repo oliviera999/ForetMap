@@ -65,4 +65,45 @@ describe('GLSpeciesEditorPanel', () => {
       { timeout: 3000 },
     );
   });
+
+  test('changer de biome avec une fiche ouverte la ferme sans POST (E15)', async () => {
+    apiGlMock.mockImplementation(async (path, method = 'GET') => {
+      if (path === '/api/gl/biomes') {
+        return [
+          { slug: 'sahara', nom: 'Sahara' },
+          { slug: 'savane', nom: 'Savane' },
+        ];
+      }
+      if (String(path).startsWith('/api/gl/admin/species?biomeSlug=sahara')) {
+        return { items: [{ species_code: 'SP0001', nom_commun: 'Fennec', type: 'faune' }] };
+      }
+      if (String(path).startsWith('/api/gl/admin/species?')) return { items: [] };
+      if (path === '/api/gl/admin/species/SP0001' && method === 'GET') {
+        return {
+          species: {
+            species_code: 'SP0001',
+            biome_slug: 'sahara',
+            type: 'faune',
+            nom_commun: 'Fennec',
+            statut: 'actif',
+          },
+        };
+      }
+      if (method === 'POST') throw new Error('Cette espèce existe déjà');
+      return {};
+    });
+
+    render(<GLSpeciesEditorPanel />);
+    await waitFor(() => expect(screen.getByText('Fennec')).toBeInTheDocument());
+    fireEvent.click(screen.getByText('Fennec'));
+    await waitFor(() => expect(screen.getByDisplayValue('SP0001')).toBeInTheDocument());
+
+    fireEvent.change(screen.getByLabelText('Biome du catalogue'), {
+      target: { value: 'savane' },
+    });
+
+    await waitFor(() => expect(screen.queryByDisplayValue('SP0001')).not.toBeInTheDocument());
+    await new Promise((resolve) => setTimeout(resolve, 1100));
+    expect(apiGlMock.mock.calls.filter(([, m]) => m === 'POST' || m === 'PUT')).toHaveLength(0);
+  });
 });

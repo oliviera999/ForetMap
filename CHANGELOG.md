@@ -162,6 +162,22 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - **P13** : en partie « Tenir à deux » démarrée, le peuple d'une équipe ne change plus
   (`409 PEUPLE_VERROUILLE`) ; la console grise le menu « Type » avec une aide. Le jeu classique
   n'est pas concerné.
+### Corrigé — G&L : éditeurs à liste (audit des bugs du 30/11, lot 11)
+
+- **E15** — sorts et espèces : changer de catégorie ou de biome avec une fiche ouverte ferme la
+  fiche sans l'enregistrer. Avant, la frappe suivante envoyait un POST du code existant (409 en
+  boucle). Nouveau `closeItem(extra)` dans `useAdminCrud` (fiche fermée, formulaire vierge,
+  autosave réarmé sans envoi).
+- **E16** — un sort du grimoire « Tenir à deux » ouvert garde son éditeur dédié quand une
+  recherche l'exclut de la liste : la nature du sort est mémorisée à l'ouverture.
+- **E11** — éditeur de sorts : la catégorie choisie dans la fiche est enregistrée (elle était
+  remplacée par celle du filtre), et le filtre la suit après l'enregistrement ; après une édition
+  en masse, la fiche ouverte reprend la valeur appliquée, la frappe suivante ne la défait plus.
+  `useAdminCrud` accepte `onSaved(entité)` ; `useGlSpellsBulkEdit` passe `{ field, value, codes }`
+  à `onApplySuccess`.
+- **E22** — listes filtrées : « dernière réponse gagne » dans `useAdminCrud.loadList` (sorts,
+  espèces, glossaire G&L, éditeurs de QCM), dans la gestion des utilisateurs G&L et dans le
+  glossaire élève. Sans partie chargée, le glossaire élève ne se recharge plus en boucle.
 
 ### Documentation — G&L : revue avant correction de l'audit des bugs du 30/11 (01/12/2026)
 

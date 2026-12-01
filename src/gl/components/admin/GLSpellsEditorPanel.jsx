@@ -28,6 +28,10 @@ export function GLSpellsEditorPanel() {
   const [bulkError, setBulkError] = useState('');
   // Création d'un sort du grimoire v2 de toute pièce (éditeur dédié, sans code).
   const [creatingTenir, setCreatingTenir] = useState(false);
+  // Grimoire v2 « Tenir à deux » : mémorisé à l'ouverture de la fiche (audit 2026-11-30, E16).
+  // Le déduire de la liste filtrée basculait sur le formulaire historique dès qu'une recherche
+  // excluait le sort ouvert.
+  const [selectedTenir, setSelectedTenir] = useState(false);
 
   const listPath = useMemo(() => {
     if (!categorySlug) return null;
@@ -39,7 +43,6 @@ export function GLSpellsEditorPanel() {
   const {
     items,
     selectedCode,
-    setSelectedCode,
     form,
     setForm,
     setField,
@@ -53,6 +56,7 @@ export function GLSpellsEditorPanel() {
     loadList,
     loadItem,
     startNew,
+    closeItem,
     runAction,
   } = useGlAdminCrud({
     listPath,
@@ -61,9 +65,22 @@ export function GLSpellsEditorPanel() {
     entityKey: 'spell',
     emptyForm: EMPTY_FORM,
     toForm: spellToForm,
-    toPayload: (f) => formToPayload({ ...f, category_slug: categorySlug || f.category_slug }),
+    // La catégorie choisie dans la fiche l'emporte sur le filtre (audit 2026-11-30, E11).
+    toPayload: (f) => formToPayload({ ...f, category_slug: f.category_slug || categorySlug }),
     newFormExtra: { category_slug: categorySlug },
     onItemLoaded: (spell) => {
+      // La fiche fait foi ; la ligne de liste reste un repli si la fiche ne porte pas le champ.
+      setSelectedTenir(
+        Number(spell?.tenir_v2) === 1 ||
+          (spell?.tenir_v2 == null &&
+            items.some(
+              (row) => row.spell_code === spell?.spell_code && Number(row.tenir_v2) === 1,
+            )),
+      );
+      if (spell?.category_slug) setCategorySlug(spell.category_slug);
+    },
+    // Le filtre suit la catégorie enregistrée : le sort reste visible dans la liste (E11).
+    onSaved: (spell) => {
       if (spell?.category_slug) setCategorySlug(spell.category_slug);
     },
     isAutoSaveReady: (f) => Boolean(categorySlug) && String(f.nom || '').trim().length > 0,
@@ -78,19 +95,21 @@ export function GLSpellsEditorPanel() {
 
   const filteredItems = useMemo(() => filterSpells(items, filterQ), [items, filterQ]);
   // Grimoire v2 « Tenir à deux » : éditeur dédié (le CRUD historique refuse ces sorts).
-  const selectedIsTenir = useMemo(
-    () =>
-      Boolean(selectedCode) &&
-      items.some((row) => row.spell_code === selectedCode && Number(row.tenir_v2) === 1),
-    [items, selectedCode],
-  );
+  const selectedIsTenir = Boolean(selectedCode) && selectedTenir;
   const visibleCodes = useMemo(() => filteredItems.map((row) => row.spell_code), [filteredItems]);
 
   const bulk = useGlSpellsBulkEdit({
     visibleCodes,
     reloadList: loadList,
     onApplyStart: () => setInfo(''),
-    onApplySuccess: (message) => setInfo(message),
+    onApplySuccess: (message, { field, value, codes } = {}) => {
+      setInfo(message);
+      // La fiche ouverte reprend la valeur appliquée : sinon la frappe suivante renvoyait
+      // l'ancienne et défaisait l'édition en masse pour ce sort (audit 2026-11-30, E11).
+      if (field && selectedCode && !selectedIsTenir && codes?.includes(selectedCode)) {
+        setField(field, value);
+      }
+    },
     onApplyError: (message) => setBulkError(message),
   });
 
@@ -127,8 +146,8 @@ export function GLSpellsEditorPanel() {
           ? `Sort supprimé (retiré de ${unlinked} chapitre${unlinked > 1 ? 's' : ''}).`
           : 'Sort supprimé.',
       );
-      setSelectedCode(null);
-      setForm({ ...EMPTY_FORM, category_slug: categorySlug });
+      closeItem({ category_slug: categorySlug });
+      setSelectedTenir(false);
       await loadList();
     }, 'Suppression impossible');
   }
@@ -150,7 +169,10 @@ export function GLSpellsEditorPanel() {
           value={categorySlug}
           onChange={(e) => {
             setCategorySlug(e.target.value);
-            setSelectedCode(null);
+            // Ferme la fiche sans l'enregistrer : la garder ouverte sans code envoyait un
+            // POST du code existant à la frappe suivante (audit 2026-11-30, E15).
+            closeItem({ category_slug: e.target.value });
+            setSelectedTenir(false);
             // La sélection de lot porte sur des codes de la catégorie quittée :
             // la conserver appliquerait le réglage à des sorts hors écran.
             bulk.clearChecked();
@@ -266,6 +288,7 @@ export function GLSpellsEditorPanel() {
             variant="secondary"
             onClick={() => {
               setCreatingTenir(false);
+              setSelectedTenir(false);
               startNew();
             }}
             disabled={loading || !categorySlug}
