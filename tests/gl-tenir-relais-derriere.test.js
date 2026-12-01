@@ -4,8 +4,9 @@
  * Audit du 01/12/2026, S3 (décision du prof du 01/12) — le Relais (SL044) ne fait venir
  * qu'une équipe **strictement derrière** le lanceur. Sans équipe derrière lui (égalité de case
  * comprise), ou quand le lanceur est au camp (§ 13.4, point 4 : refusé), le sort n'est pas
- * proposé, le pot ne s'ouvre pas et le lancement est refusé — 409 `SPELL_AUCUNE_CIBLE`, avant
- * tout débit. Fixtures anonymes.
+ * proposé, le pot ne s'ouvre pas et le lancement est refusé, avant tout débit — 409
+ * `SPELL_AUCUNE_CIBLE` sans équipe derrière, 409 `SPELL_DEPUIS_CAMP` depuis le camp (audit du
+ * 02/12, S28 : le motif dit vrai). Fixtures anonymes.
  */
 
 require('./helpers/setup');
@@ -21,6 +22,8 @@ const api = (c, p) => `/api/gl/games/${c.game.id}${p}`;
 let stamp = Date.now();
 
 const MESSAGE = 'Aucune équipe derrière vous : rien n’est dépensé.';
+const MESSAGE_CAMP =
+  'Votre équipe est déjà au camp : le Relais ne se lance pas d’ici. Rien n’est dépensé.';
 const membres = (c, i) => c.players.filter((p) => Number(p.teamId) === Number(c.teams[i].id));
 
 async function partie() {
@@ -115,16 +118,46 @@ test('S3 : égalité de case → refusé (une équipe sur la case du lanceur n�
   assert.equal(refus.body.code, 'SPELL_AUCUNE_CIBLE');
 });
 
-test('S3 : lanceur au camp → non proposé et refusé, même avec des équipes derrière', async () => {
+test('S3, S28 : lanceur au camp → non proposé et refusé au bon motif (SPELL_DEPUIS_CAMP)', async () => {
   const c = await partie();
   const camp = c.markers.length - 1;
   await poser(c, [camp, 2, 3, 4]);
   const eleve = membres(c, 0)[0];
   assert.ok(!(await sortsServis(c, 0, eleve.token)).includes('SL044'));
-  const refus = await ouvrirPot(c, 0, eleve.token);
-  assert.equal(refus.status, 409, JSON.stringify(refus.body));
-  assert.equal(refus.body.code, 'SPELL_AUCUNE_CIBLE');
+  // Audit du 02/12, S28 : une liste chargée avant l'arrivée, ou l'assistant du prof, peut encore
+  // le demander — le refus dit la vraie raison, pour l'élève comme pour le prof.
+  for (const jeton of [eleve.token, c.adminToken]) {
+    const refus = await ouvrirPot(c, 0, jeton);
+    assert.equal(refus.status, 409, JSON.stringify(refus.body));
+    assert.equal(refus.body.code, 'SPELL_DEPUIS_CAMP');
+    assert.equal(refus.body.error, MESSAGE_CAMP);
+  }
   assert.equal(await caseDe(c, 1), 2, 'personne ne bouge');
+});
+
+test('S28 : pot ouvert avant l’arrivée du lanceur au camp → lancement 409 SPELL_DEPUIS_CAMP, rien n’est débité', async () => {
+  const c = await partie();
+  const camp = c.markers.length - 1;
+  await poser(c, [4, 6, 1, 7]);
+  const eleve = membres(c, 0)[0];
+  const pot = await ouvrirPot(c, 0, eleve.token);
+  assert.equal(pot.status, 201, JSON.stringify(pot.body));
+
+  // Le lanceur arrive au camp avant le lancement.
+  await poser(c, [camp, 6, 1, 7]);
+  const avant = await bourses(c);
+  const refus = await request(app)
+    .post(api(c, `/spell-casts/drafts/${pot.body.draft.id}/launch`))
+    .set(auth(eleve.token));
+  assert.equal(refus.status, 409, JSON.stringify(refus.body));
+  assert.equal(refus.body.code, 'SPELL_DEPUIS_CAMP');
+  assert.equal(refus.body.error, MESSAGE_CAMP);
+  assert.deepEqual(await bourses(c), avant, 'rien n’est débité');
+  const statut = await db.queryOne('SELECT status FROM gl_spell_cast_drafts WHERE id = ?', [
+    pot.body.draft.id,
+  ]);
+  assert.equal(statut.status, 'collecting');
+  assert.equal(await caseDe(c, 2), 1, 'personne ne bouge');
 });
 
 test('S3 : l’équipe derrière passe devant après le pot → lancement 409, rien n’est débité', async () => {

@@ -56,11 +56,17 @@ Sur une tablette, personne n'a rien à calculer ; au tableau, le pot n'affiche q
   Répondre à une annonce ouvre un **échange à deux**, négociable jusqu'à ce que les deux acceptent ; l'annonce se ferme
   à la conclusion ou à la clôture de la partie. Si l'élève qui répond avait déjà un échange en cours avec l'auteur
   (ouvert depuis une autre annonce), cet échange reprend les termes de la nouvelle annonce : c'est elle qui se ferme
-  à la conclusion, l'autre reste ouverte.
+  à la conclusion, l'autre reste ouverte. Sauf si l'un des deux a déjà coché « J'accepte » dans cet échange (les
+  offres sont alors figées) : la réponse est refusée et l'élève lit « Un échange avec cette personne est déjà en cours
+  et une offre y est acceptée : termine-le ou annule-le dans l'onglet Échanges, puis réponds à nouveau. ». Rien ne
+  bouge ; il peut toujours annuler l'échange figé, puis répondre. Changer une offre figée dit « Les offres sont
+  figées tant qu'une case « J'accepte » est cochée. »
 - **Le don** : des gemmes ou une copie de page, sans accord du receveur, aussitôt, dans la limite de son plafond (le
-  surplus reste au donneur). Le donneur n'apprend jamais combien le receveur possède : si une partie seulement passe,
-  il lit « Une partie de ton don n'a pas pu passer : elle te reste. », sans chiffre ; si rien ne peut passer, « Ce
-  don ne peut pas passer pour l'instant. ». Le journal de la classe garde la ligne du don avec la quantité passée.
+  surplus reste au donneur). Si une partie seulement passe, le donneur lit « Une partie de ton don n'a pas pu
+  passer : elle te reste. » ; si rien ne peut passer, « Ce don ne peut pas passer pour l'instant. ». Ces messages ne
+  donnent aucun chiffre, mais le donneur voit sa bourse baisser de ce qui est vraiment passé : il peut en déduire que
+  le receveur a atteint le plafond. C'est accepté (décision du 1er décembre 2026) ; le journal de la classe garde de
+  toute façon la ligne du don avec la quantité passée.
 - **Gemmes et pages, rien d'autre.** Les pages se copient : le découvreur garde son nom. Un élève sans gemme peut
   chercher et recevoir. Un élève en retrait ne voit pas la place.
 - **Le comptoir des parures** : douze parures, de 2 à 8 gemmes, dont deux rares. Une parure achetée reste à l'élève
@@ -74,26 +80,26 @@ Sur une tablette, personne n'a rien à calculer ; au tableau, le pot n'affiche q
 Les sorts se rangent à l'écran en **cinq moments** : « Avant de lancer », « Après le jet », « Pendant le tour »,
 « Pendant l'activité », « Au camp ou en veillée ». L'écran ne montre que ce qui se lance et se paie à cet instant.
 
-| Famille  | Sort         | Coût      | Ce qu'il fait                                                                                                                     | Qui l'applique |
-| -------- | ------------ | --------- | --------------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| Commun   | Progression  | 2 la case | juste après le jet : l'équipe choisit d'avancer ou de reculer, et de combien de cases (6 au plus) ; la case d'arrivée ne joue pas | le jeu         |
-| Commun   | Farce        | 1         | la mascotte d'une autre équipe danse 10 secondes                                                                                  | le jeu         |
-| Licornes | Lanterne     | 2         | la zone où une page dort, la plus proche du pion, se révèle                                                                       | le jeu         |
-| Licornes | Bourrasque   | 2         | une autre équipe avance de 3 cases, sans effet de case                                                                            | le jeu         |
-| Licornes | Grand Regard | 3         | une fouille de plus pour chaque équipe ce tour-ci                                                                                 | le jeu         |
-| Gnomes   | Sentier      | 2         | avant le jet : la prochaine case Souffle ne fait rien à l'équipe                                                                  | le jeu         |
-| Gnomes   | Abri         | 2         | une autre équipe garde ses fouilles et ne pâlit pas ce tour-ci, même sous le voile                                                | le jeu         |
-| Gnomes   | Relais       | 3         | l'équipe la plus en retard, si elle est derrière le lanceur, rejoint sa case                                                      | le jeu         |
-| Pacte    | Cordée       | 4         | offerte à une équipe de l'autre peuple : au prochain tour, les deux avancent du meilleur de leurs deux jets                       | le jeu         |
-| Travail  | Question     | 2         | poser une question au prof hors cartes, pendant l'activité                                                                        | le prof        |
-| Travail  | Conseil      | 2         | trente secondes avec une autre équipe                                                                                             | le prof        |
-| Travail  | Pause        | 3         | cinq minutes de pause d'équipe                                                                                                    | le prof        |
-| Travail  | Rôle         | 2         | choisir son rôle à la séance suivante                                                                                             | le prof        |
-| Camp     | Esquive      | 3         | reporter un rendu (une fois par trimestre)                                                                                        | le prof        |
-| Camp     | Mentorat     | 3         | expliquer deux minutes à la classe une page ou une espèce                                                                         | le prof        |
-| Camp     | Lettre       | 2         | une page écrite par l'élève entre au carnet de la classe, en marge, après relecture                                               | le prof        |
-| Camp     | Choix        | 4         | choisir son équipe au prochain chapitre                                                                                           | le prof        |
-| Camp     | Consécration | 8         | au 3e trimestre : vert au bulletin ; visible grisée dès le chapitre 1, comme but de l'année                                       | le prof        |
+| Famille  | Sort         | Coût      | Ce qu'il fait                                                                                                                                                            | Qui l'applique |
+| -------- | ------------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------- |
+| Commun   | Progression  | 2 la case | juste après le jet : l'équipe choisit d'avancer ou de reculer, et de combien de cases (6 au plus) ; la case d'arrivée ne joue pas, mais le camp compte comme une arrivée | le jeu         |
+| Commun   | Farce        | 1         | la mascotte d'une autre équipe danse 10 secondes                                                                                                                         | le jeu         |
+| Licornes | Lanterne     | 2         | la zone où une page dort, la plus proche du pion, se révèle                                                                                                              | le jeu         |
+| Licornes | Bourrasque   | 2         | une autre équipe, pas encore au camp, avance de 3 cases, sans effet de case ; posée au camp, elle y arrive                                                               | le jeu         |
+| Licornes | Grand Regard | 3         | une fouille de plus pour chaque équipe ce tour-ci                                                                                                                        | le jeu         |
+| Gnomes   | Sentier      | 2         | avant le jet : la prochaine case Souffle ne fait rien à l'équipe                                                                                                         | le jeu         |
+| Gnomes   | Abri         | 2         | une autre équipe garde ses fouilles et ne pâlit pas ce tour-ci, même sous le voile                                                                                       | le jeu         |
+| Gnomes   | Relais       | 3         | l'équipe la plus en retard, si elle est derrière le lanceur, rejoint sa case                                                                                             | le jeu         |
+| Pacte    | Cordée       | 4         | offerte à une équipe de l'autre peuple : au prochain tour, les deux avancent du meilleur de leurs deux jets                                                              | le jeu         |
+| Travail  | Question     | 2         | poser une question au prof hors cartes, pendant l'activité                                                                                                               | le prof        |
+| Travail  | Conseil      | 2         | trente secondes avec une autre équipe                                                                                                                                    | le prof        |
+| Travail  | Pause        | 3         | cinq minutes de pause d'équipe                                                                                                                                           | le prof        |
+| Travail  | Rôle         | 2         | choisir son rôle à la séance suivante                                                                                                                                    | le prof        |
+| Camp     | Esquive      | 3         | reporter un rendu (une fois par trimestre)                                                                                                                               | le prof        |
+| Camp     | Mentorat     | 3         | expliquer deux minutes à la classe une page ou une espèce                                                                                                                | le prof        |
+| Camp     | Lettre       | 2         | une page écrite par l'élève entre au carnet de la classe, en marge, après relecture                                                                                      | le prof        |
+| Camp     | Choix        | 4         | choisir son équipe au prochain chapitre                                                                                                                                  | le prof        |
+| Camp     | Consécration | 8         | au 3e trimestre : vert au bulletin ; visible grisée dès le chapitre 1, comme but de l'année                                                                              | le prof        |
 
 - **Ouverture par chapitre**, qui s'ajoute d'un chapitre au suivant : chapitre 1, Progression, Farce, Lanterne,
   Bourrasque, Sentier, Relais, Question ; chapitre 2, Grand Regard, Abri, Cordée, Conseil, Pause, Rôle ; chapitre 3,
@@ -105,7 +111,19 @@ Les sorts se rangent à l'écran en **cinq moments** : « Avant de lancer », «
 - **Relais** : il n'est proposé que si une équipe est vraiment derrière celle qui le lance (une équipe sur la même
   case ne compte pas), et jamais quand l'équipe qui le lance est au camp. Si l'équipe derrière passe devant entre la
   préparation du pot et le lancement, le Relais fait venir l'équipe suivante encore derrière ; s'il n'en reste aucune,
-  le lancement est refusé et rien n'est dépensé : « Aucune équipe derrière vous : rien n'est dépensé. »
+  le lancement est refusé et rien n'est dépensé : « Aucune équipe derrière vous : rien n'est dépensé. ». Si c'est
+  l'équipe qui le lance qui est arrivée au camp entre-temps (une liste de sorts restée ouverte, ou l'assistant du
+  prof), le refus dit : « Votre équipe est déjà au camp : le Relais ne se lance pas d'ici. Rien n'est dépensé. »
+- **Bourrasque** : une équipe déjà au camp n'apparaît pas dans le choix de la cible ; si toutes les autres équipes y
+  sont, le sort n'est pas proposé. Si la cible arrive au camp entre la préparation du pot et le lancement, le
+  lancement est refusé et rien n'est dépensé : « Cette équipe est déjà au camp : choisissez-en une autre. Rien n'est
+  dépensé. » (décision du 1er décembre 2026).
+- **Arrivée au camp par un sort** : une Bourrasque ou une Progression qui pose une équipe au camp vaut une arrivée,
+  comme le vent : « un seul dé » s'efface, et la première équipe au camp prend l'Avant-garde. La case ne se joue pas.
+- **Limites « par séance » et veillée** : un sort du Travail lancé en veillée compte dans la séance de la veillée,
+  même s'il vaut toute la séance suivante. Une équipe qui a lancé « Question » pendant le tour ne la relance pas en
+  veillée ; une équipe qui l'a lancée en veillée peut la relancer à la séance suivante. Exception : le Mentorat (un
+  par séance et par classe) compte la veillée dans la séance suivante.
 - **Esquive, une fois par trimestre** : les vacances comptent dans le trimestre qui précède (Noël dans le 1er, l'été
   dans le 3e). Une Esquive lancée le 15 décembre empêche une seconde le 26 ; la suivante se lance à la rentrée de
   janvier.

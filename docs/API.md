@@ -532,7 +532,14 @@ cours de la classe, `live` **ou en pause** (audit du 30/11/2026, S6). Un échang
 quand il aboutit, l'annonce passe `conclue`, que le répondant soit le premier ou un suivant (S8).
 Un répondant qui a déjà un échange en cours avec l'auteur le reprend : l'échange prend alors
 l'annonce à laquelle il répond, et l'annonce qu'il portait avant en est détachée et reste ouverte
-(audit du 01/12/2026, S19).
+(audit du 01/12/2026, S19). Sauf si cet échange est **figé** (une case « J'accepte » cochée) :
+`POST /annonces/:id/repondre` répond alors **409** « Un échange avec cette personne est déjà en
+cours et une offre y est acceptée : termine-le ou annule-le dans l'onglet Échanges, puis réponds
+à nouveau. » (code interne `ANNONCE_ECHANGE_FIGE`, le corps ne porte que `error`) ; l'échange
+garde son annonce et ses offres, la nouvelle annonce reste ouverte sans échange. Annuler
+l'échange n'est pas bloqué par le gel (audit du 02/12/2026, S25). Le refus `TRADE_FROZEN` d'une
+offre modifiée dit désormais « Les offres sont figées tant qu'une case « J'accepte » est
+cochée. »
 
 **Grimoire du voyageur** : `POST /api/gl/voyageur/spells/flair/cast { x, y }` (verdict seul,
 empreinte partagée ; en veillée seulement : un tour ouvert — phase autre que `clos` — ou une partie
@@ -717,7 +724,24 @@ tableau, rien ne change.
     `SPELL_AUCUNE_CIBLE`** (« Aucune équipe derrière vous : rien n'est dépensé. ») avant tout
     débit. L'effet rejoue ce choix sous verrou, sur les positions courantes : si l'équipe
     derrière est passée devant entre-temps, c'est la suivante qui vient, ou le même 409, et la
-    transaction annule le débit (S3).
+    transaction annule le débit (S3). Lanceur **au camp** : **409 `SPELL_DEPUIS_CAMP`** (« Votre
+    équipe est déjà au camp : le Relais ne se lance pas d'ici. Rien n'est dépensé. ») à
+    l'ouverture du pot comme au lancement, et sous verrou dans l'effet (audit du 02/12/2026,
+    S28 : le motif dit vrai) ; `SPELL_AUCUNE_CIBLE` reste le refus « aucune équipe derrière ».
+- **Arrivée au camp par un sort** (audit du 02/12/2026, S27, décision du 01/12) : une Bourrasque
+  (`move_delta_cible`) ou une Progression (`move_delta`) qui pose une équipe au camp vaut
+  arrivée — « un seul dé » effacé, première arrivée notée (Avant-garde), évènement
+  `arrivee_camp` — sans que la case se joue (aucun `marker_effect`, aucune question), comme le
+  vent de la caravane. `effectResult` porte alors `camp: true` et `premiereArrivee`. Une
+  Progression qui joue la case (`gameplay.tenir_progression_applique_case`) arrive déjà, une
+  seule fois.
+- **Bourrasque sur une équipe déjà au camp** (§ 13.4, point 3, tranché par le prof le
+  01/12/2026) : refusée avant tout débit — `POST …/drafts` (avec `effectParams.targetTeamId`) et
+  `POST …/drafts/:draftId/launch` répondent **409 `SPELL_CIBLE_AU_CAMP`** (« Cette équipe est
+  déjà au camp : choisissez-en une autre. Rien n'est dépensé. ») ; l'effet rejoue le contrôle
+  sous verrou et la transaction annule le débit. `GET …/tenir/sorts` sert, pour une Bourrasque,
+  `cibles` (identifiants des équipes visables : ni la lanceuse, ni une équipe au camp) et ne la
+  propose pas quand cette liste est vide.
   - **Sort éteint par un réglage** (Relance, `gameplay.tenir_relance`) : `POST …/drafts` et
     `POST …/launch` répondent **409 `SPELL_ETEINT`** (« Ce sort n'est pas en jeu : rien
     n'a été dépensé. »), escalier ou non ; `SPELL_ESCALIER` reste réservé à un
@@ -886,6 +910,8 @@ Au tableau, rien ne change. En `hybride` et sur `tablette`, les équipes jouent 
   ouverts au chapitre, compatibles avec le peuple de l'équipe, **lançables maintenant** (mêmes
   contrôles qu'au lancement) **et payables** (bourses des membres + réserve de l'équipe) ; un
   moment vide est omis. `offerte: true` (et `cout: 0`) pour la Cordée offerte du plateau 4.
+  Une Bourrasque porte `cibles` (équipes visables, hors camp) ; elle n'est pas servie sans cible
+  (audit du 02/12/2026).
 - `GET …/tenir/tour` → chaque équipe porte `casesAVenir` : les six cases suivantes (`index`,
   `label`, `eventType`, `tonalite`), arrêtées au camp. L'information que donnait la Boussole est
   donc affichée gratuitement avant le jet.

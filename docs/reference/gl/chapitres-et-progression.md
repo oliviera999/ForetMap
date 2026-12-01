@@ -122,7 +122,8 @@ sortir du lot.
 
 ### Le camp
 
-La dernière case du plateau est **le camp**. La première équipe arrivée gagne l'honneur de l'**Avant-garde** ;
+La dernière case du plateau est **le camp**. La première équipe arrivée (par un jet, par le vent, ou posée là par une
+Bourrasque ou une Progression) gagne l'honneur de l'**Avant-garde** ;
 ensuite, à chaque tour, son jet fait avancer l'équipe la plus en retard. Le prof clôt le chapitre quand les quatre
 équipes sont au camp, ou à la date qu'il a fixée (la caravane porte les retardataires).
 
