@@ -371,4 +371,105 @@ describe('useGlGameRuntime', () => {
     rerender(defaultProps({ showStaffAdminUi: true, isMjMapControls: true, isAdmin: true }));
     expect(result.current.markerArrivalEnabled).toBe(true);
   });
+  // Audit 30/11/2026, lot 4 (`reloadGame`) : deux relectures croisées — la plus ancienne revient
+  // la dernière. Seule la réponse la plus récente s'applique, erreurs comprises.
+  describe('reloadGame : la réponse la plus récente gagne', () => {
+    function differe() {
+      let resolve;
+      let reject;
+      const promise = new Promise((res, rej) => {
+        resolve = res;
+        reject = rej;
+      });
+      return { promise, resolve, reject };
+    }
+
+    async function monterAvecFile() {
+      const file = [];
+      vi.mocked(apiGL).mockImplementation(async (url) => {
+        if (url === '/api/gl/auth/me') {
+          return { auth: { userType: 'gl_player', userId: 7, gameId: 42 } };
+        }
+        if (url === '/api/gl/games/42') {
+          const d = differe();
+          file.push(d);
+          return d.promise;
+        }
+        return {};
+      });
+      const props = defaultProps();
+      const hook = renderRuntime(props);
+      await waitFor(() => expect(file.length).toBe(1));
+      // Lecture de montage servie, puis deux relectures en vol.
+      await act(async () => {
+        file[0].resolve({ game: { id: 42, name: 'montage' }, teams: [] });
+      });
+      await waitFor(() => expect(hook.result.current.gameState?.game?.name).toBe('montage'));
+      let p1;
+      let p2;
+      act(() => {
+        p1 = hook.result.current.reloadGame();
+        p2 = hook.result.current.reloadGame();
+      });
+      await waitFor(() => expect(file.length).toBe(3));
+      return { ...hook, props, file, p1, p2 };
+    }
+
+    it('l’ancienne lecture qui revient après la récente est ignorée', async () => {
+      const { result, file, p1, p2 } = await monterAvecFile();
+      await act(async () => {
+        file[2].resolve({ game: { id: 42, name: 'récente' }, teams: [] });
+        await p2;
+      });
+      expect(result.current.gameState.game.name).toBe('récente');
+      await act(async () => {
+        file[1].resolve({ game: { id: 42, name: 'périmée' }, teams: [] });
+        await p1;
+      });
+      expect(result.current.gameState.game.name).toBe('récente');
+    });
+
+    it('une erreur de l’ancienne lecture n’écrase pas la récente', async () => {
+      const { result, props, file, p1, p2 } = await monterAvecFile();
+      await act(async () => {
+        file[2].resolve({ game: { id: 42, name: 'récente' }, teams: [] });
+        await p2;
+      });
+      props.setError.mockClear();
+      await act(async () => {
+        file[1].reject(new Error('Réseau perdu'));
+        await p1;
+      });
+      expect(props.setError).not.toHaveBeenCalledWith('Réseau perdu');
+      expect(result.current.gameState.game.name).toBe('récente');
+    });
+
+    it('changement de partie active : la réponse de l’ancienne partie ne s’applique plus', async () => {
+      const lectures = {};
+      vi.mocked(apiGL).mockImplementation(async (url) => {
+        if (url === '/api/gl/auth/me') {
+          return { auth: { userType: 'gl_player', userId: 7, gameId: 42 } };
+        }
+        const m = /^\/api\/gl\/games\/(\d+)$/.exec(url);
+        if (m) {
+          const d = differe();
+          (lectures[m[1]] ||= []).push(d);
+          return d.promise;
+        }
+        return {};
+      });
+      const { result } = renderRuntime(defaultProps());
+      await waitFor(() => expect(lectures['42']?.length).toBe(1));
+      act(() => result.current.setActiveGameId(43));
+      await waitFor(() => expect(lectures['43']?.length).toBe(1));
+      await act(async () => {
+        lectures['43'][0].resolve({ game: { id: 43, name: 'nouvelle' }, teams: [] });
+      });
+      await waitFor(() => expect(result.current.gameState?.game?.id).toBe(43));
+      await act(async () => {
+        lectures['42'][0].resolve({ game: { id: 42, name: 'ancienne' }, teams: [] });
+      });
+      expect(result.current.gameState.game.id).toBe(43);
+    });
+  });
 });

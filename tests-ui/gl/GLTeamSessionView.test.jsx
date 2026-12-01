@@ -2,6 +2,7 @@ import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, fireEvent, within, act } from '@testing-library/react';
 import { resetGlTenirOluCache } from '../../src/gl/hooks/useGlTenirOlu.js';
 import { GLTeamSessionView } from '../../src/gl/components/tenir/GLTeamSessionView.jsx';
+import { GL_EQUIPE_ETAT_EVENT } from '../../src/gl/services/glEquipeEtatEvents.js';
 
 const apiGlMock = vi.fn();
 vi.mock('../../src/gl/services/apiGL.js', () => ({
@@ -496,5 +497,70 @@ describe('GLTeamSessionView — tablette d’équipe', () => {
     await waitFor(() =>
       expect(onEnded).toHaveBeenCalledWith('Cette tablette n’est plus connectée.'),
     );
+  });
+  // Audit 30/11/2026, lot 4 (`reloadGame`) : la plus ancienne relecture qui revient la dernière
+  // n'écrase pas l'état récent — ni par ses données, ni par son erreur.
+  describe('relectures croisées : la réponse la plus récente gagne', () => {
+    function brancherEnFile(file) {
+      const state = etat();
+      apiGlMock.mockImplementation((path) => {
+        if (path === '/api/gl/games/7') {
+          let resolve;
+          let reject;
+          const promise = new Promise((res, rej) => {
+            resolve = res;
+            reject = rej;
+          });
+          file.push({ resolve, reject });
+          return promise;
+        }
+        if (path === '/api/gl/games/7/tenir/tour') {
+          return Promise.resolve({ round: state.tenir.round, teams: [] });
+        }
+        if (path === '/api/gl/games/7/chasse') {
+          return Promise.resolve({ pages: [], total: 0, tenues: 0, trouvees: 0 });
+        }
+        if (path === '/api/gl/games/7/tenir/olu')
+          return Promise.resolve({ lignes: [], moments: {} });
+        return Promise.resolve({});
+      });
+      return state;
+    }
+    const nommee = (state, name) => ({ ...state, game: { ...state.game, name } });
+    const relire = () => window.dispatchEvent(new CustomEvent(GL_EQUIPE_ETAT_EVENT));
+
+    test('l’ancienne lecture revenue après la récente est ignorée', async () => {
+      const file = [];
+      const state = brancherEnFile(file);
+      render(<GLTeamSessionView auth={auth} token="tok" onQuit={vi.fn()} onEnded={vi.fn()} />);
+      await waitFor(() => expect(file.length).toBe(1));
+      act(() => relire());
+      await waitFor(() => expect(file.length).toBe(2));
+      await act(async () => {
+        file[1].resolve(nommee(state, 'récente'));
+      });
+      await waitFor(() => expect(plateauProps.current?.gameState?.game?.name).toBe('récente'));
+      await act(async () => {
+        file[0].resolve(nommee(state, 'périmée'));
+      });
+      expect(plateauProps.current.gameState.game.name).toBe('récente');
+    });
+
+    test('l’erreur de l’ancienne lecture ne s’affiche pas par-dessus l’état récent', async () => {
+      const file = [];
+      const state = brancherEnFile(file);
+      render(<GLTeamSessionView auth={auth} token="tok" onQuit={vi.fn()} onEnded={vi.fn()} />);
+      await waitFor(() => expect(file.length).toBe(1));
+      act(() => relire());
+      await waitFor(() => expect(file.length).toBe(2));
+      await act(async () => {
+        file[1].resolve(nommee(state, 'récente'));
+      });
+      await waitFor(() => expect(plateauProps.current?.gameState?.game?.name).toBe('récente'));
+      await act(async () => {
+        file[0].reject(new Error('Le serveur ne répond pas.'));
+      });
+      expect(screen.queryByText('Le serveur ne répond pas.')).toBeNull();
+    });
   });
 });
