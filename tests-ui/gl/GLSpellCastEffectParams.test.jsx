@@ -144,3 +144,65 @@ describe('GLSpellCastEffectParams — Progression, autant de cases que l’équi
     expect(apiGlMock).not.toHaveBeenCalled();
   });
 });
+
+// Bourrasque (décision du 1er décembre 2026) : une équipe déjà au camp ne se vise pas. L'écran ne
+// propose que les cibles servies par `GET …/tenir/sorts` ; sans réponse, toutes restent proposées
+// (le serveur refuse alors avant tout débit).
+describe('Bourrasque : équipe au camp absente du choix de cible', () => {
+  const BOURRASQUE = {
+    spell_code: 'SL010',
+    nom: 'Bourrasque',
+    tenir_v2: true,
+    cible: 'autre_equipe',
+    effet_public: { type: 'move_delta_cible', choix: [-2] },
+  };
+  const EQUIPES = [
+    { id: 2, name: 'Licornes A', type: 'unicorn' },
+    { id: 3, name: 'Gnomes B', type: 'gnome' },
+    { id: 4, name: 'Gnomes C (au camp)', type: 'gnome' },
+  ];
+
+  beforeEach(() => {
+    apiGlMock.mockReset();
+  });
+
+  test('seules les cibles servies par le serveur sont proposées', async () => {
+    apiGlMock.mockResolvedValue({
+      moments: [{ key: 'pendant_tour', sorts: [{ code: 'SL010', cibles: [3] }] }],
+    });
+    render(
+      <GLSpellCastEffectParams
+        spell={BOURRASQUE}
+        teams={EQUIPES}
+        teamId={2}
+        gameId={7}
+        value={{}}
+        onChange={() => {}}
+        onSubmit={() => {}}
+      />,
+    );
+    await waitFor(() =>
+      expect(screen.queryByRole('option', { name: 'Gnomes C (au camp)' })).toBeNull(),
+    );
+    expect(screen.getByRole('option', { name: 'Gnomes B' })).toBeTruthy();
+    expect(apiGlMock).toHaveBeenCalledWith('/api/gl/games/7/tenir/sorts?teamId=2');
+  });
+
+  test('sans réponse du serveur, toutes les autres équipes restent proposées', async () => {
+    apiGlMock.mockRejectedValue(new Error('hors ligne'));
+    render(
+      <GLSpellCastEffectParams
+        spell={BOURRASQUE}
+        teams={EQUIPES}
+        teamId={2}
+        gameId={7}
+        value={{}}
+        onChange={() => {}}
+        onSubmit={() => {}}
+      />,
+    );
+    await waitFor(() => expect(apiGlMock).toHaveBeenCalled());
+    expect(screen.getByRole('option', { name: 'Gnomes B' })).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'Gnomes C (au camp)' })).toBeTruthy();
+  });
+});

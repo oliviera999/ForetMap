@@ -119,8 +119,7 @@ Les sorts se rangent à l'écran en **cinq moments** : « Avant de lancer », «
   l'équipe qui le lance qui est arrivée au camp entre-temps (une liste de sorts restée ouverte, ou l'assistant du
   prof), le refus dit : « Votre équipe est déjà au camp : le Relais ne se lance pas d'ici. Rien n'est dépensé. »
 - **Bourrasque** : elle ne vise jamais une équipe déjà au camp ; si toutes les autres équipes y sont, le sort n'est
-  pas proposé. (Pour l'instant, l'écran de lancement liste encore toutes les autres équipes : choisir une équipe au
-  camp est refusé, sans rien dépenser, et il suffit d'en choisir une autre.) Si la cible arrive au camp entre la préparation du pot et le lancement, le
+  pas proposé, et l'écran de lancement ne propose pas une équipe déjà au camp comme cible. Si la cible arrive au camp entre la préparation du pot et le lancement, le
   lancement est refusé et rien n'est dépensé : « Cette équipe est déjà au camp : choisissez-en une autre. Rien n'est
   dépensé. » (décision du 1er décembre 2026).
 - **Arrivée au camp par un sort** : une Bourrasque ou une Progression qui pose une équipe au camp vaut une arrivée,

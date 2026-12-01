@@ -155,8 +155,9 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   refusée avant tout débit, 409 `SPELL_CIBLE_AU_CAMP` (« Cette équipe est déjà au camp :
   choisissez-en une autre. Rien n'est dépensé. ») à l'ouverture du pot, au lancement et sous
   verrou dans l'effet ; `GET …/tenir/sorts` sert la liste `cibles` de la Bourrasque (équipes hors
-  camp) et ne la propose pas sans cible. Reste à brancher : l'assistant de lancement
-  (`GLSpellCastEffectParams.jsx`, hors du lot) ne lit pas encore `cibles`.
+  camp) et ne la propose pas sans cible. L'assistant de lancement (`GLSpellCastEffectParams.jsx`)
+  lit `cibles` et ne propose plus une équipe au camp (branché à l'intégration ; test
+  `tests-ui/gl/GLSpellCastEffectParams.test.jsx`).
 - **S28** : le Relais demandé depuis le camp est refusé au bon motif, 409 `SPELL_DEPUIS_CAMP`
   (« Votre équipe est déjà au camp : le Relais ne se lance pas d'ici. Rien n'est dépensé. »),
   à l'ouverture du pot, au lancement et sous verrou (fenêtre étroite, § 13.4 point 15).
