@@ -21,7 +21,9 @@ const {
   readPlayerBourses,
   setGlSetting,
 } = require('./helpers/glTenirFixtures');
-const { retreatVoileTx } = require('../lib/glVoile');
+const { retreatVoileTx, advanceVoileTx } = require('../lib/glVoile');
+const { resolveTenirSettings } = require('../lib/glTenir');
+const { getGameplaySettings } = require('../lib/glSettings');
 const { invalidateGameplayCache } = require('../lib/glSettings');
 
 let ctx;
@@ -241,4 +243,56 @@ test('« le voile dort » : pas d’avance ; recul jamais sous −1 ; une seule 
     ctx.game.id,
   ]);
   assert.equal(Number(state.voile_position), 10);
+});
+
+test('M21 : pâlissement réglé à 0 (pourcentage ou maximum) → aucune page ne pâlit', async () => {
+  const zone = await zoneId('cz-p1-02');
+  const settings = await getGameplaySettings();
+  const game = await queryOne(
+    `SELECT g.*, ch.plateau_number FROM gl_games g LEFT JOIN gl_chapters ch ON ch.id = g.chapter_id WHERE g.id = ?`,
+    [ctx.game.id],
+  );
+  const base = resolveTenirSettings(settings, game);
+  const palissement = async () =>
+    JSON.parse(
+      (
+        await queryOne(
+          'SELECT palissement_json AS p FROM gl_game_chasse_pages WHERE game_id = ? AND zone_id = ?',
+          [ctx.game.id, zone],
+        )
+      ).p || '{}',
+    );
+  let round = 1000;
+  for (const reglage of [
+    { palissement_pct: 0, palissement_max: 50 },
+    { palissement_pct: 10, palissement_max: 0 },
+  ]) {
+    // Page trouvée non lue par Licornes A, jamais pâlie ; voile repoussé avant le départ.
+    await execute(
+      "UPDATE gl_game_chasse_pages SET etat = 'trouvee', trouvee_par_team_id = ?, palissement_json = '{}' WHERE game_id = ? AND zone_id = ?",
+      [ctx.teams[2].id, ctx.game.id, zone],
+    );
+    await execute('UPDATE gl_game_tenir_state SET voile_position = -1 WHERE game_id = ?', [
+      ctx.game.id,
+    ]);
+    round += 1;
+    const events = await withTransaction((tx) =>
+      advanceVoileTx(tx, {
+        gameId: ctx.game.id,
+        roundNumber: round,
+        total: 20,
+        settings,
+        resolved: { ...base, ...reglage },
+      }),
+    );
+    const avance = events.find((e) => e.eventType === 'voile_avance');
+    assert.ok(avance, 'le voile avance');
+    assert.ok(avance.payload.teamsUnderVoile.includes(ctx.teams[2].id), 'Licornes A recouvertes');
+    assert.deepEqual(
+      avance.payload.pagesPalies,
+      [],
+      `aucune page ne pâlit (${JSON.stringify(reglage)})`,
+    );
+    assert.deepEqual(await palissement(), {}, 'palissement_json inchangé');
+  }
 });

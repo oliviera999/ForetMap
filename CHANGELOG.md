@@ -9,6 +9,34 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Correctif — G&L (lot C de l'audit du 1er décembre 2026) : défi de case, voile, statistiques
+
+- **M14** : dans l'escalier du chapitre 1, le défi de case ne s'ouvre qu'à la séance 2 (décision
+  du prof du 01/12). Avant, une équipe arrêtée sur une case « Défi d'équipe » le recevait dès la
+  séance 1. `lib/glDefisCase.js › defisActifs` consulte l'escalier ; `GET …/defis-case` rend
+  `actifs: false` tant que le module est fermé.
+- **M21** : un pâlissement réglé à 0 (`tenir_palissement_pct` ou `tenir_palissement_max`) coupe le
+  pâlissement au lieu de retomber sur 10 % / 50 %. Un maximum abaissé sous la valeur d'une page déjà
+  pâlie ne la fait plus « pâlir à 0 % » : elle garde sa valeur (`lib/glVoile.js`).
+- **M22** : « Gemmes gagnées / dépensées » (et les cœurs) se comptent depuis le grand livre des
+  bourses pour toute partie qui en a un : pages tenues, Trame, carnet complet, dons, parures,
+  chapardeur… à la valeur effective (un gain rogné au plafond compte pour ce qui est entré). Hors
+  flux : bourse de départ, réserve de la caravane ; un sort remboursé est déduit des dépenses ; les
+  échanges du Marché restent lus dans leur table. Une partie sans grand livre (avant la migration
+  334) garde l'ancien calcul (`lib/glPlayerStats.js`).
+
+### Documentation — G&L : revue avant correction de l'audit du 1er décembre 2026
+
+- **`docs/AUDIT_BUGS_GL_2026-12-01.md`, § 13** : revue sur `main` (v1.270.5) des 33 constats de
+  l'audit du 01/12 et des constats du 30/11 tranchés par le prof le 01/12 ; six relectures par
+  domaine, rejeu par tests jetables sur des bases locales séparées. 48 constats confirmés à corriger
+  (39 rejoués rouges), P10 et S14 inchangés, aucun faux positif ; sept défauts voisins trouvés en
+  route (dont une fiche d'éditeur qui reçoit le contenu d'une autre, et le trou de #806 sur la
+  consultation). Décisions du prof reportées ; quinze lots définitifs avec consigne autonome
+  (fichiers autorisés, tests rouges d'abord, vérifications), quatre recouvrements nommés avec leur
+  ordre de fusion, migrations 402 à 404 réservées ; points restés ouverts avec leur choix par défaut.
+- Décisions cochées au § 12 de l'audit du 01/12 et au § 13.4 de l'audit du 30/11 ; index
+  `docs/audits/README.md` mis à jour. Aucun code applicatif modifié.
 ### Correctif — G&L : une page trouvée ne diffuse plus les soldes de l'équipe
 
 - En partie « Tenir à deux », l'évènement d'une page découverte qui porte le nouveau solde de chaque

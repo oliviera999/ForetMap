@@ -5,7 +5,9 @@ const { test, before } = require('node:test');
 const assert = require('node:assert');
 const request = require('supertest');
 const { app } = require('../server');
-const { initSchema, execute, queryOne } = require('../database');
+const db = require('../database');
+const { initSchema, execute, queryOne } = db;
+const { applyBourseDeltaTx } = require('../lib/glBourses');
 const { invalidateGameplayCache } = require('../lib/glSettings');
 const {
   createGlAdmin,
@@ -21,6 +23,7 @@ const {
   applySpellCastEvent,
   applyMarketTrade,
   emptyVitalityFlows,
+  buildPlayerStats,
 } = require('../lib/glPlayerStats');
 
 const stamp = Date.now();
@@ -224,4 +227,74 @@ test('GET /api/gl/stats/me — vitalité désactivée masque le bloc', async () 
   assert.strictEqual(res.body.stats.hearts, undefined);
   assert.strictEqual(res.body.stats.species_learned, 1);
   await setVitalityEnabled(true);
+});
+
+test('M22 : partie avec grand livre — pages tenues, Trame, gain rogné compté à l’effectif ; départ, réserve et remboursements à part', async () => {
+  const admin = await createGlAdmin({
+    email: `stats.mj.livre.${stamp}@ecole.local`,
+    displayName: 'MJ Stats livre',
+  });
+  const cls = await createGlClass({ name: `Classe Stats livre ${stamp}`, adminId: admin.id });
+  const cid = Number(cls.id);
+  const joueur = await createGlPlayer({
+    classId: cid,
+    pseudo: `stats-livre-${stamp}`,
+    healthPoints: 0,
+    powerPoints: 0,
+  });
+  const pid = Number(joueur.id);
+  const { chapter } = await createGlChapterWithMarker({ slug: `stats-livre-ch-${stamp}` });
+  const { game, teams } = await createGlGameWithTeams({
+    classId: cid,
+    chapterId: chapter.id,
+    createdBy: admin.id,
+    teams: [{ name: 'Equipe Livre' }],
+  });
+  const gid = Number(game.id);
+  const tid = Number(teams[0].id);
+  await assignPlayerToGameTeam({ gameId: gid, teamId: tid, playerId: pid });
+
+  const mouvement = (dg, cause, extra = {}) =>
+    db.withTransaction((tx) =>
+      applyBourseDeltaTx(tx, { gameId: gid, playerId: pid, dg, cause, ...extra }),
+    );
+  await mouvement(3, 'depart'); // 3 — bourse de départ : ni gagnée ni dépensée
+  await mouvement(2, 'page_tenue'); // 5
+  await mouvement(1, 'trame'); // 6
+  await mouvement(-2, 'sort_pot'); // 4
+  await mouvement(1, 'sort_rembourse'); // 5 — le sort refusé est rendu : dépense nette 1
+  await mouvement(-1, 'don'); // 4
+  // Gain de 3 rogné au plafond (5) : 1 effectif, le surplus (2) part à la réserve de l'équipe.
+  const rogne = await mouvement(3, 'case_positive', { caps: { maxPower: 5 }, reserveTeamId: tid });
+  assert.equal(rogne.dgApplied, 1);
+  assert.ok(rogne.reserve, 'le surplus est entré à la réserve');
+  // Un ancien évènement de vitalité de la même partie ne doit pas être compté en plus du livre.
+  await execute(
+    `INSERT INTO gl_game_events (game_id, team_id, actor_type, actor_id, event_type, payload_json, created_at)
+     VALUES (?, ?, 'mj', ?, 'vitality_change', ?, NOW())`,
+    [
+      gid,
+      tid,
+      String(admin.id),
+      JSON.stringify({ healthDelta: 0, powerDelta: 9, results: [{ playerId: pid }] }),
+    ],
+  );
+
+  const stats = await buildPlayerStats(db, pid, { vitalityEnabled: true });
+  assert.equal(stats.stats.gems, 5);
+  assert.deepEqual(
+    { gagnees: stats.stats.gems_gained, depensees: stats.stats.gems_lost },
+    { gagnees: 4, depensees: 2 },
+    'gagnées : 2 (pages) + 1 (Trame) + 1 (effectif rogné) ; dépensées : 2 − 1 remboursé + 1 (don)',
+  );
+  assert.equal(stats.stats.hearts_gained, 0);
+  assert.equal(stats.stats.hearts_lost, 0);
+});
+
+test('M22 : repli — une partie sans grand livre garde l’ancien calcul (évènements, Marché)', async () => {
+  const stats = await buildPlayerStats(db, playerAId, { vitalityEnabled: true });
+  assert.equal(stats.stats.hearts_gained, 2);
+  assert.equal(stats.stats.hearts_lost, 1);
+  assert.equal(stats.stats.gems_gained, 1);
+  assert.equal(stats.stats.gems_lost, 2);
 });
