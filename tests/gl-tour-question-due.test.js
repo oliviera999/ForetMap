@@ -20,12 +20,13 @@
  */
 
 require('./helpers/setup');
-const { test, before } = require('node:test');
+const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const request = require('supertest');
 const { app } = require('../server');
 const { initSchema, execute, queryOne, queryAll } = require('../database');
-const { createTenirGame } = require('./helpers/glTenirFixtures');
+const { createTenirGame, RELANCE_ALLUMEE, setGlSetting } = require('./helpers/glTenirFixtures');
+const { invalidateModulesCache } = require('../lib/glSettings');
 const { presentTenirJournalEvent } = require('../lib/glJournalPresentTenir');
 
 let ctx;
@@ -298,4 +299,75 @@ test('bonne réponse : la question est soldée, la suite reprend ; après la der
     [ctx.game.id],
   );
   assert.equal(evts.length, 1, 'une seule question passée dans ce tour');
+});
+
+after(async () => {
+  // Défaut du produit : Relance éteinte (le test M16 l'allume pour sa propre partie).
+  await setGlSetting('gameplay.tenir_relance', false);
+  invalidateModulesCache();
+});
+
+/**
+ * Audit du 30/11/2026, M16 — Relance allumée, au tableau : le jet de l'équipe active sur une case
+ * question reste en suspens (la question naît à la confirmation). « Équipe suivante » contrôlait
+ * la question due AVANT de confirmer les arrivées en suspens : la main passait et la question
+ * restait due sans que plus rien ne la propose. Désormais l'arrivée est confirmée d'abord, puis
+ * la question due retient la main (409 `QUESTION_DUE`), l'arrivée restant appliquée.
+ */
+test('M16 : Relance allumée, arrivée en suspens sur une case question → 409 QUESTION_DUE, arrivée appliquée, la main reste', async () => {
+  const jeu = await createTenirGame({ settings: RELANCE_ALLUMEE, stamp: `m16-${Date.now()}` });
+  await execute('UPDATE gl_games SET tenir_surface = ?, tenir_overrides_json = ? WHERE id = ?', [
+    'tableau',
+    JSON.stringify({ surface: 'tableau' }),
+    jeu.game.id,
+  ]);
+  const apiJ = (path) => `/api/gl/games/${jeu.game.id}${path}`;
+  const profJ = auth(jeu.adminToken);
+  await request(app).get(apiJ('/tenir')).set(profJ).expect(200);
+  const ouvert = await request(app).post(apiJ('/tenir/tour/ouvrir')).set(profJ);
+  assert.equal(ouvert.status, 200, JSON.stringify(ouvert.body));
+  const ordreJ = ouvert.body.ordre.map(Number);
+  await request(app).post(apiJ('/tenir/tour/phase')).set(profJ).send({ phase: 'jeu' }).expect(200);
+  const active = ordreJ[0];
+  await execute('UPDATE gl_teams SET position_marker_id = ? WHERE id = ?', [
+    jeu.markers[3].id,
+    active,
+  ]);
+  const jet = await request(app)
+    .post(apiJ('/tenir/lancer'))
+    .set(profJ)
+    .send({ mode: 'physique', teamId: active, faces: [1, 1] });
+  assert.equal(jet.status, 201, JSON.stringify(jet.body));
+  assert.equal(jet.body.arrival?.enSuspens, true, JSON.stringify(jet.body.arrival));
+
+  const refus = await request(app).post(apiJ('/tenir/tour/equipe-suivante')).set(profJ).send({});
+  assert.equal(refus.status, 409, JSON.stringify(refus.body));
+  assert.equal(refus.body.code, 'QUESTION_DUE');
+
+  const round = await queryOne(
+    'SELECT equipe_active_id FROM gl_game_rounds WHERE game_id = ? AND round_number = 1',
+    [jeu.game.id],
+  );
+  assert.equal(Number(round.equipe_active_id), active, 'l’équipe active ne change pas');
+  const suspens = await queryOne(
+    "SELECT payload_json FROM gl_game_tenir_effets WHERE game_id = ? AND team_id = ? AND kind = 'arrivee_suspendue' ORDER BY id DESC LIMIT 1",
+    [jeu.game.id, active],
+  );
+  assert.equal(JSON.parse(suspens.payload_json).issue, 'appliquee', 'l’arrivée est appliquée');
+  const tour = await request(app).get(apiJ('/tenir/tour')).set(profJ);
+  const dues = (tour.body.round.questionsEnAttente || []).filter(
+    (q) => Number(q.teamId) === active,
+  );
+  assert.equal(dues.length, 1, 'la question de la case est due');
+  assert.equal(Number(dues[0].markerId), Number(jeu.markers[RANG_QUESTION].id));
+  const gardee = await queryOne(
+    "SELECT COUNT(*) AS n FROM gl_game_events WHERE game_id = ? AND team_id = ? AND event_type = 'arrivee_gardee'",
+    [jeu.game.id, active],
+  );
+  assert.equal(Number(gardee.n), 1, 'la confirmation est journalisée (et émise)');
+  const changements = await queryOne(
+    "SELECT COUNT(*) AS n FROM gl_game_events WHERE game_id = ? AND event_type = 'turn_change'",
+    [jeu.game.id],
+  );
+  assert.equal(Number(changements.n), 0, 'la main n’a pas passé');
 });

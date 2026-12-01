@@ -112,3 +112,65 @@ test('4 équipes : 3 « suivante » amènent la 4e ; une 4e « suivante » est r
   ]);
   assert.ok(JSON.parse(apres.payload_json).issue, 'l’arrivée se règle au passage au voile');
 });
+
+/**
+ * Audit du 30/11/2026, J13 (serveur) — deux « Équipe suivante » rapprochées faisaient A→B puis
+ * B→C : B ne jouait pas, sans trace « passée ». Le corps porte désormais l'équipe active vue par
+ * l'écran (`equipeAttendue`, facultatif) ; le serveur la compare sous le verrou du tour et refuse
+ * (409 `EQUIPE_CHANGEE`) si elle a déjà changé. Absent : comportement d'avant.
+ */
+test('J13 : deux « suivante » simultanées avec la même équipe attendue → un 200, un 409 EQUIPE_CHANGEE ; B garde la main', async () => {
+  const jeu2 = await createTenirGame({ stamp: `j13-${Date.now()}` });
+  await execute('UPDATE gl_games SET tenir_surface = ?, tenir_overrides_json = ? WHERE id = ?', [
+    'tableau',
+    JSON.stringify({ surface: 'tableau' }),
+    jeu2.game.id,
+  ]);
+  const api2 = (path) => `/api/gl/games/${jeu2.game.id}${path}`;
+  const prof = auth(jeu2.adminToken);
+  const ouvert = await request(app).post(api2('/tenir/tour/ouvrir')).set(prof);
+  assert.equal(ouvert.status, 200, JSON.stringify(ouvert.body));
+  const ordre = ouvert.body.ordre.map(Number);
+  await request(app).post(api2('/tenir/tour/phase')).set(prof).send({ phase: 'jeu' }).expect(200);
+  const suivante = (corps) =>
+    request(app).post(api2('/tenir/tour/equipe-suivante')).set(prof).send(corps);
+
+  const reponses = await Promise.all([
+    suivante({ equipeAttendue: ordre[0] }),
+    suivante({ equipeAttendue: ordre[0] }),
+  ]);
+  const statuts = reponses.map((r) => r.status).sort();
+  assert.deepEqual(statuts, [200, 409], JSON.stringify(reponses.map((r) => r.body)));
+  const ok = reponses.find((r) => r.status === 200);
+  const refus = reponses.find((r) => r.status === 409);
+  assert.equal(ok.body.equipeActiveId, ordre[1]);
+  assert.equal(refus.body.code, 'EQUIPE_CHANGEE');
+  assert.equal(refus.body.error, 'L’équipe active a déjà changé.');
+  const round = await queryOne(
+    'SELECT equipe_active_id FROM gl_game_rounds WHERE game_id = ? AND round_number = 1',
+    [jeu2.game.id],
+  );
+  assert.equal(Number(round.equipe_active_id), ordre[1], 'B garde la main');
+  const changements = await queryOne(
+    "SELECT COUNT(*) AS n FROM gl_game_events WHERE game_id = ? AND event_type = 'turn_change'",
+    [jeu2.game.id],
+  );
+  assert.equal(Number(changements.n), 1, 'un seul passage de main au journal');
+
+  // « Passer » en profite : une équipe attendue périmée est refusée de même.
+  const passe = await suivante({ equipeAttendue: ordre[0], passer: true, motif: 'trop tard' });
+  assert.equal(passe.status, 409, JSON.stringify(passe.body));
+  assert.equal(passe.body.code, 'EQUIPE_CHANGEE');
+  // L'équipe attendue juste : la main passe.
+  const juste = await suivante({ equipeAttendue: ordre[1] });
+  assert.equal(juste.status, 200, JSON.stringify(juste.body));
+  assert.equal(juste.body.equipeActiveId, ordre[2]);
+  // Sans le champ (écran ancien) : comportement d'avant, la main passe.
+  const sansChamp = await suivante({});
+  assert.equal(sansChamp.status, 200, JSON.stringify(sansChamp.body));
+  assert.equal(sansChamp.body.equipeActiveId, ordre[3]);
+  // Après la dernière équipe, la fin de l'ordre se dit, même avec une équipe attendue juste.
+  const fin = await suivante({ equipeAttendue: ordre[3] });
+  assert.equal(fin.status, 409, JSON.stringify(fin.body));
+  assert.equal(fin.body.code, 'FIN_DE_L_ORDRE');
+});
