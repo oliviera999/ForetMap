@@ -20,6 +20,12 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - **Panneau d'audit** : nouvelle liste « image(s) facultative(s) absente(s) », sous le nom de
   fichier à téléverser (`GL_…`). Au 01/12, la prod n'en a aucune des 34.
 - Tests : `tests/gl-media-keys-table-de-jeu.test.js`, `tests-ui/gl/GLContentLibraryAuditPanel.test.jsx`.
+### Correctif — G&L : une page trouvée ne diffuse plus les soldes de l'équipe
+
+- En partie « Tenir à deux », l'évènement d'une page découverte qui porte le nouveau solde de chaque
+  membre de l'équipe est privé. Un élève, une tablette ou la projection voient la page, pas ces
+  soldes. Le prof les voit toujours. Le débit de gemmes, quand le réglage du jeu classique est
+  encore allumé, n'est pas modifié.
 
 ### Documentation — G&L : audit des bugs, troisième passe (1er décembre 2026)
 

@@ -24,7 +24,8 @@ réussi, une arrivée ne rapportent aucune gemme, et une erreur n'en coûte aucu
 - Chaque élève a **une bourse de gemmes** : **3** au départ du chapitre 1, **8** au plus, gardée toute l'année (jamais
   remise à zéro, même si une autre partie du plateau 1 est créée).
 - Un élève voit sa bourse et celles de son équipe ; jamais celles des autres équipes ; la projection n'en montre
-  aucune ; le prof voit tout. Aucun classement nulle part.
+  aucune ; le prof voit tout. Aucun classement nulle part. Quand une page est trouvée, le journal de la classe
+  et le tableau projeté disent la découverte, jamais le nouveau solde d'un élève.
 - **Ce qui en donne** : une page tenue (une gemme à chaque membre présent de l'équipe qui la fait tenir, retrait
   compris), une case Trame (une gemme à chaque membre), le carnet complet (une gemme à toute la classe), un don ou un
   échange au Marché. Réparer une page pâlie ne donne rien : la page réparée attend son lecteur de l'autre peuple.
