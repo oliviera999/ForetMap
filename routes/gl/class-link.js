@@ -8,7 +8,8 @@
  * - `GET  /classes/:classId/lien` → `{ url, code, className }` (créé au besoin) ;
  * - `POST /classes/:classId/lien/regenerer` → nouveau lien, sessions de la classe révoquées ;
  * - `GET  /games/:id/tenir/sessions` → sessions d'équipe ouvertes aujourd'hui, demandes en attente ;
- * - `POST /games/:id/tenir/sessions/accepter-tout` → « Tout accepter » (début de séance) ;
+ * - `POST /games/:id/tenir/sessions/accepter-tout` → « Tout accepter » (début de séance) : la
+ *   première demande de chaque équipe qui n'a pas encore de tablette acceptée (A17) ;
  * - `DELETE /games/:id/tenir/sessions/:sessionId` → « Déconnecter » une tablette.
  *
  * Tablette (public, limité en débit comme une connexion) :
@@ -36,12 +37,14 @@ const {
   listTeamSessions,
   revokeTeamSessions,
   acceptTeamSessions,
+  acceptFirstTeamSessionRequests,
   readTeamSessionRequest,
   listTeamSessionRequests,
 } = require('../../lib/glGuestToken');
 const equipeEtat = require('../../lib/glEquipeEtat');
 const { CODE_SPECTATEUR, MESSAGE_SPECTATEUR } = require('../../lib/shared/glMainCore');
 const { actorOf } = require('../../lib/glActeur');
+const { revalidateGlGameRoom } = require('../../lib/realtime');
 
 const router = express.Router();
 
@@ -103,6 +106,14 @@ router.post(
         classId,
         createdBy: Number(req.glAuth.userId) || null,
       });
+      // Les tablettes de la classe viennent d'être révoquées : elles quittent aussi le flux
+      // temps réel des parties qu'elles suivaient (A13), sans attendre la revérification
+      // périodique.
+      const parties = await db.queryAll(
+        'SELECT DISTINCT game_id FROM gl_guest_tokens WHERE class_id = ? AND kind = ?',
+        [classId, 'team_session'],
+      );
+      for (const p of parties) revalidateGlGameRoom(p.game_id);
       return res.json(publicLink(link));
     } catch (err) {
       return sendLinkError(res, err);
@@ -217,6 +228,7 @@ for (const decision of ['accepter', 'refuser']) {
           ? await acceptTeamSessions(db, { gameId, id: sessionId, par })
           : await revokeTeamSessions(db, { id: sessionId, gameId });
       equipeEtat.signalerEquipe(gameId, demande.teamId, 'appareil');
+      if (decision === 'refuser') revalidateGlGameRoom(gameId);
       return res.json({ ok: n > 0, teamId: demande.teamId });
     }),
   );
@@ -228,9 +240,14 @@ router.post(
   asyncHandler(async (req, res) => {
     const gameId = parseId(req.params.id);
     if (!gameId) return res.status(400).json({ error: 'Identifiant de partie invalide' });
-    const acceptees = await acceptTeamSessions(db, { gameId, par: 'mj' });
+    // Décision du prof (A17) : la première demande de chaque équipe qui n'a pas encore de
+    // tablette acceptée ; les autres restent à accepter une par une (`enAttente`).
+    const { acceptees, enAttente } = await acceptFirstTeamSessionRequests(db, {
+      gameId,
+      par: 'mj',
+    });
     if (acceptees) equipeEtat.signalerEquipe(gameId, null, 'appareil');
-    return res.json({ ok: true, acceptees });
+    return res.json({ ok: true, acceptees, enAttente });
   }),
 );
 
@@ -265,6 +282,8 @@ router.delete(
       await equipeEtat.rendreLesMainsDuPorteur(db, `s:${String(row.jti_hash).slice(0, 16)}`);
       equipeEtat.signalerEquipe(gameId, row.team_id, 'main');
     }
+    // … ni le flux temps réel de la partie (A13).
+    revalidateGlGameRoom(gameId);
     return res.json({ ok: true });
   }),
 );

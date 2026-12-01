@@ -6,7 +6,8 @@ const { queryOne, execute } = require('../../database');
 const { requireGlAuth, hasGlPermission } = require('../../middleware/requireGlAuth');
 const { canAccessGlGame } = require('../../lib/glGameAccess');
 const { requireModuleEnabled } = require('../../lib/shared/moduleGate');
-const { emitContextCommentsChanged } = require('../../lib/realtime');
+// Aucune émission temps réel (audit G&L du 30/11, A16) : la salle `domain:context_comments` est
+// celle de ForetMap, et aucun écran G&L ne lit ces signaux. Les écrans relisent par HTTP.
 const {
   persistUserContentImages,
   attachPublicImageUrls,
@@ -232,12 +233,6 @@ router.post(
       updated_at: stamps?.updated_at ?? null,
     };
     attachPublicImageUrls(created, 'context-comments');
-    emitContextCommentsChanged({
-      reason: 'comment_created',
-      contextType,
-      contextId,
-      commentId: id,
-    });
     return res.status(201).json(created);
   }),
 );
@@ -255,14 +250,7 @@ router.post(
     if (!target) return res.status(404).json({ error: 'Commentaire introuvable' });
     const toggle = await resolveReactionToggle(target.id, actor, req.body?.emoji);
     if (toggle.status !== 200) return res.status(toggle.status).json({ error: toggle.error });
-    const { comment, reacted, emoji } = toggle;
-    emitContextCommentsChanged({
-      reason: 'comment_reaction_changed',
-      contextType: comment.context_type,
-      contextId: comment.context_id,
-      commentId: comment.id,
-      emoji,
-    });
+    const { reacted, emoji } = toggle;
     return res.json({ ok: true, reacted, emoji });
   }),
 );
@@ -283,14 +271,7 @@ router.delete(
     if (!owns && !canModerate(req.glAuth)) {
       return res.status(403).json({ error: 'Permission insuffisante' });
     }
-    const deleted = await softDeleteContextComment(existing.id);
-    const comment = deleted.comment;
-    emitContextCommentsChanged({
-      reason: 'comment_deleted',
-      contextType: comment.context_type,
-      contextId: comment.context_id,
-      commentId: comment.id,
-    });
+    await softDeleteContextComment(existing.id);
     return res.json({ ok: true });
   }),
 );
@@ -330,12 +311,6 @@ router.post(
      VALUES (?, ?, ?, ?, 'open')`,
       [comment.id, actor.userType, actor.userId, reason],
     );
-    emitContextCommentsChanged({
-      reason: 'comment_reported',
-      contextType: comment.context_type,
-      contextId: comment.context_id,
-      commentId: comment.id,
-    });
     return res.status(201).json({ ok: true, report_id: created.insertId });
   }),
 );

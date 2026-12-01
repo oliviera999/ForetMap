@@ -29,6 +29,10 @@ function heure(value) {
  * « Tout accepter » en début de séance, ou une par une ; les suivantes peuvent l'être par un
  * appareil déjà dans l'équipe. Sans réponse, une demande expire seule au bout de deux minutes.
  *
+ * « Tout accepter » (audit G&L du 30/11, A17) ne fait entrer que la première demande de chaque
+ * équipe qui n'a pas encore de tablette : une deuxième demande pour la même équipe est signalée
+ * (« 2e tablette pour cette équipe ») et reste à accepter, ou à refuser, une par une.
+ *
  * Écrans de séance (K6) : le panneau tient sur **une ligne** (« 4 tablettes connectées ✓ »,
  * « 1 tablette attend ») et se déplie au toucher ; il se déplie tout seul tant qu'une tablette
  * attend d'entrer, pour que « Accepter » soit sous la main.
@@ -43,6 +47,28 @@ export function resumeDesTablettes({ sessions = 0, demandes = 0, equipes = 0, to
   const connectees = sessions > 1 ? `${sessions} tablettes connectées` : '1 tablette connectée';
   if (total > 0 && equipes >= total) return `${connectees} ✓`;
   return `${connectees} · ${equipes} équipe${equipes > 1 ? 's' : ''} sur ${total}`;
+}
+
+/**
+ * Rang de chaque demande dans son équipe : tablettes déjà connectées, puis demandes plus
+ * anciennes (la liste du serveur est triée de la plus ancienne à la plus récente). Une demande de
+ * rang 2 ou plus n'entre pas par « Tout accepter ».
+ * @returns {Map<number, number>} id de demande → rang (1 = première tablette de l'équipe)
+ */
+export function rangsDesDemandes(sessions = [], demandes = []) {
+  const parEquipe = new Map();
+  for (const s of sessions) {
+    const k = Number(s.teamId);
+    parEquipe.set(k, (parEquipe.get(k) || 0) + 1);
+  }
+  const rangs = new Map();
+  for (const d of demandes) {
+    const k = Number(d.teamId);
+    const rang = (parEquipe.get(k) || 0) + 1;
+    parEquipe.set(k, rang);
+    rangs.set(Number(d.id), rang);
+  }
+  return rangs;
 }
 
 export function GLClassLinkPanel({ game, teams = [], refreshKey = 0 }) {
@@ -158,6 +184,8 @@ export function GLClassLinkPanel({ game, teams = [], refreshKey = 0 }) {
     sessions: sessions.filter((s) => Number(s.teamId) === Number(t.id)),
   }));
   const connectees = parEquipe.filter((e) => e.sessions.length);
+  const rangs = rangsDesDemandes(sessions, demandes);
+  const suivantes = demandes.some((d) => (rangs.get(Number(d.id)) || 1) > 1);
 
   // Une tablette qui attend déplie le panneau d'office ; la feuille du QR ouverte aussi. Une
   // erreur aussi : un refus du serveur (demande échue…) ne doit pas disparaître avec le repli.
@@ -213,10 +241,22 @@ export function GLClassLinkPanel({ game, teams = [], refreshKey = 0 }) {
                   Tout accepter
                 </GLButton>
               </p>
+              {suivantes ? (
+                <p className="gl-hint" data-testid="gl-class-link-suivantes">
+                  « Tout accepter » fait entrer la première tablette de chaque équipe ; les
+                  suivantes s’acceptent une par une.
+                </p>
+              ) : null}
               <ul className="gl-class-link-panel__demandes">
                 {demandes.map((d) => (
                   <li key={d.id}>
-                    <strong>{nomDEquipe(d.teamId)}</strong>{' '}
+                    <strong>{nomDEquipe(d.teamId)}</strong>
+                    {(rangs.get(Number(d.id)) || 1) > 1 ? (
+                      <span className="gl-hint" data-testid={`gl-class-link-demande-rang-${d.id}`}>
+                        {' '}
+                        · {rangs.get(Number(d.id))}e tablette pour cette équipe
+                      </span>
+                    ) : null}{' '}
                     <GLButton
                       type="button"
                       variant="secondary"

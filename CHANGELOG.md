@@ -95,6 +95,27 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   tours de jeu. »), sans consommer la charge.
 - Tests : `tests/gl-tenir-marche-pause.test.js`, `tests/gl-marche-annonce-second-repondant.test.js`,
   `tests/gl-voyageur-flair-veillee.test.js` ; `docs/API.md` (Marché v2, grimoire du voyageur).
+### Corrections — G&L : temps réel et tablettes (audit du 30/11, lot 15)
+
+- **A13** — une socket G&L n'était revérifiée qu'à l'abonnement : une tablette déconnectée, un
+  lien de classe régénéré, un joueur retiré ou désactivé gardaient le flux `gl:game:*` tant que
+  l'onglet restait ouvert. `lib/realtime.js` garde les claims vérifiés et revérifie chaque socket
+  G&L toutes les 60 s, aussitôt après une reprise de session, et la salle d'une partie dès qu'une
+  route retire un accès (`revalidateGlGameRoom`, appelé par « Déconnecter », le refus d'une
+  demande et la régénération du lien) : compte disparu → socket coupée ; droit perdu → sortie de
+  la salle et `gl:game:subscription-refused`. La tablette est relue sans noter de présence
+  (`peekValidTeamSession`). Test : `tests/gl-realtime-revalidation.test.js`.
+- **A16** — les commentaires G&L n'émettent plus `context-comments:changed` vers la salle temps
+  réel de ForetMap (fuite d'identifiants d'un produit à l'autre ; aucun écran G&L ne lisait ces
+  signaux). Test : `tests/gl-context-comments-realtime-isolation.test.js`.
+- **A17** (décision du prof du 1er décembre 2026) — « Tout accepter » n'accepte que la première
+  demande de chaque équipe qui n'a pas encore de tablette acceptée
+  (`acceptFirstTeamSessionRequests`, lecture sous verrou) ; la route répond
+  `{ ok, acceptees, enAttente }`. Le panneau des tablettes signale une « 2e tablette pour cette
+  équipe ». Tests : `tests/gl-tenir-accepter-tout-premiere.test.js`,
+  `tests-ui/gl/GLClassLinkPanel.test.jsx`.
+- Doc : `docs/API.md` (temps réel, sessions d'équipe), `docs/GL_ARCHITECTURE.md` (temps réel),
+  `docs/reference/gl/roles-et-connexion.md` (tablettes, « Tout accepter » et sa limite).
 
 ### Documentation — G&L : revue avant correction de l'audit des bugs du 30/11 (01/12/2026)
 

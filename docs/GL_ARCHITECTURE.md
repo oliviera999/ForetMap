@@ -377,6 +377,17 @@ Tables GL préfixées `gl_` :
     suppression). Le client (`GLForumView`) recharge sans « Chargement… », après un
     délai aléatoire (`jitteredRefreshDelay`) pour étaler la charge. Les sockets ForetMap ne
     rejoignent pas cette room, et une socket GL ne reçoit pas `forum:changed` ForetMap.
+- **Revérification des sockets GL** (audit G&L du 30/11, A13) : le middleware garde les claims
+  vérifiés (`socket.data.claims`). `revalidateGlSocket(socket)` ré-hydrate le compte
+  (`hydrateGlAuthFromClaims`) : `null` → `disconnect(true)` ; sinon `socket.data.auth` est
+  remplacé, puis `canAccessGlGame` (tablette : `peekValidTeamSession`, lecture seule sans
+  `last_seen_at`) et `canAccessGlClass` sont rejoués — refus → sortie de la salle et
+  `gl:game:subscription-refused` / `gl:class:subscription-refused`. Passe périodique toutes les
+  60 s (`setInterval` en `unref`, arrêté par `shutdownRealtime`), passe immédiate après une
+  reprise de session (`socket.recovered`), et `revalidateGlGameRoom(gameId)` appelé par
+  `routes/gl/class-link.js` après « Déconnecter », un refus ou une régénération du lien.
+- **Commentaires de contexte GL** : aucune émission temps réel (A16). La salle
+  `domain:context_comments` est celle de ForetMap, et aucun écran GL ne lit ces signaux.
 
 ## Forum commun ForetMap / GL
 

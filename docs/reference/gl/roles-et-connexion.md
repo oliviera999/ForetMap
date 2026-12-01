@@ -353,12 +353,22 @@ Une équipe joue sa séance sur une tablette de la classe, **sans qu'aucun élè
 - **La tablette demande alors à rejoindre l'équipe, et attend.**
   La première tablette de chaque équipe est acceptée par le MJ : sur l'écran « Jouer le tour »,
   la ligne des tablettes dit « 1 tablette attend » et se déplie toute seule ;
-  le bouton **« Tout accepter »** les fait entrer d'un seul appui en début de séance (ou
-  « Accepter » / « Refuser », une par une). Une tablette de plus pour la même équipe peut être
-  acceptée par un appareil déjà dans l'équipe, qui voit « Une tablette demande à rejoindre
-  l'équipe. ». Sans réponse, la demande s'éteint seule au bout de deux minutes : l'équipe
-  touche de nouveau sa mascotte. Le code de la classe ne suffit donc plus à jouer pour une
-  équipe qui n'est pas la sienne.
+  le bouton **« Tout accepter »** fait entrer d'un seul appui, en début de séance, **la première
+  tablette de chaque équipe qui n'en a pas encore** (ou « Accepter » / « Refuser », une par
+  une). Une deuxième demande pour la même équipe est signalée (« 2e tablette pour cette
+  équipe ») et n'entre pas par « Tout accepter » : elle s'accepte, ou se refuse, une par une, et
+  appuyer de nouveau sur « Tout accepter » ne la fait pas entrer. **Limite à connaître** :
+  « Tout accepter » ne sait pas qui tient la tablette. Si quelqu'un d'autre a demandé à entrer
+  dans une équipe avant la vraie tablette de cette équipe, c'est lui qui entre. En cas de doute,
+  « Déconnecter » sa tablette, puis acceptez la bonne une par une. Une tablette de plus pour la
+  même équipe peut aussi être acceptée par un appareil déjà dans l'équipe, qui voit « Une
+  tablette demande à rejoindre l'équipe. ». Sans réponse, la demande s'éteint seule au bout de
+  deux minutes : l'équipe touche de nouveau sa mascotte. Le code de la classe ne suffit donc
+  plus à jouer pour une équipe qui n'est pas la sienne.
+- **Une tablette déconnectée ne suit plus la partie.** « Déconnecter » une tablette, refuser
+  une demande ou régénérer le QR de la classe la coupe aussi du direct : elle ne reçoit plus ce
+  qui se passe dans la partie. Il en va de même, au plus tard une minute après, pour un joueur
+  désactivé ou retiré de la partie qui garde l'onglet ouvert.
 - La tablette a les droits d'un membre de l'équipe, pour cette partie et cette équipe
   seulement, pendant trois heures. Elle n'agit que lorsqu'un tour est ouvert ; le reste du
   temps elle montre le plateau et le carnet, en lecture seule.
