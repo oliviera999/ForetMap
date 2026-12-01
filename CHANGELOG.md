@@ -9,6 +9,18 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Correctif — G&L (lot O de l'audit du 1er décembre 2026) : score QCM du jeu classique
+
+- **P5** (décision du prof du 01/12) : un point quand l'équipe répond juste à la question de la
+  case où elle **arrive**, par son jet ou déplacée par le MJ. Avant, tout déplacement réarmait le
+  point (effet de case et sort compris), le jeton n'était pas lié à l'arrivée et une présentation
+  à distance par le MJ rapportait. La présentation (`present-question`, branche classique) grave
+  dans le jeton l'`arrivalId` (dernier `move` de l'équipe vers ce repère qui consomme le jet) ; la
+  réponse ne rapporte que si c'est encore la dernière arrivée de l'équipe et qu'elle n'a pas
+  déjà été comptée (`lib/glGameQcmScoring.js`, nouvelles raisons `no_arrival`,
+  `arrival_outdated`, `arrival_already_scored`). Champ facultatif `arrivalId` dans le claim de
+  partie (`lib/qcmChoices.js`, sans effet sur ForetMap). « Tenir à deux » inchangé.
+
 ### Correctif — G&L (lot C de l'audit du 1er décembre 2026) : défi de case, voile, statistiques
 
 - **M14** : dans l'escalier du chapitre 1, le défi de case ne s'ouvre qu'à la séance 2 (décision

@@ -44,6 +44,20 @@ ni tour. L'élève lit « Pas encore. », puis une piste vers l'endroit où la r
   fiche ou le mot s'ouvre par-dessus la carte, puis « Revenir au jeu ».
 - **La question de lecture** porte sur le contenu de la page (quatre choix) ; son retour renvoie au passage à relire.
 
+### Le score du jeu classique
+
+Hors « Tenir à deux », et seulement si le score est activé dans les réglages (il est éteint par défaut), une bonne
+réponse à la question d'une case rapporte **un point** à l'équipe, à une condition : l'équipe vient d'**arriver**
+sur cette case, par son jet ou parce que le MJ l'y a déplacée.
+
+- Ne rapportent pas : une équipe posée là par un **effet de case** ou par un **sort**, et une question que le MJ
+  présente **à distance**, à une équipe qui n'est pas sur la case. La réponse est corrigée comme d'habitude, sans
+  point.
+- **Un point par arrivée** : reposer la question, ou y répondre depuis une deuxième tablette, ne rapporte plus. Une
+  question ouverte puis laissée en plan ne rapporte rien si l'équipe a bougé avant de répondre.
+- Une même question ne rapporte qu'une fois par équipe ; avec le re-déclenchement « à chaque arrivée », une nouvelle
+  arrivée (un nouveau jet, un déplacement du MJ) la rend de nouveau payante.
+
 ### Ce que l'élève lit après une erreur
 
 Une erreur commence toujours par **« Pas encore. »**, suivi de l'explication écrite pour le choix de l'élève, ou de la

@@ -315,6 +315,8 @@ router.post('/games/:id/qcm/answer', requireGlAuthOrTeam, gardeReponse, async (r
   let scoreSkippedReason = null;
   // Repère lu dans le jeton (GL2) ; `req.body.markerId` n'est plus honoré.
   const markerId = tokenGame.markerId != null ? Number(tokenGame.markerId) : null;
+  // Jeu classique (P5) : arrivée sur le repère liée à la présentation, lue dans le jeton.
+  const arrivalId = tokenGame.arrivalId != null ? Number(tokenGame.arrivalId) : null;
 
   // « Tenir à deux » : le droit « répondre » est rejoué pour un élève ou une tablette — une
   // question présentée pendant le jeu ne se joue plus une fois la phase fermée, ni depuis une
@@ -360,7 +362,7 @@ router.post('/games/:id/qcm/answer', requireGlAuthOrTeam, gardeReponse, async (r
           gameId,
           teamId: teamIdForGame,
           questionCode,
-          markerId,
+          arrivalId,
           retriggerMode: settings.markerQuestionRetrigger,
         });
         if (!eligibility.eligible) scoreSkippedReason = eligibility.reason;
@@ -377,6 +379,7 @@ router.post('/games/:id/qcm/answer', requireGlAuthOrTeam, gardeReponse, async (r
           correct: verification.correct,
           choiceId: verification.selectedChoiceId,
           markerId: Number.isFinite(markerId) ? markerId : null,
+          ...(!tenirMode && arrivalId ? { arrivalId } : {}),
           ...(scoreSkippedReason ? { scoreSkipped: scoreSkippedReason } : {}),
         },
       });
@@ -455,7 +458,7 @@ router.post('/games/:id/qcm/answer', requireGlAuthOrTeam, gardeReponse, async (r
           actorType: answerCtx.actorType,
           actorId: answerCtx.actorId,
           eventType: 'score',
-          payload: { delta: scoreDelta, reason: QCM_SCORE_REASON, questionCode },
+          payload: { delta: scoreDelta, reason: QCM_SCORE_REASON, questionCode, arrivalId },
         });
       }
     });

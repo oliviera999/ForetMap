@@ -49,6 +49,7 @@ const asyncHandler = require('../../../lib/asyncHandler');
 const { sendSafeError } = require('../../../lib/safeErrorResponse');
 const { isTenirGame, resolveTenirSettings } = require('../../../lib/glTenir');
 const { resolveMarkerEventConfig } = require('../../../lib/glMarkerEventConfig');
+const { resolvePresentationArrivalId } = require('../../../lib/glGameQcmScoring');
 
 const router = express.Router();
 
@@ -438,12 +439,21 @@ router.post(
     const isLore = isLoreQuestionCode(draw.questionCode);
     const glossaryByKey = isLore ? await loadLoreGlossaryLookup() : await loadGlossaryLookup();
     const glossaryTerms = await enrichQuestionWithGlossary(questionRow, glossaryByKey);
+    // Jeu classique (audit du 01/12, P5) : la présentation est liée à l'arrivée de l'équipe
+    // sur ce repère (son jet ou un déplacement du MJ, ni effet de case ni sort). Équipe ailleurs
+    // (présentation à distance par le MJ) → aucune arrivée : la réponse ne rapportera pas.
+    const arrivalId = tenir
+      ? null
+      : await resolvePresentationArrivalId(
+          { queryOne },
+          { gameId, teamId, markerId, positionMarkerId: team.position_marker_id },
+        );
     let presentation;
     try {
-      // GL2 : partie, équipe et repère gravés dans le jeton — seule source lue par
-      // `POST /games/:id/qcm/answer` (jamais le corps de la requête).
+      // GL2 : partie, équipe et repère (et arrivée, P5) gravés dans le jeton — seule source lue
+      // par `POST /games/:id/qcm/answer` (jamais le corps de la requête).
       presentation = buildAnyPresentation(questionRow, glossaryTerms, {
-        game: { gameId, teamId, markerId },
+        game: { gameId, teamId, markerId, ...(arrivalId ? { arrivalId } : {}) },
       });
     } catch (err) {
       return sendSafeError(res, err, {
