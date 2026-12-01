@@ -1,5 +1,5 @@
-import { describe, test, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import GLGameMasterConsoleActiveGameBanner from '../../src/gl/components/mj/GLGameMasterConsoleActiveGameBanner.jsx';
 
 const baseForm = {
@@ -15,12 +15,15 @@ const baseForm = {
 
 function renderBanner(overrides = {}) {
   const props = {
-    game: { id: 42, name: 'Partie active' },
+    game: { id: 42, name: 'Partie active', chapter_id: 1 },
     gameStatus: 'draft',
     activeClassLabel: '6e A',
     activeChapterTitle: 'Chapitre test',
     teams: [{ id: 1 }, { id: 2 }],
-    chapters: [{ id: 1, title: 'Chapitre test' }],
+    chapters: [
+      { id: 1, title: 'Chapitre test', plateau_number: 1 },
+      { id: 2, title: 'Chapitre deux', plateau_number: 2 },
+    ],
     activeClasses: [{ id: 1, name: '6e A' }],
     editGameForm: baseForm,
     setEditGameForm: vi.fn(),
@@ -73,15 +76,88 @@ describe('GLGameMasterConsoleActiveGameBanner', () => {
     expect(screen.getByText(/Classe modifiable uniquement/)).toBeInTheDocument();
   });
 
-  test('P4 : jeu classique en pause, chapitre modifiable, aide sur la case départ', () => {
-    renderBanner({ gameStatus: 'paused' });
-    expect(screen.getByDisplayValue('Chapitre test')).not.toBeDisabled();
+  test('P4 : jeu classique en pause, chapitre modifiable, aide sur la case départ (chemin numéroté)', () => {
+    renderBanner({
+      gameStatus: 'paused',
+      editGameForm: { ...baseForm, boardMovementMode: 'numbered_path' },
+    });
+    expect(screen.getByDisplayValue('Plateau 1 — Chapitre test')).not.toBeDisabled();
     expect(screen.getByText(/replace les équipes sur la case départ/)).toBeInTheDocument();
+  });
+
+  test('J30 : jeu classique en pause, déplacement libre, aide sans « case départ »', () => {
+    renderBanner({ gameStatus: 'paused' });
+    expect(screen.queryByText(/case départ/)).not.toBeInTheDocument();
+    expect(screen.getByText(/n’auront plus de position/)).toBeInTheDocument();
+    expect(screen.getByText(/posez-les sur le nouveau plateau/)).toBeInTheDocument();
+  });
+
+  describe('P4 : confirmation avant un changement de chapitre', () => {
+    let confirmSpy;
+    beforeEach(() => {
+      confirmSpy = vi.spyOn(window, 'confirm');
+    });
+    afterEach(() => confirmSpy.mockRestore());
+
+    function chooseChapter(id) {
+      fireEvent.change(screen.getByDisplayValue('Plateau 1 — Chapitre test'), {
+        target: { value: id },
+      });
+    }
+
+    test('pause, jeu classique : refus → rien ne change, rien ne part', async () => {
+      confirmSpy.mockReturnValue(false);
+      const { props } = renderBanner({ gameStatus: 'paused' });
+      await act(async () => chooseChapter('2'));
+      expect(confirmSpy).toHaveBeenCalledTimes(1);
+      expect(confirmSpy.mock.calls[0][0]).toMatch(/n’auront plus de position/);
+      expect(props.setEditGameForm).not.toHaveBeenCalled();
+    });
+
+    test('pause, chemin numéroté : acceptation → le chapitre passe au formulaire', async () => {
+      confirmSpy.mockReturnValue(true);
+      const { props } = renderBanner({
+        gameStatus: 'paused',
+        editGameForm: { ...baseForm, boardMovementMode: 'numbered_path' },
+      });
+      await act(async () => chooseChapter('2'));
+      expect(confirmSpy.mock.calls[0][0]).toMatch(/repartiront de la case départ/);
+      await waitFor(() => expect(props.setEditGameForm).toHaveBeenCalledTimes(1));
+      const updater = props.setEditGameForm.mock.calls[0][0];
+      expect(updater(baseForm).chapterId).toBe('2');
+    });
+
+    test('brouillon : aucune confirmation', async () => {
+      const { props } = renderBanner({ gameStatus: 'draft' });
+      await act(async () => chooseChapter('2'));
+      expect(confirmSpy).not.toHaveBeenCalled();
+      expect(props.setEditGameForm).toHaveBeenCalledTimes(1);
+    });
+
+    test('« Tenir » en brouillon : aucune confirmation', async () => {
+      const { props } = renderBanner({ gameStatus: 'draft', tenirMode: true });
+      await act(async () => chooseChapter('2'));
+      expect(confirmSpy).not.toHaveBeenCalled();
+      expect(props.setEditGameForm).toHaveBeenCalledTimes(1);
+    });
+
+    test('pause : revenir au chapitre de la partie ne demande rien', async () => {
+      const { props } = renderBanner({
+        gameStatus: 'paused',
+        editGameForm: { ...baseForm, chapterId: '2' },
+      });
+      fireEvent.change(screen.getByDisplayValue('Plateau 2 — Chapitre deux'), {
+        target: { value: '1' },
+      });
+      await act(async () => {});
+      expect(confirmSpy).not.toHaveBeenCalled();
+      expect(props.setEditGameForm).toHaveBeenCalledTimes(1);
+    });
   });
 
   test('P4 : « Tenir » en pause, chapitre verrouillé avec son aide', () => {
     renderBanner({ gameStatus: 'paused', tenirMode: true });
-    expect(screen.getByDisplayValue('Chapitre test')).toBeDisabled();
+    expect(screen.getByDisplayValue('Plateau 1 — Chapitre test')).toBeDisabled();
     expect(
       screen.getByText(/« Tenir à deux » : chapitre modifiable uniquement en brouillon/),
     ).toBeInTheDocument();
@@ -90,7 +166,7 @@ describe('GLGameMasterConsoleActiveGameBanner', () => {
 
   test('P4 : « Tenir » en brouillon, chapitre modifiable', () => {
     renderBanner({ gameStatus: 'draft', tenirMode: true });
-    expect(screen.getByDisplayValue('Chapitre test')).not.toBeDisabled();
+    expect(screen.getByDisplayValue('Plateau 1 — Chapitre test')).not.toBeDisabled();
   });
 
   test('indicateur auto-save sans bouton Enregistrer', () => {

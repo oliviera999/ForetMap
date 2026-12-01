@@ -70,6 +70,21 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   (`onDirtyChange`) ; le panneau des sortilèges demande confirmation avant d'ouvrir un autre sort,
   un nouveau sort ou une autre catégorie. Docs de référence `carte-du-royaume.md`,
   `qcm-et-pedagogie.md` et `economie-marche-sorts.md` mises à jour.
+### Corrigé — G&L : console du MJ, formulaire de partie (lot H de l'audit du 2 décembre 2026)
+
+- **J28** : l'enregistrement automatique du formulaire de partie n'envoie plus le chapitre que
+  s'il diffère de celui de la partie, et jamais en « Tenir à deux » hors brouillon
+  (`buildGameEditPayload(form, status, { tenir, currentChapterId })`). Un formulaire périmé ne fait
+  plus refuser tout le PUT (409 `CHAPITRE_VERROUILLE`) ni replacer les équipes en jeu classique.
+- **P4** (décision du 01/12) : en jeu classique, choisir un autre chapitre en pause demande une
+  confirmation dans la bannière, avec le message du mode de déplacement ; refusée, rien ne change ni
+  ne part. Revenir au chapitre de la partie, ou changer en brouillon, ne demande rien.
+- **J30** : l'aide sous le menu « Chapitre » en pause suit le mode de déplacement (« case départ »
+  en chemin numéroté ; « plus de position, posez-les » en déplacement libre).
+- **N2** : la réponse du serveur est fusionnée dans le formulaire (`mergeAutoSaveForm`) et la clé
+  de remise à zéro ne dépend plus que de la partie : un chapitre ou un nom saisi pendant un envoi
+  n'est plus écrasé, et part à l'enregistrement suivant.
+- Doc : `docs/reference/gl/guide-du-mj.md` (confirmation du changement de chapitre).
 
 ### Documentation — G&L : revue avant correction de l'audit du 2 décembre 2026
 

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { AutoSaveStatus } from '../../../shared/components/AutoSaveStatus.jsx';
+import { useAppDialogs } from '../../../shared/components/AppDialogsProvider.jsx';
 import { buildChapterOptions, hasChaptersHorsPlateau } from '../../utils/glChapterOptions.js';
 import { GLBadge } from '../ui/GLBadge.jsx';
 import { GLButton } from '../ui/GLButton.jsx';
@@ -13,6 +14,23 @@ import {
   gameLifecycleAction,
   gameStatusTone,
 } from '../../utils/glGameStatus.js';
+
+/**
+ * Effet d'un changement de chapitre en pause (jeu classique), selon le mode de déplacement
+ * (audit G&L du 02/12, J30 et P4) : en chemin numéroté, les équipes repartent du repère de
+ * départ ; en déplacement libre, elles n'ont plus de position (`lib/glTeamPlacement.js`).
+ */
+function chapterChangeEffect(boardMovementMode) {
+  return boardMovementMode === 'numbered_path'
+    ? {
+        hint: 'Changer de chapitre en pause replace les équipes sur la case départ du nouveau plateau.',
+        confirm: 'Les équipes repartiront de la case départ du nouveau plateau.',
+      }
+    : {
+        hint: 'Changer de chapitre en pause retire les équipes du plateau : elles n’auront plus de position ; posez-les sur le nouveau plateau.',
+        confirm: 'Les équipes n’auront plus de position sur le nouveau plateau.',
+      };
+}
 
 export default function GLGameMasterConsoleActiveGameBanner({
   game,
@@ -34,6 +52,7 @@ export default function GLGameMasterConsoleActiveGameBanner({
   /** Section « Jouer le tour » : le formulaire de partie se replie pour laisser l'écran du tour. */
   compact = false,
 }) {
+  const { confirm } = useAppDialogs();
   const [horsPlateau, setHorsPlateau] = useState(false);
   const chapterOptions = buildChapterOptions(chapters, {
     horsPlateau,
@@ -41,9 +60,28 @@ export default function GLGameMasterConsoleActiveGameBanner({
   });
   if (!game?.id) return null;
   // P4 : « Tenir à deux » ne change plus de plateau hors brouillon ; en jeu classique, changer de
-  // chapitre en pause replace les équipes sur la case départ du nouveau plateau.
+  // chapitre en pause replace les équipes (case départ, ou plus de position en déplacement libre).
   const chapterEditable = canEditGameChapter(gameStatus, { tenir: tenirMode });
   const isPaused = String(gameStatus || '').toLowerCase() === 'paused';
+  const chapterEffect = chapterChangeEffect(editGameForm?.boardMovementMode);
+
+  // P4 (décision du 01/12) : en jeu classique, un changement de chapitre en pause replace les
+  // équipes dès l'enregistrement automatique. La confirmation se pose ici, au choix du menu :
+  // refusée, le formulaire ne change pas et rien ne part. On compare au chapitre de la partie :
+  // revenir au chapitre d'origine ne demande rien.
+  async function chooseChapter(nextId) {
+    const changesChapter = Boolean(nextId) && nextId !== String(game.chapter_id ?? '');
+    if (isPaused && !tenirMode && chapterEditable && changesChapter) {
+      const ok = await confirm({
+        title: 'Changer de chapitre',
+        message: chapterEffect.confirm,
+        confirmLabel: 'Changer de chapitre',
+      });
+      if (!ok) return;
+    }
+    setEditGameForm((prev) => ({ ...prev, chapterId: nextId }));
+  }
+
   return (
     <div
       className={`gl-active-game-banner is-status-${String(gameStatus || 'draft').toLowerCase()}`}
@@ -130,9 +168,9 @@ export default function GLGameMasterConsoleActiveGameBanner({
           <GLField label="Chapitre">
             <GLSelect
               value={editGameForm.chapterId}
-              onChange={(event) =>
-                setEditGameForm((prev) => ({ ...prev, chapterId: event.target.value }))
-              }
+              onChange={(event) => {
+                void chooseChapter(event.target.value);
+              }}
               disabled={!chapterEditable}
             >
               <option value="">Choisir</option>
@@ -416,11 +454,7 @@ export default function GLGameMasterConsoleActiveGameBanner({
               : 'Chapitre modifiable uniquement en brouillon ou pause.'}
           </p>
         ) : null}
-        {chapterEditable && isPaused ? (
-          <p className="gl-hint">
-            Changer de chapitre en pause replace les équipes sur la case départ du nouveau plateau.
-          </p>
-        ) : null}
+        {chapterEditable && isPaused ? <p className="gl-hint">{chapterEffect.hint}</p> : null}
         {!canEditGameClass(gameStatus) ? (
           <p className="gl-hint">
             Classe modifiable uniquement en brouillon (sans joueurs assignés).

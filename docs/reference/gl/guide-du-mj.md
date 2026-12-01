@@ -51,7 +51,12 @@ réservés à l'admin ; ceux d'une partie se règlent depuis la console.
    jeu classique suit la même règle. **Le chapitre aussi** : hors brouillon, le menu « Chapitre » d'une partie
    « Tenir à deux » est grisé ; pour changer de plateau, créez une nouvelle partie. En jeu classique, le chapitre
    reste modifiable en pause, et les équipes repartent alors de la case départ du nouveau plateau (en déplacement
-   libre, elles n'ont plus de position jusqu'à ce que vous les posiez).
+   libre, elles n'ont plus de position jusqu'à ce que vous les posiez). **Une confirmation est demandée** au choix
+   du nouveau chapitre (« Les équipes repartiront de la case départ du nouveau plateau. » en chemin numéroté, « Les
+   équipes n'auront plus de position sur le nouveau plateau. » en déplacement libre) : « Annuler » laisse le menu
+   sur le chapitre en cours et rien n'est enregistré. Revenir au chapitre de la partie ne demande rien, et changer
+   de chapitre en brouillon non plus. Le nom ou un réglage modifié pendant un enregistrement n'est plus écrasé par
+   la réponse : il part à l'enregistrement suivant.
 4. **La veille** : regarder les demandes (rien ne doit traîner) et les défis de case à juger.
 
 ## Pendant la séance
