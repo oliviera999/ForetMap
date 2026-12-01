@@ -89,9 +89,15 @@ export function GLTenirEcranEquipe({
    * Poste du prof : comment finir le tour de l'équipe. `{ derniere, fin, onSuivante, onVoile,
    * onPasser }` — `derniere` : l'équipe est la dernière de l'ordre ; `fin` : le geste du voile
    * ouvert à cet instant (`voile`, `suite`, `dort`) ; `onSuivante` passe la main, `onVoile` mène
-   * au voile, `onPasser` passe la main avant la fin. Fourni par la console ; `null` ailleurs.
+   * au voile, `onPasser` passe la main avant la fin ; `occupe` : un geste de la console est en
+   * cours (J13, le bouton se grise). Fourni par la console ; `null` ailleurs.
    */
   finDuTour = null,
+  /**
+   * Poste du prof (J14) : compteur que « Actualiser » de la console incrémente — l'écran se
+   * relit (tour, carnet, état de la partie) sans être remonté, la saisie en cours reste.
+   */
+  relecture = 0,
 }) {
   // La table de jeu (lot ecrans-7) : sur la tablette et le compte d'un élève, jamais au poste
   // du prof (la console reste l'outil ForêtMap, décision 34).
@@ -201,16 +207,19 @@ export function GLTenirEcranEquipe({
   const oublierCase = caseQuestion.oublier;
   const oublierChasse = chasse?.oublierQuestion || null;
   const armerFouille = chasse?.setFouilleMode || null;
-  const tourCleVue = useRef(tourCle);
+  // J15 : « Tout au tableau » (même tour, même phase) ferme aussi ce qui était ouvert sur la
+  // tablette. Clé propre à cet oubli : `tourCle` sert aussi au retour (`useGlTenirRetour`).
+  const cleOubli = `${tourCle}:${tenir?.surface || ''}`;
+  const tourCleVue = useRef(cleOubli);
   useEffect(() => {
-    if (tourCleVue.current === tourCle) return;
-    tourCleVue.current = tourCle;
+    if (tourCleVue.current === cleOubli) return;
+    tourCleVue.current = cleOubli;
     setPending(null);
     setSortsOuverts(false);
     armerFouille?.(false);
     oublierCase?.();
     oublierChasse?.();
-  }, [tourCle, oublierCase, oublierChasse, armerFouille]);
+  }, [cleOubli, oublierCase, oublierChasse, armerFouille]);
 
   // Un geste engagé ne survit pas non plus à la fermeture de son droit, même dans la même
   // phase (dernière fouille jouée par un autre appareil, main prise ailleurs, jet déjà fait) :
@@ -259,6 +268,13 @@ export function GLTenirEcranEquipe({
     onReloadGame?.();
   }, [rafraichirTour, rafraichirCarnet, onReloadGame]);
   const tempsReelCoupe = useGlTempsReelCoupe(token, { onRetour: relire });
+  // J14 : « Actualiser » de la console relit aussi cet écran (poste du prof).
+  const relectureVue = useRef(relecture);
+  useEffect(() => {
+    if (relectureVue.current === relecture) return;
+    relectureVue.current = relecture;
+    relire();
+  }, [relecture, relire]);
 
   const fouilleMode = fouilleArmee && fouilleOuverte;
   const aLance = !!maVue?.hasRolledDiceThisRound;
@@ -342,6 +358,9 @@ export function GLTenirEcranEquipe({
     // Tant que le tour n'est pas lu, on ne sait pas si l'équipe a lancé : rien.
     vent: !!maVue && porteeParLeVent({ round, teamId, aLance }),
   });
+  // J13, J16 : un geste en cours — du bloc, de la console (poste du prof) ou la présentation
+  // d'une question — grise la carte du moment, le bandeau et le tiroir.
+  const occupe = tourApi.busy || !!finDuTour?.occupe || caseQuestion.busy;
   const onGeste = (geste) => {
     // Le geste suivant acquitte le retour resté à l'écran.
     acquitter();
@@ -382,7 +401,7 @@ export function GLTenirEcranEquipe({
         onTiroir={tiroir.basculer}
         reconnexion={tempsReelCoupe || !!etatPerime}
         onReconnecter={relire}
-        occupe={tourApi.busy}
+        occupe={occupe}
         table={table.active}
       />
       <div className="gl-tenir-ecran__corps">
@@ -416,7 +435,7 @@ export function GLTenirEcranEquipe({
             membres={mates}
             olu={olu}
             cleDeRelecture={cleDeRelecture}
-            occupe={tourApi.busy}
+            occupe={occupe}
             erreurs={[tourApi.error, caseQuestion.error, chasse?.error]}
             onGeste={onGeste}
             onArreterFouille={() => chasse?.setFouilleMode(false)}
@@ -426,8 +445,9 @@ export function GLTenirEcranEquipe({
             onGarderJet={() => tourApi.garderJet()}
             onRelance={onJeter ? (code) => onJeter(code) : null}
             onLancer={async (body) => {
-              await tourApi.lancer(body);
-              setPending(null);
+              // J22 : un jet refusé garde la saisie et les faces tapées.
+              const fait = await tourApi.lancer(body);
+              if (fait) setPending(null);
             }}
             onQuitterSaisie={() => setPending(null)}
             onPasserPeripetie={passerPeripetie}
@@ -468,7 +488,7 @@ export function GLTenirEcranEquipe({
           presence={presenceAuTiroir}
           membres={mates}
           spectateur={spectateur}
-          occupe={tourApi.busy}
+          occupe={occupe}
           onPresences={(absents) => tourApi.presences(absents)}
           onArrivee={(playerId) => tourApi.arrivee(playerId)}
           cleDeRelecture={cleDeRelecture}

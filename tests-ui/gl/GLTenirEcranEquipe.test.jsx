@@ -1,5 +1,5 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, within, act } from '@testing-library/react';
 import { GLTenirEcranEquipe } from '../../src/gl/components/tenir/GLTenirEcranEquipe.jsx';
 import { resetGlTenirOluCache } from '../../src/gl/hooks/useGlTenirOlu.js';
 import { findForbiddenString } from '../../src/shared/glGardeFousCore.js';
@@ -1129,6 +1129,159 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
       rerender(ecran({ tenir: tenirWith(TOUT, { round: { number: 2, phase: 'jeu' } }) }));
       await waitFor(() => expect(etatDuMoment()).toBe('geste'));
       expect(screen.queryByTestId('gl-tour-des')).toBeNull();
+    });
+  });
+
+  /**
+   * Audit du 30/11/2026, lot 3 — J15 et reste `TENIR_PHASE` (question restée ouverte), J16
+   * (« Répondre » gardé), J22 (saisie de dés gardée après un refus).
+   */
+  describe('lot 3 : question de case et saisie des dés', () => {
+    const questionServie = {
+      questionCode: 'TEX-P1-01',
+      presentation: {
+        presentationToken: 'jeton',
+        question: 'Qui disperse les graines du figuier ?',
+        choices: [
+          { id: 'c1', text: 'Le calao' },
+          { id: 'c2', text: 'Le vent seul' },
+        ],
+      },
+    };
+    const tourAvecQuestion = {
+      round: { number: 1, phase: 'jeu', questionsEnAttente: [{ teamId: 2, markerId: 31 }] },
+    };
+    const presentations = () =>
+      apiGlMock.mock.calls.filter(([p]) => String(p).endsWith('/present-question'));
+
+    test('J15 : « Tout au tableau » pendant une question ouverte — la tablette l’oublie', async () => {
+      brancher(tourAvecQuestion, { '/markers/31/present-question': questionServie });
+      const { rerender } = render(ecran());
+      fireEvent.click(await screen.findByRole('button', { name: 'Répondre à la question' }));
+      await screen.findByText('Qui disperse les graines du figuier ?');
+      expect(etatDuMoment()).toBe('question');
+      // Même tour, même phase : seule la surface change.
+      rerender(ecran({ tenir: tenirWith({}, { surface: 'tableau' }) }));
+      await waitFor(() => expect(etatDuMoment()).not.toBe('question'));
+      expect(screen.queryByText('Qui disperse les graines du figuier ?')).toBeNull();
+    });
+
+    test.each(['TENIR_PERMISSION', 'TENIR_PHASE', 'TENIR_EQUIPE_INACTIVE'])(
+      'J15 : réponse refusée (%s) — la question se ferme, l’écran se relit, le message reste',
+      async (code) => {
+        brancher(tourAvecQuestion, {
+          '/markers/31/present-question': questionServie,
+          '/qcm/answer': () => {
+            const err = new Error('Ce geste n’est plus ouvert.');
+            err.code = code;
+            err.status = 403;
+            throw err;
+          },
+        });
+        const onReloadGame = vi.fn();
+        render(ecran({ onReloadGame }));
+        fireEvent.click(await screen.findByRole('button', { name: 'Répondre à la question' }));
+        await screen.findByText('Qui disperse les graines du figuier ?');
+        const lecturesAvant = lecturesDuTour();
+        fireEvent.click(screen.getByLabelText('Le vent seul'));
+        fireEvent.click(screen.getByRole('button', { name: 'Valider' }));
+        await waitFor(() =>
+          expect(screen.queryByText('Qui disperse les graines du figuier ?')).toBeNull(),
+        );
+        expect(etatDuMoment()).not.toBe('question');
+        await waitFor(() => expect(lecturesDuTour()).toBeGreaterThan(lecturesAvant));
+        expect(onReloadGame).toHaveBeenCalled();
+        expect(screen.getByText('Ce geste n’est plus ouvert.')).toBeInTheDocument();
+      },
+    );
+
+    test('J16 : deux appuis sur « Répondre » pendant la présentation — un seul tirage', async () => {
+      let liberer;
+      brancher(tourAvecQuestion, {
+        '/markers/31/present-question': () =>
+          new Promise((ok) => {
+            liberer = () => ok(questionServie);
+          }),
+      });
+      render(ecran());
+      const bouton = await screen.findByRole('button', { name: 'Répondre à la question' });
+      fireEvent.click(bouton);
+      fireEvent.click(bouton);
+      await waitFor(() => expect(presentations()).toHaveLength(1));
+      expect(bouton).toBeDisabled();
+      await act(async () => {
+        liberer();
+      });
+      await screen.findByText('Qui disperse les graines du figuier ?');
+      expect(presentations()).toHaveLength(1);
+    });
+
+    test('J16 : au poste du prof, deux appuis sur « Répondre » — un seul tirage', async () => {
+      let liberer;
+      brancher(tourAvecQuestion, {
+        '/markers/31/present-question': () =>
+          new Promise((ok) => {
+            liberer = () => ok(questionServie);
+          }),
+      });
+      render(
+        ecran({
+          agirPourEquipe: true,
+          tenir: tenirWith(TOUT, { surface: 'tableau' }),
+          finDuTour: { derniere: false, fin: 'voile', onSuivante: vi.fn(), occupe: false },
+        }),
+      );
+      const bouton = await screen.findByRole('button', { name: 'Répondre à la question' });
+      fireEvent.click(bouton);
+      fireEvent.click(bouton);
+      await waitFor(() => expect(presentations()).toHaveLength(1));
+      await act(async () => {
+        liberer();
+      });
+      await screen.findByText('Qui disperse les graines du figuier ?');
+      expect(presentations()).toHaveLength(1);
+    });
+
+    test('J13 : la console occupée grise aussi la carte du moment du bloc (« occupe » de la console)', async () => {
+      brancher({
+        round: { number: 1, phase: 'jeu' },
+        teams: [{ id: 2, hasRolledDiceThisRound: false }],
+      });
+      render(
+        ecran({
+          agirPourEquipe: true,
+          tenir: tenirWith(TOUT, { surface: 'tableau' }),
+          finDuTour: { derniere: false, fin: 'voile', onSuivante: vi.fn(), occupe: true },
+        }),
+      );
+      const gros = await screen.findByRole('button', { name: /Lancer les dés/ });
+      expect(gros).toBeDisabled();
+    });
+
+    test('J22 : un jet saisi refusé garde la saisie et les faces tapées', async () => {
+      apiGlMock.mockImplementation(async (path, method) => {
+        if (method === 'POST' && String(path).endsWith('/tenir/lancer')) {
+          const err = new Error('Le jet de ce tour est déjà fait.');
+          err.code = 'DEJA_LANCE';
+          throw err;
+        }
+        if (String(path).endsWith('/tenir/olu')) return { lignes: [], moments: {} };
+        return { round: { number: 1, phase: 'jeu' } };
+      });
+      render(
+        ecran({
+          tenir: tenirWith(TOUT, { settings: { des_count: 2, des_mode_effectif: 'physique' } }),
+        }),
+      );
+      fireEvent.click(await screen.findByRole('button', { name: /Lancer les dés/ }));
+      expect(etatDuMoment()).toBe('saisie_des');
+      fireEvent.change(screen.getByLabelText('Dé 1'), { target: { value: '4' } });
+      fireEvent.change(screen.getByLabelText('Dé 2'), { target: { value: '5' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Saisir le jet (9)' }));
+      await screen.findByText('Le jet de ce tour est déjà fait.');
+      expect(etatDuMoment()).toBe('saisie_des');
+      expect(screen.getByLabelText('Dé 1')).toHaveValue('4');
+      expect(screen.getByLabelText('Dé 2')).toHaveValue('5');
     });
   });
 
