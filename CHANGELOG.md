@@ -56,6 +56,8 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   le motif, ni dans son journal, ni dans l'état de partie, ni par le temps réel ; le prof les voit
   toujours. Le détail reste en base (statistiques des flux). Hors « Tenir », rien ne change ; les
   évènements déjà en base ne sont pas repris.
+  Même règle pour l'effet de vitalité d'une case (`present-arrival`, `routes/gl/games/markers.js`),
+  relevé par le lot (test `tests/gl-tenir-vitality-case-privee.test.js`).
 - **S11** : la route émet l'évènement écrit par sa transaction (`insertGameEvent`), et non plus
   « le dernier évènement de la partie » relu hors transaction.
 - **P10** : repères numérotés, un déplacement automatique d'effet de case ou un déplacement de sort
