@@ -9,6 +9,28 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : console « Jouer le tour » et écran d'équipe (audit du 30/11, lot 3)
+
+- **J13 (écran)** : au tableau, « Équipe suivante » (bloc « Équipe active » et carte de l'équipe
+  active) est grisé pendant l'aller-retour du geste de la console : un double appui n'envoie plus
+  qu'une demande. « Équipe suivante » et « Passer » portent l'équipe lue à l'écran
+  (`equipeAttendue`) ; si le serveur répond qu'elle a déjà changé, le message s'affiche et la
+  console relit le tour.
+- **J9** : l'erreur d'un geste de la console s'affiche tout de suite, et non au geste suivant.
+- **J14** : seule la dernière relecture demandée du tour écrit l'instantané ; un geste refusé relit
+  le tour en gardant son message ; « Actualiser » relit aussi le bloc « Équipe active » sans perdre
+  la saisie en cours.
+- **J15 et reste `TENIR_PHASE`** : « Tout au tableau » ferme la question restée ouverte sur la
+  tablette ; une réponse refusée (`TENIR_PHASE`, `TENIR_EQUIPE_INACTIVE`, `TENIR_PERMISSION`)
+  ferme la question et relit l'écran, le message reste.
+- **J16** : un double appui sur « Répondre » ne tire plus deux questions ; la présentation grise
+  la carte du moment.
+- **J18** : « Clore le chapitre » passe par le geste commun : bouton grisé pendant l'appel, échec
+  signalé, double clic sans effet.
+- **J20** : au tableau, les cartes d'équipe de la console ne montrent plus la réserve (garde-fou des
+  bourses privées) ; elle reste visible en tablette et en hybride.
+- **J22** : un jet saisi refusé garde la saisie des dés et les faces tapées.
+
 ### Documentation — G&L : revue avant correction de l'audit des bugs du 30/11 (01/12/2026)
 
 - `docs/AUDIT_BUGS_GL_2026-11-30.md`, nouveau § 13 : les 87 constats encore ouverts (47 du 30/11,

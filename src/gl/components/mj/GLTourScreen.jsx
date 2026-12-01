@@ -59,7 +59,10 @@ function TeamCard({
               : ' · un seul dé au prochain tour'
             : ''}
           {fouilles ? ` · fouilles ${fouilles.restantes}/${fouilles.quota}` : ''}
-          {reserve && reserve.power ? ` · réserve 💎 ${reserve.power}` : ''}
+          {/* J20 : la console peut être projetée au tableau ; la réserve reste privée. */}
+          {surface !== 'tableau' && reserve && reserve.power
+            ? ` · réserve 💎 ${reserve.power}`
+            : ''}
         </span>
       </header>
       {/* M14 : tout le monde est là par défaut — on ne montre que les absents déclarés. */}
@@ -237,15 +240,33 @@ export function GLTourScreen({
   const finDeLOrdre =
     voileFerme || round?.souffle?.ferme ? 'suite' : settings.voile !== false ? 'voile' : 'dort';
 
+  // J9 : l'erreur du geste se lit juste après lui (`derniereErreur`, une ref du hook), et non
+  // dans `tourApi.error` capturé au rendu précédent — le toast arrivait au geste suivant.
+  const derniereErreur = tourApi.derniereErreur;
   const act = useCallback(
     async (fn) => {
       const result = await fn();
       setRefreshKey((k) => k + 1);
-      if (tourApi.error) showFailure?.(tourApi.error);
+      const erreur = derniereErreur();
+      if (erreur) showFailure?.(erreur);
       return result;
     },
-    [tourApi.error, showFailure],
+    [derniereErreur, showFailure],
   );
+  // J13 : l'équipe lue à l'écran part avec « Équipe suivante » et « Passer » ; le serveur refuse
+  // (409 `EQUIPE_CHANGEE`) si un autre appui l'a déjà fait changer.
+  const equipeAttendue = equipeActiveId != null ? { equipeAttendue: equipeActiveId } : {};
+  // J14 : « Actualiser » relit aussi le bloc « Équipe active » (sans le remonter : la saisie
+  // en cours y est gardée).
+  const [relecture, setRelecture] = useState(0);
+  const actualiser = () => {
+    tourApi.refresh();
+    onReloadGame?.();
+    setRelecture((n) => n + 1);
+    setRefreshKey((k) => k + 1);
+  };
+  // J18 : un second appui pendant la confirmation ne relance pas la clôture.
+  const clotureEnCours = useRef(false);
 
   const sonnerie = useCallback(() => {
     if (!voyageurSoundsEnabled || typeof window === 'undefined' || !window.AudioContext) return;
@@ -301,28 +322,34 @@ export function GLTourScreen({
    * reste au journal ; le motif, facultatif, n'est lu que du prof.
    */
   async function passerLaMain() {
+    // L'équipe lue au moment de l'appui, avant la boîte de dialogue.
+    const attendue = equipeAttendue;
     const motif = await prompt({
       message: 'Passer à l’équipe suivante ? Motif (facultatif, vu du prof seul)',
       required: false,
     });
     if (motif == null) return;
     const dit = String(motif).trim();
-    await act(() => tourApi.equipeSuivante({ passer: true, ...(dit ? { motif: dit } : {}) }));
+    await act(() =>
+      tourApi.equipeSuivante({ passer: true, ...attendue, ...(dit ? { motif: dit } : {}) }),
+    );
   }
 
   async function cloreChapitre() {
-    const ok = await confirm({
-      message:
-        'Clore le chapitre ? La caravane porte les retardataires au camp, les honneurs sont attribués, les parures rendues. Irréversible.',
-      confirmLabel: 'Clore',
-    });
-    if (!ok) return;
-    await act(() =>
-      import('../../services/apiGL.js').then(({ apiGL }) =>
-        apiGL(`/api/gl/games/${gameId}/end`, 'POST'),
-      ),
-    );
-    await onReloadGame?.();
+    if (clotureEnCours.current) return;
+    clotureEnCours.current = true;
+    try {
+      const ok = await confirm({
+        message:
+          'Clore le chapitre ? La caravane porte les retardataires au camp, les honneurs sont attribués, les parures rendues. Irréversible.',
+        confirmLabel: 'Clore',
+      });
+      if (!ok) return;
+      // J18 : par le geste commun — bouton grisé pendant l'appel, échec dit, puis relecture.
+      await act(() => tourApi.clore());
+    } finally {
+      clotureEnCours.current = false;
+    }
   }
 
   if (!gameId || !tenir?.enabled) {
@@ -364,12 +391,7 @@ export function GLTourScreen({
               Clore le tour
             </GLButton>
           ) : null}
-          <GLButton
-            type="button"
-            variant="secondary"
-            disabled={tourApi.busy}
-            onClick={() => act(() => tourApi.refresh())}
-          >
+          <GLButton type="button" variant="secondary" disabled={tourApi.busy} onClick={actualiser}>
             Actualiser
           </GLButton>
           {surface !== 'tableau' ? (
@@ -550,10 +572,13 @@ export function GLTourScreen({
               vue={equipeActive}
               token={token}
               onReloadGame={onReloadGame}
+              relecture={relecture}
               finDuTour={{
                 derniere: derniereEquipe,
                 fin: finDeLOrdre,
-                onSuivante: () => act(() => tourApi.equipeSuivante()),
+                // J13 : l'aller-retour d'un geste de la console grise aussi le bloc.
+                occupe: tourApi.busy,
+                onSuivante: () => act(() => tourApi.equipeSuivante(equipeAttendue)),
                 onVoile: () =>
                   act(() =>
                     tourApi.phase(
@@ -592,7 +617,7 @@ export function GLTourScreen({
                   round?.equipeActiveId != null && Number(round.equipeActiveId) === Number(team.id)
                 }
                 onLancer={(body) => act(() => tourApi.lancer(body))}
-                onSuivante={() => act(() => tourApi.equipeSuivante())}
+                onSuivante={() => act(() => tourApi.equipeSuivante(equipeAttendue))}
                 presence={
                   view?.presences?.requise
                     ? (view.presences.equipes || []).find(
