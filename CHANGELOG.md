@@ -9,6 +9,21 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : chasse sous gestes simultanés et Trame d'une équipe vide (audit du 30/11, lot 2)
+
+- **M7** (`lib/glChasse.js`) : les comptages qui décident d'un geste de chasse lisent le dernier
+  état validé (lectures `FOR UPDATE`), et non l'instantané REPEATABLE READ pris avant le verrou de
+  l'équipe. Le prof et l'équipe qui jouent ensemble la dernière fouille du tour n'en font plus
+  une de trop ; deux équipes qui tiennent les deux dernières pages au même instant déclenchent
+  bien le carnet complet (une fois, voile −3). Même motif corrigé pour la limite hebdomadaire de
+  veillée (`countPagesSemaine`, signalé sous P8) : il se reproduisait par le même rejeu. Les
+  sondes n'étaient pas touchées (leur prise est déjà atomique).
+- **M11** (`lib/glMarkerVitalityEffects.js`) : une équipe sans membre qui s'arrête sur une Trame
+  n'annule plus son jet (400 `TEAM_EMPTY`) : le jet passe, l'équipe avance, personne ne reçoit
+  rien (`reason: 'TEAM_EMPTY'`, deltas à zéro au journal). La route `vitality.js` garde l'erreur.
+- Tests : `tests/gl-chasse-concurrence.test.js` (rejeux déterministes et gestes parallèles),
+  `tests/gl-tenir-trame-equipe-vide.test.js`.
+
 ### Documentation — G&L : revue avant correction de l'audit des bugs du 30/11 (01/12/2026)
 
 - `docs/AUDIT_BUGS_GL_2026-11-30.md`, nouveau § 13 : les 87 constats encore ouverts (47 du 30/11,
