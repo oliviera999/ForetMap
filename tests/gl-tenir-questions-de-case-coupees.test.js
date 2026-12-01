@@ -5,7 +5,8 @@
  * 2026, M13, décision A) : la case question devient une case ordinaire. Le jet qui s'y arrête
  * n'écrit aucune trace, ne pose aucune question, et « Équipe suivante » passe la main sans
  * `QUESTION_DUE` — même pour une trace écrite avant que le réglage soit coupé. Présenter la
- * question est refusé à tous, prof compris (409).
+ * question est refusé à tous, prof compris (409). Audit du 2 décembre, M23 : une trace écrite
+ * avant la coupure n'est plus servie dans `questionsEnAttente`.
  *
  * Le réglage n'est pas surchargeable par partie : le test coupe le réglage global et le rétablit
  * (`true`, défaut du registre) à la fin, pour les autres suites. Repères (rang) : 0 Départ · 1 Question 1 · … · 5 Question 2 · 11 Camp.
@@ -103,6 +104,16 @@ test('réglage coupé : une trace écrite avant la coupure ne retient pas la mai
      VALUES (?, 1, 'question_case', ?, ?, NOW())`,
     [c.game.id, c.activeId, JSON.stringify({ markerId: Number(c.markers[5].id) })],
   );
+  // Audit du 02/12, M23 : la trace d'avant la coupure n'est plus servie comme due — personne ne
+  // pourrait la présenter (409), l'écran d'équipe garderait « Répondre » sans issue.
+  const vue = await request(app).get(api(c, '')).set(auth(c.adminToken));
+  assert.equal(vue.status, 200, JSON.stringify(vue.body));
+  assert.deepEqual(vue.body.tenir.round.questionsEnAttente, [], 'GET /games/:id : file vide');
+  const tour = await request(app).get(api(c, '/tenir/tour')).set(auth(c.adminToken));
+  assert.equal(tour.status, 200, JSON.stringify(tour.body));
+  const round = tour.body.round || tour.body.tenir?.round;
+  assert.ok(round, JSON.stringify(Object.keys(tour.body)));
+  assert.deepEqual(round.questionsEnAttente, [], 'GET …/tenir/tour : file vide');
   const suivante = await request(app)
     .post(api(c, '/tenir/tour/equipe-suivante'))
     .set(auth(c.adminToken));

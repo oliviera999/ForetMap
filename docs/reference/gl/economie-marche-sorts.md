@@ -39,7 +39,10 @@ réussi, une arrivée ne rapportent aucune gemme, et une erreur n'en coûte aucu
   l'équipe.
 - **Le chapardeur** : une fois par chapitre, à un tour tiré au hasard entre le 2e et le 4e, au moment du voile, une
   gemme de la bourse la plus pleine part au nid ; l'élève voit une plume sur sa bourse, personne d'autre ne sait qui ;
-  la prochaine page trouvée rend la gemme au membre le moins riche de l'équipe qui l'a trouvée.
+  la prochaine page trouvée rend la gemme au membre le moins riche de l'équipe qui l'a trouvée. Les absents du tour
+  ne sont ni visités ni servis ; un élève en retrait compte. Si tous les présents sont au plafond, ou si personne de
+  l'équipe n'est là, la gemme va à la réserve de la caravane de l'équipe. Avec la réserve coupée, elle attend dans le
+  nid la page suivante.
 - **Le geste du prof** sur une bourse : trois gemmes au plus, dans un sens ou dans l'autre, motif obligatoire,
   journalisé.
 - La conduite ne passe par aucune monnaie : ni les cartes Team Spirit, ni le retrait ne touchent une bourse.

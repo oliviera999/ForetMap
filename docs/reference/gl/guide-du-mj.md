@@ -303,7 +303,11 @@ compte au développement suivant.
   plateforme du lycée fait attendre une heure avant de retenter une fiche ou l'Histoire. L'écart est voulu, à juger
   en classe ; revenir à zéro est un réglage.
 - **Le sort Relance** est éteint (réglage « Sort Relance ») : aucun écran ne le propose ; le rallumer rouvre l'attente
-  « Garder ce jet » après chaque jet.
+  « Garder ce jet » après chaque jet. Allumé, un jet qui s'arrête sur une case question attend la décision de
+  l'équipe : votre plateau n'ouvre pas la question à sa place. Quand l'équipe garde son jet (sur sa tablette, ou au
+  tableau sur la carte de l'équipe active), la carte propose « Répondre » ; votre plateau ne la rouvre pas seul :
+  présentez-la depuis la carte, ou à la main. Au tableau, « Équipe suivante » garde le jet d'office, puis attend la
+  réponse ou « Passer la question ».
 - **La page Histoire** ne s'ouvre pas sur la tablette d'équipe : chaque élève la valide depuis son compte.
 - **Les zones de chasse du plateau 1** sont encore des gabarits : à retracer sur les dessins avant la première
   séance.

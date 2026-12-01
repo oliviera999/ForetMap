@@ -24,6 +24,7 @@ const {
   applyMarketTrade,
   emptyVitalityFlows,
   buildPlayerStats,
+  applyLedgerRows,
 } = require('../lib/glPlayerStats');
 
 const stamp = Date.now();
@@ -166,6 +167,17 @@ test('agrégation pure : vitality_change, spell_cast, marché', () => {
   assert.strictEqual(flows[playerAId].gemsLost, 2);
   assert.strictEqual(flows[playerBId].heartsGained, 1);
   assert.strictEqual(flows[playerBId].gemsLost, 1);
+});
+
+test('M24 : la conversion de la migration 373 (cause `migration`) n’est pas un gain de gemmes', () => {
+  const flows = {};
+  applyLedgerRows(flows, [
+    { player_id: 41, cause: 'page_tenue', gain_h: 3, perte_h: 0, gain_g: 0, perte_g: 0 },
+    // Ligne écrite par la migration 373 : `delta_health = 0`, `delta_power` = cœurs convertis.
+    { player_id: 41, cause: 'migration', gain_h: 0, perte_h: 0, gain_g: 3, perte_g: 0 },
+  ]);
+  assert.strictEqual(flows[41].heartsGained, 3);
+  assert.strictEqual(flows[41].gemsGained, 0);
 });
 
 test('emptyVitalityFlows retourne des zéros', () => {
