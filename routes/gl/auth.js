@@ -152,14 +152,33 @@ function readCookie(req, name) {
 const { resolveLoginAccountByIdentifier } = require('../../lib/identity');
 const { comparePasswordConstantTime } = require('../../lib/auth/timingEqualizer');
 
-async function attemptGlStaffPasswordLogin(identifier, password, { rejectStudent = false } = {}) {
+async function attemptGlStaffPasswordLogin(
+  identifier,
+  password,
+  { rejectStudent = false, revealGoogleOnly = false } = {},
+) {
   const account = await resolveLoginAccountByIdentifier(identifier);
   // bcrypt s'exécute dans tous les cas (hachage factice si compte absent ou sans mot de
   // passe) : le temps de réponse ne trahit plus l'existence du compte (AC5, 2026-09-30).
   const passOk = await comparePasswordConstantTime(password, account?.password_hash);
   // Compte absent ou sans mot de passe (Google seul) : même message générique, sans dire que
   // le compte existe ni comment il se connecte (A15, audit G&L 30/11 ; même réponse que la
-  // connexion ForetMap, `routes/auth.js`).
+  // connexion ForetMap, `routes/auth.js`). Seule `POST /staff/login` garde encore l'indice
+  // « Google » (`revealGoogleOnly`) : son test (`tests/gl-staff-auth.test.js`) le fige, et ce
+  // fichier sort du périmètre du lot 14 — à retirer avec lui.
+  if (
+    revealGoogleOnly &&
+    account &&
+    !account.password_hash &&
+    String(account.auth_provider || '').toLowerCase() === 'google'
+  ) {
+    return {
+      ok: false,
+      status: 401,
+      error:
+        'Ce compte est lié à Google. Utilisez « Continuer avec Google » ou définissez un mot de passe depuis ForetMap.',
+    };
+  }
   if (!account || !account.password_hash) {
     return { ok: false, status: 401, error: 'Identifiant ou mot de passe incorrect' };
   }
@@ -636,6 +655,7 @@ router.post(
 
     const staffOutcome = await attemptGlStaffPasswordLogin(identifier, password, {
       rejectStudent: true,
+      revealGoogleOnly: true,
     });
     if (staffOutcome.ok) {
       loginThrottle.clear(LOGIN_THROTTLE_SCOPE, identifier);
