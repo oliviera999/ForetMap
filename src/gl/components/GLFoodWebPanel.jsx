@@ -50,18 +50,36 @@ export function GLFoodWebPanel({ biomes = [], canManage = false, onOpenSpecies }
     }
   }, [biomeSlug]);
 
+  // E28 — la route des espèces exige un biome : on charge une fois les espèces de tous les
+  // biomes, quel que soit le filtre. « Tous les biomes » et les liens qui sortent du biome
+  // choisi trouvent ainsi leur fiche et leur entrée dans les menus.
+  const biomeSlugsKey = biomes
+    .map((biome) => biome?.slug)
+    .filter(Boolean)
+    .join('|');
   const loadSpecies = useCallback(async () => {
-    if (!biomeSlug) {
+    const slugs = biomeSlugsKey ? biomeSlugsKey.split('|') : [];
+    if (slugs.length === 0) {
       setSpecies([]);
       return;
     }
-    try {
-      const res = await apiGL(`/api/gl/species?biomeSlug=${encodeURIComponent(biomeSlug)}`);
-      setSpecies(Array.isArray(res?.items) ? res.items : []);
-    } catch {
-      setSpecies([]);
+    const lists = await Promise.all(
+      slugs.map((slug) =>
+        apiGL(`/api/gl/species?biomeSlug=${encodeURIComponent(slug)}`)
+          .then((res) => (Array.isArray(res?.items) ? res.items : []))
+          .catch(() => []),
+      ),
+    );
+    const seen = new Set();
+    const merged = [];
+    for (const row of lists.flat()) {
+      const key = Number(row?.id);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      merged.push(row);
     }
-  }, [biomeSlug]);
+    setSpecies(merged);
+  }, [biomeSlugsKey]);
 
   useEffect(() => {
     loadWeb();

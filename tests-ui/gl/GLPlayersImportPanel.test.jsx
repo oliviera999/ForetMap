@@ -11,6 +11,9 @@ const apiGLMock = vi.fn();
 vi.mock('../../src/gl/services/apiGL.js', () => ({ apiGL: (...args) => apiGLMock(...args) }));
 vi.mock('../../src/gl/utils/downloadGlFile.js', () => ({ downloadGlFile: vi.fn() }));
 
+// E29 — marque factice : le nom affiché vient de `getBuildBrand()`, jamais d'une chaîne en dur.
+globalThis.__FORETMAP_BRAND__ = { appName: 'Bois Vivant', glName: 'Royaume test' };
+
 describe('glPlayerCredentials — mise en forme des identifiants restitués', () => {
   test('libellés de statut et CSV à distribuer', () => {
     const rows = [
@@ -96,9 +99,77 @@ describe('GLPlayersImportPanel — identifiants affichés une seule fois', () =>
     await waitFor(() => expect(apiGLMock).toHaveBeenCalled());
     expect(await screen.findByText('k7mnp2q4rs')).toBeInTheDocument();
     expect(screen.getByText('aurore')).toBeInTheDocument();
-    expect(screen.getByText(/Comptes ForetMap existants rapprochés/i)).toBeInTheDocument();
+    expect(screen.getByText(/Comptes Bois Vivant existants rapprochés/i)).toBeInTheDocument();
     expect(screen.getByText(/existant \(mot de passe conservé\)/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Télécharger \(CSV\)/i })).toBeInTheDocument();
     expect(onReload).toHaveBeenCalled();
+  });
+});
+
+/**
+ * E29 (audit G&L 2026-12-01, lot I) — le rapport ne montrait ni la classe retenue ni le nombre de
+ * lignes ignorées ; les erreurs portaient la clé technique (« className: ») et étaient coupées à
+ * 20 sans total ; « ForetMap » était écrit en dur.
+ */
+async function runSimulation(report) {
+  apiGLMock.mockResolvedValue({ report });
+  render(<GLPlayersImportPanel onReload={vi.fn()} />);
+  const file = new File(['Prénom;Nom'], 'joueurs.csv', { type: 'text/csv' });
+  fireEvent.change(document.querySelector('input[type="file"]'), { target: { files: [file] } });
+  fireEvent.click(screen.getByRole('button', { name: /Lancer l’import/i }));
+  await screen.findByText(/Simulation terminée/);
+}
+
+describe('GLPlayersImportPanel — rapport lisible (E29)', () => {
+  beforeEach(() => {
+    apiGLMock.mockReset();
+  });
+
+  test('classe retenue, lignes ignorées et libellés de champ en français', async () => {
+    await runSimulation({
+      totals: { received: 3, valid: 2, created: 0, skipped_invalid: 1, reused_existing: 0 },
+      classes: [{ name: '6a', classId: 4, className: '6e A' }],
+      errors: [{ row: 4, field: 'className', error: 'Classe inconnue' }],
+      credentials: [],
+    });
+    expect(
+      screen.getByText(
+        (_, el) =>
+          el?.tagName === 'LI' &&
+          el.textContent === 'Classe retenue : 6e A (écrit « 6a » dans le fichier)',
+      ),
+    ).toBeInTheDocument();
+    expect(document.querySelector('.gl-admin-import-report p').textContent).toContain(
+      'Ignorées : 1',
+    );
+    expect(screen.getByText('Ligne 4 — Classe : Classe inconnue')).toBeInTheDocument();
+    expect(screen.queryByText(/className/)).toBeNull();
+  });
+
+  test('plus de 20 erreurs : total annoncé, 20 premières affichées', async () => {
+    const errors = Array.from({ length: 25 }, (_, i) => ({
+      row: i + 2,
+      field: 'pseudo',
+      error: 'Pseudo requis',
+    }));
+    await runSimulation({
+      totals: { received: 25, valid: 0, created: 0, skipped_invalid: 25, reused_existing: 0 },
+      classes: [],
+      errors,
+      credentials: [],
+    });
+    expect(screen.getByText('25 erreurs (20 premières affichées)')).toBeInTheDocument();
+    expect(screen.getAllByText(/— Pseudo : Pseudo requis/)).toHaveLength(20);
+  });
+
+  test('le nom du logiciel vient de la marque, pas d’un « ForetMap » écrit en dur', async () => {
+    await runSimulation({
+      totals: { received: 1, valid: 1, created: 0, skipped_invalid: 0, reused_existing: 0 },
+      classes: [],
+      errors: [],
+      credentials: [],
+    });
+    expect(screen.getByText(/déjà inscrit à Bois Vivant/)).toBeInTheDocument();
+    expect(screen.queryByText(/ForetMap/)).toBeNull();
   });
 });

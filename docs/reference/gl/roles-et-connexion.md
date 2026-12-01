@@ -289,8 +289,11 @@ ForetMap correspondant est automatiquement préparé pour chacun.
     nom — en renommer une (ou en désactiver une) avant d'importer.
 
   Avant cette règle, la dernière classe créée de ce nom l'emportait sans avertissement, même
-  désactivée. L'écran d'import n'affiche pas encore le nom de la classe retenue : seul le
-  rapport technique le contient.
+  désactivée. Le rapport d'import (simulation comprise) affiche, pour chaque nom de classe du
+  fichier, la classe retenue : « Classe retenue : 6e A (écrit « 6a » dans le fichier) ». Il
+  indique aussi le nombre de lignes **ignorées** (lignes en erreur), et les erreurs par ligne
+  avec le nom du champ en clair (Prénom, Nom, Classe, Pseudo, E-mail, Mot de passe). Au-delà de
+  20 erreurs, le total est annoncé et seules les 20 premières sont listées.
 
 > **Une équipe par partie.** Un joueur appartient à une équipe **dans chaque partie** où il
 > a été affecté, pas à une équipe « en général ». L'équipe qu'il voit (bandeau, carnet,

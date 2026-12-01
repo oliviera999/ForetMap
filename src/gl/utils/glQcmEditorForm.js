@@ -113,3 +113,36 @@ export const filterQcmItems = createFilterItems({
 });
 
 export const sortQcmItems = createSortItems({ groupKey: 'biome_slug' });
+
+/** E13, photo changée : avis affiché au prof quand l'adresse de la photo change. */
+export const AVIS_PHOTO_CHANGEE = 'Crédit et licence à renseigner pour la nouvelle photo.';
+
+const PHOTO_ATTRIBUTION_FIELDS = ['photo_credit', 'photo_licence'];
+
+function trimmed(value) {
+  return String(value ?? '').trim();
+}
+
+/**
+ * E13, photo changée (audit 01/12) — applique une nouvelle adresse de photo au formulaire.
+ * `origine` porte `photo_url`, `photo_credit` et `photo_licence` de la question telle qu'elle a
+ * été ouverte. Adresse différente : crédit et licence encore égaux à ceux de l'ancienne photo
+ * sont vidés (une saisie déjà faite pour la nouvelle est gardée) et l'avis s'affiche si
+ * l'adresse n'est pas vide. Retour à l'adresse d'origine : crédit et licence vides sont rendus.
+ *
+ * @returns {{ form: object, avis: boolean }}
+ */
+export function appliquerChangementPhoto(form, nextUrl, origine = null) {
+  const next = { ...form, photo_url: nextUrl };
+  const source = origine || { photo_url: '', photo_credit: '', photo_licence: '' };
+  if (trimmed(nextUrl) === trimmed(source.photo_url)) {
+    for (const key of PHOTO_ATTRIBUTION_FIELDS) {
+      if (!trimmed(next[key])) next[key] = source[key] ?? '';
+    }
+    return { form: next, avis: false };
+  }
+  for (const key of PHOTO_ATTRIBUTION_FIELDS) {
+    if (trimmed(next[key]) === trimmed(source[key])) next[key] = '';
+  }
+  return { form: next, avis: Boolean(trimmed(nextUrl)) };
+}

@@ -161,13 +161,39 @@ function MarkerBackgroundRow({ mode, value, disabled, onChange }) {
 }
 
 export function GLMarkerBackgroundSettings({ settings, savingKey, onSave, disabled = false }) {
-  const backgrounds = readMarkerBackgroundsSetting(settings);
+  const serverBackgrounds = readMarkerBackgroundsSetting(settings);
   const saving = savingKey === SETTINGS_KEY;
+  // E24 — valeur en vol : chaque envoi fusionne sur la dernière valeur envoyée (et non sur celle
+  // du rendu, plus ancienne tant que la relecture du serveur n'est pas arrivée). Elle sert aussi
+  // à l'affichage ; elle repasse à `null` quand plus aucun envoi n'est en cours.
+  const [pendingBackgrounds, setPendingBackgrounds] = useState(null);
+  const pendingRef = useRef(null);
+  const chainRef = useRef(Promise.resolve());
+  const inFlightRef = useRef(0);
+  const onSaveRef = useRef(onSave);
+  onSaveRef.current = onSave;
+  const backgrounds = pendingBackgrounds ?? serverBackgrounds;
 
   function patchMode(mode, nextValue) {
-    onSave?.(SETTINGS_KEY, {
-      ...backgrounds,
-      [mode]: nextValue,
+    const next = { ...(pendingRef.current ?? serverBackgrounds), [mode]: nextValue };
+    pendingRef.current = next;
+    setPendingBackgrounds(next);
+    const send = () => {
+      try {
+        return Promise.resolve(onSaveRef.current?.(SETTINGS_KEY, next)).catch(() => {});
+      } catch {
+        return Promise.resolve();
+      }
+    };
+    // Envois chaînés : chacun attend la fin du précédent. Le premier part tout de suite.
+    const sent = inFlightRef.current === 0 ? send() : chainRef.current.then(send);
+    inFlightRef.current += 1;
+    chainRef.current = sent.then(() => {
+      inFlightRef.current -= 1;
+      if (inFlightRef.current === 0) {
+        pendingRef.current = null;
+        setPendingBackgrounds(null);
+      }
     });
   }
 
