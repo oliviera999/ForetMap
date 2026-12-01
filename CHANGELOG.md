@@ -303,9 +303,9 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   500 sans laisser le joueur sans connexion.
 - **A14** — `POST` et `DELETE /api/gl/auth/link-foretmap` refusés (403) pendant une prise de
   contrôle.
-- **A15** — la connexion G&L (`POST /api/gl/auth/login`) ne révèle plus qu'un compte se connecte
-  par Google : même message générique qu'un compte absent. `POST /staff/login` garde l'indice
-  tant que son test (`tests/gl-staff-auth.test.js`, hors du lot) le fige.
+- **A15** — la connexion G&L (`POST /api/gl/auth/login` et `POST /api/gl/auth/staff/login`) ne
+  révèle plus qu'un compte se connecte par Google : même message générique qu'un compte absent
+  (`/staff/login` terminé à l'intégration, `tests/gl-staff-auth.test.js` mis à jour).
 - Tests : `gl-guest-token-validity`, `gl-auth-identifier-ambiguity`,
   `gl-auth-unlink-foretmap-atomic`, `gl-auth-link-foretmap-impersonation`,
   `gl-auth-google-no-oracle`. Docs : `docs/API.md`, `docs/reference/gl/roles-et-connexion.md`.
