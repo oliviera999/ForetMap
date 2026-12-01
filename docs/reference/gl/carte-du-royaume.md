@@ -104,8 +104,6 @@ projection seule** (« Activer le son » au premier lancement) et pâlit un inst
 
 - **Le studio** (onglet « Contenus », chapitres) : placer les cases du chemin, leur sorte et leur milieu (un biome du
   chapitre, une de ses saisons, ou une case-charnière entre deux milieux), écrire leurs textes, choisir les musiques.
-  Supprimer une case où se trouve une équipe d'une partie non terminée demande une seconde confirmation, qui nomme
-  l'équipe et la partie : l'équipe repartira du départ.
 - **Les zones de chasse** se tracent dans l'éditeur du chapitre, sur le dessin même (plateaux 1 à 4) ; une page sans
   contour n'entre pas en jeu. Les zones vivent aussi dans le catalogue du jeu, livré avec l'application. **Un contour
   tracé ou effacé dans l'éditeur l'emporte sur le catalogue** : les synchronisations suivantes le gardent tel quel
@@ -127,9 +125,10 @@ projection seule** (« Activer le son » au premier lancement) et pâlit un inst
 - **Les zones du plateau 1** sont encore des gabarits, pas posées sur les dessins : la fouille y tient de la loterie
   tant qu'elles ne sont pas retracées (puis reportées dans le catalogue).
 - **Supprimer un chapitre efface ses zones.** La suppression est refusée tant qu'une partie s'appuie sur le chapitre.
-- **Supprimer une case où se trouve une équipe d'une partie en cours** (ou en préparation) demande confirmation ;
-  l'équipe repartira du départ. La suppression est notée au journal. L'import en masse qui synchronise les cases
-  l'annonce dès la simulation (« dont N équipes renvoyées au départ ») et note au journal les cases supprimées.
+- **Supprimer une case où se trouve une équipe d'une partie en cours** (ou en préparation) demande une seconde
+  confirmation, qui nomme l'équipe et la partie : l'équipe repartira du départ. La suppression est notée au journal.
+  L'import en masse qui synchronise les cases l'annonce dès la simulation (« dont N équipes renvoyées au départ ») et
+  note au journal les cases supprimées.
 - **Le zoom maximal** du plateau n'est pas réglable.
 - **Images de la table de jeu** (pierres gravées, plumes peintes, socles) : tant que la médiathèque ne les a pas, le
   plateau montre des dessins de repli.
