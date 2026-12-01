@@ -173,7 +173,11 @@ poste, touchez ses gestes un à un : « Lancer les dés », « Répondre à la q
 - **Les badges** tombent seuls, au fil du jeu, sans classement (voir [Chapitres et
   progression](chapitres-et-progression.md)).
 - **Les statistiques** : la progression de chaque élève et de la classe. Chaque élève porte une pastille de niveau du
-  voyageur, que les élèves ne voient pas entre eux : il n'y a pas de classement.
+  voyageur, que les élèves ne voient pas entre eux : il n'y a pas de classement. « Gemmes gagnées » et « Gemmes
+  dépensées » comptent tout ce qui est passé par la bourse de l'élève (pages tenues, Trame, carnet complet, dons,
+  parures, sorts…), à la valeur réellement reçue : un gain arrêté par le plafond ne compte que pour ce qui est entré.
+  La bourse de départ et la réserve de la caravane n'y figurent pas, et un sort remboursé n'est pas compté comme
+  dépensé.
 - **Les carnets personnels** (« Mon journal ») se consultent en lecture, s'exportent et s'impriment en livre.
 - **Le journal de la partie** garde la trace des faits du tour.
 
