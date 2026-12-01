@@ -91,6 +91,40 @@ describe('GLTeamSessionView — tablette d’équipe', () => {
     window.sessionStorage.clear();
   });
 
+  // Bug du 30/11/2026 : sur la tablette, la mascotte de l'équipe tombait en avatar SVG de repli.
+  test('la mascotte de l’équipe : catalogue de rendu, pack publié, rien pendant le chargement', async () => {
+    const pack = {
+      id: 'srv-licorne-a',
+      label: 'Licorne A',
+      type: 'unicorn',
+      renderer: 'sprite_cut',
+      spriteCut: { stateFrames: { idle: { srcs: ['/uploads/p/idle_0.png'], fps: 8 } } },
+    };
+    const state = etat();
+    state.teams = state.teams.map((t) => (t.id === 12 ? { ...t, mascot_id: pack.id } : t));
+    brancher(state);
+    let livrer;
+    const affichage = new Promise((resolve) => {
+      livrer = resolve;
+    });
+    const parDefaut = apiGlMock.getMockImplementation();
+    apiGlMock.mockImplementation((path) =>
+      path === '/api/gl/mascots/affichage' ? affichage : parDefaut(path),
+    );
+    render(<GLTeamSessionView auth={auth} token="tok" onQuit={vi.fn()} onEnded={vi.fn()} />);
+    const bandeau = await screen.findByTestId('gl-tenir-bandeau');
+    const avatar = () => bandeau.querySelector('.gl-mascot-avatar');
+    expect(avatar()).toHaveAttribute('data-gl-mascot-render', 'loading');
+    expect(bandeau.querySelector('.gl-mascot-svg')).toBeNull();
+    await act(async () => {
+      livrer({ mascots: [pack], temoin: null });
+    });
+    await waitFor(() => expect(avatar()).toHaveAttribute('data-gl-mascot-render', 'pack'));
+    // La tablette ne lit jamais le catalogue de choix (réservé aux comptes).
+    expect(apiGlMock.mock.calls.some(([p]) => p === '/api/gl/mascots')).toBe(false);
+    expect(apiGlMock.mock.calls.some(([p]) => p === '/api/gl/mascots/temoin')).toBe(false);
+  });
+
   test('hors tour : le même écran d’équipe, qui attend le prof — aucun geste, aucune bourse', async () => {
     brancher(etat());
     const onQuit = vi.fn();

@@ -7511,3 +7511,11 @@ fieldset .media-library-menu__gallery {
 .gl-app--kiosque .gl-help-dock {
   display: none;
 }
+
+/* Mascotte en attente du catalogue (premier chargement) : un emplacement vide de la taille de la
+   mascotte, plutôt que l'avatar de repli qui « clignoterait » (GLMascotAvatar, GLMascotRenderer). */
+.gl-mascot-attente {
+  display: inline-block;
+  width: var(--gl-mascot-size, 48px);
+  height: var(--gl-mascot-size, 48px);
+}

@@ -502,9 +502,13 @@ pack (`GLMascotRenderer`, 4,2 % de la largeur du plateau) ; un état absent du p
 `getGlUnifiedMascotCatalog` (listes de choix, composition automatique) et
 `getGlUnifiedMascotById` (affectation à la main : `POST /api/gl/mascots/assign` répond 404) ne le
 voient plus. Le rendu le trouve par `getGlMascotCatalogParts().temoin` : `GET /api/gl/mascots`
-le sert à part (`temoin`), et `GET /api/gl/mascots/temoin` le sert seul à une tablette d'équipe
-et à la projection, qui ne lisent pas le catalogue de choix (`GLMascotCatalogProvider`,
-`temoinToken`). Le contexte expose `temoin` et `temoinCatalogEntries`, jamais mêlés à `mascots`.
+le sert à part (`temoin`). Une tablette d'équipe et la projection, qui n'ont pas de compte, lisent
+le catalogue **de rendu** `GET /api/gl/mascots/affichage` (`{ mascots, temoin }`, sans
+assignation ; `GLMascotCatalogProvider`, `temoinToken`) : les mascottes des équipes s'y animent
+et l'oiseau aussi, mais aucune liste de choix n'y est montée. `GET /api/gl/mascots/temoin` (le
+témoin seul) reste servie. Le contexte expose `temoin` et `temoinCatalogEntries`, jamais mêlés à
+`mascots`, et `loaded` : tant qu'il est faux, plateau et pastilles montrent un emplacement vide
+plutôt que l'avatar de repli.
 Réglage vide : rien n'est exclu, l'oiseau garde sa silhouette.
 
 ### La page arrachée

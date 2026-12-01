@@ -17,6 +17,7 @@ const {
 } = require('./helpers/glFixtures');
 const { signAuthToken } = require('../middleware/requireTeacher');
 const { upsertGlSetting } = require('../lib/glSettings');
+const { ouvrirTablette } = require('./helpers/glTenirFixtures');
 
 let adminToken = '';
 let playerToken = '';
@@ -234,6 +235,44 @@ test('oiseau témoin : réglage posé, ni proposé ni affectable, servi à part 
     vide.body.mascots.some((m) => m.id === temoinId),
     'réglage vide : rien ne change',
   );
+});
+
+// Rendu des mascottes sur la tablette d'équipe et la projection : catalogue sans choix.
+test('GET /api/gl/mascots/affichage : compte, tablette et projection ; ni témoin ni brouillon', async () => {
+  const temoinId = mascotPool.gnomeIds[1];
+  const draft = await createVisitMascotPack({
+    label: `Licorne dépubliée ${stamp}`,
+    published: false,
+  });
+  await upsertGlSetting('gameplay.oiseau_temoin_pack_id', temoinId);
+  try {
+    await request(app).get('/api/gl/mascots/affichage').expect(401);
+    const projection = await request(app)
+      .post(`/api/gl/games/${gameId}/projection-token`)
+      .set('Authorization', `Bearer ${adminToken}`);
+    assert.strictEqual(projection.status, 201, JSON.stringify(projection.body));
+    const tablette = await ouvrirTablette({ gameId, teamId: teamAId });
+    for (const token of [playerToken, adminToken, tablette.token, projection.body.token]) {
+      const res = await request(app)
+        .get('/api/gl/mascots/affichage')
+        .set('Authorization', `Bearer ${token}`)
+        .expect(200);
+      assert.deepStrictEqual(Object.keys(res.body).sort(), ['mascots', 'temoin']);
+      const ids = new Set(res.body.mascots.map((m) => m.id));
+      assert.ok(ids.has(gnomeA) && ids.has(licorneA), 'les packs publiés y sont');
+      assert.ok(!ids.has(temoinId), 'le pack du témoin n’est jamais dans mascots');
+      assert.ok(!ids.has(draft.catalogId), 'un pack dépublié n’y est pas');
+      assert.strictEqual(res.body.temoin?.id, temoinId);
+    }
+  } finally {
+    await upsertGlSetting('gameplay.oiseau_temoin_pack_id', '');
+    await execute('DELETE FROM visit_mascot_packs WHERE id = ?', [draft.id]);
+  }
+  const sansTemoin = await request(app)
+    .get('/api/gl/mascots/affichage')
+    .set('Authorization', `Bearer ${playerToken}`)
+    .expect(200);
+  assert.strictEqual(sansTemoin.body.temoin, null);
 });
 
 test('GET /api/gl/mascots?gameId=... renvoie les assignations actuelles', async () => {

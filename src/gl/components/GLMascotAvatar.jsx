@@ -25,7 +25,9 @@ export function firstMascotPackFrame(entry) {
  * studio ForêtMap), l'avatar affiche sa première image `idle`. Sinon (pack dépublié depuis,
  * ancien identifiant, catalogue pas encore chargé, image en erreur), il retombe sur
  * `GLMascotFallbackSvg`, au type de l'équipe (`fallbackType`) — jamais d'erreur.
- * `src/gl/utils/glMascotCatalog.js` ne sert plus qu'à colorer ce repli.
+ * `src/gl/utils/glMascotCatalog.js` ne sert plus qu'à colorer ce repli. Tant que le catalogue
+ * du provider n'a pas fini son premier chargement (`loaded` faux), un emplacement vide de même
+ * taille remplace le repli : pas de « flash » de l'ancien dessin (`data-gl-mascot-render="loading"`).
  *
  * Les `data-*` stables (`data-gl-mascot-id`, `data-gl-mascot-type`, `data-gl-mascot-render`)
  * servent aux tests.
@@ -38,7 +40,7 @@ export function GLMascotAvatar({
   fallbackSecondaryColor,
   fallbackLabel,
 }) {
-  const { mascots } = useGLMascotCatalog();
+  const { mascots, loaded = true } = useGLMascotCatalog();
   const id = String(mascotId || '').trim();
   const pack = id && Array.isArray(mascots) ? mascots.find((m) => m?.id === id) || null : null;
   const frame = firstMascotPackFrame(pack);
@@ -47,6 +49,17 @@ export function GLMascotAvatar({
   const type = pack?.type || palette?.type || fallbackType || 'gnome';
   const label = pack?.label || palette?.label || fallbackLabel || mascotId || 'mascotte';
   const showFrame = Boolean(frame) && brokenFrame !== frame;
+  if (!pack && !loaded) {
+    return (
+      <span
+        className="gl-mascot-avatar gl-mascot-attente"
+        data-gl-mascot-id={mascotId || ''}
+        data-gl-mascot-render="loading"
+        aria-hidden="true"
+        style={{ '--gl-mascot-size': `${size}px` }}
+      />
+    );
+  }
   return (
     <span
       className="gl-mascot-avatar"
