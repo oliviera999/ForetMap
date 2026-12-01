@@ -922,11 +922,21 @@ async function initSchema() {
   // qu'une empreinte diffère de celle mémorisée (lib/glTenirSync.js). Non bloquant,
   // `GL_TENIR_SYNC=0` pour désactiver ; jamais d'état de partie touché.
   try {
-    const { syncTenirCataloguesAtStartup } = require('./lib/glTenirSync');
-    await syncTenirCataloguesAtStartup({ queryAll, queryOne, execute });
+    await syncTenirCataloguesAtInit();
   } catch (err) {
     logger.warn({ err }, 'Synchronisation des catalogues Tenir ignorée');
   }
+}
+
+/**
+ * Synchronisation des catalogues « Tenir à deux » appelée par `initSchema()`. Elle reçoit
+ * `withTransaction` (audit des bugs G&L du 30/11/2026, C14) : sans lui, chaque fichier
+ * s'écrivait hors transaction sur le chemin de chaque déploiement, et une panne au milieu
+ * laissait un catalogue amputé. `sync` : injection pour le test de câblage.
+ */
+async function syncTenirCataloguesAtInit({ sync } = {}) {
+  const run = sync || require('./lib/glTenirSync').syncTenirCataloguesAtStartup;
+  return run({ queryAll, queryOne, execute, withTransaction });
 }
 
 // Doublons de numéros HISTORIQUES (021_add_new_tutorials_seed / 021_visit_public_flow,
@@ -1305,6 +1315,7 @@ module.exports = {
   noteExternalDataWrite,
   ping,
   initSchema,
+  syncTenirCataloguesAtInit,
   seedData,
   initDatabase,
   isApplicationDatabaseReady,

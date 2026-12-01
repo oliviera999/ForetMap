@@ -105,9 +105,11 @@ projection seule** (« Activer le son » au premier lancement) et pâlit un inst
 - **Le studio** (onglet « Contenus », chapitres) : placer les cases du chemin, leur sorte et leur milieu (un biome du
   chapitre, une de ses saisons, ou une case-charnière entre deux milieux), écrire leurs textes, choisir les musiques.
 - **Les zones de chasse** se tracent dans l'éditeur du chapitre, sur le dessin même (plateaux 1 à 4) ; une page sans
-  contour n'entre pas en jeu. Les zones vivent aussi dans le catalogue du jeu, livré avec l'application : **après
-  avoir tracé ou corrigé une zone dans l'éditeur, demandez qu'elle soit reportée dans ce catalogue**, sinon une
-  prochaine synchronisation la remettra comme avant.
+  contour n'entre pas en jeu. Les zones vivent aussi dans le catalogue du jeu, livré avec l'application. **Un contour
+  tracé ou effacé dans l'éditeur l'emporte sur le catalogue** : les synchronisations suivantes le gardent tel quel
+  (le rapport de synchronisation le signale : « polygone dessiné à l'écran conservé »). Un contour effacé reste
+  effacé : la zone n'entre plus en jeu tant qu'il n'est pas retracé. Chaque tracé et chaque effacement est noté au
+  journal d'audit.
 - **L'import en masse** : chapitres, cases et zones s'importent depuis un tableur.
 
 ## ⚠️ Points d'attention
