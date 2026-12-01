@@ -5,7 +5,7 @@
 // contenu (`gl.content.manage`) la tire toujours.
 
 require('./helpers/setup');
-const { test, before } = require('node:test');
+const { test, before, after } = require('node:test');
 const assert = require('node:assert');
 const request = require('supertest');
 const { app } = require('../server');
@@ -60,6 +60,14 @@ before(async () => {
   ]);
   await insertQuestion(codeHistoire, 'histoire');
   await insertQuestion(codeAutre, autreCategorie);
+});
+
+// Les tests `gl-histoire-migration` et `content/gl-histoire-chapitres` comptent les questions
+// « histoire » de la base partagée : les lignes de ce test sont retirées à la fin.
+after(async () => {
+  await execute('DELETE FROM gl_qcm_lore_questions WHERE chapitre_slug = ?', [scope]);
+  await execute('DELETE FROM gl_qcm_lore_scopes WHERE slug = ?', [scope]);
+  await execute('DELETE FROM gl_qcm_lore_categories WHERE slug = ?', [autreCategorie]);
 });
 
 function draw(token, query) {

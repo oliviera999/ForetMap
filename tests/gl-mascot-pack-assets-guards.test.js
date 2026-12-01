@@ -57,4 +57,8 @@ test('P14 — pack existant : 201, fichier écrit', async () => {
   const res = await postAsset(created.insertId, `p14-${stamp}.png`).expect(201);
   assert.ok(fs.existsSync(getAbsolutePath(res.body.asset.asset_path)));
   deleteFile(res.body.asset.asset_path);
+  fs.rmSync(getAbsolutePath(`gl-mascot-packs/${created.insertId}`), {
+    recursive: true,
+    force: true,
+  });
 });
