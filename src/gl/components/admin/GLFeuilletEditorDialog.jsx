@@ -181,7 +181,11 @@ export function GLFeuilletEditorDialog({
           statut: nextStatut,
         },
       );
-      if (data?.feuillet) setForm(feuilletToForm(data.feuillet));
+      // E9 (c) : seul le statut change ; la saisie en cours dans les autres champs est gardée.
+      if (data?.feuillet) {
+        const statut = data.feuillet.statut || nextStatut;
+        setForm((prev) => ({ ...prev, statut }));
+      }
       notify({ info: nextStatut === 'actif' ? 'Feuillet réactivé.' : 'Feuillet archivé.' });
       await onSaved?.();
     } catch (err) {
@@ -195,6 +199,10 @@ export function GLFeuilletEditorDialog({
   async function persistLiasseOrder(orderedCodes) {
     const updates = orderedCodes.map((c, index) => ({ code: c, ordreLiasse: index + 1 }));
     await apiGL('/api/gl/lore/admin/feuillets/reorder', 'PUT', { updates });
+    // E9 (b) : le formulaire suit le nouveau rang du feuillet ouvert, sinon l'enregistrement
+    // suivant renverrait l'ancien `ordre_liasse` et annulerait le réordonnancement.
+    const index = orderedCodes.indexOf(code);
+    if (index >= 0) patchForm({ ordre_liasse: String(index + 1) });
     notify({ info: 'Ordre de la liasse enregistré.' });
     await onSaved?.();
   }

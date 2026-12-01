@@ -346,7 +346,14 @@ router.put(
     if (!existing) return res.status(404).json({ error: 'Pack introuvable' });
     const name = normalizeOptionalString(req.body?.name);
     const version = normalizeOptionalString(req.body?.version);
-    const chapterId = req.body?.chapterId == null ? null : Number(req.body.chapterId);
+    // C10 (audit 30/11) : `chapterId` présent s'écrit, même vide (vide ou `null` → `NULL`,
+    // pack détaché du chapitre) ; absent, il reste inchangé.
+    const hasChapter =
+      req.body != null &&
+      typeof req.body === 'object' &&
+      Object.prototype.hasOwnProperty.call(req.body, 'chapterId');
+    const rawChapter = hasChapter ? req.body.chapterId : null;
+    const chapterId = rawChapter == null || rawChapter === '' ? null : Number(rawChapter);
     let parsedPayload = null;
     if (req.body?.payload != null) {
       const parsed = validateGlMascotPack(req.body.payload);
@@ -360,13 +367,19 @@ router.put(
     }
     await execute(
       `UPDATE gl_mascot_packs
-        SET chapter_id = COALESCE(?, chapter_id),
+        SET chapter_id = ${hasChapter ? '?' : 'chapter_id'},
             name = COALESCE(?, name),
             version = COALESCE(?, version),
             payload_json = COALESCE(?, payload_json),
             updated_at = NOW()
       WHERE id = ?`,
-      [chapterId, name, version, parsedPayload == null ? null : JSON.stringify(parsedPayload), id],
+      [
+        ...(hasChapter ? [chapterId] : []),
+        name,
+        version,
+        parsedPayload == null ? null : JSON.stringify(parsedPayload),
+        id,
+      ],
     );
     const updated = await queryOne(
       'SELECT id, chapter_id, name, version, payload_json, updated_at FROM gl_mascot_packs WHERE id = ? LIMIT 1',
@@ -617,21 +630,38 @@ router.post(
     const filename = sanitizeFilename(req.body?.filename);
     const mimeType = normalizeOptionalString(req.body?.mimeType) || 'application/octet-stream';
     const dataBase64 = normalizeOptionalString(req.body?.dataBase64);
-    if (!Number.isFinite(id)) return res.status(400).json({ error: 'Identifiant invalide' });
+    // P14 (audit 30/11) : identifiant entier strictement positif (`1.5` ne se rattache plus au
+    // pack 2 par conversion SQL) ; pack inexistant → 404 avant toute écriture sur disque.
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ error: 'Identifiant invalide' });
+    }
     if (!filename || !dataBase64) {
       return res.status(400).json({ error: 'filename et dataBase64 requis' });
     }
+    const pack = await queryOne('SELECT id FROM gl_mascot_packs WHERE id = ? LIMIT 1', [id]);
+    if (!pack) return res.status(404).json({ error: 'Pack introuvable' });
+    const previous = await queryOne(
+      'SELECT id FROM gl_mascot_pack_assets WHERE pack_id = ? AND filename = ? LIMIT 1',
+      [id, filename],
+    );
     const folder = `gl-mascot-packs/${id}`;
     const hashedPrefix = crypto.createHash('sha1').update(filename).digest('hex').slice(0, 12);
     const diskFilename = `${hashedPrefix}-${filename}`;
     const relativePath = `${folder}/${diskFilename}`;
     await saveBase64ToDisk(relativePath, dataBase64);
-    await execute(
-      `INSERT INTO gl_mascot_pack_assets (pack_id, filename, mime_type, asset_path, created_at)
-     VALUES (?, ?, ?, ?, NOW())
-     ON DUPLICATE KEY UPDATE mime_type = VALUES(mime_type), asset_path = VALUES(asset_path), created_at = NOW()`,
-      [id, filename, mimeType, relativePath],
-    );
+    try {
+      await execute(
+        `INSERT INTO gl_mascot_pack_assets (pack_id, filename, mime_type, asset_path, created_at)
+       VALUES (?, ?, ?, ?, NOW())
+       ON DUPLICATE KEY UPDATE mime_type = VALUES(mime_type), asset_path = VALUES(asset_path), created_at = NOW()`,
+        [id, filename, mimeType, relativePath],
+      );
+    } catch (err) {
+      // Pas de fichier orphelin : il n'est retiré que s'il ne remplaçait pas un asset existant
+      // (même chemin), pour ne pas laisser une ligne pointer vers un fichier supprimé.
+      if (!previous) deleteFile(relativePath);
+      throw err;
+    }
     const asset = await queryOne(
       'SELECT id, filename, mime_type, asset_path, created_at FROM gl_mascot_pack_assets WHERE pack_id = ? AND filename = ? LIMIT 1',
       [id, filename],

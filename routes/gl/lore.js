@@ -1287,7 +1287,7 @@ router.put(
     const code = String(req.params.code || '').trim();
     if (!code) return res.status(400).json({ error: 'Code invalide' });
     const existing = await queryOne(
-      'SELECT feuillet_code FROM gl_lore_feuillets WHERE feuillet_code = ? LIMIT 1',
+      'SELECT feuillet_code, legacy_id FROM gl_lore_feuillets WHERE feuillet_code = ? LIMIT 1',
       [code],
     );
     if (!existing) return res.status(404).json({ error: 'Feuillet introuvable' });
@@ -1296,6 +1296,11 @@ router.put(
     const { payload, errors } = buildFeuilletPayload({ ...(req.body || {}), feuillet_code: code });
     if (errors.length) {
       return res.status(400).json({ error: errors[0].error, errors });
+    }
+    // E9 (audit 30/11) : l'éditeur n'envoie pas `legacy_id` ; absent du corps, il garde la valeur
+    // en base au lieu de repasser à `NULL`.
+    if (!Object.prototype.hasOwnProperty.call(req.body || {}, 'legacy_id')) {
+      payload.legacy_id = existing.legacy_id ?? null;
     }
     // buildFeuilletPayload force statut='actif' : on autorise actif/inactif côté éditeur.
     payload.statut =
@@ -1647,6 +1652,9 @@ router.get(
       scopeSlugs: chapitreSlugs,
       emptyScopeError: 'chapitreSlug ou chapitreSlugs requis',
       excludeCodes: await listStrictGatingQuestionCodes({ queryAll, queryOne }, 'gl'),
+      // C16 (audit 30/11) : les questions « histoire » (contrôle de lecture, délai d'une heure)
+      // ne se tirent pas en entraînement libre, comme dans la liste et le tirage des cases.
+      excludeCategorySlugs: hasGlPermission(req.glAuth, 'gl.content.manage') ? [] : ['histoire'],
     });
   }),
 );

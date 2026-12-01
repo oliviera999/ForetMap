@@ -171,9 +171,13 @@ router.put(
     const existing = await queryOne('SELECT id FROM gl_kingdom_zones WHERE id = ? LIMIT 1', [id]);
     if (!existing) return res.status(404).json({ error: 'Zone introuvable' });
     const label = normalizeOptionalString(req.body?.label);
-    const description =
-      req.body?.description == null ? null : normalizeOptionalString(req.body.description);
-    const color = normalizeOptionalString(req.body?.color);
+    // C10 (audit 30/11) : un champ présent dans le corps s'écrit, même vide (vide ou `null`
+    // → `NULL`) ; un champ absent reste inchangé (motif de `popover` / `music`).
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
+    const hasDescription = Object.prototype.hasOwnProperty.call(body, 'description');
+    const hasColor = Object.prototype.hasOwnProperty.call(body, 'color');
+    const description = hasDescription ? normalizeOptionalString(body.description) : undefined;
+    const color = hasColor ? normalizeOptionalString(body.color) : undefined;
     const points = req.body?.points;
     const musicParsed = parseZoneMusicInput(req.body);
     if (musicParsed.error) return res.status(400).json({ error: musicParsed.error });
@@ -204,8 +208,8 @@ router.put(
     await execute(
       `UPDATE gl_kingdom_zones
         SET label = COALESCE(?, label),
-            description = COALESCE(?, description),
-            color = COALESCE(?, color),
+            description = ${hasDescription ? '?' : 'description'},
+            color = ${hasColor ? '?' : 'color'},
             points_json = COALESCE(?, points_json),
             music_url = ${musicParsed.hasMusicUrls ? '?' : 'music_url'},
             music_urls_json = ${musicParsed.hasMusicUrls ? '?' : 'music_urls_json'},
@@ -216,8 +220,8 @@ router.put(
       WHERE id = ?`,
       [
         label,
-        description,
-        color,
+        ...(hasDescription ? [description] : []),
+        ...(hasColor ? [color] : []),
         pointsJson,
         ...(musicParsed.hasMusicUrls ? [musicUrl, musicUrlsJson] : []),
         ...(musicParsed.hasMusicVolume ? [musicVolume] : []),
