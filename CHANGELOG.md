@@ -116,6 +116,18 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   `tests-ui/gl/GLClassLinkPanel.test.jsx`.
 - Doc : `docs/API.md` (temps réel, sessions d'équipe), `docs/GL_ARCHITECTURE.md` (temps réel),
   `docs/reference/gl/roles-et-connexion.md` (tablettes, « Tout accepter » et sa limite).
+### Corrigé — G&L : défis de la Trame (audit des bugs du 30/11, lot 8)
+
+- **C15** : les défis de la Trame ne se jouent plus sur une partie en brouillon (avant le
+  démarrage, des élèves gagnaient des pages, de la Lumière et des badges, et consommaient leur
+  limite de la semaine). Liste inactive, création, sauvegarde et indice refusés en 409
+  `DEFIS_FERMES` ; la pause reste ouverte.
+- **P8** : deux élèves d'une même équipe qui réussissent un défi au même moment reçoivent deux
+  pages de veillée différentes. L'enregistrement verrouille l'équipe avant toute lecture simple
+  (l'instantané REPEATABLE READ naissait avant le verrou par joueur). Nouveau test d'entrelacement
+  forcé `tests/gl-trame-pages-concurrentes.test.js`.
+- **P12** : l'export CSV du suivi des défis passe par `lib/shared/csvCell.js` : un nom ou une
+  équipe qui commence par `=`, `+`, `-` ou `@` est neutralisé.
 
 ### Documentation — G&L : revue avant correction de l'audit des bugs du 30/11 (01/12/2026)
 
