@@ -60,6 +60,23 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   compris (« Partie démarrée : le peuple d'une équipe ne change plus »).
 - **A19** : la clôture d'une partie « Tenir » et le rebrassage des équipes revérifient aussitôt la
   salle temps réel : la projection révoquée ne reçoit plus rien.
+### Correctif — G&L : écrans d'administration isolés et éditeur de QCM (audit du 01/12, lot I)
+
+- **Fond des repères (E24, régression)** : deux réglages touchés coup sur coup ne s'écrasent plus.
+  Les envois sont chaînés et fusionnent sur la dernière valeur envoyée, affichée pendant l'envoi.
+- **Réseau trophique (E28)** : les espèces de tous les biomes sont chargées une fois. Sous « Tous
+  les biomes » ou pour un lien qui sort du biome choisi, « Voir la fiche » ouvre l'espèce et le
+  menu « Espèce source » liste tout.
+- **Import de joueurs (E29)** : le rapport affiche la classe retenue (« Classe retenue : 6e A
+  (écrit « 6a » dans le fichier) »), le nombre de lignes ignorées, les erreurs avec le nom du champ
+  en clair et leur total au-delà de 20. Le nom du logiciel vient de la marque.
+- **Photo d'une question des biomes (E13)** : changer l'adresse de la photo vide le crédit et la
+  licence de l'ancienne dans l'éditeur, avec l'avis « Crédit et licence à renseigner pour la
+  nouvelle photo. » ; côté serveur, les huit métadonnées du fichier absentes du corps passent à
+  `NULL` quand `photo_url` change (légende et Wikipédia gardés).
+- **Code mort (E30)** : suppression des restes du studio de packs GL (`glMascotPackToVisit.js` et
+  son test, `MascotPackSpriteCutPreview.jsx`, `MascotPackValidationList.jsx`,
+  `glPackValidationUi.js`) ; inventaires de style en ligne et de frontières d'import purgés.
 
 ### Documentation — G&L : revue avant correction de l'audit du 1er décembre 2026
 

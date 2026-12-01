@@ -71,6 +71,11 @@ partie » ; décochée, la question ne sort plus en partie. Deux banques se gèr
 import et export en tableur, un retour par choix) : les **questions des biomes** (le programme) et les **questions de
 lore** (l'histoire du jeu, Sélène, le voyage).
 
+**Changer la photo d'une question.** Quand on remplace l'adresse de la photo d'une question des biomes, l'éditeur
+vide le crédit et la licence de l'ancienne photo et affiche « Crédit et licence à renseigner pour la nouvelle
+photo. » ; à l'enregistrement, les autres informations de l'ancien fichier (version haute définition, nom du fichier,
+lien de licence…) sont effacées. La légende et le lien Wikipédia restent.
+
 ### Les défis de case
 
 Trois cases Défi par plateau confient à l'équipe qui s'y arrête un défi du plateau, **à préparer pour la séance

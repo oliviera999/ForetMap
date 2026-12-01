@@ -107,3 +107,116 @@ test('E13 — une clé envoyée vide efface la colonne', async () => {
   assert.strictEqual(row.wikipedia_title, METADATA.wikipedia_title);
   assert.strictEqual(row.photo_licence_url, METADATA.photo_licence_url);
 });
+
+// E13, photo changée (audit 01/12, lot I) : quand l'éditeur envoie une autre `photo_url`, les huit
+// métadonnées de l'ancienne photo absentes du corps passent à NULL ; les présentes s'écrivent.
+// `photo_legende` et Wikipédia ne décrivent pas le fichier : ils restent.
+const PHOTO_KEYS = [
+  'photo_url_hd',
+  'photo_description_url',
+  'photo_filename',
+  'photo_credit',
+  'photo_licence',
+  'photo_licence_url',
+  'photo_sujet',
+  'photo_method',
+];
+
+async function resetQuestion(extra = {}) {
+  await request(app)
+    .put(`/api/gl/admin/qcm/questions/${code}`)
+    .set('Authorization', `Bearer ${adminToken}`)
+    .send({
+      question_code: code,
+      biome_slug: 'sahara',
+      categorie_slug: 'faune',
+      numero_dans_categorie: numero,
+      question: 'Quel animal vit ici ?',
+      choix_a: 'Renard',
+      choix_b: 'Ours',
+      choix_c: 'Loup',
+      choix_d: 'Lynx',
+      reponse_correcte: 'A',
+      photo_url: 'https://upload.wikimedia.org/renard.jpg',
+      photo_credit: 'Jean Photographe',
+      photo_licence: 'CC BY-SA 4.0',
+      photo_legende: 'Un renard au repos',
+      ...METADATA,
+      ...extra,
+    })
+    .expect(200);
+}
+
+async function loadPhotoRow() {
+  return queryOne(
+    `SELECT photo_url, photo_legende, wikipedia_title, wikipedia_url, ${PHOTO_KEYS.join(', ')}
+       FROM gl_qcm_questions WHERE question_code = ?`,
+    [code],
+  );
+}
+
+async function editorPayload() {
+  const detail = await request(app)
+    .get(`/api/gl/admin/qcm/questions/${code}`)
+    .set('Authorization', `Bearer ${adminToken}`)
+    .expect(200);
+  return editorForm.formToPayload(editorForm.questionToForm(detail.body.question));
+}
+
+test('E13 photo changée — les métadonnées de l’ancienne photo passent à NULL', async () => {
+  await resetQuestion();
+  const payload = await editorPayload();
+  // Cas réel de l'éditeur : crédit et licence envoyés vides, les six autres absents.
+  await request(app)
+    .put(`/api/gl/admin/qcm/questions/${code}`)
+    .set('Authorization', `Bearer ${adminToken}`)
+    .send({
+      ...payload,
+      photo_url: 'https://upload.wikimedia.org/fennec.jpg',
+      photo_credit: '',
+      photo_licence: '',
+    })
+    .expect(200);
+  const row = await loadPhotoRow();
+  assert.strictEqual(row.photo_url, 'https://upload.wikimedia.org/fennec.jpg');
+  for (const key of PHOTO_KEYS) assert.strictEqual(row[key], null, key);
+  assert.strictEqual(row.photo_legende, 'Un renard au repos');
+  assert.strictEqual(row.wikipedia_title, METADATA.wikipedia_title);
+  assert.strictEqual(row.wikipedia_url, METADATA.wikipedia_url);
+});
+
+test('E13 photo changée — une métadonnée présente dans le corps s’écrit telle quelle', async () => {
+  await resetQuestion();
+  const payload = await editorPayload();
+  await request(app)
+    .put(`/api/gl/admin/qcm/questions/${code}`)
+    .set('Authorization', `Bearer ${adminToken}`)
+    .send({
+      ...payload,
+      photo_url: 'https://upload.wikimedia.org/fennec.jpg',
+      photo_credit: 'Marie Photographe',
+      photo_licence: 'CC BY 4.0',
+      photo_filename: 'Fennec.jpg',
+    })
+    .expect(200);
+  const row = await loadPhotoRow();
+  assert.strictEqual(row.photo_credit, 'Marie Photographe');
+  assert.strictEqual(row.photo_licence, 'CC BY 4.0');
+  assert.strictEqual(row.photo_filename, 'Fennec.jpg');
+  assert.strictEqual(row.photo_url_hd, null);
+  assert.strictEqual(row.photo_licence_url, null);
+});
+
+test('E13 photo inchangée — les métadonnées sont gardées', async () => {
+  await resetQuestion();
+  const payload = await editorPayload();
+  await request(app)
+    .put(`/api/gl/admin/qcm/questions/${code}`)
+    .set('Authorization', `Bearer ${adminToken}`)
+    .send({ ...payload, question: 'Quel animal vit dans les dunes ?' })
+    .expect(200);
+  const row = await loadPhotoRow();
+  assert.strictEqual(row.photo_credit, 'Jean Photographe');
+  assert.strictEqual(row.photo_licence, 'CC BY-SA 4.0');
+  for (const key of KEYS) assert.strictEqual(row[key], METADATA[key], key);
+});

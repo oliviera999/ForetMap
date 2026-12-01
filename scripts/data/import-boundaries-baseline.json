@@ -29,8 +29,6 @@
     "src/gl/components/GLQcmPopover -> src/utils/glLoreGlossaryAutolink",
     "src/gl/components/GLSpeciesDetailModal -> src/components/DialogShell",
     "src/gl/components/GLSpeciesDetailModal -> src/utils/glGlossaryAutolink",
-    "src/gl/components/MascotPackSpriteCutPreview -> src/components/VisitMapMascotSpriteCut",
-    "src/gl/components/MascotPackSpriteCutPreview -> src/constants/mascotStateLabels",
     "src/gl/components/admin/GLFeuilletEditorDialog -> src/components/DialogShell",
     "src/gl/components/admin/GLIntroAdminPanel -> src/components/MediaLibraryMenu",
     "src/gl/components/admin/GLPlayerResetPasswordModal -> src/components/DialogShell",
@@ -56,8 +54,6 @@
     "src/gl/hooks/useGlGameRuntime -> src/utils/realtimeRefreshDelay",
     "src/gl/main -> src/components/ErrorBoundary",
     "src/gl/realtime/glSocketClient -> src/utils/realtimeAuthRejection",
-    "src/gl/realtime/glSocketClient -> src/utils/socketIoClientOptions",
-    "src/gl/utils/glMascotPackToVisit -> src/utils/mascotPack",
-    "src/gl/utils/glMascotPackToVisit -> src/utils/visitMascotState"
+    "src/gl/realtime/glSocketClient -> src/utils/socketIoClientOptions"
   ]
 }
