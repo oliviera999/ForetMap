@@ -26,6 +26,14 @@ porté au § 12 « à trancher ». La numérotation continue : M23, S25, J26, C2
 L'audit du 01/12 porte désormais, sur chaque constat corrigé, la mention « traité (#826) » ou
 « traité en partie (#826) », avec le renvoi au constat d'ici qui en décrit le reste.
 
+> **État au 3 décembre 2026.** Les onze lots du § 13.5 ont été fusionnés le 1er décembre par la PR
+> #840 (lots #829 à #839). Chaque constat corrigé porte la mention « traité (#840) » ou « traité en
+> partie (#840) », avec le renvoi au constat de l'[audit du 03/12](AUDIT_BUGS_GL_2026-12-03.md) qui
+> en décrit le reste. Les trois points du § 12 sans numéro sont traités : chapardeur et nid (absents
+> exclus, `reserveTeamId` ; nid laissé en place, suite M26 du 03/12), plateau du prof et Relance
+> (doc), S24 (doc). Les points 2, 3 et 4 du § 13.4 portent une mise à jour. Le texte d'origine des
+> constats n'est pas modifié.
+
 ## 1. Méthode et niveau de preuve
 
 Six relectures indépendantes, en lecture seule, une par domaine : moteur du tour ; sorts, Marché
@@ -99,7 +107,7 @@ P4, P13, A19, A20, l'isolement des produits, le Copiste.
 ## 3. Moteur du tour
 
 - **M23 — M13 : une question notée avant la coupure du réglage reste servie comme due, mais personne
-  ne peut la présenter** (mineur, rejoué ; correction incomplète du lot B).
+  ne peut la présenter** — _traité (#840)_ (mineur, rejoué ; correction incomplète du lot B).
   - `lib/glTour.js:176-180` (`loadRoundView`, `questionsEnAttente`) ne lit pas
     `gameplay.tenir_questions_de_case` ; `routes/gl/games/markers.js:277` refuse la présentation
     (409 `QUESTION_NON_DUE`) et `equipeSuivanteTx` (`lib/glTour.js:931`) ne retient plus la main.
@@ -111,7 +119,7 @@ P4, P13, A19, A20, l'isolement des produits, le Copiste.
   - Rejeu : trace insérée, réglage coupé ; `present-question` de l'élève → 409, et la vue du tour
     sert `questionsEnAttente: [{ teamId, markerId }]`.
   - Correction : réglage résolu coupé → `questionsEnAttente` vide dans `loadRoundView`.
-- **M24 — M22 : la conversion cœurs → gemmes est comptée comme des gemmes gagnées** (mineur, rejoué
+- **M24 — M22 : la conversion cœurs → gemmes est comptée comme des gemmes gagnées** — _traité (#840)_ (mineur, rejoué
   par test pur ; correction incomplète du lot C).
   - `lib/glPlayerStats.js:90-97` : `LEDGER_CAUSES_HORS_FLUX` n'exclut pas `migration`. La
     migration 373 (`:98-102`) écrit une ligne `cause = 'migration'` dont `delta_power` vaut les
@@ -130,7 +138,7 @@ sorts) ; le chapardeur et le nid face aux absents (zone non relue, § 12) ; le p
 
 ## 4. Sorts, Marché, Copiste
 
-- **S25 — S19 : un échange déjà figé par « J'accepte » inverse les deux annonces** (mineur, rejoué ;
+- **S25 — S19 : un échange déjà figé par « J'accepte » inverse les deux annonces** — _traité en partie (#840) : une reprise dont le pré-remplissage échoue pour une autre raison, ou qui laisse une part non couverte, garde encore les termes de l'annonce précédente, S29 et S30 de l'[audit du 03/12](AUDIT_BUGS_GL_2026-12-03.md)_ (mineur, rejoué ;
   **régression** du lot E).
   - `lib/glMarketPlace.js:310-321` : `fill` avale toutes les erreurs de `updateOffer`, dont
     `TRADE_FROZEN` (`lib/glMarket.js:636-637`) ; `:328-339` détache l'ancienne annonce et écrase
@@ -141,7 +149,7 @@ sorts) ; le chapardeur et le nid face aux absents (zone non relue, § 12) ; le p
     `annonce_id` gardait A1, qui se fermait.
   - Correction : refuser la reprise d'un échange figé (409 `TRADE_FROZEN`, texte existant), ou ne
     détacher et rattacher que si le pré-remplissage a réussi.
-- **S26 — S4 × limite « 1 par séance » : deux sorts de la même limite dans la même séance**
+- **S26 — S4 × limite « 1 par séance » : deux sorts de la même limite dans la même séance** — _inchangé par décision du prof, figé par un test (#840)_
   (mineur, rejoué ; effet nouveau de la décision S4, à trancher § 12).
   - `lib/glSpellFenetres.js:215-217` compte par `cast_round_number`, posé au tour courant
     (`lib/glSpellCast.js:1198`, `:1204`). Or un sort lancé en veillée « vaut toute la séance
@@ -153,7 +161,7 @@ sorts) ; le chapardeur et le nid face aux absents (zone non relue, § 12) ; le p
     en veillée. Touche tous les sorts `activite` à limite par séance (Question, Conseil, Tablette,
     Musique, Pause, Rôle).
   - Rejeu : second lancement 200 (attendu 409), deux pots en attente (`cast_round_number` 1 et 2).
-- **S27 — Bourrasque ou Progression qui pose une équipe au camp : aucune arrivée** (mineur, rejoué
+- **S27 — Bourrasque ou Progression qui pose une équipe au camp : aucune arrivée** — _traité (#840) ; une case qui avance une équipe jusqu'au camp ne vaut pas arrivée, M25 de l'[audit du 03/12](AUDIT_BUGS_GL_2026-12-03.md)_ (mineur, rejoué
   pour Bourrasque, lu pour Progression ; zone non relue croisée avec M6, à trancher § 12).
   - `lib/glSpellEffectsApply.js:427-438` (Bourrasque : `applyTeamMoveTx` seul) ; `:245`, `:259`
     (Progression, `applyArrivalTx` seulement si `progression_applique_case = true`, défaut faux) ;
@@ -164,7 +172,7 @@ sorts) ; le chapardeur et le nid face aux absents (zone non relue, § 12) ; le p
     est refusé), mais `premiere_arrivee_team_id` reste nul, aucun `arrivee_camp`, « un seul dé »
     non effacé. L'Avant-garde ira à la prochaine équipe arrivée par un jet. C'est l'inverse de M6
     pour le vent ; la règle (`docs/GL_TENIR_A_DEUX_REGLES.md:111`) dit « la première équipe au camp ».
-- **S28 — Relais refusé au camp : le message dit faux** (mineur, lu ; lot D, S3 et point 4 du
+- **S28 — Relais refusé au camp : le message dit faux** — _traité (#840)_ (mineur, lu ; lot D, S3 et point 4 du
   § 13.4). `lib/glSpellCast.js:274`, levé par `lib/glSpellEffectsApply.js:54` et `:74` : le lanceur
   au camp reçoit « Aucune équipe derrière vous : rien n'est dépensé. », alors que toutes les équipes
   sont derrière lui. Atteignable par une liste de sorts chargée avant l'arrivée, ou par l'assistant
@@ -177,7 +185,7 @@ prof), la réponse sans chiffre ne cache rien. Ce n'est pas un défaut de #826 :
 
 ## 5. Front de jeu
 
-- **J26 — « Fermer » sur le plateau du prof referme la question que la tablette vient de présenter**
+- **J26 — « Fermer » sur le plateau du prof referme la question que la tablette vient de présenter** — _traité (#840) ; présentation laissée par un écran disparu, à trancher au § 12 de l'[audit du 03/12](AUDIT_BUGS_GL_2026-12-03.md)_
   (mineur, à la limite d'important ; rejoué ; lot M, J17, recouvrement B/M).
   - `lib/glQuestionCaseFermee.js:84-92` : seule condition, la dernière présentation de l'équipe sur
     ce repère est `marker_question_presented`, quel que soit son auteur ;
@@ -194,14 +202,14 @@ prof), la réponse sans chiffre ne cache rien. Ce n'est pas un défaut de #826 :
   - Correction : la fermeture porte la présentation qu'elle ferme (`questionCode`, ou l'id de
     l'évènement) ; `fermerQuestionDeCase` n'écrit que si la dernière présentation est celle-là, ou
     si son auteur est celui qui ferme.
-- **J27 — Aperçu des honneurs : une Avant-garde gagnée par le vent est datée d'un tour trop tôt**
+- **J27 — Aperçu des honneurs : une Avant-garde gagnée par le vent est datée d'un tour trop tôt** — _traité (#840)_
   (mineur, rejoué ; recouvrement B (M6) × M (aperçu)).
   `routes/gl/games/tenir-honneurs.js:87-106` (`tourDeLaPremiereArrivee` prend le dernier
   `tour_ouvert` dont l'id précède `arrivee_camp`) ; dans `ouvrirTourTx`, `arrivee_camp` est écrit
   (`lib/glTour.js:424-430`) avant le `tour_ouvert` du nouveau tour (`:481`). Le vent qui pose Gnomes A
   au camp à l'ouverture du tour 2 donne « Avant-garde : Gnomes A (arrivée au tour 1) ». Correction :
   `arriveeAuCampTx` écrit `roundNumber` dans le payload, que l'aperçu lit.
-- **J28 — Reste de #826 instruit : `GLGameMasterConsole.jsx:273` sans `{ tenir }`** (mineur ; lu
+- **J28 — Reste de #826 instruit : `GLGameMasterConsole.jsx:273` sans `{ tenir }`** — _traité (#840)_ (mineur ; lu
   pour le chemin principal, signalé pour le cas à deux consoles).
   - L'appel est `persistGameEdits`, enregistrement automatique du formulaire de partie
     (`PUT /api/gl/games/:id`). `buildGameEditPayload(editGameForm, gameStatus)`
@@ -217,13 +225,13 @@ prof), la réponse sans chiffre ne cache rien. Ce n'est pas un défaut de #826 :
     toutes les équipes (`resetTeamsForNewChapter`).
   - Correction : passer `{ tenir }`, et surtout n'envoyer `chapterId` que s'il diffère de
     `game.chapter_id`.
-- **J29 — Journal de partie : une réponse tardive écrase la vue filtrée** (mineur, rejoué ; zone
+- **J29 — Journal de partie : une réponse tardive écrase la vue filtrée** — _traité (#840)_ (mineur, rejoué ; zone
   non relue). `src/gl/hooks/useGlGameJournal.js:18-36` : `reload` n'a ni numéro d'ordre ni
   annulation. Le prof filtre sur l'équipe 5 ; la requête « toutes équipes » partie avant répond
   après : la vue « équipe 5 » montre toutes les équipes. Même mécanisme au changement de partie.
   Pas de fuite (le serveur expurge selon le lecteur). Correction : compteur de requêtes (ref).
 - **J30 — Bannière du MJ : l'aide sur le changement de chapitre en pause est fausse en déplacement
-  libre** (mineur, lu ; lot N, P4, point 7 du § 13.4).
+  libre** — _traité (#840)_ (mineur, lu ; lot N, P4, point 7 du § 13.4).
   `src/gl/components/mj/GLGameMasterConsoleActiveGameBanner.jsx:419-423` dit toujours « replace les
   équipes sur la case départ du nouveau plateau » ; en déplacement libre (mode par défaut du jeu
   classique), les positions passent à `NULL` (`lib/glTeamPlacement.js`) et les pions disparaissent.
@@ -231,7 +239,7 @@ prof), la réponse sans chiffre ne cache rien. Ce n'est pas un défaut de #826 :
 
 ## 6. Contenus, imports, administration (serveur)
 
-### C24 — Import des sorts : un interblocage est avalé, les sorts réglés à l'écran sont réécrits — Rejoué
+### C24 — Import des sorts : un interblocage est avalé, les sorts réglés à l'écran sont réécrits — Rejoué — Traité (#840) ; effet de bord : une erreur relancée arrête toute la synchronisation, C32 de l'[audit du 03/12](AUDIT_BUGS_GL_2026-12-03.md)
 
 - **Où** : `lib/glTenirImport.js:1972-1983` (`loadSpellsModifiesInterface`,
   `catch (_) { return new Set(); }`) ; `:2077` (`ecrireSorts` l'appelle avec `{ verrou: true }`) ;
@@ -253,7 +261,7 @@ prof), la réponse sans chiffre ne cache rien. Ce n'est pas un défaut de #826 :
 - **Correction** : ne rendre l'ensemble vide que pour `ER_BAD_FIELD_ERROR` (1054) et relancer toute
   autre erreur ; `withTransaction` rejouera l'interblocage.
 
-### C25 — Contenus reportés par la migration 404 : erreurs scientifiques présentes dans le dépôt — Lu
+### C25 — Contenus reportés par la migration 404 : erreurs scientifiques présentes dans le dépôt — Lu — Traité (#840) ; contenus voisins à reprendre, C35 à C37 de l'[audit du 03/12](AUDIT_BUGS_GL_2026-12-03.md)
 
 - **Où** : `migrations/404_gl_zones_reecritures_prod.sql` ; fixtures
   `tests/fixtures/gl-questions-zones-p2-p4.json`, `gl-questions-reecrites-prod-p1-2026-12-01.json` ;
@@ -283,7 +291,7 @@ dépôt héritent du retour faux de GQCM9305 (§ 12).
 ### Autres constats
 
 - **C26 — Supprimer ou resynchroniser un repère d'un chapitre en jeu renvoie des équipes à la case
-  départ** (mineur, lu ; zone non relue, fin de `routes/gl/chapters.js`).
+  départ** — _traité (#840) ; chemin d'un chapitre modifié en jeu, C29 de l'[audit du 03/12](AUDIT_BUGS_GL_2026-12-03.md)_ (mineur, lu ; zone non relue, fin de `routes/gl/chapters.js`).
   - `routes/gl/chapters.js:896-912` (`DELETE /admin/markers/:markerId`) met `position_marker_id` à
     `NULL` puis supprime, sans contrôle de partie ; même chose dans `syncReperes`
     (`lib/glChaptersImport.js:1014-1029`). Sans repère, `teamPathIndex` rend `null` et
@@ -296,7 +304,7 @@ dépôt héritent du retour faux de GQCM9305 (§ 12).
     (`:648`) au lieu de `insertId`.
   - Correction : à trancher (§ 12).
 - **C27 — « Revenir au contour du fichier » réécrit toute la zone et échoue pour des raisons
-  étrangères au contour** (mineur, lu ; lot G, C22).
+  étrangères au contour** — _traité (#840) ; code de refus retrouvé par motifs de texte, C33 de l'[audit du 03/12](AUDIT_BUGS_GL_2026-12-03.md)_ (mineur, lu ; lot G, C22).
   - `lib/glTenirImport.js:553-558`, `:605-608` : en mode `seulement`, toute la validation de la
     ligne s'applique (feuillet actif, question présentable, catégorie, espèces) et l'écriture couvre
     tous les champs (indice, `question_code`, ordre, `actif`…). `routes/gl/admin.js:1818-1856` :
@@ -307,7 +315,7 @@ dépôt héritent du retour faux de GQCM9305 (§ 12).
     introuvable », alors que le contour existe. À l'inverse, un indice corrigé en prod par le
     connecteur est écrasé sans avertissement.
   - Correction : à trancher (§ 12).
-- **C28 — « Tout effacer » de la médiathèque : le contrôle d'usage laisse passer en cas d'erreur**
+- **C28 — « Tout effacer » de la médiathèque : le contrôle d'usage laisse passer en cas d'erreur** — _traité (#840) ; image de chimère non comptée, C34 de l'[audit du 03/12](AUDIT_BUGS_GL_2026-12-03.md)_
   (mineur, signalé ; lot G, C23). `routes/gl/admin.js:1461-1478` ; `lib/mediaLibraryUsage.js:497-511`
   (`catch (_) {}` sur chaque table). Une table d'usage illisible est ignorée : le contrôle peut
   conclure qu'aucun média n'est utilisé et laisser partir `clear_all`. En pratique, la convention
@@ -317,7 +325,7 @@ dépôt héritent du retour faux de GQCM9305 (§ 12).
 
 ## 7. Front d'administration
 
-### E31 — Hook d'enregistrement automatique : une saisie en file d'une fiche quittée part avec l'ancien `onSave` — Rejoué
+### E31 — Hook d'enregistrement automatique : une saisie en file d'une fiche quittée part avec l'ancien `onSave` — Rejoué — Traité (#840)
 
 - **Où** : `src/shared/hooks/useDebouncedAutoSave.js:194-198` (`executeSave` rejoue tel quel
   l'instantané d'une autre époque, avec l'`enabled` et l'`onSave` figés à la mise en file), `:218`.
@@ -347,34 +355,34 @@ dépôt héritent du retour faux de GQCM9305 (§ 12).
 ### Autres constats
 
 - **E32 — La file n'a qu'une place : la frappe de la fiche quittée est écrasée par une frappe de la
-  nouvelle** (mineur, rejoué ; E25 incomplet). `useDebouncedAutoSave.js:196-198`
+  nouvelle** — _traité (#840) avec l'option ; sans elle, un échec jette la file de la fiche suivante, E41 de l'[audit du 03/12](AUDIT_BUGS_GL_2026-12-03.md)_ (mineur, rejoué ; E25 incomplet). `useDebouncedAutoSave.js:196-198`
   (`queuedSnapshotRef.current = snapshot`), `:322-324`. PUT de T1 en vol, frappe dans T1, ouverture
   de T2, frappe dans T2 et 800 ms : l'instantané de T2 remplace celui de T1, jamais envoyé (il faut
   que le PUT de T1 dure plus que le GET de T2 plus 800 ms). Rejeu (`useAdminCrud`) : écritures
   `['PUT /T1 Un A', 'PUT /T2 Deux C']`, sans `PUT /T1 Un AB`. Correction : une place par époque.
-- **E33 — « ForetMap » écrit en dur dans le nouvel écran « Comptes maître du jeu »** (mineur, lu ;
+- **E33 — « ForetMap » écrit en dur dans le nouvel écran « Comptes maître du jeu »** — _traité (#840)_ (mineur, lu ;
   lot G). `src/gl/components/admin/GLStaffAccountsPanel.jsx:9`, `:10`, `:12`, `:43`, `:52`, `:65`,
   `:87` (libellé du bouton compris) ; côté serveur, `LINK_DISABLED_OWNER_ERROR`
   (`lib/glStaffAuth.js:30-31`) et le 409 « aucun compte ForetMap » de la route de détachement.
   Contraire à la règle de marque, que le lot I appliquait au même moment à l'écran d'import.
-- **E34 — « Revenir au contour du fichier » efface un tracé sans confirmation** (mineur, lu ; lot G,
+- **E34 — « Revenir au contour du fichier » efface un tracé sans confirmation** — _traité (#840) ; bouton de confirmation libellé « Supprimer », E40 de l'[audit du 03/12](AUDIT_BUGS_GL_2026-12-03.md)_ (mineur, lu ; lot G,
   C22). `src/gl/components/GLChasseZonesEditorPanel.jsx:102-115`, `:244-253` : un clic jette un
   contour tracé à la main (10 à 20 sommets), sans confirmation ni message de réussite, alors que le
   modèle demandé (sorts, `GLSpellTenirEditor.jsx:137-145`) confirme en « danger ».
-- **E35 — Tutoriels G&L : ouvrir B pendant la création de A écrit le contenu de B dans A**
+- **E35 — Tutoriels G&L : ouvrir B pendant la création de A écrit le contenu de B dans A** — _traité (#840) ; même famille dans le studio de carte, E39 de l'[audit du 03/12](AUDIT_BUGS_GL_2026-12-03.md)_
   (important, rejoué ; **antérieur à #826**, éditeur branché sur le hook partagé).
   `src/gl/components/GLTutorialsView.jsx:111` : le `setDraft((d) => ({ ...d, id, slug }))` de la
   réponse s'applique au brouillon courant, qui est B. L'enregistrement suivant envoie
   `PUT /api/gl/tutorials/42` (A) avec le titre de B ; A est écrasé, et la suite des frappes de B va
   dans A. Rouge sur l'ancien hook comme sur l'actuel. Correction : ne poser l'id que si la séance
   d'édition est inchangée (ref).
-- **E36 — Photo de QCM : une adresse retouchée puis remise perd six métadonnées sans le dire**
+- **E36 — Photo de QCM : une adresse retouchée puis remise perd six métadonnées sans le dire** — _traité en partie (#840) : l'adresse en cours de saisie s'efface à la création de la question, E38 de l'[audit du 03/12](AUDIT_BUGS_GL_2026-12-03.md)_
   (mineur, lu ; lot I, E13). `src/gl/utils/glQcmEditorForm.js:136-142` ; `lib/glQcmCrud.js:224-230`.
   Une adresse intermédiaire enregistrée (champ vidé, pause de plus de 800 ms) fait vider
   `photo_url_hd`, `photo_description_url`, `photo_filename`, `photo_licence_url`, `photo_sujet`,
   `photo_method`. L'adresse d'origine recollée, l'éditeur rend crédit et licence et retire l'avis :
   le retour paraît complet, les six champs sont perdus. Correction : à trancher (§ 12).
-- **E37 — Grimoire : des réglages non enregistrés sont perdus sans avertissement** (mineur, lu ; zone
+- **E37 — Grimoire : des réglages non enregistrés sont perdus sans avertissement** — _traité (#840) ; libellé du bouton, E40 de l'[audit du 03/12](AUDIT_BUGS_GL_2026-12-03.md)_ (mineur, lu ; zone
   non relue). `GLSpellTenirEditor.jsx:65` (`dirty` jamais consulté au départ) ; remontage par
   `key={selectedCode}` (`GLSpellsEditorPanel.jsx:327`). Seul éditeur à enregistrement manuel dans un
   panneau qui enregistre tout seul ailleurs : cliquer un autre sort, « + Nouveau sort » ou changer de
@@ -392,7 +400,7 @@ l'époque du jeton à celle du compte lié **actuel** ; une ligne sans lien est 
 historique », `:161`) sans contrôle d'époque (`tokenEpochMatches` rend vrai si l'époque courante est
 nulle, `lib/auth/tokenEpoch.js:68`). Le rôle vient de la base.
 
-### A21 — Jeton staff : après « Détacher » ou une reprise, un ancien jeton revit et agit sous la ligne du repreneur — Rejoué
+### A21 — Jeton staff : après « Détacher » ou une reprise, un ancien jeton revit et agit sous la ligne du repreneur — Rejoué — Traité (#840) ; socket non coupée si la passe de 60 s tourne au détachement, A27 de l'[audit du 03/12](AUDIT_BUGS_GL_2026-12-03.md)
 
 - **Où** : `lib/auth/glHydration.js:81-99`, `:144-166` (`:161`) ; `lib/auth/tokenEpoch.js:68` ;
   `routes/gl/admin.js:1639-1683` (`:1663`, aucune révocation) ; `lib/realtime.js:423`, `:751-819`.
@@ -428,7 +436,7 @@ nulle, `lib/auth/tokenEpoch.js:68`). Le rôle vient de la base.
   détachement, à la reprise, au changement de lien et au basculement de `is_active`. Jetons émis
   avant la correction : § 12.
 
-### A22 — Prise de contrôle puis « Quitter » : un jeton staff neuf, de pleine durée — Rejoué
+### A22 — Prise de contrôle puis « Quitter » : un jeton staff neuf, de pleine durée — Rejoué — Traité (#840)
 
 - **Où** : `routes/gl/auth.js:906-1003` (`:969`), `:1016-1068` (`:1041`, `issueGlStaffSession`).
 - **Défaut** : `POST /admin/impersonate/stop` réémet une session staff complète : durée pleine,
@@ -445,21 +453,21 @@ nulle, `lib/auth/tokenEpoch.js:68`). Le rôle vient de la base.
 ### Autres constats
 
 - **A23 — Une ligne MJ détachée, reprise par un administrateur ForetMap, est promue Admin du jeu, et
-  l'ancien jeton MJ avec elle** (mineur, rejoué ; lot G × A9). `lib/glStaffAuth.js:365-395`,
+  l'ancien jeton MJ avec elle** — _traité (#840)_ (mineur, rejoué ; lot G × A9). `lib/glStaffAuth.js:365-395`,
   `ensureGlAdminRecord` (`:153-157`, `ownsRow` vrai pour une ligne sans lien → rôle `admin`) ; rôle
   relu en base (`glHydration.js:90-96`). Ligne `mj`, ancien jeton 403 sur `/admin/staff` ; ancien
   compte désactivé, ligne détachée, un administrateur ForetMap qui reçoit l'adresse se connecte par
   son pseudo : la ligne passe `admin`, l'ancien jeton MJ reçoit 200 sur `/admin/staff`. A21 ferme
   l'ancien jeton ; la promotion de la ligne est au § 12.
 - **A24 — « Changer mon mot de passe » refait le lien d'une ligne détachée, même vers un compte
-  désactivé** (mineur, rejoué ; lot G). `routes/gl/auth.js:1286-1345` (repli par e-mail
+  désactivé** — _traité (#840)_ (mineur, rejoué ; lot G). `routes/gl/auth.js:1286-1345` (repli par e-mail
   `:1310-1318`, réécriture du lien `:1332`). Titulaire désactivé, ligne détachée : avec son ancien
   jeton (A21) et son mot de passe, `POST /staff/change-password` répond 200 ; le lien est réécrit
   vers lui sans ligne d'audit, le mot de passe d'un compte ForetMap **désactivé** est changé, et le
   recours est annulé (le repreneur retombe sur le refus « désactivé »). Correction : sur une ligne
   sans lien, 403 ; exiger un enseignant actif ; le lien ne se refait que par la connexion.
 - **A25 — Reste de #826 instruit : Moodle sans `ownUserId`, un pseudo de jeu peut prendre
-  l'identifiant d'un autre compte** (mineur ; rejoué pour le mécanisme, signalé pour la fréquence ;
+  l'identifiant d'un autre compte** — _traité (#840)_ (mineur ; rejoué pour le mécanisme, signalé pour la fréquence ;
   lot G, A6 (b)). `lib/moodle/apply.js:358-361` ; `lib/moodle/gameAdapter.js:77-108` (`:79-85`).
   Pas de suffixe en boucle ni de renommage (`uniquePlayerPseudo` n'est appelé qu'à la création).
   Le trou : un compte élève rapproché **sans pseudo** a pour base `prenom.nom` ; le repli cherche le
@@ -468,7 +476,7 @@ nulle, `lib/auth/tokenEpoch.js:68`). Le rôle vient de la base.
   le pseudo de jeu `jean.dupont` : le même identifiant ouvre deux comptes. Rejeu : rendu
   `jean.dupont` (attendu `jean.dupont-2`). Correction : `{ ownUserId: userId }` depuis
   `applyPlayerEnsure`, et retrait du repli par pseudo.
-- **A26 — A18 incomplet : le retour en salle se fait sans relecture ni message** (mineur, lu ;
+- **A26 — A18 incomplet : le retour en salle se fait sans relecture ni message** — _traité en partie (#840) : un abonné arrivé pendant un refus n'est pas prévenu, J31 de l'[audit du 03/12](AUDIT_BUGS_GL_2026-12-03.md)_ (mineur, lu ;
   lot K). `src/gl/realtime/glSocketClient.js:112-151`, `:229-298` : aucun appelant de `onRefused`,
   `resubscribeGlGame` ni `isGlGameSubscriptionRefused` dans `src/` (`useGlGameRuntime.js:258`,
   `useGlGameJournal.js:54`, `useGLSpellCast.js:157`, `GLProjectionView.jsx:242`,
@@ -1009,13 +1017,26 @@ consigne, que le prof peut renverser avant la session du lot.
    (`Lotosblume_(Nelumbo_nucifera).jpg`, sujet « Graines dormantes du désert »), en prod comme dans
    le dépôt (cliché du banc). Remplacer une photo en prod demande l'accord du prof. **Défaut : le
    lot J n'y touche pas.**
+   - **Mise à jour du 03/12 (#840) : état dépassé.** Avec l'accord du prof, la photo a été
+     remplacée en prod le 01/12 par `Anastatica_hierochuntica.jpg` (Klaus Polak, CC BY-SA 2.0 DE,
+     Hurghada, Égypte, novembre 2006 ; sujet « Rose de Jéricho (Anastatica hierochuntica) ») ; la
+     migration 405 (lot J) la reporte dans le dépôt, gardée par l'ancien nom de fichier du lotus.
+     Vérifié en lecture seule en prod le 01/12 (connecteur, `foretmap_get_qcm`) et sur la page
+     Commons. Suite : C36 de l'[audit du 03/12](AUDIT_BUGS_GL_2026-12-03.md).
 3. **Bourrasque sur une équipe déjà au camp** : la refuser avant le débit (409, code propre, texte
    relu par `gl-relecteur-garde-fous`, équipe masquée dans le choix de cible), comme le Relais au
    camp ? **Défaut : pas de refus** ; le lot C ajoute seulement la garde qui empêche une seconde
    arrivée.
+   - **Mise à jour du 03/12 (#840)** : tranché autrement que le défaut — la Bourrasque sur une
+     équipe au camp est **refusée avant de payer** (409 `SPELL_CIBLE_AU_CAMP`), et l'assistant masque
+     ces équipes. Restes : S31 et S32 de l'[audit du 03/12](AUDIT_BUGS_GL_2026-12-03.md).
 4. **Nid sans bénéficiaire quand le réglage de réserve (`surplus_reserve`) est coupé.** **Défaut :
    la gemme va quand même à la réserve** (lettre de la décision). Autre choix : le nid reste en
    place jusqu'à la prochaine page.
+   - **Mise à jour du 03/12 (#840) : état dépassé.** Le prof a choisi l'autre option : réserve
+     coupée et aucun présent qui puisse recevoir, **le nid reste en place** jusqu'à la prochaine page
+     (`lib/glChapardeur.js:146`, `:167`). Suite : M26 de l'[audit du 03/12](AUDIT_BUGS_GL_2026-12-03.md)
+     (nid jamais soldé au Seuil).
 
 **Choix par défaut, à confirmer**
 
@@ -1759,3 +1780,7 @@ UPDATE gl_qcm_questions SET question = 'Le fennec ne boit presque jamais. À que
 
 Aucune autre opération de production. La photo de QCM0037 (lotus) n'a pas été changée (§ 13.4,
 point 2).
+
+> **Mise à jour du 03/12** : phrase dépassée. Après cette liste, la photo de QCM0037 a été remplacée
+> en prod avec l'accord du prof (rose de Jéricho, _Anastatica hierochuntica_) ; la migration 405 la
+> reporte dans le dépôt (§ 13.4, point 2).
