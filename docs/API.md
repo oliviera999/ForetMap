@@ -515,10 +515,15 @@ d'abord les arrivées en suspens de la partie.
 receveur, surplus au donneur), `GET /parures`, `POST /parures/:code/acheter` (en gemmes ; la
 parure achetée reste à l'élève toute l'année — voir « Ensemble unifié, PR 4 ») ; 403
 `MARCHE_RETRAIT` / `MARCHE_FERME` (hors fenêtre) / `MARCHE_PHASE` (action hors veillée en `tableau`,
-ou `marche_pendant_tour` faux — la lecture reste libre).
+ou `marche_pendant_tour` faux — la lecture reste libre). Ces garde-fous valent pour la partie en
+cours de la classe, `live` **ou en pause** (audit du 30/11/2026, S6). Un échange ouvert par
+`POST /annonces/:id/repondre` porte son annonce (`gl_market_trades.annonce_id`, migration `401`) :
+quand il aboutit, l'annonce passe `conclue`, que le répondant soit le premier ou un suivant (S8).
 
 **Grimoire du voyageur** : `POST /api/gl/voyageur/spells/flair/cast { x, y }` (verdict seul,
-empreinte partagée), `messager` → 409 `SPELL_HORS_PERIMETRE` ; un usage par chapitre (409
+empreinte partagée ; en veillée seulement : un tour ouvert — phase autre que `clos` — ou une partie
+qui n'est pas `live` → 409 `FLAIR_HORS_VEILLEE`, « Le Flair se lance à la veillée, entre deux tours
+de jeu. », charge non consommée — S7), `messager` → 409 `SPELL_HORS_PERIMETRE` ; un usage par chapitre (409
 `SPELL_NOT_CHARGED` sinon). La Plume est sortie du grimoire (ensemble unifié, M23 : 404
 `UNKNOWN_SPELL`) ; « Seconde chance » n'existe que si `gameplay.tenir_delai_fiche_secondes` > 0
 (sinon 409 `SPELL_SANS_OBJET`). Lettre et Mentorat : voir « Ensemble unifié, PR 1b ».

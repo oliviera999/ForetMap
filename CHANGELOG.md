@@ -81,6 +81,20 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   rechargement de la page.
 - Tests : `tests-ui/gl/useGlGameRuntime.test.jsx`, `GLTeamSessionView.test.jsx`,
   `useGlTenirOlu.test.jsx`, et le nouveau `useGlTenirEquipePeripetie.test.jsx`.
+### Corrigé — G&L : Marché et voyageur (audit des bugs du 30/11, lot 13)
+
+- **S6** : une partie « Tenir à deux » **en pause** garde les garde-fous du Marché (Marché coupé,
+  élève en retrait, spectateur, phase). Le middleware de `/api/gl/market` cherche la partie en
+  cours, `live` ou `paused` (`findCurrentGameForClass`) ; `findLiveGameForClass` est inchangée.
+- **S8** : une annonce satisfaite par un **second répondant** passe `conclue`. Migration
+  `401_gl_market_trades_annonce_id.sql` (colonne `gl_market_trades.annonce_id` + index,
+  idempotente) ; l'échange ouvert depuis une annonce porte son annonce, et la conclusion ferme
+  l'annonce par ce lien (le lien `trade_id` reste lu pour les échanges d'avant).
+- **S7** : le Flair ne se lance qu'**en veillée** : tour ouvert (phase autre que `clos`) ou partie
+  qui n'est pas `live` → 409 `FLAIR_HORS_VEILLEE` (« Le Flair se lance à la veillée, entre deux
+  tours de jeu. »), sans consommer la charge.
+- Tests : `tests/gl-tenir-marche-pause.test.js`, `tests/gl-marche-annonce-second-repondant.test.js`,
+  `tests/gl-voyageur-flair-veillee.test.js` ; `docs/API.md` (Marché v2, grimoire du voyageur).
 
 ### Documentation — G&L : revue avant correction de l'audit des bugs du 30/11 (01/12/2026)
 
