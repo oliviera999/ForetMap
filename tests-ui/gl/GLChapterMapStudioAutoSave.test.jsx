@@ -156,6 +156,10 @@ let commits = 0;
 const stored = new Map();
 /** Si défini, les PUT de repère attendent cette promesse avant de répondre. */
 let holdPut = null;
+/** Si défini, le prochain POST de repère attend cette promesse avant de répondre. */
+let holdPost = null;
+/** Si défini, le prochain rechargement attend cette promesse avant de relire les repères. */
+let holdReload = null;
 
 function deferred() {
   let resolve;
@@ -183,11 +187,14 @@ function Harness({ markers: initialMarkers = MARKERS }) {
         markers={markers}
         // Le rechargement rend de NOUVEAUX objets, comme une vraie relecture de l'API, avec
         // ce que les écritures ont posé « en base ».
-        onReload={async () =>
+        onReload={async () => {
+          const gate = holdReload;
+          holdReload = null;
+          if (gate) await gate.promise;
           setMarkers((prev) =>
             prev.map((marker) => ({ ...marker, ...(stored.get(marker.id) || {}) })),
-          )
-        }
+          );
+        }}
         onError={vi.fn()}
         onInfo={vi.fn()}
       />
@@ -227,8 +234,16 @@ beforeEach(() => {
   apiGlMock.mockReset();
   stored.clear();
   holdPut = null;
+  holdPost = null;
+  holdReload = null;
   apiGlMock.mockImplementation(async (url, method, body) => {
     if (String(url).includes('/api/gl/kingdom-map/zones')) return { zones: [] };
+    if (method === 'POST' && /\/api\/gl\/chapters\/admin\/\d+\/markers$/.test(String(url))) {
+      const gate = holdPost;
+      holdPost = null;
+      if (gate) await gate.promise;
+      return { ok: true };
+    }
     const match = String(url).match(/\/api\/gl\/chapters\/admin\/markers\/(\d+)$/);
     if (match && method === 'PUT') {
       const gate = holdPut;
@@ -438,6 +453,41 @@ describe('GLChapterMapStudio — nouveau repère (E2, resetForm)', () => {
     expect(payload.eventConfig.effects).toBeUndefined();
     expect(payload.eventConfig.eventMeta).toBeUndefined();
     expect(payload.eventConfig.question).toBeTruthy();
+  });
+});
+
+describe('GLChapterMapStudio — frappe pendant la création d’un repère (audit G&L du 02/12, E31 c)', () => {
+  test('taper pendant le POST du nouveau repère ne crée pas un second repère', async () => {
+    await mountStudio();
+    fireEvent.click(screen.getByRole('button', { name: 'Ajouter un repère' }));
+    await advance(100);
+    fireEvent.change(labelInput(), { target: { value: 'Nouvelle case' } });
+    holdPost = deferred();
+    const postGate = holdPost;
+    await advance(900);
+    expect(writes().map(([url, method]) => `${method} ${url}`)).toEqual([
+      'POST /api/gl/chapters/admin/42/markers',
+    ]);
+
+    // Frappe pendant le POST : son minuteur tombe pendant le vol, l'instantané est mis en file.
+    fireEvent.change(labelInput(), { target: { value: 'Nouvelle case bis' } });
+    await advance(900);
+
+    // Deux `act` séparés, comme dans un navigateur : la création aboutit et l'écran se
+    // redessine (sortie du mode ajout), puis le rechargement se termine.
+    holdReload = deferred();
+    const reloadGate = holdReload;
+    await act(async () => {
+      postGate.resolve();
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    await act(async () => {
+      reloadGate.resolve();
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    await advance(3000);
+
+    expect(writes().filter(([, method]) => method === 'POST')).toHaveLength(1);
   });
 });
 

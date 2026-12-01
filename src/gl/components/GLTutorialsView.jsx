@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { apiGL } from '../services/apiGL.js';
 import { AutoSaveStatus } from '../../shared/components/AutoSaveStatus.jsx';
 import { useAppDialogs } from '../../shared/components/AppDialogsProvider.jsx';
@@ -38,6 +38,18 @@ export function GLTutorialsView({
   // id créé) passait pour un changement de document et la saisie en cours était tenue
   // pour déjà enregistrée.
   const [editSession, setEditSession] = useState(0);
+  // Séance courante, tenue à jour sans attendre le rendu (audit G&L du 02/12, E35) : la
+  // réponse d'une création ne pose l'id créé que sur le brouillon de la séance d'où elle part.
+  const editSessionRef = useRef(0);
+  // Séance → `{ id, slug }` créés : un envoi suivant de la même séance met à jour ce tutoriel au
+  // lieu d'en créer un second, même s'il part avec un brouillon d'avant la réponse (E31 b).
+  const createdBySessionRef = useRef(new Map());
+
+  /** Ouvre une nouvelle séance d'édition (ouverture, nouveau tutoriel, fermeture). */
+  const beginEditSession = useCallback(() => {
+    editSessionRef.current += 1;
+    setEditSession(editSessionRef.current);
+  }, []);
 
   const reload = useCallback(async () => {
     try {
@@ -89,13 +101,17 @@ export function GLTutorialsView({
    */
   async function persistTutorial() {
     const sent = draft;
+    const seance = editSession;
+    const created = createdBySessionRef.current.get(seance);
     let saved = sent;
-    if (sent.id) {
-      await apiGL(`/api/gl/tutorials/${sent.id}`, 'PUT', {
+    const existingId = sent.id || created?.id || null;
+    if (existingId) {
+      await apiGL(`/api/gl/tutorials/${existingId}`, 'PUT', {
         title: sent.title,
         bodyMarkdown: sent.bodyMarkdown,
         isPublished: !!sent.isPublished,
       });
+      if (!sent.id) saved = { ...sent, id: created.id, slug: created.slug };
     } else {
       const created = await apiGL('/api/gl/tutorials', 'POST', {
         slug: sent.slug || `tuto-${Date.now()}`,
@@ -106,9 +122,11 @@ export function GLTutorialsView({
       const id = Number(created?.id) || null;
       const slug = String(created?.slug || sent.slug || '');
       saved = { ...sent, id, slug };
+      if (id) createdBySessionRef.current.set(seance, { id, slug });
       // Garde l'id créé : la suite de la saisie met à jour ce tutoriel au lieu d'en créer un
-      // second. Seuls l'id et le slug sont posés, le texte tapé entre-temps est conservé.
-      setDraft((d) => ({ ...d, id, slug }));
+      // second. Seuls l'id et le slug sont posés, le texte tapé entre-temps est conservé. Une
+      // autre séance ouverte pendant la création (tutoriel B) n'est pas touchée (E35).
+      if (editSessionRef.current === seance) setDraft((d) => ({ ...d, id, slug }));
     }
     await reload();
     return saved;
@@ -128,6 +146,7 @@ export function GLTutorialsView({
   /** Fermeture explicite : la saisie en attente part d'abord. */
   async function closeEditor() {
     await flushSave();
+    beginEditSession();
     setEditing(false);
     setDraft(EMPTY_DRAFT);
   }
@@ -149,7 +168,7 @@ export function GLTutorialsView({
         // et l'enregistrement automatique republiait un brouillon.
         isPublished: Number(data?.is_published) === 1,
       });
-      setEditSession((n) => n + 1);
+      beginEditSession();
       setEditing(true);
       setError('');
     } catch (err) {
@@ -192,7 +211,7 @@ export function GLTutorialsView({
                 return;
               }
               setDraft(EMPTY_DRAFT);
-              setEditSession((n) => n + 1);
+              beginEditSession();
               setEditing(true);
             }}
           >

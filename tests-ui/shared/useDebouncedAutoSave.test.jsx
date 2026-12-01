@@ -14,20 +14,24 @@ function makeControlledSave({ returns = 'nothing' } = {}) {
   const factory = (label) => () => {
     const entry = { label };
     calls.push(entry);
-    return new Promise((resolve) => {
-      pending.push(() => resolve(returns === 'value' ? entry.label.value : undefined));
+    return new Promise((resolve, reject) => {
+      pending.push((error) =>
+        error ? reject(error) : resolve(returns === 'value' ? entry.label.value : undefined),
+      );
     });
   };
-  const releaseNext = async () => {
+  const settle = async (error) => {
     const release = pending.shift();
-    release?.();
+    release?.(error);
     await Promise.resolve();
     await new Promise((resolve) => setTimeout(resolve, 0));
   };
-  return { calls, factory, releaseNext };
+  const releaseNext = () => settle(null);
+  const failNext = () => settle(new Error('Refusé'));
+  return { calls, factory, releaseNext, failNext };
 }
 
-function renderAutoSave(controlled, initialProps) {
+function renderAutoSave(controlled, initialProps, options = {}) {
   return renderHook(
     ({ value, resetKey }) =>
       useDebouncedAutoSave({
@@ -35,9 +39,18 @@ function renderAutoSave(controlled, initialProps) {
         resetKey,
         debounceMs: 60_000,
         onSave: controlled.factory({ key: resetKey, value }),
+        ...options,
       }),
     { initialProps },
   );
+}
+
+/** Envoie la saisie en attente (`flush`), sans l'attendre. */
+async function flushNow(result) {
+  await act(async () => {
+    void result.current.flush();
+    await Promise.resolve();
+  });
 }
 
 describe('useDebouncedAutoSave — réponse d’un envoi (lot H, E27)', () => {
@@ -120,9 +133,15 @@ describe('useDebouncedAutoSave — réponse d’un envoi (lot H, E27)', () => {
 });
 
 describe('useDebouncedAutoSave — file d’attente d’un flush pendant un envoi (lot H, E25)', () => {
+  // Ces deux cas valent pour les écrans qui demandent l'envoi d'une époque à l'autre
+  // (`keepQueuedOnReset`, audit G&L du 02/12, E31) ; par défaut, voir plus bas.
   test('l’instantané mis en file part avec son propre `onSave`, même si la clé a changé', async () => {
     const controlled = makeControlledSave();
-    const { result, rerender } = renderAutoSave(controlled, { value: 'a', resetKey: 'k1' });
+    const { result, rerender } = renderAutoSave(
+      controlled,
+      { value: 'a', resetKey: 'k1' },
+      { keepQueuedOnReset: true },
+    );
 
     rerender({ value: 'b', resetKey: 'k1' });
     await act(async () => {
@@ -154,7 +173,11 @@ describe('useDebouncedAutoSave — file d’attente d’un flush pendant un envo
 
   test('l’instantané identique au dernier envoi est sauté', async () => {
     const controlled = makeControlledSave();
-    const { result, rerender } = renderAutoSave(controlled, { value: 'a', resetKey: 'k1' });
+    const { result, rerender } = renderAutoSave(
+      controlled,
+      { value: 'a', resetKey: 'k1' },
+      { keepQueuedOnReset: true },
+    );
 
     rerender({ value: 'b', resetKey: 'k1' });
     await act(async () => {
@@ -172,5 +195,148 @@ describe('useDebouncedAutoSave — file d’attente d’un flush pendant un envo
       await controlled.releaseNext();
     });
     expect(controlled.calls.map((c) => c.label.value)).toEqual(['b']);
+  });
+});
+
+describe('useDebouncedAutoSave — saisie en file d’une fiche quittée (audit G&L du 02/12, E31, E32)', () => {
+  test('par défaut, l’instantané d’une clé quittée ne part pas (E31)', async () => {
+    const controlled = makeControlledSave();
+    const { result, rerender } = renderAutoSave(controlled, { value: 'a', resetKey: 'k1' });
+
+    rerender({ value: 'b', resetKey: 'k1' });
+    await flushNow(result);
+    // Frappe pendant l'envoi, mise en file, puis on quitte la fiche.
+    rerender({ value: 'bc', resetKey: 'k1' });
+    await flushNow(result);
+    rerender({ value: 'B', resetKey: 'k2' });
+
+    await act(async () => {
+      await controlled.releaseNext();
+    });
+    await act(async () => {
+      await controlled.releaseNext();
+    });
+
+    // L'`onSave` figé de k1 ne repart pas : il pourrait relire l'état de la fiche k2.
+    expect(controlled.calls.map((c) => c.label)).toEqual([{ key: 'k1', value: 'b' }]);
+    expect(result.current.isDirty).toBe(false);
+  });
+
+  test('par défaut, une frappe de la nouvelle fiche faite pendant le vol part toujours', async () => {
+    const controlled = makeControlledSave();
+    const { result, rerender } = renderAutoSave(controlled, { value: 'a', resetKey: 'k1' });
+
+    rerender({ value: 'b', resetKey: 'k1' });
+    await flushNow(result);
+    rerender({ value: 'B', resetKey: 'k2' });
+    rerender({ value: 'BC', resetKey: 'k2' });
+    await flushNow(result);
+    await act(async () => {
+      await controlled.releaseNext();
+    });
+
+    expect(controlled.calls.map((c) => c.label)).toEqual([
+      { key: 'k1', value: 'b' },
+      { key: 'k2', value: 'BC' },
+    ]);
+    await act(async () => {
+      await controlled.releaseNext();
+    });
+    expect(result.current.isDirty).toBe(false);
+  });
+
+  test('avec `keepQueuedOnReset`, k1 puis k2 partent dans l’ordre (E32)', async () => {
+    const controlled = makeControlledSave();
+    const { result, rerender } = renderAutoSave(
+      controlled,
+      { value: 'a', resetKey: 'k1' },
+      { keepQueuedOnReset: true },
+    );
+
+    rerender({ value: 'b', resetKey: 'k1' });
+    await flushNow(result);
+    rerender({ value: 'bc', resetKey: 'k1' });
+    await flushNow(result);
+    // Fiche k2 ouverte et modifiée pendant le même vol : sa frappe ne prend pas la place de k1.
+    rerender({ value: 'X', resetKey: 'k2' });
+    rerender({ value: 'XY', resetKey: 'k2' });
+    await flushNow(result);
+
+    await act(async () => {
+      await controlled.releaseNext();
+    });
+    await act(async () => {
+      await controlled.releaseNext();
+    });
+    await act(async () => {
+      await controlled.releaseNext();
+    });
+
+    expect(controlled.calls.map((c) => c.label)).toEqual([
+      { key: 'k1', value: 'b' },
+      { key: 'k1', value: 'bc' },
+      { key: 'k2', value: 'XY' },
+    ]);
+    expect(result.current.isDirty).toBe(false);
+  });
+
+  test('avec `keepQueuedOnReset`, un instantané de k1 sans changement ne bloque pas k2', async () => {
+    const controlled = makeControlledSave();
+    const { result, rerender } = renderAutoSave(
+      controlled,
+      { value: 'a', resetKey: 'k1' },
+      { keepQueuedOnReset: true },
+    );
+
+    rerender({ value: 'b', resetKey: 'k1' });
+    await flushNow(result);
+    // On quitte k1 sans nouvelle frappe : son instantané (« b ») est celui qui est en vol.
+    await flushNow(result);
+    rerender({ value: 'X', resetKey: 'k2' });
+    rerender({ value: 'XY', resetKey: 'k2' });
+    await flushNow(result);
+
+    await act(async () => {
+      await controlled.releaseNext();
+    });
+    expect(controlled.calls.map((c) => c.label)).toEqual([
+      { key: 'k1', value: 'b' },
+      { key: 'k2', value: 'XY' },
+    ]);
+    await act(async () => {
+      await controlled.releaseNext();
+    });
+    expect(result.current.isDirty).toBe(false);
+  });
+
+  test('avec `keepQueuedOnReset`, un échec sur k1 ne perd pas k2 (E32)', async () => {
+    const controlled = makeControlledSave();
+    const { result, rerender } = renderAutoSave(
+      controlled,
+      { value: 'a', resetKey: 'k1' },
+      { keepQueuedOnReset: true },
+    );
+
+    rerender({ value: 'b', resetKey: 'k1' });
+    await flushNow(result);
+    rerender({ value: 'bc', resetKey: 'k1' });
+    await flushNow(result);
+    rerender({ value: 'X', resetKey: 'k2' });
+    rerender({ value: 'XY', resetKey: 'k2' });
+    await flushNow(result);
+
+    // L'envoi de k1 échoue : la frappe en file de k1 n'est pas relancée (pas de boucle sur un
+    // 409), celle de k2 part.
+    await act(async () => {
+      await controlled.failNext();
+    });
+    expect(controlled.calls.map((c) => c.label)).toEqual([
+      { key: 'k1', value: 'b' },
+      { key: 'k2', value: 'XY' },
+    ]);
+    await act(async () => {
+      await controlled.releaseNext();
+    });
+    expect(result.current.isDirty).toBe(false);
   });
 });
