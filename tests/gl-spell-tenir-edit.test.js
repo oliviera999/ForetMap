@@ -367,3 +367,74 @@ test('POST /admin/spells/tenir crée un sort de toute pièce, protégé de la sy
   // Pas de « revenir au fichier » pour un sort qui n'y est pas.
   await auth(request(app).post(`/api/gl/admin/spells/${code}/tenir/revenir-fichier`)).expect(409);
 });
+
+// ---------------------------------------------------------------------
+// Audit du 30/11/2026 : S16 (sort à 0 gemme refusé), S17 (créations simultanées)
+// ---------------------------------------------------------------------
+
+test('S16 — un coût de 0 est refusé (éditeur et chargeur), sauf la Lumière payée en cartes', async () => {
+  const creation = await auth(request(app).post('/api/gl/admin/spells/tenir'))
+    .send({
+      nom: 'Pas gratuit',
+      cout: 0,
+      fenetre: 'jeu',
+      execution: 'auto',
+      effet_auto_json: { type: 'move_delta', choix: [1], appliquer_case: false },
+    })
+    .expect(400);
+  assert.ok(Array.isArray(creation.body.details));
+  assert.ok(
+    creation.body.details.some((d) => /coût/.test(d)),
+    creation.body.details.join(' | '),
+  );
+
+  const reglage = await auth(request(app).put(`/api/gl/admin/spells/${CODE}/tenir`))
+    .send({ cout: 0 })
+    .expect(400);
+  assert.ok(
+    reglage.body.details.some((d) => /coût/.test(d)),
+    reglage.body.details.join(' | '),
+  );
+  const row = await queryOne('SELECT cout FROM gl_spells WHERE spell_code = ?', [CODE]);
+  assert.equal(Number(row.cout), fileEntry.cout, 'rien n’est écrit');
+
+  // Chargeur : la même entrée à 0 gemme est écartée ; le fichier réel (Lumière à 0 carte)
+  // s'importe toujours.
+  const json = JSON.parse(JSON.stringify(SORTS));
+  json.sorts.find((s) => s.code === CODE).cout = 0;
+  const rep = await importSorts(db, json, { dryRun: true });
+  assert.ok(
+    rep.errors.some((e) => new RegExp(`sort ${CODE} : coût`).test(e)),
+    rep.errors.join(' | '),
+  );
+  const lumiere = SORTS.sorts.find((s) => s.code === 'SL050');
+  assert.equal(lumiere.cout, 0);
+  assert.equal(lumiere.ressource, 'cartes');
+  const reel = await importSorts(db, SORTS, { dryRun: true });
+  assert.deepEqual(reel.errors, [], reel.errors.join(' | '));
+});
+
+test('S17 — quatre créations simultanées : aucune 500, quatre codes distincts', async () => {
+  const corps = (i) => ({
+    nom: `Pas parallèle ${i}`,
+    famille: 'commun',
+    peuple: 'any',
+    cout: 1,
+    fenetre: 'jeu',
+    execution: 'auto',
+    effet_auto_json: { type: 'move_delta', choix: [1], appliquer_case: false },
+  });
+  const reponses = await Promise.all(
+    [1, 2, 3, 4].map((i) => auth(request(app).post('/api/gl/admin/spells/tenir')).send(corps(i))),
+  );
+  for (const r of reponses) {
+    if (r.body?.spell?.spell_code) crees.push(r.body.spell.spell_code);
+  }
+  assert.deepEqual(
+    reponses.map((r) => r.status),
+    [201, 201, 201, 201],
+    JSON.stringify(reponses.map((r) => r.body?.error)),
+  );
+  const codes = reponses.map((r) => r.body.spell.spell_code);
+  assert.equal(new Set(codes).size, 4, codes.join(', '));
+});

@@ -26,6 +26,28 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - Tests `tests/gl-players-import-class-resolution.test.js` et
   `tests/gl-staff-login-no-takeover.test.js` ; `docs/API.md` et
   `docs/reference/gl/roles-et-connexion.md` mis à jour.
+### Corrigé — G&L : imports, catalogues, éditeur de sorts (audit des bugs du 30/11, lot 7) (01/12/2026)
+
+- **C13** — Trame : en import tolérant (synchronisation du démarrage), une ligne écartée ne
+  désactive plus son unité (réseau, mesure de « Réparer », famille ou jeu de « Ranger », jeu de
+  « Les fils de l'adaptation »). Toutes les clés du fichier partent à `deactivateMissing`, comme
+  pour les autres catalogues « Tenir » ; seule une unité sortie du fichier est désactivée. Les
+  défis déjà ouverts sur un réseau écarté ne répondent plus 404.
+- **C14** — La synchronisation des catalogues au démarrage reçoit `withTransaction`
+  (`syncTenirCataloguesAtInit`, `database.js`) : chaque fichier s'écrit en une transaction.
+  `importSorts` passe aussi en transaction (`enTransaction`, mis en commun dans
+  `lib/glTenirImport.js`) : une panne au milieu ne laisse plus les rattachements des sorts aux
+  chapitres à moitié réécrits.
+- **C18** — Zones de chasse : un polygone dessiné ou effacé à l'écran l'emporte sur
+  `chasse-zones.json` (migration `400`, colonne `gl_chasse_zones.polygone_modifie_at`) ; la
+  synchronisation garde la géométrie de l'écran, avec un avertissement. L'effacement est
+  journalisé (`gl_chasse_zone_polygone_efface`).
+- **C19** — Le dessin d'une zone écrit enfin sa ligne au journal d'audit
+  (`gl_chasse_zone_polygone`) : l'appel à `logAudit` était mal formé et l'erreur avalée.
+- **S16** — Un sort à 0 gemme est refusé par l'éditeur et par le chargeur (400 avec `details`) ;
+  seul un sort de classe payé en cartes (la Lumière, `SL050`) peut coûter 0.
+- **S17** — Deux créations de sort simultanées ne finissent plus en 500 `ER_DUP_ENTRY` : la
+  création reprend au code suivant (cinq essais au plus).
 
 ### Documentation — G&L : revue avant correction de l'audit des bugs du 30/11 (01/12/2026)
 
