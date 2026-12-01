@@ -3,7 +3,7 @@ import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { GLStaffAccountsPanel } from '../../src/gl/components/admin/GLStaffAccountsPanel.jsx';
 import { GLUsersAdminView } from '../../src/gl/components/GLUsersAdminView.jsx';
 
-// Recours A9 (décision du prof du 01/12/2026) : « Détacher du compte ForetMap » sur un compte
+// Recours A9 (décision du prof du 01/12/2026) : « Détacher du compte » (nom du logiciel) sur un compte
 // maître du jeu, réservé à l'administrateur du jeu.
 
 const apiGlMock = vi.fn();
@@ -16,6 +16,10 @@ vi.mock('../../src/gl/services/apiGL.js', () => ({
 vi.mock('../../src/services/api.js', () => ({
   withAppBase: (path) => path,
 }));
+
+// E33 (audit du 02/12/2026) — marque factice : le nom affiché vient de `getBuildBrand()`,
+// jamais d'une chaîne en dur.
+globalThis.__FORETMAP_BRAND__ = { appName: 'Bois Vivant' };
 
 const lie = {
   id: 7,
@@ -59,9 +63,11 @@ describe('GLStaffAccountsPanel', () => {
     apiGlMock.mockResolvedValue({ items: [moi, lie, libre] });
     render(<GLStaffAccountsPanel currentAdminId="1" />);
     await waitFor(() => expect(screen.getByText('Ancien MJ')).toBeInTheDocument());
-    expect(screen.getAllByRole('button', { name: 'Détacher du compte ForetMap' })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: 'Détacher du compte Bois Vivant' })).toHaveLength(
+      1,
+    );
     expect(screen.getByText(/Prof Ancien \(désactivé\)/)).toBeInTheDocument();
-    expect(screen.getByText('Aucun compte ForetMap lié')).toBeInTheDocument();
+    expect(screen.getByText('Aucun compte Bois Vivant lié')).toBeInTheDocument();
   });
 
   test('détacher : confirmation, appel de la route, rechargement', async () => {
@@ -76,14 +82,14 @@ describe('GLStaffAccountsPanel', () => {
       };
     });
     render(<GLStaffAccountsPanel currentAdminId="1" />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Détacher du compte ForetMap' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Détacher du compte Bois Vivant' }));
     await waitFor(() =>
       expect(apiGlMock).toHaveBeenCalledWith('/api/gl/admin/staff/7/detacher-foretmap', 'POST'),
     );
     expect(window.confirm).toHaveBeenCalledTimes(1);
-    expect(await screen.findByText(/est détaché de son compte ForetMap/)).toBeInTheDocument();
+    expect(await screen.findByText(/est détaché de son compte Bois Vivant/)).toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: 'Détacher du compte ForetMap' }),
+      screen.queryByRole('button', { name: 'Détacher du compte Bois Vivant' }),
     ).not.toBeInTheDocument();
   });
 
@@ -91,9 +97,29 @@ describe('GLStaffAccountsPanel', () => {
     window.confirm = vi.fn(() => false);
     apiGlMock.mockResolvedValue({ items: [lie] });
     render(<GLStaffAccountsPanel currentAdminId="1" />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Détacher du compte ForetMap' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Détacher du compte Bois Vivant' }));
     await waitFor(() => expect(window.confirm).toHaveBeenCalled());
     expect(apiGlMock).not.toHaveBeenCalledWith('/api/gl/admin/staff/7/detacher-foretmap', 'POST');
+  });
+});
+
+describe('GLStaffAccountsPanel — sans nom de logiciel configuré', () => {
+  test('formulation de repli, sans nom vide', async () => {
+    const saved = globalThis.__FORETMAP_BRAND__;
+    globalThis.__FORETMAP_BRAND__ = { appName: '' };
+    try {
+      apiGlMock.mockReset();
+      apiGlMock.mockResolvedValue({ items: [lie, libre] });
+      render(<GLStaffAccountsPanel currentAdminId="1" />);
+      expect(
+        await screen.findByRole('button', { name: 'Détacher du compte enseignant' }),
+      ).toBeInTheDocument();
+      expect(screen.getByText('Aucun compte enseignant lié')).toBeInTheDocument();
+      expect(screen.getByText(/Compte enseignant lié : Prof Ancien/)).toBeInTheDocument();
+      expect(screen.getByText(/appartient à un seul enseignant\./)).toBeInTheDocument();
+    } finally {
+      globalThis.__FORETMAP_BRAND__ = saved;
+    }
   });
 });
 
