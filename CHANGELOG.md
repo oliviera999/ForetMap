@@ -9,6 +9,22 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Documentation — G&L : audit des bugs du 3 décembre 2026 (cinquième passe)
+
+- `docs/AUDIT_BUGS_GL_2026-12-03.md` : relecture du code de #840 (onze lots A à K du circuit 3), des
+  zones non relues et des restes de #840, en lecture seule. 28 constats (1 important : la photo de
+  QCM0195 montre un oxalis et une euphorbe au lieu de jacinthes des bois, vérifiée en prod),
+  huit lots de correction proposés, sept points à trancher (nid laissé en place au Seuil, case qui
+  mène au camp, reprise d'un échange du Marché, chemin d'un chapitre en jeu, fermeture d'une question
+  laissée par une tablette, liste des joueurs non bornée, parade CI). Causes trouvées pour `gl-users-admin:93`/`:149` (liste des
+  joueurs non bornée), `tasks-full-cycle` (`tests/clear-site-data.test.js` laisse le « mode borne »)
+  et `gl-tenir-trame-ordre-main:146` ; marge du job CI `test` mesurée (50 s sur le run sain le plus
+  lent du 01/12).
+- `docs/AUDIT_BUGS_GL_2026-12-02.md` : constats marqués « traité (#840) » ou « traité en partie
+  (#840) » ; points 2, 3 et 4 du § 13.4 et fin du § 13.6 mis à jour (photo de QCM0037 remplacée,
+  Bourrasque au camp refusée, nid laissé en place).
+- `docs/audits/README.md` : index mis à jour.
+
 ### Sécurité
 
 - Dépendances : `npm audit fix` pour l'avis GHSA-37g9-w4hg-h9qr (`ws` 8.0.0–8.22.2, épuisement mémoire par réponses pong ; `ws` 8.23.1, `socket.io-adapter` 2.5.9), qui bloquait l'étape `npm audit` de la CI.
