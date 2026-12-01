@@ -12,10 +12,10 @@ const { ensureRbacBootstrap } = require('../lib/rbac');
 const { resolveGlStaffLogin } = require('../lib/glStaffAuth');
 
 const stamp = Date.now();
-const {
-  LINK_CONFLICT_ERROR: CONFLICT,
-  LINK_DISABLED_OWNER_ERROR: DISABLED_OWNER,
-} = require('../lib/glStaffAuth');
+const { LINK_CONFLICT_ERROR: CONFLICT, linkDisabledOwnerError } = require('../lib/glStaffAuth');
+const { brandText } = require('../lib/brand');
+
+const DISABLED_OWNER = linkDisabledOwnerError();
 
 async function insertTeacher(suffix, roleSlug) {
   const id = `teacher-takeover-${suffix}-${stamp}`;
@@ -127,8 +127,12 @@ test('A9 : lien pendant (compte ForetMap disparu) → reprise acceptée', async 
   const asAdmin = await resolveGlStaffLogin({ email: emailAdmin, teacherId: adminTeacher });
   assert.strictEqual(asAdmin.ok, true, asAdmin.error);
   assert.strictEqual(Number(asAdmin.admin.id), idAdmin);
-  assert.strictEqual(asAdmin.glRole, 'admin');
-  assert.strictEqual((await readRow(idAdmin)).foretmap_user_id, adminTeacher);
+  // A23 (décision du prof du 01/12/2026) : une ligne existante garde son rôle.
+  assert.strictEqual(asAdmin.glRole, 'mj');
+  assert.deepStrictEqual(
+    { link: (await readRow(idAdmin)).foretmap_user_id, role: (await readRow(idAdmin)).role },
+    { link: adminTeacher, role: 'mj' },
+  );
 });
 
 test('A9 : ligne staff désactivée → refus sans aucune écriture', async () => {
@@ -156,8 +160,11 @@ test('A9 : ligne staff désactivée → refus sans aucune écriture', async () =
 test('A9 (désactivé) : le message de conflit indique le recours du détachement', () => {
   assert.match(CONFLICT, /^Cette adresse est rattachée à un autre compte maître du jeu\./);
   assert.match(CONFLICT, /détacher ce lien/);
-  assert.match(DISABLED_OWNER, /compte ForetMap est désactivé/);
+  // E33 : la marque vient de `lib/brand.js`, jamais d'une chaîne en dur.
+  const app = brandText('{app}');
+  assert.ok(DISABLED_OWNER.includes(app ? `compte ${app} est désactivé` : 'compte est désactivé'));
   assert.match(DISABLED_OWNER, /réactiver/);
+  assert.strictEqual(require('../lib/glStaffAuth').LINK_DISABLED_OWNER_ERROR, DISABLED_OWNER);
 });
 
 test('A9 (désactivé) : un enseignant ne reprend pas la ligne d’un titulaire désactivé', async () => {

@@ -9,6 +9,30 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : jetons staff et comptes (audit du 2 décembre 2026, lot A)
+
+- **A21** : le jeton staff porte `staffUserId`, le compte ForetMap auquel la ligne `gl_admins`
+  était liée à l'émission (`null` sans lien), posé par `buildGlAdminClaims` pour toutes les voies
+  (mot de passe, Google, administrateur ForetMap, LTI, MCP, profil, mot de passe). L'hydratation
+  (`staffBindingMatches`) refuse le jeton après un détachement ou une reprise de la ligne : requêtes,
+  sockets à la revérification et prise de contrôle ouverte par ce jeton (`actorStaffUserId`). Jetons
+  émis avant la correction : acceptés sur une ligne liée à époque égale, ou sur une ligne sans lien
+  (défaut du § 13.4, point 1, option b), jusqu'à leur expiration.
+- **A22** : « Voir comme » n'expire plus après le jeton de l'acteur (`401` s'il lui reste moins de
+  60 s) ; « Quitter » rend la session d'origine (heure de début, époque et compte d'émission repris,
+  expiration bornée par la prise de contrôle) au lieu d'un jeton neuf de pleine durée.
+- **A23** : une ligne staff existante garde son rôle quel que soit le mode de connexion ; `admin`
+  n'est posé qu'à la création d'une ligne pour un administrateur ForetMap.
+- **A24, A24 bis** : « Changer mon mot de passe » et le profil staff refusent une ligne sans lien
+  (`403`, « reconnectez-vous pour le rattacher ») ; plus de repli par l'adresse ni de lien refait.
+- **A25** : synchronisation Moodle — `uniquePlayerPseudo` exige le compte du joueur (`ownUserId`),
+  le repli par pseudo qui pouvait donner à un élève l'identifiant d'un autre compte est retiré.
+- **E33** : écran « Comptes maître du jeu » et message du titulaire désactivé sans marque en dur
+  (`getBuildBrand()`, `brandText`), avec une formulation de repli sans nom de logiciel.
+- Tests : `tests/gl-staff-token-binding.test.js` (vraies connexions) ; doc `docs/API.md` et
+  `docs/reference/gl/roles-et-connexion.md`. Avant déploiement : lire en prod
+  `security.jwt_ttl_base_seconds`, qui borne la fenêtre des jetons anciens.
+
 ### Documentation — G&L : revue avant correction de l'audit du 2 décembre 2026
 
 - **`docs/AUDIT_BUGS_GL_2026-12-02.md`, § 13** : revue des 32 constats et des trois points du § 12

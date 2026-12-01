@@ -182,3 +182,62 @@ describe('actorStillMayImpersonate — compte enseignant lié (CDG-12)', () => {
     );
   });
 });
+
+describe('actorStillMayImpersonate — compte d’émission de l’acteur (A21, audit du 02/12/2026)', () => {
+  const actorRow = { id: 9, role: 'mj', is_active: 1 };
+
+  it('`actorStaffUserId` égal au lien actuel → accepté', async () => {
+    assert.equal(
+      await actorStillMayImpersonate(
+        { ...PLAYER_CLAIMS, actorStaffUserId: 't9' },
+        depsWithActor(actorRow),
+      ),
+      true,
+    );
+  });
+
+  it('`actorStaffUserId` différent du lien actuel (reprise) ou ligne détachée → refusé', async () => {
+    assert.equal(
+      await actorStillMayImpersonate(
+        { ...PLAYER_CLAIMS, actorStaffUserId: 't8' },
+        depsWithActor(actorRow),
+      ),
+      false,
+    );
+    assert.equal(
+      await actorStillMayImpersonate(
+        { ...PLAYER_CLAIMS, actorStaffUserId: 't9' },
+        depsWithActor({ ...actorRow, foretmap_user_id: null, user_is_active: null }),
+      ),
+      false,
+    );
+  });
+
+  it('`actorStaffUserId: null` → accepté sur une ligne sans lien, refusé sur une ligne liée', async () => {
+    assert.equal(
+      await actorStillMayImpersonate(
+        { ...PLAYER_CLAIMS, actorStaffUserId: null },
+        depsWithActor({ ...actorRow, foretmap_user_id: null, user_is_active: null }),
+      ),
+      true,
+    );
+    assert.equal(
+      await actorStillMayImpersonate(
+        { ...PLAYER_CLAIMS, actorStaffUserId: null },
+        depsWithActor(actorRow),
+      ),
+      false,
+    );
+  });
+
+  it('`actorStaffUserId` absent (jeton ancien) → ligne liée à époque égale, ou sans lien', async () => {
+    assert.equal(await actorStillMayImpersonate(PLAYER_CLAIMS, depsWithActor(actorRow)), true);
+    assert.equal(
+      await actorStillMayImpersonate(
+        PLAYER_CLAIMS,
+        depsWithActor({ ...actorRow, foretmap_user_id: null, user_is_active: null }),
+      ),
+      true,
+    );
+  });
+});

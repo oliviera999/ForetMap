@@ -114,6 +114,35 @@ describe('loadGlIdentity — staff GL = enseignant ForetMap (CDG-12)', () => {
     assert.equal(identity?.roleSlug, 'gl_mj');
   });
 
+  // A21 (audit du 02/12/2026, décisions du prof du 01/12) : `staffUserId` dit à quel compte
+  // ForetMap le jeton a été émis ; `null` = ligne sans lien à l'émission.
+  it('jeton `staffUserId: null` : accepté sur une ligne sans lien, refusé une fois la ligne liée', async () => {
+    const unlinkedRow = { ...staff, foretmap_user_id: null, user_is_active: null };
+    const nullClaims = { ...claims, staffUserId: null };
+    const ok = await loadGlIdentity(nullClaims, { queryOne: async () => unlinkedRow });
+    assert.equal(ok?.roleSlug, 'gl_mj');
+    assert.equal(await loadGlIdentity(nullClaims, { queryOne: async () => staff }), null);
+  });
+
+  it('jeton `staffUserId` non nul : refusé si la ligne est détachée ou liée à un autre compte', async () => {
+    const bound = { ...claims, staffUserId: 't3' };
+    assert.equal((await loadGlIdentity(bound, { queryOne: async () => staff }))?.roleSlug, 'gl_mj');
+    assert.equal(
+      await loadGlIdentity(bound, {
+        queryOne: async () => ({ ...staff, foretmap_user_id: null, user_is_active: null }),
+      }),
+      null,
+    );
+    assert.equal(
+      await loadGlIdentity(bound, { queryOne: async () => ({ ...staff, foretmap_user_id: 't4' }) }),
+      null,
+    );
+    assert.equal(
+      await loadGlIdentity({ ...bound, tokenEpoch: 1 }, { queryOne: async () => staff }),
+      null,
+    );
+  });
+
   it('refuse un compte lié qui n’est pas (ou plus) un enseignant', async () => {
     const identity = await loadGlIdentity(claims, {
       queryOne: async () => ({ ...staff, user_is_active: null, teacher_access: null }),

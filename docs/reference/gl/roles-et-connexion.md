@@ -23,10 +23,13 @@ pour les visiteurs, la gestion des mots de passe, la prise de main sur un compte
 Comment on obtient le rôle MJ ou Admin :
 
 - Un **administrateur ForetMap** qui se connecte à GL devient automatiquement
-  **Admin GL** : son compte GL est créé et relié tout seul à la première connexion. Si ce
-  compte staff a ensuite été **désactivé**, la connexion ne le rouvre pas : l'accès
-  maître du jeu reste fermé tant que le compte n'est pas réactivé (voir le point d'attention
-  ci-dessous).
+  **Admin GL** si aucun compte staff n'existe encore pour son adresse : son compte GL est créé
+  et relié tout seul à la première connexion. S'il existe déjà un compte staff à son adresse
+  (par exemple un compte **MJ** détaché, repris avec une adresse réattribuée), il le reprend
+  **avec son rôle** : un compte MJ reste MJ, quel que soit le mode de connexion (mot de passe,
+  pseudo, Google, connecteur Claude). Si ce compte staff a été **désactivé**, la connexion ne le
+  rouvre pas : l'accès maître du jeu reste fermé tant que le compte n'est pas réactivé (voir le
+  point d'attention ci-dessous).
 - Un **enseignant non administrateur** ne peut entrer comme **MJ** que si un compte
   MJ a déjà été préparé pour lui dans GL ; sinon la connexion staff lui est refusée
   avec un message explicite.
@@ -46,8 +49,17 @@ Comment on obtient le rôle MJ ou Admin :
   supprimé). Le bouton **« Détacher du compte ForetMap »** retire ce lien, après
   confirmation : le prochain enseignant qui se connecte avec l'adresse du compte le reprend,
   avec son rôle. Le geste est noté au journal d'audit. On ne peut pas détacher son propre
-  compte. ⚠️ Une session de jeu encore ouverte par l'ancien titulaire n'est pas coupée par le
-  détachement : elle tient jusqu'à son expiration (une semaine au plus).
+  compte. Une session de jeu encore ouverte par l'ancien titulaire est **refusée dès son action
+  suivante** (et son écran de partie en direct coupé dans la minute) ; il en va de même quand un
+  autre enseignant reprend le compte, et pour une prise de contrôle « Voir comme » ouverte par
+  l'ancien titulaire. Le nom du bouton suit le nom du logiciel affiché.
+  ⚠️ Seule exception : une session ouverte **avant la mise à jour de décembre 2026** ne sait
+  pas à quel enseignant elle a été ouverte ; si le compte est repris ou laissé sans lien, elle
+  tient jusqu'à son expiration (au plus la durée d'une session, réglée dans la sécurité du
+  site).
+- **Changer son mot de passe ou son profil** depuis un compte staff qui n'est relié à aucun
+  enseignant est refusé (« reconnectez-vous pour le rattacher ») : le lien ne se refait que par
+  une nouvelle connexion.
 
 > ⚠️ **Point d'attention** — Il n'existe pas, aujourd'hui, d'écran dans GL pour
 > **créer ou promouvoir un compte MJ** : un enseignant non administrateur ne devient
@@ -74,9 +86,9 @@ commentaires **du jeu**, jamais ceux de ForetMap.
 Admin en MJ (par intervention technique, voir plus haut), désactiver un joueur ou supprimer
 son compte s'applique **dès l'action suivante** de la personne concernée — même si elle est déjà connectée : elle perd
 aussitôt les droits retirés, ou se retrouve déconnectée si son compte n'est plus actif.
-Le flux en direct de la partie est aussi coupé dès que la connexion se rétablit
-(coupure réseau, onglet qui reprend) : on ne garde pas l'écoute d'une partie dont
-on a été retiré. Il n'y a donc rien à attendre, et aucune manipulation
+Le flux en direct de la partie est aussi coupé dans la minute (le serveur revérifie chaque
+connexion en direct toutes les 60 secondes), et dès que la connexion se rétablit (coupure
+réseau, onglet qui reprend) : on ne garde pas l'écoute d'une partie dont on a été retiré. Il n'y a donc rien à attendre, et aucune manipulation
 supplémentaire à faire pour « forcer » la déconnexion.
 
 ## Comment ça se passe
@@ -234,6 +246,10 @@ exactement ce qu'il voit.
   main sur un autre MJ ou un Admin, et impossible d'enchaîner deux prises de main.
 - Deux gestes restent réservés à l'élève lui-même : **télécharger ses données** et
   **rattacher ou détacher son compte élève ForetMap**.
+- La prise de main **ne prolonge pas la session du staff** : elle se termine au plus tard à
+  l'heure où la session du staff aurait pris fin, et « Revenir à mon compte » rend la session
+  d'origine avec **son heure de fin d'origine**. S'il reste moins d'une minute de session, la
+  prise de main est refusée : il faut d'abord se reconnecter.
 
 > ⚠️ **Point d'attention** — Pendant la prise de main, le staff agit **réellement**
 > au nom de l'élève : ce qu'il fait (réponses, achats, articles…) est enregistré sur

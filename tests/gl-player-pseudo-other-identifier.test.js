@@ -232,8 +232,19 @@ test('Moodle : un pseudo égal à l’identifiant d’un autre compte prend un s
     await uniquePlayerPseudo(database, own.pseudo, { ownUserId: own.id }),
     own.pseudo.toLowerCase(),
   );
-  assert.equal(await uniquePlayerPseudo(database, own.pseudo), own.pseudo.toLowerCase());
+  // A25 (audit du 02/12/2026) : le compte du joueur est obligatoire, plus de repli par pseudo.
+  await assert.rejects(uniquePlayerPseudo(database, own.pseudo), /ownUserId requis/);
   // Base portée par un autre compte (l'enseignant) : suffixe.
   const pseudo = await uniquePlayerPseudo(database, teacher.pseudo, { ownUserId: own.id });
   assert.equal(pseudo, `${teacher.pseudo.toLowerCase()}-2`);
+});
+
+test('Moodle (A25) : compte sans pseudo, base `prénom.nom` portée par un autre compte → suffixe', async () => {
+  // Un professeur au pseudo `jean.dupont…` ; l'élève Jean Dupont rapproché par Moodle n'a pas
+  // de pseudo : sa base est `prénom.nom`. L'ancien repli retrouvait « son » compte par ce pseudo
+  // — celui du professeur — et l'excluait : le même identifiant ouvrait deux comptes.
+  const base = `jean.dupont-a25-${stamp}`;
+  await insertUser({ userType: 'teacher', pseudo: base });
+  const eleve = await insertUser({ userType: 'student', pseudo: null });
+  assert.equal(await uniquePlayerPseudo(database, base, { ownUserId: eleve.id }), `${base}-2`);
 });
