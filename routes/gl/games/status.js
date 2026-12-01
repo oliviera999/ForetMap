@@ -3,14 +3,10 @@ const db = require('../../../database');
 const { queryOne, execute } = db;
 const { requireGlPermission } = require('../../../middleware/requireGlAuth');
 const { normalizeEventRow, insertGameEvent } = require('../../../lib/glGameEvents');
-const { emitGlGameEvent } = require('../../../lib/realtime');
+const { emitGlGameEvent, revalidateGlGameRoom } = require('../../../lib/realtime');
 const asyncHandler = require('../../../lib/asyncHandler');
-const {
-  sortMarkersByPath,
-  resolveBoardMovementMode,
-  resolveBoardPathStartIndex,
-  startMarker,
-} = require('../../../lib/glBoardPath');
+const { resolveBoardMovementMode } = require('../../../lib/glBoardPath');
+const { placeTeamsOnPathStart } = require('../../../lib/glTeamPlacement');
 const { parseId } = require('../../../lib/shared/httpHelpers');
 const {
   grantStartingFeuilletsForGame,
@@ -44,31 +40,6 @@ const TRANSITION_ERROR = Object.freeze({
   paused: 'Seule une partie en cours peut être mise en pause',
   ended: 'Seule une partie en cours ou en pause peut être terminée',
 });
-
-async function placeTeamsOnPathStart(tx, gameId, gameRow) {
-  if (!gameRow?.chapter_id) return;
-  if (resolveBoardMovementMode(gameRow) !== 'numbered_path') return;
-  const markerRows = await tx.queryAll(
-    `SELECT id, x_pct, y_pct, order_index
-       FROM gl_chapter_markers
-      WHERE chapter_id = ?
-      ORDER BY order_index ASC, id ASC`,
-    [gameRow.chapter_id],
-  );
-  const sorted = sortMarkersByPath(markerRows);
-  const start = startMarker(sorted, resolveBoardPathStartIndex(gameRow));
-  if (!start?.marker) return;
-  // Mêmes valeurs pour toutes les équipes : un seul UPDATE sur la partie.
-  await tx.execute(
-    `UPDATE gl_teams
-        SET position_marker_id = ?,
-            position_x_pct = ?,
-            position_y_pct = ?,
-            updated_at = NOW()
-      WHERE game_id = ?`,
-    [start.marker.id, Number(start.marker.x_pct), Number(start.marker.y_pct), gameId],
-  );
-}
 
 async function updateGameStatus(req, res, nextStatus) {
   const gameId = parseId(req.params.id);
@@ -198,6 +169,9 @@ async function updateGameStatus(req, res, nextStatus) {
     try {
       const { revokeProjectionToken } = require('../../../lib/glProjection');
       await revokeProjectionToken(db, gameId);
+      // A19 : la projection ouverte sort aussitôt de la salle temps réel (sans attendre la
+      // revérification périodique). Pas d'`await` : ne retarde pas la réponse, ne rejette jamais.
+      revalidateGlGameRoom(gameId);
       for (const evt of seuil?.events || []) emitTenirEvent(gameId, evt);
       // Badges individuels (moteur commun, jamais de ressource) : chaque membre est réévalué à
       // la clôture (Passeur de seuil, Deux peuples…). `gl_player_badges` reste en lecture seule.

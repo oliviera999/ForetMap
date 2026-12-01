@@ -73,6 +73,26 @@ describe('GLGameMasterConsoleActiveGameBanner', () => {
     expect(screen.getByText(/Classe modifiable uniquement/)).toBeInTheDocument();
   });
 
+  test('P4 : jeu classique en pause, chapitre modifiable, aide sur la case départ', () => {
+    renderBanner({ gameStatus: 'paused' });
+    expect(screen.getByDisplayValue('Chapitre test')).not.toBeDisabled();
+    expect(screen.getByText(/replace les équipes sur la case départ/)).toBeInTheDocument();
+  });
+
+  test('P4 : « Tenir » en pause, chapitre verrouillé avec son aide', () => {
+    renderBanner({ gameStatus: 'paused', tenirMode: true });
+    expect(screen.getByDisplayValue('Chapitre test')).toBeDisabled();
+    expect(
+      screen.getByText(/« Tenir à deux » : chapitre modifiable uniquement en brouillon/),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/replace les équipes/)).not.toBeInTheDocument();
+  });
+
+  test('P4 : « Tenir » en brouillon, chapitre modifiable', () => {
+    renderBanner({ gameStatus: 'draft', tenirMode: true });
+    expect(screen.getByDisplayValue('Chapitre test')).not.toBeDisabled();
+  });
+
   test('indicateur auto-save sans bouton Enregistrer', () => {
     renderBanner({ gameSaveStatus: 'saved' });
     expect(screen.queryByText('Enregistrer la partie')).not.toBeInTheDocument();

@@ -13,9 +13,7 @@ const {
   applyComposition,
   getClassMixingRate,
 } = require('../../../lib/glTeamComposition');
-
-const { getGameplaySettings } = require('../../../lib/glSettings');
-const { isTenirGame } = require('../../../lib/glTenir');
+const { revalidateGlGameRoom } = require('../../../lib/realtime');
 
 const router = express.Router();
 
@@ -132,6 +130,9 @@ router.post(
       await require('../../../lib/glGuestToken').revokeTeamSessions(require('../../../database'), {
         gameId,
       });
+      // A19 : les sockets des tablettes révoquées sortent aussitôt de la salle (par défense : la
+      // composition n'a lieu qu'en brouillon). Pas d'`await`, ne rejette jamais.
+      revalidateGlGameRoom(gameId);
       return res.status(201).json({
         ok: true,
         gameId,
@@ -257,12 +258,11 @@ router.put(
     const lengthError = teamFieldsError({ name, mascotId });
     if (lengthError) return res.status(400).json({ error: lengthError });
 
-    const gameplay = await getGameplaySettings();
     let outcome = null;
     await db.withTransaction(async (tx) => {
       // Verrou de la partie : un démarrage concurrent attend la fin de cette mise à jour (P13).
       const gameRow = await tx.queryOne(
-        'SELECT id, status, tenir_profil FROM gl_games WHERE id = ? LIMIT 1 FOR UPDATE',
+        'SELECT id, status FROM gl_games WHERE id = ? LIMIT 1 FOR UPDATE',
         [gameId],
       );
       const existing = gameRow
@@ -284,18 +284,18 @@ router.put(
           return;
         }
       }
-      // P13 : en « Tenir à deux », le peuple se fixe au démarrage (défis ouverts, pages de la
-      // chasse). La console renvoie toujours `type` : seul un type différent est refusé.
+      // P13 : le peuple se fixe au démarrage, pour toutes les parties (« Tenir à deux » : défis
+      // ouverts, pages de la chasse ; jeu classique : décision du prof du 01/12/2026). La console
+      // renvoie toujours `type` : seul un type différent est refusé.
       if (
         type != null &&
         type !== String(existing.type) &&
-        String(gameRow.status || '').toLowerCase() !== 'draft' &&
-        isTenirGame(gameplay, gameRow)
+        String(gameRow.status || '').toLowerCase() !== 'draft'
       ) {
         outcome = {
           status: 409,
           body: {
-            error: 'Partie « Tenir à deux » démarrée : le peuple d’une équipe ne change plus',
+            error: 'Partie démarrée : le peuple d’une équipe ne change plus',
             code: 'PEUPLE_VERROUILLE',
           },
         };

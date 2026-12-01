@@ -49,6 +49,18 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - **Panneau d'audit** : nouvelle liste « image(s) facultative(s) absente(s) », sous le nom de
   fichier à téléverser (`GL_…`). Au 01/12, la prod n'en a aucune des 34.
 - Tests : `tests/gl-media-keys-table-de-jeu.test.js`, `tests-ui/gl/GLContentLibraryAuditPanel.test.jsx`.
+### Correctif — G&L : changer le chapitre ou le peuple d'une partie démarrée (lot N, audit du 01/12)
+
+- **P4** : en jeu classique, changer le chapitre d'une partie en pause replace les équipes sur la
+  case départ du nouveau plateau (positions remises à vide en déplacement libre), au lieu de les
+  laisser sur les repères de l'ancien. En « Tenir à deux », le chapitre ne change plus hors
+  brouillon (`409 CHAPITRE_VERROUILLE`) ; le menu « Chapitre » est grisé avec une aide. Placement
+  déplacé dans `lib/glTeamPlacement.js`.
+- **P13** : le peuple d'une équipe se fixe au démarrage pour toutes les parties, jeu classique
+  compris (« Partie démarrée : le peuple d'une équipe ne change plus »).
+- **A19** : la clôture d'une partie « Tenir » et le rebrassage des équipes revérifient aussitôt la
+  salle temps réel : la projection révoquée ne reçoit plus rien.
+
 ### Documentation — G&L : revue avant correction de l'audit du 1er décembre 2026
 
 - **`docs/AUDIT_BUGS_GL_2026-12-01.md`, § 13** : revue sur `main` (v1.270.5) des 33 constats de

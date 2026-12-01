@@ -2,9 +2,10 @@ import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 
 /**
- * P13 (audit G&L du 30/11/2026, lot 10) : en partie « Tenir à deux », le peuple d'une équipe se
- * fixe au démarrage. Hors brouillon, le sélecteur « Type » de l'équipe en cours d'édition est
- * désactivé, avec une aide. Le jeu classique et le brouillon ne changent pas.
+ * P13 (audits G&L du 30/11/2026, lot 10, et du 01/12/2026, lot N) : le peuple d'une équipe se fixe
+ * au démarrage, pour toutes les parties (« Tenir à deux » comme jeu classique). Hors brouillon, le
+ * sélecteur « Type » de l'équipe en cours d'édition est désactivé, avec une aide. Le brouillon et
+ * la création d'une équipe ne changent pas.
  */
 
 const apiGlMock = vi.fn();
@@ -42,9 +43,9 @@ function renderTeams(overrides = {}) {
 }
 
 const typeSelect = () => screen.getByTestId('gl-team-type-select');
-const HINT = /le peuple d’une équipe se fixe au démarrage/i;
+const HINT = /Partie démarrée : le peuple d’une équipe se fixe au démarrage/i;
 
-describe('GLGameMasterConsoleTeams — peuple verrouillé en « Tenir »', () => {
+describe('GLGameMasterConsoleTeams — peuple verrouillé hors brouillon', () => {
   beforeEach(() => {
     apiGlMock.mockReset();
     apiGlMock.mockResolvedValue({ rate: null, gamesCount: 0 });
@@ -68,8 +69,16 @@ describe('GLGameMasterConsoleTeams — peuple verrouillé en « Tenir »', () =>
     expect(screen.queryByText(HINT)).toBeNull();
   });
 
-  test('jeu classique en cours : sélecteur actif', () => {
-    renderTeams({ game: { id: 9, name: 'P', status: 'live', tenir_profil: null } });
+  for (const status of ['live', 'paused', 'ended']) {
+    test(`jeu classique ${status} : sélecteur désactivé, aide affichée`, () => {
+      renderTeams({ game: { id: 9, name: 'P', status, tenir_profil: null } });
+      expect(typeSelect().disabled).toBe(true);
+      expect(screen.getByText(HINT)).toBeTruthy();
+    });
+  }
+
+  test('jeu classique en brouillon : sélecteur actif, pas d’aide', () => {
+    renderTeams({ game: { id: 9, name: 'P', status: 'draft', tenir_profil: null } });
     expect(typeSelect().disabled).toBe(false);
     expect(screen.queryByText(HINT)).toBeNull();
   });

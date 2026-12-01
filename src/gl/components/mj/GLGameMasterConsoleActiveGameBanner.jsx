@@ -40,6 +40,10 @@ export default function GLGameMasterConsoleActiveGameBanner({
     selectedId: editGameForm?.chapterId,
   });
   if (!game?.id) return null;
+  // P4 : « Tenir à deux » ne change plus de plateau hors brouillon ; en jeu classique, changer de
+  // chapitre en pause replace les équipes sur la case départ du nouveau plateau.
+  const chapterEditable = canEditGameChapter(gameStatus, { tenir: tenirMode });
+  const isPaused = String(gameStatus || '').toLowerCase() === 'paused';
   return (
     <div
       className={`gl-active-game-banner is-status-${String(gameStatus || 'draft').toLowerCase()}`}
@@ -129,7 +133,7 @@ export default function GLGameMasterConsoleActiveGameBanner({
               onChange={(event) =>
                 setEditGameForm((prev) => ({ ...prev, chapterId: event.target.value }))
               }
-              disabled={!canEditGameChapter(gameStatus)}
+              disabled={!chapterEditable}
             >
               <option value="">Choisir</option>
               {chapterOptions.map((chapter) => (
@@ -405,8 +409,17 @@ export default function GLGameMasterConsoleActiveGameBanner({
             cases).
           </p>
         ) : null}
-        {!canEditGameChapter(gameStatus) ? (
-          <p className="gl-hint">Chapitre modifiable uniquement en brouillon ou pause.</p>
+        {!chapterEditable ? (
+          <p className="gl-hint">
+            {tenirMode
+              ? 'Partie « Tenir à deux » : chapitre modifiable uniquement en brouillon.'
+              : 'Chapitre modifiable uniquement en brouillon ou pause.'}
+          </p>
+        ) : null}
+        {chapterEditable && isPaused ? (
+          <p className="gl-hint">
+            Changer de chapitre en pause replace les équipes sur la case départ du nouveau plateau.
+          </p>
         ) : null}
         {!canEditGameClass(gameStatus) ? (
           <p className="gl-hint">
