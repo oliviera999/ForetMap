@@ -50,6 +50,21 @@ describe('GLContentLibraryAuditPanel', () => {
     expect(screen.getByText('biome_foret')).toBeInTheDocument();
   });
 
+  test('liste les images facultatives absentes sous leur nom de fichier', () => {
+    renderPanel({
+      report: {
+        keyCount: 1,
+        optionalMissing: [
+          { category: 'table-matiere', ref: 'GL_table_bois', slug: 'table_bois' },
+          { category: 'mon-sac', ref: 'GL_sac_gnome_ferme', slug: 'sac_gnome_ferme' },
+        ],
+      },
+    });
+    expect(screen.getByText(/2 image\(s\) facultative\(s\) absente\(s\)/)).toBeInTheDocument();
+    expect(screen.getByText('GL_table_bois', { selector: 'code' })).toBeInTheDocument();
+    expect(screen.getByText('GL_sac_gnome_ferme', { selector: 'code' })).toBeInTheDocument();
+  });
+
   test('résume les scènes de récit branchées', () => {
     renderPanel({
       report: {
