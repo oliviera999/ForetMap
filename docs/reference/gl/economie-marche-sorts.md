@@ -77,7 +77,7 @@ Les sorts se rangent à l'écran en **cinq moments** : « Avant de lancer », «
 | Licornes | Grand Regard | 3         | une fouille de plus pour chaque équipe ce tour-ci                                                                                 | le jeu         |
 | Gnomes   | Sentier      | 2         | avant le jet : la prochaine case Souffle ne fait rien à l'équipe                                                                  | le jeu         |
 | Gnomes   | Abri         | 2         | une autre équipe garde ses fouilles et ne pâlit pas ce tour-ci, même sous le voile                                                | le jeu         |
-| Gnomes   | Relais       | 3         | l'équipe la plus en retard rejoint la case du lanceur                                                                             | le jeu         |
+| Gnomes   | Relais       | 3         | l'équipe la plus en retard, si elle est derrière le lanceur, rejoint sa case                                                      | le jeu         |
 | Pacte    | Cordée       | 4         | offerte à une équipe de l'autre peuple : au prochain tour, les deux avancent du meilleur de leurs deux jets                       | le jeu         |
 | Travail  | Question     | 2         | poser une question au prof hors cartes, pendant l'activité                                                                        | le prof        |
 | Travail  | Conseil      | 2         | trente secondes avec une autre équipe                                                                                             | le prof        |
@@ -96,6 +96,15 @@ Les sorts se rangent à l'écran en **cinq moments** : « Avant de lancer », «
 - **Le sort Relance est éteint** (réglage « Sort Relance ») : aucun écran ne le propose. Rallumé, il annule le jet de
   l'équipe et la laisse relancer, et chaque jet attend alors « Garder ce jet ». 18 sorts sur l'année, 19 avec lui.
 - **Pas de quota par tour** : chaque sort a sa propre limite (par tour, par séance, par chapitre, par élève).
+- **Relais** : il n'est proposé que si une équipe est vraiment derrière celle qui le lance (une équipe sur la même
+  case ne compte pas), et jamais quand l'équipe qui le lance est au camp. Si l'équipe derrière passe devant entre la
+  préparation du pot et le lancement, le Relais fait venir l'équipe suivante encore derrière ; s'il n'en reste aucune,
+  le lancement est refusé et rien n'est dépensé : « Aucune équipe derrière vous : rien n'est dépensé. »
+- **Esquive, une fois par trimestre** : les vacances comptent dans le trimestre qui précède (Noël dans le 1er, l'été
+  dans le 3e). Une Esquive lancée le 15 décembre empêche une seconde le 26 ; la suivante se lance à la rentrée de
+  janvier.
+- **Relance éteinte** : si un élève ou le prof tente de la préparer, le refus dit « Ce sort n'est pas en jeu : rien n'a été
+  dépensé. » (et non plus « Ce sort s'ouvre plus tard dans le chapitre. »).
 - **Les sorts du Travail** sont payés au lancement et entrent dans les demandes du prof : « Honorer », ou « Refuser et
   rembourser » (en entier). Resté sans réponse, un sort du Travail est rendu à la séance suivante ou au camp.
 - **Le Mentorat** : un seul par séance et par classe (le second est refusé avant tout paiement : « Un Mentorat est
