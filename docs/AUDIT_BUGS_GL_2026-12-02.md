@@ -57,18 +57,15 @@ Les numéros de ligne sont ceux de `6dc29ca`.
 
 ### État des suites sur `main` (v1.271.3)
 
-| Vérification                                    | Résultat                                                                                                                                                                        |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run lint`                                  | 0 erreur, 304 avertissements (308 avant #826)                                                                                                                                   |
-| `npm run test:ui`                               | 7 492 passés, 0 échec (T1 du 01/12 corrigé)                                                                                                                                     |
-| `npm test` (backend)                            | voir le § 9 (T5) et la note de fin de tableau                                                                                                                                   |
-| `npm run test:content`                          | voir la note de fin de tableau                                                                                                                                                  |
-| Banc `hybride-reference`, 5 passages, graine 14 | 5/5 ok ; attendus 10/12 (manqués : `equipesSousVoile`, `carnetComplet`), comme avant #826                                                                                       |
-| `npm run build`                                 | OK, aucun miroir modifié                                                                                                                                                        |
-| e2e `e2e/gl-*.spec.js` (chromium, base neuve)   | 81 passés, 1 échec, 2 ignorés : `gl-tenir-trame-ordre-main.spec.js:146` (T6). `gl-demo-modes.spec.js:57` passe sur une base neuve (T7). `gl-histoire` (T2 du 01/12) est corrigé |
-
-Note : les résultats définitifs de `npm test` et `npm run test:content` sont reportés dans la
-description de la PR qui publie cet audit.
+| Vérification                                    | Résultat                                                                                                                                                                                                   |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run lint`                                  | 0 erreur, 304 avertissements (308 avant #826)                                                                                                                                                              |
+| `npm run test:ui`                               | 7 492 passés, 0 échec (T1 du 01/12 corrigé)                                                                                                                                                                |
+| `npm test` (backend)                            | 7 561 passés, 0 échec, 2 ignorés (dans l'ordre alphabétique ; `gl-tour-phases` seul échoue, T5)                                                                                                            |
+| `npm run test:content`                          | 266 passés, 0 échec, 9 ignorés                                                                                                                                                                             |
+| Banc `hybride-reference`, 5 passages, graine 14 | 5/5 ok ; attendus 10/12 (manqués : `equipesSousVoile`, `carnetComplet`), comme avant #826                                                                                                                  |
+| `npm run build`                                 | OK, aucun miroir modifié                                                                                                                                                                                   |
+| e2e `e2e/gl-*.spec.js` (chromium, base neuve)   | 81 passés, 1 échec, 2 ignorés : `gl-tenir-trame-ordre-main.spec.js:146` (T6). `gl-demo-modes.spec.js:57` passe sur une base neuve et échoue après `npm test` (T7). `gl-histoire` (T2 du 01/12) est corrigé |
 
 ## 2. Synthèse
 
@@ -512,13 +509,23 @@ nulle, `lib/auth/tokenEpoch.js:68`). Le rôle vient de la base.
   - Le comportement de l'application est conforme à la décision A17 ; seul le test est en retard.
   - Correction : accepter la seconde demande une à une (route de décision de la demande, par le prof
     ou par la première tablette), comme le prévoit A17.
-- **T7 — Reste de #826 instruit : `e2e/gl-demo-modes.spec.js:57` passe sur une base neuve**
-  (signalé). Sur `foretmap_test_r7` (schéma neuf, `npm run db:init` du serveur e2e), le test
-  « console MJ : préparer la partie de démonstration » passe (2,6 s). Son échec, observé par les
-  lots J, M et O, vient donc de l'état d'une base sur laquelle `npm test` a déjà tourné (partie,
-  classe ou réglage laissé par un test backend), comme T2 au 01/12. Cause exacte non établie :
-  rejouer la spec sur `foretmap_test` juste après `npm test`, puis chercher le test backend qui
-  laisse l'état (`seedGlScenario('demo-game')`, « Classe de démonstration »).
+- **T7 — Reste de #826 instruit : `e2e/gl-demo-modes.spec.js:57` échoue sur une base où `npm test`
+  a tourné, à cause d'une classe « de démonstration » laissée par un test backend** (rejoué).
+  - Sur `foretmap_test_r7` (schéma neuf), le test « console MJ : préparer la partie de
+    démonstration » passe (2,6 s). Sur `foretmap_test`, juste après `npm test`, il échoue : la
+    bannière montre la partie de démonstration rattachée à « 6e Demo 1796140117600 », pas à
+    « Classe de démonstration » (`expect(banner).toContainText('Classe de démonstration')`).
+  - Cause : `tests/gl-players-import-class-resolution.test.js:26-33` insère des classes avec
+    `is_demo = 1` (« 6e Demo … », `:56`, et « 6e Retenue … », `:76`, ajoutés par le lot 16 de #804
+    le 01/12) et ne les supprime jamais. `findGlDemoClass` (`lib/gl/demoGame.js:56-60`) prend la
+    plus ancienne classe `is_demo = 1` (`ORDER BY id ASC`) : la démo est donc reconstruite dans la
+    classe du test. `tests/gl-demo-game.test.js:59-60` nettoie avant lui, mais passe plus tôt dans
+    l'ordre alphabétique.
+  - Sans effet en prod (une seule classe de démonstration), mais la CI dépend de l'ordre des
+    fichiers et de l'état de la base.
+  - Correction : supprimer ces classes dans un `after()` du test backend (et ne poser `is_demo`
+    que là où le test en a besoin) ; au besoin, faire nettoyer les classes `is_demo` par le
+    `seedGlScenario('demo-game')` de l'e2e.
 
 ## 10. Relu sans constat, non relu
 
@@ -631,7 +638,7 @@ pour un lot de moteur ou de sorts, `gl-relecteur-garde-fous` pour tout texte él
 | F   | Hook d'enregistrement automatique et éditeurs | high   | E31, E32, E35                           | `src/shared/hooks/useDebouncedAutoSave.js`, `src/shared/hooks/useAdminCrud.js`, `src/components/foretmap-views.jsx`, `src/gl/components/GLTutorialsView.jsx`, `src/gl/components/GLChapterMapStudio.jsx`                                                                                           | —                        |
 | G   | Écrans d'administration isolés                | medium | E34, E36, E37, J28, J30                 | `src/gl/components/GLChasseZonesEditorPanel.jsx`, `src/gl/utils/glQcmEditorForm.js`, `src/gl/components/admin/GLQcmQuestionEditorPanel.jsx`, `GLSpellTenirEditor.jsx`, `src/gl/components/mj/GLGameMasterConsole.jsx`, `src/gl/utils/glGameEditForm.js`, `GLGameMasterConsoleActiveGameBanner.jsx` | —                        |
 | H   | Front de jeu et temps réel                    | high   | J26, J29, A26                           | `lib/glQuestionCaseFermee.js`, `routes/gl/games/tenir.js`, `src/gl/hooks/useGLMarkerArrival.js`, `src/gl/hooks/useGlQuestionDeCase.js`, `src/gl/hooks/useGlGameJournal.js`, `src/gl/realtime/glSocketClient.js`, `lib/realtime.js`, `src/gl/hooks/useGlGameRuntime.js`                             | —                        |
-| I   | Tests instables                               | medium | T5, T6, T7                              | `tests/gl-tour-phases.test.js`, `tests/gl-settings-cache.test.js`, `tests/gl-voile.test.js`, `data/gl/tenir/exemple/reglages-defaut.json`, `e2e/gl-tenir-trame-ordre-main.spec.js`, `e2e/gl-demo-modes.spec.js` et le test backend fautif de T7                                                    | —                        |
+| I   | Tests instables                               | medium | T5, T6, T7                              | `tests/gl-tour-phases.test.js`, `tests/gl-settings-cache.test.js`, `tests/gl-voile.test.js`, `data/gl/tenir/exemple/reglages-defaut.json`, `e2e/gl-tenir-trame-ordre-main.spec.js`, `tests/gl-players-import-class-resolution.test.js`, `e2e/fixtures/gl.fixture.js` (au besoin)                   | —                        |
 
 Précisions par lot :
 
@@ -662,8 +669,8 @@ Précisions par lot :
 - **H** : A26 touche les hooks d'abonnement (`useGlGameRuntime.js`, `useGlGameJournal.js`, et au
   besoin `useGLSpellCast.js`, `GLProjectionView.jsx`, `GLTeamSessionView.jsx`) ; J26 et J29 dans le
   même lot pour éviter le recouvrement sur `useGlGameJournal.js`. e2e G&L à repasser.
-- **I** : aucun code applicatif ; T7 commence par rejouer la spec sur `foretmap_test` après
-  `npm test` pour trouver le test backend fautif.
+- **I** : aucun code applicatif ; T7 se corrige dans
+  `tests/gl-players-import-class-resolution.test.js`.
 
 Migrations réservées : **405** au lot A (si `token_version`), **406** au lot E. Vérifier avant de
 pousser qu'aucune PR ouverte n'a pris ces numéros (`main` s'arrête à 404 le 02/12).
