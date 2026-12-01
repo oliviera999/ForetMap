@@ -9,6 +9,21 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Documentation — G&L : revue avant correction de l'audit des bugs du 30/11 (01/12/2026)
+
+- `docs/AUDIT_BUGS_GL_2026-11-30.md`, nouveau § 13 : les 87 constats encore ouverts (47 du 30/11,
+  40 du 19/11) relus dans le code de la v1.270.2 et rejoués par des tests jetables, non commités,
+  sur des bases locales. 76 sont confirmés, dont 72 rejoués. Neuf dépendent d'une décision de jeu
+  (M6, M12, M13, M14, S3, S4, J17, P4, P5), avec options et recommandation. Deux sont des faux
+  positifs (M15, E21). Un défaut nouveau : sans partie chargée, le glossaire élève se recharge en
+  boucle.
+- Seize lots de correction définitifs, sans fichier de code commun. Chacun porte un effort et une
+  consigne autonome (constats et lignes, correction, tests rouges d'abord, fichiers autorisés,
+  vérifications, documentation). Les migrations `400` et `401` sont réservées aux lots 7 et 13.
+  Deux tâches de données de production sont décrites à part : le comptage E13, avec une signature
+  corrigée, et la reprise C8.
+- § 12 : les décisions A11, A17, C17 et M10 sont cochées.
+
 ### Sécurité — dépendances : `cross-spawn` 7.1.2 et `engine.io` 6.6.13
 
 - `npm audit fix` (sans `--force`) : deux avis publiés récemment (cross-spawn critique,
