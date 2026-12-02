@@ -717,6 +717,8 @@ projection et de tablette (12 h) face à la validité du staff émetteur ; les f
 
 ## 11. Lots de correction proposés
 
+> **Mise à jour du 02/12** : lots remplacés par les lots définitifs du § 13.5 (revue avant correction).
+
 Huit lots. **Aucun fichier de code ni de test n'est touché par deux lots** ; seuls `CHANGELOG.md`,
 `docs/API.md`, `docs/reference/gl/*.md` et `docs/GL_TENIR_A_DEUX_REGLES.md` sont partagés, chacun
 dans sa section. Chaque lot écrit ses tests d'abord rouges sur `main`, à partir du scénario donné
@@ -764,7 +766,9 @@ Précisions par lot :
 
 ## 12. À trancher
 
-- [ ] **M26 — Nid encore en place au Seuil.** Décision « le nid reste en place » : si aucune équipe
+> **Mise à jour du 02/12** : tout est tranché (décisions du prof du 1er décembre 2026, § 13.3).
+
+- [x] **M26 — Nid encore en place au Seuil.** **Tranché le 1er décembre 2026 : A** (gemme rendue à l'élève chapardé au Seuil, nid vidé, `nid_rendu` privé motif `seuil`, plume revue ; pas de réglage nouveau ; lot A, § 13). Décision « le nid reste en place » : si aucune équipe
       ne peut le recevoir avant la fin du chapitre, la gemme disparaît sans trace au Seuil et la
       plume reste sur la bourse de l'élève chapardé jusqu'à la fin de la partie, avec un texte faux.
   - A. Au Seuil, rendre la gemme à l'élève chapardé (plafond respecté, surplus éteint), vider le
@@ -778,7 +782,7 @@ Précisions par lot :
   - **Recommandation : A**, et revoir le texte de la plume (« elle reviendra à la prochaine page
     trouvée » : la gemme revient à l'équipe découvreuse, pas forcément à l'élève). Pas de réglage
     nouveau.
-- [ ] **M25 — Une case qui avance une équipe jusqu'au camp vaut-elle arrivée ?**
+- [x] **M25 — Une case qui avance une équipe jusqu'au camp vaut-elle arrivée ?** **Tranché le 1er décembre 2026 : A, oui** (comme S27 ; lot A, § 13).
   - A. Oui, l'arrivée seule, comme S27 (Avant-garde, « un seul dé » effacé, `arrivee_camp`, la case
     ne se joue pas).
   - B. Non : seuls le jet, le vent et les sorts font arriver.
@@ -786,7 +790,7 @@ Précisions par lot :
     avant toute retouche des repères près du camp. Avec B, une équipe posée au camp par une case
     perd l'Avant-garde au profit de la suivante.
   - **Recommandation : A**, par cohérence avec M6 et S27.
-- [ ] **S29 et S30 — Reprise d'un échange depuis une autre annonce.** Les termes de l'annonce
+- [x] **S29 et S30 — Reprise d'un échange depuis une autre annonce.** **Tranché le 1er décembre 2026 : A** (parts non couvertes remises à zéro, 409 sans rien rattacher si un pré-remplissage échoue ; lot B, § 13). Les termes de l'annonce
       précédente survivent dans les parts non remplies ou mal remplies, alors que la conclusion ferme
       la nouvelle annonce.
   - A. À la reprise, remettre à zéro les parts non couvertes et refuser (409) si un pré-remplissage
@@ -797,7 +801,7 @@ Précisions par lot :
   - Conséquences : avec C, une annonce satisfaite peut rester ouverte et une autre être fermée à tort ;
     B est le plus simple à expliquer à des 6e, mais ajoute un geste ; A garde la reprise fluide.
   - **Recommandation : A.**
-- [ ] **C29 — Modifier le chemin d'un chapitre utilisé par une partie non terminée.**
+- [x] **C29 — Modifier le chemin d'un chapitre utilisé par une partie non terminée.** **Tranché le 1er décembre 2026 : B** (recalcul de `rang_case` dans la transaction, et avertissement de C26 élargi à toute modification de structure quand une partie `live` ou `paused` utilise le chapitre ; lot C, § 13).
   - A. Recalculer `rang_case` des zones du chapitre dans la même transaction, à chaque création,
     suppression, changement d'ordre ou de position d'un repère, et à chaque resynchronisation.
   - B. A, plus élargir l'avertissement de C26 à toute modification de structure (suppression ou ajout
@@ -807,7 +811,7 @@ Précisions par lot :
   - Conséquences : sans A, le voile et la page témoin visent des zones décalées après une retouche
     du chemin ; sans B, supprimer la dernière case fait entrer des équipes au camp sans arrivée.
   - **Recommandation : A tout de suite** (sans décision de jeu) ; B à décider.
-- [ ] **J26 — Présentation laissée par un écran disparu.** Depuis #840, le « Fermer » du plateau du
+- [x] **J26 — Présentation laissée par un écran disparu.** **Tranché le 1er décembre 2026 : A** (règle stricte gardée, ligne dans `guide-du-mj.md`, aucun code ; lot F, § 13). Depuis #840, le « Fermer » du plateau du
       prof ne referme que sa propre présentation. Si une tablette ou un élève a présenté la question
       puis a quitté l'écran (rechargement, retrait, élève absent), la projection garde la question
       au tableau et le plateau flouté jusqu'à ce que quelqu'un présente puis ferme, que le prof passe
@@ -820,17 +824,785 @@ Précisions par lot :
   - Conséquences : A coûte au pire quelques minutes de flou ; le garde-fou 12 tient (sorties
     existantes, borne de 15 min).
   - **Recommandation : A**, avec la ligne de guide.
-- [ ] **Liste des joueurs non bornée (T8).** `GET /api/gl/admin/players` renvoie tous les joueurs,
+- [x] **Liste des joueurs non bornée (T8).** **Tranché le 1er décembre 2026 : A** (e2e seul, pas de pagination ; lot H, § 13). `GET /api/gl/admin/players` renvoie tous les joueurs,
       dessinés deux fois (tableau et carte), et « Voir comme » redessine toute la liste.
   - A. Ne corriger que l'e2e (filtrer sur la classe du scénario, ou purger les joueurs de test).
   - B. Paginer la route et ne désactiver que la ligne visée pendant « Voir comme ».
   - Conséquences de B : écran plus rapide dans un établissement à plusieurs centaines de joueurs ;
     export et filtres à revoir.
   - **Recommandation : A** dans le lot H ; B selon le nombre réel de joueurs en prod.
-- [ ] **T12 — Parade CI** (hors G&L, mais elle bloque toute PR). Options : (1) installation de
+- [x] **T12 — Parade CI** — **Tranché le 1er décembre 2026 : rien** (aucune modification de `.github/` ; aucun lot n'y touche). (hors G&L, mais elle bloque toute PR). Options : (1) installation de
       Playwright en parallèle des tests backend ; (2) délai du job relevé à 40 min ; (3) cache des
       navigateurs ou job de smokes séparé.
   - Conséquences : (1) ne coûte aucune minute et retire jusqu'à 9 min du chemin critique ; (2) seul,
     il ne fait que repousser l'échec et peut facturer jusqu'à 10 min de plus sur un run bloqué ; (3)
     coûte environ 2 min par run pour un job séparé.
   - **Recommandation : (1) + (2)**, dans une PR dédiée qui touche `.github/`.
+
+## 13. Revue avant correction (2 décembre 2026)
+
+Revue faite sur `main` en v1.271.7 (`a39778d`). Le code applicatif, les tests et les migrations y
+sont identiques à `8cd33da` : seuls les docs d'audit, `CHANGELOG.md` et `package*.json` ont changé.
+Les numéros de ligne des §§ 1 à 12 restent justes, sauf les écarts listés au § 13.2. Les §§ 1 à 12 ne
+sont pas réécrits : ce paragraphe dit ce qui en reste vrai, ce qui est à corriger et comment, après
+les décisions du prof du 1er décembre 2026 (§ 13.3).
+
+### 13.1 Méthode
+
+Six relectures, une par domaine, chacune sur sa base locale neuve (`foretmap_test_r1` à `_r6`,
+créées par `npm run db:init`) : moteur ; Marché et sorts ; chemin des chapitres et studio ;
+composition, catalogues et médiathèque ; front de jeu et d'administration ; accès, tests et e2e.
+Chacune a relu le chemin complet de ses constats, puis les a rejoués quand c'était possible :
+
+- **backend** : test `node:test` + supertest jetable, lancé seul et en séquence
+  (`--test-concurrency=1 --test-force-exit`) ; M25 et M26 par appel direct de `applyArrivalTx` et
+  `cloreTenirPartieTx` ; A27 sur un vrai serveur Socket.IO avec 80 sockets ; C32 par une
+  transaction qui lève `ER_LOCK_WAIT_TIMEOUT` sur le `FOR UPDATE` de `gl_spells` et par un JSON
+  illisible, sur une copie temporaire des catalogues ;
+- **front** : test Vitest jetable (S31, S32, J31, J32 avec le vrai `glSocketClient` et un faux
+  socket, E38, E39, E41 sans et avec l'option `keepQueuedOnReset`) ;
+- **e2e** : T8 chronométré sur la base r6 avec 12 puis 3 012 joueurs ; T10, accusé d'abonnement lu
+  dans les réponses `/socket.io/` (long-polling) ;
+- **production** : lecture seule, le 2 décembre, par `foretmap_get_qcm` et `foretmap_get_species`
+  (C35 à C37). Aucune écriture, aucun outil d'écriture du connecteur.
+
+Les tests jetables ont été supprimés, les réglages touchés sur les bases de relecture restaurés ;
+rien n'a été commité hors de ce document, du § 12 et de `CHANGELOG.md`. Aucune PR ouverte ne touche
+les fichiers des lots (seules trois PR Dependabot, #784 à #786, sont ouvertes le 02/12).
+
+Légende : **R** = rejoué par un test jetable rouge sur `main` ; **L** = lu de bout en bout ;
+**P** = vérifié en prod (lecture seule) ; le lot renvoie au § 13.5.
+
+### 13.2 Statut de chaque constat
+
+**Bilan : 28 constats revus**, plus deux points du § 12 sans numéro (J26, et la remarque
+« Bourrasque à recul » du § 4).
+
+| Statut                                    | Nombre | Constats                                                                                                             |
+| ----------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------- |
+| **confirmé, à corriger** (ce circuit)     | 24     | M25, M26, S29, S30, S31, S32, S33, J31, J32, C29, C30, C31, C32, C33, C34, E38, E39, E40, E41, A27, T8, T9, T10, T11 |
+| **confirmé, corrigé par le prof en prod** | 3      | C35, C36, C37 : toujours présents en prod le 02/12 ; lot G en attente (§ 13.6)                                       |
+| **confirmé, inchangé** (décision)         | 1      | T12 : aucune modification de `.github/` (décision du prof)                                                           |
+| faux positif                              | 0      | (hors numéros : la « Bourrasque à recul » du § 4 est un faux positif, voir plus bas)                                 |
+| déjà corrigé                              | 0      | —                                                                                                                    |
+
+Des 24 constats à corriger, 21 sont rejoués rouges (T8 par mesure) et 3 sont lus (S33, E40, T10).
+J26 (point du § 12) : confirmé, décision « aucun code », une ligne de guide (lot F).
+
+**Écarts de lignes et de chemins des §§ 1 à 12** (à jour ici, et dans les consignes) :
+`lib/glSpellCast.js:2511` → `:2525` (exclusion des sorts fermés ou impayables) ;
+`GLSpellCastWizard.jsx` est sous `src/gl/components/`, pas `spell-cast/` ;
+`docs/reference/gl/economie-marche-sorts.md:175` → `:121-122`, et `:41-45` → `:40-45` ;
+le rang d'une zone est calculé par `nearestMarkerRank` (`lib/glTenirImport.js:244-263`, exportée
+`:2442`), qui prend l'index, dans `sortMarkersByPath`, du repère le plus proche du **centre** de la
+zone ; `routes/gl/chapters.js` : POST `:545-655`, PUT `:657-733`, DELETE `:920-996` ;
+`GLTeamSessionView.jsx` est sous `src/gl/components/tenir/` ; `tests/gl-voile.test.js:57-58`.
+
+**Défauts nouveaux trouvés par la revue**, rattachés au lot voisin :
+
+- **E40 bis** : `src/gl/components/admin/GLStaffAccountsPanel.jsx:56-59` demande « Détacher … ? »
+  avec `danger: true` sans `confirmLabel` : le bouton rouge dit « Supprimer » (le cas le plus
+  trompeur). Lot E.
+- **Guide du MJ** : `docs/reference/gl/guide-du-mj.md:129` cite un bouton « Autre question » ; il
+  s'appelle « Re-mélanger » (`src/gl/components/GLQcmPopover.jsx:218`). Lot F, avec la ligne de J26.
+- **S32, voisin** : Abri et Farce (`cible: 'autre_equipe'`, `lib/glSpellEffectsApply.js:364`,
+  `:557`) ont le même trou que la Bourrasque : un pot ouvert sans `targetTeamId` se finance, puis
+  échoue au lancement en 400 au texte technique. Rien n'est débité. Lot B (choix par défaut, § 13.4).
+- **M26, journal** : l'évènement `nid_rendu` porte `team_id` en colonne, non expurgé
+  (`lib/glGameEvents.js:171-186`) ; le journal dirait « Le nid rend son butin à l'équipe « X » »
+  (`lib/glJournalPresentTenir.js:409-410`) et désignerait l'équipe chapardée. Lot A : `teamId` nul
+  au Seuil.
+- **M26, clôture bloquée** : un élève chapardé supprimé ferait lever `PLAYER_NOT_FOUND` dans la
+  transaction de clôture (`routes/gl/games/status.js:105-116`), et la partie resterait en cours
+  (garde-fou 12). Lot A : lire le joueur d'abord.
+- **C32, aides de test et banc** : `tests/helpers/glTenirFixtures.js:251-254`
+  (`ensureSortsCatalogue`) et `tools/gl-sim/db.js:317` ne regardent que le statut `refuse` ; un
+  statut `erreur` y passerait en silence. Lot D.
+- **T8, piège** : `page.getByLabel('Filtrer par classe')` coûte 56 s avec 3 000 lignes (calcul des
+  noms accessibles sur tout le DOM). Lot H : locator CSS.
+- **E41, piège** : avec l'option `keepQueuedOnReset`, l'erreur de la fiche quittée est masquée
+  aussitôt par l'envoi de la suivante : l'échec n'est jamais vu (choix par défaut, § 13.4).
+
+**Signalés, hors décision (§ 13.4)** : la pose d'une équipe sur le camp par le prof
+(`routes/gl/games/markers.js:101-140`, `maybeApplyMarkerEffectAutoMove`, appelé par
+`present-arrival` `:712` et `apply-effects` `:920` ; déplacements manuels `routes/gl/games.js:738`,
+`:1153`) ne vaut pas arrivée ; une insertion ou une suppression **au milieu** du chemin pendant une
+partie en jeu décale les équipes par rapport au voile sans confirmation (C29).
+
+**Faux positif** : « une Bourrasque dont un administrateur aurait mis le `delta` négatif » (§ 4,
+signalés) : l'éditeur refuse un `move_delta_cible` négatif
+(`tests/gl-spell-tenir-edit.test.js:133-137`). Le cas « J'accepte coché entre les deux `fill` »
+(§ 4) est **confirmé** à la lecture (deux transactions séparées dans `updateOffer`) et rejoint S29.
+
+#### Constats de cet audit (03/12)
+
+| N°  | Statut                        | Preuve | Où (`a39778d`)                                                                                                                              | Précision de la revue                                                                                                                                                                                                             | Lot |
+| --- | ----------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| M25 | confirmé                      | R      | `lib/glTour.js:1314-1329`, `:1355-1369`, `:1382-1411` ; `lib/glMarkerEffectAutoMove.js:55-151`                                              | `{"position":"camp","autoMove":{"markerId":15},"summaryCamp":false,"unDe":1,"premiere":null,"arrivees":0}`. `skipDestinationEffects` déjà écrit (`:127`) : la case du camp ne se joue pas. Aucun test existant à risque.          | A   |
+| M26 | confirmé                      | R      | `lib/glChapardeur.js:146`, `:167` ; `lib/glSeuil.js:29-165` ; `lib/glTenirView.js:209-213` ; `GLVitalityDisplay.jsx:71`                     | Après le Seuil : nid non vide, `plume: true`, bourse à 7, aucun `nid_rendu`. La plume ne dépend que de `nid_json` : `glTenirView.js` n'a pas à changer. Plus le journal et le joueur supprimé (ci-dessus).                        | A   |
+| S29 | confirmé                      | R      | `lib/glMarketPlace.js:294-353` (`fill` `:320-334`, `:331`) ; `lib/glMarket.js:618-651`                                                      | `annonce_id` = A2, A = 1, A1 ouverte sans échange ; après conclusion A1 ouverte, A2 conclue. Plus la course « J'accepte » entre les deux `fill` (lu).                                                                             | B   |
+| S30 | confirmé                      | R      | `lib/glMarketPlace.js:320-336`                                                                                                              | `offre` après `propose` : A = 3, B = 2 (attendu B = 0) ; `cherche` après `propose` : A = 3, B = 1 (attendu A = 0).                                                                                                                | B   |
+| S31 | confirmé                      | R      | `GLSpellCastEffectParams.jsx:117-139`, `:271-273`, `:277-287`                                                                               | Menu `"4"` puis `""`, bouton actif, envoi `{"targetTeamId":4}`.                                                                                                                                                                   | B   |
+| S32 | confirmé                      | R      | `lib/glSpellCast.js:2471-2485`, `:2525`, `:1381-1389`, `:2614-2622` ; `src/gl/components/GLSpellCastWizard.jsx:104-121`, `:336-347`         | Bourrasque impayable non servie ; front : toutes les équipes proposées, celle au camp comprise ; pot du prof sans cible 201, lancement 400 `SPELL_PARAM_CIBLE` (texte technique), rien débité. Plus Abri et Farce.                | B   |
+| S33 | confirmé                      | L      | `docs/API.md:727-736`, `:749-752`, `:929-930` ; `docs/GL_TENIR_A_DEUX_REGLES.md:210` ; `economie-marche-sorts.md:121-122`                   | Exact.                                                                                                                                                                                                                            | B   |
+| J31 | confirmé                      | R      | `src/gl/realtime/glSocketClient.js:152-192`, `:288-323`                                                                                     | Second abonné, partie et classe : `onRefused` appelé 0 fois, encore 0 après 5 s. L'objet de refus (`:32`) ne garde pas le détail.                                                                                                 | F   |
+| J32 | confirmé                      | R      | `glSocketClient.js:194-207`, `:251-254` ; `src/gl/components/tenir/GLTeamSessionView.jsx:76-78`, `:89-112`                                  | Premier accusé : `onRetour` 0 ; écran réel : une seule lecture, aucune après l'accusé. Figé par `tests-ui/gl/glSocketClient.test.jsx:260-270`. Les six consommateurs relisent déjà dans `onRetour`.                               | F   |
+| C29 | confirmé                      | R      | `lib/glTenirImport.js:244-263` ; `routes/gl/chapters.js:545-655`, `:657-733`, `:920-996` ; `lib/glChaptersImport.js:935-1076`               | Rangs décalés après DELETE, PUT d'ordre et PUT de position ; dernière case libre supprimée en `live` : 200, équipe « au camp » sans `arrivee_camp` ; case ajoutée après le camp : les équipes arrivées repartent.                 | C   |
+| C30 | confirmé                      | R      | `lib/glTeamComposition.js:503-512`, `:645`, `:668` ; `lib/gl/teamComposition.js:757-804`                                                    | Épingles tenues 3/12, affichées 12/12. Le badge du dialogue vient de ses épingles locales, pas de `member.pinned`.                                                                                                                | I   |
+| C31 | confirmé                      | R      | `lib/gl/teamComposition.js:728-755`, `:765-772`, `:798-801`                                                                                 | Verrou tenu 23/40, violations signalées 0/40 (hors « Tenir » : 40/40) ; 12 licornes et 6 gnomes → 3/3/6/6 sans avertissement.                                                                                                     | I   |
+| C32 | confirmé                      | R      | `lib/glTenirSync.js:127-173` (boucle `:144-164`) ; `lib/glTenirImport.js:2061-2063`                                                         | 1205 : une tentative, aucune empreinte, rapport inchangé, `chasse-zones` non lu ; un JSON illisible fait aussi tomber toute la synchronisation.                                                                                   | D   |
+| C33 | confirmé                      | R      | `lib/glTenirSync.js:100-114`, `:282-293` ; `lib/glTenirImport.js:652-667` ; `GLTenirCataloguesCard.jsx:12-28`, `:45-73`                     | `{"n":30,"tot":35}` sans `code` ; message reformulé → code `null`. `codeRepriseContour` lit déjà `rep.code` en premier (`:662`) : la route n'a pas à changer.                                                                     | D   |
+| C34 | confirmé                      | R      | `lib/mediaLibraryUsage.js:193-288` ; `routes/gl/games/tenir-honneurs.js:412-419`                                                            | `gl_game_chimeres` jamais lue. Risque réel faible : le formulaire n'envoie pas d'image (`GLBestiairePanel.jsx:37-38`), seule l'API le fait.                                                                                       | D   |
+| C35 | confirmé ; en attente du prof | P      | `gl_qcm_questions` QCM0195                                                                                                                  | Inchangé le 02/12 : `photo_filename` `קיבוץ_בית_אורן_(73).JPG`, sujet « Jacinthes des bois en fleurs ».                                                                                                                           | G   |
+| C36 | confirmé ; en attente du prof | P      | `gl_qcm_questions` QCM0037 ; `gl_resource_question_links`                                                                                   | Inchangé : choix C « L'eau ne restera pas longtemps. », quatre autres en « Pour… » ; aucun lien `species` SP0019.                                                                                                                 | G   |
+| C37 | confirmé ; en attente du prof | P      | QCM0364 ; `gl_species_interactions` id 12 ; `gl_species` SP0093                                                                             | Inchangé : légende « Lynx boréal… lièvre variable », liens SP0140 et SP0145 ; interaction 12 SP0141 → SP0145 ; SP0093 « Bulbe, … ».                                                                                               | G   |
+| E38 | confirmé                      | R      | `src/gl/components/admin/GLQcmQuestionEditorPanel.jsx:55-65`, `:207` ; `src/shared/hooks/useAdminCrud.js:235`                               | Adresse vide après le POST, aucun PUT à la sortie du champ ; l'avis « Crédit et licence à renseigner » disparaît aussi (`:60-65`). « Ignorer `null → code` » tout court serait faux (ouvrir une question existante fait de même). | E   |
+| E39 | confirmé                      | R      | `src/gl/components/GLChapterMapStudio.jsx:341-382` (`:357-360`)                                                                             | Pire que décrit : la retouche de « Départ » n'est jamais envoyée. Même résultat par « Annuler ajout » puis « Ajouter un repère ». Passe au lot C (même fichier que C29).                                                          | C   |
+| E40 | confirmé                      | L      | `AppDialogsProvider.jsx:58` ; `GLChasseZonesEditorPanel.jsx:119-126` ; `GLSpellsEditorPanel.jsx:139-146` ; `GLSpellTenirEditor.jsx:147-153` | Plus E40 bis (`GLStaffAccountsPanel.jsx:56-59`).                                                                                                                                                                                  | E   |
+| E41 | confirmé                      | R      | `src/shared/hooks/useDebouncedAutoSave.js:279-290`, `:158`                                                                                  | Sans l'option : frappe de B jetée, erreur de A sous B, B perdue en passant à C. Avec l'option : erreur de A masquée.                                                                                                              | E   |
+| A27 | confirmé                      | R      | `lib/realtime.js:731`, `:854-856` ; `routes/gl/admin.js:1714-1718` ; `docs/API.md:1578`                                                     | 3/3 : sans passe, coupée à +34 à +45 ms ; avec passe en cours, route finie à +16 ms sans rien faire, socket encore connectée. Option retenue : revérifier les seules sockets du compte, hors verrou.                              | D   |
+| T8  | confirmé                      | R      | `e2e/gl-users-admin.spec.js:93`, `:141`, `:149`, `:194` ; `routes/gl/admin.js:541-544`                                                      | 12 joueurs : 3,2 et 1,7 s ; 3 012 : 15,9 et 15,6 s. Le filtre « Filtrer par classe » existe (`GLPlayersPanel.jsx:304-316`) : avec lui, 6,3 s sur 3 012 joueurs.                                                                   | H   |
+| T9  | confirmé                      | R      | `tests/clear-site-data.test.js:59-67`, `:83` ; `e2e/fixtures/auth.fixture.js:193-207`                                                       | Après le fichier, `privacy.logout_clear_site_data_scope` = `"cache_storage"` (absent avant). Bouton de confirmation : « Se déconnecter ».                                                                                         | H   |
+| T10 | confirmé                      | L      | `e2e/gl-tenir-trame-ordre-main.spec.js:146`, `:233`, `:238`                                                                                 | Aucun indicateur DOM d'abonnement ; client en long-polling seul (`waitForEvent('websocket')` inutile). Accusé lisible dans les réponses `/socket.io/` (rejoué : reçu à +780 ms).                                                  | H   |
+| T11 | confirmé                      | R      | `tests/gl-voile.test.js:57-58`, `:72`                                                                                                       | Après le fichier : rangs 2 et 10 (naturels : 3 et 7). La fuite dure jusqu'au prochain fichier qui réimporte les zones.                                                                                                            | H   |
+| T12 | confirmé, **inchangé**        | —      | `.github/workflows/ci.yml`                                                                                                                  | Décision : rien. Non remesuré.                                                                                                                                                                                                    | —   |
+
+### 13.3 Décisions prises par le prof (1er décembre 2026)
+
+Elles sont appliquées telles quelles dans les consignes du § 13.5 et cochées au § 12. Les décisions
+des audits précédents (§ 12 et § 13.3-13.4 du 02/12) restent définitives.
+
+- **M26, nid au Seuil** : option A. Au Seuil, la gemme est rendue à l'élève chapardé (plafond
+  respecté, surplus éteint), le nid est vidé, un évènement `nid_rendu` privé porte le motif
+  `seuil` ; la plume disparaît. Le texte de la plume est revu (« elle reviendra à la prochaine page
+  trouvée » est faux : la gemme revient à l'équipe découvreuse, ou à l'élève au Seuil) et relu par
+  `gl-relecteur-garde-fous`. Pas de réglage nouveau.
+- **M25** : oui. Une case qui avance une équipe jusqu'au camp vaut arrivée seule, comme S27 :
+  Avant-garde, « un seul dé » effacé, `arrivee_camp` ; la case du camp ne se joue pas.
+- **S29 et S30, reprise d'un échange** : option A. À la reprise, les parts que la nouvelle annonce
+  ne couvre pas sont remises à zéro ; si un pré-remplissage échoue : 409, rien n'est rattaché.
+- **C29, chemin d'un chapitre en jeu** : option B. `rang_case` des zones du chapitre est recalculé
+  dans la même transaction, à chaque création, suppression, changement d'ordre ou de position d'un
+  repère, et à chaque resynchronisation ; **et** l'avertissement de C26 (avertir et demander
+  confirmation dans le studio) est élargi à toute modification de structure (ajout ou suppression
+  de la dernière case, changement d'ordre) quand une partie `live` ou `paused` utilise le chapitre.
+- **J26** : option A. La règle stricte est gardée ; `docs/reference/gl/guide-du-mj.md` dit comment
+  lever le flou d'une question laissée par une tablette. Aucun changement de code.
+- **T8** : option A. Seul l'e2e est corrigé. Pas de pagination de la route.
+- **T12 (CI)** : rien. Aucune modification de `.github/` ; aucun lot n'y touche.
+- **Lot G (C35, C36, C37)** : le prof corrige **lui-même** en prod. Aucun lot de contenu dans ce
+  circuit, pas de migration 406 ; le report dans le dépôt viendra plus tard, après ses corrections
+  (§ 13.6). Aucun numéro de migration n'est réservé pour cela.
+
+### 13.4 Points restés ouverts
+
+Aucun ne bloque le lancement des lots : chacun porte un **choix par défaut**, appliqué dans la
+consigne, que le prof peut renverser avant la session du lot.
+
+**À trancher par le prof**
+
+1. **Pose d'une équipe sur le camp par le prof** (voisin de M25, hors décision). En « Tenir », le
+   prof qui pose une équipe sur une case « avance de N » qui la mène au camp (`present-arrival`,
+   `apply-effects`), ou qui la déplace à la main sur le camp (`routes/gl/games.js:738`, `:1153`),
+   ne fait pas d'arrivée : pas d'Avant-garde, « un seul dé » gardé. **Défaut : rien dans ce
+   circuit** (le prof garde la main ; c'est une correction manuelle) ; à décider pour un circuit
+   suivant.
+2. **C29, insertion ou suppression au milieu du chemin** pendant une partie en jeu : elle ne change
+   ni le camp ni l'ordre relatif des cases restantes, mais décale les équipes par rapport au voile
+   (`voile_position` est un rang absolu). **Défaut : lettre de la décision** (recalcul de
+   `rang_case` seul, sans confirmation ; la suppression d'une case occupée garde la confirmation de
+   C26).
+3. **E41, échec d'une fiche quittée.** Après la correction, l'échec de l'envoi d'une fiche quittée
+   ne s'affiche plus sous la fiche suivante. **Défaut** : un message d'état distinct, sur le bandeau
+   d'état existant (`emitAppStatus`, identifiant propre à la fiche quittée) : « La fiche précédente
+   n'a pas été enregistrée. Rouvrez-la pour vérifier. » — jamais l'état d'erreur de la fiche
+   ouverte.
+
+**Choix techniques par défaut (sans décision de jeu)**
+
+4. **M26, journal** : `nid_rendu` du Seuil écrit avec `teamId` nul et `publicKeys: ['motif']` ; le
+   journal du prof lit « Fin du chapitre : le nid rend son butin. » (corps propre au motif `seuil`).
+   Élève chapardé supprimé ou `playerId` nul : nid vidé, aucune écriture de bourse, clôture qui
+   réussit.
+5. **S29, même annonce deux fois** : la règle de reprise ne joue que si l'échange en cours porte une
+   **autre** annonce (ou aucune) ; répondre deux fois à la même annonce garde le comportement actuel.
+6. **S32, Abri et Farce** : `targetTeamId` exigé à l'ouverture du pot pour tout sort qui vise une
+   autre équipe (`move_delta_cible` et `cible: 'autre_equipe'`), et au lancement avant tout débit
+   pour les pots anciens. Le prof peut restreindre à la Bourrasque.
+7. **S32, service des cibles** : un champ à la racine de `GET …/tenir/sorts`,
+   `ciblesParSort: { <code>: [teamId…] }`, pour chaque sort `move_delta_cible` du chapitre, ouvert
+   ou non, payable ou non ; `cibles` reste sur l'élément servi. Un sort non lançable n'est pas
+   remis dans `moments`. En cas d'échec réseau, le repli « toutes les équipes » est gardé (le
+   serveur refuse avant tout débit).
+8. **C30, épingle contraire au peuple** : avertissement (code `PINS_PEOPLE_CONFLICT`), pas de 400 :
+   un déplacement manuel crée une épingle, un 400 bloquerait chaque « Régénérer ». L'épingle écartée
+   est rendue `pinned: false` et le dialogue la retire de ses épingles.
+9. **C29, chapitre sans repère** : les rangs restent inchangés (comme l'import, par `COALESCE`).
+10. **J32, reconnexion** : l'indicateur « premier accusé » n'est pas réarmé à chaque reconnexion
+    (hors J32 ; `GLTenirEcranEquipe` s'en protège déjà par `useGlTempsReelCoupe`).
+
+### 13.5 Lots définitifs
+
+Huit lots, qui partent tous en parallèle, une session par lot. Les lettres du § 11 sont gardées ; la
+composition (C30, C31) sort du lot C dans un lot **I**, et E39 passe du lot E au lot C (même fichier
+que C29). Le lot G est en attente des corrections du prof en prod (§ 13.6).
+
+| Lot | Titre                                          | Effort | Constats                                        | Migration |
+| --- | ---------------------------------------------- | ------ | ----------------------------------------------- | --------- |
+| A   | Moteur : case qui mène au camp, nid au Seuil   | high   | M25, M26                                        | —         |
+| B   | Marché et sorts                                | high   | S29, S30, S31, S32 (+ Abri et Farce), S33       | —         |
+| C   | Chemin d'un chapitre en jeu et studio de carte | high   | C29 (option B), E39                             | —         |
+| D   | Catalogues, médiathèque, détachement           | medium | C32, C33, C34, A27                              | —         |
+| E   | Hook partagé et éditeurs d'administration      | medium | E38, E40 (+ bis), E41                           | —         |
+| F   | Temps réel côté client et guide du MJ          | medium | J31, J32, J26 (doc)                             | —         |
+| H   | Tests et e2e instables                         | medium | T8, T9, T10, T11                                | —         |
+| I   | Composition des équipes « Tenir »              | medium | C30, C31                                        | —         |
+| G   | Contenus en prod — **en attente**              | —      | C35, C36, C37 (le prof corrige en prod, § 13.6) | —         |
+
+**Recouvrements de fichiers.** Aucun fichier de code ni de test n'est partagé entre deux lots, sans
+exception. Seules les docs le sont, chacune dans sa section :
+
+- `CHANGELOG.md` : tous (une entrée par lot sous `[Non publié]`) ;
+- `docs/API.md` : B (`:537-548` annonces, `:727-752` et `:929-930` sorts), C (`:148-157`
+  repères), D (`:431-434` catalogues, `:1578` détachement), I (`:288` composition) ;
+- `docs/GL_TENIR_A_DEUX_REGLES.md` : A (§ 4 « Arrivée », `:110-112` ; puce « L'oiseau chapardeur »
+  du § 13, `:259`), B (`:170` Marché, `:210` sorts) ;
+- `docs/reference/gl/economie-marche-sorts.md` : A (`:40-45`), B (`:58-67`, `:121-122`) ;
+- `docs/reference/gl/deroule-partie.md` : A (`:51-53`) ;
+- `docs/reference/gl/carte-du-royaume.md` : C (`:105-106`, `:128-131`) ;
+- `docs/reference/gl/guide-du-mj.md` : F (« La projection », `:118-131`), I (composition, `:45-50`).
+
+**Dépendances de comportement, sans fichier commun ni ordre de fusion** :
+
+- **C ↔ E** : le lot E change le `catch` de `useDebouncedAutoSave` (E41) ; le lot C fait rendre
+  `persistMarker` **sans lever d'erreur** quand le prof refuse la confirmation, ce qui est juste
+  avant comme après E41. `tests-ui/gl/GLChapterMapStudioAutoSave.test.jsx` appartient au lot C ; le
+  lot E le repasse sans le modifier (s'il rougit, s'arrêter et le signaler).
+- **F ↔ H** : T10 attend l'accusé d'abonnement de la seconde tablette avant le clic ; c'est vrai
+  avant comme après J32 (lot F, qui fait relire l'écran au premier accusé).
+- **A ↔ D** : aucun. A ne touche pas `lib/glTenirImport.js` ; D ne touche pas le moteur.
+
+**Migrations réservées : aucune.** Vérifié le 02/12 : `main` s'arrête à `405`, aucune PR ouverte
+n'ajoute de migration. Aucun lot n'en crée ; le numéro `406` n'est **pas** réservé (le report des
+corrections du prof viendra plus tard, § 13.6).
+
+#### 13.5.0 Règles communes à tous les lots
+
+Celles du § 13.5.0 de l'audit du 02/12, rappelées et complétées :
+
+1. Lire `CLAUDE.md`, ce § 13 et le § du constat dans cet audit. Pour un lot de jeu : skills
+   `gl-tenir-moteur` et `gl-tenir-garde-fous`.
+2. Branche dédiée depuis `main` à jour. Ne toucher **que** les fichiers listés dans la consigne, plus
+   `CHANGELOG.md`. Si une correction exige un autre fichier, s'arrêter et le signaler dans la PR au
+   lieu de l'éditer : un autre lot peut le modifier en parallèle. Ne jamais toucher `.github/`.
+3. **Tests rouges d'abord** : pour chaque constat, écrire le test décrit, le lancer sur `main`, noter
+   qu'il échoue, puis corriger. Tests G&L backend toujours seuls et en séquence :
+   `node --test --test-concurrency=1 --test-force-exit tests/<fichier>.test.js`. Si des tests de
+   tâches ForetMap échouent dans `npm test`, recréer la base de test à neuf (`npm run db:init`) :
+   elle s'encrasse d'un passage à l'autre (cf. T9).
+4. Appliquer les décisions du § 13.3 telles quelles, et le défaut du § 13.4 sauf contre-ordre du
+   prof. Ne pas changer le comportement métier au-delà. Ne pas toucher au champ `version`.
+5. Vérifications avant de pousser : `npm run lint`, `npm run format:check`, `npm run test:ui`,
+   `npm test`, `npm run test:content`, `npm run build` (recommiter tout miroir régénéré). Lots A et
+   B : le banc, sur la base `_sim` locale, **jamais la prod** : `npm run gl:sim:db` (créer d'abord la
+   base `foretmap_sim` si elle n'existe pas : la commande ne le fait pas), puis
+   `npm run gl:sim -- --scenario hybride-reference --runs 5 --seed 14` ; attendus comme avant (5/5
+   ok, 10/12 attendus, `equipesSousVoile` et `carnetComplet` manqués), un écart étant expliqué dans
+   la PR. Lots A, B, F et H : en plus `npx playwright test e2e/gl-*.spec.js --trace off` après
+   `npm run build`.
+6. Tout texte nouveau ou changé visible d'un élève, et toute règle qui touche aux ressources :
+   sous-agent `gl-relecteur-garde-fous` avant la PR (lots A, B). Tout contenu scientifique :
+   `gl-relecteur-science` (aucun lot de ce circuit n'en change ; à lancer si un texte de science
+   est touché par accident).
+7. Documentation dans le même lot : route publique modifiée → `docs/API.md` ; comportement visible
+   d'un prof ou d'un MJ → `docs/reference/gl/` ; règle changée → corps de
+   `docs/GL_TENIR_A_DEUX_REGLES.md` ; entrée `CHANGELOG.md` sous `[Non publié]`. Préfixe de commit
+   `fix(gl)` (lot E : `fix:`, il touche un hook partagé avec ForetMap ; lot H : `test:`, il touche
+   aussi un test et une aide e2e ForetMap).
+8. PR vers `main`, en brouillon puis prête : citer les constats, coller la sortie rouge puis verte
+   des tests. Avant de la publier, regarder les autres PR ouvertes (tête de `CHANGELOG.md`,
+   migrations). Ne pas modifier cet audit : une session de suivi marquera les constats « traité ».
+
+#### Lot A — Moteur : case qui mène au camp, nid au Seuil (high)
+
+- **M25** (décision : oui, comme S27) — `lib/glTour.js:1314-1329` : dans `applyArrivalTx`, l'effet
+  de case déplace l'équipe par `applyMarkerEffectAutoMoveTx` et pose
+  `summary.autoMove = { markerId: autoMove.targetMarkerId }` (`:1329`) ; `:1355-1369` : le test du
+  camp porte sur `marker` (la case du jet). `lib/glMarkerEffectAutoMove.js:55-151` écrit déjà le
+  `move` avec `skipDestinationEffects: true` (`:127`) et rend `null` depuis le camp (`:113`).
+  Scénario : équipe sur une case « avance de 3 » trois cases avant le camp, « un seul dé » posé ;
+  `applyArrivalTx` → position au camp, aucun `arrivee_camp`, `un_de_prochain_tour = 1`,
+  `premiere_arrivee_team_id` nul, `summary.camp` faux. Correction, dans `applyArrivalTx` seul :
+  calculer `poseeAuCampParLaCase` (case du jet ≠ dernière case **et**
+  `summary.autoMove?.markerId` = id de la dernière case) ; si la case du jet est le camp **ou**
+  `poseeAuCampParLaCase`, appeler `arriveeAuCampTx(tx, { gameId, teamId, marker: <case du camp>,
+roundNumber: Number(game?.current_round_number) || null })` (il n'y a pas de variable
+  `roundNumber` locale), ajouter ses évènements, poser `summary.camp` et `summary.premiereArrivee`.
+  Ordre : effet de la case d'origine, puis `arrivee_camp`. Rien à changer pour
+  `skipDestinationEffects` (`poseeSansJouerLaCase`, `:1692-1711`, rend déjà vrai : la case du camp
+  ne se joue pas). Patrons : vent `:431-443`, S27 `lib/glSpellEffectsApply.js:305-318`. La pose au
+  camp par le prof reste hors lot (§ 13.4, point 1).
+  Tests (`tests/gl-tenir-vent-camp.test.js`) : le repère est modifié en mémoire ou en base avec
+  restauration dans un `finally` (corpus partagé) ; un seul `arrivee_camp`, `premiere: true`,
+  `markerId` du camp, `un_de_prochain_tour = 0`, `premiere_arrivee_team_id` = l'équipe,
+  `summary.camp === true`, aucun effet de case pour le camp ; second cas : une autre équipe déjà
+  Avant-garde → `premiere: false`.
+- **M26** (décision : option A) — `lib/glChapardeur.js:146` et `:167` (`return null`, le nid reste) ;
+  `nid_json = { playerId, ressource: 'power', pris_at }` (`:83-87`) ; `lib/glSeuil.js:29-165`
+  (`cloreTenirPartieTx`) ne touche pas `nid_json` ; plume : `lib/glTenirView.js:209-213` (ne dépend
+  que du nid : **ne pas modifier**) et `src/gl/components/GLVitalityDisplay.jsx:71`. Scénario :
+  réserve coupée, présents au plafond, élève chapardé à 7, nid posé ; `rendreNidTx` → `null` ;
+  `cloreTenirPartieTx` → nid non vide, `plume: true`, bourse à 7. Correction :
+  - `solderNidAuSeuilTx(tx, { gameId, settings })`, exportée par `lib/glChapardeur.js` : lire le
+    nid `FOR UPDATE` (vide → `[]`) ; lire le joueur dans `gl_players` ; s'il existe et que
+    `clampVitality(power_points) < caps.maxPower`, créditer par
+    `applyPlayerVitalityDelta(tx, { playerId, healthDelta: 0, powerDelta: 1, caps:
+resolveVitalityCaps(settings), cause: 'nid', gameId, reserveTeamId: null })` (cause `nid`
+    admise, `lib/glBourses.js:46`, `lib/glTenirInvariants.js:51` ; `reserveTeamId: null` éteint le
+    surplus) ; **au plafond, ne rien écrire** (sinon une ligne `nid` à 0 part au livre, ce que
+    `tests/gl-tenir-chapardeur.test.js:343` interdit) et marquer `eteint: true` ; joueur absent ou
+    `playerId` nul : rien écrire (évite `PLAYER_NOT_FOUND`, qui bloquerait la clôture) ; vider le
+    nid dans tous les cas ; `insertGameEvent` `nid_rendu`, `teamId` **nul**, payload
+    `{ playerId, motif: 'seuil', eteint?: true, private: true, publicKeys: ['motif'] }`. Ignorer
+    `nid.ressource` (un ancien nid en cœurs est rendu en gemme, comme `rendreNidTx`). Quel que soit
+    le réglage de réserve.
+  - Appel dans `cloreTenirPartieTx`, entre l'étape 4 (retraits clos, `:112-116`) et l'étape 4 bis
+    (réserves éteintes, `:118-131`), par `require` paresseux.
+  - Journal (`lib/glJournalPresentTenir.js:409-410`) : pour `motif === 'seuil'`, corps « Fin du
+    chapitre : le nid rend son butin. » (§ 13.4, point 4).
+  - Texte de la plume (`GLVitalityDisplay.jsx:71`, attribut `title`), aujourd'hui « Une plume est
+    posée sur ta bourse : une gemme est partie au nid. Elle reviendra à la prochaine page
+    trouvée. » ; piste : « … Une page trouvée la rendra à qui en a besoin ; sinon, elle te
+    reviendra à la fin du chapitre. » ; mots interdits : `src/shared/glGardeFousCore.js:27-41` ;
+    relecture `gl-relecteur-garde-fous`. L'`aria-label` (`:72`) reste juste. Commentaires de
+    `lib/glChapardeur.js:6-7`, `:14-16`, `:109-114` à mettre à jour. `data/gl/tenir/olu-lignes.json:413`
+    reste (juste en substance).
+    Tests (`tests/gl-tenir-chapardeur.test.js`, helpers `partieNid`, `poserNid`, `lireNid`,
+    `nidRendus`) : (a) réserve coupée, élève chapardé à 7 → 8 après le Seuil, nid nul, `GET /tenir`
+    du chapardé → `plume: false`, un `nid_rendu` `motif: 'seuil'`, privé, `team_id` nul, payload
+    expurgé pour un autre élève, ligne `nid` +1, `checkInvariants` vert ; (b) chapardé au plafond →
+    aucune ligne `nid`, `eteint: true`, nid vidé ; (c) réserve allumée, nid jamais rendu → rendu au
+    Seuil, réserve inchangée ; (d) `playerId` nul, puis joueur supprimé → clôture réussie, nid vidé ;
+    (e) second appel de clôture bloqué par `dejaClose`.
+- **Fichiers autorisés** : `lib/glTour.js` (`applyArrivalTx` seul), `lib/glChapardeur.js`,
+  `lib/glSeuil.js`, `lib/glJournalPresentTenir.js` (le cas `nid_rendu`),
+  `src/gl/components/GLVitalityDisplay.jsx` ; tests `tests/gl-tenir-vent-camp.test.js`,
+  `tests/gl-tenir-chapardeur.test.js` ; docs `docs/GL_TENIR_A_DEUX_REGLES.md` (§ 4 « Arrivée »
+  `:110-112` : une case qui pose l'équipe au camp vaut arrivée ; puce chapardeur `:259`),
+  `docs/reference/gl/deroule-partie.md` (`:51-53`), `docs/reference/gl/economie-marche-sorts.md`
+  (`:40-45`), `docs/API.md` seulement si le contrat de `nid_rendu` y est décrit.
+- **Ne pas toucher** : `lib/glTenirView.js`, `routes/gl/games/markers.js`, `routes/gl/games.js`,
+  `lib/glSpellEffectsApply.js`, `lib/glSpellCast.js` (lot B).
+- **Vérifications** : communes + banc (le total des gemmes en fin de partie peut gagner +1 : écart à
+  expliquer) + e2e G&L + `gl-relecteur-garde-fous` (texte de la plume, règle de ressources).
+  Relancer aussi `gl-tenir-seuil`, `gl-tenir-honneurs`, `gl-tenir-correctifs-banc`,
+  `gl-ensemble-unifie-olu-premiere-fois`, `gl-ensemble-unifie-lexique`,
+  `gl-tenir-economie-globale` (chapardeur actif par défaut).
+
+#### Lot B — Marché et sorts (high)
+
+- **S29 et S30** (décision : option A) — `lib/glMarketPlace.js:294-353` (`repondreAnnonce`) :
+  `createTrade` et capture d'`ACTIVE_TRADE_EXISTS` `:308-314` ; garde « échange figé » `:317` ;
+  `fill` `:320-334` avale toute erreur sauf `TRADE_FROZEN` (`:331`) ; deux appels `:335-336`, chacun
+  dans sa propre transaction (`lib/glMarket.js:618-651`, `updateOffer`) ; détachement `:340-343`,
+  rattachement `:344-347`, `annonce_id` `:351`, hors transaction. Scénarios : (S29) A publie A1
+  (offre 1 gemme), B y répond ; A publie A2 qui offre une page qu'il n'a pas ; B y répond → 201,
+  part de A = 1, échange sur A2, A1 détachée « ouverte » ; après les deux « J'accepte », A2
+  `conclue`, A1 ouverte. (S30) A1 `propose` (A 1, B 2), A2 `offre` (A 3) : B répond à A2 → A 3, B 2
+  (attendu B 0) ; symétrique avec une `cherche`. Correction :
+  - nouvelle fonction de `lib/glMarket.js`, par exemple `remplacerOffres(tradeId, offres, { apres })`
+    : (a) valider **les deux** parts avant toute écriture (les contrôles d'`updateOffer`,
+    `:619-624`) ; (b) une seule `withTransaction` : échange `FOR UPDATE`, statut, participants, gel
+    (`TRADE_FROZEN`), écriture des deux parts, puis `apres(tx)` qui détache l'ancienne annonce,
+    rattache la nouvelle et écrit `annonce_id`. `updateOffer` garde son comportement. Le gel relu
+    sous verrou ferme la course « J'accepte coché entre les deux `fill` » (`setAccepted` attend le
+    verrou, `:658`) ;
+  - parts couvertes : `propose` → auteur = `offre`, répondant = `cherche` ; `offre` → auteur seul ;
+    `cherche` → répondant seul ; une part non couverte vaut zéro (0 gemme, 0 cœur, aucune page) ;
+  - ne s'applique qu'à une **reprise** : `ACTIVE_TRADE_EXISTS` **et** `annonce_id` de l'échange
+    différent de l'annonce visée (NULL compris). Échange neuf : comportement actuel (« à ajuster ») ;
+    même annonce deux fois : comportement actuel (§ 13.4, point 5) ;
+  - erreurs : échange figé → `ANNONCE_ECHANGE_FIGE` comme aujourd'hui (garde `:317` et
+    `TRADE_FROZEN`, désormais aussi sous verrou) ; toute autre erreur métier
+    (`FEUILLET_NOT_OWNED`, `FEUILLETS_NOT_TRADABLE`, `HEARTS_NOT_TRADABLE`, `TOO_MANY_FEUILLETS`,
+    `INVALID_OFFER`, `TRADE_NOT_NEGOTIATING`, `TRADE_NOT_FOUND`) → **409** nouveau,
+    `ANNONCE_REPRISE_IMPOSSIBLE`, dans `resolveMarketPlaceError` (`:42`), sans aucune écriture ;
+    erreurs de base relancées. Texte proposé (à relire) : « Ton échange en cours avec cette personne
+    ne peut pas prendre les termes de cette annonce. Termine-le ou annule-le dans l'onglet
+    Échanges, puis réponds de nouveau. » (rien sur le carnet ni le solde de l'autre : bourses
+    privées). Front inchangé (`src/gl/components/GLMarketPlacePanels.jsx:222`).
+    Tests (`tests/gl-marche-annonce-second-repondant.test.js`) : S29 → 409, échange inchangé (parts,
+    `annonce_id` = A1), A1 rattachée, A2 ouverte sans échange ; S30 `offre` et `cherche` → part non
+    couverte à 0 ; « J'accepte » coché par l'autre avant la reprise → `ANNONCE_ECHANGE_FIGE`, rien
+    d'écrit ; non-régression : échange neuf « à ajuster », S19 et S25 verts.
+- **S31** — `src/gl/components/spell-cast/GLSpellCastEffectParams.jsx:117-139`
+  (`useCiblesServeur`), `:271-273` (`ciblesProposees`), `:277-287` (`ready`, cible `:279`).
+  Scénario : avant la réponse de `GET …/tenir/sorts`, l'élève choisit l'équipe C ; la réponse la
+  masque ; menu « — », bouton actif, envoi `targetTeamId: C`. Correction : `ready` exige la cible
+  dans `ciblesProposees` ; à l'arrivée des cibles, un effet efface une cible absente
+  (`onChange({ ...v, targetTeamId: null })`) ; attention à `no-use-before-define`. Test :
+  `tests-ui/gl/GLSpellCastEffectParams.test.jsx`.
+- **S32** (et Abri, Farce : § 13.4, point 6) — `lib/glSpellCast.js:2525`
+  (`if (!ouvert || !payable) continue;`) : une Bourrasque fermée ou impayable n'est pas servie, ni
+  ses `cibles` (`:2484-2485`) ; `GLSpellCastEffectParams.jsx:129-131` : liste `null`, toutes les
+  équipes proposées, celle au camp comprise. `src/gl/components/GLSpellCastWizard.jsx:104-121`
+  (`beginFundDraft` : en cas d'erreur, étape `fund` sans pot, `:115`) ; `:336-347`
+  (`handleCancelDraft` : « Ne pas lancer » rouvre un pot sans options, `:342`) ;
+  `createOrGetDraft` (`:1296`, `assertCibleHorsCamp` `:1381-1389`) accepte un pot sans cible, qui
+  échoue au lancement en 400 `SPELL_PARAM_CIBLE` « Ce sort vise une autre équipe : targetTeamId
+  requis » (`:244-248`). Correction :
+  - serveur : champ `ciblesParSort` à la racine de la réponse (§ 13.4, point 7) ; `cibles` gardé
+    sur l'élément servi ;
+  - front : `useCiblesServeur` lit `sort.cibles`, sinon `data.ciblesParSort[code]` ; liste connue
+    et vide → « Aucune équipe ne peut être visée. » et bouton désactivé ; échec réseau → repli
+    actuel ;
+  - assistant : dans le `catch` de `beginFundDraft`, revenir à l'étape `params` si le sort a des
+    paramètres ; `handleCancelDraft` (prof) : `setEffectParams({})` puis étape `params` ;
+  - serveur : `targetTeamId` exigé (et différent de l'équipe qui lance) à l'ouverture du pot pour
+    tout sort qui vise une autre équipe, et au lancement avant le débit pour les pots anciens ;
+    texte (vouvoiement, comme `SPELL_CIBLE_AU_CAMP`) : « Choisissez l'équipe visée. Rien n'est
+    dépensé. » Aucun test n'affirme l'ancien texte.
+    Tests : `tests/gl-tenir-sort-camp.test.js` (`ciblesParSort` servi pour une Bourrasque fermée et
+    impayable ; `:235-240` reste vert : la Bourrasque n'est pas servie dans `moments`) ;
+    `tests/gl-spell-pot-repris.test.js:90-117` (pot SL039 sans cible → **à adapter** : passer
+    `effectParams: { targetTeamId }`, plus un cas sans cible → 400 au nouveau texte) ;
+    `tests-ui/gl/GLSpellCastEffectParams.test.jsx` (liste vide, `ciblesParSort`, repli hors ligne
+    gardé) ; `tests-ui/gl/GLSpellCastWizard.test.jsx` (erreur à l'ouverture → étape `params` ; « Ne pas lancer » → étape `params`).
+- **S33** — docs : `docs/API.md:727-730` (lanceur au camp : `SPELL_DEPUIS_CAMP`, pas
+  `SPELL_AUCUNE_CIBLE`), `:749-752` (périmé), `:929-930` (`ciblesParSort`) ;
+  `docs/GL_TENIR_A_DEUX_REGLES.md:210` (périmé) ; `docs/reference/gl/economie-marche-sorts.md:121-122`.
+- **Fichiers autorisés** : `lib/glMarketPlace.js`, `lib/glMarket.js`, `lib/glSpellCast.js`,
+  `lib/glSpellEffectsApply.js` (seulement si le refus sans cible y passe),
+  `src/gl/components/spell-cast/GLSpellCastEffectParams.jsx`,
+  `src/gl/components/GLSpellCastWizard.jsx` ; tests ci-dessus (`tests-ui/gl/GLSpellCastWizard.test.jsx` compris) ; docs `docs/API.md` (`:537-548`, `:727-752`, `:929-930`),
+  `docs/GL_TENIR_A_DEUX_REGLES.md` (`:170`, `:210`), `docs/reference/gl/economie-marche-sorts.md`
+  (`:58-67`, `:121-122`).
+- **Ne pas toucher** : `lib/glTour.js`, `lib/glChapardeur.js` (lot A), `src/gl/realtime/*` (lot F).
+- **Vérifications** : communes + banc + e2e G&L + `gl-relecteur-garde-fous` (textes du 409, de la
+  liste vide et du refus sans cible). Si `updateOffer` est remanié : `tests/gl-market.test.js`,
+  `gl-market-feuillets`, `gl-market-place`, `gl-market-trades-batch`.
+
+#### Lot C — Chemin d'un chapitre en jeu et studio de carte (high)
+
+- **C29, recalcul** (décision : option B, première moitié) — `rang_case` (table `gl_chasse_zones`)
+  vaut l'index, dans `sortMarkersByPath` (ordre `order_index` puis `id`), du repère le plus proche du
+  centre de la zone (`nearestMarkerRank`, `lib/glTenirImport.js:244-263`, exportée `:2442`) ; il
+  n'est écrit que par la synchronisation du catalogue (`:574`, `:604`, zones non dessinées
+  seulement), « Revenir au contour » (`:717`) et le tracé (`routes/gl/admin.js:1800`, `:1832`) ; lu
+  par le voile (`lib/glVoile.js:139-144`) et la page témoin (`lib/glEscalier.js:223-276`). Scénario
+  (rejoué, chapitre de 5 cases, une zone au droit de chacune, partie `live`) : `DELETE` de la case
+  1 → zones 1 à 4 décalées d'un rang ; `PUT` d'`orderIndex` → décalé ; `PUT` de `xPct` → décalé.
+  Correction :
+  - fichier **neuf** `lib/glRangCase.js` (n'édite pas `lib/glTenirImport.js`, qui est au lot D) :
+    `rangsCases(markers, zones)` pure, qui appelle `nearestMarkerRank` ; et
+    `recalculerRangsCasesTx(db, chapterId)` (`db = { queryAll, execute }`) : repères du chapitre
+    `ORDER BY order_index, id`, zones du chapitre à centre non nul (zones dessinées à la main
+    comprises : ne toucher ni la géométrie ni `polygone_modifie_at`), `UPDATE … SET rang_case = ?`
+    des seules zones qui changent ; chapitre sans repère : rangs inchangés (§ 13.4, point 9) ;
+  - appels, dans la même transaction, chapitre verrouillé d'abord (`FOR UPDATE`), dans le même ordre
+    partout (chapitre, repères, équipes, zones) : `POST …/markers` (`routes/gl/chapters.js:545-655`,
+    aujourd'hui sans transaction : passer en `withTransaction`) ; `PUT` (`:657-733`) quand `xPct`,
+    `yPct` ou `orderIndex` est présent ; `DELETE` (`:920-996`, lire d'abord `chapter_id` sans
+    verrou) ; resynchronisation des repères (`lib/glChaptersImport.js:935-1076`,
+    `applyMarkersImport`, fin de l'application, hors simulation, pour chaque chapitre touché). La
+    synchronisation du catalogue des zones n'a pas à changer.
+- **C29, avertissement élargi** (seconde moitié) — un changement de structure se reconnaît en
+  comparant la suite triée des identifiants avant et après :
+  - `camp_ajoute` : `POST` (ou duplication, `duplicateMarker`) dont la case devient la dernière
+    (`orderIndex >= MAX(order_index)` avec au moins un repère ; attention au défaut 0 de
+    `orderIndex`, `:579`) ;
+  - `camp_supprime` : `DELETE` de la dernière case ;
+  - `ordre` : `PUT` dont `orderIndex` change la suite (pas une simple valeur : le studio envoie
+    `orderIndex` à chaque enregistrement) ;
+  - une position seule, une insertion ou une suppression au milieu : recalcul, sans avertissement
+    (§ 13.4, point 2).
+    Si une partie `live` ou `paused` utilise le chapitre (`SELECT id, name, status FROM gl_games WHERE
+chapter_id = ? AND status IN ('live','paused')`) : 409, rien écrit,
+    `{ error, code: 'CHEMIN_EN_JEU', changement, parties: [{ gameId, gameName, gameStatus }] }` ;
+    rappel avec `?confirm=1` sur `POST`, `PUT` et `DELETE`. Sur un `DELETE` d'une case aussi occupée,
+    garder `REPERE_OCCUPE` (contrat de C26 inchangé) en y ajoutant `changement` et `parties` ;
+    `?confirm=1` lève les deux. Journal d'audit après le commit : `gl_chapter_marker_delete` reçoit
+    `changement` et `parties` ; `POST`/`PUT` appliqués pendant une partie en jeu écrivent
+    `gl_chapter_marker_structure` `{ chapterId, markerId, changement, confirme, parties: [{ gameId,
+gameStatus }] }`. Import des chapitres : recalcul seul, pas de 409.
+- **Studio** (`src/gl/components/GLChapterMapStudio.jsx`) — C26 est branché dans `deleteMarker`
+  (`:395-417`, message `messageRepereOccupe` `:41-60`). Ajouter une fonction locale qui appelle
+  l'API, intercepte `CHEMIN_EN_JEU`, demande confirmation (`danger: true`, **toujours** un
+  `confirmLabel`, par exemple « Modifier quand même » : sans lui le bouton dit « Supprimer »), puis
+  rappelle avec `?confirm=1` ou rend « refusé » ; l'utiliser dans `persistMarker` (`PUT` `:352`,
+  `POST` `:357`), `duplicateMarker` (`:429`) et `deleteMarker`. Sur refus, `persistMarker` **rend
+  sans lever** (pas d'état d'erreur du hook) ; pour un `PUT`, remettre `orderIndex` à la valeur du
+  repère. Texte : « Une partie en cours utilise ce chemin : … » (camp ajouté, camp supprimé, ordre
+  changé ; les équipes au camp peuvent en repartir, ou y entrer sans arrivée).
+- **E39** — `GLChapterMapStudio.jsx:341-382` (`persistMarker`, `:357-360`) : après le `POST`,
+  `setIsAddMode(false)` et `resetForm()` sans regarder si la séance d'ajout est la même. Scénario :
+  label tapé en mode ajout, `POST` parti, clic sur « Départ » et retouche → à la réponse, formulaire
+  vidé, « Départ » désélectionné, retouche jamais envoyée ; même chose par « Annuler ajout » puis
+  « Ajouter un repère ». Correction : `selectMarker` (`:265-277`) incrémente `addSessionRef` ;
+  après le `POST`, ne réinitialiser que si `addSessionRef.current === addSession`
+  (`toggleMarkerAddMode`, `:500-506`, incrémente déjà).
+- **Tests, rouges d'abord** : neuf `tests/gl-chapter-rang-case.test.js` (recalcul après `POST`,
+  `PUT` d'ordre et de position, `DELETE`, import ; 409 `CHEMIN_EN_JEU` sur `POST`, `PUT`, `DELETE`
+  et duplication avec partie `live` puis `paused` ; `?confirm=1` ; journal ; partie `draft` ou
+  `ended` sans 409 ; dernière case supprimée après confirmation) ;
+  `tests/gl-chapter-marker-delete-occupe.test.js` (cumul `REPERE_OCCUPE` + camp) ;
+  `tests/gl-chapters-import.test.js` (recalcul après resynchronisation) ;
+  `tests/gl-imports-transaction-batch.test.js` (**à adapter** : son faux `queryAll`, `:63-91`,
+  refuse les nouvelles lectures) ; `tests-ui/gl/GLChapterMapStudio.test.jsx` (409 sur les quatre
+  gestes, refus sans erreur) ; `tests-ui/gl/GLChapterMapStudioAutoSave.test.jsx` (E39, deux
+  déclencheurs ; 409 dans l'enregistrement automatique). Doivent rester verts sans modification :
+  `tests/gl-chapters-admin.test.js`, `gl-chapters-admin-mutations`, `gl-marker-present-question`.
+- **Fichiers autorisés** : `lib/glRangCase.js` (neuf), `routes/gl/chapters.js`,
+  `lib/glChaptersImport.js`, `src/gl/components/GLChapterMapStudio.jsx` ; les tests ci-dessus ;
+  docs `docs/API.md` (`:148`, `:149`, `:153`, `:157`), `docs/reference/gl/carte-du-royaume.md`
+  (`:105-106` studio ; `:128-131` points d'attention : confirmation quand une partie en cours
+  utilise le chemin, rang des zones recalculé).
+- **Ne pas toucher** : `lib/glTenirImport.js`, `lib/glTenirSync.js`, `routes/gl/admin.js` (lot D),
+  `lib/glTour.js` (lot A), `src/shared/hooks/useDebouncedAutoSave.js` (lot E).
+- **Vérifications** : communes.
+
+#### Lot D — Catalogues, médiathèque, détachement (medium)
+
+- **C32** — `lib/glTenirSync.js:127-173` (`syncTenirCatalogues`) : la boucle `:144-164` n'a pas de
+  `try` (lecture `readJson` `:154` comprise) ; `titres` et `chasse-zones` lus avant (`:136-141`) ;
+  empreintes et rapport `:166-171` ; démarrage `:179-209` (filtre `touched` `:183`, `warn` `:206`).
+  Scénario : erreur sur `sorts` (2ᵉ des 19 fichiers ; 1205 sur le `FOR UPDATE` de `gl_spells`, ou
+  JSON illisible) → les 17 suivants non synchronisés, aucune empreinte (même celle de
+  `reglages-defaut`, déjà écrit), rapport inchangé, 500 au bouton. Correction : un `try` par
+  fichier, autour de `readJson` et du chargeur ; en cas d'erreur, `files.push({ fichier, status:
+'erreur', count: 0, upserted: 0, desactives: 0, ecartees: 0, refuse: false, errors: [message
+court], warnings: [], errorsTotal: 1, warningsTotal: 0 })` (message court : `err.code` et le
+  message tronqué vers 200 caractères, sans pile ni SQL ; l'erreur complète au `logger.warn`) ; pas
+  d'empreinte pour ce fichier ; rapport écrit si un fichier est `synchronise`, `refuse` **ou**
+  `erreur` ; au démarrage, `erreur` dans `touched` et `warn`. `titres` et `zones` : `null` si
+  illisibles. 1205 : corriger le commentaire faux de `lib/glTenirImport.js:2061-2063`, ou rejouer
+  1205 dans le seul `enTransaction` de ce fichier (`:784-798`) ; **ne pas** toucher
+  `withTransaction` de `database.js`. Carte : statut `erreur` dans `STATUTS`
+  (`GLTenirCataloguesCard.jsx:30-36`), avec ses messages. Aides : `tests/helpers/glTenirFixtures.js:251-254`
+  (`ensureSortsCatalogue`) et `tools/gl-sim/db.js:317` lèvent aussi sur `erreur`.
+- **C33** — `lib/glTenirSync.js:100-114` (`compactReport` jette `rep.code`) ; `:282-293`
+  (`reloadChasseZoneFromFile`, fichier absent `:285-289` sans code) ; la route `revenir-fichier`
+  (`routes/gl/admin.js:1869-1911`, `:1883`) lit le code par `codeRepriseContour`
+  (`lib/glTenirImport.js:660-667`), qui lit déjà `rep.code` en premier (`:662`) puis les motifs de
+  texte. Correction : `compactReport` garde `code` (`...(rep.code ? { code: String(rep.code) } :
+{})`) ; fichier absent → `code: 'FICHIER_ABSENT'` et son message dans
+  `REPRISE_CONTOUR_MESSAGES` (`routes/gl/admin.js:1852-1860`) ; les motifs restent en secours.
+  Carte (`GLTenirCataloguesCard.jsx`) : « … et N autres » d'après `errorsTotal` / `warningsTotal`,
+  compteur `conserves` des sorts, libellés de `qcm-feedbacks-zones`, `questions-vives`,
+  `trame-ranger`, `trame-adaptations` (`:12-28`), clés React indexées (`:60`, `:65`).
+- **C34** — `lib/mediaLibraryUsage.js:193-288` (`GL_SOURCES`) : ajouter `{ table:
+'gl_game_chimeres', label: 'Chimère', labelCandidates: ['nom'], refColumns: [{ column:
+'image_url', label: 'image' }] }` (toutes les lignes, pas seulement les validées).
+- **A27** — `lib/realtime.js:854-856` : `revalidateAllGlSockets` sort sans rien faire si
+  `glRevalidationRunning` (`:731`) ; la route de détachement (`routes/gl/admin.js:1714-1718`)
+  l'appelle. Scénario (rejoué) : passe périodique en cours, détachement → 401 en HTTP, socket du
+  titulaire encore connectée jusqu'à la passe suivante. Correction : nouvelle
+  `revalidateGlStaffSockets(adminId)`, hors du verrou, qui filtre `io.sockets.sockets` sur
+  `data.product === 'gl'` et (`claims.userType === 'gl_admin'` et `claims.userId` = `adminId`) ou
+  (`claims.impersonating` et `claims.actorUserId` = `adminId`), puis passe par
+  `revalidateGlSockets` ; exportée ; la route l'appelle **par l'objet module** (`realtime.…`, pour
+  que le test la remplace). La passe périodique et ses appelants ne changent pas.
+- **Tests, rouges d'abord** : `tests/gl-tenir-sync.test.js` ou neuf `tests/gl-tenir-sync-erreur.test.js`
+  (1205 et JSON illisible sur une copie temporaire des catalogues : statut `erreur`, les autres
+  fichiers synchronisés, leurs empreintes mémorisées, rapport écrit ; restaurer
+  `content.tenir_catalogues_hash` et `content.tenir_catalogues_report`) ;
+  `tests/gl-chasse-zones-admin.test.js` (code tiré de `report.code`, message reformulé, fichier
+  absent → `FICHIER_ABSENT` ; `:386-440` restent verts) ; `tests/media-library-usage.test.js`
+  (chimère, patron de C28 `:312`) ; `tests/gl-staff-detach-route.test.js` (appel de
+  `revalidateGlStaffSockets` compté ; cas « passe en cours » : socket coupée tout de suite).
+- **Fichiers autorisés** : `lib/glTenirSync.js`, `lib/glTenirImport.js` (commentaire `:2061-2063`
+  ou `enTransaction`, rien d'autre), `routes/gl/admin.js` (`REPRISE_CONTOUR_MESSAGES` et l'appel de
+  la route de détachement), `src/gl/components/admin/GLTenirCataloguesCard.jsx`,
+  `lib/mediaLibraryUsage.js`, `lib/realtime.js`, `tests/helpers/glTenirFixtures.js`,
+  `tools/gl-sim/db.js` ; les tests ci-dessus ; docs `docs/API.md` (`:431-434` statut `erreur` ;
+  `:1578` « les sockets de ce compte et ses prises de contrôle »).
+- **Ne pas toucher** : `database.js`, `routes/gl/admin-tenir-catalogues.js` (inchangé),
+  `routes/gl/chapters.js`, `lib/glChaptersImport.js` (lot C).
+- **Vérifications** : communes.
+
+#### Lot E — Hook partagé et éditeurs d'administration (medium)
+
+- **E38** — `src/gl/components/admin/GLQcmQuestionEditorPanel.jsx:55-58` : l'effet `[selectedCode]`
+  vide le brouillon d'adresse ; `src/shared/hooks/useAdminCrud.js:235` passe `selectedCode` de
+  `null` au code créé à la réponse du `POST`. Scénario : « Nouvelle question », énoncé tapé, `POST`
+  parti, adresse collée sans quitter le champ → à la réponse, champ vide, aucun `PUT` à la sortie ;
+  l'avis « Crédit et licence à renseigner » (`:60-65`) disparaît aussi. Correction locale :
+  ignorer `null → code` **seulement** si le `question_code` du rendu précédent vaut déjà ce code
+  (création : `startNew` met le prochain code dans le formulaire) ; ouvrir une question existante
+  depuis une fiche neuve vide toujours le brouillon. Ne pas toucher `useAdminCrud.js` ni
+  `src/shared/qcm/QuestionEditorPanel.jsx`. Test : `tests-ui/gl/GLQcmQuestionEditorPanel.photo.test.jsx`.
+- **E40** — `src/shared/components/AppDialogsProvider.jsx:58`
+  (`confirmLabel || (danger ? 'Supprimer' : 'Confirmer')`, inchangé) ; ajouter `confirmLabel` :
+  `GLChasseZonesEditorPanel.jsx:121-126` → « Revenir au fichier » ; `GLSpellsEditorPanel.jsx:139-146`
+  → « Abandonner les réglages » ; `GLSpellTenirEditor.jsx:147-153` → « Remettre la version du
+  fichier » ; **E40 bis** `GLStaffAccountsPanel.jsx:56-59` → « Détacher ». Tests : rendu sous
+  `AppDialogsProvider` pour lire le libellé (le repli `window.confirm` ne le montre pas).
+- **E41** — `src/shared/hooks/useDebouncedAutoSave.js:279-290` : le `catch` vide toute la file sans
+  l'option (`:284-287`) et pose `error` quelle que soit l'époque (`:289-290`). Scénario : `PUT` de A
+  en vol, le prof ouvre B et tape, le `PUT` de A échoue → frappe de B jetée, erreur de A sous B, B
+  perdue en passant à C ; avec l'option, l'erreur de A est masquée par l'envoi de B. Correction :
+  toujours `queuedSnapshotsRef.current.delete(snapshot.epoch)` ; `error` seulement si
+  `snapshot.epoch === epochRef.current` ; pour une époque quittée, message d'état distinct (§ 13.4,
+  point 3). Hook partagé avec ForetMap : toute la suite UI.
+- **Tests, rouges d'abord** : `tests-ui/shared/useDebouncedAutoSave.test.jsx` (les deux modes ;
+  `:202`, `:225`, `:312` restent verts) ; `tests-ui/shared/useDebouncedAutoSaveStatusEvents.test.jsx`
+  (message d'état de la fiche quittée) ; `tests-ui/gl/GLQcmQuestionEditorPanel.photo.test.jsx` ;
+  `tests-ui/gl/GLChasseZonesEditorPanel.test.jsx`, `tests-ui/gl/GLSpellsEditorPanel.test.jsx`,
+  `tests-ui/gl/GLSpellTenirEditor.test.jsx`, `tests-ui/gl/GLStaffAccountsPanel.test.jsx`.
+- **Fichiers autorisés** : `src/shared/hooks/useDebouncedAutoSave.js`,
+  `src/gl/components/admin/GLQcmQuestionEditorPanel.jsx`, `src/gl/components/GLChasseZonesEditorPanel.jsx`,
+  `src/gl/components/admin/GLSpellsEditorPanel.jsx`, `src/gl/components/admin/GLSpellTenirEditor.jsx`,
+  `src/gl/components/admin/GLStaffAccountsPanel.jsx` ; les tests ci-dessus.
+- **Ne pas toucher** : `src/gl/components/GLChapterMapStudio.jsx` et ses deux tests (lot C) — les
+  repasser seulement ; `useAdminCrud.js`, `AppDialogsProvider.jsx`.
+- **Vérifications** : communes ; préfixe `fix:`.
+
+#### Lot F — Temps réel côté client et guide du MJ (medium)
+
+- **J31** — `src/gl/realtime/glSocketClient.js:288-323` (`subscribeRoom` inscrit l'écouteur,
+  `:299-306`, sans regarder `entry.refused`) ; `:152-192` (`onRoomRefused` ne prévient qu'à
+  l'arrivée d'un refus, `:191`) ; l'objet de refus (`:32`, `{ attempts, timer, retried }`) ne garde
+  pas le détail. Scénario : salle de partie refusée ; l'élève ouvre l'assistant de sort pendant le
+  délai ; `useGLSpellCast` s'abonne en silence ; même chose pour le Marché et la salle de classe.
+  Correction : garder le dernier détail dans l'objet de refus (`:171-190`) ; dans `subscribeRoom`,
+  si la salle est refusée, appeler `onRefused` du nouvel écouteur avec ce détail et la même
+  fermeture `reessayer` (sa garde `serie.retried` empêche toute boucle), dans le même `try/catch`
+  que `notifyListeners`.
+- **J32** — `glSocketClient.js:194-207` (`onRoomBack` sort si la salle n'était pas refusée,
+  `:203`) : au premier accusé `gl:*:subscribed`, aucun abonné n'est prévenu ; un évènement émis
+  entre la première lecture d'un écran et son entrée dans la salle est perdu. Correction dans ce
+  seul fichier, `onRetour` étendu : chaque abonné est marqué « en attente du premier accusé » à
+  l'abonnement ; à l'accusé de sa salle, on prévient **seulement** les abonnés en attente, puis on
+  lève l'indicateur (indispensable : `emitCurrentRooms`, `:307`, réémet toutes les salles à chaque
+  abonnement) ; un `gl:game:event` ou `gl:market:trade-changed` reçu lève aussi l'indicateur, sans
+  `onRetour` ; un retour après refus ne fait qu'un `onRetour`. Pas de réarmement à la reconnexion
+  (§ 13.4, point 10). Les six consommateurs relisent déjà dans `onRetour`
+  (`GLTeamSessionView.jsx:97-99`, `useGlGameRuntime.js:275-277`, `GLProjectionView.jsx:253-256`,
+  `useGlGameJournal.js:63`, `useGLSpellCast.js:162-166`, `useGLMarketTrade.js:101`) : ne pas les
+  toucher. Mettre à jour la documentation du fichier (`:18-22`, `:194-198`, `:332-334`).
+- **J26** (décision : doc seule) — `docs/reference/gl/guide-du-mj.md`, « La projection » (`:118`),
+  à la fin du paragraphe `:124-131` : « Pour lever le flou d'une question laissée par une tablette
+  (rechargée, retirée, élève absent) : présentez-la depuis votre plateau puis « Fermer », ou, au
+  tableau, « Passer la question » ; sinon le flou se lève seul au bout de quinze minutes. » Il n'y
+  a pas de bouton « Présenter » (on touche la case question, ou « Répondre à la question » au
+  tableau) ; « Passer la question » n'existe qu'au poste du prof, au tableau. Même paragraphe,
+  `:129` : « Autre question » → « Re-mélanger ».
+- **Tests, rouges d'abord** : `tests-ui/gl/glSocketClient.test.jsx` (J31 : second abonné pendant un
+  refus, partie et classe, `onRefused` appelé une fois avec le détail ; J32 : premier accusé →
+  `onRetour` une fois par abonné en attente ; second abonnement → l'ancien abonné n'est pas
+  prévenu ; évènement reçu avant l'accusé → pas d'`onRetour` ; réécrire `:260-270`, « A26 : accusé
+  sans refus préalable → rien », qui fige le défaut).
+- **Fichiers autorisés** : `src/gl/realtime/glSocketClient.js`, `tests-ui/gl/glSocketClient.test.jsx` ;
+  doc `docs/reference/gl/guide-du-mj.md` (« La projection » seulement).
+- **Ne pas toucher** : les consommateurs (`src/gl/hooks/*`, `src/gl/components/tenir/*`),
+  `e2e/gl-tenir-trame-ordre-main.spec.js` (lot H).
+- **Vérifications** : communes + e2e G&L ; repasser les tests UI consommateurs
+  (`useGlGameJournal`, `useGLSpellCast`, `useGLMarketTrade`, `useGlGameRuntime`,
+  `GLProjectionView`, `gl-table-projection`, `GLTenirEcranEquipe`, `GLTourScreen`,
+  `GLTourEquipeActive`, `GLForumView`, `gl-table-interrupteur`).
+
+#### Lot H — Tests et e2e instables (medium)
+
+- **T8** (décision : e2e seul) — `e2e/gl-users-admin.spec.js:93` et `:149` : « Voir comme » sur une
+  liste non bornée (`routes/gl/admin.js:541-544`) ; 15,9 et 15,6 s sur 3 012 joueurs. Correction
+  (variante mesurée, 6,3 s) : après la première ligne, choisir la classe du scénario dans « Filtrer
+  par classe » (`GLPlayersPanel.jsx:304-316`) par un **locator CSS**
+  (`page.locator('label.gl-field').filter({ hasText: 'Filtrer par classe' }).locator('select')`,
+  jamais `getByLabel` : 56 s sur 3 000 lignes), `selectOption(String(classId))`, attendre la
+  réponse `?classId=` ; `classId` relu (`SELECT class_id FROM gl_players WHERE id = ?`) ou ajouté
+  au retour de `seedGlScenario` (`e2e/fixtures/gl.fixture.js:56-61`, compatible). Dans `:149`,
+  attendre la réponse d'usurpation et laisser 20 s à la bannière (`:194`). Pas de purge dans
+  `e2e/global-setup.js` (son en-tête l'interdit, et elle ne retirerait pas les joueurs de
+  `npm test`).
+- **T9** — `tests/clear-site-data.test.js:59-62` prend la photo de
+  `privacy.logout_clear_site_data_scope` avant **chaque** test ; `after()` (`:64-67`) restaure la
+  dernière, prise après `:83` (`cache_storage`). Correction : photo dans `before()`. Et
+  `e2e/fixtures/auth.fixture.js:193-207` (`logoutToAuth`) : attendre « Se connecter » **ou** le
+  dialogue « Confirmation » ; s'il paraît, cliquer « Se déconnecter » ; attente bornée à 15 s
+  (`exact: true` sur les deux noms : sans lui, « Se connecter » attrape « Se déconnecter »).
+- **T10** — `e2e/gl-tenir-trame-ordre-main.spec.js:146` : avant `gros.click()` (`:233`), attendre
+  l'accusé `gl:game:subscribed` de la seconde tablette, lu dans les réponses `GET /socket.io/`
+  (long-polling) : compteur posé par `page.on('response', …)` sur `deux.page` dès son ouverture,
+  remis à zéro au `framenavigated` du cadre principal (le helper `attendre`, `:42-51`, peut
+  recharger), puis `await expect.poll(() => acks).toBeGreaterThan(0)`. Motif :
+  `"gl:game:subscribed",\{"gameId":"?<id>"?\}` (`gameId` est une chaîne ; ne pas ancrer sur `}]`).
+- **T11** — `tests/gl-voile.test.js:57-58` écrit `rang_case` 2 et 10 dans `cz-p1-01` et
+  `cz-p1-02` ; `after()` remet le plancher à 8 d'office (`:72`). Correction : dans `before()`, lire
+  les deux rangs après l'import (`:44`) et le `value_json` de
+  `gameplay.tenir_palissement_rang_plancher` ; dans `after()`, les rétablir (plancher : `DELETE` si
+  la ligne était absente, `UPDATE` sinon, puis `invalidateGameplayCache()`, patron du bonus
+  `:75-84`).
+- **Preuve attendue** : `npm test` puis, sur la même base, `npx playwright test
+e2e/gl-users-admin.spec.js e2e/gl-tenir-trame-ordre-main.spec.js e2e/tasks-full-cycle.spec.js
+--trace off` verts ; `tests/clear-site-data.test.js` puis lecture du réglage : valeur d'avant.
+- **Fichiers autorisés** : `e2e/gl-users-admin.spec.js`, `e2e/fixtures/gl.fixture.js` (retour de
+  `classId` seulement), `tests/clear-site-data.test.js`, `e2e/fixtures/auth.fixture.js`,
+  `e2e/gl-tenir-trame-ordre-main.spec.js`, `tests/gl-voile.test.js`.
+- **Ne pas toucher** : tout code applicatif, `e2e/global-setup.js`, `.github/`.
+- **Vérifications** : communes + e2e G&L ; préfixe `test:`.
+
+#### Lot I — Composition des équipes « Tenir » (medium)
+
+- **C30** — `lib/glTeamComposition.js:503-512` : la branche « Tenir » appelle
+  `composeWithPeopleConstraint` sans `pins` (la branche classique les passe, `:535`) ; `:645`, `:668`
+  : `pinned: true` renvoyé même si l'élève n'est pas dans l'équipe épinglée ; l'explication dit
+  « N épingles » prises en compte (`:684`, `:792-797`). `lib/gl/teamComposition.js:757-804`
+  (`composeWithPeopleConstraint`), `:272-297` (`applyPins`), `:728-755` (`splitPoolByPeople`).
+  Scénario : « Tenir » plateau 1 en brouillon, 12 joueurs, 3 épingles vers l'équipe 3, 4 graines →
+  respectées 3/12, affichées 12/12. Correction : `splitPoolByPeople` et
+  `composeWithPeopleConstraint` reçoivent `pins` ; une épingle impose son vivier (cases 0-1 gnomes,
+  2-3 licornes), placée avant le mélange ; chaque `computeComposition` reçoit les épingles de son
+  vivier en index local (`slot`, `slot - 2`) ; vivier de moins de 2 joueurs : vérifier après coup
+  que l'épingle est tenue (`applyPins` saute en silence une cible hors bornes) ; `pinned` vrai
+  seulement si l'élève est dans l'équipe épinglée ; épingle contraire à la contrainte de peuple
+  (élève contraint d'un peuple, épinglé dans l'autre) : écartée, avertissement
+  `PINS_PEOPLE_CONFLICT { playerIds }` (§ 13.4, point 8). Dialogue
+  (`src/gl/components/mj/GLTeamComposeDialog.jsx`, `movePlayer` `:211-226`) : retirer de ses
+  épingles locales celles que le serveur rend `pinned: false` (sinon le badge reste trompeur) ;
+  clé des avertissements `key={warn.code}` (`:639`) à rendre unique.
+- **C31** — `lib/gl/teamComposition.js:728-755` : les joueurs libres sont mélangés puis répartis en
+  alternance ; `:765-772` (`scopedLocks`) jette les verrous qui chevauchent les deux viviers ;
+  `:798-801` : `lockViolations` ne compte que l'intérieur des viviers. Scénario : 16 joueurs libres,
+  verrou « ensemble » [1, 2], 40 graines → tenu 23/40, 0 violation signalée ; 12 licornes et 6
+  gnomes → 3/3/6/6 sans avertissement. Correction : `splitPoolByPeople` reçoit `locks` ; regrouper
+  les joueurs libres liés « ensemble » (union-find) ; une composante qui contient un joueur
+  contraint suit son peuple ; une composante qui contient un gnome et une licorne contraints compte
+  comme violation ; répartir les composantes de la plus grande à la plus petite ; ajouter les
+  verrous « ensemble » coupés à `raw.lockViolations` (`LOCKS_UNSATISFIED` part alors seul,
+  `lib/glTeamComposition.js:572-574`) ; ne pas compter les « séparés » qui chevauchent ; écart de
+  taille supérieur à 1 → avertissement `TENIR_PEOPLE_UNBALANCED { sizes }` (branche « Tenir »,
+  `:500-526`), sans jamais violer la contrainte dure ; corriger les commentaires « 5/5/5/4 »
+  (`lib/gl/teamComposition.js:753-756`, `lib/glTeamComposition.js:288`).
+- **Tests, rouges d'abord** : `tests/gl-teams-compose-peuples.test.js` (épingles tenues sur
+  plusieurs graines et `pinned` exact ; épingle contraire → avertissement, épingle écartée ; verrou
+  « ensemble » tenu 40/40 ou signalé ; 12/6 → `TENIR_PEOPLE_UNBALANCED` ; les cas existants `:68-131`
+  restent verts) ; `tests-ui/gl/GLTeamComposeDialog.test.jsx` (épingle écartée retirée du badge).
+- **Fichiers autorisés** : `lib/gl/teamComposition.js`, `lib/glTeamComposition.js`,
+  `src/gl/components/mj/GLTeamComposeDialog.jsx`, `src/gl/utils/glTeamCompositionRecipes.js`
+  (libellés d'avertissement, facultatif) ; les tests ci-dessus ; docs `docs/API.md` (`:288`, codes
+  d'avertissement, y compris `TENIR_FOUR_TEAMS` et `TENIR_PEOPLE_INVERTED`, qui y manquent déjà),
+  `docs/reference/gl/guide-du-mj.md` (composition, `:45-50`).
+- **Ne pas toucher** : `routes/gl/*`, tout fichier des lots C et D.
+- **Vérifications** : communes.
+
+### 13.6 Lot G, en attente : corrections que le prof fait lui-même en prod
+
+Le prof corrige ces contenus **lui-même** en production. Aucun lot de ce circuit ne les touche, et
+aucune migration n'est réservée : le report dans le dépôt (migration gardée par l'ancienne valeur
+exacte de chaque colonne, patron de la 405, relecture `gl-relecteur-science`) se fera plus tard,
+après ses corrections, sur le numéro libre à ce moment-là. État relu en prod le 2 décembre 2026
+(lecture seule) : **rien n'est encore corrigé**.
+
+| Constat | Objet                           | À corriger                                                                                                                                                                                                                                                             |
+| ------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| C35     | QCM0195, photo                  | `photo_filename` `קיבוץ_בית_אורן_(73).JPG` (Chenspec, CC BY-SA 3.0) montre un oxalis et une euphorbe en Israël, sous le sujet « Jacinthes des bois en fleurs » : la remplacer par une photo de jacinthes des bois en sous-bois (crédit, licence, `photo_*` cohérents). |
+| C36     | QCM0037, distracteurs           | Choix A, B, D, E en « Pour… », bonne réponse C « L'eau ne restera pas longtemps. » : rendre les choix parallèles (par exemple C « Pour profiter de l'eau, qui ne restera pas longtemps. », ou les quatre autres sans « Pour »).                                        |
+| C36     | QCM0037, lien SP0019            | Ajouter le rattachement `species` SP0019 (rose de Jéricho, _Anastatica hierochuntica_), espèce de la photo.                                                                                                                                                            |
+| C37     | QCM0364, légende                | `photo_legende` « Lynx boréal : son cycle population suit celui du lièvre variable » (photo : un lynx du Canada) → par exemple « Lynx du Canada : son nombre suit celui du lièvre d'Amérique, sa proie ».                                                              |
+| C37     | QCM0364, lien SP0140            | Retirer le rattachement `species` SP0140 (lynx boréal), ou situer la question au Canada (le lien SP0145, lièvre variable, est à revoir avec lui).                                                                                                                      |
+| C37     | `gl_species_interactions` id 12 | « Lynx du Canada (SP0141) prédate Lièvre variable (SP0145) » est faux (le lynx du Canada mange le lièvre d'Amérique, absent du catalogue) : retirer le lien, ou ajouter le lièvre d'Amérique.                                                                          |
+| C37     | Fiche SP0093 (anémone des bois) | `adaptations_cles` « Bulbe, fleurs blanches précoces, … » : c'est un **rhizome** (tige souterraine). QCM0195 renvoie l'élève à cette fiche.                                                                                                                            |
+
+Le prof peut aussi, s'il le souhaite, écrire « fin mai » dans l'énoncé de QCM0195 (sans gravité,
+§ 6). Une fois ses corrections faites, une session de report écrira la migration sur les nouvelles
+valeurs, gardée par les anciennes ci-dessus.

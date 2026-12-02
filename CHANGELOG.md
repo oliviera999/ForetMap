@@ -9,6 +9,20 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Documentation — G&L : revue avant correction de l'audit du 3 décembre 2026
+
+- `docs/AUDIT_BUGS_GL_2026-12-03.md`, § 13 : les 28 constats revus sur `main` (v1.271.7) et rejoués
+  par des tests jetables sur des bases locales neuves : 24 confirmés à corriger (21 rejoués rouges,
+  3 lus), 3 contenus (C35 à C37) confirmés en prod le 02/12 et laissés au prof, qui les corrige
+  lui-même, T12 inchangé (aucune modification de `.github/`) ; un signalé écarté (Bourrasque à
+  recul). Défauts voisins trouvés (bouton « Supprimer » sur « Détacher », journal et clôture du nid
+  au Seuil, Abri et Farce sans cible, aides de test qui ignoreraient un catalogue en erreur).
+  Décisions du prof du 1er décembre appliquées (M25, M26, S29-S30, C29 option B, J26, T8, T12, lot
+  G) ; huit lots définitifs A, B, C, D, E, F, H, I sans fichier de code partagé, avec leurs
+  consignes ; aucune migration réservée ; lot G en attente des corrections du prof en prod. § 12
+  coché.
+- `docs/audits/README.md` : statut de l'audit mis à jour.
+
 ### Documentation — G&L : audit des bugs du 3 décembre 2026 (cinquième passe)
 
 - `docs/AUDIT_BUGS_GL_2026-12-03.md` : relecture du code de #840 (onze lots A à K du circuit 3), des
