@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime-XKyaHtl9.js";import{en as t}from"./icons-DLPkQdsV.js";var n=e(t()),r=6e3,i=4e3;function a(e=i){let[t,r]=(0,n.useState)(null);return(0,n.useEffect)(()=>{if(!t)return;let n=setTimeout(()=>r(null),e);return()=>clearTimeout(n)},[t,e]),[t,r]}export{i as n,a as r,r as t};
