@@ -143,6 +143,14 @@ export const GL_TEAM_COMPOSE_WARNING_LABELS = Object.freeze({
     'Peuple de la première équipe choisi pour éviter des troisièmes tours consécutifs dans le même peuple.',
   VITALITY_FLOOR:
     'Une équipe au moins n’a aucune ressource pour un sort : le plancher de vitalité n’est pas tenu.',
+  TENIR_FOUR_TEAMS:
+    '« Tenir à deux » : quatre équipes (deux gnomes, deux licornes), rebrassées à chaque chapitre.',
+  TENIR_PEOPLE_INVERTED:
+    'Chaque élève joue le peuple opposé à celui du chapitre précédent (règle du plateau pair).',
+  TENIR_PEOPLE_UNBALANCED:
+    'Les peuples imposés par le chapitre précédent sont déséquilibrés : les équipes n’ont pas toutes le même effectif.',
+  PINS_PEOPLE_CONFLICT:
+    'Épingle écartée : l’élève doit jouer l’autre peuple à ce chapitre. Son badge « Épinglé » a été retiré.',
 });
 
 /** Politiques d'équipes d'une classe (miroir de `TEAM_POLICIES`, lib/gl/teamComposition.js). */

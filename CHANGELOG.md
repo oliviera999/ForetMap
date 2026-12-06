@@ -49,6 +49,21 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - **E39** : la réponse du POST d'un nouveau repère ne vide plus le formulaire quand le prof a ouvert
   un autre repère, ou relancé un ajout, pendant l'envoi.
 - Docs : `docs/API.md` (repères), `docs/reference/gl/carte-du-royaume.md`.
+### Corrigé — G&L : composition des équipes « Tenir à deux » (lot I, audit du 3 décembre 2026)
+
+- **C30** : en « Tenir à deux », les épingles de l'aperçu de composition sont enfin appliquées. Une
+  épingle impose le peuple de l'élève (équipes 0-1 gnomes, 2-3 licornes) et son équipe ; « Épinglé »
+  n'est rendu que si l'élève est réellement dans l'équipe visée, et l'explication ne compte que les
+  épingles tenues. Une épingle contraire au peuple imposé (plateau pair) est écartée avec
+  l'avertissement `PINS_PEOPLE_CONFLICT { playerIds }` ; le dialogue retire de ses épingles celles
+  que le serveur rend `pinned: false`. Clé des avertissements rendue unique.
+- **C31** : les joueurs liés par un verrou « ensemble » sont regroupés avant la répartition en
+  viviers de peuple (une composante suit le peuple imposé d'un de ses membres) ; un verrou coupé par
+  la contrainte de peuple compte désormais dans `LOCKS_UNSATISFIED`. Un écart d'effectif supérieur
+  à 1 dû aux peuples imposés est signalé (`TENIR_PEOPLE_UNBALANCED { sizes }`), sans jamais violer
+  la contrainte de peuple. Libellés des avertissements « Tenir » ajoutés au dialogue.
+- Doc : `docs/API.md` (codes d'avertissement, dont `TENIR_FOUR_TEAMS` et `TENIR_PEOPLE_INVERTED`),
+  `docs/reference/gl/guide-du-mj.md` (épingles et verrous en « Tenir à deux »).
 
 ### Documentation — G&L : revue avant correction de l'audit du 3 décembre 2026
 
