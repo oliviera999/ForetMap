@@ -38,6 +38,40 @@ async function ouvrir(browser, options = TABLETTE) {
   return { context, page };
 }
 
+/**
+ * T10 (audit G&L du 03/12) : compte les accusés `gl:game:subscribed` reçus par une tablette, lus
+ * dans les réponses du long-polling `GET /socket.io/` (aucun indicateur dans le DOM). Le compteur
+ * est posé dès l'ouverture de la page et ne retient que le socket courant : chaque accusé est
+ * rangé sous la session Engine.IO (`sid`) qui l'a reçu, et seule compte la dernière session vue.
+ * `attendre` peut recharger la page (nouveau socket, nouveau `sid`) : l'accusé de l'ancienne page
+ * ne compte plus, sans dépendre des évènements de navigation (un rechargement et un changement
+ * d'URL par l'history API s'y ressemblent). `gameId` part en chaîne : le motif accepte les deux
+ * formes et ne s'ancre pas sur la fin de trame.
+ */
+function compterLesAccuses(page, gameId) {
+  const motif = new RegExp(`"gl:game:subscribed",\\{"gameId":"?${gameId}"?\\}`);
+  const parSession = new Map();
+  let sessionCourante = null;
+  const sidDe = (url) => new URL(url).searchParams.get('sid');
+  page.on('request', (req) => {
+    if (!req.url().includes('/socket.io/')) return;
+    const sid = sidDe(req.url());
+    if (sid) sessionCourante = sid;
+  });
+  page.on('response', async (res) => {
+    if (!res.url().includes('/socket.io/') || res.request().method() !== 'GET') return;
+    const sid = sidDe(res.url());
+    if (!sid) return;
+    const corps = await res.text().catch(() => '');
+    if (motif.test(corps)) parSession.set(sid, (parSession.get(sid) || 0) + 1);
+  });
+  return {
+    get accuses() {
+      return sessionCourante ? parSession.get(sessionCourante) || 0 : 0;
+    },
+  };
+}
+
 /** Recharge la page jusqu'à ce que l'attente passe (le temps réel peut tarder sous charge). */
 async function attendre(page, verif, timeout = 60_000) {
   await expect(async () => {
@@ -200,6 +234,7 @@ test.describe('GL — lot moteur-5 : cartes mélangées, ligne d’Olu de la mai
     };
     const rejoindre = async ({ premiere }) => {
       const tablette = await ouvrir(browser);
+      tablette.abonnement = compterLesAccuses(tablette.page, gameId);
       await servirPlateau(tablette.page);
       await tablette.page.goto(`/?classe=${encodeURIComponent(jeton)}`);
       await tablette.page.getByTestId(`gl-class-link-team-${gnomes.id}`).click();
@@ -228,6 +263,14 @@ test.describe('GL — lot moteur-5 : cartes mélangées, ligne d’Olu de la mai
       ),
     );
     expect(await mains(), 'personne n’a encore pris la main').toHaveLength(0);
+    // T10 : « Répondre » est lu par un GET au montage ; la seconde tablette ne voit la main prise
+    // que si son socket est déjà dans la salle de la partie. On attend son accusé avant le clic.
+    await expect
+      .poll(() => deux.abonnement.accuses, {
+        message: 'accusé gl:game:subscribed de la seconde tablette',
+        timeout: 30_000,
+      })
+      .toBeGreaterThan(0);
 
     // La première tablette ouvre la question de la case : elle prend la main et la garde.
     await gros.click();

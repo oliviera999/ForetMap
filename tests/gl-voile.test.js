@@ -29,6 +29,10 @@ const { invalidateGameplayCache } = require('../lib/glSettings');
 let ctx;
 /** Valeur du bonus du dé gris avant la suite (null : ligne absente). */
 let bonusAvant = null;
+/** Valeur du plancher de pâlissement avant la suite (null : ligne absente). */
+let plancherAvant = null;
+/** Rangs de case de cz-p1-01 et cz-p1-02 après l'import, avant que la suite les force. */
+let rangsAvant = [];
 const auth = (t) => ({ Authorization: `Bearer ${t}` });
 const api = (path) => `/api/gl/games/${ctx.game.id}${path}`;
 
@@ -43,6 +47,15 @@ before(async () => {
   ctx = await createTenirGame({ stamp: Date.now() });
   await importExempleChasse(db, { game: ctx.game });
   await request(app).get(api('/tenir')).set(auth(ctx.adminToken)).expect(200);
+  // T11 (audit du 03/12) : photo des réglages que la suite force, rendue telle quelle en `after()`.
+  rangsAvant = await db.queryAll(
+    'SELECT id, rang_case FROM gl_chasse_zones WHERE zone_key IN (?, ?)',
+    ['cz-p1-01', 'cz-p1-02'],
+  );
+  const plancher = await queryOne('SELECT value_json FROM gl_settings WHERE `key` = ?', [
+    'gameplay.tenir_palissement_rang_plancher',
+  ]);
+  plancherAvant = plancher ? plancher.value_json : null;
   // E3 (plancher de pâlissement, défaut 8) : cette suite vérifie le pâlissement « d'avant »
   // (toute zone sous le voile pâlit) ; le plancher est testé dans gl-tenir-equilibrage.
   await setGlSetting('gameplay.tenir_palissement_rang_plancher', 0);
@@ -68,18 +81,28 @@ before(async () => {
   await ouvrirTourEnJeu(request, app, ctx);
 });
 
-after(async () => {
-  await setGlSetting('gameplay.tenir_palissement_rang_plancher', 8);
-  // T5 (audit du 02/12) : remettre la valeur trouvée (E1 sur une base neuve) au lieu de
-  // supprimer la ligne, qui laissait les fichiers suivants sur le défaut du code.
-  if (bonusAvant === null) {
-    await execute('DELETE FROM gl_settings WHERE `key` = ?', [
-      'gameplay.tenir_voile_bonus_par_plateau',
-    ]);
+/** Rend un réglage G&L tel qu'il était : ligne supprimée si elle était absente. */
+async function restaurerReglage(key, valeurAvant) {
+  if (valeurAvant === null) {
+    await execute('DELETE FROM gl_settings WHERE `key` = ?', [key]);
   } else {
     await execute('UPDATE gl_settings SET value_json = ?, updated_at = NOW() WHERE `key` = ?', [
-      typeof bonusAvant === 'string' ? bonusAvant : JSON.stringify(bonusAvant),
-      'gameplay.tenir_voile_bonus_par_plateau',
+      typeof valeurAvant === 'string' ? valeurAvant : JSON.stringify(valeurAvant),
+      key,
+    ]);
+  }
+}
+
+after(async () => {
+  // T5 (audit du 02/12) et T11 (audit du 03/12) : remettre les valeurs trouvées au lieu d'une
+  // valeur devinée (plancher à 8) ou d'une suppression, qui laissaient les fichiers suivants
+  // sur un état que la base n'avait pas.
+  await restaurerReglage('gameplay.tenir_palissement_rang_plancher', plancherAvant);
+  await restaurerReglage('gameplay.tenir_voile_bonus_par_plateau', bonusAvant);
+  for (const zone of rangsAvant) {
+    await execute('UPDATE gl_chasse_zones SET rang_case = ? WHERE id = ?', [
+      zone.rang_case,
+      zone.id,
     ]);
   }
   invalidateGameplayCache();

@@ -110,6 +110,30 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   pot ramène aux paramètres, « Ne pas lancer » aussi (paramètres remis à zéro).
 - **S33** : `docs/API.md`, `docs/GL_TENIR_A_DEUX_REGLES.md` et
   `docs/reference/gl/economie-marche-sorts.md` remis d'accord avec le code.
+### Tests — G&L et ForetMap : tests et e2e instables (audit du 3 décembre 2026, lot H)
+
+- **T8** — `e2e/gl-users-admin.spec.js` : les deux scénarios « Voir comme » filtrent l'écran sur la
+  classe du scénario (« Filtrer par classe », locator CSS) avant de cliquer, au lieu de dessiner
+  toute la liste des joueurs accumulés par `npm test` ; la requête non filtrée du premier
+  chargement est aussi bornée à cette classe par `page.route` (côté test : sur 3 000 joueurs, elle
+  dépassait parfois 30 s avant même que le filtre soit utilisable). Le scénario MJ attend la
+  réponse d'usurpation et laisse 20 s à la bannière. `seedGlScenario` renvoie aussi `classId`.
+  Route et écran inchangés (décision du 1er décembre : e2e seul).
+- **T9** — `tests/clear-site-data.test.js` : la photo du réglage
+  `privacy.logout_clear_site_data_scope` est prise une fois, avant la suite, et un dernier test
+  vérifie qu'elle est rendue (la base restait en `cache_storage`, « mode borne »).
+  `logoutToAuth` (`e2e/fixtures/auth.fixture.js`) accepte le dialogue « Confirmation » de la
+  déconnexion s'il paraît et borne l'attente à 15 s (le test restait suspendu 10 min). Trouvé en
+  rejouant la preuve, même sur une base neuve : `waitForStudentAssignedTask` attendait un tableau
+  nu de `GET /api/tasks`, qui renvoie une enveloppe paginée `{ items, hasMore }` depuis l'audit du
+  26/11 (P1) ; l'aide lit `items` et parcourt les pages (la tâche de l'élève peut être au-delà des
+  200 premières après `npm test`).
+- **T10** — `e2e/gl-tenir-trame-ordre-main.spec.js` : avant que la première tablette prenne la main,
+  le scénario attend l'accusé `gl:game:subscribed` de la seconde, lu dans les réponses du
+  long-polling et rattaché à son socket courant (un rechargement repart de zéro).
+- **T11** — `tests/gl-voile.test.js` : les rangs de case de `cz-p1-01` et `cz-p1-02` et le plancher
+  de pâlissement sont lus avant la suite et rendus tels quels (ligne supprimée si elle était
+  absente), au lieu de laisser 2 et 10 et de forcer le plancher à 8.
 
 ### Documentation — G&L : revue avant correction de l'audit du 3 décembre 2026
 
