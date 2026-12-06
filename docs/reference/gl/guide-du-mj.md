@@ -45,7 +45,14 @@ réservés à l'admin ; ceux d'une partie se règlent depuis la console.
    « Péripéties »). « Revenir aux réglages du profil » efface vos retouches.
 3. **Composer les équipes** : onglet « Équipes & effectifs », « Composer automatiquement ». Quatre équipes, deux de
    chaque peuple ; la composition rebrasse la classe et fait changer de peuple chacun quand il le faut (entre les
-   chapitres 1 et 2, puis 3 et 4). Relire, déplacer, appliquer. Recomposer déconnecte les tablettes. **Le peuple
+   chapitres 1 et 2, puis 3 et 4). Relire, déplacer, appliquer. Un élève déplacé à la main est **épinglé** : il reste
+   dans cette équipe à chaque « Régénérer ». Une épingle chez les gnomes (deux premières équipes) ou chez les licornes
+   (deux dernières) fixe aussi son peuple ; si l'élève doit jouer l'autre peuple à ce chapitre, l'épingle est écartée,
+   son badge « Épinglé » disparaît et un avertissement le dit. Deux élèves liés par un verrou « ensemble » restent
+   dans le même peuple ; si le changement de peuple les sépare forcément, un avertissement le signale. Quand les
+   peuples imposés sont déséquilibrés (beaucoup plus d'anciens gnomes que d'anciennes licornes, par exemple), les
+   équipes n'ont pas toutes le même effectif : un avertissement l'indique, déplacez à la main si besoin.
+   Recomposer déconnecte les tablettes. **Le peuple
    d'une équipe se fixe au démarrage** : une fois la partie lancée, le menu « Type » de l'équipe est grisé (son nom,
    sa mascotte et sa couleur restent modifiables) ; les défis ouverts et les pages de la chasse en dépendent. Le
    jeu classique suit la même règle. **Le chapitre aussi** : hors brouillon, le menu « Chapitre » d'une partie
