@@ -1,5 +1,6 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
+import { AppDialogsProvider } from '../../src/shared/components/AppDialogsProvider.jsx';
 import { GLChasseZonesEditorPanel } from '../../src/gl/components/GLChasseZonesEditorPanel.jsx';
 
 // Audit du 01/12/2026, C22 : « Revenir au contour du fichier » pour une zone retracée à l'écran.
@@ -155,5 +156,29 @@ describe('GLChasseZonesEditorPanel — confirmation avant d’effacer un tracé 
       ),
     );
     expect(await screen.findByRole('status')).toHaveTextContent('Contour de cz-p1-01 effacé.');
+  });
+});
+
+/** E40 (audit G&L du 03/12) : le bouton rouge dit ce qu'il fait, pas « Supprimer ». */
+describe('GLChasseZonesEditorPanel — libellé du bouton de confirmation (E40)', () => {
+  beforeEach(() => {
+    apiGlMock.mockReset();
+    vi.restoreAllMocks();
+    apiGlMock.mockImplementation(async (_path, method) => {
+      if (method) return zone({ modifieEcran: false });
+      return { items: [zone({ modifieEcran: true })] };
+    });
+  });
+
+  test('« Revenir au contour du fichier » : le bouton dit « Revenir au fichier »', async () => {
+    render(
+      <AppDialogsProvider>
+        <GLChasseZonesEditorPanel plateauNumber={1} />
+      </AppDialogsProvider>,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Revenir au contour du fichier' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByRole('button', { name: 'Revenir au fichier' })).toBeInTheDocument();
+    expect(within(dialog).queryByRole('button', { name: 'Supprimer' })).not.toBeInTheDocument();
   });
 });

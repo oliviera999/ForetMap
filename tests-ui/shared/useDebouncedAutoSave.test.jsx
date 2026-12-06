@@ -1,4 +1,4 @@
-import { describe, test, expect } from 'vitest';
+import { describe, test, expect, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { useDebouncedAutoSave } from '../../src/shared/hooks/useDebouncedAutoSave.js';
 
@@ -338,5 +338,161 @@ describe('useDebouncedAutoSave — saisie en file d’une fiche quittée (audit 
       await controlled.releaseNext();
     });
     expect(result.current.isDirty).toBe(false);
+  });
+});
+
+/**
+ * Audit G&L du 03/12, E41 : l'échec de l'envoi d'une fiche quittée ne retire que sa propre place
+ * dans la file et ne pose pas l'erreur sur la fiche ouverte. Il est signalé à part, avec le nom
+ * de la fiche et un moyen d'y revenir (choix du prof du 02/12, point 3).
+ */
+function renderLabelled(controlled, initialProps, options = {}) {
+  const reopens = {};
+  const view = renderHook(
+    ({ value, resetKey }) => {
+      if (!reopens[resetKey]) reopens[resetKey] = vi.fn();
+      return useDebouncedAutoSave({
+        value,
+        resetKey,
+        debounceMs: 60_000,
+        onSave: controlled.factory({ key: resetKey, value }),
+        entryLabel: `Fiche ${resetKey}`,
+        onReopen: reopens[resetKey],
+        ...options,
+      });
+    },
+    { initialProps },
+  );
+  return { ...view, reopens };
+}
+
+describe('useDebouncedAutoSave — échec de l’envoi d’une fiche quittée (audit G&L du 03/12, E41)', () => {
+  for (const keepQueuedOnReset of [false, true]) {
+    const mode = keepQueuedOnReset ? 'avec `keepQueuedOnReset`' : 'par défaut';
+
+    test(`${mode} : la frappe de la fiche ouverte part et l’erreur n’est pas posée sur elle`, async () => {
+      const controlled = makeControlledSave();
+      const { result, rerender } = renderLabelled(
+        controlled,
+        { value: 'a', resetKey: 'k1' },
+        { keepQueuedOnReset },
+      );
+
+      rerender({ value: 'b', resetKey: 'k1' });
+      await flushNow(result);
+      rerender({ value: 'X', resetKey: 'k2' });
+      rerender({ value: 'XY', resetKey: 'k2' });
+      await flushNow(result);
+
+      await act(async () => {
+        await controlled.failNext();
+      });
+      expect(controlled.calls.map((c) => c.label)).toEqual([
+        { key: 'k1', value: 'b' },
+        { key: 'k2', value: 'XY' },
+      ]);
+      expect(result.current.error).toBe('');
+      expect(result.current.status).not.toBe('error');
+      expect(result.current.leftError).toMatchObject({ label: 'Fiche k1' });
+      expect(result.current.leftError.message).toContain('« Fiche k1 »');
+
+      await act(async () => {
+        await controlled.releaseNext();
+      });
+      expect(result.current.isDirty).toBe(false);
+      // L'envoi réussi de la fiche ouverte ne masque pas l'échec de la fiche quittée.
+      expect(result.current.leftError).toMatchObject({ label: 'Fiche k1' });
+    });
+  }
+
+  test('par défaut, la saisie de la fiche ouverte n’est plus perdue en passant à une troisième', async () => {
+    const controlled = makeControlledSave();
+    const { result, rerender } = renderLabelled(controlled, { value: 'a', resetKey: 'k1' });
+
+    rerender({ value: 'b', resetKey: 'k1' });
+    await flushNow(result);
+    rerender({ value: 'X', resetKey: 'k2' });
+    rerender({ value: 'XY', resetKey: 'k2' });
+    await flushNow(result);
+    await act(async () => {
+      await controlled.failNext();
+    });
+    // La frappe de k2 est partie à la fin de l'échec : passer à k3 ne la perd pas.
+    rerender({ value: 'Z', resetKey: 'k3' });
+    await act(async () => {
+      await controlled.releaseNext();
+    });
+    expect(controlled.calls.map((c) => c.label)).toEqual([
+      { key: 'k1', value: 'b' },
+      { key: 'k2', value: 'XY' },
+    ]);
+  });
+
+  test('« Rouvrir » appelle le `onReopen` de la fiche quittée et retire le message', async () => {
+    const controlled = makeControlledSave();
+    const { result, rerender, reopens } = renderLabelled(controlled, {
+      value: 'a',
+      resetKey: 'k1',
+    });
+
+    rerender({ value: 'b', resetKey: 'k1' });
+    await flushNow(result);
+    rerender({ value: 'X', resetKey: 'k2' });
+    await act(async () => {
+      await controlled.failNext();
+    });
+    expect(typeof result.current.leftError.reopen).toBe('function');
+    act(() => {
+      result.current.leftError.reopen();
+    });
+    expect(reopens.k1).toHaveBeenCalledTimes(1);
+    expect(reopens.k2).not.toHaveBeenCalled();
+    expect(result.current.leftError).toBeNull();
+  });
+
+  test('revenir à la fiche quittée par un autre chemin retire aussi le message', async () => {
+    const controlled = makeControlledSave();
+    const { result, rerender } = renderLabelled(controlled, { value: 'a', resetKey: 'k1' });
+
+    rerender({ value: 'b', resetKey: 'k1' });
+    await flushNow(result);
+    rerender({ value: 'X', resetKey: 'k2' });
+    await act(async () => {
+      await controlled.failNext();
+    });
+    expect(result.current.leftError).not.toBeNull();
+    rerender({ value: 'a', resetKey: 'k1' });
+    expect(result.current.leftError).toBeNull();
+  });
+
+  test('sans nom de fiche : message de repli, sans « Rouvrir » si aucun `onReopen`', async () => {
+    const controlled = makeControlledSave();
+    const { result, rerender } = renderAutoSave(controlled, { value: 'a', resetKey: 'k1' });
+
+    rerender({ value: 'b', resetKey: 'k1' });
+    await flushNow(result);
+    rerender({ value: 'X', resetKey: 'k2' });
+    await act(async () => {
+      await controlled.failNext();
+    });
+    expect(result.current.error).toBe('');
+    expect(result.current.leftError.message).toBe(
+      'La fiche précédente n’a pas été enregistrée. Rouvrez-la pour vérifier.',
+    );
+    expect(result.current.leftError.reopen).toBeUndefined();
+  });
+
+  test('un échec sur la fiche ouverte reste son erreur, sans message de fiche quittée', async () => {
+    const controlled = makeControlledSave();
+    const { result, rerender } = renderLabelled(controlled, { value: 'a', resetKey: 'k1' });
+
+    rerender({ value: 'b', resetKey: 'k1' });
+    await flushNow(result);
+    await act(async () => {
+      await controlled.failNext();
+    });
+    expect(result.current.status).toBe('error');
+    expect(result.current.error).toBe('Refusé');
+    expect(result.current.leftError).toBeNull();
   });
 });

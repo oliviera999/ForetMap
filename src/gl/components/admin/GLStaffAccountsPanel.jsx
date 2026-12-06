@@ -57,6 +57,8 @@ export function GLStaffAccountsPanel({ currentAdminId = null }) {
     const ok = await confirm({
       message: `Détacher « ${item.displayName} » de son ${account} ? Le prochain enseignant qui se connecte avec l’adresse ${item.email} reprendra ce compte maître du jeu.`,
       danger: true,
+      // E40 bis (audit 03/12) : sans libellé, le bouton rouge disait « Supprimer ».
+      confirmLabel: 'Détacher',
     });
     if (!ok) return;
     setBusyId(item.id);

@@ -1,5 +1,6 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
+import { AppDialogsProvider } from '../../src/shared/components/AppDialogsProvider.jsx';
 import { GLStaffAccountsPanel } from '../../src/gl/components/admin/GLStaffAccountsPanel.jsx';
 import { GLUsersAdminView } from '../../src/gl/components/GLUsersAdminView.jsx';
 
@@ -100,6 +101,23 @@ describe('GLStaffAccountsPanel', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Détacher du compte Bois Vivant' }));
     await waitFor(() => expect(window.confirm).toHaveBeenCalled());
     expect(apiGlMock).not.toHaveBeenCalledWith('/api/gl/admin/staff/7/detacher-foretmap', 'POST');
+  });
+});
+
+/** E40 bis (audit G&L du 03/12) : le bouton rouge dit « Détacher », pas « Supprimer ». */
+describe('GLStaffAccountsPanel — libellé du bouton de confirmation (E40 bis)', () => {
+  test('détacher : le bouton de la confirmation dit « Détacher »', async () => {
+    apiGlMock.mockReset();
+    apiGlMock.mockResolvedValue({ items: [lie] });
+    render(
+      <AppDialogsProvider>
+        <GLStaffAccountsPanel currentAdminId="1" />
+      </AppDialogsProvider>,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Détacher du compte Bois Vivant' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByRole('button', { name: 'Détacher' })).toBeInTheDocument();
+    expect(within(dialog).queryByRole('button', { name: 'Supprimer' })).not.toBeInTheDocument();
   });
 });
 

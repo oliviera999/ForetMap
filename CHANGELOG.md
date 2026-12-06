@@ -9,6 +9,22 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : hook d'enregistrement automatique et éditeurs d'administration (audit du 3 décembre 2026, lot E)
+
+- **E41** — `useDebouncedAutoSave` (partagé avec ForetMap) : l'échec de l'envoi d'une fiche
+  quittée ne retire plus que sa propre place dans la file (la frappe de la fiche ouverte part, avec
+  ou sans `keepQueuedOnReset`) et ne pose plus l'erreur sur la fiche ouverte. Il est signalé à
+  part, sous un identifiant propre de la pastille d'état : « La fiche « … » n'a pas été
+  enregistrée. Rouvrez-la pour vérifier. », avec une action « Rouvrir ». Nouvelles options
+  `entryLabel` (nom de la fiche) et `onReopen`, nouveau retour `leftError` ; le message disparaît à
+  la réouverture de la fiche, par `dismiss` ou au démontage. Sans nom, message de repli « La fiche
+  précédente… ».
+- **E38** — Photo de QCM : l'adresse collée pendant le POST de création n'est plus effacée à la
+  réponse ; elle part à la sortie du champ, et l'avis « Crédit et licence à renseigner » reste.
+- **E40, E40 bis** — Confirmations « danger » : le bouton rouge dit « Revenir au fichier » (zones de
+  chasse), « Abandonner les réglages » (grimoire), « Remettre la version du fichier » (sort du
+  grimoire) et « Détacher » (comptes maître du jeu), au lieu de « Supprimer ».
+
 ### Documentation — G&L : revue avant correction de l'audit du 3 décembre 2026
 
 - `docs/AUDIT_BUGS_GL_2026-12-03.md`, § 13 : les 28 constats revus sur `main` (v1.271.7) et rejoués

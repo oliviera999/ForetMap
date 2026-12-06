@@ -1,4 +1,4 @@
-import { describe, test, expect } from 'vitest';
+import { describe, test, expect, vi } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
 import { useDebouncedAutoSave } from '../../src/shared/hooks/useDebouncedAutoSave.js';
 import { subscribeAppStatus } from '../../src/shared/appStatusEvents.js';
@@ -149,5 +149,71 @@ describe('useDebouncedAutoSave — enregistrement sauté pendant un envoi', () =
     });
     expect(calls).toEqual([2]);
     expect(result.current.status).toBe('error');
+  });
+});
+
+/**
+ * Audit G&L du 03/12, E41 (choix du prof du 02/12, point 3) : l'échec de l'envoi d'une fiche
+ * quittée est publié sous un identifiant propre, nomme la fiche et propose « Rouvrir » ; il n'est
+ * jamais l'état d'erreur de la fiche ouverte.
+ */
+describe('useDebouncedAutoSave — échec d’une fiche quittée sur la pastille (E41)', () => {
+  test('message distinct, nommé, avec « Rouvrir » ; retiré à la réouverture', async () => {
+    const events = [];
+    const unsubscribe = subscribeAppStatus((detail) => events.push(detail));
+    const reopenA = vi.fn();
+    let rejectA = () => {};
+    try {
+      const { result, rerender, unmount } = renderHook(
+        ({ value, resetKey, label, onReopen }) =>
+          useDebouncedAutoSave({
+            value,
+            resetKey,
+            debounceMs: 60_000,
+            entryLabel: label,
+            onReopen,
+            onSave: () =>
+              resetKey === 'A'
+                ? new Promise((_resolve, reject) => {
+                    rejectA = () => reject(new Error('Refusé'));
+                  })
+                : Promise.resolve(),
+          }),
+        {
+          initialProps: { value: 'a', resetKey: 'A', label: 'Le chêne', onReopen: reopenA },
+        },
+      );
+      rerender({ value: 'ab', resetKey: 'A', label: 'Le chêne', onReopen: reopenA });
+      await act(async () => {
+        void result.current.flush();
+        await Promise.resolve();
+      });
+      const mainId = events.find((e) => e.kind === 'saving').id;
+      rerender({ value: 'b', resetKey: 'B', label: 'Le hêtre', onReopen: vi.fn() });
+      await act(async () => {
+        rejectA();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+
+      expect(events.some((e) => e.id === mainId && e.kind === 'error')).toBe(false);
+      const left = events.find((e) => e.kind === 'error');
+      expect(left).toBeTruthy();
+      expect(left.id).not.toBe(mainId);
+      expect(left.message).toBe(
+        'La fiche « Le chêne » n’a pas été enregistrée. Rouvrez-la pour vérifier.',
+      );
+      expect(left.action?.label).toBe('Rouvrir');
+
+      act(() => {
+        left.action.onClick();
+      });
+      expect(reopenA).toHaveBeenCalledTimes(1);
+      await waitFor(() => {
+        expect(events.some((e) => e.id === left.id && e.kind === 'clear')).toBe(true);
+      });
+      unmount();
+    } finally {
+      unsubscribe();
+    }
   });
 });

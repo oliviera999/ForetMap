@@ -1,5 +1,5 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { GLQcmQuestionEditorPanel } from '../../src/gl/components/admin/GLQcmQuestionEditorPanel.jsx';
 import {
   adressePhotoValide,
@@ -242,6 +242,102 @@ describe('GLQcmQuestionEditorPanel — adresse de photo enregistrée à la sorti
     expect(puts()).toHaveLength(0);
     expect(screen.getByLabelText('Photo — crédit (auteur / source)')).toHaveValue(
       'Jean Photographe',
+    );
+  }, 8000);
+});
+
+/**
+ * E38 (audit G&L du 03/12) — pendant le POST de création, l'adresse collée sans quitter le champ
+ * était effacée à la réponse (le code sélectionné passe de rien au code créé) : la sortie du champ
+ * n'enregistrait plus rien et l'avis « Crédit et licence à renseigner » disparaissait. Ouvrir une
+ * question existante depuis une fiche neuve vide toujours le brouillon.
+ */
+describe('GLQcmQuestionEditorPanel — adresse saisie pendant la création (E38)', () => {
+  const NOUVELLE = 'https://upload.wikimedia.org/fennec.jpg';
+  let postCreate;
+
+  beforeEach(() => {
+    postCreate = null;
+    apiGlMock.mockReset();
+    apiGlMock.mockImplementation(async (path, method, payload) => {
+      if (path === '/api/gl/biomes') return [{ slug: 'foret', nom: 'Forêt' }];
+      if (path === '/api/gl/qcm/categories') return [{ slug: 'faune', nom: 'Faune' }];
+      if (path.startsWith('/api/gl/admin/qcm/questions?')) {
+        return { items: [biomeQuestion({ question_code: 'QF100', question: 'Autre question' })] };
+      }
+      if (path === '/api/gl/admin/qcm/questions/next-code') return { question_code: 'QF777' };
+      if (path === '/api/gl/admin/qcm/questions' && method === 'POST') {
+        return new Promise((resolve) => {
+          postCreate = () => resolve({ question: biomeQuestion({ ...payload }) });
+        });
+      }
+      if (path === '/api/gl/admin/qcm/questions/QF777' && method === 'PUT') {
+        return { question: biomeQuestion(payload) };
+      }
+      if (path === '/api/gl/admin/qcm/questions/QF100') {
+        return { question: biomeQuestion({ question_code: 'QF100', question: 'Autre question' }) };
+      }
+      return {};
+    });
+  });
+
+  const puts = () => apiGlMock.mock.calls.filter(([, method]) => method === 'PUT');
+
+  async function nouvelleQuestionAvecPostEnVol() {
+    render(<GLQcmQuestionEditorPanel />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Nouvelle question' }));
+    await screen.findByDisplayValue('QF777');
+    fireEvent.change(screen.getByLabelText('Énoncé de la question'), {
+      target: { value: 'Quel animal ?' },
+    });
+    await waitFor(() => expect(postCreate).toBeTypeOf('function'), { timeout: 3000 });
+  }
+
+  test('l’adresse collée pendant le POST reste, et part à la sortie du champ', async () => {
+    await nouvelleQuestionAvecPostEnVol();
+    const url = screen.getByLabelText('Photo — adresse (URL)');
+    fireEvent.change(url, { target: { value: NOUVELLE } });
+
+    await act(async () => {
+      postCreate();
+      await attendre(0);
+    });
+    expect(url).toHaveValue(NOUVELLE);
+
+    fireEvent.blur(url);
+    await waitFor(() => expect(puts().length).toBeGreaterThan(0), { timeout: 3000 });
+    expect(puts().at(-1)[2]).toMatchObject({ photo_url: NOUVELLE });
+  }, 8000);
+
+  test('l’avis « Crédit et licence à renseigner » ne disparaît pas à la réponse du POST', async () => {
+    await nouvelleQuestionAvecPostEnVol();
+    const url = screen.getByLabelText('Photo — adresse (URL)');
+    fireEvent.change(url, { target: { value: NOUVELLE } });
+    fireEvent.blur(url);
+    expect(
+      screen.getByText('Crédit et licence à renseigner pour la nouvelle photo.'),
+    ).toBeInTheDocument();
+
+    await act(async () => {
+      postCreate();
+      await attendre(0);
+    });
+    expect(
+      screen.getByText('Crédit et licence à renseigner pour la nouvelle photo.'),
+    ).toBeInTheDocument();
+  }, 8000);
+
+  test('ouvrir une question existante depuis une fiche neuve vide le brouillon', async () => {
+    render(<GLQcmQuestionEditorPanel />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Nouvelle question' }));
+    await screen.findByDisplayValue('QF777');
+    const url = screen.getByLabelText('Photo — adresse (URL)');
+    fireEvent.change(url, { target: { value: 'http://invalide' } });
+
+    fireEvent.click(await screen.findByText(/Autre question/));
+    await screen.findByDisplayValue('QF100');
+    await waitFor(() =>
+      expect(screen.getByLabelText('Photo — adresse (URL)')).toHaveValue(ORIGINE.photo_url),
     );
   }, 8000);
 });
