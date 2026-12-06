@@ -126,8 +126,11 @@ plateau de la projection se floute ; au tableau, la question de l'équipe active
 question refermée sans réponse (« Fermer », sur une tablette, au poste ou sur votre plateau) lève le flou aussitôt : elle
 reste à jouer, rien ne se retire, et le journal note « Question refermée ». « Fermer » ne referme que la question que
 **cet écran** a montrée : si la tablette a repris la question après votre plateau, fermer votre fenêtre laisse la
-question à l'écran de l'équipe, et le flou reste tant qu'elle répond (à l'inverse, après votre « Autre question »,
-c'est la fenêtre de la tablette qui ne referme rien).
+question à l'écran de l'équipe, et le flou reste tant qu'elle répond (à l'inverse, après votre « Re-mélanger »,
+c'est la fenêtre de la tablette qui ne referme rien). Pour lever le flou d'une question laissée par une tablette
+(rechargée, retirée, élève absent) : présentez-la depuis votre plateau (touchez la case question, ou « Répondre à la
+question » au tableau) puis « Fermer », ou, au tableau, « Passer la question » depuis votre poste ; sinon le flou se
+lève seul au bout de quinze minutes.
 
 Un écran que le serveur sort de la partie (élève retiré de son équipe, par exemple) affiche « Cet écran ne
 reçoit plus le voyage pour l'instant. Il réessaie tout seul. » ; il réessaie au bout de 15 s, 30 s, puis toutes les
