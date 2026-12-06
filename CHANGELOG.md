@@ -9,6 +9,11 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : lynx et lièvres de la taïga (suite de l'audit du 3 décembre 2026)
+
+- « Tenir à deux », zone de chasse `cz-p4-01` (feuillet « Les raquettes du lièvre ») : le feuillet parle du lièvre d'Amérique et du lynx du Canada, mais la zone renvoyait aux fiches du lièvre variable et du lynx boréal. Elle renvoie désormais à la fiche du lynx du Canada (SP0141), et la question de lecture nomme le « lièvre d'Amérique » au lieu du « lièvre variable » (`data/gl/tenir/chasse-zones.json`, `questions-lecture.json`).
+- Fiche du lièvre variable (SP0145) : « proie principale du lynx », faux pour le lynx boréal, devient « proie du lynx boréal, du loup et du grand-duc » (migration `407_gl_lievre_variable_role_prod.sql`, gardée par l'ancienne valeur ; test `tests/gl-migration-407-lievre-variable.test.js`).
+
 ### Sécurité
 
 - Dépendances : `npm audit fix` pour un avis élevé visant `dompurify` ≤ 3.4.18 (dépendance de `isomorphic-dompurify`, passée en 3.5.1), qui bloquait l'étape `npm audit` de la CI.

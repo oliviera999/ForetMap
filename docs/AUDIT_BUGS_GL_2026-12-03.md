@@ -1655,9 +1655,11 @@ Canada → lièvre variable supprimée ; fiche SP0093 : « Rhizome (tige souterr
 « Rhizome ». Test : `tests/gl-migration-406-contenus-audit.test.js`. Relecture
 `gl-relecteur-science` faite avant la PR.
 
-Restent hors de cette migration, signalés par la relecture : la même erreur C37 dans le catalogue
-« Tenir à deux » (indice de la zone `cz-p4-01`, « son chasseur aux oreilles à pinceaux suit ses
-cycles », espèces SP0145 et SP0140 ; retour juste de la question de lecture de la même zone, « leurs
-deux vies montent et descendent sur un seul rythme »), qui relève de l'écriture du feuillet
-`ren-taiga-01` ; et `role_ecologique` de SP0145, « proie principale du lynx » (pour le lynx boréal,
-c'est le plus souvent le chevreuil).
+Deux points relevés par la relecture, hors de la 406, ont été corrigés le même jour à la demande
+du prof. Le feuillet `ren-taiga-01` parle bien du lièvre d'Amérique et du lynx du Canada : son
+indice et son retour « un seul rythme » sont donc justes, mais la zone `cz-p4-01` renvoyait aux
+fiches du lièvre variable et du lynx boréal, et sa question de lecture nommait le « lièvre
+variable ». La zone renvoie désormais à SP0141 et la question nomme le « lièvre d'Amérique »
+(catalogues `chasse-zones.json` et `questions-lecture.json`, resynchronisés au démarrage). La
+fiche SP0145 ne dit plus « proie principale du lynx » mais « proie du lynx boréal, du loup et du
+grand-duc » (migration 407).
