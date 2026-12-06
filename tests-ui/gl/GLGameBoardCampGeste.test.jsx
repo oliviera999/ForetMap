@@ -6,7 +6,8 @@ import { GLGameBoard } from '../../src/gl/components/GLGameBoard.jsx';
  * Lot J (audit du 03/12/2026, choix du prof du 02/12) — le prof qui pose une équipe sur le camp
  * d'une partie « Tenir » répond à « Compter comme arrivée au camp ? ». Oui : le déplacement part
  * avec `compterArrivee: true` et l'arrivée s'affiche. Non : le geste d'avant, à l'identique. La
- * question n'apparaît que pour le camp, en « Tenir », et pas pour une équipe déjà au camp.
+ * question n'apparaît que pour le camp, en « Tenir », et pas pour une équipe déjà au camp. Le
+ * déplacement passe par `onMarkerClick` (`moveMascotToMarker` de `useGlGameRuntime`).
  */
 
 vi.mock('../../src/gl/assets/index.js', async (importOriginal) => {
@@ -108,26 +109,31 @@ describe('GLGameBoard — camp atteint par un geste du prof (lot J)', () => {
     expect(appelsDeplacement()).toHaveLength(0);
   });
 
-  test('« Oui » : le déplacement part avec `compterArrivee: true`, puis l’arrivée s’affiche', async () => {
-    apiGL.mockImplementation((url) =>
-      Promise.resolve(
-        url === URL_EVENTS ? { id: 1, summary: { camp: true, premiereArrivee: true } } : [],
-      ),
+  test('« Oui » : le déplacement passe par onMarkerClick avec `compterArrivee`, puis l’arrivée s’affiche', async () => {
+    const onMarkerClick = vi.fn(() =>
+      Promise.resolve({ id: 1, summary: { camp: true, premiereArrivee: true } }),
     );
-    const p = props();
+    const p = props({ onMarkerClick });
     render(<GLGameBoard {...p} />);
     fireEvent.click(screen.getByRole('button', { name: 'case Camp' }));
     fireEvent.click(screen.getByRole('button', { name: 'Oui, compter l’arrivée' }));
     await waitFor(() => expect(screen.getByTestId('gl-camp-geste-resultat')).toBeTruthy());
-    expect(appelsDeplacement()).toHaveLength(1);
-    const [, method, body] = appelsDeplacement()[0];
-    expect(method).toBe('POST');
-    expect(body).toMatchObject({ teamId: 1, eventType: 'move', compterArrivee: true });
-    expect(body.payload.markerId).toBe(103);
-    expect(p.onMarkerClick).not.toHaveBeenCalled();
+    expect(onMarkerClick).toHaveBeenCalledTimes(1);
+    expect(onMarkerClick).toHaveBeenCalledWith(markers[2], { teamId: 1, compterArrivee: true });
+    // Le plateau n'envoie plus de déplacement lui-même.
+    expect(appelsDeplacement()).toHaveLength(0);
     expect(screen.getByTestId('gl-camp-geste-resultat').textContent).toMatch(
       /Gnomes A arrive au camp la première/,
     );
+  });
+
+  test('« Oui » qui échoue : la question reste, avec un message', async () => {
+    const onMarkerClick = vi.fn(() => Promise.resolve(null));
+    render(<GLGameBoard {...props({ onMarkerClick })} />);
+    fireEvent.click(screen.getByRole('button', { name: 'case Camp' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Oui, compter l’arrivée' }));
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/n’a pas abouti/));
+    expect(screen.getByText(QUESTION)).toBeTruthy();
   });
 
   test('« Non » : le geste d’avant (onMarkerClick), sans `compterArrivee`', () => {

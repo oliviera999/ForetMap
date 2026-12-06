@@ -21,10 +21,17 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   simultanés. Absent ou faux : simple correction de position, comme avant ; ignoré en jeu
   classique. `present-arrival` et `apply-effects` ne passent pas par `applyArrivalTx` : M25 (lot A)
   ne les couvre pas, d'où le même paramètre.
-- Plateau du prof (`GLGameBoard`) : toucher le camp pour y poser une équipe, en « Tenir », ouvre
-  « Compter comme arrivée au camp ? » (aide : Avant-garde possible, « un seul dé » effacé) ; « Oui »
-  envoie `compterArrivee` et affiche ce qui a été compté, « Non » refait le geste d'avant.
-- Tests : `tests/gl-tenir-camp-geste-prof.test.js`, `tests-ui/gl/GLGameBoardCampGeste.test.jsx`.
+- Écrans du prof, en « Tenir » : « Compter comme arrivée au camp ? » (aide : Avant-garde possible,
+  « un seul dé » effacé) quand le geste pose une équipe sur le camp — déplacement à la main
+  (`GLGameBoard`, envoi par `moveMascotToMarker` de `useGlGameRuntime`, qui transmet l'option et
+  rend la réponse), fenêtre d'une case « avance de N » (`useGLMarkerArrival` : la question vient
+  avant `present-arrival` ; fermer vaut « non ») et « Appliquer les effets (MJ) »
+  (`GLMarkerEffectPopover`). L'écran ne connaît ni le Sentier ni les réglages du serveur : il
+  demande dès que l'avance de la case atteint le camp (`peutMenerAuCamp`, noyau partagé des cases
+  « Tenir ») ; le serveur ne compte que si l'équipe y arrive vraiment. « Oui » affiche ce qui a été
+  compté ; « Non » refait le geste d'avant.
+- Tests : `tests/gl-tenir-camp-geste-prof.test.js`, `tests-ui/gl/GLGameBoardCampGeste.test.jsx`,
+  `tests-ui/gl/GLCampGesteCase.test.jsx`, `tests-ui/gl/useGlGameRuntimeCamp.test.jsx`.
   Docs : `docs/API.md`, `docs/reference/gl/guide-du-mj.md` (« Le camp »),
   `docs/GL_TENIR_A_DEUX_REGLES.md` (§ 4).
 

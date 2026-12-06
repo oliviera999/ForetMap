@@ -226,12 +226,20 @@ poste, touchez ses gestes un à un : « Lancer les dés », « Répondre à la q
   comptes des élèves. Rien ne s'ouvre seul, ni à la clôture, ni sur une tablette, ni en projection.
 - **Au camp du plateau 4** : faire souffler sur la plaque de la boîte.
 - **En juin** : « Ouvrir le double fond » (depuis la partie du quatrième monde, enveloppe ouverte), et lire la lettre.
-- **Poser vous-même une équipe au camp** : quand vous déplacez une équipe à la main sur la dernière case (onglet du
-  plateau, case touchée), l'app demande **« Compter comme arrivée au camp ? »**. « Oui, compter l'arrivée » : l'équipe
-  arrive au camp comme par les dés — l'Avant-garde si elle est la première, « un seul dé » effacé ; la case du camp ne
-  se joue pas, et l'app vous dit ce qui a été compté. « Non, seulement déplacer » : simple correction de position,
-  comme avant. Une équipe dont l'arrivée a déjà été comptée ne la compte pas deux fois. La question ne se pose qu'en
-  « Tenir à deux ».
+- **Poser vous-même une équipe au camp** : quand votre geste pose une équipe sur la dernière case, l'app demande
+  **« Compter comme arrivée au camp ? »**. « Oui, compter l'arrivée » : l'équipe arrive au camp comme par les dés —
+  l'Avant-garde si elle est la première, « un seul dé » effacé ; la case du camp ne se joue pas, et l'app vous dit ce
+  qui a été compté. « Non » : simple correction de position, comme avant. La question se pose pour trois gestes, en
+  « Tenir à deux » seulement :
+  - vous déplacez l'équipe à la main sur le camp (onglet du plateau, case touchée) ;
+  - la fenêtre d'une case « avance de N » s'ouvre et cette avance peut porter l'équipe jusqu'au camp : la question
+    vient avant que la case s'applique ; fermer la fenêtre vaut « Non » (la case s'applique comme avant) ;
+  - vous touchez « Appliquer les effets (MJ) » sur une telle case (« Non, seulement appliquer » garde l'ancien geste).
+
+  L'app pose la question dès que l'avance de la case atteint le camp ; si l'équipe, au bout du compte, n'y arrive
+  pas (Sentier, réglage du déplacement automatique coupé), rien n'est compté et l'app le dit. Une équipe dont
+  l'arrivée a déjà été comptée ne la compte pas deux fois.
+
 - Au chapitre 1 : le test « après » sur olution. Avant le plateau 2, si vous le voulez, rallumer le chapardeur.
 
 ## Incidents courants
