@@ -4,7 +4,7 @@
  * Lot A — Clear-Site-Data à la déconnexion (traceurs RGPD).
  */
 
-const { describe, test, before, beforeEach, after } = require('node:test');
+const { describe, test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const request = require('supertest');
 
@@ -19,6 +19,12 @@ const { app } = require('../server');
 const { setSetting, invalidateSettingsCache } = require('../lib/settings');
 const { snapshotSetting, restoreSetting } = require('./helpers/settingsSnapshot');
 const { PWA_PROFILES } = require('../scripts/build-pwa');
+
+const SCOPE_KEY = 'privacy.logout_clear_site_data_scope';
+// Ligne trouvée avant toute la suite : le dernier test vérifie qu'elle est rendue telle quelle
+// (T9, audit du 03/12 : une photo prise avant chaque test laissait `cache_storage` en base, et
+// la déconnexion des e2e joués ensuite demandait confirmation « mode borne »).
+let initialRow;
 
 describe('clearSiteData helper', () => {
   test('normalise le réglage et refuse cookies / executionContexts', () => {
@@ -54,10 +60,10 @@ describe('Clear-Site-Data sur les routes de déconnexion', () => {
   before(async () => {
     await initSchema();
     await initDatabase();
-  });
-
-  beforeEach(async () => {
-    snapshot = await snapshotSetting('privacy.logout_clear_site_data_scope');
+    // Une seule photo, avant le premier test : `after()` rend l'état trouvé, pas celui laissé
+    // par l'avant-dernier test.
+    snapshot = await snapshotSetting(SCOPE_KEY);
+    initialRow = snapshot.row;
     invalidateSettingsCache();
   });
 
@@ -92,6 +98,11 @@ describe('Clear-Site-Data sur les routes de déconnexion', () => {
       await assertLogoutHeaders(path, '"cache"');
     }
   });
+});
+
+test('le réglage du mode borne est rendu tel qu’il était avant la suite (T9)', async () => {
+  const { row } = await snapshotSetting(SCOPE_KEY);
+  assert.deepEqual(row ? row.value_json : null, initialRow ? initialRow.value_json : null);
 });
 
 test('PWA staff : aucune API mise en cache (figé pour le lot A)', () => {

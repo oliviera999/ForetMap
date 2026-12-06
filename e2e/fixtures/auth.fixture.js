@@ -194,9 +194,17 @@ async function logoutToAuth(page) {
   await page.getByRole('button', { name: /Déconnexion/ }).click();
   // « Se connecter » est toujours là ; l'onglet « Connexion » n'existe que si l'inscription
   // est ouverte (accueil à deux portes, audit UI/UX du 19/11/2026, U3).
-  await page
-    .getByRole('button', { name: 'Se connecter', exact: true })
-    .waitFor({ state: 'visible' });
+  // La déconnexion peut demander confirmation (« mode borne » qui efface le stockage du site,
+  // ou action hors ligne en attente) : on l'accepte si le dialogue paraît. Attente bornée
+  // (T9, audit G&L du 03/12 : sans borne, le test restait suspendu jusqu'à son délai de 10 min).
+  // `exact: true` sur les deux noms : sans lui, « Se connecter » attrape « Se déconnecter ».
+  const loginButton = page.getByRole('button', { name: 'Se connecter', exact: true });
+  const confirmDialog = page.getByRole('dialog', { name: 'Confirmation' });
+  await expect(loginButton.or(confirmDialog)).toBeVisible({ timeout: 15_000 });
+  if (await confirmDialog.isVisible().catch(() => false)) {
+    await confirmDialog.getByRole('button', { name: 'Se déconnecter', exact: true }).click();
+  }
+  await loginButton.waitFor({ state: 'visible', timeout: 15_000 });
   await page
     .waitForFunction(
       () => !localStorage.getItem('foretmap_session') && !localStorage.getItem('foretmap_student'),

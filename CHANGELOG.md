@@ -9,6 +9,25 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Tests — G&L et ForetMap : tests et e2e instables (audit du 3 décembre 2026, lot H)
+
+- **T8** — `e2e/gl-users-admin.spec.js` : les deux scénarios « Voir comme » filtrent l'écran sur la
+  classe du scénario (« Filtrer par classe », locator CSS) avant de cliquer, au lieu de dessiner
+  toute la liste des joueurs accumulés par `npm test` ; le scénario MJ attend la réponse
+  d'usurpation et laisse 20 s à la bannière. `seedGlScenario` renvoie aussi `classId`. Route et
+  écran inchangés (décision du 1er décembre : e2e seul).
+- **T9** — `tests/clear-site-data.test.js` : la photo du réglage
+  `privacy.logout_clear_site_data_scope` est prise une fois, avant la suite, et un dernier test
+  vérifie qu'elle est rendue (la base restait en `cache_storage`, « mode borne »).
+  `logoutToAuth` (`e2e/fixtures/auth.fixture.js`) accepte le dialogue « Confirmation » de la
+  déconnexion s'il paraît et borne l'attente à 15 s (le test restait suspendu 10 min).
+- **T10** — `e2e/gl-tenir-trame-ordre-main.spec.js` : avant que la première tablette prenne la main,
+  le scénario attend l'accusé `gl:game:subscribed` de la seconde, lu dans les réponses du
+  long-polling et rattaché à son socket courant (un rechargement repart de zéro).
+- **T11** — `tests/gl-voile.test.js` : les rangs de case de `cz-p1-01` et `cz-p1-02` et le plancher
+  de pâlissement sont lus avant la suite et rendus tels quels (ligne supprimée si elle était
+  absente), au lieu de laisser 2 et 10 et de forcer le plancher à 8.
+
 ### Documentation — G&L : revue avant correction de l'audit du 3 décembre 2026
 
 - `docs/AUDIT_BUGS_GL_2026-12-03.md`, § 13 : les 28 constats revus sur `main` (v1.271.7) et rejoués

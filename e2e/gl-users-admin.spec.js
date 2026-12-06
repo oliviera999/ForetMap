@@ -3,6 +3,28 @@ const { seedGlScenario, mountGlSession } = require('./fixtures/gl.fixture');
 const { signAuthToken } = require('../middleware/requireTeacher');
 const { execute } = require('../database');
 
+/**
+ * T8 (audit G&L du 03/12) : la liste des joueurs n'est pas bornée et la base e2e en accumule
+ * des milliers après `npm test` ; « Voir comme » sur la liste complète prenait 16 s. On filtre
+ * l'écran sur la classe du scénario avant de cliquer (6 s sur 3 000 joueurs). Locator CSS et
+ * non `getByLabel` : calculer les noms accessibles de 3 000 lignes coûte près d'une minute.
+ */
+async function filtrerSurClasse(page, classId) {
+  const select = page
+    .locator('label.gl-field')
+    .filter({ hasText: 'Filtrer par classe' })
+    .locator('select');
+  const filtered = page.waitForResponse(
+    (r) =>
+      r.url().includes('/api/gl/admin/players?') &&
+      r.url().includes(`classId=${classId}`) &&
+      r.request().method() === 'GET',
+    { timeout: 30_000 },
+  );
+  await select.selectOption(String(classId), { timeout: 15_000 });
+  expect((await filtered).ok()).toBeTruthy();
+}
+
 test.describe('GL users admin flow', () => {
   test('MJ gère classes, joueurs, équipes et affectations', async ({ request, page }) => {
     const seeded = await seedGlScenario('users-admin');
@@ -125,6 +147,8 @@ test.describe('GL users admin flow', () => {
       .locator('tr, .gl-data-card')
       .filter({ hasText: seeded.playerPseudo })
       .first();
+    await expect(playerRow).toBeVisible({ timeout: 15_000 });
+    await filtrerSurClasse(page, seeded.classId);
     await playerRow.scrollIntoViewIfNeeded();
     await expect(playerRow).toBeVisible({ timeout: 15_000 });
     const impersonateDone = page.waitForResponse(
@@ -187,11 +211,21 @@ test.describe('GL users admin flow', () => {
       .locator('tr, .gl-data-card')
       .filter({ hasText: seeded.playerPseudo })
       .first();
+    await expect(playerRow).toBeVisible({ timeout: 15_000 });
+    await filtrerSurClasse(page, seeded.classId);
     await playerRow.scrollIntoViewIfNeeded();
     await expect(playerRow).toBeVisible({ timeout: 15_000 });
+    const impersonateDone = page.waitForResponse(
+      (r) =>
+        r.url().includes('/api/gl/auth/admin/impersonate') &&
+        r.request().method() === 'POST' &&
+        !r.url().includes('/stop'),
+      { timeout: 30_000 },
+    );
     await playerRow.getByRole('button', { name: 'Voir comme' }).click({ timeout: 15_000 });
+    expect((await impersonateDone).ok()).toBeTruthy();
 
-    await expect(page.getByText('Prise de contrôle (MJ GL)')).toBeVisible();
+    await expect(page.getByText('Prise de contrôle (MJ GL)')).toBeVisible({ timeout: 20_000 });
     await page.getByRole('button', { name: 'Revenir à mon compte MJ' }).click();
     await expect(page.getByText('Prise de contrôle (MJ GL)')).toHaveCount(0);
     await expect(page.getByRole('tab', { name: 'Console MJ' })).toBeVisible();
