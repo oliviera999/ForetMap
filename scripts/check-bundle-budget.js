@@ -58,10 +58,13 @@ const BUNDLE_BUDGETS = Object.freeze({
     // 508 → 510 le 26/11/2026 (lot perf 1) : dédup in-flight `GET /api/auth/me`
     // (`authMeRequest.js`, hooks session déjà montés à l'écran de connexion). Mesure :
     // 507,1 Ko sur `main`, 509,1 Ko après.
+    // 510 → 511 le 06/12/2026 (audit G&L du 03/12, E41) : la pastille d'état partagée
+    // (`AppStatusSticky`, montée dès l'écran de connexion) porte le bouton « Rouvrir » de la
+    // fiche quittée dont l'envoi a échoué. Mesure : 509,9 Ko sur `main`, 510,2 Ko après.
     // CSS 372 → 365 le 24/11/2026 : `main` était passé à 372,9 Ko (plafond franchi). Les
     // styles du studio narrateur et de l'administration des comptes quittent `src/index.css`
     // pour des feuilles importées par leurs écrans (chargés à la demande) : 359,8 Ko après.
-    jsKb: 510,
+    jsKb: 511,
     // CSS 365 → 360 le 24/11/2026 : styles des réglages et de la médiathèque chargés avec leurs
     // vues (`src/components/admin-console.css`). Mesure : 359,8 Ko sur `main`, 355,6 Ko après.
     cssKb: 360,

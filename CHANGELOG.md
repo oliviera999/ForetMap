@@ -13,6 +13,10 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 - Dépendances : `npm audit fix` pour un avis élevé visant `dompurify` ≤ 3.4.18 (dépendance de `isomorphic-dompurify`, passée en 3.5.1), qui bloquait l'étape `npm audit` de la CI.
 
+### Performance — budget de l'écran de connexion
+
+- Plafond JS de l'écran de connexion ForetMap relevé de 510 à 511 Ko (`scripts/check-bundle-budget.js`) : la pastille d'état partagée porte désormais le bouton « Rouvrir » de la fiche quittée dont l'envoi a échoué (audit G&L du 03/12, E41). Mesure : 509,9 Ko sur `main`, 510,2 Ko après.
+
 ### Documentation — G&L : audit du 3 décembre, choix après la revue
 
 - `docs/AUDIT_BUGS_GL_2026-12-03.md` § 13.7 : choix du prof du 2 décembre (camp par geste du prof, chemin modifié en jeu, fiche non enregistrée, cible d'Abri et de Farce), lot J ajouté, état des neuf lots du quatrième circuit ; lot G en attente des corrections en prod.
