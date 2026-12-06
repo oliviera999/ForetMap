@@ -142,6 +142,8 @@ export function GLSpellsEditorPanel() {
       message:
         'Les réglages de ce sort du grimoire ne sont pas enregistrés. Les abandonner ? Ils seront perdus.',
       danger: true,
+      // E40 (audit 03/12) : sans libellé, le bouton rouge disait « Supprimer ».
+      confirmLabel: 'Abandonner les réglages',
     });
   }
 

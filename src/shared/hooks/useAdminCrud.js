@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDebouncedAutoSave } from './useDebouncedAutoSave.js';
 import { useLatestRequest } from './useLatestRequest.js';
 
@@ -39,6 +39,12 @@ import { useLatestRequest } from './useLatestRequest.js';
  *   (sinon elles sont écrasées par la réponse serveur, puis rebaselinées comme « enregistrées »
  *   — la saisie est perdue sans que l'utilisateur en soit averti).
  * @param {{ updated: string, created: string, startNewError: string }} options.messages — libellés d'info/erreur
+ * @param {(form: object) => string} [options.entryLabel] — nom de la fiche affiché si son envoi
+ *   échoue après qu'elle a été quittée (défaut : son code) ; audit G&L du 03/12, E41.
+ *
+ * Retour : en plus du CRUD, `saveLeftError` (échec de l'envoi d'une fiche quittée, avec son nom,
+ * `reopen` pour la rouvrir et `dismiss`) — jamais mêlé à `saveError`, qui ne parle que de la
+ * fiche ouverte.
  */
 export function useAdminCrud({
   request,
@@ -56,6 +62,7 @@ export function useAdminCrud({
   canSave,
   mergeServerForm,
   messages,
+  entryLabel,
 }) {
   const [items, setItems] = useState([]);
   const [selectedCode, setSelectedCode] = useState(null);
@@ -259,10 +266,25 @@ export function useAdminCrud({
     createdMessage,
   ]);
 
+  /**
+   * E41 (audit G&L du 03/12) — nom et réouverture de la fiche ouverte, figés par l'autosave avec
+   * chaque envoi : si l'envoi échoue une fois la fiche quittée, le message la nomme et « Rouvrir »
+   * y revient. Une fiche neuve sans code n'a rien à rouvrir. `loadItem` est relue par ref : celle
+   * du rendu de l'envoi verrait un état périmé.
+   */
+  const loadItemRef = useRef(loadItem);
+  loadItemRef.current = loadItem;
+  const labelDeFiche = entryLabel ? entryLabel(form) : form?.[codeField];
+  const onReopen = useMemo(
+    () => (selectedCode ? () => void loadItemRef.current(selectedCode) : undefined),
+    [selectedCode],
+  );
+
   const {
     status: saveStatus,
     error: saveError,
     flush,
+    leftError: saveLeftError,
   } = useDebouncedAutoSave({
     value: form,
     resetKey: autoSaveResetKey,
@@ -275,6 +297,8 @@ export function useAdminCrud({
     // et `createdRef` est propre à chaque numéro de fiche. La saisie en file d'une fiche quittée
     // part donc bien pour elle (audit G&L du 02/12, E31).
     keepQueuedOnReset: true,
+    entryLabel: typeof labelDeFiche === 'string' ? labelDeFiche : String(labelDeFiche ?? ''),
+    onReopen,
   });
   flushRef.current = flush;
 
@@ -308,6 +332,7 @@ export function useAdminCrud({
     setInfo,
     saveStatus,
     saveError,
+    saveLeftError,
     itemPath,
     loadList,
     loadItem,

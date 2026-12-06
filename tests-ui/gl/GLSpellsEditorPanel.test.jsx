@@ -1,5 +1,6 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { AppDialogsProvider } from '../../src/shared/components/AppDialogsProvider.jsx';
 import { GLSpellsEditorPanel } from '../../src/gl/components/admin/GLSpellsEditorPanel.jsx';
 
 vi.mock('../../src/gl/services/apiGL.js', () => ({
@@ -202,6 +203,25 @@ describe('GLSpellsEditorPanel', () => {
     await new Promise((resolve) => setTimeout(resolve, 1000));
     expect(apiCalls('PUT')).toHaveLength(1);
     expect(apiCalls('POST')).toHaveLength(0);
+  });
+
+  test('quitter un sort du grimoire modifié : le bouton dit « Abandonner les réglages » (E40)', async () => {
+    render(
+      <AppDialogsProvider>
+        <GLSpellsEditorPanel />
+      </AppDialogsProvider>,
+    );
+    await waitFor(() => expect(screen.getByText('Sève du chêne')).toBeInTheDocument());
+    fireEvent.click(screen.getByText('Sève du chêne'));
+    const cout = await screen.findByLabelText('Coût en gemmes');
+    await waitFor(() => expect(cout).toHaveValue(1));
+    fireEvent.change(cout, { target: { value: '4' } });
+    fireEvent.click(screen.getByText('Test'));
+    const dialog = await screen.findByRole('dialog');
+    expect(
+      within(dialog).getByRole('button', { name: 'Abandonner les réglages' }),
+    ).toBeInTheDocument();
+    expect(within(dialog).queryByRole('button', { name: 'Supprimer' })).not.toBeInTheDocument();
   });
 
   describe('grimoire : réglages non enregistrés (E37)', () => {

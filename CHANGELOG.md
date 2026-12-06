@@ -134,6 +134,25 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - **T11** — `tests/gl-voile.test.js` : les rangs de case de `cz-p1-01` et `cz-p1-02` et le plancher
   de pâlissement sont lus avant la suite et rendus tels quels (ligne supprimée si elle était
   absente), au lieu de laisser 2 et 10 et de forcer le plancher à 8.
+### Corrigé — G&L : hook d'enregistrement automatique et éditeurs d'administration (audit du 3 décembre 2026, lot E)
+
+- **E41** — `useDebouncedAutoSave` (partagé avec ForetMap) : l'échec de l'envoi d'une fiche
+  quittée ne retire plus que sa propre place dans la file (la frappe de la fiche ouverte part, avec
+  ou sans `keepQueuedOnReset`) et ne pose plus l'erreur sur la fiche ouverte. Il est signalé à
+  part, sous un identifiant propre de la pastille d'état : « La fiche « … » n'a pas été
+  enregistrée. Rouvrez-la pour vérifier. », avec une action « Rouvrir ». Nouvelles options
+  `entryLabel` (nom de la fiche) et `onReopen`, nouveau retour `leftError` ; le message disparaît à
+  la réouverture de la fiche, par `dismiss` ou au démontage. Sans nom, message de repli « La fiche
+  précédente… ». La pastille d'état (`AppStatusSticky`) affiche l'action en bouton « Rouvrir »
+  (cible de 44 px, seule partie cliquable). Les deux écrans qui envoient la saisie d'une fiche
+  quittée la nomment et savent la rouvrir : `useAdminCrud` (option `entryLabel`, code de la fiche
+  par défaut ; retour `saveLeftError`) et l'éditeur des zones du royaume (nom de la zone ; retour
+  `zoneSaveLeftError`).
+- **E38** — Photo de QCM : l'adresse collée pendant le POST de création n'est plus effacée à la
+  réponse ; elle part à la sortie du champ, et l'avis « Crédit et licence à renseigner » reste.
+- **E40, E40 bis** — Confirmations « danger » : le bouton rouge dit « Revenir au fichier » (zones de
+  chasse), « Abandonner les réglages » (grimoire), « Remettre la version du fichier » (sort du
+  grimoire) et « Détacher » (comptes maître du jeu), au lieu de « Supprimer ».
 
 ### Documentation — G&L : revue avant correction de l'audit du 3 décembre 2026
 

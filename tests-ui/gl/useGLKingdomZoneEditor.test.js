@@ -298,3 +298,55 @@ describe('useGLKingdomZoneEditor — quitter une zone pendant l’attente ou l�
     });
   });
 });
+
+/**
+ * Audit G&L du 03/12, E41 (choix du prof du 02/12, point 3) : l'échec de l'envoi d'une zone
+ * quittée nomme la zone et propose « Rouvrir » ; il n'est jamais l'erreur de la zone ouverte.
+ */
+describe('useGLKingdomZoneEditor — échec de l’envoi d’une zone quittée (E41)', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  test('message nommé, sans erreur sur la zone ouverte ; « Rouvrir » revient à la zone', async () => {
+    vi.useFakeTimers();
+    const pending = [];
+    const onUpdateZone = vi.fn(
+      () =>
+        new Promise((_resolve, reject) => {
+          pending.push(() => reject(new Error('Refusé')));
+        }),
+    );
+    const zones = [makeZone({ id: 1, label: 'Clairière' }), makeZone({ id: 2, label: 'Marais' })];
+    const { result } = renderHook(() => useGLKingdomZoneEditor({ zones, onUpdateZone }));
+
+    act(() => {
+      result.current.selectZone(1);
+    });
+    act(() => {
+      result.current.setDraftLabel('Clairière du nord');
+    });
+    await act(async () => {
+      vi.advanceTimersByTime(900);
+    });
+    expect(onUpdateZone).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      result.current.selectZone(2);
+    });
+    await act(async () => {
+      pending.shift()();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(result.current.zoneSaveError).toBe('');
+    expect(result.current.zoneSaveLeftError).toMatchObject({ label: 'Clairière du nord' });
+
+    await act(async () => {
+      result.current.zoneSaveLeftError.reopen();
+    });
+    expect(result.current.selectedZoneId).toBe(1);
+    expect(result.current.draftLabel).toBe('Clairière');
+    expect(result.current.zoneSaveLeftError).toBeNull();
+  });
+});

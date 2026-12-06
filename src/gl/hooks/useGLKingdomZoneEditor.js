@@ -286,10 +286,28 @@ export function useGLKingdomZoneEditor({
     ],
   );
 
+  /**
+   * E41 (audit G&L du 03/12) — nom et réouverture de la zone ouverte, figés par l'autosave avec
+   * chaque envoi : si l'envoi échoue une fois la zone quittée, le message la nomme et « Rouvrir »
+   * y revient. `selectZone` est relue par ref : celle du rendu de l'envoi croirait la zone
+   * encore ouverte et ne rechargerait pas ses brouillons.
+   */
+  const selectZoneRef = useRef(selectZone);
+  selectZoneRef.current = selectZone;
+  const zoneEntryLabel =
+    String(draftLabel || '').trim() ||
+    String(selectedZone?.label || '').trim() ||
+    (selectedZoneId ? `Zone ${selectedZoneId}` : '');
+  const onReopenZone = useMemo(
+    () => (selectedZoneId ? () => selectZoneRef.current(selectedZoneId) : undefined),
+    [selectedZoneId],
+  );
+
   const {
     status: zoneSaveStatus,
     error: zoneSaveError,
     flush: flushZoneSave,
+    leftError: zoneSaveLeftError,
   } = useDebouncedAutoSave({
     value: zoneMetaDraft,
     resetKey: selectedZoneId,
@@ -298,6 +316,8 @@ export function useGLKingdomZoneEditor({
     // `saveZoneMeta` est une fermeture pure (zone et brouillon de son rendu) : la saisie en file
     // d'une zone quittée part pour elle (audit G&L du 02/12, E31).
     keepQueuedOnReset: true,
+    entryLabel: zoneEntryLabel,
+    onReopen: onReopenZone,
   });
   flushZoneSaveRef.current = flushZoneSave;
 
@@ -421,5 +441,6 @@ export function useGLKingdomZoneEditor({
     toggleDrawMode,
     zoneSaveStatus,
     zoneSaveError,
+    zoneSaveLeftError,
   };
 }
