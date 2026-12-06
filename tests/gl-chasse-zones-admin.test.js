@@ -458,3 +458,56 @@ test('C27 — option `seulement` en simulation : rien n’est écrit', async () 
     await remettreAuFichier();
   }
 });
+
+// Audit du 03/12/2026, C33 : `compactReport` jetait `rep.code` ; la route retrouvait le code par
+// les motifs de texte, qu'une reformulation du message suffisait à casser. Fichier absent : aucun
+// code.
+test('C33 — compactReport garde le code du chargeur', () => {
+  const { compactReport } = require('../lib/glTenirSync');
+  const rep = compactReport({
+    fichier: 'chasse-zones',
+    refuse: true,
+    code: 'SANS_CONTOUR',
+    errors: ['x'],
+  });
+  assert.equal(rep.code, 'SANS_CONTOUR');
+  assert.equal('code' in compactReport({ fichier: 'chasse-zones', errors: [] }), false);
+});
+
+test('C33 — revenir-fichier : le code vient de report.code, même si le message est reformulé', async () => {
+  // Le rapport brut d'un chargeur, compacté comme le fait `reloadChasseZoneFromFile` : le message
+  // ne correspond plus à aucun motif de secours, seul `code` peut porter le refus.
+  const glTenirSync = require('../lib/glTenirSync');
+  const reelle = glTenirSync.reloadChasseZoneFromFile;
+  glTenirSync.reloadChasseZoneFromFile = async () =>
+    glTenirSync.compactReport({
+      fichier: 'chasse-zones',
+      count: 1,
+      ecartees: 1,
+      refuse: true,
+      code: 'PLATEAU_DIFFERENT',
+      errors: ['Formulation toute neuve, sans aucun motif reconnu'],
+    });
+  try {
+    const res = await revenir('cz-p1-02');
+    assert.equal(res.status, 409);
+    assert.equal(res.body.code, 'PLATEAU_DIFFERENT');
+    assert.match(res.body.error, /plateau/i);
+    assert.deepEqual(res.body.details, ['Formulation toute neuve, sans aucun motif reconnu']);
+  } finally {
+    glTenirSync.reloadChasseZoneFromFile = reelle;
+  }
+});
+
+test('C33 — revenir-fichier : chasse-zones.json absent → 409 FICHIER_ABSENT et message propre', async () => {
+  const vide = fsC27.mkdtempSync(path.join(os.tmpdir(), 'gl-c33-'));
+  try {
+    const res = await avecDossier(vide, () => revenir('cz-p1-02'));
+    assert.equal(res.status, 409);
+    assert.equal(res.body.code, 'FICHIER_ABSENT');
+    assert.match(res.body.error, /fichier/i);
+    assert.doesNotMatch(res.body.error, /introuvable ou invalide/);
+  } finally {
+    fsC27.rmSync(vide, { recursive: true, force: true });
+  }
+});

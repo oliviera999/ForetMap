@@ -1712,9 +1712,12 @@ router.post(
       },
     );
     // Coupure immédiate de l'ancien titulaire (audit du 02/12/2026, E33) : ses sockets G&L sont
-    // revérifiées tout de suite, sans attendre la passe périodique. Ne rejette jamais.
+    // revérifiées tout de suite, sans attendre la passe périodique. Audit du 03/12/2026, A27 :
+    // seules les sockets de ce compte et ses prises de contrôle, hors du verrou de la passe
+    // périodique (qui ne faisait rien si une passe était en cours). Par l'objet module, pour que
+    // le test la remplace. Ne rejette jamais.
     void Promise.resolve()
-      .then(() => realtime.revalidateAllGlSockets())
+      .then(() => realtime.revalidateGlStaffSockets(id))
       .catch(() => {});
     const updated = await queryOne(`${GL_STAFF_ADMIN_SELECT} WHERE a.id = ? LIMIT 1`, [id]);
     return res.json(formatGlStaffAdminRow(updated));
@@ -1857,6 +1860,8 @@ const REPRISE_CONTOUR_MESSAGES = {
     'Dans le fichier du catalogue, cette zone est sur un autre plateau : contour non repris',
   SANS_CONTOUR: 'Le fichier du catalogue ne donne aucun contour pour cette zone',
   CONTOUR_INVALIDE: 'Le contour de cette zone dans le fichier du catalogue est invalide',
+  // Audit du 03/12/2026, C33 : `chasse-zones.json` manque sur le serveur.
+  FICHIER_ABSENT: 'Le fichier du catalogue des zones de chasse est absent du serveur',
 };
 
 /**
@@ -1864,7 +1869,8 @@ const REPRISE_CONTOUR_MESSAGES = {
  * `chasse-zones.json` (polygone, centre, case la plus proche) et lève la marque « modifié à
  * l'écran » (audit du 01/12/2026, C22 ; géométrie seule depuis l'audit du 02/12/2026, C27 :
  * indice, question, ordre et activation ne bougent pas). 404 zone inconnue ; 409 avec `code`
- * (`ZONE_ABSENTE_FICHIER`, `PLATEAU_DIFFERENT`, `SANS_CONTOUR`, `CONTOUR_INVALIDE`) et `details`.
+ * (`ZONE_ABSENTE_FICHIER`, `PLATEAU_DIFFERENT`, `SANS_CONTOUR`, `CONTOUR_INVALIDE`,
+ * `FICHIER_ABSENT`) et `details`.
  */
 router.post(
   '/chasse-zones/:zoneKey/revenir-fichier',

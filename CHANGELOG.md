@@ -9,6 +9,29 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : catalogues, médiathèque, détachement (audit du 3 décembre 2026, lot D)
+
+- **C32** — `lib/glTenirSync.js` : un fichier de catalogue en échec (JSON illisible, dépassement
+  d'attente de verrou 1205…) n'arrête plus la synchronisation. Il est rapporté avec le statut
+  `erreur` (message court, sans pile ni SQL ; erreur complète au journal), sans empreinte ; les
+  fichiers suivants sont synchronisés et mémorisés, le rapport est écrit, le démarrage le compte
+  parmi les fichiers touchés. `titres` et `chasse-zones` illisibles valent `null` pour les autres
+  chargeurs. Carte « Catalogues Tenir à deux » : statut « en erreur ». Les aides de test et le banc
+  (`tools/gl-sim/db.js`) s'arrêtent aussi sur `erreur`. Commentaire de `lib/glTenirImport.js`
+  corrigé : `withTransaction` ne rejoue que l'interblocage 1213, pas le 1205.
+- **C33** — le rapport compact garde le `code` du chargeur : « Revenir au contour du fichier » ne
+  dépend plus de la formulation des messages ; `chasse-zones.json` absent → `409 FICHIER_ABSENT`
+  avec son message. Carte : « … et N autres » d'après les totaux, compteur des sorts conservés,
+  libellés des retours de QCM de zone, questions vives, Trame « ranger » et « adaptations », clés
+  React indexées.
+- **C34** — médiathèque : l'image d'une chimère (`gl_game_chimeres.image_url`, validée ou non)
+  compte comme un usage ; elle ne passe plus pour inutilisée.
+- **A27** — détachement d'un compte maître du jeu : nouvelle `revalidateGlStaffSockets(adminId)`
+  (`lib/realtime.js`), hors du verrou de la passe périodique ; les sockets de ce compte et ses
+  prises de contrôle sont coupées tout de suite, même pendant une passe en cours.
+- `docs/API.md` : statut `erreur` et totaux de la synchronisation, code `FICHIER_ABSENT`, sockets
+  revérifiées au détachement.
+
 ### Documentation — G&L : revue avant correction de l'audit du 3 décembre 2026
 
 - `docs/AUDIT_BUGS_GL_2026-12-03.md`, § 13 : les 28 constats revus sur `main` (v1.271.7) et rejoués
