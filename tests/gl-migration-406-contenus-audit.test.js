@@ -122,8 +122,25 @@ async function adaptationsSp0093() {
     .adaptations_cles;
 }
 
+/**
+ * Garantit la présence des trois questions : un test antérieur de la suite peut avoir vidé
+ * `gl_qcm_questions`. Les lignes créées ici sont retirées par `after`.
+ */
+async function assurerQuestions() {
+  for (const [rang, code] of QCM.entries()) {
+    await run(
+      `INSERT IGNORE INTO gl_qcm_questions
+         (question_code, biome_slug, categorie_slug, numero_dans_categorie, question,
+          choix_a, choix_b, choix_c, choix_d, choix_e, reponse_correcte)
+       VALUES (?, 'taiga', 'faune', ?, 'Question de test', 'A', 'B', 'C', 'D', 'E', 'C')`,
+      [code, 9406 + rang],
+    );
+  }
+}
+
 /** État relevé en prod le 06/12/2026. */
 async function poserEtatProd() {
+  await assurerQuestions();
   await run(
     `UPDATE gl_qcm_questions SET choix_c = ?, reponse_texte = ?, photo_filename = 'Anastatica_hierochuntica.jpg'
      WHERE question_code = 'QCM0037'`,

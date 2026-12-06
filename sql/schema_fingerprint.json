@@ -1,7 +1,7 @@
 {
   "format": 1,
   "description": "Empreinte du schéma attendu (base fraîche du dépôt), hors tables gl_* et tables étrangères connues. Régénérer : node scripts/schema-fingerprint.js --write (sur une base fraîche à jour).",
-  "migration": "405_gl_zones_retours_corriges_prod.sql",
+  "migration": "406_gl_contenus_audit_1203_prod.sql",
   "tables": {
     "app_settings": {
       "columns": {
