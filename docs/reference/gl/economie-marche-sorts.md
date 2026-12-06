@@ -42,7 +42,9 @@ réussi, une arrivée ne rapportent aucune gemme, et une erreur n'en coûte aucu
   la prochaine page trouvée rend la gemme au membre le moins riche de l'équipe qui l'a trouvée. Les absents du tour
   ne sont ni visités ni servis ; un élève en retrait compte. Si tous les présents sont au plafond, ou si personne de
   l'équipe n'est là, la gemme va à la réserve de la caravane de l'équipe. Avec la réserve coupée, elle attend dans le
-  nid la page suivante.
+  nid la page suivante. À la clôture du chapitre, un nid qui n'a pas été rendu revient à l'élève visité (sans dépasser
+  le plafond) ; la plume disparaît et le journal dit « Fin du chapitre : le nid rend son butin. », sans nommer
+  personne.
 - **Le geste du prof** sur une bourse : trois gemmes au plus, dans un sens ou dans l'autre, motif obligatoire,
   journalisé.
 - La conduite ne passe par aucune monnaie : ni les cartes Team Spirit, ni le retrait ne touchent une bourse.

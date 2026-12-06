@@ -104,3 +104,131 @@ test('vent jusqu’au camp : un seul dé effacé, première arrivée, `arrivee_c
   assert.equal(avantGarde.tour, 2);
   assert.equal(avantGarde.valeurLibelle, 'arrivée au tour 2');
 });
+
+// ---------------------------------------------------------------------------------------------
+// M25 (audit du 3 décembre, décision : oui, comme S27) : une case qui avance l'équipe jusqu'au
+// camp vaut arrivée. Le repère « avance de 3 » est posé EN MÉMOIRE sur l'Étape 2 (rang 8) :
+// le corpus partagé n'est pas modifié. Ordre : effet de la case d'origine, puis `arrivee_camp` ;
+// la case du camp ne se joue pas.
+// ---------------------------------------------------------------------------------------------
+
+const { withTransaction } = require('../database');
+const { getGameplaySettings } = require('../lib/glSettings');
+const { resolveTenirSettings, loadOrCreateTenirState } = require('../lib/glTenir');
+const tour = require('../lib/glTour');
+
+const AVANCE_DE_3 = {
+  version: 2,
+  effects: {
+    neutral: { label: 'Avance de 3 cases.', deltaPv: 0, deltaGems: 0, deltaMove: 3 },
+  },
+};
+
+async function arriverSurAvanceDe3(c) {
+  const teamId = Number(c.teams[0].id);
+  return withTransaction(async (tx) => {
+    const game = await tour.loadGameRow(tx, c.game.id);
+    const markers = (await tour.loadPathMarkers(tx, game.chapter_id)).map((m, i) =>
+      i === 8 ? { ...m, event_config: AVANCE_DE_3, event_config_json: undefined } : m,
+    );
+    const settings = await getGameplaySettings();
+    return tour.applyArrivalTx(tx, {
+      gameId: c.game.id,
+      teamId,
+      marker: markers[8],
+      game,
+      settings,
+      resolved: resolveTenirSettings(settings, game),
+      actorType: 'system',
+      actorId: null,
+      markers,
+    });
+  });
+}
+
+async function partieSurEtape2(stamp) {
+  const c = await createTenirGame({ stamp });
+  await ouvrirTourEnJeu(request, app, c);
+  await execute('UPDATE gl_teams SET position_marker_id = ? WHERE id = ?', [
+    c.markers[8].id,
+    c.teams[0].id,
+  ]);
+  await execute('UPDATE gl_teams SET un_de_prochain_tour = 1, un_de_round = 1 WHERE id = ?', [
+    c.teams[0].id,
+  ]);
+  return c;
+}
+
+const evenements = (c, type) =>
+  queryAll(
+    'SELECT payload_json FROM gl_game_events WHERE game_id = ? AND team_id = ? AND event_type = ? ORDER BY id ASC',
+    [c.game.id, c.teams[0].id, type],
+  ).then((rows) => rows.map((r) => JSON.parse(r.payload_json)));
+
+test('M25 : une case « avance de 3 » qui pose l’équipe au camp vaut arrivée (Avant-garde)', async () => {
+  const c = await partieSurEtape2(`${Date.now()}m25a`);
+  const { summary, events } = await arriverSurAvanceDe3(c);
+
+  const team = await queryOne(
+    'SELECT position_marker_id, un_de_prochain_tour FROM gl_teams WHERE id = ?',
+    [c.teams[0].id],
+  );
+  assert.equal(Number(team.position_marker_id), Number(c.markers[11].id), 'au camp');
+  assert.equal(Number(team.un_de_prochain_tour), 0, '« un seul dé » effacé au camp');
+  assert.equal(summary.camp, true, 'summary.camp');
+  assert.equal(summary.premiereArrivee, true, 'summary.premiereArrivee');
+
+  const state = await queryOne(
+    'SELECT premiere_arrivee_team_id FROM gl_game_tenir_state WHERE game_id = ?',
+    [c.game.id],
+  );
+  assert.equal(Number(state.premiere_arrivee_team_id), Number(c.teams[0].id), 'Avant-garde');
+
+  const arrivees = await evenements(c, 'arrivee_camp');
+  assert.equal(arrivees.length, 1, 'un seul `arrivee_camp`');
+  assert.equal(arrivees[0].premiere, true);
+  assert.equal(Number(arrivees[0].markerId), Number(c.markers[11].id), 'markerId du camp');
+  assert.equal(arrivees[0].roundNumber, 1, 'tour de l’arrivée');
+
+  // La case du camp ne se joue pas : aucun `marker_effect` pour elle.
+  const effets = await evenements(c, 'marker_effect');
+  assert.equal(
+    effets.filter((p) => Number(p.markerId) === Number(c.markers[11].id)).length,
+    0,
+    'aucun effet de case pour le camp',
+  );
+  assert.equal(
+    effets.filter((p) => Number(p.markerId) === Number(c.markers[8].id)).length,
+    1,
+    'l’effet de la case d’origine est écrit',
+  );
+  // Ordre : effet de la case d'origine (et son déplacement), puis l'arrivée.
+  const types = events.map((e) => e.event_type || e.eventType);
+  const iMove = types.lastIndexOf('move');
+  const iCamp = types.indexOf('arrivee_camp');
+  assert.ok(iCamp > iMove && iMove >= 0, `ordre des évènements : ${types.join(', ')}`);
+});
+
+test('M25 : une autre équipe déjà Avant-garde → arrivée sans `premiere`', async () => {
+  const c = await partieSurEtape2(`${Date.now()}m25b`);
+  await withTransaction((tx) => loadOrCreateTenirState(tx, c.game.id));
+  await execute('UPDATE gl_game_tenir_state SET premiere_arrivee_team_id = ? WHERE game_id = ?', [
+    c.teams[1].id,
+    c.game.id,
+  ]);
+  const { summary } = await arriverSurAvanceDe3(c);
+  assert.equal(summary.camp, true);
+  assert.ok(!summary.premiereArrivee);
+  const arrivees = await evenements(c, 'arrivee_camp');
+  assert.equal(arrivees.length, 1);
+  assert.equal(arrivees[0].premiere, false);
+  const state = await queryOne(
+    'SELECT premiere_arrivee_team_id FROM gl_game_tenir_state WHERE game_id = ?',
+    [c.game.id],
+  );
+  assert.equal(Number(state.premiere_arrivee_team_id), Number(c.teams[1].id));
+  const team = await queryOne('SELECT un_de_prochain_tour FROM gl_teams WHERE id = ?', [
+    c.teams[0].id,
+  ]);
+  assert.equal(Number(team.un_de_prochain_tour), 0);
+});

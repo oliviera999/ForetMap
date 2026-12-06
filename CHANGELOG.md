@@ -75,6 +75,22 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   Les accusés suivants ne préviennent que les nouveaux abonnés ; un évènement reçu lève l'attente.
 - **J26** (doc) : `docs/reference/gl/guide-du-mj.md`, « La projection » : comment lever le flou
   d'une question laissée par une tablette ; « Autre question » → « Re-mélanger ».
+### Corrections — G&L : case qui mène au camp, nid au Seuil (audit du 3 décembre 2026, lot A)
+
+- **M25** — Une case « avance de N » qui pose l'équipe au camp vaut maintenant arrivée, comme le
+  vent et les sorts (S27) : « un seul dé » effacé, Avant-garde si elle est la première,
+  évènement `arrivee_camp` (case du camp, tour courant). L'effet de la case d'origine s'écrit
+  d'abord ; la case du camp ne se joue pas. Correction dans `applyArrivalTx` seul
+  (`lib/glTour.js`) ; la pose au camp par le prof reste hors de la règle.
+- **M26** — Au Seuil, un nid encore posé est soldé (`solderNidAuSeuilTx`, `lib/glChapardeur.js`,
+  appelée par `cloreTenirPartieTx`) : la gemme revient à l'élève chapardé, plafond respecté et
+  surplus éteint, quel que soit le réglage de réserve ; au plafond, rien n'est écrit au grand
+  livre (`eteint: true`) ; élève supprimé ou inconnu : nid vidé sans écriture, la clôture réussit.
+  Évènement `nid_rendu` privé, sans équipe, seul le motif `seuil` public ; le journal dit « Fin
+  du chapitre : le nid rend son butin. ». La plume disparaît, et son infobulle ne promet plus un
+  retour « à la prochaine page trouvée » à l'élève visité.
+- Tests : `tests/gl-tenir-vent-camp.test.js` (deux cas M25), `tests/gl-tenir-chapardeur.test.js`
+  (cinq cas M26). Docs : règles § 4 et § 13, `deroule-partie.md`, `economie-marche-sorts.md`.
 
 ### Documentation — G&L : revue avant correction de l'audit du 3 décembre 2026
 

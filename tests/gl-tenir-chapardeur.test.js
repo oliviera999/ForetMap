@@ -362,3 +362,173 @@ test('réserve coupée, présents tous au plafond → le nid reste, aucune gemme
     await setGlSetting('gameplay.tenir_surplus_reserve', true);
   }
 });
+
+// ---------------------------------------------------------------------
+// Audit du 03/12, M26 (décision : option A) : au Seuil, le nid est soldé. La gemme revient à
+// l'élève chapardé (plafond respecté, surplus éteint), le nid est vidé, un `nid_rendu` privé
+// porte le motif `seuil` ; la plume disparaît. Quel que soit le réglage de réserve.
+// ---------------------------------------------------------------------
+
+const { cloreTenirPartieTx } = require('../lib/glSeuil');
+const { checkTenirInvariantsFromDb } = require('../lib/glTenirInvariants');
+const { createGlPlayer } = require('./helpers/glFixtures');
+const { presentTenirJournalEvent } = require('../lib/glJournalPresentTenir');
+
+async function clore(c) {
+  const settings = await getGameplaySettings();
+  let res;
+  await withTransaction(async (tx) => {
+    res = await cloreTenirPartieTx(tx, { gameId: c.game.id, actorId: c.admin.id, settings });
+  });
+  return res;
+}
+
+const lignesNid = (c, playerId) =>
+  queryAll(
+    "SELECT delta_power FROM gl_resource_ledger WHERE game_id = ? AND cause = 'nid' AND player_id = ?",
+    [c.game.id, playerId],
+  );
+
+const nidRendusSeuil = async (c) =>
+  (
+    await queryAll(
+      "SELECT id, game_id, team_id, actor_type, actor_id, event_type, payload_json, created_at FROM gl_game_events WHERE game_id = ? AND event_type = 'nid_rendu' ORDER BY id ASC",
+      [c.game.id],
+    )
+  )
+    .map((e) => ({ ...e, payload: JSON.parse(e.payload_json) }))
+    .filter((e) => e.payload.motif === 'seuil');
+
+async function avecReserve(actif, fn) {
+  await setGlSetting('gameplay.tenir_surplus_reserve', actif);
+  try {
+    return await fn();
+  } finally {
+    await setGlSetting('gameplay.tenir_surplus_reserve', true);
+  }
+}
+
+test('M26 (a) : réserve coupée, chapardé à 7 → 8 au Seuil, nid vidé, plume levée, journal privé', async () => {
+  const c = await partieNid();
+  const [chaparde, autre] = membresDe(c, 0);
+  await avecReserve(false, async () => {
+    await setPlayerBourses(chaparde.id, 0, 7);
+    for (const m of membresDe(c, 1)) await setPlayerBourses(m.id, 0, 8);
+    await poserNid(c, chaparde.id);
+    const avant = await request(app)
+      .get(`/api/gl/games/${c.game.id}/tenir`)
+      .set(auth(chaparde.token));
+    assert.equal(avant.body.plume, true, 'plume avant le Seuil');
+
+    const res = await clore(c);
+    assert.equal(res.closed, true);
+    assert.deepEqual(await readPlayerBourses(chaparde.id), { health: 0, power: 8 });
+    assert.equal(await lireNid(c), null, 'nid vidé');
+    const apres = await request(app)
+      .get(`/api/gl/games/${c.game.id}/tenir`)
+      .set(auth(chaparde.token));
+    assert.equal(apres.status, 200);
+    assert.equal(apres.body.plume, false, 'plume levée');
+
+    const rendus = await nidRendusSeuil(c);
+    assert.equal(rendus.length, 1, 'un `nid_rendu` motif seuil');
+    const [evt] = rendus;
+    assert.equal(evt.team_id, null, 'team_id nul');
+    assert.equal(evt.payload.private, true);
+    assert.equal(Number(evt.payload.playerId), chaparde.id);
+    assert.deepEqual(evt.payload.publicKeys, ['motif']);
+    const [vu] = redactGameEventsForViewer([evt], { kind: 'player', playerId: autre.id });
+    assert.deepEqual(vu.payload, { motif: 'seuil', redacted: true }, 'payload expurgé');
+    // Journal (§ 13.4, point 4) : le même corps pour le prof et, payload expurgé, pour l'élève.
+    for (const payload of [evt.payload, vu.payload]) {
+      assert.deepEqual(presentTenirJournalEvent('nid_rendu', payload, {}), {
+        title: 'Nid rendu',
+        body: 'Fin du chapitre : le nid rend son butin.',
+      });
+    }
+
+    const lignes = await lignesNid(c, chaparde.id);
+    assert.deepEqual(
+      lignes.map((l) => Number(l.delta_power)),
+      [1],
+      'une ligne `nid` +1',
+    );
+    const inv = await checkTenirInvariantsFromDb(db, c.game.id);
+    assert.deepEqual(inv.violations, []);
+  });
+});
+
+test('M26 (b) : chapardé au plafond → aucune ligne `nid`, `eteint: true`, nid vidé', async () => {
+  const c = await partieNid();
+  const [chaparde] = membresDe(c, 0);
+  await avecReserve(false, async () => {
+    await setPlayerBourses(chaparde.id, 0, 8);
+    await poserNid(c, chaparde.id);
+    assert.equal((await clore(c)).closed, true);
+    assert.deepEqual(await readPlayerBourses(chaparde.id), { health: 0, power: 8 });
+    assert.equal(await lireNid(c), null);
+    assert.equal((await lignesNid(c, chaparde.id)).length, 0, 'aucune ligne `nid` à 0');
+    const [evt] = await nidRendusSeuil(c);
+    assert.ok(evt);
+    assert.equal(evt.payload.eteint, true);
+  });
+});
+
+test('M26 (c) : réserve allumée, nid jamais rendu → rendu à l’élève au Seuil, réserve intacte', async () => {
+  const c = await partieNid();
+  const [chaparde] = membresDe(c, 0);
+  await setPlayerBourses(chaparde.id, 0, 3);
+  await poserNid(c, chaparde.id);
+  assert.equal((await clore(c)).closed, true);
+  assert.deepEqual(await readPlayerBourses(chaparde.id), { health: 0, power: 4 });
+  assert.equal(await lireNid(c), null);
+  const entrees = await queryAll(
+    "SELECT id FROM gl_resource_ledger WHERE game_id = ? AND kind = 'reserve' AND cause = 'reserve_entree'",
+    [c.game.id],
+  );
+  assert.equal(entrees.length, 0, 'rien ne passe par la réserve');
+  assert.equal((await nidRendusSeuil(c)).length, 1);
+});
+
+test('M26 (d) : `playerId` nul, puis élève supprimé → clôture réussie, nid vidé, aucune écriture', async () => {
+  const c1 = await partieNid();
+  await poserNid(c1, null);
+  assert.equal((await clore(c1)).closed, true);
+  assert.equal(await lireNid(c1), null);
+  assert.equal(
+    (
+      await queryAll("SELECT id FROM gl_resource_ledger WHERE game_id = ? AND cause = 'nid'", [
+        c1.game.id,
+      ])
+    ).length,
+    0,
+  );
+
+  const c2 = await partieNid();
+  const parti = await createGlPlayer({
+    classId: c2.cls.id,
+    pseudo: `parti-${stampNid}`,
+    firstName: 'P',
+    lastName: 'Z',
+  });
+  await execute('DELETE FROM gl_players WHERE id = ?', [parti.id]);
+  await poserNid(c2, Number(parti.id));
+  assert.equal((await clore(c2)).closed, true);
+  assert.equal(await lireNid(c2), null);
+  assert.equal((await nidRendusSeuil(c2)).length, 1);
+});
+
+test('M26 (e) : second appel de clôture bloqué par `dejaClose` (le nid n’est pas soldé deux fois)', async () => {
+  const c = await partieNid();
+  const [chaparde] = membresDe(c, 0);
+  await setPlayerBourses(chaparde.id, 0, 3);
+  await poserNid(c, chaparde.id);
+  assert.equal((await clore(c)).closed, true);
+  await poserNid(c, chaparde.id);
+  const second = await clore(c);
+  assert.equal(second.closed, false);
+  assert.equal(second.alreadyClosed, true);
+  assert.ok(await lireNid(c), 'le second appel ne touche pas au nid');
+  assert.deepEqual(await readPlayerBourses(chaparde.id), { health: 0, power: 4 });
+  assert.equal((await nidRendusSeuil(c)).length, 1);
+});
