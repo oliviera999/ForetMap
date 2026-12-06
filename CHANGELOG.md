@@ -64,6 +64,17 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   la contrainte de peuple. Libellés des avertissements « Tenir » ajoutés au dialogue.
 - Doc : `docs/API.md` (codes d'avertissement, dont `TENIR_FOUR_TEAMS` et `TENIR_PEOPLE_INVERTED`),
   `docs/reference/gl/guide-du-mj.md` (épingles et verrous en « Tenir à deux »).
+### Corrigé — G&L : temps réel côté client et guide du MJ (audit du 3 décembre 2026, lot F)
+
+- **J31** : un écran qui s'abonne à une salle déjà refusée par le serveur (assistant de sort,
+  Marché, salle de classe ouverts pendant le délai de réabonnement) est prévenu aussitôt
+  (`onRefused`, dernier détail du refus, même `reessayer()`), au lieu de rester muet
+  (`src/gl/realtime/glSocketClient.js`).
+- **J32** : au premier accusé d'abonnement de sa salle, chaque écran relit l'état (`onRetour`, une
+  fois) : un évènement émis entre sa première lecture et son entrée dans la salle n'est plus perdu.
+  Les accusés suivants ne préviennent que les nouveaux abonnés ; un évènement reçu lève l'attente.
+- **J26** (doc) : `docs/reference/gl/guide-du-mj.md`, « La projection » : comment lever le flou
+  d'une question laissée par une tablette ; « Autre question » → « Re-mélanger ».
 
 ### Documentation — G&L : revue avant correction de l'audit du 3 décembre 2026
 
