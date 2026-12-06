@@ -13,6 +13,14 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 - Dépendances : `npm audit fix` pour un avis élevé visant `dompurify` ≤ 3.4.18 (dépendance de `isomorphic-dompurify`, passée en 3.5.1), qui bloquait l'étape `npm audit` de la CI.
 
+### Corrigé — G&L : contenus faux de trois questions et deux fiches (audit du 3 décembre 2026, lot G)
+
+- **QCM0195** : la photo « Jacinthes des bois en fleurs » montrait un oxalis et une euphorbe photographiés en Israël. Elle est remplacée par un tapis de jacinthes des bois sous des hêtres encore nus, en avril (Hallerbos, Belgique ; Anja Meert, CC BY-SA 4.0).
+- **QCM0037** : la bonne réponse était la seule à ne pas commencer par « Pour… », ce qui la désignait. Elle devient « Pour semer tant que le sol est mouillé. ». La question est rattachée à la fiche de la rose de Jéricho (SP0019).
+- **QCM0364** : le cycle d'environ dix ans est celui du lynx du Canada et du lièvre d'Amérique. La légende, qui l'attribuait au lynx boréal et au lièvre variable, est corrigée, le retour juste situe ce cycle au Canada, et les rattachements à ces deux espèces sont retirés, comme ceux à l'ours brun et au saumon, restes d'une ancienne version de la question.
+- Réseau trophique : le lien « Lynx du Canada prédate Lièvre variable », faux, est retiré. Fiche de l'anémone des bois (SP0093) : « Rhizome (tige souterraine) » au lieu de « Bulbe », dans ses adaptations et ses mots-clés.
+- Migration `406_gl_contenus_audit_1203_prod.sql`, gardée par les anciennes valeurs (sans effet sur une valeur retouchée entre-temps) ; test `tests/gl-migration-406-contenus-audit.test.js`.
+
 ### Performance — budget de l'écran de connexion
 
 - Plafond JS de l'écran de connexion ForetMap relevé de 510 à 511 Ko (`scripts/check-bundle-budget.js`) : la pastille d'état partagée porte désormais le bouton « Rouvrir » de la fiche quittée dont l'envoi a échoué (audit G&L du 03/12, E41). Mesure : 509,9 Ko sur `main`, 510,2 Ko après.
