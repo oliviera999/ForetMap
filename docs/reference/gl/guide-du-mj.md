@@ -226,6 +226,12 @@ poste, touchez ses gestes un à un : « Lancer les dés », « Répondre à la q
   comptes des élèves. Rien ne s'ouvre seul, ni à la clôture, ni sur une tablette, ni en projection.
 - **Au camp du plateau 4** : faire souffler sur la plaque de la boîte.
 - **En juin** : « Ouvrir le double fond » (depuis la partie du quatrième monde, enveloppe ouverte), et lire la lettre.
+- **Poser vous-même une équipe au camp** : quand vous déplacez une équipe à la main sur la dernière case (onglet du
+  plateau, case touchée), l'app demande **« Compter comme arrivée au camp ? »**. « Oui, compter l'arrivée » : l'équipe
+  arrive au camp comme par les dés — l'Avant-garde si elle est la première, « un seul dé » effacé ; la case du camp ne
+  se joue pas, et l'app vous dit ce qui a été compté. « Non, seulement déplacer » : simple correction de position,
+  comme avant. Une équipe dont l'arrivée a déjà été comptée ne la compte pas deux fois. La question ne se pose qu'en
+  « Tenir à deux ».
 - Au chapitre 1 : le test « après » sur olution. Avant le plateau 2, si vous le voulez, rallumer le chapardeur.
 
 ## Incidents courants
