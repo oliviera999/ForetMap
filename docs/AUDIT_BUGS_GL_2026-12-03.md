@@ -1660,6 +1660,4 @@ du prof. Le feuillet `ren-taiga-01` parle bien du lièvre d'Amérique et du lynx
 indice et son retour « un seul rythme » sont donc justes, mais la zone `cz-p4-01` renvoyait aux
 fiches du lièvre variable et du lynx boréal, et sa question de lecture nommait le « lièvre
 variable ». La zone renvoie désormais à SP0141 et la question nomme le « lièvre d'Amérique »
-(catalogues `chasse-zones.json` et `questions-lecture.json`, resynchronisés au démarrage). La
-fiche SP0145 ne dit plus « proie principale du lynx » mais « proie du lynx boréal, du loup et du
-grand-duc » (migration 407).
+(catalogues `chasse-zones.json` et `questions-lecture.json`, resynchronisés au démarrage). La fiche SP0145 ne dit plus « proie principale du lynx », trop général (la proie principale du lynx boréal varie selon les régions), mais « proie du lynx boréal, du grand-duc et parfois du loup » ; la note pour le prof de QCM0364 rend le cycle au lynx du Canada et au lièvre d'Amérique, et l'indice de la zone dit « blanchit en hiver » (migration 407).
