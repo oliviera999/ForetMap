@@ -150,6 +150,8 @@ export function GLSpellTenirEditor({ code = null, onSaved, onCreated, onDirtyCha
         message:
           'Remettre ce sort à la version du fichier sorts.json ? Les réglages faits ici seront perdus.',
         danger: true,
+        // E40 (audit 03/12) : sans libellé, le bouton rouge disait « Supprimer ».
+        confirmLabel: 'Remettre la version du fichier',
       }))
     )
       return;

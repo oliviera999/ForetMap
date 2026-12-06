@@ -358,3 +358,45 @@ test('C28 — sources nouvelles : musique des zones du royaume et icônes des re
   assert.strictEqual(usage['media-library/audio/2026/06/zone2.mp3'].count, 1);
   assert.strictEqual(usage['media-library/image/2026/06/icone.png'].count, 1);
 });
+
+test('C34 — source chimères : image d’une chimère, validée ou non, comptée comme usage', () => {
+  const chimeres = glSource('gl_game_chimeres');
+  assert.ok(chimeres, 'gl_game_chimeres est une source');
+  assert.strictEqual(chimeres.label, 'Chimère');
+  assert.ok(chimeres.labelCandidates.includes('nom'));
+  assert.deepStrictEqual(
+    chimeres.refColumns.map((rc) => rc.column),
+    ['image_url'],
+  );
+  assert.ok(!chimeres.where, 'toutes les lignes, pas seulement les validées');
+
+  const lookup = buildItemLookup([
+    { relativePath: 'media-library/image/2026/12/chimere.png' },
+    { relativePath: 'media-library/image/2026/12/brouillon.png' },
+  ]);
+  const usageMap = new Map();
+  collectUsageFromRows(
+    {
+      source: chimeres,
+      rows: [
+        {
+          id: 1,
+          label: 'Hibourdon',
+          image_url: '/uploads/media-library/image/2026/12/chimere.png',
+        },
+        {
+          id: 2,
+          label: 'Escarlièvre',
+          image_url: '/uploads/media-library/image/2026/12/brouillon.png',
+        },
+      ],
+      columns: ['id', 'label', 'image_url'],
+      app: 'gl',
+      lookup,
+    },
+    usageMap,
+  );
+  const usage = usageMapToObject(usageMap);
+  assert.strictEqual(usage['media-library/image/2026/12/chimere.png'].count, 1);
+  assert.strictEqual(usage['media-library/image/2026/12/brouillon.png'].count, 1);
+});

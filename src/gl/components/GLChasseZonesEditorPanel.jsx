@@ -122,6 +122,8 @@ export function GLChasseZonesEditorPanel({ plateauNumber, mapImageUrl = null }) 
       !(await confirm({
         message: `Revenir au contour du fichier pour la zone ${zoneKey} ? Le contour tracé à la main sera remplacé par celui du catalogue.`,
         danger: true,
+        // Audit du 03/12/2026, E40 : sans libellé, le bouton rouge disait « Supprimer ».
+        confirmLabel: 'Revenir au fichier',
       }))
     )
       return;

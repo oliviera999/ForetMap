@@ -51,18 +51,44 @@ function PhotoUrlField({ form, setField, selectedCode }) {
   const [avis, setAvis] = useState(false);
   const [brouillon, setBrouillon] = useState(null);
   const [erreur, setErreur] = useState('');
+  // Fiche et code du formulaire au rendu précédent (relus par les effets avant leur mise à jour,
+  // en fin de liste) : E38.
+  const precedentRef = useRef({ code: selectedCode, questionCode: form.question_code });
+
+  /**
+   * E38 (audit 03/12) — la réponse du POST de création fait passer `selectedCode` de rien au code
+   * créé : ce n'est pas un changement de fiche quand le formulaire portait déjà ce code
+   * (« Nouvelle question » y met le prochain code). Le brouillon d'adresse, l'origine et l'avis
+   * sont alors gardés. Ouvrir une question existante depuis une fiche neuve change de code : le
+   * brouillon est vidé comme avant.
+   */
+  function estFicheCreee() {
+    const prec = precedentRef.current;
+    return !prec.code && Boolean(selectedCode) && prec.questionCode === selectedCode;
+  }
 
   useEffect(() => {
+    if (estFicheCreee()) return;
     setBrouillon(null);
     setErreur('');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedCode]);
 
   useEffect(() => {
     if (origineRef.current.code === selectedCode) return;
+    if (estFicheCreee()) {
+      origineRef.current = { ...origineRef.current, code: selectedCode };
+      return;
+    }
     if (selectedCode && form.question_code !== selectedCode) return;
     origineRef.current = { code: selectedCode, values: pickPhotoOrigine(form) };
     setAvis(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedCode, form]);
+
+  useEffect(() => {
+    precedentRef.current = { code: selectedCode, questionCode: form.question_code };
+  });
 
   function valider() {
     if (brouillon === null) return;

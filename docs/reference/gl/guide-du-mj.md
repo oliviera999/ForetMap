@@ -45,7 +45,14 @@ réservés à l'admin ; ceux d'une partie se règlent depuis la console.
    « Péripéties »). « Revenir aux réglages du profil » efface vos retouches.
 3. **Composer les équipes** : onglet « Équipes & effectifs », « Composer automatiquement ». Quatre équipes, deux de
    chaque peuple ; la composition rebrasse la classe et fait changer de peuple chacun quand il le faut (entre les
-   chapitres 1 et 2, puis 3 et 4). Relire, déplacer, appliquer. Recomposer déconnecte les tablettes. **Le peuple
+   chapitres 1 et 2, puis 3 et 4). Relire, déplacer, appliquer. Un élève déplacé à la main est **épinglé** : il reste
+   dans cette équipe à chaque « Régénérer ». Une épingle chez les gnomes (deux premières équipes) ou chez les licornes
+   (deux dernières) fixe aussi son peuple ; si l'élève doit jouer l'autre peuple à ce chapitre, l'épingle est écartée,
+   son badge « Épinglé » disparaît et un avertissement le dit. Deux élèves liés par un verrou « ensemble » restent
+   dans le même peuple ; si le changement de peuple les sépare forcément, un avertissement le signale. Quand les
+   peuples imposés sont déséquilibrés (beaucoup plus d'anciens gnomes que d'anciennes licornes, par exemple), les
+   équipes n'ont pas toutes le même effectif : un avertissement l'indique, déplacez à la main si besoin.
+   Recomposer déconnecte les tablettes. **Le peuple
    d'une équipe se fixe au démarrage** : une fois la partie lancée, le menu « Type » de l'équipe est grisé (son nom,
    sa mascotte et sa couleur restent modifiables) ; les défis ouverts et les pages de la chasse en dépendent. Le
    jeu classique suit la même règle. **Le chapitre aussi** : hors brouillon, le menu « Chapitre » d'une partie
@@ -126,8 +133,11 @@ plateau de la projection se floute ; au tableau, la question de l'équipe active
 question refermée sans réponse (« Fermer », sur une tablette, au poste ou sur votre plateau) lève le flou aussitôt : elle
 reste à jouer, rien ne se retire, et le journal note « Question refermée ». « Fermer » ne referme que la question que
 **cet écran** a montrée : si la tablette a repris la question après votre plateau, fermer votre fenêtre laisse la
-question à l'écran de l'équipe, et le flou reste tant qu'elle répond (à l'inverse, après votre « Autre question »,
-c'est la fenêtre de la tablette qui ne referme rien).
+question à l'écran de l'équipe, et le flou reste tant qu'elle répond (à l'inverse, après votre « Re-mélanger »,
+c'est la fenêtre de la tablette qui ne referme rien). Pour lever le flou d'une question laissée par une tablette
+(rechargée, retirée, élève absent) : présentez-la depuis votre plateau (touchez la case question, ou « Répondre à la
+question » au tableau) puis « Fermer », ou, au tableau, « Passer la question » depuis votre poste ; sinon le flou se
+lève seul au bout de quinze minutes.
 
 Un écran que le serveur sort de la partie (élève retiré de son équipe, par exemple) affiche « Cet écran ne
 reçoit plus le voyage pour l'instant. Il réessaie tout seul. » ; il réessaie au bout de 15 s, 30 s, puis toutes les
@@ -226,6 +236,20 @@ poste, touchez ses gestes un à un : « Lancer les dés », « Répondre à la q
   comptes des élèves. Rien ne s'ouvre seul, ni à la clôture, ni sur une tablette, ni en projection.
 - **Au camp du plateau 4** : faire souffler sur la plaque de la boîte.
 - **En juin** : « Ouvrir le double fond » (depuis la partie du quatrième monde, enveloppe ouverte), et lire la lettre.
+- **Poser vous-même une équipe au camp** : quand votre geste pose une équipe sur la dernière case, l'app demande
+  **« Compter comme arrivée au camp ? »**. « Oui, compter l'arrivée » : l'équipe arrive au camp comme par les dés —
+  l'Avant-garde si elle est la première, « un seul dé » effacé ; la case du camp ne se joue pas, et l'app vous dit ce
+  qui a été compté. « Non » : simple correction de position, comme avant. La question se pose pour trois gestes, en
+  « Tenir à deux » seulement :
+  - vous déplacez l'équipe à la main sur le camp (onglet du plateau, case touchée) ;
+  - la fenêtre d'une case « avance de N » s'ouvre et cette avance peut porter l'équipe jusqu'au camp : la question
+    vient avant que la case s'applique ; fermer la fenêtre vaut « Non » (la case s'applique comme avant) ;
+  - vous touchez « Appliquer les effets (MJ) » sur une telle case (« Non, seulement appliquer » garde l'ancien geste).
+
+  L'app pose la question dès que l'avance de la case atteint le camp ; si l'équipe, au bout du compte, n'y arrive
+  pas (Sentier, réglage du déplacement automatique coupé), rien n'est compté et l'app le dit. Une équipe dont
+  l'arrivée a déjà été comptée ne la compte pas deux fois.
+
 - Au chapitre 1 : le test « après » sur olution. Avant le plateau 2, si vous le voulez, rallumer le chapardeur.
 
 ## Incidents courants

@@ -111,13 +111,16 @@ export function GLSpellCastWizard({
         await spellCast.startDraft(payload);
         setStep('fund');
       } catch (_) {
-        if (!isStaff) setStep('team');
+        // S32 (audit du 03/12/2026) : un sort à paramètres revient à leur étape — l'erreur
+        // reste affichée et la cible se choisit de nouveau (avant, une étape « fund » sans pot).
+        if (neededParams(activeSpell).length > 0) setStep('params');
+        else if (!isStaff) setStep('team');
         else setStep(activeSpellCode ? 'fund' : 'spell');
       } finally {
         setFundLoading(false);
       }
     },
-    [gameId, spellCast, isStaff, activeSpellCode],
+    [gameId, spellCast, isStaff, activeSpellCode, activeSpell],
   );
 
   const requestClose = useCallback(() => {
@@ -337,6 +340,13 @@ export function GLSpellCastWizard({
     spellCast?.cancelDraft?.(spellCast.draft?.id);
     staffDraftStartedRef.current = false;
     if (isStaff) {
+      // S32 : un sort à paramètres (Bourrasque, Abri…) ne se rouvre pas sans eux — retour à
+      // leur étape, à zéro (avant, un pot sans cible se rouvrait, puis échouait au lancement).
+      if (activeSpellCode && needsParams) {
+        setEffectParams({});
+        setStep('params');
+        return;
+      }
       setStep(activeSpellCode ? 'fund' : 'spell');
       if (activeSpellCode) {
         beginFundDraft({ spell: activeSpellCode, teamId: selectedTeamId ?? currentTeamId });

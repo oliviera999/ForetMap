@@ -58,12 +58,64 @@ const {
   attachChapterSpells,
 } = require('../../lib/gl/chaptersRouteHelpers');
 const { buildDynamicUpdate } = require('../../lib/gl/buildDynamicUpdate');
+const {
+  recalculerRangsCasesTx,
+  changementCreation,
+  changementSuppression,
+  changementOrdre,
+  messageCheminEnJeu,
+  partiesEnJeuTx,
+} = require('../../lib/glRangCase');
 const { z, validate } = require('../../lib/validate');
 const asyncHandler = require('../../lib/asyncHandler');
 const { sendSafeError } = require('../../lib/safeErrorResponse');
 
 const { isEleveGlUserType, isRecitProfSeul } = require('../../lib/glChapterStoryAccess');
 const router = express.Router();
+
+/**
+ * Audit G&L du 03/12/2026 (C29) : ordre des verrous des gestes sur le chemin d'un chapitre —
+ * chapitre, repères, équipes, zones — partout le même.
+ */
+async function lockChapterPathTx(tx, chapterId) {
+  const chapter = await tx.queryOne('SELECT id FROM gl_chapters WHERE id = ? LIMIT 1 FOR UPDATE', [
+    chapterId,
+  ]);
+  if (!chapter) return null;
+  return tx.queryAll(
+    'SELECT id, label, order_index FROM gl_chapter_markers WHERE chapter_id = ? ORDER BY order_index ASC, id ASC FOR UPDATE',
+    [chapterId],
+  );
+}
+
+function cheminEnJeuBody(changement, parties) {
+  return {
+    error: messageCheminEnJeu(changement),
+    code: 'CHEMIN_EN_JEU',
+    changement,
+    parties,
+  };
+}
+
+/** Journal d'un `POST`/`PUT` qui change la structure du chemin pendant une partie en jeu. */
+async function logMarkerStructure(req, { chapterId, markerId, changement, confirme, parties }) {
+  await logAudit(
+    'gl_chapter_marker_structure',
+    'gl_chapter_marker',
+    String(markerId),
+    'Chemin d’un chapitre modifié pendant une partie',
+    {
+      req,
+      payload: {
+        chapterId: Number(chapterId),
+        markerId: Number(markerId),
+        changement,
+        confirme,
+        parties: parties.map((p) => ({ gameId: p.gameId, gameStatus: p.gameStatus })),
+      },
+    },
+  );
+}
 
 // O-audit §4 — PUT /admin/:id : champs éditables déclaratifs (buildDynamicUpdate).
 // Sémantique « présent mais null » préservée champ par champ (mêmes messages, même ordre) :
@@ -617,40 +669,65 @@ router.post(
       },
     });
 
-    const chapter = await queryOne('SELECT id FROM gl_chapters WHERE id = ? LIMIT 1', [chapterId]);
-    if (!chapter) return res.status(404).json({ error: 'Chapitre introuvable' });
-    const { insertId } = await execute(
-      `INSERT INTO gl_chapter_markers (
+    // Audit G&L du 03/12/2026 (C29) : en transaction, chapitre verrouillé ; création qui change
+    // la structure du chemin d'une partie en jeu → confirmation ; rangs de zone recalculés.
+    const confirme = req.query?.confirm === '1';
+    const outcome = await withTransaction(async (tx) => {
+      const markers = await lockChapterPathTx(tx, chapterId);
+      if (!markers) return { status: 404 };
+      const parties = await partiesEnJeuTx(tx, chapterId);
+      const changement = parties.length
+        ? changementCreation(markers, writeFields.orderIndex)
+        : null;
+      if (changement && !confirme) return { status: 409, changement, parties };
+      const { insertId } = await tx.execute(
+        `INSERT INTO gl_chapter_markers (
        chapter_id, x_pct, y_pct, event_type, label, description,
        sous_biome_slug, effet_mecanique,
        qcm_categorie_slug, qcm_question_code, event_config_json,
        display_mode, emoji, icon_url, order_index, created_at
      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())`,
-      [
+        [
+          chapterId,
+          xPct,
+          yPct,
+          writeFields.eventType,
+          label,
+          writeFields.description,
+          writeFields.sousBiomeSlug,
+          writeFields.effetMecanique,
+          writeFields.qcmCategorieSlug,
+          writeFields.qcmQuestionCode,
+          writeFields.eventConfigJson,
+          appearanceFields.displayMode,
+          appearanceFields.emoji,
+          appearanceFields.iconUrl,
+          writeFields.orderIndex,
+        ],
+      );
+      await recalculerRangsCasesTx(tx, chapterId);
+      // Audit GL du 02/12/2026 (C26 bis) : relire le repère créé par `insertId`, et non « le
+      // dernier du chapitre » (en création parallèle, une réponse portait le repère d'un autre).
+      const markerRow = await tx.queryOne(
+        `SELECT ${MARKER_SELECT} FROM gl_chapter_markers WHERE id = ? LIMIT 1`,
+        [insertId],
+      );
+      return { status: 201, markerRow, changement, parties };
+    });
+    if (outcome.status === 404) return res.status(404).json({ error: 'Chapitre introuvable' });
+    if (outcome.status === 409) {
+      return res.status(409).json(cheminEnJeuBody(outcome.changement, outcome.parties));
+    }
+    if (outcome.changement) {
+      await logMarkerStructure(req, {
         chapterId,
-        xPct,
-        yPct,
-        writeFields.eventType,
-        label,
-        writeFields.description,
-        writeFields.sousBiomeSlug,
-        writeFields.effetMecanique,
-        writeFields.qcmCategorieSlug,
-        writeFields.qcmQuestionCode,
-        writeFields.eventConfigJson,
-        appearanceFields.displayMode,
-        appearanceFields.emoji,
-        appearanceFields.iconUrl,
-        writeFields.orderIndex,
-      ],
-    );
-    // Audit GL du 02/12/2026 (C26 bis) : relire le repère créé par `insertId`, et non « le
-    // dernier du chapitre » (en création parallèle, une réponse portait le repère d'un autre).
-    const markerRow = await queryOne(
-      `SELECT ${MARKER_SELECT} FROM gl_chapter_markers WHERE id = ? LIMIT 1`,
-      [insertId],
-    );
-    return res.status(201).json(formatMarkerRow(markerRow));
+        markerId: outcome.markerRow.id,
+        changement: outcome.changement,
+        confirme,
+        parties: outcome.parties,
+      });
+    }
+    return res.status(201).json(formatMarkerRow(outcome.markerRow));
   }),
 );
 
@@ -722,13 +799,52 @@ router.put(
 
     if (updates.length === 0) return res.status(400).json({ error: 'Aucun champ à mettre à jour' });
     params.push(markerId);
-    await execute(`UPDATE gl_chapter_markers SET ${updates.join(', ')} WHERE id = ?`, params);
-    const updated = await queryOne(
-      `SELECT ${MARKER_SELECT} FROM gl_chapter_markers WHERE id = ? LIMIT 1`,
-      [markerId],
-    );
-    if (!updated) return res.status(404).json({ error: 'Marker introuvable' });
-    return res.json(formatMarkerRow(updated));
+
+    // Audit G&L du 03/12/2026 (C29) : un changement de position ou d'ordre recalcule les rangs
+    // de zone dans la même transaction ; un ordre qui change la suite du chemin d'une partie en
+    // jeu demande confirmation (le studio renvoie `orderIndex` à chaque enregistrement : seule
+    // une suite changée compte).
+    const has = (key) => Object.prototype.hasOwnProperty.call(req.body || {}, key);
+    const touchesPath = has('xPct') || has('yPct') || has('orderIndex');
+    const chapterId = Number(existing.chapter_id);
+    const confirme = req.query?.confirm === '1';
+    const outcome = await withTransaction(async (tx) => {
+      let changement = null;
+      let parties = [];
+      if (touchesPath) {
+        const markers = await lockChapterPathTx(tx, chapterId);
+        if (!markers || !markers.some((m) => Number(m.id) === markerId)) return { status: 404 };
+        if (has('orderIndex')) {
+          parties = await partiesEnJeuTx(tx, chapterId);
+          if (parties.length) {
+            changement = changementOrdre(markers, markerId, toPositiveInt(req.body.orderIndex, 0));
+          }
+        }
+        if (changement && !confirme) return { status: 409, changement, parties };
+      }
+      await tx.execute(`UPDATE gl_chapter_markers SET ${updates.join(', ')} WHERE id = ?`, params);
+      if (touchesPath) await recalculerRangsCasesTx(tx, chapterId);
+      const updated = await tx.queryOne(
+        `SELECT ${MARKER_SELECT} FROM gl_chapter_markers WHERE id = ? LIMIT 1`,
+        [markerId],
+      );
+      if (!updated) return { status: 404 };
+      return { status: 200, updated, changement, parties };
+    });
+    if (outcome.status === 404) return res.status(404).json({ error: 'Marker introuvable' });
+    if (outcome.status === 409) {
+      return res.status(409).json(cheminEnJeuBody(outcome.changement, outcome.parties));
+    }
+    if (outcome.changement) {
+      await logMarkerStructure(req, {
+        chapterId,
+        markerId,
+        changement: outcome.changement,
+        confirme,
+        parties: outcome.parties,
+      });
+    }
+    return res.json(formatMarkerRow(outcome.updated));
   }),
 );
 
@@ -923,6 +1039,12 @@ router.post(
  * Audit GL du 02/12/2026 (C26) : si une équipe d'une partie non terminée (brouillon compris)
  * est posée sur ce repère, la suppression demande confirmation (409 `REPERE_OCCUPE`, puis
  * `?confirm=1`) ; l'équipe repartira de la case départ. Toute suppression est journalisée.
+ *
+ * Audit G&L du 03/12/2026 (C29) : quand une partie `live` ou `paused` utilise le chapitre, la
+ * suppression change la structure du chemin (camp supprimé, ou case au milieu : les équipes plus
+ * loin changent de numéro) et demande aussi confirmation (409 `CHEMIN_EN_JEU`). Une case occupée
+ * garde `REPERE_OCCUPE`, enrichi de `changement` et `parties` ; `?confirm=1` lève les deux. Les
+ * rangs de zone sont recalculés dans la même transaction.
  */
 router.delete(
   '/admin/markers/:markerId',
@@ -932,11 +1054,16 @@ router.delete(
     const markerId = Number(req.params.markerId);
     if (!Number.isFinite(markerId)) return res.status(400).json({ error: 'Identifiant invalide' });
     const confirme = req.query?.confirm === '1';
+    // Chapitre lu d'abord sans verrou : la transaction verrouille ensuite chapitre, repères,
+    // équipes, zones, dans cet ordre (comme la création et la modification).
+    const pre = await queryOne('SELECT chapter_id FROM gl_chapter_markers WHERE id = ? LIMIT 1', [
+      markerId,
+    ]);
+    if (!pre) return res.status(404).json({ error: 'Marker introuvable' });
+    const chapterId = Number(pre.chapter_id);
     const outcome = await withTransaction(async (tx) => {
-      const marker = await tx.queryOne(
-        'SELECT id, chapter_id, label FROM gl_chapter_markers WHERE id = ? LIMIT 1 FOR UPDATE',
-        [markerId],
-      );
+      const markers = await lockChapterPathTx(tx, chapterId);
+      const marker = (markers || []).find((m) => Number(m.id) === markerId);
       if (!marker) return { status: 404 };
       const rows = await tx.queryAll(
         `SELECT t.id AS team_id, t.name AS team_name, g.id AS game_id, g.name AS game_name,
@@ -955,22 +1082,32 @@ router.delete(
         gameName: r.game_name,
         gameStatus: String(r.game_status),
       }));
-      if (equipes.length > 0 && !confirme) return { status: 409, equipes };
+      const parties = await partiesEnJeuTx(tx, chapterId);
+      const changement = parties.length ? changementSuppression(markers, markerId) : null;
+      if (!confirme && (equipes.length > 0 || changement)) {
+        return { status: 409, equipes, changement, parties };
+      }
       // ON DELETE SET NULL côté gl_teams.position_marker_id => les équipes restent en jeu sans marker.
       await tx.execute(
         'UPDATE gl_teams SET position_marker_id = NULL, updated_at = NOW() WHERE position_marker_id = ?',
         [markerId],
       );
       await tx.execute('DELETE FROM gl_chapter_markers WHERE id = ?', [markerId]);
-      return { status: 200, marker, equipes };
+      await recalculerRangsCasesTx(tx, chapterId);
+      return { status: 200, marker, equipes, changement, parties };
     });
     if (outcome.status === 404) return res.status(404).json({ error: 'Marker introuvable' });
     if (outcome.status === 409) {
-      return res.status(409).json({
-        error: 'Une équipe est sur cette case : elle repartira du départ.',
-        code: 'REPERE_OCCUPE',
-        equipes: outcome.equipes,
-      });
+      if (outcome.equipes.length > 0) {
+        return res.status(409).json({
+          error: 'Une équipe est sur cette case : elle repartira du départ.',
+          code: 'REPERE_OCCUPE',
+          equipes: outcome.equipes,
+          changement: outcome.changement,
+          parties: outcome.parties,
+        });
+      }
+      return res.status(409).json(cheminEnJeuBody(outcome.changement, outcome.parties));
     }
     await logAudit(
       'gl_chapter_marker_delete',
@@ -980,7 +1117,7 @@ router.delete(
       {
         req,
         payload: {
-          chapterId: Number(outcome.marker.chapter_id),
+          chapterId,
           label: outcome.marker.label,
           confirme,
           equipes: outcome.equipes.map((e) => ({
@@ -988,6 +1125,8 @@ router.delete(
             gameId: e.gameId,
             gameStatus: e.gameStatus,
           })),
+          changement: outcome.changement,
+          parties: outcome.parties.map((p) => ({ gameId: p.gameId, gameStatus: p.gameStatus })),
         },
       },
     );

@@ -1,10 +1,21 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { emitAppStatus } from '../appStatusEvents.js';
 
 export const DEFAULT_AUTO_SAVE_DEBOUNCE_MS = 800;
 const SAVED_CLEAR_MS = 2000;
 
 let autoSaveStatusSeq = 0;
+
+/** Message de repli quand la fiche quittée n'a pas de nom (audit G&L du 03/12, E41). */
+export const LEFT_ENTRY_ERROR_FALLBACK =
+  'La fiche précédente n’a pas été enregistrée. Rouvrez-la pour vérifier.';
+
+/** Message de l'échec d'une fiche quittée, qui la nomme quand c'est possible (E41). */
+export function leftEntryErrorMessage(label) {
+  const name = typeof label === 'string' ? label.trim() : '';
+  if (!name) return LEFT_ENTRY_ERROR_FALLBACK;
+  return `La fiche « ${name} » n’a pas été enregistrée. Rouvrez-la pour vérifier.`;
+}
 
 /** Sérialise une valeur pour comparaison de snapshot (JSON stable). */
 export function serializeAutoSaveValue(value) {
@@ -29,6 +40,18 @@ export function serializeAutoSaveValue(value) {
  *   fiche quittée reçoit le contenu de la suivante. Sans l'option, la file est vidée au changement
  *   de clé (la dernière frappe d'une fiche quittée pendant un envoi en vol est perdue, mais ne
  *   part jamais sous une autre fiche) ; audit G&L du 02/12, E31.
+ * @param {string} [options.entryLabel] — nom de la fiche ouverte (titre, nom) : il nomme la fiche
+ *   dans le message d'échec si elle est quittée pendant son envoi (audit G&L du 03/12, E41).
+ * @param {() => void} [options.onReopen] — rouvre la fiche ouverte ; figé avec l'envoi, il sert
+ *   au bouton « Rouvrir » du message d'échec d'une fiche quittée (E41).
+ *
+ * Retour : `{ status, error, flush, isDirty, markSaved, resetBaseline, leftError }`. `error` et
+ * `status` ne parlent que de la fiche ouverte. `leftError` vaut `null`, ou
+ * `{ label, message, cause, reopen?, dismiss }` quand l'envoi d'une fiche quittée a échoué ; il
+ * est aussi publié sur la pastille d'état sous un identifiant propre, avec une action
+ * « Rouvrir » (`action: { label, onClick }`) quand `onReopen` est fourni. Il disparaît à la
+ * réouverture de cette fiche (par « Rouvrir » ou en revenant à sa clé), par `dismiss` ou au
+ * démontage.
  */
 export function useDebouncedAutoSave({
   value,
@@ -39,10 +62,14 @@ export function useDebouncedAutoSave({
   canSave,
   isEqual,
   keepQueuedOnReset = false,
+  entryLabel,
+  onReopen,
 }) {
   const useJson = !isEqual;
   const [status, setStatus] = useState('idle');
   const [error, setError] = useState('');
+  /** Échec de l'envoi d'une fiche quittée (E41) : `{ label, message, cause, resetKey, reopen? }`. */
+  const [leftFailure, setLeftFailure] = useState(null);
   const statusIdRef = useRef('');
   if (!statusIdRef.current) statusIdRef.current = `autosave-${++autoSaveStatusSeq}`;
   const baselineRef = useRef(null);
@@ -79,6 +106,8 @@ export function useDebouncedAutoSave({
   const canSaveRef = useRef(canSave);
   const enabledRef = useRef(enabled);
   const keepQueuedOnResetRef = useRef(keepQueuedOnReset);
+  const entryLabelRef = useRef(entryLabel);
+  const onReopenRef = useRef(onReopen);
   const savedClearTimerRef = useRef(null);
 
   valueRef.current = value;
@@ -86,6 +115,8 @@ export function useDebouncedAutoSave({
   canSaveRef.current = canSave;
   enabledRef.current = enabled;
   keepQueuedOnResetRef.current = keepQueuedOnReset;
+  entryLabelRef.current = entryLabel;
+  onReopenRef.current = onReopen;
 
   const toStored = useCallback((v) => (useJson ? serializeAutoSaveValue(v) : v), [useJson]);
 
@@ -108,6 +139,9 @@ export function useDebouncedAutoSave({
       enabled: enabledRef.current,
       epoch: epochRef.current,
       baseline: baselineRef.current,
+      resetKey: resetKeyRef.current,
+      entryLabel: entryLabelRef.current,
+      onReopen: onReopenRef.current,
     }),
     [],
   );
@@ -157,6 +191,8 @@ export function useDebouncedAutoSave({
       // Sans l'option, la saisie en file de la fiche quittée ne part pas (E31).
       if (!keepQueuedOnResetRef.current) queuedSnapshotsRef.current.clear();
       resetBaseline(value);
+      // Retour à la fiche dont l'envoi a échoué : elle est rouverte, le message n'a plus lieu.
+      setLeftFailure((prev) => (prev && prev.resetKey === resetKey ? null : prev));
     }
   }, [resetKey, value, resetBaseline]);
 
@@ -184,8 +220,44 @@ export function useDebouncedAutoSave({
 
   useEffect(() => {
     const id = statusIdRef.current;
-    return () => emitAppStatus({ id, kind: 'clear' });
+    return () => {
+      emitAppStatus({ id, kind: 'clear' });
+      emitAppStatus({ id: `${id}-quittee`, kind: 'clear' });
+    };
   }, []);
+
+  const dismissLeftError = useCallback(() => setLeftFailure(null), []);
+
+  const leftError = useMemo(() => {
+    if (!leftFailure) return null;
+    const out = {
+      label: leftFailure.label,
+      message: leftFailure.message,
+      cause: leftFailure.cause,
+      dismiss: dismissLeftError,
+    };
+    if (leftFailure.reopen) {
+      const reopen = leftFailure.reopen;
+      out.reopen = () => {
+        setLeftFailure(null);
+        reopen();
+      };
+    }
+    return out;
+  }, [leftFailure, dismissLeftError]);
+
+  // Échec d'une fiche quittée (E41) : entrée à part sur la pastille, jamais l'erreur de la fiche
+  // ouverte ; l'action « Rouvrir » y revient.
+  useEffect(() => {
+    const id = `${statusIdRef.current}-quittee`;
+    if (!leftError) {
+      emitAppStatus({ id, kind: 'clear' });
+      return;
+    }
+    const detail = { id, kind: 'error', message: leftError.message, entryLabel: leftError.label };
+    if (leftError.reopen) detail.action = { label: 'Rouvrir', onClick: leftError.reopen };
+    emitAppStatus(detail);
+  }, [leftError]);
 
   /**
    * L'instantané n'a rien à envoyer. Même époque : comparaison à la ligne de base. Autre époque
@@ -278,16 +350,32 @@ export function useDebouncedAutoSave({
         else showSaved();
       } catch (err) {
         // Pas de relance sur erreur tant que l'écran est là : un 409 ou un 400 referait la
-        // même requête en boucle. Après démontage, le rattrapage unique reste dû. Avec
-        // l'option, seule la fiche en échec perd sa place : l'attente d'une autre fiche part
-        // (E32).
-        if (mountedRef.current) {
-          if (keepQueuedOnResetRef.current) queuedSnapshotsRef.current.delete(snapshot.epoch);
-          else queuedSnapshotsRef.current.clear();
-        }
+        // même requête en boucle. Après démontage, le rattrapage unique reste dû. Seule la
+        // fiche en échec perd sa place : l'attente de la fiche suivante part, avec ou sans
+        // l'option (E32 ; audit G&L du 03/12, E41).
         if (!mountedRef.current) return;
-        setStatus('error');
-        setError(err?.message || 'Enregistrement impossible');
+        queuedSnapshotsRef.current.delete(snapshot.epoch);
+        const cause = err?.message || 'Enregistrement impossible';
+        // La fiche en échec est celle qui est ouverte (même époque, ou rouverte entre-temps) :
+        // c'est son erreur.
+        if (snapshot.epoch === epochRef.current || snapshot.resetKey === resetKeyRef.current) {
+          setStatus('error');
+          setError(cause);
+          return;
+        }
+        // Fiche quittée : message distinct qui la nomme, jamais l'erreur de la fiche ouverte
+        // (E41). Le statut de la fiche ouverte n'est pas touché par cet envoi.
+        setStatus((prev) => {
+          if (prev !== 'saving') return prev;
+          return equalsBaseline(valueRef.current) ? 'idle' : 'pending';
+        });
+        setLeftFailure({
+          label: typeof snapshot.entryLabel === 'string' ? snapshot.entryLabel.trim() : '',
+          message: leftEntryErrorMessage(snapshot.entryLabel),
+          cause,
+          resetKey: snapshot.resetKey,
+          reopen: typeof snapshot.onReopen === 'function' ? snapshot.onReopen : undefined,
+        });
       } finally {
         savingRef.current = false;
         // Après démontage aussi : le PUT déjà parti porte une saisie antérieure. Le suivant
@@ -297,7 +385,7 @@ export function useDebouncedAutoSave({
         drainQueue();
       }
     },
-    [takeSnapshot, isSnapshotUnchanged, toStored, markSaved, showSaved, drainQueue],
+    [takeSnapshot, isSnapshotUnchanged, toStored, markSaved, showSaved, drainQueue, equalsBaseline],
   );
   executeSaveRef.current = executeSave;
 
@@ -376,5 +464,5 @@ export function useDebouncedAutoSave({
 
   const isDirty = baselineRef.current !== null && !equalsBaseline(value);
 
-  return { status, error, flush, isDirty, markSaved, resetBaseline };
+  return { status, error, flush, isDirty, markSaved, resetBaseline, leftError };
 }

@@ -20,6 +20,16 @@
  * après un refus efface le refus et prévient les abonnés (`onRetour`), qui relisent l'état : sans
  * lui, l'écran restait figé jusqu'au prochain évènement. Le rappel `onRefused` reçoit aussi
  * `reessayer()`, qui réabonne tout de suite (une seule fois par série de refus : jamais de boucle).
+ *
+ * Premier accusé (audit G&L du 03/12, J32) : chaque abonné est « en attente du premier accusé » à
+ * son abonnement. Au premier accusé de sa salle, il est prévenu (`onRetour`) et relit l'état : un
+ * évènement émis entre sa première lecture et son entrée dans la salle n'est plus perdu. Les accusés
+ * suivants (réémis à chaque nouvel abonnement) ne préviennent que les nouveaux abonnés en attente.
+ * Un évènement reçu de la salle lève aussi l'attente, sans `onRetour`. L'attente n'est pas réarmée à
+ * la reconnexion.
+ *
+ * Abonné tardif (audit G&L du 03/12, J31) : un abonné qui arrive pendant un refus reçoit aussitôt
+ * le dernier détail du refus (`onRefused`), avec la même fermeture `reessayer()`.
  */
 import { io } from 'socket.io-client';
 import { withAppBase } from '../../shared/appBase.js';
@@ -28,12 +38,14 @@ import { getSocketIoClientOptions } from '../../utils/socketIoClientOptions.js';
 
 /**
  * Salle refusée par le serveur : nombre de refus d'affilée, minuteur du prochain réabonnement,
- * réabonnement immédiat déjà demandé (`reessayer()`) pour cette série.
- * @typedef {{ attempts: number, timer: ReturnType<typeof setTimeout> | null, retried?: boolean }} GlRoomRefusal
+ * réabonnement immédiat déjà demandé (`reessayer()`) pour cette série, dernier détail transmis aux
+ * abonnés (J31 : rejoué à un abonné qui arrive pendant le refus).
+ * @typedef {{ attempts: number, timer: ReturnType<typeof setTimeout> | null, retried?: boolean, detail?: object | null }} GlRoomRefusal
  */
 /**
- * Abonné d'une salle : rappels de refus et de retour (facultatifs).
- * @typedef {{ onRefused: Function | null, onRetour: Function | null }} GlRoomListener
+ * Abonné d'une salle : rappels de refus et de retour (facultatifs) ; `enAttente` : premier accusé
+ * de la salle pas encore reçu depuis l'abonnement (J32).
+ * @typedef {{ onRefused: Function | null, onRetour: Function | null, enAttente: boolean }} GlRoomListener
  */
 /**
  * @typedef {{
@@ -115,17 +127,31 @@ function resetRefusalTimers(entry) {
   }
 }
 
-/** Prévient les abonnés d'une salle ; un abonné défaillant ne bloque pas les autres. */
-function notifyListeners(entry, kind, roomKey, key, detail) {
-  for (const listener of [...(entry.listeners[kind].get(roomKey) || [])]) {
-    const fn = listener?.[key];
-    if (typeof fn !== 'function') continue;
-    try {
-      fn(detail);
-    } catch {
-      /* un abonné défaillant ne bloque ni les autres ni le réabonnement */
-    }
+/** Appelle un rappel d'abonné ; un abonné défaillant ne bloque rien. */
+function callListener(listener, key, detail) {
+  const fn = listener?.[key];
+  if (typeof fn !== 'function') return;
+  try {
+    fn(detail);
+  } catch {
+    /* un abonné défaillant ne bloque ni les autres ni le réabonnement */
   }
+}
+
+/**
+ * Prévient les abonnés d'une salle ; un abonné défaillant ne bloque pas les autres. `filtre`
+ * restreint aux abonnés retenus (J32 : abonnés en attente du premier accusé).
+ */
+function notifyListeners(entry, kind, roomKey, key, detail, filtre = null) {
+  for (const listener of [...(entry.listeners[kind].get(roomKey) || [])]) {
+    if (filtre && !filtre(listener)) continue;
+    callListener(listener, key, detail);
+  }
+}
+
+/** Lève l'attente du premier accusé pour tous les abonnés d'une salle (J32). */
+function clearPending(entry, kind, roomKey) {
+  for (const listener of entry.listeners[kind].get(roomKey) || []) listener.enAttente = false;
 }
 
 function clearAllRefusals(entry) {
@@ -188,22 +214,33 @@ function onRoomRefused(entry, kind, payload) {
       return true;
     },
   };
+  // J31 : gardé pour un abonné qui arriverait pendant ce refus.
+  refusal.detail = detail;
   notifyListeners(entry, kind, roomKey, 'onRefused', detail);
 }
 
 /**
- * Retour en salle (A26) : accusé d'abonnement du serveur, ou évènement reçu de la salle. Après un
- * refus, le refus s'efface (le délai repart de 15 s) et les abonnés sont prévenus (`onRetour`)
- * pour relire l'état ; sans refus en cours, rien.
+ * Retour en salle (A26, J32) : accusé d'abonnement du serveur (`accuse`), ou évènement reçu de la
+ * salle. Après un refus, le refus s'efface (le délai repart de 15 s) et tous les abonnés sont
+ * prévenus (`onRetour`), une fois, pour relire l'état. Sans refus en cours, un accusé ne prévient
+ * que les abonnés en attente de leur premier accusé ; un évènement ne prévient personne. Dans tous
+ * les cas, l'attente du premier accusé est levée.
  */
-function onRoomBack(entry, kind, payload) {
+function onRoomBack(entry, kind, payload, { accuse = false } = {}) {
   const raw = payload?.[ROOM_KINDS[kind].idKey];
   if (raw == null || raw === '') return;
   const roomKey = String(raw);
-  if (!entry.refused[kind].has(roomKey)) return;
-  clearRefusal(entry, kind, roomKey);
-  if (!ROOM_KINDS[kind].rooms(entry).has(roomKey)) return;
-  notifyListeners(entry, kind, roomKey, 'onRetour', { [ROOM_KINDS[kind].idKey]: roomKey });
+  const detail = { [ROOM_KINDS[kind].idKey]: roomKey };
+  if (entry.refused[kind].has(roomKey)) {
+    clearRefusal(entry, kind, roomKey);
+    if (ROOM_KINDS[kind].rooms(entry).has(roomKey)) {
+      notifyListeners(entry, kind, roomKey, 'onRetour', detail);
+    }
+  } else if (accuse) {
+    notifyListeners(entry, kind, roomKey, 'onRetour', detail, (listener) => listener.enAttente);
+  }
+  // Indispensable : chaque abonnement réémet toutes les salles, donc de nouveaux accusés.
+  clearPending(entry, kind, roomKey);
 }
 
 /**
@@ -248,8 +285,13 @@ export function acquireGlSocket(token) {
   socket.on('gl:game:subscription-refused', (payload) => onRoomRefused(current, 'game', payload));
   socket.on('gl:class:subscription-refused', (payload) => onRoomRefused(current, 'class', payload));
   // A26 : accusé d'un abonnement accepté, ou évènement de la salle → retour après un refus.
-  socket.on('gl:game:subscribed', (payload) => onRoomBack(current, 'game', payload));
-  socket.on('gl:class:subscribed', (payload) => onRoomBack(current, 'class', payload));
+  // J32 : le premier accusé fait relire les abonnés qui l'attendent.
+  socket.on('gl:game:subscribed', (payload) =>
+    onRoomBack(current, 'game', payload, { accuse: true }),
+  );
+  socket.on('gl:class:subscribed', (payload) =>
+    onRoomBack(current, 'class', payload, { accuse: true }),
+  );
   socket.on('gl:game:event', (payload) => onRoomBack(current, 'game', payload));
   socket.on('gl:market:trade-changed', (payload) => onRoomBack(current, 'class', payload));
   socket.on('presence:update', (payload) => {
@@ -295,7 +337,7 @@ function subscribeRoom(token, kind, id, options) {
   const onRefused = typeof options?.onRefused === 'function' ? options.onRefused : null;
   const onRetour = typeof options?.onRetour === 'function' ? options.onRetour : null;
   /** @type {GlRoomListener | null} */
-  const listener = onRefused || onRetour ? { onRefused, onRetour } : null;
+  const listener = onRefused || onRetour ? { onRefused, onRetour, enAttente: true } : null;
   if (listener) {
     let set = entry.listeners[kind].get(roomKey);
     if (!set) {
@@ -303,6 +345,10 @@ function subscribeRoom(token, kind, id, options) {
       entry.listeners[kind].set(roomKey, set);
     }
     set.add(listener);
+    // J31 : salle déjà refusée → l'abonné l'apprend tout de suite, avec la même fermeture
+    // `reessayer()` (sa garde de série empêche toute boucle).
+    const refusDetail = entry.refused[kind].get(roomKey)?.detail;
+    if (refusDetail) callListener(listener, 'onRefused', refusDetail);
   }
   emitCurrentRooms(entry);
   let done = false;
@@ -330,8 +376,10 @@ function subscribeRoom(token, kind, id, options) {
  *   onRetour?: (detail: { gameId: string }) => void,
  * }} [options]
  *   `onRefused` : appelé à chaque refus du serveur (le réabonnement différé est automatique ;
- *   `reessayer()` le hâte une fois par série). `onRetour` : la salle est rendue après un refus
- *   (accusé du serveur, ou évènement reçu) — relire l'état.
+ *   `reessayer()` le hâte une fois par série), et aussitôt à l'abonnement si la salle est déjà
+ *   refusée (dernier détail, J31). `onRetour` : relire l'état — au premier accusé de la salle
+ *   après l'abonnement (J32), ou quand la salle est rendue après un refus (accusé du serveur, ou
+ *   évènement reçu), une seule fois dans ce cas.
  * @returns {() => void} désabonnement
  */
 export function subscribeGlGame(token, gameId, options) {

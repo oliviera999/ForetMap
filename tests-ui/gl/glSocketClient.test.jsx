@@ -257,14 +257,18 @@ describe('glSocketClient — refus d’abonnement (A18)', () => {
     unsub();
   });
 
-  it('A26 : accusé sans refus préalable → rien', () => {
+  it('J32 : accusé déjà reçu, sans refus préalable → rien de plus', () => {
     acquireGlSocket('tok');
     const onRetour = vi.fn();
     const onRefused = vi.fn();
     const unsub = subscribeGlGame('tok', 12, { onRetour, onRefused });
+    // Premier accusé : l'abonné en attente relit une fois (J32).
+    fire(fakeSocket, 'gl:game:subscribed', { gameId: 12 });
+    expect(onRetour).toHaveBeenCalledTimes(1);
+    // Accusés et évènements suivants, sans refus : rien.
     fire(fakeSocket, 'gl:game:subscribed', { gameId: 12 });
     fire(fakeSocket, 'gl:game:event', { gameId: 12, eventType: 'tour' });
-    expect(onRetour).not.toHaveBeenCalled();
+    expect(onRetour).toHaveBeenCalledTimes(1);
     expect(onRefused).not.toHaveBeenCalled();
     unsub();
   });
@@ -347,6 +351,7 @@ describe('glSocketClient — refus d’abonnement (A18)', () => {
     const onRetour = vi.fn();
     const onRefused = vi.fn();
     const unsub = subscribeGlClass('tok', 5, { onRetour, onRefused });
+    fire(fakeSocket, 'gl:market:trade-changed', { classId: 5 });
     fire(fakeSocket, 'gl:class:subscribed', { classId: 5 });
     expect(onRetour).not.toHaveBeenCalled();
     fire(fakeSocket, 'gl:class:subscription-refused', { classId: 5 });
@@ -358,6 +363,172 @@ describe('glSocketClient — refus d’abonnement (A18)', () => {
     fire(fakeSocket, 'gl:class:subscription-refused', { classId: 5 });
     fire(fakeSocket, 'gl:market:trade-changed', { classId: 5 });
     expect(onRetour).toHaveBeenCalledTimes(2);
+    unsub();
+  });
+
+  /**
+   * Audit G&L du 03/12, J31 : un abonné qui arrive pendant un refus (assistant de sort, Marché…
+   * ouvert pendant le délai) n'était jamais prévenu. Il reçoit tout de suite le dernier détail du
+   * refus, avec la même fermeture `reessayer()`.
+   */
+  it('J31 : second abonné pendant un refus de partie → onRefused une fois, avec le détail', () => {
+    acquireGlSocket('tok');
+    const premier = vi.fn();
+    const unsub = subscribeGlGame('tok', 12, { onRefused: premier });
+    fire(fakeSocket, 'gl:game:subscription-refused', {
+      gameId: 12,
+      error: 'Accès refusé à cette partie',
+    });
+    const detailInitial = premier.mock.calls.at(-1)[0];
+    const second = vi.fn();
+    const unsub2 = subscribeGlGame('tok', 12, { onRefused: second });
+    expect(second).toHaveBeenCalledTimes(1);
+    const recu = second.mock.calls[0][0];
+    expect(recu).toEqual(
+      expect.objectContaining({
+        gameId: '12',
+        error: 'Accès refusé à cette partie',
+        attempts: 1,
+        retryInMs: 15_000,
+      }),
+    );
+    // Même fermeture : un seul réabonnement immédiat pour la série, quel que soit l'abonné.
+    expect(recu.reessayer).toBe(detailInitial.reessayer);
+    const n = gameSubscribes(fakeSocket, 12);
+    expect(recu.reessayer()).toBe(true);
+    expect(detailInitial.reessayer()).toBe(false);
+    expect(gameSubscribes(fakeSocket, 12)).toBe(n + 1);
+    // Le premier abonné n'est pas reprévenu ; rien d'autre ensuite.
+    expect(premier).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(5_000);
+    expect(second).toHaveBeenCalledTimes(1);
+    unsub2();
+    unsub();
+  });
+
+  it('J31 : second abonné pendant un refus de classe → onRefused une fois, avec le détail', () => {
+    acquireGlSocket('tok');
+    const unsub = subscribeGlClass('tok', 5);
+    fire(fakeSocket, 'gl:class:subscription-refused', { classId: 5, error: 'Classe fermée' });
+    const second = vi.fn();
+    const unsub2 = subscribeGlClass('tok', 5, { onRefused: second });
+    expect(second).toHaveBeenCalledTimes(1);
+    expect(second).toHaveBeenCalledWith(
+      expect.objectContaining({ classId: '5', error: 'Classe fermée', retryInMs: 15_000 }),
+    );
+    vi.advanceTimersByTime(5_000);
+    expect(second).toHaveBeenCalledTimes(1);
+    unsub2();
+    unsub();
+  });
+
+  it('J31 : abonné défaillant pendant un refus → l’abonnement tient ; salle non refusée → rien', () => {
+    acquireGlSocket('tok');
+    const unsubLibre = subscribeGlGame('tok', 13, { onRefused: vi.fn() });
+    const unsub = subscribeGlGame('tok', 12);
+    fire(fakeSocket, 'gl:game:subscription-refused', { gameId: 12 });
+    let unsub2;
+    expect(() => {
+      unsub2 = subscribeGlGame('tok', 12, {
+        onRefused: () => {
+          throw new Error('boum');
+        },
+      });
+    }).not.toThrow();
+    expect(typeof unsub2).toBe('function');
+    const tardif = vi.fn();
+    const unsub3 = subscribeGlGame('tok', 13, { onRefused: tardif });
+    expect(tardif).not.toHaveBeenCalled();
+    unsub3();
+    unsub2();
+    unsub();
+    unsubLibre();
+  });
+
+  /**
+   * Audit G&L du 03/12, J32 : un évènement émis entre la première lecture d'un écran et son entrée
+   * dans la salle était perdu. Au premier accusé de sa salle, chaque abonné relit (`onRetour`), une
+   * fois ; les accusés suivants (réémis à chaque nouvel abonnement) ne le préviennent plus.
+   */
+  it('J32 : premier accusé → onRetour une fois par abonné en attente', () => {
+    acquireGlSocket('tok');
+    const a = vi.fn();
+    const b = vi.fn();
+    const unsubA = subscribeGlGame('tok', 12, { onRetour: a });
+    const unsubB = subscribeGlGame('tok', 12, { onRetour: b });
+    fire(fakeSocket, 'gl:game:subscribed', { gameId: 12 });
+    expect(a).toHaveBeenCalledTimes(1);
+    expect(a).toHaveBeenCalledWith({ gameId: '12' });
+    expect(b).toHaveBeenCalledTimes(1);
+    fire(fakeSocket, 'gl:game:subscribed', { gameId: 12 });
+    expect(a).toHaveBeenCalledTimes(1);
+    expect(b).toHaveBeenCalledTimes(1);
+    unsubB();
+    unsubA();
+  });
+
+  it('J32 : second abonnement → seul le nouvel abonné relit à l’accusé', () => {
+    acquireGlSocket('tok');
+    const ancien = vi.fn();
+    const unsub = subscribeGlGame('tok', 12, { onRetour: ancien });
+    fire(fakeSocket, 'gl:game:subscribed', { gameId: 12 });
+    expect(ancien).toHaveBeenCalledTimes(1);
+    const nouveau = vi.fn();
+    const unsubNouveau = subscribeGlGame('tok', 12, { onRetour: nouveau });
+    // Le nouvel abonnement réémet toutes les salles : le serveur accuse de nouveau.
+    fire(fakeSocket, 'gl:game:subscribed', { gameId: 12 });
+    expect(nouveau).toHaveBeenCalledTimes(1);
+    expect(ancien).toHaveBeenCalledTimes(1);
+    // Un abonné d'une autre salle n'est pas concerné par cet accusé.
+    const classe = vi.fn();
+    const unsubClasse = subscribeGlClass('tok', 12, { onRetour: classe });
+    fire(fakeSocket, 'gl:game:subscribed', { gameId: 12 });
+    expect(classe).not.toHaveBeenCalled();
+    fire(fakeSocket, 'gl:class:subscribed', { classId: 12 });
+    expect(classe).toHaveBeenCalledTimes(1);
+    expect(nouveau).toHaveBeenCalledTimes(1);
+    unsubClasse();
+    unsubNouveau();
+    unsub();
+  });
+
+  it('J32 : évènement reçu avant l’accusé → pas d’onRetour, ni à l’accusé suivant', () => {
+    acquireGlSocket('tok');
+    const onRetour = vi.fn();
+    const unsub = subscribeGlGame('tok', 12, { onRetour });
+    fire(fakeSocket, 'gl:game:event', { gameId: 12, eventType: 'tour' });
+    expect(onRetour).not.toHaveBeenCalled();
+    fire(fakeSocket, 'gl:game:subscribed', { gameId: 12 });
+    expect(onRetour).not.toHaveBeenCalled();
+    const marche = vi.fn();
+    const unsubMarche = subscribeGlClass('tok', 5, { onRetour: marche });
+    fire(fakeSocket, 'gl:market:trade-changed', { classId: 5 });
+    fire(fakeSocket, 'gl:class:subscribed', { classId: 5 });
+    expect(marche).not.toHaveBeenCalled();
+    unsubMarche();
+    unsub();
+  });
+
+  it('J32 : refus avant le premier accusé → un seul onRetour au retour', () => {
+    acquireGlSocket('tok');
+    const onRetour = vi.fn();
+    const unsub = subscribeGlGame('tok', 12, { onRetour });
+    fire(fakeSocket, 'gl:game:subscription-refused', { gameId: 12 });
+    fire(fakeSocket, 'gl:game:subscribed', { gameId: 12 });
+    expect(onRetour).toHaveBeenCalledTimes(1);
+    fire(fakeSocket, 'gl:game:subscribed', { gameId: 12 });
+    expect(onRetour).toHaveBeenCalledTimes(1);
+    unsub();
+  });
+
+  it('J32 : reconnexion sans refus → l’indicateur n’est pas réarmé', () => {
+    acquireGlSocket('tok');
+    const onRetour = vi.fn();
+    const unsub = subscribeGlGame('tok', 12, { onRetour });
+    fire(fakeSocket, 'gl:game:subscribed', { gameId: 12 });
+    fire(fakeSocket, 'connect');
+    fire(fakeSocket, 'gl:game:subscribed', { gameId: 12 });
+    expect(onRetour).toHaveBeenCalledTimes(1);
     unsub();
   });
 });

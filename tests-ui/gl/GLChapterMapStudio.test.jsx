@@ -52,6 +52,20 @@ vi.mock('../../src/gl/components/GLBoardMarkers.jsx', () => ({
   ),
 }));
 
+// Les confirmations passent par `window.confirm` (repli natif) ; on garde en plus leurs options
+// (`danger`, `confirmLabel`) pour vérifier le libellé du bouton rouge (audit G&L du 03/12, C29).
+const confirmOpts = [];
+vi.mock('../../src/shared/components/AppDialogsProvider.jsx', () => ({
+  useAppDialogs: () => ({
+    confirm: async (opts) => {
+      confirmOpts.push(opts);
+      return window.confirm(String(opts?.message ?? ''));
+    },
+    prompt: async () => null,
+    notify: () => {},
+  }),
+}));
+
 function dispatchPointerEvent(type, clientX, clientY) {
   const event = new Event(type, { bubbles: true, cancelable: true });
   event.clientX = clientX;
@@ -75,6 +89,7 @@ import { GLChapterMapStudio } from '../../src/gl/components/GLChapterMapStudio.j
 
 describe('GLChapterMapStudio', () => {
   beforeEach(() => {
+    confirmOpts.length = 0;
     apiGlMock.mockReset();
     apiGlMock.mockImplementation(async (url) => {
       if (String(url).includes('/api/gl/kingdom-map/zones')) {
@@ -393,6 +408,237 @@ describe('GLChapterMapStudio', () => {
       expect(deletes()).toHaveLength(1);
       expect(onInfo).not.toHaveBeenCalledWith('Repère supprimé');
       expect(onError).not.toHaveBeenCalled();
+      confirmSpy.mockRestore();
+    });
+  });
+
+  describe('chemin modifié pendant une partie (audit G&L du 03/12, C29)', () => {
+    const MARKERS = [
+      { id: 8, label: 'Départ A', x_pct: 10, y_pct: 20, order_index: 0, event_type: 'start' },
+      { id: 9, label: 'Camp B', x_pct: 60, y_pct: 70, order_index: 1, event_type: 'question' },
+    ];
+    const PARTIES = [{ gameId: 7, gameName: 'Partie X', gameStatus: 'live' }];
+
+    function cheminEnJeu(changement) {
+      const err = new Error('Une partie en cours utilise ce chemin.');
+      err.status = 409;
+      err.code = 'CHEMIN_EN_JEU';
+      err.body = { error: err.message, code: 'CHEMIN_EN_JEU', changement, parties: PARTIES };
+      return err;
+    }
+
+    /** Toute écriture sans `?confirm=1` répond 409 `CHEMIN_EN_JEU` (changement donné par méthode). */
+    function mountEnJeu(changements) {
+      apiGlMock.mockImplementation(async (url, method) => {
+        if (String(url).includes('/api/gl/kingdom-map/zones')) return { zones: [] };
+        if (changements[method]) {
+          if (String(url).endsWith('?confirm=1')) return { ok: true };
+          throw cheminEnJeu(changements[method]);
+        }
+        return { items: [] };
+      });
+      const onReload = vi.fn();
+      const onInfo = vi.fn();
+      const onError = vi.fn();
+      render(
+        <GLChapterMapStudio
+          chapterId={42}
+          chapterSlug="foret-magique"
+          chapterTitle="Forêt magique"
+          mapImageUrl="/maps/map-foret.svg"
+          markers={MARKERS}
+          zoneMusicEnabled={false}
+          onReload={onReload}
+          onError={onError}
+          onInfo={onInfo}
+        />,
+      );
+      return { onReload, onInfo, onError };
+    }
+
+    const calls = (method) => apiGlMock.mock.calls.filter(([, m]) => m === method);
+
+    async function settle() {
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 20));
+      });
+    }
+
+    test('duplication du camp : confirmation nommée, puis `?confirm=1`', async () => {
+      const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+      const { onInfo, onError } = mountEnJeu({ POST: 'camp_ajoute' });
+      await waitFor(() =>
+        expect(screen.getAllByRole('button', { name: /^Dupliquer$/ })).toHaveLength(2),
+      );
+      fireEvent.click(screen.getAllByRole('button', { name: /^Dupliquer$/ })[1]);
+
+      await waitFor(() => expect(calls('POST')).toHaveLength(2));
+      expect(calls('POST').map(([url]) => url)).toEqual([
+        '/api/gl/chapters/admin/42/markers',
+        '/api/gl/chapters/admin/42/markers?confirm=1',
+      ]);
+      expect(confirmSpy).toHaveBeenCalledTimes(1);
+      expect(confirmSpy.mock.calls[0][0]).toMatch(/^Une partie en cours utilise ce chemin : /);
+      expect(confirmOpts.at(-1)).toMatchObject({
+        danger: true,
+        confirmLabel: 'Modifier quand même',
+      });
+      await waitFor(() => expect(onInfo).toHaveBeenCalledWith('Repère dupliqué'));
+      expect(onError).not.toHaveBeenCalled();
+      confirmSpy.mockRestore();
+    });
+
+    test('duplication refusée : un seul appel, aucune erreur', async () => {
+      const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);
+      const { onInfo, onError } = mountEnJeu({ POST: 'insertion' });
+      await waitFor(() =>
+        expect(screen.getAllByRole('button', { name: /^Dupliquer$/ })).toHaveLength(2),
+      );
+      fireEvent.click(screen.getAllByRole('button', { name: /^Dupliquer$/ })[0]);
+      await waitFor(() => expect(confirmSpy).toHaveBeenCalledTimes(1));
+      expect(confirmSpy.mock.calls[0][0]).toBe(
+        'Une partie utilise ce chapitre : les équipes plus loin changeront de numéro de case. Modifier quand même ?',
+      );
+      await settle();
+      expect(calls('POST')).toHaveLength(1);
+      expect(onInfo).not.toHaveBeenCalledWith('Repère dupliqué');
+      expect(onError).not.toHaveBeenCalled();
+      confirmSpy.mockRestore();
+    });
+
+    test('suppression du camp : seconde confirmation, puis `?confirm=1`', async () => {
+      const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+      const { onInfo, onError } = mountEnJeu({ DELETE: 'camp_supprime' });
+      await waitFor(() => expect(screen.getByRole('button', { name: /Camp B/ })).toBeTruthy());
+      fireEvent.click(screen.getByRole('button', { name: /Camp B/ }));
+      await waitFor(() => expect(screen.getByRole('button', { name: /^Supprimer$/ })).toBeTruthy());
+      fireEvent.click(screen.getByRole('button', { name: /^Supprimer$/ }));
+
+      await waitFor(() => expect(calls('DELETE')).toHaveLength(2));
+      expect(calls('DELETE')[1][0]).toBe('/api/gl/chapters/admin/markers/9?confirm=1');
+      expect(confirmSpy).toHaveBeenCalledTimes(2);
+      expect(confirmSpy.mock.calls[1][0]).toMatch(/^Une partie en cours utilise ce chemin : /);
+      expect(confirmOpts.at(-1)).toMatchObject({
+        danger: true,
+        confirmLabel: 'Supprimer quand même',
+      });
+      await waitFor(() => expect(onInfo).toHaveBeenCalledWith('Repère supprimé'));
+      expect(onError).not.toHaveBeenCalled();
+      confirmSpy.mockRestore();
+    });
+
+    test('suppression refusée : un seul appel, aucune erreur', async () => {
+      const confirmSpy = vi
+        .spyOn(window, 'confirm')
+        .mockReturnValueOnce(true)
+        .mockReturnValueOnce(false);
+      const { onInfo, onError } = mountEnJeu({ DELETE: 'suppression' });
+      await waitFor(() => expect(screen.getByRole('button', { name: /Départ A/ })).toBeTruthy());
+      fireEvent.click(screen.getByRole('button', { name: /Départ A/ }));
+      await waitFor(() => expect(screen.getByRole('button', { name: /^Supprimer$/ })).toBeTruthy());
+      fireEvent.click(screen.getByRole('button', { name: /^Supprimer$/ }));
+      await waitFor(() => expect(confirmSpy).toHaveBeenCalledTimes(2));
+      await settle();
+      expect(calls('DELETE')).toHaveLength(1);
+      expect(onInfo).not.toHaveBeenCalledWith('Repère supprimé');
+      expect(onError).not.toHaveBeenCalled();
+      confirmSpy.mockRestore();
+    });
+
+    test('case occupée qui est aussi le camp : un seul message réunit les deux avis', async () => {
+      const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+      apiGlMock.mockImplementation(async (url, method) => {
+        if (String(url).includes('/api/gl/kingdom-map/zones')) return { zones: [] };
+        if (method === 'DELETE') {
+          if (String(url).endsWith('?confirm=1')) return { ok: true };
+          const err = new Error('Une équipe est sur cette case : elle repartira du départ.');
+          err.status = 409;
+          err.code = 'REPERE_OCCUPE';
+          err.body = {
+            code: 'REPERE_OCCUPE',
+            equipes: [{ teamId: 3, teamName: 'Gnomes A', gameId: 7, gameName: 'Partie X' }],
+            changement: 'camp_supprime',
+            parties: PARTIES,
+          };
+          throw err;
+        }
+        return { items: [] };
+      });
+      render(
+        <GLChapterMapStudio
+          chapterId={42}
+          chapterSlug="foret-magique"
+          chapterTitle="Forêt magique"
+          mapImageUrl="/maps/map-foret.svg"
+          markers={MARKERS}
+          zoneMusicEnabled={false}
+          onReload={vi.fn()}
+          onError={vi.fn()}
+          onInfo={vi.fn()}
+        />,
+      );
+      await waitFor(() => expect(screen.getByRole('button', { name: /Camp B/ })).toBeTruthy());
+      fireEvent.click(screen.getByRole('button', { name: /Camp B/ }));
+      await waitFor(() => expect(screen.getByRole('button', { name: /^Supprimer$/ })).toBeTruthy());
+      fireEvent.click(screen.getByRole('button', { name: /^Supprimer$/ }));
+      await waitFor(() => expect(calls('DELETE')).toHaveLength(2));
+      expect(confirmSpy).toHaveBeenCalledTimes(2);
+      expect(confirmSpy.mock.calls[1][0]).toMatch(
+        /^Une équipe est sur cette case \(Gnomes A, partie Partie X\) : elle repartira du départ\. Une partie en cours utilise ce chemin : .* Supprimer quand même \?$/,
+      );
+      confirmSpy.mockRestore();
+    });
+
+    test('enregistrement d’un ordre changé (PUT) : confirmation, puis `?confirm=1`', async () => {
+      const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+      const { onError } = mountEnJeu({ PUT: 'ordre' });
+      await waitFor(() => expect(screen.getByRole('button', { name: /Départ A/ })).toBeTruthy());
+      fireEvent.click(screen.getByRole('button', { name: /Départ A/ }));
+      fireEvent.change(screen.getByLabelText('Ordre'), { target: { value: '5' } });
+      await waitFor(() => expect(calls('PUT')).toHaveLength(2), { timeout: 3000 });
+      expect(calls('PUT').map(([url]) => url)).toEqual([
+        '/api/gl/chapters/admin/markers/8',
+        '/api/gl/chapters/admin/markers/8?confirm=1',
+      ]);
+      expect(calls('PUT')[1][2].orderIndex).toBe(5);
+      expect(confirmSpy.mock.calls[0][0]).toMatch(/l’ordre des cases changera/);
+      expect(confirmOpts.at(-1)).toMatchObject({
+        danger: true,
+        confirmLabel: 'Modifier quand même',
+      });
+      expect(onError).not.toHaveBeenCalled();
+      confirmSpy.mockRestore();
+    });
+
+    test('ordre changé refusé : pas d’erreur, l’ordre revient à celui du repère', async () => {
+      const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);
+      const { onError } = mountEnJeu({ PUT: 'ordre' });
+      await waitFor(() => expect(screen.getByRole('button', { name: /Départ A/ })).toBeTruthy());
+      fireEvent.click(screen.getByRole('button', { name: /Départ A/ }));
+      fireEvent.change(screen.getByLabelText('Ordre'), { target: { value: '5' } });
+      await waitFor(() => expect(confirmSpy).toHaveBeenCalledTimes(1), { timeout: 3000 });
+      await waitFor(() => expect(screen.getByLabelText('Ordre')).toHaveValue(0));
+      await settle();
+      expect(calls('PUT')).toHaveLength(1);
+      expect(onError).not.toHaveBeenCalled();
+      expect(document.querySelector('.gl-error')).toBeNull();
+      confirmSpy.mockRestore();
+    });
+
+    test('création d’un repère (POST) refusée : pas d’erreur, rien de créé', async () => {
+      const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);
+      const { onError, onInfo } = mountEnJeu({ POST: 'camp_ajoute' });
+      await waitFor(() =>
+        expect(screen.getByRole('button', { name: /Ajouter un repère/ })).toBeTruthy(),
+      );
+      fireEvent.click(screen.getByRole('button', { name: /Ajouter un repère/ }));
+      fireEvent.change(screen.getByLabelText('Label'), { target: { value: 'Après le camp' } });
+      await waitFor(() => expect(confirmSpy).toHaveBeenCalledTimes(1), { timeout: 3000 });
+      await settle();
+      expect(calls('POST')).toHaveLength(1);
+      expect(onInfo).not.toHaveBeenCalledWith('Repère ajouté');
+      expect(onError).not.toHaveBeenCalled();
+      expect(document.querySelector('.gl-error')).toBeNull();
       confirmSpy.mockRestore();
     });
   });

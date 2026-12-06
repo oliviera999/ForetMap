@@ -104,6 +104,8 @@ projection seule** (« Activer le son » au premier lancement) et pâlit un inst
 
 - **Le studio** (onglet « Contenus », chapitres) : placer les cases du chemin, leur sorte et leur milieu (un biome du
   chapitre, une de ses saisons, ou une case-charnière entre deux milieux), écrire leurs textes, choisir les musiques.
+  Pendant l'enregistrement d'un nouveau repère, ouvrir un autre repère ou relancer un ajout ne vide plus le formulaire
+  en cours : la retouche part normalement.
 - **Les zones de chasse** se tracent dans l'éditeur du chapitre, sur le dessin même (plateaux 1 à 4) ; une page sans
   contour n'entre pas en jeu. Les zones vivent aussi dans le catalogue du jeu, livré avec l'application. **Un contour
   tracé ou effacé dans l'éditeur l'emporte sur le catalogue** : les synchronisations suivantes le gardent tel quel
@@ -129,6 +131,17 @@ projection seule** (« Activer le son » au premier lancement) et pâlit un inst
   confirmation, qui nomme l'équipe et la partie : l'équipe repartira du départ. La suppression est notée au journal.
   L'import en masse qui synchronise les cases l'annonce dès la simulation (« dont N équipes renvoyées au départ ») et
   note au journal les cases supprimées.
+- **Modifier le chemin d'un chapitre qu'une partie en cours utilise** (en jeu ou en pause) demande une confirmation
+  dans le studio : ajouter une case après le camp (« la nouvelle case deviendra le camp, et les équipes déjà arrivées
+  en repartiront »), supprimer le camp (« la case d'avant deviendra le camp, et les équipes qui y sont y entreront
+  sans arrivée »), changer l'ordre des cases, ou insérer ou supprimer une case au milieu (« Une partie utilise ce
+  chapitre : les équipes plus loin changeront de numéro de case. »). Le bouton dit « Modifier quand même » (ou
+  « Supprimer quand même ») ; un refus ne change rien et n'affiche pas d'erreur. Déplacer une case sur le dessin ne
+  demande rien. Une modification confirmée est notée au journal. Pour une case à la fois occupée et camp, un seul
+  message réunit les deux avis.
+- **Le rang des zones de chasse suit le chemin** : à chaque case ajoutée, supprimée, déplacée ou réordonnée (et à
+  chaque import qui resynchronise les cases), chaque zone est rattachée de nouveau à la case la plus proche de son
+  centre. Le voile et la page témoin visent donc la bonne zone. Le contour d'une zone tracée à la main ne change pas.
 - **Le zoom maximal** du plateau n'est pas réglable.
 - **Images de la table de jeu** (pierres gravées, plumes peintes, socles) : tant que la médiathèque ne les a pas, le
   plateau montre des dessins de repli.

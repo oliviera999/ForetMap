@@ -571,4 +571,88 @@ describe('useAdminCrud (hook partagé ForetMap/GL)', () => {
     expect(result.current.error).toBe('Archivage impossible');
     expect(result.current.loading).toBe(false);
   });
+
+  /**
+   * Audit G&L du 03/12, E41 (choix du prof du 02/12, point 3) : l'échec de l'envoi d'une fiche
+   * quittée est signalé à part, avec son nom et « Rouvrir », jamais comme l'erreur de la fiche
+   * ouverte.
+   */
+  describe('échec de l’envoi d’une fiche quittée (E41)', () => {
+    const T1 = { thing_code: 'T1', label: 'Un' };
+    const T2 = { thing_code: 'T2', label: 'Deux' };
+
+    function makeFailingRequest() {
+      const calls = [];
+      const pending = [];
+      const request = vi.fn((path, method = 'GET', body) => {
+        calls.push({ path, method, body });
+        if (method === 'GET') {
+          if (path === '/api/things/T1') return Promise.resolve({ thing: T1 });
+          if (path === '/api/things/T2') return Promise.resolve({ thing: T2 });
+          return Promise.resolve({ items: [] });
+        }
+        return new Promise((_resolve, reject) => {
+          pending.push(() => reject(new Error('Refusé par le serveur')));
+        });
+      });
+      const fail = async () => {
+        pending.shift()?.();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      };
+      const writes = () => calls.filter((c) => c.method !== 'GET');
+      return { request, fail, writes };
+    }
+
+    async function quitterT1PendantSonPut(result, transport) {
+      await act(async () => {
+        await result.current.loadItem('T1');
+      });
+      await act(async () => {
+        result.current.setField('label', 'Un modifié');
+      });
+      await waitFor(() => expect(transport.writes()).toHaveLength(1), { timeout: 3000 });
+      await act(async () => {
+        await result.current.loadItem('T2');
+      });
+      await act(async () => {
+        await transport.fail();
+      });
+    }
+
+    it('l’erreur ne va pas sur T2 ; le message nomme T1 (code par défaut)', async () => {
+      const transport = makeFailingRequest();
+      const { result } = renderHook(() =>
+        useAdminCrud(
+          baseOptions(transport.request, { isAutoSaveReady: (form) => Boolean(form.label) }),
+        ),
+      );
+      await quitterT1PendantSonPut(result, transport);
+
+      expect(result.current.selectedCode).toBe('T2');
+      expect(result.current.saveError).toBe('');
+      expect(result.current.saveLeftError).toMatchObject({ label: 'T1' });
+      expect(result.current.saveLeftError.message).toContain('« T1 »');
+    });
+
+    it('`entryLabel` nomme la fiche ; « Rouvrir » rouvre T1 et retire le message', async () => {
+      const transport = makeFailingRequest();
+      const { result } = renderHook(() =>
+        useAdminCrud(
+          baseOptions(transport.request, {
+            isAutoSaveReady: (form) => Boolean(form.label),
+            entryLabel: (form) => form.label,
+          }),
+        ),
+      );
+      await quitterT1PendantSonPut(result, transport);
+
+      expect(result.current.saveLeftError).toMatchObject({ label: 'Un modifié' });
+      await act(async () => {
+        result.current.saveLeftError.reopen();
+      });
+      await waitFor(() => expect(result.current.selectedCode).toBe('T1'));
+      expect(result.current.form).toEqual(T1);
+      expect(result.current.saveLeftError).toBeNull();
+    });
+  });
 });

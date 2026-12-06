@@ -245,3 +245,65 @@ test('C26 (import) : resynchronisation des repères → aperçu teams_reset et j
     },
   ]);
 });
+
+// Audit G&L du 03/12/2026, lot C (C29) : la case occupée est aussi le camp d'un chapitre
+// qu'une partie en jeu utilise. Le contrat de C26 est gardé (`REPERE_OCCUPE`), enrichi du
+// changement de structure et des parties ; `?confirm=1` lève les deux.
+test('C29 : case occupée qui est aussi le camp, partie live → REPERE_OCCUPE + changement', async () => {
+  const slug = `chap-c29-occ-${stamp}`;
+  const res = await request(app)
+    .post('/api/gl/chapters/admin')
+    .set('Authorization', `Bearer ${ctx.adminToken}`)
+    .send({ slug, title: 'Chapitre C29 occupé' })
+    .expect(201);
+  const chapId = Number(res.body.id ?? res.body.chapter?.id);
+  const ids = [];
+  for (let i = 0; i < 3; i += 1) {
+    const { insertId } = await execute(
+      `INSERT INTO gl_chapter_markers (chapter_id, x_pct, y_pct, event_type, label, order_index, created_at)
+       VALUES (?, ?, 50, 'question', ?, ?, NOW())`,
+      [chapId, 10 + i * 30, `Occ ${i} ${stamp}`, i],
+    );
+    ids.push(Number(insertId));
+  }
+  const { createGlGameWithTeams } = require('./helpers/glFixtures');
+  const game = await queryOne('SELECT class_id, created_by FROM gl_games WHERE id = ?', [
+    ctx.game.id,
+  ]);
+  const seed = await createGlGameWithTeams({
+    classId: game.class_id,
+    chapterId: chapId,
+    createdBy: game.created_by,
+    status: 'live',
+    name: `Partie C29 occ ${stamp}`,
+    teams: [{ name: 'Gnomes A', type: 'gnome' }],
+  });
+  const team = seed.teams[0];
+  const camp = ids[2];
+  await execute('UPDATE gl_teams SET position_marker_id = ? WHERE id = ?', [camp, team.id]);
+
+  const r409 = await request(app)
+    .delete(`/api/gl/chapters/admin/markers/${camp}`)
+    .set('Authorization', `Bearer ${ctx.adminToken}`)
+    .expect(409);
+  assert.strictEqual(r409.body.code, 'REPERE_OCCUPE');
+  assert.strictEqual(r409.body.equipes.length, 1);
+  assert.strictEqual(r409.body.changement, 'camp_supprime');
+  assert.deepStrictEqual(r409.body.parties, [
+    { gameId: Number(seed.game.id), gameName: seed.game.name, gameStatus: 'live' },
+  ]);
+  assert.ok(await queryOne('SELECT id FROM gl_chapter_markers WHERE id = ?', [camp]));
+
+  await request(app)
+    .delete(`/api/gl/chapters/admin/markers/${camp}?confirm=1`)
+    .set('Authorization', `Bearer ${ctx.adminToken}`)
+    .expect(200);
+  assert.ok(!(await queryOne('SELECT id FROM gl_chapter_markers WHERE id = ?', [camp])));
+  const t = await queryOne('SELECT position_marker_id FROM gl_teams WHERE id = ?', [team.id]);
+  assert.strictEqual(t.position_marker_id, null);
+  const rows = await auditRows('gl_chapter_marker_delete', camp);
+  assert.strictEqual(rows.length, 1);
+  const payload = readPayload(rows[0].payload_json);
+  assert.strictEqual(payload.changement, 'camp_supprime');
+  assert.deepStrictEqual(payload.parties, [{ gameId: Number(seed.game.id), gameStatus: 'live' }]);
+});

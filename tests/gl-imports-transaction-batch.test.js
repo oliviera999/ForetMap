@@ -75,6 +75,14 @@ function makeTxDeps(store) {
           .filter((z) => Number(z.chapter_id) === Number(params[0]))
           .map((z) => ({ id: z.id, label: z.label }));
       }
+      // Audit G&L du 03/12/2026 (C29) : fin de resynchronisation, recalcul du rang des zones
+      // (lectures par les deps transactionnels ; aucune zone de chasse ici, donc aucune écriture).
+      if (/SELECT id, x_pct, y_pct, order_index FROM gl_chapter_markers/.test(q)) {
+        return store.tables.gl_chapter_markers
+          .filter((m) => Number(m.chapter_id) === Number(params[0]))
+          .map((m) => ({ id: m.id, x_pct: 0, y_pct: 0, order_index: 0 }));
+      }
+      if (/FROM gl_chasse_zones/.test(q)) return [];
       // Audit GL du 02/12/2026 (C26) : la resynchronisation compte les équipes renvoyées au
       // départ (lecture seule, par les deps transactionnels).
       if (/FROM gl_teams t/.test(q)) {

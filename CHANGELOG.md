@@ -9,6 +9,188 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Sécurité
+
+- Dépendances : `npm audit fix` pour un avis élevé visant `dompurify` ≤ 3.4.18 (dépendance de `isomorphic-dompurify`, passée en 3.5.1), qui bloquait l'étape `npm audit` de la CI.
+
+### Performance — budget de l'écran de connexion
+
+- Plafond JS de l'écran de connexion ForetMap relevé de 510 à 511 Ko (`scripts/check-bundle-budget.js`) : la pastille d'état partagée porte désormais le bouton « Rouvrir » de la fiche quittée dont l'envoi a échoué (audit G&L du 03/12, E41). Mesure : 509,9 Ko sur `main`, 510,2 Ko après.
+
+### Documentation — G&L : audit du 3 décembre, choix après la revue
+
+- `docs/AUDIT_BUGS_GL_2026-12-03.md` § 13.7 : choix du prof du 2 décembre (camp par geste du prof, chemin modifié en jeu, fiche non enregistrée, cible d'Abri et de Farce), lot J ajouté, état des neuf lots du quatrième circuit ; lot G en attente des corrections en prod.
+
+### Corrigé — G&L : catalogues, médiathèque, détachement (audit du 3 décembre 2026, lot D)
+
+- **C32** — `lib/glTenirSync.js` : un fichier de catalogue en échec (JSON illisible, dépassement
+  d'attente de verrou 1205…) n'arrête plus la synchronisation. Il est rapporté avec le statut
+  `erreur` (message court, sans pile ni SQL ; erreur complète au journal), sans empreinte ; les
+  fichiers suivants sont synchronisés et mémorisés, le rapport est écrit, le démarrage le compte
+  parmi les fichiers touchés. `titres` et `chasse-zones` illisibles valent `null` pour les autres
+  chargeurs. Carte « Catalogues Tenir à deux » : statut « en erreur ». Les aides de test et le banc
+  (`tools/gl-sim/db.js`) s'arrêtent aussi sur `erreur`. Commentaire de `lib/glTenirImport.js`
+  corrigé : `withTransaction` ne rejoue que l'interblocage 1213, pas le 1205.
+- **C33** — le rapport compact garde le `code` du chargeur : « Revenir au contour du fichier » ne
+  dépend plus de la formulation des messages ; `chasse-zones.json` absent → `409 FICHIER_ABSENT`
+  avec son message. Carte : « … et N autres » d'après les totaux, compteur des sorts conservés,
+  libellés des retours de QCM de zone, questions vives, Trame « ranger » et « adaptations », clés
+  React indexées.
+- **C34** — médiathèque : l'image d'une chimère (`gl_game_chimeres.image_url`, validée ou non)
+  compte comme un usage ; elle ne passe plus pour inutilisée.
+- **A27** — détachement d'un compte maître du jeu : nouvelle `revalidateGlStaffSockets(adminId)`
+  (`lib/realtime.js`), hors du verrou de la passe périodique ; les sockets de ce compte et ses
+  prises de contrôle sont coupées tout de suite, même pendant une passe en cours.
+- `docs/API.md` : statut `erreur` et totaux de la synchronisation, code `FICHIER_ABSENT`, sockets
+  revérifiées au détachement.
+### Corrigé — G&L : chemin d'un chapitre en jeu et studio de carte (audit du 3 décembre 2026, lot C)
+
+- **C29, rang des zones** : `gl_chasse_zones.rang_case` est recalculé dans la même transaction à
+  chaque création, suppression, changement d'ordre ou de position d'un repère, et à la fin d'une
+  resynchronisation des repères par l'import (module neuf `lib/glRangCase.js`). Les zones dessinées
+  à la main gardent leur tracé ; un chapitre sans repère garde ses rangs. La création passe en
+  transaction ; chapitre, repères, équipes, zones sont verrouillés dans cet ordre partout.
+- **C29, confirmation** : quand une partie `live` ou `paused` utilise le chapitre, ajouter une case
+  après le camp, supprimer le camp, changer l'ordre du chemin, ou insérer ou supprimer une case au
+  milieu répond 409 `CHEMIN_EN_JEU` (`changement`, `parties`) sans rien écrire ; `?confirm=1` passe.
+  Une case occupée garde `REPERE_OCCUPE`, enrichi de `changement` et `parties`. Journal
+  `gl_chapter_marker_structure` (création, modification) ; `gl_chapter_marker_delete` reçoit
+  `changement` et `parties`. Le studio demande confirmation (« Modifier quand même » / « Supprimer
+  quand même ») sur l'enregistrement automatique, la duplication et la suppression ; un refus
+  n'affiche pas d'erreur et remet l'ordre du repère.
+- **E39** : la réponse du POST d'un nouveau repère ne vide plus le formulaire quand le prof a ouvert
+  un autre repère, ou relancé un ajout, pendant l'envoi.
+- Docs : `docs/API.md` (repères), `docs/reference/gl/carte-du-royaume.md`.
+### Corrigé — G&L : composition des équipes « Tenir à deux » (lot I, audit du 3 décembre 2026)
+
+- **C30** : en « Tenir à deux », les épingles de l'aperçu de composition sont enfin appliquées. Une
+  épingle impose le peuple de l'élève (équipes 0-1 gnomes, 2-3 licornes) et son équipe ; « Épinglé »
+  n'est rendu que si l'élève est réellement dans l'équipe visée, et l'explication ne compte que les
+  épingles tenues. Une épingle contraire au peuple imposé (plateau pair) est écartée avec
+  l'avertissement `PINS_PEOPLE_CONFLICT { playerIds }` ; le dialogue retire de ses épingles celles
+  que le serveur rend `pinned: false`. Clé des avertissements rendue unique.
+- **C31** : les joueurs liés par un verrou « ensemble » sont regroupés avant la répartition en
+  viviers de peuple (une composante suit le peuple imposé d'un de ses membres) ; un verrou coupé par
+  la contrainte de peuple compte désormais dans `LOCKS_UNSATISFIED`. Un écart d'effectif supérieur
+  à 1 dû aux peuples imposés est signalé (`TENIR_PEOPLE_UNBALANCED { sizes }`), sans jamais violer
+  la contrainte de peuple. Libellés des avertissements « Tenir » ajoutés au dialogue.
+- Doc : `docs/API.md` (codes d'avertissement, dont `TENIR_FOUR_TEAMS` et `TENIR_PEOPLE_INVERTED`),
+  `docs/reference/gl/guide-du-mj.md` (épingles et verrous en « Tenir à deux »).
+### Corrigé — G&L : temps réel côté client et guide du MJ (audit du 3 décembre 2026, lot F)
+
+- **J31** : un écran qui s'abonne à une salle déjà refusée par le serveur (assistant de sort,
+  Marché, salle de classe ouverts pendant le délai de réabonnement) est prévenu aussitôt
+  (`onRefused`, dernier détail du refus, même `reessayer()`), au lieu de rester muet
+  (`src/gl/realtime/glSocketClient.js`).
+- **J32** : au premier accusé d'abonnement de sa salle, chaque écran relit l'état (`onRetour`, une
+  fois) : un évènement émis entre sa première lecture et son entrée dans la salle n'est plus perdu.
+  Les accusés suivants ne préviennent que les nouveaux abonnés ; un évènement reçu lève l'attente.
+- **J26** (doc) : `docs/reference/gl/guide-du-mj.md`, « La projection » : comment lever le flou
+  d'une question laissée par une tablette ; « Autre question » → « Re-mélanger ».
+### Corrections — G&L : case qui mène au camp, nid au Seuil (audit du 3 décembre 2026, lot A)
+
+- **M25** — Une case « avance de N » qui pose l'équipe au camp vaut maintenant arrivée, comme le
+  vent et les sorts (S27) : « un seul dé » effacé, Avant-garde si elle est la première,
+  évènement `arrivee_camp` (case du camp, tour courant). L'effet de la case d'origine s'écrit
+  d'abord ; la case du camp ne se joue pas. Correction dans `applyArrivalTx` seul
+  (`lib/glTour.js`) ; la pose au camp par le prof reste hors de la règle.
+- **M26** — Au Seuil, un nid encore posé est soldé (`solderNidAuSeuilTx`, `lib/glChapardeur.js`,
+  appelée par `cloreTenirPartieTx`) : la gemme revient à l'élève chapardé, plafond respecté et
+  surplus éteint, quel que soit le réglage de réserve ; au plafond, rien n'est écrit au grand
+  livre (`eteint: true`) ; élève supprimé ou inconnu : nid vidé sans écriture, la clôture réussit.
+  Évènement `nid_rendu` privé, sans équipe, seul le motif `seuil` public ; le journal dit « Fin
+  du chapitre : le nid rend son butin. ». La plume disparaît, et son infobulle ne promet plus un
+  retour « à la prochaine page trouvée » à l'élève visité.
+- Tests : `tests/gl-tenir-vent-camp.test.js` (deux cas M25), `tests/gl-tenir-chapardeur.test.js`
+  (cinq cas M26). Docs : règles § 4 et § 13, `deroule-partie.md`, `economie-marche-sorts.md`.
+### Corrigé — G&L : Marché et sorts (audit du 3 décembre 2026, lot B)
+
+- **S29, S30** (décision du prof : option A) : un échange repris depuis une **autre** annonce en
+  prend tous les termes en une seule transaction (`remplacerOffres`, `lib/glMarket.js`) — l'auteur
+  donne `offre`, le répondant `cherche`, une part non couverte revient à zéro. Termes impossibles à
+  reprendre (page que l'auteur n'a plus, échange clos…) : **409** `ANNONCE_REPRISE_IMPOSSIBLE`, rien
+  n'est écrit (parts, annonce de l'échange, rattachements). Le gel est relu sous verrou : une case
+  « J'accepte » cochée pendant la reprise donne `ANNONCE_ECHANGE_FIGE`. Échange neuf et même annonce
+  deux fois : inchangés.
+- **S31** : une cible de Bourrasque choisie avant la réponse du serveur, puis masquée, est effacée ;
+  « Continuer » exige une cible proposée.
+- **S32** (Abri et Farce compris, choix du prof du 02/12) : `GET …/tenir/sorts` sert
+  `ciblesParSort` (cibles de chaque Bourrasque, ouverte ou non, payable ou non) ; liste vide →
+  « Aucune équipe ne peut être visée. », « Continuer » absent (garde-fou 9). Un sort qui vise une autre équipe ne
+  s'ouvre ni ne se lance sans elle : 400 `SPELL_PARAM_CIBLE` « Choisissez l'équipe visée. Rien
+  n'est dépensé. », avant tout pot et tout débit. Assistant du prof : une erreur à l'ouverture du
+  pot ramène aux paramètres, « Ne pas lancer » aussi (paramètres remis à zéro).
+- **S33** : `docs/API.md`, `docs/GL_TENIR_A_DEUX_REGLES.md` et
+  `docs/reference/gl/economie-marche-sorts.md` remis d'accord avec le code.
+### Tests — G&L et ForetMap : tests et e2e instables (audit du 3 décembre 2026, lot H)
+
+- **T8** — `e2e/gl-users-admin.spec.js` : les deux scénarios « Voir comme » filtrent l'écran sur la
+  classe du scénario (« Filtrer par classe », locator CSS) avant de cliquer, au lieu de dessiner
+  toute la liste des joueurs accumulés par `npm test` ; la requête non filtrée du premier
+  chargement est aussi bornée à cette classe par `page.route` (côté test : sur 3 000 joueurs, elle
+  dépassait parfois 30 s avant même que le filtre soit utilisable). Le scénario MJ attend la
+  réponse d'usurpation et laisse 20 s à la bannière. `seedGlScenario` renvoie aussi `classId`.
+  Route et écran inchangés (décision du 1er décembre : e2e seul).
+- **T9** — `tests/clear-site-data.test.js` : la photo du réglage
+  `privacy.logout_clear_site_data_scope` est prise une fois, avant la suite, et un dernier test
+  vérifie qu'elle est rendue (la base restait en `cache_storage`, « mode borne »).
+  `logoutToAuth` (`e2e/fixtures/auth.fixture.js`) accepte le dialogue « Confirmation » de la
+  déconnexion s'il paraît et borne l'attente à 15 s (le test restait suspendu 10 min). Trouvé en
+  rejouant la preuve, même sur une base neuve : `waitForStudentAssignedTask` attendait un tableau
+  nu de `GET /api/tasks`, qui renvoie une enveloppe paginée `{ items, hasMore }` depuis l'audit du
+  26/11 (P1) ; l'aide lit `items` et parcourt les pages (la tâche de l'élève peut être au-delà des
+  200 premières après `npm test`).
+- **T10** — `e2e/gl-tenir-trame-ordre-main.spec.js` : avant que la première tablette prenne la main,
+  le scénario attend l'accusé `gl:game:subscribed` de la seconde, lu dans les réponses du
+  long-polling et rattaché à son socket courant (un rechargement repart de zéro).
+- **T11** — `tests/gl-voile.test.js` : les rangs de case de `cz-p1-01` et `cz-p1-02` et le plancher
+  de pâlissement sont lus avant la suite et rendus tels quels (ligne supprimée si elle était
+  absente), au lieu de laisser 2 et 10 et de forcer le plancher à 8.
+### Corrigé — G&L : hook d'enregistrement automatique et éditeurs d'administration (audit du 3 décembre 2026, lot E)
+
+- **E41** — `useDebouncedAutoSave` (partagé avec ForetMap) : l'échec de l'envoi d'une fiche
+  quittée ne retire plus que sa propre place dans la file (la frappe de la fiche ouverte part, avec
+  ou sans `keepQueuedOnReset`) et ne pose plus l'erreur sur la fiche ouverte. Il est signalé à
+  part, sous un identifiant propre de la pastille d'état : « La fiche « … » n'a pas été
+  enregistrée. Rouvrez-la pour vérifier. », avec une action « Rouvrir ». Nouvelles options
+  `entryLabel` (nom de la fiche) et `onReopen`, nouveau retour `leftError` ; le message disparaît à
+  la réouverture de la fiche, par `dismiss` ou au démontage. Sans nom, message de repli « La fiche
+  précédente… ». La pastille d'état (`AppStatusSticky`) affiche l'action en bouton « Rouvrir »
+  (cible de 44 px, seule partie cliquable). Les deux écrans qui envoient la saisie d'une fiche
+  quittée la nomment et savent la rouvrir : `useAdminCrud` (option `entryLabel`, code de la fiche
+  par défaut ; retour `saveLeftError`) et l'éditeur des zones du royaume (nom de la zone ; retour
+  `zoneSaveLeftError`).
+- **E38** — Photo de QCM : l'adresse collée pendant le POST de création n'est plus effacée à la
+  réponse ; elle part à la sortie du champ, et l'avis « Crédit et licence à renseigner » reste.
+- **E40, E40 bis** — Confirmations « danger » : le bouton rouge dit « Revenir au fichier » (zones de
+  chasse), « Abandonner les réglages » (grimoire), « Remettre la version du fichier » (sort du
+  grimoire) et « Détacher » (comptes maître du jeu), au lieu de « Supprimer ».
+### Corrigé — G&L : camp atteint par un geste du prof (lot J, audit du 3 décembre 2026)
+
+- En « Tenir à deux », le prof qui pose lui-même une équipe sur le camp choisit désormais si le
+  geste compte comme arrivée (choix du prof du 2 décembre, § 13.4 point 1). Paramètre optionnel
+  `compterArrivee: true` sur `POST /api/gl/games/:id/events` (`move`), `…/markers/:markerId/
+  present-arrival` (prof seulement) et `…/apply-effects` : si l'équipe se retrouve sur la dernière
+  case, `arriveeAuCampTx` s'applique dans la même transaction (`arrivee_camp`, « un seul dé »
+  effacé, Avant-garde ; la case du camp ne se joue pas) et la réponse porte `summary` et `events`.
+  Jamais deux fois : équipe déjà au camp, ou déjà arrivée dans la partie, ou deux envois
+  simultanés. Absent ou faux : simple correction de position, comme avant ; ignoré en jeu
+  classique. `present-arrival` et `apply-effects` ne passent pas par `applyArrivalTx` : M25 (lot A)
+  ne les couvre pas, d'où le même paramètre.
+- Écrans du prof, en « Tenir » : « Compter comme arrivée au camp ? » (aide : Avant-garde possible,
+  « un seul dé » effacé) quand le geste pose une équipe sur le camp — déplacement à la main
+  (`GLGameBoard`, envoi par `moveMascotToMarker` de `useGlGameRuntime`, qui transmet l'option et
+  rend la réponse), fenêtre d'une case « avance de N » (`useGLMarkerArrival` : la question vient
+  avant `present-arrival` ; fermer vaut « non ») et « Appliquer les effets (MJ) »
+  (`GLMarkerEffectPopover`). L'écran ne connaît ni le Sentier ni les réglages du serveur : il
+  demande dès que l'avance de la case atteint le camp (`peutMenerAuCamp`, noyau partagé des cases
+  « Tenir ») ; le serveur ne compte que si l'équipe y arrive vraiment. « Oui » affiche ce qui a été
+  compté ; « Non » refait le geste d'avant.
+- Tests : `tests/gl-tenir-camp-geste-prof.test.js`, `tests-ui/gl/GLGameBoardCampGeste.test.jsx`,
+  `tests-ui/gl/GLCampGesteCase.test.jsx`, `tests-ui/gl/useGlGameRuntimeCamp.test.jsx`.
+  Docs : `docs/API.md`, `docs/reference/gl/guide-du-mj.md` (« Le camp »),
+  `docs/GL_TENIR_A_DEUX_REGLES.md` (§ 4).
+
 ### Documentation — G&L : revue avant correction de l'audit du 3 décembre 2026
 
 - `docs/AUDIT_BUGS_GL_2026-12-03.md`, § 13 : les 28 constats revus sur `main` (v1.271.7) et rejoués
