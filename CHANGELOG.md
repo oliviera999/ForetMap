@@ -20,7 +20,11 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   `privacy.logout_clear_site_data_scope` est prise une fois, avant la suite, et un dernier test
   vérifie qu'elle est rendue (la base restait en `cache_storage`, « mode borne »).
   `logoutToAuth` (`e2e/fixtures/auth.fixture.js`) accepte le dialogue « Confirmation » de la
-  déconnexion s'il paraît et borne l'attente à 15 s (le test restait suspendu 10 min).
+  déconnexion s'il paraît et borne l'attente à 15 s (le test restait suspendu 10 min). Trouvé en
+  rejouant la preuve, même sur une base neuve : `waitForStudentAssignedTask` attendait un tableau
+  nu de `GET /api/tasks`, qui renvoie une enveloppe paginée `{ items, hasMore }` depuis l'audit du
+  26/11 (P1) ; l'aide lit `items` et parcourt les pages (la tâche de l'élève peut être au-delà des
+  200 premières après `npm test`).
 - **T10** — `e2e/gl-tenir-trame-ordre-main.spec.js` : avant que la première tablette prenne la main,
   le scénario attend l'accusé `gl:game:subscribed` de la seconde, lu dans les réponses du
   long-polling et rattaché à son socket courant (un rechargement repart de zéro).

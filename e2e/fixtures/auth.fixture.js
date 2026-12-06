@@ -665,10 +665,22 @@ async function waitForStudentAssignedTask(page, taskTitle) {
           };
           const token = readToken();
           if (!token) return false;
-          const r = await fetch('/api/tasks', { headers: { Authorization: `Bearer ${token}` } });
-          if (!r.ok) return false;
-          const tasks = await r.json().catch(() => []);
-          return Array.isArray(tasks) && tasks.some((t) => String(t?.title || '').includes(title));
+          // Enveloppe paginée `{ items, hasMore, … }` depuis l'audit du 26/11 (P1), 200 tâches par
+          // page : sur une base qui en accumule (après `npm test`), la tâche de l'élève peut être
+          // au-delà de la première page. On les parcourt toutes (tableau nu accepté aussi).
+          for (let offset = 0, garde = 0; garde < 50; garde += 1) {
+            const r = await fetch(`/api/tasks?limit=500&offset=${offset}`, {
+              headers: { Authorization: `Bearer ${token}` },
+            });
+            if (!r.ok) return false;
+            const body = await r.json().catch(() => []);
+            const tasks = Array.isArray(body) ? body : body?.items;
+            if (!Array.isArray(tasks)) return false;
+            if (tasks.some((t) => String(t?.title || '').includes(title))) return true;
+            if (Array.isArray(body) || !body.hasMore || tasks.length === 0) return false;
+            offset += tasks.length;
+          }
+          return false;
         }, taskTitle);
         return result;
       },
