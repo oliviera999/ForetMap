@@ -31,6 +31,24 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   prises de contrôle sont coupées tout de suite, même pendant une passe en cours.
 - `docs/API.md` : statut `erreur` et totaux de la synchronisation, code `FICHIER_ABSENT`, sockets
   revérifiées au détachement.
+### Corrigé — G&L : chemin d'un chapitre en jeu et studio de carte (audit du 3 décembre 2026, lot C)
+
+- **C29, rang des zones** : `gl_chasse_zones.rang_case` est recalculé dans la même transaction à
+  chaque création, suppression, changement d'ordre ou de position d'un repère, et à la fin d'une
+  resynchronisation des repères par l'import (module neuf `lib/glRangCase.js`). Les zones dessinées
+  à la main gardent leur tracé ; un chapitre sans repère garde ses rangs. La création passe en
+  transaction ; chapitre, repères, équipes, zones sont verrouillés dans cet ordre partout.
+- **C29, confirmation** : quand une partie `live` ou `paused` utilise le chapitre, ajouter une case
+  après le camp, supprimer le camp, changer l'ordre du chemin, ou insérer ou supprimer une case au
+  milieu répond 409 `CHEMIN_EN_JEU` (`changement`, `parties`) sans rien écrire ; `?confirm=1` passe.
+  Une case occupée garde `REPERE_OCCUPE`, enrichi de `changement` et `parties`. Journal
+  `gl_chapter_marker_structure` (création, modification) ; `gl_chapter_marker_delete` reçoit
+  `changement` et `parties`. Le studio demande confirmation (« Modifier quand même » / « Supprimer
+  quand même ») sur l'enregistrement automatique, la duplication et la suppression ; un refus
+  n'affiche pas d'erreur et remet l'ordre du repère.
+- **E39** : la réponse du POST d'un nouveau repère ne vide plus le formulaire quand le prof a ouvert
+  un autre repère, ou relancé un ajout, pendant l'envoi.
+- Docs : `docs/API.md` (repères), `docs/reference/gl/carte-du-royaume.md`.
 
 ### Documentation — G&L : revue avant correction de l'audit du 3 décembre 2026
 
