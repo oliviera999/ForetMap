@@ -1627,15 +1627,26 @@ priment sur les défauts écrits plus haut :
 
 T12 (CI) : aucune modification de `.github/`, par décision du prof.
 
-| Lot | PR   | Constats                                           | État                                                |
-| --- | ---- | -------------------------------------------------- | --------------------------------------------------- |
-| A   | #849 | M25, M26                                           | traité                                              |
-| B   | #850 | S29, S30, S31, S32 (Abri, Farce), S33              | traité                                              |
-| C   | #844 | C29 (option B et point 2), E39                     | traité                                              |
-| D   | #843 | C32, C33, C34, A27                                 | traité                                              |
-| E   | #848 | E38, E40 (et bis), E41 (point 3)                   | traité                                              |
-| F   | #847 | J31, J32, J26 (doc)                                | traité                                              |
-| H   | #851 | T8, T9, T10, T11 (et `waitForStudentAssignedTask`) | traité                                              |
-| I   | #845 | C30, C31                                           | traité                                              |
-| J   | #846 | § 13.4, point 1                                    | traité                                              |
-| G   | —    | C35, C36, C37                                      | en attente des corrections du prof en prod (§ 13.6) |
+| Lot | PR   | Constats                                           | État                                          |
+| --- | ---- | -------------------------------------------------- | --------------------------------------------- |
+| A   | #849 | M25, M26                                           | traité                                        |
+| B   | #850 | S29, S30, S31, S32 (Abri, Farce), S33              | traité                                        |
+| C   | #844 | C29 (option B et point 2), E39                     | traité                                        |
+| D   | #843 | C32, C33, C34, A27                                 | traité                                        |
+| E   | #848 | E38, E40 (et bis), E41 (point 3)                   | traité                                        |
+| F   | #847 | J31, J32, J26 (doc)                                | traité                                        |
+| H   | #851 | T8, T9, T10, T11 (et `waitForStudentAssignedTask`) | traité                                        |
+| I   | #845 | C30, C31                                           | traité                                        |
+| J   | #846 | § 13.4, point 1                                    | traité                                        |
+| G   | —    | C35, C36, C37                                      | traité par la migration 406 (voir ci-dessous) |
+
+**Lot G (6 décembre 2026)** : le prof a finalement confié la correction au dépôt. La migration
+`406_gl_contenus_audit_1203_prod.sql` corrige la prod à son passage, chaque écriture étant gardée
+par l'ancienne valeur. C35 : nouvelle photo de QCM0195, un tapis de jacinthes des bois sous des
+arbres en feuilles (Kent, 25 mai 2010 ; Oast House Archive, geograph.org.uk, CC BY-SA 2.0).
+C36 : bonne réponse de QCM0037 mise au même format que les distracteurs (« Pour profiter de
+l'eau… »), lien vers SP0019. C37 : légende de QCM0364 rendue au lynx du Canada et au lièvre
+d'Amérique ; liens vers le lynx boréal (SP0140, SP0076) et le lièvre variable (SP0145) retirés ;
+interaction lynx du Canada → lièvre variable supprimée ; fiche SP0093 : « Rhizome (tige
+souterraine) ». Test : `tests/gl-migration-406-contenus-audit.test.js`. Relecture
+`gl-relecteur-science` faite avant la PR.
