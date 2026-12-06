@@ -9,6 +9,10 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Documentation — G&L : audit du 3 décembre, choix après la revue
+
+- `docs/AUDIT_BUGS_GL_2026-12-03.md` § 13.7 : choix du prof du 2 décembre (camp par geste du prof, chemin modifié en jeu, fiche non enregistrée, cible d'Abri et de Farce), lot J ajouté, état des neuf lots du quatrième circuit ; lot G en attente des corrections en prod.
+
 ### Corrigé — G&L : catalogues, médiathèque, détachement (audit du 3 décembre 2026, lot D)
 
 - **C32** — `lib/glTenirSync.js` : un fichier de catalogue en échec (JSON illisible, dépassement

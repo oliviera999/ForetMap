@@ -1606,3 +1606,36 @@ après ses corrections, sur le numéro libre à ce moment-là. État relu en pro
 Le prof peut aussi, s'il le souhaite, écrire « fin mai » dans l'énoncé de QCM0195 (sans gravité,
 § 6). Une fois ses corrections faites, une session de report écrira la migration sur les nouvelles
 valeurs, gardée par les anciennes ci-dessus.
+
+### 13.7 Choix du prof après la revue, et état des lots (6 décembre 2026)
+
+Le 2 décembre 2026, le prof a tranché les points 1 à 3 du § 13.4 et confirmé le point 4. Ces choix
+priment sur les défauts écrits plus haut :
+
+1. **Pose d'une équipe sur le camp par le prof** : **le prof choisit**. Quand son geste (déplacement
+   à la main, case « avance de N » présentée ou appliquée) pose l'équipe sur le camp d'une partie
+   « Tenir », l'écran demande « Compter comme arrivée au camp ? ». Oui : arrivée, comme par un sort ;
+   non : simple correction de position. Lot **J**, ajouté par l'orchestratrice (paramètre
+   `compterArrivee`, voir `docs/API.md`).
+2. **C29, insertion ou suppression au milieu du chemin** pendant une partie `live` ou `paused` :
+   **demande aussi confirmation** dans le studio (lot C).
+3. **E41** : un message distinct **nomme la fiche** non enregistrée, avec un bouton « Rouvrir »
+   (lot E, bandeau d'état, `useAdminCrud` et zones du royaume).
+4. **S32** : la cible est exigée pour Abri et Farce aussi (défaut confirmé, lot B). Pendant
+   l'intégration, le garde-fou 9 a été appliqué : sans cible possible, « Continuer » est absent,
+   pas grisé.
+
+T12 (CI) : aucune modification de `.github/`, par décision du prof.
+
+| Lot | PR   | Constats                                           | État                                                |
+| --- | ---- | -------------------------------------------------- | --------------------------------------------------- |
+| A   | #849 | M25, M26                                           | traité                                              |
+| B   | #850 | S29, S30, S31, S32 (Abri, Farce), S33              | traité                                              |
+| C   | #844 | C29 (option B et point 2), E39                     | traité                                              |
+| D   | #843 | C32, C33, C34, A27                                 | traité                                              |
+| E   | #848 | E38, E40 (et bis), E41 (point 3)                   | traité                                              |
+| F   | #847 | J31, J32, J26 (doc)                                | traité                                              |
+| H   | #851 | T8, T9, T10, T11 (et `waitForStudentAssignedTask`) | traité                                              |
+| I   | #845 | C30, C31                                           | traité                                              |
+| J   | #846 | § 13.4, point 1                                    | traité                                              |
+| G   | —    | C35, C36, C37                                      | en attente des corrections du prof en prod (§ 13.6) |
