@@ -9,6 +9,26 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : Marché et sorts (audit du 3 décembre 2026, lot B)
+
+- **S29, S30** (décision du prof : option A) : un échange repris depuis une **autre** annonce en
+  prend tous les termes en une seule transaction (`remplacerOffres`, `lib/glMarket.js`) — l'auteur
+  donne `offre`, le répondant `cherche`, une part non couverte revient à zéro. Termes impossibles à
+  reprendre (page que l'auteur n'a plus, échange clos…) : **409** `ANNONCE_REPRISE_IMPOSSIBLE`, rien
+  n'est écrit (parts, annonce de l'échange, rattachements). Le gel est relu sous verrou : une case
+  « J'accepte » cochée pendant la reprise donne `ANNONCE_ECHANGE_FIGE`. Échange neuf et même annonce
+  deux fois : inchangés.
+- **S31** : une cible de Bourrasque choisie avant la réponse du serveur, puis masquée, est effacée ;
+  « Continuer » exige une cible proposée.
+- **S32** (Abri et Farce compris, choix du prof du 02/12) : `GET …/tenir/sorts` sert
+  `ciblesParSort` (cibles de chaque Bourrasque, ouverte ou non, payable ou non) ; liste vide →
+  « Aucune équipe ne peut être visée. », bouton désactivé. Un sort qui vise une autre équipe ne
+  s'ouvre ni ne se lance sans elle : 400 `SPELL_PARAM_CIBLE` « Choisissez l'équipe visée. Rien
+  n'est dépensé. », avant tout pot et tout débit. Assistant du prof : une erreur à l'ouverture du
+  pot ramène aux paramètres, « Ne pas lancer » aussi (paramètres remis à zéro).
+- **S33** : `docs/API.md`, `docs/GL_TENIR_A_DEUX_REGLES.md` et
+  `docs/reference/gl/economie-marche-sorts.md` remis d'accord avec le code.
+
 ### Documentation — G&L : revue avant correction de l'audit du 3 décembre 2026
 
 - `docs/AUDIT_BUGS_GL_2026-12-03.md`, § 13 : les 28 constats revus sur `main` (v1.271.7) et rejoués

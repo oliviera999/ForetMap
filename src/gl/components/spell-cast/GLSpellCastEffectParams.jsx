@@ -111,8 +111,10 @@ function useBornesPasLibre({ spell, gameId, teamId }) {
 /**
  * Équipes que le serveur accepte comme cible d'un sort qui en vise une autre (Bourrasque) :
  * `cibles` servi par `GET …/tenir/sorts` (une équipe déjà au camp n'y figure pas, décision du
- * 1er décembre 2026). `null` tant que la liste n'est pas connue : toutes les autres équipes
- * restent proposées, et le serveur refuse une cible au camp avant tout débit.
+ * 1er décembre 2026), sinon `ciblesParSort[code]` à la racine de la réponse — servi même pour un
+ * sort fermé ou impayable, absent de `moments` (audit du 03/12/2026, S32). `null` tant que la
+ * liste n'est pas connue (ou en cas d'échec réseau) : toutes les autres équipes restent
+ * proposées, et le serveur refuse une cible au camp avant tout débit.
  */
 function useCiblesServeur({ spell, gameId, teamId, actif }) {
   const code = String(spell?.spell_code || spell?.spellCode || '');
@@ -128,7 +130,8 @@ function useCiblesServeur({ spell, gameId, teamId, actif }) {
         const sort = (Array.isArray(data?.moments) ? data.moments : [])
           .flatMap((m) => m.sorts || [])
           .find((x) => String(x.code) === code);
-        if (sort && Array.isArray(sort.cibles)) setCibles(sort.cibles.map(Number));
+        const liste = Array.isArray(sort?.cibles) ? sort.cibles : data?.ciblesParSort?.[code];
+        if (Array.isArray(liste)) setCibles(liste.map(Number));
       })
       .catch(() => {});
     return () => {
@@ -274,9 +277,19 @@ export function GLSpellCastEffectParams({
   const otherPeople = others.filter((t) => (teamType ? t.type !== teamType : true));
   const set = (k, v) => onChange?.({ ...(value || {}), [k]: v });
   const v = value || {};
+  // S31 (audit du 03/12/2026) : la cible n'est valable que si elle est proposée — une équipe
+  // choisie avant la réponse du serveur, puis masquée par elle, n'est plus envoyée.
+  const cibleProposee =
+    !!v.targetTeamId && ciblesProposees.some((t) => Number(t.id) === Number(v.targetTeamId));
+  const cibleMasquee = needs.includes('cible') && !!v.targetTeamId && !cibleProposee;
+  useEffect(() => {
+    if (cibleMasquee) onChange?.({ ...(value || {}), targetTeamId: null });
+  }, [cibleMasquee, onChange, value]);
+  // S32 : liste servie et vide — aucune équipe ne peut être visée.
+  const aucuneCible = needs.includes('cible') && ciblesServeur != null && !ciblesProposees.length;
   const ready =
     (!needs.includes('partenaire') || v.partnerTeamId) &&
-    (!needs.includes('cible') || v.targetTeamId) &&
+    (!needs.includes('cible') || cibleProposee) &&
     (!needs.includes('delta') ||
       (libre
         ? Number.isInteger(v.delta) &&
@@ -316,7 +329,12 @@ export function GLSpellCastEffectParams({
           ))}
         </fieldset>
       ) : null}
-      {needs.includes('cible') ? (
+      {aucuneCible ? (
+        <p className="gl-hint" role="status">
+          Aucune équipe ne peut être visée.
+        </p>
+      ) : null}
+      {needs.includes('cible') && !aucuneCible ? (
         <label className="gl-field">
           Équipe visée
           <select
