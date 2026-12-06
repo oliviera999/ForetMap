@@ -1643,10 +1643,21 @@ T12 (CI) : aucune modification de `.github/`, par décision du prof.
 **Lot G (6 décembre 2026)** : le prof a finalement confié la correction au dépôt. La migration
 `406_gl_contenus_audit_1203_prod.sql` corrige la prod à son passage, chaque écriture étant gardée
 par l'ancienne valeur. C35 : nouvelle photo de QCM0195, un tapis de jacinthes des bois sous des
-arbres en feuilles (Kent, 25 mai 2010 ; Oast House Archive, geograph.org.uk, CC BY-SA 2.0).
-C36 : bonne réponse de QCM0037 mise au même format que les distracteurs (« Pour profiter de
-l'eau… »), lien vers SP0019. C37 : légende de QCM0364 rendue au lynx du Canada et au lièvre
-d'Amérique ; liens vers le lynx boréal (SP0140, SP0076) et le lièvre variable (SP0145) retirés ;
-interaction lynx du Canada → lièvre variable supprimée ; fiche SP0093 : « Rhizome (tige
-souterraine) ». Test : `tests/gl-migration-406-contenus-audit.test.js`. Relecture
+hêtres encore nus (Hallerbos, Belgique, 19 avril 2023 ; Anja Meert, CC BY-SA 4.0). Une première
+photo, prise fin mai sous des arbres en feuilles, a été écartée à la relecture : elle contredisait
+« le sous-bois est sombre » et montrait en image le distracteur C. C36 : bonne réponse de QCM0037
+« Pour semer tant que le sol est mouillé. » (même forme et longueur voisine des distracteurs, sans
+l'idée de « boire l'eau » du distracteur E), lien vers SP0019. C37 : légende de QCM0364 « Lynx du
+Canada, chasseur du lièvre d'Amérique » (sans souffler la réponse), retour juste situé au Canada ;
+liens vers le lynx boréal (SP0140, SP0076), le lièvre variable (SP0145), l'ours brun (SP0138) et le
+saumon (SP0150) retirés ; `present_dans_qcm` « Non » pour SP0140 et SP0145 ; interaction lynx du
+Canada → lièvre variable supprimée ; fiche SP0093 : « Rhizome (tige souterraine) », mot-clé
+« Rhizome ». Test : `tests/gl-migration-406-contenus-audit.test.js`. Relecture
 `gl-relecteur-science` faite avant la PR.
+
+Restent hors de cette migration, signalés par la relecture : la même erreur C37 dans le catalogue
+« Tenir à deux » (indice de la zone `cz-p4-01`, « son chasseur aux oreilles à pinceaux suit ses
+cycles », espèces SP0145 et SP0140 ; retour juste de la question de lecture de la même zone, « leurs
+deux vies montent et descendent sur un seul rythme »), qui relève de l'écriture du feuillet
+`ren-taiga-01` ; et `role_ecologique` de SP0145, « proie principale du lynx » (pour le lynx boréal,
+c'est le plus souvent le chevreuil).

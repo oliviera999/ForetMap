@@ -20,14 +20,17 @@ const { initSchema, queryAll, queryOne, pool, splitSqlStatements } = require('..
 const MIGRATIONS = path.join(__dirname, '..', 'migrations');
 const MIGRATION = fs.readdirSync(MIGRATIONS).find((f) => /^406_.*\.sql$/.test(f));
 const QCM = ['QCM0037', 'QCM0195', 'QCM0364'];
-const ESPECES = ['SP0019', 'SP0076', 'SP0093', 'SP0140', 'SP0141', 'SP0145'];
+const ESPECES = ['SP0019', 'SP0076', 'SP0093', 'SP0138', 'SP0140', 'SP0141', 'SP0145', 'SP0150'];
 const ANCIENNE_PHOTO_0195 = 'קיבוץ_בית_אורן_(73).JPG';
-const NOUVELLE_PHOTO_0195 = 'Bluebells_in_Woodland_-_geograph.org.uk_-_1877806.jpg';
+const NOUVELLE_PHOTO_0195 = 'Hallerbos_1_-_Halle.jpg';
 const ANCIEN_C_0037 = "L'eau ne restera pas longtemps.";
-const NOUVEAU_C_0037 = "Pour profiter de l'eau, qui ne restera pas longtemps.";
+const NOUVEAU_C_0037 = 'Pour semer tant que le sol est mouillé.';
 const ANCIENNE_LEGENDE_0364 = 'Lynx boréal : son cycle population suit celui du lièvre variable';
-const NOUVELLE_LEGENDE_0364 =
-  "Lynx du Canada : son nombre suit celui du lièvre d'Amérique, sa proie";
+const NOUVELLE_LEGENDE_0364 = "Lynx du Canada, chasseur du lièvre d'Amérique";
+const ANCIEN_RETOUR_0364 =
+  "Oui : avec beaucoup de lièvres à manger, plus de petits lynx survivent. Puis, quand les lièvres se font rares, les lynx aussi. Les deux courbes montent et descendent l'une après l'autre, tous les dix ans environ.";
+const ANCIENS_MOTS_CLES_SP0093 =
+  "Anémone des bois, Anemone nemorosa, Plante, Producteur, Bulbe, fleurs blanches précoces, croissance avant l'ombrage des arbres, sous-bois";
 const ANCIEN_SP0093 = "Bulbe, fleurs blanches précoces, croissance avant l'ombrage des arbres";
 const NOUVEAU_SP0093 =
   "Rhizome (tige souterraine), fleurs blanches précoces, croissance avant l'ombrage des arbres";
@@ -107,7 +110,7 @@ async function liens(code) {
 
 async function qcm(code) {
   return queryOne(
-    `SELECT choix_c, reponse_texte, photo_filename, photo_url, photo_url_hd, photo_credit,
+    `SELECT choix_c, reponse_texte, feedback_correct, photo_filename, photo_url, photo_url_hd, photo_credit,
             photo_licence, photo_licence_url, photo_legende, photo_sujet, photo_method
      FROM gl_qcm_questions WHERE question_code = ?`,
     [code],
@@ -129,16 +132,21 @@ async function poserEtatProd() {
   await run("UPDATE gl_qcm_questions SET photo_filename = ? WHERE question_code = 'QCM0195'", [
     ANCIENNE_PHOTO_0195,
   ]);
-  await run("UPDATE gl_qcm_questions SET photo_legende = ? WHERE question_code = 'QCM0364'", [
-    ANCIENNE_LEGENDE_0364,
-  ]);
-  await run("UPDATE gl_species SET adaptations_cles = ? WHERE species_code = 'SP0093'", [
-    ANCIEN_SP0093,
-  ]);
+  await run(
+    "UPDATE gl_qcm_questions SET photo_legende = ?, feedback_correct = ? WHERE question_code = 'QCM0364'",
+    [ANCIENNE_LEGENDE_0364, ANCIEN_RETOUR_0364],
+  );
+  await run(
+    "UPDATE gl_species SET present_dans_qcm = 'Oui (1) — Q364' WHERE species_code IN ('SP0140', 'SP0145')",
+  );
+  await run(
+    "UPDATE gl_species SET adaptations_cles = ?, mots_cles = ? WHERE species_code = 'SP0093'",
+    [ANCIEN_SP0093, ANCIENS_MOTS_CLES_SP0093],
+  );
   await run(
     "DELETE FROM gl_resource_question_links WHERE question_dataset = 'qcm' AND question_code = 'QCM0037' AND resource_type = 'species'",
   );
-  await lierQcm0364(['SP0076', 'SP0140', 'SP0141', 'SP0145']);
+  await lierQcm0364(['SP0076', 'SP0138', 'SP0140', 'SP0141', 'SP0145', 'SP0150']);
   await poserPredation('SP0141', 'SP0145');
   await poserPredation('SP0140', 'SP0145');
 }
@@ -155,6 +163,9 @@ before(async () => {
       QCM,
     ),
     sp0093: await adaptationsSp0093(),
+    fiches: await queryAll(
+      "SELECT species_code, mots_cles, present_dans_qcm FROM gl_species WHERE species_code IN ('SP0093', 'SP0140', 'SP0145')",
+    ),
     interactions: ids.length
       ? await queryAll(
           `SELECT * FROM gl_species_interactions
@@ -183,6 +194,13 @@ after(async () => {
   await run("UPDATE gl_species SET adaptations_cles = ? WHERE species_code = 'SP0093'", [
     sauvegarde.sp0093,
   ]);
+  for (const f of sauvegarde.fiches) {
+    await run('UPDATE gl_species SET mots_cles = ?, present_dans_qcm = ? WHERE species_code = ?', [
+      f.mots_cles,
+      f.present_dans_qcm,
+      f.species_code,
+    ]);
+  }
   const ids = sauvegarde.ids;
   if (ids.length) {
     await run(
@@ -197,25 +215,27 @@ test('migration 406 présente, chaque UPDATE gardé par son ancienne valeur', ()
   assert.ok(MIGRATION, 'migrations/406_*.sql attendue');
   const stmts = splitSqlStatements(fs.readFileSync(path.join(MIGRATIONS, MIGRATION), 'utf8'));
   const updates = stmts.filter((s) => /^\s*UPDATE\b/i.test(s));
-  assert.equal(updates.length, 5);
+  assert.equal(updates.length, 8);
   for (const s of updates) {
-    assert.match(s, /\bAND (BINARY \w+ = BINARY '|photo_filename = ')/, s.slice(0, 80));
+    assert.match(s, /\bAND (BINARY \w+ (=|LIKE) BINARY '|photo_filename = ')/, s.slice(0, 80));
   }
 });
 
 test('état de prod : C35, C36 et C37 corrigés, puis un second passage ne change rien', async () => {
   await poserEtatProd();
-  // 5 UPDATE + 1 lien posé + 3 liens retirés + 1 interaction retirée.
-  assert.equal(await executer(), 10);
+  // 9 lignes mises à jour (8 UPDATE, dont un sur deux fiches) + 1 lien posé + 5 liens retirés
+  // + 1 interaction retirée.
+  assert.equal(await executer(), 16);
 
   const q0195 = await qcm('QCM0195');
   assert.equal(q0195.photo_filename, NOUVELLE_PHOTO_0195);
   assert.equal(
     q0195.photo_url_hd,
-    `https://upload.wikimedia.org/wikipedia/commons/f/f0/${NOUVELLE_PHOTO_0195}`,
+    `https://upload.wikimedia.org/wikipedia/commons/6/6a/${NOUVELLE_PHOTO_0195}`,
   );
-  assert.equal(q0195.photo_credit, 'Oast House Archive (geograph.org.uk)');
-  assert.equal(q0195.photo_licence, 'CC BY-SA 2.0');
+  assert.equal(q0195.photo_credit, 'Anja Meert');
+  assert.equal(q0195.photo_licence, 'CC BY-SA 4.0');
+  assert.match(q0195.photo_legende, /avril/);
   assert.match(q0195.photo_sujet, /Hyacinthoides non-scripta/);
   assert.equal(q0195.photo_method, 'manual_v3');
 
@@ -227,7 +247,22 @@ test('état de prod : C35, C36 et C37 corrigés, puis un second passage ne chang
   assert.equal((await qcm('QCM0364')).photo_legende, NOUVELLE_LEGENDE_0364);
   const l0364 = await liens('QCM0364');
   assert.ok(l0364.includes('SP0141'), 'lynx du Canada gardé');
-  for (const ref of ['SP0076', 'SP0140', 'SP0145']) assert.ok(!l0364.includes(ref), ref);
+  for (const ref of ['SP0076', 'SP0138', 'SP0140', 'SP0145', 'SP0150']) {
+    assert.ok(!l0364.includes(ref), ref);
+  }
+  assert.match((await qcm('QCM0364')).feedback_correct, /Au Canada, les deux courbes/);
+  const fiches = await queryAll(
+    "SELECT present_dans_qcm FROM gl_species WHERE species_code IN ('SP0140', 'SP0145')",
+  );
+  assert.deepEqual(
+    fiches.map((f) => f.present_dans_qcm),
+    ['Non', 'Non'],
+  );
+  const motsCles = (
+    await queryOne("SELECT mots_cles FROM gl_species WHERE species_code = 'SP0093'")
+  ).mots_cles;
+  assert.match(motsCles, /, Rhizome, fleurs blanches précoces,/);
+  assert.doesNotMatch(motsCles, /Bulbe/);
 
   assert.ok(!(await predation('SP0141', 'SP0145')), 'lynx du Canada → lièvre variable');
   assert.ok(await predation('SP0140', 'SP0145'), 'lynx boréal → lièvre variable gardé');
