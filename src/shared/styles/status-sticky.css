@@ -67,8 +67,8 @@
   min-width: 44px;
   padding: 0 14px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid color-mix(in srgb, var(--surface-plain) 60%, transparent);
+  background: color-mix(in srgb, var(--surface-plain) 14%, transparent);
   color: inherit;
   font: inherit;
   font-weight: var(--fw-semibold);
@@ -76,11 +76,11 @@
 }
 
 .app-status-sticky__action:hover {
-  background: rgba(255, 255, 255, 0.24);
+  background: color-mix(in srgb, var(--surface-plain) 24%, transparent);
 }
 
 .app-status-sticky__action:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid var(--surface-plain);
   outline-offset: 2px;
 }
 
