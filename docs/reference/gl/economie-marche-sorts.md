@@ -67,6 +67,12 @@ Sur une tablette, personne n'a rien à calculer ; au tableau, le pot n'affiche q
   nouveau. ». Rien ne
   bouge ; il peut toujours annuler l'échange figé, puis répondre. Changer une offre figée dit « Les offres sont
   figées tant qu'une case « J'accepte » est cochée : décoche la tienne, ou demande à l'autre de décocher la sienne. »
+  Quand l'échange repris prend les termes de la nouvelle annonce, il les prend **tous** : ce que l'annonce ne dit
+  pas revient à zéro (une annonce « offre » vide la part de l'élève qui répond, une annonce « cherche » celle de
+  l'auteur). Si ces termes ne peuvent pas être repris — par exemple une page que l'auteur n'a plus —, la réponse est
+  refusée et l'élève lit « Ton échange en cours avec cette personne ne peut pas prendre les termes de cette
+  annonce. Termine-le ou annule-le dans l'onglet Échanges, puis réponds de nouveau. ». Rien ne bouge : l'échange
+  garde ses offres et son annonce. Un échange neuf, lui, s'ouvre avec ce qui peut passer, à ajuster ensemble.
 - **Le don** : des gemmes ou une copie de page, sans accord du receveur, aussitôt, dans la limite de son plafond (le
   surplus reste au donneur). Si une partie seulement passe, le donneur lit « Une partie de ton don n'a pas pu
   passer : elle te reste. » ; si rien ne peut passer, « Ce don ne peut pas passer pour l'instant. ». Ces messages ne
@@ -121,9 +127,17 @@ Les sorts se rangent à l'écran en **cinq moments** : « Avant de lancer », «
   l'équipe qui le lance qui est arrivée au camp entre-temps (une liste de sorts restée ouverte, ou l'assistant du
   prof), le refus dit : « Votre équipe est déjà au camp : le Relais ne se lance pas d'ici. Rien n'est dépensé. »
 - **Bourrasque** : elle ne vise jamais une équipe déjà au camp ; si toutes les autres équipes y sont, le sort n'est
-  pas proposé, et l'écran de lancement ne propose pas une équipe déjà au camp comme cible. Si la cible arrive au camp entre la préparation du pot et le lancement, le
-  lancement est refusé et rien n'est dépensé : « Cette équipe est déjà au camp : choisissez-en une autre. Rien n'est
-  dépensé. » (décision du 1er décembre 2026).
+  pas proposé, et l'écran de lancement ne propose pas une équipe déjà au camp comme cible — y compris dans
+  l'assistant du prof, qui liste tous les sorts du chapitre : s'il ne reste aucune équipe possible, il affiche
+  « Aucune équipe ne peut être visée. » et le bouton « Continuer » n'apparaît pas (« Fermer » reste la sortie). Une équipe choisie avant que la
+  liste arrive, puis absente de cette liste, est effacée. Si la cible arrive au camp entre la préparation du pot et
+  le lancement, le lancement est refusé et rien n'est dépensé : « Cette équipe est déjà au camp : choisissez-en une
+  autre. Rien n'est dépensé. » (décision du 1er décembre 2026). Si l'écran n'a pas pu lire la liste (réseau coupé),
+  il propose toutes les autres équipes, et ce refus protège.
+- **Sort qui vise une autre équipe** (Bourrasque, Abri, Farce, Conseil) : il ne se prépare pas sans l'équipe visée,
+  et un pot ancien sans cible ne se lance pas : « Choisissez l'équipe visée. Rien n'est dépensé. ». Dans
+  l'assistant du prof, un refus à la préparation du pot ramène au choix de l'équipe visée, et « Ne pas lancer » y
+  revient aussi, choix remis à zéro (choix du prof du 2 décembre 2026).
 - **Arrivée au camp par un sort** : une Bourrasque ou une Progression qui pose une équipe au camp vaut une arrivée,
   comme le vent : « un seul dé » s'efface, et la première équipe au camp prend l'Avant-garde. La case ne se joue pas.
 - **Limites « par séance » et veillée** : un sort du Travail lancé en veillée compte dans la séance de la veillée,

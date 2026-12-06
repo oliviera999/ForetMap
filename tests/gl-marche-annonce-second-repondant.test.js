@@ -13,7 +13,7 @@ const { test, before } = require('node:test');
 const assert = require('node:assert/strict');
 const request = require('supertest');
 const { app } = require('../server');
-const { initSchema, queryOne } = require('../database');
+const { initSchema, queryOne, queryAll, execute } = require('../database');
 const { createTenirGame, setPlayerBourses } = require('./helpers/glTenirFixtures');
 
 let ctx;
@@ -189,4 +189,182 @@ test('S25 : échange figé → reprise refusée ; A décoche, B répond à A2 �
   ]);
   assert.equal(Number(lien.annonce_id), etat.a2, 'l’échange porte A2');
   assert.equal(await offreDe(etat.tradeId, auteur.id), 2, 'aux termes de A2');
+});
+
+// Audit du 03/12/2026, S29 et S30 (lot B, décision du prof : option A). À la reprise d'un
+// échange depuis une autre annonce, les deux parts prennent les termes de la nouvelle annonce
+// en une seule transaction : une part non couverte vaut zéro ; un pré-remplissage impossible
+// répond 409 sans rien écrire (ni parts, ni rattachement d'annonce).
+const MESSAGE_REPRISE =
+  'Ton échange en cours avec cette personne ne peut pas prendre les termes de cette annonce. Termine-le ou annule-le dans l’onglet Échanges, puis réponds de nouveau.';
+
+let ctx2;
+const stamp2 = Date.now() + 1;
+
+async function contexte2() {
+  if (!ctx2) {
+    ctx2 = await createTenirGame({ stamp: stamp2, playerCount: 12 });
+    for (const p of ctx2.players) await setPlayerBourses(p.id, 3, 5);
+  }
+  return ctx2;
+}
+
+async function publier(auteur, corps) {
+  const res = await request(app).post('/api/gl/market/annonces').set(auth(auteur)).send(corps);
+  assert.equal(res.status, 201, JSON.stringify(res.body));
+  return res.body.id;
+}
+
+const repondre = (annonceId, p) =>
+  request(app).post(`/api/gl/market/annonces/${annonceId}/repondre`).set(auth(p));
+
+const pagesDe = async (tradeId, playerId) =>
+  (
+    await queryAll(
+      'SELECT feuillet_code FROM gl_market_trade_side_feuillets WHERE trade_id = ? AND player_id = ?',
+      [tradeId, playerId],
+    )
+  ).map((r) => r.feuillet_code);
+
+test('S29 : reprise vers une annonce impossible à pré-remplir → 409, échange et annonces inchangés', async () => {
+  const { players } = await contexte2();
+  const [auteur, b] = players;
+  const a1 = await publier(auteur, { type: 'offre', offre: { gemmes: 1 } });
+  const t = await repondre(a1, b);
+  assert.equal(t.status, 201, JSON.stringify(t.body));
+  // A2 offre une page que l'auteur n'a pas (la création ne le vérifie pas).
+  const a2 = await publier(auteur, { type: 'offre', offre: { feuillets: [`FX-${stamp2}`] } });
+
+  const refus = await repondre(a2, b);
+  assert.equal(refus.status, 409, JSON.stringify(refus.body));
+  assert.equal(refus.body.error, MESSAGE_REPRISE);
+
+  const lien = await queryOne('SELECT annonce_id FROM gl_market_trades WHERE id = ?', [t.body.id]);
+  assert.equal(Number(lien.annonce_id), a1, 'l’échange garde A1');
+  assert.equal(await offreDe(t.body.id, auteur.id), 1, 'part de l’auteur inchangée');
+  assert.deepEqual(await pagesDe(t.body.id, auteur.id), [], 'aucune page ajoutée');
+  const s1 = await queryOne('SELECT statut, trade_id FROM gl_market_annonces WHERE id = ?', [a1]);
+  assert.equal(s1.statut, 'ouverte');
+  assert.equal(Number(s1.trade_id), t.body.id, 'A1 reste rattachée à l’échange');
+  const s2 = await queryOne('SELECT statut, trade_id FROM gl_market_annonces WHERE id = ?', [a2]);
+  assert.equal(s2.statut, 'ouverte');
+  assert.equal(s2.trade_id, null, 'A2 n’est rattachée à aucun échange');
+
+  for (const p of [auteur, b]) {
+    const acc = await request(app)
+      .patch(`/api/gl/market/trades/${t.body.id}/accept`)
+      .set(auth(p))
+      .send({ accepted: true });
+    assert.equal(acc.status, 200, JSON.stringify(acc.body));
+  }
+  const f1 = await queryOne('SELECT statut FROM gl_market_annonces WHERE id = ?', [a1]);
+  const f2 = await queryOne('SELECT statut FROM gl_market_annonces WHERE id = ?', [a2]);
+  assert.equal(f1.statut, 'conclue', 'A1, satisfaite, passe `conclue`');
+  assert.equal(f2.statut, 'ouverte', 'A2 reste ouverte');
+});
+
+test('S30 : reprise vers une annonce `offre` → la part du répondant revient à zéro', async () => {
+  const { players } = await contexte2();
+  const [, , auteur, b] = players;
+  const a1 = await publier(auteur, {
+    type: 'propose',
+    offre: { gemmes: 1 },
+    cherche: { gemmes: 2 },
+  });
+  const t = await repondre(a1, b);
+  assert.equal(t.status, 201, JSON.stringify(t.body));
+  assert.equal(await offreDe(t.body.id, auteur.id), 1);
+  assert.equal(await offreDe(t.body.id, b.id), 2);
+
+  const a2 = await publier(auteur, { type: 'offre', offre: { gemmes: 3 } });
+  const repris = await repondre(a2, b);
+  assert.equal(repris.status, 201, JSON.stringify(repris.body));
+  assert.equal(repris.body.id, t.body.id, 'l’échange en cours est repris');
+  assert.equal(await offreDe(t.body.id, auteur.id), 3, 'part de l’auteur : termes de A2');
+  assert.equal(await offreDe(t.body.id, b.id), 0, 'part du répondant, non couverte : zéro');
+  const lien = await queryOne('SELECT annonce_id FROM gl_market_trades WHERE id = ?', [t.body.id]);
+  assert.equal(Number(lien.annonce_id), a2);
+  const s1 = await queryOne('SELECT statut, trade_id FROM gl_market_annonces WHERE id = ?', [a1]);
+  assert.equal(s1.trade_id, null, 'A1 détachée');
+  assert.equal(s1.statut, 'ouverte');
+});
+
+test('S30 : reprise vers une annonce `cherche` → la part de l’auteur revient à zéro', async () => {
+  const { players } = await contexte2();
+  const [, , , , auteur, b] = players;
+  const a1 = await publier(auteur, {
+    type: 'propose',
+    offre: { gemmes: 1 },
+    cherche: { gemmes: 2 },
+  });
+  const t = await repondre(a1, b);
+  assert.equal(t.status, 201, JSON.stringify(t.body));
+
+  const a2 = await publier(auteur, { type: 'cherche', cherche: { gemmes: 1 } });
+  const repris = await repondre(a2, b);
+  assert.equal(repris.status, 201, JSON.stringify(repris.body));
+  assert.equal(await offreDe(t.body.id, auteur.id), 0, 'part de l’auteur, non couverte : zéro');
+  assert.equal(await offreDe(t.body.id, b.id), 1, 'part du répondant : termes de A2');
+});
+
+test('S29 : « J’accepte » coché par le répondant avant la reprise → refus figé, rien d’écrit', async () => {
+  const { players } = await contexte2();
+  const [, , , , , , auteur, b] = players;
+  const a1 = await publier(auteur, { type: 'offre', offre: { gemmes: 1 } });
+  const t = await repondre(a1, b);
+  assert.equal(t.status, 201, JSON.stringify(t.body));
+  const coche = await request(app)
+    .patch(`/api/gl/market/trades/${t.body.id}/accept`)
+    .set(auth(b))
+    .send({ accepted: true });
+  assert.equal(coche.status, 200, JSON.stringify(coche.body));
+  const a2 = await publier(auteur, { type: 'offre', offre: { gemmes: 2 } });
+  await refusFige(auteur, b, { a1, a2, tradeId: t.body.id });
+  assert.equal(await offreDe(t.body.id, b.id), 0);
+});
+
+test('S29 : `remplacerOffres` relit le gel sous verrou — échange figé entre-temps → TRADE_FROZEN, rien d’écrit', async () => {
+  const { remplacerOffres } = require('../lib/glMarket');
+  assert.equal(typeof remplacerOffres, 'function', 'remplacerOffres est exportée');
+  const { players } = await contexte2();
+  const [, , , , , , , , auteur, b] = players;
+  const a1 = await publier(auteur, { type: 'offre', offre: { gemmes: 1 } });
+  const t = await repondre(a1, b);
+  assert.equal(t.status, 201, JSON.stringify(t.body));
+  // « J'accepte » coché après la lecture de l'échange par la reprise, avant son écriture.
+  await execute('UPDATE gl_market_trades SET frozen_at = NOW() WHERE id = ?', [t.body.id]);
+  let apresAppele = false;
+  await assert.rejects(
+    remplacerOffres(
+      t.body.id,
+      [
+        { playerId: auteur.id, offerPower: 3 },
+        { playerId: b.id, offerPower: 2 },
+      ],
+      {
+        apres: async () => {
+          apresAppele = true;
+        },
+      },
+    ),
+    (err) => err.message === 'TRADE_FROZEN',
+  );
+  assert.equal(apresAppele, false, 'rien n’est détaché ni rattaché');
+  assert.equal(await offreDe(t.body.id, auteur.id), 1);
+  assert.equal(await offreDe(t.body.id, b.id), 0);
+});
+
+test('S29, non-régression : échange neuf depuis une annonce impossible à pré-remplir → 201, « à ajuster »', async () => {
+  const { players } = await contexte2();
+  const [, , , , , , , , , , auteur, b] = players;
+  const a = await publier(auteur, { type: 'offre', offre: { feuillets: [`FY-${stamp2}`] } });
+  const t = await repondre(a, b);
+  assert.equal(t.status, 201, JSON.stringify(t.body));
+  assert.equal(await offreDe(t.body.id, auteur.id), 0, 'échange ouvert, à ajuster');
+  const lien = await queryOne('SELECT annonce_id FROM gl_market_trades WHERE id = ?', [t.body.id]);
+  assert.equal(Number(lien.annonce_id), a);
+  // Même annonce deux fois : comportement inchangé (§ 13.4, point 5).
+  const encore = await repondre(a, b);
+  assert.equal(encore.status, 201, JSON.stringify(encore.body));
+  assert.equal(encore.body.id, t.body.id);
 });

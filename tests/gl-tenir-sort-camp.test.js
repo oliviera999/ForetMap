@@ -274,3 +274,77 @@ test('S27 : Progression vers le camp, case jouée (réglage vrai) → exactement
     await setGlSetting(cle, false);
   }
 });
+
+// Audit du 03/12/2026, S32 (lot B) : les cibles d'une Bourrasque sont servies même quand elle
+// n'est pas lançable (`ciblesParSort`, à la racine de la réponse) ; un sort qui vise une autre
+// équipe ne s'ouvre ni ne se lance sans elle — 400 `SPELL_PARAM_CIBLE`, rien n'est dépensé.
+const MESSAGE_CIBLE = 'Choisissez l’équipe visée. Rien n’est dépensé.';
+
+async function sortsDe(c, i, jeton = membres(c, i)[0].token) {
+  const res = await request(app)
+    .get(api(c, `/tenir/sorts?teamId=${c.teams[i].id}`))
+    .set(auth(jeton));
+  assert.equal(res.status, 200, JSON.stringify(res.body));
+  return res.body;
+}
+
+test('S32 : Bourrasque impayable → non servie dans `moments`, cibles servies dans `ciblesParSort`', async () => {
+  const c = await partie();
+  await poser(c, 0, camp(c));
+  await poser(c, 1, 2);
+  for (const p of membres(c, 3)) await setPlayerBourses(p.id, 3, 0);
+  await db.execute('UPDATE gl_game_team_reserves SET reserve_power = 0 WHERE game_id = ?', [
+    c.game.id,
+  ]);
+
+  const data = await sortsDe(c, 3);
+  const servi = data.moments.flatMap((m) => m.sorts).find((s) => s.code === 'SL039');
+  assert.equal(servi, undefined, 'impayable : la Bourrasque n’est pas proposée');
+  assert.ok(data.ciblesParSort && Array.isArray(data.ciblesParSort.SL039), JSON.stringify(data));
+  assert.deepEqual(
+    [...data.ciblesParSort.SL039].sort((a, b) => a - b),
+    [c.teams[1].id, c.teams[2].id].map(Number).sort((a, b) => a - b),
+    'les équipes hors du camp, sans la lanceuse',
+  );
+});
+
+test('S32 : pot de Bourrasque sans cible (ou sur sa propre équipe) → 400 avant tout pot, rien n’est débité', async () => {
+  const c = await partie();
+  await poser(c, 0, 4);
+  const avant = await bourses(c);
+  for (const jeton of [membres(c, 3)[0].token, c.adminToken]) {
+    for (const params of [null, {}, { targetTeamId: c.teams[3].id }]) {
+      const refus = await ouvrirPot(c, 3, 'SL039', params, jeton);
+      assert.equal(refus.status, 400, JSON.stringify(refus.body));
+      assert.equal(refus.body.code, 'SPELL_PARAM_CIBLE');
+      assert.equal(refus.body.error, MESSAGE_CIBLE);
+    }
+  }
+  assert.deepEqual(await bourses(c), avant, 'rien n’est débité');
+  const pots = await db.queryOne(
+    "SELECT COUNT(*) AS n FROM gl_spell_cast_drafts WHERE game_id = ? AND spell_code = 'SL039'",
+    [c.game.id],
+  );
+  assert.equal(Number(pots.n), 0, 'aucun pot ouvert');
+});
+
+test('S32 : pot ancien sans cible → lancement 400 au texte clair, rien n’est débité, pot gardé', async () => {
+  const c = await partie();
+  await poser(c, 0, 4);
+  const pot = await ouvrirPot(c, 3, 'SL039', { targetTeamId: c.teams[0].id });
+  assert.equal(pot.status, 201, JSON.stringify(pot.body));
+  // Un pot ouvert avant la correction n'a pas de cible.
+  await db.execute('UPDATE gl_spell_cast_drafts SET effect_params_json = NULL WHERE id = ?', [
+    pot.body.draft.id,
+  ]);
+  const avant = await bourses(c);
+  const refus = await lancer(c, 3, pot.body.draft.id);
+  assert.equal(refus.status, 400, JSON.stringify(refus.body));
+  assert.equal(refus.body.code, 'SPELL_PARAM_CIBLE');
+  assert.equal(refus.body.error, MESSAGE_CIBLE);
+  assert.deepEqual(await bourses(c), avant, 'rien n’est débité');
+  const statut = await db.queryOne('SELECT status FROM gl_spell_cast_drafts WHERE id = ?', [
+    pot.body.draft.id,
+  ]);
+  assert.equal(statut.status, 'collecting');
+});

@@ -543,7 +543,19 @@ l'annonce à laquelle il répond, et l'annonce qu'il portait avant en est détac
 personne, et une case « J'accepte » y est cochée. Termine-le ou annule-le dans l'onglet Échanges,
 puis réponds de nouveau. » (code interne `ANNONCE_ECHANGE_FIGE`, le corps ne porte que `error`) ; l'échange
 garde son annonce et ses offres, la nouvelle annonce reste ouverte sans échange. Annuler
-l'échange n'est pas bloqué par le gel (audit du 02/12/2026, S25). Le refus `TRADE_FROZEN` d'une
+l'échange n'est pas bloqué par le gel (audit du 02/12/2026, S25). À la reprise depuis une
+**autre** annonce (ou d'un échange ouvert sans annonce), les deux parts prennent les termes de la
+nouvelle annonce en une seule transaction : l'auteur donne `offre`, le répondant `cherche`, et
+une part que l'annonce ne couvre pas revient à zéro (une `offre` vide la part du répondant, une
+`cherche` celle de l'auteur). Si ces termes ne peuvent pas être repris (page que l'auteur n'a
+plus, page ou cœur non échangeable, échange clos entre-temps…), la réponse est **409** « Ton
+échange en cours avec cette personne ne peut pas prendre les termes de cette annonce. Termine-le
+ou annule-le dans l'onglet Échanges, puis réponds de nouveau. » (code interne
+`ANNONCE_REPRISE_IMPOSSIBLE`, le corps ne porte que `error`) et **rien n'est écrit** : parts,
+annonce de l'échange et rattachements restent ceux d'avant. Le gel est relu sous le verrou de
+l'échange : une case « J'accepte » cochée pendant la reprise donne `ANNONCE_ECHANGE_FIGE`, sans
+écriture. Un échange neuf garde son comportement (pré-rempli de ce qui passe, « à ajuster ») ;
+répondre deux fois à la même annonce aussi (audit du 03/12/2026, S29 et S30). Le refus `TRADE_FROZEN` d'une
 offre modifiée dit désormais « Les offres sont figées tant qu'une case « J'accepte » est
 cochée : décoche la tienne, ou demande à l'autre de décocher la sienne. »
 
@@ -726,9 +738,9 @@ tableau, rien ne change.
   - **Relais** (SL044, effet `rejoindre_case_lanceur`) : il ne fait venir qu'une équipe
     **strictement derrière** le lanceur (la plus en retard, hors camp). Sans équipe derrière
     (égalité de case comprise), ou quand le lanceur est **au camp**, `GET …/tenir/sorts` ne le
-    propose pas, `POST …/drafts` et `POST …/drafts/:draftId/launch` répondent **409
-    `SPELL_AUCUNE_CIBLE`** (« Aucune équipe derrière vous : rien n'est dépensé. ») avant tout
-    débit. L'effet rejoue ce choix sous verrou, sur les positions courantes : si l'équipe
+    propose pas. Sans équipe derrière, `POST …/drafts` et `POST …/drafts/:draftId/launch`
+    répondent **409 `SPELL_AUCUNE_CIBLE`** (« Aucune équipe derrière vous : rien n'est
+    dépensé. ») avant tout débit ; lanceur au camp : `SPELL_DEPUIS_CAMP`, ci-dessous. L'effet rejoue ce choix sous verrou, sur les positions courantes : si l'équipe
     derrière est passée devant entre-temps, c'est la suivante qui vient, ou le même 409, et la
     transaction annule le débit (S3). Lanceur **au camp** : **409 `SPELL_DEPUIS_CAMP`** (« Votre
     équipe est déjà au camp : le Relais ne se lance pas d'ici. Rien n'est dépensé. ») à
@@ -747,9 +759,23 @@ tableau, rien ne change.
   déjà au camp : choisissez-en une autre. Rien n'est dépensé. ») ; l'effet rejoue le contrôle
   sous verrou et la transaction annule le débit. `GET …/tenir/sorts` sert, pour une Bourrasque,
   `cibles` (identifiants des équipes visables : ni la lanceuse, ni une équipe au camp) et ne la
-  propose pas quand cette liste est vide. L'assistant de lancement
-  (`GLSpellCastEffectParams.jsx`) ne lit pas encore `cibles` : tant que ce branchement n'est pas
-  fait, il propose toutes les autres équipes, et le choix d'une équipe au camp reçoit le 409.
+  propose pas quand cette liste est vide ; la même liste est servie dans `ciblesParSort`, à la
+  racine de la réponse, même pour une Bourrasque fermée ou impayable (audit du 03/12/2026, S32).
+  L'écran des paramètres (`GLSpellCastEffectParams.jsx`) ne propose que ces équipes ; une liste
+  vide affiche « Aucune équipe ne peut être visée. » et « Continuer » n'est pas affiché (garde-fou 9 :
+  absent, jamais grisé ; « Fermer » reste la sortie) ; une équipe
+  choisie avant la réponse du serveur, puis absente de la liste, est effacée (S31). En cas
+  d'échec réseau, toutes les autres équipes restent proposées, et le serveur refuse une équipe au
+  camp avant tout débit.
+- **Cible exigée** (audit du 03/12/2026, S32 ; Abri et Farce compris, choix du prof du
+  02/12/2026) : un sort v2 qui vise une autre équipe (`cible: "autre_equipe"` — Abri, Farce,
+  Conseil — ou une Bourrasque, `move_delta_cible`) ne s'ouvre pas sans `effectParams.targetTeamId`
+  (une autre équipe que celle qui lance, donnée par la demande ou par le pot repris) :
+  `POST …/drafts` répond **400 `SPELL_PARAM_CIBLE`** (« Choisissez l'équipe visée. Rien n'est
+  dépensé. »), aucun pot n'est ouvert. `POST …/drafts/:draftId/launch` rejoue le contrôle avant
+  tout débit (pot ouvert avant la correction) : même 400, le pot reste en collecte. Dans
+  l'assistant du prof, une erreur à l'ouverture du pot ramène à l'étape des paramètres, et « Ne
+  pas lancer » y revient, paramètres remis à zéro.
   - **Sort éteint par un réglage** (Relance, `gameplay.tenir_relance`) : `POST …/drafts` et
     `POST …/launch` répondent **409 `SPELL_ETEINT`** (« Ce sort n'est pas en jeu : rien
     n'a été dépensé. »), escalier ou non ; `SPELL_ESCALIER` reste réservé à un
@@ -927,7 +953,9 @@ Au tableau, rien ne change. En `hybride` et sur `tablette`, les équipes jouent 
   contrôles qu'au lancement) **et payables** (bourses des membres + réserve de l'équipe) ; un
   moment vide est omis. `offerte: true` (et `cout: 0`) pour la Cordée offerte du plateau 4.
   Une Bourrasque porte `cibles` (équipes visables, hors camp) ; elle n'est pas servie sans cible
-  (audit du 02/12/2026).
+  (audit du 02/12/2026). À la racine, `ciblesParSort: { <code>: [teamId…] }` donne ces cibles pour
+  chaque Bourrasque du chapitre, **ouverte ou non, payable ou non** — elle n'est pas pour autant
+  remise dans `moments` (audit du 03/12/2026, S32).
 - `GET …/tenir/tour` → chaque équipe porte `casesAVenir` : les six cases suivantes (`index`,
   `label`, `eventType`, `tonalite`), arrêtées au camp. L'information que donnait la Boussole est
   donc affichée gratuitement avant le jet.
