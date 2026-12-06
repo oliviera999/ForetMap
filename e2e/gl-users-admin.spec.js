@@ -21,8 +21,28 @@ async function filtrerSurClasse(page, classId) {
       r.request().method() === 'GET',
     { timeout: 30_000 },
   );
+  // On n'attend pas la ligne du joueur dans la liste complète (plus de 15 s sur 3 000 joueurs
+  // en charge) : seulement que la classe du scénario soit proposée dans le filtre.
+  await expect(select.locator(`option[value="${classId}"]`)).toBeAttached({ timeout: 30_000 });
   await select.selectOption(String(classId), { timeout: 15_000 });
   expect((await filtered).ok()).toBeTruthy();
+}
+
+/**
+ * T8, suite : avant même de pouvoir filtrer, l'écran charge la liste complète (classes et joueurs
+ * ensemble), ce qui dépasse parfois 30 s sur une base de 3 000 joueurs. Côté test seulement, la
+ * requête non filtrée du premier chargement est bornée à la classe du scénario. La route et
+ * l'écran ne changent pas (décision du 1er décembre : e2e seul).
+ */
+async function bornerLaListeDesJoueurs(page, classId) {
+  await page.route(
+    (url) => url.pathname === '/api/gl/admin/players' && !url.searchParams.has('classId'),
+    (route) => {
+      const url = new URL(route.request().url());
+      url.searchParams.set('classId', String(classId));
+      return route.continue({ url: url.toString() });
+    },
+  );
 }
 
 test.describe('GL users admin flow', () => {
@@ -114,6 +134,7 @@ test.describe('GL users admin flow', () => {
 
   test('admin GL peut voir comme un joueur puis revenir à son compte', async ({ page }) => {
     const seeded = await seedGlScenario('impersonation');
+    await bornerLaListeDesJoueurs(page, seeded.classId);
 
     await mountGlSession(page, {
       token: seeded.adminToken,
@@ -147,7 +168,6 @@ test.describe('GL users admin flow', () => {
       .locator('tr, .gl-data-card')
       .filter({ hasText: seeded.playerPseudo })
       .first();
-    await expect(playerRow).toBeVisible({ timeout: 15_000 });
     await filtrerSurClasse(page, seeded.classId);
     await playerRow.scrollIntoViewIfNeeded();
     await expect(playerRow).toBeVisible({ timeout: 15_000 });
@@ -187,6 +207,7 @@ test.describe('GL users admin flow', () => {
       ],
       displayName: 'MJ impersonation',
     });
+    await bornerLaListeDesJoueurs(page, seeded.classId);
 
     await mountGlSession(page, {
       token: mjToken,
@@ -211,7 +232,6 @@ test.describe('GL users admin flow', () => {
       .locator('tr, .gl-data-card')
       .filter({ hasText: seeded.playerPseudo })
       .first();
-    await expect(playerRow).toBeVisible({ timeout: 15_000 });
     await filtrerSurClasse(page, seeded.classId);
     await playerRow.scrollIntoViewIfNeeded();
     await expect(playerRow).toBeVisible({ timeout: 15_000 });

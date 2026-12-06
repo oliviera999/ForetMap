@@ -13,9 +13,11 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 - **T8** — `e2e/gl-users-admin.spec.js` : les deux scénarios « Voir comme » filtrent l'écran sur la
   classe du scénario (« Filtrer par classe », locator CSS) avant de cliquer, au lieu de dessiner
-  toute la liste des joueurs accumulés par `npm test` ; le scénario MJ attend la réponse
-  d'usurpation et laisse 20 s à la bannière. `seedGlScenario` renvoie aussi `classId`. Route et
-  écran inchangés (décision du 1er décembre : e2e seul).
+  toute la liste des joueurs accumulés par `npm test` ; la requête non filtrée du premier
+  chargement est aussi bornée à cette classe par `page.route` (côté test : sur 3 000 joueurs, elle
+  dépassait parfois 30 s avant même que le filtre soit utilisable). Le scénario MJ attend la
+  réponse d'usurpation et laisse 20 s à la bannière. `seedGlScenario` renvoie aussi `classId`.
+  Route et écran inchangés (décision du 1er décembre : e2e seul).
 - **T9** — `tests/clear-site-data.test.js` : la photo du réglage
   `privacy.logout_clear_site_data_scope` est prise une fois, avant la suite, et un dernier test
   vérifie qu'elle est rendue (la base restait en `cache_storage`, « mode borne »).
