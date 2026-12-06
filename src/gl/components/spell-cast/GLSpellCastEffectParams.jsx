@@ -397,14 +397,18 @@ export function GLSpellCastEffectParams({
           </label>
         </>
       ) : null}
-      <GLButton
-        type="button"
-        variant="primary"
-        disabled={!ready || busy}
-        onClick={() => onSubmit?.(v)}
-      >
-        Continuer
-      </GLButton>
+      {/* Garde-fou 9 : aucune cible possible, le geste est fermé — « Continuer » est absent,
+          pas grisé ; « Fermer » de l'assistant reste la sortie. */}
+      {aucuneCible ? null : (
+        <GLButton
+          type="button"
+          variant="primary"
+          disabled={!ready || busy}
+          onClick={() => onSubmit?.(v)}
+        >
+          Continuer
+        </GLButton>
+      )}
     </div>
   );
 }

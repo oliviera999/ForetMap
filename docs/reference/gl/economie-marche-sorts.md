@@ -127,7 +127,7 @@ Les sorts se rangent à l'écran en **cinq moments** : « Avant de lancer », «
 - **Bourrasque** : elle ne vise jamais une équipe déjà au camp ; si toutes les autres équipes y sont, le sort n'est
   pas proposé, et l'écran de lancement ne propose pas une équipe déjà au camp comme cible — y compris dans
   l'assistant du prof, qui liste tous les sorts du chapitre : s'il ne reste aucune équipe possible, il affiche
-  « Aucune équipe ne peut être visée. » et le bouton « Continuer » reste désactivé. Une équipe choisie avant que la
+  « Aucune équipe ne peut être visée. » et le bouton « Continuer » n'apparaît pas (« Fermer » reste la sortie). Une équipe choisie avant que la
   liste arrive, puis absente de cette liste, est effacée. Si la cible arrive au camp entre la préparation du pot et
   le lancement, le lancement est refusé et rien n'est dépensé : « Cette équipe est déjà au camp : choisissez-en une
   autre. Rien n'est dépensé. » (décision du 1er décembre 2026). Si l'écran n'a pas pu lire la liste (réseau coupé),

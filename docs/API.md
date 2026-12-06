@@ -762,7 +762,8 @@ tableau, rien ne change.
   propose pas quand cette liste est vide ; la même liste est servie dans `ciblesParSort`, à la
   racine de la réponse, même pour une Bourrasque fermée ou impayable (audit du 03/12/2026, S32).
   L'écran des paramètres (`GLSpellCastEffectParams.jsx`) ne propose que ces équipes ; une liste
-  vide affiche « Aucune équipe ne peut être visée. » et le bouton reste désactivé ; une équipe
+  vide affiche « Aucune équipe ne peut être visée. » et « Continuer » n'est pas affiché (garde-fou 9 :
+  absent, jamais grisé ; « Fermer » reste la sortie) ; une équipe
   choisie avant la réponse du serveur, puis absente de la liste, est effacée (S31). En cas
   d'échec réseau, toutes les autres équipes restent proposées, et le serveur refuse une équipe au
   camp avant tout débit.

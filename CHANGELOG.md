@@ -22,7 +22,7 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   « Continuer » exige une cible proposée.
 - **S32** (Abri et Farce compris, choix du prof du 02/12) : `GET …/tenir/sorts` sert
   `ciblesParSort` (cibles de chaque Bourrasque, ouverte ou non, payable ou non) ; liste vide →
-  « Aucune équipe ne peut être visée. », bouton désactivé. Un sort qui vise une autre équipe ne
+  « Aucune équipe ne peut être visée. », « Continuer » absent (garde-fou 9). Un sort qui vise une autre équipe ne
   s'ouvre ni ne se lance sans elle : 400 `SPELL_PARAM_CIBLE` « Choisissez l'équipe visée. Rien
   n'est dépensé. », avant tout pot et tout débit. Assistant du prof : une erreur à l'ouverture du
   pot ramène aux paramètres, « Ne pas lancer » aussi (paramètres remis à zéro).

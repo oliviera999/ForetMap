@@ -288,11 +288,15 @@ describe('Bourrasque : équipe au camp absente du choix de cible', () => {
     expect(screen.getByRole('option', { name: 'Gnomes B' })).toBeTruthy();
   });
 
-  test('S32 : liste connue et vide → « Aucune équipe ne peut être visée. », bouton désactivé', async () => {
+  test('S32 : liste connue et vide → « Aucune équipe ne peut être visée. », « Continuer » absent', async () => {
     apiGlMock.mockResolvedValue({ moments: [], ciblesParSort: { SL010: [] } });
     monter({ spell: BOURRASQUE, teams: EQUIPES });
     expect(await screen.findByText('Aucune équipe ne peut être visée.')).toBeInTheDocument();
     expect(screen.queryByRole('combobox')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Continuer' })).toBeDisabled();
+    // Garde-fou 9 : le geste est fermé — absent, jamais grisé.
+    expect(screen.queryByRole('button', { name: 'Continuer' })).toBeNull();
+    expect(
+      screen.getByTestId('gl-spell-cast-params').querySelectorAll('button:disabled'),
+    ).toHaveLength(0);
   });
 });
