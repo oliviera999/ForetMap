@@ -18,7 +18,11 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   enregistrée. Rouvrez-la pour vérifier. », avec une action « Rouvrir ». Nouvelles options
   `entryLabel` (nom de la fiche) et `onReopen`, nouveau retour `leftError` ; le message disparaît à
   la réouverture de la fiche, par `dismiss` ou au démontage. Sans nom, message de repli « La fiche
-  précédente… ».
+  précédente… ». La pastille d'état (`AppStatusSticky`) affiche l'action en bouton « Rouvrir »
+  (cible de 44 px, seule partie cliquable). Les deux écrans qui envoient la saisie d'une fiche
+  quittée la nomment et savent la rouvrir : `useAdminCrud` (option `entryLabel`, code de la fiche
+  par défaut ; retour `saveLeftError`) et l'éditeur des zones du royaume (nom de la zone ; retour
+  `zoneSaveLeftError`).
 - **E38** — Photo de QCM : l'adresse collée pendant le POST de création n'est plus effacée à la
   réponse ; elle part à la sortie du champ, et l'avis « Crédit et licence à renseigner » reste.
 - **E40, E40 bis** — Confirmations « danger » : le bouton rouge dit « Revenir au fichier » (zones de
