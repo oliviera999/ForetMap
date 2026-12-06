@@ -9,6 +9,10 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Sécurité
+
+- Dépendances : `npm audit fix` pour un avis élevé visant `dompurify` ≤ 3.4.18 (dépendance de `isomorphic-dompurify`, passée en 3.5.1), qui bloquait l'étape `npm audit` de la CI.
+
 ### Documentation — G&L : audit du 3 décembre, choix après la revue
 
 - `docs/AUDIT_BUGS_GL_2026-12-03.md` § 13.7 : choix du prof du 2 décembre (camp par geste du prof, chemin modifié en jeu, fiche non enregistrée, cible d'Abri et de Farce), lot J ajouté, état des neuf lots du quatrième circuit ; lot G en attente des corrections en prod.
