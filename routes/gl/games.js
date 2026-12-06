@@ -9,6 +9,8 @@ const {
   actorTypeOf,
 } = require('../../middleware/requireGlAuth');
 const { insertGameEvent } = require('../../lib/glGameEvents');
+// Lot J : arrivée au camp au choix du prof (partagé avec present-arrival / apply-effects).
+const { preparerArriveeParLeProfTx, conclureArriveeParLeProfTx } = require('./games/markers');
 const { emitGlGameEvent } = require('../../lib/realtime');
 const { getSpellCastConfig } = require('../../lib/glSpellCast');
 const { getGameplaySettings, getGlModulesSettings } = require('../../lib/glSettings');
@@ -717,15 +719,31 @@ router.post(
     const actorId = String(req.glAuth.userId);
     // Mode classique : un déplacement MJ consomme aussi le tour de l'équipe (1 par tour).
     let moveRoundNumber = null;
+    let moveGameRow = null;
     if (eventType === 'move' && teamId != null) {
-      const roundRow = await queryOne(
-        'SELECT current_round_number FROM gl_games WHERE id = ? LIMIT 1',
+      moveGameRow = await queryOne(
+        'SELECT id, chapter_id, current_round_number, tenir_profil FROM gl_games WHERE id = ? LIMIT 1',
         [gameId],
       );
-      moveRoundNumber = roundRow ? Number(roundRow.current_round_number) || 0 : 0;
+      moveRoundNumber = moveGameRow ? Number(moveGameRow.current_round_number) || 0 : 0;
     }
+    // Lot J (audit du 03/12, choix du prof du 02/12) : en « Tenir », le prof qui pose une équipe
+    // sur le camp choisit de compter l'arrivée (`compterArrivee: true`) ; sinon, simple
+    // correction de position. Ignoré en jeu classique et pour tout autre évènement.
+    const compterArrivee =
+      eventType === 'move' && teamId != null && req.body?.compterArrivee === true;
     let createdEvent = null;
+    let arriveeCamp = null;
     await withTransaction(async (tx) => {
+      const avantCamp = compterArrivee
+        ? await preparerArriveeParLeProfTx(tx, {
+            gameId,
+            teamId,
+            game: moveGameRow,
+            settings,
+            compterArrivee,
+          })
+        : null;
       createdEvent = await insertGameEvent(tx, {
         gameId,
         teamId,
@@ -741,6 +759,11 @@ router.post(
           markerId: moveMarkerId,
           xp: moveXp,
           yp: moveYp,
+          roundNumber: moveRoundNumber,
+        });
+        arriveeCamp = await conclureArriveeParLeProfTx(tx, avantCamp, {
+          gameId,
+          teamId,
           roundNumber: moveRoundNumber,
         });
       }
@@ -768,6 +791,14 @@ router.post(
     });
     if (res.headersSent) return;
     emitGlGameEvent(gameId, createdEvent);
+    for (const evt of arriveeCamp?.events || []) emitGlGameEvent(gameId, evt);
+    // Lot J : `summary` (camp, premiereArrivee, dejaArrivee) et les évènements de l'arrivée,
+    // seulement quand le prof a demandé `compterArrivee` dans une partie « Tenir ».
+    if (arriveeCamp) {
+      return res
+        .status(201)
+        .json({ ...createdEvent, summary: arriveeCamp.summary, events: arriveeCamp.events });
+    }
     return res.status(201).json(createdEvent);
   }),
 );

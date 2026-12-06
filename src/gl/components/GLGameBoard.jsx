@@ -8,7 +8,12 @@ import { shouldPresentMarkerOnArrival } from '../utils/glMarkerEffects.js';
 import { GLBoardMarkers } from './GLBoardMarkers.jsx';
 import { GLBoardMascot } from './GLBoardMascot.jsx';
 import { GLQcmPopover } from './GLQcmPopover.jsx';
-import { GLMarkerEffectPopover } from './GLMarkerEffectPopover.jsx';
+import {
+  AIDE_ARRIVEE_CAMP,
+  GLMarkerEffectPopover,
+  QUESTION_ARRIVEE_CAMP,
+  texteArriveeCamp,
+} from './GLMarkerEffectPopover.jsx';
 import { GLPctMapCanvas } from './GLPctMapCanvas.jsx';
 import { MapFullscreenShell } from '../../shared/components/MapFullscreenShell.jsx';
 import { useMapFullscreen } from '../../shared/hooks/useMapFullscreen.js';
@@ -19,7 +24,7 @@ import { useGLBoardMascotMotion } from '../hooks/useGLBoardMascotMotion.js';
 import { useGLBoardAmbientBehavior } from '../hooks/useGLBoardAmbientBehavior.js';
 import { useGLMascotCatalog } from '../context/GLMascotCatalogContext.jsx';
 import { resolveVisitMascotEntry } from '../../utils/visitMascotCatalog.js';
-import { useGLMarkerArrival } from '../hooks/useGLMarkerArrival.js';
+import { peutMenerAuCamp, useGLMarkerArrival } from '../hooks/useGLMarkerArrival.js';
 import { useGLZoneContentArrival } from '../hooks/useGLZoneContentArrival.js';
 import { useGLLoreFeuilletArrival } from '../hooks/useGLLoreFeuilletArrival.js';
 import { useGLFeuilletZoneArrival } from '../hooks/useGLFeuilletZoneArrival.js';
@@ -175,6 +180,9 @@ export function GLGameBoard({
     [chapter?.map_image_url, conventionBoard, conventionChapter],
   );
   const [pendingMarker, setPendingMarker] = useState(null);
+  // Lot J (audit du 03/12) : le prof pose une équipe sur le camp d'une partie « Tenir » — il
+  // choisit si le geste compte comme arrivée. `{ marker, teamId, etape, resultat, erreur }`.
+  const [campGeste, setCampGeste] = useState(null);
   /** Table de jeu (lot ecrans-10) : le dernier toucher qui fouille, où la lanterne reste posée. */
   const [lanternePosee, setLanternePosee] = useState(null);
   const [actionType, setActionType] = useState('explore');
@@ -238,6 +246,7 @@ export function GLGameBoard({
     effectPopover,
     closePopover,
     closeEffectPopover,
+    repondreArriveeCamp,
     reshuffle,
     setResult,
     schedulePresentOnArrival,
@@ -251,6 +260,8 @@ export function GLGameBoard({
     onEffectAutoMove: handleEffectAutoMove,
     beforePresent: boardFocusBeforePresent,
     boardMovement,
+    // Lot J : en « Tenir », le prof dit si une case qui pose l'équipe au camp vaut arrivée.
+    demanderArriveeCamp: Boolean(tenirLayers) && Boolean(canMoveMascot),
   });
 
   const qcmOpen = Boolean(questionPopover);
@@ -439,10 +450,8 @@ export function GLGameBoard({
     [resolveActiveTeamId, moveTeamTo, onBoardClick],
   );
 
-  const handleMarkerMove = useCallback(
-    (marker) => {
-      const teamId = resolveActiveTeamId();
-      if (teamId == null) return;
+  const deplacerSurRepere = useCallback(
+    (marker, teamId) => {
       const xp = Number(marker.x_pct);
       const yp = Number(marker.y_pct);
       moveTeamTo(teamId, xp, yp, { triggerHappy: true, arrival: 'marker' });
@@ -451,8 +460,86 @@ export function GLGameBoard({
         schedulePresentOnArrival(marker, teamId, { force: true });
       }
     },
-    [resolveActiveTeamId, moveTeamTo, onMarkerClick, schedulePresentOnArrival],
+    [moveTeamTo, onMarkerClick, schedulePresentOnArrival],
   );
+
+  const handleMarkerMove = useCallback(
+    (marker) => {
+      const teamId = resolveActiveTeamId();
+      if (teamId == null) return;
+      // Lot J : en « Tenir » (`tenirLayers` non nul), poser une équipe sur le camp — la dernière
+      // case du chemin — pose d'abord la question au prof. Déjà au camp : rien à demander.
+      if (tenirLayers && gameId != null) {
+        const chemin = sortMarkersByPath(markers);
+        const campId = chemin.length ? Number(chemin[chemin.length - 1].id) : null;
+        const equipe = (Array.isArray(teams) ? teams : []).find(
+          (t) => Number(t.id) === Number(teamId),
+        );
+        const dejaAuCamp = equipe != null && teamPathIndex(equipe, chemin) === chemin.length - 1;
+        if (campId != null && Number(marker.id) === campId && !dejaAuCamp) {
+          setCampGeste({ marker, teamId, etape: 'question', resultat: null, erreur: '' });
+          return;
+        }
+      }
+      deplacerSurRepere(marker, teamId);
+    },
+    [resolveActiveTeamId, tenirLayers, gameId, markers, teams, deplacerSurRepere],
+  );
+
+  /** Lot J : « Non » — simple correction de position, le geste d'avant à l'identique. */
+  function campSimpleDeplacement() {
+    if (!campGeste) return;
+    const { marker, teamId } = campGeste;
+    setCampGeste(null);
+    deplacerSurRepere(marker, teamId);
+  }
+
+  /**
+   * Lot J : « Oui » — le déplacement part par le même chemin que tout déplacement du prof
+   * (`onMarkerClick`, c.-à-d. `moveMascotToMarker`), avec `compterArrivee: true` ; le serveur
+   * compte l'arrivée (Avant-garde, « un seul dé » effacé) sans jouer la case du camp, qui n'est
+   * donc pas présentée. Le résultat rendu (`summary`) s'affiche.
+   */
+  async function campCompterArrivee() {
+    if (!campGeste || campGeste.etape === 'envoi') return;
+    const { marker, teamId } = campGeste;
+    setCampGeste((prev) => (prev ? { ...prev, etape: 'envoi', erreur: '' } : prev));
+    moveTeamTo(teamId, Number(marker.x_pct), Number(marker.y_pct), {
+      triggerHappy: true,
+      arrival: 'marker',
+    });
+    const reponse = await onMarkerClick?.(marker, { teamId, compterArrivee: true });
+    if (reponse == null) {
+      setCampGeste((prev) =>
+        prev ? { ...prev, etape: 'question', erreur: 'Le déplacement n’a pas abouti.' } : prev,
+      );
+      return;
+    }
+    setCampGeste((prev) =>
+      prev ? { ...prev, etape: 'resultat', resultat: reponse?.summary || null } : prev,
+    );
+  }
+
+  const nomDEquipe = (teamId) =>
+    (Array.isArray(teams) ? teams : []).find((t) => Number(t.id) === Number(teamId))?.name ||
+    'L’équipe';
+  const campResultatTexte =
+    campGeste?.etape === 'resultat'
+      ? texteArriveeCamp(campGeste.resultat || {}, nomDEquipe(campGeste.teamId))
+      : '';
+
+  // Lot J : « Appliquer les effets (MJ) » d'une case qui peut poser l'équipe au camp, en
+  // « Tenir », demande aussi si l'arrivée compte.
+  const effetEquipeId = effectPopover?.teamId ?? watchTeamId;
+  const effetPeutMenerAuCamp =
+    Boolean(tenirLayers) &&
+    Boolean(canMoveMascot) &&
+    Boolean(boardMovement?.isNumberedPath) &&
+    peutMenerAuCamp({
+      marker: effectPopover?.marker,
+      team: (Array.isArray(teams) ? teams : []).find((t) => Number(t.id) === Number(effetEquipeId)),
+      sortedMarkers: sortMarkersByPath(markers),
+    });
 
   const handleDiceRollResult = useCallback(
     async (roll) => {
@@ -929,6 +1016,9 @@ export function GLGameBoard({
         onClose={closeEffectPopover}
         onApplied={onQcmAnswered}
         themeStyle={brandThemeStyle}
+        questionCamp={effectPopover?.questionCamp === true}
+        onRepondreCamp={repondreArriveeCamp}
+        campPossible={effetPeutMenerAuCamp}
       />
     </div>
   );
@@ -998,6 +1088,66 @@ export function GLGameBoard({
             Annuler
           </GLButton>
         </div>
+      </DialogShell>
+      <DialogShell
+        open={campGeste != null}
+        onClose={() => {
+          if (campGeste?.etape !== 'envoi') setCampGeste(null);
+        }}
+        overlayClassName="fm-modal-overlay"
+        dialogClassName="fm-modal-panel animate-pop gl-action-modal-body"
+        ariaLabel="Arrivée au camp"
+      >
+        {campGeste?.etape === 'resultat' ? (
+          <>
+            <h3>Arrivée au camp</h3>
+            <p role="status" data-testid="gl-camp-geste-resultat">
+              {campResultatTexte}
+            </p>
+            <div className="gl-inline-actions">
+              <GLButton type="button" onClick={() => setCampGeste(null)}>
+                Fermer
+              </GLButton>
+            </div>
+          </>
+        ) : (
+          <>
+            <h3>{QUESTION_ARRIVEE_CAMP}</h3>
+            <p className="gl-hint" data-testid="gl-camp-geste-aide">
+              {nomDEquipe(campGeste?.teamId)} — {AIDE_ARRIVEE_CAMP}
+            </p>
+            {campGeste?.erreur ? (
+              <p className="gl-error" role="alert">
+                {campGeste.erreur}
+              </p>
+            ) : null}
+            <div className="gl-inline-actions">
+              <GLButton
+                type="button"
+                onClick={campCompterArrivee}
+                disabled={campGeste?.etape === 'envoi'}
+              >
+                Oui, compter l’arrivée
+              </GLButton>
+              <GLButton
+                type="button"
+                variant="secondary"
+                onClick={campSimpleDeplacement}
+                disabled={campGeste?.etape === 'envoi'}
+              >
+                Non, seulement déplacer
+              </GLButton>
+              <GLButton
+                type="button"
+                variant="ghost"
+                onClick={() => setCampGeste(null)}
+                disabled={campGeste?.etape === 'envoi'}
+              >
+                Annuler
+              </GLButton>
+            </div>
+          </>
+        )}
       </DialogShell>
     </section>
   );

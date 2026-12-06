@@ -402,13 +402,16 @@ export function useGlGameRuntime({
   /**
    * MJ : déplace la mascotte vers le marker cliqué — de l'équipe sélectionnée, ou de
    * `options.teamId` quand il est fourni (J24 : l'équipe du jet de dés).
+   * Lot J (audit du 03/12) : `options.compterArrivee === true` — le prof a choisi de compter la
+   * pose sur le camp d'une partie « Tenir » comme une arrivée ; le serveur rend alors `summary`.
+   * @returns {Promise<object|null>} l'évènement rendu par le serveur, `null` en cas d'échec.
    */
   async function moveMascotToMarker(marker, options = {}) {
-    if (!isMjMapControls || !gameState?.game?.id || !marker?.id) return;
+    if (!isMjMapControls || !gameState?.game?.id || !marker?.id) return null;
     const teamId = options?.teamId != null ? Number(options.teamId) : resolveTargetTeamId();
-    if (teamId == null) return;
+    if (teamId == null) return null;
     try {
-      await apiGL(`/api/gl/games/${gameState.game.id}/events`, 'POST', {
+      const created = await apiGL(`/api/gl/games/${gameState.game.id}/events`, 'POST', {
         teamId,
         eventType: 'move',
         payload: {
@@ -417,10 +420,13 @@ export function useGlGameRuntime({
           xp: marker.x_pct,
           yp: marker.y_pct,
         },
+        ...(options?.compterArrivee === true ? { compterArrivee: true } : {}),
       });
       await reloadGame();
+      return created || {};
     } catch (err) {
       setError(err.message || 'Déplacement impossible');
+      return null;
     }
   }
 

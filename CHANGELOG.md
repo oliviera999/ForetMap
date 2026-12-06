@@ -153,6 +153,31 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - **E40, E40 bis** — Confirmations « danger » : le bouton rouge dit « Revenir au fichier » (zones de
   chasse), « Abandonner les réglages » (grimoire), « Remettre la version du fichier » (sort du
   grimoire) et « Détacher » (comptes maître du jeu), au lieu de « Supprimer ».
+### Corrigé — G&L : camp atteint par un geste du prof (lot J, audit du 3 décembre 2026)
+
+- En « Tenir à deux », le prof qui pose lui-même une équipe sur le camp choisit désormais si le
+  geste compte comme arrivée (choix du prof du 2 décembre, § 13.4 point 1). Paramètre optionnel
+  `compterArrivee: true` sur `POST /api/gl/games/:id/events` (`move`), `…/markers/:markerId/
+  present-arrival` (prof seulement) et `…/apply-effects` : si l'équipe se retrouve sur la dernière
+  case, `arriveeAuCampTx` s'applique dans la même transaction (`arrivee_camp`, « un seul dé »
+  effacé, Avant-garde ; la case du camp ne se joue pas) et la réponse porte `summary` et `events`.
+  Jamais deux fois : équipe déjà au camp, ou déjà arrivée dans la partie, ou deux envois
+  simultanés. Absent ou faux : simple correction de position, comme avant ; ignoré en jeu
+  classique. `present-arrival` et `apply-effects` ne passent pas par `applyArrivalTx` : M25 (lot A)
+  ne les couvre pas, d'où le même paramètre.
+- Écrans du prof, en « Tenir » : « Compter comme arrivée au camp ? » (aide : Avant-garde possible,
+  « un seul dé » effacé) quand le geste pose une équipe sur le camp — déplacement à la main
+  (`GLGameBoard`, envoi par `moveMascotToMarker` de `useGlGameRuntime`, qui transmet l'option et
+  rend la réponse), fenêtre d'une case « avance de N » (`useGLMarkerArrival` : la question vient
+  avant `present-arrival` ; fermer vaut « non ») et « Appliquer les effets (MJ) »
+  (`GLMarkerEffectPopover`). L'écran ne connaît ni le Sentier ni les réglages du serveur : il
+  demande dès que l'avance de la case atteint le camp (`peutMenerAuCamp`, noyau partagé des cases
+  « Tenir ») ; le serveur ne compte que si l'équipe y arrive vraiment. « Oui » affiche ce qui a été
+  compté ; « Non » refait le geste d'avant.
+- Tests : `tests/gl-tenir-camp-geste-prof.test.js`, `tests-ui/gl/GLGameBoardCampGeste.test.jsx`,
+  `tests-ui/gl/GLCampGesteCase.test.jsx`, `tests-ui/gl/useGlGameRuntimeCamp.test.jsx`.
+  Docs : `docs/API.md`, `docs/reference/gl/guide-du-mj.md` (« Le camp »),
+  `docs/GL_TENIR_A_DEUX_REGLES.md` (§ 4).
 
 ### Documentation — G&L : revue avant correction de l'audit du 3 décembre 2026
 
