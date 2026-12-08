@@ -92,8 +92,9 @@ C'est votre poste pendant le tour, en **mode séance** : la barre du haut se ré
   souffle » vous est proposé).
 - **Le voile** : à la fin du tour, « Le voile avance » tire le dé gris (plus le bonus du plateau : 3, 4, 5 puis 6) ;
   « Le voile dort » le laisse en place une semaine ; « Passer à la suite » tant que l'escalier tient le voile fermé.
-- **L'erreur du jour d'Olu** : Olu glisse une erreur exprès à l'ouverture du tour ; elle s'affiche en projection et
-  sur chaque écran d'équipe (« Une bêtise s'est glissée. Qui la trouve ? »). Sous « Qui a trouvé l'erreur d'Olu ? »,
+- **L'erreur du jour d'Olu** : Olu glisse une erreur exprès à l'ouverture du tour ; elle s'affiche en projection
+  (« Une bêtise s'est glissée. Qui la trouve ? ») et sur chaque écran d'équipe, sous « La bêtise du jour » — mais
+  jamais pendant qu'une question, une fouille, une sonde ou une lecture est ouverte pour l'équipe : Olu se tait alors. Sous « Qui a trouvé l'erreur d'Olu ? »,
   un bouton par équipe : la première qui la corrige gagne un point de Lumière pour la classe, et la correction
   s'affiche partout.
 - **Absences, retrait, mot de passe** : tout le monde est présent d'office ; un élève qui perturbe passe en
@@ -113,10 +114,14 @@ bloc « Équipe active » :
 2. **La carte du moment** : une seule chose à la fois — le geste à faire, en gros bouton, le rôle écrit au-dessus
    (« Gestionnaire », puis « Lancer les dés ») ; les autres gestes ouverts en petites puces. Un geste fermé n'est pas
    affiché, jamais grisé. Après un « pas encore », la piste s'ouvre par-dessus la carte (la fiche ou le mot du
-   glossaire où lire), puis « Revenir au jeu ». Sous la carte, la bulle d'Olu.
+   glossaire où lire), puis « Revenir au jeu ». Pendant une fouille ou une sonde, la carte montre les indices des
+   pages qui dorment encore, numérotés. Quand l'équipe attend (avant que vous n'ouvriez le tour, ou quand le tour se
+   joue au tableau), une seconde carte les lui donne à relire : « En attendant, relisez vos indices. ». Sous la
+   carte, la bulle d'Olu.
 3. **Le bandeau** : la mascotte et le nom de l'équipe, la phase en mots d'élève, le sablier, la bourse de chaque
-   membre, et le bouton « L'équipe », qui ouvre le **tiroir** : les cases à venir, la réserve de la caravane, le défi à
-   préparer, le carnet de la classe, la légende des plumes, les présences, « Changer d'équipe ».
+   membre, et le bouton « L'équipe », qui ouvre le **tiroir** : les cases à venir, la légende des plumes, la réserve
+   de la caravane, le défi à préparer, les présences, « Changer d'équipe ». Le carnet n'y est plus : les indices sont
+   sur la carte du moment, et « Lire » ouvre les pages de la caravane.
 
 L'écran suit le tour tout seul. Si la connexion tombe, l'icône « Relire l'écran » apparaît. Si deux écrans de la même
 équipe touchent en même temps, un seul geste compte, et l'autre lit « L'équipe vient de jouer. Voici où vous en
@@ -291,7 +296,7 @@ l'erreur du jour. Il ne nomme jamais l'oiseau et ne prend jamais parti entre Gno
 et son interrupteur se règlent une seule fois, côté ForetMap (Paramètres, Narrateur OLU) ; un MJ qui n'est pas
 administrateur ForetMap passe par un administrateur.
 
-**« Comprendre le jeu »**, en bas de l'écran, ouvre l'aide de l'écran affiché, puis « Le monde », « Les règles »,
+**« Comprendre le jeu »** (en haut à droite sur l'écran d'un élève, à côté de la cloche ; en bas sur le vôtre) ouvre l'aide de l'écran affiché, puis « Le monde », « Les règles »,
 « Le lexique du voyage », « Revoir l'intro » et « Refaire la visite d'Olu ». Il pulse tant que l'aide de l'écran n'a
 jamais été ouverte. Sur les écrans que vous partagez avec les élèves, l'aide vous montre une version de prof. Les
 visites guidées présentent un écran, bulle après bulle, la première fois qu'on l'ouvre ; les écrans

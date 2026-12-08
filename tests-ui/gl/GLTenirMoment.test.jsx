@@ -129,10 +129,140 @@ describe('GLTenirMoment', () => {
       'Éclaireuse ou Éclaireur, à toi',
     );
     const phrase = screen.getByTestId('gl-tenir-fouilles');
-    expect(phrase).toHaveTextContent('Touchez le paysage là où l’indice vous mène. · 2 fouilles');
+    expect(phrase).toHaveTextContent(/^Touchez le paysage\. · 2 fouilles$/);
     // Le compte reste à l'écran, à côté de la phrase : aucune information n'est retirée.
     expect(phrase.querySelector('.gl-tenir-moment__compte')).toHaveTextContent('2 fouilles');
     expect(phrase).not.toHaveTextContent('Touchez la carte');
+    // DEC-106 : la phrase ne renvoie plus à un indice que la carte ne montrait pas.
+    expect(screen.getByTestId('gl-tenir-moment')).not.toHaveTextContent('là où l’indice vous mène');
+  });
+
+  describe('R1 — la carte de fouille montre les indices (DEC-106)', () => {
+    const carnet = {
+      total: 4,
+      pages: [
+        { zoneKey: 'z1', etat: 'endormie', indice: 'Là où un bec coiffé d’un casque amplifie.' },
+        { zoneKey: 'z2', etat: 'trouvee', titre: 'Le fennec', indice: 'Près des dunes.' },
+        { zoneKey: 'z3', etat: 'revelee', indice: 'Là où se cache le cousin de la girafe.' },
+        { zoneKey: 'z4', etat: 'tenue', titre: 'La loutre', indice: 'Au bord de l’eau.' },
+      ],
+    };
+    const enFouille = () =>
+      momentDeLEquipe({
+        maintenant: gestes(),
+        fouilleMode: true,
+        fouillesRestantes: 2,
+        phase: 'jeu',
+      });
+    /** Les blocs de la carte, dans l'ordre du document. */
+    const ordre = () =>
+      [...screen.getByTestId('gl-tenir-maintenant').children].map(
+        (el) => el.getAttribute('data-testid') || el.getAttribute('data-geste') || el.tagName,
+      );
+
+    test('dans l’ordre : la plaque, « Touchez le paysage. » et le compte, les indices, « Arrêter de fouiller »', () => {
+      render(<GLTenirMoment moment={enFouille()} gameId={7} chasse={{ carnet }} table />);
+      expect(ordre()).toEqual([
+        'gl-tenir-plaque-role',
+        'gl-tenir-fouilles',
+        'gl-indices-caravane',
+        'fouiller',
+      ]);
+      const liste = screen.getByTestId('gl-indices-caravane');
+      expect(liste).toHaveAttribute('data-taille', 'carte');
+      // Seulement les pages qui dorment encore, numérotées, texte entier.
+      expect(
+        within(liste)
+          .getAllByRole('listitem')
+          .map((l) => l.textContent),
+      ).toEqual([
+        '1Là où un bec coiffé d’un casque amplifie.',
+        '2Là où se cache le cousin de la girafe.',
+      ]);
+      expect(liste).not.toHaveTextContent('Près des dunes.');
+      expect(liste).not.toHaveTextContent('Le fennec');
+      expect(screen.getByRole('button', { name: 'Arrêter de fouiller' })).toBeInTheDocument();
+    });
+
+    test('le retour du jet reste en tête, au-dessus de la plaque', () => {
+      render(
+        <GLTenirMoment
+          moment={enFouille()}
+          gameId={7}
+          chasse={{ carnet }}
+          apresJet={{ cle: 'jet:1', texte: 'Vous avancez de 7 cases : Mare.' }}
+          table
+        />,
+      );
+      expect(ordre()).toEqual([
+        'gl-tenir-apres-jet',
+        'gl-tenir-plaque-role',
+        'gl-tenir-fouilles',
+        'gl-indices-caravane',
+        'fouiller',
+      ]);
+    });
+
+    test('interrupteur coupé (ou poste du prof) : « Touchez la carte », et la même liste', () => {
+      render(<GLTenirMoment moment={enFouille()} gameId={7} chasse={{ carnet }} />);
+      expect(ordre()).toEqual([
+        'gl-tenir-plaque-role',
+        'gl-tenir-fouilles',
+        'gl-indices-caravane',
+        'fouiller',
+      ]);
+      expect(screen.getByTestId('gl-tenir-fouilles')).toHaveTextContent(
+        'Touchez la carte · 2 fouilles',
+      );
+    });
+
+    test('aucune page ne dort (ou carnet pas encore lu) : pas de liste, la carte reste entière', () => {
+      const tenues = {
+        pages: [
+          { zoneKey: 'z2', etat: 'trouvee', indice: 'Près des dunes.' },
+          { zoneKey: 'z4', etat: 'tenue', indice: 'Au bord de l’eau.' },
+        ],
+      };
+      const { unmount } = render(
+        <GLTenirMoment moment={enFouille()} gameId={7} chasse={{ carnet: tenues }} table />,
+      );
+      expect(screen.queryByTestId('gl-indices-caravane')).toBeNull();
+      expect(ordre()).toEqual(['gl-tenir-plaque-role', 'gl-tenir-fouilles', 'fouiller']);
+      unmount();
+      render(<GLTenirMoment moment={enFouille()} gameId={7} chasse={{ carnet: null }} table />);
+      expect(screen.queryByTestId('gl-indices-caravane')).toBeNull();
+      expect(screen.getByTestId('gl-tenir-fouilles')).toHaveTextContent('Touchez le paysage.');
+    });
+
+    test('la sonde garde son texte et montre la même liste, avant les puces', () => {
+      const moment = momentDeLEquipe({
+        maintenant: gestes({ aLance: true, sondesRestantes: 1 }),
+        phase: 'jeu',
+      });
+      render(<GLTenirMoment moment={moment} gameId={7} chasse={{ carnet }} table />);
+      expect(screen.getByTestId('gl-tenir-moment')).toHaveAttribute('data-etat', 'sonde');
+      expect(screen.getByTestId('gl-tenir-moment-sonde')).toHaveTextContent(
+        'Sondez le paysage : touchez un dessin.',
+      );
+      const carte = screen.getByTestId('gl-tenir-moment-carte');
+      const blocs = [...carte.children].map((el) => el.getAttribute('data-testid') || el.className);
+      expect(blocs.slice(0, 4)).toEqual([
+        'gl-tenir-plaque-role',
+        'gl-tenir-moment-sonde',
+        'gl-indices-caravane',
+        'gl-tenir-puces',
+      ]);
+      expect(
+        within(screen.getByTestId('gl-indices-caravane')).getAllByRole('listitem'),
+      ).toHaveLength(2);
+    });
+
+    test('hors de la fouille et de la sonde : la carte ne montre pas la liste', () => {
+      const moment = momentDeLEquipe({ maintenant: gestes(), phase: 'jeu' });
+      render(<GLTenirMoment moment={moment} gameId={7} chasse={{ carnet }} table />);
+      expect(screen.getByTestId('gl-tenir-moment')).toHaveAttribute('data-etat', 'geste');
+      expect(screen.queryByTestId('gl-indices-caravane')).toBeNull();
+    });
   });
 
   test('table de jeu, sonde armée : la plaque de l’Opératrice ou l’Opérateur, la phrase de la sonde', () => {
@@ -314,11 +444,83 @@ describe('GLTenirMoment', () => {
       />,
     );
     expect(blocsVisibles()).toEqual(['gl-tour-des']);
-    expect(screen.getByText('C’est le moment de la ou du Gestionnaire.')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Lancer 2 dés' }));
+    // DEC-110 : une seule mention du rôle — la plaque, sans la phrase « C'est le moment de… ».
+    expect(screen.getByTestId('gl-tenir-plaque-role')).toHaveTextContent('Gestionnaire');
+    expect(screen.queryByText(/C’est le moment de/)).toBeNull();
+    // DEC-110 : « Lancer 2 dés » est le gros bouton de la carte ; « Pas maintenant », un lien.
+    const lancer = screen.getByRole('button', { name: 'Lancer 2 dés' });
+    expect(lancer).toHaveClass('gl-tenir-moment__gros');
+    const sortie = screen.getByTestId('gl-tenir-quitter-saisie');
+    expect(sortie).toHaveTextContent('Pas maintenant');
+    expect(sortie).toHaveClass('gl-tenir-moment__lien');
+    expect(sortie).not.toHaveClass('gl-tenir-moment__gros');
+    // Le lien vient sous le geste.
+    expect(lancer.compareDocumentPosition(sortie) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(lancer);
     expect(onLancer).toHaveBeenCalledWith({ mode: 'serveur' });
-    fireEvent.click(screen.getByTestId('gl-tenir-quitter-saisie'));
+    fireEvent.click(sortie);
     expect(onQuitterSaisie).toHaveBeenCalledTimes(1);
+  });
+
+  test('saisie des dés physiques : la validation des faces est le gros bouton', () => {
+    const onLancer = vi.fn();
+    const moment = momentDeLEquipe({ saisieDes: true, maintenant: gestes(), phase: 'jeu' });
+    render(
+      <GLTenirMoment
+        moment={moment}
+        gameId={7}
+        settings={{ des_mode_effectif: 'physique' }}
+        des={2}
+        onLancer={onLancer}
+        onQuitterSaisie={vi.fn()}
+      />,
+    );
+    fireEvent.change(screen.getByLabelText('Dé 1'), { target: { value: '4' } });
+    fireEvent.change(screen.getByLabelText('Dé 2'), { target: { value: '3' } });
+    const valider = screen.getByRole('button', { name: 'Saisir le jet (7)' });
+    expect(valider).toHaveClass('gl-tenir-moment__gros');
+    expect(screen.getByTestId('gl-tenir-quitter-saisie')).toHaveClass('gl-tenir-moment__lien');
+    fireEvent.click(valider);
+    expect(onLancer).toHaveBeenCalledWith({ mode: 'physique', faces: [4, 3] });
+  });
+
+  test('retour du jet (DEC-110) : la ligne d’état au-dessus du geste suivant, cachée par une question', () => {
+    const apresJet = {
+      cle: 'jet:10',
+      cases: 7,
+      libelle: 'Carte question faune',
+      texte: 'Vous avancez de 7 cases : Carte question faune.',
+    };
+    const maintenant = maintenantVousPouvez({
+      perms: TOUT_OUVERT,
+      phase: 'jeu',
+      aLance: true,
+      questionDue: true,
+      fouillesRestantes: 2,
+    });
+    const moment = momentDeLEquipe({ maintenant, phase: 'jeu' });
+    const { rerender } = render(
+      <GLTenirMoment moment={moment} gameId={7} apresJet={apresJet} onGeste={vi.fn()} />,
+    );
+    const ligne = screen.getByTestId('gl-tenir-apres-jet');
+    expect(ligne).toHaveTextContent('Vous avancez de 7 cases : Carte question faune.');
+    expect(ligne).toHaveAttribute('role', 'status');
+    const gros = screen.getByRole('button', { name: 'Répondre à la question' });
+    expect(ligne.compareDocumentPosition(gros) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // La question ouverte prend la carte : la ligne n'y est plus.
+    const question = momentDeLEquipe({ maintenant, questionCase: true, phase: 'jeu' });
+    rerender(
+      <GLTenirMoment
+        moment={question}
+        gameId={7}
+        apresJet={apresJet}
+        caseQuestion={{ question: { questionCode: 'Q1', question: 'Qui ?', choices: [] } }}
+      />,
+    );
+    expect(screen.queryByTestId('gl-tenir-apres-jet')).toBeNull();
+    // Sans retour du jet : rien.
+    rerender(<GLTenirMoment moment={moment} gameId={7} apresJet={null} onGeste={vi.fn()} />);
+    expect(screen.queryByTestId('gl-tenir-apres-jet')).toBeNull();
   });
 
   test('jet saisi : « Jet saisi : le prof valide. »', () => {
@@ -430,6 +632,93 @@ describe('GLTenirMoment', () => {
     );
     expect(screen.getByTestId('gl-tenir-moment')).toHaveAttribute('data-etat', 'attente');
     expect(document.querySelectorAll('button')).toHaveLength(0);
+  });
+
+  describe('hors du tour : « En attendant, relisez vos indices. » (DEC-106)', () => {
+    const carnet = {
+      pages: [
+        { zoneKey: 'z1', etat: 'endormie', indice: 'Là où la rivière fait un coude.' },
+        { zoneKey: 'z2', etat: 'tenue', titre: 'La loutre', indice: 'Au bord de l’eau.' },
+        { zoneKey: 'z3', etat: 'endormie', indice: 'Sous les grands arbres.' },
+      ],
+    };
+
+    test('sous la carte d’attente : la phrase, puis les indices des pages qui dorment (lecture seule)', () => {
+      render(<GLTenirMoment moment={momentDeLEquipe({})} gameId={7} chasse={{ carnet }} table />);
+      const relire = screen.getByTestId('gl-tenir-relire');
+      expect(relire).toHaveTextContent('En attendant, relisez vos indices.');
+      const liste = within(relire).getByTestId('gl-indices-caravane');
+      expect(liste).toHaveAttribute('data-taille', 'liste');
+      expect(
+        within(liste)
+          .getAllByRole('listitem')
+          .map((l) => l.textContent),
+      ).toEqual(['1Là où la rivière fait un coude.', '2Sous les grands arbres.']);
+      expect(within(relire).queryByRole('button')).toBeNull();
+      // Sous la carte, pas dedans : la carte d'attente ne dit toujours qu'une chose.
+      const carte = screen.getByTestId('gl-tenir-moment-carte');
+      expect(carte).toHaveTextContent('Le prof ouvre bientôt le tour.');
+      expect(carte).not.toContainElement(relire);
+      expect(carte.compareDocumentPosition(relire) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(findForbiddenString(relire.textContent)).toBeNull();
+    });
+
+    test('au tableau (« Le tour se joue au tableau. ») et à l’ouverture du tour : même chose', () => {
+      const { rerender } = render(
+        <GLTenirMoment
+          moment={momentDeLEquipe({ phase: 'jeu', surface: 'tableau' })}
+          gameId={7}
+          chasse={{ carnet }}
+        />,
+      );
+      expect(screen.getByTestId('gl-tenir-moment-joue')).toHaveTextContent(
+        'Le tour se joue au tableau.',
+      );
+      expect(screen.getByTestId('gl-tenir-relire')).toHaveTextContent(
+        'En attendant, relisez vos indices.',
+      );
+      rerender(
+        <GLTenirMoment
+          moment={momentDeLEquipe({ phase: 'ouverture' })}
+          gameId={7}
+          chasse={{ carnet }}
+        />,
+      );
+      expect(within(screen.getByTestId('gl-tenir-relire')).getAllByRole('listitem')).toHaveLength(
+        2,
+      );
+    });
+
+    test('aucune page ne dort, ou pas de carnet : ni phrase, ni liste', () => {
+      const tenues = { pages: [{ zoneKey: 'z2', etat: 'tenue', indice: 'Au bord de l’eau.' }] };
+      const { rerender } = render(
+        <GLTenirMoment moment={momentDeLEquipe({})} gameId={7} chasse={{ carnet: tenues }} />,
+      );
+      expect(screen.queryByTestId('gl-tenir-relire')).toBeNull();
+      expect(screen.getByTestId('gl-tenir-moment')).not.toHaveTextContent('En attendant');
+      rerender(<GLTenirMoment moment={momentDeLEquipe({})} gameId={7} chasse={null} />);
+      expect(screen.queryByTestId('gl-tenir-relire')).toBeNull();
+    });
+
+    test('pendant le tour, au voile, tour terminé, ou au poste du prof : rien à relire', () => {
+      const { rerender } = render(
+        <GLTenirMoment
+          moment={momentDeLEquipe({ maintenant: gestes(), phase: 'jeu' })}
+          gameId={7}
+          chasse={{ carnet }}
+        />,
+      );
+      for (const entree of [
+        { phase: 'jeu', tourJoue: true },
+        { phase: 'souffle' },
+        { phase: 'clos' },
+        { poste: true },
+        { phase: 'jeu', surface: 'tableau', poste: true },
+      ]) {
+        rerender(<GLTenirMoment moment={momentDeLEquipe(entree)} gameId={7} chasse={{ carnet }} />);
+        expect(screen.queryByTestId('gl-tenir-relire'), JSON.stringify(entree)).toBeNull();
+      }
+    });
   });
 
   test('l’élève qui regarde ce tour lit son message', () => {
@@ -552,6 +841,35 @@ describe('GLTenirMoment', () => {
     await waitFor(() => expect(screen.getByText('Pendant le tour')).toBeInTheDocument());
     fireEvent.click(fermer);
     expect(onGeste).toHaveBeenCalledWith('jeter');
+  });
+
+  test('sorts dépliés sous le gros geste d’un autre rôle : la plaque appelle l’Assistante ou l’Assistant, sans phrase', async () => {
+    apiGlMock.mockImplementation(async (url) =>
+      String(url).includes('/tenir/sorts')
+        ? {
+            moments: [
+              {
+                key: 'avant',
+                label: 'Avant de lancer',
+                sorts: [{ code: 'SL042', nom: 'Sentier', cout: 2, ouvert: true }],
+              },
+            ],
+          }
+        : {},
+    );
+    const moment = momentDeLEquipe({ maintenant: gestes(), sortsOuverts: true, phase: 'jeu' });
+    // Le gros geste reste « Lancer les dés » (Gestionnaire) ; les sorts sont ouverts dessous.
+    expect(moment.geste).toBe('lancer');
+    expect(moment.sorts).toBe(true);
+    render(
+      <GLTenirMoment moment={moment} gameId={7} table onGeste={vi.fn()} onJeterSort={vi.fn()} />,
+    );
+    await waitFor(() => expect(screen.getByText('Avant de lancer')).toBeInTheDocument());
+    expect(screen.getByTestId('gl-tenir-plaque-role')).toHaveTextContent(
+      'Assistante ou Assistant, à toi',
+    );
+    expect(screen.queryByText(/C’est le moment de/)).toBeNull();
+    expect(screen.queryByText(/Gestionnaire/)).toBeNull();
   });
 
   test('« Il manque quelqu’un ? » tant que l’équipe n’a rien joué', () => {

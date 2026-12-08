@@ -413,8 +413,11 @@ Une équipe joue sa séance sur une tablette de la classe, **sans qu'aucun élè
   dans une équipe avant la vraie tablette de cette équipe, c'est lui qui entre. En cas de doute,
   « Déconnecter » sa tablette, puis acceptez la bonne une par une. Une tablette de plus pour la
   même équipe peut aussi être acceptée par un appareil déjà dans l'équipe, qui voit « Une
-  tablette demande à rejoindre l'équipe. ». Sans réponse, la demande s'éteint seule au bout de
-  deux minutes : l'équipe touche de nouveau sa mascotte. Le code de la classe ne suffit donc
+  tablette demande à rejoindre l'équipe. ». Pendant l'attente, la tablette montre le temps qui
+  reste (« Elle s'éteint dans 01:42… »). Sans réponse, la demande s'éteint seule au bout de
+  deux minutes ; la tablette le dit (« Votre demande s'est éteinte. Touchez votre équipe pour la
+  renvoyer. ») et l'équipe touche de nouveau sa mascotte. Les équipes se présentent en grille
+  (deux par deux) et la liste se met à jour seule, sans bouton. Le code de la classe ne suffit donc
   plus à jouer pour une équipe qui n'est pas la sienne.
 - **Une tablette déconnectée ne suit plus la partie.** « Déconnecter » une tablette, refuser
   une demande ou régénérer le QR de la classe la coupe aussi du direct : elle ne reçoit plus ce
@@ -428,8 +431,9 @@ Une équipe joue sa séance sur une tablette de la classe, **sans qu'aucun élè
   temps elle montre le plateau et le carnet, en lecture seule.
 - **Son écran montre trois choses** : le plateau, une seule carte — ce que l'équipe a à faire
   maintenant, le rôle écrit au-dessus — et Olu, sous un bandeau fin (équipe, phase, bourses de
-  l'équipe). Le reste (cases à venir, réserve de la caravane, carnet, présences, « Changer
-  d'équipe ») est dans le tiroir « L'équipe ». L'écran suit le tour tout seul ; une icône
+  l'équipe). Le reste (cases à venir, légende des plumes, réserve de la caravane, présences,
+  « Changer d'équipe ») est dans le tiroir « L'équipe » ; les indices des pages sont sur la carte
+  pendant la fouille, et à relire quand l'équipe attend. L'écran suit le tour tout seul ; une icône
   « Relire l'écran » n'apparaît que si la connexion tombe. C'est le même écran que celui d'un
   élève connecté et que le bloc « Équipe active » de votre console. Le détail est dans le
   [guide du MJ](guide-du-mj.md).

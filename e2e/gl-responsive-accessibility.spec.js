@@ -48,38 +48,30 @@ test.describe('GL responsive & accessibilité', () => {
     await expect(password).toHaveValue('1234');
   });
 
-  test('navigation mobile : bottom bar et drawer Plus', async ({ page }) => {
+  test('navigation mobile : les cinq onglets en bas, sans « Plus » (DEC-111)', async ({ page }) => {
     const seeded = await seedGlScenario('responsive-nav-mobile');
     await page.setViewportSize({ width: 390, height: 844 });
     await seedGlPlayerSession(page, seeded);
 
-    // Barre épinglée (lot ecrans-8) : Mon sac, Le chemin, Le carnet (GL_MOBILE_PRIMARY_TAB_IDS) ;
-    // La nature et La caravane passent dans « Plus ».
+    // Barre du bas d'un élève (lot compte-1) : ses onglets, tous ; plus de « Plus » ni de feuille.
     const barreDuBas = page.locator('.gl-bottom-nav');
     await expect(barreDuBas).toBeVisible();
-    await expect(barreDuBas.getByRole('tab', { name: 'Mon sac' })).toBeVisible();
-    await expect(barreDuBas.getByRole('tab', { name: 'Le chemin' })).toBeVisible();
-    await expect(barreDuBas.getByRole('tab', { name: 'Le carnet' })).toBeVisible();
-    await expect(barreDuBas.getByRole('tab', { name: 'La nature' })).toHaveCount(0);
-    await expect(page.getByRole('button', { name: /Plus d'onglets/ })).toBeVisible();
+    for (const nom of ['Le chemin', 'Le carnet', 'La nature', 'La caravane']) {
+      await expect(barreDuBas.getByRole('tab', { name: nom })).toBeVisible();
+    }
+    await expect(page.getByRole('button', { name: /Plus d'onglets/ })).toHaveCount(0);
 
-    await barreDuBas.getByRole('tab', { name: 'Le chemin' }).click();
-    await expect(barreDuBas.getByRole('tab', { name: 'Le chemin' })).toHaveAttribute(
+    await barreDuBas.getByRole('tab', { name: 'La nature' }).click();
+    await expect(barreDuBas.getByRole('tab', { name: 'La nature' })).toHaveAttribute(
       'aria-selected',
       'true',
     );
+    await expect(page.getByRole('dialog', { name: 'Navigation' })).toHaveCount(0);
 
-    await page.getByRole('button', { name: /Plus d'onglets/ }).click();
-    const tiroir = page.getByRole('dialog', { name: 'Navigation' });
-    await expect(tiroir).toBeVisible();
-    await expect(tiroir.getByRole('tab', { name: 'La nature' })).toBeVisible();
-    await expect(tiroir.getByRole('tab', { name: 'La caravane' })).toBeVisible();
-    await expect(tiroir.getByRole('tab', { name: 'Le monde G&L' })).toHaveCount(0);
-    await expect(tiroir.getByRole('tab', { name: /aventure/i })).toHaveCount(0);
-
-    await tiroir.getByRole('tab', { name: 'La nature' }).click();
-    await expect(tiroir).toBeHidden();
-    await expect(page.getByRole('button', { name: /Plus d'onglets/ })).toHaveClass(/is-active/);
+    // « Comprendre le jeu » et la cloche sont dans la barre du haut : aucun bouton flottant.
+    const barreDuHaut = page.getByRole('banner');
+    await expect(barreDuHaut.getByRole('button', { name: 'Comprendre le jeu' })).toBeVisible();
+    await expect(page.locator('.fm-floating-dock')).toHaveCount(0);
   });
 
   test('onglets desktop exposent aria-selected', async ({ page }) => {

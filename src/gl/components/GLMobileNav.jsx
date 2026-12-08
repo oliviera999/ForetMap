@@ -93,12 +93,17 @@ export function GLNavTabButton(props) {
   return <GlNavTabButton {...props} />;
 }
 
+/**
+ * Barre du bas d'un téléphone. Compte d'un élève (`DEC-111`, lot compte-1) : ses cinq onglets,
+ * sans « Plus » ni feuille « Navigation » — `onOpenDrawer` absent. Le staff, qui en a davantage,
+ * garde trois onglets épinglés et « Plus ».
+ */
 export function GLBottomNav({
   primaryTabs,
-  overflowCount,
+  overflowCount = 0,
   activeTab,
   onTabChange,
-  onOpenDrawer,
+  onOpenDrawer = null,
   tabIdPrefix,
   panelIdPrefix,
   peint = false,
@@ -108,10 +113,16 @@ export function GLBottomNav({
    */
   moreActive = null,
 }) {
+  const avecPlus = typeof onOpenDrawer === 'function';
   const showMoreActive =
     moreActive == null ? primaryTabs.every((tab) => tab.id !== activeTab) : !!moreActive;
   return (
-    <nav className="gl-bottom-nav" role="tablist" aria-label="Navigation principale">
+    <nav
+      className={`gl-bottom-nav${avecPlus ? '' : ' gl-bottom-nav--tous'}`}
+      role="tablist"
+      aria-label="Navigation principale"
+      data-onglets={primaryTabs.length}
+    >
       {primaryTabs.map((tab) => (
         <GlNavTabButton
           key={tab.id}
@@ -125,18 +136,20 @@ export function GLBottomNav({
           peint={peint}
         />
       ))}
-      <button
-        type="button"
-        className={`gl-bottom-nav-item gl-bottom-nav-more${showMoreActive ? ' is-active' : ''}`}
-        aria-label={`Plus d'onglets${overflowCount > 0 ? ` (${overflowCount} disponibles)` : ''}`}
-        aria-haspopup="dialog"
-        onClick={onOpenDrawer}
-      >
-        <span className="gl-tab-icon foretmap-emoji-text-mixed" aria-hidden>
-          ⋯
-        </span>
-        <span className="gl-tab-label">Plus</span>
-      </button>
+      {avecPlus ? (
+        <button
+          type="button"
+          className={`gl-bottom-nav-item gl-bottom-nav-more${showMoreActive ? ' is-active' : ''}`}
+          aria-label={`Plus d'onglets${overflowCount > 0 ? ` (${overflowCount} disponibles)` : ''}`}
+          aria-haspopup="dialog"
+          onClick={onOpenDrawer}
+        >
+          <span className="gl-tab-icon foretmap-emoji-text-mixed" aria-hidden>
+            ⋯
+          </span>
+          <span className="gl-tab-label">Plus</span>
+        </button>
+      ) : null}
     </nav>
   );
 }

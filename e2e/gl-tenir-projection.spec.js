@@ -201,6 +201,26 @@ test.describe('GL — projection, mode tableau', () => {
     expect(fin.carte.bas).toBeGreaterThan(fin.vue.h - 40);
     await page.screenshot({ path: `${CAPTURES}/projection-accroche-1920x1080.png` });
 
+    // DEC-117 : le bandeau dit le monde et le chapitre, jamais le nom de la partie.
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Premier monde · /);
+    await expect(page.getByRole('heading', { level: 1 })).not.toContainText(ctx.game.name);
+    // DEC-116 : une page à astérisques se lit en Markdown (lot textes-1). La page du tour est
+    // réécrite en base, puis la projection rechargée.
+    await db.execute(
+      `UPDATE gl_game_rounds SET passeur_json = JSON_SET(COALESCE(passeur_json, '{}'), '$.texte', ?)
+        WHERE game_id = ?`,
+      ['Sous le sable, le fennec *écoute*. Ses grandes oreilles le gardent **au frais**.', gameId],
+    );
+    await page.reload();
+    await expect(accroche).toBeVisible({ timeout: 15_000 });
+    const passeur = accroche.locator('.gl-tour-passeur');
+    await expect(passeur.locator('em')).toHaveText('écoute');
+    await expect(passeur.locator('p strong')).toHaveText('au frais');
+    await expect(passeur).not.toContainText('*');
+    await page.screenshot({
+      path: 'docs/captures/gl-interface/textes-1/projection-cloture-1920x1080.png',
+    });
+
     // « Voir le plateau » ramène au plateau ; le bandeau rouvre la carte.
     await page.getByRole('button', { name: 'Voir le plateau' }).click();
     await expect(plateau).toBeVisible();

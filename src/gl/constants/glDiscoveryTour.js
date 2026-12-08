@@ -117,7 +117,7 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
       {
         key: 'where',
         title: 'Où me retrouver',
-        body: '« Comprendre le jeu », en bas à droite de chaque écran. Un clic et je réexplique, autant de fois qu’il faudra.',
+        body: '« Comprendre le jeu », en haut à droite de chaque écran. Un clic et je réexplique, autant de fois qu’il faudra.',
         bodyTeacher:
           '« Comprendre le jeu », sur chaque écran, rouvre l’aide et cette visite. Les textes se réécrivent depuis Contenus.',
         target: null,

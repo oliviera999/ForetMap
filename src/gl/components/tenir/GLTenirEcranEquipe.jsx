@@ -11,6 +11,7 @@ import { peupleDeLEquipe, tableDeJeuActive, useGlTableDeJeu } from '../../utils/
 import { useGlOverlay } from '../../utils/glOverlayQueue.js';
 import { biomeDuChapitre, mondeEnCours, racineDuMonde } from '../../utils/glMondeDeLaTable.js';
 import { useGlTourSons } from '../../hooks/useGlTourSons.js';
+import { ligneDOluPendant } from '../../hooks/useGlTenirOlu.js';
 import {
   aucunGesteDuTour,
   bandeauxDuMoment,
@@ -18,6 +19,7 @@ import {
   estSousVoile,
   momentDeLEquipe,
   porteeParLeVent,
+  retourDuJet,
   tourEstJoue,
 } from '../../utils/glTenirMoment.js';
 
@@ -36,7 +38,8 @@ function comptesDejaDits() {
  * Écran d'équipe en trois choses (« Tenir à deux », chantier « écrans de séance », étape 4) :
  * le **plateau** (grand, la scène du jeu), **une** carte du moment (ce que l'équipe a à faire
  * maintenant) et Olu. Un bandeau fin porte la mascotte, la phase, le sablier et les bourses ; un
- * tiroir « L'équipe », fermé par défaut, garde le reste.
+ * tiroir « L'équipe », fermé par défaut, garde le reste — sauf les indices des pages qui dorment,
+ * que la carte de fouille montre elle-même (DEC-106).
  *
  * Même composant pour la tablette d'équipe (`GLTeamSessionView`), pour le compte d'un élève
  * (`AppGL`, onglet du plateau) et, au tableau, pour le poste du prof (`GLTourEquipeActive`, bloc
@@ -193,12 +196,9 @@ export function GLTenirEcranEquipe({
     caseFeedback: caseQuestion.feedback,
     tourCle,
   });
-  // Tant que le carnet charge, le contenu du tiroir n'est pas connu : rien n'y est « nouveau ».
+  // Le carnet a quitté le tiroir (DEC-106) : sa pastille de nouveauté ne suit plus les pages.
   const tiroir = useGlTenirTiroir({
-    empreinte:
-      chasse && !chasse.carnet
-        ? null
-        : empreinteDuTiroir({ carnet: chasse?.carnet, reserve, absents: presence?.absents }),
+    empreinte: empreinteDuTiroir({ reserve, absents: presence?.absents }),
   });
 
   // Le tour ou la phase a changé : ce qui était ouvert n'a plus cours. La saisie des dés et la
@@ -372,6 +372,16 @@ export function GLTenirEcranEquipe({
     else if (geste === 'jeter') setSortsOuverts((v) => !v);
   };
   const questionOuverte = moment.etat === 'question';
+  // DEC-107 : pendant qu'on réfléchit — question de case ou de zone, lecture d'une page (le
+  // panneau « Lire », ou une page ouverte et sa question), sonde, fouille —, la bulle d'Olu ne dit
+  // jamais l'erreur du jour : la ligne propre à l'état s'il y en a une, sinon elle se tait.
+  const lectureOuverte = !!chasse?.page || (tiroir.ouvert && tiroir.section === 'carnet');
+  let reflexion = null;
+  if (questionOuverte) reflexion = 'question';
+  else if (lectureOuverte) reflexion = 'lecture';
+  else if (moment.etat === 'sonde') reflexion = 'sonde';
+  else if (moment.fouille) reflexion = 'fouille';
+  const oluDuMoment = { ...olu, line: ligneDOluPendant(reflexion, olu, teamId) };
   // La présence se dit dans la carte du moment tant que l'équipe n'a rien joué ; ensuite, dans
   // le tiroir. Jamais aux deux endroits à la fois, et jamais à l'élève qui regarde le tour.
   const presenceAuTiroir = moment.presence || spectateur ? null : presence;
@@ -431,9 +441,10 @@ export function GLTenirEcranEquipe({
             des={des}
             peripetie={peripetie}
             retour={retour}
+            apresJet={retourDuJet({ events, teamId, round, markers: markersDeLaPartie })}
             presence={presence}
             membres={mates}
-            olu={olu}
+            olu={oluDuMoment}
             cleDeRelecture={cleDeRelecture}
             occupe={occupe}
             erreurs={[tourApi.error, caseQuestion.error, chasse?.error]}

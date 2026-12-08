@@ -184,7 +184,7 @@ describe('GLSeuilView — deux états, un seul écran (lot ecrans-8)', () => {
     // Sa bourse (écran personnel) : 4 gemmes, en jeton de verre.
     const bourseAffichee = screen.getByTestId('gl-seuil-bourse');
     expect(bourseAffichee).toHaveTextContent('4');
-    expect(bourseAffichee.querySelector('.gl-jeton-gemme')).not.toBeNull();
+    expect(bourseAffichee.querySelector('[data-testid="gl-gemme"]')).not.toBeNull();
 
     // Rien de la veillée : ni Lettre, ni garde-robe, ni marges, ni défis, ni regards, ni badges.
     expect(screen.queryByText('Ce soir, tu peux…')).not.toBeInTheDocument();

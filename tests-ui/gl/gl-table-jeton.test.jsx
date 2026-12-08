@@ -51,10 +51,11 @@ describe('La table de jeu — le jeton de verre', () => {
     expect(container.querySelector('.gl-jeton-gemme')).toBeNull();
   });
 
-  test('compte de l’élève : la bourse de la barre porte le jeton, le nom lisible ne change pas', () => {
+  test('compte de l’élève : la bourse de la barre porte la gemme unique (DEC-114), le nom lisible ne change pas', () => {
     render(<GLVitalityBadge power={3} gemmesSeules />);
     const badge = screen.getByRole('status', { name: '3 gemmes' });
-    expect(badge.querySelector('.gl-jeton-gemme')).not.toBeNull();
+    expect(badge.querySelector('[data-testid="gl-gemme"]')).not.toBeNull();
+    expect(badge.querySelector('.gl-jeton-gemme')).toBeNull();
     expect(badge).toHaveTextContent('3');
   });
 

@@ -23,16 +23,70 @@
   outline-offset: 2px;
 }
 
-/* Question (chasse / lecture) */
+/*
+ * Question (case, page, lecture) — DEC-110 : chaque choix est une ligne pleine largeur qui se
+ * touche partout (48 px au moins, texte entier), état choisi contrasté (bord et fond). Le bouton
+ * radio natif reste dans la ligne, transparent et posé sur toute sa surface : le toucher, le
+ * clavier et le lecteur d'écran le trouvent.
+ */
 .gl-tenir-question__choix {
-  list-style: none;
-  padding: 0;
-  margin: 0.5rem 0;
+  display: grid;
+  gap: var(--gl-space-2);
+  margin: var(--gl-space-2) 0;
 }
-.gl-tenir-question__choix li label {
-  display: block;
-  padding: 0.5rem 0.25rem;
-  min-height: 44px;
+.gl-tenir-question__ligne {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  padding: var(--gl-space-2) var(--gl-space-3);
+  border: 2px solid var(--gl-border);
+  border-radius: var(--gl-radius-md);
+  background: var(--gl-surface);
+  color: var(--gl-color-text);
+  font-size: var(--text-lg);
+  line-height: var(--lh-tight);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+/* Le bouton radio couvre toute la ligne, transparent : c'est lui qu'on touche, partout. */
+.gl-tenir-question__radio {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  opacity: 0;
+  cursor: pointer;
+  appearance: none;
+}
+.gl-tenir-question__radio:disabled {
+  cursor: default;
+}
+.gl-tenir-question__ligne.is-choisi {
+  border-color: var(--gl-color-primary);
+  background: color-mix(in srgb, var(--gl-color-primary) 16%, var(--gl-surface));
+  font-weight: var(--fw-bold);
+  box-shadow: inset 0 0 0 1px var(--gl-color-primary);
+}
+.gl-tenir-question__ligne:has(.gl-tenir-question__radio:focus-visible) {
+  outline: 3px solid var(--gl-color-primary);
+  outline-offset: 2px;
+}
+.gl-tenir-question__ligne.is-inactif {
+  cursor: default;
+  opacity: 0.7;
+}
+@media (hover: hover) {
+  .gl-tenir-question__ligne:not(.is-choisi):not(.is-inactif):hover {
+    border-color: color-mix(in srgb, var(--gl-color-primary) 45%, var(--gl-border));
+  }
 }
 .gl-tenir-question__actions {
   display: flex;
@@ -223,6 +277,46 @@
   border-radius: 0.5rem;
   background: var(--surface-plain);
   border: 1px solid var(--line-soft);
+}
+
+/*
+ * DEC-107 — la bêtise du jour : une bulle à part, encre ocre sur papier (pas la bulle du guide),
+ * sous son étiquette « La bêtise du jour ». Tokens de l'échelle commune (cliquet des couleurs) :
+ * encre ocre `--ink-warning` sur papier `--tint-warning`, contraste 5,7 (AA).
+ */
+.gl-olu-betise {
+  --gl-betise-encre: var(--ink-warning);
+  --gl-betise-papier: var(--tint-warning);
+  --gl-betise-filet: var(--ink-warning);
+  margin: 0.25rem 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px dashed var(--gl-betise-filet);
+  border-radius: 0.5rem;
+  background: var(--gl-betise-papier);
+  color: var(--gl-betise-encre);
+}
+.gl-olu-betise p {
+  margin: 0;
+}
+.gl-olu-betise__titre {
+  font-size: 0.9em;
+  font-weight: var(--fw-bold, 700);
+  letter-spacing: 0.02em;
+}
+.gl-olu-betise__texte {
+  font-style: italic;
+}
+.gl-olu-betise .gl-olu-betise__trouvee {
+  margin-top: 0.35rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--gl-betise-filet);
+  font-weight: var(--fw-bold, 700);
+}
+/* La bulle repliée (DEC-107) : la tête d'Olu seule, sans texte, pendant qu'on réfléchit. */
+.gl-olu-repliee {
+  display: inline-flex;
+  margin: 0.25rem 0;
+  opacity: 0.85;
 }
 
 /* Péripétie plein écran (30 s) */
@@ -541,9 +635,10 @@
   text-align: center;
   text-transform: uppercase;
 }
+/* `DEC-112` : les équipes en grille 2 × 2 (une colonne sur petit écran), sans défilement en 1280 × 800. */
 .gl-class-link__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--gl-space-3);
   margin: var(--gl-space-3) 0;
   padding: 0;
@@ -912,7 +1007,85 @@
   gap: var(--gl-space-2);
   align-items: flex-start;
 }
-.gl-tenir-question__debat {
+.gl-class-link__attente-equipe {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+.gl-class-link__decompte {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--fw-bold);
+}
+/* Une colonne sur un petit écran (seuil canonique 640, `tests-ui/utils/breakpoints.test.js`). */
+@media (max-width: 640px) {
+  .gl-class-link__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/*
+ * `DEC-112` (lot compte-1) : le choix d'équipe dans la matière de la table de jeu — fond de bois,
+ * le contenu sur une carte de parchemin, chaque équipe sur une carte de papier. Aucun texte ne se
+ * pose sur le bois. L'écran occupe toute la fenêtre (la colonne de connexion s'efface).
+ */
+.gl-auth:has(> .gl-class-link.gl-table) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+.gl-class-link.gl-table {
+  width: 100%;
+}
+.gl-class-link.gl-table {
+  --gl-surface: var(--gl-parchemin);
+  --gl-surface-muted: var(--gl-parchemin);
+  --gl-color-text: var(--gl-encre);
+  --gl-color-text-muted: var(--gl-encre-douce);
+  --gl-border: var(--gl-filet);
+  box-sizing: border-box;
+  max-width: none;
+  min-height: 100dvh;
+  align-content: center;
+  justify-items: center;
+  padding: var(--gl-space-4);
+  background: var(--gl-table-bois);
+  color: var(--gl-encre);
+}
+.gl-class-link__carte {
+  display: grid;
+  gap: var(--gl-space-3);
+  box-sizing: border-box;
+  width: min(100%, 44rem);
+  margin: 0 auto;
+}
+.gl-class-link.gl-table .gl-class-link__carte {
+  padding: var(--gl-space-4);
+  border: 1px solid var(--gl-filet);
+  border-radius: 14px;
+  background: var(--gl-parchemin-grain), var(--gl-parchemin);
+  box-shadow: var(--gl-ombre-carte);
+}
+.gl-class-link.gl-table .gl-class-link__carte :is(h2, h3, p) {
+  color: var(--gl-encre);
+}
+.gl-class-link.gl-table .gl-class-link__team {
+  min-height: 7.5rem;
+  border-color: var(--gl-team-color, var(--gl-filet));
+  background: var(--gl-parchemin-grain), var(--gl-parchemin);
+  color: var(--gl-encre);
+  box-shadow: var(--gl-ombre-carte);
+}
+/* Une seule couche de matière sur un petit écran : bois uni. */
+@media (max-width: 640px) {
+  .gl-class-link.gl-table {
+    padding: var(--gl-space-2);
+    background: var(--gl-table-bois-uni);
+  }
+}
+.gl-tenir-question__debat,
+.gl-tenir-question__choisir {
   margin: var(--gl-space-1) 0;
 }
 
@@ -2169,17 +2342,37 @@
   padding: 0;
   list-style: none;
 }
-/* Une case à venir : son numéro, son pictogramme, son nom court. */
-.gl-tenir-case {
-  display: inline-flex;
-  align-items: center;
+/*
+ * Les cases à venir (DEC-106) : une ligne par case — son numéro, son pictogramme, son nom
+ * **entier**, sur deux lignes au plus. Plus de pastille qui coupe le nom.
+ */
+.gl-tenir-tiroir__cases {
+  display: grid;
   gap: var(--gl-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gl-tenir-case {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--gl-space-2);
   padding: 2px var(--gl-space-2) 2px 2px;
   border: 1px solid var(--gl-border);
-  border-radius: var(--gl-radius-pill);
+  border-radius: var(--gl-radius-md);
   background: var(--gl-surface-muted);
   font-size: var(--text-base);
-  white-space: nowrap;
+}
+.gl-tenir-case__libelle {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  line-height: var(--lh-tight);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 .gl-tenir-case__numero {
   display: inline-grid;
@@ -2195,6 +2388,24 @@
 }
 .gl-tenir-tiroir__carnet:focus {
   outline: none;
+}
+/* Lecture d'une page (geste « Lire ») : le carnet porte son titre, l'en-tête ne garde que « Fermer ». */
+.gl-tenir-tiroir__tete--lecture {
+  justify-content: flex-end;
+}
+/* La légende des plumes de l'oiseau, en quatre puces : une petite image et un mot (DEC-106). */
+.gl-tenir-tiroir__plumes-liste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gl-space-1) var(--gl-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gl-tenir-tiroir__plume {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gl-space-1);
 }
 /* Téléphone : le tiroir prend toute la zone sous le bandeau (plateau et feuille d'action). */
 @media (max-width: 640px) {
@@ -2321,24 +2532,12 @@
   padding-bottom: calc(var(--gl-bottom-nav-height) + var(--safe-bottom, 0px));
 }
 /*
- * Les commandes flottantes (aide, notifications, en bas à droite) ne couvrent pas la carte du
- * moment : la colonne d'action leur laisse la place en fin de défilement, et, sur un téléphone
- * où la feuille est courte, une gouttière à droite.
+ * Plus aucune commande flottante sur l'écran d'un élève (`DEC-111`, lot compte-1) : « Comprendre
+ * le jeu » et la cloche sont dans la barre du haut. La colonne d'action et le tiroir n'ont plus à
+ * leur laisser de gouttière.
  */
 .gl-app--ecran-equipe .gl-tenir-ecran__action {
-  padding-bottom: calc(var(--gl-space-3) + 2 * var(--gl-tap-target, 44px) + 2 * var(--fm-dock-gap));
-}
-@media (max-width: 640px) {
-  .gl-app--ecran-equipe .gl-tenir-ecran__action {
-    padding-bottom: var(--gl-space-3);
-    padding-inline-end: calc(var(--fm-dock-inset) + var(--gl-tap-target, 44px) + var(--gl-space-2));
-  }
-  /* Le tiroir prend toute la largeur : la fin de son contenu se dégage des commandes. */
-  .gl-app--ecran-equipe .gl-tenir-tiroir__corps {
-    padding-bottom: calc(
-      var(--gl-space-3) + 2 * var(--gl-tap-target, 44px) + 2 * var(--fm-dock-gap)
-    );
-  }
+  padding-bottom: var(--gl-space-3);
 }
 
 /*
@@ -2430,6 +2629,132 @@
   justify-self: start;
   color: var(--gl-color-text-muted);
   text-decoration: underline;
+}
+
+/*
+ * Saisie des dés (DEC-110) : le jet est le gros bouton de la carte, pleine largeur ; en dés
+ * physiques, les faces sur une ligne, la validation dessous. « Pas maintenant » n'est qu'un
+ * lien discret, centré sous le geste (cible tactile de 44 px gardée).
+ */
+.gl-tour-des__saisie--gros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gl-space-2);
+}
+.gl-tour-des__saisie--gros .gl-tour-des__face select {
+  min-height: var(--gl-tap-target, 44px);
+  min-width: 64px;
+  font-size: var(--text-lg);
+}
+.gl-tour-des__saisie--gros .gl-tenir-moment__gros {
+  flex: 1 0 100%;
+}
+/* Retour du jet (DEC-110) : « Vous avancez de 7 cases : … », en tête de la carte du moment. */
+.gl-tenir-moment__jet {
+  margin: 0;
+  padding: var(--gl-space-2) var(--gl-space-3);
+  border-left: 4px solid var(--gl-accent-warm);
+  border-radius: var(--gl-radius-sm);
+  background: var(--gl-surface-muted);
+  font-size: var(--text-lg);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+  text-wrap: balance;
+}
+.gl-table .gl-tenir-moment__jet {
+  border-left-color: var(--gl-laiton-bord, var(--gl-accent-warm));
+}
+.gl-tenir-moment__lien.gl-btn {
+  justify-self: center;
+  min-height: var(--gl-tap-target, 44px);
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--gl-color-text-muted);
+  text-decoration: underline;
+}
+@media (hover: hover) {
+  .gl-tenir-moment__lien.gl-btn:hover:not(:disabled) {
+    border-color: transparent;
+    background: transparent;
+    color: var(--gl-color-text);
+  }
+}
+
+/*
+ * Les indices des pages qui dorment encore (`GLIndicesCaravane`, DEC-106) : une ligne par page,
+ * son chiffre dans une pastille, le texte entier sur autant de lignes qu'il lui faut.
+ * « carte » : dans la carte du moment (fouille, sonde) — la liste défile dans la carte, jamais la
+ * page. « liste » : à relire hors du tour, sous la carte d'attente.
+ */
+.gl-indices {
+  display: grid;
+  gap: var(--gl-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: start;
+}
+.gl-indices__indice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--gl-space-2);
+}
+.gl-indices__numero {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  padding: 0 4px;
+  border-radius: var(--gl-radius-pill);
+  background: var(--gl-color-primary);
+  color: var(--gl-color-on-dark);
+  font-size: var(--text-base);
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.gl-indices__texte {
+  min-width: 0;
+  padding-top: 2px;
+  line-height: var(--lh-normal);
+  overflow-wrap: anywhere;
+}
+.gl-indices--carte {
+  max-height: clamp(7.5rem, 38dvh, 22rem);
+  padding: var(--gl-space-2);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--gl-border);
+  border-radius: var(--gl-radius-md);
+  scrollbar-gutter: stable;
+}
+.gl-indices--carte:focus-visible {
+  outline: 2px solid var(--gl-color-primary);
+  outline-offset: 2px;
+}
+.gl-indices--liste {
+  gap: var(--gl-space-3);
+}
+.gl-table .gl-indices--carte {
+  border-color: var(--gl-filet);
+}
+/* Hors du tour : « En attendant, relisez vos indices. », une seconde carte sous la première. */
+.gl-tenir-moment__relire-titre {
+  margin: 0;
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+}
+/*
+ * Téléphone : la feuille d'action est courte. La liste y prend moins de hauteur, pour que
+ * « Arrêter de fouiller » reste à l'écran sous elle.
+ */
+@media (max-width: 640px) {
+  .gl-indices--carte {
+    max-height: clamp(5.5rem, 14dvh, 9rem);
+  }
 }
 
 /*
@@ -2964,10 +3289,9 @@
 }
 
 .gl-tenir-tiroir__plume-icone {
-  width: 1.4em;
-  height: 1.4em;
-  margin-right: 0.3em;
-  vertical-align: middle;
+  flex: none;
+  width: 1.75em;
+  height: 1.75em;
   object-fit: contain;
 }
 .gl-kraa--table {

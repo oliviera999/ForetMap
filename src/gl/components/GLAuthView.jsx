@@ -49,11 +49,17 @@ function readResetParamsFromHash() {
   };
 }
 
+/**
+ * Écran de connexion G&L (`DEC-112`, lot compte-1) : titre, accroche, phrase d'appel, sous-titre ;
+ * « Connecte-toi avec ton pseudo. » ; pseudo, mot de passe, « Franchir le miroir » ; puis **une
+ * rangée de liens discrets** (« Mot de passe oublié ? », « J'ai le code de la classe »,
+ * « Découvrir sans compte »). « Revoir l'intro » est sous la carte, à côté de « Vos données ». La
+ * version n'est plus affichée ici (elle reste dans « Vos données » et l'administration).
+ */
 export function GLAuthView({
   onLogin,
   oauthNotice,
   config,
-  appVersion = null,
   /** « J'ai le code de la classe » : ouvre l'entrée d'une tablette d'équipe (lot 2). */
   onClassCode = null,
 }) {
@@ -281,20 +287,6 @@ export function GLAuthView({
           ))}
         </details>
         <p className="gl-hint">Connecte-toi avec ton pseudo.</p>
-        {introModuleEnabled ? (
-          <GLButton
-            type="button"
-            variant="ghost"
-            className="gl-btn--full"
-            onClick={() => {
-              setIntroDismissed(false);
-              setForceIntro(true);
-            }}
-            disabled={busy || shouldShowIntro}
-          >
-            Revoir l&apos;intro
-          </GLButton>
-        ) : null}
 
         {info ? <div className="gl-success-banner">{info}</div> : null}
         {error ? <p className="gl-error">⚠️ {error}</p> : null}
@@ -322,53 +314,52 @@ export function GLAuthView({
           <GLButton type="submit" variant="primary" loading={busy}>
             {busy ? '…' : GL_AUTH_CTA_LABEL}
           </GLButton>
-          <GLButton
-            type="button"
-            variant="ghost"
-            className="gl-btn--full"
-            onClick={() => {
-              setShowForgot((v) => !v);
-              setError('');
-              setInfo('');
-            }}
-            disabled={busy}
-          >
-            {showForgot ? 'Masquer mot de passe oublié' : 'Mot de passe oublié ?'}
-          </GLButton>
-          {allowGoogle ? (
-            <GLButton
+          <div className="gl-auth-liens" data-testid="gl-auth-liens">
+            <button
               type="button"
-              variant="ghost"
-              className="gl-btn--full"
-              onClick={() => startGlGoogleAuth()}
+              className="gl-auth-lien"
+              onClick={() => {
+                setShowForgot((v) => !v);
+                setError('');
+                setInfo('');
+              }}
               disabled={busy}
+              aria-expanded={showForgot}
             >
-              Continuer avec Google
-            </GLButton>
-          ) : null}
-          {guestModeEnabled ? (
-            <GLButton
-              type="button"
-              variant="ghost"
-              className="gl-btn--full"
-              onClick={enterGuestMode}
-              disabled={busy}
-            >
-              Découvrir sans compte
-            </GLButton>
-          ) : null}
-          {onClassCode ? (
-            <GLButton
-              type="button"
-              variant="ghost"
-              className="gl-btn--full"
-              onClick={onClassCode}
-              disabled={busy}
-              data-testid="gl-auth-class-code"
-            >
-              J’ai le code de la classe
-            </GLButton>
-          ) : null}
+              {showForgot ? 'Masquer mot de passe oublié' : 'Mot de passe oublié ?'}
+            </button>
+            {onClassCode ? (
+              <button
+                type="button"
+                className="gl-auth-lien"
+                onClick={onClassCode}
+                disabled={busy}
+                data-testid="gl-auth-class-code"
+              >
+                J’ai le code de la classe
+              </button>
+            ) : null}
+            {guestModeEnabled ? (
+              <button
+                type="button"
+                className="gl-auth-lien"
+                onClick={enterGuestMode}
+                disabled={busy}
+              >
+                Découvrir sans compte
+              </button>
+            ) : null}
+            {allowGoogle ? (
+              <button
+                type="button"
+                className="gl-auth-lien"
+                onClick={() => startGlGoogleAuth()}
+                disabled={busy}
+              >
+                Continuer avec Google
+              </button>
+            ) : null}
+          </div>
         </form>
 
         {showForgot ? (
@@ -421,10 +412,20 @@ export function GLAuthView({
           30/09/2026, RG1). */}
       <p className="gl-auth-privacy">
         <PrivacyNoticeLink />
+        {introModuleEnabled ? (
+          <button
+            type="button"
+            className="gl-auth-lien"
+            onClick={() => {
+              setIntroDismissed(false);
+              setForceIntro(true);
+            }}
+            disabled={busy || shouldShowIntro}
+          >
+            Revoir l&apos;intro
+          </button>
+        ) : null}
       </p>
-      {appVersion != null ? (
-        <p className="gl-auth-version auth-version">Version {appVersion}</p>
-      ) : null}
     </main>
   );
 }

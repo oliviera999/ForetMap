@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { GLButton } from './ui/GLButton.jsx';
+import { GLPageTexte } from './GLPageTexte.jsx';
 
 /**
  * Le Seuil — « Ma Lettre » et « Mon Mentorat » (ensemble unifié, M23).
@@ -78,7 +79,9 @@ export function GLSeuilLettre({ lettre, onEcrire }) {
                   <span>{a.titre}</span>
                 </label>
               ))}
-              {choisie ? <p className="gl-seuil-spell__desc">{choisie.texte}</p> : null}
+              {choisie ? (
+                <GLPageTexte texte={choisie.texte} className="gl-seuil-spell__desc" />
+              ) : null}
             </fieldset>
           ) : null}
           <label>

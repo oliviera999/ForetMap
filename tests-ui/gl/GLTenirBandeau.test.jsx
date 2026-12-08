@@ -21,11 +21,12 @@ describe('GLTenirBandeau', () => {
     expect(findForbiddenString(bandeau.textContent)).toBeNull();
   });
 
-  test('sans tour ouvert : « Le prof ouvre bientôt le tour. »', () => {
+  test('sans tour ouvert : le bandeau ne répète pas la phrase d’attente (DEC-106)', () => {
     render(<GLTenirBandeau team={team} round={null} />);
-    expect(screen.getByTestId('gl-tenir-phase')).toHaveTextContent(
-      'Le prof ouvre bientôt le tour.',
-    );
+    // « Le prof ouvre bientôt le tour. » est sur la carte du moment, pas deux fois à l'écran.
+    expect(screen.queryByTestId('gl-tenir-phase')).toBeNull();
+    expect(screen.getByTestId('gl-tenir-bandeau')).not.toHaveTextContent('Le prof ouvre');
+    expect(screen.getByRole('heading', { name: 'Licornes A' })).toBeInTheDocument();
   });
 
   test('les bourses restent visibles : une pastille par membre, pseudo coupé', () => {

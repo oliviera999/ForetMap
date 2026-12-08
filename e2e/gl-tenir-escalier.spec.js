@@ -186,7 +186,7 @@ test.describe('GL — escalier du chapitre 1', () => {
     await page.getByTestId('gl-tenir-puces').locator('[data-geste="fouiller"]').click();
     // Table de jeu (lot ecrans-10) : la plaque dit qui touche, la phrase dit où ; le compte reste.
     await expect(page.getByTestId('gl-tenir-fouilles')).toHaveText(
-      'Touchez le paysage là où l’indice vous mène. · 2 fouilles',
+      'Touchez le paysage. · 2 fouilles',
     );
     await expect(equipe.getByTestId('gl-tenir-plaque-role')).toHaveText(
       'Éclaireuse ou Éclaireur, à toi',

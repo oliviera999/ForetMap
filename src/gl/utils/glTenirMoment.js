@@ -14,7 +14,7 @@
 import { PHASE_AUCUN_TOUR } from '../constants/tenirPhases.js';
 import { TENIR_SONDE_TEXTES, TENIR_VERDICT_TEXTES } from '../constants/tenirTextes.js';
 import { MESSAGE_SPECTATEUR } from '../../shared/glMainCore.js';
-import { numeroCase } from '../../shared/glCaseNumeroCore.js';
+import { libelleCase, numeroCase } from '../../shared/glCaseNumeroCore.js';
 
 /**
  * Les états de la carte du moment, du plus pressant au moins pressant : la carte affiche le
@@ -77,16 +77,24 @@ export const TEXTES_DU_MOMENT = Object.freeze({
   sonde: 'Sondez le paysage : touchez un dessin.',
   /**
    * Table de jeu (lot ecrans-10) : la fouille armée, sous la plaque « Éclaireuse ou Éclaireur, à
-   * toi ». Le compte des fouilles restantes se lit à côté. Interrupteur coupé : « Touchez la
-   * carte · n fouilles », comme avant.
+   * toi ». Le compte des fouilles restantes se lit à côté (« · 2 fouilles »), et les indices des
+   * pages qui dorment encore juste dessous (`GLIndicesCaravane`, DEC-106) : la phrase n'a plus à
+   * parler d'un indice que la carte montre. Interrupteur coupé : « Touchez la carte · n
+   * fouilles », comme avant.
    */
-  fouille: 'Touchez le paysage là où l’indice vous mène.',
+  fouille: 'Touchez le paysage.',
   souffle: 'Le voile avance.',
   camp: 'Vous êtes au camp : le chapitre est terminé.',
   clos: 'Le tour est terminé.',
   ouverture: 'Le tour s’ouvre : à vous de jouer dans un instant.',
   attente: PHASE_AUCUN_TOUR,
 });
+
+/**
+ * Hors du tour (DEC-106) : ce que la colonne dit sous la carte d'attente, au-dessus des indices
+ * des pages qui dorment encore (`GLIndicesCaravane`, lecture seule).
+ */
+export const TEXTE_RELIRE_LES_INDICES = 'En attendant, relisez vos indices.';
 
 /**
  * Poste du prof, au tableau : les mots de la fin du tour d'une équipe. `equipe` passe la main à
@@ -202,9 +210,18 @@ export function tourEstJoue({ aLance = false, auCamp = false, fouilles = null } 
  * @param {boolean} [p.tourJoue] le tour de l'équipe est joué (`tourEstJoue`)
  * @param {boolean} [p.presenceOuverte] l'équipe peut dire qui manque (présences du tour)
  * @param {boolean} [p.aucunGeste] aucun geste joué ce tour (`aucunGesteDuTour`)
+ * `rolePlaque` : le rôle que dit la plaque de la carte (« …, à toi »). C'est celui du gros geste,
+ * sauf quand la liste des sorts est dépliée dessous : la plaque prend alors le rôle du panneau
+ * ouvert (l'Assistante ou l'Assistant), et la carte n'appelle jamais deux rôles à la fois
+ * (DEC-110, « une seule mention du rôle par carte »).
+ *
+ * `relire` : l'équipe attend (aucun tour ouvert, tour qui s'ouvre, ou tour joué au tableau) — sous
+ * la carte, la colonne lui propose de relire ses indices (DEC-106). Jamais au poste du prof.
+ *
  * @returns {{ etat: string, texte: string|null, geste: string|null, role: string|null,
+ *   rolePlaque: string|null,
  *   libelle: string|null, detail: string|null, fouille: boolean, sonde: boolean, sorts: boolean,
- *   presence: boolean, origine: string|null, spectateur: boolean,
+ *   presence: boolean, relire: boolean, origine: string|null, spectateur: boolean,
  *   fin: 'equipe'|'voile'|'suite'|'dort'|null, passer: boolean, passerQuestion: boolean,
  *   puces: Array<{ geste: string, role: string|null, texte: string, libelle: string,
  *   detail: string|null, court: string }> }}
@@ -240,12 +257,14 @@ export function momentDeLEquipe({
     texte: null,
     geste: null,
     role: null,
+    rolePlaque: null,
     libelle: null,
     detail: null,
     fouille: false,
     sonde: false,
     sorts: false,
     presence: false,
+    relire: false,
     origine: null,
     spectateur: false,
     fin: null,
@@ -281,8 +300,10 @@ export function momentDeLEquipe({
   // La saisie ne reste ouverte que tant que le jet est encore permis : un autre appareil de
   // l'équipe a pu lancer entre-temps.
   const lancer = gestes.find((m) => m.geste === 'lancer') || null;
-  if (saisieDes && lancer)
-    return dire('saisie_des', { geste: 'lancer', role: lancer.role || null });
+  if (saisieDes && lancer) {
+    const role = lancer.role || null;
+    return dire('saisie_des', { geste: 'lancer', role, rolePlaque: role });
+  }
   if (jetEnAttente) return dire('jet_attente', { texte: TEXTES_DU_MOMENT.jet_attente });
   const fouilleEnCours = fouilleMode && gestes.some((m) => m.geste === 'fouiller');
   // Le geste suivant acquitte le retour : une fouille en cours passe devant lui.
@@ -304,6 +325,7 @@ export function momentDeLEquipe({
     return dire('sonde', {
       geste: 'sonder',
       role: sonder.role || null,
+      rolePlaque: sonder.role || null,
       texte: TEXTES_DU_MOMENT.sonde,
       fouille: true,
       sonde: true,
@@ -333,16 +355,21 @@ export function momentDeLEquipe({
   if (boutons.length) {
     const premier = fouilleEnCours ? boutons.find((m) => m.geste === 'fouiller') : boutons[0];
     const principal = habiller(premier);
-    // En fouille, la carte ne dit qu'une chose : « Touchez le paysage là où l’indice vous mène. »
-    // (« Touchez la carte » interrupteur coupé).
+    // En fouille, la carte ne propose aucun autre geste : la plaque, « Touchez le paysage. »
+    // (« Touchez la carte » interrupteur coupé), les indices des pages qui dorment encore, et
+    // « Arrêter de fouiller » (DEC-106).
     const autres = fouilleEnCours
       ? []
       : [...boutons.filter((m) => m !== premier), ...(trame ? [trame] : [])]
           .slice(0, PUCES_MAX)
           .map(habiller);
+    // Sorts dépliés sous le gros geste d'un autre rôle : la plaque appelle le panneau ouvert.
+    const sortsSousLeGeste = !fouilleEnCours && sortsDeplies;
+    const jeter = boutons.find((m) => m.geste === 'jeter') || null;
     return dire('geste', {
       geste: principal.geste,
       role: principal.role,
+      rolePlaque: sortsSousLeGeste && jeter ? jeter.role || null : principal.role,
       texte: principal.texte,
       libelle: principal.libelle,
       detail: principal.detail,
@@ -358,16 +385,24 @@ export function momentDeLEquipe({
   const regarde = { texte: MESSAGE_SPECTATEUR, spectateur: true };
   if (enJeu) {
     if (spectateur) return dire('joue', regarde);
-    if (surface === 'tableau' && !poste) return dire('joue', { texte: TEXTES_DU_MOMENT.tableau });
+    // Au tableau, l'écran de l'équipe regarde : elle peut relire ses indices en attendant.
+    if (surface === 'tableau' && !poste) {
+      return dire('joue', { texte: TEXTES_DU_MOMENT.tableau, relire: true });
+    }
     return dire('joue', { texte: tourJoue ? TEXTES_DU_MOMENT.joue : TEXTES_DU_MOMENT.patience });
   }
   if (phase === 'souffle') return dire('souffle', { texte: TEXTES_DU_MOMENT.souffle });
   if (partieFinie) return dire('camp', { texte: TEXTES_DU_MOMENT.camp, puces: pucesHorsTour });
   if (phase === 'clos') return dire('clos', { texte: TEXTES_DU_MOMENT.clos, puces: pucesHorsTour });
+  // La carte d'attente : dessous, la colonne propose de relire les indices (jamais au poste).
+  const relire = !poste;
   if (phase === 'ouverture') {
-    return dire('attente', spectateur ? regarde : { texte: TEXTES_DU_MOMENT.ouverture });
+    return dire('attente', {
+      ...(spectateur ? regarde : { texte: TEXTES_DU_MOMENT.ouverture }),
+      relire,
+    });
   }
-  return dire('attente', { texte: TEXTES_DU_MOMENT.attente, puces: pucesHorsTour });
+  return dire('attente', { texte: TEXTES_DU_MOMENT.attente, puces: pucesHorsTour, relire });
 }
 
 /**
@@ -414,6 +449,113 @@ export function retourDuMoment({ verdict = null, caseRetour = null } = {}) {
   if (!candidats.length) return null;
   const { at: _at, ...retour } = candidats.reduce((a, b) => (b.at > a.at ? b : a));
   return retour;
+}
+
+/**
+ * Retour du jet (DEC-110) : ce que la carte du moment dit après un jet, au-dessus du geste
+ * suivant — « Vous avancez de 7 cases : Carte question faune. », « Vous avancez d’une case : … »,
+ * « Vous reculez de 2 cases : … ».
+ *
+ * @param {number} cases déplacement net (négatif : recul ; jamais 0)
+ * @param {string} libelle libellé de la case d'arrivée
+ */
+export function phraseDuJet(cases, libelle) {
+  const n = Math.abs(Math.trunc(Number(cases) || 0));
+  const verbe = Number(cases) < 0 ? 'reculez' : 'avancez';
+  const combien = n === 1 ? 'd’une case' : `de ${n} cases`;
+  const ou = String(libelle || '').trim();
+  const fin = /[.!?…]$/.test(ou) ? '' : '.';
+  return `Vous ${verbe} ${combien} : ${ou}${fin}`;
+}
+
+/**
+ * Ce qui suit un jet dans la même transaction (la case qui se joue, ses effets) arrive dans les
+ * quelques secondes du jet ; un évènement de l'équipe plus tardif est son geste suivant.
+ */
+export const FENETRE_DU_JET_MS = 3000;
+
+function instant(e) {
+  const t = Date.parse(e?.createdAt ?? '');
+  return Number.isFinite(t) ? t : null;
+}
+
+/**
+ * Le retour du jet de l'équipe : la ligne d'état que la carte du moment montre après un jet,
+ * jusqu'au geste suivant de l'équipe ou au changement de phase — jamais plus de la phase.
+ *
+ * Mêmes données que le journal : le dernier `dice_roll` de l'équipe (son `total`), et la case
+ * d'arrivée (le dernier `move` de l'équipe qui en découle : `markerLabel`). Un déplacement
+ * d'effet de case (`source: 'marker_effect'`, `moveDelta`) compte dans le nombre de cases ; net
+ * négatif, l'équipe recule. Rien quand :
+ * - aucun tour n'est en phase de jeu, ou le jet est d'un autre tour ;
+ * - le jet a profité à une autre équipe (équipe au camp : le jet fait avancer la plus en retard) ;
+ * - un évènement de l'équipe est venu après le jet et ses suites (`FENETRE_DU_JET_MS`) : c'est
+ *   son geste suivant (fouille, réponse, sort, péripétie passée…) ; « Garder ce jet »
+ *   (`arrivee_gardee`) ne l'est pas : la case se joue alors, et la ligne se lit ensuite ;
+ * - la mascotte est revenue en arrière par Relance (`jet_annule`), ou le net est nul.
+ *
+ * Les évènements sont ceux de l'état servi (`gameState.events`, dans l'ordre) : aucune route en
+ * plus, et l'écran d'une autre équipe ne le calcule pas pour elle.
+ *
+ * @param {object} p
+ * @param {Array<{ id?: number, teamId?: number|null, eventType?: string, payload?: object,
+ *   createdAt?: string }>} [p.events]
+ * @param {number|string|null} [p.teamId]
+ * @param {{ number?: number, phase?: string }|null} [p.round]
+ * @param {Array<{ id: number, label?: string|null, event_type?: string }>} [p.markers] cases du
+ *   plateau (`gameState.markers`) : le libellé d'une case que l'évènement ne porte pas
+ * @returns {null | { cle: string, cases: number, libelle: string, texte: string }}
+ */
+export function retourDuJet({ events = [], teamId = null, round = null, markers = [] } = {}) {
+  if (teamId == null || round?.phase !== 'jeu') return null;
+  const liste = Array.isArray(events) ? events : [];
+  const team = Number(teamId);
+  const deLEquipe = (e) => e && e.teamId != null && Number(e.teamId) === team;
+  let i = liste.length - 1;
+  while (i >= 0 && !(deLEquipe(liste[i]) && liste[i].eventType === 'dice_roll')) i -= 1;
+  if (i < 0) return null;
+  const jet = liste[i];
+  const p = jet.payload || {};
+  if (
+    p.roundNumber != null &&
+    round?.number != null &&
+    Number(p.roundNumber) !== Number(round.number)
+  ) {
+    return null;
+  }
+  if (p.beneficiaryTeamId != null && Number(p.beneficiaryTeamId) !== team) return null;
+  const total = Math.trunc(Number(p.total) || 0);
+  if (total <= 0) return null;
+  let net = total;
+  let ancre = instant(jet);
+  let arrivee = null;
+  for (let k = i + 1; k < liste.length; k += 1) {
+    const e = liste[k];
+    if (!deLEquipe(e)) continue;
+    const t = instant(e);
+    if (e.eventType === 'arrivee_gardee') {
+      if (t != null) ancre = t;
+      continue;
+    }
+    if (t == null || ancre == null || t - ancre > FENETRE_DU_JET_MS) return null;
+    if (e.eventType === 'jet_annule') return null;
+    if (e.eventType !== 'move') continue;
+    const mp = e.payload || {};
+    if (mp.relance === true) return null;
+    if (mp.source === 'marker_effect') net += Math.trunc(Number(mp.moveDelta) || 0);
+    arrivee = e;
+  }
+  if (!arrivee || net === 0) return null;
+  const ap = arrivee.payload || {};
+  const marker = (Array.isArray(markers) ? markers : []).find(
+    (m) => m && ap.markerId != null && Number(m.id) === Number(ap.markerId),
+  );
+  const libelle =
+    String(ap.markerLabel || '').trim() ||
+    String(marker?.label || '').trim() ||
+    libelleCase(ap.index, '') ||
+    sorteDeCase({ eventType: marker?.event_type }).mot;
+  return { cle: `jet:${jet.id ?? i}`, cases: net, libelle, texte: phraseDuJet(net, libelle) };
 }
 
 /** Ce que lit l'équipe que le vent de la caravane a posée (tablette et projection). */
@@ -568,9 +710,6 @@ export function sorteDeCase({ tonalite = null, eventType = null } = {}) {
   return { icone, mot, symbole };
 }
 
-/** Longueur d'un libellé de case dans une pastille. */
-export const LIBELLE_DE_CASE_MAX = 18;
-
 function couper(texte, max) {
   const t = String(texte || '').trim();
   if (t.length <= max) return t;
@@ -578,13 +717,14 @@ function couper(texte, max) {
 }
 
 /**
- * Les cases à venir, en pastilles : numéro humain, pictogramme, symbole gravé, libellé court.
+ * Les cases à venir, en pastilles : numéro humain, pictogramme, symbole gravé, libellé **entier**
+ * (DEC-106 : le tiroir ne coupe plus un nom de case, il le pose sur deux lignes au plus).
  * La tonalité (`trame`, `souffle`) prime sur le type (`sorteDeCase`).
  *
  * @param {Array<{ index?: number, label?: string|null, eventType?: string, tonalite?: string|null }>}
  *   cases cases servies par `GET /tenir/tour` (`teams[].casesAVenir`)
  * @returns {Array<{ cle: string, numero: number|null, icone: string, symbole: string,
- *   libelle: string, complet: string }>}
+ *   complet: string }>}
  */
 export function casesEnPastilles(cases = []) {
   return (Array.isArray(cases) ? cases : []).map((c, i) => {
@@ -595,7 +735,6 @@ export function casesEnPastilles(cases = []) {
       numero: numeroCase(c?.index),
       icone,
       symbole,
-      libelle: couper(complet, LIBELLE_DE_CASE_MAX),
       complet,
     };
   });
@@ -629,22 +768,43 @@ export function boursesDeLEquipe(membres = []) {
 }
 
 /**
+ * États d'une page qui **dort encore** pour la partie : jamais trouvée. Une page révélée (son
+ * contour se voit sur le paysage) dort encore ; une page pâlie a déjà été trouvée (elle se
+ * répare), une page trouvée, réparée ou tenue ne dort plus.
+ */
+export const ETATS_QUI_DORMENT = Object.freeze(['endormie', 'revelee']);
+
+/**
+ * Les indices des pages qui dorment encore (DEC-106), numérotés 1, 2, 3… dans l'ordre du carnet.
+ * Mêmes données que le carnet servi (`GET /chasse`, `pages[].indice`) : le texte de l'indice tel
+ * quel, sans titre, sans réponse, sans nom ajouté. Une page sans indice n'a rien à montrer.
+ *
+ * @param {{ pages?: Array<{ zoneKey?: string, etat?: string, indice?: string }> }|null} carnet
+ * @returns {Array<{ cle: string, numero: number, texte: string }>}
+ */
+export function indicesQuiDorment(carnet = null) {
+  return (Array.isArray(carnet?.pages) ? carnet.pages : [])
+    .filter((p) => p && ETATS_QUI_DORMENT.includes(String(p.etat || 'endormie')))
+    .map((p, i) => ({ cle: String(p.zoneKey ?? `p${i}`), texte: String(p.indice || '').trim() }))
+    .filter((p) => p.texte)
+    .map((p, i) => ({ ...p, numero: i + 1 }));
+}
+
+/**
  * Empreinte de ce que le tiroir « L'équipe » contient : quand elle change alors que le tiroir
  * est fermé, son bouton porte une pastille de nouveauté. Les cases à venir n'y entrent pas
- * (elles changent à chaque jet : la pastille ne s'éteindrait jamais).
+ * (elles changent à chaque jet : la pastille ne s'éteindrait jamais), ni les pages du carnet,
+ * qui ont quitté le tiroir (DEC-106 : une page trouvée se dit par le geste « Lire » de la carte).
  *
  * @param {object} p
- * @param {{ pages?: Array<{ zoneKey?: string, etat?: string }> }|null} [p.carnet]
  * @param {{ power?: number }|null} [p.reserve] réserve de la caravane
  * @param {Array<number>} [p.absents] membres déclarés absents ce tour
  * @param {number} [p.defis] défis à préparer (quand le compte est connu)
  * @returns {string}
  */
-export function empreinteDuTiroir({ carnet = null, reserve = null, absents = [], defis = 0 } = {}) {
-  const pages = (carnet?.pages || []).map((p) => `${p.zoneKey ?? ''}=${p.etat ?? ''}`).join(',');
+export function empreinteDuTiroir({ reserve = null, absents = [], defis = 0 } = {}) {
   const manquants = [...(Array.isArray(absents) ? absents : [])].map(Number).sort((a, b) => a - b);
   return [
-    `pages:${pages}`,
     `reserve:${reserve?.power ?? ''}`,
     `absents:${manquants.join(',')}`,
     `defis:${Number(defis) || 0}`,

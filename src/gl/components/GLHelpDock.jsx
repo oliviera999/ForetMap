@@ -5,6 +5,7 @@ import {
   safeLocalStorageSetItem,
 } from '../../shared/platform/browserStorage.js';
 import { GL_COMPRENDRE_ICONE, GL_COMPRENDRE_LABEL } from '../constants/app-runtime.js';
+import { GL_WELCOME_TOUR_KEY } from '../constants/glDiscoveryTour.js';
 import { useGLTour } from '../context/GLTourContext.jsx';
 import { useGlHelpContent } from '../hooks/useGlHelpContent.js';
 import { useGlNarrator } from '../hooks/useGlNarrator.js';
@@ -60,7 +61,16 @@ export function GLHelpDock({
   }, [storageKey]);
 
   if (!tab) return null;
-  const canRunTour = !visiteFermee && !!tour?.hasTour?.(tab);
+  /*
+   * « Refaire la visite d'Olu » la relance à la demande (`DEC-111`) : la visite de l'écran quand il
+   * en a une, sinon l'accueil d'Olu (« Salut, moi c'est OLU »).
+   */
+  const cleVisite = tour?.hasTour?.(tab)
+    ? tab
+    : tour?.hasTour?.(GL_WELCOME_TOUR_KEY)
+      ? GL_WELCOME_TOUR_KEY
+      : null;
+  const canRunTour = !visiteFermee && !!cleVisite;
   const pulse = !!aideTexte && !seen;
 
   return (
@@ -103,7 +113,7 @@ export function GLHelpDock({
         pages={pages}
         onOuvrirPage={onOuvrirPage}
         onRevoirIntro={onRevoirIntro}
-        onRefaireVisite={canRunTour ? () => tour.startTour(tab, { force: true }) : null}
+        onRefaireVisite={canRunTour ? () => tour.startTour(cleVisite, { force: true }) : null}
         narrator={narrator}
       />
     </div>

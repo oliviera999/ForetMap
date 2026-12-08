@@ -1,4 +1,4 @@
-import { GLJetonGemme } from './GLJetonGemme.jsx';
+import { GLGemme } from './GLGemme.jsx';
 
 // Libellés d'aide adaptés aux enfants (9–12 ans) : expliquent « ce que c'est »
 // derrière les cœurs et les gemmes, réutilisés en title + aria-label.
@@ -33,8 +33,7 @@ export function GLVitalityCounts({
         title={gemmesSeules ? GEMMES_HELP : POWER_HELP}
         aria-label={gemmesSeules ? GEMMES_HELP : POWER_HELP}
       >
-        <GLJetonGemme className="foretmap-emoji-text-mixed" />{' '}
-        <span className="gl-vitality-count-value">{Number(power) || 0}</span>
+        <GLGemme /> <span className="gl-vitality-count-value">{Number(power) || 0}</span>
       </span>
       {showHint ? (
         <small className="gl-hint gl-vitality-hint">
@@ -48,7 +47,7 @@ export function GLVitalityCounts({
 }
 
 /**
- * Bourse du joueur dans la barre du haut. « Tenir à deux » (ensemble unifié, M1) : une seule
+ * Bourse du joueur dans la barre du haut. Une seule gemme (`DEC-114`) : `GLGemme`. « Tenir à deux » (ensemble unifié, M1) : une seule
  * bourse, les gemmes (`gemmesSeules`), et la plume du chapardeur (vue de l'élève concerné et du
  * prof seulement — personne d'autre ne sait qui). Jeu classique : cœurs et gemmes.
  */
@@ -111,8 +110,8 @@ export function GLVitalityAdjustButtons({
           <GLVitalityCounts power={power} gemmesSeules />
         </div>
         <div className="gl-vitality-adjust-row">
-          <span className="gl-vitality-adjust-label foretmap-emoji-text-mixed" aria-hidden>
-            💎
+          <span className="gl-vitality-adjust-label" aria-hidden>
+            <GLGemme />
           </span>
           <button
             type="button"
@@ -165,8 +164,8 @@ export function GLVitalityAdjustButtons({
         </button>
       </div>
       <div className="gl-vitality-adjust-row">
-        <span className="gl-vitality-adjust-label foretmap-emoji-text-mixed" aria-hidden>
-          💎
+        <span className="gl-vitality-adjust-label" aria-hidden>
+          <GLGemme />
         </span>
         <button
           type="button"

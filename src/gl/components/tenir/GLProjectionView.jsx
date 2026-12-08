@@ -18,12 +18,40 @@ import { MusicPlayer } from '../MusicPlayer.jsx';
 import { resolvePlateauMusicBiomeSlug } from '../../utils/glPlateauMusicProgress.js';
 import { GL_ICONE_VOILE, tableDeJeuActive, useGlTableDeJeu } from '../../utils/glTableDeJeu.js';
 import { GLIconePeinte } from '../GLIconePeinte.jsx';
+import { GLPageTexte } from '../GLPageTexte.jsx';
 import { GLMascotCatalogProvider } from '../../context/GLMascotCatalogContext.jsx';
 import { useGlOverlay } from '../../utils/glOverlayQueue.js';
 import { GLMomentFort } from './GLMomentFort.jsx';
 import { mondeEnCours, racineDuMonde } from '../../utils/glMondeDeLaTable.js';
 import { useGlTourSons } from '../../hooks/useGlTourSons.js';
 import { GL_TEMPS_REEL_REFUSE } from '../../constants/tempsReel.js';
+
+/** Ordinal du monde, selon le numéro de plateau du chapitre (1 à 4). */
+const ORDINAUX_DU_MONDE = Object.freeze({
+  1: 'Premier',
+  2: 'Deuxième',
+  3: 'Troisième',
+  4: 'Quatrième',
+});
+
+/** Préfixe « Chapitre N — » du titre d'un chapitre (tiret cadratin, demi-cadratin ou court). */
+const PREFIXE_CHAPITRE = /^\s*chapitre\s+\d+\s*[—–-]\s*/i;
+
+/**
+ * Titre de la projection (`DEC-117`) : le monde et le chapitre, jamais le nom de la partie.
+ * « Chapitre 1 — Tropiques africains », plateau 1 → « Premier monde · Tropiques africains ».
+ * Sans plateau connu : le titre du chapitre tel quel ; sans chapitre : « La caravane ».
+ * @param {{ chapter_title?: string|null, chapter_plateau_number?: number|string|null }|null} game
+ * @returns {string}
+ */
+export function titreDeProjection(game) {
+  const titre = String(game?.chapter_title || '').trim();
+  if (!titre) return 'La caravane';
+  const ordinal = ORDINAUX_DU_MONDE[Number(game?.chapter_plateau_number)];
+  if (!ordinal) return titre;
+  const nom = titre.replace(PREFIXE_CHAPITRE, '').trim() || titre;
+  return `${ordinal} monde · ${nom}`;
+}
 
 /** États d'une page du carnet → libellé affiché (jamais l'état brut). */
 export const PAGE_ETAT_LABELS = Object.freeze({
@@ -413,7 +441,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
         data-vue={carteOuverte ? 'carte' : 'plateau'}
       >
         <header className="gl-projection__banner">
-          <h1>{state?.game?.name || 'Projection'}</h1>
+          <h1>{titreDeProjection(state?.game)}</h1>
           <p className="gl-projection__tour" data-testid="gl-projection-tour">
             {/* Le pictogramme du voile : un repère fixe, à côté des mots qui le nomment (la phase
               « Le voile avance », sa case). Décoratif ; sans image, le texte seul. */}
@@ -486,7 +514,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
               {page ? (
                 <blockquote className="gl-tour-passeur">
                   {accroche && page.titre ? <strong>{page.titre}</strong> : null}
-                  <p>{page.texte}</p>
+                  <GLPageTexte texte={page.texte} />
                 </blockquote>
               ) : null}
               <div className="gl-projection__carte-suite">

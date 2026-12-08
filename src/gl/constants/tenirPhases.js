@@ -32,7 +32,10 @@ export const PHASE_CONSOLE = Object.freeze(
   ),
 );
 
-/** Texte quand aucun tour n'est ouvert (écran d'équipe, projection). */
+/**
+ * Texte quand aucun tour n'est ouvert : la carte du moment de l'écran d'équipe, et la projection.
+ * Le bandeau de l'équipe ne le répète pas (DEC-106).
+ */
 export const PHASE_AUCUN_TOUR = 'Le prof ouvre bientôt le tour.';
 
 /** Libellé élève d'une phase ; chaîne vide pour une phase inconnue ou absente (jamais la clé). */

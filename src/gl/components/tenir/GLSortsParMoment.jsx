@@ -16,11 +16,15 @@ function cout(sort) {
  * veillée »). Le serveur ne sert que les sorts lançables et payables à cet instant.
  *
  * `refreshKey` : change à chaque évènement du tour (jet, phase…) pour relire les fenêtres.
+ *
+ * `conseil` : la phrase « C'est le moment de l'Assistante ou de l'Assistant. » en tête. La carte
+ * du moment l'éteint : sa plaque de rôle dit déjà qui joue (DEC-110, une seule mention du rôle).
  */
 export function GLSortsParMoment({
   gameId,
   teamId = null,
   refreshKey = 0,
+  conseil = true,
   disabled = false,
   onJeter,
 }) {
@@ -51,7 +55,7 @@ export function GLSortsParMoment({
   if (!moments) return null;
   return (
     <section className="gl-sorts-moments gl-gameplay-block" data-testid="gl-sorts-moments">
-      <p className="gl-hint gl-role-conseil">{ROLES_EN_CONSEIL.jeter}</p>
+      {conseil ? <p className="gl-hint gl-role-conseil">{ROLES_EN_CONSEIL.jeter}</p> : null}
       {moments.length === 0 ? <p className="gl-hint">Aucun sort lançable maintenant.</p> : null}
       {moments.map((moment) => (
         <div key={moment.key} className="gl-sorts-moments__moment" data-moment={moment.key}>

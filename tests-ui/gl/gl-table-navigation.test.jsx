@@ -15,10 +15,12 @@ import { GL_DISCOVERY_TOURS, GL_RELAUNCH_STEP } from '../../src/gl/constants/glD
 import { GL_MODULE_DEFAULTS } from '../../src/gl/constants/modules.js';
 import { filterGlTabs } from '../../src/gl/utils/glAppShellHelpers.js';
 import { GLBottomNav } from '../../src/gl/components/GLMobileNav.jsx';
+import { GL_BOTTOM_NAV_MAX_TABS } from '../../src/gl/components/GLTopBar.jsx';
 
 /**
  * La table de jeu II (lot ecrans-8) — la navigation d'un élève : cinq onglets, « Comprendre le
- * jeu », trois onglets et « Plus » au téléphone. Garde-fous des textes nouveaux.
+ * jeu ». Au téléphone, les cinq onglets dans la barre du bas, sans « Plus » (`DEC-111`, lot
+ * compte-1). Garde-fous des textes nouveaux.
  */
 
 const allModules = Object.fromEntries(Object.keys(GL_MODULE_DEFAULTS).map((k) => [k, true]));
@@ -54,53 +56,56 @@ describe('table de jeu — navigation d’un élève', () => {
     }
   });
 
-  test('téléphone : Mon sac, Le chemin, Le carnet en bas ; « Plus » pour La nature et La caravane', () => {
+  test('téléphone : les cinq onglets en bas, sans « Plus » (DEC-111)', () => {
     const tabs = filterGlTabs({
       modules: allModules,
       vitalityEnabled: true,
       chasse: true,
       showStaffAdminUi: false,
     });
-    const epingles = tabs.filter((tab) => GL_MOBILE_PRIMARY_TAB_IDS.includes(tab.id));
-    expect(epingles.map((tab) => tab.label)).toEqual(['Mon sac', 'Le chemin', 'Le carnet']);
-    const reste = tabs.filter((tab) => !GL_MOBILE_PRIMARY_TAB_IDS.includes(tab.id));
-    expect(reste.map((tab) => tab.label)).toEqual(['La nature', 'La caravane']);
-
-    const { rerender } = render(
+    expect(tabs.length).toBeLessThanOrEqual(GL_BOTTOM_NAV_MAX_TABS);
+    render(
       <GLBottomNav
-        primaryTabs={epingles}
-        overflowCount={reste.length}
+        primaryTabs={tabs}
         activeTab="nature"
         onTabChange={() => {}}
-        onOpenDrawer={() => {}}
         tabIdPrefix="gl-tab"
         panelIdPrefix="gl-tabpanel"
         peint
-        moreActive
       />,
     );
     expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual([
       'Mon sac',
       'Le chemin',
       'Le carnet',
+      'La nature',
+      'La caravane',
     ]);
-    const plus = screen.getByRole('button', { name: /Plus d'onglets \(2 disponibles\)/ });
-    expect(plus).toHaveClass('is-active');
+    expect(screen.queryByRole('button', { name: /Plus d'onglets/ })).toBeNull();
+    expect(screen.getByRole('tab', { name: 'La nature' })).toHaveAttribute('aria-selected', 'true');
+  });
 
-    // Sur une page de « Comprendre le jeu » (hors de la barre), « Plus » n'est pas en surbrillance.
-    rerender(
+  test('staff (plus de cinq onglets) : trois épinglés et « Plus »', () => {
+    const tabs = filterGlTabs({
+      modules: allModules,
+      vitalityEnabled: true,
+      chasse: true,
+      showStaffAdminUi: true,
+    });
+    expect(tabs.length).toBeGreaterThan(GL_BOTTOM_NAV_MAX_TABS);
+    const epingles = tabs.filter((tab) => GL_MOBILE_PRIMARY_TAB_IDS.includes(tab.id));
+    render(
       <GLBottomNav
         primaryTabs={epingles}
-        overflowCount={reste.length}
-        activeTab="monde-gl"
+        overflowCount={tabs.length - epingles.length}
+        activeTab="mj"
         onTabChange={() => {}}
         onOpenDrawer={() => {}}
         tabIdPrefix="gl-tab"
         panelIdPrefix="gl-tabpanel"
-        peint
-        moreActive={false}
+        moreActive
       />,
     );
-    expect(screen.getByRole('button', { name: /Plus d'onglets/ })).not.toHaveClass('is-active');
+    expect(screen.getByRole('button', { name: /Plus d'onglets/ })).toHaveClass('is-active');
   });
 });

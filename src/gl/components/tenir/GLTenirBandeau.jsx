@@ -1,7 +1,7 @@
 import { GLButton } from '../ui/GLButton.jsx';
 import { GLMascotAvatar } from '../GLMascotAvatar.jsx';
 import { GLSablier } from './GLSablier.jsx';
-import { PHASE_AUCUN_TOUR, titreDuTour } from '../../constants/tenirPhases.js';
+import { titreDuTour } from '../../constants/tenirPhases.js';
 import { boursesDeLEquipe } from '../../utils/glTenirMoment.js';
 import { GLIconePeinte } from '../GLIconePeinte.jsx';
 import { GLJetonGemme } from '../GLJetonGemme.jsx';
@@ -11,6 +11,9 @@ import { GL_ICONE_VOILE } from '../../utils/glTableDeJeu.js';
  * Bandeau de l'écran d'équipe (« Tenir à deux », écrans de séance) : une seule ligne, toujours
  * visible — la mascotte et le nom de l'équipe, la phase en mots d'élève, le sablier s'il
  * tourne, les bourses de chacun, et le bouton du tiroir « L'équipe ».
+ *
+ * Sans tour ouvert, il ne dit rien de la phase : « Le prof ouvre bientôt le tour. » est sur la
+ * carte du moment, et ne se lit pas deux fois (DEC-106, audit B12).
  *
  * Il remplace l'en-tête de session et l'en-tête d'équipe : plus de mot de surface, plus de
  * bouton « Actualiser ». L'icône de reconnexion n'apparaît que si `reconnexion` est vrai
@@ -43,6 +46,8 @@ export function GLTenirBandeau({
 }) {
   if (!team) return null;
   const bourses = boursesMasquees ? [] : boursesDeLEquipe(membres);
+  // « Tour 3 — À vous de jouer » ; aucun tour ouvert : rien (la carte du moment le dit).
+  const titre = titreDuTour(round);
   return (
     <header className="gl-tenir-bandeau" data-testid="gl-tenir-bandeau">
       <div className="gl-tenir-bandeau__equipe">
@@ -58,12 +63,14 @@ export function GLTenirBandeau({
       {/* Phase, sablier et bourses : sur une ligne si la place y est, sinon les bourses passent
           dessous (la feuille de style décide, sans rien cacher). */}
       <div className="gl-tenir-bandeau__milieu">
-        <p className="gl-tenir-bandeau__phase" data-testid="gl-tenir-phase">
-          {table && round?.phase === 'souffle' ? (
-            <GLIconePeinte cle={GL_ICONE_VOILE} className="gl-icone-voile" />
-          ) : null}
-          {titreDuTour(round) || PHASE_AUCUN_TOUR}
-        </p>
+        {titre ? (
+          <p className="gl-tenir-bandeau__phase" data-testid="gl-tenir-phase">
+            {table && round?.phase === 'souffle' ? (
+              <GLIconePeinte cle={GL_ICONE_VOILE} className="gl-icone-voile" />
+            ) : null}
+            {titre}
+          </p>
+        ) : null}
         {/* Sablier du tour : même état que la console du prof ; l'équipe le voit sans le régler. */}
         {sablier?.phase && round?.phase === 'jeu' ? (
           <GLSablier
@@ -119,7 +126,7 @@ export function GLTenirBandeau({
             aria-controls={tiroirId}
             onClick={onTiroir}
             data-testid="gl-tenir-tiroir-bouton"
-            // Le tiroir contient le carnet : la page trouvée y vole (lot ecrans-10).
+            // Une page trouvée se lit dans ce panneau (geste « Lire ») : elle y vole (ecrans-10).
             data-gl-cible-page="carnet"
           >
             <span aria-hidden="true">☰</span> L’équipe

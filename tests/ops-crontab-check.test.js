@@ -145,6 +145,8 @@ test('crontab vide signalée', () => {
   const { stdout } = run(t);
   assert.match(stdout, /CRONTAB VIDE/);
   assert.match(stdout, /\[1\] déploiement automatique\s+ABSENTE/);
+  // Keepalive porté par le cron de déploiement (ligne 1) : la ligne 4 n'est plus exigée.
+  assert.match(stdout, /\[4\] keepalive \(facultatif, fait par 1\)\s+absente \(facultative\)/);
 });
 
 test('clés du .env (noms), clé de sauvegarde, journaux, dernière sauvegarde', () => {
