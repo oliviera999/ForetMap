@@ -17,6 +17,8 @@ const {
   buildVoyageurProgress,
   buildSpellState,
   VOYAGEUR_SPELLS,
+  MASCOT_GESTURES,
+  REGARD_SOURCES,
   SPELL_RECHARGE_POINTS,
 } = require('../lib/glVoyageur');
 const {
@@ -276,6 +278,19 @@ test('Seconde chance : sans charge 409, rechargée à la traversée suivante', a
     .set('Authorization', `Bearer ${playerToken}`)
     .send({ target: `species:${ref}` })
     .expect(200);
+});
+
+test('libellés servis à l’élève : « page », jamais « feuillet » (DEC-113)', () => {
+  const textes = [
+    ...Object.values(REGARD_SOURCES).flatMap((sources) => sources.map((s) => s.label)),
+    ...VOYAGEUR_SPELLS.flatMap((s) => [s.name, s.description, s.emptyTargets]),
+    ...MASCOT_GESTURES.flatMap((g) => [g.name, ...Object.values(g.bubble || {})]),
+  ].filter(Boolean);
+  assert.ok(textes.length > 10);
+  for (const texte of textes) assert.doesNotMatch(texte, /feuillet/i, texte);
+  const loin = REGARD_SOURCES.loin.map((s) => s.label);
+  assert.ok(loin.includes('Pages trouvées'));
+  assert.ok(loin.includes('Pages lues'));
 });
 
 test('Seconde chance : cible absente → 404, charge non consommée', async () => {

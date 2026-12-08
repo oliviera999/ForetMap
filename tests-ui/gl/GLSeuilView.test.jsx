@@ -60,7 +60,7 @@ function makeView(overrides = {}) {
       proche: { points: 6, sources: [{ key: 'species', label: 'Espèces étudiées', count: 6 }] },
       loin: {
         points: 1,
-        sources: [{ key: 'feuillets_found', label: 'Feuillets trouvés', count: 1 }],
+        sources: [{ key: 'feuillets_found', label: 'Pages trouvées', count: 1 }],
       },
     },
     grimoire: [
@@ -467,7 +467,7 @@ describe('GLSeuilView', () => {
     );
     expect(screen.getByRole('progressbar', { name: /Regard du proche : 6 points/ })).toBeTruthy();
     expect(screen.getByRole('progressbar', { name: /Regard du loin : 1 points/ })).toBeTruthy();
-    // Les sources d'un regard ne sont plus détaillées ici (« Feuillets trouvés » a disparu).
+    // Les sources d'un regard ne sont plus détaillées ici (« Feuillets trouvés » a disparu de l'écran).
     expect(moi.textContent).not.toMatch(/feuillet|Espèces étudiées/i);
     expect(screen.getByText('Les Ronces')).toBeInTheDocument();
     expect(screen.getByText(/campe entre deux séances/)).toBeInTheDocument();
