@@ -934,8 +934,14 @@
  */
 .gl-auth:has(> .gl-class-link.gl-table) {
   display: block;
+  box-sizing: border-box;
+  width: 100%;
   max-width: none;
+  margin: 0;
   padding: 0;
+}
+.gl-class-link.gl-table {
+  width: 100%;
 }
 .gl-class-link.gl-table {
   --gl-surface: var(--gl-parchemin);

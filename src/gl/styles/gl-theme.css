@@ -634,7 +634,8 @@ body.gl-body {
   padding: 0 4px;
   border: none;
   background: none;
-  color: var(--gl-color-primary);
+  /* L'encre de la carte (ou de la pastille sous la carte) : AA partout, table allumée ou non. */
+  color: inherit;
   font: inherit;
   font-size: var(--text-sm);
   text-decoration: underline;
@@ -645,7 +646,7 @@ body.gl-body {
   text-decoration-thickness: 2px;
 }
 .gl-auth-lien:focus-visible {
-  outline: 2px solid var(--gl-color-primary);
+  outline: 2px solid currentColor;
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -1070,13 +1071,14 @@ button.gl-brand-hub__card {
  * sans cette garde, `.gl-form button` pesait (0,1,1) contre (0,1,0) pour
  * `.gl-btn--secondary` et écrasait toutes les variantes dans les formulaires —
  * « Annuler » devenait identique à « Valider » et « Supprimer » perdait son rouge.
+ * Les liens discrets de la connexion (`.gl-auth-lien`, `DEC-112`) en sont exclus aussi.
  *
  * Les propriétés typographiques et de mise en boîte sont explicites : un
  * <button> n'hérite ni de la police ni de l'alignement de son conteneur.
  * ------------------------------------------------------------------------ */
 
 .gl-btn,
-.gl-form button:not(.gl-btn),
+.gl-form button:not(.gl-btn, .gl-auth-lien),
 .gl-inline-actions button:not(.gl-btn) {
   display: inline-flex;
   align-items: center;
@@ -1106,7 +1108,7 @@ button.gl-brand-hub__card {
 
 @media (hover: hover) {
   .gl-btn:hover,
-  .gl-form button:not(.gl-btn):hover,
+  .gl-form button:not(.gl-btn, .gl-auth-lien):hover,
   .gl-inline-actions button:not(.gl-btn):hover {
     transform: translateY(-1px);
     box-shadow: var(--gl-shadow-sm);
@@ -1114,7 +1116,7 @@ button.gl-brand-hub__card {
 }
 
 .gl-btn:active,
-.gl-form button:not(.gl-btn):active,
+.gl-form button:not(.gl-btn, .gl-auth-lien):active,
 .gl-inline-actions button:not(.gl-btn):active {
   transform: scale(0.95);
   box-shadow: none;
@@ -1122,7 +1124,7 @@ button.gl-brand-hub__card {
 
 /* Un bouton désactivé ne doit ni réagir au survol ni se faire passer pour actif. */
 .gl-btn:disabled,
-.gl-form button:not(.gl-btn):disabled,
+.gl-form button:not(.gl-btn, .gl-auth-lien):disabled,
 .gl-inline-actions button:not(.gl-btn):disabled {
   opacity: 0.55;
   cursor: not-allowed;
@@ -1131,7 +1133,7 @@ button.gl-brand-hub__card {
 }
 
 .gl-btn:focus-visible,
-.gl-form button:focus-visible,
+.gl-form button:not(.gl-auth-lien):focus-visible,
 .gl-inline-actions button:focus-visible,
 .gl-form input:focus-visible,
 .gl-form textarea:focus-visible,

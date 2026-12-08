@@ -159,6 +159,28 @@ test.describe('GL — tablettes d’équipe par le lien de classe', () => {
       if (i === 0) {
         await expect(t.page.getByTestId(`gl-class-link-team-${ctx.teams[3].id}`)).toBeVisible();
         await t.page.screenshot({ path: 'docs/captures/tenir-v2/tablette-choix-equipe.png' });
+        // DEC-112 (lot compte-1) : grille 2 × 2 sur la table de jeu, sans défilement en
+        // 1280 × 800, sans « Actualiser ».
+        await t.page.setViewportSize({ width: 1280, height: 800 });
+        await expect(t.page.getByTestId('gl-class-link')).toHaveClass(/gl-table/);
+        await expect(t.page.getByRole('button', { name: 'Actualiser' })).toHaveCount(0);
+        const grille = await t.page.evaluate(() => ({
+          page: document.scrollingElement.scrollHeight,
+          vue: window.innerHeight,
+          table: document.querySelector('.gl-class-link').getBoundingClientRect().width,
+          largeur: document.documentElement.clientWidth,
+          colonnes: getComputedStyle(
+            document.querySelector('.gl-class-link__grid'),
+          ).gridTemplateColumns.split(' ').length,
+        }));
+        expect(grille.page, 'le choix d’équipe ne défile pas').toBeLessThanOrEqual(grille.vue);
+        expect(grille.colonnes).toBe(2);
+        expect(grille.table, 'le bois couvre toute la fenêtre').toBeGreaterThanOrEqual(
+          grille.largeur - 1,
+        );
+        await t.page.screenshot({
+          path: 'docs/captures/gl-interface/compte-1/choix-equipe-1280x800.png',
+        });
       }
       await t.page.getByTestId(`gl-class-link-team-${team.id}`).click();
       // Sessions protégées (M13) : la tablette demande à rejoindre l'équipe, et attend.
@@ -166,6 +188,14 @@ test.describe('GL — tablettes d’équipe par le lien de classe', () => {
       await expect(t.page.getByTestId('gl-class-link-attente')).toContainText(team.name);
       if (i === 0) {
         await t.page.screenshot({ path: 'docs/captures/tenir-v2/tablette-attente.png' });
+        // DEC-112 : le texte mot pour mot, avec le décompte réel de la demande.
+        await expect(t.page.getByTestId('gl-class-link-attente')).toContainText(
+          /Votre demande attend une réponse\. Elle s’éteint dans 0[012]:[0-5]\d, puis elle repart toute seule\./,
+        );
+        await t.page.screenshot({
+          path: 'docs/captures/gl-interface/compte-1/attente-1280x800.png',
+        });
+        await t.page.setViewportSize(TABLETTE.viewport);
       }
       tablettes.push({ ...t, team });
     }
@@ -483,10 +513,18 @@ test.describe('GL — tablettes d’équipe par le lien de classe', () => {
     await expect(
       pageEleve.getByRole('banner').getByRole('button', { name: 'Comprendre le jeu' }),
     ).toBeVisible();
-    const bulles = await pageEleve
-      .locator('[data-testid="gl-tenir-action"] :is(.gl-olu-portrait, .gl-olu-bulle)')
-      .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().bottom));
-    for (const bas of bulles) expect(bas).toBeLessThanOrEqual(tel.nav.y + 1);
+    // La feuille d'action défile seule ; elle s'arrête au-dessus de la barre du bas : amenée à
+    // l'écran, la bulle d'Olu y tient entière, jamais sous la barre.
+    const olus = pageEleve.locator(
+      '[data-testid="gl-tenir-action"] :is(.gl-olu-portrait, .gl-olu-bulle)',
+    );
+    for (let k = 0; k < (await olus.count()); k += 1) {
+      await olus.nth(k).scrollIntoViewIfNeeded();
+      const bas = await olus.nth(k).evaluate((el) => el.getBoundingClientRect().bottom);
+      expect(bas, 'la bulle d’Olu reste au-dessus de la barre du bas').toBeLessThanOrEqual(
+        tel.nav.y + 1,
+      );
+    }
     await pageEleve.screenshot({
       path: 'docs/captures/gl-interface/compte-1/telephone-tour-390x844.png',
     });

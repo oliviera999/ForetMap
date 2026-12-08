@@ -111,6 +111,12 @@ test.describe('G&L — connexion et vitrine sur la table de jeu (lot ecrans-8)',
     // Leur barre garde ses entrées ; « Le monde G&L » montre les pages de « Comprendre le jeu ».
     await expect(page.getByRole('tab', { name: 'Pour les parents' })).toBeVisible();
     await expect(page.getByRole('tab', { name: 'Le monde G&L' })).toBeVisible();
+    // DEC-111 (lot compte-1) : la vitrine a sa propre mémoire de visite ; l'accueil d'Olu s'y
+    // ouvre une fois et ne se ferme plus au premier changement d'onglet : on le referme.
+    const visite = page.locator('.discovery-tour');
+    await expect(visite).toBeVisible({ timeout: 15_000 });
+    await page.keyboard.press('Escape');
+    await expect(visite).toBeHidden();
     await page.screenshot({ path: `${DOSSIER}/vitrine-parents.png` });
     await page.getByRole('tab', { name: 'Le monde G&L' }).click();
     await expect(
