@@ -13,6 +13,7 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 - Avis élevé GHSA-2756-j7rr-9464 (`unzipper` ≤ 0.12.3, écriture de fichier hors du dossier cible par « Zip Slip ») : `exceljs` 4.4.0, sa dernière version, exige encore `unzipper` ^0.10. Une surcharge `overrides.exceljs.unzipper` impose 0.12.5, ce qui débloque l'étape `npm audit` de la CI, rouge sur `main` depuis le 8 décembre. Lecture vérifiée : `xlsx.load` (utilisé par `lib/spreadsheet.js`) et le lecteur en flux `WorkbookReader` (seul consommateur d'`unzipper`).
 - Groupe Dependabot `npm-patch-minor` : 25 mises à jour de correctif ou mineures (dont `nodemailer` 10.6.1, `pdfkit` 0.21.0, `vite` 8.4.0, `vitest` 5.1.2, `eslint` 10.16.0, `prettier` 3.10.1).
+- Corrigé au passage — G&L, prise de contrôle (A22) : `signGlToken` lisait l'heure avant d'attendre les réglages, puis laissait `jsonwebtoken` la relire pour `iat`. Si une seconde tombait entre les deux, le jeton rendu par « Quitter » expirait une seconde **après** la session d'origine. `iat` et `exp` sont désormais posés en absolu, à partir d'une seule lecture. Le test « dix allers-retours n'allongent rien » l'avait attrapé en CI.
 
 ### Documentation — G&L : kit du chantier « interface joueurs » (audit du 8 décembre 2026)
 
