@@ -137,7 +137,7 @@ EXPECTED="1;déploiement automatique;scripts/auto-deploy-cron\.sh;foretmap-auto-
 2b;vérif. sauvegarde (facultatif);scripts/db-backup-verify\.sh;db-backup-verify.log;0
 2c;copie hors serveur (facultatif);scripts/db-backup-offsite\.sh;db-backup-offsite.log;0
 3;sonde de disponibilité;scripts/uptime-check\.sh;uptime.log;1
-4;keepalive (/api/health);curl.*/api/health;;1
+4;keepalive (facultatif, fait par 1);curl.*/api/health;;0
 5;purge de conservation;scripts/retention-purge-cron\.sh;retention-purge.log;1
 6;simulation Moodle (facultatif);scripts/moodle-sync-cron\.sh;moodle-sync.log;0
 7;fichiers orphelins (facultatif);db:uploads:reconcile;reconcile-uploads.log;0
