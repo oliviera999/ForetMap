@@ -28,12 +28,12 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-interface-integra
 | `tablette-2` | tablette | 1 | `tablette-1` | fumée | Fable | fusionné (812bcc8) |
 | `tablette-3` | tablette | 1 | `tablette-2` | fumée | Opus | fusionné (101dc63) |
 | `compte-1` | compte | 1 | — | fumée | Opus | fusionné (5c57e24) |
-| `compte-2` | compte | 2 | `compte-1`, `textes-1` | fumée | Fable | faite (branche `734e570`, 22 h 30), fusion retenue jusqu'au portage de la vague 1 |
-| `compte-3` | compte | 2 | `compte-2` | fumée | Opus | à faire |
+| `compte-2` | compte | 2 | `compte-1`, `textes-1` | fumée | Fable | fusionné (après la vague 1) |
+| `compte-3` | compte | 2 | `compte-2` | fumée | Opus | en cours (lancé à 23 h 50) |
 | `compte-4` | compte | 2 | `compte-3` | seuils | Fable | à faire |
 | `fin-1` | fin | 3 | tous | complet | Opus | à faire |
 
-Sessions de lot lancées : 8 sur 11. Reprises lancées : 0 sur 6.
+Sessions de lot lancées : 9 sur 11. Reprises lancées : 0 sur 6.
 
 Note 16 h 30 : les trois lots et le vérificateur se sont arrêtés vers 15 h 10 sur la limite d'usage de cinq
 heures (HTTP 429), sans erreur de leur part. Repris à 16 h 30, à la demande d'Oliv (« Reprends et fais reprendre
@@ -46,8 +46,8 @@ sens du plafond. `main` est passé entre-temps à v1.271.15 (hors chantier) : la
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 7 / 7 | | | | |
-| 2 | 0 / 3 | | | | |
+| 1 | 7 / 7 | [#857](https://github.com/oliviera999/ForetMap/pull/857) | `f36a818` | (attendue) | (à constater) |
+| 2 | 1 / 3 | | | | |
 | 3 | 0 / 1 | | | | |
 
 ## Mesures de départ du banc
@@ -95,6 +95,7 @@ trouvées, attendus manqués)
 | 22 h 04 | `tablette-2` | `812bcc8` (branche `c72751f`) | fumée : ensemble-unifie 10/10 vert (deux passes) ; multi-appareils identique au départ | Fusion de l'intégration et de `main` v1.271.13 sans conflit côté lot. `npm test` : échecs hors G&L de base salie. Playwright 1.65.2 (après `main`) veut Chromium 1255, installé dans `/opt/pw-browsers` |
 | 22 h 59 | `tablette-3` | `101dc63` (branche `aab225c`) | fumée : ensemble-unifie 10/10 vert ; multi-appareils identique au départ | Écart dit : file des lignes dans `useGlTenirOlu.js`, et `gl-table.css` touché. CSS de l'écran de connexion à 358,6 / 360 Ko. Vague 1 complète : clôture lancée |
 | 23 h 47 | clôture vague 1 | `5bb5c9a` | ensemble-unifie 10/10 vert, identique au départ ; multi-appareils identique au départ | Fragments reportés dans `CHANGELOG.md`, aucune migration, `main` v1.272.0 fusionné sans conflit (auth Google seulement, hors G&L ; lint, build, check:runtime/bundle et 69 tests auth/produits relancés verts). `npm test` 7719, 4 remote-media connus ; `test:ui` 1 FoodWebView connu ; e2e G&L 85 verts, 1 instable (`gl-tenir-tablettes` « quatre tablettes », vert seul sur base neuve, deux fois). Écart 7701 → 7664 expliqué : sorties TAP tronquées par `--test-force-exit` sur quelques fichiers purs (aucun fichier perdu, décompte variable) |
+| 23 h 49 | `compte-2` | (ce commit) (branche `734e570`) | fumée : ensemble-unifie 10/10 vert ; multi-appareils identique au départ | Fusionné une fois la vague 1 portée sur `main` (PR #857, 23 h 48) |
 
 ## Questions pour Oliv
 
