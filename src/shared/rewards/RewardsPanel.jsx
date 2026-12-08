@@ -53,7 +53,7 @@ function ProgressBar({ entry, progress }) {
   );
 }
 
-function RewardCard({ entry, earned, progress }) {
+function RewardCard({ entry, earned, progress, sansVerrou }) {
   const got = earned.length > 0;
   const last = earned[earned.length - 1];
   return (
@@ -64,7 +64,7 @@ function RewardCard({ entry, earned, progress }) {
     >
       <div className="reward-card__head">
         <span className="reward-card__emoji" aria-hidden="true">
-          {got ? entry.emoji : '🔒'}
+          {got || sansVerrou ? entry.emoji : '🔒'}
         </span>
         <span className="reward-card__title">
           {entry.title}
@@ -103,11 +103,12 @@ function RewardCard({ entry, earned, progress }) {
  *  - `readOnly` : consultation (statistiques, fiche d'un élève vue par un adulte) — aucune
  *    célébration, aucun `onSeen` ;
  *  - sinon, les badges pas encore vus déclenchent une célébration regroupée (une seule fois par
- *    page, voir `useRewardsCelebration`) ; à sa fermeture, `onSeen` marque les annonces vues.
+ *    page, voir `useRewardsCelebration`) ; à sa fermeture, `onSeen` marque les annonces vues ;
+ *  - `sansVerrou` : un badge à obtenir montre son dessin, pas un cadenas (« Mon sac » de G&L).
  *
  * @param {{ data: object, onSeen?: Function, readOnly?: boolean, title?: string,
  *   narrator?: object|null, extraPools?: object|null, headingLevel?: 2|3,
- *   testId?: string }} props
+ *   testId?: string, sansVerrou?: boolean }} props
  */
 export function RewardsPanel({
   data,
@@ -118,6 +119,7 @@ export function RewardsPanel({
   extraPools = null,
   headingLevel = 2,
   testId = 'pedago-rewards',
+  sansVerrou = false,
 }) {
   const catalogue = useMemo(
     () => (Array.isArray(data?.catalogue) ? data.catalogue : []),
@@ -164,6 +166,7 @@ export function RewardsPanel({
                 entry={entry}
                 earned={earnedOf(entry, rewards)}
                 progress={progressByKey.get(entry.key)}
+                sansVerrou={sansVerrou}
               />
             ))}
           </ul>

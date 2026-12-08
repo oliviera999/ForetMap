@@ -53,7 +53,8 @@ réussi, une arrivée ne rapportent aucune gemme, et une erreur n'en coûte aucu
 
 Un sort se paie en gemmes par la seule équipe qui le lance. Le coût se partage **seul**, à parts égales, entre les
 membres présents et pas en retrait (le reste au plus riche) ; un membre à zéro ne verse pas ; la réserve paie d'abord.
-Sur une tablette, personne n'a rien à calculer ; au tableau, le pot n'affiche que son total.
+Sur une tablette, personne n'a rien à calculer ; au tableau, le pot n'affiche que son total. À l'écran, le prix d'un
+sort se lit en gemmes, avec la gemme dessinée ; celui de la Progression se lit « à la case ».
 
 ### Le Marché
 
@@ -162,7 +163,8 @@ Les sorts se rangent à l'écran en **cinq moments** : « Avant de lancer », «
 - **Le grimoire du voyageur**, personnel et gratuit, un usage par chapitre, débloqué par le niveau de l'élève, lu dans
   « Mon sac » : la Loupe (écarte une mauvaise réponse pendant une question), la Mémoire (relire une page pâlie), le
   Flair (une fouille personnelle en veillée : le verdict seulement). La Seconde chance n'a d'objet que si un délai
-  d'attente après une erreur à une fiche est réglé (c'est le cas sur la plateforme du lycée : une heure).
+  d'attente après une erreur à une fiche est réglé (c'est le cas sur la plateforme du lycée : une heure). « Mon
+  sac » ne montre que les sorts prêts ; le prochain à s'ouvrir tient en une ligne (« Au niveau 3 : … »).
 
 ### Régler un sort depuis l'interface (admin)
 

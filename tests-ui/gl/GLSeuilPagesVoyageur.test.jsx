@@ -135,4 +135,36 @@ describe('Le Seuil — Lettre et Mentorat', () => {
     expect(screen.queryByRole('button')).toBeNull();
     expect(screen.getByText(/Mentorat réussi/)).toBeTruthy();
   });
+
+  test('`enCarte` (carte « Mes sorts » de Mon sac) : un sous-bloc titré en niveau 4, sans cadre de carte', () => {
+    const lettre = { id: 4, statut: 'en_relecture', amorces };
+    const mentorat = { id: 9, statut: 'prevu', consigne: 'Prépare trois choses.' };
+    const { unmount } = render(
+      <>
+        <GLSeuilLettre lettre={lettre} onEcrire={vi.fn()} enCarte />
+        <GLSeuilMentorat mentorat={mentorat} onRetenter={vi.fn()} enCarte />
+      </>,
+    );
+    expect(screen.getByRole('heading', { name: 'Ma Lettre', level: 4 })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Mon Mentorat', level: 4 })).toBeTruthy();
+    for (const id of ['gl-seuil-lettre', 'gl-seuil-mentorat']) {
+      const bloc = screen.getByTestId(id);
+      expect(bloc.classList.contains('gl-seuil-sousbloc')).toBe(true);
+      expect(bloc.classList.contains('gl-seuil-grimoire')).toBe(false);
+    }
+    unmount();
+
+    // Par défaut (hors carte) : un bloc à lui, titré en niveau 3.
+    render(
+      <>
+        <GLSeuilLettre lettre={lettre} onEcrire={vi.fn()} />
+        <GLSeuilMentorat mentorat={mentorat} onRetenter={vi.fn()} />
+      </>,
+    );
+    expect(screen.getByRole('heading', { name: 'Ma Lettre', level: 3 })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Mon Mentorat', level: 3 })).toBeTruthy();
+    expect(screen.getByTestId('gl-seuil-lettre').classList.contains('gl-seuil-grimoire')).toBe(
+      true,
+    );
+  });
 });

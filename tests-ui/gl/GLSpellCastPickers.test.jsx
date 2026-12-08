@@ -35,6 +35,40 @@ describe('GLSpellCastSpellPicker', () => {
     render(<GLSpellCastSpellPicker chapterSpells={[]} onPick={vi.fn()} />);
     expect(screen.queryAllByRole('button')).toHaveLength(0);
   });
+
+  // `DEC-115` (lot compte-2) : le prix d'un sort « Tenir » se dit avec la gemme unique ;
+  // Progression se paie à la case.
+  test('sorts « Tenir » : « 2 » + la gemme + « par case » pour Progression, prix fixe sinon', () => {
+    render(
+      <GLSpellCastSpellPicker
+        chapterSpells={[
+          {
+            spell_code: 'SL002',
+            nom: 'Progression',
+            tenir_v2: true,
+            cout: 2,
+            fenetre: 'apres_jet',
+            effet_public: { type: 'move_delta', pas_libre: true, cout_par_case: 2, max_cases: 6 },
+          },
+          { spell_code: 'SL040', nom: 'Grand Regard', tenir_v2: true, cout: 3, fenetre: 'jeu' },
+          { spell_code: 'SL050', nom: 'Lumière', tenir_v2: true, cout: 0, fenetre: 'fin_seance' },
+        ]}
+        onPick={vi.fn()}
+      />,
+    );
+    const ligne = (nom) =>
+      screen
+        .getByRole('button', { name: new RegExp(nom) })
+        .querySelector('.gl-spell-tile__v2')
+        .textContent.replace(/\s+/g, ' ')
+        .trim();
+    expect(ligne('Progression')).toMatch(/^2 .*par case · /);
+    expect(ligne('Grand Regard')).toMatch(/^3 /);
+    expect(ligne('Grand Regard')).not.toMatch(/par case/);
+    // Sans prix : la ligne commence par la fenêtre, sans séparateur orphelin.
+    expect(ligne('Lumière')).not.toMatch(/^·/);
+    expect(document.querySelectorAll('[data-testid="gl-gemme"]')).toHaveLength(2);
+  });
 });
 
 describe('GLSpellCastTeamPicker', () => {
