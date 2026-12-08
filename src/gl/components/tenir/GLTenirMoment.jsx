@@ -13,7 +13,12 @@ import { GLCeQuiChange } from './GLCeQuiChange.jsx';
 import { GLEquipeAppareils } from './GLEquipeAppareils.jsx';
 import { GLIndicesCaravane } from './GLIndicesCaravane.jsx';
 import { numeroCase } from '../../../shared/glCaseNumeroCore.js';
-import { TEXTES_DE_FIN, TEXTES_DU_MOMENT } from '../../utils/glTenirMoment.js';
+import {
+  indicesQuiDorment,
+  TEXTE_RELIRE_LES_INDICES,
+  TEXTES_DE_FIN,
+  TEXTES_DU_MOMENT,
+} from '../../utils/glTenirMoment.js';
 import { pisteFicheEnRepli } from '../../constants/tenirTextes.js';
 import { GLIconePeinte, useIconePeinte } from '../GLIconePeinte.jsx';
 import { GL_ICONE_VOILE, plaqueDeRole } from '../../utils/glTableDeJeu.js';
@@ -35,6 +40,8 @@ const ETATS_APRES_JET = Object.freeze(['geste', 'sonde', 'joue', 'suivante']);
  * La carte du moment de l'écran d'équipe (« Tenir à deux », écrans de séance) : **une seule**
  * chose à la fois, celle que `momentDeLEquipe` a choisie (`src/gl/utils/glTenirMoment.js`).
  * Au-dessus, les bandeaux d'une ligne qui sont vrais ; en dessous, la bulle d'Olu, toujours.
+ * Quand l'équipe attend (`moment.relire`), une seconde carte, sous la première : « En attendant,
+ * relisez vos indices. » et les indices des pages qui dorment encore (DEC-106).
  *
  * Les blocs sont ceux de l'ancien écran, déplacés : question, jet en suspens, saisie des dés,
  * retour d'une fouille, demande d'appareil… Le composant n'appelle aucune route lui-même et ne
@@ -216,6 +223,8 @@ export function GLTenirMoment({
    * quand aucune page ne dort (ou que le carnet n'est pas lu).
    */
   const indices = <GLIndicesCaravane carnet={chasse?.carnet} taille="carte" />;
+  // Hors du tour : les mêmes indices, à relire sous la carte d'attente (rien si aucune ne dort).
+  const aRelire = moment.relire && indicesQuiDorment(chasse?.carnet).length > 0;
 
   /** États sans rien à toucher : un mot, et ce qui reste ouvert hors du tour. */
   const repos = (suite = null) => (
@@ -557,6 +566,16 @@ export function GLTenirMoment({
           ) : null}
           {corps}
         </div>
+      ) : null}
+      {/* Hors du tour (DEC-106) : la colonne n'est plus vide, l'équipe relit ses indices. */}
+      {aRelire ? (
+        <section
+          className="gl-tenir-moment__carte gl-tenir-moment__relire"
+          data-testid="gl-tenir-relire"
+        >
+          <p className="gl-tenir-moment__relire-titre">{TEXTE_RELIRE_LES_INDICES}</p>
+          <GLIndicesCaravane carnet={chasse?.carnet} taille="liste" />
+        </section>
       ) : null}
       {/* Une panne réseau touche tous les gestes à la fois : la phrase se dit une fois, et au
           « vous » même quand l'écran est ouvert depuis le compte d'un élève. */}

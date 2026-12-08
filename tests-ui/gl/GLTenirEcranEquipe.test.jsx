@@ -327,12 +327,42 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
   test('surface « tableau » : le même écran ; en phase de jeu, « Le tour se joue au tableau. », sans bouton', async () => {
     const auTableau = (phase) =>
       tenirWith({}, { surface: 'tableau', round: phase ? { number: 1, phase } : null });
+    // Le carnet servi : une page dort encore, une autre est tenue.
+    const chasse = {
+      carnet: {
+        pages: [
+          { zoneKey: 'z1', etat: 'endormie', indice: 'Là où la rivière fait un coude.' },
+          { zoneKey: 'z2', etat: 'tenue', titre: 'La loutre', indice: 'Au bord de l’eau.' },
+        ],
+        fouilles: { restantes: 2, quota: 2, sousVoile: false },
+      },
+      fouilleMode: false,
+      setFouilleMode: vi.fn(),
+      refresh: vi.fn(),
+    };
+    /** Ce que la colonne propose de relire, sous la carte (DEC-106) ; `null` : rien. */
+    const aRelire = () => {
+      const bloc = screen.queryByTestId('gl-tenir-relire');
+      return bloc
+        ? within(bloc)
+            .getAllByRole('listitem')
+            .map((l) => l.textContent)
+        : null;
+    };
     brancher({ round: { number: 1, phase: 'jeu' } });
-    const { rerender } = render(ecran({ tenir: auTableau('jeu') }));
+    const { rerender } = render(ecran({ tenir: auTableau('jeu'), chasse }));
     await waitFor(() => expect(etatDuMoment()).toBe('joue'));
     expect(screen.getByTestId('gl-tenir-equipe')).toHaveAttribute('data-surface', 'tableau');
     expect(screen.getByTestId('gl-tenir-moment-joue')).toHaveTextContent(
       'Le tour se joue au tableau.',
+    );
+    // DEC-106 : au tableau, l'équipe relit ses indices en attendant — dans la colonne de droite.
+    expect(screen.getByTestId('gl-tenir-relire')).toHaveTextContent(
+      'En attendant, relisez vos indices.',
+    );
+    expect(aRelire()).toEqual(['1Là où la rivière fait un coude.']);
+    expect(screen.getByTestId('gl-tenir-action')).toContainElement(
+      screen.getByTestId('gl-tenir-relire'),
     );
     expect(gestesMontres()).toEqual([]);
     expect(document.querySelectorAll('button:disabled')).toHaveLength(0);
@@ -344,29 +374,35 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     expect(screen.getByTestId('gl-tenir-tiroir-bouton')).toBeInTheDocument();
     // Hors de la phase de jeu, la carte dit ce qu'elle dit sur toute surface.
     brancher({ round: { number: 1, phase: 'ouverture' } });
-    rerender(ecran({ tenir: auTableau('ouverture') }));
+    rerender(ecran({ tenir: auTableau('ouverture'), chasse }));
     await waitFor(() =>
       expect(screen.getByTestId('gl-tenir-moment-attente')).toHaveTextContent(
         'Le tour s’ouvre : à vous de jouer dans un instant.',
       ),
     );
     brancher({ round: { number: 1, phase: 'souffle' } });
-    rerender(ecran({ tenir: auTableau('souffle') }));
+    rerender(ecran({ tenir: auTableau('souffle'), chasse }));
     await waitFor(() =>
       expect(screen.getByTestId('gl-tenir-moment-souffle')).toHaveTextContent('Le voile avance.'),
     );
     brancher({ round: { number: 1, phase: 'clos' } });
-    rerender(ecran({ tenir: auTableau('clos') }));
+    rerender(ecran({ tenir: auTableau('clos'), chasse }));
     await waitFor(() =>
       expect(screen.getByTestId('gl-tenir-moment-clos')).toHaveTextContent('Le tour est terminé.'),
     );
+    // Le voile avance, tour terminé : rien à relire.
+    expect(aRelire()).toBeNull();
     brancher({ round: null });
-    rerender(ecran({ tenir: auTableau(null) }));
+    rerender(ecran({ tenir: auTableau(null), chasse }));
     await waitFor(() =>
       expect(screen.getByTestId('gl-tenir-moment-attente')).toHaveTextContent(
         'Le prof ouvre bientôt le tour.',
       ),
     );
+    // Hors du tour : la colonne n'est plus vide, et la phrase d'attente ne se lit qu'une fois.
+    expect(aRelire()).toEqual(['1Là où la rivière fait un coude.']);
+    expect(screen.getAllByText('Le prof ouvre bientôt le tour.')).toHaveLength(1);
+    expect(screen.queryByTestId('gl-tenir-tiroir')).toBeNull();
   });
 
   test('la main ailleurs : « Lina répond… », aucun geste ; l’écran se rallume à l’échéance', async () => {
@@ -1024,9 +1060,10 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
       expect(screen.getByTestId('gl-tenir-moment-attente')).toHaveTextContent(
         'Le prof ouvre bientôt le tour.',
       );
-      expect(screen.getByTestId('gl-tenir-phase')).toHaveTextContent(
-        'Le prof ouvre bientôt le tour.',
-      );
+      // DEC-106 : la phrase d'attente ne se lit qu'une fois, sur la carte (plus dans le bandeau).
+      expect(screen.queryByTestId('gl-tenir-phase')).toBeNull();
+      expect(screen.getByTestId('gl-tenir-bandeau')).not.toHaveTextContent('Le prof ouvre');
+      expect(screen.getAllByText('Le prof ouvre bientôt le tour.')).toHaveLength(1);
     });
 
     test('la partie est close : « Vous êtes au camp », et « Ce qui change »', async () => {

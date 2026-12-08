@@ -91,6 +91,12 @@ export const TEXTES_DU_MOMENT = Object.freeze({
 });
 
 /**
+ * Hors du tour (DEC-106) : ce que la colonne dit sous la carte d'attente, au-dessus des indices
+ * des pages qui dorment encore (`GLIndicesCaravane`, lecture seule).
+ */
+export const TEXTE_RELIRE_LES_INDICES = 'En attendant, relisez vos indices.';
+
+/**
  * Poste du prof, au tableau : les mots de la fin du tour d'une équipe. `equipe` passe la main à
  * la suivante ; pour la dernière équipe de l'ordre, le bouton reprend le geste du voile que la
  * console propose à cet instant (`voile`, `suite` tant que l'escalier tient le voile fermé,
@@ -209,10 +215,13 @@ export function tourEstJoue({ aLance = false, auCamp = false, fouilles = null } 
  * ouvert (l'Assistante ou l'Assistant), et la carte n'appelle jamais deux rôles à la fois
  * (DEC-110, « une seule mention du rôle par carte »).
  *
+ * `relire` : l'équipe attend (aucun tour ouvert, tour qui s'ouvre, ou tour joué au tableau) — sous
+ * la carte, la colonne lui propose de relire ses indices (DEC-106). Jamais au poste du prof.
+ *
  * @returns {{ etat: string, texte: string|null, geste: string|null, role: string|null,
  *   rolePlaque: string|null,
  *   libelle: string|null, detail: string|null, fouille: boolean, sonde: boolean, sorts: boolean,
- *   presence: boolean, origine: string|null, spectateur: boolean,
+ *   presence: boolean, relire: boolean, origine: string|null, spectateur: boolean,
  *   fin: 'equipe'|'voile'|'suite'|'dort'|null, passer: boolean, passerQuestion: boolean,
  *   puces: Array<{ geste: string, role: string|null, texte: string, libelle: string,
  *   detail: string|null, court: string }> }}
@@ -255,6 +264,7 @@ export function momentDeLEquipe({
     sonde: false,
     sorts: false,
     presence: false,
+    relire: false,
     origine: null,
     spectateur: false,
     fin: null,
@@ -375,16 +385,24 @@ export function momentDeLEquipe({
   const regarde = { texte: MESSAGE_SPECTATEUR, spectateur: true };
   if (enJeu) {
     if (spectateur) return dire('joue', regarde);
-    if (surface === 'tableau' && !poste) return dire('joue', { texte: TEXTES_DU_MOMENT.tableau });
+    // Au tableau, l'écran de l'équipe regarde : elle peut relire ses indices en attendant.
+    if (surface === 'tableau' && !poste) {
+      return dire('joue', { texte: TEXTES_DU_MOMENT.tableau, relire: true });
+    }
     return dire('joue', { texte: tourJoue ? TEXTES_DU_MOMENT.joue : TEXTES_DU_MOMENT.patience });
   }
   if (phase === 'souffle') return dire('souffle', { texte: TEXTES_DU_MOMENT.souffle });
   if (partieFinie) return dire('camp', { texte: TEXTES_DU_MOMENT.camp, puces: pucesHorsTour });
   if (phase === 'clos') return dire('clos', { texte: TEXTES_DU_MOMENT.clos, puces: pucesHorsTour });
+  // La carte d'attente : dessous, la colonne propose de relire les indices (jamais au poste).
+  const relire = !poste;
   if (phase === 'ouverture') {
-    return dire('attente', spectateur ? regarde : { texte: TEXTES_DU_MOMENT.ouverture });
+    return dire('attente', {
+      ...(spectateur ? regarde : { texte: TEXTES_DU_MOMENT.ouverture }),
+      relire,
+    });
   }
-  return dire('attente', { texte: TEXTES_DU_MOMENT.attente, puces: pucesHorsTour });
+  return dire('attente', { texte: TEXTES_DU_MOMENT.attente, puces: pucesHorsTour, relire });
 }
 
 /**

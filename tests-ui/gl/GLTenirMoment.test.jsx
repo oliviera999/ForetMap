@@ -634,6 +634,93 @@ describe('GLTenirMoment', () => {
     expect(document.querySelectorAll('button')).toHaveLength(0);
   });
 
+  describe('hors du tour : « En attendant, relisez vos indices. » (DEC-106)', () => {
+    const carnet = {
+      pages: [
+        { zoneKey: 'z1', etat: 'endormie', indice: 'Là où la rivière fait un coude.' },
+        { zoneKey: 'z2', etat: 'tenue', titre: 'La loutre', indice: 'Au bord de l’eau.' },
+        { zoneKey: 'z3', etat: 'endormie', indice: 'Sous les grands arbres.' },
+      ],
+    };
+
+    test('sous la carte d’attente : la phrase, puis les indices des pages qui dorment (lecture seule)', () => {
+      render(<GLTenirMoment moment={momentDeLEquipe({})} gameId={7} chasse={{ carnet }} table />);
+      const relire = screen.getByTestId('gl-tenir-relire');
+      expect(relire).toHaveTextContent('En attendant, relisez vos indices.');
+      const liste = within(relire).getByTestId('gl-indices-caravane');
+      expect(liste).toHaveAttribute('data-taille', 'liste');
+      expect(
+        within(liste)
+          .getAllByRole('listitem')
+          .map((l) => l.textContent),
+      ).toEqual(['1Là où la rivière fait un coude.', '2Sous les grands arbres.']);
+      expect(within(relire).queryByRole('button')).toBeNull();
+      // Sous la carte, pas dedans : la carte d'attente ne dit toujours qu'une chose.
+      const carte = screen.getByTestId('gl-tenir-moment-carte');
+      expect(carte).toHaveTextContent('Le prof ouvre bientôt le tour.');
+      expect(carte).not.toContainElement(relire);
+      expect(carte.compareDocumentPosition(relire) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(findForbiddenString(relire.textContent)).toBeNull();
+    });
+
+    test('au tableau (« Le tour se joue au tableau. ») et à l’ouverture du tour : même chose', () => {
+      const { rerender } = render(
+        <GLTenirMoment
+          moment={momentDeLEquipe({ phase: 'jeu', surface: 'tableau' })}
+          gameId={7}
+          chasse={{ carnet }}
+        />,
+      );
+      expect(screen.getByTestId('gl-tenir-moment-joue')).toHaveTextContent(
+        'Le tour se joue au tableau.',
+      );
+      expect(screen.getByTestId('gl-tenir-relire')).toHaveTextContent(
+        'En attendant, relisez vos indices.',
+      );
+      rerender(
+        <GLTenirMoment
+          moment={momentDeLEquipe({ phase: 'ouverture' })}
+          gameId={7}
+          chasse={{ carnet }}
+        />,
+      );
+      expect(within(screen.getByTestId('gl-tenir-relire')).getAllByRole('listitem')).toHaveLength(
+        2,
+      );
+    });
+
+    test('aucune page ne dort, ou pas de carnet : ni phrase, ni liste', () => {
+      const tenues = { pages: [{ zoneKey: 'z2', etat: 'tenue', indice: 'Au bord de l’eau.' }] };
+      const { rerender } = render(
+        <GLTenirMoment moment={momentDeLEquipe({})} gameId={7} chasse={{ carnet: tenues }} />,
+      );
+      expect(screen.queryByTestId('gl-tenir-relire')).toBeNull();
+      expect(screen.getByTestId('gl-tenir-moment')).not.toHaveTextContent('En attendant');
+      rerender(<GLTenirMoment moment={momentDeLEquipe({})} gameId={7} chasse={null} />);
+      expect(screen.queryByTestId('gl-tenir-relire')).toBeNull();
+    });
+
+    test('pendant le tour, au voile, tour terminé, ou au poste du prof : rien à relire', () => {
+      const { rerender } = render(
+        <GLTenirMoment
+          moment={momentDeLEquipe({ maintenant: gestes(), phase: 'jeu' })}
+          gameId={7}
+          chasse={{ carnet }}
+        />,
+      );
+      for (const entree of [
+        { phase: 'jeu', tourJoue: true },
+        { phase: 'souffle' },
+        { phase: 'clos' },
+        { poste: true },
+        { phase: 'jeu', surface: 'tableau', poste: true },
+      ]) {
+        rerender(<GLTenirMoment moment={momentDeLEquipe(entree)} gameId={7} chasse={{ carnet }} />);
+        expect(screen.queryByTestId('gl-tenir-relire'), JSON.stringify(entree)).toBeNull();
+      }
+    });
+  });
+
   test('l’élève qui regarde ce tour lit son message', () => {
     render(
       <GLTenirMoment moment={momentDeLEquipe({ phase: 'jeu', spectateur: true })} gameId={7} />,

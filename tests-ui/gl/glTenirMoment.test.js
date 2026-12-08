@@ -20,6 +20,7 @@ import {
   FENETRE_DU_JET_MS,
   sorteDeCase,
   SYMBOLES_DE_CASE,
+  TEXTE_RELIRE_LES_INDICES,
   tourEstJoue,
 } from '../../src/gl/utils/glTenirMoment.js';
 import { maintenantVousPouvez } from '../../src/shared/glSortMomentsCore.js';
@@ -697,6 +698,45 @@ describe('momentDeLEquipe — quand il n’y a rien à toucher', () => {
       etat: 'joue',
       texte: 'Le tour se joue au tableau.',
     });
+  });
+
+  test('DEC-106 : quand l’équipe attend, la colonne lui propose de relire ses indices (`relire`)', () => {
+    expect(TEXTE_RELIRE_LES_INDICES).toBe('En attendant, relisez vos indices.');
+    expect(findForbiddenString(TEXTE_RELIRE_LES_INDICES)).toBeNull();
+    // Aucun tour ouvert, tour qui s'ouvre (même pour qui regarde), tour joué au tableau.
+    expect(momentDeLEquipe({})).toMatchObject({ etat: 'attente', relire: true });
+    expect(momentDeLEquipe({ phase: 'ouverture' })).toMatchObject({
+      etat: 'attente',
+      relire: true,
+    });
+    expect(momentDeLEquipe({ phase: 'ouverture', spectateur: true })).toMatchObject({
+      etat: 'attente',
+      relire: true,
+    });
+    expect(momentDeLEquipe({ phase: 'jeu', surface: 'tableau' })).toMatchObject({
+      etat: 'joue',
+      texte: TEXTES_DU_MOMENT.tableau,
+      relire: true,
+    });
+    // Partout ailleurs, non : un geste à faire, un tour joué, le voile, la fin du tour, le camp.
+    const ailleurs = [
+      { maintenant: gestesOuverts(), phase: 'jeu' },
+      { maintenant: gestesOuverts(), phase: 'jeu', fouilleMode: true },
+      { phase: 'jeu', tourJoue: true },
+      { phase: 'jeu' },
+      { phase: 'jeu', spectateur: true },
+      { phase: 'souffle' },
+      { phase: 'clos' },
+      { partieFinie: true },
+      { mainAilleurs: { texte: 'joueur-a répond…' } },
+    ];
+    for (const entree of ailleurs) {
+      expect(momentDeLEquipe(entree).relire, JSON.stringify(entree)).toBe(false);
+    }
+    // Jamais au poste du prof (bloc « Équipe active » de la console).
+    expect(momentDeLEquipe({ poste: true }).relire).toBe(false);
+    expect(momentDeLEquipe({ phase: 'ouverture', poste: true }).relire).toBe(false);
+    expect(momentDeLEquipe({ phase: 'jeu', surface: 'tableau', poste: true }).relire).toBe(false);
   });
 
   test('l’élève qui regarde ce tour le lit dès l’ouverture', () => {
