@@ -80,8 +80,8 @@ Le tour d'une équipe, dans l'ordre :
    zone où une page dort, au moins « chaud ». Les deux fouilles restent entières. Une sonde non jouée se perd à la
    clôture du tour.
 4. **Fouiller** · Éclaireuse ou Éclaireur (« Éclaireuse ou Éclaireur, à toi »). Deux fouilles par tour (une seule
-   sous le voile). L'équipe lit l'indice dans le carnet de la classe (tiroir « L'équipe ») et touche le dessin où il
-   mène ; l'oiseau vole jusqu'au point touché et y laisse une plume :
+   sous le voile). L'équipe lit les indices sur la carte de fouille (ceux des pages qui dorment encore, numérotés) et
+   touche le dessin où l'un d'eux mène ; l'oiseau vole jusqu'au point touché et y laisse une plume :
    - à côté : « froid », « tiède » ou « chaud » ;
    - dans une zone : une question. Juste : **la page est trouvée**. « Pas encore » : rien n'est perdu, et une piste
      s'ouvre par-dessus la carte (la fiche de l'espèce ou le mot du glossaire où lire la réponse), puis « Revenir au

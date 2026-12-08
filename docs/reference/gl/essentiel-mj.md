@@ -46,8 +46,8 @@ le bouton.
 
 **L'écran de l'équipe** est le même partout (tablette, compte d'un élève, bloc « Équipe active » de votre console) :
 le plateau, **une seule carte** (le geste à faire, en gros bouton, avec le rôle au-dessus) et Olu. Ce qui n'est pas
-permis n'apparaît pas. Le reste (cases à venir, réserve de la caravane, carnet de la classe, présences) est dans le
-tiroir « L'équipe ».
+permis n'apparaît pas. Le reste (cases à venir, légende des plumes, réserve de la caravane, présences) est dans le
+tiroir « L'équipe » ; les indices des pages, eux, sont sur la carte pendant la fouille.
 
 **La question de case et la sonde.** Une équipe qui s'arrête sur une case question y répond. Juste : l'équipe avance
 d'**une case** de plus, de **trois** si l'équipe est sous le voile, et l'équipe reçoit **une sonde** (une par
