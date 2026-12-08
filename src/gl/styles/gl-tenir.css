@@ -298,10 +298,9 @@
   margin: 0;
 }
 .gl-olu-betise__titre {
-  font-size: 0.85em;
+  font-size: 0.9em;
   font-weight: var(--fw-bold, 700);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
 }
 .gl-olu-betise__texte {
   font-style: italic;
