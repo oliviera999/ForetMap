@@ -750,6 +750,29 @@ export function boursesDeLEquipe(membres = []) {
 }
 
 /**
+ * États d'une page qui **dort encore** pour la partie : jamais trouvée. Une page révélée (son
+ * contour se voit sur le paysage) dort encore ; une page pâlie a déjà été trouvée (elle se
+ * répare), une page trouvée, réparée ou tenue ne dort plus.
+ */
+export const ETATS_QUI_DORMENT = Object.freeze(['endormie', 'revelee']);
+
+/**
+ * Les indices des pages qui dorment encore (DEC-106), numérotés 1, 2, 3… dans l'ordre du carnet.
+ * Mêmes données que le carnet servi (`GET /chasse`, `pages[].indice`) : le texte de l'indice tel
+ * quel, sans titre, sans réponse, sans nom ajouté. Une page sans indice n'a rien à montrer.
+ *
+ * @param {{ pages?: Array<{ zoneKey?: string, etat?: string, indice?: string }> }|null} carnet
+ * @returns {Array<{ cle: string, numero: number, texte: string }>}
+ */
+export function indicesQuiDorment(carnet = null) {
+  return (Array.isArray(carnet?.pages) ? carnet.pages : [])
+    .filter((p) => p && ETATS_QUI_DORMENT.includes(String(p.etat || 'endormie')))
+    .map((p, i) => ({ cle: String(p.zoneKey ?? `p${i}`), texte: String(p.indice || '').trim() }))
+    .filter((p) => p.texte)
+    .map((p, i) => ({ ...p, numero: i + 1 }));
+}
+
+/**
  * Empreinte de ce que le tiroir « L'équipe » contient : quand elle change alors que le tiroir
  * est fermé, son bouton porte une pastille de nouveauté. Les cases à venir n'y entrent pas
  * (elles changent à chaque jet : la pastille ne s'éteindrait jamais).

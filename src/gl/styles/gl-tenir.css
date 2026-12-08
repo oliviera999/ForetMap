@@ -2539,6 +2539,72 @@
 }
 
 /*
+ * Les indices des pages qui dorment encore (`GLIndicesCaravane`, DEC-106) : une ligne par page,
+ * son chiffre dans une pastille, le texte entier sur autant de lignes qu'il lui faut.
+ * « carte » : dans la carte du moment (fouille, sonde) — la liste défile dans la carte, jamais la
+ * page. « liste » : à relire hors du tour, sous la carte d'attente.
+ */
+.gl-indices {
+  display: grid;
+  gap: var(--gl-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: start;
+}
+.gl-indices__indice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--gl-space-2);
+}
+.gl-indices__numero {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  padding: 0 4px;
+  border-radius: var(--gl-radius-pill);
+  background: var(--gl-color-primary);
+  color: var(--gl-color-on-dark);
+  font-size: var(--text-base);
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.gl-indices__texte {
+  min-width: 0;
+  padding-top: 2px;
+  line-height: var(--lh-normal);
+  overflow-wrap: anywhere;
+}
+.gl-indices--carte {
+  max-height: clamp(7.5rem, 38dvh, 22rem);
+  padding: var(--gl-space-2);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--gl-border);
+  border-radius: var(--gl-radius-md);
+  scrollbar-gutter: stable;
+}
+.gl-indices--carte:focus-visible {
+  outline: 2px solid var(--gl-color-primary);
+  outline-offset: 2px;
+}
+.gl-indices--liste {
+  gap: var(--gl-space-3);
+}
+.gl-table .gl-indices--carte {
+  border-color: var(--gl-filet);
+}
+/* Téléphone : la feuille d'action est courte, la liste y prend moins de hauteur. */
+@media (max-width: 640px) {
+  .gl-indices--carte {
+    max-height: clamp(6rem, 22dvh, 12rem);
+  }
+}
+
+/*
  * Table de jeu, le plateau (lot ecrans-9, décisions 34 et 38) : en « Tenir », interrupteur
  * `modules.table_de_jeu_enabled` allumé. Doc : `docs/GL_TABLE_DE_JEU.md`.
  * 1. Les cases gravées : la pierre gravée de la médiathèque (`GL_symbole_*`) au diamètre de la
