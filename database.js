@@ -908,6 +908,16 @@ async function initSchema() {
     logger.warn({ err }, 'Semis des mascottes livrées ignoré');
   }
   try {
+    // Matières de la table de jeu G&L (`data/gl/medias-table/`, DEC-119) : n'enregistre dans
+    // la médiathèque que les clés absentes, jamais une image remplacée à la main. Le même
+    // semis est relancé au démarrage du serveur (`server.js`, `onReady`), parce que `initSchema()`
+    // ne tourne en prod qu'avec une migration. `GL_MEDIAS_TABLE_SEED=0` pour désactiver.
+    const { seedGlMediasTable } = require('./lib/glMediasTableSeed');
+    await seedGlMediasTable();
+  } catch (err) {
+    logger.warn({ err }, 'Semis des matières de la table de jeu ignoré');
+  }
+  try {
     // **Après** le semis, et pas avant : la traduction dépublie des lignes, il faut donc
     // qu'elles existent. Comme le semis, elle vit dans `initSchema()` — donc dans l'étape de
     // migration du déploiement, pas au démarrage du serveur. Elle lève la « liste figée » — `ui.visit.mascot.allowed_ids`, une liste

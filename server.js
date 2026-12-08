@@ -1011,6 +1011,15 @@ function boot() {
       runDetached(() => cspAssetsMode.refresh(), 'Rafraîchissement du cache CSP en échec', {
         scope: 'csp_assets_mode',
       });
+      // Matières de la table de jeu G&L (`lib/glMediasTableSeed.js`, DEC-119) : `initSchema()`
+      // ne tourne en prod qu'avec une migration, le semis est donc aussi lancé ici. Détaché :
+      // il ne touche pas la base et n'a pas à retarder la disponibilité ; après le premier
+      // démarrage, il ne fait plus que lire l'index des clés de la médiathèque.
+      runDetached(
+        () => require('./lib/glMediasTableSeed').seedGlMediasTable(),
+        'Semis des matières de la table de jeu en échec',
+        { scope: 'gl_medias_table_seed' },
+      );
       scheduleRecurringTaskSpawn();
       checkCriticalAdminAccount()
         .then((state) => {
