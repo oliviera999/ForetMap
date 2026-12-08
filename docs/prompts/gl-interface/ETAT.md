@@ -26,7 +26,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-interface-integra
 | `exploit-1` | contenu | 1 | `medias-1` | fumée | Opus | fusionné (c6bf604) |
 | `tablette-1` | tablette | 1 | — | fumée | Opus | fusionné (a7126d5) |
 | `tablette-2` | tablette | 1 | `tablette-1` | fumée | Fable | fusionné (812bcc8) |
-| `tablette-3` | tablette | 1 | `tablette-2` | fumée | Opus | en cours (lancé à 22 h 06) |
+| `tablette-3` | tablette | 1 | `tablette-2` | fumée | Opus | fusionné (101dc63) |
 | `compte-1` | compte | 1 | — | fumée | Opus | fusionné (5c57e24) |
 | `compte-2` | compte | 2 | `compte-1`, `textes-1` | fumée | Fable | faite (branche `734e570`, 22 h 30), fusion retenue jusqu'au portage de la vague 1 |
 | `compte-3` | compte | 2 | `compte-2` | fumée | Opus | à faire |
@@ -46,7 +46,7 @@ sens du plafond. `main` est passé entre-temps à v1.271.15 (hors chantier) : la
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 6 / 7 | | | | |
+| 1 | 7 / 7 | | | | |
 | 2 | 0 / 3 | | | | |
 | 3 | 0 / 1 | | | | |
 
@@ -93,6 +93,7 @@ trouvées, attendus manqués)
 | 17 h 59 | `exploit-1` | `c6bf604` (branche `6773882`) | fumée : ensemble-unifie 10/10 vert ; multi-appareils identique au départ | Keepalive 7 h-22 h dans `auto-deploy-cron.sh` (`AUTO_DEPLOY_KEEPALIVE=0` le coupe), journal ramené à 2 000 lignes au-delà de 5 Mo, « Aucune mise à jour » une fois par heure. `npm test` : échecs connus seulement |
 | 18 h 24 | `compte-1` | `5c57e24` (branche `f6d9f6d`) | fumée : ensemble-unifie 10/10 vert ; multi-appareils identique au départ | Un conflit `gl-tenir.css` résolu par le lot. Écarts dits : colonne jusqu'à 640 px (600 interdit par le test des seuils), barre du bas 80 px, liens de connexion hors style bouton ; accueil d'Olu de la vitrine des parents qui ne se coupe plus au changement d'onglet. check:bundle 510,2 / 511 Ko |
 | 22 h 04 | `tablette-2` | `812bcc8` (branche `c72751f`) | fumée : ensemble-unifie 10/10 vert (deux passes) ; multi-appareils identique au départ | Fusion de l'intégration et de `main` v1.271.13 sans conflit côté lot. `npm test` : échecs hors G&L de base salie. Playwright 1.65.2 (après `main`) veut Chromium 1255, installé dans `/opt/pw-browsers` |
+| 22 h 59 | `tablette-3` | `101dc63` (branche `aab225c`) | fumée : ensemble-unifie 10/10 vert ; multi-appareils identique au départ | Écart dit : file des lignes dans `useGlTenirOlu.js`, et `gl-table.css` touché. CSS de l'écran de connexion à 358,6 / 360 Ko. Vague 1 complète : clôture lancée |
 
 ## Questions pour Oliv
 
@@ -113,6 +114,8 @@ trouvées, attendus manqués)
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
 ### À relire
+
+- `tablette-3` : règle v4 § 4 réécrite (bêtise du jour). Budgets presque pleins : CSS de connexion 358,6 / 360 Ko, JS 510,1 / 511 Ko.
 
 - `compte-2` : textes à relire — « Au niveau {n} : le geste … » (proposition du lot) ; `effet_court` du Mentorat et de la Lettre (pas en « tu », « carnet de la caravane ») désormais visibles dans « Mes sorts ». Choix à valider : hors « Tenir », le grimoire du chapitre reste dans le sac ; l'Héritage entre dans « Mes sorts ». Hors couloir : `AppGL.jsx`, `gl-theme.css`, `GLRewardsPanel.jsx`, `src/shared/rewards/RewardsPanel.jsx` (option `sansVerrou`), `e2e/gl-rewards.spec.js`. Banc vert, compte neuf 1 801 px en 390 × 844.
 
