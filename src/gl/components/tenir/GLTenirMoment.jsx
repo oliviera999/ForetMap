@@ -11,6 +11,7 @@ import { GLSortsParMoment } from './GLSortsParMoment.jsx';
 import { GLDefisCasePanel } from './GLDefisCasePanel.jsx';
 import { GLCeQuiChange } from './GLCeQuiChange.jsx';
 import { GLEquipeAppareils } from './GLEquipeAppareils.jsx';
+import { GLIndicesCaravane } from './GLIndicesCaravane.jsx';
 import { numeroCase } from '../../../shared/glCaseNumeroCore.js';
 import { TEXTES_DE_FIN, TEXTES_DU_MOMENT } from '../../utils/glTenirMoment.js';
 import { pisteFicheEnRepli } from '../../constants/tenirTextes.js';
@@ -209,6 +210,13 @@ export function GLTenirMoment({
     ) : null;
   }
 
+  /**
+   * Les indices des pages qui dorment encore (DEC-106), dans la carte de fouille et de sonde :
+   * l'Éclaireuse ou l'Éclaireur les lit là où elle ou il touche, sans ouvrir le tiroir. Rien
+   * quand aucune page ne dort (ou que le carnet n'est pas lu).
+   */
+  const indices = <GLIndicesCaravane carnet={chasse?.carnet} taille="carte" />;
+
   /** États sans rien à toucher : un mot, et ce qui reste ouvert hors du tour. */
   const repos = (suite = null) => (
     <>
@@ -395,6 +403,8 @@ export function GLTenirMoment({
           {plaque}
           {moment.fouille ? (
             <>
+              {/* R1 (DEC-106), dans l'ordre : la plaque, la phrase et le compte des fouilles, les
+                  indices des pages qui dorment encore, « Arrêter de fouiller ». */}
               {/* Table de jeu (lot ecrans-10) : la phrase d'invitation, le compte à côté. */}
               {table ? (
                 <p
@@ -416,6 +426,7 @@ export function GLTenirMoment({
                   Touchez la carte{moment.detail ? ` · ${moment.detail}` : ''}
                 </p>
               )}
+              {indices}
               <GLButton
                 type="button"
                 variant="ghost"
@@ -494,11 +505,12 @@ export function GLTenirMoment({
       break;
     case 'sonde':
       // La sonde revient à l'Opératrice ou l'Opérateur qui vient de répondre (lot moteur-4) : sa
-      // plaque, puis le texte de l'état (« Sondez le paysage : touchez un dessin. ») et les puces.
+      // plaque, puis le texte de l'état (« Sondez le paysage : touchez un dessin. »), les mêmes
+      // indices que la fouille (DEC-106) et les puces.
       corps = (
         <>
           {moment.role ? plaque : null}
-          {repos()}
+          {repos(indices)}
         </>
       );
       break;

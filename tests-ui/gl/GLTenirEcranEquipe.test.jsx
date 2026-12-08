@@ -549,7 +549,13 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
   test('fouille : la plaque et la phrase d’invitation, le plateau prend le bord doré, « Arrêter de fouiller » en sort', async () => {
     const setFouilleMode = vi.fn();
     const chasse = (fouilleMode) => ({
-      carnet: { pages: [], fouilles: { restantes: 2, quota: 2, sousVoile: false } },
+      carnet: {
+        pages: [
+          { zoneKey: 'z1', etat: 'endormie', indice: 'Là où la rivière fait un coude.' },
+          { zoneKey: 'z2', etat: 'tenue', titre: 'La loutre', indice: 'Au bord de l’eau.' },
+        ],
+        fouilles: { restantes: 2, quota: 2, sousVoile: false },
+      },
       fouilleMode,
       setFouilleMode,
       refresh: vi.fn(),
@@ -557,6 +563,8 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     const { rerender } = render(ecran({ chasse: chasse(false) }));
     await waitFor(() => expect(gestesMontres()).toContain('fouiller'));
     expect(screen.getByTestId('gl-tenir-plateau')).not.toHaveClass('is-fouille');
+    // Avant la fouille, la carte ne montre pas les indices.
+    expect(screen.queryByTestId('gl-indices-caravane')).toBeNull();
     fireEvent.click(document.querySelector('[data-geste="fouiller"]'));
     expect(setFouilleMode).toHaveBeenCalledWith(true);
 
@@ -566,10 +574,21 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
       'Éclaireuse ou Éclaireur, à toi',
     );
     expect(screen.getByTestId('gl-tenir-fouilles')).toHaveTextContent(
-      'Touchez le paysage là où l’indice vous mène. · 2 fouilles',
+      'Touchez le paysage. · 2 fouilles',
     );
     expect(screen.getByTestId('gl-tenir-plateau')).toHaveClass('is-fouille');
-    // Le bouton du tiroir (il contient le carnet) : la cible de la page arrachée (lot ecrans-10).
+    // DEC-106 : les indices des pages qui dorment encore sont dans la carte — la fouille se fait
+    // sans ouvrir le tiroir.
+    const indices = within(screen.getByTestId('gl-tenir-maintenant')).getByTestId(
+      'gl-indices-caravane',
+    );
+    expect(
+      within(indices)
+        .getAllByRole('listitem')
+        .map((l) => l.textContent),
+    ).toEqual(['1Là où la rivière fait un coude.']);
+    expect(screen.queryByTestId('gl-tenir-tiroir')).toBeNull();
+    // Le bouton du tiroir (la lecture d'une page s'y ouvre) : la cible de la page arrachée.
     expect(screen.getByTestId('gl-tenir-tiroir-bouton')).toHaveAttribute(
       'data-gl-cible-page',
       'carnet',
@@ -772,7 +791,7 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
       rerender(ecran({ chasse: chasseAvec(setFouilleMode, { fouilleMode: true }) }));
       expect(etatDuMoment()).toBe('geste');
       expect(screen.getByTestId('gl-tenir-fouilles')).toHaveTextContent(
-        'Touchez le paysage là où l’indice vous mène. · 2 fouilles',
+        'Touchez le paysage. · 2 fouilles',
       );
       expect(screen.getByTestId('gl-tenir-plaque-role')).toHaveTextContent(
         'Éclaireuse ou Éclaireur, à toi',

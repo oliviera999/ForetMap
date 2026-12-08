@@ -77,10 +77,12 @@ export const TEXTES_DU_MOMENT = Object.freeze({
   sonde: 'Sondez le paysage : touchez un dessin.',
   /**
    * Table de jeu (lot ecrans-10) : la fouille armée, sous la plaque « Éclaireuse ou Éclaireur, à
-   * toi ». Le compte des fouilles restantes se lit à côté. Interrupteur coupé : « Touchez la
-   * carte · n fouilles », comme avant.
+   * toi ». Le compte des fouilles restantes se lit à côté (« · 2 fouilles »), et les indices des
+   * pages qui dorment encore juste dessous (`GLIndicesCaravane`, DEC-106) : la phrase n'a plus à
+   * parler d'un indice que la carte montre. Interrupteur coupé : « Touchez la carte · n
+   * fouilles », comme avant.
    */
-  fouille: 'Touchez le paysage là où l’indice vous mène.',
+  fouille: 'Touchez le paysage.',
   souffle: 'Le voile avance.',
   camp: 'Vous êtes au camp : le chapitre est terminé.',
   clos: 'Le tour est terminé.',
@@ -343,8 +345,9 @@ export function momentDeLEquipe({
   if (boutons.length) {
     const premier = fouilleEnCours ? boutons.find((m) => m.geste === 'fouiller') : boutons[0];
     const principal = habiller(premier);
-    // En fouille, la carte ne dit qu'une chose : « Touchez le paysage là où l’indice vous mène. »
-    // (« Touchez la carte » interrupteur coupé).
+    // En fouille, la carte ne propose aucun autre geste : la plaque, « Touchez le paysage. »
+    // (« Touchez la carte » interrupteur coupé), les indices des pages qui dorment encore, et
+    // « Arrêter de fouiller » (DEC-106).
     const autres = fouilleEnCours
       ? []
       : [...boutons.filter((m) => m !== premier), ...(trame ? [trame] : [])]
