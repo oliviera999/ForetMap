@@ -23,16 +23,70 @@
   outline-offset: 2px;
 }
 
-/* Question (chasse / lecture) */
+/*
+ * Question (case, page, lecture) — DEC-110 : chaque choix est une ligne pleine largeur qui se
+ * touche partout (48 px au moins, texte entier), état choisi contrasté (bord et fond). Le bouton
+ * radio natif reste dans la ligne, transparent et posé sur toute sa surface : le toucher, le
+ * clavier et le lecteur d'écran le trouvent.
+ */
 .gl-tenir-question__choix {
-  list-style: none;
-  padding: 0;
-  margin: 0.5rem 0;
+  display: grid;
+  gap: var(--gl-space-2);
+  margin: var(--gl-space-2) 0;
 }
-.gl-tenir-question__choix li label {
-  display: block;
-  padding: 0.5rem 0.25rem;
-  min-height: 44px;
+.gl-tenir-question__ligne {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  padding: var(--gl-space-2) var(--gl-space-3);
+  border: 2px solid var(--gl-border);
+  border-radius: var(--gl-radius-md);
+  background: var(--gl-surface);
+  color: var(--gl-color-text);
+  font-size: var(--text-lg);
+  line-height: var(--lh-tight);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+/* Le bouton radio couvre toute la ligne, transparent : c'est lui qu'on touche, partout. */
+.gl-tenir-question__radio {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  opacity: 0;
+  cursor: pointer;
+  appearance: none;
+}
+.gl-tenir-question__radio:disabled {
+  cursor: default;
+}
+.gl-tenir-question__ligne.is-choisi {
+  border-color: var(--gl-color-primary);
+  background: color-mix(in srgb, var(--gl-color-primary) 16%, var(--gl-surface));
+  font-weight: var(--fw-bold);
+  box-shadow: inset 0 0 0 1px var(--gl-color-primary);
+}
+.gl-tenir-question__ligne:has(.gl-tenir-question__radio:focus-visible) {
+  outline: 3px solid var(--gl-color-primary);
+  outline-offset: 2px;
+}
+.gl-tenir-question__ligne.is-inactif {
+  cursor: default;
+  opacity: 0.7;
+}
+@media (hover: hover) {
+  .gl-tenir-question__ligne:not(.is-choisi):not(.is-inactif):hover {
+    border-color: color-mix(in srgb, var(--gl-color-primary) 45%, var(--gl-border));
+  }
 }
 .gl-tenir-question__actions {
   display: flex;
@@ -912,7 +966,8 @@
   gap: var(--gl-space-2);
   align-items: flex-start;
 }
-.gl-tenir-question__debat {
+.gl-tenir-question__debat,
+.gl-tenir-question__choisir {
   margin: var(--gl-space-1) 0;
 }
 
@@ -2430,6 +2485,57 @@
   justify-self: start;
   color: var(--gl-color-text-muted);
   text-decoration: underline;
+}
+
+/*
+ * Saisie des dés (DEC-110) : le jet est le gros bouton de la carte, pleine largeur ; en dés
+ * physiques, les faces sur une ligne, la validation dessous. « Pas maintenant » n'est qu'un
+ * lien discret, centré sous le geste (cible tactile de 44 px gardée).
+ */
+.gl-tour-des__saisie--gros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gl-space-2);
+}
+.gl-tour-des__saisie--gros .gl-tour-des__face select {
+  min-height: var(--gl-tap-target, 44px);
+  min-width: 64px;
+  font-size: var(--text-lg);
+}
+.gl-tour-des__saisie--gros .gl-tenir-moment__gros {
+  flex: 1 0 100%;
+}
+/* Retour du jet (DEC-110) : « Vous avancez de 7 cases : … », en tête de la carte du moment. */
+.gl-tenir-moment__jet {
+  margin: 0;
+  padding: var(--gl-space-2) var(--gl-space-3);
+  border-left: 4px solid var(--gl-accent-warm);
+  border-radius: var(--gl-radius-sm);
+  background: var(--gl-surface-muted);
+  font-size: var(--text-lg);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+  text-wrap: balance;
+}
+.gl-table .gl-tenir-moment__jet {
+  border-left-color: var(--gl-laiton-bord, var(--gl-accent-warm));
+}
+.gl-tenir-moment__lien.gl-btn {
+  justify-self: center;
+  min-height: var(--gl-tap-target, 44px);
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--gl-color-text-muted);
+  text-decoration: underline;
+}
+@media (hover: hover) {
+  .gl-tenir-moment__lien.gl-btn:hover:not(:disabled) {
+    border-color: transparent;
+    background: transparent;
+    color: var(--gl-color-text);
+  }
 }
 
 /*

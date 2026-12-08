@@ -14,7 +14,7 @@
 import { PHASE_AUCUN_TOUR } from '../constants/tenirPhases.js';
 import { TENIR_SONDE_TEXTES, TENIR_VERDICT_TEXTES } from '../constants/tenirTextes.js';
 import { MESSAGE_SPECTATEUR } from '../../shared/glMainCore.js';
-import { numeroCase } from '../../shared/glCaseNumeroCore.js';
+import { libelleCase, numeroCase } from '../../shared/glCaseNumeroCore.js';
 
 /**
  * Les états de la carte du moment, du plus pressant au moins pressant : la carte affiche le
@@ -202,7 +202,13 @@ export function tourEstJoue({ aLance = false, auCamp = false, fouilles = null } 
  * @param {boolean} [p.tourJoue] le tour de l'équipe est joué (`tourEstJoue`)
  * @param {boolean} [p.presenceOuverte] l'équipe peut dire qui manque (présences du tour)
  * @param {boolean} [p.aucunGeste] aucun geste joué ce tour (`aucunGesteDuTour`)
+ * `rolePlaque` : le rôle que dit la plaque de la carte (« …, à toi »). C'est celui du gros geste,
+ * sauf quand la liste des sorts est dépliée dessous : la plaque prend alors le rôle du panneau
+ * ouvert (l'Assistante ou l'Assistant), et la carte n'appelle jamais deux rôles à la fois
+ * (DEC-110, « une seule mention du rôle par carte »).
+ *
  * @returns {{ etat: string, texte: string|null, geste: string|null, role: string|null,
+ *   rolePlaque: string|null,
  *   libelle: string|null, detail: string|null, fouille: boolean, sonde: boolean, sorts: boolean,
  *   presence: boolean, origine: string|null, spectateur: boolean,
  *   fin: 'equipe'|'voile'|'suite'|'dort'|null, passer: boolean, passerQuestion: boolean,
@@ -240,6 +246,7 @@ export function momentDeLEquipe({
     texte: null,
     geste: null,
     role: null,
+    rolePlaque: null,
     libelle: null,
     detail: null,
     fouille: false,
@@ -281,8 +288,10 @@ export function momentDeLEquipe({
   // La saisie ne reste ouverte que tant que le jet est encore permis : un autre appareil de
   // l'équipe a pu lancer entre-temps.
   const lancer = gestes.find((m) => m.geste === 'lancer') || null;
-  if (saisieDes && lancer)
-    return dire('saisie_des', { geste: 'lancer', role: lancer.role || null });
+  if (saisieDes && lancer) {
+    const role = lancer.role || null;
+    return dire('saisie_des', { geste: 'lancer', role, rolePlaque: role });
+  }
   if (jetEnAttente) return dire('jet_attente', { texte: TEXTES_DU_MOMENT.jet_attente });
   const fouilleEnCours = fouilleMode && gestes.some((m) => m.geste === 'fouiller');
   // Le geste suivant acquitte le retour : une fouille en cours passe devant lui.
@@ -304,6 +313,7 @@ export function momentDeLEquipe({
     return dire('sonde', {
       geste: 'sonder',
       role: sonder.role || null,
+      rolePlaque: sonder.role || null,
       texte: TEXTES_DU_MOMENT.sonde,
       fouille: true,
       sonde: true,
@@ -340,9 +350,13 @@ export function momentDeLEquipe({
       : [...boutons.filter((m) => m !== premier), ...(trame ? [trame] : [])]
           .slice(0, PUCES_MAX)
           .map(habiller);
+    // Sorts dépliés sous le gros geste d'un autre rôle : la plaque appelle le panneau ouvert.
+    const sortsSousLeGeste = !fouilleEnCours && sortsDeplies;
+    const jeter = boutons.find((m) => m.geste === 'jeter') || null;
     return dire('geste', {
       geste: principal.geste,
       role: principal.role,
+      rolePlaque: sortsSousLeGeste && jeter ? jeter.role || null : principal.role,
       texte: principal.texte,
       libelle: principal.libelle,
       detail: principal.detail,
@@ -414,6 +428,113 @@ export function retourDuMoment({ verdict = null, caseRetour = null } = {}) {
   if (!candidats.length) return null;
   const { at: _at, ...retour } = candidats.reduce((a, b) => (b.at > a.at ? b : a));
   return retour;
+}
+
+/**
+ * Retour du jet (DEC-110) : ce que la carte du moment dit après un jet, au-dessus du geste
+ * suivant — « Vous avancez de 7 cases : Carte question faune. », « Vous avancez d’une case : … »,
+ * « Vous reculez de 2 cases : … ».
+ *
+ * @param {number} cases déplacement net (négatif : recul ; jamais 0)
+ * @param {string} libelle libellé de la case d'arrivée
+ */
+export function phraseDuJet(cases, libelle) {
+  const n = Math.abs(Math.trunc(Number(cases) || 0));
+  const verbe = Number(cases) < 0 ? 'reculez' : 'avancez';
+  const combien = n === 1 ? 'd’une case' : `de ${n} cases`;
+  const ou = String(libelle || '').trim();
+  const fin = /[.!?…]$/.test(ou) ? '' : '.';
+  return `Vous ${verbe} ${combien} : ${ou}${fin}`;
+}
+
+/**
+ * Ce qui suit un jet dans la même transaction (la case qui se joue, ses effets) arrive dans les
+ * quelques secondes du jet ; un évènement de l'équipe plus tardif est son geste suivant.
+ */
+export const FENETRE_DU_JET_MS = 3000;
+
+function instant(e) {
+  const t = Date.parse(e?.createdAt ?? '');
+  return Number.isFinite(t) ? t : null;
+}
+
+/**
+ * Le retour du jet de l'équipe : la ligne d'état que la carte du moment montre après un jet,
+ * jusqu'au geste suivant de l'équipe ou au changement de phase — jamais plus de la phase.
+ *
+ * Mêmes données que le journal : le dernier `dice_roll` de l'équipe (son `total`), et la case
+ * d'arrivée (le dernier `move` de l'équipe qui en découle : `markerLabel`). Un déplacement
+ * d'effet de case (`source: 'marker_effect'`, `moveDelta`) compte dans le nombre de cases ; net
+ * négatif, l'équipe recule. Rien quand :
+ * - aucun tour n'est en phase de jeu, ou le jet est d'un autre tour ;
+ * - le jet a profité à une autre équipe (équipe au camp : le jet fait avancer la plus en retard) ;
+ * - un évènement de l'équipe est venu après le jet et ses suites (`FENETRE_DU_JET_MS`) : c'est
+ *   son geste suivant (fouille, réponse, sort, péripétie passée…) ; « Garder ce jet »
+ *   (`arrivee_gardee`) ne l'est pas : la case se joue alors, et la ligne se lit ensuite ;
+ * - la mascotte est revenue en arrière par Relance (`jet_annule`), ou le net est nul.
+ *
+ * Les évènements sont ceux de l'état servi (`gameState.events`, dans l'ordre) : aucune route en
+ * plus, et l'écran d'une autre équipe ne le calcule pas pour elle.
+ *
+ * @param {object} p
+ * @param {Array<{ id?: number, teamId?: number|null, eventType?: string, payload?: object,
+ *   createdAt?: string }>} [p.events]
+ * @param {number|string|null} [p.teamId]
+ * @param {{ number?: number, phase?: string }|null} [p.round]
+ * @param {Array<{ id: number, label?: string|null, event_type?: string }>} [p.markers] cases du
+ *   plateau (`gameState.markers`) : le libellé d'une case que l'évènement ne porte pas
+ * @returns {null | { cle: string, cases: number, libelle: string, texte: string }}
+ */
+export function retourDuJet({ events = [], teamId = null, round = null, markers = [] } = {}) {
+  if (teamId == null || round?.phase !== 'jeu') return null;
+  const liste = Array.isArray(events) ? events : [];
+  const team = Number(teamId);
+  const deLEquipe = (e) => e && e.teamId != null && Number(e.teamId) === team;
+  let i = liste.length - 1;
+  while (i >= 0 && !(deLEquipe(liste[i]) && liste[i].eventType === 'dice_roll')) i -= 1;
+  if (i < 0) return null;
+  const jet = liste[i];
+  const p = jet.payload || {};
+  if (
+    p.roundNumber != null &&
+    round?.number != null &&
+    Number(p.roundNumber) !== Number(round.number)
+  ) {
+    return null;
+  }
+  if (p.beneficiaryTeamId != null && Number(p.beneficiaryTeamId) !== team) return null;
+  const total = Math.trunc(Number(p.total) || 0);
+  if (total <= 0) return null;
+  let net = total;
+  let ancre = instant(jet);
+  let arrivee = null;
+  for (let k = i + 1; k < liste.length; k += 1) {
+    const e = liste[k];
+    if (!deLEquipe(e)) continue;
+    const t = instant(e);
+    if (e.eventType === 'arrivee_gardee') {
+      if (t != null) ancre = t;
+      continue;
+    }
+    if (t == null || ancre == null || t - ancre > FENETRE_DU_JET_MS) return null;
+    if (e.eventType === 'jet_annule') return null;
+    if (e.eventType !== 'move') continue;
+    const mp = e.payload || {};
+    if (mp.relance === true) return null;
+    if (mp.source === 'marker_effect') net += Math.trunc(Number(mp.moveDelta) || 0);
+    arrivee = e;
+  }
+  if (!arrivee || net === 0) return null;
+  const ap = arrivee.payload || {};
+  const marker = (Array.isArray(markers) ? markers : []).find(
+    (m) => m && ap.markerId != null && Number(m.id) === Number(ap.markerId),
+  );
+  const libelle =
+    String(ap.markerLabel || '').trim() ||
+    String(marker?.label || '').trim() ||
+    libelleCase(ap.index, '') ||
+    sorteDeCase({ eventType: marker?.event_type }).mot;
+  return { cle: `jet:${jet.id ?? i}`, cases: net, libelle, texte: phraseDuJet(net, libelle) };
 }
 
 /** Ce que lit l'équipe que le vent de la caravane a posée (tablette et projection). */

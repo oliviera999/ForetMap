@@ -14,8 +14,11 @@ import {
   empreinteDuTiroir,
   estSousVoile,
   momentDeLEquipe,
+  phraseDuJet,
   porteeParLeVent,
+  retourDuJet,
   retourDuMoment,
+  FENETRE_DU_JET_MS,
   sorteDeCase,
   SYMBOLES_DE_CASE,
   tourEstJoue,
@@ -303,6 +306,37 @@ describe('momentDeLEquipe — état « geste »', () => {
       libelle: 'Jeter un sort',
       sorts: false,
     });
+  });
+
+  test('une seule mention du rôle (DEC-110) : la plaque suit le gros geste, ou les sorts dépliés dessous', () => {
+    const maintenant = gestesOuverts({ questionDue: false });
+    // Sorts fermés : la plaque dit le rôle du gros geste (lancer → Gestionnaire).
+    expect(momentDeLEquipe({ maintenant, phase: 'jeu' })).toMatchObject({
+      geste: 'lancer',
+      role: 'Gestionnaire',
+      rolePlaque: 'Gestionnaire',
+    });
+    // Sorts dépliés sous « Lancer les dés » : la plaque appelle le panneau ouvert.
+    expect(momentDeLEquipe({ maintenant, sortsOuverts: true, phase: 'jeu' })).toMatchObject({
+      geste: 'lancer',
+      role: 'Gestionnaire',
+      rolePlaque: 'Assistante ou Assistant',
+      sorts: true,
+    });
+    // En fouille, la liste des sorts n'est pas montrée : la plaque reste celle de la fouille.
+    expect(
+      momentDeLEquipe({ maintenant, sortsOuverts: true, fouilleMode: true, phase: 'jeu' }),
+    ).toMatchObject({ geste: 'fouiller', rolePlaque: 'Éclaireuse ou Éclaireur' });
+    // La saisie des dés et la sonde portent le rôle de leur geste.
+    expect(momentDeLEquipe({ maintenant, saisieDes: true, phase: 'jeu' })).toMatchObject({
+      etat: 'saisie_des',
+      rolePlaque: 'Gestionnaire',
+    });
+    expect(
+      momentDeLEquipe({ maintenant: gestesApresLaBonneReponse(), phase: 'jeu' }),
+    ).toMatchObject({ etat: 'sonde', rolePlaque: 'Opératrice ou Opérateur' });
+    // Rien à jouer : pas de rôle.
+    expect(momentDeLEquipe({ phase: 'clos' }).rolePlaque).toBeNull();
   });
 
   test('« Il manque quelqu’un ? » tant qu’aucun geste n’est joué ce tour', () => {
@@ -1024,5 +1058,176 @@ describe('textes de la carte du moment : garde-fous', () => {
     ].filter(Boolean);
     expect(textes.length).toBeGreaterThan(30);
     for (const texte of textes) expect(findForbiddenString(texte), texte).toBeNull();
+  });
+});
+
+describe('retourDuJet — « Vous avancez de {n} cases : {case}. » (DEC-110)', () => {
+  const T0 = Date.parse('2026-12-08T10:00:00.000Z');
+  const a = (ms) => new Date(T0 + ms).toISOString();
+  const ROUND = { number: 3, phase: 'jeu' };
+  /** Un jet de l'équipe 2 au tour 3 : 7 cases, arrivée sur « Carte question faune ». */
+  function jet({
+    equipe = 2,
+    total = 7,
+    tour = 3,
+    beneficiaire = equipe,
+    label = 'Carte question faune',
+  } = {}) {
+    return [
+      {
+        id: 10,
+        teamId: equipe,
+        eventType: 'dice_roll',
+        payload: { total, faces: [3, 4], beneficiaryTeamId: beneficiaire, roundNumber: tour },
+        createdAt: a(0),
+      },
+      {
+        id: 11,
+        teamId: beneficiaire,
+        eventType: 'move',
+        payload: { markerId: 41, markerLabel: label, index: 9, fromDice: true },
+        createdAt: a(0),
+      },
+      {
+        id: 12,
+        teamId: beneficiaire,
+        eventType: 'question',
+        payload: { markerId: 41 },
+        createdAt: a(1000),
+      },
+    ];
+  }
+
+  test('la phrase, mot pour mot : pluriel, une case, recul', () => {
+    expect(phraseDuJet(7, 'Carte question faune')).toBe(
+      'Vous avancez de 7 cases : Carte question faune.',
+    );
+    expect(phraseDuJet(1, 'La mare')).toBe('Vous avancez d’une case : La mare.');
+    expect(phraseDuJet(-2, 'Le gué')).toBe('Vous reculez de 2 cases : Le gué.');
+    expect(phraseDuJet(-1, 'Le gué')).toBe('Vous reculez d’une case : Le gué.');
+    // Pas de point doublé derrière un libellé qui finit déjà par une ponctuation.
+    expect(phraseDuJet(3, 'Attention !')).toBe('Vous avancez de 3 cases : Attention !');
+  });
+
+  test('après un jet : le total du jet et la case d’arrivée, comme au journal', () => {
+    const r = retourDuJet({ events: jet(), teamId: 2, round: ROUND });
+    expect(r).toMatchObject({ cases: 7, libelle: 'Carte question faune', cle: 'jet:10' });
+    expect(r.texte).toBe('Vous avancez de 7 cases : Carte question faune.');
+    expect(findForbiddenString(r.texte)).toBeNull();
+    expect(retourDuJet({ events: jet({ total: 1 }), teamId: '2', round: ROUND }).texte).toBe(
+      'Vous avancez d’une case : Carte question faune.',
+    );
+  });
+
+  test('l’écran d’une autre équipe : rien', () => {
+    expect(retourDuJet({ events: jet(), teamId: 5, round: ROUND })).toBeNull();
+  });
+
+  test('jamais plus de la phase : hors phase de jeu, ou jet d’un autre tour, rien', () => {
+    expect(
+      retourDuJet({ events: jet(), teamId: 2, round: { number: 3, phase: 'souffle' } }),
+    ).toBeNull();
+    expect(
+      retourDuJet({ events: jet(), teamId: 2, round: { number: 3, phase: 'clos' } }),
+    ).toBeNull();
+    expect(retourDuJet({ events: jet(), teamId: 2, round: null })).toBeNull();
+    expect(retourDuJet({ events: jet({ tour: 2 }), teamId: 2, round: ROUND })).toBeNull();
+  });
+
+  test('jusqu’au geste suivant de l’équipe : un évènement plus tardif l’efface', () => {
+    const events = [
+      ...jet(),
+      {
+        id: 13,
+        teamId: 2,
+        eventType: 'chasse_fouille',
+        payload: {},
+        createdAt: a(FENETRE_DU_JET_MS + 20_000),
+      },
+    ];
+    expect(retourDuJet({ events, teamId: 2, round: ROUND })).toBeNull();
+    // Le geste d'une autre équipe ne compte pas.
+    const autre = [...jet(), { ...events[3], teamId: 4 }];
+    expect(retourDuJet({ events: autre, teamId: 2, round: ROUND })).not.toBeNull();
+  });
+
+  test('« Garder ce jet » n’est pas un geste suivant : la case se joue, la ligne se lit', () => {
+    const events = [
+      ...jet().slice(0, 2),
+      { id: 12, teamId: 2, eventType: 'arrivee_suspendue', payload: {}, createdAt: a(0) },
+      { id: 13, teamId: 2, eventType: 'arrivee_gardee', payload: {}, createdAt: a(30_000) },
+      { id: 14, teamId: 2, eventType: 'marker_effect', payload: {}, createdAt: a(30_000) },
+    ];
+    expect(retourDuJet({ events, teamId: 2, round: ROUND })?.texte).toBe(
+      'Vous avancez de 7 cases : Carte question faune.',
+    );
+  });
+
+  test('Relance (la mascotte revient) : rien ; un nouveau jet redonne sa ligne', () => {
+    const annule = [
+      ...jet(),
+      { id: 13, teamId: 2, eventType: 'jet_annule', payload: {}, createdAt: a(500) },
+    ];
+    expect(retourDuJet({ events: annule, teamId: 2, round: ROUND })).toBeNull();
+    const rejet = [
+      ...annule,
+      {
+        id: 20,
+        teamId: 2,
+        eventType: 'dice_roll',
+        payload: { total: 4, beneficiaryTeamId: 2, roundNumber: 3 },
+        createdAt: a(40_000),
+      },
+      {
+        id: 21,
+        teamId: 2,
+        eventType: 'move',
+        payload: { markerId: 38, markerLabel: 'La mare', fromDice: true },
+        createdAt: a(40_000),
+      },
+    ];
+    expect(retourDuJet({ events: rejet, teamId: 2, round: ROUND })?.texte).toBe(
+      'Vous avancez de 4 cases : La mare.',
+    );
+  });
+
+  test('un déplacement d’effet de case compte : net négatif, l’équipe recule', () => {
+    const events = [
+      ...jet({ total: 2 }).slice(0, 2),
+      {
+        id: 12,
+        teamId: 2,
+        eventType: 'move',
+        payload: { markerId: 30, markerLabel: 'Le gué', source: 'marker_effect', moveDelta: -5 },
+        createdAt: a(0),
+      },
+    ];
+    expect(retourDuJet({ events, teamId: 2, round: ROUND })?.texte).toBe(
+      'Vous reculez de 3 cases : Le gué.',
+    );
+  });
+
+  test('le jet d’une équipe au camp profite à une autre : rien sur sa tablette', () => {
+    expect(retourDuJet({ events: jet({ beneficiaire: 4 }), teamId: 2, round: ROUND })).toBeNull();
+  });
+
+  test('libellé absent de l’évènement : celui de la case du plateau, sinon son numéro', () => {
+    const sansLabel = jet({ label: null });
+    expect(
+      retourDuJet({
+        events: sansLabel,
+        teamId: 2,
+        round: ROUND,
+        markers: [{ id: 41, label: 'Le baobab', event_type: 'question' }],
+      })?.texte,
+    ).toBe('Vous avancez de 7 cases : Le baobab.');
+    expect(retourDuJet({ events: sansLabel, teamId: 2, round: ROUND })?.texte).toBe(
+      'Vous avancez de 7 cases : case 10.',
+    );
+  });
+
+  test('sans jet de l’équipe : rien', () => {
+    expect(retourDuJet({ events: [], teamId: 2, round: ROUND })).toBeNull();
+    expect(retourDuJet({ teamId: 2, round: ROUND })).toBeNull();
   });
 });

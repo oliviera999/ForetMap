@@ -26,6 +26,8 @@ const TABLETTE = { viewport: { width: 1024, height: 768 }, deviceScaleFactor: 2 
 const GL = { 'X-Foretmap-Product': 'gl' };
 const INTERDITS = /faux|raté|perdu|monstre|ennemi|attaque|poursui|classement|corbeau|krâ|kraa/i;
 const CAPTURES = 'docs/captures/gl-decisions/ecrans-4';
+/** Captures « après » du lot tablette-1 (chantier interface joueurs, DEC-110). */
+const INTERFACE = 'docs/captures/gl-interface/tablette-1';
 const LOIN = { x: 0.92, y: 0.9 };
 const ZONE_1 = { x: 0.36, y: 0.335 };
 
@@ -75,10 +77,13 @@ async function repondre(zone, { juste }) {
   const enonce = (await carte.locator('.gl-tenir-question__enonce').innerText()).trim();
   const bon = await bonChoix(enonce);
   expect(bon, `bon choix de « ${enonce} »`).toBeTruthy();
-  const choix = carte.locator('label');
+  // DEC-110 : chaque choix est une ligne pleine largeur qui se touche partout (le texte suffit).
+  const choix = carte.getByTestId('gl-tenir-choix');
   const textes = (await choix.allInnerTexts()).map((t) => t.trim());
   const cible = juste ? bon : textes.find((t) => t !== bon);
-  await choix.nth(textes.indexOf(cible)).locator('input').check();
+  await choix.nth(textes.indexOf(cible)).click();
+  await expect(carte.getByRole('radio', { name: cible, exact: true })).toBeChecked();
+  await expect(choix.nth(textes.indexOf(cible))).toHaveClass(/is-choisi/);
   const valider = carte.locator('.gl-tenir-question__actions button').first();
   await expect(valider).toBeEnabled({ timeout: 20_000 });
   await valider.click();
@@ -277,6 +282,11 @@ test.describe('GL — lot ecrans-4 : au tableau, un seul écran d’équipe', ()
         timeout: 20_000,
       })
       .toMatchObject({ pathIndex: 5, hasRolledDiceThisRound: true });
+    // DEC-110 : le retour du jet, au-dessus du geste suivant.
+    await expect(bloc.getByTestId('gl-tenir-apres-jet')).toHaveText(
+      'Vous avancez de 5 cases : Question 2.',
+      { timeout: 30_000 },
+    );
 
     // 2. La question de la case : une seule présentation, plateau flouté ; pas d'« Équipe suivante ».
     await expect(gros).toHaveAttribute('data-geste', 'repondre', { timeout: 30_000 });
@@ -391,10 +401,14 @@ test.describe('GL — lot ecrans-4 : au tableau, un seul écran d’équipe', ()
     await expect(pageOuverte).toBeVisible();
     await page.waitForTimeout(400);
     await page.screenshot({ path: `${CAPTURES}/console-5-lire-une-page-1920x1080.png` });
+    // La question de lecture passe par la même carte : toucher le texte du choix le choisit.
     await pageOuverte
-      .locator('label', { hasText: 'Que la forêt respire' })
-      .locator('input')
-      .check();
+      .getByTestId('gl-tenir-choix')
+      .filter({ hasText: 'Que la forêt respire' })
+      .click();
+    await expect(
+      pageOuverte.getByRole('radio', { name: 'Que la forêt respire', exact: true }),
+    ).toBeChecked();
     await pageOuverte.getByRole('button', { name: 'Tenir' }).click();
     await expect
       .poll(
@@ -552,11 +566,37 @@ test.describe('GL — lot ecrans-4 : au tableau, un seul écran d’équipe', ()
       expect(gros).toHaveAttribute('data-geste', 'lancer', { timeout }),
     );
 
+    // DEC-110 : la saisie des dés (physiques) — la validation des faces est le gros bouton,
+    // « Pas maintenant » un lien discret dessous ; une seule mention du rôle (la plaque).
+    await gros.click();
+    const saisie = page.getByTestId('gl-tour-des');
+    const valider = saisie.getByRole('button', { name: /^Saisir le jet \(\d+\)$/ });
+    await expect(valider).toHaveClass(/gl-tenir-moment__gros/);
+    const pasMaintenant = page.getByTestId('gl-tenir-quitter-saisie');
+    await expect(pasMaintenant).toHaveText('Pas maintenant');
+    await expect(pasMaintenant).toHaveClass(/gl-tenir-moment__lien/);
+    const boiteValider = await valider.boundingBox();
+    const boiteLien = await pasMaintenant.boundingBox();
+    expect(boiteLien.y, '« Pas maintenant » sous le geste').toBeGreaterThan(boiteValider.y);
+    expect(boiteLien.height).toBeGreaterThanOrEqual(44);
+    expect(boiteValider.width, 'le geste est le plus large').toBeGreaterThan(boiteLien.width);
+    await expect(page.getByTestId('gl-tenir-plaque-role')).toHaveCount(1);
+    await expect(moment).not.toContainText('C’est le moment de');
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `${INTERFACE}/des-saisie-1024x768.png` });
+    await pasMaintenant.click();
+    await expect(saisie).toHaveCount(0);
+
     // Le jet (saisi par le prof) pose l'équipe sur « Question 2 ».
     await poster('/tenir/lancer', { mode: 'physique', teamId: licornes.id, faces: [1, 1] });
     await attendre(page, (timeout) =>
       expect(gros).toHaveAttribute('data-geste', 'repondre', { timeout }),
     );
+    // DEC-110 : le retour du jet, au-dessus du geste suivant (la tablette de l'équipe).
+    const apresJet = page.getByTestId('gl-tenir-apres-jet');
+    await expect(apresJet).toHaveText('Vous avancez de 2 cases : Question 2.');
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `${INTERFACE}/apres-jet-1024x768.png` });
     // La mascotte a fini ses sauts depuis longtemps : le plateau n'a ouvert aucune fenêtre, et
     // n'a rien demandé au serveur. La question attend sur la carte du moment.
     await page.waitForTimeout(3_500);
@@ -577,12 +617,45 @@ test.describe('GL — lot ecrans-4 : au tableau, un seul écran d’équipe', ()
     await page.screenshot({
       path: `${CAPTURES}/tablette-case-question-une-seule-presentation-1024x768.png`,
     });
+    // DEC-110 : la question prend la carte (le retour du jet n'y est plus) ; chaque choix est une
+    // ligne pleine largeur de 48 px au moins, dans un groupe radio nommé par l'énoncé ; rien de
+    // choisi (délai de débat à 0) : « Choisissez une réponse. » sous « Valider » grisé.
+    await expect(apresJet).toHaveCount(0);
+    const carteQuestion = page.getByTestId('gl-tenir-question');
+    const enonceQuestion = (
+      await carteQuestion.locator('.gl-tenir-question__enonce').innerText()
+    ).trim();
+    await expect(carteQuestion.getByRole('radiogroup', { name: enonceQuestion })).toBeVisible();
+    const lignes = carteQuestion.getByTestId('gl-tenir-choix');
+    expect(await lignes.count()).toBeGreaterThan(1);
+    const largeurCarte = (await carteQuestion.boundingBox()).width;
+    for (const boite of await Promise.all((await lignes.all()).map((l) => l.boundingBox()))) {
+      expect(boite.height).toBeGreaterThanOrEqual(48);
+      expect(boite.width).toBeGreaterThan(largeurCarte * 0.9);
+    }
+    await expect(page.getByTestId('gl-tenir-choisir')).toHaveText('Choisissez une réponse.');
+    await expect(
+      carteQuestion.locator('.gl-tenir-question__actions button').first(),
+    ).toBeDisabled();
+    await page.screenshot({ path: `${INTERFACE}/question-choix-1024x768.png` });
+    // Le même écran sur un téléphone : les choix restent des lignes entières.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(400);
+    await carteQuestion.locator('.gl-tenir-question__actions').scrollIntoViewIfNeeded();
+    for (const boite of await Promise.all((await lignes.all()).map((l) => l.boundingBox()))) {
+      expect(boite.height).toBeGreaterThanOrEqual(48);
+    }
+    await page.screenshot({ path: `${INTERFACE}/question-choix-telephone-390x844.png` });
+    await page.setViewportSize(TABLETTE.viewport);
+    await page.waitForTimeout(400);
     // « Pas encore » à la question de la case : rien ne se retire, la carte revient aux gestes.
     await repondre(page, { juste: false });
     await expect(page.getByTestId('gl-tenir-retour')).toContainText('Pas encore', {
       timeout: 20_000,
     });
     await page.getByTestId('gl-tenir-continuer').click();
+    // Le geste suivant (la réponse) a effacé le retour du jet.
+    await expect(apresJet).toHaveCount(0);
 
     // Fouille dans la zone d'exemple, « pas encore » : la piste s'ouvre en feuille.
     const fouiller = page.locator('[data-geste="fouiller"]').first();

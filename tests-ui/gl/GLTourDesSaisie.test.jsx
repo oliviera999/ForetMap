@@ -17,6 +17,21 @@ describe('GLTourDesSaisie — l’avance libre derrière « Corriger la position
     expect(screen.queryByRole('button', { name: 'Avancer' })).toBeNull();
   });
 
+  test('console : le jet garde son bouton ordinaire ; `gros` (carte du moment) en fait le gros geste', () => {
+    const { rerender } = render(<GLTourDesSaisie desMode="serveur" onLancer={vi.fn()} />);
+    expect(screen.getByRole('button', { name: 'Lancer 2 dés' })).not.toHaveClass(
+      'gl-tenir-moment__gros',
+    );
+    rerender(<GLTourDesSaisie desMode="serveur" gros onLancer={vi.fn()} />);
+    expect(screen.getByRole('button', { name: 'Lancer 2 dés' })).toHaveClass(
+      'gl-tenir-moment__gros',
+    );
+    rerender(<GLTourDesSaisie desMode="physique" gros onLancer={vi.fn()} />);
+    expect(screen.getByRole('button', { name: 'Saisir le jet (2)' })).toHaveClass(
+      'gl-tenir-moment__gros',
+    );
+  });
+
   test('sans `allowLibre` (écran d’équipe), pas de bouton de correction', () => {
     render(<GLTourDesSaisie onLancer={vi.fn()} />);
     expect(screen.queryByRole('button', { name: 'Corriger la position…' })).toBeNull();

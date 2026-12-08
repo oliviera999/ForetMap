@@ -18,6 +18,7 @@ import {
   estSousVoile,
   momentDeLEquipe,
   porteeParLeVent,
+  retourDuJet,
   tourEstJoue,
 } from '../../utils/glTenirMoment.js';
 
@@ -431,6 +432,7 @@ export function GLTenirEcranEquipe({
             des={des}
             peripetie={peripetie}
             retour={retour}
+            apresJet={retourDuJet({ events, teamId, round, markers: markersDeLaPartie })}
             presence={presence}
             membres={mates}
             olu={olu}
