@@ -107,7 +107,11 @@ const GLParentsDemoView = lazy(() =>
   })),
 );
 import { GLHelpDock, GL_COMPRENDRE_BUTTON_ID } from './components/GLHelpDock.jsx';
-import { GLTourProvider } from './context/GLTourContext.jsx';
+import {
+  GLTourProvider,
+  GL_SEEN_STORAGE_KEY,
+  glTourStorageKeyFor,
+} from './context/GLTourContext.jsx';
 import { GLProfileModal } from './components/GLProfileModal.jsx';
 import { GLStatsView } from './components/GLStatsView.jsx';
 import { GLPasswordResetGate } from './components/GLPasswordResetGate.jsx';
@@ -1172,10 +1176,16 @@ export function AppGL() {
           tab={tab}
           isStaff={showStaffAdminUi}
           enabled={
+            // Jamais sur une tablette d'équipe (session d'appareil, `DEC-111`) : quatre élèves
+            // n'ont pas à se faire présenter Olu à chaque passage. Son écran ne monte d'ailleurs
+            // pas ce fournisseur (`GLTeamSessionView`) ; la garde reste explicite ici.
+            !isTeamSession &&
             (!isGuest || (guestDemoProfile === 'parents' && !kioskMode)) &&
             isModuleEnabled(modules, 'helpEnabled')
           }
-          storageKey={guestDemoProfile ? GL_DEMO_TOUR_SEEN_STORAGE_KEY : undefined}
+          // Une fois par compte (`DEC-111`) : mémoire propre au compte ; la vitrine garde la sienne.
+          storageKey={guestDemoProfile ? GL_DEMO_TOUR_SEEN_STORAGE_KEY : glTourStorageKeyFor(auth)}
+          legacyStorageKey={guestDemoProfile ? null : GL_SEEN_STORAGE_KEY}
           paused={tourOuvertPourMoi || ecranEquipePleinEcran}
         >
           <div

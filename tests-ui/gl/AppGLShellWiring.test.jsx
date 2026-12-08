@@ -56,7 +56,7 @@ vi.mock('../../src/gl/services/apiGL.js', async (importOriginal) => {
 
 vi.mock('../../src/gl/realtime/glSocketClient.js', () => ({
   setGlSocketIoAllowWebsocket: () => {},
-  acquireGlSocket: () => null,
+  acquireGlSocket: () => ({ socket: null, release() {} }),
   subscribeGlGame: () => () => {},
   subscribeGlClass: () => () => {},
   resubscribeGlGame: () => {},
@@ -198,5 +198,33 @@ describe('AppGL — montage du compte d’un élève (barre et commandes)', () =
     const dock = container.querySelector('.fm-floating-dock');
     expect(within(dock).getByRole('button', { name: 'Comprendre le jeu' })).toBeInTheDocument();
     expect(screen.queryByTestId('gl-topbar-actions')).toBeNull();
+  });
+
+  test('tutoriel d’Olu : un compte neuf est accueilli, sous la mémoire de son compte', async () => {
+    vueTelephone(1280);
+    render(<AppGL />);
+    expect(await screen.findByText('Salut, moi c’est OLU', {}, { timeout: 3000 })).toBeTruthy();
+    const vus = JSON.parse(localStorage.getItem('gl_discovery_seen_v1:gl_player:7') || '{}');
+    expect(vus.welcome).toBe(true);
+  });
+
+  test('tutoriel d’Olu : jamais sur une tablette d’équipe (session d’appareil)', async () => {
+    session.current = {
+      token: 'jeton-tablette',
+      auth: {
+        userType: 'gl_guest',
+        displayName: 'Les Racines',
+        teamName: 'Les Racines',
+        teamSession: { teamId: 2, gameId: 5 },
+      },
+    };
+    vueTelephone(1280);
+    const { container } = render(<AppGL />);
+    await waitFor(() =>
+      expect(container.querySelector('[data-testid="gl-team-session"]')).not.toBeNull(),
+    );
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    expect(screen.queryByText('Salut, moi c’est OLU')).toBeNull();
+    expect(container.ownerDocument.querySelector('.discovery-tour')).toBeNull();
   });
 });
