@@ -28,7 +28,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-interface-integra
 | `tablette-2` | tablette | 1 | `tablette-1` | fumée | Fable | fusionné (812bcc8) |
 | `tablette-3` | tablette | 1 | `tablette-2` | fumée | Opus | en cours (lancé à 22 h 06) |
 | `compte-1` | compte | 1 | — | fumée | Opus | fusionné (5c57e24) |
-| `compte-2` | compte | 2 | `compte-1`, `textes-1` | fumée | Fable | en cours (lancé à 18 h 26 ; fusion retenue jusqu'au portage de la vague 1) |
+| `compte-2` | compte | 2 | `compte-1`, `textes-1` | fumée | Fable | faite (branche `734e570`, 22 h 30), fusion retenue jusqu'au portage de la vague 1 |
 | `compte-3` | compte | 2 | `compte-2` | fumée | Opus | à faire |
 | `compte-4` | compte | 2 | `compte-3` | seuils | Fable | à faire |
 | `fin-1` | fin | 3 | tous | complet | Opus | à faire |
@@ -113,6 +113,8 @@ trouvées, attendus manqués)
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
 ### À relire
+
+- `compte-2` : textes à relire — « Au niveau {n} : le geste … » (proposition du lot) ; `effet_court` du Mentorat et de la Lettre (pas en « tu », « carnet de la caravane ») désormais visibles dans « Mes sorts ». Choix à valider : hors « Tenir », le grimoire du chapitre reste dans le sac ; l'Héritage entre dans « Mes sorts ». Hors couloir : `AppGL.jsx`, `gl-theme.css`, `GLRewardsPanel.jsx`, `src/shared/rewards/RewardsPanel.jsx` (option `sansVerrou`), `e2e/gl-rewards.spec.js`. Banc vert, compte neuf 1 801 px en 390 × 844.
 
 - `tablette-2` : **à trancher** — hors tour, la liste des indices à relire passe avant la bulle d'Olu, qui glisse sous le pli quand elle est longue. Choix du lot : le carnet sort du tiroir, mais « Lire » ouvre le même panneau sur les pages de la caravane seules. Les lignes d'Olu du catalogue disent encore « là où l'indice vous mène » (pour `fin-1`).
 
