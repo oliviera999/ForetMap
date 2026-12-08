@@ -17,6 +17,56 @@ const QUESTION_MARKER = {
   event_config: { version: 1, question: { mode: 'fixed', fixedQuestionCode: 'QCM0001', pool: {} } },
 };
 
+/**
+ * Audit du 02/12/2026, J26 : fermer la fenêtre de la case porte le code de la question qu'elle
+ * montre. Après « Autre question », c'est le nouveau code qui part : le serveur ne referme que
+ * cette présentation-là (et seulement si ce plateau en est l'auteur).
+ */
+describe('useGLMarkerArrival — fermer porte le code de la question montrée (J26)', () => {
+  const FERMER = '/api/gl/games/42/tenir/question-case/fermer';
+  beforeEach(() => {
+    vi.mocked(apiGL).mockReset();
+  });
+
+  test('« Autre question » puis « Fermer » : la route reçoit le code de la seconde question', async () => {
+    let tirage = 0;
+    vi.mocked(apiGL).mockImplementation(async (path) => {
+      if (path === FERMER) return { ok: true, fermee: true };
+      tirage += 1;
+      return {
+        questionCode: tirage === 1 ? 'QCM0001' : 'QCM0002',
+        presentation: { question: 'Test ?', choices: [], presentationToken: `tok${tirage}` },
+      };
+    });
+    const { result } = renderHook(() =>
+      useGLMarkerArrival({
+        teams: [{ id: 1, position_marker_id: null }],
+        markers: [QUESTION_MARKER],
+        gameId: 42,
+        watchTeamId: 1,
+      }),
+    );
+    await act(async () => {
+      await result.current.presentAtMarker(QUESTION_MARKER, {
+        teamId: 1,
+        force: true,
+        skipFocus: true,
+      });
+    });
+    await act(async () => {
+      await result.current.reshuffle();
+    });
+    expect(result.current.popover?.questionCode).toBe('QCM0002');
+    act(() => {
+      result.current.closeQuestionPopover();
+    });
+    const appels = vi.mocked(apiGL).mock.calls.filter(([path]) => path === FERMER);
+    expect(appels).toEqual([
+      [FERMER, 'POST', { markerId: 10, teamId: 1, questionCode: 'QCM0002' }],
+    ]);
+  });
+});
+
 describe('useGLMarkerArrival', () => {
   beforeEach(() => {
     vi.mocked(apiGL).mockReset();
@@ -133,6 +183,58 @@ describe('useGLMarkerArrival', () => {
       await result.current.presentAtMarker(QUESTION_MARKER, { teamId: 1, force: true });
     });
 
+    expect(result.current.popover).toBeNull();
+  });
+
+  // Audit du 01/12, M12 (A′) : le plateau dit au serveur qu'il présente une ARRIVÉE ; en
+  // « Tenir », une question qui n'est pas due est refusée (409) et aucune fenêtre ne s'ouvre.
+  test('le corps porte toujours `arrivee: true`', async () => {
+    vi.mocked(apiGL).mockResolvedValue({
+      questionCode: 'QCM0001',
+      presentation: { question: 'Test ?', choices: [], presentationToken: 'tok' },
+    });
+    const { result } = renderHook(() =>
+      useGLMarkerArrival({
+        teams: [{ id: 1, position_marker_id: null }],
+        markers: [QUESTION_MARKER],
+        gameId: 42,
+        watchTeamId: 1,
+      }),
+    );
+    await act(async () => {
+      await result.current.presentAtMarker(QUESTION_MARKER, { teamId: 1, force: true });
+    });
+    expect(apiGL).toHaveBeenCalledWith(
+      '/api/gl/games/42/markers/10/present-question',
+      'POST',
+      expect.objectContaining({ teamId: 1, arrivee: true }),
+    );
+  });
+
+  test('question non due (409 `QUESTION_NON_DUE`) : aucune fenêtre ne s’ouvre', async () => {
+    const err = new Error('Cette case ne pose pas de question ce tour-ci.');
+    err.status = 409;
+    err.code = 'QUESTION_NON_DUE';
+    vi.mocked(apiGL).mockRejectedValue(err);
+    const { result } = renderHook(() =>
+      useGLMarkerArrival({
+        teams: [{ id: 1, position_marker_id: null }],
+        markers: [QUESTION_MARKER],
+        gameId: 42,
+        watchTeamId: 1,
+      }),
+    );
+    act(() => {
+      result.current.schedulePresentOnArrival(QUESTION_MARKER, 1, { force: true });
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(560);
+    });
+    expect(apiGL).toHaveBeenCalledWith(
+      '/api/gl/games/42/markers/10/present-question',
+      'POST',
+      expect.objectContaining({ arrivee: true }),
+    );
     expect(result.current.popover).toBeNull();
   });
 });

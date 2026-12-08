@@ -212,3 +212,191 @@ test('collectConventionUsage — un média conventionnel n’est plus « Inutili
   });
   assert.strictEqual(usage['media-library/image/2026/06/autre.png'], undefined);
 });
+
+// ---------------------------------------------------------------------------
+// Audit G&L du 02/12/2026, C28 : mode strict (contrôle de « Tout effacer ») et sources oubliées.
+// ---------------------------------------------------------------------------
+
+const mediaLibraryUsage = require('../lib/mediaLibraryUsage');
+
+function erreurMysql(code, errno) {
+  const err = new Error(code);
+  err.code = code;
+  err.errno = errno;
+  return err;
+}
+
+/** `queryAll` factice : `SHOW COLUMNS` rend `id`, `SELECT` rend `rows` ; `panne(sql)` peut lever. */
+function fauxQueryAll({ panne = () => null, rows = [] } = {}) {
+  return async (sql) => {
+    const err = panne(String(sql));
+    if (err) throw err;
+    if (/^SHOW COLUMNS/.test(sql)) return [{ Field: 'id' }, { Field: 'map_image_url' }];
+    return rows;
+  };
+}
+
+test('C28 — mode strict : un SELECT en échec remonte en 503 USAGE_ILLISIBLE', async () => {
+  const queryAll = fauxQueryAll({
+    panne: (sql) => (/^SELECT/.test(sql) ? erreurMysql('ER_ACCESS_DENIED_ERROR', 1142) : null),
+  });
+  await assert.rejects(
+    () => mediaLibraryUsage.collectMediaLibraryUsage({ queryAll }, { app: 'gl', strict: true }),
+    (err) => err.status === 503 && err.code === 'USAGE_ILLISIBLE',
+  );
+});
+
+test('C28 — mode strict : un SHOW COLUMNS en échec remonte', async () => {
+  const queryAll = fauxQueryAll({
+    panne: (sql) => (/^SHOW COLUMNS/.test(sql) ? erreurMysql('PROTOCOL_CONNECTION_LOST') : null),
+  });
+  await assert.rejects(
+    () => mediaLibraryUsage.collectMediaLibraryUsage({ queryAll }, { app: 'gl', strict: true }),
+    (err) => err.status === 503 && err.code === 'USAGE_ILLISIBLE',
+  );
+});
+
+test('C28 — mode strict : une table absente (1146) est tolérée', async () => {
+  const queryAll = fauxQueryAll({
+    panne: (sql) =>
+      /gl_player_journal_articles/.test(sql) ? erreurMysql('ER_NO_SUCH_TABLE', 1146) : null,
+  });
+  const usage = await mediaLibraryUsage.collectMediaLibraryUsage(
+    { queryAll },
+    { app: 'gl', strict: true },
+  );
+  assert.strictEqual(typeof usage, 'object');
+});
+
+test('C28 — mode strict : une source qui atteint ROW_LIMIT lève « usage incomplet »', async () => {
+  const rows = Array.from({ length: mediaLibraryUsage.ROW_LIMIT }, (_, i) => ({ id: i + 1 }));
+  const queryAll = fauxQueryAll({ rows });
+  await assert.rejects(
+    () => mediaLibraryUsage.collectMediaLibraryUsage({ queryAll }, { app: 'gl', strict: true }),
+    (err) => err.status === 503 && err.code === 'USAGE_ILLISIBLE' && /incomplet/.test(err.message),
+  );
+});
+
+test('C28 — mode strict : ni lecture ni écriture du cache', async () => {
+  const appels = { get: 0, set: 0 };
+  const cache = {
+    get: () => {
+      appels.get += 1;
+      return { 'media-library/x.png': { count: 0, locations: [] } };
+    },
+    set: () => {
+      appels.set += 1;
+    },
+  };
+  const usage = await mediaLibraryUsage.collectMediaLibraryUsage(
+    { queryAll: fauxQueryAll() },
+    { app: 'gl', strict: true, cache },
+  );
+  assert.deepStrictEqual(appels, { get: 0, set: 0 });
+  assert.strictEqual(usage['media-library/x.png'], undefined, 'valeur du cache ignorée');
+});
+
+test('C28 — mode par défaut inchangé : les erreurs de source sont ignorées', async () => {
+  const queryAll = fauxQueryAll({
+    panne: (sql) => (/^SELECT/.test(sql) ? erreurMysql('ER_ACCESS_DENIED_ERROR', 1142) : null),
+  });
+  const usage = await mediaLibraryUsage.collectMediaLibraryUsage({ queryAll }, { app: 'gl' });
+  assert.strictEqual(typeof usage, 'object');
+  const rows = Array.from({ length: mediaLibraryUsage.ROW_LIMIT }, (_, i) => ({ id: i + 1 }));
+  await mediaLibraryUsage.collectMediaLibraryUsage(
+    { queryAll: fauxQueryAll({ rows }) },
+    { app: 'gl' },
+  );
+});
+
+test('C28 — sources nouvelles : musique des zones du royaume et icônes des repères', () => {
+  const zones = glSource('gl_kingdom_zones');
+  const colonnesZones = zones.refColumns.map((rc) => rc.column);
+  assert.ok(colonnesZones.includes('music_url'));
+  assert.ok(colonnesZones.includes('music_urls_json'));
+  const reperes = glSource('gl_chapter_markers');
+  assert.ok(reperes, 'gl_chapter_markers est une source');
+  assert.ok(reperes.refColumns.some((rc) => rc.column === 'icon_url'));
+
+  const lookup = buildItemLookup([
+    { relativePath: 'media-library/audio/2026/06/zone.mp3' },
+    { relativePath: 'media-library/audio/2026/06/zone2.mp3' },
+    { relativePath: 'media-library/image/2026/06/icone.png' },
+  ]);
+  const usageMap = new Map();
+  collectUsageFromRows(
+    {
+      source: zones,
+      rows: [
+        {
+          id: 3,
+          label: 'Clairière',
+          music_url: '/uploads/media-library/audio/2026/06/zone.mp3',
+          music_urls_json: JSON.stringify(['/uploads/media-library/audio/2026/06/zone2.mp3']),
+        },
+      ],
+      columns: ['id', 'label', 'music_url', 'music_urls_json'],
+      app: 'gl',
+      lookup,
+    },
+    usageMap,
+  );
+  collectUsageFromRows(
+    {
+      source: reperes,
+      rows: [
+        { id: 9, label: 'Case 4', icon_url: '/uploads/media-library/image/2026/06/icone.png' },
+      ],
+      columns: ['id', 'label', 'icon_url'],
+      app: 'gl',
+      lookup,
+    },
+    usageMap,
+  );
+  const usage = usageMapToObject(usageMap);
+  assert.strictEqual(usage['media-library/audio/2026/06/zone.mp3'].count, 1);
+  assert.strictEqual(usage['media-library/audio/2026/06/zone2.mp3'].count, 1);
+  assert.strictEqual(usage['media-library/image/2026/06/icone.png'].count, 1);
+});
+
+test('C34 — source chimères : image d’une chimère, validée ou non, comptée comme usage', () => {
+  const chimeres = glSource('gl_game_chimeres');
+  assert.ok(chimeres, 'gl_game_chimeres est une source');
+  assert.strictEqual(chimeres.label, 'Chimère');
+  assert.ok(chimeres.labelCandidates.includes('nom'));
+  assert.deepStrictEqual(
+    chimeres.refColumns.map((rc) => rc.column),
+    ['image_url'],
+  );
+  assert.ok(!chimeres.where, 'toutes les lignes, pas seulement les validées');
+
+  const lookup = buildItemLookup([
+    { relativePath: 'media-library/image/2026/12/chimere.png' },
+    { relativePath: 'media-library/image/2026/12/brouillon.png' },
+  ]);
+  const usageMap = new Map();
+  collectUsageFromRows(
+    {
+      source: chimeres,
+      rows: [
+        {
+          id: 1,
+          label: 'Hibourdon',
+          image_url: '/uploads/media-library/image/2026/12/chimere.png',
+        },
+        {
+          id: 2,
+          label: 'Escarlièvre',
+          image_url: '/uploads/media-library/image/2026/12/brouillon.png',
+        },
+      ],
+      columns: ['id', 'label', 'image_url'],
+      app: 'gl',
+      lookup,
+    },
+    usageMap,
+  );
+  const usage = usageMapToObject(usageMap);
+  assert.strictEqual(usage['media-library/image/2026/12/chimere.png'].count, 1);
+  assert.strictEqual(usage['media-library/image/2026/12/brouillon.png'].count, 1);
+});

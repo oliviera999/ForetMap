@@ -1,20 +1,67 @@
 'use strict';
 
 require('./helpers/setup');
-const { test, before } = require('node:test');
+const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const request = require('supertest');
 const { app } = require('../server');
 const { initSchema, execute, queryOne } = require('../database');
-const { createTenirGame } = require('./helpers/glTenirFixtures');
+const { createTenirGame, setGlSetting } = require('./helpers/glTenirFixtures');
+const { invalidateGameplayCache } = require('../lib/glSettings');
 
 let ctx;
+/** Valeur de `gameplay.tenir_voile_bonus_par_plateau` avant la suite (null : ligne absente). */
+let bonusAvant = null;
+const BONUS_KEY = 'gameplay.tenir_voile_bonus_par_plateau';
+/** Bonus du dé gris par plateau, valeur E1 (migration 338, 8 novembre 2026). */
+const BONUS_E1 = { 1: 3, 2: 4, 3: 5, 4: 6 };
+/** Page du Passeur posée par la suite quand la base n'en a aucune au plateau 1 (sinon null). */
+let passeurPose = null;
 const auth = (t) => ({ Authorization: `Bearer ${t}` });
 const api = (path) => `/api/gl/games/${ctx.game.id}${path}`;
 
 before(async () => {
   await initSchema();
-  ctx = await createTenirGame({ stamp: Date.now() });
+  // T5 (audit du 02/12) : la suite ne dépend plus de la valeur laissée par un autre fichier.
+  // Elle fixe le bonus du dé gris à la valeur E1 et la restaure en sortie.
+  const row = await queryOne('SELECT value_json FROM gl_settings WHERE `key` = ?', [BONUS_KEY]);
+  bonusAvant = row ? row.value_json : null;
+  await setGlSetting(BONUS_KEY, BONUS_E1);
+  // Le test « souffle » attend un mot du Passeur. Sur une base neuve, aucune page n'est chargée
+  // (elle ne l'était que si `gl-tenir-import` avait tourné avant) : la suite en pose une au
+  // plateau 1 et la retire en sortie.
+  const stamp = Date.now();
+  const actives = await queryOne(
+    'SELECT COUNT(*) AS c FROM gl_tenir_passeur_pages WHERE plateau = 1 AND actif = 1',
+  );
+  if (Number(actives.c) === 0) {
+    const max = await queryOne(
+      'SELECT COALESCE(MAX(ordre), 0) AS m FROM gl_tenir_passeur_pages WHERE plateau = 1',
+    );
+    passeurPose = { ordre: Number(max.m) + 1 };
+    await execute(
+      'INSERT INTO gl_tenir_passeur_pages (plateau, ordre, feuillet_code, titre, actif) VALUES (1, ?, ?, ?, 1)',
+      [passeurPose.ordre, `test-passeur-${stamp}`, 'Page de test'],
+    );
+  }
+  ctx = await createTenirGame({ stamp });
+});
+
+after(async () => {
+  if (passeurPose) {
+    await execute('DELETE FROM gl_tenir_passeur_pages WHERE plateau = 1 AND ordre = ?', [
+      passeurPose.ordre,
+    ]);
+  }
+  if (bonusAvant === null) {
+    await execute('DELETE FROM gl_settings WHERE `key` = ?', [BONUS_KEY]);
+  } else {
+    await execute('UPDATE gl_settings SET value_json = ?, updated_at = NOW() WHERE `key` = ?', [
+      typeof bonusAvant === 'string' ? bonusAvant : JSON.stringify(bonusAvant),
+      BONUS_KEY,
+    ]);
+  }
+  invalidateGameplayCache();
 });
 
 async function setSurface(surface) {
@@ -122,7 +169,8 @@ test('souffle puis clos : passeur et dé gris posés, tour fermé', async () => 
     .set(auth(ctx.adminToken))
     .send({ phase: 'souffle', faces: [4] });
   assert.equal(souffle.status, 200, JSON.stringify(souffle.body));
-  assert.equal(souffle.body.souffle.total, 4 + 4, '1d6 saisi + bonus plateau 1 = 4');
+  assert.equal(souffle.body.souffle.bonus, BONUS_E1[1], 'bonus du plateau 1 (E1) = 3');
+  assert.equal(souffle.body.souffle.total, 4 + BONUS_E1[1], '1d6 saisi (4) + bonus plateau 1 (3)');
   assert.ok(souffle.body.passeur && souffle.body.passeur.feuilletCode, 'mot du Passeur');
   const badFace = await request(app)
     .post(api('/tenir/tour/phase'))

@@ -44,12 +44,18 @@ export function gameToEditForm(game) {
 
 /**
  * Construit le payload PUT de mise à jour d'une partie depuis l'état du formulaire.
- * Chapitre/classe ne sont inclus que si le statut le permet et qu'une valeur existe.
+ * Chapitre/classe ne sont inclus que si le statut le permet et qu'une valeur existe
+ * (`tenir` : partie « Tenir à deux », chapitre figé hors brouillon — P4).
+ * `currentChapterId` : chapitre actuel de la partie ; s'il est donné, le chapitre n'est envoyé
+ * que s'il en diffère (audit G&L du 02/12, J28) — un formulaire périmé ne fait plus refuser tout
+ * le PUT en « Tenir » (409 `CHAPITRE_VERROUILLE`), ni replacer les équipes en jeu classique.
  * Les retriggers vides deviennent null ; les tri-états vides sont omis.
  */
-export function buildGameEditPayload(form, status) {
+export function buildGameEditPayload(form, status, { tenir = false, currentChapterId } = {}) {
   const payload = { name: form.name };
-  if (canEditGameChapter(status) && form.chapterId) {
+  const chapterChanged =
+    currentChapterId === undefined || String(form.chapterId) !== String(currentChapterId ?? '');
+  if (canEditGameChapter(status, { tenir }) && form.chapterId && chapterChanged) {
     payload.chapterId = Number(form.chapterId);
   }
   if (canEditGameClass(status) && form.classId) {

@@ -237,3 +237,69 @@ describe('useGlTenirOlu — erreur du jour', () => {
     expect(ligneErreurDuJour(null, noms)).toBeNull();
   });
 });
+
+// Audit 30/11/2026, J21 : le catalogue d'Olu se lit par partie, et un échec de lecture ne se met
+// pas en cache (Olu restait muet jusqu'au rechargement complet de la page).
+describe('useGlTenirOlu — catalogue par partie, échec non retenu', () => {
+  function BullePartie({ gameId, events }) {
+    const olu = useGlTenirOlu({ gameId, events, teams: TEAMS });
+    return <GLOluBulle line={olu.line} speakerName={olu.speakerName} frozen={olu.frozen} />;
+  }
+  const appelsOlu = (gameId) =>
+    apiGlMock.mock.calls.filter((c) => c[0] === `/api/gl/games/${gameId}/tenir/olu`);
+
+  beforeEach(() => {
+    resetGlTenirOluCache();
+    apiGlMock.mockReset();
+  });
+
+  test('échec puis nouveau montage : le catalogue est relu, Olu reparle', async () => {
+    apiGlMock.mockRejectedValueOnce(new Error('réseau'));
+    const premier = render(<BullePartie gameId={7} events={[evt(1, 'tour_ouvert')]} />);
+    await waitFor(() => expect(appelsOlu(7)).toHaveLength(1));
+    await act(async () => {});
+    premier.unmount();
+
+    apiGlMock.mockResolvedValue({ lignes: LIGNES, moments: { fouille: 'fouille' } });
+    const { rerender } = render(<BullePartie gameId={7} events={[evt(1, 'tour_ouvert')]} />);
+    await waitFor(() => expect(appelsOlu(7)).toHaveLength(2));
+    await act(async () => {});
+    rerender(
+      <BullePartie
+        gameId={7}
+        events={[evt(1, 'tour_ouvert'), evt(2, 'fouille', { verdict: 'froid' }, 2)]}
+      />,
+    );
+    await waitFor(() => expect(bulle()?.textContent).toContain('On fouille.'));
+  });
+
+  test('échec : relu au prochain évènement, sans remonter l’écran', async () => {
+    apiGlMock.mockRejectedValueOnce(new Error('réseau'));
+    const { rerender } = render(<BullePartie gameId={7} events={[evt(1, 'tour_ouvert')]} />);
+    await waitFor(() => expect(appelsOlu(7)).toHaveLength(1));
+    await act(async () => {});
+    apiGlMock.mockResolvedValue({ lignes: LIGNES, moments: { fouille: 'fouille' } });
+    rerender(
+      <BullePartie
+        gameId={7}
+        events={[evt(1, 'tour_ouvert'), evt(2, 'fouille', { verdict: 'froid' }, 2)]}
+      />,
+    );
+    await waitFor(() => expect(appelsOlu(7)).toHaveLength(2));
+    await waitFor(() => expect(bulle()?.textContent).toContain('On fouille.'));
+  });
+
+  test('la partie 8 lit son propre catalogue, pas celui de la partie 7', async () => {
+    apiGlMock.mockResolvedValue({ lignes: LIGNES, moments: { fouille: 'fouille' } });
+    const premier = render(<BullePartie gameId={7} events={[evt(1, 'tour_ouvert')]} />);
+    await waitFor(() => expect(appelsOlu(7)).toHaveLength(1));
+    await act(async () => {});
+    premier.unmount();
+    render(<BullePartie gameId={8} events={[evt(1, 'tour_ouvert')]} />);
+    await waitFor(() => expect(appelsOlu(8)).toHaveLength(1));
+    // Le cache de la partie 7 reste servi sans relecture.
+    render(<BullePartie gameId={7} events={[evt(1, 'tour_ouvert')]} />);
+    await act(async () => {});
+    expect(appelsOlu(7)).toHaveLength(1);
+  });
+});

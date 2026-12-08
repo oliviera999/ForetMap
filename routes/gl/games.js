@@ -9,6 +9,8 @@ const {
   actorTypeOf,
 } = require('../../middleware/requireGlAuth');
 const { insertGameEvent } = require('../../lib/glGameEvents');
+// Lot J : arrivée au camp au choix du prof (partagé avec present-arrival / apply-effects).
+const { preparerArriveeParLeProfTx, conclureArriveeParLeProfTx } = require('./games/markers');
 const { emitGlGameEvent } = require('../../lib/realtime');
 const { getSpellCastConfig } = require('../../lib/glSpellCast');
 const { getGameplaySettings, getGlModulesSettings } = require('../../lib/glSettings');
@@ -37,6 +39,7 @@ const {
 const { serializeZonePopoverRow, zoneHasPopoverContent } = require('../../lib/glZoneContent');
 const { MARKER_QUESTION_RETRIGGER_VALUES } = require('../../lib/glSettings');
 const { resolveBoardMovementMode } = require('../../lib/glBoardPath');
+const { resetTeamsForNewChapter } = require('../../lib/glTeamPlacement');
 const { parseDiceCount, rollServerDice } = require('../../lib/glDiceRoll');
 const logger = require('../../lib/logger');
 // O10 — helpers runtime à I/O (DB) déplacés en l'état vers lib/gl/gamesRuntime.js
@@ -250,6 +253,13 @@ async function copierConfiguration(gameId, { tenir = false } = {}) {
   return out;
 }
 
+/** Longueurs des colonnes (P9) : au-delà, 400 au lieu d'un 500 `Data too long`. */
+const GAME_NAME_MAX = 180;
+const GAME_NAME_TOO_LONG = `Nom de partie trop long (${GAME_NAME_MAX} caractères au plus)`;
+const EVENT_TYPE_MAX = 64;
+const SCORE_REASON_MAX = 180;
+const TURN_NOT_LIVE = 'Un tour ne s’ouvre que sur une partie en cours';
+
 router.post(
   '/games',
   requireGlPermission('gl.game.manage'),
@@ -259,6 +269,7 @@ router.post(
     const name = normalizeOptionalString(req.body?.name) || 'Nouvelle partie';
     if (!classId || !chapterId)
       return res.status(400).json({ error: 'classId et chapterId requis' });
+    if (name.length > GAME_NAME_MAX) return res.status(400).json({ error: GAME_NAME_TOO_LONG });
 
     // Validation préalable des FK : évite un 500 ER_NO_REFERENCED_ROW_2 (cf. POST /api/gl/games en prod, v1.52.3).
     const classRow = await queryOne(
@@ -447,7 +458,7 @@ router.put(
     if (!gameId) return res.status(400).json({ error: 'Identifiant de partie invalide' });
 
     const existing = await queryOne(
-      'SELECT id, class_id, chapter_id, name, status FROM gl_games WHERE id = ? LIMIT 1',
+      'SELECT id, class_id, chapter_id, name, status, tenir_profil FROM gl_games WHERE id = ? LIMIT 1',
       [gameId],
     );
     if (!existing) return res.status(404).json({ error: 'Partie introuvable' });
@@ -467,8 +478,12 @@ router.put(
 
     const nextName = hasName ? normalizeOptionalString(req.body.name) : null;
     if (hasName && !nextName) return res.status(400).json({ error: 'Nom de partie invalide' });
+    if (nextName && nextName.length > GAME_NAME_MAX) {
+      return res.status(400).json({ error: GAME_NAME_TOO_LONG });
+    }
 
     let nextChapterId = null;
+    let chapterChanged = false;
     if (hasChapterId) {
       nextChapterId = parseId(req.body.chapterId);
       if (!nextChapterId) return res.status(400).json({ error: 'chapterId invalide' });
@@ -476,6 +491,18 @@ router.put(
         return res
           .status(409)
           .json({ error: 'Chapitre modifiable uniquement en brouillon ou pause' });
+      }
+      // P4 : une partie « Tenir à deux » démarrée ne change plus de plateau. Le même chapitre,
+      // renvoyé par la console à chaque enregistrement, reste accepté.
+      chapterChanged = Number(nextChapterId) !== Number(existing.chapter_id);
+      if (chapterChanged && status !== 'draft') {
+        const gameplay = await getGameplaySettings();
+        if (isTenirGame(gameplay, existing)) {
+          return res.status(409).json({
+            error: 'Partie « Tenir à deux » démarrée : le chapitre ne change plus',
+            code: 'CHAPITRE_VERROUILLE',
+          });
+        }
       }
       const chapterRow = await queryOne('SELECT id FROM gl_chapters WHERE id = ? LIMIT 1', [
         nextChapterId,
@@ -531,8 +558,35 @@ router.put(
     sets.push(...updates, 'updated_at = NOW()');
     setParams.push(...params);
 
+    const updateSql = `UPDATE gl_games SET ${sets.join(', ')} WHERE id = ?`;
+    const updateParams = [...setParams, gameId];
     try {
-      await execute(`UPDATE gl_games SET ${sets.join(', ')} WHERE id = ?`, [...setParams, gameId]);
+      if (chapterChanged && status === 'paused') {
+        // P4 : jeu classique en pause, nouveau chapitre → les équipes quittent l'ancien plateau
+        // (case départ du nouveau, ou positions à NULL en déplacement libre). Statut relu sous
+        // verrou : une reprise concurrente ne doit pas voir le chapitre changer sans placement.
+        let conflict = null;
+        await withTransaction(async (tx) => {
+          const locked = await tx.queryOne(
+            'SELECT status FROM gl_games WHERE id = ? LIMIT 1 FOR UPDATE',
+            [gameId],
+          );
+          if (String(locked?.status || '').toLowerCase() !== 'paused') {
+            conflict = 'Chapitre modifiable uniquement en brouillon ou pause';
+            return;
+          }
+          await tx.execute(updateSql, updateParams);
+          const fresh = await tx.queryOne(
+            `SELECT id, chapter_id, board_movement_mode, board_path_start_index
+               FROM gl_games WHERE id = ? LIMIT 1`,
+            [gameId],
+          );
+          await resetTeamsForNewChapter(tx, gameId, fresh);
+        });
+        if (conflict) return res.status(409).json({ error: conflict });
+      } else {
+        await execute(updateSql, updateParams);
+      }
     } catch (err) {
       if (err && err.code === 'ER_NO_REFERENCED_ROW_2') {
         return res.status(409).json({ error: 'Classe ou chapitre supprimé entre-temps' });
@@ -613,6 +667,32 @@ router.post(
     const eventType = normalizeOptionalString(req.body?.eventType);
     const payload = req.body?.payload ?? {};
     if (!gameId || !eventType) return res.status(400).json({ error: 'gameId et eventType requis' });
+    // P9 : longueurs des colonnes `gl_game_events.event_type` et `gl_team_scores.last_reason`.
+    if (eventType.length > EVENT_TYPE_MAX) {
+      return res
+        .status(400)
+        .json({ error: `eventType trop long (${EVENT_TYPE_MAX} caractères au plus)` });
+    }
+    if (eventType === 'score') {
+      const scoreReason = normalizeOptionalString(payload?.reason);
+      if (scoreReason && scoreReason.length > SCORE_REASON_MAX) {
+        return res
+          .status(400)
+          .json({ error: `Motif trop long (${SCORE_REASON_MAX} caractères au plus)` });
+      }
+    }
+    // P7 : la partie doit exister, et l'équipe visée lui appartenir — avant toute écriture.
+    const gameExists = await queryOne('SELECT id FROM gl_games WHERE id = ? LIMIT 1', [gameId]);
+    if (!gameExists) return res.status(404).json({ error: 'Partie introuvable' });
+    if (teamId != null) {
+      const teamRow = await queryOne(
+        'SELECT id FROM gl_teams WHERE id = ? AND game_id = ? LIMIT 1',
+        [teamId, gameId],
+      );
+      if (!teamRow) {
+        return res.status(404).json({ error: 'Équipe introuvable dans cette partie' });
+      }
+    }
 
     const settings = await getGameplaySettings();
     const validated = validateEventPayload(eventType, payload, settings, { teamId });
@@ -639,15 +719,31 @@ router.post(
     const actorId = String(req.glAuth.userId);
     // Mode classique : un déplacement MJ consomme aussi le tour de l'équipe (1 par tour).
     let moveRoundNumber = null;
+    let moveGameRow = null;
     if (eventType === 'move' && teamId != null) {
-      const roundRow = await queryOne(
-        'SELECT current_round_number FROM gl_games WHERE id = ? LIMIT 1',
+      moveGameRow = await queryOne(
+        'SELECT id, chapter_id, current_round_number, tenir_profil FROM gl_games WHERE id = ? LIMIT 1',
         [gameId],
       );
-      moveRoundNumber = roundRow ? Number(roundRow.current_round_number) || 0 : 0;
+      moveRoundNumber = moveGameRow ? Number(moveGameRow.current_round_number) || 0 : 0;
     }
+    // Lot J (audit du 03/12, choix du prof du 02/12) : en « Tenir », le prof qui pose une équipe
+    // sur le camp choisit de compter l'arrivée (`compterArrivee: true`) ; sinon, simple
+    // correction de position. Ignoré en jeu classique et pour tout autre évènement.
+    const compterArrivee =
+      eventType === 'move' && teamId != null && req.body?.compterArrivee === true;
     let createdEvent = null;
+    let arriveeCamp = null;
     await withTransaction(async (tx) => {
+      const avantCamp = compterArrivee
+        ? await preparerArriveeParLeProfTx(tx, {
+            gameId,
+            teamId,
+            game: moveGameRow,
+            settings,
+            compterArrivee,
+          })
+        : null;
       createdEvent = await insertGameEvent(tx, {
         gameId,
         teamId,
@@ -663,6 +759,11 @@ router.post(
           markerId: moveMarkerId,
           xp: moveXp,
           yp: moveYp,
+          roundNumber: moveRoundNumber,
+        });
+        arriveeCamp = await conclureArriveeParLeProfTx(tx, avantCamp, {
+          gameId,
+          teamId,
           roundNumber: moveRoundNumber,
         });
       }
@@ -690,6 +791,14 @@ router.post(
     });
     if (res.headersSent) return;
     emitGlGameEvent(gameId, createdEvent);
+    for (const evt of arriveeCamp?.events || []) emitGlGameEvent(gameId, evt);
+    // Lot J : `summary` (camp, premiereArrivee, dejaArrivee) et les évènements de l'arrivée,
+    // seulement quand le prof a demandé `compterArrivee` dans une partie « Tenir ».
+    if (arriveeCamp) {
+      return res
+        .status(201)
+        .json({ ...createdEvent, summary: arriveeCamp.summary, events: arriveeCamp.events });
+    }
     return res.status(201).json(createdEvent);
   }),
 );
@@ -707,7 +816,7 @@ async function startNextRound(req, res) {
     return res.status(409).json({ error: 'Tours desactivés dans les réglages' });
   }
   const game = await queryOne(
-    'SELECT id, current_round_number, tenir_profil FROM gl_games WHERE id = ? LIMIT 1',
+    'SELECT id, status, current_round_number, tenir_profil FROM gl_games WHERE id = ? LIMIT 1',
     [gameId],
   );
   if (!game) return res.status(404).json({ error: 'Partie introuvable' });
@@ -724,10 +833,25 @@ async function startNextRound(req, res) {
   if (Number(teamsCount?.cnt || 0) === 0) {
     return res.status(400).json({ error: 'Aucune équipe sur cette partie' });
   }
-  const previousRound = Number(game.current_round_number) || 0;
-  const nextRound = previousRound + 1;
+  // P6 : un tour ne s'ouvre que sur une partie en cours.
+  if (String(game.status || '').toLowerCase() !== 'live') {
+    return res.status(409).json({ error: TURN_NOT_LIVE });
+  }
+  let nextRound = 0;
+  let notLive = false;
   let roundEvent = null;
   await withTransaction(async (tx) => {
+    // P6 : compteur relu sous verrou — deux lancements simultanés donnent les tours N+1 et N+2.
+    const locked = await tx.queryOne(
+      'SELECT status, current_round_number FROM gl_games WHERE id = ? LIMIT 1 FOR UPDATE',
+      [gameId],
+    );
+    if (!locked || String(locked.status || '').toLowerCase() !== 'live') {
+      notLive = true;
+      return;
+    }
+    const previousRound = Number(locked.current_round_number) || 0;
+    nextRound = previousRound + 1;
     if (previousRound > 0) {
       await tx.execute(
         'UPDATE gl_game_rounds SET ended_at = NOW() WHERE game_id = ? AND round_number = ? AND ended_at IS NULL',
@@ -752,6 +876,7 @@ async function startNextRound(req, res) {
       payload: { roundNumber: nextRound },
     });
   });
+  if (notLive) return res.status(409).json({ error: TURN_NOT_LIVE });
   emitGlGameEvent(gameId, roundEvent);
   return res.json({ ok: true, roundNumber: nextRound, event: roundEvent });
 }

@@ -1,6 +1,6 @@
 {
   "name": "foretmap",
-  "version": "1.270.1",
+  "version": "1.271.12",
   "description": "Application de gestion de la forêt comestible - Lycée Lyautey",
   "main": "server.js",
   "author": "Olivier ARNOULD-LAURENT",
@@ -60,6 +60,9 @@
     },
     "socket.io-adapter": {
       "ws": "^8.21.0"
+    },
+    "exceljs": {
+      "unzipper": "^0.12.5"
     }
   },
   "scripts": {

@@ -289,13 +289,20 @@ async function sortsEntraide(ctx, equipe, operateur, tour) {
   const autres = tour.teams.filter((t) => Number(t.id) !== equipe.id && !t.auCamp);
   if (!autres.length) return;
   const derniere = [...autres].sort((a, b) => a.pathIndex - b.pathIndex)[0];
+  // Relais (audit du 01/12/2026, S3) : seulement vers une équipe strictement derrière le
+  // lanceur, jamais depuis le camp — le serveur refuse sinon (409 `SPELL_AUCUNE_CIBLE`).
+  const moi = tour.teams.find((t) => Number(t.id) === equipe.id);
+  const relaisPossible = !!moi && !moi.auCamp && Number(derniere.pathIndex) < Number(moi.pathIndex);
   if (equipe.type === 'gnome' && ctx.rng.chance(p * 0.4)) {
     const sousVoile = autres.find((t) => t.pathIndex <= tour.voilePosition);
     if (sousVoile)
       await lancerSort(ctx, equipe, operateur, SORTS.ABRI, {
         effectParams: { targetTeamId: Number(sousVoile.id) },
       });
-    else if (ctx.rng.chance(0.3)) await lancerSort(ctx, equipe, operateur, SORTS.RELAIS);
+    // Le tirage reste fait dans tous les cas : la suite pseudo-aléatoire d'une graine ne
+    // dépend pas de la position du lanceur.
+    else if (ctx.rng.chance(0.3) && relaisPossible)
+      await lancerSort(ctx, equipe, operateur, SORTS.RELAIS);
   }
   if (equipe.type === 'unicorn' && ctx.rng.chance(p * 0.4)) {
     await lancerSort(ctx, equipe, operateur, SORTS.BOURRASQUE, {

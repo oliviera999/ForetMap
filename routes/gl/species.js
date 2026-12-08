@@ -1,6 +1,6 @@
 const express = require('express');
 const { queryAll, queryOne, execute, withTransaction } = require('../../database');
-const { requireGlPermission } = require('../../middleware/requireGlAuth');
+const { requireGlPermission, hasGlPermission } = require('../../middleware/requireGlAuth');
 const {
   resolveImportRows,
   applySpeciesImport,
@@ -129,6 +129,10 @@ router.get(
     if (!code) return res.status(400).json({ error: 'Code espèce requis' });
     const row = await loadAdminSpeciesDetail(code);
     if (!row) return res.status(404).json({ error: 'Espèce introuvable' });
+    // C9 (audit 30/11) : une espèce archivée ne se sert qu'au staff du contenu.
+    if (row.statut !== 'actif' && !hasGlPermission(req.glAuth, 'gl.content.manage')) {
+      return res.status(404).json({ error: 'Espèce introuvable' });
+    }
     const glossaryRows = await loadActiveGlossaryForBiome(row.biome_slug);
     const glossaryByKey = buildGlossaryLookupMap(glossaryRows);
     const learnedCodes = await loadSpeciesLearnedCodes(req.glAuth);

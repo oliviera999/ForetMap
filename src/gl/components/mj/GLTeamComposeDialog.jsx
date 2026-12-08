@@ -124,6 +124,24 @@ export function GLTeamComposeDialog({
           })),
         );
         setSeed(data?.seed || '');
+        // Épingle écartée par le serveur (« Tenir » : élève qui doit jouer l'autre peuple, ou
+        // équipe visée absente) : rendue `pinned: false`, on la retire pour ne pas garder un
+        // badge « Épinglé » trompeur ni la renvoyer aux régénérations suivantes.
+        const dropped = new Set();
+        for (const team of data?.teams || []) {
+          for (const member of team.members || []) {
+            if (member.pinned === false && nextPins.has(member.playerId)) {
+              dropped.add(member.playerId);
+            }
+          }
+        }
+        if (dropped.size > 0) {
+          setPins((prev) => {
+            const next = new Map(prev);
+            for (const id of dropped) next.delete(id);
+            return next;
+          });
+        }
         if (data?.recipe && data.recipe !== nextRecipe) setRecipe(data.recipe);
       } catch (err) {
         if (requestRef.current !== requestId) return;
@@ -635,8 +653,8 @@ export function GLTeamComposeDialog({
           ) : null}
           {Array.isArray(proposal.warnings) && proposal.warnings.length ? (
             <ul className="gl-compose-warnings" aria-label="Avertissements">
-              {proposal.warnings.map((warn) => (
-                <li key={warn.code} className="gl-hint">
+              {proposal.warnings.map((warn, warnIndex) => (
+                <li key={`${warn.code}-${warnIndex}`} className="gl-hint">
                   {GL_TEAM_COMPOSE_WARNING_LABELS[warn.code] || warn.message || warn.code}
                 </li>
               ))}

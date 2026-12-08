@@ -8,6 +8,10 @@ vi.mock('../../src/gl/components/GLFeuilletIllustration.jsx', () => ({
 
 import { GLFeuilletEditorDialog } from '../../src/gl/components/admin/GLFeuilletEditorDialog.jsx';
 
+vi.mock('../../src/shared/components/AppDialogsProvider.jsx', () => ({
+  useAppDialogs: () => ({ confirm: vi.fn().mockResolvedValue(true), alert: vi.fn() }),
+}));
+
 const apiGlMock = vi.fn();
 vi.mock('../../src/gl/services/apiGL.js', () => ({
   apiGL: (...args) => apiGlMock(...args),
@@ -103,6 +107,65 @@ describe('GLFeuilletEditorDialog', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
 
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
+  });
+
+  test('E9 — après réordonnancement, l’enregistrement suivant envoie le nouveau rang', async () => {
+    mockApi({
+      'GET /api/gl/lore/admin/feuillets/cop-cover': { feuillet: { ...DETAIL, ordreLiasse: 1 } },
+    });
+    const allItems = [
+      { feuillet_code: 'cop-cover', titre: 'Couverture', liasse: 'I', ordre_liasse: 1 },
+      { feuillet_code: 'cop-p2', titre: 'Page deux', liasse: 'I', ordre_liasse: 2 },
+    ];
+    render(
+      <GLFeuilletEditorDialog
+        code="cop-cover"
+        initialMode="edit"
+        allItems={allItems}
+        onClose={() => {}}
+      />,
+    );
+    await screen.findByRole('textbox', { name: 'Titre' });
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Descendre Couverture' }));
+    fireEvent.click(screen.getByRole('button', { name: "Enregistrer l'ordre" }));
+    await waitFor(() => {
+      expect(apiGlMock).toHaveBeenCalledWith('/api/gl/lore/admin/feuillets/reorder', 'PUT', {
+        updates: [
+          { code: 'cop-p2', ordreLiasse: 1 },
+          { code: 'cop-cover', ordreLiasse: 2 },
+        ],
+      });
+    });
+    await screen.findByText('Ordre de la liasse enregistré.');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    await waitFor(() => {
+      expect(apiGlMock).toHaveBeenCalledWith(
+        '/api/gl/lore/admin/feuillets/cop-cover',
+        'PUT',
+        expect.objectContaining({ ordre_liasse: '2' }),
+      );
+    });
+  });
+
+  test('E9 — « Archiver » ne change que le statut : la saisie en cours est gardée', async () => {
+    render(<GLFeuilletEditorDialog code="cop-cover" initialMode="edit" onClose={() => {}} />);
+    const titre = await screen.findByRole('textbox', { name: 'Titre' });
+    fireEvent.change(titre, { target: { value: 'Titre en cours de saisie' } });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Archiver' }));
+    await screen.findByText('Feuillet archivé.');
+    expect(screen.getByRole('textbox', { name: 'Titre' })).toHaveValue('Titre en cours de saisie');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    await waitFor(() => {
+      expect(apiGlMock).toHaveBeenCalledWith(
+        '/api/gl/lore/admin/feuillets/cop-cover',
+        'PUT',
+        expect.objectContaining({ titre: 'Titre en cours de saisie', statut: 'inactif' }),
+      );
+    });
   });
 
   test('feuillet introuvable : message d’erreur, pas de crash', async () => {

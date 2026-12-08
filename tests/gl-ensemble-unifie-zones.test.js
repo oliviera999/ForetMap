@@ -29,6 +29,7 @@ const {
   importExempleChasse,
   ouvrirTourEnJeu,
 } = require('./helpers/glTenirFixtures');
+const { initChassePagesForGame } = require('../lib/glChasse');
 const { findForbiddenString } = require('../lib/shared/glGardeFousCore');
 const {
   motsUtiles,
@@ -44,45 +45,154 @@ const readJson = (name) => JSON.parse(fs.readFileSync(path.join(EXEMPLE, `${name
 const auth = (t) => ({ Authorization: `Bearer ${t}` });
 const stamp = Date.now();
 const SP = `TSP${String(stamp).slice(-9)}`;
-const GL = `GL8${String(stamp).slice(-3)}`;
+// Codes de glossaire : `GL` + 4 chiffres imposés par le chargeur. Tirés libres en base dans
+// `before` (audit 01/12 T4 : un code dérivé de l'horloge pouvait heurter un reste d'un passage
+// interrompu, et l'INSERT tombait sur la clé unique).
+let GL;
+let GL2;
 // Zones d'exemple du plateau 1 : cz-p1-01 autour de (0.35, 0.3), cz-p1-02 autour de (0.55, 0.3).
 const Z1 = { x: 0.35, y: 0.3 };
 const Z2 = { x: 0.55, y: 0.3 };
 
-let ctx;
-const api = (p) => `/api/gl/games/${ctx.game.id}${p}`;
-const membre = (i) => ctx.players.find((p) => Number(p.teamId) === Number(ctx.teams[i].id));
+/**
+ * Chaque test qui joue a sa propre partie (audit 01/12 T4) : il pose lui-même ce qu'il attend
+ * (question de zone déjà posée, zone trouvée) au lieu de compter sur l'effet du test précédent.
+ * Équipes : 0 Gnomes A, 1 Gnomes B, 2 Licornes A, 3 Licornes B.
+ */
+let parties = 0;
+async function nouvellePartie() {
+  parties += 1;
+  const ctx = await createTenirGame({ stamp: `${stamp}${parties}`, plateau: 1 });
+  await initChassePagesForGame(db, Number(ctx.game.id));
+  await request(app)
+    .get(`/api/gl/games/${ctx.game.id}/tenir`)
+    .set(auth(ctx.adminToken))
+    .expect(200);
+  await execute('UPDATE gl_game_tenir_state SET chapardeur_round = 99 WHERE game_id = ?', [
+    ctx.game.id,
+  ]);
+  await ouvrirTourEnJeu(request, app, ctx);
+  return {
+    ...ctx,
+    api: (p) => `/api/gl/games/${ctx.game.id}${p}`,
+    membre: (i) => ctx.players.find((p) => Number(p.teamId) === Number(ctx.teams[i].id)),
+  };
+}
 
-async function mauvaiseReponse(question) {
+/** Code `GLnnnn` absent de la base (plage 8000-9999, réservée aux tests). */
+async function codeGlossaireLibre(pris = []) {
+  for (let essai = 0; essai < 200; essai += 1) {
+    const code = `GL${8000 + Math.floor(Math.random() * 2000)}`;
+    if (pris.includes(code)) continue;
+    const row = await queryOne('SELECT 1 AS x FROM gl_glossary_terms WHERE glossary_code = ?', [
+      code,
+    ]);
+    if (!row) return code;
+  }
+  throw new Error('aucun code de glossaire libre entre GL8000 et GL9999');
+}
+
+/**
+ * Photographie des catalogues partagés que la suite réécrit (zones, questions de lecture) : l'import
+ * d'exemple du `before` et les tests modifient des lignes réelles ; `after` les remet telles quelles.
+ */
+async function photographier(table) {
+  return db.queryAll(`SELECT * FROM ${table}`);
+}
+async function restaurer(table, cle, lignes) {
+  for (const ligne of lignes) {
+    const colonnes = Object.keys(ligne).filter((c) => c !== 'id' && c !== cle);
+    await execute(
+      `UPDATE ${table} SET ${colonnes.map((c) => `\`${c}\` = ?`).join(', ')} WHERE \`${cle}\` = ?`,
+      [...colonnes.map((c) => ligne[c]), ligne[cle]],
+    );
+  }
+}
+
+/** Ressources de piste d'une zone, posées le temps de `fn` puis remises, même en cas d'échec. */
+async function avecRessources(zoneKey, { especes = null, glossaire = null }, fn) {
+  const avant = await queryOne(
+    'SELECT especes_json, glossaire_json FROM gl_chasse_zones WHERE zone_key = ?',
+    [zoneKey],
+  );
+  await execute(
+    'UPDATE gl_chasse_zones SET especes_json = ?, glossaire_json = ? WHERE zone_key = ?',
+    [
+      especes ? JSON.stringify(especes) : null,
+      glossaire ? JSON.stringify(glossaire) : null,
+      zoneKey,
+    ],
+  );
+  try {
+    return await fn();
+  } finally {
+    await execute(
+      'UPDATE gl_chasse_zones SET especes_json = ?, glossaire_json = ? WHERE zone_key = ?',
+      [avant.especes_json, avant.glossaire_json, zoneKey],
+    );
+  }
+}
+
+async function texteJuste(question) {
   const row = await queryOne(
     'SELECT choix_a, choix_b, choix_c, choix_d, choix_e, reponse_correcte FROM gl_qcm_questions WHERE question_code = ?',
     [question.questionCode],
   );
-  const juste = row[`choix_${String(row.reponse_correcte).toLowerCase()}`];
+  return row[`choix_${String(row.reponse_correcte).toLowerCase()}`];
+}
+
+async function mauvaiseReponse(question) {
+  const juste = await texteJuste(question);
   return question.choices.find((c) => c.text !== juste);
 }
 
-/** Fouille dans une zone, puis mauvaise réponse à sa question : renvoie la réponse HTTP. */
-async function pasEncoreSur(joueur, point) {
-  const f = await request(app).post(api('/chasse/fouiller')).set(auth(joueur.token)).send(point);
+/** Fouille dans une zone ; renvoie la question tirée. */
+async function fouiller(partie, joueur, point) {
+  const f = await request(app)
+    .post(partie.api('/chasse/fouiller'))
+    .set(auth(joueur.token))
+    .send(point);
   assert.equal(f.status, 201, JSON.stringify(f.body));
   assert.ok(f.body.question, 'la fouille tombe dans une zone');
-  const choix = await mauvaiseReponse(f.body.question);
-  return request(app).post(api('/chasse/repondre')).set(auth(joueur.token)).send({
-    presentationToken: f.body.question.presentationToken,
-    questionCode: f.body.question.questionCode,
+  return f.body.question;
+}
+
+function repondre(partie, joueur, question, choix) {
+  return request(app).post(partie.api('/chasse/repondre')).set(auth(joueur.token)).send({
+    presentationToken: question.presentationToken,
+    questionCode: question.questionCode,
     choiceId: choix.id,
   });
 }
 
+/** Fouille dans une zone, puis mauvaise réponse à sa question : renvoie la réponse HTTP. */
+async function pasEncoreSur(partie, joueur, point) {
+  const question = await fouiller(partie, joueur, point);
+  return repondre(partie, joueur, question, await mauvaiseReponse(question));
+}
+
+/** Fouille dans une zone, puis bonne réponse : la zone est trouvée par l'équipe du joueur. */
+async function trouverZone(partie, joueur, point) {
+  const question = await fouiller(partie, joueur, point);
+  const juste = await texteJuste(question);
+  return repondre(
+    partie,
+    joueur,
+    question,
+    question.choices.find((c) => c.text === juste),
+  );
+}
+
+let photoZones = [];
+let photoLectures = [];
+
 before(async () => {
   await initSchema();
-  ctx = await createTenirGame({ stamp, plateau: 1 });
-  await importExempleChasse(db, { game: ctx.game });
-  await request(app).get(api('/tenir')).set(auth(ctx.adminToken)).expect(200);
-  await execute('UPDATE gl_game_tenir_state SET chapardeur_round = 99 WHERE game_id = ?', [
-    ctx.game.id,
-  ]);
+  photoZones = await photographier('gl_chasse_zones');
+  photoLectures = await photographier('gl_tenir_questions_lecture');
+  await importExempleChasse(db);
+  GL = await codeGlossaireLibre();
+  GL2 = await codeGlossaireLibre([GL]);
   await execute(
     `INSERT INTO gl_species (species_code, biome_slug, type, nom_commun, statut, created_at, updated_at)
      VALUES (?, 'jungle_afc', 'faune', 'Fourmi de test', 'actif', NOW(), NOW())`,
@@ -93,23 +203,20 @@ before(async () => {
      VALUES (?, 'canopée de test', 'ecosysteme', 'base', 'Le toit de la forêt.', 0, 'actif', NOW(), NOW())`,
     [GL],
   );
-  await ouvrirTourEnJeu(request, app, ctx);
 });
 
 after(async () => {
-  await execute(
-    "UPDATE gl_chasse_zones SET especes_json = NULL, glossaire_json = NULL WHERE zone_key IN ('cz-p1-01', 'cz-p1-02')",
-  ).catch(() => {});
+  await restaurer('gl_chasse_zones', 'zone_key', photoZones).catch(() => {});
+  await restaurer('gl_tenir_questions_lecture', 'zone_key', photoLectures).catch(() => {});
   await execute('DELETE FROM gl_species WHERE species_code = ?', [SP]).catch(() => {});
   await execute('DELETE FROM gl_glossary_terms WHERE glossary_code = ?', [GL]).catch(() => {});
 });
 
 test('M22 : après un « pas encore », la piste nomme la fiche de la zone — un lien, pas la réponse', async () => {
-  await execute(
-    "UPDATE gl_chasse_zones SET especes_json = ?, glossaire_json = NULL WHERE zone_key = 'cz-p1-01'",
-    [JSON.stringify([SP])],
+  const partie = await nouvellePartie();
+  const res = await avecRessources('cz-p1-01', { especes: [SP] }, () =>
+    pasEncoreSur(partie, partie.membre(2), Z1),
   );
-  const res = await pasEncoreSur(membre(2), Z1);
   assert.equal(res.status, 200, JSON.stringify(res.body));
   assert.equal(res.body.correct, false);
   assert.match(res.body.feedback, /^Pas encore/);
@@ -126,11 +233,10 @@ test('M22 : après un « pas encore », la piste nomme la fiche de la zone — u
 });
 
 test('M22 : un terme de glossaire relié à la zone passe avant la fiche ; une ressource absente est sautée', async () => {
-  await execute(
-    "UPDATE gl_chasse_zones SET especes_json = ?, glossaire_json = ? WHERE zone_key = 'cz-p1-02'",
-    [JSON.stringify([SP]), JSON.stringify(['GL7999', GL])],
+  const partie = await nouvellePartie();
+  const res = await avecRessources('cz-p1-02', { especes: [SP], glossaire: ['GL7999', GL] }, () =>
+    pasEncoreSur(partie, partie.membre(0), Z2),
   );
-  const res = await pasEncoreSur(membre(0), Z2);
   assert.equal(res.status, 200, JSON.stringify(res.body));
   assert.deepEqual(res.body.piste, {
     type: 'glossaire',
@@ -143,15 +249,17 @@ test('M22 : un terme de glossaire relié à la zone passe avant la fiche ; une r
   assert.equal(await pisteDeReponse(db, { especes: [], glossaire: [] }), null);
   assert.equal(await pisteDeReponse(db, { especes: ['SP-INCONNUE'], glossaire: ['GL7999'] }), null);
   await execute("UPDATE gl_glossary_terms SET statut = 'inactif' WHERE glossary_code = ?", [GL]);
-  const repli = await pisteDeReponse(db, { especes: [SP], glossaire: [GL] });
-  assert.equal(repli.type, 'fiche');
-  await execute("UPDATE gl_glossary_terms SET statut = 'actif' WHERE glossary_code = ?", [GL]);
+  try {
+    const repli = await pisteDeReponse(db, { especes: [SP], glossaire: [GL] });
+    assert.equal(repli.type, 'fiche');
+  } finally {
+    await execute("UPDATE gl_glossary_terms SET statut = 'actif' WHERE glossary_code = ?", [GL]);
+  }
 });
 
 test('décision 3 : une ressource dont le nom est un mot de la bonne réponse est sautée', async () => {
   const QC = `TQ${String(stamp).slice(-9)}`;
   const SP2 = `TSQ${String(stamp).slice(-9)}`;
-  const GL2 = `GL9${String(stamp).slice(-3)}`;
   await execute(
     `INSERT INTO gl_qcm_categories (slug, nom, order_index, created_at, updated_at)
      VALUES ('test-piste', 'test-piste', 0, NOW(), NOW()) ON DUPLICATE KEY UPDATE updated_at = NOW()`,
@@ -209,53 +317,48 @@ test('décision 3 : une ressource dont le nom est un mot de la bonne réponse es
 });
 
 test('M22 : la piste ne suit que la question de la zone — après une question de secours, aucune piste', async () => {
-  // La question de cz-p1-02 a été posée plus haut : la fouille suivante tire une question de
-  // secours, à laquelle la fiche et le mot reliés à la zone ne répondent pas.
+  const partie = await nouvellePartie();
   const zone = await queryOne(
     "SELECT question_code FROM gl_chasse_zones WHERE zone_key = 'cz-p1-02'",
   );
-  const joueur = membre(1);
-  const f = await request(app).post(api('/chasse/fouiller')).set(auth(joueur.token)).send(Z2);
-  assert.equal(f.status, 201, JSON.stringify(f.body));
-  assert.ok(f.body.question, 'la fouille tombe dans la zone');
-  assert.notEqual(f.body.question.questionCode, zone.question_code, 'question de secours');
-  const choix = await mauvaiseReponse(f.body.question);
-  const res = await request(app).post(api('/chasse/repondre')).set(auth(joueur.token)).send({
-    presentationToken: f.body.question.presentationToken,
-    questionCode: f.body.question.questionCode,
-    choiceId: choix.id,
+  await avecRessources('cz-p1-02', { especes: [SP], glossaire: [GL] }, async () => {
+    // Les Gnomes A reçoivent la question de la zone (avec sa piste) : elle est désormais posée.
+    const premiere = await pasEncoreSur(partie, partie.membre(0), Z2);
+    assert.equal(premiere.status, 200, JSON.stringify(premiere.body));
+    assert.equal(premiere.body.piste?.code, GL, 'question de la zone, avec sa piste');
+    // La fouille suivante tire une question de secours, à laquelle la fiche et le mot reliés à
+    // la zone ne répondent pas.
+    const joueur = partie.membre(1);
+    const question = await fouiller(partie, joueur, Z2);
+    assert.notEqual(question.questionCode, zone.question_code, 'question de secours');
+    const res = await repondre(partie, joueur, question, await mauvaiseReponse(question));
+    assert.equal(res.status, 200, JSON.stringify(res.body));
+    assert.equal(res.body.correct, false);
+    assert.match(res.body.feedback, /^Pas encore/);
+    assert.equal(res.body.piste, null, 'pas de piste hors de la question de la zone');
   });
-  assert.equal(res.status, 200, JSON.stringify(res.body));
-  assert.equal(res.body.correct, false);
-  assert.match(res.body.feedback, /^Pas encore/);
-  assert.equal(res.body.piste, null, 'pas de piste hors de la question de la zone');
 });
 
 test('une bonne réponse ne porte pas de piste', async () => {
-  // Les Licornes B fouillent la zone 1 (révélée plus haut) et répondent juste.
-  const joueur = membre(3);
-  const f = await request(app).post(api('/chasse/fouiller')).set(auth(joueur.token)).send(Z1);
-  assert.equal(f.status, 201, JSON.stringify(f.body));
-  const row = await queryOne(
-    'SELECT choix_a, choix_b, choix_c, choix_d, choix_e, reponse_correcte FROM gl_qcm_questions WHERE question_code = ?',
-    [f.body.question.questionCode],
+  // Les Licornes B fouillent la zone 1, reliée à une fiche, et répondent juste.
+  const partie = await nouvellePartie();
+  const res = await avecRessources('cz-p1-01', { especes: [SP] }, () =>
+    trouverZone(partie, partie.membre(3), Z1),
   );
-  const juste = row[`choix_${String(row.reponse_correcte).toLowerCase()}`];
-  const res = await request(app)
-    .post(api('/chasse/repondre'))
-    .set(auth(joueur.token))
-    .send({
-      presentationToken: f.body.question.presentationToken,
-      questionCode: f.body.question.questionCode,
-      choiceId: f.body.question.choices.find((c) => c.text === juste).id,
-    });
   assert.equal(res.status, 200, JSON.stringify(res.body));
   assert.equal(res.body.correct, true);
   assert.equal(res.body.piste, undefined);
 });
 
 test('question de lecture : le retour propre au mauvais choix prime sur le retour commun', async () => {
-  // La zone 1 vient d'être trouvée par les Licornes B : une équipe gnome peut la tenir.
+  // La zone 1 est trouvée par les Licornes B : une équipe gnome peut la tenir.
+  const partie = await nouvellePartie();
+  const trouvee = await trouverZone(partie, partie.membre(3), Z1);
+  assert.equal(trouvee.status, 200, JSON.stringify(trouvee.body));
+  assert.equal(trouvee.body.correct, true);
+  const avant = await queryOne(
+    "SELECT retours_json FROM gl_tenir_questions_lecture WHERE zone_key = 'cz-p1-01'",
+  );
   await execute(
     "UPDATE gl_tenir_questions_lecture SET retours_json = ? WHERE zone_key = 'cz-p1-01'",
     [
@@ -267,21 +370,32 @@ test('question de lecture : le retour propre au mauvais choix prime sur le retou
       }),
     ],
   );
+  try {
+    await tenirAvecMauvaisChoix(partie);
+  } finally {
+    await execute(
+      "UPDATE gl_tenir_questions_lecture SET retours_json = ? WHERE zone_key = 'cz-p1-01'",
+      [avant?.retours_json ?? null],
+    );
+  }
+});
+
+async function tenirAvecMauvaisChoix(partie) {
   const lecture = await queryOne(
     "SELECT reponse, choix_json FROM gl_tenir_questions_lecture WHERE zone_key = 'cz-p1-01'",
   );
   const choix = JSON.parse(lecture.choix_json);
   const mauvaiseLettre = ['A', 'B', 'C', 'D'].find((l) => l !== lecture.reponse);
-  const gnome = membre(0);
+  const gnome = partie.membre(0);
   const ouverte = await request(app)
-    .post(api('/chasse/pages/cz-p1-01/ouvrir'))
+    .post(partie.api('/chasse/pages/cz-p1-01/ouvrir'))
     .set(auth(gnome.token))
     .send({});
   assert.equal(ouverte.status, 200, JSON.stringify(ouverte.body));
   assert.ok(ouverte.body.question, 'la question de lecture est jointe');
   const choixFaux = ouverte.body.question.choices.find((c) => c.text === choix[mauvaiseLettre]);
   const res = await request(app)
-    .post(api('/chasse/pages/cz-p1-01/tenir'))
+    .post(partie.api('/chasse/pages/cz-p1-01/tenir'))
     .set(auth(gnome.token))
     .send({
       presentationToken: ouverte.body.question.presentationToken,
@@ -291,10 +405,7 @@ test('question de lecture : le retour propre au mauvais choix prime sur le retou
   assert.equal(res.status, 200, JSON.stringify(res.body));
   assert.equal(res.body.correct, false);
   assert.equal(res.body.feedback, `Pas encore : retour du choix ${mauvaiseLettre}.`);
-  await execute(
-    "UPDATE gl_tenir_questions_lecture SET retours_json = NULL WHERE zone_key = 'cz-p1-01'",
-  );
-});
+}
 
 test('chargeur des zones : `glossaire` est facultatif, sa forme est contrôlée, un terme absent est signalé sans refuser', async () => {
   const ok = readJson('chasse-zones');
@@ -315,17 +426,21 @@ test('chargeur des zones : `glossaire` est facultatif, sa forme est contrôlée,
   assert.match(erreurs, /code de glossaire invalide/);
   assert.match(erreurs, /glossaire attend 1 à 3 codes/);
 
-  // Écrit en base, puis relu par le moteur.
+  // Écrit en base, puis relu par le moteur. Le catalogue d'exemple est réimporté tel quel en fin de
+  // test, même en cas d'échec.
   const ecrit = readJson('chasse-zones');
   ecrit.zones[0].glossaire = [GL];
-  rep = await importChasseZones(db, ecrit, {});
-  assert.equal(rep.refuse, false, JSON.stringify(rep.errors));
-  const row = await queryOne('SELECT glossaire_json FROM gl_chasse_zones WHERE zone_key = ?', [
-    ecrit.zones[0].zone_key,
-  ]);
-  assert.deepEqual(JSON.parse(row.glossaire_json), [GL]);
-  // Sans le champ, la colonne se vide (le fichier est maître).
-  rep = await importChasseZones(db, readJson('chasse-zones'), {});
+  try {
+    rep = await importChasseZones(db, ecrit, {});
+    assert.equal(rep.refuse, false, JSON.stringify(rep.errors));
+    const row = await queryOne('SELECT glossaire_json FROM gl_chasse_zones WHERE zone_key = ?', [
+      ecrit.zones[0].zone_key,
+    ]);
+    assert.deepEqual(JSON.parse(row.glossaire_json), [GL]);
+  } finally {
+    // Sans le champ, la colonne se vide (le fichier est maître).
+    rep = await importChasseZones(db, readJson('chasse-zones'), {});
+  }
   const vide = await queryOne('SELECT glossaire_json FROM gl_chasse_zones WHERE zone_key = ?', [
     ecrit.zones[0].zone_key,
   ]);

@@ -178,6 +178,61 @@ describe('GLTeamComposeDialog', () => {
     });
   });
 
+  test('épingle écartée par le serveur (pinned: false) : retirée des épingles et du badge (C30)', async () => {
+    let calls = 0;
+    apiGlMock.mockImplementation((path, _method, body) => {
+      if (!path.endsWith('/teams/compose/preview')) return Promise.resolve({ ok: true });
+      calls += 1;
+      if (!body?.pins) return Promise.resolve(buildProposal());
+      // « Tenir » : beta doit jouer gnome, son épingle chez les licornes est écartée.
+      return Promise.resolve(
+        buildProposal({
+          teams: [
+            {
+              ...buildProposal().teams[0],
+              members: [
+                { playerId: 1, pseudo: 'alpha', isActive: true, pinned: true },
+                { playerId: 2, pseudo: 'beta', isActive: true, pinned: false },
+              ],
+            },
+            buildProposal().teams[1],
+          ],
+          warnings: [
+            { code: 'PINS_PEOPLE_CONFLICT', message: 'Épingles écartées', playerIds: [2] },
+            { code: 'PINS_PEOPLE_CONFLICT', message: 'Épingles écartées', playerIds: [2] },
+          ],
+        }),
+      );
+    });
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    render(<GLTeamComposeDialog open onClose={() => {}} gameId={7} />);
+    await waitFor(() => expect(screen.getByTestId('gl-compose-team-1')).toBeTruthy());
+
+    fireEvent.change(screen.getByLabelText('Déplacer beta vers…'), { target: { value: '1' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Épingler alpha' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Régénérer' }));
+    await waitFor(() => expect(calls).toBe(2));
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Épingler beta' }).getAttribute('aria-pressed'),
+      ).toBe('false'),
+    );
+    expect(screen.getByRole('button', { name: 'Désépingler alpha' })).toBeTruthy();
+    expect(screen.getAllByText(/Épingles écartées|autre peuple/).length).toBeGreaterThan(0);
+    const duplicateKey = errorSpy.mock.calls.some((args) =>
+      args.some((a) => typeof a === 'string' && a.includes('same key')),
+    );
+    errorSpy.mockRestore();
+    expect(duplicateKey).toBe(false);
+
+    // Le corps suivant ne renvoie plus l'épingle écartée.
+    fireEvent.click(screen.getByRole('button', { name: 'Régénérer' }));
+    await waitFor(() => {
+      const previews = apiGlMock.mock.calls.filter((c) => c[0].endsWith('/teams/compose/preview'));
+      expect(previews[previews.length - 1][2].pins).toEqual([{ playerId: 1, slot: 0 }]);
+    });
+  });
+
   test('contraintes de la classe : verrous chargés, ajout et retrait relancent l’aperçu ; indice politique', async () => {
     const locks = [
       {

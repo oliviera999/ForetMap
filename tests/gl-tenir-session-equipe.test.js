@@ -222,12 +222,19 @@ test('quatre sessions d’équipe jouent un tour complet en parallèle', async (
     assert.ok(carnet.body.fouilles, 'quota de fouilles de son équipe');
   }
 
-  // Question de case : une équipe posée sur une case « question » la reçoit et y répond.
+  // Question de case : une équipe arrivée par un jet sur une case « question » la reçoit et y
+  // répond. Audit du 01/12, M12 : la tablette ne présente qu'une question due par un jet — la
+  // trace qu'écrit l'arrivée d'un jet est posée ici, l'équipe étant déplacée à la main.
   const quiz = ctx.markers.find((m) => m.event_type === 'quiz');
   await db.execute('UPDATE gl_teams SET position_marker_id = ? WHERE id = ?', [
     quiz.id,
     equipe(1).id,
   ]);
+  await db.execute(
+    `INSERT INTO gl_game_tenir_effets (game_id, round_number, kind, team_id, payload_json, created_at)
+     SELECT id, current_round_number, 'question_case', ?, ?, NOW() FROM gl_games WHERE id = ?`,
+    [equipe(1).id, JSON.stringify({ markerId: Number(quiz.id) }), ctx.game.id],
+  );
   const question = await request(app)
     .post(api(`/markers/${quiz.id}/present-question`))
     .set(auth(sessions[1].token))

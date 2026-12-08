@@ -89,6 +89,18 @@ async function correctChoiceId(presentation, questionCode) {
   return presentation.choices.findIndex((ch) => ch.text === expected);
 }
 
+/**
+ * Question due par un jet de ce tour (la trace qu'écrit l'arrivée d'un jet : une question sans
+ * issue). Audit du 01/12, M12 : un élève ou une tablette ne présente qu'une question due ; une
+ * équipe posée à la main n'en a pas.
+ */
+const noterQuestionDue = (c, i, index) =>
+  execute(
+    `INSERT INTO gl_game_tenir_effets (game_id, round_number, kind, team_id, payload_json, created_at)
+     VALUES (?, 1, 'question_case', ?, ?, NOW())`,
+    [c.game.id, c.teams[i].id, JSON.stringify({ markerId: Number(c.markers[index].id) })],
+  );
+
 const presenter = (c, token, markerId, body = {}) =>
   request(app)
     .post(api(c, `/markers/${markerId}/present-question`))
@@ -128,7 +140,7 @@ test('M1 — escalier, séance 1 : le jet s’applique aussitôt, Relance n’é
     .set(auth(c.adminToken))
     .send({ spellCode: 'SL005', teamId: c.teams[0].id });
   assert.equal(brouillon.status, 409, JSON.stringify(brouillon.body));
-  assert.equal(brouillon.body.code, 'SPELL_ESCALIER');
+  assert.equal(brouillon.body.code, 'SPELL_ETEINT');
   // … donc le jet n'attend pas un sort qui serait refusé.
   const r = await jet(c, 0, [1, 1]);
   assert.equal(r.status, 201, JSON.stringify(r.body));
@@ -184,6 +196,7 @@ test('M2 (a) — deux présentations de la même question : une seule bonne rép
   await ouvrirTourEnJeu(request, app, c);
   const eleve = membres(c, 0)[0];
   await poser(c, 0, 1, ', last_dice_round_number = 1'); // Question 1
+  await noterQuestionDue(c, 0, 1);
   const quiz = c.markers[1];
   const pEleve = await presenter(c, eleve.token, quiz.id);
   assert.equal(pEleve.status, 200, JSON.stringify(pEleve.body));
@@ -246,6 +259,7 @@ test('M2 — hybride : l’équipe présente et joue la question depuis sa table
   await ouvrirTourEnJeu(request, app, c);
   const eleve = membres(c, 0)[0];
   await poser(c, 0, 1, ', last_dice_round_number = 1');
+  await noterQuestionDue(c, 0, 1);
   const p = await presenter(c, eleve.token, c.markers[1].id);
   assert.equal(p.status, 200, JSON.stringify(p.body));
   const r = await repondreJuste(c, eleve.token, p.body);
@@ -317,6 +331,7 @@ test('M2 (b) — question présentée en « jeu », réponse après le passage e
   await ouvrirTourEnJeu(request, app, c);
   const eleve = membres(c, 2)[0];
   await poser(c, 2, 5, ', last_dice_round_number = 1'); // Question 2
+  await noterQuestionDue(c, 2, 5);
   const quiz = c.markers[5];
   const p = await presenter(c, eleve.token, quiz.id);
   assert.equal(p.status, 200, JSON.stringify(p.body));
@@ -379,6 +394,7 @@ test('hybride : la sonde suit le droit de fouiller — elle attend la fenêtre d
   const eleve = membres(c, 0)[0];
   // En hybride, l'équipe répond depuis sa tablette : la bonne réponse lui donne une sonde.
   await poser(c, 0, 1, ', last_dice_round_number = 1'); // Question 1
+  await noterQuestionDue(c, 0, 1);
   const p = await presenter(c, eleve.token, c.markers[1].id);
   assert.equal(p.status, 200, JSON.stringify(p.body));
   const r = await repondreJuste(c, eleve.token, p.body);

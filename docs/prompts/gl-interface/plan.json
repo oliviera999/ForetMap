@@ -1,0 +1,18 @@
+{
+  "chantier": "gl-interface",
+  "cale_sur": { "main": "f119db1", "version": "1.271.11", "derniere_migration": "407", "date": "2026-12-08" },
+  "plafonds": { "sessions_de_lot": 11, "reprises": 6 },
+  "lots": [
+    { "id": "textes-1", "couloir": "contenu", "vague": 1, "titre": "Pages en Markdown, projection titrée, textes des sorts", "attend": [], "banc": "fumee", "migration": null, "modele": "opus", "effort": "high" },
+    { "id": "medias-1", "couloir": "contenu", "vague": 1, "titre": "Les matières de la table de jeu semées au démarrage", "attend": ["textes-1"], "banc": "fumee", "migration": null, "modele": "opus", "effort": "high" },
+    { "id": "exploit-1", "couloir": "contenu", "vague": 1, "titre": "Garder le serveur éveillé, journal du déploiement qui tourne", "attend": ["medias-1"], "banc": "fumee", "migration": null, "modele": "opus", "effort": "high" },
+    { "id": "tablette-1", "couloir": "tablette", "vague": 1, "titre": "Les dés, le retour du jet, les choix de réponse", "attend": [], "banc": "fumee", "migration": null, "modele": "opus", "effort": "high" },
+    { "id": "tablette-2", "couloir": "tablette", "vague": 1, "titre": "La fouille montre les indices ; tiroir et attente rangés", "attend": ["tablette-1"], "banc": "fumee", "migration": null, "modele": "fable", "effort": "high" },
+    { "id": "tablette-3", "couloir": "tablette", "vague": 1, "titre": "La bêtise d'Olu se tait pendant qu'on réfléchit", "attend": ["tablette-2"], "banc": "fumee", "migration": null, "modele": "opus", "effort": "high" },
+    { "id": "compte-1", "couloir": "compte", "vague": 1, "titre": "Téléphone, connexion, choix d'équipe, une seule gemme", "attend": [], "banc": "fumee", "migration": null, "modele": "opus", "effort": "high" },
+    { "id": "compte-2", "couloir": "compte", "vague": 2, "titre": "« Mon sac » en trois cartes ; le coût des sorts", "attend": ["compte-1", "textes-1"], "banc": "fumee", "migration": null, "modele": "fable", "effort": "high" },
+    { "id": "compte-3", "couloir": "compte", "vague": 2, "titre": "Le carnet, la validation, la nature, les mots", "attend": ["compte-2"], "banc": "fumee", "migration": null, "modele": "opus", "effort": "high" },
+    { "id": "compte-4", "couloir": "compte", "vague": 2, "titre": "Le Marché à deux portes", "attend": ["compte-3"], "banc": "seuils", "migration": null, "modele": "fable", "effort": "high" },
+    { "id": "fin-1", "couloir": "fin", "vague": 3, "titre": "Règles, docs, mots et gemmes partout, captures d'après", "attend": ["textes-1", "medias-1", "exploit-1", "tablette-1", "tablette-2", "tablette-3", "compte-1", "compte-2", "compte-3", "compte-4"], "banc": "complet", "migration": null, "modele": "opus", "effort": "high" }
+  ]
+}

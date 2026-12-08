@@ -156,6 +156,10 @@ let commits = 0;
 const stored = new Map();
 /** Si défini, les PUT de repère attendent cette promesse avant de répondre. */
 let holdPut = null;
+/** Si défini, le prochain POST de repère attend cette promesse avant de répondre. */
+let holdPost = null;
+/** Si défini, le prochain rechargement attend cette promesse avant de relire les repères. */
+let holdReload = null;
 
 function deferred() {
   let resolve;
@@ -183,11 +187,14 @@ function Harness({ markers: initialMarkers = MARKERS }) {
         markers={markers}
         // Le rechargement rend de NOUVEAUX objets, comme une vraie relecture de l'API, avec
         // ce que les écritures ont posé « en base ».
-        onReload={async () =>
+        onReload={async () => {
+          const gate = holdReload;
+          holdReload = null;
+          if (gate) await gate.promise;
           setMarkers((prev) =>
             prev.map((marker) => ({ ...marker, ...(stored.get(marker.id) || {}) })),
-          )
-        }
+          );
+        }}
         onError={vi.fn()}
         onInfo={vi.fn()}
       />
@@ -227,8 +234,16 @@ beforeEach(() => {
   apiGlMock.mockReset();
   stored.clear();
   holdPut = null;
+  holdPost = null;
+  holdReload = null;
   apiGlMock.mockImplementation(async (url, method, body) => {
     if (String(url).includes('/api/gl/kingdom-map/zones')) return { zones: [] };
+    if (method === 'POST' && /\/api\/gl\/chapters\/admin\/\d+\/markers$/.test(String(url))) {
+      const gate = holdPost;
+      holdPost = null;
+      if (gate) await gate.promise;
+      return { ok: true };
+    }
     const match = String(url).match(/\/api\/gl\/chapters\/admin\/markers\/(\d+)$/);
     if (match && method === 'PUT') {
       const gate = holdPut;
@@ -438,6 +453,155 @@ describe('GLChapterMapStudio — nouveau repère (E2, resetForm)', () => {
     expect(payload.eventConfig.effects).toBeUndefined();
     expect(payload.eventConfig.eventMeta).toBeUndefined();
     expect(payload.eventConfig.question).toBeTruthy();
+  });
+});
+
+describe('GLChapterMapStudio — frappe pendant la création d’un repère (audit G&L du 02/12, E31 c)', () => {
+  test('taper pendant le POST du nouveau repère ne crée pas un second repère', async () => {
+    await mountStudio();
+    fireEvent.click(screen.getByRole('button', { name: 'Ajouter un repère' }));
+    await advance(100);
+    fireEvent.change(labelInput(), { target: { value: 'Nouvelle case' } });
+    holdPost = deferred();
+    const postGate = holdPost;
+    await advance(900);
+    expect(writes().map(([url, method]) => `${method} ${url}`)).toEqual([
+      'POST /api/gl/chapters/admin/42/markers',
+    ]);
+
+    // Frappe pendant le POST : son minuteur tombe pendant le vol, l'instantané est mis en file.
+    fireEvent.change(labelInput(), { target: { value: 'Nouvelle case bis' } });
+    await advance(900);
+
+    // Deux `act` séparés, comme dans un navigateur : la création aboutit et l'écran se
+    // redessine (sortie du mode ajout), puis le rechargement se termine.
+    holdReload = deferred();
+    const reloadGate = holdReload;
+    await act(async () => {
+      postGate.resolve();
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    await act(async () => {
+      reloadGate.resolve();
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    await advance(3000);
+
+    expect(writes().filter(([, method]) => method === 'POST')).toHaveLength(1);
+  });
+});
+
+describe('GLChapterMapStudio — réponse du POST d’un nouveau repère (audit G&L du 03/12, E39)', () => {
+  test('repère sélectionné pendant le POST : ni vidé ni désélectionné, sa retouche part', async () => {
+    await mountStudio();
+    fireEvent.click(screen.getByRole('button', { name: 'Ajouter un repère' }));
+    await advance(100);
+    fireEvent.change(labelInput(), { target: { value: 'Nouvelle case' } });
+    holdPost = deferred();
+    const postGate = holdPost;
+    await advance(900);
+    expect(writes().map(([url, method]) => `${method} ${url}`)).toEqual([
+      'POST /api/gl/chapters/admin/42/markers',
+    ]);
+
+    // Pendant le POST : le prof ouvre « Départ » et retouche son label.
+    await selectMarker('Départ');
+    fireEvent.change(labelInput(), { target: { value: 'Départ retouché' } });
+    await act(async () => {
+      postGate.resolve();
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    await advance(100);
+    expect(labelInput()).toHaveValue('Départ retouché');
+    await advance(2000);
+    const puts = writes().filter(([, method]) => method === 'PUT');
+    expect(puts.map(([url, , body]) => [url, body.label])).toEqual([
+      ['/api/gl/chapters/admin/markers/4', 'Départ retouché'],
+    ]);
+  });
+
+  test('« Annuler ajout » puis « Ajouter un repère » pendant le POST : le nouvel ajout reste', async () => {
+    await mountStudio();
+    fireEvent.click(screen.getByRole('button', { name: 'Ajouter un repère' }));
+    await advance(100);
+    fireEvent.change(labelInput(), { target: { value: 'Nouvelle case' } });
+    holdPost = deferred();
+    const postGate = holdPost;
+    await advance(900);
+    expect(writes()).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Annuler ajout' }));
+    await advance(50);
+    fireEvent.click(screen.getByRole('button', { name: 'Ajouter un repère' }));
+    await advance(50);
+    fireEvent.change(labelInput(), { target: { value: 'Autre case' } });
+    await act(async () => {
+      postGate.resolve();
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    await advance(100);
+    expect(labelInput()).toHaveValue('Autre case');
+    expect(screen.getByRole('button', { name: 'Annuler ajout' })).toBeTruthy();
+    await advance(2000);
+    const posts = writes().filter(([, method]) => method === 'POST');
+    expect(posts.map(([, , body]) => body.label)).toEqual(['Nouvelle case', 'Autre case']);
+  });
+});
+
+describe('GLChapterMapStudio — chemin d’une partie en jeu (audit G&L du 03/12, C29)', () => {
+  /** PUT sans `?confirm=1` → 409 `CHEMIN_EN_JEU` ; avec → enregistré. */
+  function withCheminEnJeu() {
+    const base = apiGlMock.getMockImplementation();
+    apiGlMock.mockImplementation(async (url, method, body) => {
+      if (method === 'PUT' && /\/markers\/\d+$/.test(String(url))) {
+        const err = new Error('Une partie en cours utilise ce chemin.');
+        err.status = 409;
+        err.code = 'CHEMIN_EN_JEU';
+        err.body = {
+          code: 'CHEMIN_EN_JEU',
+          changement: 'ordre',
+          parties: [{ gameId: 7, gameName: 'Partie X', gameStatus: 'live' }],
+        };
+        throw err;
+      }
+      if (method === 'PUT' && String(url).endsWith('?confirm=1')) {
+        return base(String(url).replace('?confirm=1', ''), method, body);
+      }
+      return base(url, method, body);
+    });
+  }
+
+  test('ordre changé : confirmation, puis `?confirm=1` avec le nouvel ordre', async () => {
+    withCheminEnJeu();
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    await mountStudio();
+    await selectMarker('Départ');
+    fireEvent.change(screen.getByLabelText('Ordre'), { target: { value: '9' } });
+    await advance(1000);
+    expect(confirmSpy).toHaveBeenCalledTimes(1);
+    expect(writes().map(([url]) => url)).toEqual([
+      '/api/gl/chapters/admin/markers/4',
+      '/api/gl/chapters/admin/markers/4?confirm=1',
+    ]);
+    expect(writes()[1][2].orderIndex).toBe(9);
+    expect(document.querySelector('.gl-error')).toBeNull();
+    confirmSpy.mockRestore();
+  });
+
+  test('ordre changé refusé : ordre remis, aucune erreur, aucun second envoi', async () => {
+    withCheminEnJeu();
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    await mountStudio();
+    await selectMarker('Départ');
+    fireEvent.change(screen.getByLabelText('Ordre'), { target: { value: '9' } });
+    await advance(1000);
+    expect(confirmSpy).toHaveBeenCalledTimes(1);
+    expect(screen.getByLabelText('Ordre')).toHaveValue(4);
+    expect(document.querySelector('.gl-error')).toBeNull();
+    expect(screen.queryByText(/Enregistrement impossible/)).toBeNull();
+    await advance(3000);
+    expect(writes()).toHaveLength(1);
+    confirmSpy.mockRestore();
   });
 });
 

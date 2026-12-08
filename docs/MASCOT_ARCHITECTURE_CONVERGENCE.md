@@ -185,6 +185,11 @@ dupliquée (construction manuelle de `stateFrames`/`customStates`, defaults re-c
 **Non cassant** : prévisualisation GL, `expandGlMascotPackSpriteCut`, catalogue serveur et
 `buildGlMascotExtraCatalogEntries` inchangés. Couvert par `tests/gl-mascot-pack-to-visit.test.js`.
 
+> **Note de retrait (audit G&L du 01/12/2026, lot I, E30)** : `src/gl/utils/glMascotPackToVisit.js`
+> (`glMascotPackSpriteCutToVisitValidation`) et son test ont été supprimés avec le studio de packs GL
+> dont ils étaient les derniers restes : plus aucun écran ne les importait. Le catalogue G&L ne lit
+> que les packs publiés du studio ForêtMap.
+
 ### Étape 7 — Runtime commun (L, risque élevé) ✅ réalisée
 
 Hook partagé **`src/hooks/useMascotTransientState.js`** : factorise la mécanique « état transitoire

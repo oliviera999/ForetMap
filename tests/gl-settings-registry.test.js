@@ -280,6 +280,13 @@ test('clé hors registre : valeur rendue telle quelle (contrat « persistée en 
   assert.deepEqual(validateGlSettingValue('constructor', 1), { value: 1 });
 });
 
+test('coût en gemmes des pages (M18, audit du 01/12/2026) : éteint par défaut', () => {
+  const key = 'gameplay.lore_gemme_costs_enabled';
+  assert.equal(GL_SETTINGS_REGISTRY[key].default, false);
+  assert.equal(DEFAULT_GAMEPLAY.loreGemmeCostsEnabled, false);
+  assert.equal(camelKeyFor(key), 'loreGemmeCostsEnabled');
+});
+
 test('oiseau témoin (lot ecrans-10) : chaîne vide par défaut, identifiant de 120 caractères au plus', () => {
   const key = 'gameplay.oiseau_temoin_pack_id';
   assert.equal(GL_SETTINGS_REGISTRY[key].type, 'string');

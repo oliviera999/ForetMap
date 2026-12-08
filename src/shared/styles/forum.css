@@ -161,8 +161,12 @@
 }
 
 /* ── Liste des sujets ── */
+/* `grid-auto-rows: max-content` : sans lui, une rangée `auto` dont la carte porte
+   `overflow: hidden` (minimum automatique nul) se comprime pour tenir dans le `max-height` de
+   la liste au lieu de la faire défiler — sur grand écran, titres et messages étaient rognés. */
 .forum-thread-list {
   display: grid;
+  grid-auto-rows: max-content;
   gap: 8px;
   max-height: clamp(200px, 68dvh, 720px);
   overflow: auto;
@@ -223,6 +227,7 @@
 /* ── Discussion ── */
 .forum-post-list {
   display: grid;
+  grid-auto-rows: max-content; /* cf. `.forum-thread-list` : défiler, jamais comprimer */
   gap: 8px;
   max-height: clamp(180px, 52dvh, 560px);
   overflow: auto;

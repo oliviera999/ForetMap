@@ -232,7 +232,7 @@ test('POST /api/gl/auth/login tente le staff si un joueur partage le même pseud
   assert.strictEqual(res.body?.auth?.userType, 'gl_admin');
 });
 
-test('POST /api/gl/auth/staff/login signale un compte enseignant Google-only', async () => {
+test('POST /api/gl/auth/staff/login ne révèle pas un compte enseignant Google-only (A15)', async () => {
   const googleOnlyId = `teacher-google-only-${stamp}`;
   const googleEmail = `google.only.${stamp}@pedagolyautey.org`;
   await execute(
@@ -254,5 +254,5 @@ test('POST /api/gl/auth/staff/login signale un compte enseignant Google-only', a
     .post('/api/gl/auth/staff/login')
     .send({ identifier: googleEmail, password: 'any-password' })
     .expect(401);
-  assert.ok(String(res.body?.error || '').includes('Google'));
+  assert.strictEqual(res.body?.error, 'Identifiant ou mot de passe incorrect');
 });

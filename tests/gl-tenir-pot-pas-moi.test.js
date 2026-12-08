@@ -46,7 +46,8 @@ const part = (draft, playerId) =>
 const sommeGemmes = (draft) => (draft.contributions || []).reduce((s, c) => s + c.gems, 0);
 const sommeCoeurs = (draft) => (draft.contributions || []).reduce((s, c) => s + c.hearts, 0);
 
-// Gnomes A : trois membres (joueurs a, e, i). Abri (SL043) coûte 2 gemmes, fenêtre « jeu ».
+// Gnomes A : trois membres (joueurs a, e, i). Abri (SL043) coûte 2 gemmes, fenêtre « jeu » ; il
+// vise une autre équipe, donnée dès l'ouverture du pot (audit du 03/12/2026, S32).
 let gnomes;
 let a;
 let e;
@@ -67,7 +68,11 @@ test('« pas moi » : le partage se refait entre les présents restants, sans d�
   await setPlayerBourses(a.id, 4, 4);
   await setPlayerBourses(e.id, 4, 1);
   await setPlayerBourses(i.id, 4, 4);
-  const cree = await pot(a.token, { spellCode: 'SL043', teamId: gnomes.id });
+  const cree = await pot(a.token, {
+    spellCode: 'SL043',
+    teamId: gnomes.id,
+    effectParams: { targetTeamId: ctx.teams[2].id },
+  });
   assert.equal(cree.status, 201, JSON.stringify(cree.body));
   const draft = cree.body.draft;
   assert.deepEqual(draft.required, { gems: 2, hearts: 0 });
@@ -107,7 +112,11 @@ test('le reste ne couvre plus le coût : pot incomplet, lancement refusé sans a
   await setPlayerBourses(a.id, 4, 4);
   await setPlayerBourses(e.id, 4, 1);
   await setPlayerBourses(i.id, 4, 0);
-  const cree = await pot(a.token, { spellCode: 'SL043', teamId: gnomes.id });
+  const cree = await pot(a.token, {
+    spellCode: 'SL043',
+    teamId: gnomes.id,
+    effectParams: { targetTeamId: ctx.teams[2].id },
+  });
   assert.equal(cree.status, 201, JSON.stringify(cree.body));
   const sansA = await exclure(a.token, cree.body.draft.id, { playerId: a.id, exclu: true });
   assert.equal(sansA.status, 200, JSON.stringify(sansA.body));
@@ -136,7 +145,11 @@ test('un absent n’apparaît jamais dans le pot ; on ne le retire ni ne le reme
     .set(auth(a.token))
     .send({ absents: [i.id] })
     .expect(200);
-  const cree = await pot(a.token, { spellCode: 'SL043', teamId: gnomes.id });
+  const cree = await pot(a.token, {
+    spellCode: 'SL043',
+    teamId: gnomes.id,
+    effectParams: { targetTeamId: ctx.teams[2].id },
+  });
   assert.equal(cree.status, 201, JSON.stringify(cree.body));
   assert.ok(!cree.body.draft.presents.includes(i.id));
   assert.deepEqual(part(cree.body.draft, i.id), { hearts: 0, gems: 0 });

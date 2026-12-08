@@ -1,6 +1,9 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { apiGL } from '../services/apiGL.js';
 import { repondreSansPerte } from '../utils/glReponseSansPerte.js';
+
+/** Refus d'une réponse qui ferment la question : elle n'a plus cours (J15, reste `TENIR_PHASE`). */
+const CODES_QUESTION_CLOSE = ['TENIR_PHASE', 'TENIR_EQUIPE_INACTIVE', 'TENIR_PERMISSION'];
 
 /**
  * « Tenir à deux », lot 2 — question de case due à l'arrivée du tour : l'écran d'équipe la
@@ -16,10 +19,14 @@ export function useGlQuestionDeCase({ gameId, onChanged = null, teamId = null })
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const pourEquipe = teamId != null ? Number(teamId) : null;
+  // J16 : un second appui sur « Répondre » pendant la présentation ne tire pas une seconde
+  // question (le bouton n'est grisé qu'au rendu suivant).
+  const presentationEnCours = useRef(false);
 
   const presenter = useCallback(
     async (markerId) => {
-      if (!gameId || !markerId) return null;
+      if (!gameId || !markerId || presentationEnCours.current) return null;
+      presentationEnCours.current = true;
       setBusy(true);
       setError('');
       try {
@@ -41,6 +48,7 @@ export function useGlQuestionDeCase({ gameId, onChanged = null, teamId = null })
         setError(err.message || 'Question indisponible');
         return null;
       } finally {
+        presentationEnCours.current = false;
         setBusy(false);
       }
     },
@@ -69,6 +77,13 @@ export function useGlQuestionDeCase({ gameId, onChanged = null, teamId = null })
         // M13 : la question reste à l'écran — le jet qui l'a ouverte est joué, on ne la fait
         // pas perdre à l'équipe ; l'écran se relit.
         if (err?.code === 'ETAT_PERIME') await onChanged?.();
+        // J15 : la phase a changé, le tour est passé à une autre équipe ou le geste est repris
+        // au tableau — la question n'a plus cours : elle se ferme, l'écran se relit, le message
+        // reste.
+        else if (CODES_QUESTION_CLOSE.includes(err?.code)) {
+          setQuestion(null);
+          await onChanged?.();
+        }
         return null;
       } finally {
         setBusy(false);
@@ -106,6 +121,28 @@ export function useGlQuestionDeCase({ gameId, onChanged = null, teamId = null })
     [gameId, pourEquipe, onChanged],
   );
 
+  /**
+   * « Fermer » sans répondre (audit du 01/12, J17) : la question reste due (rien ne se retire,
+   * elle reste à jouer). La route écrit `question_case_fermee`, que la projection lit comme la
+   * fin de la présentation (son flou se lève) ; pour un appareil, elle rend aussi la main (M13),
+   * qui expirerait seule sinon. Au poste du prof, elle porte l'équipe. Sans question ouverte,
+   * rien n'est envoyé ; un échec ne bloque rien (la main échoit seule, le flou au plus tard
+   * quinze minutes après).
+   */
+  const fermer = useCallback(() => {
+    const markerId = question?.markerId ?? null;
+    const questionCode = question?.questionCode ?? null;
+    setQuestion(null);
+    if (!gameId || markerId == null) return;
+    // J26 (audit du 02/12) : la fermeture porte la question qu'elle ferme ; le serveur ne
+    // referme que la présentation de cet écran, jamais celle du plateau du prof (ou l'inverse).
+    apiGL(`/api/gl/games/${gameId}/tenir/question-case/fermer`, 'POST', {
+      markerId,
+      ...(pourEquipe != null ? { teamId: pourEquipe } : {}),
+      ...(questionCode ? { questionCode: String(questionCode) } : {}),
+    }).catch(() => {});
+  }, [gameId, question, pourEquipe]);
+
   return {
     question,
     feedback,
@@ -117,13 +154,6 @@ export function useGlQuestionDeCase({ gameId, onChanged = null, teamId = null })
     // Le tour ou la phase a changé : la question n'a plus cours (le serveur a fermé « répondre »
     // et repris la main). On l'oublie ici, sans rien lui demander.
     oublier: () => setQuestion(null),
-    // Fermer sans répondre rend la main à l'équipe (M13) ; elle expirerait seule sinon. Le prof
-    // au poste n'en prend aucune : rien à rendre.
-    fermer: () => {
-      setQuestion(null);
-      if (gameId && pourEquipe == null) {
-        apiGL(`/api/gl/games/${gameId}/tenir/main/rendre`, 'POST', {}).catch(() => {});
-      }
-    },
+    fermer,
   };
 }

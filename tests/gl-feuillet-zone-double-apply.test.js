@@ -39,7 +39,9 @@ test('la traversée d’une zone feuillet n’applique plus cout_gemme / gain_co
     },
   );
   assert.ok(result.presentEvent, JSON.stringify(result));
-  assert.equal(result.coutGemme, 2, 'affichage conservé');
+  // M18 (audit du 01/12/2026) : en « Tenir », une page ne coûte jamais de gemme — l'affichage
+  // dit 0, comme pour les cœurs.
+  assert.equal(result.coutGemme, 0, 'aucune gemme affichée en « Tenir »');
   // Ensemble unifié (M1) : une partie « Tenir » n'affiche ni ne crédite aucun cœur.
   assert.equal(result.gainCoeur, 0, 'aucun cœur affiché en « Tenir »');
   const after = await Promise.all(members.map((m) => readPlayerBourses(m.id)));

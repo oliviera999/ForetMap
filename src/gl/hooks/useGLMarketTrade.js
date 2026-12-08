@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { jitteredRefreshDelay } from '../../utils/realtimeRefreshDelay';
 import { apiGL } from '../services/apiGL.js';
 import { acquireGlSocket, subscribeGlClass } from '../realtime/glSocketClient.js';
+import { GL_TEMPS_REEL_REFUSE } from '../constants/tempsReel.js';
 
 export function useGLMarketTrade({ token, classId, enabled, onTradeCompleted }) {
   const [classmates, setClassmates] = useState([]);
@@ -93,7 +94,12 @@ export function useGLMarketTrade({ token, classId, enabled, onTradeCompleted }) 
     if (!token || !classId || !enabled) return undefined;
     const { socket, release } = acquireGlSocket(token);
     if (!socket) return undefined;
-    const unsubClass = subscribeGlClass(token, classId);
+    // A26 (audit du 02/12) : sortie de la salle de classe, le Marché le dit ; rendu à la salle,
+    // il se relit (les échanges manqués ne sont pas rejoués), ce qui efface le message.
+    const unsubClass = subscribeGlClass(token, classId, {
+      onRefused: () => setError(GL_TEMPS_REEL_REFUSE),
+      onRetour: () => scheduleRefreshAll(),
+    });
     const onTradeChanged = (evt) => {
       if (Number(evt?.classId) !== Number(classId)) return;
       scheduleRefreshAll();

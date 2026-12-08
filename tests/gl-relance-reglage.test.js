@@ -135,7 +135,7 @@ test('éteint (défaut) : aucun écran ne propose Relance, son lancement est ref
       .set(auth(jeton))
       .send({ spellCode: 'SL005', teamId: c.teams[0].id });
     assert.equal(refus.status, 409, JSON.stringify(refus.body));
-    assert.equal(refus.body.code, 'SPELL_ESCALIER');
+    assert.equal(refus.body.code, 'SPELL_ETEINT');
   }
   // La ligne d'Olu qui nomme Relance n'est pas servie ; les autres lignes de sort le sont.
   const olu = (await request(app).get(api(c, '/tenir/olu')).set(auth(eleve.token))).body.lignes;
@@ -147,10 +147,24 @@ test('éteint : fermé à toutes les marches de l’escalier comme hors escalier
     const c = await partie({ plateau: 1, overrides: { escalier: true, escalier_pas: pas } });
     const refus = await brouillon(c, 0);
     assert.equal(refus.status, 409, `séance ${pas} : ${JSON.stringify(refus.body)}`);
-    assert.equal(refus.body.code, 'SPELL_ESCALIER');
+    assert.equal(refus.body.code, 'SPELL_ETEINT');
   }
   const p3 = await partie({ plateau: 3 });
-  assert.equal((await brouillon(p3, 0)).body.code, 'SPELL_ESCALIER');
+  assert.equal((await brouillon(p3, 0)).body.code, 'SPELL_ETEINT');
+});
+
+test('S23 (audit du 01/12/2026) : Relance éteinte → 409 SPELL_ETEINT, un message qui ne promet rien', async () => {
+  // Hors escalier comme dans l'escalier, au pot comme au lancement : le sort n'est pas en jeu.
+  const p2 = await partie({ plateau: 2 });
+  const refus = await brouillon(p2, 0);
+  assert.equal(refus.status, 409, JSON.stringify(refus.body));
+  assert.equal(refus.body.code, 'SPELL_ETEINT');
+  assert.equal(refus.body.error, 'Ce sort n’est pas en jeu : rien n’a été dépensé.');
+  assert.doesNotMatch(refus.body.error, /plus tard/);
+  // Un sort de l'escalier pas encore ouvert garde son message de l'escalier.
+  const s1 = await partie({ plateau: 1, overrides: { escalier: true, escalier_pas: 1 } });
+  const tot = await brouillon(s1, 0, 'SL036');
+  assert.equal(tot.body.code, 'SPELL_ESCALIER', JSON.stringify(tot.body));
 });
 
 test('allumé : Relance revient sans déploiement — marche 5 de l’escalier, et un jet attend', async () => {
@@ -200,7 +214,7 @@ test('allumé : Relance revient sans déploiement — marche 5 de l’escalier, 
   });
   const avant = await photo();
   await setGlSetting(CLE, false);
-  assert.equal((await brouillon(libre, 1)).body.code, 'SPELL_ESCALIER');
+  assert.equal((await brouillon(libre, 1)).body.code, 'SPELL_ETEINT');
   assert.ok(!(await sortsServis(libre, 0)).includes('SL005'));
   assert.deepEqual(await photo(), avant);
   assert.equal(avant.sort.statut, 'officiel');
@@ -286,4 +300,73 @@ test('Olu et le camp : une ligne ou une annonce qui nomme Relance suit le sort',
       );
     }
   }
+});
+
+/**
+ * Audit du 30/11/2026, S15 — l'ouverture du sort et le peuple se rejouent au lancement. Règles
+ * § 10 : « éteint, … son lancement est refusé ». Un pot ouvert quand Relance était allumé ne se
+ * lance plus une fois le réglage éteint ; rien n'est débité, le pot reste en collecte.
+ */
+const boursesDe = async (c) =>
+  db.queryAll(
+    `SELECT id, health_points, power_points FROM gl_players
+      WHERE id IN (${c.players.map(() => '?').join(', ')}) ORDER BY id ASC`,
+    c.players.map((p) => p.id),
+  );
+const statutDu = async (draftId) =>
+  String(
+    (await db.queryOne('SELECT status FROM gl_spell_cast_drafts WHERE id = ?', [draftId])).status,
+  );
+
+test('S15 : pot de Relance ouvert, réglage éteint ensuite → lancement refusé (409), bourses intactes', async () => {
+  const c = await partie({ plateau: 1, settings: { [CLE]: true } });
+  try {
+    await riches(c);
+    await ouvrirTourEnJeu(request, app, c);
+    const r = await jet(c, 0, [1, 1]);
+    assert.equal(r.body.arrival?.enSuspens, true, JSON.stringify(r.body.arrival));
+    const pot = await brouillon(c, 0);
+    assert.equal(pot.status, 201, JSON.stringify(pot.body));
+
+    await setGlSetting(CLE, false);
+    const avant = await boursesDe(c);
+    const refus = await request(app)
+      .post(api(c, `/spell-casts/drafts/${pot.body.draft.id}/launch`))
+      .set(auth(c.adminToken));
+    assert.equal(refus.status, 409, JSON.stringify(refus.body));
+    assert.equal(refus.body.code, 'SPELL_ETEINT');
+    assert.deepEqual(await boursesDe(c), avant, 'rien n’est débité');
+    assert.equal(await statutDu(pot.body.draft.id), 'collecting');
+  } finally {
+    await setGlSetting(CLE, false);
+  }
+});
+
+test('S15 : peuple de l’équipe changé après le pot → lancement refusé (403 SPELL_PEUPLE), bourses intactes', async () => {
+  // Relais (SL044) est un sort des gnomes, en phase « jeu », ouvert au plateau 2.
+  const c = await partie({ plateau: 2 });
+  await riches(c);
+  await ouvrirTourEnJeu(request, app, c);
+  // Le Relais ne fait venir qu'une équipe derrière le lanceur (audit du 01/12/2026, S3) : le
+  // lanceur passe en case 4, les autres restent au départ.
+  await db.execute('UPDATE gl_teams SET position_marker_id = ? WHERE id = ?', [
+    c.markers[4].id,
+    c.teams[0].id,
+  ]);
+  const lanceur = membres(c, 0)[0];
+  const pot = await request(app)
+    .post(api(c, '/spell-casts/drafts'))
+    .set(auth(lanceur.token))
+    .send({ spellCode: 'SL044', teamId: c.teams[0].id });
+  assert.equal(pot.status, 201, JSON.stringify(pot.body));
+
+  await db.execute("UPDATE gl_teams SET type = 'unicorn' WHERE id = ?", [c.teams[0].id]);
+  const avant = await boursesDe(c);
+  const refus = await request(app)
+    .post(api(c, `/spell-casts/drafts/${pot.body.draft.id}/launch`))
+    .set(auth(lanceur.token));
+  assert.equal(refus.status, 403, JSON.stringify(refus.body));
+  assert.equal(refus.body.code, 'SPELL_PEUPLE');
+  assert.deepEqual(await boursesDe(c), avant, 'rien n’est débité');
+  assert.equal(await statutDu(pot.body.draft.id), 'collecting');
 });

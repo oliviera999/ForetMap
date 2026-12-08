@@ -416,11 +416,30 @@ test('séance 4 : trois sorts pour chaque peuple, et la jauge de Lumière', asyn
     'SL042',
     'SL044',
   ]);
-  // Un sort de la marche se prépare ; Farce attend la séance 5.
+  // Un sort de la marche se prépare ; Farce attend la séance 5. Le Relais ne fait venir
+  // qu'une équipe derrière le lanceur (audit du 01/12/2026, S3) : le temps de préparer le pot,
+  // les gnomes passent en case 2 et une licorne en case 1 ; les positions sont reposées ensuite.
+  const positions = await db.queryAll(
+    'SELECT id, position_marker_id FROM gl_teams WHERE game_id = ? ORDER BY id ASC',
+    [ctx.game.id],
+  );
+  const poserEn = (team, i) =>
+    db.execute('UPDATE gl_teams SET position_marker_id = ? WHERE id = ?', [
+      ctx.markers[i].id,
+      team.id,
+    ]);
+  await poserEn(equipe('gnome'), 2);
+  await poserEn(equipe('unicorn'), 1);
   const relais = await request(app)
     .post(api('/spell-casts/drafts'))
     .set(prof())
     .send({ spellCode: 'SL044', teamId: equipe('gnome').id });
+  for (const t of positions) {
+    await db.execute('UPDATE gl_teams SET position_marker_id = ? WHERE id = ?', [
+      t.position_marker_id,
+      t.id,
+    ]);
+  }
   assert.equal(relais.status, 201, JSON.stringify(relais.body));
   const farce = await request(app)
     .post(api('/spell-casts/drafts'))
@@ -485,7 +504,7 @@ test('séance 5 et après : le Marché et les derniers sorts ; l’escalier est 
     .set(prof())
     .send({ spellCode: 'SL005', teamId: equipe('unicorn').id });
   assert.equal(relance.status, 409, JSON.stringify(relance.body));
-  assert.equal(relance.body.code, 'SPELL_ESCALIER', 'Relance est éteint par son réglage');
+  assert.equal(relance.body.code, 'SPELL_ETEINT', 'Relance est éteint par son réglage');
   // La page témoin ne se repose pas.
   assert.equal((await evenements('page_temoin')).length, 1);
 

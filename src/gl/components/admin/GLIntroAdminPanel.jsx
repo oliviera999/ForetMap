@@ -98,11 +98,17 @@ export function GLIntroAdminPanel() {
     window.open(withAppBase('/gl/intro/index.html'), '_blank', 'noopener,noreferrer');
   }
 
+  // E10 — `MediaLibraryMenu` attend un tableau (la route rend `{ items }`) et la route de
+  // suppression lit `relative_path` : la médiathèque restait vide et la suppression en 400.
   const mediaApi = {
-    fetchItems: () => apiGL('/api/gl/admin/media-library'),
+    fetchItems: async () => {
+      const d = await apiGL('/api/gl/admin/media-library');
+      return Array.isArray(d?.items) ? d.items : [];
+    },
     uploadDataUrl: (mediaData) =>
       apiGL('/api/gl/admin/media-library', 'POST', { media_data: mediaData }),
-    removeItem: (relativePath) => apiGL('/api/gl/admin/media-library', 'DELETE', { relativePath }),
+    removeItem: (relativePath) =>
+      apiGL('/api/gl/admin/media-library', 'DELETE', { relative_path: relativePath }),
   };
 
   // Tant que le chargement n'a pas abouti, pas de formulaire : mieux vaut une invitation à

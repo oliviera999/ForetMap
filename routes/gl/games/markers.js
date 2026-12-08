@@ -49,6 +49,7 @@ const asyncHandler = require('../../../lib/asyncHandler');
 const { sendSafeError } = require('../../../lib/safeErrorResponse');
 const { isTenirGame, resolveTenirSettings } = require('../../../lib/glTenir');
 const { resolveMarkerEventConfig } = require('../../../lib/glMarkerEventConfig');
+const { resolvePresentationArrivalId } = require('../../../lib/glGameQcmScoring');
 
 const router = express.Router();
 
@@ -143,6 +144,70 @@ async function maybeApplyMarkerEffectAutoMove(
     originMarkerId,
     roundNumber: null,
   });
+}
+
+/**
+ * Lot J (audit du 03/12/2026, § 13.4 point 1 ; choix du prof du 02/12) — un geste du prof qui
+ * pose une équipe sur le camp (dernière case du chemin) d'une partie « Tenir » : déplacement
+ * manuel (`POST …/events`, `move`), case « avance de N » présentée ou appliquée. Le prof choisit
+ * (`compterArrivee: true` dans le corps) : arrivée, comme S27 (sorts) et M25 (case) — « un seul
+ * dé » effacé, Avant-garde, `arrivee_camp` (`arriveeAuCampTx`), sans jouer la case du camp.
+ * Sinon : simple correction de position, comme avant. En jeu classique, rien.
+ *
+ * À appeler dans la transaction du geste, AVANT le déplacement : verrouille l'équipe et note si
+ * elle était déjà au camp ou déjà arrivée (un `arrivee_camp` existe pour elle) — l'arrivée ne
+ * se compte jamais deux fois, même sur deux envois simultanés. Rend `null` quand rien ne peut
+ * compter (paramètre absent ou faux, partie classique, chemin vide).
+ */
+async function preparerArriveeParLeProfTx(tx, { gameId, teamId, game, settings, compterArrivee }) {
+  if (compterArrivee !== true || teamId == null || !game || !isTenirGame(settings, game)) {
+    return null;
+  }
+  const tour = require('../../../lib/glTour');
+  const markers = await tour.loadPathMarkers(tx, game.chapter_id);
+  if (!markers.length) return null;
+  const team = await tx.queryOne(
+    'SELECT id, position_marker_id FROM gl_teams WHERE id = ? AND game_id = ? LIMIT 1 FOR UPDATE',
+    [teamId, gameId],
+  );
+  if (!team) return null;
+  const dejaArrivee = await tx.queryOne(
+    `SELECT id FROM gl_game_events
+      WHERE game_id = ? AND team_id = ? AND event_type = 'arrivee_camp' LIMIT 1`,
+    [gameId, teamId],
+  );
+  return {
+    markers,
+    etaitAuCamp: tour.isAtCamp(team, markers),
+    dejaArrivee: Boolean(dejaArrivee),
+  };
+}
+
+/**
+ * Suite de `preparerArriveeParLeProfTx`, APRÈS le déplacement : si le geste a posé l'équipe au
+ * camp, compte l'arrivée (une fois). Rend `{ summary, events }` (`summary.camp`,
+ * `summary.premiereArrivee`, `summary.dejaArrivee`), ou `null` sans préparation.
+ */
+async function conclureArriveeParLeProfTx(tx, avant, { gameId, teamId, roundNumber = null }) {
+  if (!avant) return null;
+  const tour = require('../../../lib/glTour');
+  const team = await tx.queryOne(
+    'SELECT id, position_marker_id FROM gl_teams WHERE id = ? AND game_id = ? LIMIT 1',
+    [teamId, gameId],
+  );
+  if (!team || !tour.isAtCamp(team, avant.markers)) {
+    return { summary: { camp: false, premiereArrivee: false }, events: [] };
+  }
+  if (avant.etaitAuCamp || avant.dejaArrivee) {
+    return { summary: { camp: false, premiereArrivee: false, dejaArrivee: true }, events: [] };
+  }
+  const camp = await tour.arriveeAuCampTx(tx, {
+    gameId,
+    teamId,
+    marker: avant.markers[avant.markers.length - 1],
+    roundNumber: Number(roundNumber) || null,
+  });
+  return { summary: { camp: true, premiereArrivee: camp.premiere === true }, events: camp.events };
 }
 
 async function loadGlossaryLookup() {
@@ -269,6 +334,18 @@ router.post(
       }
     }
 
+    // M13 (audit du 01/12) : réglage `questions_de_case` coupé → la case question est une case
+    // ordinaire ; elle ne pose de question à personne, prof compris.
+    if (isTenirGame(settings, game)) {
+      const glTour = require('../../../lib/glTour');
+      if (!glTour.questionsDeCaseActives(resolveTenirSettings(settings, game))) {
+        return res.status(409).json({
+          error: glTour.REFUS_REPONDRE.QUESTION_NON_DUE,
+          code: 'QUESTION_NON_DUE',
+        });
+      }
+    }
+
     // Jamais deux questions de suite (décision 37, 24/11/2026) : une case question où le bonus
     // d'une bonne réponse a posé l'équipe ne pose pas la sienne ce tour — pour personne, prof
     // compris : c'est une règle du jeu, pas un droit. Un nouveau jet qui y ramène l'équipe la
@@ -297,19 +374,63 @@ router.post(
     // « Tenir à deux », lot 2 (défaut relevé par le banc le 8 novembre) : la question est due à
     // l'ARRIVÉE du tour, pas à la position. Une équipe qu'une Bourrasque ou un Relais a déplacée
     // avant sa réponse garde sa question.
-    if (acteur.kind !== 'mj' && Number(team.position_marker_id) !== Number(markerId)) {
-      const due =
-        isTenirGame(settings, game) &&
-        (await require('../../../lib/glTour').questionDeCaseDue(db, {
-          gameId,
-          roundNumber: Number(game.current_round_number) || 0,
-          teamId,
-          markerId,
-        }));
-      if (!due) return res.status(409).json({ error: 'Votre équipe n’est pas sur ce repère' });
+    //
+    // M12 (audit du 01/12, décision A + A′) : en « Tenir », une case question ne se joue
+    // qu'après un jet. Un élève ou une tablette ne présente que la question DUE par le jet de
+    // son équipe ce tour, posé sur le repère ou non (vent, sort, pose à la main : 409). Le
+    // plateau du prof, qui présente seul à l'arrivée, envoie `arrivee: true` : même contrôle.
+    // Sans ce champ, le prof garde la présentation manuelle à distance.
+    const tenir = isTenirGame(settings, game);
+    const surLeRepere = Number(team.position_marker_id) === Number(markerId);
+    if (acteur.kind !== 'mj' && !tenir && !surLeRepere) {
+      return res.status(409).json({ error: 'Votre équipe n’est pas sur ce repère' });
+    }
+    // Une arrivée en suspens (Relance) sur ce repère : la présenter, c'est garder son jet, et la
+    // question naît à cette confirmation — elle compte comme due.
+    let confirmerPuisRelire = false;
+    if (tenir && (acteur.kind !== 'mj' || req.body?.arrivee === true)) {
+      const glTour = require('../../../lib/glTour');
+      const due = await glTour.questionDeCaseDue(db, {
+        gameId,
+        roundNumber: Number(game.current_round_number) || 0,
+        teamId,
+        markerId,
+      });
+      if (!due) {
+        const enSuspensIci =
+          acteur.kind !== 'mj' &&
+          surLeRepere &&
+          (
+            await require('../../../lib/glArriveeSuspendue').listEnSuspens(db, gameId, {
+              teamId: Number(teamId),
+            })
+          ).some((a) => Number(a.markerId) === Number(markerId));
+        if (!enSuspensIci) {
+          return res.status(409).json({
+            error: glTour.REFUS_REPONDRE.QUESTION_NON_DUE,
+            code: 'QUESTION_NON_DUE',
+          });
+        }
+        confirmerPuisRelire = true;
+      }
     }
     // « Tenir à deux » : répondre à la question de la case, c'est garder son jet (Relance).
     await garderArriveeEnSuspens({ gameId, game, settings, teamId, acteur });
+    if (confirmerPuisRelire) {
+      const glTour = require('../../../lib/glTour');
+      const dueApres = await glTour.questionDeCaseDue(db, {
+        gameId,
+        roundNumber: Number(game.current_round_number) || 0,
+        teamId,
+        markerId,
+      });
+      if (!dueApres) {
+        return res.status(409).json({
+          error: glTour.REFUS_REPONDRE.QUESTION_NON_DUE,
+          code: 'QUESTION_NON_DUE',
+        });
+      }
+    }
     const canPresent = await canPresentMarkerQuestion(
       { queryAll },
       {
@@ -382,12 +503,21 @@ router.post(
     const isLore = isLoreQuestionCode(draw.questionCode);
     const glossaryByKey = isLore ? await loadLoreGlossaryLookup() : await loadGlossaryLookup();
     const glossaryTerms = await enrichQuestionWithGlossary(questionRow, glossaryByKey);
+    // Jeu classique (audit du 01/12, P5) : la présentation est liée à l'arrivée de l'équipe
+    // sur ce repère (son jet ou un déplacement du MJ, ni effet de case ni sort). Équipe ailleurs
+    // (présentation à distance par le MJ) → aucune arrivée : la réponse ne rapportera pas.
+    const arrivalId = tenir
+      ? null
+      : await resolvePresentationArrivalId(
+          { queryOne },
+          { gameId, teamId, markerId, positionMarkerId: team.position_marker_id },
+        );
     let presentation;
     try {
-      // GL2 : partie, équipe et repère gravés dans le jeton — seule source lue par
-      // `POST /games/:id/qcm/answer` (jamais le corps de la requête).
+      // GL2 : partie, équipe et repère (et arrivée, P5) gravés dans le jeton — seule source lue
+      // par `POST /games/:id/qcm/answer` (jamais le corps de la requête).
       presentation = buildAnyPresentation(questionRow, glossaryTerms, {
-        game: { gameId, teamId, markerId },
+        game: { gameId, teamId, markerId, ...(arrivalId ? { arrivalId } : {}) },
       });
     } catch (err) {
       return sendSafeError(res, err, {
@@ -545,8 +675,17 @@ router.post(
     let vitalityPayload = null;
     let autoMove = null;
     let lastEvent = null;
+    // Lot J : arrivée au camp au choix du prof seul (jamais d'un élève ni d'une tablette).
+    let arriveeCamp = null;
     try {
       await withTransaction(async (tx) => {
+        const avantCamp = await preparerArriveeParLeProfTx(tx, {
+          gameId,
+          teamId,
+          game,
+          settings,
+          compterArrivee: acteur.kind === 'mj' && req.body?.compterArrivee === true,
+        });
         const tenirCtx = await resolveTenirMarkerContext(tx, settings, game, teamId);
         if (sansEffet) {
           lastEvent = await insertGameEvent(tx, {
@@ -605,6 +744,8 @@ router.post(
             powerDelta: vitalityPayload.powerDelta,
             reason,
             results: vitalityPayload.vitalityResults,
+            // Bourses privées (garde-fou 6, S13) : en « Tenir », soldes et motif réservés au prof.
+            tenir: tenirCtx.tenir,
           });
           lastEvent = await insertGameEvent(tx, {
             gameId,
@@ -654,6 +795,11 @@ router.post(
           originMarkerId: markerId,
         });
         if (autoMove?.moveEvent) lastEvent = autoMove.moveEvent;
+        arriveeCamp = await conclureArriveeParLeProfTx(tx, avantCamp, {
+          gameId,
+          teamId,
+          roundNumber: game.current_round_number,
+        });
       });
     } catch (err) {
       const mapped = resolveVitalityError(err);
@@ -664,6 +810,7 @@ router.post(
     // Dernier événement inséré par CETTE requête (insertId), plus de re-SELECT
     // « dernier de la partie », sensible à la concurrence.
     if (lastEvent) emitGlGameEvent(gameId, lastEvent);
+    for (const evt of arriveeCamp?.events || []) emitGlGameEvent(gameId, evt);
 
     return res.json({
       ...arrival,
@@ -686,6 +833,8 @@ router.post(
           }
         : null,
       autoMove: autoMove?.applied ? autoMove : null,
+      // Lot J : présent seulement quand le prof a demandé `compterArrivee` en « Tenir ».
+      ...(arriveeCamp ? { summary: arriveeCamp.summary, events: arriveeCamp.events } : {}),
     });
   }),
 );
@@ -750,8 +899,17 @@ router.post(
     let vitalityPayload = null;
     let lastEvent = null;
     let autoMove = null;
+    let arriveeCamp = null;
     try {
       await withTransaction(async (tx) => {
+        // Lot J : la case qui mène au camp vaut arrivée si le prof le choisit.
+        const avantCamp = await preparerArriveeParLeProfTx(tx, {
+          gameId,
+          teamId,
+          game,
+          settings,
+          compterArrivee: req.body?.compterArrivee === true,
+        });
         const tenirCtx = await resolveTenirMarkerContext(tx, settings, game, teamId);
         vitalityPayload = await applyMarkerVitalityEffects(tx, {
           gameId,
@@ -772,6 +930,14 @@ router.post(
         if (vitalityPayload?.alreadyApplied) {
           const err = new Error('MARKER_EFFECT_ALREADY_APPLIED');
           err.status = 409;
+          throw err;
+        }
+
+        // M19 (audit du 01/12) : une équipe sans membre n'a personne à créditer — 400 « Aucun
+        // joueur dans cette équipe pour cette partie », rien n'est écrit (`resolveVitalityError`).
+        if (vitalityPayload?.reason === 'TEAM_EMPTY') {
+          const err = new Error('TEAM_EMPTY');
+          err.status = 400;
           throw err;
         }
 
@@ -816,6 +982,8 @@ router.post(
             powerDelta: vitalityPayload.powerDelta,
             reason,
             results: vitalityPayload.vitalityResults,
+            // Bourses privées (garde-fou 6, S13) : en « Tenir », soldes et motif réservés au prof.
+            tenir: tenirCtx.tenir,
           });
         }
 
@@ -852,6 +1020,11 @@ router.post(
           originMarkerId: markerId,
         });
         if (autoMove?.moveEvent) lastEvent = autoMove.moveEvent;
+        arriveeCamp = await conclureArriveeParLeProfTx(tx, avantCamp, {
+          gameId,
+          teamId,
+          roundNumber: game.current_round_number,
+        });
       });
     } catch (err) {
       if (err?.message === 'MARKER_EFFECT_ALREADY_APPLIED') {
@@ -873,6 +1046,7 @@ router.post(
     }
 
     if (lastEvent) emitGlGameEvent(gameId, lastEvent);
+    for (const evt of arriveeCamp?.events || []) emitGlGameEvent(gameId, evt);
 
     return res.json({
       ok: true,
@@ -885,8 +1059,13 @@ router.post(
       vitalityRequired: vitalityPayload.vitalityRequired,
       vitalityTarget: vitalityPayload.vitalityTarget,
       autoMove: autoMove?.applied ? autoMove : null,
+      // Lot J : présent seulement quand le prof a demandé `compterArrivee` en « Tenir ».
+      ...(arriveeCamp ? { summary: arriveeCamp.summary, events: arriveeCamp.events } : {}),
     });
   }),
 );
 
 module.exports = router;
+// Lot J : partagés avec le déplacement manuel du prof (`routes/gl/games.js`, `POST …/events`).
+module.exports.preparerArriveeParLeProfTx = preparerArriveeParLeProfTx;
+module.exports.conclureArriveeParLeProfTx = conclureArriveeParLeProfTx;

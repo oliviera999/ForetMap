@@ -850,6 +850,15 @@ describe('porteeParLeVent', () => {
     expect(porteeParLeVent({ round: tour({ ventTeamId: null }), teamId: 2 })).toBe(false);
     expect(porteeParLeVent({ round: null, teamId: 2 })).toBe(false);
   });
+  // Audit du 01/12, M6 : le vent qui pose l'équipe au camp vaut une arrivée (la case joue).
+  // Le serveur ne note alors pas l'équipe dans `round.ventTeamId` : la ligne ne s'affiche pas.
+  test('vent jusqu’au camp : le tour ne nomme pas l’équipe, aucune ligne du vent', () => {
+    const auCamp = tour({ ventTeamId: null });
+    expect(porteeParLeVent({ round: auCamp, teamId: 2 })).toBe(false);
+    expect(
+      bandeauxDuMoment({ vent: porteeParLeVent({ round: auCamp, teamId: 2 }) }).map((l) => l.cle),
+    ).not.toContain('vent');
+  });
 });
 
 describe('estSousVoile', () => {

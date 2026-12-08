@@ -16,7 +16,9 @@ function speciesLabel(row) {
 }
 
 export function GLFoodWebPanel({ biomes = [], canManage = false, onOpenSpecies }) {
-  const [biomeSlug, setBiomeSlug] = useState(biomes[0]?.slug || '');
+  // E18 — `null` = pas encore choisi, `''` = « Tous les biomes ». On n'initialise qu'une fois :
+  // avant, l'effet remettait le premier biome dès que la valeur redevenait vide.
+  const [biomeSlug, setBiomeSlug] = useState(biomes[0]?.slug || null);
   const [items, setItems] = useState([]);
   const [species, setSpecies] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -30,7 +32,7 @@ export function GLFoodWebPanel({ biomes = [], canManage = false, onOpenSpecies }
   });
 
   useEffect(() => {
-    if (!biomeSlug && biomes[0]?.slug) setBiomeSlug(biomes[0].slug);
+    if (biomeSlug === null && biomes[0]?.slug) setBiomeSlug(biomes[0].slug);
   }, [biomeSlug, biomes]);
 
   const loadWeb = useCallback(async () => {
@@ -48,18 +50,36 @@ export function GLFoodWebPanel({ biomes = [], canManage = false, onOpenSpecies }
     }
   }, [biomeSlug]);
 
+  // E28 — la route des espèces exige un biome : on charge une fois les espèces de tous les
+  // biomes, quel que soit le filtre. « Tous les biomes » et les liens qui sortent du biome
+  // choisi trouvent ainsi leur fiche et leur entrée dans les menus.
+  const biomeSlugsKey = biomes
+    .map((biome) => biome?.slug)
+    .filter(Boolean)
+    .join('|');
   const loadSpecies = useCallback(async () => {
-    if (!biomeSlug) {
+    const slugs = biomeSlugsKey ? biomeSlugsKey.split('|') : [];
+    if (slugs.length === 0) {
       setSpecies([]);
       return;
     }
-    try {
-      const res = await apiGL(`/api/gl/species?biomeSlug=${encodeURIComponent(biomeSlug)}`);
-      setSpecies(Array.isArray(res?.items) ? res.items : []);
-    } catch {
-      setSpecies([]);
+    const lists = await Promise.all(
+      slugs.map((slug) =>
+        apiGL(`/api/gl/species?biomeSlug=${encodeURIComponent(slug)}`)
+          .then((res) => (Array.isArray(res?.items) ? res.items : []))
+          .catch(() => []),
+      ),
+    );
+    const seen = new Set();
+    const merged = [];
+    for (const row of lists.flat()) {
+      const key = Number(row?.id);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      merged.push(row);
     }
-  }, [biomeSlug]);
+    setSpecies(merged);
+  }, [biomeSlugsKey]);
 
   useEffect(() => {
     loadWeb();
@@ -121,7 +141,7 @@ export function GLFoodWebPanel({ biomes = [], canManage = false, onOpenSpecies }
     <div className="gl-food-web-panel">
       <div className="gl-inline-actions">
         <GLField label="Biome">
-          <GLSelect value={biomeSlug} onChange={(e) => setBiomeSlug(e.target.value)}>
+          <GLSelect value={biomeSlug ?? ''} onChange={(e) => setBiomeSlug(e.target.value)}>
             <option value="">Tous les biomes</option>
             {biomes.map((biome) => (
               <option key={biome.slug} value={biome.slug}>

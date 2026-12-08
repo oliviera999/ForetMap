@@ -4,7 +4,7 @@ const express = require('express');
 const { queryAll, queryOne, execute } = require('../../database');
 const asyncHandler = require('../../lib/asyncHandler');
 const { z, validate } = require('../../lib/validate');
-const { requireGlPermission } = require('../../middleware/requireGlAuth');
+const { requireGlPermission, hasGlPermission } = require('../../middleware/requireGlAuth');
 const { INTERACTION_TYPES_CORE, makeFoodWebStore } = require('../../lib/shared/foodWebCore');
 const { normalizeOptionalString: normalizeBiomeSlug } = require('../../lib/shared/httpHelpers');
 
@@ -79,6 +79,12 @@ router.get(
   requireGlPermission('gl.read'),
   asyncHandler(async (req, res) => {
     const biomeSlug = normalizeBiomeSlug(req.query?.biomeSlug);
+    // C9 (audit 30/11) : un lecteur sans `gl.content.manage` ne voit que les liens entre
+    // espèces actives (une espèce archivée ne se sert plus, ni par sa fiche ni par le réseau).
+    const actifsSeulement = !hasGlPermission(req.glAuth, 'gl.content.manage');
+    const statutClause = actifsSeulement
+      ? "sf.statut = 'actif' AND (st.id IS NULL OR st.statut = 'actif')"
+      : '1 = 1';
     if (biomeSlug) {
       const biome = await queryOne('SELECT slug FROM gl_biomes WHERE slug = ? LIMIT 1', [
         biomeSlug,
@@ -89,7 +95,7 @@ router.get(
            FROM gl_species_interactions si
            JOIN gl_species sf ON sf.id = si.from_species_id
            LEFT JOIN gl_species st ON st.id = si.to_species_id
-          WHERE sf.biome_slug = ? OR st.biome_slug = ?
+          WHERE (sf.biome_slug = ? OR st.biome_slug = ?) AND ${statutClause}
           ORDER BY si.interaction_type ASC, sf.nom_commun ASC, st.nom_commun ASC`,
         [biomeSlug, biomeSlug],
       );
@@ -101,6 +107,7 @@ router.get(
          FROM gl_species_interactions si
          JOIN gl_species sf ON sf.id = si.from_species_id
          LEFT JOIN gl_species st ON st.id = si.to_species_id
+        WHERE ${statutClause}
         ORDER BY si.interaction_type ASC, sf.nom_commun ASC, st.nom_commun ASC`,
     );
     return res.json({ items });

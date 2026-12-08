@@ -1,5 +1,6 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
+import { AppDialogsProvider } from '../../src/shared/components/AppDialogsProvider.jsx';
 import { GLSpellsEditorPanel } from '../../src/gl/components/admin/GLSpellsEditorPanel.jsx';
 import { GLSpellTenirEditor } from '../../src/gl/components/admin/GLSpellTenirEditor.jsx';
 import {
@@ -274,5 +275,50 @@ describe('GLSpellsEditorPanel — nouveau sort du grimoire', () => {
       });
     });
     expect(await screen.findByText(/SL051 créé/)).toBeInTheDocument();
+  });
+});
+
+describe('GLSpellTenirEditor — réglages non enregistrés signalés au panneau (E37)', () => {
+  test('onDirtyChange : faux au chargement, vrai à la saisie, faux après l’enregistrement', async () => {
+    vi.mocked(apiGL).mockReset();
+    vi.mocked(apiGL).mockImplementation((url, method, body) => {
+      if (method === 'PUT') {
+        return Promise.resolve({ ok: true, spell: { ...FARCE, ...body }, dansFichier: true });
+      }
+      return Promise.resolve({ spell: FARCE, dansFichier: true });
+    });
+    const onDirtyChange = vi.fn();
+    render(<GLSpellTenirEditor code="SL036" onDirtyChange={onDirtyChange} />);
+    const cout = await screen.findByLabelText('Coût en gemmes');
+    await waitFor(() => expect(cout).toHaveValue(1));
+    expect(onDirtyChange).toHaveBeenLastCalledWith(false);
+
+    fireEvent.change(cout, { target: { value: '3' } });
+    expect(onDirtyChange).toHaveBeenLastCalledWith(true);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    await waitFor(() => expect(onDirtyChange).toHaveBeenLastCalledWith(false));
+  });
+});
+
+/** E40 (audit G&L du 03/12) : le bouton rouge dit ce qu'il fait, pas « Supprimer ». */
+describe('GLSpellTenirEditor — libellé du bouton de confirmation (E40)', () => {
+  test('« Revenir à la version du fichier » : le bouton dit « Remettre la version du fichier »', async () => {
+    vi.mocked(apiGL).mockReset();
+    vi.mocked(apiGL).mockResolvedValue({
+      spell: { ...FARCE, modifie_interface_at: '2026-12-01T10:00:00Z' },
+      dansFichier: true,
+    });
+    render(
+      <AppDialogsProvider>
+        <GLSpellTenirEditor code="SL036" />
+      </AppDialogsProvider>,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Revenir à la version du fichier' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(
+      within(dialog).getByRole('button', { name: 'Remettre la version du fichier' }),
+    ).toBeInTheDocument();
+    expect(within(dialog).queryByRole('button', { name: 'Supprimer' })).not.toBeInTheDocument();
   });
 });

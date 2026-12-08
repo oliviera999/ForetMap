@@ -332,26 +332,41 @@ test('GET /api/gl/auth/config expose les modules GL', async () => {
 });
 
 test('PUT /api/gl/admin/settings/modules.* valide booléen et persiste', async () => {
-  await request(app)
-    .put('/api/gl/admin/settings/modules.journal_enabled')
-    .set('Authorization', `Bearer ${adminToken}`)
-    .send({ value: false })
-    .expect(200);
+  // Le module est remis à sa valeur d'avant le test, même en cas d'échec : laissé à `false`, il
+  // retirait le sous-onglet du récit et faisait tomber `e2e/gl-histoire.spec.js` sur la même base
+  // (audit 01/12 T2). L'envoi `'false'` en texte répond 400 : il ne restaure rien.
+  const avant = await request(app).get('/api/gl/auth/config').expect(200);
+  const journalAvant = avant.body?.modules?.journalEnabled !== false;
+  try {
+    await request(app)
+      .put('/api/gl/admin/settings/modules.journal_enabled')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ value: false })
+      .expect(200);
 
-  const cfg = await request(app).get('/api/gl/auth/config').expect(200);
-  assert.strictEqual(cfg.body?.modules?.journalEnabled, false);
+    const cfg = await request(app).get('/api/gl/auth/config').expect(200);
+    assert.strictEqual(cfg.body?.modules?.journalEnabled, false);
 
-  await request(app)
-    .put('/api/gl/admin/settings/modules.journal_enabled')
-    .set('Authorization', `Bearer ${adminToken}`)
-    .send({ value: 'false' })
-    .expect(400);
+    await request(app)
+      .put('/api/gl/admin/settings/modules.journal_enabled')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ value: 'false' })
+      .expect(400);
 
-  await request(app)
-    .put('/api/gl/admin/settings/modules.unknown_flag')
-    .set('Authorization', `Bearer ${adminToken}`)
-    .send({ value: true })
-    .expect(400);
+    await request(app)
+      .put('/api/gl/admin/settings/modules.unknown_flag')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ value: true })
+      .expect(400);
+  } finally {
+    await request(app)
+      .put('/api/gl/admin/settings/modules.journal_enabled')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ value: journalAvant })
+      .expect(200);
+  }
+  const apres = await request(app).get('/api/gl/auth/config').expect(200);
+  assert.strictEqual(apres.body?.modules?.journalEnabled, journalAvant, 'module journal restauré');
 });
 
 test('PUT modules.virtual_dice_enabled persiste et expose virtualDiceEnabled', async () => {

@@ -28,6 +28,13 @@ export function GLSpellsEditorPanel() {
   const [bulkError, setBulkError] = useState('');
   // Création d'un sort du grimoire v2 de toute pièce (éditeur dédié, sans code).
   const [creatingTenir, setCreatingTenir] = useState(false);
+  // Grimoire v2 « Tenir à deux » : mémorisé à l'ouverture de la fiche (audit 2026-11-30, E16).
+  // Le déduire de la liste filtrée basculait sur le formulaire historique dès qu'une recherche
+  // excluait le sort ouvert.
+  const [selectedTenir, setSelectedTenir] = useState(false);
+  // Réglages non enregistrés dans l'éditeur du grimoire (seul éditeur à enregistrement manuel
+  // du panneau) : audit G&L du 02/12, E37.
+  const [tenirDirty, setTenirDirty] = useState(false);
 
   const listPath = useMemo(() => {
     if (!categorySlug) return null;
@@ -39,7 +46,6 @@ export function GLSpellsEditorPanel() {
   const {
     items,
     selectedCode,
-    setSelectedCode,
     form,
     setForm,
     setField,
@@ -53,6 +59,7 @@ export function GLSpellsEditorPanel() {
     loadList,
     loadItem,
     startNew,
+    closeItem,
     runAction,
   } = useGlAdminCrud({
     listPath,
@@ -61,9 +68,22 @@ export function GLSpellsEditorPanel() {
     entityKey: 'spell',
     emptyForm: EMPTY_FORM,
     toForm: spellToForm,
-    toPayload: (f) => formToPayload({ ...f, category_slug: categorySlug || f.category_slug }),
+    // La catégorie choisie dans la fiche l'emporte sur le filtre (audit 2026-11-30, E11).
+    toPayload: (f) => formToPayload({ ...f, category_slug: f.category_slug || categorySlug }),
     newFormExtra: { category_slug: categorySlug },
     onItemLoaded: (spell) => {
+      // La fiche fait foi ; la ligne de liste reste un repli si la fiche ne porte pas le champ.
+      setSelectedTenir(
+        Number(spell?.tenir_v2) === 1 ||
+          (spell?.tenir_v2 == null &&
+            items.some(
+              (row) => row.spell_code === spell?.spell_code && Number(row.tenir_v2) === 1,
+            )),
+      );
+      if (spell?.category_slug) setCategorySlug(spell.category_slug);
+    },
+    // Le filtre suit la catégorie enregistrée : le sort reste visible dans la liste (E11).
+    onSaved: (spell) => {
       if (spell?.category_slug) setCategorySlug(spell.category_slug);
     },
     isAutoSaveReady: (f) => Boolean(categorySlug) && String(f.nom || '').trim().length > 0,
@@ -78,19 +98,21 @@ export function GLSpellsEditorPanel() {
 
   const filteredItems = useMemo(() => filterSpells(items, filterQ), [items, filterQ]);
   // Grimoire v2 « Tenir à deux » : éditeur dédié (le CRUD historique refuse ces sorts).
-  const selectedIsTenir = useMemo(
-    () =>
-      Boolean(selectedCode) &&
-      items.some((row) => row.spell_code === selectedCode && Number(row.tenir_v2) === 1),
-    [items, selectedCode],
-  );
+  const selectedIsTenir = Boolean(selectedCode) && selectedTenir;
   const visibleCodes = useMemo(() => filteredItems.map((row) => row.spell_code), [filteredItems]);
 
   const bulk = useGlSpellsBulkEdit({
     visibleCodes,
     reloadList: loadList,
     onApplyStart: () => setInfo(''),
-    onApplySuccess: (message) => setInfo(message),
+    onApplySuccess: (message, { field, value, codes } = {}) => {
+      setInfo(message);
+      // La fiche ouverte reprend la valeur appliquée : sinon la frappe suivante renvoyait
+      // l'ancienne et défaisait l'édition en masse pour ce sort (audit 2026-11-30, E11).
+      if (field && selectedCode && !selectedIsTenir && codes?.includes(selectedCode)) {
+        setField(field, value);
+      }
+    },
     onApplyError: (message) => setBulkError(message),
   });
 
@@ -108,6 +130,22 @@ export function GLSpellsEditorPanel() {
   useEffect(() => {
     setForm((prev) => ({ ...prev, category_slug: categorySlug }));
   }, [categorySlug, setForm]);
+
+  /**
+   * E37 — avant tout geste qui démonte l'éditeur du grimoire (autre sort, nouveau sort,
+   * catégorie), demande confirmation s'il porte des réglages non enregistrés.
+   * @returns {Promise<boolean>} vrai si le geste peut continuer
+   */
+  async function confirmerQuitterGrimoire() {
+    if (!(selectedIsTenir || creatingTenir) || !tenirDirty) return true;
+    return confirm({
+      message:
+        'Les réglages de ce sort du grimoire ne sont pas enregistrés. Les abandonner ? Ils seront perdus.',
+      danger: true,
+      // E40 (audit 03/12) : sans libellé, le bouton rouge disait « Supprimer ».
+      confirmLabel: 'Abandonner les réglages',
+    });
+  }
 
   async function deleteSpell() {
     if (!selectedCode) return;
@@ -127,8 +165,10 @@ export function GLSpellsEditorPanel() {
           ? `Sort supprimé (retiré de ${unlinked} chapitre${unlinked > 1 ? 's' : ''}).`
           : 'Sort supprimé.',
       );
-      setSelectedCode(null);
-      setForm({ ...EMPTY_FORM, category_slug: categorySlug });
+      // Sort supprimé : la saisie en attente est jetée, elle visait une fiche qui n'existe plus
+      // (audit G&L du 01/12, lot H).
+      closeItem({ category_slug: categorySlug }, { discard: true });
+      setSelectedTenir(false);
       await loadList();
     }, 'Suppression impossible');
   }
@@ -148,9 +188,15 @@ export function GLSpellsEditorPanel() {
       <GLField label="Catégorie">
         <GLSelect
           value={categorySlug}
-          onChange={(e) => {
-            setCategorySlug(e.target.value);
-            setSelectedCode(null);
+          onChange={async (e) => {
+            const nextSlug = e.target.value;
+            if (!(await confirmerQuitterGrimoire())) return;
+            setCategorySlug(nextSlug);
+            // Ferme la fiche sans l'enregistrer : la garder ouverte sans code envoyait un
+            // POST du code existant à la frappe suivante (audit 2026-11-30, E15).
+            closeItem({ category_slug: nextSlug });
+            setSelectedTenir(false);
+            setCreatingTenir(false);
             // La sélection de lot porte sur des codes de la catégorie quittée :
             // la conserver appliquerait le réglage à des sorts hors écran.
             bulk.clearChecked();
@@ -243,7 +289,13 @@ export function GLSpellsEditorPanel() {
                   <button
                     type="button"
                     className={selectedCode === row.spell_code ? 'is-active' : ''}
-                    onClick={() => {
+                    onClick={async () => {
+                      // Le sort déjà ouvert : l'éditeur n'est pas démonté, rien à confirmer.
+                      if (!creatingTenir && row.spell_code === selectedCode) {
+                        loadItem(row.spell_code);
+                        return;
+                      }
+                      if (!(await confirmerQuitterGrimoire())) return;
                       setCreatingTenir(false);
                       loadItem(row.spell_code);
                     }}
@@ -264,8 +316,10 @@ export function GLSpellsEditorPanel() {
           <GLButton
             type="button"
             variant="secondary"
-            onClick={() => {
+            onClick={async () => {
+              if (!(await confirmerQuitterGrimoire())) return;
               setCreatingTenir(false);
+              setSelectedTenir(false);
               startNew();
             }}
             disabled={loading || !categorySlug}
@@ -275,7 +329,11 @@ export function GLSpellsEditorPanel() {
           <GLButton
             type="button"
             variant="secondary"
-            onClick={() => setCreatingTenir(true)}
+            onClick={async () => {
+              if (creatingTenir) return;
+              if (!(await confirmerQuitterGrimoire())) return;
+              setCreatingTenir(true);
+            }}
             disabled={loading}
           >
             + Nouveau sort du grimoire
@@ -287,6 +345,7 @@ export function GLSpellsEditorPanel() {
             <GLSpellTenirEditor
               key="nouveau-sort-grimoire"
               code={null}
+              onDirtyChange={setTenirDirty}
               onCreated={(spell) => {
                 setCreatingTenir(false);
                 if (!spell?.spell_code) return;
@@ -299,7 +358,12 @@ export function GLSpellsEditorPanel() {
               }}
             />
           ) : selectedIsTenir ? (
-            <GLSpellTenirEditor key={selectedCode} code={selectedCode} onSaved={loadList} />
+            <GLSpellTenirEditor
+              key={selectedCode}
+              code={selectedCode}
+              onSaved={loadList}
+              onDirtyChange={setTenirDirty}
+            />
           ) : (
             <div className="gl-form">
               {FORM_FIELDS.map((key) => (

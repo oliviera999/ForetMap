@@ -105,6 +105,11 @@ function PlantManager({
   const plantEditSessionRef = useRef(null);
   const formRef = useRef(form);
   formRef.current = form;
+  // Fiche ouverte au dernier rendu (audit G&L du 02/12, E31 a) : `commitPlantForm` relit le
+  // corps dans `formRef`, qui suit la fiche affichée ; il n'envoie rien si la fiche a changé
+  // depuis sa création, sinon la fiche quittée recevrait le contenu de la suivante.
+  const editIdRef = useRef(editId);
+  editIdRef.current = editId;
   // Liste = vue résumé : charger la fiche complète avant le formulaire (sosies, notes de
   // site, TEXT longs) — sinon un PUT depuis `extractPlantForm(p)` effacerait ces champs.
   const startEdit = async (p) => {
@@ -125,9 +130,15 @@ function PlantManager({
   const commitPlantForm = useCallback(async () => {
     const id = editId;
     if (!id) return null;
+    if (editIdRef.current !== id) return null;
     const session = plantEditSessionRef.current;
     let snapshot = formRef.current;
+    let stale = false;
     const send = async (expected) => {
+      if (editIdRef.current !== id) {
+        stale = true;
+        return null;
+      }
       snapshot = formRef.current;
       const response = await api(
         `/api/plants/${id}`,
@@ -139,7 +150,7 @@ function PlantManager({
     };
     if (session) await session.save(send);
     else await send(null);
-    return snapshot;
+    return stale ? null : snapshot;
   }, [editId]);
   const proposePhotos = useCallback(async (plantId, body) => {
     const session = plantEditSessionRef.current;

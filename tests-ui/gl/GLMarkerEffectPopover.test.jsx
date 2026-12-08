@@ -4,9 +4,12 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 const apiGL = vi.fn();
 // Refus simulé hors de `vi.fn` : le message que l'API renverrait, ou `null`.
 let refus = null;
+// J12 — réponse retenue tant que `liberer` n'est pas appelé (double clic pendant l'envoi).
+let attente = null;
 vi.mock('../../src/gl/services/apiGL.js', () => ({
   apiGL: async (...args) => {
     apiGL(...args);
+    if (attente) await attente;
     if (refus) throw new Error(refus);
     return { ok: true };
   },
@@ -39,6 +42,7 @@ describe('GLMarkerEffectPopover — case où un sort ou le vent a posé l’équ
   beforeEach(() => {
     apiGL.mockReset();
     refus = null;
+    attente = null;
   });
 
   it('élève : la case ne se joue pas, un seul bouton « Fermer »', () => {
@@ -85,5 +89,37 @@ describe('GLMarkerEffectPopover — case où un sort ou le vent a posé l’équ
     expect(screen.queryByText(/la case ne se joue pas/)).toBeNull();
     expect(screen.queryByText('Ne pas appliquer')).toBeNull();
     expect(screen.getByText('Fermer')).toBeTruthy();
+  });
+
+  it('J12 — double clic sur « Appliquer les effets (MJ) » : un seul envoi, bouton désactivé', async () => {
+    let liberer;
+    attente = new Promise((resolve) => {
+      liberer = resolve;
+    });
+    const { onApplied } = monter({
+      arrival: { ...sansEffet, effetPossible: 'Case Trame : +1 gemme.' },
+      canApplyEffects: true,
+    });
+    const bouton = screen.getByRole('button', { name: 'Appliquer les effets (MJ)' });
+    fireEvent.click(bouton);
+    fireEvent.click(bouton);
+    expect(apiGL).toHaveBeenCalledTimes(1);
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Appliquer les effets (MJ)' })).toBeDisabled(),
+    );
+    liberer();
+    await waitFor(() => expect(onApplied).toHaveBeenCalledTimes(1));
+    expect(apiGL).toHaveBeenCalledTimes(1);
+  });
+
+  it('J12 — après un refus, le bouton redevient cliquable', async () => {
+    refus = 'Aucun effet applicable sur ce repère';
+    monter({
+      arrival: { ...sansEffet, effetPossible: 'Case Trame : +1 gemme.' },
+      canApplyEffects: true,
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Appliquer les effets (MJ)' }));
+    await screen.findByRole('alert');
+    expect(screen.getByRole('button', { name: 'Appliquer les effets (MJ)' })).not.toBeDisabled();
   });
 });

@@ -31,7 +31,10 @@ ni tour. L'élève lit « Pas encore. », puis une piste vers l'endroit où la r
   dessin) ; en projection aussi. Le tirage cherche d'abord une **question vive** du milieu de la case, puis une
   question du milieu adaptée au plateau ; à partir du plateau 2, une question sur cinq revient sur un milieu déjà
   traversé. Au tableau, tant que la question n'a pas reçu de réponse, la main ne passe pas (« Passer la question »
-  l'écarte, sans effet).
+  l'écarte, sans effet). **Une question par jet** : une équipe que le vent, un sort ou le prof pose sur une case
+  question n'y répond pas ; une équipe restée sur une case question d'un tour à l'autre relance sans nouvelle
+  question. Le prof peut toujours présenter une question à la main. Réglage « Question de case » coupé : la case
+  question devient une case ordinaire.
 - **La sonde** suit une bonne réponse de case : l'équipe touche un dessin et lit « chaud », « tiède » ou « froid ».
   Ni question, ni page ; dans une zone où une page dort, au moins « chaud » ; les fouilles restent entières. Une sonde
   se joue dans le tour, sinon elle se perd.
@@ -40,6 +43,20 @@ ni tour. L'élève lit « Pas encore. », puis une piste vers l'endroit où la r
   réponse se trouve dans la fiche … », ou « … au mot … du glossaire » — sans jamais la donner : sur la tablette, la
   fiche ou le mot s'ouvre par-dessus la carte, puis « Revenir au jeu ».
 - **La question de lecture** porte sur le contenu de la page (quatre choix) ; son retour renvoie au passage à relire.
+
+### Le score du jeu classique
+
+Hors « Tenir à deux », et seulement si le score est activé dans les réglages (il est éteint par défaut), une bonne
+réponse à la question d'une case rapporte **un point** à l'équipe, à une condition : l'équipe vient d'**arriver**
+sur cette case, par son jet ou parce que le MJ l'y a déplacée.
+
+- Ne rapportent pas : une équipe posée là par un **effet de case** ou par un **sort**, et une question que le MJ
+  présente **à distance**, à une équipe qui n'est pas sur la case. La réponse est corrigée comme d'habitude, sans
+  point.
+- **Un point par arrivée** : reposer la question, ou y répondre depuis une deuxième tablette, ne rapporte plus. Une
+  question ouverte puis laissée en plan ne rapporte rien si l'équipe a bougé avant de répondre.
+- Une même question ne rapporte qu'une fois par équipe ; avec le re-déclenchement « à chaque arrivée », une nouvelle
+  arrivée (un nouveau jet, un déplacement du MJ) la rend de nouveau payante.
 
 ### Ce que l'élève lit après une erreur
 
@@ -71,6 +88,15 @@ partie » ; décochée, la question ne sort plus en partie. Deux banques se gèr
 import et export en tableur, un retour par choix) : les **questions des biomes** (le programme) et les **questions de
 lore** (l'histoire du jeu, Sélène, le voyage).
 
+**Changer la photo d'une question.** L'adresse de la photo ne s'enregistre qu'**à la sortie du champ** (ou sur
+Entrée), pas pendant la frappe : la vider un instant pour en coller une autre n'efface rien. Elle doit commencer par
+`https://` ou par `/uploads/` (une photo déposée sur le site) ; une adresse `http://` ou incomplète n'est pas
+enregistrée et un message le dit sous le champ. Un champ laissé vide à la sortie retire la photo. Quand on remplace
+l'adresse de la photo d'une question des biomes, l'éditeur
+vide le crédit et la licence de l'ancienne photo et affiche « Crédit et licence à renseigner pour la nouvelle
+photo. » ; à l'enregistrement, les autres informations de l'ancien fichier (version haute définition, nom du fichier,
+lien de licence…) sont effacées. La légende et le lien Wikipédia restent.
+
 ### Les défis de case
 
 Trois cases Défi par plateau confient à l'équipe qui s'y arrête un défi du plateau, **à préparer pour la séance
@@ -85,7 +111,9 @@ Six défis sur un même plateau de cartes, **hors du temps de jeu** : pour les �
 tablette, quand aucun tour n'est ouvert), pour une séance de toute la classe (onglet « Défis » de la console), et pour
 l'élève seul, à la maison, dans « Mon sac ». Les Gnomes ont **Retisser** et **Réparer la trame** ; les Licornes,
 **La trame altérée** et **Les fils cachés** ; les deux peuples, **Le bon rôle**, **Le bon pays** et **Les fils de
-l'adaptation**. Les cartes arrivent mélangées, dans le même ordre sur tous les écrans d'une équipe.
+l'adaptation**. Les cartes arrivent mélangées, dans le même ordre sur tous les écrans d'une équipe. Les défis
+s'ouvrent une fois la partie démarrée : rien ne se joue sur une partie en brouillon (la pause, elle, les laisse
+ouverts).
 
 Ils font travailler trois idées du programme : **un réseau trophique** (qui est mangé par qui), **l'effet d'un
 changement** sur un milieu, et **le lien entre un être vivant et son milieu** (son rôle, son pays, ses adaptations).
@@ -155,8 +183,6 @@ restant) ; « Débloquer » lève le verrou aussitôt. L'Histoire d'un chapitre 
 
 - **Une heure d'attente** après une erreur à une fiche ou à l'Histoire sur la plateforme du lycée : la règle veut
   qu'une erreur ne coûte rien, pas même du temps. L'écart est voulu, à juger en classe ; revenir à zéro est un réglage.
-- **Le libellé du réglage de la question de case** (Réglages, « Tenir à deux ») promet encore un second jet après une
-  bonne réponse : il n'y en a pas.
 - **Ne pas réimporter les tableurs de juin** (questions des biomes, questions de lore) : ils remettraient d'anciennes
   versions des questions réécrites depuis dans l'application.
 

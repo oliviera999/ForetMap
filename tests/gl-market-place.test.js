@@ -196,7 +196,7 @@ test('une seule monnaie : annonce, don et offre en cœurs refusés (409), même 
   assert.deepEqual(await readPlayerBourses(b.id), { health: 3, power: 3 });
 });
 
-test('don : une ressource à la fois, plafond du receveur, surplus au donneur, événement `don`', async () => {
+test('don : une ressource à la fois, plafond du receveur, surplus au donneur, événement `don` ; la réponse ne rend aucun chiffre (S24)', async () => {
   await setPlayerBourses(a.id, 3, 5);
   await setPlayerBourses(b.id, 3, 7);
   const both = await request(app)
@@ -209,8 +209,9 @@ test('don : une ressource à la fois, plafond du receveur, surplus au donneur, �
     .set(auth(a))
     .send({ receveurId: b.id, gemmes: 3 });
   assert.equal(don.status, 201, JSON.stringify(don.body));
-  assert.equal(don.body.transferred, 1);
-  assert.equal(don.body.surplus, 2);
+  // S24 (garde-fou 6) : ni `transferred`, ni `surplus`, ni aucun nombre — le donneur
+  // n'apprend pas le solde du receveur.
+  assert.deepEqual(don.body, { ok: true, partiel: true });
   assert.deepEqual(await readPlayerBourses(a.id), { health: 3, power: 4 });
   assert.deepEqual(await readPlayerBourses(b.id), { health: 3, power: 8 });
   const full = await request(app)
@@ -218,6 +219,10 @@ test('don : une ressource à la fois, plafond du receveur, surplus au donneur, �
     .set(auth(a))
     .send({ receveurId: b.id, gemmes: 1 });
   assert.equal(full.status, 409);
+  assert.equal(full.body.error, 'Ce don ne peut pas passer pour l’instant.');
+  assert.doesNotMatch(full.body.error, /maximum|plein|\d/i, 'refus générique');
+  assert.deepEqual(await readPlayerBourses(a.id), { health: 3, power: 4 }, 'rien n’a bougé');
+  // Choix du prof (01/12) : la ligne de journal publique du don garde son chiffre.
   const evt = await queryOne(
     "SELECT payload_json FROM gl_game_events WHERE game_id = ? AND event_type = 'don' ORDER BY id DESC LIMIT 1",
     [ctx.game.id],
@@ -228,6 +233,15 @@ test('don : une ressource à la fois, plafond du receveur, surplus au donneur, �
     [a.id],
   );
   assert.equal(Number(row.gemmes), 1);
+
+  await setPlayerBourses(b.id, 3, 2);
+  const entier = await request(app)
+    .post('/api/gl/market/dons')
+    .set(auth(a))
+    .send({ receveurId: b.id, gemmes: 2 });
+  assert.equal(entier.status, 201, JSON.stringify(entier.body));
+  assert.deepEqual(entier.body, { ok: true, partiel: false });
+  assert.deepEqual(await readPlayerBourses(b.id), { health: 3, power: 4 });
 });
 
 test('don d’une page : copie à l’équipe du receveur, le découvreur garde son nom', async () => {
