@@ -26,7 +26,8 @@
 /*
  * Question (case, page, lecture) — DEC-110 : chaque choix est une ligne pleine largeur qui se
  * touche partout (48 px au moins, texte entier), état choisi contrasté (bord et fond). Le bouton
- * radio natif reste dans la ligne, masqué : clavier et lecteur d'écran le trouvent.
+ * radio natif reste dans la ligne, transparent et posé sur toute sa surface : le toucher, le
+ * clavier et le lecteur d'écran le trouvent.
  */
 .gl-tenir-question__choix {
   display: grid;
@@ -51,16 +52,22 @@
   cursor: pointer;
   touch-action: manipulation;
 }
+/* Le bouton radio couvre toute la ligne, transparent : c'est lui qu'on touche, partout. */
 .gl-tenir-question__radio {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
   padding: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
   border: 0;
+  border-radius: inherit;
+  opacity: 0;
+  cursor: pointer;
+  appearance: none;
+}
+.gl-tenir-question__radio:disabled {
+  cursor: default;
 }
 .gl-tenir-question__ligne.is-choisi {
   border-color: var(--gl-color-primary);
@@ -78,7 +85,7 @@
 }
 @media (hover: hover) {
   .gl-tenir-question__ligne:not(.is-choisi):not(.is-inactif):hover {
-    border-color: var(--gl-color-primary);
+    border-color: color-mix(in srgb, var(--gl-color-primary) 45%, var(--gl-border));
   }
 }
 .gl-tenir-question__actions {

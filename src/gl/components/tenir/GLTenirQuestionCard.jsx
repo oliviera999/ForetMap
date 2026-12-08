@@ -12,7 +12,7 @@ import { resteDeDebat } from '../../../shared/glMainCore.js';
  *
  * Choix de réponse (DEC-110) : chaque choix est une ligne pleine largeur, 48 px de haut au
  * moins, texte entier, qui se touche partout ; l'état choisi se voit (bord et fond). Le bouton
- * radio natif reste dans la ligne, masqué : le groupe (`role="radiogroup"`, nommé par l'énoncé)
+ * radio natif reste dans la ligne, transparent, posé sur toute sa surface : le groupe (`role="radiogroup"`, nommé par l'énoncé)
  * garde l'accessibilité d'un groupe de boutons radio, au clavier comme au lecteur d'écran. Après
  * le délai de débat, tant que rien n'est choisi, « Choisissez une réponse. » sous le bouton.
  * Même carte pour la question de case, de page (fouille) et de lecture (`GLCarnetClasseView`).
