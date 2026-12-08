@@ -200,7 +200,7 @@ l'accueil de la session.
 | `monde-gl`, `world`                                                                                    | Comprendre le jeu › Le monde                         | idem                        |
 | `rules`, `lore-glossary`                                                                               | Comprendre le jeu › Les règles, Le lexique du voyage | idem                        |
 | `tutorials`                                                                                            | Comprendre le jeu › Les règles                       | son onglet « Tutoriels »    |
-| `spells`                                                                                               | Mon sac (les sortilèges du chapitre y sont)          | son onglet « Sortilèges »   |
+| `spells`                                                                                               | Mon sac (les sorts qui se jouent d'ici y sont)       | son onglet « Sortilèges »   |
 | `stats`                                                                                                | Mon sac, et « Ma bourse et mes progrès » s'ouvre     | son onglet « Statistiques » |
 | `journal`                                                                                              | Mon sac (« Ce qui change » s'en nourrit)             | son onglet « Journal »      |
 | `biotope`, `biocenose`                                                                                 | La nature › Les biomes, Les espèces                  | idem                        |
@@ -223,11 +223,20 @@ soit la surface) et sa bourse (celle de la barre). Sans partie « Tenir à deux 
 | Ce qu'il montre | le sort du grimoire du voyageur qui se lance d'ici, la bourse, « Rejoindre le chemin » ; **pendant une question, la Loupe seule** | tout, « Ce soir, tu peux… » en tête                 |
 | Règle           | un geste fermé est absent, pas grisé                                                                                              | jamais de bloc vide ni de phrase de manque          |
 
-- **Ordre du sac ouvert** : « Ce soir, tu peux… » ; Mon expédition (avec « Ce qui change » au
-  camp) ; le carnet de la caravane (les pages à lire et à tenir : la vue du carnet de la chasse,
-  montée telle quelle) ; les sortilèges du chapitre puis le grimoire du voyageur ; la Lettre ; le
-  Mentorat ; les marges du copiste ; les défis de la Trame puis le défi de case ; « Moi, en
-  voyage » ; les traversées et les badges ; la garde-robe ; le but de l'année.
+- **Ordre du sac ouvert, en trois cartes** (lot compte-2 du chantier « interface joueurs »,
+  `DEC-108`) : « Ce soir, tu peux… » ; **Mon expédition** (l'équipe, « Ce qui change » au camp,
+  puis le niveau et les deux regards en deux lignes, et une seule ligne « Au niveau {n} :
+  {chose} » pour la prochaine chose qui s'ouvre — `prochaineOuverture`) ; **Mes sorts**
+  (`GLSeuilSorts.jsx` : les sorts du voyageur prêts, les sorts du chapitre des fenêtres `seuil`,
+  `seuil_veillee` et `trimestre_3` tels que `GET …/tenir/sorts` les sert à l'équipe, la
+  Consécration en jauge vers son prix, la Lettre et le Mentorat en sous-blocs). Puis les marges
+  du copiste ; les défis de la Trame puis le défi de case ; les traversées ; la garde-robe. En
+  bas, deux lignes : « Mes badges : {k} sur {n} » (`GLSeuilBadges.jsx`, repliée ; dépliée, les
+  trois badges les plus proches de leur palier, puis « Voir tous mes badges », qui ouvre la
+  vitrine dans une feuille) et « Les pages de la caravane : {t} tenues sur {p} » (un lien vers
+  « Le carnet », où vit la liste des indices). **Rien de verrouillé ni de réservé** : un sort ou
+  un geste pas encore ouvert n'est pas rendu. En « Tenir à deux », le grimoire du chapitre n'est
+  plus monté dans le sac (il est sur la tablette de l'équipe) ; hors « Tenir », il y reste.
 - **Question en cours** : un appareil de l'équipe tient la main pour répondre, fouiller ou tenir
   une page (`tenir.equipe.main`, servi aux membres), ou une question de page est restée ouverte
   sur l'appareil. Le rôle du jour n'est pas montré : aucune donnée servie ne le dit.
@@ -268,7 +277,8 @@ soit la surface) et sa bourse (celle de la barre). Sans partie « Tenir à deux 
 
 Branchés sur la file : `GLIntroOverlay` (intro), `GLTourContext` (visite), `GLPeripetieOverlay`
 (péripétie), `GLTenirEcranEquipe` (question, retour — deux lignes : ils tiennent la place, ils
-s'affichent toujours), `GLVoyageurGainToast` et `GLRewardsPanel` (gain ou badge). Les bandeaux
+s'affichent toujours), `GLVoyageurGainToast` et `useGlRewardsFete` (gain ou badge : le panneau
+`GLRewardsPanel` du tiroir et la ligne `GLSeuilBadges` de « Mon sac »). Les bandeaux
 du haut de l'application (narration, tour, sort refusé) et les fenêtres qu'un élève ouvre
 lui-même (profil, bourse, « Comprendre le jeu », notifications) ne sont pas des surcouches
 automatiques : ils ne passent pas par la file.

@@ -121,12 +121,22 @@ d'Olu ? », toucher le nom de l'équipe qui l'a trouvée (la correction s'affich
 ## À la maison, sans vous (la veillée)
 
 Depuis son compte, l'élève ouvre **« Mon sac »**. Pendant un tour, le sac est fermé : la bourse, le sort du grimoire
-du voyageur qui se lance d'ici, « Rejoindre le chemin ». Hors du tour, il est ouvert, « Ce soir, tu peux… » en tête :
-son expédition, les pages à lire et à faire tenir (quatre par semaine au plus), les sortilèges et le grimoire du
-voyageur, à partir du chapitre 3 « Ma Lettre » et « Mon Mentorat », les marges du copiste (une note au crayon reparaît
-à chaque page de Sélène tenue par la caravane), les défis de la Trame (une piste par semaine) et le défi de case, ses
-traversées et ses badges, « Ma garde-robe », le but de l'année. Les autres onglets : « Le chemin », « Le carnet »,
-« La nature » (biomes, espèces, mots) et « La caravane » (le Marché, « Mon journal »).
+du voyageur qui se lance d'ici, « Rejoindre le chemin ». Hors du tour, il est ouvert, en trois cartes :
+
+- **« Ce soir, tu peux… »**, en tête : deux ou trois choses à faire tout de suite.
+- **« Mon expédition »** : son équipe et son peuple, « Rejoindre le chemin », son niveau et ses deux regards, et une
+  seule ligne pour la prochaine chose qui s'ouvre (« Au niveau 3 : le sortilège Mémoire. »).
+- **« Mes sorts »** : seulement ceux qui se jouent d'ici — les sorts du voyageur prêts, les sorts du chapitre qui se
+  lancent au camp ou en veillée (à partir du chapitre 3, « Ma Lettre » et « Mon Mentorat »), et le but de l'année, en
+  jauge vers ses 8 gemmes. Le grimoire du chapitre, lui, est sur la tablette de l'équipe.
+
+Rien de verrouillé n'y est montré : un sort ou un geste pas encore ouvert n'apparaît pas. Viennent ensuite les marges
+du copiste (une note au crayon reparaît à chaque page de Sélène tenue par la caravane), les défis de la Trame (une
+piste par semaine) et le défi de case, ses traversées, « Ma garde-robe ». En bas, deux lignes : **« Mes badges »**
+(repliée ; dépliée, les trois badges les plus proches de leur palier, puis « Voir tous mes badges ») et **« Les pages
+de la caravane »**, qui mène à « Le carnet », où se lisent et se font tenir les pages (quatre par semaine au plus).
+Les autres onglets : « Le chemin », « Le carnet », « La nature » (biomes, espèces, mots) et « La caravane » (le
+Marché, « Mon journal »).
 
 ## Un chapitre de bout en bout
 

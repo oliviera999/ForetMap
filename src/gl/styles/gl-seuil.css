@@ -491,6 +491,20 @@
   min-height: 44px;
 }
 
+/* « Lancer » d'un sort du chapitre : au bout de la ligne du nom. */
+.gl-seuil-spell__head > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.gl-seuil-spell__lancer {
+  flex: none;
+}
+
+.gl-seuil-spell__head + .gl-seuil-spell__desc:last-child {
+  margin-bottom: 0;
+}
+
 /*
  * Une jauge du sac (badge le plus proche, but de l'année) : la part faite arrive par la
  * propriété `--gl-seuil-jauge` (jamais de style en ligne).
@@ -532,7 +546,7 @@
 
 .gl-seuil-but .gl-seuil-spell__status {
   margin-bottom: 0;
-  font-weight: var(--fw-normal, 400);
+  font-weight: var(--fw-regular);
   color: var(--gl-color-text-muted);
 }
 

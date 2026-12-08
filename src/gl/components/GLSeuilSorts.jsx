@@ -62,17 +62,19 @@ export function GLSeuilSortDuSac({ sort, onLancer }) {
           <strong>{sort.nom}</strong>
           <GLSortPrix sort={sort} tenir className="gl-seuil-spell__prix" />
         </div>
+        {/* Sur la ligne du nom : la carte reste courte, le sac tient en peu d'écrans. */}
+        <GLButton
+          type="button"
+          variant="primary"
+          size="sm"
+          className="gl-seuil-spell__lancer"
+          aria-label={`Lancer ${sort.nom}`}
+          onClick={() => onLancer(sort.code)}
+        >
+          Lancer
+        </GLButton>
       </div>
       {sort.effetCourt ? <p className="gl-seuil-spell__desc">{sort.effetCourt}</p> : null}
-      <GLButton
-        type="button"
-        variant="primary"
-        size="sm"
-        aria-label={`Lancer ${sort.nom}`}
-        onClick={() => onLancer(sort.code)}
-      >
-        Lancer
-      </GLButton>
     </li>
   );
 }

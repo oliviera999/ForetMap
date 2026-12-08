@@ -94,7 +94,7 @@ test.describe('GL — les marges du copiste', () => {
     // --- Aucune page tenue : ni bloc, ni ligne ----------------------------------------------
     await entrerDansLeSac();
     await expect(sac.page.getByRole('heading', { name: 'Mon sac', level: 2 })).toBeVisible();
-    await expect(sac.page.getByRole('heading', { name: 'Moi, en voyage' })).toBeVisible();
+    await expect(sac.page.getByRole('heading', { name: 'Mon expédition' })).toBeVisible();
     await expect(bloc).toHaveCount(0);
     await expect(ligne).toHaveCount(0);
 
