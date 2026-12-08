@@ -6,7 +6,9 @@
 identique au départ).
 
 Branche `claude/gl-interface-tablette-2`, partie de `origin/claude/gl-interface-integration` (tablette-1 fusionné).
-Fusion de fin (`9a425e740`) : elle n'apporte qu'une ligne de `ETAT.md`, sans conflit ni code.
+Deux fusions de fin, sans conflit : `9a425e740` (une ligne de `ETAT.md`), puis `099d5efeb` (exploit-1, compte-1,
+`main` v1.271.13 et sa mise à jour de 25 dépendances). Après la seconde : lint, format, tests UI, tests backend,
+test:content, build, e2e et **banc** relancés.
 
 ## Commits
 
@@ -18,7 +20,9 @@ Fusion de fin (`9a425e740`) : elle n'apporte qu'une ligne de `ETAT.md`, sans con
 | `ce79a7210` | 4. Hors tour : l'équipe relit ses indices, l'attente ne se dit qu'une fois |
 | `dbfc19fda` | 5. e2e, captures, docs, changelog |
 | `9a425e740` | Fusion de `origin/claude/gl-interface-integration` (`ETAT.md` seul) |
-| (ce commit) | Rapport |
+| `e2b2f5062` | Rapport |
+| `099d5efeb` | Fusion de `origin/claude/gl-interface-integration` (exploit-1, compte-1, `main`) |
+| (ce commit) | Rapport mis à jour après la seconde fusion |
 
 ## Étapes livrées
 
@@ -101,7 +105,8 @@ Aucune.
 
 ## Banc
 
-Régime fumée, une passe à la fin, base `foretmap_tablette_2_sim` fraîche, graine 14, 5 exécutions.
+Régime fumée, base `foretmap_tablette_2_sim` fraîche, graine 14, 5 exécutions. Deux passes : à la fin du lot, puis
+après la seconde fusion (elle apportait du code). **Mêmes résultats aux deux passes.**
 
 - `ensemble-unifie` : **vert**, 10/10 exécutions menées au bout (deux classes fois cinq), aucune violation
   d'invariant, 0 réponse 5xx, 0 bourse d'une autre équipe servie. Attendus manqués **identiques au départ**, plateau
@@ -115,22 +120,27 @@ Régime fumée, une passe à la fin, base `foretmap_tablette_2_sim` fraîche, gr
 
 ## Vérifications
 
-Sur le code final (après la fusion de fin, qui n'apporte pas de code) :
+Sur le code final, **après la seconde fusion** (`099d5efeb`) :
 
 - `npm run lint` : 0 erreur ; `npm run format:check` : vert.
-- `npm run test:ui` : 937 fichiers, 7 689 tests, tous verts (départ de la session : 936 fichiers, 7 666 tests).
-- `npm test` (base `foretmap_tablette_2_test`) : 7 705 réussis, 8 échecs, **tous hors G&L** — les 4 connus de
-  `tests/remote-media.test.js` et « Polices locales des fiches tutoriels » (pas de DNS), « GET /api/tasks côté élève
-  expose assigned_count global » (`tests/api.test.js`) et trois tests de `tests/student-referents-visibility.test.js`,
-  qui passent 4/4 lancés seuls. Une première passe, lancée pendant le travail, échouait sur d'autres tests hors G&L
-  (`stats/me`, `tasks/:id/logs`) : instables, comme l'orchestratrice l'a dit.
+- `npm run test:ui` : 939 fichiers, 7 720 tests, tous verts (avant la fusion : 937 fichiers, 7 689 tests ; départ
+  de la session : 936 fichiers, 7 666 tests).
+- `npm test` (base `foretmap_tablette_2_test`) : 7 712 réussis, 10 échecs, **tous hors G&L**, côté tâches de
+  ForêtMap et réseau — `tests/remote-media.test.js` (les 4 connus) et « Polices locales des fiches tutoriels » (pas
+  de DNS), `tests/api.test.js` (« assigned_count global »), `tests/mcp-domain-tasks.test.js` (1),
+  `tests/security-access-controls.test.js` (1), `tests/tasks-group-visibility.test.js` (3). Ces trois derniers
+  fichiers passent en entier sur une base `_test` neuve (créée pour le vérifier, puis supprimée) : c'est la base
+  `_test` du lot, salie par trois passes complètes, pas le code. Avant la fusion, sur la même base : 7 705 réussis,
+  8 échecs, eux aussi hors G&L (`remote-media`, polices, `api.test.js`, `student-referents-visibility` × 3, verts
+  lancés seuls). Sur base neuve, `tests/api.test.js` garde ses 3 instables connus (`stats/me`, `tasks/:id/logs`).
 - `npm run test:content` : 273 réussis, 9 sautés, 0 échec.
 - `NODE_ENV=production npm run build`, `npm run check:runtime`, `npm run check:bundle` : verts. Miroirs `lib/*`
   inchangés ; `dist` non commité.
 - e2e sous le verrou, sur le build de production : `gl-tenir-indices` (neuf), `gl-tenir-sonde`,
-  `gl-tenir-tablettes`, `gl-tenir-tableau`, `gl-tenir-escalier` — 7 tests, 7 verts, sans reprise.
-- Captures suivies restaurées après les e2e (`tenir-v2`, `ecrans-de-seance`, `gl-decisions`, et
-  `gl-interface/tablette-1`).
+  `gl-tenir-tablettes`, `gl-tenir-tableau`, `gl-tenir-escalier` — 7 tests, 7 verts, sans reprise (avant et après la
+  fusion).
+- Captures suivies restaurées après les e2e (`git checkout -- docs/captures`, celles de ce lot comprises : seules
+  celles du commit de l'étape 5 font foi).
 - e2e « Voir comme » de `gl-users-admin` non lancés (pas nommés par la fiche).
 
 Relecture garde-fous : pas de sous-agent disponible dans cette session ; grille de
@@ -191,3 +201,7 @@ Rien.
 - `npm run build` hérite de `NODE_ENV=test` dans ce conteneur et produit un build de développement :
   `check:bundle` demande `NODE_ENV=production npm run build`.
 - Une `npm test` complète prend ici de 28 à 36 minutes quand d'autres lots tournent.
+- **Playwright après la fusion de `main`** : la mise à jour des dépendances passe Playwright en 1.65.2, qui veut
+  Chromium 1255. Il manquait dans `/opt/pw-browsers` (tous les e2e échouaient au lancement du navigateur) ;
+  installé par `npx playwright install chromium` après `npm ci --ignore-scripts`. Les autres lots en profitent
+  (dossier partagé), mais chaque worktree doit refaire son `npm ci` après avoir fusionné.
