@@ -306,7 +306,9 @@ Tout se fait dans le terminal, **sans node** (`APP` = dossier de l'application) 
    `git checkout -- <chemin>` (les fichiers non suivis — `??` — ne bloquent plus le
    déploiement). « node et npm introuvables » : poser `DEPLOY_NODE_BIN_DIR` dans la ligne de
    crontab ([`docs/CRONTAB.md`](CRONTAB.md), pré-requis). « ÉCHEC du git pull » : le message
-   de git juste au-dessus nomme le fichier non suivi à déplacer.
+   de git juste au-dessus nomme le fichier non suivi à déplacer. Sans nouveau commit, « Aucune
+   mise à jour » n'apparaît qu'une fois par heure : son absence sur la dernière demi-heure ne dit
+   pas que le cron est arrêté.
 
 2. **Poser le build à la main** si `dist/index.vite.html` manque. Vérifier d'abord que
    `sourceCommit` est bien le `HEAD` du serveur ; sinon, ne rien poser et attendre la
