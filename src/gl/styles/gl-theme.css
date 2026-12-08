@@ -375,7 +375,7 @@ body.gl-body {
    * Hauteur fixe de la barre (icône peinte au-dessus d'un libellé de deux lignes au plus) : le
    * contenu garde exactement cette marge basse, la bulle d'Olu reste entière au-dessus (`DEC-111`).
    */
-  --gl-bottom-nav-height: 72px;
+  --gl-bottom-nav-height: 80px;
   /* Ce que l'empilement flottant doit dégager (cf. src/shared/styles/floating-dock.css). */
   --fm-safe-bottom-nav: calc(var(--gl-bottom-nav-height) + var(--safe-bottom, 0px));
 }
@@ -419,7 +419,7 @@ body.gl-body {
   justify-content: space-around;
   gap: 2px;
   box-sizing: border-box;
-  height: calc(var(--gl-bottom-nav-height, 72px) + var(--safe-bottom, 0px));
+  height: calc(var(--gl-bottom-nav-height, 80px) + var(--safe-bottom, 0px));
   padding: 6px 8px calc(6px + var(--safe-bottom, 0px));
   background: var(--gl-color-topbar, #013a40);
   border-top: 1px solid rgba(255, 255, 255, 0.12);
@@ -433,7 +433,13 @@ body.gl-body {
 }
 .gl-bottom-nav--tous .gl-bottom-nav-item {
   max-width: none;
-  padding-inline: 2px;
+  gap: 1px;
+  padding: 2px;
+}
+/* Icône peinte un peu plus petite : elle et deux lignes de libellé tiennent dans la barre. */
+.gl-bottom-nav.gl-bottom-nav--tous .gl-bottom-nav-item .gl-tab-icone {
+  width: 24px;
+  height: 24px;
 }
 .gl-bottom-nav--tous .gl-bottom-nav-item .gl-tab-label {
   display: -webkit-box;

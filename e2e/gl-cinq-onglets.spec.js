@@ -203,5 +203,24 @@ test.describe('G&L — cinq onglets et « Comprendre le jeu »', () => {
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
     );
     expect(deborde).toBe(false);
+    // Chaque libellé est lu en entier (deux lignes au plus), icône peinte comprise, dans la barre.
+    for (const largeur of [360, 390]) {
+      await page.setViewportSize({ width: largeur, height: 800 });
+      const libelles = await barreDuBas.locator('.gl-tab-label').evaluateAll((els) =>
+        els.map((el) => {
+          const r = el.getBoundingClientRect();
+          const nav = el.closest('.gl-bottom-nav').getBoundingClientRect();
+          return {
+            texte: el.textContent,
+            coupe: el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1,
+            dehors: r.bottom > nav.bottom + 0.5 || r.top < nav.top - 0.5,
+          };
+        }),
+      );
+      for (const l of libelles) {
+        expect(l.coupe, `« ${l.texte} » coupé en ${largeur} px`).toBe(false);
+        expect(l.dehors, `« ${l.texte} » hors de la barre en ${largeur} px`).toBe(false);
+      }
+    }
   });
 });
