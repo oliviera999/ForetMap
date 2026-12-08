@@ -18,6 +18,7 @@ import { MusicPlayer } from '../MusicPlayer.jsx';
 import { resolvePlateauMusicBiomeSlug } from '../../utils/glPlateauMusicProgress.js';
 import { GL_ICONE_VOILE, tableDeJeuActive, useGlTableDeJeu } from '../../utils/glTableDeJeu.js';
 import { GLIconePeinte } from '../GLIconePeinte.jsx';
+import { GLPageTexte } from '../GLPageTexte.jsx';
 import { GLMascotCatalogProvider } from '../../context/GLMascotCatalogContext.jsx';
 import { useGlOverlay } from '../../utils/glOverlayQueue.js';
 import { GLMomentFort } from './GLMomentFort.jsx';
@@ -486,7 +487,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
               {page ? (
                 <blockquote className="gl-tour-passeur">
                   {accroche && page.titre ? <strong>{page.titre}</strong> : null}
-                  <p>{page.texte}</p>
+                  <GLPageTexte texte={page.texte} />
                 </blockquote>
               ) : null}
               <div className="gl-projection__carte-suite">

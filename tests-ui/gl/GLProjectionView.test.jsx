@@ -522,6 +522,21 @@ describe('GLProjectionView', () => {
       expect(screen.queryByTestId('stub-board')).toBeNull();
     });
 
+    test('DEC-116 : le texte de la page se lit en Markdown, sans astérisque ni lien', async () => {
+      partie({
+        phase: 'clos',
+        passeur: { titre: 'Un oiseau bleu', texte: 'Un *mot* et **deux**. [Lien](https://x.org)' },
+      });
+      render(<GLProjectionView gameId={9} token="t" />);
+      const carte = await screen.findByTestId('gl-projection-accroche');
+      const passeur = carte.querySelector('.gl-tour-passeur');
+      expect(passeur.textContent).toContain('Un mot et deux. Lien');
+      expect(passeur.textContent).not.toContain('*');
+      expect(passeur.querySelector('em')?.textContent).toBe('mot');
+      expect(passeur.querySelector('p strong')?.textContent).toBe('deux');
+      expect(passeur.querySelector('a')).toBeNull();
+    });
+
     test('le choix « Voir le plateau » ne vaut que pour ce moment : au tour clos suivant, la carte revient', async () => {
       const tourDe = { number: 3 };
       partie({ phase: 'clos', passeur: PAGE });
