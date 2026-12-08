@@ -1593,4 +1593,51 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
       expect(playTourSoundMock).not.toHaveBeenCalled();
     });
   });
+
+  describe('retour du jet (DEC-110)', () => {
+    const maintenant = new Date().toISOString();
+    const jete = {
+      ...gameState,
+      events: [
+        {
+          id: 40,
+          teamId: 2,
+          eventType: 'dice_roll',
+          payload: { total: 7, faces: [3, 4], beneficiaryTeamId: 2, roundNumber: 1 },
+          createdAt: maintenant,
+        },
+        {
+          id: 41,
+          teamId: 2,
+          eventType: 'move',
+          payload: { markerId: 31, markerLabel: 'Carte question faune', index: 8, fromDice: true },
+          createdAt: maintenant,
+        },
+      ],
+    };
+    const tourApresJet = (equipe) => ({
+      round: {
+        number: 1,
+        phase: 'jeu',
+        questionsEnAttente: [{ teamId: equipe, markerId: 31 }],
+      },
+      teams: [{ id: equipe, hasRolledDiceThisRound: true }],
+    });
+
+    test('la tablette de l’équipe dit où le jet l’a menée, au-dessus du geste suivant', async () => {
+      brancher(tourApresJet(2));
+      render(ecran({ gameState: jete }));
+      await waitFor(() => expect(gestesMontres()).toContain('repondre'));
+      expect(screen.getByTestId('gl-tenir-apres-jet')).toHaveTextContent(
+        'Vous avancez de 7 cases : Carte question faune.',
+      );
+    });
+
+    test('sur la tablette d’une autre équipe : rien', async () => {
+      brancher(tourApresJet(3));
+      render(ecran({ gameState: jete, teamId: 3 }));
+      await waitFor(() => expect(gestesMontres()).toContain('repondre'));
+      expect(screen.queryByTestId('gl-tenir-apres-jet')).toBeNull();
+    });
+  });
 });

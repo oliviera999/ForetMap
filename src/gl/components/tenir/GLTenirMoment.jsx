@@ -11,7 +11,6 @@ import { GLSortsParMoment } from './GLSortsParMoment.jsx';
 import { GLDefisCasePanel } from './GLDefisCasePanel.jsx';
 import { GLCeQuiChange } from './GLCeQuiChange.jsx';
 import { GLEquipeAppareils } from './GLEquipeAppareils.jsx';
-import { ROLES_EN_CONSEIL } from '../../../shared/glSortMomentsCore.js';
 import { numeroCase } from '../../../shared/glCaseNumeroCore.js';
 import { TEXTES_DE_FIN, TEXTES_DU_MOMENT } from '../../utils/glTenirMoment.js';
 import { pisteFicheEnRepli } from '../../constants/tenirTextes.js';
@@ -27,6 +26,9 @@ const PICTOS = Object.freeze({
   clos: '🌙',
   attente: '⏳',
 });
+
+/** États de la carte où le retour du jet (« Vous avancez de… ») se lit, au-dessus du geste. */
+const ETATS_APRES_JET = Object.freeze(['geste', 'sonde', 'joue', 'suivante']);
 
 /**
  * La carte du moment de l'écran d'équipe (« Tenir à deux », écrans de séance) : **une seule**
@@ -63,6 +65,11 @@ export function GLTenirMoment({
   peripetie = null,
   /** Retour non acquitté (`useGlTenirRetour`). */
   retour = null,
+  /**
+   * Retour du jet de l'équipe (`retourDuJet`, DEC-110) : « Vous avancez de 7 cases : … », ligne
+   * d'état en tête de la carte, au-dessus du geste suivant. `null` : rien.
+   */
+  apresJet = null,
   /** Présences de l'équipe pour ce tour (`{ absents }`), ou `null`. */
   presence = null,
   membres = [],
@@ -116,6 +123,9 @@ export function GLTenirMoment({
   const { etat } = moment;
   const numeroJet = jetEnSuspens ? numeroCase(jetEnSuspens.index) : null;
   const pisteEnRepli = !!retour?.piste && pisteIllisible?.(retour.piste) === true;
+  // Le retour du jet se lit au-dessus du geste suivant ; une question, un retour, une saisie ou
+  // une péripétie qui prend la carte le cache (il ne dure pas au-delà du geste suivant).
+  const ligneDuJet = apresJet?.texte && ETATS_APRES_JET.includes(etat) ? apresJet : null;
 
   /** Une puce : un autre geste ouvert, ou l'entrée des défis de la Trame. */
   const puce = (p) =>
@@ -175,10 +185,14 @@ export function GLTenirMoment({
       </GLButton>
     ) : null;
 
-  /** La plaque du rôle appelé (« Toute l'équipe » sans rôle). */
+  /**
+   * La plaque du rôle appelé (« Toute l'équipe » sans rôle). Elle est la seule mention du rôle de
+   * la carte (DEC-110) : ni « C'est le moment de… » à côté d'elle, ni un second rôle quand les
+   * sorts sont dépliés — elle prend alors le rôle du panneau ouvert (`rolePlaque`).
+   */
   const plaque = (
     <p className="gl-tenir-moment__role" data-testid="gl-tenir-plaque-role">
-      {plaqueDeRole(moment.role, table)}
+      {plaqueDeRole(moment.rolePlaque ?? moment.role, table)}
     </p>
   );
   // Table allumée, l'état « Le voile avance. » porte le pictogramme peint du voile (un repère
@@ -309,11 +323,13 @@ export function GLTenirMoment({
       corps = (
         <>
           {plaque}
-          <p className="gl-hint gl-role-conseil">{ROLES_EN_CONSEIL.lancer}</p>
+          {/* DEC-110 : le jet est le gros bouton de la carte ; « Pas maintenant », un lien
+              discret dessous. */}
           <GLTourDesSaisie
             key={`des-${des}`}
             count={des}
             desMode={settings?.des_mode_effectif || 'serveur'}
+            gros
             disabled={occupe}
             onLancer={(body) => onLancer?.(body)}
           />
@@ -322,6 +338,7 @@ export function GLTenirMoment({
               type="button"
               variant="ghost"
               size="sm"
+              className="gl-tenir-moment__lien"
               disabled={occupe}
               onClick={onQuitterSaisie}
               data-testid="gl-tenir-quitter-saisie"
@@ -430,6 +447,7 @@ export function GLTenirMoment({
             <GLSortsParMoment
               gameId={gameId}
               teamId={pourEquipe}
+              conseil={false}
               refreshKey={cleDeRelecture}
               disabled={occupe}
               onJeter={(code) => onJeterSort(code)}
@@ -515,6 +533,16 @@ export function GLTenirMoment({
           className="gl-tenir-moment__carte"
           data-testid={etat === 'geste' ? 'gl-tenir-maintenant' : 'gl-tenir-moment-carte'}
         >
+          {ligneDuJet ? (
+            <p
+              key={ligneDuJet.cle}
+              className="gl-tenir-moment__jet"
+              role="status"
+              data-testid="gl-tenir-apres-jet"
+            >
+              {ligneDuJet.texte}
+            </p>
+          ) : null}
           {corps}
         </div>
       ) : null}

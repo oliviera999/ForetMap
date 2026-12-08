@@ -314,11 +314,83 @@ describe('GLTenirMoment', () => {
       />,
     );
     expect(blocsVisibles()).toEqual(['gl-tour-des']);
-    expect(screen.getByText('C’est le moment de la ou du Gestionnaire.')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Lancer 2 dés' }));
+    // DEC-110 : une seule mention du rôle — la plaque, sans la phrase « C'est le moment de… ».
+    expect(screen.getByTestId('gl-tenir-plaque-role')).toHaveTextContent('Gestionnaire');
+    expect(screen.queryByText(/C’est le moment de/)).toBeNull();
+    // DEC-110 : « Lancer 2 dés » est le gros bouton de la carte ; « Pas maintenant », un lien.
+    const lancer = screen.getByRole('button', { name: 'Lancer 2 dés' });
+    expect(lancer).toHaveClass('gl-tenir-moment__gros');
+    const sortie = screen.getByTestId('gl-tenir-quitter-saisie');
+    expect(sortie).toHaveTextContent('Pas maintenant');
+    expect(sortie).toHaveClass('gl-tenir-moment__lien');
+    expect(sortie).not.toHaveClass('gl-tenir-moment__gros');
+    // Le lien vient sous le geste.
+    expect(lancer.compareDocumentPosition(sortie) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(lancer);
     expect(onLancer).toHaveBeenCalledWith({ mode: 'serveur' });
-    fireEvent.click(screen.getByTestId('gl-tenir-quitter-saisie'));
+    fireEvent.click(sortie);
     expect(onQuitterSaisie).toHaveBeenCalledTimes(1);
+  });
+
+  test('saisie des dés physiques : la validation des faces est le gros bouton', () => {
+    const onLancer = vi.fn();
+    const moment = momentDeLEquipe({ saisieDes: true, maintenant: gestes(), phase: 'jeu' });
+    render(
+      <GLTenirMoment
+        moment={moment}
+        gameId={7}
+        settings={{ des_mode_effectif: 'physique' }}
+        des={2}
+        onLancer={onLancer}
+        onQuitterSaisie={vi.fn()}
+      />,
+    );
+    fireEvent.change(screen.getByLabelText('Dé 1'), { target: { value: '4' } });
+    fireEvent.change(screen.getByLabelText('Dé 2'), { target: { value: '3' } });
+    const valider = screen.getByRole('button', { name: 'Saisir le jet (7)' });
+    expect(valider).toHaveClass('gl-tenir-moment__gros');
+    expect(screen.getByTestId('gl-tenir-quitter-saisie')).toHaveClass('gl-tenir-moment__lien');
+    fireEvent.click(valider);
+    expect(onLancer).toHaveBeenCalledWith({ mode: 'physique', faces: [4, 3] });
+  });
+
+  test('retour du jet (DEC-110) : la ligne d’état au-dessus du geste suivant, cachée par une question', () => {
+    const apresJet = {
+      cle: 'jet:10',
+      cases: 7,
+      libelle: 'Carte question faune',
+      texte: 'Vous avancez de 7 cases : Carte question faune.',
+    };
+    const maintenant = maintenantVousPouvez({
+      perms: TOUT_OUVERT,
+      phase: 'jeu',
+      aLance: true,
+      questionDue: true,
+      fouillesRestantes: 2,
+    });
+    const moment = momentDeLEquipe({ maintenant, phase: 'jeu' });
+    const { rerender } = render(
+      <GLTenirMoment moment={moment} gameId={7} apresJet={apresJet} onGeste={vi.fn()} />,
+    );
+    const ligne = screen.getByTestId('gl-tenir-apres-jet');
+    expect(ligne).toHaveTextContent('Vous avancez de 7 cases : Carte question faune.');
+    expect(ligne).toHaveAttribute('role', 'status');
+    const gros = screen.getByRole('button', { name: 'Répondre à la question' });
+    expect(ligne.compareDocumentPosition(gros) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // La question ouverte prend la carte : la ligne n'y est plus.
+    const question = momentDeLEquipe({ maintenant, questionCase: true, phase: 'jeu' });
+    rerender(
+      <GLTenirMoment
+        moment={question}
+        gameId={7}
+        apresJet={apresJet}
+        caseQuestion={{ question: { questionCode: 'Q1', question: 'Qui ?', choices: [] } }}
+      />,
+    );
+    expect(screen.queryByTestId('gl-tenir-apres-jet')).toBeNull();
+    // Sans retour du jet : rien.
+    rerender(<GLTenirMoment moment={moment} gameId={7} apresJet={null} onGeste={vi.fn()} />);
+    expect(screen.queryByTestId('gl-tenir-apres-jet')).toBeNull();
   });
 
   test('jet saisi : « Jet saisi : le prof valide. »', () => {
@@ -552,6 +624,35 @@ describe('GLTenirMoment', () => {
     await waitFor(() => expect(screen.getByText('Pendant le tour')).toBeInTheDocument());
     fireEvent.click(fermer);
     expect(onGeste).toHaveBeenCalledWith('jeter');
+  });
+
+  test('sorts dépliés sous le gros geste d’un autre rôle : la plaque appelle l’Assistante ou l’Assistant, sans phrase', async () => {
+    apiGlMock.mockImplementation(async (url) =>
+      String(url).includes('/tenir/sorts')
+        ? {
+            moments: [
+              {
+                key: 'avant',
+                label: 'Avant de lancer',
+                sorts: [{ code: 'SL042', nom: 'Sentier', cout: 2, ouvert: true }],
+              },
+            ],
+          }
+        : {},
+    );
+    const moment = momentDeLEquipe({ maintenant: gestes(), sortsOuverts: true, phase: 'jeu' });
+    // Le gros geste reste « Lancer les dés » (Gestionnaire) ; les sorts sont ouverts dessous.
+    expect(moment.geste).toBe('lancer');
+    expect(moment.sorts).toBe(true);
+    render(
+      <GLTenirMoment moment={moment} gameId={7} table onGeste={vi.fn()} onJeterSort={vi.fn()} />,
+    );
+    await waitFor(() => expect(screen.getByText('Avant de lancer')).toBeInTheDocument());
+    expect(screen.getByTestId('gl-tenir-plaque-role')).toHaveTextContent(
+      'Assistante ou Assistant, à toi',
+    );
+    expect(screen.queryByText(/C’est le moment de/)).toBeNull();
+    expect(screen.queryByText(/Gestionnaire/)).toBeNull();
   });
 
   test('« Il manque quelqu’un ? » tant que l’équipe n’a rien joué', () => {

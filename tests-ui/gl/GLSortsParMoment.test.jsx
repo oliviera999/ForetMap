@@ -66,6 +66,12 @@ describe('GLSortsParMoment — sorts rangés par moment du tour', () => {
     expect(onJeter).toHaveBeenCalledTimes(1);
   });
 
+  test('`conseil={false}` (carte du moment, qui a sa plaque de rôle) : pas de « C’est le moment de… »', async () => {
+    render(<GLSortsParMoment gameId={7} conseil={false} onJeter={vi.fn()} />);
+    await waitFor(() => screen.getByText('Avant de lancer'));
+    expect(screen.queryByText(/C’est le moment de/)).toBeNull();
+  });
+
   test('le prof lit les sorts d’une équipe ; une clé de rafraîchissement relit les fenêtres', async () => {
     const { rerender } = render(<GLSortsParMoment gameId={7} teamId={3} refreshKey="1:jeu:4" />);
     await waitFor(() => screen.getByText('Avant de lancer'));

@@ -252,12 +252,17 @@ test.describe('GL — tablettes d’équipe par le lien de classe', () => {
 
     // Deux tablettes jettent les dés au même instant : chacune garde son propre jet.
     const jeter = async (t) => {
-      // Le gros bouton de la carte du moment, puis la saisie des dés (tirés par le serveur).
+      // Le gros bouton de la carte du moment, puis la saisie des dés (tirés par le serveur) :
+      // « Lancer n dés » y est à son tour le gros bouton, « Pas maintenant » un lien (DEC-110).
       await t.page.locator('.gl-tenir-moment__gros[data-geste="lancer"]').click();
-      await t.page
+      const lancer = t.page
         .getByTestId('gl-tour-des')
-        .getByRole('button', { name: /^Lancer \d+ dés$/ })
-        .click();
+        .getByRole('button', { name: /^Lancer \d+ dés$/ });
+      await expect(lancer).toHaveClass(/gl-tenir-moment__gros/);
+      await expect(t.page.getByTestId('gl-tenir-quitter-saisie')).toHaveClass(
+        /gl-tenir-moment__lien/,
+      );
+      await lancer.click();
     };
     await Promise.all([jeter(tablettes[0]), jeter(tablettes[2])]);
     await expect
