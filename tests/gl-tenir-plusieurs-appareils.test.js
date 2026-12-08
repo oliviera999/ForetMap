@@ -58,6 +58,17 @@ function geste(ctx, token, path, body = {}, version = null) {
   return req.send(body);
 }
 
+/**
+ * Question due par un jet du tour courant (la trace qu'écrit l'arrivée d'un jet). Audit du 01/12,
+ * M12 : une tablette ne présente qu'une question due ; une équipe posée à la main n'en a pas.
+ */
+const noterQuestionDue = (gameId, teamId, markerId) =>
+  db.execute(
+    `INSERT INTO gl_game_tenir_effets (game_id, round_number, kind, team_id, payload_json, created_at)
+     SELECT id, current_round_number, 'question_case', ?, ?, NOW() FROM gl_games WHERE id = ?`,
+    [teamId, JSON.stringify({ markerId: Number(markerId) }), gameId],
+  );
+
 async function jets(ctx, teamId) {
   const row = await db.queryOne(
     "SELECT COUNT(*) AS n FROM gl_game_events WHERE game_id = ? AND team_id = ? AND event_type = 'dice_roll'",
@@ -369,6 +380,7 @@ test('la main n’attend jamais sans sortie : échéance à 60 s, « rendre », 
   const b = await ouvrirTablette({ gameId: ctx.game.id, teamId: team.id });
   const quiz = ctx.markers.find((m) => m.event_type === 'quiz');
   await db.execute('UPDATE gl_teams SET position_marker_id = ? WHERE id = ?', [quiz.id, team.id]);
+  await noterQuestionDue(ctx.game.id, team.id, quiz.id);
   const prendre = async () => {
     const etat = await equipeEtat.prendreGeste(db, {
       gameId: ctx.game.id,
@@ -537,6 +549,7 @@ test('Olu, la main : dite une fois par partie, à la première main gardée quan
       case_.id,
       team.id,
     ]);
+    await noterQuestionDue(partie.game.id, team.id, case_.id);
     const a = await ouvrirTablette({ gameId: partie.game.id, teamId: team.id });
     const b = await ouvrirTablette({ gameId: partie.game.id, teamId: team.id });
     return { team, a, b };

@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDebouncedAutoSave } from './useDebouncedAutoSave.js';
+import { useLatestRequest } from './useLatestRequest.js';
 
 /**
  * Squelette CRUD partagé des panneaux d'édition admin (ForetMap **et** GL) :
@@ -29,6 +30,7 @@ import { useDebouncedAutoSave } from './useDebouncedAutoSave.js';
  * @param {(form: object) => object} options.toPayload — formulaire → payload (contexte inclus par l'appelant)
  * @param {object} [options.newFormExtra] — champs additionnels d'un nouveau formulaire (ex. `{ biome_slug }`)
  * @param {(entity: object|undefined) => void} [options.onItemLoaded] — synchronisation après chargement d'une fiche
+ * @param {(entity: object|undefined) => void} [options.onSaved] — synchronisation après un enregistrement (POST/PUT)
  * @param {(form: object) => boolean} [options.isAutoSaveReady] — condition d'activation de l'autosave (défaut : activé)
  * @param {(form: object) => boolean|string} [options.canSave] — validation bloquante (`false` ou message d'erreur)
  * @param {(current: object, sent: object, serverForm: object) => object} [options.mergeServerForm] —
@@ -37,6 +39,12 @@ import { useDebouncedAutoSave } from './useDebouncedAutoSave.js';
  *   (sinon elles sont écrasées par la réponse serveur, puis rebaselinées comme « enregistrées »
  *   — la saisie est perdue sans que l'utilisateur en soit averti).
  * @param {{ updated: string, created: string, startNewError: string }} options.messages — libellés d'info/erreur
+ * @param {(form: object) => string} [options.entryLabel] — nom de la fiche affiché si son envoi
+ *   échoue après qu'elle a été quittée (défaut : son code) ; audit G&L du 03/12, E41.
+ *
+ * Retour : en plus du CRUD, `saveLeftError` (échec de l'envoi d'une fiche quittée, avec son nom,
+ * `reopen` pour la rouvrir et `dismiss`) — jamais mêlé à `saveError`, qui ne parle que de la
+ * fiche ouverte.
  */
 export function useAdminCrud({
   request,
@@ -49,10 +57,12 @@ export function useAdminCrud({
   toPayload,
   newFormExtra,
   onItemLoaded,
+  onSaved,
   isAutoSaveReady,
   canSave,
   mergeServerForm,
   messages,
+  entryLabel,
 }) {
   const [items, setItems] = useState([]);
   const [selectedCode, setSelectedCode] = useState(null);
@@ -64,96 +74,183 @@ export function useAdminCrud({
    * Clé de réinitialisation de l'autosave — état **explicite**, délibérément
    * découplé de `selectedCode`.
    *
-   * Elle ne change qu'aux deux moments où l'utilisateur change de fiche :
-   * ouverture (`loadItem`) et nouveau brouillon (`startNew`). Surtout, elle **ne
+   * Elle ne change qu'aux moments où l'utilisateur change de fiche :
+   * ouverture (`loadItem`), nouveau brouillon (`startNew`) et fermeture (`closeItem`). Surtout, elle **ne
    * change pas** quand `persist()` crée l'enregistrement : sinon la création
    * ferait muter la clé, `useDebouncedAutoSave` rebaselinerait sur la valeur
    * courante, et une frappe saisie pendant le POST en vol ne serait jamais
    * réenregistrée — elle serait silencieusement perdue. Après un enregistrement,
    * c'est `markSaved(valeur retournée)` qui fait autorité sur la baseline.
    *
-   * Le numéro de brouillon évite un second écueil : deux « nouvelles fiches »
-   * consécutives renvoyant le **même** code par `next-code` produiraient une clé
-   * identique, donc pas de réarmement pour le second brouillon.
+   * Elle porte le numéro de fiche : deux « nouvelles fiches » consécutives au **même** code
+   * (`next-code`), ou la réouverture de la fiche déjà ouverte, réarment bien l'autosave.
    */
-  const draftSeqRef = useRef(0);
   const [autoSaveResetKey, setAutoSaveResetKey] = useState('empty');
+  /**
+   * Numéro de la fiche affichée (audit G&L du 01/12, E23), incrémenté chaque fois qu'une autre
+   * fiche est posée. `persist` retient celui de son rendu ; s'il a changé à la réponse, la fiche
+   * a été quittée pendant l'envoi et rien n'est appliqué (ni code, ni formulaire, ni message,
+   * ni `onSaved`). La ref sert à la comparaison, l'état à la capture par `persist`.
+   */
+  const ficheSeqRef = useRef(0);
+  const [ficheSeq, setFicheSeq] = useState(0);
+  /** Création aboutie pour une fiche `{ seq, code }` : un envoi suivant de cette fiche passe en PUT. */
+  const createdRef = useRef({ seq: -1, code: null });
+  /** Ouverture de fiche en cours : le dernier clic gagne. */
+  const loadSeqRef = useRef(0);
+  /** `flush` de l'autosave, déclarée plus bas (elle dépend de `persist`). */
+  const flushRef = useRef(null);
 
   const { updated: updatedMessage, created: createdMessage } = messages;
 
   const itemPath = useCallback((code) => `${basePath}/${encodeURIComponent(code)}`, [basePath]);
 
+  /**
+   * « Dernière réponse gagne » (audit 2026-11-30, E22) : quand le filtre change pendant un
+   * chargement en vol, la réponse la plus ancienne peut arriver en dernier ; elle est ignorée.
+   * Une erreur périmée est ignorée de même (elle n'est pas relancée).
+   */
+  const latestList = useLatestRequest();
+
   const loadList = useCallback(async () => {
+    const isCurrent = latestList();
     if (!listPath) {
       setItems([]);
       return;
     }
-    const data = await request(listPath);
+    let data;
+    try {
+      data = await request(listPath);
+    } catch (err) {
+      if (!isCurrent()) return;
+      throw err;
+    }
+    if (!isCurrent()) return;
     setItems(Array.isArray(data?.items) ? data.items : []);
-  }, [listPath, request]);
+  }, [listPath, request, latestList]);
+
+  /** Dernier `loadList` : un envoi en vol recharge la liste du filtre courant (E26). */
+  const loadListRef = useRef(loadList);
+  loadListRef.current = loadList;
 
   useEffect(() => {
     loadList().catch((err) => setError(err.message || 'Chargement impossible'));
   }, [loadList]);
 
+  /**
+   * Quitte la fiche affichée (audit G&L du 01/12, E23, E25) : la saisie en attente part tout de
+   * suite pour l'ancienne fiche (sans l'attendre, comme E17), puis le numéro de fiche change. Si
+   * un envoi est en vol, elle attend son tour dans la file de l'enregistrement automatique et
+   * part ensuite, même une fois la fiche suivante ouverte : le hook est appelé avec
+   * `keepQueuedOnReset`, ce que permet `persist`, sans état (audit G&L du 02/12, E31, E32).
+   * @param {{ flush?: boolean }} [options] — `flush: false` jette la saisie en attente
+   * @returns {number} numéro de la nouvelle fiche
+   */
+  const quitterFiche = useCallback(({ flush = true } = {}) => {
+    if (flush) void flushRef.current?.();
+    ficheSeqRef.current += 1;
+    setFicheSeq(ficheSeqRef.current);
+    return ficheSeqRef.current;
+  }, []);
+
   async function loadItem(code) {
     if (!code) return;
+    // La saisie en attente de la fiche quittée part au clic ; la fiche change à la réponse.
+    void flushRef.current?.();
+    loadSeqRef.current += 1;
+    const loadSeq = loadSeqRef.current;
     setLoading(true);
     setError('');
     try {
       const data = await request(itemPath(code));
+      if (loadSeq !== loadSeqRef.current) return;
       const entity = data?.[entityKey];
+      const seq = quitterFiche();
       setForm(toForm(entity));
       setSelectedCode(code);
-      setAutoSaveResetKey(`item:${code}`);
+      setAutoSaveResetKey(`item:${code}:${seq}`);
       onItemLoaded?.(entity);
     } catch (err) {
+      if (loadSeq !== loadSeqRef.current) return;
       setError(err.message || 'Fiche introuvable');
     } finally {
-      setLoading(false);
+      if (loadSeq === loadSeqRef.current) setLoading(false);
     }
   }
 
   async function startNew() {
+    void flushRef.current?.();
     setLoading(true);
     setError('');
     setInfo('');
-    draftSeqRef.current += 1;
     try {
       const data = await request(`${basePath}/next-code`);
       const code = data?.[codeField] || '';
+      const seq = quitterFiche();
       setSelectedCode(null);
       setForm({ ...emptyForm, [codeField]: code, ...(newFormExtra || {}) });
-      setAutoSaveResetKey(`new:${code}:${draftSeqRef.current}`);
+      setAutoSaveResetKey(`new:${code}:${seq}`);
     } catch (err) {
       setError(err.message || messages.startNewError);
+      const seq = quitterFiche();
       setSelectedCode(null);
       setForm({ ...emptyForm, ...(newFormExtra || {}) });
-      setAutoSaveResetKey(`new::${draftSeqRef.current}`);
+      setAutoSaveResetKey(`new::${seq}`);
     } finally {
       setLoading(false);
     }
   }
 
+  /**
+   * Ferme la fiche ouverte (audit 2026-11-30, E15) : à appeler quand un sélecteur de contexte
+   * (catégorie, biome) change. Sans elle, le formulaire de la fiche restait affiché avec
+   * `selectedCode` à `null`, et la frappe suivante partait en POST du code existant (409 en
+   * boucle). La saisie en attente part d'abord pour la fiche quittée (audit G&L du 01/12, E25) ;
+   * un envoi déjà en vol n'est plus appliqué au formulaire vierge (E23).
+   * @param {object} [extra] — champs du nouveau formulaire vierge (ex. `{ biome_slug }`)
+   * @param {{ discard?: boolean }} [options] — `discard: true` jette la saisie en attente
+   *   (fiche supprimée, par exemple)
+   */
+  const closeItem = useCallback(
+    (extra, { discard = false } = {}) => {
+      const seq = quitterFiche({ flush: !discard });
+      setSelectedCode(null);
+      setForm({ ...emptyForm, ...(extra || {}) });
+      setAutoSaveResetKey(`closed:${seq}`);
+    },
+    [emptyForm, quitterFiche],
+  );
+
   const persist = useCallback(async () => {
+    const seqAuDepart = ficheSeq;
     const payload = toPayload(form);
-    const isEdit = Boolean(selectedCode);
-    const path = isEdit ? itemPath(selectedCode) : basePath;
+    const created = createdRef.current;
+    const codeEnBase = selectedCode || (created.seq === seqAuDepart ? created.code : null);
+    const isEdit = Boolean(codeEnBase);
+    const path = isEdit ? itemPath(codeEnBase) : basePath;
     const method = isEdit ? 'PUT' : 'POST';
     const data = await request(path, method, payload);
     const entity = data?.[entityKey];
     const code = entity?.[codeField] || form[codeField];
-    setSelectedCode(code);
+    if (!isEdit) createdRef.current = { seq: seqAuDepart, code };
     const nextForm = toForm(entity);
+    if (seqAuDepart !== ficheSeqRef.current) {
+      // Fiche quittée pendant l'envoi (E23) : la réponse ne touche pas la fiche affichée.
+      await loadListRef.current();
+      return { code, form: nextForm, stale: true };
+    }
+    setSelectedCode(code);
     if (mergeServerForm) {
       setForm((current) => mergeServerForm(current, form, nextForm));
     } else {
       setForm(nextForm);
     }
     setInfo(isEdit ? updatedMessage : createdMessage);
-    await loadList();
+    onSaved?.(entity);
+    await loadListRef.current();
     return { code, form: nextForm };
   }, [
+    ficheSeq,
     request,
     form,
     selectedCode,
@@ -164,12 +261,31 @@ export function useAdminCrud({
     toForm,
     toPayload,
     mergeServerForm,
+    onSaved,
     updatedMessage,
     createdMessage,
-    loadList,
   ]);
 
-  const { status: saveStatus, error: saveError } = useDebouncedAutoSave({
+  /**
+   * E41 (audit G&L du 03/12) — nom et réouverture de la fiche ouverte, figés par l'autosave avec
+   * chaque envoi : si l'envoi échoue une fois la fiche quittée, le message la nomme et « Rouvrir »
+   * y revient. Une fiche neuve sans code n'a rien à rouvrir. `loadItem` est relue par ref : celle
+   * du rendu de l'envoi verrait un état périmé.
+   */
+  const loadItemRef = useRef(loadItem);
+  loadItemRef.current = loadItem;
+  const labelDeFiche = entryLabel ? entryLabel(form) : form?.[codeField];
+  const onReopen = useMemo(
+    () => (selectedCode ? () => void loadItemRef.current(selectedCode) : undefined),
+    [selectedCode],
+  );
+
+  const {
+    status: saveStatus,
+    error: saveError,
+    flush,
+    leftError: saveLeftError,
+  } = useDebouncedAutoSave({
     value: form,
     resetKey: autoSaveResetKey,
     enabled: isAutoSaveReady ? isAutoSaveReady(form) : true,
@@ -177,7 +293,14 @@ export function useAdminCrud({
     // `useDebouncedAutoSave` rebaseline sur la valeur retournée : on lui rend le
     // formulaire seul, `persist` exposant en plus le code pour les appelants.
     onSave: useCallback(async () => (await persist()).form, [persist]),
+    // `persist` est sans état : formulaire, code et numéro de fiche viennent de sa fermeture,
+    // et `createdRef` est propre à chaque numéro de fiche. La saisie en file d'une fiche quittée
+    // part donc bien pour elle (audit G&L du 02/12, E31).
+    keepQueuedOnReset: true,
+    entryLabel: typeof labelDeFiche === 'string' ? labelDeFiche : String(labelDeFiche ?? ''),
+    onReopen,
   });
+  flushRef.current = flush;
 
   /** Enveloppe une action (archivage, suppression…) avec loading + gestion d'erreur. */
   const runAction = useCallback(async (action, fallbackError) => {
@@ -209,12 +332,17 @@ export function useAdminCrud({
     setInfo,
     saveStatus,
     saveError,
+    saveLeftError,
     itemPath,
     loadList,
     loadItem,
     startNew,
+    closeItem,
     runAction,
-    /** Enregistre le formulaire courant (POST/PUT) → `{ code, form }`. Pour une soumission manuelle. */
+    /**
+     * Enregistre le formulaire courant (POST/PUT) → `{ code, form }`, plus `stale: true` si la
+     * fiche a été quittée pendant l'envoi (rien n'est alors appliqué). Pour une soumission manuelle.
+     */
     persist,
   };
 }

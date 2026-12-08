@@ -1,12 +1,18 @@
 // @vitest-environment jsdom
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, act } from '@testing-library/react';
+import { render, screen, fireEvent, act, within } from '@testing-library/react';
 
 /**
  * Audit du 19/11/2026 — éditeur de tutoriels G&L.
  *  - C4 (écran) : `is_published !== false` était toujours vrai (la base renvoie 0 ou 1) ; à la
  *    réouverture, la case revenait cochée et l'enregistrement automatique republiait.
  *  - E6 : chaque enregistrement automatique vidait le brouillon et fermait l'éditeur.
+ *
+ * Audit G&L du 02/12/2026 :
+ *  - E31 (b) : fermer l'éditeur pendant le POST de création, une frappe en file, créait un
+ *    second tutoriel (la saisie en file repartait avec l'ancien `persistTutorial`).
+ *  - E35 : ouvrir B pendant la création de A posait l'id de A sur le brouillon de B ; la suite
+ *    des frappes de B écrasait A.
  */
 
 vi.mock('../../src/gl/services/apiGL.js', () => ({ apiGL: vi.fn() }));
@@ -67,7 +73,7 @@ beforeEach(() => {
         body_markdown: body.bodyMarkdown,
         is_published: body.isPublished ? 1 : 0,
       };
-      tutorials = [created];
+      tutorials = [...tutorials, created];
       return created;
     }
     if (method === 'PUT') return { id: 42 };
@@ -162,5 +168,66 @@ describe('GLTutorialsView — édition', () => {
     const puts = callsTo('PUT', '/api/gl/tutorials/42');
     expect(puts).toHaveLength(1);
     expect(puts[0][2].bodyMarkdown).toBe('dernier mot');
+  });
+});
+
+describe('GLTutorialsView — création en vol (audit G&L du 02/12, E31 b, E35)', () => {
+  function gatePost() {
+    let release;
+    postGate = { promise: new Promise((resolve) => (release = resolve)) };
+    return () => release();
+  }
+
+  test('E31 (b) — fermer l’éditeur pendant la création ne crée pas un second tutoriel', async () => {
+    const release = gatePost();
+    render(<GLTutorialsView canManage />);
+    await advance(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Nouveau tutoriel' }));
+    fireEvent.change(titleInput(), { target: { value: 'Mon tutoriel' } });
+    await advance(DEBOUNCE_MS + 50);
+    expect(callsTo('POST')).toHaveLength(1);
+
+    // Frappe pendant la création, puis fermeture : la frappe est mise en file.
+    fireEvent.change(bodyInput(), { target: { value: 'Une suite' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Fermer l’éditeur' }));
+    await advance(0);
+    release();
+    await advance(0);
+    await advance(DEBOUNCE_MS * 2 + 100);
+
+    expect(callsTo('POST')).toHaveLength(1);
+    expect(screen.queryByLabelText('Titre')).toBeNull();
+  });
+
+  test('E35 — ouvrir B pendant la création de A : B garde son id, A n’est pas écrasé', async () => {
+    tutorials = [{ id: 7, slug: 'tuto-b', title: 'Tuto B', body_markdown: 'b', is_published: 1 }];
+    const release = gatePost();
+    render(<GLTutorialsView canManage />);
+    await advance(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Nouveau tutoriel' }));
+    fireEvent.change(titleInput(), { target: { value: 'Tuto A' } });
+    await advance(DEBOUNCE_MS + 50);
+    expect(callsTo('POST')).toHaveLength(1);
+
+    // Pendant la création de A, on ouvre B.
+    const itemB = screen.getByText('Tuto B').closest('li');
+    fireEvent.click(within(itemB).getByRole('button', { name: 'Éditer' }));
+    await advance(0);
+    expect(titleInput().value).toBe('Tuto B');
+
+    release();
+    await advance(0);
+    // L'id et le slug créés pour A ne sont pas posés sur le brouillon de B.
+    expect(screen.getByLabelText('Slug').disabled).toBe(true);
+    expect(screen.getByLabelText('Slug').value).toBe('tuto-b');
+
+    fireEvent.change(titleInput(), { target: { value: 'Tuto B modifié' } });
+    await advance(DEBOUNCE_MS * 2 + 100);
+
+    expect(callsTo('POST')).toHaveLength(1);
+    expect(callsTo('PUT', '/api/gl/tutorials/42')).toHaveLength(0);
+    const putsB = callsTo('PUT', '/api/gl/tutorials/7');
+    expect(putsB).toHaveLength(1);
+    expect(putsB[0][2].title).toBe('Tuto B modifié');
   });
 });

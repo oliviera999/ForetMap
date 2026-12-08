@@ -1220,7 +1220,7 @@
       "plateau": 4,
       "feuillet_code": "ren-taiga-01",
       "titre_prive": "Les raquettes du lièvre — le lièvre blanc dans la neige (ou le lynx aux oreilles à pinceaux qui le suit) (jamais montré)",
-      "indice": "Là où un lièvre blanchit pour l'hiver, et où son chasseur aux oreilles à pinceaux suit ses cycles",
+      "indice": "Là où un lièvre blanchit en hiver, et où son chasseur aux oreilles à pinceaux suit ses cycles",
       "polygone": [
         [
           0.1459,
@@ -1262,8 +1262,7 @@
       "ordre": 1,
       "actif": true,
       "especes": [
-        "SP0145",
-        "SP0140"
+        "SP0141"
       ]
     },
     {

@@ -95,6 +95,7 @@ async function seedGlScenario(label = 'default') {
 
   return {
     adminId: Number(admin.id),
+    classId: Number(cls.id),
     gameId: Number(game.id),
     teamId: Number(team.id),
     playerId: Number(player.id),

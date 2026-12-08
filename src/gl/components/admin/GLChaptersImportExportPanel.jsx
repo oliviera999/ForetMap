@@ -187,7 +187,16 @@ export function GLChaptersImportExportPanel({ onImportApplied }) {
             {report?.totals?.markers_deleted > 0 ? (
               <>
                 {' '}
-                (supprimés: <strong>{report.totals.markers_deleted}</strong>)
+                (supprimés: <strong>{report.totals.markers_deleted}</strong>
+                {report?.totals?.teams_reset > 0 ? (
+                  <>
+                    , dont <strong>{report.totals.teams_reset}</strong>{' '}
+                    {report.totals.teams_reset > 1
+                      ? 'équipes renvoyées au départ'
+                      : 'équipe renvoyée au départ'}
+                  </>
+                ) : null}
+                )
               </>
             ) : null}
             {' · '}

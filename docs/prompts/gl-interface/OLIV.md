@@ -1,0 +1,33 @@
+# Chantier G&L « interface joueurs » : ce qu'Oliv fait, et quand
+
+Le chantier tourne seul : un prompt, trois vagues. **Devant une erreur, il ne fait aucun repli sans toi** : question
+groupée, une fois par demi-heure au plus. Garde la session sous la main.
+
+## Avant de lancer
+
+1. **Nécessaire** : ouvrir une session Claude Code sur `oliviera999/ForetMap`, droit de pousser, Opus, effort élevé, le
+   connecteur `foretmap` dans la session si possible, et y coller le bloc de `claude/PROMPT_Opus_orchestration_GL_interface.md`
+   (projet Claude), tel quel.
+2. **Clore les parties 10 et 16** dans la console (« Partie découverte 2 », dernière partie de l'ancien jeu ; « Partie
+   découverte test ») : la session du 08/12 n'a pas pu le faire.
+3. Rien d'autre à faire en prod : les textes des sorts, deux photos de questions et le réglage du lexique sont posés
+   depuis le 08/12 (`DECISIONS.md`, « Écritures en prod du 08/12 »).
+
+## Après la vague 1 (avant la séance 1)
+
+1. Créer la **partie de la séance 1 la veille** (l'escalier monte d'une marche par jour, la création compte).
+2. Sur la partie de démonstration, en tablette et sur un téléphone : une question (rien d'Olu à côté), une fouille
+   (les indices sont dans la carte), un jet (« Vous avancez de … »), la matière de la table de jeu (bois, cadres,
+   plumes, symboles) ; l'écran de connexion et le choix d'équipe.
+3. Si les images ne sont pas là : le dire à la session (elle relance le serveur, le semis se fait au démarrage).
+4. **Keepalive** : le script de déploiement garde désormais le serveur éveillé de 7 h à 22 h ; si tu préfères la ligne
+   de crontab de `docs/CRONTAB.md` (ligne 4), tu peux l'ajouter dans cPanel, elle ne gêne pas.
+
+## Après le chantier
+
+1. Lire le rapport final et la section « Pour Oliv » d'`ETAT.md` (branche `claude/gl-interface-integration`).
+2. Relire les textes nouveaux listés « À relire ».
+3. Tracer les 8 zones du plateau 1 dans l'éditeur (aucune n'est dessinée au 08/12 : la fouille tombe au hasard),
+   puis demander à Claude de les reporter dans `data/gl/tenir/chasse-zones.json`.
+4. Imprimer les cartes (`Cartes_GL_24nov.zip`), préparer la boîte (liste du chantier précédent, `docs/prompts/gl-decisions/OLIV.md`).
+5. Avant le plateau 2 : rallumer `gameplay.tenir_chapardeur` si tu veux qu'Olu parle de l'oiseau.

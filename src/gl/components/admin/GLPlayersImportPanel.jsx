@@ -7,6 +7,25 @@ import { GLInput } from '../ui/GLInput.jsx';
 import { GLSelect } from '../ui/GLSelect.jsx';
 import { GLPlayerCredentialsTable } from './GLPlayerCredentialsTable.jsx';
 import { fileToDataUrl } from '../../../shared/platform/fileToDataUrl.js';
+import { getBuildBrand } from '../../../shared/brand/brandNames.js';
+
+/** E29 — libellés des champs du fichier, à la place des clés techniques du rapport. */
+const IMPORT_FIELD_LABELS = {
+  firstName: 'Prénom',
+  lastName: 'Nom',
+  className: 'Classe',
+  pseudo: 'Pseudo',
+  email: 'E-mail',
+  password: 'Mot de passe',
+};
+const MAX_ERRORS_SHOWN = 20;
+
+function importErrorText(item) {
+  const label = IMPORT_FIELD_LABELS[item?.field];
+  return label
+    ? `Ligne ${item.row} — ${label} : ${item.error}`
+    : `Ligne ${item.row} — ${item.error}`;
+}
 
 export function GLPlayersImportPanel({ onReload }) {
   const [file, setFile] = useState(null);
@@ -15,6 +34,7 @@ export function GLPlayersImportPanel({ onReload }) {
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
   const [report, setReport] = useState(null);
+  const { appName } = getBuildBrand();
 
   async function downloadTemplate(format) {
     setLoading(true);
@@ -112,33 +132,51 @@ export function GLPlayersImportPanel({ onReload }) {
       {report ? (
         <div className="gl-admin-import-report">
           <p>
-            Reçues: <strong>{report?.totals?.received || 0}</strong> · Valides:{' '}
-            <strong>{report?.totals?.valid || 0}</strong> · Créées:{' '}
+            Reçues : <strong>{report?.totals?.received || 0}</strong> · Valides :{' '}
+            <strong>{report?.totals?.valid || 0}</strong> · Ignorées :{' '}
+            <strong>{report?.totals?.skipped_invalid || 0}</strong> · Créées :{' '}
             <strong>{report?.totals?.created || 0}</strong>
             {Number(report?.totals?.reused_existing || 0) > 0 ? (
               <>
                 {' '}
-                · Comptes ForetMap existants rapprochés:{' '}
+                · Comptes {appName} existants rapprochés :{' '}
                 <strong>{report.totals.reused_existing}</strong>
               </>
             ) : null}
           </p>
+          {Array.isArray(report?.classes) && report.classes.length > 0 ? (
+            <ul className="gl-admin-import-report__classes">
+              {report.classes.map((item) => (
+                <li key={item.classId ?? item.name}>
+                  Classe retenue : <strong>{item.className}</strong>
+                  {item.name && item.name !== item.className
+                    ? ` (écrit « ${item.name} » dans le fichier)`
+                    : ''}
+                </li>
+              ))}
+            </ul>
+          ) : null}
           <p className="gl-hint">
-            Un élève déjà inscrit à ForetMap (même e-mail, ou même pseudo et même nom) est rattaché
-            à son compte existant : il garde son mot de passe ForetMap.
+            Un élève déjà inscrit à {appName} (même e-mail, ou même pseudo et même nom) est rattaché
+            à son compte existant : il garde son mot de passe {appName}.
           </p>
           <GLPlayerCredentialsTable
             credentials={report?.credentials}
             filename="identifiants-joueurs-import.csv"
           />
           {Array.isArray(report?.errors) && report.errors.length > 0 ? (
-            <ul>
-              {report.errors.slice(0, 20).map((item, idx) => (
-                <li key={`${item.row}-${item.field}-${idx}`}>
-                  Ligne {item.row} — {item.field}: {item.error}
-                </li>
-              ))}
-            </ul>
+            <>
+              <p>
+                {report.errors.length > MAX_ERRORS_SHOWN
+                  ? `${report.errors.length} erreurs (${MAX_ERRORS_SHOWN} premières affichées)`
+                  : `${report.errors.length} erreur${report.errors.length > 1 ? 's' : ''}`}
+              </p>
+              <ul>
+                {report.errors.slice(0, MAX_ERRORS_SHOWN).map((item, idx) => (
+                  <li key={`${item.row}-${item.field}-${idx}`}>{importErrorText(item)}</li>
+                ))}
+              </ul>
+            </>
           ) : (
             <p className="gl-hint">Aucune erreur détectée.</p>
           )}

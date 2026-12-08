@@ -17,7 +17,7 @@ const { app } = require('../server');
 const { initSchema, execute, queryOne } = db;
 const { signAuthToken } = require('../middleware/requireTeacher');
 const { importSorts } = require('../lib/glTenirImport');
-const { buildTenirSpellUpdate } = require('../lib/glSpellTenirEdit');
+const { buildTenirSpellUpdate, updateTenirSpell } = require('../lib/glSpellTenirEdit');
 const { effetPublic, compteAide } = require('../lib/glSpellEffects');
 const { loadSpellsForChapterIds } = require('../lib/glChapterSpells');
 const { ensureTenirCorpus } = require('./helpers/glTenirFixtures');
@@ -366,4 +366,116 @@ test('POST /admin/spells/tenir crée un sort de toute pièce, protégé de la sy
 
   // Pas de « revenir au fichier » pour un sort qui n'y est pas.
   await auth(request(app).post(`/api/gl/admin/spells/${code}/tenir/revenir-fichier`)).expect(409);
+});
+
+// ---------------------------------------------------------------------
+// Audit du 30/11/2026 : S16 (sort à 0 gemme refusé), S17 (créations simultanées)
+// ---------------------------------------------------------------------
+
+test('S16 — un coût de 0 est refusé (éditeur et chargeur), sauf la Lumière payée en cartes', async () => {
+  const creation = await auth(request(app).post('/api/gl/admin/spells/tenir'))
+    .send({
+      nom: 'Pas gratuit',
+      cout: 0,
+      fenetre: 'jeu',
+      execution: 'auto',
+      effet_auto_json: { type: 'move_delta', choix: [1], appliquer_case: false },
+    })
+    .expect(400);
+  assert.ok(Array.isArray(creation.body.details));
+  assert.ok(
+    creation.body.details.some((d) => /coût/.test(d)),
+    creation.body.details.join(' | '),
+  );
+
+  const reglage = await auth(request(app).put(`/api/gl/admin/spells/${CODE}/tenir`))
+    .send({ cout: 0 })
+    .expect(400);
+  assert.ok(
+    reglage.body.details.some((d) => /coût/.test(d)),
+    reglage.body.details.join(' | '),
+  );
+  const row = await queryOne('SELECT cout FROM gl_spells WHERE spell_code = ?', [CODE]);
+  assert.equal(Number(row.cout), fileEntry.cout, 'rien n’est écrit');
+
+  // Chargeur : la même entrée à 0 gemme est écartée ; le fichier réel (Lumière à 0 carte)
+  // s'importe toujours.
+  const json = JSON.parse(JSON.stringify(SORTS));
+  json.sorts.find((s) => s.code === CODE).cout = 0;
+  const rep = await importSorts(db, json, { dryRun: true });
+  assert.ok(
+    rep.errors.some((e) => new RegExp(`sort ${CODE} : coût`).test(e)),
+    rep.errors.join(' | '),
+  );
+  const lumiere = SORTS.sorts.find((s) => s.code === 'SL050');
+  assert.equal(lumiere.cout, 0);
+  assert.equal(lumiere.ressource, 'cartes');
+  const reel = await importSorts(db, SORTS, { dryRun: true });
+  assert.deepEqual(reel.errors, [], reel.errors.join(' | '));
+});
+
+test('S17 — quatre créations simultanées : aucune 500, quatre codes distincts', async () => {
+  const corps = (i) => ({
+    nom: `Pas parallèle ${i}`,
+    famille: 'commun',
+    peuple: 'any',
+    cout: 1,
+    fenetre: 'jeu',
+    execution: 'auto',
+    effet_auto_json: { type: 'move_delta', choix: [1], appliquer_case: false },
+  });
+  const reponses = await Promise.all(
+    [1, 2, 3, 4].map((i) => auth(request(app).post('/api/gl/admin/spells/tenir')).send(corps(i))),
+  );
+  for (const r of reponses) {
+    if (r.body?.spell?.spell_code) crees.push(r.body.spell.spell_code);
+  }
+  assert.deepEqual(
+    reponses.map((r) => r.status),
+    [201, 201, 201, 201],
+    JSON.stringify(reponses.map((r) => r.body?.error)),
+  );
+  const codes = reponses.map((r) => r.body.spell.spell_code);
+  assert.equal(new Set(codes).size, 4, codes.join(', '));
+});
+
+// ---------------------------------------------------------------------
+// Audit du 01/12/2026 : S22 (marques « modifié depuis l'interface » relues dans la transaction)
+// ---------------------------------------------------------------------
+
+test('S22 — un réglage fait à l’écran entre la lecture de l’import et sa transaction est gardé', async () => {
+  await execute('UPDATE gl_spells SET modifie_interface_at = NULL WHERE spell_code = ?', [CODE]);
+  await importSorts(db, SORTS);
+  const depart = await queryOne('SELECT cout FROM gl_spells WHERE spell_code = ?', [CODE]);
+  assert.equal(Number(depart.cout), fileEntry.cout);
+
+  // L'import a déjà lu les marques quand le MJ enregistre son réglage, juste avant que la
+  // transaction d'écriture ne s'ouvre.
+  let regle = null;
+  const course = Object.create(db);
+  course.withTransaction = async (fn) => {
+    regle = await updateTenirSpell(db, CODE, { cout: fileEntry.cout + 2 });
+    return db.withTransaction(fn);
+  };
+  const rep = await importSorts(course, SORTS);
+  assert.equal(regle?.status, 200, JSON.stringify(regle));
+  assert.deepEqual(rep.errors, [], rep.errors.join(' | '));
+  const apres = await queryOne(
+    'SELECT cout, modifie_interface_at FROM gl_spells WHERE spell_code = ?',
+    [CODE],
+  );
+  assert.equal(Number(apres.cout), fileEntry.cout + 2, 'le réglage de l’écran n’est pas écrasé');
+  assert.ok(apres.modifie_interface_at);
+  assert.ok(
+    rep.warnings.some((w) => w.includes(`${CODE} conservé`)),
+    rep.warnings.join(' | '),
+  );
+  assert.ok(rep.conserves >= 1);
+
+  // Rapport à blanc : la lecture hors transaction suffit.
+  const blanc = await importSorts(db, SORTS, { dryRun: true });
+  assert.ok(blanc.warnings.some((w) => w.includes(`${CODE} conservé`)));
+
+  await execute('UPDATE gl_spells SET modifie_interface_at = NULL WHERE spell_code = ?', [CODE]);
+  await importSorts(db, SORTS);
 });

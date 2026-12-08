@@ -1,9 +1,9 @@
 'use strict';
 
 require('./helpers/setup');
-const { test, before } = require('node:test');
+const { test, before, after } = require('node:test');
 const assert = require('node:assert');
-const { initSchema, execute } = require('../database');
+const { initSchema, execute, queryAll } = require('../database');
 const {
   getGameplaySettings,
   invalidateGameplayCache,
@@ -13,9 +13,28 @@ const {
   settingKeyForCamel,
 } = require('../lib/glSettings');
 
+/** Lignes `gameplay.%` présentes avant la suite, remises en sortie (T5, audit du 02/12). */
+let sauvegarde = [];
+
 before(async () => {
   await initSchema();
+  sauvegarde = await queryAll(
+    "SELECT `key`, value_json, updated_by, updated_at FROM gl_settings WHERE `key` LIKE 'gameplay.%'",
+  );
   await execute("DELETE FROM gl_settings WHERE `key` LIKE 'gameplay.%'");
+  invalidateGameplayCache();
+});
+
+after(async () => {
+  // La suite vide les réglages de jeu pour éprouver les défauts : elle les remet tels quels,
+  // pour que les fichiers suivants voient la base que les migrations ont posée.
+  await execute("DELETE FROM gl_settings WHERE `key` LIKE 'gameplay.%'");
+  for (const row of sauvegarde) {
+    await execute(
+      'INSERT INTO gl_settings (`key`, value_json, updated_by, updated_at) VALUES (?, ?, ?, ?)',
+      [row.key, row.value_json, row.updated_by, row.updated_at],
+    );
+  }
   invalidateGameplayCache();
 });
 

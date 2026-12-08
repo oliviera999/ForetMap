@@ -104,10 +104,22 @@ projection seule** (« Activer le son » au premier lancement) et pâlit un inst
 
 - **Le studio** (onglet « Contenus », chapitres) : placer les cases du chemin, leur sorte et leur milieu (un biome du
   chapitre, une de ses saisons, ou une case-charnière entre deux milieux), écrire leurs textes, choisir les musiques.
+  Pendant l'enregistrement d'un nouveau repère, ouvrir un autre repère ou relancer un ajout ne vide plus le formulaire
+  en cours : la retouche part normalement.
 - **Les zones de chasse** se tracent dans l'éditeur du chapitre, sur le dessin même (plateaux 1 à 4) ; une page sans
-  contour n'entre pas en jeu. Les zones vivent aussi dans le catalogue du jeu, livré avec l'application : **après
-  avoir tracé ou corrigé une zone dans l'éditeur, demandez qu'elle soit reportée dans ce catalogue**, sinon une
-  prochaine synchronisation la remettra comme avant.
+  contour n'entre pas en jeu. Les zones vivent aussi dans le catalogue du jeu, livré avec l'application. **Un contour
+  tracé ou effacé dans l'éditeur l'emporte sur le catalogue** : les synchronisations suivantes le gardent tel quel
+  (le rapport de synchronisation le signale : « polygone dessiné à l'écran conservé »). Un contour effacé reste
+  effacé : la zone n'entre plus en jeu tant qu'il n'est pas retracé. Une zone ainsi modifiée porte la mention
+  « modifiée à l'écran » et un bouton **« Revenir au contour du fichier »** : il reprend seulement le contour du
+  catalogue (tracé, centre, case la plus proche) ; l'indice, la question, l'ordre et l'activation de la zone ne
+  bougent pas. Les synchronisations suivantes suivent de nouveau le catalogue pour ce contour. Si le catalogue n'a
+  pas de contour pour cette zone, si son contour y est invalide, si la zone n'y figure pas ou s'y trouve sur un autre
+  plateau, le retour est refusé avec un message qui dit pourquoi, et rien ne change. **« Effacer » et « Revenir au
+  contour du fichier » demandent une confirmation** (« Le contour tracé à la main sera remplacé par celui du
+  catalogue. ») ; un refus ne change rien, et la réussite s'affiche sous le titre (« Contour de … effacé. »,
+  « Contour du fichier rétabli pour … »). Chaque tracé, chaque effacement et chaque retour au fichier est
+  noté au journal d'audit.
 - **L'import en masse** : chapitres, cases et zones s'importent depuis un tableur.
 
 ## ⚠️ Points d'attention
@@ -115,6 +127,21 @@ projection seule** (« Activer le son » au premier lancement) et pâlit un inst
 - **Les zones du plateau 1** sont encore des gabarits, pas posées sur les dessins : la fouille y tient de la loterie
   tant qu'elles ne sont pas retracées (puis reportées dans le catalogue).
 - **Supprimer un chapitre efface ses zones.** La suppression est refusée tant qu'une partie s'appuie sur le chapitre.
+- **Supprimer une case où se trouve une équipe d'une partie en cours** (ou en préparation) demande une seconde
+  confirmation, qui nomme l'équipe et la partie : l'équipe repartira du départ. La suppression est notée au journal.
+  L'import en masse qui synchronise les cases l'annonce dès la simulation (« dont N équipes renvoyées au départ ») et
+  note au journal les cases supprimées.
+- **Modifier le chemin d'un chapitre qu'une partie en cours utilise** (en jeu ou en pause) demande une confirmation
+  dans le studio : ajouter une case après le camp (« la nouvelle case deviendra le camp, et les équipes déjà arrivées
+  en repartiront »), supprimer le camp (« la case d'avant deviendra le camp, et les équipes qui y sont y entreront
+  sans arrivée »), changer l'ordre des cases, ou insérer ou supprimer une case au milieu (« Une partie utilise ce
+  chapitre : les équipes plus loin changeront de numéro de case. »). Le bouton dit « Modifier quand même » (ou
+  « Supprimer quand même ») ; un refus ne change rien et n'affiche pas d'erreur. Déplacer une case sur le dessin ne
+  demande rien. Une modification confirmée est notée au journal. Pour une case à la fois occupée et camp, un seul
+  message réunit les deux avis.
+- **Le rang des zones de chasse suit le chemin** : à chaque case ajoutée, supprimée, déplacée ou réordonnée (et à
+  chaque import qui resynchronise les cases), chaque zone est rattachée de nouveau à la case la plus proche de son
+  centre. Le voile et la page témoin visent donc la bonne zone. Le contour d'une zone tracée à la main ne change pas.
 - **Le zoom maximal** du plateau n'est pas réglable.
 - **Images de la table de jeu** (pierres gravées, plumes peintes, socles) : tant que la médiathèque ne les a pas, le
   plateau montre des dessins de repli.

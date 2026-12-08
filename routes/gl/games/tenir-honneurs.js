@@ -51,6 +51,76 @@ const MESSAGES = {
   CHIMERE_INTROUVABLE: 'Chimère introuvable',
 };
 
+/** Accord simple d'un nom compté (« 1 page », « 7 pages »). */
+function compte(n, singulier, pluriel) {
+  return `${n} ${Number(n) > 1 ? pluriel : singulier}`;
+}
+
+/**
+ * Valeur d'un honneur de l'aperçu, en mots du prof (audit du 01/12/2026, lot M, choix du prof :
+ * l'équipe en tête **et sa valeur**). L'Avant-garde dit le tour de l'arrivée au camp.
+ */
+function valeurLibelle(honneur, valeur, tour = null) {
+  const n = Number(valeur) || 0;
+  switch (String(honneur)) {
+    case 'eclaireurs':
+      return tour != null ? `arrivée au tour ${tour}` : 'première au camp';
+    case 'gardiens':
+      return compte(n, 'page tenue', 'pages tenues');
+    case 'passeurs':
+      return compte(n, 'aide', 'aides');
+    case 'esprit':
+      return compte(n, 'carte gardée', 'cartes gardées');
+    case 'eclaireuses':
+      return compte(n, 'page trouvée ou zone révélée', 'pages trouvées ou zones révélées');
+    case 'mains':
+      return compte(n, 'page réparée', 'pages réparées');
+    default:
+      return String(n);
+  }
+}
+
+/**
+ * Tour de la première arrivée au camp (évènement `arrivee_camp` marqué `premiere`). Audit du
+ * 02/12, J27 : (1) le `roundNumber` de l'évènement (écrit depuis la correction) ; (2) ancien
+ * évènement sans ce champ : le `roundNumber` du dernier `vent_caravane` de la même équipe entre
+ * le dernier `tour_ouvert` et l'arrivée (le vent souffle avant le `tour_ouvert` de son tour) ;
+ * (3) sinon, celui du dernier `tour_ouvert` avant l'arrivée. `null` si on ne le sait pas (équipe
+ * posée hors tour).
+ */
+async function tourDeLaPremiereArrivee(gameId, teamId) {
+  const tourValide = (v) => {
+    const n = Number(v);
+    return Number.isInteger(n) && n > 0 ? n : null;
+  };
+  const arrivee = await queryOne(
+    `SELECT id, JSON_EXTRACT(COALESCE(payload_json, '{}'), '$.roundNumber') AS tour
+       FROM gl_game_events
+      WHERE game_id = ? AND team_id = ? AND event_type = 'arrivee_camp'
+        AND JSON_UNQUOTE(JSON_EXTRACT(COALESCE(payload_json, '{}'), '$.premiere')) = 'true'
+      ORDER BY id ASC LIMIT 1`,
+    [gameId, teamId],
+  );
+  if (!arrivee) return null;
+  const porte = tourValide(arrivee.tour);
+  if (porte) return porte;
+  const ouvert = await queryOne(
+    `SELECT id, JSON_EXTRACT(COALESCE(payload_json, '{}'), '$.roundNumber') AS tour
+       FROM gl_game_events
+      WHERE game_id = ? AND event_type = 'tour_ouvert' AND id < ?
+      ORDER BY id DESC LIMIT 1`,
+    [gameId, arrivee.id],
+  );
+  const vent = await queryOne(
+    `SELECT JSON_EXTRACT(COALESCE(payload_json, '{}'), '$.roundNumber') AS tour
+       FROM gl_game_events
+      WHERE game_id = ? AND team_id = ? AND event_type = 'vent_caravane' AND id < ? AND id > ?
+      ORDER BY id DESC LIMIT 1`,
+    [gameId, teamId, arrivee.id, Number(ouvert?.id) || 0],
+  );
+  return tourValide(vent?.tour) ?? tourValide(ouvert?.tour);
+}
+
 function sendErr(res, err) {
   const message = MESSAGES[err?.message];
   if (message && err.status)
@@ -91,7 +161,34 @@ router.get(
       [gameId],
     );
     // Aperçu (prof) : honneurs tels qu'ils seraient attribués maintenant — jamais un classement d'élèves.
-    const apercu = isMj(req) ? await computeHonneurs(db, gameId) : null;
+    // Audit du 30/11, M9 : la première arrivée au camp (Avant-garde) entre dans l'aperçu, comme
+    // à l'attribution.
+    let apercu = null;
+    if (isMj(req)) {
+      const state = await queryOne(
+        'SELECT premiere_arrivee_team_id FROM gl_game_tenir_state WHERE game_id = ? LIMIT 1',
+        [gameId],
+      );
+      const calcul = await computeHonneurs(db, gameId, {
+        premiereArriveeTeamId:
+          state?.premiere_arrivee_team_id != null ? Number(state.premiere_arrivee_team_id) : null,
+      });
+      // Audit du 01/12, lot M : nom de l'honneur, équipe et valeur, prêts à lire au panneau.
+      const noms = new Map((calcul.stats || []).map((t) => [Number(t.teamId), t.name]));
+      const avantGarde = calcul.honneurs.find((h) => h.honneur === 'eclaireurs');
+      const tour = avantGarde ? await tourDeLaPremiereArrivee(gameId, avantGarde.teamId) : null;
+      const habiller = (h) => ({
+        ...h,
+        honneurLibelle: libelleHonneur(h.honneur),
+        teamName: noms.get(Number(h.teamId)) || null,
+        valeurLibelle: valeurLibelle(h.honneur, h.valeur, h.honneur === 'eclaireurs' ? tour : null),
+        ...(h.honneur === 'eclaireurs' ? { tour } : {}),
+      });
+      apercu = {
+        honneurs: calcul.honneurs.map(habiller),
+        sceaux: calcul.sceaux.map(habiller),
+      };
+    }
     return res.json({
       honneurs: rows.map((r) => ({
         ...r,
@@ -99,7 +196,7 @@ router.get(
         honneurLibelle: libelleHonneur(r.honneur),
         doubleHonneur: Number(r.doubleHonneur) === 1,
       })),
-      ...(apercu ? { apercu: { honneurs: apercu.honneurs, sceaux: apercu.sceaux } } : {}),
+      ...(apercu ? { apercu } : {}),
     });
   }),
 );

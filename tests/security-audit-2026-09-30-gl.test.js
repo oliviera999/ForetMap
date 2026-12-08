@@ -307,6 +307,16 @@ test('GL2 : un jeton de QCM libre ne rapporte aucun point en partie', async () =
 
 test('GL2 : jeton de repère → +1 une fois ; même question sur place → 0 ; après un déplacement → +1', async () => {
   const ctx = await createQuestionMarkerGame();
+  // P5 (audit G&L du 01/12) : seul compte le point de la case où l'équipe ARRIVE (son jet ou
+  // un déplacement du MJ) ; la fixture pose l'équipe sans déplacement, d'où cette arrivée MJ.
+  async function arriveeMj() {
+    await request(app)
+      .post(`/api/gl/games/${ctx.gameId}/events`)
+      .set(auth(adminToken))
+      .send({ teamId: ctx.teams[0], eventType: 'move', payload: { markerId: ctx.markerId } })
+      .expect(201);
+  }
+  await arriveeMj();
   async function presentAndAnswer() {
     const present = await request(app)
       .post(`/api/gl/games/${ctx.gameId}/markers/${ctx.markerId}/present-question`)
@@ -332,11 +342,7 @@ test('GL2 : jeton de repère → +1 une fois ; même question sur place → 0 ; 
   assert.equal(again.body.correct, true);
   assert.equal(again.body.scoreDelta, 0);
   // Arrivée de nouveau sur le repère (déplacement MJ) : re-déclenchement `every_arrival`.
-  await request(app)
-    .post(`/api/gl/games/${ctx.gameId}/events`)
-    .set(auth(adminToken))
-    .send({ teamId: ctx.teams[0], eventType: 'move', payload: { markerId: ctx.markerId } })
-    .expect(201);
+  await arriveeMj();
   assert.equal((await presentAndAnswer()).body.scoreDelta, 1);
   const score = await queryOne(
     'SELECT score FROM gl_team_scores WHERE game_id = ? AND team_id = ?',

@@ -395,3 +395,98 @@ test('trame-adaptations : structure refusée, contrôles d’un jeu de fils, tol
   assert.equal(strict.upserted, 0);
   await runImports(db, { fichier: 'trame-adaptations', dossier: EXEMPLE });
 });
+
+// ---------------------------------------------------------------------
+// Audit du 30/11/2026, C13 : une ligne écartée en tolérant ne désactive plus son unité
+// ---------------------------------------------------------------------
+
+test('C13 — tolérant : une ligne écartée garde son unité active (réseaux, mesures, ranger, adaptations)', async () => {
+  for (const fichier of FICHIERS) await runImports(db, { fichier, dossier: EXEMPLE });
+  const actif = async (table, col, cle) =>
+    Number((await db.queryOne(`SELECT actif FROM ${table} WHERE ${col} = ?`, [cle]))?.actif);
+
+  // trame-reseaux : le réseau de la savane est écarté, il reste actif.
+  const reseaux = lire('trame-reseaux');
+  reseaux.reseaux[1] = { ...reseaux.reseaux[1], scenarios_trame_alteree: ['INCONNU'] };
+  const r1 = await IMPORTERS['trame-reseaux'](db, reseaux, {});
+  assert.equal(r1.ecartees, 1);
+  assert.equal(r1.desactives, 0);
+  assert.equal(await actif('gl_trame_reseaux', 'biome', 'savane'), 1);
+
+  // trame-reparer : une mesure écartée (texte vide) reste active.
+  const reparer = lire('trame-reparer');
+  const mesure = reparer.mesures[0].code;
+  reparer.mesures[0] = { ...reparer.mesures[0], texte: '' };
+  const r2 = await IMPORTERS['trame-reparer'](db, reparer, {});
+  assert.ok(r2.ecartees >= 1);
+  assert.equal(r2.desactives, 0);
+  assert.equal(await actif('gl_trame_mesures', 'code', mesure), 1);
+
+  // trame-ranger : une famille refusée (et ses jeux), puis un jeu fautif, restent actifs.
+  const ranger = lire('trame-ranger');
+  ranger.familles.pays = { ...ranger.familles.pays, consigne: '' };
+  const r3 = await IMPORTERS['trame-ranger'](db, ranger, {});
+  assert.ok(r3.ecartees >= 1);
+  assert.equal(r3.desactives, 0);
+  assert.equal(await actif('gl_trame_ranger_familles', 'famille', 'pays'), 1);
+  assert.equal(await actif('gl_trame_ranger_jeux', 'code', 'pays-p1'), 1);
+  const ranger2 = lire('trame-ranger');
+  ranger2.jeux[1].cartes[0].categorie = 'herbivore';
+  const r4 = await IMPORTERS['trame-ranger'](db, ranger2, {});
+  assert.equal(r4.ecartees, 1);
+  assert.equal(r4.desactives, 0);
+  assert.equal(await actif('gl_trame_ranger_jeux', 'code', ranger2.jeux[1].code), 1);
+
+  // trame-adaptations : le jeu de la savane est écarté, il reste actif.
+  const adaptations = lire('trame-adaptations');
+  adaptations.biomes[1].liens = [];
+  const r5 = await IMPORTERS['trame-adaptations'](db, adaptations, {});
+  assert.equal(r5.ecartees, 1);
+  assert.equal(r5.desactives, 0);
+  assert.equal(await actif('gl_trame_adaptation_jeux', 'biome', adaptations.biomes[1].biome), 1);
+
+  // Une unité sortie du fichier reste désactivée, elle (contrat inchangé).
+  const court = lire('trame-reseaux');
+  court.reseaux = court.reseaux.slice(0, 1);
+  const r6 = await IMPORTERS['trame-reseaux'](db, court, {});
+  assert.equal(r6.desactives, 1);
+  assert.equal(await actif('gl_trame_reseaux', 'biome', 'savane'), 0);
+
+  for (const fichier of FICHIERS) await runImports(db, { fichier, dossier: EXEMPLE });
+});
+
+test('C13 — synchronisation : empreinte mémorisée malgré la ligne écartée, et le réseau reste actif', async () => {
+  const { syncTenirCatalogues, readStoredHashes, HASH_KEY } = require('../lib/glTenirSync');
+  const os = require('node:os');
+  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'trame-c13-'));
+  const reseaux = lire('trame-reseaux');
+  reseaux.reseaux[1] = { ...reseaux.reseaux[1], scenarios_trame_alteree: ['INCONNU'] };
+  fs.writeFileSync(path.join(dossier, 'trame-reseaux.json'), JSON.stringify(reseaux));
+  const avant = await db.queryOne('SELECT value_json FROM gl_settings WHERE `key` = ?', [HASH_KEY]);
+  try {
+    await runImports(db, { fichier: 'trame-reseaux', dossier: EXEMPLE });
+    const res = await syncTenirCatalogues(db, { fichier: 'trame-reseaux', force: true, dossier });
+    const f = res.files[0];
+    assert.equal(f.status, 'synchronise');
+    assert.equal(f.ecartees, 1);
+    assert.equal(f.desactives, 0);
+    assert.equal((await readStoredHashes(db))['trame-reseaux'], f.hash, 'empreinte mémorisée');
+    const savane = await db.queryOne("SELECT actif FROM gl_trame_reseaux WHERE biome = 'savane'");
+    assert.equal(
+      Number(savane.actif),
+      1,
+      'le réseau écarté reste jouable jusqu’au prochain fichier',
+    );
+  } finally {
+    if (avant) {
+      await db.execute('UPDATE gl_settings SET value_json = ? WHERE `key` = ?', [
+        avant.value_json,
+        HASH_KEY,
+      ]);
+    } else {
+      await db.execute('DELETE FROM gl_settings WHERE `key` = ?', [HASH_KEY]);
+    }
+    fs.rmSync(dossier, { recursive: true, force: true });
+    await runImports(db, { fichier: 'trame-reseaux', dossier: EXEMPLE });
+  }
+});

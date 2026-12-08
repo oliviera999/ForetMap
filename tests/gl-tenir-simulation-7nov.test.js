@@ -81,16 +81,18 @@ before(async () => {
 // `tests/gl-tenir-jets-paralleles.test.js`).
 test('C1/C2 : Progression refusée dès que l’équipe a fait un autre geste depuis son jet ; acceptée juste après le jet, sans appliquer la case', async () => {
   const [gA, gB] = [ctx.teams[0], ctx.teams[1]];
-  // gA puis gB jettent (jets libres du prof = « quelqu'un a joué depuis »).
+  // gA puis gB jettent (jets libres du prof = « quelqu'un a joué depuis »). Faces fixées : un jet
+  // `serveur` tiré au hasard donnait 2 une fois sur 36, posait gB sur la Trame 1 et journalisait
+  // l'effet de case que l'assertion finale interdit (audit 01/12 T3).
   const jetA = await request(app)
     .post(api('/tenir/lancer'))
     .set(auth(ctx.adminToken))
-    .send({ mode: 'serveur', teamId: gA.id });
+    .send({ mode: 'physique', faces: [3, 4], teamId: gA.id });
   assert.equal(jetA.status, 201, JSON.stringify(jetA.body));
   const jetB = await request(app)
     .post(api('/tenir/lancer'))
     .set(auth(ctx.adminToken))
-    .send({ mode: 'serveur', teamId: gB.id });
+    .send({ mode: 'physique', faces: [3, 4], teamId: gB.id });
   assert.equal(jetB.status, 201, JSON.stringify(jetB.body));
   const tour = await request(app).get(api('/tenir/tour')).set(auth(ctx.adminToken));
   assert.equal(tour.body.round?.dernierJet?.teamId, Number(gB.id), 'dernier jet du tour mémorisé');

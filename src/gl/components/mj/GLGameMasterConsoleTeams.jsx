@@ -13,6 +13,7 @@ import { GLTeamMixingRate } from './GLTeamMixingRate.jsx';
 
 const COMPOSE_LOCKED_HINT =
   'La composition automatique n’est possible que sur une partie en préparation.';
+const TYPE_LOCKED_HINT = 'Partie démarrée : le peuple d’une équipe se fixe au démarrage.';
 
 export default function GLGameMasterConsoleTeams({
   game,
@@ -46,6 +47,9 @@ export default function GLGameMasterConsoleTeams({
   const [mirrorMessage, setMirrorMessage] = useState('');
   const [mirrorError, setMirrorError] = useState('');
   const isDraft = String(game?.status || '') === 'draft';
+  // P13 : le peuple d'une équipe existante ne change plus hors brouillon, pour toutes les parties
+  // (le serveur répond 409 PEUPLE_VERROUILLE). Une nouvelle équipe garde le choix.
+  const typeLocked = !isDraft && editingTeamId != null;
 
   async function runMirror(dryRun) {
     if (!game?.id || mirrorBusy) return;
@@ -169,6 +173,9 @@ export default function GLGameMasterConsoleTeams({
             </GLField>
             <GLField label="Type">
               <GLSelect
+                data-testid="gl-team-type-select"
+                disabled={typeLocked}
+                aria-describedby={typeLocked ? 'gl-team-type-locked-hint' : undefined}
                 value={teamForm.type}
                 onChange={(event) => {
                   const nextType = event.target.value;
@@ -182,6 +189,11 @@ export default function GLGameMasterConsoleTeams({
                 <option value="gnome">Gnome</option>
                 <option value="unicorn">Licorne</option>
               </GLSelect>
+              {typeLocked ? (
+                <span id="gl-team-type-locked-hint" className="gl-field__hint">
+                  {TYPE_LOCKED_HINT}
+                </span>
+              ) : null}
             </GLField>
             <GLField label="Mascotte">
               <GLSelect

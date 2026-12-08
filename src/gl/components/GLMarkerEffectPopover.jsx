@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useBodyScrollLock } from '../../shared/platform/bodyScrollLock.js';
 import { useOverlayHistoryBack } from '../../shared/platform/useOverlayHistoryBack.js';
 import { createPortal } from 'react-dom';
@@ -22,6 +22,28 @@ function formatVitalitySummary(vitality) {
   return `${parts.join(', ')}${targetLabel}`;
 }
 
+/**
+ * Lot J (audit du 03/12/2026) — ce que le serveur a compté quand le prof a posé une équipe sur
+ * le camp d'une partie « Tenir » (`summary` de `…/events`, `present-arrival`, `apply-effects`).
+ * Écran du prof seulement.
+ */
+export function texteArriveeCamp(summary, nomEquipe = 'L’équipe') {
+  if (!summary) return '';
+  if (summary.camp && summary.premiereArrivee) {
+    return `${nomEquipe} arrive au camp la première : l’Avant-garde est à elle.`;
+  }
+  if (summary.camp) return `${nomEquipe} arrive au camp.`;
+  if (summary.dejaArrivee) {
+    return `L’arrivée de ${nomEquipe} était déjà comptée : l’équipe est seulement déplacée.`;
+  }
+  return `${nomEquipe} n’arrive pas au camp : aucune arrivée n’est comptée.`;
+}
+
+/** Lot J : la question posée au prof, et son aide (l'effet d'un oui). */
+export const QUESTION_ARRIVEE_CAMP = 'Compter comme arrivée au camp ?';
+export const AIDE_ARRIVEE_CAMP =
+  'Oui : l’équipe arrive au camp — l’Avant-garde si elle est la première, et « un seul dé » est effacé. La case du camp ne se joue pas. Non : simple correction de position.';
+
 export function GLMarkerEffectPopover({
   open,
   marker,
@@ -36,6 +58,11 @@ export function GLMarkerEffectPopover({
   onClose,
   onApplied,
   themeStyle = null,
+  /** Lot J : la présentation attend la réponse du prof à « Compter comme arrivée au camp ? ». */
+  questionCamp = false,
+  onRepondreCamp = null,
+  /** Lot J : « Appliquer les effets (MJ) » peut poser l'équipe au camp (« Tenir », prof). */
+  campPossible = false,
 }) {
   useOverlayHistoryBack(open, onClose);
   useEffect(() => {
@@ -50,8 +77,17 @@ export function GLMarkerEffectPopover({
   useBodyScrollLock(open);
   // Refus de « Appliquer les effets (MJ) » : dit au prof, la fenêtre reste ouverte.
   const [applyError, setApplyError] = useState('');
+  // J12 — garde de double clic : un seul envoi à la fois (ref, lue avant tout rendu), bouton
+  // désactivé pendant l'envoi.
+  const [applying, setApplying] = useState(false);
+  const applyingRef = useRef(false);
+  // Lot J : question avant « Appliquer », puis ce que le serveur a compté.
+  const [questionAvantApplication, setQuestionAvantApplication] = useState(false);
+  const [arriveeAppliquee, setArriveeAppliquee] = useState(null);
   useEffect(() => {
     setApplyError('');
+    setQuestionAvantApplication(false);
+    setArriveeAppliquee(null);
   }, [open, marker?.id, teamId]);
 
   if (!open) return null;
@@ -71,17 +107,39 @@ export function GLMarkerEffectPopover({
   const sansEffet = arrival?.sansEffet === true;
   const choixDuProf = sansEffet && canApplyEffects && arrival?.effetPossible !== undefined;
 
-  async function applyEffects() {
+  async function applyEffects(compterArrivee) {
     if (!gameId || !marker?.id || teamId == null) return;
+    if (applyingRef.current) return;
+    // Lot J : la case peut poser l'équipe au camp — le prof répond d'abord.
+    if (campPossible && compterArrivee === undefined) {
+      setQuestionAvantApplication(true);
+      return;
+    }
+    applyingRef.current = true;
+    setApplying(true);
     try {
-      await apiGL(`/api/gl/games/${gameId}/markers/${marker.id}/apply-effects`, 'POST', {
-        teamId: Number(teamId),
-        reason: marker.label,
-      });
+      const reponse = await apiGL(
+        `/api/gl/games/${gameId}/markers/${marker.id}/apply-effects`,
+        'POST',
+        {
+          teamId: Number(teamId),
+          reason: marker.label,
+          ...(compterArrivee === true ? { compterArrivee: true } : {}),
+        },
+      );
+      setQuestionAvantApplication(false);
       onApplied?.();
+      // Lot J : le prof a choisi de compter l'arrivée — la fenêtre dit ce qui a été compté.
+      if (compterArrivee === true && reponse?.summary) {
+        setArriveeAppliquee(reponse.summary);
+        return;
+      }
       onClose?.();
     } catch (err) {
       setApplyError(err?.message || 'La case n’a pas pu être appliquée.');
+    } finally {
+      applyingRef.current = false;
+      setApplying(false);
     }
   }
 
@@ -105,6 +163,20 @@ export function GLMarkerEffectPopover({
             ✕
           </button>
         </header>
+        {questionCamp || questionAvantApplication ? (
+          <div className="gl-marker-effect-popover__body" data-testid="gl-camp-question">
+            {marker?.description ? <p>{marker.description}</p> : null}
+            <p>
+              <strong>{QUESTION_ARRIVEE_CAMP}</strong>
+            </p>
+            <p className="gl-hint">{AIDE_ARRIVEE_CAMP}</p>
+          </div>
+        ) : null}
+        {arriveeAppliquee || arrival?.summary ? (
+          <p role="status" data-testid="gl-camp-resultat">
+            {texteArriveeCamp(arriveeAppliquee || arrival.summary)}
+          </p>
+        ) : null}
         {loading ? <p className="gl-hint">Chargement…</p> : null}
         {externalError ? (
           <p className="gl-error" role="alert">
@@ -165,16 +237,55 @@ export function GLMarkerEffectPopover({
             {applyError}
           </p>
         ) : null}
-        <footer className="gl-marker-effect-popover__footer">
-          {showManualApply || choixDuProf ? (
-            <GLButton type="button" onClick={applyEffects}>
-              Appliquer les effets (MJ)
+        {questionCamp ? (
+          <footer className="gl-marker-effect-popover__footer">
+            <GLButton type="button" onClick={() => onRepondreCamp?.(true)}>
+              Oui, compter l’arrivée
             </GLButton>
-          ) : null}
-          <GLButton type="button" variant="secondary" onClick={onClose}>
-            {choixDuProf ? 'Ne pas appliquer' : 'Fermer'}
-          </GLButton>
-        </footer>
+            <GLButton type="button" variant="secondary" onClick={() => onRepondreCamp?.(false)}>
+              Non, seulement déplacer
+            </GLButton>
+          </footer>
+        ) : questionAvantApplication ? (
+          <footer className="gl-marker-effect-popover__footer">
+            <GLButton type="button" onClick={() => applyEffects(true)} disabled={applying}>
+              Oui, compter l’arrivée
+            </GLButton>
+            <GLButton
+              type="button"
+              variant="secondary"
+              onClick={() => applyEffects(false)}
+              disabled={applying}
+            >
+              Non, seulement appliquer
+            </GLButton>
+            <GLButton
+              type="button"
+              variant="ghost"
+              onClick={() => setQuestionAvantApplication(false)}
+              disabled={applying}
+            >
+              Annuler
+            </GLButton>
+          </footer>
+        ) : arriveeAppliquee ? (
+          <footer className="gl-marker-effect-popover__footer">
+            <GLButton type="button" onClick={onClose}>
+              Fermer
+            </GLButton>
+          </footer>
+        ) : (
+          <footer className="gl-marker-effect-popover__footer">
+            {showManualApply || choixDuProf ? (
+              <GLButton type="button" onClick={() => applyEffects()} disabled={applying}>
+                Appliquer les effets (MJ)
+              </GLButton>
+            ) : null}
+            <GLButton type="button" variant="secondary" onClick={onClose}>
+              {choixDuProf ? 'Ne pas appliquer' : 'Fermer'}
+            </GLButton>
+          </footer>
+        )}
       </div>
     </div>
   );

@@ -80,6 +80,24 @@ async function setTenirDelay(request, adminToken, seconds) {
   expect(res.ok()).toBeTruthy();
 }
 
+/**
+ * Le récit est un sous-onglet du carnet, soumis au module `journalEnabled` : la spec l'allume
+ * elle-même au lieu de dépendre de ce qu'un autre test a laissé sur la base (audit 01/12 T2).
+ */
+let journalAvant = null;
+async function setJournalModule(request, adminToken, value) {
+  if (journalAvant === null) {
+    const cfg = await request.get('/api/gl/auth/config');
+    expect(cfg.ok()).toBeTruthy();
+    journalAvant = (await cfg.json())?.modules?.journalEnabled !== false;
+  }
+  const res = await request.put('/api/gl/admin/settings/modules.journal_enabled', {
+    headers: { Authorization: `Bearer ${adminToken}` },
+    data: { value },
+  });
+  expect(res.ok()).toBeTruthy();
+}
+
 async function loginPlayer(page, seeded) {
   await mountGlSession(page, {
     token: seeded.playerToken,
@@ -123,6 +141,9 @@ test.describe('G&L — page Histoire « Marquer comme lu »', () => {
   test.afterAll(async ({ request }) => {
     if (seeded) await setGating(request, seeded.adminToken, false);
     if (seeded) await setTenirDelay(request, seeded.adminToken, 0);
+    if (seeded && journalAvant !== null) {
+      await setJournalModule(request, seeded.adminToken, journalAvant);
+    }
     if (seeded) {
       const first = await queryOne('SELECT id FROM gl_chapters ORDER BY order_index, id LIMIT 1');
       await execute('UPDATE gl_games SET chapter_id = ? WHERE id = ?', [first.id, seeded.gameId]);
@@ -136,6 +157,7 @@ test.describe('G&L — page Histoire « Marquer comme lu »', () => {
   }) => {
     seeded = await seedGlScenario('histoire');
     createdChapters.push(await useChapter(seeded, 1));
+    await setJournalModule(request, seeded.adminToken, true);
     await setGating(request, seeded.adminToken, true);
     await setTenirDelay(request, seeded.adminToken, 3600);
     await routeFakeMedia(page);
@@ -211,6 +233,7 @@ test.describe('G&L — page Histoire « Marquer comme lu »', () => {
   }) => {
     seeded = seeded || (await seedGlScenario('histoire-p4'));
     createdChapters.push(await useChapter(seeded, 4));
+    await setJournalModule(request, seeded.adminToken, true);
     await setGating(request, seeded.adminToken, true);
     await routeFakeMedia(page);
     await page.setViewportSize({ width: 1024, height: 768 });

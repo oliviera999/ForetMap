@@ -28,7 +28,8 @@ const {
 } = require('./helpers/glTenirFixtures');
 const { appliquerHeritagesTx } = require('../lib/glHeritage');
 const { getGameplaySettings } = require('../lib/glSettings');
-const { createTenirSpell } = require('../lib/glSpellTenirEdit');
+const { createTenirSpell, prochainCodeGrimoire } = require('../lib/glSpellTenirEdit');
+const { codesSortsDuFichier } = require('../lib/glTenirSync');
 
 let ctx;
 const auth = (t) => ({ Authorization: `Bearer ${t}` });
@@ -671,4 +672,19 @@ test('Esquive : 1/trimestre/élève (prof) ; sort proposé → 409 ; Lumière �
   const lumiere = await draft(ctx.adminToken, { spellCode: 'SL050', teamId: lA().id });
   assert.equal(lumiere.status, 400, JSON.stringify(lumiere.body));
   assert.match(lumiere.body.error, /pas disponible pour ce chapitre/);
+});
+
+// Audit du 01/12/2026, S22 : un sort créé à l'écran ne reçoit jamais un code de `sorts.json`.
+test('S22 — prochainCodeGrimoire saute les codes du fichier absents de la base', async () => {
+  const fichier = codesSortsDuFichier();
+  assert.ok(fichier.has('SL049'), 'SL049 est dans sorts.json');
+  // Base où le plus grand code est SL048 : SL049 (dans le fichier) ne doit pas être rendu.
+  const base = { queryAll: async () => [{ spell_code: 'SL001' }, { spell_code: 'SL048' }] };
+  const code = await prochainCodeGrimoire(base);
+  assert.match(code, /^SL\d{3}$/);
+  assert.ok(!fichier.has(code), `${code} est déjà un code du fichier`);
+  assert.ok(Number(code.slice(2)) > 48);
+  // Base vide : le premier code rendu n'est pas non plus un code du fichier.
+  const premier = await prochainCodeGrimoire({ queryAll: async () => [] });
+  assert.ok(!fichier.has(premier), `${premier} est déjà un code du fichier`);
 });

@@ -87,17 +87,20 @@ test('passage en phase « jeu »', async () => {
     .expect(200);
 });
 
-for (const [code, nom, i, j] of [
-  ['SL037', 'Lanterne', 2, 3],
-  ['SL039', 'Bourrasque', 2, 3],
-  ['SL042', 'Sentier', 0, 1],
+// S32 (audit du 03/12/2026) : la Bourrasque vise une autre équipe — sa cible est donnée dès
+// l'ouverture du pot (Gnomes A, qui n'est ni l'équipe i ni l'équipe j).
+for (const [code, nom, i, j, effectParams] of [
+  ['SL037', 'Lanterne', 2, 3, undefined],
+  ['SL039', 'Bourrasque', 2, 3, { targetTeamId: null }],
+  ['SL042', 'Sentier', 0, 1, undefined],
 ]) {
   test(`S1, scénario A — ${nom} : le prof demande une autre équipe, il reçoit un pot de cette équipe`, async () => {
-    const pourA = await pot(ctx.adminToken, { spellCode: code, teamId: team(i).id });
+    const params = effectParams ? { effectParams: { targetTeamId: Number(team(0).id) } } : {};
+    const pourA = await pot(ctx.adminToken, { spellCode: code, teamId: team(i).id, ...params });
     assert.equal(pourA.status, 201, JSON.stringify(pourA.body));
     assert.equal(pourA.body.draft.teamId, Number(team(i).id));
 
-    const pourB = await pot(ctx.adminToken, { spellCode: code, teamId: team(j).id });
+    const pourB = await pot(ctx.adminToken, { spellCode: code, teamId: team(j).id, ...params });
     assert.equal(pourB.status, 201, JSON.stringify(pourB.body));
     assert.notEqual(pourB.body.draft.id, pourA.body.draft.id, 'un pot neuf pour l’autre équipe');
     assert.equal(pourB.body.draft.teamId, Number(team(j).id));
@@ -111,7 +114,7 @@ for (const [code, nom, i, j] of [
     assert.equal((await ligne(pourA.body.draft.id)).status, 'cancelled', 'l’ancien pot est annulé');
 
     // La même demande reprend bien le même pot.
-    const encoreB = await pot(ctx.adminToken, { spellCode: code, teamId: team(j).id });
+    const encoreB = await pot(ctx.adminToken, { spellCode: code, teamId: team(j).id, ...params });
     assert.equal(encoreB.status, 201, JSON.stringify(encoreB.body));
     assert.equal(encoreB.body.draft.id, pourB.body.draft.id);
     await fermer(ctx.adminToken, pourB.body.draft.id).expect(200);
@@ -143,8 +146,12 @@ test('S1, scénario C — Cordée : rouverte avec une autre partenaire, le pot p
 test('S2 — deux « pas moi » au même instant : les deux sont gardés', async () => {
   const [a, e, i] = membres(0);
   assert.ok(a && e && i, 'trois membres chez les Gnomes A');
-  // Abri (SL043) : 2 gemmes, fenêtre « jeu ».
-  const cree = await pot(a.token, { spellCode: 'SL043', teamId: team(0).id });
+  // Abri (SL043) : 2 gemmes, fenêtre « jeu » ; il vise une autre équipe (S32).
+  const cree = await pot(a.token, {
+    spellCode: 'SL043',
+    teamId: team(0).id,
+    effectParams: { targetTeamId: team(2).id },
+  });
   assert.equal(cree.status, 201, JSON.stringify(cree.body));
   const draftId = cree.body.draft.id;
 
@@ -220,3 +227,31 @@ test('S12 — pot repris dans le même tour : il suit la réserve et les soldes,
     .set(auth(a.token));
   assert.equal(lance.status, 200, JSON.stringify(lance.body));
 });
+
+// Audit du 03/12/2026, S32 (choix du prof du 02/12 : Abri et Farce aussi) : un sort qui vise une
+// autre équipe ne s'ouvre pas sans elle — avant, le pot se finançait puis échouait au lancement
+// au texte technique « targetTeamId requis ».
+const MESSAGE_CIBLE = 'Choisissez l’équipe visée. Rien n’est dépensé.';
+
+for (const [code, nom, i] of [
+  ['SL039', 'Bourrasque', 2],
+  ['SL043', 'Abri', 1],
+]) {
+  test(`S32 — ${nom} sans cible : 400 au texte clair, aucun pot ouvert`, async () => {
+    const avant = await db.queryOne(
+      'SELECT COUNT(*) AS n FROM gl_spell_cast_drafts WHERE game_id = ? AND spell_code = ?',
+      [ctx.game.id, code],
+    );
+    for (const token of [membres(i)[0].token, ctx.adminToken]) {
+      const refus = await pot(token, { spellCode: code, teamId: team(i).id });
+      assert.equal(refus.status, 400, JSON.stringify(refus.body));
+      assert.equal(refus.body.code, 'SPELL_PARAM_CIBLE');
+      assert.equal(refus.body.error, MESSAGE_CIBLE);
+    }
+    const apres = await db.queryOne(
+      'SELECT COUNT(*) AS n FROM gl_spell_cast_drafts WHERE game_id = ? AND spell_code = ?',
+      [ctx.game.id, code],
+    );
+    assert.equal(Number(apres.n), Number(avant.n), 'aucun pot ouvert');
+  });
+}

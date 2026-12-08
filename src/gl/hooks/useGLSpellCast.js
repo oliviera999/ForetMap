@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { jitteredRefreshDelay } from '../../utils/realtimeRefreshDelay';
 import { apiGL } from '../services/apiGL.js';
 import { acquireGlSocket, subscribeGlGame } from '../realtime/glSocketClient.js';
+import { GL_TEMPS_REEL_REFUSE, effacerRefusTempsReel } from '../constants/tempsReel.js';
 
 export function useGLSpellCast({ token, gameId, enabled, onCastComplete }) {
   const [draft, setDraft] = useState(null);
@@ -154,7 +155,16 @@ export function useGLSpellCast({ token, gameId, enabled, onCastComplete }) {
     if (!token || !gameId || !enabled) return undefined;
     const { socket, release } = acquireGlSocket(token);
     if (!socket) return undefined;
-    const unsubGame = subscribeGlGame(token, gameId);
+    // A26 (audit du 02/12) : sorti de la salle, l'assistant le dit (le pot ne se met plus à jour
+    // seul) ; rendu à la salle, il relit le pot ouvert ici et le message s'efface.
+    const unsubGame = subscribeGlGame(token, gameId, {
+      onRefused: () => setError(GL_TEMPS_REEL_REFUSE),
+      onRetour: () => {
+        setError(effacerRefusTempsReel);
+        const current = draftRef.current?.id;
+        if (current != null) scheduleDraftRefresh(current);
+      },
+    });
     const onDraft = (evt) => {
       if (Number(evt?.gameId) !== Number(gameId)) return;
       // Seul le pot ouvert ici compte : en parallèle, le pot d'une autre équipe ne doit ni

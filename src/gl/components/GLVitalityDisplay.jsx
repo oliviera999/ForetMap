@@ -68,7 +68,7 @@ export function GLVitalityBadge({
       {plume ? (
         <span
           className="gl-vitality-plume foretmap-emoji-text-mixed"
-          title="Une plume est posée sur ta bourse : une gemme est partie au nid. Elle reviendra à la prochaine page trouvée."
+          title="Une plume est posée sur ta bourse : une gemme est partie au nid. Une page trouvée la rendra à qui en a besoin ; sinon, elle te reviendra à la fin du chapitre si ta bourse a de la place."
           aria-label="Plume : une gemme au nid"
         >
           🪶

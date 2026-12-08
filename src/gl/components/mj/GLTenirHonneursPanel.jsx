@@ -6,7 +6,8 @@ import { GLButton } from '../ui/GLButton.jsx';
  * Console MJ « Tenir à deux » (spec § 11–13) : exports CSV de la classe (Team Spirit, badges),
  * mission réussie (sceau + titre), Lettres et chimères à relire. Les badges individuels
  * (vitrine, badge décerné avec un mot) vivent dans `GLTenirRewardsPanel`. Aucun classement,
- * aucune bourse.
+ * aucune bourse. Tant qu'aucun honneur n'est attribué, l'aperçu servi au seul prof dit, pour
+ * chaque honneur et sceau, l'équipe en tête et sa valeur (audit du 01/12/2026, lot M).
  */
 export function GLTenirHonneursPanel({ game, teams = [], onReloadGame, showFailure }) {
   const gameId = game?.id;
@@ -17,6 +18,9 @@ export function GLTenirHonneursPanel({ game, teams = [], onReloadGame, showFailu
   const [pistes, setPistes] = useState({});
   const [chimeres, setChimeres] = useState([]);
   const [honneurs, setHonneurs] = useState([]);
+  // Aperçu (prof seulement : la route ne le sert à personne d'autre) — honneurs tels qu'ils
+  // seraient attribués maintenant (audit du 01/12/2026, lot M).
+  const [apercu, setApercu] = useState(null);
   const [missionForm, setMissionForm] = useState({ teamId: '', missionCode: '' });
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -33,6 +37,7 @@ export function GLTenirHonneursPanel({ game, teams = [], onReloadGame, showFailu
     setPlumes(p.plumes || []);
     setChimeres(c.chimeres || []);
     setHonneurs(h.honneurs || []);
+    setApercu(h.apercu || null);
   }, [gameId]);
 
   useEffect(() => {
@@ -71,6 +76,16 @@ export function GLTenirHonneursPanel({ game, teams = [], onReloadGame, showFailu
 
   if (!gameId) return null;
   const aRelire = plumes.filter((p) => p.statut === 'proposee');
+  const nomDEquipe = (teamId) =>
+    teams.find((t) => Number(t.id) === Number(teamId))?.name || `Équipe ${teamId}`;
+  const lignesApercu = apercu
+    ? [...(apercu.honneurs || []), ...(apercu.sceaux || [])].map((h) => ({
+        cle: h.honneur,
+        texte: `${h.honneurLibelle || h.honneur} : ${h.teamName || nomDEquipe(h.teamId)}${
+          h.valeurLibelle ? ` (${h.valeurLibelle})` : ''
+        }`,
+      }))
+    : [];
   const chimeresAValider = chimeres.filter((c) => c.statut === 'proposee');
 
   return (
@@ -101,7 +116,19 @@ export function GLTenirHonneursPanel({ game, teams = [], onReloadGame, showFailu
           ))}
         </ul>
       ) : (
-        <p className="gl-hint">Les honneurs et sceaux s’attribuent à la clôture du chapitre.</p>
+        <>
+          <p className="gl-hint">Les honneurs et sceaux s’attribuent à la clôture du chapitre.</p>
+          {lignesApercu.length ? (
+            <div className="gl-tenir-honneurs__apercu" data-testid="gl-tenir-honneurs-apercu">
+              <h4>Si le chapitre se fermait maintenant</h4>
+              <ul className="gl-tenir-honneurs__liste">
+                {lignesApercu.map((l) => (
+                  <li key={l.cle}>{l.texte}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </>
       )}
 
       <form

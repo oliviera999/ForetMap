@@ -15,8 +15,9 @@ export function GLContentLibraryAuditPanel({ report, busy, onRun }) {
       <h3>Audit des conventions</h3>
       <p className="gl-hint">
         Vérifie les liaisons par nom de fichier (plateaux, biomes, feuillets, scènes de récit,
-        intro, audio) : ressources requises manquantes et clés <code>recit_*</code> mal nommées
-        (invisibles en jeu).
+        intro, audio, table de jeu, « Mon sac ») : ressources requises manquantes, images
+        facultatives absentes (le jeu montre alors un repli sobre) et clés <code>recit_*</code> mal
+        nommées (invisibles en jeu).
       </p>
       <GLButton type="button" disabled={busy} onClick={onRun}>
         {busy ? 'Audit en cours…' : 'Lancer l’audit'}
@@ -60,6 +61,21 @@ export function GLContentLibraryAuditPanel({ report, busy, onRun }) {
           ) : (
             <p className="gl-success">Toutes les ressources requises sont présentes.</p>
           )}
+          {Array.isArray(report.optionalMissing) && report.optionalMissing.length > 0 ? (
+            <div>
+              <p className="gl-hint">
+                ○ {report.optionalMissing.length} image(s) facultative(s) absente(s) — à téléverser
+                sous ce nom de fichier ; d’ici là, le jeu affiche un repli :
+              </p>
+              <ul className="gl-content-library__warnings">
+                {report.optionalMissing.map((row) => (
+                  <li key={`${row.category}-${row.ref}`}>
+                    [{row.category}] {row.ref} → <code>GL_{row.slug}</code>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
           {Array.isArray(report.ok) &&
           report.ok.some((row) => row.category === 'chapitre-recit') ? (
             <p className="gl-hint">

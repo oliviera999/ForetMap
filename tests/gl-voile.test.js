@@ -21,10 +21,18 @@ const {
   readPlayerBourses,
   setGlSetting,
 } = require('./helpers/glTenirFixtures');
-const { retreatVoileTx } = require('../lib/glVoile');
+const { retreatVoileTx, advanceVoileTx } = require('../lib/glVoile');
+const { resolveTenirSettings } = require('../lib/glTenir');
+const { getGameplaySettings } = require('../lib/glSettings');
 const { invalidateGameplayCache } = require('../lib/glSettings');
 
 let ctx;
+/** Valeur du bonus du dé gris avant la suite (null : ligne absente). */
+let bonusAvant = null;
+/** Valeur du plancher de pâlissement avant la suite (null : ligne absente). */
+let plancherAvant = null;
+/** Rangs de case de cz-p1-01 et cz-p1-02 après l'import, avant que la suite les force. */
+let rangsAvant = [];
 const auth = (t) => ({ Authorization: `Bearer ${t}` });
 const api = (path) => `/api/gl/games/${ctx.game.id}${path}`;
 
@@ -39,11 +47,24 @@ before(async () => {
   ctx = await createTenirGame({ stamp: Date.now() });
   await importExempleChasse(db, { game: ctx.game });
   await request(app).get(api('/tenir')).set(auth(ctx.adminToken)).expect(200);
+  // T11 (audit du 03/12) : photo des réglages que la suite force, rendue telle quelle en `after()`.
+  rangsAvant = await db.queryAll(
+    'SELECT id, rang_case FROM gl_chasse_zones WHERE zone_key IN (?, ?)',
+    ['cz-p1-01', 'cz-p1-02'],
+  );
+  const plancher = await queryOne('SELECT value_json FROM gl_settings WHERE `key` = ?', [
+    'gameplay.tenir_palissement_rang_plancher',
+  ]);
+  plancherAvant = plancher ? plancher.value_json : null;
   // E3 (plancher de pâlissement, défaut 8) : cette suite vérifie le pâlissement « d'avant »
   // (toute zone sous le voile pâlit) ; le plancher est testé dans gl-tenir-equilibrage.
   await setGlSetting('gameplay.tenir_palissement_rang_plancher', 0);
   // E1 (bonus du dé gris {1:3,…} depuis le 8 novembre 2026) : cette suite garde l'arithmétique
   // d'origine (bonus 4 au plateau 1) ; la valeur E1 est testée dans gl-tenir-equilibrage.
+  const avant = await queryOne('SELECT value_json FROM gl_settings WHERE `key` = ?', [
+    'gameplay.tenir_voile_bonus_par_plateau',
+  ]);
+  bonusAvant = avant ? avant.value_json : null;
   await setGlSetting('gameplay.tenir_voile_bonus_par_plateau', { 1: 4, 2: 4, 3: 5, 4: 6 });
   // Rangs de case connus : cz-p1-01 près du départ, cz-p1-02 près du camp.
   await execute('UPDATE gl_chasse_zones SET rang_case = 2 WHERE zone_key = ?', ['cz-p1-01']);
@@ -60,11 +81,30 @@ before(async () => {
   await ouvrirTourEnJeu(request, app, ctx);
 });
 
+/** Rend un réglage G&L tel qu'il était : ligne supprimée si elle était absente. */
+async function restaurerReglage(key, valeurAvant) {
+  if (valeurAvant === null) {
+    await execute('DELETE FROM gl_settings WHERE `key` = ?', [key]);
+  } else {
+    await execute('UPDATE gl_settings SET value_json = ?, updated_at = NOW() WHERE `key` = ?', [
+      typeof valeurAvant === 'string' ? valeurAvant : JSON.stringify(valeurAvant),
+      key,
+    ]);
+  }
+}
+
 after(async () => {
-  await setGlSetting('gameplay.tenir_palissement_rang_plancher', 8);
-  await execute('DELETE FROM gl_settings WHERE `key` = ?', [
-    'gameplay.tenir_voile_bonus_par_plateau',
-  ]);
+  // T5 (audit du 02/12) et T11 (audit du 03/12) : remettre les valeurs trouvées au lieu d'une
+  // valeur devinée (plancher à 8) ou d'une suppression, qui laissaient les fichiers suivants
+  // sur un état que la base n'avait pas.
+  await restaurerReglage('gameplay.tenir_palissement_rang_plancher', plancherAvant);
+  await restaurerReglage('gameplay.tenir_voile_bonus_par_plateau', bonusAvant);
+  for (const zone of rangsAvant) {
+    await execute('UPDATE gl_chasse_zones SET rang_case = ? WHERE id = ?', [
+      zone.rang_case,
+      zone.id,
+    ]);
+  }
   invalidateGameplayCache();
 });
 
@@ -241,4 +281,56 @@ test('« le voile dort » : pas d’avance ; recul jamais sous −1 ; une seule 
     ctx.game.id,
   ]);
   assert.equal(Number(state.voile_position), 10);
+});
+
+test('M21 : pâlissement réglé à 0 (pourcentage ou maximum) → aucune page ne pâlit', async () => {
+  const zone = await zoneId('cz-p1-02');
+  const settings = await getGameplaySettings();
+  const game = await queryOne(
+    `SELECT g.*, ch.plateau_number FROM gl_games g LEFT JOIN gl_chapters ch ON ch.id = g.chapter_id WHERE g.id = ?`,
+    [ctx.game.id],
+  );
+  const base = resolveTenirSettings(settings, game);
+  const palissement = async () =>
+    JSON.parse(
+      (
+        await queryOne(
+          'SELECT palissement_json AS p FROM gl_game_chasse_pages WHERE game_id = ? AND zone_id = ?',
+          [ctx.game.id, zone],
+        )
+      ).p || '{}',
+    );
+  let round = 1000;
+  for (const reglage of [
+    { palissement_pct: 0, palissement_max: 50 },
+    { palissement_pct: 10, palissement_max: 0 },
+  ]) {
+    // Page trouvée non lue par Licornes A, jamais pâlie ; voile repoussé avant le départ.
+    await execute(
+      "UPDATE gl_game_chasse_pages SET etat = 'trouvee', trouvee_par_team_id = ?, palissement_json = '{}' WHERE game_id = ? AND zone_id = ?",
+      [ctx.teams[2].id, ctx.game.id, zone],
+    );
+    await execute('UPDATE gl_game_tenir_state SET voile_position = -1 WHERE game_id = ?', [
+      ctx.game.id,
+    ]);
+    round += 1;
+    const events = await withTransaction((tx) =>
+      advanceVoileTx(tx, {
+        gameId: ctx.game.id,
+        roundNumber: round,
+        total: 20,
+        settings,
+        resolved: { ...base, ...reglage },
+      }),
+    );
+    const avance = events.find((e) => e.eventType === 'voile_avance');
+    assert.ok(avance, 'le voile avance');
+    assert.ok(avance.payload.teamsUnderVoile.includes(ctx.teams[2].id), 'Licornes A recouvertes');
+    assert.deepEqual(
+      avance.payload.pagesPalies,
+      [],
+      `aucune page ne pâlit (${JSON.stringify(reglage)})`,
+    );
+    assert.deepEqual(await palissement(), {}, 'palissement_json inchangé');
+  }
 });

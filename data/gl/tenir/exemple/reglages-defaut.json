@@ -39,7 +39,7 @@
     "pages_par_semaine": 4,
     "voile": true,
     "voile_bonus_par_plateau": {
-      "1": 4,
+      "1": 3,
       "2": 4,
       "3": 5,
       "4": 6

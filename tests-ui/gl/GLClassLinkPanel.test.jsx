@@ -2,6 +2,7 @@ import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import {
   GLClassLinkPanel,
+  rangsDesDemandes,
   resumeDesTablettes,
 } from '../../src/gl/components/mj/GLClassLinkPanel.jsx';
 
@@ -125,5 +126,65 @@ describe('GLClassLinkPanel — une ligne, dépliée au toucher (K6)', () => {
       ),
     );
     expect(screen.queryByTestId('gl-class-link-detail')).toBeNull();
+  });
+});
+
+describe('GLClassLinkPanel — « Tout accepter », première tablette par équipe (A17)', () => {
+  beforeEach(() => {
+    apiGlMock.mockReset();
+  });
+  afterEach(() => cleanup());
+
+  test('rang de chaque demande : tablettes connectées, puis demandes plus anciennes', () => {
+    const rangs = rangsDesDemandes(
+      [session(11, 1)],
+      [
+        { id: 91, teamId: 2 },
+        { id: 92, teamId: 2 },
+        { id: 93, teamId: 1 },
+      ],
+    );
+    expect([rangs.get(91), rangs.get(92), rangs.get(93)]).toEqual([1, 2, 2]);
+    expect(rangsDesDemandes([], []).size).toBe(0);
+  });
+
+  test('une deuxième demande pour une équipe est signalée, avec l’aide de « Tout accepter »', async () => {
+    servir({
+      demandes: [
+        { id: 91, teamId: 2, resteSecondes: 100 },
+        { id: 92, teamId: 2, resteSecondes: 110 },
+        { id: 93, teamId: 1, resteSecondes: 115 },
+      ],
+    });
+    render(<GLClassLinkPanel game={game} teams={teams} />);
+    await screen.findByTestId('gl-class-link-demandes');
+    expect(screen.queryByTestId('gl-class-link-demande-rang-91')).toBeNull();
+    expect(screen.queryByTestId('gl-class-link-demande-rang-93')).toBeNull();
+    expect(screen.getByTestId('gl-class-link-demande-rang-92')).toHaveTextContent(
+      '2e tablette pour cette équipe',
+    );
+    expect(screen.getByTestId('gl-class-link-suivantes')).toHaveTextContent(
+      'première tablette de chaque équipe',
+    );
+  });
+
+  test('une demande pour une équipe déjà servie est signalée ; une seule demande par équipe ne l’est pas', async () => {
+    servir({
+      sessions: [session(11, 1)],
+      demandes: [
+        { id: 93, teamId: 1, resteSecondes: 115 },
+        { id: 94, teamId: 2, resteSecondes: 115 },
+      ],
+    });
+    render(<GLClassLinkPanel game={game} teams={teams} />);
+    await screen.findByTestId('gl-class-link-demandes');
+    expect(screen.getByTestId('gl-class-link-demande-rang-93')).toHaveTextContent('2e tablette');
+    expect(screen.queryByTestId('gl-class-link-demande-rang-94')).toBeNull();
+    cleanup();
+
+    servir({ demandes: [{ id: 95, teamId: 2, resteSecondes: 100 }] });
+    render(<GLClassLinkPanel game={game} teams={teams} />);
+    await screen.findByTestId('gl-class-link-demandes');
+    expect(screen.queryByTestId('gl-class-link-suivantes')).toBeNull();
   });
 });

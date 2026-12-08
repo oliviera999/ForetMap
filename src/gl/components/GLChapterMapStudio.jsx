@@ -38,6 +38,57 @@ function sameDraft(a, b) {
   return a === b || JSON.stringify(a) === JSON.stringify(b);
 }
 
+/**
+ * Avis d'un chemin modifié pendant une partie `live` ou `paused` (audit G&L du 03/12, C29) :
+ * 409 `CHEMIN_EN_JEU`, ou `REPERE_OCCUPE` enrichi de `changement` et `parties`.
+ * @param {string|null|undefined} changement
+ */
+function messageCheminEnJeu(changement) {
+  switch (changement) {
+    case 'camp_ajoute':
+      return 'Une partie en cours utilise ce chemin : la nouvelle case deviendra le camp, et les équipes déjà arrivées en repartiront.';
+    case 'camp_supprime':
+      return 'Une partie en cours utilise ce chemin : la case d’avant deviendra le camp, et les équipes qui y sont y entreront sans arrivée.';
+    case 'ordre':
+      return 'Une partie en cours utilise ce chemin : l’ordre des cases changera pour les équipes.';
+    default:
+      return 'Une partie utilise ce chapitre : les équipes plus loin changeront de numéro de case.';
+  }
+}
+
+/** Le 409 nomme-t-il un changement de structure pendant une partie en jeu ? */
+function avisCheminEnJeu(body) {
+  const parties = Array.isArray(body?.parties) ? body.parties : [];
+  if (!body?.changement || parties.length === 0) return null;
+  return messageCheminEnJeu(body.changement);
+}
+
+/**
+ * Seconde confirmation d'une suppression de repère occupé (audit G&L du 02/12, C26) : nomme les
+ * équipes renvoyées au départ, au singulier ou au pluriel. Si la case est aussi un changement de
+ * structure d'un chemin en jeu (C29), l'avis s'ajoute dans le même message.
+ * @param {Array<{ teamId?: number, teamName?: string, gameId?: number, gameName?: string }>} [equipes]
+ * @param {string|null} [avisChemin]
+ */
+function messageRepereOccupe(equipes, avisChemin = null) {
+  const list = Array.isArray(equipes) ? equipes : [];
+  const noms = list
+    .map((e) => {
+      const equipe = String(e?.teamName || '').trim() || `équipe n° ${e?.teamId ?? '?'}`;
+      const partie = String(e?.gameName || '').trim() || `n° ${e?.gameId ?? '?'}`;
+      return `${equipe}, partie ${partie}`;
+    })
+    .join(' ; ');
+  const detail = noms ? ` (${noms})` : '';
+  const occupe =
+    list.length > 1
+      ? `Des équipes sont sur cette case${detail} : elles repartiront du départ.`
+      : `Une équipe est sur cette case${detail} : elle repartira du départ.`;
+  return avisChemin
+    ? `${occupe} ${avisChemin} Supprimer quand même ?`
+    : `${occupe} Supprimer quand même ?`;
+}
+
 export function GLChapterMapStudio({
   chapterId,
   chapterSlug,
@@ -61,6 +112,11 @@ export function GLChapterMapStudio({
     eventConfig: defaultEventConfigForQuestion(),
   });
   const [effectsDraft, setEffectsDraft] = useState({ effects: null, eventMeta: null });
+  // Séance d'ajout (audit G&L du 02/12, E31 c) : incrémentée à chaque bascule du mode ajout.
+  // `persistMarker` la capture ; une fois son POST abouti, la séance est marquée « créée » et
+  // un second envoi de la même séance (frappe tapée pendant le POST) ne crée pas de doublon.
+  const addSessionRef = useRef(0);
+  const createdAddSessionRef = useRef(-1);
   // Dernier type d'évènement connu : les défauts d'apparence ne suivent qu'un CHANGEMENT de type.
   const eventTypeRef = useRef('question');
   // Incrémenté à chaque remise à zéro du formulaire : change l'identité des deux rappels
@@ -238,6 +294,9 @@ export function GLChapterMapStudio({
 
   function selectMarker(marker) {
     if (zoneEditActive) return;
+    // E39 : sélectionner un repère clôt la séance d'ajout en cours ; un POST encore en vol ne
+    // videra pas ce formulaire à sa réponse.
+    addSessionRef.current += 1;
     setIsAddMode(false);
     setSelectedMarkerId(Number(marker.id));
     setMarkerForm(toFormFromMarker(marker));
@@ -312,22 +371,77 @@ export function GLChapterMapStudio({
     [markerForm, eventDraft, appearanceForm, effectsDraft],
   );
 
+  /**
+   * Écriture d'un repère qui peut changer la structure du chemin d'une partie en jeu (audit G&L
+   * du 03/12, C29) : sur 409 `CHEMIN_EN_JEU` (ou `REPERE_OCCUPE` pour une suppression),
+   * demande confirmation puis rappelle avec `?confirm=1`. Rend `false` si le prof refuse.
+   */
+  const writeMarkerConfirmed = useCallback(
+    async (path, method, body, confirmLabel = 'Modifier quand même') => {
+      try {
+        await apiGL(path, method, body);
+        return true;
+      } catch (err) {
+        if (err?.status !== 409) throw err;
+        let message;
+        if (err.code === 'CHEMIN_EN_JEU') {
+          message = `${messageCheminEnJeu(err.body?.changement)} ${confirmLabel} ?`;
+        } else if (err.code === 'REPERE_OCCUPE' && method === 'DELETE') {
+          message = messageRepereOccupe(err.body?.equipes, avisCheminEnJeu(err.body));
+        } else {
+          throw err;
+        }
+        // Toujours un libellé : sans lui, le bouton rouge dirait « Supprimer » (E40).
+        if (!(await confirm({ message, danger: true, confirmLabel }))) return false;
+        await apiGL(`${path}${path.includes('?') ? '&' : '?'}confirm=1`, method, body);
+        return true;
+      }
+    },
+    [confirm],
+  );
+
   const persistMarker = useCallback(async () => {
     if (!chapterId) return markerDraft;
     const payload = toMarkerPayload(markerForm, eventDraft, appearanceForm);
     if (!payload.label) throw new Error('Le label du repère est requis');
+    const addSession = addSessionRef.current;
+    const isCreation = !(selectedMarkerId != null && !isAddMode);
+    // Repère déjà créé par cette séance d'ajout : pas de second POST.
+    if (isCreation && createdAddSessionRef.current === addSession) return markerDraft;
     setSaving(true);
     try {
       if (selectedMarkerId != null && !isAddMode) {
-        await apiGL(`/api/gl/chapters/admin/markers/${selectedMarkerId}`, 'PUT', payload);
+        const sent = await writeMarkerConfirmed(
+          `/api/gl/chapters/admin/markers/${selectedMarkerId}`,
+          'PUT',
+          payload,
+        );
+        if (!sent) {
+          // Refus (C29) : rien n'est écrit. L'ordre revient à celui du repère, et la valeur
+          // rendue devient la ligne de base du hook : pas d'état d'erreur, pas de second envoi.
+          const orderIndex = Number(selectedMarker?.order_index ?? selectedMarker?.orderIndex ?? 0);
+          setMarkerForm((prev) => ({ ...prev, orderIndex }));
+          return { ...markerDraft, markerForm: { ...markerForm, orderIndex } };
+        }
         onInfo?.('Repère mis à jour');
         await onReload?.(chapterSlug);
         return markerDraft;
       }
-      await apiGL(`/api/gl/chapters/admin/${chapterId}/markers`, 'POST', payload);
+      const created = await writeMarkerConfirmed(
+        `/api/gl/chapters/admin/${chapterId}/markers`,
+        'POST',
+        payload,
+      );
+      // Refus (C29) : rien n'est créé, le formulaire reste ouvert, sans état d'erreur.
+      if (!created) return markerDraft;
+      createdAddSessionRef.current = addSession;
       onInfo?.('Repère ajouté');
-      setIsAddMode(false);
-      resetForm();
+      // E39 : la réponse ne referme le formulaire que si la séance d'ajout est toujours la
+      // même (le prof a pu sélectionner un repère, ou rouvrir un ajout, pendant le POST).
+      if (addSessionRef.current === addSession) {
+        setIsAddMode(false);
+        resetForm();
+      }
       await onReload?.(chapterSlug);
       return markerDraft;
     } catch (err) {
@@ -342,12 +456,14 @@ export function GLChapterMapStudio({
     eventDraft,
     appearanceForm,
     selectedMarkerId,
+    selectedMarker,
     isAddMode,
     onInfo,
     onError,
     onReload,
     chapterSlug,
     markerDraft,
+    writeMarkerConfirmed,
   ]);
 
   const { status: markerSaveStatus, error: markerSaveError } = useDebouncedAutoSave({
@@ -364,8 +480,12 @@ export function GLChapterMapStudio({
   async function deleteMarker() {
     if (selectedMarkerId == null) return;
     if (!(await confirm({ message: 'Supprimer ce repère ?', danger: true }))) return;
+    const path = `/api/gl/chapters/admin/markers/${selectedMarkerId}`;
     try {
-      await apiGL(`/api/gl/chapters/admin/markers/${selectedMarkerId}`, 'DELETE');
+      // Case occupée par une équipe d'une partie non terminée (audit G&L du 02/12, C26), ou
+      // chemin d'une partie en jeu modifié (03/12, C29) : le serveur demande une confirmation.
+      const deleted = await writeMarkerConfirmed(path, 'DELETE', null, 'Supprimer quand même');
+      if (!deleted) return;
       onInfo?.('Repère supprimé');
       setIsAddMode(false);
       resetForm();
@@ -385,7 +505,12 @@ export function GLChapterMapStudio({
     }
     setSaving(true);
     try {
-      await apiGL(`/api/gl/chapters/admin/${chapterId}/markers`, 'POST', payload);
+      const created = await writeMarkerConfirmed(
+        `/api/gl/chapters/admin/${chapterId}/markers`,
+        'POST',
+        payload,
+      );
+      if (!created) return;
       onInfo?.('Repère dupliqué');
       setIsAddMode(false);
       resetForm();
@@ -461,6 +586,7 @@ export function GLChapterMapStudio({
       zoneEditor.cancelDrawMode();
     }
     resetForm();
+    addSessionRef.current += 1;
     setIsAddMode((prev) => !prev);
   };
 

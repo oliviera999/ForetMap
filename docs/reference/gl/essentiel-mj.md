@@ -168,7 +168,5 @@ seule.
 - **Une heure d'attente après une erreur** (fiche, Histoire) : c'est le réglage de la plateforme du lycée. La règle
   veut qu'une erreur ne coûte rien, pas même du temps ; l'écart est voulu, à juger en classe (revenir à
   zéro est un réglage).
-- **Le libellé du réglage de la question de case** (Réglages, « Tenir à deux ») promet encore un second jet après une
-  bonne réponse : il n'y en a pas, seule la case de plus (et la sonde) compte.
 - **Images de la table de jeu** : tant que la médiathèque ne les a pas, l'écran montre des dessins de repli. Tout
   marche.

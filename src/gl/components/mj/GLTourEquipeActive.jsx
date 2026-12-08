@@ -39,9 +39,11 @@ export function GLTourEquipeActive({
   vue = null,
   token = null,
   onReloadGame = null,
-  /** `{ derniere, fin, onSuivante, onVoile, onPasser }` : voir `GLTenirEcranEquipe`. */
+  /** `{ derniere, fin, occupe, onSuivante, onVoile, onPasser }` : voir `GLTenirEcranEquipe`. */
   finDuTour = null,
   pied = null,
+  /** J14 : compteur incrémenté par « Actualiser » de la console — l'écran se relit. */
+  relecture = 0,
 }) {
   const titreId = useId();
   const gameId = gameState?.game?.id || null;
@@ -116,6 +118,7 @@ export function GLTourEquipeActive({
           token={token}
           agirPourEquipe
           finDuTour={finDuTour}
+          relecture={relecture}
           onOuvrirPiste={piste.ouvrir}
           pisteIllisible={piste.estIllisible}
           board={

@@ -1,4 +1,5 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
+import { useState } from 'react';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import {
   GLSpellCastEffectParams,
@@ -44,6 +45,7 @@ function monter(props = {}) {
   const rendu = () => (
     <GLSpellCastEffectParams
       spell={props.spell || PROGRESSION}
+      teams={props.teams || []}
       teamId={2}
       gameId={7}
       value={valeur}
@@ -142,5 +144,159 @@ describe('GLSpellCastEffectParams — Progression, autant de cases que l’équi
     expect(screen.getAllByRole('radio')).toHaveLength(2);
     expect(screen.queryByTestId('gl-spell-pas-libre')).toBeNull();
     expect(apiGlMock).not.toHaveBeenCalled();
+  });
+});
+
+// Bourrasque (décision du 1er décembre 2026) : une équipe déjà au camp ne se vise pas. L'écran ne
+// propose que les cibles servies par `GET …/tenir/sorts` ; sans réponse, toutes restent proposées
+// (le serveur refuse alors avant tout débit).
+describe('Bourrasque : équipe au camp absente du choix de cible', () => {
+  const BOURRASQUE = {
+    spell_code: 'SL010',
+    nom: 'Bourrasque',
+    tenir_v2: true,
+    cible: 'autre_equipe',
+    effet_public: { type: 'move_delta_cible', choix: [-2] },
+  };
+  const EQUIPES = [
+    { id: 2, name: 'Licornes A', type: 'unicorn' },
+    { id: 3, name: 'Gnomes B', type: 'gnome' },
+    { id: 4, name: 'Gnomes C (au camp)', type: 'gnome' },
+  ];
+
+  beforeEach(() => {
+    apiGlMock.mockReset();
+  });
+
+  test('seules les cibles servies par le serveur sont proposées', async () => {
+    apiGlMock.mockResolvedValue({
+      moments: [{ key: 'pendant_tour', sorts: [{ code: 'SL010', cibles: [3] }] }],
+    });
+    render(
+      <GLSpellCastEffectParams
+        spell={BOURRASQUE}
+        teams={EQUIPES}
+        teamId={2}
+        gameId={7}
+        value={{}}
+        onChange={() => {}}
+        onSubmit={() => {}}
+      />,
+    );
+    await waitFor(() =>
+      expect(screen.queryByRole('option', { name: 'Gnomes C (au camp)' })).toBeNull(),
+    );
+    expect(screen.getByRole('option', { name: 'Gnomes B' })).toBeTruthy();
+    expect(apiGlMock).toHaveBeenCalledWith('/api/gl/games/7/tenir/sorts?teamId=2');
+  });
+
+  test('sans réponse du serveur, toutes les autres équipes restent proposées', async () => {
+    apiGlMock.mockRejectedValue(new Error('hors ligne'));
+    render(
+      <GLSpellCastEffectParams
+        spell={BOURRASQUE}
+        teams={EQUIPES}
+        teamId={2}
+        gameId={7}
+        value={{}}
+        onChange={() => {}}
+        onSubmit={() => {}}
+      />,
+    );
+    await waitFor(() => expect(apiGlMock).toHaveBeenCalled());
+    expect(screen.getByRole('option', { name: 'Gnomes B' })).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'Gnomes C (au camp)' })).toBeTruthy();
+  });
+
+  // Audit du 03/12/2026, S31 : une cible choisie avant la réponse du serveur, puis masquée par
+  // elle, était encore envoyée (menu « — », bouton actif).
+  test('S31 : cible choisie avant la réponse puis masquée → effacée, bouton désactivé', async () => {
+    let servirMaintenant;
+    apiGlMock.mockReturnValue(
+      new Promise((resolve) => {
+        servirMaintenant = resolve;
+      }),
+    );
+    // État tenu par un composant (l'effecteur de S31 appelle `onChange` depuis un effet).
+    let valeur = {};
+    const onSubmit = vi.fn();
+    const lire = () => valeur;
+    function Hote() {
+      const [v, setV] = useState({});
+      valeur = v;
+      return (
+        <GLSpellCastEffectParams
+          spell={BOURRASQUE}
+          teams={EQUIPES}
+          teamId={2}
+          gameId={7}
+          value={v}
+          onChange={setV}
+          onSubmit={onSubmit}
+        />
+      );
+    }
+    render(<Hote />);
+    await waitFor(() => expect(apiGlMock).toHaveBeenCalled());
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: '4' } });
+    expect(lire().targetTeamId).toBe(4);
+    expect(screen.getByRole('button', { name: 'Continuer' })).toBeEnabled();
+
+    servirMaintenant({
+      moments: [{ key: 'pendant_tour', sorts: [{ code: 'SL010', cibles: [3] }] }],
+    });
+    await waitFor(() =>
+      expect(screen.queryByRole('option', { name: 'Gnomes C (au camp)' })).toBeNull(),
+    );
+    await waitFor(() => expect(lire().targetTeamId).toBe(null));
+    expect(screen.getByRole('combobox')).toHaveValue('');
+    const continuer = screen.getByRole('button', { name: 'Continuer' });
+    expect(continuer).toBeDisabled();
+    fireEvent.click(continuer);
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  test('S31 : une cible absente de la liste servie ne rend pas le bouton actif', async () => {
+    apiGlMock.mockResolvedValue({
+      moments: [{ key: 'pendant_tour', sorts: [{ code: 'SL010', cibles: [3] }] }],
+    });
+    render(
+      <GLSpellCastEffectParams
+        spell={BOURRASQUE}
+        teams={EQUIPES}
+        teamId={2}
+        gameId={7}
+        value={{ targetTeamId: 4 }}
+        onChange={() => {}}
+        onSubmit={() => {}}
+      />,
+    );
+    await waitFor(() =>
+      expect(screen.queryByRole('option', { name: 'Gnomes C (au camp)' })).toBeNull(),
+    );
+    expect(screen.getByRole('button', { name: 'Continuer' })).toBeDisabled();
+  });
+
+  // S32 : une Bourrasque non lançable (fermée, impayable) n'est pas dans `moments` ; ses cibles
+  // viennent de `ciblesParSort`, à la racine de la réponse.
+  test('S32 : cibles lues dans `ciblesParSort` quand le sort n’est pas servi', async () => {
+    apiGlMock.mockResolvedValue({ moments: [], ciblesParSort: { SL010: [3] } });
+    monter({ spell: BOURRASQUE, teams: EQUIPES });
+    await waitFor(() =>
+      expect(screen.queryByRole('option', { name: 'Gnomes C (au camp)' })).toBeNull(),
+    );
+    expect(screen.getByRole('option', { name: 'Gnomes B' })).toBeTruthy();
+  });
+
+  test('S32 : liste connue et vide → « Aucune équipe ne peut être visée. », « Continuer » absent', async () => {
+    apiGlMock.mockResolvedValue({ moments: [], ciblesParSort: { SL010: [] } });
+    monter({ spell: BOURRASQUE, teams: EQUIPES });
+    expect(await screen.findByText('Aucune équipe ne peut être visée.')).toBeInTheDocument();
+    expect(screen.queryByRole('combobox')).toBeNull();
+    // Garde-fou 9 : le geste est fermé — absent, jamais grisé.
+    expect(screen.queryByRole('button', { name: 'Continuer' })).toBeNull();
+    expect(
+      screen.getByTestId('gl-spell-cast-params').querySelectorAll('button:disabled'),
+    ).toHaveLength(0);
   });
 });

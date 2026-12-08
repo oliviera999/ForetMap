@@ -1,5 +1,5 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { GLGlossaryView } from '../../src/gl/components/GLGlossaryView.jsx';
 
@@ -102,5 +102,49 @@ describe('GLGlossaryView', () => {
       expect(onOpenPopover).toHaveBeenCalledWith('GL0099');
       expect(onFocusHandled).toHaveBeenCalled();
     });
+  });
+
+  test('sans partie : un seul chargement (E22)', async () => {
+    vi.mocked(apiGL).mockResolvedValue({ biome: null, items: [] });
+
+    render(<GLGlossaryView gameState={null} focusCode={null} onOpenPopover={vi.fn()} />);
+
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(apiGL).toHaveBeenCalledTimes(1);
+  });
+
+  test('filtre changé pendant un chargement : la réponse périmée est ignorée (E22)', async () => {
+    const term = (code, terme) => ({
+      glossary_code: code,
+      terme,
+      categorie: 'biome',
+      categorie_label: 'Biome',
+      niveau: 'base',
+    });
+    let releaseSlow;
+    vi.mocked(apiGL).mockImplementation((url) => {
+      if (String(url).includes('categorie=faune')) {
+        return Promise.resolve({ items: [term('GL0002', 'Prédateur')] });
+      }
+      // Premier chargement (toutes catégories) : lent, il arrive après le filtré.
+      return new Promise((resolve) => {
+        releaseSlow = () => resolve({ items: [term('GL0001', 'Savane')] });
+      });
+    });
+
+    // Partie avec biomes : la course est isolée de la boucle « sans partie » (test précédent).
+    const gameState = { game: { chapter_biomes: [{ slug: 'sahara', nom: 'Sahara' }] } };
+    render(<GLGlossaryView gameState={gameState} focusCode={null} onOpenPopover={vi.fn()} />);
+    await waitFor(() => expect(apiGL).toHaveBeenCalledTimes(1));
+    fireEvent.change(screen.getByLabelText('Catégorie'), { target: { value: 'faune' } });
+    expect(await screen.findByText('Prédateur')).toBeInTheDocument();
+
+    await act(async () => {
+      releaseSlow();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    expect(screen.queryByText('Savane')).not.toBeInTheDocument();
+    expect(screen.getByText('Prédateur')).toBeInTheDocument();
   });
 });

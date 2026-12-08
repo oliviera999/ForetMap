@@ -1,4 +1,6 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { useState } from 'react';
+import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import {
   isSpellCastReady,
   sumContributionTotals,
@@ -10,6 +12,15 @@ import {
   buildContributionsSavePayload,
   buildSpellCastResultViewModel,
 } from '../../src/gl/utils/glSpellCastRules.js';
+import { GLSpellCastWizard } from '../../src/gl/components/GLSpellCastWizard.jsx';
+
+vi.mock('../../src/shared/components/AppDialogsProvider.jsx', () => ({
+  useAppDialogs: () => ({ confirm: vi.fn().mockResolvedValue(true), alert: vi.fn() }),
+}));
+const apiGlMock = vi.fn();
+vi.mock('../../src/gl/services/apiGL.js', () => ({
+  apiGL: (...args) => apiGlMock(...args),
+}));
 
 describe('glSpellCastRules', () => {
   it('isSpellCastReady exige égalité stricte par devise', () => {
@@ -147,5 +158,112 @@ describe('glSpellCastRules', () => {
         targetPlayerId: 2,
       }),
     ).toBe(false);
+  });
+});
+
+// Audit du 03/12/2026, S32 : dans l'assistant du prof, une erreur à l'ouverture du pot laissait
+// une étape « fund » sans pot, et « Ne pas lancer » rouvrait un pot de Bourrasque sans cible.
+describe('GLSpellCastWizard — prof, sort qui vise une autre équipe', () => {
+  const BOURRASQUE = {
+    spell_code: 'SL039',
+    nom: 'Bourrasque',
+    tenir_v2: true,
+    cible: 'autre_equipe',
+    cout_gemmes: 2,
+    effet_public: { type: 'move_delta_cible', choix: [3] },
+  };
+  const EQUIPES = [
+    { id: 5, name: 'Licornes A', type: 'unicorn' },
+    { id: 6, name: 'Gnomes A', type: 'gnome' },
+    { id: 7, name: 'Gnomes B', type: 'gnome' },
+  ];
+  const POT = {
+    id: 9,
+    spellCode: 'SL039',
+    teamId: 5,
+    required: { gems: 2, hearts: 0 },
+    roster: [{ playerId: 1, teamId: 5, teamName: 'Licornes A', pseudo: 'joueur-a' }],
+    presents: [1],
+    exclus: [],
+    contributions: [{ playerId: 1, gems: 2, hearts: 0 }],
+    casterKind: 'any',
+  };
+
+  function Banc({ startDraft, cancelDraft = vi.fn() }) {
+    const [draft, setDraft] = useState(null);
+    const spellCast = {
+      draft,
+      busy: false,
+      error: '',
+      startDraft: async (payload) => {
+        await startDraft(payload);
+        setDraft(POT);
+      },
+      cancelDraft: (id) => {
+        cancelDraft(id);
+        setDraft(null);
+      },
+      saveContributions: vi.fn(),
+      launch: vi.fn(),
+      exclure: vi.fn(),
+      reset: vi.fn(),
+    };
+    return (
+      <GLSpellCastWizard
+        open
+        onClose={() => {}}
+        spellCode="SL039"
+        teams={EQUIPES}
+        gameId={7}
+        playerId={null}
+        currentTeamId={5}
+        isStaff
+        spellCast={spellCast}
+        chapterSpells={[BOURRASQUE]}
+      />
+    );
+  }
+
+  async function choisirCibleEtContinuer() {
+    await waitFor(() => screen.getByTestId('gl-spell-cast-params'));
+    await waitFor(() => screen.getByRole('option', { name: 'Gnomes A' }));
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: '6' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Continuer' }));
+  }
+
+  beforeEach(() => {
+    apiGlMock.mockReset();
+    apiGlMock.mockResolvedValue({ moments: [], ciblesParSort: { SL039: [6, 7] } });
+  });
+
+  it('erreur à l’ouverture du pot → retour à l’étape des paramètres', async () => {
+    const startDraft = vi.fn().mockRejectedValue(new Error('refus'));
+    render(<Banc startDraft={startDraft} />);
+    await choisirCibleEtContinuer();
+    await waitFor(() =>
+      expect(startDraft).toHaveBeenCalledWith({
+        spellCode: 'SL039',
+        teamId: 5,
+        effectParams: { targetTeamId: 6 },
+      }),
+    );
+    await waitFor(() => screen.getByTestId('gl-spell-cast-params'));
+    expect(screen.queryByRole('button', { name: 'Ne pas lancer' })).toBeNull();
+  });
+
+  it('« Ne pas lancer » → retour aux paramètres, aucun pot rouvert sans cible', async () => {
+    const startDraft = vi.fn().mockResolvedValue(undefined);
+    const cancelDraft = vi.fn();
+    render(<Banc startDraft={startDraft} cancelDraft={cancelDraft} />);
+    await choisirCibleEtContinuer();
+    const nePas = await screen.findByRole('button', { name: 'Ne pas lancer' });
+    fireEvent.click(nePas);
+    expect(cancelDraft).toHaveBeenCalledWith(9);
+    await waitFor(() => screen.getByTestId('gl-spell-cast-params'));
+    expect(startDraft).toHaveBeenCalledTimes(1);
+    // Les paramètres repartent de zéro : la cible est à choisir de nouveau.
+    await waitFor(() => screen.getByRole('option', { name: 'Gnomes A' }));
+    expect(screen.getByRole('combobox')).toHaveValue('');
+    expect(screen.getByRole('button', { name: 'Continuer' })).toBeDisabled();
   });
 });

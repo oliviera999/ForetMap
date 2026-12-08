@@ -9,6 +9,7 @@ import { io } from 'socket.io-client';
 import { useGlGameRuntime, pickGuestChapter } from '../../src/gl/hooks/useGlGameRuntime.js';
 import { resetGlSocketClientForTests } from '../../src/gl/realtime/glSocketClient.js';
 import { GL_DEFAULT_GAMEPLAY } from '../../src/gl/utils/glGameplayRules.js';
+import { GL_TEMPS_REEL_REFUSE } from '../../src/gl/constants/tempsReel.js';
 
 function makeFakeSocket() {
   const handlers = {};
@@ -223,6 +224,87 @@ describe('useGlGameRuntime', () => {
     expect(fakeSocket.disconnect).toHaveBeenCalledTimes(1);
   });
 
+  /**
+   * Audit G&L du 02/12, A26 : la partie refusée par le serveur affiche le message du temps réel,
+   * se relit, et — la relecture passée — réessaie l'abonnement tout de suite ; rendue à la salle
+   * (`gl:game:subscribed`), elle se relit encore (les évènements manqués ne sont pas rejoués).
+   */
+  it('A26 : refus → message, relecture puis réabonnement immédiat ; accusé → relecture', async () => {
+    const fakeSocket = makeFakeSocket();
+    vi.mocked(io).mockImplementation(() => fakeSocket);
+    mockApiRoutes({
+      '/api/gl/chapters': [],
+      '/api/gl/auth/config': {},
+      '/api/gl/auth/me': { auth: { userType: 'gl_player', userId: 7, gameId: 42 } },
+      '/api/gl/gameplay-settings': { settings: {} },
+      '/api/gl/games/42': { game: { id: 42 }, teams: [] },
+    });
+    const props = defaultProps();
+    const { result } = renderRuntime(props);
+    await waitFor(() => expect(result.current.gameState?.game?.id).toBe(42));
+    await waitFor(() => expect(fakeSocket.handlers['gl:game:event']).toBeTypeOf('function'));
+    act(() => {
+      fakeSocket.connected = true;
+      fakeSocket.handlers.connect();
+    });
+    const relectures = () =>
+      vi.mocked(apiGL).mock.calls.filter((call) => call[0] === '/api/gl/games/42').length;
+    const abonnements = () =>
+      fakeSocket.emit.mock.calls.filter(([n]) => n === 'subscribe:gl-game').length;
+    const avant = relectures();
+    const abonnesAvant = abonnements();
+    props.setError.mockClear();
+
+    await act(async () => {
+      fakeSocket.handlers['gl:game:subscription-refused']({ gameId: '42', error: 'refus' });
+    });
+    expect(props.setError).toHaveBeenCalledWith(GL_TEMPS_REEL_REFUSE);
+    await waitFor(() => expect(relectures()).toBe(avant + 1));
+    await waitFor(() => expect(abonnements()).toBe(abonnesAvant + 1));
+    expect(props.setError.mock.calls.at(-1)[0]).toBe(GL_TEMPS_REEL_REFUSE);
+
+    await act(async () => {
+      fakeSocket.handlers['gl:game:subscribed']({ gameId: '42' });
+    });
+    await waitFor(() => expect(relectures()).toBe(avant + 2));
+    await waitFor(() => expect(props.setError.mock.calls.at(-1)[0]).toBe(''));
+  });
+
+  it('A26 : refus et relecture refusée → le message reste, pas de réabonnement immédiat', async () => {
+    const fakeSocket = makeFakeSocket();
+    vi.mocked(io).mockImplementation(() => fakeSocket);
+    let refuse = false;
+    mockApiRoutes({
+      '/api/gl/chapters': [],
+      '/api/gl/auth/config': {},
+      '/api/gl/auth/me': { auth: { userType: 'gl_player', userId: 7, gameId: 42 } },
+      '/api/gl/gameplay-settings': { settings: {} },
+      '/api/gl/games/42': () => {
+        if (refuse) throw Object.assign(new Error('Accès partie refusé'), { status: 403 });
+        return { game: { id: 42 }, teams: [] };
+      },
+    });
+    const props = defaultProps();
+    const { result } = renderRuntime(props);
+    await waitFor(() => expect(result.current.gameState?.game?.id).toBe(42));
+    act(() => {
+      fakeSocket.connected = true;
+      fakeSocket.handlers.connect();
+    });
+    const abonnesAvant = fakeSocket.emit.mock.calls.filter(
+      ([n]) => n === 'subscribe:gl-game',
+    ).length;
+    refuse = true;
+    await act(async () => {
+      fakeSocket.handlers['gl:game:subscription-refused']({ gameId: '42' });
+    });
+    await waitFor(() => expect(props.setError.mock.calls.at(-1)[0]).toBe(GL_TEMPS_REEL_REFUSE));
+    expect(props.setError).toHaveBeenCalledWith('Accès partie refusé');
+    expect(fakeSocket.emit.mock.calls.filter(([n]) => n === 'subscribe:gl-game').length).toBe(
+      abonnesAvant,
+    );
+  });
+
   it('socket : turn_change, round_start et spell_cast_rejected alimentent les bons toasts', async () => {
     const fakeSocket = makeFakeSocket();
     vi.mocked(io).mockImplementation(() => fakeSocket);
@@ -312,7 +394,82 @@ describe('useGlGameRuntime', () => {
       roll = await result.current.recordDiceRoll({ count: 2 });
     });
     expect(diceCalls).toEqual([{ method: 'POST', body: { count: 2 } }]);
-    expect(roll).toEqual({ values: [6, 1], total: 7 });
+    // J24 : le jet rend aussi l'équipe pour laquelle il a été enregistré.
+    expect(roll).toMatchObject({ values: [6, 1], total: 7 });
+    expect(roll.teamId).toBe(5);
+  });
+
+  // J24 (audit G&L 2026-12-01) — le jet était enregistré pour l'équipe de l'envoi, mais
+  // l'avancée relisait l'équipe sélectionnée à l'arrivée du résultat : le MJ lance pour A,
+  // sélectionne B pendant l'animation, et c'est le pion de B qui avançait du total de A.
+  it('recordDiceRoll puis handleDiceRollAdvance : l’équipe du jet avance, pas la sélection (J24)', async () => {
+    const moves = [];
+    mockApiRoutes({
+      '/api/gl/chapters': [],
+      '/api/gl/auth/config': { modules: { virtualDiceEnabled: true } },
+      '/api/gl/auth/me': { auth: { userType: 'gl_admin', userId: 1 } },
+      '/api/gl/gameplay-settings': { settings: { turnsEnabled: false } },
+      '/api/gl/games/42': {
+        game: { id: 42, status: 'live', board_movement_mode: 'numbered_path' },
+        teams: [
+          { id: 5, name: 'A', position_marker_id: 101 },
+          { id: 6, name: 'B', position_marker_id: 101 },
+        ],
+        markers: [
+          { id: 101, label: 'Départ', order_index: 0, x_pct: 10, y_pct: 10 },
+          { id: 102, label: 'Un', order_index: 1, x_pct: 20, y_pct: 10 },
+          { id: 103, label: 'Deux', order_index: 2, x_pct: 30, y_pct: 10 },
+          { id: 104, label: 'Trois', order_index: 3, x_pct: 40, y_pct: 10 },
+        ],
+      },
+    });
+    const baseImpl = vi.mocked(apiGL).getMockImplementation();
+    vi.mocked(apiGL).mockImplementation(async (url, method, body) => {
+      if (url === '/api/gl/games/42/teams/5/dice-roll') {
+        return { eventType: 'dice_roll', payload: { values: [2], total: 2 } };
+      }
+      if (url === '/api/gl/games/42/events' && method === 'POST') {
+        moves.push(body);
+        return {};
+      }
+      return baseImpl(url, method, body);
+    });
+    const props = defaultProps({
+      auth: { userType: 'gl_admin', userId: 1 },
+      isAdmin: true,
+      isMjMapControls: true,
+      showStaffAdminUi: true,
+      showsPlayerChrome: false,
+    });
+    const { result } = renderRuntime(props);
+    act(() => {
+      result.current.setActiveGameId(42);
+    });
+    await waitFor(() => expect(result.current.gameState?.game?.id).toBe(42));
+    await waitFor(() => expect(result.current.canDiceAdvancePath).toBe(true));
+    act(() => {
+      result.current.setSelectedTeamId(5);
+    });
+
+    let roll;
+    await act(async () => {
+      roll = await result.current.recordDiceRoll({ count: 1 });
+    });
+    expect(roll).toMatchObject({ values: [2], total: 2, teamId: 5 });
+
+    // Pendant l'animation, le MJ sélectionne l'équipe B.
+    act(() => {
+      result.current.setSelectedTeamId(6);
+    });
+    await act(async () => {
+      await result.current.handleDiceRollAdvance(roll);
+    });
+    expect(moves).toHaveLength(1);
+    expect(moves[0]).toMatchObject({
+      teamId: 5,
+      eventType: 'move',
+      payload: { markerId: 103 },
+    });
   });
 
   it('recordDiceRoll : refuse sans équipe active quand le jeu en tours est actif', async () => {
@@ -370,5 +527,106 @@ describe('useGlGameRuntime', () => {
     // Le plateau du prof garde sa fenêtre de case (« Si vous l'appliquez… »).
     rerender(defaultProps({ showStaffAdminUi: true, isMjMapControls: true, isAdmin: true }));
     expect(result.current.markerArrivalEnabled).toBe(true);
+  });
+  // Audit 30/11/2026, lot 4 (`reloadGame`) : deux relectures croisées — la plus ancienne revient
+  // la dernière. Seule la réponse la plus récente s'applique, erreurs comprises.
+  describe('reloadGame : la réponse la plus récente gagne', () => {
+    function differe() {
+      let resolve;
+      let reject;
+      const promise = new Promise((res, rej) => {
+        resolve = res;
+        reject = rej;
+      });
+      return { promise, resolve, reject };
+    }
+
+    async function monterAvecFile() {
+      const file = [];
+      vi.mocked(apiGL).mockImplementation(async (url) => {
+        if (url === '/api/gl/auth/me') {
+          return { auth: { userType: 'gl_player', userId: 7, gameId: 42 } };
+        }
+        if (url === '/api/gl/games/42') {
+          const d = differe();
+          file.push(d);
+          return d.promise;
+        }
+        return {};
+      });
+      const props = defaultProps();
+      const hook = renderRuntime(props);
+      await waitFor(() => expect(file.length).toBe(1));
+      // Lecture de montage servie, puis deux relectures en vol.
+      await act(async () => {
+        file[0].resolve({ game: { id: 42, name: 'montage' }, teams: [] });
+      });
+      await waitFor(() => expect(hook.result.current.gameState?.game?.name).toBe('montage'));
+      let p1;
+      let p2;
+      act(() => {
+        p1 = hook.result.current.reloadGame();
+        p2 = hook.result.current.reloadGame();
+      });
+      await waitFor(() => expect(file.length).toBe(3));
+      return { ...hook, props, file, p1, p2 };
+    }
+
+    it('l’ancienne lecture qui revient après la récente est ignorée', async () => {
+      const { result, file, p1, p2 } = await monterAvecFile();
+      await act(async () => {
+        file[2].resolve({ game: { id: 42, name: 'récente' }, teams: [] });
+        await p2;
+      });
+      expect(result.current.gameState.game.name).toBe('récente');
+      await act(async () => {
+        file[1].resolve({ game: { id: 42, name: 'périmée' }, teams: [] });
+        await p1;
+      });
+      expect(result.current.gameState.game.name).toBe('récente');
+    });
+
+    it('une erreur de l’ancienne lecture n’écrase pas la récente', async () => {
+      const { result, props, file, p1, p2 } = await monterAvecFile();
+      await act(async () => {
+        file[2].resolve({ game: { id: 42, name: 'récente' }, teams: [] });
+        await p2;
+      });
+      props.setError.mockClear();
+      await act(async () => {
+        file[1].reject(new Error('Réseau perdu'));
+        await p1;
+      });
+      expect(props.setError).not.toHaveBeenCalledWith('Réseau perdu');
+      expect(result.current.gameState.game.name).toBe('récente');
+    });
+
+    it('changement de partie active : la réponse de l’ancienne partie ne s’applique plus', async () => {
+      const lectures = {};
+      vi.mocked(apiGL).mockImplementation(async (url) => {
+        if (url === '/api/gl/auth/me') {
+          return { auth: { userType: 'gl_player', userId: 7, gameId: 42 } };
+        }
+        const m = /^\/api\/gl\/games\/(\d+)$/.exec(url);
+        if (m) {
+          const d = differe();
+          (lectures[m[1]] ||= []).push(d);
+          return d.promise;
+        }
+        return {};
+      });
+      const { result } = renderRuntime(defaultProps());
+      await waitFor(() => expect(lectures['42']?.length).toBe(1));
+      act(() => result.current.setActiveGameId(43));
+      await waitFor(() => expect(lectures['43']?.length).toBe(1));
+      await act(async () => {
+        lectures['43'][0].resolve({ game: { id: 43, name: 'nouvelle' }, teams: [] });
+      });
+      await waitFor(() => expect(result.current.gameState?.game?.id).toBe(43));
+      await act(async () => {
+        lectures['42'][0].resolve({ game: { id: 42, name: 'ancienne' }, teams: [] });
+      });
+      expect(result.current.gameState.game.id).toBe(43);
+    });
   });
 });

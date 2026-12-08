@@ -194,9 +194,17 @@ async function logoutToAuth(page) {
   await page.getByRole('button', { name: /Déconnexion/ }).click();
   // « Se connecter » est toujours là ; l'onglet « Connexion » n'existe que si l'inscription
   // est ouverte (accueil à deux portes, audit UI/UX du 19/11/2026, U3).
-  await page
-    .getByRole('button', { name: 'Se connecter', exact: true })
-    .waitFor({ state: 'visible' });
+  // La déconnexion peut demander confirmation (« mode borne » qui efface le stockage du site,
+  // ou action hors ligne en attente) : on l'accepte si le dialogue paraît. Attente bornée
+  // (T9, audit G&L du 03/12 : sans borne, le test restait suspendu jusqu'à son délai de 10 min).
+  // `exact: true` sur les deux noms : sans lui, « Se connecter » attrape « Se déconnecter ».
+  const loginButton = page.getByRole('button', { name: 'Se connecter', exact: true });
+  const confirmDialog = page.getByRole('dialog', { name: 'Confirmation' });
+  await expect(loginButton.or(confirmDialog)).toBeVisible({ timeout: 15_000 });
+  if (await confirmDialog.isVisible().catch(() => false)) {
+    await confirmDialog.getByRole('button', { name: 'Se déconnecter', exact: true }).click();
+  }
+  await loginButton.waitFor({ state: 'visible', timeout: 15_000 });
   await page
     .waitForFunction(
       () => !localStorage.getItem('foretmap_session') && !localStorage.getItem('foretmap_student'),
@@ -657,10 +665,22 @@ async function waitForStudentAssignedTask(page, taskTitle) {
           };
           const token = readToken();
           if (!token) return false;
-          const r = await fetch('/api/tasks', { headers: { Authorization: `Bearer ${token}` } });
-          if (!r.ok) return false;
-          const tasks = await r.json().catch(() => []);
-          return Array.isArray(tasks) && tasks.some((t) => String(t?.title || '').includes(title));
+          // Enveloppe paginée `{ items, hasMore, … }` depuis l'audit du 26/11 (P1), 200 tâches par
+          // page : sur une base qui en accumule (après `npm test`), la tâche de l'élève peut être
+          // au-delà de la première page. On les parcourt toutes (tableau nu accepté aussi).
+          for (let offset = 0, garde = 0; garde < 50; garde += 1) {
+            const r = await fetch(`/api/tasks?limit=500&offset=${offset}`, {
+              headers: { Authorization: `Bearer ${token}` },
+            });
+            if (!r.ok) return false;
+            const body = await r.json().catch(() => []);
+            const tasks = Array.isArray(body) ? body : body?.items;
+            if (!Array.isArray(tasks)) return false;
+            if (tasks.some((t) => String(t?.title || '').includes(title))) return true;
+            if (Array.isArray(body) || !body.hasMore || tasks.length === 0) return false;
+            offset += tasks.length;
+          }
+          return false;
         }, taskTitle);
         return result;
       },
