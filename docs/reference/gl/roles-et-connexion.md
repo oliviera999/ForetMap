@@ -431,8 +431,9 @@ Une équipe joue sa séance sur une tablette de la classe, **sans qu'aucun élè
   temps elle montre le plateau et le carnet, en lecture seule.
 - **Son écran montre trois choses** : le plateau, une seule carte — ce que l'équipe a à faire
   maintenant, le rôle écrit au-dessus — et Olu, sous un bandeau fin (équipe, phase, bourses de
-  l'équipe). Le reste (cases à venir, réserve de la caravane, carnet, présences, « Changer
-  d'équipe ») est dans le tiroir « L'équipe ». L'écran suit le tour tout seul ; une icône
+  l'équipe). Le reste (cases à venir, légende des plumes, réserve de la caravane, présences,
+  « Changer d'équipe ») est dans le tiroir « L'équipe » ; les indices des pages sont sur la carte
+  pendant la fouille, et à relire quand l'équipe attend. L'écran suit le tour tout seul ; une icône
   « Relire l'écran » n'apparaît que si la connexion tombe. C'est le même écran que celui d'un
   élève connecté et que le bloc « Équipe active » de votre console. Le détail est dans le
   [guide du MJ](guide-du-mj.md).

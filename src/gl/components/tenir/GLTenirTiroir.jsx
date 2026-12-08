@@ -8,26 +8,43 @@ import { GLBestiairePanel } from './GLBestiairePanel.jsx';
 import { GLPresencePanel } from './GLPresencePanel.jsx';
 import { GLDefisCasePanel } from './GLDefisCasePanel.jsx';
 import { GLEquipeAppareils } from './GLEquipeAppareils.jsx';
-import { ROLES_EN_CONSEIL } from '../../../shared/glSortMomentsCore.js';
 import { boursesDeLEquipe, casesEnPastilles } from '../../utils/glTenirMoment.js';
 import { tableDeJeuActive } from '../../utils/glTableDeJeu.js';
 import { GLSymboleGrave } from './glSymbolesGraves.jsx';
 import { GLIconePeinte } from '../GLIconePeinte.jsx';
 
-/** Légende des plumes de l'oiseau (table de jeu, lot ecrans-10). */
-export const LEGENDE_DES_PLUMES =
-  'Les plumes de l’oiseau : couchée, froid ; penchée, tiède ; droite, chaud ; dorée, une page dort ici.';
+/** Titre de la légende des plumes de l'oiseau (table de jeu, lot ecrans-10). */
+export const TITRE_DES_PLUMES = 'Les plumes de l’oiseau';
+
+/**
+ * Légende des plumes en quatre puces (DEC-106) : une petite image de la médiathèque et un mot.
+ * Sans image (elle manque à la médiathèque), le mot seul.
+ */
+export const LEGENDE_DES_PLUMES = Object.freeze([
+  Object.freeze({ cle: 'GL_plume_froid', mot: 'froid' }),
+  Object.freeze({ cle: 'GL_plume_tiede', mot: 'tiède' }),
+  Object.freeze({ cle: 'GL_plume_chaud', mot: 'chaud' }),
+  Object.freeze({ cle: 'GL_plume_page', mot: 'une page dort ici' }),
+]);
+
+/** Nom du panneau de lecture (geste « Lire ») pour un lecteur d'écran (DEC-113). */
+export const NOM_DU_PANNEAU_DE_LECTURE = 'Les pages de la caravane';
 
 /**
  * Tiroir « L'équipe » de l'écran d'équipe (« Tenir à deux », écrans de séance) : fermé par
  * défaut, il s'ouvre en panneau par-dessus la carte (plein écran sur un téléphone) et garde
- * tout ce qui n'est pas « à faire maintenant » — les cases à venir, la réserve de la caravane,
- * le défi à préparer, le carnet de la classe et le Bestiaire, les présences, « Changer
- * d'équipe » (tablette) ou « Mes badges » (compte d'un élève).
+ * ce qui n'est pas « à faire maintenant », dans cet ordre (DEC-106) : les cases à venir
+ * (libellés entiers), la légende des plumes, la réserve de la caravane ; puis le défi à
+ * préparer, les présences, le Bestiaire, « Changer d'équipe » (tablette) ou « Mes badges »
+ * (compte d'un élève).
+ *
+ * Le carnet de la caravane **n'y est plus** : les indices des pages qui dorment sont dans la
+ * carte de fouille et, hors du tour, sous la carte d'attente (`GLIndicesCaravane`). Reste la
+ * **lecture** d'une page trouvée, qui est un geste du tour : `section="carnet"` (geste « Lire »
+ * de la carte du moment, lui seul) ouvre le même panneau sur le carnet, et sur lui seul.
  *
  * Rien n'est rendu tant qu'il est fermé : ses panneaux ne lisent le serveur qu'à l'ouverture.
  * « Fermer », Échap ou le retour du navigateur le referment ; le focus revient d'où il venait.
- * `section="carnet"` (geste « Lire ») l'ouvre sur le carnet de la classe.
  */
 export function GLTenirTiroir({
   ouvert = false,
@@ -42,8 +59,8 @@ export function GLTenirTiroir({
   /** Résultat de `useGlChasse` : le carnet de la classe. */
   chasse = null,
   /**
-   * Droit servi `perms.lire` : sans lui (défaut), le carnet se consulte sans bouton « Lire » ni
-   * appel du rôle. Le tiroir cache un geste fermé, il ne l'ouvre jamais.
+   * Droit servi `perms.lire` : sans lui (défaut), le carnet se consulte sans bouton « Lire ».
+   * Le tiroir cache un geste fermé, il ne l'ouvre jamais.
    */
   peutLire = false,
   /** Tablette d'équipe : pas de badges ni de proposition de chimère ; « Changer d'équipe ». */
@@ -79,7 +96,7 @@ export function GLTenirTiroir({
   useEffect(() => {
     if (!ouvert) return undefined;
     const avant = typeof document !== 'undefined' ? document.activeElement : null;
-    if (section === 'carnet' && carnetRef.current) {
+    if (carnetRef.current) {
       carnetRef.current.scrollIntoView?.({ block: 'start' });
       carnetRef.current.focus?.();
     } else {
@@ -96,6 +113,9 @@ export function GLTenirTiroir({
   }, [ouvert, section]);
 
   if (!ouvert) return null;
+  // Le geste « Lire » ouvre le panneau sur le carnet, et sur lui seul ; sans carnet servi, le
+  // tiroir retombe sur « L'équipe ».
+  const lecture = section === 'carnet' && !!chasse?.carnet;
   const cases = casesEnPastilles(casesAVenir);
   // Table de jeu (lot ecrans-9) : les cases à venir montrent le symbole gravé du plateau ;
   // l'emoji reste au poste du prof (la console) et quand l'interrupteur est coupé.
@@ -107,12 +127,15 @@ export function GLTenirTiroir({
       id={id}
       className="gl-tenir-tiroir"
       role="dialog"
-      aria-label="L’équipe"
+      aria-label={lecture ? NOM_DU_PANNEAU_DE_LECTURE : 'L’équipe'}
       data-testid="gl-tenir-tiroir"
-      data-section={section}
+      data-section={lecture ? 'carnet' : 'equipe'}
     >
-      <header className="gl-tenir-tiroir__tete">
-        <h2>L’équipe</h2>
+      {/* La lecture a son propre titre, celui du carnet : pas deux titres l'un sur l'autre. */}
+      <header
+        className={`gl-tenir-tiroir__tete${lecture ? ' gl-tenir-tiroir__tete--lecture' : ''}`}
+      >
+        {lecture ? null : <h2>L’équipe</h2>}
         <GLButton
           ref={fermerRef}
           type="button"
@@ -123,111 +146,122 @@ export function GLTenirTiroir({
           Fermer
         </GLButton>
       </header>
-      <div className="gl-tenir-tiroir__corps">
-        {/* Sur un téléphone, le bandeau n'a pas la place : les bourses sont ici. */}
-        {bourses.length ? (
-          <section className="gl-tenir-tiroir__bourses" data-testid="gl-tenir-tiroir-bourses">
-            <h3>Les bourses</h3>
-            <ul className="gl-tenir-tiroir__pastilles">
-              {bourses.map((b) => (
-                <li key={b.id} className="gl-tenir-bourse" title={b.complet}>
-                  <span className="gl-tenir-bourse__nom">{b.nom}</span>
-                  {b.gemmes != null ? (
-                    <span className="gl-tenir-bourse__gemmes">
-                      <GLJetonGemme /> {b.gemmes}
-                    </span>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-        {cases.length ? (
-          <section data-testid="gl-tenir-cases-a-venir">
-            <h3>Les {cases.length} cases à venir</h3>
-            <ol className="gl-tenir-tiroir__pastilles">
-              {cases.map((c) => (
-                <li key={c.cle} className="gl-tenir-case" title={c.complet}>
-                  <span className="gl-tenir-case__numero">{c.numero ?? '?'}</span>
-                  <span className="gl-tenir-case__icone" aria-hidden="true">
-                    {symboles ? <GLSymboleGrave symbole={c.symbole} /> : c.icone}
-                  </span>
-                  <span className="gl-tenir-case__libelle">{c.libelle}</span>
-                </li>
-              ))}
-            </ol>
-          </section>
-        ) : null}
-        {reserve ? (
-          <p className="gl-tenir-tiroir__reserve" data-testid="gl-tenir-reserve">
-            Réserve de la caravane : <GLJetonGemme /> {reserve.power}
-            <span className="fm-visually-hidden">
-              {' '}
-              (les gains au-dessus du plafond y vont ; elle paie d’abord les sorts de l’équipe)
-            </span>
-          </p>
-        ) : null}
-        {/* Rappel du défi à préparer : il vit aussi dans la carte du moment, tour terminé. */}
-        {auPoste ? null : <GLDefisCasePanel gameId={gameId} refreshKey={cleDeRelecture} />}
-        <GLPresencePanel
-          presence={presence}
-          mates={membres}
-          busy={occupe}
-          onConfirmer={(absents) => onPresences?.(absents)}
-          onArrivee={(playerId) => onArrivee?.(playerId)}
-        />
-        {/* Les demandes d'appareil se règlent dans la carte du moment : ici, seul le mot dit à
-            l'élève qui regarde ce tour. */}
-        <GLEquipeAppareils gameId={gameId} equipe={null} spectateur={spectateur} />
-        {chasse?.carnet ? (
+      {lecture ? (
+        <div className="gl-tenir-tiroir__corps">
           <section
             ref={carnetRef}
             className="gl-tenir-tiroir__carnet"
             tabIndex={-1}
-            aria-label="Carnet de la caravane"
             data-testid="gl-tenir-tiroir-carnet"
           >
-            {peutLire ? <p className="gl-hint gl-role-conseil">{ROLES_EN_CONSEIL.lire}</p> : null}
-            {/* Table de jeu (lot ecrans-10) : la légende des plumes que l'oiseau laisse. */}
-            {symboles ? (
-              <p className="gl-tenir-tiroir__plumes" data-testid="gl-tenir-legende-plumes">
-                <GLIconePeinte cle="GL_plume_chaud" className="gl-tenir-tiroir__plume-icone" />
-                {LEGENDE_DES_PLUMES}
-              </p>
-            ) : null}
             <GLCarnetClasseView chasse={chasse} readOnly={!peutLire} />
-            <GLBestiairePanel gameId={gameId} canPropose={!sansCompte} />
           </section>
-        ) : null}
-        {sansCompte ? null : (
-          <section className="gl-tenir-tiroir__badges">
+        </div>
+      ) : (
+        <div className="gl-tenir-tiroir__corps">
+          {/* Sur un téléphone, le bandeau n'a pas la place : les bourses sont ici. */}
+          {bourses.length ? (
+            <section className="gl-tenir-tiroir__bourses" data-testid="gl-tenir-tiroir-bourses">
+              <h3>Les bourses</h3>
+              <ul className="gl-tenir-tiroir__pastilles">
+                {bourses.map((b) => (
+                  <li key={b.id} className="gl-tenir-bourse" title={b.complet}>
+                    <span className="gl-tenir-bourse__nom">{b.nom}</span>
+                    {b.gemmes != null ? (
+                      <span className="gl-tenir-bourse__gemmes">
+                        <GLJetonGemme /> {b.gemmes}
+                      </span>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+          {/* DEC-106 : le libellé entier de chaque case, sur deux lignes au plus. */}
+          {cases.length ? (
+            <section data-testid="gl-tenir-cases-a-venir">
+              <h3>Les {cases.length} cases à venir</h3>
+              <ol className="gl-tenir-tiroir__cases">
+                {cases.map((c) => (
+                  <li key={c.cle} className="gl-tenir-case">
+                    <span className="gl-tenir-case__numero">{c.numero ?? '?'}</span>
+                    <span className="gl-tenir-case__icone" aria-hidden="true">
+                      {symboles ? <GLSymboleGrave symbole={c.symbole} /> : c.icone}
+                    </span>
+                    <span className="gl-tenir-case__libelle">{c.complet}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ) : null}
+          {/* Table de jeu (lot ecrans-10) : la légende des plumes que l'oiseau laisse, en quatre
+              puces — une petite image et un mot (DEC-106). */}
+          {symboles ? (
+            <section className="gl-tenir-tiroir__plumes" data-testid="gl-tenir-legende-plumes">
+              <h3>{TITRE_DES_PLUMES}</h3>
+              <ul className="gl-tenir-tiroir__plumes-liste">
+                {LEGENDE_DES_PLUMES.map((p) => (
+                  <li key={p.cle} className="gl-tenir-tiroir__plume">
+                    <GLIconePeinte cle={p.cle} className="gl-tenir-tiroir__plume-icone" />
+                    <span>{p.mot}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+          {reserve ? (
+            <p className="gl-tenir-tiroir__reserve" data-testid="gl-tenir-reserve">
+              Réserve de la caravane : <GLJetonGemme /> {reserve.power}
+              <span className="fm-visually-hidden">
+                {' '}
+                (les gains au-dessus du plafond y vont ; elle paie d’abord les sorts de l’équipe)
+              </span>
+            </p>
+          ) : null}
+          {/* Rappel du défi à préparer : il vit aussi dans la carte du moment, tour terminé. */}
+          {auPoste ? null : <GLDefisCasePanel gameId={gameId} refreshKey={cleDeRelecture} />}
+          <GLPresencePanel
+            presence={presence}
+            mates={membres}
+            busy={occupe}
+            onConfirmer={(absents) => onPresences?.(absents)}
+            onArrivee={(playerId) => onArrivee?.(playerId)}
+          />
+          {/* Les demandes d'appareil se règlent dans la carte du moment : ici, seul le mot dit à
+              l'élève qui regarde ce tour. */}
+          <GLEquipeAppareils gameId={gameId} equipe={null} spectateur={spectateur} />
+          {/* Le Bestiaire des chimères : la page de classe, tant que la chasse est servie. */}
+          {chasse?.carnet ? <GLBestiairePanel gameId={gameId} canPropose={!sansCompte} /> : null}
+          {sansCompte ? null : (
+            <section className="gl-tenir-tiroir__badges">
+              <GLButton
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="gl-rewards__toggle"
+                aria-expanded={badgesOuverts}
+                onClick={() => setBadgesOuverts((v) => !v)}
+              >
+                {badgesOuverts ? 'Fermer mes badges' : 'Mes badges'}
+              </GLButton>
+              {badgesOuverts ? (
+                <GLRewardsPanel modules={modules} title="Mes badges" headingLevel={3} />
+              ) : null}
+            </section>
+          )}
+          {tablette && !auPoste && onChangerEquipe ? (
             <GLButton
               type="button"
               variant="ghost"
               size="sm"
-              className="gl-rewards__toggle"
-              aria-expanded={badgesOuverts}
-              onClick={() => setBadgesOuverts((v) => !v)}
+              onClick={onChangerEquipe}
+              data-testid="gl-tenir-changer-equipe"
             >
-              {badgesOuverts ? 'Fermer mes badges' : 'Mes badges'}
+              Changer d’équipe
             </GLButton>
-            {badgesOuverts ? (
-              <GLRewardsPanel modules={modules} title="Mes badges" headingLevel={3} />
-            ) : null}
-          </section>
-        )}
-        {tablette && !auPoste && onChangerEquipe ? (
-          <GLButton
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={onChangerEquipe}
-            data-testid="gl-tenir-changer-equipe"
-          >
-            Changer d’équipe
-          </GLButton>
-        ) : null}
-      </div>
+          ) : null}
+        </div>
+      )}
     </aside>
   );
 }

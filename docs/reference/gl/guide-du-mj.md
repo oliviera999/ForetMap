@@ -113,10 +113,14 @@ bloc « Équipe active » :
 2. **La carte du moment** : une seule chose à la fois — le geste à faire, en gros bouton, le rôle écrit au-dessus
    (« Gestionnaire », puis « Lancer les dés ») ; les autres gestes ouverts en petites puces. Un geste fermé n'est pas
    affiché, jamais grisé. Après un « pas encore », la piste s'ouvre par-dessus la carte (la fiche ou le mot du
-   glossaire où lire), puis « Revenir au jeu ». Sous la carte, la bulle d'Olu.
+   glossaire où lire), puis « Revenir au jeu ». Pendant une fouille ou une sonde, la carte montre les indices des
+   pages qui dorment encore, numérotés. Quand l'équipe attend (avant que vous n'ouvriez le tour, ou quand le tour se
+   joue au tableau), une seconde carte les lui donne à relire : « En attendant, relisez vos indices. ». Sous la
+   carte, la bulle d'Olu.
 3. **Le bandeau** : la mascotte et le nom de l'équipe, la phase en mots d'élève, le sablier, la bourse de chaque
-   membre, et le bouton « L'équipe », qui ouvre le **tiroir** : les cases à venir, la réserve de la caravane, le défi à
-   préparer, le carnet de la classe, la légende des plumes, les présences, « Changer d'équipe ».
+   membre, et le bouton « L'équipe », qui ouvre le **tiroir** : les cases à venir, la légende des plumes, la réserve
+   de la caravane, le défi à préparer, les présences, « Changer d'équipe ». Le carnet n'y est plus : les indices sont
+   sur la carte du moment, et « Lire » ouvre les pages de la caravane.
 
 L'écran suit le tour tout seul. Si la connexion tombe, l'icône « Relire l'écran » apparaît. Si deux écrans de la même
 équipe touchent en même temps, un seul geste compte, et l'autre lit « L'équipe vient de jouer. Voici où vous en
