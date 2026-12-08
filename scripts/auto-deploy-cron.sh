@@ -40,6 +40,9 @@ set -euo pipefail
 # - DEPLOY_NODE_BIN_DIR : dossier qui contient le `node` et le `npm` de l'application. Rarement
 #   utile : le script les trouve seul (PassengerNodejs du `.htaccess` cPanel, PATH, puis
 #   ~/nodevenv/…, voir scripts/lib/app-node.sh).
+# - AUTO_DEPLOY_KEEPALIVE : 0 pour couper le keepalive (`GET $DEPLOY_BASE_URL/api/health` à chaque
+#   passage entre 7 h et 22 h, heure d'APP_TIMEZONE sinon heure système ; défaut 1). Il remplace
+#   la ligne 4 de docs/CRONTAB.md, devenue facultative.
 #
 # Prérequis:
 # - DEPLOY_SECRET recommandé (même valeur que celle de l'application) — chargé depuis
@@ -269,6 +272,29 @@ ensure_frontend_served() {
   fi
 }
 
+# Keepalive : Passenger arrête l'application après 300 s sans requête (arrêts `passenger-stdin`,
+# chacun suivi d'un démarrage à froid). La ligne de crontab dédiée (ligne 4 de docs/CRONTAB.md)
+# manquait sur le serveur (diagnostic du 08/12/2026 : 22 arrêts en 24 h) : le cron de déploiement,
+# qui passe toutes les deux minutes, appelle donc lui-même `/api/health` aux heures d'usage
+# (7 h – 22 h, heure d'APP_TIMEZONE si elle est définie, sinon heure système). Best-effort : ne
+# fait jamais échouer le script. `AUTO_DEPLOY_KEEPALIVE=0` le coupe.
+keep_app_awake() {
+  [[ "$AUTO_DEPLOY_KEEPALIVE" == "0" ]] && return 0
+  [[ -z "${DEPLOY_BASE_URL:-}" ]] && return 0
+  local hour
+  if [[ -n "${APP_TIMEZONE:-}" ]]; then
+    hour="$(TZ="$APP_TIMEZONE" date '+%H' 2>/dev/null || true)"
+  else
+    hour="$(date '+%H' 2>/dev/null || true)"
+  fi
+  [[ "$hour" =~ ^[0-9]{2}$ ]] || return 0
+  hour=$((10#$hour))
+  if ((hour >= 7 && hour <= 22)); then
+    curl -fsS --max-time 20 "$DEPLOY_BASE_URL/api/health" >/dev/null 2>&1 || true
+  fi
+  return 0
+}
+
 # Lock simple anti-cron concurrent
 if ! mkdir "$DEPLOY_LOCK_DIR" 2>/dev/null; then
   log "Un déploiement est déjà en cours, sortie."
@@ -297,6 +323,10 @@ else
   alert_throttled env-file-missing 1440 "Fichier d'environnement du cron absent" \
     "$DEPLOY_ENV_FILE n'existe pas : le cron tourne sans DEPLOY_SECRET ni DEPLOY_AUTO_MIGRATE. Corriger DEPLOY_ENV_FILE dans la crontab (défaut : \$APP_DIR/.env)."
 fi
+
+# Après le `.env` : APP_TIMEZONE et AUTO_DEPLOY_KEEPALIVE peuvent y être posés.
+AUTO_DEPLOY_KEEPALIVE="${AUTO_DEPLOY_KEEPALIVE:-1}"
+keep_app_awake
 
 # `node` et `npm` de l'application : sans eux, rien ne peut être contrôlé, posé ni migré, et
 # aucune alerte ne peut partir (ops-alert.js). On s'arrête avant de toucher aux sources.
