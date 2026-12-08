@@ -335,7 +335,7 @@ describe('chaînes interdites côté élève (spec § 2)', () => {
     expect(texteDe('main_ailleurs')).toContain('Lina répond…');
     expect(texteDe('appareil')).toContain('2 tablettes demandent à rejoindre l’équipe.');
     expect(texteDe('joue')).toContain(MESSAGE_SPECTATEUR);
-    expect(texteDe('geste')).toContain('Touchez le paysage là où l’indice vous mène.');
+    expect(texteDe('geste')).toContain('Touchez le paysage.');
     expect(texteDe('geste')).toContain('Éclaireuse ou Éclaireur, à toi');
     expect(texteDe('geste')).toContain('En retrait jusqu’à la fin du tour.');
     expect(texteDe('geste')).toContain('Votre mascotte est sous le voile.');

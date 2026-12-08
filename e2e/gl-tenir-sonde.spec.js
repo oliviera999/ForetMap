@@ -188,6 +188,12 @@ test.describe('GL — lot moteur-4 : la question de case récompensée et la son
       'Sondez le paysage : touchez un dessin.',
     );
     await expect(plateau).toHaveClass(/is-fouille/);
+    // Lot tablette-2 (DEC-106) : la sonde montre les mêmes indices que la fouille, dans la carte —
+    // les deux pages d'exemple dorment encore —, sous sa phrase et avant les puces.
+    const indices = page.getByTestId('gl-tenir-moment-carte').getByTestId('gl-indices-caravane');
+    await expect(indices).toHaveAttribute('data-taille', 'carte');
+    await expect(indices.locator('li')).toHaveCount(2);
+    await expect(indices.locator('li').first()).toContainText('1');
     // La sonde n'est pas un bouton ; les deux fouilles sont là, en puce.
     await expect(gros).toHaveCount(0);
     await expect(page.locator('[data-geste="fouiller"]')).toHaveText('Fouiller · 2 fouilles');

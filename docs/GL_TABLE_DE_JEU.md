@@ -443,9 +443,11 @@ Aucune règle ni route de jeu ne change.
 ### Le rôle et l'invitation
 
 Fouille armée, la carte du moment montre la plaque « Éclaireuse ou Éclaireur, à toi » (le rôle
-que la carte sert déjà, suivi de « , à toi »), puis « Touchez le paysage là où l’indice vous
-mène. » (`TEXTES_DU_MOMENT.fouille`, « vous » : c'est l'écran de l'équipe), le compte des
-fouilles à côté (`.gl-tenir-moment__compte`). Sonde armée : plaque « Opératrice ou Opérateur, à
+que la carte sert déjà, suivi de « , à toi »), puis « Touchez le paysage. »
+(`TEXTES_DU_MOMENT.fouille`, « vous » : c'est l'écran de l'équipe), le compte des
+fouilles à côté (`.gl-tenir-moment__compte`), puis les indices des pages qui dorment encore
+(`GLIndicesCaravane`, lot tablette-2, `DEC-106` : numérotés, texte entier, la liste défile dans
+la carte), puis « Arrêter de fouiller ». La sonde montre la même liste sous sa phrase. Sonde armée : plaque « Opératrice ou Opérateur, à
 toi » (à quatre, « Assistante ou Assistant, à toi » : le rôle servi), phrase du lot moteur-4. Une
 fois par armement, un reflet doré (`GLRefletDore`, `--gl-reflet`) traverse la peinture en 0,8 s ;
 rien en mouvement réduit.
@@ -480,8 +482,10 @@ d'une page pâlie : `plumeSousLeVoile`), elles pâlissent comme le fanion
 (`grayscale(.85) brightness(1.1)`). Quand une page tient, l'oiseau reprend les plumes à moins de
 6 % du centre de sa zone (fondu et montée, 1 s ; déjà tenue au chargement, elles n'y sont plus) :
 affichage seulement, rien n'est effacé en base ; le fil doré du lot ecrans-9 se dessine. Légende
-dans le tiroir « L'équipe », au-dessus du carnet : « Les plumes de l’oiseau : couchée, froid ;
-penchée, tiède ; droite, chaud ; dorée, une page dort ici. » (icône `GL_plume_chaud`, ou rien).
+dans le tiroir « L'équipe », entre les cases à venir et la réserve (`DEC-106`) : « Les plumes de
+l’oiseau », puis quatre puces, chacune sa plume peinte (`GL_plume_froid`, `GL_plume_tiede`,
+`GL_plume_chaud`, `GL_plume_page` ; média absent : le mot seul) et un mot — « froid », « tiède »,
+« chaud », « une page dort ici ».
 
 ### L'oiseau
 
@@ -526,8 +530,8 @@ Réglage vide : rien n'est exclu, l'oiseau garde sa silhouette.
 `GLPageArrachee` : au verdict `page_trouvee` (nouvel instant de l'oiseau, page passée à
 « trouvée » ou « réparée »), une feuille de parchemin (6 % de la largeur, bord déchiré par masque
 SVG) sort du centre de la zone, vole en arc (échelle 0,2 → 1, rotation −8° → 6°, 1,6 s) jusqu'au
-carnet : sur la tablette, le bouton du tiroir « L'équipe » (il contient le carnet ; aucun bouton
-du carnet n'existe dans le bandeau), au tableau la colonne du carnet ; les deux portent
+carnet : sur la tablette, le bouton du tiroir « L'équipe » (le geste « Lire » y ouvre les pages
+de la caravane ; aucun bouton du carnet n'existe dans le bandeau), au tableau la colonne du carnet ; les deux portent
 `data-gl-cible-page`. Jouée une fois par page, sur la tablette de l'équipe qui trouve et au
 tableau, jamais sur celle d'une autre équipe. Elle prend son tour dans la file des surcouches
 (rang `gain`) : jamais au-dessus d'une question ou d'un retour ; une question qui arrive en plein

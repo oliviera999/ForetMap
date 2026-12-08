@@ -4,7 +4,6 @@ import {
   ORDRE_DES_GESTES,
   PUCES_MAX,
   PSEUDO_MAX,
-  LIBELLE_DE_CASE_MAX,
   TEXTES_DE_FIN,
   TEXTES_DU_MOMENT,
   aucunGesteDuTour,
@@ -21,6 +20,7 @@ import {
   FENETRE_DU_JET_MS,
   sorteDeCase,
   SYMBOLES_DE_CASE,
+  TEXTE_RELIRE_LES_INDICES,
   tourEstJoue,
 } from '../../src/gl/utils/glTenirMoment.js';
 import { maintenantVousPouvez } from '../../src/shared/glSortMomentsCore.js';
@@ -244,7 +244,7 @@ describe('momentDeLEquipe — état « geste »', () => {
   });
 
   test('table de jeu : la phrase d’invitation de la fouille (« vous », l’écran de l’équipe)', () => {
-    expect(TEXTES_DU_MOMENT.fouille).toBe('Touchez le paysage là où l’indice vous mène.');
+    expect(TEXTES_DU_MOMENT.fouille).toBe('Touchez le paysage.');
     expect(findForbiddenString(TEXTES_DU_MOMENT.fouille)).toBeNull();
     // La phrase de la sonde reste celle du lot moteur-4.
     expect(TEXTES_DU_MOMENT.sonde).toBe('Sondez le paysage : touchez un dessin.');
@@ -700,6 +700,45 @@ describe('momentDeLEquipe — quand il n’y a rien à toucher', () => {
     });
   });
 
+  test('DEC-106 : quand l’équipe attend, la colonne lui propose de relire ses indices (`relire`)', () => {
+    expect(TEXTE_RELIRE_LES_INDICES).toBe('En attendant, relisez vos indices.');
+    expect(findForbiddenString(TEXTE_RELIRE_LES_INDICES)).toBeNull();
+    // Aucun tour ouvert, tour qui s'ouvre (même pour qui regarde), tour joué au tableau.
+    expect(momentDeLEquipe({})).toMatchObject({ etat: 'attente', relire: true });
+    expect(momentDeLEquipe({ phase: 'ouverture' })).toMatchObject({
+      etat: 'attente',
+      relire: true,
+    });
+    expect(momentDeLEquipe({ phase: 'ouverture', spectateur: true })).toMatchObject({
+      etat: 'attente',
+      relire: true,
+    });
+    expect(momentDeLEquipe({ phase: 'jeu', surface: 'tableau' })).toMatchObject({
+      etat: 'joue',
+      texte: TEXTES_DU_MOMENT.tableau,
+      relire: true,
+    });
+    // Partout ailleurs, non : un geste à faire, un tour joué, le voile, la fin du tour, le camp.
+    const ailleurs = [
+      { maintenant: gestesOuverts(), phase: 'jeu' },
+      { maintenant: gestesOuverts(), phase: 'jeu', fouilleMode: true },
+      { phase: 'jeu', tourJoue: true },
+      { phase: 'jeu' },
+      { phase: 'jeu', spectateur: true },
+      { phase: 'souffle' },
+      { phase: 'clos' },
+      { partieFinie: true },
+      { mainAilleurs: { texte: 'joueur-a répond…' } },
+    ];
+    for (const entree of ailleurs) {
+      expect(momentDeLEquipe(entree).relire, JSON.stringify(entree)).toBe(false);
+    }
+    // Jamais au poste du prof (bloc « Équipe active » de la console).
+    expect(momentDeLEquipe({ poste: true }).relire).toBe(false);
+    expect(momentDeLEquipe({ phase: 'ouverture', poste: true }).relire).toBe(false);
+    expect(momentDeLEquipe({ phase: 'jeu', surface: 'tableau', poste: true }).relire).toBe(false);
+  });
+
   test('l’élève qui regarde ce tour le lit dès l’ouverture', () => {
     expect(momentDeLEquipe({ phase: 'ouverture', spectateur: true })).toMatchObject({
       etat: 'attente',
@@ -910,7 +949,7 @@ describe('estSousVoile', () => {
 });
 
 describe('casesEnPastilles', () => {
-  test('numéro humain, pictogramme et libellé court', () => {
+  test('numéro humain, pictogramme et libellé entier (DEC-106 : plus de nom coupé)', () => {
     const pastilles = casesEnPastilles([
       { index: 4, label: 'Le gué', eventType: 'question', tonalite: null },
       { index: 5, label: null, eventType: 'event', tonalite: 'trame' },
@@ -921,13 +960,13 @@ describe('casesEnPastilles', () => {
       },
       { index: 7, eventType: 'inconnu' },
     ]);
-    expect(pastilles[0]).toMatchObject({ numero: 5, icone: '❓', libelle: 'Le gué' });
+    expect(pastilles[0]).toMatchObject({ numero: 5, icone: '❓', complet: 'Le gué' });
     // La tonalité prime sur le type ; sans libellé, le mot du type.
-    expect(pastilles[1]).toMatchObject({ numero: 6, icone: '🧵', libelle: 'Trame' });
-    expect(pastilles[2].libelle.length).toBeLessThanOrEqual(LIBELLE_DE_CASE_MAX);
-    expect(pastilles[2].libelle.endsWith('…')).toBe(true);
+    expect(pastilles[1]).toMatchObject({ numero: 6, icone: '🧵', complet: 'Trame' });
     expect(pastilles[2].complet).toBe('La très longue clairière des fougères arborescentes');
-    expect(pastilles[3]).toMatchObject({ numero: 8, libelle: 'Étape' });
+    expect(pastilles[3]).toMatchObject({ numero: 8, complet: 'Étape' });
+    // Aucun libellé coupé : ni champ court, ni points de suspension.
+    expect(pastilles.every((p) => !('libelle' in p) && !p.complet.includes('…'))).toBe(true);
   });
 
   test('le symbole gravé s’ajoute à l’emoji, qui reste pour la console (lot ecrans-9)', () => {
@@ -991,17 +1030,21 @@ describe('empreinteDuTiroir', () => {
     ],
   };
   test('stable tant que rien ne change', () => {
-    expect(empreinteDuTiroir({ carnet, reserve: { power: 2 }, absents: [12, 11] })).toBe(
-      empreinteDuTiroir({ carnet: { ...carnet }, reserve: { power: 2 }, absents: [11, 12] }),
+    expect(empreinteDuTiroir({ reserve: { power: 2 }, absents: [12, 11] })).toBe(
+      empreinteDuTiroir({ reserve: { power: 2 }, absents: [11, 12] }),
     );
   });
-  test('change avec une page, la réserve, un absent ou un défi', () => {
+  test('change avec la réserve, un absent ou un défi', () => {
+    const base = empreinteDuTiroir({ reserve: { power: 2 } });
+    expect(empreinteDuTiroir({ reserve: { power: 3 } })).not.toBe(base);
+    expect(empreinteDuTiroir({ reserve: { power: 2 }, absents: [11] })).not.toBe(base);
+    expect(empreinteDuTiroir({ reserve: { power: 2 }, defis: 1 })).not.toBe(base);
+  });
+  test('DEC-106 : le carnet a quitté le tiroir, une page trouvée n’y est pas une nouveauté', () => {
     const base = empreinteDuTiroir({ carnet, reserve: { power: 2 } });
     const tenue = { pages: [carnet.pages[0], { zoneKey: 'z2', etat: 'tenue' }] };
-    expect(empreinteDuTiroir({ carnet: tenue, reserve: { power: 2 } })).not.toBe(base);
-    expect(empreinteDuTiroir({ carnet, reserve: { power: 3 } })).not.toBe(base);
-    expect(empreinteDuTiroir({ carnet, reserve: { power: 2 }, absents: [11] })).not.toBe(base);
-    expect(empreinteDuTiroir({ carnet, reserve: { power: 2 }, defis: 1 })).not.toBe(base);
+    expect(empreinteDuTiroir({ carnet: tenue, reserve: { power: 2 } })).toBe(base);
+    expect(base).not.toContain('pages');
   });
 });
 

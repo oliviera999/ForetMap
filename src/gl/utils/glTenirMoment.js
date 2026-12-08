@@ -77,16 +77,24 @@ export const TEXTES_DU_MOMENT = Object.freeze({
   sonde: 'Sondez le paysage : touchez un dessin.',
   /**
    * Table de jeu (lot ecrans-10) : la fouille armée, sous la plaque « Éclaireuse ou Éclaireur, à
-   * toi ». Le compte des fouilles restantes se lit à côté. Interrupteur coupé : « Touchez la
-   * carte · n fouilles », comme avant.
+   * toi ». Le compte des fouilles restantes se lit à côté (« · 2 fouilles »), et les indices des
+   * pages qui dorment encore juste dessous (`GLIndicesCaravane`, DEC-106) : la phrase n'a plus à
+   * parler d'un indice que la carte montre. Interrupteur coupé : « Touchez la carte · n
+   * fouilles », comme avant.
    */
-  fouille: 'Touchez le paysage là où l’indice vous mène.',
+  fouille: 'Touchez le paysage.',
   souffle: 'Le voile avance.',
   camp: 'Vous êtes au camp : le chapitre est terminé.',
   clos: 'Le tour est terminé.',
   ouverture: 'Le tour s’ouvre : à vous de jouer dans un instant.',
   attente: PHASE_AUCUN_TOUR,
 });
+
+/**
+ * Hors du tour (DEC-106) : ce que la colonne dit sous la carte d'attente, au-dessus des indices
+ * des pages qui dorment encore (`GLIndicesCaravane`, lecture seule).
+ */
+export const TEXTE_RELIRE_LES_INDICES = 'En attendant, relisez vos indices.';
 
 /**
  * Poste du prof, au tableau : les mots de la fin du tour d'une équipe. `equipe` passe la main à
@@ -207,10 +215,13 @@ export function tourEstJoue({ aLance = false, auCamp = false, fouilles = null } 
  * ouvert (l'Assistante ou l'Assistant), et la carte n'appelle jamais deux rôles à la fois
  * (DEC-110, « une seule mention du rôle par carte »).
  *
+ * `relire` : l'équipe attend (aucun tour ouvert, tour qui s'ouvre, ou tour joué au tableau) — sous
+ * la carte, la colonne lui propose de relire ses indices (DEC-106). Jamais au poste du prof.
+ *
  * @returns {{ etat: string, texte: string|null, geste: string|null, role: string|null,
  *   rolePlaque: string|null,
  *   libelle: string|null, detail: string|null, fouille: boolean, sonde: boolean, sorts: boolean,
- *   presence: boolean, origine: string|null, spectateur: boolean,
+ *   presence: boolean, relire: boolean, origine: string|null, spectateur: boolean,
  *   fin: 'equipe'|'voile'|'suite'|'dort'|null, passer: boolean, passerQuestion: boolean,
  *   puces: Array<{ geste: string, role: string|null, texte: string, libelle: string,
  *   detail: string|null, court: string }> }}
@@ -253,6 +264,7 @@ export function momentDeLEquipe({
     sonde: false,
     sorts: false,
     presence: false,
+    relire: false,
     origine: null,
     spectateur: false,
     fin: null,
@@ -343,8 +355,9 @@ export function momentDeLEquipe({
   if (boutons.length) {
     const premier = fouilleEnCours ? boutons.find((m) => m.geste === 'fouiller') : boutons[0];
     const principal = habiller(premier);
-    // En fouille, la carte ne dit qu'une chose : « Touchez le paysage là où l’indice vous mène. »
-    // (« Touchez la carte » interrupteur coupé).
+    // En fouille, la carte ne propose aucun autre geste : la plaque, « Touchez le paysage. »
+    // (« Touchez la carte » interrupteur coupé), les indices des pages qui dorment encore, et
+    // « Arrêter de fouiller » (DEC-106).
     const autres = fouilleEnCours
       ? []
       : [...boutons.filter((m) => m !== premier), ...(trame ? [trame] : [])]
@@ -372,16 +385,24 @@ export function momentDeLEquipe({
   const regarde = { texte: MESSAGE_SPECTATEUR, spectateur: true };
   if (enJeu) {
     if (spectateur) return dire('joue', regarde);
-    if (surface === 'tableau' && !poste) return dire('joue', { texte: TEXTES_DU_MOMENT.tableau });
+    // Au tableau, l'écran de l'équipe regarde : elle peut relire ses indices en attendant.
+    if (surface === 'tableau' && !poste) {
+      return dire('joue', { texte: TEXTES_DU_MOMENT.tableau, relire: true });
+    }
     return dire('joue', { texte: tourJoue ? TEXTES_DU_MOMENT.joue : TEXTES_DU_MOMENT.patience });
   }
   if (phase === 'souffle') return dire('souffle', { texte: TEXTES_DU_MOMENT.souffle });
   if (partieFinie) return dire('camp', { texte: TEXTES_DU_MOMENT.camp, puces: pucesHorsTour });
   if (phase === 'clos') return dire('clos', { texte: TEXTES_DU_MOMENT.clos, puces: pucesHorsTour });
+  // La carte d'attente : dessous, la colonne propose de relire les indices (jamais au poste).
+  const relire = !poste;
   if (phase === 'ouverture') {
-    return dire('attente', spectateur ? regarde : { texte: TEXTES_DU_MOMENT.ouverture });
+    return dire('attente', {
+      ...(spectateur ? regarde : { texte: TEXTES_DU_MOMENT.ouverture }),
+      relire,
+    });
   }
-  return dire('attente', { texte: TEXTES_DU_MOMENT.attente, puces: pucesHorsTour });
+  return dire('attente', { texte: TEXTES_DU_MOMENT.attente, puces: pucesHorsTour, relire });
 }
 
 /**
@@ -689,9 +710,6 @@ export function sorteDeCase({ tonalite = null, eventType = null } = {}) {
   return { icone, mot, symbole };
 }
 
-/** Longueur d'un libellé de case dans une pastille. */
-export const LIBELLE_DE_CASE_MAX = 18;
-
 function couper(texte, max) {
   const t = String(texte || '').trim();
   if (t.length <= max) return t;
@@ -699,13 +717,14 @@ function couper(texte, max) {
 }
 
 /**
- * Les cases à venir, en pastilles : numéro humain, pictogramme, symbole gravé, libellé court.
+ * Les cases à venir, en pastilles : numéro humain, pictogramme, symbole gravé, libellé **entier**
+ * (DEC-106 : le tiroir ne coupe plus un nom de case, il le pose sur deux lignes au plus).
  * La tonalité (`trame`, `souffle`) prime sur le type (`sorteDeCase`).
  *
  * @param {Array<{ index?: number, label?: string|null, eventType?: string, tonalite?: string|null }>}
  *   cases cases servies par `GET /tenir/tour` (`teams[].casesAVenir`)
  * @returns {Array<{ cle: string, numero: number|null, icone: string, symbole: string,
- *   libelle: string, complet: string }>}
+ *   complet: string }>}
  */
 export function casesEnPastilles(cases = []) {
   return (Array.isArray(cases) ? cases : []).map((c, i) => {
@@ -716,7 +735,6 @@ export function casesEnPastilles(cases = []) {
       numero: numeroCase(c?.index),
       icone,
       symbole,
-      libelle: couper(complet, LIBELLE_DE_CASE_MAX),
       complet,
     };
   });
@@ -750,22 +768,43 @@ export function boursesDeLEquipe(membres = []) {
 }
 
 /**
+ * États d'une page qui **dort encore** pour la partie : jamais trouvée. Une page révélée (son
+ * contour se voit sur le paysage) dort encore ; une page pâlie a déjà été trouvée (elle se
+ * répare), une page trouvée, réparée ou tenue ne dort plus.
+ */
+export const ETATS_QUI_DORMENT = Object.freeze(['endormie', 'revelee']);
+
+/**
+ * Les indices des pages qui dorment encore (DEC-106), numérotés 1, 2, 3… dans l'ordre du carnet.
+ * Mêmes données que le carnet servi (`GET /chasse`, `pages[].indice`) : le texte de l'indice tel
+ * quel, sans titre, sans réponse, sans nom ajouté. Une page sans indice n'a rien à montrer.
+ *
+ * @param {{ pages?: Array<{ zoneKey?: string, etat?: string, indice?: string }> }|null} carnet
+ * @returns {Array<{ cle: string, numero: number, texte: string }>}
+ */
+export function indicesQuiDorment(carnet = null) {
+  return (Array.isArray(carnet?.pages) ? carnet.pages : [])
+    .filter((p) => p && ETATS_QUI_DORMENT.includes(String(p.etat || 'endormie')))
+    .map((p, i) => ({ cle: String(p.zoneKey ?? `p${i}`), texte: String(p.indice || '').trim() }))
+    .filter((p) => p.texte)
+    .map((p, i) => ({ ...p, numero: i + 1 }));
+}
+
+/**
  * Empreinte de ce que le tiroir « L'équipe » contient : quand elle change alors que le tiroir
  * est fermé, son bouton porte une pastille de nouveauté. Les cases à venir n'y entrent pas
- * (elles changent à chaque jet : la pastille ne s'éteindrait jamais).
+ * (elles changent à chaque jet : la pastille ne s'éteindrait jamais), ni les pages du carnet,
+ * qui ont quitté le tiroir (DEC-106 : une page trouvée se dit par le geste « Lire » de la carte).
  *
  * @param {object} p
- * @param {{ pages?: Array<{ zoneKey?: string, etat?: string }> }|null} [p.carnet]
  * @param {{ power?: number }|null} [p.reserve] réserve de la caravane
  * @param {Array<number>} [p.absents] membres déclarés absents ce tour
  * @param {number} [p.defis] défis à préparer (quand le compte est connu)
  * @returns {string}
  */
-export function empreinteDuTiroir({ carnet = null, reserve = null, absents = [], defis = 0 } = {}) {
-  const pages = (carnet?.pages || []).map((p) => `${p.zoneKey ?? ''}=${p.etat ?? ''}`).join(',');
+export function empreinteDuTiroir({ reserve = null, absents = [], defis = 0 } = {}) {
   const manquants = [...(Array.isArray(absents) ? absents : [])].map(Number).sort((a, b) => a - b);
   return [
-    `pages:${pages}`,
     `reserve:${reserve?.power ?? ''}`,
     `absents:${manquants.join(',')}`,
     `defis:${Number(defis) || 0}`,
