@@ -27,13 +27,13 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-interface-integra
 | `tablette-1` | tablette | 1 | — | fumée | Opus | fusionné (a7126d5) |
 | `tablette-2` | tablette | 1 | `tablette-1` | fumée | Fable | en cours (lancé à 17 h 15) |
 | `tablette-3` | tablette | 1 | `tablette-2` | fumée | Opus | à faire |
-| `compte-1` | compte | 1 | — | fumée | Opus | en cours (lancé à 14 h 35) |
-| `compte-2` | compte | 2 | `compte-1`, `textes-1` | fumée | Fable | à faire |
+| `compte-1` | compte | 1 | — | fumée | Opus | fusionné (5c57e24) |
+| `compte-2` | compte | 2 | `compte-1`, `textes-1` | fumée | Fable | en cours (lancé à 18 h 26 ; fusion retenue jusqu'au portage de la vague 1) |
 | `compte-3` | compte | 2 | `compte-2` | fumée | Opus | à faire |
 | `compte-4` | compte | 2 | `compte-3` | seuils | Fable | à faire |
 | `fin-1` | fin | 3 | tous | complet | Opus | à faire |
 
-Sessions de lot lancées : 6 sur 11. Reprises lancées : 0 sur 6.
+Sessions de lot lancées : 7 sur 11. Reprises lancées : 0 sur 6.
 
 Note 16 h 30 : les trois lots et le vérificateur se sont arrêtés vers 15 h 10 sur la limite d'usage de cinq
 heures (HTTP 429), sans erreur de leur part. Repris à 16 h 30, à la demande d'Oliv (« Reprends et fais reprendre
@@ -43,7 +43,7 @@ tout »), dans les mêmes sessions : ce ne sont pas des reprises au sens du plaf
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 4 / 7 | | | | |
+| 1 | 5 / 7 | | | | |
 | 2 | 0 / 3 | | | | |
 | 3 | 0 / 1 | | | | |
 
@@ -88,6 +88,7 @@ trouvées, attendus manqués)
 | 17 h 13 | `tablette-1` | `a7126d5` (branche `342ab70`) | fumée : ensemble-unifie vert ; multi-appareils identique au départ | `npm test` : 10 échecs hors G&L (remote-media 4, api 1, auth-totp-admin 1, security-access-controls 1, tasks-group-visibility 3), base `_test` du lot salie par la coupure (`security.totp.enforcement` resté à `required`, retiré en local). Vérificateur lancé après cette 3e fusion |
 | 17 h 50 | vérificateur | `0326815` | ensemble-unifie 10/10 vert, attendus identiques au départ ; multi-appareils identique au départ | Bases neuves : `npm test` seulement les 4 remote-media connus ; aucun des échecs hors G&L vus par les lots ne se reproduit (bases `_test` salies ou partagées). `test:ui`, `test:content`, build verts. À éclaircir à la clôture : `npm test` compte 7664 tests contre 7701 au départ |
 | 17 h 59 | `exploit-1` | `c6bf604` (branche `6773882`) | fumée : ensemble-unifie 10/10 vert ; multi-appareils identique au départ | Keepalive 7 h-22 h dans `auto-deploy-cron.sh` (`AUTO_DEPLOY_KEEPALIVE=0` le coupe), journal ramené à 2 000 lignes au-delà de 5 Mo, « Aucune mise à jour » une fois par heure. `npm test` : échecs connus seulement |
+| 18 h 24 | `compte-1` | `5c57e24` (branche `f6d9f6d`) | fumée : ensemble-unifie 10/10 vert ; multi-appareils identique au départ | Un conflit `gl-tenir.css` résolu par le lot. Écarts dits : colonne jusqu'à 640 px (600 interdit par le test des seuils), barre du bas 80 px, liens de connexion hors style bouton ; accueil d'Olu de la vitrine des parents qui ne se coupe plus au changement d'onglet. check:bundle 510,2 / 511 Ko |
 
 ## Questions pour Oliv
 
@@ -108,6 +109,8 @@ trouvées, attendus manqués)
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
 ### À relire
+
+- `compte-1` : **à trancher** — le texte imposé « Elle s'éteint dans {mm:ss}, puis elle repart toute seule » est faux (le serveur ne renvoie pas la demande) ; à l'échéance l'écran affiche « Votre demande s'est éteinte. Touchez votre équipe pour la renvoyer. ». La liste des 💎 restants pour `fin-1` est dans `rapports/compte-1.md`. Le budget du bundle JS est presque plein (510,2 / 511 Ko).
 
 - `exploit-1` : le cron appelait déjà `/api/health` toutes les 2 min, 24 h/24 (vérification du front dès que `dist/index.vite.html` existe). Si les arrêts « passenger-stdin » continuent, la cause n'est probablement pas l'inactivité : recyclage Passenger (PassengerPoolIdleTime, PassengerMaxRequests), ou une `DEPLOY_BASE_URL` de la crontab qui n'atteint pas l'application. Rapport : `rapports/exploit-1.md`.
 
