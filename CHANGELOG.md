@@ -9,6 +9,12 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Sécurité — dépendances : `unzipper` 0.12.5 sous `exceljs`, et 25 mises à jour mineures (PR Dependabot #784)
+
+- Avis élevé GHSA-2756-j7rr-9464 (`unzipper` ≤ 0.12.3, écriture de fichier hors du dossier cible par « Zip Slip ») : `exceljs` 4.4.0, sa dernière version, exige encore `unzipper` ^0.10. Une surcharge `overrides.exceljs.unzipper` impose 0.12.5, ce qui débloque l'étape `npm audit` de la CI, rouge sur `main` depuis le 8 décembre. Lecture vérifiée : `xlsx.load` (utilisé par `lib/spreadsheet.js`) et le lecteur en flux `WorkbookReader` (seul consommateur d'`unzipper`).
+- Groupe Dependabot `npm-patch-minor` : 25 mises à jour de correctif ou mineures (dont `nodemailer` 10.6.1, `pdfkit` 0.21.0, `vite` 8.4.0, `vitest` 5.1.2, `eslint` 10.16.0, `prettier` 3.10.1).
+- Corrigé au passage — G&L, prise de contrôle (A22) : `signGlToken` lisait l'heure avant d'attendre les réglages, puis laissait `jsonwebtoken` la relire pour `iat`. Si une seconde tombait entre les deux, le jeton rendu par « Quitter » expirait une seconde **après** la session d'origine. `iat` et `exp` sont désormais posés en absolu, à partir d'une seule lecture. Le test « dix allers-retours n'allongent rien » l'avait attrapé en CI.
+
 ### Documentation — G&L : kit du chantier « interface joueurs » (audit du 8 décembre 2026)
 
 - `docs/prompts/gl-interface/` : orchestration, règles communes, onze fiches de lot en trois vagues, plan, registre des décisions `DEC-105` à `DEC-120` (réponse d'Oliv du 08/12 : « Je suis tes recommandations. »), modèle d'état, ce qu'Oliv fait ; l'audit de l'interface joueurs et ses captures « avant » dans `sources/`. Sous-agent `.claude/agents/gl-interface-lot.md`.
