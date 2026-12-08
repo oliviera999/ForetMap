@@ -362,6 +362,11 @@ const LISTE_BLANCHE_CATALOGUES = [
   ],
   [
     'sorts.json',
+    'SL037',
+    'Lanterne « se dessine sur le plateau » : texte posé en prod le 08/12 (DEC-115), recopié mot pour mot, à relire par Oliv',
+  ],
+  [
+    'sorts.json',
     'SL050',
     '« la classe choisit… sort de classe libre » : catalogue hors du lot, à relire par Oliv',
   ],
