@@ -601,11 +601,57 @@ body.gl-body {
   margin-top: 4px;
 }
 
-/* Lien « Vos données » sous la carte de connexion (audit RGPD du 30/09/2026, RG1). */
+/*
+ * Lien « Vos données » sous la carte de connexion (audit RGPD du 30/09/2026, RG1), et à côté
+ * « Revoir l'intro » (`DEC-112`).
+ */
 .gl-auth-privacy {
-  margin: 8px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px var(--gl-space-3, 12px);
+  margin: 8px auto 0;
   text-align: center;
   color: inherit;
+}
+
+/*
+ * Connexion (`DEC-112`, lot compte-1) : sous « Franchir le miroir », une rangée de liens discrets
+ * — texte souligné, cible de 44 px de haut — au lieu de quatre boutons de même poids.
+ */
+.gl-auth-liens {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 var(--gl-space-3, 12px);
+}
+.gl-auth-lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+  border: none;
+  background: none;
+  color: var(--gl-color-primary);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.gl-auth-lien:hover {
+  text-decoration-thickness: 2px;
+}
+.gl-auth-lien:focus-visible {
+  outline: 2px solid var(--gl-color-primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.gl-auth-lien:disabled {
+  cursor: default;
+  opacity: 0.6;
 }
 
 .gl-panel {

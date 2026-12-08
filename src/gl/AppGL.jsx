@@ -971,7 +971,6 @@ export function AppGL() {
         <GLAuthView
           config={glConfig}
           oauthNotice={oauthNotice}
-          appVersion={appVersion}
           onClassCode={() => setClassLink({ open: true, token: null, notice: '' })}
           onLogin={(data) => {
             updateSession({ token: data.authToken, auth: data.auth });
