@@ -541,7 +541,7 @@
   text-align: center;
   text-transform: uppercase;
 }
-/* `DEC-112` : les équipes en grille 2 × 2 (une colonne sous 600 px), sans défilement en 1280 × 800. */
+/* `DEC-112` : les équipes en grille 2 × 2 (une colonne sur petit écran), sans défilement en 1280 × 800. */
 .gl-class-link__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -921,7 +921,8 @@
   font-variant-numeric: tabular-nums;
   font-weight: var(--fw-bold);
 }
-@media (max-width: 600px) {
+/* Une colonne sur un petit écran (seuil canonique 640, `tests-ui/utils/breakpoints.test.js`). */
+@media (max-width: 640px) {
   .gl-class-link__grid {
     grid-template-columns: minmax(0, 1fr);
   }

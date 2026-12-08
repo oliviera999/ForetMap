@@ -41,7 +41,7 @@ export function formatDecompte(secondes) {
  * rejoindre l'équipe. Un appareil déjà dans l'équipe, ou le prof, accepte ; sans réponse, la
  * demande expire seule au bout de deux minutes et l'écran revient au choix de l'équipe.
  *
- * `DEC-112` (lot compte-1) : équipes en grille 2 × 2 (une colonne sous 600 px), sans
+ * `DEC-112` (lot compte-1) : équipes en grille 2 × 2 (une colonne jusqu’à 640 px), sans
  * « Actualiser » ; l'attente montre le décompte réel de la demande ; matière de la table de jeu.
  *
  * `onSession({ token, auth })` reçoit la session d'équipe ; `onCancel` revient à la connexion.
