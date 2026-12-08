@@ -27,6 +27,9 @@ const PICTOS = Object.freeze({
   attente: '⏳',
 });
 
+/** États de la carte où le retour du jet (« Vous avancez de… ») se lit, au-dessus du geste. */
+const ETATS_APRES_JET = Object.freeze(['geste', 'sonde', 'joue', 'suivante']);
+
 /**
  * La carte du moment de l'écran d'équipe (« Tenir à deux », écrans de séance) : **une seule**
  * chose à la fois, celle que `momentDeLEquipe` a choisie (`src/gl/utils/glTenirMoment.js`).
@@ -62,6 +65,11 @@ export function GLTenirMoment({
   peripetie = null,
   /** Retour non acquitté (`useGlTenirRetour`). */
   retour = null,
+  /**
+   * Retour du jet de l'équipe (`retourDuJet`, DEC-110) : « Vous avancez de 7 cases : … », ligne
+   * d'état en tête de la carte, au-dessus du geste suivant. `null` : rien.
+   */
+  apresJet = null,
   /** Présences de l'équipe pour ce tour (`{ absents }`), ou `null`. */
   presence = null,
   membres = [],
@@ -115,6 +123,9 @@ export function GLTenirMoment({
   const { etat } = moment;
   const numeroJet = jetEnSuspens ? numeroCase(jetEnSuspens.index) : null;
   const pisteEnRepli = !!retour?.piste && pisteIllisible?.(retour.piste) === true;
+  // Le retour du jet se lit au-dessus du geste suivant ; une question, un retour, une saisie ou
+  // une péripétie qui prend la carte le cache (il ne dure pas au-delà du geste suivant).
+  const ligneDuJet = apresJet?.texte && ETATS_APRES_JET.includes(etat) ? apresJet : null;
 
   /** Une puce : un autre geste ouvert, ou l'entrée des défis de la Trame. */
   const puce = (p) =>
@@ -522,6 +533,16 @@ export function GLTenirMoment({
           className="gl-tenir-moment__carte"
           data-testid={etat === 'geste' ? 'gl-tenir-maintenant' : 'gl-tenir-moment-carte'}
         >
+          {ligneDuJet ? (
+            <p
+              key={ligneDuJet.cle}
+              className="gl-tenir-moment__jet"
+              role="status"
+              data-testid="gl-tenir-apres-jet"
+            >
+              {ligneDuJet.texte}
+            </p>
+          ) : null}
           {corps}
         </div>
       ) : null}

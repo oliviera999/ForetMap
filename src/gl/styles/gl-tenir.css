@@ -2451,6 +2451,21 @@
 .gl-tour-des__saisie--gros .gl-tenir-moment__gros {
   flex: 1 0 100%;
 }
+/* Retour du jet (DEC-110) : « Vous avancez de 7 cases : … », en tête de la carte du moment. */
+.gl-tenir-moment__jet {
+  margin: 0;
+  padding: var(--gl-space-2) var(--gl-space-3);
+  border-left: 4px solid var(--gl-accent-warm);
+  border-radius: var(--gl-radius-sm);
+  background: var(--gl-surface-muted);
+  font-size: var(--text-lg);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+  text-wrap: balance;
+}
+.gl-table .gl-tenir-moment__jet {
+  border-left-color: var(--gl-laiton-bord, var(--gl-accent-warm));
+}
 .gl-tenir-moment__lien.gl-btn {
   justify-self: center;
   min-height: var(--gl-tap-target, 44px);

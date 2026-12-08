@@ -354,6 +354,45 @@ describe('GLTenirMoment', () => {
     expect(onLancer).toHaveBeenCalledWith({ mode: 'physique', faces: [4, 3] });
   });
 
+  test('retour du jet (DEC-110) : la ligne d’état au-dessus du geste suivant, cachée par une question', () => {
+    const apresJet = {
+      cle: 'jet:10',
+      cases: 7,
+      libelle: 'Carte question faune',
+      texte: 'Vous avancez de 7 cases : Carte question faune.',
+    };
+    const maintenant = maintenantVousPouvez({
+      perms: TOUT_OUVERT,
+      phase: 'jeu',
+      aLance: true,
+      questionDue: true,
+      fouillesRestantes: 2,
+    });
+    const moment = momentDeLEquipe({ maintenant, phase: 'jeu' });
+    const { rerender } = render(
+      <GLTenirMoment moment={moment} gameId={7} apresJet={apresJet} onGeste={vi.fn()} />,
+    );
+    const ligne = screen.getByTestId('gl-tenir-apres-jet');
+    expect(ligne).toHaveTextContent('Vous avancez de 7 cases : Carte question faune.');
+    expect(ligne).toHaveAttribute('role', 'status');
+    const gros = screen.getByRole('button', { name: 'Répondre à la question' });
+    expect(ligne.compareDocumentPosition(gros) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // La question ouverte prend la carte : la ligne n'y est plus.
+    const question = momentDeLEquipe({ maintenant, questionCase: true, phase: 'jeu' });
+    rerender(
+      <GLTenirMoment
+        moment={question}
+        gameId={7}
+        apresJet={apresJet}
+        caseQuestion={{ question: { questionCode: 'Q1', question: 'Qui ?', choices: [] } }}
+      />,
+    );
+    expect(screen.queryByTestId('gl-tenir-apres-jet')).toBeNull();
+    // Sans retour du jet : rien.
+    rerender(<GLTenirMoment moment={moment} gameId={7} apresJet={null} onGeste={vi.fn()} />);
+    expect(screen.queryByTestId('gl-tenir-apres-jet')).toBeNull();
+  });
+
   test('jet saisi : « Jet saisi : le prof valide. »', () => {
     render(
       <GLTenirMoment moment={momentDeLEquipe({ jetEnAttente: true, phase: 'jeu' })} gameId={7} />,
