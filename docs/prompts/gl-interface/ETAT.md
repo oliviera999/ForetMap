@@ -86,6 +86,7 @@ trouvées, attendus manqués)
 | 17 h 05 | `textes-1` | `11b24db` (branche `314c596`) | fumée : ensemble-unifie 10/10 vert ; multi-appareils identique au départ | `npm test` du lot : 7 échecs hors lot (api assigned_count, student-referents ×3, inscrits ×3), probablement des bases partagées entre lots ; à confirmer par le vérificateur |
 | 17 h 09 | `medias-1` | `6af33d2` (branche `a13948d`) | fumée : ensemble-unifie 10/10 vert ; multi-appareils identique au départ | Semis appelé aussi dans `server.js` (tâche détachée), car `initSchema()` ne tourne en prod qu'avec une migration ; coupé en `NODE_ENV=test` sauf `GL_MEDIAS_TABLE_SEED=1`. `npm test` : 4 remote-media + 3 `api.test.js` instables, hors lot |
 | 17 h 13 | `tablette-1` | `a7126d5` (branche `342ab70`) | fumée : ensemble-unifie vert ; multi-appareils identique au départ | `npm test` : 10 échecs hors G&L (remote-media 4, api 1, auth-totp-admin 1, security-access-controls 1, tasks-group-visibility 3), base `_test` du lot salie par la coupure (`security.totp.enforcement` resté à `required`, retiré en local). Vérificateur lancé après cette 3e fusion |
+| 17 h 50 | vérificateur | `0326815` | ensemble-unifie 10/10 vert, attendus identiques au départ ; multi-appareils identique au départ | Bases neuves : `npm test` seulement les 4 remote-media connus ; aucun des échecs hors G&L vus par les lots ne se reproduit (bases `_test` salies ou partagées). `test:ui`, `test:content`, build verts. À éclaircir à la clôture : `npm test` compte 7664 tests contre 7701 au départ |
 
 ## Questions pour Oliv
 
