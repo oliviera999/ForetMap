@@ -12,7 +12,10 @@ import { GuidedTourOverlay } from '../../shared/components/GuidedTourOverlay.jsx
 import { useGuidedTour } from '../../shared/hooks/useGuidedTour.js';
 import { createTourRegistryApi } from '../../shared/tour/tourRegistryCore.js';
 import {
+  safeLocalStorageGetItem,
   safeLocalStorageReadJson,
+  safeLocalStorageRemoveItem,
+  safeLocalStorageSetItem,
   safeLocalStorageWriteJson,
 } from '../../shared/platform/browserStorage.js';
 import {
@@ -43,6 +46,35 @@ import { useGlOverlay, useGlOverlayActiveKind } from '../utils/glOverlayQueue.js
  * de la carte du verger n'a pas pour autant vu le plateau du royaume.
  */
 const GL_SEEN_STORAGE_KEY = 'gl_discovery_seen_v1';
+
+/**
+ * Mémoire des visites **par compte** (`DEC-111`, lot compte-1) : le tutoriel d'Olu se tient une
+ * fois par compte, pas une fois par appareil. Aucun champ serveur ne la porte pour un compte G&L
+ * (la colonne `users.discovery_tour_seen_json` est celle de ForêtMap, hors de `/api/gl`) : elle
+ * vit dans le stockage local, sous une clé propre au compte. Sans identité connue, la clé de
+ * l'appareil d'avant.
+ * @param {{ userType?: string, userId?: string|number }|null} auth
+ * @returns {string}
+ */
+export function glTourStorageKeyFor(auth) {
+  const type = String(auth?.userType || '').trim();
+  const id = auth?.userId == null ? '' : String(auth.userId).trim();
+  if (!type || !id) return GL_SEEN_STORAGE_KEY;
+  return `${GL_SEEN_STORAGE_KEY}:${type}:${id}`;
+}
+
+/**
+ * Reprise de la mémoire d'avant (clé de l'appareil) par le premier compte qui s'ouvre sur cet
+ * appareil, une seule fois : elle est ensuite retirée, et le compte suivant part de zéro.
+ */
+function reprendreMemoireDeLAppareil(storageKey, legacyStorageKey) {
+  if (!legacyStorageKey || legacyStorageKey === storageKey) return;
+  if (safeLocalStorageGetItem(storageKey, null) != null) return;
+  const ancienne = safeLocalStorageGetItem(legacyStorageKey, null);
+  if (ancienne == null) return;
+  safeLocalStorageSetItem(storageKey, ancienne);
+  safeLocalStorageRemoveItem(legacyStorageKey);
+}
 
 /**
  * Boutons de la carte de visite au thème du royaume : les classes que rend `GLButton`
@@ -101,8 +133,15 @@ export function GLTourProvider({
   // Les démos (`?demo=parents`) lisent une mémoire à part, remise à zéro une fois par session du
   // navigateur : chaque visiteur d'un même téléphone doit voir la visite.
   storageKey = GL_SEEN_STORAGE_KEY,
+  /** Clé d'avant, reprise une fois par le premier compte de l'appareil (`glTourStorageKeyFor`). */
+  legacyStorageKey = null,
   children,
 }) {
+  // Avant que le moteur ne lise sa mémoire : la reprise doit précéder sa première lecture.
+  useState(() => {
+    reprendreMemoireDeLAppareil(storageKey, legacyStorageKey);
+    return true;
+  });
   // Surcharges éditoriales (`content.tour`) : un MJ peut réécrire une bulle sans
   // déploiement. Absentes ou illisibles, les parcours jouent leurs textes versionnés.
   const overrides = useGlTourOverrides(enabled);
@@ -176,12 +215,16 @@ export function GLTourProvider({
     [engineStartTour, hasSeenTour, storageKey],
   );
 
-  /** Ferme la visite en cours sans la compter comme vue (si elle ne l'était pas avant). */
+  /**
+   * Ferme la visite en cours sans la compter comme vue (si elle ne l'était pas avant). Sauf
+   * l'accueil d'Olu (« Salut, moi c'est OLU ») : il se tient **une seule fois par compte**
+   * (`DEC-111`) — commencé, il compte, même interrompu ; sinon il repartait sur chaque onglet.
+   */
   const fermerSansMarquer = useCallback(() => {
     const enCours = enCoursRef.current;
     enCoursRef.current = null;
     engineStopTour();
-    if (!enCours || enCours.dejaVu) return;
+    if (!enCours || enCours.dejaVu || enCours.key === GL_WELCOME_TOUR_KEY) return;
     setNonVus((prev) => new Set(prev).add(enCours.key));
   }, [engineStopTour]);
 
@@ -192,9 +235,11 @@ export function GLTourProvider({
 
   // Changement d'onglet ou de sous-onglet : la visite en cours se ferme (I5). Sans cela, la bulle
   // gardait le texte de l'onglet quitté.
+  // L'accueil ne parle d'aucun onglet (bulles centrées) : il continue par-dessus le suivant.
   useEffect(() => {
     if (!isActive) return;
-    if (enCoursRef.current && enCoursRef.current.tab !== tab) fermerSansMarquer();
+    const enCours = enCoursRef.current;
+    if (enCours && enCours.key !== GL_WELCOME_TOUR_KEY && enCours.tab !== tab) fermerSansMarquer();
   }, [tab, isActive, fermerSansMarquer]);
 
   // Un tour s'ouvre pour l'élève : la visite partie seule se ferme, sans compter comme vue. Une

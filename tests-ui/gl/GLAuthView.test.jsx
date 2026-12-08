@@ -123,4 +123,70 @@ describe('GLAuthView', () => {
     const link = await screen.findByRole('link', { name: 'Vos données' });
     expect(link.getAttribute('href')).toMatch(/\/confidentialite$/);
   });
+
+  /**
+   * `DEC-112` (lot compte-1) : pseudo, mot de passe, « Franchir le miroir », puis une rangée de
+   * liens discrets ; « Revoir l'intro » sous la carte, à côté de « Vos données » ; plus de version.
+   */
+  describe('connexion en une porte (DEC-112)', () => {
+    const config = {
+      title: 'G&L',
+      subtitle: 'L’aventure commence ici',
+      allowGoogleStaff: false,
+      guestModeEnabled: true,
+      modules: { introEnabled: true },
+    };
+
+    test('ordre de la page de garde : titre, accroche, phrase d’appel, sous-titre', async () => {
+      apiGlMock.mockResolvedValue(config);
+      const { container } = render(<GLAuthView onLogin={() => {}} config={config} />);
+      await screen.findByText('L’aventure commence ici');
+      const enTete = container.querySelector('.gl-auth-cover');
+      const ordre = [...enTete.children].map((el) => el.className);
+      expect(ordre[0]).toContain('gl-auth-title');
+      expect(ordre[1]).toContain('gl-auth-tagline');
+      expect(ordre[2]).toContain('gl-auth-baseline');
+      expect(enTete.children[3]).toHaveTextContent('L’aventure commence ici');
+    });
+
+    test('sous « Franchir le miroir », trois liens discrets dans l’ordre, plus de boutons pleins', async () => {
+      apiGlMock.mockResolvedValue(config);
+      render(<GLAuthView onLogin={() => {}} config={config} onClassCode={() => {}} />);
+      const liens = await screen.findByTestId('gl-auth-liens');
+      await waitFor(() =>
+        expect([...liens.querySelectorAll('button')].map((b) => b.textContent)).toEqual([
+          'Mot de passe oublié ?',
+          'J’ai le code de la classe',
+          'Découvrir sans compte',
+        ]),
+      );
+      for (const lien of liens.querySelectorAll('button')) {
+        expect(lien).toHaveClass('gl-auth-lien');
+        expect(lien).not.toHaveClass('gl-btn');
+      }
+      // « Franchir le miroir » précède la rangée.
+      const cta = screen.getByRole('button', { name: 'Franchir le miroir' });
+      expect(cta.compareDocumentPosition(liens) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+    });
+
+    test('« Revoir l’intro » est sous la carte, à côté de « Vos données »', async () => {
+      apiGlMock.mockResolvedValue(config);
+      const { container } = render(<GLAuthView onLogin={() => {}} config={config} />);
+      const revoir = await screen.findByRole('button', { name: /Revoir l.intro/ });
+      expect(container.querySelector('.gl-auth-card').contains(revoir)).toBe(false);
+      const pied = container.querySelector('.gl-auth-privacy');
+      expect(pied.contains(revoir)).toBe(true);
+      expect(pied).toContainElement(screen.getByRole('link', { name: 'Vos données' }));
+    });
+
+    test('la version n’est plus affichée sur l’écran de connexion', async () => {
+      apiGlMock.mockResolvedValue(config);
+      render(<GLAuthView onLogin={() => {}} config={config} appVersion="1.271.11" />);
+      await screen.findByRole('button', { name: 'Franchir le miroir' });
+      expect(screen.queryByText(/Version/)).toBeNull();
+      expect(screen.queryByText(/1\.271\.11/)).toBeNull();
+    });
+  });
 });

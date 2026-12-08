@@ -32,6 +32,18 @@ describe('authCover (page de garde GL)', () => {
     );
   });
 
+  test('accroche « émerveillement » réécrite, mot pour mot (DEC-112)', () => {
+    const emerveillement = GL_AUTH_TAGLINES.find((t) => t.id === 'emerveillement');
+    expect(emerveillement.text).toBe('Tout un monde vivant, à regarder de près.');
+  });
+
+  test('aucune accroche ne dit la disparition (« disparaisse », « avant qu’il »)', () => {
+    for (const { text } of GL_AUTH_TAGLINES) {
+      expect(text).not.toMatch(/disparaisse/i);
+      expect(text).not.toMatch(/avant qu['’]il/i);
+    }
+  });
+
   test('accroche « mission » : quatre mondes, comme les quatre plateaux', () => {
     const mission = GL_AUTH_TAGLINES.find((t) => t.id === 'mission');
     expect(mission.text).toBe('Quatre mondes, une année, un carnet à sauver.');

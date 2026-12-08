@@ -70,6 +70,34 @@ test.describe('G&L — connexion et vitrine sur la table de jeu (lot ecrans-8)',
     expect(contraste(couleurs.etiquette, couleurs.fond)).toBeGreaterThanOrEqual(4.5);
     expect(contraste(couleurs.titre, couleurs.fond)).toBeGreaterThanOrEqual(3);
     await page.screenshot({ path: `${DOSSIER}/connexion.png` });
+
+    // DEC-112 (lot compte-1) : une rangée de liens discrets sous « Franchir le miroir », chacun
+    // de 44 px de haut, lisible (AA) ; « Revoir l'intro » sous la carte ; plus de version.
+    const liens = page.getByTestId('gl-auth-liens').getByRole('button');
+    await expect(liens.first()).toHaveText('Mot de passe oublié ?');
+    await expect(page.getByRole('button', { name: 'J’ai le code de la classe' })).toBeVisible();
+    for (const hauteur of await liens.evaluateAll((els) =>
+      els.map((el) => el.getBoundingClientRect().height),
+    )) {
+      expect(hauteur).toBeGreaterThanOrEqual(44);
+    }
+    const lien = await page.evaluate(() => {
+      const el = document.querySelector('.gl-auth-lien');
+      const carte = document.querySelector('.gl-auth-card');
+      return {
+        couleur: getComputedStyle(el).color,
+        fond: getComputedStyle(carte).backgroundColor,
+        souligne: getComputedStyle(el).textDecorationLine,
+      };
+    });
+    expect(lien.souligne).toContain('underline');
+    expect(contraste(lien.couleur, lien.fond)).toBeGreaterThanOrEqual(4.5);
+    await expect(page.locator('.gl-auth-card').getByText(/Revoir l.intro/)).toHaveCount(0);
+    await expect(page.locator('.gl-auth-privacy').getByText(/Revoir l.intro/)).toBeVisible();
+    await expect(page.getByText(/^Version /)).toHaveCount(0);
+    await page.screenshot({ path: 'docs/captures/gl-interface/compte-1/connexion-1280x800.png' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.screenshot({ path: 'docs/captures/gl-interface/compte-1/connexion-390x844.png' });
   });
 
   test('vitrine des parents : table sans matière de peuple', async ({ page }) => {
@@ -83,6 +111,12 @@ test.describe('G&L — connexion et vitrine sur la table de jeu (lot ecrans-8)',
     // Leur barre garde ses entrées ; « Le monde G&L » montre les pages de « Comprendre le jeu ».
     await expect(page.getByRole('tab', { name: 'Pour les parents' })).toBeVisible();
     await expect(page.getByRole('tab', { name: 'Le monde G&L' })).toBeVisible();
+    // DEC-111 (lot compte-1) : la vitrine a sa propre mémoire de visite ; l'accueil d'Olu s'y
+    // ouvre une fois et ne se ferme plus au premier changement d'onglet : on le referme.
+    const visite = page.locator('.discovery-tour');
+    await expect(visite).toBeVisible({ timeout: 15_000 });
+    await page.keyboard.press('Escape');
+    await expect(visite).toBeHidden();
     await page.screenshot({ path: `${DOSSIER}/vitrine-parents.png` });
     await page.getByRole('tab', { name: 'Le monde G&L' }).click();
     await expect(

@@ -7,7 +7,12 @@ vi.mock('../../src/gl/services/apiGL.js', () => ({
   apiGL: (...args) => apiGLMock(...args),
 }));
 
-import { GLTourProvider, useGLTour } from '../../src/gl/context/GLTourContext.jsx';
+import {
+  GLTourProvider,
+  GL_SEEN_STORAGE_KEY,
+  glTourStorageKeyFor,
+  useGLTour,
+} from '../../src/gl/context/GLTourContext.jsx';
 import { GL_WELCOME_TOUR_KEY } from '../../src/gl/constants/glDiscoveryTour.js';
 import { invalidateGlHelpConfigCache } from '../../src/gl/hooks/useGlHelpContent.js';
 import { invalidateGlNarratorCache } from '../../src/gl/hooks/useGlNarrator.js';
@@ -274,5 +279,111 @@ describe('la visite d’Olu se tient (lot ecrans-6.2)', () => {
     );
     await userEvent.click(screen.getByRole('button', { name: '?' }));
     expect(await screen.findByText(/Voilà le monde de ce chapitre/)).toBeTruthy();
+  });
+});
+
+/**
+ * `DEC-111` (lot compte-1) : le tutoriel d'Olu (« Salut, moi c'est OLU ») se tient une fois par
+ * compte — mémoire propre au compte, et commencé, il compte même interrompu (il ne repart plus
+ * sur chaque onglet).
+ */
+describe('le tutoriel d’Olu, une fois par compte (DEC-111)', () => {
+  beforeEach(() => {
+    apiGLMock.mockReset();
+    apiGLMock.mockResolvedValue(NARRATOR);
+    invalidateGlNarratorCache();
+    invalidateGlHelpConfigCache();
+    localStorage.clear();
+  });
+
+  test('la clé de mémoire est propre au compte ; sans identité, celle de l’appareil', () => {
+    expect(glTourStorageKeyFor({ userType: 'gl_player', userId: '7' })).toBe(
+      'gl_discovery_seen_v1:gl_player:7',
+    );
+    expect(glTourStorageKeyFor({ userType: 'gl_player', userId: 8 })).toBe(
+      'gl_discovery_seen_v1:gl_player:8',
+    );
+    expect(glTourStorageKeyFor({ userType: 'gl_player' })).toBe(GL_SEEN_STORAGE_KEY);
+    expect(glTourStorageKeyFor(null)).toBe(GL_SEEN_STORAGE_KEY);
+  });
+
+  test('l’accueil interrompu par un changement d’onglet ne repart pas sur l’onglet suivant', async () => {
+    const cle = glTourStorageKeyFor({ userType: 'gl_player', userId: '7' });
+    const { rerender } = render(
+      <GLTourProvider tab="maps" enabled storageKey={cle}>
+        <Probe />
+      </GLTourProvider>,
+    );
+    expect(await screen.findByText('Salut, moi c’est OLU', {}, { timeout: 2000 })).toBeTruthy();
+    // Il continue par-dessus l'onglet suivant (bulles centrées, aucun onglet visé)…
+    rerender(
+      <GLTourProvider tab="world" enabled storageKey={cle}>
+        <Probe />
+      </GLTourProvider>,
+    );
+    expect(screen.getByText('Salut, moi c’est OLU')).toBeTruthy();
+    // … et il est déjà vu pour ce compte.
+    expect(JSON.parse(localStorage.getItem(cle) || '{}')[GL_WELCOME_TOUR_KEY]).toBe(true);
+  });
+
+  test('un tour qui s’ouvre ferme l’accueil sans le rendre à rejouer', async () => {
+    const cle = glTourStorageKeyFor({ userType: 'gl_player', userId: '7' });
+    const { rerender } = render(
+      <GLTourProvider tab="maps" enabled storageKey={cle}>
+        <Probe />
+      </GLTourProvider>,
+    );
+    expect(await screen.findByText('Salut, moi c’est OLU', {}, { timeout: 2000 })).toBeTruthy();
+    rerender(
+      <GLTourProvider tab="maps" enabled paused storageKey={cle}>
+        <Probe />
+      </GLTourProvider>,
+    );
+    await waitFor(() => expect(document.querySelector('.discovery-tour')).toBeNull());
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(JSON.parse(localStorage.getItem(cle) || '{}')[GL_WELCOME_TOUR_KEY]).toBe(true);
+  });
+
+  test('deux comptes sur un même appareil : chacun est accueilli une fois', async () => {
+    const lea = glTourStorageKeyFor({ userType: 'gl_player', userId: '7' });
+    const sam = glTourStorageKeyFor({ userType: 'gl_player', userId: '8' });
+    localStorage.setItem(lea, JSON.stringify({ [GL_WELCOME_TOUR_KEY]: true, maps: true }));
+    render(
+      <GLTourProvider tab="maps" enabled storageKey={sam}>
+        <Probe />
+      </GLTourProvider>,
+    );
+    expect(await screen.findByText('Salut, moi c’est OLU', {}, { timeout: 2000 })).toBeTruthy();
+  });
+
+  test('la mémoire d’avant (appareil) est reprise une fois par le premier compte', async () => {
+    localStorage.setItem(
+      GL_SEEN_STORAGE_KEY,
+      JSON.stringify({ [GL_WELCOME_TOUR_KEY]: true, maps: true }),
+    );
+    const cle = glTourStorageKeyFor({ userType: 'gl_player', userId: '7' });
+    render(
+      <GLTourProvider tab="maps" enabled storageKey={cle} legacyStorageKey={GL_SEEN_STORAGE_KEY}>
+        <Probe />
+      </GLTourProvider>,
+    );
+    await waitFor(() => expect(apiGLMock).toHaveBeenCalled());
+    await new Promise((resolve) => setTimeout(resolve, 900));
+    expect(document.querySelector('.discovery-tour')).toBeNull();
+    expect(JSON.parse(localStorage.getItem(cle))).toEqual({
+      [GL_WELCOME_TOUR_KEY]: true,
+      maps: true,
+    });
+    expect(localStorage.getItem(GL_SEEN_STORAGE_KEY)).toBeNull();
+  });
+
+  test('désactivé (tablette d’équipe, invité) : aucun accueil', async () => {
+    render(
+      <GLTourProvider tab="maps" enabled={false}>
+        <Probe />
+      </GLTourProvider>,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 900));
+    expect(screen.queryByText('Salut, moi c’est OLU')).toBeNull();
   });
 });

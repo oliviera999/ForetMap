@@ -107,7 +107,11 @@ const GLParentsDemoView = lazy(() =>
   })),
 );
 import { GLHelpDock, GL_COMPRENDRE_BUTTON_ID } from './components/GLHelpDock.jsx';
-import { GLTourProvider } from './context/GLTourContext.jsx';
+import {
+  GLTourProvider,
+  GL_SEEN_STORAGE_KEY,
+  glTourStorageKeyFor,
+} from './context/GLTourContext.jsx';
 import { GLProfileModal } from './components/GLProfileModal.jsx';
 import { GLStatsView } from './components/GLStatsView.jsx';
 import { GLPasswordResetGate } from './components/GLPasswordResetGate.jsx';
@@ -967,7 +971,6 @@ export function AppGL() {
         <GLAuthView
           config={glConfig}
           oauthNotice={oauthNotice}
-          appVersion={appVersion}
           onClassCode={() => setClassLink({ open: true, token: null, notice: '' })}
           onLogin={(data) => {
             updateSession({ token: data.authToken, auth: data.auth });
@@ -1102,6 +1105,43 @@ export function AppGL() {
   const helpDockVisible =
     isModuleEnabled(modules, 'helpEnabled') && surcoucheOuverte !== 'question';
   /*
+   * « Comprendre le jeu » et la cloche. Sur l'écran d'un élève (compte, aperçu du staff,
+   * découverte), ils montent dans la barre du haut, à droite, en icônes : plus aucun bouton
+   * flottant ne se pose sur la carte du moment (`DEC-111`, lot compte-1). Le staff garde son
+   * empilement flottant.
+   */
+  const commandesEnBarre = showsPlayerChrome;
+  const cloche =
+    isModuleEnabled(modules, 'notificationsEnabled') && !isGuest ? (
+      <GLNotificationsCenter
+        items={notifications.items}
+        unreadCount={notifications.unreadCount}
+        onMarkAllRead={notifications.markAllRead}
+        onClear={notifications.clear}
+      />
+    ) : null;
+  const aide = helpDockVisible ? (
+    <GLHelpDock
+      tab={tab}
+      tabLabel={glTabLabel(tab)}
+      isStaff={showStaffAdminUi}
+      // « Mon journal » porte déjà son aide dans la page.
+      aideDeLOnglet={tab !== 'my-journal'}
+      // Pendant un tour ouvert, sur l'écran d'équipe : pas de visite guidée.
+      visiteFermee={tourSurEcranEquipe}
+      pages={comprendreSubTabs}
+      onOuvrirPage={navigateTab}
+      onRevoirIntro={isModuleEnabled(modules, 'introEnabled') ? () => setIntroRevue(true) : null}
+    />
+  ) : null;
+  const commandesDeLaBarre =
+    commandesEnBarre && (aide || cloche) ? (
+      <>
+        {aide}
+        {cloche}
+      </>
+    ) : null;
+  /*
    * Les sortilèges du chapitre vivent dans « Mon sac » (ils ont quitté la barre de l'élève avec
    * « L'aventure ») : le bloc n'existe que si le chapitre en propose.
    */
@@ -1135,10 +1175,16 @@ export function AppGL() {
           tab={tab}
           isStaff={showStaffAdminUi}
           enabled={
+            // Jamais sur une tablette d'équipe (session d'appareil, `DEC-111`) : quatre élèves
+            // n'ont pas à se faire présenter Olu à chaque passage. Son écran ne monte d'ailleurs
+            // pas ce fournisseur (`GLTeamSessionView`) ; la garde reste explicite ici.
+            !isTeamSession &&
             (!isGuest || (guestDemoProfile === 'parents' && !kioskMode)) &&
             isModuleEnabled(modules, 'helpEnabled')
           }
-          storageKey={guestDemoProfile ? GL_DEMO_TOUR_SEEN_STORAGE_KEY : undefined}
+          // Une fois par compte (`DEC-111`) : mémoire propre au compte ; la vitrine garde la sienne.
+          storageKey={guestDemoProfile ? GL_DEMO_TOUR_SEEN_STORAGE_KEY : glTourStorageKeyFor(auth)}
+          legacyStorageKey={guestDemoProfile ? null : GL_SEEN_STORAGE_KEY}
           paused={tourOuvertPourMoi || ecranEquipePleinEcran}
         >
           <div
@@ -1208,6 +1254,7 @@ export function AppGL() {
               appVersion={appVersion}
               seance={modeSeance}
               table={tableCompte.active}
+              actions={commandesDeLaBarre}
             />
 
             {showsPlayerChrome && !isGuest && isModuleEnabled(modules, 'voyageurEnabled') ? (
@@ -1577,41 +1624,17 @@ export function AppGL() {
               onPickSpell={(code) => setSpellCastInitialCode(code)}
             />
             {/*
-             * Les commandes flottantes du coin bas-droit tiennent dans **un seul**
-             * empilement : leur ordre et leur espacement viennent du flex, plus d'un
-             * `bottom` choisi par chacune. Voir `src/shared/styles/floating-dock.css`.
-             *
-             * L'ordre du bas vers le haut suit celui que les joueurs connaissent déjà —
-             * la cloche au plus près du pouce. Le « ? », qui vivait jusqu'ici en fin de
-             * contenu et changeait donc de place selon la longueur de l'onglet, prend le cran
-             * au-dessus. Plus de bouton de musique : elle joue sur la projection seule.
+             * Staff : les commandes flottantes du coin bas-droit tiennent dans **un seul**
+             * empilement (ordre et espacement par le flex, `src/shared/styles/floating-dock.css`),
+             * la cloche au plus près du pouce, « Comprendre le jeu » au-dessus. L'écran d'un élève
+             * les porte dans sa barre du haut (`commandesDeLaBarre`).
              */}
-            <FloatingDock label="Commandes rapides">
-              {isModuleEnabled(modules, 'notificationsEnabled') && !isGuest ? (
-                <GLNotificationsCenter
-                  items={notifications.items}
-                  unreadCount={notifications.unreadCount}
-                  onMarkAllRead={notifications.markAllRead}
-                  onClear={notifications.clear}
-                />
-              ) : null}
-              {helpDockVisible ? (
-                <GLHelpDock
-                  tab={tab}
-                  tabLabel={glTabLabel(tab)}
-                  isStaff={showStaffAdminUi}
-                  // « Mon journal » porte déjà son aide dans la page.
-                  aideDeLOnglet={tab !== 'my-journal'}
-                  // Pendant un tour ouvert, sur l'écran d'équipe : pas de visite guidée.
-                  visiteFermee={tourSurEcranEquipe}
-                  pages={comprendreSubTabs}
-                  onOuvrirPage={navigateTab}
-                  onRevoirIntro={
-                    isModuleEnabled(modules, 'introEnabled') ? () => setIntroRevue(true) : null
-                  }
-                />
-              ) : null}
-            </FloatingDock>
+            {commandesEnBarre ? null : (
+              <FloatingDock label="Commandes rapides">
+                {cloche}
+                {aide}
+              </FloatingDock>
+            )}
             <GLIntroOverlay open={introRevue} onComplete={() => setIntroRevue(false)} />
           </div>
         </GLTourProvider>
