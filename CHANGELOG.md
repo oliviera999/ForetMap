@@ -9,6 +9,12 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Ajouté — connexion Google : retour autorisé vers `buildiot.olution.info` (site externe)
+
+- `lib/products.js` : `EXTERNAL_RETURN_HOST_PREFIXES` (`buildiot.`) — site statique des guides de soudure n3-universal, hébergé hors de l'application. Il n'est pas un produit du registre (pas d'entrée HTML, de PWA ni d'API) ; seul le retour OAuth le concerne. `routes/auth.js` l'ajoute à la liste des préfixes acceptés pour `return_origin` (même règle de domaine parent : aucune redirection ouverte).
+- Test `tests/oauth-public-url.test.js`. Aucun changement de comportement pour les produits existants ; aucun endpoint nouveau.
+- À faire en prod (hors code) : ajouter `https://buildiot.olution.info` à `FRONTEND_ORIGINS` (CORS) et à `FORETMAP_OAUTH_RETURN_ORIGINS` si elle est définie ; aucune nouvelle `redirect_uri` chez Google.
+
 ### Sécurité — dépendances : `unzipper` 0.12.5 sous `exceljs`, et 25 mises à jour mineures (PR Dependabot #784)
 
 - Avis élevé GHSA-2756-j7rr-9464 (`unzipper` ≤ 0.12.3, écriture de fichier hors du dossier cible par « Zip Slip ») : `exceljs` 4.4.0, sa dernière version, exige encore `unzipper` ^0.10. Une surcharge `overrides.exceljs.unzipper` impose 0.12.5, ce qui débloque l'étape `npm audit` de la CI, rouge sur `main` depuis le 8 décembre. Lecture vérifiée : `xlsx.load` (utilisé par `lib/spreadsheet.js`) et le lecteur en flux `WorkbookReader` (seul consommateur d'`unzipper`).
