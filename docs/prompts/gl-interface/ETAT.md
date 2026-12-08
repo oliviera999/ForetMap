@@ -38,6 +38,9 @@ Sessions de lot lancées : 7 sur 11. Reprises lancées : 0 sur 6.
 Note 16 h 30 : les trois lots et le vérificateur se sont arrêtés vers 15 h 10 sur la limite d'usage de cinq
 heures (HTTP 429), sans erreur de leur part. Repris à 16 h 30, à la demande d'Oliv (« Reprends et fais reprendre
 tout »), dans les mêmes sessions : ce ne sont pas des reprises au sens du plafond.
+Note 22 h 01 : `tablette-2` et `compte-2` se sont arrêtés vers 18 h 50 sur une nouvelle limite d'usage (levée à
+21 h 30 UTC). Repris à 22 h 01 dans les mêmes sessions, à la demande d'Oliv (« Try again ») ; pas des reprises au
+sens du plafond. `main` est passé entre-temps à v1.271.15 (hors chantier) : la clôture de vague le fusionnera.
 
 ## Vagues
 
