@@ -2140,6 +2140,11 @@ img.gl-gemme {
   font-size: var(--gl-gemme-cote, 1em);
 }
 
+/* Le prix d'un sort (`DEC-115`, `GLSortPrix`) : « 2 » + la gemme, jamais coupé en deux lignes. */
+.gl-sort-prix {
+  white-space: nowrap;
+}
+
 .gl-vitality-badge {
   display: inline-flex;
   align-items: center;

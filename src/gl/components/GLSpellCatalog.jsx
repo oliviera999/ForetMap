@@ -1,18 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
 import { apiGL } from '../services/apiGL.js';
 import { glSpellCasterKindBadge, GL_SPELL_CATEGORY_LABELS } from '../utils/glSpellFieldLabels.js';
+import { GLSortPrix, prixDuSort } from './GLSortPrix.jsx';
 
-function GLSpellTile({ spell, onSelect }) {
+/**
+ * `duChapitre` : la ligne du sort dans `game.chapter_spells` — en « Tenir à deux », elle porte
+ * le vrai prix (`cout`, et la part publique de l'effet : pas libre, prix à la case). La fiche du
+ * catalogue ne sert que l'ancien texte `cout_total_eq`, que l'écran n'affiche plus (`DEC-115`).
+ */
+function GLSpellTile({ spell, duChapitre = null, onSelect }) {
   const nom = String(spell.nom || '').trim() || 'Sort';
   const casterBadge = glSpellCasterKindBadge(spell.caster_kind);
-  const cost =
-    String(spell.cout_total_eq || '').trim() ||
-    [
-      Number(spell.cout_gemmes) > 0 ? `${spell.cout_gemmes} 💎` : '',
-      Number(spell.cout_coeurs) > 0 ? `${spell.cout_coeurs} ❤️` : '',
-    ]
-      .filter(Boolean)
-      .join(' ');
+  const prix = duChapitre?.tenir_v2 ? duChapitre : spell;
 
   return (
     <button
@@ -26,7 +25,7 @@ function GLSpellTile({ spell, onSelect }) {
       </span>
       <span className="gl-spell-tile__labels">
         <span className="gl-spell-tile__name">{nom}</span>
-        {cost ? <span className="gl-spell-tile__cost">{cost}</span> : null}
+        {prixDuSort(prix) ? <GLSortPrix sort={prix} className="gl-spell-tile__cost" /> : null}
         {spell.effet_court ? (
           <span className="gl-spell-tile__effect">{spell.effet_court}</span>
         ) : null}
@@ -36,7 +35,7 @@ function GLSpellTile({ spell, onSelect }) {
   );
 }
 
-function GLSpellCatalogPanel({ categorySlug, categoryNom, spellCodes, onSelectSpell }) {
+function GLSpellCatalogPanel({ categorySlug, categoryNom, spellCodes, duChapitre, onSelectSpell }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [items, setItems] = useState([]);
@@ -92,7 +91,12 @@ function GLSpellCatalogPanel({ categorySlug, categoryNom, spellCodes, onSelectSp
       </p>
       <div className="gl-spell-catalog__grid">
         {items.map((spell) => (
-          <GLSpellTile key={spell.spell_code} spell={spell} onSelect={onSelectSpell} />
+          <GLSpellTile
+            key={spell.spell_code}
+            spell={spell}
+            duChapitre={duChapitre.get(String(spell.spell_code || '').toUpperCase()) || null}
+            onSelect={onSelectSpell}
+          />
         ))}
       </div>
     </div>
@@ -112,6 +116,19 @@ export function GLSpellCatalog({ chapterSpells = [], onOpenSpell }) {
             .toUpperCase(),
         )
         .filter(Boolean),
+    [chapterSpells],
+  );
+
+  const duChapitre = useMemo(
+    () =>
+      new Map(
+        (Array.isArray(chapterSpells) ? chapterSpells : []).map((s) => [
+          String(s.spell_code || '')
+            .trim()
+            .toUpperCase(),
+          s,
+        ]),
+      ),
     [chapterSpells],
   );
 
@@ -180,6 +197,7 @@ export function GLSpellCatalog({ chapterSpells = [], onOpenSpell }) {
         categorySlug={activeCategory.slug}
         categoryNom={activeCategory.nom}
         spellCodes={spellCodes}
+        duChapitre={duChapitre}
         onSelectSpell={handleSelect}
       />
     </div>

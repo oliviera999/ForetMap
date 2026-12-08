@@ -1590,6 +1590,7 @@ export function AppGL() {
               onClose={closeSpellPopover}
               canLaunch={canSpellCast}
               onLaunchSpell={() => openSpellCastWizard(spellPopoverCode)}
+              chapterSpells={gameState?.game?.chapter_spells}
             />
             <GLSpellCastResultPopover
               open={!!spellCastResult}
