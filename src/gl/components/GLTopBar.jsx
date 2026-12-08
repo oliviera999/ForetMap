@@ -10,6 +10,13 @@ import { GLVitalityBadge } from './GLVitalityDisplay.jsx';
 export const GL_TAB_ID_PREFIX = 'gl-tab';
 export const GL_TABPANEL_ID_PREFIX = 'gl-tabpanel';
 
+/**
+ * Au plus cinq onglets tiennent dans la barre du bas d'un téléphone, même en 360 px (`DEC-111`,
+ * libellé sur deux lignes permis) : un élève y a tous les siens, sans « Plus ». Au-delà (staff),
+ * trois onglets épinglés et « Plus ».
+ */
+export const GL_BOTTOM_NAV_MAX_TABS = 5;
+
 export function GLTopBar({
   tabs,
   activeTab,
@@ -45,9 +52,15 @@ export function GLTopBar({
   /**
    * Table de jeu (lot ecrans-7), compte d'un élève seulement : la barre tient en une ligne — le
    * médaillon rond de sa mascotte et son nom (qui ouvrent « Mon profil » et « Déconnexion »),
-   * sa bourse en jeton de verre. Le « ? » reste dans le dock. Le staff garde sa barre.
+   * sa bourse (la gemme unique, `DEC-114`), puis ses commandes (`actions`). Le staff garde sa barre.
    */
   table = false,
+  /**
+   * Commandes de l'écran d'un élève (`DEC-111`, lot compte-1) : « Comprendre le jeu » et la
+   * cloche, en icônes, à droite de la barre — plus aucun bouton flottant. `null` : le staff garde
+   * son empilement flottant.
+   */
+  actions = null,
 }) {
   const isScrolled = useStickyHeaderScrolled();
   const [compteOuvert, setCompteOuvert] = useState(false);
@@ -100,7 +113,10 @@ export function GLTopBar({
     [tabs, primaryTabIds],
   );
 
-  const overflowCount = Math.max(0, tabs.length - primaryTabs.length);
+  // Un élève : ses onglets tous en bas, sans « Plus » ni feuille « Navigation ».
+  const tousEnBas = tabs.length <= GL_BOTTOM_NAV_MAX_TABS;
+  const ongletsDuBas = tousEnBas ? tabs : primaryTabs;
+  const overflowCount = tousEnBas ? 0 : Math.max(0, tabs.length - primaryTabs.length);
   // Compte d'un élève, table allumée (lot ecrans-8) : icônes peintes ou libellés seuls, sans emoji.
   const peint = table && !isGuestMode;
 
@@ -120,6 +136,11 @@ export function GLTopBar({
       />
     ) : null;
   const nomAffiche = auth?.displayName || auth?.roleSlug || 'Session';
+  const commandes = actions ? (
+    <div className="gl-topbar-actions" data-testid="gl-topbar-actions">
+      {actions}
+    </div>
+  ) : null;
 
   // Table de jeu, compte d'un élève : médaillon et nom (qui ouvrent le compte), puis la bourse.
   const compteTable = (
@@ -163,6 +184,7 @@ export function GLTopBar({
         ) : null}
       </div>
       {bourse}
+      {commandes}
     </div>
   );
 
@@ -174,6 +196,7 @@ export function GLTopBar({
           Quitter la découverte
         </button>
       )}
+      {commandes}
     </div>
   ) : (
     <div className="gl-user">
@@ -217,6 +240,7 @@ export function GLTopBar({
       <button type="button" className="gl-logout" onClick={onLogout}>
         Déconnexion
       </button>
+      {commandes}
     </div>
   );
 
@@ -303,17 +327,21 @@ export function GLTopBar({
       {compactNav ? (
         <>
           <GLBottomNav
-            primaryTabs={primaryTabs}
+            primaryTabs={ongletsDuBas}
             overflowCount={overflowCount}
             activeTab={activeTab}
             onTabChange={handleTabChange}
-            onOpenDrawer={() => setDrawerOpen(true)}
+            onOpenDrawer={tousEnBas ? null : () => setDrawerOpen(true)}
             tabIdPrefix={GL_TAB_ID_PREFIX}
             panelIdPrefix={GL_TABPANEL_ID_PREFIX}
             peint={peint}
-            moreActive={tabs.some((tab) => tab.id === activeTab) && !primaryTabIds.has(activeTab)}
+            moreActive={
+              !tousEnBas &&
+              tabs.some((tab) => tab.id === activeTab) &&
+              !primaryTabIds.has(activeTab)
+            }
           />
-          {drawerOpen ? (
+          {drawerOpen && !tousEnBas ? (
             <GLMobileNavDrawer
               open={drawerOpen}
               onClose={() => setDrawerOpen(false)}

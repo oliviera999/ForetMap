@@ -25,7 +25,8 @@ export const GL_AUTH_TAGLINES = Object.freeze([
   Object.freeze({
     id: 'emerveillement',
     registre: 'Émerveillement',
-    text: "Tout un monde vivant, à voir avant qu'il ne disparaisse.",
+    // DEC-112 (lot compte-1) : l'accroche ne dit plus la disparition (thèse anti-catastrophiste).
+    text: 'Tout un monde vivant, à regarder de près.',
   }),
 ]);
 

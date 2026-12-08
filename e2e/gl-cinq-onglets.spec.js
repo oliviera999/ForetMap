@@ -153,7 +153,10 @@ test.describe('G&L — cinq onglets et « Comprendre le jeu »', () => {
     await expect(page.locator('.gl-main-inner > *').first()).toBeVisible();
   });
 
-  test('téléphone : trois onglets en bas et « Plus » (capture)', async ({ page, request }) => {
+  test('téléphone : les cinq onglets en bas, sans « Plus » (capture)', async ({
+    page,
+    request,
+  }) => {
     const seeded = await seedGlScenario('cinq-onglets-telephone');
     const reponse = await request.put('/api/gl/admin/settings/modules.voyageur_enabled', {
       headers: { Authorization: `Bearer ${seeded.adminToken}` },
@@ -163,13 +166,61 @@ test.describe('G&L — cinq onglets et « Comprendre le jeu »', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await ouvrirCompteEleve(page, seeded, 'seuil');
     const barreDuBas = page.locator('.gl-bottom-nav');
-    await expect(barreDuBas.getByRole('tab')).toHaveText(['Mon sac', 'Le chemin', 'Le carnet']);
+    // DEC-111 (lot compte-1) : les cinq onglets, sans « Plus » ; les commandes en haut.
+    await expect(barreDuBas.getByRole('tab')).toHaveText([
+      'Mon sac',
+      'Le chemin',
+      'Le carnet',
+      'La nature',
+      'La caravane',
+    ]);
+    await expect(page.getByRole('button', { name: /Plus d'onglets/ })).toHaveCount(0);
+    await expect(
+      page.getByRole('banner').getByRole('button', { name: 'Comprendre le jeu' }),
+    ).toBeVisible();
+    await expect(page.locator('.fm-floating-dock')).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'Mon sac', level: 2 })).toBeVisible();
     await page.screenshot({ path: path.join(DOSSIER, 'barre-telephone.png') });
+    await page.screenshot({
+      path: 'docs/captures/gl-interface/compte-1/telephone-barre-390x844.png',
+    });
+    // En 360 px, les cinq tiennent encore (libellé sur deux lignes permis).
+    await page.setViewportSize({ width: 360, height: 780 });
+    const boites = await barreDuBas.getByRole('tab').evaluateAll((els) =>
+      els.map((el) => {
+        const r = el.getBoundingClientRect();
+        return { gauche: r.left, droite: r.right, haut: r.top, bas: r.bottom };
+      }),
+    );
+    expect(boites).toHaveLength(5);
+    for (const b of boites) {
+      expect(b.gauche).toBeGreaterThanOrEqual(0);
+      expect(b.droite).toBeLessThanOrEqual(360);
+      expect(b.bas - b.haut).toBeGreaterThanOrEqual(44);
+    }
     // Aucun défilement horizontal de la page.
     const deborde = await page.evaluate(
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
     );
     expect(deborde).toBe(false);
+    // Chaque libellé est lu en entier (deux lignes au plus), icône peinte comprise, dans la barre.
+    for (const largeur of [360, 390]) {
+      await page.setViewportSize({ width: largeur, height: 800 });
+      const libelles = await barreDuBas.locator('.gl-tab-label').evaluateAll((els) =>
+        els.map((el) => {
+          const r = el.getBoundingClientRect();
+          const nav = el.closest('.gl-bottom-nav').getBoundingClientRect();
+          return {
+            texte: el.textContent,
+            coupe: el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1,
+            dehors: r.bottom > nav.bottom + 0.5 || r.top < nav.top - 0.5,
+          };
+        }),
+      );
+      for (const l of libelles) {
+        expect(l.coupe, `« ${l.texte} » coupé en ${largeur} px`).toBe(false);
+        expect(l.dehors, `« ${l.texte} » hors de la barre en ${largeur} px`).toBe(false);
+      }
+    }
   });
 });

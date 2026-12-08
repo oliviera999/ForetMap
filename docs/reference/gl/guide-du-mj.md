@@ -295,7 +295,7 @@ l'erreur du jour. Il ne nomme jamais l'oiseau et ne prend jamais parti entre Gno
 et son interrupteur se règlent une seule fois, côté ForetMap (Paramètres, Narrateur OLU) ; un MJ qui n'est pas
 administrateur ForetMap passe par un administrateur.
 
-**« Comprendre le jeu »**, en bas de l'écran, ouvre l'aide de l'écran affiché, puis « Le monde », « Les règles »,
+**« Comprendre le jeu »** (en haut à droite sur l'écran d'un élève, à côté de la cloche ; en bas sur le vôtre) ouvre l'aide de l'écran affiché, puis « Le monde », « Les règles »,
 « Le lexique du voyage », « Revoir l'intro » et « Refaire la visite d'Olu ». Il pulse tant que l'aide de l'écran n'a
 jamais été ouverte. Sur les écrans que vous partagez avec les élèves, l'aide vous montre une version de prof. Les
 visites guidées présentent un écran, bulle après bulle, la première fois qu'on l'ouvre ; les écrans

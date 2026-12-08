@@ -114,10 +114,13 @@ function runCron(sandbox, baseUrl, extraEnv = {}) {
     DEPLOY_LOCK_DIR: bashPath(path.join(sandbox.root, 'lock')),
     DEPLOY_STAMP_DIR: bashPath(sandbox.root),
     DEPLOY_AUTO_MIGRATE: '0',
+    // Keepalive coupé par défaut : sinon `/api/health` est appelé une fois de plus entre 7 h et
+    // 22 h, et les relevés de requêtes du faux serveur dépendraient de l'heure du test.
+    AUTO_DEPLOY_KEEPALIVE: '0',
     TEST_ALERT_LOG: bashPath(alertLog),
     ...extraEnv,
   };
-  for (const key of ['DEPLOY_SECRET', 'DEPLOY_NODE_BIN_DIR']) {
+  for (const key of ['DEPLOY_SECRET', 'DEPLOY_NODE_BIN_DIR', 'APP_TIMEZONE', 'AUTO_DEPLOY_LOG']) {
     if (!(key in extraEnv)) delete env[key];
   }
   return new Promise((resolve, reject) => {
