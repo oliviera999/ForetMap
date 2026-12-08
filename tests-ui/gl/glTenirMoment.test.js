@@ -4,7 +4,6 @@ import {
   ORDRE_DES_GESTES,
   PUCES_MAX,
   PSEUDO_MAX,
-  LIBELLE_DE_CASE_MAX,
   TEXTES_DE_FIN,
   TEXTES_DU_MOMENT,
   aucunGesteDuTour,
@@ -910,7 +909,7 @@ describe('estSousVoile', () => {
 });
 
 describe('casesEnPastilles', () => {
-  test('numéro humain, pictogramme et libellé court', () => {
+  test('numéro humain, pictogramme et libellé entier (DEC-106 : plus de nom coupé)', () => {
     const pastilles = casesEnPastilles([
       { index: 4, label: 'Le gué', eventType: 'question', tonalite: null },
       { index: 5, label: null, eventType: 'event', tonalite: 'trame' },
@@ -921,13 +920,13 @@ describe('casesEnPastilles', () => {
       },
       { index: 7, eventType: 'inconnu' },
     ]);
-    expect(pastilles[0]).toMatchObject({ numero: 5, icone: '❓', libelle: 'Le gué' });
+    expect(pastilles[0]).toMatchObject({ numero: 5, icone: '❓', complet: 'Le gué' });
     // La tonalité prime sur le type ; sans libellé, le mot du type.
-    expect(pastilles[1]).toMatchObject({ numero: 6, icone: '🧵', libelle: 'Trame' });
-    expect(pastilles[2].libelle.length).toBeLessThanOrEqual(LIBELLE_DE_CASE_MAX);
-    expect(pastilles[2].libelle.endsWith('…')).toBe(true);
+    expect(pastilles[1]).toMatchObject({ numero: 6, icone: '🧵', complet: 'Trame' });
     expect(pastilles[2].complet).toBe('La très longue clairière des fougères arborescentes');
-    expect(pastilles[3]).toMatchObject({ numero: 8, libelle: 'Étape' });
+    expect(pastilles[3]).toMatchObject({ numero: 8, complet: 'Étape' });
+    // Aucun libellé coupé : ni champ court, ni points de suspension.
+    expect(pastilles.every((p) => !('libelle' in p) && !p.complet.includes('…'))).toBe(true);
   });
 
   test('le symbole gravé s’ajoute à l’emoji, qui reste pour la console (lot ecrans-9)', () => {
@@ -991,17 +990,21 @@ describe('empreinteDuTiroir', () => {
     ],
   };
   test('stable tant que rien ne change', () => {
-    expect(empreinteDuTiroir({ carnet, reserve: { power: 2 }, absents: [12, 11] })).toBe(
-      empreinteDuTiroir({ carnet: { ...carnet }, reserve: { power: 2 }, absents: [11, 12] }),
+    expect(empreinteDuTiroir({ reserve: { power: 2 }, absents: [12, 11] })).toBe(
+      empreinteDuTiroir({ reserve: { power: 2 }, absents: [11, 12] }),
     );
   });
-  test('change avec une page, la réserve, un absent ou un défi', () => {
+  test('change avec la réserve, un absent ou un défi', () => {
+    const base = empreinteDuTiroir({ reserve: { power: 2 } });
+    expect(empreinteDuTiroir({ reserve: { power: 3 } })).not.toBe(base);
+    expect(empreinteDuTiroir({ reserve: { power: 2 }, absents: [11] })).not.toBe(base);
+    expect(empreinteDuTiroir({ reserve: { power: 2 }, defis: 1 })).not.toBe(base);
+  });
+  test('DEC-106 : le carnet a quitté le tiroir, une page trouvée n’y est pas une nouveauté', () => {
     const base = empreinteDuTiroir({ carnet, reserve: { power: 2 } });
     const tenue = { pages: [carnet.pages[0], { zoneKey: 'z2', etat: 'tenue' }] };
-    expect(empreinteDuTiroir({ carnet: tenue, reserve: { power: 2 } })).not.toBe(base);
-    expect(empreinteDuTiroir({ carnet, reserve: { power: 3 } })).not.toBe(base);
-    expect(empreinteDuTiroir({ carnet, reserve: { power: 2 }, absents: [11] })).not.toBe(base);
-    expect(empreinteDuTiroir({ carnet, reserve: { power: 2 }, defis: 1 })).not.toBe(base);
+    expect(empreinteDuTiroir({ carnet: tenue, reserve: { power: 2 } })).toBe(base);
+    expect(base).not.toContain('pages');
   });
 });
 

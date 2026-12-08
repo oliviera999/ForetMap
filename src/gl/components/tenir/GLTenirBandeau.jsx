@@ -119,7 +119,7 @@ export function GLTenirBandeau({
             aria-controls={tiroirId}
             onClick={onTiroir}
             data-testid="gl-tenir-tiroir-bouton"
-            // Le tiroir contient le carnet : la page trouvée y vole (lot ecrans-10).
+            // Une page trouvée se lit dans ce panneau (geste « Lire ») : elle y vole (ecrans-10).
             data-gl-cible-page="carnet"
           >
             <span aria-hidden="true">☰</span> L’équipe

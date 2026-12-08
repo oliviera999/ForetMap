@@ -1,6 +1,11 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, within, waitFor } from '@testing-library/react';
-import { GLTenirTiroir } from '../../src/gl/components/tenir/GLTenirTiroir.jsx';
+import {
+  GLTenirTiroir,
+  LEGENDE_DES_PLUMES,
+  NOM_DU_PANNEAU_DE_LECTURE,
+  TITRE_DES_PLUMES,
+} from '../../src/gl/components/tenir/GLTenirTiroir.jsx';
 import { findForbiddenString } from '../../src/shared/glGardeFousCore.js';
 
 const apiGlMock = vi.fn();
@@ -74,7 +79,7 @@ describe('GLTenirTiroir', () => {
     expect(findForbiddenString(panneau.textContent)).toBeNull();
   });
 
-  test('les cases à venir en pastilles : numéro, symbole gravé, libellé court', () => {
+  test('les cases à venir, une ligne par case : numéro, symbole gravé, libellé', () => {
     render(tiroir());
     const bloc = screen.getByTestId('gl-tenir-cases-a-venir');
     expect(within(bloc).getByRole('heading', { name: 'Les 3 cases à venir' })).toBeInTheDocument();
@@ -138,22 +143,79 @@ describe('GLTenirTiroir', () => {
     await waitFor(() => expect(screen.getByTestId('gl-defis-case')).toHaveTextContent('Le nid'));
   });
 
-  test('le carnet de la classe et le Bestiaire ; « Lire » ouvre une page', async () => {
-    render(tiroir());
-    const carnet = screen.getByTestId('gl-tenir-tiroir-carnet');
-    expect(within(carnet).getByTestId('gl-carnet-classe')).toHaveTextContent('Le fennec');
-    expect(within(carnet).getByText('C’est le moment de la ou du Secrétaire.')).toBeInTheDocument();
-    await waitFor(() => expect(within(carnet).getByTestId('gl-bestiaire')).toBeInTheDocument());
-    fireEvent.click(within(carnet).getByRole('button', { name: 'Lire' }));
-    expect(chasse.ouvrir).toHaveBeenCalledWith('z1', null);
+  test('DEC-106 : aucun libellé de case coupé, même long (deux lignes au plus, par la feuille)', () => {
+    const long = 'La très longue clairière des fougères arborescentes';
+    render(
+      tiroir({
+        casesAVenir: [
+          { index: 1, label: 'Carte question faune', eventType: 'question' },
+          { index: 2, label: 'Chaleur sans soleil', tonalite: 'souffle' },
+          { index: 3, label: long, eventType: 'story' },
+        ],
+      }),
+    );
+    const libelles = [
+      ...screen.getByTestId('gl-tenir-cases-a-venir').querySelectorAll('.gl-tenir-case__libelle'),
+    ].map((l) => l.textContent);
+    expect(libelles).toEqual(['Carte question faune', 'Chaleur sans soleil', long]);
+    expect(screen.getByTestId('gl-tenir-cases-a-venir').textContent).not.toContain('…');
   });
 
-  test('table de jeu : la légende des plumes de l’oiseau, dans le carnet (lot ecrans-10)', () => {
+  test('DEC-106, l’ordre du tiroir : les cases à venir, la légende des plumes, la réserve — puis le reste', async () => {
+    render(tiroir({ tablette: true, onChangerEquipe: vi.fn() }));
+    await waitFor(() => expect(screen.getByTestId('gl-bestiaire')).toBeInTheDocument());
+    const corps = screen.getByTestId('gl-tenir-tiroir').querySelector('.gl-tenir-tiroir__corps');
+    // Les bourses (téléphone) restent devant ; rien d'autre ne passe avant les trois blocs.
+    const tous = [...corps.children].map((el) => el.getAttribute('data-testid'));
+    expect(tous.slice(0, 4)).toEqual([
+      'gl-tenir-tiroir-bourses',
+      'gl-tenir-cases-a-venir',
+      'gl-tenir-legende-plumes',
+      'gl-tenir-reserve',
+    ]);
+    expect(tous.indexOf('gl-bestiaire')).toBeGreaterThan(tous.indexOf('gl-tenir-reserve'));
+    expect(tous.at(-1)).toBe('gl-tenir-changer-equipe');
+  });
+
+  test('DEC-106 : le tiroir « L’équipe » n’a plus le carnet, ni ses indices, ni la phrase de rôle', async () => {
+    render(tiroir());
+    const panneau = screen.getByRole('dialog', { name: 'L’équipe' });
+    expect(screen.queryByTestId('gl-tenir-tiroir-carnet')).toBeNull();
+    expect(screen.queryByTestId('gl-carnet-classe')).toBeNull();
+    expect(screen.queryByTestId('gl-indices-caravane')).toBeNull();
+    expect(panneau).not.toHaveTextContent('Carnet de la caravane');
+    expect(panneau).not.toHaveTextContent('Sous les grands arbres.');
+    expect(panneau).not.toHaveTextContent('Le fennec');
+    expect(within(panneau).queryByRole('button', { name: 'Lire' })).toBeNull();
+    // « C’est le moment de la ou du Secrétaire. » ne s'y affiche plus, droit de lire ou non.
+    expect(panneau.textContent).not.toMatch(/Secrétaire/);
+    // Le Bestiaire des chimères, lui, reste (page de classe).
+    await waitFor(() => expect(within(panneau).getByTestId('gl-bestiaire')).toBeInTheDocument());
+  });
+
+  test('table de jeu : la légende des plumes en quatre puces, une image et un mot (DEC-106)', () => {
     const { unmount } = render(tiroir());
-    const carnet = screen.getByTestId('gl-tenir-tiroir-carnet');
-    expect(within(carnet).getByTestId('gl-tenir-legende-plumes')).toHaveTextContent(
-      'Les plumes de l’oiseau : couchée, froid ; penchée, tiède ; droite, chaud ; dorée, une page dort ici.',
-    );
+    const legende = screen.getByTestId('gl-tenir-legende-plumes');
+    expect(within(legende).getByRole('heading', { name: TITRE_DES_PLUMES })).toBeInTheDocument();
+    expect(TITRE_DES_PLUMES).toBe('Les plumes de l’oiseau');
+    const puces = within(legende).getAllByRole('listitem');
+    expect(puces.map((p) => p.textContent)).toEqual([
+      'froid',
+      'tiède',
+      'chaud',
+      'une page dort ici',
+    ]);
+    expect(LEGENDE_DES_PLUMES.map((p) => p.cle)).toEqual([
+      'GL_plume_froid',
+      'GL_plume_tiede',
+      'GL_plume_chaud',
+      'GL_plume_page',
+    ]);
+    // Sans image dans la médiathèque : le mot seul (aucune image cassée).
+    expect(legende.querySelector('img')).toBeNull();
+    // L'ancienne phrase d'une seule ligne a disparu.
+    expect(legende).not.toHaveTextContent('couchée');
+    expect(findForbiddenString(legende.textContent)).toBeNull();
     unmount();
     // Interrupteur coupé, ou poste du prof : pas de plumes, pas de légende.
     const coupe = render(tiroir({ modules: { tableDeJeuEnabled: false } }));
@@ -163,17 +225,50 @@ describe('GLTenirTiroir', () => {
     expect(screen.queryByTestId('gl-tenir-legende-plumes')).toBeNull();
   });
 
-  test('geste « Lire » : le tiroir s’ouvre sur le carnet', () => {
-    render(tiroir({ section: 'carnet' }));
-    expect(screen.getByTestId('gl-tenir-tiroir')).toHaveAttribute('data-section', 'carnet');
-    expect(screen.getByTestId('gl-tenir-tiroir-carnet')).toHaveFocus();
-  });
+  describe('geste « Lire » : le panneau s’ouvre sur le carnet, et sur lui seul', () => {
+    test('le carnet, « Lire » ouvre une page ; ni cases, ni réserve, ni badges autour', () => {
+      render(tiroir({ section: 'carnet' }));
+      const panneau = screen.getByRole('dialog', { name: NOM_DU_PANNEAU_DE_LECTURE });
+      expect(NOM_DU_PANNEAU_DE_LECTURE).toBe('Les pages de la caravane');
+      expect(panneau).toHaveAttribute('data-section', 'carnet');
+      const carnet = screen.getByTestId('gl-tenir-tiroir-carnet');
+      expect(carnet).toHaveFocus();
+      expect(within(carnet).getByTestId('gl-carnet-classe')).toHaveTextContent('Le fennec');
+      fireEvent.click(within(carnet).getByRole('button', { name: 'Lire' }));
+      expect(chasse.ouvrir).toHaveBeenCalledWith('z1', null);
+      for (const absent of [
+        'gl-tenir-cases-a-venir',
+        'gl-tenir-reserve',
+        'gl-tenir-legende-plumes',
+        'gl-tenir-tiroir-bourses',
+        'gl-bestiaire',
+      ]) {
+        expect(screen.queryByTestId(absent)).toBeNull();
+      }
+      expect(screen.queryByRole('button', { name: 'Mes badges' })).toBeNull();
+      // Pas de phrase de rôle : la plaque de la carte du moment l'a déjà dit.
+      expect(panneau.textContent).not.toMatch(/Secrétaire/);
+      // « Fermer » reste, seul dans l'en-tête.
+      expect(screen.getByTestId('gl-tenir-tiroir-fermer')).toBeInTheDocument();
+      expect(within(panneau).queryByRole('heading', { name: 'L’équipe' })).toBeNull();
+    });
 
-  test('sans le droit de lire (défaut) : le carnet se consulte, ni « Lire » ni appel du rôle', () => {
-    render(tiroir({ peutLire: undefined }));
-    const carnet = screen.getByTestId('gl-tenir-tiroir-carnet');
-    expect(within(carnet).queryByRole('button', { name: 'Lire' })).toBeNull();
-    expect(within(carnet).queryByText(/Secrétaire/)).toBeNull();
+    test('sans le droit de lire (défaut) : le carnet se consulte, sans « Lire »', () => {
+      render(tiroir({ section: 'carnet', peutLire: undefined }));
+      const carnet = screen.getByTestId('gl-tenir-tiroir-carnet');
+      expect(within(carnet).getByTestId('gl-carnet-classe')).toBeInTheDocument();
+      expect(within(carnet).queryByRole('button', { name: 'Lire' })).toBeNull();
+    });
+
+    test('sans carnet servi : le panneau retombe sur « L’équipe »', () => {
+      render(tiroir({ section: 'carnet', chasse: null }));
+      expect(screen.getByRole('dialog', { name: 'L’équipe' })).toHaveAttribute(
+        'data-section',
+        'equipe',
+      );
+      expect(screen.getByTestId('gl-tenir-cases-a-venir')).toBeInTheDocument();
+      expect(screen.getByTestId('gl-tenir-tiroir-fermer')).toHaveFocus();
+    });
   });
 
   test('les présences vivent ici : « Il manque quelqu’un ? »', () => {
@@ -223,7 +318,12 @@ describe('GLTenirTiroir', () => {
     // Le prof lit les défis de toutes les équipes dans la console : pas de rappel ici.
     expect(screen.queryByTestId('gl-defis-case')).toBeNull();
     expect(apiGlMock.mock.calls.some(([p]) => String(p).endsWith('/defis-case'))).toBe(false);
-    // Le carnet reste, avec « Lire ».
+    // Le carnet n'est plus ici : le geste « Lire » de la carte ouvre le panneau de lecture.
+    expect(screen.queryByTestId('gl-tenir-tiroir-carnet')).toBeNull();
+  });
+
+  test('poste du prof, geste « Lire » : le carnet, avec « Lire »', () => {
+    render(tiroir({ auPoste: true, tablette: true, section: 'carnet' }));
     expect(
       within(screen.getByTestId('gl-tenir-tiroir-carnet')).getByRole('button', { name: 'Lire' }),
     ).toBeInTheDocument();

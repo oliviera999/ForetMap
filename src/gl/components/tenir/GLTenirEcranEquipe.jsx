@@ -37,7 +37,8 @@ function comptesDejaDits() {
  * Écran d'équipe en trois choses (« Tenir à deux », chantier « écrans de séance », étape 4) :
  * le **plateau** (grand, la scène du jeu), **une** carte du moment (ce que l'équipe a à faire
  * maintenant) et Olu. Un bandeau fin porte la mascotte, la phase, le sablier et les bourses ; un
- * tiroir « L'équipe », fermé par défaut, garde le reste.
+ * tiroir « L'équipe », fermé par défaut, garde le reste — sauf les indices des pages qui dorment,
+ * que la carte de fouille montre elle-même (DEC-106).
  *
  * Même composant pour la tablette d'équipe (`GLTeamSessionView`), pour le compte d'un élève
  * (`AppGL`, onglet du plateau) et, au tableau, pour le poste du prof (`GLTourEquipeActive`, bloc
@@ -194,12 +195,9 @@ export function GLTenirEcranEquipe({
     caseFeedback: caseQuestion.feedback,
     tourCle,
   });
-  // Tant que le carnet charge, le contenu du tiroir n'est pas connu : rien n'y est « nouveau ».
+  // Le carnet a quitté le tiroir (DEC-106) : sa pastille de nouveauté ne suit plus les pages.
   const tiroir = useGlTenirTiroir({
-    empreinte:
-      chasse && !chasse.carnet
-        ? null
-        : empreinteDuTiroir({ carnet: chasse?.carnet, reserve, absents: presence?.absents }),
+    empreinte: empreinteDuTiroir({ reserve, absents: presence?.absents }),
   });
 
   // Le tour ou la phase a changé : ce qui était ouvert n'a plus cours. La saisie des dés et la

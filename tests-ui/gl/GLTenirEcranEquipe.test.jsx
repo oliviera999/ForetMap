@@ -857,7 +857,7 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     });
   });
 
-  test('tiroir « L’équipe » : fermé par défaut ; « Lire » l’ouvre sur le carnet ; il garde les cases à venir et « Mes badges »', async () => {
+  test('tiroir « L’équipe » : fermé par défaut ; « Lire » ouvre le carnet seul ; le bouton du bandeau, les cases à venir et « Mes badges », sans carnet', async () => {
     brancher({
       round: { number: 1, phase: 'jeu' },
       teams: [
@@ -898,18 +898,24 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     expect(tiroir).toHaveAttribute('data-section', 'carnet');
     expect(within(tiroir).getByTestId('gl-tenir-tiroir-carnet')).toBeInTheDocument();
     expect(screen.getByTestId('gl-tenir-tiroir-bouton')).toHaveAttribute('aria-expanded', 'true');
-    // Compte d'un élève : « Mes badges » y est, « Changer d'équipe » non.
-    expect(within(tiroir).getByRole('button', { name: 'Mes badges' })).toBeInTheDocument();
-    expect(screen.queryByTestId('gl-tenir-changer-equipe')).toBeNull();
+    // DEC-106 : la lecture est seule dans le panneau — ni cases à venir, ni badges.
+    expect(within(tiroir).queryByTestId('gl-tenir-cases-a-venir')).toBeNull();
+    expect(within(tiroir).queryByRole('button', { name: 'Mes badges' })).toBeNull();
     fireEvent.click(screen.getByTestId('gl-tenir-tiroir-fermer'));
     expect(screen.queryByTestId('gl-tenir-tiroir')).toBeNull();
 
-    // Le bouton du bandeau l'ouvre sur l'équipe : les cases à venir, en pastilles.
+    // Le bouton du bandeau l'ouvre sur l'équipe : les cases à venir, et plus le carnet.
     fireEvent.click(screen.getByTestId('gl-tenir-tiroir-bouton'));
     const cases = await screen.findByTestId('gl-tenir-cases-a-venir');
     expect(cases).toHaveTextContent('Les 2 cases à venir');
     expect(cases).toHaveTextContent('Mare');
     expect(cases).toHaveTextContent('Souffle');
+    const equipe = screen.getByTestId('gl-tenir-tiroir');
+    expect(equipe).toHaveAttribute('data-section', 'equipe');
+    expect(within(equipe).queryByTestId('gl-tenir-tiroir-carnet')).toBeNull();
+    // Compte d'un élève : « Mes badges » y est, « Changer d'équipe » non.
+    expect(within(equipe).getByRole('button', { name: 'Mes badges' })).toBeInTheDocument();
+    expect(screen.queryByTestId('gl-tenir-changer-equipe')).toBeNull();
   });
 
   test('tablette d’équipe : « Changer d’équipe » dans le tiroir, pas de badges', async () => {

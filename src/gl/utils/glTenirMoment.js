@@ -692,9 +692,6 @@ export function sorteDeCase({ tonalite = null, eventType = null } = {}) {
   return { icone, mot, symbole };
 }
 
-/** Longueur d'un libellé de case dans une pastille. */
-export const LIBELLE_DE_CASE_MAX = 18;
-
 function couper(texte, max) {
   const t = String(texte || '').trim();
   if (t.length <= max) return t;
@@ -702,13 +699,14 @@ function couper(texte, max) {
 }
 
 /**
- * Les cases à venir, en pastilles : numéro humain, pictogramme, symbole gravé, libellé court.
+ * Les cases à venir, en pastilles : numéro humain, pictogramme, symbole gravé, libellé **entier**
+ * (DEC-106 : le tiroir ne coupe plus un nom de case, il le pose sur deux lignes au plus).
  * La tonalité (`trame`, `souffle`) prime sur le type (`sorteDeCase`).
  *
  * @param {Array<{ index?: number, label?: string|null, eventType?: string, tonalite?: string|null }>}
  *   cases cases servies par `GET /tenir/tour` (`teams[].casesAVenir`)
  * @returns {Array<{ cle: string, numero: number|null, icone: string, symbole: string,
- *   libelle: string, complet: string }>}
+ *   complet: string }>}
  */
 export function casesEnPastilles(cases = []) {
   return (Array.isArray(cases) ? cases : []).map((c, i) => {
@@ -719,7 +717,6 @@ export function casesEnPastilles(cases = []) {
       numero: numeroCase(c?.index),
       icone,
       symbole,
-      libelle: couper(complet, LIBELLE_DE_CASE_MAX),
       complet,
     };
   });
@@ -778,20 +775,18 @@ export function indicesQuiDorment(carnet = null) {
 /**
  * Empreinte de ce que le tiroir « L'équipe » contient : quand elle change alors que le tiroir
  * est fermé, son bouton porte une pastille de nouveauté. Les cases à venir n'y entrent pas
- * (elles changent à chaque jet : la pastille ne s'éteindrait jamais).
+ * (elles changent à chaque jet : la pastille ne s'éteindrait jamais), ni les pages du carnet,
+ * qui ont quitté le tiroir (DEC-106 : une page trouvée se dit par le geste « Lire » de la carte).
  *
  * @param {object} p
- * @param {{ pages?: Array<{ zoneKey?: string, etat?: string }> }|null} [p.carnet]
  * @param {{ power?: number }|null} [p.reserve] réserve de la caravane
  * @param {Array<number>} [p.absents] membres déclarés absents ce tour
  * @param {number} [p.defis] défis à préparer (quand le compte est connu)
  * @returns {string}
  */
-export function empreinteDuTiroir({ carnet = null, reserve = null, absents = [], defis = 0 } = {}) {
-  const pages = (carnet?.pages || []).map((p) => `${p.zoneKey ?? ''}=${p.etat ?? ''}`).join(',');
+export function empreinteDuTiroir({ reserve = null, absents = [], defis = 0 } = {}) {
   const manquants = [...(Array.isArray(absents) ? absents : [])].map(Number).sort((a, b) => a - b);
   return [
-    `pages:${pages}`,
     `reserve:${reserve?.power ?? ''}`,
     `absents:${manquants.join(',')}`,
     `defis:${Number(defis) || 0}`,

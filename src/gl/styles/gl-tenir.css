@@ -2224,17 +2224,37 @@
   padding: 0;
   list-style: none;
 }
-/* Une case à venir : son numéro, son pictogramme, son nom court. */
-.gl-tenir-case {
-  display: inline-flex;
-  align-items: center;
+/*
+ * Les cases à venir (DEC-106) : une ligne par case — son numéro, son pictogramme, son nom
+ * **entier**, sur deux lignes au plus. Plus de pastille qui coupe le nom.
+ */
+.gl-tenir-tiroir__cases {
+  display: grid;
   gap: var(--gl-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gl-tenir-case {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--gl-space-2);
   padding: 2px var(--gl-space-2) 2px 2px;
   border: 1px solid var(--gl-border);
-  border-radius: var(--gl-radius-pill);
+  border-radius: var(--gl-radius-md);
   background: var(--gl-surface-muted);
   font-size: var(--text-base);
-  white-space: nowrap;
+}
+.gl-tenir-case__libelle {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  line-height: var(--lh-tight);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 .gl-tenir-case__numero {
   display: inline-grid;
@@ -2250,6 +2270,24 @@
 }
 .gl-tenir-tiroir__carnet:focus {
   outline: none;
+}
+/* Lecture d'une page (geste « Lire ») : le carnet porte son titre, l'en-tête ne garde que « Fermer ». */
+.gl-tenir-tiroir__tete--lecture {
+  justify-content: flex-end;
+}
+/* La légende des plumes de l'oiseau, en quatre puces : une petite image et un mot (DEC-106). */
+.gl-tenir-tiroir__plumes-liste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gl-space-1) var(--gl-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gl-tenir-tiroir__plume {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gl-space-1);
 }
 /* Téléphone : le tiroir prend toute la zone sous le bandeau (plateau et feuille d'action). */
 @media (max-width: 640px) {
@@ -3136,10 +3174,9 @@
 }
 
 .gl-tenir-tiroir__plume-icone {
-  width: 1.4em;
-  height: 1.4em;
-  margin-right: 0.3em;
-  vertical-align: middle;
+  flex: none;
+  width: 1.75em;
+  height: 1.75em;
   object-fit: contain;
 }
 .gl-kraa--table {
