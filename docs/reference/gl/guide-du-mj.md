@@ -92,8 +92,9 @@ C'est votre poste pendant le tour, en **mode séance** : la barre du haut se ré
   souffle » vous est proposé).
 - **Le voile** : à la fin du tour, « Le voile avance » tire le dé gris (plus le bonus du plateau : 3, 4, 5 puis 6) ;
   « Le voile dort » le laisse en place une semaine ; « Passer à la suite » tant que l'escalier tient le voile fermé.
-- **L'erreur du jour d'Olu** : Olu glisse une erreur exprès à l'ouverture du tour ; elle s'affiche en projection et
-  sur chaque écran d'équipe (« Une bêtise s'est glissée. Qui la trouve ? »). Sous « Qui a trouvé l'erreur d'Olu ? »,
+- **L'erreur du jour d'Olu** : Olu glisse une erreur exprès à l'ouverture du tour ; elle s'affiche en projection
+  (« Une bêtise s'est glissée. Qui la trouve ? ») et sur chaque écran d'équipe, sous « La bêtise du jour » — mais
+  jamais pendant qu'une question, une fouille, une sonde ou une lecture est ouverte pour l'équipe : Olu se tait alors. Sous « Qui a trouvé l'erreur d'Olu ? »,
   un bouton par équipe : la première qui la corrige gagne un point de Lumière pour la classe, et la correction
   s'affiche partout.
 - **Absences, retrait, mot de passe** : tout le monde est présent d'office ; un élève qui perturbe passe en

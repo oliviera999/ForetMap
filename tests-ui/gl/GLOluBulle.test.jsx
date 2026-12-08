@@ -99,3 +99,58 @@ describe('GLOluBulle — Olu en portrait', () => {
     expect(screen.getByTestId('gl-olu-portrait')).toHaveClass('is-reduit');
   });
 });
+
+/**
+ * DEC-107 — la bêtise du jour dans une bulle à part, sous son étiquette ; pendant qu'on réfléchit,
+ * la bulle repliée sur la tête d'Olu, sans texte.
+ */
+describe('GLOluBulle — la bêtise du jour et la bulle repliée (DEC-107)', () => {
+  const betise = {
+    id: 'erreur-2',
+    moment: 'erreur',
+    expression: 'pensif',
+    texte: 'Les champignons sont des plantes.',
+    trouvee: null,
+  };
+  const repliee = { id: 'r', moment: 'repliee', texte: '' };
+
+  beforeEach(() => {
+    imgMock.mockReset();
+    imgMock.mockImplementation(() => null);
+    setReducedMotion(false);
+  });
+
+  test('la bêtise : « La bêtise du jour » en tête, puis la phrase ; pas la note du guide', () => {
+    render(<GLOluBulle line={betise} table />);
+    const bulle = screen.getByTestId('gl-olu-bulle');
+    expect(bulle).toHaveClass('gl-olu-betise');
+    expect(bulle).not.toHaveClass('gl-olu-note');
+    expect(bulle).toHaveAttribute('data-moment', 'erreur');
+    expect(bulle.querySelector('.gl-olu-note__punaise')).toBeNull();
+    const lignes = [...bulle.querySelectorAll('p')].map((p) => p.textContent);
+    expect(lignes).toEqual(['La bêtise du jour', 'Les champignons sont des plantes.']);
+    // Le médaillon d'Olu reste dans son coin : c'est lui qui la dit.
+    expect(screen.getByTestId('gl-olu-medaillon')).toBeInTheDocument();
+  });
+
+  test('l’équipe désignée : sa ligne suit la phrase, inchangée', () => {
+    const trouvee = 'Gnomes A a trouvé : Ce ne sont pas des plantes.';
+    render(<GLOluBulle line={{ ...betise, trouvee }} />);
+    const lignes = [...screen.getByTestId('gl-olu-bulle').querySelectorAll('p')].map(
+      (p) => p.textContent,
+    );
+    expect(lignes).toEqual(['La bêtise du jour', 'Les champignons sont des plantes.', trouvee]);
+  });
+
+  test('repliée : la tête d’Olu, aucun texte, aucune bulle', () => {
+    const { container, rerender } = render(<GLOluBulle line={repliee} table />);
+    expect(screen.getByTestId('gl-olu-repliee')).toBeInTheDocument();
+    expect(screen.getByTestId('gl-olu-medaillon')).toBeInTheDocument();
+    expect(screen.queryByTestId('gl-olu-bulle')).toBeNull();
+    expect(container.textContent).toBe('');
+    rerender(<GLOluBulle line={repliee} />);
+    expect(screen.getByTestId('gl-olu-repliee')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.queryByTestId('gl-olu-bulle')).toBeNull();
+    expect(container.textContent).toBe('');
+  });
+});

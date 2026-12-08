@@ -14,6 +14,8 @@ import {
   resetGlTenirOluCache,
   OLU_PREMIERE_FOIS_MS,
   ligneErreurDuJour,
+  ligneDOluPendant,
+  OLU_REPLIEE,
 } from '../../src/gl/hooks/useGlTenirOlu.js';
 import { GLOluBulle } from '../../src/gl/components/tenir/GLOluBulle.jsx';
 
@@ -199,14 +201,19 @@ describe('useGlTenirOlu — erreur du jour', () => {
     expect(bulle().textContent).toContain(ERREUR.texte);
   });
 
-  test('une fois trouvée : « {équipe} a trouvé : {correction} » ; rien au souffle', async () => {
+  test('une fois trouvée : la phrase reste, « {équipe} a trouvé : {correction} » la suit ; rien au souffle', async () => {
     const events = [evt(1, 'tour_ouvert')];
     const { rerender } = render(<BulleEquipe events={events} round={tour()} />);
     await waitFor(() => expect(bulle()?.textContent).toContain(ERREUR.texte));
+    // DEC-107 : la bêtise sous son étiquette, dans sa bulle à part.
+    expect(screen.getByTestId('gl-olu-betise-titre')).toHaveTextContent('La bêtise du jour');
+    expect(screen.queryByTestId('gl-olu-betise-trouvee')).toBeNull();
     const trouvee = { oluCorrigeTeamId: 2, oluErreur: { ...ERREUR, correction: CORRECTION } };
     rerender(<BulleEquipe events={events} round={tour(trouvee)} />);
-    expect(bulle().textContent).toContain(`Licornes A a trouvé : ${CORRECTION}`);
-    expect(bulle().textContent).not.toContain(ERREUR.texte);
+    expect(screen.getByTestId('gl-olu-betise-texte')).toHaveTextContent(ERREUR.texte);
+    expect(screen.getByTestId('gl-olu-betise-trouvee')).toHaveTextContent(
+      `Licornes A a trouvé : ${CORRECTION}`,
+    );
     rerender(<BulleEquipe events={events} round={tour({ ...trouvee, phase: 'souffle' })} />);
     expect(bulle()).toBeNull();
   });
@@ -232,9 +239,148 @@ describe('useGlTenirOlu — erreur du jour', () => {
     // Même servie, la correction ne passe pas sans équipe désignée.
     const servie = tour({ oluErreur: { ...ERREUR, correction: CORRECTION } });
     expect(ligneErreurDuJour(servie, noms).texte).toBe(ERREUR.texte);
+    expect(ligneErreurDuJour(servie, noms).trouvee).toBeNull();
+    // Désignée : la phrase reste, la ligne de l'équipe la suit (DEC-107).
+    const designee = ligneErreurDuJour({ ...servie, oluCorrigeTeamId: 2 }, noms);
+    expect(designee.texte).toBe(ERREUR.texte);
+    expect(designee.trouvee).toBe(`Licornes A a trouvé : ${CORRECTION}`);
     expect(ligneErreurDuJour(tour({ phase: 'clos' }), noms)).toBeNull();
     expect(ligneErreurDuJour(tour({ phase: 'souffle' }), noms)).toBeNull();
     expect(ligneErreurDuJour(null, noms)).toBeNull();
+  });
+});
+
+// DEC-107 (captures 32, 34 de l'audit : « Voici le dé gris… » n'arrivait qu'à « Tour terminé ») :
+// au changement de phase, la ligne de la nouvelle phase remplace aussitôt la précédente.
+describe('useGlTenirOlu — la ligne d’une phase arrive avec sa phase (DEC-107)', () => {
+  const LIGNES_PHASE = [
+    ...LIGNES,
+    { id: 'olu-pf-voile', moment: 'premiere_fois', texte: 'Voici le dé gris.' },
+    { id: 'olu-33', moment: 'voile', texte: 'Le dé gris dit {n}. Le voile avance.' },
+  ];
+  const MOMENTS = { fouille: 'fouille', voile_avance: 'voile' };
+  function BullePhase({ events, phaseDAbord = true }) {
+    const olu = useGlTenirOlu({ gameId: 7, events, teams: TEAMS, teamId: 2, phaseDAbord });
+    return <GLOluBulle line={olu.line} speakerName={olu.speakerName} frozen={olu.frozen} />;
+  }
+  const jeu = [
+    evt(1, 'tour_ouvert'),
+    evt(2, 'tour_phase', {
+      phase: 'jeu',
+      olu: [{ id: 'olu-pf-chercher' }, { id: 'olu-pf-role' }],
+    }),
+  ];
+
+  beforeEach(() => {
+    resetGlTenirOluCache();
+    apiGlMock.mockReset();
+    apiGlMock.mockResolvedValue({ lignes: LIGNES_PHASE, moments: MOMENTS });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  async function monter(phaseDAbord = true) {
+    const depart = [evt(0, 'round_start')];
+    const vue = render(<BullePhase events={depart} phaseDAbord={phaseDAbord} />);
+    await waitFor(() => expect(apiGlMock).toHaveBeenCalled());
+    await act(async () => {});
+    vi.useFakeTimers();
+    vue.rerender(<BullePhase events={jeu} phaseDAbord={phaseDAbord} />);
+    expect(bulle().textContent).toContain('Deux fouilles par tour.');
+    return vue;
+  }
+
+  test('« première fois » en cours, file pleine : la ligne du souffle passe dans la seconde', async () => {
+    const { rerender } = await monter();
+    // Le souffle : le dé gris (avec sa ligne « première fois »), puis le `tour_phase`.
+    const souffle = [
+      ...jeu,
+      evt(3, 'voile_avance', { total: 4, olu: [{ id: 'olu-pf-voile' }] }),
+      evt(4, 'tour_phase', { phase: 'souffle' }),
+    ];
+    rerender(<BullePhase events={souffle} />);
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(bulle().textContent).toContain('Voici le dé gris.');
+    // La ligne « première fois » abandonnée ne revient pas : « L’écran appelle un rôle. » est
+    // sortie de la file.
+    act(() => {
+      vi.advanceTimersByTime(3 * OLU_PREMIERE_FOIS_MS);
+    });
+    expect(bulle().textContent).not.toContain('L’écran appelle un rôle.');
+  });
+
+  test('sans ligne « première fois », la ligne ordinaire du dé gris, même après le `tour_phase`', async () => {
+    const { rerender } = await monter();
+    rerender(
+      <BullePhase
+        events={[
+          ...jeu,
+          evt(3, 'voile_avance', { total: 4 }),
+          evt(4, 'tour_phase', { phase: 'souffle' }),
+        ]}
+      />,
+    );
+    expect(bulle().textContent).toContain('Le dé gris dit 4. Le voile avance.');
+    expect(bulle().getAttribute('data-moment')).toBe('voile');
+  });
+
+  test('une phase sans ligne efface celle de la phase d’avant', async () => {
+    const { rerender } = await monter();
+    rerender(<BullePhase events={[...jeu, evt(3, 'tour_clos', { phase: 'clos' })]} />);
+    expect(bulle()).toBeNull();
+  });
+
+  test('console (sans `phaseDAbord`) : la file de la phase d’avant se dit jusqu’au bout, comme avant', async () => {
+    const { rerender } = await monter(false);
+    const souffle = [
+      ...jeu,
+      evt(3, 'voile_avance', { total: 4, olu: [{ id: 'olu-pf-voile' }] }),
+      evt(4, 'tour_phase', { phase: 'souffle' }),
+    ];
+    rerender(<BullePhase events={souffle} phaseDAbord={false} />);
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(bulle().textContent).toContain('Deux fouilles par tour.');
+  });
+});
+
+// DEC-107 : pendant qu'on réfléchit, la bulle ne dit que la ligne propre à l'état, sinon se tait.
+describe('ligneDOluPendant — la bêtise se tait pendant qu’on réfléchit (DEC-107)', () => {
+  const erreur = { id: 'erreur-2', texte: 'Les champignons sont des plantes.', moment: 'erreur' };
+  const froid = {
+    id: 'olu-19',
+    texte: 'Froid.',
+    moment: 'fouille',
+    evenement: 'fouille',
+    equipeEvt: 2,
+  };
+
+  test('hors réflexion : la ligne du hook telle quelle, la bêtise comprise', () => {
+    expect(ligneDOluPendant(null, { line: erreur, ligneDuFil: froid }, 2)).toBe(erreur);
+  });
+
+  test('question, fouille, sonde, lecture : jamais la bêtise ; repliée sans ligne propre', () => {
+    for (const etat of ['question', 'fouille', 'sonde', 'lecture']) {
+      expect(ligneDOluPendant(etat, { line: erreur, ligneDuFil: null }, 2)).toEqual(OLU_REPLIEE);
+    }
+  });
+
+  test('la ligne propre à l’état, si elle vient de l’équipe', () => {
+    const olu = { line: erreur, ligneDuFil: froid };
+    expect(ligneDOluPendant('fouille', olu, 2)).toMatchObject({ texte: 'Froid.' });
+    expect(ligneDOluPendant('sonde', olu, 2)).toMatchObject({ texte: 'Froid.' });
+    // Pas propre à la question, ni venue de cette équipe : repliée.
+    expect(ligneDOluPendant('question', olu, 2)).toEqual(OLU_REPLIEE);
+    expect(ligneDOluPendant('fouille', olu, 3)).toEqual(OLU_REPLIEE);
+    // Une ligne dite pour toute la classe (sans équipe) compte.
+    const pasEncore = { ...froid, evenement: 'pas_encore', equipeEvt: null, texte: 'Pas encore.' };
+    expect(ligneDOluPendant('question', { line: erreur, ligneDuFil: pasEncore }, 2)).toMatchObject({
+      texte: 'Pas encore.',
+    });
   });
 });
 

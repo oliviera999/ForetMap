@@ -59,17 +59,19 @@ export const OLU_PREMIERE_FOIS_MS = 9000;
 const PHASES_DE_L_ERREUR = new Set(['ouverture', 'jeu']);
 
 /**
- * L'erreur du jour d'Olu, telle que la bulle de la tablette la dit (pur, décision 15) : la
- * phrase servie (`round.oluErreur.texte`) pendant l'ouverture et le jeu ; une fois qu'une équipe
- * l'a trouvée (le prof l'a désignée : `round.oluCorrigeTeamId`, la correction est alors
- * servie), « {équipe} a trouvé : {correction} ». Rien hors de ces phases, rien sans erreur
- * (réglage coupé, marche 2 de l'escalier pas encore montée : `round.oluErreur` vaut `null`).
- * La correction ne se montre jamais avant le geste du prof : le serveur ne la sert pas avant.
+ * L'erreur du jour d'Olu, telle que la bulle de la tablette la dit (pur, décision 15, DEC-107) :
+ * la phrase servie (`round.oluErreur.texte`) pendant l'ouverture et le jeu ; une fois qu'une
+ * équipe l'a trouvée (le prof l'a désignée : `round.oluCorrigeTeamId`, la correction est alors
+ * servie), la phrase reste et la ligne « {équipe} a trouvé : {correction} » la suit
+ * (`trouvee`). Rien hors de ces phases, rien sans erreur (réglage coupé, marche 2 de l'escalier
+ * pas encore montée : `round.oluErreur` vaut `null`). La correction ne se montre jamais avant le
+ * geste du prof : le serveur ne la sert pas avant.
  *
  * @param {object|null} round tour servi (`tenir.round`)
  * @param {Map<number, string>} [teamNames] nom des équipes par identifiant
  * @param {Array<{ id: string, expression?: string }>} [lignes] catalogue d'Olu (expression)
- * @returns {null|{ id: string, texte: string, expression: string, moment: 'erreur' }}
+ * @returns {null|{ id: string, texte: string, trouvee: string|null, expression: string,
+ *   moment: 'erreur' }}
  */
 export function ligneErreurDuJour(round, teamNames = new Map(), lignes = []) {
   const erreur = round?.oluErreur;
@@ -77,19 +79,70 @@ export function ligneErreurDuJour(round, teamNames = new Map(), lignes = []) {
   if (!texte || !PHASES_DE_L_ERREUR.has(String(round?.phase || ''))) return null;
   const expression =
     (Array.isArray(lignes) ? lignes : []).find((l) => l.id === erreur.id)?.expression || 'pensif';
-  if (round.oluCorrigeTeamId == null) {
-    return { id: `erreur-${round.number}`, texte, expression, moment: 'erreur' };
+  const correction = round.oluCorrigeTeamId != null ? String(erreur.correction || '').trim() : '';
+  if (!correction) {
+    return { id: `erreur-${round.number}`, texte, trouvee: null, expression, moment: 'erreur' };
   }
-  const correction = String(erreur.correction || '').trim();
-  if (!correction) return null;
   const equipe = teamNames.get(Number(round.oluCorrigeTeamId)) || '';
   return {
     id: `erreur-trouvee-${round.number}`,
-    texte: equipe ? `${equipe} a trouvé : ${correction}` : correction,
+    texte,
+    trouvee: equipe ? `${equipe} a trouvé : ${correction}` : correction,
     expression,
     moment: 'erreur',
   };
 }
+
+/**
+ * Les états où l'équipe réfléchit (DEC-107), et les évènements dont la ligne d'Olu leur est
+ * propre : pendant une question (de case, de zone, de lecture), une fouille, une sonde ou une
+ * lecture, la bulle ne dit que la ligne d'un de ces évènements de l'équipe, sinon elle se tait.
+ */
+export const EVENEMENTS_PROPRES_A_L_ETAT = Object.freeze({
+  question: Object.freeze(['qcm_answer', 'relance_bonus', 'pas_encore']),
+  fouille: Object.freeze(['fouille', 'page_trouvee', 'page_reparee', 'page_revelee']),
+  sonde: Object.freeze(['chasse_sonde', 'fouille', 'page_trouvee', 'page_revelee']),
+  lecture: Object.freeze(['page_lue', 'page_tenue', 'carnet_complet', 'pas_encore']),
+});
+
+/** La bulle repliée sur la tête d'Olu, sans texte (DEC-107). */
+export const OLU_REPLIEE = Object.freeze({ id: 'olu-repliee', texte: '', moment: 'repliee' });
+
+/**
+ * La ligne que la bulle d'Olu montre sur l'écran d'équipe (pur, DEC-107). Hors d'un état de
+ * réflexion : la ligne du hook telle quelle, l'erreur du jour comprise. Pendant une question,
+ * une fouille, une sonde ou une lecture (`reflexion`), **jamais** l'erreur du jour : la dernière
+ * ligne dite si elle vient d'un évènement de cette équipe propre à l'état
+ * (`EVENEMENTS_PROPRES_A_L_ETAT`), sinon la bulle repliée (`OLU_REPLIEE`).
+ *
+ * @param {'question'|'fouille'|'sonde'|'lecture'|null} reflexion
+ * @param {{ line?: object|null, ligneDuFil?: object|null }|null} olu résultat de `useGlTenirOlu`
+ * @param {number|null} [teamId] équipe de l'écran
+ * @returns {null|{ id: string, texte: string, expression?: string, moment: string }}
+ */
+export function ligneDOluPendant(reflexion, olu, teamId = null) {
+  if (!reflexion) return olu?.line || null;
+  const propres = EVENEMENTS_PROPRES_A_L_ETAT[reflexion] || [];
+  const fil = olu?.ligneDuFil || null;
+  const deLEquipe =
+    fil?.equipeEvt == null || teamId == null || Number(fil.equipeEvt) === Number(teamId);
+  if (fil && fil.moment !== 'erreur' && propres.includes(fil.evenement) && deLEquipe) {
+    return { id: fil.id, texte: fil.texte, expression: fil.expression, moment: fil.moment };
+  }
+  return OLU_REPLIEE;
+}
+
+/**
+ * Évènements qui changent la phase du tour : la file des lignes de l'ancienne phase est
+ * abandonnée, et la ligne de la nouvelle passe aussitôt (DEC-107).
+ */
+const EVENEMENTS_DE_PHASE = new Set(['tour_ouvert', 'tour_phase', 'tour_clos']);
+
+/** L'équipe d'un évènement (celle qu'il nomme, sinon celle qui l'a fait), ou `null`. */
+const equipeDe = (e) => {
+  const id = e?.payload?.teamId ?? e?.teamId;
+  return id == null || id === '' ? null : Number(id);
+};
 
 const cleDe = (e) => e?.id ?? `${e?.eventType}-${e?.createdAt}`;
 
@@ -114,7 +167,18 @@ const cleDe = (e) => e?.id ?? `${e?.eventType}-${e?.createdAt}`;
  * (`ligneErreurDuJour`). Une autre ligne (évènement, « première fois ») passe devant le temps
  * d'être lue (`OLU_PREMIERE_FOIS_MS`), puis la bulle revient à l'erreur du jour ; elle s'efface
  * avec la phase `souffle`. Sans `round`, le moment `erreur` reste muet, comme avant.
- * @returns {{ line: null|{ id, texte, expression, moment }, speakerName, frozen }}
+ *
+ * `phaseDAbord` (l'écran d'équipe seulement, DEC-107) : au changement de phase (`tour_ouvert`,
+ * `tour_phase`, `tour_clos`), les lignes encore en file sont abandonnées, comme la ligne
+ * « première fois » en cours d'affichage, et la ligne de la nouvelle phase passe aussitôt — celle
+ * que désigne le lot d'évènements, ou la ligne ordinaire du dernier évènement du lot qui en a
+ * une (le dé gris, avant le `tour_phase` qui le suit). Sans ligne nouvelle, l'ancienne s'efface.
+ *
+ * `ligneDuFil` : la dernière ligne dite, hors erreur du jour, avec l'évènement qui l'a portée
+ * (`evenement`, `equipeEvt`) ; l'écran d'équipe y lit la ligne propre à l'état
+ * (`ligneDOluPendant`).
+ * @returns {{ line: null|{ id, texte, expression, moment }, ligneDuFil: null|object,
+ *   speakerName, frozen }}
  */
 export function useGlTenirOlu({
   gameId,
@@ -125,6 +189,7 @@ export function useGlTenirOlu({
   ligneDeLEcran = null,
   onLigneDeLEcranDite = null,
   round = null,
+  phaseDAbord = false,
 }) {
   // Catalogue lu, rangé avec sa partie : au changement de partie, celui de l'ancienne ne sert
   // pas un instant de trop (le cache de la nouvelle, s'il existe, est servi d'emblée).
@@ -216,6 +281,16 @@ export function useGlTenirOlu({
     const nouveaux = vu >= 0 ? list.slice(vu + 1) : [last];
     lastSeenRef.current = key;
 
+    // DEC-107 (écran d'équipe) : un changement de phase abandonne ce qui reste de l'ancienne —
+    // la file, et la ligne « première fois » en cours d'affichage. La nouvelle passe aussitôt.
+    const changePhase = phaseDAbord && nouveaux.some((e) => EVENEMENTS_DE_PHASE.has(e?.eventType));
+    if (changePhase) {
+      fileRef.current = [];
+      if (timerRef.current) clearTimeout(timerRef.current);
+      timerRef.current = null;
+      tenueJusquaRef.current = 0;
+    }
+
     // « Première fois » : les lignes désignées par le serveur, mises en file, dites une à une.
     for (const e of nouveaux) {
       for (const o of Array.isArray(e?.payload?.olu) ? e.payload.olu : []) {
@@ -229,6 +304,8 @@ export function useGlTenirOlu({
           texte: renderOluLine(ligne.texte, { equipe }),
           expression: ligne.expression || 'neutre',
           moment: 'premiere_fois',
+          evenement: e?.eventType || null,
+          equipeEvt: equipeDe(e),
         });
       }
     }
@@ -239,35 +316,47 @@ export function useGlTenirOlu({
     // Une ligne « première fois » encore à l'écran garde la bulle le temps d'être lue.
     if (Date.now() < tenueJusquaRef.current) return;
 
-    const moment = data.moments[String(last.eventType || '')];
-    if (!moment || moment === 'erreur') return;
-    // E5 : « vos bourses débordent » ne se dit qu'à l'écran de l'équipe concernée (jamais au
-    // prof, jamais en projection : ces écrans n'ont pas de `teamId`).
-    if (moment === 'bourse_pleine') {
-      const cible = Number(last.payload?.teamId ?? last.teamId);
-      if (teamId == null || !Number.isFinite(cible) || cible !== Number(teamId)) return;
-    }
-    const candidates = data.lignes.filter((l) => l.moment === moment);
-    // Une ligne désignée par l'évènement (`payload.oluId`, ex. recul de Lumière) passe d'abord.
-    const designee = last.payload?.oluId
-      ? candidates.find((l) => l.id === last.payload.oluId) || null
-      : null;
-    const chosen =
-      designee || pick(candidates, last.id) || pick(TENIR_OLU_FALLBACK[moment] || [], 0);
-    if (!chosen) return;
-    const payload = last.payload || {};
-    const vars = {
-      equipe: teamNames.get(Number(payload.teamId ?? last.teamId)) || '',
-      n: payload.total ?? payload.cases ?? payload.delta ?? payload.n ?? '',
-      biome: payload.biome || payload.biomeSlug || '',
+    const ligneOrdinaire = (evt) => {
+      const moment = data.moments[String(evt?.eventType || '')];
+      if (!moment || moment === 'erreur') return null;
+      // E5 : « vos bourses débordent » ne se dit qu'à l'écran de l'équipe concernée (jamais au
+      // prof, jamais en projection : ces écrans n'ont pas de `teamId`).
+      if (moment === 'bourse_pleine') {
+        const cible = Number(evt.payload?.teamId ?? evt.teamId);
+        if (teamId == null || !Number.isFinite(cible) || cible !== Number(teamId)) return null;
+      }
+      const candidates = data.lignes.filter((l) => l.moment === moment);
+      // Une ligne désignée par l'évènement (`payload.oluId`, ex. recul de Lumière) passe d'abord.
+      const designee = evt.payload?.oluId
+        ? candidates.find((l) => l.id === evt.payload.oluId) || null
+        : null;
+      const chosen =
+        designee || pick(candidates, evt.id) || pick(TENIR_OLU_FALLBACK[moment] || [], 0);
+      if (!chosen) return null;
+      const payload = evt.payload || {};
+      const vars = {
+        equipe: teamNames.get(Number(payload.teamId ?? evt.teamId)) || '',
+        n: payload.total ?? payload.cases ?? payload.delta ?? payload.n ?? '',
+        biome: payload.biome || payload.biomeSlug || '',
+      };
+      return {
+        id: chosen.id || `${moment}-${cleDe(evt)}`,
+        texte: renderOluLine(chosen.texte, vars),
+        expression: chosen.expression || 'neutre',
+        moment,
+        evenement: evt.eventType || null,
+        equipeEvt: equipeDe(evt),
+      };
     };
-    setLine({
-      id: chosen.id || `${moment}-${key}`,
-      texte: renderOluLine(chosen.texte, vars),
-      expression: chosen.expression || 'neutre',
-      moment,
-    });
-  }, [events, data, enabled, teamNames, teamId, lancerLaFile, setLine]);
+    // La ligne ordinaire : celle du dernier évènement ; au changement de phase, celle du dernier
+    // évènement du lot qui en a une (le `tour_phase` du souffle suit le dé gris, et n'en a pas).
+    const porteur = changePhase
+      ? [...nouveaux].reverse().find((e) => ligneOrdinaire(e)) || last
+      : last;
+    const ligne = ligneOrdinaire(porteur);
+    if (ligne) setLine(ligne);
+    else if (changePhase) setLine(null);
+  }, [events, data, enabled, teamNames, teamId, phaseDAbord, lancerLaFile, setLine]);
 
   // La ligne que l'écran dit lui-même : une fois par montage, dès que le catalogue est lu.
   const ligneDeLEcranId = ligneDeLEcran?.id || null;
@@ -316,5 +405,15 @@ export function useGlTenirOlu({
   if (ligneErreur && (!line || Date.now() >= ligneAt + OLU_PREMIERE_FOIS_MS)) {
     affichee = ligneErreur;
   }
-  return { line: affichee, speakerName, frozen };
+  const ligneDuFil = line
+    ? {
+        id: line.id,
+        texte: line.texte,
+        expression: line.expression,
+        moment: line.moment,
+        evenement: line.evenement || null,
+        equipeEvt: line.equipeEvt ?? null,
+      }
+    : null;
+  return { line: affichee, ligneDuFil, speakerName, frozen };
 }
