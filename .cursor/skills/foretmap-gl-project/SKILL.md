@@ -78,10 +78,8 @@ Lu par le front au login via `GET /api/gl/auth/config`.
   `/api/gl/mascots/sprite-library*` (permission `gl.content.manage`).
 - Validation Zod : `src/utils/glMascotPack.js` + miroir CJS
   `lib/gl-pack/mascotPack.js` (**`npm run sync:gl-pack-lib`**, enchaîné par le build).
-- UI / preview partagée : `src/shared/mascot-pack/`, conversion
-  `src/utils/glMascotPackToVisit.js` pour `sprite_cut` → renderer visite.
-- Studio front : `src/gl/components/GLMascotPackManager.jsx`,
-  `GLMascotPackWysiwygEditor.jsx`, `GLMascotPackPreviewPanel.jsx`.
+- UI / preview partagée : `src/shared/mascot-pack/` (le studio de packs GL et la conversion
+  `glMascotPackToVisit` ont été retirés en décembre 2026 : le catalogue vient des packs ForêtMap).
 - Renderer multi-mode : `src/gl/components/GLMascotRenderer.jsx`
   - state machine `src/gl/hooks/useGLMascotStateMachine.js`.
 

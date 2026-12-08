@@ -12,6 +12,13 @@ function Probe({ xp, yp, suffix = '' }) {
   );
 }
 
+/**
+ * `translate(100.00px, …)` est resérialisé `translate(100px, …)` par jsdom 31 : on compare les
+ * longueurs en valeur numérique, pas à la décimale près.
+ */
+const pxNorm = (value) =>
+  String(value).replace(/(-?\d+(?:\.\d+)?)px/g, (_, n) => `${Number.parseFloat(n)}px`);
+
 /** Conteneur 400 × 200 et `ResizeObserver` minimal, piloté par le test. */
 function installMeasuredContainer() {
   const observers = [];
@@ -63,20 +70,24 @@ describe('usePctAnchorTransform', () => {
     );
     const el = getByTestId('probe');
     expect(el.style.left).toBe('0px');
-    expect(el.style.transform).toBe('translate(100.00px, 100.00px) translate(-50%, -50%)');
+    expect(pxNorm(el.style.transform)).toBe(
+      pxNorm('translate(100.00px, 100.00px) translate(-50%, -50%)'),
+    );
     // Après le rendu d'installation, la transition peut reprendre.
     expect(el.textContent).toBe('stable');
     rerender(<Probe xp={50} yp={25} suffix="translate(-50%, -50%)" />);
-    expect(el.style.transform).toBe('translate(200.00px, 50.00px) translate(-50%, -50%)');
+    expect(pxNorm(el.style.transform)).toBe(
+      pxNorm('translate(200.00px, 50.00px) translate(-50%, -50%)'),
+    );
   });
 
   it('suit un redimensionnement du conteneur', () => {
     const { container, resize } = installMeasuredContainer();
     const { getByTestId } = render(<Probe xp={50} yp={50} />, { container });
     const el = getByTestId('probe');
-    expect(el.style.transform).toBe('translate(200.00px, 100.00px)');
+    expect(pxNorm(el.style.transform)).toBe(pxNorm('translate(200.00px, 100.00px)'));
     resize(800, 400);
-    expect(el.style.transform).toBe('translate(400.00px, 200.00px)');
+    expect(pxNorm(el.style.transform)).toBe(pxNorm('translate(400.00px, 200.00px)'));
     expect(el.textContent).toBe('stable');
   });
 });

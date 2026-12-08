@@ -6,7 +6,9 @@ import { GLClassesPanel } from './admin/GLClassesPanel.jsx';
 import { GLPlayersPanel } from './admin/GLPlayersPanel.jsx';
 import { GLPlayersImportPanel } from './admin/GLPlayersImportPanel.jsx';
 import { GLPlayersExportPanel } from './admin/GLPlayersExportPanel.jsx';
-import { canGlStaffImpersonate } from '../utils/glStaffView.js';
+import { GLStaffAccountsPanel } from './admin/GLStaffAccountsPanel.jsx';
+import { canGlStaffImpersonate, isGlStaffAuth } from '../utils/glStaffView.js';
+import { useLatestRequest } from '../../shared/hooks/useLatestRequest.js';
 
 export function GLUsersAdminView({
   auth = null,
@@ -17,8 +19,12 @@ export function GLUsersAdminView({
   const [players, setPlayers] = useState([]);
   const [error, setError] = useState('');
   const [classFilter, setClassFilter] = useState('');
+  // « Dernière réponse gagne » (audit 2026-11-30, E22) : un filtre changé pendant un chargement
+  // en vol ne doit pas être écrasé par la réponse du filtre précédent.
+  const latest = useLatestRequest();
 
   async function reload(nextClassFilter = classFilter) {
+    const isCurrent = latest();
     try {
       const playersUrl = nextClassFilter
         ? `/api/gl/admin/players?classId=${encodeURIComponent(nextClassFilter)}`
@@ -27,12 +33,14 @@ export function GLUsersAdminView({
         apiGL('/api/gl/admin/classes'),
         apiGL(playersUrl),
       ]);
+      if (!isCurrent()) return;
       setClasses(nextClasses || []);
       setPlayers(nextPlayers || []);
       setError('');
       // Synchronise la liste partagée (sélecteur de création de partie côté MJ).
       onClassesChange?.(nextClasses || []);
     } catch (err) {
+      if (!isCurrent()) return;
       setError(err.message || 'Chargement impossible');
     }
   }
@@ -58,6 +66,10 @@ export function GLUsersAdminView({
       />
       <GLPlayersImportPanel onReload={() => reload(classFilter)} />
       <GLPlayersExportPanel classFilter={classFilter} />
+      {/* Comptes maître du jeu : administrateur du jeu seul (recours A9, détachement). */}
+      {isGlStaffAuth(auth) && auth?.roleSlug === 'gl_admin' ? (
+        <GLStaffAccountsPanel currentAdminId={auth?.userId ?? null} />
+      ) : null}
     </section>
   );
 }

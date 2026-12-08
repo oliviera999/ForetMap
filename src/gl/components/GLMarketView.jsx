@@ -1,5 +1,5 @@
 import { GLJetonGemme } from './GLJetonGemme.jsx';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useGLMarketTrade } from '../hooks/useGLMarketTrade.js';
 import { useGLMarketPlace } from '../hooks/useGLMarketPlace.js';
 import {
@@ -72,12 +72,39 @@ export function GLMarketView({
   // même si un ancien brouillon d'offre en contenait encore.
   const sentOfferHealth = heartsTradable ? offerHealth : 0;
 
-  useEffect(() => {
-    if (!mySide) return;
-    setOfferHealth(Number(mySide.offerHealth) || 0);
-    setOfferPower(Number(mySide.offerPower) || 0);
-    setOfferFeuillets((mySide.offerFeuillets || []).map((f) => f.feuilletCode));
-  }, [mySide?.offerHealth, mySide?.offerPower, mySide?.offerFeuillets, activeTrade?.id]);
+  // E14 — tout `gl:market:trade-changed` de la classe recharge l'échange actif dans un nouvel
+  // objet : `offerFeuillets` change alors d'identité sans changer de contenu. On ne
+  // resynchronise la saisie que si l'échange actif ou les valeurs du serveur changent vraiment,
+  // via une clé stable des valeurs (sinon le montant tapé était effacé avant la sortie du champ).
+  const serverOfferHealth = Number(mySide?.offerHealth) || 0;
+  const serverOfferPower = Number(mySide?.offerPower) || 0;
+  const serverOfferCodes = (mySide?.offerFeuillets || []).map((f) => f.feuilletCode);
+  const serverOfferKey = mySide
+    ? `${serverOfferHealth}|${serverOfferPower}|${serverOfferCodes.join(',')}`
+    : null;
+  const mySideRef = useRef(mySide);
+  mySideRef.current = mySide;
+
+  // J23 — remet la saisie aux dernières valeurs connues du serveur (envoi refusé, gel reçu).
+  function remettreValeursServeur() {
+    const side = mySideRef.current;
+    if (!side) return;
+    setOfferHealth(Number(side.offerHealth) || 0);
+    setOfferPower(Number(side.offerPower) || 0);
+    setOfferFeuillets((side.offerFeuillets || []).map((f) => f.feuilletCode));
+  }
+
+  // J23 — `isFrozen` en dépendance : un gel reçu avant la sortie du champ (envoi jamais parti)
+  // remet aussi la saisie aux valeurs du serveur, au lieu de griser le montant tapé.
+  useEffect(remettreValeursServeur, [serverOfferKey, activeTrade?.id, isFrozen]);
+
+  // J23 — `runAction` relance l'erreur (message déjà affiché par le hook) : un envoi refusé
+  // remet la saisie aux valeurs du serveur, sinon l'élève croit offrir ce qu'il a tapé.
+  function envoyerOffre(health, power, feuillets) {
+    return Promise.resolve(market.updateOffer(health, power, feuillets)).catch(
+      remettreValeursServeur,
+    );
+  }
 
   function toggleFeuillet(code) {
     if (!canEditOffer) return;
@@ -85,7 +112,7 @@ export function GLMarketView({
       ? offerFeuillets.filter((c) => c !== code)
       : [...offerFeuillets, code];
     setOfferFeuillets(next);
-    market.updateOffer(sentOfferHealth, offerPower, next);
+    envoyerOffre(sentOfferHealth, offerPower, next);
   }
 
   const negotiatingTrades = market.trades.filter((t) => t.status === 'negotiating');
@@ -316,7 +343,7 @@ export function GLMarketView({
                             onChange={(e) => setOfferHealth(Number(e.target.value) || 0)}
                             onBlur={() => {
                               if (canEditOffer)
-                                market.updateOffer(offerHealth, offerPower, offerFeuillets);
+                                envoyerOffre(offerHealth, offerPower, offerFeuillets);
                             }}
                           />
                           {remainingAfter(selfHealthPoints, offerHealth) != null ? (
@@ -337,7 +364,7 @@ export function GLMarketView({
                           onChange={(e) => setOfferPower(Number(e.target.value) || 0)}
                           onBlur={() => {
                             if (canEditOffer)
-                              market.updateOffer(sentOfferHealth, offerPower, offerFeuillets);
+                              envoyerOffre(sentOfferHealth, offerPower, offerFeuillets);
                           }}
                         />
                         {remainingAfter(selfPowerPoints, offerPower) != null ? (

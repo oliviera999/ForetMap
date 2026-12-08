@@ -16,6 +16,7 @@ const {
   parseChaptersWorkbook,
   buildChaptersTemplateWorkbook,
   normalizeExportScope,
+  applyChaptersImport,
 } = require('../lib/glChaptersImport');
 const { CHARTE_SHEET } = require('../lib/glChapterCharteImport');
 
@@ -171,4 +172,207 @@ test('buildChaptersTemplateWorkbook scope content une seule feuille', async () =
   const buffer = await buildChaptersTemplateWorkbook('content');
   const wb = XLSX.read(buffer, { type: 'buffer' });
   assert.deepStrictEqual(wb.SheetNames, [CHAPTERS_SHEET]);
+});
+
+// Audit GL du 02/12/2026, lot E — C26 (§ 13.4, point 8) : la resynchronisation des repères
+// compte les équipes de parties non terminées posées sur les repères supprimés, en
+// simulation comme en application (`totals.teams_reset`, `reperes_occupes`).
+function fakeSyncDeps({ teams }) {
+  const writes = [];
+  const markers = [
+    { id: 11, chapter_id: 1, label: 'Départ' },
+    { id: 12, chapter_id: 1, label: 'Case condamnée' },
+  ];
+  return {
+    writes,
+    deps: {
+      async queryAll(sql, params = []) {
+        const q = String(sql);
+        if (/FROM gl_chapters/.test(q)) {
+          return [{ id: 1, slug: 'chap-1', title: 'Chapitre 1', order_index: 0 }];
+        }
+        if (/SELECT id, label FROM gl_chapter_markers/.test(q)) {
+          return markers.filter((m) => m.chapter_id === Number(params[0]));
+        }
+        // Audit G&L du 03/12/2026 (C29) : recalcul des rangs de zone après l'application.
+        if (/SELECT id, x_pct, y_pct, order_index FROM gl_chapter_markers/.test(q)) return [];
+        if (/FROM gl_teams t/.test(q)) {
+          const ids = params.map(Number);
+          return teams.filter(
+            (t) => ids.includes(t.position_marker_id) && t.game_status !== 'ended',
+          );
+        }
+        throw new Error(`Lecture inattendue : ${q}`);
+      },
+      async execute(sql, params = []) {
+        writes.push({ sql: String(sql), params });
+        return { insertId: 0, affectedRows: 1 };
+      },
+    },
+  };
+}
+
+const SYNC_PARSED = {
+  chapterRows: [],
+  markerRows: [{ chapitre_slug: 'chap-1', id: '11', label: 'Départ', x_pct: '1', y_pct: '1' }],
+  zoneRows: [],
+  charteRows: [],
+  hasMarkersSheet: true,
+  hasZonesSheet: false,
+  hasCharteSheet: false,
+};
+const SYNC_TEAMS = [
+  { team_id: 31, game_id: 5, game_status: 'live', position_marker_id: 12 },
+  { team_id: 32, game_id: 6, game_status: 'ended', position_marker_id: 12 },
+  { team_id: 33, game_id: 5, game_status: 'live', position_marker_id: 11 },
+];
+
+test('C26 import : la simulation annonce les équipes renvoyées au départ sans rien écrire', async () => {
+  const { deps, writes } = fakeSyncDeps({ teams: SYNC_TEAMS });
+  const report = await applyChaptersImport(deps, SYNC_PARSED, {
+    dryRun: true,
+    syncReperes: true,
+  });
+  assert.strictEqual(report.totals.markers_deleted, 1);
+  assert.strictEqual(report.totals.teams_reset, 1);
+  assert.deepStrictEqual(report.reperes_occupes, [
+    {
+      markerId: 12,
+      label: 'Case condamnée',
+      chapterSlug: 'chap-1',
+      teamId: 31,
+      gameId: 5,
+      gameStatus: 'live',
+    },
+  ]);
+  assert.strictEqual(writes.length, 0);
+});
+
+test('C26 import : l’application compte aussi les équipes renvoyées au départ', async () => {
+  const { deps, writes } = fakeSyncDeps({ teams: SYNC_TEAMS });
+  const report = await applyChaptersImport(deps, SYNC_PARSED, {
+    dryRun: false,
+    syncReperes: true,
+  });
+  assert.strictEqual(report.totals.markers_deleted, 1);
+  assert.strictEqual(report.totals.teams_reset, 1);
+  assert.strictEqual(report.reperes_occupes.length, 1);
+  assert.ok(writes.some((w) => /DELETE FROM gl_chapter_markers/.test(w.sql)));
+});
+
+test('C26 import : sans resynchronisation, aucun comptage', async () => {
+  const { deps } = fakeSyncDeps({ teams: SYNC_TEAMS });
+  const report = await applyChaptersImport(deps, SYNC_PARSED, {
+    dryRun: true,
+    syncReperes: false,
+  });
+  assert.strictEqual(report.totals.markers_deleted, 0);
+  assert.strictEqual(report.totals.teams_reset, 0);
+  assert.deepStrictEqual(report.reperes_occupes, []);
+});
+
+// Audit G&L du 03/12/2026, lot C — C29 : une resynchronisation des repères recalcule, à la fin
+// de l'application et hors simulation, `rang_case` des zones de chaque chapitre touché.
+function fakeRangDeps() {
+  const writes = [];
+  const markers = [
+    { id: 11, chapter_id: 1, label: 'Départ', x_pct: 10, y_pct: 50, order_index: 0 },
+    { id: 12, chapter_id: 1, label: 'Case condamnée', x_pct: 50, y_pct: 50, order_index: 1 },
+    { id: 13, chapter_id: 1, label: 'Camp', x_pct: 90, y_pct: 50, order_index: 2 },
+  ];
+  const zones = [
+    { id: 71, chapter_id: 1, centre_x: 0.45, centre_y: 0.5, rang_case: 1 },
+    { id: 72, chapter_id: 1, centre_x: 0.9, centre_y: 0.5, rang_case: 2 },
+  ];
+  return {
+    writes,
+    deps: {
+      async queryAll(sql, params = []) {
+        const q = String(sql);
+        if (/FROM gl_chapters/.test(q)) {
+          return [{ id: 1, slug: 'chap-1', title: 'Chapitre 1', order_index: 0 }];
+        }
+        if (/SELECT id, label FROM gl_chapter_markers/.test(q)) {
+          return markers.filter((m) => m.chapter_id === Number(params[0]));
+        }
+        if (/SELECT id, x_pct, y_pct, order_index FROM gl_chapter_markers/.test(q)) {
+          return markers
+            .filter((m) => m.chapter_id === Number(params[0]))
+            .sort((a, b) => a.order_index - b.order_index || a.id - b.id);
+        }
+        if (/FROM gl_chasse_zones/.test(q)) {
+          return zones.filter((z) => z.chapter_id === Number(params[0]));
+        }
+        if (/FROM gl_teams t/.test(q)) return [];
+        throw new Error(`Lecture inattendue : ${q}`);
+      },
+      async execute(sql, params = []) {
+        const q = String(sql);
+        writes.push({ sql: q, params });
+        if (/UPDATE gl_chapter_markers/.test(q)) {
+          const m = markers.find((x) => x.id === Number(params[14]));
+          if (m) Object.assign(m, { x_pct: params[0], y_pct: params[1], order_index: params[13] });
+        } else if (/DELETE FROM gl_chapter_markers/.test(q)) {
+          const ids = params.slice(1).map(Number);
+          for (let i = markers.length - 1; i >= 0; i -= 1) {
+            if (ids.includes(markers[i].id)) markers.splice(i, 1);
+          }
+        } else if (/UPDATE gl_chasse_zones SET rang_case/.test(q)) {
+          const z = zones.find((x) => x.id === Number(params[1]));
+          if (z) z.rang_case = params[0];
+        }
+        return { insertId: 0, affectedRows: 1 };
+      },
+    },
+    zones,
+  };
+}
+
+const RANG_PARSED = {
+  chapterRows: [],
+  markerRows: [
+    {
+      chapitre_slug: 'chap-1',
+      id: '11',
+      label: 'Départ',
+      x_pct: '10',
+      y_pct: '50',
+      order_index: '0',
+    },
+    {
+      chapitre_slug: 'chap-1',
+      id: '13',
+      label: 'Camp',
+      x_pct: '90',
+      y_pct: '50',
+      order_index: '1',
+    },
+  ],
+  zoneRows: [],
+  charteRows: [],
+  hasMarkersSheet: true,
+  hasZonesSheet: false,
+  hasCharteSheet: false,
+};
+
+test('C29 import : la resynchronisation recalcule le rang des zones du chapitre', async () => {
+  const { deps, zones } = fakeRangDeps();
+  await applyChaptersImport(deps, RANG_PARSED, { dryRun: false, syncReperes: true });
+  assert.deepStrictEqual(
+    zones.map((z) => [z.id, z.rang_case]),
+    [
+      [71, 0],
+      [72, 1],
+    ],
+  );
+});
+
+test('C29 import : la simulation ne recalcule rien', async () => {
+  const { deps, writes, zones } = fakeRangDeps();
+  await applyChaptersImport(deps, RANG_PARSED, { dryRun: true, syncReperes: true });
+  assert.strictEqual(writes.length, 0);
+  assert.deepStrictEqual(
+    zones.map((z) => z.rang_case),
+    [1, 2],
+  );
 });

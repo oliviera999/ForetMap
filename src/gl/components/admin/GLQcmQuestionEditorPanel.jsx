@@ -1,9 +1,14 @@
+import { useEffect, useRef, useState } from 'react';
 import { apiGL } from '../../services/apiGL.js';
 import { QuestionEditorPanel } from '../../../shared/qcm/QuestionEditorPanel.jsx';
 import {
   EMPTY_FORM,
   FORM_FIELDS,
+  AVIS_PHOTO_CHANGEE,
+  ERREUR_ADRESSE_PHOTO,
   TEXTAREA_FIELDS,
+  adressePhotoValide,
+  appliquerChangementPhoto,
   filterQcmItems,
   formToPayload,
   questionToForm,
@@ -14,12 +19,124 @@ import { GLButton } from '../ui/GLButton.jsx';
 import { GLField } from '../ui/GLField.jsx';
 import { GLInput } from '../ui/GLInput.jsx';
 import { GLSelect } from '../ui/GLSelect.jsx';
+import { questionFieldLabel } from '../../../shared/qcm/questionFieldLabels.js';
 
 // Panneau d'édition des questions QCM biomes GL : adaptateur mince du panneau générique
 // partagé `src/shared/qcm/QuestionEditorPanel.jsx` (client HTTP apiGL injecté).
 
 function GLTextarea(props) {
   return <textarea className="gl-input" rows={3} {...props} />;
+}
+
+function pickPhotoOrigine(form) {
+  return {
+    photo_url: form.photo_url ?? '',
+    photo_credit: form.photo_credit ?? '',
+    photo_licence: form.photo_licence ?? '',
+  };
+}
+
+/**
+ * E13, photo changée (audit 01/12) — adresse de la photo : à chaque changement, crédit et
+ * licence de l'ancienne photo sont vidés et un avis demande de les renseigner. L'origine est la
+ * question telle qu'elle a été ouverte (relevée une fois par question sélectionnée).
+ *
+ * E36 (audit 02/12) — la frappe reste dans un brouillon local : l'adresse n'est appliquée au
+ * formulaire (donc enregistrée) qu'à la sortie du champ ou sur Entrée, et seulement si elle est
+ * valide. Une adresse vidée le temps d'une pause ne part plus seule, et le serveur ne vide plus
+ * les six métadonnées de la photo pour une adresse finalement remise.
+ */
+function PhotoUrlField({ form, setField, selectedCode }) {
+  const origineRef = useRef({ code: undefined, values: null });
+  const [avis, setAvis] = useState(false);
+  const [brouillon, setBrouillon] = useState(null);
+  const [erreur, setErreur] = useState('');
+  // Fiche et code du formulaire au rendu précédent (relus par les effets avant leur mise à jour,
+  // en fin de liste) : E38.
+  const precedentRef = useRef({ code: selectedCode, questionCode: form.question_code });
+
+  /**
+   * E38 (audit 03/12) — la réponse du POST de création fait passer `selectedCode` de rien au code
+   * créé : ce n'est pas un changement de fiche quand le formulaire portait déjà ce code
+   * (« Nouvelle question » y met le prochain code). Le brouillon d'adresse, l'origine et l'avis
+   * sont alors gardés. Ouvrir une question existante depuis une fiche neuve change de code : le
+   * brouillon est vidé comme avant.
+   */
+  function estFicheCreee() {
+    const prec = precedentRef.current;
+    return !prec.code && Boolean(selectedCode) && prec.questionCode === selectedCode;
+  }
+
+  useEffect(() => {
+    if (estFicheCreee()) return;
+    setBrouillon(null);
+    setErreur('');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedCode]);
+
+  useEffect(() => {
+    if (origineRef.current.code === selectedCode) return;
+    if (estFicheCreee()) {
+      origineRef.current = { ...origineRef.current, code: selectedCode };
+      return;
+    }
+    if (selectedCode && form.question_code !== selectedCode) return;
+    origineRef.current = { code: selectedCode, values: pickPhotoOrigine(form) };
+    setAvis(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedCode, form]);
+
+  useEffect(() => {
+    precedentRef.current = { code: selectedCode, questionCode: form.question_code };
+  });
+
+  function valider() {
+    if (brouillon === null) return;
+    if (!adressePhotoValide(brouillon)) {
+      setErreur(ERREUR_ADRESSE_PHOTO);
+      return;
+    }
+    const { form: next, avis: nextAvis } = appliquerChangementPhoto(
+      form,
+      brouillon.trim(),
+      origineRef.current.values,
+    );
+    for (const key of ['photo_url', 'photo_credit', 'photo_licence']) {
+      if (next[key] !== form[key]) setField(key, next[key]);
+    }
+    setAvis(nextAvis);
+    setErreur('');
+    setBrouillon(null);
+  }
+
+  return (
+    <GLField label={questionFieldLabel('photo_url')}>
+      <GLInput
+        value={brouillon ?? form.photo_url ?? ''}
+        aria-invalid={erreur ? 'true' : undefined}
+        onChange={(e) => {
+          setBrouillon(e.target.value);
+          setErreur('');
+        }}
+        onBlur={valider}
+        onKeyDown={(e) => {
+          if (e.key !== 'Enter') return;
+          e.preventDefault();
+          valider();
+        }}
+      />
+      {erreur ? (
+        <p className="gl-error" role="alert">
+          {erreur}
+        </p>
+      ) : null}
+      {avis ? (
+        <p className="gl-hint" role="status">
+          {AVIS_PHOTO_CHANGEE}
+        </p>
+      ) : null}
+    </GLField>
+  );
 }
 
 const NIVEAU_OPTIONS = [
@@ -113,6 +230,7 @@ const GL_QCM_EDITOR_CONFIG = {
   }),
   categorieOptions: ({ refs }) => refs.categories,
   fieldRenderers: {
+    photo_url: (ctx) => <PhotoUrlField {...ctx} />,
     biome_slug: ({ form, setField, refs }) => (
       <GLField label="Biome">
         <GLSelect value={form.biome_slug} onChange={(e) => setField('biome_slug', e.target.value)}>

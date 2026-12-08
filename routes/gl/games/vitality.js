@@ -1,7 +1,6 @@
 const express = require('express');
 const { queryOne, withTransaction } = require('../../../database');
 const { requireGlPermission } = require('../../../middleware/requireGlAuth');
-const { normalizeEventRow } = require('../../../lib/glGameEvents');
 const { emitGlGameEvent } = require('../../../lib/realtime');
 const { getGameplaySettings } = require('../../../lib/glSettings');
 const {
@@ -18,10 +17,11 @@ const { normalizeOptionalString } = require('../../../lib/shared/httpHelpers');
  * « Tenir à deux » (spec § 8) : le geste exceptionnel du prof sur une bourse exige un motif
  * (≥ 3 caractères), reste borné à ±3 et respecte le plafond de jeu. Ensemble unifié (M1) : une
  * seule monnaie — le geste ne porte que sur les gemmes ; un delta de cœurs est refusé.
- * @returns {{ ok: true, caps: object|null } | { ok: false, error: string }}
+ * `tenir` : partie « Tenir » — l'évènement du geste est alors privé (S13, garde-fou 6).
+ * @returns {{ ok: true, caps: object|null, tenir: boolean } | { ok: false, error: string }}
  */
 async function resolveTenirVitalityRules(settings, gameRow, { healthDelta, powerDelta, reason }) {
-  if (!isTenirGame(settings, gameRow)) return { ok: true, caps: null };
+  if (!isTenirGame(settings, gameRow)) return { ok: true, caps: null, tenir: false };
   const h = parseVitalityDelta(healthDelta);
   const p = parseVitalityDelta(powerDelta);
   if (h !== 0) {
@@ -40,7 +40,7 @@ async function resolveTenirVitalityRules(settings, gameRow, { healthDelta, power
   if (Math.abs(p) > 3) {
     return { ok: false, error: 'Delta borné à ±3 gemmes en mode « Tenir à deux »' };
   }
-  return { ok: true, caps: resolveVitalityCaps(settings) };
+  return { ok: true, caps: resolveVitalityCaps(settings), tenir: true };
 }
 const asyncHandler = require('../../../lib/asyncHandler');
 // O10 — helpers runtime à I/O (DB) partagés via lib/gl/gamesRuntime.js (déplacement pur).
@@ -88,6 +88,7 @@ router.post(
     try {
       await ensurePlayerInGameClass(playerId, gameId);
       let result;
+      let vitalityEvent;
       await withTransaction(async (tx) => {
         result = await applyPlayerVitalityDelta(tx, {
           playerId,
@@ -97,7 +98,7 @@ router.post(
           cause: 'geste_prof',
           gameId,
         });
-        await recordVitalityChangeEvent(tx, {
+        vitalityEvent = await recordVitalityChangeEvent(tx, {
           gameId,
           teamId: null,
           actorId: String(req.glAuth.userId),
@@ -105,18 +106,11 @@ router.post(
           powerDelta,
           reason,
           results: [result],
+          tenir: rules.tenir,
         });
       });
-      const evt = await queryOne(
-        `SELECT id, game_id, team_id, actor_type, actor_id, event_type, payload_json, created_at
-         FROM gl_game_events
-        WHERE game_id = ?
-        ORDER BY id DESC
-        LIMIT 1`,
-        [gameId],
-      );
-      const normalized = normalizeEventRow(evt);
-      emitGlGameEvent(gameId, normalized);
+      // S11 : la ligne émise est celle que la transaction a écrite (jamais relue hors transaction).
+      emitGlGameEvent(gameId, vitalityEvent);
       return res.status(200).json({ ok: true, result });
     } catch (err) {
       const mapped = resolveVitalityError(err);
@@ -165,6 +159,7 @@ router.post(
     if (!rules.ok) return res.status(400).json({ error: rules.error });
     try {
       let results;
+      let vitalityEvent;
       await withTransaction(async (tx) => {
         results = await applyTeamVitalityDelta(tx, {
           gameId,
@@ -174,7 +169,7 @@ router.post(
           caps: rules.caps,
           cause: 'geste_prof',
         });
-        await recordVitalityChangeEvent(tx, {
+        vitalityEvent = await recordVitalityChangeEvent(tx, {
           gameId,
           teamId,
           actorId: String(req.glAuth.userId),
@@ -182,18 +177,11 @@ router.post(
           powerDelta,
           reason,
           results,
+          tenir: rules.tenir,
         });
       });
-      const evt = await queryOne(
-        `SELECT id, game_id, team_id, actor_type, actor_id, event_type, payload_json, created_at
-         FROM gl_game_events
-        WHERE game_id = ?
-        ORDER BY id DESC
-        LIMIT 1`,
-        [gameId],
-      );
-      const normalized = normalizeEventRow(evt);
-      emitGlGameEvent(gameId, normalized);
+      // S11 : la ligne émise est celle que la transaction a écrite (jamais relue hors transaction).
+      emitGlGameEvent(gameId, vitalityEvent);
       return res.status(200).json({ ok: true, results });
     } catch (err) {
       const mapped = resolveVitalityError(err);

@@ -235,3 +235,86 @@ test('Farce : refusée si l’équipe visée est sous le voile, sans débit', as
   const ok = await farce(team(0).id);
   assert.equal(ok.status, 200, JSON.stringify(ok.body));
 });
+
+/**
+ * Audit du 30/11/2026, M10 — décision du prof du 1er décembre 2026 : une page tenue hors phase
+ * « jeu » (voile, ouverture du tour suivant) compte comme veillée. C'est le comportement de
+ * `routes/gl/games/chasse.js` (`via = phase === 'jeu' ? 'tour' : 'veillee'`) ; ce test le fige.
+ */
+test('M10 : hors phase « jeu », une page ouverte et tenue compte comme veillée et entre dans la limite de la semaine', async () => {
+  const zones = await db.queryAll(
+    `SELECT z.id, z.zone_key FROM gl_chasse_zones z
+       INNER JOIN gl_game_chasse_pages p ON p.zone_id = z.id AND p.game_id = ? ORDER BY z.id ASC`,
+    [ctx.game.id],
+  );
+  assert.ok(zones.length >= 2, 'deux pages au moins sur ce plateau');
+  for (const z of zones.slice(0, 2)) {
+    await db.execute(
+      `UPDATE gl_game_chasse_pages SET etat = 'trouvee', trouvee_par_team_id = ?, trouvee_at = NOW(),
+              tenue_par_team_id = NULL, tenue_at = NULL WHERE game_id = ? AND zone_id = ?`,
+      [team(0).id, ctx.game.id, z.id],
+    );
+  }
+  // Une page par élève et par semaine (surcharge de la partie).
+  await db.execute(
+    `UPDATE gl_games SET tenir_overrides_json = JSON_SET(COALESCE(tenir_overrides_json, '{}'), '$.pages_par_semaine', 1)
+      WHERE id = ?`,
+    [ctx.game.id],
+  );
+  const phase = (body) =>
+    request(app).post(api('/tenir/tour/phase')).set(auth(ctx.adminToken)).send(body);
+  const ouvrir = (token, zoneKey) =>
+    request(app)
+      .post(api(`/chasse/pages/${zoneKey}/ouvrir`))
+      .set(auth(token))
+      .send({});
+  const [lecteur, autreLecteur] = membres(3);
+
+  // Phase « souffle » (le voile) : la page s'ouvre et se tient en veillée.
+  const tour = await request(app).get(api('/tenir/tour')).set(auth(ctx.adminToken));
+  if (tour.body.round?.phase === 'jeu') await phase({ phase: 'souffle', dort: true }).expect(200);
+  const ouvert = await ouvrir(lecteur.token, zones[0].zone_key);
+  assert.equal(ouvert.status, 200, JSON.stringify(ouvert.body));
+  assert.equal(ouvert.body.via, 'veillee');
+  assert.equal(ouvert.body.peutTenir, true, JSON.stringify(ouvert.body));
+  const juste = ouvert.body.question.choices.find((c) => c.text === 'Que la forêt respire');
+  const tenue = await request(app)
+    .post(api(`/chasse/pages/${zones[0].zone_key}/tenir`))
+    .set(auth(lecteur.token))
+    .send({
+      presentationToken: ouvert.body.question.presentationToken,
+      questionCode: ouvert.body.question.questionCode,
+      choiceId: juste.id,
+    });
+  assert.equal(tenue.status, 200, JSON.stringify(tenue.body));
+  assert.equal(tenue.body.correct, true);
+  assert.equal(tenue.body.etat, 'tenue');
+  const lignes = await db.queryAll(
+    'SELECT via, gain FROM gl_game_chasse_ouvertures WHERE game_id = ? AND zone_id = ? AND player_id = ?',
+    [ctx.game.id, zones[0].id, lecteur.id],
+  );
+  assert.ok(lignes.length >= 2, JSON.stringify(lignes));
+  assert.ok(
+    lignes.every((l) => l.via === 'veillee'),
+    `ouverture et tenue comptées en veillée : ${JSON.stringify(lignes)}`,
+  );
+  assert.ok(
+    lignes.some((l) => Number(l.gain) === 1),
+    'la tenue est comptée',
+  );
+
+  // Tour suivant, phase « ouverture » : toujours la veillée ; la limite de la semaine s'applique.
+  await phase({ phase: 'clos' }).expect(200);
+  const ouvre = await request(app).post(api('/tenir/tour/ouvrir')).set(auth(ctx.adminToken));
+  assert.equal(ouvre.status, 200, JSON.stringify(ouvre.body));
+  const vue = await request(app).get(api('/tenir/tour')).set(auth(ctx.adminToken));
+  assert.equal(vue.body.round.phase, 'ouverture');
+  const limite = await ouvrir(lecteur.token, zones[1].zone_key);
+  assert.equal(limite.status, 409, JSON.stringify(limite.body));
+  assert.equal(limite.body.code, 'VEILLEE_LIMITE');
+  // Un camarade qui n'a rien tenu cette semaine lit et peut tenir, en veillée.
+  const camarade = await ouvrir(autreLecteur.token, zones[1].zone_key);
+  assert.equal(camarade.status, 200, JSON.stringify(camarade.body));
+  assert.equal(camarade.body.via, 'veillee');
+  assert.equal(camarade.body.peutTenir, true);
+});

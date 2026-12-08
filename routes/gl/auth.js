@@ -2,7 +2,10 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
 const { queryOne, execute } = require('../../database');
-const { signAuthToken } = require('../../middleware/requireTeacher');
+const { signAuthToken, JWT_SECRET } = require('../../middleware/requireTeacher');
+const { signJwtToken } = require('../../lib/auth/jwtPipeline');
+const { getAuthJwtTtls } = require('../../lib/settings');
+const { brandText } = require('../../lib/brand');
 const { requireGlAuth, isMj } = require('../../middleware/requireGlAuth');
 const { logAudit, logSecurityEvent } = require('../../lib/auditLog');
 const { resolveGlStaffLogin, buildGlAdminClaims } = require('../../lib/glStaffAuth');
@@ -58,12 +61,13 @@ const {
 const asyncHandler = require('../../lib/asyncHandler');
 const {
   findGlPlayerById,
-  findGlPlayerByIdentifier,
+  findGlPlayerCandidatesByIdentifier,
   findGlPlayerByEmail,
   isGlPlayerLoginActive,
   verifyGlPlayerPassword,
   setGlPlayerPassword,
   toGlPlayerProfile,
+  isGlPseudoOtherAccountIdentifier,
 } = require('../../lib/glPlayerIdentity');
 const {
   syncForetmapUserForGlPlayer,
@@ -78,6 +82,8 @@ const {
 const { loginThrottle, sendLoginThrottled } = require('../../lib/loginThrottle');
 const { nowDbTimestamp } = require('../../lib/shared/isoTimestamp');
 const { exportLimiter } = require('../../lib/rateLimit');
+// Mode découverte : lu aussi à chaque requête d'un jeton invité (A11, lib/auth/glGuestValidity.js).
+const { isGlGuestModeEnabled } = require('../../lib/glGuestMode');
 const { getSettingValue } = require('../../lib/settings');
 const { buildGlPlayerExport, sendExportArchive } = require('../../lib/accounts/personalDataExport');
 const { resolveGlPlayerActiveMembership } = require('../../lib/glPlayerMembership');
@@ -88,20 +94,53 @@ const GL_OAUTH_STATE_COOKIE = 'gl_oauth_state';
 const GL_OAUTH_MODE_COOKIE = 'gl_oauth_mode';
 const OAUTH_STATE_TTL_MS = 10 * 60 * 1000;
 
-async function signGlToken(payload) {
-  // Époque de jeton du compte `users` porteur des secrets (joueur lié / enseignant du staff) :
-  // un changement de mot de passe l'incrémente et invalide ce jeton à l'hydratation.
-  const epochUserId = await resolveUserIdForGlClaims(payload);
-  const tokenEpoch = epochUserId ? await getUserTokenEpoch(epochUserId) : 0;
-  return signAuthToken({
-    ...payload,
-    tokenEpoch,
-    product: 'gl',
-  });
+/**
+ * Signe un jeton G&L.
+ *
+ * Époque de jeton du compte `users` porteur des secrets (joueur lié / enseignant du staff) :
+ * un changement de mot de passe l'incrémente et invalide ce jeton à l'hydratation. `tokenEpoch`
+ * fourni : repris tel quel (jeton rendu par « Quitter », A22 : époque du jeton d'origine, pas
+ * celle du lien actuel).
+ *
+ * `notAfter` (secondes Unix, A22) : le jeton n'expire jamais après cette date —
+ * `expiresIn = min(durée d'un jeton, notAfter − maintenant)`. Rend `null` s'il ne reste rien :
+ * l'appelant répond 401. Une prise de contrôle ou son retour ne prolongent ainsi jamais la
+ * session d'origine.
+ *
+ * @returns {Promise<string|null>}
+ */
+async function signGlToken(payload, { notAfter = null, tokenEpoch } = {}) {
+  let epoch = tokenEpoch;
+  if (epoch === undefined) {
+    const epochUserId = await resolveUserIdForGlClaims(payload);
+    epoch = epochUserId ? await getUserTokenEpoch(epochUserId) : 0;
+  }
+  const full = { ...payload, tokenEpoch: Number(epoch || 0), product: 'gl' };
+  if (notAfter == null) return signAuthToken(full);
+  const now = Math.floor(Date.now() / 1000);
+  const { baseSeconds } = await getAuthJwtTtls();
+  const expiresIn = Math.min(Number(baseSeconds), Math.floor(Number(notAfter)) - now);
+  if (!Number.isFinite(expiresIn) || expiresIn <= 0) return null;
+  const sessionStartedAt = Number(payload?.sessionStartedAt) || now;
+  return signJwtToken({ ...full, sessionStartedAt }, JWT_SECRET, { expiresIn });
+}
+
+/** Il reste moins que cela au jeton de l'acteur : la prise de contrôle est refusée (A22). */
+const IMPERSONATE_MIN_REMAINING_SECONDS = 60;
+const SESSION_ENDING_ERROR =
+  'Votre session se termine bientôt : reconnectez-vous avant de prendre le contrôle d’un compte.';
+
+/** A24 : ligne staff sans lien — le lien ne se refait que par la connexion. */
+function staffUnlinkedError() {
+  return brandText(
+    'Ce compte maître du jeu n’est rattaché à aucun compte {app} : reconnectez-vous pour le rattacher.',
+    'Ce compte maître du jeu n’est rattaché à aucun compte enseignant : reconnectez-vous pour le rattacher.',
+  );
 }
 
 const LOGIN_THROTTLE_SCOPE = 'gl_login';
 const LINK_THROTTLE_SCOPE = 'gl_link_foretmap';
+const LINK_IMPERSONATION_ERROR = 'Liaison indisponible pendant une prise de contrôle';
 
 const GL_GOOGLE_CALLBACK_PATH = '/api/gl/auth/google/callback';
 let glRedirectUriWarned = false;
@@ -154,19 +193,10 @@ async function attemptGlStaffPasswordLogin(identifier, password, { rejectStudent
   // bcrypt s'exécute dans tous les cas (hachage factice si compte absent ou sans mot de
   // passe) : le temps de réponse ne trahit plus l'existence du compte (AC5, 2026-09-30).
   const passOk = await comparePasswordConstantTime(password, account?.password_hash);
-  if (!account) {
-    return { ok: false, status: 401, error: 'Identifiant ou mot de passe incorrect' };
-  }
-  if (!account.password_hash) {
-    const provider = String(account.auth_provider || '').toLowerCase();
-    if (provider === 'google') {
-      return {
-        ok: false,
-        status: 401,
-        error:
-          'Ce compte est lié à Google. Utilisez « Continuer avec Google » ou définissez un mot de passe depuis ForetMap.',
-      };
-    }
+  // Compte absent ou sans mot de passe (Google seul) : même message générique, sans dire que
+  // le compte existe ni comment il se connecte (A15, audit G&L 30/11 ; même réponse que la
+  // connexion ForetMap, `routes/auth.js`), sur `/login` comme sur `/staff/login`.
+  if (!account || !account.password_hash) {
     return { ok: false, status: 401, error: 'Identifiant ou mot de passe incorrect' };
   }
   if (!passOk) return { ok: false, status: 401, error: 'Identifiant ou mot de passe incorrect' };
@@ -222,17 +252,6 @@ async function isForetmapLinkEnabled() {
     "SELECT value_json FROM gl_settings WHERE `key` = 'platform.allow_player_link_foretmap' LIMIT 1",
   );
   return parseBoolJsonSetting(row?.value_json, false);
-}
-
-async function isGlGuestModeEnabled() {
-  if (String(process.env.GL_GUEST_MODE_DISABLED || '').trim() === '1') {
-    return false;
-  }
-  const row = await queryOne(
-    "SELECT value_json FROM gl_settings WHERE `key` = 'platform.guest_mode_enabled' LIMIT 1",
-  );
-  if (row?.value_json == null) return true;
-  return parseBoolJsonSetting(row.value_json, true);
 }
 
 async function issueGlGuestSession() {
@@ -447,14 +466,17 @@ router.post(
 
     // Le mot de passe du joueur vit sur son compte `users` lié (unification, migration 211) ;
     // `verifyGlPlayerPassword` adopte encore un hash GL hérité à sa première utilisation.
-    const player = await findGlPlayerByIdentifier(identifier);
-    if (player) {
-      if (!isGlPlayerLoginActive(player)) {
-        // Même coût qu'une vraie vérification : un joueur désactivé ne se devine pas (AC5).
-        await comparePasswordConstantTime(password, null);
-        loginThrottle.recordFailure(LOGIN_THROTTLE_SCOPE, identifier);
-        return res.status(401).json({ error: 'Identifiant ou mot de passe incorrect' });
-      }
+    // Plusieurs joueurs peuvent répondre au même identifiant (pseudo de jeu de l'un, e-mail
+    // ou pseudo du compte lié d'un autre) : le mot de passe est essayé sur chacun (A6).
+    const candidates = await findGlPlayerCandidatesByIdentifier(identifier);
+    const activeCandidates = candidates.filter((p) => isGlPlayerLoginActive(p));
+    if (candidates.length > 0 && activeCandidates.length === 0) {
+      // Même coût qu'une vraie vérification : un joueur désactivé ne se devine pas (AC5).
+      await comparePasswordConstantTime(password, null);
+      loginThrottle.recordFailure(LOGIN_THROTTLE_SCOPE, identifier);
+      return res.status(401).json({ error: 'Identifiant ou mot de passe incorrect' });
+    }
+    for (const player of activeCandidates) {
       const verified = await verifyGlPlayerPassword(player, password);
       if (verified.ok) {
         loginThrottle.clear(LOGIN_THROTTLE_SCOPE, identifier);
@@ -478,7 +500,7 @@ router.post(
       return res.json(staffOutcome.session);
     }
     loginThrottle.recordFailure(LOGIN_THROTTLE_SCOPE, identifier);
-    if (player) {
+    if (candidates.length > 0) {
       return res.status(401).json({ error: 'Identifiant ou mot de passe incorrect' });
     }
     return res.status(staffOutcome.status || 401).json({ error: staffOutcome.error });
@@ -953,6 +975,13 @@ router.post(
 
     const actorRoleSlug = String(req.glAuth.roleSlug || 'gl_admin').toLowerCase();
 
+    // A22 : le jeton de prise de contrôle n'expire pas après celui de l'acteur.
+    const actorSession = req.glAuth.session || {};
+    const actorExp = Number(actorSession.exp) || null;
+    if (!actorExp || actorExp - Math.floor(Date.now() / 1000) < IMPERSONATE_MIN_REMAINING_SECONDS) {
+      return res.status(401).json({ error: SESSION_ENDING_ERROR });
+    }
+
     const actorAdmin = await queryOne(
       `SELECT id, email, display_name, role, is_active, foretmap_user_id
        FROM gl_admins
@@ -979,11 +1008,17 @@ router.post(
       actorUserType: 'gl_admin',
       actorUserId: String(actorAdmin.id),
       actorRoleSlug,
-      actorTokenEpoch: actorAdmin.foretmap_user_id
-        ? await getUserTokenEpoch(actorAdmin.foretmap_user_id)
-        : 0,
+      // A21 : époque et compte d'émission repris du jeton de l'acteur, jamais relus sur le
+      // lien actuel (qui « blanchirait » un jeton après une reprise de la ligne).
+      actorTokenEpoch: Number(actorSession.tokenEpoch || 0),
+      ...(actorSession.hasStaffUserId ? { actorStaffUserId: actorSession.staffUserId } : {}),
+      // A22 : « Quitter » rend la session d'origine, avec son heure de début.
+      ...(actorSession.sessionStartedAt
+        ? { actorSessionStartedAt: actorSession.sessionStartedAt }
+        : {}),
     };
-    const token = await signGlToken(claims);
+    const token = await signGlToken(claims, { notAfter: actorExp });
+    if (!token) return res.status(401).json({ error: SESSION_ENDING_ERROR });
 
     await logAudit(
       'gl_auth_impersonate_start',
@@ -1040,7 +1075,7 @@ router.post(
     }
 
     const actorAdmin = await queryOne(
-      `SELECT id, email, display_name, role, is_active
+      `SELECT id, email, display_name, role, is_active, foretmap_user_id
        FROM gl_admins
       WHERE id = ?
       LIMIT 1`,
@@ -1050,8 +1085,27 @@ router.post(
       return res.status(403).json({ error: 'Compte staff GL introuvable ou inactif' });
     }
 
+    // A22 : le jeton rendu est la session d'origine — même heure de début, même époque, même
+    // compte d'émission (absent s'il l'était), et jamais plus long que la prise de contrôle.
+    // Le lien de l'acteur a été revérifié par l'hydratation (`actorStillMayImpersonate`).
     const restoreRole = glStaffRoleSlugToDbRole(actorRoleSlug);
-    const restored = await issueGlStaffSession(actorAdmin, restoreRole);
+    const impSession = req.glAuth.session || {};
+    const restoredClaims = {
+      ...buildGlAdminClaims(actorAdmin, restoreRole),
+      permissions: getGlRolePermissions(restoreRole === 'mj' ? 'mj' : 'admin'),
+    };
+    if (impSession.hasActorStaffUserId) restoredClaims.staffUserId = impSession.actorStaffUserId;
+    else delete restoredClaims.staffUserId;
+    const sessionStartedAt = impSession.actorSessionStartedAt || impSession.sessionStartedAt;
+    if (sessionStartedAt) restoredClaims.sessionStartedAt = sessionStartedAt;
+    const restoredToken = await signGlToken(restoredClaims, {
+      notAfter: impSession.exp || Math.floor(Date.now() / 1000),
+      tokenEpoch: impSession.actorTokenEpoch || 0,
+    });
+    if (!restoredToken) {
+      return res.status(401).json({ error: 'Session expirée : reconnectez-vous.' });
+    }
+    const restored = { authToken: restoredToken, auth: exposeGlAuth(restoredClaims) };
 
     await logAudit(
       'gl_auth_impersonate_stop',
@@ -1125,6 +1179,19 @@ router.patch(
           [pseudo, account.id],
         );
         if (existingPseudo) return res.status(409).json({ error: 'Ce pseudo est déjà utilisé' });
+        // A6 (b), audit G&L du 01/12/2026 : pas de pseudo de jeu égal au pseudo ou à l'e-mail
+        // d'un autre compte ; seul un pseudo changé est contrôlé (les existants restent).
+        const changed =
+          pseudo.toLowerCase() !==
+          String(account.pseudo || '')
+            .trim()
+            .toLowerCase();
+        if (
+          changed &&
+          (await isGlPseudoOtherAccountIdentifier(pseudo, { ownUserId: account.user_id }))
+        ) {
+          return res.status(409).json({ error: 'Ce pseudo est déjà utilisé' });
+        }
       }
       if (email) {
         // L'e-mail vit sur le compte `users` : unicité sur l'ensemble des comptes.
@@ -1206,23 +1273,23 @@ router.patch(
       [req.glAuth.userId],
     );
     if (!admin) return res.status(404).json({ error: 'Compte MJ/Admin introuvable' });
+    // A24 bis : une ligne sans lien ne se rattache que par la connexion (plus de repli par
+    // l'adresse, aucune écriture du lien ici).
+    if (admin.foretmap_user_id == null) {
+      return res.status(403).json({ error: staffUnlinkedError() });
+    }
 
-    const linkedTeacher = admin.foretmap_user_id
-      ? await queryOne(
-          'SELECT id, user_type, password_hash, is_active FROM users WHERE id = ? LIMIT 1',
-          [admin.foretmap_user_id],
-        )
-      : await queryOne(
-          `SELECT id, user_type, password_hash, is_active
-         FROM users
-        WHERE user_type = 'teacher' AND LOWER(email) = LOWER(?)
-        LIMIT 1`,
-          [admin.email],
-        );
+    const linkedTeacher = await queryOne(
+      'SELECT id, user_type, password_hash, is_active FROM users WHERE id = ? LIMIT 1',
+      [admin.foretmap_user_id],
+    );
     if (!linkedTeacher || !linkedTeacher.password_hash || !Number(linkedTeacher.is_active || 0)) {
-      return res
-        .status(403)
-        .json({ error: 'Compte ForetMap lié introuvable pour valider le mot de passe' });
+      return res.status(403).json({
+        error: brandText(
+          'Compte {app} lié introuvable pour valider le mot de passe',
+          'Compte enseignant lié introuvable pour valider le mot de passe',
+        ),
+      });
     }
     const passOk = await bcrypt.compare(currentPassword, String(linkedTeacher.password_hash || ''));
     if (!passOk) return res.status(401).json({ error: 'Mot de passe actuel incorrect' });
@@ -1261,9 +1328,9 @@ router.patch(
 
     await execute(
       `UPDATE gl_admins
-        SET display_name = ?, description = ?, avatar_path = ?, foretmap_user_id = ?, updated_at = NOW()
+        SET display_name = ?, description = ?, avatar_path = ?, updated_at = NOW()
       WHERE id = ?`,
-      [displayName, description, avatarPath, String(linkedTeacher.id), admin.id],
+      [displayName, description, avatarPath, admin.id],
     );
     const updated = await queryOne(
       `SELECT id, email, display_name, role, description, avatar_path, foretmap_user_id
@@ -1307,20 +1374,24 @@ router.post(
       [req.glAuth.userId],
     );
     if (!admin) return res.status(404).json({ error: 'Compte MJ/Admin introuvable' });
-    const teacher = admin.foretmap_user_id
-      ? await queryOne('SELECT id, password_hash, user_type FROM users WHERE id = ? LIMIT 1', [
-          admin.foretmap_user_id,
-        ])
-      : await queryOne(
-          "SELECT id, password_hash, user_type FROM users WHERE user_type = 'teacher' AND LOWER(email)=LOWER(?) LIMIT 1",
-          [admin.email],
-        );
+    // A24 : une ligne sans lien ne se rattache que par la connexion (plus de repli par
+    // l'adresse, qui changeait le mot de passe d'un compte désactivé et refaisait le lien).
+    if (admin.foretmap_user_id == null) {
+      return res.status(403).json({ error: staffUnlinkedError() });
+    }
+    const teacher = await queryOne(
+      'SELECT id, password_hash, user_type, is_active FROM users WHERE id = ? LIMIT 1',
+      [admin.foretmap_user_id],
+    );
     if (
       !teacher ||
       !teacher.password_hash ||
-      String(teacher.user_type || '').toLowerCase() !== 'teacher'
+      String(teacher.user_type || '').toLowerCase() !== 'teacher' ||
+      !Number(teacher.is_active || 0)
     ) {
-      return res.status(403).json({ error: 'Aucun compte enseignant ForetMap lié' });
+      return res.status(403).json({
+        error: brandText('Aucun compte enseignant {app} lié', 'Aucun compte enseignant lié'),
+      });
     }
     const ok = await bcrypt.compare(currentPassword, String(teacher.password_hash || ''));
     if (!ok) return res.status(401).json({ error: 'Mot de passe actuel incorrect' });
@@ -1328,10 +1399,6 @@ router.post(
     await execute('UPDATE users SET password_hash = ?, updated_at = NOW() WHERE id = ?', [
       passwordHash,
       teacher.id,
-    ]);
-    await execute('UPDATE gl_admins SET foretmap_user_id = ?, updated_at = NOW() WHERE id = ?', [
-      String(teacher.id),
-      admin.id,
     ]);
     // Révoque les autres sessions (ForetMap et GL) ; jeton neuf pour la session courante.
     await bumpUserTokenEpoch(teacher.id);
@@ -1361,6 +1428,11 @@ router.post(
   asyncHandler(async (req, res) => {
     if (req.glAuth.userType !== 'gl_player') {
       return res.status(403).json({ error: 'Action réservée aux joueurs GL' });
+    }
+    // Pas de liaison pendant une prise de contrôle (A14, audit G&L 30/11) : le MJ ne change
+    // pas le compte du joueur, et le jeton ré-émis perdrait la marque de prise de contrôle.
+    if (req.glAuth.impersonating) {
+      return res.status(403).json({ error: LINK_IMPERSONATION_ERROR });
     }
     if (!(await isForetmapLinkEnabled())) {
       return res.status(403).json({ error: 'Liaison ForetMap désactivée par la plateforme' });
@@ -1471,6 +1543,11 @@ router.delete(
     if (req.glAuth.userType !== 'gl_player') {
       return res.status(403).json({ error: 'Action réservée aux joueurs GL' });
     }
+    // Pas de liaison pendant une prise de contrôle (A14, audit G&L 30/11) : le MJ ne change
+    // pas le compte du joueur, et le jeton ré-émis perdrait la marque de prise de contrôle.
+    if (req.glAuth.impersonating) {
+      return res.status(403).json({ error: LINK_IMPERSONATION_ERROR });
+    }
     if (!(await isForetmapLinkEnabled())) {
       return res.status(403).json({ error: 'Liaison ForetMap désactivée par la plateforme' });
     }
@@ -1486,10 +1563,11 @@ router.delete(
     const previousUserId = String(player.user_id);
     const previousClassId = player.class_id;
     const passwordHash = await bcrypt.hash(currentPassword, 10);
-    await execute(
-      'UPDATE gl_players SET linked_foretmap_user_id = NULL, updated_at = NOW() WHERE id = ?',
-      [player.id],
-    );
+    // Ordre sans état intermédiaire (A8, audit G&L 30/11) : le compte miroir est créé
+    // d'abord, le joueur restant lié à son compte élève ; puis un seul UPDATE bascule le lien ;
+    // puis l'appartenance au groupe est retirée. Une panne à la création rend 500 sans rien
+    // changer : le joueur garde son compte élève et se reconnecte (avant, le lien passait à
+    // NULL d'abord et le joueur restait sans connexion).
     const created = await upsertForetmapUserForGlPlayer({
       classId: player.class_id,
       firstName: player.first_name,

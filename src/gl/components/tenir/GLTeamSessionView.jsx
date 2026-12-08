@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { apiGL } from '../../services/apiGL.js';
 import { GL_EQUIPE_ETAT_EVENT } from '../../services/glEquipeEtatEvents.js';
 import { acquireGlSocket, subscribeGlGame } from '../../realtime/glSocketClient.js';
@@ -14,6 +14,7 @@ import { GLMapView } from '../GLMapView.jsx';
 import { GLTenirEcranEquipe } from './GLTenirEcranEquipe.jsx';
 import { GLTenirPiste } from './GLTenirPiste.jsx';
 import { tableDeJeuActive } from '../../utils/glTableDeJeu.js';
+import { GL_TEMPS_REEL_REFUSE } from '../../constants/tempsReel.js';
 
 const NOOP = () => {};
 /** Rechargement après un évènement temps réel : regroupé, et étalé entre tablettes. */
@@ -47,18 +48,28 @@ export function GLTeamSessionView({ auth, token, modules = null, onQuit, onEnded
   const [gameState, setGameState] = useState(null);
   const [error, setError] = useState('');
 
+  // « Dernière réponse gagne » (audit 30/11/2026, lot 4) : la plus ancienne relecture peut
+  // revenir la dernière ; seule la réponse de l'appel le plus récent s'applique, erreur comprise.
+  // Rend `'ok'`, `'fin'` (session close : écran de fin) ou `'erreur'` quand la réponse
+  // s'applique, `null` sinon.
+  const reloadSeqRef = useRef(0);
   const reloadGame = useCallback(async () => {
-    if (!gameId) return;
+    const seq = ++reloadSeqRef.current;
+    if (!gameId) return null;
     try {
       const data = await apiGL(`/api/gl/games/${gameId}`);
+      if (seq !== reloadSeqRef.current) return null;
       setGameState(toGameViewModel(data));
       setError('');
+      return 'ok';
     } catch (err) {
+      if (seq !== reloadSeqRef.current) return null;
       if (err?.teamSessionEnded || err?.status === 401) {
         onEnded?.(err.message || '');
-        return;
+        return 'fin';
       }
       setError(err.message || 'Le voyage ne s’ouvre pas pour l’instant. Réessayez dans un moment.');
+      return 'erreur';
     }
   }, [gameId, onEnded]);
 
@@ -71,7 +82,22 @@ export function GLTeamSessionView({ auth, token, modules = null, onQuit, onEnded
     if (!token || !gameId) return undefined;
     const { socket, release } = acquireGlSocket(token);
     if (!socket) return undefined;
-    const unsubscribe = subscribeGlGame(token, gameId);
+    let vivant = true;
+    // A26 (audit du 02/12) : sortie de la salle par le serveur (tablette déconnectée par le prof,
+    // lien régénéré…), la tablette se relit — 401 : l'écran de fin existant ; 200 : le message,
+    // et l'abonnement est réessayé tout de suite. Rendue à la salle, elle se relit.
+    const unsubscribe = subscribeGlGame(token, gameId, {
+      onRefused: (detail) => {
+        reloadGame().then((etat) => {
+          if (!vivant || !etat || etat === 'fin') return;
+          if (etat === 'ok') detail?.reessayer?.();
+          setError(GL_TEMPS_REEL_REFUSE);
+        });
+      },
+      onRetour: () => {
+        reloadGame();
+      },
+    });
     let timer = null;
     const onEvent = (evt) => {
       if (Number(evt?.gameId) !== Number(gameId)) return;
@@ -88,6 +114,7 @@ export function GLTeamSessionView({ auth, token, modules = null, onQuit, onEnded
     // M13 : la main de l'équipe a changé, ou un appareil demande à la rejoindre.
     socket.on('gl:game:equipe', onEvent);
     return () => {
+      vivant = false;
       if (timer) clearTimeout(timer);
       socket.off('gl:game:event', onEvent);
       socket.off('gl:game:equipe', onEvent);

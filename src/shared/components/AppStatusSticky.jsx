@@ -16,6 +16,16 @@ const DEFAULT_MESSAGES = {
 };
 
 /**
+ * Action proposée par une entrée (audit G&L du 03/12, E41 : « Rouvrir » la fiche quittée dont
+ * l'envoi a échoué). Retenue seulement si elle a un libellé et une fonction.
+ */
+function readAction(action) {
+  if (!action || typeof action.onClick !== 'function') return null;
+  const label = typeof action.label === 'string' ? action.label.trim() : '';
+  return label ? { label, onClick: action.onClick } : null;
+}
+
+/**
  * Pastille d'état sticky (ForetMap + GL) : fixe en bas d'écran, discrète et
  * toujours visible sans scroller. Agrège les auto-enregistrements
  * (`useDebouncedAutoSave`) et les reconnexions réseau (`fetchJsonWithRetry`)
@@ -54,6 +64,7 @@ export function AppStatusSticky() {
         message: String(detail.message || DEFAULT_MESSAGES[kind] || ''),
         attempt: Number.isFinite(detail.attempt) ? detail.attempt : null,
         maxAttempts: Number.isFinite(detail.maxAttempts) ? detail.maxAttempts : null,
+        action: readAction(detail.action),
         ts: Date.now(),
       };
       setEntries((prev) => {
@@ -118,6 +129,15 @@ export function AppStatusSticky() {
         {current.message}
         {attemptSuffix}
       </span>
+      {current.action ? (
+        <button
+          type="button"
+          className="app-status-sticky__action"
+          onClick={() => current.action.onClick()}
+        >
+          {current.action.label}
+        </button>
+      ) : null}
     </div>
   );
 }

@@ -237,17 +237,30 @@ export function GLMarketPlacePanel({
   );
 }
 
-/** Bouton « Don » sur un camarade : une ressource ou une page, à la fois. */
+/**
+ * Bouton « Don » sur un camarade : une ressource ou une page, à la fois. S24 : après un don
+ * partiel, l'avis du hook (`place.notice`, sans aucun chiffre) s'affiche sous le bouton du
+ * camarade visé.
+ */
 export function GLMarketDonButton({ mate, place, heartsTradable, ownFeuillets }) {
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState('gemmes');
   const [amount, setAmount] = useState(1);
   const [feuilletCode, setFeuilletCode] = useState('');
+  const avis =
+    place.notice && Number(place.notice.receveurId) === Number(mate.id) ? place.notice.text : '';
   if (!open) {
     return (
-      <GLButton type="button" variant="ghost" disabled={place.busy} onClick={() => setOpen(true)}>
-        Don
-      </GLButton>
+      <>
+        <GLButton type="button" variant="ghost" disabled={place.busy} onClick={() => setOpen(true)}>
+          Don
+        </GLButton>
+        {avis ? (
+          <p className="gl-hint gl-market-don-avis" role="status">
+            {avis}
+          </p>
+        ) : null}
+      </>
     );
   }
   return (

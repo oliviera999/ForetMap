@@ -379,6 +379,52 @@ test('mode `passage` : un défi par équipe et par case, dès que le pion la fra
   await surcharger({ surface: 'tablette' });
 });
 
+test('M14 : escalier du chapitre 1 — le défi de case s’ouvre à la séance 2, pas avant', async () => {
+  await tourSuivant();
+  const compte = async (i) =>
+    Number(
+      (
+        await db.queryOne(
+          'SELECT COUNT(*) AS n FROM gl_game_defis_case WHERE game_id = ? AND team_id = ? AND marker_id = ?',
+          [ctx.game.id, team(i).id, caseDefi.id],
+        )
+      ).n,
+    );
+  const arriverSurLaCaseDefi = async (i) => {
+    await placer(i, 1);
+    const j = await jet(i, [1, 1]);
+    assert.equal(j.status, 201, JSON.stringify(j.body));
+    await request(app)
+      .post(api('/tenir/arrivee/garder'))
+      .set(auth(ctx.adminToken))
+      .send({ teamId: team(i).id });
+  };
+  // Séance 1 : avancer est ouvert, le défi de case ne l'est pas encore.
+  await surcharger({ surface: 'tablette', escalier: true, escalier_pas: 1 });
+  const recus = async (i) =>
+    Number(
+      (
+        await db.queryOne(
+          "SELECT COUNT(*) AS n FROM gl_game_events WHERE game_id = ? AND team_id = ? AND event_type = 'defi_case_recu'",
+          [ctx.game.id, team(i).id],
+        )
+      ).n,
+    );
+  const avant = await compte(0);
+  const evtAvant = await recus(0);
+  await arriverSurLaCaseDefi(0);
+  assert.equal(await compte(0), avant, 'séance 1 : aucun défi reçu');
+  assert.equal(await recus(0), evtAvant, 'aucun évènement defi_case_recu');
+  const vue = await request(app).get(api('/defis-case')).set(auth(ctx.adminToken)).expect(200);
+  assert.equal(vue.body.actifs, false, 'séance 1 : défis de case inactifs');
+  // Séance 2 : le défi de case s'ouvre.
+  await surcharger({ surface: 'tablette', escalier: true, escalier_pas: 2 });
+  const avant1 = await compte(1);
+  await arriverSurLaCaseDefi(1);
+  assert.equal(await compte(1), avant1 + 1, 'séance 2 : défi reçu');
+  await surcharger({ surface: 'tablette' });
+});
+
 test('sortie automatique : au Seuil, un défi encore à préparer est annulé, sans effet', async () => {
   const enCours = (await defisDe(ctx.adminToken)).filter((d) => d.statut === 'a_preparer');
   assert.ok(enCours.length >= 1, 'un défi attend encore');

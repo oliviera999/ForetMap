@@ -36,7 +36,8 @@ describe('MarkerModalTabBar', () => {
     expect(active.style.background).toBe('var(--forest)');
     expect(active.style.color).toBe('white');
     expect(inactive.style.fontWeight).toBe('400');
-    expect(inactive.style.background).toBe('transparent');
+    // Longhand : jsdom 31 resérialise le raccourci `background: transparent` en `none`.
+    expect(inactive.style.backgroundColor).toBe('transparent');
   });
 
   test('liste vide : aucun bouton rendu', () => {

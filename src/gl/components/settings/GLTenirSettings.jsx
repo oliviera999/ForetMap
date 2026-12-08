@@ -12,7 +12,7 @@ import { readGameplayFlag, readSelectSetting } from '../../utils/glSettingsForm.
 // deux » est le seul jeu de G&L (décision 16, 23/11), et le couper faisait retomber toutes les
 // parties en cours dans le jeu classique.
 const TENIR_FLAGS = [
-  ['gameplay.tenir_questions_de_case', 'Question de case : juste → +1 case et on relance'],
+  ['gameplay.tenir_questions_de_case', 'Question de case : juste → une case de plus et une sonde'],
   ['gameplay.tenir_vent', 'Vent de la caravane (dernière équipe +3 à l’ouverture)'],
   ['gameplay.tenir_voile', 'Le voile'],
   ['gameplay.tenir_marche', 'Marché (place, dons, parures)'],

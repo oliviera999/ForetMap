@@ -1,4 +1,5 @@
 import { describe, test, expect } from 'vitest';
+import { canEditGameChapter } from '../../src/gl/utils/glGameStatus.js';
 import {
   EMPTY_GAME_EDIT_FORM,
   buildGameEditPayload,
@@ -81,6 +82,46 @@ describe('buildGameEditPayload', () => {
     expect(payload).not.toHaveProperty('classId');
   });
 
+  test('P4 : « Tenir » en pause, le chapitre n’est plus envoyé', () => {
+    const payload = buildGameEditPayload(fullForm, 'paused', { tenir: true });
+    expect(payload).not.toHaveProperty('chapterId');
+  });
+
+  test('P4 : « Tenir » en brouillon, le chapitre reste envoyé', () => {
+    const payload = buildGameEditPayload(fullForm, 'draft', { tenir: true });
+    expect(payload.chapterId).toBe(3);
+  });
+
+  test('J28 : chapitre identique à celui de la partie omis (pause, jeu classique)', () => {
+    const payload = buildGameEditPayload(fullForm, 'paused', { currentChapterId: 3 });
+    expect(payload).not.toHaveProperty('chapterId');
+    expect(payload.name).toBe('Partie');
+  });
+
+  test('J28 : chapitre identique omis en brouillon aussi (id numérique ou chaîne)', () => {
+    expect(buildGameEditPayload(fullForm, 'draft', { currentChapterId: '3' })).not.toHaveProperty(
+      'chapterId',
+    );
+  });
+
+  test('J28 : chapitre différent de celui de la partie envoyé', () => {
+    const payload = buildGameEditPayload(fullForm, 'paused', { currentChapterId: 1 });
+    expect(payload.chapterId).toBe(3);
+  });
+
+  test('J28 : « Tenir » en pause avec un formulaire périmé, chapitre omis', () => {
+    const payload = buildGameEditPayload(fullForm, 'paused', {
+      tenir: true,
+      currentChapterId: 1,
+    });
+    expect(payload).not.toHaveProperty('chapterId');
+  });
+
+  test('J28 : partie sans chapitre, chapitre choisi envoyé', () => {
+    const payload = buildGameEditPayload(fullForm, 'draft', { currentChapterId: null });
+    expect(payload.chapterId).toBe(3);
+  });
+
   test('retriggers vides deviennent null', () => {
     const payload = buildGameEditPayload(
       { ...fullForm, zoneContentRetrigger: '', loreFeuilletRetrigger: '' },
@@ -104,6 +145,21 @@ describe('buildGameEditPayload', () => {
     );
     expect(payload.boardMovementMode).toBe('numbered_path');
     expect(payload.boardPathStartIndex).toBe(1);
+  });
+});
+
+describe('canEditGameChapter (P4)', () => {
+  test('jeu classique : brouillon et pause', () => {
+    expect(canEditGameChapter('draft')).toBe(true);
+    expect(canEditGameChapter('paused')).toBe(true);
+    expect(canEditGameChapter('live')).toBe(false);
+    expect(canEditGameChapter('paused', { tenir: false })).toBe(true);
+  });
+
+  test('« Tenir à deux » : brouillon seulement', () => {
+    expect(canEditGameChapter('draft', { tenir: true })).toBe(true);
+    expect(canEditGameChapter('paused', { tenir: true })).toBe(false);
+    expect(canEditGameChapter('live', { tenir: true })).toBe(false);
   });
 });
 

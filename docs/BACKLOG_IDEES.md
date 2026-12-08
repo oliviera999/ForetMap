@@ -199,7 +199,8 @@ comportement pour des animations cohérentes et logiques.
   schéma GL ; côté visite : `stateFrames` / `customStates` / `customTriggers`.
 - Exemple dépôt : `docs/packs/olu-planches-pack.json` (déjà des états idle/walking/running/
   talk… ; `running` réutilise les frames `walking` à fps plus élevé — candidat à révision).
-- Studio : `GLMascotPackManager` / éditeur WYSIWYG ; catalogue visite + sprite library.
+- Studio : celui de ForêtMap (catalogue visite + sprite library) ; le studio GL, plus monté, a été
+  supprimé (01/12/2026), ses routes `/api/gl/mascots/packs*` restent.
 
 **Réponse à la question « nouveaux comportements : fixes ou non ? »**  
 **Non, ce n’est pas fixe.** On peut ajouter de nouveaux **états** (clés libres) et de

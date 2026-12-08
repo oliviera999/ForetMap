@@ -47,7 +47,12 @@ Une douzaine de minutes de jeu, puis l'activité du jour.
 ### 1. Le tour s'ouvre (une minute) · « Ouvrir le tour »
 
 - L'ordre des équipes est fixé : la plus en retard joue d'abord. Dès le tour 2, une équipe seule en dernière place
-  est poussée de trois cases par le vent ; sa carte dit « Porté par le vent : la case ne joue pas. ».
+  est poussée de trois cases par le vent ; sa carte dit « Porté par le vent : la case ne joue pas. ». Si le vent la
+  pose au camp, c'est une arrivée : la phrase ne s'affiche pas, « un seul dé » s'efface, et la première équipe au camp
+  prend l'Avant-garde. De même pendant le tour, si une Bourrasque ou une Progression pose une équipe au camp : c'est
+  une arrivée, la case ne se joue pas. Une Bourrasque ne vise jamais une équipe déjà au camp. Une case « avance de
+  N » qui mène l'équipe jusqu'au camp compte aussi comme une arrivée : la case d'origine joue, celle du camp non. Si
+  vous posez vous-même une équipe au camp, ce n'est pas une arrivée.
 - **Olu glisse une erreur exprès** (à partir de la marche 2 du chapitre 1). Elle s'affiche en projection et sur
   chaque tablette d'équipe. La première équipe qui la corrige gagne un point de Lumière pour la classe.
 - Une phrase au plus sur la nouveauté du jour ; Olu la dit aussi à l'écran. On n'explique pas les règles : la classe
@@ -149,6 +154,8 @@ une Cordée offerte.
   l'équipe la plus en retard. Elle continue de fouiller, lire et jeter des sorts.
 - **« Clore le chapitre »** quand les quatre équipes sont au camp, ou à la date que vous avez fixée (la caravane porte
   les retardataires) : honneurs, sceaux, titres et badges s'attribuent seuls.
+- Avant de clore, le bloc des honneurs de la console vous donne un aperçu : pour chaque honneur et sceau, l'équipe en
+  tête et sa valeur (« Avant-garde : Licornes A (arrivée au tour 3) »). Vous seul le voyez.
 - **« Marges du copiste »** (liste des parties de la console) : lisez les notes du monde en grand texte, puis
   « Ouvrir l'enveloppe » au moment où la classe ouvre la vraie. Au camp du plateau 4 : faire souffler sur la plaque.
   En juin : « Ouvrir le double fond », et lire la lettre.
@@ -156,6 +163,9 @@ une Cordée offerte.
   chapitre : le peuple de chacun, ses nouveaux sorts, ce que le plateau apporte.
 - Un défi de case resté sans décision s'annule sans effet.
 - Télécharger les exports (Team Spirit, badges) ; au chapitre 1, ouvrir le **test « après »** sur olution.
+  L'export Team Spirit s'ouvre sur une ligne d'avertissement : la colonne « equipe » donne l'équipe **actuelle** de
+  l'élève, pas forcément celle du tour. Un élève absent à un tour, ou mis en retrait pendant ce tour (même un
+  instant), n'a pas de ligne pour ce tour.
 - Créer la partie suivante : copier la configuration, composer automatiquement.
 - Avant le plateau 2, si vous le voulez : rallumer l'oiseau chapardeur dans les réglages (coupé pour le chapitre 1 sur
   la plateforme du lycée).
@@ -168,7 +178,9 @@ bourses. Geste par geste :
 
 1. « Lancer les dés » ; la case d'arrivée s'applique.
 2. Sur une case question : « Répondre à la question », puis, après une bonne réponse, la sonde (toucher un dessin du
-   plateau du bloc). Si la classe ne veut pas répondre : « Passer la question ».
+   plateau du bloc). Si la classe ne veut pas répondre : « Passer la question ». « Fermer » referme la question sans
+   y répondre : elle reste à jouer (la main ne passe toujours pas), et la projection lève son flou. « Fermer » ne
+   referme que la question montrée par cet écran : celle qu'une tablette a reprise ensuite reste posée chez elle.
 3. « Fouiller » : toucher le dessin ; une question si c'est une zone.
 4. « Lire » : faire tenir une page de l'autre peuple.
 5. « Jeter un sort », au besoin.

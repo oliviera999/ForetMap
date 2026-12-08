@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { apiGL } from '../services/apiGL.js';
+import { useAppDialogs } from '../../shared/components/AppDialogsProvider.jsx';
 import { useGlPctMapGestures } from '../hooks/useGlPctMapGestures.js';
 import { GLPctMapCanvas } from './GLPctMapCanvas.jsx';
 import { GLButton } from './ui/GLButton.jsx';
@@ -16,10 +17,12 @@ import { buildChasseZonesExportJson } from '../utils/glFeuilletZoneExport.js';
  * par le serveur). « Exporter le JSON » réécrit `chasse-zones.json` à versionner.
  */
 export function GLChasseZonesEditorPanel({ plateauNumber, mapImageUrl = null }) {
+  const { confirm } = useAppDialogs();
   const assetsReady = useGlAssetsReady();
   const mapGestures = useGlPctMapGestures();
   const [zones, setZones] = useState([]);
   const [error, setError] = useState('');
+  const [info, setInfo] = useState('');
   const [drawingKey, setDrawingKey] = useState(null);
   const [draftPoints, setDraftPoints] = useState([]);
   const [busy, setBusy] = useState(false);
@@ -68,6 +71,7 @@ export function GLChasseZonesEditorPanel({ plateauNumber, mapImageUrl = null }) 
 
   async function save() {
     if (!drawingKey || draftPoints.length < 3) return;
+    setInfo('');
     setBusy(true);
     try {
       await apiGL(`/api/gl/admin/chasse-zones/${encodeURIComponent(drawingKey)}/polygone`, 'PUT', {
@@ -83,15 +87,57 @@ export function GLChasseZonesEditorPanel({ plateauNumber, mapImageUrl = null }) 
     }
   }
 
+  // Audit du 02/12/2026, N3 : un clic jetait un tracé sans confirmation.
   async function clearZone(zoneKey) {
+    setInfo('');
+    if (
+      !(await confirm({
+        message: `Effacer le contour de la zone ${zoneKey} ? Elle ne sera plus chassable tant qu’elle n’est pas redessinée.`,
+        danger: true,
+      }))
+    )
+      return;
     setBusy(true);
     try {
       await apiGL(`/api/gl/admin/chasse-zones/${encodeURIComponent(zoneKey)}/polygone`, 'PUT', {
         polygone: null,
       });
+      setError('');
+      setInfo(`Contour de ${zoneKey} effacé.`);
       await load();
     } catch (err) {
       setError(err.message || 'Effacement impossible');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // Audit du 01/12/2026, C22 : rend la main au fichier pour une zone retracée ou effacée à
+  // l'écran (contour de `chasse-zones.json`, marque « modifiée à l'écran » levée).
+  // Audit du 02/12/2026, E34 : confirmation en « danger » avant de jeter le tracé à la main
+  // (seule la géométrie est reprise du fichier, C27), puis message de réussite.
+  async function revertZoneToFile(zoneKey) {
+    setInfo('');
+    if (
+      !(await confirm({
+        message: `Revenir au contour du fichier pour la zone ${zoneKey} ? Le contour tracé à la main sera remplacé par celui du catalogue.`,
+        danger: true,
+        // Audit du 03/12/2026, E40 : sans libellé, le bouton rouge disait « Supprimer ».
+        confirmLabel: 'Revenir au fichier',
+      }))
+    )
+      return;
+    setBusy(true);
+    try {
+      await apiGL(
+        `/api/gl/admin/chasse-zones/${encodeURIComponent(zoneKey)}/revenir-fichier`,
+        'POST',
+      );
+      setError('');
+      setInfo(`Contour du fichier rétabli pour ${zoneKey}.`);
+      await load();
+    } catch (err) {
+      setError(err.message || 'Retour au contour du fichier impossible');
     } finally {
       setBusy(false);
     }
@@ -130,6 +176,11 @@ export function GLChasseZonesEditorPanel({ plateauNumber, mapImageUrl = null }) 
         tant qu’elle n’est pas dessinée.
       </p>
       {error ? <p className="gl-error-banner">{error}</p> : null}
+      {info ? (
+        <p className="gl-hint" role="status">
+          {info}
+        </p>
+      ) : null}
       <div className="gl-chasse-zones-editor__layout">
         <GLPctMapCanvas
           imageUrl={imageUrl}
@@ -177,6 +228,7 @@ export function GLChasseZonesEditorPanel({ plateauNumber, mapImageUrl = null }) 
               <div>
                 <strong>{z.zoneKey}</strong> · {z.feuilletCode} ·{' '}
                 {z.geometriePrete ? `prête (case ${z.rangCase ?? '?'})` : 'à dessiner'}
+                {z.modifieEcran ? ' · modifiée à l’écran' : ''}
                 <p className="gl-hint">{z.titrePrive}</p>
               </div>
               <span className="gl-inline-actions">
@@ -221,6 +273,16 @@ export function GLChasseZonesEditorPanel({ plateauNumber, mapImageUrl = null }) 
                     onClick={() => clearZone(z.zoneKey)}
                   >
                     Effacer
+                  </GLButton>
+                ) : null}
+                {z.modifieEcran && drawingKey !== z.zoneKey ? (
+                  <GLButton
+                    type="button"
+                    variant="ghost"
+                    disabled={busy}
+                    onClick={() => revertZoneToFile(z.zoneKey)}
+                  >
+                    Revenir au contour du fichier
                   </GLButton>
                 ) : null}
               </span>

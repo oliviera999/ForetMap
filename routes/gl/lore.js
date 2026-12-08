@@ -25,7 +25,11 @@ const { sendXlsxAttachment, wrapXlsxRoute } = require('../../lib/glXlsxAttachmen
 const { isFeuilletInChapterPool } = require('../../lib/glFeuilletChapterPool');
 const { FEUILLET_BUNDLES, grantFeuilletBundleForGame } = require('../../lib/glFeuilletBundleGrant');
 const { resolveTeamContext } = require('../../lib/glTeamContext');
-const { recordFeuilletEvent } = require('../../lib/glLoreFeuilletEvents');
+const {
+  recordFeuilletEvent,
+  evenementFeuilletSansSoldesPublics,
+} = require('../../lib/glLoreFeuilletEvents');
+const { isTenirGame } = require('../../lib/glTenir');
 const { insertGameEvent } = require('../../lib/glGameEvents');
 const { emitGlGameEvent } = require('../../lib/realtime');
 const {
@@ -458,7 +462,7 @@ router.post(
     }
 
     const game = await queryOne(
-      `SELECT id, chapter_id, status, lore_feuillet_retrigger, lore_effacement_enabled,
+      `SELECT id, chapter_id, status, tenir_profil, lore_feuillet_retrigger, lore_effacement_enabled,
             lore_gemme_costs_enabled, lore_heart_rewards_enabled
        FROM gl_games WHERE id = ? LIMIT 1`,
       [gameId],
@@ -506,6 +510,7 @@ router.post(
 
     const gameplaySettings = await getGameplaySettings();
     const loreSettings = resolveLoreSettings(game, gameplaySettings);
+    const tenir = isTenirGame(gameplaySettings, game);
 
     const kingdomZoneId = parseId(req.body?.kingdomZoneId ?? req.body?.zoneId);
     // Contrôle rapide hors transaction : évite d'ouvrir une tx pour un doublon
@@ -582,13 +587,16 @@ router.post(
           actorType,
           actorId: String(req.glAuth.userId),
           eventType: 'feuillet_discovered',
-          payload: {
-            feuilletCode: code,
-            titre: feuillet.titre,
-            kingdomZoneId,
-            effacementPct,
-            vitality: vitalityPayload,
-          },
+          payload: evenementFeuilletSansSoldesPublics(
+            {
+              feuilletCode: code,
+              titre: feuillet.titre,
+              kingdomZoneId,
+              effacementPct,
+              vitality: vitalityPayload,
+            },
+            tenir,
+          ),
         });
       });
     } catch (err) {
@@ -1287,7 +1295,7 @@ router.put(
     const code = String(req.params.code || '').trim();
     if (!code) return res.status(400).json({ error: 'Code invalide' });
     const existing = await queryOne(
-      'SELECT feuillet_code FROM gl_lore_feuillets WHERE feuillet_code = ? LIMIT 1',
+      'SELECT feuillet_code, legacy_id FROM gl_lore_feuillets WHERE feuillet_code = ? LIMIT 1',
       [code],
     );
     if (!existing) return res.status(404).json({ error: 'Feuillet introuvable' });
@@ -1296,6 +1304,11 @@ router.put(
     const { payload, errors } = buildFeuilletPayload({ ...(req.body || {}), feuillet_code: code });
     if (errors.length) {
       return res.status(400).json({ error: errors[0].error, errors });
+    }
+    // E9 (audit 30/11) : l'éditeur n'envoie pas `legacy_id` ; absent du corps, il garde la valeur
+    // en base au lieu de repasser à `NULL`.
+    if (!Object.prototype.hasOwnProperty.call(req.body || {}, 'legacy_id')) {
+      payload.legacy_id = existing.legacy_id ?? null;
     }
     // buildFeuilletPayload force statut='actif' : on autorise actif/inactif côté éditeur.
     payload.statut =
@@ -1647,6 +1660,9 @@ router.get(
       scopeSlugs: chapitreSlugs,
       emptyScopeError: 'chapitreSlug ou chapitreSlugs requis',
       excludeCodes: await listStrictGatingQuestionCodes({ queryAll, queryOne }, 'gl'),
+      // C16 (audit 30/11) : les questions « histoire » (contrôle de lecture, délai d'une heure)
+      // ne se tirent pas en entraînement libre, comme dans la liste et le tirage des cases.
+      excludeCategorySlugs: hasGlPermission(req.glAuth, 'gl.content.manage') ? [] : ['histoire'],
     });
   }),
 );

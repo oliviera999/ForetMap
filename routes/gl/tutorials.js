@@ -141,21 +141,41 @@ router.put(
     const title = normalizeOptionalString(req.body?.title);
     const bodyMarkdown =
       req.body?.bodyMarkdown == null ? null : normalizeOptionalString(req.body.bodyMarkdown);
-    const chapterId = req.body?.chapterId == null ? null : Number(req.body.chapterId);
-    const markerId = req.body?.markerId == null ? null : Number(req.body.markerId);
+    // C10 (audit 30/11) : `chapterId` / `markerId` présents dans le corps s'écrivent, même
+    // vides (vide ou `null` → `NULL`, rattachement retiré) ; absents, ils restent inchangés.
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
+    const hasChapter = Object.prototype.hasOwnProperty.call(body, 'chapterId');
+    const hasMarker = Object.prototype.hasOwnProperty.call(body, 'markerId');
+    const toNullableId = (value) => (value == null || value === '' ? null : Number(value));
+    const chapterId = hasChapter ? toNullableId(body.chapterId) : null;
+    const markerId = hasMarker ? toNullableId(body.markerId) : null;
+    if (chapterId != null && !Number.isFinite(chapterId)) {
+      return res.status(400).json({ error: 'chapterId invalide' });
+    }
+    if (markerId != null && !Number.isFinite(markerId)) {
+      return res.status(400).json({ error: 'markerId invalide' });
+    }
     const orderIndex = req.body?.orderIndex == null ? null : Number(req.body.orderIndex);
     const isPublished = req.body?.isPublished == null ? null : req.body.isPublished ? 1 : 0;
     await execute(
       `UPDATE gl_tutorials
         SET title = COALESCE(?, title),
             body_markdown = COALESCE(?, body_markdown),
-            chapter_id = COALESCE(?, chapter_id),
-            marker_id = COALESCE(?, marker_id),
+            chapter_id = ${hasChapter ? '?' : 'chapter_id'},
+            marker_id = ${hasMarker ? '?' : 'marker_id'},
             order_index = COALESCE(?, order_index),
             is_published = COALESCE(?, is_published),
             updated_at = NOW()
       WHERE id = ?`,
-      [title, bodyMarkdown, chapterId, markerId, orderIndex, isPublished, id],
+      [
+        title,
+        bodyMarkdown,
+        ...(hasChapter ? [chapterId] : []),
+        ...(hasMarker ? [markerId] : []),
+        orderIndex,
+        isPublished,
+        id,
+      ],
     );
     const updated = await queryOne('SELECT * FROM gl_tutorials WHERE id = ? LIMIT 1', [id]);
     return res.json(updated);

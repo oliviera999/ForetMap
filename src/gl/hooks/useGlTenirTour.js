@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { apiGL } from '../services/apiGL.js';
 
 /**
@@ -15,19 +15,34 @@ export function useGlTenirTour({ gameId, enabled = true, onChanged = null, teamI
   const [tour, setTour] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  // J14 : relectures lancées en parallèle (clé du tour, version d'équipe, geste) — seule la
+  // dernière demandée écrit l'instantané ; une réponse plus ancienne arrivée après est ignorée.
+  const sequenceRef = useRef(0);
+  // J9 : dernière erreur d'un geste, lisible juste après `await` (sans attendre un rendu).
+  const derniereErreurRef = useRef('');
 
-  const refresh = useCallback(async () => {
-    if (!gameId || !enabled) return null;
-    try {
-      const data = await apiGL(`/api/gl/games/${gameId}/tenir/tour`);
-      setTour(data);
-      setError('');
-      return data;
-    } catch (err) {
-      setError(err.message || 'Tour indisponible');
-      return null;
-    }
-  }, [gameId, enabled]);
+  /** `{ garderErreur }` : relecture après un refus — le message du refus reste à l'écran. */
+  const refresh = useCallback(
+    async (options = {}) => {
+      if (!gameId || !enabled) return null;
+      const garderErreur = options?.garderErreur === true;
+      sequenceRef.current += 1;
+      const numero = sequenceRef.current;
+      try {
+        const data = await apiGL(`/api/gl/games/${gameId}/tenir/tour`);
+        if (numero !== sequenceRef.current) return data;
+        setTour(data);
+        if (!garderErreur) setError('');
+        return data;
+      } catch (err) {
+        if (numero === sequenceRef.current && !garderErreur) {
+          setError(err.message || 'Tour indisponible');
+        }
+        return null;
+      }
+    },
+    [gameId, enabled],
+  );
 
   useEffect(() => {
     refresh();
@@ -37,13 +52,19 @@ export function useGlTenirTour({ gameId, enabled = true, onChanged = null, teamI
     async (fn) => {
       setBusy(true);
       setError('');
+      derniereErreurRef.current = '';
       try {
         const result = await fn();
         await refresh();
         await onChanged?.();
         return result;
       } catch (err) {
-        setError(err.message || 'Action impossible');
+        const message = err?.message || 'Action impossible';
+        derniereErreurRef.current = message;
+        setError(message);
+        // J14 : un geste refusé relit le tour (fouille déjà faite, équipe active changée…),
+        // sans effacer le message du refus.
+        await refresh({ garderErreur: true });
         return null;
       } finally {
         setBusy(false);
@@ -51,6 +72,8 @@ export function useGlTenirTour({ gameId, enabled = true, onChanged = null, teamI
     },
     [refresh, onChanged],
   );
+
+  const derniereErreur = useCallback(() => derniereErreurRef.current, []);
 
   const post = useCallback(
     (path, body = {}) => run(() => apiGL(`/api/gl/games/${gameId}/tenir${path}`, 'POST', body)),
@@ -73,9 +96,11 @@ export function useGlTenirTour({ gameId, enabled = true, onChanged = null, teamI
     error,
     busy,
     refresh,
+    derniereErreur,
     ouvrir: () => post('/tour/ouvrir'),
     phase: (phase, extra = {}) => post('/tour/phase', { phase, ...extra }),
     // `{ passer: true, motif? }` : le prof passe la main avant la fin (trace au journal).
+    // `equipeAttendue` (J13) : l'équipe active lue à l'écran ; le serveur la compare (409).
     equipeSuivante: (corps = {}) => post('/tour/equipe-suivante', corps),
     absences: (playerIds) => post('/tour/absences', { playerIds }),
     // Présences (lot 2) : l'équipe dit qui manque ; un retardataire rejoint le tour.
@@ -102,6 +127,8 @@ export function useGlTenirTour({ gameId, enabled = true, onChanged = null, teamI
     // Sabliers réglables d'un clic (prof) : réglages enregistrés pour la partie, ou action
     // `pause` / `reprise` / `zero` sur le sablier de phase.
     sablier: (body) => put('/sablier', body),
+    // J18 : « Clore le chapitre » passe par le geste commun (occupé, erreur dite, relecture).
+    clore: () => run(() => apiGL(`/api/gl/games/${gameId}/end`, 'POST')),
     projectionToken: () => run(() => apiGL(`/api/gl/games/${gameId}/projection-token`, 'POST', {})),
   };
 }

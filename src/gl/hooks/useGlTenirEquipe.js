@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { apiGL } from '../services/apiGL.js';
 import { useGlTenirTour } from './useGlTenirTour.js';
 import { useGlTenirOlu } from './useGlTenirOlu.js';
 import { useGlQuestionDeCase } from './useGlQuestionDeCase.js';
@@ -87,12 +88,27 @@ export function useGlTenirEquipe({
     }
     return null;
   }, [events, teamId, peripetiesPassees]);
+  // J19 (audit 30/11/2026) : à la fin du compte à rebours, chaque appareil de l'équipe ferme la
+  // péripétie chez lui et envoie « passer ». Le serveur n'en garde qu'un : les suivants reçoivent
+  // `ETAT_PERIME` (voulu), refus ignoré ici — ni bannière, ni avis « l'équipe vient de jouer ».
+  // Un spectateur (absent du tour, en retrait) ferme sans rien envoyer.
+  const spectateur = tenir?.spectateur === true;
   const passerPeripetie = useCallback(
     async (p) => {
       setPeripetiesPassees((prev) => new Set([...prev, p.id]));
-      await tourApi.peripetiePasser(p.id, teamId);
+      if (spectateur || !gameId) return;
+      try {
+        await apiGL(
+          `/api/gl/games/${gameId}/tenir/peripetie/passer`,
+          'POST',
+          { id: p.id, teamId: teamId ?? pourEquipe },
+          { perimeSilencieux: true },
+        );
+      } catch (_) {
+        // Déjà passée par un autre appareil, ou refusée : l'écran l'a fermée quand même.
+      }
     },
-    [tourApi, teamId],
+    [spectateur, gameId, teamId, pourEquipe],
   );
   // Plusieurs appareils par équipe (M13). Un geste refusé parce que l'écran était périmé, ou
   // parce qu'un autre appareil tient la main : on recharge — « Voici où vous en êtes. »

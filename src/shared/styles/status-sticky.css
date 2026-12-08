@@ -58,6 +58,32 @@
   min-width: 0;
 }
 
+/* Action d'une entrée (« Rouvrir » la fiche quittée en échec, audit G&L du 03/12, E41) : seule
+   partie cliquable de la pastille, cible tactile de 44px. */
+.app-status-sticky__action {
+  flex: none;
+  pointer-events: auto;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--surface-plain) 60%, transparent);
+  background: color-mix(in srgb, var(--surface-plain) 14%, transparent);
+  color: inherit;
+  font: inherit;
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+}
+
+.app-status-sticky__action:hover {
+  background: color-mix(in srgb, var(--surface-plain) 24%, transparent);
+}
+
+.app-status-sticky__action:focus-visible {
+  outline: 2px solid var(--surface-plain);
+  outline-offset: 2px;
+}
+
 @keyframes appStatusSpin {
   to {
     transform: rotate(360deg);

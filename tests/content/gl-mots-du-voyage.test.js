@@ -67,6 +67,7 @@ const REGISTRE_ELEVE = [
   ...lister('src/gl/components/tenir', ['GLClassLinkEntry.jsx', 'GLEquipeAppareils.jsx']),
   ...lister('src/gl/components/defis', ['GLDefisConsolePanel.jsx']),
   ...lister('src/gl/components/spell-cast', []),
+  'src/gl/constants/tempsReel.js',
   'src/gl/components/GLSeuilView.jsx',
   'src/gl/components/GLSeuilGardeRobe.jsx',
   'src/gl/components/GLSeuilPagesVoyageur.jsx',

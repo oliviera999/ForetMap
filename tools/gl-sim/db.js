@@ -314,7 +314,9 @@ async function preparerBaseSim({ snapshotPath = null, log = () => {} } = {}) {
   log('Synchronisation des catalogues data/gl/tenir…');
   const { syncTenirCatalogues } = require('../../lib/glTenirSync');
   const sync = await syncTenirCatalogues(db, { force: true });
-  const refuses = sync.files.filter((f) => f.status === 'refuse');
+  // `erreur` (audit du 03/12/2026, C32) : un fichier en échec ne lève plus, il est rapporté ;
+  // le banc s'arrête aussi sur lui.
+  const refuses = sync.files.filter((f) => f.status === 'refuse' || f.status === 'erreur');
   log('Réglages de base de la mouture…');
   await appliquerReglages(db, REGLAGES_BASE);
   const verification = await verifierContenu(db);
@@ -355,7 +357,7 @@ async function main() {
       'Préparation incomplète :',
       [
         ...rapport.verification.erreurs,
-        ...rapport.refuses.map((f) => `catalogue refusé : ${f}`),
+        ...rapport.refuses.map((f) => `catalogue refusé ou en erreur : ${f}`),
       ].join(' ; '),
     );
     process.exit(1);

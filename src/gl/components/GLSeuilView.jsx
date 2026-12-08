@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import '../styles/gl-seuil.css';
 import { useGLVoyageur } from '../hooks/useGLVoyageur.js';
+import { getGlSession } from '../services/apiGL.js';
 import { isModuleEnabled } from '../constants/modules.js';
 import { GLButton } from './ui/GLButton.jsx';
 import { GLMascotAvatar } from './GLMascotAvatar.jsx';
@@ -43,9 +44,16 @@ function formatTraverseeDate(value) {
   return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
+// E19 — clé propre au compte (comme `GLCopisteMarges.jsx`) : sur une tablette partagée, le
+// niveau déjà vu d'un élève ne doit pas masquer la montée de niveau d'un autre.
+function seenLevelKey() {
+  const id = getGlSession()?.auth?.userId;
+  return id == null ? SEEN_LEVEL_KEY : `${SEEN_LEVEL_KEY}:${id}`;
+}
+
 function readSeenLevel() {
   try {
-    const n = Number(localStorage.getItem(SEEN_LEVEL_KEY));
+    const n = Number(localStorage.getItem(seenLevelKey()));
     return Number.isFinite(n) && n > 0 ? n : null;
   } catch (_) {
     return null;
@@ -54,7 +62,7 @@ function readSeenLevel() {
 
 function writeSeenLevel(level) {
   try {
-    localStorage.setItem(SEEN_LEVEL_KEY, String(level));
+    localStorage.setItem(seenLevelKey(), String(level));
   } catch (_) {
     // noop
   }

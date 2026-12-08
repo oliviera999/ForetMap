@@ -27,6 +27,8 @@ const { presentJournalEvent } = require('../lib/glJournalPresent');
 let ctx;
 const auth = (t) => ({ Authorization: `Bearer ${t}` });
 const api = (p, c = ctx) => `/api/gl/games/${c.game.id}${p}`;
+/** Une équipe de la partie autre que `teamId` (cible d'un sort qui vise une autre équipe). */
+const autreEquipe = (c, teamId) => Number(c.teams.find((t) => Number(t.id) !== Number(teamId)).id);
 const membres = (teamId, c = ctx) => c.players.filter((p) => Number(p.teamId) === Number(teamId));
 const tourCourant = async (c = ctx) =>
   Number(
@@ -79,6 +81,8 @@ test('tour ouvert sur tablette : tout le monde est présent d’office — rien 
     spellCode: 'SL043',
     teamId: gnomes.id,
     ressource: 'coeurs',
+    // Abri vise une autre équipe, donnée dès l'ouverture du pot (audit du 03/12/2026, S32).
+    effectParams: { targetTeamId: autreEquipe(ctx, gnomes.id) },
   });
   assert.equal(cree.status, 201, JSON.stringify(cree.body));
   assert.equal(cree.body.draft.presents.length, membres(gnomes.id).length);
@@ -120,6 +124,8 @@ test('« Il manque quelqu’un ? » : l’absent sort du pot et des présents ; 
     spellCode: 'SL043',
     teamId: gnomes.id,
     ressource: 'coeurs',
+    // Abri vise une autre équipe, donnée dès l'ouverture du pot (audit du 03/12/2026, S32).
+    effectParams: { targetTeamId: autreEquipe(ctx, gnomes.id) },
   });
   assert.equal(cree.status, 201, JSON.stringify(cree.body));
   const lignes = cree.body.draft.contributions || [];
@@ -177,6 +183,8 @@ test('retardataire : « Quelqu’un vient d’arriver » le remet dans le pot su
     spellCode: 'SL043',
     teamId: gnomes.id,
     ressource: 'coeurs',
+    // Abri vise une autre équipe, donnée dès l'ouverture du pot (audit du 03/12/2026, S32).
+    effectParams: { targetTeamId: autreEquipe(ctx, gnomes.id) },
   });
   assert.equal(cree.status, 201, JSON.stringify(cree.body));
   assert.ok(
@@ -267,7 +275,13 @@ test('au tableau, rien ne change : le geste n’est pas proposé, le pot du prof
   const active = vue.body.round.equipeActiveId;
   const cree = await pot(
     autre.adminToken,
-    { spellCode: 'SL036', teamId: active, ressource: 'coeurs' },
+    {
+      spellCode: 'SL036',
+      teamId: active,
+      ressource: 'coeurs',
+      // Farce vise une autre équipe (audit du 03/12/2026, S32).
+      effectParams: { targetTeamId: autreEquipe(autre, active) },
+    },
     autre,
   );
   assert.equal(cree.status, 201, JSON.stringify(cree.body));

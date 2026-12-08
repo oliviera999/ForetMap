@@ -7662,6 +7662,8 @@
 }
 .context-comments-list {
   display:grid;
+  /* Défiler, jamais comprimer : cf. `.forum-thread-list` (shared/styles/forum.css). */
+  grid-auto-rows:max-content;
   gap:8px;
   max-height:clamp(160px, 32dvh, 360px);
   overflow:auto;

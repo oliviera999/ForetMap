@@ -30,3 +30,5 @@ docs/prompts/fin-novembre-2026/
 # Kit du chantier G&L « décisions », versé depuis le projet Claude (sources mot pour mot, tableaux
 # gardés compacts pour le contexte des sessions) : ne pas le reformater.
 docs/prompts/gl-decisions/
+docs/prompts/gl-interface/
+data/gl/medias-table/README.md

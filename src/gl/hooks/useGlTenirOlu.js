@@ -3,35 +3,40 @@ import { apiGL } from '../services/apiGL.js';
 import { useGlNarrator } from './useGlNarrator.js';
 import { TENIR_OLU_FALLBACK } from '../constants/tenirTextes.js';
 
-let cache = null;
-let loading = null;
+// J21 (audit 30/11/2026) : un catalogue et une lecture en cours par partie (le catalogue est
+// servi par partie). Un échec n'est pas retenu : la lecture renvoie un vide marqué `echec`, et
+// le catalogue se relit au prochain évènement ou au prochain montage.
+const cache = new Map();
+const loading = new Map();
 
-async function loadOlu(gameId) {
-  if (cache) return cache;
-  if (!loading) {
-    loading = apiGL(`/api/gl/games/${gameId}/tenir/olu`)
-      .then((data) => {
-        cache = {
-          lignes: Array.isArray(data?.lignes) ? data.lignes : [],
-          moments: data?.moments && typeof data.moments === 'object' ? data.moments : {},
-        };
-        return cache;
-      })
-      .catch(() => {
-        cache = { lignes: [], moments: {} };
-        return cache;
-      })
-      .finally(() => {
-        loading = null;
-      });
+function loadOlu(gameId) {
+  const cle = String(gameId);
+  if (cache.has(cle)) return Promise.resolve(cache.get(cle));
+  if (!loading.has(cle)) {
+    loading.set(
+      cle,
+      apiGL(`/api/gl/games/${gameId}/tenir/olu`)
+        .then((data) => {
+          const lu = {
+            lignes: Array.isArray(data?.lignes) ? data.lignes : [],
+            moments: data?.moments && typeof data.moments === 'object' ? data.moments : {},
+          };
+          cache.set(cle, lu);
+          return lu;
+        })
+        .catch(() => ({ lignes: [], moments: {}, echec: true }))
+        .finally(() => {
+          loading.delete(cle);
+        }),
+    );
   }
-  return loading;
+  return loading.get(cle);
 }
 
 /** Test helper. */
 export function resetGlTenirOluCache() {
-  cache = null;
-  loading = null;
+  cache.clear();
+  loading.clear();
 }
 
 /** Substitue `{equipe}`, `{n}`, `{biome}` (miroir de `lib/glTenirOlu.js`). */
@@ -121,7 +126,11 @@ export function useGlTenirOlu({
   onLigneDeLEcranDite = null,
   round = null,
 }) {
-  const [data, setData] = useState(cache);
+  // Catalogue lu, rangé avec sa partie : au changement de partie, celui de l'ancienne ne sert
+  // pas un instant de trop (le cache de la nouvelle, s'il existe, est servi d'emblée).
+  const clePartie = gameId ? String(gameId) : null;
+  const [lu, setLu] = useState(() => ({ cle: clePartie, data: cache.get(clePartie) || null }));
+  const data = lu.cle === clePartie ? lu.data : cache.get(clePartie) || null;
   // `at` : l'instant où la ligne a pris la bulle (sert à rendre la bulle à l'erreur du jour).
   const [line, setLineBrute] = useState(null);
   const setLine = useCallback((l) => setLineBrute(l ? { ...l, at: Date.now() } : null), []);
@@ -152,16 +161,32 @@ export function useGlTenirOlu({
     else direSuivanteRef.current();
   }).current;
 
+  // Lecture au montage et au changement de partie. Après un échec (J21), le catalogue se relit
+  // au prochain évènement : jamais sur l'évènement même qui a vu l'échec, pour ne pas boucler.
+  const listeEvents = Array.isArray(events) ? events : [];
+  const derniereCle = listeEvents.length ? cleDe(listeEvents[listeEvents.length - 1]) : null;
+  const derniereCleRef = useRef(derniereCle);
+  derniereCleRef.current = derniereCle;
+  const echecSurRef = useRef(undefined);
+  const [relectureOlu, setRelectureOlu] = useState(0);
   useEffect(() => {
     if (!gameId || !enabled) return undefined;
     let cancelled = false;
+    const cle = String(gameId);
     loadOlu(gameId).then((d) => {
-      if (!cancelled) setData(d);
+      if (cancelled) return;
+      if (d.echec) echecSurRef.current = derniereCleRef.current;
+      setLu({ cle, data: d });
     });
     return () => {
       cancelled = true;
     };
-  }, [gameId, enabled]);
+  }, [gameId, enabled, relectureOlu]);
+  const echec = data?.echec === true;
+  useEffect(() => {
+    if (!echec || derniereCle === echecSurRef.current) return;
+    setRelectureOlu((n) => n + 1);
+  }, [echec, derniereCle]);
 
   useEffect(
     () => () => {
@@ -176,7 +201,9 @@ export function useGlTenirOlu({
   );
 
   useEffect(() => {
-    if (!enabled || !data) return;
+    // Catalogue pas encore lu (ou lecture en échec) : les évènements attendent ; une fois lu,
+    // seul le dernier compte, comme au premier passage.
+    if (!enabled || !data || data.echec) return;
     const list = Array.isArray(events) ? events : [];
     const last = list[list.length - 1];
     if (!last) return;

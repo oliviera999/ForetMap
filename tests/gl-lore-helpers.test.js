@@ -34,10 +34,10 @@ describe('parseId', () => {
 });
 
 describe('resolveLoreSettings', () => {
-  it('résout les bascules lore avec valeurs par défaut true et spoiler "recit"', () => {
+  it('résout les bascules lore (défaut true, coût en gemmes coupé) et spoiler "recit"', () => {
     const out = resolveLoreSettings({}, {});
     assert.equal(out.effacementEnabled, true);
-    assert.equal(out.gemmeCostsEnabled, true);
+    assert.equal(out.gemmeCostsEnabled, false);
     assert.equal(out.heartRewardsEnabled, true);
     assert.equal(out.spoilerMaxLevel, 'recit');
     assert.ok('retrigger' in out);
@@ -49,8 +49,8 @@ describe('resolveLoreSettings', () => {
   it('un flag de partie à 0 désactive la bascule correspondante', () => {
     const out = resolveLoreSettings({ lore_effacement_enabled: 0 }, {});
     assert.equal(out.effacementEnabled, false);
-    // les autres restent à leur défaut true
-    assert.equal(out.gemmeCostsEnabled, true);
+    // les autres restent à leur défaut (coût en gemmes coupé depuis M18)
+    assert.equal(out.gemmeCostsEnabled, false);
   });
 });
 

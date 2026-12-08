@@ -500,8 +500,12 @@ export function bandeauxDuMoment({
 
 /**
  * Le vent de la caravane a-t-il posé cette équipe, sans qu'elle ait encore lancé ? Le vent
- * pousse la dernière équipe à l'ouverture du tour (`round.ventTeamId`) et ne joue jamais la case
+ * pousse la dernière équipe à l'ouverture du tour (`round.ventTeamId`) et ne joue pas la case
  * d'arrivée : la phrase se dit pendant l'ouverture et le jeu, jusqu'au jet de l'équipe.
+ *
+ * Exception, le camp (audit du 01/12, M6) : le vent qui pose l'équipe au camp compte comme une
+ * arrivée — la phrase serait fausse. Le serveur ne note alors pas l'équipe dans
+ * `round.ventTeamId` (le vent reste au journal) : la ligne ne s'affiche pas.
  */
 export function porteeParLeVent({ round = null, teamId = null, aLance = false } = {}) {
   if (aLance || teamId == null || round?.ventTeamId == null) return false;
