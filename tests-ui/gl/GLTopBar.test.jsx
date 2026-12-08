@@ -79,7 +79,7 @@ describe('GLTopBar', () => {
       />
     );
 
-    test('médaillon rond, nom et bourse en jeton ; pas de version', () => {
+    test('médaillon rond, nom et bourse avec la gemme ; pas de version', () => {
       render(barreEleve());
       const banniere = screen.getByRole('banner');
       expect(banniere).toHaveClass('gl-topbar--table');
@@ -87,7 +87,9 @@ describe('GLTopBar', () => {
       expect(within(compte).getByTestId('gl-topbar-medaillon')).toHaveClass('gl-topbar-medaillon');
       expect(within(compte).getByText('joueur-a')).toBeInTheDocument();
       const bourse = within(compte).getByRole('status', { name: '3 gemmes' });
-      expect(bourse.querySelector('.gl-jeton-gemme')).not.toBeNull();
+      // Une seule gemme (DEC-114) : `GLGemme`, plus la pièce dorée.
+      expect(bourse.querySelector('[data-testid="gl-gemme"]')).not.toBeNull();
+      expect(bourse.querySelector('.gl-jeton-gemme')).toBeNull();
       expect(screen.queryByLabelText(/Version/)).not.toBeInTheDocument();
       // Le « ? » reste dans le dock : la barre n'en porte pas.
       expect(within(banniere).queryByText('?')).toBeNull();
