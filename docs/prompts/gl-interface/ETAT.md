@@ -24,8 +24,8 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-interface-integra
 | `textes-1` | contenu | 1 | — | fumée | Opus | fusionné (11b24db) |
 | `medias-1` | contenu | 1 | `textes-1` | fumée | Opus | fusionné (6af33d2) |
 | `exploit-1` | contenu | 1 | `medias-1` | fumée | Opus | en cours (lancé à 17 h 10) |
-| `tablette-1` | tablette | 1 | — | fumée | Opus | en cours (lancé à 14 h 35) |
-| `tablette-2` | tablette | 1 | `tablette-1` | fumée | Fable | à faire |
+| `tablette-1` | tablette | 1 | — | fumée | Opus | fusionné (a7126d5) |
+| `tablette-2` | tablette | 1 | `tablette-1` | fumée | Fable | en cours (lancé à 17 h 15) |
 | `tablette-3` | tablette | 1 | `tablette-2` | fumée | Opus | à faire |
 | `compte-1` | compte | 1 | — | fumée | Opus | en cours (lancé à 14 h 35) |
 | `compte-2` | compte | 2 | `compte-1`, `textes-1` | fumée | Fable | à faire |
@@ -33,7 +33,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-interface-integra
 | `compte-4` | compte | 2 | `compte-3` | seuils | Fable | à faire |
 | `fin-1` | fin | 3 | tous | complet | Opus | à faire |
 
-Sessions de lot lancées : 5 sur 11. Reprises lancées : 0 sur 6.
+Sessions de lot lancées : 6 sur 11. Reprises lancées : 0 sur 6.
 
 Note 16 h 30 : les trois lots et le vérificateur se sont arrêtés vers 15 h 10 sur la limite d'usage de cinq
 heures (HTTP 429), sans erreur de leur part. Repris à 16 h 30, à la demande d'Oliv (« Reprends et fais reprendre
@@ -43,7 +43,7 @@ tout »), dans les mêmes sessions : ce ne sont pas des reprises au sens du plaf
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 2 / 7 | | | | |
+| 1 | 3 / 7 | | | | |
 | 2 | 0 / 3 | | | | |
 | 3 | 0 / 1 | | | | |
 
@@ -85,6 +85,7 @@ trouvées, attendus manqués)
 | --- | --- | --- | --- | --- |
 | 17 h 05 | `textes-1` | `11b24db` (branche `314c596`) | fumée : ensemble-unifie 10/10 vert ; multi-appareils identique au départ | `npm test` du lot : 7 échecs hors lot (api assigned_count, student-referents ×3, inscrits ×3), probablement des bases partagées entre lots ; à confirmer par le vérificateur |
 | 17 h 09 | `medias-1` | `6af33d2` (branche `a13948d`) | fumée : ensemble-unifie 10/10 vert ; multi-appareils identique au départ | Semis appelé aussi dans `server.js` (tâche détachée), car `initSchema()` ne tourne en prod qu'avec une migration ; coupé en `NODE_ENV=test` sauf `GL_MEDIAS_TABLE_SEED=1`. `npm test` : 4 remote-media + 3 `api.test.js` instables, hors lot |
+| 17 h 13 | `tablette-1` | `a7126d5` (branche `342ab70`) | fumée : ensemble-unifie vert ; multi-appareils identique au départ | `npm test` : 10 échecs hors G&L (remote-media 4, api 1, auth-totp-admin 1, security-access-controls 1, tasks-group-visibility 3), base `_test` du lot salie par la coupure (`security.totp.enforcement` resté à `required`, retiré en local). Vérificateur lancé après cette 3e fusion |
 
 ## Questions pour Oliv
 
@@ -105,6 +106,8 @@ trouvées, attendus manqués)
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
 ### À relire
+
+- `tablette-1` : vu hors fiche, « Lancer 1 dés » (accord) ; à reprendre par `fin-1`.
 
 - `medias-1` : écart choisi par le lot, le semis part aussi de `server.js` au démarrage (sinon jamais en prod sans migration). Après déploiement : 41 clés dans `_keys.json`, journal « Semis des matières de la table de jeu » `inserted: 41, failed: 0`.
 
