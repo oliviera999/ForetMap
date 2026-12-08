@@ -35,6 +35,10 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-interface-integra
 
 Sessions de lot lancées : 3 sur 11. Reprises lancées : 0 sur 6.
 
+Note 16 h 30 : les trois lots et le vérificateur se sont arrêtés vers 15 h 10 sur la limite d'usage de cinq
+heures (HTTP 429), sans erreur de leur part. Repris à 16 h 30, à la demande d'Oliv (« Reprends et fais reprendre
+tout »), dans les mêmes sessions : ce ne sont pas des reprises au sens du plafond.
+
 ## Vagues
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
