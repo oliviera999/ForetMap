@@ -541,9 +541,10 @@
   text-align: center;
   text-transform: uppercase;
 }
+/* `DEC-112` : les équipes en grille 2 × 2 (une colonne sous 600 px), sans défilement en 1280 × 800. */
 .gl-class-link__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--gl-space-3);
   margin: var(--gl-space-3) 0;
   padding: 0;
@@ -911,6 +912,76 @@
   flex-direction: column;
   gap: var(--gl-space-2);
   align-items: flex-start;
+}
+.gl-class-link__attente-equipe {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+.gl-class-link__decompte {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--fw-bold);
+}
+@media (max-width: 600px) {
+  .gl-class-link__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/*
+ * `DEC-112` (lot compte-1) : le choix d'équipe dans la matière de la table de jeu — fond de bois,
+ * le contenu sur une carte de parchemin, chaque équipe sur une carte de papier. Aucun texte ne se
+ * pose sur le bois. L'écran occupe toute la fenêtre (la colonne de connexion s'efface).
+ */
+.gl-auth:has(> .gl-class-link.gl-table) {
+  display: block;
+  max-width: none;
+  padding: 0;
+}
+.gl-class-link.gl-table {
+  --gl-surface: var(--gl-parchemin);
+  --gl-surface-muted: var(--gl-parchemin);
+  --gl-color-text: var(--gl-encre);
+  --gl-color-text-muted: var(--gl-encre-douce);
+  --gl-border: var(--gl-filet);
+  box-sizing: border-box;
+  max-width: none;
+  min-height: 100dvh;
+  align-content: center;
+  justify-items: center;
+  padding: var(--gl-space-4);
+  background: var(--gl-table-bois);
+  color: var(--gl-encre);
+}
+.gl-class-link__carte {
+  display: grid;
+  gap: var(--gl-space-3);
+  box-sizing: border-box;
+  width: min(100%, 44rem);
+  margin: 0 auto;
+}
+.gl-class-link.gl-table .gl-class-link__carte {
+  padding: var(--gl-space-4);
+  border: 1px solid var(--gl-filet);
+  border-radius: 14px;
+  background: var(--gl-parchemin-grain), var(--gl-parchemin);
+  box-shadow: var(--gl-ombre-carte);
+}
+.gl-class-link.gl-table .gl-class-link__carte :is(h2, h3, p) {
+  color: var(--gl-encre);
+}
+.gl-class-link.gl-table .gl-class-link__team {
+  min-height: 7.5rem;
+  border-color: var(--gl-team-color, var(--gl-filet));
+  background: var(--gl-parchemin-grain), var(--gl-parchemin);
+  color: var(--gl-encre);
+  box-shadow: var(--gl-ombre-carte);
+}
+/* Une seule couche de matière sur un petit écran : bois uni. */
+@media (max-width: 640px) {
+  .gl-class-link.gl-table {
+    padding: var(--gl-space-2);
+    background: var(--gl-table-bois-uni);
+  }
 }
 .gl-tenir-question__debat {
   margin: var(--gl-space-1) 0;

@@ -1,6 +1,9 @@
-import { describe, test, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { GLClassLinkEntry } from '../../src/gl/components/tenir/GLClassLinkEntry.jsx';
+import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
+import {
+  GLClassLinkEntry,
+  formatDecompte,
+} from '../../src/gl/components/tenir/GLClassLinkEntry.jsx';
 
 const apiGlMock = vi.fn();
 const demandeMock = vi.fn();
@@ -59,7 +62,12 @@ describe('GLClassLinkEntry — « J’ai le code de la classe »', () => {
     // Une cible par équipe, large : la tablette se touche, elle ne se saisit pas.
     fireEvent.click(screen.getByTestId('gl-class-link-team-12'));
     const attente = await screen.findByTestId('gl-class-link-attente');
-    expect(attente.textContent).toMatch(/Licornes A : en attente/);
+    // `DEC-112` : le texte mot pour mot, avec le décompte réel de la demande (2 min).
+    expect(attente.textContent).toMatch(/Licornes A/);
+    expect(attente.textContent).toMatch(
+      /Votre demande attend une réponse\. Elle s’éteint dans 0[12]:[0-5]\d, puis elle repart toute seule\./,
+    );
+    expect(screen.getByTestId('gl-class-link-decompte').textContent).toMatch(/^(02:00|01:5\d)$/);
     expect(onSession).not.toHaveBeenCalled();
     await waitFor(() => expect(onSession).toHaveBeenCalledTimes(1), { timeout: 5000 });
     expect(demandeMock).toHaveBeenCalledWith('/api/gl/class-link/demande', 'jeton');
@@ -75,7 +83,7 @@ describe('GLClassLinkEntry — « J’ai le code de la classe »', () => {
 
   test.each([
     ['refusee', /n’a pas été acceptée/],
-    ['expiree', /Personne n’a répondu à temps/],
+    ['expiree', /^Votre demande s’est éteinte\. Touchez votre équipe pour la renvoyer\.$/],
   ])('demande %s : retour au choix de l’équipe, avec quoi faire', async (statut, message) => {
     apiGlMock.mockResolvedValueOnce(ouverture).mockResolvedValueOnce({
       token: 'jeton',
@@ -102,6 +110,22 @@ describe('GLClassLinkEntry — « J’ai le code de la classe »', () => {
       token: 'jeton-du-qr',
     });
     expect(screen.queryByTestId('gl-class-link-code')).toBeNull();
+    // `DEC-112` : plus de bouton « Actualiser », et la matière de la table de jeu.
+    expect(screen.queryByRole('button', { name: 'Actualiser' })).toBeNull();
+    expect(screen.getByTestId('gl-class-link').classList.contains('gl-table')).toBe(true);
+  });
+
+  test('table de jeu éteinte par les modules : pas de matière', async () => {
+    apiGlMock.mockResolvedValueOnce(ouverture);
+    render(
+      <GLClassLinkEntry
+        initialToken="jeton-du-qr"
+        onSession={vi.fn()}
+        modules={{ tableDeJeuEnabled: false }}
+      />,
+    );
+    await waitFor(() => screen.getByTestId('gl-class-link-team-11'));
+    expect(screen.getByTestId('gl-class-link').classList.contains('gl-table')).toBe(false);
   });
 
   test('aucune partie en cours : message d’attente, aucun bouton d’équipe', async () => {
@@ -146,5 +170,66 @@ describe('GLClassLinkEntry — « J’ai le code de la classe »', () => {
     expect(screen.getByTestId('gl-class-link-code')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Retour à la connexion' }));
     expect(onCancel).toHaveBeenCalled();
+  });
+});
+
+describe('GLClassLinkEntry — la liste et le décompte vivent seuls (DEC-112)', () => {
+  beforeEach(() => {
+    apiGlMock.mockReset();
+    demandeMock.mockReset();
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  test('formatDecompte : mm:ss, jamais négatif', () => {
+    expect(formatDecompte(120)).toBe('02:00');
+    expect(formatDecompte(119.2)).toBe('02:00');
+    expect(formatDecompte(59)).toBe('00:59');
+    expect(formatDecompte(0)).toBe('00:00');
+    expect(formatDecompte(-4)).toBe('00:00');
+    expect(formatDecompte(undefined)).toBe('00:00');
+  });
+
+  test('la liste des équipes se relit seule, sans bouton', async () => {
+    const plusTard = {
+      ...ouverture,
+      teams: [
+        ...ouverture.teams,
+        { teamId: 13, name: 'Gnomes B', type: 'gnome', mascotId: null, color: '#ca8a04' },
+      ],
+    };
+    apiGlMock.mockResolvedValueOnce(ouverture).mockResolvedValue(plusTard);
+    render(<GLClassLinkEntry initialToken="jeton-du-qr" onSession={vi.fn()} />);
+    await waitFor(() => screen.getByTestId('gl-class-link-team-11'));
+    expect(screen.queryByTestId('gl-class-link-team-13')).toBeNull();
+    await act(async () => {
+      vi.advanceTimersByTime(60_000);
+    });
+    await waitFor(() => screen.getByTestId('gl-class-link-team-13'));
+    expect(apiGlMock).toHaveBeenLastCalledWith('/api/gl/class-link/open', 'POST', {
+      token: 'jeton-du-qr',
+    });
+  });
+
+  test('le décompte de la demande descend chaque seconde', async () => {
+    apiGlMock.mockResolvedValueOnce(ouverture).mockResolvedValueOnce({
+      token: 'jeton',
+      enAttente: true,
+      demandeExpireDansSecondes: 120,
+      gameId: 7,
+      teamId: 11,
+      teamName: 'Gnomes A',
+    });
+    demandeMock.mockResolvedValue({ statut: 'en_attente' });
+    render(<GLClassLinkEntry initialToken="jeton-du-qr" onSession={vi.fn()} />);
+    fireEvent.click(await screen.findByTestId('gl-class-link-team-11'));
+    await screen.findByTestId('gl-class-link-attente');
+    expect(screen.getByTestId('gl-class-link-decompte').textContent).toBe('02:00');
+    await act(async () => {
+      vi.advanceTimersByTime(30_000);
+    });
+    expect(screen.getByTestId('gl-class-link-decompte').textContent).toMatch(/^01:3\d$/);
   });
 });
