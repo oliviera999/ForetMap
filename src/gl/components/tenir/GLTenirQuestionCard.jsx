@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { GLButton } from '../ui/GLButton.jsx';
 import { resteDeDebat } from '../../../shared/glMainCore.js';
 
@@ -9,6 +9,13 @@ import { resteDeDebat } from '../../../shared/glMainCore.js';
  * `delaiSecondes` (question de case, réglage `tenir_delai_debat_secondes`) : le bouton de
  * réponse ne s'allume qu'après ce délai, le temps que l'équipe se mette d'accord. Un conseil
  * tenu par l'écran : rien n'est retiré, rien n'attend au-delà.
+ *
+ * Choix de réponse (DEC-110) : chaque choix est une ligne pleine largeur, 48 px de haut au
+ * moins, texte entier, qui se touche partout ; l'état choisi se voit (bord et fond). Le bouton
+ * radio natif reste dans la ligne, masqué : le groupe (`role="radiogroup"`, nommé par l'énoncé)
+ * garde l'accessibilité d'un groupe de boutons radio, au clavier comme au lecteur d'écran. Après
+ * le délai de débat, tant que rien n'est choisi, « Choisissez une réponse. » sous le bouton.
+ * Même carte pour la question de case, de page (fouille) et de lecture (`GLCarnetClasseView`).
  */
 export function GLTenirQuestionCard({
   question,
@@ -21,6 +28,7 @@ export function GLTenirQuestionCard({
   delaiSecondes = 0,
 }) {
   const [choiceId, setChoiceId] = useState(null);
+  const enonceId = useId();
   const cle = question ? `${question.questionCode}:${question.presentationToken || ''}` : '';
   const [reste, setReste] = useState(() => resteDeDebat({ delaiSecondes, ecouleMs: 0 }));
   // Le délai repart à chaque question présentée ; un seul minuteur, arrêté dès qu'il est écoulé.
@@ -42,24 +50,35 @@ export function GLTenirQuestionCard({
   return (
     <section className="gl-tenir-question" data-testid="gl-tenir-question">
       <h4>{title}</h4>
-      <p className="gl-tenir-question__enonce">{question.question}</p>
-      <ul className="gl-tenir-question__choix">
-        {(question.choices || []).map((c) => (
-          <li key={c.id}>
-            <label>
+      <p className="gl-tenir-question__enonce" id={enonceId}>
+        {question.question}
+      </p>
+      <div className="gl-tenir-question__choix" role="radiogroup" aria-labelledby={enonceId}>
+        {(question.choices || []).map((c) => {
+          const choisi = choiceId === c.id;
+          return (
+            <label
+              key={c.id}
+              className={`gl-tenir-question__ligne${choisi ? ' is-choisi' : ''}${
+                disabled ? ' is-inactif' : ''
+              }`}
+              data-testid="gl-tenir-choix"
+              data-choisi={choisi ? 'true' : undefined}
+            >
               <input
                 type="radio"
+                className="gl-tenir-question__radio"
                 name={`q-${question.questionCode}`}
                 value={c.id}
-                checked={choiceId === c.id}
+                checked={choisi}
                 disabled={disabled}
                 onChange={() => setChoiceId(c.id)}
-              />{' '}
-              {c.text}
+              />
+              <span className="gl-tenir-question__texte">{c.text}</span>
             </label>
-          </li>
-        ))}
-      </ul>
+          );
+        })}
+      </div>
       {feedback ? (
         <p className="gl-tenir-question__feedback" role="status">
           {feedback}
@@ -89,6 +108,11 @@ export function GLTenirQuestionCard({
           </GLButton>
         ) : null}
       </div>
+      {reste <= 0 && choiceId == null && !disabled ? (
+        <p className="gl-hint gl-tenir-question__choisir" data-testid="gl-tenir-choisir">
+          Choisissez une réponse.
+        </p>
+      ) : null}
     </section>
   );
 }
