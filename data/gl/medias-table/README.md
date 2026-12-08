@@ -9,3 +9,29 @@ Le nom du fichier est la clé de la médiathèque (le front les cherche par `img
 `GL_`). Au 08/12/2026, la médiathèque de prod n'en contenait aucune : le chantier « interface joueurs » (lot
 `medias-1`, `DEC-119`) les sème au démarrage du serveur quand elles manquent. Une image remplacée à la main dans la
 médiathèque n'est jamais réécrite par ce semis.
+
+## Le semis
+
+`lib/glMediasTableSeed.js`, appelé au démarrage du serveur (`server.js`, dès que la base répond, sans retarder la
+disponibilité) et à chaque `npm run db:migrate` / `db:init` (`initSchema()`, juste après le semis des mascottes
+livrées). Pour chaque `.png` ou `.webp` de ce dossier :
+
+- la clé se calcule comme pour un téléversement : nom sans extension, sans le préfixe `GL_`, en minuscules
+  (`GL_table_bois.webp` → `table_bois`) ;
+- si la médiathèque résout déjà cette clé, rien n'est touché ;
+- sinon le fichier est enregistré dans la médiathèque **G&L** par le même chemin qu'un envoi depuis l'administration
+  (métadonnées retirées, vignette, index `_keys.json`, manifestes).
+
+Le journal porte une ligne « Semis des matières de la table de jeu » avec `inserted`, `skipped`, `failed` et
+`durationMs`. Un fichier illisible est compté dans `failed` et n'arrête pas les suivants. `GL_MEDIAS_TABLE_SEED=0`
+désactive le semis ; en `NODE_ENV=test`, il ne tourne que si `GL_MEDIAS_TABLE_SEED=1`.
+
+## Remplacer une image
+
+- **Sur un site en service** : téléverser la nouvelle image dans la médiathèque G&L (administration → médiathèque)
+  sous le **même nom de fichier** (`GL_table_bois.webp`, par exemple). La clé pointe alors vers le nouvel envoi, et le
+  semis ne la réécrit plus jamais.
+- **Pour les installations à venir** : remplacer le fichier ici, sous le même nom, et committer. Une installation
+  qui a déjà la clé garde son image ; pour lui faire prendre la nouvelle, la téléverser comme ci-dessus.
+- Supprimer une image de la médiathèque la fait semer de nouveau au démarrage suivant : pour s'en passer, en
+  téléverser une autre sous le même nom plutôt que de la supprimer.

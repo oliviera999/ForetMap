@@ -1,0 +1,4 @@
+### Corrigé — G&L : les matières de la table de jeu semées dans la médiathèque
+
+- Les 41 images de `data/gl/medias-table/` (bois de la table, cadres, gemme de verre, socle, plumes, symboles gravés, icônes, portrait d'Olu, images de « Mon sac ») sont enregistrées dans la médiathèque G&L au démarrage du serveur et à chaque `db:migrate`, sous la clé qu'un téléversement leur donnerait (`GL_table_bois.webp` → `table_bois`) : la table de jeu ne tourne plus sur ses replis (`DEC-119`).
+- Semis idempotent (`lib/glMediasTableSeed.js`) : une clé déjà présente, par exemple une image remplacée à la main, n'est jamais réécrite ; un fichier illisible est journalisé sans arrêter les suivants ; journal « Semis des matières de la table de jeu » (`inserted`, `skipped`, `failed`) ; `GL_MEDIAS_TABLE_SEED=0` le désactive.
