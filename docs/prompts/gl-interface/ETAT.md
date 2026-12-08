@@ -21,7 +21,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-interface-integra
 
 | Lot | Couloir | Vague | Attend | Banc | Modèle | État |
 | --- | --- | --- | --- | --- | --- | --- |
-| `textes-1` | contenu | 1 | — | fumée | Opus | en cours (lancé à 14 h 35) |
+| `textes-1` | contenu | 1 | — | fumée | Opus | fusionné (11b24db) |
 | `medias-1` | contenu | 1 | `textes-1` | fumée | Opus | à faire |
 | `exploit-1` | contenu | 1 | `medias-1` | fumée | Opus | à faire |
 | `tablette-1` | tablette | 1 | — | fumée | Opus | en cours (lancé à 14 h 35) |
@@ -43,7 +43,7 @@ tout »), dans les mêmes sessions : ce ne sont pas des reprises au sens du plaf
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 0 / 7 | | | | |
+| 1 | 1 / 7 | | | | |
 | 2 | 0 / 3 | | | | |
 | 3 | 0 / 1 | | | | |
 
@@ -83,6 +83,7 @@ trouvées, attendus manqués)
 
 | Heure | Lot | Commit | Banc | Remarque |
 | --- | --- | --- | --- | --- |
+| 17 h 05 | `textes-1` | `11b24db` (branche `314c596`) | fumée : ensemble-unifie 10/10 vert ; multi-appareils identique au départ | `npm test` du lot : 7 échecs hors lot (api assigned_count, student-referents ×3, inscrits ×3), probablement des bases partagées entre lots ; à confirmer par le vérificateur |
 
 ## Questions pour Oliv
 
@@ -93,6 +94,7 @@ trouvées, attendus manqués)
 
 | Lot | Clé ou table | Valeur | Raison | Posé le |
 | --- | --- | --- | --- | --- |
+| `textes-1` | catalogue `sorts` (`gl_tenir_catalogues` sync, `dry_run` d'abord) | empreinte du nouveau `sorts.json` | textes déjà en base depuis le 08/12, seule l'empreinte change | |
 
 ## Écritures en prod
 
@@ -102,5 +104,7 @@ trouvées, attendus manqués)
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
 ### À relire
+
+- `textes-1` : le texte de Lanterne posé en prod dit « sur le plateau » (mis en exception dans `gl-mots-du-voyage`) ; le lot propose « sur le paysage ». Le sort Lumière (en « propose ») montre des identifiants internes. Une adresse nue (https://…) dans une page deviendrait encore un lien (aucune aujourd'hui). Rapport : `rapports/textes-1.md`.
 
 ### À faire après chaque vague
