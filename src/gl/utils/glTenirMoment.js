@@ -202,7 +202,13 @@ export function tourEstJoue({ aLance = false, auCamp = false, fouilles = null } 
  * @param {boolean} [p.tourJoue] le tour de l'équipe est joué (`tourEstJoue`)
  * @param {boolean} [p.presenceOuverte] l'équipe peut dire qui manque (présences du tour)
  * @param {boolean} [p.aucunGeste] aucun geste joué ce tour (`aucunGesteDuTour`)
+ * `rolePlaque` : le rôle que dit la plaque de la carte (« …, à toi »). C'est celui du gros geste,
+ * sauf quand la liste des sorts est dépliée dessous : la plaque prend alors le rôle du panneau
+ * ouvert (l'Assistante ou l'Assistant), et la carte n'appelle jamais deux rôles à la fois
+ * (DEC-110, « une seule mention du rôle par carte »).
+ *
  * @returns {{ etat: string, texte: string|null, geste: string|null, role: string|null,
+ *   rolePlaque: string|null,
  *   libelle: string|null, detail: string|null, fouille: boolean, sonde: boolean, sorts: boolean,
  *   presence: boolean, origine: string|null, spectateur: boolean,
  *   fin: 'equipe'|'voile'|'suite'|'dort'|null, passer: boolean, passerQuestion: boolean,
@@ -240,6 +246,7 @@ export function momentDeLEquipe({
     texte: null,
     geste: null,
     role: null,
+    rolePlaque: null,
     libelle: null,
     detail: null,
     fouille: false,
@@ -281,8 +288,10 @@ export function momentDeLEquipe({
   // La saisie ne reste ouverte que tant que le jet est encore permis : un autre appareil de
   // l'équipe a pu lancer entre-temps.
   const lancer = gestes.find((m) => m.geste === 'lancer') || null;
-  if (saisieDes && lancer)
-    return dire('saisie_des', { geste: 'lancer', role: lancer.role || null });
+  if (saisieDes && lancer) {
+    const role = lancer.role || null;
+    return dire('saisie_des', { geste: 'lancer', role, rolePlaque: role });
+  }
   if (jetEnAttente) return dire('jet_attente', { texte: TEXTES_DU_MOMENT.jet_attente });
   const fouilleEnCours = fouilleMode && gestes.some((m) => m.geste === 'fouiller');
   // Le geste suivant acquitte le retour : une fouille en cours passe devant lui.
@@ -304,6 +313,7 @@ export function momentDeLEquipe({
     return dire('sonde', {
       geste: 'sonder',
       role: sonder.role || null,
+      rolePlaque: sonder.role || null,
       texte: TEXTES_DU_MOMENT.sonde,
       fouille: true,
       sonde: true,
@@ -340,9 +350,13 @@ export function momentDeLEquipe({
       : [...boutons.filter((m) => m !== premier), ...(trame ? [trame] : [])]
           .slice(0, PUCES_MAX)
           .map(habiller);
+    // Sorts dépliés sous le gros geste d'un autre rôle : la plaque appelle le panneau ouvert.
+    const sortsSousLeGeste = !fouilleEnCours && sortsDeplies;
+    const jeter = boutons.find((m) => m.geste === 'jeter') || null;
     return dire('geste', {
       geste: principal.geste,
       role: principal.role,
+      rolePlaque: sortsSousLeGeste && jeter ? jeter.role || null : principal.role,
       texte: principal.texte,
       libelle: principal.libelle,
       detail: principal.detail,

@@ -314,7 +314,9 @@ describe('GLTenirMoment', () => {
       />,
     );
     expect(blocsVisibles()).toEqual(['gl-tour-des']);
-    expect(screen.getByText('C’est le moment de la ou du Gestionnaire.')).toBeInTheDocument();
+    // DEC-110 : une seule mention du rôle — la plaque, sans la phrase « C'est le moment de… ».
+    expect(screen.getByTestId('gl-tenir-plaque-role')).toHaveTextContent('Gestionnaire');
+    expect(screen.queryByText(/C’est le moment de/)).toBeNull();
     // DEC-110 : « Lancer 2 dés » est le gros bouton de la carte ; « Pas maintenant », un lien.
     const lancer = screen.getByRole('button', { name: 'Lancer 2 dés' });
     expect(lancer).toHaveClass('gl-tenir-moment__gros');
@@ -583,6 +585,35 @@ describe('GLTenirMoment', () => {
     await waitFor(() => expect(screen.getByText('Pendant le tour')).toBeInTheDocument());
     fireEvent.click(fermer);
     expect(onGeste).toHaveBeenCalledWith('jeter');
+  });
+
+  test('sorts dépliés sous le gros geste d’un autre rôle : la plaque appelle l’Assistante ou l’Assistant, sans phrase', async () => {
+    apiGlMock.mockImplementation(async (url) =>
+      String(url).includes('/tenir/sorts')
+        ? {
+            moments: [
+              {
+                key: 'avant',
+                label: 'Avant de lancer',
+                sorts: [{ code: 'SL042', nom: 'Sentier', cout: 2, ouvert: true }],
+              },
+            ],
+          }
+        : {},
+    );
+    const moment = momentDeLEquipe({ maintenant: gestes(), sortsOuverts: true, phase: 'jeu' });
+    // Le gros geste reste « Lancer les dés » (Gestionnaire) ; les sorts sont ouverts dessous.
+    expect(moment.geste).toBe('lancer');
+    expect(moment.sorts).toBe(true);
+    render(
+      <GLTenirMoment moment={moment} gameId={7} table onGeste={vi.fn()} onJeterSort={vi.fn()} />,
+    );
+    await waitFor(() => expect(screen.getByText('Avant de lancer')).toBeInTheDocument());
+    expect(screen.getByTestId('gl-tenir-plaque-role')).toHaveTextContent(
+      'Assistante ou Assistant, à toi',
+    );
+    expect(screen.queryByText(/C’est le moment de/)).toBeNull();
+    expect(screen.queryByText(/Gestionnaire/)).toBeNull();
   });
 
   test('« Il manque quelqu’un ? » tant que l’équipe n’a rien joué', () => {

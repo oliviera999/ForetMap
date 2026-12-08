@@ -305,6 +305,37 @@ describe('momentDeLEquipe — état « geste »', () => {
     });
   });
 
+  test('une seule mention du rôle (DEC-110) : la plaque suit le gros geste, ou les sorts dépliés dessous', () => {
+    const maintenant = gestesOuverts({ questionDue: false });
+    // Sorts fermés : la plaque dit le rôle du gros geste (lancer → Gestionnaire).
+    expect(momentDeLEquipe({ maintenant, phase: 'jeu' })).toMatchObject({
+      geste: 'lancer',
+      role: 'Gestionnaire',
+      rolePlaque: 'Gestionnaire',
+    });
+    // Sorts dépliés sous « Lancer les dés » : la plaque appelle le panneau ouvert.
+    expect(momentDeLEquipe({ maintenant, sortsOuverts: true, phase: 'jeu' })).toMatchObject({
+      geste: 'lancer',
+      role: 'Gestionnaire',
+      rolePlaque: 'Assistante ou Assistant',
+      sorts: true,
+    });
+    // En fouille, la liste des sorts n'est pas montrée : la plaque reste celle de la fouille.
+    expect(
+      momentDeLEquipe({ maintenant, sortsOuverts: true, fouilleMode: true, phase: 'jeu' }),
+    ).toMatchObject({ geste: 'fouiller', rolePlaque: 'Éclaireuse ou Éclaireur' });
+    // La saisie des dés et la sonde portent le rôle de leur geste.
+    expect(momentDeLEquipe({ maintenant, saisieDes: true, phase: 'jeu' })).toMatchObject({
+      etat: 'saisie_des',
+      rolePlaque: 'Gestionnaire',
+    });
+    expect(
+      momentDeLEquipe({ maintenant: gestesApresLaBonneReponse(), phase: 'jeu' }),
+    ).toMatchObject({ etat: 'sonde', rolePlaque: 'Opératrice ou Opérateur' });
+    // Rien à jouer : pas de rôle.
+    expect(momentDeLEquipe({ phase: 'clos' }).rolePlaque).toBeNull();
+  });
+
   test('« Il manque quelqu’un ? » tant qu’aucun geste n’est joué ce tour', () => {
     const base = { maintenant: gestesOuverts(), phase: 'jeu', presenceOuverte: true };
     expect(momentDeLEquipe({ ...base, aucunGeste: true }).presence).toBe(true);

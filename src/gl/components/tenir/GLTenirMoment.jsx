@@ -11,7 +11,6 @@ import { GLSortsParMoment } from './GLSortsParMoment.jsx';
 import { GLDefisCasePanel } from './GLDefisCasePanel.jsx';
 import { GLCeQuiChange } from './GLCeQuiChange.jsx';
 import { GLEquipeAppareils } from './GLEquipeAppareils.jsx';
-import { ROLES_EN_CONSEIL } from '../../../shared/glSortMomentsCore.js';
 import { numeroCase } from '../../../shared/glCaseNumeroCore.js';
 import { TEXTES_DE_FIN, TEXTES_DU_MOMENT } from '../../utils/glTenirMoment.js';
 import { pisteFicheEnRepli } from '../../constants/tenirTextes.js';
@@ -175,10 +174,14 @@ export function GLTenirMoment({
       </GLButton>
     ) : null;
 
-  /** La plaque du rôle appelé (« Toute l'équipe » sans rôle). */
+  /**
+   * La plaque du rôle appelé (« Toute l'équipe » sans rôle). Elle est la seule mention du rôle de
+   * la carte (DEC-110) : ni « C'est le moment de… » à côté d'elle, ni un second rôle quand les
+   * sorts sont dépliés — elle prend alors le rôle du panneau ouvert (`rolePlaque`).
+   */
   const plaque = (
     <p className="gl-tenir-moment__role" data-testid="gl-tenir-plaque-role">
-      {plaqueDeRole(moment.role, table)}
+      {plaqueDeRole(moment.rolePlaque ?? moment.role, table)}
     </p>
   );
   // Table allumée, l'état « Le voile avance. » porte le pictogramme peint du voile (un repère
@@ -309,7 +312,6 @@ export function GLTenirMoment({
       corps = (
         <>
           {plaque}
-          <p className="gl-hint gl-role-conseil">{ROLES_EN_CONSEIL.lancer}</p>
           {/* DEC-110 : le jet est le gros bouton de la carte ; « Pas maintenant », un lien
               discret dessous. */}
           <GLTourDesSaisie
@@ -434,6 +436,7 @@ export function GLTenirMoment({
             <GLSortsParMoment
               gameId={gameId}
               teamId={pourEquipe}
+              conseil={false}
               refreshKey={cleDeRelecture}
               disabled={occupe}
               onJeter={(code) => onJeterSort(code)}
