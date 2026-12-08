@@ -647,7 +647,7 @@ test('les onglets d’un élève portent les noms du voyage', async () => {
     ...runtime.GL_COMPRENDRE_SUB_TABS,
   ].map((t) => t.label);
   assert.deepEqual(sousOnglets, [
-    'Pages de la caravane',
+    'Les pages de la caravane',
     'Mes pages',
     'Le récit',
     'Les biomes',

@@ -69,7 +69,7 @@ test.describe('GL — le texte des pages en Markdown (lot textes-1)', () => {
         },
         tab: 'carnet',
       });
-      await page.getByRole('tab', { name: /Pages de la caravane/ }).click();
+      await page.getByRole('tab', { name: /Les pages de la caravane/ }).click();
       await page.getByRole('button', { name: 'Lire' }).first().click();
       const ouverte = page.getByTestId('gl-carnet-page-ouverte');
       await expect(ouverte).toBeVisible({ timeout: 20_000 });

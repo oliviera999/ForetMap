@@ -118,7 +118,7 @@ export function GLHistoryView({ gameState, glossaryLinkItems = [], onOpenGlossar
   let figureIndex = 0;
   return (
     <article className="gl-panel gl-markdown gl-history fade-in">
-      <h2>Histoire</h2>
+      <h2>Le récit</h2>
       {groups.length === 0 ? <p>Histoire non renseignée.</p> : null}
       {groups.map((group, index) => {
         if (group.type === 'text') {

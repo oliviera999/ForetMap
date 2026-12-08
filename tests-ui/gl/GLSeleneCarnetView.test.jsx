@@ -34,16 +34,92 @@ describe('GLSeleneCarnetView', () => {
     expect(await screen.findByText('Feuillet test')).toBeTruthy();
   });
 
-  test('affiche le compteur N trouvés / M du chapitre', async () => {
+  test('DEC-118 : un seul compteur, « {k} pages lues »', async () => {
     vi.mocked(apiGL).mockResolvedValue({
       items: [
-        { feuilletCode: 'a', titre: 'A', progressStatus: 'discovered', ordreVoyage: 1 },
-        { feuilletCode: 'b', titre: 'B', progressStatus: 'locked', ordreVoyage: 2 },
-        { feuilletCode: 'c', titre: 'C', progressStatus: 'locked', ordreVoyage: 3 },
+        { feuilletCode: 'a', titre: 'A', progressStatus: 'read', ordreVoyage: 1 },
+        { feuilletCode: 'b', titre: 'B', progressStatus: 'held', ordreVoyage: 2 },
+        { feuilletCode: 'c', titre: 'C', progressStatus: 'discovered', ordreVoyage: 3 },
+        { feuilletCode: 'd', titre: 'D', progressStatus: 'locked', ordreVoyage: 4 },
       ],
     });
     render(<GLSeleneCarnetView gameState={{ game: { id: 1 }, teams: [{ id: 2 }] }} />);
-    expect(await screen.findByText(/du chapitre/)).toHaveTextContent('1 trouvé / 3 du chapitre');
+    expect(await screen.findByTestId('gl-selene-pages-lues')).toHaveTextContent('2 pages lues');
+    expect(screen.queryByText(/du chapitre/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/trouvés? \//)).not.toBeInTheDocument();
+  });
+
+  test('DEC-118 : une page lue se dit au singulier', async () => {
+    vi.mocked(apiGL).mockResolvedValue({
+      items: [{ feuilletCode: 'a', titre: 'A', progressStatus: 'read', ordreVoyage: 1 }],
+    });
+    render(<GLSeleneCarnetView gameState={{ game: { id: 1 }, teams: [{ id: 2 }] }} />);
+    expect(await screen.findByTestId('gl-selene-pages-lues')).toHaveTextContent('1 page lue');
+  });
+
+  test('DEC-118 : chaque ligne montre le titre seul, sans code de tri ni émoji collé', async () => {
+    vi.mocked(apiGL).mockResolvedValue({
+      items: [
+        {
+          feuilletCode: 'a',
+          titre: 'Le pacte du seuil',
+          progressStatus: 'read',
+          ordreVoyage: 1030,
+        },
+        {
+          feuilletCode: 'b',
+          titre: 'Ce que voit un gnome',
+          progressStatus: 'discovered',
+          ordreVoyage: 1032,
+        },
+      ],
+    });
+    const { container } = render(
+      <GLSeleneCarnetView gameState={{ game: { id: 1 }, teams: [{ id: 2 }] }} />,
+    );
+    await screen.findByText('Le pacte du seuil');
+    const lignes = [...container.querySelectorAll('.gl-selene-carnet__list li')].map(
+      (li) => li.textContent,
+    );
+    expect(lignes).toEqual(['Le pacte du seuillue', 'Ce que voit un gnome']);
+    const liste = container.querySelector('.gl-selene-carnet__list').textContent;
+    expect(liste).not.toMatch(/\d/);
+    expect(liste).not.toMatch(/·/);
+    expect(liste).not.toMatch(/\p{Extended_Pictographic}/u);
+    expect(liste).not.toMatch(/Trouvé|Non trouvé/);
+    // La marque discrète d'une page lue est à part du titre.
+    expect(screen.getByTestId('gl-selene-page-lue')).toHaveTextContent('lue');
+  });
+
+  test('DEC-118 : une page non trouvée dort encore, sans son titre, et ne s’ouvre pas', async () => {
+    vi.mocked(apiGL).mockResolvedValue({
+      items: [
+        { feuilletCode: 'a', titre: 'Trouvé A', progressStatus: 'discovered', ordreVoyage: 1 },
+        { feuilletCode: 'b', titre: 'Le corbeau', progressStatus: 'locked', ordreVoyage: 2 },
+      ],
+    });
+    render(<GLSeleneCarnetView gameState={{ game: { id: 1 }, teams: [{ id: 2 }] }} />);
+    expect(await screen.findByText('Trouvé A')).toBeTruthy();
+    expect(screen.getByTestId('gl-selene-page-dort')).toHaveTextContent('Une page dort encore');
+    expect(screen.queryByText('Le corbeau')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /dort encore/ })).not.toBeInTheDocument();
+  });
+
+  test('« Vue voyage / Vue liasse » sont des sous-onglets', async () => {
+    render(<GLSeleneCarnetView gameState={{ game: { id: 1 }, teams: [{ id: 2 }] }} />);
+    await screen.findByText('Feuillet test');
+    const barre = screen.getByRole('tablist', { name: 'Ordre des pages' });
+    expect(barre).toHaveClass('gl-subtabs');
+    expect(screen.getByRole('tab', { name: 'Vue voyage' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await userEvent.click(screen.getByRole('tab', { name: 'Vue liasse' }));
+    expect(screen.getByRole('tab', { name: 'Vue liasse' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(screen.getByRole('heading', { name: 'Liasse I' })).toBeInTheDocument();
   });
 
   test('le filtre Verrouillés masque les feuillets trouvés', async () => {
@@ -57,26 +133,7 @@ describe('GLSeleneCarnetView', () => {
     expect(await screen.findByText('Trouvé A')).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: 'Verrouillés' }));
     expect(screen.queryByText('Trouvé A')).not.toBeInTheDocument();
-    expect(screen.getByText('Bloqué B')).toBeInTheDocument();
-  });
-
-  test('affiche l’état de jeu en français lisible (Trouvé), pas la valeur brute', async () => {
-    render(<GLSeleneCarnetView gameState={{ game: { id: 1 }, teams: [{ id: 2 }] }} />);
-    expect(await screen.findByText('Feuillet test')).toBeTruthy();
-    expect(screen.getByTitle('Cette page : Trouvé')).toBeInTheDocument();
-    expect(screen.queryByText('discovered')).not.toBeInTheDocument();
-  });
-
-  test('un feuillet verrouillé ne propose pas le marquage « étudié »', async () => {
-    vi.mocked(apiGL).mockResolvedValue({
-      items: [
-        { feuilletCode: 'lock', titre: 'Verrouillé', progressStatus: 'locked', ordreVoyage: 1 },
-      ],
-    });
-    render(<GLSeleneCarnetView gameState={{ game: { id: 1 }, teams: [{ id: 2 }] }} />);
-    await userEvent.click(await screen.findByText('Verrouillé'));
-    expect(screen.queryByRole('button', { name: /Marquer comme étudié/ })).not.toBeInTheDocument();
-    expect(screen.getByText(/Page non découverte/)).toBeInTheDocument();
+    expect(screen.getByText('Une page dort encore')).toBeInTheDocument();
   });
 
   // Chantier G&L « décisions », contenu-5.6 : la trace de passage d'une page ouverte, sur le
@@ -104,7 +161,7 @@ describe('GLSeleneCarnetView', () => {
   test('le compteur et les filtres sont masqués pour le MJ', async () => {
     render(<GLSeleneCarnetView gameState={{ game: { id: 1 }, teams: [{ id: 2 }] }} isMj />);
     await screen.findByRole('heading', { name: 'Carnet de Sélène' });
-    expect(screen.queryByText(/du chapitre/)).not.toBeInTheDocument();
+    expect(screen.queryByTestId('gl-selene-pages-lues')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Verrouillés' })).not.toBeInTheDocument();
   });
 });

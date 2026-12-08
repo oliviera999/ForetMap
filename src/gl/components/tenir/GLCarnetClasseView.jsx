@@ -13,7 +13,7 @@ const ETAT_LABELS = {
 };
 
 /**
- * Carnet de la classe (« Tenir à deux », spec § 5) : les N pages du plateau — indice, état,
+ * « Les pages de la caravane » (« Tenir à deux », spec § 5 ; ex-« Carnet de la caravane », `DEC-113`) : les N pages du plateau — indice, état,
  * découvreuse, tenue par, pâlissement pour l'équipe du lecteur. Boutons « Lire » (page trouvée)
  * ; la question de lecture s'affiche quand l'équipe peut tenir la page. Aucun polygone.
  * En dessous, « en marge » : les Lettres validées (L7), qui ne comptent pas pour le carnet.
@@ -25,10 +25,12 @@ export function GLCarnetClasseView({ chasse, teamId = null, readOnly = false }) 
   return (
     <section className="gl-carnet-classe gl-panel" data-testid="gl-carnet-classe">
       <header className="gl-carnet-classe__head">
-        <h3>Carnet de la caravane</h3>
-        <p className="gl-hint">
-          {carnet.tenues}/{carnet.total} pages tenues · {carnet.trouvees} trouvées
-          {carnet.carnetCompletAt ? ' · carnet complet' : ''}
+        <h3>Les pages de la caravane</h3>
+        {/* Un seul compteur, à un seul sens (`DEC-118`) : tenues sur le total, puis trouvées. */}
+        <p className="gl-hint" data-testid="gl-carnet-classe-compteur">
+          {carnet.tenues} {carnet.tenues > 1 ? 'pages tenues' : 'page tenue'} sur {carnet.total} ·{' '}
+          {carnet.trouvees} {carnet.trouvees > 1 ? 'trouvées' : 'trouvée'}
+          {carnet.carnetCompletAt ? ' · toutes les pages sont tenues' : ''}
         </p>
         {/* M8 : la semaine de veillée de l'élève (servie à lui seul, jamais au prof ni projetée). */}
         {carnet.veillee?.pages ? (
