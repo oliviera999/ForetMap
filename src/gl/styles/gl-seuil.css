@@ -194,7 +194,14 @@
 
 /* Les blocs de la veillée : des cartes de parchemin posées sur la toile. */
 .gl-seuil.gl-table
-  :is(.gl-seuil-face, .gl-seuil-tonight, .gl-seuil-grimoire, .gl-seuil-traversees, .gl-panel) {
+  :is(
+    .gl-seuil-face,
+    .gl-seuil-tonight,
+    .gl-seuil-grimoire,
+    .gl-seuil-traversees,
+    .gl-seuil-repli,
+    .gl-panel
+  ) {
   border-color: var(--gl-filet);
   background: var(--gl-parchemin-grain), var(--gl-parchemin);
   color: var(--gl-encre);
@@ -257,92 +264,64 @@
   color: var(--gl-color-primary);
 }
 
-.gl-seuil-face__identity {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 12px;
-  flex-wrap: wrap;
+/*
+ * « Moi, en voyage », en deux lignes dans « Mon expédition » (`DEC-108`, lot compte-2) : le
+ * niveau, puis les deux regards (côte à côte dès 640 px, l'un sous l'autre sur un téléphone).
+ */
+.gl-seuil-moi {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--gl-border);
 }
 
-.gl-seuil-face__identity p {
-  margin: 2px 0;
+.gl-seuil-moi__niveau {
+  margin: 0;
 }
 
-.gl-seuil-face__stage {
-  font-size: var(--text-lg);
-  font-weight: 700;
+.gl-seuil-moi__niveau strong {
   color: var(--gl-color-primary);
 }
 
-.gl-seuil-face__affinity,
-.gl-seuil-face__unlock {
+.gl-seuil-moi__penchant {
   color: var(--gl-color-text-muted);
 }
 
-/* Anneau de niveau */
-.gl-seuil-ring {
-  position: relative;
-  width: 132px;
-  height: 132px;
-  flex: 0 0 auto;
-}
-
-.gl-seuil-ring__track,
-.gl-seuil-ring__fill {
-  fill: none;
-  stroke-width: 10;
-}
-
-.gl-seuil-ring__track {
-  stroke: var(--gl-color-accent-soft);
-}
-
-.gl-seuil-ring__fill {
-  stroke: var(--gl-color-accent);
-  stroke-linecap: round;
-  transition: stroke-dashoffset 900ms ease-out;
-}
-
-.gl-seuil-ring__center {
-  position: absolute;
-  inset: 0;
+.gl-seuil-moi__regards {
   display: grid;
-  place-content: center;
-  text-align: center;
+  gap: 6px 24px;
 }
 
-.gl-seuil-ring__emoji {
-  font-size: var(--text-2xl);
-  line-height: 1;
+@media (min-width: 640px) {
+  .gl-seuil-moi__regards {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
-.gl-seuil-ring__level {
-  font-size: var(--text-sm);
-  font-weight: 700;
-  color: var(--gl-color-primary);
-}
-
-/* Les deux regards */
+/* Un regard sur une ligne : son nom, sa jauge, ses points. */
 .gl-seuil-regard {
-  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
 }
 
-.gl-seuil-regard__head {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
+.gl-seuil-regard__nom {
+  flex: none;
+  font-weight: var(--fw-semibold);
 }
 
 .gl-seuil-regard__value {
-  margin-left: auto;
+  flex: none;
   font-weight: 700;
   color: var(--gl-color-primary);
 }
 
 .gl-seuil-regard__bar {
+  flex: 1;
+  min-width: 48px;
   height: 10px;
-  margin-top: 6px;
   border-radius: var(--gl-radius-pill);
   background: var(--gl-surface-muted);
   border: 1px solid var(--gl-border);
@@ -364,9 +343,9 @@
   background: #7b5ea7;
 }
 
-.gl-seuil-regard__hint {
-  margin: 6px 0 0;
-  font-size: var(--text-sm);
+/* La prochaine chose qui s'ouvre : une seule ligne, jamais un verrou. */
+.gl-seuil-prochaine {
+  margin: 10px 0 0;
   color: var(--gl-color-text-muted);
 }
 
@@ -472,10 +451,6 @@
   background: var(--gl-surface-muted);
 }
 
-.gl-seuil-spell.is-locked {
-  opacity: 0.7;
-}
-
 .gl-seuil-spell.is-ready {
   border-color: var(--gl-color-accent);
   box-shadow: 0 0 0 3px var(--gl-color-accent-soft);
@@ -504,6 +479,78 @@
 
 .gl-seuil-spell__desc {
   margin: 8px 0 4px;
+}
+
+/* Le prix d'un sort du chapitre, à côté de son nom. */
+.gl-seuil-spell__prix {
+  font-weight: var(--fw-bold);
+  color: var(--gl-color-primary);
+}
+
+.gl-seuil-spell .gl-btn {
+  min-height: 44px;
+}
+
+/*
+ * Une jauge du sac (badge le plus proche, but de l'année) : la part faite arrive par la
+ * propriété `--gl-seuil-jauge` (jamais de style en ligne).
+ */
+.gl-seuil-jauge {
+  height: 10px;
+  border-radius: var(--gl-radius-pill);
+  background: var(--gl-surface);
+  border: 1px solid var(--gl-border);
+  overflow: hidden;
+}
+
+.gl-seuil-jauge span {
+  display: block;
+  width: var(--gl-seuil-jauge, 0%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--gl-color-accent);
+  transition: width 900ms ease-out;
+}
+
+/* Le but de l'année : la Consécration en jauge vers son prix. */
+.gl-seuil-but__jauge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0 6px;
+}
+
+.gl-seuil-but__jauge .gl-seuil-jauge {
+  flex: 1;
+}
+
+.gl-seuil-but__compte {
+  flex: none;
+  font-weight: var(--fw-bold);
+  white-space: nowrap;
+}
+
+.gl-seuil-but .gl-seuil-spell__status {
+  margin-bottom: 0;
+  font-weight: var(--fw-normal, 400);
+  color: var(--gl-color-text-muted);
+}
+
+/* Lettre et Mentorat dans la carte « Mes sorts » : des sous-blocs, sans cadre de carte. */
+.gl-seuil-sousbloc {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--gl-border);
+}
+
+.gl-seuil-sousbloc h4 {
+  margin: 0 0 8px;
+  font-size: var(--text-base);
+  color: var(--gl-color-primary);
+}
+
+.gl-seuil-sousbloc .gl-seuil-grimoire__intro {
+  margin-top: 0;
 }
 
 .gl-seuil-spell__status {
@@ -605,7 +652,7 @@
     animation: none;
   }
 
-  .gl-seuil-ring__fill,
+  .gl-seuil-jauge span,
   .gl-seuil-regard__bar span,
   .gl-seuil-tonight__item {
     transition: none;
@@ -700,12 +747,121 @@
   cursor: pointer;
 }
 
-.gl-seuil-gesture.is-locked {
-  display: inline-flex;
+/*
+ * En bas de « Mon sac », deux lignes (`DEC-108`) : « Mes badges » (repliée) et « Les pages de la
+ * caravane » (un lien vers « Le carnet »). Toute la ligne se touche, 48 px de haut au moins.
+ */
+.gl-seuil-lignes {
+  display: grid;
+  gap: 8px;
+}
+
+.gl-seuil-lignes:empty {
+  display: none;
+}
+
+.gl-seuil-repli {
+  margin: 0;
+  background: var(--gl-surface);
+  border: 1px solid var(--gl-border);
+  border-radius: var(--gl-radius-card);
+  box-shadow: var(--gl-shadow-sm);
+  min-width: 0;
+}
+
+.gl-seuil-repli__ligne {
+  display: flex;
   align-items: center;
-  cursor: default;
-  opacity: 0.65;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--gl-color-primary);
+  font: inherit;
+  font-weight: var(--fw-bold);
+  text-align: left;
+  cursor: pointer;
+}
+
+.gl-seuil-repli__ligne:focus-visible {
+  outline: 2px solid var(--gl-color-primary);
+  outline-offset: 2px;
+}
+
+/* Le chevron : vers le bas (replié), vers le haut (déplié), vers la droite (un lien). */
+.gl-seuil-repli__chevron {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg) translate(-2px, -2px);
+}
+
+.gl-seuil-repli__ligne[aria-expanded='true'] .gl-seuil-repli__chevron {
+  transform: rotate(-135deg) translate(-2px, -2px);
+}
+
+.gl-seuil-repli__chevron--lien {
+  transform: rotate(-45deg);
+}
+
+.gl-seuil-repli__corps {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  padding: 4px 16px 16px;
+}
+
+.gl-seuil-repli .reward-celebration {
+  margin: 12px 16px 4px;
+}
+
+/* Les trois badges les plus proches de leur palier : le dessin, le nom, ce qu'il reste à faire. */
+.gl-seuil-proches {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gl-seuil-proche {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.gl-seuil-proche > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.gl-seuil-proche__dessin {
+  flex: none;
+  font-size: var(--text-xl);
+  line-height: 1.2;
+}
+
+.gl-seuil-proche .gl-seuil-jauge {
+  margin: 4px 0;
+}
+
+.gl-seuil-proche__reste {
+  margin: 0;
   font-size: var(--text-sm);
+  color: var(--gl-color-text-muted);
+}
+
+/* La vitrine complète, dans une feuille : le panneau commun, sans marge de bloc. */
+.gl-seuil-vitrine.gl-rewards {
+  margin-top: 0;
 }
 
 /* Mes traversées (S2) */

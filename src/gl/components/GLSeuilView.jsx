@@ -1,18 +1,18 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import '../styles/gl-seuil.css';
 import { useGLVoyageur } from '../hooks/useGLVoyageur.js';
 import { getGlSession } from '../services/apiGL.js';
 import { isModuleEnabled } from '../constants/modules.js';
 import { GLButton } from './ui/GLButton.jsx';
 import { GLMascotAvatar } from './GLMascotAvatar.jsx';
-import { GLRewardsPanel } from './GLRewardsPanel.jsx';
+import { GLSeuilBadges } from './GLSeuilBadges.jsx';
+import { GLSeuilButEnJauge, GLSeuilSortDuSac, useSortsDuSac } from './GLSeuilSorts.jsx';
 import { GLDefisCasePanel } from './tenir/GLDefisCasePanel.jsx';
 import { GLDefisEntree } from './defis/GLDefisEntree.jsx';
 import { GLCeQuiChange } from './tenir/GLCeQuiChange.jsx';
 import { GLSeuilLettre, GLSeuilMentorat } from './GLSeuilPagesVoyageur.jsx';
 import { GLSeuilGardeRobe } from './GLSeuilGardeRobe.jsx';
 import { GLCopisteMarges, GLCopisteNouvelleNote, useCopisteMarges } from './GLCopisteMarges.jsx';
-import { GLButDeLAnnee } from './tenir/GLButDeLAnnee.jsx';
 import { GLVitalityCounts } from './GLVitalityDisplay.jsx';
 import { GLIconePeinte } from './GLIconePeinte.jsx';
 import { peupleDeLEquipe, tableDeJeuActive, useGlTableDeJeu } from '../utils/glTableDeJeu.js';
@@ -130,33 +130,36 @@ export function buildSeuilSuggestions(data, modules) {
   return out.slice(0, 3);
 }
 
-function LevelRing({ data }) {
-  const span = Math.max(1, data.nextLevelAt - data.levelStart);
-  const ratio = Math.min(1, Math.max(0, (data.points - data.levelStart) / span));
-  const radius = 52;
-  const circumference = 2 * Math.PI * radius;
+/** « point » ou « points », selon le nombre. */
+const points = (n) => `${n} point${Number(n) > 1 ? 's' : ''}`;
+
+/**
+ * « La prochaine chose qui s'ouvre », une seule (`DEC-108`) : le sortilège du voyageur ou le
+ * geste de mascotte au niveau requis le plus proche au-dessus de celui de l'élève. Un sort hors
+ * périmètre (Messager) n'est jamais annoncé ; un geste ne l'est que si l'élève a une équipe (la
+ * mascotte est la sienne). Fonction pure.
+ *
+ * @returns {{ niveau: number, chose: string }|null}
+ */
+export function prochaineOuverture(data) {
+  if (!data) return null;
+  const niveau = Number(data.level) || 1;
+  const sorts = (data.grimoire || [])
+    .filter((s) => !s.unlocked && s.perimetre !== 'hors_perimetre')
+    .map((s) => ({ niveau: Number(s.levelRequired), chose: `le sortilège ${s.emoji} ${s.name}` }));
+  const gestes = data.expedition
+    ? (data.gestures || [])
+        .filter((g) => !g.unlocked)
+        .map((g) => ({ niveau: Number(g.levelRequired), chose: `le geste ${g.emoji} ${g.name}` }))
+    : [];
   return (
-    <div className="gl-seuil-ring" aria-hidden="true">
-      <svg viewBox="0 0 120 120" width="132" height="132">
-        <circle className="gl-seuil-ring__track" cx="60" cy="60" r={radius} />
-        <circle
-          className="gl-seuil-ring__fill"
-          cx="60"
-          cy="60"
-          r={radius}
-          strokeDasharray={circumference}
-          strokeDashoffset={circumference * (1 - ratio)}
-          transform="rotate(-90 60 60)"
-        />
-      </svg>
-      <span className="gl-seuil-ring__center">
-        <span className="gl-seuil-ring__emoji foretmap-emoji-text-mixed">{data.stage?.emoji}</span>
-        <span className="gl-seuil-ring__level">Niveau {data.level}</span>
-      </span>
-    </div>
+    [...sorts, ...gestes]
+      .filter((c) => Number.isFinite(c.niveau) && c.niveau > niveau)
+      .sort((a, b) => a.niveau - b.niveau)[0] || null
   );
 }
 
+/** Un regard sur une ligne : son nom, sa jauge, ses points. */
 function RegardBar({ regard, data }) {
   const meta = REGARD_META[regard];
   const value = data.regards?.[regard]?.points ?? 0;
@@ -164,16 +167,14 @@ function RegardBar({ regard, data }) {
     1,
     (data.regards?.proche?.points ?? 0) + (data.regards?.loin?.points ?? 0),
   );
-  const sources = (data.regards?.[regard]?.sources || []).filter((s) => s.count > 0);
   return (
     <div className={`gl-seuil-regard gl-seuil-regard--${regard}`}>
-      <div className="gl-seuil-regard__head">
+      <span className="gl-seuil-regard__nom">
         <span className="foretmap-emoji-text-mixed" aria-hidden>
           {meta.emoji}
         </span>{' '}
-        <strong>{meta.label}</strong>
-        <span className="gl-seuil-regard__value">{value} pt</span>
-      </div>
+        {meta.label}
+      </span>
       <div
         className="gl-seuil-regard__bar"
         role="progressbar"
@@ -184,12 +185,40 @@ function RegardBar({ regard, data }) {
       >
         <span style={{ width: `${Math.round((value / total) * 100)}%` }} />
       </div>
-      {/* Jamais ce qu'on n'a pas fait : sans rien encore, la ligne dit ce qui fait grandir ici. */}
-      <p className="gl-seuil-regard__hint">
-        {sources.length
-          ? sources.map((s) => `${s.label} : ${s.count}`).join(' · ')
-          : `${meta.hint.charAt(0).toUpperCase()}${meta.hint.slice(1)}.`}
+      <span className="gl-seuil-regard__value">{value} pt</span>
+    </div>
+  );
+}
+
+/**
+ * « Moi, en voyage », en deux lignes dans « Mon expédition » (`DEC-108`) : le niveau, puis les
+ * deux regards. Les sources d'un regard ne sont plus détaillées ici.
+ */
+function MoiEnVoyage({ data }) {
+  return (
+    <div className="gl-seuil-moi" data-gl-tour="seuil-moi" data-testid="gl-seuil-moi">
+      <p className="gl-seuil-moi__niveau">
+        <span className="foretmap-emoji-text-mixed" aria-hidden>
+          {data.stage?.emoji}
+        </span>{' '}
+        <strong data-testid="gl-seuil-niveau">Niveau {data.level}</strong>
+        {data.stage?.name ? <> · {data.stage.name}</> : null}
+        {data.affinity?.label ? (
+          <span className="gl-seuil-moi__penchant">
+            {' · '}
+            <span className="foretmap-emoji-text-mixed" aria-hidden>
+              {data.affinity.emoji}
+            </span>{' '}
+            {data.affinity.label}
+          </span>
+        ) : null}
+        {'. '}
+        Encore <strong>{points(data.pointsToNextLevel)}</strong> avant le niveau {data.level + 1}.
       </p>
+      <div className="gl-seuil-moi__regards">
+        <RegardBar regard="proche" data={data} />
+        <RegardBar regard="loin" data={data} />
+      </div>
     </div>
   );
 }
@@ -228,12 +257,10 @@ function SpellCard({ spell, onCast, loadTargets }) {
     }
   };
 
-  const horsPerimetre = spell.perimetre === 'hors_perimetre';
+  // Seuls les sorts prêts arrivent ici (`estPret`) : plus aucun verrou, plus aucun « réservé »
+  // (`DEC-108`). Un sort lancé pendant la visite garde sa carte, le temps de lire son retour.
   let status;
-  if (horsPerimetre) status = 'Réservé aux Deux Caravanes';
-  else if (!spell.unlocked) status = `S’ouvre au niveau ${spell.levelRequired}`;
-  else if (spell.charged && spell.targetKind === 'qcm')
-    status = 'Prêt — se lance pendant une question';
+  if (spell.charged && spell.targetKind === 'qcm') status = 'Prêt — se lance pendant une question';
   else if (spell.charged && spell.targetKind === 'fouille')
     status = 'Prêt — se lance depuis le plateau, en veillée (bouton Fouiller)';
   else if (spell.charged) status = 'Prêt';
@@ -243,15 +270,13 @@ function SpellCard({ spell, onCast, loadTargets }) {
 
   return (
     <li
-      className={`gl-seuil-spell${spell.unlocked && !horsPerimetre ? '' : ' is-locked'}${
-        spell.unlocked && spell.charged ? ' is-ready' : ''
-      }${justCast ? ' is-cast' : ''}`}
+      className={`gl-seuil-spell${spell.charged ? ' is-ready' : ''}${justCast ? ' is-cast' : ''}`}
       data-spell={spell.code}
       onAnimationEnd={() => setJustCast(false)}
     >
       <div className="gl-seuil-spell__head">
         <span className="gl-seuil-spell__emoji foretmap-emoji-text-mixed" aria-hidden>
-          {spell.unlocked ? spell.emoji : '🔒'}
+          {spell.emoji}
         </span>
         <div>
           <strong>{spell.name}</strong>
@@ -262,10 +287,7 @@ function SpellCard({ spell, onCast, loadTargets }) {
       </div>
       <p className="gl-seuil-spell__desc">{spell.description}</p>
       <p className="gl-seuil-spell__status">{status}</p>
-      {spell.unlocked &&
-      spell.charged &&
-      !['qcm', 'fouille', 'messager'].includes(spell.targetKind) &&
-      !open ? (
+      {seLanceDuSac(spell) && !open ? (
         <GLButton type="button" variant="primary" size="sm" onClick={openPicker}>
           Lancer
         </GLButton>
@@ -330,9 +352,13 @@ function seLanceDuSac(spell) {
  *   du voyageur qui se lance d'ici, sa bourse, « Rejoindre le chemin ». **Pendant une question**
  *   (`tour.question`), il se réduit à la Loupe : rien d'autre n'est consultable. Un geste fermé
  *   est absent, jamais grisé.
- * - **Ouvert, à la veillée** (aucun tour : entre deux séances, au camp, sans partie) : tout,
- *   étalé sur une toile près du feu — « Ce soir, tu peux… » en tête. Jamais de sac « vide » : la
- *   veillée montre ce qu'on peut faire, jamais ce qu'on n'a pas fait.
+ * - **Ouvert, à la veillée** (aucun tour : entre deux séances, au camp, sans partie) : étalé
+ *   sur une toile près du feu, en **trois cartes** (`DEC-108`, lot compte-2) — « Ce soir, tu
+ *   peux… », « Mon expédition » (l'équipe, le niveau et les regards en deux lignes, et **une
+ *   seule** ligne pour la prochaine chose qui s'ouvre), « Mes sorts » (ceux qui se jouent d'ici).
+ *   En bas, deux lignes : « Mes badges » (repliée) et « Les pages de la caravane » (un lien).
+ *   Aucun élément verrouillé ni réservé n'est montré. Jamais de sac « vide » : la veillée montre
+ *   ce qu'on peut faire, jamais ce qu'on n'a pas fait.
  *
  * L'interrupteur `modules.table_de_jeu_enabled` coupe l'habillage (sac, toile, lueur), pas le nom
  * ni les deux états de contenu.
@@ -341,16 +367,22 @@ export function GLSeuilView({
   onNavigateTab,
   modules,
   /**
-   * Les sortilèges du chapitre (catalogue et « Lancer un sortilège »), montés par `AppGL` :
-   * depuis le lot ecrans-8, ils vivent ici, avec le grimoire du voyageur. `null` : le chapitre
-   * n'en propose pas, le bloc est absent.
+   * Hors « Tenir à deux » seulement : les sortilèges du chapitre (catalogue et « Lancer un
+   * sortilège »), montés par `AppGL`. En « Tenir », le grimoire du chapitre est sur la tablette
+   * de l'équipe, au bon moment : « Mon sac » n'en garde que les sorts qui se jouent d'ici.
    */
   sortsDuChapitre = null,
   /**
-   * Les pages à lire et à tenir : le carnet de la caravane, monté par `AppGL` quand une partie
-   * « Tenir à deux » en cours le sert (le même qu'à « Le carnet › Pages de la caravane »).
+   * Les pages de la caravane, en une ligne : `{ tenues, total }`, lus par `AppGL` dans la chasse
+   * servie (partie « Tenir à deux » en cours). La liste des indices vit à « Le carnet › Les pages
+   * de la caravane » : la ligne y mène. `null` : pas de ligne.
    */
   pagesDeLaCaravane = null,
+  /**
+   * Ouvre l'assistant de lancement sur un sort du chapitre (`code`). `null` : l'élève ne peut pas
+   * lancer maintenant — aucun sort du chapitre n'est montré.
+   */
+  onLancerSort = null,
   /**
    * Le tour de la partie de l'élève, lu par `AppGL` dans l'état servi : `{ ouvert, question,
    * gameId }`. `null` ou sans tour ouvert : la veillée.
@@ -369,6 +401,7 @@ export function GLSeuilView({
     ecrireLettre,
     retenterMentorat,
     gesteParure,
+    reload,
   } = useGLVoyageur();
   const exp = data?.expedition || null;
   // Fermé : un tour est ouvert pour **la partie de l'élève** (celle de son expédition).
@@ -377,6 +410,23 @@ export function GLSeuilView({
     !!exp?.gameId &&
     (tour.gameId == null || Number(tour.gameId) === Number(exp.gameId));
   const enQuestion = ferme && !!tour?.question;
+  // Les sorts du chapitre qui se jouent d'ici : à la veillée d'une partie « Tenir » en cours.
+  const gemmes = bourse?.gemmes ?? null;
+  const sortsDuSac = useSortsDuSac({
+    gameId: exp?.gameId ?? null,
+    actif: !!exp?.tenir && exp.gameStatus === 'live' && !ferme && !!onLancerSort,
+    relire: gemmes,
+  });
+  // Les sorts du voyageur lancés pendant cette visite : leur carte reste, avec son retour.
+  const [lances, setLances] = useState(() => new Set());
+  // La bourse a bougé (un sort payé depuis l'assistant) : sa suite arrive (Lettre, Mentorat).
+  const gemmesVues = useRef(gemmes);
+  useEffect(() => {
+    if (gemmesVues.current === gemmes) return;
+    const avant = gemmesVues.current;
+    gemmesVues.current = gemmes;
+    if (avant != null && gemmes != null && !ferme) reload();
+  }, [gemmes, ferme, reload]);
   // Les marges du copiste (lot contenu-6) : lues à la veillée seulement.
   const copiste = useCopisteMarges({ actif: !!data && !ferme });
   const table = useGlTableDeJeu(tableDeJeuActive(modules));
@@ -411,10 +461,7 @@ export function GLSeuilView({
   }, [data?.level, ferme]);
 
   const suggestions = useMemo(() => buildSeuilSuggestions(data, modules), [data, modules]);
-  const nextSpell = useMemo(
-    () => (data?.grimoire || []).find((s) => !s.unlocked) || null,
-    [data?.grimoire],
-  );
+  const prochaine = useMemo(() => prochaineOuverture(data), [data]);
 
   if (loading && !data) {
     return (
@@ -450,13 +497,15 @@ export function GLSeuilView({
     'data-peuple': peuple,
     'data-testid': 'gl-seuil',
   };
-  const sorts = (liste) => (
-    <ul className="gl-seuil-grimoire__list">
-      {liste.map((spell) => (
-        <SpellCard key={spell.code} spell={spell} onCast={castSpell} loadTargets={loadTargets} />
-      ))}
-    </ul>
-  );
+  const lancer = (code, cible) => {
+    setLances((avant) => new Set(avant).add(code));
+    return castSpell(code, cible);
+  };
+  const cartesDuVoyageur = (liste, onCast = castSpell) =>
+    liste.map((spell) => (
+      <SpellCard key={spell.code} spell={spell} onCast={onCast} loadTargets={loadTargets} />
+    ));
+  const sorts = (liste) => <ul className="gl-seuil-grimoire__list">{cartesDuVoyageur(liste)}</ul>;
 
   if (ferme) {
     // Pendant une question : la Loupe seule (elle se lance sur la question, au-dessus des choix).
@@ -496,6 +545,22 @@ export function GLSeuilView({
       </div>
     );
   }
+
+  // --- Le sac ouvert, en trois cartes (`DEC-108`) ------------------------------------------------
+  const gestesOuverts = (data.gestures || []).filter((g) => g.unlocked);
+  // Les sorts du voyageur prêts (et ceux lancés pendant la visite, le temps de lire leur retour).
+  const sortsDuVoyageur = (data.grimoire || []).filter((s) => estPret(s) || lances.has(s.code));
+  // La Consécration en jauge, tant qu'elle n'est pas elle-même dans les sorts qui se lancent.
+  const butEnJauge =
+    !!data.butDeLAnnee?.nom && !sortsDuSac.some((s) => s.code === data.butDeLAnnee.code);
+  const aDesSorts =
+    sortsDuVoyageur.length > 0 ||
+    sortsDuSac.length > 0 ||
+    butEnJauge ||
+    !!data.lettre ||
+    !!data.mentorat;
+  const pagesTotal = Math.max(0, Math.trunc(Number(pagesDeLaCaravane?.total) || 0));
+  const pagesTenues = Math.max(0, Math.trunc(Number(pagesDeLaCaravane?.tenues) || 0));
 
   return (
     <div {...racine}>
@@ -568,10 +633,11 @@ export function GLSeuilView({
         </div>
       ) : null}
 
-      {/* 2. Mon expédition (avec « Ce qui change » au camp). */}
+      {/* 2. Mon expédition : l'équipe, le niveau et les regards, la prochaine chose qui s'ouvre. */}
       <section
         className="gl-seuil-face gl-seuil-face--expedition"
         aria-labelledby="gl-seuil-expedition"
+        data-testid="gl-seuil-carte-expedition"
       >
         <h3 id="gl-seuil-expedition">Mon expédition</h3>
         {exp ? (
@@ -610,30 +676,25 @@ export function GLSeuilView({
               {exp.gameId && exp.tenir && exp.gameStatus === 'ended' ? (
                 <GLCeQuiChange gameId={exp.gameId} />
               ) : null}
-              {data.gestures?.length ? (
+              {/* Les gestes de mascotte ouverts ; un geste pas encore ouvert n'est pas montré. */}
+              {gestesOuverts.length ? (
                 <div className="gl-seuil-gestures" aria-label="Gestes de la mascotte">
-                  {data.gestures.map((g) =>
-                    g.unlocked ? (
-                      <button
-                        key={g.code}
-                        type="button"
-                        className="gl-seuil-gesture"
-                        onClick={() => {
-                          setGesture(g);
-                          playVoyageurSound(`gesture-${g.code}`, { people: exp.teamType });
-                        }}
-                      >
-                        <span className="foretmap-emoji-text-mixed" aria-hidden>
-                          {g.emoji}
-                        </span>{' '}
-                        {g.name}
-                      </button>
-                    ) : (
-                      <span key={g.code} className="gl-seuil-gesture is-locked">
-                        🔒 {g.name} · niveau {g.levelRequired}
-                      </span>
-                    ),
-                  )}
+                  {gestesOuverts.map((g) => (
+                    <button
+                      key={g.code}
+                      type="button"
+                      className="gl-seuil-gesture"
+                      onClick={() => {
+                        setGesture(g);
+                        playVoyageurSound(`gesture-${g.code}`, { people: exp.teamType });
+                      }}
+                    >
+                      <span className="foretmap-emoji-text-mixed" aria-hidden>
+                        {g.emoji}
+                      </span>{' '}
+                      {g.name}
+                    </button>
+                  ))}
                 </div>
               ) : null}
             </div>
@@ -644,126 +705,122 @@ export function GLSeuilView({
             expéditions. En attendant, ton voyage continue ici.
           </p>
         )}
+        <MoiEnVoyage data={data} />
+        {prochaine ? (
+          <p className="gl-seuil-prochaine" data-testid="gl-seuil-prochaine">
+            Au niveau {prochaine.niveau} : {prochaine.chose}.
+          </p>
+        ) : null}
       </section>
 
-      {/* 3. Les pages à lire et à tenir : le carnet de la caravane. */}
-      {pagesDeLaCaravane}
-
-      {/* 4. Mon grimoire : les sorts du chapitre, puis le grimoire du voyageur. */}
-      {sortsDuChapitre}
-
-      {data.grimoire?.length ? (
+      {/* 3. Mes sorts : seulement ceux qui se jouent d'ici, et le but de l'année en jauge. */}
+      {aDesSorts ? (
         <section
           className="gl-seuil-grimoire"
           id="gl-seuil-grimoire"
           aria-labelledby="gl-seuil-gri"
           data-gl-tour="seuil-grimoire"
+          data-testid="gl-seuil-carte-sorts"
         >
-          <h3 id="gl-seuil-gri">Grimoire du voyageur</h3>
-          <p className="gl-seuil-grimoire__intro">
-            Tes sortilèges à toi, hors des chapitres. Ils s’ouvrent avec ton niveau et se rechargent
-            quand tu apprends de nouvelles choses.
-          </p>
-          {sorts(data.grimoire)}
+          <h3 id="gl-seuil-gri">Mes sorts</h3>
+          {sortsDuVoyageur.length || sortsDuSac.length || butEnJauge ? (
+            <ul className="gl-seuil-grimoire__list">
+              {cartesDuVoyageur(sortsDuVoyageur, lancer)}
+              {sortsDuSac.map((sort) => (
+                <GLSeuilSortDuSac key={sort.code} sort={sort} onLancer={onLancerSort} />
+              ))}
+              {butEnJauge ? <GLSeuilButEnJauge but={data.butDeLAnnee} gemmes={gemmes} /> : null}
+            </ul>
+          ) : null}
+          {/* Ensemble unifié (M23) : Lettre et Mentorat, payés une fois, rejoués sans repayer. */}
+          <GLSeuilLettre
+            key={`lettre-${data.lettre?.id}-${data.lettre?.statut}`}
+            lettre={data.lettre}
+            onEcrire={ecrireLettre}
+            enCarte
+          />
+          <GLSeuilMentorat mentorat={data.mentorat} onRetenter={retenterMentorat} enCarte />
         </section>
       ) : null}
 
-      {/* 5 et 6. Ensemble unifié (M23) : Lettre et Mentorat, payés une fois, rejoués sans repayer. */}
-      <GLSeuilLettre
-        key={`lettre-${data.lettre?.id}-${data.lettre?.statut}`}
-        lettre={data.lettre}
-        onEcrire={ecrireLettre}
-      />
-      <GLSeuilMentorat mentorat={data.mentorat} onRetenter={retenterMentorat} />
+      {/* Hors « Tenir à deux » : le grimoire du chapitre reste ici (pas de tablette d'équipe). */}
+      {exp?.tenir ? null : sortsDuChapitre}
 
-      {/* 7. Les marges du copiste : une note au crayon reparaît à chaque page tenue par la caravane. */}
+      {/* Les marges du copiste : une note au crayon reparaît à chaque page tenue par la caravane. */}
       <GLCopisteMarges marges={copiste.marges} tourOuvert={ferme} />
 
-      {/* 8. Mes défis : ceux de la Trame (à son rythme), puis le défi de case à préparer. */}
+      {/* Mes défis : ceux de la Trame (à son rythme), puis le défi de case à préparer. */}
       {exp?.gameId && exp.tenir ? <GLDefisEntree gameId={exp.gameId} /> : null}
       {exp?.gameId ? <GLDefisCasePanel gameId={exp.gameId} /> : null}
 
-      {/* 9. Moi, en voyage : le niveau et les deux regards. */}
-      <section
-        className="gl-seuil-face gl-seuil-face--moi"
-        aria-labelledby="gl-seuil-moi"
-        data-gl-tour="seuil-moi"
-      >
-        <h3 id="gl-seuil-moi">Moi, en voyage</h3>
-        <div className="gl-seuil-face__identity">
-          <LevelRing data={data} />
-          <div>
-            <p className="gl-seuil-face__stage">{data.stage?.name}</p>
-            <p className="gl-seuil-face__affinity">
-              <span className="foretmap-emoji-text-mixed" aria-hidden>
-                {data.affinity?.emoji}
-              </span>{' '}
-              {data.affinity?.label}
-            </p>
-            <p className="gl-seuil-face__next">
-              Encore <strong>{data.pointsToNextLevel}</strong> point(s) avant le niveau{' '}
-              {data.level + 1}.
-            </p>
-            {nextSpell ? (
-              <p className="gl-seuil-face__unlock">
-                Au niveau {nextSpell.levelRequired} : le sortilège {nextSpell.emoji}{' '}
-                {nextSpell.name}.
+      {/* Mes traversées et mes titres : absents tant qu'il n'y en a pas (jamais de bloc vide). */}
+      {aDesTraversees ? (
+        <section className="gl-seuil-traversees" aria-labelledby="gl-seuil-trav">
+          <h3 id="gl-seuil-trav">Mes traversées</h3>
+          {data.traversees?.length ? (
+            <ul className="gl-seuil-traversees__list">
+              {data.traversees.map((t) => (
+                <li key={t.gameId} className="gl-seuil-traversee">
+                  <GLMascotAvatar
+                    mascotId={t.mascotId}
+                    size={48}
+                    fallbackType={t.teamType === 'unicorn' ? 'unicorn' : 'gnome'}
+                    fallbackLabel={t.teamName}
+                  />
+                  <div>
+                    <p className="gl-seuil-traversee__team">{t.teamName}</p>
+                    <p className="gl-seuil-traversee__meta">
+                      {t.chapterTitle || t.gameName}
+                      {formatTraverseeDate(t.endedAt) ? ` · ${formatTraverseeDate(t.endedAt)}` : ''}
+                    </p>
+                    {t.teammates?.length ? (
+                      <p className="gl-seuil-traversee__meta">Avec : {t.teammates.join(', ')}</p>
+                    ) : null}
+                    {t.titres?.length ? (
+                      <p className="gl-seuil-traversee__titres">{t.titres.join(' · ')}</p>
+                    ) : null}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {data.titres?.length ? (
+            <div className="gl-seuil-honneurs" data-testid="gl-seuil-honneurs">
+              <p className="gl-seuil-traversee__meta">
+                Titres : {data.titres.map((t) => t.libelle).join(' · ')}
               </p>
-            ) : null}
-          </div>
-        </div>
-        <RegardBar regard="proche" data={data} />
-        <RegardBar regard="loin" data={data} />
-      </section>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
 
-      {/* 10. Mes traversées et mes badges. Sans traversée ni titre, la liste est absente (jamais
-          de bloc vide) : les badges restent. */}
-      <section
-        className="gl-seuil-traversees"
-        aria-labelledby={aDesTraversees ? 'gl-seuil-trav' : undefined}
-      >
-        {aDesTraversees ? <h3 id="gl-seuil-trav">Mes traversées</h3> : null}
-        {data.traversees?.length ? (
-          <ul className="gl-seuil-traversees__list">
-            {data.traversees.map((t) => (
-              <li key={t.gameId} className="gl-seuil-traversee">
-                <GLMascotAvatar
-                  mascotId={t.mascotId}
-                  size={48}
-                  fallbackType={t.teamType === 'unicorn' ? 'unicorn' : 'gnome'}
-                  fallbackLabel={t.teamName}
-                />
-                <div>
-                  <p className="gl-seuil-traversee__team">{t.teamName}</p>
-                  <p className="gl-seuil-traversee__meta">
-                    {t.chapterTitle || t.gameName}
-                    {formatTraverseeDate(t.endedAt) ? ` · ${formatTraverseeDate(t.endedAt)}` : ''}
-                  </p>
-                  {t.teammates?.length ? (
-                    <p className="gl-seuil-traversee__meta">Avec : {t.teammates.join(', ')}</p>
-                  ) : null}
-                  {t.titres?.length ? (
-                    <p className="gl-seuil-traversee__titres">{t.titres.join(' · ')}</p>
-                  ) : null}
-                </div>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-        {data.titres?.length ? (
-          <div className="gl-seuil-honneurs" data-testid="gl-seuil-honneurs">
-            <p className="gl-seuil-traversee__meta">
-              Titres : {data.titres.map((t) => t.libelle).join(' · ')}
-            </p>
-          </div>
-        ) : null}
-        {/* Badges individuels (moteur commun) : paliers Fil / Nœud / Étoffe, célébration privée. */}
-        <GLRewardsPanel modules={modules} title="Mes badges" headingLevel={3} />
-      </section>
-
-      {/* 11 et 12. M19 : les parures gardées toute l'année, puis le but de l'année (jamais un bouton). */}
+      {/* M19 : les parures gardées toute l'année (rien tant que la garde-robe est vide). */}
       <GLSeuilGardeRobe gardeRobe={data.gardeRobe} onGeste={gesteParure} />
-      <GLButDeLAnnee but={data.butDeLAnnee} />
+
+      {/* En bas, deux lignes : les badges (repliés), les pages de la caravane (un lien). */}
+      <div className="gl-seuil-lignes" data-testid="gl-seuil-lignes">
+        {/* Badges individuels (moteur commun) : paliers Fil / Nœud / Étoffe, célébration privée. */}
+        <GLSeuilBadges modules={modules} />
+        {pagesTotal > 0 ? (
+          <div className="gl-seuil-repli">
+            <button
+              type="button"
+              className="gl-seuil-repli__ligne gl-seuil-repli__ligne--lien"
+              onClick={() => onNavigateTab?.('pages-caravane')}
+              data-testid="gl-seuil-pages-ligne"
+            >
+              <span>
+                Les pages de la caravane : {pagesTenues} tenue{pagesTenues > 1 ? 's' : ''} sur{' '}
+                {pagesTotal}
+              </span>
+              <span
+                className="gl-seuil-repli__chevron gl-seuil-repli__chevron--lien"
+                aria-hidden="true"
+              />
+            </button>
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 }

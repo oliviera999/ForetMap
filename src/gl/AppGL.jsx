@@ -149,7 +149,6 @@ import {
   removeClassLinkTokenFromUrl,
 } from './utils/glTeamSession.js';
 import { GLTenirEcranEquipe } from './components/tenir/GLTenirEcranEquipe.jsx';
-import { GLCarnetClasseView } from './components/tenir/GLCarnetClasseView.jsx';
 import { importTargetNav } from './utils/glJournalImportMeta.js';
 import { useGlOverlayActiveKind } from './utils/glOverlayQueue.js';
 import { useGlChasse } from './hooks/useGlChasse.js';
@@ -1142,8 +1141,10 @@ export function AppGL() {
       </>
     ) : null;
   /*
-   * Les sortilèges du chapitre vivent dans « Mon sac » (ils ont quitté la barre de l'élève avec
-   * « L'aventure ») : le bloc n'existe que si le chapitre en propose.
+   * Hors « Tenir à deux », les sortilèges du chapitre vivent dans « Mon sac » (ils ont quitté la
+   * barre de l'élève avec « L'aventure ») : le bloc n'existe que si le chapitre en propose. En
+   * « Tenir », « Mon sac » ne le monte pas (`DEC-108`) : le grimoire du chapitre est sur la
+   * tablette de l'équipe, et le sac ne garde que les sorts qui se jouent d'ici.
    */
   const chapitreADesSorts =
     (gameState?.game?.chapter_spells || []).length > 0 ||
@@ -1351,14 +1352,13 @@ export function AppGL() {
                       onNavigateTab={navigateTab}
                       modules={modules}
                       sortsDuChapitre={sortsDuChapitre}
+                      // Une ligne, pas la liste (`DEC-108`) : elle mène à « Le carnet ».
                       pagesDeLaCaravane={
-                        tenirChasseEnabled && chasse.carnet ? (
-                          <GLCarnetClasseView
-                            chasse={chasse}
-                            readOnly={!gameState?.tenir?.permissions?.lire}
-                          />
-                        ) : null
+                        tenirChasseEnabled && chasse.carnet
+                          ? { tenues: chasse.carnet.tenues, total: chasse.carnet.total }
+                          : null
                       }
+                      onLancerSort={canSpellCast ? openSpellCastWizard : null}
                       tour={tourDuSac}
                       bourse={
                         playerVitality
