@@ -325,6 +325,7 @@
     .gl-tenir-moment__carte,
     .gl-tenir-tiroir__corps,
     .gl-olu-bulle,
+    .gl-olu-betise,
     .gl-tenir-bandeau__phase
   ) {
   font-size: max(var(--gl-table-corps), var(--text-base));
@@ -916,6 +917,19 @@
     inset 0 0 0 1px var(--gl-laiton-bord),
     0 2px 2px var(--gl-ombre);
   transform: translateX(-50%);
+}
+/*
+ * DEC-107 — sur la table, la bêtise du jour garde le médaillon d'Olu dans son coin, mais sa bulle
+ * n'est pas la note du guide : papier clair, encre ocre, filet tireté, sans punaise ni rotation.
+ * La bulle repliée : le médaillon seul, sans note.
+ */
+.gl-table .gl-olu-betise--table {
+  padding-left: calc(var(--gl-olu-medaillon, 72px) * 0.55);
+  box-shadow: var(--gl-ombre-carte);
+}
+.gl-table .gl-olu-portrait--repliee {
+  min-height: var(--gl-olu-medaillon, 72px);
+  padding: 0;
 }
 /* Mouvement réduit : la note est posée d'emblée, sans rotation animée. */
 .gl-table .gl-olu-portrait.is-reduit .gl-olu-note {

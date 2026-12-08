@@ -184,7 +184,10 @@ export function useGlTenirEquipe({
       : roundServi;
   }, [roundServi, roundLu]);
   // L'erreur du jour d'Olu passe dans la bulle de l'écran d'équipe (décision 15) : sans
-  // `erreurDuJour`, le hook ne lui donne pas le tour.
+  // `erreurDuJour`, le hook ne lui donne pas le tour. Au changement de phase, la ligne de la
+  // nouvelle phase passe aussitôt, devant la file de l'ancienne (DEC-107) ; ce que la bulle tait
+  // pendant une question, une fouille, une sonde ou une lecture, l'écran le décide
+  // (`ligneDOluPendant`, il connaît la carte du moment).
   const olu = useGlTenirOlu({
     teamId,
     gameId,
@@ -194,6 +197,7 @@ export function useGlTenirEquipe({
     ligneDeLEcran,
     onLigneDeLEcranDite,
     round: erreurDuJour ? round : null,
+    phaseDAbord: true,
   });
   const sablier = tenir?.sablier || tourApi.tour?.sablier || null;
   const team = useMemo(

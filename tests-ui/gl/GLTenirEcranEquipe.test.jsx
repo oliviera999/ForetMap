@@ -1494,6 +1494,131 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     expect(findForbiddenString(screen.getByTestId('gl-olu-bulle').textContent)).toBeNull();
   });
 
+  // DEC-107 : la bêtise du jour se tait pendant qu'on réfléchit (question, fouille, lecture) ;
+  // elle revient, sous son étiquette, dès que la réflexion se ferme.
+  describe('la bêtise d’Olu se tait pendant qu’on réfléchit (DEC-107)', () => {
+    const erreur = { id: 'olu-58', texte: 'Les champignons sont des plantes.' };
+    const tenirErreur = () =>
+      tenirWith(TOUT, { round: { number: 2, phase: 'jeu', oluErreur: erreur } });
+    const question = {
+      questionCode: 'CZ-P1-01',
+      presentationToken: 'jeton',
+      question: 'Quel animal vit dans cette zone ?',
+      choices: [
+        { id: 'c1', text: 'Le renne' },
+        { id: 'c2', text: 'Le chameau' },
+      ],
+    };
+    const chasse = (extra = {}) => ({
+      carnet: {
+        pages: [{ zoneKey: 'z1', etat: 'endormie', indice: 'Là où la rivière fait un coude.' }],
+        fouilles: { restantes: 2, quota: 2, sousVoile: false },
+      },
+      fouilleMode: false,
+      setFouilleMode: vi.fn(),
+      refresh: vi.fn(),
+      question: null,
+      repondre: vi.fn(),
+      clearQuestion: vi.fn(),
+      ...extra,
+    });
+    const equipe = () => screen.getByTestId('gl-tenir-equipe');
+    const betiseVisible = async () => {
+      await waitFor(() =>
+        expect(screen.getByTestId('gl-olu-betise-titre')).toHaveTextContent('La bêtise du jour'),
+      );
+      expect(screen.getByTestId('gl-olu-bulle')).toHaveTextContent(erreur.texte);
+    };
+    const betiseTue = () => {
+      expect(equipe()).not.toHaveTextContent(erreur.texte);
+      expect(equipe()).not.toHaveTextContent('La bêtise du jour');
+      expect(screen.queryByTestId('gl-olu-bulle')).toBeNull();
+      expect(screen.getByTestId('gl-olu-repliee')).toBeInTheDocument();
+    };
+
+    test('question de zone ouverte : aucune bêtise dans l’écran ; question close : elle revient', async () => {
+      const { rerender } = render(ecran({ tenir: tenirErreur(), chasse: chasse() }));
+      await betiseVisible();
+      rerender(ecran({ tenir: tenirErreur(), chasse: chasse({ question: { question } }) }));
+      await waitFor(() => expect(etatDuMoment()).toBe('question'));
+      betiseTue();
+      rerender(ecran({ tenir: tenirErreur(), chasse: chasse() }));
+      await waitFor(() => expect(etatDuMoment()).toBe('geste'));
+      await betiseVisible();
+    });
+
+    test('question de case présentée : aucune bêtise', async () => {
+      brancher(
+        {
+          round: { number: 2, phase: 'jeu', questionsEnAttente: [{ teamId: 2, markerId: 31 }] },
+          teams: [{ id: 2, hasRolledDiceThisRound: true }],
+        },
+        {
+          '/markers/31/present-question': {
+            questionCode: 'TEX-P1-01',
+            presentation: {
+              presentationToken: 'jeton',
+              question: 'Qui disperse les graines du figuier ?',
+              choices: [
+                { id: 'c1', text: 'Le calao' },
+                { id: 'c2', text: 'Le vent seul' },
+              ],
+            },
+          },
+        },
+      );
+      const tenir = tenirWith(TOUT, {
+        round: {
+          number: 2,
+          phase: 'jeu',
+          oluErreur: erreur,
+          questionsEnAttente: [{ teamId: 2, markerId: 31 }],
+        },
+      });
+      render(ecran({ tenir }));
+      await betiseVisible();
+      await waitFor(() => expect(gestesMontres()).toContain('repondre'));
+      fireEvent.click(document.querySelector('[data-geste="repondre"]'));
+      await screen.findByText('Qui disperse les graines du figuier ?');
+      expect(etatDuMoment()).toBe('question');
+      betiseTue();
+    });
+
+    test('fouille en cours : aucune bêtise ; « Arrêter de fouiller » la rend', async () => {
+      const { rerender } = render(ecran({ tenir: tenirErreur(), chasse: chasse() }));
+      await betiseVisible();
+      rerender(ecran({ tenir: tenirErreur(), chasse: chasse({ fouilleMode: true }) }));
+      await waitFor(() => expect(screen.getByTestId('gl-tenir-plateau')).toHaveClass('is-fouille'));
+      betiseTue();
+      rerender(ecran({ tenir: tenirErreur(), chasse: chasse() }));
+      await betiseVisible();
+    });
+
+    test('lecture d’une page (geste « Lire ») : aucune bêtise tant que le panneau est ouvert', async () => {
+      // Une page trouvée par l'autre peuple attend un lecteur : « Lire » est ouvert.
+      const aLire = chasse({
+        carnet: {
+          pages: [
+            {
+              zoneKey: 'z2',
+              etat: 'trouvee',
+              titre: 'La loutre',
+              attendUnLecteur: true,
+              trouveePar: { type: 'gnome' },
+            },
+          ],
+          fouilles: { restantes: 0, quota: 2, sousVoile: false },
+        },
+      });
+      render(ecran({ tenir: tenirErreur(), chasse: aLire }));
+      await betiseVisible();
+      await waitFor(() => expect(gestesMontres()).toContain('lire'));
+      fireEvent.click(document.querySelector('[data-geste="lire"]'));
+      await waitFor(() => expect(screen.getByTestId('gl-tenir-tiroir')).toBeInTheDocument());
+      betiseTue();
+    });
+  });
+
   test('rien à montrer sans équipe ou sans « Tenir à deux »', () => {
     const { container, rerender } = render(ecran({ teamId: 99 }));
     expect(container).toBeEmptyDOMElement();
