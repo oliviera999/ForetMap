@@ -63,6 +63,7 @@ import {
   pageEtatLigne,
   questionsPoseesEnProjection,
   QUESTION_POSEE_MAX_MS,
+  titreDeProjection,
 } from '../../src/gl/components/tenir/GLProjectionView.jsx';
 import { findForbiddenString } from '../../src/shared/glGardeFousCore.js';
 import { GL_PROJECTION_SON_KEY } from '../../src/gl/components/MusicPlayer.jsx';
@@ -73,6 +74,36 @@ import { GL_TEMPS_REEL_REFUSE } from '../../src/gl/constants/tempsReel.js';
  * les calques chasse + voile ; aucun état brut (« endormie » → « dort encore », « palie » →
  * « pâlie »…) ; numéro de case humain (rang + 1) identique au journal.
  */
+describe('titreDeProjection (DEC-117)', () => {
+  test('le monde par son ordinal, puis le chapitre sans « Chapitre N — »', () => {
+    const titres = [
+      'Chapitre 1 — Tropiques africains',
+      'Chapitre 2 — Le désert',
+      'Chapitre 3 – La forêt tempérée',
+      'Chapitre 4 - Le grand Nord',
+    ].map((chapter_title, i) =>
+      titreDeProjection({ name: 'Partie 6e B', chapter_title, chapter_plateau_number: i + 1 }),
+    );
+    expect(titres).toEqual([
+      'Premier monde · Tropiques africains',
+      'Deuxième monde · Le désert',
+      'Troisième monde · La forêt tempérée',
+      'Quatrième monde · Le grand Nord',
+    ]);
+  });
+
+  test('sans plateau connu : le titre du chapitre tel quel ; sans chapitre : « La caravane »', () => {
+    expect(titreDeProjection({ name: 'Partie', chapter_title: 'Chapitre 0 — Le départ' })).toBe(
+      'Chapitre 0 — Le départ',
+    );
+    expect(titreDeProjection({ chapter_title: 'Épilogue', chapter_plateau_number: 7 })).toBe(
+      'Épilogue',
+    );
+    expect(titreDeProjection({ name: 'Partie 6e B' })).toBe('La caravane');
+    expect(titreDeProjection(null)).toBe('La caravane');
+  });
+});
+
 describe('GLProjectionView', () => {
   beforeEach(() => {
     apiGlMock.mockReset();
@@ -211,13 +242,17 @@ describe('GLProjectionView', () => {
     const tourDe = { round: null, teams: [] };
     apiGlMock.mockImplementation((path) => {
       if (path === '/api/gl/games/9') {
-        return Promise.resolve({ game: { id: 9, name: 'Classe' }, markers: [], teams: [] });
+        return Promise.resolve({
+          game: { id: 9, name: 'Classe', chapter_title: 'Tropiques africains' },
+          markers: [],
+          teams: [],
+        });
       }
       if (path === '/api/gl/games/9/tenir/tour') return Promise.resolve({ ...tourDe });
       return Promise.resolve(null);
     });
     render(<GLProjectionView gameId={9} token="jeton-projection" refreshKey={0} />);
-    await waitFor(() => expect(screen.getByText('Classe')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Tropiques africains')).toBeTruthy());
     // Aucun tour ouvert : les mêmes mots que l'écran d'équipe, jamais « en attente ».
     expect(screen.getByTestId('gl-projection-tour').textContent).toBe(
       'Le prof ouvre bientôt le tour.',
@@ -354,7 +389,14 @@ describe('GLProjectionView', () => {
       apiGlMock.mockImplementation((path) => {
         if (path === '/api/gl/games/9') {
           return Promise.resolve({
-            game: { id: 9, name: 'Classe 6e', plateau_number: 1, status },
+            game: {
+              id: 9,
+              name: 'Classe 6e',
+              plateau_number: 1,
+              chapter_title: 'Chapitre 1 — Tropiques africains',
+              chapter_plateau_number: 1,
+              status,
+            },
             markers: [
               { id: 1, x_pct: 5, y_pct: 20, order_index: 0 },
               { id: 2, x_pct: 15, y_pct: 20, order_index: 1 },
@@ -429,8 +471,12 @@ describe('GLProjectionView', () => {
       expect(racine.dataset.vue).toBe('plateau');
       expect(racine.classList.contains('gl-projection--carte')).toBe(false);
 
-      // Bandeau : la partie, le tour et sa phase en mots d'élève, le sablier.
-      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Classe 6e');
+      // Bandeau : le monde (jamais le nom de la partie), le tour et sa phase en mots d'élève,
+      // le sablier.
+      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
+        'Premier monde · Tropiques africains',
+      );
+      expect(texteVisible()).not.toContain('Classe 6e');
       expect(screen.getByTestId('gl-projection-tour').textContent).toBe(
         'Tour 3 — À vous de jouer · le voile est à la case 2',
       );
