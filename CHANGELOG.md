@@ -9,6 +9,80 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Modifié — G&L : la bêtise d'Olu se tait pendant qu'on réfléchit (DEC-107)
+
+- Écran d'équipe (tablette, compte d'un élève, bloc « Équipe active » de la console) : pendant une question de case,
+  de zone ou de lecture, une fouille, une sonde ou la lecture d'une page, la bulle d'Olu ne montre **jamais** l'erreur
+  du jour. Elle dit la ligne d'Olu propre à cet état (le retour d'une fouille, d'une réponse, d'une page lue, pour
+  cette équipe) s'il y en a une ; sinon elle se tait, repliée sur la tête d'Olu, sans texte.
+- Hors de ces états, l'erreur du jour s'affiche dans une bulle à part, encre ocre sur papier (plus la note du guide),
+  avec en tête « La bêtise du jour », puis la phrase, puis, une fois l'équipe désignée par le prof,
+  « {équipe} a trouvé : {correction} » (la phrase reste au-dessus).
+- Au changement de phase, la ligne d'Olu de la nouvelle phase remplace aussitôt la précédente : les lignes de
+  l'ancienne phase encore en file, et la ligne « première fois » en cours d'affichage, sont abandonnées. « Voici le dé
+  gris… » arrive avec le souffle, plus à « Tour terminé ».
+- Projection et console du prof inchangées. Aucune route, aucune migration, aucun réglage. Règle v4, § 4, réécrite.
+  Captures : `docs/captures/gl-interface/tablette-3/`.
+
+### Modifié — G&L : la fouille montre les indices ; tiroir et attente rangés (DEC-106)
+
+- Carte de fouille (écran d'équipe, R1) : la plaque du rôle, « Touchez le paysage. » et le compte des fouilles, puis
+  **les indices des pages qui dorment encore** — numérotés, le chiffre dans une pastille, le texte entier —, puis
+  « Arrêter de fouiller ». La liste défile dans la carte, jamais la page (1024 × 768). La fouille se joue sans ouvrir
+  le tiroir. « Touchez le paysage là où l'indice vous mène. » disparaît de l'écran d'équipe. La sonde garde sa phrase
+  et montre la même liste. Composant `GLIndicesCaravane` (tailles « carte » et « liste »), jamais en projection.
+- Tiroir « L'équipe » : dans l'ordre, « Les 6 cases à venir » (libellé entier, deux lignes au plus, sans points de
+  suspension), la légende des plumes en quatre puces (plume peinte et mot : « froid », « tiède », « chaud », « une
+  page dort ici » ; média absent : le mot seul), « Réserve de la caravane ». Le carnet quitte le tiroir ; le geste
+  « Lire » ouvre le même panneau sur les pages de la caravane, seules. « C'est le moment de la ou du Secrétaire. »
+  ne s'y affiche plus.
+- Hors du tour : le bandeau ne répète plus « Le prof ouvre bientôt le tour. » (la carte du moment le dit, une fois).
+  Sous la carte d'attente, « En attendant, relisez vos indices. » et les mêmes indices, en lecture seule ; de même
+  quand le tour se joue au tableau. Rien si aucune page ne dort ; jamais au poste du prof.
+- Aucune route, aucune migration, aucun réglage. Captures : `docs/captures/gl-interface/tablette-2/`.
+
+### Modifié — G&L : téléphone, connexion, choix d'équipe, une seule gemme (lot compte-1)
+
+- Une seule gemme (`DEC-114`) : composant `GLGemme` (image `GL_icone_gemme` de la médiathèque, repli 💎), à la place du jeton de la barre du haut.
+- Téléphone (`DEC-111`) : « Comprendre le jeu » et la cloche passent dans la barre du haut, à droite ; plus aucun bouton flottant sur l'écran d'un élève. La barre du bas porte les cinq onglets, sans « Plus » ni feuille « Navigation » ; elles tiennent en 360 px.
+- Tutoriel d'Olu (`DEC-111`) : jamais sur une tablette d'équipe ; une fois par compte (mémoire locale propre au compte, reprise de l'ancienne mémoire de l'appareil) ; « Refaire la visite d'Olu » le relance.
+- Connexion (`DEC-112`) : rangée de liens discrets de 44 px sous « Franchir le miroir » ; « Revoir l'intro » sous la carte, à côté de « Vos données » ; plus de numéro de version ; nouvelle accroche « Tout un monde vivant, à regarder de près. ».
+- Choix d'équipe (`DEC-112`) : grille 2 × 2 (une colonne sous 600 px) sur la table de jeu, sans « Actualiser » (la liste se relit seule) ; l'attente montre le décompte réel de la demande ; à l'expiration, « Votre demande s'est éteinte. Touchez votre équipe pour la renvoyer. ».
+
+### Modifié — G&L : le cron de déploiement garde le serveur éveillé et tient son journal (exploitation)
+
+- `scripts/auto-deploy-cron.sh` : à chaque passage (toutes les 2 minutes), entre 7 h et 22 h (heure d'`APP_TIMEZONE`, sinon heure système), appel de `GET $DEPLOY_BASE_URL/api/health` avant la recherche de mise à jour, jamais bloquant ; `AUTO_DEPLOY_KEEPALIVE=0` le coupe. Diagnostic du 08/12 : 22 arrêts « passenger-stdin » en 24 h, ligne 4 de la crontab (keepalive) absente du serveur.
+- Journal du cron (`AUTO_DEPLOY_LOG`, défaut `$APP_DIR/logs/foretmap-auto-deploy.log`, 107 Mo constatés) : au-delà de 5 Mo, ramené à ses 2 000 dernières lignes dans le même fichier (même inode : la crontab l'a ouvert en ajout) ; « Aucune mise à jour » n'y est plus écrit qu'une fois par heure (repère `.foretmap-auto-deploy.no-update.stamp` à côté du journal).
+- `docs/CRONTAB.md`, `docs/EXPLOITATION.md`, `docs/DEPLOY_DIST_ARTIFACT.md` : la ligne 4 (keepalive) devient facultative ; `scripts/ops-crontab-check.sh` la donne « facultative ». Test `tests/auto-deploy-cron.test.js` (faux `curl` : un appel à 10 h, aucun à 23 h ; journal de 6 Mo sous 1 Mo, même inode).
+
+### Modifié — G&L : les dés, le retour du jet, les choix de réponse (DEC-110)
+
+- Saisie des dés sur la carte du moment : « Lancer {n} dés » (ou, en dés physiques, la validation des faces) devient
+  le gros bouton de la carte, pleine largeur ; « Pas maintenant » n'est plus qu'un lien discret dessous (44 px). La
+  console garde son bouton ordinaire.
+- Une seule mention du rôle par carte : la plaque « …, à toi » ; la phrase « C'est le moment de… » ne s'affiche plus
+  à côté d'elle. Sorts dépliés sous le gros geste d'un autre rôle : la plaque prend le rôle du panneau ouvert
+  (l'Assistante ou l'Assistant). Les phrases restent pour les écrans sans plaque (tiroir).
+- Retour du jet : après un jet, la carte du moment de l'équipe dit, au-dessus du geste suivant, « Vous avancez de
+  {n} cases : {case}. » (« d'une case » ; recul : « Vous reculez de… »), jusqu'au geste suivant de l'équipe ou au
+  changement de phase. Mêmes données que le journal, lues dans l'état servi (aucune route nouvelle) ; rien sur la
+  tablette d'une autre équipe.
+- Choix de réponse (question de case, de page, de lecture) : chaque choix est une ligne pleine largeur, 48 px au
+  moins, texte entier, qui se touche partout, état choisi contrasté ; le bouton radio natif reste dans la ligne,
+  masqué, dans un groupe radio nommé par l'énoncé. Après le décompte, tant que rien n'est choisi : « Choisissez une
+  réponse. » sous « Valider » grisé.
+
+### Corrigé — G&L : les matières de la table de jeu semées dans la médiathèque
+
+- Les 41 images de `data/gl/medias-table/` (bois de la table, cadres, gemme de verre, socle, plumes, symboles gravés, icônes, portrait d'Olu, images de « Mon sac ») sont enregistrées dans la médiathèque G&L au démarrage du serveur et à chaque `db:migrate`, sous la clé qu'un téléversement leur donnerait (`GL_table_bois.webp` → `table_bois`) : la table de jeu ne tourne plus sur ses replis (`DEC-119`).
+- Semis idempotent (`lib/glMediasTableSeed.js`) : une clé déjà présente, par exemple une image remplacée à la main, n'est jamais réécrite ; un fichier illisible est journalisé sans arrêter les suivants ; journal « Semis des matières de la table de jeu » (`inserted`, `skipped`, `failed`) ; `GL_MEDIAS_TABLE_SEED=0` le désactive.
+
+### Modifié — G&L : pages en Markdown, projection titrée par le monde, textes des sorts
+
+- Le texte des pages se lit en Markdown (italique, gras, paragraphes) au lieu d'afficher ses astérisques : projection (« À la prochaine séance », « La page du jour »), page ouverte du carnet de la caravane, amorce de « Ma Lettre », péripétie. Rendu de la page « Le récit », sans lien, sans image, sans HTML brut (`DEC-116`).
+- La projection prend pour titre le monde et le chapitre (« Premier monde · Tropiques africains ») ; le nom de la partie n'y apparaît plus (`DEC-117`).
+- Les dix textes des sorts réécrits et posés en prod le 08/12 sont alignés mot pour mot dans `data/gl/tenir/sorts.json` ; un test de contenu garde les textes servis sans identifiant interne et dans la bonne adresse (« vous » pour un sort d'équipe, jamais pour un sort d'élève) (`DEC-115`).
+
 ### Sécurité — dépendances : `unzipper` 0.12.5 sous `exceljs`, et 25 mises à jour mineures (PR Dependabot #784)
 
 - Avis élevé GHSA-2756-j7rr-9464 (`unzipper` ≤ 0.12.3, écriture de fichier hors du dossier cible par « Zip Slip ») : `exceljs` 4.4.0, sa dernière version, exige encore `unzipper` ^0.10. Une surcharge `overrides.exceljs.unzipper` impose 0.12.5, ce qui débloque l'étape `npm audit` de la CI, rouge sur `main` depuis le 8 décembre. Lecture vérifiée : `xlsx.load` (utilisé par `lib/spreadsheet.js`) et le lecteur en flux `WorkbookReader` (seul consommateur d'`unzipper`).
