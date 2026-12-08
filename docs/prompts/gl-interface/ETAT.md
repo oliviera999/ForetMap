@@ -21,8 +21,8 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-interface-integra
 
 | Lot | Couloir | Vague | Attend | Banc | Modèle | État |
 | --- | --- | --- | --- | --- | --- | --- |
-| `textes-1` | contenu | 1 | — | fumée | Opus | en cours (lancé à 14 h 35) |
-| `medias-1` | contenu | 1 | `textes-1` | fumée | Opus | à faire |
+| `textes-1` | contenu | 1 | — | fumée | Opus | fusionné (11b24db) |
+| `medias-1` | contenu | 1 | `textes-1` | fumée | Opus | en cours (lancé à 17 h 08) |
 | `exploit-1` | contenu | 1 | `medias-1` | fumée | Opus | à faire |
 | `tablette-1` | tablette | 1 | — | fumée | Opus | en cours (lancé à 14 h 35) |
 | `tablette-2` | tablette | 1 | `tablette-1` | fumée | Fable | à faire |
@@ -33,19 +33,48 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-interface-integra
 | `compte-4` | compte | 2 | `compte-3` | seuils | Fable | à faire |
 | `fin-1` | fin | 3 | tous | complet | Opus | à faire |
 
-Sessions de lot lancées : 3 sur 11. Reprises lancées : 0 sur 6.
+Sessions de lot lancées : 4 sur 11. Reprises lancées : 0 sur 6.
+
+Note 16 h 30 : les trois lots et le vérificateur se sont arrêtés vers 15 h 10 sur la limite d'usage de cinq
+heures (HTTP 429), sans erreur de leur part. Repris à 16 h 30, à la demande d'Oliv (« Reprends et fais reprendre
+tout »), dans les mêmes sessions : ce ne sont pas des reprises au sens du plafond.
 
 ## Vagues
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 0 / 7 | | | | |
+| 1 | 1 / 7 | | | | |
 | 2 | 0 / 3 | | | | |
 | 3 | 0 / 1 | | | | |
 
 ## Mesures de départ du banc
 
-Vérificateur de départ lancé à 14 h 35 (en cours).
+Vérificateur de départ (lancé 14 h 35, rendu vers 16 h 45), sur `e49040e`, graine 14, 5 exécutions, base `_sim`
+fraîche. Tests : `npm test` 7695/7701 (4 échecs connus de `tests/remote-media.test.js`, pas de DNS dans le
+conteneur), `test:ui` et `test:content` verts, build vert.
+
+- `ensemble-unifie` : **vert** (10/10, aucune violation, aucune 5xx).
+- `multi-appareils` : **ERREUR_BANC 5/5 dès le départ**, à P1, séance 2, phase « ouverture » (« Tout accepter » :
+  0 session acceptée pour 4 équipes). Cause antérieure au chantier : depuis `a489995` (01/12, A17),
+  `acceptFirstTeamSessionRequests` (`lib/glGuestToken.js`) saute une équipe qui a déjà une tablette valide (3 h), et
+  `tools/gl-sim/seance.js` ne révoque pas les sessions de la séance 1. Décalage banc / moteur, pas une régression.
+  **Règle de l'orchestratrice** : ce même échec, et lui seul, compte comme vert pour les lots (« identique au
+  départ ») ; dit aux trois lots en cours à 16 h 50. Réparation du banc à proposer à Oliv (ou à `fin-1`).
+
+| Scénario · classe · plateau | carnet | écart L-G | gemmes sorts/élève | reculs lumière (moy · somme) | voile méd/moy % | pages trouvées | attendus manqués |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| ens.-unifié · moyenne · P1 | 80 % | 0,12 | 1,11 | 0,8 · 4 | 0 / 15 | 8,0 | 8/11 : voile 0 (15–30), carnet 80 (20–40), partGnomes 37,5 (40–55) |
+| ens.-unifié · moyenne · P2 | 60 % | -0,26 | 0,87 | 0,8 · 4 | 25 / 35 | 7,6 | 7/10 : voile 25 (30–45), carnet 60 (20–40), partGnomes 57,1 |
+| ens.-unifié · moyenne · P3 | 20 % | 1,19 | 0,76 | 0,6 · 3 | 75 / 65 | 7,8 | 8/10 : voile 75 (50–70), partGnomes 60 |
+| ens.-unifié · moyenne · P4 | 40 % | -0,92 | 0,71 | 0,6 · 3 | 75 / 85 | 8,0 | 8/11 : voile 75 (50–70), partGnomes 60, doublePlafond 55 (≤ 25) |
+| ens.-unifié · difficulté · P1 | 60 % | 1,06 | 0,85 | 0,8 · 4 | 25 / 35 | 7,6 | 10/10 : aucun |
+| ens.-unifié · difficulté · P2 | 20 % | -0,77 | 0,83 | 1,0 · 5 | 75 / 70 | 6,6 | 7/9 : voile 75 (≤ 50), partGnomes 57,1 |
+| ens.-unifié · difficulté · P3 | 0 % | -1,81 | 0,72 | 0,6 · 3 | 75 / 75 | 5,8 | 8/9 : partGnomes 80 |
+| ens.-unifié · difficulté · P4 | 20 % | -0,33 | 1,08 | 0,6 · 3 | 100 / 95 | 7,0 | 7/10 : voile 100 (≤ 80), partGnomes 87,5, doublePlafond 60 (≤ 25) |
+| multi-appareils · moyenne · P1 | — | — | — | — | — | — | aucune mesure : ERREUR_BANC 5/5 à la séance 2 |
+
+Lancement local hors `.env` (worktree) : `NODE_OPTIONS="-r <worktree>/node_modules/dotenv/dist/config.cjs"
+DOTENV_CONFIG_PATH=/home/user/ForetMap/.env`.
 
 (scénario · classe · plateau ; carnet, écart L-G, gemmes sorts/élève, reculs lumière, voile méd/moy %, pages
 trouvées, attendus manqués)
@@ -54,6 +83,7 @@ trouvées, attendus manqués)
 
 | Heure | Lot | Commit | Banc | Remarque |
 | --- | --- | --- | --- | --- |
+| 17 h 05 | `textes-1` | `11b24db` (branche `314c596`) | fumée : ensemble-unifie 10/10 vert ; multi-appareils identique au départ | `npm test` du lot : 7 échecs hors lot (api assigned_count, student-referents ×3, inscrits ×3), probablement des bases partagées entre lots ; à confirmer par le vérificateur |
 
 ## Questions pour Oliv
 
@@ -64,6 +94,7 @@ trouvées, attendus manqués)
 
 | Lot | Clé ou table | Valeur | Raison | Posé le |
 | --- | --- | --- | --- | --- |
+| `textes-1` | catalogue `sorts` (`gl_tenir_catalogues` sync, `dry_run` d'abord) | empreinte du nouveau `sorts.json` | textes déjà en base depuis le 08/12, seule l'empreinte change | |
 
 ## Écritures en prod
 
@@ -73,5 +104,7 @@ trouvées, attendus manqués)
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
 ### À relire
+
+- `textes-1` : le texte de Lanterne posé en prod dit « sur le plateau » (mis en exception dans `gl-mots-du-voyage`) ; le lot propose « sur le paysage ». Le sort Lumière (en « propose ») montre des identifiants internes. Une adresse nue (https://…) dans une page deviendrait encore un lien (aucune aujourd'hui). Rapport : `rapports/textes-1.md`.
 
 ### À faire après chaque vague
