@@ -11,12 +11,18 @@ import { GLButton } from '../ui/GLButton.jsx';
  *
  * `sansJet` : la correction seule, sans la saisie du jet (bloc « Équipe active » de la console,
  * au tableau : le jet se joue sur l'écran de l'équipe, juste au-dessus).
+ *
+ * `gros` : carte du moment de l'écran d'équipe (chantier « interface joueurs », DEC-110). Le
+ * geste du jet — « Lancer {n} dés », ou la validation des faces en dés physiques — devient le
+ * gros bouton de la carte, pleine largeur, du même style que le gros geste
+ * (`gl-tenir-moment__gros`). La console garde son bouton ordinaire.
  */
 export function GLTourDesSaisie({
   count = 2,
   desMode = 'physique',
   allowLibre = false,
   sansJet = false,
+  gros = false,
   disabled = false,
   onLancer,
 }) {
@@ -29,7 +35,7 @@ export function GLTourDesSaisie({
     <div className="gl-tour-des" data-testid="gl-tour-des">
       {sansJet ? null : desMode === 'physique' ? (
         <form
-          className="gl-inline-actions"
+          className={gros ? 'gl-tour-des__saisie gl-tour-des__saisie--gros' : 'gl-inline-actions'}
           onSubmit={(e) => {
             e.preventDefault();
             onLancer?.({ mode: 'physique', faces: faces.map(Number) });
@@ -54,13 +60,32 @@ export function GLTourDesSaisie({
               </select>
             </label>
           ))}
-          <GLButton type="submit" disabled={disabled}>
-            Saisir le jet ({faces.reduce((s, v) => s + Number(v), 0)})
+          <GLButton
+            type="submit"
+            className={gros ? 'gl-tenir-moment__gros' : undefined}
+            disabled={disabled}
+          >
+            {gros ? (
+              <span className="gl-tenir-moment__gros-libelle">
+                Saisir le jet ({faces.reduce((s, v) => s + Number(v), 0)})
+              </span>
+            ) : (
+              <>Saisir le jet ({faces.reduce((s, v) => s + Number(v), 0)})</>
+            )}
           </GLButton>
         </form>
       ) : (
-        <GLButton type="button" disabled={disabled} onClick={() => onLancer?.({ mode: 'serveur' })}>
-          Lancer {count} dés
+        <GLButton
+          type="button"
+          className={gros ? 'gl-tenir-moment__gros' : undefined}
+          disabled={disabled}
+          onClick={() => onLancer?.({ mode: 'serveur' })}
+        >
+          {gros ? (
+            <span className="gl-tenir-moment__gros-libelle">Lancer {count} dés</span>
+          ) : (
+            <>Lancer {count} dés</>
+          )}
         </GLButton>
       )}
       {allowLibre && !libreOuvert ? (
