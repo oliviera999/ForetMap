@@ -95,6 +95,31 @@ describe('GLTopBar', () => {
       expect(within(banniere).queryByText('?')).toBeNull();
     });
 
+    test('commandes de l’élève (DEC-111) : à droite de la barre, après la bourse', () => {
+      render(
+        barreEleve({
+          actions: (
+            <>
+              <button type="button">Comprendre le jeu</button>
+              <button type="button">Notifications (0 non lues)</button>
+            </>
+          ),
+        }),
+      );
+      const compte = screen.getByTestId('gl-topbar-compte');
+      const commandes = within(compte).getByTestId('gl-topbar-actions');
+      expect(
+        within(commandes)
+          .getAllByRole('button')
+          .map((b) => b.textContent),
+      ).toEqual(['Comprendre le jeu', 'Notifications (0 non lues)']);
+      // La bourse précède les commandes.
+      const bourse = within(compte).getByRole('status', { name: '3 gemmes' });
+      expect(bourse.compareDocumentPosition(commandes) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+    });
+
     test('« Mon profil » et « Déconnexion » restent atteignables au clavier, derrière le nom', () => {
       const onOpenProfile = vi.fn();
       const onLogout = vi.fn();

@@ -476,6 +476,20 @@ test.describe('GL — tablettes d’équipe par le lien de classe', () => {
     expect(tel.action.bas).toBeLessThanOrEqual(tel.nav.y + 1);
     await expect(pageEleve.locator('.gl-tenir-moment__gros')).toBeInViewport();
     await pageEleve.screenshot({ path: `${APRES}/telephone-geste-390x844.png` });
+    // DEC-111 (lot compte-1) : aucun bouton flottant sur la carte du moment ; « Comprendre le
+    // jeu » est dans la barre du haut, et la bulle d'Olu reste entière au-dessus de la barre du
+    // bas.
+    await expect(pageEleve.locator('.fm-floating-dock')).toHaveCount(0);
+    await expect(
+      pageEleve.getByRole('banner').getByRole('button', { name: 'Comprendre le jeu' }),
+    ).toBeVisible();
+    const bulles = await pageEleve
+      .locator('[data-testid="gl-tenir-action"] :is(.gl-olu-portrait, .gl-olu-bulle)')
+      .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().bottom));
+    for (const bas of bulles) expect(bas).toBeLessThanOrEqual(tel.nav.y + 1);
+    await pageEleve.screenshot({
+      path: 'docs/captures/gl-interface/compte-1/telephone-tour-390x844.png',
+    });
     const tiroirTel = await ouvrirTiroir(pageEleve);
     await expect(tiroirTel.getByTestId('gl-tenir-tiroir-bourses')).toBeVisible();
     await expect(tiroirTel.getByTestId('gl-tenir-tiroir-bourses')).toContainText('💎');

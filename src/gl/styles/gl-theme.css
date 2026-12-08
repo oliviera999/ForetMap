@@ -371,7 +371,11 @@ body.gl-body {
 
 /* —— Navigation mobile (bottom bar + drawer) —— */
 .gl-app--has-bottom-nav {
-  --gl-bottom-nav-height: 64px;
+  /*
+   * Hauteur fixe de la barre (icône peinte au-dessus d'un libellé de deux lignes au plus) : le
+   * contenu garde exactement cette marge basse, la bulle d'Olu reste entière au-dessus (`DEC-111`).
+   */
+  --gl-bottom-nav-height: 72px;
   /* Ce que l'empilement flottant doit dégager (cf. src/shared/styles/floating-dock.css). */
   --fm-safe-bottom-nav: calc(var(--gl-bottom-nav-height) + var(--safe-bottom, 0px));
 }
@@ -414,10 +418,30 @@ body.gl-body {
   align-items: stretch;
   justify-content: space-around;
   gap: 2px;
+  box-sizing: border-box;
+  height: calc(var(--gl-bottom-nav-height, 72px) + var(--safe-bottom, 0px));
   padding: 6px 8px calc(6px + var(--safe-bottom, 0px));
   background: var(--gl-color-topbar, #013a40);
   border-top: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow: 0 -4px 20px rgba(1, 58, 64, 0.2);
+}
+
+/* Les cinq onglets d'un élève (`DEC-111`) : en 360 px, un libellé passe sur deux lignes. */
+.gl-bottom-nav--tous {
+  gap: 0;
+  padding-inline: 2px;
+}
+.gl-bottom-nav--tous .gl-bottom-nav-item {
+  max-width: none;
+  padding-inline: 2px;
+}
+.gl-bottom-nav--tous .gl-bottom-nav-item .gl-tab-label {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .gl-bottom-nav-item {
@@ -3531,6 +3555,84 @@ a.gl-glossary-inline-link:hover,
 .gl-feuillet-popover .fm-speech-bubble__text {
   font-size: inherit;
   white-space: pre-wrap;
+}
+
+/*
+ * Commandes de l'écran d'un élève, à droite de la barre du haut (`DEC-111`, lot compte-1) :
+ * « Comprendre le jeu » (icône peinte de 40 px) et la cloche, cibles de 44 px. Le panneau des
+ * notifications s'ouvre vers le bas.
+ */
+.gl-topbar-actions {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--gl-space-2, 8px);
+  margin-inline-start: auto;
+}
+.gl-topbar-actions .gl-help-btn {
+  box-shadow: none;
+}
+.gl-topbar-actions .gl-help-btn--icone {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+}
+.gl-topbar-actions .gl-help-btn__icone {
+  width: 40px;
+  height: 40px;
+}
+.gl-topbar-actions .gl-notifications-bell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 22px;
+  line-height: 1;
+}
+.gl-topbar-actions .gl-notifications-panel {
+  top: calc(100% + 8px);
+  bottom: auto;
+  z-index: var(--fm-z-panel);
+  color: var(--gl-color-text);
+}
+/*
+ * Téléphone étroit : la place des deux commandes se prend sur le nom, que le médaillon de la
+ * mascotte remplace à l'œil ; il reste lu par un lecteur d'écran (nom du bouton du compte).
+ */
+@media (max-width: 640px) {
+  .gl-table .gl-topbar--table:has(.gl-topbar-actions) {
+    gap: var(--gl-space-2, 8px);
+  }
+  .gl-table .gl-topbar--table .gl-user--table:has(.gl-topbar-actions) {
+    gap: var(--gl-space-2, 8px);
+  }
+  .gl-table .gl-topbar--table:has(.gl-topbar-actions) .gl-compte__bouton .gl-user-name {
+    max-width: 5.5rem;
+  }
+  /* Sans l'icône peinte (médiathèque incomplète) : le libellé sur deux lignes, en petit. */
+  .gl-topbar-actions .gl-help-btn--comprendre:not(.gl-help-btn--icone) {
+    max-width: 5rem;
+    padding: 2px var(--gl-space-2, 8px);
+    font-size: var(--text-2xs);
+    line-height: 1.1;
+    white-space: normal;
+    text-align: center;
+  }
+}
+@media (max-width: 480px) {
+  .gl-table .gl-topbar--table .gl-compte__bouton:has(.gl-topbar-medaillon) {
+    padding-inline-end: 4px;
+  }
+  .gl-table .gl-topbar--table .gl-compte__bouton:has(.gl-topbar-medaillon) .gl-user-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
 }
 
 /*

@@ -2321,24 +2321,12 @@
   padding-bottom: calc(var(--gl-bottom-nav-height) + var(--safe-bottom, 0px));
 }
 /*
- * Les commandes flottantes (aide, notifications, en bas à droite) ne couvrent pas la carte du
- * moment : la colonne d'action leur laisse la place en fin de défilement, et, sur un téléphone
- * où la feuille est courte, une gouttière à droite.
+ * Plus aucune commande flottante sur l'écran d'un élève (`DEC-111`, lot compte-1) : « Comprendre
+ * le jeu » et la cloche sont dans la barre du haut. La colonne d'action et le tiroir n'ont plus à
+ * leur laisser de gouttière.
  */
 .gl-app--ecran-equipe .gl-tenir-ecran__action {
-  padding-bottom: calc(var(--gl-space-3) + 2 * var(--gl-tap-target, 44px) + 2 * var(--fm-dock-gap));
-}
-@media (max-width: 640px) {
-  .gl-app--ecran-equipe .gl-tenir-ecran__action {
-    padding-bottom: var(--gl-space-3);
-    padding-inline-end: calc(var(--fm-dock-inset) + var(--gl-tap-target, 44px) + var(--gl-space-2));
-  }
-  /* Le tiroir prend toute la largeur : la fin de son contenu se dégage des commandes. */
-  .gl-app--ecran-equipe .gl-tenir-tiroir__corps {
-    padding-bottom: calc(
-      var(--gl-space-3) + 2 * var(--gl-tap-target, 44px) + 2 * var(--fm-dock-gap)
-    );
-  }
+  padding-bottom: var(--gl-space-3);
 }
 
 /*

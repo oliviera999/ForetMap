@@ -2,8 +2,10 @@ import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 
 /**
- * Montage réel d'`AppGL` (lot compte-1, avant toute retouche de la barre) : la branche d'un
- * compte d'élève doit monter sans lever, poser sa barre du haut et ses commandes. Patron :
+ * Montage réel d'`AppGL` (posé par le lot compte-1 avant toute retouche de la barre) : la branche
+ * d'un compte d'élève doit monter sans lever, poser sa barre du haut et ses commandes. Depuis
+ * `DEC-111` : « Comprendre le jeu » et la cloche sont dans la barre du haut de l'élève (aucun
+ * bouton flottant), et la barre du bas d'un téléphone porte ses cinq onglets, sans « Plus ». Patron :
  * `tests-ui/AppShellWiring.test.jsx` (CLAUDE.md : « Refactorer un composant racine → poser
  * d'abord un test de montage »). Seuls le transport, le temps réel et les grosses vues sont
  * simulés ; la barre, le dock d'aide et la cloche restent réels.
@@ -19,6 +21,7 @@ const MODULES = vi.hoisted(() => ({
   loreGlossaryEnabled: true,
   introEnabled: true,
   voyageurEnabled: true,
+  playerJournalEnabled: true,
   tableDeJeuEnabled: true,
 }));
 const routes = vi.hoisted(() => ({ overrides: {} }));
@@ -147,5 +150,53 @@ describe('AppGL — montage du compte d’un élève (barre et commandes)', () =
     await waitFor(() =>
       expect(screen.getAllByRole('button', { name: /^Notifications/ })).toHaveLength(1),
     );
+  });
+
+  test('élève : « Comprendre le jeu » et la cloche dans la barre du haut, aucun flottant', async () => {
+    vueTelephone(1280);
+    const { container } = render(<AppGL />);
+    const barre = await screen.findByRole('banner');
+    await waitFor(() =>
+      expect(within(barre).getByRole('button', { name: 'Comprendre le jeu' })).toBeInTheDocument(),
+    );
+    expect(within(barre).getByRole('button', { name: /^Notifications/ })).toBeInTheDocument();
+    const commandes = within(barre).getByTestId('gl-topbar-actions');
+    // Ordre : « Comprendre le jeu », puis la cloche, tout à droite.
+    const boutons = within(commandes).getAllByRole('button');
+    expect(boutons[0]).toHaveAccessibleName('Comprendre le jeu');
+    expect(boutons[boutons.length - 1]).toHaveAccessibleName(/^Notifications/);
+    expect(container.querySelector('.fm-floating-dock')).toBeNull();
+  });
+
+  test('téléphone (390 px) : cinq onglets en bas, sans « Plus » ni feuille « Navigation »', async () => {
+    vueTelephone(390);
+    const { container } = render(<AppGL />);
+    const nav = await screen.findByRole('tablist', { name: 'Navigation principale' });
+    await waitFor(() =>
+      expect(
+        within(nav)
+          .getAllByRole('tab')
+          .map((t) => t.textContent),
+      ).toEqual(['Mon sac', 'Le chemin', 'Le carnet', 'La nature', 'La caravane']),
+    );
+    expect(screen.queryByRole('button', { name: /Plus d'onglets/ })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: 'Navigation' })).toBeNull();
+    const barre = screen.getByRole('banner');
+    expect(within(barre).getByRole('button', { name: 'Comprendre le jeu' })).toBeInTheDocument();
+    expect(container.querySelector('.fm-floating-dock')).toBeNull();
+  });
+
+  test('staff : ses commandes restent dans l’empilement flottant', async () => {
+    session.current = {
+      token: 'jeton-mj',
+      auth: { userType: 'gl_admin', userId: 3, displayName: 'Prof Test', roleSlug: 'gl_mj' },
+    };
+    vueTelephone(1280);
+    const { container } = render(<AppGL />);
+    await screen.findByRole('banner');
+    await waitFor(() => expect(container.querySelector('.fm-floating-dock')).not.toBeNull());
+    const dock = container.querySelector('.fm-floating-dock');
+    expect(within(dock).getByRole('button', { name: 'Comprendre le jeu' })).toBeInTheDocument();
+    expect(screen.queryByTestId('gl-topbar-actions')).toBeNull();
   });
 });
