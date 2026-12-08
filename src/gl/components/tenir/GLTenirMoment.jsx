@@ -310,10 +310,13 @@ export function GLTenirMoment({
         <>
           {plaque}
           <p className="gl-hint gl-role-conseil">{ROLES_EN_CONSEIL.lancer}</p>
+          {/* DEC-110 : le jet est le gros bouton de la carte ; « Pas maintenant », un lien
+              discret dessous. */}
           <GLTourDesSaisie
             key={`des-${des}`}
             count={des}
             desMode={settings?.des_mode_effectif || 'serveur'}
+            gros
             disabled={occupe}
             onLancer={(body) => onLancer?.(body)}
           />
@@ -322,6 +325,7 @@ export function GLTenirMoment({
               type="button"
               variant="ghost"
               size="sm"
+              className="gl-tenir-moment__lien"
               disabled={occupe}
               onClick={onQuitterSaisie}
               data-testid="gl-tenir-quitter-saisie"

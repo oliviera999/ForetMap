@@ -2433,6 +2433,42 @@
 }
 
 /*
+ * Saisie des dés (DEC-110) : le jet est le gros bouton de la carte, pleine largeur ; en dés
+ * physiques, les faces sur une ligne, la validation dessous. « Pas maintenant » n'est qu'un
+ * lien discret, centré sous le geste (cible tactile de 44 px gardée).
+ */
+.gl-tour-des__saisie--gros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gl-space-2);
+}
+.gl-tour-des__saisie--gros .gl-tour-des__face select {
+  min-height: var(--gl-tap-target, 44px);
+  min-width: 64px;
+  font-size: var(--text-lg);
+}
+.gl-tour-des__saisie--gros .gl-tenir-moment__gros {
+  flex: 1 0 100%;
+}
+.gl-tenir-moment__lien.gl-btn {
+  justify-self: center;
+  min-height: var(--gl-tap-target, 44px);
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--gl-color-text-muted);
+  text-decoration: underline;
+}
+@media (hover: hover) {
+  .gl-tenir-moment__lien.gl-btn:hover:not(:disabled) {
+    border-color: transparent;
+    background: transparent;
+    color: var(--gl-color-text);
+  }
+}
+
+/*
  * Table de jeu, le plateau (lot ecrans-9, décisions 34 et 38) : en « Tenir », interrupteur
  * `modules.table_de_jeu_enabled` allumé. Doc : `docs/GL_TABLE_DE_JEU.md`.
  * 1. Les cases gravées : la pierre gravée de la médiathèque (`GL_symbole_*`) au diamètre de la

@@ -315,10 +315,41 @@ describe('GLTenirMoment', () => {
     );
     expect(blocsVisibles()).toEqual(['gl-tour-des']);
     expect(screen.getByText('C’est le moment de la ou du Gestionnaire.')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Lancer 2 dés' }));
+    // DEC-110 : « Lancer 2 dés » est le gros bouton de la carte ; « Pas maintenant », un lien.
+    const lancer = screen.getByRole('button', { name: 'Lancer 2 dés' });
+    expect(lancer).toHaveClass('gl-tenir-moment__gros');
+    const sortie = screen.getByTestId('gl-tenir-quitter-saisie');
+    expect(sortie).toHaveTextContent('Pas maintenant');
+    expect(sortie).toHaveClass('gl-tenir-moment__lien');
+    expect(sortie).not.toHaveClass('gl-tenir-moment__gros');
+    // Le lien vient sous le geste.
+    expect(lancer.compareDocumentPosition(sortie) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(lancer);
     expect(onLancer).toHaveBeenCalledWith({ mode: 'serveur' });
-    fireEvent.click(screen.getByTestId('gl-tenir-quitter-saisie'));
+    fireEvent.click(sortie);
     expect(onQuitterSaisie).toHaveBeenCalledTimes(1);
+  });
+
+  test('saisie des dés physiques : la validation des faces est le gros bouton', () => {
+    const onLancer = vi.fn();
+    const moment = momentDeLEquipe({ saisieDes: true, maintenant: gestes(), phase: 'jeu' });
+    render(
+      <GLTenirMoment
+        moment={moment}
+        gameId={7}
+        settings={{ des_mode_effectif: 'physique' }}
+        des={2}
+        onLancer={onLancer}
+        onQuitterSaisie={vi.fn()}
+      />,
+    );
+    fireEvent.change(screen.getByLabelText('Dé 1'), { target: { value: '4' } });
+    fireEvent.change(screen.getByLabelText('Dé 2'), { target: { value: '3' } });
+    const valider = screen.getByRole('button', { name: 'Saisir le jet (7)' });
+    expect(valider).toHaveClass('gl-tenir-moment__gros');
+    expect(screen.getByTestId('gl-tenir-quitter-saisie')).toHaveClass('gl-tenir-moment__lien');
+    fireEvent.click(valider);
+    expect(onLancer).toHaveBeenCalledWith({ mode: 'physique', faces: [4, 3] });
   });
 
   test('jet saisi : « Jet saisi : le prof valide. »', () => {
