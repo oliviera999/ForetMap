@@ -1,5 +1,6 @@
 import { GLButton } from '../ui/GLButton.jsx';
 import { GLTenirQuestionCard } from './GLTenirQuestionCard.jsx';
+import { GLPageTexte } from '../GLPageTexte.jsx';
 import { encorePagesDeVeillee } from '../../constants/tenirTextes.js';
 
 const ETAT_LABELS = {
@@ -111,7 +112,7 @@ export function GLCarnetClasseView({ chasse, teamId = null, readOnly = false }) 
             style={page.palissementPct > 0 ? { opacity: 1 - page.palissementPct / 100 } : undefined}
           >
             {page.feuillet?.incipit ? <p>{page.feuillet.incipit}</p> : null}
-            {page.feuillet?.texte ? <p>{page.feuillet.texte}</p> : null}
+            <GLPageTexte texte={page.feuillet?.texte} />
           </div>
           {page.peutTenir && page.question ? (
             <GLTenirQuestionCard

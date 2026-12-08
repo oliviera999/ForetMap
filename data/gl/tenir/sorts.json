@@ -57,7 +57,7 @@
       },
       "cible": "pion_equipe",
       "execution": "auto",
-      "effet_court": "avance ou recule du nombre de cases choisi, 2 gemmes par case ; la case d'arrivée ne s'applique pas (réglage tenir_progression_applique_case)",
+      "effet_court": "Avancez ou reculez du nombre de cases que vous choisissez, 6 au plus : 2 gemmes par case. La case d'arrivée ne joue pas.",
       "effet_auto_json": {
         "type": "move_delta",
         "pas_libre": true,
@@ -155,7 +155,7 @@
       },
       "cible": "zone_endormie_proche",
       "execution": "auto",
-      "effet_court": "la zone endormie la plus proche du pion devient revelee",
+      "effet_court": "La cachette de la page la plus proche de votre mascotte se dessine sur le plateau, pour toute la caravane.",
       "effet_auto_json": {
         "type": "reveler_zone",
         "selection": "plus_proche_du_pion",
@@ -206,7 +206,7 @@
       },
       "cible": "autre_equipe",
       "execution": "auto",
-      "effet_court": "+3 cases à la cible, sans effets de case ni tour consommé",
+      "effet_court": "L'équipe de votre choix avance de 3 cases. Sa case d'arrivée ne joue pas, et elle garde son tour.",
       "effet_auto_json": {
         "type": "move_delta_cible",
         "delta": 3,
@@ -232,7 +232,7 @@
       },
       "cible": "toutes_equipes",
       "execution": "auto",
-      "effet_court": "+1 fouille à chaque équipe ce tour",
+      "effet_court": "Chaque équipe a une fouille de plus ce tour.",
       "effet_auto_json": {
         "type": "fouilles_bonus",
         "delta": 1,
@@ -282,7 +282,7 @@
       },
       "cible": "pion_equipe",
       "execution": "auto",
-      "effet_court": "la prochaine case Souffle n'a pas d'effet sur l'équipe",
+      "effet_court": "La prochaine case Souffle ne vous fait rien.",
       "effet_auto_json": {
         "type": "ignorer_prochaine_case_souffle"
       },
@@ -383,7 +383,7 @@
       },
       "cible": "prof",
       "execution": "prof",
-      "effet_court": "poser une question au prof hors cartes",
+      "effet_court": "Pendant l'activité, votre équipe pose une question de plus au prof.",
       "effet_auto_json": null,
       "chapitre_ouverture": 1,
       "nouveau": false
@@ -403,7 +403,7 @@
       },
       "cible": "autre_equipe",
       "execution": "prof",
-      "effet_court": "30 s avec une autre équipe",
+      "effet_court": "30 secondes pour demander conseil à une autre équipe.",
       "effet_auto_json": null,
       "chapitre_ouverture": 2,
       "nouveau": false
@@ -505,7 +505,7 @@
       },
       "cible": "eleve",
       "execution": "prof",
-      "effet_court": "reporter un rendu",
+      "effet_court": "Tu rends un travail plus tard, avec l'accord du prof.",
       "effet_auto_json": null,
       "chapitre_ouverture": 3,
       "nouveau": false
@@ -600,7 +600,7 @@
       },
       "cible": "composition_equipes",
       "execution": "prof",
-      "effet_court": "choisir son équipe au prochain chapitre (épingle de composition)",
+      "effet_court": "Tu choisis ton équipe pour le prochain chapitre.",
       "effet_auto_json": null,
       "chapitre_ouverture": 3,
       "nouveau": true
@@ -620,7 +620,7 @@
       },
       "cible": "eleve",
       "execution": "prof",
-      "effet_court": "vert + au bulletin : le but de l'année (8 gemmes)",
+      "effet_court": "Le but de l'année : un vert + au bulletin, donné par le prof.",
       "effet_auto_json": null,
       "chapitre_ouverture": "retour",
       "nouveau": false
