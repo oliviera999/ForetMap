@@ -43,6 +43,9 @@ set -euo pipefail
 # - AUTO_DEPLOY_KEEPALIVE : 0 pour couper le keepalive (`GET $DEPLOY_BASE_URL/api/health` à chaque
 #   passage entre 7 h et 22 h, heure d'APP_TIMEZONE sinon heure système ; défaut 1). Il remplace
 #   la ligne 4 de docs/CRONTAB.md, devenue facultative.
+# - AUTO_DEPLOY_LOG : journal de ce cron (défaut $APP_DIR/logs/foretmap-auto-deploy.log). Au-delà
+#   de 5 Mo, ramené à ses 2 000 dernières lignes ; « Aucune mise à jour » y est écrit une fois par
+#   heure au plus (repère : .foretmap-auto-deploy.no-update.stamp, à côté). Absent : rien.
 #
 # Prérequis:
 # - DEPLOY_SECRET recommandé (même valeur que celle de l'application) — chargé depuis
@@ -295,6 +298,42 @@ keep_app_awake() {
   return 0
 }
 
+# Journal du cron (AUTO_DEPLOY_LOG) : au-delà de 5 Mo, on n'en garde que les 2 000 dernières
+# lignes (107 Mo constatés le 08/12/2026). Le MÊME fichier est réécrit (`cat > journal`, pas de
+# `mv`) : la crontab l'a ouvert en ajout (`>>`) pour ce passage, il doit garder son inode. Journal
+# absent (crontab qui écrit ailleurs) : rien. Best-effort : ne fait jamais échouer le script.
+rotate_deploy_log() {
+  local log_file="$AUTO_DEPLOY_LOG"
+  [[ -f "$log_file" ]] || return 0
+  local size
+  size="$(wc -c <"$log_file" 2>/dev/null | tr -d '[:space:]' || true)"
+  [[ "$size" =~ ^[0-9]+$ ]] || return 0
+  ((size > 5 * 1024 * 1024)) || return 0
+  local tmp
+  tmp="$(mktemp "${log_file}.XXXXXX" 2>/dev/null)" || return 0
+  if tail -n 2000 "$log_file" >"$tmp" 2>/dev/null; then
+    cat "$tmp" >"$log_file" 2>/dev/null || true
+  fi
+  rm -f "$tmp" 2>/dev/null || true
+  return 0
+}
+
+# « Aucune mise à jour » : une ligne par heure au plus au lieu d'une toutes les deux minutes. Le
+# repère est un petit fichier d'état à côté du journal ; journal absent : écrit à chaque passage,
+# comme avant.
+log_no_update() {
+  local log_file="$AUTO_DEPLOY_LOG"
+  if [[ -f "$log_file" ]]; then
+    local stamp
+    stamp="$(dirname "$log_file")/.foretmap-auto-deploy.no-update.stamp"
+    if [[ -f "$stamp" ]] && [[ -n "$(find "$stamp" -mmin -60 2>/dev/null)" ]]; then
+      return 0
+    fi
+    touch "$stamp" 2>/dev/null || true
+  fi
+  log "$@"
+}
+
 # Lock simple anti-cron concurrent
 if ! mkdir "$DEPLOY_LOCK_DIR" 2>/dev/null; then
   log "Un déploiement est déjà en cours, sortie."
@@ -324,9 +363,11 @@ else
     "$DEPLOY_ENV_FILE n'existe pas : le cron tourne sans DEPLOY_SECRET ni DEPLOY_AUTO_MIGRATE. Corriger DEPLOY_ENV_FILE dans la crontab (défaut : \$APP_DIR/.env)."
 fi
 
-# Après le `.env` : APP_TIMEZONE et AUTO_DEPLOY_KEEPALIVE peuvent y être posés.
+# Après le `.env` : APP_TIMEZONE, AUTO_DEPLOY_KEEPALIVE et AUTO_DEPLOY_LOG peuvent y être posés.
 AUTO_DEPLOY_KEEPALIVE="${AUTO_DEPLOY_KEEPALIVE:-1}"
+AUTO_DEPLOY_LOG="${AUTO_DEPLOY_LOG:-$APP_DIR/logs/foretmap-auto-deploy.log}"
 keep_app_awake
+rotate_deploy_log
 
 # `node` et `npm` de l'application : sans eux, rien ne peut être contrôlé, posé ni migré, et
 # aucune alerte ne peut partir (ops-alert.js). On s'arrête avant de toucher aux sources.
@@ -398,7 +439,7 @@ if [[ "$LOCAL_SHA" == "$REMOTE_SHA" ]]; then
       exit 1
     fi
   fi
-  log "Aucune mise à jour (HEAD=$LOCAL_SHA)."
+  log_no_update "Aucune mise à jour (HEAD=$LOCAL_SHA)."
   exit 0
 fi
 

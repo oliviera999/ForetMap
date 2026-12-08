@@ -117,3 +117,85 @@ test('keepalive : coupé par AUTO_DEPLOY_KEEPALIVE=0, même à 10 h', { skip }, 
     assert.deepEqual(curl.calls(), []);
   });
 });
+
+test(
+  'journal de 6 Mo : retombe sous 1 Mo, mêmes dernières lignes, même inode',
+  { skip },
+  async () => {
+    await withSandbox(async (sandbox, server) => {
+      const logFile = path.join(sandbox.root, 'logs', 'foretmap-auto-deploy.log');
+      fs.mkdirSync(path.dirname(logFile), { recursive: true });
+      const line = (i) =>
+        `[2026-12-08 07:00:00] Aucune mise à jour (HEAD=${String(i).padStart(40, '0')}).\n`;
+      const fd = fs.openSync(logFile, 'w');
+      let i = 0;
+      while (fs.fstatSync(fd).size < 6 * 1024 * 1024) {
+        fs.writeSync(fd, Array.from({ length: 1000 }, () => line(i++)).join(''));
+      }
+      fs.closeSync(fd);
+      const before = fs.statSync(logFile);
+      assert.ok(before.size > 6 * 1024 * 1024);
+
+      const run = await runCron(sandbox, server.baseUrl, { AUTO_DEPLOY_LOG: bashPath(logFile) });
+      assert.equal(run.code, 0, run.out);
+      const after = fs.statSync(logFile);
+      assert.equal(after.ino, before.ino, 'le journal doit garder son inode');
+      assert.ok(after.size < 1024 * 1024, `taille après : ${after.size}`);
+      const lines = fs.readFileSync(logFile, 'utf8').split('\n').filter(Boolean);
+      assert.equal(lines.length, 2000);
+      assert.equal(`${lines.at(-1)}\n`, line(i - 1));
+      // Aucun fichier temporaire laissé à côté du journal.
+      assert.deepEqual(
+        fs
+          .readdirSync(path.dirname(logFile))
+          .filter((f) => f.startsWith('foretmap-auto-deploy.log.')),
+        [],
+      );
+
+      // Sous 5 Mo : le journal n'est plus touché.
+      fs.appendFileSync(logFile, 'ligne ajoutée\n');
+      const kept = fs.readFileSync(logFile, 'utf8');
+      const again = await runCron(sandbox, server.baseUrl, { AUTO_DEPLOY_LOG: bashPath(logFile) });
+      assert.equal(again.code, 0, again.out);
+      assert.equal(fs.readFileSync(logFile, 'utf8'), kept);
+    });
+  },
+);
+
+test(
+  '« Aucune mise à jour » : une fois par heure quand le journal existe, à chaque passage sinon',
+  { skip },
+  async () => {
+    await withSandbox(async (sandbox, server) => {
+      const logFile = path.join(sandbox.root, 'logs', 'foretmap-auto-deploy.log');
+      fs.mkdirSync(path.dirname(logFile), { recursive: true });
+      fs.writeFileSync(logFile, '');
+      const env = { AUTO_DEPLOY_LOG: bashPath(logFile) };
+
+      const first = await runCron(sandbox, server.baseUrl, env);
+      assert.equal(first.code, 0, first.out);
+      assert.match(first.out, /Aucune mise à jour/);
+      const stamp = path.join(path.dirname(logFile), '.foretmap-auto-deploy.no-update.stamp');
+      assert.ok(fs.existsSync(stamp), 'repère posé à côté du journal');
+
+      const second = await runCron(sandbox, server.baseUrl, env);
+      assert.equal(second.code, 0, second.out);
+      assert.doesNotMatch(second.out, /Aucune mise à jour/);
+      // Le reste du passage s'écrit comme avant.
+      assert.match(second.out, /Fetch de origin\//);
+
+      // Repère vieux de plus d'une heure : la ligne revient.
+      const old = new Date(Date.now() - 61 * 60 * 1000);
+      fs.utimesSync(stamp, old, old);
+      const third = await runCron(sandbox, server.baseUrl, env);
+      assert.match(third.out, /Aucune mise à jour/);
+
+      // Journal absent : comportement d'avant, la ligne à chaque passage.
+      const absent = { AUTO_DEPLOY_LOG: bashPath(path.join(sandbox.root, 'nulle-part.log')) };
+      for (let k = 0; k < 2; k += 1) {
+        const run = await runCron(sandbox, server.baseUrl, absent);
+        assert.match(run.out, /Aucune mise à jour/);
+      }
+    });
+  },
+);
