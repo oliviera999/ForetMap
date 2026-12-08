@@ -22,8 +22,8 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-interface-integra
 | Lot | Couloir | Vague | Attend | Banc | Modèle | État |
 | --- | --- | --- | --- | --- | --- | --- |
 | `textes-1` | contenu | 1 | — | fumée | Opus | fusionné (11b24db) |
-| `medias-1` | contenu | 1 | `textes-1` | fumée | Opus | en cours (lancé à 17 h 08) |
-| `exploit-1` | contenu | 1 | `medias-1` | fumée | Opus | à faire |
+| `medias-1` | contenu | 1 | `textes-1` | fumée | Opus | fusionné (6af33d2) |
+| `exploit-1` | contenu | 1 | `medias-1` | fumée | Opus | en cours (lancé à 17 h 42) |
 | `tablette-1` | tablette | 1 | — | fumée | Opus | en cours (lancé à 14 h 35) |
 | `tablette-2` | tablette | 1 | `tablette-1` | fumée | Fable | à faire |
 | `tablette-3` | tablette | 1 | `tablette-2` | fumée | Opus | à faire |
@@ -33,7 +33,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-interface-integra
 | `compte-4` | compte | 2 | `compte-3` | seuils | Fable | à faire |
 | `fin-1` | fin | 3 | tous | complet | Opus | à faire |
 
-Sessions de lot lancées : 4 sur 11. Reprises lancées : 0 sur 6.
+Sessions de lot lancées : 5 sur 11. Reprises lancées : 0 sur 6.
 
 Note 16 h 30 : les trois lots et le vérificateur se sont arrêtés vers 15 h 10 sur la limite d'usage de cinq
 heures (HTTP 429), sans erreur de leur part. Repris à 16 h 30, à la demande d'Oliv (« Reprends et fais reprendre
@@ -43,7 +43,7 @@ tout »), dans les mêmes sessions : ce ne sont pas des reprises au sens du plaf
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 1 / 7 | | | | |
+| 1 | 2 / 7 | | | | |
 | 2 | 0 / 3 | | | | |
 | 3 | 0 / 1 | | | | |
 
@@ -84,6 +84,7 @@ trouvées, attendus manqués)
 | Heure | Lot | Commit | Banc | Remarque |
 | --- | --- | --- | --- | --- |
 | 17 h 05 | `textes-1` | `11b24db` (branche `314c596`) | fumée : ensemble-unifie 10/10 vert ; multi-appareils identique au départ | `npm test` du lot : 7 échecs hors lot (api assigned_count, student-referents ×3, inscrits ×3), probablement des bases partagées entre lots ; à confirmer par le vérificateur |
+| 17 h 40 | `medias-1` | `6af33d2` (branche `a13948d`) | fumée : ensemble-unifie 10/10 vert ; multi-appareils identique au départ | Semis appelé aussi dans `server.js` (tâche détachée), car `initSchema()` ne tourne en prod qu'avec une migration ; coupé en `NODE_ENV=test` sauf `GL_MEDIAS_TABLE_SEED=1`. `npm test` : 4 remote-media + 3 `api.test.js` instables, hors lot |
 
 ## Questions pour Oliv
 
@@ -104,6 +105,8 @@ trouvées, attendus manqués)
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
 ### À relire
+
+- `medias-1` : écart choisi par le lot, le semis part aussi de `server.js` au démarrage (sinon jamais en prod sans migration). Après déploiement : 41 clés dans `_keys.json`, journal « Semis des matières de la table de jeu » `inserted: 41, failed: 0`.
 
 - `textes-1` : le texte de Lanterne posé en prod dit « sur le plateau » (mis en exception dans `gl-mots-du-voyage`) ; le lot propose « sur le paysage ». Le sort Lumière (en « propose ») montre des identifiants internes. Une adresse nue (https://…) dans une page deviendrait encore un lien (aucune aujourd'hui). Rapport : `rapports/textes-1.md`.
 
