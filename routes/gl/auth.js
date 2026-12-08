@@ -117,12 +117,15 @@ async function signGlToken(payload, { notAfter = null, tokenEpoch } = {}) {
   }
   const full = { ...payload, tokenEpoch: Number(epoch || 0), product: 'gl' };
   if (notAfter == null) return signAuthToken(full);
-  const now = Math.floor(Date.now() / 1000);
   const { baseSeconds } = await getAuthJwtTtls();
+  // `exp` posé en absolu, à partir de la même lecture de l'horloge : avec `expiresIn`,
+  // jsonwebtoken relit l'heure pour `iat` et, si une seconde tombe entre les deux lectures,
+  // le jeton dépassait `notAfter` d'une seconde.
+  const now = Math.floor(Date.now() / 1000);
   const expiresIn = Math.min(Number(baseSeconds), Math.floor(Number(notAfter)) - now);
   if (!Number.isFinite(expiresIn) || expiresIn <= 0) return null;
   const sessionStartedAt = Number(payload?.sessionStartedAt) || now;
-  return signJwtToken({ ...full, sessionStartedAt }, JWT_SECRET, { expiresIn });
+  return signJwtToken({ ...full, sessionStartedAt, iat: now, exp: now + expiresIn }, JWT_SECRET);
 }
 
 /** Il reste moins que cela au jeton de l'acteur : la prise de contrôle est refusée (A22). */
