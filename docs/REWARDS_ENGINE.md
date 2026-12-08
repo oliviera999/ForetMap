@@ -99,5 +99,6 @@ G&L devra respecter.
   la console MJ, export `badges.csv`. **Aucun badge ne donne de ressource, aucun classement.**
 - Tests : `tests/gl-rewards-engine.test.js`, `tests/gl-rewards-backfill.test.js`,
   `tests-ui/gl/GLRewardsPanel.test.jsx`, `tests-ui/gl/GLSeuilBadges.test.jsx` (la ligne repliée de
-  « Mon sac »), `tests-ui/gl/GLTenirRewardsPanel.test.jsx`, et le
+  « Mon sac » ; sa vitrine passe `sansVerrou` au panneau commun : un badge à obtenir montre son
+  dessin, pas un cadenas), `tests-ui/gl/GLTenirRewardsPanel.test.jsx`, et le
   contrat commun `tests/rewards-new-badges.test.js`.

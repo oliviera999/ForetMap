@@ -139,10 +139,14 @@ export function GLSeuilBadges({ modules = null }) {
         className="gl-rewards gl-seuil-vitrine"
         testId="gl-seuil-vitrine"
       >
-        {/* La vitrine complète : le panneau commun, en consultation (la fête se joue sur la ligne). */}
+        {/*
+          La vitrine complète : le panneau commun, en consultation (la fête se joue sur la ligne),
+          sans cadenas — un badge à obtenir y montre son dessin.
+        */}
         <RewardsPanel
           data={data}
           readOnly
+          sansVerrou
           title="Mes badges"
           headingLevel={3}
           testId="gl-rewards-panel"

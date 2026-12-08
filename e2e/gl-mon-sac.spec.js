@@ -316,6 +316,8 @@ test.describe('GL — « Mon sac », deux états (lot ecrans-8)', () => {
     await proches.getByRole('button', { name: 'Voir tous mes badges' }).click();
     const feuille = page.getByRole('dialog', { name: 'Mes badges' });
     await expect(feuille.getByTestId('gl-rewards-panel')).toBeVisible();
+    // La vitrine complète : un badge à obtenir montre son dessin, jamais un cadenas.
+    expect(await feuille.innerText()).not.toContain('🔒');
     await page.keyboard.press('Escape');
     await expect(feuille).toHaveCount(0);
 

@@ -213,6 +213,11 @@ describe('GLSeuilBadges (« Mes badges » en une ligne, DEC-108)', () => {
     expect(within(vitrine).getByText('La chasse')).toBeInTheDocument();
     expect(within(vitrine).getByText('Esprit d’équipe')).toBeInTheDocument();
     expect(within(vitrine).getByText('Conteur')).toBeInTheDocument();
+    // Aucun cadenas : un badge à obtenir montre son dessin.
+    expect(vitrine.textContent).not.toContain('🔒');
+    const conteur = vitrine.querySelector('[data-reward="journal.articles"]');
+    expect(conteur).toHaveAttribute('data-earned', 'false');
+    expect(conteur.querySelector('.reward-card__emoji')).toHaveTextContent('✍️');
     // La feuille se ferme : on revient à la ligne.
     await user.keyboard('{Escape}');
     await waitFor(() => expect(screen.queryByTestId('gl-rewards-panel')).not.toBeInTheDocument());
