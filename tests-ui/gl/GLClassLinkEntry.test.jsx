@@ -177,7 +177,8 @@ describe('GLClassLinkEntry — la liste et le décompte vivent seuls (DEC-112)',
   beforeEach(() => {
     apiGlMock.mockReset();
     demandeMock.mockReset();
-    vi.useFakeTimers({ shouldAdvanceTime: true });
+    // Horloge entièrement simulée : la charge de la machine ne change rien au résultat.
+    vi.useFakeTimers();
   });
   afterEach(() => {
     vi.useRealTimers();
@@ -202,12 +203,15 @@ describe('GLClassLinkEntry — la liste et le décompte vivent seuls (DEC-112)',
     };
     apiGlMock.mockResolvedValueOnce(ouverture).mockResolvedValue(plusTard);
     render(<GLClassLinkEntry initialToken="jeton-du-qr" onSession={vi.fn()} />);
-    await waitFor(() => screen.getByTestId('gl-class-link-team-11'));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(screen.getByTestId('gl-class-link-team-11')).toBeTruthy();
     expect(screen.queryByTestId('gl-class-link-team-13')).toBeNull();
     await act(async () => {
-      vi.advanceTimersByTime(60_000);
+      await vi.advanceTimersByTimeAsync(60_000);
     });
-    await waitFor(() => screen.getByTestId('gl-class-link-team-13'));
+    expect(screen.getByTestId('gl-class-link-team-13')).toBeTruthy();
     expect(apiGlMock).toHaveBeenLastCalledWith('/api/gl/class-link/open', 'POST', {
       token: 'jeton-du-qr',
     });
@@ -224,12 +228,18 @@ describe('GLClassLinkEntry — la liste et le décompte vivent seuls (DEC-112)',
     });
     demandeMock.mockResolvedValue({ statut: 'en_attente' });
     render(<GLClassLinkEntry initialToken="jeton-du-qr" onSession={vi.fn()} />);
-    fireEvent.click(await screen.findByTestId('gl-class-link-team-11'));
-    await screen.findByTestId('gl-class-link-attente');
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    fireEvent.click(screen.getByTestId('gl-class-link-team-11'));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(screen.getByTestId('gl-class-link-attente')).toBeTruthy();
     expect(screen.getByTestId('gl-class-link-decompte').textContent).toBe('02:00');
     await act(async () => {
-      vi.advanceTimersByTime(30_000);
+      await vi.advanceTimersByTimeAsync(30_000);
     });
-    expect(screen.getByTestId('gl-class-link-decompte').textContent).toMatch(/^01:3\d$/);
+    expect(screen.getByTestId('gl-class-link-decompte').textContent).toBe('01:30');
   });
 });
