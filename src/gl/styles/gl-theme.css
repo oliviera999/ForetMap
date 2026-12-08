@@ -2124,6 +2124,13 @@ a.gl-glossary-inline-link:hover,
   object-fit: contain;
   line-height: 1;
 }
+img.gl-gemme {
+  width: var(--gl-gemme-cote, 1em);
+  height: var(--gl-gemme-cote, 1em);
+}
+.gl-gemme--repli {
+  font-size: var(--gl-gemme-cote, 1em);
+}
 
 .gl-vitality-badge {
   display: inline-flex;

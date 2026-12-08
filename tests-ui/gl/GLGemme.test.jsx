@@ -32,14 +32,13 @@ describe('GLGemme — une seule gemme', () => {
     expect(gemme).toHaveAttribute('src', '/uploads/media-library/icone_gemme.webp');
     expect(gemme).toHaveAttribute('alt', '');
     expect(gemme).toHaveAttribute('aria-hidden', 'true');
-    expect(gemme.style.width).toBe('1em');
-    expect(gemme.style.height).toBe('1em');
+    expect(gemme.style.getPropertyValue('--gl-gemme-cote')).toBe('1em');
   });
 
   test('la taille se règle par prop (un nombre vaut des pixels)', () => {
     images.gemme = true;
     render(<GLGemme taille={24} />);
-    expect(screen.getByTestId('gl-gemme').style.width).toBe('24px');
+    expect(screen.getByTestId('gl-gemme').style.getPropertyValue('--gl-gemme-cote')).toBe('24px');
   });
 
   test('sans l’image : l’émoji 💎, décoratif', () => {

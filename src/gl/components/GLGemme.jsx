@@ -26,7 +26,7 @@ export function GLGemme({ taille = '1em', className = '' }) {
         className={`${classes} gl-gemme--repli foretmap-emoji-text-mixed`}
         aria-hidden="true"
         data-testid="gl-gemme"
-        style={{ fontSize: cote }}
+        style={{ '--gl-gemme-cote': cote }}
       >
         💎
       </span>
@@ -41,7 +41,7 @@ export function GLGemme({ taille = '1em', className = '' }) {
       draggable={false}
       className={classes}
       data-testid="gl-gemme"
-      style={{ width: cote, height: cote }}
+      style={{ '--gl-gemme-cote': cote }}
     />
   );
 }
