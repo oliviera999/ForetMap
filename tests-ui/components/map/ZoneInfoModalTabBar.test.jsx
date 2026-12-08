@@ -35,7 +35,8 @@ describe('ZoneInfoModalTabBar', () => {
     expect(active.style.fontWeight).toBe('700');
     expect(active.style.background).toBe('var(--forest)');
     expect(inactive.style.fontWeight).toBe('400');
-    expect(inactive.style.background).toBe('transparent');
+    // Longhand : jsdom 31 resérialise le raccourci `background: transparent` en `none`.
+    expect(inactive.style.backgroundColor).toBe('transparent');
   });
 
   test('liste vide : aucun bouton rendu', () => {

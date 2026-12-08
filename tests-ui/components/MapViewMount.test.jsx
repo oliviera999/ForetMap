@@ -140,7 +140,8 @@ describe('MapView — montage sur le moteur de carte partagé', () => {
     // Le moteur applique la transformation sur le calque monde (transform-origin 0 0).
     const world = stage.querySelector('.map-view-world');
     expect(world).not.toBeNull();
-    expect(world.style.transformOrigin).toBe('0 0');
+    // jsdom 30 sérialise « 0 0 », jsdom 31 (comme les navigateurs) « 0px 0px ».
+    expect(['0 0', '0px 0px']).toContain(world.style.transformOrigin);
     // Commandes zoom / position : stack SharedMapStage.
     expect(view.container.querySelector('[data-testid="map-zoom-in"]')).not.toBeNull();
   });
