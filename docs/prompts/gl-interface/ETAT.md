@@ -22,7 +22,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-interface-integra
 | Lot | Couloir | Vague | Attend | Banc | Modèle | État |
 | --- | --- | --- | --- | --- | --- | --- |
 | `textes-1` | contenu | 1 | — | fumée | Opus | fusionné (11b24db) |
-| `medias-1` | contenu | 1 | `textes-1` | fumée | Opus | à faire |
+| `medias-1` | contenu | 1 | `textes-1` | fumée | Opus | en cours (lancé à 17 h 08) |
 | `exploit-1` | contenu | 1 | `medias-1` | fumée | Opus | à faire |
 | `tablette-1` | tablette | 1 | — | fumée | Opus | en cours (lancé à 14 h 35) |
 | `tablette-2` | tablette | 1 | `tablette-1` | fumée | Fable | à faire |
@@ -33,7 +33,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-interface-integra
 | `compte-4` | compte | 2 | `compte-3` | seuils | Fable | à faire |
 | `fin-1` | fin | 3 | tous | complet | Opus | à faire |
 
-Sessions de lot lancées : 3 sur 11. Reprises lancées : 0 sur 6.
+Sessions de lot lancées : 4 sur 11. Reprises lancées : 0 sur 6.
 
 Note 16 h 30 : les trois lots et le vérificateur se sont arrêtés vers 15 h 10 sur la limite d'usage de cinq
 heures (HTTP 429), sans erreur de leur part. Repris à 16 h 30, à la demande d'Oliv (« Reprends et fais reprendre
