@@ -26,8 +26,8 @@ import {
 const SEEN_LEVEL_KEY = 'gl_voyageur_seen_level';
 
 const REGARD_META = {
-  proche: { label: 'Regard du proche', emoji: '🍄', hint: 'observer, nommer, mesurer' },
-  loin: { label: 'Regard du loin', emoji: '🦄', hint: 'raconter, relier, se souvenir' },
+  proche: { label: 'Regard du proche', emoji: '🍄' },
+  loin: { label: 'Regard du loin', emoji: '🦄' },
 };
 
 const EXPEDITION_STATUS = {
