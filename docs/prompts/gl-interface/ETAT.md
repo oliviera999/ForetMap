@@ -21,19 +21,19 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-interface-integra
 
 | Lot | Couloir | Vague | Attend | Banc | Modèle | État |
 | --- | --- | --- | --- | --- | --- | --- |
-| `textes-1` | contenu | 1 | — | fumée | Opus | à faire |
+| `textes-1` | contenu | 1 | — | fumée | Opus | en cours (lancé à 14 h 35) |
 | `medias-1` | contenu | 1 | `textes-1` | fumée | Opus | à faire |
 | `exploit-1` | contenu | 1 | `medias-1` | fumée | Opus | à faire |
-| `tablette-1` | tablette | 1 | — | fumée | Opus | à faire |
+| `tablette-1` | tablette | 1 | — | fumée | Opus | en cours (lancé à 14 h 35) |
 | `tablette-2` | tablette | 1 | `tablette-1` | fumée | Fable | à faire |
 | `tablette-3` | tablette | 1 | `tablette-2` | fumée | Opus | à faire |
-| `compte-1` | compte | 1 | — | fumée | Opus | à faire |
+| `compte-1` | compte | 1 | — | fumée | Opus | en cours (lancé à 14 h 35) |
 | `compte-2` | compte | 2 | `compte-1`, `textes-1` | fumée | Fable | à faire |
 | `compte-3` | compte | 2 | `compte-2` | fumée | Opus | à faire |
 | `compte-4` | compte | 2 | `compte-3` | seuils | Fable | à faire |
 | `fin-1` | fin | 3 | tous | complet | Opus | à faire |
 
-Sessions de lot lancées : 0 sur 11. Reprises lancées : 0 sur 6.
+Sessions de lot lancées : 3 sur 11. Reprises lancées : 0 sur 6.
 
 ## Vagues
 
@@ -44,6 +44,8 @@ Sessions de lot lancées : 0 sur 11. Reprises lancées : 0 sur 6.
 | 3 | 0 / 1 | | | | |
 
 ## Mesures de départ du banc
+
+Vérificateur de départ lancé à 14 h 35 (en cours).
 
 (scénario · classe · plateau ; carnet, écart L-G, gemmes sorts/élève, reculs lumière, voile méd/moy %, pages
 trouvées, attendus manqués)
