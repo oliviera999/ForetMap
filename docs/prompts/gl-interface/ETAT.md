@@ -23,7 +23,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-interface-integra
 | --- | --- | --- | --- | --- | --- | --- |
 | `textes-1` | contenu | 1 | — | fumée | Opus | fusionné (11b24db) |
 | `medias-1` | contenu | 1 | `textes-1` | fumée | Opus | fusionné (6af33d2) |
-| `exploit-1` | contenu | 1 | `medias-1` | fumée | Opus | en cours (lancé à 17 h 10) |
+| `exploit-1` | contenu | 1 | `medias-1` | fumée | Opus | fusionné (c6bf604) |
 | `tablette-1` | tablette | 1 | — | fumée | Opus | fusionné (a7126d5) |
 | `tablette-2` | tablette | 1 | `tablette-1` | fumée | Fable | en cours (lancé à 17 h 15) |
 | `tablette-3` | tablette | 1 | `tablette-2` | fumée | Opus | à faire |
@@ -43,7 +43,7 @@ tout »), dans les mêmes sessions : ce ne sont pas des reprises au sens du plaf
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 3 / 7 | | | | |
+| 1 | 4 / 7 | | | | |
 | 2 | 0 / 3 | | | | |
 | 3 | 0 / 1 | | | | |
 
@@ -86,6 +86,8 @@ trouvées, attendus manqués)
 | 17 h 05 | `textes-1` | `11b24db` (branche `314c596`) | fumée : ensemble-unifie 10/10 vert ; multi-appareils identique au départ | `npm test` du lot : 7 échecs hors lot (api assigned_count, student-referents ×3, inscrits ×3), probablement des bases partagées entre lots ; à confirmer par le vérificateur |
 | 17 h 09 | `medias-1` | `6af33d2` (branche `a13948d`) | fumée : ensemble-unifie 10/10 vert ; multi-appareils identique au départ | Semis appelé aussi dans `server.js` (tâche détachée), car `initSchema()` ne tourne en prod qu'avec une migration ; coupé en `NODE_ENV=test` sauf `GL_MEDIAS_TABLE_SEED=1`. `npm test` : 4 remote-media + 3 `api.test.js` instables, hors lot |
 | 17 h 13 | `tablette-1` | `a7126d5` (branche `342ab70`) | fumée : ensemble-unifie vert ; multi-appareils identique au départ | `npm test` : 10 échecs hors G&L (remote-media 4, api 1, auth-totp-admin 1, security-access-controls 1, tasks-group-visibility 3), base `_test` du lot salie par la coupure (`security.totp.enforcement` resté à `required`, retiré en local). Vérificateur lancé après cette 3e fusion |
+| 17 h 50 | vérificateur | `0326815` | ensemble-unifie 10/10 vert, attendus identiques au départ ; multi-appareils identique au départ | Bases neuves : `npm test` seulement les 4 remote-media connus ; aucun des échecs hors G&L vus par les lots ne se reproduit (bases `_test` salies ou partagées). `test:ui`, `test:content`, build verts. À éclaircir à la clôture : `npm test` compte 7664 tests contre 7701 au départ |
+| 17 h 59 | `exploit-1` | `c6bf604` (branche `6773882`) | fumée : ensemble-unifie 10/10 vert ; multi-appareils identique au départ | Keepalive 7 h-22 h dans `auto-deploy-cron.sh` (`AUTO_DEPLOY_KEEPALIVE=0` le coupe), journal ramené à 2 000 lignes au-delà de 5 Mo, « Aucune mise à jour » une fois par heure. `npm test` : échecs connus seulement |
 
 ## Questions pour Oliv
 
@@ -106,6 +108,8 @@ trouvées, attendus manqués)
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
 ### À relire
+
+- `exploit-1` : le cron appelait déjà `/api/health` toutes les 2 min, 24 h/24 (vérification du front dès que `dist/index.vite.html` existe). Si les arrêts « passenger-stdin » continuent, la cause n'est probablement pas l'inactivité : recyclage Passenger (PassengerPoolIdleTime, PassengerMaxRequests), ou une `DEPLOY_BASE_URL` de la crontab qui n'atteint pas l'application. Rapport : `rapports/exploit-1.md`.
 
 - `tablette-1` : vu hors fiche, « Lancer 1 dés » (accord) ; à reprendre par `fin-1`.
 

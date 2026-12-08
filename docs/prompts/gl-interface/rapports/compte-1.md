@@ -18,7 +18,10 @@
   conflit résolu dans `gl-tenir.css` : mes règles d'attente gardées, sélecteur
   `.gl-tenir-question__choisir` de tablette-1 repris)
 - `111d505` fix(gl): tests du décompte et de la relecture sur une horloge entièrement simulée
-- (dernier) feat(gl): barre du bas à 80 px, libellés entiers ; changelog et rapport
+- `c90182a` feat(gl): barre du bas à 80 px, libellés entiers ; changelog et rapport du lot
+- (dernier) fusion de `origin/claude/gl-interface-integration` (lot exploit-1 : scripts
+  d'exploitation et leurs tests seulement, sans conflit ; `tests/auto-deploy-cron.test.js` et
+  `tests/ops-crontab-check.test.js` verts, banc non rejoué : aucun code de l'application)
 
 La session s'est arrêtée une fois sur une limite d'usage, après `88b5136` ; reprise au même point.
 
