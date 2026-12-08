@@ -281,12 +281,13 @@
 
 /*
  * DEC-107 — la bêtise du jour : une bulle à part, encre ocre sur papier (pas la bulle du guide),
- * sous son étiquette « La bêtise du jour ». Encre #7a4a12 sur #fbf5e6 : contraste 6,8 (AA).
+ * sous son étiquette « La bêtise du jour ». Tokens de l'échelle commune (cliquet des couleurs) :
+ * encre ocre `--ink-warning` sur papier `--tint-warning`, contraste 5,7 (AA).
  */
 .gl-olu-betise {
-  --gl-betise-encre: #7a4a12;
-  --gl-betise-papier: #fbf5e6;
-  --gl-betise-filet: #b8862b;
+  --gl-betise-encre: var(--ink-warning);
+  --gl-betise-papier: var(--tint-warning);
+  --gl-betise-filet: var(--ink-warning);
   margin: 0.25rem 0;
   padding: 0.5rem 0.75rem;
   border: 1px dashed var(--gl-betise-filet);
