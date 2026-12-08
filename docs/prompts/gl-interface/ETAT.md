@@ -25,15 +25,15 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-interface-integra
 | `medias-1` | contenu | 1 | `textes-1` | fumée | Opus | fusionné (6af33d2) |
 | `exploit-1` | contenu | 1 | `medias-1` | fumée | Opus | fusionné (c6bf604) |
 | `tablette-1` | tablette | 1 | — | fumée | Opus | fusionné (a7126d5) |
-| `tablette-2` | tablette | 1 | `tablette-1` | fumée | Fable | en cours (lancé à 17 h 15) |
-| `tablette-3` | tablette | 1 | `tablette-2` | fumée | Opus | à faire |
+| `tablette-2` | tablette | 1 | `tablette-1` | fumée | Fable | fusionné (812bcc8) |
+| `tablette-3` | tablette | 1 | `tablette-2` | fumée | Opus | en cours (lancé à 22 h 06) |
 | `compte-1` | compte | 1 | — | fumée | Opus | fusionné (5c57e24) |
 | `compte-2` | compte | 2 | `compte-1`, `textes-1` | fumée | Fable | en cours (lancé à 18 h 26 ; fusion retenue jusqu'au portage de la vague 1) |
 | `compte-3` | compte | 2 | `compte-2` | fumée | Opus | à faire |
 | `compte-4` | compte | 2 | `compte-3` | seuils | Fable | à faire |
 | `fin-1` | fin | 3 | tous | complet | Opus | à faire |
 
-Sessions de lot lancées : 7 sur 11. Reprises lancées : 0 sur 6.
+Sessions de lot lancées : 8 sur 11. Reprises lancées : 0 sur 6.
 
 Note 16 h 30 : les trois lots et le vérificateur se sont arrêtés vers 15 h 10 sur la limite d'usage de cinq
 heures (HTTP 429), sans erreur de leur part. Repris à 16 h 30, à la demande d'Oliv (« Reprends et fais reprendre
@@ -46,7 +46,7 @@ sens du plafond. `main` est passé entre-temps à v1.271.15 (hors chantier) : la
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 5 / 7 | | | | |
+| 1 | 6 / 7 | | | | |
 | 2 | 0 / 3 | | | | |
 | 3 | 0 / 1 | | | | |
 
@@ -92,6 +92,7 @@ trouvées, attendus manqués)
 | 17 h 50 | vérificateur | `0326815` | ensemble-unifie 10/10 vert, attendus identiques au départ ; multi-appareils identique au départ | Bases neuves : `npm test` seulement les 4 remote-media connus ; aucun des échecs hors G&L vus par les lots ne se reproduit (bases `_test` salies ou partagées). `test:ui`, `test:content`, build verts. À éclaircir à la clôture : `npm test` compte 7664 tests contre 7701 au départ |
 | 17 h 59 | `exploit-1` | `c6bf604` (branche `6773882`) | fumée : ensemble-unifie 10/10 vert ; multi-appareils identique au départ | Keepalive 7 h-22 h dans `auto-deploy-cron.sh` (`AUTO_DEPLOY_KEEPALIVE=0` le coupe), journal ramené à 2 000 lignes au-delà de 5 Mo, « Aucune mise à jour » une fois par heure. `npm test` : échecs connus seulement |
 | 18 h 24 | `compte-1` | `5c57e24` (branche `f6d9f6d`) | fumée : ensemble-unifie 10/10 vert ; multi-appareils identique au départ | Un conflit `gl-tenir.css` résolu par le lot. Écarts dits : colonne jusqu'à 640 px (600 interdit par le test des seuils), barre du bas 80 px, liens de connexion hors style bouton ; accueil d'Olu de la vitrine des parents qui ne se coupe plus au changement d'onglet. check:bundle 510,2 / 511 Ko |
+| 22 h 04 | `tablette-2` | `812bcc8` (branche `c72751f`) | fumée : ensemble-unifie 10/10 vert (deux passes) ; multi-appareils identique au départ | Fusion de l'intégration et de `main` v1.271.13 sans conflit côté lot. `npm test` : échecs hors G&L de base salie. Playwright 1.65.2 (après `main`) veut Chromium 1255, installé dans `/opt/pw-browsers` |
 
 ## Questions pour Oliv
 
@@ -112,6 +113,8 @@ trouvées, attendus manqués)
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
 ### À relire
+
+- `tablette-2` : **à trancher** — hors tour, la liste des indices à relire passe avant la bulle d'Olu, qui glisse sous le pli quand elle est longue. Choix du lot : le carnet sort du tiroir, mais « Lire » ouvre le même panneau sur les pages de la caravane seules. Les lignes d'Olu du catalogue disent encore « là où l'indice vous mène » (pour `fin-1`).
 
 - `compte-1` : **à trancher** — le texte imposé « Elle s'éteint dans {mm:ss}, puis elle repart toute seule » est faux (le serveur ne renvoie pas la demande) ; à l'échéance l'écran affiche « Votre demande s'est éteinte. Touchez votre équipe pour la renvoyer. ». La liste des 💎 restants pour `fin-1` est dans `rapports/compte-1.md`. Le budget du bundle JS est presque plein (510,2 / 511 Ko).
 
