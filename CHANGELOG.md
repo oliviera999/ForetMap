@@ -82,6 +82,11 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - Le texte des pages se lit en Markdown (italique, gras, paragraphes) au lieu d'afficher ses astérisques : projection (« À la prochaine séance », « La page du jour »), page ouverte du carnet de la caravane, amorce de « Ma Lettre », péripétie. Rendu de la page « Le récit », sans lien, sans image, sans HTML brut (`DEC-116`).
 - La projection prend pour titre le monde et le chapitre (« Premier monde · Tropiques africains ») ; le nom de la partie n'y apparaît plus (`DEC-117`).
 - Les dix textes des sorts réécrits et posés en prod le 08/12 sont alignés mot pour mot dans `data/gl/tenir/sorts.json` ; un test de contenu garde les textes servis sans identifiant interne et dans la bonne adresse (« vous » pour un sort d'équipe, jamais pour un sort d'élève) (`DEC-115`).
+### Ajouté — connexion Google : retour autorisé vers `buildiot.olution.info` (site externe)
+
+- `lib/products.js` : `EXTERNAL_RETURN_HOST_PREFIXES` (`buildiot.`) — site statique des guides de soudure n3-universal, hébergé hors de l'application. Il n'est pas un produit du registre (pas d'entrée HTML, de PWA ni d'API) ; seul le retour OAuth le concerne. `routes/auth.js` l'ajoute à la liste des préfixes acceptés pour `return_origin` (même règle de domaine parent : aucune redirection ouverte).
+- Test `tests/oauth-public-url.test.js`. Aucun changement de comportement pour les produits existants ; aucun endpoint nouveau.
+- À faire en prod (hors code) : ajouter `https://buildiot.olution.info` à `FRONTEND_ORIGINS` (CORS) et à `FORETMAP_OAUTH_RETURN_ORIGINS` si elle est définie ; aucune nouvelle `redirect_uri` chez Google.
 
 ### Sécurité — dépendances : `unzipper` 0.12.5 sous `exceljs`, et 25 mises à jour mineures (PR Dependabot #784)
 

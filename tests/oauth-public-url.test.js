@@ -9,7 +9,7 @@ const {
   resolveProductReturnOrigin,
   resolveOAuthRedirectUriForCallback,
 } = require('../lib/oauthPublicUrl');
-const { PRODUCTS, PRODUCT_IDS } = require('../lib/products');
+const { PRODUCTS, PRODUCT_IDS, EXTERNAL_RETURN_HOST_PREFIXES } = require('../lib/products');
 
 function mockReq({ host, proto, forwardedHost, forwardedProto } = {}) {
   const headers = {};
@@ -146,6 +146,27 @@ test('resolveProductReturnOrigin : FORETMAP_OAUTH_RETURN_ORIGINS restreint aux o
   // Produit du registre, même domaine parent, mais absent de la liste explicite → repli.
   assert.equal(
     resolveProductReturnOrigin('https://gl.olution.info', opts),
+    RETURN_OPTS.fallbackOrigin,
+  );
+});
+
+test('resolveProductReturnOrigin accepte le site externe buildiot sur le même domaine parent', () => {
+  const opts = {
+    ...RETURN_OPTS,
+    productHostPrefixes: [...PRODUCT_PREFIXES, ...EXTERNAL_RETURN_HOST_PREFIXES],
+  };
+  assert.equal(
+    resolveProductReturnOrigin('https://buildiot.olution.info', opts),
+    'https://buildiot.olution.info',
+  );
+  // Même préfixe sur un domaine étranger : jamais de redirection ouverte.
+  assert.equal(
+    resolveProductReturnOrigin('https://buildiot.attaquant.test', opts),
+    RETURN_OPTS.fallbackOrigin,
+  );
+  // Sans l'entrée externe, buildiot reste refusé.
+  assert.equal(
+    resolveProductReturnOrigin('https://buildiot.olution.info', RETURN_OPTS),
     RETURN_OPTS.fallbackOrigin,
   );
 });

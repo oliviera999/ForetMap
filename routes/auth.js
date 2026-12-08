@@ -72,7 +72,7 @@ const {
   resolveProductReturnOrigin,
   originOfUrl,
 } = require('../lib/oauthPublicUrl');
-const { PRODUCTS, PRODUCT_IDS } = require('../lib/products');
+const { PRODUCTS, PRODUCT_IDS, EXTERNAL_RETURN_HOST_PREFIXES } = require('../lib/products');
 const { exportLimiter } = require('../lib/rateLimit');
 const { buildForetUserExport, sendExportArchive } = require('../lib/accounts/personalDataExport');
 const { applyClearSiteData, normalizeLogoutClearSiteDataScope } = require('../lib/clearSiteData');
@@ -82,7 +82,10 @@ const { applyClearSiteData, normalizeLogoutClearSiteDataScope } = require('../li
  * `stafflyautey.`). Lu tel quel : un produit peut en déclarer plusieurs (adresses alias).
  */
 function listProductHostPrefixes() {
-  return PRODUCT_IDS.flatMap((id) => [...PRODUCTS[id].hostPrefixes]);
+  return [
+    ...PRODUCT_IDS.flatMap((id) => [...PRODUCTS[id].hostPrefixes]),
+    ...EXTERNAL_RETURN_HOST_PREFIXES,
+  ];
 }
 const {
   readProfileFieldFlags,
