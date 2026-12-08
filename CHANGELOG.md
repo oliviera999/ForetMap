@@ -9,6 +9,12 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Documentation — G&L : kit du chantier « interface joueurs » (audit du 8 décembre 2026)
+
+- `docs/prompts/gl-interface/` : orchestration, règles communes, onze fiches de lot en trois vagues, plan, registre des décisions `DEC-105` à `DEC-120` (réponse d'Oliv du 08/12 : « Je suis tes recommandations. »), modèle d'état, ce qu'Oliv fait ; l'audit de l'interface joueurs et ses captures « avant » dans `sources/`. Sous-agent `.claude/agents/gl-interface-lot.md`.
+- `data/gl/medias-table/` : les 41 images de la table de jeu et de « Mon sac » (absentes de la médiathèque de prod au 08/12), versées au dépôt ; le lot `medias-1` les sèmera au démarrage.
+- `.prettierignore` : le kit et le `README.md` des images, versés mot pour mot depuis le projet Claude.
+
 ### Corrigé — G&L : lynx et lièvres de la taïga (suite de l'audit du 3 décembre 2026)
 
 - « Tenir à deux », zone de chasse `cz-p4-01` (feuillet « Les raquettes du lièvre ») : le feuillet parle du lièvre d'Amérique et du lynx du Canada, mais la zone renvoyait aux fiches du lièvre variable et du lynx boréal. Elle renvoie désormais à la fiche du lynx du Canada (SP0141), et la question de lecture nomme le « lièvre d'Amérique » au lieu du « lièvre variable » (`data/gl/tenir/chasse-zones.json`, `questions-lecture.json`).
