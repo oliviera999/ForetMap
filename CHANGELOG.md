@@ -9,6 +9,11 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — Déploiement : plus de retour à l'ancienne version entre deux redémarrages
+
+- Constat des 08 et 09/12/2026 : chaque déploiement redémarrait trois fois l'application et la ramenait un instant sur la version précédente. Cause (journal du cron, 09/12 à 12 h 06, heure serveur) : le démarrage à froid qui suit `POST /api/admin/restart` a duré 11 s ; la première sonde de `post-deploy-check` (`/api/health`, délai 10 s) a échoué, les suivantes ont réussi, mais une seule erreur suffisait : rollback vers la version précédente (redémarrage n° 2), puis redéploiement au passage suivant du cron (n° 3).
+- `scripts/auto-deploy-cron.sh` attend désormais, après chaque redémarrage (déploiement et rollback), que `GET /api/ready` réponde 200 (`DEPLOY_READY_TIMEOUT_SECONDS`, 120 s au plus ; sonde toutes les `DEPLOY_READY_POLL_SECONDS`, 3 s), puis rejoue **une** fois un `post-deploy-check` en échec après `DEPLOY_RECHECK_DELAY_SECONDS` (20 s) avant de conclure. Deux échecs de suite : rollback, comme avant. Test : `tests/deploy-cron-post-check.test.js` ; docs `CRONTAB.md`, `EXPLOITATION.md`, `DEPLOY_DIST_ARTIFACT.md`.
+
 ### Modifié — G&L : règles v4.1, mots et gemmes partout, docs du prof (lot fin-1)
 
 - Règles de référence v4.1 (`docs/GL_TENIR_A_DEUX_REGLES.md`) : nouveau § 0 « Ce qui change en v4.1 » (les quatre règles d'ergonomie d'un écran d'élève, puis fouille, bulle d'Olu, Mon sac, Marché, dés, téléphone, connexion, mots, gemme, sorts, Markdown, projection, « J'ai lu » et La nature, hors jeu), une ligne par décision `DEC-105` à `DEC-120` dans l'annexe A, paragraphes relus après les lots tablette et compte.

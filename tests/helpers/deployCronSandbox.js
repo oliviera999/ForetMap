@@ -3,7 +3,8 @@
 /**
  * Bac à sable pour exécuter réellement `scripts/auto-deploy-cron.sh` : dépôt applicatif jetable
  * avec son « origin », faux serveur HTTP, faux `fetch-dist-artifact.js` et `ops-alert.js`.
- * Utilisé par `tests/deploy-cron-restart.test.js` et `tests/deploy-cron-server-env.test.js`.
+ * Utilisé par `tests/deploy-cron-restart.test.js`, `tests/deploy-cron-server-env.test.js` et
+ * `tests/deploy-cron-post-check.test.js`.
  */
 
 const fs = require('node:fs');
@@ -26,11 +27,21 @@ function gitEnv() {
   };
 }
 
-/** Faux serveur : `/api/health` annonce `frontend`, `/api/admin/restart` répond `restartStatus`. */
-async function startFakeServer({ frontend, restartStatus = 200 }) {
+/**
+ * Faux serveur : `/api/health` annonce `frontend`, `/api/admin/restart` répond `restartStatus`,
+ * `/api/ready` répond 503 à ses `readyFailures` premiers appels (démarrage à froid), 200 ensuite.
+ */
+async function startFakeServer({ frontend, restartStatus = 200, readyFailures = 0 }) {
   const hits = [];
+  let readyCalls = 0;
   const server = http.createServer((req, res) => {
     hits.push(`${req.method} ${req.url}`);
+    if (req.url === '/api/ready') {
+      readyCalls += 1;
+      res.statusCode = readyCalls <= readyFailures ? 503 : 200;
+      res.end('{}');
+      return;
+    }
     if (req.url === '/api/health') {
       res.setHeader('Content-Type', 'application/json');
       res.end(JSON.stringify({ ok: true, frontend }));
