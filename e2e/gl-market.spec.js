@@ -1,5 +1,10 @@
 const { test, expect } = require('@playwright/test');
-const { execute, queryOne } = require('../database');
+const fs = require('node:fs');
+const path = require('node:path');
+const db = require('../database');
+const { execute, queryOne } = db;
+const { runImports } = require('../scripts/gl-import-tenir');
+const { createTenirGame, setPlayerBourses } = require('../tests/helpers/glTenirFixtures');
 const { upsertGlSetting, getGameplaySettings } = require('../lib/glSettings');
 const { signAuthToken } = require('../middleware/requireTeacher');
 const { mountGlSession } = require('./fixtures/gl.fixture');
@@ -226,5 +231,202 @@ test.describe('GL marché', () => {
     await expect(note.locator('li').first()).toBeVisible();
 
     await context.close();
+  });
+});
+
+// Chantier G&L « interface joueurs », lot compte-4 (`DEC-109`) — le Marché à deux portes.
+//
+// Dans une classe qui joue « Tenir à deux », « La caravane → Le Marché » montre deux grandes
+// cartes, « Donner » et « Le Comptoir » : ni onglets, ni formulaire d'annonce. La place et
+// l'échange à deux ne reviennent (lien « Les annonces ») que si le prof allume
+// `gameplay.tenir_marche_annonces`. Les deux scénarios du dessus jouent une classe sans partie
+// « Tenir » (jeu classique) : le réglage ne les concerne pas.
+// Captures : docs/captures/gl-interface/compte-4/*.png.
+
+const GL = { 'X-Foretmap-Product': 'gl' };
+const DOSSIER_COMPTE_4 = 'docs/captures/gl-interface/compte-4';
+const EXEMPLE_TENIR = path.join(__dirname, '..', 'data', 'gl', 'tenir', 'exemple');
+const CLE_ANNONCES = 'gameplay.tenir_marche_annonces';
+
+test.describe('GL — le Marché à deux portes (lot compte-4)', () => {
+  test.describe.configure({ retries: 1 });
+
+  /** Une classe « Tenir » en veillée (partie en cours, aucun tour ouvert) et son prof. */
+  async function semer(request) {
+    const ctx = await createTenirGame({ plateau: 1, playerCount: 8, stamp: Date.now() });
+    await runImports(db, { fichier: 'parures', dossier: EXEMPLE_TENIR });
+    const prof = { Authorization: `Bearer ${ctx.adminToken}`, ...GL };
+    const regler = async (cle, value) => {
+      const res = await request.put(`/api/gl/admin/settings/${cle}`, {
+        headers: prof,
+        data: { value },
+      });
+      expect(res.ok(), await res.text()).toBeTruthy();
+    };
+    // Par l'API : le serveur e2e garde ses réglages en mémoire.
+    await regler('gameplay.tenir_enabled', true);
+    await regler('gameplay.vitality_enabled', true);
+    await regler('modules.market_enabled', true);
+    const eleve = ctx.players[0];
+    await setPlayerBourses(eleve.id, 3, 6);
+    return { ctx, regler, eleve };
+  }
+
+  async function ouvrirLeMarche(browser, eleve, viewport) {
+    const context = await browser.newContext({ viewport, deviceScaleFactor: 1 });
+    const page = await context.newPage();
+    page.setDefaultTimeout(20_000);
+    await mountGlSession(page, {
+      token: eleve.token,
+      auth: {
+        userType: 'gl_player',
+        roleSlug: 'gl_player',
+        displayName: eleve.pseudo,
+        userId: String(eleve.id),
+        teamId: Number(eleve.teamId),
+      },
+      tab: 'market',
+    });
+    // Le sous-onglet du Marché n'existe qu'une fois les réglages chargés : on le touche.
+    await page.getByRole('tab', { name: 'Le Marché' }).click();
+    await expect(page.getByTestId('gl-marche-portes')).toBeVisible();
+    return { context, page };
+  }
+
+  test('réglage éteint : deux cartes, « Donner » et « Le Comptoir », ni onglets ni formulaire (captures)', async ({
+    browser,
+    request,
+  }) => {
+    test.setTimeout(180_000);
+    fs.mkdirSync(DOSSIER_COMPTE_4, { recursive: true });
+    const { regler, eleve } = await semer(request);
+    await regler(CLE_ANNONCES, false);
+
+    const { context, page } = await ouvrirLeMarche(browser, eleve, { width: 1280, height: 800 });
+    const portes = page.getByTestId('gl-marche-portes');
+    await expect(portes.getByRole('button')).toHaveText(['Donner', 'Le Comptoir']);
+    // Ni le troisième niveau d'onglets, ni le formulaire d'annonce, ni le lien des annonces.
+    await expect(page.getByRole('tab', { name: 'La place' })).toHaveCount(0);
+    await expect(page.getByRole('tab', { name: 'Échanges' })).toHaveCount(0);
+    await expect(page.getByLabel('Type')).toHaveCount(0);
+    await expect(page.getByText('Publier une annonce')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Les annonces' })).toHaveCount(0);
+    // L'encart : deux phrases, mot pour mot.
+    const note = page.getByRole('note', { name: 'Règles du marché' });
+    await expect(note.getByText('Comment fonctionne le marché ?')).toBeVisible();
+    await expect(note.locator('p')).toHaveText([
+      'Donner : ce que tu donnes part tout de suite.',
+      'Le Comptoir : une parure achetée est à toi toute l’année.',
+    ]);
+    await page.screenshot({
+      path: `${DOSSIER_COMPTE_4}/marche-deux-portes-1280x800.png`,
+      clip: { x: 0, y: 0, width: 1280, height: 800 },
+    });
+
+    // « Donner » ouvre le don d'avant : une gemme à un membre de la caravane, aussitôt.
+    await portes.getByRole('button', { name: 'Donner' }).click();
+    const donner = page.getByTestId('gl-marche-donner');
+    await expect(donner).toBeVisible();
+    await expect(donner.getByRole('button', { name: 'Proposer un échange' })).toHaveCount(0);
+    await donner.getByRole('button', { name: 'Don', exact: true }).first().click();
+    const don = page.waitForResponse(
+      (res) => res.url().includes('/api/gl/market/dons') && res.request().method() === 'POST',
+    );
+    await donner.getByRole('button', { name: 'Donner', exact: true }).click();
+    expect((await don).status()).toBe(201);
+    await expect(donner.getByLabel('Nature du don')).toHaveCount(0);
+
+    // « Le Comptoir » ouvre les parures.
+    await portes.getByRole('button', { name: 'Le Comptoir' }).click();
+    await expect(page.getByTestId('gl-market-comptoir')).toBeVisible();
+    await expect(donner).toHaveCount(0);
+
+    // Le serveur rejoue le réglage : créer une annonce ou un échange à deux est refusé.
+    const refus = await request.post('/api/gl/market/annonces', {
+      headers: { Authorization: `Bearer ${eleve.token}`, ...GL },
+      data: { type: 'cherche', cherche: { gemmes: 1 } },
+    });
+    expect(refus.status()).toBe(409);
+    expect((await refus.json()).code).toBe('MARCHE_ANNONCES_FERMEES');
+    await context.close();
+
+    // Sur un téléphone : les deux cartes tiennent côte à côte, sans rien qui dépasse.
+    const tel = await ouvrirLeMarche(browser, eleve, { width: 390, height: 844 });
+    const cartes = tel.page.getByTestId('gl-marche-portes').getByRole('button');
+    await expect(cartes).toHaveCount(2);
+    // Mesuré une fois l'entrée en fondu terminée (l'écran arrive en glissant).
+    await expect
+      .poll(async () => {
+        const [a, b] = [await cartes.nth(0).boundingBox(), await cartes.nth(1).boundingBox()];
+        return Math.abs(a.y - b.y);
+      })
+      .toBeLessThan(1);
+    for (const i of [0, 1]) {
+      expect((await cartes.nth(i).boundingBox()).height).toBeGreaterThanOrEqual(48);
+    }
+    const deborde = await tel.page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    );
+    expect(deborde).toBe(false);
+    await tel.page.screenshot({
+      path: `${DOSSIER_COMPTE_4}/marche-390x844.png`,
+      clip: { x: 0, y: 0, width: 390, height: 844 },
+    });
+    // La porte « Donner » ouverte, le don prêt à partir : cibles de 44 px au moins.
+    await cartes.nth(0).click();
+    const donnerTel = tel.page.getByTestId('gl-marche-donner');
+    await donnerTel.getByRole('button', { name: 'Don', exact: true }).first().click();
+    const envoyer = donnerTel.getByRole('button', { name: 'Donner', exact: true });
+    await expect(envoyer).toBeVisible();
+    expect((await envoyer.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await tel.page.screenshot({
+      path: `${DOSSIER_COMPTE_4}/marche-donner-390x844.png`,
+      clip: { x: 0, y: 0, width: 390, height: 844 },
+    });
+    await tel.context.close();
+  });
+
+  test('réglage allumé : le lien « Les annonces » rouvre la place et les échanges', async ({
+    browser,
+    request,
+  }) => {
+    test.setTimeout(180_000);
+    const { regler, eleve } = await semer(request);
+    await regler(CLE_ANNONCES, true);
+    try {
+      const { context, page } = await ouvrirLeMarche(browser, eleve, { width: 1280, height: 800 });
+      // Les deux portes restent l'écran d'arrivée ; la place ne s'ouvre que par le lien.
+      await expect(page.getByTestId('gl-market-place')).toHaveCount(0);
+      const lien = page.getByRole('button', { name: 'Les annonces' });
+      await expect(lien).toBeVisible();
+      fs.mkdirSync(DOSSIER_COMPTE_4, { recursive: true });
+      await page.screenshot({
+        path: `${DOSSIER_COMPTE_4}/marche-annonces-allumees-1280x800.png`,
+        clip: { x: 0, y: 0, width: 1280, height: 800 },
+      });
+      await lien.click();
+      const place = page.getByTestId('gl-market-place');
+      await expect(place).toBeVisible();
+      await expect(page.getByRole('tab', { name: 'La place' })).toBeVisible();
+      await expect(page.getByRole('tab', { name: 'Échanges' })).toBeVisible();
+      await expect(page.getByRole('tab', { name: 'Comptoir' })).toHaveCount(0);
+
+      // Publier une annonce « Je cherche » : elle paraît sur la place.
+      await place.getByLabel('Gemmes 💎').fill('1');
+      const publiee = page.waitForResponse(
+        (res) => res.url().includes('/api/gl/market/annonces') && res.request().method() === 'POST',
+      );
+      await place.getByRole('button', { name: 'Publier' }).click();
+      expect((await publiee).status()).toBe(201);
+      await expect(place.locator('.gl-market-annonce')).toHaveCount(1);
+
+      // Une porte referme les annonces.
+      await page.getByTestId('gl-marche-portes').getByRole('button', { name: 'Donner' }).click();
+      await expect(place).toHaveCount(0);
+      await expect(page.getByTestId('gl-marche-donner')).toBeVisible();
+      await context.close();
+    } finally {
+      await regler(CLE_ANNONCES, false);
+    }
   });
 });
