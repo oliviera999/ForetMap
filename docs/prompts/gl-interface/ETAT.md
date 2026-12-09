@@ -50,7 +50,7 @@ avoir poussé (travail dans sa worktree) ; repris à 07 h 00 dans la même sessi
 | --- | --- | --- | --- | --- | --- |
 | 1 | 7 / 7 | [#857](https://github.com/oliviera999/ForetMap/pull/857) | `f36a818` | 1.273.0 (`5e61b14`) | 1.273.0 (démarré 23 h 52 UTC) |
 | 2 | 3 / 3 | [#859](https://github.com/oliviera999/ForetMap/pull/859) | `5b81594` | 1.275.0 (`cfb1061`) | 1.275.0 (démarré 08 h 24 UTC) |
-| 3 | 1 / 1 | | | | |
+| 3 | 1 / 1 | [#860](https://github.com/oliviera999/ForetMap/pull/860) | `85a908f` | 1.276.0 (`80b4573`) | 1.276.0 (démarré 11 h 08 UTC) |
 
 ## Mesures de départ du banc
 
@@ -120,6 +120,8 @@ trouvées, attendus manqués)
 | Heure | Outil, action | Avant | Après |
 | --- | --- | --- | --- |
 | 08/12 23 h 57 UTC | `gl_tenir_catalogues` sync `sorts` (`dry_run` à 23 h 57 : 0 erreur) | empreinte base `4fcfcad3452c`, dépôt `14c5906edaaa` (écart) | 25 entrées, 0 désactivée, 0 erreur ; empreinte base `14c5906edaaa`, aucun écart sur les 19 catalogues |
+| 09/12 11 h 22 UTC | `gl_tenir_catalogues` sync `sorts` (`dry_run` 11 h 21 : 0 erreur) | empreinte base `14c5906edaaa`, dépôt `f0b69e90d77b` | 25 entrées, 0 désactivée, 0 erreur ; à jour |
+| 09/12 11 h 22 UTC | `gl_tenir_catalogues` sync `olu-lignes` (`dry_run` 11 h 21 : 0 erreur) | empreinte base `9aa0a533c810`, dépôt `bf3a0d8f9483` | 109 entrées, 0 désactivée, 0 erreur ; à jour (la table affiche 108 lignes comptées) |
 
 ## Déploiement de la vague 1 (section 7 bis, lu le 08/12 vers 23 h 57 UTC)
 
@@ -148,6 +150,20 @@ trouvées, attendus manqués)
   Pour Oliv : laisser l'écart, ou synchroniser ce seul fichier sans forcer (bouton de la carte d'administration
   « Catalogues », si elle le permet), jamais tous les catalogues d'un coup.
 - Aucune écriture en prod pour cette vague.
+
+## Déploiement de la vague 3 (section 7 bis, lu le 09/12 vers 11 h 20 UTC)
+
+- Code : version 1.276.0, révision `80b4573`, schéma 408 sans attente ; même valse de redémarrages qu'à la vague 2
+  (1.276.0 → 1.275.0 → 1.276.0 entre 11 h 06 et 11 h 08), stable depuis.
+- Sauvegarde `db_backup` : 09/12 02 h 00 UTC (9,3 h) ; toutes les tâches `ok`.
+- Catalogues : `sorts` et `olu-lignes` synchronisés (journal ci-dessus) ; seul `reglages-defaut` reste en écart,
+  volontairement (voir vague 2).
+- Arrêts « passenger-stdin » sur 24 h : 23 (départ : 22).
+
+## Fin du chantier
+
+Les onze lots sont fusionnés et en prod (1.276.0). Sessions de lot : 11 sur 11 ; reprises au sens du plafond : 0 sur 6
+(cinq relances après des limites d'usage, dans les mêmes sessions). Aucune question n'a demandé de repli.
 
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
