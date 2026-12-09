@@ -122,6 +122,55 @@ export function GLMarketPlaceRegles({ gemmesSeules = false, paruresEnabled = tru
   );
 }
 
+/** Les deux portes du Marché (`DEC-109`), dans l'ordre de l'écran. Libellés mot pour mot. */
+const PORTES_DU_MARCHE = Object.freeze([
+  ['donner', 'Donner'],
+  ['comptoir', 'Le Comptoir'],
+]);
+
+/**
+ * Le Marché à deux portes (`DEC-109`) : deux grandes cartes, pas d'onglets. Toucher une carte
+ * ouvre sa porte sous les cartes ; la retoucher la referme. `comptoir` faux (parures coupées) :
+ * la carte « Le Comptoir » est absente, jamais grisée.
+ */
+export function GLMarchePortes({ porte, onPorte, comptoir = true }) {
+  return (
+    <div className="gl-marche-portes" data-testid="gl-marche-portes">
+      {PORTES_DU_MARCHE.filter(([id]) => comptoir || id !== 'comptoir').map(([id, label]) => (
+        <button
+          key={id}
+          type="button"
+          className="gl-marche-porte"
+          data-porte={id}
+          aria-pressed={porte === id}
+          onClick={() => onPorte(porte === id ? null : id)}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * L'encart « Comment fonctionne le marché ? » du Marché à deux portes : deux phrases, une par
+ * porte. Même nom accessible que les encarts de La place et des Échanges : un seul est monté
+ * à la fois.
+ */
+export function GLMarcheDeuxPortesRegles({ comptoir = true }) {
+  return (
+    <aside
+      className="gl-market-disclaimer gl-market-disclaimer--portes"
+      role="note"
+      aria-label="Règles du marché"
+    >
+      <h2>Comment fonctionne le marché ?</h2>
+      <p>Donner : ce que tu donnes part tout de suite.</p>
+      {comptoir ? <p>Le Comptoir : une parure achetée est à toi toute l’année.</p> : null}
+    </aside>
+  );
+}
+
 export function GLMarketPlacePanel({
   place,
   playerId,

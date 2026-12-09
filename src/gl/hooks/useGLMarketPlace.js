@@ -9,12 +9,17 @@ import { apiGL } from '../services/apiGL.js';
  * S24 (garde-fou 6, bourses privées) : le don ne rend aucun chiffre. Quand une partie seulement
  * a pu passer (`partiel`), `notice` porte un avis sans nombre pour le donneur, avec le receveur
  * visé (`receveurId`) ; il s'efface au geste suivant.
+ *
+ * Marché à deux portes (`DEC-109`) : `annoncesOuvertes` répète ce que dit le serveur
+ * (`GET /api/gl/market/annonces`). Faux tant qu'il n'a pas répondu : l'écran ne propose la place
+ * et l'échange à deux que si le serveur les ouvre.
  */
 
 export const AVIS_DON_PARTIEL = 'Une partie de ton don n’a pas pu passer : elle te reste.';
 
 export function useGLMarketPlace({ enabled, onChanged }) {
   const [annonces, setAnnonces] = useState([]);
+  const [annoncesOuvertes, setAnnoncesOuvertes] = useState(false);
   const [parures, setParures] = useState({ catalogue: [], portees: [] });
   const [blocked, setBlocked] = useState(null);
   const [error, setError] = useState('');
@@ -38,6 +43,7 @@ export function useGLMarketPlace({ enabled, onChanged }) {
         apiGL('/api/gl/market/parures'),
       ]);
       setAnnonces(Array.isArray(a?.items) ? a.items : []);
+      setAnnoncesOuvertes(a?.annoncesOuvertes === true);
       setParures({
         catalogue: Array.isArray(p?.catalogue) ? p.catalogue : [],
         portees: Array.isArray(p?.portees) ? p.portees : [],
@@ -104,6 +110,7 @@ export function useGLMarketPlace({ enabled, onChanged }) {
 
   return {
     annonces,
+    annoncesOuvertes,
     parures,
     blocked,
     error,
