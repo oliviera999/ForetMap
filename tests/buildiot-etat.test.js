@@ -89,13 +89,15 @@ test('plafonds : nombre de références et taille totale', () => {
   assert.ok(ETAT_MAX_OCTETS < JSON.stringify(longues).length * 2);
 });
 
-test('horloge en avance : maj ramené à l’heure du serveur', () => {
+test('horloge trop en avance : refus, une petite avance reste acceptée', () => {
   const futur = new Date(CIBLE.maintenantMs + AVANCE_HORLOGE_MAX_MS + 60000).toISOString();
   const r = normaliserEtat(etat({ maj: futur }), CIBLE);
-  assert.equal(r.ok, true);
-  assert.equal(r.majMs, CIBLE.maintenantMs);
-  assert.equal(r.etat.maj, new Date(CIBLE.maintenantMs).toISOString());
-  // Une petite avance reste acceptée telle quelle.
+  assert.equal(r.ok, false);
+  assert.equal(r.statut, 400);
+  assert.match(r.erreur, /horloge/);
+  // À la borne (2 min pile) et en deçà : accepté tel quel.
+  const borne = new Date(CIBLE.maintenantMs + AVANCE_HORLOGE_MAX_MS).toISOString();
+  assert.equal(normaliserEtat(etat({ maj: borne }), CIBLE).etat.maj, borne);
   const proche = new Date(CIBLE.maintenantMs + 30000).toISOString();
   assert.equal(normaliserEtat(etat({ maj: proche }), CIBLE).etat.maj, proche);
 });

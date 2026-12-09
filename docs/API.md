@@ -5004,7 +5004,7 @@ l'avancement de chaque **carte** (profil + numéro du QR) se synchronise ici. Ro
 | POST    | `/api/buildiot/session/code`               | cookie `foretmap_buildiot_mfa` | Second facteur après Google (comptes enrôlés) : `{ code }` ou `{ codeSecours }` → même réponse que `/session` et pose du cookie de session ; **401** `MFA_CODE_INVALID` / `MFA_TOKEN_INVALID`, **429** `MFA_LOCKED`. Jeton intermédiaire à usage unique. Limiteur `authLimiter`. Origine buildiot exigée |
 | DELETE  | `/api/buildiot/session`                    | —                            | Déconnexion : efface les cookies, toujours `{ ok: true }`. Événement `auth.buildiot.logout`. Origine buildiot exigée |
 | GET     | `/api/buildiot/avancement/:profil/:carte`  | jeton buildiot               | `{ etat }` (`null` si la carte n'a jamais été synchronisée) |
-| PUT     | `/api/buildiot/avancement/:profil/:carte`  | jeton buildiot               | `{ etat }` → **200** `{ applique: true, etat }`, ou **409** `{ applique: false, etat }` quand un état plus récent est déjà gardé (le site le reprend). **400** état invalide, **413** état trop gros. Limiteur `buildiotSaveLimiter` (120 / min / compte) |
+| PUT     | `/api/buildiot/avancement/:profil/:carte`  | jeton buildiot               | `{ etat }` → **200** `{ applique: true, etat }`, ou **409** `{ applique: false, etat }` quand un état plus récent est déjà gardé (le site le reprend). **400** état invalide ou horloge en avance de plus de 2 minutes, **413** état trop gros. Limiteur `buildiotSaveLimiter` (120 / min / compte) |
 | GET     | `/api/buildiot/cartes?profil=`             | jeton buildiot + `teacher.access` | Vue enseignant : `{ cartes: [{ profil, carte, maj, etat }] }`, la plus récente d'abord (1 000 au plus). Le site calcule « fait / total » et le verrou de mise sous tension avec les données de ses guides. L'auteur des mises à jour n'est pas exposé |
 
 **État d'une carte** (`lib/buildiot/etat.js`) : `{ v: 1, profil, carte, depart, entree,
@@ -5017,8 +5017,9 @@ est gardé en base (`buildiot_avancement.maj_par`, audit), effacé à la suppres
 **Concurrence : dernier écrit gagne sur `maj`**, appliqué par une seule requête atomique
 (l'état ne change que si `maj` est strictement plus récent). Choisi plutôt qu'une fusion des
 pièces posées : une fusion ne laisserait jamais passer une annulation (« Annuler » retire une
-pièce). Un `maj` en avance de plus de 2 minutes sur l'horloge du serveur est ramené à l'heure
-du serveur (un appareil mal réglé ne gagne pas toutes les écritures suivantes).
+pièce). Un `maj` en avance de plus de 2 minutes sur l'horloge du serveur est **refusé** (400) :
+le site garde sinon cette heure et renvoie l'ancien état à chaque ouverture, ce qui
+effacerait les poses enregistrées entre-temps. Une avance d'au plus 2 minutes est acceptée.
 
 **Jetons et isolement.** Le jeton d'accès (1 h) et le cookie de session (12 h, httpOnly,
 `SameSite=Strict`, chemin `/api/buildiot/session`) sont signés avec des clés **dérivées** de
