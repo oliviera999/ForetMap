@@ -156,6 +156,14 @@ const WRITE_ROUTES = Object.freeze({
   'POST /api/auth/teacher/login': 'publique : ancienne route, répond 410 Gone',
   'POST /api/auth/teacher/reset-password':
     'publique : réinitialisation par jeton à usage unique (limiteur authLimiter)',
+  'PUT /api/buildiot/avancement/:profil/:carte':
+    'garde interne : jeton d’accès buildiot à clé dérivée (requireBuildiotAuth, lib/buildiot/session.js) ; CORS buildiot, limiteur buildiotSaveLimiter',
+  'POST /api/buildiot/session':
+    'garde interne : cookie httpOnly de session buildiot relu et revérifié (lib/buildiot/session.js) ; origine buildiot exigée, limiteur buildiotSessionLimiter',
+  'DELETE /api/buildiot/session':
+    'garde interne : origine buildiot exigée ; efface seulement les cookies de session buildiot (routes/buildiot.js)',
+  'POST /api/buildiot/session/code':
+    'garde interne : jeton intermédiaire de connexion en cookie httpOnly, à usage unique (routes/buildiot.js) ; origine buildiot exigée, limiteur authLimiter',
   'POST /api/clades': 'permission:plants.manage',
   'DELETE /api/clades/:id': 'permission:plants.manage',
   'PUT /api/clades/:id': 'permission:plants.manage',
