@@ -1,7 +1,7 @@
 {
   "format": 1,
   "description": "Empreinte du schéma attendu (base fraîche du dépôt), hors tables gl_* et tables étrangères connues. Régénérer : node scripts/schema-fingerprint.js --write (sur une base fraîche à jour).",
-  "migration": "407_gl_lievre_variable_role_prod.sql",
+  "migration": "408_buildiot_avancement.sql",
   "tables": {
     "app_settings": {
       "columns": {
@@ -131,6 +131,68 @@
       "foreignKeys": {
         "fk_audit_log_actor": {
           "columns": ["actor_user_id"],
+          "references": "users",
+          "referencedColumns": ["id"],
+          "onDelete": "SET NULL",
+          "onUpdate": "RESTRICT"
+        }
+      }
+    },
+    "buildiot_avancement": {
+      "columns": {
+        "profil": {
+          "type": "varchar(32)",
+          "nullable": false,
+          "default": null
+        },
+        "carte": {
+          "type": "varchar(20)",
+          "nullable": false,
+          "default": null
+        },
+        "etat_json": {
+          "type": "text",
+          "nullable": false,
+          "default": null
+        },
+        "maj": {
+          "type": "datetime(3)",
+          "nullable": false,
+          "default": null
+        },
+        "maj_par": {
+          "type": "varchar(64)",
+          "nullable": true,
+          "default": null
+        },
+        "created_at": {
+          "type": "datetime",
+          "nullable": false,
+          "default": null
+        },
+        "updated_at": {
+          "type": "datetime",
+          "nullable": false,
+          "default": null
+        }
+      },
+      "indexes": {
+        "PRIMARY": {
+          "unique": true,
+          "columns": ["profil", "carte"]
+        },
+        "idx_buildiot_avancement_maj": {
+          "unique": false,
+          "columns": ["maj"]
+        },
+        "idx_buildiot_avancement_maj_par": {
+          "unique": false,
+          "columns": ["maj_par"]
+        }
+      },
+      "foreignKeys": {
+        "fk_buildiot_avancement_maj_par": {
+          "columns": ["maj_par"],
           "references": "users",
           "referencedColumns": ["id"],
           "onDelete": "SET NULL",
