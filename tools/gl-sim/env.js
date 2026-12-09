@@ -4,7 +4,7 @@
  * Amorçage de l'environnement du banc : `.env` du dépôt, base cible (`--db`, défaut
  * `foretmap_sim`), garde-fou n° 10, `GL_SIM_ALLOW=1` (horloge `X-GL-Sim-Clock`),
  * `GL_RANDOM_SEED` (aléa serveur rejouable), rate limit désactivé, synchronisation des
- * catalogues au démarrage laissée au banc (`GL_TENIR_SYNC=0`). À appeler **avant** tout
+ * catalogues par `initSchema()` laissée au banc (`GL_TENIR_SYNC=0`). À appeler **avant** tout
  * `require('../../database')` (le pool lit `DB_NAME` au chargement).
  */
 
