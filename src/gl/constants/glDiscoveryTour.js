@@ -514,7 +514,7 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
     steps: [
       {
         key: 'intro',
-        title: 'Ton carnet à toi',
+        title: 'Ton journal à toi',
         body: 'Ce que tu ajoutes ici t’appartient : tes notes, tes trouvailles, dans l’ordre que tu veux. Ça s’enregistre tout seul.',
         bodyTeacher:
           'Le carnet personnel de chaque élève. Consultable en lecture depuis les statistiques, et exportable.',
