@@ -41,6 +41,8 @@ tout »), dans les mêmes sessions : ce ne sont pas des reprises au sens du plaf
 Note 22 h 01 : `tablette-2` et `compte-2` se sont arrêtés vers 18 h 50 sur une nouvelle limite d'usage (levée à
 21 h 30 UTC). Repris à 22 h 01 dans les mêmes sessions, à la demande d'Oliv (« Try again ») ; pas des reprises au
 sens du plafond. `main` est passé entre-temps à v1.271.15 (hors chantier) : la clôture de vague le fusionnera.
+Note 09/12 07 h 00 UTC : `compte-4` s'est arrêté vers 00 h 40 UTC sur la limite d'usage (levée à 3 h UTC), sans rien
+avoir poussé (travail dans sa worktree) ; repris à 07 h 00 dans la même session, à la demande d'Oliv (« Try again »).
 
 ## Vagues
 
@@ -123,7 +125,11 @@ trouvées, attendus manqués)
   toutes datées du 08/12 vers 14 h 22 UTC (posées avant le déploiement, hors de ce chantier : semis non nécessaire,
   aucun redémarrage fait).
 - Catalogues : seul `sorts` en écart (attendu, `textes-1`), synchronisé ; plus aucun écart.
-- Arrêts « passenger-stdin » : à relire une heure après le démarrage (vers 00 h 55 UTC).
+- Arrêts « passenger-stdin » (relus le 09/12 à 07 h 00 UTC, la session ayant été coupée par la limite d'usage) :
+  **15 en 8 h** (de 23 h à 7 h UTC), contre 22 en 24 h au départ, dont six entre 05 h 04 et 06 h 52 UTC (arrêts
+  rapprochés, jusqu'à 104 s d'arrêt). Pas d'amélioration : comme l'avait vu `exploit-1`, le cron appelait déjà
+  `/api/health` toutes les 2 min ; l'inactivité n'est sans doute pas la cause. Pistes pour Oliv : réglages Passenger
+  du compte (PassengerPoolIdleTime, PassengerMaxRequests), `DEPLOY_BASE_URL` de la crontab, ticket o2switch.
 
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
