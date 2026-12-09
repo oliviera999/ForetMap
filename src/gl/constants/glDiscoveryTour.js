@@ -287,7 +287,7 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
       },
       {
         key: 'appris',
-        title: 'Marquer comme appris',
+        title: "J'ai lu",
         body: 'Quand une fiche est claire pour toi, dis-le : elle rejoint ta progression. Parfois un petit quiz vérifie au passage.',
         bodyTeacher:
           'Le marquage « appris » alimente la progression et peut déclencher l’attribution d’un feuillet.',

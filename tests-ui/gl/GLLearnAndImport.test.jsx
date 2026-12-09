@@ -19,7 +19,7 @@ vi.mock('../../src/gl/components/GLLearningAcknowledgeButton.jsx', () => ({
         type="button"
         onClick={() => props.onAcknowledged?.({ feuilletRevealed: feuilletRevealFixture })}
       >
-        {props.labelAction || 'Marquer comme appris'}
+        {props.labelAction}
       </button>
     );
   },
@@ -82,7 +82,7 @@ describe('GLLearnAndImport', () => {
         teamId={7}
       />,
     );
-    await userEvent.click(screen.getByRole('button', { name: /Marquer comme appris/i }));
+    await userEvent.click(screen.getByRole('button', { name: /J'ai lu/ }));
     expect(screen.getByRole('dialog', { name: /Page : Ours polaire/i })).toBeInTheDocument();
     expect(screen.getByText('Texte du feuillet révélé.')).toBeInTheDocument();
   });

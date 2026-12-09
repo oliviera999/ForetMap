@@ -139,8 +139,8 @@ export function GLLoreGlossaryPopover({
             resourceType="lore_glossary"
             resourceRef={loreCode}
             title={term.terme || loreCode}
-            acknowledgeLabel="Marquer comme appris"
-            learnedLabel="✓ Appris"
+            acknowledgeLabel="J'ai lu"
+            learnedLabel="✓ Lu"
           />
         ) : null}
         <footer>

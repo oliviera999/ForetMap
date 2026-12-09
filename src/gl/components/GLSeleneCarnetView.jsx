@@ -3,10 +3,8 @@ import { apiGL } from '../services/apiGL.js';
 import { GLLoreGlossaryMarkdown } from './GLLoreGlossaryMarkdown.jsx';
 import { GLGlossaryMarkdown } from './GLGlossaryMarkdown.jsx';
 import { GLFeuilletIllustration, GLFeuilletCoupeIllustration } from './GLFeuilletIllustration.jsx';
-import { GLButton } from './ui/GLButton.jsx';
 import { GLLearnAndImport } from './GLLearnAndImport.jsx';
 import { GLTracePassage } from './GLTracePassage.jsx';
-import { feuilletProgressLabel } from '../utils/glFeuilletProgressLabels.js';
 
 function groupByLiasse(items) {
   const groups = {};
@@ -21,6 +19,44 @@ function groupByLiasse(items) {
 /** Un feuillet est « trouvé » dès qu'il porte un statut de progression hors « locked ». */
 function isFeuilletFound(item) {
   return !!item?.progressStatus && item.progressStatus !== 'locked';
+}
+
+/** Une page est « lue » quand l'équipe l'a lue (`read`) ou tenue après lecture (`held`). */
+function isFeuilletRead(item) {
+  return item?.progressStatus === 'read' || item?.progressStatus === 'held';
+}
+
+/**
+ * Une ligne de « Mes pages » (`DEC-118`) : le titre seul, sans code de tri ni émoji collé ; une
+ * page lue porte une marque discrète. Une page que l'élève n'a pas encore trouvée ne dit pas son
+ * titre (« Une page dort encore ») et ne s'ouvre pas. Le prof voit tous les titres.
+ */
+function GLSelenePageRow({ item, isMj, active, onSelect }) {
+  if (!isMj && !isFeuilletFound(item)) {
+    return (
+      <li>
+        <span className="gl-selene-carnet__dort" data-testid="gl-selene-page-dort">
+          Une page dort encore
+        </span>
+      </li>
+    );
+  }
+  return (
+    <li>
+      <button
+        type="button"
+        className={active ? 'is-active' : ''}
+        onClick={() => onSelect(item.feuilletCode)}
+      >
+        <span>{item.titre || (isMj ? item.feuilletCode : 'Une page')}</span>
+        {!isMj && isFeuilletRead(item) ? (
+          <span className="gl-selene-carnet__lue" data-testid="gl-selene-page-lue">
+            lue
+          </span>
+        ) : null}
+      </button>
+    </li>
+  );
 }
 
 export function GLSeleneCarnetView({
@@ -70,8 +106,8 @@ export function GLSeleneCarnetView({
     loadList();
   }, [loadList]);
 
-  const foundCount = useMemo(() => items.filter(isFeuilletFound).length, [items]);
-  const totalCount = items.length;
+  // « Mes pages » : un seul compteur, à un seul sens (`DEC-118`) — les pages lues.
+  const readCount = useMemo(() => items.filter(isFeuilletRead).length, [items]);
 
   // Filtre joueur (Tous / Trouvés / Verrouillés). Le MJ voit tout : pas de filtre.
   const filteredItems = useMemo(() => {
@@ -82,14 +118,17 @@ export function GLSeleneCarnetView({
   }, [items, filterMode, isMj]);
 
   // Deep-link depuis le carnet : ouvre le feuillet ciblé une fois la liste chargée
-  // (s'il est accessible au joueur). onFocusHandled purge la cible.
+  // (s'il est accessible au joueur : une page qui dort encore ne s'ouvre pas). onFocusHandled
+  // purge la cible.
   useEffect(() => {
     if (!focusFeuilletCode || loading) return;
-    if (items.some((it) => it.feuilletCode === focusFeuilletCode)) {
+    if (
+      items.some((it) => it.feuilletCode === focusFeuilletCode && (isMj || isFeuilletFound(it)))
+    ) {
       setActiveCode(focusFeuilletCode);
     }
     onFeuilletFocusHandled?.();
-  }, [focusFeuilletCode, loading, items, onFeuilletFocusHandled]);
+  }, [focusFeuilletCode, loading, items, onFeuilletFocusHandled, isMj]);
 
   const grouped = useMemo(() => groupByLiasse(filteredItems), [filteredItems]);
   const sortedItems = useMemo(() => {
@@ -126,9 +165,16 @@ export function GLSeleneCarnetView({
         <p className="gl-hint">
           Pages éparses du voyage — découvertes sur la carte et lectures du passeur.
         </p>
-        <div className="gl-selene-carnet__modes">
+        {/* Les deux ordres de lecture, en sous-onglets au style de la barre (`DEC-118`). */}
+        <div
+          className="gl-subtabs gl-selene-carnet__modes"
+          role="tablist"
+          aria-label="Ordre des pages"
+        >
           <button
             type="button"
+            role="tab"
+            aria-selected={viewMode === 'voyage'}
             className={viewMode === 'voyage' ? 'is-active' : ''}
             onClick={() => setViewMode('voyage')}
           >
@@ -136,27 +182,28 @@ export function GLSeleneCarnetView({
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={viewMode === 'liasse'}
             className={viewMode === 'liasse' ? 'is-active' : ''}
             onClick={() => setViewMode('liasse')}
           >
             Vue liasse
           </button>
-          {isMj ? (
-            <label className="gl-selene-carnet__toggle">
-              <input
-                type="checkbox"
-                checked={showNarrative}
-                onChange={(e) => setShowNarrative(e.target.checked)}
-              />
-              Texte intégral
-            </label>
-          ) : null}
         </div>
+        {isMj ? (
+          <label className="gl-selene-carnet__toggle">
+            <input
+              type="checkbox"
+              checked={showNarrative}
+              onChange={(e) => setShowNarrative(e.target.checked)}
+            />
+            Texte intégral
+          </label>
+        ) : null}
         {!isMj ? (
           <div className="gl-selene-carnet__progress">
-            <p className="gl-selene-carnet__count">
-              <strong>{foundCount}</strong> trouvé{foundCount > 1 ? 's' : ''} / {totalCount} du
-              chapitre
+            <p className="gl-selene-carnet__count" data-testid="gl-selene-pages-lues">
+              <strong>{readCount}</strong> {readCount > 1 ? 'pages lues' : 'page lue'}
             </p>
             <div className="gl-selene-carnet__filters" role="group" aria-label="Filtrer les pages">
               <button
@@ -205,31 +252,13 @@ export function GLSeleneCarnetView({
                   {[...rows]
                     .sort((a, b) => (a.ordreLiasse || 0) - (b.ordreLiasse || 0))
                     .map((item) => (
-                      <li key={item.feuilletCode}>
-                        <button
-                          type="button"
-                          className={activeCode === item.feuilletCode ? 'is-active' : ''}
-                          onClick={() => setActiveCode(item.feuilletCode)}
-                        >
-                          <span>{item.titre || item.feuilletCode}</span>
-                          {(() => {
-                            if (isMj) return null;
-                            const st = feuilletProgressLabel(item.progressStatus);
-                            if (!st) return null;
-                            const locked = item.progressStatus === 'locked';
-                            return (
-                              <span
-                                className={`gl-selene-carnet__badge${
-                                  locked ? ' gl-selene-carnet__badge--locked' : ''
-                                }`}
-                                title={`Cette page : ${st.label}`}
-                              >
-                                {st.icon} {st.label}
-                              </span>
-                            );
-                          })()}
-                        </button>
-                      </li>
+                      <GLSelenePageRow
+                        key={item.feuilletCode}
+                        item={item}
+                        isMj={isMj}
+                        active={activeCode === item.feuilletCode}
+                        onSelect={setActiveCode}
+                      />
                     ))}
                 </ul>
               </section>
@@ -237,32 +266,13 @@ export function GLSeleneCarnetView({
           ) : (
             <ul className="gl-selene-carnet__timeline">
               {sortedItems.map((item) => (
-                <li key={item.feuilletCode}>
-                  <button
-                    type="button"
-                    className={activeCode === item.feuilletCode ? 'is-active' : ''}
-                    onClick={() => setActiveCode(item.feuilletCode)}
-                  >
-                    <span className="gl-selene-carnet__ordre">{item.ordreVoyage || '·'}</span>
-                    <span>{item.titre || item.feuilletCode}</span>
-                    {(() => {
-                      if (isMj) return null;
-                      const st = feuilletProgressLabel(item.progressStatus);
-                      if (!st) return null;
-                      const locked = item.progressStatus === 'locked';
-                      return (
-                        <span
-                          className={`gl-selene-carnet__badge${
-                            locked ? ' gl-selene-carnet__badge--locked' : ''
-                          }`}
-                          title={`Cette page : ${st.label}`}
-                        >
-                          {st.icon} {st.label}
-                        </span>
-                      );
-                    })()}
-                  </button>
-                </li>
+                <GLSelenePageRow
+                  key={item.feuilletCode}
+                  item={item}
+                  isMj={isMj}
+                  active={activeCode === item.feuilletCode}
+                  onSelect={setActiveCode}
+                />
               ))}
             </ul>
           )}
@@ -328,11 +338,6 @@ export function GLSeleneCarnetView({
                     />
                   </aside>
                 ) : null}
-                {gameId && teamId && active.progressStatus !== 'locked' ? (
-                  <GLButton type="button" onClick={() => markRead(active.feuilletCode)}>
-                    Marquer comme lu
-                  </GLButton>
-                ) : null}
                 {active.feuilletCode && !activeLocked ? (
                   <GLTracePassage type="feuillet" reference={active.feuilletCode} />
                 ) : null}
@@ -342,8 +347,13 @@ export function GLSeleneCarnetView({
                     resourceType="feuillet"
                     resourceRef={active.feuilletCode}
                     title={active.titre || active.feuilletCode}
-                    acknowledgeLabel="Marquer comme étudié"
-                    learnedLabel="✓ Étudié"
+                    acknowledgeLabel="J'ai lu"
+                    learnedLabel="✓ Lu"
+                    onAcknowledged={() => {
+                      // DEC-118 : « J'ai lu » est la seule action — la page passe aussi « lue »
+                      // pour l'équipe (sans redescendre une page déjà tenue).
+                      if (!isFeuilletRead(active)) markRead(active.feuilletCode);
+                    }}
                     gameId={gameId}
                     teamId={teamId}
                     glossaryLinkItems={glossaryLinkItems}

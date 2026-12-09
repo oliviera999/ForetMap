@@ -27,7 +27,7 @@ describe('GLSpeciesCatalog', () => {
     expect(screen.queryByText(/Aucun biome du catalogue/i)).not.toBeInTheDocument();
   });
 
-  test('affiche les espèces groupées par type en tuiles compactes', async () => {
+  test('DEC-118 : les animaux puis les plantes, en tuiles compactes, sans nom latin', async () => {
     vi.mocked(apiGL).mockResolvedValue({
       biome: { slug: 'sahara', nom: 'Désert chaud (Sahara)' },
       items: [
@@ -52,8 +52,16 @@ describe('GLSpeciesCatalog', () => {
     await waitFor(() => {
       expect(screen.getByText('Fennec')).toBeInTheDocument();
     });
-    expect(screen.getByText('Faune')).toBeInTheDocument();
-    expect(screen.getByText('Flore')).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
+      'Les animaux',
+      'Les plantes',
+    ]);
+    expect(screen.queryByText('Faune')).not.toBeInTheDocument();
+    expect(screen.queryByText('Flore')).not.toBeInTheDocument();
+    // Ni sous-titre de classe, ni nom latin sur la vignette (il reste dans la fiche).
+    expect(screen.queryByText('mammifère')).not.toBeInTheDocument();
+    expect(screen.queryByText('Vulpes zerda')).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 4 })).not.toBeInTheDocument();
     expect(screen.getByText('Acacia')).toBeInTheDocument();
     expect(screen.queryByText(/Rôle :/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/En savoir plus/i)).not.toBeInTheDocument();
@@ -121,5 +129,35 @@ describe('GLSpeciesCatalog', () => {
     expect(screen.queryByText(/Rôle :/i)).not.toBeInTheDocument();
     await userEvent.click(within(dialog).getByRole('button', { name: 'Biome' }));
     expect(onOpenGlossaryTerm).toHaveBeenCalledWith('GL0001');
+  });
+
+  test('DEC-118 : les champignons à part, après les plantes ; noms triés, entiers', async () => {
+    vi.mocked(apiGL).mockResolvedValue({
+      items: [
+        { species_code: 'S1', type: 'flore', groupe: 'Champignons', nom_commun: 'Cèpe' },
+        { species_code: 'S2', type: 'flore', groupe: 'Arbres', nom_commun: 'Fromager' },
+        { species_code: 'S3', type: 'faune', groupe: 'Mammifères', nom_commun: 'Okapi' },
+        {
+          species_code: 'S4',
+          type: 'faune',
+          groupe: 'Mammifères',
+          nom_commun: 'Chimpanzé commun',
+          nom_scientifique: 'Pan troglodytes',
+        },
+      ],
+    });
+    render(<GLSpeciesCatalog biomes={[{ slug: 'jungle', nom: 'Jungle' }]} />);
+    const animaux = await screen.findByTestId('gl-species-famille-animaux');
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
+      'Les animaux',
+      'Les plantes',
+      'Les champignons',
+    ]);
+    expect(
+      [...animaux.querySelectorAll('.gl-species-tile__name')].map((n) => n.textContent),
+    ).toEqual(['Chimpanzé commun', 'Okapi']);
+    expect(screen.getByTestId('gl-species-famille-champignons')).toHaveTextContent('Cèpe');
+    expect(screen.getByTestId('gl-species-famille-plantes')).not.toHaveTextContent('Cèpe');
+    expect(screen.queryByText('Pan troglodytes')).not.toBeInTheDocument();
   });
 });

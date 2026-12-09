@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { GLGlossaryMarkdown } from './GLGlossaryMarkdown.jsx';
-import { GLLearnAndImport } from './GLLearnAndImport.jsx';
 import { useGlMarkdownWithLegacyMedia } from '../hooks/useGlMarkdownWithLegacyMedia.js';
 import { buildEcosystemSections } from '../utils/glEcosystemSections.js';
 import { prepareEcosystemSectionMarkdown } from '../utils/glEcosystemMarkdown.js';
@@ -20,15 +19,7 @@ function GLEcosystemIllustration({ biomeSlug, kind, className }) {
   );
 }
 
-function GLEcosystemSection({
-  section,
-  showHeading,
-  glossaryLinkItems,
-  onOpenGlossaryTerm,
-  journalImportEnabled,
-  gameId = null,
-  teamId = null,
-}) {
+function GLEcosystemSection({ section, showHeading, glossaryLinkItems, onOpenGlossaryTerm }) {
   const slug = section.slug;
   const showBiomeHero = !!slug && !!biomeAssetSlug(slug, 'biome');
   const showBiocenoseArt = !!slug && !!biomeAssetSlug(slug, 'biocenose');
@@ -80,21 +71,6 @@ function GLEcosystemSection({
           allowImages
         />
       ) : null}
-
-      {slug ? (
-        <GLLearnAndImport
-          resourceType="ecosystem"
-          resourceRef={slug}
-          title={`Écosystème : ${section.nom || slug}`}
-          journalEnabled={journalImportEnabled}
-          acknowledgeLabel="Marquer cet écosystème comme étudié"
-          learnedLabel="✓ Écosystème étudié"
-          gameId={gameId}
-          teamId={teamId}
-          glossaryLinkItems={glossaryLinkItems}
-          onOpenGlossaryTerm={onOpenGlossaryTerm}
-        />
-      ) : null}
     </section>
   );
 }
@@ -105,7 +81,6 @@ export function GLEcosystemsView({
   onOpenGlossaryTerm,
   focusEcosystemSlug = null,
   onEcosystemFocusHandled,
-  journalImportEnabled = false,
 }) {
   const rawBiotope = String(gameState?.game?.biotope_markdown || '').trim();
   const biocenoseMarkdown = gameState?.game?.biocenose_markdown || '';
@@ -114,8 +89,6 @@ export function GLEcosystemsView({
   const biomes = Array.isArray(gameState?.game?.chapter_biomes)
     ? gameState.game.chapter_biomes
     : [];
-  const gameId = gameState?.game?.id ?? null;
-  const teamId = gameState?.teams?.[0]?.id ?? null;
 
   const sections = useMemo(
     () => buildEcosystemSections(biomes, biotopeMarkdown, biocenoseMarkdown),
@@ -156,7 +129,7 @@ export function GLEcosystemsView({
 
   return (
     <article className="gl-panel gl-markdown gl-ecosystems-view fade-in">
-      <h2>Écosystèmes</h2>
+      <h2>Les biomes</h2>
 
       {useTabs ? (
         <>
@@ -192,9 +165,6 @@ export function GLEcosystemsView({
           showHeading={showSectionHeadings}
           glossaryLinkItems={glossaryLinkItems}
           onOpenGlossaryTerm={onOpenGlossaryTerm}
-          journalImportEnabled={journalImportEnabled}
-          gameId={gameId}
-          teamId={teamId}
         />
       ))}
     </article>

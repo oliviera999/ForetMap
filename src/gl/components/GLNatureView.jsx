@@ -22,7 +22,6 @@ export function GLNatureView({
   speciesFocusCode,
   onSpeciesFocusHandled,
   learningProgress,
-  journalImportEnabled = false,
   canManageContent = false,
   /** Compte d'un élève, table de jeu allumée : sous-onglets sans emoji (lot ecrans-8). */
   sansEmoji = false,
@@ -47,7 +46,6 @@ export function GLNatureView({
             onOpenGlossaryTerm={onOpenGlossaryTerm}
             focusEcosystemSlug={ecosystemFocusSlug}
             onEcosystemFocusHandled={onEcosystemFocusHandled}
-            journalImportEnabled={journalImportEnabled}
           />
         ) : null}
         {activeSubTab === 'biodiversite' ? (

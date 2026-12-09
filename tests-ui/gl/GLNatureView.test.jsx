@@ -30,7 +30,7 @@ describe('GLNatureView', () => {
       'aria-selected',
       'true',
     );
-    expect(screen.getByRole('heading', { name: 'Écosystèmes' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Les biomes' })).toBeInTheDocument();
 
     await user.click(screen.getByRole('tab', { name: /Les espèces/ }));
     expect(onSubTabChange).toHaveBeenCalledWith('biodiversite');

@@ -55,7 +55,12 @@ describe('GLCarnetClasseView', () => {
   test('liste les pages (indice, état, découvreuse, tenue par, pâlissement) ; « Lire » seulement sur une page trouvée', () => {
     const chasse = chasseWith();
     const { container } = render(<GLCarnetClasseView chasse={chasse} />);
-    expect(screen.getByText(/1\/3 pages tenues/)).toBeInTheDocument();
+    // DEC-113 / DEC-118 : « Les pages de la caravane », un compteur à un seul sens.
+    expect(screen.getByRole('heading', { name: 'Les pages de la caravane' })).toBeInTheDocument();
+    expect(screen.getByTestId('gl-carnet-classe-compteur')).toHaveTextContent(
+      '1 page tenue sur 3 · 2 trouvées',
+    );
+    expect(container.textContent).not.toMatch(/Carnet de la caravane/);
     expect(screen.getByText('Là où le vent se pose')).toBeInTheDocument();
     expect(screen.getByText(/dort encore/)).toBeInTheDocument();
     expect(screen.getByText(/trouvée par Gnomes A/)).toBeInTheDocument();

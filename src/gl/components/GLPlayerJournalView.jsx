@@ -11,6 +11,14 @@ import { GLHelpPanel } from './GLHelpPanel.jsx';
 import { useGlHelpContent } from '../hooks/useGlHelpContent.js';
 import { importTypeMeta } from '../utils/glJournalImportMeta.js';
 
+/** Intro de « Mon journal » (DEC-113, mot pour mot). */
+const JOURNAL_INTRO =
+  "Feuillette ton journal : ce que tu as écrit et ce que tu as lu. Écris ce que tu veux, ou ajoute une page, une espèce ou un mot que tu as lu. Le prof peut le lire pour t'accompagner.";
+
+/** Seconde façon de remplir un journal vide (DEC-118 : « J'ai lu », puis l'ajout). */
+const JOURNAL_AJOUT =
+  "sur une page, une fiche d'espèce ou un mot, touche « J'ai lu », puis « + Ajouter à mon journal ».";
+
 /**
  * « Mon journal » G&L : lecture-first, édition ciblée, impression livre.
  */
@@ -53,10 +61,9 @@ export function GLPlayerJournalView({ gameState, onNavigateTab }) {
       <header className="gl-player-journal__header">
         <div>
           <h2>Mon journal</h2>
-          <p className="gl-hint gl-player-journal__intro">
-            Feuillette ton carnet : articles et éléments appris. Écris ce que tu veux, ou importe un
-            feuillet, une espèce, une définition… une fois marqué comme appris. Le maître du jeu
-            peut te consulter pour t’accompagner.
+          {/* DEC-113 : « carnet » ne désigne que le Carnet de Sélène ; ici, « ton journal ». */}
+          <p className="gl-hint gl-player-journal__intro" data-testid="gl-journal-intro">
+            {JOURNAL_INTRO}
           </p>
         </div>
       </header>
@@ -90,18 +97,17 @@ export function GLPlayerJournalView({ gameState, onNavigateTab }) {
       {feed.error ? <p className="gl-error">{feed.error}</p> : null}
 
       {feed.loading ? (
-        <p className="gl-hint">Chargement de ton carnet…</p>
+        <p className="gl-hint">Chargement de ton journal…</p>
       ) : feed.totalCount === 0 ? (
         <div className="gl-player-journal__empty">
-          <p className="gl-hint">Ton carnet est encore vide. Deux façons de le remplir :</p>
+          <p className="gl-hint">Ton journal est encore vide. Deux façons de le remplir :</p>
           <ul className="gl-hint">
             <li>
               <strong>Écris un article</strong> — clique sur « + Nouvel article » (texte, images, ou
               les deux).
             </li>
             <li>
-              <strong>Importe un élément appris</strong> — sur la page d’un feuillet, d’une espèce,
-              d’une définition… clique « Marquer comme appris », puis « + Ajouter à mon journal ».
+              <strong>Ajoute ce que tu as lu</strong> — {JOURNAL_AJOUT}
             </li>
           </ul>
         </div>

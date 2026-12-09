@@ -173,8 +173,8 @@ function SpeciesGlossarySection({ species, glossaryTerms, onOpenGlossaryTerm, gl
  * }} props
  *
  * `lectureSeule` : la fiche ouverte comme **piste** depuis l'écran d'équipe (« Tenir à deux »,
- * décision I2) — une feuille à lire, puis on revient au jeu. Ni bouton d'accusé (« Marquer comme
- * appris »), ni import au journal, ni terme cliquable, ni lien qui ferait quitter la feuille ;
+ * décision I2) — une feuille à lire, puis on revient au jeu. Ni bouton d'accusé (« J'ai lu »,
+ * `DEC-118`), ni import au journal, ni terme cliquable, ni lien qui ferait quitter la feuille ;
  * un seul bouton, « Revenir au jeu ».
  */
 export function GLSpeciesDetailModal({
@@ -290,8 +290,8 @@ export function GLSpeciesDetailModal({
                 resourceType="species"
                 resourceRef={speciesCode}
                 itemTitle={nomCommun}
-                labelAction="Marquer comme appris"
-                labelDone="✓ Appris"
+                labelAction="J'ai lu"
+                labelDone="✓ Lu"
                 titleDone="Tu as confirmé avoir étudié cette espèce"
                 confirmIntro={
                   <>

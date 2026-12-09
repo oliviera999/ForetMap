@@ -337,8 +337,8 @@ export function GLGlossaryPopover({
               resourceType="glossary"
               resourceRef={activeGlossaryCode}
               itemTitle={term?.terme}
-              labelAction="Marquer comme appris"
-              labelDone="✓ Appris"
+              labelAction="J'ai lu"
+              labelDone="✓ Lu"
               titleDone="Tu as confirmé avoir appris ce terme"
               confirmIntro={
                 <>

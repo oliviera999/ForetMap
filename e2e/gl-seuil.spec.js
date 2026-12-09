@@ -98,7 +98,7 @@ test.describe('GL — Le Seuil (voyageur)', () => {
 
     await loginGlPlayer(page, seeded, { tab: 'glossary' });
     await page.getByRole('button', { name: terme }).first().click();
-    await page.getByRole('button', { name: /Marquer comme appris/ }).click();
+    await page.getByRole('button', { name: /J['’]ai lu/ }).click();
     await page.getByLabel(/Je confirme avoir lu et compris/).check();
     const ack = page.waitForResponse(
       (res) =>

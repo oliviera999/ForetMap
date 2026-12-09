@@ -34,7 +34,7 @@ export const GL_CHEMIN_TAB = {
  * sert le carnet de la caravane ; `module` : clé `modules.*` requise.
  */
 export const GL_CARNET_SUB_TABS = [
-  { id: 'pages-caravane', label: 'Pages de la caravane', icon: '📖', chasse: true },
+  { id: 'pages-caravane', label: 'Les pages de la caravane', icon: '📖', chasse: true },
   { id: 'selene-carnet', label: 'Mes pages', icon: '📒', module: 'loreCarnetEnabled' },
   { id: 'history', label: 'Le récit', icon: '📜', module: 'journalEnabled' },
 ];
