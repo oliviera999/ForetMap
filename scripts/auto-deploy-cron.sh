@@ -34,6 +34,12 @@ set -euo pipefail
 #   0 pour désactiver. NB : le rollback annule le CODE, pas une migration BDD déjà
 #   appliquée (schéma forward-only) — d'où le snapshot pré-migration (scripts/db-backup.sh).
 # - DEPLOY_DB_PRE_MIGRATE_BACKUP : 1 (défaut) pour un dump BDD juste avant db:migrate.
+# - DEPLOY_READY_TIMEOUT_SECONDS : après un redémarrage, attendre au plus N s (défaut 120) que
+#   `GET /api/ready` réponde 200 avant `post-deploy-check` ; 0 pour ne pas attendre.
+# - DEPLOY_READY_POLL_SECONDS : intervalle entre deux sondes `/api/ready` (défaut 3).
+# - DEPLOY_RECHECK_DELAY_SECONDS : un `post-deploy-check` en échec est rejoué UNE fois après N s
+#   (défaut 20) avant de conclure à l'échec (rollback). Démarrage à froid de 11 s le 09/12/2026 :
+#   première sonde en délai dépassé, rollback, puis redéploiement au passage suivant.
 # - DEPLOY_STAMP_DIR : dossier des horodatages anti-répétition (alertes espacées, redémarrage
 #   « front non servi » au plus une fois par 30 min) ; défaut /tmp.
 # - OPS_ALERT_TO / SMTP_* : alerte email sur échec/rollback (voir scripts/ops-alert.js).
@@ -88,6 +94,9 @@ DEPLOY_SOFT_CHANGE_REGEX="${DEPLOY_SOFT_CHANGE_REGEX:-${DEPLOY_SOFT_CHANGE_REGEX
 DEPLOY_SKIP_SYNC_VISIT_PACK_LIB="${DEPLOY_SKIP_SYNC_VISIT_PACK_LIB:-0}"
 DEPLOY_AUTO_ROLLBACK="${DEPLOY_AUTO_ROLLBACK:-1}"
 DEPLOY_DB_PRE_MIGRATE_BACKUP="${DEPLOY_DB_PRE_MIGRATE_BACKUP:-1}"
+DEPLOY_READY_TIMEOUT_SECONDS="${DEPLOY_READY_TIMEOUT_SECONDS:-120}"
+DEPLOY_READY_POLL_SECONDS="${DEPLOY_READY_POLL_SECONDS:-3}"
+DEPLOY_RECHECK_DELAY_SECONDS="${DEPLOY_RECHECK_DELAY_SECONDS:-20}"
 # Provenance du build frontend :
 # - `branch` : `dist/` n'est plus dans le dépôt, il est récupéré sur la branche d'artefacts
 #              publiée par la CI (scripts/fetch-dist-artifact.js). Défaut depuis le retrait
@@ -149,6 +158,47 @@ restart_app() {
   return 1
 }
 
+# Attend que l'application redémarrée soit prête (`GET /api/ready` → 200 : processus démarré ET
+# base initialisée) avant de la juger. `POST /api/admin/restart` répond tout de suite et l'arrêt
+# suit 300 ms plus tard ; Passenger relance ensuite le processus à la première requête. Ce
+# démarrage à froid a duré 11 s le 09/12/2026 (journal des redémarrages, `downtimeMs`) : la
+# première sonde de `post-deploy-check` (`/api/health`, délai 10 s) échouait, le cron revenait
+# sur la version précédente (redémarrage n° 2) puis redéployait au passage suivant (n° 3). La
+# première pause laisse l'ancien processus s'arrêter. Renvoie 1 si le délai est épuisé :
+# `post-deploy-check` tranche alors, comme avant.
+wait_for_app_ready() {
+  local reason="$1"
+  [[ "$DEPLOY_READY_TIMEOUT_SECONDS" =~ ^[0-9]+$ ]] || return 0
+  [[ "$DEPLOY_READY_TIMEOUT_SECONDS" -gt 0 ]] || return 0
+  local start elapsed
+  start="$(date +%s)"
+  while true; do
+    sleep "$DEPLOY_READY_POLL_SECONDS"
+    if curl -fsS --max-time 10 "$DEPLOY_BASE_URL/api/ready" >/dev/null 2>&1; then
+      log "Application prête (GET /api/ready) après $(($(date +%s) - start)) s ($reason)."
+      return 0
+    fi
+    elapsed=$(($(date +%s) - start))
+    if ((elapsed >= DEPLOY_READY_TIMEOUT_SECONDS)); then
+      log "Application toujours pas prête après ${elapsed} s ($reason) : post-deploy-check tranchera."
+      return 1
+    fi
+  done
+}
+
+# `post-deploy-check`, rejoué une fois après DEPLOY_RECHECK_DELAY_SECONDS s s'il échoue : un
+# démarrage lent ou une sonde en délai dépassé ne doit pas suffire à déclencher un rollback (un
+# redémarrage de plus, et l'ancienne version servie jusqu'au passage suivant).
+post_deploy_verified() {
+  local reason="$1"
+  if node scripts/post-deploy-check.js --base-url "$DEPLOY_BASE_URL"; then
+    return 0
+  fi
+  log "post-deploy-check en échec : nouvelle vérification dans ${DEPLOY_RECHECK_DELAY_SECONDS} s avant de conclure ($reason)."
+  sleep "$DEPLOY_RECHECK_DELAY_SECONDS"
+  node scripts/post-deploy-check.js --base-url "$DEPLOY_BASE_URL"
+}
+
 # Retour au commit précédent puis re-vérification. Utilise les globales
 # PREV_SHA / CHANGED_FILES / DEPLOY_* au moment de l'appel. Termine le script.
 rollback_to() {
@@ -173,9 +223,10 @@ rollback_to() {
     npm ci --omit=dev --no-audit --no-fund || true
   fi
   restart_app "rollback vers $PREV_SHA" || true
+  wait_for_app_ready "rollback vers $PREV_SHA" || true
 
   log "Re-vérification après rollback"
-  if node scripts/post-deploy-check.js --base-url "$DEPLOY_BASE_URL"; then
+  if post_deploy_verified "rollback vers $PREV_SHA"; then
     log "Rollback OK : service rétabli sur $PREV_SHA."
     alert "Rollback réussi" "Déploiement vers $REMOTE_SHA en échec : retour sur $PREV_SHA, service vérifié OK."
   else
@@ -609,12 +660,13 @@ if [[ "$DO_DEPLOY_RESTART" == "1" ]]; then
   # Tolérant : une réponse passerelle pendant l'arrêt gracieux n'est pas fatale ;
   # post-deploy-check ci-dessous est l'arbitre (restart_app alerte seulement).
   restart_app "déploiement $PREV_SHA -> $REMOTE_SHA" || true
+  wait_for_app_ready "déploiement $PREV_SHA -> $REMOTE_SHA" || true
 else
   log "Aucun redémarrage applicatif (déploiement sans impact processus Node)."
 fi
 
 log "Vérification post-déploiement"
-if node scripts/post-deploy-check.js --base-url "$DEPLOY_BASE_URL"; then
+if post_deploy_verified "déploiement $PREV_SHA -> $REMOTE_SHA"; then
   NEW_SHA="$(git rev-parse HEAD)"
   log "Déploiement terminé avec succès sur $NEW_SHA"
 else
