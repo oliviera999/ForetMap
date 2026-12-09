@@ -80,7 +80,8 @@ Le contrôle est fait **avant** le `git pull`, et la pose **juste après** :
 4. `git pull --ff-only`
 5. **`fetch-dist-artifact.js --mode apply --expect-source $REMOTE_SHA`**
    → en cas d'échec : rollback complet
-6. `npm ci --omit=dev` si besoin, migrations, redémarrage, `post-deploy-check`
+6. `npm ci --omit=dev` si besoin, migrations, redémarrage, attente de `/api/ready`,
+   `post-deploy-check` (rejoué une fois avant le rollback)
 
 Sans l'étape 3, un `git pull` réussi suivi d'un artefact indisponible laisserait le serveur avec
 des sources neuves et un build périmé : assets en 404, SPA qui ne démarre pas. L'étape 3 est ce
