@@ -21,7 +21,7 @@ const TEXTS = {
 };
 
 /**
- * Lecture du carnet d'un joueur par le maître du jeu + export Markdown : modale partagée
+ * Lecture du journal d'un joueur par le prof + export Markdown : modale partagée
  * avec ForetMap ; ici l'adaptateur et les libellés G&L.
  */
 export function GLPlayerJournalReadModal({ playerId, open, onClose }) {
