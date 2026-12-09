@@ -65,7 +65,8 @@ Ce sont des conseils, jamais un verrou : l'écran appelle le rôle, n'importe qu
   tableau**, une équipe à la fois, depuis le poste du prof.
 - **Le voile** avance à la fin de chaque tour, derrière la caravane : une équipe sous le voile fouille moins et ses
   pages trouvées pâlissent. Rien n'est jamais retiré, et les Gnomes savent réparer une page pâlie.
-- **Le carnet de la classe** rassemble les pages du plateau, leur indice et qui les a révélées, trouvées et tenues.
+- **Le carnet de la classe** (« Les pages de la caravane », à l'écran des élèves) rassemble les pages du plateau,
+  leur indice et qui les a révélées, trouvées et tenues.
 - **Une seule monnaie, les gemmes** : 3 au départ, 8 au plus, gardées toute l'année. Elles viennent des pages tenues,
   des cases Trame, du carnet complet et du Marché ; elles paient les sorts et les parures.
 - **Le camp** : la fin du chapitre, quand les équipes y arrivent ; le prof clôt le chapitre, les honneurs, titres et

@@ -5,8 +5,9 @@ description: Garde-fous non négociables de la mouture « Tenir à deux » de Gn
 
 # « Tenir à deux » — garde-fous
 
-Ils priment sur toute autre règle. Source : `docs/GL_TENIR_A_DEUX_REGLES.md` (règles v4) § 1 ;
-l'historique des décisions est dans l'annexe A du même document.
+Ils priment sur toute autre règle. Source : `docs/GL_TENIR_A_DEUX_REGLES.md` (règles v4.1) § 1,
+et § 0 pour l'ergonomie des écrans d'élève ; l'historique des décisions est dans l'annexe A du
+même document.
 
 ## Les douze règles
 
@@ -42,6 +43,31 @@ l'historique des décisions est dans l'annexe A du même document.
     demande d'appareil (2 min) : elles échoient seules (M13).
 12. Au tableau (`surface = tableau`), le comportement existant ne change pas sans décision.
 
+## L'ergonomie d'un écran d'élève (règles § 0, chantier « interface joueurs », 12/2026)
+
+Quatre règles, aussi fermes que les douze du dessus, pour tout écran d'élève (tablette d'équipe,
+compte, téléphone) :
+
+1. **Rien de verrouillé à l'écran, sauf la prochaine chose** (`DEC-108`) : aucun élément
+   verrouillé ou réservé (cadenas, sort de l'autre peuple, badge à venir, grimoire d'un autre
+   moment) n'est montré, sauf « la prochaine chose qui s'ouvre », **une seule** à la fois. Un
+   geste fermé est absent, jamais grisé (garde-fou 9).
+2. **Pas de bêtise d'Olu à côté d'une question** (`DEC-107`) : la bêtise du jour n'est jamais à
+   l'écran pendant qu'une question (de case, de zone, de lecture), une fouille, une sonde ou la
+   lecture d'une page est ouverte ; la bulle dit alors la ligne propre à l'état, ou se tait sur la
+   tête d'Olu. Ailleurs, la bêtise vit dans sa bulle à part, sous « La bêtise du jour ».
+3. **Aucun identifiant interne dans un texte** : ni nom de réglage (`lumiere_palier`), ni état
+   (`revelee`), ni code de zone (`cz-p2-08`), de page (`ep-I-06`) ou de sort (`SL037`). Contrôle
+   des sorts servis : `tests/content/gl-sorts-textes-eleve.test.js`.
+4. **Des cibles de 48 px** : un choix de réponse se touche sur **toute sa ligne**, 48 px de haut
+   au moins (`DEC-110`) ; les autres cibles tactiles, 44 px au moins.
+
+Et **une seule gemme** (`DEC-114`) : à l'écran d'un élève, la gemme se rend par `GLGemme` (image
+`GL_icone_gemme`, repli 💎 tant qu'elle manque), jamais par un 💎 écrit dans le code ; dans un
+texte sans image (fenêtre de confirmation, en-tête de coût), le mot « gemme ». Le prix d'un sort
+passe par `GLSortPrix` (« 2 par case » pour la Progression). Contrôle :
+`tests-ui/gl/gl-table-jeton.test.jsx` (aucun 💎 en dur hors écrans du prof).
+
 ## Les mots du voyage (règles § 1, garde-fou 13)
 
 À l'écran d'un élève **après la connexion** (décision I6 du 24/11/2026, « Mon sac » le même jour) :
@@ -56,6 +82,10 @@ l'historique des décisions est dans l'annexe A du même document.
 | un joueur                                     | « une ou un membre de l'équipe »                     |
 | feuillet                                      | « page »                                             |
 | Le Seuil (nom d'écran)                        | « Mon sac » ; « ton sac » dans une phrase            |
+| Carnet de la caravane (`DEC-113`)             | « Les pages de la caravane »                         |
+| le journal de l'élève                         | « ton journal » (« carnet » = Carnet de Sélène seul) |
+| maître du jeu, MJ                             | « le prof » (« le Passeur » en fiction seulement)    |
+| l'histoire du chapitre (onglet, page)         | « Le récit »                                         |
 
 Restent : dé, case, tour, équipe, carte Job, carte Team Spirit, prof, séance. Jamais « partie »,
 « MJ », « maître du jeu », « statistiques ». Avant la connexion (connexion, lien de classe,
@@ -63,7 +93,9 @@ données, vitrine des parents) et côté prof, rien ne change. Le code ne se ren
 (`GL_SEUIL_TAB.id`, `GLSeuil*`, classes `gl-seuil*`, test-id).
 
 Test : `tests/content/gl-mots-du-voyage.test.js`. Il lit la liste explicite des sources du registre
-élève (`REGISTRE_ELEVE`), en extrait les chaînes **affichées** (commentaires, identifiants,
+élève (`REGISTRE_ELEVE`) et, pour les trois mots de `DEC-113` (« feuillet », « maître du jeu »,
+« Carnet de la caravane »), **tout** `src/gl` hors écrans du prof et d'avant le miroir
+(`HORS_ECRAN_ELEVE`) ; il en extrait les chaînes **affichées** (commentaires, identifiants,
 classes, `bodyTeacher` écartés), l'aide par onglet (`title`, `body`) et les champs visibles des
 catalogues. Une exception se déclare dans `LISTE_BLANCHE` / `LISTE_BLANCHE_CATALOGUES` avec sa
 raison (écran du prof, jeu classique, vitrine, phrase à réécrire par Oliv) ; une exception qui ne

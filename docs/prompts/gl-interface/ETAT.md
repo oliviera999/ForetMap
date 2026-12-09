@@ -31,9 +31,9 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-interface-integra
 | `compte-2` | compte | 2 | `compte-1`, `textes-1` | fumée | Fable | fusionné (après la vague 1) |
 | `compte-3` | compte | 2 | `compte-2` | fumée | Opus | fusionné (9db473e) |
 | `compte-4` | compte | 2 | `compte-3` | seuils | Fable | fusionné (0102ab8) |
-| `fin-1` | fin | 3 | tous | complet | Opus | à faire |
+| `fin-1` | fin | 3 | tous | complet | Opus | fusionné (0c55881) |
 
-Sessions de lot lancées : 10 sur 11. Reprises lancées : 0 sur 6.
+Sessions de lot lancées : 11 sur 11. Reprises lancées : 0 sur 6.
 
 Note 16 h 30 : les trois lots et le vérificateur se sont arrêtés vers 15 h 10 sur la limite d'usage de cinq
 heures (HTTP 429), sans erreur de leur part. Repris à 16 h 30, à la demande d'Oliv (« Reprends et fais reprendre
@@ -49,8 +49,8 @@ avoir poussé (travail dans sa worktree) ; repris à 07 h 00 dans la même sessi
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 7 / 7 | [#857](https://github.com/oliviera999/ForetMap/pull/857) | `f36a818` | 1.273.0 (`5e61b14`) | 1.273.0 (démarré 23 h 52 UTC) |
-| 2 | 3 / 3 | | | | |
-| 3 | 0 / 1 | | | | |
+| 2 | 3 / 3 | [#859](https://github.com/oliviera999/ForetMap/pull/859) | `5b81594` | 1.275.0 (`cfb1061`) | 1.275.0 (démarré 08 h 24 UTC) |
+| 3 | 1 / 1 | | | | |
 
 ## Mesures de départ du banc
 
@@ -101,6 +101,8 @@ trouvées, attendus manqués)
 | 09/12 00 h 20 | `compte-3` | `9db473e` (branche `b463944`) | fumée : ensemble-unifie 10/10 vert ; multi-appareils identique au départ | Docs de référence mises à jour ; espèces aussi en « Les champignons ». `npm test` : 1 à 3 tests de `api.test.js` instables (hors G&L), 4 remote-media |
 | 09/12 07 h 40 | `compte-4` | `0102ab8` (branche `1002fc0`) | seuils : ensemble-unifie 10/10, avant = après = départ, aucune alerte ; multi-appareils identique au départ | Réglage `gameplay.tenir_marche_annonces` (défaut false), 409 `MARCHE_ANNONCES_FERMEES` ; « Tenir » seulement, le jeu classique garde son Marché. Vague 2 complète : la clôture tient lieu de vérificateur |
 | 09/12 08 h 16 | clôture vague 2 | `df9e096` | ensemble-unifie 10/10, attendus et carnet identiques au départ ; multi-appareils identique au départ | `main` v1.274.0 fusionné avant la passe (sans conflit, migration 408 de `main`, aucune du chantier). `npm test` 7741, 4 remote-media seulement ; `test:ui`, `test:content`, lint, format, build, check:runtime, check:bundle (510,1/511 ; 358,6/360) verts ; e2e G&L 91 verts, 0 échec |
+| 09/12 10 h 21 | `fin-1` | `0c55881` (branche `3597427`) | complet : ensemble-unifie 10/10 vert, identique au départ ; `--scenario all` 81 verts, 6 en ERREUR_BANC identique au départ (multi-appareils, tablette-parallele-absences) | Règles v4.1, `GLJetonGemme` supprimé, test DEC-113 sur tous les écrans d'élève, 41 captures d'après. Hors fiche : « {equipe} est sous le voile » affiché brut, corrigé (`useGlTenirOlu.js`). `sorts.json` et `olu-lignes.json` changent |
+| 09/12 11 h 00 | clôture vague 3 | `024a93d` | ensemble-unifie 10/10, attendus et carnet identiques au départ ; multi-appareils identique au départ | `main` déjà inclus ; fragment `fin-1` reporté, `changelog.d/` vide. `npm test` 4 remote-media seulement ; `test:ui`, `test:content`, lint, format, build, check:runtime, check:bundle (510,1/511) verts ; e2e G&L 90 verts, 0 échec. Le serveur ne synchronise **aucun** catalogue au démarrage (seulement `initSchema()` : `db:migrate`, ou la synchro de la console / du connecteur) : `sorts` et `olu-lignes` seront à synchroniser après déploiement |
 
 ## Questions pour Oliv
 
@@ -133,9 +135,25 @@ trouvées, attendus manqués)
   `/api/health` toutes les 2 min ; l'inactivité n'est sans doute pas la cause. Pistes pour Oliv : réglages Passenger
   du compte (PassengerPoolIdleTime, PassengerMaxRequests), `DEPLOY_BASE_URL` de la crontab, ticket o2switch.
 
+## Déploiement de la vague 2 (section 7 bis, lu le 09/12 vers 08 h 45 UTC)
+
+- Code : version 1.275.0, révision `cfb1061`, schéma 408 sans attente (la 408 vient de `main`, hors chantier). Le
+  déploiement a redémarré trois fois entre 08 h 22 et 08 h 24 (1.275.0 → 1.274.0 → 1.275.0), stable depuis.
+- `gameplay.tenir_marche_annonces` : `false`, source `défaut` (aucune ligne en base) : conforme.
+- Catalogues : un seul écart, `reglages-defaut` (le lot `compte-4` y ajoute `marche_annonces: false`).
+  **Volontairement non synchronisé** : la synchronisation par le connecteur passe en mode forcé (`force: true`, vu sur
+  `sorts` le 08/12), et pour ce fichier le mode forcé réécrit **toutes** les clés `gameplay.tenir_*` de la base avec
+  les valeurs du dépôt (`ON DUPLICATE KEY UPDATE value_json = …`, `lib/glTenirImport.js`), ce qui effacerait les
+  réglages posés par Oliv dans la console. L'écart est sans effet : la valeur par défaut du registre est déjà `false`.
+  Pour Oliv : laisser l'écart, ou synchroniser ce seul fichier sans forcer (bouton de la carte d'administration
+  « Catalogues », si elle le permet), jamais tous les catalogues d'un coup.
+- Aucune écriture en prod pour cette vague.
+
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
 ### À relire
+
+- `fin-1` : textes listés dans `rapports/fin-1.md` ; **trois phrases à trancher** : « repart toute seule » (attente de la demande d'équipe), « votre carnet » à la clôture, filtres « Trouvés / Verrouillés ». Tableau des captures avant → après dans le même rapport.
 
 - `compte-4` : **à trancher** — réglage éteint, l'écran ne montre plus une annonce ou un échange déjà ouverts (le serveur les laisse fermer, rien n'est bloqué) ; nombre d'ouverts en prod non compté.
 

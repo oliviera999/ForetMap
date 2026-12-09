@@ -74,9 +74,10 @@ describe('glSpellCastRules', () => {
     expect(groups[1].players).toHaveLength(1);
   });
 
-  it('formatSpellCost affiche gemmes et cœurs', () => {
-    expect(formatSpellCost({ cout_gemmes: 2, cout_coeurs: 1 })).toContain('💎');
-    expect(formatSpellCost({ required: { gems: 1, hearts: 0 } })).toBe('1 💎');
+  it('formatSpellCost affiche gemmes et cœurs (les gemmes en mots, DEC-114)', () => {
+    expect(formatSpellCost({ cout_gemmes: 2, cout_coeurs: 1 })).toBe('2 gemmes · 1 ❤️');
+    expect(formatSpellCost({ required: { gems: 1, hearts: 0 } })).toBe('1 gemme');
+    expect(formatSpellCost({ required: { gems: 3 } })).not.toContain('💎');
   });
 
   it('resolveSpellCastInitialStep saute team pour le staff', () => {
@@ -118,9 +119,9 @@ describe('glSpellCastRules', () => {
     });
     expect(vm.eventId).toBe(42);
     expect(vm.spellName).toBe('Bouclier');
-    expect(vm.costLabel).toBe('2 💎');
+    expect(vm.costLabel).toBe('2 gemmes');
     expect(vm.casters).toHaveLength(2);
-    expect(vm.casters[0].contributionLabel).toContain('💎');
+    expect(vm.casters[0].contributionLabel).toMatch(/gemme/);
   });
 
   it('buildSpellCastResultViewModel reconstitue les casters depuis le roster', () => {

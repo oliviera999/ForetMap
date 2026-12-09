@@ -1,5 +1,5 @@
 import { GLInput } from '../ui/GLInput.jsx';
-import { GLJetonGemme } from '../GLJetonGemme.jsx';
+import { GLGemme } from '../GLGemme.jsx';
 import { GLButton } from '../ui/GLButton.jsx';
 import {
   canEditContributionRow,
@@ -44,7 +44,7 @@ function RosterPlayerInputs({ player, row, required, busy, onUpdateContrib, onCo
       {required.gems > 0 ? (
         <label className="gl-spell-cast-roster__field">
           <span className="gl-visually-hidden">Gemmes pour</span>
-          <GLJetonGemme />
+          <GLGemme />
           <GLInput
             type="number"
             min={0}
@@ -55,7 +55,7 @@ function RosterPlayerInputs({ player, row, required, busy, onUpdateContrib, onCo
             onBlur={(e) => onContribBlur(player.playerId, 'gems', e.target.value)}
           />
           <span className="gl-spell-cast-roster__remaining gl-hint">
-            il te restera {remainingAfter(player.powerPoints, row.gems)} 💎
+            il te restera {remainingAfter(player.powerPoints, row.gems)} <GLGemme />
           </span>
         </label>
       ) : null}
@@ -100,7 +100,13 @@ function PotPlayerRow({ player, row, required, exclu, peutExclure, busy, onExclu
           <span className="gl-spell-cast-pot__part">
             {required.hearts > 0 ? `❤️ ${row.hearts}` : ''}
             {required.hearts > 0 && required.gems > 0 ? ' · ' : ''}
-            {required.gems > 0 ? `💎 ${row.gems}` : ''}
+            {required.gems > 0 ? (
+              <>
+                <GLGemme /> {row.gems}
+              </>
+            ) : (
+              ''
+            )}
           </span>
         )}
       </div>
@@ -136,7 +142,7 @@ function RosterPlayerRow({
         <strong>{formatPlayerLabel(player)}</strong>
         <span className="gl-spell-cast-roster__balance">
           {player.healthPoints != null ? `❤️${player.healthPoints} · ` : ''}
-          <GLJetonGemme />
+          <GLGemme />
           {player.powerPoints}
         </span>
         {blockedByCasterKind ? (
@@ -221,7 +227,12 @@ export function GLSpellCastRosterSection({
           Cordée offerte : rien à payer cette fois.
         </p>
       ) : null}
-      <ProgressBar label="Gemmes" current={totals.gems} required={required.gems} emoji="💎" />
+      <ProgressBar
+        label="Gemmes"
+        current={totals.gems}
+        required={required.gems}
+        emoji={<GLGemme />}
+      />
       <ProgressBar label="Cœurs" current={totals.hearts} required={required.hearts} emoji="❤️" />
       {tablette && presents != null && !rosterEmpty ? (
         <p className="gl-hint" data-testid="gl-pot-comptes">

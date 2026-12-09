@@ -45,6 +45,11 @@ const MOTS_REFUSES = [
   { re: /\bMJ\b/u, conseil: '« le prof »' },
   { re: /ma[iî]tre du jeu/iu, conseil: '« le prof »' },
   { re: /feuillet/iu, conseil: '« page »' },
+  // DEC-113 (chantier « interface joueurs ») : « carnet » ne désigne que le Carnet de Sélène.
+  {
+    re: /carnet de la caravane/iu,
+    conseil: '« Les pages de la caravane » (« carnet » = le Carnet de Sélène, DEC-113)',
+  },
   { re: /statistique/iu, conseil: '« Ma bourse et mes progrès »' },
   // « Mon sac » (Oliv, 24/11, 14 h 16) : le nom d'écran « le Seuil » ne se lit plus. Le récit
   // garde le nom commun, en minuscule (« j'ai traversé le seuil »).
@@ -107,7 +112,8 @@ const REGISTRE_ELEVE = [
   'src/gl/AppGL.jsx',
   // La table de jeu (lot ecrans-7) : plaques de rôle, jetons, barre d'un élève.
   'src/gl/utils/glTableDeJeu.js',
-  'src/gl/components/GLJetonGemme.jsx',
+  // La gemme unique (DEC-114) : le jeton de verre `GLJetonGemme` a quitté les écrans (lot fin-1).
+  'src/gl/components/GLGemme.jsx',
   'src/gl/components/GLIconePeinte.jsx',
   'src/gl/components/GLTopBar.jsx',
   'src/gl/components/GLVitalityDisplay.jsx',
@@ -366,11 +372,6 @@ const LISTE_BLANCHE_CATALOGUES = [
   ],
   [
     'sorts.json',
-    'SL037',
-    'Lanterne « se dessine sur le plateau » : texte posé en prod le 08/12 (DEC-115), recopié mot pour mot, à relire par Oliv',
-  ],
-  [
-    'sorts.json',
     'SL050',
     '« la classe choisit… sort de classe libre » : catalogue hors du lot, à relire par Oliv',
   ],
@@ -570,6 +571,108 @@ test('registre élève : aucun mot hors du voyage dans une chaîne affichée', (
     [],
     `Exception de la liste blanche qui ne sert plus (à retirer) :\n${orphelines.join('\n')}`,
   );
+});
+
+/**
+ * Les trois mots de DEC-113 (« feuillet », « maître du jeu », « Carnet de la caravane ») sur
+ * **tout** `src/gl`, pas seulement le registre élève (lot fin-1 : le balayage de fin de chantier
+ * devient un test). Hors contrôle : les écrans du prof et ceux d'avant le miroir, listés
+ * ci-dessous avec leur raison. Même lecteur, même liste blanche que le test du registre.
+ */
+const HORS_ECRAN_ELEVE = new Map([
+  ['src/gl/components/admin', 'administration du jeu (prof)'],
+  [
+    'src/gl/components/mj',
+    'console du prof (le jet des dés passe par `GLTourDesSaisie`, lu à part)',
+  ],
+  ['src/gl/components/settings', 'réglages (prof)'],
+  ['src/gl/components/parents', 'vitrine des parents (avant le miroir)'],
+  ['src/gl/assets', 'manifeste des images (clés, aucun texte)'],
+  ['src/gl/components/GLAuthView.jsx', 'connexion (avant le miroir)'],
+  ['src/gl/components/tenir/GLClassLinkEntry.jsx', 'lien de classe (avant le miroir)'],
+  ['src/gl/components/tenir/GLEquipeAppareils.jsx', 'appareils de l’équipe (avant le miroir)'],
+  ['src/gl/components/GLGuestDemoBoard.jsx', 'Mode Découverte des invités (vitrine)'],
+  ['src/gl/components/GLChaptersAdminView.jsx', 'chapitres (prof)'],
+  ['src/gl/components/GLContentsAdminView.jsx', 'contenus (prof)'],
+  ['src/gl/components/GLFeuilletZonePlateauPanel.jsx', 'éditeur de zones (prof)'],
+  ['src/gl/components/GLKingdomZoneFeuilletLinker.jsx', 'éditeur de la carte du royaume (prof)'],
+  ['src/gl/components/GLPlateauMapEditor.jsx', 'éditeur de plateau (prof)'],
+  ['src/gl/components/GLSettingsView.jsx', 'réglages (prof)'],
+  ['src/gl/hooks/useGlFeuilletBulkEdit.js', 'édition en masse des pages (prof)'],
+  ['src/gl/utils/glContentLibraryDisplay.js', 'bibliothèque de contenus (prof)'],
+  ['src/gl/utils/glSettingsForm.js', 'formulaire des réglages (prof)'],
+  [
+    'src/gl/utils/glFeuilletZones.js',
+    'chargeur des zones du jeu classique (avertissements de console)',
+  ],
+]);
+/**
+ * Exceptions propres à ce balayage (fichiers hors du registre élève) : [fichier, début de la
+ * chaîne, raison]. Une exception qui ne sert plus fait échouer le test.
+ */
+const LISTE_BLANCHE_DEC_113 = [
+  [
+    'src/gl/components/GLProfileEditor.jsx',
+    'Maitre du jeu',
+    'libellé du rôle `gl_mj` : le prof seul le lit dans son propre profil',
+  ],
+];
+/** Le jet des dés de la carte du moment vit sous `mj/` : lu quand même. */
+const LUS_SOUS_MJ = new Set(['src/gl/components/mj/GLTourDesSaisie.jsx']);
+/** Mot entier : « Feuillette ton journal » (feuilleter) reste permis. */
+const MOTS_DEC_113 = [
+  { re: /\bfeuillets?\b/iu, conseil: '« page »' },
+  { re: /ma[iî]tre du jeu/iu, conseil: '« le prof »' },
+  {
+    re: /carnet de la caravane/iu,
+    conseil: '« Les pages de la caravane » (« carnet » = le Carnet de Sélène)',
+  },
+];
+/** Un sélecteur CSS ou une adresse d'API ne s'affiche pas. */
+const estCode = (texte) => /(^|\s|,)\.gl-|^\/api\//.test(texte.trim());
+
+function sourcesEleveGL(dir = 'src/gl') {
+  const sortie = [];
+  for (const entree of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) {
+    const rel = `${dir}/${entree.name}`;
+    if (entree.isDirectory()) {
+      if (!HORS_ECRAN_ELEVE.has(rel)) sortie.push(...sourcesEleveGL(rel));
+      else for (const f of LUS_SOUS_MJ) if (f.startsWith(`${rel}/`)) sortie.push(f);
+    } else if (/\.(jsx?|mjs)$/.test(entree.name) && !HORS_ECRAN_ELEVE.has(rel)) {
+      sortie.push(rel);
+    }
+  }
+  return sortie;
+}
+
+test('DEC-113 : ni « feuillet », ni « maître du jeu », ni « Carnet de la caravane » sur un écran d’élève de src/gl', () => {
+  const sources = sourcesEleveGL();
+  assert.ok(sources.length > REGISTRE_ELEVE.length, 'le balayage couvre plus que le registre');
+  const fautes = [];
+  const utilisees = new Set();
+  for (const rel of sources) {
+    const source = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+    for (const chaine of extraireChaines(source)) {
+      if (!estAffichee(chaine)) continue;
+      if (estCode(chaine.texte)) continue;
+      const trouve = MOTS_DEC_113.find(({ re }) => re.test(chaine.texte));
+      if (!trouve || exceptionDe(rel, chaine.texte, new Set())) continue;
+      const t = reduire(chaine.texte);
+      const idx = LISTE_BLANCHE_DEC_113.findIndex(([f, debut]) => f === rel && t.startsWith(debut));
+      if (idx >= 0) {
+        utilisees.add(idx);
+        continue;
+      }
+      fautes.push(
+        `${rel}:${chaine.ligne} → ${trouve.conseil} — ${reduire(chaine.texte).slice(0, 110)}`,
+      );
+    }
+  }
+  assert.deepEqual(fautes, [], `Mot de DEC-113 à l'écran d'un élève :\n${fautes.join('\n')}`);
+  const orphelines = LISTE_BLANCHE_DEC_113.filter((_, i) => !utilisees.has(i)).map(
+    ([f, debut]) => `${f} — « ${debut} »`,
+  );
+  assert.deepEqual(orphelines, [], `Exception qui ne sert plus :\n${orphelines.join('\n')}`);
 });
 
 test('aide par onglet (data/gl/help.default.json) : titre et texte d’élève dans les mots du voyage', () => {

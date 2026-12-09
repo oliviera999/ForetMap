@@ -16,6 +16,7 @@ import {
   ligneErreurDuJour,
   ligneDOluPendant,
   OLU_REPLIEE,
+  lignePleine,
 } from '../../src/gl/hooks/useGlTenirOlu.js';
 import { GLOluBulle } from '../../src/gl/components/tenir/GLOluBulle.jsx';
 
@@ -130,6 +131,28 @@ describe('useGlTenirOlu — première fois', () => {
     );
     expect(bulle().textContent).toContain('Licornes A est sous le voile.');
     expect(bulle().textContent).not.toContain('{equipe}');
+  });
+
+  test('ligne ordinaire : une ligne dont la variable n’a pas de valeur ne se dit pas (lot fin-1)', async () => {
+    // Le voile est un évènement de toute la classe : il ne nomme aucune équipe. La ligne
+    // « {equipe} est sous le voile » ne doit jamais s'afficher brute (capture 32 du lot fin-1).
+    apiGlMock.mockResolvedValue({
+      lignes: [
+        { id: 'olu-34', moment: 'voile', texte: '{equipe} est sous le voile.' },
+        { id: 'olu-33', moment: 'voile', texte: 'Le dé gris dit {n}. Le voile avance.' },
+      ],
+      moments: { voile_avance: 'voile' },
+    });
+    const depart = [evt(1, 'tour_ouvert')];
+    const { rerender } = render(<Bulle events={depart} />);
+    await waitFor(() => expect(apiGlMock).toHaveBeenCalled());
+    await act(async () => {});
+    // Quel que soit l'identifiant (la ligne se tire au sort sur lui), jamais de variable brute.
+    for (const id of [2, 3, 4, 5]) {
+      rerender(<Bulle events={[...depart, evt(id, 'voile_avance', { total: 3 })]} />);
+      expect(bulle().textContent).toContain('Le dé gris dit 3. Le voile avance.');
+      expect(bulle().textContent).not.toMatch(/\{(equipe|n|biome)\}/);
+    }
   });
 });
 
@@ -447,5 +470,15 @@ describe('useGlTenirOlu — catalogue par partie, échec non retenu', () => {
     render(<BullePartie gameId={7} events={[evt(1, 'tour_ouvert')]} />);
     await act(async () => {});
     expect(appelsOlu(7)).toHaveLength(1);
+  });
+});
+
+describe('lignePleine — toutes les variables d’une ligne ont une valeur', () => {
+  test('vrai sans variable ou quand chacune a une valeur ; faux sinon', () => {
+    expect(lignePleine('Le voile avance.')).toBe(true);
+    expect(lignePleine('{equipe} avance.', { equipe: 'Les Comètes' })).toBe(true);
+    expect(lignePleine('{equipe} avance.', { equipe: '' })).toBe(false);
+    expect(lignePleine('Le dé dit {n}.', { n: 0 })).toBe(true);
+    expect(lignePleine('{equipe} : {n}.', { equipe: 'A' })).toBe(false);
   });
 });

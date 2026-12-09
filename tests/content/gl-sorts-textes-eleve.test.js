@@ -74,8 +74,10 @@ test('les dix textes posés en prod le 08/12 sont ceux du catalogue (DEC-115)', 
   const attendus = {
     SL002:
       "Avancez ou reculez du nombre de cases que vous choisissez, 6 au plus : 2 gemmes par case. La case d'arrivée ne joue pas.",
+    // Lanterne : « le plateau » → « le paysage » (mots du voyage, lot fin-1, à relire par Oliv) ;
+    // la synchronisation du catalogue au déploiement pose ce texte en prod.
     SL037:
-      'La cachette de la page la plus proche de votre mascotte se dessine sur le plateau, pour toute la caravane.',
+      'La cachette de la page la plus proche de votre mascotte se dessine sur le paysage, pour toute la caravane.',
     SL039:
       "L'équipe de votre choix avance de 3 cases. Sa case d'arrivée ne joue pas, et elle garde son tour.",
     SL040: 'Chaque équipe a une fouille de plus ce tour.',

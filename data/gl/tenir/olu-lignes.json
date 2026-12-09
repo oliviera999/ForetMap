@@ -712,7 +712,7 @@
       "cle": "chercher",
       "seance_escalier": 1,
       "expression": "curieux",
-      "texte": "Les pages du carnet dorment dans le paysage. Deux fouilles par tour : touchez le dessin là où l'indice vous mène.",
+      "texte": "Les pages du carnet dorment dans le paysage. Deux fouilles par tour : lisez un indice, puis touchez le paysage là où il vous mène.",
       "variables": []
     },
     {
