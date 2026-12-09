@@ -14,7 +14,7 @@ function isGlPlayerSession() {
 }
 
 const TEXTS = {
-  hint: 'Marque-le comme appris (parfois après un court quiz) pour l’ajouter à ton journal.',
+  hint: '',
   done: '✓ Dans mon journal',
   add: '+ Ajouter à mon journal',
   ariaLabel: (title) => (title ? `Ajouter « ${title} » à mon journal` : 'Ajouter à mon journal'),
@@ -34,6 +34,9 @@ const TEXTS = {
  * @param {boolean} [enabled=true] - module carnet actif ?
  */
 export function GLJournalImportButton(props) {
+  // DEC-118 : avant « J'ai lu », rien ne s'affiche (plus de phrase d'explication) ; l'ajout au
+  // journal se propose une fois la ressource lue.
+  if (!props.learned) return null;
   return (
     <JournalImportButton
       {...props}

@@ -82,4 +82,29 @@ describe('GLContentPage', () => {
     const contentCalls = apiGlMock.mock.calls.filter((c) => c[0] === '/api/gl/content/world');
     expect(contentCalls).toHaveLength(2);
   });
+
+  // DEC-118 : « Le monde » ne porte plus de bouton de validation ; une autre page, « J'ai lu ».
+  test('« Le monde » : aucun bouton de validation', async () => {
+    apiGlMock.mockResolvedValue({ slug: 'world', title: 'Le monde', bodyMarkdown: 'Texte.' });
+    render(
+      <GLContentPage slug="world" fallbackTitle="Monde" auth={{ permissions: ['gl.read'] }} />,
+    );
+    await screen.findByRole('heading', { level: 2, name: 'Le monde' });
+    expect(screen.queryByRole('button', { name: /J['’]ai lu|Marquer comme/ })).toBeNull();
+  });
+
+  test('une autre page de contenu : un seul bouton « J’ai lu »', async () => {
+    apiGlMock.mockImplementation(async (url) =>
+      String(url).startsWith('/api/gl/content/')
+        ? { slug: 'rules', title: 'Les règles', bodyMarkdown: 'Texte.' }
+        : {},
+    );
+    render(
+      <GLContentPage slug="rules" fallbackTitle="Règles" auth={{ permissions: ['gl.read'] }} />,
+    );
+    await screen.findByRole('heading', { level: 2, name: 'Les règles' });
+    expect(await screen.findAllByRole('button', { name: "J'ai lu" })).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: /Marquer comme/ })).toBeNull();
+    expect(document.body.textContent).not.toMatch(/Marque-le comme appris/);
+  });
 });

@@ -40,7 +40,7 @@ function GLSpeciesTile({ species, onSelect, isLearned }) {
         ) : (
           <span className="gl-species-tile__placeholder" />
         )}
-        <span className="gl-species-tile__hint">{isLearned ? 'Étudiée' : 'Fiche'}</span>
+        <span className="gl-species-tile__hint">{isLearned ? 'Lue' : 'Fiche'}</span>
       </span>
       <span className="gl-species-tile__labels">
         <span className="gl-species-tile__name">{nomCommun}</span>

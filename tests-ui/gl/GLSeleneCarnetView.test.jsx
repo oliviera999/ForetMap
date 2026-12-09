@@ -136,6 +136,24 @@ describe('GLSeleneCarnetView', () => {
     expect(screen.getByText('Une page dort encore')).toBeInTheDocument();
   });
 
+  test('DEC-118 : une page ouverte porte un seul bouton, « J’ai lu »', async () => {
+    vi.mocked(apiGL).mockImplementation(async (url) => {
+      if (String(url).startsWith('/api/gl/lore/feuillets')) {
+        return {
+          items: [
+            { feuilletCode: 'p1', titre: 'Page lue', progressStatus: 'discovered', ordreVoyage: 1 },
+          ],
+        };
+      }
+      return {};
+    });
+    render(<GLSeleneCarnetView gameState={{ game: { id: 1 }, teams: [{ id: 2 }] }} />);
+    await userEvent.click(await screen.findByText('Page lue'));
+    expect(await screen.findAllByRole('button', { name: "J'ai lu" })).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: /Marquer comme/ })).not.toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/Marque-le comme appris/);
+  });
+
   // Chantier G&L « décisions », contenu-5.6 : la trace de passage d'une page ouverte, sur le
   // compte d'un élève.
   test('page ouverte : la trace de passage s’affiche pour un élève', async () => {

@@ -195,6 +195,7 @@ describe('GLGlossaryPopover', () => {
     expect(screen.queryByText('Termes liés')).toBeNull();
     expect(screen.queryByText('Voir le glossaire scientifique complet')).toBeNull();
     expect(screen.queryByText('Marquer comme appris')).toBeNull();
+    expect(screen.queryByText("J'ai lu")).toBeNull();
     expect(dialog.querySelectorAll('a')).toHaveLength(0);
     fireEvent.click(boutons[0]);
     await vi.advanceTimersByTimeAsync(400);

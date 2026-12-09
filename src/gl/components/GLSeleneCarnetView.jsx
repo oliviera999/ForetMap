@@ -3,7 +3,6 @@ import { apiGL } from '../services/apiGL.js';
 import { GLLoreGlossaryMarkdown } from './GLLoreGlossaryMarkdown.jsx';
 import { GLGlossaryMarkdown } from './GLGlossaryMarkdown.jsx';
 import { GLFeuilletIllustration, GLFeuilletCoupeIllustration } from './GLFeuilletIllustration.jsx';
-import { GLButton } from './ui/GLButton.jsx';
 import { GLLearnAndImport } from './GLLearnAndImport.jsx';
 import { GLTracePassage } from './GLTracePassage.jsx';
 
@@ -339,11 +338,6 @@ export function GLSeleneCarnetView({
                     />
                   </aside>
                 ) : null}
-                {gameId && teamId && active.progressStatus !== 'locked' ? (
-                  <GLButton type="button" onClick={() => markRead(active.feuilletCode)}>
-                    Marquer comme lu
-                  </GLButton>
-                ) : null}
                 {active.feuilletCode && !activeLocked ? (
                   <GLTracePassage type="feuillet" reference={active.feuilletCode} />
                 ) : null}
@@ -353,8 +347,13 @@ export function GLSeleneCarnetView({
                     resourceType="feuillet"
                     resourceRef={active.feuilletCode}
                     title={active.titre || active.feuilletCode}
-                    acknowledgeLabel="Marquer comme étudié"
-                    learnedLabel="✓ Étudié"
+                    acknowledgeLabel="J'ai lu"
+                    learnedLabel="✓ Lu"
+                    onAcknowledged={() => {
+                      // DEC-118 : « J'ai lu » est la seule action — la page passe aussi « lue »
+                      // pour l'équipe (sans redescendre une page déjà tenue).
+                      if (!isFeuilletRead(active)) markRead(active.feuilletCode);
+                    }}
                     gameId={gameId}
                     teamId={teamId}
                     glossaryLinkItems={glossaryLinkItems}

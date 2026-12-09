@@ -108,4 +108,21 @@ describe('GLEcosystemsView', () => {
       screen.getByRole('heading', { name: 'La biocénose — communauté du vivant' }),
     ).toBeInTheDocument();
   });
+
+  // DEC-118 : les écosystèmes ne se marquent plus.
+  test('aucun bouton de validation sous un biome', () => {
+    render(
+      <GLEcosystemsView
+        gameState={{
+          game: {
+            biotope_markdown: 'Milieu sec',
+            biocenose_markdown: 'Espèces associées',
+            chapter_biomes: [{ slug: 'sahara', nom: 'Désert chaud (Sahara)' }],
+          },
+        }}
+      />,
+    );
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(document.body.textContent).not.toMatch(/Marquer|étudié|J['’]ai lu|Marque-le/);
+  });
 });

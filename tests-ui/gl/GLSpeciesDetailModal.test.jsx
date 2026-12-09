@@ -12,8 +12,8 @@ const feuilletRevealFixture = {
 vi.mock('../../src/gl/components/GLLearningAcknowledgeButton.jsx', () => ({
   GLLearningAcknowledgeButton({
     onAcknowledged,
-    labelAction = 'Marquer comme appris',
-    labelDone = '✓ Appris',
+    labelAction = "J'ai lu",
+    labelDone = '✓ Lu',
     titleDone = 'Tu as confirmé avoir étudié cette espèce',
     isDone = false,
   }) {
@@ -32,7 +32,7 @@ vi.mock('../../src/gl/components/GLLearningAcknowledgeButton.jsx', () => ({
 }));
 
 // Trace de passage (contenu-5.6) : son contenu se teste dans GLTracePassage.test.jsx ; ici, son
-// seul montage, près du bouton « Marquer comme appris ».
+// seul montage, près du bouton « J'ai lu ».
 vi.mock('../../src/gl/components/GLTracePassage.jsx', () => ({
   GLTracePassage({ type, reference }) {
     return <span data-testid="gl-trace-mock">{`${type}:${reference}`}</span>;
@@ -153,7 +153,7 @@ describe('GLSpeciesDetailModal', () => {
       />,
     );
     expect(screen.getByTitle(/étudié/i)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Marquer comme appris/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /J'ai lu/ })).not.toBeInTheDocument();
   });
 
   test('affiche le bouton marquer comme étudiée si non appris', () => {
@@ -168,7 +168,7 @@ describe('GLSpeciesDetailModal', () => {
         learningProgress={learningProgress}
       />,
     );
-    expect(screen.getByRole('button', { name: /Marquer comme appris/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /J'ai lu/ })).toBeInTheDocument();
   });
 
   test('trace de passage : montée près du bouton, absente sans compte de progression', () => {
@@ -200,7 +200,7 @@ describe('GLSpeciesDetailModal', () => {
         learningProgress={learningProgress}
       />,
     );
-    await userEvent.click(screen.getByRole('button', { name: /Marquer comme appris/i }));
+    await userEvent.click(screen.getByRole('button', { name: /J'ai lu/ }));
     expect(screen.getByRole('dialog', { name: /Page : Ours polaire/i })).toBeInTheDocument();
     expect(screen.getByText('Texte du feuillet révélé.')).toBeInTheDocument();
   });
@@ -235,7 +235,7 @@ describe('GLSpeciesDetailModal', () => {
       expect(boutons).toHaveLength(1);
       expect(boutons[0]).toHaveTextContent('Revenir au jeu');
       expect(boutons[0]).toHaveAttribute('data-testid', 'gl-piste-revenir');
-      expect(within(dialog).queryByRole('button', { name: 'Marquer comme appris' })).toBeNull();
+      expect(within(dialog).queryByRole('button', { name: "J'ai lu" })).toBeNull();
       expect(within(dialog).queryByRole('button', { name: /journal/i })).toBeNull();
       expect(within(dialog).queryByRole('button', { name: 'Fermer' })).toBeNull();
       // Ni terme du glossaire à ouvrir, ni lien qui ferait quitter la feuille.

@@ -405,7 +405,7 @@ describe('GLTeamSessionView — tablette d’équipe', () => {
       const boutons = within(feuille).getAllByRole('button');
       expect(boutons.map((b) => b.textContent)).toEqual(['Revenir au jeu']);
       expect(within(feuille).queryAllByRole('link')).toHaveLength(0);
-      expect(feuille.textContent).not.toMatch(/Marquer comme appris|journal/i);
+      expect(feuille.textContent).not.toMatch(/Marquer comme appris|J['’]ai lu|journal/i);
       expect(appels.filter(([p]) => p === '/api/gl/species/SP0277')).toHaveLength(1);
       // La carte du moment n'a pas bougé dessous.
       expect(screen.getByTestId('gl-tenir-moment')).toHaveAttribute('data-etat', 'retour');

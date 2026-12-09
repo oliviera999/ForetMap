@@ -267,7 +267,7 @@ poste, touchez ses gestes un à un : « Lancer les dés », « Répondre à la q
 | Deux tours le même jour, une seule marche                     | Une marche par jour au plus                               | Voulu ; « Ouvrir la suite » si la classe va plus vite                             |
 | Le Marché n'apparaît pas pendant le tour                      | Le Marché est fermé pendant le tour (plateforme du lycée) | Rien : il s'ouvre au tour clos et à la maison                                     |
 | La main ne passe pas à l'équipe suivante (tableau)            | Une question de case attend une réponse                   | Répondre, ou « Passer la question »                                               |
-| Un élève ne peut pas marquer « appris » ou valider l'Histoire | Question à réussir, ou délai d'attente après une erreur   | Attendre le délai annoncé ; le délai se règle dans les réglages « Tenir à deux »  |
+| Un élève ne peut pas valider « J'ai lu » (fiche, page, récit) | Question à réussir, ou délai d'attente après une erreur   | Attendre le délai annoncé ; le délai se règle dans les réglages « Tenir à deux »  |
 | Un pion est mal placé                                         | —                                                         | « Corriger la position… » (motif obligatoire)                                     |
 | Mot de passe oublié                                           | —                                                         | « Mot de passe oublié » en face de l'élève, ou gestion des comptes                |
 | Vérifier ce que voit un élève                                 | —                                                         | Prendre la main sur son compte (bandeau affiché, action tracée)                   |

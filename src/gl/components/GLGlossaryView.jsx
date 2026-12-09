@@ -187,7 +187,7 @@ export function GLGlossaryView({
                       >
                         <span className="gl-glossary__term-label">{term.terme}</span>
                         <span className="gl-glossary__term-meta">
-                          {learned ? '✓ Appris · ' : ''}
+                          {learned ? '✓ Lu · ' : ''}
                           {term.niveau}
                         </span>
                       </button>

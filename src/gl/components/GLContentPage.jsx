@@ -23,6 +23,9 @@ function hasExistingContent(data) {
   return Boolean(String(data?.bodyMarkdown || '').trim());
 }
 
+/** Pages qui ne portent aucun bouton de validation (`DEC-118`) : « Le monde ». */
+const PAGES_SANS_VALIDATION = new Set(['world']);
+
 export function GLContentPage({
   slug,
   fallbackTitle,
@@ -239,14 +242,9 @@ export function GLContentPage({
         />
       </div>
 
-      {!editing && hasExistingContent(content) ? (
-        <GLLearnAndImport
-          resourceType="content_page"
-          resourceRef={slug}
-          title={displayTitle}
-          acknowledgeLabel="Marquer comme appris"
-          learnedLabel="✓ Appris"
-        />
+      {/* DEC-118 : « J'ai lu » sur une page de contenu ; « Le monde » ne se marque plus. */}
+      {!editing && hasExistingContent(content) && !PAGES_SANS_VALIDATION.has(slug) ? (
+        <GLLearnAndImport resourceType="content_page" resourceRef={slug} title={displayTitle} />
       ) : null}
     </article>
   );

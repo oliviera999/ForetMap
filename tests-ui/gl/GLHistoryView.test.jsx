@@ -124,8 +124,8 @@ describe('GLHistoryView — figures légendées', () => {
   });
 });
 
-describe('GLHistoryView — « Marquer comme lu » selon le lecteur', () => {
-  test('compte d’élève : bouton « Marquer comme lu » et avertissement visible du délai', async () => {
+describe('GLHistoryView — « J’ai lu » selon le lecteur (DEC-118)', () => {
+  test('compte d’élève : bouton « J’ai lu » et avertissement visible du délai', async () => {
     session.auth = { userType: 'gl_player', userId: '7' };
     session.token = 'jeton';
     api.summary = {
@@ -140,7 +140,7 @@ describe('GLHistoryView — « Marquer comme lu » selon le lecteur', () => {
       wrong_attempts: 0,
     };
     render(<GLHistoryView gameState={gameState(1, 'Un récit.')} />);
-    expect(await screen.findByRole('button', { name: /Marquer comme lu/ })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /J['’]ai lu/ })).toBeTruthy();
     const warning = await screen.findByTestId('learning-gating-warning');
     expect(warning.textContent).toBe(
       '1 question sur ce que tu viens de lire. Si tu te trompes, tu pourras réessayer dans 1 heure.',
@@ -148,13 +148,13 @@ describe('GLHistoryView — « Marquer comme lu » selon le lecteur', () => {
     expect(screen.queryByTestId('gl-history-reading-line')).toBeNull();
   });
 
-  test('histoire déjà lue : « Histoire lue ✓ », sans bouton', async () => {
+  test('récit déjà lu : « ✓ Lu », sans bouton', async () => {
     session.auth = { userType: 'gl_player', userId: '7' };
     session.token = 'jeton';
     api.me = { chapter_story_plateaux: ['1'] };
     render(<GLHistoryView gameState={gameState(1, 'Un récit.')} />);
-    expect(await screen.findByText('Histoire lue ✓')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /Marquer comme lu/ })).toBeNull();
+    expect(await screen.findByText('✓ Lu')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /J['’]ai lu/ })).toBeNull();
   });
 
   test('pendant le délai : bouton absent, heure de réessai à la place', async () => {
@@ -175,7 +175,7 @@ describe('GLHistoryView — « Marquer comme lu » selon le lecteur', () => {
     const line = await screen.findByTestId('learning-gating-locked');
     const clock = `${until.getHours()} h ${String(until.getMinutes()).padStart(2, '0')}`;
     expect(line.textContent).toBe(`Pas encore validé. Tu pourras réessayer à ${clock}.`);
-    expect(screen.queryByRole('button', { name: /Marquer comme lu/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /J['’]ai lu/ })).toBeNull();
   });
 
   test('tablette d’équipe : la ligne, pas le bouton', async () => {
@@ -184,7 +184,7 @@ describe('GLHistoryView — « Marquer comme lu » selon le lecteur', () => {
     expect(screen.getByTestId('gl-history-reading-line').textContent).toBe(
       "Chacune et chacun valide l'histoire depuis son compte.",
     );
-    expect(screen.queryByRole('button', { name: /Marquer comme lu/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /J['’]ai lu/ })).toBeNull();
   });
 
   test('prof : rien ; chapitre sans plateau : rien', async () => {

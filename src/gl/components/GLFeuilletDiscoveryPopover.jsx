@@ -132,7 +132,7 @@ export function GLFeuilletDiscoveryPopover({
                 onClose?.();
               }}
             >
-              Marquer comme lu
+              J'ai lu
             </GLButton>
           ) : null}
         </footer>

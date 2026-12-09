@@ -1,7 +1,7 @@
 // Lot contenu-3 (chantier G&L « décisions ») : page Histoire lue par une question.
 // Figures légendées (scènes d'essai : fausses clés servies par interception, aucune image n'est
 // versionnée), avertissement visible, mauvaise réponse (« Pas encore », piste, heure), délai
-// écoulé (horloge simulée côté page, verrou expiré côté base), autre question, « Histoire lue ✓ ».
+// écoulé (horloge simulée côté page, verrou expiré côté base), autre question, « ✓ Lu ».
 const fs = require('node:fs');
 const path = require('node:path');
 const { test, expect } = require('@playwright/test');
@@ -133,7 +133,7 @@ async function choose(page, choiceText) {
 const createdChapters = [];
 let seeded = null;
 
-test.describe('G&L — page Histoire « Marquer comme lu »', () => {
+test.describe('G&L — le récit, « J’ai lu » (DEC-118)', () => {
   test.beforeAll(async () => {
     fs.mkdirSync(CAPTURES, { recursive: true });
   });
@@ -181,7 +181,7 @@ test.describe('G&L — page Histoire « Marquer comme lu »', () => {
     await page.screenshot({ path: path.join(CAPTURES, 'avertissement-sous-le-bouton.png') });
 
     // Mauvaise réponse : « Pas encore », la piste, l'heure.
-    await page.getByRole('button', { name: /Marquer comme lu/ }).click();
+    await page.getByRole('button', { name: /J['’]ai lu/ }).click();
     await page.getByRole('button', { name: 'Commencer' }).click();
     const first = await readQuestion(page);
     await choose(page, first.badText);
@@ -198,7 +198,7 @@ test.describe('G&L — page Histoire « Marquer comme lu »', () => {
     await expect(page.getByTestId('learning-gating-locked')).toHaveText(
       /^Pas encore validé\. Tu pourras réessayer à \d{1,2} h \d{2}\.$/,
     );
-    await expect(page.getByRole('button', { name: /Marquer comme lu/ })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /J['’]ai lu/ })).toHaveCount(0);
     await page.screenshot({ path: path.join(CAPTURES, 'pendant-le-delai.png') });
 
     // Une heure plus tard : verrou expiré en base, horloge de la page avancée.
@@ -210,7 +210,7 @@ test.describe('G&L — page Histoire « Marquer comme lu »', () => {
       [String(seeded.playerId)],
     );
     await page.clock.fastForward('01:01:00');
-    const button = page.getByRole('button', { name: /Marquer comme lu/ });
+    const button = page.getByRole('button', { name: /J['’]ai lu/ });
     await expect(button).toBeVisible({ timeout: 15000 });
     await button.click();
     await page.getByRole('button', { name: 'Commencer' }).click();
@@ -220,7 +220,7 @@ test.describe('G&L — page Histoire « Marquer comme lu »', () => {
     await page.getByRole('button', { name: 'Continuer' }).click();
     await page.getByRole('checkbox').check();
     await page.getByRole('button', { name: 'Confirmer' }).click();
-    await expect(page.getByText('Histoire lue ✓')).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText('✓ Lu')).toBeVisible({ timeout: 15000 });
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.evaluate(() => window.scrollTo(0, 0));

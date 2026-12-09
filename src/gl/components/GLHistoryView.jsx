@@ -61,7 +61,7 @@ function groupSegments(segments) {
 }
 
 /**
- * « Marquer comme lu » sous l'Histoire : chaque élève valide depuis son compte (`gl_player`),
+ * « J'ai lu » (`DEC-118`) sous le récit : chaque élève valide depuis son compte (`gl_player`),
  * par une question sur le texte. La tablette d'équipe et un invité lisent une ligne, sans
  * bouton ; le prof ne voit rien ; un chapitre sans plateau (prologue, essais) non plus.
  */
@@ -87,9 +87,9 @@ function GLHistoryReading({ plateau }) {
         resourceType="chapter_story"
         resourceRef={ref}
         itemTitle="l'histoire de ce chapitre"
-        labelAction="Marquer comme lu"
-        labelDone="Histoire lue ✓"
-        titleDone="Histoire lue"
+        labelAction="J'ai lu"
+        labelDone="✓ Lu"
+        titleDone="Récit lu"
         isDone={progress.isLearned('chapter_story', ref)}
         onAcknowledged={() => progress.markLocal('chapter_story', ref)}
       />
