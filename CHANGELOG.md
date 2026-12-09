@@ -9,6 +9,11 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : zones de chasse du plateau 1 posées sur le dessin
+
+- `data/gl/tenir/chasse-zones.json` : cinq zones du plateau 1 (Tropiques africains) sont retracées sur le fond de plateau de production (`GL_plateau-1_tropiques-africains.jpg`). Elles remplacent les octogones provisoires, qui tombaient à côté des dessins : `cz-p1-01` suit le calao au bec à casque, `cz-p1-03` le sous-bois sombre au pied des deux grands troncs, `cz-p1-05` la plaine d'herbes hautes aux acacias espacés, `cz-p1-06` le baobab (houppier et tronc) et `cz-p1-08` l'éléphant. `cz-p1-05` portait le contour `zf-p1-01` (`polygone_ref`), pris sur un autre fond et placé dans la jungle : elle reçoit un contour en clair. Aucune zone n'en chevauche une autre.
+- Trois zones restent provisoires, faute de sujet dessiné sur le plateau : `cz-p1-02` (okapi), `cz-p1-04` (colonne de fourmis) et `cz-p1-07` (suricates).
+
 ### Modifié — G&L : règles v4.1, mots et gemmes partout, docs du prof (lot fin-1)
 
 - Règles de référence v4.1 (`docs/GL_TENIR_A_DEUX_REGLES.md`) : nouveau § 0 « Ce qui change en v4.1 » (les quatre règles d'ergonomie d'un écran d'élève, puis fouille, bulle d'Olu, Mon sac, Marché, dés, téléphone, connexion, mots, gemme, sorts, Markdown, projection, « J'ai lu » et La nature, hors jeu), une ligne par décision `DEC-105` à `DEC-120` dans l'annexe A, paragraphes relus après les lots tablette et compte.
