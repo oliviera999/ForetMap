@@ -9,6 +9,10 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — buildiot : une horloge en avance n'écrase plus l'avancement
+
+- `PUT /api/buildiot/avancement/:profil/:carte` : un `maj` en avance de plus de 2 minutes est refusé (400) au lieu d'être ramené à l'heure du serveur. Le site garde cette heure et renverrait sinon l'ancien état à chaque ouverture, effaçant les poses enregistrées entre-temps par un autre appareil.
+
 ### Modifié — G&L : règles v4.1, mots et gemmes partout, docs du prof (lot fin-1)
 
 - Règles de référence v4.1 (`docs/GL_TENIR_A_DEUX_REGLES.md`) : nouveau § 0 « Ce qui change en v4.1 » (les quatre règles d'ergonomie d'un écran d'élève, puis fouille, bulle d'Olu, Mon sac, Marché, dés, téléphone, connexion, mots, gemme, sorts, Markdown, projection, « J'ai lu » et La nature, hors jeu), une ligne par décision `DEC-105` à `DEC-120` dans l'annexe A, paragraphes relus après les lots tablette et compte.
