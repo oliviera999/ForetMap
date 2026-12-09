@@ -219,7 +219,8 @@ test.describe('GL — tablettes d’équipe par le lien de classe', () => {
       );
       await expect(t.page.locator('[data-geste]:not([data-geste="trame"])')).toHaveCount(0);
       // Aucune bourse hors tour : le bandeau ne porte que les pseudos.
-      await expect(t.page.getByTestId('gl-tenir-bandeau')).not.toContainText('💎');
+      // Une seule gemme, dessinée (`GLGemme`, DEC-114, lot fin-1) : aucune hors du tour.
+      await expect(t.page.getByTestId('gl-tenir-bandeau').getByTestId('gl-gemme')).toHaveCount(0);
       // Le jeton du lien ne reste pas dans l'adresse de la tablette.
       expect(t.page.url()).not.toContain('classe=');
     }
@@ -242,7 +243,9 @@ test.describe('GL — tablettes d’équipe par le lien de classe', () => {
       await expect(t.page.getByTestId('gl-tenir-phase')).toHaveText('Tour 1 — À vous de jouer');
       await expect(t.page.getByRole('button', { name: 'Actualiser' })).toHaveCount(0);
       // Tour ouvert : les bourses de l'équipe sont dans le bandeau.
-      await expect(t.page.getByTestId('gl-tenir-bourses')).toContainText('💎');
+      await expect(
+        t.page.getByTestId('gl-tenir-bourses').getByTestId('gl-gemme').first(),
+      ).toBeVisible();
       // Ensemble unifié (M14) : tout le monde est là d'office. Rien à confirmer pour jouer,
       // seulement un bouton discret « Il manque quelqu'un ? ».
       const ouvrir = t.page.getByTestId('gl-presence-ouvrir');
@@ -331,7 +334,8 @@ test.describe('GL — tablettes d’équipe par le lien de classe', () => {
     await potier.getByTestId('gl-sorts-moments').locator('[data-sort="SL042"]').click();
     const lignes = potier.locator('[data-testid^="gl-pot-ligne-"]');
     await expect(lignes).toHaveCount(2, { timeout: 15_000 });
-    await expect(lignes.first()).toContainText('💎 1');
+    await expect(lignes.first()).toContainText('1');
+    await expect(lignes.first().getByTestId('gl-gemme')).toHaveCount(1);
     // Aucun cœur à l'écran d'une partie « Tenir à deux ».
     await expect(lignes.first()).not.toContainText('❤️');
     await expect(potier.getByRole('button', { name: 'pas moi' })).toHaveCount(0);
@@ -535,7 +539,9 @@ test.describe('GL — tablettes d’équipe par le lien de classe', () => {
     });
     const tiroirTel = await ouvrirTiroir(pageEleve);
     await expect(tiroirTel.getByTestId('gl-tenir-tiroir-bourses')).toBeVisible();
-    await expect(tiroirTel.getByTestId('gl-tenir-tiroir-bourses')).toContainText('💎');
+    await expect(
+      tiroirTel.getByTestId('gl-tenir-tiroir-bourses').getByTestId('gl-gemme').first(),
+    ).toBeVisible();
     await pageEleve.screenshot({ path: `${APRES}/telephone-tiroir-390x844.png` });
     await pageEleve.getByTestId('gl-tenir-tiroir-fermer').click();
 
@@ -578,7 +584,9 @@ test.describe('GL — tablettes d’équipe par le lien de classe', () => {
     await expect(tablettes[3].page.locator('[data-geste]:not([data-geste="trame"])')).toHaveCount(
       0,
     );
-    await expect(tablettes[3].page.getByTestId('gl-tenir-bandeau')).not.toContainText('💎');
+    await expect(
+      tablettes[3].page.getByTestId('gl-tenir-bandeau').getByTestId('gl-gemme'),
+    ).toHaveCount(0);
 
     for (const t of tablettes) await t.context.close();
     await cinquieme.close();
