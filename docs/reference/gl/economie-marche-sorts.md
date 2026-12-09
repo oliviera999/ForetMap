@@ -1,7 +1,7 @@
 # L'économie du jeu : gemmes, Marché et grimoire — Gnomes & Licornes
 
 > **Public de ce document : professeurs, maîtres du jeu (MJ) et administrateurs.**
-> Une seule monnaie, les gemmes ; la place du Marché ; les sorts du grimoire.
+> Une seule monnaie, les gemmes ; le Marché à deux portes ; les sorts du grimoire.
 > Retour au sommaire : [../README.md](../README.md)
 
 ## À quoi ça sert ?
@@ -58,7 +58,15 @@ sort se lit en gemmes, avec la gemme dessinée ; celui de la Progression se lit 
 
 ### Le Marché
 
-- **La place** : chaque élève peut poser une annonce — il cherche, il offre ou il propose des gemmes ou une page.
+- **Deux portes** : à l'écran d'un élève, « La caravane → Le Marché » montre deux grandes cartes, « Donner » (des
+  gemmes ou une page, à un membre de la caravane) et « Le Comptoir » (les parures). Un encart de deux phrases les
+  explique.
+- **Les annonces et l'échange à deux** ne sont proposés que si le prof coche « Annonces et échanges au Marché » dans
+  Réglages → Tenir (décoché par défaut). Coché, un lien discret « Les annonces » rouvre la place et les échanges,
+  décrits ci-dessous. Décoché, personne ne peut créer d'annonce ni d'échange (« Le Marché se fait au Comptoir et par
+  des dons. ») ; ce qui était déjà ouvert peut encore se conclure ou s'annuler.
+- **La place** (annonces cochées) : chaque élève peut poser une annonce — il cherche, il offre ou il propose des
+  gemmes ou une page.
   Répondre à une annonce ouvre un **échange à deux**, négociable jusqu'à ce que les deux acceptent ; l'annonce se ferme
   à la conclusion ou à la clôture de la partie. Si l'élève qui répond avait déjà un échange en cours avec l'auteur
   (ouvert depuis une autre annonce), cet échange reprend les termes de la nouvelle annonce : c'est elle qui se ferme
@@ -81,7 +89,7 @@ sort se lit en gemmes, avec la gemme dessinée ; celui de la Progression se lit 
   le receveur a atteint le plafond. C'est accepté (décision du 1er décembre 2026) ; le journal de la classe garde de
   toute façon la ligne du don avec la quantité passée.
 - **Gemmes et pages, rien d'autre.** Les pages se copient : le découvreur garde son nom. Un élève sans gemme peut
-  chercher et recevoir. Un élève en retrait ne voit pas la place.
+  recevoir un don. Un élève en retrait ne voit pas le Marché.
 - **Le comptoir des parures** : douze parures, de 2 à 8 gemmes, dont deux rares. Une parure achetée reste à l'élève
   toute l'année : elle se pose sur la mascotte de son équipe, puis, quand les équipes changent, il la repose depuis
   « Ma garde-robe », dans « Mon sac ». Elle ne se rachète pas, ne s'échange pas et ne change rien au jeu.

@@ -3,10 +3,13 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useGLMarketTrade } from '../hooks/useGLMarketTrade.js';
 import { useGLMarketPlace } from '../hooks/useGLMarketPlace.js';
 import {
+  GLMarcheDeuxPortesRegles,
+  GLMarchePortes,
   GLMarketComptoirPanel,
   GLMarketDonButton,
   GLMarketPlacePanel,
 } from './GLMarketPlacePanels.jsx';
+import '../styles/gl-marche.css';
 import { GLButton } from './ui/GLButton.jsx';
 import { GLField } from './ui/GLField.jsx';
 import { GLInput } from './ui/GLInput.jsx';
@@ -28,6 +31,64 @@ function remainingAfter(balance, spent) {
   const sp = Number(spent);
   if (!Number.isFinite(b)) return null;
   return Math.max(0, b - (Number.isFinite(sp) ? sp : 0));
+}
+
+/**
+ * Les camarades de la caravane, avec le bouton « Don » de chacun. `avecEchange` ajoute
+ * « Proposer un échange » : seulement sur l'écran des annonces et des échanges.
+ */
+function GLMarketCamarades({
+  market,
+  place,
+  gemmesSeules,
+  heartsTradable,
+  avecDon = true,
+  avecEchange = false,
+}) {
+  return (
+    <ul className="gl-market-classmates">
+      {market.classmates.map((mate) => (
+        <li key={mate.id}>
+          <span className="gl-market-classmate-name">
+            {mate.pseudo}
+            {mate.teamName ? <small className="gl-hint"> · {mate.teamName}</small> : null}
+          </span>
+          {gemmesSeules ? (
+            mate.powerPoints != null ? (
+              <span className="gl-market-classmate-vitality">
+                <GLJetonGemme /> {mate.powerPoints}
+              </span>
+            ) : null
+          ) : mate.healthPoints != null || mate.powerPoints != null ? (
+            <span className="gl-market-classmate-vitality">
+              ❤️ {mate.healthPoints ?? '—'} · 💎 {mate.powerPoints ?? '—'}
+            </span>
+          ) : null}
+          {avecDon ? (
+            <GLMarketDonButton
+              mate={mate}
+              place={place}
+              heartsTradable={heartsTradable}
+              ownFeuillets={market.ownFeuillets}
+            />
+          ) : null}
+          {avecEchange ? (
+            <GLButton
+              type="button"
+              variant="secondary"
+              disabled={market.busy}
+              onClick={() => market.startTrade(mate.id)}
+            >
+              Proposer un échange
+            </GLButton>
+          ) : null}
+        </li>
+      ))}
+      {!market.classmates.length ? (
+        <li className="gl-market-empty">Aucun autre joueur actif dans la caravane.</li>
+      ) : null}
+    </ul>
+  );
 }
 
 export function GLMarketView({
@@ -55,6 +116,10 @@ export function GLMarketView({
     onChanged: () => market.refreshAll?.(),
   });
   const [tab, setTab] = useState('place');
+  // Marché à deux portes (`DEC-109`) : en « Tenir », « Donner » et « Le Comptoir ». La place et
+  // l'échange à deux ne se rouvrent (lien « Les annonces ») que si le serveur les dit ouverts.
+  const deuxPortes = gemmesSeules && marketPlaceEnabled;
+  const [porte, setPorte] = useState(null);
 
   const [offerHealth, setOfferHealth] = useState(0);
   const [offerPower, setOfferPower] = useState(0);
@@ -130,14 +195,17 @@ export function GLMarketView({
     );
   }
 
+  // À deux portes, le Comptoir a sa carte : l'écran des annonces ne le répète pas en onglet.
   const tabs = [
     ['place', 'La place'],
     ['echanges', 'Échanges'],
-    ...(paruresEnabled ? [['comptoir', 'Comptoir']] : []),
+    ...(paruresEnabled && !deuxPortes ? [['comptoir', 'Comptoir']] : []),
   ];
+  const annoncesOuvertes = deuxPortes && place.annoncesOuvertes === true;
+  const porteOuverte = porte === 'annonces' && !annoncesOuvertes ? null : porte;
 
-  return (
-    <section className="gl-market-view fade-in">
+  const ecranDesAnnonces = (
+    <>
       {marketPlaceEnabled ? (
         <div className="gl-subtabs" role="tablist" aria-label="Marché">
           {tabs.map(([id, label]) => (
@@ -154,7 +222,7 @@ export function GLMarketView({
           ))}
         </div>
       ) : null}
-      {place.error ? <p className="gl-error-banner">{place.error}</p> : null}
+      {place.error && !deuxPortes ? <p className="gl-error-banner">{place.error}</p> : null}
       {marketPlaceEnabled && tab === 'place' ? (
         <GLMarketPlacePanel
           place={place}
@@ -234,46 +302,14 @@ export function GLMarketView({
           <div className="gl-market-layout">
             <div className="gl-market-sidebar">
               <h3>Camarades de la caravane</h3>
-              <ul className="gl-market-classmates">
-                {market.classmates.map((mate) => (
-                  <li key={mate.id}>
-                    <span className="gl-market-classmate-name">
-                      {mate.pseudo}
-                      {mate.teamName ? <small className="gl-hint"> · {mate.teamName}</small> : null}
-                    </span>
-                    {gemmesSeules ? (
-                      mate.powerPoints != null ? (
-                        <span className="gl-market-classmate-vitality">
-                          <GLJetonGemme /> {mate.powerPoints}
-                        </span>
-                      ) : null
-                    ) : mate.healthPoints != null || mate.powerPoints != null ? (
-                      <span className="gl-market-classmate-vitality">
-                        ❤️ {mate.healthPoints ?? '—'} · 💎 {mate.powerPoints ?? '—'}
-                      </span>
-                    ) : null}
-                    {marketPlaceEnabled ? (
-                      <GLMarketDonButton
-                        mate={mate}
-                        place={place}
-                        heartsTradable={heartsTradable}
-                        ownFeuillets={market.ownFeuillets}
-                      />
-                    ) : null}
-                    <GLButton
-                      type="button"
-                      variant="secondary"
-                      disabled={market.busy}
-                      onClick={() => market.startTrade(mate.id)}
-                    >
-                      Proposer un échange
-                    </GLButton>
-                  </li>
-                ))}
-                {!market.classmates.length ? (
-                  <li className="gl-market-empty">Aucun autre joueur actif dans la caravane.</li>
-                ) : null}
-              </ul>
+              <GLMarketCamarades
+                market={market}
+                place={place}
+                gemmesSeules={gemmesSeules}
+                heartsTradable={heartsTradable}
+                avecDon={marketPlaceEnabled}
+                avecEchange
+              />
 
               <h3>Échanges en cours</h3>
               <ul className="gl-market-trades-list" data-gl-tour="market-trades">
@@ -479,6 +515,41 @@ export function GLMarketView({
           </div>
         </div>
       ) : null}
+    </>
+  );
+
+  if (!deuxPortes) {
+    return <section className="gl-market-view fade-in">{ecranDesAnnonces}</section>;
+  }
+
+  return (
+    <section className="gl-market-view fade-in" data-testid="gl-marche-deux-portes">
+      <GLMarchePortes porte={porteOuverte} onPorte={setPorte} comptoir={paruresEnabled} />
+      {annoncesOuvertes ? (
+        <button
+          type="button"
+          className="gl-marche-lien"
+          aria-expanded={porteOuverte === 'annonces'}
+          onClick={() => setPorte(porteOuverte === 'annonces' ? null : 'annonces')}
+        >
+          Les annonces
+        </button>
+      ) : null}
+      {porteOuverte === 'annonces' ? null : <GLMarcheDeuxPortesRegles comptoir={paruresEnabled} />}
+      {place.error ? <p className="gl-error-banner">{place.error}</p> : null}
+      {porteOuverte === 'donner' ? (
+        <div className="gl-market-sidebar" data-testid="gl-marche-donner">
+          <h3>Camarades de la caravane</h3>
+          <GLMarketCamarades
+            market={market}
+            place={place}
+            gemmesSeules={gemmesSeules}
+            heartsTradable={heartsTradable}
+          />
+        </div>
+      ) : null}
+      {porteOuverte === 'comptoir' ? <GLMarketComptoirPanel place={place} /> : null}
+      {porteOuverte === 'annonces' ? ecranDesAnnonces : null}
     </section>
   );
 }

@@ -13,6 +13,7 @@ const { upsertPlayerFeuilletState } = require('../lib/glLoreFeuillets');
 const { getGameplaySettings } = require('../lib/glSettings');
 const {
   createTenirGame,
+  ANNONCES_ALLUMEES,
   readPlayerBourses,
   setPlayerBourses,
 } = require('./helpers/glTenirFixtures');
@@ -41,10 +42,11 @@ const posesEnBase = (player, code) =>
 
 before(async () => {
   await initSchema();
-  // Le Seuil (garde-robe) est une route du voyageur : module ouvert pour cette suite.
+  // Le Seuil (garde-robe) est une route du voyageur : module ouvert pour cette suite. La place
+  // et l'échange à deux, éteints par défaut (`DEC-109`), sont allumés : cette suite les éprouve.
   ctx = await createTenirGame({
     stamp: Date.now(),
-    settings: { 'modules.voyageur_enabled': true },
+    settings: { 'modules.voyageur_enabled': true, ...ANNONCES_ALLUMEES },
   });
   await runImports(db, { fichier: 'parures', dossier: EXEMPLE });
   // a et b dans des équipes différentes, c coéquipier de a.

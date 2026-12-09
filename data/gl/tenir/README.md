@@ -300,7 +300,9 @@ une par jour au plus à la clôture d'un tour). `pages_par_semaine`
 (4) est la limite de veillée unique ; elle remplace `pages_veillee_par_semaine` et
 `defis_pages_par_semaine`. `max_health_points` a quitté le fichier (ensemble unifié, M1 : une seule
 monnaie ; `max_power_points`, 8, est le plafond de la bourse) — un fichier qui le porterait encore
-est chargé, la clé est ignorée et signalée. Le chargeur n'écrit
+est chargé, la clé est ignorée et signalée. `marche_annonces` (`false`, `DEC-109`) : en « Tenir »,
+le Marché se fait par des dons et au Comptoir ; les annonces et l'échange à deux ne reviennent
+qu'à `true`. Le chargeur n'écrit
 une clé que si elle est absente de `gl_settings` (les réglages déjà modifiés depuis le compte MJ ne
 sont jamais écrasés) ; l'application d'un profil sur une partie copie `defaut` + `ecarts` dans
 l'état de la partie.

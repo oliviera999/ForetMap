@@ -14,14 +14,19 @@ const assert = require('node:assert/strict');
 const request = require('supertest');
 const { app } = require('../server');
 const { initSchema, queryOne, queryAll, execute } = require('../database');
-const { createTenirGame, setPlayerBourses } = require('./helpers/glTenirFixtures');
+const {
+  createTenirGame,
+  ANNONCES_ALLUMEES,
+  setPlayerBourses,
+} = require('./helpers/glTenirFixtures');
 
 let ctx;
 const auth = (p) => ({ Authorization: `Bearer ${p.token}` });
 
 before(async () => {
   await initSchema();
-  ctx = await createTenirGame({ stamp: Date.now() });
+  // La place et l'échange à deux sont éteints par défaut (`DEC-109`) : allumés pour cette suite.
+  ctx = await createTenirGame({ stamp: Date.now(), settings: ANNONCES_ALLUMEES });
   for (const p of ctx.players.slice(0, 3)) await setPlayerBourses(p.id, 3, 3);
 });
 
@@ -203,7 +208,11 @@ const stamp2 = Date.now() + 1;
 
 async function contexte2() {
   if (!ctx2) {
-    ctx2 = await createTenirGame({ stamp: stamp2, playerCount: 12 });
+    ctx2 = await createTenirGame({
+      stamp: stamp2,
+      playerCount: 12,
+      settings: ANNONCES_ALLUMEES,
+    });
     for (const p of ctx2.players) await setPlayerBourses(p.id, 3, 5);
   }
   return ctx2;

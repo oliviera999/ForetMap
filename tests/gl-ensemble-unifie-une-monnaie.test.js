@@ -20,6 +20,7 @@ const db = require('../database');
 const { initSchema, execute, queryOne, queryAll, withTransaction } = db;
 const {
   createTenirGame,
+  setGlSetting,
   readPlayerBourses,
   setPlayerBourses,
 } = require('./helpers/glTenirFixtures');
@@ -261,6 +262,9 @@ test('journal « Tenir » : aucun cœur nommé, même pour un évènement d’av
 });
 
 test('Marché d’une classe « Tenir » : une annonce et un échange restés en cœurs se ferment seuls ; un don ou une offre en cœurs est refusé, même si le réglage classique les autorise', async () => {
+  // La place et l'échange à deux, éteints par défaut (`DEC-109`), sont allumés pour ce test : il
+  // relit ce qu'ils refusent en cœurs. Chaque `createTenirGame` qui suit les éteint de nouveau.
+  await setGlSetting('gameplay.tenir_marche_annonces', true);
   const [a, b, c] = membres(ctx.teams[0].id).concat(membres(ctx.teams[1].id));
   for (const p of [a, b, c]) await setPlayerBourses(p.id, 4, 4);
   // Restes d'avant la conversion, posés directement en base.
