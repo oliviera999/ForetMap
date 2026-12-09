@@ -46,7 +46,7 @@ sens du plafond. `main` est passé entre-temps à v1.271.15 (hors chantier) : la
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 7 / 7 | [#857](https://github.com/oliviera999/ForetMap/pull/857) | `f36a818` | (attendue) | (à constater) |
+| 1 | 7 / 7 | [#857](https://github.com/oliviera999/ForetMap/pull/857) | `f36a818` | 1.273.0 (`5e61b14`) | 1.273.0 (démarré 23 h 52 UTC) |
 | 2 | 1 / 3 | | | | |
 | 3 | 0 / 1 | | | | |
 
@@ -106,12 +106,23 @@ trouvées, attendus manqués)
 
 | Lot | Clé ou table | Valeur | Raison | Posé le |
 | --- | --- | --- | --- | --- |
-| `textes-1` | catalogue `sorts` (`gl_tenir_catalogues` sync, `dry_run` d'abord) | empreinte du nouveau `sorts.json` | textes déjà en base depuis le 08/12, seule l'empreinte change | |
+| `textes-1` | catalogue `sorts` (`gl_tenir_catalogues` sync, `dry_run` d'abord) | empreinte du nouveau `sorts.json` | textes déjà en base depuis le 08/12, seule l'empreinte change | 08/12, 23 h 57 UTC |
 
 ## Écritures en prod
 
 | Heure | Outil, action | Avant | Après |
 | --- | --- | --- | --- |
+| 08/12 23 h 57 UTC | `gl_tenir_catalogues` sync `sorts` (`dry_run` à 23 h 57 : 0 erreur) | empreinte base `4fcfcad3452c`, dépôt `14c5906edaaa` (écart) | 25 entrées, 0 désactivée, 0 erreur ; empreinte base `14c5906edaaa`, aucun écart sur les 19 catalogues |
+
+## Déploiement de la vague 1 (section 7 bis, lu le 08/12 vers 23 h 57 UTC)
+
+- Code : version 1.273.0, révision `5e61b14` (`main`), `dist` du 23 h 49, schéma 407 sans attente.
+- Sauvegarde `db_backup` : 08/12 02 h 00 UTC (21,9 h, sous 26 h) ; toutes les tâches planifiées `ok`.
+- Médias : les 41 clés de `data/gl/medias-table/` sont dans `_keys.json` (194 clés, contre 153 le 08/12 au matin),
+  toutes datées du 08/12 vers 14 h 22 UTC (posées avant le déploiement, hors de ce chantier : semis non nécessaire,
+  aucun redémarrage fait).
+- Catalogues : seul `sorts` en écart (attendu, `textes-1`), synchronisé ; plus aucun écart.
+- Arrêts « passenger-stdin » : à relire une heure après le démarrage (vers 00 h 55 UTC).
 
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
