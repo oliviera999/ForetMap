@@ -31,9 +31,9 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-interface-integra
 | `compte-2` | compte | 2 | `compte-1`, `textes-1` | fumée | Fable | fusionné (après la vague 1) |
 | `compte-3` | compte | 2 | `compte-2` | fumée | Opus | fusionné (9db473e) |
 | `compte-4` | compte | 2 | `compte-3` | seuils | Fable | fusionné (0102ab8) |
-| `fin-1` | fin | 3 | tous | complet | Opus | à faire |
+| `fin-1` | fin | 3 | tous | complet | Opus | en cours (lancé le 09/12 à 08 h 20) |
 
-Sessions de lot lancées : 10 sur 11. Reprises lancées : 0 sur 6.
+Sessions de lot lancées : 11 sur 11. Reprises lancées : 0 sur 6.
 
 Note 16 h 30 : les trois lots et le vérificateur se sont arrêtés vers 15 h 10 sur la limite d'usage de cinq
 heures (HTTP 429), sans erreur de leur part. Repris à 16 h 30, à la demande d'Oliv (« Reprends et fais reprendre
@@ -49,7 +49,7 @@ avoir poussé (travail dans sa worktree) ; repris à 07 h 00 dans la même sessi
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 7 / 7 | [#857](https://github.com/oliviera999/ForetMap/pull/857) | `f36a818` | 1.273.0 (`5e61b14`) | 1.273.0 (démarré 23 h 52 UTC) |
-| 2 | 3 / 3 | | | | |
+| 2 | 3 / 3 | [#859](https://github.com/oliviera999/ForetMap/pull/859) | `5b81594` | (attendue) | (à constater) |
 | 3 | 0 / 1 | | | | |
 
 ## Mesures de départ du banc
