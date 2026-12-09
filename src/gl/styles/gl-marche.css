@@ -1,0 +1,75 @@
+/* —— Le Marché à deux portes (`DEC-109`) ——
+ * Chargé avec `GLMarketView` (morceau à la demande) : rien ici n'entre dans l'écran de
+ * connexion. Deux grandes cartes, « Donner » et « Le Comptoir » ; pas de point de bascule : la
+ * grille replie seule ses colonnes. */
+.gl-marche-portes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--gl-space-3);
+}
+
+.gl-marche-porte {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 96px;
+  padding: var(--gl-space-4);
+  background: var(--gl-surface);
+  border: 2px solid var(--gl-border);
+  border-radius: var(--gl-radius-lg);
+  box-shadow: var(--gl-shadow-sm);
+  color: var(--gl-color-primary);
+  font: inherit;
+  font-size: var(--text-xl);
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .gl-marche-porte:hover {
+    border-color: var(--gl-color-accent);
+  }
+}
+
+.gl-marche-porte:focus-visible,
+.gl-marche-lien:focus-visible {
+  outline: 3px solid var(--gl-border-focus);
+  outline-offset: 2px;
+}
+
+/* La porte ouverte : la carte reste en place, pleine. */
+.gl-marche-porte[aria-pressed='true'] {
+  background: var(--gl-color-primary);
+  border-color: var(--gl-color-primary);
+  color: var(--gl-color-on-dark);
+}
+
+/* Les deux phrases de l'encart : un paragraphe chacune. */
+.gl-market-disclaimer--portes p {
+  margin: 0;
+  line-height: var(--lh-normal);
+}
+
+.gl-market-disclaimer--portes p + p {
+  margin-top: var(--gl-space-1);
+}
+
+/* « Les annonces » : un lien discret, seulement quand le réglage est allumé. */
+.gl-marche-lien {
+  align-self: flex-start;
+  min-height: 48px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--gl-color-text-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.gl-marche-lien[aria-expanded='true'] {
+  color: var(--gl-color-primary);
+  font-weight: 600;
+}

@@ -677,7 +677,7 @@ test.describe('GL — lot ecrans-4 : au tableau, un seul écran d’équipe', ()
     await expect(feuille).toContainText('Elle nettoie le sol de la forêt.');
     await expect(feuille.getByRole('button')).toHaveCount(1);
     await expect(feuille.getByRole('link')).toHaveCount(0);
-    await expect(feuille).not.toContainText(/Marquer comme appris|journal/i);
+    await expect(feuille).not.toContainText(/Marquer comme appris|J['’]ai lu|journal/i);
     await expect(feuille).not.toContainText(INTERDITS);
     await page.waitForTimeout(500);
     await page.screenshot({ path: `${CAPTURES}/tablette-piste-ouverte-1024x768.png` });

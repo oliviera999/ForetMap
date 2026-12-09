@@ -2140,6 +2140,11 @@ img.gl-gemme {
   font-size: var(--gl-gemme-cote, 1em);
 }
 
+/* Le prix d'un sort (`DEC-115`, `GLSortPrix`) : « 2 » + la gemme, jamais coupé en deux lignes. */
+.gl-sort-prix {
+  white-space: nowrap;
+}
+
 .gl-vitality-badge {
   display: inline-flex;
   align-items: center;
@@ -5113,23 +5118,14 @@ img.gl-gemme {
   min-width: 0;
 }
 
+/* Nom commun entier, sur deux lignes, jamais coupé (DEC-118). */
 .gl-species-tile__name {
   font-size: var(--text-sm);
   font-weight: var(--fw-semibold);
   line-height: 1.25;
+  min-height: 2.5em;
   color: var(--gl-color-text);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.gl-species-tile__scientific {
-  font-size: var(--text-xs);
-  line-height: var(--lh-tight);
-  color: var(--gl-color-text-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;
 }
 
 .gl-species-tile--learned {
@@ -6800,8 +6796,9 @@ body.gl-glossary-popover-open {
 
 /* --- Carnet de Sélène & glossaire lore --- */
 .gl-selene-carnet__head { margin-bottom: 1rem; }
-.gl-selene-carnet__modes { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
-.gl-selene-carnet__modes button.is-active { font-weight: var(--fw-bold); text-decoration: underline; }
+.gl-selene-carnet__modes { margin-top: 0.75rem; }
+.gl-selene-carnet__dort { display: block; padding: 0.45rem 0.5rem; font-style: italic; color: var(--gl-color-text-muted); }
+.gl-selene-carnet__lue { margin-left: 0.5rem; font-size: var(--text-xs); color: var(--gl-color-text-muted); }
 .gl-selene-carnet__progress { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-top: 0.6rem; }
 .gl-selene-carnet__count { margin: 0; font-size: var(--text-base); color: var(--gl-color-text); }
 .gl-selene-carnet__count strong { color: var(--gl-color-primary); }

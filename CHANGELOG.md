@@ -9,6 +9,29 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Modifié — G&L : le Marché à deux portes (lot compte-4)
+
+- « La caravane → Le Marché » (`DEC-109`) : dans une classe qui joue « Tenir à deux », l'écran d'un élève montre deux grandes cartes, « Donner » (des gemmes ou une page, à un membre de la caravane) et « Le Comptoir » (les parures), sans onglet ni formulaire d'annonce. L'encart « Comment fonctionne le marché ? » tient en deux phrases : « Donner : ce que tu donnes part tout de suite. » et « Le Comptoir : une parure achetée est à toi toute l'année. ».
+- Nouveau réglage `gameplay.tenir_marche_annonces` (« Annonces et échanges au Marché », Réglages → Tenir), **éteint par défaut**. Éteint, le serveur refuse de publier une annonce, d'y répondre et d'ouvrir un échange à deux (409, code `MARCHE_ANNONCES_FERMEES`, « Le Marché se fait au Comptoir et par des dons. ») ; les dons et le Comptoir ne changent pas ; une annonce ou un échange déjà ouverts se ferment toujours. Allumé, un lien discret « Les annonces » rouvre la place et les échanges. `GET /api/gl/market/annonces` renvoie `annoncesOuvertes`.
+- Le jeu classique (classe sans partie « Tenir ») garde son écran et ses routes.
+- Banc : les robots ne publient une annonce que si le réglage est allumé ; à graine égale, la partie jouée est la même.
+
+### Modifié — G&L : le carnet, « J'ai lu », la nature, les mots (lot compte-3)
+
+- « Le carnet » (`DEC-113`, `DEC-118`) : sous-onglets « Les pages de la caravane », « Mes pages », « Le récit ». « Les pages de la caravane » (ex-« Carnet de la caravane ») compte « {t} pages tenues sur {p} · {f} trouvées ». « Mes pages » montre le titre seul de chaque page (plus de code de tri, de point ni d'émoji collés), une marque discrète « lue », et « Une page dort encore » pour une page non trouvée, sans son titre et sans bouton ; un seul compteur, « {k} pages lues » ; « Vue voyage / Vue liasse » en sous-onglets. La page d'histoire s'intitule « Le récit ».
+- Une seule action par ressource (`DEC-118`) : fiche d'espèce, page, mot du glossaire, mot du lexique, récit et page de contenu portent un seul bouton, « J'ai lu » (la question du conditionnement s'ouvre comme avant ; les routes ne changent pas). Dans « Mes pages », « J'ai lu » passe aussi la page « lue » pour l'équipe. « Le monde » et les biomes ne portent plus de bouton de validation ; la phrase « Marque-le comme appris… » disparaît, l'ajout au journal reste une fois la ressource lue.
+- « La nature » (`DEC-118`) : les espèces se rangent en « Les animaux », puis « Les plantes » (« Les champignons » à part), sans sous-titres de classe ; le nom commun s'affiche en entier, sur deux lignes, le nom latin seulement dans la fiche. Les sections des biomes se lisent « Le milieu de vie » et « Les êtres vivants qui y vivent » (le texte des chapitres ne change pas) ; le titre « Écosystèmes » devient « Les biomes ».
+- « Mon journal » (`DEC-113`) : « Feuillette ton journal : ce que tu as écrit et ce que tu as lu… Le prof peut le lire pour t'accompagner. » ; « Ton journal est encore vide » ; plus de « feuillet », de « maître du jeu » ni de « Marquer comme appris » à l'écran de l'élève.
+
+### Modifié — G&L : « Mon sac » en trois cartes, le prix des sorts (lot compte-2)
+
+- Prix d'un sort (`DEC-115`) : en « Tenir à deux », l'écran montre le coût du sort (`cout`) avec la gemme dessinée (`GLGemme`), plus jamais l'ancien « 1 gemme » de `cout_total_eq` ; la Progression se lit « 2 [gemme] par case ». Composant `GLSortPrix`, dans le grimoire, la fenêtre d'un sort et l'assistant de lancement.
+- « Mon sac » ouvert, en trois cartes (`DEC-108`) : « Ce soir, tu peux… » ; « Mon expédition » (l'équipe, puis le niveau et les deux regards en deux lignes, et une seule ligne « Au niveau {n} : {chose} » pour la prochaine chose qui s'ouvre) ; « Mes sorts » (les sorts du voyageur prêts, les sorts du chapitre qui se jouent d'ici — Mentorat, Lettre, Esquive, Choix —, la Consécration en jauge vers ses 8 gemmes).
+- Plus aucun élément verrouillé ni réservé dans « Mon sac » : ni sort fermé, ni geste à venir, ni Messager. En « Tenir à deux », le grimoire du chapitre n'y est plus monté (il est sur la tablette de l'équipe) ; hors « Tenir », il y reste.
+- En bas de « Mon sac », deux lignes : « Mes badges : {k} sur {n} » (repliée ; dépliée, les trois badges les plus proches de leur palier, puis « Voir tous mes badges », qui ouvre la vitrine complète dans une feuille, sans cadenas : un badge à obtenir y montre son dessin — option `sansVerrou` du panneau commun `RewardsPanel`, inchangé pour ForetMap) et « Les pages de la caravane : {t} tenues sur {p} » (un lien vers « Le carnet », où vit la liste des indices).
+- Mots (`DEC-113`) : « point » ou « points » selon le nombre ; les sources du regard du loin se disent « Pages trouvées » et « Pages lues », jamais « feuillet ».
+- Mesure : un compte neuf tient en trois hauteurs d'écran au plus sur un téléphone (390 × 844), vérifié par l'e2e `gl-mon-sac`.
+
 ### Ajouté — API d'avancement par carte pour le site buildiot (migration 408)
 
 - Nouvelle API `/api/buildiot` pour le site externe des guides de soudure n3-universal

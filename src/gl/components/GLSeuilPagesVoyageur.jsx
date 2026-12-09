@@ -8,6 +8,9 @@ import { GLPageTexte } from './GLPageTexte.jsx';
  * Les deux sorts se paient une fois, pendant la partie. Leur suite se joue ici, sans rien
  * repayer : écrire sa Lettre (trois amorces d'Olu), la réécrire après un « pas encore », retenter
  * son Mentorat une autre séance. Tous les textes viennent du serveur (catalogue des sorts).
+ *
+ * `enCarte` (lot compte-2, `DEC-108`) : rendu comme un sous-bloc de la carte « Mes sorts » de
+ * « Mon sac » — un titre de niveau 4, sans cadre de carte à lui.
  */
 
 const LETTRE_ETATS = {
@@ -15,7 +18,7 @@ const LETTRE_ETATS = {
   proposee: 'Ta page est en relecture chez ton professeur.',
 };
 
-export function GLSeuilLettre({ lettre, onEcrire }) {
+export function GLSeuilLettre({ lettre, onEcrire, enCarte = false }) {
   const [amorce, setAmorce] = useState(lettre?.amorce || lettre?.amorces?.[0]?.code || '');
   const [titre, setTitre] = useState(lettre?.titre || '');
   const [texte, setTexte] = useState(lettre?.texte || '');
@@ -24,6 +27,7 @@ export function GLSeuilLettre({ lettre, onEcrire }) {
   if (!lettre) return null;
   const aEcrire = lettre.statut === 'a_ecrire' || lettre.statut === 'pas_encore';
   const choisie = (lettre.amorces || []).find((a) => a.code === amorce) || null;
+  const Titre = enCarte ? 'h4' : 'h3';
 
   const envoyer = async (e) => {
     e.preventDefault();
@@ -41,12 +45,12 @@ export function GLSeuilLettre({ lettre, onEcrire }) {
 
   return (
     <section
-      className="gl-seuil-grimoire gl-seuil-lettre"
+      className={`${enCarte ? 'gl-seuil-sousbloc' : 'gl-seuil-grimoire'} gl-seuil-lettre`}
       aria-labelledby="gl-seuil-lettre"
       data-testid="gl-seuil-lettre"
       data-statut={lettre.statut}
     >
-      <h3 id="gl-seuil-lettre">Ma Lettre</h3>
+      <Titre id="gl-seuil-lettre">Ma Lettre</Titre>
       {lettre.presentation ? (
         <p className="gl-seuil-grimoire__intro">{lettre.presentation}</p>
       ) : null}
@@ -129,10 +133,11 @@ const MENTORAT_ETATS = {
   prevu: 'Ton Mentorat est prévu : ton professeur choisit le moment.',
 };
 
-export function GLSeuilMentorat({ mentorat, onRetenter }) {
+export function GLSeuilMentorat({ mentorat, onRetenter, enCarte = false }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   if (!mentorat) return null;
+  const Titre = enCarte ? 'h4' : 'h3';
 
   const retenter = async () => {
     setBusy(true);
@@ -149,12 +154,12 @@ export function GLSeuilMentorat({ mentorat, onRetenter }) {
 
   return (
     <section
-      className="gl-seuil-grimoire gl-seuil-mentorat"
+      className={`${enCarte ? 'gl-seuil-sousbloc' : 'gl-seuil-grimoire'} gl-seuil-mentorat`}
       aria-labelledby="gl-seuil-mentorat"
       data-testid="gl-seuil-mentorat"
       data-statut={mentorat.statut}
     >
-      <h3 id="gl-seuil-mentorat">Mon Mentorat</h3>
+      <Titre id="gl-seuil-mentorat">Mon Mentorat</Titre>
       {mentorat.statut !== 'valide' && mentorat.consigne ? (
         <p className="gl-seuil-grimoire__intro">{mentorat.consigne}</p>
       ) : null}

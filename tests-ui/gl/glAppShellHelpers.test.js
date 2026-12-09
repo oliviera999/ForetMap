@@ -245,7 +245,7 @@ describe('sous-onglets des regroupements', () => {
 
   test('libellés et ordre des sous-onglets', () => {
     expect(filterGlSubTabs('carnet', allModules, tout).map((t) => t.label)).toEqual([
-      'Pages de la caravane',
+      'Les pages de la caravane',
       'Mes pages',
       'Le récit',
     ]);

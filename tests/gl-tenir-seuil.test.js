@@ -11,6 +11,7 @@ const { initSchema, execute, queryOne, queryAll } = db;
 const { runImports } = require('../scripts/gl-import-tenir');
 const {
   createTenirGame,
+  ANNONCES_ALLUMEES,
   setPlayerBourses,
   readPlayerBourses,
   ouvrirTourEnJeu,
@@ -26,7 +27,8 @@ before(async () => {
 });
 
 test('clôture forcée : la caravane porte les retardataires, parures gardées (plus rendues au comptoir), annonces expirées, retraits clos, une seule fois', async () => {
-  const ctx = await createTenirGame({ stamp: Date.now() });
+  // Une annonce ouverte expire au camp : la place est allumée pour ce test (`DEC-109`).
+  const ctx = await createTenirGame({ stamp: Date.now(), settings: ANNONCES_ALLUMEES });
   const camp = ctx.markers[ctx.markers.length - 1];
   await execute('UPDATE gl_teams SET position_marker_id = ? WHERE id = ?', [
     camp.id,

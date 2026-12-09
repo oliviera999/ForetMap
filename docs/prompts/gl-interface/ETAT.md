@@ -28,12 +28,12 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-interface-integra
 | `tablette-2` | tablette | 1 | `tablette-1` | fumée | Fable | fusionné (812bcc8) |
 | `tablette-3` | tablette | 1 | `tablette-2` | fumée | Opus | fusionné (101dc63) |
 | `compte-1` | compte | 1 | — | fumée | Opus | fusionné (5c57e24) |
-| `compte-2` | compte | 2 | `compte-1`, `textes-1` | fumée | Fable | faite (branche `734e570`, 22 h 30), fusion retenue jusqu'au portage de la vague 1 |
-| `compte-3` | compte | 2 | `compte-2` | fumée | Opus | à faire |
-| `compte-4` | compte | 2 | `compte-3` | seuils | Fable | à faire |
+| `compte-2` | compte | 2 | `compte-1`, `textes-1` | fumée | Fable | fusionné (après la vague 1) |
+| `compte-3` | compte | 2 | `compte-2` | fumée | Opus | fusionné (9db473e) |
+| `compte-4` | compte | 2 | `compte-3` | seuils | Fable | fusionné (0102ab8) |
 | `fin-1` | fin | 3 | tous | complet | Opus | à faire |
 
-Sessions de lot lancées : 8 sur 11. Reprises lancées : 0 sur 6.
+Sessions de lot lancées : 10 sur 11. Reprises lancées : 0 sur 6.
 
 Note 16 h 30 : les trois lots et le vérificateur se sont arrêtés vers 15 h 10 sur la limite d'usage de cinq
 heures (HTTP 429), sans erreur de leur part. Repris à 16 h 30, à la demande d'Oliv (« Reprends et fais reprendre
@@ -41,13 +41,15 @@ tout »), dans les mêmes sessions : ce ne sont pas des reprises au sens du plaf
 Note 22 h 01 : `tablette-2` et `compte-2` se sont arrêtés vers 18 h 50 sur une nouvelle limite d'usage (levée à
 21 h 30 UTC). Repris à 22 h 01 dans les mêmes sessions, à la demande d'Oliv (« Try again ») ; pas des reprises au
 sens du plafond. `main` est passé entre-temps à v1.271.15 (hors chantier) : la clôture de vague le fusionnera.
+Note 09/12 07 h 00 UTC : `compte-4` s'est arrêté vers 00 h 40 UTC sur la limite d'usage (levée à 3 h UTC), sans rien
+avoir poussé (travail dans sa worktree) ; repris à 07 h 00 dans la même session, à la demande d'Oliv (« Try again »).
 
 ## Vagues
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 7 / 7 | | | | |
-| 2 | 0 / 3 | | | | |
+| 1 | 7 / 7 | [#857](https://github.com/oliviera999/ForetMap/pull/857) | `f36a818` | 1.273.0 (`5e61b14`) | 1.273.0 (démarré 23 h 52 UTC) |
+| 2 | 3 / 3 | | | | |
 | 3 | 0 / 1 | | | | |
 
 ## Mesures de départ du banc
@@ -95,6 +97,10 @@ trouvées, attendus manqués)
 | 22 h 04 | `tablette-2` | `812bcc8` (branche `c72751f`) | fumée : ensemble-unifie 10/10 vert (deux passes) ; multi-appareils identique au départ | Fusion de l'intégration et de `main` v1.271.13 sans conflit côté lot. `npm test` : échecs hors G&L de base salie. Playwright 1.65.2 (après `main`) veut Chromium 1255, installé dans `/opt/pw-browsers` |
 | 22 h 59 | `tablette-3` | `101dc63` (branche `aab225c`) | fumée : ensemble-unifie 10/10 vert ; multi-appareils identique au départ | Écart dit : file des lignes dans `useGlTenirOlu.js`, et `gl-table.css` touché. CSS de l'écran de connexion à 358,6 / 360 Ko. Vague 1 complète : clôture lancée |
 | 23 h 47 | clôture vague 1 | `5bb5c9a` | ensemble-unifie 10/10 vert, identique au départ ; multi-appareils identique au départ | Fragments reportés dans `CHANGELOG.md`, aucune migration, `main` v1.272.0 fusionné sans conflit (auth Google seulement, hors G&L ; lint, build, check:runtime/bundle et 69 tests auth/produits relancés verts). `npm test` 7719, 4 remote-media connus ; `test:ui` 1 FoodWebView connu ; e2e G&L 85 verts, 1 instable (`gl-tenir-tablettes` « quatre tablettes », vert seul sur base neuve, deux fois). Écart 7701 → 7664 expliqué : sorties TAP tronquées par `--test-force-exit` sur quelques fichiers purs (aucun fichier perdu, décompte variable) |
+| 23 h 49 | `compte-2` | (ce commit) (branche `734e570`) | fumée : ensemble-unifie 10/10 vert ; multi-appareils identique au départ | Fusionné une fois la vague 1 portée sur `main` (PR #857, 23 h 48) |
+| 09/12 00 h 20 | `compte-3` | `9db473e` (branche `b463944`) | fumée : ensemble-unifie 10/10 vert ; multi-appareils identique au départ | Docs de référence mises à jour ; espèces aussi en « Les champignons ». `npm test` : 1 à 3 tests de `api.test.js` instables (hors G&L), 4 remote-media |
+| 09/12 07 h 40 | `compte-4` | `0102ab8` (branche `1002fc0`) | seuils : ensemble-unifie 10/10, avant = après = départ, aucune alerte ; multi-appareils identique au départ | Réglage `gameplay.tenir_marche_annonces` (défaut false), 409 `MARCHE_ANNONCES_FERMEES` ; « Tenir » seulement, le jeu classique garde son Marché. Vague 2 complète : la clôture tient lieu de vérificateur |
+| 09/12 08 h 16 | clôture vague 2 | `df9e096` | ensemble-unifie 10/10, attendus et carnet identiques au départ ; multi-appareils identique au départ | `main` v1.274.0 fusionné avant la passe (sans conflit, migration 408 de `main`, aucune du chantier). `npm test` 7741, 4 remote-media seulement ; `test:ui`, `test:content`, lint, format, build, check:runtime, check:bundle (510,1/511 ; 358,6/360) verts ; e2e G&L 91 verts, 0 échec |
 
 ## Questions pour Oliv
 
@@ -105,16 +111,33 @@ trouvées, attendus manqués)
 
 | Lot | Clé ou table | Valeur | Raison | Posé le |
 | --- | --- | --- | --- | --- |
-| `textes-1` | catalogue `sorts` (`gl_tenir_catalogues` sync, `dry_run` d'abord) | empreinte du nouveau `sorts.json` | textes déjà en base depuis le 08/12, seule l'empreinte change | |
+| `textes-1` | catalogue `sorts` (`gl_tenir_catalogues` sync, `dry_run` d'abord) | empreinte du nouveau `sorts.json` | textes déjà en base depuis le 08/12, seule l'empreinte change | 08/12, 23 h 57 UTC |
 
 ## Écritures en prod
 
 | Heure | Outil, action | Avant | Après |
 | --- | --- | --- | --- |
+| 08/12 23 h 57 UTC | `gl_tenir_catalogues` sync `sorts` (`dry_run` à 23 h 57 : 0 erreur) | empreinte base `4fcfcad3452c`, dépôt `14c5906edaaa` (écart) | 25 entrées, 0 désactivée, 0 erreur ; empreinte base `14c5906edaaa`, aucun écart sur les 19 catalogues |
+
+## Déploiement de la vague 1 (section 7 bis, lu le 08/12 vers 23 h 57 UTC)
+
+- Code : version 1.273.0, révision `5e61b14` (`main`), `dist` du 23 h 49, schéma 407 sans attente.
+- Sauvegarde `db_backup` : 08/12 02 h 00 UTC (21,9 h, sous 26 h) ; toutes les tâches planifiées `ok`.
+- Médias : les 41 clés de `data/gl/medias-table/` sont dans `_keys.json` (194 clés, contre 153 le 08/12 au matin),
+  toutes datées du 08/12 vers 14 h 22 UTC (posées avant le déploiement, hors de ce chantier : semis non nécessaire,
+  aucun redémarrage fait).
+- Catalogues : seul `sorts` en écart (attendu, `textes-1`), synchronisé ; plus aucun écart.
+- Arrêts « passenger-stdin » (relus le 09/12 à 07 h 00 UTC, la session ayant été coupée par la limite d'usage) :
+  **15 en 8 h** (de 23 h à 7 h UTC), contre 22 en 24 h au départ, dont six entre 05 h 04 et 06 h 52 UTC (arrêts
+  rapprochés, jusqu'à 104 s d'arrêt). Pas d'amélioration : comme l'avait vu `exploit-1`, le cron appelait déjà
+  `/api/health` toutes les 2 min ; l'inactivité n'est sans doute pas la cause. Pistes pour Oliv : réglages Passenger
+  du compte (PassengerPoolIdleTime, PassengerMaxRequests), `DEPLOY_BASE_URL` de la crontab, ticket o2switch.
 
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
 ### À relire
+
+- `compte-4` : **à trancher** — réglage éteint, l'écran ne montre plus une annonce ou un échange déjà ouverts (le serveur les laisse fermer, rien n'est bloqué) ; nombre d'ouverts en prod non compté.
 
 - `tablette-3` : règle v4 § 4 réécrite (bêtise du jour). Budgets presque pleins : CSS de connexion 358,6 / 360 Ko, JS 510,1 / 511 Ko.
 

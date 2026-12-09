@@ -153,10 +153,10 @@ ensuite, à chaque tour, son jet fait avancer l'équipe la plus en retard. Le pr
   rangeuse ou Bon rangeur, Veilleuse ou Veilleur, Grande voyageuse ou Grand voyageur, Deux peuples ; décernés par le
   prof : Chuchoteuse ou Chuchoteur, Correctrice ou Correcteur du renard, Esprit d'équipe.
 
-### Marquer appris, et la question qui conditionne
+### « J'ai lu », et la question qui conditionne
 
-L'élève peut marquer une espèce étudiée, un terme du glossaire appris, une page étudiée. L'admin peut exiger une
-question réussie avant ce marquage (conditionnement par question, onglet « Contenus »). Une mauvaise réponse ne coûte
+Une fiche d'espèce, un mot du glossaire, une page, le récit portent un seul bouton, « J'ai lu » ; « Le monde » et
+les biomes n'en portent pas. L'admin peut exiger une question réussie avant cette validation (conditionnement par question, onglet « Contenus »). Une mauvaise réponse ne coûte
 aucune ressource ; le délai avant de réessayer suit le réglage « Délai après une mauvaise réponse à une fiche » (aucun
 par défaut). Étudier entièrement la fiche d'une espèce liée à une page qui dort donne une **piste** : la page se révèle
 à la classe (une piste par élève et par semaine). Le détail : [Questions et pédagogie](qcm-et-pedagogie.md).

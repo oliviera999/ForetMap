@@ -37,7 +37,7 @@ describe('GLCarnetView — « Le carnet » (lot ecrans-8)', () => {
     const barre = screen.getByRole('tablist', { name: 'Le carnet' });
     expect(barre).toBeInTheDocument();
     expect(screen.getAllByRole('tab').map((t) => t.textContent.replace(/^\P{L}+/u, ''))).toEqual([
-      'Pages de la caravane',
+      'Les pages de la caravane',
       'Mes pages',
       'Le récit',
     ]);
@@ -53,7 +53,7 @@ describe('GLCarnetView — « Le carnet » (lot ecrans-8)', () => {
       />,
     );
     expect(screen.getByTestId('gl-carnet-classe')).toBeInTheDocument();
-    expect(screen.getByText(/1\/2 pages tenues/)).toBeInTheDocument();
+    expect(screen.getByText(/1 page tenue sur 2/)).toBeInTheDocument();
     // Un geste fermé est absent, pas grisé.
     expect(screen.queryByRole('button', { name: 'Lire' })).not.toBeInTheDocument();
 
@@ -93,7 +93,7 @@ describe('GLCarnetView — « Le carnet » (lot ecrans-8)', () => {
         subTabs={filterGlSubTabs('carnet', allModules, { chasse: false })}
       />,
     );
-    expect(screen.queryByRole('tab', { name: /Pages de la caravane/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: /Les pages de la caravane/ })).not.toBeInTheDocument();
     expect(screen.getAllByRole('tab')).toHaveLength(2);
   });
 

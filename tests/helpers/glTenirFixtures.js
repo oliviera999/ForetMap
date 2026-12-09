@@ -55,6 +55,12 @@ async function setGlSetting(key, value) {
 /** Réglage à passer à `createTenirGame({ settings })` pour jouer avec le sort Relance allumé. */
 const RELANCE_ALLUMEE = Object.freeze({ 'gameplay.tenir_relance': true });
 
+/**
+ * Réglage à passer à `createTenirGame({ settings })` pour une suite qui éprouve la place et
+ * l'échange à deux : éteints par défaut depuis le Marché à deux portes (`DEC-109`).
+ */
+const ANNONCES_ALLUMEES = Object.freeze({ 'gameplay.tenir_marche_annonces': true });
+
 /** Réglages de base d'une suite « tenir » : mouture active, vitalité, plafonds 8/8, Marché. */
 async function enableTenirSettings(extra = {}) {
   const base = {
@@ -73,6 +79,9 @@ async function enableTenirSettings(extra = {}) {
     // Défaut du produit (décision du 29/11/2026) : le sort Relance est éteint. Une suite qui
     // éprouve l'arrivée en suspens l'allume par `settings: RELANCE_ALLUMEE`.
     'gameplay.tenir_relance': false,
+    // Défaut du produit (`DEC-109`) : le Marché à deux portes, sans annonce ni échange à deux.
+    // Une suite qui les éprouve les allume par `settings: ANNONCES_ALLUMEES`.
+    'gameplay.tenir_marche_annonces': false,
     ...extra,
   };
   for (const [key, value] of Object.entries(base)) await setGlSetting(key, value);
@@ -542,6 +551,7 @@ module.exports = {
   BIOMES,
   setGlSetting,
   RELANCE_ALLUMEE,
+  ANNONCES_ALLUMEES,
   enableTenirSettings,
   ensureTenirCorpus,
   ensureChapter,

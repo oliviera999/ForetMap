@@ -524,6 +524,18 @@ l'effet annule ce jet (événements `jet_annule` puis `move` de retour avec
 renvoie `effectResult = { relance: true, jetAnnule }`. Tout autre sort automatique applique
 d'abord les arrivées en suspens de la partie.
 
+**Marché à deux portes** (`DEC-109`, 9 décembre 2026) : `gameplay.tenir_marche_annonces` (booléen,
+défaut `false`). Éteint, dans une classe qui joue « Tenir à deux », le Marché se fait par des dons
+et au Comptoir : `POST /api/gl/market/annonces`, `POST /api/gl/market/annonces/:id/repondre` et
+`POST /api/gl/market/trades` répondent **409 `MARCHE_ANNONCES_FERMEES`** (« Le Marché se fait au
+Comptoir et par des dons. »), sans rien écrire. `POST /dons`, `GET /parures` et
+`POST /parures/:code/acheter` ne changent pas. Ce qui était déjà ouvert reste lisible et se clôt :
+`GET /annonces`, `DELETE /annonces/:id`, `GET /trades`, `GET /trades/:id`, `PATCH …/offer`,
+`PATCH …/accept`, `POST …/messages`, `POST …/cancel` répondent comme avant. `GET /annonces` rend
+`{ items, annoncesOuvertes }` : `annoncesOuvertes` faux, l'écran d'un élève ne montre que « Donner »
+et « Le Comptoir » ; vrai, il ajoute le lien « Les annonces » (la place et les échanges). Une classe
+sans partie « Tenir » (jeu classique) n'est pas concernée : `annoncesOuvertes` y est toujours vrai.
+
 **Marché v2 (`/api/gl/market`)** : `GET/POST/DELETE /annonces` (`cherche|offre|propose`),
 `POST /annonces/:id/repondre` (ouvre un échange pré-rempli), `POST /dons` (immédiat, plafond du
 receveur, surplus au donneur ; 201 `{ ok: true, partiel }` sans aucun chiffre — `partiel` vrai
@@ -1685,7 +1697,7 @@ sur la carte du royaume). Couleur invalide → `400`.
 | GET     | `/api/gl/market/classmates`                                         | —                                             | Joueur GL (`gl_player`) ; refus `503` si `modules.market_enabled=false` ou `gameplay.vitality_enabled=false`                                                                                                                                                                                                       |
 | GET     | `/api/gl/market/feuillets`                                          | —                                             | Joueur GL ; son carnet personnel (ce qu’il peut proposer à l’échange)                                                                                                                                                                                                                                              |
 | GET     | `/api/gl/market/trades`                                             | `?page=&page_size=`                           | Joueur GL (négociations en cours + historique récent `completed`)                                                                                                                                                                                                                                                  |
-| POST    | `/api/gl/market/trades`                                             | `{ peerPlayerId }`                            | Joueur GL (même classe) ; `409` si échange `negotiating` déjà ouvert (corps `{ error, trade? }`)                                                                                                                                                                                                                   |
+| POST    | `/api/gl/market/trades`                                             | `{ peerPlayerId }`                            | Joueur GL (même classe) ; `409` si échange `negotiating` déjà ouvert (corps `{ error, trade? }`) ; `409 MARCHE_ANNONCES_FERMEES` en « Tenir » quand `gameplay.tenir_marche_annonces` est éteint                                                                                                                                                                                                                   |
 | GET     | `/api/gl/market/trades/:id`                                         | —                                             | Participant à l’échange                                                                                                                                                                                                                                                                                            |
 | PATCH   | `/api/gl/market/trades/:id/offer`                                   | `{ offerHealth, offerPower, offerFeuillets }` | Participant ; refus `409` si offres figées (`frozen_at`), si `offerHealth > 0` alors que `gameplay.market_hearts_enabled=false`, ou si un feuillet proposé n’est pas dans le carnet du joueur                                                                                                                      |
 | PATCH   | `/api/gl/market/trades/:id/accept`                                  | `{ accepted: boolean }`                       | Participant ; fige au premier `accepted: true` ; exécute l’échange si les deux acceptent (transaction atomique sur `gl_players`) ; `409` si solde insuffisant, cœurs non échangeables, ou si l’échange ferait dépasser le plafond de jeu (`maxHealthPoints` / `maxPowerPoints`) d’un joueur — rien n’est transféré |

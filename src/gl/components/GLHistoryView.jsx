@@ -61,7 +61,7 @@ function groupSegments(segments) {
 }
 
 /**
- * « Marquer comme lu » sous l'Histoire : chaque élève valide depuis son compte (`gl_player`),
+ * « J'ai lu » (`DEC-118`) sous le récit : chaque élève valide depuis son compte (`gl_player`),
  * par une question sur le texte. La tablette d'équipe et un invité lisent une ligne, sans
  * bouton ; le prof ne voit rien ; un chapitre sans plateau (prologue, essais) non plus.
  */
@@ -87,9 +87,9 @@ function GLHistoryReading({ plateau }) {
         resourceType="chapter_story"
         resourceRef={ref}
         itemTitle="l'histoire de ce chapitre"
-        labelAction="Marquer comme lu"
-        labelDone="Histoire lue ✓"
-        titleDone="Histoire lue"
+        labelAction="J'ai lu"
+        labelDone="✓ Lu"
+        titleDone="Récit lu"
         isDone={progress.isLearned('chapter_story', ref)}
         onAcknowledged={() => progress.markLocal('chapter_story', ref)}
       />
@@ -118,7 +118,7 @@ export function GLHistoryView({ gameState, glossaryLinkItems = [], onOpenGlossar
   let figureIndex = 0;
   return (
     <article className="gl-panel gl-markdown gl-history fade-in">
-      <h2>Histoire</h2>
+      <h2>Le récit</h2>
       {groups.length === 0 ? <p>Histoire non renseignée.</p> : null}
       {groups.map((group, index) => {
         if (group.type === 'text') {

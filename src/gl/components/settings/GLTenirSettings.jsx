@@ -17,6 +17,8 @@ const TENIR_FLAGS = [
   ['gameplay.tenir_voile', 'Le voile'],
   ['gameplay.tenir_marche', 'Marché (place, dons, parures)'],
   ['gameplay.tenir_marche_pendant_tour', 'Marché pendant le tour (tablettes)'],
+  // `DEC-109` : éteint, le Marché d'un élève n'a que deux portes (« Donner », « Le Comptoir »).
+  ['gameplay.tenir_marche_annonces', 'Annonces et échanges au Marché'],
   [
     'gameplay.tenir_lecture_pendant_tour',
     'Lire et tenir une page pendant le tour (sinon : en veillée)',

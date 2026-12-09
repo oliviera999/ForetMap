@@ -71,6 +71,10 @@ const REGISTRE_ELEVE = [
   'src/gl/components/GLSeuilView.jsx',
   'src/gl/components/GLSeuilGardeRobe.jsx',
   'src/gl/components/GLSeuilPagesVoyageur.jsx',
+  // « Mon sac » en trois cartes (lot compte-2) : les badges en une ligne, les sorts du sac, le prix.
+  'src/gl/components/GLSeuilBadges.jsx',
+  'src/gl/components/GLSeuilSorts.jsx',
+  'src/gl/components/GLSortPrix.jsx',
   'src/gl/components/GLMarketView.jsx',
   'src/gl/components/GLMarketPlacePanels.jsx',
   'src/gl/components/GLSpellCastWizard.jsx',
@@ -643,7 +647,7 @@ test('les onglets d’un élève portent les noms du voyage', async () => {
     ...runtime.GL_COMPRENDRE_SUB_TABS,
   ].map((t) => t.label);
   assert.deepEqual(sousOnglets, [
-    'Pages de la caravane',
+    'Les pages de la caravane',
     'Mes pages',
     'Le récit',
     'Les biomes',

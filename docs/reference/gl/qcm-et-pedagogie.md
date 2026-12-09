@@ -148,24 +148,27 @@ l'ordre alphabétique, sans classement. Les réseaux se modifient dans les catal
 
 ### À la maison : fiches, biomes, journal
 
-- **Les fiches d'espèces et les mots du glossaire** (« La nature ») : l'élève les lit et les marque étudiés. Étudier
+- **Les fiches d'espèces et les mots du glossaire** (« La nature ») : l'élève les lit et touche « J'ai lu ». Étudier
   entièrement la fiche d'une espèce liée à une page qui dort donne une **piste** : la page se révèle à la classe (une
   piste par élève et par semaine, toutes sources). Une fiche dit combien de membres de la caravane y sont déjà passés —
   jamais un prénom ni un score, rien à zéro, rien en projection. Il en va de même d'une page.
 - **Les biomes** (« Les biomes ») : un onglet par biome du chapitre ; chacun montre son **biotope**, puis sa
-  **biocénose**, sous « Le biotope — milieu de vie » et « La biocénose — communauté du vivant ». Pour écrire le texte
-  d'un chapitre, on pose ces deux titres, puis, sous chacun, un sous-titre par biome ; un sous-titre qui redit le nom
-  du biome disparaît (l'onglet le porte déjà).
+  **biocénose**. Pour écrire le texte d'un chapitre, on pose les titres « Le biotope — milieu de vie » et « La
+  biocénose — communauté du vivant », puis, sous chacun, un sous-titre par biome ; un sous-titre qui redit le nom du
+  biome disparaît (l'onglet le porte déjà). L'élève lit ces deux titres avec les mots du cycle 3 : « Le milieu de
+  vie » et « Les êtres vivants qui y vivent ».
+- **Les espèces** (« Les espèces ») : rangées en « Les animaux », puis « Les plantes » (les champignons à part, « Les
+  champignons »), sans les classes ; le nom commun s'affiche en entier, le nom latin seulement dans la fiche.
 - **« Mon journal »** : un article qui fait monter le compte du journal montre un « +1 ».
 - **Le lexique du voyage** ne montre à un élève que les fiches de son monde et des mondes déjà traversés ; les notes
   d'auteur d'une fiche (rôle dans le récit, source) sont réservées au prof.
 - **Limites de la semaine** : quatre pages gagnées par élève et par semaine (pages tenues à la maison et défis de la
   Trame confondus) et une piste. Le carnet et les défis disent combien il en reste ; au-delà, lire reste permis.
 
-### Le conditionnement par question (« marquer appris »)
+### Le conditionnement par question (« J'ai lu »)
 
-L'admin peut exiger qu'un élève **réussisse une question** avant de marquer une ressource apprise (espèce, terme du
-glossaire, page…). Dans l'onglet « Contenus », on relie une ressource à ses questions (un interrupteur « bloquant »
+L'admin peut exiger qu'un élève **réussisse une question** avant de valider une ressource par « J'ai lu » (espèce,
+terme du glossaire, page…) : la question s'ouvre au toucher du bouton. Dans l'onglet « Contenus », on relie une ressource à ses questions (un interrupteur « bloquant »
 par lien) ; dans les réglages de la plateforme, on règle le comportement : l'interrupteur général (éteint, les liens
 ne font rien), le mode (une réussite, toutes, un nombre minimum), le nombre d'erreurs tolérées, le délai avant de
 réessayer, la portée du blocage. Ces réglages sont communs avec ForetMap et se surchargent par type de ressource puis

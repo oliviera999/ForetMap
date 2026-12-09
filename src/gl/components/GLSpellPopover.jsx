@@ -5,6 +5,7 @@ import { useDialogA11y } from '../../shared/platform/useDialogA11y.js';
 import { usePrefersReducedMotion } from '../../shared/hooks/usePrefersReducedMotion.js';
 import { fetchSpellDetail } from '../utils/glSpellDetailCache.js';
 import { GLButton } from './ui/GLButton.jsx';
+import { GLSortPrix, prixDuSort } from './GLSortPrix.jsx';
 import {
   glSpellCasterKindBadge,
   GL_SPELL_CATEGORY_LABELS,
@@ -39,6 +40,12 @@ export function GLSpellPopover({
   onClose,
   canLaunch = false,
   onLaunchSpell,
+  /**
+   * Les sorts du chapitre (`game.chapter_spells`) : en « Tenir à deux », la ligne du sort porte
+   * son vrai prix (`cout`, prix à la case d'un pas libre) ; la fiche ne sert que l'ancien texte
+   * `cout_total_eq`, que l'écran n'affiche plus (`DEC-115`).
+   */
+  chapterSpells = null,
 }) {
   const titleId = useId();
   const [activeCode, setActiveCode] = useState(null);
@@ -146,12 +153,14 @@ export function GLSpellPopover({
     .filter(Boolean)
     .join(' ');
 
-  const costParts = [];
-  if (spell?.cout_total_eq) costParts.push(spell.cout_total_eq);
-  else {
-    if (Number(spell?.cout_gemmes) > 0) costParts.push(`${spell.cout_gemmes} 💎`);
-    if (Number(spell?.cout_coeurs) > 0) costParts.push(`${spell.cout_coeurs} ❤️`);
-  }
+  const duChapitre = spell
+    ? (Array.isArray(chapterSpells) ? chapterSpells : []).find(
+        (s) =>
+          String(s?.spell_code || '').toUpperCase() ===
+          String(spell.spell_code || '').toUpperCase(),
+      )
+    : null;
+  const prix = duChapitre?.tenir_v2 ? duChapitre : spell;
 
   return createPortal(
     <div
@@ -216,9 +225,7 @@ export function GLSpellPopover({
                   {GL_SPELL_STATUT_LABELS[spell.statut] || spell.statut}
                 </span>
               ) : null}
-              {costParts.length > 0 ? (
-                <span className="gl-badge">{costParts.join(' · ')}</span>
-              ) : null}
+              {prixDuSort(prix) ? <GLSortPrix sort={prix} className="gl-badge" /> : null}
               {glSpellCasterKindBadge(spell.caster_kind) ? (
                 <span className="gl-badge gl-badge--warn">
                   {glSpellCasterKindBadge(spell.caster_kind)}

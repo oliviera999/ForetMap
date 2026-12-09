@@ -75,7 +75,13 @@ test.describe('GL — badges individuels', () => {
 
     await celebration.getByRole('button').first().click();
     await expect(celebration).toBeHidden();
-    const vitrine = page.getByTestId('gl-rewards');
+    // « Mes badges » est une ligne repliée, en bas de « Mon sac » (lot compte-2, `DEC-108`) ;
+    // la vitrine complète s'ouvre dans une feuille.
+    const ligne = page.getByTestId('gl-seuil-badges-ligne');
+    await expect(ligne).toContainText(/Mes badges : 1 sur \d+/);
+    await ligne.click();
+    await page.getByRole('button', { name: 'Voir tous mes badges' }).click();
+    const vitrine = page.getByTestId('gl-rewards-panel');
     await expect(vitrine).toBeVisible();
     await expect(vitrine).toContainText('Esprit d’équipe');
 

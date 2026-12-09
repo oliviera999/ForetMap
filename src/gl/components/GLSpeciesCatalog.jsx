@@ -3,25 +3,38 @@ import { FallbackImage } from '../../shared/components/FallbackImage.jsx';
 import { apiGL } from '../services/apiGL.js';
 import { GLSpeciesDetailModal } from './GLSpeciesDetailModal.jsx';
 
-const TYPE_LABELS = {
-  faune: 'Faune',
-  flore: 'Flore',
-};
+/**
+ * « La nature » (`DEC-118`) : les espèces se rangent en trois familles lisibles d'un élève de
+ * 6e, sans la taxonomie (Amphibiens, Insectes, Mammifères…) en porte d'entrée. Les champignons
+ * sont rangés à part, même saisis en `flore` : ce ne sont pas des plantes.
+ */
+export const GL_SPECIES_FAMILIES = [
+  { key: 'animaux', label: 'Les animaux' },
+  { key: 'plantes', label: 'Les plantes' },
+  { key: 'champignons', label: 'Les champignons' },
+];
 
-function groupSpeciesByTypeAndGroup(items) {
-  const byType = { faune: {}, flore: {} };
-  for (const item of items) {
-    const type = item.type === 'flore' ? 'flore' : 'faune';
-    const group = item.groupe || 'Autres';
-    if (!byType[type][group]) byType[type][group] = [];
-    byType[type][group].push(item);
+const CHAMPIGNON_RE = /champignon|fung|fongi|mycète|mycete|lichen/i;
+
+/** Famille d'une espèce : `animaux`, `plantes` ou `champignons`. */
+export function speciesFamily(item) {
+  const groupe = String(item?.groupe || '');
+  if (CHAMPIGNON_RE.test(groupe)) return 'champignons';
+  return item?.type === 'flore' ? 'plantes' : 'animaux';
+}
+
+/** Espèces par famille, chacune triée par nom commun. */
+export function groupSpeciesByFamily(items) {
+  const byFamily = { animaux: [], plantes: [], champignons: [] };
+  for (const item of items) byFamily[speciesFamily(item)].push(item);
+  for (const rows of Object.values(byFamily)) {
+    rows.sort((a, b) => String(a.nom_commun || '').localeCompare(String(b.nom_commun || ''), 'fr'));
   }
-  return byType;
+  return byFamily;
 }
 
 function GLSpeciesTile({ species, onSelect, isLearned }) {
   const nomCommun = String(species.nom_commun || '').trim() || 'Espèce';
-  const nomScientifique = String(species.nom_scientifique || '').trim();
 
   return (
     <button
@@ -40,18 +53,13 @@ function GLSpeciesTile({ species, onSelect, isLearned }) {
         ) : (
           <span className="gl-species-tile__placeholder" />
         )}
-        <span className="gl-species-tile__hint">{isLearned ? 'Étudiée' : 'Fiche'}</span>
+        <span className="gl-species-tile__hint">{isLearned ? 'Lue' : 'Fiche'}</span>
       </span>
       <span className="gl-species-tile__labels">
         <span className="gl-species-tile__name">{nomCommun}</span>
         {isLearned ? (
           <span className="gl-species-tile__learned-badge" aria-hidden>
             ✓
-          </span>
-        ) : null}
-        {nomScientifique ? (
-          <span className="gl-species-tile__scientific">
-            <em>{nomScientifique}</em>
           </span>
         ) : null}
       </span>
@@ -102,7 +110,7 @@ function GLSpeciesCatalogPanel({
     };
   }, [biomeSlug]);
 
-  const grouped = useMemo(() => groupSpeciesByTypeAndGroup(items), [items]);
+  const grouped = useMemo(() => groupSpeciesByFamily(items), [items]);
 
   if (loading) return <p className="gl-hint">Chargement du catalogue…</p>;
   if (error) return <p className="gl-error">{error}</p>;
@@ -119,35 +127,30 @@ function GLSpeciesCatalogPanel({
           Biome : <strong>{biomeNom}</strong> — {items.length} espèce(s)
         </p>
       ) : null}
-      {['faune', 'flore'].map((typeKey) => {
-        const groups = grouped[typeKey];
-        const groupNames = Object.keys(groups);
-        if (groupNames.length === 0) return null;
+      {GL_SPECIES_FAMILIES.map(({ key, label }) => {
+        const rows = grouped[key];
+        if (rows.length === 0) return null;
         return (
-          <section key={typeKey} className="gl-species-catalog__section">
-            <h3>{TYPE_LABELS[typeKey]}</h3>
-            {groupNames
-              .sort((a, b) => a.localeCompare(b, 'fr'))
-              .map((groupName) => (
-                <div key={`${typeKey}-${groupName}`} className="gl-species-catalog__group">
-                  <h4>{groupName}</h4>
-                  <div className="gl-species-catalog__grid gl-species-catalog__grid--dense">
-                    {groups[groupName].map((species) => {
-                      const code = String(species.species_code || '').trim();
-                      const learned =
-                        learningProgress?.isSpeciesLearned?.(code) || !!species.learned;
-                      return (
-                        <GLSpeciesTile
-                          key={species.species_code || species.id}
-                          species={species}
-                          onSelect={setSelectedSpecies}
-                          isLearned={learned}
-                        />
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
+          <section
+            key={key}
+            className="gl-species-catalog__section"
+            data-testid={`gl-species-famille-${key}`}
+          >
+            <h3>{label}</h3>
+            <div className="gl-species-catalog__grid gl-species-catalog__grid--dense">
+              {rows.map((species) => {
+                const code = String(species.species_code || '').trim();
+                const learned = learningProgress?.isSpeciesLearned?.(code) || !!species.learned;
+                return (
+                  <GLSpeciesTile
+                    key={species.species_code || species.id}
+                    species={species}
+                    onSelect={setSelectedSpecies}
+                    isLearned={learned}
+                  />
+                );
+              })}
+            </div>
           </section>
         );
       })}

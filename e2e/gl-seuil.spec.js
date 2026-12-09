@@ -57,8 +57,9 @@ test.describe('GL — Le Seuil (voyageur)', () => {
     await loginGlPlayer(page, seeded);
 
     await expect(page.getByRole('heading', { name: 'Mon sac', level: 2 })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Moi, en voyage' })).toBeVisible();
-    await expect(page.locator('.gl-seuil-ring__level')).toHaveText('Niveau 2');
+    // Le niveau et les regards vivent dans « Mon expédition » (lot compte-2, `DEC-108`).
+    await expect(page.getByRole('heading', { name: 'Mon expédition' })).toBeVisible();
+    await expect(page.getByTestId('gl-seuil-niveau')).toHaveText('Niveau 2');
     await expect(page.locator('.gl-seuil-expedition__team')).toHaveText('Equipe A');
     await expect(page.getByText(/Séance en cours/)).toBeVisible();
 
@@ -97,7 +98,7 @@ test.describe('GL — Le Seuil (voyageur)', () => {
 
     await loginGlPlayer(page, seeded, { tab: 'glossary' });
     await page.getByRole('button', { name: terme }).first().click();
-    await page.getByRole('button', { name: /Marquer comme appris/ }).click();
+    await page.getByRole('button', { name: /J['’]ai lu/ }).click();
     await page.getByLabel(/Je confirme avoir lu et compris/).check();
     const ack = page.waitForResponse(
       (res) =>

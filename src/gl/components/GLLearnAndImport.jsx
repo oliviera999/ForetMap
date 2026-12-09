@@ -6,7 +6,7 @@ import { GLJournalImportButton } from './GLJournalImportButton.jsx';
 import { GLFeuilletDiscoveryPopover } from './GLFeuilletDiscoveryPopover.jsx';
 
 /**
- * Contrôles « marquer comme appris/lu/découvert » (avec quiz-gating éventuel) +
+ * Contrôle « J'ai lu » (`DEC-118`, avec quiz-gating éventuel) +
  * « importer dans mon journal » pour un élément du site. Composant autonome :
  * il récupère lui-même l'état d'acquisition du joueur. À déposer sur la page de
  * l'élément. L'import n'est proposé qu'une fois l'élément acquis.
@@ -31,8 +31,9 @@ export function GLLearnAndImport({
   acknowledgePath,
   enableGating = true,
   journalEnabled = true,
-  acknowledgeLabel = 'Marquer comme appris',
-  learnedLabel = '✓ Appris',
+  // DEC-118 : une seule action par ressource, « J'ai lu ».
+  acknowledgeLabel = "J'ai lu",
+  learnedLabel = '✓ Lu',
   confirmIntro,
   gameId = null,
   teamId = null,
@@ -40,6 +41,8 @@ export function GLLearnAndImport({
   loreGlossaryLinkItems = [],
   onOpenGlossaryTerm,
   onOpenLoreTerm,
+  /** Appelé après l'accusé réussi (carnet de Sélène : la page passe aussi « lue » pour l'équipe). */
+  onAcknowledged,
 }) {
   const [learned, setLearned] = useState(false);
   const [feuilletDiscovery, setFeuilletDiscovery] = useState(null);
@@ -91,10 +94,14 @@ export function GLLearnAndImport({
     return Object.keys(body).length ? body : undefined;
   }, [gameId, teamId]);
 
-  const handleAcknowledged = useCallback((data) => {
-    setLearned(true);
-    if (data?.feuilletRevealed) setFeuilletDiscovery(data.feuilletRevealed);
-  }, []);
+  const handleAcknowledged = useCallback(
+    (data) => {
+      setLearned(true);
+      if (data?.feuilletRevealed) setFeuilletDiscovery(data.feuilletRevealed);
+      onAcknowledged?.(data);
+    },
+    [onAcknowledged],
+  );
 
   const closeFeuilletDiscovery = useCallback(() => setFeuilletDiscovery(null), []);
 

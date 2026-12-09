@@ -705,12 +705,14 @@ async function marche(ctx, equipe, { veillee = false } = {}) {
       await ctx.verifierInvariants('don', equipe);
     }
   }
-  // Annonce « cherche » d'un élève à sec.
+  // Annonce « cherche » d'un élève à sec. Marché à deux portes (`DEC-109`) : réglage
+  // `marche_annonces` éteint (défaut), l'élève virtuel ne publie rien — le Marché se fait par le
+  // don (plus haut) et au Comptoir (plus bas). Le tirage reste : même graine, même partie.
   if (ctx.rng.chance(pMarche * 0.2)) {
     const j = ctx.rng.pick(presents);
     const b = await bourses(ctx, j);
     const cherche = b.gemmes === 0 ? { gemmes: 1 } : null;
-    if (cherche) {
+    if (cherche && ctx.resolved.marche_annonces === true) {
       const res = await ctx.client.appel({
         token: j.token,
         method: 'post',

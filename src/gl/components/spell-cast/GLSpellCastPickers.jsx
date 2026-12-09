@@ -1,6 +1,7 @@
 import { GLButton } from '../ui/GLButton.jsx';
 import { glSpellCasterKindBadge, GL_TEAM_TYPE_LABELS } from '../../utils/glSpellFieldLabels.js';
 import { FENETRE_LABELS, limiteLabel } from './GLSpellCastEffectParams.jsx';
+import { GLSortPrix, prixDuSort } from '../GLSortPrix.jsx';
 
 const PEUPLE_LABELS = { gnome: 'Gnomes', unicorn: 'Licornes', pacte: 'Pacte', classe: 'Caravane' };
 
@@ -33,6 +34,22 @@ export function GLSpellCastSpellPicker({ chapterSpells = [], onPick, playerTeamT
             : peupleBloque
               ? `réservé aux ${PEUPLE_LABELS[peuple]}`
               : '';
+          // Le prix (`DEC-115`) : « 2 » + la gemme, ou « 2 » + la gemme + « par case ».
+          const prix =
+            s.ressource === 'cartes' ? (
+              s.cout != null ? (
+                String(s.cout)
+              ) : null
+            ) : prixDuSort(s) ? (
+              <GLSortPrix sort={s} />
+            ) : null;
+          const suite = [
+            s.fenetre ? FENETRE_LABELS[s.fenetre] || s.fenetre : '',
+            s.limite ? limiteLabel(s.limite) : '',
+            raison,
+          ]
+            .filter(Boolean)
+            .join(' · ');
           return (
             <button
               key={s.spell_code}
@@ -50,10 +67,9 @@ export function GLSpellCastSpellPicker({ chapterSpells = [], onPick, playerTeamT
               {casterBadge ? <span className="gl-badge">{casterBadge}</span> : null}
               {v2 ? (
                 <span className="gl-spell-tile__v2 gl-hint">
-                  {s.cout != null ? `${s.cout}${s.ressource === 'cartes' ? '' : ' 💎'}` : ''}
-                  {s.fenetre ? ` · ${FENETRE_LABELS[s.fenetre] || s.fenetre}` : ''}
-                  {s.limite ? ` · ${limiteLabel(s.limite)}` : ''}
-                  {raison ? ` · ${raison}` : ''}
+                  {prix}
+                  {prix && suite ? ' · ' : ''}
+                  {suite}
                 </span>
               ) : null}
             </button>
