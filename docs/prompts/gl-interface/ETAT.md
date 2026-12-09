@@ -100,6 +100,7 @@ trouvées, attendus manqués)
 | 23 h 49 | `compte-2` | (ce commit) (branche `734e570`) | fumée : ensemble-unifie 10/10 vert ; multi-appareils identique au départ | Fusionné une fois la vague 1 portée sur `main` (PR #857, 23 h 48) |
 | 09/12 00 h 20 | `compte-3` | `9db473e` (branche `b463944`) | fumée : ensemble-unifie 10/10 vert ; multi-appareils identique au départ | Docs de référence mises à jour ; espèces aussi en « Les champignons ». `npm test` : 1 à 3 tests de `api.test.js` instables (hors G&L), 4 remote-media |
 | 09/12 07 h 40 | `compte-4` | `0102ab8` (branche `1002fc0`) | seuils : ensemble-unifie 10/10, avant = après = départ, aucune alerte ; multi-appareils identique au départ | Réglage `gameplay.tenir_marche_annonces` (défaut false), 409 `MARCHE_ANNONCES_FERMEES` ; « Tenir » seulement, le jeu classique garde son Marché. Vague 2 complète : la clôture tient lieu de vérificateur |
+| 09/12 08 h 16 | clôture vague 2 | `df9e096` | ensemble-unifie 10/10, attendus et carnet identiques au départ ; multi-appareils identique au départ | `main` v1.274.0 fusionné avant la passe (sans conflit, migration 408 de `main`, aucune du chantier). `npm test` 7741, 4 remote-media seulement ; `test:ui`, `test:content`, lint, format, build, check:runtime, check:bundle (510,1/511 ; 358,6/360) verts ; e2e G&L 91 verts, 0 échec |
 
 ## Questions pour Oliv
 
