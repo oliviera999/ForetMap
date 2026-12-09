@@ -1,8 +1,8 @@
 # Gnomes & Licornes · L'essentiel du maître du jeu
 
 > **Pour le prof qui mène la partie.** Ce qu'il faut savoir, en deux pages. Le détail fait foi dans les
-> règles de référence (« Tenir à deux », v4) et dans le [guide du maître du jeu](guide-du-mj.md).
-> État décrit : version 1.269.0 de l'application. Pour une séance minute par minute :
+> règles de référence (« Tenir à deux », v4.1) et dans le [guide du maître du jeu](guide-du-mj.md).
+> État décrit : version 1.275.0 de l'application, après le chantier « interface joueurs ». Pour une séance minute par minute :
 > [Déroulé d'une partie](deroule-partie.md).
 
 ## Le jeu en six phrases
@@ -25,7 +25,7 @@
 | Moment          | Bouton                                     | Ce que vous faites                                                                                                                                                       | Durée     |
 | --------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------- |
 | Avant           | « Lien de projection »                     | Ouvrir la projection au vidéoprojecteur ; la première fois, y toucher « Activer le son ». Ligne des tablettes : « Tout accepter »                                        | 2 min     |
-| Le tour s'ouvre | « Ouvrir le tour »                         | L'erreur du jour d'Olu s'affiche en projection et sur chaque tablette ; les équipes posent leurs cartes Job                                                              | 1 min     |
+| Le tour s'ouvre | « Ouvrir le tour »                         | L'erreur du jour d'Olu s'affiche en projection et sur chaque tablette (« La bêtise du jour ») ; les équipes posent leurs cartes Job                                      | 1 min     |
 | À vous de jouer | « Passer en jeu »                          | Le sablier du tour part, s'il est réglé. Traiter les demandes, circuler ; quand une équipe trouve l'erreur d'Olu, toucher son nom sous « Qui a trouvé l'erreur d'Olu ? » | 8 min     |
 | Le voile avance | « Le voile avance » (ou « Le voile dort ») | Le dé gris est tiré ; faire lire la page du jour (bouton « La page du jour » de la projection)                                                                           | 1 à 2 min |
 | Tour terminé    | « Clore le tour »                          | La projection affiche « À la prochaine séance » ; la laisser pendant l'activité                                                                                          | 30 s      |
@@ -39,21 +39,33 @@ Au chapitre 1, tant que le voile n'est pas ouvert (séances 1 et 2), le bouton d
 le bouton.
 
 - **Gestionnaire** : lance les dés.
-- **Éclaireuse ou Éclaireur** : fouille (touche le dessin où l'indice mène).
+- **Éclaireuse ou Éclaireur** : fouille (lit les indices sur la carte, puis touche le paysage là où l'un d'eux mène).
 - **Opératrice ou Opérateur** : répond à la question de la case, puis sonde.
 - **Secrétaire** : lit et fait tenir les pages.
 - **Assistante ou Assistant** : jette les sorts ; dans une équipe de quatre, fait aussi l'Opératrice ou l'Opérateur.
 
 **L'écran de l'équipe** est le même partout (tablette, compte d'un élève, bloc « Équipe active » de votre console) :
 le plateau, **une seule carte** (le geste à faire, en gros bouton, avec le rôle au-dessus) et Olu. Ce qui n'est pas
-permis n'apparaît pas. Le reste (cases à venir, légende des plumes, réserve de la caravane, présences) est dans le
-tiroir « L'équipe » ; les indices des pages, eux, sont sur la carte pendant la fouille.
+permis n'apparaît pas, ni grisé ni verrouillé. Le reste (cases à venir, légende des plumes, réserve de la caravane,
+présences) est dans le tiroir « L'équipe » ; les indices des pages, eux, sont sur la carte pendant la fouille
+(« Touchez le paysage. »), et sous la carte d'attente quand le tour n'est pas à l'équipe (« En attendant, relisez vos
+indices. »). Après un jet, la carte dit où l'équipe arrive (« Vous avancez de 4 cases : … »). **Olu se tait pendant
+qu'on réfléchit** : pendant une question, une fouille, une sonde ou la lecture d'une page, sa bulle ne montre jamais
+l'erreur du jour ; ailleurs, l'erreur du jour est dans sa bulle à part, sous « La bêtise du jour ».
 
 **La question de case et la sonde.** Une équipe qui s'arrête sur une case question y répond. Juste : l'équipe avance
 d'**une case** de plus, de **trois** si l'équipe est sous le voile, et l'équipe reçoit **une sonde** (une par
 bonne réponse, à jouer dans le tour, perdue à la clôture). La carte dit alors « Sondez le paysage : touchez un
 dessin. » : l'équipe touche un dessin et lit « chaud », « tiède » ou « froid ». Une sonde n'ouvre ni question, ni
 page ; dans une zone où une page dort, elle dit au moins « chaud » ; les deux fouilles du tour restent entières.
+
+**Depuis leur compte** (à la maison, sur un téléphone ou un ordinateur) : cinq onglets dans la barre du bas, « Mon
+sac », « Le chemin », « Le carnet », « La nature », « La caravane » ; « Comprendre le jeu » et la cloche en haut à
+droite. « Mon sac » tient en trois cartes (« Ce soir, tu peux… », « Mon expédition », « Mes sorts ») et ne montre
+rien de verrouillé, sauf la prochaine chose qui s'ouvre. Le Marché a deux portes, « Donner » et « Le Comptoir » ; les
+annonces et l'échange à deux n'y sont que si vous cochez « Annonces et échanges au Marché » (Réglages → Tenir,
+décoché d'office). La gemme se dessine partout de la même façon. La visite d'Olu passe une fois par compte, jamais sur
+une tablette d'équipe.
 
 **Les cartes Team Spirit** (six par équipe et par activité : Question ×2, Écoute, Orga, Règles, Équipe) se retirent
 pendant l'activité. Elles nourrissent la Lumière de la classe et le bilan de la compétence Coopérer (6 cartes :
@@ -130,7 +142,9 @@ passe pas : la carte propose « Passer la question ». Les tablettes des élève
 ## Si ça coince
 
 - **Une tablette décroche** : icône « Relire l'écran » dans son bandeau. Sinon, rescanner le QR de la classe, toucher
-  la mascotte ; vous acceptez (la ligne des tablettes se déplie seule quand une tablette attend).
+  la mascotte ; vous acceptez (la ligne des tablettes se déplie seule quand une tablette attend). Sans réponse, la
+  demande s'éteint au bout de deux minutes : la tablette dit « Votre demande s'est éteinte. Touchez votre équipe pour
+  la renvoyer. » et revient au choix de l'équipe.
 - **« L'équipe vient de jouer. Voici où vous en êtes. »** : deux appareils ont touché en même temps, un seul geste a
   compté. Rien n'est perdu.
 - **Un élève manque** : sur sa tablette, l'équipe touche « Il manque quelqu'un ? » (vous pouvez le faire) ;
@@ -159,7 +173,7 @@ ici), les moments forts et les sons. Interrupteur « Table de jeu » dans les r�
 d'avant revient, sans rien changer aux règles. « Sons du jeu » coupe les sons. La musique se joue sur la projection
 seule.
 
-## ⚠️ Points d'attention (version 1.269.0, à revérifier après chaque mise à jour)
+## ⚠️ Points d'attention (version 1.275.0, à revérifier après chaque mise à jour)
 
 - **Clore le chapitre ferme le lien de projection** : la projection dit « Cette projection est fermée. » ; créez un
   nouveau lien pour montrer le camp.
@@ -168,5 +182,10 @@ seule.
 - **Une heure d'attente après une erreur** (fiche, Histoire) : c'est le réglage de la plateforme du lycée. La règle
   veut qu'une erreur ne coûte rien, pas même du temps ; l'écart est voulu, à juger en classe (revenir à
   zéro est un réglage).
-- **Images de la table de jeu** : tant que la médiathèque ne les a pas, l'écran montre des dessins de repli. Tout
-  marche.
+- **Images de la table de jeu** : elles sont livrées avec l'application et posées dans la médiathèque au démarrage du
+  serveur quand elles y manquent ; une image que vous y remplacez (même nom de fichier) n'est jamais réécrite. Tant
+  qu'une image manque, l'écran montre un dessin de repli : tout marche.
+- **L'attente d'une tablette** dit « Elle s'éteint dans 1:59, puis elle repart toute seule. », mais la demande ne
+  repart pas seule : à l'échéance, l'équipe touche de nouveau sa mascotte (phrase à trancher).
+- **Annonces décochées** : une annonce ou un échange ouverts avant ne se voient plus à l'écran des élèves ; rien n'est
+  bloqué (une annonce expire à la clôture de la partie).
