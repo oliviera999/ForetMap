@@ -31,7 +31,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-interface-integra
 | `compte-2` | compte | 2 | `compte-1`, `textes-1` | fumée | Fable | fusionné (après la vague 1) |
 | `compte-3` | compte | 2 | `compte-2` | fumée | Opus | fusionné (9db473e) |
 | `compte-4` | compte | 2 | `compte-3` | seuils | Fable | fusionné (0102ab8) |
-| `fin-1` | fin | 3 | tous | complet | Opus | en cours (lancé le 09/12 à 08 h 20) |
+| `fin-1` | fin | 3 | tous | complet | Opus | fusionné (0c55881) |
 
 Sessions de lot lancées : 11 sur 11. Reprises lancées : 0 sur 6.
 
@@ -50,7 +50,7 @@ avoir poussé (travail dans sa worktree) ; repris à 07 h 00 dans la même sessi
 | --- | --- | --- | --- | --- | --- |
 | 1 | 7 / 7 | [#857](https://github.com/oliviera999/ForetMap/pull/857) | `f36a818` | 1.273.0 (`5e61b14`) | 1.273.0 (démarré 23 h 52 UTC) |
 | 2 | 3 / 3 | [#859](https://github.com/oliviera999/ForetMap/pull/859) | `5b81594` | 1.275.0 (`cfb1061`) | 1.275.0 (démarré 08 h 24 UTC) |
-| 3 | 0 / 1 | | | | |
+| 3 | 1 / 1 | | | | |
 
 ## Mesures de départ du banc
 
@@ -101,6 +101,7 @@ trouvées, attendus manqués)
 | 09/12 00 h 20 | `compte-3` | `9db473e` (branche `b463944`) | fumée : ensemble-unifie 10/10 vert ; multi-appareils identique au départ | Docs de référence mises à jour ; espèces aussi en « Les champignons ». `npm test` : 1 à 3 tests de `api.test.js` instables (hors G&L), 4 remote-media |
 | 09/12 07 h 40 | `compte-4` | `0102ab8` (branche `1002fc0`) | seuils : ensemble-unifie 10/10, avant = après = départ, aucune alerte ; multi-appareils identique au départ | Réglage `gameplay.tenir_marche_annonces` (défaut false), 409 `MARCHE_ANNONCES_FERMEES` ; « Tenir » seulement, le jeu classique garde son Marché. Vague 2 complète : la clôture tient lieu de vérificateur |
 | 09/12 08 h 16 | clôture vague 2 | `df9e096` | ensemble-unifie 10/10, attendus et carnet identiques au départ ; multi-appareils identique au départ | `main` v1.274.0 fusionné avant la passe (sans conflit, migration 408 de `main`, aucune du chantier). `npm test` 7741, 4 remote-media seulement ; `test:ui`, `test:content`, lint, format, build, check:runtime, check:bundle (510,1/511 ; 358,6/360) verts ; e2e G&L 91 verts, 0 échec |
+| 09/12 10 h 21 | `fin-1` | `0c55881` (branche `3597427`) | complet : ensemble-unifie 10/10 vert, identique au départ ; `--scenario all` 81 verts, 6 en ERREUR_BANC identique au départ (multi-appareils, tablette-parallele-absences) | Règles v4.1, `GLJetonGemme` supprimé, test DEC-113 sur tous les écrans d'élève, 41 captures d'après. Hors fiche : « {equipe} est sous le voile » affiché brut, corrigé (`useGlTenirOlu.js`). `sorts.json` et `olu-lignes.json` changent |
 
 ## Questions pour Oliv
 
@@ -150,6 +151,8 @@ trouvées, attendus manqués)
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
 ### À relire
+
+- `fin-1` : textes listés dans `rapports/fin-1.md` ; **trois phrases à trancher** : « repart toute seule » (attente de la demande d'équipe), « votre carnet » à la clôture, filtres « Trouvés / Verrouillés ». Tableau des captures avant → après dans le même rapport.
 
 - `compte-4` : **à trancher** — réglage éteint, l'écran ne montre plus une annonce ou un échange déjà ouverts (le serveur les laisse fermer, rien n'est bloqué) ; nombre d'ouverts en prod non compté.
 
