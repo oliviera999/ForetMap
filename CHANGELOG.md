@@ -9,6 +9,15 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : correctifs du chantier interface joueurs
+
+- Attente du choix d'équipe (`DEC-112`) : « Votre demande attend une réponse. Elle s'éteint dans {mm:ss} ; touchez alors votre équipe pour la renvoyer. » remplace « …, puis elle repart toute seule. », qui était faux (le serveur ne renvoie pas la demande).
+- « Carnet » ne désigne plus que le Carnet de Sélène (`DEC-113`) : Olu à la clôture dit « Une réussite, et une page de plus pour la caravane. » (`olu-lignes.json`, ligne `olu-pf-trame`) ; un défi réussi dit « Une page de veillée rejoint les pages de la caravane. » ; le sort Mémoire du voyageur « Rend lisible une de tes pages qui a pâli. » ; la visite de « Mon journal » s'ouvre sur « Ton journal à toi ». Le test des mots du voyage refuse « votre / ton carnet » (registre élève, tout `src/gl`, catalogues).
+- « Mes pages » : filtres « Toutes / Trouvées / Endormies » (au lieu de « Tous / Trouvés / Verrouillés », `DEC-108`, `DEC-118`) ; filtre vide : « Aucune page ne dort encore : vous les avez toutes trouvées ! ».
+- Un sort sorti du grimoire (`propose`, comme la Lumière `SL050`, M6/M17) n'est plus servi par l'état d'une partie « Tenir à deux », même encore rattaché à un chapitre : ni au catalogue de l'élève, ni à la tablette, ni au choix d'un sort. Son texte de note de règle portait des identifiants internes (`lumiere_palier`).
+- Docs : la synchronisation des catalogues `data/gl/tenir/*.json` tourne dans `initSchema()` (`npm run db:migrate`), **pas au démarrage du serveur** ; un catalogue changé sans migration se pousse par le bouton de la console, l'outil MCP `gl_tenir_catalogues` ou `npm run gl:import:tenir` (README des catalogues, skill, `GL_TENIR_A_DEUX.md`, `EXPLOITATION.md`, `API.md`).
+- Banc : le prof « Déconnecte » les tablettes à la clôture de chaque séance ; `multi-appareils` et `tablette-parallele-absences` repassent (ils échouaient en `ERREUR_BANC` à la séance 2 depuis A17).
+
 ### Modifié — G&L : règles v4.1, mots et gemmes partout, docs du prof (lot fin-1)
 
 - Règles de référence v4.1 (`docs/GL_TENIR_A_DEUX_REGLES.md`) : nouveau § 0 « Ce qui change en v4.1 » (les quatre règles d'ergonomie d'un écran d'élève, puis fouille, bulle d'Olu, Mon sac, Marché, dés, téléphone, connexion, mots, gemme, sorts, Markdown, projection, « J'ai lu » et La nature, hors jeu), une ligne par décision `DEC-105` à `DEC-120` dans l'annexe A, paragraphes relus après les lots tablette et compte.
