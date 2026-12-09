@@ -1,6 +1,0 @@
-### Modifié — G&L : le Marché à deux portes (lot compte-4)
-
-- « La caravane → Le Marché » (`DEC-109`) : dans une classe qui joue « Tenir à deux », l'écran d'un élève montre deux grandes cartes, « Donner » (des gemmes ou une page, à un membre de la caravane) et « Le Comptoir » (les parures), sans onglet ni formulaire d'annonce. L'encart « Comment fonctionne le marché ? » tient en deux phrases : « Donner : ce que tu donnes part tout de suite. » et « Le Comptoir : une parure achetée est à toi toute l'année. ».
-- Nouveau réglage `gameplay.tenir_marche_annonces` (« Annonces et échanges au Marché », Réglages → Tenir), **éteint par défaut**. Éteint, le serveur refuse de publier une annonce, d'y répondre et d'ouvrir un échange à deux (409, code `MARCHE_ANNONCES_FERMEES`, « Le Marché se fait au Comptoir et par des dons. ») ; les dons et le Comptoir ne changent pas ; une annonce ou un échange déjà ouverts se ferment toujours. Allumé, un lien discret « Les annonces » rouvre la place et les échanges. `GET /api/gl/market/annonces` renvoie `annoncesOuvertes`.
-- Le jeu classique (classe sans partie « Tenir ») garde son écran et ses routes.
-- Banc : les robots ne publient une annonce que si le réglage est allumé ; à graine égale, la partie jouée est la même.
