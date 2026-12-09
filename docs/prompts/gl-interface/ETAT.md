@@ -30,7 +30,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-interface-integra
 | `compte-1` | compte | 1 | — | fumée | Opus | fusionné (5c57e24) |
 | `compte-2` | compte | 2 | `compte-1`, `textes-1` | fumée | Fable | fusionné (après la vague 1) |
 | `compte-3` | compte | 2 | `compte-2` | fumée | Opus | fusionné (9db473e) |
-| `compte-4` | compte | 2 | `compte-3` | seuils | Fable | en cours (lancé le 09/12 à 00 h 22) |
+| `compte-4` | compte | 2 | `compte-3` | seuils | Fable | fusionné (0102ab8) |
 | `fin-1` | fin | 3 | tous | complet | Opus | à faire |
 
 Sessions de lot lancées : 10 sur 11. Reprises lancées : 0 sur 6.
@@ -49,7 +49,7 @@ avoir poussé (travail dans sa worktree) ; repris à 07 h 00 dans la même sessi
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 7 / 7 | [#857](https://github.com/oliviera999/ForetMap/pull/857) | `f36a818` | 1.273.0 (`5e61b14`) | 1.273.0 (démarré 23 h 52 UTC) |
-| 2 | 2 / 3 | | | | |
+| 2 | 3 / 3 | | | | |
 | 3 | 0 / 1 | | | | |
 
 ## Mesures de départ du banc
@@ -99,6 +99,7 @@ trouvées, attendus manqués)
 | 23 h 47 | clôture vague 1 | `5bb5c9a` | ensemble-unifie 10/10 vert, identique au départ ; multi-appareils identique au départ | Fragments reportés dans `CHANGELOG.md`, aucune migration, `main` v1.272.0 fusionné sans conflit (auth Google seulement, hors G&L ; lint, build, check:runtime/bundle et 69 tests auth/produits relancés verts). `npm test` 7719, 4 remote-media connus ; `test:ui` 1 FoodWebView connu ; e2e G&L 85 verts, 1 instable (`gl-tenir-tablettes` « quatre tablettes », vert seul sur base neuve, deux fois). Écart 7701 → 7664 expliqué : sorties TAP tronquées par `--test-force-exit` sur quelques fichiers purs (aucun fichier perdu, décompte variable) |
 | 23 h 49 | `compte-2` | (ce commit) (branche `734e570`) | fumée : ensemble-unifie 10/10 vert ; multi-appareils identique au départ | Fusionné une fois la vague 1 portée sur `main` (PR #857, 23 h 48) |
 | 09/12 00 h 20 | `compte-3` | `9db473e` (branche `b463944`) | fumée : ensemble-unifie 10/10 vert ; multi-appareils identique au départ | Docs de référence mises à jour ; espèces aussi en « Les champignons ». `npm test` : 1 à 3 tests de `api.test.js` instables (hors G&L), 4 remote-media |
+| 09/12 07 h 40 | `compte-4` | `0102ab8` (branche `1002fc0`) | seuils : ensemble-unifie 10/10, avant = après = départ, aucune alerte ; multi-appareils identique au départ | Réglage `gameplay.tenir_marche_annonces` (défaut false), 409 `MARCHE_ANNONCES_FERMEES` ; « Tenir » seulement, le jeu classique garde son Marché. Vague 2 complète : la clôture tient lieu de vérificateur |
 
 ## Questions pour Oliv
 
@@ -134,6 +135,8 @@ trouvées, attendus manqués)
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
 ### À relire
+
+- `compte-4` : **à trancher** — réglage éteint, l'écran ne montre plus une annonce ou un échange déjà ouverts (le serveur les laisse fermer, rien n'est bloqué) ; nombre d'ouverts en prod non compté.
 
 - `tablette-3` : règle v4 § 4 réécrite (bêtise du jour). Budgets presque pleins : CSS de connexion 358,6 / 360 Ko, JS 510,1 / 511 Ko.
 
