@@ -92,7 +92,9 @@ function cleanPart(markdown) {
  *
  * Format des chapitres à deux biomes : un préambule facultatif (une image par biome et sa
  * légende), puis un titre commun `## Le biotope — milieu de vie` (ou `## La biocénose —
- * communauté du vivant`), puis un `###` par biome. Lecture ligne à ligne :
+ * communauté du vivant`), puis un `###` par biome. Ces deux titres s'affichent « Le milieu de
+ * vie » et « Les êtres vivants qui y vivent » (`DEC-118`, `renameEcosystemHeadings` de
+ * `glEcosystemMarkdown.js`) ; le découpage les lit tels qu'écrits. Lecture ligne à ligne :
  * - un titre `##` ou `###` qui désigne un biome ouvre sa part ; il n'est pas recopié s'il redit
  *   exactement le nom de l'onglet (« Savane », « Taïga »), sinon il reste en `###` (« Le Sahara »,
  *   « Toundra — été polaire ») ;

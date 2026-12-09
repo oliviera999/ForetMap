@@ -29,7 +29,8 @@ describe('GLEcosystemsView', () => {
       />,
     );
 
-    expect(screen.getByRole('heading', { name: 'Écosystèmes' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Les biomes' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Écosystèmes' })).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Désert chaud (Sahara)' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Biotope' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Biocénose' })).not.toBeInTheDocument();
@@ -103,10 +104,12 @@ describe('GLEcosystemsView', () => {
     expect(screen.getByText(/gnous/)).toBeInTheDocument();
     expect(screen.queryByText(/presque chaque jour/)).not.toBeInTheDocument();
     expect(screen.queryByText(/lianes/)).not.toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Le biotope — milieu de vie' })).toBeInTheDocument();
+    // DEC-118 : les mots du cycle 3 à l'écran, les clés du texte inchangées.
+    expect(screen.getByRole('heading', { name: 'Le milieu de vie' })).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: 'La biocénose — communauté du vivant' }),
+      screen.getByRole('heading', { name: 'Les êtres vivants qui y vivent' }),
     ).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/biotope|bioc[eé]nose/i);
   });
 
   // DEC-118 : les écosystèmes ne se marquent plus.

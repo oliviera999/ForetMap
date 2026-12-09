@@ -6,6 +6,7 @@ import {
   stripRedundantEcosystemHeadings,
   prepareEcosystemMarkdown,
   prepareEcosystemSectionMarkdown,
+  renameEcosystemHeadings,
 } from '../../src/gl/utils/glEcosystemMarkdown.js';
 
 describe('collectBiomeIllustrationKeys', () => {
@@ -76,5 +77,42 @@ describe('prepareEcosystemSectionMarkdown', () => {
     expect(out).toMatch(/Espèces/);
     expect(out).not.toMatch(/## Biotope/);
     expect(out).not.toMatch(/## Biocénose/);
+  });
+});
+
+// DEC-118 : « biotope » et « biocénose » sont des mots du cycle 4 ; l'écran d'un élève dit
+// « Le milieu de vie » et « Les êtres vivants qui y vivent ». Le texte des chapitres ne change pas.
+describe('renameEcosystemHeadings', () => {
+  test('renomme les deux titres longs, quel que soit le tiret', () => {
+    const md = [
+      '## Le biotope — milieu de vie',
+      'Texte',
+      '## La biocénose — communauté du vivant',
+      '### Le biotope - milieu de vie',
+      '## La biocenose – communaute du vivant',
+    ].join('\n');
+    expect(renameEcosystemHeadings(md).split('\n')).toEqual([
+      '## Le milieu de vie',
+      'Texte',
+      '## Les êtres vivants qui y vivent',
+      '### Le milieu de vie',
+      '## Les êtres vivants qui y vivent',
+    ]);
+  });
+
+  test('ne touche ni au texte courant ni à un autre titre', () => {
+    const md = '## Savane\nLe biotope — milieu de vie, dans une phrase.';
+    expect(renameEcosystemHeadings(md)).toBe(md);
+  });
+
+  test('prepareEcosystemSectionMarkdown applique le renommage', () => {
+    const out = prepareEcosystemSectionMarkdown(
+      '## Le biotope — milieu de vie\n\nSec',
+      '## La biocénose — communauté du vivant\n\nFennec',
+      null,
+    );
+    expect(out).toContain('## Le milieu de vie');
+    expect(out).toContain('## Les êtres vivants qui y vivent');
+    expect(out).not.toMatch(/biotope|bioc[eé]nose/i);
   });
 });

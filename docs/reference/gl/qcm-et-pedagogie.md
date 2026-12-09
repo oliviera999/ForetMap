@@ -153,9 +153,12 @@ l'ordre alphabétique, sans classement. Les réseaux se modifient dans les catal
   piste par élève et par semaine, toutes sources). Une fiche dit combien de membres de la caravane y sont déjà passés —
   jamais un prénom ni un score, rien à zéro, rien en projection. Il en va de même d'une page.
 - **Les biomes** (« Les biomes ») : un onglet par biome du chapitre ; chacun montre son **biotope**, puis sa
-  **biocénose**, sous « Le biotope — milieu de vie » et « La biocénose — communauté du vivant ». Pour écrire le texte
-  d'un chapitre, on pose ces deux titres, puis, sous chacun, un sous-titre par biome ; un sous-titre qui redit le nom
-  du biome disparaît (l'onglet le porte déjà).
+  **biocénose**. Pour écrire le texte d'un chapitre, on pose les titres « Le biotope — milieu de vie » et « La
+  biocénose — communauté du vivant », puis, sous chacun, un sous-titre par biome ; un sous-titre qui redit le nom du
+  biome disparaît (l'onglet le porte déjà). L'élève lit ces deux titres avec les mots du cycle 3 : « Le milieu de
+  vie » et « Les êtres vivants qui y vivent ».
+- **Les espèces** (« Les espèces ») : rangées en « Les animaux », puis « Les plantes » (les champignons à part, « Les
+  champignons »), sans les classes ; le nom commun s'affiche en entier, le nom latin seulement dans la fiche.
 - **« Mon journal »** : un article qui fait monter le compte du journal montre un « +1 ».
 - **Le lexique du voyage** ne montre à un élève que les fiches de son monde et des mondes déjà traversés ; les notes
   d'auteur d'une fiche (rôle dans le récit, source) sont réservées au prof.

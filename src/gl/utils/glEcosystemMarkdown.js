@@ -16,10 +16,26 @@ const MD_IMAGE_RE = /!\[([^\]]*)\]\(([^)]+)\)/g;
 /**
  * Titres génériques exacts `## Biotope` / `## Biocénose`, retirés du markdown. L’écran ne rend
  * aucun titre « Biotope » / « Biocénose » (biotope et biocénose sont fusionnés en un bloc) ; les
- * titres longs (« Le biotope — milieu de vie », « La biocénose — communauté du vivant ») restent :
- * ils sont le seul séparateur visible entre les deux.
+ * titres longs restent : ils sont le seul séparateur visible entre les deux, et se disent avec
+ * les mots du cycle 3 (`DEC-118`, ci-dessous).
  */
 const REDUNDANT_HEADING_RE = /^##\s+biotope\s*$|^##\s+bioc[eé]nose\s*$/gim;
+
+/**
+ * `DEC-118` : « Le biotope — milieu de vie » s'affiche « Le milieu de vie », « La biocénose —
+ * communauté du vivant » s'affiche « Les êtres vivants qui y vivent ». Le texte des chapitres
+ * (et ses clés) ne change pas : le titre est renommé à l'affichage, tiret court, moyen ou long.
+ */
+const BIOTOPE_HEADING_RE = /^(#{2,3})\s+le\s+biotope\s*[—–-]\s*milieu\s+de\s+vie\s*$/gim;
+const BIOCENOSE_HEADING_RE =
+  /^(#{2,3})\s+la\s+bioc[eé]nose\s*[—–-]\s*communaut[eé]\s+du\s+vivant\s*$/gim;
+
+/** Renomme les titres « biotope » / « biocénose » des chapitres pour l'écran d'un élève. */
+export function renameEcosystemHeadings(markdown) {
+  return String(markdown ?? '')
+    .replace(BIOTOPE_HEADING_RE, '$1 Le milieu de vie')
+    .replace(BIOCENOSE_HEADING_RE, '$1 Les êtres vivants qui y vivent');
+}
 
 /**
  * @param {string} biomeSlug
@@ -93,7 +109,7 @@ export function stripRedundantEcosystemHeadings(markdown) {
  * @param {Array<'biome'|'realiste'|'biocenose'>} stripKinds
  */
 export function prepareEcosystemMarkdown(markdown, biomeSlug, stripKinds = []) {
-  let text = stripRedundantEcosystemHeadings(markdown);
+  let text = renameEcosystemHeadings(stripRedundantEcosystemHeadings(markdown));
   if (biomeSlug && stripKinds.length > 0) {
     const keys = collectBiomeIllustrationKeys(biomeSlug, stripKinds);
     text = stripMarkdownCatalogImages(text, keys);

@@ -129,7 +129,7 @@ export function GLEcosystemsView({
 
   return (
     <article className="gl-panel gl-markdown gl-ecosystems-view fade-in">
-      <h2>Écosystèmes</h2>
+      <h2>Les biomes</h2>
 
       {useTabs ? (
         <>
