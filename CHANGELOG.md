@@ -9,6 +9,25 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Ajouté — API d'avancement par carte pour le site buildiot (migration 408)
+
+- Nouvelle API `/api/buildiot` pour le site externe des guides de soudure n3-universal
+  (`buildiot.olution.info`) : l'avancement d'une carte (profil + numéro du QR) se synchronise
+  quand l'équipe est connectée par Google. Le site reste utilisable sans connexion.
+- Table `buildiot_avancement` (migration `408`) : un état JSON validé et plafonné (16 ko) par
+  carte ; **aucun nom d'élève**, seul l'auteur de la dernière mise à jour est gardé pour l'audit
+  (effacé avec son compte). Concurrence : dernier écrit gagne sur `maj`.
+- Retour Google vers un site externe **sans jeton dans l'URL** : cookie httpOnly sur l'hôte de
+  ForêtMap, puis jeton d'une heure demandé par le site et gardé en mémoire ; second facteur saisi
+  sur le site pour les comptes enrôlés. Jetons signés avec des clés dérivées : ils n'ouvrent
+  aucune autre route.
+- Vue enseignant (`teacher.access`) : liste des cartes et de leur état.
+- CORS propre à `/api/buildiot` (origines `buildiot.` de `FRONTEND_ORIGINS`, retirées du CORS
+  général), limiteurs dédiés, 404 sur les hôtes G&L et plans.
+- **À régler sur le serveur** : ajouter `https://buildiot.olution.info` à `FRONTEND_ORIGINS`
+  (et à `FORETMAP_OAUTH_RETURN_ORIGINS` si elle est définie). Doc : `docs/API.md` « Site
+  buildiot », `docs/EXPLOITATION.md`.
+
 ### Modifié — G&L : la bêtise d'Olu se tait pendant qu'on réfléchit (DEC-107)
 
 - Écran d'équipe (tablette, compte d'un élève, bloc « Équipe active » de la console) : pendant une question de case,

@@ -73,6 +73,8 @@ const {
   originOfUrl,
 } = require('../lib/oauthPublicUrl');
 const { PRODUCTS, PRODUCT_IDS, EXTERNAL_RETURN_HOST_PREFIXES } = require('../lib/products');
+const { isExternalSiteOrigin } = require('../lib/buildiot/cors');
+const buildiotSession = require('../lib/buildiot/session');
 const { exportLimiter } = require('../lib/rateLimit');
 const { buildForetUserExport, sendExportArchive } = require('../lib/accounts/personalDataExport');
 const { applyClearSiteData, normalizeLogoutClearSiteDataScope } = require('../lib/clearSiteData');
@@ -1014,6 +1016,14 @@ router.get(
         auditReq: req,
       });
       if (!outcome.ok) return redirectError(outcome.error, outcome.roleLabel);
+      // Site externe (buildiot) : jamais de jeton dans l'URL. Cookie httpOnly sur cet hôte,
+      // puis retour sans secret ; le site obtient un jeton court par `POST /api/buildiot/session`.
+      if (isExternalSiteOrigin(cfg.frontendOrigin)) {
+        return await buildiotSession.terminerRetourOAuth(req, res, {
+          origin: cfg.frontendOrigin,
+          payload: outcome.payload,
+        });
+      }
       return res.redirect(buildOAuthFrontendRedirect(cfg.frontendOrigin, outcome.payload));
     } catch (e) {
       logRouteError(e, req);
