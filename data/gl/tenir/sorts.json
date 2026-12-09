@@ -155,7 +155,7 @@
       },
       "cible": "zone_endormie_proche",
       "execution": "auto",
-      "effet_court": "La cachette de la page la plus proche de votre mascotte se dessine sur le plateau, pour toute la caravane.",
+      "effet_court": "La cachette de la page la plus proche de votre mascotte se dessine sur le paysage, pour toute la caravane.",
       "effet_auto_json": {
         "type": "reveler_zone",
         "selection": "plus_proche_du_pion",
@@ -525,7 +525,7 @@
       },
       "cible": "classe",
       "execution": "prof",
-      "effet_court": "expliquer deux minutes à toute la caravane une page ou une espèce ; payé une fois, un « pas encore » se retente sans repayer",
+      "effet_court": "Tu expliques deux minutes à toute la caravane une page ou une espèce. Payé une fois : un « pas encore » se retente sans repayer.",
       "effet_auto_json": {
         "type": "mentorat",
         "un_par_seance": true,
@@ -552,10 +552,10 @@
       },
       "cible": "carnet_classe",
       "execution": "prof",
-      "effet_court": "une page écrite par l'élève entre au carnet de la caravane, en marge, après relecture ; un « pas encore » se réécrit sans repayer",
+      "effet_court": "Tu écris une page à toi : relue par le prof, elle rejoint les pages de la caravane, en marge. Un « pas encore » se réécrit sans repayer.",
       "effet_auto_json": {
         "type": "lettre",
-        "presentation": "Une Lettre, c'est une page à toi, en marge du carnet de Sélène. Ton professeur la relit, puis elle entre au carnet de la caravane.",
+        "presentation": "Une Lettre, c'est une page à toi, en marge du carnet de Sélène. Ton professeur la relit, puis elle rejoint les pages de la caravane.",
         "amorces": [
           {
             "code": "vu",
@@ -574,7 +574,7 @@
           }
         ],
         "retour_pas_encore": "Pas encore : ta page a besoin d'un détail de plus. Si ton professeur a laissé une piste, lis-la, et réécris ta page quand tu veux. Tu n'as rien à repayer.",
-        "retour_valide": "Ta page est entrée au carnet de la caravane, en marge. Elle y restera.",
+        "retour_valide": "Ta page a rejoint les pages de la caravane, en marge. Elle y restera.",
         "relecture_prof": [
           "Ni le visage de Sélène, ni le nom de l'oiseau, ni le copiste.",
           "Le Souffle se décrit par ce qu'on voit (ça pâlit, ça se tait), jamais comme quelqu'un.",
@@ -711,7 +711,7 @@
         "n": 1,
         "portee": "eleve"
       },
-      "effet_court": "indice complet d'une page du carnet de la caravane (titre et détail, sans le polygone)",
+      "effet_court": "indice complet d'une des pages de la caravane (titre et détail, sans le polygone)",
       "execution": "auto",
       "perimetre": "inclus"
     },

@@ -6,8 +6,8 @@
 > (§ 10), puis la projection, la vitrine et la connexion (§ 11).
 
 Partout où un élève regarde, l'écran devient une table de jeu : le plateau peint est posé sur du
-bois, les textes sont sur du parchemin ou des plaques de laiton, les gemmes sont des jetons de
-verre, et chaque équipe joue dans le cadre de son peuple — chêne pour les Gnomes, argent pour les
+bois, les textes sont sur du parchemin ou des plaques de laiton, la gemme est une seule image
+(`GL_icone_gemme`, `DEC-114`), et chaque équipe joue dans le cadre de son peuple — chêne pour les Gnomes, argent pour les
 Licornes. La console du prof et les réglages restent l'outil ForêtMap (décision 34). **Aucune
 règle du jeu ne change.**
 
@@ -17,7 +17,6 @@ règle du jeu ne change.**
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Feuille de la table (tout sous `.gl-table`)                | `src/gl/styles/gl-table.css`, importée par `src/gl/main.jsx` après `gl-tenir.css`                                                                                                                |
 | Seul endroit qui pose la table (classe, variables d'image) | `src/gl/utils/glTableDeJeu.js` (`useGlTableDeJeu`, `tableDeJeuActive`, `peupleDeLEquipe`, `plaqueDeRole`)                                                                                        |
-| Jeton de verre d'une gemme                                 | `src/gl/components/GLJetonGemme.jsx`                                                                                                                                                             |
 | Icône peinte de la médiathèque, ou rien                    | `src/gl/components/GLIconePeinte.jsx` (`useIconePeinte`)                                                                                                                                         |
 | Racines qui portent `.gl-table`                            | `GLTenirEcranEquipe` (tablette d'équipe et écran d'équipe du compte d'un élève, avec `data-peuple`) ; la racine `.gl-app` du compte d'un élève (`AppGL`, jamais pour le staff ni pour un invité) |
 
@@ -31,7 +30,7 @@ Réglage `modules.table_de_jeu_enabled` (booléen, défaut vrai ; clé client `t
 dans les réglages des modules : « Table de jeu (habillage, animations, plumes de l'oiseau) ».
 
 - **Éteint** : la classe `.gl-table` n'est posée nulle part, et rien de la feuille ne s'applique.
-  Tout rend l'affichage d'avant : emoji des gemmes, plaque de rôle sans « à toi », émoji 🌫️ de
+  Tout rend l'affichage d'avant : plaque de rôle sans « à toi », émoji 🌫️ de
   l'état « Le voile avance. », barre d'élève d'avant. Ni les règles ni les données ne changent.
   Sur le plateau en « Tenir » (lot ecrans-9, § 12) : emoji des cases, pilules sous la mascotte,
   bande grise du voile, aucun fil.
@@ -53,7 +52,6 @@ dans les réglages des modules : « Table de jeu (habillage, animations, plumes 
 | `--gl-chene-*`                    | bord `#6b4a2b`, lumière `#8b6440`, ombre `#3f2a17`                                                                                               | cadre des Gnomes                                                      |
 | `--gl-argent-*`                   | bord `#c9d3dc`, lumière `#eef2f6`, liseré `#16324f`                                                                                              | cadre des Licornes                                                    |
 | `--gl-cuir`                       | `#5a3b25`                                                                                                                                        | le tiroir « L'équipe » (parchemin dessus : 8:1)                       |
-| `--gl-verre`                      | `radial-gradient(circle at 35% 30%, #fff8 0 18%, transparent 19%), radial-gradient(circle, #e9c46a, #b98a1e)`                                    | jeton de verre sans image                                             |
 
 **Contraste** : tout texte posé sur une matière est AA (`tests-ui/gl/gl-table-contraste.test.jsx`).
 Le texte ne se pose jamais sur le bois : toujours sur parchemin, plaque ou carte. Le dégradé de
@@ -75,10 +73,10 @@ existe dans la médiathèque sous sa clé.
 | `GL_cadre_gnome`   | `cadre_gnome`   | cadre de la tablette d'une équipe Gnome (`border-image`, 9 tranches, `border-image-slice: 18%`) | double bord `--gl-chene-*`, ombre interne                   |
 | `GL_cadre_licorne` | `cadre_licorne` | cadre de la tablette d'une équipe Licorne                                                       | bord `--gl-argent-bord`, liseré intérieur bleu nuit de 3 px |
 | `GL_plaque_laiton` | `plaque_laiton` | facultative : aucun emploi aujourd'hui                                                          | le dégradé `--gl-laiton` est la règle                       |
-| `GL_gemme_verre`   | `gemme_verre`   | jeton de verre                                                                                  | `--gl-verre`, cercle de 1,2 em                              |
 | `GL_icone_voile`   | `icone_voile`   | pictogramme fixe à côté du mot « voile »                                                        | le texte seul                                               |
 
-Non employées ici : `GL_icone_gemme`, `GL_icone_plume` (pour une plume en icône :
+Non employées ici : `GL_gemme_verre` (le jeton de verre, retiré par `DEC-114` : la gemme est
+`GL_icone_gemme`, rendue par `GLGemme`), `GL_icone_plume` (pour une plume en icône :
 `GL_plume_chaud`), `GL_icone_seuil` (remplacée par `GL_icone_sac`, lot ecrans-8).
 
 **Comment le code trouve une image.** Une feuille CSS ne peut pas appeler `img()`. `img(clé)`
@@ -86,7 +84,7 @@ Non employées ici : `GL_icone_gemme`, `GL_icone_plume` (pour une plume en icôn
 que `loadGlAssetRuntime()` n'a pas fini, puis l'adresse de l'image si la clé existe ;
 `img('GL_table_bois')` retrouve `table_bois` par normalisation. `useGlTableDeJeu` pose, sur la
 racine `.gl-table`, une variable par image trouvée (`--gl-table-bois-img`, `--gl-cadre-gnome-img`,
-`--gl-cadre-licorne-img`, `--gl-gemme-verre-img`) et se recalcule quand l'index est chargé : le
+`--gl-cadre-licorne-img`) et se recalcule quand l'index est chargé : le
 repli s'affiche d'abord, l'image ensuite. Aucun autre composant n'appelle la médiathèque pour une
 matière, et aucun appel réseau ne s'ajoute à l'index déjà chargé (chaque image trouvée reste une
 requête d'image). Une icône (le voile) passe par `GLIconePeinte` : l'image, ou rien.
@@ -105,9 +103,10 @@ requête d'image). Une icône (le voile) passe par `GLIconePeinte` : l'image, ou
   « Assistante ou Assistant, à toi » ; sans rôle : « Toute l'équipe »), aussi à l'état `sonde` ;
   le gros bouton du geste est une plaque de laiton en relief (56 px au moins).
 - **Tiroir « L'équipe »** : un carnet de cuir, pages parchemin.
-- **Gemmes** (`GLJetonGemme`) : bourse de la barre, bandeau et tiroir de l'équipe, Marché. Le
-  composant rend l'émoji d'avant et le jeton ; la feuille cache l'un ou l'autre. Le compte et le
-  nom lisible (« gemmes ») ne changent pas.
+- **Gemmes** (`GLGemme`, `DEC-114`, chantier « interface joueurs ») : une seule représentation,
+  l'image `GL_icone_gemme` (repli 💎 tant qu'elle manque), table allumée ou non : bourse de la
+  barre, bandeau et tiroir de l'équipe, Marché, sorts. Le jeton de verre (`GLJetonGemme`) est
+  retiré. Le compte et le nom lisible (« gemmes ») ne changent pas.
 - **Typographie** : Cinzel (`--gl-font-heading`) seulement pour les titres de monde (titre du
   chapitre, carte « Au camp », `.gl-titre-monde` pour les lots suivants) ; Caudex ailleurs, petits
   titres en gras. Planchers : 15 px pour les petits textes et 16 px de corps au compte d'un élève,

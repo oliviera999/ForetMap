@@ -1,5 +1,5 @@
 import { useMemo, useState, useEffect } from 'react';
-import { GLJetonGemme } from './GLJetonGemme.jsx';
+import { GLGemme } from './GLGemme.jsx';
 import { StatCard, StatsSummaryGrid } from '../../shared/components/StatsSummaryGrid.jsx';
 import { useGLPlayerStats } from '../hooks/useGLPlayerStats.js';
 import { GLButton } from './ui/GLButton.jsx';
@@ -68,7 +68,7 @@ function VitalityStatsGrid({ stats, highlightPossessed = false, gemmesSeules = f
         <p className="gl-hint gl-stats-note">{GEMMES_HISTORY_HINT}</p>
         <StatsSummaryGrid className="gl-stats-grid">
           <GlStatCard
-            icon={<GLJetonGemme />}
+            icon={<GLGemme />}
             value={stats.gems}
             animateCount
             label="Gemmes dans ta bourse"
@@ -105,7 +105,7 @@ function VitalityStatsGrid({ stats, highlightPossessed = false, gemmesSeules = f
           title="Solde actuel sur ton compte"
         />
         <GlStatCard
-          icon="💎"
+          icon={<GLGemme />}
           value={stats.gems}
           animateCount
           label="Gemmes possédées"
@@ -199,14 +199,16 @@ function ClassLeaderboardRow({
         {vitalityEnabled ? (
           <>
             {gemmesSeules ? null : <span title="Cœurs possédés">❤️ {formatCount(s.hearts)}</span>}
-            <span title="Gemmes possédées">💎 {formatCount(s.gems)}</span>
+            <span title="Gemmes possédées">
+              <GLGemme /> {formatCount(s.gems)}
+            </span>
             {gemmesSeules ? null : (
               <span title={VITALITY_HISTORY_HINT}>
                 ❤️ +{formatCount(s.hearts_gained)} / −{formatCount(s.hearts_lost)}
               </span>
             )}
             <span title={VITALITY_HISTORY_HINT}>
-              💎 +{formatCount(s.gems_gained)} / −{formatCount(s.gems_lost)}
+              <GLGemme /> +{formatCount(s.gems_gained)} / −{formatCount(s.gems_lost)}
             </span>
           </>
         ) : null}
@@ -420,7 +422,11 @@ export function GLStatsView({
           {gemmesSeules ? null : (
             <GlStatCard icon="❤️" value={formatCount(totals.hearts)} label="Cœurs (total classe)" />
           )}
-          <GlStatCard icon="💎" value={formatCount(totals.gems)} label="Gemmes (total classe)" />
+          <GlStatCard
+            icon={<GLGemme />}
+            value={formatCount(totals.gems)}
+            label="Gemmes (total classe)"
+          />
         </StatsSummaryGrid>
       ) : null}
 

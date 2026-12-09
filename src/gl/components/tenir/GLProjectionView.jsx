@@ -797,8 +797,10 @@ function ProjectionCarnet({ carnet }) {
       // Cible de la page arrachée (lot ecrans-10) : la feuille trouvée vole jusqu'au carnet.
       data-gl-cible-page="carnet"
     >
+      {/* « Carnet » ne désigne que le Carnet de Sélène (`DEC-113`, lot fin-1). */}
       <h2>
-        Carnet de la caravane · {carnet.tenues}/{carnet.total} pages tenues
+        Les pages de la caravane · {carnet.tenues} {Number(carnet.tenues) > 1 ? 'tenues' : 'tenue'}{' '}
+        sur {carnet.total}
       </h2>
       <ol className="gl-projection__carnet">
         {(carnet.pages || []).map((p, i) => (

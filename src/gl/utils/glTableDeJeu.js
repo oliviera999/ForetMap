@@ -4,8 +4,8 @@ import { useGlAssetsReady } from '../components/GLFeuilletIllustration.jsx';
 
 /**
  * La table de jeu (chantier G&L « décisions », lot ecrans-7, décisions 34, 38 et 40) : l'écran
- * d'un élève devient une table — bois sous le paysage, parchemin, plaques de laiton, jetons de
- * verre, cadre du peuple de l'équipe. Doc : `docs/GL_TABLE_DE_JEU.md`.
+ * d'un élève devient une table — bois sous le paysage, parchemin, plaques de laiton, cadre du
+ * peuple de l'équipe. Doc : `docs/GL_TABLE_DE_JEU.md`.
  *
  * **Seul endroit qui pose la table** : `useGlTableDeJeu` rend, pour une racine, la classe
  * `.gl-table` et le style des variables d'image (`--gl-table-bois-img`…). Une feuille CSS ne
@@ -29,7 +29,6 @@ export const GL_TABLE_IMAGES = Object.freeze({
   '--gl-table-bois-img': 'GL_table_bois',
   '--gl-cadre-gnome-img': 'GL_cadre_gnome',
   '--gl-cadre-licorne-img': 'GL_cadre_licorne',
-  '--gl-gemme-verre-img': 'GL_gemme_verre',
   // « Mon sac » à la veillée (lot ecrans-8) : la toile près du feu.
   '--gl-veillee-toile-img': 'GL_veillee_toile',
 });

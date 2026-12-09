@@ -1,4 +1,4 @@
-import { GLJetonGemme } from '../GLJetonGemme.jsx';
+import { GLGemme } from '../GLGemme.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useOverlayHistoryBack } from '../../../shared/platform/useOverlayHistoryBack.js';
 import { GLButton } from '../ui/GLButton.jsx';
@@ -169,7 +169,7 @@ export function GLTenirTiroir({
                     <span className="gl-tenir-bourse__nom">{b.nom}</span>
                     {b.gemmes != null ? (
                       <span className="gl-tenir-bourse__gemmes">
-                        <GLJetonGemme /> {b.gemmes}
+                        <GLGemme /> {b.gemmes}
                       </span>
                     ) : null}
                   </li>
@@ -211,7 +211,7 @@ export function GLTenirTiroir({
           ) : null}
           {reserve ? (
             <p className="gl-tenir-tiroir__reserve" data-testid="gl-tenir-reserve">
-              Réserve de la caravane : <GLJetonGemme /> {reserve.power}
+              Réserve de la caravane : <GLGemme /> {reserve.power}
               <span className="fm-visually-hidden">
                 {' '}
                 (les gains au-dessus du plafond y vont ; elle paie d’abord les sorts de l’équipe)

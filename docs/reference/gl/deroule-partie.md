@@ -2,7 +2,7 @@
 
 > **Pour le prof.** Une séance type, minute par minute, puis un chapitre de bout en bout. Partie jouée sur
 > **tablettes** (une par équipe), avec la projection au vidéoprojecteur et votre poste ; la partie jouée au tableau
-> est à la fin. À lire avec « [L'essentiel du maître du jeu](essentiel-mj.md) ». État décrit : version 1.269.0.
+> est à la fin. À lire avec « [L'essentiel du maître du jeu](essentiel-mj.md) ». État décrit : version 1.275.0.
 
 ## Le matériel
 
@@ -40,8 +40,12 @@ Une douzaine de minutes de jeu, puis l'activité du jour.
 
 - Ouvrir la projection : « Lien de projection ». La première fois sur ce poste, y toucher « Activer le son ».
 - Chaque équipe prend sa tablette et ses cartes Job (les rôles tournent à chaque cours).
-- Chaque tablette scanne le QR de la classe (ou tape le code), puis touche la mascotte de son équipe.
+- Chaque tablette scanne le QR de la classe (ou tape le code), puis touche la mascotte de son équipe (les quatre
+  équipes en grille). La tablette dit « Votre demande attend une réponse. » avec un décompte de deux minutes ; sans
+  réponse, la demande s'éteint et l'équipe touche de nouveau sa mascotte.
 - Vous : **« Tout accepter »** sur la ligne des tablettes. Elle doit dire « 4 tablettes connectées ✓ ».
+- En attendant l'ouverture du tour, chaque tablette montre les indices des pages qui dorment encore : « En
+  attendant, relisez vos indices. »
 - Séance 1 seulement : projeter l'intro, poser la boîte sur la table.
 
 ### 1. Le tour s'ouvre (une minute) · « Ouvrir le tour »
@@ -54,7 +58,9 @@ Une douzaine de minutes de jeu, puis l'activité du jour.
   N » qui mène l'équipe jusqu'au camp compte aussi comme une arrivée : la case d'origine joue, celle du camp non. Si
   vous posez vous-même une équipe au camp, ce n'est pas une arrivée.
 - **Olu glisse une erreur exprès** (à partir de la marche 2 du chapitre 1). Elle s'affiche en projection et sur
-  chaque tablette d'équipe. La première équipe qui la corrige gagne un point de Lumière pour la classe.
+  chaque tablette d'équipe, dans une bulle à part, sous « La bêtise du jour » — jamais pendant qu'une question, une
+  fouille, une sonde ou la lecture d'une page est ouverte sur cette tablette : Olu se tait alors. La première équipe
+  qui la corrige gagne un point de Lumière pour la classe.
 - Une phrase au plus sur la nouveauté du jour ; Olu la dit aussi à l'écran. On n'explique pas les règles : la classe
   les rencontre.
 
@@ -66,13 +72,14 @@ rien n'est annulé.
 
 Le tour d'une équipe, dans l'ordre :
 
-1. **Lancer les dés** · Gestionnaire. La mascotte avance de case en case, la case d'arrivée s'applique :
+1. **Lancer les dés** · Gestionnaire (« Lancer 2 dés », « Lancer 1 dé » après une case Souffle). La mascotte avance de
+   case en case, la carte dit où elle arrive (« Vous avancez de 7 cases : … »), et la case d'arrivée s'applique :
    - case **Trame** : une gemme à chaque membre ;
    - case **Souffle** : au prochain tour, l'équipe ne lance qu'un dé (rien d'autre) ;
    - case **péripétie** : une petite consigne à jouer, ou « on passe » ;
    - case **Défi** : un défi à préparer pour la séance suivante ; le tour continue.
 2. **Répondre à la question de la case** (case question) · Opératrice ou Opérateur. Le plateau se floute pendant la
-   question. « Valider » s'allume au bout de huit secondes : le temps d'en parler. Juste : l'équipe avance d'**une
+   question ; chaque réponse se touche sur toute sa ligne. « Valider » s'allume au bout de huit secondes : le temps d'en parler. Juste : l'équipe avance d'**une
    case** de plus (de **trois** si elle est sous le voile) et reçoit **une sonde**. « Pas encore » : rien n'est
    perdu.
 3. **Sonder** · Opératrice ou Opérateur, après une bonne réponse. La carte dit « Sondez le paysage : touchez un
@@ -80,8 +87,8 @@ Le tour d'une équipe, dans l'ordre :
    zone où une page dort, au moins « chaud ». Les deux fouilles restent entières. Une sonde non jouée se perd à la
    clôture du tour.
 4. **Fouiller** · Éclaireuse ou Éclaireur (« Éclaireuse ou Éclaireur, à toi »). Deux fouilles par tour (une seule
-   sous le voile). L'équipe lit les indices sur la carte de fouille (ceux des pages qui dorment encore, numérotés) et
-   touche le dessin où l'un d'eux mène ; l'oiseau vole jusqu'au point touché et y laisse une plume :
+   sous le voile). L'équipe lit les indices sur la carte de fouille (ceux des pages qui dorment encore, numérotés),
+   puis la carte dit « Touchez le paysage. » : l'équipe touche le dessin où l'un d'eux mène ; l'oiseau vole jusqu'au point touché et y laisse une plume :
    - à côté : « froid », « tiède » ou « chaud » ;
    - dans une zone : une question. Juste : **la page est trouvée**. « Pas encore » : rien n'est perdu, et une piste
      s'ouvre par-dessus la carte (la fiche de l'espèce ou le mot du glossaire où lire la réponse), puis « Revenir au
@@ -135,8 +142,12 @@ du copiste (une note au crayon reparaît à chaque page de Sélène tenue par la
 piste par semaine) et le défi de case, ses traversées, « Ma garde-robe ». En bas, deux lignes : **« Mes badges »**
 (repliée ; dépliée, les trois badges les plus proches de leur palier, puis « Voir tous mes badges ») et **« Les pages
 de la caravane »**, qui mène à « Le carnet », où se lisent et se font tenir les pages (quatre par semaine au plus).
-Les autres onglets : « Le chemin », « Le carnet », « La nature » (biomes, espèces, mots) et « La caravane » (le
-Marché, « Mon journal »).
+Les autres onglets : « Le chemin », « Le carnet » (« Les pages de la caravane », « Mes pages », « Le récit »),
+« La nature » (biomes, espèces, mots) et « La caravane » (le Marché, « Mon journal »). Une page, une fiche ou un mot se
+valide d'un seul bouton, « J'ai lu ». Le Marché a deux portes : **« Donner »** (des gemmes ou une page, à un membre
+de la caravane) et **« Le Comptoir »** (les parures) ; les annonces et l'échange à deux n'y paraissent que si vous
+cochez « Annonces et échanges au Marché » (Réglages → Tenir). Sur un téléphone, les cinq onglets tiennent dans la
+barre du bas ; « Comprendre le jeu » et la cloche sont en haut à droite. La visite d'Olu passe une fois par compte.
 
 ## Un chapitre de bout en bout
 
@@ -200,7 +211,7 @@ Pendant ce temps, les tablettes disent « Le tour se joue au tableau. » ; la pr
 active, sans la bonne réponse. Une partie jouée sur tablettes passe au tableau d'un geste si le réseau flanche :
 « Tout au tableau », puis « Rendre la main aux équipes ».
 
-## ⚠️ Points d'attention (version 1.269.0)
+## ⚠️ Points d'attention (version 1.275.0)
 
 - **Clore le chapitre ferme le lien de projection** : il faut en créer un nouveau pour le camp.
 - **Les zones de chasse du plateau 1** sont des gabarits tant qu'elles ne sont pas retracées sur les dessins.

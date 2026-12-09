@@ -174,8 +174,8 @@ test.describe('GL marché', () => {
     ).toBeVisible();
 
     const offerPatchB = waitMarketPatch(pageB, '/offer');
-    await pageB.getByLabel('Gemmes 💎').fill('1');
-    await pageB.getByLabel('Gemmes 💎').blur();
+    await pageB.getByRole('spinbutton', { name: /^Gemmes/ }).fill('1');
+    await pageB.getByRole('spinbutton', { name: /^Gemmes/ }).blur();
     await offerPatchB;
 
     const acceptPatchA = waitMarketPatch(pageA, '/accept');
@@ -412,7 +412,7 @@ test.describe('GL — le Marché à deux portes (lot compte-4)', () => {
       await expect(page.getByRole('tab', { name: 'Comptoir' })).toHaveCount(0);
 
       // Publier une annonce « Je cherche » : elle paraît sur la place.
-      await place.getByLabel('Gemmes 💎').fill('1');
+      await place.getByRole('spinbutton', { name: /^Gemmes/ }).fill('1');
       const publiee = page.waitForResponse(
         (res) => res.url().includes('/api/gl/market/annonces') && res.request().method() === 'POST',
       );

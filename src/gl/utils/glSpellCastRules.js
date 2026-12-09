@@ -149,13 +149,21 @@ export function buildMapRosterGroups(teams = [], roster = []) {
   });
 }
 
+/**
+ * Des gemmes dites en mots (`DEC-114`) : un texte sans image (en-tête, fenêtre de confirmation,
+ * part de chacun) ne porte pas l'émoji ; la gemme dessinée est réservée à `GLGemme`.
+ */
+export function gemmesEnMots(n) {
+  return `${n} gemme${Number(n) > 1 ? 's' : ''}`;
+}
+
 /** Coût affiché à partir des champs catalogue ou du brouillon. */
 export function formatSpellCost(spellOrRequired) {
   const req = spellOrRequired?.required || spellOrRequired;
   const gems = Number(req?.gems ?? req?.cout_gemmes) || 0;
   const hearts = Number(req?.hearts ?? req?.cout_coeurs) || 0;
   const parts = [];
-  if (gems > 0) parts.push(`${gems} 💎`);
+  if (gems > 0) parts.push(gemmesEnMots(gems));
   if (hearts > 0) parts.push(`${hearts} ❤️`);
   return parts.length ? parts.join(' · ') : '';
 }
@@ -171,7 +179,7 @@ function formatCasterContribution(caster) {
   const parts = [];
   const gems = Number(caster?.gems) || 0;
   const hearts = Number(caster?.hearts) || 0;
-  if (gems > 0) parts.push(`${gems} 💎`);
+  if (gems > 0) parts.push(gemmesEnMots(gems));
   if (hearts > 0) parts.push(`${hearts} ❤️`);
   return parts.join(' · ');
 }

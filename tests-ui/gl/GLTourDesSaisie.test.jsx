@@ -32,6 +32,12 @@ describe('GLTourDesSaisie — l’avance libre derrière « Corriger la position
     );
   });
 
+  test('un seul dé dû (après une case Souffle) : « Lancer 1 dé », au singulier', () => {
+    render(<GLTourDesSaisie desMode="serveur" count={1} gros onLancer={vi.fn()} />);
+    expect(screen.getByRole('button', { name: 'Lancer 1 dé' })).toBeInTheDocument();
+    expect(screen.queryByText(/1 dés/)).toBeNull();
+  });
+
   test('sans `allowLibre` (écran d’équipe), pas de bouton de correction', () => {
     render(<GLTourDesSaisie onLancer={vi.fn()} />);
     expect(screen.queryByRole('button', { name: 'Corriger la position…' })).toBeNull();
