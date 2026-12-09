@@ -44,6 +44,7 @@ const { verifyJwtToken } = require('./lib/auth/jwtPipeline');
 const { varyOnProductOverride } = require('./lib/productResolver');
 const { resolveSecureProductId } = require('./lib/surfaceAccess');
 const { PRODUCT_IDS, getProduct, listAuthRateLimitPaths } = require('./lib/products');
+const { buildiotCors, isBuildiotApiPath, isExternalSiteOrigin } = require('./lib/buildiot/cors');
 const usageRouters = require('./routes/usage');
 const { registerPwaRoutes } = require('./lib/pwaRoutes');
 const { registerRobotsRoutes } = require('./lib/robotsRoutes');
@@ -54,6 +55,7 @@ const { cspReportHandler, BODY_LIMIT: CSP_BODY_LIMIT } = require('./lib/cspRepor
 const healthRouter = require('./routes/health');
 const { createAdminOpsRouter } = require('./routes/admin-ops');
 const authRouter = require('./routes/auth');
+const buildiotRouter = require('./routes/buildiot');
 const zonesRouter = require('./routes/zones');
 const mapsRouter = require('./routes/maps');
 const mapRouter = require('./routes/map');
@@ -178,7 +180,9 @@ function parseCorsOriginsFromEnv() {
 
 function buildCorsOptions() {
   if (process.env.NODE_ENV !== 'production') return {};
-  const multi = parseCorsOriginsFromEnv();
+  // Les sites externes (`buildiot.`) n'ouvrent que leur propre API (`/api/buildiot`, CORS
+  // dédié de `lib/buildiot/cors.js`) : ils sont retirés du CORS général.
+  const multi = parseCorsOriginsFromEnv().filter((origin) => !isExternalSiteOrigin(origin));
   if (multi.length > 0) return { origin: multi };
   if (process.env.FRONTEND_ORIGIN) return { origin: process.env.FRONTEND_ORIGIN };
   // En prod sans origine configuree, on desactive CORS cross-origin (origin: false)
@@ -188,7 +192,13 @@ function buildCorsOptions() {
 }
 
 const corsOpts = buildCorsOptions();
-app.use(cors(corsOpts));
+const generalCors = cors(corsOpts);
+// `/api/buildiot` a son propre CORS (origines buildiot seulement, avec identifiants pour le
+// cookie de session) : le CORS général ne s'y applique pas. Monté ici, avant le limiteur et le
+// verrou de disponibilité, pour que la pré-vérification `OPTIONS` réponde tout de suite.
+app.use((req, res, next) =>
+  isBuildiotApiPath(req.path) ? buildiotCors(req, res, next) : generalCors(req, res, next),
+);
 // La politique CORS effective au journal de démarrage : un opérateur doit pouvoir la constater
 // sans relire `buildCorsOptions()` (lot L de l'audit sécurité 2026-09-22).
 logger.info({ cors: describeCorsPolicy(corsOpts) }, 'Politique CORS');
@@ -638,6 +648,8 @@ app.use('/api/admin/usage', usageRouters.adminRouter);
 // Suivi utilisateurs admin : présence, activité légère, passage identifié.
 app.use('/api/admin', require('./routes/userTracking'));
 app.use('/api/auth', authRouter);
+// Site externe buildiot (guides de soudure) : avancement par carte, `routes/buildiot.js`.
+app.use('/api/buildiot', buildiotRouter);
 app.use('/api/lti', ltiRouter);
 app.use('/api/zones', zonesRouter);
 app.use('/api/maps', mapsRouter);
