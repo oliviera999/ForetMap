@@ -22,6 +22,7 @@ const marketPlace = require('../../lib/glMarketPlace');
 const {
   isPlayerEnRetrait,
   isTenirGame,
+  classeJoueTenir,
   resolveTenirSettings,
   resolveSurface,
 } = require('../../lib/glTenir');
@@ -126,6 +127,32 @@ router.use(
   }),
 );
 
+/**
+ * Marché à deux portes (`DEC-109`) : dans une classe qui joue « Tenir à deux », les annonces et
+ * l'échange à deux vivent derrière `gameplay.tenir_marche_annonces`, éteint par défaut. Le
+ * Marché se fait alors par des dons et au Comptoir. Le jeu classique (classe sans partie
+ * « Tenir ») garde sa place et ses échanges.
+ */
+async function annoncesOuvertes(classId, settings = null) {
+  const gameplay = settings || (await getGameplaySettings());
+  if (gameplay.tenirMarcheAnnonces === true) return true;
+  return !(await classeJoueTenir({ queryOne }, Number(classId), gameplay));
+}
+
+const CODE_ANNONCES_FERMEES = 'MARCHE_ANNONCES_FERMEES';
+const MESSAGE_ANNONCES_FERMEES = 'Le Marché se fait au Comptoir et par des dons.';
+
+/**
+ * Garde des **créations** seulement (annonce, réponse à une annonce, échange à deux) : 409
+ * `MARCHE_ANNONCES_FERMEES`. Ce qui était ouvert avant que le réglage s'éteigne reste lisible
+ * et se clôt (retirer son annonce, ajuster, accepter ou annuler un échange) : rien n'attend
+ * sans sortie.
+ */
+const exigerAnnoncesOuvertes = asyncHandler(async (req, res, next) => {
+  if (await annoncesOuvertes(req.glAuth.classId)) return next();
+  return res.status(409).json({ error: MESSAGE_ANNONCES_FERMEES, code: CODE_ANNONCES_FERMEES });
+});
+
 function handleMarketPlaceError(err, res) {
   const mapped = marketPlace.resolveMarketPlaceError(err) || resolveMarketError(err);
   if (mapped) return res.status(mapped.status).json({ error: mapped.error });
@@ -133,13 +160,17 @@ function handleMarketPlaceError(err, res) {
   throw err;
 }
 
-/** Place publique : annonces ouvertes de la classe. */
+/**
+ * Place publique : annonces ouvertes de la classe. `annoncesOuvertes` dit à l'écran si la place
+ * et l'échange à deux sont proposés (`DEC-109`) : faux, il ne montre que « Donner » et « Le
+ * Comptoir ».
+ */
 router.get(
   '/annonces',
   asyncHandler(async (req, res) => {
     try {
       const items = await marketPlace.listAnnonces(Number(req.glAuth.userId));
-      return res.json({ items });
+      return res.json({ items, annoncesOuvertes: await annoncesOuvertes(req.glAuth.classId) });
     } catch (err) {
       return handleMarketPlaceError(err, res);
     }
@@ -148,6 +179,7 @@ router.get(
 
 router.post(
   '/annonces',
+  exigerAnnoncesOuvertes,
   asyncHandler(async (req, res) => {
     try {
       const annonce = await marketPlace.createAnnonce(Number(req.glAuth.userId), {
@@ -181,6 +213,7 @@ router.delete(
 /** Répondre à une annonce → échange à deux pré-rempli. */
 router.post(
   '/annonces/:id/repondre',
+  exigerAnnoncesOuvertes,
   asyncHandler(async (req, res) => {
     const id = Number(req.params.id);
     if (!Number.isFinite(id)) return res.status(400).json({ error: 'Identifiant invalide' });
@@ -305,6 +338,7 @@ router.get(
 
 router.post(
   '/trades',
+  exigerAnnoncesOuvertes,
   asyncHandler(async (req, res) => {
     try {
       const peerPlayerId = Number(req.body?.peerPlayerId);

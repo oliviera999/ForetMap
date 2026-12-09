@@ -18,6 +18,7 @@ const db = require('../database');
 const { initSchema, execute, queryOne } = db;
 const {
   createTenirGame,
+  ANNONCES_ALLUMEES,
   importExempleChasse,
   ouvrirTourEnJeu,
   readPlayerBourses,
@@ -52,7 +53,8 @@ async function setSurface(surface, overrides = {}) {
 
 before(async () => {
   await initSchema();
-  ctx = await createTenirGame({ stamp: Date.now() });
+  // La place du Marché, éteinte par défaut (`DEC-109`), est allumée : la suite relit sa fenêtre.
+  ctx = await createTenirGame({ stamp: Date.now(), settings: ANNONCES_ALLUMEES });
   await importExempleChasse(db, { game: ctx.game });
   await request(app).get(api('/tenir')).set(auth(ctx.adminToken)).expect(200);
   await ouvrirTourEnJeu(request, app, ctx);
