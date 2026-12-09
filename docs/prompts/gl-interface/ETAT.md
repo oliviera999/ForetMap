@@ -49,7 +49,7 @@ avoir poussé (travail dans sa worktree) ; repris à 07 h 00 dans la même sessi
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 7 / 7 | [#857](https://github.com/oliviera999/ForetMap/pull/857) | `f36a818` | 1.273.0 (`5e61b14`) | 1.273.0 (démarré 23 h 52 UTC) |
-| 2 | 3 / 3 | [#859](https://github.com/oliviera999/ForetMap/pull/859) | `5b81594` | (attendue) | (à constater) |
+| 2 | 3 / 3 | [#859](https://github.com/oliviera999/ForetMap/pull/859) | `5b81594` | 1.275.0 (`cfb1061`) | 1.275.0 (démarré 08 h 24 UTC) |
 | 3 | 0 / 1 | | | | |
 
 ## Mesures de départ du banc
@@ -132,6 +132,20 @@ trouvées, attendus manqués)
   rapprochés, jusqu'à 104 s d'arrêt). Pas d'amélioration : comme l'avait vu `exploit-1`, le cron appelait déjà
   `/api/health` toutes les 2 min ; l'inactivité n'est sans doute pas la cause. Pistes pour Oliv : réglages Passenger
   du compte (PassengerPoolIdleTime, PassengerMaxRequests), `DEPLOY_BASE_URL` de la crontab, ticket o2switch.
+
+## Déploiement de la vague 2 (section 7 bis, lu le 09/12 vers 08 h 45 UTC)
+
+- Code : version 1.275.0, révision `cfb1061`, schéma 408 sans attente (la 408 vient de `main`, hors chantier). Le
+  déploiement a redémarré trois fois entre 08 h 22 et 08 h 24 (1.275.0 → 1.274.0 → 1.275.0), stable depuis.
+- `gameplay.tenir_marche_annonces` : `false`, source `défaut` (aucune ligne en base) : conforme.
+- Catalogues : un seul écart, `reglages-defaut` (le lot `compte-4` y ajoute `marche_annonces: false`).
+  **Volontairement non synchronisé** : la synchronisation par le connecteur passe en mode forcé (`force: true`, vu sur
+  `sorts` le 08/12), et pour ce fichier le mode forcé réécrit **toutes** les clés `gameplay.tenir_*` de la base avec
+  les valeurs du dépôt (`ON DUPLICATE KEY UPDATE value_json = …`, `lib/glTenirImport.js`), ce qui effacerait les
+  réglages posés par Oliv dans la console. L'écart est sans effet : la valeur par défaut du registre est déjà `false`.
+  Pour Oliv : laisser l'écart, ou synchroniser ce seul fichier sans forcer (bouton de la carte d'administration
+  « Catalogues », si elle le permet), jamais tous les catalogues d'un coup.
+- Aucune écriture en prod pour cette vague.
 
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
