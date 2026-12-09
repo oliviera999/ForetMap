@@ -1,4 +1,4 @@
-import { GLJetonGemme } from './GLJetonGemme.jsx';
+import { GLGemme } from './GLGemme.jsx';
 import { useState } from 'react';
 import { GLButton } from './ui/GLButton.jsx';
 import { GLField } from './ui/GLField.jsx';
@@ -9,22 +9,45 @@ import { GLInput } from './ui/GLInput.jsx';
  * Composants feuilles : tout l'état réseau vient de `useGLMarketPlace`.
  */
 
+/** Ce qu'une annonce cherche ou offre, la gemme dessinée par `GLGemme` (`DEC-114`). */
 function sideLabel(side, heartsTradable) {
   if (!side) return '—';
   const parts = [];
-  if (side.gemmes) parts.push(`💎 ${side.gemmes}`);
-  if (side.coeurs && heartsTradable) parts.push(`❤️ ${side.coeurs}`);
-  if (Array.isArray(side.feuillets) && side.feuillets.length) {
-    parts.push(`📜 ${side.feuillets.length} page${side.feuillets.length > 1 ? 's' : ''}`);
+  if (side.gemmes) {
+    parts.push(
+      <span key="gemmes">
+        <GLGemme /> {side.gemmes}
+      </span>,
+    );
   }
-  return parts.length ? parts.join(' · ') : '—';
+  if (side.coeurs && heartsTradable) parts.push(<span key="coeurs">❤️ {side.coeurs}</span>);
+  if (Array.isArray(side.feuillets) && side.feuillets.length) {
+    parts.push(
+      <span key="pages">
+        📜 {side.feuillets.length} page{side.feuillets.length > 1 ? 's' : ''}
+      </span>,
+    );
+  }
+  if (!parts.length) return '—';
+  return parts.map((part, i) => (
+    <span key={part.key}>
+      {i ? ' · ' : null}
+      {part}
+    </span>
+  ));
 }
 
 function SideFields({ label, value, onChange, heartsTradable, ownFeuillets, disabled }) {
   return (
     <fieldset className="gl-market-side-fields">
       <legend>{label}</legend>
-      <GLField label="Gemmes 💎">
+      <GLField
+        label={
+          <>
+            Gemmes <GLGemme />
+          </>
+        }
+      >
         <GLInput
           type="number"
           min={0}
@@ -246,11 +269,16 @@ export function GLMarketPlacePanel({
                 {a.teamName ? <span className="gl-hint"> · {a.teamName}</span> : null}
                 <p>
                   {a.type === 'cherche' ? 'Cherche ' : a.type === 'offre' ? 'Offre ' : 'Propose '}
-                  {a.type === 'cherche'
-                    ? sideLabel(a.cherche, heartsTradable)
-                    : a.type === 'offre'
-                      ? sideLabel(a.offre, heartsTradable)
-                      : `${sideLabel(a.offre, heartsTradable)} contre ${sideLabel(a.cherche, heartsTradable)}`}
+                  {a.type === 'cherche' ? (
+                    sideLabel(a.cherche, heartsTradable)
+                  ) : a.type === 'offre' ? (
+                    sideLabel(a.offre, heartsTradable)
+                  ) : (
+                    <>
+                      {sideLabel(a.offre, heartsTradable)} contre{' '}
+                      {sideLabel(a.cherche, heartsTradable)}
+                    </>
+                  )}
                 </p>
               </div>
               {mine ? (
@@ -325,7 +353,7 @@ export function GLMarketDonButton({ mate, place, heartsTradable, ownFeuillets })
       }}
     >
       <select value={kind} onChange={(e) => setKind(e.target.value)} aria-label="Nature du don">
-        <option value="gemmes">Gemmes 💎</option>
+        <option value="gemmes">Des gemmes</option>
         {heartsTradable ? <option value="coeurs">Cœurs ❤️</option> : null}
         {ownFeuillets?.length ? <option value="page">Une page 📜</option> : null}
       </select>
@@ -403,7 +431,7 @@ export function GLMarketComptoirPanel({ place }) {
                   disabled={place.busy}
                   onClick={() => place.acheterParure(p.code)}
                 >
-                  <GLJetonGemme /> {p.prix}
+                  <GLGemme /> {p.prix}
                 </GLButton>
               </span>
             ) : (

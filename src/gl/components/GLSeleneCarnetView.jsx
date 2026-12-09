@@ -163,7 +163,7 @@ export function GLSeleneCarnetView({
       <header className="gl-selene-carnet__head">
         <h2>Carnet de Sélène</h2>
         <p className="gl-hint">
-          Pages éparses du voyage — découvertes sur la carte et lectures du passeur.
+          Pages éparses du voyage — trouvées dans le paysage, ou lues par le prof.
         </p>
         {/* Les deux ordres de lecture, en sous-onglets au style de la barre (`DEC-118`). */}
         <div

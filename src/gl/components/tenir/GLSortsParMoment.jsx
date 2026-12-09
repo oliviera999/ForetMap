@@ -3,11 +3,18 @@ import { apiGL } from '../../services/apiGL.js';
 import { GLButton } from '../ui/GLButton.jsx';
 import { ROLES_EN_CONSEIL } from '../../../shared/glSortMomentsCore.js';
 import { GLButDeLAnnee } from './GLButDeLAnnee.jsx';
+import { GLSortPrix, prixDuSort } from '../GLSortPrix.jsx';
 
-// Ensemble unifié (M1) : une seule monnaie — tout sort se paie en gemmes.
+// Ensemble unifié (M1) : une seule monnaie — tout sort se paie en gemmes. Le prix se dit par
+// `GLSortPrix` (la gemme dessinée, `DEC-114` ; « 2 par case » pour la Progression, `DEC-115`).
 function cout(sort) {
-  if (!sort.cout) return '';
-  return ` · ${sort.cout} 💎`;
+  if (!prixDuSort(sort, { tenir: true })) return null;
+  return (
+    <>
+      {' · '}
+      <GLSortPrix sort={sort} tenir />
+    </>
+  );
 }
 
 /**

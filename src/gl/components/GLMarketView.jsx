@@ -1,4 +1,4 @@
-import { GLJetonGemme } from './GLJetonGemme.jsx';
+import { GLGemme } from './GLGemme.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useGLMarketTrade } from '../hooks/useGLMarketTrade.js';
 import { useGLMarketPlace } from '../hooks/useGLMarketPlace.js';
@@ -56,12 +56,12 @@ function GLMarketCamarades({
           {gemmesSeules ? (
             mate.powerPoints != null ? (
               <span className="gl-market-classmate-vitality">
-                <GLJetonGemme /> {mate.powerPoints}
+                <GLGemme /> {mate.powerPoints}
               </span>
             ) : null
           ) : mate.healthPoints != null || mate.powerPoints != null ? (
             <span className="gl-market-classmate-vitality">
-              ❤️ {mate.healthPoints ?? '—'} · 💎 {mate.powerPoints ?? '—'}
+              ❤️ {mate.healthPoints ?? '—'} · <GLGemme /> {mate.powerPoints ?? '—'}
             </span>
           ) : null}
           {avecDon ? (
@@ -246,8 +246,8 @@ export function GLMarketView({
               {gemmesSeules ? (
                 <>
                   <li>
-                    Tes <strong>gemmes</strong> (<GLJetonGemme />) sont ta bourse : elle reste sur
-                    ton compte toute l’année.
+                    Tes <strong>gemmes</strong> (<GLGemme />) sont ta bourse : elle reste sur ton
+                    compte toute l’année.
                   </li>
                   <li>
                     Tu peux <strong>échanger</strong> des gemmes ou des pages avec un camarade de la
@@ -257,8 +257,9 @@ export function GLMarketView({
               ) : (
                 <>
                   <li>
-                    Les <strong>cœurs</strong> (❤️) et <strong>gemmes</strong> (💎) sont tes points
-                    de vie et de pouvoir : ils restent sur ton compte même d’une partie à l’autre.
+                    Les <strong>cœurs</strong> (❤️) et <strong>gemmes</strong> (<GLGemme />) sont
+                    tes points de vie et de pouvoir : ils restent sur ton compte même d’une partie à
+                    l’autre.
                   </li>
                   {heartsTradable ? (
                     <li>
@@ -268,7 +269,7 @@ export function GLMarketView({
                     </li>
                   ) : (
                     <li>
-                      Seules les <strong>gemmes</strong> (<GLJetonGemme />) s’échangent : tes{' '}
+                      Seules les <strong>gemmes</strong> (<GLGemme />) s’échangent : tes{' '}
                       <strong>cœurs</strong> (❤️) n’appartiennent qu’à toi et ne se donnent pas. Tu
                       peux échanger des gemmes avec un camarade de la caravane ou lui en faire{' '}
                       <strong>don</strong> (l’autre peut proposer zéro).
@@ -390,7 +391,13 @@ export function GLMarketView({
                           ) : null}
                         </GLField>
                       ) : null}
-                      <GLField label="Gemmes 💎">
+                      <GLField
+                        label={
+                          <>
+                            Gemmes <GLGemme />
+                          </>
+                        }
+                      >
                         <GLInput
                           type="number"
                           min={0}
@@ -406,7 +413,7 @@ export function GLMarketView({
                         {remainingAfter(selfPowerPoints, offerPower) != null ? (
                           <span className="gl-market-remaining gl-hint">
                             tu dépenses tes gemmes — il te restera{' '}
-                            {remainingAfter(selfPowerPoints, offerPower)} <GLJetonGemme />
+                            {remainingAfter(selfPowerPoints, offerPower)} <GLGemme />
                           </span>
                         ) : null}
                       </GLField>
@@ -450,7 +457,7 @@ export function GLMarketView({
                       <h4>Offre de {peerSide?.pseudo || '…'} (ce que tu reçois)</h4>
                       <p className="gl-market-peer-offer">
                         {heartsTradable ? `❤️ ${Number(peerSide?.offerHealth) || 0} · ` : ''}
-                        <GLJetonGemme /> {Number(peerSide?.offerPower) || 0}
+                        <GLGemme /> {Number(peerSide?.offerPower) || 0}
                       </p>
                       {peerSide?.offerFeuillets?.length ? (
                         <ul className="gl-market-peer-feuillets">

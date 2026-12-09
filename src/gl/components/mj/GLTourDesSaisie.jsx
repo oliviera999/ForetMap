@@ -30,6 +30,8 @@ export function GLTourDesSaisie({
   const [cases, setCases] = useState(1);
   const [motif, setMotif] = useState('');
   const [libreOuvert, setLibreOuvert] = useState(false);
+  // « Lancer 1 dé » après une case Souffle : le nom s'accorde (fin-1, reste vu par tablette-1).
+  const libelleLancer = Number(count) === 1 ? 'Lancer 1 dé' : `Lancer ${count} dés`;
 
   return (
     <div className="gl-tour-des" data-testid="gl-tour-des">
@@ -82,9 +84,9 @@ export function GLTourDesSaisie({
           onClick={() => onLancer?.({ mode: 'serveur' })}
         >
           {gros ? (
-            <span className="gl-tenir-moment__gros-libelle">Lancer {count} dés</span>
+            <span className="gl-tenir-moment__gros-libelle">{libelleLancer}</span>
           ) : (
-            <>Lancer {count} dés</>
+            libelleLancer
           )}
         </GLButton>
       )}

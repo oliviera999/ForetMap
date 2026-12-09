@@ -8,6 +8,7 @@ import {
   filterSelectableTeams,
   formatPlayerLabel,
   formatSpellCost,
+  gemmesEnMots,
   isSpellCastReady,
   needsOtherPlayerConfirm,
   resolveSpellCastInitialStep,
@@ -287,9 +288,9 @@ export function GLSpellCastWizard({
       );
       const label = formatPlayerLabel(rosterRow);
       const amount = Number(value) || 0;
-      const unit = field === 'gems' ? '💎' : '❤️';
+      const quantite = field === 'gems' ? gemmesEnMots(amount) : `${amount} ❤️`;
       const ok = await confirm({
-        message: `Utiliser ${amount} ${unit} du solde de ${label} pour ce sortilège ?`,
+        message: `Utiliser ${quantite} du solde de ${label} pour ce sortilège ?`,
         confirmLabel: 'Utiliser',
       });
       if (!ok) {

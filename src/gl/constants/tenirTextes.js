@@ -47,7 +47,7 @@ export const TENIR_VERDICT_TEXTES = Object.freeze({
   zone: 'Une page dort ici : répondez à sa question.',
   deja_trouvee: 'Cette page est déjà trouvée.',
   palie: 'Cette zone a pâli : les Gnomes savent la réparer.',
-  page_trouvee: 'Page trouvée ! Elle entre au carnet de la caravane.',
+  page_trouvee: 'Page trouvée ! Elle rejoint les pages de la caravane.',
   pas_encore: 'Pas encore : la page dort encore ici.',
 });
 

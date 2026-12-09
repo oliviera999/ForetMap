@@ -10,7 +10,7 @@
  *
  * Images (décision 38) : une feuille ne peut pas appeler `img()`. L'utilitaire pose l'adresse
  * d'une image trouvée en variable (`--gl-table-bois-img`, `--gl-cadre-gnome-img`,
- * `--gl-cadre-licorne-img`, `--gl-gemme-verre-img`) ; sans elle, le repli CSS ci-dessous.
+ * `--gl-cadre-licorne-img`) ; sans elle, le repli CSS ci-dessous.
  *
  * Garde-fous : le texte ne se pose jamais sur le bois (toujours parchemin, plaque ou carte), et
  * il y est AA (`tests-ui/gl/gl-table-contraste.test.jsx`). Rien ici ne touche
@@ -56,10 +56,6 @@
   --gl-filet: rgba(90, 59, 37, 0.35);
   --gl-reflet: rgba(255, 250, 230, 0.7);
   --gl-ombre-carte: 0 6px 18px var(--gl-ombre);
-  /* Verre : le reflet, puis le corps doré du jeton. */
-  --gl-verre:
-    radial-gradient(circle at 35% 30%, #fff8 0 18%, transparent 19%),
-    radial-gradient(circle, #e9c46a, #b98a1e);
 }
 
 /*
@@ -249,37 +245,10 @@
 }
 
 /*
- * ── Les gemmes en jetons de verre (étape 3) ──
- * `GLJetonGemme` rend l'émoji d'avant et un jeton. Table éteinte : le jeton est caché, l'émoji
- * reste. Sous `.gl-table` : l'émoji se cache, le jeton se montre — l'image `GL_gemme_verre`
- * quand elle existe, sinon le verre en CSS (cercle de 1,2 em). Les deux sont décoratifs : le
- * compte et le nom lisible (« gemmes ») sont portés par ce qui les entoure.
+ * ── Les gemmes (étape 3, puis `DEC-114`) ──
+ * Le jeton de verre (`GLJetonGemme`, `GL_gemme_verre`) a quitté les écrans : la gemme d'un écran
+ * d'élève est une seule image, `GL_icone_gemme`, rendue par `GLGemme` (style dans `gl-theme.css`).
  */
-.gl-jeton-gemme {
-  display: inline-flex;
-  align-items: center;
-  vertical-align: -0.15em;
-}
-.gl-jeton-gemme__verre {
-  display: none;
-}
-.gl-table .gl-jeton-gemme__emoji {
-  display: none;
-}
-.gl-table .gl-jeton-gemme__verre {
-  display: inline-block;
-  flex: none;
-  width: 1.2em;
-  height: 1.2em;
-  border-radius: 50%;
-  background-image: var(--gl-gemme-verre-img, var(--gl-verre));
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: contain;
-  box-shadow:
-    inset 0 -2px 3px var(--gl-ombre),
-    0 1px 2px var(--gl-ombre);
-}
 
 /*
  * ── La typographie (étape 4) ──

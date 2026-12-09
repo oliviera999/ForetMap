@@ -1,5 +1,5 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { GLSortsParMoment } from '../../src/gl/components/tenir/GLSortsParMoment.jsx';
 
 const apiGlMock = vi.fn();
@@ -54,7 +54,9 @@ describe('GLSortsParMoment — sorts rangés par moment du tour', () => {
     // M10 : jeter un sort est le geste de l'Assistante ou de l'Assistant.
     expect(screen.getByText('C’est le moment de l’Assistante ou de l’Assistant.')).toBeTruthy();
 
-    const ouvert = screen.getByRole('button', { name: /Sentier · 2 💎/ });
+    // Le prix par `GLSortPrix` (DEC-114) : la gemme dessinée est décorative, « gemmes » se lit.
+    const ouvert = screen.getByRole('button', { name: /Sentier · 2 gemmes/ });
+    expect(within(ouvert).getByTestId('gl-gemme')).toBeTruthy();
     expect(ouvert.disabled).toBe(false);
     fireEvent.click(ouvert);
     expect(onJeter).toHaveBeenCalledWith('SL042');
