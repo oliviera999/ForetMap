@@ -46,6 +46,15 @@ export function renderOluLine(texte, vars = {}) {
   );
 }
 
+/** Toutes les variables de `texte` (`{equipe}`, `{n}`, `{biome}`) ont-elles une valeur ? */
+export function lignePleine(texte, vars = {}) {
+  const manquantes = String(texte || '').match(/\{(equipe|n|biome)\}/g) || [];
+  return manquantes.every((m) => {
+    const v = vars[m.slice(1, -1)];
+    return v != null && v !== '';
+  });
+}
+
 function pick(list, seed) {
   if (!list?.length) return null;
   const idx = Math.abs(Number(seed) || 0) % list.length;
@@ -325,7 +334,17 @@ export function useGlTenirOlu({
         const cible = Number(evt.payload?.teamId ?? evt.teamId);
         if (teamId == null || !Number.isFinite(cible) || cible !== Number(teamId)) return null;
       }
-      const candidates = data.lignes.filter((l) => l.moment === moment);
+      const payload = evt.payload || {};
+      const vars = {
+        equipe: teamNames.get(Number(payload.teamId ?? evt.teamId)) || '',
+        n: payload.total ?? payload.cases ?? payload.delta ?? payload.n ?? '',
+        biome: payload.biome || payload.biomeSlug || '',
+      };
+      // Une ligne dont une variable n'a pas de valeur ne se dit pas : jamais « {equipe} » brut
+      // à l'écran (le voile, évènement de toute la classe, ne nomme aucune équipe).
+      const candidates = data.lignes.filter(
+        (l) => l.moment === moment && lignePleine(l.texte, vars),
+      );
       // Une ligne désignée par l'évènement (`payload.oluId`, ex. recul de Lumière) passe d'abord.
       const designee = evt.payload?.oluId
         ? candidates.find((l) => l.id === evt.payload.oluId) || null
@@ -333,12 +352,6 @@ export function useGlTenirOlu({
       const chosen =
         designee || pick(candidates, evt.id) || pick(TENIR_OLU_FALLBACK[moment] || [], 0);
       if (!chosen) return null;
-      const payload = evt.payload || {};
-      const vars = {
-        equipe: teamNames.get(Number(payload.teamId ?? evt.teamId)) || '',
-        n: payload.total ?? payload.cases ?? payload.delta ?? payload.n ?? '',
-        biome: payload.biome || payload.biomeSlug || '',
-      };
       return {
         id: chosen.id || `${moment}-${cleDe(evt)}`,
         texte: renderOluLine(chosen.texte, vars),
