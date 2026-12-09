@@ -109,7 +109,8 @@ export function GLSeleneCarnetView({
   // « Mes pages » : un seul compteur, à un seul sens (`DEC-118`) — les pages lues.
   const readCount = useMemo(() => items.filter(isFeuilletRead).length, [items]);
 
-  // Filtre joueur (Tous / Trouvés / Verrouillés). Le MJ voit tout : pas de filtre.
+  // Filtre joueur (Toutes / Trouvées / Endormies : une page non trouvée « dort encore »,
+  // `DEC-118`, et rien n'est « verrouillé » à l'écran d'un élève, `DEC-108`). Le MJ voit tout.
   const filteredItems = useMemo(() => {
     if (isMj || filterMode === 'all') return items;
     if (filterMode === 'found') return items.filter(isFeuilletFound);
@@ -211,21 +212,21 @@ export function GLSeleneCarnetView({
                 className={filterMode === 'all' ? 'is-active' : ''}
                 onClick={() => setFilterMode('all')}
               >
-                Tous
+                Toutes
               </button>
               <button
                 type="button"
                 className={filterMode === 'found' ? 'is-active' : ''}
                 onClick={() => setFilterMode('found')}
               >
-                Trouvés
+                Trouvées
               </button>
               <button
                 type="button"
                 className={filterMode === 'locked' ? 'is-active' : ''}
                 onClick={() => setFilterMode('locked')}
               >
-                Verrouillés
+                Endormies
               </button>
             </div>
           </div>
@@ -241,7 +242,7 @@ export function GLSeleneCarnetView({
             <p className="gl-hint">
               {filterMode === 'found'
                 ? 'Aucune page trouvée pour le moment.'
-                : 'Aucune page verrouillée — vous les avez toutes trouvées !'}
+                : 'Aucune page ne dort encore : vous les avez toutes trouvées !'}
             </p>
           ) : null}
           {viewMode === 'liasse' ? (
