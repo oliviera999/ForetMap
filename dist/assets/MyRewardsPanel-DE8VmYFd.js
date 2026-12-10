@@ -1,0 +1,1 @@
+import{at as e}from"./main-EhE2tvt0.js";import{t}from"./RewardsPanel-CN1Z2mk_.js";import{t as n}from"./react-vendor-CHwikKxE.js";var r=n();function i(n){let i=e()?.content?.help?.narrator||null;return(0,r.jsx)(t,{narrator:i,...n})}export{i as t};
