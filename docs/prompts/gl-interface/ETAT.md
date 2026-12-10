@@ -121,6 +121,7 @@ trouvées, attendus manqués)
 | --- | --- | --- | --- |
 | 08/12 23 h 57 UTC | `gl_tenir_catalogues` sync `sorts` (`dry_run` à 23 h 57 : 0 erreur) | empreinte base `4fcfcad3452c`, dépôt `14c5906edaaa` (écart) | 25 entrées, 0 désactivée, 0 erreur ; empreinte base `14c5906edaaa`, aucun écart sur les 19 catalogues |
 | 10/12 07 h 22 UTC | `gl_tenir_catalogues` sync `olu-lignes` après la fusion de la PR 864 (v1.276.2 déployée ; `dry_run` à 07 h 20 : 109 lignes, 0 erreur ; sauvegarde du 10/12 02 h 00 UTC, 5,3 h ; créneau du jeudi levé par Oliv) | empreinte base `bf3a0d8f9483`, dépôt `84e3ad93079a` (écart) | 109 lignes, 0 désactivée, 0 erreur ; empreinte base `84e3ad93079a` ; `olu-pf-trame` dit « …une page de plus pour la caravane. » |
+| 10/12 07 h 49 UTC | `gl_tenir_catalogues` sync `chasse-zones` après la fusion de la PR 863 (v1.276.3 déployée ; `dry_run` à 07 h 49 : 36 zones, 0 erreur ; sauvegarde du 10/12 02 h 00 UTC) | empreinte base `399a6aa23d2a` ; plateau 1 en octogones provisoires, `cz-p1-05` sur `zf-p1-01` | 36 zones, 0 désactivée, 0 erreur ; empreinte base `216408a76e77` ; cinq zones du plateau 1 sur le dessin (`cz-p1-01`, `03`, `05`, `06`, `08`), `rang_case` recalculés |
 
 ## Déploiement de la vague 1 (section 7 bis, lu le 08/12 vers 23 h 57 UTC)
 
