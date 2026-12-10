@@ -38,12 +38,19 @@ Le lot `fin-1` (09/12) a posé les règles v4.1, les docs du prof et les capture
 6. **Ne pas synchroniser `reglages-defaut` en mode forcé** (connecteur, `gl_tenir_catalogues`) : la synchronisation
    forcée réécrit toutes les clés `gameplay.tenir_*`. L'écart du catalogue en prod (`marche_annonces: false`, ajouté par
    `compte-4`) est sans effet : le défaut du registre vaut déjà `false`.
-7. **Au déploiement du lot `fin-1`**, le serveur resynchronise seul `sorts.json` et `olu-lignes.json` (par empreinte) :
-   les nouveaux textes de la Lanterne (« sur le paysage »), du Mentorat et de la Lettre (« les pages de la caravane »)
-   et la ligne d'Olu « Deux fouilles par tour… » arrivent alors en prod. Les relire dans « Mon sac » et sur une tablette.
-8. **Trancher les phrases laissées en suspens** (rapport `fin-1`, « À relire par Oliv ») : l'attente du choix d'équipe dit
+7. **Fait (09/12, 11 h 22 UTC)** : `sorts.json` et `olu-lignes.json` ont été synchronisés **à la main** en prod (les
+   nouveaux textes de la Lanterne « sur le paysage », du Mentorat et de la Lettre « les pages de la caravane », et la
+   ligne d'Olu « Deux fouilles par tour… »). Les relire dans « Mon sac » et sur une tablette. À savoir pour la suite :
+   le serveur ne synchronise **aucun** catalogue au démarrage. La synchronisation par empreinte tourne dans
+   `initSchema()`, donc à `npm run db:migrate`, que le cron de déploiement ne lance que si une migration est en
+   attente ; sinon, il faut la faire à la main : bouton « Catalogues Tenir à deux » (Contenus → Chapitres), outil
+   `gl_tenir_catalogues` du connecteur, ou `npm run gl:import:tenir`. Le bouton et l'outil forcent (empreintes
+   ignorées). Le lot `correctifs` change `olu-lignes.json` : à resynchroniser après sa fusion (rapport
+   `rapports/correctifs.md`).
+8. **Traité par le lot `correctifs` (09/12)** pour l'attente du choix d'équipe et la ligne d'Olu ; reste les annonces.
+   ~~**Trancher les phrases laissées en suspens** (rapport `fin-1`, « À relire par Oliv ») : l'attente du choix d'équipe dit
    « puis elle repart toute seule » alors que la demande s'éteint au bout de deux minutes ; avec les annonces du Marché
    décochées, l'écran ne mène plus aux annonces ouvertes ; Olu dit « une page de plus pour votre carnet » à la clôture
-   (le mot « carnet » est réservé au Carnet de Sélène depuis `DEC-113`).
-9. **Banc `multi-appareils`** : il échoue en `ERREUR_BANC` depuis le départ du chantier (« Tout accepter », 0 session
-   acceptée) ; aucun lot ne l'a réparé. À confier à une session à part si tu veux le retrouver vert.
+   (le mot « carnet » est réservé au Carnet de Sélène depuis `DEC-113`).~~
+9. **Traité par le lot `correctifs` (09/12)**, voir son rapport. ~~**Banc `multi-appareils`** : il échoue en `ERREUR_BANC` depuis le départ du chantier (« Tout accepter », 0 session
+   acceptée) ; aucun lot ne l'a réparé. À confier à une session à part si tu veux le retrouver vert.~~

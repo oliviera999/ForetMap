@@ -240,8 +240,8 @@ export function GLClassLinkEntry({
               Votre demande attend une réponse. Elle s’éteint dans{' '}
               <span className="gl-class-link__decompte" data-testid="gl-class-link-decompte">
                 {formatDecompte(restant)}
-              </span>
-              , puis elle repart toute seule.
+              </span>{' '}
+              ; touchez alors votre équipe pour la renvoyer.
             </p>
             <GLButton type="button" variant="ghost" onClick={() => setAttente(null)}>
               Changer d’équipe

@@ -190,7 +190,7 @@ test.describe('GL — tablettes d’équipe par le lien de classe', () => {
         await t.page.screenshot({ path: 'docs/captures/tenir-v2/tablette-attente.png' });
         // DEC-112 : le texte mot pour mot, avec le décompte réel de la demande.
         await expect(t.page.getByTestId('gl-class-link-attente')).toContainText(
-          /Votre demande attend une réponse\. Elle s’éteint dans 0[012]:[0-5]\d, puis elle repart toute seule\./,
+          /Votre demande attend une réponse\. Elle s’éteint dans 0[012]:[0-5]\d ; touchez alors votre équipe pour la renvoyer\./,
         );
         await t.page.screenshot({
           path: 'docs/captures/gl-interface/compte-1/attente-1280x800.png',

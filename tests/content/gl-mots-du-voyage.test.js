@@ -50,6 +50,11 @@ const MOTS_REFUSES = [
     re: /carnet de la caravane/iu,
     conseil: '« Les pages de la caravane » (« carnet » = le Carnet de Sélène, DEC-113)',
   },
+  // DEC-113 encore : « votre carnet », « ton carnet » ne sont jamais le Carnet de Sélène.
+  {
+    re: /\b(?:votre|ton|vos|tes)\s+carnets?\b/iu,
+    conseil: '« les pages de la caravane », « tes pages » ou « ton journal » (DEC-113)',
+  },
   { re: /statistique/iu, conseil: '« Ma bourse et mes progrès »' },
   // « Mon sac » (Oliv, 24/11, 14 h 16) : le nom d'écran « le Seuil » ne se lit plus. Le récit
   // garde le nom commun, en minuscule (« j'ai traversé le seuil »).
@@ -626,6 +631,10 @@ const MOTS_DEC_113 = [
   {
     re: /carnet de la caravane/iu,
     conseil: '« Les pages de la caravane » (« carnet » = le Carnet de Sélène)',
+  },
+  {
+    re: /\b(?:votre|ton|vos|tes)\s+carnets?\b/iu,
+    conseil: '« les pages de la caravane », « tes pages » ou « ton journal » (DEC-113)',
   },
 ];
 /** Un sélecteur CSS ou une adresse d'API ne s'affiche pas. */

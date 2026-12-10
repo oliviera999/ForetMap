@@ -9,6 +9,15 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : correctifs du chantier interface joueurs
+
+- Attente du choix d'équipe (`DEC-112`) : « Votre demande attend une réponse. Elle s'éteint dans {mm:ss} ; touchez alors votre équipe pour la renvoyer. » remplace « …, puis elle repart toute seule. », qui était faux (le serveur ne renvoie pas la demande).
+- « Carnet » ne désigne plus que le Carnet de Sélène (`DEC-113`) : Olu à la clôture dit « Une réussite, et une page de plus pour la caravane. » (`olu-lignes.json`, ligne `olu-pf-trame`) ; un défi réussi dit « Une page de veillée rejoint les pages de la caravane. » ; le sort Mémoire du voyageur « Rend lisible une de tes pages qui a pâli. » ; la visite de « Mon journal » s'ouvre sur « Ton journal à toi ». Le test des mots du voyage refuse « votre / ton carnet » (registre élève, tout `src/gl`, catalogues).
+- « Mes pages » : filtres « Toutes / Trouvées / Endormies » (au lieu de « Tous / Trouvés / Verrouillés », `DEC-108`, `DEC-118`) ; filtre vide : « Aucune page ne dort encore : vous les avez toutes trouvées ! ».
+- Un sort sorti du grimoire (`propose`, comme la Lumière `SL050`, M6/M17) n'est plus servi par l'état d'une partie « Tenir à deux », même encore rattaché à un chapitre : ni au catalogue de l'élève, ni à la tablette, ni au choix d'un sort. Son texte de note de règle portait des identifiants internes (`lumiere_palier`).
+- Docs : la synchronisation des catalogues `data/gl/tenir/*.json` tourne dans `initSchema()` (`npm run db:migrate`), **pas au démarrage du serveur** ; un catalogue changé sans migration se pousse par le bouton de la console, l'outil MCP `gl_tenir_catalogues` ou `npm run gl:import:tenir` (README des catalogues, skill, `GL_TENIR_A_DEUX.md`, `EXPLOITATION.md`, `API.md`).
+- Banc : le prof « Déconnecte » les tablettes à la clôture de chaque séance ; `multi-appareils` et `tablette-parallele-absences` repassent (ils échouaient en `ERREUR_BANC` à la séance 2 depuis A17).
+
 ### Corrigé — Déploiement : plus de retour à l'ancienne version entre deux redémarrages
 
 - Constat des 08 et 09/12/2026 : chaque déploiement redémarrait trois fois l'application et la ramenait un instant sur la version précédente. Cause (journal du cron, 09/12 à 12 h 06, heure serveur) : le démarrage à froid qui suit `POST /api/admin/restart` a duré 11 s ; la première sonde de `post-deploy-check` (`/api/health`, délai 10 s) a échoué, les suivantes ont réussi, mais une seule erreur suffisait : rollback vers la version précédente (redémarrage n° 2), puis redéploiement au passage suivant du cron (n° 3).

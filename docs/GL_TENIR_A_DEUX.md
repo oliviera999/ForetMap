@@ -107,10 +107,13 @@ chasse initialisées, les Héritages de la classe versés.
 Le chargeur `npm run gl:import:tenir -- --fichier tous|<nom> [--dry-run] [--forcer] [--strict]`
 (`lib/glTenirImport.js`, données `data/gl/tenir/`, README des clés) reste maître des catalogues ;
 la migration 333 ne pose `effet_auto_json` qu'à la création (COALESCE). Depuis la simulation du
-7 novembre 2026, les catalogues sont **synchronisés au démarrage** (`lib/glTenirSync.js`, après
-`initSchema` : empreinte SHA-256 par fichier dans `gl_settings`, import tolérant des fichiers
-modifiés, rapport `gl.tenir.sync`, `GL_TENIR_SYNC=0` pour désactiver) et depuis
-Contenus → Chapitres (`GET/POST /api/gl/admin/tenir/catalogues[/sync]`).
+7 novembre 2026, les catalogues sont **synchronisés par `initSchema()`** (`lib/glTenirSync.js`,
+après les migrations, donc à `npm run db:migrate` : empreinte SHA-256 par fichier dans
+`gl_settings`, import tolérant des fichiers modifiés, rapport `gl.tenir.sync`, `GL_TENIR_SYNC=0`
+pour désactiver) et depuis Contenus → Chapitres (`GET/POST /api/gl/admin/tenir/catalogues[/sync]`,
+qui force). Le démarrage du serveur ne synchronise rien, et le cron de déploiement ne lance
+`db:migrate` que si une migration est en attente : un catalogue changé sans migration se pousse
+à la main (bouton, outil MCP `gl_tenir_catalogues` ou `npm run gl:import:tenir`).
 
 ## Modules serveur
 

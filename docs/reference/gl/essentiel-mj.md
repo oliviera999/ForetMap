@@ -185,7 +185,5 @@ seule.
 - **Images de la table de jeu** : elles sont livrées avec l'application et posées dans la médiathèque au démarrage du
   serveur quand elles y manquent ; une image que vous y remplacez (même nom de fichier) n'est jamais réécrite. Tant
   qu'une image manque, l'écran montre un dessin de repli : tout marche.
-- **L'attente d'une tablette** dit « Elle s'éteint dans 1:59, puis elle repart toute seule. », mais la demande ne
-  repart pas seule : à l'échéance, l'équipe touche de nouveau sa mascotte (phrase à trancher).
 - **Annonces décochées** : une annonce ou un échange ouverts avant ne se voient plus à l'écran des élèves ; rien n'est
   bloqué (une annonce expire à la clôture de la partie).

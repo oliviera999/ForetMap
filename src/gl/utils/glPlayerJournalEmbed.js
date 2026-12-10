@@ -37,7 +37,7 @@ export const JOURNAL_EMBED_TYPES = [
     label: 'Module (à venir)',
     input: 'none',
     defaultRef: 'narrative',
-    hint: 'Place un rappel « module narratif à venir » dans ton carnet. Tu pourras le remplacer plus tard par un vrai encart.',
+    hint: 'Place un rappel « module narratif à venir » dans ton journal. Tu pourras le remplacer plus tard par un vrai encart.',
   },
 ];
 

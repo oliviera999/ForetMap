@@ -28,17 +28,21 @@ chargeur de `lib/glTenirImport.js`. Le fichier est **maître** : la base le suit
 
 Le reste suit seul, car tout lit `IMPORT_ORDER` :
 
-- **Synchronisation par empreinte** (`lib/glTenirSync.js`) : au démarrage, après les migrations,
-  un fichier dont le SHA-256 a changé est rechargé en mode tolérant ; `GL_TENIR_SYNC=0` coupe ;
-  en `NODE_ENV=test` il faut `GL_TENIR_SYNC=1`.
+- **Synchronisation par empreinte** (`lib/glTenirSync.js`) : dans `initSchema()`, après les
+  migrations (donc `npm run db:migrate` / `db:init`), un fichier dont le SHA-256 a changé est
+  rechargé en mode tolérant ; `GL_TENIR_SYNC=0` coupe ; en `NODE_ENV=test` il faut
+  `GL_TENIR_SYNC=1`. **Le démarrage du serveur ne synchronise rien**, et le cron de déploiement
+  ne lance `db:migrate` que si une migration est en attente : un catalogue changé sans migration
+  se pousse en prod à la main (bouton de la carte, outil MCP ou CLI ci-dessous).
 - **Carte d'administration** : Contenus → Chapitres → « Catalogues Tenir à deux »
   (`GET/POST /api/gl/admin/tenir/catalogues[/sync]`, `routes/gl/admin-tenir-catalogues.js`).
-- **Outil MCP** `gl_tenir_catalogues` (`status`, `sync`).
+- **Outil MCP** `gl_tenir_catalogues` (`status`, `sync`). La route (donc le bouton et l'outil)
+  **force** : empreintes ignorées, fichier rechargé même inchangé.
 - **CLI** : `npm run gl:import:tenir -- --fichier <nom>|tous [--dry-run] [--strict] [--forcer]`.
 
 ## Tolérant ou strict
 
-- **Tolérant** (défaut, démarrage, écran) : une ligne invalide est écartée et rapportée, le
+- **Tolérant** (défaut, `initSchema()`, écran) : une ligne invalide est écartée et rapportée, le
   reste est écrit, un fichier ne bloque pas les suivants.
 - **Strict** (`--strict`, CI de contenu) : une erreur refuse le fichier entier. Les contrôles
   entre lignes passent par `pushCrossRow` (erreur en strict, avertissement sinon).

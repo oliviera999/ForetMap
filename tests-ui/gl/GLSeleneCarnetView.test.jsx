@@ -122,7 +122,7 @@ describe('GLSeleneCarnetView', () => {
     expect(screen.getByRole('heading', { name: 'Liasse I' })).toBeInTheDocument();
   });
 
-  test('le filtre Verrouillés masque les feuillets trouvés', async () => {
+  test('le filtre Endormies masque les pages trouvées', async () => {
     vi.mocked(apiGL).mockResolvedValue({
       items: [
         { feuilletCode: 'a', titre: 'Trouvé A', progressStatus: 'discovered', ordreVoyage: 1 },
@@ -131,9 +131,32 @@ describe('GLSeleneCarnetView', () => {
     });
     render(<GLSeleneCarnetView gameState={{ game: { id: 1 }, teams: [{ id: 2 }] }} />);
     expect(await screen.findByText('Trouvé A')).toBeTruthy();
-    await userEvent.click(screen.getByRole('button', { name: 'Verrouillés' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Endormies' }));
     expect(screen.queryByText('Trouvé A')).not.toBeInTheDocument();
     expect(screen.getByText('Une page dort encore')).toBeInTheDocument();
+  });
+
+  test('DEC-108 / DEC-118 : filtres « Toutes / Trouvées / Endormies », rien de « verrouillé »', async () => {
+    vi.mocked(apiGL).mockResolvedValue({
+      items: [
+        { feuilletCode: 'a', titre: 'Trouvé A', progressStatus: 'discovered', ordreVoyage: 1 },
+      ],
+    });
+    const { container } = render(
+      <GLSeleneCarnetView gameState={{ game: { id: 1 }, teams: [{ id: 2 }] }} />,
+    );
+    expect(await screen.findByText('Trouvé A')).toBeTruthy();
+    const filtres = screen.getByRole('group', { name: 'Filtrer les pages' });
+    expect([...filtres.querySelectorAll('button')].map((b) => b.textContent)).toEqual([
+      'Toutes',
+      'Trouvées',
+      'Endormies',
+    ]);
+    await userEvent.click(screen.getByRole('button', { name: 'Endormies' }));
+    expect(
+      screen.getByText('Aucune page ne dort encore : vous les avez toutes trouvées !'),
+    ).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/verrouill/i);
   });
 
   test('DEC-118 : une page ouverte porte un seul bouton, « J’ai lu »', async () => {
@@ -180,7 +203,7 @@ describe('GLSeleneCarnetView', () => {
     render(<GLSeleneCarnetView gameState={{ game: { id: 1 }, teams: [{ id: 2 }] }} isMj />);
     await screen.findByRole('heading', { name: 'Carnet de Sélène' });
     expect(screen.queryByTestId('gl-selene-pages-lues')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Verrouillés' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Endormies' })).not.toBeInTheDocument();
   });
 });
 
