@@ -5,9 +5,9 @@
  *
  * Contrôles STATIQUES (toujours) : comptes attendus, 8/8/10/10 zones, une question de lecture
  * par zone, chaque sort du § 10 présent avec fenêtre et limite, aucune chaîne interdite, et
- * **au moins 8 zones par plateau avec géométrie** (les 36 polygones sont posés : 28 inline,
+ * **au moins 8 zones par plateau avec géométrie** (les 36 polygones sont posés : 30 inline,
  * tracés sur les fonds de plateau de production, planches `docs/captures/tenir-v2/zones-plateau-N.jpg`,
- * 8 par `polygone_ref`). Une zone redessinée dans l'éditeur (Contenus → Chapitres → Zones de
+ * 6 par `polygone_ref` ; plateau 1 retracé le 09/12/2026 sur le fond de production). Une zone redessinée dans l'éditeur (Contenus → Chapitres → Zones de
  * chasse, « Exporter le JSON ») doit rester ≥ 3 points dans [0,1]. Chaque contrôle tombe sous
  * son propre nom, sans bloquer le job `test`.
  *

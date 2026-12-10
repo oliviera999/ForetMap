@@ -9,36 +9,40 @@
       "indice": "Là où un bec coiffé d'un casque creux amplifie les cris, et sème plus loin les fruits qu'il avale",
       "polygone": [
         [
-          0.1509,
-          0.4191
+          0.128,
+          0.37
         ],
         [
-          0.1357,
-          0.4462
+          0.152,
+          0.36
         ],
         [
-          0.1143,
-          0.4462
+          0.171,
+          0.378
         ],
         [
-          0.0991,
-          0.4191
+          0.164,
+          0.4
         ],
         [
-          0.0991,
-          0.3809
+          0.151,
+          0.412
         ],
         [
-          0.1143,
-          0.3538
+          0.146,
+          0.45
         ],
         [
-          0.1357,
-          0.3538
+          0.134,
+          0.484
         ],
         [
-          0.1509,
-          0.3809
+          0.119,
+          0.48
+        ],
+        [
+          0.117,
+          0.42
         ]
       ],
       "polygone_ref": null,
@@ -109,36 +113,32 @@
       "indice": "Là où le toit de feuilles garde l'air frais, humide et sombre : un climat à part au pied des géants",
       "polygone": [
         [
-          0.5459,
-          0.6591
+          0.33,
+          0.47
         ],
         [
-          0.5307,
-          0.6862
+          0.384,
+          0.47
         ],
         [
-          0.5093,
-          0.6862
+          0.381,
+          0.53
         ],
         [
-          0.4941,
-          0.6591
+          0.377,
+          0.57
         ],
         [
-          0.4941,
-          0.6209
+          0.355,
+          0.612
         ],
         [
-          0.5093,
-          0.5938
+          0.333,
+          0.6
         ],
         [
-          0.5307,
-          0.5938
-        ],
-        [
-          0.5459,
-          0.6209
+          0.322,
+          0.54
         ]
       ],
       "polygone_ref": null,
@@ -210,10 +210,35 @@
       "zone_key": "cz-p1-05",
       "plateau": 1,
       "feuillet_code": "ep-I-01",
-      "titre_prive": "Premier matin — zone existante zf-p1-01 (la savane à l'aube, côté gauche du plateau) — à vérifier sur l'image (jamais montré)",
+      "titre_prive": "Premier matin — la plaine d'herbes hautes aux acacias espacés, au centre de la savane, au-dessus de la harde (jamais montré)",
       "indice": "Là où les herbes hautes règnent et où les arbres restent loin les uns des autres",
-      "polygone": null,
-      "polygone_ref": "zf-p1-01",
+      "polygone": [
+        [
+          0.636,
+          0.385
+        ],
+        [
+          0.72,
+          0.385
+        ],
+        [
+          0.75,
+          0.41
+        ],
+        [
+          0.75,
+          0.475
+        ],
+        [
+          0.7,
+          0.485
+        ],
+        [
+          0.636,
+          0.48
+        ]
+      ],
+      "polygone_ref": null,
       "rang_case": null,
       "question_code": "QCM0281",
       "theme_secours": "biome",
@@ -236,36 +261,40 @@
       "indice": "Là où un arbre fait de son tronc une citerne pour tenir toute la saison sèche",
       "polygone": [
         [
-          0.9309,
-          0.3191
+          0.845,
+          0.27
         ],
         [
-          0.9157,
-          0.3462
+          0.94,
+          0.27
         ],
         [
-          0.8943,
-          0.3462
+          0.935,
+          0.335
         ],
         [
-          0.8791,
-          0.3191
+          0.918,
+          0.345
         ],
         [
-          0.8791,
-          0.2809
+          0.915,
+          0.53
         ],
         [
-          0.8943,
-          0.2538
+          0.875,
+          0.53
         ],
         [
-          0.9157,
-          0.2538
+          0.874,
+          0.455
         ],
         [
-          0.9309,
-          0.2809
+          0.866,
+          0.345
+        ],
+        [
+          0.85,
+          0.335
         ]
       ],
       "polygone_ref": null,
@@ -338,36 +367,28 @@
       "indice": "Là où toute la savane vient boire en saison sèche, guidée par la mémoire des plus vieilles",
       "polygone": [
         [
-          0.8459,
-          0.5191
+          0.827,
+          0.452
         ],
         [
-          0.8307,
-          0.5462
+          0.858,
+          0.452
         ],
         [
-          0.8093,
-          0.5462
+          0.872,
+          0.458
         ],
         [
-          0.7941,
-          0.5191
+          0.872,
+          0.515
         ],
         [
-          0.7941,
-          0.4809
+          0.829,
+          0.518
         ],
         [
-          0.8093,
-          0.4538
-        ],
-        [
-          0.8307,
-          0.4538
-        ],
-        [
-          0.8459,
-          0.4809
+          0.824,
+          0.485
         ]
       ],
       "polygone_ref": null,
