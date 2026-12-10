@@ -13,6 +13,14 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 - `data/gl/tenir/chasse-zones.json` : cinq zones du plateau 1 (Tropiques africains) sont retracées sur le fond de plateau de production (`GL_plateau-1_tropiques-africains.jpg`). Elles remplacent les octogones provisoires, qui tombaient à côté des dessins : `cz-p1-01` suit le calao au bec à casque, `cz-p1-03` le sous-bois sombre au pied des deux grands troncs, `cz-p1-05` la plaine d'herbes hautes aux acacias espacés, `cz-p1-06` le baobab (houppier et tronc) et `cz-p1-08` l'éléphant. `cz-p1-05` portait le contour `zf-p1-01` (`polygone_ref`), pris sur un autre fond et placé dans la jungle : elle reçoit un contour en clair. Aucune zone n'en chevauche une autre.
 - Trois zones restent provisoires, faute de sujet dessiné sur le plateau : `cz-p1-02` (okapi), `cz-p1-04` (colonne de fourmis) et `cz-p1-07` (suricates).
+### Corrigé — G&L : correctifs du chantier interface joueurs
+
+- Attente du choix d'équipe (`DEC-112`) : « Votre demande attend une réponse. Elle s'éteint dans {mm:ss} ; touchez alors votre équipe pour la renvoyer. » remplace « …, puis elle repart toute seule. », qui était faux (le serveur ne renvoie pas la demande).
+- « Carnet » ne désigne plus que le Carnet de Sélène (`DEC-113`) : Olu à la clôture dit « Une réussite, et une page de plus pour la caravane. » (`olu-lignes.json`, ligne `olu-pf-trame`) ; un défi réussi dit « Une page de veillée rejoint les pages de la caravane. » ; le sort Mémoire du voyageur « Rend lisible une de tes pages qui a pâli. » ; la visite de « Mon journal » s'ouvre sur « Ton journal à toi ». Le test des mots du voyage refuse « votre / ton carnet » (registre élève, tout `src/gl`, catalogues).
+- « Mes pages » : filtres « Toutes / Trouvées / Endormies » (au lieu de « Tous / Trouvés / Verrouillés », `DEC-108`, `DEC-118`) ; filtre vide : « Aucune page ne dort encore : vous les avez toutes trouvées ! ».
+- Un sort sorti du grimoire (`propose`, comme la Lumière `SL050`, M6/M17) n'est plus servi par l'état d'une partie « Tenir à deux », même encore rattaché à un chapitre : ni au catalogue de l'élève, ni à la tablette, ni au choix d'un sort. Son texte de note de règle portait des identifiants internes (`lumiere_palier`).
+- Docs : la synchronisation des catalogues `data/gl/tenir/*.json` tourne dans `initSchema()` (`npm run db:migrate`), **pas au démarrage du serveur** ; un catalogue changé sans migration se pousse par le bouton de la console, l'outil MCP `gl_tenir_catalogues` ou `npm run gl:import:tenir` (README des catalogues, skill, `GL_TENIR_A_DEUX.md`, `EXPLOITATION.md`, `API.md`).
+- Banc : le prof « Déconnecte » les tablettes à la clôture de chaque séance ; `multi-appareils` et `tablette-parallele-absences` repassent (ils échouaient en `ERREUR_BANC` à la séance 2 depuis A17).
 
 ### Corrigé — Déploiement : plus de retour à l'ancienne version entre deux redémarrages
 

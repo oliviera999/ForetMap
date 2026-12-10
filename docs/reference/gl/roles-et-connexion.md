@@ -414,7 +414,8 @@ Une équipe joue sa séance sur une tablette de la classe, **sans qu'aucun élè
   « Déconnecter » sa tablette, puis acceptez la bonne une par une. Une tablette de plus pour la
   même équipe peut aussi être acceptée par un appareil déjà dans l'équipe, qui voit « Une
   tablette demande à rejoindre l'équipe. ». Pendant l'attente, la tablette montre le temps qui
-  reste (« Elle s'éteint dans 01:42… »). Sans réponse, la demande s'éteint seule au bout de
+  reste et ce qu'il faudra faire (« Elle s'éteint dans 01:42 ; touchez alors votre équipe pour
+  la renvoyer. »). Sans réponse, la demande s'éteint seule au bout de
   deux minutes ; la tablette le dit (« Votre demande s'est éteinte. Touchez votre équipe pour la
   renvoyer. ») et l'équipe touche de nouveau sa mascotte. Les équipes se présentent en grille
   (deux par deux) et la liste se met à jour seule, sans bouton. Le code de la classe ne suffit donc

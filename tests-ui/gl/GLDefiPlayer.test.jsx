@@ -141,7 +141,7 @@ describe('GLDefiPlayer — un défi de la Trame à l’écran', () => {
     fireEvent.click(screen.getByTestId('gl-trame-carte-C'));
     await waitFor(() => screen.getByTestId('gl-defi-reussi'));
     const texte = screen.getByTestId('gl-defi-reussi').textContent;
-    expect(texte).toContain('Une page de veillée rejoint ton carnet.');
+    expect(texte).toContain('Une page de veillée rejoint les pages de la caravane.');
     expect(texte).not.toMatch(/gemme|cœur|point/i);
     expect(onReussi).toHaveBeenCalled();
   });

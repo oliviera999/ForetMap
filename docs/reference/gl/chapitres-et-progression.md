@@ -114,7 +114,8 @@ par tous. **Le carnet complet** (toutes les pages tenues) donne une gemme à tou
 une seule fois. En marge, les Lettres validées des élèves.
 
 Chaque élève garde aussi son **carnet personnel** (« Mes pages »), où les pages trouvées ou tenues en sa présence sont
-notées, et qui le suit d'un chapitre à l'autre.
+notées, et qui le suit d'un chapitre à l'autre. Trois filtres : « Toutes », « Trouvées », « Endormies » (les pages
+qui dorment encore ; rien n'y est dit « verrouillé »).
 
 **Les pages d'ouverture.** Quelques pages ne se méritent pas : elles posent la situation (la boîte confiée à la
 classe, le pacte du seuil…). Chaque équipe les reçoit au démarrage de la partie, sans question et sans coût. Une case de la fiche de chaque page, dans l'éditeur du carnet de Sélène (onglet « Contenus »), la fait entrer ou

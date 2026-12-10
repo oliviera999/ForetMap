@@ -483,7 +483,7 @@ export function GLDefiPlayer({ gameId, cible, onRetour = null, onReussi = null }
       {fini ? (
         <div className="gl-defi__reussi" role="status" data-testid="gl-defi-reussi" ref={reussiRef}>
           <strong>Défi réussi.</strong> La Trame se resserre.
-          {reussite?.page ? ' Une page de veillée rejoint ton carnet.' : ''}
+          {reussite?.page ? ' Une page de veillée rejoint les pages de la caravane.' : ''}
           {reussite?.message ? ` ${reussite.message}` : ''}
         </div>
       ) : null}

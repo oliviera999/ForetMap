@@ -60,10 +60,14 @@ Textes des sorts posés en prod (`effet_court`), à recopier mot pour mot dans `
 - Découpage en onze lots, trois couloirs (`tablette`, `compte`, `contenu`) et une fin, trois vagues ; modèle et effort
   par lot (`plan.json`).
 - Textes nouveaux d'écran donnés par les fiches (« Touchez le paysage. », « La bêtise du jour », « Vous avancez de
-  {n} cases : {case}. », « Choisissez une réponse. », « Une page dort encore », « J'ai lu », « Votre demande attend
-  une réponse. Elle s'éteint dans {mm:ss}, puis elle repart toute seule. », « En attendant, relisez vos indices. »,
-  « Donner », « Le Comptoir », « Voir tous mes badges »). Un texte d'élève absent des fiches va dans le rapport du
+  {n} cases : {case}. », « Choisissez une réponse. », « Une page dort encore », « J'ai lu », « En attendant, relisez
+  vos indices. », « Donner », « Le Comptoir », « Voir tous mes badges »). Un texte d'élève absent des fiches va dans le rapport du
   lot, « À relire par Oliv ».
+- Attente du choix d'équipe (`DEC-112`, correctif du 09/12) : le texte imposé « Votre demande attend une réponse.
+  Elle s'éteint dans {mm:ss}, puis elle repart toute seule. » est **retiré** (faux : le serveur ne renvoie pas la
+  demande). Nouveau texte : « Votre demande attend une réponse. Elle s'éteint dans {mm:ss} ; touchez alors votre
+  équipe pour la renvoyer. », qui rejoint celui de l'échéance (« Votre demande s'est éteinte. Touchez votre équipe
+  pour la renvoyer. »).
 - Plage du keepalive (7 h - 22 h, tous les jours) et seuil de rotation du journal (5 Mo).
 - La règle du jeudi (pas de fusion sur `main` ni d'écriture en prod de 8 h à 15 h) est reprise du chantier précédent.
 

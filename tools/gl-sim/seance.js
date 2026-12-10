@@ -178,7 +178,10 @@ async function ouvrirSessionsEquipe(ctx, { appareils = 1 } = {}) {
   );
   ctx.cache.lienDeClasse = lien;
   for (const eq of ctx.partie.equipes) {
-    eq.sessionToken = (await demander(eq, 'première tablette')).token;
+    const premiere = await demander(eq, 'première tablette');
+    eq.sessionToken = premiere.token;
+    // Gardé pour « Déconnecter » la tablette à la clôture (`deconnecterSessionsEquipe`).
+    eq.sessionIds = [Number(premiere.sessionId)];
     delete eq.sessionToken2;
     eq.etatVersion = null;
   }
@@ -216,6 +219,31 @@ async function ouvrirSessionsEquipe(ctx, { appareils = 1 } = {}) {
       `seconde tablette de l'équipe ${eq.name}`,
     );
     eq.sessionToken2 = seconde.token;
+    eq.sessionIds.push(Number(seconde.sessionId));
+  }
+}
+
+/**
+ * À la clôture, le prof « Déconnecte » chaque tablette (`DELETE /tenir/sessions/:id`, le geste de
+ * la console). Sans cela, une tablette acceptée reste valide 3 h, et « Tout accepter » saute
+ * l'équipe à la séance suivante (A17 : une équipe qui a déjà une tablette acceptée encore
+ * valide n'en reçoit pas une seconde par ce bouton) : 0 session acceptée, `ERREUR_BANC`.
+ */
+async function deconnecterSessionsEquipe(ctx) {
+  for (const eq of ctx.partie.equipes) {
+    for (const id of eq.sessionIds || []) {
+      attendu(
+        await ctx.client.appel({
+          token: ctx.mjToken,
+          method: 'delete',
+          path: api(ctx, `/tenir/sessions/${id}`),
+          geste: 'session-deconnectee',
+        }),
+        200,
+        `déconnexion de la tablette ${id} de l'équipe ${eq.name}`,
+      );
+    }
+    delete eq.sessionIds;
   }
 }
 
@@ -400,6 +428,7 @@ async function jouerSeance(ctx, numero, opts = {}) {
     'phase clos',
   );
   // Les tablettes sont rangées : en veillée, chaque élève agit depuis son propre compte.
+  if (opts.sessionsEquipe) await deconnecterSessionsEquipe(ctx);
   for (const eq of ctx.partie.equipes) {
     delete eq.sessionToken;
     delete eq.sessionToken2;
@@ -431,5 +460,6 @@ module.exports = {
   controlerEcransEleves,
   jugerDefisDeCase,
   ouvrirSessionsEquipe,
+  deconnecterSessionsEquipe,
   jouerSeance,
 };

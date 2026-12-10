@@ -65,7 +65,7 @@ describe('GLClassLinkEntry — « J’ai le code de la classe »', () => {
     // `DEC-112` : le texte mot pour mot, avec le décompte réel de la demande (2 min).
     expect(attente.textContent).toMatch(/Licornes A/);
     expect(attente.textContent).toMatch(
-      /Votre demande attend une réponse\. Elle s’éteint dans 0[12]:[0-5]\d, puis elle repart toute seule\./,
+      /Votre demande attend une réponse\. Elle s’éteint dans 0[12]:[0-5]\d ; touchez alors votre équipe pour la renvoyer\./,
     );
     expect(screen.getByTestId('gl-class-link-decompte').textContent).toMatch(/^(02:00|01:5\d)$/);
     expect(onSession).not.toHaveBeenCalled();
