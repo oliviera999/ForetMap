@@ -567,16 +567,6 @@ export function GLTenirMoment({
           {corps}
         </div>
       ) : null}
-      {/* Hors du tour (DEC-106) : la colonne n'est plus vide, l'équipe relit ses indices. */}
-      {aRelire ? (
-        <section
-          className="gl-tenir-moment__carte gl-tenir-moment__relire"
-          data-testid="gl-tenir-relire"
-        >
-          <p className="gl-tenir-moment__relire-titre">{TEXTE_RELIRE_LES_INDICES}</p>
-          <GLIndicesCaravane carnet={chasse?.carnet} taille="liste" />
-        </section>
-      ) : null}
       {/* Une panne réseau touche tous les gestes à la fois : la phrase se dit une fois, et au
           « vous » même quand l'écran est ouvert depuis le compte d'un élève. */}
       {[...new Set(erreurs.filter(Boolean).map(messagePourEquipe))].map((e) => (
@@ -591,6 +581,17 @@ export function GLTenirMoment({
         frozen={!!olu?.frozen}
         table={table}
       />
+      {/* Hors du tour (DEC-106) : la colonne n'est plus vide, l'équipe relit ses indices.
+          La liste vient après la bulle d'Olu (DEC-124) : une liste longue ne la pousse plus sous le pli. */}
+      {aRelire ? (
+        <section
+          className="gl-tenir-moment__carte gl-tenir-moment__relire"
+          data-testid="gl-tenir-relire"
+        >
+          <p className="gl-tenir-moment__relire-titre">{TEXTE_RELIRE_LES_INDICES}</p>
+          <GLIndicesCaravane carnet={chasse?.carnet} taille="liste" />
+        </section>
+      ) : null}
       {etat === 'peripetie' ? (
         <GLPeripetieOverlay
           peripetie={peripetie}

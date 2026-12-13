@@ -85,7 +85,7 @@ function GLMarketCamarades({
         </li>
       ))}
       {!market.classmates.length ? (
-        <li className="gl-market-empty">Aucun autre joueur actif dans la caravane.</li>
+        <li className="gl-market-empty">Aucun autre camarade actif dans la caravane.</li>
       ) : null}
     </ul>
   );

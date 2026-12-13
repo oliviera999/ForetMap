@@ -35,17 +35,19 @@ lecture dont la zone est absente ou inactive est écartée avec un avertissement
 
 **Synchronisation par empreinte** (`lib/glTenirSync.js`) : elle tourne dans `initSchema()`,
 après les migrations — donc à `npm run db:migrate` (ou `db:init`), et **pas au démarrage du
-serveur**. Le cron de déploiement ne lance `db:migrate` que si une migration est en attente
-(`DEPLOY_AUTO_MIGRATE=1`) : **un catalogue changé sans migration n'arrive pas seul en prod**.
+serveur**. Depuis le chantier G&L « finitions » (DEC-123), **le cron de déploiement synchronise
+par empreinte après chaque déploiement** (`scripts/gl-tenir-sync.js`, `npm run gl:tenir:sync`),
+qu'une migration ait tourné ou non : un catalogue changé arrive en prod avec le déploiement.
 L'empreinte SHA-256 de chaque fichier est comparée à celle mémorisée dans `gl_settings`
 (`content.tenir_catalogues_hash`) ; un fichier modifié est rechargé (import tolérant) et le rapport
 est journalisé (`gl.tenir.sync`, comptes seulement) et stocké (`content.tenir_catalogues_report`).
-`GL_TENIR_SYNC=0` désactive. Pour pousser un catalogue changé sans migration : la carte
+`GL_TENIR_SYNC=0` désactive. Pour resynchroniser à la main : la carte
 « Catalogues Tenir à deux » de l'écran Contenus → Chapitres (comptes, écarts, dernier rapport,
 bouton de resynchronisation : `POST /api/gl/admin/tenir/catalogues/sync`), l'outil MCP
 `gl_tenir_catalogues` (`sync`, même route), ou `npm run gl:import:tenir -- --fichier <nom>` sur le
-serveur. La route (donc le bouton et l'outil MCP) **force** : elle ignore les empreintes et
-recharge le fichier même inchangé.
+serveur. La route (donc le bouton de la console et l'outil MCP) **force les empreintes** : elle
+recharge le fichier même inchangé, **sans écraser un réglage déjà en base** (`reglages-defaut`
+n'écrit que les clés absentes ; seul `npm run gl:import:tenir -- --forcer` écrase des valeurs).
 
 | Fichier | Clé d'upsert | Nombre attendu |
 | --- | --- | --- |
