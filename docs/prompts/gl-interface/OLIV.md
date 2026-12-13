@@ -37,7 +37,9 @@ Le lot `fin-1` (09/12) a posé les règles v4.1, les docs du prof et les capture
 5. Avant le plateau 2 : rallumer `gameplay.tenir_chapardeur` si tu veux qu'Olu parle de l'oiseau.
 6. **Ne pas synchroniser `reglages-defaut` en mode forcé** (connecteur, `gl_tenir_catalogues`) : la synchronisation
    forcée réécrit toutes les clés `gameplay.tenir_*`. L'écart du catalogue en prod (`marche_annonces: false`, ajouté par
-   `compte-4`) est sans effet : le défaut du registre vaut déjà `false`.
+   `compte-4`) est sans effet : le défaut du registre vaut déjà `false`. **Corrigé par le chantier finitions
+   (`deploie-1`, DEC-123)** : le bouton et l'outil forcent les empreintes, jamais les valeurs ; `reglages-defaut`
+   n'écrit que les clés absentes et garde tes réglages (seul `npm run gl:import:tenir -- --forcer` écrase).
 7. **Fait (09/12, 11 h 22 UTC)** : `sorts.json` et `olu-lignes.json` ont été synchronisés **à la main** en prod (les
    nouveaux textes de la Lanterne « sur le paysage », du Mentorat et de la Lettre « les pages de la caravane », et la
    ligne d'Olu « Deux fouilles par tour… »). Les relire dans « Mon sac » et sur une tablette. À savoir pour la suite :
@@ -46,7 +48,9 @@ Le lot `fin-1` (09/12) a posé les règles v4.1, les docs du prof et les capture
    attente ; sinon, il faut la faire à la main : bouton « Catalogues Tenir à deux » (Contenus → Chapitres), outil
    `gl_tenir_catalogues` du connecteur, ou `npm run gl:import:tenir`. Le bouton et l'outil forcent (empreintes
    ignorées). Le lot `correctifs` change `olu-lignes.json` : à resynchroniser après sa fusion (rapport
-   `rapports/correctifs.md`).
+   `rapports/correctifs.md`). **Corrigé par le chantier finitions (`deploie-1`, DEC-123)** : le cron de déploiement
+   synchronise désormais les catalogues par empreinte après chaque déploiement, migration ou non ; plus rien à
+   faire à la main.
 8. **Traité par le lot `correctifs` (09/12)** pour l'attente du choix d'équipe et la ligne d'Olu ; reste les annonces.
    ~~**Trancher les phrases laissées en suspens** (rapport `fin-1`, « À relire par Oliv ») : l'attente du choix d'équipe dit
    « puis elle repart toute seule » alors que la demande s'éteint au bout de deux minutes ; avec les annonces du Marché
