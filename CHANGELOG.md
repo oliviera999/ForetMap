@@ -9,6 +9,10 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Ajouté — G&L : kit du chantier « finitions »
+
+- `docs/prompts/gl-finitions/` : orchestration, règles communes, registre `DEC-121` à `DEC-126`, plan et cinq fiches de lot (zones de chasse des plateaux 1 à 4 posées sur le dessin, synchronisation des catalogues par le cron de déploiement, trois retouches de la tablette et de la barre du haut, allègement de l'écran de connexion G&L) ; sous-agent `.claude/agents/gl-finitions-lot.md`. Documentation seulement, aucun code.
+
 ### Corrigé — G&L : zones de chasse du plateau 1 posées sur le dessin
 
 - `data/gl/tenir/chasse-zones.json` : cinq zones du plateau 1 (Tropiques africains) sont retracées sur le fond de plateau de production (`GL_plateau-1_tropiques-africains.jpg`). Elles remplacent les octogones provisoires, qui tombaient à côté des dessins : `cz-p1-01` suit le calao au bec à casque, `cz-p1-03` le sous-bois sombre au pied des deux grands troncs, `cz-p1-05` la plaine d'herbes hautes aux acacias espacés, `cz-p1-06` le baobab (houppier et tronc) et `cz-p1-08` l'éléphant. `cz-p1-05` portait le contour `zf-p1-01` (`polygone_ref`), pris sur un autre fond et placé dans la jungle : elle reçoit un contour en clair. Aucune zone n'en chevauche une autre.
