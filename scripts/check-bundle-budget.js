@@ -69,6 +69,20 @@ const BUNDLE_BUDGETS = Object.freeze({
     // vues (`src/components/admin-console.css`). Mesure : 359,8 Ko sur `main`, 355,6 Ko après.
     cssKb: 360,
   }),
+  'gl.html': Object.freeze({
+    label: 'Gnomes & Licornes (écran de connexion)',
+    // Lot `allege-1` du chantier G&L « finitions » (`DEC-125`, 13/12/2026), sur le modèle du
+    // lot K : le shell connecté d'`AppGL`, le temps réel, le Markdown, le réseau trophique, le
+    // catalogue des sprites, la visite guidée, la visionneuse, l'entrée d'équipe et la notice
+    // de confidentialité partent à la demande (garde-fou `tests/gl-login-entry-lazy.test.js`).
+    // Mesure : 1 424,4 Ko de JS en 52 fichiers et 309,6 Ko de CSS avant, 357,6 Ko en 13
+    // fichiers et 298,6 Ko de CSS après. Plafond = mesure d'arrivée + 5 Ko.
+    // Objectif de `DEC-125` : 600 Ko de JS décodé (atteint) — `TARGET_JS_KB` reste celui de
+    // ForêtMap ; celui de G&L est `targetJsKb`.
+    jsKb: 363,
+    cssKb: 304,
+    targetJsKb: 600,
+  }),
 });
 
 /** Marqueurs de la version de développement de React (absents du build de production). */
@@ -174,7 +188,7 @@ function main(argv = process.argv.slice(2)) {
     const measure = measureClosure(closure, sizeOf);
     console.log(
       `${TAG} ${budget.label} : JS ${toKb(measure.jsBytes)} Ko (${measure.jsCount} fichiers, ` +
-        `plafond ${budget.jsKb}, objectif ${TARGET_JS_KB}) · CSS ${toKb(measure.cssBytes)} Ko ` +
+        `plafond ${budget.jsKb}, objectif ${budget.targetJsKb ?? TARGET_JS_KB}) · CSS ${toKb(measure.cssBytes)} Ko ` +
         `(plafond ${budget.cssKb})`,
     );
     if (report) {

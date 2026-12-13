@@ -73,3 +73,13 @@ test('budget : l’entrée non connectée de ForetMap a un plafond, au-dessus de
   assert.ok(budget.jsKb >= TARGET_JS_KB);
   assert.strictEqual(TARGET_JS_KB, 400);
 });
+
+test('budget : l’écran de connexion de Gnomes & Licornes a son plafond (DEC-125)', () => {
+  const budget = BUNDLE_BUDGETS['gl.html'];
+  assert.ok(budget, 'plafond de gl.html');
+  assert.strictEqual(budget.label, 'Gnomes & Licornes (écran de connexion)');
+  // Objectif du lot allege-1 : 600 Ko de JS décodé ; le plafond (cliquet) est en dessous.
+  assert.strictEqual(budget.targetJsKb, 600);
+  assert.ok(budget.jsKb <= budget.targetJsKb, `plafond ${budget.jsKb} Ko au-dessus de l’objectif`);
+  assert.ok(budget.cssKb > 0);
+});
