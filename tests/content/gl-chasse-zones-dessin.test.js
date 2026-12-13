@@ -1,12 +1,14 @@
 'use strict';
 
 /**
- * Zones de chasse posées sur le dessin (chantier « finitions », `DEC-122`, lot `zones-1`).
+ * Zones de chasse posées sur le dessin (chantier « finitions », `DEC-122`, lots `zones-1` et
+ * `zones-2`).
  *
  * Les coordonnées de `data/gl/tenir/chasse-zones.json` sont des fractions de la largeur et de la
  * hauteur du fond de plateau servi en production (P1 : `GL_plateau-1_tropiques-africains.jpg`,
- * P2 : `GL_plateau-2_sahara-mediterranee.jpg`). Planches de contrôle :
- * `docs/captures/tenir-v2/zones-plateau-N.jpg`.
+ * P2 : `GL_plateau-2_sahara-mediterranee.jpg`, P3 : `GL_plateau-3_forets-landes-atlantiques.jpg`,
+ * P4 : le fond du chapitre « Grand Nord », `map_image_url` du chapitre, 1376 × 768, été et nuit
+ * polaire sur la même image). Planches de contrôle : `docs/captures/tenir-v2/zones-plateau-N.jpg`.
  *
  * Pour les plateaux couverts (`PLATEAUX`) :
  * - aucune zone ne garde le gabarit octogonal provisoire (8 points dont les distances au centre
@@ -19,7 +21,7 @@
  * - 5 à 12 points, tout le contour à plus de 0,02 des bords de l'image (zones posées seulement :
  *   un octogone laissé garde son gabarit).
  *
- * Le test lit le JSON du dépôt, pas la base. Le lot `zones-2` l'étend aux plateaux 3 et 4.
+ * Le test lit le JSON du dépôt, pas la base.
  */
 
 require('../helpers/setup');
@@ -38,7 +40,7 @@ const ROYAUME = new Map(
   ).zones.map((z) => [z.zone_id, z]),
 );
 
-const PLATEAUX = [1, 2];
+const PLATEAUX = [1, 2, 3, 4];
 
 const SURFACE_MIN = 0.003;
 const SURFACE_MAX = 0.012;
@@ -75,6 +77,11 @@ const SURFACES_HORS_BORNES = {
     raison: 'vieux cèdre de l’Atlas : le houppier seul fait déjà près de 0,012 du plateau',
   },
   'cz-p2-08': { min: 0.0018, max: 0.0022, raison: 'octogone laissé (voir OCTOGONES_LAISSES)' },
+  'cz-p4-07': {
+    min: 0.0122,
+    max: 0.0132,
+    raison: 'cercle de bœufs musqués : les cinq bêtes serrées font déjà près de 0,013 du plateau',
+  },
 };
 
 function geometrie(zone) {

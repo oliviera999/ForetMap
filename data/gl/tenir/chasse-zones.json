@@ -905,36 +905,40 @@
       "indice": "Là où un oiseau plante des chênes sans le vouloir, en oubliant les glands qu'il a cachés",
       "polygone": [
         [
-          0.2609,
-          0.4491
+          0.2,
+          0.418
         ],
         [
-          0.2457,
-          0.4762
+          0.212,
+          0.402
         ],
         [
-          0.2243,
-          0.4762
+          0.232,
+          0.4
         ],
         [
-          0.2091,
-          0.4491
+          0.248,
+          0.414
         ],
         [
-          0.2091,
-          0.4109
+          0.252,
+          0.442
         ],
         [
-          0.2243,
-          0.3838
+          0.246,
+          0.466
         ],
         [
-          0.2457,
-          0.3838
+          0.226,
+          0.474
         ],
         [
-          0.2609,
-          0.4109
+          0.206,
+          0.464
+        ],
+        [
+          0.197,
+          0.442
         ]
       ],
       "polygone_ref": null,
@@ -956,36 +960,48 @@
       "indice": "Là où des fleurs se dépêchent d'éclore tant que les arbres sans feuilles laissent passer la lumière",
       "polygone": [
         [
-          0.3959,
-          0.6191
+          0.19,
+          0.665
         ],
         [
-          0.3807,
-          0.6462
+          0.21,
+          0.655
         ],
         [
-          0.3593,
-          0.6462
+          0.232,
+          0.662
         ],
         [
-          0.3441,
-          0.6191
+          0.24,
+          0.7
         ],
         [
-          0.3441,
-          0.5809
+          0.25,
+          0.718
         ],
         [
-          0.3593,
-          0.5538
+          0.3,
+          0.716
         ],
         [
-          0.3807,
-          0.5538
+          0.315,
+          0.735
         ],
         [
-          0.3959,
-          0.5809
+          0.29,
+          0.752
+        ],
+        [
+          0.24,
+          0.757
+        ],
+        [
+          0.2,
+          0.752
+        ],
+        [
+          0.188,
+          0.725
         ]
       ],
       "polygone_ref": null,
@@ -1007,36 +1023,40 @@
       "indice": "Là où un champignon et un arbre échangent eau contre sucre : une symbiose sous la mousse",
       "polygone": [
         [
-          0.1459,
-          0.8591
+          0.075,
+          0.845
         ],
         [
-          0.1307,
-          0.8862
+          0.095,
+          0.825
         ],
         [
-          0.1093,
-          0.8862
+          0.12,
+          0.822
         ],
         [
-          0.0941,
-          0.8591
+          0.145,
+          0.84
         ],
         [
-          0.0941,
-          0.8209
+          0.15,
+          0.87
         ],
         [
-          0.1093,
-          0.7938
+          0.14,
+          0.895
         ],
         [
-          0.1307,
-          0.7938
+          0.11,
+          0.9
         ],
         [
-          0.1459,
-          0.8209
+          0.085,
+          0.895
+        ],
+        [
+          0.07,
+          0.87
         ]
       ],
       "polygone_ref": null,
@@ -1060,8 +1080,49 @@
       "feuillet_code": "ep-III-05",
       "titre_prive": "Le grand-père et le ciel d'oiseaux — zone existante zf-p3-11 (haut droit du plateau 3) — à vérifier sur l'image (jamais montré)",
       "indice": "Là où la forêt recule depuis des millénaires devant les champs et les villes, et le ciel se vide",
-      "polygone": null,
-      "polygone_ref": "zf-p3-11",
+      "polygone": [
+        [
+          0.505,
+          0.23
+        ],
+        [
+          0.525,
+          0.2
+        ],
+        [
+          0.55,
+          0.19
+        ],
+        [
+          0.578,
+          0.235
+        ],
+        [
+          0.585,
+          0.29
+        ],
+        [
+          0.565,
+          0.335
+        ],
+        [
+          0.535,
+          0.36
+        ],
+        [
+          0.51,
+          0.365
+        ],
+        [
+          0.495,
+          0.33
+        ],
+        [
+          0.495,
+          0.27
+        ]
+      ],
+      "polygone_ref": null,
       "rang_case": null,
       "question_code": "QCM0230",
       "theme_secours": "biome",
@@ -1083,36 +1144,44 @@
       "indice": "Là où un arbuste épineux ose fleurir en jaune en plein hiver, au milieu de la bruyère rose",
       "polygone": [
         [
-          0.5959,
-          0.8191
+          0.535,
+          0.72
         ],
         [
-          0.5807,
-          0.8462
+          0.565,
+          0.71
         ],
         [
-          0.5593,
-          0.8462
+          0.595,
+          0.735
         ],
         [
-          0.5441,
-          0.8191
+          0.62,
+          0.765
         ],
         [
-          0.5441,
-          0.7809
+          0.635,
+          0.8
         ],
         [
-          0.5593,
-          0.7538
+          0.615,
+          0.83
         ],
         [
-          0.5807,
-          0.7538
+          0.585,
+          0.84
         ],
         [
-          0.5959,
-          0.7809
+          0.55,
+          0.845
+        ],
+        [
+          0.528,
+          0.82
+        ],
+        [
+          0.525,
+          0.77
         ]
       ],
       "polygone_ref": null,
@@ -1135,36 +1204,40 @@
       "indice": "Là où une plante attrape des moucherons pour trouver l'azote que le sol ne lui donne pas",
       "polygone": [
         [
-          0.7659,
-          0.7191
+          0.68,
+          0.716
         ],
         [
-          0.7507,
-          0.7462
+          0.7,
+          0.718
         ],
         [
-          0.7293,
-          0.7462
+          0.74,
+          0.716
         ],
         [
-          0.7141,
-          0.7191
+          0.802,
+          0.705
         ],
         [
-          0.7141,
-          0.6809
+          0.806,
+          0.725
         ],
         [
-          0.7293,
-          0.6538
+          0.78,
+          0.742
         ],
         [
-          0.7507,
-          0.6538
+          0.73,
+          0.748
         ],
         [
-          0.7659,
-          0.6809
+          0.69,
+          0.742
+        ],
+        [
+          0.677,
+          0.728
         ]
       ],
       "polygone_ref": null,
@@ -1185,36 +1258,44 @@
       "indice": "Là où une mousse boit vingt fois son poids d'eau et fabrique, très lentement, de la tourbe",
       "polygone": [
         [
-          0.8659,
-          0.6391
+          0.742,
+          0.652
         ],
         [
-          0.8507,
-          0.6662
+          0.78,
+          0.646
         ],
         [
-          0.8293,
-          0.6662
+          0.825,
+          0.647
         ],
         [
-          0.8141,
-          0.6391
+          0.852,
+          0.652
         ],
         [
-          0.8141,
-          0.6009
+          0.858,
+          0.672
         ],
         [
-          0.8293,
-          0.5738
+          0.848,
+          0.692
         ],
         [
-          0.8507,
-          0.5738
+          0.818,
+          0.695
         ],
         [
-          0.8659,
-          0.6009
+          0.8,
+          0.678
+        ],
+        [
+          0.776,
+          0.668
+        ],
+        [
+          0.742,
+          0.664
         ]
       ],
       "polygone_ref": null,
@@ -1235,36 +1316,40 @@
       "indice": "Là où un oiseau couleur d'écorce niche au sol et happe les insectes au crépuscule, bec grand ouvert",
       "polygone": [
         [
-          0.6759,
-          0.4691
+          0.635,
+          0.855
         ],
         [
-          0.6607,
-          0.4962
+          0.67,
+          0.845
         ],
         [
-          0.6393,
-          0.4962
+          0.71,
+          0.85
         ],
         [
-          0.6241,
-          0.4691
+          0.74,
+          0.865
         ],
         [
-          0.6241,
-          0.4309
+          0.745,
+          0.895
         ],
         [
-          0.6393,
-          0.4038
+          0.72,
+          0.912
         ],
         [
-          0.6607,
-          0.4038
+          0.68,
+          0.915
         ],
         [
-          0.6759,
-          0.4309
+          0.645,
+          0.908
+        ],
+        [
+          0.628,
+          0.885
         ]
       ],
       "polygone_ref": null,
@@ -1283,8 +1368,57 @@
       "feuillet_code": "ep-I-07",
       "titre_prive": "Pas un chant — zone existante zf-p3-08 (bas gauche du plateau 3 : la forêt silencieuse au réveil) — à vérifier sur l'image (jamais montré)",
       "indice": "Là où, en automne, les cerfs devraient bramer, et où ce matin rien ne chante",
-      "polygone": null,
-      "polygone_ref": "zf-p3-08",
+      "polygone": [
+        [
+          0.26,
+          0.52
+        ],
+        [
+          0.285,
+          0.54
+        ],
+        [
+          0.315,
+          0.52
+        ],
+        [
+          0.318,
+          0.56
+        ],
+        [
+          0.305,
+          0.6
+        ],
+        [
+          0.305,
+          0.66
+        ],
+        [
+          0.298,
+          0.705
+        ],
+        [
+          0.247,
+          0.707
+        ],
+        [
+          0.238,
+          0.66
+        ],
+        [
+          0.243,
+          0.615
+        ],
+        [
+          0.262,
+          0.59
+        ],
+        [
+          0.255,
+          0.55
+        ]
+      ],
+      "polygone_ref": null,
       "rang_case": null,
       "question_code": "QCM0182",
       "theme_secours": "faune",
@@ -1302,36 +1436,52 @@
       "indice": "Là où, faute d'oxygène, rien ne pourrit vraiment : la matière morte s'empile en tourbe",
       "polygone": [
         [
-          0.6459,
-          0.6891
+          0.658,
+          0.668
         ],
         [
-          0.6307,
-          0.7162
+          0.68,
+          0.652
         ],
         [
-          0.6093,
-          0.7162
+          0.715,
+          0.65
         ],
         [
-          0.5941,
-          0.6891
+          0.738,
+          0.656
         ],
         [
-          0.5941,
-          0.6509
+          0.741,
+          0.667
         ],
         [
-          0.6093,
-          0.6238
+          0.776,
+          0.671
         ],
         [
-          0.6307,
-          0.6238
+          0.798,
+          0.683
         ],
         [
-          0.6459,
-          0.6509
+          0.8,
+          0.7
+        ],
+        [
+          0.74,
+          0.711
+        ],
+        [
+          0.7,
+          0.713
+        ],
+        [
+          0.675,
+          0.709
+        ],
+        [
+          0.66,
+          0.69
         ]
       ],
       "polygone_ref": null,
@@ -1357,36 +1507,40 @@
       "indice": "Là où un lièvre blanchit en hiver, et où son chasseur aux oreilles à pinceaux suit ses cycles",
       "polygone": [
         [
-          0.1459,
-          0.3291
+          0.125,
+          0.265
         ],
         [
-          0.1307,
-          0.3562
+          0.15,
+          0.25
         ],
         [
-          0.1093,
-          0.3562
+          0.19,
+          0.252
         ],
         [
-          0.0941,
-          0.3291
+          0.22,
+          0.27
         ],
         [
-          0.0941,
-          0.2909
+          0.225,
+          0.32
         ],
         [
-          0.1093,
-          0.2638
+          0.21,
+          0.36
         ],
         [
-          0.1307,
-          0.2638
+          0.17,
+          0.37
         ],
         [
-          0.1459,
-          0.2909
+          0.14,
+          0.362
+        ],
+        [
+          0.122,
+          0.32
         ]
       ],
       "polygone_ref": null,
@@ -1407,36 +1561,40 @@
       "indice": "Là où une espèce ingénieure barre le ruisseau et crée un étang plein de nouveaux habitants",
       "polygone": [
         [
-          0.1359,
-          0.4891
+          0.06,
+          0.445
         ],
         [
-          0.1207,
-          0.5162
+          0.085,
+          0.43
         ],
         [
-          0.0993,
-          0.5162
+          0.11,
+          0.415
         ],
         [
-          0.0841,
-          0.4891
+          0.14,
+          0.418
         ],
         [
-          0.0841,
-          0.4509
+          0.16,
+          0.44
         ],
         [
-          0.0993,
-          0.4238
+          0.165,
+          0.47
         ],
         [
-          0.1207,
-          0.4238
+          0.15,
+          0.49
         ],
         [
-          0.1359,
-          0.4509
+          0.1,
+          0.492
+        ],
+        [
+          0.065,
+          0.485
         ]
       ],
       "polygone_ref": null,
@@ -1457,36 +1615,44 @@
       "indice": "Là où des poissons venus de la mer meurent sous les arbres et deviennent leur engrais",
       "polygone": [
         [
-          0.2259,
-          0.6391
+          0.115,
+          0.56
         ],
         [
-          0.2107,
-          0.6662
+          0.15,
+          0.545
         ],
         [
-          0.1893,
-          0.6662
+          0.19,
+          0.55
         ],
         [
-          0.1741,
-          0.6391
+          0.205,
+          0.58
         ],
         [
-          0.1741,
-          0.6009
+          0.2,
+          0.63
         ],
         [
-          0.1893,
-          0.5738
+          0.21,
+          0.67
         ],
         [
-          0.2107,
-          0.5738
+          0.185,
+          0.695
         ],
         [
-          0.2259,
-          0.6009
+          0.15,
+          0.69
+        ],
+        [
+          0.125,
+          0.665
+        ],
+        [
+          0.11,
+          0.62
         ]
       ],
       "polygone_ref": null,
@@ -1505,8 +1671,45 @@
       "feuillet_code": "ep-I-11",
       "titre_prive": "Le Détricotage — zone existante zf-p4-01 (haut gauche du plateau 4 : le versant de taïga qui se défait) — à vérifier sur l'image (jamais montré)",
       "indice": "Là où il y a si peu d'espèces que chaque lien compte : qu'un seul cède, et tout le versant suit",
-      "polygone": null,
-      "polygone_ref": "zf-p4-01",
+      "polygone": [
+        [
+          0.425,
+          0.29
+        ],
+        [
+          0.45,
+          0.27
+        ],
+        [
+          0.475,
+          0.3
+        ],
+        [
+          0.49,
+          0.36
+        ],
+        [
+          0.49,
+          0.42
+        ],
+        [
+          0.47,
+          0.47
+        ],
+        [
+          0.44,
+          0.48
+        ],
+        [
+          0.425,
+          0.44
+        ],
+        [
+          0.42,
+          0.36
+        ]
+      ],
+      "polygone_ref": null,
       "rang_case": null,
       "question_code": "QCM0397",
       "theme_secours": "ecosystemes",
@@ -1528,36 +1731,40 @@
       "indice": "Là où une fleur en forme de parabole suit le soleil de minuit pour réchauffer son cœur",
       "polygone": [
         [
-          0.6859,
-          0.8891
+          0.63,
+          0.865
         ],
         [
-          0.6707,
-          0.9162
+          0.65,
+          0.855
         ],
         [
-          0.6493,
-          0.9162
+          0.672,
+          0.858
         ],
         [
-          0.6341,
-          0.8891
+          0.685,
+          0.885
         ],
         [
-          0.6341,
-          0.8509
+          0.688,
+          0.92
         ],
         [
-          0.6493,
-          0.8238
+          0.678,
+          0.945
         ],
         [
-          0.6707,
-          0.8238
+          0.65,
+          0.945
         ],
         [
-          0.6859,
-          0.8509
+          0.63,
+          0.925
+        ],
+        [
+          0.622,
+          0.89
         ]
       ],
       "polygone_ref": null,
@@ -1578,36 +1785,40 @@
       "indice": "Là où un grand oiseau blanc pond beaucoup d'œufs les années à lemmings, et aucun les autres",
       "polygone": [
         [
-          0.7459,
-          0.6891
+          0.705,
+          0.64
         ],
         [
-          0.7307,
-          0.7162
+          0.72,
+          0.626
         ],
         [
-          0.7093,
-          0.7162
+          0.738,
+          0.63
         ],
         [
-          0.6941,
-          0.6891
+          0.746,
+          0.66
         ],
         [
-          0.6941,
-          0.6509
+          0.748,
+          0.695
         ],
         [
-          0.7093,
-          0.6238
+          0.735,
+          0.712
         ],
         [
-          0.7307,
-          0.6238
+          0.71,
+          0.712
         ],
         [
-          0.7459,
-          0.6509
+          0.698,
+          0.69
+        ],
+        [
+          0.698,
+          0.66
         ]
       ],
       "polygone_ref": null,
@@ -1629,36 +1840,44 @@
       "indice": "Là où une double fourrure tient chaud par moins quarante, les petits au centre du cercle",
       "polygone": [
         [
-          0.9259,
-          0.6191
+          0.842,
+          0.56
         ],
         [
-          0.9107,
-          0.6462
+          0.87,
+          0.542
         ],
         [
-          0.8893,
-          0.6462
+          0.905,
+          0.545
         ],
         [
-          0.8741,
-          0.6191
+          0.94,
+          0.552
         ],
         [
-          0.8741,
-          0.5809
+          0.955,
+          0.585
         ],
         [
-          0.8893,
-          0.5538
+          0.95,
+          0.635
         ],
         [
-          0.9107,
-          0.5538
+          0.92,
+          0.672
         ],
         [
-          0.9259,
-          0.5809
+          0.88,
+          0.676
+        ],
+        [
+          0.852,
+          0.66
+        ],
+        [
+          0.838,
+          0.61
         ]
       ],
       "polygone_ref": null,
@@ -1679,36 +1898,48 @@
       "indice": "Là où un champignon et une algue vivent ensemble en tapis pâle que broutent les rennes",
       "polygone": [
         [
-          0.6959,
-          0.4791
+          0.612,
+          0.41
         ],
         [
-          0.6807,
-          0.5062
+          0.64,
+          0.395
         ],
         [
-          0.6593,
-          0.5062
+          0.68,
+          0.4
         ],
         [
-          0.6441,
-          0.4791
+          0.705,
+          0.405
         ],
         [
-          0.6441,
-          0.4409
+          0.735,
+          0.425
         ],
         [
-          0.6593,
-          0.4138
+          0.74,
+          0.47
         ],
         [
-          0.6807,
-          0.4138
+          0.725,
+          0.492
         ],
         [
-          0.6959,
-          0.4409
+          0.68,
+          0.49
+        ],
+        [
+          0.64,
+          0.495
+        ],
+        [
+          0.615,
+          0.475
+        ],
+        [
+          0.608,
+          0.44
         ]
       ],
       "polygone_ref": null,
@@ -1731,8 +1962,57 @@
       "feuillet_code": "ep-III-03",
       "titre_prive": "À qui trouvera une page blanche — zone existante zf-p4-05 (haut droit du plateau 4 ; la défense prise dans le pergélisol, si elle est peinte là) — à vérifier sur l'image (jamais montré)",
       "indice": "Là où le sol reste gelé toute l'année et garde des restes d'animaux d'un autre âge",
-      "polygone": null,
-      "polygone_ref": "zf-p4-05",
+      "polygone": [
+        [
+          0.598,
+          0.738
+        ],
+        [
+          0.628,
+          0.762
+        ],
+        [
+          0.66,
+          0.785
+        ],
+        [
+          0.69,
+          0.775
+        ],
+        [
+          0.705,
+          0.745
+        ],
+        [
+          0.72,
+          0.718
+        ],
+        [
+          0.75,
+          0.73
+        ],
+        [
+          0.755,
+          0.78
+        ],
+        [
+          0.73,
+          0.83
+        ],
+        [
+          0.68,
+          0.84
+        ],
+        [
+          0.64,
+          0.83
+        ],
+        [
+          0.608,
+          0.8
+        ]
+      ],
+      "polygone_ref": null,
       "rang_case": null,
       "question_code": "QCM0385",
       "theme_secours": "geologie",
@@ -1752,8 +2032,45 @@
       "feuillet_code": "ep-I-15",
       "titre_prive": "Le dernier blanc — zone existante zf-p4-06 (droite du plateau 4, avant les dalles du pôle) — à vérifier sur l'image (jamais montré)",
       "indice": "Là où la glace de mer fond sous les pattes du grand chasseur blanc des phoques",
-      "polygone": null,
-      "polygone_ref": "zf-p4-06",
+      "polygone": [
+        [
+          0.79,
+          0.355
+        ],
+        [
+          0.815,
+          0.345
+        ],
+        [
+          0.84,
+          0.35
+        ],
+        [
+          0.87,
+          0.37
+        ],
+        [
+          0.885,
+          0.395
+        ],
+        [
+          0.87,
+          0.415
+        ],
+        [
+          0.83,
+          0.42
+        ],
+        [
+          0.795,
+          0.415
+        ],
+        [
+          0.782,
+          0.39
+        ]
+      ],
+      "polygone_ref": null,
       "rang_case": null,
       "question_code": "QCM0176",
       "theme_secours": "perturbations",
