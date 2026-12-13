@@ -111,9 +111,11 @@ la migration 333 ne pose `effet_auto_json` qu'à la création (COALESCE). Depuis
 après les migrations, donc à `npm run db:migrate` : empreinte SHA-256 par fichier dans
 `gl_settings`, import tolérant des fichiers modifiés, rapport `gl.tenir.sync`, `GL_TENIR_SYNC=0`
 pour désactiver) et depuis Contenus → Chapitres (`GET/POST /api/gl/admin/tenir/catalogues[/sync]`,
-qui force). Le démarrage du serveur ne synchronise rien, et le cron de déploiement ne lance
-`db:migrate` que si une migration est en attente : un catalogue changé sans migration se pousse
-à la main (bouton, outil MCP `gl_tenir_catalogues` ou `npm run gl:import:tenir`).
+qui force). Le démarrage du serveur ne synchronise rien. Depuis le chantier G&L « finitions »
+(DEC-123), le cron de déploiement synchronise par empreinte après chaque déploiement
+(`scripts/gl-tenir-sync.js`, `npm run gl:tenir:sync`, migration ou non) ; le bouton de la console
+et l'outil MCP `gl_tenir_catalogues` forcent les empreintes, sans écraser un réglage déjà en base
+(seul `npm run gl:import:tenir -- --forcer` écrase les valeurs de `reglages-defaut`).
 
 ## Modules serveur
 
