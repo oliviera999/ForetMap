@@ -26,7 +26,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-finitions-integra
 | --- | --- | --- | --- | --- | --- | --- |
 | `zones-1` | donnees | 1 | — | seuils | Opus | en cours (lancé à 15:59) |
 | `deploie-1` | exploit | 1 | — | fumée | Opus | fusionné (580333636) |
-| `tablette-4` | ecrans | 1 | — | fumée | Opus | en cours (lancé à 15:59) |
+| `tablette-4` | ecrans | 1 | — | fumée | Opus | fusionné (62fd412d7) |
 | `zones-2` | donnees | 2 | `zones-1` | seuils | Opus | à faire |
 | `allege-1` | ecrans | 2 | `tablette-4` | fumée | Opus | à faire |
 
@@ -36,7 +36,7 @@ Sessions de lot lancées : 3 sur 5. Reprises lancées : 0 sur 3.
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 1 / 3 | | | | |
+| 1 | 2 / 3 | | | | |
 | 2 | 0 / 2 | | | | |
 
 ## Mesures de départ du banc
@@ -67,6 +67,7 @@ trouvées, attendus manqués)
 | Heure | Lot | Commit | Banc | Remarque |
 | --- | --- | --- | --- | --- |
 | 16:28 | `deploie-1` | `580333636` | fumée vert (15/15) | 7 échecs `npm test` préexistants (remote-media, api.test) ; 1re synchro auto au déploiement suivant celui qui l'apporte |
+| 16:42 | `tablette-4` | `62fd412d7` | fumée vert | e2e G&L 22/22 ; Chromium 1255 absent (liens vers 1243) ; budget CSS 358,6/360 Ko |
 
 ## Questions pour Oliv
 
@@ -86,6 +87,8 @@ trouvées, attendus manqués)
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
 ### À relire
+
+- `tablette-4` : « Aucun autre camarade actif dans la caravane. » ; navigation du bas sur une ligne (au lieu de deux, règle de `ecrans-8` défaite) à 360 px ; titre « Gnomes & Licornes » masqué dans la barre d'élève sous 1 180 px de barre (tablette en 1024 px).
 
 ### À faire après chaque vague
 
