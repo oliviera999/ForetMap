@@ -115,6 +115,9 @@ const REGISTRE_ELEVE = [
   'src/gl/constants/glDiscoveryTour.js',
   'src/gl/constants/app-runtime.js',
   'src/gl/AppGL.jsx',
+  // Le shell connecté, chargé à la demande depuis `AppGL` (lot allege-1).
+  'src/gl/components/app/GLAppShell.jsx',
+  'src/gl/components/app/GLShellLoadBoundary.jsx',
   // La table de jeu (lot ecrans-7) : plaques de rôle, jetons, barre d'un élève.
   'src/gl/utils/glTableDeJeu.js',
   // La gemme unique (DEC-114) : le jeton de verre `GLJetonGemme` a quitté les écrans (lot fin-1).
