@@ -36,7 +36,7 @@ Sessions de lot lancées : 3 sur 5. Reprises lancées : 0 sur 3.
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 3 / 3 | | | | |
+| 1 | 3 / 3 | #867 (18:16) | `c0a5a9f` | (en attente) | (en attente) |
 | 2 | 0 / 2 | | | | |
 
 ## Mesures de départ du banc
@@ -69,6 +69,12 @@ trouvées, attendus manqués)
 | 16:28 | `deploie-1` | `580333636` | fumée vert (15/15) | 7 échecs `npm test` préexistants (remote-media, api.test) ; 1re synchro auto au déploiement suivant celui qui l'apporte |
 | 16:42 | `tablette-4` | `62fd412d7` | fumée vert | e2e G&L 22/22 ; Chromium 1255 absent (liens vers 1243) ; budget CSS 358,6/360 Ko |
 | 17:32 | `zones-1` | `6effca162` | seuils vert ; alertes écart L-G (3), gemmes diff. P2 +36 %, reculs moy. P1 | Alertes expliquées par le lot (témoins P3/P4 non touchés bougent autant ; 2e trajectoire les ramène) : fusion |
+
+Clôture de la vague 1 (`bf252f4`) : lint, format, test:ui 7798/7798, test:content, build, check:runtime,
+check:bundle (510,1 / 511 Ko) verts ; e2e G&L 92 passés, 1 ignoré (liens `chromium-1255 → 1243` et
+`ffmpeg-1013 → 1011` sous `/opt/pw-browsers`) ; `npm test` 7 échecs connus (`remote-media` ×4, `api.test.js` ×3) ;
+banc 15/15, 0 violation, 0 réponse 5xx, 0 fuite. Seul attendu manqué nouveau : `carnetComplet` en `multi-appareils`
+P1 (0 %, 60 % au départ), scénario non rejouable d'une passe à l'autre : bruit, pas une alerte.
 
 ## Questions pour Oliv
 
