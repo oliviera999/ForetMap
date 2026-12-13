@@ -95,6 +95,22 @@ describe('GLTopBar', () => {
       expect(within(banniere).queryByText('?')).toBeNull();
     });
 
+    test('pseudo long (DEC-124) : nom complet au survol et dans le nom du bouton du compte', () => {
+      const pseudo = 'Bartholomeo-Licorne-des-Brumes-x';
+      expect(pseudo).toHaveLength(32);
+      const { unmount } = render(
+        barreEleve({ auth: { displayName: pseudo, userType: 'gl_player' } }),
+      );
+      const nom = within(screen.getByTestId('gl-topbar-compte')).getByText(pseudo);
+      expect(nom).toHaveClass('gl-user-name');
+      expect(nom).toHaveAttribute('title', pseudo);
+      expect(screen.getByTestId('gl-topbar-compte-bouton')).toHaveAccessibleName(pseudo);
+      unmount();
+      // Hors table (barre classique) : même attribut.
+      render(barreEleve({ table: false, auth: { displayName: pseudo, userType: 'gl_player' } }));
+      expect(screen.getByText(pseudo)).toHaveAttribute('title', pseudo);
+    });
+
     test('commandes de l’élève (DEC-111) : à droite de la barre, après la bourse', () => {
       render(
         barreEleve({

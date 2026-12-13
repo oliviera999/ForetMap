@@ -326,7 +326,7 @@
 /*
  * ── Une barre d'élève en une ligne (étape 5) ──
  * Compte d'un élève (`.gl-topbar--table`, posée par `GLTopBar` quand la table est allumée) :
- * la marque, les onglets (qui défilent plutôt que de passer à la ligne), puis le médaillon
+ * la marque, les onglets (qui ne passent jamais à la ligne), puis le médaillon
  * rond de la mascotte et le nom — qui ouvrent « Mon profil » et « Déconnexion » — et la bourse
  * en jeton de verre. Le « ? » reste dans le dock. Le staff garde sa barre.
  */
@@ -425,6 +425,54 @@
   }
   .gl-table .gl-topbar--table .gl-user-name {
     max-width: 7rem;
+  }
+}
+/*
+ * Pseudo long (chantier « finitions », DEC-124) : c'est le nom, et lui seul, qui se raccourcit
+ * (points de suspension, nom complet au survol par `title` et lu en entier par un lecteur
+ * d'écran). Les onglets gardent leur largeur : aucun libellé n'est coupé ni ne passe à la ligne.
+ */
+.gl-table .gl-topbar--table .gl-tabs {
+  flex: none;
+}
+.gl-table .gl-topbar--table .gl-user--table {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.gl-table .gl-topbar--table .gl-user--table > * {
+  flex: none;
+}
+.gl-table .gl-topbar--table .gl-user--table > .gl-compte {
+  flex: 0 1 auto;
+  display: flex;
+  min-width: 0;
+}
+.gl-table .gl-topbar--table .gl-compte__bouton {
+  min-width: 0;
+  max-width: 100%;
+}
+.gl-table .gl-topbar--table .gl-compte__bouton .gl-user-name {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+/* Tablette (1024 px) : la marque cède sa place aux cinq onglets et au compte, plutôt que de
+   faire défiler la barre ou d'y couper un onglet. */
+@media (max-width: 1180px) {
+  .gl-table .gl-topbar--table .gl-brand-title {
+    display: none;
+  }
+}
+/* Téléphone (390 px) : les cinq onglets du bas tiennent chacun sur une ligne, chacun à sa
+   largeur ; en dessous de 375 px, la règle des deux lignes (DEC-111) reste. */
+@media (min-width: 375px) {
+  .gl-table .gl-bottom-nav--tous .gl-bottom-nav-item {
+    flex: 1 1 auto;
+  }
+  .gl-table .gl-bottom-nav--tous .gl-bottom-nav-item .gl-tab-label {
+    display: block;
+    white-space: nowrap;
+    overflow: visible;
+    overflow-wrap: normal;
   }
 }
 
