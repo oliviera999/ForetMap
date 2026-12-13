@@ -27,17 +27,17 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-finitions-integra
 | `zones-1` | donnees | 1 | — | seuils | Opus | fusionné (6effca162) |
 | `deploie-1` | exploit | 1 | — | fumée | Opus | fusionné (580333636) |
 | `tablette-4` | ecrans | 1 | — | fumée | Opus | fusionné (62fd412d7) |
-| `zones-2` | donnees | 2 | `zones-1` | seuils | Opus | à faire |
-| `allege-1` | ecrans | 2 | `tablette-4` | fumée | Opus | à faire |
+| `zones-2` | donnees | 2 | `zones-1` | seuils | Opus | fusionné (eb6fd3faf) |
+| `allege-1` | ecrans | 2 | `tablette-4` | fumée | Opus | fusionné (c80c58f1f) |
 
-Sessions de lot lancées : 3 sur 5. Reprises lancées : 0 sur 3.
+Sessions de lot lancées : 5 sur 5. Reprises lancées : 0 sur 3.
 
 ## Vagues
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 3 / 3 | #867 (18:16) | `c0a5a9f` | 1.277.0 (`2641287`) | 1.277.0 (redémarrage 18:21 UTC) |
-| 2 | 0 / 2 | | | | |
+| 2 | 2 / 2 | | | | |
 
 ## Mesures de départ du banc
 
@@ -69,6 +69,8 @@ trouvées, attendus manqués)
 | 16:28 | `deploie-1` | `580333636` | fumée vert (15/15) | 7 échecs `npm test` préexistants (remote-media, api.test) ; 1re synchro auto au déploiement suivant celui qui l'apporte |
 | 16:42 | `tablette-4` | `62fd412d7` | fumée vert | e2e G&L 22/22 ; Chromium 1255 absent (liens vers 1243) ; budget CSS 358,6/360 Ko |
 | 17:32 | `zones-1` | `6effca162` | seuils vert ; alertes écart L-G (3), gemmes diff. P2 +36 %, reculs moy. P1 | Alertes expliquées par le lot (témoins P3/P4 non touchés bougent autant ; 2e trajectoire les ramène) : fusion |
+| 19:33 | `zones-2` | `eb6fd3faf` | seuils vert ; alertes écart L-G, gemmes, reculs P3/P4 | 20 zones retracées, aucun octogone ; alertes lues comme bruit (2e passe les retourne) : fusion ; `cz-p4-07` à 0,0127 |
+| 19:33 | `allege-1` | `c80c58f1f` | fumée vert | JS avant connexion G&L 1 424,4 → 357,7 Ko ; plafond `gl.html` 363 / 304 Ko ; ForêtMap 510,9 / 511 Ko (redécoupage du bundler) |
 
 Clôture de la vague 1 (`bf252f4`) : lint, format, test:ui 7798/7798, test:content, build, check:runtime,
 check:bundle (510,1 / 511 Ko) verts ; e2e G&L 92 passés, 1 ignoré (liens `chromium-1255 → 1243` et
@@ -81,6 +83,7 @@ P1 (0 %, 60 % au départ), scénario non rejouable d'une passe à l'autre : brui
 | Heure | Erreur ou question | Options | Recommandation | Réponse |
 | --- | --- | --- | --- | --- |
 | 17:32 | `zones-1` : alertes de banc au régime seuils (écart L-G ×3, gemmes +36 % diff. P2, reculs moy. P1) | fusionner ; repasser à `--runs 10` ; bloquer | fusionner : expliquées par le bruit de trajectoire (plateaux témoins) ; le banc de clôture de vague recontrôle | autorisé d'avance (consigne du 13/12) |
+| 19:33 | `zones-2` : alertes de banc au régime seuils (écart L-G, gemmes, reculs à P3 et P4) | fusionner ; `--runs 10` ; bloquer | fusionner : une 2e passe du même catalogue les retourne ; le banc de clôture de vague recontrôle | autorisé d'avance (consigne du 13/12) |
 
 ## À poser en prod
 
@@ -108,11 +111,16 @@ P1 (0 %, 60 % au départ), scénario non rejouable d'une passe à l'autre : brui
 
 ### À relire
 
+- `zones-2` : zones posées sur un milieu faute de sujet peint : `cz-p3-02` (fleurs de printemps, fond d'automne : sol du sous-bois devant le cerf), `cz-p3-04` (dernier arbre de la crête ; l'ancien `zf-p3-11` était un ciel vide, possible si tu préfères « le ciel qui se vide »), `cz-p3-06` droséra (berge d'herbe de la tourbière), `cz-p3-07` sphaigne (tapis plat à droite de l'eau), `cz-p3-08` engoulevent (bruyère du premier plan), `cz-p4-01` lièvre blanc / lynx (taïga dense, en été), `cz-p4-03` saumon (la rivière ; l'ours hors du contour), `cz-p4-04` (épicéas qui s'éclaircissent vers la toundra) ; `titre_prive` de `cz-p3-04`, `cz-p3-09`, `cz-p4-04`, `cz-p4-09`, `cz-p4-10` encore « zone existante zf-… ». Proposition du lot (non faite) : tester dans le contenu que le point montré pour une page révélée (moyenne des sommets) tombe dans la zone.
+- `allege-1` : « Le jeu n'a pas pu s'ouvrir. Vérifiez le réseau, puis touchez « Réessayer ». » et le bouton « Réessayer ». Marge du plafond ForêtMap : 0,1 Ko (510,9 / 511).
+
 - `zones-1` : `cz-p2-08` (plantes endémiques) laissée en octogone, sur la mer et la presqu'île : l'accepter, la poser sur les arbustes fleuris du rivage près de la licorne, ou changer l'indice ; `cz-p1-07` suricates sur l'herbe rase devant le lion (pas de sable nu) ; `cz-p1-04` fourmis sur le chemin de terre du départ ; `cz-p2-04` La Grise sur la lisière au pied de la montagne (ancienne référence `zf-p2-05` dans les dunes, `polygone_ref` à null) ; `titre_prive` de `cz-p2-04` et `cz-p2-08` encore « zone existante zf-p2-0x » ; `cz-p2-06` cèdre à 0,0131 du plateau (borne 0,012). Mot « ennemi » dans la page `sort-savane-01` (pages de Sélène hors du filtre des mots interdits) : à dire si la règle doit les couvrir.
 
 - `tablette-4` : « Aucun autre camarade actif dans la caravane. » ; navigation du bas sur une ligne (au lieu de deux, règle de `ecrans-8` défaite) à 360 px ; titre « Gnomes & Licornes » masqué dans la barre d'élève sous 1 180 px de barre (tablette en 1024 px).
 
 ### À faire après chaque vague
+
+- `zones-2` : regarder `docs/captures/tenir-v2/zones-plateau-3.jpg` et `zones-plateau-4.jpg`. `chasse-zones` se synchronise au déploiement (cron de `deploie-1`, désormais en place).
 
 - `zones-1` : regarder `docs/captures/tenir-v2/zones-plateau-1.jpg` et `zones-plateau-2.jpg`. Catalogue `chasse-zones` à synchroniser (cron ou orchestratrice).
 
