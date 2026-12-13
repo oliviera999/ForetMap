@@ -25,6 +25,8 @@ const TELEPHONE = { width: 390, height: 844 };
 const GL = { 'X-Foretmap-Product': 'gl' };
 const INTERDITS = /faux|raté|perdu|monstre|ennemi|attaque|poursui|classement|corbeau|krâ|kraa/i;
 const CAPTURES = 'docs/captures/gl-interface/tablette-2';
+// Chantier « finitions », lot tablette-4 (DEC-124) : la bulle d'Olu avant la liste à relire.
+const CAPTURES_FINITIONS = 'docs/captures/gl-finitions/tablette-4';
 /** Dans la zone d'exemple `cz-p1-01` (centre 0,35 ; 0,30). */
 const ZONE_1 = { x: 0.36, y: 0.335 };
 const PREFIXE = 'cz-e2e-ind-';
@@ -228,6 +230,19 @@ test.describe('GL — lot tablette-2 : la fouille montre les indices ; tiroir et
     expect(m.page.w).toBeLessThanOrEqual(m.vue.w);
     await page.waitForTimeout(600);
     await page.screenshot({ path: `${CAPTURES}/hors-tour.png` });
+    // DEC-124 : Olu parle avant la liste à relire (une liste longue ne le pousse plus sous le pli).
+    const bulle = page.getByTestId('gl-tenir-action').getByTestId('gl-olu-bulle').first();
+    if (await bulle.count()) {
+      const avant = await bulle.evaluate(
+        (b, r) => !!(b.compareDocumentPosition(r) & Node.DOCUMENT_POSITION_FOLLOWING),
+        await relire.elementHandle(),
+      );
+      expect(avant, 'la bulle d’Olu précède la liste à relire').toBe(true);
+    }
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: `${CAPTURES_FINITIONS}/relire-1280x800.png` });
+    await page.setViewportSize(TABLETTE.viewport);
 
     // --- 2. La fouille : les indices sont dans la carte du moment ---
     await poster('/tenir/tour/ouvrir');
