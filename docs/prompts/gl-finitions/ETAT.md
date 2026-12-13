@@ -24,7 +24,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-finitions-integra
 
 | Lot | Couloir | Vague | Attend | Banc | Modèle | État |
 | --- | --- | --- | --- | --- | --- | --- |
-| `zones-1` | donnees | 1 | — | seuils | Opus | en cours (lancé à 15:59) |
+| `zones-1` | donnees | 1 | — | seuils | Opus | fusionné (6effca162) |
 | `deploie-1` | exploit | 1 | — | fumée | Opus | fusionné (580333636) |
 | `tablette-4` | ecrans | 1 | — | fumée | Opus | fusionné (62fd412d7) |
 | `zones-2` | donnees | 2 | `zones-1` | seuils | Opus | à faire |
@@ -36,7 +36,7 @@ Sessions de lot lancées : 3 sur 5. Reprises lancées : 0 sur 3.
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 2 / 3 | | | | |
+| 1 | 3 / 3 | | | | |
 | 2 | 0 / 2 | | | | |
 
 ## Mesures de départ du banc
@@ -68,11 +68,13 @@ trouvées, attendus manqués)
 | --- | --- | --- | --- | --- |
 | 16:28 | `deploie-1` | `580333636` | fumée vert (15/15) | 7 échecs `npm test` préexistants (remote-media, api.test) ; 1re synchro auto au déploiement suivant celui qui l'apporte |
 | 16:42 | `tablette-4` | `62fd412d7` | fumée vert | e2e G&L 22/22 ; Chromium 1255 absent (liens vers 1243) ; budget CSS 358,6/360 Ko |
+| 17:32 | `zones-1` | `6effca162` | seuils vert ; alertes écart L-G (3), gemmes diff. P2 +36 %, reculs moy. P1 | Alertes expliquées par le lot (témoins P3/P4 non touchés bougent autant ; 2e trajectoire les ramène) : fusion |
 
 ## Questions pour Oliv
 
 | Heure | Erreur ou question | Options | Recommandation | Réponse |
 | --- | --- | --- | --- | --- |
+| 17:32 | `zones-1` : alertes de banc au régime seuils (écart L-G ×3, gemmes +36 % diff. P2, reculs moy. P1) | fusionner ; repasser à `--runs 10` ; bloquer | fusionner : expliquées par le bruit de trajectoire (plateaux témoins) ; le banc de clôture de vague recontrôle | autorisé d'avance (consigne du 13/12) |
 
 ## À poser en prod
 
@@ -88,8 +90,12 @@ trouvées, attendus manqués)
 
 ### À relire
 
+- `zones-1` : `cz-p2-08` (plantes endémiques) laissée en octogone, sur la mer et la presqu'île : l'accepter, la poser sur les arbustes fleuris du rivage près de la licorne, ou changer l'indice ; `cz-p1-07` suricates sur l'herbe rase devant le lion (pas de sable nu) ; `cz-p1-04` fourmis sur le chemin de terre du départ ; `cz-p2-04` La Grise sur la lisière au pied de la montagne (ancienne référence `zf-p2-05` dans les dunes, `polygone_ref` à null) ; `titre_prive` de `cz-p2-04` et `cz-p2-08` encore « zone existante zf-p2-0x » ; `cz-p2-06` cèdre à 0,0131 du plateau (borne 0,012). Mot « ennemi » dans la page `sort-savane-01` (pages de Sélène hors du filtre des mots interdits) : à dire si la règle doit les couvrir.
+
 - `tablette-4` : « Aucun autre camarade actif dans la caravane. » ; navigation du bas sur une ligne (au lieu de deux, règle de `ecrans-8` défaite) à 360 px ; titre « Gnomes & Licornes » masqué dans la barre d'élève sous 1 180 px de barre (tablette en 1024 px).
 
 ### À faire après chaque vague
+
+- `zones-1` : regarder `docs/captures/tenir-v2/zones-plateau-1.jpg` et `zones-plateau-2.jpg`. Catalogue `chasse-zones` à synchroniser (cron ou orchestratrice).
 
 - `deploie-1` : rien. Constat à faire par l'orchestratrice (7 bis) : plus d'écart d'empreinte une fois le déploiement suivant passé ; sinon synchronisation par le connecteur, un fichier à la fois.
