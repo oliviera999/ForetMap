@@ -25,7 +25,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-finitions-integra
 | Lot | Couloir | Vague | Attend | Banc | Modèle | État |
 | --- | --- | --- | --- | --- | --- | --- |
 | `zones-1` | donnees | 1 | — | seuils | Opus | en cours (lancé à 15:59) |
-| `deploie-1` | exploit | 1 | — | fumée | Opus | fusionné (4aa9479db) |
+| `deploie-1` | exploit | 1 | — | fumée | Opus | fusionné (580333636) |
 | `tablette-4` | ecrans | 1 | — | fumée | Opus | en cours (lancé à 15:59) |
 | `zones-2` | donnees | 2 | `zones-1` | seuils | Opus | à faire |
 | `allege-1` | ecrans | 2 | `tablette-4` | fumée | Opus | à faire |
@@ -66,7 +66,7 @@ trouvées, attendus manqués)
 
 | Heure | Lot | Commit | Banc | Remarque |
 | --- | --- | --- | --- | --- |
-| 16:28 | `deploie-1` | `4aa9479db` | fumée vert (15/15) | 7 échecs `npm test` préexistants (remote-media, api.test) ; 1re synchro auto au déploiement suivant celui qui l'apporte |
+| 16:28 | `deploie-1` | `580333636` | fumée vert (15/15) | 7 échecs `npm test` préexistants (remote-media, api.test) ; 1re synchro auto au déploiement suivant celui qui l'apporte |
 
 ## Questions pour Oliv
 
