@@ -25,7 +25,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-finitions-integra
 | Lot | Couloir | Vague | Attend | Banc | Modèle | État |
 | --- | --- | --- | --- | --- | --- | --- |
 | `zones-1` | donnees | 1 | — | seuils | Opus | en cours (lancé à 15:59) |
-| `deploie-1` | exploit | 1 | — | fumée | Opus | en cours (lancé à 15:59) |
+| `deploie-1` | exploit | 1 | — | fumée | Opus | fusionné (4aa9479db) |
 | `tablette-4` | ecrans | 1 | — | fumée | Opus | en cours (lancé à 15:59) |
 | `zones-2` | donnees | 2 | `zones-1` | seuils | Opus | à faire |
 | `allege-1` | ecrans | 2 | `tablette-4` | fumée | Opus | à faire |
@@ -36,7 +36,7 @@ Sessions de lot lancées : 3 sur 5. Reprises lancées : 0 sur 3.
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 0 / 3 | | | | |
+| 1 | 1 / 3 | | | | |
 | 2 | 0 / 2 | | | | |
 
 ## Mesures de départ du banc
@@ -66,6 +66,7 @@ trouvées, attendus manqués)
 
 | Heure | Lot | Commit | Banc | Remarque |
 | --- | --- | --- | --- | --- |
+| 16:28 | `deploie-1` | `4aa9479db` | fumée vert (15/15) | 7 échecs `npm test` préexistants (remote-media, api.test) ; 1re synchro auto au déploiement suivant celui qui l'apporte |
 
 ## Questions pour Oliv
 
@@ -87,3 +88,5 @@ trouvées, attendus manqués)
 ### À relire
 
 ### À faire après chaque vague
+
+- `deploie-1` : rien. Constat à faire par l'orchestratrice (7 bis) : plus d'écart d'empreinte une fois le déploiement suivant passé ; sinon synchronisation par le connecteur, un fichier à la fois.
