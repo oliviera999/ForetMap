@@ -27,8 +27,8 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-finitions-integra
 | `zones-1` | donnees | 1 | — | seuils | Opus | en cours (lancé à 15:59) |
 | `deploie-1` | exploit | 1 | — | fumée | Opus | en cours (lancé à 15:59) |
 | `tablette-4` | ecrans | 1 | — | fumée | Opus | en cours (lancé à 15:59) |
-| `zones-2` | donnees | 2 | `zones-1` | seuils | Opus | en cours (lancé à 15:59) |
-| `allege-1` | ecrans | 2 | `tablette-4` | fumée | Opus | en cours (lancé à 15:59) |
+| `zones-2` | donnees | 2 | `zones-1` | seuils | Opus | à faire |
+| `allege-1` | ecrans | 2 | `tablette-4` | fumée | Opus | à faire |
 
 Sessions de lot lancées : 3 sur 5. Reprises lancées : 0 sur 3.
 
