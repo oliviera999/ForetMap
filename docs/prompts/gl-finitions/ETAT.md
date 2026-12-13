@@ -37,7 +37,7 @@ Sessions de lot lancées : 5 sur 5. Reprises lancées : 0 sur 3.
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 3 / 3 | #867 (18:16) | `c0a5a9f` | 1.277.0 (`2641287`) | 1.277.0 (redémarrage 18:21 UTC) |
-| 2 | 2 / 2 | | | | |
+| 2 | 2 / 2 | #868 (20:13 UTC) | `5a5cbfd` | 1.278.0 (`6a8605b`) | 1.278.0 (redémarrage 20:18 UTC) |
 
 ## Mesures de départ du banc
 
@@ -99,6 +99,18 @@ P1 (0 %, 60 % au départ), scénario non rejouable d'une passe à l'autre : brui
   un fichier à la fois (journal ci-dessous). 19:40 UTC : aucun écart sur 19 catalogues.
 - Écart de schéma hors G&L, préexistant et hors chantier : index `visit_tutorials.idx_visit_tutorials_active_sort`
   (prod `is_active, sort_order` ; attendu `map_id, is_active, sort_order`), « à reprendre en migration ». Pour Oliv.
+
+## Déploiement de la vague 2 (section 7 bis)
+
+- 20:18 UTC : v1.278.0 servie, révision `6a8605b`, schéma 408/408, aucune migration en attente.
+- Le nouveau cron de `deploie-1` a synchronisé `chasse-zones` seul, sans `force` (rapport du 20:18:27 UTC : 36 lignes,
+  0 erreur, empreinte `a02017198586`) ; les 18 autres catalogues `a_jour`, `reglages-defaut` non réécrit.
+  20:29 UTC : aucun écart. Aucune écriture de l'orchestratrice pour cette vague.
+
+## Fin du chantier
+
+Les deux vagues sont en prod (v1.278.0) ; 5 lots sur 5 fusionnés, 0 reprise, aucune migration. Écritures en prod :
+deux synchronisations de catalogue (vague 1), journalisées ci-dessous.
 
 ## Écritures en prod
 
