@@ -11,14 +11,26 @@
  *    `Etc/GMT±N` dans lequel il est 10 h (ou 23 h) au moment du passage ;
  *  - journal (AUTO_DEPLOY_LOG) : au-delà de 5 Mo, ramené à ses 2 000 dernières lignes **dans le
  *    même fichier** (même inode : la crontab l'a ouvert en ajout) ;
- *  - « Aucune mise à jour » : une fois par heure au plus quand le journal existe.
+ *  - « Aucune mise à jour » : une fois par heure au plus quand le journal existe ;
+ *  - catalogues « Tenir à deux » (chantier G&L « finitions », DEC-123) : à chaque déploiement
+ *    d'un nouveau commit, `scripts/gl-tenir-sync.js` (ici un faux, qui note son passage) est
+ *    lancé une fois, après `db:migrate` et avant le redémarrage ; `DEPLOY_GL_TENIR_SYNC=0` le
+ *    saute ; un passage sans nouveau commit ne le lance pas ; son échec alerte sans rollback ;
+ *    un catalogue synchronisé sur un déploiement « sans impact processus » demande le
+ *    redémarrage.
  */
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { BASH, startFakeServer, makeSandbox, runCron } = require('./helpers/deployCronSandbox');
+const {
+  BASH,
+  startFakeServer,
+  makeSandbox,
+  pushRemoteCommit,
+  runCron,
+} = require('./helpers/deployCronSandbox');
 const { bashPath } = require('./helpers/resolveBash');
 
 const skip = !BASH || process.platform === 'win32';
@@ -196,6 +208,197 @@ test(
         const run = await runCron(sandbox, server.baseUrl, absent);
         assert.match(run.out, /Aucune mise à jour/);
       }
+    });
+  },
+);
+
+// --- Catalogues « Tenir à deux » (DEC-123) -------------------------------------------------
+
+/**
+ * Bac à sable de déploiement : faux `gl-tenir-sync.js`, faux `post-deploy-check.js` (réussit) et
+ * `package.json` dont `db:migrate` note son passage — tous non suivis par git. La trace
+ * (`trace.log`) dit l'ordre : `migrate`, puis `sync restart=<absent|present>` (le repère
+ * `tmp/restart.txt`, que le cron pose pour redémarrer sans DEPLOY_SECRET, n'existe pas encore
+ * quand la synchronisation passe avant le redémarrage).
+ */
+function fakeDeployScripts(sandbox) {
+  const trace = path.join(sandbox.root, 'trace.log');
+  const restartFile = path.join(sandbox.app, 'tmp', 'restart.txt');
+  fs.writeFileSync(
+    path.join(sandbox.app, 'scripts', 'gl-tenir-sync.js'),
+    `const fs = require('fs');
+const etat = fs.existsSync(${JSON.stringify(restartFile)}) ? 'present' : 'absent';
+fs.appendFileSync(${JSON.stringify(trace)}, 'sync restart=' + etat + '\\n');
+const mode = process.env.TEST_SYNC_MODE || 'rien';
+if (mode === 'echec') {
+  console.error('[gl:tenir:sync] ÉCHEC : base injoignable ou illisible (ECONNREFUSED).');
+  process.exit(1);
+}
+if (mode === 'touche') {
+  console.log('[gl:tenir:sync] fichier=reglages-defaut status=synchronise upserted=1 desactives=0 errorsTotal=0');
+} else if (mode === 'erreur') {
+  console.log('[gl:tenir:sync] fichier=olu-lignes status=erreur upserted=0 desactives=0 errorsTotal=1 — illisible');
+} else {
+  console.log('[gl:tenir:sync] Catalogues : rien à synchroniser.');
+}
+`,
+  );
+  fs.writeFileSync(path.join(sandbox.app, 'scripts', 'post-deploy-check.js'), 'process.exit(0);\n');
+  fs.writeFileSync(
+    path.join(sandbox.app, 'package.json'),
+    JSON.stringify({
+      name: 'bac-a-sable',
+      private: true,
+      scripts: {
+        'db:migrate': `node -e "require('fs').appendFileSync(${JSON.stringify(trace).replace(/"/g, '\\"')}, 'migrate\\n')"`,
+      },
+    }),
+  );
+  return {
+    restartFile,
+    trace: () =>
+      fs.existsSync(trace) ? fs.readFileSync(trace, 'utf8').split('\n').filter(Boolean) : [],
+  };
+}
+
+async function withDeploySandbox(fn) {
+  const sandbox = makeSandbox();
+  const server = await startFakeServer({ frontend: 'dist' });
+  try {
+    const prevSha = sandbox.git('rev-parse', 'HEAD').trim();
+    await fn({ sandbox, server, prevSha, fakes: fakeDeployScripts(sandbox) });
+  } finally {
+    await server.close();
+    fs.rmSync(sandbox.root, { recursive: true, force: true });
+  }
+}
+
+const DEPLOY_FAST = {
+  DEPLOY_QUIET_SECONDS: '0',
+  DEPLOY_READY_TIMEOUT_SECONDS: '0',
+  DEPLOY_RECHECK_DELAY_SECONDS: '0',
+};
+
+test(
+  'catalogues : synchronisés une fois, après la migration et avant le redémarrage',
+  { skip },
+  async () => {
+    await withDeploySandbox(async ({ sandbox, server, fakes }) => {
+      const remoteSha = pushRemoteCommit(sandbox, {
+        'server.js': '// nouvelle version\n',
+        'migrations/999_essai.sql': 'SELECT 1;\n',
+      });
+      const run = await runCron(sandbox, server.baseUrl, {
+        ...DEPLOY_FAST,
+        DEPLOY_AUTO_MIGRATE: '1',
+        TEST_SYNC_MODE: 'touche',
+      });
+      assert.equal(run.code, 0, run.out);
+      assert.deepEqual(fakes.trace(), ['migrate', 'sync restart=absent']);
+      assert.ok(fs.existsSync(fakes.restartFile), 'redémarrage fait après la synchronisation');
+      assert.match(run.out, /Synchronisation des catalogues « Tenir à deux »/);
+      assert.match(run.out, /fichier=reglages-defaut status=synchronise/);
+      assert.match(run.out, /Déploiement terminé avec succès/);
+      assert.equal(sandbox.git('rev-parse', 'HEAD').trim(), remoteSha);
+      assert.doesNotMatch(run.alerts, /catalogues|Catalogues|Rollback/);
+    });
+  },
+);
+
+test(
+  'catalogues : lancés aussi sans migration ; DEPLOY_GL_TENIR_SYNC=0 les saute',
+  { skip },
+  async () => {
+    await withDeploySandbox(async ({ sandbox, server, fakes }) => {
+      pushRemoteCommit(sandbox, { 'server.js': '// v2\n' });
+      const run = await runCron(sandbox, server.baseUrl, DEPLOY_FAST);
+      assert.equal(run.code, 0, run.out);
+      assert.deepEqual(fakes.trace(), ['sync restart=absent']);
+    });
+    await withDeploySandbox(async ({ sandbox, server, fakes }) => {
+      pushRemoteCommit(sandbox, { 'server.js': '// v2\n' });
+      const run = await runCron(sandbox, server.baseUrl, {
+        ...DEPLOY_FAST,
+        DEPLOY_GL_TENIR_SYNC: '0',
+      });
+      assert.equal(run.code, 0, run.out);
+      assert.deepEqual(fakes.trace(), []);
+      assert.doesNotMatch(run.out, /Synchronisation des catalogues/);
+      assert.match(run.out, /Déploiement terminé avec succès/);
+    });
+  },
+);
+
+test('catalogues : un passage sans nouveau commit ne les lance pas', { skip }, async () => {
+  await withDeploySandbox(async ({ sandbox, server, fakes }) => {
+    const run = await runCron(sandbox, server.baseUrl, {
+      ...DEPLOY_FAST,
+      TEST_SYNC_MODE: 'touche',
+    });
+    assert.equal(run.code, 0, run.out);
+    assert.match(run.out, /Aucune mise à jour/);
+    assert.deepEqual(fakes.trace(), []);
+  });
+});
+
+test('catalogues : un échec du script alerte, sans rollback', { skip }, async () => {
+  await withDeploySandbox(async ({ sandbox, server, fakes }) => {
+    const remoteSha = pushRemoteCommit(sandbox, { 'server.js': '// v2\n' });
+    const run = await runCron(sandbox, server.baseUrl, { ...DEPLOY_FAST, TEST_SYNC_MODE: 'echec' });
+    assert.equal(run.code, 0, run.out);
+    assert.deepEqual(fakes.trace(), ['sync restart=absent']);
+    assert.match(run.out, /Synchronisation des catalogues en échec \(code 1\)/);
+    assert.match(run.out, /Déploiement terminé avec succès/);
+    assert.doesNotMatch(run.out, /ROLLBACK/);
+    assert.equal(sandbox.git('rev-parse', 'HEAD').trim(), remoteSha);
+    assert.match(run.alerts, /Synchronisation catalogues ÉCHEC/);
+    assert.ok(fs.existsSync(fakes.restartFile), 'le redémarrage prévu a lieu quand même');
+  });
+});
+
+test(
+  'catalogues : un fichier en erreur est dit et alerté, le déploiement continue',
+  { skip },
+  async () => {
+    await withDeploySandbox(async ({ sandbox, server }) => {
+      pushRemoteCommit(sandbox, { 'server.js': '// v2\n' });
+      const run = await runCron(sandbox, server.baseUrl, {
+        ...DEPLOY_FAST,
+        TEST_SYNC_MODE: 'erreur',
+      });
+      assert.equal(run.code, 0, run.out);
+      assert.match(run.out, /fichier=olu-lignes status=erreur/);
+      assert.match(run.alerts, /Catalogues en erreur.*fichier=olu-lignes status=erreur/);
+      assert.match(run.out, /Déploiement terminé avec succès/);
+    });
+  },
+);
+
+test(
+  'catalogues : déploiement sans impact processus — un fichier synchronisé demande le redémarrage, rien à synchroniser non',
+  { skip },
+  async () => {
+    await withDeploySandbox(async ({ sandbox, server, fakes }) => {
+      pushRemoteCommit(sandbox, { 'README.md': '# doc\n' });
+      const run = await runCron(sandbox, server.baseUrl, {
+        ...DEPLOY_FAST,
+        TEST_SYNC_MODE: 'touche',
+      });
+      assert.equal(run.code, 0, run.out);
+      assert.match(run.out, /Redémarrage différé/);
+      assert.match(run.out, /Catalogue\(s\) synchronisé\(s\) : redémarrage demandé/);
+      assert.ok(fs.existsSync(fakes.restartFile), 'redémarrage par tmp/restart.txt');
+    });
+    await withDeploySandbox(async ({ sandbox, server, fakes }) => {
+      pushRemoteCommit(sandbox, { 'README.md': '# doc\n' });
+      const run = await runCron(sandbox, server.baseUrl, {
+        ...DEPLOY_FAST,
+        TEST_SYNC_MODE: 'rien',
+      });
+      assert.equal(run.code, 0, run.out);
+      assert.deepEqual(fakes.trace(), ['sync restart=absent']);
+      assert.match(run.out, /Aucun redémarrage applicatif/);
+      assert.ok(!fs.existsSync(fakes.restartFile), 'aucun redémarrage');
     });
   },
 );
