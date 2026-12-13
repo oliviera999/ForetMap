@@ -34,19 +34,28 @@ export function GLLoginFrame({ className = '', children }) {
   );
 }
 
-/**
- * Repli pendant le téléchargement d'un morceau du jeu : le fond de la table et le « Chargement… »
- * des onglets d'`AppGL` (`.gl-tab-loading`). Jamais une attente sans sortie : un échec passe la
- * main à `GLShellLoadBoundary`, qui propose de réessayer.
- */
-export function GLShellLoading() {
+/** Le fond de la table (`.gl-table`) sous un écran d'attente ou d'échec de chargement. */
+export function GLTableBackdrop({ children }) {
   const table = useGlTableDeJeu(tableDeJeuActive(null));
   return (
     <main
       className={`gl-auth auth-wrap${table.active ? ` ${table.className}` : ''}`}
       style={table.style}
     >
-      <div className="gl-tab-loading" role="status" aria-busy="true" aria-label="Chargement" />
+      {children}
     </main>
+  );
+}
+
+/**
+ * Repli pendant le téléchargement d'un morceau du jeu : le fond de la table et le « Chargement… »
+ * des onglets d'`AppGL` (`.gl-tab-loading`). Jamais une attente sans sortie : un échec passe la
+ * main à `GLShellLoadBoundary`, qui propose de réessayer.
+ */
+export function GLShellLoading() {
+  return (
+    <GLTableBackdrop>
+      <div className="gl-tab-loading" role="status" aria-busy="true" aria-label="Chargement" />
+    </GLTableBackdrop>
   );
 }

@@ -1,6 +1,7 @@
 import { Component } from 'react';
 import { isScreenLoadError, resetFailedScreens } from '../../../shared/lazyScreen.jsx';
 import { GLButton } from '../ui/GLButton.jsx';
+import { GLTableBackdrop } from './GLLoginFrame.jsx';
 
 /** Texte de la fiche du lot `allege-1` : l'écran peut être celui d'une tablette d'équipe (« vous »). */
 export const GL_SHELL_LOAD_FAILED_MESSAGE =
@@ -50,15 +51,18 @@ export class GLShellLoadBoundary extends Component {
     const { error } = this.state;
     if (!error) return this.props.children;
     if (!isScreenLoadError(error)) throw error;
+    // Même présentation qu'un contenu G&L qui ne se charge pas (`GLContentPage`), sur la table.
     const content = (
-      <main className="gl-auth auth-wrap">
-        <div className="gl-panel gl-shell-load-error" role="alert">
+      <GLTableBackdrop>
+        <div className="gl-panel gl-error" role="alert">
           <p>{GL_SHELL_LOAD_FAILED_MESSAGE}</p>
-          <GLButton type="button" onClick={this.retry}>
-            Réessayer
-          </GLButton>
+          <div className="gl-inline-actions">
+            <GLButton type="button" onClick={this.retry}>
+              Réessayer
+            </GLButton>
+          </div>
         </div>
-      </main>
+      </GLTableBackdrop>
     );
     return this.props.frame ? this.props.frame(content) : content;
   }
