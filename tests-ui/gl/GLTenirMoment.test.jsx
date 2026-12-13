@@ -663,6 +663,31 @@ describe('GLTenirMoment', () => {
       expect(findForbiddenString(relire.textContent)).toBeNull();
     });
 
+    test('la bulle d’Olu passe avant la liste à relire (DEC-124)', () => {
+      for (const table of [false, true]) {
+        const { unmount } = render(
+          <GLTenirMoment
+            moment={momentDeLEquipe({})}
+            gameId={7}
+            chasse={{ carnet }}
+            olu={olu}
+            table={table}
+          />,
+        );
+        const carte = screen.getByTestId('gl-tenir-moment-carte');
+        const bulle = screen.getAllByTestId('gl-olu-bulle')[0];
+        const relire = screen.getByTestId('gl-tenir-relire');
+        // Carte du moment, puis Olu, puis la liste : une liste longue ne pousse plus Olu sous le pli.
+        expect(
+          carte.compareDocumentPosition(bulle) & Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy();
+        expect(
+          bulle.compareDocumentPosition(relire) & Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy();
+        unmount();
+      }
+    });
+
     test('au tableau (« Le tour se joue au tableau. ») et à l’ouverture du tour : même chose', () => {
       const { rerender } = render(
         <GLTenirMoment
