@@ -1,8 +1,6 @@
 {
   "description": "Violations de frontière d’import recensées (règle foretmap/import-boundaries-baseline, en avertissement). Ne retirer que des entrées résorbées : node scripts/import-boundaries-baseline.js --write",
   "violations": [
-    "src/gl/AppGL -> src/components/DialogShell",
-    "src/gl/AppGL -> src/hooks/useAppVersion",
     "src/gl/components/GLBoardMascot -> src/utils/visitMascotState",
     "src/gl/components/GLChaptersAdminView -> src/components/MediaLibraryMenu",
     "src/gl/components/GLFeuilletPopover -> src/components/DialogShell",
@@ -35,6 +33,8 @@
     "src/gl/components/admin/content-library/GLContentLibraryConsultSection -> src/components/MediaLibraryMenu",
     "src/gl/components/admin/glQcmPreviewGlossaryUi -> src/utils/glGlossaryAutolink",
     "src/gl/components/admin/glQcmPreviewGlossaryUi -> src/utils/glLoreGlossaryAutolink",
+    "src/gl/components/app/GLAppShell -> src/components/DialogShell",
+    "src/gl/components/app/GLAppShell -> src/hooks/useAppVersion",
     "src/gl/components/ui/GLMarkdownEditor -> src/components/MarkdownTextarea",
     "src/gl/context/GlMapOverlaySettingsContext -> src/utils/appPublicSettings",
     "src/gl/hooks/useGLBoardAmbientBehavior -> src/utils/mascotBehaviorEngine",

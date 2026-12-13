@@ -43,8 +43,10 @@ test('plus de bouton de musique des zones dans l’application', () => {
 });
 
 test('AppGL ne pilote plus aucune musique', () => {
-  const app = read('src/gl/AppGL.jsx');
-  assert.doesNotMatch(app, /useGLZoneMusic|useGLPlateauMusic|MusicPlayer|zoneMusic/);
+  // `AppGL` et le shell connecté qu'il charge à la demande (lot allege-1).
+  for (const f of ['src/gl/AppGL.jsx', 'src/gl/components/app/GLAppShell.jsx']) {
+    assert.doesNotMatch(read(f), /useGLZoneMusic|useGLPlateauMusic|MusicPlayer|zoneMusic/, f);
+  }
 });
 
 test('l’éditeur de zones du prof garde l’aperçu d’une piste', () => {

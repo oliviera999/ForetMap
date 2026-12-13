@@ -36,13 +36,23 @@ import './styles/gl-theme.css';
 import './styles/gl-tenir.css';
 // La table de jeu (lot ecrans-7) : après `gl-tenir.css`, elle l'habille sous `.gl-table`.
 import './styles/gl-table.css';
+import { Suspense } from 'react';
 import { AppGL } from './AppGL.jsx';
 import { ErrorBoundary } from '../components/ErrorBoundary.jsx';
-import { ImageLightboxProvider } from '../shared/components/ImageLightboxProvider.jsx';
-import { AppDialogsProvider } from '../shared/components/AppDialogsProvider.jsx';
 import { isPrivacyNoticePath } from '../shared/privacy/privacyNoticePath.js';
-import { PrivacyNoticePage } from '../shared/privacy/PrivacyNoticePage.jsx';
+import { lazyScreen } from '../shared/lazyScreen.jsx';
+import { GLLoginFrame, GLShellLoading } from './components/app/GLLoginFrame.jsx';
+import { GLShellLoadBoundary } from './components/app/GLShellLoadBoundary.jsx';
 import { installDragReleaseClickGuard } from '../shared/platform/dragReleaseClickGuard.js';
+
+// Notice « Vos données » : page à part, chargée à la demande (lot `allege-1`, `DEC-125`). Les
+// fournisseurs de dialogues et de visionneuse vivent avec le jeu connecté
+// (`components/app/GLAppShell.jsx`) : l'écran de connexion n'en consomme aucun.
+const PrivacyNoticePage = lazyScreen(() =>
+  import('../shared/privacy/PrivacyNoticePage.jsx').then((m) => ({
+    default: m.PrivacyNoticePage,
+  })),
+);
 
 installDragReleaseClickGuard();
 document.body.classList.add('gl-body');
@@ -53,13 +63,19 @@ const showPrivacyNotice = isPrivacyNoticePath(window.location.pathname);
 ReactDOM.createRoot(document.getElementById('root')).render(
   <ErrorBoundary>
     {showPrivacyNotice ? (
-      <PrivacyNoticePage product="gl" />
+      <GLShellLoadBoundary frame={(content) => <GLLoginFrame>{content}</GLLoginFrame>}>
+        <Suspense
+          fallback={
+            <GLLoginFrame>
+              <GLShellLoading />
+            </GLLoginFrame>
+          }
+        >
+          <PrivacyNoticePage product="gl" />
+        </Suspense>
+      </GLShellLoadBoundary>
     ) : (
-      <AppDialogsProvider>
-        <ImageLightboxProvider>
-          <AppGL />
-        </ImageLightboxProvider>
-      </AppDialogsProvider>
+      <AppGL />
     )}
   </ErrorBoundary>,
 );

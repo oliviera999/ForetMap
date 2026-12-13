@@ -80,8 +80,8 @@ test('ESLint : nouvelle violation en erreur, violation recensée en avertissemen
   assert.equal(freshMsgs[0].severity, 2);
 
   const [known] = await eslint.lintText(
-    "import DialogShell from '../components/DialogShell.jsx';\nexport default DialogShell;\n",
-    { filePath: abs('src/gl/AppGL.jsx') },
+    "import DialogShell from '../../../components/DialogShell.jsx';\nexport default DialogShell;\n",
+    { filePath: abs('src/gl/components/app/GLAppShell.jsx') },
   );
   const knownMsgs = known.messages.filter((m) => m.ruleId?.startsWith('foretmap/'));
   assert.equal(knownMsgs.length, 1, JSON.stringify(known.messages));

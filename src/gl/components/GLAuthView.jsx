@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from 'react';
 
 import { withAppBase } from '../../shared/appBase.js';
 import { apiGL } from '../services/apiGL.js';
-import { setGlSocketIoAllowWebsocket } from '../realtime/glSocketClient.js';
+import { setGlSocketIoAllowWebsocket } from '../utils/glSocketIoTransport.js';
 import { GLBrandHub } from './GLBrandHub.jsx';
 import { GLIntroOverlay, hasSeenGlIntro } from './GLIntroOverlay.jsx';
 import { tableDeJeuActive, useGlTableDeJeu } from '../utils/glTableDeJeu.js';

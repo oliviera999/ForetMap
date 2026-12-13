@@ -35,6 +35,10 @@ import { io } from 'socket.io-client';
 import { withAppBase } from '../../shared/appBase.js';
 import { isSocketAuthRejection } from '../../utils/realtimeAuthRejection.js';
 import { getSocketIoClientOptions } from '../../utils/socketIoClientOptions.js';
+import {
+  glSocketIoAllowWebsocket,
+  setGlSocketIoAllowWebsocket,
+} from '../utils/glSocketIoTransport.js';
 
 /**
  * Salle refusée par le serveur : nombre de refus d'affilée, minuteur du prochain réabonnement,
@@ -61,15 +65,12 @@ import { getSocketIoClientOptions } from '../../utils/socketIoClientOptions.js';
 /** @type {Map<string, GlSocketEntry>} */
 const byToken = new Map();
 
-/** Aligné sur `realtime.allow_websocket` de GET /api/gl/auth/config. */
-let allowWebsocket = false;
-
-/**
- * @param {boolean} value
+/*
+ * WebSocket permis ou non (`realtime.allow_websocket` de GET /api/gl/auth/config) : le drapeau
+ * vit dans `utils/glSocketIoTransport.js`, que l'écran de connexion pose sans charger ce client
+ * (lot `allege-1`). Réexporté ici pour les appelants du jeu connecté.
  */
-export function setGlSocketIoAllowWebsocket(value) {
-  allowWebsocket = value === true;
-}
+export { setGlSocketIoAllowWebsocket };
 
 function bump(map, key, delta) {
   const next = (map.get(key) || 0) + delta;
@@ -264,7 +265,7 @@ export function acquireGlSocket(token) {
   }
   const socket = io(withAppBase(''), {
     path: '/socket.io',
-    ...getSocketIoClientOptions({ allowWebsocket }),
+    ...getSocketIoClientOptions({ allowWebsocket: glSocketIoAllowWebsocket() }),
     auth: { token: key },
   });
   entry = {
@@ -437,7 +438,7 @@ export function resetGlSocketClientForTests() {
     }
   }
   byToken.clear();
-  allowWebsocket = false;
+  setGlSocketIoAllowWebsocket(false);
 }
 
 /** Nombre de connexions ouvertes (tests). */
