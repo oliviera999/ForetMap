@@ -455,25 +455,29 @@
   flex: 0 1 auto;
   min-width: 0;
 }
-/* Tablette (1024 px) : la marque cède sa place aux cinq onglets et au compte, plutôt que de
-   faire défiler la barre ou d'y couper un onglet. */
-@media (max-width: 1180px) {
+/* La marque ne se raccourcit pas : quand la barre n'a plus la place des cinq onglets, de la
+   marque et du compte (tablette en 1024 px), elle cède sa place, plutôt que de faire défiler la
+   barre ou d'y couper un onglet. Requête de conteneur : le seuil suit la largeur de la barre,
+   que fixe la somme des onglets et du compte, pas un seuil d'écran. */
+.gl-table .gl-topbar--table {
+  container: gl-barre-eleve / inline-size;
+}
+@container gl-barre-eleve (max-width: 1180px) {
   .gl-table .gl-topbar--table .gl-brand-title {
     display: none;
   }
 }
-/* Téléphone (390 px) : les cinq onglets du bas tiennent chacun sur une ligne, chacun à sa
-   largeur ; en dessous de 375 px, la règle des deux lignes (DEC-111) reste. */
-@media (min-width: 375px) {
-  .gl-table .gl-bottom-nav--tous .gl-bottom-nav-item {
-    flex: 1 1 auto;
-  }
-  .gl-table .gl-bottom-nav--tous .gl-bottom-nav-item .gl-tab-label {
-    display: block;
-    white-space: nowrap;
-    overflow: visible;
-    overflow-wrap: normal;
-  }
+/* Téléphone : les cinq onglets du bas tiennent chacun sur une ligne, chacun à sa largeur ; le
+   libellé suit la largeur de l'écran (15 px à 390 px) plutôt que de passer à la ligne. */
+.gl-table .gl-bottom-nav--tous .gl-bottom-nav-item {
+  flex: 1 1 auto;
+}
+.gl-table .gl-bottom-nav--tous .gl-bottom-nav-item .gl-tab-label {
+  display: block;
+  font-size: min(var(--gl-table-petit), 3.85vw);
+  white-space: nowrap;
+  overflow: visible;
+  overflow-wrap: normal;
 }
 
 /* Une seule couche de matière sur un petit écran : bois uni, cadres minces. */

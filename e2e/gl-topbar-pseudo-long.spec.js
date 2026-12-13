@@ -4,7 +4,7 @@
  * Un élève au pseudo de 32 caractères ouvre « La caravane » puis le Marché : c'est le pseudo
  * (et lui seul) qui se raccourcit, avec des points de suspension, son nom complet restant
  * lisible au survol et par un lecteur d'écran ; aucun libellé d'onglet n'est coupé ni ne passe
- * à la ligne, à 1024 × 768, 1280 × 800 et 390 × 844.
+ * à la ligne, à 1024 × 768, 1280 × 800 et 390 × 844 (et 360 × 740, sans capture demandée).
  *
  * Captures : docs/captures/gl-finitions/tablette-4/topbar-pseudo-long-<taille>.png.
  */
@@ -21,6 +21,7 @@ const TAILLES = [
   { nom: '1024x768', width: 1024, height: 768 },
   { nom: '1280x800', width: 1280, height: 800 },
   { nom: '390x844', width: 390, height: 844 },
+  { nom: '360x740', width: 360, height: 740 },
 ];
 
 async function seedEleveAuPseudoLong() {
@@ -132,7 +133,10 @@ test.describe('GL barre du haut — pseudo long (DEC-124)', () => {
       await page.getByRole('tab', { name: 'Marché' }).click();
       await expect(page.getByText('Comment fonctionne le marché ?')).toBeVisible();
       // La barre se mesure en haut de page (le clic sur un sous-onglet peut avoir fait défiler).
-      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        window.scrollTo(0, 0);
+      });
       await page.waitForTimeout(400);
 
       const m = await mesurer(page);
