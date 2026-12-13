@@ -9,6 +9,24 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : zones de chasse des plateaux 1 et 2 posées sur le dessin
+
+- `data/gl/tenir/chasse-zones.json` : dix zones des plateaux 1 (Tropiques africains) et 2 (Sahara & Méditerranée) sont retracées sur le fond de plateau de production (`GL_plateau-1_tropiques-africains.jpg`, `GL_plateau-2_sahara-mediterranee.jpg`) à la place des octogones provisoires, qui tombaient à côté des dessins (`DEC-122`). Plateau 1 : `cz-p1-02` couvre les grandes feuilles du sous-bois où l'okapi peut se cacher, `cz-p1-04` le sol nu du sous-bois au départ, `cz-p1-07` la savane rase devant le lion, hors des acacias. Plateau 2 : `cz-p2-01` la dune, `cz-p2-02` le buisson sec en dormance, `cz-p2-03` l'arbuste du désert, `cz-p2-04` la lisière où la terre s'épuise au pied de la montagne (contour en clair au lieu de `zf-p2-05`, pris sur un autre fond et tombé dans les dunes), `cz-p2-05` l'arganier et ses chèvres, `cz-p2-06` le cèdre de l'Atlas, `cz-p2-07` la garrigue de lavandes. Aucune zone n'en chevauche une autre.
+- `cz-p2-08` (plantes endémiques) garde son octogone provisoire : ni le sujet ni le milieu de l'indice ne se lit sur le fond.
+- Test de contenu `tests/content/gl-chasse-zones-dessin.test.js` (plateaux 1 et 2) : plus d'octogone provisoire hors liste, aucun chevauchement, surfaces entre 0,003 et 0,012 du plateau hors exceptions listées. Planches `docs/captures/tenir-v2/zones-plateau-1.jpg` et `zones-plateau-2.jpg`.
+
+### Corrigé — G&L : Olu avant la relecture, la barre du haut, « camarade » (DEC-124)
+
+- Tablette d'équipe, hors du tour : la bulle d'Olu vient juste après la carte du moment, avant « En attendant, relisez vos indices. » ; une longue liste ne la pousse plus sous le pli.
+- Barre du haut d'un élève (table allumée) : c'est le pseudo, et lui seul, qui se raccourcit avec des points de suspension (nom complet au survol et lu en entier par un lecteur d'écran) ; aucun onglet n'est coupé ni ne défile, à 1024 × 768, 1280 × 800 et 390 × 844. Quand la barre manque de place (tablette en 1024 px), la marque « Gnomes & Licornes » cède la sienne ; sur téléphone, les cinq onglets du bas tiennent chacun sur une ligne.
+- Marché : « Aucun autre camarade actif dans la caravane. » remplace « Aucun autre joueur actif… » ; l'exception du test des mots du voyage est retirée.
+
+### Modifié — G&L : le déploiement synchronise les catalogues « Tenir à deux »
+
+- Nouveau script `npm run gl:tenir:sync` (`scripts/gl-tenir-sync.js`) : synchronise par empreinte les catalogues de `data/gl/tenir/` (jamais `--forcer`), une ligne par fichier touché ou « Catalogues : rien à synchroniser », `--dry-run`, `GL_TENIR_SYNC=0` respecté ; code 1 seulement si la base est injoignable.
+- Le cron de déploiement (`scripts/auto-deploy-cron.sh`) le lance à chaque nouveau commit tiré, migration ou non, après `db:migrate` et avant le redémarrage (`DEPLOY_GL_TENIR_SYNC=0` pour le sauter). Un catalogue synchronisé sur un déploiement « sans impact processus » demande le redémarrage ; un échec alerte sans rollback. Plus de synchronisation à la main après chaque vague (DEC-123).
+- Docs : le bouton de la console et l'outil MCP `gl_tenir_catalogues` forcent les empreintes sans écraser un réglage déjà en base ; seul `npm run gl:import:tenir -- --forcer` écrase les valeurs de `reglages-defaut`.
+
 ### Ajouté — G&L : kit du chantier « finitions »
 
 - `docs/prompts/gl-finitions/` : orchestration, règles communes, registre `DEC-121` à `DEC-126`, plan et cinq fiches de lot (zones de chasse des plateaux 1 à 4 posées sur le dessin, synchronisation des catalogues par le cron de déploiement, trois retouches de la tablette et de la barre du haut, allègement de l'écran de connexion G&L) ; sous-agent `.claude/agents/gl-finitions-lot.md`. Documentation seulement, aucun code.
