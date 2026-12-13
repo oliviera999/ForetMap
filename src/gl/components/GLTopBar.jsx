@@ -163,7 +163,9 @@ export function GLTopBar({
               <GLMascotRenderer mascotId={playerMascotId} size={36} />
             </span>
           ) : null}
-          <span className="gl-user-name">{nomAffiche}</span>
+          <span className="gl-user-name" title={nomAffiche}>
+            {nomAffiche}
+          </span>
         </button>
         {compteOuvert ? (
           <div className="gl-compte__menu" id={compteId}>
@@ -207,7 +209,9 @@ export function GLTopBar({
         </span>
       ) : null}
       {bourse}
-      <span className="gl-user-name">{nomAffiche}</span>
+      <span className="gl-user-name" title={nomAffiche}>
+        {nomAffiche}
+      </span>
       {canSwitchGlPlayerView ? (
         <>
           {glViewMode !== 'native' && typeof onGlViewModeNative === 'function' ? (

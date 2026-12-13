@@ -31,13 +31,15 @@ Le reste suit seul, car tout lit `IMPORT_ORDER` :
 - **Synchronisation par empreinte** (`lib/glTenirSync.js`) : dans `initSchema()`, après les
   migrations (donc `npm run db:migrate` / `db:init`), un fichier dont le SHA-256 a changé est
   rechargé en mode tolérant ; `GL_TENIR_SYNC=0` coupe ; en `NODE_ENV=test` il faut
-  `GL_TENIR_SYNC=1`. **Le démarrage du serveur ne synchronise rien**, et le cron de déploiement
-  ne lance `db:migrate` que si une migration est en attente : un catalogue changé sans migration
-  se pousse en prod à la main (bouton de la carte, outil MCP ou CLI ci-dessous).
+  `GL_TENIR_SYNC=1`. **Le démarrage du serveur ne synchronise rien**, mais le cron de
+  déploiement synchronise par empreinte après chaque déploiement (`scripts/gl-tenir-sync.js`,
+  `npm run gl:tenir:sync`, migration ou non ; chantier « finitions », DEC-123) : un catalogue
+  changé est servi aux élèves dès que son commit arrive en prod.
 - **Carte d'administration** : Contenus → Chapitres → « Catalogues Tenir à deux »
   (`GET/POST /api/gl/admin/tenir/catalogues[/sync]`, `routes/gl/admin-tenir-catalogues.js`).
-- **Outil MCP** `gl_tenir_catalogues` (`status`, `sync`). La route (donc le bouton et l'outil)
-  **force** : empreintes ignorées, fichier rechargé même inchangé.
+- **Outil MCP** `gl_tenir_catalogues` (`status`, `sync`). Le bouton de la console et l'outil
+  MCP forcent les empreintes (fichier rechargé même inchangé), sans écraser un réglage déjà en
+  base : seul `npm run gl:import:tenir -- --forcer` écrase les valeurs de `reglages-defaut`.
 - **CLI** : `npm run gl:import:tenir -- --fichier <nom>|tous [--dry-run] [--strict] [--forcer]`.
 
 ## Tolérant ou strict

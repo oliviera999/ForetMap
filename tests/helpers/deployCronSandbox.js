@@ -3,8 +3,8 @@
 /**
  * Bac à sable pour exécuter réellement `scripts/auto-deploy-cron.sh` : dépôt applicatif jetable
  * avec son « origin », faux serveur HTTP, faux `fetch-dist-artifact.js` et `ops-alert.js`.
- * Utilisé par `tests/deploy-cron-restart.test.js`, `tests/deploy-cron-server-env.test.js` et
- * `tests/deploy-cron-post-check.test.js`.
+ * Utilisé par `tests/deploy-cron-restart.test.js`, `tests/deploy-cron-server-env.test.js`,
+ * `tests/deploy-cron-post-check.test.js` et `tests/auto-deploy-cron.test.js`.
  */
 
 const fs = require('node:fs');
@@ -93,13 +93,17 @@ function makeSandbox() {
   return { root, app, branch, git };
 }
 
-/** Pousse sur l'« origin » du bac à sable un commit qui ajoute `files` ({ chemin: contenu }). */
+/**
+ * Pousse sur l'« origin » du bac à sable un commit qui ajoute `files` ({ chemin: contenu }) ;
+ * les dossiers manquants (`migrations/…`) sont créés.
+ */
 function pushRemoteCommit(sandbox, files) {
   const work = path.join(sandbox.root, `work-${Date.now()}`);
   execFileSync('git', ['clone', '--quiet', path.join(sandbox.root, 'origin.git'), work], {
     env: gitEnv(),
   });
   for (const [rel, content] of Object.entries(files)) {
+    fs.mkdirSync(path.dirname(path.join(work, rel)), { recursive: true });
     fs.writeFileSync(path.join(work, rel), content);
   }
   const git = (...args) =>

@@ -331,11 +331,6 @@ const LISTE_BLANCHE = [
   ],
   [
     'src/gl/components/GLMarketView.jsx',
-    'Aucun autre joueur actif',
-    'à réécrire (proposition au rapport)',
-  ],
-  [
-    'src/gl/components/GLMarketView.jsx',
     'Les offres sont figées : un joueur',
     'à réécrire (proposition au rapport)',
   ],
