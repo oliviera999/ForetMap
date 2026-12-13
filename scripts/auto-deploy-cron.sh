@@ -34,6 +34,11 @@ set -euo pipefail
 #   0 pour désactiver. NB : le rollback annule le CODE, pas une migration BDD déjà
 #   appliquée (schéma forward-only) — d'où le snapshot pré-migration (scripts/db-backup.sh).
 # - DEPLOY_DB_PRE_MIGRATE_BACKUP : 1 (défaut) pour un dump BDD juste avant db:migrate.
+# - DEPLOY_GL_TENIR_SYNC : 1 (défaut) pour lancer scripts/gl-tenir-sync.js à chaque déploiement
+#   d'un nouveau commit (catalogues « Tenir à deux » de data/gl/tenir/, par empreinte, jamais
+#   `--forcer`), après db:migrate et avant le redémarrage ; 0 pour le sauter. Un échec ne fait
+#   qu'alerter : jamais de rollback pour lui, et un rollback ultérieur laisse les catalogues dans
+#   leur nouvel état (comme une migration). `GL_TENIR_SYNC=0` dans le `.env` coupe aussi le script.
 # - DEPLOY_READY_TIMEOUT_SECONDS : après un redémarrage, attendre au plus N s (défaut 120) que
 #   `GET /api/ready` réponde 200 avant `post-deploy-check` ; 0 pour ne pas attendre.
 # - DEPLOY_READY_POLL_SECONDS : intervalle entre deux sondes `/api/ready` (défaut 3).
@@ -94,6 +99,7 @@ DEPLOY_SOFT_CHANGE_REGEX="${DEPLOY_SOFT_CHANGE_REGEX:-${DEPLOY_SOFT_CHANGE_REGEX
 DEPLOY_SKIP_SYNC_VISIT_PACK_LIB="${DEPLOY_SKIP_SYNC_VISIT_PACK_LIB:-0}"
 DEPLOY_AUTO_ROLLBACK="${DEPLOY_AUTO_ROLLBACK:-1}"
 DEPLOY_DB_PRE_MIGRATE_BACKUP="${DEPLOY_DB_PRE_MIGRATE_BACKUP:-1}"
+DEPLOY_GL_TENIR_SYNC="${DEPLOY_GL_TENIR_SYNC:-1}"
 DEPLOY_READY_TIMEOUT_SECONDS="${DEPLOY_READY_TIMEOUT_SECONDS:-120}"
 DEPLOY_READY_POLL_SECONDS="${DEPLOY_READY_POLL_SECONDS:-3}"
 DEPLOY_RECHECK_DELAY_SECONDS="${DEPLOY_RECHECK_DELAY_SECONDS:-20}"
@@ -652,6 +658,35 @@ if [[ -n "$MIGRATE_REASON" ]]; then
       rollback_to
     fi
     exit 1
+  fi
+fi
+
+# Catalogues « Tenir à deux » (data/gl/tenir/*.json, chantier G&L « finitions », DEC-123) : avant,
+# ils n'étaient synchronisés que par `initSchema()`, donc seulement quand une migration attendait,
+# et chaque vague finissait par une synchronisation à la main. Désormais à chaque déploiement d'un
+# nouveau commit, migration ou non (si db:migrate vient de tourner, il a déjà synchronisé : le
+# script n'a rien à faire). Par empreinte et sans `--forcer` : un réglage déjà en base est gardé.
+# Après la migration (schéma à jour), avant le redémarrage (le serveur relu ne sert pas un cache
+# d'avant). Un échec alerte et le déploiement continue : jamais de rollback pour lui.
+if [[ "$DEPLOY_GL_TENIR_SYNC" != "0" ]] && [[ -f "$APP_DIR/scripts/gl-tenir-sync.js" ]]; then
+  log "Synchronisation des catalogues « Tenir à deux » (par empreinte)"
+  SYNC_RC=0
+  SYNC_OUT="$(node scripts/gl-tenir-sync.js 2>&1)" || SYNC_RC=$?
+  if [[ -n "$SYNC_OUT" ]]; then
+    printf '%s\n' "$SYNC_OUT"
+  fi
+  if [[ "$SYNC_RC" -ne 0 ]]; then
+    log "Synchronisation des catalogues en échec (code $SYNC_RC) : déploiement poursuivi, catalogues inchangés."
+    alert "Synchronisation catalogues ÉCHEC" "scripts/gl-tenir-sync.js a échoué (code $SYNC_RC) au déploiement $PREV_SHA -> $REMOTE_SHA : catalogues « Tenir à deux » non synchronisés, déploiement poursuivi. Relancer npm run gl:tenir:sync."
+  else
+    if grep -Eq 'status=(erreur|refuse)( |$)' <<<"$SYNC_OUT"; then
+      log "Catalogue(s) en erreur ou refusé(s) : voir les lignes ci-dessus."
+      alert "Catalogues en erreur" "Déploiement $PREV_SHA -> $REMOTE_SHA : un ou plusieurs catalogues « Tenir à deux » n'ont pas été synchronisés ($(grep -Eo 'fichier=[^ ]+ status=(erreur|refuse)' <<<"$SYNC_OUT" | paste -sd ' ' -))."
+    fi
+    if grep -Eq 'status=synchronise( |$)' <<<"$SYNC_OUT" && [[ "$DO_DEPLOY_RESTART" != "1" ]]; then
+      DO_DEPLOY_RESTART=1
+      log "Catalogue(s) synchronisé(s) : redémarrage demandé (le serveur ne doit pas servir un cache d'avant)."
+    fi
   fi
 fi
 

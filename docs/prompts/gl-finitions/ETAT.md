@@ -25,10 +25,10 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-finitions-integra
 | Lot | Couloir | Vague | Attend | Banc | Modèle | État |
 | --- | --- | --- | --- | --- | --- | --- |
 | `zones-1` | donnees | 1 | — | seuils | Opus | en cours (lancé à 15:59) |
-| `deploie-1` | exploit | 1 | — | fumée | Opus | en cours (lancé à 15:59) |
+| `deploie-1` | exploit | 1 | — | fumée | Opus | fusionné (580333636) |
 | `tablette-4` | ecrans | 1 | — | fumée | Opus | en cours (lancé à 15:59) |
-| `zones-2` | donnees | 2 | `zones-1` | seuils | Opus | en cours (lancé à 15:59) |
-| `allege-1` | ecrans | 2 | `tablette-4` | fumée | Opus | en cours (lancé à 15:59) |
+| `zones-2` | donnees | 2 | `zones-1` | seuils | Opus | à faire |
+| `allege-1` | ecrans | 2 | `tablette-4` | fumée | Opus | à faire |
 
 Sessions de lot lancées : 3 sur 5. Reprises lancées : 0 sur 3.
 
@@ -36,12 +36,28 @@ Sessions de lot lancées : 3 sur 5. Reprises lancées : 0 sur 3.
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 0 / 3 | | | | |
+| 1 | 1 / 3 | | | | |
 | 2 | 0 / 2 | | | | |
 
 ## Mesures de départ du banc
 
-En cours (vérificateur lancé à 13/12/2026 15:59, intégration `4be11e3`).
+Banc vert sur `dd6b2bf` (intégration, code identique à `4be11e3`) : 0 échec, 0 assertion, 0 erreur 5xx, 0 fuite de
+bourse sur 15 runs (`ensemble-unifie` ×10, `multi-appareils` ×5), `--runs 5 --seed 14`. Mots interdits : 200 par run, en
+avertissement (mode souple). Quelques interblocages InnoDB en `multi-appareils`, rejoués sans erreur. « Carnet » est la
+part des 5 runs à carnet complet. Voile : médiane / moyenne du résumé. Les autres colonnes donnent la médiane sur 5 runs,
+et la moyenne entre parenthèses.
+
+| Scénario · classe · plateau | Carnet | Écart L-G | Gemmes sorts/élève | Reculs lumière | Voile méd/moy % | Pages trouvées | Attendus manqués |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| ensemble-unifie · moyenne · P1 | 60 % | −1,9 (−0,33) | 1,05 (1,09) | 1 (0,8) | 25 / 20 | 8/8 (7,6) | carnetComplet, partGnomes |
+| ensemble-unifie · moyenne · P2 | 40 % | 0,9 (0,07) | 0,75 (0,82) | 1 (0,6) | 50 / 45 | 7/8 (7,0) | equipesSousVoile, partGnomes |
+| ensemble-unifie · moyenne · P3 | 20 % | 0,9 (0,39) | 0,95 (0,84) | 1 (0,6) | 100 / 80 | 8/10 (8,8) | equipesSousVoile |
+| ensemble-unifie · moyenne · P4 | 40 % | 0,3 (0,59) | 0,85 (0,77) | 0 (0,4) | 100 / 85 | 7/10 (7,8) | equipesSousVoile, partGnomes, doublePlafond |
+| ensemble-unifie · difficulté · P1 | 60 % | 0,42 (0,48) | 0,85 (0,96) | 1 (0,8) | 25 / 30 | 8/8 (7,4) | aucun |
+| ensemble-unifie · difficulté · P2 | 40 % | −0,42 (−0,54) | 0,95 (0,89) | 1 (0,8) | 75 / 75 | 7/8 (6,8) | equipesSousVoile, partGnomes |
+| ensemble-unifie · difficulté · P3 | 0 % | −0,42 (0,46) | 0,65 (0,65) | 1 (0,6) | 100 / 95 | 8/10 (7,4) | equipesSousVoile, partGnomes |
+| ensemble-unifie · difficulté · P4 | 40 % | 0,3 (0,06) | 1,3 (1,27) | 1 (0,6) | 100 / 95 | 8/10 (7,0) | equipesSousVoile, partGnomes, doublePlafond |
+| multi-appareils · moyenne · P1 | 60 % | −1,42 (−1,13) | 0,8 (0,76) | 1 (0,8) | 25 / 35 | 8/8 (7,6) | carnetComplet, partGnomes |
 
 (scénario · classe · plateau ; carnet, écart L-G, gemmes sorts/élève, reculs lumière, voile méd/moy %, pages
 trouvées, attendus manqués)
@@ -50,6 +66,7 @@ trouvées, attendus manqués)
 
 | Heure | Lot | Commit | Banc | Remarque |
 | --- | --- | --- | --- | --- |
+| 16:28 | `deploie-1` | `580333636` | fumée vert (15/15) | 7 échecs `npm test` préexistants (remote-media, api.test) ; 1re synchro auto au déploiement suivant celui qui l'apporte |
 
 ## Questions pour Oliv
 
@@ -71,3 +88,5 @@ trouvées, attendus manqués)
 ### À relire
 
 ### À faire après chaque vague
+
+- `deploie-1` : rien. Constat à faire par l'orchestratrice (7 bis) : plus d'écart d'empreinte une fois le déploiement suivant passé ; sinon synchronisation par le connecteur, un fichier à la fois.

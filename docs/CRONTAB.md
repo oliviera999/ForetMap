@@ -390,6 +390,7 @@ bash scripts/with-app-node.sh node scripts/purge-inactive-accounts.js --months=1
 | `DEPLOY_AUTO_MIGRATE`              | `0`                              | `1` pour `npm run db:migrate` quand `migrations/` change                                                                               |
 | `DEPLOY_AUTO_ROLLBACK`             | `1`                              | rollback code si `post-deploy-check` échoue après restart                                                                              |
 | `DEPLOY_DB_PRE_MIGRATE_BACKUP`     | `1`                              | snapshot BDD avant `db:migrate`                                                                                                        |
+| `DEPLOY_GL_TENIR_SYNC`             | `1`                              | synchronise les catalogues « Tenir à deux » (`scripts/gl-tenir-sync.js`, par empreinte) à chaque déploiement, avant le redémarrage     |
 | `DEPLOY_READY_TIMEOUT_SECONDS`     | `120`                            | après un redémarrage, attend au plus N s que `/api/ready` réponde 200 avant `post-deploy-check` (`0` : pas d'attente)                  |
 | `DEPLOY_RECHECK_DELAY_SECONDS`     | `20`                             | un `post-deploy-check` en échec est rejoué **une** fois après N s avant le rollback                                                    |
 | `BACKUP_RETENTION_DAYS`            | `14`                             | purge des dumps plus vieux que N jours                                                                                                 |
