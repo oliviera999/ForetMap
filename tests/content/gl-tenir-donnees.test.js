@@ -5,9 +5,9 @@
  *
  * Contrôles STATIQUES (toujours) : comptes attendus, 8/8/10/10 zones, une question de lecture
  * par zone, chaque sort du § 10 présent avec fenêtre et limite, aucune chaîne interdite, et
- * **au moins 8 zones par plateau avec géométrie** (les 36 polygones sont posés : 31 inline,
+ * **au moins 8 zones par plateau avec géométrie** (les 36 polygones sont posés inline,
  * tracés sur les fonds de plateau de production, planches `docs/captures/tenir-v2/zones-plateau-N.jpg`,
- * 5 par `polygone_ref` ; plateaux 1 et 2 retracés sur le fond de production les 09 et 13/12/2026,
+ * aucun par `polygone_ref` ; plateaux 1 et 2 retracés les 09 et 13/12/2026, 3 et 4 le 13/12/2026,
  * voir `gl-chasse-zones-dessin.test.js`). Une zone redessinée dans l'éditeur (Contenus → Chapitres → Zones de
  * chasse, « Exporter le JSON ») doit rester ≥ 3 points dans [0,1]. Chaque contrôle tombe sous
  * son propre nom, sans bloquer le job `test`.
