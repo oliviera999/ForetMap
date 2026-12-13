@@ -1,0 +1,12 @@
+{
+  "chantier": "gl-finitions",
+  "cale_sur": { "main": "5340789", "version": "1.276.4", "derniere_migration": "408", "date": "2026-12-13" },
+  "plafonds": { "sessions_de_lot": 5, "reprises": 3 },
+  "lots": [
+    { "id": "zones-1", "couloir": "donnees", "vague": 1, "titre": "Zones de chasse des plateaux 1 et 2 posées sur le dessin", "attend": [], "banc": "seuils", "migration": null, "modele": "opus", "effort": "high" },
+    { "id": "deploie-1", "couloir": "exploit", "vague": 1, "titre": "Le déploiement synchronise les catalogues", "attend": [], "banc": "fumee", "migration": null, "modele": "opus", "effort": "high" },
+    { "id": "tablette-4", "couloir": "ecrans", "vague": 1, "titre": "Olu avant la relecture, la barre du haut, « camarade »", "attend": [], "banc": "fumee", "migration": null, "modele": "opus", "effort": "medium" },
+    { "id": "zones-2", "couloir": "donnees", "vague": 2, "titre": "Zones de chasse des plateaux 3 et 4 posées sur le dessin", "attend": ["zones-1"], "banc": "seuils", "migration": null, "modele": "opus", "effort": "high" },
+    { "id": "allege-1", "couloir": "ecrans", "vague": 2, "titre": "L'écran de connexion G&L allégé, un plafond de poids", "attend": ["tablette-4"], "banc": "fumee", "migration": null, "modele": "opus", "effort": "high" }
+  ]
+}
