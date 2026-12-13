@@ -36,7 +36,7 @@ Sessions de lot lancées : 3 sur 5. Reprises lancées : 0 sur 3.
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 3 / 3 | #867 (18:16) | `c0a5a9f` | (en attente) | (en attente) |
+| 1 | 3 / 3 | #867 (18:16) | `c0a5a9f` | 1.277.0 (`2641287`) | 1.277.0 (redémarrage 18:21 UTC) |
 | 2 | 0 / 2 | | | | |
 
 ## Mesures de départ du banc
@@ -87,10 +87,22 @@ P1 (0 %, 60 % au départ), scénario non rejouable d'une passe à l'autre : brui
 | Lot | Clé ou table | Valeur | Raison | Posé le |
 | --- | --- | --- | --- | --- |
 
+## Déploiement de la vague 1 (section 7 bis)
+
+- 18:21 UTC : v1.277.0 servie, révision `2641287`, schéma 408/408, aucune migration en attente. Sauvegarde `db_backup`
+  du 13/12 à 02:00 UTC (moins de 26 h), `auto_deploy` à jour.
+- 18:42 UTC (plus de 10 min après le déploiement) : écarts sur `chasse-zones` et `reglages-defaut`. C'était prévu par
+  `deploie-1` : le déploiement qui apporte le nouveau cron exécute encore l'ancien. Synchronisés par le connecteur,
+  un fichier à la fois (journal ci-dessous). 19:40 UTC : aucun écart sur 19 catalogues.
+- Écart de schéma hors G&L, préexistant et hors chantier : index `visit_tutorials.idx_visit_tutorials_active_sort`
+  (prod `is_active, sort_order` ; attendu `map_id, is_active, sort_order`), « à reprendre en migration ». Pour Oliv.
+
 ## Écritures en prod
 
 | Heure | Outil, action | Avant | Après |
 | --- | --- | --- | --- |
+| 19:15 UTC | `gl_tenir_catalogues` `sync` `chasse-zones` (dry_run à 18:49 : 36 lignes, 0 erreur) | base `216408a76e77`, dépôt `d9a52fc1481e` | 36 lignes, 0 erreur, base `d9a52fc1481e` |
+| 19:32 UTC | `gl_tenir_catalogues` `sync` `reglages-defaut` (dry_run à 19:25 : 0 erreur) | base `8bf11d2b3a53`, `gameplay.tenir_marche_annonces` source `défaut` | base `92fe499cc254` ; 61 lignes « upsert », valeurs inchangées (`ON DUPLICATE KEY UPDATE updated_at = updated_at`) : les 56 clés `gameplay.tenir_*` identiques à la lecture de départ, `gameplay.tenir_marche_annonces` = `false` source `base` |
 
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
