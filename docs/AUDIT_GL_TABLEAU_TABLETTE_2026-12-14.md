@@ -1,5 +1,14 @@
 # Audit G&L — ce qui s'affiche au tableau et sur tablette, et ce qu'on peut y toucher — 14 décembre 2026
 
+> **État (14/12/2026, soir)** — chantier mené le jour même, plan
+> `docs/superpowers/plans/2026-12-14-gl-tableau-projection.md` (décisions D1 à D9 du prof, § 7) :
+> vague 1 (L1 Olu, L2 plumes, L3 données, L4a/L4b projection, L5 tablette) fusionnée par #874
+> (v1.279.0) ; vague 2 (L6, projection pilotée depuis le poste) et corrections des relectures
+> garde-fous et science par la PR suivante. **Traités** : T1 à T10 et T12. **Ouvert** : T11 (la
+> file des demandes n'est servie qu'au prof). **Non décidés** (hors plan) : piste C (tablette
+> télécommande) et piste D (mode classe de la console) ; T9 et T10 (tablette au tableau) sont
+> livrés mais restent à confirmer par le prof.
+
 Instantané daté (code de `main` en v1.278.3). Point de départ, un retour du prof : « Au tableau
 (peut-être aussi sur tablette), peu de choses sont projetées ou possibles pendant le tour quand
 tout se fait au tableau. Un élève ne peut pas prendre la souris pour cliquer directement sur la

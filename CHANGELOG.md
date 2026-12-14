@@ -9,6 +9,16 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Ajouté / Corrigé — G&L : au tableau, les élèves jouent sur la projection (vague 2) et relectures de la vague 1
+
+Plan `docs/superpowers/plans/2026-12-14-gl-tableau-projection.md`, lot L6, puis corrections des relectures garde-fous et science.
+
+- **Projection pilotée depuis le poste** : ouverte dans un onglet du poste du prof (compte prof du même navigateur), la projection agit pour l'équipe qui a la main, au tableau et pendant le jeu — « Lancer les dés » (ou la saisie des faces), « Répondre à la question » (présentée par la projection, choix en grandes lignes), sonde (le paysage s'arme seul), « Fouiller », « On passe » sur une péripétie. Interrupteur « Les élèves jouent au tableau » (mémorisé par onglet). Le même lien sur un autre poste reste en lecture seule ; aucun droit ni aucune route ne change (le serveur rejoue les gestes du prof). Cibles de 64 px. `apiGLCompte` / `getGlCompteSession` (`src/gl/services/apiGL.js`), option `api` des hooks `useGlChasse`, `useGlQuestionDeCase`, `useGlTenirTour` ; `src/gl/hooks/useProjectionPilote.js`, `src/gl/components/tenir/projection/GLProjectionCommande.jsx`.
+- **Olu (relectures)** : quatre phrases fausses corrigées — le dé gris (« Le dé gris dit {n} » donnait la face plus le bonus), olu-30 (« Un Gnome a lu ce qu'une Licorne a trouvé », faux une fois sur deux), olu-46 (Farce : la mascotte qui danse est celle d'une autre équipe), olu-18 (l'Opératrice ou l'Opérateur répond, pas la ou le Gestionnaire) ; « la caravane » ne désigne plus une seule équipe ; nombres de réglage en `{n}` ; olu-51 éteinte (la péripétie ne se passe pas en projection) ; lignes du passage de main, de la question posée et du camp reformulées ; nouvelle clé `quand` `sansEffet` (arrivée sans effet de case).
+- **Projection (relectures)** : le dé gris montre la vraie face (`voile_avance` porte désormais `faces`) et l'avance réelle (« Le voile avance de {n} cases ») ; Olu se tait pendant les dés et le verdict ; « {équipe} : sondez le paysage » (`GET /tenir/tour` sert `sondeDue` à la projection) ; « {équipe} a joué ses dés et ses fouilles. » ; la phrase d'arrivée ne prend que l'effet écrit par le moteur ; « Pages à faire tenir ».
+- Docs : `docs/reference/gl/deroule-partie.md` (« Et sans tablettes ? » : écran étendu, projection jouable), `docs/reference/gl/guide-du-mj.md` (« La projection »), `docs/API.md`, `docs/GL_TENIR_A_DEUX.md`. Tests : `tests-ui/gl/apiGLCompte.test.js`, `useProjectionPilote.test.jsx`, `GLProjectionCommande.test.jsx`, `GLProjectionOlu.test.jsx`, `GLProjectionPagesEnAttente.test.jsx`, e2e `e2e/gl-tenir-projection-pilotee.spec.js`.
+- Gardes remises au vert (rouges sur `main`) : empreinte de schéma (migration 410), inventaire des frontières d'import (`GLGuestDemoBoard`).
+
 ### Ajouté / Corrigé — G&L : le tour au tableau, la projection montre tout le tour de l'équipe active
 
 Suite de l'audit du 14/12/2026 (`docs/AUDIT_GL_TABLEAU_TABLETTE_2026-12-14.md`) ; plan `docs/superpowers/plans/2026-12-14-gl-tableau-projection.md` (décisions D1 à D9 du prof).
