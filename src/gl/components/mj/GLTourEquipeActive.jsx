@@ -145,6 +145,7 @@ export function GLTourEquipeActive({
               fouilleMode={chasse.fouilleMode}
               onFouille={chasse.fouiller}
               presentation="tenir"
+              tourCourant={tenir?.round?.number ?? null}
             />
           }
         />

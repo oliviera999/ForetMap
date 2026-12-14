@@ -43,11 +43,17 @@ export function GLTenirBandeau({
    * pictogramme peint du voile (décoratif, à côté du texte ; sans image, le texte seul).
    */
   table = false,
+  /**
+   * Écran d'une équipe au tableau, hors poste du prof (lot L5, T9) : la phase de jeu se dit « Le
+   * tour se joue au tableau », jamais « À vous de jouer » — l'équipe ne joue pas sur sa tablette.
+   */
+  auTableau = false,
 }) {
   if (!team) return null;
   const bourses = boursesMasquees ? [] : boursesDeLEquipe(membres);
-  // « Tour 3 — À vous de jouer » ; aucun tour ouvert : rien (la carte du moment le dit).
-  const titre = titreDuTour(round);
+  // « Tour 3 — À vous de jouer » (au tableau : « … — Le tour se joue au tableau ») ; aucun tour
+  // ouvert : rien (la carte du moment le dit).
+  const titre = titreDuTour(round, { auTableau });
   return (
     <header className="gl-tenir-bandeau" data-testid="gl-tenir-bandeau">
       <div className="gl-tenir-bandeau__equipe">

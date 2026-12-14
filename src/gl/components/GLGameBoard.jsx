@@ -146,6 +146,11 @@ export function GLGameBoard({
    * (lot ecrans-9). Faux : l'affichage d'avant.
    */
   tableDeJeu = false,
+  /**
+   * Numéro du tour servi (« Tenir à deux », lot L2 du tableau) : les plumes des tours passés
+   * vieillissent, la dernière du tour porte un anneau. `null` : rien ne vieillit.
+   */
+  tourCourant = null,
 }) {
   const presentation = resolveBoardPresentation(presentationProp);
   const table = Boolean(tenirLayers) && tableDeJeu === true;
@@ -755,6 +760,8 @@ export function GLGameBoard({
           cheminRecouvert={
             table && sortedPathMarkers ? sortedPathMarkers.slice(0, voilePosition + 1) : null
           }
+          tourCourant={tourCourant}
+          projection={figee}
         />
       ) : null}
 

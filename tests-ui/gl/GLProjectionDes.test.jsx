@@ -1,0 +1,159 @@
+import { describe, test, expect, vi, afterEach } from 'vitest';
+import { render, screen, act } from '@testing-library/react';
+import {
+  DES_ATTENTE_MAX_MS,
+  DES_RESULTAT_MS,
+  DES_ROULEMENT_MS,
+  GLProjectionDes,
+} from '../../src/gl/components/tenir/projection/GLProjectionDes.jsx';
+import { createGlOverlayQueue } from '../../src/gl/utils/glOverlayQueue.js';
+import { findForbiddenString } from '../../src/shared/glGardeFousCore.js';
+
+/**
+ * Lot L4a — les dés en projection : les cubes roulent (dés tirés par l'application) ou se posent
+ * (dés physiques), puis l'addition ; le dé gris du voile ; rien ne roule en mouvement réduit ;
+ * une question ferme les dés d'office.
+ */
+
+const JET_SERVEUR = { id: 41, teamId: 7, faces: [5, 3], total: 8, mode: 'serveur', unDe: false };
+const JET_PHYSIQUE = { ...JET_SERVEUR, id: 42, mode: 'physique' };
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+const valeurs = () =>
+  screen.getAllByTestId('gl-dice-cube').map((c) => c.getAttribute('data-value'));
+
+describe('GLProjectionDes', () => {
+  test('dés tirés par l’application : roulement, puis faces et « 5 + 3 = 8 », puis onFini', () => {
+    vi.useFakeTimers();
+    const queue = createGlOverlayQueue();
+    const onFini = vi.fn();
+    render(<GLProjectionDes jet={JET_SERVEUR} onFini={onFini} queue={queue} />);
+    const des = screen.getByTestId('gl-projection-des');
+    expect(des).toHaveAttribute('data-etape', 'roule');
+    expect(des.querySelectorAll('.gl-dice-cube.is-rolling')).toHaveLength(2);
+    // Pas d'addition pendant le roulement.
+    expect(screen.queryByTestId('gl-projection-des-texte')).toBeNull();
+    act(() => {
+      vi.advanceTimersByTime(DES_ROULEMENT_MS);
+    });
+    expect(screen.getByTestId('gl-projection-des')).toHaveAttribute('data-etape', 'pose');
+    expect(valeurs()).toEqual(['5', '3']);
+    expect(screen.getByTestId('gl-projection-des-texte')).toHaveTextContent('5 + 3 = 8');
+    expect(onFini).not.toHaveBeenCalled();
+    act(() => {
+      vi.advanceTimersByTime(DES_RESULTAT_MS);
+    });
+    expect(onFini).toHaveBeenCalledTimes(1);
+    expect(onFini.mock.calls[0][0]).toMatchObject({ type: 'jet', id: 41 });
+  });
+
+  test('dés physiques : faces posées sans roulement', () => {
+    vi.useFakeTimers();
+    render(<GLProjectionDes jet={JET_PHYSIQUE} queue={createGlOverlayQueue()} />);
+    const des = screen.getByTestId('gl-projection-des');
+    expect(des).toHaveAttribute('data-mode', 'physique');
+    expect(des).toHaveAttribute('data-etape', 'pose');
+    expect(des.querySelectorAll('.is-rolling')).toHaveLength(0);
+    expect(valeurs()).toEqual(['5', '3']);
+    expect(screen.getByTestId('gl-projection-des-texte')).toHaveTextContent('5 + 3 = 8');
+  });
+
+  test('mouvement réduit : aucun roulement, l’état final tout de suite', () => {
+    vi.useFakeTimers();
+    const onFini = vi.fn();
+    render(
+      <GLProjectionDes
+        jet={JET_SERVEUR}
+        reducedMotion
+        onFini={onFini}
+        queue={createGlOverlayQueue()}
+      />,
+    );
+    const des = screen.getByTestId('gl-projection-des');
+    expect(des).toHaveAttribute('data-etape', 'pose');
+    expect(des).toHaveClass('is-reduit');
+    expect(des.querySelectorAll('.is-rolling')).toHaveLength(0);
+    expect(valeurs()).toEqual(['5', '3']);
+    act(() => {
+      vi.advanceTimersByTime(DES_RESULTAT_MS);
+    });
+    expect(onFini).toHaveBeenCalledTimes(1);
+  });
+
+  test('un seul dé : un seul cube, « 4 »', () => {
+    vi.useFakeTimers();
+    const unDe = { id: 43, teamId: 7, faces: [4], total: 4, mode: 'physique', unDe: true };
+    render(<GLProjectionDes jet={unDe} queue={createGlOverlayQueue()} />);
+    expect(valeurs()).toEqual(['4']);
+    expect(screen.getByTestId('gl-projection-des-texte').textContent).toBe('4');
+  });
+
+  test('le dé gris du voile : un cube gris, « Le voile avance de 3 »', () => {
+    vi.useFakeTimers();
+    render(
+      <GLProjectionDes
+        deGris={{ id: 50, valeur: 3 }}
+        reducedMotion
+        queue={createGlOverlayQueue()}
+      />,
+    );
+    const des = screen.getByTestId('gl-projection-des');
+    expect(des).toHaveClass('gl-projection-des--gris');
+    expect(des).toHaveAttribute('data-type', 'gris');
+    expect(valeurs()).toEqual(['3']);
+    expect(screen.getByTestId('gl-projection-des-texte')).toHaveTextContent('Le voile avance de 3');
+  });
+
+  test('aucun mot interdit, aucune bourse', () => {
+    vi.useFakeTimers();
+    const { unmount } = render(
+      <GLProjectionDes jet={JET_PHYSIQUE} queue={createGlOverlayQueue()} />,
+    );
+    expect(findForbiddenString(screen.getByTestId('gl-projection-des').textContent)).toBeNull();
+    expect(screen.getByTestId('gl-projection-des').textContent).not.toMatch(/gemme|bourse/i);
+    unmount();
+    render(<GLProjectionDes deGris={{ id: 50, valeur: 2 }} queue={createGlOverlayQueue()} />);
+    act(() => {
+      vi.advanceTimersByTime(DES_ROULEMENT_MS);
+    });
+    expect(findForbiddenString(screen.getByTestId('gl-projection-des').textContent)).toBeNull();
+  });
+
+  test('jamais par-dessus une question : elle ferme les dés d’office (onFini une fois)', () => {
+    vi.useFakeTimers();
+    const queue = createGlOverlayQueue();
+    const onFini = vi.fn();
+    render(<GLProjectionDes jet={JET_PHYSIQUE} onFini={onFini} queue={queue} />);
+    expect(screen.getByTestId('gl-projection-des')).toBeTruthy();
+    act(() => {
+      queue.request('question');
+    });
+    expect(screen.queryByTestId('gl-projection-des')).toBeNull();
+    expect(onFini).toHaveBeenCalledTimes(1);
+    act(() => {
+      vi.advanceTimersByTime(DES_ATTENTE_MAX_MS + DES_RESULTAT_MS);
+    });
+    expect(onFini).toHaveBeenCalledTimes(1);
+  });
+
+  test('une question déjà posée : les dés attendent, puis sont oubliés (aucune attente sans sortie)', () => {
+    vi.useFakeTimers();
+    const queue = createGlOverlayQueue();
+    queue.request('question');
+    const onFini = vi.fn();
+    render(<GLProjectionDes jet={JET_SERVEUR} onFini={onFini} queue={queue} />);
+    expect(screen.queryByTestId('gl-projection-des')).toBeNull();
+    act(() => {
+      vi.advanceTimersByTime(DES_ATTENTE_MAX_MS);
+    });
+    expect(onFini).toHaveBeenCalledTimes(1);
+  });
+
+  test('sans jet ni dé gris : rien', () => {
+    const { container } = render(<GLProjectionDes queue={createGlOverlayQueue()} />);
+    expect(container.innerHTML).toBe('');
+  });
+});

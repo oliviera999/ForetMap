@@ -26,7 +26,11 @@ CATEGORIES = {"biome", "ecosystemes", "faune", "flore", "geologie", "perturbatio
 ZONES_PAR_PLATEAU = {1: 8, 2: 8, 3: 10, 4: 10}
 FEUILLETS_INTERDITS = {"ep-I-02", "ep-I-13", "ep-III-06", "ep-I-16", "ep-I-17", "ep-III-01", "ep-I-03", "ep-I-04"}
 MOMENTS = {"ouverture", "jet", "question", "fouille", "tenir", "voile", "sort", "seuil", "peripetie", "bestiaire", "oiseau", "erreur", "bourse_pleine",
-           "defi_case_recu", "defi_case_releve", "defi_case_pas_encore", "defi_trame_reussi", "premiere_fois"}
+           "defi_case_recu", "defi_case_releve", "defi_case_pas_encore", "defi_trame_reussi", "premiere_fois",
+           # Le tour au tableau (lot L1) : la main passe, question posée, arrivée, sonde, camp.
+           "main", "question_posee", "arrivee", "sonde", "camp"}
+# Clés d'un `quand` de ligne d'Olu (src/shared/glOluQuandCore.js › QUAND_CLES, lot L1).
+QUAND_CLES = {"evenement", "verdict", "correct", "faces", "des", "pourUneAutre", "sort", "raison"}
 PREMIERE_FOIS_CLES = {
     "avancer", "question_pas_encore", "chercher", "chaud_froid", "peripetie", "defi_case", "trame", "role",
     "tenir", "erreur_du_jour", "voile", "sous_le_voile", "page_temoin", "palissement", "sorts", "lumiere",
@@ -571,7 +575,7 @@ def check_olu(d, rep):
     for l in items:
         lid = str(l.get("id", "?"))
         allowed = ["id", "moment", "expression", "texte", "variables", "correction", "plateaux", "actif",
-                   "cle", "seance_escalier"]
+                   "cle", "seance_escalier", "quand"]
         extra = [k for k in l if k not in allowed]
         if "actif" in l and not isinstance(l["actif"], bool):
             rep.err(f"{name} {lid}: actif doit être un booléen")
@@ -607,8 +611,11 @@ def check_olu(d, rep):
         if found != sorted(l.get("variables") or []):
             rep.err(f"{name} {lid}: variables {l.get('variables')} ≠ {found} trouvées dans le texte")
         for v in found:
-            if v not in ("equipe", "n", "biome"):
+            if v not in ("equipe", "n", "biome", "case"):
                 rep.err(f"{name} {lid}: variable {{{v}}} inconnue")
+        q = l.get("quand")
+        if q is not None and (not isinstance(q, dict) or any(k not in QUAND_CLES for k in q)):
+            rep.err(f"{name} {lid}: quand attend un objet aux clés {sorted(QUAND_CLES)}")
         if l.get("moment") == "erreur":
             n_err += 1
             if not isinstance(l.get("correction"), str) or not l["correction"].strip():

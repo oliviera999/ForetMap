@@ -1,0 +1,234 @@
+/**
+ * « Tenir à deux » — les moments du tour que la projection montre à la classe (plan
+ * `docs/superpowers/plans/2026-12-14-gl-tableau-projection.md`, lot L4a ; audit du 14/12/2026,
+ * constats T3, T4, T6) : les dés tirés, le dé gris du voile, le verdict d'une question et la
+ * péripétie.
+ *
+ * Fonctions PURES, sans React ni réseau : elles lisent les évènements déjà servis à la projection
+ * (`GET /api/gl/games/:id`, `events`) et n'en décident rien. Aucune ne lit une bourse, un indice
+ * ou la bonne réponse d'une question.
+ *
+ * Textes visibles : aucun mot interdit (`glGardeFousCore`) ; une erreur se dit « pas encore »,
+ * jamais « faux ».
+ */
+
+/** Le verdict d'une question reste huit secondes à la projection, comptées depuis qu'elle le découvre (ms). */
+export const VERDICT_MS = 8000;
+
+/**
+ * Une réponse plus vieille que cela n'est plus montrée (ms). Large exprès : l'âge se compte entre
+ * la date du serveur (`createdAt`) et l'horloge de l'écran, qui peuvent différer de quelques
+ * dizaines de secondes. Un rechargement ne rejoue rien pour autant : `GLProjectionMoments` ne
+ * montre qu'un évènement plus récent que le plus récent déjà lu.
+ */
+export const VERDICT_RETENU_MS = 2 * 60 * 1000;
+
+/**
+ * Une péripétie plus vieille que cela n'est plus présentée (ms). Source unique : l'écran d'équipe
+ * (`useGlTenirEquipe`) l'importe d'ici.
+ */
+export const PERIPETIE_MAX_MS = 10 * 60 * 1000;
+
+/** Les évènements, triés par identifiant croissant (copie ; entrée illisible → liste vide). */
+function parIdCroissant(events) {
+  const liste = Array.isArray(events) ? events.filter((e) => e && typeof e === 'object') : [];
+  return [...liste].sort((a, b) => (Number(a.id) || 0) - (Number(b.id) || 0));
+}
+
+/** Le dernier évènement de ce type d'identifiant strictement supérieur à `depuisId`, ou `null`. */
+function dernierDuType(events, type, depuisId = 0) {
+  const seuil = Number(depuisId) || 0;
+  let dernier = null;
+  for (const e of Array.isArray(events) ? events : []) {
+    if (e?.eventType !== type) continue;
+    const id = Number(e.id) || 0;
+    if (id <= seuil) continue;
+    if (!dernier || id > (Number(dernier.id) || 0)) dernier = e;
+  }
+  return dernier;
+}
+
+/** Une face de dé lisible (entier de 1 à 6), sinon `null`. */
+function face(valeur) {
+  const n = Number(valeur);
+  return Number.isInteger(n) && n >= 1 && n <= 6 ? n : null;
+}
+
+/** Le plus grand identifiant d'évènement de la liste (0 si aucun). */
+export function plusGrandId(events) {
+  let max = 0;
+  for (const e of Array.isArray(events) ? events : []) {
+    const id = Number(e?.id) || 0;
+    if (id > max) max = id;
+  }
+  return max;
+}
+
+/**
+ * Le dernier jet de dés (`dice_roll`) d'identifiant supérieur à `depuisId`, ou `null`. Une
+ * avance libre (`avance_libre`, un sort) n'est pas un jet : aucun dé à montrer.
+ *
+ * `mode` : `'serveur'` quand l'application a tiré les faces (elles roulent au tableau),
+ * `'physique'` pour un jet saisi par le prof (faces posées, sans roulement).
+ *
+ * @param {Array<object>} events
+ * @param {{ depuisId?: number }} [options]
+ * @returns {null|{ id: number, teamId: number|null, faces: number[], total: number,
+ *   mode: 'serveur'|'physique', unDe: boolean }}
+ */
+export function dernierJet(events, { depuisId = 0 } = {}) {
+  const e = dernierDuType(events, 'dice_roll', depuisId);
+  if (!e) return null;
+  const p = e.payload && typeof e.payload === 'object' ? e.payload : {};
+  const brutes = Array.isArray(p.faces) ? p.faces : Array.isArray(p.values) ? p.values : [];
+  const faces = brutes.map(face).filter((f) => f != null);
+  const total = Number(p.total);
+  return {
+    id: Number(e.id),
+    teamId: e.teamId == null ? null : Number(e.teamId),
+    faces,
+    total: Number.isFinite(total) ? total : faces.reduce((s, f) => s + f, 0),
+    mode: p.mode === 'serveur' || p.serverRoll === true ? 'serveur' : 'physique',
+    unDe: p.unDe === true || faces.length === 1,
+  };
+}
+
+/**
+ * Le dé gris du voile : le dernier `voile_avance` d'identifiant supérieur à `depuisId`, sa valeur
+ * (`payload.total`) de 1 à 6 seulement. Une avance sans dé lisible (0, bonus, valeur absente) :
+ * `null` — rien à montrer.
+ *
+ * @param {Array<object>} events
+ * @param {{ depuisId?: number }} [options]
+ * @returns {null|{ id: number, valeur: number }}
+ */
+export function dernierDeGris(events, { depuisId = 0 } = {}) {
+  const e = dernierDuType(events, 'voile_avance', depuisId);
+  if (!e) return null;
+  const valeur = face(e.payload?.total);
+  return valeur == null ? null : { id: Number(e.id), valeur };
+}
+
+/**
+ * Le verdict de la dernière réponse à une question (`qcm_answer`) du tour en cours, pendant
+ * `VERDICT_RETENU_MS` après sa date (`createdAt`), ou `null`. Le tour en cours commence à son évènement
+ * `tour_ouvert` (même repère que `questionsPoseesEnProjection`).
+ *
+ * `retour` : le texte servi avec la réponse (`payload.retour`, lot L3) ; absent d'une partie
+ * plus ancienne : `null`, et rien de plus ne s'affiche.
+ *
+ * @param {object} p
+ * @param {object|null} p.round tour servi (`GET /tenir/tour`)
+ * @param {Array<object>} [p.events]
+ * @param {number} [p.maintenant] horloge de l'écran (ms)
+ * @returns {null|{ id: number, teamId: number|null, correct: boolean, retour: string|null }}
+ */
+export function verdictEnProjection({ round = null, events = [], maintenant = Date.now() } = {}) {
+  if (!round) return null;
+  const liste = Array.isArray(events) ? events : [];
+  let debut = 0;
+  for (const e of liste) {
+    if (e?.eventType === 'tour_ouvert' && Number(e.payload?.roundNumber) === Number(round.number)) {
+      debut = Math.max(debut, Number(e.id) || 0);
+    }
+  }
+  const e = dernierDuType(liste, 'qcm_answer', debut);
+  if (!e) return null;
+  const date = new Date(e.createdAt || 0).getTime();
+  if (!e.createdAt || !Number.isFinite(date)) return null;
+  const age = maintenant - date;
+  if (!Number.isFinite(age) || age >= VERDICT_RETENU_MS) return null;
+  const retour = typeof e.payload?.retour === 'string' ? e.payload.retour.trim() : '';
+  return {
+    id: Number(e.id),
+    teamId: e.teamId == null ? null : Number(e.teamId),
+    correct: e.payload?.correct === true,
+    retour: retour || null,
+  };
+}
+
+/**
+ * La péripétie en cours, toutes équipes confondues, ou `null`. Même règle que l'écran d'équipe
+ * (`useGlTenirEquipe`) : la **dernière** péripétie, si aucun `peripetie_passee` de même
+ * identifiant ne l'a suivie, si l'écran ne l'a pas déjà fermée (`passees`) et si elle a moins de
+ * `PERIPETIE_MAX_MS`.
+ *
+ * @param {Array<object>} events
+ * @param {{ maintenant?: number, passees?: Set<string> }} [options]
+ * @returns {null|{ id: string, teamId: number|null, texte: string }}
+ */
+export function peripetieEnCours(events, { maintenant = Date.now(), passees = new Set() } = {}) {
+  const liste = parIdCroissant(events);
+  const passeesAilleurs = new Set();
+  for (let i = liste.length - 1; i >= 0; i -= 1) {
+    const e = liste[i];
+    if (e.eventType === 'peripetie_passee') {
+      if (e.payload?.id) passeesAilleurs.add(String(e.payload.id));
+      continue;
+    }
+    if (e.eventType !== 'peripetie') continue;
+    const id = String(e.payload?.id || `evt-${e.id}`);
+    if (passeesAilleurs.has(id) || passees?.has?.(id)) return null;
+    const age = maintenant - new Date(e.createdAt || 0).getTime();
+    if (Number.isFinite(age) && age > PERIPETIE_MAX_MS) return null;
+    return {
+      id,
+      teamId: e.teamId == null ? null : Number(e.teamId),
+      texte: String(e.payload?.texte || ''),
+    };
+  }
+  return null;
+}
+
+/**
+ * Ce que la projection écrit sous les dés : « 5 + 3 = 8 », ou « 4 » pour un seul dé. La somme
+ * est celle des faces montrées (une Cordée peut faire avancer plus loin : la phrase d'arrivée le
+ * dit, pas l'addition). Sans face lisible : le total seul.
+ *
+ * @param {{ faces?: number[], total?: number }|null} jet
+ * @returns {string}
+ */
+export function additionDuJet(jet) {
+  const faces = Array.isArray(jet?.faces) ? jet.faces : [];
+  if (!faces.length) return Number.isFinite(Number(jet?.total)) ? String(jet.total) : '';
+  if (faces.length === 1) return String(faces[0]);
+  const somme = faces.reduce((s, f) => s + f, 0);
+  const total = Number(jet?.total);
+  // Le total servi peut dépasser la somme des faces (la Cordée prend le meilleur des deux jets) :
+  // la projection dit alors les deux, sans inventer la cause.
+  if (Number.isFinite(total) && total !== somme)
+    return `${faces.join(' + ')} = ${somme} → ${total}`;
+  return `${faces.join(' + ')} = ${somme}`;
+}
+
+/** Ce que la projection écrit sous le dé gris. */
+export const texteDuDeGris = (valeur) => `Le voile avance de ${valeur}`;
+
+/**
+ * Le titre du verdict : « {équipe} : bonne réponse ! » ou « {équipe} : pas encore » (jamais
+ * « faux »). Sans nom d'équipe : « Bonne réponse ! », « Pas encore ».
+ */
+export function titreDuVerdict({ correct, equipe = '' }) {
+  const nom = String(equipe || '').trim();
+  if (!nom) return correct ? 'Bonne réponse !' : 'Pas encore';
+  return correct ? `${nom} : bonne réponse !` : `${nom} : pas encore`;
+}
+
+/** « Pas encore. », « Pas encore : », « Bonne réponse ! » en tête d'un retour. */
+const AMORCE_VERDICT_RE = /^\s*(?:pas encore|bonne r[ée]ponse)\s*[.:!…,]*\s*/i;
+
+/**
+ * Le retour à écrire sous le titre du verdict : le titre dit déjà « pas encore » ou « bonne
+ * réponse », le retour ne le répète pas (« Pas encore » n'apparaît qu'une fois). Ce qui reste
+ * prend une majuscule ; un retour qui ne disait que le verdict : `null`.
+ *
+ * @param {string|null} retour
+ * @returns {string|null}
+ */
+export function retourAAfficher(retour) {
+  const reste = String(retour || '')
+    .replace(AMORCE_VERDICT_RE, '')
+    .trim();
+  if (!reste) return null;
+  return reste.charAt(0).toLocaleUpperCase('fr-FR') + reste.slice(1);
+}

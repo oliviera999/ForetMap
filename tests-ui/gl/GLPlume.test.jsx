@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   GLPlume,
+  PLUME_HALOS,
   PLUME_IMAGES,
   PLUME_OR,
   eventailDesPlumes,
@@ -37,7 +38,7 @@ describe('GLPlume — une plume de l’oiseau par fouille (lot ecrans-10)', () =
     }
   });
 
-  test('froid et déjà trouvée : pâle (gris ardoise, opacité 0,6) ; chaud : pointe dorée ; une page : dorée, un éclat', () => {
+  test('froid et déjà trouvée : encre grise (sans opacité réduite) ; chaud : pointe dorée ; une page : dorée, un éclat', () => {
     expect(plume({ verdict: 'froid' })).toHaveClass('gl-plume--pale');
     document.body.innerHTML = '';
     expect(plume({ verdict: 'deja_trouvee' })).toHaveClass('gl-plume--pale');
@@ -50,7 +51,10 @@ describe('GLPlume — une plume de l’oiseau par fouille (lot ecrans-10)', () =
     expect(page).toHaveClass('gl-plume--doree');
     expect(page.querySelector('.gl-plume__eclat')).not.toBeNull();
     expect(page.style.getPropertyValue('--gl-plume-or')).toBe(PLUME_OR);
-    expect(css).toMatch(/\.gl-plume--pale \{\s*opacity: 0\.6;/);
+    // Lot L2 : la plume froide du tour en cours n'est plus pâlie (elle disparaissait sur une
+    // peinture claire) ; seul le vieillissement baisse l'opacité.
+    expect(css).not.toMatch(/\.gl-plume--pale \{\s*opacity: 0\.6;/);
+    expect(css).toMatch(/\.gl-plume--pale \.gl-plume__barbes \{\s*fill: var\(--ink-muted\);/);
     expect(css).toMatch(/animation: gl-plume-eclat 0\.9s ease-out 1;/);
   });
 
@@ -116,5 +120,73 @@ describe('GLPlume — une plume de l’oiseau par fouille (lot ecrans-10)', () =
       /\.gl-plume\.is-sous-voile \{\s*filter: grayscale\(0\.85\) brightness\(1\.1\);/,
     );
     expect(css).toMatch(/animation: gl-plume-envol 1s ease-in forwards;/);
+  });
+});
+
+/** Le bloc CSS d'une règle exacte (sélecteur, puis le corps jusqu'à l'accolade fermante). */
+const regle = (selecteur) => {
+  const i = css.indexOf(`${selecteur} {`);
+  if (i < 0) return null;
+  return css.slice(i, css.indexOf('}', i) + 1);
+};
+
+describe('GLPlume — lisible de loin (lot L2 du tableau)', () => {
+  test('un halo de couleur au pied, par verdict (déjà trouvée = froid)', () => {
+    expect(PLUME_HALOS).toEqual({
+      froid: 'froid',
+      deja_trouvee: 'froid',
+      tiede: 'tiede',
+      chaud: 'chaud',
+      zone: 'zone',
+    });
+    for (const [verdict, halo] of Object.entries(PLUME_HALOS)) {
+      const el = plume({ verdict });
+      expect(el).toHaveClass(`gl-plume--halo-${halo}`);
+      const disque = el.querySelector('.gl-plume__halo');
+      expect(disque).not.toBeNull();
+      expect(disque).toHaveAttribute('aria-hidden', 'true');
+      expect(disque.textContent).toBe('');
+      el.parentElement.remove();
+    }
+    // Les quatre teintes, en propriétés personnalisées (aucun littéral : des tokens mêlés).
+    for (const halo of ['froid', 'tiede', 'chaud', 'zone']) {
+      expect(css).toMatch(new RegExp(`--gl-plume-halo-${halo}: [^;]*var\\(--`));
+      expect(regle(`.gl-plume--halo-${halo}`)).toMatch(
+        new RegExp(`--gl-plume-halo: var\\(--gl-plume-halo-${halo}\\);`),
+      );
+    }
+    expect(regle('.gl-plume__halo')).toMatch(/radial-gradient\(/);
+  });
+
+  test('une plume d’un tour passé : plus petite (70 %), pâlie (0,5), sans halo', () => {
+    const el = plume({ verdict: 'chaud', ancienne: true });
+    expect(el).toHaveClass('is-ancienne');
+    expect(el).toHaveClass('gl-plume--halo-chaud');
+    expect(el.querySelector('.gl-plume__halo')).toBeNull();
+    expect(el).not.toHaveClass('is-derniere');
+    const bloc = regle('.gl-plume.is-ancienne');
+    expect(bloc).toMatch(/scale: 0\.7;/);
+    expect(bloc).toMatch(/opacity: 0\.5;/);
+  });
+
+  test('la dernière fouille du tour : un anneau qui pulse deux fois (1,6 s), puis reste', () => {
+    const el = plume({ verdict: 'tiede', derniere: true });
+    expect(el).toHaveClass('is-derniere');
+    const anneau = el.querySelector('.gl-plume__anneau');
+    expect(anneau).not.toBeNull();
+    expect(anneau).toHaveAttribute('aria-hidden', 'true');
+    document.body.innerHTML = '';
+    expect(plume({ verdict: 'tiede' }).querySelector('.gl-plume__anneau')).toBeNull();
+    expect(regle('.gl-plume__anneau')).toMatch(/animation: gl-plume-anneau 0\.8s ease-out 2;/);
+    // Mouvement réduit : l'anneau fixe.
+    const reduit = css.slice(
+      css.indexOf('@media (prefers-reduced-motion: reduce)', css.indexOf('.gl-plume.is-envol {')),
+    );
+    expect(reduit).toMatch(/\.gl-plume__anneau[^{]*\{[^}]*animation: none;/);
+  });
+
+  test('plus grande en projection (× 1,75) ; la tablette garde 3,2 %', () => {
+    expect(regle('.gl-plume')).toMatch(/width: 3\.2%;/);
+    expect(regle('.gl-projection .gl-plume')).toMatch(/width: 5\.6%;/);
   });
 });

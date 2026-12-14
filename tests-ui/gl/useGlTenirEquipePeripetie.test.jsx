@@ -17,7 +17,7 @@ import { resetGlTenirOluCache } from '../../src/gl/hooks/useGlTenirOlu.js';
 // voulu) : l'écran ferme localement, n'affiche aucun refus, et un spectateur n'envoie rien.
 const PASSER = '/api/gl/games/7/tenir/peripetie/passer';
 
-function etat({ spectateur = false } = {}) {
+function etat({ spectateur = false, surface = undefined } = {}) {
   const round = { number: 1, phase: 'jeu', arriveesEnSuspens: [] };
   return {
     game: { id: 7, status: 'live' },
@@ -35,6 +35,7 @@ function etat({ spectateur = false } = {}) {
     tenir: {
       enabled: true,
       spectateur,
+      surface,
       settings: { des_count: 2 },
       round,
       permissions: {},
@@ -42,9 +43,15 @@ function etat({ spectateur = false } = {}) {
   };
 }
 
-function monter(state) {
+function monter(state, extra = {}) {
   return renderHook(() =>
-    useGlTenirEquipe({ gameState: state, tenir: state.tenir, teamId: 12, onReloadGame: vi.fn() }),
+    useGlTenirEquipe({
+      gameState: state,
+      tenir: state.tenir,
+      teamId: 12,
+      onReloadGame: vi.fn(),
+      ...extra,
+    }),
   );
 }
 
@@ -95,5 +102,44 @@ describe('useGlTenirEquipe — péripétie passée (J19)', () => {
       { id: 'per-1', teamId: 12 },
       { perimeSilencieux: true },
     ]);
+  });
+
+  // Lot L5 (constat T10) : au tableau, « On passe » sur une tablette ne ferme la péripétie que
+  // chez elle — le prof (ou la projection) la passe pour tous, après l'avoir lue à la classe.
+  test('au tableau, sur une tablette : fermée localement, aucun appel « passer »', async () => {
+    apiGlMock.mockResolvedValue({});
+    const state = etat({ surface: 'tableau' });
+    const { result } = monter(state);
+    await waitFor(() => expect(result.current.peripetie?.id).toBe('per-1'));
+    await act(async () => {
+      await result.current.passerPeripetie(result.current.peripetie);
+    });
+    expect(result.current.peripetie).toBeNull();
+    expect(appelsPasser()).toHaveLength(0);
+  });
+
+  test('en surface tablette : l’appel « passer » est inchangé', async () => {
+    apiGlMock.mockResolvedValue({});
+    const state = etat({ surface: 'tablette' });
+    const { result } = monter(state);
+    await waitFor(() => expect(result.current.peripetie?.id).toBe('per-1'));
+    await act(async () => {
+      await result.current.passerPeripetie(result.current.peripetie);
+    });
+    expect(result.current.peripetie).toBeNull();
+    expect(appelsPasser()).toHaveLength(1);
+    expect(appelsPasser()[0][2]).toEqual({ id: 'per-1', teamId: 12 });
+  });
+
+  test('au tableau, au poste du prof (`pourEquipe`) : il passe la péripétie pour tous', async () => {
+    apiGlMock.mockResolvedValue({});
+    const state = etat({ surface: 'tableau' });
+    const { result } = monter(state, { pourEquipe: 12 });
+    await waitFor(() => expect(result.current.peripetie?.id).toBe('per-1'));
+    await act(async () => {
+      await result.current.passerPeripetie(result.current.peripetie);
+    });
+    expect(result.current.peripetie).toBeNull();
+    expect(appelsPasser()).toHaveLength(1);
   });
 });

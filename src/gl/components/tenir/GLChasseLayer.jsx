@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { GLKraaWitness } from './GLKraaWitness.jsx';
-import { GLPlume, PLUME_IMAGES, PLUME_TITRES, eventailDesPlumes } from './GLPlume.jsx';
+import { GLPlume, PLUME_HALOS, PLUME_IMAGES, PLUME_TITRES, eventailDesPlumes } from './GLPlume.jsx';
 import { useIconePeinte } from '../GLIconePeinte.jsx';
 import { useGLMascotCatalog } from '../../context/GLMascotCatalogContext.jsx';
 
@@ -8,6 +8,12 @@ import { useGLMascotCatalog } from '../../context/GLMascotCatalogContext.jsx';
 export const REPRISE_RAYON = 6;
 /** Durée de l'envol des plumes reprises (fondu et montée). */
 export const REPRISE_MS = 1000;
+/** Durée de l'étiquette de la dernière fouille, en projection (lot L2 du tableau). */
+export const ETIQUETTE_MS = 5000;
+/** Plume à moins de 18 % du haut du plateau : l'étiquette passe dessous (elle sortirait du cadre). */
+const ETIQUETTE_BORD_HAUT = 18;
+/** Plume à moins de 12 % d'un côté : l'étiquette s'aligne sur elle au lieu de se centrer. */
+const ETIQUETTE_BORD_COTE = 12;
 /** Demi-largeur du voile autour du chemin recouvert (même trait que `GLVoileLayer`). */
 const VOILE_DEMI_TRAIT = 7;
 /** Rayon de la zone pâlie d'une page (même rayon que `GLVoileLayer`). */
@@ -43,6 +49,36 @@ export function plumeSousLeVoile(p, chemin = [], pagesPalies = []) {
   return (pagesPalies || []).some((c) => Math.hypot(c.x - p.x, c.y - p.y) <= VOILE_RAYON_PAGE);
 }
 
+/** Le tour d'une empreinte, ou `null` s'il n'est pas servi (ancienne partie). */
+function tourDe(e) {
+  const n = Number(e?.roundNumber);
+  return Number.isFinite(n) ? n : null;
+}
+
+/**
+ * La dernière fouille ou sonde du tour en cours : la plus grande `id` parmi les empreintes de
+ * ce tour (`roundNumber === tourCourant`). `null` sans tour connu ou sans empreinte de ce tour.
+ * Fonction pure.
+ * @param {Array<{ id: number|string, roundNumber?: number }>|null} empreintes
+ * @param {number|null} tourCourant numéro du tour servi
+ */
+export function derniereEmpreinte(empreintes, tourCourant) {
+  if (tourCourant == null || !Number.isFinite(Number(tourCourant))) return null;
+  const tour = Number(tourCourant);
+  let derniere = null;
+  for (const e of Array.isArray(empreintes) ? empreintes : []) {
+    if (tourDe(e) !== tour) continue;
+    if (!derniere || Number(e.id) > Number(derniere.id)) derniere = e;
+  }
+  return derniere;
+}
+
+/** Une empreinte d'un tour passé (`roundNumber < tourCourant`) ; jamais sans tour connu. */
+function estAncienne(e, tourCourant) {
+  const tour = tourDe(e);
+  return tourCourant != null && tour != null && tour < Number(tourCourant);
+}
+
 const centreDePage = (page) => ({
   x: Number(page.contour.x) * 100,
   y: Number(page.contour.y) * 100,
@@ -60,9 +96,17 @@ const centreDePage = (page) => ({
  * l'oiseau reprend ses plumes (affichage seulement : rien n'est effacé en base). Interrupteur
  * coupé : le disque d'avant.
  *
+ * **Lisible de loin** (lot L2 du tableau) : avec le numéro du tour servi (`tourCourant`), les
+ * empreintes des tours passés vieillissent (plus petites, pâlies, sans halo) et la dernière du
+ * tour porte un anneau ; en projection, elle s'annonce 5 s (« Licornes A : tiède ») au-dessus
+ * de sa plume — seulement quand elle apparaît, jamais au rechargement. Table coupée : le
+ * disque garde le halo et le vieillissement.
+ *
  * @param {object} props
  * @param {Array<{ x_pct: number, y_pct: number }>|null} [props.cheminRecouvert] cases sous le
  *   voile, dans l'ordre (table de jeu)
+ * @param {number|null} [props.tourCourant] numéro du tour servi (`null` : rien ne vieillit)
+ * @param {boolean} [props.projection] plateau au tableau : l'étiquette de la dernière fouille
  */
 export function GLChasseLayer({
   carnet,
@@ -70,10 +114,17 @@ export function GLChasseLayer({
   prefersReducedMotion = false,
   table = false,
   cheminRecouvert = null,
+  tourCourant = null,
+  projection = false,
 }) {
   const teamColor = useMemo(() => {
     const map = new Map();
     for (const t of teams || []) map.set(Number(t.id), t.color || '#22c55e');
+    return map;
+  }, [teams]);
+  const teamName = useMemo(() => {
+    const map = new Map();
+    for (const t of teams || []) if (t?.name) map.set(Number(t.id), String(t.name));
     return map;
   }, [teams]);
   const { temoin = null, temoinCatalogEntries = null } = useGLMascotCatalog() || {};
@@ -118,6 +169,26 @@ export function GLChasseLayer({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cleTenues, table]);
 
+  // La dernière fouille du tour s'annonce en projection quand elle apparaît (clé : son id) ;
+  // la première lecture, une fois le tour connu, ne fait que noter l'état (un rechargement ne
+  // rejoue rien).
+  const derniere = derniereEmpreinte(empreintesBrutes, tourCourant);
+  const derniereId = derniere ? String(derniere.id) : null;
+  const derniereVue = useRef(undefined);
+  const [etiquetteId, setEtiquetteId] = useState(null);
+  useEffect(() => {
+    if (tourCourant == null) return;
+    const avant = derniereVue.current;
+    derniereVue.current = derniereId;
+    if (avant === undefined || !derniereId || derniereId === avant) return;
+    if (projection && table) setEtiquetteId(derniereId);
+  }, [derniereId, tourCourant, projection, table]);
+  useEffect(() => {
+    if (!etiquetteId) return undefined;
+    const t = setTimeout(() => setEtiquetteId(null), ETIQUETTE_MS);
+    return () => clearTimeout(t);
+  }, [etiquetteId]);
+
   if (!carnet) return null;
   const empreintes = Array.isArray(carnet.empreintes) ? carnet.empreintes : [];
   const contours = (carnet.pages || []).filter((p) => p.contour);
@@ -140,6 +211,10 @@ export function GLChasseLayer({
         !centresTenus.some((c) => Math.hypot(c.x - p.x, c.y - p.y) < REPRISE_RAYON),
     );
     const ecarts = eventailDesPlumes(visibles);
+    const annoncee =
+      projection && etiquetteId && etiquetteId === derniereId
+        ? visibles.find((p) => p.id === etiquetteId) || null
+        : null;
     plumes = (
       <div className="gl-plumes" data-testid="gl-plumes" aria-hidden="true">
         {visibles.map(({ e, id, x, y }) => (
@@ -156,8 +231,32 @@ export function GLChasseLayer({
             sousVoile={plumeSousLeVoile({ x, y }, cheminRecouvert, pagesPalies)}
             envol={envols.has(id)}
             sonde={Boolean(e.sonde)}
+            ancienne={estAncienne(e, tourCourant)}
+            derniere={id === derniereId}
           />
         ))}
+        {annoncee ? (
+          <div
+            className={[
+              'gl-plume-etiquette',
+              annoncee.y < ETIQUETTE_BORD_HAUT ? 'gl-plume-etiquette--dessous' : '',
+              annoncee.x < ETIQUETTE_BORD_COTE ? 'gl-plume-etiquette--gauche' : '',
+              annoncee.x > 100 - ETIQUETTE_BORD_COTE ? 'gl-plume-etiquette--droite' : '',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+            data-testid="gl-plume-etiquette"
+            data-empreinte-id={annoncee.id}
+            style={{ '--gl-plume-x': `${annoncee.x}%`, '--gl-plume-y': `${annoncee.y}%` }}
+          >
+            {[
+              teamName.get(Number(annoncee.e.teamId)),
+              PLUME_TITRES[annoncee.e.verdict] || PLUME_TITRES.froid,
+            ]
+              .filter(Boolean)
+              .join(' : ')}
+          </div>
+        ) : null}
       </div>
     );
   }
@@ -181,12 +280,28 @@ export function GLChasseLayer({
             data-zone-key={p.zoneKey}
           />
         ))}
+        {/* Table coupée : sous chaque disque du tour, le halo de son verdict (lot L2). */}
+        {table
+          ? null
+          : empreintes
+              .filter((e) => !estAncienne(e, tourCourant))
+              .map((e) => (
+                <circle
+                  key={`halo-${e.id}`}
+                  className={`gl-chasse-halo gl-plume--halo-${PLUME_HALOS[e.verdict] || PLUME_HALOS.froid}`}
+                  cx={Number(e.x) * 100}
+                  cy={Number(e.y) * 100}
+                  r="2"
+                />
+              ))}
         {table
           ? null
           : empreintes.map((e) => (
               <circle
                 key={`empreinte-${e.id}`}
-                className={`gl-chasse-empreinte gl-chasse-empreinte--${e.verdict}`}
+                className={`gl-chasse-empreinte gl-chasse-empreinte--${e.verdict}${
+                  estAncienne(e, tourCourant) ? ' is-ancienne' : ''
+                }`}
                 cx={Number(e.x) * 100}
                 cy={Number(e.y) * 100}
                 r="1.1"

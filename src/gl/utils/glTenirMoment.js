@@ -73,6 +73,8 @@ export const TEXTES_DU_MOMENT = Object.freeze({
   patience: 'Pour l’instant, regardez le chemin.',
   /** Surface « tableau » : le prof porte les gestes, l'écran de l'élève regarde. */
   tableau: 'Le tour se joue au tableau.',
+  /** Surface « tableau », l'équipe qui a la main (lot L5, T9) : c'est à elle, au tableau. */
+  tableauAVous: 'C’est votre tour, au tableau.',
   /** L'équipe a une sonde à jouer : le plateau attend son toucher. */
   sonde: 'Sondez le paysage : touchez un dessin.',
   /**
@@ -210,6 +212,9 @@ export function tourEstJoue({ aLance = false, auCamp = false, fouilles = null } 
  * @param {boolean} [p.tourJoue] le tour de l'équipe est joué (`tourEstJoue`)
  * @param {boolean} [p.presenceOuverte] l'équipe peut dire qui manque (présences du tour)
  * @param {boolean} [p.aucunGeste] aucun geste joué ce tour (`aucunGesteDuTour`)
+ * @param {boolean} [p.equipeActive] au tableau : l'équipe de cet écran a la main
+ *   (`round.equipeActiveId`) — hors poste, pendant le jeu, la carte lui dit « C'est votre tour,
+ *   au tableau. » ; les autres lisent « Le tour se joue au tableau. »
  * `rolePlaque` : le rôle que dit la plaque de la carte (« …, à toi »). C'est celui du gros geste,
  * sauf quand la liste des sorts est dépliée dessous : la plaque prend alors le rôle du panneau
  * ouvert (l'Assistante ou l'Assistant), et la carte n'appelle jamais deux rôles à la fois
@@ -252,6 +257,7 @@ export function momentDeLEquipe({
   tourJoue = false,
   presenceOuverte = false,
   aucunGeste = false,
+  equipeActive = false,
 } = {}) {
   const rien = {
     texte: null,
@@ -387,7 +393,8 @@ export function momentDeLEquipe({
     if (spectateur) return dire('joue', regarde);
     // Au tableau, l'écran de l'équipe regarde : elle peut relire ses indices en attendant.
     if (surface === 'tableau' && !poste) {
-      return dire('joue', { texte: TEXTES_DU_MOMENT.tableau, relire: true });
+      const texte = equipeActive ? TEXTES_DU_MOMENT.tableauAVous : TEXTES_DU_MOMENT.tableau;
+      return dire('joue', { texte, relire: true });
     }
     return dire('joue', { texte: tourJoue ? TEXTES_DU_MOMENT.joue : TEXTES_DU_MOMENT.patience });
   }

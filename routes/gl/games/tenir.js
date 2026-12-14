@@ -308,10 +308,20 @@ async function loadOluLignes() {
   let rows = [];
   try {
     rows = await queryAll(
-      'SELECT id, moment, expression, texte, variables_json FROM gl_tenir_olu_lignes WHERE actif = 1 ORDER BY id ASC',
+      'SELECT id, moment, expression, texte, variables_json, quand_json FROM gl_tenir_olu_lignes WHERE actif = 1 ORDER BY id ASC',
     );
-  } catch (_) {
-    rows = [];
+  } catch (err) {
+    // Base en retard de la migration 410 (colonne `quand_json` absente) : les lignes sans `quand`.
+    try {
+      rows =
+        err?.errno === 1054
+          ? await queryAll(
+              'SELECT id, moment, expression, texte, variables_json FROM gl_tenir_olu_lignes WHERE actif = 1 ORDER BY id ASC',
+            )
+          : [];
+    } catch (_) {
+      rows = [];
+    }
   }
   const lignes = rows.map((r) => ({
     id: String(r.id),
@@ -319,6 +329,8 @@ async function loadOluLignes() {
     expression: String(r.expression || 'neutre'),
     texte: String(r.texte || ''),
     variables: safeArray(r.variables_json),
+    // Lot L1 : conditions sur l'évènement (`src/shared/glOluQuandCore.js`) ; `null` = toujours.
+    quand: safeObject(r.quand_json),
     // La correction d'une erreur volontaire n'est jamais servie au client avant qu'une
     // équipe corrige : elle voyage par l'événement `olu_corrige`.
   }));
@@ -332,6 +344,16 @@ function safeArray(raw) {
     return Array.isArray(v) ? v : [];
   } catch (_) {
     return [];
+  }
+}
+
+function safeObject(raw) {
+  if (raw == null || raw === '') return null;
+  try {
+    const v = JSON.parse(String(raw));
+    return v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length ? v : null;
+  } catch (_) {
+    return null;
   }
 }
 

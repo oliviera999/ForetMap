@@ -1,0 +1,114 @@
+import { useEffect, useRef, useState } from 'react';
+import { GLDiceCube } from '../../GLDiceCube.jsx';
+import { useGlOverlay, glOverlayQueue } from '../../../utils/glOverlayQueue.js';
+import { additionDuJet, texteDuDeGris } from '../../../utils/glProjectionMoments.js';
+
+/** Roulement des dés tirés par l'application (ms). */
+export const DES_ROULEMENT_MS = 1200;
+/** Les faces posées et l'addition restent à l'écran (ms). */
+export const DES_RESULTAT_MS = 2000;
+/** Des dés qui n'ont pas trouvé leur place (question, péripétie) sont oubliés (ms). */
+export const DES_ATTENTE_MAX_MS = 10000;
+
+/**
+ * Les dés du tour, en grand sur le plateau de la projection (lot L4a ; audit du 14/12/2026, T6 et
+ * § 5.3) : la classe voit le tirage.
+ *
+ * - `jet` (`dernierJet`) : mode `serveur`, les cubes roulent `DES_ROULEMENT_MS` puis retombent
+ *   sur les faces tirées ; mode `physique`, les faces sont posées tout de suite (le prof a saisi
+ *   le jet des vrais dés). Puis l'addition, « 5 + 3 = 8 » (un seul dé : « 4 »),
+ *   `DES_RESULTAT_MS`. Le tirage est déjà fait par le serveur : l'animation ne décide rien.
+ * - `deGris` (`dernierDeGris`) : un cube gris, « Le voile avance de {n} ».
+ * - `reducedMotion` : aucun roulement, l'état final tout de suite.
+ *
+ * Une surcouche de la file (`des`) : elle attend sa place, une question ou une péripétie la ferme
+ * d'office, et des dés qui attendent plus de `DES_ATTENTE_MAX_MS` sont oubliés (aucune attente
+ * sans sortie). `onFini` est appelé une fois par jet : montré, fermé d'office ou oublié.
+ *
+ * Ne choisit pas quoi montrer : le parent ne passe qu'un jet jamais vu (première lecture de la
+ * projection comprise, cf. `GLProjectionMoments`).
+ *
+ * @param {object} p
+ * @param {null|{ id: number, faces: number[], total: number, mode: string, unDe: boolean }} p.jet
+ * @param {null|{ id: number, valeur: number }} [p.deGris] montré quand il n'y a pas de jet
+ * @param {boolean} [p.reducedMotion]
+ * @param {Function} [p.onFini]
+ * @param {object} [p.queue] file des surcouches (tests)
+ */
+export function GLProjectionDes({
+  jet = null,
+  deGris = null,
+  reducedMotion = false,
+  onFini = null,
+  queue = glOverlayQueue,
+}) {
+  const courant = jet ? { type: 'jet', ...jet } : deGris ? { type: 'gris', ...deGris } : null;
+  const cle = courant ? `${courant.type}:${courant.id}` : '';
+  const onFiniRef = useRef(onFini);
+  onFiniRef.current = onFini;
+  // `onFini` une seule fois par jet, quelle que soit la sortie.
+  const finiRef = useRef('');
+  const finir = useRef(() => {});
+  finir.current = () => {
+    if (!cle || finiRef.current === cle) return;
+    finiRef.current = cle;
+    onFiniRef.current?.(courant);
+  };
+  const visible = useGlOverlay('des', !!courant, {
+    onEvict: () => finir.current(),
+    queue,
+  });
+  const roule = !!courant && !reducedMotion && (courant.type === 'gris' || jet?.mode === 'serveur');
+  // `roule` puis `pose` ; `null` tant que les dés ne sont pas montrés.
+  const [etape, setEtape] = useState(null);
+
+  useEffect(() => {
+    if (!cle) return undefined;
+    if (!visible) {
+      setEtape(null);
+      const oubli = setTimeout(() => finir.current(), DES_ATTENTE_MAX_MS);
+      return () => clearTimeout(oubli);
+    }
+    setEtape(roule ? 'roule' : 'pose');
+    const timers = [];
+    const pose = roule ? DES_ROULEMENT_MS : 0;
+    if (roule) timers.push(setTimeout(() => setEtape('pose'), pose));
+    timers.push(setTimeout(() => finir.current(), pose + DES_RESULTAT_MS));
+    return () => timers.forEach(clearTimeout);
+  }, [cle, visible, roule]);
+
+  if (!courant || !visible || !etape) return null;
+  const enRoulement = etape === 'roule';
+  // Sans face lisible (jet ancien), aucun cube : le total seul.
+  const faces = courant.type === 'gris' ? [courant.valeur] : courant.faces || [];
+  const texte = courant.type === 'gris' ? texteDuDeGris(courant.valeur) : additionDuJet(courant);
+  return (
+    <section
+      className={`gl-projection-des${courant.type === 'gris' ? ' gl-projection-des--gris' : ''}${
+        reducedMotion ? ' is-reduit' : ''
+      }`}
+      data-testid="gl-projection-des"
+      data-type={courant.type}
+      data-mode={courant.type === 'jet' ? courant.mode : undefined}
+      data-etape={etape}
+      aria-live="polite"
+    >
+      <div className="gl-projection-des__cubes">
+        {faces.map((f, i) => (
+          <GLDiceCube
+            key={`${courant.id}-${i}`}
+            value={enRoulement ? null : f}
+            rolling={enRoulement}
+            staggerIndex={i}
+          />
+        ))}
+      </div>
+      {/* L'addition paraît quand les dés sont posés : jamais avant la fin du roulement. */}
+      {enRoulement ? null : (
+        <p className="gl-projection-des__texte" data-testid="gl-projection-des-texte">
+          {texte}
+        </p>
+      )}
+    </section>
+  );
+}

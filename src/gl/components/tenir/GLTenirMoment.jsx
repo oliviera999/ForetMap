@@ -125,6 +125,12 @@ export function GLTenirMoment({
   table = false,
   /** Monde en cours (lot ecrans-11) : la scène de la péripétie. */
   monde = null,
+  /**
+   * Au tableau, l'équipe active (lot L5, T9) : la question de case posée à son équipe
+   * (`{ texte, choix }`, tirée des évènements comme en projection), lue en lecture seule sous
+   * « C'est votre tour, au tableau. ». Aucun bouton : le prof la valide au tableau. `null` : rien.
+   */
+  questionAuTableau = null,
 }) {
   const iconeVoile = useIconePeinte(table ? GL_ICONE_VOILE : null);
   if (!moment) return null;
@@ -223,8 +229,14 @@ export function GLTenirMoment({
    * quand aucune page ne dort (ou que le carnet n'est pas lu).
    */
   const indices = <GLIndicesCaravane carnet={chasse?.carnet} taille="carte" />;
+  // Au tableau, la question de l'équipe active, en lecture seule (état `joue` seulement).
+  const questionLue =
+    etat === 'joue' && questionAuTableau?.texte && questionAuTableau.choix?.length
+      ? questionAuTableau
+      : null;
   // Hors du tour : les mêmes indices, à relire sous la carte d'attente (rien si aucune ne dort).
-  const aRelire = moment.relire && indicesQuiDorment(chasse?.carnet).length > 0;
+  // Pendant la question lue au tableau, la colonne lui laisse la place.
+  const aRelire = moment.relire && !questionLue && indicesQuiDorment(chasse?.carnet).length > 0;
 
   /** États sans rien à toucher : un mot, et ce qui reste ouvert hors du tour. */
   const repos = (suite = null) => (
@@ -523,6 +535,9 @@ export function GLTenirMoment({
         </>
       );
       break;
+    case 'joue':
+      corps = repos(questionLue ? <QuestionAuTableau question={questionLue} /> : null);
+      break;
     default:
       corps = repos();
   }
@@ -602,6 +617,32 @@ export function GLTenirMoment({
           monde={monde}
         />
       ) : null}
+    </section>
+  );
+}
+
+/**
+ * Au tableau, sur la tablette de l'équipe active (lot L5, T9) : la question de case posée à son
+ * équipe, énoncé et choix dans l'ordre montré, comme en projection. Lecture seule — ni bouton, ni
+ * case à cocher : l'équipe se met d'accord, le prof valide au tableau. Jamais la bonne réponse
+ * (l'évènement de présentation ne la porte pas).
+ */
+function QuestionAuTableau({ question }) {
+  return (
+    <section
+      className="gl-tenir-question gl-tenir-question--tableau"
+      aria-live="polite"
+      data-testid="gl-tenir-question-tableau"
+    >
+      <h4>La question de la case</h4>
+      <p className="gl-tenir-question__enonce">{question.texte}</p>
+      {/* Les choix se lisent comme en projection (même feuille de style, sans case à toucher). */}
+      <ul className="gl-projection__question-choix">
+        {question.choix.map((c, i) => (
+          <li key={`${i}-${c}`}>{c}</li>
+        ))}
+      </ul>
+      <p className="gl-hint">Mettez-vous d’accord : la réponse se donne au tableau.</p>
     </section>
   );
 }
