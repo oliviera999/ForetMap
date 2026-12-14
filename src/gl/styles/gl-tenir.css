@@ -3855,6 +3855,15 @@
   min-height: 64px;
   font-size: 1.1em;
 }
+/* La table de jeu (`gl-table.css`, chargée après ce fichier) pose `.gl-table .gl-btn` à 48 px :
+   au tableau, tout bouton de la commande et chaque choix de question font 64 px au moins. */
+.gl-projection .gl-projection-commande .gl-btn,
+.gl-projection .gl-projection-commande .gl-tenir-question__ligne {
+  min-height: 64px;
+}
+/* Plus précis que la plaque de laiton de la table de jeu (`.gl-table .gl-tenir-moment__gros.gl-btn`,
+   56 px, chargée après ce fichier) : au tableau, le gros geste fait 64 px au moins. */
+.gl-projection .gl-projection-commande .gl-tenir-moment__gros.gl-btn,
 .gl-projection-commande__saisie .gl-tenir-moment__gros {
   min-height: 64px;
 }

@@ -210,11 +210,12 @@ test.describe('GL — lot ecrans-4 : au tableau, un seul écran d’équipe', ()
     await expect(tablette.page.getByTestId('gl-class-link-attente')).toBeVisible();
     await poster('/tenir/sessions/accepter-tout');
     await expect(tablette.page.getByTestId('gl-team-session')).toBeVisible();
-    // Le même écran qu'ailleurs, en trois choses ; sa carte dit où le tour se joue.
+    // Le même écran qu'ailleurs, en trois choses ; sa carte dit où le tour se joue. Licornes A a
+    // la main (première de l'ordre) : sa tablette lui dit que c'est son tour (lot L5, T9).
     const ecranTablette = tablette.page.getByTestId('gl-tenir-equipe');
     await attendre(tablette.page, (timeout) =>
       expect(tablette.page.getByTestId('gl-tenir-moment-joue')).toContainText(
-        'Le tour se joue au tableau.',
+        'C’est votre tour, au tableau.',
         { timeout },
       ),
     );
