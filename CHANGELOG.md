@@ -9,6 +9,10 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Documentation — G&L : audit de ce qui s'affiche au tableau et sur tablette (14 décembre 2026)
+
+- `docs/AUDIT_GL_TABLEAU_TABLETTE_2026-12-14.md` : retour d'un prof (« au tableau, un élève ne peut ni toucher la carte ni choisir une réponse ; les textes d'évènements n'apparaissent que pour le MJ »). Les trois écrans d'une partie « Tenir à deux » (projection, poste du prof, écran d'équipe), les droits par surface, et une matrice moment par moment de ce que chacun montre. 12 constats : au tableau, aucun écran qu'on projette n'est jouable ; la console n'est pas faite pour être projetée ; la péripétie, le verdict d'une question, les dés, le sablier de l'équipe, les sorts et les lignes d'Olu « première fois » ne sont pas projetés ; la tablette au tableau est passive et dit « À vous de jouer ». Pistes : A « mode classe » du poste (recommandé, sans changement de règle), B projection miroir enrichie, C projection jouable et D tablette télécommande (à trancher). Index : `docs/audits/README.md`.
+
 ### Corrigé — G&L : découverte sans compte (sécurité et accès)
 
 Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et réglage (la vitrine de démonstration suit dans un lot à part).
