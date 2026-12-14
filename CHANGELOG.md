@@ -12,6 +12,7 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 ### Corrigé — G&L : le lien de projection ne déborde plus et s'ouvre d'un toucher
 
 - Écran du tour (prof) : après « Lien de projection », l'adresse n'est plus affichée en texte brut — son jeton d'un seul tenant faisait déborder l'écran sur la droite. À la place : « Ouvrir la projection » (vrai lien, nouvel onglet), « Copier le lien », puis l'adresse complète sur une ligne, tronquée par des points de suspension (entière au survol). Nouveau composant `src/gl/components/mj/GLProjectionLink.jsx` ; `min-width: 0` sur les enfants de grille de `.gl-tour-screen` (`src/gl/styles/gl-tenir.css`). Test `tests-ui/gl/GLProjectionLink.test.jsx`.
+
 ### Corrigé — G&L : le tour entièrement au tableau, dés grisés sans explication
 
 - Retour d'un prof : « le tirage des dés reste grisé quand tout se fait au tableau ». Cause : l'équipe active n'était posée qu'à l'ouverture d'un tour joué au tableau. Un tour ouvert sur les tablettes puis passé au tableau en pleine séance (« Tout au tableau », ou surface changée dans le profil de la partie) restait sans équipe active : la console grisait les dés de **toutes** les équipes et n'offrait aucune « Équipe suivante » — un état d'attente sans sortie (garde-fou 11). Désormais, pendant un tour ouvert, la première équipe de l'ordre prend la main (`lib/glTour.js › assurerEquipeActiveTx`, appelé par `POST …/tenir/surface` et `PUT …/tenir/profil`) ; la réponse et l'évènement `surface_changee` portent `equipeActiveId`.
