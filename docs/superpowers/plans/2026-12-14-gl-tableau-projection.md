@@ -11,17 +11,18 @@ prof ; Olu commente juste ; les fouilles se lisent de loin.
 **Spécification :** `docs/AUDIT_GL_TABLEAU_TABLETTE_2026-12-14.md` (constats T1 à T12, § 5 revue,
 § 6 pistes, § 7 décisions). Décisions du prof (14/12/2026) :
 
-| #   | Décision                                                                                                                                              |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| D1  | Piste A (projection pilotable depuis l'onglet du poste) **et** piste B (projection enrichie)                                                          |
-| D2  | Piste C (tablette télécommande) : **non décidée** — hors plan                                                                                         |
-| D3  | Dés : cubes qui roulent en projection, lancer touché par un élève (A), dés physiques montrés, dé gris du voile                                        |
-| D4  | Légende des cases : dans les **cases à venir de l'équipe active**, avec l'**effet dit à l'arrivée**                                                   |
-| D5  | Olu commentateur en projection ; nouveaux moments ; Claude écrit les lignes (relecture garde-fous et science)                                         |
-| D6  | Plumes : halo de couleur, plus grandes en projection, vieillissement par tour, dernière fouille annoncée. **Pas** de légende des plumes en projection |
-| D7  | Informations projetées : les lignes « oui » du tableau § 5.2 ; **pas** les indices                                                                    |
-| D8  | Péripétie, verdict et retour de question en projection                                                                                                |
-| D9  | Mode classe de la console (piste D) : **non décidé** — hors plan                                                                                      |
+| #   | Décision                                                                                                                                                                                              |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1  | Piste A (projection pilotable depuis l'onglet du poste) **et** piste B (projection enrichie)                                                                                                          |
+| D2  | Piste C (tablette télécommande) : **non décidée** — hors plan                                                                                                                                         |
+| D3  | Dés : cubes qui roulent en projection, lancer touché par un élève (A), dés physiques montrés, dé gris du voile                                                                                        |
+| D4  | Légende des cases : dans les **cases à venir de l'équipe active**, avec l'**effet dit à l'arrivée**                                                                                                   |
+| D5  | Olu commentateur en projection ; nouveaux moments ; Claude écrit les lignes (relecture garde-fous et science)                                                                                         |
+| D6  | Plumes : halo de couleur, plus grandes en projection, vieillissement par tour, dernière fouille annoncée. **Pas** de légende des plumes en projection                                                 |
+| D7  | Informations projetées : les lignes « oui » du tableau § 5.2 ; **pas** les indices                                                                                                                    |
+| D8  | Péripétie, verdict et retour de question en projection                                                                                                                                                |
+| D9  | Mode classe de la console (piste D) : **non décidé** — hors plan                                                                                                                                      |
+| D10 | Tablette au tableau (lot L5, T9 et T10) : question de l'équipe en lecture seule, titre « Le tour se joue au tableau », « On passe » qui ne ferme que localement — **validé** (14/12, après livraison) |
 
 **Architecture :** aucune règle du moteur ne change. La projection reste une session de lecture
 seule ; elle n'agit qu'avec le **compte du prof** présent dans le même navigateur (piste A). Les

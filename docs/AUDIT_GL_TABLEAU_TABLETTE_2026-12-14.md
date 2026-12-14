@@ -6,8 +6,9 @@
 > (v1.279.0) ; vague 2 (L6, projection pilotée depuis le poste) et corrections des relectures
 > garde-fous et science par la PR suivante. **Traités** : T1 à T10 et T12. **Ouvert** : T11 (la
 > file des demandes n'est servie qu'au prof). **Non décidés** (hors plan) : piste C (tablette
-> télécommande) et piste D (mode classe de la console) ; T9 et T10 (tablette au tableau) sont
-> livrés mais restent à confirmer par le prof.
+> télécommande) et piste D (mode classe de la console). T9 et T10 (tablette au tableau : question
+> en lecture seule, titre « Le tour se joue au tableau », péripétie fermée localement) : validés
+> par le prof le 14/12 (décision D10 du plan).
 
 Instantané daté (code de `main` en v1.278.3). Point de départ, un retour du prof : « Au tableau
 (peut-être aussi sur tablette), peu de choses sont projetées ou possibles pendant le tour quand
