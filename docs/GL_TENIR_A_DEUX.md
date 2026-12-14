@@ -447,6 +447,53 @@ d'une page endormie, défis à préparer) ; « Voir le plateau » y ramène. Auc
 Styles : bloc « Projection, mode tableau » de `src/gl/styles/gl-tenir.css` ; e2e
 `e2e/gl-tenir-projection.spec.js`.
 
+**Projection pilotée** (plan « le tour au tableau », lot L6, 14/12/2026 ; audit
+`AUDIT_GL_TABLEAU_TABLETTE_2026-12-14.md` § 5.1 et § 6 A). Le poste du prof est souvent en
+écran étendu : la souris passe sur la projection, un élève peut y cliquer (souris sans fil,
+TBI). La session de projection reste une session d'onglet, en lecture seule ; mais dans le
+**même navigateur**, le compte du prof vit dans le `localStorage`. La projection agit alors
+**avec ce compte**, pour l'équipe active, exactement comme le bloc « Équipe active » de la
+console : mêmes routes, même `teamId`, mêmes refus du serveur. Aucune route ni aucun droit ne
+change (`docs/API.md` inchangé).
+
+- `apiGLCompte(path, method, body, options)` et `getGlCompteSession()`
+  (`src/gl/services/apiGL.js`) : le jeton du compte, jamais celui de l'onglet ; un 401 ne vide
+  aucune session. Les hooks `useGlChasse`, `useGlQuestionDeCase`, `useGlTenirTour` (et
+  `repondreSansPerte`) prennent une option `api` (défaut `apiGL`) utilisée pour tous leurs
+  appels.
+- `useProjectionPilote({ gameId })` (`src/gl/hooks/`) → `{ pilote, actif, setActif, api }` :
+  `pilote` si le compte du navigateur est un prof (`isGlStaffAuth` : `gl_admin`, sans prise de
+  contrôle) **et** s'il lit `GET …/tenir/tour` de la partie. `actif` : l'interrupteur « Les
+  élèves jouent au tableau » du bandeau (montré seulement si `pilote`), mémorisé par onglet
+  (`sessionStorage`, clé `gl_projection_pilote_${gameId}`, allumé par défaut).
+- `GLProjectionCommande` (`src/gl/components/tenir/projection/`) : au tableau, pendant le jeu,
+  pour l'équipe active seulement (`commandeOuverte`), le geste suivant en gros bouton (64 px au
+  moins), choisi par `gesteDeLaCommande` (pur : `maintenantVousPouvez` avec les droits du prof,
+  ordre répondre, lancer, sonder, fouiller ; une question déjà tentée passe en dernier).
+  « Lancer les dés » (deux cubes dessinés ; en dés physiques, la saisie des faces) ;
+  « Répondre à la question » : la question est **présentée par la projection** et ses choix se
+  touchent sur toute leur ligne (`GLTenirQuestionCard`). Une question présentée par la console
+  reste en **lecture seule** sur la projection : son jeton de présentation n'existe que sur la
+  console (`markers/:id/present-question` le rend à l'appelant seul ; l'évènement
+  `marker_question_presented` ne porte ni le jeton ni la bonne réponse). La sonde arme le
+  plateau projeté d'elle-même (« Sondez le paysage : touchez un dessin. ») ; « Fouiller » l'arme,
+  « Arrêter de fouiller » le désarme ; la question d'une page qui dort s'ouvre sur la projection.
+  « On passe » sur la péripétie (`GLProjectionMoments`, `peripetiePassable`). Ni sort, ni voile,
+  ni « Équipe suivante » : la console les garde.
+- Plateau : `GLGameBoard` en `presentation="projection"` reçoit `fouilleMode` et `onFouille`
+  **seulement** en mode piloté ; le pointeur ne passe qu'à la sonde ou à la fouille armée
+  (classe `is-armee` de `.gl-projection__board`). Un double toucher ne fouille qu'une fois, un
+  double appui n'envoie qu'un geste (verrou de l'écran, bouton grisé pendant l'appel).
+- Un refus (phase passée, équipe changée…) : son message en français dans la commande
+  (12 s, ou jusqu'au geste suivant), et la projection se relit aussitôt ; jamais d'écran figé.
+- Le même lien ouvert sur un autre poste, ou là où un élève est connecté, n'a aucun bouton de
+  plus (aucun bouton grisé non plus).
+
+Styles : bloc « Projection — commande (L6) » de `gl-tenir.css`. Tests :
+`tests-ui/gl/apiGLCompte.test.js`, `useProjectionPilote.test.jsx`, `GLProjectionCommande.test.jsx`,
+bloc « projection pilotée (lot L6) » de `GLProjectionView.test.jsx` ; e2e
+`e2e/gl-tenir-projection-pilotee.spec.js` (captures `docs/captures/gl-tableau/l6/`).
+
 ## Écrans de séance (20 novembre 2026)
 
 > L'habillage de ces écrans (la table de jeu : cadre du peuple, plaque de rôle « …, à toi »,

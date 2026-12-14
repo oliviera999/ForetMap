@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { apiGL } from '../../services/apiGL.js';
 import { acquireGlSocket, subscribeGlGame } from '../../realtime/glSocketClient.js';
 import { GLTourJournal } from '../mj/GLTourJournal.jsx';
@@ -31,6 +31,13 @@ import { GLProjectionCasesAVenir } from './projection/GLProjectionCasesAVenir.js
 import { GLProjectionOlu } from './projection/GLProjectionOlu.jsx';
 import { GLProjectionPagesEnAttente } from './projection/GLProjectionPagesEnAttente.jsx';
 import { compteursDEquipe } from '../../utils/glProjectionColonne.js';
+import {
+  GLProjectionCommande,
+  GLProjectionInterrupteur,
+  commandeOuverte,
+} from './projection/GLProjectionCommande.jsx';
+import { useProjectionPilote } from '../../hooks/useProjectionPilote.js';
+import { useGlChasse } from '../../hooks/useGlChasse.js';
 
 /** Ordinal du monde, selon le numéro de plateau du chapitre (1 à 4). */
 const ORDINAUX_DU_MONDE = Object.freeze({
@@ -255,6 +262,12 @@ const RELOAD_JITTER_MS = 500;
  * Une projection est une session invitée : le runtime de l'application ne charge ni n'écoute rien
  * pour elle. La vue s'abonne donc elle-même aux évènements de la partie (`gl:game:event`,
  * `gl:game:equipe` — même patron que `GLTeamSessionView`) et se recharge à chacun.
+ *
+ * Projection pilotée (lot L6 du tableau) : ouverte sur le poste du prof, là où son compte est
+ * connecté (`useProjectionPilote`), et l'interrupteur « Les élèves jouent au tableau » allumé, la
+ * projection porte les gestes de l'équipe active au tableau pendant le jeu
+ * (`GLProjectionCommande`) : lancer, répondre, sonder et fouiller sur son plateau, « On passe »
+ * sur une péripétie. Partout ailleurs, elle reste en lecture seule et rien ne change.
  */
 export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null }) {
   // Table de jeu (lot ecrans-8) : bandeau en plaque de laiton, plateau dans un cadre neutre,
@@ -314,6 +327,8 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
   }, [token, gameId]);
   // Les panneaux enfants (défis, journal) se relisent sur la même clé que la vue.
   const cleRelecture = `${refreshKey}:${evenements}`;
+  // Un geste de la projection pilotée (lot L6), accepté ou refusé : la projection se relit.
+  const relire = useCallback(() => setEvenements((n) => n + 1), []);
 
   useEffect(() => {
     let cancelled = false;
@@ -382,12 +397,71 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
   // Une question de case est posée : le plateau se floute (décision 27). Au tableau, une seule
   // équipe joue à la fois : sa question se lit avec la classe, par-dessus le plateau flouté.
   const questionsPosees = questionsPoseesEnProjection({ round, events: state?.events });
-  const questionOuverte = questionsPosees.length > 0;
+  const equipeActiveId = round?.equipeActiveId ?? null;
+  const questionPoseeALActive = questionsPosees.some(
+    (q) => Number(q.teamId) === Number(equipeActiveId),
+  );
+  // Projection pilotée (lot L6) : le compte du prof dans ce navigateur, l'interrupteur allumé,
+  // au tableau, pendant le jeu, pour l'équipe active ; jamais sur la carte plein écran ni au camp.
+  const pilotage = useProjectionPilote({ gameId });
+  const commandeActive =
+    pilotage.pilote &&
+    pilotage.actif &&
+    !carteOuverte &&
+    !auCamp &&
+    commandeOuverte({ tour, teamId: equipeActiveId, api: pilotage.api });
+  // La chasse de l'équipe active, avec le compte du prof : partagée par la commande (sa question
+  // de page, l'armement) et le plateau (le toucher qui sonde ou fouille).
+  const chasse = useGlChasse({
+    gameId,
+    enabled: commandeActive,
+    teamId: equipeActiveId,
+    api: pilotage.api || apiGL,
+    onChanged: relire,
+  });
+  // Un toucher du plateau à la fois : un double appui ne fouille pas deux fois.
+  const fouilleEnCours = useRef(false);
+  const fouillerChasse = chasse.fouiller;
+  const fouillerDepuisLaProjection = useCallback(
+    async (point) => {
+      if (fouilleEnCours.current) return;
+      fouilleEnCours.current = true;
+      try {
+        await fouillerChasse(point);
+      } finally {
+        fouilleEnCours.current = false;
+      }
+    },
+    [fouillerChasse],
+  );
+  const plateauArme = commandeActive && chasse.fouilleMode;
+  // La question présentée par la projection elle-même : ses choix se touchent (commande) ; la
+  // lecture seule ne s'affiche pas en double.
+  const [questionDeLaCommande, setQuestionDeLaCommande] = useState(false);
+  const questionPilotee = commandeActive && questionDeLaCommande;
+  const passerPeripetie = useCallback(
+    (p) => {
+      const api = pilotage.api;
+      if (!api || !p?.id) return;
+      api(
+        `/api/gl/games/${gameId}/tenir/peripetie/passer`,
+        'POST',
+        { id: p.id, teamId: p.teamId ?? equipeActiveId },
+        { perimeSilencieux: true },
+      )
+        .catch(() => {
+          /* déjà passée ailleurs (console, tablette) : elle est fermée ici quand même */
+        })
+        .finally(relire);
+    },
+    [pilotage.api, gameId, equipeActiveId, relire],
+  );
+  const questionOuverte = questionsPosees.length > 0 || questionPilotee;
   // La question tient sa place dans la file des surcouches (lot ecrans-10) : la page arrachée
   // ne vole jamais par-dessus.
   useGlOverlay('question', questionOuverte);
   const questionMontree =
-    questionOuverte && tour?.surface === 'tableau'
+    questionOuverte && tour?.surface === 'tableau' && !questionPilotee
       ? questionsPosees.find(
           (q) => q.texte && q.choix.length && Number(q.teamId) === Number(round?.equipeActiveId),
         ) || null
@@ -496,6 +570,10 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                 testId="gl-sablier-phase"
               />
             ) : null}
+            {/* Projection pilotée (lot L6) : seulement là où le compte du prof est connecté. */}
+            {pilotage.pilote ? (
+              <GLProjectionInterrupteur actif={pilotage.actif} onChange={pilotage.setActif} />
+            ) : null}
             {carteDisponible && !carteOuverte ? (
               <GLButton
                 type="button"
@@ -516,9 +594,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
             markers={markers}
             sablier={tour?.sablier || null}
             surface={tour?.surface || null}
-            questionPosee={questionsPosees.some(
-              (q) => Number(q.teamId) === Number(round?.equipeActiveId),
-            )}
+            questionPosee={questionPoseeALActive || questionPilotee}
           />
           {error ? <p className="gl-error-banner gl-projection__erreur">{error}</p> : null}
         </header>
@@ -569,8 +645,11 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
             {/* Pendant une question posée, le plateau se floute et sort de l'arbre
               d'accessibilité, comme sur l'écran d'équipe : la réponse ne s'y lit pas. */}
             <section
-              className={`gl-projection__board${questionOuverte ? ' is-question-ouverte' : ''}`}
+              className={`gl-projection__board${questionOuverte ? ' is-question-ouverte' : ''}${
+                plateauArme ? ' is-armee' : ''
+              }`}
               data-testid="gl-projection-board"
+              data-armee={plateauArme ? (chasse.sondeMode ? 'sonde' : 'fouille') : undefined}
               aria-hidden={questionOuverte ? 'true' : undefined}
             >
               {state?.game && markers.length ? (
@@ -598,9 +677,27 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                   tenirLayers={tenirLayers}
                   tableDeJeu={table.active}
                   tourCourant={round?.number ?? null}
+                  // Projection pilotée (lot L6) : le plateau se touche pour la sonde et la
+                  // fouille armées par la commande, et pour rien d'autre. Lecture seule : rien.
+                  {...(commandeActive
+                    ? { fouilleMode: plateauArme, onFouille: fouillerDepuisLaProjection }
+                    : {})}
                 />
               ) : null}
             </section>
+            {commandeActive ? (
+              <GLProjectionCommande
+                gameId={gameId}
+                tour={tour}
+                gameState={state}
+                api={pilotage.api}
+                teamId={equipeActiveId}
+                chasse={chasse}
+                questionPosee={questionPoseeALActive}
+                onQuestion={setQuestionDeLaCommande}
+                onRelire={relire}
+              />
+            ) : null}
             {questionMontree ? (
               <ProjectionQuestion
                 question={questionMontree}
@@ -617,6 +714,8 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
               tableau={tour?.surface === 'tableau'}
               table={table.active}
               monde={monde}
+              peripetiePassable={commandeActive}
+              onPasserPeripetie={passerPeripetie}
             />
             <aside className="gl-projection__cote" data-testid="gl-projection-cote">
               <ul className="gl-projection__teams" aria-label="Les équipes">

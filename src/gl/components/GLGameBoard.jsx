@@ -156,8 +156,12 @@ export function GLGameBoard({
   const table = Boolean(tenirLayers) && tableDeJeu === true;
   // Scène épurée (écran d'équipe, projection) : le plateau seul, à la hauteur de son conteneur.
   const epure = presentation !== 'standard';
-  // Au tableau, personne ne touche l'écran : ni pan, ni zoom, ni bouton.
+  // Au tableau, personne ne touche l'écran : ni pan, ni zoom, ni bouton. Une seule exception,
+  // la projection pilotée depuis le poste du prof (lot L6 du tableau) : quand elle arme une sonde
+  // ou une fouille (`fouilleMode` et `onFouille`), le toucher du plateau part au serveur — rien
+  // d'autre ne s'ouvre (la projection laisse passer le pointeur, classe `is-armee`).
   const figee = presentation === 'projection';
+  const toucherArme = Boolean(fouilleMode) && typeof onFouille === 'function';
   const assetsReady = useGlAssetsReady();
   const plateauNumber = chapter?.chapter_plateau_number ?? chapter?.plateau_number ?? null;
   const conventionBoard = useMemo(() => {
@@ -1044,7 +1048,11 @@ export function GLGameBoard({
   );
 
   return (
-    <section className={sceneClass} data-presentation={presentation}>
+    <section
+      className={sceneClass}
+      data-presentation={presentation}
+      data-fouille-armee={toucherArme ? 'true' : undefined}
+    >
       <div className="gl-map-layout">
         <div className="gl-map-layout__board">
           {!mapFullscreen && !epure ? (

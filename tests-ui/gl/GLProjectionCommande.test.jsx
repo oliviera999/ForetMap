@@ -1,0 +1,421 @@
+import { describe, test, expect, vi, beforeEach } from 'vitest';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+
+// Le module d'appel n'est jamais utilisé ici : la commande reçoit son `api` (le compte du prof).
+const apiGlMock = vi.fn(() => Promise.reject(new Error('apiGL ne doit pas servir ici')));
+vi.mock('../../src/gl/services/apiGL.js', () => ({
+  apiGL: (...args) => apiGlMock(...args),
+}));
+
+const { GLProjectionCommande, GLProjectionInterrupteur, commandeOuverte, gesteDeLaCommande } =
+  await import('../../src/gl/components/tenir/projection/GLProjectionCommande.jsx');
+
+const GAME = 7;
+const EQUIPE = 5;
+
+function vueEquipe(extra = {}) {
+  return {
+    id: EQUIPE,
+    name: 'Licornes A',
+    hasRolledDiceThisRound: false,
+    auCamp: false,
+    fouilles: { quota: 2, restantes: 2 },
+    desProchainJet: 2,
+    ...extra,
+  };
+}
+
+function leTour({ round = {}, equipe = {}, surface = 'tableau', desMode = 'serveur' } = {}) {
+  return {
+    gameId: GAME,
+    roundNumber: 3,
+    surface,
+    desMode,
+    round: {
+      number: 3,
+      phase: 'jeu',
+      equipeActiveId: EQUIPE,
+      questionsEnAttente: [],
+      ...round,
+    },
+    teams: [vueEquipe(equipe), { id: 6, name: 'Gnomes B', hasRolledDiceThisRound: false }],
+  };
+}
+
+/** `api` du compte du prof : sert le tour, accepte les gestes. */
+function brancher({ tour = leTour(), lancer = { ok: true }, repondre = null } = {}) {
+  const api = vi.fn(async (path, method = 'GET') => {
+    const p = String(path);
+    if (method === 'GET' && p.endsWith('/tenir/tour')) return tour;
+    if (method === 'POST' && p.endsWith('/tenir/lancer')) {
+      if (lancer instanceof Error) throw lancer;
+      return lancer;
+    }
+    if (method === 'POST' && p.includes('/present-question')) {
+      return {
+        questionCode: 'Q1',
+        presentation: {
+          presentationToken: 'jeton-presentation',
+          question: 'Qui mange les feuilles ?',
+          choices: [
+            { id: 0, text: 'La chenille' },
+            { id: 1, text: 'Le caillou' },
+          ],
+        },
+      };
+    }
+    if (method === 'POST' && p.endsWith('/qcm/answer')) {
+      return repondre || { correct: true, feedback: 'Oui : la chenille mange les feuilles.' };
+    }
+    return { ok: true };
+  });
+  return api;
+}
+
+function chasseFactice(extra = {}) {
+  return {
+    carnet: null,
+    error: '',
+    busy: false,
+    fouilleMode: false,
+    sondeMode: false,
+    setFouilleMode: vi.fn(),
+    refresh: vi.fn(),
+    question: null,
+    dernierVerdict: null,
+    fouiller: vi.fn(),
+    repondre: vi.fn(),
+    clearQuestion: vi.fn(),
+    ...extra,
+  };
+}
+
+const appels = (api, fin) =>
+  api.mock.calls.filter(([path, method]) => method === 'POST' && String(path).endsWith(fin));
+
+function monter(props = {}) {
+  const api = props.api === undefined ? brancher() : props.api;
+  const utils = render(
+    <GLProjectionCommande
+      gameId={GAME}
+      tour={leTour()}
+      gameState={{ events: [] }}
+      teamId={EQUIPE}
+      chasse={chasseFactice()}
+      {...props}
+      api={api}
+    />,
+  );
+  return { api, ...utils };
+}
+
+describe('commandeOuverte (pur)', () => {
+  const api = () => null;
+  test('au tableau, pendant le jeu, pour l’équipe active, avec le compte du prof', () => {
+    expect(commandeOuverte({ tour: leTour(), teamId: EQUIPE, api })).toBe(true);
+  });
+  test('fermée hors tableau, hors jeu, pour une autre équipe, ou sans compte', () => {
+    expect(commandeOuverte({ tour: leTour({ surface: 'tablette' }), teamId: EQUIPE, api })).toBe(
+      false,
+    );
+    expect(
+      commandeOuverte({ tour: leTour({ round: { phase: 'souffle' } }), teamId: EQUIPE, api }),
+    ).toBe(false);
+    expect(commandeOuverte({ tour: leTour(), teamId: 6, api })).toBe(false);
+    expect(commandeOuverte({ tour: leTour(), teamId: EQUIPE, api: null })).toBe(false);
+    expect(commandeOuverte({ tour: null, teamId: EQUIPE, api })).toBe(false);
+  });
+});
+
+describe('gesteDeLaCommande (pur)', () => {
+  const round = leTour().round;
+  test('lancer d’abord ; puis la question due ; puis la sonde ; puis la fouille', () => {
+    expect(gesteDeLaCommande({ round, teamId: EQUIPE, vue: vueEquipe() }).geste).toBe('lancer');
+    const due = { ...round, questionsEnAttente: [{ teamId: EQUIPE, markerId: 40 }] };
+    expect(
+      gesteDeLaCommande({
+        round: due,
+        teamId: EQUIPE,
+        vue: vueEquipe({ hasRolledDiceThisRound: true }),
+      }),
+    ).toMatchObject({ geste: 'repondre', questionDue: { markerId: 40 } });
+    expect(
+      gesteDeLaCommande({
+        round,
+        teamId: EQUIPE,
+        vue: vueEquipe({ hasRolledDiceThisRound: true, sondesRestantes: 1 }),
+      }).geste,
+    ).toBe('sonder');
+    expect(
+      gesteDeLaCommande({
+        round,
+        teamId: EQUIPE,
+        vue: vueEquipe({ hasRolledDiceThisRound: true }),
+      }),
+    ).toMatchObject({ geste: 'fouiller', fouillesRestantes: 2 });
+    expect(
+      gesteDeLaCommande({
+        round,
+        teamId: EQUIPE,
+        vue: vueEquipe({ hasRolledDiceThisRound: true, fouilles: { quota: 2, restantes: 0 } }),
+      }).geste,
+    ).toBeNull();
+  });
+
+  test('une question déjà tentée passe après la fouille, comme au poste du prof', () => {
+    const due = { ...round, questionsEnAttente: [{ teamId: EQUIPE, markerId: 40 }] };
+    const events = [
+      {
+        eventType: 'pas_encore',
+        teamId: EQUIPE,
+        payload: { kind: 'case', markerId: 40, roundNumber: 3 },
+      },
+    ];
+    const vue = vueEquipe({ hasRolledDiceThisRound: true });
+    expect(gesteDeLaCommande({ round: due, teamId: EQUIPE, vue, events }).geste).toBe('fouiller');
+    const sansFouille = vueEquipe({
+      hasRolledDiceThisRound: true,
+      fouilles: { quota: 2, restantes: 0 },
+    });
+    expect(gesteDeLaCommande({ round: due, teamId: EQUIPE, vue: sansFouille, events }).geste).toBe(
+      'repondre',
+    );
+  });
+
+  test('une question posée par la console : aucun geste (lecture seule)', () => {
+    const due = { ...round, questionsEnAttente: [{ teamId: EQUIPE, markerId: 40 }] };
+    expect(
+      gesteDeLaCommande({
+        round: due,
+        teamId: EQUIPE,
+        vue: vueEquipe({ hasRolledDiceThisRound: true }),
+        questionPosee: true,
+      }).geste,
+    ).toBeNull();
+  });
+});
+
+describe('GLProjectionCommande', () => {
+  beforeEach(() => {
+    apiGlMock.mockClear();
+  });
+
+  test('projection sans compte du prof : rien, aucun appel', async () => {
+    const { container } = monter({ api: null });
+    await act(async () => {});
+    expect(container).toBeEmptyDOMElement();
+    expect(apiGlMock).not.toHaveBeenCalled();
+  });
+
+  test('hors tableau, hors jeu, ou pour une autre équipe : rien', async () => {
+    for (const props of [
+      { tour: leTour({ surface: 'tablette' }) },
+      { tour: leTour({ round: { phase: 'ouverture' } }) },
+      { tour: leTour({ round: { phase: 'souffle' } }) },
+      { teamId: 6 },
+    ]) {
+      const { container, api, unmount } = monter(props);
+      await act(async () => {});
+      expect(container).toBeEmptyDOMElement();
+      expect(api).not.toHaveBeenCalled();
+      unmount();
+    }
+  });
+
+  test('« Lancer les dés » : deux cubes dessinés ; le jet part pour l’équipe active, une seule fois', async () => {
+    const onRelire = vi.fn();
+    const { api } = monter({ onRelire });
+    const bouton = await screen.findByRole('button', { name: 'Lancer les dés' });
+    expect(bouton).toHaveAttribute('data-geste', 'lancer');
+    expect(bouton.querySelectorAll('.gl-projection-commande__cube')).toHaveLength(2);
+    // Double appui (souris et TBI) : un seul jet.
+    await act(async () => {
+      fireEvent.click(bouton);
+      fireEvent.click(bouton);
+    });
+    await waitFor(() => expect(appels(api, '/tenir/lancer')).toHaveLength(1));
+    expect(appels(api, '/tenir/lancer')[0][2]).toEqual({ mode: 'serveur', teamId: EQUIPE });
+    expect(String(appels(api, '/tenir/lancer')[0][0])).toBe(`/api/gl/games/${GAME}/tenir/lancer`);
+    await waitFor(() => expect(onRelire).toHaveBeenCalled());
+  });
+
+  test('un seul dé ce tour-ci : « Lancer le dé », un cube', async () => {
+    const tour = leTour({ equipe: { desProchainJet: 1 } });
+    monter({ tour, api: brancher({ tour }) });
+    const bouton = await screen.findByRole('button', { name: 'Lancer le dé' });
+    expect(bouton.querySelectorAll('.gl-projection-commande__cube')).toHaveLength(1);
+  });
+
+  test('dés physiques : la saisie des faces, envoyée pour l’équipe active', async () => {
+    const tour = leTour({ desMode: 'physique' });
+    const { api } = monter({ tour, api: brancher({ tour }) });
+    const dé1 = await screen.findByLabelText('Dé 1');
+    fireEvent.change(dé1, { target: { value: '4' } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Saisir le jet/ }));
+    });
+    await waitFor(() => expect(appels(api, '/tenir/lancer')).toHaveLength(1));
+    expect(appels(api, '/tenir/lancer')[0][2]).toEqual({
+      mode: 'physique',
+      faces: [4, 1],
+      teamId: EQUIPE,
+    });
+  });
+
+  test('« Répondre à la question » : la projection présente, les choix se touchent, la réponse part', async () => {
+    const tour = leTour({
+      round: { questionsEnAttente: [{ teamId: EQUIPE, markerId: 40 }] },
+      equipe: { hasRolledDiceThisRound: true },
+    });
+    const onQuestion = vi.fn();
+    const { api } = monter({ tour, api: brancher({ tour }), onQuestion });
+    const bouton = await screen.findByRole('button', { name: 'Répondre à la question' });
+    await act(async () => {
+      fireEvent.click(bouton);
+      fireEvent.click(bouton);
+    });
+    const presentations = api.mock.calls.filter(([p]) => String(p).includes('/present-question'));
+    expect(presentations).toHaveLength(1);
+    expect(presentations[0][0]).toBe(`/api/gl/games/${GAME}/markers/40/present-question`);
+    expect(presentations[0][2]).toEqual({ teamId: EQUIPE });
+    expect(await screen.findByText('Qui mange les feuilles ?')).toBeInTheDocument();
+    expect(onQuestion).toHaveBeenLastCalledWith(true);
+    // Chaque choix est une ligne pleine largeur (même carte que l'écran d'équipe).
+    expect(screen.getAllByTestId('gl-tenir-choix')).toHaveLength(2);
+    fireEvent.click(screen.getByRole('radio', { name: 'La chenille' }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Valider' }));
+    });
+    await waitFor(() => expect(appels(api, '/qcm/answer')).toHaveLength(1));
+    expect(appels(api, '/qcm/answer')[0][2]).toMatchObject({
+      questionCode: 'Q1',
+      presentationToken: 'jeton-presentation',
+      choiceId: 0,
+      teamId: EQUIPE,
+    });
+    await waitFor(() => expect(onQuestion).toHaveBeenLastCalledWith(false));
+  });
+
+  test('une question présentée par la console reste en lecture seule : aucun bouton', async () => {
+    const tour = leTour({
+      round: { questionsEnAttente: [{ teamId: EQUIPE, markerId: 40 }] },
+      equipe: { hasRolledDiceThisRound: true },
+    });
+    const { container } = monter({ tour, api: brancher({ tour }), questionPosee: true });
+    await act(async () => {});
+    expect(container.querySelector('button')).toBeNull();
+  });
+
+  test('la sonde : le plateau s’arme de lui-même, la consigne se lit', async () => {
+    const tour = leTour({ equipe: { hasRolledDiceThisRound: true, sondesRestantes: 1 } });
+    const chasse = chasseFactice();
+    monter({ tour, api: brancher({ tour }), chasse });
+    expect(await screen.findByText('Sondez le paysage : touchez un dessin.')).toBeInTheDocument();
+    expect(chasse.setFouilleMode).toHaveBeenCalledWith(true, { sonde: true });
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  test('« Fouiller » arme le plateau ; armé, « Touchez le paysage. » et « Arrêter de fouiller »', async () => {
+    const tour = leTour({ equipe: { hasRolledDiceThisRound: true } });
+    const chasse = chasseFactice();
+    const api = brancher({ tour });
+    const { rerender } = monter({ tour, api, chasse });
+    const bouton = await screen.findByRole('button', { name: /Fouiller/ });
+    expect(bouton).toHaveAttribute('data-geste', 'fouiller');
+    expect(bouton).toHaveTextContent('2 fouilles');
+    fireEvent.click(bouton);
+    expect(chasse.setFouilleMode).toHaveBeenCalledWith(true);
+    const armee = { ...chasse, fouilleMode: true };
+    rerender(
+      <GLProjectionCommande
+        gameId={GAME}
+        tour={tour}
+        gameState={{ events: [] }}
+        teamId={EQUIPE}
+        chasse={armee}
+        api={api}
+      />,
+    );
+    expect(screen.getByTestId('gl-projection-commande-fouille')).toHaveTextContent(
+      'Touchez le paysage.',
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Arrêter de fouiller' }));
+    expect(chasse.setFouilleMode).toHaveBeenLastCalledWith(false);
+  });
+
+  test('la fouille d’une page qui dort ouvre sa question ici', async () => {
+    const tour = leTour({ equipe: { hasRolledDiceThisRound: true } });
+    const chasse = chasseFactice({
+      question: {
+        zoneKey: 'cz-p1-01',
+        question: {
+          questionCode: 'Z1',
+          presentationToken: 't',
+          question: 'Une page dort-elle ici ?',
+          choices: [{ id: 2, text: 'Oui' }],
+        },
+      },
+    });
+    const onQuestion = vi.fn();
+    monter({ tour, api: brancher({ tour }), chasse, onQuestion });
+    expect(await screen.findByText('Une page dort-elle ici ?')).toBeInTheDocument();
+    expect(onQuestion).toHaveBeenLastCalledWith(true);
+    fireEvent.click(screen.getByRole('radio', { name: 'Oui' }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Répondre' }));
+    });
+    expect(chasse.repondre).toHaveBeenCalledWith(2);
+  });
+
+  test('un geste refusé : le message en français, la projection se relit, le bouton revient', async () => {
+    const refus = Object.assign(new Error('Ce n’est plus le moment de lancer.'), {
+      status: 409,
+      code: 'TENIR_PHASE',
+    });
+    const tour = leTour();
+    const onRelire = vi.fn();
+    monter({ tour, api: brancher({ tour, lancer: refus }), onRelire });
+    const bouton = await screen.findByRole('button', { name: 'Lancer les dés' });
+    await act(async () => {
+      fireEvent.click(bouton);
+    });
+    expect(await screen.findByTestId('gl-projection-commande-message')).toHaveTextContent(
+      'Ce n’est plus le moment de lancer.',
+    );
+    expect(onRelire).toHaveBeenCalled();
+    // Jamais figé : le geste reste touchable.
+    expect(screen.getByRole('button', { name: 'Lancer les dés' })).toBeEnabled();
+  });
+
+  test('rien n’est montré tant que le compte du prof n’a pas lu le tour (aucun bouton grisé)', async () => {
+    let servir = null;
+    const api = vi.fn(
+      () =>
+        new Promise((resolve) => {
+          servir = resolve;
+        }),
+    );
+    const { container } = monter({ api });
+    await act(async () => {});
+    expect(container.querySelector('button')).toBeNull();
+    await act(async () => {
+      servir(leTour());
+    });
+    expect(screen.getByRole('button', { name: 'Lancer les dés' })).toBeEnabled();
+  });
+});
+
+describe('GLProjectionInterrupteur', () => {
+  test('« Les élèves jouent au tableau » : un interrupteur, qui bascule', () => {
+    const onChange = vi.fn();
+    const { rerender } = render(<GLProjectionInterrupteur actif onChange={onChange} />);
+    const bouton = screen.getByRole('switch', { name: 'Les élèves jouent au tableau' });
+    expect(bouton).toHaveAttribute('aria-checked', 'true');
+    fireEvent.click(bouton);
+    expect(onChange).toHaveBeenCalledWith(false);
+    rerender(<GLProjectionInterrupteur actif={false} onChange={onChange} />);
+    expect(bouton).toHaveAttribute('aria-checked', 'false');
+    fireEvent.click(bouton);
+    expect(onChange).toHaveBeenLastCalledWith(true);
+  });
+});
