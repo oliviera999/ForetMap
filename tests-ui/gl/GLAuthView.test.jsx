@@ -171,6 +171,31 @@ describe('GLAuthView', () => {
       );
     });
 
+    // Audit du 14/12/2026 (M8) : pendant l'entrée en découverte, « … » se lit sur son lien.
+    test('« Découvrir sans compte » en cours : « Franchir le miroir » garde son libellé', async () => {
+      let entrer = null;
+      apiGlMock.mockImplementation(async (path) => {
+        if (path === '/api/gl/auth/guest') {
+          return new Promise((resolve) => {
+            entrer = resolve;
+          });
+        }
+        return config;
+      });
+      const onLogin = vi.fn();
+      render(<GLAuthView onLogin={onLogin} config={config} />);
+      fireEvent.click(await screen.findByRole('button', { name: 'Découvrir sans compte' }));
+      await waitFor(() => expect(entrer).not.toBeNull());
+      expect(screen.getByRole('button', { name: 'Franchir le miroir' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: '…' })).toBeNull();
+      expect(screen.getByRole('button', { name: 'Découvrir sans compte…' })).toHaveAttribute(
+        'aria-busy',
+        'true',
+      );
+      entrer({ authToken: 'jeton', auth: { userType: 'gl_guest' } });
+      await waitFor(() => expect(onLogin).toHaveBeenCalledTimes(1));
+    });
+
     test('« Revoir l’intro » est sous la carte, à côté de « Vos données »', async () => {
       apiGlMock.mockResolvedValue(config);
       const { container } = render(<GLAuthView onLogin={() => {}} config={config} />);

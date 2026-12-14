@@ -2642,6 +2642,18 @@
   border: 1px solid var(--gl-border);
   border-radius: var(--gl-radius-md);
 }
+/*
+ * ── Vitrine « Découvrir sans compte » (`GLGuestDemoBoard`) ──
+ * La tablette d'équipe montrée dans la page de l'invité : comme le bloc « Équipe active », elle
+ * reçoit une hauteur fixe, pour que le plateau ne se replie pas quand la carte du moment est
+ * courte (un retour de fouille, « Le voile avance »).
+ */
+.gl-guest-demo-board__ecran {
+  height: clamp(28rem, 68vh, 46rem);
+  overflow: hidden;
+  border: 1px solid var(--gl-border);
+  border-radius: var(--gl-radius-md);
+}
 .gl-tour-equipe-active__pied {
   display: flex;
   flex-wrap: wrap;

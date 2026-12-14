@@ -19,10 +19,17 @@ const GLMascotCatalogContext = createContext({
  * entrées de rendu pour que l'oiseau s'anime. Sans `token` (tablette d'équipe, projection),
  * `temoinToken` lit le catalogue **de rendu** (`GET /api/gl/mascots/affichage`) : les mascottes
  * des équipes s'y animent et l'oiseau témoin aussi ; aucune liste de choix n'y est montée.
+ * `affichage` : la vitrine « Découvrir sans compte » (jeton invité, ni tablette ni projection)
+ * lit, elle aussi, ce catalogue de rendu : sa figurine s'anime avec un vrai pack.
  * `loaded` : faux jusqu'à la fin du premier chargement (vrai aussi après une erreur), pour que
  * le plateau ne montre pas l'avatar de repli le temps de la requête.
  */
-export function GLMascotCatalogProvider({ token, temoinToken = null, children }) {
+export function GLMascotCatalogProvider({
+  token,
+  temoinToken = null,
+  affichage = false,
+  children,
+}) {
   const [mascots, setMascots] = useState([]);
   const [temoin, setTemoin] = useState(null);
   const [loaded, setLoaded] = useState(false);
@@ -32,12 +39,13 @@ export function GLMascotCatalogProvider({ token, temoinToken = null, children })
       if (!token) {
         setMascots([]);
         setTemoin(null);
-        // Sans compte ni tablette / projection : rien à charger.
-        if (!temoinToken) {
+        // Sans compte ni tablette / projection (ni vitrine) : rien à charger.
+        if (!temoinToken && !affichage) {
           setLoaded(true);
           return;
         }
-        // Tablette d'équipe, projection : le catalogue de rendu (mascottes + oiseau témoin).
+        // Tablette d'équipe, projection, vitrine : le catalogue de rendu (mascottes + oiseau
+        // témoin).
         try {
           const data = await apiGL('/api/gl/mascots/affichage');
           setMascots(Array.isArray(data?.mascots) ? data.mascots : []);
@@ -61,7 +69,7 @@ export function GLMascotCatalogProvider({ token, temoinToken = null, children })
         setLoaded(true);
       }
     },
-    [token, temoinToken],
+    [token, temoinToken, affichage],
   );
 
   useEffect(() => {

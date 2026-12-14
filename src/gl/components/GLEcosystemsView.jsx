@@ -75,6 +75,19 @@ function GLEcosystemSection({ section, showHeading, glossaryLinkItems, onOpenGlo
   );
 }
 
+/** Texte que le chapitre n'a pas rempli : il ne compte pas comme un contenu. */
+const TEXTE_PAR_DEFAUT = 'Biotope non renseigné.';
+
+/** Une section montre-t-elle quelque chose (texte, ou illustration du biome) ? */
+function sectionAContenu(section) {
+  const textes = [section?.biotopeMarkdown, section?.biocenoseMarkdown]
+    .map((t) => String(t || '').trim())
+    .filter((t) => t && t !== TEXTE_PAR_DEFAUT);
+  if (textes.length) return true;
+  const slug = section?.slug;
+  return !!slug && (!!biomeAssetSlug(slug, 'biome') || !!biomeAssetSlug(slug, 'biocenose'));
+}
+
 export function GLEcosystemsView({
   gameState,
   glossaryLinkItems = [],
@@ -85,7 +98,7 @@ export function GLEcosystemsView({
   const rawBiotope = String(gameState?.game?.biotope_markdown || '').trim();
   const biocenoseMarkdown = gameState?.game?.biocenose_markdown || '';
   const biotopeMarkdown =
-    rawBiotope || (String(biocenoseMarkdown || '').trim() ? '' : 'Biotope non renseigné.');
+    rawBiotope || (String(biocenoseMarkdown || '').trim() ? '' : TEXTE_PAR_DEFAUT);
   const biomes = Array.isArray(gameState?.game?.chapter_biomes)
     ? gameState.game.chapter_biomes
     : [];
@@ -126,15 +139,24 @@ export function GLEcosystemsView({
 
   const showSectionHeadings =
     !useTabs && (sections.length > 1 || (sections.length === 1 && sections[0].slug));
+  // Rien à montrer (aucun chapitre lu, ou un chapitre sans biome ni texte) : l'écran le dit au
+  // lieu de laisser le titre seul (audit du 14/12/2026, M8).
+  const vide = !sections.some(sectionAContenu);
 
   return (
     <article className="gl-panel gl-markdown gl-ecosystems-view fade-in">
       <h2>Les biomes</h2>
 
-      {useTabs ? (
+      {vide ? (
+        <p className="gl-hint gl-ecosystems-view__vide" role="status" data-testid="gl-biomes-vide">
+          Aucun biome à montrer pour le moment. Ils apparaissent ici quand un chapitre est ouvert.
+        </p>
+      ) : null}
+
+      {!vide && useTabs ? (
         <>
           <p className="gl-ecosystems-view__intro">
-            Ce chapitre explore plusieurs écosystèmes. Choisissez un écosystème pour afficher son
+            Ce chapitre explore plusieurs écosystèmes. Choisis un écosystème pour afficher son
             contenu.
           </p>
           <div
@@ -158,7 +180,7 @@ export function GLEcosystemsView({
         </>
       ) : null}
 
-      {visibleSections.map((section) => (
+      {(vide ? [] : visibleSections).map((section) => (
         <GLEcosystemSection
           key={section.slug || 'default'}
           section={section}

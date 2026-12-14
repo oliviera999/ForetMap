@@ -275,6 +275,34 @@ test('GET /api/gl/mascots/affichage : compte, tablette et projection ; ni témoi
   assert.strictEqual(sansTemoin.body.temoin, null);
 });
 
+// Vitrine « Découvrir sans compte » : la figurine s'anime avec un vrai pack, pas l'avatar de repli.
+test('GET /api/gl/mascots/affichage : ouvert à l’invité de la découverte, le choix reste fermé', async () => {
+  const guest = await request(app).post('/api/gl/auth/guest').expect(200);
+  const guestToken = guest.body.authToken;
+  assert.ok(guestToken, 'jeton invité émis');
+  const res = await request(app)
+    .get('/api/gl/mascots/affichage')
+    .set('Authorization', `Bearer ${guestToken}`)
+    .expect(200);
+  assert.deepStrictEqual(Object.keys(res.body).sort(), ['mascots', 'temoin']);
+  const ids = new Set(res.body.mascots.map((m) => m.id));
+  assert.ok(ids.has(gnomeA) && ids.has(licorneA), 'les packs publiés y sont');
+  // Aucune assignation ni donnée de partie dans le catalogue de rendu.
+  assert.strictEqual(res.body.assignments, undefined);
+  // Le catalogue où l'on choisit (assignations comprises) reste réservé à un compte.
+  const choix = await request(app)
+    .get('/api/gl/mascots')
+    .set('Authorization', `Bearer ${guestToken}`)
+    .expect(403);
+  assert.strictEqual(choix.body?.guestBlocked, true);
+  // Affecter une mascotte reste fermé à l'invité.
+  await request(app)
+    .post('/api/gl/mascots/assign')
+    .set('Authorization', `Bearer ${guestToken}`)
+    .send({ gameId, teamId: teamAId, mascotId: gnomeA })
+    .expect(403);
+});
+
 test('GET /api/gl/mascots?gameId=... renvoie les assignations actuelles', async () => {
   const res = await request(app)
     .get(`/api/gl/mascots?gameId=${gameId}`)

@@ -32,106 +32,76 @@ test.describe('Gnomes & Licornes — Mode Découverte', () => {
     await expect(page.getByRole('tab', { name: 'Console MJ' })).toHaveCount(0);
 
     await expect(page.getByRole('heading', { name: 'Découverte' })).toBeVisible();
-    await expect(page.getByTestId('gl-guest-demo-dice-fab')).toBeVisible();
+    // La vitrine est un écran d'équipe « Tenir à deux » : bandeau, carte du moment, plateau.
+    await expect(page.getByTestId('gl-tenir-bandeau')).toBeVisible();
+    await expect(page.locator('[data-geste="lancer"]')).toBeVisible();
+    await expect(page.getByTestId('gl-guest-demo-dice-fab')).toHaveCount(0);
   });
 
-  test('parcours invité — dé, feuillets et mur de fin', async ({ page }) => {
+  test('parcours invité — dés, fouille, pages et mur de fin', async ({ page }) => {
     test.setTimeout(180_000);
+    // Centres des quatre pages du plateau 1 (`src/gl/data/zones_feuillets.json`), de 0 à 1.
+    const CENTRES = [
+      [0.17, 0.62],
+      [0.33, 0.28],
+      [0.55, 0.5],
+      [0.74, 0.55],
+    ];
     await page.setExtraHTTPHeaders({ 'X-Foretmap-Product': 'gl' });
+    // Sans médiathèque (CI, base neuve), le plateau retombe sur une carte de repli : on sert une
+    // image lisible de même format, pour que le toucher se traduise en coordonnées du plateau.
+    await page.route('**/maps/map-foret.svg', (route) =>
+      route.fulfill({
+        contentType: 'image/svg+xml',
+        body: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000"><rect width="1600" height="1000" fill="#7a5a3a"/></svg>',
+      }),
+    );
     await page.goto('/');
     await page.evaluate(() => localStorage.setItem('gl_intro_seen', '1'));
     await page.reload();
     await page.getByRole('button', { name: 'Découvrir sans compte' }).click();
-    await expect(page.getByRole('tab', { name: 'Découverte' })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId('gl-tenir-equipe')).toBeVisible({ timeout: 30_000 });
 
+    // Un jet : deux dés, la carte dit de combien l'équipe avance.
+    await page.locator('[data-geste="lancer"]').click();
+    await expect(page.getByTestId('gl-tenir-apres-jet')).toContainText(/Les dés font \d et \d/);
+
+    const image = page.locator('.gl-tenir-ecran__plateau .gl-board-image').first();
     const wallTitle = page.locator('#gl-guest-demo-wall-title');
-    await page
-      .waitForResponse((r) => r.url().includes('/api/gl/lore/demo-feuillets') && r.ok(), {
-        timeout: 30_000,
-      })
-      .catch(() => {});
-
-    async function closeFeuilletOverlays() {
-      if (await wallTitle.isVisible().catch(() => false)) return;
-
-      const zonePopover = page.locator('.gl-feuillet-popover');
-      if (await zonePopover.isVisible({ timeout: 500 }).catch(() => false)) {
-        await zonePopover.locator('.gl-feui-discovery__foot button').first().click({ force: true });
-        await zonePopover.waitFor({ state: 'hidden', timeout: 6000 }).catch(() => {});
-        await page.waitForTimeout(350);
+    for (const [x, y] of CENTRES) {
+      // Fouilles du tour épuisées : on lance, le voile avance, le tour suivant s'ouvre seul.
+      const fouiller = page.locator('[data-geste="fouiller"]');
+      if (!(await fouiller.isVisible().catch(() => false))) {
+        const lancer = page.locator('[data-geste="lancer"]');
+        if (await lancer.isVisible().catch(() => false)) await lancer.click();
+        await expect(fouiller).toBeVisible({ timeout: 15_000 });
       }
-
-      for (let pass = 0; pass < 4; pass += 1) {
-        const feuilletDialog = page
-          .getByRole('dialog')
-          .filter({ hasText: /Feuillet|Carnet de voyage/i });
-        if (
-          !(await feuilletDialog
-            .first()
-            .isVisible({ timeout: 400 })
-            .catch(() => false))
-        )
-          break;
-        await feuilletDialog
-          .first()
-          .getByRole('button', { name: 'Fermer' })
-          .last()
-          .click({ force: true });
-        await feuilletDialog
-          .first()
-          .waitFor({ state: 'hidden', timeout: 6000 })
-          .catch(() => {});
-        await page.waitForTimeout(250);
+      await fouiller.click();
+      const box = await image.boundingBox();
+      const retour = page.getByTestId('gl-tenir-retour');
+      // Une case du chemin peut recouvrir le centre de la page (elle prend le toucher) : on
+      // touche alors un peu à côté, toujours dans le rayon où la vitrine trouve la page.
+      for (const [dx, dy] of [
+        [0, 0],
+        [0.03, 0.03],
+        [-0.03, 0.03],
+        [0.03, -0.03],
+      ]) {
+        await page.mouse.click(box.x + box.width * (x + dx), box.y + box.height * (y + dy));
+        if (await retour.isVisible({ timeout: 1_500 }).catch(() => false)) break;
       }
-
-      const overlay = page.locator('.gl-feui-discovery-overlay');
-      if (await overlay.isVisible({ timeout: 400 }).catch(() => false)) {
-        await page.keyboard.press('Escape').catch(() => {});
-        await overlay.waitFor({ state: 'hidden', timeout: 4000 }).catch(() => {});
-      }
-    }
-
-    async function ensureDicePopoverOpen() {
-      await closeFeuilletOverlays();
-      const popover = page.getByTestId('gl-virtual-dice-popover');
-      if (await popover.isVisible().catch(() => false)) return;
-      await page.getByTestId('gl-guest-demo-dice-fab').click({ force: true });
-      await expect(popover).toBeVisible({ timeout: 8000 });
-    }
-
-    await closeFeuilletOverlays();
-
-    // Après un jet : attendre popover/mur (trajet mascotte + zoom), puis fermer les feuillets.
-    // Les jets pendant un trajet en cours sont ignorés côté plateau.
-    for (let attempt = 0; attempt < 30 && !(await wallTitle.isVisible()); attempt += 1) {
-      await ensureDicePopoverOpen();
-      const popover = page.getByTestId('gl-virtual-dice-popover');
-      const rerollBtn = popover.getByTestId('gl-dice-reroll');
-      const rollBtn = popover.getByTestId('gl-dice-roll');
-      if (await rerollBtn.isVisible().catch(() => false)) {
-        await rerollBtn.click({ force: true });
-      } else if (await rollBtn.isVisible().catch(() => false)) {
-        await rollBtn.click({ force: true });
-      } else {
-        await page.waitForTimeout(500);
-        await closeFeuilletOverlays();
-        continue;
-      }
-
-      const zonePopover = page.locator('.gl-feuillet-popover');
-      const discoveryDialog = page
-        .getByRole('dialog')
-        .filter({ hasText: /Feuillet|Carnet de voyage/i });
-      await Promise.race([
-        zonePopover.waitFor({ state: 'visible', timeout: 10_000 }),
-        discoveryDialog.first().waitFor({ state: 'visible', timeout: 10_000 }),
-        wallTitle.waitFor({ state: 'visible', timeout: 10_000 }),
-        page.waitForTimeout(4_500),
-      ]).catch(() => {});
-      await closeFeuilletOverlays();
-      if (await wallTitle.isVisible()) break;
+      await expect(retour).toContainText('Page trouvée');
+      await page.getByTestId('gl-tenir-continuer').click();
+      await page.locator('[data-geste="lire"]').click();
+      const dialogue = page.getByRole('dialog').filter({ hasText: 'Carnet de Sélène' });
+      await expect(dialogue).toBeVisible();
+      await expect(dialogue).not.toContainText(/cœur|Coût/);
+      await dialogue.getByRole('button', { name: 'Fermer' }).last().click();
+      await expect(dialogue).toHaveCount(0);
     }
 
     await expect(wallTitle).toHaveText(/journal s.interrompt ici/i, { timeout: 30_000 });
+    await expect(page.getByRole('button', { name: 'Créer un compte' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Retour à la connexion' }).first()).toBeVisible();
   });
 });
