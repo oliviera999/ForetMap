@@ -3621,3 +3621,122 @@
   line-height: 1.3;
   text-wrap: pretty;
 }
+
+/* Projection — colonne (L4b) */
+/*
+ * Le bandeau de l'équipe active sous le titre (quoi faire, « Puis : … », son sablier, la phrase
+ * d'arrivée), les compteurs des pastilles, les cases à venir avec leur effet, la bulle d'Olu et
+ * les pages qui attendent un lecteur. Tout se règle en `em` du corps de la projection ; la
+ * colonne reste compacte pour que rien ne défile à 1920 × 1080.
+ */
+.gl-projection__equipe-active {
+  display: flex;
+  flex-basis: 100%;
+  flex-direction: column;
+  gap: 0.15em;
+  min-width: 0;
+}
+.gl-projection__action-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1em 0.9em;
+}
+.gl-projection__action {
+  font-size: 1.2em;
+  font-weight: var(--fw-semibold);
+  color: var(--gl-color-accent, var(--gl-color-primary));
+}
+.gl-projection__ordre {
+  font-size: 0.8em;
+  color: var(--gl-color-text-muted);
+}
+.gl-projection__sablier-equipe {
+  margin-inline-start: auto;
+}
+.gl-projection__arrivee {
+  padding: 0.1em 0.5em;
+  border-inline-start: 0.25em solid var(--gl-color-accent, var(--gl-color-primary));
+  border-radius: var(--gl-radius-md);
+  background: var(--gl-surface-muted);
+  font-size: 0.85em;
+}
+.gl-projection__team-compteurs {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  gap: 0.25em;
+  font-size: 0.7em;
+}
+.gl-projection__compteur {
+  padding: 0 0.5em;
+  border: 1px dashed var(--gl-border);
+  border-radius: var(--gl-radius-pill);
+  font-variant-numeric: tabular-nums;
+}
+.gl-projection__a-venir,
+.gl-projection__attente {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2em;
+}
+.gl-projection__a-venir h2,
+.gl-projection__attente h2 {
+  font-size: 0.85em;
+}
+.gl-projection__a-venir-liste,
+.gl-projection__attente-liste {
+  display: grid;
+  gap: 0.15em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.7em;
+}
+.gl-projection__a-venir-case {
+  display: grid;
+  grid-template-columns: 1.6em 1.5em minmax(0, 1fr);
+  align-items: center;
+  gap: 0 0.35em;
+}
+.gl-projection__a-venir-numero {
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+.gl-projection__a-venir-icone {
+  display: inline-flex;
+  justify-content: center;
+}
+.gl-projection__a-venir-icone .gl-symbole-grave {
+  display: inline-flex;
+  width: 1.4em;
+  height: 1.4em;
+}
+.gl-projection__a-venir-icone .gl-symbole-grave__glyphe {
+  width: 100%;
+  height: 100%;
+}
+.gl-projection__a-venir-texte {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.gl-projection__a-venir-libelle,
+.gl-projection__a-venir-effet {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gl-projection__a-venir-effet {
+  font-size: 0.85em;
+  color: var(--gl-color-text-muted);
+}
+.gl-projection__olu-bulle {
+  font-size: 0.8em;
+}
+.gl-projection__attente-liste li {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

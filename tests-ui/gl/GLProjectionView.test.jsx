@@ -68,7 +68,9 @@ import {
 import { findForbiddenString } from '../../src/shared/glGardeFousCore.js';
 import { GL_PROJECTION_SON_KEY } from '../../src/gl/components/MusicPlayer.jsx';
 import { GL_TEMPS_REEL_REFUSE } from '../../src/gl/constants/tempsReel.js';
+import { resetGlTenirOluCache } from '../../src/gl/hooks/useGlTenirOlu.js';
 import { glOverlayQueue } from '../../src/gl/utils/glOverlayQueue.js';
+import { tenirCaseEffetSummary } from '../../src/shared/glTenirCaseEffetCore.js';
 
 /**
  * Projection « Tenir à deux » : le plateau (composant de l'onglet Cartes) en lecture seule avec
@@ -1412,5 +1414,220 @@ describe('GLProjectionView', () => {
       const des = await screen.findByTestId('gl-projection-des');
       expect(des).toHaveAttribute('data-type', 'gris');
     });
+  });
+});
+
+/**
+ * Lot L4b (plan « le tour au tableau », 14/12/2026) — la colonne : qui joue et quoi faire, qui
+ * suit, le sablier de l'équipe, les compteurs des pastilles, les cases à venir avec leur effet,
+ * Olu commentateur, les pages qui attendent un lecteur. Jamais une bourse, jamais un indice.
+ */
+describe('GLProjectionView — la colonne (lot L4b)', () => {
+  const BRUME = {
+    id: 2,
+    x_pct: 15,
+    y_pct: 20,
+    order_index: 1,
+    label: 'Brume du col',
+    event_type: 'souffle',
+  };
+  const iso = (ms) => new Date(ms).toISOString();
+
+  function partie({ question = false } = {}) {
+    const maintenant = Date.now();
+    const events = [
+      {
+        id: 1,
+        eventType: 'tour_ouvert',
+        payload: { roundNumber: 2 },
+        createdAt: iso(maintenant - 60000),
+      },
+      {
+        id: 2,
+        eventType: 'tour_phase',
+        payload: { roundNumber: 2, phase: 'jeu' },
+        createdAt: iso(maintenant - 30000),
+      },
+      ...(question
+        ? [
+            {
+              id: 3,
+              teamId: 3,
+              eventType: 'marker_question_presented',
+              payload: { markerId: 2, question: 'Qui mange la chenille ?', choices: ['A', 'B'] },
+              createdAt: iso(maintenant - 25000),
+            },
+          ]
+        : []),
+      {
+        id: question ? 4 : 3,
+        teamId: 5,
+        eventType: 'dice_roll',
+        payload: { total: 4, faces: [1, 3], beneficiaryTeamId: 5, roundNumber: 2 },
+        createdAt: iso(maintenant - 20000),
+      },
+    ];
+    apiGlMock.mockImplementation((path) => {
+      if (path === '/api/gl/games/9') {
+        return Promise.resolve({
+          game: { id: 9, name: 'Classe 6e', chapter_plateau_number: 1 },
+          markers: [{ id: 1, x_pct: 5, y_pct: 20, order_index: 0, event_type: 'start' }, BRUME],
+          teams: [
+            { id: 3, name: 'Licornes A', type: 'unicorn', position_marker_id: 1 },
+            { id: 5, name: 'Gnomes B', type: 'gnome', position_marker_id: 2 },
+          ],
+          events,
+          tenir: { state: { voilePosition: -1 } },
+        });
+      }
+      if (path === '/api/gl/games/9/tenir/tour') {
+        return Promise.resolve({
+          surface: 'tableau',
+          sablier: { actif: true, equipeSecondes: 180, phase: null },
+          round: {
+            number: 2,
+            phase: 'jeu',
+            equipeActiveId: 3,
+            ordre: [3, 5],
+            questionsEnAttente: question ? [{ teamId: 3, markerId: 2 }] : [],
+          },
+          teams: [
+            {
+              id: 3,
+              name: 'Licornes A',
+              type: 'unicorn',
+              pathIndex: 0,
+              auCamp: false,
+              hasRolledDiceThisRound: question,
+              desProchainJet: 2,
+              fouilles: { quota: 2, utilisees: 0, restantes: 2 },
+              casesAVenir: [
+                { index: 1, label: 'Brume du col', eventType: 'souffle', tonalite: 'souffle' },
+              ],
+            },
+            {
+              id: 5,
+              name: 'Gnomes B',
+              type: 'gnome',
+              pathIndex: 1,
+              auCamp: false,
+              hasRolledDiceThisRound: true,
+              fouilles: { quota: 2, utilisees: 1, restantes: 1 },
+              casesAVenir: [],
+            },
+          ],
+        });
+      }
+      if (path === '/api/gl/games/9/chasse') {
+        return Promise.resolve({
+          tenues: 0,
+          total: 2,
+          pages: [
+            { zoneKey: 'cz-p1-01', indice: 'Sous la grande pierre plate', etat: 'endormie' },
+            {
+              zoneKey: 'cz-p1-02',
+              indice: 'Là où l’eau chante',
+              etat: 'trouvee',
+              titre: 'La source',
+              attendUnLecteur: true,
+              trouveePar: { id: 5, name: 'Gnomes B', type: 'gnome' },
+            },
+          ],
+          empreintes: [],
+          kraa: null,
+        });
+      }
+      if (path === '/api/gl/games/9/tenir/olu') {
+        return Promise.resolve({
+          moments: { dice_roll: 'jet' },
+          lignes: [
+            {
+              id: 'OLU-J1',
+              moment: 'jet',
+              texte: '{equipe} avance de {n} cases.',
+              expression: 'content',
+            },
+          ],
+        });
+      }
+      return Promise.resolve(null);
+    });
+  }
+
+  beforeEach(() => {
+    apiGlMock.mockReset();
+    boardMock.mockReset();
+    journalMock.mockReset();
+    resetGlTenirOluCache();
+    glOverlayQueue.reset();
+  });
+
+  test('le bandeau, les compteurs, les cases à venir, Olu, les pages qui attendent un lecteur', async () => {
+    partie();
+    render(<GLProjectionView gameId={9} token="t" />);
+    await waitFor(() => expect(screen.getByTestId('gl-projection-action')).toBeTruthy());
+    expect(screen.getByTestId('gl-projection-action').textContent).toBe(
+      'Licornes A : lancez les dés',
+    );
+    expect(screen.getByTestId('gl-projection-ordre').textContent).toBe('Puis : Gnomes B');
+    expect(screen.getByTestId('gl-projection-sablier-equipe').textContent).toMatch(/2:\d\d/);
+    // Les pastilles : dés lancés, fouilles restantes.
+    const compteurs = screen.getAllByTestId('gl-projection-compteurs').map((c) => c.textContent);
+    expect(compteurs).toEqual(['2 fouilles restantes', 'dés lancés1 fouille restante']);
+    // Les cases à venir de l'équipe active, avec l'effet du noyau.
+    const aVenir = screen.getByTestId('gl-projection-cases-a-venir');
+    expect(aVenir.textContent).toContain('Brume du col');
+    expect(aVenir.textContent).toContain(tenirCaseEffetSummary(BRUME, 'unicorn'));
+    // Olu commente le dernier évènement, dans la colonne.
+    await waitFor(() =>
+      expect(screen.getByTestId('gl-projection-olu-bulle').textContent).toContain(
+        'Gnomes B avance de 4 cases.',
+      ),
+    );
+    expect(
+      within(screen.getByTestId('gl-projection-cote')).getByTestId('gl-projection-olu-bulle'),
+    ).toBeTruthy();
+    // Sous le carnet : la page des Gnomes attend une équipe des Licornes.
+    expect(screen.getByTestId('gl-projection-pages-en-attente').textContent).toContain(
+      'La source : une équipe des Licornes peut la lire.',
+    );
+    // Les faits marquants : trois.
+    expect(journalMock.mock.calls.at(-1)[0]).toMatchObject({ limit: 3, marquants: true });
+    // Jamais un indice, une bourse, un mot interdit.
+    const texte = screen.getByTestId('gl-projection').textContent;
+    expect(texte).not.toMatch(/Sous la grande pierre|Là où l’eau chante|bourse/i);
+    expect(document.querySelector('.gl-tenir-bourse')).toBeNull();
+    expect(findForbiddenString(texte)).toBe(null);
+  });
+
+  test('Olu se tait pendant une péripétie, et revient ensuite', async () => {
+    partie();
+    render(<GLProjectionView gameId={9} token="t" />);
+    await waitFor(() => expect(screen.getByTestId('gl-projection-olu-bulle')).toBeTruthy());
+    let id = null;
+    act(() => {
+      id = glOverlayQueue.request('peripetie');
+    });
+    expect(screen.queryByTestId('gl-projection-olu-bulle')).toBeNull();
+    act(() => glOverlayQueue.release(id));
+    expect(screen.getByTestId('gl-projection-olu-bulle')).toBeTruthy();
+  });
+
+  test('une question posée : « répondez à la question », plus de cases à venir, Olu se tait', async () => {
+    partie({ question: true });
+    render(<GLProjectionView gameId={9} token="t" />);
+    await waitFor(() => expect(screen.getByTestId('gl-projection-question')).toBeTruthy());
+    expect(screen.getByTestId('gl-projection-action').textContent).toBe(
+      'Licornes A : répondez à la question',
+    );
+    expect(screen.queryByTestId('gl-projection-cases-a-venir')).toBeNull();
+    // Le catalogue d'Olu lu, la bulle reste muette tant que la question est posée (le jet de
+    // Gnomes B, dernier évènement, aurait sa ligne).
+    await waitFor(() =>
+      expect(apiGlMock.mock.calls.some(([p]) => p === '/api/gl/games/9/tenir/olu')).toBe(true),
+    );
+    await act(async () => {});
+    expect(screen.queryByTestId('gl-projection-olu-bulle')).toBeNull();
+    expect(findForbiddenString(screen.getByTestId('gl-projection').textContent)).toBe(null);
   });
 });

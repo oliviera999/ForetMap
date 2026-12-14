@@ -3,8 +3,11 @@ import { useGlGameJournal } from '../../hooks/useGlGameJournal.js';
 
 /**
  * Faits marquants d'une séance (projection) : ce que la classe a envie de voir passer au
- * tableau — une page trouvée ou tenue, un défi relevé, le voile qui avance, une arrivée au
- * camp, une péripétie. Les jets, les fouilles et les réglages restent dans le journal complet.
+ * tableau — une page révélée, trouvée ou tenue, un défi relevé, le voile qui avance, une arrivée
+ * au camp, une péripétie, et depuis le lot L4b (14/12/2026, T6, T8) le jet de dés, la bonne
+ * réponse d'une équipe et l'effet d'un sort. Une réponse « pas encore » n'est pas un fait
+ * marquant (l'erreur ne s'affiche pas au tableau) ; les fouilles et les réglages restent dans le
+ * journal complet.
  */
 export const FAITS_MARQUANTS = Object.freeze([
   'page_trouvee',
@@ -14,7 +17,18 @@ export const FAITS_MARQUANTS = Object.freeze([
   'voile_avance',
   'arrivee_camp',
   'peripetie',
+  'dice_roll',
+  'qcm_answer',
+  'spell_effect',
+  'page_revelee',
 ]);
+
+/** Un évènement est-il un fait marquant ? Une réponse ne l'est que juste (`payload.correct`). */
+export function estFaitMarquant(evt) {
+  if (!FAITS_MARQUANTS.includes(evt?.eventType)) return false;
+  if (evt.eventType === 'qcm_answer') return evt.payload?.correct === true;
+  return true;
+}
 
 /** Profondeur de lecture du journal quand on n'en garde que les faits marquants. */
 const LECTURE_MARQUANTS = 100;
@@ -22,7 +36,7 @@ const LECTURE_MARQUANTS = 100;
 /** Les `limit` faits marquants les plus récents d'une liste d'évènements (ordre conservé). */
 export function faitsMarquants(events, limit = 3) {
   return (Array.isArray(events) ? events : [])
-    .filter((evt) => FAITS_MARQUANTS.includes(evt?.eventType))
+    .filter(estFaitMarquant)
     .slice(0, Math.max(0, Number(limit) || 0));
 }
 

@@ -26,6 +26,11 @@ import { GLProjectionMoments } from './projection/GLProjectionMoments.jsx';
 import { mondeEnCours, racineDuMonde } from '../../utils/glMondeDeLaTable.js';
 import { useGlTourSons } from '../../hooks/useGlTourSons.js';
 import { GL_TEMPS_REEL_REFUSE } from '../../constants/tempsReel.js';
+import { GLProjectionEquipeActive } from './projection/GLProjectionEquipeActive.jsx';
+import { GLProjectionCasesAVenir } from './projection/GLProjectionCasesAVenir.jsx';
+import { GLProjectionOlu } from './projection/GLProjectionOlu.jsx';
+import { GLProjectionPagesEnAttente } from './projection/GLProjectionPagesEnAttente.jsx';
+import { compteursDEquipe } from '../../utils/glProjectionColonne.js';
 
 /** Ordinal du monde, selon le numéro de plateau du chapitre (1 à 4). */
 const ORDINAUX_DU_MONDE = Object.freeze({
@@ -503,6 +508,18 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
               </GLButton>
             ) : null}
           </div>
+          {/* Lot L4b : qui joue, quoi faire, qui suit, son sablier, la phrase d'arrivée. */}
+          <GLProjectionEquipeActive
+            round={round}
+            teams={tour?.teams || []}
+            events={state?.events || []}
+            markers={markers}
+            sablier={tour?.sablier || null}
+            surface={tour?.surface || null}
+            questionPosee={questionsPosees.some(
+              (q) => Number(q.teamId) === Number(round?.equipeActiveId),
+            )}
+          />
           {error ? <p className="gl-error-banner gl-projection__erreur">{error}</p> : null}
         </header>
         {carteOuverte ? (
@@ -617,10 +634,26 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                   />
                 ))}
               </ul>
+              {/* Lot L4b : la légende des cases, puis Olu commentateur. */}
+              <GLProjectionCasesAVenir
+                round={round}
+                teams={tour?.teams || []}
+                markers={markers}
+                table={table.active}
+              />
+              <GLProjectionOlu
+                gameId={gameId}
+                events={state?.events || []}
+                teams={tour?.teams || []}
+                table={table.active}
+                enabled={Boolean(state && tour)}
+                masquee={questionOuverte}
+              />
               {tour?.lumiere?.active ? (
                 <ProjectionLumiere total={tour.lumiere.total} palier={tour.lumiere.palier} />
               ) : null}
               {carnet ? <ProjectionCarnet carnet={carnet} /> : null}
+              {carnet ? <GLProjectionPagesEnAttente carnet={carnet} /> : null}
             </aside>
             <footer className="gl-projection__faits" data-testid="gl-projection-faits">
               {/* Au camp : ce qui change au chapitre suivant, pour toute la classe. */}
@@ -736,6 +769,8 @@ function ProjectionErreurOlu({ erreur }) {
  */
 function ProjectionEquipe({ team, fiche, voile, active, round, fanion = false }) {
   const mentions = mentionsDEquipe(team, voile, round);
+  // Lot L4b : « dés lancés », fouilles restantes (servies à la projection par L3).
+  const compteurs = compteursDEquipe(team, round);
   const mascotte = (
     <GLMascotAvatar
       mascotId={fiche?.mascot_id}
@@ -773,6 +808,15 @@ function ProjectionEquipe({ team, fiche, voile, active, round, fanion = false })
                   <GLIconePeinte cle={GL_ICONE_VOILE} className="gl-icone-voile" />
                 ) : null}
                 {m}
+              </span>
+            ))}
+          </span>
+        ) : null}
+        {compteurs.length ? (
+          <span className="gl-projection__team-compteurs" data-testid="gl-projection-compteurs">
+            {compteurs.map((c) => (
+              <span key={c} className="gl-projection__compteur">
+                {c}
               </span>
             ))}
           </span>
