@@ -55,6 +55,8 @@ export function GLMapView({
   presentation = 'standard',
   /** Table de jeu (`modules.table_de_jeu_enabled`) : transmise telle quelle au plateau. */
   tableDeJeu = false,
+  /** Numéro du tour servi (plumes des tours passés, dernière fouille) : transmis au plateau. */
+  tourCourant = null,
 }) {
   const mjTeamSelection = canMoveMascot || boardMovement?.isNumberedPath;
   const watchTeamId = useMemo(() => {
@@ -133,6 +135,7 @@ export function GLMapView({
       onFouille={onFouille}
       presentation={presentation}
       tableDeJeu={tableDeJeu}
+      tourCourant={tourCourant}
     />
   );
 }

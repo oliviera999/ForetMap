@@ -579,6 +579,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                   showPlateauZones={false}
                   tenirLayers={tenirLayers}
                   tableDeJeu={table.active}
+                  tourCourant={round?.number ?? null}
                 />
               ) : null}
             </section>

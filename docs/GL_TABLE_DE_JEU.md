@@ -465,13 +465,13 @@ Chaque empreinte (fouille ou sonde, `sonde` sur l'empreinte) est une plume (`GLP
 `GLChasseLayer` à la place du disque `gl-chasse-empreinte`) : pied au point touché, hauteur 3,2 %
 de la largeur du plateau, ruban noué au pied à la couleur de l'équipe (`--gl-team-color`).
 
-| Verdict        | Plume                                     | Clé d'image (forme `GL_` / réelle) | Repli dessiné                              |
-| -------------- | ----------------------------------------- | ---------------------------------- | ------------------------------------------ |
-| `froid`        | couchée à plat, gris ardoise, opacité 0,6 | `GL_plume_froid` / `plume_froid`   | rachis clair, barbes noires, tournée à 90° |
-| `tiede`        | plantée, penchée à 35°                    | `GL_plume_tiede` / `plume_tiede`   | tournée à 35°                              |
-| `chaud`        | plantée droite, pointe dorée              | `GL_plume_chaud` / `plume_chaud`   | droite, pointe dorée (`#c9a227`)           |
-| `zone`         | dorée entière, un éclat doré une fois     | `GL_plume_page` / `plume_page`     | toute dorée, éclat 0,9 s                   |
-| `deja_trouvee` | couchée, comme `froid`                    | `GL_plume_froid` / `plume_froid`   | comme `froid`                              |
+| Verdict        | Plume                                 | Clé d'image (forme `GL_` / réelle) | Repli dessiné                              |
+| -------------- | ------------------------------------- | ---------------------------------- | ------------------------------------------ |
+| `froid`        | couchée à plat, gris ardoise          | `GL_plume_froid` / `plume_froid`   | rachis clair, barbes noires, tournée à 90° |
+| `tiede`        | plantée, penchée à 35°                | `GL_plume_tiede` / `plume_tiede`   | tournée à 35°                              |
+| `chaud`        | plantée droite, pointe dorée          | `GL_plume_chaud` / `plume_chaud`   | droite, pointe dorée (`#c9a227`)           |
+| `zone`         | dorée entière, un éclat doré une fois | `GL_plume_page` / `plume_page`     | toute dorée, éclat 0,9 s                   |
+| `deja_trouvee` | couchée, comme `froid`                | `GL_plume_froid` / `plume_froid`   | comme `froid`                              |
 
 La plume peinte porte déjà sa posture (pas de rotation) ; la plume dessinée tourne autour de son
 pied. `<title>` garde le mot du verdict (« froid », « tiède », « chaud », « une page », « déjà
@@ -485,6 +485,37 @@ dans le tiroir « L'équipe », entre les cases à venir et la réserve (`DEC-10
 l’oiseau », puis quatre puces, chacune sa plume peinte (`GL_plume_froid`, `GL_plume_tiede`,
 `GL_plume_chaud`, `GL_plume_page` ; média absent : le mot seul) et un mot — « froid », « tiède »,
 « chaud », « une page dort ici ».
+
+#### Lisibles de loin (lot L2 du tableau, 14/12/2026)
+
+Audit `docs/AUDIT_GL_TABLEAU_TABLETTE_2026-12-14.md` § 5.6, décision D6. Le plateau reçoit le
+numéro du tour servi (`tourCourant` : `round.number` en projection, le tour servi sur l'écran
+d'équipe, la tablette et le bloc du poste) et le transmet au calque, avec `projection`
+(présentation `projection`). Sans tour connu, rien ne vieillit et aucune plume n'est « dernière ».
+
+- **Halo** : un disque flou au pied (`.gl-plume__halo`, centre de rotation : il reste au point
+  touché), classe `gl-plume--halo-<teinte>` (`PLUME_HALOS` ; `deja_trouvee` prend `froid`).
+  Teintes en propriétés personnalisées, tirées des tokens : `--gl-plume-halo-froid` (bleu info
+  éclairci d'un quart), `--gl-plume-halo-tiede` (`--accent-warning-deep`, orangé),
+  `--gl-plume-halo-chaud` (rouge et ambre mêlés, rouge-or), `--gl-plume-halo-zone`
+  (`--accent-warning-solid`, or vif). Luminance moyenne, cœur saturé (visible sur une peinture
+  sombre) et bord fondu plus sombre (visible sur une claire). La plume froide du tour n'est plus
+  à 0,6 d'opacité : elle garde son encre grise.
+- **Taille** : `.gl-projection .gl-plume { width: 5.6%; }` (× 1,75) ; la tablette garde 3,2 %.
+- **Vieillissement** : une empreinte d'un tour passé (`roundNumber < tourCourant`) prend
+  `is-ancienne` — `scale: 0.7` vers son pied, opacité 0,5, sans halo.
+- **Dernière fouille** : la plus récente du tour (`derniereEmpreinte(empreintes, tourCourant)`,
+  plus grand `id` du tour) prend `is-derniere` : un anneau d'or cerné d'encre qui pulse deux fois
+  (2 × 0,8 s) puis reste. En projection seulement, une étiquette sur parchemin au-dessus de la
+  plume, `{équipe} : {froid|tiède|chaud|une page|déjà trouvée}` (mots de `PLUME_TITRES`), 5 s
+  (`ETIQUETTE_MS`) après son apparition (clé : `id` de l'empreinte). Rien ne s'annonce au premier
+  rendu ni quand le tour arrive après le carnet (un rechargement ne rejoue rien), ni pour une
+  empreinte d'un tour passé. Près du bord haut (moins de 18 %), l'étiquette passe sous la plume ;
+  près d'un côté (moins de 12 %), elle s'aligne sur elle. Mouvement réduit : anneau fixe,
+  étiquette 5 s.
+- **Table coupée** (disque) : un halo `gl-chasse-halo` sous chaque disque du tour, opacité 0,5
+  (`is-ancienne`) pour les tours passés. Ni anneau, ni étiquette.
+- Pas de légende des plumes en projection (D6).
 
 ### L'oiseau
 
@@ -548,21 +579,21 @@ pendant la loupe, les mouvements du doigt visent et ne déplacent plus le platea
 
 ### Ce que voit la projection
 
-La projection reçoit le même carnet : l'oiseau qui vole et se pose, les plumes, la page qui
-s'arrache. Jamais la lanterne, ni le reflet, ni la loupe : le plateau ne les monte pas en
+La projection reçoit le même carnet : l'oiseau qui vole et se pose, les plumes (plus grandes,
+avec l'étiquette de la dernière fouille : voir « Lisibles de loin »), la page qui s'arrache. Jamais la lanterne, ni le reflet, ni la loupe : le plateau ne les monte pas en
 présentation `projection`, et la projection ne reçoit jamais `fouilleMode`.
 
 ### Tests du lot ecrans-10
 
-| Test                                                                       | Ce qu'il garde                                                                                      |
-| -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `GLTenirMoment`, `glTenirMoment`, `GLTenirEcranEquipe`, chaînes interdites | plaque et phrase en fouille, plaque en sonde, compte des fouilles, interrupteur coupé               |
-| `tests-ui/gl/GLLanterne.test.jsx`                                          | montée en fouille, sans toucher, halo qui suit, posée une seconde ; reflet une fois, rien en réduit |
-| `tests-ui/gl/GLPlume.test.jsx`                                             | une posture par verdict, ruban, titre, éventail, image ou repli, pâlie, envol                       |
-| `tests-ui/gl/GLChasseLayer.test.jsx`                                       | plus de disque, sonde en plume, reprise autour d'une page tenue, oiseau (pack, silhouette, réduit)  |
-| `tests-ui/gl/GLPageArrachee.test.jsx`                                      | une fois par page, pas chez une autre équipe, mouvement réduit, jamais au-dessus d'une question     |
-| `tests-ui/gl/GLGameBoard.test.jsx`                                         | reflet, lanterne, loupe (appui long, toucher bref, glisser dehors), projection                      |
-| `tests/gl-mascot-catalog.test.js`, `tests/gl-mascots.test.js`              | pack du témoin hors du choix et de l'affectation, servi à part (élève, staff, projection)           |
+| Test                                                                       | Ce qu'il garde                                                                                                                                                             |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GLTenirMoment`, `glTenirMoment`, `GLTenirEcranEquipe`, chaînes interdites | plaque et phrase en fouille, plaque en sonde, compte des fouilles, interrupteur coupé                                                                                      |
+| `tests-ui/gl/GLLanterne.test.jsx`                                          | montée en fouille, sans toucher, halo qui suit, posée une seconde ; reflet une fois, rien en réduit                                                                        |
+| `tests-ui/gl/GLPlume.test.jsx`                                             | une posture par verdict, ruban, titre, éventail, image ou repli, pâlie, envol ; halo, ancienne, anneau, taille en projection (L2)                                          |
+| `tests-ui/gl/GLChasseLayer.test.jsx`                                       | plus de disque, sonde en plume, reprise autour d'une page tenue, oiseau (pack, silhouette, réduit) ; `derniereEmpreinte`, vieillissement, étiquette en projection 5 s (L2) |
+| `tests-ui/gl/GLPageArrachee.test.jsx`                                      | une fois par page, pas chez une autre équipe, mouvement réduit, jamais au-dessus d'une question                                                                            |
+| `tests-ui/gl/GLGameBoard.test.jsx`                                         | reflet, lanterne, loupe (appui long, toucher bref, glisser dehors), projection                                                                                             |
+| `tests/gl-mascot-catalog.test.js`, `tests/gl-mascots.test.js`              | pack du témoin hors du choix et de l'affectation, servi à part (élève, staff, projection)                                                                                  |
 
 ## 14. Les moments forts, Olu en portrait, la couleur du monde, les sons (lot ecrans-11)
 

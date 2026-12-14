@@ -3192,9 +3192,8 @@
   stroke: var(--gl-encre, var(--ink-strong));
   stroke-width: 0.3;
 }
-.gl-plume--pale {
-  opacity: 0.6;
-}
+/* Froid, déjà trouvée : l'encre grise. Plus d'opacité réduite (lot L2) : la plume froide du tour
+   disparaissait sur une peinture claire ; seul le vieillissement (tours passés) la pâlit. */
 .gl-plume--pale .gl-plume__barbes {
   fill: var(--ink-muted);
 }
@@ -3228,6 +3227,150 @@
     opacity: 0;
     translate: 0 -150%;
   }
+}
+/*
+ * 3 bis. Les plumes se lisent de loin (lot L2 du tableau, audit du 14/12/2026 § 5.6).
+ *
+ * Halo : un disque flou au pied, la couleur double la posture. Les quatre teintes sont tirées
+ * des tokens (aucun littéral) et visent une luminance moyenne (≈ 0,2 à 0,3), lisible sur une
+ * peinture claire comme sur une sombre ; un bord plus sombre, fondu, garde le disque visible
+ * sur une peinture claire, le cœur saturé le garde visible sur une sombre.
+ */
+.gl-chasse-layer,
+.gl-plumes {
+  /* Bleu ciel (bleu info éclairci d'un quart) : froid, déjà trouvée. */
+  --gl-plume-halo-froid: color-mix(in srgb, var(--accent-info-solid) 78%, var(--surface-plain));
+  /* Orangé. */
+  --gl-plume-halo-tiede: var(--accent-warning-deep);
+  /* Rouge-or : rouge mêlé d'ambre. */
+  --gl-plume-halo-chaud: color-mix(
+    in srgb,
+    var(--accent-danger-solid) 65%,
+    var(--accent-warning-solid)
+  );
+  /* Or vif. */
+  --gl-plume-halo-zone: var(--accent-warning-solid);
+}
+.gl-plume--halo-froid {
+  --gl-plume-halo: var(--gl-plume-halo-froid);
+}
+.gl-plume--halo-tiede {
+  --gl-plume-halo: var(--gl-plume-halo-tiede);
+}
+.gl-plume--halo-chaud {
+  --gl-plume-halo: var(--gl-plume-halo-chaud);
+}
+.gl-plume--halo-zone {
+  --gl-plume-halo: var(--gl-plume-halo-zone);
+}
+/* Centré sur le pied, centre de rotation de la plume : il reste au point touché. */
+.gl-plume__halo {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 110%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    var(--gl-plume-halo) 0%,
+    var(--gl-plume-halo) 50%,
+    color-mix(in srgb, var(--gl-plume-halo) 55%, var(--gl-encre, var(--ink-strong))) 72%,
+    transparent 100%
+  );
+  opacity: 0.9;
+  filter: blur(1px);
+}
+/* Table coupée : le même halo sous le disque. */
+.gl-chasse-halo {
+  fill: var(--gl-plume-halo);
+  stroke: color-mix(in srgb, var(--gl-plume-halo) 55%, var(--gl-encre, var(--ink-strong)));
+  stroke-width: 0.3;
+  opacity: 0.75;
+}
+/* Au tableau, la plume grandit (× 1,75) ; la tablette garde 3,2 %. */
+.gl-projection .gl-plume {
+  width: 5.6%;
+}
+/* Vieillissement : une plume d'un tour passé rapetisse vers son pied, pâlit, perd son halo. */
+.gl-plume.is-ancienne {
+  scale: 0.7;
+  opacity: 0.5;
+}
+.gl-chasse-empreinte.is-ancienne {
+  opacity: 0.5;
+}
+/* La dernière fouille du tour : un anneau d'or cerné d'encre (lisible sur clair et sur sombre),
+   qui pulse deux fois (2 × 0,8 s) puis reste. */
+.gl-plume__anneau {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 150%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  box-sizing: border-box;
+  border: 3px solid var(--gl-plume-or);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px var(--gl-encre, var(--ink-strong)),
+    inset 0 0 0 1px var(--gl-encre, var(--ink-strong));
+  animation: gl-plume-anneau 0.8s ease-out 2;
+}
+.gl-projection .gl-plume__anneau {
+  border-width: 5px;
+}
+@keyframes gl-plume-anneau {
+  0% {
+    scale: 0.4;
+    opacity: 0.2;
+  }
+  60% {
+    scale: 1.2;
+    opacity: 1;
+  }
+  100% {
+    scale: 1;
+    opacity: 1;
+  }
+}
+/* En projection seulement : « Licornes A : tiède », 5 s, sur parchemin, au-dessus de la plume.
+   Les marges en % se rapportent à la largeur du plateau, comme la taille de la plume (5,6 %). */
+.gl-plume-etiquette {
+  position: absolute;
+  left: var(--gl-plume-x);
+  top: var(--gl-plume-y);
+  translate: -50% -100%;
+  margin-top: -6.4%;
+  z-index: 8;
+  padding: 0.15em 0.6em;
+  border: 2px solid var(--gl-filet, var(--line-parchment-strong));
+  border-radius: 0.4em;
+  background: var(--gl-parchemin, var(--surface-parchment));
+  box-shadow: var(--gl-ombre-carte, var(--shadow-card-flat));
+  color: var(--gl-encre, var(--ink-sepia));
+  font-size: clamp(20px, 1.4vw, 32px);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+/* Près d'un bord du plateau, l'étiquette ne sort pas du cadre. */
+.gl-plume-etiquette--dessous {
+  translate: -50% 0;
+  margin-top: 1%;
+}
+.gl-plume-etiquette--gauche {
+  translate: -0.6em -100%;
+}
+.gl-plume-etiquette--droite {
+  translate: calc(-100% + 0.6em) -100%;
+}
+.gl-plume-etiquette--dessous.gl-plume-etiquette--gauche {
+  translate: -0.6em 0;
+}
+.gl-plume-etiquette--dessous.gl-plume-etiquette--droite {
+  translate: calc(-100% + 0.6em) 0;
 }
 /*
  * 4. La page s'arrache du paysage : une feuille au bord déchiré sort du centre de la zone et
@@ -3386,6 +3529,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .gl-plume__eclat,
+  .gl-plume__anneau,
   .gl-kraa.is-vol .gl-kraa__aile {
     animation: none;
   }
