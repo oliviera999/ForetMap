@@ -127,6 +127,11 @@ test('phase souffle : position = min(position + dé + bonus, camp − 1) ; équi
     [ctx.game.id],
   );
   const payload = JSON.parse(evt.payload_json);
+  // La projection montre la face du dé gris sur le cube (`faces`), et l'avance réelle
+  // (`to − from`, bonus du plateau compris) dans la phrase : jamais le total sur le cube.
+  assert.deepEqual(payload.faces, [3], 'la face du dé gris, sans le bonus');
+  assert.equal(payload.total, 7);
+  assert.equal(payload.to - payload.from, 7, 'avance réelle : −1 → 6');
   assert.deepEqual(
     payload.teamsUnderVoile.sort(),
     [ctx.teams[0].id, ctx.teams[2].id, ctx.teams[3].id].sort(),

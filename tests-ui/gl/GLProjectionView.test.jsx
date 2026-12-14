@@ -1597,7 +1597,7 @@ describe('GLProjectionView — la colonne (lot L4b)', () => {
     ).toBeTruthy();
     // Sous le carnet : la page des Gnomes attend une équipe des Licornes.
     expect(screen.getByTestId('gl-projection-pages-en-attente').textContent).toContain(
-      'La source : une équipe des Licornes peut la lire.',
+      'La source : une équipe des Licornes peut la faire tenir.',
     );
     // Les faits marquants : trois.
     expect(journalMock.mock.calls.at(-1)[0]).toMatchObject({ limit: 3, marquants: true });

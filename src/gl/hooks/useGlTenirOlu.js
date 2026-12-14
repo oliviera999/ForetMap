@@ -113,7 +113,7 @@ export function ligneErreurDuJour(round, teamNames = new Map(), lignes = []) {
  * lecture, la bulle ne dit que la ligne d'un de ces évènements de l'équipe, sinon elle se tait.
  */
 export const EVENEMENTS_PROPRES_A_L_ETAT = Object.freeze({
-  // La question posée (lot L1) : « trente secondes de débat » est la ligne de l'état.
+  // La question posée (lot L1) : « parlez-en ensemble, puis choisissez » est la ligne de l'état.
   question: Object.freeze([
     'marker_question_presented',
     'qcm_answer',

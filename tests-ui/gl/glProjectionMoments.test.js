@@ -92,20 +92,62 @@ describe('dernierJet', () => {
 });
 
 describe('dernierDeGris', () => {
-  const voile = (id, total) => ({ id, eventType: 'voile_avance', payload: { total, from: 2 } });
+  // Face tirée, bonus du plateau, position avant et après (`lib/glVoile.js`).
+  const voile = (id, { face, bonus = 0, from = 2, to } = {}) => ({
+    id,
+    eventType: 'voile_avance',
+    payload: {
+      ...(face !== undefined ? { faces: [face] } : {}),
+      bonus,
+      total: (Number(face) || 0) + bonus,
+      from,
+      to: to ?? from + (Number(face) || 0) + bonus,
+    },
+  });
 
-  test('la valeur du dé gris, 1 à 6 seulement', () => {
-    expect(dernierDeGris([voile(4, 3)])).toEqual({ id: 4, valeur: 3 });
-    expect(dernierDeGris([voile(4, 0)])).toBeNull();
-    expect(dernierDeGris([voile(4, 7)])).toBeNull();
-    expect(dernierDeGris([voile(4, undefined)])).toBeNull();
+  test('le cube montre la face tirée, la phrase l’avance réelle (bonus du plateau compris)', () => {
+    // Face 3, bonus 4 : le cube dit 3 (jamais 7), le voile avance de 7.
+    expect(dernierDeGris([voile(4, { face: 3, bonus: 4 })])).toEqual({
+      id: 4,
+      face: 3,
+      avance: 7,
+    });
+    expect(dernierDeGris([voile(4, { face: 5 })])).toEqual({ id: 4, face: 5, avance: 5 });
+  });
+
+  test('l’avance réelle est `to − from` : bornée avant le camp, elle peut être plus courte', () => {
+    expect(dernierDeGris([voile(4, { face: 6, bonus: 2, from: 10, to: 12 })])).toEqual({
+      id: 4,
+      face: 6,
+      avance: 2,
+    });
+    // Repli : `total` quand `from` ou `to` manque.
+    const sansPositions = { id: 5, eventType: 'voile_avance', payload: { faces: [2], total: 4 } };
+    expect(dernierDeGris([sansPositions])).toEqual({ id: 5, face: 2, avance: 4 });
+  });
+
+  test('face illisible : `null` ; sans face ni avance : rien à montrer', () => {
+    // Évènement d'avant le champ `faces` : la phrase seule, aucun cube.
+    expect(dernierDeGris([voile(4, { face: undefined, bonus: 3 })])).toEqual({
+      id: 4,
+      face: null,
+      avance: 3,
+    });
+    expect(dernierDeGris([voile(4, { face: 7 })])).toEqual({ id: 4, face: null, avance: 7 });
+    expect(dernierDeGris([voile(4, { face: undefined })])).toBeNull();
+    expect(dernierDeGris([{ id: 4, eventType: 'voile_avance', payload: {} }])).toBeNull();
   });
 
   test('le dernier seulement, et jamais un déjà vu', () => {
-    expect(dernierDeGris([voile(4, 3), voile(8, 5)])).toEqual({ id: 8, valeur: 5 });
-    expect(dernierDeGris([voile(4, 3), voile(8, 5)], { depuisId: 8 })).toBeNull();
-    // Le dernier n'a pas de dé lisible : rien (on ne remonte pas au précédent).
-    expect(dernierDeGris([voile(4, 3), voile(8, 0)])).toBeNull();
+    expect(dernierDeGris([voile(4, { face: 3 }), voile(8, { face: 5 })])).toMatchObject({
+      id: 8,
+      face: 5,
+    });
+    expect(
+      dernierDeGris([voile(4, { face: 3 }), voile(8, { face: 5 })], { depuisId: 8 }),
+    ).toBeNull();
+    // Le dernier n'a rien de lisible : rien (on ne remonte pas au précédent).
+    expect(dernierDeGris([voile(4, { face: 3 }), voile(8, { face: undefined })])).toBeNull();
   });
 });
 
@@ -256,7 +298,9 @@ describe('textes', () => {
       expect(findForbiddenString(titreDuVerdict({ correct, equipe: 'Les Racines' }))).toBeNull();
     }
     expect(findForbiddenString(texteDuDeGris(3))).toBeNull();
-    expect(texteDuDeGris(3)).toBe('Le voile avance de 3');
+    expect(texteDuDeGris(7)).toBe('Le voile avance de 7 cases');
+    expect(texteDuDeGris(1)).toBe('Le voile avance d’une case');
+    expect(texteDuDeGris(0)).toBe('Le voile ne bouge pas');
   });
 
   test('retourAAfficher : le verdict ne se répète pas', () => {

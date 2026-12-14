@@ -262,6 +262,12 @@ router.get(
           ...(roundNumber > 0 && (staff || Number(t.id) === Number(viewerTeamId))
             ? { sondesRestantes: await sondesDuTour(gameId, t, roundNumber) }
             : {}),
+          // À la projection, un oui / non sans le nombre (relecture de la vague 1 du tour au
+          // tableau) : la bande de l'équipe active dit « sondez le paysage » tant qu'une sonde
+          // reste à jouer.
+          ...(projection && roundNumber > 0
+            ? { sondeDue: (await sondesDuTour(gameId, t, roundNumber)) > 0 }
+            : {}),
           // M3 : « Au prochain tour : un seul dé » (case Souffle), visible de tous ; `desProchainJet`
           // dit combien de dés l'équipe lance (ou saisit) à son prochain lancer.
           unDe: Number(t.un_de_prochain_tour) === 1,

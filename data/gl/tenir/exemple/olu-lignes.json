@@ -1,5 +1,5 @@
 {
-  "format": "olu-lignes v1 — commentateur de match ; {equipe} nom d'équipe, {n} nombre, {biome} nom du biome ; moment `oiseau` = après le passage de l'oiseau (Olu se fige pendant) ; moment `erreur` = erreur volontaire avec sa correction ; `quand` (facultatif) = conditions sur l'évènement, toutes à tenir, pour que la ligne se dise : `evenement`, `verdict`, `correct`, `faces`, `des`, `pourUneAutre`, `sort`, `raison` (src/shared/glOluQuandCore.js), une ligne précise passe avant une générique ; {case} nom de la case d'arrivée (moment `arrivee`) ; moments `main` (la main passe), `question_posee`, `arrivee`, `sonde` (par verdict), `camp` (lot L1)",
+  "format": "olu-lignes v1 — commentateur de match ; {equipe} nom d'équipe, {n} nombre, {biome} nom du biome ; moment `oiseau` = après le passage de l'oiseau (Olu se fige pendant) ; moment `erreur` = erreur volontaire avec sa correction ; `quand` (facultatif) = conditions sur l'évènement, toutes à tenir, pour que la ligne se dise : `evenement`, `verdict`, `correct`, `faces`, `des`, `pourUneAutre`, `sort`, `raison`, `sansEffet` (src/shared/glOluQuandCore.js), une ligne précise passe avant une générique ; {case} nom de la case d'arrivée (moment `arrivee`) ; moments `main` (la main passe), `question_posee`, `arrivee`, `sonde` (par verdict), `camp` (lot L1)",
   "lignes": [
     {
       "id": "olu-01",
@@ -40,7 +40,8 @@
         "n"
       ],
       "quand": {
-        "evenement": "dice_roll"
+        "evenement": "dice_roll",
+        "des": 2
       }
     },
     {
@@ -58,7 +59,7 @@
       "id": "olu-16",
       "moment": "question",
       "expression": "pensif",
-      "texte": "Pas encore. Je retiens la question pour la veillée.",
+      "texte": "Pas encore. Vous pouvez réessayer : ça ne coûte rien.",
       "variables": [],
       "quand": {
         "evenement": "qcm_answer",
@@ -69,7 +70,7 @@
       "id": "olu-19",
       "moment": "fouille",
       "expression": "pensif",
-      "texte": "Froid. Le carnet n'est pas par ici. Mais la carte est belle, non ?",
+      "texte": "Froid. Aucune page ne dort par ici. Mais la carte est belle, non ?",
       "variables": [],
       "quand": {
         "evenement": "fouille",
@@ -101,7 +102,7 @@
       "id": "olu-28",
       "moment": "fouille",
       "expression": "joie",
-      "texte": "Page trouvée ! Secrétaire, à toi. Une minute, pas plus, je compte.",
+      "texte": "Page trouvée ! Elle attend maintenant une équipe de l'autre peuple pour la faire tenir.",
       "variables": [],
       "quand": {
         "evenement": "page_trouvee"
@@ -159,7 +160,7 @@
       "id": "olu-46",
       "moment": "sort",
       "expression": "joie",
-      "texte": "Farce ! Regardez la mascotte de {equipe} danser. Elle ne vous en voudra pas.",
+      "texte": "Farce ! {equipe} fait danser la mascotte d'une autre équipe. Elle ne vous en voudra pas.",
       "variables": [
         "equipe"
       ],
@@ -343,7 +344,7 @@
       "id": "olu-90",
       "moment": "main",
       "expression": "joie",
-      "texte": "À {equipe} ! La ou le Gestionnaire prend les dés.",
+      "texte": "À {equipe} de lancer !",
       "variables": [
         "equipe"
       ]
@@ -352,7 +353,7 @@
       "id": "olu-93",
       "moment": "question_posee",
       "expression": "curieux",
-      "texte": "Question pour {equipe} : trente secondes de débat, puis vous tranchez.",
+      "texte": "Question pour {equipe} : parlez-en ensemble, puis choisissez.",
       "variables": [
         "equipe"
       ]
@@ -365,7 +366,11 @@
       "variables": [
         "equipe",
         "case"
-      ]
+      ],
+      "quand": {
+        "evenement": "marker_arrival",
+        "sansEffet": false
+      }
     },
     {
       "id": "olu-98",
@@ -404,7 +409,7 @@
       "id": "olu-101",
       "moment": "camp",
       "expression": "joie",
-      "texte": "{equipe} pose son sac au camp. Bravo ! Maintenant, elle aide les autres à arriver.",
+      "texte": "{equipe} pose son sac au camp. Bravo !",
       "variables": [
         "equipe"
       ]
