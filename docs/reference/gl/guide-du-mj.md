@@ -193,6 +193,16 @@ peut être recopié au vidéoprojecteur ; le pot d'un sort n'y dit que son total
 poste, touchez ses gestes un à un : « Lancer les dés », « Répondre à la question » puis la sonde, « Fouiller »,
 « Lire », « Jeter un sort ».
 
+- **Pas à pas** : « Ouvrir le tour », puis « Passer en jeu » — les dés n'existent qu'en jeu (pendant l'ouverture, le
+  bandeau le rappelle). Le bloc s'ouvre alors sur la première équipe de l'ordre : « Lancer les dés » (ou la saisie
+  des faces si les dés sont physiques), la case s'applique d'elle-même, puis la question, la sonde, les fouilles, et
+  « Équipe suivante ».
+- Les cartes des **autres équipes** ne montrent pas de dés : elles disent « Ses dés s'ouvrent quand elle a la
+  main ». Seule l'équipe active lance ; « Corriger la position… » reste ouvert pour toutes.
+- Passée au tableau **en plein tour** (« Tout au tableau », ou la surface changée dans le profil de la partie), la
+  première équipe de l'ordre prend la main d'elle-même ; celles qui ont déjà joué sur leur tablette n'ont plus qu'à
+  être passées (« Équipe suivante »). Si la console dit malgré tout « Au tableau, aucune équipe n'a la main » (surface
+  changée dans les réglages communs), touchez **« Donner la main à … »**.
 - Quand l'équipe a joué, la carte propose **« Équipe suivante »** ; avant, un lien discret « Passer » donne la main
   (motif facultatif).
 - Tant qu'une question de case attend une réponse, la main ne passe pas : la carte propose « Passer la question »
@@ -268,6 +278,8 @@ poste, touchez ses gestes un à un : « Lancer les dés », « Répondre à la q
 | Deux tours le même jour, une seule marche                     | Une marche par jour au plus                               | Voulu ; « Ouvrir la suite » si la classe va plus vite                             |
 | Le Marché n'apparaît pas pendant le tour                      | Le Marché est fermé pendant le tour (plateforme du lycée) | Rien : il s'ouvre au tour clos et à la maison                                     |
 | La main ne passe pas à l'équipe suivante (tableau)            | Une question de case attend une réponse                   | Répondre, ou « Passer la question »                                               |
+| Au tableau, aucun dé à lancer                                 | Tour en ouverture, ou aucune équipe n'a la main           | « Passer en jeu » ; sinon « Donner la main à … »                                  |
+| Pas de bouton « Dés » sur l'onglet du plateau                 | En « Tenir à deux », les dés se lancent depuis le tour    | Écran « Jouer le tour », bloc « Équipe active »                                   |
 | Un élève ne peut pas valider « J'ai lu » (fiche, page, récit) | Question à réussir, ou délai d'attente après une erreur   | Attendre le délai annoncé ; le délai se règle dans les réglages « Tenir à deux »  |
 | Un pion est mal placé                                         | —                                                         | « Corriger la position… » (motif obligatoire)                                     |
 | Mot de passe oublié                                           | —                                                         | « Mot de passe oublié » en face de l'élève, ou gestion des comptes                |

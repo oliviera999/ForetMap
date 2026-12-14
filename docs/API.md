@@ -950,7 +950,11 @@ Au tableau, rien ne change. En `hybride` et sur `tablette`, les équipes jouent 
   `false` : retour à la surface d'avant. Les sessions d'équipe restent ouvertes, soumises aux
   droits de la nouvelle surface. `{ ok, surface, from }`. 409 `SURFACE_DEJA`. Les surcharges sont
   relues et réécrites sous le verrou de la partie (une marche d'escalier montée en même temps
-  n'est pas perdue).
+  n'est pas perdue). Vers le tableau, pendant un tour ouvert sans équipe active, la première
+  équipe de l'ordre prend la main (`gl_game_rounds.equipe_active_id`, `lib/glTour.js ›
+  assurerEquipeActiveTx`) ; la réponse et l'évènement `surface_changee` portent alors
+  `equipeActiveId` (`null` sans tour ouvert). `PUT …/tenir/profil` fait de même quand la surface
+  résolue devient `tableau`.
 
 #### Écran d'équipe : sorts par moment, cases à venir, carnet (lot 2)
 

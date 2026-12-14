@@ -339,7 +339,14 @@ describe('GLTourScreen', () => {
     await waitFor(() => expect(screen.getAllByTestId('gl-tour-des').length).toBe(2));
     const [active, inactive] = screen.getAllByTestId('gl-tour-des');
     expect(active.querySelector('button[type="submit"]').disabled).toBe(false);
-    expect(inactive.querySelector('button[type="submit"]').disabled).toBe(true);
+    // Retour d'un prof (12/2026) : plus de dés grisés sans explication sur l'autre carte — elle
+    // dit comment la main arrive, et garde la correction de position, ouverte.
+    expect(inactive.querySelector('button[type="submit"]')).toBeNull();
+    expect(screen.getByTestId('gl-tour-attend-1')).toHaveTextContent(
+      /quand elle a la main : « Équipe suivante »/,
+    );
+    expect(within(inactive).getByRole('button', { name: 'Corriger la position…' })).toBeEnabled();
+    expect(screen.queryByTestId('gl-tour-sans-main')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Équipe suivante' }));
     // J13 : l'équipe lue à l'écran part avec le geste ; le serveur la compare.
     await waitFor(() =>
@@ -347,6 +354,67 @@ describe('GLTourScreen', () => {
         equipeAttendue: 2,
       }),
     );
+  });
+
+  test('au tableau, aucune équipe n’a la main (tour passé au tableau en cours de route) : la console le dit et « Donner la main à … » appelle le serveur', async () => {
+    apiGlMock.mockImplementation(async (path) => {
+      if (path.endsWith('/tenir/tour')) {
+        return tourView({ round: { ...tourView().round, equipeActiveId: null } });
+      }
+      if (path.includes('/journal/')) return { events: [], teams: [] };
+      return { ok: true };
+    });
+    render(
+      <GLTourScreen
+        game={{ id: 7 }}
+        teams={teams}
+        roster={[]}
+        tenir={tenir}
+        token="tok"
+        onReloadGame={vi.fn()}
+      />,
+    );
+    const alerte = await screen.findByTestId('gl-tour-sans-main');
+    expect(alerte).toHaveTextContent('aucune équipe n’a la main');
+    // Aucune carte ne montre de dés grisés : chacune dit comment s'ouvrent ses dés.
+    expect(
+      document.querySelectorAll('[data-testid="gl-tour-des"] button[type="submit"]'),
+    ).toHaveLength(0);
+    expect(screen.getByTestId('gl-tour-attend-2')).toHaveTextContent(/donnez la main/);
+    // La première équipe de l'ordre (Licornes A) reçoit la main.
+    fireEvent.click(screen.getByRole('button', { name: 'Donner la main à Licornes A' }));
+    await waitFor(() =>
+      expect(apiGlMock).toHaveBeenCalledWith(
+        '/api/gl/games/7/tenir/tour/equipe-suivante',
+        'POST',
+        {},
+      ),
+    );
+  });
+
+  test('ouverture : la console dit que les dés s’ouvrent avec « Passer en jeu »', async () => {
+    apiGlMock.mockImplementation(async (path) => {
+      if (path.endsWith('/tenir/tour')) {
+        return tourView({ round: { ...tourView().round, phase: 'ouverture' } });
+      }
+      if (path.includes('/journal/')) return { events: [], teams: [] };
+      return { ok: true };
+    });
+    render(
+      <GLTourScreen
+        game={{ id: 7 }}
+        teams={teams}
+        roster={[]}
+        tenir={tenir}
+        token="tok"
+        onReloadGame={vi.fn()}
+      />,
+    );
+    expect(await screen.findByTestId('gl-tour-ouverture-aide')).toHaveTextContent(
+      '« Passer en jeu » les ouvre',
+    );
+    expect(screen.getByRole('button', { name: 'Passer en jeu' })).toBeEnabled();
+    expect(screen.queryByTestId('gl-tour-sans-main')).toBeNull();
   });
 
   /**
@@ -403,7 +471,8 @@ describe('GLTourScreen', () => {
       // La carte de l'équipe active a disparu ; celle de l'autre équipe reste, en lecture.
       expect(screen.queryByTestId('gl-tour-team-2')).toBeNull();
       const autre = screen.getByTestId('gl-tour-team-1');
-      expect(autre.querySelector('button[type="submit"]').disabled).toBe(true);
+      expect(autre.querySelector('button[type="submit"]')).toBeNull();
+      expect(within(autre).getByTestId('gl-tour-attend-1')).toBeInTheDocument();
       // Bourses masquées dans le bloc (l'écran du prof peut être recopié au vidéoprojecteur).
       expect(screen.queryByTestId('gl-tenir-bourses')).toBeNull();
       expect(bloc.textContent).not.toMatch(/💎|joueur-a/);

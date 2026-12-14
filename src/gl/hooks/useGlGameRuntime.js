@@ -88,7 +88,12 @@ export function useGlGameRuntime({
     [gameState?.game],
   );
   const canMoveMascotFree = isMjMapControls && !boardMovement.isNumberedPath;
-  const virtualDiceEnabled = isModuleEnabled(modules, 'virtualDiceEnabled');
+  // « Tenir à deux » : les dés se lancent depuis l'écran « Jouer le tour » (`POST …/tenir/lancer`).
+  // Le lanceur classique du plateau n'y menait qu'à un refus (409 `TENIR_LANCER`), ou restait
+  // grisé sans rien dire (tour non ouvert, équipe déjà lancée) : il ne se montre plus dans une
+  // partie « Tenir » (retour d'un prof, 12/2026).
+  const virtualDiceEnabled =
+    isModuleEnabled(modules, 'virtualDiceEnabled') && !gameState?.tenir?.enabled;
   const canDiceAdvancePath =
     isMjMapControls &&
     boardMovement.isNumberedPath &&

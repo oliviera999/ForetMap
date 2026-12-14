@@ -144,7 +144,10 @@ Trois écrans, aucune règle : ils rangent ce que le serveur sert. Rien n'y ouvr
   sont masquées, le plateau n'ouvre aucune fenêtre. `finDuTour` donne à la carte son état
   `suivante` (« Équipe suivante » ; « Le voile avance » pour la dernière équipe), « Passer » et
   « Passer la question ». Le serveur refuse de passer la main sur une question de case sans
-  aucune réponse (409 `QUESTION_DUE`, `equipeSuivanteTx`). Un geste nouveau de l'écran d'équipe
+  aucune réponse (409 `QUESTION_DUE`, `equipeSuivanteTx`). Au tableau, une équipe a toujours la
+  main pendant un tour ouvert : `ouvrirTourTx` la pose, `assurerEquipeActiveTx` aussi quand la
+  surface passe au tableau en cours de tour (`/tenir/surface`, `PUT /tenir/profil`) ; sinon la
+  console propose « Donner la main à … ». Une carte d'équipe sans la main ne montre pas de dés. Un geste nouveau de l'écran d'équipe
   doit donc passer son `teamId` quand le hook en reçoit un.
 - **Plus de fenêtre du plateau en « Tenir »** : `markerArrivalEnabled` est faux pour une
   tablette, un compte d'élève, le bloc et la projection (`computeMarkerArrivalEnabled`) ; seul

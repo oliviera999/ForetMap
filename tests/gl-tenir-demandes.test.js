@@ -221,7 +221,16 @@ test('« Tout au tableau » : les jets en suspens s’appliquent, les tablettes 
     .set(auth(s.token))
     .send({ x: 0.5, y: 0.5 });
   assert.equal(geste.status, 403, JSON.stringify(geste.body));
-  assert.equal(geste.body.code, 'TENIR_PERMISSION');
+  // Au tableau, une équipe a la main pendant le tour (la première de l'ordre, posée au passage) :
+  // une autre équipe est refusée comme inactive, l'équipe active parce que le prof porte ses
+  // gestes.
+  assert.equal(vue.body.round.equipeActiveId, Number(vue.body.round.ordre[0]));
+  assert.equal(
+    geste.body.code,
+    Number(vue.body.round.equipeActiveId) === Number(team(0).id)
+      ? 'TENIR_PERMISSION'
+      : 'TENIR_EQUIPE_INACTIVE',
+  );
 
   const deja = await request(app)
     .post(api('/tenir/surface'))

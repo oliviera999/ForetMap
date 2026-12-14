@@ -472,6 +472,37 @@ describe('useGlGameRuntime', () => {
     });
   });
 
+  it('« Tenir à deux » : le lanceur de dés classique du plateau ne se montre pas (les dés se lancent depuis « Jouer le tour »)', async () => {
+    mockApiRoutes({
+      '/api/gl/chapters': [],
+      '/api/gl/auth/config': { modules: { virtualDiceEnabled: true } },
+      '/api/gl/auth/me': { auth: { userType: 'gl_admin', userId: 1 } },
+      '/api/gl/gameplay-settings': { settings: { turnsEnabled: true } },
+      '/api/gl/games/42': {
+        game: { id: 42, status: 'live', board_movement_mode: 'numbered_path' },
+        teams: [{ id: 5, name: 'A' }],
+        tenir: { enabled: true, surface: 'tableau' },
+      },
+    });
+    const { result } = renderRuntime(
+      defaultProps({
+        auth: { userType: 'gl_admin', userId: 1 },
+        isAdmin: true,
+        isMjMapControls: true,
+        showStaffAdminUi: true,
+        showsPlayerChrome: false,
+      }),
+    );
+    await waitFor(() => expect(result.current.modules.virtualDiceEnabled).toBe(true));
+    act(() => {
+      result.current.setActiveGameId(42);
+    });
+    await waitFor(() => expect(result.current.gameState?.tenir?.enabled).toBe(true));
+    expect(result.current.virtualDiceEnabled).toBe(false);
+    expect(result.current.canRollDiceThisRound).toBe(false);
+    expect(result.current.canDiceAdvancePath).toBe(false);
+  });
+
   it('recordDiceRoll : refuse sans équipe active quand le jeu en tours est actif', async () => {
     mockApiRoutes({
       '/api/gl/chapters': [],

@@ -162,6 +162,11 @@ router.put(
         `UPDATE gl_games SET tenir_profil = ?, tenir_overrides_json = ?, tenir_surface = ?, updated_at = NOW() WHERE id = ?`,
         [profil, nextGame.tenir_overrides_json, resolved.surface, gameId],
       );
+      // Surface passée au tableau pendant un tour ouvert : une équipe prend la main (sinon la
+      // console grisait les dés de toutes les équipes, retour d'un prof, 12/2026).
+      if (resolved.surface === 'tableau') {
+        await require('../../../lib/glTour').assurerEquipeActiveTx(tx, { gameId });
+      }
     });
     const evt = await insertGameEvent(db, {
       gameId,
