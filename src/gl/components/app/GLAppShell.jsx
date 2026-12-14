@@ -1003,6 +1003,7 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
         onFouille={chasse.fouiller}
         presentation={presentation}
         tableDeJeu={tableCompte.active}
+        tourCourant={gameState?.tenir?.round?.number ?? null}
       />
     );
     const ouvrirPiste = (piste) =>

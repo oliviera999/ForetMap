@@ -1,6 +1,12 @@
 import { describe, test, expect, afterEach, vi } from 'vitest';
 import { render, screen, act } from '@testing-library/react';
-import { GLChasseLayer, plumeSousLeVoile } from '../../src/gl/components/tenir/GLChasseLayer.jsx';
+import {
+  GLChasseLayer,
+  ETIQUETTE_MS,
+  derniereEmpreinte,
+  plumeSousLeVoile,
+} from '../../src/gl/components/tenir/GLChasseLayer.jsx';
+import { findForbiddenString } from '../../src/shared/glGardeFousCore.js';
 import {
   GLKraaWitness,
   KRAA_ETATS_DU_PACK,
@@ -218,6 +224,191 @@ describe('GLChasseLayer — table de jeu : les plumes de l’oiseau (lot ecrans-
     expect(container.querySelectorAll('.gl-chasse-empreinte')).toHaveLength(3);
     expect(screen.queryByTestId('gl-plume')).toBeNull();
     expect(screen.getByTestId('gl-kraa')).not.toHaveAttribute('data-phase');
+  });
+});
+
+describe('GLChasseLayer — les plumes se lisent de loin (lot L2 du tableau)', () => {
+  const teams = [
+    { id: 7, name: 'Licornes A', color: '#3366cc' },
+    { id: 8, name: 'Gnomes B', color: '#cc3366' },
+  ];
+  const empreintes = [
+    { id: 1, teamId: 7, roundNumber: 2, x: 0.1, y: 0.2, verdict: 'chaud' },
+    { id: 4, teamId: 8, roundNumber: 3, x: 0.9, y: 0.9, verdict: 'froid' },
+    { id: 6, teamId: 7, roundNumber: 3, x: 0.5, y: 0.5, verdict: 'tiede' },
+  ];
+  const carnet = (liste = empreintes) => ({ pages: [], empreintes: liste, kraa: null });
+  const plumeDe = (id) =>
+    screen.getAllByTestId('gl-plume').find((p) => p.getAttribute('data-empreinte-id') === id);
+
+  test('derniereEmpreinte : le plus grand id parmi celles du tour en cours', () => {
+    expect(derniereEmpreinte(empreintes, 3)).toBe(empreintes[2]);
+    expect(derniereEmpreinte(empreintes, 2)).toBe(empreintes[0]);
+    expect(derniereEmpreinte(empreintes, 4)).toBeNull();
+    expect(derniereEmpreinte(empreintes, null)).toBeNull();
+    expect(derniereEmpreinte(null, 3)).toBeNull();
+    // L'ordre servi (id décroissant) n'importe pas ; un id numérique en chaîne se compare en nombre.
+    expect(
+      derniereEmpreinte(
+        [
+          { id: '10', roundNumber: 1 },
+          { id: '9', roundNumber: 1 },
+        ],
+        1,
+      ).id,
+    ).toBe('10');
+  });
+
+  test('ancienne : un tour passé ; dernière : la plus récente du tour en cours', () => {
+    render(<GLChasseLayer carnet={carnet()} teams={teams} table tourCourant={3} />);
+    expect(plumeDe('1')).toHaveClass('is-ancienne');
+    expect(plumeDe('1')).not.toHaveClass('is-derniere');
+    expect(plumeDe('4')).not.toHaveClass('is-ancienne');
+    expect(plumeDe('4')).not.toHaveClass('is-derniere');
+    expect(plumeDe('6')).toHaveClass('is-derniere');
+    expect(plumeDe('6')).not.toHaveClass('is-ancienne');
+    // Halo par verdict ; la plume froide du tour en cours a le sien.
+    expect(plumeDe('4')).toHaveClass('gl-plume--halo-froid');
+    expect(plumeDe('4').querySelector('.gl-plume__halo')).not.toBeNull();
+    expect(plumeDe('1').querySelector('.gl-plume__halo')).toBeNull();
+  });
+
+  test('tour inconnu : ni ancienne, ni dernière (rien de plus qu’avant)', () => {
+    render(<GLChasseLayer carnet={carnet()} teams={teams} table />);
+    for (const p of screen.getAllByTestId('gl-plume')) {
+      expect(p).not.toHaveClass('is-ancienne');
+      expect(p).not.toHaveClass('is-derniere');
+    }
+  });
+
+  test('projection : « Licornes A : tiède » au-dessus de la nouvelle plume, 5 s, puis plus rien', () => {
+    vi.useFakeTimers();
+    try {
+      const debut = empreintes.slice(0, 2);
+      const { rerender } = render(
+        <GLChasseLayer carnet={carnet(debut)} teams={teams} table projection tourCourant={3} />,
+      );
+      // Au premier rendu (rechargement), rien ne s'annonce.
+      expect(screen.queryByTestId('gl-plume-etiquette')).toBeNull();
+      rerender(<GLChasseLayer carnet={carnet()} teams={teams} table projection tourCourant={3} />);
+      const etiquette = screen.getByTestId('gl-plume-etiquette');
+      expect(etiquette.textContent).toBe('Licornes A : tiède');
+      expect(etiquette).toHaveAttribute('data-empreinte-id', '6');
+      expect(etiquette.style.getPropertyValue('--gl-plume-x')).toBe('50%');
+      expect(findForbiddenString(etiquette.textContent)).toBeNull();
+      expect(etiquette.textContent).not.toMatch(FORBIDDEN);
+      act(() => {
+        vi.advanceTimersByTime(ETIQUETTE_MS - 100);
+      });
+      expect(screen.getByTestId('gl-plume-etiquette')).toBeInTheDocument();
+      act(() => {
+        vi.advanceTimersByTime(200);
+      });
+      expect(screen.queryByTestId('gl-plume-etiquette')).toBeNull();
+      // L'anneau reste sur la dernière plume.
+      expect(plumeDe('6')).toHaveClass('is-derniere');
+      expect(ETIQUETTE_MS).toBe(5000);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test('chaque verdict a son mot ; une page : « une page »', () => {
+    const debut = empreintes.slice(0, 2);
+    const { rerender } = render(
+      <GLChasseLayer carnet={carnet(debut)} teams={teams} table projection tourCourant={3} />,
+    );
+    rerender(
+      <GLChasseLayer
+        carnet={carnet([
+          ...debut,
+          { id: 9, teamId: 8, roundNumber: 3, x: 0.3, y: 0.7, verdict: 'zone' },
+        ])}
+        teams={teams}
+        table
+        projection
+        tourCourant={3}
+      />,
+    );
+    expect(screen.getByTestId('gl-plume-etiquette').textContent).toBe('Gnomes B : une page');
+  });
+
+  test('près du bord haut et gauche : l’étiquette passe dessous et s’aligne sur la plume', () => {
+    const debut = empreintes.slice(0, 2);
+    const { rerender } = render(
+      <GLChasseLayer carnet={carnet(debut)} teams={teams} table projection tourCourant={3} />,
+    );
+    const coin = { id: 11, teamId: 7, roundNumber: 3, x: 0.05, y: 0.05, verdict: 'chaud' };
+    rerender(
+      <GLChasseLayer
+        carnet={carnet([...debut, coin])}
+        teams={teams}
+        table
+        projection
+        tourCourant={3}
+      />,
+    );
+    const etiquette = screen.getByTestId('gl-plume-etiquette');
+    expect(etiquette).toHaveClass('gl-plume-etiquette--dessous');
+    expect(etiquette).toHaveClass('gl-plume-etiquette--gauche');
+    expect(etiquette).not.toHaveClass('gl-plume-etiquette--droite');
+    expect(etiquette.textContent).toBe('Licornes A : chaud');
+  });
+
+  test('hors projection (tablette) : l’anneau, jamais d’étiquette', () => {
+    const debut = empreintes.slice(0, 2);
+    const { rerender } = render(
+      <GLChasseLayer carnet={carnet(debut)} teams={teams} table tourCourant={3} />,
+    );
+    rerender(<GLChasseLayer carnet={carnet()} teams={teams} table tourCourant={3} />);
+    expect(screen.queryByTestId('gl-plume-etiquette')).toBeNull();
+    expect(plumeDe('6')).toHaveClass('is-derniere');
+  });
+
+  test('une empreinte d’un tour passé qui arrive : aucune étiquette', () => {
+    const debut = empreintes.slice(1);
+    const { rerender } = render(
+      <GLChasseLayer carnet={carnet(debut)} teams={teams} table projection tourCourant={3} />,
+    );
+    rerender(
+      <GLChasseLayer
+        carnet={carnet([
+          ...debut,
+          { id: 12, teamId: 7, roundNumber: 2, x: 0.2, y: 0.3, verdict: 'chaud' },
+        ])}
+        teams={teams}
+        table
+        projection
+        tourCourant={3}
+      />,
+    );
+    expect(screen.queryByTestId('gl-plume-etiquette')).toBeNull();
+    expect(plumeDe('12')).toHaveClass('is-ancienne');
+  });
+
+  test('le tour qui arrive après le carnet n’annonce pas une fouille déjà là', () => {
+    const { rerender } = render(
+      <GLChasseLayer carnet={carnet()} teams={teams} table projection tourCourant={null} />,
+    );
+    rerender(<GLChasseLayer carnet={carnet()} teams={teams} table projection tourCourant={3} />);
+    expect(screen.queryByTestId('gl-plume-etiquette')).toBeNull();
+  });
+
+  test('table coupée (disque) : halo par verdict, tours passés pâlis', () => {
+    const { container } = render(<GLChasseLayer carnet={carnet()} teams={teams} tourCourant={3} />);
+    const disques = [...container.querySelectorAll('.gl-chasse-empreinte')];
+    expect(disques).toHaveLength(3);
+    const [ancien, froid, tiede] = disques;
+    expect(ancien).toHaveClass('is-ancienne');
+    expect(froid).not.toHaveClass('is-ancienne');
+    expect(tiede).not.toHaveClass('is-ancienne');
+    const halos = [...container.querySelectorAll('.gl-chasse-halo')];
+    // Pas de halo pour un tour passé.
+    expect(halos.map((h) => h.getAttribute('class'))).toEqual([
+      'gl-chasse-halo gl-plume--halo-froid',
+      'gl-chasse-halo gl-plume--halo-tiede',
+    ]);
+    expect(screen.queryByTestId('gl-plume-etiquette')).toBeNull();
   });
 });
 

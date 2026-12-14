@@ -189,6 +189,7 @@ export function GLTeamSessionView({ auth, token, modules = null, onQuit, onEnded
       onFouille={chasse.fouiller}
       presentation={presentation}
       tableDeJeu={tableDeJeuActive(modules)}
+      tourCourant={round?.number ?? null}
     />
   );
   const ouvrirSort = (code) =>

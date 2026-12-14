@@ -31,6 +31,19 @@ export const PLUME_IMAGES = Object.freeze({
   zone: 'GL_plume_page',
 });
 
+/**
+ * Teinte du halo au pied de la plume, par verdict (lot L2 du tableau) : la couleur double la
+ * posture, pour qu'un verdict se lise de loin. « Déjà trouvée » prend le halo du froid. Les
+ * teintes sont des propriétés personnalisées (`--gl-plume-halo-<teinte>`, `gl-tenir.css`).
+ */
+export const PLUME_HALOS = Object.freeze({
+  froid: 'froid',
+  deja_trouvee: 'froid',
+  tiede: 'tiede',
+  chaud: 'chaud',
+  zone: 'zone',
+});
+
 /** Or de la pointe et de la plume d'une page : le même or que le fil de la Trame. */
 export const PLUME_OR = FIL_COULEUR;
 
@@ -45,6 +58,10 @@ export const PLUME_HAUTEUR_PCT = 3.2;
  * Plume peinte de la médiathèque (`image`), sinon la plume dessinée : rachis clair, barbes
  * noires. L'image porte déjà sa posture ; la plume dessinée la prend par rotation.
  *
+ * Lisible de loin (lot L2 du tableau) : un halo de couleur au pied double la posture ; une
+ * plume d'un tour passé (`ancienne`) rapetisse, pâlit et perd son halo ; la dernière fouille du
+ * tour (`derniere`) porte un anneau qui pulse deux fois puis reste.
+ *
  * @param {object} props
  * @param {string} props.verdict `froid` | `tiede` | `chaud` | `zone` | `deja_trouvee`
  * @param {number} props.x position en % du plateau (0-100)
@@ -55,6 +72,8 @@ export const PLUME_HAUTEUR_PCT = 3.2;
  * @param {boolean} [props.sousVoile] la plume pâlit avec la peinture
  * @param {boolean} [props.envol] l'oiseau la reprend (une page tient) : fondu et montée, 1 s
  * @param {boolean} [props.sonde] empreinte d'une sonde (rendue comme une fouille)
+ * @param {boolean} [props.ancienne] empreinte d'un tour passé : 70 %, opacité 0,5, sans halo
+ * @param {boolean} [props.derniere] la plus récente du tour en cours : l'anneau
  */
 export function GLPlume({
   id = null,
@@ -68,13 +87,23 @@ export function GLPlume({
   sousVoile = false,
   envol = false,
   sonde = false,
+  ancienne = false,
+  derniere = false,
 }) {
   const forme = PLUME_POSTURES[verdict] || PLUME_POSTURES.froid;
   const angle = (image ? 0 : forme.angle) + (Number(eventail) || 0);
-  const classes = ['gl-plume', `gl-plume--${forme.posture}`, image ? 'gl-plume--peinte' : ''];
+  const halo = PLUME_HALOS[verdict] || PLUME_HALOS.froid;
+  const classes = [
+    'gl-plume',
+    `gl-plume--${forme.posture}`,
+    `gl-plume--halo-${halo}`,
+    image ? 'gl-plume--peinte' : '',
+  ];
   if (verdict === 'froid' || verdict === 'deja_trouvee') classes.push('gl-plume--pale');
   if (sousVoile) classes.push('is-sous-voile');
   if (envol) classes.push('is-envol');
+  if (ancienne) classes.push('is-ancienne');
+  if (derniere) classes.push('is-derniere');
   return (
     <div
       className={classes.filter(Boolean).join(' ')}
@@ -92,6 +121,8 @@ export function GLPlume({
         '--gl-team-color': couleur || 'var(--ink-soft)',
       }}
     >
+      {ancienne ? null : <span className="gl-plume__halo" aria-hidden="true" />}
+      {derniere ? <span className="gl-plume__anneau" aria-hidden="true" /> : null}
       {image ? (
         <img className="gl-plume__image" src={image} alt="" aria-hidden="true" draggable={false} />
       ) : null}
