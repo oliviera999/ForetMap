@@ -1285,6 +1285,15 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
                       kioskMode={kioskMode}
                       onRestart={() => window.location.reload()}
                       onNavigate={navigateTab}
+                      modules={modules}
+                      onClassCode={
+                        kioskMode
+                          ? null
+                          : () => {
+                              quitGuestMode();
+                              onOpenClassLink('');
+                            }
+                      }
                     />
                   ) : null}
                   {tab === 'parents' && guestDemoProfile === 'parents' ? (

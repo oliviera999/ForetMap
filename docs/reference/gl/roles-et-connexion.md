@@ -143,10 +143,12 @@ Trois façons d'entrer :
 Quand le **mode découverte est activé** (interrupteur « Découvrir sans compte » des
 **Réglages plateforme**, rubrique « Accès sans compte », à la main de l'Admin — il est activé
 par défaut), l'écran de connexion propose un bouton
-« Découvrir sans compte ». L'invité navigue alors en lecture seule : plateau de
-démonstration (lancer le dé, découvrir les premiers feuillets, puis un message
-invitant à créer un compte), contenus « nature », extraits du lore. Un bandeau
-« Mode découverte » reste affiché, avec un bouton pour se connecter ou quitter.
+« Découvrir sans compte ». L'invité navigue alors en lecture seule : un tour d'essai de
+« Tenir à deux » (lancer les dés, fouiller, lire les quatre premières pages — voir
+[presentation.md](presentation.md)), puis un message qui rappelle que le compte vient du prof,
+avec « Retour à la connexion » et « J'ai le code de la classe » ; contenus « nature », extraits
+du lore. Un bandeau « Mode découverte » reste affiché, avec un seul bouton, « Retour à la
+connexion » (« Quitter la découverte » pour la vitrine des parents).
 Ce qui demande un compte n'apparaît pas : « Le lexique du voyage », par exemple, est absent de
 l'onglet « Le monde G&L » de l'invité. Si une page lui échappe quand même, l'écran dit seulement
 « Cette page s'ouvre avec ton compte. ». Un nouveau jet
