@@ -219,6 +219,7 @@ router.get(
       return out;
     };
     const staff = isMj(req);
+    const projection = actorOf(req).kind === 'projection';
     const viewerTeamId = await equipeDuSpectateur(req, gameId);
     // Chronométrage (migration 346) : durées par phase du tour courant, pour le prof seulement.
     let durees = null;
@@ -250,8 +251,10 @@ router.get(
           casesAVenir: casesAVenir(t),
           hasRolledDiceThisRound:
             roundNumber > 0 && Number(t.last_dice_round_number || 0) >= roundNumber,
-          // Console du tour (prof) : quota de fouilles du tour, réparation E2 comprise.
-          ...(staff && roundNumber > 0
+          // Console du tour (prof) et projection (au tableau, la classe voit les fouilles de
+          // chaque équipe) : quota de fouilles du tour, réparation E2 comprise. Jamais à une
+          // tablette ni à un élève.
+          ...((staff || projection) && roundNumber > 0
             ? { fouilles: await fouillesDuTour(gameId, t, roundNumber, resolved) }
             : {}),
           // La sonde : servie au prof (toutes les équipes) et à l'équipe elle-même (élève ou

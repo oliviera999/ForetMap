@@ -334,6 +334,15 @@ router.post('/games/:id/qcm/answer', requireGlAuthOrTeam, gardeReponse, async (r
     }
   }
 
+  // Retour de la réponse, calculé AVANT l'évènement : en partie « Tenir », il voyage aussi dans
+  // `qcm_answer` (`payload.retour`) pour que la projection le montre — le même texte que l'écran
+  // d'équipe reçoit ici en `feedback` (« Pas encore… » sur une erreur, jamais « Non »). Payload
+  // public : si `qcm_answer` devient un jour privé, `retour` doit figurer dans `publicKeys`.
+  const feedback = resoudreRetour(questionRow, verification, {
+    tenir: tenirMode,
+    contexte: 'case',
+  });
+
   let lastEvent = null;
   let tenirBonus = null;
   try {
@@ -381,6 +390,7 @@ router.post('/games/:id/qcm/answer', requireGlAuthOrTeam, gardeReponse, async (r
           markerId: Number.isFinite(markerId) ? markerId : null,
           ...(!tenirMode && arrivalId ? { arrivalId } : {}),
           ...(scoreSkippedReason ? { scoreSkipped: scoreSkippedReason } : {}),
+          ...(tenirMode ? { retour: feedback || null } : {}),
         },
       });
       if (!verification.correct && tenirMode && markerId != null) {
@@ -515,7 +525,7 @@ router.post('/games/:id/qcm/answer', requireGlAuthOrTeam, gardeReponse, async (r
     correct: verification.correct,
     // « Pas encore » en partie « Tenir » : l'erreur ne punit pas (règles § 1-4) ; l'amorce
     // « Non » des retours d'auteur est retirée partout (`lib/glRetourQcm.js`).
-    feedback: resoudreRetour(questionRow, verification, { tenir: tenirMode, contexte: 'case' }),
+    feedback,
     tenir: tenirBonus
       ? {
           bonusCase: tenirBonus.applied,
