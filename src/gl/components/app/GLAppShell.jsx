@@ -1197,7 +1197,6 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
                     }
               }
               isGuestMode={isGuest}
-              kioskMode={kioskMode}
               showVersion={showStaffAdminUi}
               appVersion={appVersion}
               seance={modeSeance}

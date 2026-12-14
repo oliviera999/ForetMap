@@ -26,6 +26,7 @@ const ANCIEN = {
     SUITE,
   incipit: 'On voudrait un coupable. Une bête à terrasser, une faute à montrer du doigt.',
   idee_cle: "Le Souffle n'est pas un monstre méchant : le problème, c'est qu'il va trop vite.",
+  contexte: "La jungle. Le point d'eau s'est tari sans raison.",
   texte_accessible:
     "Sélène cherchait un coupable, un monstre. Elle comprend que le Souffle n'est pas méchant. Le vrai problème, c'est qu'il va trop vite pour qu'on puisse réparer.",
 };
@@ -34,10 +35,10 @@ const NOUVEAU = {
     "On voudrait un coupable. Une seule cause, une faute à montrer du doigt. J'ai cru longtemps que le Souffle partait d'un seul endroit, quelque part au bout du monde, et qu'il suffirait d'aller jusque-là." +
     SUITE,
   incipit: 'On voudrait un coupable. Une seule cause, une faute à montrer du doigt.',
-  idee_cle:
-    "Le Souffle n'a pas une seule cause à montrer du doigt : le problème, c'est qu'il va trop vite.",
+  idee_cle: "Le monde a toujours changé : le problème du Souffle, c'est qu'il va trop vite.",
+  contexte: "La jungle. Le point d'eau s'est tari sans raison visible.",
   texte_accessible:
-    "Sélène cherchait un coupable, une seule cause. Elle comprend que le monde a toujours changé. Le vrai problème du Souffle, c'est qu'il va trop vite pour qu'on puisse réparer.",
+    "Sélène cherchait un coupable, une seule cause. Elle apprend qu'il y a très longtemps, de tout petits êtres de la mer ont rempli l'air d'oxygène. Ce gaz était un poison pour beaucoup de microbes de l'époque. Le monde a toujours changé. Le vrai problème du Souffle, c'est qu'il va trop vite pour qu'on puisse réparer.",
 };
 const CHAMPS = Object.keys(ANCIEN);
 
@@ -90,11 +91,11 @@ after(async () => {
 test('migration 409 : la page ne dit plus « monstre » ni « bête à terrasser »', async () => {
   await poser(ANCIEN);
   const changees = await executer();
-  assert.equal(changees, 4);
+  assert.equal(changees, 5);
   const apres = await page();
   for (const c of CHAMPS) assert.equal(apres[c], NOUVEAU[c], c);
   for (const c of CHAMPS) {
-    assert.doesNotMatch(apres[c], /monstre|bête à terrasser|méchant/iu, c);
+    assert.doesNotMatch(apres[c], /monstre|bête à terrasser|méchant|sans raison\./iu, c);
   }
 });
 
