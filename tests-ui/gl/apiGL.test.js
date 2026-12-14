@@ -6,6 +6,7 @@ import {
   glNetworkFailureMessage,
   GL_PANNE_RESEAU_CODE,
   GL_PANNE_RESEAU_EQUIPE,
+  GL_GUEST_BLOCKED_MESSAGE,
 } from '../../src/gl/services/apiGL.js';
 import {
   NETWORK_FAILURE_STAFF_MESSAGE,
@@ -95,6 +96,43 @@ describe('apiGL', () => {
       sessionExpired: true,
     });
     expect(localStorage.getItem('gl_session')).toBeNull();
+  });
+
+  // Audit « Découvrir sans compte » du 14/12/2026, O4 : un refus `guestBlocked` se lit en
+  // phrase douce, et la visite continue (session gardée).
+  test('403 guestBlocked : phrase douce, session de découverte gardée', async () => {
+    saveGlSession({ token: 'guest-token', auth: { userType: 'gl_guest' } });
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: false,
+      status: 403,
+      headers: { get: () => 'application/json' },
+      json: async () => ({ error: 'Compte requis pour cette ressource', guestBlocked: true }),
+    });
+    await expect(apiGL('/api/gl/lore/glossary')).rejects.toMatchObject({
+      message: GL_GUEST_BLOCKED_MESSAGE,
+      status: 403,
+    });
+    expect(GL_GUEST_BLOCKED_MESSAGE).toMatch(/ton compte/);
+    expect(JSON.parse(localStorage.getItem('gl_session')).token).toBe('guest-token');
+  });
+
+  // O2 : 401 LOGIN_REQUIRED n'est pas une session expirée — rien n'est vidé.
+  test('401 LOGIN_REQUIRED : session de découverte gardée, message du serveur', async () => {
+    saveGlSession({ token: 'guest-token', auth: { userType: 'gl_guest' } });
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: false,
+      status: 401,
+      headers: { get: () => 'application/json' },
+      json: async () => ({
+        error: 'Cette question se valide avec ton compte : connecte-toi pour la passer.',
+        code: 'LOGIN_REQUIRED',
+      }),
+    });
+    await expect(apiGL('/api/gl/qcm/questions/Q1/present?resourceType=x')).rejects.toMatchObject({
+      status: 401,
+      code: 'LOGIN_REQUIRED',
+    });
+    expect(JSON.parse(localStorage.getItem('gl_session')).token).toBe('guest-token');
   });
 
   test('200 HTML lève un message de contenu inattendu', async () => {

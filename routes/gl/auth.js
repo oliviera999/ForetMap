@@ -33,6 +33,7 @@ const {
   resolveOAuthRedirectUriForCallback,
 } = require('../../lib/oauthPublicUrl');
 const logger = require('../../lib/logger');
+const { truncateClientIp } = require('../../lib/rateLimit');
 const { queuePasswordResetEmail } = require('../../lib/mailer');
 const {
   EMAIL_RE,
@@ -257,6 +258,40 @@ async function isForetmapLinkEnabled() {
   return parseBoolJsonSetting(row?.value_json, false);
 }
 
+/**
+ * Durée de vie maximale d'un jeton invité de découverte : deux heures, et jamais plus qu'une
+ * session de compte (`security.jwt_ttl_base_seconds`, 90 min par défaut). Sans cette borne,
+ * allonger les sessions des comptes (jusqu'à 7 jours) allongeait aussi celle des jetons
+ * créés sans compte (audit « Découvrir sans compte » du 14/12/2026, M1).
+ */
+const GL_GUEST_TOKEN_MAX_SECONDS = 2 * 60 * 60;
+
+/**
+ * Journal d'émission des jetons de découverte (audit du 14/12/2026, M6) : la première émission
+ * puis une sur `GL_GUEST_ISSUE_LOG_EVERY`, avec le total depuis le démarrage — assez pour voir
+ * un abus dans les journaux sans une ligne par visiteur. Aucune donnée personnelle (préfixe
+ * d'adresse seulement).
+ */
+const GL_GUEST_ISSUE_LOG_EVERY = 25;
+let glGuestIssuedSinceStart = 0;
+
+function logGlGuestIssued(req, expiresInSeconds) {
+  glGuestIssuedSinceStart += 1;
+  if (glGuestIssuedSinceStart !== 1 && glGuestIssuedSinceStart % GL_GUEST_ISSUE_LOG_EVERY !== 0) {
+    return;
+  }
+  logger.info(
+    {
+      msg: 'gl_guest_issued',
+      requestId: req.requestId,
+      issuedSinceStart: glGuestIssuedSinceStart,
+      expiresInSeconds,
+      clientIpTruncated: truncateClientIp(req.ip),
+    },
+    'Jeton invité de découverte G&L émis (échantillon)',
+  );
+}
+
 async function issueGlGuestSession() {
   const claims = {
     userType: 'gl_guest',
@@ -265,8 +300,12 @@ async function issueGlGuestSession() {
     displayName: 'Visiteur',
     permissions: ['gl.read'],
   };
-  const token = await signGlToken(claims);
-  return { authToken: token, auth: exposeGlAuth(claims) };
+  const now = Math.floor(Date.now() / 1000);
+  const notAfter = now + GL_GUEST_TOKEN_MAX_SECONDS;
+  const token = await signGlToken(claims, { notAfter });
+  const { baseSeconds } = await getAuthJwtTtls();
+  const expiresInSeconds = Math.min(Number(baseSeconds) || 0, GL_GUEST_TOKEN_MAX_SECONDS);
+  return { authToken: token, auth: exposeGlAuth(claims), expiresInSeconds };
 }
 
 async function issueGlPlayerSession(player, options = {}) {
@@ -434,7 +473,10 @@ router.get(
   }),
 );
 
-/** POST /api/gl/auth/guest — token invité éphémère (lecture gl.read uniquement). */
+/**
+ * POST /api/gl/auth/guest — jeton invité de découverte, deux heures au plus (lecture gl.read
+ * uniquement). Plafond par IP à part des connexions (`glGuestIssueLimiter`, server.js).
+ */
 router.post(
   '/guest',
   asyncHandler(async (req, res) => {
@@ -444,7 +486,13 @@ router.post(
         return res.status(403).json({ error: 'Mode découverte désactivé' });
       }
       const session = await issueGlGuestSession();
-      return res.json({ ok: true, authToken: session.authToken, auth: session.auth });
+      logGlGuestIssued(req, session.expiresInSeconds);
+      return res.json({
+        ok: true,
+        authToken: session.authToken,
+        auth: session.auth,
+        expiresInSeconds: session.expiresInSeconds,
+      });
     } catch (err) {
       logRouteError(err, req, 'gl.auth.guest');
       return res.status(500).json({ error: 'Impossible d’ouvrir le mode découverte' });

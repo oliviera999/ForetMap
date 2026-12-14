@@ -42,6 +42,11 @@ const { previewQuestionPool } = require('../../lib/glMarkerQuestionPool');
 const { normalizeQuestionPool } = require('../../lib/glMarkerEventConfig');
 const { handleQuestionDraw } = require('../../lib/gl/questionDrawShared');
 const asyncHandler = require('../../lib/asyncHandler');
+const {
+  isGlDiscoveryGuest,
+  bodyHasResourceContext,
+  GL_LOGIN_REQUIRED_BODY,
+} = require('../../lib/gl/discoveryGuest');
 const normalizeBiomeSlug = normalizeOptionalString;
 
 const router = express.Router();
@@ -232,6 +237,13 @@ router.get(
     const row = await loadActiveQuestion(code);
     if (!row) return res.status(404).json({ error: 'Question introuvable' });
 
+    // O2 (audit « Découvrir sans compte », 14/12/2026) : la validation d'une ressource se fait
+    // avec un compte. Un invité de découverte change de jeton à volonté : il remettait le délai
+    // après erreur à zéro et laissait un verrou en base à chaque essai.
+    if (isGlDiscoveryGuest(req.glAuth) && bodyHasResourceContext(req.query)) {
+      return res.status(401).json({ ...GL_LOGIN_REQUIRED_BODY });
+    }
+
     // Contexte de validation gravé dans le jeton ; question réservée (`strict`) refusée hors flux.
     const db = { queryAll, queryOne };
     const context = await resolvePresentContext(db, {
@@ -295,6 +307,11 @@ router.post(
         code,
         req.body?.choiceId,
       );
+      // O2 : contexte de ressource (jeton ou corps) sans compte → refus AVANT de consommer le
+      // jeton, sans rien écrire (même contrat que ForêtMap).
+      if (isGlDiscoveryGuest(req.glAuth) && (result.resource || bodyHasResourceContext(req.body))) {
+        return res.status(401).json({ ...GL_LOGIN_REQUIRED_BODY });
+      }
       // Question verrouillée entre-temps : refus AVANT de consommer le jeton et d'enregistrer.
       if (result.resource) {
         const open = await assertQuestionOpen(

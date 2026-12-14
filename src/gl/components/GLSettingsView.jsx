@@ -25,9 +25,11 @@ import { normalizeBrand } from '../hooks/useGLBrandTheme.js';
 import { GAMEPLAY_PRESETS } from '../constants/gameplayPresets.js';
 import {
   GAMEPLAY_TOGGLES,
+  GUEST_MODE_TOGGLE,
   MAP_DISPLAY_TOGGLES,
   MODULE_TOGGLES,
   readGameplayFlag,
+  readGuestModeEnabledSetting,
   settingsToIdentityFields,
   areVitalityValuesValid,
   gameplayPresetChanges,
@@ -281,6 +283,15 @@ export function GLSettingsView() {
           className="gl-hint"
         />
       </form>
+
+      <h3>Accès sans compte</h3>
+      <GLGameplayTogglesList
+        toggles={[GUEST_MODE_TOGGLE]}
+        isChecked={readGuestModeEnabledSetting}
+        settings={settings}
+        savingKey={savingKey}
+        onToggle={toggleGameplayFlag}
+      />
 
       <GLSurface style={{ marginTop: 12 }} variant="inset">
         <h3>Aperçu charte importée</h3>
