@@ -1,5 +1,5 @@
 {
-  "format": "olu-lignes v2 — commentateur de match ; {equipe} nom d'équipe, {n} nombre, {biome} nom du biome ; moment `oiseau` = après le passage de l'oiseau (Olu se fige pendant) ; moment `erreur` = erreur volontaire avec sa correction ; moment `bourse_pleine` = au moins 3 membres d'une équipe au plafond, dit une fois par séance à l'écran d'équipe (E5) ; moment `premiere_fois` = dite une seule fois par partie (ou par équipe quand la ligne porte {equipe}), à la première occurrence de l'évènement `cle` ; `seance_escalier` = séance du chapitre 1 où la nouveauté s'ouvre (0 = hors escalier) (M8)",
+  "format": "olu-lignes v2 — commentateur de match ; {equipe} nom d'équipe, {n} nombre, {biome} nom du biome ; moment `oiseau` = après le passage de l'oiseau (Olu se fige pendant) ; moment `erreur` = erreur volontaire avec sa correction ; moment `bourse_pleine` = au moins 3 membres d'une équipe au plafond, dit une fois par séance à l'écran d'équipe (E5) ; moment `premiere_fois` = dite une seule fois par partie (ou par équipe quand la ligne porte {equipe}), à la première occurrence de l'évènement `cle` ; `seance_escalier` = séance du chapitre 1 où la nouveauté s'ouvre (0 = hors escalier) (M8) ; `quand` (facultatif) = conditions sur l'évènement, toutes à tenir, pour que la ligne se dise : `evenement`, `verdict`, `correct`, `faces`, `des`, `pourUneAutre`, `sort`, `raison` (src/shared/glOluQuandCore.js), une ligne précise passe avant une générique ; {case} nom de la case d'arrivée (moment `arrivee`) ; moments `main` (la main passe), `question_posee`, `arrivee`, `sonde` (par verdict), `camp` (lot L1)",
   "lignes": [
     {
       "id": "olu-01",
@@ -52,14 +52,26 @@
       "moment": "jet",
       "expression": "surpris",
       "texte": "Double six ! Je n'avais pas vu ça depuis la savane.",
-      "variables": []
+      "variables": [],
+      "quand": {
+        "faces": [
+          6,
+          6
+        ]
+      }
     },
     {
       "id": "olu-08",
       "moment": "jet",
       "expression": "agace",
       "texte": "Double un. Même les escargots ont déjà vu mieux. On avance quand même.",
-      "variables": []
+      "variables": [],
+      "quand": {
+        "faces": [
+          1,
+          1
+        ]
+      }
     },
     {
       "id": "olu-09",
@@ -68,7 +80,10 @@
       "texte": "Un {n}. Correct, sans plus. Comme mes talents de pêcheur.",
       "variables": [
         "n"
-      ]
+      ],
+      "quand": {
+        "evenement": "dice_roll"
+      }
     },
     {
       "id": "olu-10",
@@ -78,7 +93,10 @@
       "variables": [
         "equipe",
         "n"
-      ]
+      ],
+      "quand": {
+        "evenement": "dice_roll"
+      }
     },
     {
       "id": "olu-11",
@@ -87,7 +105,10 @@
       "texte": "Le vent de la caravane pousse {equipe} : trois cases offertes par les autres. C'est ça, une caravane.",
       "variables": [
         "equipe"
-      ]
+      ],
+      "quand": {
+        "evenement": "vent_caravane"
+      }
     },
     {
       "id": "olu-12",
@@ -96,105 +117,162 @@
       "texte": "{equipe} est au camp et prête ses dés à la dernière. Les premiers tirent, c'est la règle de la route.",
       "variables": [
         "equipe"
-      ]
+      ],
+      "quand": {
+        "evenement": "dice_roll",
+        "pourUneAutre": true
+      }
     },
     {
       "id": "olu-13",
       "moment": "jet",
       "expression": "curieux",
       "texte": "Deux dés, et le pion qui glisse. Si vous entendez un bruit de sabots, c'est la licorne qui s'impatiente.",
-      "variables": []
+      "variables": [],
+      "quand": {
+        "evenement": "dice_roll",
+        "des": 2
+      }
     },
     {
       "id": "olu-14",
       "moment": "question",
       "expression": "joie",
       "texte": "Juste ! La caravane avance, et vous pouvez sonder le plateau.",
-      "variables": []
+      "variables": [],
+      "quand": {
+        "evenement": "qcm_answer",
+        "correct": true
+      }
     },
     {
       "id": "olu-15",
       "moment": "question",
       "expression": "neutre",
       "texte": "Pas cette fois. On reste là, et c'est tout ; la case ne mord pas.",
-      "variables": []
+      "variables": [],
+      "quand": {
+        "evenement": "qcm_answer",
+        "correct": false
+      }
     },
     {
       "id": "olu-16",
       "moment": "question",
       "expression": "pensif",
       "texte": "Pas encore. Je retiens la question pour la veillée.",
-      "variables": []
+      "variables": [],
+      "quand": {
+        "evenement": "qcm_answer",
+        "correct": false
+      }
     },
     {
       "id": "olu-17",
       "moment": "question",
       "expression": "joie",
       "texte": "Vous avez débattu trente secondes et tranché en deux. Belle équipe.",
-      "variables": []
+      "variables": [],
+      "quand": {
+        "evenement": "qcm_answer"
+      }
     },
     {
       "id": "olu-18",
       "moment": "question",
       "expression": "neutre",
       "texte": "La ou le Gestionnaire a tranché. Une équipe qui tranche, j'aime ça.",
-      "variables": []
+      "variables": [],
+      "quand": {
+        "evenement": "qcm_answer"
+      }
     },
     {
       "id": "olu-19",
       "moment": "fouille",
       "expression": "pensif",
       "texte": "Froid. Le carnet n'est pas par ici. Mais la carte est belle, non ?",
-      "variables": []
+      "variables": [],
+      "quand": {
+        "evenement": "fouille",
+        "verdict": "froid"
+      }
     },
     {
       "id": "olu-20",
       "moment": "fouille",
       "expression": "pensif",
       "texte": "Froid comme la nuit polaire. Changez de coin.",
-      "variables": []
+      "variables": [],
+      "quand": {
+        "evenement": "fouille",
+        "verdict": "froid"
+      }
     },
     {
       "id": "olu-21",
       "moment": "fouille",
       "expression": "curieux",
       "texte": "Tiède. Vous chauffez. Il y a du nez dans cette équipe.",
-      "variables": []
+      "variables": [],
+      "quand": {
+        "evenement": "fouille",
+        "verdict": "tiede"
+      }
     },
     {
       "id": "olu-22",
       "moment": "fouille",
       "expression": "joie",
       "texte": "Chaud ! Il y a une page qui dort tout près.",
-      "variables": []
+      "variables": [],
+      "quand": {
+        "evenement": "fouille",
+        "verdict": "chaud"
+      }
     },
     {
       "id": "olu-23",
       "moment": "fouille",
       "expression": "surpris",
       "texte": "Brûlant ! Si vous ne la trouvez pas, c'est qu'elle se cache sous vos pieds.",
-      "variables": []
+      "variables": [],
+      "quand": {
+        "evenement": "fouille",
+        "verdict": "chaud"
+      }
     },
     {
       "id": "olu-24",
       "moment": "fouille",
       "expression": "explique",
       "texte": "Une page dort ici. Répondez à ce que vous voyez, et elle se réveille.",
-      "variables": []
+      "variables": [],
+      "quand": {
+        "evenement": "fouille",
+        "verdict": "zone"
+      }
     },
     {
       "id": "olu-25",
       "moment": "fouille",
       "expression": "neutre",
       "texte": "La page dort encore ici, mais maintenant tout le monde sait où. Quelqu'un reviendra.",
-      "variables": []
+      "variables": [],
+      "quand": {
+        "evenement": "page_revelee"
+      }
     },
     {
       "id": "olu-26",
       "moment": "fouille",
       "expression": "agace",
       "texte": "Déjà trouvée, celle-là. Vous vouliez vérifier ? Elle n'a pas bougé.",
-      "variables": []
+      "variables": [],
+      "quand": {
+        "evenement": "fouille",
+        "verdict": "deja_trouvee"
+      }
     },
     {
       "id": "olu-27",
@@ -203,14 +281,18 @@
       "texte": "Vous fouillez là où {equipe} a fouillé la semaine dernière. Regardez les empreintes, elles parlent.",
       "variables": [
         "equipe"
-      ]
+      ],
+      "actif": false
     },
     {
       "id": "olu-28",
       "moment": "fouille",
       "expression": "joie",
       "texte": "Page trouvée ! Secrétaire, à toi. Une minute, pas plus, je compte.",
-      "variables": []
+      "variables": [],
+      "quand": {
+        "evenement": "page_trouvee"
+      }
     },
     {
       "id": "olu-29",
@@ -219,21 +301,28 @@
       "texte": "{equipe} a lu la page que l'autre peuple a trouvée : elle est tenue. Une gemme pour chaque lecteur.",
       "variables": [
         "equipe"
-      ]
+      ],
+      "quand": {
+        "evenement": "page_tenue"
+      }
     },
     {
       "id": "olu-30",
       "moment": "tenir",
       "expression": "explique",
       "texte": "Un Gnome a lu ce qu'une Licorne a trouvé. C'est exactement comme ça que le carnet tient.",
-      "variables": []
+      "variables": [],
+      "quand": {
+        "evenement": "page_tenue"
+      }
     },
     {
       "id": "olu-31",
       "moment": "tenir",
       "expression": "curieux",
       "texte": "Une page trouvée, et personne de l'autre peuple pour la lire. Quelqu'un ?",
-      "variables": []
+      "variables": [],
+      "actif": false
     },
     {
       "id": "olu-32",
@@ -242,7 +331,10 @@
       "texte": "{n} pages tenues. Le carnet du chapitre est complet, le voile recule de trois cases, et je n'ai rien à redire.",
       "variables": [
         "n"
-      ]
+      ],
+      "quand": {
+        "evenement": "carnet_complet"
+      }
     },
     {
       "id": "olu-33",
@@ -251,7 +343,10 @@
       "texte": "Le dé gris dit {n}. Le voile avance. Rien de grave : on avance plus vite que lui.",
       "variables": [
         "n"
-      ]
+      ],
+      "quand": {
+        "evenement": "voile_avance"
+      }
     },
     {
       "id": "olu-34",
@@ -260,7 +355,8 @@
       "texte": "{equipe} est sous le voile. Il lui reste une fouille, et elle avance encore ; les autres savent quoi faire.",
       "variables": [
         "equipe"
-      ]
+      ],
+      "actif": false
     },
     {
       "id": "olu-35",
@@ -269,56 +365,75 @@
       "texte": "{equipe} est sortie du voile. Je le savais.",
       "variables": [
         "equipe"
-      ]
+      ],
+      "actif": false
     },
     {
       "id": "olu-36",
       "moment": "voile",
       "expression": "explique",
       "texte": "Une page a pâli. Un mot sur dix. Les Gnomes ont des mains pour ça.",
-      "variables": []
+      "variables": [],
+      "actif": false
     },
     {
       "id": "olu-37",
       "moment": "voile",
       "expression": "pensif",
       "texte": "Une zone est passée sous le voile avant qu'on la trouve. Elle attend les Gnomes.",
-      "variables": []
+      "variables": [],
+      "actif": false
     },
     {
       "id": "olu-38",
       "moment": "voile",
       "expression": "joie",
       "texte": "Le voile recule de cinq. La caravane a tenu ses cartes, et le monde le sent.",
-      "variables": []
+      "variables": [],
+      "quand": {
+        "evenement": "voile_recul",
+        "raison": "lumiere"
+      }
     },
     {
       "id": "olu-39",
       "moment": "voile",
       "expression": "neutre",
       "texte": "Pas de dé gris cette semaine. Le voile dort. Moi aussi, un peu.",
-      "variables": []
+      "variables": [],
+      "quand": {
+        "evenement": "voile_dort"
+      }
     },
     {
       "id": "olu-40",
       "moment": "sort",
       "expression": "explique",
       "texte": "Progression : en avant ou en arrière, vous choisissez le nombre de cases. Deux gemmes la case.",
-      "variables": []
+      "variables": [],
+      "quand": {
+        "sort": "SL002"
+      }
     },
     {
       "id": "olu-41",
       "moment": "sort",
       "expression": "joie",
       "texte": "Relance ! Le dé a droit à une seconde chance, comme tout le monde.",
-      "variables": []
+      "variables": [],
+      "quand": {
+        "sort": "SL005"
+      }
     },
     {
       "id": "olu-42",
       "moment": "sort",
       "expression": "curieux",
       "texte": "Lanterne. Regardez le pointillé : une page dort là.",
-      "variables": []
+      "variables": [],
+      "quand": {
+        "sort": "SL037"
+      }
     },
     {
       "id": "olu-43",
@@ -327,7 +442,10 @@
       "texte": "Bourrasque ! {equipe} pousse une autre équipe de trois cases. Ça, c'est de la magie utile.",
       "variables": [
         "equipe"
-      ]
+      ],
+      "quand": {
+        "sort": "SL039"
+      }
     },
     {
       "id": "olu-44",
@@ -335,6 +453,9 @@
       "expression": "explique",
       "texte": "Nommer. Trois vivants à voix haute, et une page pâlie se répare. Nommer, c'est tenir.",
       "variables": [],
+      "quand": {
+        "sort": "SL041"
+      },
       "actif": false
     },
     {
@@ -344,7 +465,10 @@
       "texte": "Abri. Cette semaine, {equipe} protège une autre équipe. Je note.",
       "variables": [
         "equipe"
-      ]
+      ],
+      "quand": {
+        "sort": "SL043"
+      }
     },
     {
       "id": "olu-46",
@@ -353,14 +477,20 @@
       "texte": "Farce ! Regardez la mascotte de {equipe} danser. Elle ne vous en voudra pas.",
       "variables": [
         "equipe"
-      ]
+      ],
+      "quand": {
+        "sort": "SL036"
+      }
     },
     {
       "id": "olu-47",
       "moment": "sort",
       "expression": "explique",
       "texte": "Le pot est fait : chacun a versé sa part. C'est comme ça qu'on jette un sort.",
-      "variables": []
+      "variables": [],
+      "quand": {
+        "evenement": "spell_file"
+      }
     },
     {
       "id": "olu-48",
@@ -607,14 +737,20 @@
       "moment": "defi_case_releve",
       "expression": "joie",
       "texte": "Défi relevé : le voile recule. Toute la caravane respire.",
-      "variables": []
+      "variables": [],
+      "quand": {
+        "evenement": "defi_case_releve"
+      }
     },
     {
       "id": "olu-73",
       "moment": "defi_case_releve",
       "expression": "joie",
       "texte": "Bien préparé, bien joué. Regardez le voile : il a cédé du terrain.",
-      "variables": []
+      "variables": [],
+      "quand": {
+        "evenement": "defi_case_releve"
+      }
     },
     {
       "id": "olu-74",
@@ -687,6 +823,145 @@
       "plateaux": [
         1
       ]
+    },
+    {
+      "id": "olu-90",
+      "moment": "main",
+      "expression": "joie",
+      "texte": "À {equipe} ! La ou le Gestionnaire prend les dés.",
+      "variables": [
+        "equipe"
+      ]
+    },
+    {
+      "id": "olu-91",
+      "moment": "main",
+      "expression": "neutre",
+      "texte": "La main passe à {equipe}. Gestionnaire, les dés sont pour vous.",
+      "variables": [
+        "equipe"
+      ]
+    },
+    {
+      "id": "olu-92",
+      "moment": "main",
+      "expression": "curieux",
+      "texte": "Au tour de {equipe}. Qui lance les dés ? Souvent, la ou le Gestionnaire.",
+      "variables": [
+        "equipe"
+      ]
+    },
+    {
+      "id": "olu-93",
+      "moment": "question_posee",
+      "expression": "curieux",
+      "texte": "Question pour {equipe} : trente secondes de débat, puis vous tranchez.",
+      "variables": [
+        "equipe"
+      ]
+    },
+    {
+      "id": "olu-94",
+      "moment": "question_posee",
+      "expression": "explique",
+      "texte": "{equipe}, lisez la question à voix haute. Chacun dit son idée, puis vous choisissez.",
+      "variables": [
+        "equipe"
+      ]
+    },
+    {
+      "id": "olu-95",
+      "moment": "question_posee",
+      "expression": "pensif",
+      "texte": "Une question pour {equipe}. Prenez le temps d'en parler : se tromper ne coûte rien.",
+      "variables": [
+        "equipe"
+      ]
+    },
+    {
+      "id": "olu-96",
+      "moment": "arrivee",
+      "expression": "curieux",
+      "texte": "{equipe} s'arrête sur « {case} ». Lisez ce que dit la case.",
+      "variables": [
+        "equipe",
+        "case"
+      ]
+    },
+    {
+      "id": "olu-97",
+      "moment": "arrivee",
+      "expression": "neutre",
+      "texte": "Voilà {equipe} sur « {case} ». Chaque case a quelque chose à raconter.",
+      "variables": [
+        "equipe",
+        "case"
+      ]
+    },
+    {
+      "id": "olu-98",
+      "moment": "sonde",
+      "expression": "pensif",
+      "texte": "Froid sous ce dessin. Les pages dorment ailleurs.",
+      "variables": [],
+      "quand": {
+        "evenement": "chasse_sonde",
+        "verdict": "froid"
+      }
+    },
+    {
+      "id": "olu-99",
+      "moment": "sonde",
+      "expression": "curieux",
+      "texte": "Tiède. Une page n'est pas très loin de ce dessin.",
+      "variables": [],
+      "quand": {
+        "evenement": "chasse_sonde",
+        "verdict": "tiede"
+      }
+    },
+    {
+      "id": "olu-100",
+      "moment": "sonde",
+      "expression": "joie",
+      "texte": "Chaud ! Une page dort tout près de ce dessin.",
+      "variables": [],
+      "quand": {
+        "evenement": "chasse_sonde",
+        "verdict": "chaud"
+      }
+    },
+    {
+      "id": "olu-101",
+      "moment": "camp",
+      "expression": "joie",
+      "texte": "{equipe} pose son sac au camp. Bravo ! Maintenant, elle aide les autres à arriver.",
+      "variables": [
+        "equipe"
+      ]
+    },
+    {
+      "id": "olu-102",
+      "moment": "camp",
+      "expression": "explique",
+      "texte": "Camp atteint pour {equipe} ! D'ici, ses dés poussent encore la caravane.",
+      "variables": [
+        "equipe"
+      ]
+    },
+    {
+      "id": "olu-103",
+      "moment": "peripetie",
+      "expression": "curieux",
+      "texte": "Une péripétie sur la route. Lisez-la ensemble, puis faites ce qu'elle demande.",
+      "variables": []
+    },
+    {
+      "id": "olu-104",
+      "moment": "peripetie",
+      "expression": "joie",
+      "texte": "Encore une péripétie ! Un voyage sans surprise, ce serait bien long.",
+      "variables": []
     },
     {
       "id": "olu-pf-avancer",

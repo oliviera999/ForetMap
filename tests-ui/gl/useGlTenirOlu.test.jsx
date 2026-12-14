@@ -482,3 +482,184 @@ describe('lignePleine — toutes les variables d’une ligne ont une valeur', ()
     expect(lignePleine('{equipe} : {n}.', { equipe: 'A' })).toBe(false);
   });
 });
+
+// Lot L1 (audit du 14/12/2026 § 5.5) : Olu dit la phrase qui correspond à ce qui s'est passé.
+// La ligne se tirait sur l'identifiant de l'évènement, sans le regarder : une fouille froide
+// pouvait dire « Chaud ! », une mauvaise réponse « Juste ! ».
+describe('useGlTenirOlu — la phrase qui correspond (quand)', () => {
+  const LIGNES_QUAND = [
+    {
+      id: 'olu-19',
+      moment: 'fouille',
+      texte: 'Froid. La page n’est pas par ici.',
+      quand: { evenement: 'fouille', verdict: 'froid' },
+    },
+    {
+      id: 'olu-22',
+      moment: 'fouille',
+      texte: 'Chaud ! Une page dort tout près.',
+      quand: { evenement: 'fouille', verdict: 'chaud' },
+    },
+    {
+      id: 'olu-23',
+      moment: 'fouille',
+      texte: 'Brûlant !',
+      quand: { evenement: 'fouille', verdict: 'chaud' },
+    },
+    {
+      id: 'olu-14',
+      moment: 'question',
+      texte: 'Juste !',
+      quand: { evenement: 'qcm_answer', correct: true },
+    },
+    {
+      id: 'olu-15',
+      moment: 'question',
+      texte: 'Pas cette fois.',
+      quand: { evenement: 'qcm_answer', correct: false },
+    },
+    {
+      id: 'olu-16',
+      moment: 'question',
+      texte: 'Pas encore.',
+      quand: { evenement: 'qcm_answer', correct: false },
+    },
+    {
+      id: 'olu-33',
+      moment: 'voile',
+      texte: 'Le dé gris dit {n}. Le voile avance.',
+      quand: { evenement: 'voile_avance' },
+    },
+    {
+      id: 'olu-39',
+      moment: 'voile',
+      texte: 'Le voile dort.',
+      quand: { evenement: 'voile_dort' },
+    },
+    {
+      id: 'olu-07',
+      moment: 'jet',
+      texte: 'Double six !',
+      quand: { faces: [6, 6] },
+    },
+    {
+      id: 'olu-09',
+      moment: 'jet',
+      texte: 'Un {n}. Correct, sans plus.',
+      quand: { evenement: 'dice_roll' },
+    },
+    {
+      id: 'olu-96',
+      moment: 'arrivee',
+      texte: '{equipe} s’arrête sur « {case} ».',
+      quand: null,
+    },
+  ];
+  const MOMENTS_QUAND = {
+    fouille: 'fouille',
+    qcm_answer: 'question',
+    voile_avance: 'voile',
+    voile_dort: 'voile',
+    dice_roll: 'jet',
+    avance_libre: 'jet',
+    marker_arrival: 'arrivee',
+  };
+
+  beforeEach(() => {
+    resetGlTenirOluCache();
+    apiGlMock.mockReset();
+    apiGlMock.mockResolvedValue({ lignes: LIGNES_QUAND, moments: MOMENTS_QUAND });
+  });
+
+  async function monter() {
+    const depart = [evt(0, 'tour_ouvert')];
+    const vue = render(<Bulle events={depart} />);
+    await waitFor(() => expect(apiGlMock).toHaveBeenCalled());
+    await act(async () => {});
+    return { ...vue, depart };
+  }
+
+  test('une fouille froide ne dit jamais une ligne « chaud », quel que soit l’identifiant', async () => {
+    const { rerender, depart } = await monter();
+    for (const id of [1, 2, 3, 4, 5, 6]) {
+      rerender(<Bulle events={[...depart, evt(id, 'fouille', { verdict: 'froid' }, 2)]} />);
+      expect(bulle().textContent).toContain('Froid.');
+      expect(bulle().textContent).not.toMatch(/Chaud|Brûlant/);
+    }
+    rerender(<Bulle events={[...depart, evt(7, 'fouille', { verdict: 'chaud' }, 2)]} />);
+    expect(bulle().textContent).toMatch(/Chaud|Brûlant/);
+  });
+
+  test('une réponse juste ne dit jamais une ligne `correct: false`, et inversement', async () => {
+    const { rerender, depart } = await monter();
+    for (const id of [11, 12, 13, 14]) {
+      rerender(<Bulle events={[...depart, evt(id, 'qcm_answer', { correct: true }, 2)]} />);
+      expect(bulle().textContent).toContain('Juste !');
+    }
+    for (const id of [21, 22, 23, 24]) {
+      rerender(<Bulle events={[...depart, evt(id, 'qcm_answer', { correct: false }, 2)]} />);
+      expect(bulle().textContent).not.toContain('Juste');
+    }
+  });
+
+  test('un `voile_avance` ne dit jamais « le voile dort »', async () => {
+    const { rerender, depart } = await monter();
+    for (const id of [31, 32, 33, 34]) {
+      rerender(<Bulle events={[...depart, evt(id, 'voile_avance', { total: 3 })]} />);
+      expect(bulle().textContent).toContain('Le dé gris dit 3.');
+      expect(bulle().textContent).not.toContain('dort');
+    }
+  });
+
+  test('un double six dit sa ligne ; un autre jet, jamais « Double six »', async () => {
+    const { rerender, depart } = await monter();
+    for (const id of [41, 42, 43]) {
+      rerender(
+        <Bulle events={[...depart, evt(id, 'dice_roll', { faces: [6, 6], total: 12 }, 2)]} />,
+      );
+      expect(bulle().textContent).toContain('Double six !');
+    }
+    for (const id of [44, 45, 46]) {
+      rerender(
+        <Bulle events={[...depart, evt(id, 'dice_roll', { faces: [2, 3], total: 5 }, 2)]} />,
+      );
+      expect(bulle().textContent).toContain('Un 5.');
+    }
+  });
+
+  test('sans ligne qui convienne, la bulle se tait (pas de repli contradictoire)', async () => {
+    const { rerender, depart } = await monter();
+    rerender(<Bulle events={[...depart, evt(51, 'fouille', { verdict: 'chaud' }, 2)]} />);
+    expect(bulle().textContent).toMatch(/Chaud|Brûlant/);
+    // Une fouille « tiède » : aucune ligne du catalogue ne la dit, aucun repli non plus.
+    rerender(
+      <Bulle
+        events={[
+          ...depart,
+          evt(51, 'fouille', { verdict: 'chaud' }, 2),
+          evt(52, 'fouille', { verdict: 'tiede' }, 2),
+        ]}
+      />,
+    );
+    expect(bulle().textContent).toMatch(/Chaud|Brûlant/);
+    // Un pas libre (aucune ligne `avance_libre`) : la phrase de repli « Les dés ont parlé »
+    // n'est plus dite.
+    rerender(<Bulle events={[...depart, evt(53, 'avance_libre', { cases: 2 }, 2)]} />);
+    expect(bulle()?.textContent || '').not.toContain('Les dés ont parlé');
+  });
+
+  test('l’arrivée sur une case la nomme (`{case}`) ; sans nom de case, rien', async () => {
+    const { rerender, depart } = await monter();
+    rerender(
+      <Bulle events={[...depart, evt(61, 'marker_arrival', { markerLabel: 'La clairière' }, 2)]} />,
+    );
+    expect(bulle().textContent).toContain('Licornes A s’arrête sur « La clairière ».');
+    rerender(<Bulle events={[...depart, evt(62, 'marker_arrival', {}, 2)]} />);
+    expect(bulle()?.textContent || '').not.toContain('{case}');
+  });
+
+  test('lignePleine connaît `{case}`', () => {
+    expect(lignePleine('Sur « {case} ».', { case: 'La mare' })).toBe(true);
+    expect(lignePleine('Sur « {case} ».', { case: '' })).toBe(false);
+  });
+});

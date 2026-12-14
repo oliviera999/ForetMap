@@ -59,7 +59,7 @@ n'écrit que les clés absentes ; seul `npm run gl:import:tenir -- --forcer` éc
 | `missions.json` | `id` | 20 |
 | `titres.json` | chemin `honneurs.<honneur>.<biome>` etc. | 16 + 8 + 20 |
 | `badges.json` | `code` | 16 |
-| `olu-lignes.json` | `id` (`actif: false` : la ligne reste au fichier, Olu ne la dit plus) | 109 (84 de commentaire, 25 « première fois ») |
+| `olu-lignes.json` | `id` (`actif: false` : la ligne reste au fichier, Olu ne la dit plus) | 124 (99 de commentaire, 25 « première fois ») |
 | `parures.json` | `code` | 12 |
 | `sorts.json` | `code` (table `gl_spells`) | 25 (19 actifs) + 5 voyageur |
 | `reglages-defaut.json` | clé de réglage `gameplay.tenir_*` | — |
@@ -219,13 +219,14 @@ rangeur », source `defis_trame_ranger` : jeux de « Le bon rôle » ou « Le bo
 
 ## `olu-lignes.json`
 
-`{ "format", "lignes": [ { id, moment, expression, texte, variables, correction?, cle?, seance_escalier? } ] }`
+`{ "format", "lignes": [ { id, moment, expression, texte, variables, quand?, correction?, cle?, seance_escalier? } ] }`
 
 - `id` : 48 caractères au plus.
-- `moment` ∈ `ouverture | jet | question | fouille | tenir | voile | sort | seuil | peripetie | bestiaire | oiseau | erreur | bourse_pleine | defi_case_recu | defi_case_releve | defi_case_pas_encore | defi_trame_reussi | premiere_fois` (`bourse_pleine` : E5, au moins trois membres d'une équipe au plafond, dit une fois par séance à l'écran d'équipe, jamais en projection).
+- `moment` ∈ `ouverture | jet | question | fouille | tenir | voile | sort | seuil | peripetie | bestiaire | oiseau | erreur | bourse_pleine | defi_case_recu | defi_case_releve | defi_case_pas_encore | defi_trame_reussi | premiere_fois | main | question_posee | arrivee | sonde | camp` (`bourse_pleine` : E5, au moins trois membres d'une équipe au plafond, dit une fois par séance à l'écran d'équipe, jamais en projection). Moments du tour au tableau (plan du 14/12/2026, lot L1) : `main` (la main passe, `turn_change`), `question_posee` (`marker_question_presented`), `arrivee` (`marker_arrival`, nomme `{case}`), `sonde` (`chasse_sonde`, une ligne par verdict), `camp` (`arrivee_camp`) ; le vent de la caravane (`vent_caravane`) dit une ligne du moment `jet`.
+- `quand` (facultatif, lot L1) : conditions sur l'évènement, **toutes** à tenir, pour que la ligne se dise — `evenement` (type, texte ou liste), `verdict` (`froid | tiede | chaud | zone | deja_trouvee`), `correct` (booléen), `faces` (liste de faces 1-6, ordre indifférent), `des` (nombre de dés), `pourUneAutre` (booléen : dés lancés pour une autre équipe), `sort` (code `SL…`), `raison` (recul du voile : `lumiere`, `carnet_complet`, `defi_case`). Toute autre clé est refusée (noyau `src/shared/glOluQuandCore.js › validerQuand`). Une ligne précise passe avant une générique ; un double (`faces`) ou des dés prêtés (`pourUneAutre`) avant le reste. **Toute ligne active des moments `jet`, `question`, `fouille`, `tenir`, `voile`, `sort`, `sonde` porte un `quand`** (sans ligne qui convienne, Olu se tait ; test `tests/content/gl-olu-lignes-quand.test.js`). Un `quand.evenement` doit porter le moment de la ligne (`EVENT_MOMENTS`).
 - `moment = premiere_fois` (ensemble unifié, M8) : ligne dite **une seule fois par partie** — par équipe quand elle porte `{equipe}` —, à la première occurrence de l'évènement `cle`. `cle` (obligatoire, une ligne par clé, liste `PREMIERE_FOIS_CLES` de `lib/glTenirOlu.js` : `avancer`, `question_pas_encore`, `chercher`, `chaud_froid`, `sonde`, `peripetie`, `defi_case`, `trame`, `role`, `tenir`, `erreur_du_jour`, `voile`, `sous_le_voile`, `page_temoin`, `palissement`, `sorts`, `lumiere`, `marche`, `un_de_pose`, `un_de_joue`, `main`, `camp`, `cordee_offerte`, `lettre`, `comptes`) ; `seance_escalier` (0 à 6) : séance du chapitre 1 où la nouveauté s'ouvre, 0 = hors escalier — dans une partie qui monte l'escalier, la ligne ne se dit pas avant cette séance. `cle` et `seance_escalier` sont refusées sur tout autre moment. Identifiants `olu-pf-<cle>`. Olu dit le geste, jamais de morale. La clé `main` a son évènement, `main_prise` : la première main qu'un écran garde dans la partie alors qu'un autre écran de la même équipe est connecté (`lib/glEquipeEtat.js › direLaPremiereMain`) ; au tableau, rien. Une seule clé n'a aucun évènement : `comptes` (« Le Marché et « Mon sac » s’ouvrent depuis le compte de chacun. »), que la tablette d'équipe dit elle-même, une fois par onglet, quand un tour est ouvert et que le Marché l'est aussi.
 - `expression` ∈ `neutre | joie | curieux | surpris | agace | pensif | explique | peur`.
-- `variables` : sous-ensemble de `equipe`, `n`, `biome`, calculé depuis les `{…}` du texte.
+- `variables` : sous-ensemble de `equipe`, `n`, `biome`, `case`, calculé depuis les `{…}` du texte (`{case}` : nom de la case d'arrivée, moment `arrivee`).
 - `moment = oiseau` : ligne dite **après** le passage de l'oiseau (Olu se fige pendant), à
   l'évènement `chapardeur` ou `nid_rendu`. Cinq lignes, sans `plateaux` (le champ n'est lu que
   pour `erreur`) : elles se taisent tant que `gameplay.tenir_chapardeur` est coupé, et se disent

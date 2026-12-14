@@ -103,6 +103,7 @@ chasse initialisées, les Héritages de la classe versés.
 | 396 | question de case (24/11/2026) : textes des cases question de `gl_chapter_markers` (`description`, `effet_mecanique`) — une case, trois sous le voile, la sonde ; gardés par les anciens textes exacts |
 | 397 | la sonde : `gl_game_chasse_empreintes.sonde` (0 = fouille, 1 = sonde) ; les lecteurs de fouilles ne comptent que `sonde = 0` |
 | 398 | la Lumière venue de la Trame : `gl_game_lumiere.trame_total` (ce que les défis de la Trame ont apporté dans la partie, plafonné à `tenir_lumiere_palier` par `ajouterLumiereTx`) |
+| 410 | Olu dit la phrase qui correspond (plan du 14/12/2026, lot L1) : `gl_tenir_olu_lignes.quand_json` (conditions sur l'évènement, `NULL` = toujours) |
 
 Le chargeur `npm run gl:import:tenir -- --fichier tous|<nom> [--dry-run] [--forcer] [--strict]`
 (`lib/glTenirImport.js`, données `data/gl/tenir/`, README des clés) reste maître des catalogues ;
@@ -190,6 +191,27 @@ défis de la Trame : [`GL_DEFIS.md`](GL_DEFIS.md)).
 `don`, `annonce_*`, `parure_*`, `defi_trame_reussi` (lot 3 : type, biome, mode ; sans nom d'élève),
 `escalier_pas` (une marche de l'escalier du chapitre 1 : `pas`, `modules`, `sorts`, `motif`), `page_temoin` (`zoneKey`).
 Un évènement peut porter `payload.olu` : les lignes d'Olu « première fois » à dire avec lui.
+
+**Olu, la phrase qui correspond (plan « le tour au tableau » du 14/12/2026, lot L1).** Chaque
+évènement du journal donne un moment d'Olu (`EVENT_MOMENTS`, `lib/glTenirOlu.js`) ; la ligne se
+tire parmi celles du moment **dont le `quand` convient à l'évènement** (`ligneConvient`, noyau
+pur `src/shared/glOluQuandCore.js`, miroir `lib/shared/`). Clés d'un `quand`, toutes à tenir :
+`evenement` (type), `verdict` (fouille, sonde), `correct` (réponse), `faces` (dés, ordre
+indifférent), `des` (nombre de dés), `pourUneAutre` (dés lancés pour une autre équipe), `sort`
+(code), `raison` (recul du voile). Une ligne précise passe avant une générique, un double ou des
+dés prêtés avant le reste (`lignesLesPlusPrecises`) ; une ligne désignée par l'évènement
+(`payload.oluId`, recul de Lumière) passe d'abord. Sans ligne qui convienne, Olu se tait : les
+moments `jet`, `question`, `fouille`, `tenir`, `voile`, `sort`, `sonde` (`MOMENTS_A_QUAND`)
+n'ont plus de phrase de repli, et chacune de leurs lignes actives porte un `quand`
+(`tests/content/gl-olu-lignes-quand.test.js`). Moments du tour : `main` (`turn_change`),
+`question_posee` (`marker_question_presented`, propre à l'état « question » de la tablette),
+`arrivee` (`marker_arrival`, variable `{case}` = `payload.markerLabel`), `sonde`
+(`chasse_sonde`, une ligne par verdict), `camp` (`arrivee_camp`) ; `vent_caravane` dit sa ligne
+du moment `jet`. Lignes désactivées faute d'évènement qui les dise juste : `olu-27` (empreintes
+d'une autre équipe), `olu-31` (`page_lue` veut dire qu'on la lit), `olu-34` à `olu-37` (sous le
+voile, sortie, page pâlie, zone pâlie : `voile_avance` ne nomme aucune équipe et aucune clé ne
+lit ses listes ; les lignes « première fois » `sous_le_voile`, `palissement`, `page_temoin` le
+disent).
 
 Libellés lisibles (élève / MJ / projection) : `lib/glJournalPresentTenir.js`, branché dans
 `lib/glJournalPresent.js` ; en partie tenir (`context.tenir`, posé par `routes/gl/journal.js`),
