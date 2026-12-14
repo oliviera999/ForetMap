@@ -3740,3 +3740,194 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Projection — commande (L6) */
+/*
+ * Projection pilotée depuis le poste du prof : le geste de l'équipe active en gros bouton, posé
+ * en bas du plateau (au centre pendant une question), à toucher du fond de la salle — cibles de
+ * 64 px au moins, texte en `em` du corps de la projection. Le plateau ne laisse passer le
+ * pointeur que pendant une sonde ou une fouille armée (`is-armee`).
+ */
+.gl-projection__board.is-armee .gl-board {
+  pointer-events: auto;
+  cursor: crosshair;
+}
+.gl-projection__board.is-armee {
+  outline: 0.2em solid var(--gl-color-accent, var(--gl-color-primary));
+  outline-offset: -0.2em;
+}
+.gl-projection-commande {
+  grid-area: plateau;
+  align-self: end;
+  justify-self: center;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: 0.35em;
+  box-sizing: border-box;
+  width: min(92%, 30em);
+  max-height: 100%;
+  margin-block-end: 0.6em;
+  padding: 0.45em 0.6em;
+  overflow: auto;
+  border: 2px solid var(--gl-border);
+  border-radius: var(--gl-radius-lg);
+  background: var(--gl-surface);
+  box-shadow: var(--gl-shadow-lg);
+}
+.gl-projection-commande--question {
+  align-self: center;
+  width: min(92%, 34em);
+  margin-block-end: 0;
+}
+.gl-projection-commande__geste,
+.gl-projection-commande__arreter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  width: 100%;
+  min-height: 64px;
+  padding: 0.3em 0.8em;
+  font-size: 1.3em;
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+  white-space: normal;
+  touch-action: manipulation;
+}
+.gl-projection-commande__arreter {
+  font-size: 0.9em;
+  font-weight: var(--fw-semibold);
+}
+.gl-projection-commande__detail {
+  font-size: 0.7em;
+  font-weight: var(--fw-semibold);
+}
+/* Deux cubes dessinés : cinq points chacun, sans image. */
+.gl-projection-commande__des {
+  display: inline-flex;
+  gap: 0.25em;
+}
+.gl-projection-commande__cube {
+  display: inline-block;
+  width: 1.2em;
+  height: 1.2em;
+  border: 0.08em solid currentColor;
+  border-radius: 0.22em;
+  background:
+    radial-gradient(circle, currentColor 0.09em, transparent 0.1em) 25% 25% / 50% 50% no-repeat,
+    radial-gradient(circle, currentColor 0.09em, transparent 0.1em) 75% 25% / 50% 50% no-repeat,
+    radial-gradient(circle, currentColor 0.09em, transparent 0.1em) 50% 50% / 50% 50% no-repeat,
+    radial-gradient(circle, currentColor 0.09em, transparent 0.1em) 25% 75% / 50% 50% no-repeat,
+    radial-gradient(circle, currentColor 0.09em, transparent 0.1em) 75% 75% / 50% 50% no-repeat;
+}
+.gl-projection-commande__consigne,
+.gl-projection-commande__retour,
+.gl-projection-commande__message {
+  margin: 0;
+  text-align: center;
+  text-wrap: balance;
+}
+.gl-projection-commande__consigne {
+  font-size: 1.2em;
+  font-weight: var(--fw-bold);
+}
+.gl-projection-commande__retour {
+  padding: 0.15em 0.5em;
+  border-inline-start: 0.25em solid var(--gl-color-accent, var(--gl-color-primary));
+  border-radius: var(--gl-radius-md);
+  background: var(--gl-surface-muted);
+}
+.gl-projection-commande__message {
+  font-weight: var(--fw-semibold);
+  color: var(--gl-color-danger, var(--gl-color-text));
+}
+.gl-projection-commande__fouille {
+  display: grid;
+  gap: 0.35em;
+  width: 100%;
+}
+.gl-projection-commande__saisie {
+  width: 100%;
+}
+.gl-projection-commande__saisie select {
+  min-width: 64px;
+  min-height: 64px;
+  font-size: 1.1em;
+}
+/* La table de jeu (`gl-table.css`, chargée après ce fichier) pose `.gl-table .gl-btn` à 48 px :
+   au tableau, tout bouton de la commande et chaque choix de question font 64 px au moins. */
+.gl-projection .gl-projection-commande .gl-btn,
+.gl-projection .gl-projection-commande .gl-tenir-question__ligne {
+  min-height: 64px;
+}
+/* Plus précis que la plaque de laiton de la table de jeu (`.gl-table .gl-tenir-moment__gros.gl-btn`,
+   56 px, chargée après ce fichier) : au tableau, le gros geste fait 64 px au moins. */
+.gl-projection .gl-projection-commande .gl-tenir-moment__gros.gl-btn,
+.gl-projection-commande__saisie .gl-tenir-moment__gros {
+  min-height: 64px;
+}
+/* La question présentée par la projection : les choix en grandes lignes touchables. */
+.gl-projection-commande .gl-tenir-question {
+  width: 100%;
+}
+.gl-projection-commande .gl-tenir-question__enonce {
+  font-size: 1.25em;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.gl-projection-commande .gl-tenir-question__ligne {
+  min-height: 64px;
+  font-size: 1em;
+}
+.gl-projection-commande .gl-tenir-question__actions button {
+  min-height: 64px;
+  font-size: 1em;
+}
+/* L'interrupteur du bandeau, discret : « Les élèves jouent au tableau ». */
+.gl-projection-interrupteur {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 44px;
+  padding: 0.1em 0.5em;
+  border: 1px solid var(--gl-border);
+  border-radius: var(--gl-radius-pill);
+  background: var(--gl-surface);
+  color: var(--gl-color-text);
+  font: inherit;
+  font-size: 0.6em;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.gl-projection-interrupteur__piste {
+  position: relative;
+  display: inline-block;
+  width: 2.2em;
+  height: 1.2em;
+  border-radius: var(--gl-radius-pill);
+  background: var(--gl-surface-muted);
+  box-shadow: inset 0 0 0 1px var(--gl-border);
+}
+.gl-projection-interrupteur__curseur {
+  position: absolute;
+  inset-block-start: 0.1em;
+  inset-inline-start: 0.1em;
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  background: var(--gl-color-text-muted);
+  transition: inset-inline-start 0.15s ease;
+}
+.gl-projection-interrupteur.is-actif .gl-projection-interrupteur__piste {
+  background: var(--gl-color-accent, var(--gl-color-primary));
+}
+.gl-projection-interrupteur.is-actif .gl-projection-interrupteur__curseur {
+  inset-inline-start: 1.1em;
+  background: var(--gl-surface);
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-projection-interrupteur__curseur {
+    transition: none;
+  }
+}

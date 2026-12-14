@@ -8,7 +8,8 @@
  *   bonne comme pour une mauvaise réponse (« Pas encore… », jamais « Non » ni « faux »). Hors
  *   « Tenir », le payload n'a pas de `retour`.
  * - `GET /api/gl/games/:id/tenir/tour` sert `teams[].fouilles` à la projection (comme au prof),
- *   jamais `sondesRestantes` ; une tablette ou un élève d'une équipe ne reçoit pas les fouilles.
+ *   jamais `sondesRestantes` — seulement `sondeDue`, un oui / non sans le nombre (relecture de la
+ *   vague 1) ; une tablette ou un élève d'une équipe ne reçoit ni les fouilles ni `sondeDue`.
  */
 
 require('./helpers/setup');
@@ -150,7 +151,7 @@ test('hors « Tenir » : qcm_answer ne porte pas de `retour`', async () => {
   assert.equal('retour' in payload, false);
 });
 
-test('GET /tenir/tour : la projection reçoit `fouilles`, jamais `sondesRestantes`', async () => {
+test('GET /tenir/tour : la projection reçoit `fouilles` et `sondeDue`, jamais `sondesRestantes`', async () => {
   const projection = await issueProjectionToken(db, { gameId: ctx.game.id, issuedBy: 1 });
   const res = await request(app)
     .get(`/api/gl/games/${ctx.game.id}/tenir/tour`)
@@ -164,7 +165,8 @@ test('GET /tenir/tour : la projection reçoit `fouilles`, jamais `sondesRestante
     assert.equal(typeof t.fouilles.utilisees, 'number');
     assert.equal(typeof t.fouilles.restantes, 'number');
     assert.equal(typeof t.fouilles.sousVoile, 'boolean');
-    assert.equal('sondesRestantes' in t, false, 'la sonde reste fermée à la projection');
+    assert.equal('sondesRestantes' in t, false, 'le nombre de sondes reste fermé à la projection');
+    assert.equal(typeof t.sondeDue, 'boolean', `sondeDue servi pour l’équipe ${t.id}`);
   }
   // Rien de réservé au prof ne s'ouvre pour autant.
   assert.equal('demandesEnAttente' in res.body, false);
@@ -177,7 +179,10 @@ test('GET /tenir/tour : le prof garde `fouilles` ; une tablette ou un élève ne
     .get(`/api/gl/games/${ctx.game.id}/tenir/tour`)
     .set(auth(ctx.adminToken))
     .expect(200);
-  for (const t of prof.body.teams) assert.ok(t.fouilles);
+  for (const t of prof.body.teams) {
+    assert.ok(t.fouilles);
+    assert.equal('sondeDue' in t, false, 'le prof lit `sondesRestantes`, pas `sondeDue`');
+  }
 
   const tablette = await ouvrirTablette({ gameId: ctx.game.id, teamId: ctx.teams[0].id });
   const vueTablette = await request(app)
@@ -186,6 +191,7 @@ test('GET /tenir/tour : le prof garde `fouilles` ; une tablette ou un élève ne
   assert.equal(vueTablette.status, 200, JSON.stringify(vueTablette.body));
   for (const t of vueTablette.body.teams) {
     assert.equal('fouilles' in t, false, `pas de fouilles pour l’équipe ${t.id} à la tablette`);
+    assert.equal('sondeDue' in t, false, `pas de sondeDue pour l’équipe ${t.id} à la tablette`);
   }
   const autre = vueTablette.body.teams.find((t) => t.id === Number(ctx.teams[1].id));
   assert.equal('sondesRestantes' in autre, false, 'ni la sonde d’une autre équipe');
@@ -195,5 +201,8 @@ test('GET /tenir/tour : le prof garde `fouilles` ; une tablette ou un élève ne
     .get(`/api/gl/games/${ctx.game.id}/tenir/tour`)
     .set(auth(eleve.token))
     .expect(200);
-  for (const t of vueEleve.body.teams) assert.equal('fouilles' in t, false);
+  for (const t of vueEleve.body.teams) {
+    assert.equal('fouilles' in t, false);
+    assert.equal('sondeDue' in t, false);
+  }
 });

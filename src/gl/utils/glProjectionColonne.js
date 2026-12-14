@@ -5,10 +5,10 @@ import { sortMarkersByPath } from '../../shared/glBoardPathCore.js';
 /**
  * Projection, mode tableau — la colonne (lot L4b du plan « le tour au tableau », 14/12/2026) :
  * qui joue, quoi faire, qui suit, le sablier de l'équipe, la phrase d'arrivée, les cases à venir
- * et les pages qui attendent un lecteur. Fonctions pures : elles rangent ce que le serveur sert
+ * et les pages à faire tenir. Fonctions pures : elles rangent ce que le serveur sert
  * (`GET /tenir/tour`, `GET /games/:id`, `GET /chasse`), n'inventent aucun texte d'effet (le
- * noyau `glTenirCaseEffetCore.js` en est la seule source) et ne montrent jamais une bourse, une
- * réserve, un prénom ni un indice.
+ * résumé écrit par le moteur à l'arrivée, ou le noyau `glTenirCaseEffetCore.js` pour les cases à
+ * venir) et ne montrent jamais une bourse, une réserve, un prénom ni un indice.
  */
 
 /** Durée d'affichage de la phrase d'arrivée sous le bandeau (ms). */
@@ -26,14 +26,17 @@ function nomDe(team) {
  *
  * - une question de case lui est posée → « {nom} : répondez à la question » ;
  * - elle n'a pas encore lancé → « {nom} : lancez les dés » (un seul dé dû : « lancez le dé ») ;
+ * - une sonde lui reste à jouer (`sondeDue`, booléen servi à la projection, sans le nombre) →
+ *   « {nom} : sondez le paysage » ;
  * - il lui reste des fouilles (`fouilles.restantes`, servi à la projection par L3) →
  *   « {nom} : fouillez le paysage » ;
- * - sinon « {nom} a joué ».
+ * - sinon « {nom} a joué ses dés et ses fouilles. »
  *
  * @param {object} p
  * @param {{ phase?: string, equipeActiveId?: number|null }|null} p.round tour servi
  * @param {{ id: number, name: string, hasRolledDiceThisRound?: boolean, desProchainJet?: number,
- *   fouilles?: { restantes?: number } }|null} p.team entrée de `tour.teams` de l'équipe active
+ *   sondeDue?: boolean, fouilles?: { restantes?: number } }|null} p.team entrée de `tour.teams`
+ *   de l'équipe active
  * @param {boolean} [p.questionPosee] une question de case est posée à cette équipe
  * @returns {null|{ texte: string }}
  */
@@ -49,8 +52,9 @@ export function actionDeLEquipeActive({ round = null, team = null, questionPosee
         Number(team.desProchainJet) === 1 ? `${nom} : lancez le dé` : `${nom} : lancez les dés`,
     };
   }
+  if (team.sondeDue === true) return { texte: `${nom} : sondez le paysage` };
   if (Number(team.fouilles?.restantes) > 0) return { texte: `${nom} : fouillez le paysage` };
-  return { texte: `${nom} a joué` };
+  return { texte: `${nom} a joué ses dés et ses fouilles.` };
 }
 
 /**
@@ -139,10 +143,16 @@ export function sablierDEquipe({
  * La phrase d'arrivée de l'équipe active (D4) : « {nom} avance de {n} cases : {case}. {effet} ».
  *
  * Même fenêtre que la ligne « Vous avancez de… » de la carte du moment (`retourDuJet` de
- * `glTenirMoment.js` : du jet au geste suivant de l'équipe, pendant le jeu). L'effet est la
- * vérité du moteur : le résumé que le moteur a écrit à l'arrivée (`marker_effect.effectSummary`,
- * qui sait un Sentier ou le réglage des cases positives) ; à défaut, le noyau
- * `tenirCaseEffetSummary(case, peuple)`. Aucun texte d'effet n'est écrit ici.
+ * `glTenirMoment.js` : du jet au geste suivant de l'équipe, pendant le jeu). Relecture de la
+ * vague 1 :
+ *
+ * - `{n}` et `{case}` sont ceux du **jet seul** : le total des dés et la case où il a posé
+ *   l'équipe (le premier `move` qui n'est pas l'effet d'une case). Une case « avance de N » qui
+ *   enchaîne ne s'additionne pas : son effet le dit ;
+ * - l'effet est celui que le moteur a écrit à l'arrivée sur cette case, et lui seul
+ *   (`marker_effect.payload.effectSummary`, qui sait un Sentier ou le réglage des cases
+ *   positives). Sans `marker_effect` — case posée sans se jouer, relance encore possible —,
+ *   aucun effet : la projection ne recalcule rien. Aucun texte d'effet n'est écrit ici.
  *
  * @param {object} p
  * @param {Array<object>} [p.events] évènements de la partie, dans l'ordre
@@ -159,31 +169,43 @@ export function phraseDArrivee({ events = [], teams = [], markers = [], round = 
   const liste = Array.isArray(events) ? events : [];
   const retour = retourDuJet({ events: liste, teamId: team.id, round, markers });
   if (!retour) return null;
-  const n = Math.abs(Math.trunc(Number(retour.cases) || 0));
-  const verbe = Number(retour.cases) < 0 ? 'recule' : 'avance';
-  const combien = n === 1 ? 'd’une case' : `de ${n} cases`;
-  const libelle = String(retour.libelle || '').trim();
-  const fin = /[.!?…]$/.test(libelle) ? '' : '.';
 
   // Le jet et ce qui l'a suivi (tout est dans la fenêtre : `retourDuJet` l'a vérifié).
   const jetId = Number(String(retour.cle).replace(/^jet:/, ''));
   const debut = liste.findIndex((e) => Number(e?.id) === jetId);
-  const suite = debut >= 0 ? liste.slice(debut + 1).filter((e) => memeId(e?.teamId, team.id)) : [];
-  const effetMoteur = [...suite]
-    .reverse()
-    .find((e) => e.eventType === 'marker_effect' && String(e.payload?.effectSummary || '').trim());
-  let effet = String(effetMoteur?.payload?.effectSummary || '').trim();
-  if (!effet) {
-    // La case où le jet s'est posé (le premier `move` qui n'est pas l'effet d'une case).
-    const pose = suite.find((e) => e.eventType === 'move' && e.payload?.source !== 'marker_effect');
-    const marker = (Array.isArray(markers) ? markers : []).find(
-      (m) => pose?.payload?.markerId != null && memeId(m?.id, pose.payload.markerId),
-    );
-    effet = marker ? String(tenirCaseEffetSummary(marker, team.type) || '').trim() : '';
-  }
+  if (debut < 0) return null;
+  const jet = liste[debut];
+  const suite = liste.slice(debut + 1).filter((e) => memeId(e?.teamId, team.id));
+  // La case où le jet seul a posé l'équipe : le premier `move` qui n'est pas l'effet d'une case.
+  const pose = suite.find((e) => e.eventType === 'move' && e.payload?.source !== 'marker_effect');
+  if (!pose) return null;
+  const n = Math.abs(Math.trunc(Number(jet.payload?.total) || 0));
+  if (!n) return null;
+  const combien = n === 1 ? 'd’une case' : `de ${n} cases`;
+  const marker = (Array.isArray(markers) ? markers : []).find(
+    (m) => pose.payload?.markerId != null && memeId(m?.id, pose.payload.markerId),
+  );
+  const libelle =
+    String(pose.payload?.markerLabel || '').trim() ||
+    String(marker?.label || '').trim() ||
+    // Sans nom de case : celui de `retourDuJet` quand aucune case n'a enchaîné.
+    (suite.some((e) => e.eventType === 'move' && e.payload?.source === 'marker_effect')
+      ? ''
+      : String(retour.libelle || '').trim());
+  if (!libelle) return null;
+  const fin = /[.!?…]$/.test(libelle) ? '' : '.';
+
+  // L'effet de cette case, tel que le moteur l'a écrit à l'arrivée (le premier `marker_effect`
+  // après la pose : une case enchaînée par un effet ne se joue pas, `skipDestinationEffects`).
+  const effetMoteur = suite.find(
+    (e) =>
+      e.eventType === 'marker_effect' &&
+      (e.payload?.markerId == null || memeId(e.payload.markerId, pose.payload?.markerId)),
+  );
+  const effet = String(effetMoteur?.payload?.effectSummary || '').trim();
   return {
     cle: retour.cle,
-    texte: `${nom} ${verbe} ${combien} : ${libelle}${fin}${effet ? ` ${effet}` : ''}`,
+    texte: `${nom} avance ${combien} : ${libelle}${fin}${effet ? ` ${effet}` : ''}`,
   };
 }
 

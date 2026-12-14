@@ -63,7 +63,6 @@ const SOURCES_EQUIPE = [
  * l'équipe ou à la classe.
  */
 const OLU_AU_TU = Object.freeze({
-  'olu-28': 'interpelle un rôle nommé (« Secrétaire, à toi »)',
   'olu-pf-marche': 'parle à une personne : ce que chacun achète au comptoir est à lui',
   'olu-pf-lettre': 'parle à une personne : une Lettre est une page à soi',
 });

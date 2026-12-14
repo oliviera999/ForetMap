@@ -91,11 +91,12 @@ describe('GLProjectionDes', () => {
     expect(screen.getByTestId('gl-projection-des-texte').textContent).toBe('4');
   });
 
-  test('le dé gris du voile : un cube gris, « Le voile avance de 3 »', () => {
+  test('le dé gris du voile : le cube montre la face, la phrase l’avance réelle', () => {
     vi.useFakeTimers();
+    // Face 3, bonus du plateau 4 : le voile avance de 7, le cube dit 3 (jamais 7).
     render(
       <GLProjectionDes
-        deGris={{ id: 50, valeur: 3 }}
+        deGris={{ id: 50, face: 3, avance: 7 }}
         reducedMotion
         queue={createGlOverlayQueue()}
       />,
@@ -104,7 +105,21 @@ describe('GLProjectionDes', () => {
     expect(des).toHaveClass('gl-projection-des--gris');
     expect(des).toHaveAttribute('data-type', 'gris');
     expect(valeurs()).toEqual(['3']);
-    expect(screen.getByTestId('gl-projection-des-texte')).toHaveTextContent('Le voile avance de 3');
+    expect(screen.getByTestId('gl-projection-des-texte')).toHaveTextContent(
+      'Le voile avance de 7 cases',
+    );
+  });
+
+  test('le dé gris sans face lisible (évènement ancien) : aucun cube, la phrase seule', () => {
+    vi.useFakeTimers();
+    render(
+      <GLProjectionDes deGris={{ id: 51, face: null, avance: 1 }} queue={createGlOverlayQueue()} />,
+    );
+    expect(screen.getByTestId('gl-projection-des')).toHaveAttribute('data-etape', 'pose');
+    expect(screen.queryAllByTestId('gl-dice-cube')).toHaveLength(0);
+    expect(screen.getByTestId('gl-projection-des-texte')).toHaveTextContent(
+      'Le voile avance d’une case',
+    );
   });
 
   test('aucun mot interdit, aucune bourse', () => {
@@ -115,7 +130,9 @@ describe('GLProjectionDes', () => {
     expect(findForbiddenString(screen.getByTestId('gl-projection-des').textContent)).toBeNull();
     expect(screen.getByTestId('gl-projection-des').textContent).not.toMatch(/gemme|bourse/i);
     unmount();
-    render(<GLProjectionDes deGris={{ id: 50, valeur: 2 }} queue={createGlOverlayQueue()} />);
+    render(
+      <GLProjectionDes deGris={{ id: 50, face: 2, avance: 6 }} queue={createGlOverlayQueue()} />,
+    );
     act(() => {
       vi.advanceTimersByTime(DES_ROULEMENT_MS);
     });

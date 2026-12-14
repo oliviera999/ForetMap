@@ -93,7 +93,9 @@ test('les moments du tour au tableau ont leurs lignes (main, question posée, ar
   for (const moment of ['main', 'question_posee', 'arrivee', 'camp']) {
     assert.ok(du(moment).length >= 2, `${moment} : au moins deux lignes`);
   }
-  assert.ok(du('peripetie').length >= 3, 'péripétie : trois lignes au moins');
+  // `olu-51` (« On peut passer, mais c'est moins drôle ») est éteinte depuis la relecture de la
+  // vague 1 : il reste deux lignes de péripétie, plus le repli de l'écran.
+  assert.ok(du('peripetie').length >= 2, 'péripétie : deux lignes au moins');
   assert.ok(
     du('arrivee').every((l) => l.texte.includes('{case}')),
     'une ligne d’arrivée nomme la case',

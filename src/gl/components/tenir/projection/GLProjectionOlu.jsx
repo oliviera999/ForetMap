@@ -2,8 +2,11 @@ import { GLOluBulle } from '../GLOluBulle.jsx';
 import { useGlTenirOlu } from '../../../hooks/useGlTenirOlu.js';
 import { useGlOverlayActiveKind } from '../../../utils/glOverlayQueue.js';
 
-/** Surcouches pendant lesquelles Olu se tait en projection : le jeu passe. */
-const OLU_SE_TAIT = new Set(['peripetie', 'question', 'retour']);
+/**
+ * Surcouches pendant lesquelles Olu se tait en projection : le jeu passe (péripétie, question,
+ * retour), ou la classe regarde les dés et le verdict — une bulle à côté leur volerait la vedette.
+ */
+export const OLU_SE_TAIT = new Set(['peripetie', 'question', 'retour', 'des', 'verdict']);
 
 /**
  * Projection, mode tableau — Olu commentateur dans la colonne (lot L4b, audit § 5.5, D5) : une
@@ -11,8 +14,8 @@ const OLU_SE_TAIT = new Set(['peripetie', 'question', 'retour']);
  * `teamId` : une ligne propre à une équipe, comme « vos bourses débordent », ne s'y dit jamais).
  * L'erreur du jour garde son bloc au-dessus du plateau : sans `round`, le hook ne la dit pas ici.
  *
- * Olu se tait pendant une question posée (`masquee`) et tant qu'une péripétie, une question ou
- * son retour tient la file des surcouches.
+ * Olu se tait pendant une question posée (`masquee`) et tant qu'une péripétie, une question, son
+ * retour, les dés ou le verdict tient la file des surcouches.
  *
  * @param {object} p
  * @param {number|string} p.gameId

@@ -12,8 +12,11 @@ const CODES_QUESTION_CLOSE = ['TENIR_PHASE', 'TENIR_EQUIPE_INACTIVE', 'TENIR_PER
  *
  * `teamId` : l'écran agit pour cette équipe depuis le poste du prof (surface « tableau ») ; la
  * présentation et la réponse portent alors son identifiant, que le serveur exige d'un prof.
+ *
+ * `api` : la fonction d'appel (`apiGL` par défaut ; `apiGLCompte` pour la projection pilotée
+ * depuis le poste du prof, lot L6 du tableau).
  */
-export function useGlQuestionDeCase({ gameId, onChanged = null, teamId = null }) {
+export function useGlQuestionDeCase({ gameId, onChanged = null, teamId = null, api = apiGL }) {
   const [question, setQuestion] = useState(null);
   const [feedback, setFeedback] = useState('');
   const [busy, setBusy] = useState(false);
@@ -30,7 +33,7 @@ export function useGlQuestionDeCase({ gameId, onChanged = null, teamId = null })
       setBusy(true);
       setError('');
       try {
-        const data = await apiGL(
+        const data = await api(
           `/api/gl/games/${gameId}/markers/${markerId}/present-question`,
           'POST',
           pourEquipe != null ? { teamId: pourEquipe } : {},
@@ -52,7 +55,7 @@ export function useGlQuestionDeCase({ gameId, onChanged = null, teamId = null })
         setBusy(false);
       }
     },
-    [gameId, pourEquipe],
+    [gameId, pourEquipe, api],
   );
 
   const repondre = useCallback(
@@ -61,12 +64,16 @@ export function useGlQuestionDeCase({ gameId, onChanged = null, teamId = null })
       setBusy(true);
       setError('');
       try {
-        const data = await repondreSansPerte(`/api/gl/games/${gameId}/qcm/answer`, {
-          questionCode: question.questionCode,
-          presentationToken: question.presentationToken,
-          choiceId,
-          ...(pourEquipe != null ? { teamId: pourEquipe } : {}),
-        });
+        const data = await repondreSansPerte(
+          `/api/gl/games/${gameId}/qcm/answer`,
+          {
+            questionCode: question.questionCode,
+            presentationToken: question.presentationToken,
+            choiceId,
+            ...(pourEquipe != null ? { teamId: pourEquipe } : {}),
+          },
+          api,
+        );
         // Le retour du serveur est affiché tel quel (« Pas encore… » : rien n'est retiré).
         setFeedback(data?.feedback || '');
         setQuestion(null);
@@ -89,7 +96,7 @@ export function useGlQuestionDeCase({ gameId, onChanged = null, teamId = null })
         setBusy(false);
       }
     },
-    [gameId, question, onChanged, pourEquipe],
+    [gameId, question, onChanged, pourEquipe, api],
   );
 
   /**
@@ -102,7 +109,7 @@ export function useGlQuestionDeCase({ gameId, onChanged = null, teamId = null })
       setBusy(true);
       setError('');
       try {
-        const data = await apiGL(`/api/gl/games/${gameId}/qcm/answer`, 'POST', {
+        const data = await api(`/api/gl/games/${gameId}/qcm/answer`, 'POST', {
           teamId: pourEquipe,
           passer: true,
           ...(markerId != null ? { markerId } : {}),
@@ -118,7 +125,7 @@ export function useGlQuestionDeCase({ gameId, onChanged = null, teamId = null })
         setBusy(false);
       }
     },
-    [gameId, pourEquipe, onChanged],
+    [gameId, pourEquipe, onChanged, api],
   );
 
   /**
@@ -136,12 +143,12 @@ export function useGlQuestionDeCase({ gameId, onChanged = null, teamId = null })
     if (!gameId || markerId == null) return;
     // J26 (audit du 02/12) : la fermeture porte la question qu'elle ferme ; le serveur ne
     // referme que la présentation de cet écran, jamais celle du plateau du prof (ou l'inverse).
-    apiGL(`/api/gl/games/${gameId}/tenir/question-case/fermer`, 'POST', {
+    api(`/api/gl/games/${gameId}/tenir/question-case/fermer`, 'POST', {
       markerId,
       ...(pourEquipe != null ? { teamId: pourEquipe } : {}),
       ...(questionCode ? { questionCode: String(questionCode) } : {}),
     }).catch(() => {});
-  }, [gameId, question, pourEquipe]);
+  }, [gameId, question, pourEquipe, api]);
 
   return {
     question,

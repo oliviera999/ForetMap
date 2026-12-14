@@ -10,7 +10,6 @@
     "src/gl/components/GLGameBoard -> src/utils/mapViewMascotMotion",
     "src/gl/components/GLGameBoard -> src/utils/visitMascotCatalog",
     "src/gl/components/GLGlossaryMarkdown -> src/utils/glGlossaryAutolink",
-    "src/gl/components/GLGuestDemoBoard -> src/utils/mapViewMascotMotion",
     "src/gl/components/GLImageInlineInsertControls -> src/components/MediaLibraryMenu",
     "src/gl/components/GLKingdomZoneSidePanels -> src/components/MediaLibraryMenu",
     "src/gl/components/GLLoreGlossaryMarkdown -> src/utils/glLoreGlossaryAutolink",

@@ -211,6 +211,9 @@ test('une bonne réponse de case donne une sonde, servie à l’équipe et au pr
   assert.equal(proj.status, 201, JSON.stringify(proj.body));
   const projection = await lireLeTour(proj.body.token);
   for (const t of projection.teams) assert.equal(t.sondesRestantes, undefined);
+  // La projection sait seulement qu'une sonde reste à jouer (« sondez le paysage »), sans le nombre.
+  assert.equal(projection.teams.find((t) => Number(t.id) === Number(team.id)).sondeDue, true);
+  assert.equal(projection.teams.find((t) => Number(t.id) === Number(equipe(1).id)).sondeDue, false);
 
   const effets = await queryAll(
     'SELECT kind, team_id FROM gl_game_tenir_effets WHERE game_id = ? AND kind IN (?, ?)',

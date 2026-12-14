@@ -10,8 +10,18 @@ import { apiGL } from '../services/apiGL.js';
  * gestes d'équipe (lancer, garder le jet, présences, péripétie) portent alors son identifiant,
  * que le serveur exige d'un prof ; sans lui (tablette, compte d'un élève), le serveur lit
  * l'équipe dans la session.
+ *
+ * `api` : la fonction d'appel de tous les gestes et lectures (`apiGL` par défaut). La projection
+ * pilotée depuis le poste du prof (lot L6 du tableau) passe `apiGLCompte` : le jeton du compte du
+ * prof, jamais celui de la projection.
  */
-export function useGlTenirTour({ gameId, enabled = true, onChanged = null, teamId = null }) {
+export function useGlTenirTour({
+  gameId,
+  enabled = true,
+  onChanged = null,
+  teamId = null,
+  api = apiGL,
+}) {
   const [tour, setTour] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -29,7 +39,7 @@ export function useGlTenirTour({ gameId, enabled = true, onChanged = null, teamI
       sequenceRef.current += 1;
       const numero = sequenceRef.current;
       try {
-        const data = await apiGL(`/api/gl/games/${gameId}/tenir/tour`);
+        const data = await api(`/api/gl/games/${gameId}/tenir/tour`);
         if (numero !== sequenceRef.current) return data;
         setTour(data);
         if (!garderErreur) setError('');
@@ -41,7 +51,7 @@ export function useGlTenirTour({ gameId, enabled = true, onChanged = null, teamI
         return null;
       }
     },
-    [gameId, enabled],
+    [gameId, enabled, api],
   );
 
   useEffect(() => {
@@ -76,12 +86,12 @@ export function useGlTenirTour({ gameId, enabled = true, onChanged = null, teamI
   const derniereErreur = useCallback(() => derniereErreurRef.current, []);
 
   const post = useCallback(
-    (path, body = {}) => run(() => apiGL(`/api/gl/games/${gameId}/tenir${path}`, 'POST', body)),
-    [gameId, run],
+    (path, body = {}) => run(() => api(`/api/gl/games/${gameId}/tenir${path}`, 'POST', body)),
+    [gameId, run, api],
   );
   const put = useCallback(
-    (path, body = {}) => run(() => apiGL(`/api/gl/games/${gameId}/tenir${path}`, 'PUT', body)),
-    [gameId, run],
+    (path, body = {}) => run(() => api(`/api/gl/games/${gameId}/tenir${path}`, 'PUT', body)),
+    [gameId, run, api],
   );
   /** Équipe pour laquelle l'écran agit (`null` : le serveur la lit dans la session). */
   const pourEquipe = teamId != null ? Number(teamId) : null;
@@ -119,7 +129,7 @@ export function useGlTenirTour({ gameId, enabled = true, onChanged = null, teamI
     retrait: (playerId, entree, motif) => post('/retrait', { playerId, entree, motif }),
     // M14 : mot de passe provisoire d'un élève en un appui (affiché une fois, jamais gardé).
     motDePasse: (playerId) =>
-      apiGL(`/api/gl/games/${gameId}/tenir/players/${playerId}/mot-de-passe`, 'POST', {}),
+      api(`/api/gl/games/${gameId}/tenir/players/${playerId}/mot-de-passe`, 'POST', {}),
     peripetiePasser: (id, equipe = null) =>
       post('/peripetie/passer', { id, teamId: equipe ?? pourEquipe }),
     // « Tout au tableau » (lot 2) : le prof reprend tous les gestes, puis rend la main.
@@ -128,7 +138,7 @@ export function useGlTenirTour({ gameId, enabled = true, onChanged = null, teamI
     // `pause` / `reprise` / `zero` sur le sablier de phase.
     sablier: (body) => put('/sablier', body),
     // J18 : « Clore le chapitre » passe par le geste commun (occupé, erreur dite, relecture).
-    clore: () => run(() => apiGL(`/api/gl/games/${gameId}/end`, 'POST')),
-    projectionToken: () => run(() => apiGL(`/api/gl/games/${gameId}/projection-token`, 'POST', {})),
+    clore: () => run(() => api(`/api/gl/games/${gameId}/end`, 'POST')),
+    projectionToken: () => run(() => api(`/api/gl/games/${gameId}/projection-token`, 'POST', {})),
   };
 }

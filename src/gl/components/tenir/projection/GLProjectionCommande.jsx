@@ -1,0 +1,434 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { apiGL } from '../../../services/apiGL.js';
+import { useGlTenirTour } from '../../../hooks/useGlTenirTour.js';
+import { useGlQuestionDeCase } from '../../../hooks/useGlQuestionDeCase.js';
+import { useGlTenirRetour } from '../../../hooks/useGlTenirRetour.js';
+import { maintenantVousPouvez } from '../../../../shared/glSortMomentsCore.js';
+import { TEXTES_DU_MOMENT } from '../../../utils/glTenirMoment.js';
+import { GLButton } from '../../ui/GLButton.jsx';
+import { GLTenirQuestionCard } from '../GLTenirQuestionCard.jsx';
+import { GLTourDesSaisie } from '../../mj/GLTourDesSaisie.jsx';
+
+/** Un refus reste lisible au tableau ce temps-là (ms), puis s'efface ; le geste suivant aussi. */
+export const MESSAGE_COMMANDE_MS = 12000;
+
+/** Le libellé de l'interrupteur du bandeau. */
+export const LIBELLE_INTERRUPTEUR = 'Les élèves jouent au tableau';
+
+/**
+ * Droits du prof (le serveur les rejoue à chaque geste) : la projection pilotée agit avec son
+ * compte. Seuls les gestes ouverts au tableau ici : ni sort, ni voile, ni « Équipe suivante ».
+ */
+const DROITS_DU_POSTE = Object.freeze({ lancer: true, repondre: true, fouiller: true });
+
+/** Ordre des gestes (celui de la carte du moment, `ORDRE_DES_GESTES`, sans lire ni sorts). */
+const ORDRE = Object.freeze(['repondre', 'lancer', 'sonder', 'fouiller']);
+
+/**
+ * La commande s'ouvre-t-elle ? (pur) Seulement avec le compte du prof (`api`), au tableau,
+ * pendant le jeu, pour l'équipe active. Partout ailleurs, rien : la projection reste en lecture.
+ *
+ * @param {{ tour?: object|null, teamId?: number|string|null, api?: Function|null }} p
+ */
+export function commandeOuverte({ tour = null, teamId = null, api = null } = {}) {
+  const round = tour?.round || null;
+  return (
+    typeof api === 'function' &&
+    tour?.surface === 'tableau' &&
+    round?.phase === 'jeu' &&
+    round?.equipeActiveId != null &&
+    teamId != null &&
+    Number(round.equipeActiveId) === Number(teamId)
+  );
+}
+
+/**
+ * Le geste suivant de l'équipe active, au tableau (pur). Les gestes ouverts viennent de
+ * `maintenantVousPouvez`, avec les droits du prof ; l'ordre est celui de la carte du moment.
+ * Une question de case déjà tentée ce tour-ci (« pas encore ») passe après les autres gestes,
+ * comme au poste du prof. Une question posée par un autre écran (la console) : aucun geste, elle
+ * se lit en lecture seule sur la projection.
+ *
+ * @param {object} p
+ * @param {object|null} p.round tour servi
+ * @param {number|string} p.teamId équipe active
+ * @param {object|null} p.vue l'équipe dans `GET /tenir/tour` (`teams[]`)
+ * @param {Array<object>} [p.events] évènements de la partie
+ * @param {boolean} [p.questionPosee] une question de case est déjà posée à l'équipe ailleurs
+ * @returns {{ geste: 'repondre'|'lancer'|'sonder'|'fouiller'|null,
+ *   questionDue: object|null, fouillesRestantes: number|null, des: number }}
+ */
+export function gesteDeLaCommande({
+  round = null,
+  teamId = null,
+  vue = null,
+  events = [],
+  questionPosee = false,
+} = {}) {
+  const des = Number(vue?.desProchainJet) || 2;
+  const questionDue =
+    (round?.questionsEnAttente || []).find((q) => Number(q.teamId) === Number(teamId)) || null;
+  const fouillesRestantes =
+    vue?.fouilles?.restantes != null ? Math.max(0, Number(vue.fouilles.restantes) || 0) : null;
+  const rien = { geste: null, questionDue, fouillesRestantes, des };
+  if (!round || round.phase !== 'jeu' || !vue || questionPosee) return rien;
+  const tentee =
+    !!questionDue &&
+    (Array.isArray(events) ? events : []).some(
+      (e) =>
+        e?.eventType === 'pas_encore' &&
+        Number(e.teamId) === Number(teamId) &&
+        e.payload?.kind === 'case' &&
+        Number(e.payload?.markerId) === Number(questionDue.markerId) &&
+        Number(e.payload?.roundNumber) === Number(round.number),
+    );
+  const ouverts = maintenantVousPouvez({
+    perms: DROITS_DU_POSTE,
+    phase: round.phase,
+    aLance: !!vue.hasRolledDiceThisRound,
+    auCamp: !!vue.auCamp,
+    des,
+    questionDue: !!questionDue,
+    fouillesRestantes,
+    sondesRestantes: Number(vue.sondesRestantes) || 0,
+    sortsOuverts: false,
+    defis: false,
+  }).map((m) => m.geste);
+  const ordre = tentee ? [...ORDRE.filter((g) => g !== 'repondre'), 'repondre'] : ORDRE;
+  return { ...rien, geste: ordre.find((g) => ouverts.includes(g)) || null };
+}
+
+function fouillesEnMots(n) {
+  if (n == null) return null;
+  return `${n} ${n > 1 ? 'fouilles' : 'fouille'}`;
+}
+
+/**
+ * Projection pilotée (lot L6 du tableau ; audit du 14/12/2026, § 6 A) : sur le vidéoprojecteur,
+ * le geste suivant de l'équipe active en gros bouton, à toucher par un élève (souris sans fil,
+ * TBI). Les gestes partent avec le **compte du prof** (`api`, `apiGLCompte`) et le `teamId` de
+ * l'équipe active, exactement comme le bloc « Équipe active » de la console ; le serveur les
+ * rejoue. Rien n'apparaît hors tableau, hors jeu, pour une autre équipe, ou sans compte du prof.
+ *
+ * - « Lancer les dés » : deux cubes dessinés ; en dés physiques, la saisie des faces.
+ * - « Répondre à la question » : la question est présentée **par la projection**, ses choix en
+ *   grandes lignes touchables (`GLTenirQuestionCard`). Une question présentée par la console
+ *   reste en lecture seule ici (son jeton de présentation n'existe que sur la console).
+ * - La sonde : le plateau de la projection s'arme seul (« Sondez le paysage : touchez un
+ *   dessin. »), comme sur l'écran d'équipe. « Fouiller » arme le plateau ; « Arrêter de
+ *   fouiller » le désarme. La fouille d'une page qui dort ouvre sa question ici.
+ * - Pas de sorts, pas de voile, pas d'« Équipe suivante » : la console les garde.
+ *
+ * Un geste refusé (refus du serveur, état périmé) : son message en français, et la projection
+ * se relit (`onRelire`). Un double appui n'envoie qu'un geste.
+ *
+ * @param {object} p
+ * @param {number} p.gameId
+ * @param {object|null} p.tour tour lu par la projection (`GET /tenir/tour`)
+ * @param {object|null} p.gameState état de la partie lu par la projection
+ * @param {Function|null} p.api `apiGLCompte` quand la projection est pilotée, sinon `null`
+ * @param {number|null} p.teamId équipe active
+ * @param {object|null} [p.chasse] `useGlChasse({ api, teamId })`, partagé avec le plateau
+ * @param {boolean} [p.questionPosee] une question de case est posée à l'équipe (évènements)
+ * @param {Function} [p.onQuestion] `(ouverte: boolean)` : une question de la commande est à
+ *   l'écran (la projection floute son plateau et ne montre pas sa lecture seule)
+ * @param {Function} [p.onRelire] relit la projection
+ */
+export function GLProjectionCommande({
+  gameId,
+  tour = null,
+  gameState = null,
+  api = null,
+  teamId = null,
+  chasse = null,
+  questionPosee = false,
+  onQuestion = null,
+  onRelire = null,
+}) {
+  const ouverte = commandeOuverte({ tour, teamId, api });
+  const appel = api || apiGL;
+  const relire = useCallback(async () => {
+    await onRelire?.();
+  }, [onRelire]);
+  const tourApi = useGlTenirTour({
+    gameId,
+    enabled: ouverte,
+    teamId,
+    api: appel,
+    onChanged: relire,
+  });
+  const caseQuestion = useGlQuestionDeCase({
+    gameId,
+    teamId,
+    api: appel,
+    onChanged: async () => {
+      await tourApi.refresh();
+      await relire();
+    },
+  });
+  const round = tour?.round || null;
+  const events = gameState?.events || [];
+
+  // La projection se relit à chaque évènement : le tour vu par le compte du prof (sondes,
+  // fouilles, jet) et le carnet suivent.
+  const rafraichirTour = tourApi.refresh;
+  const rafraichirCarnet = chasse?.refresh || null;
+  const cleLecture = `${round?.number ?? 0}:${round?.phase ?? ''}:${round?.equipeActiveId ?? ''}:${events.length}`;
+  const cleLue = useRef(cleLecture);
+  useEffect(() => {
+    if (!ouverte || cleLue.current === cleLecture) return;
+    cleLue.current = cleLecture;
+    rafraichirTour();
+    rafraichirCarnet?.();
+  }, [ouverte, cleLecture, rafraichirTour, rafraichirCarnet]);
+
+  // La vue de l'équipe : celle du compte du prof (sondes comprises) quand elle parle du même
+  // tour, celle de la projection sinon.
+  const vueDuProf =
+    tourApi.tour && Number(tourApi.tour.roundNumber) === Number(tour?.roundNumber)
+      ? (tourApi.tour.teams || []).find((t) => Number(t.id) === Number(teamId))
+      : null;
+  const vue = vueDuProf || (tour?.teams || []).find((t) => Number(t.id) === Number(teamId)) || null;
+  const questionCase = ouverte ? caseQuestion.question : null;
+  const questionPage = ouverte ? chasse?.question || null : null;
+  const { geste, questionDue, fouillesRestantes, des } = gesteDeLaCommande({
+    round,
+    teamId,
+    vue,
+    events,
+    questionPosee: questionPosee && !questionCase,
+  });
+
+  // Une question de la commande est à l'écran : la projection floute son plateau.
+  const questionOuverte = !!questionCase || !!questionPage;
+  useEffect(() => {
+    onQuestion?.(questionOuverte);
+  }, [questionOuverte, onQuestion]);
+
+  // Le plateau s'arme pour la sonde, et seulement pour elle ; une fouille armée ne survit pas à
+  // la fermeture de son geste (dernière fouille jouée, autre équipe, fin du jeu).
+  const armer = chasse?.setFouilleMode || null;
+  const plateauArme = !!chasse?.fouilleMode;
+  const sondeArmee = plateauArme && !!chasse?.sondeMode;
+  const fouilleArmee = plateauArme && !sondeArmee;
+  const sondeProposee = ouverte && geste === 'sonder' && !questionOuverte;
+  const fouilleOuverte = ouverte && geste === 'fouiller' && !questionOuverte;
+  useEffect(() => {
+    if (!armer) return;
+    if (sondeProposee && !plateauArme) armer(true, { sonde: true });
+    else if (!sondeProposee && sondeArmee) armer(false);
+    else if (!fouilleOuverte && fouilleArmee) armer(false);
+  }, [armer, sondeProposee, plateauArme, sondeArmee, fouilleOuverte, fouilleArmee]);
+
+  // Le retour d'une fouille ou d'une sonde (« Sonde : chaud »…) se lit au-dessus du geste
+  // suivant, jusqu'au geste d'après. Celui d'une question de case vient du verdict (L4a).
+  const { retour, acquitter } = useGlTenirRetour({
+    verdict: chasse?.dernierVerdict || null,
+    caseFeedback: '',
+    tourCle: `${round?.number ?? 0}:${round?.phase ?? ''}:${teamId ?? ''}`,
+  });
+
+  // Un refus : son message reste lisible, puis s'efface ; la projection se relit aussitôt.
+  const erreur = ouverte ? tourApi.error || caseQuestion.error || chasse?.error || '' : '';
+  const [message, setMessage] = useState('');
+  const erreurVue = useRef('');
+  useEffect(() => {
+    if (erreur === erreurVue.current) return;
+    erreurVue.current = erreur;
+    if (!erreur) return;
+    setMessage(erreur);
+    relire();
+  }, [erreur, relire]);
+  useEffect(() => {
+    if (!message) return undefined;
+    const timer = setTimeout(() => setMessage(''), MESSAGE_COMMANDE_MS);
+    return () => clearTimeout(timer);
+  }, [message]);
+
+  // Un seul geste à la fois : un double appui (deux élèves, ou la souris et le TBI) n'envoie
+  // rien de plus tant que le premier n'a pas répondu.
+  const verrou = useRef(false);
+  const [enCours, setEnCours] = useState(false);
+  const agir = useCallback(
+    async (fn) => {
+      if (verrou.current) return null;
+      verrou.current = true;
+      setEnCours(true);
+      setMessage('');
+      acquitter();
+      try {
+        return await fn();
+      } finally {
+        verrou.current = false;
+        setEnCours(false);
+      }
+    },
+    [acquitter],
+  );
+
+  if (!ouverte) return null;
+  // Grisé le temps d'un appel (point d'attention 1 : deux écrans peuvent agir).
+  const occupe = enCours || tourApi.busy || caseQuestion.busy || !!chasse?.busy;
+
+  let corps = null;
+  // Tant que le compte du prof n'a pas lu le tour, aucun geste ne s'affiche (jamais un bouton
+  // grisé en attendant).
+  if (!tourApi.tour && !questionCase && !questionPage) {
+    corps = null;
+  } else if (questionCase) {
+    corps = (
+      <GLTenirQuestionCard
+        question={questionCase}
+        title="La question de la case"
+        submitLabel="Valider"
+        delaiSecondes={Number(gameState?.tenir?.settings?.delai_debat_secondes) || 0}
+        disabled={occupe}
+        onAnswer={(choiceId) => agir(() => caseQuestion.repondre(choiceId))}
+        onClose={caseQuestion.fermer}
+      />
+    );
+  } else if (questionPage) {
+    corps = (
+      <GLTenirQuestionCard
+        question={questionPage.question}
+        title="Une page dort ici"
+        disabled={occupe}
+        onAnswer={(choiceId) => agir(() => chasse.repondre(choiceId))}
+        onClose={chasse.clearQuestion}
+      />
+    );
+  } else if (geste === 'repondre') {
+    corps = (
+      <GLButton
+        type="button"
+        className="gl-projection-commande__geste"
+        data-geste="repondre"
+        disabled={occupe}
+        onClick={() => agir(() => caseQuestion.presenter(questionDue?.markerId))}
+      >
+        Répondre à la question
+      </GLButton>
+    );
+  } else if (geste === 'lancer') {
+    corps =
+      tour?.desMode === 'physique' ? (
+        <div className="gl-projection-commande__saisie" data-geste="lancer">
+          <GLTourDesSaisie
+            key={`des-${des}`}
+            count={des}
+            desMode="physique"
+            gros
+            disabled={occupe}
+            onLancer={(body) => agir(() => tourApi.lancer(body))}
+          />
+        </div>
+      ) : (
+        <GLButton
+          type="button"
+          className="gl-projection-commande__geste"
+          data-geste="lancer"
+          disabled={occupe}
+          onClick={() => agir(() => tourApi.lancer({ mode: 'serveur' }))}
+        >
+          <span className="gl-projection-commande__des" aria-hidden="true">
+            {Array.from({ length: des === 1 ? 1 : 2 }, (_, i) => (
+              <span key={i} className="gl-projection-commande__cube" />
+            ))}
+          </span>
+          {des === 1 ? 'Lancer le dé' : 'Lancer les dés'}
+        </GLButton>
+      );
+  } else if (geste === 'sonder') {
+    corps = (
+      <p className="gl-projection-commande__consigne" data-geste="sonder" role="status">
+        {TEXTES_DU_MOMENT.sonde}
+      </p>
+    );
+  } else if (geste === 'fouiller') {
+    const reste = fouillesEnMots(fouillesRestantes);
+    corps = fouilleArmee ? (
+      <div className="gl-projection-commande__fouille" data-testid="gl-projection-commande-fouille">
+        <p className="gl-projection-commande__consigne" role="status">
+          {TEXTES_DU_MOMENT.fouille}
+          {reste ? <span className="gl-projection-commande__detail"> · {reste}</span> : null}
+        </p>
+        <GLButton
+          type="button"
+          variant="secondary"
+          className="gl-projection-commande__arreter"
+          disabled={occupe}
+          onClick={() => armer?.(false)}
+        >
+          Arrêter de fouiller
+        </GLButton>
+      </div>
+    ) : (
+      <GLButton
+        type="button"
+        className="gl-projection-commande__geste"
+        data-geste="fouiller"
+        disabled={occupe}
+        onClick={() => {
+          acquitter();
+          setMessage('');
+          armer?.(true);
+        }}
+      >
+        Fouiller
+        {reste ? <span className="gl-projection-commande__detail">{reste}</span> : null}
+      </GLButton>
+    );
+  }
+
+  if (!corps && !message && !retour) return null;
+  return (
+    <section
+      className={`gl-projection-commande${questionOuverte ? ' gl-projection-commande--question' : ''}`}
+      data-testid="gl-projection-commande"
+      data-geste={questionOuverte ? 'question' : geste || undefined}
+      aria-label="Jouer au tableau"
+    >
+      {retour && !questionOuverte ? (
+        <p
+          className="gl-projection-commande__retour"
+          role="status"
+          data-testid="gl-projection-commande-retour"
+        >
+          {retour.texte}
+        </p>
+      ) : null}
+      {corps}
+      {message ? (
+        <p
+          className="gl-projection-commande__message"
+          role="alert"
+          data-testid="gl-projection-commande-message"
+        >
+          {message}
+        </p>
+      ) : null}
+    </section>
+  );
+}
+
+/**
+ * L'interrupteur du bandeau de la projection : « Les élèves jouent au tableau ». Montré
+ * seulement quand la projection peut être pilotée (compte du prof dans ce navigateur).
+ */
+export function GLProjectionInterrupteur({ actif = true, onChange = null }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={actif ? 'true' : 'false'}
+      className={`gl-projection-interrupteur${actif ? ' is-actif' : ''}`}
+      data-testid="gl-projection-interrupteur"
+      onClick={() => onChange?.(!actif)}
+    >
+      <span className="gl-projection-interrupteur__piste" aria-hidden="true">
+        <span className="gl-projection-interrupteur__curseur" />
+      </span>
+      <span className="gl-projection-interrupteur__libelle">{LIBELLE_INTERRUPTEUR}</span>
+    </button>
+  );
+}

@@ -10,12 +10,14 @@ import { apiGL } from '../services/apiGL.js';
  * un refus `ETAT_PERIME`, la réponse repart donc **une fois** avec la version que le serveur
  * vient de rendre. Le jeton de présentation est à usage unique et le moteur refuse une page déjà
  * trouvée : rien ne s'applique deux fois.
+ *
+ * `api` : la fonction d'appel (`apiGL` par défaut ; `apiGLCompte` pour la projection pilotée).
  */
-export async function repondreSansPerte(path, body) {
+export async function repondreSansPerte(path, body, api = apiGL) {
   try {
-    return await apiGL(path, 'POST', body, { perimeSilencieux: true });
+    return await api(path, 'POST', body, { perimeSilencieux: true });
   } catch (err) {
     if (err?.code !== 'ETAT_PERIME') throw err;
-    return apiGL(path, 'POST', body);
+    return api(path, 'POST', body);
   }
 }

@@ -7,8 +7,9 @@
 ## Le matériel
 
 - **Votre poste** : la console, onglet « Jouer le tour ».
-- **Le vidéoprojecteur** : la projection (lien ouvert depuis votre poste, réglée pour 1920 × 1080). Aucun geste de jeu
-  ne s'y fait, aucune bourse ne s'y affiche. La musique du monde se joue là, et seulement là.
+- **Le vidéoprojecteur** : la projection (lien ouvert depuis votre poste, réglée pour 1920 × 1080). Aucune bourse ne
+  s'y affiche. La musique du monde se joue là, et seulement là. Partie jouée sur tablettes : aucun geste de jeu ne s'y
+  fait. Partie jouée au tableau : voir « Et sans tablettes ? ».
 - **Quatre tablettes**, une par équipe, et la **feuille du QR de la classe** (imprimée une fois pour l'année).
 - **Les cartes Job** (cinq par équipe) et **les cartes Team Spirit** (six par équipe).
 - **La boîte** : le mot de Sélène, la plaque, les quatre enveloppes, le double fond (préparée une fois pour l'année ;
@@ -194,23 +195,48 @@ une Cordée offerte.
 
 ## Et sans tablettes ?
 
-En surface « Tableau », une seule équipe joue à la fois (sablier de trois minutes) et vous portez ses gestes depuis le
-bloc **« Équipe active »** de « Jouer le tour » : l'écran de cette équipe, le même que sur une tablette, sans les
-bourses. Geste par geste :
+En surface « Tableau », une seule équipe joue à la fois (sablier de trois minutes) et tout se voit au vidéoprojecteur.
+
+**Le matériel : votre poste en écran étendu.** La console reste sur l'écran de l'ordinateur ; la projection (« Lien de
+projection », puis « Ouvrir la projection ») s'ouvre **dans un onglet du même navigateur**, glissé sur le
+vidéoprojecteur. Comme votre compte est connecté dans ce navigateur, la projection devient **jouable** pour l'équipe qui
+a la main : un élève vient au tableau (souris sans fil, ou tableau interactif) et :
+
+- lance les dés (« Lancer les dés », ou la saisie des faces si vous jouez avec de vrais dés) ;
+- répond à la question de la case (« Répondre à la question », puis les choix en grandes lignes, « Valider ») ;
+- sonde après une bonne réponse (le paysage s'arme seul : « Sondez le paysage : touchez un dessin. ») ;
+- fouille (« Fouiller », puis toucher le dessin ; « Arrêter de fouiller ») ;
+- passe une péripétie (« On passe »).
+
+L'interrupteur **« Les élèves jouent au tableau »**, en haut de la projection, coupe ces boutons (la projection redevient
+un simple affichage). Le même lien ouvert sur un **autre** ordinateur reste en lecture seule. Les sorts, « Le voile »,
+« Équipe suivante » et les corrections restent à votre console.
+
+**Ce que la classe voit à la projection** : le geste attendu (« Licornes A : lancez les dés »), l'ordre du tour et le
+sablier de l'équipe ; les dés qui roulent puis l'addition (« 5 + 3 = 8 ») ; l'arrivée et l'effet de la case ; les cases
+à venir de l'équipe avec leur effet (la légende des symboles) ; la question posée (jamais la bonne réponse avant la
+réponse), puis « Licornes A : bonne réponse ! » ou « pas encore » et le retour ; la péripétie en plein écran ; les
+plumes des fouilles (halo de couleur : bleu froid, orangé tiède, rouge-or chaud, or une page ; « Licornes A : tiède »
+quelques secondes) ; les commentaires d'Olu ; les pages à faire tenir. Jamais une bourse, un indice ou un prénom.
+
+**Depuis votre console**, le bloc **« Équipe active »** offre les mêmes gestes (l'écran de cette équipe, sans les
+bourses). Geste par geste :
 
 1. « Lancer les dés » ; la case d'arrivée s'applique.
 2. Sur une case question : « Répondre à la question », puis, après une bonne réponse, la sonde (toucher un dessin du
    plateau du bloc). Si la classe ne veut pas répondre : « Passer la question ». « Fermer » referme la question sans
-   y répondre : elle reste à jouer (la main ne passe toujours pas), et la projection lève son flou. « Fermer » ne
-   referme que la question montrée par cet écran : celle qu'une tablette a reprise ensuite reste posée chez elle.
+   y répondre : elle reste à jouer (la main ne passe toujours pas), et la projection lève son flou. Une question
+   présentée depuis la console se **lit** à la projection mais s'y répond depuis la console ; pour que les élèves
+   répondent au tableau, présentez-la depuis la projection.
 3. « Fouiller » : toucher le dessin ; une question si c'est une zone.
 4. « Lire » : faire tenir une page de l'autre peuple.
 5. « Jeter un sort », au besoin.
 6. « Équipe suivante » ; après la dernière équipe, « Le voile avance » passe le tour au voile.
 
-Pendant ce temps, les tablettes disent « Le tour se joue au tableau. » ; la projection montre la question de l'équipe
-active, sans la bonne réponse. Une partie jouée sur tablettes passe au tableau d'un geste si le réseau flanche :
-« Tout au tableau », puis « Rendre la main aux équipes ».
+Pendant ce temps, les tablettes (s'il y en a) disent « Le tour se joue au tableau. » ; celle de l'équipe qui a la main
+dit « C’est votre tour, au tableau. » et montre sa question en lecture seule. Une péripétie fermée sur une tablette ne
+se ferme que chez elle : c'est vous, ou la projection, qui la passez pour tous. Une partie jouée sur tablettes passe au
+tableau d'un geste si le réseau flanche : « Tout au tableau », puis « Rendre la main aux équipes ».
 
 ## ⚠️ Points d'attention (version 1.275.0)
 

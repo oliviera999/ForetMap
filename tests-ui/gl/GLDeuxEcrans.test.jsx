@@ -4,6 +4,9 @@ import { render, screen, waitFor } from '@testing-library/react';
 const apiGlMock = vi.fn();
 vi.mock('../../src/gl/services/apiGL.js', () => ({
   apiGL: (...args) => apiGlMock(...args),
+  // Projection pilotée (lot L6) : aucun compte du prof dans ce navigateur — lecture seule.
+  apiGLCompte: () => Promise.reject(new Error('aucun compte')),
+  getGlCompteSession: () => null,
 }));
 vi.mock('../../src/gl/components/GLGameBoard.jsx', () => ({
   GLGameBoard: () => <div data-testid="stub-board" />,

@@ -1,5 +1,5 @@
 {
-  "format": "olu-lignes v2 — commentateur de match ; {equipe} nom d'équipe, {n} nombre, {biome} nom du biome ; moment `oiseau` = après le passage de l'oiseau (Olu se fige pendant) ; moment `erreur` = erreur volontaire avec sa correction ; moment `bourse_pleine` = au moins 3 membres d'une équipe au plafond, dit une fois par séance à l'écran d'équipe (E5) ; moment `premiere_fois` = dite une seule fois par partie (ou par équipe quand la ligne porte {equipe}), à la première occurrence de l'évènement `cle` ; `seance_escalier` = séance du chapitre 1 où la nouveauté s'ouvre (0 = hors escalier) (M8) ; `quand` (facultatif) = conditions sur l'évènement, toutes à tenir, pour que la ligne se dise : `evenement`, `verdict`, `correct`, `faces`, `des`, `pourUneAutre`, `sort`, `raison` (src/shared/glOluQuandCore.js), une ligne précise passe avant une générique ; {case} nom de la case d'arrivée (moment `arrivee`) ; moments `main` (la main passe), `question_posee`, `arrivee`, `sonde` (par verdict), `camp` (lot L1)",
+  "format": "olu-lignes v2 — commentateur de match ; {equipe} nom d'équipe, {n} nombre, {biome} nom du biome ; moment `oiseau` = après le passage de l'oiseau (Olu se fige pendant) ; moment `erreur` = erreur volontaire avec sa correction ; moment `bourse_pleine` = au moins 3 membres d'une équipe au plafond, dit une fois par séance à l'écran d'équipe (E5) ; moment `premiere_fois` = dite une seule fois par partie (ou par équipe quand la ligne porte {equipe}), à la première occurrence de l'évènement `cle` ; `seance_escalier` = séance du chapitre 1 où la nouveauté s'ouvre (0 = hors escalier) (M8) ; `quand` (facultatif) = conditions sur l'évènement, toutes à tenir, pour que la ligne se dise : `evenement`, `verdict`, `correct`, `faces`, `des`, `pourUneAutre`, `sort`, `raison`, `sansEffet` (src/shared/glOluQuandCore.js), une ligne précise passe avant une générique ; {case} nom de la case d'arrivée (moment `arrivee`) ; moments `main` (la main passe), `question_posee`, `arrivee`, `sonde` (par verdict), `camp` (lot L1)",
   "lignes": [
     {
       "id": "olu-01",
@@ -77,7 +77,7 @@
       "id": "olu-09",
       "moment": "jet",
       "expression": "neutre",
-      "texte": "Un {n}. Correct, sans plus. Comme mes talents de pêcheur.",
+      "texte": "Un {n}. On avance.",
       "variables": [
         "n"
       ],
@@ -95,16 +95,18 @@
         "n"
       ],
       "quand": {
-        "evenement": "dice_roll"
+        "evenement": "dice_roll",
+        "des": 2
       }
     },
     {
       "id": "olu-11",
       "moment": "jet",
       "expression": "explique",
-      "texte": "Le vent de la caravane pousse {equipe} : trois cases offertes par les autres. C'est ça, une caravane.",
+      "texte": "Le vent de la caravane pousse {equipe} : {n} cases offertes par les autres. C'est ça, une caravane.",
       "variables": [
-        "equipe"
+        "equipe",
+        "n"
       ],
       "quand": {
         "evenement": "vent_caravane"
@@ -138,7 +140,7 @@
       "id": "olu-14",
       "moment": "question",
       "expression": "joie",
-      "texte": "Juste ! La caravane avance, et vous pouvez sonder le plateau.",
+      "texte": "Juste ! Vous avancez, et vous pouvez sonder le paysage.",
       "variables": [],
       "quand": {
         "evenement": "qcm_answer",
@@ -160,7 +162,7 @@
       "id": "olu-16",
       "moment": "question",
       "expression": "pensif",
-      "texte": "Pas encore. Je retiens la question pour la veillée.",
+      "texte": "Pas encore. Vous pouvez réessayer : ça ne coûte rien.",
       "variables": [],
       "quand": {
         "evenement": "qcm_answer",
@@ -171,7 +173,7 @@
       "id": "olu-17",
       "moment": "question",
       "expression": "joie",
-      "texte": "Vous avez débattu trente secondes et tranché en deux. Belle équipe.",
+      "texte": "Vous en avez parlé, puis vous avez choisi. Belle équipe.",
       "variables": [],
       "quand": {
         "evenement": "qcm_answer"
@@ -181,7 +183,7 @@
       "id": "olu-18",
       "moment": "question",
       "expression": "neutre",
-      "texte": "La ou le Gestionnaire a tranché. Une équipe qui tranche, j'aime ça.",
+      "texte": "L'Opératrice ou l'Opérateur a choisi. Une équipe qui se décide, j'aime ça.",
       "variables": [],
       "quand": {
         "evenement": "qcm_answer"
@@ -191,7 +193,7 @@
       "id": "olu-19",
       "moment": "fouille",
       "expression": "pensif",
-      "texte": "Froid. Le carnet n'est pas par ici. Mais la carte est belle, non ?",
+      "texte": "Froid. Aucune page ne dort par ici. Mais la carte est belle, non ?",
       "variables": [],
       "quand": {
         "evenement": "fouille",
@@ -235,7 +237,7 @@
       "id": "olu-23",
       "moment": "fouille",
       "expression": "surpris",
-      "texte": "Brûlant ! Si vous ne la trouvez pas, c'est qu'elle se cache sous vos pieds.",
+      "texte": "Chaud, presque brûlant ! Si vous ne la trouvez pas, c'est qu'elle se cache sous vos pieds.",
       "variables": [],
       "quand": {
         "evenement": "fouille",
@@ -288,7 +290,7 @@
       "id": "olu-28",
       "moment": "fouille",
       "expression": "joie",
-      "texte": "Page trouvée ! Secrétaire, à toi. Une minute, pas plus, je compte.",
+      "texte": "Page trouvée ! Elle attend maintenant une équipe de l'autre peuple pour la faire tenir.",
       "variables": [],
       "quand": {
         "evenement": "page_trouvee"
@@ -310,7 +312,7 @@
       "id": "olu-30",
       "moment": "tenir",
       "expression": "explique",
-      "texte": "Un Gnome a lu ce qu'une Licorne a trouvé. C'est exactement comme ça que le carnet tient.",
+      "texte": "Un peuple a lu ce que l'autre a trouvé. C'est exactement comme ça que le carnet tient.",
       "variables": [],
       "quand": {
         "evenement": "page_tenue"
@@ -328,7 +330,7 @@
       "id": "olu-32",
       "moment": "tenir",
       "expression": "joie",
-      "texte": "{n} pages tenues. Le carnet du chapitre est complet, le voile recule de trois cases, et je n'ai rien à redire.",
+      "texte": "{n} pages tenues. Le carnet du chapitre est complet, le voile recule, et je n'ai rien à redire.",
       "variables": [
         "n"
       ],
@@ -340,10 +342,8 @@
       "id": "olu-33",
       "moment": "voile",
       "expression": "neutre",
-      "texte": "Le dé gris dit {n}. Le voile avance. Rien de grave : on avance plus vite que lui.",
-      "variables": [
-        "n"
-      ],
+      "texte": "Le voile avance. Rien de grave : on avance plus vite que lui.",
+      "variables": [],
       "quand": {
         "evenement": "voile_avance"
       }
@@ -388,8 +388,10 @@
       "id": "olu-38",
       "moment": "voile",
       "expression": "joie",
-      "texte": "Le voile recule de cinq. La caravane a tenu ses cartes, et le monde le sent.",
-      "variables": [],
+      "texte": "Le voile recule de {n} cases. La caravane a tenu ses cartes, et le monde le sent.",
+      "variables": [
+        "n"
+      ],
       "quand": {
         "evenement": "voile_recul",
         "raison": "lumiere"
@@ -474,7 +476,7 @@
       "id": "olu-46",
       "moment": "sort",
       "expression": "joie",
-      "texte": "Farce ! Regardez la mascotte de {equipe} danser. Elle ne vous en voudra pas.",
+      "texte": "Farce ! {equipe} fait danser la mascotte d'une autre équipe. Elle ne vous en voudra pas.",
       "variables": [
         "equipe"
       ],
@@ -520,7 +522,8 @@
       "moment": "peripetie",
       "expression": "joie",
       "texte": "Péripétie ! Lisez, faites, riez. On peut passer, mais c'est moins drôle.",
-      "variables": []
+      "variables": [],
+      "actif": false
     },
     {
       "id": "olu-52",
@@ -828,7 +831,7 @@
       "id": "olu-90",
       "moment": "main",
       "expression": "joie",
-      "texte": "À {equipe} ! La ou le Gestionnaire prend les dés.",
+      "texte": "À {equipe} de lancer !",
       "variables": [
         "equipe"
       ]
@@ -837,7 +840,7 @@
       "id": "olu-91",
       "moment": "main",
       "expression": "neutre",
-      "texte": "La main passe à {equipe}. Gestionnaire, les dés sont pour vous.",
+      "texte": "C'est au tour de {equipe}.",
       "variables": [
         "equipe"
       ]
@@ -846,7 +849,7 @@
       "id": "olu-92",
       "moment": "main",
       "expression": "curieux",
-      "texte": "Au tour de {equipe}. Qui lance les dés ? Souvent, la ou le Gestionnaire.",
+      "texte": "Au tour de {equipe} : qui lance ?",
       "variables": [
         "equipe"
       ]
@@ -855,7 +858,7 @@
       "id": "olu-93",
       "moment": "question_posee",
       "expression": "curieux",
-      "texte": "Question pour {equipe} : trente secondes de débat, puis vous tranchez.",
+      "texte": "Question pour {equipe} : parlez-en ensemble, puis choisissez.",
       "variables": [
         "equipe"
       ]
@@ -864,7 +867,7 @@
       "id": "olu-94",
       "moment": "question_posee",
       "expression": "explique",
-      "texte": "{equipe}, lisez la question à voix haute. Chacun dit son idée, puis vous choisissez.",
+      "texte": "{equipe}, lisez la question à voix haute. Chacune et chacun dit son idée, puis vous choisissez.",
       "variables": [
         "equipe"
       ]
@@ -886,7 +889,11 @@
       "variables": [
         "equipe",
         "case"
-      ]
+      ],
+      "quand": {
+        "evenement": "marker_arrival",
+        "sansEffet": false
+      }
     },
     {
       "id": "olu-97",
@@ -935,7 +942,7 @@
       "id": "olu-101",
       "moment": "camp",
       "expression": "joie",
-      "texte": "{equipe} pose son sac au camp. Bravo ! Maintenant, elle aide les autres à arriver.",
+      "texte": "{equipe} pose son sac au camp. Bravo !",
       "variables": [
         "equipe"
       ]
@@ -944,7 +951,7 @@
       "id": "olu-102",
       "moment": "camp",
       "expression": "explique",
-      "texte": "Camp atteint pour {equipe} ! D'ici, ses dés poussent encore la caravane.",
+      "texte": "Camp atteint pour {equipe} ! Bravo pour ce voyage.",
       "variables": [
         "equipe"
       ]

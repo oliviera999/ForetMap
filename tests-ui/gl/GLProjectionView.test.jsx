@@ -16,8 +16,13 @@ const abonnements = [];
 // Options du dernier abonnement (A26 : `onRefused`, `onRetour`).
 const optionsAbonnement = { current: null };
 
+// Projection pilotée (lot L6) : le compte ouvert dans ce navigateur (aucun par défaut).
+const apiCompteMock = vi.fn(() => Promise.reject(new Error('aucun compte')));
+const compteSession = { current: null };
 vi.mock('../../src/gl/services/apiGL.js', () => ({
   apiGL: (...args) => apiGlMock(...args),
+  apiGLCompte: (...args) => apiCompteMock(...args),
+  getGlCompteSession: () => compteSession.current,
 }));
 vi.mock('../../src/gl/realtime/glSocketClient.js', () => ({
   acquireGlSocket: (token) => ({ socket: token ? fauxSocket : null, release() {} }),
@@ -109,6 +114,9 @@ describe('titreDeProjection (DEC-117)', () => {
 
 describe('GLProjectionView', () => {
   beforeEach(() => {
+    compteSession.current = null;
+    apiCompteMock.mockReset();
+    apiCompteMock.mockImplementation(() => Promise.reject(new Error('aucun compte')));
     apiGlMock.mockReset();
     boardMock.mockReset();
     journalMock.mockReset();
@@ -1589,7 +1597,7 @@ describe('GLProjectionView — la colonne (lot L4b)', () => {
     ).toBeTruthy();
     // Sous le carnet : la page des Gnomes attend une équipe des Licornes.
     expect(screen.getByTestId('gl-projection-pages-en-attente').textContent).toContain(
-      'La source : une équipe des Licornes peut la lire.',
+      'La source : une équipe des Licornes peut la faire tenir.',
     );
     // Les faits marquants : trois.
     expect(journalMock.mock.calls.at(-1)[0]).toMatchObject({ limit: 3, marquants: true });
@@ -1629,5 +1637,277 @@ describe('GLProjectionView — la colonne (lot L4b)', () => {
     await act(async () => {});
     expect(screen.queryByTestId('gl-projection-olu-bulle')).toBeNull();
     expect(findForbiddenString(screen.getByTestId('gl-projection').textContent)).toBe(null);
+  });
+});
+
+/**
+ * Lot L6 (plan « le tour au tableau », 14/12/2026) — projection pilotée depuis le poste du prof :
+ * avec le compte du prof ouvert dans le même navigateur, la projection porte les gestes de
+ * l'équipe active au tableau ; sans lui, elle reste en lecture seule, sans aucun bouton de plus.
+ */
+describe('GLProjectionView — projection pilotée (lot L6)', () => {
+  const iso = (ms) => new Date(ms).toISOString();
+
+  function leTour({ aLance = false, surface = 'tableau', questionDue = false } = {}) {
+    return {
+      gameId: 9,
+      roundNumber: 2,
+      surface,
+      desMode: 'serveur',
+      round: {
+        number: 2,
+        phase: 'jeu',
+        equipeActiveId: 3,
+        ordre: [3, 5],
+        questionsEnAttente: questionDue ? [{ teamId: 3, markerId: 2 }] : [],
+      },
+      teams: [
+        {
+          id: 3,
+          name: 'Licornes A',
+          type: 'unicorn',
+          pathIndex: aLance ? 1 : 0,
+          auCamp: false,
+          hasRolledDiceThisRound: aLance,
+          desProchainJet: 2,
+          fouilles: { quota: 2, utilisees: 0, restantes: 2 },
+          casesAVenir: [],
+        },
+        { id: 5, name: 'Gnomes B', type: 'gnome', pathIndex: 1, auCamp: false },
+      ],
+    };
+  }
+
+  function partie({ tour = leTour(), events = [] } = {}) {
+    const etat = {
+      game: { id: 9, name: 'Classe 6e', chapter_plateau_number: 1 },
+      markers: [
+        { id: 1, x_pct: 5, y_pct: 20, order_index: 0, event_type: 'start' },
+        { id: 2, x_pct: 15, y_pct: 20, order_index: 1, event_type: 'question' },
+      ],
+      teams: [
+        { id: 3, name: 'Licornes A', type: 'unicorn', position_marker_id: 1 },
+        { id: 5, name: 'Gnomes B', type: 'gnome', position_marker_id: 2 },
+      ],
+      events,
+      tenir: { state: { voilePosition: -1 } },
+    };
+    const carnet = { tenues: 0, total: 1, pages: [], empreintes: [], kraa: null };
+    // La projection lit avec son jeton…
+    apiGlMock.mockImplementation((path) => {
+      if (path === '/api/gl/games/9') return Promise.resolve(etat);
+      if (path === '/api/gl/games/9/tenir/tour') return Promise.resolve(tour);
+      if (path === '/api/gl/games/9/chasse') return Promise.resolve(carnet);
+      return Promise.resolve(null);
+    });
+    // … et agit avec le compte du prof.
+    apiCompteMock.mockImplementation((path, method = 'GET') => {
+      if (method === 'GET' && path === '/api/gl/games/9/tenir/tour') return Promise.resolve(tour);
+      if (method === 'GET' && path === '/api/gl/games/9/chasse') return Promise.resolve(carnet);
+      if (method === 'POST' && path === '/api/gl/games/9/chasse/fouiller') {
+        return Promise.resolve({ verdict: 'froid', zoneKey: null, question: null });
+      }
+      return Promise.resolve({ ok: true });
+    });
+  }
+
+  const posts = (mock) => mock.mock.calls.filter(([, method]) => method && method !== 'GET');
+
+  beforeEach(() => {
+    apiGlMock.mockReset();
+    apiCompteMock.mockReset();
+    boardMock.mockReset();
+    journalMock.mockReset();
+    resetGlTenirOluCache();
+    glOverlayQueue.reset();
+    sessionStorage.clear();
+    compteSession.current = { token: 'jeton-prof', auth: { userType: 'gl_admin' } };
+  });
+
+  test('sans compte du prof : ni interrupteur, ni geste, et le plateau ne se touche pas', async () => {
+    compteSession.current = null;
+    partie();
+    render(<GLProjectionView gameId={9} token="t" />);
+    await waitFor(() => expect(screen.getByTestId('stub-board')).toBeTruthy());
+    await act(async () => {});
+    expect(screen.queryByTestId('gl-projection-interrupteur')).toBeNull();
+    expect(screen.queryByTestId('gl-projection-commande')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Lancer les dés' })).toBeNull();
+    expect(apiCompteMock).not.toHaveBeenCalled();
+    expect(boardMock.mock.calls.at(-1)[0].onFouille).toBeUndefined();
+  });
+
+  test('compte d’élève dans ce navigateur : lecture seule', async () => {
+    compteSession.current = { token: 'eleve', auth: { userType: 'gl_player', userId: '4' } };
+    partie();
+    render(<GLProjectionView gameId={9} token="t" />);
+    await waitFor(() => expect(screen.getByTestId('stub-board')).toBeTruthy());
+    await act(async () => {});
+    expect(screen.queryByTestId('gl-projection-interrupteur')).toBeNull();
+    expect(screen.queryByTestId('gl-projection-commande')).toBeNull();
+    expect(apiCompteMock).not.toHaveBeenCalled();
+  });
+
+  test('compte du prof : l’interrupteur, puis « Lancer les dés » pour l’équipe active, avec son compte', async () => {
+    partie();
+    render(<GLProjectionView gameId={9} token="t" />);
+    const interrupteur = await screen.findByTestId('gl-projection-interrupteur');
+    expect(interrupteur).toHaveAttribute('aria-checked', 'true');
+    expect(interrupteur).toHaveTextContent('Les élèves jouent au tableau');
+    const lancer = await screen.findByRole('button', { name: 'Lancer les dés' });
+    await act(async () => {
+      fireEvent.click(lancer);
+    });
+    await waitFor(() =>
+      expect(
+        posts(apiCompteMock).filter(([p]) => p === '/api/gl/games/9/tenir/lancer'),
+      ).toHaveLength(1),
+    );
+    expect(posts(apiCompteMock).find(([p]) => p.endsWith('/tenir/lancer'))[2]).toEqual({
+      mode: 'serveur',
+      teamId: 3,
+    });
+    // Jamais avec le jeton de la projection.
+    expect(posts(apiGlMock)).toHaveLength(0);
+    expect(findForbiddenString(screen.getByTestId('gl-projection').textContent)).toBe(null);
+  });
+
+  test('l’interrupteur éteint : plus de geste ; le choix est gardé dans l’onglet', async () => {
+    partie();
+    render(<GLProjectionView gameId={9} token="t" />);
+    await screen.findByRole('button', { name: 'Lancer les dés' });
+    fireEvent.click(screen.getByTestId('gl-projection-interrupteur'));
+    expect(screen.getByTestId('gl-projection-interrupteur')).toHaveAttribute(
+      'aria-checked',
+      'false',
+    );
+    expect(screen.queryByTestId('gl-projection-commande')).toBeNull();
+    expect(sessionStorage.getItem('gl_projection_pilote_9')).toBe('0');
+  });
+
+  test('surface « Tablettes » : l’interrupteur reste, aucun geste', async () => {
+    partie({ tour: leTour({ surface: 'tablette' }) });
+    render(<GLProjectionView gameId={9} token="t" />);
+    await screen.findByTestId('gl-projection-interrupteur');
+    await act(async () => {});
+    expect(screen.queryByTestId('gl-projection-commande')).toBeNull();
+  });
+
+  test('« Fouiller » arme le plateau de la projection ; son toucher fouille pour l’équipe active', async () => {
+    partie({ tour: leTour({ aLance: true }) });
+    render(<GLProjectionView gameId={9} token="t" />);
+    const fouiller = await screen.findByRole('button', { name: /Fouiller/ });
+    expect(boardMock.mock.calls.at(-1)[0].fouilleMode).toBe(false);
+    act(() => {
+      fireEvent.click(fouiller);
+    });
+    await waitFor(() => expect(boardMock.mock.calls.at(-1)[0].fouilleMode).toBe(true));
+    expect(screen.getByTestId('gl-projection-board')).toHaveClass('is-armee');
+    expect(screen.getByTestId('gl-projection-board')).toHaveAttribute('data-armee', 'fouille');
+    const { onFouille } = boardMock.mock.calls.at(-1)[0];
+    // Double toucher : une seule fouille.
+    await act(async () => {
+      onFouille({ x: 0.4, y: 0.5 });
+      onFouille({ x: 0.4, y: 0.5 });
+    });
+    const fouilles = posts(apiCompteMock).filter(([p]) => p.endsWith('/chasse/fouiller'));
+    expect(fouilles).toHaveLength(1);
+    expect(fouilles[0][2]).toEqual({ x: 0.4, y: 0.5, teamId: 3 });
+    await waitFor(() =>
+      expect(screen.getByTestId('gl-projection-board')).not.toHaveClass('is-armee'),
+    );
+  });
+
+  test('une question présentée par la console : lecture seule, aucun bouton de réponse', async () => {
+    const maintenant = Date.now();
+    partie({
+      tour: leTour({ aLance: true, questionDue: true }),
+      events: [
+        {
+          id: 1,
+          eventType: 'tour_ouvert',
+          payload: { roundNumber: 2 },
+          createdAt: iso(maintenant - 60000),
+        },
+        {
+          id: 2,
+          teamId: 3,
+          eventType: 'marker_question_presented',
+          payload: { markerId: 2, question: 'Qui mange la chenille ?', choices: ['A', 'B'] },
+          createdAt: iso(maintenant - 5000),
+        },
+      ],
+    });
+    render(<GLProjectionView gameId={9} token="t" />);
+    await waitFor(() => expect(screen.getByTestId('gl-projection-question')).toBeTruthy());
+    await screen.findByTestId('gl-projection-interrupteur');
+    await act(async () => {});
+    expect(screen.queryByRole('button', { name: 'Répondre à la question' })).toBeNull();
+    expect(screen.getByTestId('gl-projection-question').querySelector('button, input')).toBeNull();
+  });
+
+  test('« Répondre à la question » : la projection présente ; ses choix se touchent, sans doublon en lecture seule', async () => {
+    partie({ tour: leTour({ aLance: true, questionDue: true }) });
+    apiCompteMock.mockImplementation((path, method = 'GET') => {
+      if (method === 'GET' && path.endsWith('/tenir/tour')) {
+        return Promise.resolve(leTour({ aLance: true, questionDue: true }));
+      }
+      if (path.endsWith('/present-question')) {
+        return Promise.resolve({
+          questionCode: 'Q1',
+          presentation: {
+            presentationToken: 'p',
+            question: 'Qui mange la chenille ?',
+            choices: [
+              { id: 0, text: 'La mésange' },
+              { id: 1, text: 'Le rocher' },
+            ],
+          },
+        });
+      }
+      return Promise.resolve({ pages: [], empreintes: [] });
+    });
+    render(<GLProjectionView gameId={9} token="t" />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Répondre à la question' }));
+    await screen.findByRole('radio', { name: 'La mésange' });
+    expect(screen.getByTestId('gl-projection-commande')).toHaveAttribute('data-geste', 'question');
+    expect(screen.getByTestId('gl-projection-board')).toHaveClass('is-question-ouverte');
+    expect(screen.queryByTestId('gl-projection-question')).toBeNull();
+  });
+
+  test('une péripétie au tableau : « On passe » la passe pour l’équipe, avec le compte du prof', async () => {
+    const maintenant = Date.now();
+    partie({
+      tour: leTour({ aLance: true }),
+      events: [
+        {
+          id: 1,
+          eventType: 'tour_ouvert',
+          payload: { roundNumber: 2 },
+          createdAt: iso(maintenant - 60000),
+        },
+        {
+          id: 2,
+          teamId: 3,
+          eventType: 'peripetie',
+          payload: { id: 'per-1', texte: 'Un pont de lianes vous attend.' },
+          createdAt: iso(maintenant - 2000),
+        },
+      ],
+    });
+    render(<GLProjectionView gameId={9} token="t" />);
+    const onPasse = await screen.findByRole('button', { name: 'On passe' });
+    await act(async () => {
+      fireEvent.click(onPasse);
+    });
+    await waitFor(() =>
+      expect(
+        posts(apiCompteMock).filter(([p]) => p.endsWith('/tenir/peripetie/passer')),
+      ).toHaveLength(1),
+    );
+    expect(posts(apiCompteMock).find(([p]) => p.endsWith('/peripetie/passer'))[2]).toEqual({
+      id: 'per-1',
+      teamId: 3,
+    });
   });
 });
