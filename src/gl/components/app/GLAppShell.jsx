@@ -96,9 +96,7 @@ import {
   isGlDemoRequested,
   readGlDemoModeFromUrl,
 } from '../../utils/glDemoMode.js';
-
-/** Drapeau de session du navigateur : la mémoire des visites de la vitrine est déjà remise à zéro. */
-const GL_DEMO_TOUR_SESSION_STORAGE_KEY = 'gl_discovery_demo_session_v1';
+import { useGlDemoAutoEntry } from '../../hooks/useGlDemoAutoEntry.js';
 const GLParentsDemoView = lazy(() =>
   import('../parents/GLParentsDemoView.jsx').then((m) => ({
     default: m.GLParentsDemoView,
@@ -189,7 +187,6 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
   const kioskMode = demoActive && demoMode.kiosk;
   const guestDemoProfile = demoActive ? demoMode.profile : null;
   const [kioskAttract, setKioskAttract] = useState(() => demoMode.kiosk);
-  const demoAutoEnterRef = useRef(false);
   const compactNav = useGlCompactNav();
   // Console du prof : l'écran « Jouer le tour » réduit la barre du haut à une ligne.
   const modeSeance = useGlModeSeance();
@@ -234,40 +231,16 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
   } = useGlToasts();
   const [error, setError] = useState('');
   /*
-   * Entrée automatique en Mode Découverte quand l'URL demande une démo et qu'aucune
-   * session n'est ouverte — une seule fois par chargement de page, pour que « Quitter la
-   * découverte » rende bien l'écran de connexion. Le mode désactivé (403) laisse l'écran
-   * de connexion, qui ne propose alors pas le bouton.
+   * Entrée automatique en Mode Découverte quand l'URL demande une démo : rouverte d'elle-même
+   * si la session invitée est perdue sans « Quitter » (M3), phrase quand elle est fermée (M2).
    */
-  useEffect(() => {
-    if (!isGlDemoRequested(demoMode) || session?.token || demoAutoEnterRef.current) return;
-    demoAutoEnterRef.current = true;
-    let cancelled = false;
-    apiGL('/api/gl/auth/guest', 'POST')
-      .then((data) => {
-        if (cancelled || !data?.authToken || !data?.auth) return;
-        // Mémoire des visites de la vitrine : remise à zéro une fois par session du navigateur
-        // (décision I5) — un rechargement ne rejoue pas les visites déjà vues, un nouveau
-        // visiteur (nouvel onglet privé, navigateur rouvert) les retrouve toutes.
-        try {
-          if (!sessionStorage.getItem(GL_DEMO_TOUR_SESSION_STORAGE_KEY)) {
-            localStorage.removeItem(GL_DEMO_TOUR_SEEN_STORAGE_KEY);
-            sessionStorage.setItem(GL_DEMO_TOUR_SESSION_STORAGE_KEY, '1');
-          }
-        } catch (_) {
-          /* stockage indisponible : la visite jouera sans mémoire */
-        }
-        updateSession({ token: data.authToken, auth: data.auth });
-        setTab(glDemoLandingTab(demoMode));
-        setError('');
-      })
-      .catch((err) => {
-        if (!cancelled) setError(err?.message || 'Mode découverte indisponible');
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [demoMode, session?.token, updateSession]);
+  const { demoNotice, guestQuit, markGuestQuit } = useGlDemoAutoEntry({
+    demoMode,
+    sessionToken: session?.token || null,
+    updateSession,
+    setTab,
+    setError,
+  });
 
   // Borne : la remise à zéro est un rechargement — l'URL garde `?kiosque=1`, la session
   // invitée est réutilisée, et le plateau (état local) repart du départ.
@@ -542,8 +515,9 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
       vitalityEnabled: !!gameplaySettings.vitalityEnabled,
       chasse: tenirChasseEnabled,
       forumVide,
+      invite: isGuest,
     }),
-    [gameplaySettings.vitalityEnabled, tenirChasseEnabled, forumVide],
+    [gameplaySettings.vitalityEnabled, tenirChasseEnabled, forumVide, isGuest],
   );
   const handleTabChange = useCallback(
     (tabId) => {
@@ -876,6 +850,7 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
   }, [reloadGame, reloadGameplaySettings]);
 
   const quitGuestMode = useCallback(() => {
+    markGuestQuit();
     logout();
     setGameState(null);
     setActiveGameId(null);
@@ -885,7 +860,7 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
     setTab('world');
     setError('');
     // Setters issus de useGlGameRuntime : setters useState, références stables.
-  }, [logout, setShowProfile, setGameState, setActiveGameId, setGlProfile]);
+  }, [logout, markGuestQuit, setShowProfile, setGameState, setActiveGameId, setGlProfile]);
 
   if (session?.token && isTeamSession) {
     return (
@@ -918,11 +893,28 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
     );
   }
 
+  // Borne sans session (entrée en cours, découverte fermée) : jamais le formulaire de connexion
+  // devant le public — un écran neutre, qui se rouvre seul (M2, M3).
+  if (!session?.token && demoMode.kiosk && !guestQuit) {
+    return (
+      <div className="gl-app gl-app--guest gl-app--kiosque" style={glAppStyle}>
+        <main className="gl-auth auth-wrap">
+          <div className="gl-auth-card" data-testid="gl-kiosque-attente">
+            <p className="gl-hint" role="status">
+              {demoNotice || 'Un instant, le voyage se prépare…'}
+            </p>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
   if (!session?.token) {
     return (
       <div className="gl-app gl-app--guest" style={glAppStyle}>
         <AppStatusSticky />
         <GLAuthView
+          notice={guestQuit ? '' : demoNotice}
           config={glConfig}
           oauthNotice={oauthNotice}
           onClassCode={() => onOpenClassLink('')}

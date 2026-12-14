@@ -48,7 +48,7 @@ const { buildiotCors, isBuildiotApiPath, isExternalSiteOrigin } = require('./lib
 const usageRouters = require('./routes/usage');
 const { registerPwaRoutes } = require('./lib/pwaRoutes');
 const { registerRobotsRoutes } = require('./lib/robotsRoutes');
-const { generalLimiter, authLimiter } = require('./lib/rateLimit');
+const { generalLimiter, authLimiter, glGuestIssueLimiter } = require('./lib/rateLimit');
 const { CSP_REPORT_PATH, buildPolicyTable, resolveCspVariant } = require('./lib/csp');
 const { cspReportHandler, BODY_LIMIT: CSP_BODY_LIMIT } = require('./lib/cspReport');
 
@@ -242,6 +242,8 @@ app.use('/api/', generalLimiter);
 for (const authPath of listAuthRateLimitPaths()) {
   app.use(authPath, authLimiter);
 }
+// « Découvrir sans compte » (G&L) : compteur par IP à part des connexions (audit du 14/12, M6).
+app.use('/api/gl/auth/guest', glGuestIssueLimiter);
 
 /** Santé / readiness : toujours joignables pendant boot ou redémarrage. */
 function isApiAvailabilityExemptPath(originalUrl) {

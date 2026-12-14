@@ -104,16 +104,20 @@ export function glHubIdOfTab(tab) {
 /**
  * Sous-onglets visibles d'un regroupement. Un sous-onglet fermé est **absent**, jamais grisé :
  * module éteint, Marché sans vitalité, « Pages de la caravane » sans partie « Tenir à deux » en
- * cours (`options.chasse`), forum sans aucun message pour un élève (`options.forumVide`).
+ * cours (`options.chasse`), forum sans aucun message pour un élève (`options.forumVide`), page
+ * réservée aux comptes pour une session invitée (`options.invite`, sous-onglet `compteRequis`).
  * @param {string} hubId
  * @param {object|null} modules
- * @param {{ vitalityEnabled?: boolean, chasse?: boolean, forumVide?: boolean }} [options]
+ * @param {{ vitalityEnabled?: boolean, chasse?: boolean, forumVide?: boolean,
+ *   invite?: boolean }} [options]
  */
 export function filterGlSubTabs(hubId, modules, options = {}) {
   const hub = hubById(hubId);
   if (!hub) return [];
   return hub.subTabs.filter((subTab) => {
     if (subTab.chasse && !options.chasse) return false;
+    // Une page que le serveur refuse à un invité est absente de son écran, jamais en erreur.
+    if (subTab.compteRequis && options.invite) return false;
     if (subTab.absentSiVide && options.forumVide) return false;
     if (subTab.requiresVitality && !options.vitalityEnabled) return false;
     if (subTab.module) return isModuleEnabled(modules, subTab.module);

@@ -140,24 +140,43 @@ Trois façons d'entrer :
 
 ### Le mode invité (« Découvrir sans compte »)
 
-Quand le **mode découverte est activé** (réglage de la plateforme, à la main de
-l'Admin — il est activé par défaut), l'écran de connexion propose un bouton
+Quand le **mode découverte est activé** (interrupteur « Découvrir sans compte » des
+**Réglages plateforme**, rubrique « Accès sans compte », à la main de l'Admin — il est activé
+par défaut), l'écran de connexion propose un bouton
 « Découvrir sans compte ». L'invité navigue alors en lecture seule : plateau de
 démonstration (lancer le dé, découvrir les premiers feuillets, puis un message
 invitant à créer un compte), contenus « nature », extraits du lore. Un bandeau
 « Mode découverte » reste affiché, avec un bouton pour se connecter ou quitter.
-Dès qu'une action demande un compte, le jeu la refuse poliment. Un nouveau jet
+Ce qui demande un compte n'apparaît pas : « Le lexique du voyage », par exemple, est absent de
+l'onglet « Le monde G&L » de l'invité. Si une page lui échappe quand même, l'écran dit seulement
+« Cette page s'ouvre avec ton compte. ». Un nouveau jet
 pendant que la mascotte avance est ignoré : elle termine d'abord son trajet.
 
 **Couper le mode découverte vaut tout de suite**, y compris pour les visiteurs déjà entrés :
 dès la page suivante, leur session invitée ne vaut plus rien et ils reviennent à l'écran de
 connexion. Les tablettes d'équipe et la projection ne dépendent pas de ce réglage.
 
+- **Aucune validation sans compte.** Une question posée pour débloquer une ressource (le
+  « Marquer comme acquis » d'une page, d'une fiche, et le délai d'attente après une erreur) se
+  répond avec un compte : l'invité lit « Cette question se valide avec ton compte ». Rien n'est
+  enregistré à son nom, ni réponse ni délai. Le quiz libre lui reste ouvert, sans trace.
+- **Deux heures au plus.** Une session invitée dure deux heures, ou moins si les sessions des
+  comptes sont réglées plus court. Ensuite l'écran de connexion revient ; la vitrine et la borne
+  rouvrent seules une nouvelle session.
+- **Un plafond par réseau.** Pour éviter les abus, les sessions invitées d'un même réseau (le
+  wifi du lycée, par exemple) partagent un seul plafond de requêtes, distinct de celui des
+  comptes. Le nombre de sessions invitées ouvertes par quart d'heure depuis un même réseau est
+  plafonné **à part** des connexions : une réunion de parents ne bloque pas la connexion d'une
+  classe.
+
 ### Les modes de démonstration (parents, borne)
 
 Deux déclinaisons du mode invité s'ouvrent **par l'adresse** du jeu, sans rien cliquer. Elles
 n'existent que si le mode découverte est activé, et ne font rien quand un compte est déjà
-connecté sur l'appareil : une adresse ne déconnecte jamais personne.
+connecté sur l'appareil : une adresse ne déconnecte jamais personne. Mode découverte coupé, la
+vitrine affiche « La découverte est fermée pour le moment » au-dessus de l'écran de connexion ;
+la borne, elle, ne montre jamais le formulaire de connexion au public : un écran neutre porte la
+même phrase et réessaie seul chaque minute.
 
 - **La vitrine pour les parents** — adresse du jeu suivie de `?demo=parents` (à imprimer en QR
   code pour une réunion de rentrée). La session invitée s'ouvre seule sur un onglet **« Pour les
@@ -173,7 +192,9 @@ connecté sur l'appareil : une adresse ne déconnecte jamais personne.
   démonstration. Aucun bouton de connexion ni de sortie n'est affiché, le bouton d'aide est
   masqué, et l'écran **revient à l'accueil après deux minutes sans geste** (réglable :
   `&inactivite=180` pour trois minutes, entre 30 s et 30 min). Le mur de fin propose seulement de
-  recommencer. Les deux adresses se combinent (`?demo=parents&kiosque=1`).
+  recommencer. Quand sa session invitée arrive à son terme, la borne en rouvre une aussitôt,
+  sans passer par l'écran de connexion. Les deux adresses se combinent
+  (`?demo=parents&kiosque=1`).
 
 Ni la vitrine ni la borne ne comptent dans les statistiques d'usage du jeu. Pour animer une
 démonstration devant une salle avec une vraie partie (projection, tours), voir la **partie de

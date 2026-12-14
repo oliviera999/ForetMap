@@ -46,6 +46,24 @@ export function markerBackgroundStoredValue(uiMode, customHex, fallbackHex = '#f
   return 'transparent';
 }
 
+/**
+ * « Découvrir sans compte » (`platform.guest_mode_enabled`) : allumé si la clé est absente,
+ * coupé sinon, sauf valeur `true` exacte — même lecture que le serveur (`lib/glGuestMode.js`),
+ * pour que l'interrupteur ne dise jamais « allumé » quand le serveur refuse.
+ */
+export function readGuestModeEnabledSetting(settings) {
+  const value = settings?.['platform.guest_mode_enabled'];
+  if (value === undefined || value === null) return true;
+  return value === true;
+}
+
+/** Interrupteur « Découvrir sans compte » des réglages plateforme (audit du 14/12/2026, O5). */
+export const GUEST_MODE_TOGGLE = Object.freeze({
+  key: 'platform.guest_mode_enabled',
+  label: 'Découvrir sans compte (mode découverte, vitrine parents, borne)',
+  hint: 'Allumé par défaut. Coupé : le bouton « Découvrir sans compte » disparaît de l’écran de connexion, la vitrine (?demo=parents) et la borne (?kiosque=1) affichent que la découverte est fermée, et les visites en cours s’arrêtent à la requête suivante. La variable d’environnement GL_GUEST_MODE_DISABLED=1 le coupe aussi, quel que soit cet interrupteur.',
+});
+
 /** Repères visibles par défaut si le réglage plateforme est absent. */
 export function readPlateauMarkersVisibleSetting(settings) {
   const value = settings?.['gameplay.plateau_markers_visible'];

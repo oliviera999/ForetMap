@@ -62,6 +62,11 @@ export function GLAuthView({
   config,
   /** « J'ai le code de la classe » : ouvre l'entrée d'une tablette d'équipe (lot 2). */
   onClassCode = null,
+  /**
+   * Phrase posée au-dessus du formulaire par l'appelant : vitrine `?demo=parents` dont la
+   * découverte est fermée (audit « Découvrir sans compte » du 14/12/2026, M2).
+   */
+  notice = '',
 }) {
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -288,6 +293,11 @@ export function GLAuthView({
         </details>
         <p className="gl-hint">Connecte-toi avec ton pseudo.</p>
 
+        {notice ? (
+          <p className="gl-hint" role="status" data-testid="gl-auth-notice">
+            {notice}
+          </p>
+        ) : null}
         {info ? <div className="gl-success-banner">{info}</div> : null}
         {error ? <p className="gl-error">⚠️ {error}</p> : null}
 

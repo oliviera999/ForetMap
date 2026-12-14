@@ -150,6 +150,13 @@ function announceEquipeEtat(errBody, { silencieux = false } = {}) {
   }
 }
 
+/**
+ * Refus d'une page fermée aux invités (403 `guestBlocked`, « Découvrir sans compte ») : une
+ * phrase douce au « tu » à la place du « Compte requis pour cette ressource » du serveur (audit
+ * du 14/12/2026, O4). Rien n'est vidé : la visite continue.
+ */
+export const GL_GUEST_BLOCKED_MESSAGE = 'Cette page s’ouvre avec ton compte.';
+
 function glDevUnavailableMessage() {
   return 'Serveur indisponible — lancez l’API ForetMap (port 3000) ou vérifiez NODE_ENV et le fichier .env.';
 }
@@ -268,6 +275,7 @@ async function apiGLRaw(path, method, body, getToken = getGlToken, options = {})
         const isJson = contentType.includes('application/json');
         let message = typeof errBody.error === 'string' && errBody.error ? errBody.error : '';
         let requestId = '';
+        if (errBody?.guestBlocked === true) message = GL_GUEST_BLOCKED_MESSAGE;
         if (!message) {
           if (sawGatewayResponse || (res.status >= 500 && !isJson)) {
             message = import.meta.env.DEV

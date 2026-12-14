@@ -92,7 +92,15 @@ export const GL_CARAVANE_TAB = {
 export const GL_COMPRENDRE_SUB_TABS = [
   { id: 'world', label: 'Le monde', icon: '🌍' },
   { id: 'rules', label: 'Les règles', icon: '📖' },
-  { id: 'lore-glossary', label: 'Le lexique du voyage', icon: '📜', module: 'loreGlossaryEnabled' },
+  // `compteRequis` : sa route (`/api/gl/lore/glossary`) est fermée aux invités ; l'onglet est
+  // donc absent d'une session de découverte (audit « Découvrir sans compte » du 14/12, O4).
+  {
+    id: 'lore-glossary',
+    label: 'Le lexique du voyage',
+    icon: '📜',
+    module: 'loreGlossaryEnabled',
+    compteRequis: true,
+  },
 ];
 
 export const GL_COMPRENDRE_SUB_TAB_IDS = GL_COMPRENDRE_SUB_TABS.map((tab) => tab.id);

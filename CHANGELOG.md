@@ -9,6 +9,17 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : découverte sans compte (sécurité et accès)
+
+Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et réglage (la vitrine de démonstration suit dans un lot à part).
+
+- **Validation fermée à l'invité (O2)** : un invité de découverte (`gl_guest` sans session d'équipe ni projection) qui présente ou répond à une question QCM ou lore **avec un contexte de ressource** reçoit `401` `{ code: 'LOGIN_REQUIRED' }`, même contrat que ForêtMap, avant toute consommation du jeton. En changeant de jeton, il remettait à zéro le délai après erreur et laissait une ligne `gl_resource_gating_cooldowns` à chaque essai : le moteur de conditionnement ne le tient plus pour un lecteur (`lib/gl/discoveryGuest.js`, `GL.resolveLearner`). Le quiz libre reste ouvert.
+- **Rate limit (O1)** : au limiteur général `/api/*`, les jetons de découverte d'une même IP partagent un compteur (`g:ip:<ip>`, à part des visiteurs anonymes) ; chaque jeton ouvrait auparavant un compteur neuf de 1 200 req/min. Comptes, tablettes d'équipe et projections : inchangés.
+- **Émission (M1, M6)** : le jeton invité vit deux heures au plus (moins si les sessions de compte sont plus courtes) et la réponse porte `expiresInSeconds` ; `/api/gl/auth/guest` quitte le plafond des connexions pour un plafond par IP à part (429 « Beaucoup de visites en même temps… ») ; émission journalisée par échantillon (`gl_guest_issued`).
+- **Réglage (O5)** : `platform.guest_mode_enabled` entre au registre comme booléen strict (une chaîne est refusée en 400 : `"false"` comme `"true"` coupaient le mode) et s'affiche dans Réglages plateforme, rubrique « Accès sans compte » (outil MCP `gl_settings` compris).
+- **Écrans (O4, M2, M3)** : « Le lexique du voyage » n'apparaît plus dans l'onglet « Le monde G&L » d'un invité ; un refus `guestBlocked` se lit « Cette page s'ouvre avec ton compte. ». Vitrine `?demo=parents` avec le mode coupé : la phrase « La découverte est fermée pour le moment » s'affiche ; une borne `?kiosque=1` ne montre plus le formulaire de connexion au public (écran neutre, nouvel essai chaque minute) et rouvre seule une session invitée expirée (`src/gl/hooks/useGlDemoAutoEntry.js`).
+- Docs : `docs/reference/gl/roles-et-connexion.md`, `docs/API.md`, `docs/GL_TESTS.md`. Tests : `tests/gl-guest-decouverte-audit.test.js`, `tests/rate-limit-key.test.js`, `tests-ui/gl/gl-decouverte-sans-compte.test.jsx`, `tests-ui/gl/apiGL.test.js`.
+
 ### Corrigé — G&L : le lien de projection ne déborde plus et s'ouvre d'un toucher
 
 - Écran du tour (prof) : après « Lien de projection », l'adresse n'est plus affichée en texte brut — son jeton d'un seul tenant faisait déborder l'écran sur la droite. À la place : « Ouvrir la projection » (vrai lien, nouvel onglet), « Copier le lien », puis l'adresse complète sur une ligne, tronquée par des points de suspension (entière au survol). Nouveau composant `src/gl/components/mj/GLProjectionLink.jsx` ; `min-width: 0` sur les enfants de grille de `.gl-tour-screen` (`src/gl/styles/gl-tenir.css`). Test `tests-ui/gl/GLProjectionLink.test.jsx`.
