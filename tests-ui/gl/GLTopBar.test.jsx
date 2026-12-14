@@ -43,6 +43,23 @@ describe('GLTopBar', () => {
     expect(screen.getByText('v1.57.23')).toBeInTheDocument();
   });
 
+  test('mode découverte : aucun bouton de sortie dans la barre (le bandeau porte le seul)', () => {
+    render(
+      <GLTopBar
+        tabs={[{ id: 'maps', label: 'Découverte', icon: '🧭' }]}
+        activeTab="maps"
+        onTabChange={() => {}}
+        auth={{ displayName: 'Visiteur', userType: 'gl_guest' }}
+        onLogout={() => {}}
+        isGuestMode
+      />,
+    );
+
+    expect(screen.getByText('Visiteur')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Quitter la découverte' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Déconnexion' })).toBeNull();
+  });
+
   test('masque la pastille version pour les joueurs', () => {
     render(
       <GLTopBar
