@@ -9,6 +9,10 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : le lien de projection ne déborde plus et s'ouvre d'un toucher
+
+- Écran du tour (prof) : après « Lien de projection », l'adresse n'est plus affichée en texte brut — son jeton d'un seul tenant faisait déborder l'écran sur la droite. À la place : « Ouvrir la projection » (vrai lien, nouvel onglet), « Copier le lien », puis l'adresse complète sur une ligne, tronquée par des points de suspension (entière au survol). Nouveau composant `src/gl/components/mj/GLProjectionLink.jsx` ; `min-width: 0` sur les enfants de grille de `.gl-tour-screen` (`src/gl/styles/gl-tenir.css`). Test `tests-ui/gl/GLProjectionLink.test.jsx`.
+
 ### Modifié — G&L : écran de connexion allégé, plafond de poids (DEC-125)
 
 - L'écran de connexion de Gnomes & Licornes ne télécharge plus le jeu avant de s'afficher : le shell connecté (`src/gl/components/app/GLAppShell.jsx`, avec les fournisseurs de dialogues et de visionneuse), le temps réel (`socket.io-client`), le Markdown et DOMPurify, le réseau trophique, le catalogue de découpe des sprites, la visite guidée, l'entrée d'une tablette d'équipe et la notice « Vos données » partent à la demande. `src/gl/AppGL.jsx` ne garde que ce qui précède une session (connexion, intro, lien de classe, jeton de projection, retour OAuth) et précharge le jeu quand le navigateur est inactif. Build de production : 1 424,4 Ko de JavaScript décodé en 52 fichiers avant le formulaire, 357,6 Ko en 13 fichiers après ; CSS 309,6 → 298,6 Ko. En 3G simulée (profil « Fast 3G » de Chromium), le formulaire paraît en 2,9 s au lieu de 7,9 s. Le service worker G&L précache 23 adresses au lieu de 65.
