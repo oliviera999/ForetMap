@@ -415,6 +415,40 @@
   display: grid;
   gap: 0.5rem;
 }
+/* Enfant de grille : sans `min-width: 0`, un contenu d'un seul tenant (l'adresse de projection)
+   élargit la colonne et fait déborder l'écran du tour sur la droite. */
+.gl-tour-screen > *,
+.gl-tour-screen__banner {
+  min-width: 0;
+}
+/* Lien de projection : « Ouvrir la projection » (vrai lien, nouvel onglet), « Copier le lien »,
+   puis l'adresse sur une ligne, tronquée (entière dans l'infobulle `title`). */
+.gl-projection-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0.35rem 0;
+  font-size: var(--text-sm);
+}
+.gl-projection-link__ouvrir {
+  min-height: 44px;
+  text-decoration: none;
+}
+.gl-projection-link__url {
+  display: block;
+  flex: 1 1 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  /* La largeur intrinsèque ignore le jeton : l'adresse ne pousse plus ses parents. */
+  contain: inline-size;
+  color: var(--gl-color-text-muted);
+}
 .gl-tour-screen__banner h2 {
   margin: 0 0 0.25rem;
   font-size: var(--text-lg);

@@ -129,7 +129,8 @@ L'écran suit le tour tout seul. Si la connexion tombe, l'icône « Relire l'éc
 
 ### La projection
 
-« Lien de projection » ouvre un lien valable la journée. Au vidéoprojecteur, plein écran : le bandeau (tour, phase,
+« Lien de projection » crée un lien valable la journée : « Ouvrir la projection » l'ouvre dans un nouvel onglet,
+« Copier le lien » le copie pour un autre poste (l'adresse complète s'affiche au survol). Au vidéoprojecteur, plein écran : le bandeau (tour, phase,
 case du voile, sablier), le plateau sans aucun bouton, les équipes en fanions, la Lumière en jauge, le carnet de la
 classe, les trois derniers faits ; au-dessus du plateau, l'erreur du jour d'Olu. **Jamais une bourse.** Au voile,
 « La page du jour » ouvre la page de route du Passeur ; tour clos, « À la prochaine séance » montre la page du jour,

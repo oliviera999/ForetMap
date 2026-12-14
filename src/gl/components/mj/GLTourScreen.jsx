@@ -13,6 +13,7 @@ import { GLTeamSpiritPanel } from './GLTeamSpiritPanel.jsx';
 import { GLTourJournal } from './GLTourJournal.jsx';
 import { GLClassLinkPanel } from './GLClassLinkPanel.jsx';
 import { GLDemandesPanel } from './GLDemandesPanel.jsx';
+import { GLProjectionLink } from './GLProjectionLink.jsx';
 import { numeroCase } from '../../../shared/glCaseNumeroCore.js';
 import { phaseConsole, titreDuTour } from '../../constants/tenirPhases.js';
 import { useDeclarerModeSeance } from '../../utils/glModeSeance.js';
@@ -441,11 +442,7 @@ export function GLTourScreen({
             </GLButton>
           ) : null}
         </div>
-        {projectionUrl ? (
-          <p className="gl-hint">
-            Projection (12 h) : <code>{projectionUrl}</code>
-          </p>
-        ) : null}
+        {projectionUrl ? <GLProjectionLink url={projectionUrl} /> : null}
         {round?.phase === 'clos' && round.durees?.libelle ? (
           <p className="gl-hint gl-tour-durees" data-testid="gl-tour-durees">
             Ce tour : {round.durees.libelle}

@@ -38,7 +38,8 @@ Une douzaine de minutes de jeu, puis l'activité du jour.
 
 ### Mise en place (deux minutes, pendant que la classe s'installe)
 
-- Ouvrir la projection : « Lien de projection ». La première fois sur ce poste, y toucher « Activer le son ».
+- Ouvrir la projection : « Lien de projection », puis « Ouvrir la projection » (nouvel onglet) ou « Copier le lien » pour
+  le poste du vidéoprojecteur. La première fois sur ce poste, y toucher « Activer le son ».
 - Chaque équipe prend sa tablette et ses cartes Job (les rôles tournent à chaque cours).
 - Chaque tablette scanne le QR de la classe (ou tape le code), puis touche la mascotte de son équipe (les quatre
   équipes en grille). La tablette dit « Votre demande attend une réponse. » avec un décompte de deux minutes ; sans
