@@ -145,6 +145,16 @@ c'est la fenêtre de la tablette qui ne referme rien). Pour lever le flou d'une 
 question » au tableau) puis « Fermer », ou, au tableau, « Passer la question » depuis votre poste ; sinon le flou se
 lève seul au bout de quinze minutes.
 
+**Au tableau, la projection montre tout le tour de l'équipe active** : ce qu'elle doit faire (« Licornes A : lancez les
+dés »), l'ordre du tour et le sablier de l'équipe, les dés qui roulent puis l'addition, l'arrivée et l'effet de la
+case, les cases à venir avec leur effet, le verdict d'une question (« bonne réponse ! » ou « pas encore ») et son
+retour, la péripétie en plein écran, les commentaires d'Olu, les pages à faire tenir ; les plumes des fouilles ont un
+halo de couleur (bleu froid, orangé tiède, rouge-or chaud, or une page), celles des tours passés sont plus petites.
+**Ouverte dans un onglet de votre poste** (écran étendu), la projection est **jouable** pour l'équipe qui a la main :
+lancer, répondre, sonder, fouiller, passer une péripétie ; l'interrupteur « Les élèves jouent au tableau » la remet en
+simple affichage. Sur un autre ordinateur, le même lien reste en lecture seule. Détail : « [Déroulé d'une
+partie](deroule-partie.md) », « Et sans tablettes ? ».
+
 Un écran que le serveur sort de la partie (élève retiré de son équipe, par exemple) affiche « Cet écran ne
 reçoit plus le voyage pour l'instant. Il réessaie tout seul. » ; il réessaie au bout de 15 s, 30 s, puis toutes les
 minutes, et se remet à jour seul dès qu'il est accepté de nouveau (élève remis dans son équipe, par exemple). Une
