@@ -92,11 +92,15 @@ export function useGlTenirEquipe({
   // péripétie chez lui et envoie « passer ». Le serveur n'en garde qu'un : les suivants reçoivent
   // `ETAT_PERIME` (voulu), refus ignoré ici — ni bannière, ni avis « l'équipe vient de jouer ».
   // Un spectateur (absent du tour, en retrait) ferme sans rien envoyer.
+  // Au tableau, hors poste du prof (lot L5, T10) : « On passe » et la fin du compte à rebours
+  // ferment la péripétie sur cet écran seulement. Le prof — ou la projection qu'il pilote — la
+  // passe pour tous, après l'avoir lue à la classe.
   const spectateur = tenir?.spectateur === true;
+  const auTableauHorsPoste = tenir?.surface === 'tableau' && pourEquipe == null;
   const passerPeripetie = useCallback(
     async (p) => {
       setPeripetiesPassees((prev) => new Set([...prev, p.id]));
-      if (spectateur || !gameId) return;
+      if (spectateur || auTableauHorsPoste || !gameId) return;
       try {
         await apiGL(
           `/api/gl/games/${gameId}/tenir/peripetie/passer`,
@@ -108,7 +112,7 @@ export function useGlTenirEquipe({
         // Déjà passée par un autre appareil, ou refusée : l'écran l'a fermée quand même.
       }
     },
-    [spectateur, gameId, teamId, pourEquipe],
+    [spectateur, auTableauHorsPoste, gameId, teamId, pourEquipe],
   );
   // Plusieurs appareils par équipe (M13). Un geste refusé parce que l'écran était périmé, ou
   // parce qu'un autre appareil tient la main : on recharge — « Voici où vous en êtes. »

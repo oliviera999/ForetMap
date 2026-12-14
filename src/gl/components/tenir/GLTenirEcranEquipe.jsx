@@ -12,6 +12,7 @@ import { useGlOverlay } from '../../utils/glOverlayQueue.js';
 import { biomeDuChapitre, mondeEnCours, racineDuMonde } from '../../utils/glMondeDeLaTable.js';
 import { useGlTourSons } from '../../hooks/useGlTourSons.js';
 import { ligneDOluPendant } from '../../hooks/useGlTenirOlu.js';
+import { questionsPoseesEnProjection } from './GLProjectionView.jsx';
 import {
   aucunGesteDuTour,
   bandeauxDuMoment,
@@ -283,6 +284,13 @@ export function GLTenirEcranEquipe({
   // ni « Garder ce jet », ni « Accepter » une tablette, ni les présences ne lui sont montrés.
   const spectateur = tenir?.spectateur === true;
   const jetAGarder = spectateur ? null : jetEnSuspens;
+  // Au tableau, hors poste du prof (lot L5, T9) : la tablette ne joue pas, mais l'équipe qui a la
+  // main le sait — et lit la question posée à son équipe, en lecture seule, comme la projection.
+  const auTableauHorsPoste = tenir?.surface === 'tableau' && !agirPourEquipe;
+  const equipeActive =
+    auTableauHorsPoste &&
+    round?.equipeActiveId != null &&
+    Number(round.equipeActiveId) === Number(teamId);
   const moment = momentDeLEquipe({
     peripetie,
     mainAilleurs,
@@ -309,7 +317,14 @@ export function GLTenirEcranEquipe({
     tourJoue: tourEstJoue({ aLance, auCamp: !!maVue?.auCamp, fouilles }),
     presenceOuverte: !!presence,
     aucunGeste: aucunGesteDuTour({ aLance, fouilles }),
+    equipeActive,
   });
+  const questionAuTableau =
+    equipeActive && !spectateur && moment.etat === 'joue'
+      ? questionsPoseesEnProjection({ round, events }).find(
+          (q) => Number(q.teamId) === Number(teamId) && q.texte && q.choix.length,
+        ) || null
+      : null;
 
   // La sonde (une par bonne réponse à une question de case) : quand la carte du moment la
   // propose (« Sondez le plateau : touchez un dessin. »), le plateau passe en mode fouille de
@@ -339,7 +354,7 @@ export function GLTenirEcranEquipe({
 
   // File des surcouches (lot ecrans-8) : la question et son retour sont des états de la carte du
   // moment. Ils s'affichent toujours ; ils tiennent la place pour que rien ne les recouvre.
-  useGlOverlay('question', pret && moment.etat === 'question');
+  useGlOverlay('question', pret && (moment.etat === 'question' || !!questionAuTableau));
   useGlOverlay('retour', pret && moment.etat === 'retour');
 
   if (!pret) return null;
@@ -371,7 +386,9 @@ export function GLTenirEcranEquipe({
     else if (geste === 'lire') tiroir.ouvrir('carnet');
     else if (geste === 'jeter') setSortsOuverts((v) => !v);
   };
-  const questionOuverte = moment.etat === 'question';
+  // La question lue au tableau compte comme une question ouverte : plateau flouté (décision 27),
+  // et la bulle d'Olu ne dit pas l'erreur du jour à côté (DEC-107).
+  const questionOuverte = moment.etat === 'question' || !!questionAuTableau;
   // DEC-107 : pendant qu'on réfléchit — question de case ou de zone, lecture d'une page (le
   // panneau « Lire », ou une page ouverte et sa question), sonde, fouille —, la bulle d'Olu ne dit
   // jamais l'erreur du jour : la ligne propre à l'état s'il y en a une, sinon elle se tait.
@@ -413,6 +430,7 @@ export function GLTenirEcranEquipe({
         onReconnecter={relire}
         occupe={occupe}
         table={table.active}
+        auTableau={auTableauHorsPoste}
       />
       <div className="gl-tenir-ecran__corps">
         {/* Pendant une question (case ou zone), le plateau se floute et sort de l'arbre
@@ -480,6 +498,7 @@ export function GLTenirEcranEquipe({
             }
             table={table.active}
             monde={monde}
+            questionAuTableau={questionAuTableau}
           />
         </div>
         <GLTenirTiroir

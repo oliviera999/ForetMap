@@ -405,6 +405,77 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     expect(screen.queryByTestId('gl-tenir-tiroir')).toBeNull();
   });
 
+  /**
+   * Lot L5 (constat T9) : au tableau, la tablette de l'équipe active sait que c'est son tour, le
+   * bandeau ne dit plus « À vous de jouer », et la question posée à son équipe se lit en lecture
+   * seule (comme en projection). Les autres équipes ne voient pas la question.
+   */
+  test('au tableau : l’équipe active lit « C’est votre tour, au tableau. » et sa question, sans bouton', async () => {
+    const round = {
+      number: 1,
+      phase: 'jeu',
+      equipeActiveId: 2,
+      questionsEnAttente: [{ teamId: 2, markerId: 31 }],
+    };
+    const events = [
+      { id: 50, eventType: 'tour_ouvert', teamId: null, payload: { roundNumber: 1 } },
+      {
+        id: 51,
+        eventType: 'marker_question_presented',
+        teamId: 2,
+        payload: {
+          markerId: 31,
+          question: 'Qui mange les feuilles du chêne ?',
+          choices: ['La chenille', 'Le hérisson', 'Le renard'],
+        },
+        createdAt: new Date().toISOString(),
+      },
+    ];
+    const etat = { ...gameState, events };
+    const tenir = tenirWith({}, { surface: 'tableau', round });
+    brancher({ round });
+    const { rerender } = render(ecran({ gameState: etat, tenir }));
+    await waitFor(() => expect(etatDuMoment()).toBe('joue'));
+    expect(screen.getByTestId('gl-tenir-moment-joue')).toHaveTextContent(
+      'C’est votre tour, au tableau.',
+    );
+    expect(screen.getByTestId('gl-tenir-phase')).toHaveTextContent(
+      'Tour 1 — Le tour se joue au tableau',
+    );
+    const bloc = screen.getByTestId('gl-tenir-question-tableau');
+    expect(bloc).toHaveTextContent('Qui mange les feuilles du chêne ?');
+    expect(within(bloc).getAllByRole('listitem')).toHaveLength(3);
+    expect(bloc.querySelectorAll('input, button')).toHaveLength(0);
+    // Décision 27 : pendant la question, le plateau se floute (la réponse ne se lit pas dessus).
+    expect(screen.getByTestId('gl-tenir-plateau')).toHaveClass('is-question-ouverte');
+    expect(gestesMontres()).toEqual([]);
+    expect(findForbiddenString(screen.getByTestId('gl-tenir-equipe').textContent)).toBeNull();
+
+    // Une autre équipe, au même instant : la phrase de toujours, ni question ni flou.
+    rerender(ecran({ gameState: etat, tenir, teamId: 3 }));
+    await waitFor(() =>
+      expect(screen.getByTestId('gl-tenir-moment-joue')).toHaveTextContent(
+        'Le tour se joue au tableau.',
+      ),
+    );
+    expect(screen.queryByTestId('gl-tenir-question-tableau')).toBeNull();
+    expect(screen.getByTestId('gl-tenir-plateau')).not.toHaveClass('is-question-ouverte');
+    expect(screen.getByTestId('gl-tenir-phase')).toHaveTextContent(
+      'Tour 1 — Le tour se joue au tableau',
+    );
+  });
+
+  test('au tableau, au poste du prof : le bandeau et la carte restent ceux du poste', async () => {
+    const round = { number: 1, phase: 'jeu', equipeActiveId: 2 };
+    brancher({ round });
+    render(ecran({ tenir: tenirWith({}, { surface: 'tableau', round }), agirPourEquipe: true }));
+    await waitFor(() => expect(screen.getByTestId('gl-tenir-phase')).toBeInTheDocument());
+    expect(screen.getByTestId('gl-tenir-phase')).toHaveTextContent('Tour 1 — À vous de jouer');
+    expect(screen.getByTestId('gl-tenir-moment')).not.toHaveTextContent(
+      'C’est votre tour, au tableau.',
+    );
+  });
+
   test('la main ailleurs : « Lina répond… », aucun geste ; l’écran se rallume à l’échéance', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
