@@ -17,7 +17,7 @@ export function GLAppBanners({
   isGuestMode = false,
   onQuitGuest,
   onGuestLogin,
-  /** Vitrine `?demo=parents` : libellé adapté, mêmes boutons. */
+  /** Vitrine `?demo=parents` : libellé adapté, « Quitter la découverte ». */
   guestDemoProfile = null,
   /** Borne `?kiosque=1` : aucun bouton, rappel de la remise à zéro. */
   kioskMode = false,
@@ -33,6 +33,12 @@ export function GLAppBanners({
   tourOuvertLabel = null,
   onGoToTour = null,
 }) {
+  const sortieInvite =
+    typeof onGuestLogin === 'function'
+      ? onGuestLogin
+      : typeof onQuitGuest === 'function'
+        ? onQuitGuest
+        : null;
   return (
     <>
       {tourOuvertLabel ? (
@@ -92,21 +98,24 @@ export function GLAppBanners({
             <span>
               {guestDemoProfile === 'parents'
                 ? 'Vous voyez le jeu comme votre enfant. Rien de ce que vous faites ici n’est enregistré.'
-                : 'Connecte-toi pour jouer une vraie partie et poursuivre l’aventure.'}
+                : 'Connecte-toi pour continuer l’aventure.'}
             </span>
           </div>
-          <div className="impersonation-banner-actions">
-            {typeof onGuestLogin === 'function' ? (
-              <GLButton type="button" size="sm" variant="primary" onClick={onGuestLogin}>
-                Se connecter
+          {/* Un seul geste de sortie : « Se connecter » et « Quitter la découverte » menaient au
+              même écran (audit du 14/12/2026, O3). Les parents ne se connectent pas. */}
+          {sortieInvite ? (
+            <div className="impersonation-banner-actions">
+              <GLButton
+                type="button"
+                size="sm"
+                variant="primary"
+                onClick={sortieInvite}
+                data-testid="gl-guest-banner-exit"
+              >
+                {guestDemoProfile === 'parents' ? 'Quitter la découverte' : 'Retour à la connexion'}
               </GLButton>
-            ) : null}
-            {typeof onQuitGuest === 'function' ? (
-              <GLButton type="button" size="sm" onClick={onQuitGuest}>
-                Quitter la découverte
-              </GLButton>
-            ) : null}
-          </div>
+            </div>
+          ) : null}
         </div>
       ) : null}
 

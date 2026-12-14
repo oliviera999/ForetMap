@@ -29,7 +29,7 @@ test.describe('Gnomes & Licornes — modes de démonstration', () => {
     });
     // Le chemin renvoie au plateau de démonstration.
     await page.getByRole('button', { name: 'Essayer le plateau' }).click();
-    await expect(page.getByTestId('gl-guest-demo-dice-fab')).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator('[data-geste="lancer"]')).toBeVisible({ timeout: 30_000 });
   });
 
   test('?kiosque=1 : écran d’accueil, aucune sortie, bandeau de borne', async ({ page }) => {
@@ -49,7 +49,7 @@ test.describe('Gnomes & Licornes — modes de démonstration', () => {
 
     await expect(page.getByText('Borne de démonstration')).toBeVisible({ timeout: 30_000 });
     await expect(page.getByText(/après 60 s sans geste/)).toBeVisible();
-    await expect(page.getByTestId('gl-guest-demo-dice-fab')).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator('[data-geste="lancer"]')).toBeVisible({ timeout: 30_000 });
     await expect(page.getByRole('button', { name: 'Quitter la découverte' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Se connecter' })).toHaveCount(0);
   });

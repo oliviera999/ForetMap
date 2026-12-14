@@ -81,6 +81,8 @@ export function GLAuthView({
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
   const [busy, setBusy] = useState(false);
+  /** Entrée en découverte en cours : « … » se lit sur son lien, pas sur « Franchir le miroir ». */
+  const [guestBusy, setGuestBusy] = useState(false);
   const [showForgot, setShowForgot] = useState(false);
   const [forgotEmail, setForgotEmail] = useState('');
   const [resetToken, setResetToken] = useState('');
@@ -183,6 +185,7 @@ export function GLAuthView({
 
   async function enterGuestMode() {
     setBusy(true);
+    setGuestBusy(true);
     setError('');
     setInfo('');
     try {
@@ -196,6 +199,7 @@ export function GLAuthView({
       setError(err.message || 'Mode découverte indisponible');
     } finally {
       setBusy(false);
+      setGuestBusy(false);
     }
   }
 
@@ -321,8 +325,8 @@ export function GLAuthView({
               onKeyDown={onKeyDown}
             />
           </GLField>
-          <GLButton type="submit" variant="primary" loading={busy}>
-            {busy ? '…' : GL_AUTH_CTA_LABEL}
+          <GLButton type="submit" variant="primary" loading={busy && !guestBusy}>
+            {busy && !guestBusy ? '…' : GL_AUTH_CTA_LABEL}
           </GLButton>
           <div className="gl-auth-liens" data-testid="gl-auth-liens">
             <button
@@ -355,8 +359,9 @@ export function GLAuthView({
                 className="gl-auth-lien"
                 onClick={enterGuestMode}
                 disabled={busy}
+                aria-busy={guestBusy || undefined}
               >
-                Découvrir sans compte
+                {guestBusy ? 'Découvrir sans compte…' : 'Découvrir sans compte'}
               </button>
             ) : null}
             {allowGoogle ? (

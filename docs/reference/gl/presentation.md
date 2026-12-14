@@ -36,7 +36,7 @@ ne réussit seul. Le socle du récit est dans [Les deux peuples du seuil](lore-d
 | Rôle                   | Qui c'est                                                                            | Ce qu'il peut faire                                                                                                                          |
 | ---------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Joueur**             | Un élève, avec pseudo et mot de passe (ou compte du lycée, ou compte ForetMap relié) | Depuis son compte, à la maison : « Mon sac », le carnet, la nature, le Marché, son journal ; pendant le tour, regarder l'écran de son équipe |
-| **Invité**             | Un visiteur sans compte (mode découverte, vitrine des parents)                       | Regarder seulement : le monde du jeu et les contenus de nature                                                                               |
+| **Invité**             | Un visiteur sans compte (mode découverte, vitrine des parents)                       | Regarder le monde du jeu et les contenus de nature ; jouer un tour d'essai dans la vitrine, sans rien enregistrer                            |
 | **MJ** (maître du jeu) | Un enseignant                                                                        | Mener la partie : console, équipes, tours, demandes, contenus, comptes des élèves                                                            |
 | **Admin**              | Un enseignant avec les droits d'administration                                       | Tout ce que fait le MJ, plus les réglages de la plateforme : modules, réglages du jeu, marque, intro, aide                                   |
 
@@ -100,6 +100,28 @@ cinq onglets tiennent dans la barre du bas. Olu, le narrateur, accompagne l'él�
   bandeau de l'équipe avec son tiroir « L'équipe ».
 - **La projection** : le plateau, les équipes, la Lumière de la classe, le carnet de la classe, l'erreur du jour
   d'Olu ; jamais une bourse. La musique du monde se joue là.
+
+### Pour un visiteur, sans compte
+
+Le lien « Découvrir sans compte » de l'écran de connexion ouvre l'onglet **« Découverte »** : une vitrine qui montre
+une tablette d'équipe de « Tenir à deux », la même que celle de la classe — le plateau du premier monde avec ses
+cases gravées, la figurine de l'équipe et son fanion (une vraie mascotte du jeu), le bandeau du tour et la carte du
+moment, Olu en dessous. Le visiteur joue le tour comme une équipe :
+
+1. « Lancer les dés » : deux dés ; la carte dit de combien l'équipe avance, et la figurine marche de case en case ;
+2. « Fouiller » : deux fouilles par tour ; la lanterne suit le doigt, et chaque toucher répond « froid », « tiède »
+   ou « chaud », ou trouve une page (l'oiseau se pose là où l'on a touché) ;
+3. « Lire » : la page trouvée s'ouvre, avec le texte du carnet de Sélène ;
+4. le tour fini, le voile avance, puis le tour suivant s'ouvre tout seul.
+
+Quand les quatre pages du début sont lues, « Le journal s’interrompt ici » : le visiteur apprend que son compte,
+c'est le prof qui le donne, avec « Retour à la connexion » (et « J’ai le code de la classe » quand l'écran sait
+l'ouvrir). La vitrine des parents renvoie à sa page, la borne propose de recommencer.
+
+**Rien n'est enregistré**, et la vitrine simplifie : les dés sont tirés sur l'appareil, les cases ne jouent pas (ni
+question, ni effet), une page se trouve sans question, en touchant dessus ou tout près, et le voile ne recouvre
+jamais l'équipe. Aucune monnaie n'y apparaît. Les pages montrées sont les quatre premières du carnet, choisies pour
+la découverte.
 
 ### Pour le prof
 

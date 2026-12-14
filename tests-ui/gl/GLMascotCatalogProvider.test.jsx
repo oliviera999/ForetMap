@@ -91,4 +91,14 @@ describe('GLMascotCatalogProvider — tablette d’équipe et projection', () =>
     await waitFor(() => expect(screen.getByTestId('pack-renderer')).toBeTruthy());
     expect(apiGlMock.mock.calls.map(([p]) => p)).toEqual(['/api/gl/mascots']);
   });
+
+  // Audit du 14/12/2026 : la vitrine « Découvrir sans compte » montrait l'avatar de repli — le
+  // shell monte le provider sans jeton pour un invité, rien n'était chargé.
+  test('vitrine de découverte (`affichage`) : le catalogue de rendu, le pack animé', async () => {
+    apiGlMock.mockResolvedValue({ mascots: [PACK], temoin: null });
+    const { container } = plateau({ token: null, affichage: true });
+    await waitFor(() => expect(screen.getByTestId('pack-renderer')).toBeTruthy());
+    expect(container.querySelector('[data-renderer="gl-fallback"]')).toBeNull();
+    expect(apiGlMock.mock.calls.map(([p]) => p)).toEqual(['/api/gl/mascots/affichage']);
+  });
 });

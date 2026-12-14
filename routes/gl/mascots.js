@@ -9,6 +9,8 @@ const {
   requireGlAuth,
   requireGlAuthOrProjection,
   requireGlPermission,
+  authenticateGl,
+  isGlGuest,
 } = require('../../middleware/requireGlAuth');
 const {
   getGlMascotCatalogParts,
@@ -166,15 +168,37 @@ router.get(
 );
 
 /**
+ * Le catalogue de rendu s'ouvre aussi à l'invité de la découverte (vitrine « Découvrir sans
+ * compte », sans tablette ni projection) : la vitrine montre une figurine animée, comme une
+ * vraie table, et plus l'avatar de repli. Il y passe par `gl.read`, la permission de lecture du
+ * rôle invité ; tout autre jeton suit `requireGlAuthOrProjection`, inchangé.
+ */
+async function requireGlAffichage(req, res, next) {
+  let result;
+  try {
+    result = await authenticateGl(req);
+  } catch (err) {
+    return next(err);
+  }
+  const glAuth = result?.ok ? result.glAuth : null;
+  if (glAuth && isGlGuest(glAuth) && !glAuth.teamSession && !glAuth.projection) {
+    return requireGlPermission('gl.read')(req, res, next);
+  }
+  return requireGlAuthOrProjection(req, res, next);
+}
+
+/**
  * GET /api/gl/mascots/affichage — catalogue **de rendu** pour les écrans qui affichent les
- * mascottes sans en choisir (tablette d'équipe, projection) : `{ mascots, temoin }`, où
- * `mascots` = les packs publiés sans celui de l'oiseau témoin et `temoin` = l'entrée de ce pack
- * (ou `null`). Aucune donnée d'élève, aucune assignation. Ouvert à un compte, à une session
- * d'équipe et à un jeton de projection. `GET /api/gl/mascots/temoin` reste servie.
+ * mascottes sans en choisir (tablette d'équipe, projection, vitrine de découverte) :
+ * `{ mascots, temoin }`, où `mascots` = les packs publiés sans celui de l'oiseau témoin et
+ * `temoin` = l'entrée de ce pack (ou `null`). Aucune donnée d'élève, aucune assignation : les
+ * images des packs publiés sont déjà servies publiquement sous `/uploads`. Ouvert à un compte,
+ * à une session d'équipe, à un jeton de projection et à l'invité de la découverte.
+ * `GET /api/gl/mascots/temoin` reste servie.
  */
 router.get(
   '/affichage',
-  requireGlAuthOrProjection,
+  requireGlAffichage,
   asyncHandler(async (_req, res) => {
     const { choix, temoin } = await getGlMascotCatalogParts();
     return res.json({ mascots: choix, temoin });

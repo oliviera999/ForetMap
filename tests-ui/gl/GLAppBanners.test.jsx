@@ -73,7 +73,21 @@ describe('GLAppBanners', () => {
 });
 
 describe('GLAppBanners — modes de démonstration', () => {
-  test('vitrine parents : libellé dédié, boutons conservés', () => {
+  test('mode découverte : un seul bouton de sortie, « Retour à la connexion »', () => {
+    const quit = vi.fn();
+    render(<GLAppBanners isGuestMode onQuitGuest={quit} onGuestLogin={quit} />);
+    expect(screen.getByText('Mode découverte')).toBeInTheDocument();
+    expect(screen.getByText('Connecte-toi pour continuer l’aventure.')).toBeInTheDocument();
+    expect(screen.queryByText(/vraie partie/)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Se connecter' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Quitter la découverte' })).toBeNull();
+    const sorties = screen.getAllByRole('button');
+    expect(sorties).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Retour à la connexion' }));
+    expect(quit).toHaveBeenCalledTimes(1);
+  });
+
+  test('vitrine parents : libellé dédié, un seul bouton « Quitter la découverte »', () => {
     const onQuitGuest = vi.fn();
     render(<GLAppBanners isGuestMode guestDemoProfile="parents" onQuitGuest={onQuitGuest} />);
     expect(screen.getByText('Mode découverte · parents')).toBeInTheDocument();

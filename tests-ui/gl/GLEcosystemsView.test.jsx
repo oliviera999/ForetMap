@@ -128,4 +128,34 @@ describe('GLEcosystemsView', () => {
     expect(screen.queryByRole('button')).toBeNull();
     expect(document.body.textContent).not.toMatch(/Marquer|étudié|J['’]ai lu|Marque-le/);
   });
+
+  // Audit du 14/12/2026 (M8) : sans chapitre, l'écran dit qu'il n'a rien à montrer, et il tutoie.
+  test('sans chapitre : un état vide explicite, pas un titre seul', () => {
+    render(<GLEcosystemsView gameState={null} />);
+    expect(screen.getByRole('heading', { name: 'Les biomes' })).toBeInTheDocument();
+    expect(screen.getByTestId('gl-biomes-vide')).toHaveTextContent(
+      'Aucun biome à montrer pour le moment.',
+    );
+    expect(document.body.textContent).not.toMatch(/Biotope non renseigné/);
+  });
+
+  test('plusieurs écosystèmes : la consigne tutoie', () => {
+    render(
+      <GLEcosystemsView
+        gameState={{
+          game: {
+            biotope_markdown: '## Désert chaud (Sahara)\n\nSec',
+            biocenose_markdown: "## Jungle d'Afrique centrale\n\nHumide",
+            chapter_biomes: [
+              { slug: 'sahara', nom: 'Désert chaud (Sahara)' },
+              { slug: 'jungle_afc', nom: "Jungle d'Afrique centrale" },
+            ],
+          },
+        }}
+      />,
+    );
+    expect(screen.getByText(/Choisis un écosystème/)).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/Choisissez/);
+    expect(screen.queryByTestId('gl-biomes-vide')).toBeNull();
+  });
 });

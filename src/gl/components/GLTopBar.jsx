@@ -42,8 +42,6 @@ export function GLTopBar({
   onGlViewModeNative = null,
   onGlViewModePlayer = null,
   isGuestMode = false,
-  /** Borne de démonstration (`?kiosque=1`) : aucune sortie possible depuis l'écran. */
-  kioskMode = false,
   /**
    * Mode séance (console du prof, écran « Jouer le tour ») : `{ partie, tour }`. La barre se
    * réduit à une ligne ; « Menu » redéplie les onglets et le compte.
@@ -193,11 +191,8 @@ export function GLTopBar({
   const userChrome = isGuestMode ? (
     <div className="gl-user">
       <span className="gl-user-name">{auth?.displayName || 'Visiteur'}</span>
-      {kioskMode ? null : (
-        <button type="button" className="gl-logout" onClick={onLogout}>
-          Quitter la découverte
-        </button>
-      )}
+      {/* Pas de bouton de sortie ici : le bandeau « Mode découverte » porte le seul geste
+          (« Retour à la connexion », ou « Quitter la découverte » pour les parents). */}
       {commandes}
     </div>
   ) : (

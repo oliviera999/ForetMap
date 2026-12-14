@@ -834,7 +834,9 @@ export function GLGameBoard({
               '--gl-team-color': team.color || '#22c55e',
             }}
             title={table && team.titre ? `${team.name} — ${team.titre}` : team.name}
-            aria-selected={isSelected}
+            // Un bouton n'accepte pas `aria-selected` (axe, `aria-allowed-attr`) : l'équipe
+            // sélectionnée se dit par `aria-pressed`, comme la figurine sélectionnable.
+            aria-pressed={isSelected}
             data-team-id={team.id}
             data-team-mascot={team.mascot_id || ''}
             onClick={(event) => {
