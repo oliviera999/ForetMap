@@ -2,6 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { apiGL } from '../services/apiGL.js';
 import { useGlNarrator } from './useGlNarrator.js';
 import { TENIR_OLU_FALLBACK } from '../constants/tenirTextes.js';
+import {
+  ligneConvient,
+  lignesLesPlusPrecises,
+  MOMENTS_A_QUAND,
+} from '../../shared/glOluQuandCore.js';
 
 // J21 (audit 30/11/2026) : un catalogue et une lecture en cours par partie (le catalogue est
 // servi par partie). Un échec n'est pas retenu : la lecture renvoie un vide marqué `echec`, et
@@ -39,16 +44,16 @@ export function resetGlTenirOluCache() {
   loading.clear();
 }
 
-/** Substitue `{equipe}`, `{n}`, `{biome}` (miroir de `lib/glTenirOlu.js`). */
+/** Substitue `{equipe}`, `{n}`, `{biome}`, `{case}` (miroir de `lib/glTenirOlu.js`). */
 export function renderOluLine(texte, vars = {}) {
-  return String(texte || '').replace(/\{(equipe|n|biome)\}/g, (m, key) =>
+  return String(texte || '').replace(/\{(equipe|n|biome|case)\}/g, (m, key) =>
     vars[key] != null && vars[key] !== '' ? String(vars[key]) : m,
   );
 }
 
-/** Toutes les variables de `texte` (`{equipe}`, `{n}`, `{biome}`) ont-elles une valeur ? */
+/** Toutes les variables de `texte` (`{equipe}`, `{n}`, `{biome}`, `{case}`) ont-elles une valeur ? */
 export function lignePleine(texte, vars = {}) {
-  const manquantes = String(texte || '').match(/\{(equipe|n|biome)\}/g) || [];
+  const manquantes = String(texte || '').match(/\{(equipe|n|biome|case)\}/g) || [];
   return manquantes.every((m) => {
     const v = vars[m.slice(1, -1)];
     return v != null && v !== '';
@@ -108,7 +113,13 @@ export function ligneErreurDuJour(round, teamNames = new Map(), lignes = []) {
  * lecture, la bulle ne dit que la ligne d'un de ces évènements de l'équipe, sinon elle se tait.
  */
 export const EVENEMENTS_PROPRES_A_L_ETAT = Object.freeze({
-  question: Object.freeze(['qcm_answer', 'relance_bonus', 'pas_encore']),
+  // La question posée (lot L1) : « trente secondes de débat » est la ligne de l'état.
+  question: Object.freeze([
+    'marker_question_presented',
+    'qcm_answer',
+    'relance_bonus',
+    'pas_encore',
+  ]),
   fouille: Object.freeze(['fouille', 'page_trouvee', 'page_reparee', 'page_revelee']),
   sonde: Object.freeze(['chasse_sonde', 'fouille', 'page_trouvee', 'page_revelee']),
   lecture: Object.freeze(['page_lue', 'page_tenue', 'carnet_complet', 'pas_encore']),
@@ -160,6 +171,12 @@ const cleDe = (e) => e?.id ?? `${e?.eventType}-${e?.createdAt}`;
  * ligne tirée par `moment` (table servie par `GET /tenir/olu`), variables substituées côté
  * client, repli local. Les lignes `moment = oiseau` attendent la fin de l'animation de
  * l'oiseau (Olu est figé pendant : `useGlNarrator().frozen`).
+ *
+ * La phrase qui correspond (lot L1, audit du 14/12/2026 § 5.5) : seules se tirent les lignes
+ * dont le `quand` convient à l'évènement (`ligneConvient`), les plus précises d'abord
+ * (`lignesLesPlusPrecises` : une ligne à `quand` avant une générique, un double ou des dés
+ * prêtés avant le reste). Sans ligne qui convienne, Olu se tait ; les moments de
+ * `MOMENTS_A_QUAND` (jet, question, fouille, tenir, voile, sort, sonde) n'ont aucun repli.
  *
  * Ensemble unifié (M8) — « première fois » : le serveur désigne, sur l'évènement qui la
  * déclenche, la ou les lignes à dire une seule fois dans la partie (`payload.olu`). Elles
@@ -337,20 +354,26 @@ export function useGlTenirOlu({
       const payload = evt.payload || {};
       const vars = {
         equipe: teamNames.get(Number(payload.teamId ?? evt.teamId)) || '',
-        n: payload.total ?? payload.cases ?? payload.delta ?? payload.n ?? '',
+        // `pages` : le carnet complet (`carnet_complet`) compte ses pages tenues.
+        n: payload.total ?? payload.cases ?? payload.delta ?? payload.n ?? payload.pages ?? '',
         biome: payload.biome || payload.biomeSlug || '',
+        // L'arrivée sur une case la nomme (`marker_arrival`).
+        case: payload.markerLabel || '',
       };
       // Une ligne dont une variable n'a pas de valeur ne se dit pas : jamais « {equipe} » brut
-      // à l'écran (le voile, évènement de toute la classe, ne nomme aucune équipe).
+      // à l'écran (le voile, évènement de toute la classe, ne nomme aucune équipe). Lot L1 : une
+      // ligne dont le `quand` ne convient pas à l'évènement ne se dit pas non plus.
       const candidates = data.lignes.filter(
-        (l) => l.moment === moment && lignePleine(l.texte, vars),
+        (l) => l.moment === moment && lignePleine(l.texte, vars) && ligneConvient(l.quand, evt),
       );
       // Une ligne désignée par l'évènement (`payload.oluId`, ex. recul de Lumière) passe d'abord.
       const designee = evt.payload?.oluId
         ? candidates.find((l) => l.id === evt.payload.oluId) || null
         : null;
-      const chosen =
-        designee || pick(candidates, evt.id) || pick(TENIR_OLU_FALLBACK[moment] || [], 0);
+      // Repli local : jamais pour un moment où une phrase toute faite pourrait contredire
+      // l'évènement (une fouille froide, une mauvaise réponse…) ; Olu se tait.
+      const repli = MOMENTS_A_QUAND.includes(moment) ? [] : TENIR_OLU_FALLBACK[moment] || [];
+      const chosen = designee || pick(lignesLesPlusPrecises(candidates), evt.id) || pick(repli, 0);
       if (!chosen) return null;
       return {
         id: chosen.id || `${moment}-${cleDe(evt)}`,

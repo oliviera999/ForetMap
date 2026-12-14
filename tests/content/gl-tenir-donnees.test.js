@@ -38,8 +38,10 @@ const EXPECTED = {
   // 77 lignes de commentaire + 25 « première fois » (ensemble unifié, M8 ; « les comptes »,
   // dite par la tablette d'équipe, depuis le chantier « écrans de séance » ; « la sonde »,
   // chantier « décisions », lot moteur-4) + 4 erreurs du plateau 1 (olu-78 à olu-81) + 3 lignes
-  // de l'oiseau (olu-oiseau-02 à 04) — chantier « décisions », lot contenu-1.
-  'olu-lignes': ['lignes', 109],
+  // de l'oiseau (olu-oiseau-02 à 04) — chantier « décisions », lot contenu-1 — + 15 lignes des
+  // moments du tour au tableau (olu-90 à olu-104 : main, question posée, arrivée, sonde, camp,
+  // péripétie ; plan du 14/12/2026, lot L1).
+  'olu-lignes': ['lignes', 124],
   parures: ['parures', 12],
   sorts: ['sorts', 25],
 };
