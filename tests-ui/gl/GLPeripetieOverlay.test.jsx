@@ -41,6 +41,84 @@ describe('GLPeripetieOverlay', () => {
     expect(container.innerHTML).toBe('');
   });
 
+  // Lot L4a : la projection montre la péripétie sans pouvoir la passer.
+  describe('passable={false} (projection)', () => {
+    test('pas de « On passe » ; à 0 s, elle se ferme sans jamais appeler onPasser', () => {
+      vi.useFakeTimers();
+      const onPasser = vi.fn();
+      const peripetie = { id: 'per-3', texte: 'Une mangouste a volé le dé.' };
+      render(
+        <GLPeripetieOverlay
+          peripetie={peripetie}
+          teamName="Gnomes A"
+          onPasser={onPasser}
+          passable={false}
+        />,
+      );
+      expect(screen.getByText('Une mangouste a volé le dé.')).toBeInTheDocument();
+      expect(screen.getByText('30 s')).toBeInTheDocument();
+      expect(screen.queryByRole('button')).toBeNull();
+      act(() => {
+        vi.advanceTimersByTime(30000);
+      });
+      expect(screen.queryByTestId('gl-peripetie-overlay')).toBeNull();
+      act(() => {
+        vi.advanceTimersByTime(30000);
+      });
+      expect(onPasser).not.toHaveBeenCalled();
+      vi.useRealTimers();
+    });
+
+    test('fermée, elle ne revient pas au rechargement ; une nouvelle repart de 30 s', () => {
+      vi.useFakeTimers();
+      const onPasser = vi.fn();
+      const premiere = { id: 'per-4', texte: 'Premier texte.' };
+      const { rerender } = render(
+        <GLPeripetieOverlay peripetie={premiere} onPasser={onPasser} passable={false} />,
+      );
+      act(() => {
+        vi.advanceTimersByTime(30000);
+      });
+      // Rechargement : même péripétie, nouvel objet.
+      rerender(
+        <GLPeripetieOverlay peripetie={{ ...premiere }} onPasser={onPasser} passable={false} />,
+      );
+      expect(screen.queryByTestId('gl-peripetie-overlay')).toBeNull();
+      rerender(
+        <GLPeripetieOverlay
+          peripetie={{ id: 'per-5', texte: 'Second texte.' }}
+          onPasser={onPasser}
+          passable={false}
+        />,
+      );
+      expect(screen.getByText('Second texte.')).toBeInTheDocument();
+      expect(screen.getByText('30 s')).toBeInTheDocument();
+      act(() => {
+        vi.advanceTimersByTime(5000);
+      });
+      expect(screen.getByText('25 s')).toBeInTheDocument();
+      expect(onPasser).not.toHaveBeenCalled();
+      vi.useRealTimers();
+    });
+
+    test('par défaut (passable) : à 0 s, une nouvelle péripétie n’est pas passée d’office', () => {
+      vi.useFakeTimers();
+      const onPasser = vi.fn();
+      const premiere = { id: 'per-6', texte: 'Premier.' };
+      const { rerender } = render(<GLPeripetieOverlay peripetie={premiere} onPasser={onPasser} />);
+      act(() => {
+        vi.advanceTimersByTime(30000);
+      });
+      expect(onPasser).toHaveBeenCalledTimes(1);
+      const seconde = { id: 'per-7', texte: 'Seconde.' };
+      rerender(<GLPeripetieOverlay peripetie={seconde} onPasser={onPasser} />);
+      expect(onPasser).toHaveBeenCalledTimes(1);
+      expect(screen.getByText('30 s')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'On passe' })).toBeInTheDocument();
+      vi.useRealTimers();
+    });
+  });
+
   // Lot ecrans-11, étape 4 : la péripétie illustrée par la scène du monde traversé.
   describe('illustrée (table de jeu)', () => {
     const peripetie = { id: 'per-2', texte: 'Une mangouste a volé le dé.' };

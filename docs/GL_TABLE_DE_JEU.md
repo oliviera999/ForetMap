@@ -256,7 +256,7 @@ soit la surface) et sa bourse (celle de la barre). Sans partie « Tenir à deux 
 `src/gl/utils/glOverlayQueue.js` (`glOverlayQueue`, `useGlOverlay`).
 
 1. **Une seule surcouche à la fois**, dans un ordre fixe : intro → visite d'Olu → péripétie →
-   question → retour → gain ou badge → notification. La suivante attend que la précédente se
+   question → retour → verdict → dés → moment fort → gain ou badge → notification. La suivante attend que la précédente se
    ferme ; entre plusieurs qui attendent, l'ordre décide. **Le jeu passe toujours** : la
    péripétie, la question et son retour (états de la carte du moment) prennent la place tout de
    suite et ferment d'office une aide restée ouverte (intro revue, visite d'Olu — elle n'est pas
@@ -277,7 +277,10 @@ soit la surface) et sa bourse (celle de la barre). Sans partie « Tenir à deux 
 Branchés sur la file : `GLIntroOverlay` (intro), `GLTourContext` (visite), `GLPeripetieOverlay`
 (péripétie), `GLTenirEcranEquipe` (question, retour — deux lignes : ils tiennent la place, ils
 s'affichent toujours), `GLVoyageurGainToast` et `useGlRewardsFete` (gain ou badge : le panneau
-`GLRewardsPanel` du tiroir et la ligne `GLSeuilBadges` de « Mon sac »). Les bandeaux
+`GLRewardsPanel` du tiroir et la ligne `GLSeuilBadges` de « Mon sac »). En projection (lot L4a du
+plan du 14/12/2026) : `GLProjectionVerdict` (verdict) et `GLProjectionDes` (dés, dé gris du
+voile), des aides qu'une question ou une péripétie ferme d'office, montées par
+`tenir/projection/GLProjectionMoments.jsx` (fonctions pures dans `utils/glProjectionMoments.js`). Les bandeaux
 du haut de l'application (narration, tour, sort refusé) et les fenêtres qu'un élève ouvre
 lui-même (profil, bourse, « Comprendre le jeu », notifications) ne sont pas des surcouches
 automatiques : ils ne passent pas par la file.

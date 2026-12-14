@@ -15,6 +15,11 @@ const DUREE_S = 30;
  * (`monde`, table des scènes de `glMondeDeLaTable.js`), assombrie à 35 % ; le texte, le compte à
  * rebours et « On passe » sont posés sur une carte de parchemin. Clé absente ou biome hors
  * table : fond de parchemin. Sans `table` : l'affichage d'avant.
+ *
+ * `passable` (lot L4a, défaut vrai) : faux, l'écran ne fait que montrer la péripétie — la
+ * projection en lecture seule. Ni bouton « On passe », ni appel à `onPasser` : à 0 s, la
+ * surcouche se ferme d'elle-même, chez elle seulement (le poste du prof ou la tablette de
+ * l'équipe la passent pour tous).
  */
 export function GLPeripetieOverlay({
   peripetie,
@@ -23,22 +28,36 @@ export function GLPeripetieOverlay({
   busy = false,
   table = false,
   monde = null,
+  passable = true,
 }) {
-  const [reste, setReste] = useState(DUREE_S);
+  // Le compte à rebours appartient à une péripétie (son identifiant) : une nouvelle repart de
+  // 30 s dès son premier rendu, jamais du 0 laissé par la précédente.
+  const pid = peripetie ? (peripetie.id ?? '') : null;
+  const [compte, setCompte] = useState({ id: pid, reste: DUREE_S });
+  const reste = compte.id === pid ? compte.reste : DUREE_S;
+  // Non passable : la péripétie fermée à 0 s sur cet écran (son identifiant).
+  const [fermee, setFermee] = useState(null);
   useEffect(() => {
-    setReste(DUREE_S);
-    if (!peripetie) return undefined;
-    const t = setInterval(() => setReste((r) => (r > 0 ? r - 1 : 0)), 1000);
+    setCompte({ id: pid, reste: DUREE_S });
+    if (pid == null) return undefined;
+    const t = setInterval(
+      () =>
+        setCompte((c) => (c.id === pid ? { id: pid, reste: c.reste > 0 ? c.reste - 1 : 0 } : c)),
+      1000,
+    );
     return () => clearInterval(t);
-  }, [peripetie?.id]);
+  }, [pid]);
   useEffect(() => {
-    if (peripetie && reste === 0) onPasser?.(peripetie);
-  }, [reste, peripetie, onPasser]);
+    if (!peripetie || reste !== 0) return;
+    if (passable) onPasser?.(peripetie);
+    else setFermee(pid);
+  }, [reste, peripetie, pid, onPasser, passable]);
+  const montree = pid != null && fermee !== pid;
   // File des surcouches (lot ecrans-8) : la péripétie est un état de la carte du moment — elle
   // tient la place sans attendre, et ferme d'office une aide ou une annonce restée ouverte.
-  useGlOverlay('peripetie', !!peripetie);
-  const scene = useSceneDuMonde(monde, table && !!peripetie);
-  if (!peripetie) return null;
+  useGlOverlay('peripetie', montree);
+  const scene = useSceneDuMonde(monde, table && montree);
+  if (!montree) return null;
   const contenu = (
     <>
       <h2 id="gl-peripetie-titre">Péripétie{teamName ? ` — ${teamName}` : ''}</h2>
@@ -46,9 +65,11 @@ export function GLPeripetieOverlay({
       <p className="gl-hint" aria-live="polite">
         {reste} s
       </p>
-      <GLButton type="button" disabled={busy} onClick={() => onPasser?.(peripetie)}>
-        On passe
-      </GLButton>
+      {passable ? (
+        <GLButton type="button" disabled={busy} onClick={() => onPasser?.(peripetie)}>
+          On passe
+        </GLButton>
+      ) : null}
     </>
   );
   return (

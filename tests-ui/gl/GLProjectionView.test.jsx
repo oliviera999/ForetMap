@@ -68,6 +68,7 @@ import {
 import { findForbiddenString } from '../../src/shared/glGardeFousCore.js';
 import { GL_PROJECTION_SON_KEY } from '../../src/gl/components/MusicPlayer.jsx';
 import { GL_TEMPS_REEL_REFUSE } from '../../src/gl/constants/tempsReel.js';
+import { glOverlayQueue } from '../../src/gl/utils/glOverlayQueue.js';
 
 /**
  * Projection « Tenir à deux » : le plateau (composant de l'onglet Cartes) en lecture seule avec
@@ -1240,6 +1241,176 @@ describe('GLProjectionView', () => {
       await waitFor(() =>
         expect(playTourSoundMock).toHaveBeenCalledWith('bonne-reponse', { surface: 'projection' }),
       );
+    });
+  });
+
+  // Lot L4a (plan du 14/12/2026) : les moments du tour en projection — dés, dé gris, verdict,
+  // péripétie. La première lecture ne montre rien ; un évènement relu ne rejoue rien.
+  describe('les moments du tour (L4a)', () => {
+    const il_y_a = (ms) => new Date(Date.now() - ms).toISOString();
+    function partie({ surface = 'tableau', events = [], dues = [] } = {}) {
+      const etat = { events, dues, surface };
+      apiGlMock.mockImplementation((path) => {
+        if (path === '/api/gl/games/9') {
+          return Promise.resolve({
+            game: { id: 9, name: 'Classe 6e', plateau_number: 1, status: 'live' },
+            markers: [
+              { id: 1, x_pct: 5, y_pct: 20, order_index: 0 },
+              { id: 2, x_pct: 15, y_pct: 20, order_index: 1 },
+            ],
+            teams: [
+              { id: 7, name: 'Les Racines', type: 'gnome', position_marker_id: 2 },
+              { id: 8, name: 'Les Crinières', type: 'unicorn', position_marker_id: 1 },
+            ],
+            tenir: { state: { voilePosition: -1 } },
+            events: [
+              { id: 10, teamId: null, eventType: 'tour_ouvert', payload: { roundNumber: 2 } },
+              ...etat.events,
+            ],
+          });
+        }
+        if (path === '/api/gl/games/9/tenir/tour') {
+          return Promise.resolve({
+            surface: etat.surface,
+            round: { number: 2, phase: 'jeu', equipeActiveId: 7, questionsEnAttente: etat.dues },
+            teams: [
+              { id: 7, name: 'Les Racines', type: 'gnome', pathIndex: 1, auCamp: false },
+              { id: 8, name: 'Les Crinières', type: 'unicorn', pathIndex: 0, auCamp: false },
+            ],
+          });
+        }
+        if (path === '/api/gl/games/9/chasse') {
+          return Promise.resolve({ tenues: 0, total: 0, pages: [], empreintes: [], kraa: null });
+        }
+        return Promise.resolve(null);
+      });
+      return etat;
+    }
+    const jet = (id, extra = {}) => ({
+      id,
+      teamId: 7,
+      eventType: 'dice_roll',
+      createdAt: il_y_a(500),
+      payload: { mode: 'physique', faces: [5, 3], values: [5, 3], total: 8, roundNumber: 2 },
+      ...extra,
+    });
+    const reponse = (id, correct, retour) => ({
+      id,
+      teamId: 7,
+      eventType: 'qcm_answer',
+      createdAt: il_y_a(500),
+      payload: { markerId: 2, correct, choiceId: 1, ...(retour ? { retour } : {}) },
+    });
+    const peripetie = (id) => ({
+      id,
+      teamId: 7,
+      eventType: 'peripetie',
+      createdAt: il_y_a(500),
+      payload: { id: 'per-12', texte: 'Un orage éclate : la caravane s’abrite.' },
+    });
+    async function monter() {
+      const vue = render(<GLProjectionView gameId={9} token="t" refreshKey={0} />);
+      await waitFor(() => expect(screen.getByTestId('stub-board')).toBeTruthy());
+      await act(async () => {});
+      return vue;
+    }
+    async function relire(rerender, cle) {
+      rerender(<GLProjectionView gameId={9} token="t" refreshKey={cle} />);
+      await act(async () => {});
+    }
+
+    beforeEach(() => {
+      glOverlayQueue.reset();
+    });
+
+    test('première lecture : rien ; un jet nouveau : les dés et « 5 + 3 = 8 » ; relu : rien de plus', async () => {
+      const etat = partie({ events: [jet(11)] });
+      const { rerender } = await monter();
+      expect(screen.queryByTestId('gl-projection-des')).toBeNull();
+      etat.events = [...etat.events, jet(12)];
+      await relire(rerender, 1);
+      const des = await screen.findByTestId('gl-projection-des');
+      expect(des).toHaveAttribute('data-mode', 'physique');
+      expect(within(des).getByTestId('gl-projection-des-texte')).toHaveTextContent('5 + 3 = 8');
+      // Aucune bourse, aucun mot interdit.
+      expect(findForbiddenString(des.textContent)).toBeNull();
+      await waitFor(() => expect(screen.queryByTestId('gl-projection-des')).toBeNull(), {
+        timeout: 4000,
+      });
+      // Le même jet relu (rechargement) ne se rejoue pas.
+      await relire(rerender, 2);
+      await act(async () => {
+        await new Promise((r) => setTimeout(r, 50));
+      });
+      expect(screen.queryByTestId('gl-projection-des')).toBeNull();
+    });
+
+    test('le verdict : « Les Racines : pas encore », puis le retour servi', async () => {
+      const etat = partie();
+      const { rerender } = await monter();
+      etat.events = [reponse(13, false, 'Pas encore. Le vent ne mange pas de figues.')];
+      await relire(rerender, 1);
+      const verdict = await screen.findByTestId('gl-projection-verdict');
+      expect(verdict).toHaveTextContent('Les Racines : pas encore');
+      expect(within(verdict).getByTestId('gl-projection-verdict-retour')).toHaveTextContent(
+        'Le vent ne mange pas de figues.',
+      );
+      expect(findForbiddenString(verdict.textContent)).toBeNull();
+    });
+
+    test('une réponse déjà là à l’ouverture de la projection : pas de verdict', async () => {
+      partie({ events: [reponse(13, true)] });
+      await monter();
+      expect(screen.queryByTestId('gl-projection-verdict')).toBeNull();
+    });
+
+    test('jamais par-dessus une question posée : les dés attendent derrière elle', async () => {
+      const presentee = {
+        id: 14,
+        teamId: 7,
+        eventType: 'marker_question_presented',
+        createdAt: il_y_a(500),
+        payload: { markerId: 2, question: 'Qui disperse les graines ?', choices: ['A', 'B'] },
+      };
+      const etat = partie({ events: [presentee], dues: [{ teamId: 7, markerId: 2 }] });
+      const { rerender } = await monter();
+      expect(screen.getByTestId('gl-projection-question')).toBeTruthy();
+      etat.events = [presentee, jet(15, { teamId: 8 })];
+      await relire(rerender, 1);
+      expect(screen.getByTestId('gl-projection-question')).toBeTruthy();
+      expect(screen.queryByTestId('gl-projection-des')).toBeNull();
+    });
+
+    test('la péripétie : son texte en plein écran, sans « On passe » ; passée ailleurs : rien', async () => {
+      const etat = partie({ events: [peripetie(16)] });
+      const { rerender } = await monter();
+      const overlay = await screen.findByTestId('gl-peripetie-overlay');
+      expect(overlay).toHaveTextContent('Un orage éclate : la caravane s’abrite.');
+      expect(overlay).toHaveTextContent('Les Racines');
+      expect(within(overlay).queryByRole('button')).toBeNull();
+      etat.events = [
+        peripetie(16),
+        { id: 17, teamId: 7, eventType: 'peripetie_passee', payload: { id: 'per-12' } },
+      ];
+      await relire(rerender, 1);
+      await waitFor(() => expect(screen.queryByTestId('gl-peripetie-overlay')).toBeNull());
+    });
+
+    test('surface « Tablettes » : ni dés, ni verdict, ni péripétie ; le dé gris du voile, si', async () => {
+      const etat = partie({ surface: 'tablettes', events: [peripetie(16)] });
+      const { rerender } = await monter();
+      expect(screen.queryByTestId('gl-peripetie-overlay')).toBeNull();
+      etat.events = [peripetie(16), jet(18), reponse(19, true)];
+      await relire(rerender, 1);
+      expect(screen.queryByTestId('gl-projection-des')).toBeNull();
+      expect(screen.queryByTestId('gl-projection-verdict')).toBeNull();
+      etat.events = [
+        ...etat.events,
+        { id: 20, eventType: 'voile_avance', createdAt: il_y_a(500), payload: { total: 4 } },
+      ];
+      await relire(rerender, 2);
+      const des = await screen.findByTestId('gl-projection-des');
+      expect(des).toHaveAttribute('data-type', 'gris');
     });
   });
 });

@@ -22,6 +22,7 @@ import { GLPageTexte } from '../GLPageTexte.jsx';
 import { GLMascotCatalogProvider } from '../../context/GLMascotCatalogContext.jsx';
 import { useGlOverlay } from '../../utils/glOverlayQueue.js';
 import { GLMomentFort } from './GLMomentFort.jsx';
+import { GLProjectionMoments } from './projection/GLProjectionMoments.jsx';
 import { mondeEnCours, racineDuMonde } from '../../utils/glMondeDeLaTable.js';
 import { useGlTourSons } from '../../hooks/useGlTourSons.js';
 import { GL_TEMPS_REEL_REFUSE } from '../../constants/tempsReel.js';
@@ -588,6 +589,17 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                 equipe={teams.find((t) => Number(t.id) === questionMontree.teamId)?.name || ''}
               />
             ) : null}
+            {/* Les moments du tour (lot L4a) : dés, dé gris, verdict, péripétie — sur le plateau,
+              jamais par-dessus une question posée (file des surcouches). */}
+            <GLProjectionMoments
+              pret={Boolean(state && tour)}
+              events={state?.events}
+              round={round}
+              teams={teams}
+              tableau={tour?.surface === 'tableau'}
+              table={table.active}
+              monde={monde}
+            />
             <aside className="gl-projection__cote" data-testid="gl-projection-cote">
               <ul className="gl-projection__teams" aria-label="Les équipes">
                 {(tour?.teams || []).map((t) => (
