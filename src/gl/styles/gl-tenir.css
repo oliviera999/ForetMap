@@ -3407,3 +3407,73 @@
     var(--gl-lanterne-ombre) 100%
   );
 }
+
+/* Projection — moments (L4a) */
+/* Les dés et le verdict, au tableau : une carte posée au centre du plateau (même zone que la
+   question de case), lisible du fond de la salle. Jamais par-dessus une question : la file des
+   surcouches les ferme quand elle s'ouvre. Aucun clic (rien à toucher). */
+.gl-projection-des,
+.gl-projection-verdict {
+  grid-area: plateau;
+  align-self: center;
+  justify-self: center;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: 0.4em;
+  box-sizing: border-box;
+  max-width: min(92%, 30em);
+  padding: 0.7em 1.1em;
+  border: 2px solid var(--gl-border);
+  border-radius: var(--gl-radius-lg);
+  background: var(--gl-surface);
+  box-shadow: var(--gl-shadow-lg);
+  pointer-events: none;
+  text-align: center;
+}
+.gl-projection-des__cubes {
+  display: flex;
+  gap: 0.6em;
+}
+/* Les cubes de `GLDiceCube`, en grand (le cube garde son roulement et son mouvement réduit). */
+.gl-projection-des .gl-dice-cube {
+  width: 3.4em;
+  height: 3.4em;
+  perspective: 9em;
+}
+.gl-projection-des .gl-dice-cube__inner {
+  padding: 0.4em;
+  border-width: 3px;
+}
+.gl-projection-des .gl-dice-cube__pip {
+  width: 0.6em;
+  height: 0.6em;
+}
+/* Le dé gris du voile : une face grise, des points clairs. */
+.gl-projection-des--gris .gl-dice-cube__inner {
+  background: var(--ink-muted);
+  border-color: var(--ink-muted);
+}
+.gl-projection-des--gris .gl-dice-cube__pip {
+  background: var(--gl-surface-muted);
+}
+.gl-projection-des__texte {
+  margin: 0;
+  font-size: 1.6em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.gl-projection-verdict__titre {
+  margin: 0;
+  font-size: 1.5em;
+  line-height: 1.2;
+}
+.gl-projection-verdict--juste .gl-projection-verdict__titre {
+  color: var(--gl-ink-success);
+}
+.gl-projection-verdict__retour {
+  margin: 0;
+  font-size: 1.1em;
+  line-height: 1.3;
+  text-wrap: pretty;
+}
