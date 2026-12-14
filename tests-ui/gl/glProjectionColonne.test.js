@@ -1,0 +1,396 @@
+import { describe, test, expect } from 'vitest';
+import {
+  actionDeLEquipeActive,
+  casesAVenirEnProjection,
+  compteursDEquipe,
+  equipesQuiSuivent,
+  ordreDuTour,
+  pagesEnAttenteDeLecteur,
+  phraseDArrivee,
+  sablierDEquipe,
+} from '../../src/gl/utils/glProjectionColonne.js';
+import { tenirCaseEffetSummary } from '../../src/shared/glTenirCaseEffetCore.js';
+import { findForbiddenString } from '../../src/shared/glGardeFousCore.js';
+
+/**
+ * Lot L4b (plan « le tour au tableau », 14/12/2026) — la colonne de la projection : qui joue,
+ * quoi faire, qui suit, le sablier de l'équipe, la phrase d'arrivée, les cases à venir, les
+ * pages qui attendent un lecteur.
+ */
+const T0 = Date.parse('2026-12-14T10:00:00.000Z');
+const a = (ms) => new Date(T0 + ms).toISOString();
+
+const LICORNES = {
+  id: 3,
+  name: 'Licornes A',
+  type: 'unicorn',
+  hasRolledDiceThisRound: false,
+  desProchainJet: 2,
+};
+const GNOMES = { id: 5, name: 'Gnomes B', type: 'gnome', hasRolledDiceThisRound: false };
+const ROUND = { number: 2, phase: 'jeu', equipeActiveId: 3, ordre: [5, 3, 8] };
+
+describe('actionDeLEquipeActive — la bande « {équipe} : lancez les dés » (T5)', () => {
+  test('pas encore lancé : lancez les dés ; un seul dé dû : lancez le dé', () => {
+    expect(actionDeLEquipeActive({ round: ROUND, team: LICORNES })).toEqual({
+      texte: 'Licornes A : lancez les dés',
+    });
+    expect(
+      actionDeLEquipeActive({ round: ROUND, team: { ...LICORNES, desProchainJet: 1 } }).texte,
+    ).toBe('Licornes A : lancez le dé');
+  });
+
+  test('une question posée passe avant tout', () => {
+    expect(
+      actionDeLEquipeActive({
+        round: ROUND,
+        team: { ...LICORNES, hasRolledDiceThisRound: true },
+        questionPosee: true,
+      }).texte,
+    ).toBe('Licornes A : répondez à la question');
+  });
+
+  test('après le jet : fouillez tant qu’il reste des fouilles, sinon « a joué »', () => {
+    const lance = { ...LICORNES, hasRolledDiceThisRound: true };
+    expect(
+      actionDeLEquipeActive({ round: ROUND, team: { ...lance, fouilles: { restantes: 2 } } }).texte,
+    ).toBe('Licornes A : fouillez le paysage');
+    expect(
+      actionDeLEquipeActive({ round: ROUND, team: { ...lance, fouilles: { restantes: 0 } } }).texte,
+    ).toBe('Licornes A a joué');
+    // Fouilles non servies (avant L3) : « a joué ».
+    expect(actionDeLEquipeActive({ round: ROUND, team: lance }).texte).toBe('Licornes A a joué');
+  });
+
+  test('hors jeu, sans équipe active, ou pour une autre équipe : rien', () => {
+    expect(actionDeLEquipeActive({ round: { ...ROUND, phase: 'souffle' }, team: LICORNES })).toBe(
+      null,
+    );
+    expect(
+      actionDeLEquipeActive({ round: { ...ROUND, equipeActiveId: null }, team: LICORNES }),
+    ).toBe(null);
+    expect(actionDeLEquipeActive({ round: ROUND, team: GNOMES })).toBe(null);
+    expect(actionDeLEquipeActive({ round: null, team: LICORNES })).toBe(null);
+    expect(actionDeLEquipeActive()).toBe(null);
+  });
+});
+
+describe('ordreDuTour — « Puis : … »', () => {
+  const teams = [LICORNES, GNOMES, { id: 8, name: 'Gnomes C', type: 'gnome' }];
+
+  test('conforme à round.ordre, l’équipe active marquée', () => {
+    expect(ordreDuTour(ROUND, teams)).toEqual([
+      { id: 5, name: 'Gnomes B', active: false },
+      { id: 3, name: 'Licornes A', active: true },
+      { id: 8, name: 'Gnomes C', active: false },
+    ]);
+  });
+
+  test('une équipe inconnue est sautée ; sans ordre, rien', () => {
+    expect(ordreDuTour({ ordre: [9, 5] }, teams)).toEqual([
+      { id: 5, name: 'Gnomes B', active: false },
+    ]);
+    expect(ordreDuTour(null, teams)).toEqual([]);
+  });
+
+  test('les équipes qui suivent l’équipe active ; la dernière n’en a pas', () => {
+    expect(equipesQuiSuivent(ROUND, teams).map((t) => t.name)).toEqual(['Gnomes C']);
+    expect(equipesQuiSuivent({ ...ROUND, equipeActiveId: 5 }, teams).map((t) => t.name)).toEqual([
+      'Licornes A',
+      'Gnomes C',
+    ]);
+    expect(equipesQuiSuivent({ ...ROUND, equipeActiveId: 8 }, teams)).toEqual([]);
+    expect(equipesQuiSuivent({ ...ROUND, equipeActiveId: null }, teams)).toEqual([]);
+  });
+});
+
+describe('sablierDEquipe — le sablier de l’équipe active (T7)', () => {
+  const EVENTS = [
+    { id: 1, eventType: 'tour_ouvert', payload: { roundNumber: 2 }, createdAt: a(-60000) },
+    {
+      id: 2,
+      eventType: 'tour_phase',
+      payload: { roundNumber: 2, phase: 'jeu' },
+      createdAt: a(0),
+    },
+  ];
+
+  test('départ à l’entrée en jeu, puis à chaque « Équipe suivante »', () => {
+    expect(
+      sablierDEquipe({
+        round: ROUND,
+        events: EVENTS,
+        equipeSecondes: 180,
+        maintenant: T0 + 30000,
+        surface: 'tableau',
+      }),
+    ).toEqual({ secondes: 180, restantSecondes: 150 });
+    const apres = [
+      ...EVENTS,
+      {
+        id: 3,
+        eventType: 'turn_change',
+        payload: { teamId: 3, roundNumber: 2 },
+        createdAt: a(100000),
+      },
+    ];
+    expect(
+      sablierDEquipe({
+        round: ROUND,
+        events: apres,
+        equipeSecondes: 180,
+        maintenant: T0 + 110000,
+        surface: 'tableau',
+      }),
+    ).toEqual({ secondes: 180, restantSecondes: 170 });
+    // Sonné : zéro, jamais négatif.
+    expect(
+      sablierDEquipe({
+        round: ROUND,
+        events: apres,
+        equipeSecondes: 180,
+        maintenant: T0 + 900000,
+        surface: 'tableau',
+      }).restantSecondes,
+    ).toBe(0);
+  });
+
+  test('un passage de main d’un autre tour ne compte pas', () => {
+    const autres = [
+      { id: 0, eventType: 'turn_change', payload: { roundNumber: 1 }, createdAt: a(20000) },
+      ...EVENTS,
+    ];
+    expect(
+      sablierDEquipe({
+        round: ROUND,
+        events: autres,
+        equipeSecondes: 60,
+        maintenant: T0 + 10000,
+        surface: 'tableau',
+      }),
+    ).toEqual({ secondes: 60, restantSecondes: 50 });
+  });
+
+  test('nul hors du tableau, hors jeu, sans durée ou sans départ connu', () => {
+    const base = { round: ROUND, events: EVENTS, equipeSecondes: 180, maintenant: T0 };
+    expect(sablierDEquipe({ ...base, surface: 'tablette' })).toBe(null);
+    expect(sablierDEquipe({ ...base, surface: null })).toBe(null);
+    expect(
+      sablierDEquipe({ ...base, surface: 'tableau', round: { ...ROUND, phase: 'souffle' } }),
+    ).toBe(null);
+    expect(sablierDEquipe({ ...base, surface: 'tableau', equipeSecondes: null })).toBe(null);
+    expect(sablierDEquipe({ ...base, surface: 'tableau', events: [] })).toBe(null);
+  });
+});
+
+describe('phraseDArrivee — « {équipe} avance de {n} cases : {case}. {effet} » (D4)', () => {
+  const SOUFFLE = { id: 41, label: 'Brume du col', event_type: 'souffle', order_index: 9 };
+  const TRAME = { id: 42, label: 'Fils de la forêt', event_type: 'trame', order_index: 10 };
+  const ETAPE = { id: 43, label: 'Clairière', event_type: 'step', order_index: 11 };
+  const MARKERS = [SOUFFLE, TRAME, ETAPE];
+  const TEAMS = [LICORNES, GNOMES];
+
+  function jet(marker, { total = 5, equipe = 3, extra = [] } = {}) {
+    return [
+      {
+        id: 10,
+        teamId: equipe,
+        eventType: 'dice_roll',
+        payload: { total, faces: [2, 3], beneficiaryTeamId: equipe, roundNumber: 2 },
+        createdAt: a(0),
+      },
+      {
+        id: 11,
+        teamId: equipe,
+        eventType: 'move',
+        payload: { markerId: marker.id, markerLabel: marker.label, index: 9, fromDice: true },
+        createdAt: a(0),
+      },
+      ...extra,
+    ];
+  }
+
+  test('case Souffle : l’effet exact du noyau', () => {
+    const phrase = phraseDArrivee({
+      events: jet(SOUFFLE),
+      teams: TEAMS,
+      markers: MARKERS,
+      round: ROUND,
+    });
+    const effet = tenirCaseEffetSummary(SOUFFLE, 'unicorn');
+    expect(effet).toMatch(/Souffle/);
+    expect(phrase).toEqual({
+      cle: 'jet:10',
+      texte: `Licornes A avance de 5 cases : Brume du col. ${effet}`,
+    });
+  });
+
+  test('case Trame : l’effet exact du noyau', () => {
+    const phrase = phraseDArrivee({
+      events: jet(TRAME, { total: 1 }),
+      teams: TEAMS,
+      markers: MARKERS,
+      round: ROUND,
+    });
+    const effet = tenirCaseEffetSummary(TRAME, 'unicorn');
+    expect(effet).toMatch(/Trame/);
+    expect(phrase.texte).toBe(`Licornes A avance d’une case : Fils de la forêt. ${effet}`);
+  });
+
+  test('le résumé écrit par le moteur à l’arrivée passe avant le noyau (Sentier)', () => {
+    const sentier = 'Sentier : la case Souffle n’a aucun effet sur l’équipe.';
+    const phrase = phraseDArrivee({
+      events: jet(SOUFFLE, {
+        extra: [
+          {
+            id: 12,
+            teamId: 3,
+            eventType: 'marker_effect',
+            payload: { markerId: SOUFFLE.id, effectSummary: sentier },
+            createdAt: a(0),
+          },
+        ],
+      }),
+      teams: TEAMS,
+      markers: MARKERS,
+      round: ROUND,
+    });
+    expect(phrase.texte).toBe(`Licornes A avance de 5 cases : Brume du col. ${sentier}`);
+  });
+
+  test('une case sans effet : la phrase sans seconde partie', () => {
+    const phrase = phraseDArrivee({
+      events: jet(ETAPE),
+      teams: TEAMS,
+      markers: MARKERS,
+      round: ROUND,
+    });
+    expect(phrase.texte).toBe('Licornes A avance de 5 cases : Clairière.');
+  });
+
+  test('rien : jet d’une autre équipe, geste suivant fait, hors jeu, sans équipe active', () => {
+    expect(
+      phraseDArrivee({
+        events: jet(SOUFFLE, { equipe: 5 }),
+        teams: TEAMS,
+        markers: MARKERS,
+        round: ROUND,
+      }),
+    ).toBe(null);
+    const suivi = jet(SOUFFLE, {
+      extra: [{ id: 13, teamId: 3, eventType: 'fouille', payload: {}, createdAt: a(60000) }],
+    });
+    expect(phraseDArrivee({ events: suivi, teams: TEAMS, markers: MARKERS, round: ROUND })).toBe(
+      null,
+    );
+    expect(
+      phraseDArrivee({
+        events: jet(SOUFFLE),
+        teams: TEAMS,
+        markers: MARKERS,
+        round: { ...ROUND, phase: 'souffle' },
+      }),
+    ).toBe(null);
+    expect(
+      phraseDArrivee({
+        events: jet(SOUFFLE),
+        teams: TEAMS,
+        markers: MARKERS,
+        round: { ...ROUND, equipeActiveId: null },
+      }),
+    ).toBe(null);
+    expect(phraseDArrivee()).toBe(null);
+  });
+
+  test('aucun mot interdit', () => {
+    for (const m of MARKERS) {
+      const phrase = phraseDArrivee({
+        events: jet(m),
+        teams: TEAMS,
+        markers: MARKERS,
+        round: ROUND,
+      });
+      expect(findForbiddenString(phrase.texte)).toBe(null);
+    }
+  });
+});
+
+describe('casesAVenirEnProjection — la légende là où elle sert (D4)', () => {
+  test('pastille du tiroir et effet du noyau, case retrouvée par son rang dans le chemin', () => {
+    // Le chemin se trie par `order_index` : l'ordre du tableau ne compte pas.
+    const markers = [
+      { id: 3, label: 'Fils', event_type: 'trame', order_index: 2 },
+      { id: 1, label: 'Départ', event_type: 'start', order_index: 0 },
+      { id: 2, label: 'Brume', event_type: 'souffle', order_index: 1 },
+      { id: 4, label: null, event_type: 'question', order_index: 3 },
+    ];
+    const team = {
+      type: 'gnome',
+      casesAVenir: [
+        { index: 1, label: 'Brume', eventType: 'souffle', tonalite: 'souffle' },
+        { index: 2, label: 'Fils', eventType: 'trame', tonalite: 'trame' },
+        { index: 3, label: null, eventType: 'question', tonalite: null },
+      ],
+    };
+    const cases = casesAVenirEnProjection({ team, markers });
+    expect(cases.map((c) => [c.numero, c.complet, c.symbole])).toEqual([
+      [2, 'Brume', 'GL_symbole_souffle'],
+      [3, 'Fils', 'GL_symbole_trame'],
+      [4, 'Question', 'GL_symbole_question'],
+    ]);
+    expect(cases[0].effet).toBe(tenirCaseEffetSummary(markers[2], 'gnome'));
+    expect(cases[1].effet).toBe(tenirCaseEffetSummary(markers[0], 'gnome'));
+    expect(cases[2].effet).toBe('');
+  });
+
+  test('sans cases à venir ou sans équipe : rien', () => {
+    expect(casesAVenirEnProjection({ team: { casesAVenir: [] }, markers: [] })).toEqual([]);
+    expect(casesAVenirEnProjection()).toEqual([]);
+  });
+});
+
+describe('pagesEnAttenteDeLecteur — la coopération se voit (5.2)', () => {
+  test('trouvée pas encore tenue : l’autre peuple la lit ; le titre du carnet, jamais l’indice', () => {
+    const carnet = {
+      pages: [
+        { etat: 'endormie', indice: 'Sous la pierre…' },
+        { etat: 'trouvee', titre: 'La source', trouveePar: { name: 'Gnomes B', type: 'gnome' } },
+        { etat: 'reparee', titre: null, trouveePar: { name: 'Licornes A', type: 'unicorn' } },
+        { etat: 'tenue', titre: 'Le gué', trouveePar: { name: 'Gnomes B', type: 'gnome' } },
+      ],
+    };
+    expect(pagesEnAttenteDeLecteur(carnet)).toEqual([
+      { titre: 'La source', peupleQuiLit: 'Licornes' },
+      { titre: 'Page 3', peupleQuiLit: 'Gnomes' },
+    ]);
+  });
+
+  test('le serveur dit qu’elle n’attend pas encore (escalier) : rien', () => {
+    const carnet = {
+      pages: [
+        {
+          etat: 'trouvee',
+          titre: 'La source',
+          attendUnLecteur: false,
+          trouveePar: { type: 'gnome' },
+        },
+      ],
+    };
+    expect(pagesEnAttenteDeLecteur(carnet)).toEqual([]);
+    expect(pagesEnAttenteDeLecteur(null)).toEqual([]);
+  });
+});
+
+describe('compteursDEquipe — les petits signes sur la pastille (5.2)', () => {
+  test('dés lancés, fouilles restantes servies ; rien hors jeu', () => {
+    expect(
+      compteursDEquipe({ hasRolledDiceThisRound: true, fouilles: { restantes: 2 } }, ROUND),
+    ).toEqual(['dés lancés', '2 fouilles restantes']);
+    expect(compteursDEquipe({ fouilles: { restantes: 1 } }, ROUND)).toEqual(['1 fouille restante']);
+    expect(compteursDEquipe({ hasRolledDiceThisRound: true }, ROUND)).toEqual(['dés lancés']);
+    expect(compteursDEquipe({ hasRolledDiceThisRound: false }, ROUND)).toEqual([]);
+    expect(
+      compteursDEquipe({ hasRolledDiceThisRound: true }, { ...ROUND, phase: 'souffle' }),
+    ).toEqual([]);
+  });
+});

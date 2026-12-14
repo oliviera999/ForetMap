@@ -9,6 +9,7 @@ vi.mock('../../src/gl/hooks/useGlGameJournal.js', () => ({
 import {
   FAITS_MARQUANTS,
   GLTourJournal,
+  estFaitMarquant,
   faitsMarquants,
 } from '../../src/gl/components/mj/GLTourJournal.jsx';
 
@@ -16,13 +17,16 @@ import {
  * Chantier « écrans de séance », étape 3 — la projection ne garde du journal que les trois
  * derniers faits marquants (prop `marquants`) ; la console garde le journal entier.
  */
-const evt = (id, eventType, title) => ({
+const evt = (id, eventType, title, payload = {}) => ({
   id,
   eventType,
+  payload,
   presentation: { title, body: `corps ${id}`, teamLabel: 'Les Racines' },
 });
 // Du plus récent au plus ancien, comme la route du journal les sert.
 const EVENTS = [
+  evt(14, 'qcm_answer', 'Pas encore', { correct: false }),
+  evt(13, 'sablier_regle', 'Sablier'),
   evt(12, 'dice_roll', 'Jet de dés'),
   evt(11, 'page_trouvee', 'Page trouvée'),
   evt(10, 'fouille', 'Fouille'),
@@ -50,9 +54,14 @@ describe('GLTourJournal', () => {
       'voile_avance',
       'arrivee_camp',
       'peripetie',
+      'dice_roll',
+      'qcm_answer',
+      'spell_effect',
+      'page_revelee',
     ]);
-    expect(faitsMarquants(EVENTS, 3).map((e) => e.id)).toEqual([11, 9, 7]);
-    expect(faitsMarquants(EVENTS, 10).map((e) => e.id)).toEqual([11, 9, 7, 6, 5, 4, 3]);
+    // Une réponse « pas encore » (14) n'est jamais un fait marquant ; un jet (12) l'est.
+    expect(faitsMarquants(EVENTS, 3).map((e) => e.id)).toEqual([12, 11, 9]);
+    expect(faitsMarquants(EVENTS, 10).map((e) => e.id)).toEqual([12, 11, 9, 7, 6, 5, 4, 3]);
     expect(faitsMarquants(EVENTS, 0)).toEqual([]);
     expect(faitsMarquants(null)).toEqual([]);
   });
@@ -64,7 +73,7 @@ describe('GLTourJournal', () => {
     expect(screen.getByLabelText('Journal du tour')).toBeTruthy();
     expect(
       screen.getAllByRole('listitem').map((li) => li.querySelector('strong').textContent),
-    ).toEqual(['Jet de dés', 'Page trouvée', 'Fouille', 'Le voile avance']);
+    ).toEqual(['Pas encore', 'Sablier', 'Jet de dés', 'Page trouvée']);
   });
 
   test('marquants (projection) : trois faits, sans titre ; le journal est lu assez loin pour les trouver', () => {
@@ -76,17 +85,31 @@ describe('GLTourJournal', () => {
     expect(screen.queryByRole('heading')).toBeNull();
     const faits = screen.getAllByRole('listitem');
     expect(faits.map((li) => li.querySelector('strong').textContent)).toEqual([
+      'Jet de dés',
       'Page trouvée',
       'Le voile avance',
-      'Défi relevé',
     ]);
-    expect(faits[0].textContent).toContain('corps 11');
-    // Ni jet, ni fouille, ni réglage.
-    expect(journal.textContent).not.toMatch(/Jet de dés|Fouille|Sablier/);
+    expect(faits[1].textContent).toContain('corps 11');
+    // Ni « pas encore », ni fouille, ni réglage.
+    expect(journal.textContent).not.toMatch(/Pas encore|Fouille|Sablier/);
+  });
+
+  test('lot L4b : la bonne réponse, l’effet d’un sort et la page révélée sont marquants', () => {
+    expect(estFaitMarquant(evt(1, 'qcm_answer', 'Bonne réponse', { correct: true }))).toBe(true);
+    expect(estFaitMarquant(evt(2, 'qcm_answer', 'Pas encore', { correct: false }))).toBe(false);
+    expect(estFaitMarquant({ id: 3, eventType: 'qcm_answer' })).toBe(false);
+    expect(estFaitMarquant(evt(4, 'spell_effect', 'Effet de sort'))).toBe(true);
+    expect(estFaitMarquant(evt(5, 'page_revelee', 'Page révélée'))).toBe(true);
+    expect(estFaitMarquant(evt(6, 'fouille', 'Fouille'))).toBe(false);
+    expect(estFaitMarquant(null)).toBe(false);
   });
 
   test('marquants : aucun fait encore, la liste est vide (rien ne casse)', () => {
-    journalMock.mockReturnValue({ events: [EVENTS[0], EVENTS[2]], error: '', reload: vi.fn() });
+    journalMock.mockReturnValue({
+      events: [EVENTS[0], EVENTS[1], EVENTS[4]],
+      error: '',
+      reload: vi.fn(),
+    });
     render(<GLTourJournal gameId={9} token="t" limit={3} marquants />);
     expect(screen.queryAllByRole('listitem')).toHaveLength(0);
   });

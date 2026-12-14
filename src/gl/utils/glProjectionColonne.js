@@ -1,0 +1,265 @@
+import { retourDuJet, casesEnPastilles } from './glTenirMoment.js';
+import { tenirCaseEffetSummary } from '../../shared/glTenirCaseEffetCore.js';
+import { sortMarkersByPath } from '../../shared/glBoardPathCore.js';
+
+/**
+ * Projection, mode tableau — la colonne (lot L4b du plan « le tour au tableau », 14/12/2026) :
+ * qui joue, quoi faire, qui suit, le sablier de l'équipe, la phrase d'arrivée, les cases à venir
+ * et les pages qui attendent un lecteur. Fonctions pures : elles rangent ce que le serveur sert
+ * (`GET /tenir/tour`, `GET /games/:id`, `GET /chasse`), n'inventent aucun texte d'effet (le
+ * noyau `glTenirCaseEffetCore.js` en est la seule source) et ne montrent jamais une bourse, une
+ * réserve, un prénom ni un indice.
+ */
+
+/** Durée d'affichage de la phrase d'arrivée sous le bandeau (ms). */
+export const PHRASE_ARRIVEE_MS = 6000;
+
+const memeId = (a, b) => a != null && b != null && Number(a) === Number(b);
+
+function nomDe(team) {
+  return String(team?.name || '').trim();
+}
+
+/**
+ * Ce que l'équipe active doit faire, en une ligne lue du fond de la salle (T5). Pendant le jeu
+ * seulement, et pour l'équipe qui a la main (`round.equipeActiveId`) :
+ *
+ * - une question de case lui est posée → « {nom} : répondez à la question » ;
+ * - elle n'a pas encore lancé → « {nom} : lancez les dés » (un seul dé dû : « lancez le dé ») ;
+ * - il lui reste des fouilles (`fouilles.restantes`, servi à la projection par L3) →
+ *   « {nom} : fouillez le paysage » ;
+ * - sinon « {nom} a joué ».
+ *
+ * @param {object} p
+ * @param {{ phase?: string, equipeActiveId?: number|null }|null} p.round tour servi
+ * @param {{ id: number, name: string, hasRolledDiceThisRound?: boolean, desProchainJet?: number,
+ *   fouilles?: { restantes?: number } }|null} p.team entrée de `tour.teams` de l'équipe active
+ * @param {boolean} [p.questionPosee] une question de case est posée à cette équipe
+ * @returns {null|{ texte: string }}
+ */
+export function actionDeLEquipeActive({ round = null, team = null, questionPosee = false } = {}) {
+  if (!round || round.phase !== 'jeu' || round.equipeActiveId == null || !team) return null;
+  if (!memeId(team.id, round.equipeActiveId)) return null;
+  const nom = nomDe(team);
+  if (!nom) return null;
+  if (questionPosee) return { texte: `${nom} : répondez à la question` };
+  if (!team.hasRolledDiceThisRound) {
+    return {
+      texte:
+        Number(team.desProchainJet) === 1 ? `${nom} : lancez le dé` : `${nom} : lancez les dés`,
+    };
+  }
+  if (Number(team.fouilles?.restantes) > 0) return { texte: `${nom} : fouillez le paysage` };
+  return { texte: `${nom} a joué` };
+}
+
+/**
+ * L'ordre du tour, dans `round.ordre` (identifiants d'équipe) : une équipe absente de `teams`
+ * est sautée, une équipe hors de l'ordre n'y figure pas.
+ *
+ * @param {{ ordre?: Array<number|string>, equipeActiveId?: number|null }|null} round
+ * @param {Array<{ id: number, name: string }>} teams
+ * @returns {Array<{ id: number, name: string, active: boolean }>}
+ */
+export function ordreDuTour(round, teams = []) {
+  const ordre = Array.isArray(round?.ordre) ? round.ordre : [];
+  const liste = Array.isArray(teams) ? teams : [];
+  const out = [];
+  for (const id of ordre) {
+    const team = liste.find((t) => memeId(t?.id, id));
+    if (!team) continue;
+    out.push({
+      id: Number(team.id),
+      name: nomDe(team),
+      active: memeId(team.id, round?.equipeActiveId),
+    });
+  }
+  return out;
+}
+
+/**
+ * Les équipes qui suivent l'équipe active dans l'ordre du tour (« Puis : … »). Rien quand aucune
+ * équipe n'a la main, ou que l'équipe active est la dernière.
+ */
+export function equipesQuiSuivent(round, teams = []) {
+  const ordre = ordreDuTour(round, teams);
+  const i = ordre.findIndex((t) => t.active);
+  return i < 0 ? [] : ordre.slice(i + 1).filter((t) => t.name);
+}
+
+function instantDe(e) {
+  const t = Date.parse(e?.createdAt ?? '');
+  return Number.isFinite(t) ? t : null;
+}
+
+/**
+ * Le sablier de l'équipe active (T7), au tableau : le serveur sert sa durée
+ * (`tour.sablier.equipeSecondes`) mais pas son départ ; la projection le lit dans les
+ * évènements du tour — le dernier `turn_change` (« Équipe suivante »), sinon l'entrée en phase
+ * `jeu` (`tour_phase`). Fin = départ + durée. Comme la console, il se réarme à chaque passage de
+ * main ; il n'annule jamais rien.
+ *
+ * @param {object} p
+ * @param {{ number?: number, phase?: string }|null} p.round
+ * @param {Array<object>} [p.events] évènements de la partie, dans l'ordre (`GET /games/:id`)
+ * @param {number|null} p.equipeSecondes durée servie (`null` : sablier éteint)
+ * @param {number} [p.maintenant] horloge de l'écran (ms)
+ * @param {string|null} [p.surface] surface du tour (`tour.surface`)
+ * @returns {null|{ secondes: number, restantSecondes: number }}
+ */
+export function sablierDEquipe({
+  round = null,
+  events = [],
+  equipeSecondes = null,
+  maintenant = Date.now(),
+  surface = null,
+} = {}) {
+  if (!round || round.phase !== 'jeu' || surface !== 'tableau') return null;
+  const secondes = Math.floor(Number(equipeSecondes) || 0);
+  if (secondes <= 0) return null;
+  const numero = Number(round.number);
+  let depart = null;
+  let departPhase = null;
+  for (const e of Array.isArray(events) ? events : []) {
+    if (Number(e?.payload?.roundNumber) !== numero) continue;
+    if (e.eventType === 'turn_change') depart = e;
+    else if (e.eventType === 'tour_phase' && e.payload?.phase === 'jeu') departPhase = e;
+  }
+  // Un `turn_change` plus ancien que l'entrée en jeu ne compte pas.
+  if (depart && departPhase && (Number(departPhase.id) || 0) > (Number(depart.id) || 0)) {
+    depart = departPhase;
+  }
+  const at = instantDe(depart || departPhase);
+  if (at == null) return null;
+  const ecoule = Math.max(0, Math.floor((Number(maintenant) - at) / 1000));
+  return { secondes, restantSecondes: Math.max(0, secondes - ecoule) };
+}
+
+/**
+ * La phrase d'arrivée de l'équipe active (D4) : « {nom} avance de {n} cases : {case}. {effet} ».
+ *
+ * Même fenêtre que la ligne « Vous avancez de… » de la carte du moment (`retourDuJet` de
+ * `glTenirMoment.js` : du jet au geste suivant de l'équipe, pendant le jeu). L'effet est la
+ * vérité du moteur : le résumé que le moteur a écrit à l'arrivée (`marker_effect.effectSummary`,
+ * qui sait un Sentier ou le réglage des cases positives) ; à défaut, le noyau
+ * `tenirCaseEffetSummary(case, peuple)`. Aucun texte d'effet n'est écrit ici.
+ *
+ * @param {object} p
+ * @param {Array<object>} [p.events] évènements de la partie, dans l'ordre
+ * @param {Array<{ id: number, name: string, type?: string }>} [p.teams] `tour.teams`
+ * @param {Array<object>} [p.markers] cases du chapitre (`gameState.markers`)
+ * @param {{ number?: number, phase?: string, equipeActiveId?: number|null }|null} p.round
+ * @returns {null|{ cle: string, texte: string }}
+ */
+export function phraseDArrivee({ events = [], teams = [], markers = [], round = null } = {}) {
+  if (!round || round.equipeActiveId == null) return null;
+  const team = (Array.isArray(teams) ? teams : []).find((t) => memeId(t?.id, round.equipeActiveId));
+  const nom = nomDe(team);
+  if (!nom) return null;
+  const liste = Array.isArray(events) ? events : [];
+  const retour = retourDuJet({ events: liste, teamId: team.id, round, markers });
+  if (!retour) return null;
+  const n = Math.abs(Math.trunc(Number(retour.cases) || 0));
+  const verbe = Number(retour.cases) < 0 ? 'recule' : 'avance';
+  const combien = n === 1 ? 'd’une case' : `de ${n} cases`;
+  const libelle = String(retour.libelle || '').trim();
+  const fin = /[.!?…]$/.test(libelle) ? '' : '.';
+
+  // Le jet et ce qui l'a suivi (tout est dans la fenêtre : `retourDuJet` l'a vérifié).
+  const jetId = Number(String(retour.cle).replace(/^jet:/, ''));
+  const debut = liste.findIndex((e) => Number(e?.id) === jetId);
+  const suite = debut >= 0 ? liste.slice(debut + 1).filter((e) => memeId(e?.teamId, team.id)) : [];
+  const effetMoteur = [...suite]
+    .reverse()
+    .find((e) => e.eventType === 'marker_effect' && String(e.payload?.effectSummary || '').trim());
+  let effet = String(effetMoteur?.payload?.effectSummary || '').trim();
+  if (!effet) {
+    // La case où le jet s'est posé (le premier `move` qui n'est pas l'effet d'une case).
+    const pose = suite.find((e) => e.eventType === 'move' && e.payload?.source !== 'marker_effect');
+    const marker = (Array.isArray(markers) ? markers : []).find(
+      (m) => pose?.payload?.markerId != null && memeId(m?.id, pose.payload.markerId),
+    );
+    effet = marker ? String(tenirCaseEffetSummary(marker, team.type) || '').trim() : '';
+  }
+  return {
+    cle: retour.cle,
+    texte: `${nom} ${verbe} ${combien} : ${libelle}${fin}${effet ? ` ${effet}` : ''}`,
+  };
+}
+
+/**
+ * Les cases à venir de l'équipe (`tour.teams[].casesAVenir`) en lignes de légende (D4) : la
+ * pastille du tiroir (`casesEnPastilles` : numéro, pictogramme, symbole gravé, libellé) et
+ * l'effet de la case en une ligne, par le noyau (`tenirCaseEffetSummary`), la case retrouvée par
+ * son `index` dans le chemin trié. Une case sans effet n'a pas de seconde ligne (`effet: ''`).
+ *
+ * @param {object} p
+ * @param {{ type?: string, casesAVenir?: Array<object> }|null} p.team
+ * @param {Array<object>} [p.markers] cases du chapitre (`gameState.markers`)
+ * @returns {Array<{ cle: string, numero: number|null, icone: string, symbole: string,
+ *   complet: string, effet: string }>}
+ */
+export function casesAVenirEnProjection({ team = null, markers = [] } = {}) {
+  const cases = Array.isArray(team?.casesAVenir) ? team.casesAVenir : [];
+  if (!cases.length) return [];
+  const chemin = sortMarkersByPath(Array.isArray(markers) ? markers : []);
+  const pastilles = casesEnPastilles(cases);
+  return pastilles.map((p, i) => {
+    const marker = chemin[Number(cases[i]?.index)] || null;
+    const effet = marker ? String(tenirCaseEffetSummary(marker, team?.type) || '').trim() : '';
+    return { ...p, effet };
+  });
+}
+
+/** Le peuple qui lit une page trouvée par une équipe de ce type (l'autre peuple). */
+const PEUPLE_QUI_LIT = Object.freeze({ gnome: 'Licornes', unicorn: 'Gnomes', licorne: 'Gnomes' });
+
+/**
+ * Les pages trouvées qui attendent un lecteur de l'autre peuple (5.2 : la coopération se voit).
+ * Le serveur dit quand une page attend un lecteur (`attendUnLecteur` : trouvée, pas encore
+ * tenue, et « tenir » ouvert par l'escalier) ; sans ce champ, une page `trouvee` ou `reparee`.
+ * Le titre est celui que le carnet montre (« Page 3 » tant qu'il manque) ; jamais l'indice.
+ *
+ * @param {{ pages?: Array<object> }|null} carnet `GET /chasse`
+ * @returns {Array<{ titre: string, peupleQuiLit: 'Gnomes'|'Licornes' }>}
+ */
+export function pagesEnAttenteDeLecteur(carnet) {
+  const pages = Array.isArray(carnet?.pages) ? carnet.pages : [];
+  const out = [];
+  pages.forEach((p, i) => {
+    const attend =
+      typeof p?.attendUnLecteur === 'boolean'
+        ? p.attendUnLecteur
+        : p?.etat === 'trouvee' || p?.etat === 'reparee';
+    if (!attend || p?.etat === 'tenue') return;
+    const peupleQuiLit =
+      PEUPLE_QUI_LIT[
+        String(p?.trouveePar?.type || '')
+          .trim()
+          .toLowerCase()
+      ];
+    if (!peupleQuiLit) return;
+    out.push({ titre: String(p?.titre || '').trim() || `Page ${i + 1}`, peupleQuiLit });
+  });
+  return out;
+}
+
+/**
+ * Les compteurs d'une pastille d'équipe, pendant le jeu (5.2) : « dés lancés » quand l'équipe a
+ * lancé ce tour, et ses fouilles restantes quand le serveur les sert (L3 ; absentes, rien).
+ *
+ * @param {{ hasRolledDiceThisRound?: boolean, fouilles?: { restantes?: number } }|null} team
+ * @param {{ phase?: string }|null} round
+ * @returns {string[]}
+ */
+export function compteursDEquipe(team, round) {
+  if (!team || round?.phase !== 'jeu') return [];
+  const out = [];
+  if (team.hasRolledDiceThisRound) out.push('dés lancés');
+  const restantes = team.fouilles?.restantes;
+  if (restantes != null && Number.isFinite(Number(restantes))) {
+    const r = Math.max(0, Math.trunc(Number(restantes)));
+    out.push(r > 1 ? `${r} fouilles restantes` : `${r} fouille restante`);
+  }
+  return out;
+}
