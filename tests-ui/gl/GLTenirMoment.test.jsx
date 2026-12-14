@@ -1170,4 +1170,70 @@ describe('GLTenirMoment', () => {
     const { container } = render(<GLTenirMoment moment={null} gameId={7} />);
     expect(container).toBeEmptyDOMElement();
   });
+
+  /**
+   * Lot L5 (constat T9) : au tableau, la tablette de l'équipe active lit la question posée à son
+   * équipe — énoncé et choix, comme la projection — sans rien à toucher : le prof la valide.
+   */
+  describe('au tableau : la question de l’équipe active, en lecture seule', () => {
+    const question = {
+      teamId: 2,
+      markerId: 31,
+      texte: 'Qui mange les feuilles du chêne ?',
+      choix: ['La chenille', 'Le hérisson', 'Le renard'],
+    };
+
+    test('l’équipe active : « C’est votre tour, au tableau. », l’énoncé et les choix, aucun bouton', () => {
+      render(
+        <GLTenirMoment
+          moment={momentDeLEquipe({ phase: 'jeu', surface: 'tableau', equipeActive: true })}
+          questionAuTableau={question}
+          gameId={7}
+          olu={olu}
+        />,
+      );
+      expect(screen.getByTestId('gl-tenir-moment-joue')).toHaveTextContent(
+        'C’est votre tour, au tableau.',
+      );
+      const bloc = screen.getByTestId('gl-tenir-question-tableau');
+      expect(bloc).toHaveTextContent('La question de la case');
+      expect(bloc).toHaveTextContent('Qui mange les feuilles du chêne ?');
+      expect(
+        within(bloc)
+          .getAllByRole('listitem')
+          .map((li) => li.textContent),
+      ).toEqual(question.choix);
+      // Lecture seule : ni bouton, ni case à cocher, ni « Valider ».
+      expect(within(bloc).queryAllByRole('button')).toHaveLength(0);
+      expect(within(bloc).queryAllByRole('radio')).toHaveLength(0);
+      expect(bloc.querySelectorAll('input, button')).toHaveLength(0);
+      expect(screen.queryByTestId('gl-tenir-question')).toBeNull();
+      expect(findForbiddenString(screen.getByTestId('gl-tenir-moment').textContent)).toBeNull();
+    });
+
+    test('sans question posée, ou une question sans énoncé : rien de plus', () => {
+      const moment = momentDeLEquipe({ phase: 'jeu', surface: 'tableau', equipeActive: true });
+      const { rerender } = render(<GLTenirMoment moment={moment} gameId={7} />);
+      expect(screen.queryByTestId('gl-tenir-question-tableau')).toBeNull();
+      rerender(
+        <GLTenirMoment
+          moment={moment}
+          questionAuTableau={{ ...question, texte: null }}
+          gameId={7}
+        />,
+      );
+      expect(screen.queryByTestId('gl-tenir-question-tableau')).toBeNull();
+    });
+
+    test('hors de l’état « joue » (péripétie, voile…) : la question ne s’affiche pas', () => {
+      render(
+        <GLTenirMoment
+          moment={momentDeLEquipe({ phase: 'souffle', surface: 'tableau', equipeActive: true })}
+          questionAuTableau={question}
+          gameId={7}
+        />,
+      );
+      expect(screen.queryByTestId('gl-tenir-question-tableau')).toBeNull();
+    });
+  });
 });

@@ -1274,3 +1274,49 @@ describe('retourDuJet — « Vous avancez de {n} cases : {case}. » (DEC-110)', 
     expect(retourDuJet({ teamId: 2, round: ROUND })).toBeNull();
   });
 });
+
+/**
+ * Lot L5 (plan « le tour au tableau », constat T9) : au tableau, la tablette de l'équipe active
+ * lui dit que c'est son tour ; les autres lisent toujours « Le tour se joue au tableau. ».
+ */
+describe('momentDeLEquipe — au tableau, l’équipe active (`equipeActive`)', () => {
+  test('« C’est votre tour, au tableau. » pour l’équipe active, hors poste, pendant le jeu', () => {
+    expect(TEXTES_DU_MOMENT.tableauAVous).toBe('C’est votre tour, au tableau.');
+    expect(findForbiddenString(TEXTES_DU_MOMENT.tableauAVous)).toBeNull();
+    expect(momentDeLEquipe({ phase: 'jeu', surface: 'tableau', equipeActive: true })).toMatchObject(
+      { etat: 'joue', texte: TEXTES_DU_MOMENT.tableauAVous, relire: true },
+    );
+  });
+
+  test('les autres équipes : « Le tour se joue au tableau. » (inchangé)', () => {
+    expect(
+      momentDeLEquipe({ phase: 'jeu', surface: 'tableau', equipeActive: false }),
+    ).toMatchObject({ etat: 'joue', texte: TEXTES_DU_MOMENT.tableau });
+    // Sans le paramètre (ancien appel) : comme avant.
+    expect(momentDeLEquipe({ phase: 'jeu', surface: 'tableau' }).texte).toBe(
+      TEXTES_DU_MOMENT.tableau,
+    );
+  });
+
+  test('ni au poste du prof, ni en surface tablette, ni hors du jeu, ni pour qui regarde', () => {
+    // Poste du prof : il agit pour l'équipe active, la phrase n'a pas lieu d'être.
+    expect(
+      momentDeLEquipe({ phase: 'jeu', surface: 'tableau', poste: true, equipeActive: true }).texte,
+    ).not.toBe(TEXTES_DU_MOMENT.tableauAVous);
+    // Surface tablette : chaque équipe joue chez elle.
+    expect(momentDeLEquipe({ phase: 'jeu', surface: 'tablette', equipeActive: true }).texte).toBe(
+      TEXTES_DU_MOMENT.patience,
+    );
+    // Hors du jeu : le voile, la fin du tour, l'ouverture disent leur propre phrase.
+    for (const phase of ['ouverture', 'souffle', 'clos']) {
+      expect(
+        momentDeLEquipe({ phase, surface: 'tableau', equipeActive: true }).texte,
+        phase,
+      ).not.toBe(TEXTES_DU_MOMENT.tableauAVous);
+    }
+    // L'élève qui regarde ce tour (absent, en retrait) lit son message.
+    expect(
+      momentDeLEquipe({ phase: 'jeu', surface: 'tableau', equipeActive: true, spectateur: true }),
+    ).toMatchObject({ etat: 'joue', spectateur: true });
+  });
+});

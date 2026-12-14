@@ -5,6 +5,7 @@ import {
   PHASE_ELEVE,
   PHASE_CONSOLE,
   PHASE_AUCUN_TOUR,
+  PHASE_ELEVE_TABLEAU,
   phaseEleve,
   phaseConsole,
   titreDuTour,
@@ -55,5 +56,24 @@ describe('phases du tour « Tenir à deux », en mots d’élève', () => {
     for (const texte of textes) expect(findForbiddenString(texte)).toBeNull();
     expect(PHASE_ELEVE.souffle).toBe('Le voile avance');
     expect(PHASE_AUCUN_TOUR).toBe('Le prof ouvre bientôt le tour.');
+  });
+
+  // Lot L5 (constat T9) : au tableau, la tablette ne dit plus « À vous de jouer » — le prof
+  // porte les gestes, le tour se joue au tableau.
+  test('au tableau (`auTableau`) : « Le tour se joue au tableau » pendant le jeu', () => {
+    expect(PHASE_ELEVE_TABLEAU).toEqual({ ...PHASE_ELEVE, jeu: 'Le tour se joue au tableau' });
+    expect(titreDuTour({ number: 1, phase: 'jeu' }, { auTableau: true })).toBe(
+      'Tour 1 — Le tour se joue au tableau',
+    );
+    // Les autres phases ne changent pas.
+    expect(titreDuTour({ number: 1, phase: 'souffle' }, { auTableau: true })).toBe(
+      'Tour 1 — Le voile avance',
+    );
+    expect(titreDuTour({ number: 1, phase: 'jeu' }, { auTableau: false })).toBe(
+      'Tour 1 — À vous de jouer',
+    );
+    for (const texte of Object.values(PHASE_ELEVE_TABLEAU)) {
+      expect(findForbiddenString(texte)).toBeNull();
+    }
   });
 });

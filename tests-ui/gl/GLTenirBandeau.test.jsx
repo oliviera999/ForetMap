@@ -109,4 +109,23 @@ describe('GLTenirBandeau', () => {
     const { container } = render(<GLTenirBandeau team={null} />);
     expect(container).toBeEmptyDOMElement();
   });
+
+  // Lot L5 (constat T9) : au tableau, hors poste, le bandeau ne contredit plus la carte du moment.
+  test('au tableau (`auTableau`) : « Tour 1 — Le tour se joue au tableau »', () => {
+    const { rerender } = render(
+      <GLTenirBandeau
+        team={team}
+        round={{ number: 1, phase: 'jeu' }}
+        membres={membres}
+        auTableau
+      />,
+    );
+    expect(screen.getByTestId('gl-tenir-phase')).toHaveTextContent(
+      'Tour 1 — Le tour se joue au tableau',
+    );
+    expect(screen.getByTestId('gl-tenir-phase')).not.toHaveTextContent('À vous de jouer');
+    // Hors du tableau (surface tablette, ou poste du prof) : inchangé.
+    rerender(<GLTenirBandeau team={team} round={{ number: 1, phase: 'jeu' }} membres={membres} />);
+    expect(screen.getByTestId('gl-tenir-phase')).toHaveTextContent('Tour 1 — À vous de jouer');
+  });
 });

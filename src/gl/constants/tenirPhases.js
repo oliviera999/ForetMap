@@ -20,6 +20,17 @@ export const PHASE_ELEVE = Object.freeze({
 });
 
 /**
+ * Au tableau (surface `tableau`), sur l'écran d'une équipe hors du poste du prof : le prof porte
+ * les gestes, l'équipe ne joue pas sur sa tablette. Le bandeau ne dit donc pas « À vous de
+ * jouer », qui contredirait la carte du moment (audit du 14/12/2026, T9). Les autres phases ne
+ * changent pas.
+ */
+export const PHASE_ELEVE_TABLEAU = Object.freeze({
+  ...PHASE_ELEVE,
+  jeu: 'Le tour se joue au tableau',
+});
+
+/**
  * Libellé d'une phase à la console du prof : les mêmes mots que l'élève (le prof dit ce que la
  * classe lit), avec le terme technique du moteur en infobulle (`technique`).
  */
@@ -48,9 +59,14 @@ export function phaseConsole(phase) {
   return PHASE_CONSOLE[String(phase || '')] || null;
 }
 
-/** « Tour 3 — À vous de jouer » (ou « Tour 3 » si la phase est inconnue). */
-export function titreDuTour(round) {
+/**
+ * « Tour 3 — À vous de jouer » (ou « Tour 3 » si la phase est inconnue). `auTableau` : l'écran
+ * d'une équipe au tableau, hors poste du prof — « Tour 3 — Le tour se joue au tableau ».
+ */
+export function titreDuTour(round, { auTableau = false } = {}) {
   if (!round || !Number(round.number)) return '';
-  const phase = phaseEleve(round.phase);
+  const phase = auTableau
+    ? PHASE_ELEVE_TABLEAU[String(round.phase || '')] || ''
+    : phaseEleve(round.phase);
   return phase ? `Tour ${round.number} — ${phase}` : `Tour ${round.number}`;
 }
