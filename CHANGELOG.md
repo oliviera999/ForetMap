@@ -9,6 +9,22 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Ajouté / Corrigé — G&L : le tour au tableau, la projection montre tout le tour de l'équipe active
+
+Suite de l'audit du 14/12/2026 (`docs/AUDIT_GL_TABLEAU_TABLETTE_2026-12-14.md`) ; plan `docs/superpowers/plans/2026-12-14-gl-tableau-projection.md` (décisions D1 à D9 du prof).
+
+- **Olu dit la phrase qui correspond (défaut corrigé)** : la ligne d'Olu était tirée au hasard dans le moment (`evt.id` modulo), sans regarder l'évènement — une fouille froide pouvait dire « Chaud ! », une mauvaise réponse « Juste ! », un voile qui avance « Le voile dort ». Chaque ligne peut porter une condition `quand` (verdict, réponse juste, faces des dés, sort, raison du recul…) ; noyau `src/shared/glOluQuandCore.js` (miroir `lib/shared/`), colonne `gl_tenir_olu_lignes.quand_json` (migration 410), import et `GET /tenir/olu` (`quand`). Sans ligne qui convienne, Olu se tait. Nouveaux moments : passage de la main, question posée, arrivée sur une case (`{case}`), sonde, camp ; quinze lignes nouvelles (olu-90 à olu-104) ; olu-27, olu-31, olu-34 à olu-37 désactivées (rien ne sait les dire juste).
+- **Projection** :
+  - les **dés roulent** au tableau puis « 5 + 3 = 8 » (dés physiques : faces posées ; Cordée : « → total ») ; le dé gris du voile ;
+  - le **verdict** d'une question (« {équipe} : bonne réponse ! » / « pas encore ») et son retour — le serveur ajoute `payload.retour` à `qcm_answer` ;
+  - la **péripétie** en plein écran (texte du catalogue) ;
+  - sous le titre, ce que fait l'équipe active (« {équipe} : lancez les dés »…), l'ordre du tour, le **sablier de l'équipe** ; la phrase d'arrivée avec l'effet réel de la case ;
+  - les **cases à venir** de l'équipe active avec leur effet (la légende des pictogrammes) ; compteurs des équipes (dés lancés, fouilles restantes — `GET /tenir/tour` sert `fouilles` à la projection) ;
+  - la **bulle d'Olu** ; faits marquants élargis (jets, bonnes réponses, sorts, pages révélées) ; pages qui attendent un lecteur de l'autre peuple.
+- **Plumes de fouille lisibles de loin** : halo de couleur par verdict, 1,75 × plus grandes en projection, plumes des tours passés réduites et pâlies, dernière fouille annoncée (anneau, et « {équipe} : tiède » 5 s en projection).
+- **Tablette au tableau** : l'équipe active lit « C’est votre tour, au tableau. » ; le bandeau dit « Le tour se joue au tableau » ; la question de son équipe en lecture seule ; « On passe » ne ferme la péripétie que sur cette tablette.
+- Docs : `docs/API.md`, `docs/GL_TENIR_A_DEUX.md`, `docs/GL_TABLE_DE_JEU.md`, `data/gl/tenir/README.md`. Tests : `tests/gl-olu-quand.test.js`, `tests/gl-tenir-projection-donnees.test.js`, `tests/content/gl-olu-lignes-quand.test.js`, `tests-ui/gl/glProjectionMoments.test.js`, `glProjectionColonne.test.js`, `GLProjectionDes`, `GLProjectionVerdict`, `GLProjectionEquipeActive`, `GLProjectionCasesAVenir`, ajouts dans `GLPlume`, `GLChasseLayer`, `GLProjectionView`, `useGlTenirOlu`, `glTenirMoment`, `GLTenirBandeau`.
+
 ### Documentation — G&L : audit de ce qui s'affiche au tableau et sur tablette (14 décembre 2026)
 
 - `docs/AUDIT_GL_TABLEAU_TABLETTE_2026-12-14.md` : retour d'un prof (« au tableau, un élève ne peut ni toucher la carte ni choisir une réponse ; les textes d'évènements n'apparaissent que pour le MJ »). Les trois écrans d'une partie « Tenir à deux » (projection, poste du prof, écran d'équipe), les droits par surface, et une matrice moment par moment de ce que chacun montre. 12 constats : au tableau, aucun écran qu'on projette n'est jouable ; la console n'est pas faite pour être projetée ; la péripétie, le verdict d'une question, les dés, le sablier de l'équipe, les sorts et les lignes d'Olu « première fois » ne sont pas projetés ; la tablette au tableau est passive et dit « À vous de jouer ». Revue complémentaire pour un poste en écran étendu : informations de la console utiles aux équipes, jet de dés (aucun dé à l'écran en « Tenir »), pictogrammes des cases sans légende en projection, Olu commentateur (bulle jamais projetée, ligne tirée sans rapport avec l'évènement : une fouille froide peut dire « Chaud ! »), plumes de fouille peu lisibles à distance et jamais vieillies. Pistes : A projection pilotable depuis l'onglet du poste (recommandée), B projection enrichie, C tablette télécommande, D mode classe en repli ; neuf décisions à prendre (§ 7). Index : `docs/audits/README.md`.
