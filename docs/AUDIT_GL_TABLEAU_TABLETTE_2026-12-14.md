@@ -131,78 +131,213 @@ l'équipe active ; le carnet et la Lumière ; « À la prochaine séance ».
 
 ---
 
-## 5. Pistes
+## 5. Revue complémentaire (même jour, après réponse du prof)
 
-Quatre directions, qui se combinent. Les deux premières ne changent aucune règle ; les deux
-dernières touchent aux droits et demandent une décision.
+Le prof joue en **écran étendu** : la console reste sur l'ordinateur, la projection est sur le
+vidéoprojecteur. Il demande en plus : quelles informations de la console seraient utiles aux
+équipes, si l'on peut penser le jet de dés autrement, si les pictogrammes des cases doivent
+s'expliquer, si Olu ne devrait pas commenter le jeu, et si les zones fouillées se voient (la
+plume lui semble peu lisible).
 
-### A. « Mode classe » du poste : l'écran de l'équipe active en plein écran (recommandé)
+### 5.1 L'écran étendu change la donne
 
-Un bouton dans le bloc « Équipe active » (« Plein écran classe », Échap pour sortir) qui
-masque la console et affiche **seulement** l'écran de l'équipe active, à l'échelle d'un
-vidéoprojecteur : grand plateau, carte du moment lisible du fond de la salle, choix de la
-question en lignes pleine largeur, « Équipe suivante ». À côté, les pastilles des équipes et le
-carnet, comme en projection. Une pastille discrète « Demandes : n » garde le prof au courant.
+- La souris du poste passe sur la projection : un élève (souris sans fil, TBI) peut y cliquer.
+  Aujourd'hui cela ne sert à rien, la projection ne fait rien (T1).
+- **Ce qui le permet sans nouvel acteur** : la projection est une session d'onglet
+  (`sessionStorage`), et le compte du prof reste dans le `localStorage` du même navigateur
+  (`src/gl/services/apiGL.js`). Un onglet de projection **ouvert sur le poste du prof** peut donc
+  agir avec le jeton du prof, pour l'équipe active, exactement comme le bloc « Équipe active »
+  (mêmes routes, même `teamId`, mêmes refus du serveur). Le même lien copié sur un autre poste
+  n'a pas de compte prof : il reste en lecture seule.
+- Le « mode classe » de la console (piste A de la première version) n'est plus utile ici ; il
+  ne servirait qu'aux salles en recopie d'écran.
 
-- Répond directement au retour : en recopie d'écran, sur TBI, ou avec une souris sans fil passée
-  à un élève, **l'élève touche la carte et choisit la réponse au tableau**.
-- Aucun changement serveur : c'est le même composant (`GLTenirEcranEquipe`, `agirPourEquipe`),
-  les mêmes droits (JWT du prof), les bourses déjà masquées. Un seul ordinateur suffit.
-- À faire : cibles tactiles ≥ 64 px, péripétie et retours lisibles à 6 m, rien de la console
-  (absents, mots de passe, journal détaillé) dans ce mode, test de montage.
+### 5.2 Ce que la console sait et que les équipes aimeraient voir
 
-### B. Projection « miroir » enrichie (lecture seule, deux écrans)
+| Information (console, bloc « Équipe active », tiroir de tablette)                        | Aujourd'hui en projection                           | À projeter ?                                                                          |
+| ---------------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Ordre du tour, équipe qui suit                                                           | ❌ (seule l'équipe active brille)                   | oui : « Puis : Gnomes B, Licornes B… »                                                |
+| Par équipe : dés lancés ce tour, fouilles restantes / quota, sondes à jouer              | ❌                                                  | oui, en petits signes sur la pastille                                                 |
+| Sablier de l'équipe (3 min)                                                              | ❌                                                  | oui (T7)                                                                              |
+| Les cases à venir de l'équipe active (picto + mot)                                       | ❌ (tiroir de tablette)                             | oui : elles expliquent les pictogrammes (5.4)                                         |
+| Dernier jet (faces, total), case d'arrivée et son effet                                  | ❌                                                  | oui (5.3)                                                                             |
+| Journal : jets, réponses justes, fouilles chaudes, sorts                                 | ➖ 3 « faits marquants »                            | élargir la liste, toujours en noms d'équipe                                           |
+| Pages trouvées qui attendent un lecteur de l'autre peuple                                | ➖ tuile « trouvée par … »                          | oui : « Une page des Gnomes attend une Licorne qui la lise » (la coopération se voit) |
+| Une demande de l'équipe active en file (défi de case, lettre)                            | ❌                                                  | une ligne sans contenu : « Licornes A attend le prof » (T11)                          |
+| Durée du tour (à la clôture)                                                             | ❌                                                  | sympa sur « À la prochaine séance »                                                   |
+| Indices des pages                                                                        | ❌ (choix : dix énigmes ne tiennent pas au tableau) | ceux de l'équipe active seulement, pendant sa fouille ?                               |
+| Bourses, réserve d'une équipe, prénoms des absents, lettres, mots de passe, « Corriger » | ❌                                                  | **non** : privé ou outil du prof                                                      |
 
-Pour la salle à deux écrans, la projection reste sans geste mais montre le tour de l'équipe
-active :
+### 5.3 Le jet de dés
 
-1. la **péripétie** en plein écran, comme sur la tablette (le texte est déjà public) — corrige
-   T3 ;
-2. le **verdict** de la question (« Bonne réponse ! » / « Pas encore », dans les mots des
-   garde-fous) et son retour, quelques secondes, puis le plateau — T4 (le retour est à ajouter
-   aux clés publiques de l'évènement) ;
-3. une bande « **Licornes A : lancez les dés** » tirée de la carte du moment de l'équipe active
-   (les droits du prof suffisent à la calculer côté serveur, ou un évènement léger) — T5 ;
-4. les **dés** tirés et « avance de 5 cases » — T6 ;
-5. le **sablier de l'équipe** servi par le serveur (départ posé à chaque « Équipe suivante »),
-   lu par la projection et les tablettes — T7 ;
-6. sort jeté, question de page (énoncé, plateau flouté), ligne d'Olu « première fois » — T8.
+**Aujourd'hui.** Il n'y a **aucun dé** à l'écran dans une partie « Tenir ».
 
-### C. Projection jouable pour l'équipe active (décision)
+- Dés tirés par l'application : un bouton « Lancer 2 dés » ; le serveur tire les faces (évènement
+  `dice_roll`, `faces` et `total` publics, `lib/glTour.js:2270`) ; le pion saute case par case
+  (`useGLBoardMascotMotion`). Le son du jet ne joue que sur la tablette.
+- Dés physiques : deux listes de 1 à 6, puis « Saisir le jet (n) » (`GLTourDesSaisie`).
+- En projection : ni dés ni valeur, seulement les sauts du pion (T6). La ligne « Vous avancez de
+  5 cases : … » ne vit que sur le poste et la tablette.
+- Un dé 3D existe déjà (`GLDiceCube`, cube CSS qui roule, mouvement réduit prévu), mais il ne sert
+  qu'au jeu classique et à la borne de démonstration.
 
-La projection, au tableau seulement, agit pour l'équipe qui a la main : un nouvel acteur
-« classe » limité à `equipeActiveId`, aux gestes du tour, sans sorts ni Marché. Utile pour un TBI
-sans passer par la console. Mais : la règle « une projection ne peut rien faire » tombe, un lien
-de 12 h devient un droit de jouer, et le jeton circule. **A** obtient presque le même résultat
-sans toucher aux droits.
+**Le penser autrement.** La projection devient le lieu du jet :
 
-### D. La tablette de l'équipe active comme télécommande (décision)
+1. **Les dés roulent au tableau** : à chaque `dice_roll`, deux grands cubes roulent environ une
+   seconde et retombent sur les faces tirées, puis « 5 + 3 = 8 » ; le pion saute ensuite en
+   comptant les cases (1, 2, 3…). Le tirage est déjà fait par le serveur : l'animation ne décide
+   rien. Un seul dé après une case Souffle : un seul cube. Mouvement réduit : les faces tout de
+   suite.
+2. **Un élève lance** (si la projection devient jouable, 5.1) : « Touchez les dés » sur le
+   tableau, et le jet part. Le geste revient à l'équipe sans changer le moteur.
+3. **Dés physiques valorisés** : un élève lance de vrais gros dés devant la classe, le prof saisit
+   les faces, la projection les montre en cubes posés (pas de roulement).
+4. **Le dé gris du voile** reçoit le même traitement quand le voile avance.
 
-Au tableau, ouvrir « Répondre » (et peut-être « Lancer » et « Sonder ») à la seule tablette de
-l'équipe qui a la main : la question s'affiche sur la projection **et** sur sa tablette, l'équipe
-répond chez elle, la classe suit au tableau. C'est une forme d'« hybride » à tour de rôle — le
-mode hybride a été retiré des sélecteurs. À trancher au regard de ce retrait.
+### 5.4 Les pictogrammes des cases
 
-### Petits correctifs, quelle que soit la piste
+**Aujourd'hui.** Avec la table de jeu (allumée par défaut), une case n'est plus qu'une pierre
+gravée : point d'interrogation (Question), étoile à huit branches (Péripétie), feuille qui
+s'efface (Souffle), trois fils noués (Trame), point (Étape), livre (Récit), tente (Camp),
+mains (Défi), flèche (Raccourci), drapeau (Frontière) — `glTenirMoment.js` (`CASES`),
+`glSymbolesGraves.jsx`. Le mot n'est plus écrit sur le plateau ; il ne se lit qu'en infobulle au
+survol (jamais en projection) et dans le tiroir de la tablette (« Les 6 cases à venir », picto +
+mot). **La projection n'a aucune légende.** Étoile de la Péripétie et fils de la Trame se
+ressemblent à distance (capture `ecrans-10/apres-projection-oiseau-plumes-1920x1080.png`).
 
-- Tablette au tableau : un titre de bandeau qui ne dit plus « À vous de jouer » ; pour l'équipe
-  active, « C'est votre tour, au tableau » ; la question de son équipe en lecture seule — T9.
-- Péripétie au tableau : « On passe » sur une tablette ne ferme que chez elle, ou disparaît —
-  T10.
-- Projection : une ligne « Licornes A attend le prof » quand une demande de l'équipe active est
-  en file — T11.
-- Doc de référence : le matériel (deux écrans, ou le futur mode classe), ce que la projection
-  montre, qu'un élève ne touche rien au tableau — T12.
+**Pistes.**
+
+- Une **légende** en projection, limitée aux sortes présentes sur le plateau, avec l'effet en
+  quelques mots (Question : « répondez ; juste, une case de plus et une sonde » ; Souffle : « un
+  seul dé au prochain tour »…). Les effets sont à écrire et à relire contre les règles.
+- Les **cases à venir de l'équipe active** en projection (comme le tiroir) : la légende se lit
+  là où elle sert.
+- **L'effet dit à l'arrivée** : « Licornes A arrive sur une case Souffle : un seul dé au prochain
+  tour. » (bandeau, ou ligne d'Olu, 5.5).
+
+### 5.5 Olu, commentateur du jeu
+
+**Olu est bien prévu comme commentateur** (spec § 13, `lib/glTenirOlu.js` « Olu commentateur ») :
+109 lignes réparties en 18 moments (ouverture, jet, question, fouille, tenir, voile, sort,
+péripétie, oiseau, défis…). Mais trois choses l'empêchent de jouer ce rôle au tableau.
+
+1. **Sa bulle n'est jamais projetée**, sauf pour l'erreur du jour. Au tableau, ses commentaires
+   ne s'affichent que dans le bloc « Équipe active » du poste et sur les tablettes, qui
+   regardent ailleurs.
+2. **Défaut : la ligne est tirée sans regarder ce qui s'est passé.** `useGlTenirOlu` choisit
+   `pick(candidates, evt.id)` : l'identifiant de l'évènement modulo le nombre de lignes du
+   moment. Les lignes n'ont aucune condition (champs : `id`, `moment`, `expression`, `texte`,
+   `variables`…). Conséquences possibles : une fouille **froide** commentée par « Chaud ! Il y a
+   une page qui dort tout près. » ou « Brûlant ! » ; un jet 2 + 3 par « Double six ! » ; une
+   **mauvaise** réponse par « Juste ! La caravane avance… » ; une bonne par « Pas cette fois ».
+   Seul le recul de la Lumière désigne sa ligne (`oluId`). C'est une erreur de retour donnée à
+   l'élève, contraire au garde-fou du retour juste : **à corriger quelle que soit la piste**
+   (une condition par ligne : verdict de fouille, réponse juste ou non, double, nombre de cases).
+3. **Des moments n'ont aucune ligne** : passage de la main (`turn_change`), question posée
+   (`marker_question_presented`), arrivée sur une case et sa description (`marker_arrival`),
+   sonde (`chasse_sonde`), arrivée au camp, un seul dé, tour passé, question passée. La
+   péripétie n'a qu'une ligne.
+
+**Pistes.**
+
+- La projection devient **la scène d'Olu** : grande tête qui change d'expression, une ligne à la
+  fois, tenue quatre secondes au moins, jamais par-dessus une question ou une péripétie.
+- Nouveaux moments : « À Licornes A ! Gestionnaire, les dés. » ; « Question pour Licornes A :
+  trente secondes de débat. » ; l'arrivée et l'effet de la case ; la sonde ; le camp.
+- Les lignes s'écrivent au « vous » pour l'équipe, au « on » pour la classe, et passent les
+  relectures garde-fous et science (catalogue `data/gl/tenir/olu-lignes.json`, synchronisé par
+  empreinte).
+
+### 5.6 Les zones fouillées et la plume
+
+**Aujourd'hui.**
+
+- Chaque fouille et chaque sonde laissent une empreinte. Le serveur sert les **200 dernières de
+  la partie, tous tours confondus** (`lib/glChasse.js:1702`) ; seules disparaissent celles
+  qu'une page tenue reprend. Rien ne distingue la fouille de ce tour de celles des séances
+  passées : le plateau se couvre de plumes.
+- Table de jeu allumée : une plume de **3,2 % de la largeur du plateau** (`gl-tenir.css`, `.gl-plume`)
+  — environ 40 px en projection, soit à peu près 5 cm sur un écran de 2,5 m. Le verdict se lit
+  à la **posture** : couchée (froid, déjà trouvée), penchée à 35° (tiède), droite à pointe dorée
+  (chaud), toute dorée (une page). Les plumes froides sont en plus pâlies (opacité 0,6, encre
+  grise). L'équipe se lit à un ruban noué au pied.
+- Table coupée : un disque de 1,1 % (environ 14 px).
+- La légende des plumes n'est que dans le tiroir de la tablette ; **aucune en projection**. La
+  dernière fouille ne se repère qu'à l'oiseau témoin posé dessus et à un éclat de 0,9 s.
+
+**Ta crainte est fondée.** À six mètres, couchée, penchée et droite sur un objet de 5 cm se
+distinguent mal ; la pointe dorée est petite ; les plumes froides, pâles, disparaissent sur une
+peinture claire ; le ruban d'équipe ne se lit pas.
+
+**Pistes, sans renoncer à la plume (le lore y tient).**
+
+- **Double codage** : posture **et** halo de couleur autour du pied (froid bleu pâle, tiède
+  orangé, chaud rouge-or, page or vif), contraste vérifié sur les peintures.
+- **Plus grande en projection** (× 1,5 à × 2), plus petite sur la tablette.
+- **Vieillissement par tour** : les plumes du tour en cours pleines, celles des tours passés plus
+  petites et pâlies (les élèves voient où chercher **maintenant**).
+- **Dernière fouille annoncée** : anneau qui pulse et étiquette « Licornes A : tiède » quelques
+  secondes, et la ligne d'Olu qui va avec (5.5).
+- **Légende des plumes** en projection, à côté de celle des cases.
 
 ---
 
-## 6. Recommandation
+## 6. Pistes, revues pour un poste en écran étendu
 
-1. **Lot 1 — mode classe (A)** + correctifs de la tablette (T9, T10) + doc (T12). C'est la
-   réponse la plus directe au retour du prof et ne demande aucune décision de règle.
-2. **Lot 2 — projection miroir (B)**, dans l'ordre 1 à 6 ci-dessus ; la péripétie et le verdict
-   d'abord.
-3. **C et D** : à décider après une séance réelle avec le mode classe.
+### A. Projection pilotable depuis le poste (nouvelle, recommandée)
 
-Chaque lot G&L passe par les relectures `gl-relecteur-garde-fous` (textes visibles : verdict,
-« C'est votre tour », bande d'action) avant sa PR.
+L'onglet de projection ouvert sur le poste du prof agit pour l'équipe active avec le compte du
+prof (5.1). Sur le vidéoprojecteur :
+
+- le **geste attendu** en gros bouton (« Lancer les dés », « Répondre », « Sonder », « Fouiller ») ;
+- les **choix de la question** touchables, en grandes lignes ;
+- le **plateau** touchable pour la sonde et la fouille ;
+- « On passe » sur une péripétie.
+
+Le prof garde sa console (sorts, voile, « Équipe suivante », demandes, corrections). Les droits
+ne changent pas : c'est le prof qui agit, depuis une autre fenêtre. Le lien copié ailleurs reste
+en lecture seule. À régler : une seule présentation de la question (elle se présente alors sur
+la projection, la console la suit) ; quels gestes on ouvre (tous ceux de l'équipe active, ou
+seulement répondre, lancer et toucher le plateau).
+
+### B. Projection enrichie (lecture seule, utile même avec A)
+
+Péripétie plein écran (T3) ; verdict et retour de la question (T4) ; bande « Licornes A : lancez
+les dés » (T5) ; dés qui roulent (5.3) ; sablier de l'équipe (T7) ; ordre du tour et compteurs
+des équipes (5.2) ; légende des cases et des plumes (5.4, 5.6) ; bulle d'Olu (5.5).
+
+### C. Tablette de l'équipe active comme télécommande (décision)
+
+Au tableau, ouvrir « Répondre » (voire « Lancer ») à la seule tablette de l'équipe qui a la
+main. C'est une forme d'hybride à tour de rôle, alors que l'hybride a été retiré des sélecteurs.
+A rend ce besoin moins pressant.
+
+### D. Mode classe de la console (repli)
+
+Pour une salle en recopie d'écran seulement (première version de cet audit). Plus prioritaire.
+
+### Correctifs, quelle que soit la piste
+
+- **Olu : tirer une ligne qui correspond à ce qui s'est passé** (5.5, défaut).
+- Tablette au tableau : titre de bandeau juste, « C'est votre tour, au tableau », question de son
+  équipe en lecture seule (T9) ; « On passe » qui ne ferme que chez elle (T10).
+- Doc de référence : le matériel en écran étendu, ce que la projection montre (T12).
+
+---
+
+## 7. Décisions à prendre avant le plan
+
+| #   | Question                                                                                                                                  | Proposition                                                                 |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| D1  | Rendre la projection jouable depuis l'onglet du poste (A) ? Quels gestes : tous ceux de l'équipe active, ou répondre, lancer et plateau ? | oui ; répondre, lancer, sonder, fouiller, « On passe » ; sorts à la console |
+| D2  | La tablette de l'équipe active comme télécommande (C) ?                                                                                   | non pour l'instant                                                          |
+| D3  | Dés : cubes qui roulent en projection ; lancer touché par un élève (si D1) ; dés physiques montrés ; dé gris du voile ?                   | oui aux quatre                                                              |
+| D4  | Légende des cases en projection : permanente, ou dans les « cases à venir » de l'équipe active ? Effet dit à l'arrivée ?                  | cases à venir de l'équipe active + effet à l'arrivée                        |
+| D5  | Olu commentateur en projection ? Nouveaux moments (main, question, arrivée, sonde, camp) : qui écrit les lignes ?                         | oui ; je propose les lignes, tu les relis (ou le projet de chat G&L)        |
+| D6  | Plumes : double codage couleur, taille projection, vieillissement par tour, dernière fouille annoncée, légende ?                          | oui aux cinq                                                                |
+| D7  | Informations à projeter : lesquelles dans le tableau 5.2 ? Les indices de l'équipe active pendant sa fouille ?                            | toutes les lignes « oui » ; indices : non (choix déjà fait)                 |
+| D8  | Péripétie, verdict et retour de question en projection (T3, T4) ?                                                                         | oui                                                                         |
+| D9  | Mode classe de la console (D) : abandonné ou gardé en repli ?                                                                             | abandonné                                                                   |
+
+La correction du tirage d'Olu (5.5) et les correctifs de la tablette (T9, T10) ne demandent pas
+de décision : ce sont des défauts.
