@@ -84,7 +84,7 @@ describe('GLProjectionEquipeActive', () => {
     );
   });
 
-  test('la phrase d’arrivée, avec l’effet du noyau, se lit six secondes puis s’efface', () => {
+  test('la phrase d’arrivée, avec l’effet écrit par le moteur, se lit six secondes puis s’efface', () => {
     vi.useFakeTimers();
     const t0 = Date.now();
     const events = [
@@ -101,6 +101,14 @@ describe('GLProjectionEquipeActive', () => {
         teamId: 3,
         eventType: 'move',
         payload: { markerId: 41, markerLabel: 'Brume du col', index: 1 },
+        createdAt: iso(t0),
+      },
+      // Le résumé que le moteur écrit à l'arrivée : la seule source de l'effet.
+      {
+        id: 12,
+        teamId: 3,
+        eventType: 'marker_effect',
+        payload: { markerId: 41, effectSummary: tenirCaseEffetSummary(SOUFFLE, 'unicorn') },
         createdAt: iso(t0),
       },
     ];
@@ -124,7 +132,9 @@ describe('GLProjectionEquipeActive', () => {
     });
     expect(screen.queryByTestId('gl-projection-arrivee')).toBeNull();
     // Le bandeau d'action reste.
-    expect(screen.getByTestId('gl-projection-action').textContent).toBe('Licornes A a joué');
+    expect(screen.getByTestId('gl-projection-action').textContent).toBe(
+      'Licornes A a joué ses dés et ses fouilles.',
+    );
   });
 
   test('hors jeu ou sans équipe active : rien', () => {

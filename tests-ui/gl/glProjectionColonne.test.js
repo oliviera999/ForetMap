@@ -50,16 +50,51 @@ describe('actionDeLEquipeActive — la bande « {équipe} : lancez les dés » (
     ).toBe('Licornes A : répondez à la question');
   });
 
-  test('après le jet : fouillez tant qu’il reste des fouilles, sinon « a joué »', () => {
+  test('après le jet : fouillez tant qu’il reste des fouilles, sinon « a joué ses dés et ses fouilles »', () => {
     const lance = { ...LICORNES, hasRolledDiceThisRound: true };
     expect(
       actionDeLEquipeActive({ round: ROUND, team: { ...lance, fouilles: { restantes: 2 } } }).texte,
     ).toBe('Licornes A : fouillez le paysage');
     expect(
       actionDeLEquipeActive({ round: ROUND, team: { ...lance, fouilles: { restantes: 0 } } }).texte,
-    ).toBe('Licornes A a joué');
-    // Fouilles non servies (avant L3) : « a joué ».
-    expect(actionDeLEquipeActive({ round: ROUND, team: lance }).texte).toBe('Licornes A a joué');
+    ).toBe('Licornes A a joué ses dés et ses fouilles.');
+    // Fouilles non servies (avant L3) : la même phrase.
+    expect(actionDeLEquipeActive({ round: ROUND, team: lance }).texte).toBe(
+      'Licornes A a joué ses dés et ses fouilles.',
+    );
+  });
+
+  test('une sonde due (bonne réponse de case) passe avant les fouilles, après le jet', () => {
+    const lance = { ...LICORNES, hasRolledDiceThisRound: true };
+    expect(
+      actionDeLEquipeActive({
+        round: ROUND,
+        team: { ...lance, sondeDue: true, fouilles: { restantes: 2 } },
+      }).texte,
+    ).toBe('Licornes A : sondez le paysage');
+    expect(
+      actionDeLEquipeActive({
+        round: ROUND,
+        team: { ...lance, sondeDue: true, fouilles: { restantes: 0 } },
+      }).texte,
+    ).toBe('Licornes A : sondez le paysage');
+    expect(
+      actionDeLEquipeActive({
+        round: ROUND,
+        team: { ...lance, sondeDue: false, fouilles: { restantes: 1 } },
+      }).texte,
+    ).toBe('Licornes A : fouillez le paysage');
+    // Pas encore lancé : les dés d'abord ; une question posée : la question d'abord.
+    expect(
+      actionDeLEquipeActive({ round: ROUND, team: { ...LICORNES, sondeDue: true } }).texte,
+    ).toBe('Licornes A : lancez les dés');
+    expect(
+      actionDeLEquipeActive({
+        round: ROUND,
+        team: { ...lance, sondeDue: true },
+        questionPosee: true,
+      }).texte,
+    ).toBe('Licornes A : répondez à la question');
   });
 
   test('hors jeu, sans équipe active, ou pour une autre équipe : rien', () => {
@@ -210,52 +245,62 @@ describe('phraseDArrivee — « {équipe} avance de {n} cases : {case}. {effet} 
     ];
   }
 
-  test('case Souffle : l’effet exact du noyau', () => {
+  /** Le résumé que le moteur écrit à l'arrivée sur une case qui se joue. */
+  const effetMoteur = (marker, effectSummary, id = 12) => ({
+    id,
+    teamId: 3,
+    eventType: 'marker_effect',
+    payload: { markerId: marker.id, markerLabel: marker.label, effectSummary },
+    createdAt: a(0),
+  });
+
+  test('case Souffle : l’effet écrit par le moteur à l’arrivée', () => {
+    const effet = tenirCaseEffetSummary(SOUFFLE, 'unicorn');
+    expect(effet).toMatch(/Souffle/);
     const phrase = phraseDArrivee({
-      events: jet(SOUFFLE),
+      events: jet(SOUFFLE, { extra: [effetMoteur(SOUFFLE, effet)] }),
       teams: TEAMS,
       markers: MARKERS,
       round: ROUND,
     });
-    const effet = tenirCaseEffetSummary(SOUFFLE, 'unicorn');
-    expect(effet).toMatch(/Souffle/);
     expect(phrase).toEqual({
       cle: 'jet:10',
       texte: `Licornes A avance de 5 cases : Brume du col. ${effet}`,
     });
   });
 
-  test('case Trame : l’effet exact du noyau', () => {
+  test('case Trame, un seul point : « d’une case »', () => {
+    const effet = tenirCaseEffetSummary(TRAME, 'unicorn');
+    expect(effet).toMatch(/Trame/);
     const phrase = phraseDArrivee({
-      events: jet(TRAME, { total: 1 }),
+      events: jet(TRAME, { total: 1, extra: [effetMoteur(TRAME, effet)] }),
       teams: TEAMS,
       markers: MARKERS,
       round: ROUND,
     });
-    const effet = tenirCaseEffetSummary(TRAME, 'unicorn');
-    expect(effet).toMatch(/Trame/);
     expect(phrase.texte).toBe(`Licornes A avance d’une case : Fils de la forêt. ${effet}`);
   });
 
-  test('le résumé écrit par le moteur à l’arrivée passe avant le noyau (Sentier)', () => {
+  test('le résumé du moteur fait foi (Sentier) : jamais le noyau recalculé', () => {
     const sentier = 'Sentier : la case Souffle n’a aucun effet sur l’équipe.';
     const phrase = phraseDArrivee({
-      events: jet(SOUFFLE, {
-        extra: [
-          {
-            id: 12,
-            teamId: 3,
-            eventType: 'marker_effect',
-            payload: { markerId: SOUFFLE.id, effectSummary: sentier },
-            createdAt: a(0),
-          },
-        ],
-      }),
+      events: jet(SOUFFLE, { extra: [effetMoteur(SOUFFLE, sentier)] }),
       teams: TEAMS,
       markers: MARKERS,
       round: ROUND,
     });
     expect(phrase.texte).toBe(`Licornes A avance de 5 cases : Brume du col. ${sentier}`);
+  });
+
+  test('sans `marker_effect` (case posée sans se jouer, relance possible) : aucun effet', () => {
+    const phrase = phraseDArrivee({
+      events: jet(SOUFFLE),
+      teams: TEAMS,
+      markers: MARKERS,
+      round: ROUND,
+    });
+    expect(phrase.texte).toBe('Licornes A avance de 5 cases : Brume du col.');
+    expect(phrase.texte).not.toContain(tenirCaseEffetSummary(SOUFFLE, 'unicorn'));
   });
 
   test('une case sans effet : la phrase sans seconde partie', () => {
@@ -266,6 +311,37 @@ describe('phraseDArrivee — « {équipe} avance de {n} cases : {case}. {effet} 
       round: ROUND,
     });
     expect(phrase.texte).toBe('Licornes A avance de 5 cases : Clairière.');
+  });
+
+  test('une case « avance de 2 » qui enchaîne : le jet seul, la case du jet, son effet ; rien d’additionné', () => {
+    const avance = { id: 44, label: 'Vent arrière', event_type: 'step', order_index: 12 };
+    const resume = 'Vent arrière : avancez de 2 cases.';
+    const phrase = phraseDArrivee({
+      events: jet(avance, {
+        total: 4,
+        extra: [
+          effetMoteur(avance, resume),
+          {
+            id: 13,
+            teamId: 3,
+            eventType: 'move',
+            payload: {
+              markerId: ETAPE.id,
+              markerLabel: ETAPE.label,
+              source: 'marker_effect',
+              moveDelta: 2,
+              skipDestinationEffects: true,
+            },
+            createdAt: a(0),
+          },
+        ],
+      }),
+      teams: TEAMS,
+      markers: [...MARKERS, avance],
+      round: ROUND,
+    });
+    expect(phrase.texte).toBe(`Licornes A avance de 4 cases : Vent arrière. ${resume}`);
+    expect(phrase.texte).not.toMatch(/6 cases|Clairière/);
   });
 
   test('rien : jet d’une autre équipe, geste suivant fait, hors jeu, sans équipe active', () => {
@@ -305,7 +381,7 @@ describe('phraseDArrivee — « {équipe} avance de {n} cases : {case}. {effet} 
   test('aucun mot interdit', () => {
     for (const m of MARKERS) {
       const phrase = phraseDArrivee({
-        events: jet(m),
+        events: jet(m, { extra: [effetMoteur(m, tenirCaseEffetSummary(m, 'unicorn'))] }),
         teams: TEAMS,
         markers: MARKERS,
         round: ROUND,

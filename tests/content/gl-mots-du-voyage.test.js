@@ -366,7 +366,6 @@ const LISTE_BLANCHE = [
 
 /** Exceptions des catalogues : [fichier, chemin du champ, raison]. */
 const LISTE_BLANCHE_CATALOGUES = [
-  ['olu-lignes.json', 'olu-14', '« sonder le plateau » : catalogue hors du lot, à relire par Oliv'],
   [
     'questions-lecture.json',
     'ep-III-03',

@@ -94,19 +94,34 @@ export function dernierJet(events, { depuisId = 0 } = {}) {
 }
 
 /**
- * Le dé gris du voile : le dernier `voile_avance` d'identifiant supérieur à `depuisId`, sa valeur
- * (`payload.total`) de 1 à 6 seulement. Une avance sans dé lisible (0, bonus, valeur absente) :
- * `null` — rien à montrer.
+ * Le dé gris du voile : le dernier `voile_avance` d'identifiant supérieur à `depuisId`.
+ *
+ * - `face` : la face tirée (`payload.faces[0]`, de 1 à 6), celle que le cube montre ; sinon
+ *   `null` (évènement d'avant le champ `faces` : aucun cube, la phrase seule) ;
+ * - `avance` : de combien le voile a réellement avancé, `payload.to − payload.from` (bonus du
+ *   plateau compris, borné avant le camp) ; repli `payload.total`.
+ *
+ * Le cube ne montre jamais le total : avec le bonus du plateau, il dépasserait 6. Sans face
+ * lisible ni avance : `null` — rien à montrer.
  *
  * @param {Array<object>} events
  * @param {{ depuisId?: number }} [options]
- * @returns {null|{ id: number, valeur: number }}
+ * @returns {null|{ id: number, face: number|null, avance: number }}
  */
 export function dernierDeGris(events, { depuisId = 0 } = {}) {
   const e = dernierDuType(events, 'voile_avance', depuisId);
   if (!e) return null;
-  const valeur = face(e.payload?.total);
-  return valeur == null ? null : { id: Number(e.id), valeur };
+  const p = e.payload && typeof e.payload === 'object' ? e.payload : {};
+  const laFace = Array.isArray(p.faces) ? face(p.faces[0]) : null;
+  const from = Number(p.from);
+  const to = Number(p.to);
+  const brute =
+    p.from != null && p.to != null && Number.isFinite(from) && Number.isFinite(to)
+      ? to - from
+      : Number(p.total);
+  const avance = Number.isFinite(brute) ? Math.max(0, Math.trunc(brute)) : 0;
+  if (laFace == null && avance <= 0) return null;
+  return { id: Number(e.id), face: laFace, avance };
 }
 
 /**
@@ -201,8 +216,16 @@ export function additionDuJet(jet) {
   return `${faces.join(' + ')} = ${somme}`;
 }
 
-/** Ce que la projection écrit sous le dé gris. */
-export const texteDuDeGris = (valeur) => `Le voile avance de ${valeur}`;
+/**
+ * Ce que la projection écrit sous le dé gris : l'avance réelle du voile, jamais la face seule
+ * (« Le voile avance de 7 cases », « Le voile avance d'une case »). Un voile déjà au bord du
+ * camp n'avance plus : « Le voile ne bouge pas ».
+ */
+export function texteDuDeGris(avance) {
+  const n = Math.max(0, Math.trunc(Number(avance) || 0));
+  if (n === 0) return 'Le voile ne bouge pas';
+  return n === 1 ? 'Le voile avance d’une case' : `Le voile avance de ${n} cases`;
+}
 
 /**
  * Le titre du verdict : « {équipe} : bonne réponse ! » ou « {équipe} : pas encore » (jamais

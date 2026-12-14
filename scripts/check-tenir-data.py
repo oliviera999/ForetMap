@@ -30,7 +30,7 @@ MOMENTS = {"ouverture", "jet", "question", "fouille", "tenir", "voile", "sort", 
            # Le tour au tableau (lot L1) : la main passe, question posée, arrivée, sonde, camp.
            "main", "question_posee", "arrivee", "sonde", "camp"}
 # Clés d'un `quand` de ligne d'Olu (src/shared/glOluQuandCore.js › QUAND_CLES, lot L1).
-QUAND_CLES = {"evenement", "verdict", "correct", "faces", "des", "pourUneAutre", "sort", "raison"}
+QUAND_CLES = {"evenement", "verdict", "correct", "faces", "des", "pourUneAutre", "sort", "raison", "sansEffet"}
 PREMIERE_FOIS_CLES = {
     "avancer", "question_pas_encore", "chercher", "chaud_froid", "peripetie", "defi_case", "trame", "role",
     "tenir", "erreur_du_jour", "voile", "sous_le_voile", "page_temoin", "palissement", "sorts", "lumiere",

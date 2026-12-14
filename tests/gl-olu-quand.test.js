@@ -109,6 +109,32 @@ test('ligneConvient : sort (code) et raison (recul du voile)', () => {
   );
 });
 
+test('ligneConvient : sansEffet (case posée sans se jouer, `payload.sansEffet === true`)', () => {
+  const posee = evt('marker_arrival', { markerLabel: 'Brume', sansEffet: true });
+  const jouee = evt('marker_arrival', { markerLabel: 'Brume' });
+  const q = { evenement: 'marker_arrival', sansEffet: false };
+  assert.equal(ligneConvient(q, jouee), true, 'sans le champ : la case se joue');
+  assert.equal(ligneConvient(q, posee), false);
+  assert.equal(ligneConvient({ sansEffet: true }, posee), true);
+  assert.equal(ligneConvient({ sansEffet: true }, jouee), false);
+  // Seul `true` compte : une valeur approchante ne pose pas la case sans effet.
+  assert.equal(ligneConvient({ sansEffet: true }, evt('marker_arrival', { sansEffet: 1 })), false);
+  assert.equal(ligneConvient(q, evt('marker_arrival', { sansEffet: 'true' })), true);
+});
+
+test('olu-96 (« Lisez ce que dit la case ») ne se dit pas sur une case posée sans effet', () => {
+  const { lignes } = JSON.parse(
+    fs.readFileSync(path.join(__dirname, '..', 'data', 'gl', 'tenir', 'olu-lignes.json'), 'utf8'),
+  );
+  const olu96 = lignes.find((l) => l.id === 'olu-96');
+  assert.deepEqual(olu96.quand, { evenement: 'marker_arrival', sansEffet: false });
+  assert.equal(ligneConvient(olu96.quand, evt('marker_arrival', { markerLabel: 'Brume' })), true);
+  assert.equal(
+    ligneConvient(olu96.quand, evt('marker_arrival', { markerLabel: 'Brume', sansEffet: true })),
+    false,
+  );
+});
+
 test('ligneConvient : toutes les clés doivent tenir ; clé inconnue ou quand mal formé → ne convient pas', () => {
   const q = { evenement: 'dice_roll', des: 2 };
   assert.equal(ligneConvient(q, evt('dice_roll', { faces: [1, 2] })), true);
@@ -122,7 +148,7 @@ test('ligneConvient : toutes les clés doivent tenir ; clé inconnue ou quand ma
   assert.equal(ligneConvient({ evenement: 'fouille' }, null), false);
 });
 
-test('QUAND_CLES : liste figée des huit clés', () => {
+test('QUAND_CLES : liste figée des neuf clés', () => {
   assert.deepEqual([...QUAND_CLES].sort(), [
     'correct',
     'des',
@@ -130,6 +156,7 @@ test('QUAND_CLES : liste figée des huit clés', () => {
     'faces',
     'pourUneAutre',
     'raison',
+    'sansEffet',
     'sort',
     'verdict',
   ]);
@@ -148,6 +175,7 @@ test('validerQuand : accepte les clés connues, refuse le reste avec une raison'
   assert.deepEqual(ok.quand, { evenement: 'fouille', verdict: ['froid', 'tiede'] });
   assert.deepEqual(validerQuand({ faces: [6, 6], des: 2, pourUneAutre: true }).erreurs, []);
   assert.deepEqual(validerQuand({ correct: false, sort: 'SL002', raison: 'lumiere' }).erreurs, []);
+  assert.deepEqual(validerQuand({ evenement: 'marker_arrival', sansEffet: false }).erreurs, []);
   const refus = [
     'dice_roll',
     ['dice_roll'],
@@ -162,6 +190,7 @@ test('validerQuand : accepte les clés connues, refuse le reste avec une raison'
     { des: 0 },
     { des: 1.5 },
     { pourUneAutre: 1 },
+    { sansEffet: 'non' },
     { sort: 42 },
   ];
   for (const raw of refus) {
