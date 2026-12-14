@@ -344,6 +344,10 @@ jouent en même temps** : il n'y a d'« équipe active » qu'au tableau. Ce qui 
   rendu), camp (tout le reste, défis de case compris).
 - **« Tout au tableau »** (`POST …/tenir/surface`) : en pleine séance, le prof reprend la main ;
   les jets en suspens s'appliquent, les tablettes restent connectées sous les droits du tableau.
+  Pendant un tour ouvert, une équipe a toujours la main au tableau : sans équipe active, la
+  première de l'ordre la prend (`assurerEquipeActiveTx`, aussi appelé par `PUT …/tenir/profil`).
+  La console garde une sortie si la surface change ailleurs (réglage commun) : « Donner la main
+  à … » (`equipe-suivante`, qui donne la main à la première équipe quand aucune ne l'a).
 
 **Plusieurs appareils par équipe** (ensemble unifié, M13, 17 novembre 2026). Une équipe joue sur
 plusieurs écrans : des tablettes de classe, les comptes de ses élèves. Trois règles, posées d'un

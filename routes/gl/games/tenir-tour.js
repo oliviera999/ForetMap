@@ -589,7 +589,9 @@ router.get(
  * POST /tenir/surface { tableau: true|false } — « Tout au tableau » : le prof reprend tous les
  * gestes en pleine séance (surcharge `surface` = `tableau`), puis rend la main (`false`). Les
  * jets en suspens s'appliquent ; les tablettes d'équipe restent connectées, soumises aux droits
- * de la nouvelle surface.
+ * de la nouvelle surface. Vers le tableau, pendant un tour ouvert, une équipe prend la main si
+ * aucune ne l'a (la première de l'ordre, `assurerEquipeActiveTx`) ; la réponse et l'évènement
+ * `surface_changee` portent `equipeActiveId` (`null` sans tour ouvert).
  */
 router.post(
   '/games/:id/tenir/surface',
@@ -603,6 +605,7 @@ router.post(
     let actuelle;
     let surface;
     let refus = null;
+    let equipeActiveId = null;
     const events = [];
     await withTransaction(async (tx) => {
       // Audit du 30/11, M8 : surcharges relues sous le verrou de la partie (patron de
@@ -647,19 +650,29 @@ router.post(
         motif: 'surface',
       });
       events.push(...confirmees.events);
+      // Au tableau, une équipe a la main pendant un tour ouvert : sans elle, la console grisait
+      // les dés de toutes les équipes sans rien proposer (retour d'un prof, 12/2026).
+      if (versTableau)
+        equipeActiveId = (await tour.assurerEquipeActiveTx(tx, { gameId })).equipeActiveId;
       events.push(
         await require('../../../lib/glGameEvents').insertGameEvent(tx, {
           gameId,
           actorType: 'mj',
           actorId: String(req.glAuth.userId),
           eventType: 'surface_changee',
-          payload: { surface, from: actuelle },
+          payload: { surface, from: actuelle, ...(versTableau ? { equipeActiveId } : {}) },
         }),
       );
     });
     if (refus) return res.status(409).json(refus);
     emitAll(gameId, events);
-    return res.json({ ok: true, surface, from: actuelle, retourPossible: versTableau });
+    return res.json({
+      ok: true,
+      surface,
+      from: actuelle,
+      retourPossible: versTableau,
+      ...(versTableau ? { equipeActiveId } : {}),
+    });
   }),
 );
 

@@ -39,6 +39,8 @@ function TeamCard({
   const fenetreOuverte = fenetre[String(team.id)] ?? fenetre.tous ?? false;
   const reserve = (tenir?.reserves || []).find((r) => Number(r.teamId) === Number(team.id));
   const fouilles = team.fouilles || null;
+  // Au tableau, une équipe qui n'a pas la main n'a pas de jet à saisir.
+  const attendLaMain = surface === 'tableau' && !isActive;
   return (
     <section
       className={`gl-tour-team-card gl-tour-team-card--${team.type}${isActive ? ' is-active' : ''}`}
@@ -94,12 +96,23 @@ function TeamCard({
       ) : null}
       {round?.phase === 'jeu' ? (
         <>
+          {/* Au tableau, seule l'équipe active lance : une autre carte ne montre pas des dés
+              grisés sans rien dire (retour d'un prof, 12/2026) — elle dit comment la main
+              arrive. La correction de position reste au prof, pour toute équipe. */}
+          {attendLaMain ? (
+            <p className="gl-hint" data-testid={`gl-tour-attend-${team.id}`}>
+              {round?.equipeActiveId == null
+                ? 'Ses dés s’ouvrent quand elle a la main : donnez la main à une équipe.'
+                : 'Ses dés s’ouvrent quand elle a la main : « Équipe suivante » la fait passer, dans l’ordre.'}
+            </p>
+          ) : null}
           <GLTourDesSaisie
             key={`des-${team.desProchainJet || tenir?.settings?.des_count || 2}`}
             count={team.desProchainJet || tenir?.settings?.des_count || 2}
             desMode={tenir?.settings?.des_mode_effectif || 'physique'}
             allowLibre
-            disabled={busy || (surface === 'tableau' && !isActive)}
+            sansJet={attendLaMain}
+            disabled={busy}
             onLancer={(body) => onLancer({ ...body, teamId: team.id })}
           />
           {surface === 'hybride' ? (
@@ -231,6 +244,14 @@ export function GLTourScreen({
       : null;
   const blocEquipeActive =
     !!equipeActive && (gameState?.teams || []).some((t) => Number(t.id) === equipeActiveId);
+  // Au tableau, pendant le jeu, aucune équipe n'a la main (tour ouvert sur les tablettes, puis
+  // surface changée par le réglage global) : aucun dé ne s'ouvre. Sortie : donner la main à la
+  // première équipe de l'ordre (« Équipe suivante » côté serveur, retour d'un prof, 12/2026).
+  const sansEquipeActive =
+    surface === 'tableau' &&
+    round?.phase === 'jeu' &&
+    orderedTeams.length > 0 &&
+    !orderedTeams.some((t) => Number(t.id) === equipeActiveId);
   // Fin du tour de l'équipe active, proposée par la carte du moment du bloc. Pour la dernière
   // équipe de l'ordre, le bouton reprend le geste du voile que « Le voile » offre à cet instant :
   // « Le voile avance » (dé gris tiré par l'app), « Passer à la suite » tant que l'escalier tient
@@ -443,6 +464,25 @@ export function GLTourScreen({
           ) : null}
         </div>
         {projectionUrl ? <GLProjectionLink url={projectionUrl} /> : null}
+        {round?.phase === 'ouverture' ? (
+          <p className="gl-hint" data-testid="gl-tour-ouverture-aide">
+            Les dés se lancent pendant le jeu : « Passer en jeu » les ouvre.
+          </p>
+        ) : null}
+        {sansEquipeActive ? (
+          <p className="gl-hint gl-tour-sans-main" role="status" data-testid="gl-tour-sans-main">
+            Au tableau, aucune équipe n’a la main : aucun dé ne s’ouvre.{' '}
+            <GLButton
+              type="button"
+              variant="secondary"
+              disabled={tourApi.busy}
+              onClick={() => act(() => tourApi.equipeSuivante(equipeAttendue))}
+              data-testid="gl-tour-donner-la-main"
+            >
+              Donner la main à {orderedTeams[0].name}
+            </GLButton>
+          </p>
+        ) : null}
         {round?.phase === 'clos' && round.durees?.libelle ? (
           <p className="gl-hint gl-tour-durees" data-testid="gl-tour-durees">
             Ce tour : {round.durees.libelle}
