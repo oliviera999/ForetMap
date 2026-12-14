@@ -75,6 +75,10 @@ const MOTS_REFUSES = [
  */
 const REGISTRE_ELEVE = [
   ...lister('src/gl/components/tenir', ['GLClassLinkEntry.jsx', 'GLEquipeAppareils.jsx']),
+  // Projection au tableau (plan du 14/12/2026, lots L4a, L4b, L6) : vue par toute la classe.
+  ...lister('src/gl/components/tenir/projection', []),
+  'src/gl/utils/glProjectionMoments.js',
+  'src/gl/utils/glProjectionColonne.js',
   ...lister('src/gl/components/defis', ['GLDefisConsolePanel.jsx']),
   ...lister('src/gl/components/spell-cast', []),
   'src/gl/constants/tempsReel.js',

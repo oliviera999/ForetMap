@@ -4,6 +4,7 @@ import path from 'node:path';
 import {
   PERIPETIE_MAX_MS,
   VERDICT_MS,
+  VERDICT_RETENU_MS,
   additionDuJet,
   dernierDeGris,
   dernierJet,
@@ -142,11 +143,12 @@ describe('verdictEnProjection', () => {
     expect(v).toEqual({ id: 12, teamId: 7, correct: false, retour: null });
   });
 
-  test('nul après huit secondes', () => {
+  test('nul après deux minutes (marge pour les horloges), affiché huit secondes', () => {
     expect(VERDICT_MS).toBe(8000);
-    const events = [ouvert(10, 2), reponse(12, true, VERDICT_MS)];
+    expect(VERDICT_RETENU_MS).toBe(120000);
+    const events = [ouvert(10, 2), reponse(12, true, VERDICT_RETENU_MS)];
     expect(verdictEnProjection({ round, events, maintenant: MAINTENANT })).toBeNull();
-    const encore = [ouvert(10, 2), reponse(12, true, VERDICT_MS - 1)];
+    const encore = [ouvert(10, 2), reponse(12, true, VERDICT_RETENU_MS - 1)];
     expect(verdictEnProjection({ round, events: encore, maintenant: MAINTENANT })).not.toBeNull();
   });
 
@@ -220,18 +222,15 @@ describe('peripetieEnCours', () => {
     expect(peripetieEnCours([e], { maintenant: MAINTENANT })?.id).toBe('evt-5');
   });
 
-  test('PERIPETIE_MAX_MS : la même valeur que le hook de l’écran d’équipe', () => {
+  test('PERIPETIE_MAX_MS : l’écran d’équipe importe la même constante', () => {
     const source = fs.readFileSync(
       path.resolve(__dirname, '../../src/gl/hooks/useGlTenirEquipe.js'),
       'utf8',
     );
-    const m = /const PERIPETIE_MAX_MS = ([\d\s*]+);/.exec(source);
-    expect(m).not.toBeNull();
-    const valeur = m[1]
-      .split('*')
-      .map((n) => Number(n.trim()))
-      .reduce((a, b) => a * b, 1);
-    expect(PERIPETIE_MAX_MS).toBe(valeur);
+    expect(source).toMatch(
+      /import \{ PERIPETIE_MAX_MS \} from '\.\.\/utils\/glProjectionMoments\.js'/,
+    );
+    expect(PERIPETIE_MAX_MS).toBe(10 * 60 * 1000);
   });
 });
 
@@ -240,7 +239,7 @@ describe('textes', () => {
     expect(additionDuJet({ faces: [5, 3], total: 8 })).toBe('5 + 3 = 8');
     expect(additionDuJet({ faces: [4], total: 4 })).toBe('4');
     // Cordée : le total servi peut dépasser la somme ; l'addition reste juste.
-    expect(additionDuJet({ faces: [2, 1], total: 9 })).toBe('2 + 1 = 3');
+    expect(additionDuJet({ faces: [2, 1], total: 9 })).toBe('2 + 1 = 3 → 9');
     expect(additionDuJet({ faces: [], total: 6 })).toBe('6');
   });
 

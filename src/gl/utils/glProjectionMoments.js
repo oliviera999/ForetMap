@@ -12,14 +12,20 @@
  * jamais « faux ».
  */
 
-/** Le verdict d'une question reste à la projection huit secondes après la réponse (ms). */
+/** Le verdict d'une question reste huit secondes à la projection, comptées depuis qu'elle le découvre (ms). */
 export const VERDICT_MS = 8000;
 
 /**
- * Une péripétie plus vieille que cela n'est plus présentée (ms). Même valeur que
- * `PERIPETIE_MAX_MS` de `src/gl/hooks/useGlTenirEquipe.js`, qui ne l'exporte pas (le lot ne
- * touche pas au hook) : `tests-ui/gl/glProjectionMoments.test.js` relit le hook et échoue si les
- * deux valeurs divergent.
+ * Une réponse plus vieille que cela n'est plus montrée (ms). Large exprès : l'âge se compte entre
+ * la date du serveur (`createdAt`) et l'horloge de l'écran, qui peuvent différer de quelques
+ * dizaines de secondes. Un rechargement ne rejoue rien pour autant : `GLProjectionMoments` ne
+ * montre qu'un évènement plus récent que le plus récent déjà lu.
+ */
+export const VERDICT_RETENU_MS = 2 * 60 * 1000;
+
+/**
+ * Une péripétie plus vieille que cela n'est plus présentée (ms). Source unique : l'écran d'équipe
+ * (`useGlTenirEquipe`) l'importe d'ici.
  */
 export const PERIPETIE_MAX_MS = 10 * 60 * 1000;
 
@@ -105,7 +111,7 @@ export function dernierDeGris(events, { depuisId = 0 } = {}) {
 
 /**
  * Le verdict de la dernière réponse à une question (`qcm_answer`) du tour en cours, pendant
- * `VERDICT_MS` après sa date (`createdAt`), ou `null`. Le tour en cours commence à son évènement
+ * `VERDICT_RETENU_MS` après sa date (`createdAt`), ou `null`. Le tour en cours commence à son évènement
  * `tour_ouvert` (même repère que `questionsPoseesEnProjection`).
  *
  * `retour` : le texte servi avec la réponse (`payload.retour`, lot L3) ; absent d'une partie
@@ -131,7 +137,7 @@ export function verdictEnProjection({ round = null, events = [], maintenant = Da
   const date = new Date(e.createdAt || 0).getTime();
   if (!e.createdAt || !Number.isFinite(date)) return null;
   const age = maintenant - date;
-  if (!Number.isFinite(age) || age >= VERDICT_MS) return null;
+  if (!Number.isFinite(age) || age >= VERDICT_RETENU_MS) return null;
   const retour = typeof e.payload?.retour === 'string' ? e.payload.retour.trim() : '';
   return {
     id: Number(e.id),
@@ -187,6 +193,11 @@ export function additionDuJet(jet) {
   if (!faces.length) return Number.isFinite(Number(jet?.total)) ? String(jet.total) : '';
   if (faces.length === 1) return String(faces[0]);
   const somme = faces.reduce((s, f) => s + f, 0);
+  const total = Number(jet?.total);
+  // Le total servi peut dépasser la somme des faces (la Cordée prend le meilleur des deux jets) :
+  // la projection dit alors les deux, sans inventer la cause.
+  if (Number.isFinite(total) && total !== somme)
+    return `${faces.join(' + ')} = ${somme} → ${total}`;
   return `${faces.join(' + ')} = ${somme}`;
 }
 

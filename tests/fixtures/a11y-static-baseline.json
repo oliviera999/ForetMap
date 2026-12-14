@@ -133,9 +133,6 @@
     "jsx-a11y/click-events-have-key-events": 1,
     "jsx-a11y/no-noninteractive-element-interactions": 1
   },
-  "src/gl/components/GLGameBoard.jsx": {
-    "jsx-a11y/role-supports-aria-props": 1
-  },
   "src/gl/components/GLGameMasterConsole.jsx": {
     "jsx-a11y/no-noninteractive-element-to-interactive-role": 1
   },
