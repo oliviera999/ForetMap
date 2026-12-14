@@ -63,6 +63,24 @@ export function getGlToken() {
   return readSession()?.token || null;
 }
 
+/**
+ * Session du **compte** ouvert dans ce navigateur (`localStorage`), jamais la session d'onglet
+ * (équipe, projection) qui passe devant elle. Projection pilotée (lot L6 du tableau) : l'onglet
+ * de projection ouvert sur le poste du prof lit ici le compte du prof, pour agir avec lui.
+ * @returns {object|null}
+ */
+export function getGlCompteSession() {
+  try {
+    return readFrom(localStorage, GL_SESSION_KEY);
+  } catch (_) {
+    return null;
+  }
+}
+
+function getGlCompteToken() {
+  return getGlCompteSession()?.token || null;
+}
+
 export function saveGlSession(next) {
   const team = readTeamSession();
   const storage = tabStorage();
@@ -223,6 +241,16 @@ export async function apiGL(path, method = 'GET', body = null, options = {}) {
 }
 
 /**
+ * Comme `apiGL`, mais avec le jeton du **compte** (`localStorage`), jamais celui de la session
+ * d'onglet (lot L6 du tableau, projection pilotée depuis le poste du prof). Les droits sont ceux
+ * du compte, rejoués par le serveur. Un refus 401 ne vide aucune session : ni la projection de
+ * l'onglet, ni le compte (son propre écran s'en chargera) ; l'erreur remonte telle quelle.
+ */
+export async function apiGLCompte(path, method = 'GET', body = null, options = {}) {
+  return apiGLRaw(path, method, body, getGlCompteToken, { ...options, compte: true });
+}
+
+/**
  * Lecture avec un jeton donné, sans toucher à la session de l'onglet : une tablette qui attend
  * d'être acceptée dans son équipe lit l'état de sa demande avec le jeton de cette demande.
  */
@@ -239,7 +267,8 @@ async function apiGLRaw(path, method, body, getToken = getGlToken, options = {})
       getToken,
       onNetworkError: glNetworkFailureError,
       onUnauthorized: ({ errBody, token }) => {
-        if (!token) return;
+        // Jeton du compte (`apiGLCompte`) : la session de l'onglet n'est pas en cause.
+        if (!token || options.compte === true) return;
         const errText = String(errBody.error || '').toLowerCase();
         // DÉRIVE historique (préservée) : contrairement à api() (ForetMap),
         // apiGL() ne reconnaît PAS le code structuré `jwt_expired` — seule la
