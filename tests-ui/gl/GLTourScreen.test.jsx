@@ -1,6 +1,7 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, fireEvent, act, within } from '@testing-library/react';
 import { GLTourScreen } from '../../src/gl/components/mj/GLTourScreen.jsx';
+import { MESSAGE_REFUS_MS } from '../../src/gl/components/mj/glMessageRefus.js';
 import { useGlModeSeance } from '../../src/gl/utils/glModeSeance.js';
 
 const apiGlMock = vi.fn();
@@ -711,11 +712,15 @@ describe('GLTourScreen', () => {
       await waitFor(() => expect(appel('/tenir/tour').length).toBeGreaterThan(0));
       const lecturesAvant = appel('/tenir/tour').length;
       fireEvent.click(bouton);
+      // DEC-128 : le refus se lit une fois, dans le bandeau de l'écran du tour ; plus en haut
+      // de la console.
       await waitFor(() =>
-        expect(showFailure).toHaveBeenCalledWith('L’équipe active a déjà changé.'),
+        expect(screen.getByTestId('gl-tour-refus')).toHaveTextContent(
+          'L’équipe active a déjà changé.',
+        ),
       );
+      expect(showFailure).not.toHaveBeenCalled();
       expect(appel('/tenir/tour').length).toBeGreaterThan(lecturesAvant);
-      expect(screen.getAllByRole('alert')[0]).toHaveTextContent('L’équipe active a déjà changé.');
     });
 
     test('J14 : « Actualiser » relit aussi le bloc « Équipe active » et l’état de la partie', async () => {
@@ -1160,9 +1165,13 @@ describe('GLTourScreen — erreurs des gestes, clôture, réserves', () => {
     monterConsole({ showFailure });
     fireEvent.click(await screen.findByRole('button', { name: 'Passer en jeu' }));
     await waitFor(() =>
-      expect(showFailure).toHaveBeenCalledWith('Les présences ne sont pas confirmées.'),
+      expect(screen.getByTestId('gl-tour-refus')).toHaveTextContent(
+        'Les présences ne sont pas confirmées.',
+      ),
     );
-    expect(showFailure).toHaveBeenCalledTimes(1);
+    // Une seule fois à l'écran (DEC-128) : rien en haut de la console.
+    expect(screen.getAllByText('Les présences ne sont pas confirmées.')).toHaveLength(1);
+    expect(showFailure).not.toHaveBeenCalled();
   });
 
   test('J18 : « Clore le chapitre » refusé — l’échec est dit, le bouton reste grisé pendant l’appel', async () => {
@@ -1189,7 +1198,9 @@ describe('GLTourScreen — erreurs des gestes, clôture, réserves', () => {
     await act(async () => {
       refuserFin();
     });
-    await waitFor(() => expect(showFailure).toHaveBeenCalledWith('Partie déjà close'));
+    await waitFor(() =>
+      expect(screen.getByTestId('gl-tour-refus')).toHaveTextContent('Partie déjà close'),
+    );
     await waitFor(() => expect(clore).not.toBeDisabled());
     expect(fins()).toHaveLength(1);
   });
@@ -1427,5 +1438,72 @@ describe('GLTourScreen — dés fermés après le jet (DEC-128)', () => {
     const lance = await screen.findByTestId('gl-tour-team-1');
     await waitFor(() => expect(lance).toHaveTextContent('dés lancés'));
     expect(within(lance).queryByRole('button', { name: /Saisir le jet/ })).toBeNull();
+  });
+});
+
+describe('GLTourScreen — un refus ne reste pas collé (DEC-128)', () => {
+  test('« Dés déjà lancés » s’efface au bout de 12 s, et au geste réussi suivant', async () => {
+    let refuser = true;
+    apiGlMock.mockReset();
+    apiGlMock.mockImplementation(async (path, method) => {
+      if (path.endsWith('/tenir/tour')) return tourView({ surface: 'tablette' });
+      if (path.endsWith('/tenir/sessions')) return { sessions: [] };
+      if (path.includes('/journal/')) return { events: [], teams: [] };
+      if (method === 'POST' && path.endsWith('/tenir/lancer')) {
+        if (refuser) throw new Error('Dés déjà lancés pour ce tour');
+        return { ok: true };
+      }
+      return { ok: true };
+    });
+    render(
+      <GLTourScreen
+        game={{ id: 7 }}
+        teams={teams}
+        roster={[]}
+        tenir={{ ...tenir, surface: 'tablette' }}
+        token="tok"
+        onReloadGame={vi.fn()}
+      />,
+    );
+    const carte = await screen.findByTestId('gl-tour-team-1');
+    const saisir = await within(carte).findByRole('button', { name: /Saisir le jet/ });
+    vi.useFakeTimers();
+    try {
+      // `vi.waitFor` avance lui-même les minuteurs factices (par pas de 50 ms).
+      await act(async () => {
+        fireEvent.click(saisir);
+      });
+      await vi.waitFor(() =>
+        expect(screen.getByTestId('gl-tour-refus')).toHaveTextContent(
+          'Dés déjà lancés pour ce tour',
+        ),
+      );
+      // Encore là bien avant l'échéance, parti après.
+      await act(async () => {
+        vi.advanceTimersByTime(MESSAGE_REFUS_MS - 2000);
+      });
+      expect(screen.getByTestId('gl-tour-refus')).toBeInTheDocument();
+      await act(async () => {
+        vi.advanceTimersByTime(2100);
+      });
+      expect(screen.queryByTestId('gl-tour-refus')).toBeNull();
+
+      // Refusé à nouveau, puis un geste réussi : le message part tout de suite.
+      await act(async () => {
+        fireEvent.click(within(carte).getByRole('button', { name: /Saisir le jet/ }));
+      });
+      await vi.waitFor(() => expect(screen.getByTestId('gl-tour-refus')).toBeInTheDocument());
+      refuser = false;
+      await act(async () => {
+        fireEvent.click(
+          within(screen.getByTestId('gl-tour-team-2')).getByRole('button', {
+            name: /Saisir le jet/,
+          }),
+        );
+      });
+      await vi.waitFor(() => expect(screen.queryByTestId('gl-tour-refus')).toBeNull());
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

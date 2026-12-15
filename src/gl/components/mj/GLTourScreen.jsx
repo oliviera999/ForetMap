@@ -21,6 +21,7 @@ import { useDeclarerModeSeance } from '../../utils/glModeSeance.js';
 import { GLErreurTexte } from '../ui/GLErreurTexte.jsx';
 import { useGlQuestionDeCase } from '../../hooks/useGlQuestionDeCase.js';
 import { GLTenirQuestionCard } from '../tenir/GLTenirQuestionCard.jsx';
+import { MESSAGE_REFUS_MS } from './glMessageRefus.js';
 
 /** Durée d'affichage d'un mot de passe provisoire avant qu'il ne s'efface seul. */
 const MOT_DE_PASSE_VISIBLE_MS = 60_000;
@@ -279,7 +280,6 @@ export function GLTourScreen({
   token,
   onReloadGame,
   onClose,
-  showFailure,
   voyageurSoundsEnabled = false,
   events = [],
   /** État de la partie (`toGameViewModel`) : le plateau du bloc « Équipe active », au tableau. */
@@ -407,18 +407,31 @@ export function GLTourScreen({
   const finDeLOrdre =
     voileFerme || round?.souffle?.ferme ? 'suite' : settings.voile !== false ? 'voile' : 'dort';
 
+  // Un refus (geste du tour, demande, question posée ici) : un seul message, dans le bandeau de
+  // l'écran du tour — plus rien en haut de la console. Il s'efface au geste réussi suivant ou au
+  // bout de `MESSAGE_REFUS_MS`. Un même refus répété relance son délai.
+  const [refus, setRefus] = useState(null);
+  const signalerRefus = useCallback((message) => {
+    if (message) setRefus({ texte: String(message), le: Date.now() });
+  }, []);
+  useEffect(() => {
+    if (!refus) return undefined;
+    const minuteur = setTimeout(() => setRefus(null), MESSAGE_REFUS_MS);
+    return () => clearTimeout(minuteur);
+  }, [refus]);
   // J9 : l'erreur du geste se lit juste après lui (`derniereErreur`, une ref du hook), et non
-  // dans `tourApi.error` capturé au rendu précédent — le toast arrivait au geste suivant.
+  // dans `tourApi.error` capturé au rendu précédent — le message arrivait au geste suivant.
   const derniereErreur = tourApi.derniereErreur;
   const act = useCallback(
     async (fn) => {
       const result = await fn();
       setRefreshKey((k) => k + 1);
       const erreur = derniereErreur();
-      if (erreur) showFailure?.(erreur);
+      if (erreur) signalerRefus(erreur);
+      else setRefus(null);
       return result;
     },
-    [derniereErreur, showFailure],
+    [derniereErreur, signalerRefus],
   );
   // J13 : l'équipe lue à l'écran part avec « Équipe suivante » et « Passer » ; le serveur refuse
   // (409 `EQUIPE_CHANGEE`) si un autre appui l'a déjà fait changer.
@@ -633,7 +646,12 @@ export function GLTourScreen({
             Ce tour : {round.durees.libelle}
           </p>
         ) : null}
-        {tourApi.error ? (
+        {refus ? (
+          <p className="gl-error-banner" role="alert" data-testid="gl-tour-refus">
+            <GLErreurTexte message={refus.texte} />
+          </p>
+        ) : !view && tourApi.error ? (
+          // Le tour n'a pas pu être lu du tout : ce n'est pas un refus de geste, il reste.
           <p className="gl-error-banner" role="alert">
             <GLErreurTexte message={tourApi.error} />
           </p>
@@ -742,7 +760,7 @@ export function GLTourScreen({
                 await onReloadGame?.();
                 setRefreshKey((k) => k + 1);
               }}
-              showFailure={showFailure}
+              showFailure={signalerRefus}
             />
           </div>
           {blocEquipeActive ? (
@@ -812,7 +830,7 @@ export function GLTourScreen({
                 gameId={gameId}
                 sansTablette={!!equipesConnectees && !equipesConnectees.has(Number(team.id))}
                 onQuestionChangee={questionChangee}
-                onRefus={showFailure}
+                onRefus={signalerRefus}
               />
             ))}
           </div>
@@ -1019,7 +1037,7 @@ export function GLTourScreen({
                             setMotDePasse({ playerId: p.playerId, valeur: res.motDePasse });
                           }
                         } catch (err) {
-                          showFailure?.(err.message || 'Mot de passe non réinitialisé');
+                          signalerRefus(err.message || 'Mot de passe non réinitialisé');
                         }
                       }}
                     >
