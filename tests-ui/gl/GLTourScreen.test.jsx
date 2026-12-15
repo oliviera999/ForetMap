@@ -1282,3 +1282,88 @@ describe('GLTourScreen — tour resté ouvert', () => {
     expect(screen.queryByTestId('gl-tour-reste-ouvert')).toBeNull();
   });
 });
+
+describe('GLTourScreen — question de case restée sur une tablette (DEC-128)', () => {
+  const monter = ({ dues = [], sessions = [], surface = 'tablette', presenter = null } = {}) => {
+    apiGlMock.mockReset();
+    apiGlMock.mockImplementation(async (path, method, body) => {
+      if (path.endsWith('/tenir/tour')) {
+        return tourView({
+          surface,
+          round: { ...tourView().round, equipeActiveId: null, questionsEnAttente: dues },
+        });
+      }
+      if (path.endsWith('/tenir/sessions')) return { sessions, demandes: [] };
+      if (path.includes('/journal/')) return { events: [], teams: [] };
+      if (method === 'POST' && path.includes('/present-question')) {
+        return presenter ? presenter(path, body) : { ok: true };
+      }
+      return { ok: true };
+    });
+    return render(
+      <GLTourScreen
+        game={{ id: 7 }}
+        teams={teams}
+        roster={[]}
+        tenir={{ ...tenir, surface }}
+        token="tok"
+        onReloadGame={vi.fn()}
+      />,
+    );
+  };
+
+  test('une question attend une équipe dont la tablette est connectée : la ligne et « La poser ici »', async () => {
+    monter({ dues: [{ teamId: 1, markerId: 31 }], sessions: [{ id: 5, teamId: 1 }] });
+    const ligne = await screen.findByTestId('gl-tour-question-attente-1');
+    expect(ligne).toHaveTextContent('Une question attend sa réponse sur la tablette de l’équipe.');
+    expect(within(ligne).getByRole('button', { name: 'La poser ici' })).toBeInTheDocument();
+    // L'autre équipe n'a rien qui l'attende : ni ligne, ni bouton.
+    expect(screen.queryByTestId('gl-tour-question-attente-2')).toBeNull();
+  });
+
+  test('sans question en attente : ni la ligne, ni le bouton', async () => {
+    monter({ dues: [] });
+    await waitFor(() => expect(screen.getAllByTestId(/gl-tour-team-/)).toHaveLength(2));
+    expect(screen.queryByTestId(/gl-tour-question-attente-/)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'La poser ici' })).toBeNull();
+  });
+
+  test('aucune tablette de l’équipe connectée : la console dit que sa question attendra ici', async () => {
+    monter({ dues: [{ teamId: 2, markerId: 31 }], sessions: [{ id: 5, teamId: 1 }] });
+    await waitFor(() =>
+      expect(screen.getByTestId('gl-tour-question-attente-2')).toHaveTextContent(
+        'Aucune tablette de cette équipe n’est connectée : sa question attendra ici.',
+      ),
+    );
+  });
+
+  test('« La poser ici » présente la question pour cette équipe, puis la montre dans sa carte', async () => {
+    const presenter = vi.fn(async () => ({
+      questionCode: 'q-31',
+      presentation: {
+        presentationToken: 'jeton',
+        question: 'Qui mange le gland ?',
+        choices: [
+          { id: 'a', text: 'Le geai' },
+          { id: 'b', text: 'Le lierre' },
+        ],
+      },
+    }));
+    monter({ dues: [{ teamId: 1, markerId: 31 }], sessions: [], presenter });
+    fireEvent.click(await screen.findByRole('button', { name: 'La poser ici' }));
+    await waitFor(() =>
+      expect(presenter).toHaveBeenCalledWith('/api/gl/games/7/markers/31/present-question', {
+        teamId: 1,
+      }),
+    );
+    const carte = screen.getByTestId('gl-tour-team-1');
+    expect(await within(carte).findByText('Qui mange le gland ?')).toBeInTheDocument();
+    expect(within(carte).getByText('Le geai')).toBeInTheDocument();
+  });
+
+  test('au tableau, la carte ne double pas le bloc « Équipe active »', async () => {
+    monter({ dues: [{ teamId: 1, markerId: 31 }], surface: 'tableau' });
+    await waitFor(() => expect(screen.getAllByTestId(/gl-tour-team-/).length).toBeGreaterThan(0));
+    expect(screen.queryByTestId(/gl-tour-question-attente-/)).toBeNull();
+  });
+});

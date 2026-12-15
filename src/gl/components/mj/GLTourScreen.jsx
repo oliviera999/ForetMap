@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useGlTenirTour } from '../../hooks/useGlTenirTour.js';
+import { apiGL } from '../../services/apiGL.js';
 import { useAppDialogs } from '../../../shared/components/AppDialogsProvider.jsx';
 import { useGlTenirOlu } from '../../hooks/useGlTenirOlu.js';
 import { GLOluBulle } from '../tenir/GLOluBulle.jsx';
@@ -18,9 +19,93 @@ import { numeroCase } from '../../../shared/glCaseNumeroCore.js';
 import { phaseConsole, titreDuTour } from '../../constants/tenirPhases.js';
 import { useDeclarerModeSeance } from '../../utils/glModeSeance.js';
 import { GLErreurTexte } from '../ui/GLErreurTexte.jsx';
+import { useGlQuestionDeCase } from '../../hooks/useGlQuestionDeCase.js';
+import { GLTenirQuestionCard } from '../tenir/GLTenirQuestionCard.jsx';
 
 /** Durée d'affichage d'un mot de passe provisoire avant qu'il ne s'efface seul. */
 const MOT_DE_PASSE_VISIBLE_MS = 60_000;
+
+/** Textes de la question de case restée sur une tablette (recette du 15/12, `DEC-128`). */
+export const TEXTES_QUESTION_EN_ATTENTE = Object.freeze({
+  surTablette: 'Une question attend sa réponse sur la tablette de l’équipe.',
+  sansTablette: 'Aucune tablette de cette équipe n’est connectée : sa question attendra ici.',
+  bouton: 'La poser ici',
+});
+
+/**
+ * La question de case due à une équipe, hors tableau (pur) : `{ teamId, markerId }` lu dans
+ * `round.questionsEnAttente`, ou `null`. Au tableau, le bloc « Équipe active » la pose déjà
+ * quand l'équipe a la main.
+ */
+export function questionEnAttenteDe(round, teamId, surface) {
+  if (surface === 'tableau' || round?.phase !== 'jeu') return null;
+  return (
+    (round?.questionsEnAttente || []).find(
+      (q) => Number(q.teamId) === Number(teamId) && q.markerId != null,
+    ) || null
+  );
+}
+
+/**
+ * Question de case restée sur la tablette d'une équipe (ou sans tablette du tout) : la ligne qui
+ * le dit, « La poser ici », puis la question dans la carte, comme au tableau. Même route que le
+ * bloc « Équipe active » (`present-question` avec l'équipe) : le serveur décide.
+ */
+function QuestionEnAttente({
+  gameId,
+  team,
+  due,
+  sansTablette,
+  busy,
+  delaiSecondes,
+  onChanged,
+  onRefus,
+}) {
+  const caseQuestion = useGlQuestionDeCase({ gameId, teamId: team.id, onChanged });
+  const erreur = caseQuestion.error;
+  useEffect(() => {
+    if (erreur) onRefus?.(erreur);
+  }, [erreur, onRefus]);
+  if (caseQuestion.question) {
+    return (
+      <GLTenirQuestionCard
+        question={caseQuestion.question}
+        title="La question de la case"
+        submitLabel="Valider"
+        delaiSecondes={delaiSecondes}
+        disabled={busy || caseQuestion.busy}
+        onAnswer={(choiceId) => caseQuestion.repondre(choiceId)}
+        onClose={caseQuestion.fermer}
+      />
+    );
+  }
+  return (
+    <>
+      {caseQuestion.feedback ? (
+        <p className="gl-hint" role="status" data-testid={`gl-tour-question-retour-${team.id}`}>
+          {caseQuestion.feedback}
+        </p>
+      ) : null}
+      {due ? (
+        <p className="gl-tour-question-attente" data-testid={`gl-tour-question-attente-${team.id}`}>
+          {sansTablette
+            ? TEXTES_QUESTION_EN_ATTENTE.sansTablette
+            : TEXTES_QUESTION_EN_ATTENTE.surTablette}{' '}
+          <GLButton
+            type="button"
+            variant="secondary"
+            size="sm"
+            disabled={busy || caseQuestion.busy}
+            onClick={() => caseQuestion.presenter(due.markerId)}
+            data-testid={`gl-tour-question-poser-${team.id}`}
+          >
+            {TEXTES_QUESTION_EN_ATTENTE.bouton}
+          </GLButton>
+        </p>
+      ) : null}
+    </>
+  );
+}
 
 function TeamCard({
   team,
@@ -34,7 +119,12 @@ function TeamCard({
   presence = null,
   roster = [],
   onArrivee = null,
+  gameId = null,
+  sansTablette = false,
+  onQuestionChangee = null,
+  onRefus = null,
 }) {
+  const due = questionEnAttenteDe(round, team.id, surface);
   const fenetre = round?.fenetresFouille || {};
   const fenetreOuverte = fenetre[String(team.id)] ?? fenetre.tous ?? false;
   const reserve = (tenir?.reserves || []).find((r) => Number(r.teamId) === Number(team.id));
@@ -124,6 +214,18 @@ function TeamCard({
         <GLButton type="button" variant="secondary" disabled={busy} onClick={onSuivante}>
           Équipe suivante
         </GLButton>
+      ) : null}
+      {surface !== 'tableau' && gameId ? (
+        <QuestionEnAttente
+          gameId={gameId}
+          team={team}
+          due={due}
+          sansTablette={sansTablette}
+          busy={busy}
+          delaiSecondes={Number(tenir?.settings?.delai_debat_secondes) || 0}
+          onChanged={onQuestionChangee}
+          onRefus={onRefus}
+        />
       ) : null}
     </section>
   );
@@ -235,6 +337,34 @@ export function GLTourScreen({
     const ordre = round?.ordre?.length ? round.ordre : (view?.teams || []).map((t) => t.id);
     return ordre.map((id) => byId.get(Number(id))).filter(Boolean);
   }, [view, round]);
+
+  // Une question de case attend une équipe hors tableau : quelles équipes ont une tablette
+  // connectée aujourd'hui (`GET /tenir/sessions`) ? Sans réponse, rien n'est affirmé.
+  const questionsDues = surface !== 'tableau' && (round?.questionsEnAttente || []).length > 0;
+  const [equipesConnectees, setEquipesConnectees] = useState(null);
+  useEffect(() => {
+    if (!gameId || !questionsDues) return undefined;
+    let annule = false;
+    apiGL(`/api/gl/games/${gameId}/tenir/sessions`)
+      .then((data) => {
+        if (annule) return;
+        const ids = (Array.isArray(data?.sessions) ? data.sessions : []).map((x) =>
+          Number(x.teamId),
+        );
+        setEquipesConnectees(new Set(ids));
+      })
+      .catch(() => {
+        if (!annule) setEquipesConnectees(null);
+      });
+    return () => {
+      annule = true;
+    };
+  }, [gameId, questionsDues, refreshKey]);
+  const questionChangee = useCallback(async () => {
+    await relireTour();
+    await onReloadGame?.();
+    setRefreshKey((k) => k + 1);
+  }, [relireTour, onReloadGame]);
 
   // Au tableau, pendant le jeu : l'écran de l'équipe active remplace sa carte.
   const equipeActiveId = round?.equipeActiveId != null ? Number(round.equipeActiveId) : null;
@@ -664,6 +794,10 @@ export function GLTourScreen({
                 }
                 roster={roster}
                 onArrivee={(teamId, playerId) => act(() => tourApi.arrivee(playerId, teamId))}
+                gameId={gameId}
+                sansTablette={!!equipesConnectees && !equipesConnectees.has(Number(team.id))}
+                onQuestionChangee={questionChangee}
+                onRefus={showFailure}
               />
             ))}
           </div>
