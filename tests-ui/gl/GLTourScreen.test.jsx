@@ -1367,3 +1367,65 @@ describe('GLTourScreen — question de case restée sur une tablette (DEC-128)',
     expect(screen.queryByTestId(/gl-tour-question-attente-/)).toBeNull();
   });
 });
+
+describe('GLTourScreen — dés fermés après le jet (DEC-128)', () => {
+  const monter = (round, equipes) => {
+    apiGlMock.mockReset();
+    apiGlMock.mockImplementation(async (path) => {
+      if (path.endsWith('/tenir/tour')) {
+        const vue = tourView({ surface: 'tablette' });
+        return {
+          ...vue,
+          round: { ...vue.round, equipeActiveId: null, ...round },
+          teams: vue.teams.map((t) => ({ ...t, ...(equipes[t.id] || {}) })),
+        };
+      }
+      if (path.endsWith('/tenir/sessions')) return { sessions: [] };
+      if (path.includes('/journal/')) return { events: [], teams: [] };
+      return { ok: true };
+    });
+    return render(
+      <GLTourScreen
+        game={{ id: 7 }}
+        teams={teams}
+        roster={[]}
+        tenir={{ ...tenir, surface: 'tablette' }}
+        token="tok"
+        onReloadGame={vi.fn()}
+      />,
+    );
+  };
+
+  test('une équipe qui a lancé ce tour n’a plus de saisie de jet ; « Corriger la position… » reste', async () => {
+    monter({}, { 1: { hasRolledDiceThisRound: true } });
+    const lance = await screen.findByTestId('gl-tour-team-1');
+    await waitFor(() => expect(lance).toHaveTextContent('dés lancés'));
+    expect(within(lance).queryByRole('button', { name: /Saisir le jet/ })).toBeNull();
+    expect(
+      within(lance).getByRole('button', { name: 'Corriger la position…' }),
+    ).toBeInTheDocument();
+    const autre = screen.getByTestId('gl-tour-team-2');
+    expect(within(autre).getByRole('button', { name: /Saisir le jet/ })).toBeInTheDocument();
+  });
+
+  test('une Relance armée par un sort (servie dans les effets du tour) rouvre la saisie', async () => {
+    monter(
+      { effets: [{ kind: 'relance', teamId: 1, sourceTeamId: 1, payload: {} }] },
+      { 1: { hasRolledDiceThisRound: true } },
+    );
+    const lance = await screen.findByTestId('gl-tour-team-1');
+    await waitFor(() =>
+      expect(within(lance).getByRole('button', { name: /Saisir le jet/ })).toBeInTheDocument(),
+    );
+  });
+
+  test('une Relance déjà consommée ne rouvre rien', async () => {
+    monter(
+      { effets: [{ kind: 'relance', teamId: 1, payload: { consomme: 1 } }] },
+      { 1: { hasRolledDiceThisRound: true } },
+    );
+    const lance = await screen.findByTestId('gl-tour-team-1');
+    await waitFor(() => expect(lance).toHaveTextContent('dés lancés'));
+    expect(within(lance).queryByRole('button', { name: /Saisir le jet/ })).toBeNull();
+  });
+});

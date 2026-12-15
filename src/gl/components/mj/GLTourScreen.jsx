@@ -47,6 +47,17 @@ export function questionEnAttenteDe(round, teamId, surface) {
 }
 
 /**
+ * Une Relance (sort) réarme-t-elle les dés de l'équipe ce tour ? (pur) Lu dans les effets du tour
+ * servis au prof : un effet `relance` de l'équipe, pas encore consommé.
+ */
+export function relanceArmee(round, teamId) {
+  return (round?.effets || []).some(
+    (e) =>
+      e?.kind === 'relance' && Number(e.teamId) === Number(teamId) && e.payload?.consomme == null,
+  );
+}
+
+/**
  * Question de case restée sur la tablette d'une équipe (ou sans tablette du tout) : la ligne qui
  * le dit, « La poser ici », puis la question dans la carte, comme au tableau. Même route que le
  * bloc « Équipe active » (`present-question` avec l'équipe) : le serveur décide.
@@ -131,6 +142,10 @@ function TeamCard({
   const fouilles = team.fouilles || null;
   // Au tableau, une équipe qui n'a pas la main n'a pas de jet à saisir.
   const attendLaMain = surface === 'tableau' && !isActive;
+  // Recette du 15/12 : une équipe qui a lancé ce tour n'a plus de dés à saisir (le serveur
+  // répondrait 409) — sauf une Relance armée par un sort, que le serveur sert dans les effets du
+  // tour (`relance` non consommée). « Corriger la position… » reste.
+  const desFermes = team.hasRolledDiceThisRound && !relanceArmee(round, team.id);
   return (
     <section
       className={`gl-tour-team-card gl-tour-team-card--${team.type}${isActive ? ' is-active' : ''}`}
@@ -201,7 +216,7 @@ function TeamCard({
             count={team.desProchainJet || tenir?.settings?.des_count || 2}
             desMode={tenir?.settings?.des_mode_effectif || 'physique'}
             allowLibre
-            sansJet={attendLaMain}
+            sansJet={attendLaMain || desFermes}
             disabled={busy}
             onLancer={(body) => onLancer({ ...body, teamId: team.id })}
           />
