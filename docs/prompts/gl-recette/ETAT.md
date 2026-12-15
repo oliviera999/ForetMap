@@ -26,8 +26,8 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-recette-integrati
 | `console-1` | ecrans | 1 | — | fumée | Opus | fusionné (`2a762730a`) |
 | `pistes-1` | donnees | 1 | — | fumée | Opus | fusionné (`191358b9d`) |
 | `tablette-5` | ecrans | 1 | `console-1` | fumée | Opus | fusionné (`03753caf3`) |
-| `projection-3` | projection | 2 | — | fumée | Opus | en cours (lancé à 16 h 45) |
-| `des-1` | ecrans | 2 | — | fumée | Opus | en cours (lancé à 16 h 45) |
+| `projection-3` | projection | 2 | — | fumée | Opus | en cours (lancé à 15 h 45) |
+| `des-1` | ecrans | 2 | — | fumée | Opus | fusionné (`677cb76ad`) |
 | `veillee-donnees` | donnees | 3 | — | fumée | Opus | à faire |
 | `veillee-1` | veillee | 3 | `veillee-donnees` | seuils | Opus | à faire |
 
@@ -37,8 +37,8 @@ Sessions de lot lancées : 6 sur 8. Reprises lancées : 0 sur 3.
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 4 / 4 | #877 | `18481764a` | v1.281.0 (`e3b435f74`) | v1.281.0 (déployée 16 h 14) |
-| 2 | 0 / 2 | | | | |
+| 1 | 4 / 4 | #877 | `18481764a` | v1.281.0 (`e3b435f74`) | v1.281.0 (déployée 15 h 14) |
+| 2 | 1 / 2 | | | | |
 | 3 | 0 / 2 | | | | |
 
 ## Mesures de départ du banc
@@ -73,6 +73,7 @@ même ; `test:content` et build verts.
 | 13 h 40 | `reseau-1` | `adf1d619c` | fumée vert (15/15, deux passes) | Images de mascottes publiées en `max-age=604800` + ETag ; au repos 4-5 requêtes d'image/min/écran → 0 ; doublons 13-14 → 0 ; « Répondre » qui revenait : corrigé (carte à jour en 0 ms). Rouges préexistants : `check:bundle` CSS, 5 tests `npm test` (api, média, polices), 2 e2e de position `visit-mascot` (rouges aussi sur l'intégration seule) |
 | 14 h 20 | `tablette-5` | `03753caf3` | vert (passes répétées ; variance du banc constatée aussi sans le lot) | Bourses servies à sa seule équipe dans toutes les phases ; question ressservie après réponse perdue (`questionOuverte`) ; une 500 isolée (interblocage MariaDB sur `/tenir/lancer`, machine chargée, non reproduite) à surveiller. D7 au tableau à « Tour terminé » : confié à `projection-3` (ligne « Recalé » ajoutée à sa fiche) |
 | 15 h 05 | clôture vague 1 | `ece96e5ad` | 15/15 ok (multi-appareils : 41 interblocages InnoDB rejoués avec succès) | lint, format, test:ui 8055, test:content, build, check:runtime, e2e G&L 93/93 verts. Rouges présents aussi sur `main` : 4 `remote-media`/polices (chemin `/.claude/`), `check:bundle` CSS gl.html 309,1 Ko (main 308,6, plafond 304 ; +0,5 Ko du chantier), 3 tests `api.test.js` sur base neuve (zones vide). Fragments reportés dans CHANGELOG |
+| 16 h 28 | `des-1` | `677cb76ad` | fumée vert (10/10, 5/5) | Un toucher lance ; dés qui roulent puis « a + b = total », pion, puis geste suivant ; Olu se tait. Choix sans demander : les dés s'affichent aussi au bloc « Équipe active » de la console. `check:bundle` CSS 309,6 Ko (+0,5) |
 
 ## Questions pour Oliv
 
@@ -84,9 +85,9 @@ même ; `test:content` et build verts.
 | Lot | Clé ou table | Valeur | Raison | Posé le |
 | --- | --- | --- | --- | --- |
 
-## Déploiement de la vague 1 (lu le 15/12, 16 h 27-16 h 40)
+## Déploiement de la vague 1 (lu le 15/12, 15 h 27-15 h 40)
 
-- `deploy_status` : v1.281.0, révision `e3b435f74`, redémarrage par déploiement 16 h 14, schéma 410/410, rien en attente.
+- `deploy_status` : v1.281.0, révision `e3b435f74`, redémarrage par déploiement 15 h 14, schéma 410/410, rien en attente.
 - `foretmap_cron_status` : `db_backup` ok (03 h 00, 13,5 h), `auto_deploy` ok.
 - Catalogues : 19, aucun écart.
 - Image de mascotte publiée (`/api/visit/mascot-packs/09704251…/assets/idle-front.png`) : `cache-control: public, max-age=604800, stale-while-revalidate=86400` + ETag : conforme.
@@ -96,13 +97,14 @@ même ; `test:content` et build verts.
 
 | Heure | Outil, action | Avant | Après |
 | --- | --- | --- | --- |
-| 16 h 35 | `foretmap_content_change`, `gl_species.anecdote` `SP0181` (plan `986d854e`) | « Les chèvres grimpent dans ses branches pour manger ses fruits : un spectacle unique au monde. » | « Les chèvres grimpent dans ses branches pour manger ses fruits. Plus tard, en ruminant, elles recrachent les noyaux un peu plus loin : sans le savoir, elles sèment de nouveaux arganiers. » |
-| 16 h 35 | idem, `SP0095` | « Ce sont les femelles qui chassent : les mâles défendent le territoire et la fierté contre les autres lions. » | « Ce sont surtout les lionnes qui chassent ; les mâles défendent le territoire et la troupe contre les autres lions. » |
+| 15 h 35 | `foretmap_content_change`, `gl_species.anecdote` `SP0181` (plan `986d854e`) | « Les chèvres grimpent dans ses branches pour manger ses fruits : un spectacle unique au monde. » | « Les chèvres grimpent dans ses branches pour manger ses fruits. Plus tard, en ruminant, elles recrachent les noyaux un peu plus loin : sans le savoir, elles sèment de nouveaux arganiers. » |
+| 15 h 35 | idem, `SP0095` | « Ce sont les femelles qui chassent : les mâles défendent le territoire et la fierté contre les autres lions. » | « Ce sont surtout les lionnes qui chassent ; les mâles défendent le territoire et la troupe contre les autres lions. » |
 
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
 ### À relire
 
+- `des-1` : phrase changée dans `docs/reference/gl/deroule-partie.md` (étape 1 du tour) ; deux phrases de `docs/GL_TENIR_A_DEUX_REGLES.md` (l. 26 et 445, `DEC-110`) devenues fausses, proposition dans `rapports/des-1.md`, « Pour les règles » ; les dés aussi au poste du prof (choix du lot). En séance : environ 2,5 à 3 s entre le toucher et le geste suivant.
 - `tablette-5` : aucun texte nouveau ; Olu se tait davantage sur la tablette (plus de « À {équipe} de lancer ! » pour l'équipe nommée) ; le fanion de « Équipe Gnomes 189 » dit « Gnomes 189 ».
 - `pistes-1` : les 20 phrases proposées pour les pistes « non » (rapport `rapports/pistes-1.md`, « À relire par Oliv » ; rien d'écrit) ; six questions de case avec « attaqu… » (`QCM0295`, `0275`, `0197`, `0366`, `0235`, `0415`) à reformuler ou non ; la spirale à 20 % (`tenir_questions_spirale`) à garder ou non.
 - `console-1` : les trois textes de la console (`sources/textes.md`, section 1), repris mot pour mot.
