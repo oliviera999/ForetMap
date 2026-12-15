@@ -2719,6 +2719,38 @@
 .gl-table .gl-tenir-moment__jet {
   border-left-color: var(--gl-laiton-bord, var(--gl-accent-warm));
 }
+/* Les dés de l'équipe sur sa tablette (lot des-1, DEC-130) : à la place du contenu de la carte
+   du moment, le temps du jet. Les cubes de `GLDiceCube`, en grand ; rien à toucher. */
+.gl-tenir-des {
+  display: grid;
+  justify-items: center;
+  gap: var(--gl-space-3);
+  padding: var(--gl-space-3) 0;
+  pointer-events: none;
+}
+.gl-tenir-des__cubes {
+  display: flex;
+  gap: var(--gl-space-4);
+}
+.gl-tenir-des .gl-dice-cube {
+  width: 76px;
+  height: 76px;
+  perspective: 200px;
+}
+.gl-tenir-des .gl-dice-cube__inner {
+  padding: 8px;
+  border-width: 3px;
+}
+.gl-tenir-des .gl-dice-cube__pip {
+  width: 12px;
+  height: 12px;
+}
+.gl-tenir-des__texte {
+  margin: 0;
+  font-size: var(--text-2xl, 1.6rem);
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+}
 .gl-tenir-moment__lien.gl-btn {
   justify-self: center;
   min-height: var(--gl-tap-target, 44px);

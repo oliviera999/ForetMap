@@ -74,8 +74,10 @@ rien n'est annulé.
 
 Le tour d'une équipe, dans l'ordre :
 
-1. **Lancer les dés** · Gestionnaire (« Lancer 2 dés », « Lancer 1 dé » après une case Souffle). La mascotte avance de
-   case en case, la carte dit où elle arrive (« Vous avancez de 7 cases : … »), et la case d'arrivée s'applique :
+1. **Lancer les dés** · Gestionnaire (« Lancer le dé » après une case Souffle) : un seul toucher quand l'application
+   tire les dés, la saisie des faces avec de vrais dés. Les dés roulent sur la tablette, puis l'addition (« 5 + 3 = 8 »).
+   La mascotte avance ensuite de case en case, la carte dit où elle arrive (« Vous avancez de 7 cases : … »), et la
+   case d'arrivée s'applique :
    - case **Trame** : une gemme à chaque membre ;
    - case **Souffle** : au prochain tour, l'équipe ne lance qu'un dé (rien d'autre) ;
    - case **péripétie** : une petite consigne à jouer, ou « on passe » ;

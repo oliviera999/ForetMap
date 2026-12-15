@@ -1,10 +1,21 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import {
+  cloneElement,
+  isValidElement,
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useGlTenirEquipe } from '../../hooks/useGlTenirEquipe.js';
 import { useGlTenirRetour } from '../../hooks/useGlTenirRetour.js';
 import { useGlTenirTiroir } from '../../hooks/useGlTenirTiroir.js';
 import { useGlTempsReelCoupe } from '../../hooks/useGlTempsReelCoupe.js';
 import { GLTenirBandeau } from './GLTenirBandeau.jsx';
 import { GLTenirMoment } from './GLTenirMoment.jsx';
+import { useGlTenirDes } from './GLTenirDes.jsx';
+import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js';
 import { GLTenirTiroir } from './GLTenirTiroir.jsx';
 import { OLU_LIGNE_COMPTES } from '../../constants/tenirTextes.js';
 import { peupleDeLEquipe, tableDeJeuActive, useGlTableDeJeu } from '../../utils/glTableDeJeu.js';
@@ -352,6 +363,17 @@ export function GLTenirEcranEquipe({
     plateau: gameState?.game?.chapter_plateau_number ?? null,
   });
 
+  // Les dés de l'équipe (lot des-1, DEC-130) : ils roulent sur cet écran, que le jet vienne de
+  // lui ou d'un autre appareil de l'équipe ; le pion ne part qu'une fois l'addition lue.
+  const mouvementReduit = usePrefersReducedMotion();
+  const jetDes = useGlTenirDes({
+    pret: pret && !!events,
+    events,
+    teamId,
+    teams: gameState?.teams || null,
+    reducedMotion: mouvementReduit,
+  });
+
   // File des surcouches (lot ecrans-8) : la question et son retour sont des états de la carte du
   // moment. Ils s'affichent toujours ; ils tiennent la place pour que rien ne les recouvre.
   useGlOverlay('question', pret && (moment.etat === 'question' || !!questionAuTableau));
@@ -402,6 +424,13 @@ export function GLTenirEcranEquipe({
   // La présence se dit dans la carte du moment tant que l'équipe n'a rien joué ; ensuite, dans
   // le tiroir. Jamais aux deux endroits à la fois, et jamais à l'élève qui regarde le tour.
   const presenceAuTiroir = moment.presence || spectateur ? null : presence;
+  // Pendant les dés, le plateau reçu montre le pion où il était avant le jet (DEC-130) : il
+  // avance quand l'addition a été lue. Le plateau est un élément tout fait (`board`) ; seules
+  // les équipes de l'état qu'il lit changent, le temps du jet.
+  const plateau =
+    jetDes.teams !== (gameState?.teams || null) && isValidElement(board) && board.props?.gameState
+      ? cloneElement(board, { gameState: { ...board.props.gameState, teams: jetDes.teams } })
+      : board;
 
   return (
     <section
@@ -442,7 +471,7 @@ export function GLTenirEcranEquipe({
           data-testid="gl-tenir-plateau"
           aria-hidden={questionOuverte ? 'true' : undefined}
         >
-          {board}
+          {plateau}
         </div>
         <div className="gl-tenir-ecran__action" data-testid="gl-tenir-action">
           <GLTenirMoment
@@ -457,6 +486,7 @@ export function GLTenirEcranEquipe({
             chasse={chasse}
             jetEnSuspens={jetAGarder}
             des={des}
+            desEnCours={jetDes.vue}
             peripetie={peripetie}
             retour={retour}
             apresJet={retourDuJet({ events, teamId, round, markers: markersDeLaPartie })}
@@ -474,9 +504,17 @@ export function GLTenirEcranEquipe({
             onGarderJet={() => tourApi.garderJet()}
             onRelance={onJeter ? (code) => onJeter(code) : null}
             onLancer={async (body) => {
+              // DEC-130 : dés tirés par l'application, un seul toucher — les cubes roulent dès
+              // le toucher, et retombent sur les faces du jet servi.
+              const serveur = body?.mode === 'serveur';
+              if (serveur) {
+                acquitter();
+                jetDes.attendre(des);
+              }
               // J22 : un jet refusé garde la saisie et les faces tapées.
               const fait = await tourApi.lancer(body);
               if (fait) setPending(null);
+              else if (serveur) jetDes.annuler();
             }}
             onQuitterSaisie={() => setPending(null)}
             onPasserPeripetie={passerPeripetie}
