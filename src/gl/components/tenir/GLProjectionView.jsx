@@ -449,6 +449,31 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
   const [derniereFinieA, setDerniereFinieA] = useState(null);
   const derniereFinie = derniereFinieA === cleDerniere;
   const declarerDerniereFinie = useCallback(() => setDerniereFinieA(cleDerniere), [cleDerniere]);
+  // Une page trouvée lue par une équipe de l'autre peuple (étape 3), au tableau, pendant le jeu :
+  // la page touchée dans « Pages à faire tenir », l'équipe choisie ; la commande pose sa question.
+  const [lecture, setLecture] = useState(null);
+  const ouvrirPage = chasse.ouvrir;
+  const lirePage = useCallback(
+    async (zoneKey, equipe) => {
+      setLecture({ zoneKey, teamId: Number(equipe.id), name: equipe.name });
+      const ouverte = await ouvrirPage(zoneKey, Number(equipe.id));
+      if (!ouverte) setLecture(null);
+    },
+    [ouvrirPage],
+  );
+  const finLecture = useCallback(() => setLecture(null), []);
+  // La commande se ferme (fin du jeu, interrupteur, carte) : la lecture en cours s'oublie.
+  const fermerPageRef = useRef(chasse.closePage);
+  fermerPageRef.current = chasse.closePage;
+  useEffect(() => {
+    if (commandeActive || !lecture) return;
+    setLecture(null);
+    fermerPageRef.current?.();
+  }, [commandeActive, lecture]);
+  // Au tableau seulement, pendant le jeu (la commande est ouverte), jamais par-dessus une
+  // question ni une lecture déjà en cours.
+  const lectureOuverte =
+    commandeActive && !questionPilotee && !questionsPosees.length && !lecture && !chasse.page;
   const passerPeripetie = useCallback(
     (p) => {
       const api = pilotage.api;
@@ -715,6 +740,8 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                     onRelire={relire}
                     derniereFinie={derniereFinie}
                     onDerniereFinie={declarerDerniereFinie}
+                    lecture={lecture}
+                    onFinLecture={finLecture}
                   />
                 ) : null}
               </div>
@@ -773,7 +800,21 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                 <ProjectionLumiere total={tour.lumiere.total} palier={tour.lumiere.palier} />
               ) : null}
               {carnet ? <ProjectionCarnet carnet={carnet} /> : null}
-              {carnet ? <GLProjectionPagesEnAttente carnet={carnet} /> : null}
+              {carnet ? (
+                <GLProjectionPagesEnAttente
+                  carnet={carnet}
+                  lecture={
+                    lectureOuverte
+                      ? {
+                          teams: tour?.teams || [],
+                          ordre: round?.ordre || [],
+                          busy: !!chasse.busy,
+                          onLire: lirePage,
+                        }
+                      : null
+                  }
+                />
+              ) : null}
             </aside>
             <footer className="gl-projection__faits" data-testid="gl-projection-faits">
               {/* Au camp : ce qui change au chapitre suivant, pour toute la classe. */}

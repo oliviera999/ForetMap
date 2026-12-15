@@ -3766,6 +3766,64 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Projection pilotée (projection-3) : une page à faire tenir se touche sur toute sa ligne ;
+   dessous, « Quelle équipe la lit ? » et une équipe par bouton. */
+.gl-projection__attente-liste li.gl-projection__attente-page {
+  overflow: visible;
+  white-space: normal;
+}
+.gl-projection__attente-toucher {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.2em 0.5em;
+  overflow: hidden;
+  border: 1px dashed var(--gl-border);
+  border-radius: var(--gl-radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.gl-projection__attente-toucher[aria-expanded='true'] {
+  border-style: solid;
+  background: var(--gl-surface-muted);
+}
+.gl-projection__lecteurs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3em;
+  padding-block: 0.25em;
+}
+.gl-projection__lecteurs-question {
+  flex-basis: 100%;
+  font-weight: var(--fw-semibold);
+}
+.gl-projection .gl-projection__lecteur.gl-btn {
+  min-height: 64px;
+  font-size: 0.9em;
+}
+/* La page lue au tableau, au-dessus de sa question de lecture. */
+.gl-projection-commande__lecture {
+  display: grid;
+  gap: 0.4em;
+  width: 100%;
+}
+.gl-projection-commande__page {
+  max-height: 30vh;
+  overflow: auto;
+  font-size: 0.85em;
+}
+.gl-projection-commande__page h3 {
+  margin: 0 0 0.2em;
+  font-size: 1.1em;
+}
 
 /* Projection — commande (L6) */
 /*

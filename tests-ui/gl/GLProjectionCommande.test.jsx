@@ -525,6 +525,79 @@ describe('GLProjectionCommande — « Nous avons fini » (projection-3)', () => 
   });
 });
 
+describe('GLProjectionCommande — une page lue par l’autre peuple (projection-3)', () => {
+  const lance = { hasRolledDiceThisRound: true };
+  const questionLecture = {
+    presentationToken: 'jeton-lecture',
+    questionCode: 'L1',
+    question: 'Que garde la source ?',
+    choices: [
+      { id: 0, text: 'Une eau claire' },
+      { id: 1, text: 'Un caillou' },
+    ],
+  };
+
+  test('la question de lecture en plein écran, pour l’équipe choisie ; la réponse part pour elle', async () => {
+    const tour = leTour({ equipe: lance, round: { ordre: [EQUIPE, 6] } });
+    const tenir = vi.fn();
+    const onQuestion = vi.fn();
+    const chasse = chasseFactice({
+      page: {
+        zoneKey: 'cz-1',
+        peutTenir: true,
+        question: questionLecture,
+        feuillet: { titre: 'La source', texte: 'Une source au pied du rocher.' },
+      },
+      tenir,
+      closePage: vi.fn(),
+    });
+    monter({
+      tour,
+      api: brancher({ tour }),
+      chasse,
+      lecture: { zoneKey: 'cz-1', teamId: 6, name: 'Gnomes B' },
+      onQuestion,
+    });
+    const carte = await screen.findByTestId('gl-projection-commande-lecture');
+    expect(carte).toHaveTextContent('Tenir la page · Gnomes B');
+    expect(carte).toHaveTextContent('Une source au pied du rocher.');
+    expect(screen.getByTestId('gl-projection-commande')).toHaveAttribute('data-geste', 'question');
+    expect(onQuestion).toHaveBeenLastCalledWith(true);
+    // Ni « Fouiller » ni « Nous avons fini » pendant la question.
+    expect(screen.queryByRole('button', { name: 'Nous avons fini' })).toBeNull();
+    fireEvent.click(screen.getByRole('radio', { name: 'Une eau claire' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tenir' }));
+    await waitFor(() => expect(tenir).toHaveBeenCalledWith(0, 6));
+  });
+
+  test('la page tenue : son retour se lit dans la commande, la page se ferme', async () => {
+    const tour = leTour({ equipe: lance, round: { ordre: [EQUIPE, 6] } });
+    const closePage = vi.fn();
+    const onFinLecture = vi.fn();
+    monter({
+      tour,
+      api: brancher({ tour }),
+      chasse: chasseFactice({
+        page: {
+          zoneKey: 'cz-1',
+          peutTenir: false,
+          etat: 'tenue',
+          question: null,
+          feedback: 'La page tient à deux.',
+        },
+        closePage,
+      }),
+      lecture: { zoneKey: 'cz-1', teamId: 6, name: 'Gnomes B' },
+      onFinLecture,
+    });
+    expect(await screen.findByTestId('gl-projection-commande-retour-lecture')).toHaveTextContent(
+      'La page tient à deux.',
+    );
+    expect(closePage).toHaveBeenCalled();
+    expect(onFinLecture).toHaveBeenCalled();
+  });
+});
+
 describe('GLProjectionInterrupteur', () => {
   test('« Les élèves jouent au tableau » : un interrupteur, qui bascule', () => {
     const onChange = vi.fn();

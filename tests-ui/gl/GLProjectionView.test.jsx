@@ -1678,7 +1678,12 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
     };
   }
 
-  function partie({ tour = leTour(), events = [] } = {}) {
+  function partie({
+    tour = leTour(),
+    events = [],
+    carnet = { tenues: 0, total: 1, pages: [], empreintes: [], kraa: null },
+    ouvrirPage = null,
+  } = {}) {
     const etat = {
       game: { id: 9, name: 'Classe 6e', chapter_plateau_number: 1 },
       markers: [
@@ -1692,7 +1697,6 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
       events,
       tenir: { state: { voilePosition: -1 } },
     };
-    const carnet = { tenues: 0, total: 1, pages: [], empreintes: [], kraa: null };
     // La projection lit avec son jeton…
     apiGlMock.mockImplementation((path) => {
       if (path === '/api/gl/games/9') return Promise.resolve(etat);
@@ -1706,6 +1710,9 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
       if (method === 'GET' && path === '/api/gl/games/9/chasse') return Promise.resolve(carnet);
       if (method === 'POST' && path === '/api/gl/games/9/chasse/fouiller') {
         return Promise.resolve({ verdict: 'froid', zoneKey: null, question: null });
+      }
+      if (method === 'POST' && ouvrirPage && path.includes('/chasse/pages/')) {
+        return Promise.resolve(ouvrirPage);
       }
       return Promise.resolve({ ok: true });
     });
@@ -1735,6 +1742,57 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
       within(screen.getByTestId('gl-projection-board')).queryByTestId('gl-projection-commande'),
     ).toBeNull();
     expect(cellule).not.toHaveClass('gl-projection__pilotage--question');
+  });
+
+  test('une page trouvée par les Gnomes : touchée, une Licorne la lit, sa question en plein écran (projection-3)', async () => {
+    const carnet = {
+      tenues: 0,
+      total: 1,
+      empreintes: [],
+      kraa: null,
+      pages: [
+        {
+          zoneKey: 'cz-1',
+          etat: 'trouvee',
+          titre: 'La source',
+          attendUnLecteur: true,
+          trouveePar: { id: 5, name: 'Gnomes B', type: 'gnome' },
+        },
+      ],
+    };
+    partie({
+      tour: leTour({ aLance: true }),
+      carnet,
+      ouvrirPage: {
+        zoneKey: 'cz-1',
+        etat: 'trouvee',
+        peutTenir: true,
+        feuillet: { titre: 'La source', texte: 'Une source.' },
+        question: {
+          presentationToken: 'pl',
+          questionCode: 'L1',
+          question: 'Que garde la source ?',
+          choices: [
+            { id: 0, text: 'Une eau claire' },
+            { id: 1, text: 'Un caillou' },
+          ],
+        },
+      },
+    });
+    render(<GLProjectionView gameId={9} token="t" />);
+    fireEvent.click(await screen.findByTestId('gl-projection-page-a-lire'));
+    const lecteurs = screen.getByTestId('gl-projection-lecteurs');
+    expect(
+      within(lecteurs)
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual(['Licornes A']);
+    fireEvent.click(within(lecteurs).getByRole('button', { name: 'Licornes A' }));
+    await screen.findByTestId('gl-projection-commande-lecture');
+    const ouvertures = posts(apiCompteMock).filter(([path]) => path.includes('/ouvrir'));
+    expect(ouvertures[0][0]).toBe('/api/gl/games/9/chasse/pages/cz-1/ouvrir');
+    expect(ouvertures[0][2]).toEqual({ teamId: 3 });
+    expect(screen.getByTestId('gl-projection-board')).toHaveClass('is-question-ouverte');
   });
 
   test('interrupteur éteint : ni cellule de commande, ni grille pilotée', async () => {

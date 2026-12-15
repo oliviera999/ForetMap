@@ -9,6 +9,7 @@ import { equipesQuiSuivent } from '../../../utils/glProjectionColonne.js';
 import { GLButton } from '../../ui/GLButton.jsx';
 import { GLTenirQuestionCard } from '../GLTenirQuestionCard.jsx';
 import { GLTourDesSaisie } from '../../mj/GLTourDesSaisie.jsx';
+import { GLPageTexte } from '../../GLPageTexte.jsx';
 
 /** Un refus reste lisible au tableau ce temps-là (ms), puis s'efface ; le geste suivant aussi. */
 export const MESSAGE_COMMANDE_MS = 12000;
@@ -167,6 +168,10 @@ function fouillesEnMots(n) {
  * @param {Function} [p.onQuestion] `(ouverte: boolean)` : une question de la commande est à
  *   l'écran (la projection floute son plateau et ne montre pas sa lecture seule)
  * @param {Function} [p.onRelire] relit la projection
+ * @param {null|{ zoneKey: string, teamId: number, name: string }} [p.lecture] page touchée dans
+ *   « Pages à faire tenir » et l'équipe qui la lit (lot projection-3) : sa question de lecture
+ *   se pose ici, en plein écran, comme une question de case
+ * @param {Function} [p.onFinLecture] la lecture est finie (page tenue, fermée, refusée)
  * @param {boolean} [p.derniereFinie] la dernière équipe de l'ordre a dit « Nous avons fini »
  * @param {Function} [p.onDerniereFinie] la dernière équipe touche « Nous avons fini »
  */
@@ -182,6 +187,8 @@ export function GLProjectionCommande({
   onRelire = null,
   derniereFinie = false,
   onDerniereFinie = null,
+  lecture = null,
+  onFinLecture = null,
 }) {
   const ouverte = commandeOuverte({ tour, teamId, api });
   const appel = api || apiGL;
@@ -229,6 +236,13 @@ export function GLProjectionCommande({
   const vue = vueDuProf || (tour?.teams || []).find((t) => Number(t.id) === Number(teamId)) || null;
   const questionCase = ouverte ? caseQuestion.question : null;
   const questionPage = ouverte ? chasse?.question || null : null;
+  // La lecture d'une page par une équipe de l'autre peuple (lot projection-3) : la page ouverte
+  // pour elle, et sa question de lecture tant qu'elle peut la faire tenir.
+  const pageLue =
+    ouverte && lecture && chasse?.page && chasse.page.zoneKey === lecture.zoneKey
+      ? chasse.page
+      : null;
+  const questionLecture = pageLue?.peutTenir && pageLue.question ? pageLue : null;
   const { geste, questionDue, fouillesRestantes, des, fini } = gesteDeLaCommande({
     round,
     teamId,
@@ -239,7 +253,7 @@ export function GLProjectionCommande({
 
   // Une question de la commande est à l'écran : la projection floute son plateau — avant la
   // peinture (effet de mise en page), pour que le dessin ne se lise jamais, même une image.
-  const questionOuverte = !!questionCase || !!questionPage;
+  const questionOuverte = !!questionCase || !!questionPage || !!questionLecture;
   useLayoutEffect(() => {
     onQuestion?.(questionOuverte);
   }, [questionOuverte, onQuestion]);
@@ -266,6 +280,26 @@ export function GLProjectionCommande({
     caseFeedback: '',
     tourCle: `${round?.number ?? 0}:${round?.phase ?? ''}:${teamId ?? ''}`,
   });
+
+  // La lecture finie (page tenue, ou rien à tenir) : son retour se lit dans la commande, la page
+  // se ferme, la projection le sait.
+  const [retourLecture, setRetourLecture] = useState('');
+  const fermerPage = chasse?.closePage || null;
+  const finLectureRef = useRef(onFinLecture);
+  finLectureRef.current = onFinLecture;
+  const lectureFinie = !!pageLue && !questionLecture;
+  const retourDeLaPage = pageLue?.feedback || '';
+  useEffect(() => {
+    if (!lectureFinie) return;
+    setRetourLecture(retourDeLaPage);
+    fermerPage?.();
+    finLectureRef.current?.();
+  }, [lectureFinie, retourDeLaPage, fermerPage]);
+  useEffect(() => {
+    if (!retourLecture) return undefined;
+    const timer = setTimeout(() => setRetourLecture(''), MESSAGE_COMMANDE_MS);
+    return () => clearTimeout(timer);
+  }, [retourLecture]);
 
   // Un refus : son message reste lisible, puis s'efface ; la projection se relit aussitôt.
   const erreur = ouverte ? tourApi.error || caseQuestion.error || chasse?.error || '' : '';
@@ -312,8 +346,32 @@ export function GLProjectionCommande({
   let corps = null;
   // Tant que le compte du prof n'a pas lu le tour, aucun geste ne s'affiche (jamais un bouton
   // grisé en attendant).
-  if (!tourApi.tour && !questionCase && !questionPage) {
+  if (!tourApi.tour && !questionCase && !questionPage && !questionLecture) {
     corps = null;
+  } else if (questionLecture) {
+    const feuillet = questionLecture.feuillet || null;
+    corps = (
+      <div className="gl-projection-commande__lecture" data-testid="gl-projection-commande-lecture">
+        {feuillet?.texte ? (
+          <div className="gl-projection-commande__page">
+            {feuillet.titre ? <h3>{feuillet.titre}</h3> : null}
+            <GLPageTexte texte={feuillet.texte} />
+          </div>
+        ) : null}
+        <GLTenirQuestionCard
+          question={questionLecture.question}
+          title={`Tenir la page · ${lecture.name}`}
+          submitLabel="Tenir"
+          disabled={occupe}
+          feedback={questionLecture.feedback || null}
+          onAnswer={(choiceId) => agir(() => chasse.tenir(choiceId, lecture.teamId))}
+          onClose={() => {
+            chasse.closePage();
+            onFinLecture?.();
+          }}
+        />
+      </div>
+    );
   } else if (questionCase) {
     corps = (
       <GLTenirQuestionCard
@@ -450,7 +508,7 @@ export function GLProjectionCommande({
       </div>
     ) : null;
 
-  if (!corps && !fin && !message && !retour) return null;
+  if (!corps && !fin && !message && !retour && !retourLecture) return null;
   return (
     <section
       className={`gl-projection-commande${questionOuverte ? ' gl-projection-commande--question' : ''}`}
@@ -458,6 +516,15 @@ export function GLProjectionCommande({
       data-geste={questionOuverte ? 'question' : geste || (fin ? 'fini' : undefined)}
       aria-label="Jouer au tableau"
     >
+      {retourLecture && !questionOuverte ? (
+        <p
+          className="gl-projection-commande__retour"
+          role="status"
+          data-testid="gl-projection-commande-retour-lecture"
+        >
+          {retourLecture}
+        </p>
+      ) : null}
       {retour && !questionOuverte ? (
         <p
           className="gl-projection-commande__retour"
