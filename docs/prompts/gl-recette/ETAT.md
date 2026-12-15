@@ -26,18 +26,18 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-recette-integrati
 | `console-1` | ecrans | 1 | — | fumée | Opus | fusionné (`2a762730a`) |
 | `pistes-1` | donnees | 1 | — | fumée | Opus | fusionné (`191358b9d`) |
 | `tablette-5` | ecrans | 1 | `console-1` | fumée | Opus | fusionné (`03753caf3`) |
-| `projection-3` | projection | 2 | — | fumée | Opus | à faire |
-| `des-1` | ecrans | 2 | — | fumée | Opus | à faire |
+| `projection-3` | projection | 2 | — | fumée | Opus | en cours (lancé à 16 h 45) |
+| `des-1` | ecrans | 2 | — | fumée | Opus | en cours (lancé à 16 h 45) |
 | `veillee-donnees` | donnees | 3 | — | fumée | Opus | à faire |
 | `veillee-1` | veillee | 3 | `veillee-donnees` | seuils | Opus | à faire |
 
-Sessions de lot lancées : 4 sur 8. Reprises lancées : 0 sur 3.
+Sessions de lot lancées : 6 sur 8. Reprises lancées : 0 sur 3.
 
 ## Vagues
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 4 / 4 | #877 | `18481764a` | v1.281.0 (`e3b435f74`) | v1.281.0 (déployée 16 h 14) | | | | |
+| 1 | 4 / 4 | #877 | `18481764a` | v1.281.0 (`e3b435f74`) | v1.281.0 (déployée 16 h 14) |
 | 2 | 0 / 2 | | | | |
 | 3 | 0 / 2 | | | | |
 
