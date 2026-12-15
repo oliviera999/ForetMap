@@ -566,7 +566,7 @@ test('ranger : bien rangée → son pourquoi ; ailleurs → « Pas encore. », j
   assert.equal(role.type, 'ranger');
   assert.equal(role.famille, 'role');
   assert.equal(role.biome, 'savane');
-  assert.equal(role.cartes.length, 8);
+  assert.equal(role.cartes.length, jeu('role-savane').cartes.length);
   assert.deepEqual(
     role.categories.map((c) => c.code),
     ['producteur', 'consommateur', 'decomposeur'],

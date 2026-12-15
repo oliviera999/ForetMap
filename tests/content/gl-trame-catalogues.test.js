@@ -118,7 +118,7 @@ test('réparer : 11 mesures, 6 espèces à ranger par plateau, au moins une mesu
 const BIOMES_PAR_PLATEAU = [1, 2, 3, 4].map((p) => PLATEAU_BIOMES[p].slice(0, 2));
 const BIOMES_JOUES = BIOMES_PAR_PLATEAU.flat();
 
-test('ranger : « Le bon rôle » (un jeu par biome, 8 cartes, trois rôles) et « Le bon pays » (un jeu par plateau, un indice par carte)', () => {
+test('ranger : « Le bon rôle » (un jeu par biome, 8 ou 9 cartes, trois rôles) et « Le bon pays » (un jeu par plateau, un indice par carte)', () => {
   const json = readJson('trame-ranger');
   assert.ok(json.format);
   assert.deepEqual(Object.keys(json.familles), ['role', 'pays']);
@@ -143,7 +143,8 @@ test('ranger : « Le bon rôle » (un jeu par biome, 8 cartes, trois rôles) et 
   for (const j of role) {
     assert.equal(j.unite, j.biome, j.code);
     assert.ok(PLATEAU_BIOMES[j.plateau].includes(j.biome), `${j.code} : biome du plateau`);
-    assert.equal(j.cartes.length, 8, `${j.code} : 8 cartes`);
+    // DEC-131 : deux jeux gagnent un décomposeur (savane, forêt caducifoliée) : 8 ou 9 cartes.
+    assert.ok([8, 9].includes(j.cartes.length), `${j.code} : 8 ou 9 cartes`);
     for (const r of roles) {
       assert.ok(
         j.cartes.some((c) => c.categorie === r),
@@ -173,8 +174,14 @@ test('ranger : « Le bon rôle » (un jeu par biome, 8 cartes, trois rôles) et 
       // Une carte générique (pas de fiche d'espèce) porte un code DEC-… et `generique` ; elle
       // seule : toute autre carte est une fiche d'espèce.
       assert.equal(c.generique === true, /^DEC-/.test(c.code), `${ou} : générique`);
-      if (c.generique) assert.equal(c.categorie, 'decomposeur', `${ou} : rôle d’une carte DEC`);
-      else assert.match(c.code, /^SP\d{4}$/, ou);
+      // DEC-131 : une carte générique est un décomposeur (champignons, bactéries) ou un
+      // détritivore, qui est un consommateur ; jamais un producteur.
+      if (c.generique) {
+        assert.ok(
+          ['decomposeur', 'consommateur'].includes(c.categorie),
+          `${ou} : rôle d’une carte DEC`,
+        );
+      } else assert.match(c.code, /^SP\d{4}$/, ou);
     }
   }
 });
