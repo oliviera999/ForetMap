@@ -46,6 +46,24 @@ Sessions de lot lancées : 3 sur 8. Reprises lancées : 0 sur 3.
 (scénario · classe · plateau ; carnet, écart L-G, gemmes sorts/élève, reculs lumière, voile méd/moy %, pages
 trouvées, attendus manqués)
 
+Mesurées le 15/12 à 12 h 00-12 h 40 sur l'intégration `e5009352c` (v1.280.1), `--runs 5 --seed 14`. Les deux
+scénarios verts (10/10, 5/5), aucune violation, aucune 5xx, aucune alerte (carnet à 60 % pile à difficulté P2 et
+multi-appareils P1 : seuil atteint, pas dépassé). `npm test` : 4 échecs `remote-media` dus au chemin du worktree
+(`/.claude/`, dossier caché refusé par `sendFile`), connus ; `test:ui` : 1 échec instable par passe sous charge, jamais le
+même ; `test:content` et build verts.
+
+| Scénario · classe · plateau | carnet | écart L-G | gemmes sorts/élève | reculs lumière (moy · somme) | voile méd/moy % | pages trouvées | attendus manqués |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| ens.-unifié · moyenne · P1 | 40 % | -0,77 | 1,04 | 1,0 · 5 | 25 / 30 | 7,4 | 10/11 : partGnomes 62,5 (40–55) |
+| ens.-unifié · moyenne · P2 | 40 % | -0,69 | 0,97 | 0,2 · 1 | 50 / 45 | 7,0 | 8/10 : voile 50 (30–45), partGnomes 62,5 |
+| ens.-unifié · moyenne · P3 | 20 % | -0,10 | 0,83 | 1,0 · 5 | 100 / 100 | 9,4 | 8/10 : voile 100 (50–70), partGnomes 66,7 |
+| ens.-unifié · moyenne · P4 | 20 % | 1,24 | 0,46 | 0,6 · 3 | 75 / 85 | 7,4 | 8/11 : voile 75 (50–70), partGnomes 66,7, doublePlafond 90 (≤ 25) |
+| ens.-unifié · difficulté · P1 | 20 % | 1,41 | 0,80 | 0,6 · 3 | 0 / 15 | 7,4 | 10/10 : aucun |
+| ens.-unifié · difficulté · P2 | 60 % | -0,60 | 1,21 | 0,8 · 4 | 100 / 70 | 7,0 | 7/9 : voile 100 (≤ 50), partGnomes 62,5 |
+| ens.-unifié · difficulté · P3 | 0 % | 1,80 | 0,77 | 0,6 · 3 | 75 / 80 | 6,2 | 9/9 : aucun |
+| ens.-unifié · difficulté · P4 | 20 % | 0,96 | 0,82 | 1,0 · 5 | 100 / 100 | 8,2 | 7/10 : voile 100 (≤ 80), partGnomes 75, doublePlafond 45 (≤ 25) |
+| multi-appareils · moyenne · P1 | 60 % | -0,77 | 0,63 | 0,8 · 4 | 0 / 25 | 7,2 | 10/12 : voile 0 (15–30), carnetComplet 60 (20–40) |
+
 ## Journal des fusions
 
 | Heure | Lot | Commit | Banc | Remarque |
