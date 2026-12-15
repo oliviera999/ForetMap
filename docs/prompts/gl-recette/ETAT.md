@@ -28,17 +28,17 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-recette-integrati
 | `tablette-5` | ecrans | 1 | `console-1` | fumée | Opus | fusionné (`03753caf3`) |
 | `projection-3` | projection | 2 | — | fumée | Opus | fusionné (17 h 30) ; reprise fusionnée (18 h 41, e2e de l'escalier) |
 | `des-1` | ecrans | 2 | — | fumée | Opus | fusionné (`677cb76ad`) |
-| `veillee-donnees` | donnees | 3 | — | fumée | Opus | à faire |
+| `veillee-donnees` | donnees | 3 | — | fumée | Opus | en cours (lancé à 19 h 22) |
 | `veillee-1` | veillee | 3 | `veillee-donnees` | seuils | Opus | à faire |
 
-Sessions de lot lancées : 6 sur 8. Reprises lancées : 1 sur 3 (`projection-3`, e2e obsolète).
+Sessions de lot lancées : 7 sur 8. Reprises lancées : 1 sur 3 (`projection-3`, e2e obsolète).
 
 ## Vagues
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 4 / 4 | #877 | `18481764a` | v1.281.0 (`e3b435f74`) | v1.281.0 (déployée 15 h 14) |
-| 2 | 2 / 2 | | | | |
+| 2 | 2 / 2 | #878 | `b41ba42c1` | v1.282.0 (`56dc859db`) | v1.282.0 (déployée 18 h 46) |
 | 3 | 0 / 2 | | | | |
 
 ## Mesures de départ du banc
@@ -95,6 +95,14 @@ même ; `test:content` et build verts.
 - Catalogues : 19, aucun écart.
 - Image de mascotte publiée (`/api/visit/mascot-packs/09704251…/assets/idle-front.png`) : `cache-control: public, max-age=604800, stale-while-revalidate=86400` + ETag : conforme.
 - Parties 22 et 23 non touchées.
+
+## Déploiement de la vague 2 (lu le 15/12, 19 h 10-19 h 22)
+
+- `deploy_status` : v1.282.0, révision `56dc859db`, redémarrage par déploiement 18 h 46, schéma 410/410, rien en attente.
+- `foretmap_db_status` : schéma 410/410 ; une dérive hors G&L signalée (index `visit_tutorials.idx_visit_tutorials_active_sort` : `is_active, sort_order` en prod, `map_id, is_active, sort_order` attendu), « à reprendre en migration » : hors chantier, non touchée, pour Oliv.
+- `foretmap_cron_status` : `db_backup` ok (03 h 00 serveur, 17,4 h), `auto_deploy` ok.
+- Catalogues : 19, aucun écart.
+- Rien à écrire (aucune migration, aucun réglage à poser). Parties 22 et 23 non touchées.
 
 ## Écritures en prod
 
