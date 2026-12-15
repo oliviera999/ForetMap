@@ -57,6 +57,8 @@ export function GLMapView({
   tableDeJeu = false,
   /** Numéro du tour servi (plumes des tours passés, dernière fouille) : transmis au plateau. */
   tourCourant = null,
+  /** L'équipe de l'écran (DEC-128) : son pion et son fanion passent devant ; transmise au plateau. */
+  equipeMiseEnAvant = null,
 }) {
   const mjTeamSelection = canMoveMascot || boardMovement?.isNumberedPath;
   const watchTeamId = useMemo(() => {
@@ -136,6 +138,7 @@ export function GLMapView({
       presentation={presentation}
       tableDeJeu={tableDeJeu}
       tourCourant={tourCourant}
+      equipeMiseEnAvant={equipeMiseEnAvant}
     />
   );
 }

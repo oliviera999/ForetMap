@@ -8,6 +8,18 @@ import { MESSAGE_ETAT_PERIME } from '../../shared/glMainCore.js';
 import { maintenantVousPouvez } from '../../shared/glSortMomentsCore.js';
 import { PERIPETIE_MAX_MS } from '../utils/glProjectionMoments.js';
 
+/**
+ * Le tour relu (`demandeA` de `useGlTenirTour`) est-il plus frais que l'état de la partie
+ * (`gameState.demandeA`, posé par `reloadGame`) ? Faux si l'un des deux instants manque : l'état
+ * de la partie fait foi, comme avant.
+ */
+export function estTourPlusFrais(tourDemandeA, partieDemandeA) {
+  const tour = Number(tourDemandeA);
+  const partie = Number(partieDemandeA);
+  if (!Number.isFinite(tour) || !Number.isFinite(partie) || tour <= 0 || partie <= 0) return false;
+  return tour > partie;
+}
+
 /** Durée d'affichage de « L'équipe vient de jouer. Voici où vous en êtes. » (ms). */
 export const AVIS_ETAT_PERIME_MS = 12000;
 
@@ -57,9 +69,11 @@ export function useGlTenirEquipe({
   const caseQuestion = useGlQuestionDeCase({
     gameId,
     teamId: pourEquipe,
+    // Lot reseau-1 (DEC-128) : le tour relu suffit à la carte du moment ; la relecture de la
+    // partie suit sans tenir la question « occupée ».
     onChanged: async () => {
       await tourApi.refresh();
-      await onReloadGame?.();
+      onReloadGame?.();
     },
   });
   const [peripetiesPassees, setPeripetiesPassees] = useState(() => new Set());
@@ -179,12 +193,21 @@ export function useGlTenirEquipe({
   }, [cleTour, rafraichirTour]);
   const roundServi = Number(tenir?.round?.number) > 0 ? tenir.round : null;
   const roundLu = tourApi.tour?.round || null;
+  // Lot reseau-1 (DEC-128) : juste après un geste, le tour relu est plus frais que l'état de la
+  // partie, demandé avant le geste et pas encore relu (13 s le 15/12 sur le Wi-Fi du lycée) :
+  // c'est alors lui qui fait foi — sinon « Répondre à la question » revenait après la réponse.
+  // Dès que l'état de la partie est relu après le tour, il reprend la main.
+  const tourPlusFrais = estTourPlusFrais(tourApi.demandeA, gameState?.demandeA);
   const round = useMemo(() => {
     if (!roundServi) return roundLu;
-    return roundLu && Number(roundLu.number) === Number(roundServi.number)
-      ? { ...roundLu, ...roundServi }
+    if (!roundLu) return roundServi;
+    if (Number(roundLu.number) === Number(roundServi.number)) {
+      return tourPlusFrais ? { ...roundServi, ...roundLu } : { ...roundLu, ...roundServi };
+    }
+    return tourPlusFrais && Number(roundLu.number) > Number(roundServi.number)
+      ? roundLu
       : roundServi;
-  }, [roundServi, roundLu]);
+  }, [roundServi, roundLu, tourPlusFrais]);
   // L'erreur du jour d'Olu passe dans la bulle de l'écran d'équipe (décision 15) : sans
   // `erreurDuJour`, le hook ne lui donne pas le tour. Au changement de phase, la ligne de la
   // nouvelle phase passe aussitôt, devant la file de l'ancienne (DEC-107) ; ce que la bulle tait

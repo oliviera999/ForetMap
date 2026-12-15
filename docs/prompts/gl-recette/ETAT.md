@@ -1,0 +1,104 @@
+# Chantier G&L « recette » : état
+
+Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-recette-integration`, mis à jour après chaque fusion.
+
+## Départ
+
+- Commit de `main` au départ : `e5009352c` (v1.280.1, kit #876 fusionné par Oliv), dernière migration `410`
+- Date et heure (Casablanca) : mardi 15/12/2026, 12 h 00
+- Écarts avec le calage du kit (`a96cec9`, v1.280.0) : aucun sur le code G&L (seuls le kit et le bump 1.280.1)
+- Outils constatés : pousser une branche (oui) ; API REST (oui, non encore sollicitée en écriture) ; MariaDB
+  (10.11, démarrée) ; sous-agent `gl-recette-lot` (présent) ; connecteur `foretmap` (présent).
+- Prod lue : version 1.280.0 (le bump doc-seul 1.280.1 pas encore servi), catalogues (19, aucun écart, dernière
+  synchro 14/12 16 h 54), parties (22 et 23, 601, live, parties de test d'Oliv : on n'y touche pas ; 3 terminées),
+  schéma 410/410, 0 erreur 5xx, clés `gameplay.tenir_*` en base (non lues), arrêts « passenger-stdin » sur 24 h : 17
+  (verdict `host_idle_stops`, aucun arrêt brutal).
+- Machine : 4 cœurs, 15 Go → trois lots en parallèle au plus.
+- Banc de départ : lancé à 12 h 00 en parallèle des trois premiers lots (seul `veillee-1`, vague 3, s'y compare).
+
+## Lots
+
+États : `à faire`, `en cours (lancé à …)`, `faite`, `fusionné (<commit>)`, `partielle`, `bloquée`.
+
+| Lot | Couloir | Vague | Attend | Banc | Modèle | État |
+| --- | --- | --- | --- | --- | --- | --- |
+| `reseau-1` | exploit | 1 | — | fumée | Opus | fusionné (`adf1d619c`) |
+| `console-1` | ecrans | 1 | — | fumée | Opus | fusionné (`2a762730a`) |
+| `pistes-1` | donnees | 1 | — | fumée | Opus | fusionné (`191358b9d`) |
+| `tablette-5` | ecrans | 1 | `console-1` | fumée | Opus | fusionné (`03753caf3`) |
+| `projection-3` | projection | 2 | — | fumée | Opus | à faire |
+| `des-1` | ecrans | 2 | — | fumée | Opus | à faire |
+| `veillee-donnees` | donnees | 3 | — | fumée | Opus | à faire |
+| `veillee-1` | veillee | 3 | `veillee-donnees` | seuils | Opus | à faire |
+
+Sessions de lot lancées : 4 sur 8. Reprises lancées : 0 sur 3.
+
+## Vagues
+
+| Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 4 / 4 | | | | |
+| 2 | 0 / 2 | | | | |
+| 3 | 0 / 2 | | | | |
+
+## Mesures de départ du banc
+
+(scénario · classe · plateau ; carnet, écart L-G, gemmes sorts/élève, reculs lumière, voile méd/moy %, pages
+trouvées, attendus manqués)
+
+Mesurées le 15/12 à 12 h 00-12 h 40 sur l'intégration `e5009352c` (v1.280.1), `--runs 5 --seed 14`. Les deux
+scénarios verts (10/10, 5/5), aucune violation, aucune 5xx, aucune alerte (carnet à 60 % pile à difficulté P2 et
+multi-appareils P1 : seuil atteint, pas dépassé). `npm test` : 4 échecs `remote-media` dus au chemin du worktree
+(`/.claude/`, dossier caché refusé par `sendFile`), connus ; `test:ui` : 1 échec instable par passe sous charge, jamais le
+même ; `test:content` et build verts.
+
+| Scénario · classe · plateau | carnet | écart L-G | gemmes sorts/élève | reculs lumière (moy · somme) | voile méd/moy % | pages trouvées | attendus manqués |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| ens.-unifié · moyenne · P1 | 40 % | -0,77 | 1,04 | 1,0 · 5 | 25 / 30 | 7,4 | 10/11 : partGnomes 62,5 (40–55) |
+| ens.-unifié · moyenne · P2 | 40 % | -0,69 | 0,97 | 0,2 · 1 | 50 / 45 | 7,0 | 8/10 : voile 50 (30–45), partGnomes 62,5 |
+| ens.-unifié · moyenne · P3 | 20 % | -0,10 | 0,83 | 1,0 · 5 | 100 / 100 | 9,4 | 8/10 : voile 100 (50–70), partGnomes 66,7 |
+| ens.-unifié · moyenne · P4 | 20 % | 1,24 | 0,46 | 0,6 · 3 | 75 / 85 | 7,4 | 8/11 : voile 75 (50–70), partGnomes 66,7, doublePlafond 90 (≤ 25) |
+| ens.-unifié · difficulté · P1 | 20 % | 1,41 | 0,80 | 0,6 · 3 | 0 / 15 | 7,4 | 10/10 : aucun |
+| ens.-unifié · difficulté · P2 | 60 % | -0,60 | 1,21 | 0,8 · 4 | 100 / 70 | 7,0 | 7/9 : voile 100 (≤ 50), partGnomes 62,5 |
+| ens.-unifié · difficulté · P3 | 0 % | 1,80 | 0,77 | 0,6 · 3 | 75 / 80 | 6,2 | 9/9 : aucun |
+| ens.-unifié · difficulté · P4 | 20 % | 0,96 | 0,82 | 1,0 · 5 | 100 / 100 | 8,2 | 7/10 : voile 100 (≤ 80), partGnomes 75, doublePlafond 45 (≤ 25) |
+| multi-appareils · moyenne · P1 | 60 % | -0,77 | 0,63 | 0,8 · 4 | 0 / 25 | 7,2 | 10/12 : voile 0 (15–30), carnetComplet 60 (20–40) |
+
+## Journal des fusions
+
+| Heure | Lot | Commit | Banc | Remarque |
+| --- | --- | --- | --- | --- |
+| 12 h 58 | `console-1` | `2a762730a` | fumée vert (10/10, 5/5) | `check:bundle` : CSS de gl.html 308,8 Ko pour 304, dépassement **préexistant** sur `main` (308,6 Ko) ; à suivre à la clôture de vague |
+| 13 h 25 | `pistes-1` | `191358b9d` | fumée vert (10/10, 5/5) | Cause du hors-thème dans le code (`lib/glMarkerQuestionPool.js`, thème lu dans `qcm_categorie_slug`) : 84,9 % → 0 % hors thème sur 61 000 tirages simulés. Une ligne du banc changée (`tools/gl-sim/client.js` : `choices`/`choix` comptent comme corpus, avertissement). `npm test` : échecs ForêtMap (tâches, référents, média) aussi sur l'intégration — bases de test partagées entre lots parallèles probables ; à trancher par la clôture de vague |
+| 13 h 40 | `reseau-1` | `adf1d619c` | fumée vert (15/15, deux passes) | Images de mascottes publiées en `max-age=604800` + ETag ; au repos 4-5 requêtes d'image/min/écran → 0 ; doublons 13-14 → 0 ; « Répondre » qui revenait : corrigé (carte à jour en 0 ms). Rouges préexistants : `check:bundle` CSS, 5 tests `npm test` (api, média, polices), 2 e2e de position `visit-mascot` (rouges aussi sur l'intégration seule) |
+| 14 h 20 | `tablette-5` | `03753caf3` | vert (passes répétées ; variance du banc constatée aussi sans le lot) | Bourses servies à sa seule équipe dans toutes les phases ; question ressservie après réponse perdue (`questionOuverte`) ; une 500 isolée (interblocage MariaDB sur `/tenir/lancer`, machine chargée, non reproduite) à surveiller. D7 au tableau à « Tour terminé » : confié à `projection-3` (ligne « Recalé » ajoutée à sa fiche) |
+| 15 h 05 | clôture vague 1 | `ece96e5ad` | 15/15 ok (multi-appareils : 41 interblocages InnoDB rejoués avec succès) | lint, format, test:ui 8055, test:content, build, check:runtime, e2e G&L 93/93 verts. Rouges présents aussi sur `main` : 4 `remote-media`/polices (chemin `/.claude/`), `check:bundle` CSS gl.html 309,1 Ko (main 308,6, plafond 304 ; +0,5 Ko du chantier), 3 tests `api.test.js` sur base neuve (zones vide). Fragments reportés dans CHANGELOG |
+
+## Questions pour Oliv
+
+| Heure | Erreur ou question | Options | Recommandation | Réponse |
+| --- | --- | --- | --- | --- |
+
+## À poser en prod
+
+| Lot | Clé ou table | Valeur | Raison | Posé le |
+| --- | --- | --- | --- | --- |
+
+## Écritures en prod
+
+| Heure | Outil, action | Avant | Après |
+| --- | --- | --- | --- |
+
+## Pour Oliv (rassemblé depuis les rapports de lot)
+
+### À relire
+
+- `tablette-5` : aucun texte nouveau ; Olu se tait davantage sur la tablette (plus de « À {équipe} de lancer ! » pour l'équipe nommée) ; le fanion de « Équipe Gnomes 189 » dit « Gnomes 189 ».
+- `pistes-1` : les 20 phrases proposées pour les pistes « non » (rapport `rapports/pistes-1.md`, « À relire par Oliv » ; rien d'écrit) ; six questions de case avec « attaqu… » (`QCM0295`, `0275`, `0197`, `0366`, `0235`, `0415`) à reformuler ou non ; la spirale à 20 % (`tenir_questions_spirale`) à garder ou non.
+- `console-1` : les trois textes de la console (`sources/textes.md`, section 1), repris mot pour mot.
+
+### À faire après chaque vague
+
+- Tout le chantier : `check:bundle` est rouge sur `main` avant le chantier (CSS de `gl.html` 308,6 Ko pour un plafond de 304) ; le chantier y ajoute 0,5 Ko en vague 1. Relever le plafond ou alléger la CSS : décision à prendre hors chantier.
+
+- `reseau-1` (vague 1) : rien à poser. Les tablettes gardent les images de mascottes une semaine : une image remplacée sous le même nom dans un pack publié peut rester affichée jusqu'à 7 jours ; la déposer sous un autre nom pour forcer. Temps réel : la cause du long-polling (WebSocket refusé derrière Tiger Protect/HTTP2) et un paragraphe prêt pour le ticket o2switch sont dans `rapports/reseau-1.md`, « Pour Oliv ».

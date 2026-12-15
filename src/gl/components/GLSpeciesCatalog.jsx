@@ -75,6 +75,7 @@ function GLSpeciesCatalogPanel({
   onOpenGlossaryTerm,
   glossaryLinkItems = [],
   learningProgress,
+  isStaff = false,
 }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -163,6 +164,7 @@ function GLSpeciesCatalogPanel({
         onOpenGlossaryTerm={onOpenGlossaryTerm}
         glossaryLinkItems={glossaryLinkItems}
         learningProgress={learningProgress}
+        staff={isStaff}
       />
     </div>
   );
@@ -250,6 +252,7 @@ export function GLSpeciesCatalog({
         onOpenGlossaryTerm={onOpenGlossaryTerm}
         glossaryLinkItems={glossaryLinkItems}
         learningProgress={learningProgress}
+        isStaff={isStaff}
       />
     </div>
   );

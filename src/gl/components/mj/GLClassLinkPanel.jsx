@@ -3,6 +3,7 @@ import { apiGL } from '../../services/apiGL.js';
 import { useAppDialogs } from '../../../shared/components/AppDialogsProvider.jsx';
 import { GLButton } from '../ui/GLButton.jsx';
 import { absoluteClassLinkUrl } from '../../utils/glTeamSession.js';
+import { MESSAGE_REFUS_MS } from './glMessageRefus.js';
 
 /** `ABCD-EFGH` : le code se dicte et se recopie par moitiés. */
 export function formatClassCode(code) {
@@ -83,6 +84,13 @@ export function GLClassLinkPanel({ game, teams = [], refreshKey = 0 }) {
   const [demandes, setDemandes] = useState([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+
+  // Un refus (« Cette demande n'attend plus… ») s'efface seul (recette du 15/12, `DEC-128`).
+  useEffect(() => {
+    if (!error) return undefined;
+    const minuteur = setTimeout(() => setError(''), MESSAGE_REFUS_MS);
+    return () => clearTimeout(minuteur);
+  }, [error]);
 
   const loadSessions = useCallback(async () => {
     if (!gameId) return;

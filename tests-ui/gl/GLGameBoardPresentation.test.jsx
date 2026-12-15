@@ -322,6 +322,56 @@ describe('GLGameBoard — figurines (lot ecrans-9)', () => {
     expect(epingles[0].textContent).toContain('sous le voile');
   });
 
+  test('DEC-128 : fanions sans « Équipe » en tête, nom entier lu ; la tablette met son équipe devant', () => {
+    const memePeuple = [
+      { ...equipes[0], name: 'Equipe Gnomes 189' },
+      { ...equipes[1], name: 'Équipe Gnomes 45', type: 'gnome' },
+    ];
+    const { container } = render(
+      <GLGameBoard
+        {...props}
+        teams={memePeuple}
+        tableDeJeu
+        presentation="tenir"
+        equipeMiseEnAvant={2}
+      />,
+    );
+    const fanions = screen.getAllByTestId('gl-board-mascot-fanion');
+    expect(fanions.map((f) => f.textContent)).toEqual(['Gnomes 189', 'Gnomes 45']);
+    // Le nom entier reste pour un lecteur d'écran et au survol.
+    const epingles = [...container.querySelectorAll('.gl-board-team-pin')];
+    expect(epingles[0].getAttribute('aria-label')).toBe(
+      'Equipe Gnomes 189, Gardiennes du gué, sous le voile',
+    );
+    expect(epingles[1].getAttribute('aria-label')).toBe('Équipe Gnomes 45, voile à 2 cases');
+    expect(epingles[1].getAttribute('title')).toBe('Équipe Gnomes 45');
+    // Son pion passe au-dessus des autres ; son fanion prend le bord doré.
+    expect(epingles.map((e) => e.classList.contains('is-mien'))).toEqual([false, true]);
+    expect(fanions.map((f) => f.dataset.mien ?? null)).toEqual([null, 'true']);
+    const pions = [...container.querySelectorAll('[data-gl-board-mascot]')];
+    expect(Number(pions[1].style.zIndex)).toBeGreaterThan(Number(pions[0].style.zIndex));
+  });
+
+  test('DEC-128 : en projection, les noms courts aussi, sans mise en avant', () => {
+    const memePeuple = [
+      { ...equipes[0], name: 'Equipe Gnomes 189' },
+      { ...equipes[1], name: 'Equipe Licornes 787' },
+    ];
+    const { container } = render(
+      <GLGameBoard
+        {...props}
+        teams={memePeuple}
+        tableDeJeu
+        presentation="projection"
+        equipeMiseEnAvant={2}
+      />,
+    );
+    const fanions = screen.getAllByTestId('gl-board-mascot-fanion');
+    expect(fanions.map((f) => f.textContent)).toEqual(['Gnomes 189', 'Licornes 787']);
+    expect(fanions.every((f) => f.dataset.mien == null)).toBe(true);
+    expect(container.querySelector('.gl-board-team-pin.is-mien')).toBeNull();
+  });
+
   test('interrupteur coupé : les pilules et les épingles d’aujourd’hui', () => {
     const { container } = render(<GLGameBoard {...props} presentation="tenir" />);
     expect(screen.queryByTestId('gl-board-mascot-fanion')).toBeNull();

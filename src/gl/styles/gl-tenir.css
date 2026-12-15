@@ -824,6 +824,14 @@
 .gl-tour-presence {
   margin: var(--gl-space-1) 0;
 }
+/* Question de case restée sur une tablette (recette du 15/12, DEC-128). */
+.gl-tour-question-attente {
+  margin: var(--gl-space-2) 0 0;
+  padding: var(--gl-space-1) var(--gl-space-2);
+  border-left: 3px solid var(--line-warning);
+  background: var(--accent-warning);
+  color: var(--ink-warning);
+}
 .gl-tour-presence__pastille {
   display: inline-block;
   padding: 0 var(--gl-space-2);
@@ -3930,4 +3938,18 @@
   .gl-projection-interrupteur__curseur {
     transition: none;
   }
+}
+
+/*
+ * Chantier « recette », lot tablette-5 (DEC-128) : sur l'écran d'une équipe, son pion passe
+ * au-dessus des autres et son fanion prend le bord doré de la table de jeu. Jamais en projection.
+ */
+/* Le liseré d'or du tour (`--tour`) prime : il garde sa couleur et son épaisseur. */
+.gl-board-mascot__fanion--mien:not(.gl-board-mascot__fanion--tour) .gl-board-mascot__etoffe path {
+  stroke: var(--gl-laiton-bord, #8a6a26);
+  stroke-width: 4;
+  vector-effect: non-scaling-stroke;
+}
+.gl-board-team-pin.is-mien {
+  z-index: 12;
 }

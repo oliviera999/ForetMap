@@ -218,9 +218,11 @@ test.describe('GL — tablettes d’équipe par le lien de classe', () => {
         'Le prof ouvre bientôt le tour.',
       );
       await expect(t.page.locator('[data-geste]:not([data-geste="trame"])')).toHaveCount(0);
-      // Aucune bourse hors tour : le bandeau ne porte que les pseudos.
-      // Une seule gemme, dessinée (`GLGemme`, DEC-114, lot fin-1) : aucune hors du tour.
-      await expect(t.page.getByTestId('gl-tenir-bandeau').getByTestId('gl-gemme')).toHaveCount(0);
+      // DEC-128 (chantier « recette ») : hors tour aussi, la tablette garde les bourses de son
+      // équipe — une gemme dessinée par membre (`GLGemme`, DEC-114), jamais celles d'une autre.
+      await expect(t.page.getByTestId('gl-tenir-bandeau').getByTestId('gl-gemme')).toHaveCount(
+        ctx.players.filter((p) => Number(p.teamId) === Number(t.team.id)).length,
+      );
       // Le jeton du lien ne reste pas dans l'adresse de la tablette.
       expect(t.page.url()).not.toContain('classe=');
     }
@@ -580,13 +582,16 @@ test.describe('GL — tablettes d’équipe par le lien de classe', () => {
     await expect(tablettes[3].page.getByTestId('gl-tenir-phase')).toHaveText(
       'Tour 1 — Tour terminé',
     );
-    // Hors tour, il ne reste que l'entrée des défis de la Trame ; plus aucune bourse.
+    // Hors tour, il ne reste que l'entrée des défis de la Trame ; les bourses de l'équipe
+    // restent (DEC-128, chantier « recette » : « Tour terminé » ne vide plus les pastilles).
     await expect(tablettes[3].page.locator('[data-geste]:not([data-geste="trame"])')).toHaveCount(
       0,
     );
     await expect(
       tablettes[3].page.getByTestId('gl-tenir-bandeau').getByTestId('gl-gemme'),
-    ).toHaveCount(0);
+    ).toHaveCount(
+      ctx.players.filter((p) => Number(p.teamId) === Number(tablettes[3].team.id)).length,
+    );
 
     for (const t of tablettes) await t.context.close();
     await cinquieme.close();

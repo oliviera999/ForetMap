@@ -135,7 +135,7 @@ describe('GLTeamSessionView — tablette d’équipe', () => {
     expect(apiGlMock.mock.calls.some(([p]) => p === '/api/gl/mascots/temoin')).toBe(false);
   });
 
-  test('hors tour : le même écran d’équipe, qui attend le prof — aucun geste, aucune bourse', async () => {
+  test('hors tour : le même écran d’équipe, qui attend le prof — aucun geste', async () => {
     brancher(etat());
     const onQuit = vi.fn();
     render(<GLTeamSessionView auth={auth} token="tok" onQuit={onQuit} onEnded={vi.fn()} />);
@@ -160,7 +160,7 @@ describe('GLTeamSessionView — tablette d’équipe', () => {
     const plateau = within(screen.getByTestId('gl-tenir-plateau')).getByTestId('plateau');
     expect(plateau.getAttribute('data-presentation')).toBe('tenir');
     expect(plateau.getAttribute('data-arrivee')).toBe('false');
-    // La tablette n'affiche aucune bourse hors tour : le serveur les tait, le bandeau aussi.
+    // État servi sans solde ni cœur : le bandeau n'invente aucune gemme.
     expect(document.body.textContent).not.toMatch(/❤️|💎/);
     // « Changer d'équipe » vit dans le tiroir.
     fireEvent.click(screen.getByTestId('gl-tenir-tiroir-bouton'));
@@ -472,7 +472,9 @@ describe('GLTeamSessionView — tablette d’équipe', () => {
       const retour = await jusquAuPasEncore();
       fireEvent.click(within(retour).getByRole('button', { name: 'Ouvrir la fiche' }));
       const repli = await screen.findByTestId('gl-tenir-piste-repli');
-      expect(repli.textContent).toBe('La piste : la fiche « Fourmi magnan », dans La nature.');
+      expect(repli.textContent).toBe(
+        'La piste : la fiche «\u00A0Fourmi magnan\u00A0», dans La nature.',
+      );
       expect(screen.queryByRole('dialog')).toBeNull();
       expect(screen.queryByRole('button', { name: 'Ouvrir la fiche' })).toBeNull();
       // Le refus du serveur n'est pas montré à l'équipe.

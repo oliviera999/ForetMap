@@ -85,6 +85,21 @@ describe('GLGameMasterConsoleActiveGameBanner', () => {
     expect(screen.getByText(/replace les équipes sur la case départ/)).toBeInTheDocument();
   });
 
+  test('recette du 15/12 : le texte du dé virtuel du jeu classique ne s’affiche pas pour une partie « Tenir »', () => {
+    const { unmount } = renderBanner({
+      gameStatus: 'draft',
+      editGameForm: { ...baseForm, boardMovementMode: 'numbered_path' },
+    });
+    expect(screen.getByText(/dé virtuel/)).toBeInTheDocument();
+    unmount();
+    renderBanner({
+      gameStatus: 'draft',
+      tenirMode: true,
+      editGameForm: { ...baseForm, boardMovementMode: 'numbered_path' },
+    });
+    expect(screen.queryByText(/dé virtuel/)).not.toBeInTheDocument();
+  });
+
   test('J30 : jeu classique en pause, déplacement libre, aide sans « case départ »', () => {
     renderBanner({ gameStatus: 'paused' });
     expect(screen.queryByText(/case départ/)).not.toBeInTheDocument();

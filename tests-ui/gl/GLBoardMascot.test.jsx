@@ -57,8 +57,12 @@ describe('GLBoardMascot — figurine (`figurine`)', () => {
     );
     expect(screen.getByTestId('gl-board-mascot-socle')).toBeTruthy();
     const fanion = screen.getByTestId('gl-board-mascot-fanion');
-    expect(fanion.textContent).toBe('Équipe A');
+    // DEC-128 : « Équipe » en tête ne se répète pas sur le fanion ; le nom entier au survol.
+    expect(fanion.textContent).toBe('A');
     expect(fanion.getAttribute('aria-hidden')).toBe('true');
+    expect(container.querySelector('[data-gl-board-mascot]').getAttribute('title')).toBe(
+      'Équipe A',
+    );
     expect(fanion.style.getPropertyValue('--gl-fanion-fond')).toBe('#65a30d');
     expect(screen.queryByTestId('gl-board-mascot-titre')).toBeNull();
     expect(screen.queryByTestId('gl-board-mascot-voile')).toBeNull();
@@ -88,6 +92,31 @@ describe('GLBoardMascot — figurine (`figurine`)', () => {
         name: 'Sélectionner Équipe A, Gardiennes du gué, sous le voile',
       }),
     ).toBeTruthy();
+  });
+
+  test('DEC-128 : sans « Équipe » ni « Equipe » en tête ; coupé à la fin seulement s’il dépasse', () => {
+    expect(nomDuFanion('Equipe Gnomes 189')).toBe('Gnomes 189');
+    expect(nomDuFanion('Équipe Licornes 787')).toBe('Licornes 787');
+    expect(nomDuFanion('équipe  Gnomes 45')).toBe('Gnomes 45');
+    // Deux équipes du même peuple ne portent plus le même fanion.
+    expect(nomDuFanion('Equipe Gnomes 189')).not.toBe(nomDuFanion('Equipe Gnomes 45'));
+    // Un mot qui commence par « Équipe » sans espace, ou le seul mot « Équipe », reste entier.
+    expect(nomDuFanion('Équipeurs')).toBe('Équipeurs');
+    expect(nomDuFanion('Équipe')).toBe('Équipe');
+    expect(nomDuFanion('Equipe Licornes du grand gué')).toBe('Licornes du…');
+  });
+
+  test('DEC-128 : le fanion de l’équipe de l’écran porte le bord doré (`mien`)', () => {
+    const { rerender } = render(<GLBoardMascot {...baseProps} team={equipe} figurine mien />);
+    const fanion = screen.getByTestId('gl-board-mascot-fanion');
+    expect(fanion.classList.contains('gl-board-mascot__fanion--mien')).toBe(true);
+    expect(fanion.dataset.mien).toBe('true');
+    rerender(<GLBoardMascot {...baseProps} team={equipe} figurine />);
+    expect(
+      screen
+        .getByTestId('gl-board-mascot-fanion')
+        .classList.contains('gl-board-mascot__fanion--mien'),
+    ).toBe(false);
   });
 
   test('un nom de 20 caractères est coupé à 12, avec « … »', () => {

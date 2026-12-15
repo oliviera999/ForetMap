@@ -34,6 +34,9 @@ const V1 = `VQCM9${N.slice(-3)}`;
 const Q_FACILE = `TM9F${N}`;
 const Q_DIFFICILE = `TM9D${N}`;
 const Q_HAUTE = `TM9H${N}`;
+const Q_FLORE = `TM9L${N}`;
+const Q_FAUNE_L = `TM9A${N}`;
+const BIOME_FLORE = `test_m9l_${N}`;
 const deps = { queryAll: db.queryAll, queryOne: db.queryOne };
 const marker = {
   id: 1,
@@ -48,13 +51,13 @@ const marker = {
 };
 let ctx;
 
-async function question(code, biome, difficulte, numero) {
+async function question(code, biome, difficulte, numero, categorie = CAT) {
   await execute(
     `INSERT INTO gl_qcm_questions (question_code, biome_slug, categorie_slug, numero_dans_categorie,
        question, choix_a, choix_b, choix_c, choix_d, choix_e, reponse_correcte, niveau, difficulte,
        statut, usage_tenir, created_at, updated_at)
      VALUES (?, ?, ?, ?, ?, 'Un', 'Deux', 'Trois', 'Quatre', '', 'A', '6ème', ?, 'actif', 1, NOW(), NOW())`,
-    [code, biome, CAT, numero, `Question ${code} ?`, difficulte],
+    [code, biome, categorie, numero, `Question ${code} ?`, difficulte],
   );
 }
 
@@ -80,7 +83,7 @@ const tirer = (extra = {}) =>
 
 before(async () => {
   await initSchema();
-  for (const slug of [BIOME, BIOME_HAUT]) {
+  for (const slug of [BIOME, BIOME_HAUT, BIOME_FLORE]) {
     await execute(
       `INSERT INTO gl_biomes (slug, nom, order_index, created_at, updated_at)
        VALUES (?, ?, 999, NOW(), NOW()) ON DUPLICATE KEY UPDATE nom = VALUES(nom)`,
@@ -91,6 +94,8 @@ before(async () => {
   await question(Q_FACILE, BIOME, 1, 900002);
   await question(Q_DIFFICILE, BIOME, 3, 900003);
   await question(Q_HAUTE, BIOME_HAUT, 4, 900004);
+  await question(Q_FLORE, BIOME_FLORE, 1, 900005, 'flore');
+  await question(Q_FAUNE_L, BIOME_FLORE, 1, 900006);
   ctx = await createTenirGame({ stamp: `${stamp}-m9`, plateau: 1 });
 });
 
@@ -158,4 +163,37 @@ test('spirale à graine fixée : dès le plateau 2, un biome d’un plateau déj
   // Réglage à 0 : jamais de spirale.
   const zero = await tirer({ plateau: 3, random: () => 0, resolved: { questions_spirale: 0 } });
   assert.equal(zero.spirale, false);
+});
+
+test('thème de la case : une case « flore » sans catégorie dans son pool tire dans sa colonne qcm_categorie_slug (recette du 15/12)', async () => {
+  const caseFlore = {
+    id: 2,
+    event_type: 'quiz',
+    qcm_categorie_slug: 'flore',
+    event_config_json: JSON.stringify({
+      version: 2,
+      question: { mode: 'random', pool: { biomeMode: 'chapter', categorieSlugs: [] } },
+    }),
+  };
+  const tirerIci = (extra) => tirer({ chapterBiomeSlugs: [BIOME_FLORE], ...extra });
+  for (let i = 0; i < 5; i += 1) {
+    assert.equal((await tirerIci({ marker: caseFlore })).questionCode, Q_FLORE);
+  }
+  // Au plateau 2, la spirale (biome d'un plateau traversé) garde le thème de la case.
+  const spirale = await tirerIci({ marker: caseFlore, plateau: 2, random: () => 0.01 });
+  const cat = await db.queryOne(
+    'SELECT categorie_slug FROM gl_qcm_questions WHERE question_code = ?',
+    [spirale.questionCode],
+  );
+  assert.equal(cat.categorie_slug, 'flore');
+  // Un thème sans question dans le biome : jamais de tirage vide, le thème se relâche en dernier.
+  const repli = await tirerIci({ marker: { ...caseFlore, qcm_categorie_slug: 'geologie' } });
+  assert.ok([Q_FLORE, Q_FAUNE_L].includes(repli.questionCode), 'repli tous thèmes');
+  // Les catégories du pool priment sur la colonne.
+  const config = JSON.parse(caseFlore.event_config_json);
+  config.question.pool.categorieSlugs = ['faune'];
+  const faune = await tirerIci({
+    marker: { ...caseFlore, event_config_json: JSON.stringify(config) },
+  });
+  assert.equal(faune.questionCode, Q_FAUNE_L);
 });

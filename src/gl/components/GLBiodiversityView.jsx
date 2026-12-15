@@ -89,6 +89,7 @@ export function GLBiodiversityView({
           learningProgress={learningProgress}
           gameId={gameState?.game?.id ?? null}
           loreCarnetEnabled={loreCarnetEnabled}
+          staff={canManageContent}
         />
       ) : null}
     </article>

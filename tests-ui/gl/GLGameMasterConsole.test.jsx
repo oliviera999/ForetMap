@@ -62,6 +62,7 @@ describe('GLGameMasterConsole', () => {
   });
 
   beforeEach(() => {
+    window.sessionStorage.clear();
     apiGlMock.mockReset();
     baseProps.onSelectTeam.mockReset();
     baseProps.onGameStateChange.mockReset();
@@ -89,6 +90,26 @@ describe('GLGameMasterConsole', () => {
     expect(screen.getByRole('tab', { name: 'Équipes & effectifs' })).toBeTruthy();
     expect(screen.getByRole('tab', { name: 'Jeu en direct' })).toBeTruthy();
     await waitFor(() => expect(apiGlMock).toHaveBeenCalledWith('/api/gl/games?classId=1'));
+  });
+
+  test('recette du 15/12 : le filtre de classe de la liste des parties se garde pour la session', async () => {
+    const classes = [
+      { id: 1, name: '6e A', is_active: 1 },
+      { id: 2, name: '6e B', is_active: 1 },
+    ];
+    const { unmount } = render(
+      <GLGameMasterConsole {...baseProps} classes={classes} gameState={null} />,
+    );
+    await waitFor(() => expect(apiGlMock).toHaveBeenCalledWith('/api/gl/games?classId=1'));
+    fireEvent.change(screen.getByLabelText('Classe'), { target: { value: '2' } });
+    await waitFor(() => expect(apiGlMock).toHaveBeenCalledWith('/api/gl/games?classId=2'));
+    unmount();
+    apiGlMock.mockClear();
+    // Nouveau chargement : la classe choisie revient, pas la première de la liste.
+    render(<GLGameMasterConsole {...baseProps} classes={classes} gameState={null} />);
+    await waitFor(() => expect(apiGlMock).toHaveBeenCalledWith('/api/gl/games?classId=2'));
+    expect(apiGlMock).not.toHaveBeenCalledWith('/api/gl/games?classId=1');
+    expect(screen.getByLabelText('Classe')).toHaveValue('2');
   });
 
   test('« Marges du copiste » ouvre le mode grand texte pour la classe de la partie', async () => {
@@ -181,6 +202,21 @@ describe('GLGameMasterConsole', () => {
       expect(baseProps.onSelectTeam).toHaveBeenCalledWith(null);
       expect(baseProps.onGameStateChange).toHaveBeenCalled();
     });
+  });
+
+  test('recette du 15/12 : une équipe ajoutée s’appelle « Équipe Gnomes … », avec l’accent', async () => {
+    render(<GLGameMasterConsole {...baseProps} gameState={loadedGameState} />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Équipes & effectifs' }));
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Ajouter équipe Gnome' }, { timeout: 5000 }),
+    );
+    await waitFor(() =>
+      expect(apiGlMock).toHaveBeenCalledWith(
+        '/api/gl/games/42/teams',
+        'POST',
+        expect.objectContaining({ name: expect.stringMatching(/^Équipe Gnomes \d{3}$/) }),
+      ),
+    );
   });
 
   test('affiche un menu déroulant de mascottes filtré par type d’équipe', async () => {
