@@ -557,9 +557,9 @@ describe('GLProjectionView', () => {
       );
       expect(carte.textContent).toContain('Premier pays. Un oiseau bleu.');
       expect(carte.textContent).toContain('Le chemin continue.');
-      expect(screen.getByTestId('gl-projection-accroche-indice').textContent).toBe(
-        'Une page dort encore : « Là où le vent se pose »',
-      );
+      // D7 : aucun indice de page à la projection, même à la clôture (projection-3).
+      expect(screen.queryByTestId('gl-projection-accroche-indice')).toBeNull();
+      expect(carte.textContent).not.toContain('Là où le vent se pose');
       // Plein écran : ni plateau, ni colonne, ni faits marquants derrière la carte.
       expect(screen.queryByTestId('gl-projection-board')).toBeNull();
       expect(screen.queryByTestId('gl-projection-cote')).toBeNull();

@@ -251,16 +251,16 @@ describe('« Ce qui change » et accroche de fin de séance', () => {
       return Promise.resolve({});
     });
 
-  test('projection, tour clos : la page du Passeur et l’indice d’une zone qui dort encore', async () => {
+  test('projection, tour clos : la page du Passeur, jamais l’indice d’une zone qui dort (D7)', async () => {
     projection();
     render(<GLProjectionView gameId={9} token="t" />);
     await waitFor(() => expect(screen.getByTestId('gl-projection-accroche')).toBeInTheDocument());
     const accroche = screen.getByTestId('gl-projection-accroche');
     expect(accroche.querySelector('h2').textContent).toBe('À la prochaine séance');
     expect(accroche.textContent).toContain('Le chemin continue.');
-    expect(screen.getByTestId('gl-projection-accroche-indice').textContent).toBe(
-      'Une page dort encore : « Là où le vent se pose »',
-    );
+    // D7 : aucun indice de page à la projection (lot projection-3).
+    expect(screen.queryByTestId('gl-projection-accroche-indice')).toBeNull();
+    expect(accroche.textContent).not.toContain('Là où le vent se pose');
     // La page du Passeur n'est pas redite plus bas.
     expect(document.querySelectorAll('.gl-tour-passeur')).toHaveLength(1);
     expect(accroche.textContent).not.toMatch(FORBIDDEN);

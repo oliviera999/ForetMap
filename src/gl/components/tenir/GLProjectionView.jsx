@@ -256,7 +256,7 @@ const RELOAD_JITTER_MS = 500;
  * refusée à une session de projection.
  *
  * À la clôture du tour, la carte « À la prochaine séance » remplace l'écran (page du jour,
- * indice d'une page qui dort, défis à préparer) ; « Voir le plateau » y ramène. Pendant le
+ * défis à préparer ; jamais un indice de page, D7) ; « Voir le plateau » y ramène. Pendant le
  * souffle et au camp, la page du jour s'ouvre de la même façon, à la demande.
  *
  * Une projection est une session invitée : le runtime de l'application ne charge ni n'écoute rien
@@ -379,10 +379,9 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
   const teams = state?.teams || [];
   const auCamp = state?.game?.status === 'ended';
   const page = round?.passeur || null;
-  // Fin de séance : le tour est clos, la partie continue. L'indice est celui de la première
-  // page qui dort encore (jamais un titre, jamais une zone : un indice déjà public).
-  const indiceEndormi =
-    (carnet?.pages || []).find((p) => p.etat === 'endormie' && p.indice)?.indice || null;
+  // Fin de séance : le tour est clos, la partie continue. Aucun indice de page à la projection
+  // (D7 du plan du 14/12, recalé au lot projection-3) : les indices restent sur les écrans
+  // d'équipe.
   const accroche = round?.phase === 'clos' && !auCamp;
   // La carte plein écran : d'office à la clôture du tour ; à la demande dès qu'il y a une page
   // du jour (souffle, camp). Le choix de l'écran ne vaut que pour le moment où il a été fait.
@@ -647,11 +646,6 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                 </blockquote>
               ) : null}
               <div className="gl-projection__carte-suite">
-                {accroche && indiceEndormi ? (
-                  <p className="gl-projection__indice" data-testid="gl-projection-accroche-indice">
-                    Une page dort encore : « {indiceEndormi} »
-                  </p>
-                ) : null}
                 {/* À la clôture du tour : les défis à préparer pour la semaine (jamais le critère). */}
                 {round?.phase === 'clos' ? (
                   <GLDefisCasePanel

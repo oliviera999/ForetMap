@@ -2018,9 +2018,6 @@
 .gl-projection__carte-suite:empty {
   display: none;
 }
-.gl-projection__indice {
-  font-style: italic;
-}
 .gl-projection__carte .gl-defis-case {
   margin: 0;
 }

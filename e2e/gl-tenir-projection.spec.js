@@ -189,9 +189,8 @@ test.describe('GL — projection, mode tableau', () => {
     await expect(accroche).toBeVisible({ timeout: 15_000 });
     await expect(projection).toHaveAttribute('data-vue', 'carte');
     await expect(accroche.getByRole('heading', { level: 2 })).toHaveText('À la prochaine séance');
-    await expect(page.getByTestId('gl-projection-accroche-indice')).toContainText(
-      'Une page dort encore',
-    );
+    // D7 : aucun indice de page à la projection (lot projection-3).
+    await expect(page.getByTestId('gl-projection-accroche-indice')).toHaveCount(0);
     await expect(plateau).toHaveCount(0);
     await expect(page.getByTestId('gl-projection-cote')).toHaveCount(0);
     const fin = await mesures(page);
