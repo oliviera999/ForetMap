@@ -134,7 +134,7 @@ Régime **fumée** (une passe, à la fin). Voir la section « Banc — résultat
 - `npm run test:ui` : 961 fichiers, 8 023 tests verts (deux tests de `tests-ui/gl` instables sous charge,
   `GLProjectionView` « Répondre à la question » et `AppGLShellWiring` « tablette », verts seuls et dans la suite
   complète).
-- `npm test` : voir « Banc — résultats » (passe complète en fin de session).
+- `npm test` : 7 859 tests, 7 852 verts, 5 rouges **sans lien avec ce lot** et déjà rouges avant mes changements (passe de départ) : `tests/api.test.js` (statistiques et journal des tâches de ForêtMap — rouges aussi lancés seuls sur une base neuve), « Relais média » et « Polices locales des fiches tutoriels » (accès réseau). Les tests de ce lot et de la Visite (`visit-mascot-*`, `gl-mascots`) sont verts.
 - `npm run build` (NODE_ENV=production) et `npm run check:runtime` : verts.
 - `npm run check:bundle` : **rouge, sans lien avec ce lot** — CSS de l'écran de connexion G&L à 308,6 Ko pour un
   plafond de 304 Ko ; ce lot ne touche aucun CSS (déjà au-dessus sur l'intégration).
