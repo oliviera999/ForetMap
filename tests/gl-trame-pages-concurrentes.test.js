@@ -111,7 +111,7 @@ test('deux réussites simultanées de la même équipe reçoivent deux pages dif
     assert.equal(cree.status, 201, JSON.stringify(cree.body));
     ouverts.push({ eleve, defi: cree.body.defi });
   }
-  const etat = { fleches: solution('jungle_afc', 5) };
+  const etat = { fleches: solution('jungle_afc', 5), verifie: true };
   const sauver = ({ eleve, defi }) =>
     request(app)
       .put(api(`/defis/${defi.id}`))

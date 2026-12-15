@@ -77,6 +77,17 @@ export const TRAME_MESSAGES = Object.freeze({
   pasEncore: 'Pas encore.',
 });
 
+/**
+ * « Vérifier ensemble » (DEC-132) : les phrases qui changent selon l'adresse de l'écran — au
+ * « vous » sur l'écran d'une équipe (tablette, console), au « tu » sur le compte d'un élève.
+ */
+export const TRAME_MESSAGES_EQUIPE = Object.freeze({
+  inversee: 'Regardez le sens : la flèche va de celui qui est mangé vers celui qui mange.',
+  inverseeFils: 'Regardez le sens : la flèche va de la cause vers son effet.',
+  inverseeAdaptation:
+    'Regardez le sens : le chemin part du milieu, passe par le problème, et arrive à l’espèce.',
+});
+
 const texte = (v) => (v == null ? '' : String(v).trim());
 const cleDe = (de, vers) => `${de}>${vers}`;
 
@@ -699,7 +710,6 @@ export function normaliserEtat(type, etat, codes = [], opts = {}) {
       const p = texte(src.predictions?.[code]);
       if (TRAME_EFFETS.includes(p)) out.predictions[code] = p;
     }
-    out.verifie = src.verifie === true;
   }
   if (type === 'ranger') {
     const categories = new Set((opts?.categories || []).map(texte));
@@ -723,4 +733,288 @@ export function normaliserEtat(type, etat, codes = [], opts = {}) {
     if (pourquoi) out.pourquoi = pourquoi;
   }
   return out;
+}
+
+// ---------------------------------------------------------------------
+// « Vérifier ensemble » (DEC-132) : placer sans verdict, juger à la demande
+// ---------------------------------------------------------------------
+
+/** Défis dont on place des cartes (une valeur par carte) : tout doit être placé pour vérifier. */
+export const TRAME_TYPES_A_PLACER = Object.freeze(['ranger', 'reparer', 'alteree']);
+
+/** Champ de l'état qui porte la valeur posée de chaque carte. */
+const champDesCartes = (type) => (type === 'alteree' ? 'predictions' : 'rangement');
+
+const estATisser = (type) => type === 'retisser' || TRAME_TYPES_DE_FILS.includes(type);
+
+/**
+ * Verdict d'un défi, gardé **au serveur** avec l'état (jamais reçu de l'écran) : ce que la
+ * dernière vérification a dit de chaque carte (ou flèche) encore à la place qu'elle avait alors.
+ * - `n` : vérifications faites (le coup de pouce de l'écran ; aucun classement) ;
+ * - `complet` : la dernière vérification a constaté la réussite ;
+ * - `cartes` : `{ code: { valeur, juste, message } }` (Ranger, Réparer, trame altérée) — une
+ *   carte juste est fixée à `valeur` ; une carte fausse est rendue à la pile (`valeur: null`) ;
+ * - `mesures` : `{ code: { valeurs, juste, message } }` (Réparer, après la leçon) ;
+ * - `fleches` : `[{ de, vers, classement, message }]` (Retisser, fils) — une flèche trouvée est
+ *   fixée ; `manquent` : liens qui manquent encore, tant que les flèches n'ont pas bougé.
+ */
+export function verdictVide() {
+  return {
+    n: 0,
+    complet: false,
+    cartes: {},
+    mesures: {},
+    fleches: [],
+    manquent: null,
+    signature: null,
+  };
+}
+
+/** Verdict relu de la base, ramené à sa forme (tolérant : un état d'avant le lot n'en a pas). */
+export function lireVerdict(brut) {
+  const v = brut && typeof brut === 'object' && !Array.isArray(brut) ? brut : {};
+  const out = verdictVide();
+  out.n = Math.min(9999, Math.max(0, Math.floor(Number(v.n) || 0)));
+  out.complet = v.complet === true;
+  for (const [code, c] of Object.entries(
+    v.cartes && typeof v.cartes === 'object' ? v.cartes : {},
+  )) {
+    if (!c || typeof c !== 'object') continue;
+    out.cartes[texte(code)] = {
+      valeur: c.juste === true ? texte(c.valeur) || null : null,
+      juste: c.juste === true,
+      message: texte(c.message),
+    };
+  }
+  for (const [code, m] of Object.entries(
+    v.mesures && typeof v.mesures === 'object' ? v.mesures : {},
+  )) {
+    if (!m || typeof m !== 'object') continue;
+    out.mesures[texte(code)] = {
+      valeurs:
+        m.juste === true && Array.isArray(m.valeurs) ? m.valeurs.map(texte).filter(Boolean) : [],
+      juste: m.juste === true,
+      message: texte(m.message),
+    };
+  }
+  out.fleches = (Array.isArray(v.fleches) ? v.fleches : [])
+    .map((f) => ({
+      de: texte(f?.de),
+      vers: texte(f?.vers),
+      classement: texte(f?.classement),
+      message: texte(f?.message),
+    }))
+    .filter((f) => f.de && f.vers && f.classement);
+  out.manquent = Number.isInteger(v.manquent) && v.manquent >= 0 ? v.manquent : null;
+  out.signature = typeof v.signature === 'string' ? v.signature : null;
+  return out;
+}
+
+const signatureDesFleches = (fleches) =>
+  (Array.isArray(fleches) ? fleches : [])
+    .map((f) => cleDe(texte(f?.de), texte(f?.vers)))
+    .sort()
+    .join('|');
+
+/**
+ * Pose l'état reçu de l'écran contre le verdict gardé, **sans juger** : une carte (ou flèche)
+ * juste reste fixée à sa place ; une carte déplacée — ou une carte rendue à la pile puis
+ * reposée — perd son verdict, et elle seule. Les liens qui manquent ne valent que tant que les
+ * flèches n'ont pas bougé.
+ * @returns {{ etat: object, verdict: object }} copies
+ */
+export function poserPlacement(type, etat, verdict) {
+  const e = JSON.parse(JSON.stringify(etat || {}));
+  const v = lireVerdict(verdict);
+  if (estATisser(type)) {
+    e.fleches = Array.isArray(e.fleches) ? e.fleches : [];
+    const presentes = new Set(e.fleches.map((f) => cleDe(f.de, f.vers)));
+    for (const f of v.fleches) {
+      if (f.classement === 'trouvee' && !presentes.has(cleDe(f.de, f.vers))) {
+        e.fleches.push({ de: f.de, vers: f.vers });
+        presentes.add(cleDe(f.de, f.vers));
+      }
+    }
+    v.fleches = v.fleches.filter((f) => presentes.has(cleDe(f.de, f.vers)));
+    if (v.signature !== signatureDesFleches(e.fleches)) v.manquent = null;
+    return { etat: e, verdict: v };
+  }
+  const champ = champDesCartes(type);
+  e[champ] = e[champ] && typeof e[champ] === 'object' ? e[champ] : {};
+  for (const [code, c] of Object.entries(v.cartes)) {
+    if (c.juste) e[champ][code] = c.valeur;
+    else if (e[champ][code]) delete v.cartes[code];
+  }
+  if (type === 'reparer') {
+    e.mesures = e.mesures && typeof e.mesures === 'object' ? e.mesures : {};
+    for (const [code, m] of Object.entries(v.mesures)) {
+      if (m.juste) e.mesures[code] = [...m.valeurs];
+      else if ((e.mesures[code] || []).length) delete v.mesures[code];
+    }
+  }
+  return { etat: e, verdict: v };
+}
+
+/** Réparer : les six espèces sont-elles toutes rangées juste, à une vérification ? */
+export function rangementVerifieComplet(model, verdict) {
+  const v = lireVerdict(verdict);
+  const a = model?.aClasser || [];
+  return a.length > 0 && a.every((e) => v.cartes[e.code]?.juste === true);
+}
+
+/**
+ * La vérification peut-elle avoir lieu ? Tout doit être placé (Ranger, Réparer, trame
+ * altérée) ; au moins une flèche posée (Retisser, fils). Réparer, une fois les six espèces
+ * rangées juste : la leçon lue et une mesure choisie pour assez d'espèces.
+ * @param {{ retiree?: string }} [opts] carte retirée (trame altérée)
+ */
+export function peutVerifier(type, model, etat, verdict, { retiree = null } = {}) {
+  if (estATisser(type)) return (etat?.fleches || []).length > 0;
+  if (type === 'ranger') {
+    const r = etat?.rangement || {};
+    return (model?.cartes || []).length > 0 && model.cartes.every((c) => !!r[c.code]);
+  }
+  if (type === 'alteree') {
+    const p = etat?.predictions || {};
+    const aPrevoir = (model?.cartes || []).filter((c) => c.code !== texte(retiree));
+    return aPrevoir.length > 0 && aPrevoir.every((c) => !!p[c.code]);
+  }
+  if (type === 'reparer') {
+    if (!rangementVerifieComplet(model, verdict)) {
+      const r = etat?.rangement || {};
+      return (model?.aClasser || []).length > 0 && model.aClasser.every((e) => !!r[e.code]);
+    }
+    const choisies = (model?.especes || []).filter((e) => (etat?.mesures?.[e.code] || []).length);
+    return etat?.leconLue === true && choisies.length >= especesRequises(model);
+  }
+  return false;
+}
+
+/**
+ * Liens qu'il manque encore au moins pour finir un niveau de Retisser : chaque plante sans suite
+ * et chaque animal sans nourriture attend une flèche, et une flèche au moins doit aller vers les
+ * décomposeurs ; une même flèche peut servir deux attentes (une plante vers celui qui la mange,
+ * une plante vers les décomposeurs). Le minimum se lit par un couplage (petits réseaux).
+ */
+export function liensManquantsRetisser(model, fleches) {
+  const { manques } = etatRetisser(model, fleches);
+  const DEC = '\u0000decomposeurs';
+  const a = manques.sansSuite;
+  const b = [...manques.sansRessource, ...(manques.versDecomposeur ? [] : [DEC])];
+  if (!a.length || !b.length) return a.length + b.length;
+  const acceptes = new Set(model.liens.map((l) => cleDe(l.de, l.vers)));
+  const relie = (x, y) => (y === DEC ? model.decomposeurs.length > 0 : acceptes.has(cleDe(x, y)));
+  const pris = new Map();
+  const augmenter = (x, vus) => {
+    for (const y of b) {
+      if (!relie(x, y) || vus.has(y)) continue;
+      vus.add(y);
+      if (!pris.has(y) || augmenter(pris.get(y), vus)) {
+        pris.set(y, x);
+        return true;
+      }
+    }
+    return false;
+  };
+  let couples = 0;
+  for (const x of a) if (augmenter(x, new Set())) couples += 1;
+  return a.length + b.length - couples;
+}
+
+/** Message d'une flèche à la vérification : le sens s'explique ; un lien non prévu, « Pas encore. ». */
+function messageDeFleche(model, f, adresse) {
+  if (f.classement === 'inversee') {
+    const cle =
+      model.type === 'adaptation'
+        ? 'inverseeAdaptation'
+        : model.type === 'fils'
+          ? 'inverseeFils'
+          : 'inversee';
+    return adresse === 'vous' ? TRAME_MESSAGES_EQUIPE[cle] : TRAME_MESSAGES[cle];
+  }
+  if (f.classement === 'a_discuter' && f.message === TRAME_MESSAGES.a_discuter) {
+    return TRAME_MESSAGES.pasEncore;
+  }
+  return f.message;
+}
+
+/**
+ * Vérifie ce qui est placé (DEC-132) : chaque carte juste est fixée avec son « pourquoi » ;
+ * chaque carte fausse reçoit « Pas encore. » et retourne à la pile, sans jamais sa bonne place ;
+ * chaque flèche reçoit son verdict (le sens s'explique) et le nombre de liens qui manquent est
+ * dit. La réussite ne se constate qu'ici. Supposer `peutVerifier` vrai.
+ * @param {{ retiree?: string, adresse?: 'vous'|'tu' }} [opts]
+ * @returns {{ etat: object, verdict: object }} copies
+ */
+export function verifierPlacement(type, model, etat, verdict, opts = {}) {
+  const { retiree = null, adresse = 'tu' } = opts || {};
+  const pose = poserPlacement(type, etat, verdict);
+  const e = pose.etat;
+  const v = pose.verdict;
+  v.n += 1;
+  if (estATisser(type)) {
+    const classees = classifyAll(model, e.fleches);
+    v.fleches = classees.map((f) => ({
+      de: f.de,
+      vers: f.vers,
+      classement: f.classement,
+      message: messageDeFleche(model, f, adresse),
+    }));
+    v.complet =
+      type === 'retisser' ? isRetisserComplet(model, e.fleches) : isFilsComplet(model, e.fleches);
+    if (v.complet) v.manquent = 0;
+    else if (type === 'retisser') v.manquent = liensManquantsRetisser(model, e.fleches);
+    else {
+      const trouvees = new Set(
+        classees.filter((f) => f.classement === 'trouvee').map((f) => cleDe(f.de, f.vers)),
+      );
+      v.manquent = model.liens.filter((l) => !trouvees.has(cleDe(l.de, l.vers))).length;
+    }
+    v.signature = signatureDesFleches(e.fleches);
+    return { etat: e, verdict: v };
+  }
+  const champ = champDesCartes(type);
+  const juger = (verdictCartes) => {
+    for (const c of verdictCartes) {
+      if (c.juste) {
+        v.cartes[c.code] = { valeur: texte(e[champ][c.code]), juste: true, message: c.message };
+      } else if (e[champ][c.code]) {
+        v.cartes[c.code] = { valeur: null, juste: false, message: TRAME_MESSAGES.pasEncore };
+        delete e[champ][c.code];
+      }
+    }
+  };
+  if (type === 'ranger') {
+    const r = verifierRanger(model, e.rangement);
+    juger(r.cartes);
+    v.complet = r.complet;
+    return { etat: e, verdict: v };
+  }
+  if (type === 'alteree') {
+    const r = verifierPredictions(model, retiree, e.predictions);
+    juger(r.cartes);
+    v.complet = r.complet;
+    return { etat: e, verdict: v };
+  }
+  // Réparer : d'abord le classement ; une fois les six espèces justes, la leçon, puis les mesures.
+  if (!rangementVerifieComplet(model, v)) {
+    juger(verifierRangement(model, e.rangement).cartes);
+    v.complet = false;
+    return { etat: e, verdict: v };
+  }
+  const mesures = verifierMesures(model, e.mesures);
+  for (const m of mesures.especes) {
+    const choisies = (e.mesures[m.code] || []).map(texte).filter(Boolean);
+    if (!choisies.length) continue;
+    if (m.juste) {
+      v.mesures[m.code] = { valeurs: choisies, juste: true, message: m.message };
+    } else {
+      v.mesures[m.code] = { valeurs: [], juste: false, message: m.message };
+      delete e.mesures[m.code];
+    }
+  }
+  const reparees = Object.values(v.mesures).filter((m) => m.juste).length;
+  v.complet =
+    e.leconLue === true && especesRequises(model) > 0 && reparees >= especesRequises(model);
+  return { etat: e, verdict: v };
 }
