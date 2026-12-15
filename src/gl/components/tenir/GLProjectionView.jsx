@@ -35,7 +35,9 @@ import {
   GLProjectionCommande,
   GLProjectionInterrupteur,
   commandeOuverte,
+  finDeLOrdreDuTour,
 } from './projection/GLProjectionCommande.jsx';
+import { GLProjectionGesteDuProf, gesteDuProf } from './projection/GLProjectionGesteDuProf.jsx';
 import { useProjectionPilote } from '../../hooks/useProjectionPilote.js';
 import { useGlChasse } from '../../hooks/useGlChasse.js';
 import { useGlTenirTour } from '../../hooks/useGlTenirTour.js';
@@ -514,6 +516,30 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
     const timer = setTimeout(() => setMessageProf(''), MESSAGE_PROF_MS);
     return () => clearTimeout(timer);
   }, [messageProf]);
+  // Le geste du prof du moment (étape 5), en appui long : un seul à la fois.
+  const geste = profActif
+    ? gesteDuProf({
+        tour,
+        auCamp,
+        derniereFinie,
+        finDeLOrdre: finDeLOrdreDuTour({ tenir: state?.tenir, round }),
+        desEnCours: false,
+      })
+    : null;
+  const ouvrirTour = tourProf.ouvrir;
+  const changerPhase = tourProf.phase;
+  const faireGesteDuProf = (g) =>
+    agirProf(() => {
+      if (g === 'ouvrir') return ouvrirTour();
+      if (g === 'jeu') return changerPhase('jeu');
+      // Le dé gris : faces tirées par le serveur, comme « Le voile avance » de la console.
+      if (g === 'deGris') return changerPhase('souffle', { faces: null, dort: false });
+      if (g === 'clore') return changerPhase('clos');
+      return null;
+    });
+  const gesteProf = geste ? (
+    <GLProjectionGesteDuProf geste={geste} occupe={profOccupe} onGeste={faireGesteDuProf} />
+  ) : null;
   const oluCorrige = tourProf.oluCorrige;
   const designerOlu =
     profActif && erreurOlu?.etat === 'phrase'
@@ -708,6 +734,17 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                 </blockquote>
               ) : null}
               <div className="gl-projection__carte-suite">
+                {/* Projection pilotée : « Ouvrir le tour » sur la carte de fin de tour. */}
+                {gesteProf}
+                {profActif && messageProf ? (
+                  <p
+                    className="gl-projection-commande__message"
+                    role="alert"
+                    data-testid="gl-projection-prof-message"
+                  >
+                    {messageProf}
+                  </p>
+                ) : null}
                 {/* À la clôture du tour : les défis à préparer pour la semaine (jamais le critère). */}
                 {round?.phase === 'clos' ? (
                   <GLDefisCasePanel
@@ -809,6 +846,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                     onFinLecture={finLecture}
                   />
                 ) : null}
+                {questionPilotee ? null : gesteProf}
               </div>
             ) : null}
             {questionMontree ? (

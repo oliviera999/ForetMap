@@ -4006,6 +4006,69 @@
   min-height: 64px;
   font-size: 1em;
 }
+/* Gestes du prof au tableau (projection-3, DEC-129) : appui long d'une seconde. Un anneau se
+   remplit pendant l'appui ; « Maintenir une seconde » dessous. */
+.gl-projection-prof {
+  display: grid;
+  justify-items: stretch;
+  width: 100%;
+}
+.gl-appui-long {
+  display: grid;
+  gap: 0.15em;
+  width: 100%;
+}
+.gl-projection .gl-appui-long__bouton.gl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  width: 100%;
+  min-height: 64px;
+  padding: 0.3em 0.8em;
+  font-size: 1.2em;
+  font-weight: var(--fw-bold);
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.gl-appui-long__anneau {
+  flex: none;
+  width: 1.4em;
+  height: 1.4em;
+  transform: rotate(-90deg);
+}
+.gl-appui-long__anneau circle {
+  fill: none;
+  stroke-width: 4;
+}
+.gl-appui-long__fond {
+  stroke: currentColor;
+  opacity: 0.25;
+}
+.gl-appui-long__plein {
+  stroke: currentColor;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+}
+.gl-appui-long__bouton.is-maintenu .gl-appui-long__plein {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1s linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-appui-long__bouton.is-maintenu .gl-appui-long__plein {
+    transition: none;
+  }
+}
+.gl-appui-long__aide {
+  margin: 0;
+  font-size: 0.75em;
+  color: var(--gl-color-text-muted);
+  text-align: center;
+}
+.gl-projection__carte-suite .gl-projection-prof {
+  max-width: 22em;
+}
 /* L'interrupteur du bandeau, discret : « Les élèves jouent au tableau ». */
 .gl-projection-interrupteur {
   display: inline-flex;

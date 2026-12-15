@@ -1860,6 +1860,77 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
     });
   });
 
+  describe('les gestes du prof, en appui long (projection-3)', () => {
+    const tenir = async (bouton) => {
+      fireEvent.pointerDown(bouton);
+      await act(async () => {
+        await new Promise((r) => setTimeout(r, 1050));
+      });
+      fireEvent.pointerUp(bouton);
+    };
+    const appelsProf = (fin) => posts(apiCompteMock).filter(([path]) => path.endsWith(fin));
+
+    test('aucun tour : « Ouvrir le tour », tenu une seconde', async () => {
+      partie({ tour: { ...leTour(), round: null, roundNumber: 0 } });
+      render(<GLProjectionView gameId={9} token="t" />);
+      const bouton = await screen.findByRole('button', { name: 'Ouvrir le tour' });
+      expect(screen.getByTestId('gl-projection-geste-prof')).toHaveTextContent(
+        'Maintenir une seconde',
+      );
+      fireEvent.click(bouton);
+      expect(appelsProf('/tenir/tour/ouvrir')).toHaveLength(0);
+      await tenir(bouton);
+      await waitFor(() => expect(appelsProf('/tenir/tour/ouvrir')).toHaveLength(1));
+    });
+
+    test('ouverture : « À vous de jouer » passe en jeu', async () => {
+      partie({ tour: leTour({ phase: 'ouverture' }) });
+      render(<GLProjectionView gameId={9} token="t" />);
+      await tenir(await screen.findByRole('button', { name: 'À vous de jouer' }));
+      await waitFor(() => expect(appelsProf('/tenir/tour/phase')).toHaveLength(1));
+      expect(appelsProf('/tenir/tour/phase')[0][2]).toEqual({ phase: 'jeu' });
+    });
+
+    test('la dernière équipe a fini : « Lancer le dé gris », faces tirées par le serveur', async () => {
+      partie({ tour: leTour({ aLance: true, round: { ordre: [5, 3] } }) });
+      render(<GLProjectionView gameId={9} token="t" />);
+      expect(screen.queryByRole('button', { name: 'Lancer le dé gris' })).toBeNull();
+      fireEvent.click(await screen.findByRole('button', { name: 'Nous avons fini' }));
+      await tenir(await screen.findByRole('button', { name: 'Lancer le dé gris' }));
+      await waitFor(() => expect(appelsProf('/tenir/tour/phase')).toHaveLength(1));
+      expect(appelsProf('/tenir/tour/phase')[0][2]).toEqual({
+        phase: 'souffle',
+        faces: null,
+        dort: false,
+      });
+      expect(appelsProf('/tenir/tour/equipe-suivante')).toHaveLength(0);
+    });
+
+    test('après le voile : « Clore le tour »', async () => {
+      partie({ tour: leTour({ phase: 'souffle' }) });
+      render(<GLProjectionView gameId={9} token="t" />);
+      await tenir(await screen.findByRole('button', { name: 'Clore le tour' }));
+      await waitFor(() => expect(appelsProf('/tenir/tour/phase')).toHaveLength(1));
+      expect(appelsProf('/tenir/tour/phase')[0][2]).toEqual({ phase: 'clos' });
+    });
+
+    test('tour clos : « Ouvrir le tour » sur la carte « À la prochaine séance »', async () => {
+      partie({ tour: leTour({ phase: 'clos' }) });
+      render(<GLProjectionView gameId={9} token="t" />);
+      const carte = await screen.findByTestId('gl-projection-accroche');
+      expect(await within(carte).findByRole('button', { name: 'Ouvrir le tour' })).toBeTruthy();
+    });
+
+    test('lecture seule : aucun geste du prof', async () => {
+      compteSession.current = null;
+      partie({ tour: leTour({ phase: 'ouverture' }) });
+      render(<GLProjectionView gameId={9} token="t" />);
+      await waitFor(() => expect(screen.getByTestId('stub-board')).toBeTruthy());
+      await act(async () => {});
+      expect(screen.queryByTestId('gl-projection-geste-prof')).toBeNull();
+    });
+  });
+
   test('interrupteur éteint : ni cellule de commande, ni grille pilotée', async () => {
     sessionStorage.setItem('gl_projection_pilote_9', '0');
     partie();

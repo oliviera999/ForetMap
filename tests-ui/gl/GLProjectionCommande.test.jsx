@@ -15,6 +15,9 @@ const {
   finDeLOrdreDuTour,
 } = await import('../../src/gl/components/tenir/projection/GLProjectionCommande.jsx');
 
+const { GLAppuiLong, APPUI_LONG_MS, gesteDuProf, GLProjectionGesteDuProf } =
+  await import('../../src/gl/components/tenir/projection/GLProjectionGesteDuProf.jsx');
+
 const GAME = 7;
 const EQUIPE = 5;
 
@@ -595,6 +598,85 @@ describe('GLProjectionCommande — une page lue par l’autre peuple (projection
     );
     expect(closePage).toHaveBeenCalled();
     expect(onFinLecture).toHaveBeenCalled();
+  });
+});
+
+describe('gestes du prof en appui long (projection-3)', () => {
+  test('relâché à 900 ms : rien ; tenu une seconde : l’appel part une fois', () => {
+    vi.useFakeTimers();
+    try {
+      const onAppui = vi.fn();
+      render(<GLAppuiLong libelle="Clore le tour" onAppui={onAppui} />);
+      const bouton = screen.getByRole('button', { name: 'Clore le tour' });
+      expect(screen.getByText('Maintenir une seconde')).toBeTruthy();
+      expect(APPUI_LONG_MS).toBe(1000);
+      fireEvent.pointerDown(bouton);
+      expect(bouton).toHaveAttribute('data-maintenu', 'true');
+      act(() => vi.advanceTimersByTime(900));
+      fireEvent.pointerUp(bouton);
+      act(() => vi.advanceTimersByTime(2000));
+      expect(onAppui).not.toHaveBeenCalled();
+      expect(bouton).not.toHaveAttribute('data-maintenu');
+      // Un simple clic ne fait rien non plus.
+      fireEvent.click(bouton);
+      expect(onAppui).not.toHaveBeenCalled();
+      fireEvent.pointerDown(bouton);
+      act(() => vi.advanceTimersByTime(1000));
+      expect(onAppui).toHaveBeenCalledTimes(1);
+      act(() => vi.advanceTimersByTime(3000));
+      fireEvent.pointerUp(bouton);
+      expect(onAppui).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test('le doigt qui glisse hors du bouton annule ; au clavier, Espace tenu', () => {
+    vi.useFakeTimers();
+    try {
+      const onAppui = vi.fn();
+      render(<GLAppuiLong libelle="Ouvrir le tour" onAppui={onAppui} />);
+      const bouton = screen.getByRole('button', { name: 'Ouvrir le tour' });
+      fireEvent.pointerDown(bouton);
+      act(() => vi.advanceTimersByTime(500));
+      fireEvent.pointerLeave(bouton);
+      act(() => vi.advanceTimersByTime(1000));
+      expect(onAppui).not.toHaveBeenCalled();
+      fireEvent.keyDown(bouton, { key: ' ' });
+      act(() => vi.advanceTimersByTime(1000));
+      fireEvent.keyUp(bouton, { key: ' ' });
+      expect(onAppui).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test('un geste à la fois, et seulement quand il est ouvert', () => {
+    const t = (round, extra = {}) => ({ surface: 'tableau', round, ...extra });
+    expect(gesteDuProf({ tour: t(null) })).toBe('ouvrir');
+    expect(gesteDuProf({ tour: t({ phase: 'clos' }) })).toBe('ouvrir');
+    expect(gesteDuProf({ tour: t({ phase: 'clos' }), auCamp: true })).toBeNull();
+    expect(gesteDuProf({ tour: t({ phase: 'ouverture' }) })).toBe('jeu');
+    // Au tableau, le dé gris attend la dernière équipe.
+    expect(gesteDuProf({ tour: t({ phase: 'jeu' }) })).toBeNull();
+    expect(gesteDuProf({ tour: t({ phase: 'jeu' }), derniereFinie: true })).toBe('deGris');
+    expect(
+      gesteDuProf({ tour: t({ phase: 'jeu' }), derniereFinie: true, finDeLOrdre: 'dort' }),
+    ).toBeNull();
+    // Sur les tablettes : pendant tout le jeu.
+    expect(gesteDuProf({ tour: t({ phase: 'jeu' }, { surface: 'tablette' }) })).toBe('deGris');
+    expect(gesteDuProf({ tour: t({ phase: 'souffle' }) })).toBe('clore');
+    expect(gesteDuProf({ tour: t({ phase: 'souffle' }), desEnCours: true })).toBeNull();
+    expect(gesteDuProf({ tour: null })).toBeNull();
+  });
+
+  test('les libellés servis ; rien sans geste', () => {
+    const { rerender } = render(<GLProjectionGesteDuProf geste="deGris" />);
+    expect(screen.getByRole('button', { name: 'Lancer le dé gris' })).toBeTruthy();
+    rerender(<GLProjectionGesteDuProf geste="jeu" />);
+    expect(screen.getByRole('button', { name: 'À vous de jouer' })).toBeTruthy();
+    rerender(<GLProjectionGesteDuProf geste={null} />);
+    expect(screen.queryByTestId('gl-projection-geste-prof')).toBeNull();
   });
 });
 
