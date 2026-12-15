@@ -167,6 +167,31 @@ const equipeDe = (e) => {
 const cleDe = (e) => e?.id ?? `${e?.eventType}-${e?.createdAt}`;
 
 /**
+ * DEC-128 — « Olu ne parle pas après coup » : la ligne portée par l'évènement de clé `cleEvt`
+ * (équipe `equipeEvt`) est-elle dépassée, c'est-à-dire qu'un évènement plus récent de la même
+ * équipe est déjà au journal (`list`, dans l'ordre) ? Une ligne sans équipe ne l'est jamais.
+ */
+export function ligneDepassee(ligne, list = []) {
+  if (!ligne || ligne.equipeEvt == null || ligne.cleEvt == null) return false;
+  const idx = list.findIndex((e) => cleDe(e) === ligne.cleEvt);
+  if (idx < 0) return false;
+  for (let i = idx + 1; i < list.length; i += 1) {
+    if (equipeDe(list[i]) === Number(ligne.equipeEvt)) return true;
+  }
+  return false;
+}
+
+/**
+ * DEC-128 — « Olu parle à l'équipe, pas d'elle » : sur l'écran d'une équipe (`teamId`), une
+ * ligne qui nomme cette équipe (`{equipe}`) ne se dit pas ; la carte du moment dit déjà le geste.
+ */
+const nommeLEquipeDeLEcran = (texte, equipeEvt, teamId) =>
+  teamId != null &&
+  equipeEvt != null &&
+  Number(equipeEvt) === Number(teamId) &&
+  /\{equipe\}/.test(String(texte || ''));
+
+/**
  * Olu commentateur (« Tenir à deux », spec § 13) : à chaque nouvel événement du journal, une
  * ligne tirée par `moment` (table servie par `GET /tenir/olu`), variables substituées côté
  * client, repli local. Les lignes `moment = oiseau` attendent la fin de l'animation de
@@ -225,6 +250,8 @@ export function useGlTenirOlu({
   // `at` : l'instant où la ligne a pris la bulle (sert à rendre la bulle à l'erreur du jour).
   const [line, setLineBrute] = useState(null);
   const setLine = useCallback((l) => setLineBrute(l ? { ...l, at: Date.now() } : null), []);
+  const lineRef = useRef(line);
+  lineRef.current = line;
   const [, setRelecture] = useState(0);
   const lastSeenRef = useRef(null);
   const fileRef = useRef([]);
@@ -322,9 +349,12 @@ export function useGlTenirOlu({
       for (const o of Array.isArray(e?.payload?.olu) ? e.payload.olu : []) {
         const ligne = data.lignes.find((l) => l.id === o?.id);
         if (!ligne) continue;
-        const equipe = teamNames.get(Number(o.teamId ?? e.payload?.teamId ?? e.teamId)) || '';
-        // Une ligne qui nomme une équipe ne se dit pas sans son nom.
+        const equipeId = o.teamId ?? e.payload?.teamId ?? e.teamId;
+        const equipe = teamNames.get(Number(equipeId)) || '';
+        // Une ligne qui nomme une équipe ne se dit pas sans son nom, ni sur l'écran de
+        // l'équipe qu'elle nomme (DEC-128).
         if (/\{equipe\}/.test(ligne.texte) && !equipe) continue;
+        if (nommeLEquipeDeLEcran(ligne.texte, equipeId, teamId)) continue;
         fileRef.current.push({
           id: `${ligne.id}-${cleDe(e)}`,
           texte: renderOluLine(ligne.texte, { equipe }),
@@ -332,8 +362,19 @@ export function useGlTenirOlu({
           moment: 'premiere_fois',
           evenement: e?.eventType || null,
           equipeEvt: equipeDe(e),
+          cleEvt: cleDe(e),
         });
       }
+    }
+    // DEC-128 : une ligne en file, ou à l'écran, qu'un évènement plus récent de la même équipe a
+    // déjà dépassée ne se dit plus (« Olu ne parle pas après coup »).
+    fileRef.current = fileRef.current.filter((l) => !ligneDepassee(l, list));
+    const depassee = ligneDepassee(lineRef.current, list);
+    if (depassee) {
+      // La ligne à l'écran ne tient plus la bulle : la suivante passe aussitôt.
+      tenueJusquaRef.current = 0;
+      if (timerRef.current) clearTimeout(timerRef.current);
+      timerRef.current = null;
     }
     if (fileRef.current.length) {
       lancerLaFile();
@@ -363,8 +404,14 @@ export function useGlTenirOlu({
       // Une ligne dont une variable n'a pas de valeur ne se dit pas : jamais « {equipe} » brut
       // à l'écran (le voile, évènement de toute la classe, ne nomme aucune équipe). Lot L1 : une
       // ligne dont le `quand` ne convient pas à l'évènement ne se dit pas non plus.
+      // DEC-128 : sur l'écran d'une équipe, aucune ligne qui la nomme elle-même.
+      const equipeEvt = payload.teamId ?? evt.teamId;
       const candidates = data.lignes.filter(
-        (l) => l.moment === moment && lignePleine(l.texte, vars) && ligneConvient(l.quand, evt),
+        (l) =>
+          l.moment === moment &&
+          lignePleine(l.texte, vars) &&
+          ligneConvient(l.quand, evt) &&
+          !nommeLEquipeDeLEcran(l.texte, equipeEvt, teamId),
       );
       // Une ligne désignée par l'évènement (`payload.oluId`, ex. recul de Lumière) passe d'abord.
       const designee = evt.payload?.oluId
@@ -382,6 +429,7 @@ export function useGlTenirOlu({
         moment,
         evenement: evt.eventType || null,
         equipeEvt: equipeDe(evt),
+        cleEvt: cleDe(evt),
       };
     };
     // La ligne ordinaire : celle du dernier évènement ; au changement de phase, celle du dernier
@@ -390,8 +438,8 @@ export function useGlTenirOlu({
       ? [...nouveaux].reverse().find((e) => ligneOrdinaire(e)) || last
       : last;
     const ligne = ligneOrdinaire(porteur);
-    if (ligne) setLine(ligne);
-    else if (changePhase) setLine(null);
+    if (ligne && !ligneDepassee(ligne, list)) setLine(ligne);
+    else if (changePhase || depassee) setLine(null);
   }, [events, data, enabled, teamNames, teamId, phaseDAbord, lancerLaFile, setLine]);
 
   // La ligne que l'écran dit lui-même : une fois par montage, dès que le catalogue est lu.

@@ -22,6 +22,7 @@ import {
 import { pisteFicheEnRepli } from '../../constants/tenirTextes.js';
 import { GLIconePeinte, useIconePeinte } from '../GLIconePeinte.jsx';
 import { GL_ICONE_VOILE, plaqueDeRole } from '../../utils/glTableDeJeu.js';
+import { guillemetsInsecables } from '../../utils/glGuillemets.js';
 
 /** Pictogramme (décoratif) des états où il n'y a rien à toucher. */
 const PICTOS = Object.freeze({
@@ -387,12 +388,12 @@ export function GLTenirMoment({
             data-verdict={retour.verdict || undefined}
             data-testid={retour.origine === 'case' ? 'gl-tenir-case-retour' : undefined}
           >
-            {retour.texte}
+            {guillemetsInsecables(retour.texte)}
           </p>
           {/* M22 : la réponse d'une question de zone se lit sur le site — un lien, pas la réponse. */}
           {retour.piste?.texte ? (
             <p className="gl-tenir-equipe__piste" data-testid="gl-tenir-piste-reponse">
-              {retour.piste.texte}{' '}
+              {guillemetsInsecables(retour.piste.texte)}{' '}
               {onOuvrirPiste && !pisteEnRepli ? (
                 <GLButton
                   type="button"
@@ -409,7 +410,7 @@ export function GLTenirMoment({
           {/* La feuille n'a pas pu se lire ici : la carte dit où trouver la fiche. */}
           {pisteEnRepli && retour.piste.type === 'fiche' && retour.piste.nom ? (
             <p className="gl-tenir-equipe__piste" data-testid="gl-tenir-piste-repli">
-              {pisteFicheEnRepli(retour.piste.nom)}
+              {guillemetsInsecables(pisteFicheEnRepli(retour.piste.nom))}
             </p>
           ) : null}
           <GLButton type="button" onClick={() => onContinuer?.()} data-testid="gl-tenir-continuer">
