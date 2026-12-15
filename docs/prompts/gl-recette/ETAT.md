@@ -29,7 +29,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-recette-integrati
 | `projection-3` | projection | 2 | — | fumée | Opus | fusionné (17 h 30) ; reprise fusionnée (18 h 41, e2e de l'escalier) |
 | `des-1` | ecrans | 2 | — | fumée | Opus | fusionné (`677cb76ad`) |
 | `veillee-donnees` | donnees | 3 | — | fumée | Opus | fusionné (20 h 21) |
-| `veillee-1` | veillee | 3 | `veillee-donnees` | seuils | Opus | fusionné (21 h 30) ; vérificateur en cours |
+| `veillee-1` | veillee | 3 | `veillee-donnees` | seuils | Opus | fusionné (21 h 30) ; vérificateur vert (22 h 25) |
 
 Sessions de lot lancées : 8 sur 8. Reprises lancées : 1 sur 3 (`projection-3`, e2e obsolète).
 
@@ -79,6 +79,7 @@ même ; `test:content` et build verts.
 | 18 h 41 | `projection-3` (reprise) | `3ff5c39ec` | sans objet (test seul) | `e2e/gl-tenir-escalier.spec.js` vérifie l'absence d'indice (D7) ; `gl-tenir-escalier` et `gl-tenir-projection` verts |
 | 20 h 21 | `veillee-donnees` | `fecb6333e` | fumée vert (10/10, 5/5) | Migration `411_gl_trame_reparer_indice.sql` (colonne `indice` ; anecdotes SP0181 et SP0095 gardées par l'ancien texte, sans effet en prod où elles sont déjà écrites). 8 détritivores en `consommateur` (`trame-ranger`), `precision` dans `trame-reseaux`, 24 indices de Réparer, `olu-105`/`olu-106` (moment `veillee`). test:content 297, test:ui 8113 ; `npm test` 11 échecs ForêtMap hors lot |
 | 21 h 30 | `veillee-1` | `8cd2c0a19` | seuils : vert selon le lot (ensemble-unifie 10/10 mêmes nombres avant/après, multi-appareils 5/5 ×2, `trame-equipe` 2/2 avec `TRAME-VERIFIER`) ; vérificateur lancé | Poser ne juge plus ; « Vérifier ensemble » seul juge (409 tant que tout n'est pas placé) ; carte juste fixée, fausse revient à la pile ; `defiDuSoir` servi ; écran « La veillée ». Écarts aux mesures de départ préexistants au lot (multi-appareils carnet 80 %→40 %, L-G variable), scénarios sans défi de la Trame. test:ui 8123, test:content 298 |
+| 22 h 25 | vérificateur après `veillee-1` | `6a11a5dd4` | 15/15 ok, 0 5xx, 0 violation, 0 fuite de bourse ; les 7 assertions de multi-appareils 5/5 | test:ui 8123, test:content 298, build verts ; `npm test` 11 échecs ForêtMap connus (remote-media/polices, visibilité des tâches, `api.test.js:1099`, `mcp-domain-tasks:125`, référents R9), aucun G&L, aucun fichier ForêtMap touché par le chantier. Banc : `ensemble-unifie` identique à la clôture de la vague 2 (le lot n'y change rien) ; multi-appareils P1 voile 25 %, carnet 60 % (seuil atteint, pas dépassé, comme au départ), 11/12 attendus. Écarts aux mesures de départ venus des vagues 1-2, déjà portées. Aucune alerte |
 
 ## Questions pour Oliv
 
