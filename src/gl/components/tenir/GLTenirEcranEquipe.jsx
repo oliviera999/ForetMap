@@ -474,6 +474,9 @@ export function GLTenirEcranEquipe({
             onGarderJet={() => tourApi.garderJet()}
             onRelance={onJeter ? (code) => onJeter(code) : null}
             onLancer={async (body) => {
+              // DEC-130 : dés tirés par l'application, un seul toucher lance ; le toucher
+              // acquitte le retour resté à l'écran, comme tout geste.
+              if (body?.mode === 'serveur') acquitter();
               // J22 : un jet refusé garde la saisie et les faces tapées.
               const fait = await tourApi.lancer(body);
               if (fait) setPending(null);

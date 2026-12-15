@@ -429,35 +429,69 @@ describe('GLTenirMoment', () => {
     expect(screen.queryByTestId('gl-tenir-relance')).toBeNull();
   });
 
-  test('saisie des dés : le lancer, et une sortie', () => {
+  test('dés tirés par l’application (DEC-130) : un seul toucher lance, sans second écran', () => {
     const onLancer = vi.fn();
-    const onQuitterSaisie = vi.fn();
-    const moment = momentDeLEquipe({ saisieDes: true, maintenant: gestes(), phase: 'jeu' });
+    const onGeste = vi.fn();
+    const moment = momentDeLEquipe({ maintenant: gestes(), phase: 'jeu' });
     render(
       <GLTenirMoment
         moment={moment}
         gameId={7}
         settings={{ des_mode_effectif: 'serveur' }}
         des={2}
+        onGeste={onGeste}
         onLancer={onLancer}
-        onQuitterSaisie={onQuitterSaisie}
+        onQuitterSaisie={vi.fn()}
+      />,
+    );
+    const gros = screen.getByTestId('gl-tenir-maintenant').querySelector('.gl-tenir-moment__gros');
+    expect(gros).toHaveAttribute('data-geste', 'lancer');
+    expect(gros).toHaveTextContent('Lancer les dés');
+    fireEvent.click(gros);
+    expect(onLancer).toHaveBeenCalledTimes(1);
+    expect(onLancer).toHaveBeenCalledWith({ mode: 'serveur' });
+    // Le toucher ne passe plus par la saisie : ni « Lancer 2 dés », ni « Pas maintenant ».
+    expect(onGeste).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('gl-tour-des')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Lancer 2 dés' })).toBeNull();
+    expect(screen.queryByTestId('gl-tenir-quitter-saisie')).toBeNull();
+  });
+
+  test('dés physiques : le toucher ouvre la saisie des faces ; « Pas maintenant », un lien dessous', () => {
+    const onGeste = vi.fn();
+    const onLancer = vi.fn();
+    const onQuitterSaisie = vi.fn();
+    const props = {
+      gameId: 7,
+      settings: { des_mode_effectif: 'physique' },
+      des: 2,
+      onGeste,
+      onLancer,
+      onQuitterSaisie,
+    };
+    const { rerender } = render(
+      <GLTenirMoment moment={momentDeLEquipe({ maintenant: gestes(), phase: 'jeu' })} {...props} />,
+    );
+    fireEvent.click(document.querySelector('.gl-tenir-moment__gros[data-geste="lancer"]'));
+    expect(onGeste).toHaveBeenCalledWith('lancer');
+    expect(onLancer).not.toHaveBeenCalled();
+    rerender(
+      <GLTenirMoment
+        moment={momentDeLEquipe({ saisieDes: true, maintenant: gestes(), phase: 'jeu' })}
+        {...props}
       />,
     );
     expect(blocsVisibles()).toEqual(['gl-tour-des']);
     // DEC-110 : une seule mention du rôle — la plaque, sans la phrase « C'est le moment de… ».
     expect(screen.getByTestId('gl-tenir-plaque-role')).toHaveTextContent('Gestionnaire');
     expect(screen.queryByText(/C’est le moment de/)).toBeNull();
-    // DEC-110 : « Lancer 2 dés » est le gros bouton de la carte ; « Pas maintenant », un lien.
-    const lancer = screen.getByRole('button', { name: 'Lancer 2 dés' });
-    expect(lancer).toHaveClass('gl-tenir-moment__gros');
+    const valider = screen.getByRole('button', { name: /^Saisir le jet/ });
     const sortie = screen.getByTestId('gl-tenir-quitter-saisie');
     expect(sortie).toHaveTextContent('Pas maintenant');
     expect(sortie).toHaveClass('gl-tenir-moment__lien');
     expect(sortie).not.toHaveClass('gl-tenir-moment__gros');
     // Le lien vient sous le geste.
-    expect(lancer.compareDocumentPosition(sortie) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    fireEvent.click(lancer);
-    expect(onLancer).toHaveBeenCalledWith({ mode: 'serveur' });
+    expect(valider.compareDocumentPosition(sortie) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     fireEvent.click(sortie);
     expect(onQuitterSaisie).toHaveBeenCalledTimes(1);
   });

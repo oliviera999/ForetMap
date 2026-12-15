@@ -50,6 +50,10 @@ const ETATS_APRES_JET = Object.freeze(['geste', 'sonde', 'joue', 'suivante']);
  *
  * Contrats de test gardés : `gl-tenir-maintenant` sur la carte en état `geste`, `data-geste` sur
  * le gros bouton et sur chaque puce, et les `data-testid` des blocs déplacés.
+ *
+ * Les dés (lot des-1, DEC-130) : en dés tirés par l'application, « Lancer les dés » lance d'un
+ * seul toucher (`onLancer`), sans second écran — la saisie des faces ne reste qu'en dés
+ * physiques.
  */
 export function GLTenirMoment({
   /** Résultat de `momentDeLEquipe`. */
@@ -142,6 +146,14 @@ export function GLTenirMoment({
   // une péripétie qui prend la carte le cache (il ne dure pas au-delà du geste suivant).
   const ligneDuJet = apresJet?.texte && ETATS_APRES_JET.includes(etat) ? apresJet : null;
 
+  // DEC-130 : en dés tirés par l'application, le toucher de « Lancer les dés » lance (plus de
+  // second écran) ; en dés physiques, il ouvre la saisie des faces, comme avant.
+  const lanceDirect = (settings?.des_mode_effectif || 'serveur') === 'serveur' && !!onLancer;
+  const toucher = (geste) => {
+    if (geste === 'lancer' && lanceDirect) onLancer({ mode: 'serveur' });
+    else onGeste?.(geste);
+  };
+
   /** Une puce : un autre geste ouvert, ou l'entrée des défis de la Trame. */
   const puce = (p) =>
     p.geste === 'trame' ? (
@@ -157,7 +169,7 @@ export function GLTenirMoment({
           disabled={occupe}
           title={p.role || undefined}
           data-geste={p.geste}
-          onClick={() => onGeste?.(p.geste)}
+          onClick={() => toucher(p.geste)}
         >
           {p.court}
         </GLButton>
@@ -465,7 +477,7 @@ export function GLTenirMoment({
               className="gl-tenir-moment__gros"
               disabled={occupe}
               data-geste={moment.geste}
-              onClick={() => onGeste?.(moment.geste)}
+              onClick={() => toucher(moment.geste)}
             >
               <span className="gl-tenir-moment__gros-libelle">{moment.libelle}</span>
               {moment.detail ? (

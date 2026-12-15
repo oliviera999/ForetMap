@@ -1216,12 +1216,14 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
       await waitFor(() => expect(screen.queryByText(/Jet saisi/)).toBeNull());
     });
 
+    // DEC-130 : la saisie (le second écran) ne reste qu'en dés physiques.
     test('la saisie des dés ouverte se referme quand « lancer » se ferme, et ne se rouvre pas seule', async () => {
       const etat = brancher({
         round: { number: 1, phase: 'jeu' },
         teams: [{ id: 2, hasRolledDiceThisRound: false }],
       });
-      const { rerender } = render(ecran());
+      const enPhysique = (props = {}) => ecran({ tenir: tenirWith(TOUT, physique), ...props });
+      const { rerender } = render(enPhysique());
       fireEvent.click(await screen.findByRole('button', { name: /Lancer les dés/ }));
       expect(etatDuMoment()).toBe('saisie_des');
       // Un autre appareil de l'équipe lance : le jet est fait, même tour, même phase.
@@ -1229,7 +1231,9 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
         round: { number: 1, phase: 'jeu' },
         teams: [{ id: 2, hasRolledDiceThisRound: true }],
       };
-      rerender(ecran({ gameState: { ...gameState, events: [{ id: 1, eventType: 'dice_roll' }] } }));
+      rerender(
+        enPhysique({ gameState: { ...gameState, events: [{ id: 1, eventType: 'dice_roll' }] } }),
+      );
       await waitFor(() => expect(etatDuMoment()).not.toBe('saisie_des'));
       // Le jet se rouvre (Relance) : c'est le gros bouton qui revient, pas la saisie.
       etat.tour = {
@@ -1237,7 +1241,7 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
         teams: [{ id: 2, hasRolledDiceThisRound: false }],
       };
       rerender(
-        ecran({
+        enPhysique({
           gameState: {
             ...gameState,
             events: [
@@ -1253,7 +1257,8 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     });
 
     test('la saisie des dés ouverte ne survit pas au changement de phase', async () => {
-      const { rerender } = render(ecran());
+      const enPhysique = (props = {}) => ecran({ tenir: tenirWith(TOUT, physique), ...props });
+      const { rerender } = render(enPhysique());
       fireEvent.click(await screen.findByRole('button', { name: /Lancer les dés/ }));
       expect(etatDuMoment()).toBe('saisie_des');
       rerender(ecran({ tenir: tenirWith({}, { round: { number: 1, phase: 'souffle' } }) }));
