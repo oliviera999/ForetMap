@@ -72,6 +72,7 @@ même ; `test:content` et build verts.
 | 13 h 25 | `pistes-1` | `191358b9d` | fumée vert (10/10, 5/5) | Cause du hors-thème dans le code (`lib/glMarkerQuestionPool.js`, thème lu dans `qcm_categorie_slug`) : 84,9 % → 0 % hors thème sur 61 000 tirages simulés. Une ligne du banc changée (`tools/gl-sim/client.js` : `choices`/`choix` comptent comme corpus, avertissement). `npm test` : échecs ForêtMap (tâches, référents, média) aussi sur l'intégration — bases de test partagées entre lots parallèles probables ; à trancher par la clôture de vague |
 | 13 h 40 | `reseau-1` | `adf1d619c` | fumée vert (15/15, deux passes) | Images de mascottes publiées en `max-age=604800` + ETag ; au repos 4-5 requêtes d'image/min/écran → 0 ; doublons 13-14 → 0 ; « Répondre » qui revenait : corrigé (carte à jour en 0 ms). Rouges préexistants : `check:bundle` CSS, 5 tests `npm test` (api, média, polices), 2 e2e de position `visit-mascot` (rouges aussi sur l'intégration seule) |
 | 14 h 20 | `tablette-5` | `03753caf3` | vert (passes répétées ; variance du banc constatée aussi sans le lot) | Bourses servies à sa seule équipe dans toutes les phases ; question ressservie après réponse perdue (`questionOuverte`) ; une 500 isolée (interblocage MariaDB sur `/tenir/lancer`, machine chargée, non reproduite) à surveiller. D7 au tableau à « Tour terminé » : confié à `projection-3` (ligne « Recalé » ajoutée à sa fiche) |
+| 15 h 30 | clôture vague 1 | `ece96e5ad` | 15/15 ok (multi-appareils : 41 interblocages InnoDB rejoués avec succès) | lint, format, test:ui 8055, test:content, build, check:runtime, e2e G&L 93/93 verts. Rouges présents aussi sur `main` : 4 `remote-media`/polices (chemin `/.claude/`), `check:bundle` CSS gl.html 309,1 Ko (main 308,6, plafond 304 ; +0,5 Ko du chantier), 3 tests `api.test.js` sur base neuve (zones vide). Fragments reportés dans CHANGELOG |
 
 ## Questions pour Oliv
 
@@ -97,5 +98,7 @@ même ; `test:content` et build verts.
 - `console-1` : les trois textes de la console (`sources/textes.md`, section 1), repris mot pour mot.
 
 ### À faire après chaque vague
+
+- Tout le chantier : `check:bundle` est rouge sur `main` avant le chantier (CSS de `gl.html` 308,6 Ko pour un plafond de 304) ; le chantier y ajoute 0,5 Ko en vague 1. Relever le plafond ou alléger la CSS : décision à prendre hors chantier.
 
 - `reseau-1` (vague 1) : rien à poser. Les tablettes gardent les images de mascottes une semaine : une image remplacée sous le même nom dans un pack publié peut rester affichée jusqu'à 7 jours ; la déposer sous un autre nom pour forcer. Temps réel : la cause du long-polling (WebSocket refusé derrière Tiger Protect/HTTP2) et un paragraphe prêt pour le ticket o2switch sont dans `rapports/reseau-1.md`, « Pour Oliv ».
