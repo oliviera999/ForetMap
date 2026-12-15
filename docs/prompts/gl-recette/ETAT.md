@@ -24,7 +24,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-recette-integrati
 | --- | --- | --- | --- | --- | --- | --- |
 | `reseau-1` | exploit | 1 | — | fumée | Opus | en cours (lancé à 12 h 03) |
 | `console-1` | ecrans | 1 | — | fumée | Opus | fusionné (`2a762730a`) |
-| `pistes-1` | donnees | 1 | — | fumée | Opus | en cours (lancé à 12 h 03) |
+| `pistes-1` | donnees | 1 | — | fumée | Opus | fusionné (`191358b9d`) |
 | `tablette-5` | ecrans | 1 | `console-1` | fumée | Opus | en cours (lancé à 13 h 00) |
 | `projection-3` | projection | 2 | — | fumée | Opus | à faire |
 | `des-1` | ecrans | 2 | — | fumée | Opus | à faire |
@@ -37,7 +37,7 @@ Sessions de lot lancées : 4 sur 8. Reprises lancées : 0 sur 3.
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 1 / 4 | | | | |
+| 1 | 2 / 4 | | | | |
 | 2 | 0 / 2 | | | | |
 | 3 | 0 / 2 | | | | |
 
@@ -69,6 +69,7 @@ même ; `test:content` et build verts.
 | Heure | Lot | Commit | Banc | Remarque |
 | --- | --- | --- | --- | --- |
 | 12 h 58 | `console-1` | `2a762730a` | fumée vert (10/10, 5/5) | `check:bundle` : CSS de gl.html 308,8 Ko pour 304, dépassement **préexistant** sur `main` (308,6 Ko) ; à suivre à la clôture de vague |
+| 13 h 25 | `pistes-1` | `191358b9d` | fumée vert (10/10, 5/5) | Cause du hors-thème dans le code (`lib/glMarkerQuestionPool.js`, thème lu dans `qcm_categorie_slug`) : 84,9 % → 0 % hors thème sur 61 000 tirages simulés. Une ligne du banc changée (`tools/gl-sim/client.js` : `choices`/`choix` comptent comme corpus, avertissement). `npm test` : échecs ForêtMap (tâches, référents, média) aussi sur l'intégration — bases de test partagées entre lots parallèles probables ; à trancher par la clôture de vague |
 
 ## Questions pour Oliv
 
@@ -89,6 +90,7 @@ même ; `test:content` et build verts.
 
 ### À relire
 
+- `pistes-1` : les 20 phrases proposées pour les pistes « non » (rapport `rapports/pistes-1.md`, « À relire par Oliv » ; rien d'écrit) ; six questions de case avec « attaqu… » (`QCM0295`, `0275`, `0197`, `0366`, `0235`, `0415`) à reformuler ou non ; la spirale à 20 % (`tenir_questions_spirale`) à garder ou non.
 - `console-1` : les trois textes de la console (`sources/textes.md`, section 1), repris mot pour mot.
 
 ### À faire après chaque vague
