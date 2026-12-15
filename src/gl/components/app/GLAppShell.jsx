@@ -1004,6 +1004,10 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
         presentation={presentation}
         tableDeJeu={tableCompte.active}
         tourCourant={gameState?.tenir?.round?.number ?? null}
+        // DEC-128 : sur l'écran de son équipe, l'élève voit son pion devant les autres.
+        equipeMiseEnAvant={
+          auth?.userType === 'gl_player' && auth?.teamId != null ? Number(auth.teamId) : null
+        }
       />
     );
     const ouvrirPiste = (piste) =>

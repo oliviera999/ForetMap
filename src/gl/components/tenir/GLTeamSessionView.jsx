@@ -25,8 +25,8 @@ const RELOAD_JITTER_MS = 500;
  * Écran d'une tablette d'équipe (« Tenir à deux », lot 2) : session ouverte par le lien de
  * classe. Même écran d'équipe et même plateau que l'élève connecté avec son compte : l'écran en
  * trois choses (`GLTenirEcranEquipe` — bandeau, plateau, carte du moment, tiroir « L'équipe »),
- * tour ouvert ou non. La tablette n'affiche aucune bourse hors tour (le serveur les tait) et ne
- * garde rien après fermeture de l'onglet. Le serveur rejoue chaque geste : ici, on ne fait que
+ * tour ouvert ou non. La tablette montre les bourses de ses membres dans toutes les phases
+ * (DEC-128 ; jamais celles d'une autre équipe) et ne garde rien après fermeture de l'onglet. Le serveur rejoue chaque geste : ici, on ne fait que
  * montrer ce qu'il permet.
  *
  * Ensemble unifié (M13) : la tablette ne fait que les **gestes d'équipe** — le Marché et le
@@ -190,6 +190,7 @@ export function GLTeamSessionView({ auth, token, modules = null, onQuit, onEnded
       presentation={presentation}
       tableDeJeu={tableDeJeuActive(modules)}
       tourCourant={round?.number ?? null}
+      equipeMiseEnAvant={teamId}
     />
   );
   const ouvrirSort = (code) =>

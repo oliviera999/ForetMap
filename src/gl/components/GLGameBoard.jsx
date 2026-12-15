@@ -151,6 +151,12 @@ export function GLGameBoard({
    * vieillissent, la dernière du tour porte un anneau. `null` : rien ne vieillit.
    */
   tourCourant = null,
+  /**
+   * L'équipe de l'écran (sa tablette, ou le compte d'un de ses membres ; DEC-128) : son pion passe
+   * au-dessus des autres et son fanion prend le bord doré de la table de jeu. Ignorée en
+   * projection (aucune mise en avant).
+   */
+  equipeMiseEnAvant = null,
 }) {
   const presentation = resolveBoardPresentation(presentationProp);
   const table = Boolean(tenirLayers) && tableDeJeu === true;
@@ -161,6 +167,8 @@ export function GLGameBoard({
   // ou une fouille (`fouilleMode` et `onFouille`), le toucher du plateau part au serveur — rien
   // d'autre ne s'ouvre (la projection laisse passer le pointeur, classe `is-armee`).
   const figee = presentation === 'projection';
+  const estMien = (team) =>
+    !figee && equipeMiseEnAvant != null && Number(equipeMiseEnAvant) === Number(team?.id);
   const toucherArme = Boolean(fouilleMode) && typeof onFouille === 'function';
   const assetsReady = useGlAssetsReady();
   const plateauNumber = chapter?.chapter_plateau_number ?? chapter?.plateau_number ?? null;
@@ -788,13 +796,15 @@ export function GLGameBoard({
             selectable={canSelectTeam}
             isSelected={isSelected}
             onSelect={handleSelectTeam}
-            zIndex={6 + (isSelected ? 2 : 0)}
+            // L'équipe de l'écran passe au-dessus des autres pions (DEC-128).
+            zIndex={6 + (isSelected ? 2 : 0) + (estMien(team) ? 4 : 0)}
             voileLabel={voileLabelForTeam(team)}
             figurine={table}
             sousVoile={table && (voileEcartForTeam(team) ?? 1) <= 0}
             tourEnCours={
               table && currentTeamId != null && Number(currentTeamId) === Number(team.id)
             }
+            mien={table && estMien(team)}
             tailleMinPx={figurineMinPx}
           />
         );
@@ -810,6 +820,7 @@ export function GLGameBoard({
         if (isSelected) classes.push('is-selected');
         if (isCurrentTurn) classes.push('is-current-turn');
         if (table) classes.push('gl-board-team-pin--figurine');
+        if (estMien(team)) classes.push('is-mien');
         const etiquette = etiquetteDEpingle(team);
         const etiquetteNode = etiquette ? (
           <span className="gl-visually-hidden">{etiquette}</span>
@@ -845,6 +856,8 @@ export function GLGameBoard({
               '--gl-team-color': team.color || '#22c55e',
             }}
             title={table && team.titre ? `${team.name} — ${team.titre}` : team.name}
+            // Le nom entier, même quand le fanion le coupe (DEC-128).
+            aria-label={`${team.name}${etiquette || ''}`}
             // Un bouton n'accepte pas `aria-selected` (axe, `aria-allowed-attr`) : l'équipe
             // sélectionnée se dit par `aria-pressed`, comme la figurine sélectionnable.
             aria-pressed={isSelected}

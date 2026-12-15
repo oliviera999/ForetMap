@@ -13,9 +13,18 @@ export const FANION_ENCRES = Object.freeze({ foncee: '#000000', claire: '#ffffff
 /** Liseré d'or du tissu, pour l'équipe dont c'est le tour. */
 export const FANION_LISERE = '#c9a227';
 
-/** Le nom de l'équipe sur son fanion : 12 caractères au plus, coupé avec « … ». */
+/** « Équipe » ou « Equipe » en tête d'un nom : le fanion ne le répète pas (DEC-128). */
+const PREFIXE_EQUIPE = /^[ÉéEe]quipe\s+/u;
+
+/**
+ * Le nom de l'équipe sur son fanion : sans « Équipe » ni « Equipe » en tête (« Gnomes 189 »),
+ * 12 caractères au plus, coupé à la fin avec « … » seulement s'il dépasse (DEC-128 : deux
+ * équipes du même peuple ne portent plus le même fanion). Le nom entier reste au survol et pour
+ * un lecteur d'écran (`GLGameBoard`, épingle de l'équipe).
+ */
 export function nomDuFanion(nom) {
-  const t = String(nom || '').trim();
+  const brut = String(nom || '').trim();
+  const t = brut.replace(PREFIXE_EQUIPE, '').trim() || brut;
   if (t.length <= FANION_NOM_MAX) return t;
   return `${t.slice(0, FANION_NOM_MAX - 1).trimEnd()}…`;
 }
@@ -59,7 +68,7 @@ export function couleursDuFanion(couleur) {
  * fanion pâlit — pas un mot à l'écran. Tout est décoratif : le nom et « sous le voile » se lisent
  * sur l'épingle de l'équipe (`GLGameBoard`) ou dans le nom du bouton de sélection.
  */
-function Figurine({ team, sousVoile, tourEnCours, faceRight }) {
+function Figurine({ team, sousVoile, tourEnCours, mien, faceRight }) {
   const socleUrl = useIconePeinte('GL_socle');
   const { fond, encre } = couleursDuFanion(team.color);
   const nom = nomDuFanion(team.name);
@@ -75,9 +84,10 @@ function Figurine({ team, sousVoile, tourEnCours, faceRight }) {
       <span
         className={`gl-board-mascot__fanion${sousVoile ? ' gl-board-mascot__fanion--voile' : ''}${
           tourEnCours ? ' gl-board-mascot__fanion--tour' : ''
-        }`}
+        }${mien ? ' gl-board-mascot__fanion--mien' : ''}`}
         data-testid="gl-board-mascot-fanion"
         data-sous-voile={sousVoile ? 'true' : undefined}
+        data-mien={mien ? 'true' : undefined}
         aria-hidden="true"
         // La mascotte se retourne en marchant : le fanion, lui, reste lisible.
         style={{
@@ -128,6 +138,11 @@ export function GLBoardMascot({
   sousVoile = false,
   /** Figurine : c'est le tour de l'équipe (le tissu prend un liseré d'or). */
   tourEnCours = false,
+  /**
+   * Figurine : l'équipe de l'écran (sa tablette, DEC-128) — son fanion prend le bord doré de la
+   * table de jeu. Jamais en projection.
+   */
+  mien = false,
   /** Figurine : taille minimale, en px (7 % de la largeur du plateau). */
   tailleMinPx = 0,
 }) {
@@ -177,6 +192,8 @@ export function GLBoardMascot({
     },
     'data-team-id': team.id,
     'data-gl-board-mascot': '',
+    // Figurine : le fanion peut couper le nom ; il se lit en entier au survol.
+    ...(figurine ? { title: team.name } : {}),
   };
 
   const inner = (
@@ -199,6 +216,7 @@ export function GLBoardMascot({
           team={team}
           sousVoile={sousVoile}
           tourEnCours={tourEnCours}
+          mien={mien}
           faceRight={faceRight}
         />
       ) : null}

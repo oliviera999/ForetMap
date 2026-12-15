@@ -3939,3 +3939,17 @@
     transition: none;
   }
 }
+
+/*
+ * Chantier « recette », lot tablette-5 (DEC-128) : sur l'écran d'une équipe, son pion passe
+ * au-dessus des autres et son fanion prend le bord doré de la table de jeu. Jamais en projection.
+ */
+/* Le liseré d'or du tour (`--tour`) prime : il garde sa couleur et son épaisseur. */
+.gl-board-mascot__fanion--mien:not(.gl-board-mascot__fanion--tour) .gl-board-mascot__etoffe path {
+  stroke: var(--gl-laiton-bord, #8a6a26);
+  stroke-width: 4;
+  vector-effect: non-scaling-stroke;
+}
+.gl-board-team-pin.is-mien {
+  z-index: 12;
+}
