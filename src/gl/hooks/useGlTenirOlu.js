@@ -14,7 +14,8 @@ import {
 const cache = new Map();
 const loading = new Map();
 
-function loadOlu(gameId) {
+/** Le catalogue d'Olu d'une partie, lu une fois (la veillée le relit aussi : DEC-133). */
+export function loadOlu(gameId) {
   const cle = String(gameId);
   if (cache.has(cle)) return Promise.resolve(cache.get(cle));
   if (!loading.has(cle)) {

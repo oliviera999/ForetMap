@@ -173,9 +173,7 @@ describe('la carte du moment : les gestes possibles, avec l’appel du rôle', (
     expect(screen.getByTestId('gl-tenir-moment-attente').textContent).toContain(
       'Le prof ouvre bientôt le tour.',
     );
-    expect(document.querySelector('[data-geste="trame"]').textContent).toContain(
-      'Défis de la Trame',
-    );
+    expect(document.querySelector('[data-geste="trame"]').textContent).toContain('La veillée');
   });
 });
 

@@ -1348,14 +1348,20 @@ trame altérée (trois scénarios par biome), `p<plateau>` pour les fils cachés
 `adaptation:<biome>` pour `adaptation`.
 
 - `GET /api/gl/games/:id/defis` (`?teamId=` pour le prof) — compte G&L ou session d'équipe.
-  `{ actifs, parPeuple, modeEquipe, peuple, plateau, mode, teamId, tourOuvert, types: [{ type,
+  `{ actifs, defiDuSoir, delaiDebatSecondes, parPeuple, modeEquipe, peuple, plateau, mode, teamId, tourOuvert, types: [{ type,
   famille?, libelle }], defis: [{ type, libelle, unite, famille?, titre?, biome?, biomeNom?,
   niveau?, retiree?, retireeNom?, plateau?, disponible, statut, defiId }], pages: { utilisees,
   plafond }, aReparer: [{ code, nom }] }`. Les défis sont ceux du peuple de l'équipe, puis les
   trois défis communs, sur les deux biomes du plateau de la partie. `ranger` compte deux
   rubriques dans `types` (`famille` `role` puis `pays`). `pages` = le compteur hebdomadaire
   unique de l'élève (pages tenues en veillée comprises), `plafond` = `pages_par_semaine`. Aucune
-  solution.
+  solution. `defiDuSoir: { type, unite } | null` (DEC-135) : le premier défi disponible et pas
+  encore réussi, dans l'ordre des familles du peuple (Gnomes : Retisser, Le bon rôle, Réparer,
+  Le bon pays, fils de l'adaptation ; Licornes : Le bon rôle, fils cachés, Le bon pays, trame
+  altérée, fils de l'adaptation ; `defis_par_peuple` coupé : l'ordre des Gnomes puis les familles
+  des Licornes), au niveau suivant de son échelle. `delaiDebatSecondes` : le réglage
+  `delai_debat_secondes` (le bouton « Vérifier ensemble » s'allume après ce délai, tenu par
+  l'écran).
 - `POST /api/gl/games/:id/defis` `{ type, unite, mode?, teamId? }` — crée ou reprend le défi du
   porteur. `{ defi }` (201). Le mode découle de l'acteur ; `teamId` obligatoire pour le prof.
   400 type inconnu, 403 `DEFI_AUTRE_PEUPLE`, 403 `DEFI_EQUIPE_RESERVE` (mode équipe depuis un
@@ -1365,32 +1371,47 @@ trame altérée (trois scénarios par biome), `p<plateau>` pour les fils cachés
   l'état et le modèle **sans les solutions**. Commun : `id`, `type`, `libelle`, `unite`, `mode`,
   `teamId`, `statut` (`en_cours`, `reussi`), `revision`, `indices`, `titre`, `niveau`, `consigne`
   (celle du catalogue pour `ranger` et `adaptation`, `null` sinon ; la `note` d'auteur d'un
-  réseau ou d'un jeu n'est jamais servie).
+  réseau ou d'un jeu n'est jamais servie). **« Vérifier ensemble » (DEC-132)** : aucun verdict
+  n'est servi avant une vérification ; `verifications` (nombre de vérifications faites — aucun
+  classement ni le suivi du prof ne le lisent) et `complet` (réussite constatée à la dernière
+  vérification) sont communs à tous les défis.
   - Retisser, fils cachés et fils de l'adaptation : `cartes: [{ code, nom, role, generique, precision, photoUrl,
-    photoCredit }]`, `fleches: [{ de, vers, classement, message }]` (le classement de **ses**
-    flèches : `trouvee`, `inversee`, `a_discuter`, `doublon`, `boucle`), `trouvees` (sans total),
-    `positions`, `complet`, `critere`. Jamais les liens acceptés.
+    photoCredit }]`, `fleches: [{ de, vers, classement, message }]` (`posee` tant qu'aucune
+    vérification ne l'a jugée ; après une vérification : `trouvee` — fixée —, `inversee` — « Regarde
+    le sens… », au « vous » en mode équipe —, `a_discuter` — « Pas encore. », ou la phrase prévue
+    au catalogue), `posees`, `trouvees` (sans total), `manquent` (liens qui manquent encore, dits
+    par la dernière vérification tant que les flèches n'ont pas bougé, sinon `null`),
+    `positions`, `critere`. Jamais les liens acceptés.
   - Trame altérée : `cartes`, `liens` (le réseau du niveau 9, donné tissé : c'est l'énoncé),
     `retiree`, `predictions`, `verification: [{ code, juste, message }] | null` (après
-    « Vérifier » : la bonne prédiction reçoit son explication, les autres « Pas encore », jamais
-    la réponse), `complet`, `message`, `pourAllerPlusLoin` (une fois tout juste). Jamais la cascade.
-  - Réparer : `aClasser: [{ code, nom }]`, `categories`, `rangement`, `rangementVerifie`,
-    `rangementComplet`, puis, une fois les six espèces rangées : `lecon`, `especes: [{ code, nom,
-    menace, signalee }]`, `mesures: [{ code, texte }]`, `mesuresVerifiees`, `requises` ; `choix`,
-    `leconLue`, `pourquoi`, `complet`. Jamais les catégories ni les mesures acceptées.
+    « Vérifier » : la bonne prédiction est fixée avec son explication, les autres reçoivent
+    « Pas encore. » et sont retirées, jamais la réponse), `message`, `pourAllerPlusLoin` (une fois
+    tout juste). Jamais la cascade.
+  - Réparer : `aClasser: [{ code, nom, indice, photoUrl, photoCredit }]` (`indice` : ce qu'un naturaliste observe de l'espèce, ou `null` ; jamais la catégorie), `categories`, `rangement`, `rangementVerifie` (`null` avant la première vérification),
+    `rangementComplet` (les six espèces jugées justes à une vérification), puis : `lecon`, `especes: [{ code, nom,
+    menace, signalee }]`, `mesures: [{ code, texte }]`, `mesuresVerifiees: [{ code, juste, message }]` (après la vérification des mesures), `requises` ; `choix`,
+    `leconLue`, `pourquoi`. Jamais les catégories ni les mesures acceptées.
   - Ranger (Le bon rôle, Le bon pays) : `famille` (`role` | `pays`), `cartes: [{ code, nom,
-    indice, generique }]` (un `indice` par carte pour Le bon pays), `categories: [{ code, nom,
+    indice, generique, photoUrl, photoCredit }]` (un `indice` par carte pour Le bon pays ; la photo de la fiche d'espèce quand la carte porte un code d'espèce), `categories: [{ code, nom,
     aide }]` (les trois rôles, ou les pays — libellés du registre des biomes), `rangement`,
-    `rangementVerifie: [{ code, juste, message }]` pour les cartes déjà posées (bien rangée : son
-    « pourquoi » ; ailleurs : « Pas encore. »), `complet`, `bilan` (`null` jusqu'à la réussite).
+    `rangementVerifie: [{ code, juste, message }]` pour les cartes jugées à la dernière
+    vérification (juste : fixée, avec son « pourquoi » ; fausse : « Pas encore. », rendue à la
+    pile), `bilan` (`null` jusqu'à la réussite).
     Jamais la catégorie attendue, jamais le « pourquoi » d'une carte mal rangée.
   403 `DEFI_AUTRE_PORTEUR`, 404 `DEFI_INTROUVABLE`.
 - `PUT /api/gl/games/:id/defis/:defiId` `{ revision, etat }` — **sauvegarde stricte** : la
   révision attendue est obligatoire (400), et **409 `edit_conflict`** `{ revision }` si une autre
   sauvegarde est passée. `etat` selon le type : `{ fleches: [{ de, vers }], positions }`,
-  `{ predictions: { code: augmente | diminue | disparait | rien }, verifie }`, `{ rangement,
+  `{ predictions: { code: augmente | diminue | disparait | rien } }`, `{ rangement,
   leconLue, mesures: { code: [codes] }, pourquoi }`, `{ rangement: { code: categorie } }`
-  (ranger ; seules les cartes et les catégories du jeu sont gardées). Bornes rejouées : 60 flèches entre cartes
+  (ranger ; seules les cartes et les catégories du jeu sont gardées). **Un placement
+  s'enregistre sans verdict.** `etat.verifie: true` (tous les types, DEC-132) demande la
+  vérification de ce qui est placé : 409 `DEFI_VERIFIER_INCOMPLET` si tout n'est pas placé
+  (ranger, Réparer, trame altérée ; Réparer, après le classement : la leçon lue et une mesure
+  pour `requises` espèces) ou si aucune flèche n'est posée (Retisser, fils). Une carte jugée juste
+  reste fixée (l'écran ne la déplace plus) ; une carte déplacée après une vérification perd son
+  seul verdict. La réussite ne se constate qu'à une vérification. Le verdict est gardé par le
+  serveur, jamais lu dans `etat`. Bornes rejouées : 60 flèches entre cartes
   connues, textes de 280 caractères, coordonnées de 0 à 100. `{ defi, reussite }` ; à la fin,
   `reussite: { premiere, page, pagesEpuisees, message, piste, lumiere }`. Le prof ne joue que
   les défis d'équipe.

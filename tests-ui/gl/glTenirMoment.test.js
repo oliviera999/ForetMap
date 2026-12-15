@@ -755,12 +755,12 @@ describe('momentDeLEquipe — quand il n’y a rien à toucher', () => {
     });
   });
 
-  test('tour terminé : les défis de la Trame restent en puce', () => {
+  test('tour terminé : la veillée (les défis de la Trame) reste en puce, DEC-133', () => {
     const maintenant = maintenantVousPouvez({ perms: {}, phase: 'clos' });
     const moment = momentDeLEquipe({ maintenant, phase: 'clos' });
     expect(moment.etat).toBe('clos');
     expect(moment.puces.map((p) => p.geste)).toEqual(['trame']);
-    expect(moment.puces[0].libelle).toBe('Défis de la Trame');
+    expect(moment.puces[0].libelle).toBe('La veillée');
   });
 
   test('défis éteints : aucune puce', () => {

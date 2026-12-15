@@ -28,18 +28,18 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-recette-integrati
 | `tablette-5` | ecrans | 1 | `console-1` | fumée | Opus | fusionné (`03753caf3`) |
 | `projection-3` | projection | 2 | — | fumée | Opus | fusionné (17 h 30) ; reprise fusionnée (18 h 41, e2e de l'escalier) |
 | `des-1` | ecrans | 2 | — | fumée | Opus | fusionné (`677cb76ad`) |
-| `veillee-donnees` | donnees | 3 | — | fumée | Opus | à faire |
-| `veillee-1` | veillee | 3 | `veillee-donnees` | seuils | Opus | à faire |
+| `veillee-donnees` | donnees | 3 | — | fumée | Opus | fusionné (20 h 21) ; clôture verte (23 h 00) |
+| `veillee-1` | veillee | 3 | `veillee-donnees` | seuils | Opus | fusionné (21 h 30) ; vérificateur vert (22 h 25) |
 
-Sessions de lot lancées : 6 sur 8. Reprises lancées : 1 sur 3 (`projection-3`, e2e obsolète).
+Sessions de lot lancées : 8 sur 8. Reprises lancées : 1 sur 3 (`projection-3`, e2e obsolète).
 
 ## Vagues
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 4 / 4 | #877 | `18481764a` | v1.281.0 (`e3b435f74`) | v1.281.0 (déployée 15 h 14) |
-| 2 | 2 / 2 | | | | |
-| 3 | 0 / 2 | | | | |
+| 2 | 2 / 2 | #878 | `b41ba42c1` | v1.282.0 (`56dc859db`) | v1.282.0 (déployée 18 h 46) |
+| 3 | 2 / 2 | | | | |
 
 ## Mesures de départ du banc
 
@@ -77,6 +77,10 @@ même ; `test:content` et build verts.
 | 17 h 30 | `projection-3` | `b458072de` | fumée vert (10/10, 5/5, avant et après fusion de l'intégration) | Un tour complet au tableau sans la console (nouvel e2e) ; D7 corrigé (« À la prochaine séance » sans indice). Pour la dernière équipe, « Nous avons fini » n'appelle aucune route : il fait apparaître « Lancer le dé gris » pour le prof. `check:bundle` CSS ≈ 313 Ko (+2,9). `npm test` : 12 échecs ForêtMap, aucun G&L |
 | 18 h 35 | clôture vague 2 | `6e20adb36` | banc : toutes les parties ok (multi-appareils : interblocages InnoDB rejoués avec succès) | lint, format, test:ui 8113, test:content 292, build, check:runtime verts ; `npm test` 4 échecs connus (`remote-media`/polices) ; `check:bundle` CSS 313 Ko (rouge connu). e2e G&L 92/97 : **`gl-tenir-escalier.spec.js:274` obsolète** (attend l'indice retiré par D7) → reprise de `projection-3` (1/3) ; `gl-tenir-projection-pilotee.spec.js:315` faux rouge (contenu laissé par `npm test`, vert sur base neuve) |
 | 18 h 41 | `projection-3` (reprise) | `3ff5c39ec` | sans objet (test seul) | `e2e/gl-tenir-escalier.spec.js` vérifie l'absence d'indice (D7) ; `gl-tenir-escalier` et `gl-tenir-projection` verts |
+| 20 h 21 | `veillee-donnees` | `fecb6333e` | fumée vert (10/10, 5/5) | Migration `411_gl_trame_reparer_indice.sql` (colonne `indice` ; anecdotes SP0181 et SP0095 gardées par l'ancien texte, sans effet en prod où elles sont déjà écrites). 8 détritivores en `consommateur` (`trame-ranger`), `precision` dans `trame-reseaux`, 24 indices de Réparer, `olu-105`/`olu-106` (moment `veillee`). test:content 297, test:ui 8113 ; `npm test` 11 échecs ForêtMap hors lot |
+| 21 h 30 | `veillee-1` | `8cd2c0a19` | seuils : vert selon le lot (ensemble-unifie 10/10 mêmes nombres avant/après, multi-appareils 5/5 ×2, `trame-equipe` 2/2 avec `TRAME-VERIFIER`) ; vérificateur lancé | Poser ne juge plus ; « Vérifier ensemble » seul juge (409 tant que tout n'est pas placé) ; carte juste fixée, fausse revient à la pile ; `defiDuSoir` servi ; écran « La veillée ». Écarts aux mesures de départ préexistants au lot (multi-appareils carnet 80 %→40 %, L-G variable), scénarios sans défi de la Trame. test:ui 8123, test:content 298 |
+| 22 h 25 | vérificateur après `veillee-1` | `6a11a5dd4` | 15/15 ok, 0 5xx, 0 violation, 0 fuite de bourse ; les 7 assertions de multi-appareils 5/5 | test:ui 8123, test:content 298, build verts ; `npm test` 11 échecs ForêtMap connus (remote-media/polices, visibilité des tâches, `api.test.js:1099`, `mcp-domain-tasks:125`, référents R9), aucun G&L, aucun fichier ForêtMap touché par le chantier. Banc : `ensemble-unifie` identique à la clôture de la vague 2 (le lot n'y change rien) ; multi-appareils P1 voile 25 %, carnet 60 % (seuil atteint, pas dépassé, comme au départ), 11/12 attendus. Écarts aux mesures de départ venus des vagues 1-2, déjà portées. Aucune alerte |
+| 23 h 00 | clôture vague 3 | `082e8c35e` | 15/15 ok (multi-appareils : interblocages InnoDB rejoués avec succès ; P1 voile 25 %, carnet 40 %, 11/12) | lint, format, test:ui 8123, test:content 298, build (production), check:runtime, e2e G&L 94 verts (3 sautés, base neuve). `npm test` 4 échecs connus (`remote-media`/polices). `check:bundle` CSS gl.html 313 Ko (rouge connu). Migration 411 au-dessus de 410. Fragments reportés dans CHANGELOG |
 
 ## Questions pour Oliv
 
@@ -96,6 +100,14 @@ même ; `test:content` et build verts.
 - Image de mascotte publiée (`/api/visit/mascot-packs/09704251…/assets/idle-front.png`) : `cache-control: public, max-age=604800, stale-while-revalidate=86400` + ETag : conforme.
 - Parties 22 et 23 non touchées.
 
+## Déploiement de la vague 2 (lu le 15/12, 19 h 10-19 h 22)
+
+- `deploy_status` : v1.282.0, révision `56dc859db`, redémarrage par déploiement 18 h 46, schéma 410/410, rien en attente.
+- `foretmap_db_status` : schéma 410/410 ; une dérive hors G&L signalée (index `visit_tutorials.idx_visit_tutorials_active_sort` : `is_active, sort_order` en prod, `map_id, is_active, sort_order` attendu), « à reprendre en migration » : hors chantier, non touchée, pour Oliv.
+- `foretmap_cron_status` : `db_backup` ok (03 h 00 serveur, 17,4 h), `auto_deploy` ok.
+- Catalogues : 19, aucun écart.
+- Rien à écrire (aucune migration, aucun réglage à poser). Parties 22 et 23 non touchées.
+
 ## Écritures en prod
 
 | Heure | Outil, action | Avant | Après |
@@ -107,6 +119,8 @@ même ; `test:content` et build verts.
 
 ### À relire
 
+- `veillee-1` : textes nouveaux au « vous » (formes tirées de phrases existantes au « tu »), liste dans `rapports/veillee-1.md`, « À relire par Oliv ».
+- `veillee-donnees` : deux indices de Réparer douteux, copiés mot pour mot de `sources/textes.md` § 6 : Addax « quelques centaines » (moins de 100 adultes à l'état sauvage selon l'UICN), Damier « ne mange qu'une plante ». Textes qui rangent encore un détritivore parmi les décomposeurs, réécriture proposée dans `rapports/veillee-donnees.md`, rien changé : SP0109 (rôle `decomposeur` dans Retisser), `olu-64`, critère `d-p3-recycleurs`, `QCM0010`, `QCM0099`, rôle écologique de SP0081, page `page-savane`.
 - `projection-3` : un seul texte composé, « Tenir la page · {équipe} » ; choix du lot : pour la dernière équipe, « Nous avons fini » fait apparaître « Lancer le dé gris » au lieu d'appeler « Équipe suivante » (refusée par le serveur).
 - `des-1` : phrase changée dans `docs/reference/gl/deroule-partie.md` (étape 1 du tour) ; deux phrases de `docs/GL_TENIR_A_DEUX_REGLES.md` (l. 26 et 445, `DEC-110`) devenues fausses, proposition dans `rapports/des-1.md`, « Pour les règles » ; les dés aussi au poste du prof (choix du lot). En séance : environ 2,5 à 3 s entre le toucher et le geste suivant.
 - `tablette-5` : aucun texte nouveau ; Olu se tait davantage sur la tablette (plus de « À {équipe} de lancer ! » pour l'équipe nommée) ; le fanion de « Équipe Gnomes 189 » dit « Gnomes 189 ».

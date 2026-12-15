@@ -856,7 +856,7 @@ describe('GLTenirMoment', () => {
     render(<GLTenirMoment moment={moment} gameId={7} cleDeRelecture="12" />);
     expect(screen.getByTestId('gl-tenir-moment-clos')).toHaveTextContent('Le tour est terminé.');
     await waitFor(() => expect(screen.getByTestId('gl-defis-case')).toHaveTextContent('Le nid'));
-    const trame = screen.getByRole('button', { name: 'Défis de la Trame' });
+    const trame = screen.getByRole('button', { name: 'La veillée' });
     expect(trame).toHaveAttribute('data-geste', 'trame');
   });
 

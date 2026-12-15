@@ -2,16 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { GLButton } from '../ui/GLButton.jsx';
 import { useGlTrameDefi } from '../../hooks/useGlTrameDefi.js';
 import { GLTrameBoard } from './GLTrameBoard.jsx';
-
-const CONSIGNES = Object.freeze({
-  retisser:
-    'Relie les cartes : chaque flèche va de celui qui est mangé vers celui qui mange. Touche une carte, puis celle qui la mange.',
-  fils: 'Relie chaque cause à son effet : touche une carte, puis celle qu’elle provoque.',
-  alteree:
-    'La carte grisée a disparu de ce milieu. Pour chaque autre carte, dis ce qu’elle devient, puis vérifie.',
-  reparer:
-    'Range les six espèces, lis la leçon, puis choisis ce qui protégerait deux espèces menacées.',
-});
+import { resteDeDebat } from '../../../shared/glMainCore.js';
+import { adresseDuMode, consigneDuDefi, textesVeillee } from './veilleeTextes.js';
 
 const PREDICTIONS = Object.freeze([
   ['augmente', '↑', 'il y en a plus'],
@@ -20,17 +12,208 @@ const PREDICTIONS = Object.freeze([
   ['rien', '=', 'pas de changement'],
 ]);
 
-const CATEGORIES = Object.freeze({
-  en_danger: 'En danger',
-  fragile: 'Fragile',
-  pas_menace: 'Pas menacée',
-});
+const CATEGORIES_REPARER = Object.freeze([
+  { code: 'en_danger', nom: 'En danger' },
+  { code: 'fragile', nom: 'Fragile' },
+  { code: 'pas_menace', nom: 'Pas menacée' },
+]);
 
 /** Libellé d'une flèche posée, lu par un lecteur d'écran : « A provoque B ». */
 const FLECHE_LABELS = Object.freeze({ fils: 'provoque', adaptation: 'mène à' });
 
+/** Petits textes de Réparer qui suivent l'adresse de l'écran. */
+const REPARER_TEXTES = Object.freeze({
+  vous: Object.freeze({
+    mesures: (n) => `Choisissez au moins une mesure qui répond à la menace, pour ${n} espèces.`,
+    pourquoi: 'Dites pourquoi (facultatif)',
+  }),
+  tu: Object.freeze({
+    mesures: (n) => `Choisis au moins une mesure qui répond à la menace, pour ${n} espèces.`,
+    pourquoi: 'Dis pourquoi (facultatif)',
+  }),
+});
+
+/** Nombre de vérifications sans réussite après lequel l'indice passe au premier plan. */
+export const VERIFICATIONS_AVANT_COUP_DE_POUCE = 3;
+
+/**
+ * Une tuile (DEC-135) : la photo de l'espèce quand la fiche en a une, sinon le nom seul — jamais
+ * une icône inventée —, et l'indice quand le défi en porte un. Elle se touche entière.
+ */
+function Tuile({ carte, choisie = false, fixee = false, verdict = null, onToucher, disabled }) {
+  const [photoKo, setPhotoKo] = useState(false);
+  return (
+    <div
+      className={`gl-veillee-tuile${fixee ? ' is-fixee' : ''}${verdict && !verdict.juste ? ' is-pas-encore' : ''}`}
+      data-testid={`gl-trame-tuile-${carte.code}`}
+    >
+      <button
+        type="button"
+        className={`gl-veillee-tuile__bouton${choisie ? ' is-choisie' : ''}`}
+        aria-pressed={choisie}
+        disabled={disabled || fixee}
+        onClick={() => onToucher?.(carte.code)}
+        data-testid={`gl-trame-tuile-bouton-${carte.code}`}
+      >
+        {carte.photoUrl && !photoKo ? (
+          <img
+            className="gl-veillee-tuile__photo"
+            src={carte.photoUrl}
+            alt=""
+            loading="lazy"
+            onError={() => setPhotoKo(true)}
+          />
+        ) : null}
+        <span className="gl-veillee-tuile__nom">
+          {fixee ? <span aria-hidden="true">✓ </span> : null}
+          {carte.nom}
+        </span>
+        {carte.indice ? (
+          <span className="gl-veillee-tuile__indice" data-testid={`gl-trame-indice-${carte.code}`}>
+            {carte.indice}
+          </span>
+        ) : null}
+      </button>
+      {verdict?.message ? (
+        <p
+          className={`gl-trame-prediction__retour${verdict.juste ? ' is-juste' : ''}`}
+          data-testid={`gl-trame-retour-${carte.code}`}
+        >
+          {verdict.message}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * Ranger des tuiles dans des colonnes (Ranger, Réparer), toucher-toucher (DEC-135) : toucher une
+ * tuile de la pile, puis sa colonne ; une tuile posée se reprend d'un toucher ; une tuile jugée
+ * juste à une vérification est fixée, avec son « pourquoi ». Une seule liste de tuiles.
+ */
+function Colonnes({ cartes, categories, valeurs, verdicts, fini, onPoser, onReprendre }) {
+  const [choisie, setChoisie] = useState(null);
+  const pile = cartes.filter((c) => !valeurs[c.code]);
+  const verdictDe = (code) => verdicts.get(code) || null;
+  const poser = (cat) => {
+    if (!choisie || fini) return;
+    onPoser(choisie, cat);
+    setChoisie(null);
+  };
+  return (
+    <div className="gl-veillee-ranger">
+      {pile.length && !fini ? (
+        <ul className="gl-veillee-pile" aria-label="Cartes à placer" data-testid="gl-trame-pile">
+          {pile.map((c) => (
+            <li key={c.code}>
+              <Tuile
+                carte={c}
+                choisie={choisie === c.code}
+                verdict={verdictDe(c.code)}
+                onToucher={(code) => setChoisie(choisie === code ? null : code)}
+                disabled={fini}
+              />
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <div className="gl-veillee-colonnes">
+        {categories.map((cat) => (
+          <section
+            key={cat.code}
+            className="gl-veillee-colonne"
+            aria-label={cat.nom}
+            data-testid={`gl-trame-colonne-${cat.code}`}
+          >
+            <button
+              type="button"
+              className={`gl-veillee-colonne__cible${choisie ? ' is-attendue' : ''}`}
+              onClick={() => poser(cat.code)}
+              disabled={fini}
+              data-testid={`gl-trame-ranger-vers-${cat.code}`}
+            >
+              {cat.nom}
+            </button>
+            {cat.aide ? <p className="gl-hint">{cat.aide}</p> : null}
+            <ul>
+              {cartes
+                .filter((c) => valeurs[c.code] === cat.code)
+                .map((c) => {
+                  const v = verdictDe(c.code);
+                  return (
+                    <li key={c.code} data-testid={`gl-trame-range-${c.code}`}>
+                      <Tuile
+                        carte={c}
+                        fixee={v?.juste === true}
+                        verdict={v?.juste ? v : null}
+                        onToucher={onReprendre}
+                        disabled={fini}
+                      />
+                    </li>
+                  );
+                })}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Le bouton « Vérifier ensemble » : présent quand tout est placé, allumé après le délai. */
+function Verification({ t, pret, compteur, toutPlacer, delaiSecondes, dernierGeste, onVerifier }) {
+  const calcul = () => resteDeDebat({ delaiSecondes, ecouleMs: Date.now() - dernierGeste });
+  const [reste, setReste] = useState(calcul);
+  useEffect(() => {
+    if (!pret) return undefined;
+    const r = calcul();
+    setReste(r);
+    if (r <= 0) return undefined;
+    const timer = setInterval(() => {
+      const n = calcul();
+      setReste(n);
+      if (n <= 0) clearInterval(timer);
+    }, 250);
+    return () => clearInterval(timer);
+    // `calcul` lit les deux valeurs du tableau : elles suffisent.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pret, delaiSecondes, dernierGeste]);
+  return (
+    <div className="gl-veillee-verifier" data-testid="gl-trame-verification">
+      {compteur ? (
+        <p className="gl-veillee-verifier__compteur" data-testid="gl-trame-compteur">
+          {compteur}
+        </p>
+      ) : null}
+      {pret ? (
+        <>
+          <GLButton
+            type="button"
+            variant="primary"
+            className="gl-veillee-verifier__bouton"
+            disabled={reste > 0}
+            onClick={onVerifier}
+            data-testid="gl-trame-verifier"
+          >
+            {t.verifier}
+          </GLButton>
+          {reste > 0 ? (
+            <p className="gl-hint" role="status" data-testid="gl-trame-attente">
+              {t.attente(reste)}
+            </p>
+          ) : null}
+        </>
+      ) : toutPlacer ? (
+        <p className="gl-hint" data-testid="gl-trame-tout-placer">
+          {t.toutPlacer}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 /** Retisser, Les fils cachés et Les fils de l'adaptation : poser et retirer des flèches. */
-function Tisser({ defi, vue, enregistrer, indice }) {
+function Tisser({ defi, vue, jouer, indice, adresse }) {
   const fleches = vue.fleches || [];
   const brutes = fleches.map((f) => ({ de: f.de, vers: f.vers }));
   const base = { fleches: brutes, positions: vue.positions || {} };
@@ -41,28 +224,26 @@ function Tisser({ defi, vue, enregistrer, indice }) {
       flecheLabel={FLECHE_LABELS[defi.type] || 'sert de nourriture à'}
       suggestion={indice?.lien || null}
       disabled={defi.statut === 'reussi'}
+      adresse={adresse}
       onAjouter={(de, vers) =>
-        enregistrer({
+        jouer({
           ...base,
           fleches: [...brutes.filter((f) => !(f.de === de && f.vers === vers)), { de, vers }],
         })
       }
       onRetirer={(de, vers) =>
-        enregistrer({ ...base, fleches: brutes.filter((f) => !(f.de === de && f.vers === vers)) })
+        jouer({ ...base, fleches: brutes.filter((f) => !(f.de === de && f.vers === vers)) })
       }
     />
   );
 }
 
-/** La trame altérée : une prédiction par carte, puis « Vérifier ». */
-function Alteree({ defi, vue, enregistrer }) {
+/** La trame altérée : une prédiction par carte ; une prédiction juste est fixée. */
+function Alteree({ defi, vue, jouer }) {
   const predictions = vue.predictions || {};
-  const verifiee = new Map((vue.verification || []).map((c) => [c.code, c]));
+  const verifiee = new Map((defi.verification || []).map((c) => [c.code, c]));
   const fini = defi.statut === 'reussi';
-  const choisir = (code, valeur) =>
-    enregistrer({ predictions: { ...predictions, [code]: valeur }, verifie: false });
-  const aPrevoir = defi.cartes.filter((c) => c.code !== defi.retiree);
-  const pret = aPrevoir.every((c) => predictions[c.code]);
+  const choisir = (code, valeur) => jouer({ predictions: { ...predictions, [code]: valeur } });
   return (
     <>
       {/* Le sens des quatre boutons est écrit : un `title` ne se lit pas au doigt. */}
@@ -80,6 +261,9 @@ function Alteree({ defi, vue, enregistrer }) {
         sousCarte={(carte) => {
           if (carte.code === defi.retiree) return <span className="gl-hint">carte retirée</span>;
           const v = verifiee.get(carte.code);
+          // Le verdict ne vaut que pour la prédiction qu'il a vue (un geste en cours l'efface).
+          const vu = v && (v.juste ? predictions[carte.code] : !predictions[carte.code]) ? v : null;
+          const fixee = vu?.juste === true;
           return (
             <div className="gl-trame-prediction">
               <div
@@ -98,7 +282,7 @@ function Alteree({ defi, vue, enregistrer }) {
                     className={`gl-trame-prediction__bouton${
                       predictions[carte.code] === valeur ? ' is-choisi' : ''
                     }`}
-                    disabled={fini}
+                    disabled={fini || fixee}
                     onClick={() => choisir(carte.code, valeur)}
                     data-testid={`gl-trame-prediction-${carte.code}-${valeur}`}
                   >
@@ -106,33 +290,19 @@ function Alteree({ defi, vue, enregistrer }) {
                   </button>
                 ))}
               </div>
-              {v ? (
+              {vu ? (
                 <p
-                  className={`gl-trame-prediction__retour${v.juste ? ' is-juste' : ''}`}
+                  className={`gl-trame-prediction__retour${vu.juste ? ' is-juste' : ''}`}
                   data-testid={`gl-trame-retour-${carte.code}`}
                 >
-                  <span aria-hidden="true">{v.juste ? '✓ ' : '… '}</span>
-                  {v.message}
+                  <span aria-hidden="true">{vu.juste ? '✓ ' : '… '}</span>
+                  {vu.message}
                 </p>
               ) : null}
             </div>
           );
         }}
       />
-      {!fini ? (
-        <GLButton
-          type="button"
-          variant="primary"
-          disabled={!pret}
-          onClick={() => enregistrer({ predictions, verifie: true }, { toutDeSuite: true })}
-          data-testid="gl-trame-verifier"
-        >
-          Vérifier
-        </GLButton>
-      ) : null}
-      {!pret && !fini ? (
-        <p className="gl-hint">Choisis une réponse pour chaque carte avant de vérifier.</p>
-      ) : null}
       {defi.message ? <p role="status">{defi.message}</p> : null}
       {defi.pourAllerPlusLoin ? (
         <p className="gl-trame-plus-loin" data-testid="gl-trame-plus-loin">
@@ -143,8 +313,18 @@ function Alteree({ defi, vue, enregistrer }) {
   );
 }
 
-/** Réparer : trois colonnes, la leçon, puis les mesures. */
-function Reparer({ defi, vue, enregistrer }) {
+/** Verdicts d'un défi à colonnes, valables pour la place qu'ils ont vue. */
+function verdictsValables(liste, valeurs) {
+  return new Map(
+    (liste || [])
+      .filter((c) => (c.juste ? !!valeurs[c.code] : !valeurs[c.code]))
+      .map((c) => [c.code, c]),
+  );
+}
+
+/** Réparer : ranger les six espèces, la leçon, puis les mesures. */
+function Reparer({ defi, vue, jouer, adresse }) {
+  const mots = REPARER_TEXTES[adresse === 'vous' ? 'vous' : 'tu'];
   const rangement = vue.rangement || {};
   const choix = vue.choix || {};
   const fini = defi.statut === 'reussi';
@@ -154,65 +334,43 @@ function Reparer({ defi, vue, enregistrer }) {
     leconLue: vue.leconLue === true,
     pourquoi: vue.pourquoi || '',
   };
-  const verifie = new Map((defi.rangementVerifie || []).map((c) => [c.code, c]));
+  const verdicts = verdictsValables(defi.rangementVerifie, rangement);
   const mesuresVerifiees = new Map((defi.mesuresVerifiees || []).map((e) => [e.code, e]));
-  const ranger = (code, categorie) =>
-    enregistrer({ ...base, rangement: { ...rangement, [code]: categorie } });
   const basculer = (code, mesure) => {
     const actuelles = choix[code] || [];
     const suivantes = actuelles.includes(mesure)
       ? actuelles.filter((m) => m !== mesure)
       : [...actuelles, mesure];
-    enregistrer({ ...base, mesures: { ...choix, [code]: suivantes } });
+    jouer({ ...base, mesures: { ...choix, [code]: suivantes } });
   };
   return (
     <div className="gl-trame-reparer">
-      <div className="gl-trame-reparer__colonnes">
-        {Object.entries(CATEGORIES).map(([cle, label]) => (
-          <section key={cle} className="gl-trame-reparer__colonne" aria-label={label}>
-            <h5>{label}</h5>
-            <ul>
-              {defi.aClasser
-                .filter((e) => rangement[e.code] === cle)
-                .map((e) => (
-                  <li key={e.code} data-testid={`gl-trame-range-${e.code}`}>
-                    {e.nom}
-                    {verifie.get(e.code) ? (
-                      <span className="gl-hint">
-                        {' '}
-                        <span aria-hidden="true">{verifie.get(e.code).juste ? '✓' : '…'}</span>{' '}
-                        {verifie.get(e.code).message}
-                      </span>
-                    ) : null}
-                  </li>
-                ))}
-            </ul>
-          </section>
-        ))}
-      </div>
-      <ul className="gl-trame-reparer__especes">
-        {defi.aClasser.map((e) => (
-          <li key={e.code}>
-            <strong>{e.nom}</strong>
-            <span className="gl-inline-actions" role="group" aria-label={`Ranger ${e.nom}`}>
-              {Object.entries(CATEGORIES).map(([cle, label]) => (
-                <GLButton
-                  key={cle}
-                  type="button"
-                  size="sm"
-                  variant={rangement[e.code] === cle ? 'primary' : 'ghost'}
-                  aria-pressed={rangement[e.code] === cle}
-                  disabled={fini}
-                  onClick={() => ranger(e.code, cle)}
-                  data-testid={`gl-trame-ranger-${e.code}-${cle}`}
-                >
-                  {label}
-                </GLButton>
-              ))}
-            </span>
-          </li>
-        ))}
-      </ul>
+      {!defi.rangementComplet ? (
+        <Colonnes
+          cartes={defi.aClasser}
+          categories={CATEGORIES_REPARER}
+          valeurs={rangement}
+          verdicts={verdicts}
+          fini={fini}
+          onPoser={(code, cat) => jouer({ ...base, rangement: { ...rangement, [code]: cat } })}
+          onReprendre={(code) => {
+            const { [code]: _retiree, ...reste } = rangement;
+            jouer({ ...base, rangement: reste });
+          }}
+        />
+      ) : (
+        <ul className="gl-trame-reparer__ranges" data-testid="gl-trame-reparer-ranges">
+          {defi.aClasser.map((e) => (
+            <li key={e.code}>
+              <strong>
+                <span aria-hidden="true">✓ </span>
+                {e.nom}
+              </strong>{' '}
+              · {CATEGORIES_REPARER.find((c) => c.code === rangement[e.code])?.nom || ''}
+            </li>
+          ))}
+        </ul>
+      )}
 
       {defi.lecon ? (
         <section className="gl-trame-reparer__lecon" data-testid="gl-trame-lecon">
@@ -221,7 +379,7 @@ function Reparer({ defi, vue, enregistrer }) {
           {!vue.leconLue ? (
             <GLButton
               type="button"
-              onClick={() => enregistrer({ ...base, leconLue: true })}
+              onClick={() => jouer({ ...base, leconLue: true })}
               data-testid="gl-trame-lecon-lue"
             >
               J’ai lu
@@ -233,45 +391,47 @@ function Reparer({ defi, vue, enregistrer }) {
       {defi.lecon && vue.leconLue ? (
         <section className="gl-trame-reparer__mesures" data-testid="gl-trame-mesures">
           <h5>Que faire pour elles ?</h5>
-          <p className="gl-hint">
-            Choisis au moins une mesure qui répond à la menace, pour {defi.requises} espèces.
-          </p>
-          {defi.especes.map((e) => (
-            <fieldset key={e.code} className="gl-trame-reparer__espece">
-              <legend>
-                {e.nom}
-                {e.signalee ? <span className="gl-hint"> · signalée par une Licorne</span> : null}
-              </legend>
-              <p>{e.menace}</p>
-              <div className="gl-trame-reparer__choix">
-                {defi.mesures.map((m) => (
-                  <label key={m.code}>
-                    <input
-                      type="checkbox"
-                      checked={(choix[e.code] || []).includes(m.code)}
-                      disabled={fini}
-                      onChange={() => basculer(e.code, m.code)}
-                      data-testid={`gl-trame-mesure-${e.code}-${m.code}`}
-                    />{' '}
-                    {m.texte}
-                  </label>
-                ))}
-              </div>
-              {mesuresVerifiees.get(e.code)?.message ? (
-                <p className="gl-hint" role="status">
-                  {mesuresVerifiees.get(e.code).message}
-                </p>
-              ) : null}
-            </fieldset>
-          ))}
+          <p className="gl-hint">{mots.mesures(defi.requises)}</p>
+          {defi.especes.map((e) => {
+            const v = mesuresVerifiees.get(e.code);
+            const fixee = v?.juste === true;
+            return (
+              <fieldset key={e.code} className="gl-trame-reparer__espece">
+                <legend>
+                  {e.nom}
+                  {e.signalee ? <span className="gl-hint"> · signalée par une Licorne</span> : null}
+                </legend>
+                <p>{e.menace}</p>
+                <div className="gl-trame-reparer__choix">
+                  {defi.mesures.map((m) => (
+                    <label key={m.code}>
+                      <input
+                        type="checkbox"
+                        checked={(choix[e.code] || []).includes(m.code)}
+                        disabled={fini || fixee}
+                        onChange={() => basculer(e.code, m.code)}
+                        data-testid={`gl-trame-mesure-${e.code}-${m.code}`}
+                      />{' '}
+                      {m.texte}
+                    </label>
+                  ))}
+                </div>
+                {v?.message && (v.juste || !(choix[e.code] || []).length) ? (
+                  <p className="gl-hint" role="status">
+                    {v.message}
+                  </p>
+                ) : null}
+              </fieldset>
+            );
+          })}
           <label className="gl-trame-reparer__pourquoi">
-            <span>Dis pourquoi (facultatif)</span>
+            <span>{mots.pourquoi}</span>
             <textarea
               maxLength={280}
               rows={2}
               value={vue.pourquoi || ''}
               disabled={fini}
-              onChange={(event) => enregistrer({ ...base, pourquoi: event.target.value })}
+              onChange={(event) => jouer({ ...base, pourquoi: event.target.value })}
             />
           </label>
         </section>
@@ -281,86 +441,28 @@ function Reparer({ defi, vue, enregistrer }) {
 }
 
 /**
- * Ranger (« Le bon rôle », « Le bon pays », ensemble unifié M21) : des cartes, des catégories —
- * le plateau de Réparer, sans leçon ni mesures. Une carte bien rangée reçoit son « pourquoi » ;
- * une autre « Pas encore. », jamais la réponse. Le bilan arrive à la réussite.
+ * Ranger (« Le bon rôle », « Le bon pays », ensemble unifié M21) : des tuiles, des colonnes — le
+ * plateau de Réparer, sans leçon ni mesures. À la vérification, une tuile juste est fixée avec
+ * son « pourquoi » ; une autre revient à la pile avec « Pas encore. », jamais la réponse. Le
+ * bilan arrive à la réussite.
  */
-function Ranger({ defi, vue, enregistrer }) {
+function Ranger({ defi, vue, jouer }) {
   const rangement = vue.rangement || {};
   const fini = defi.statut === 'reussi';
-  const categories = defi.categories || [];
-  // Le retour du serveur ne vaut que pour la colonne qu'il a vue (un geste en cours l'efface).
-  const verifie = new Map(
-    (defi.rangementVerifie || [])
-      .filter((c) => defi.rangement?.[c.code] === rangement[c.code])
-      .map((c) => [c.code, c]),
-  );
-  const ranger = (code, categorie) =>
-    enregistrer({ rangement: { ...rangement, [code]: categorie } });
   return (
-    <div className="gl-trame-reparer gl-trame-ranger">
-      <div className="gl-trame-reparer__colonnes gl-trame-ranger__colonnes">
-        {categories.map((cat) => (
-          <section key={cat.code} className="gl-trame-reparer__colonne" aria-label={cat.nom}>
-            <h5>{cat.nom}</h5>
-            {cat.aide ? <p className="gl-hint">{cat.aide}</p> : null}
-            <ul>
-              {defi.cartes
-                .filter((c) => rangement[c.code] === cat.code)
-                .map((c) => (
-                  <li key={c.code} data-testid={`gl-trame-range-${c.code}`}>
-                    {verifie.get(c.code) ? (
-                      <span aria-hidden="true">{verifie.get(c.code).juste ? '✓ ' : '… '}</span>
-                    ) : null}
-                    {c.nom}
-                  </li>
-                ))}
-            </ul>
-          </section>
-        ))}
-      </div>
-      <ul className="gl-trame-reparer__especes">
-        {defi.cartes.map((c) => {
-          const v = verifie.get(c.code);
-          return (
-            <li key={c.code} className="gl-trame-ranger__carte">
-              <strong>{c.nom}</strong>
-              {c.indice ? (
-                <span className="gl-trame-ranger__indice" data-testid={`gl-trame-indice-${c.code}`}>
-                  {' '}
-                  {c.indice}
-                </span>
-              ) : null}
-              <span className="gl-inline-actions" role="group" aria-label={`Ranger ${c.nom}`}>
-                {categories.map((cat) => (
-                  <GLButton
-                    key={cat.code}
-                    type="button"
-                    size="sm"
-                    variant={rangement[c.code] === cat.code ? 'primary' : 'ghost'}
-                    aria-pressed={rangement[c.code] === cat.code}
-                    disabled={fini}
-                    onClick={() => ranger(c.code, cat.code)}
-                    data-testid={`gl-trame-ranger-${c.code}-${cat.code}`}
-                  >
-                    {cat.nom}
-                  </GLButton>
-                ))}
-              </span>
-              {v ? (
-                <p
-                  className={`gl-trame-prediction__retour${v.juste ? ' is-juste' : ''}`}
-                  role="status"
-                  data-testid={`gl-trame-retour-${c.code}`}
-                >
-                  <span aria-hidden="true">{v.juste ? '✓ ' : '… '}</span>
-                  {v.message}
-                </p>
-              ) : null}
-            </li>
-          );
-        })}
-      </ul>
+    <div className="gl-trame-ranger">
+      <Colonnes
+        cartes={defi.cartes}
+        categories={defi.categories || []}
+        valeurs={rangement}
+        verdicts={verdictsValables(defi.rangementVerifie, rangement)}
+        fini={fini}
+        onPoser={(code, cat) => jouer({ rangement: { ...rangement, [code]: cat } })}
+        onReprendre={(code) => {
+          const { [code]: _retiree, ...reste } = rangement;
+          jouer({ rangement: reste });
+        }}
+      />
       {defi.bilan ? (
         <p className="gl-trame-plus-loin" data-testid="gl-trame-bilan">
           {defi.bilan}
@@ -371,21 +473,94 @@ function Ranger({ defi, vue, enregistrer }) {
 }
 
 /**
- * Un défi de la Trame à l'écran (« Tenir à deux », lot 3) : consigne, plateau du défi, indices
- * gratuits, et la réussite quand elle vient. L'état affiché suit le geste tout de suite ; le
- * classement et les vérifications reviennent du serveur.
+ * Ce que la vérification attend, selon le défi : l'état à envoyer, est-ce prêt, le compteur.
+ * Pur (DEC-132) : les mêmes règles que le serveur (`peutVerifier`), lues dans la vue.
+ */
+export function etatDeVerification(defi, vue, t) {
+  const type = defi.type;
+  if (type === 'retisser' || type === 'fils' || type === 'adaptation') {
+    const fleches = (vue.fleches || []).map((f) => ({ de: f.de, vers: f.vers }));
+    return {
+      etat: { fleches, positions: vue.positions || {} },
+      pret: fleches.length > 0,
+      compteur: t.compteurFleches(fleches.length),
+      toutPlacer: false,
+    };
+  }
+  if (type === 'alteree') {
+    const predictions = vue.predictions || {};
+    const aPrevoir = (defi.cartes || []).filter((c) => c.code !== defi.retiree);
+    const n = aPrevoir.filter((c) => predictions[c.code]).length;
+    return {
+      etat: { predictions },
+      pret: aPrevoir.length > 0 && n === aPrevoir.length,
+      compteur: t.compteurCartes(n, aPrevoir.length),
+      toutPlacer: true,
+    };
+  }
+  if (type === 'ranger') {
+    const rangement = vue.rangement || {};
+    const cartes = defi.cartes || [];
+    const n = cartes.filter((c) => rangement[c.code]).length;
+    return {
+      etat: { rangement },
+      pret: cartes.length > 0 && n === cartes.length,
+      compteur: t.compteurCartes(n, cartes.length),
+      toutPlacer: true,
+    };
+  }
+  const rangement = vue.rangement || {};
+  const etat = {
+    rangement,
+    mesures: vue.choix || {},
+    leconLue: vue.leconLue === true,
+    pourquoi: vue.pourquoi || '',
+  };
+  if (!defi.rangementComplet) {
+    const a = defi.aClasser || [];
+    const n = a.filter((e) => rangement[e.code]).length;
+    return {
+      etat,
+      pret: a.length > 0 && n === a.length,
+      compteur: t.compteurCartes(n, a.length),
+      toutPlacer: true,
+    };
+  }
+  const choisies = (defi.especes || []).filter((e) => (etat.mesures[e.code] || []).length).length;
+  return {
+    etat,
+    pret: etat.leconLue && choisies >= (Number(defi.requises) || 0),
+    compteur: null,
+    toutPlacer: false,
+  };
+}
+
+/**
+ * Un défi de la Trame à l'écran (« Tenir à deux », lot 3 ; « Vérifier ensemble », DEC-132) :
+ * consigne, plateau du défi, indices gratuits, puis la vérification demandée par l'équipe ou
+ * l'élève. Le placement suit le geste tout de suite ; aucun verdict n'arrive avant « Vérifier
+ * ensemble » (« Vérifier » sur le compte d'un élève). Après trois vérifications sans réussite,
+ * l'indice passe au premier plan. L'adresse suit le mode du défi (équipe : « vous »).
  *
  * @param {object} p
  * @param {number} p.gameId
  * @param {{ type: string, unite: string, teamId?: number|null }} p.cible
+ * @param {number} [p.delaiDebatSecondes] délai avant que le bouton s'allume (réglage)
  * @param {() => void} [p.onRetour]
- * @param {() => void} [p.onReussi]
+ * @param {(reussite: object) => void} [p.onReussi]
  */
-export function GLDefiPlayer({ gameId, cible, onRetour = null, onReussi = null }) {
+export function GLDefiPlayer({
+  gameId,
+  cible,
+  delaiDebatSecondes = 0,
+  onRetour = null,
+  onReussi = null,
+}) {
   const { defi, etat, error, busy, reussite, indice, enregistrer, demanderIndice } = useGlTrameDefi(
     { gameId, cible, onReussi },
   );
   const [indiceOuvert, setIndiceOuvert] = useState(false);
+  const [dernierGeste, setDernierGeste] = useState(() => Date.now());
   const reussiRef = useRef(null);
   const fini = defi?.statut === 'reussi';
   useEffect(() => {
@@ -408,7 +583,9 @@ export function GLDefiPlayer({ gameId, cible, onRetour = null, onReussi = null }
       </section>
     );
   }
-  // L'état local (geste en cours d'envoi) prime sur celui du serveur, sans son classement.
+  const adresse = adresseDuMode(defi.mode);
+  const t = textesVeillee(adresse);
+  // L'état local (geste en cours d'envoi) prime sur celui du serveur, sans verdict.
   const vue = {
     ...defi,
     ...(etat || {}),
@@ -418,7 +595,7 @@ export function GLDefiPlayer({ gameId, cible, onRetour = null, onReussi = null }
             (f) =>
               (defi.fleches || []).find((s) => s.de === f.de && s.vers === f.vers) || {
                 ...f,
-                classement: null,
+                classement: 'posee',
                 message: '',
               },
           ),
@@ -426,6 +603,14 @@ export function GLDefiPlayer({ gameId, cible, onRetour = null, onReussi = null }
       : {}),
     ...(etat?.mesures ? { choix: etat.mesures } : {}),
   };
+  /** Un geste : l'écran suit, l'envoi part, et le délai de débat repart. */
+  const jouer = (prochain) => {
+    setDernierGeste(Date.now());
+    enregistrer(prochain);
+  };
+  const verification = etatDeVerification(defi, vue, t);
+  const verifier = () =>
+    enregistrer({ ...verification.etat, verifie: true }, { toutDeSuite: true });
   const Jeu =
     defi.type === 'alteree'
       ? Alteree
@@ -436,8 +621,20 @@ export function GLDefiPlayer({ gameId, cible, onRetour = null, onReussi = null }
           : Tisser;
   // Ranger et les fils de l'adaptation portent un titre complet (« Le bon rôle · Savane »).
   const titreSeul = defi.type === 'ranger' || defi.type === 'adaptation';
+  const coupDePouce =
+    !fini && (Number(defi.verifications) || 0) >= VERIFICATIONS_AVANT_COUP_DE_POUCE;
+  const ouvrirIndice = async () => {
+    await demanderIndice();
+    setIndiceOuvert(true);
+  };
+  const manquent = Number(defi.manquent) || 0;
   return (
-    <section className="gl-defi gl-gameplay-block" data-testid="gl-defi" data-type={defi.type}>
+    <section
+      className="gl-defi gl-gameplay-block"
+      data-testid="gl-defi"
+      data-type={defi.type}
+      data-adresse={adresse}
+    >
       <header className="gl-defi__tete">
         <div>
           <h4>
@@ -445,21 +642,22 @@ export function GLDefiPlayer({ gameId, cible, onRetour = null, onReussi = null }
             {!titreSeul && defi.titre && defi.titre !== defi.libelle ? ` — ${defi.titre}` : ''}
             {defi.niveau ? ` · ${defi.niveau} cartes` : ''}
           </h4>
-          <p>{defi.consigne || CONSIGNES[defi.type]}</p>
+          <p className="gl-defi__consigne" data-testid="gl-defi-consigne">
+            {consigneDuDefi(defi, adresse)}
+          </p>
           {defi.critere && (defi.type === 'retisser' || defi.type === 'adaptation') ? (
-            <p className="gl-hint">Pour finir : {defi.critere}</p>
+            <p className="gl-hint" data-testid="gl-defi-critere">
+              {t.critere(defi.critere)}
+            </p>
           ) : null}
         </div>
         <div className="gl-inline-actions">
-          {!fini ? (
+          {!fini && !coupDePouce ? (
             <GLButton
               type="button"
               variant="ghost"
               size="sm"
-              onClick={async () => {
-                await demanderIndice();
-                setIndiceOuvert(true);
-              }}
+              onClick={ouvrirIndice}
               data-testid="gl-defi-indice"
             >
               Un indice
@@ -473,6 +671,19 @@ export function GLDefiPlayer({ gameId, cible, onRetour = null, onReussi = null }
         </div>
       </header>
       {error ? <p className="gl-error-banner">{error}</p> : null}
+      {coupDePouce ? (
+        <div className="gl-defi__pouce" data-testid="gl-defi-coup-de-pouce">
+          <p>{t.coupDePouce}</p>
+          <GLButton
+            type="button"
+            variant="primary"
+            onClick={ouvrirIndice}
+            data-testid="gl-defi-indice"
+          >
+            Un indice
+          </GLButton>
+        </div>
+      ) : null}
       {indiceOuvert && indice ? (
         <p className="gl-defi__indice" role="status" data-testid="gl-defi-indice-texte">
           <span aria-hidden="true">💡 </span>
@@ -482,12 +693,33 @@ export function GLDefiPlayer({ gameId, cible, onRetour = null, onReussi = null }
       {/* Au-dessus du plateau : la réussite se voit sans avoir à défiler. */}
       {fini ? (
         <div className="gl-defi__reussi" role="status" data-testid="gl-defi-reussi" ref={reussiRef}>
-          <strong>Défi réussi.</strong> La Trame se resserre.
-          {reussite?.page ? ' Une page de veillée rejoint les pages de la caravane.' : ''}
+          {reussite?.page || reussite?.piste ? t.reussite : t.reussiteCourte}
           {reussite?.message ? ` ${reussite.message}` : ''}
         </div>
       ) : null}
-      <Jeu defi={defi} vue={vue} enregistrer={enregistrer} indice={indiceOuvert ? indice : null} />
+      {!fini && manquent > 0 ? (
+        <p className="gl-defi__manquent" role="status" data-testid="gl-trame-manquent">
+          {t.manquent(manquent)}
+        </p>
+      ) : null}
+      <Jeu
+        defi={defi}
+        vue={vue}
+        jouer={jouer}
+        adresse={adresse}
+        indice={indiceOuvert ? indice : null}
+      />
+      {!fini ? (
+        <Verification
+          t={t}
+          pret={verification.pret}
+          compteur={verification.compteur}
+          toutPlacer={verification.toutPlacer}
+          delaiSecondes={delaiDebatSecondes}
+          dernierGeste={dernierGeste}
+          onVerifier={verifier}
+        />
+      ) : null}
     </section>
   );
 }

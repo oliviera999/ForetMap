@@ -9,7 +9,9 @@
  * - `POST /games/:id/defis { type, unite, mode, teamId? }` : crée ou reprend ;
  * - `GET  /games/:id/defis/suivi` (prof, `?format=csv`) : unités réussies et indices par élève ;
  * - `GET  /games/:id/defis/:defiId` : l'état et le modèle **sans les solutions** ;
- * - `PUT  /games/:id/defis/:defiId { revision, etat }` : sauvegarde stricte (409 `edit_conflict`) ;
+ * - `PUT  /games/:id/defis/:defiId { revision, etat }` : sauvegarde stricte (409 `edit_conflict`),
+ *   sans verdict ; `etat.verifie: true` demande la vérification de ce qui est placé (DEC-132,
+ *   409 `DEFI_VERIFIER_INCOMPLET` si tout n'est pas placé) ;
  * - `POST /games/:id/defis/:defiId/indice` : l'indice suivant.
  *
  * Qui joue : un élève avec son compte (mode `individuel`, à tout moment) ; le prof ou une
@@ -49,6 +51,8 @@ const MESSAGES = Object.freeze({
   DEFI_EQUIPE_RESERVE: 'Un défi en équipe se lance avec le prof ou sur la tablette de l’équipe.',
   DEFI_TOUR_OUVERT: 'Le tour est ouvert : les défis attendent la fin du tour.',
   DEFI_COMPTE_REQUIS: 'Compte requis pour ce défi.',
+  // DEC-132 : la vérification attend que tout soit placé (ou qu'une flèche soit posée).
+  DEFI_VERIFIER_INCOMPLET: 'Placez toutes les cartes avant de vérifier.',
   edit_conflict: 'Ce défi a été modifié ailleurs : il est rechargé.',
 });
 

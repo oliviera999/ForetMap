@@ -120,12 +120,13 @@ Ils font travailler trois idées du programme : **un réseau trophique** (qui es
 changement** sur un milieu, et **le lien entre un être vivant et son milieu** (son rôle, son pays, ses adaptations).
 
 - **Le sens des flèches.** Une flèche va toujours de celui qui est mangé vers celui qui mange : de l'herbe vers le
-  zèbre, du zèbre vers le lion. C'est l'erreur la plus fréquente en 6e ; l'app la signale par « Regarde le sens », sans
-  la compter.
+  zèbre, du zèbre vers le lion. C'est l'erreur la plus fréquente en 6e ; l'app la signale à la vérification par
+  « Regarde le sens » (« Regardez le sens » sur la tablette d'équipe), sans la compter.
 - **Les décomposeurs.** Toute carte peut être reliée aux décomposeurs : tout être vivant finit par être décomposé. Un
   réseau n'est fini que si une flèche au moins y mène.
-- **« À discuter ».** Un lien que le réseau ne prévoit pas, ou qui n'arrive que rarement, n'est ni juste ni refusé :
-  c'est le moment de demander « Qu'est-ce qui te fait dire cela ? ».
+- **« À discuter ».** Un lien que le réseau ne prévoit pas reçoit « Pas encore. » à la vérification ; un lien qui
+  n'arrive que rarement, prévu au catalogue, reçoit sa phrase : c'est le moment de demander « Qu'est-ce qui te fait
+  dire cela ? ».
 - **La trame altérée.** Le modèle est simple, et c'est voulu : une espèce qui perd toute sa nourriture disparaît,
   celle qui en perd une partie diminue, celle que l'espèce retirée mangeait augmente. La réalité est plus lente et plus
   nuancée ; la question « Pour aller plus loin », affichée à la fin et non notée, ouvre cette discussion.
@@ -140,8 +141,14 @@ changement** sur un milieu, et **le lien entre un être vivant et son milieu** (
   entre les deux. ». Attention au raccourci « pour » : un animal n'a pas un organe « pour » quelque chose, cet organe
   **lui sert à**.
 
-Une carte bien rangée reçoit son explication, une autre « Pas encore. », sans la réponse ; les indices sont gratuits
-et illimités. **Récompense, sans aucune gemme** : à la première réussite d'un défi, une page du chapitre au nom de
+**La veillée** s'ouvre sur un défi, « Le défi du soir », choisi par l'app (les autres sont dans le tiroir « Autres
+défis » ; d'une échelle de niveaux, seul le prochain est annoncé). **On place sans verdict, puis on vérifie
+ensemble** : le bouton « Vérifier ensemble » (« Vérifier » sur le compte d'un élève) n'apparaît que quand tout est
+placé, et s'allume quelques secondes après le dernier déplacement (le délai de débat de la question de case), le temps
+de se mettre d'accord. À la vérification, une carte bien rangée reste en place avec son explication, une autre revient
+à la pile avec « Pas encore. », sans la réponse ; pour les flèches, l'app dit aussi combien de liens manquent encore.
+Les vérifications sont illimitées et ne coûtent rien ; après trois vérifications sans réussite, l'indice est proposé
+en premier. Les indices sont gratuits et illimités. **Récompense, sans aucune gemme** : à la première réussite d'un défi, une page du chapitre au nom de
 l'élève (dans la limite de la semaine), l'avancée d'un badge, une **piste** (une page qui dort se révèle à la classe),
 et, en équipe, de la Lumière pour la classe. Le prof suit, par élève et par défi, les réussites et les indices, dans
 l'ordre alphabétique, sans classement. Les réseaux se modifient dans les catalogues « Tenir à deux » (onglet

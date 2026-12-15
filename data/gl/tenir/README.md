@@ -68,7 +68,7 @@ n'écrit que les clés absentes ; seul `npm run gl:import:tenir -- --forcer` éc
 | `trame-reseaux.json` | `biome` (tables `gl_trame_reseaux`, `gl_trame_cartes`, `gl_trame_liens`) | 8 réseaux, 12 cartes chacun |
 | `trame-fils.json` | `plateau` (tables `gl_trame_fils_cartes`, `gl_trame_fils_liens`) | 4 plateaux, 9 cartes chacun |
 | `trame-reparer.json` | `code` de mesure, `plateau` (tables `gl_trame_mesures`, `gl_trame_reparer_especes`, `gl_trame_reparer_a_classer`) | 11 mesures, 6 espèces à ranger par plateau |
-| `trame-ranger.json` | `code` du jeu (tables `gl_trame_ranger_familles`, `gl_trame_ranger_jeux`, `gl_trame_ranger_cartes`) | 12 jeux : 8 « Le bon rôle » (un par biome, 8 cartes), 4 « Le bon pays » (un par plateau, 8 à 10 cartes) |
+| `trame-ranger.json` | `code` du jeu (tables `gl_trame_ranger_familles`, `gl_trame_ranger_jeux`, `gl_trame_ranger_cartes`) | 12 jeux : 8 « Le bon rôle » (un par biome, 8 ou 9 cartes), 4 « Le bon pays » (un par plateau, 8 à 10 cartes) |
 | `trame-adaptations.json` | `biome` (tables `gl_trame_adaptation_jeux`, `gl_trame_adaptation_cartes`, `gl_trame_adaptation_liens`) | 8 jeux (un par biome), 9 cartes, 6 ou 7 fils |
 
 Le dossier d'attente `ensemble-unifie/` (données des PR de l'ensemble unifié) n'existe plus : ses
@@ -222,7 +222,7 @@ rangeur », source `defis_trame_ranger` : jeux de « Le bon rôle » ou « Le bo
 `{ "format", "lignes": [ { id, moment, expression, texte, variables, quand?, correction?, cle?, seance_escalier? } ] }`
 
 - `id` : 48 caractères au plus.
-- `moment` ∈ `ouverture | jet | question | fouille | tenir | voile | sort | seuil | peripetie | bestiaire | oiseau | erreur | bourse_pleine | defi_case_recu | defi_case_releve | defi_case_pas_encore | defi_trame_reussi | premiere_fois | main | question_posee | arrivee | sonde | camp` (`bourse_pleine` : E5, au moins trois membres d'une équipe au plafond, dit une fois par séance à l'écran d'équipe, jamais en projection). Moments du tour au tableau (plan du 14/12/2026, lot L1) : `main` (la main passe, `turn_change`), `question_posee` (`marker_question_presented`), `arrivee` (`marker_arrival`, nomme `{case}`), `sonde` (`chasse_sonde`, une ligne par verdict), `camp` (`arrivee_camp`) ; le vent de la caravane (`vent_caravane`) dit une ligne du moment `jet`.
+- `moment` ∈ `ouverture | jet | question | fouille | tenir | voile | sort | seuil | peripetie | bestiaire | oiseau | erreur | bourse_pleine | defi_case_recu | defi_case_releve | defi_case_pas_encore | defi_trame_reussi | premiere_fois | main | question_posee | arrivee | sonde | camp | veillee` (`bourse_pleine` : E5, au moins trois membres d'une équipe au plafond, dit une fois par séance à l'écran d'équipe, jamais en projection). Moments du tour au tableau (plan du 14/12/2026, lot L1) : `main` (la main passe, `turn_change`), `question_posee` (`marker_question_presented`), `arrivee` (`marker_arrival`, nomme `{case}`), `sonde` (`chasse_sonde`, une ligne par verdict), `camp` (`arrivee_camp`) ; moment `veillee` (chantier « recette », `DEC-133`) : dit par l'écran de la veillée, après « Tour terminé » ; le vent de la caravane (`vent_caravane`) dit une ligne du moment `jet`.
 - `quand` (facultatif, lot L1) : conditions sur l'évènement, **toutes** à tenir, pour que la ligne se dise — `evenement` (type, texte ou liste), `verdict` (`froid | tiede | chaud | zone | deja_trouvee`), `correct` (booléen), `faces` (liste de faces 1-6, ordre indifférent), `des` (nombre de dés), `pourUneAutre` (booléen : dés lancés pour une autre équipe), `sort` (code `SL…`), `raison` (recul du voile : `lumiere`, `carnet_complet`, `defi_case`), `sansEffet` (booléen : arrivée `marker_arrival` sur une case posée sans qu'elle se joue, `payload.sansEffet === true`). Toute autre clé est refusée (noyau `src/shared/glOluQuandCore.js › validerQuand`). Une ligne précise passe avant une générique ; un double (`faces`) ou des dés prêtés (`pourUneAutre`) avant le reste. **Toute ligne active des moments `jet`, `question`, `fouille`, `tenir`, `voile`, `sort`, `sonde` porte un `quand`** (sans ligne qui convienne, Olu se tait ; test `tests/content/gl-olu-lignes-quand.test.js`). Un `quand.evenement` doit porter le moment de la ligne (`EVENT_MOMENTS`).
 - `moment = premiere_fois` (ensemble unifié, M8) : ligne dite **une seule fois par partie** — par équipe quand elle porte `{equipe}` —, à la première occurrence de l'évènement `cle`. `cle` (obligatoire, une ligne par clé, liste `PREMIERE_FOIS_CLES` de `lib/glTenirOlu.js` : `avancer`, `question_pas_encore`, `chercher`, `chaud_froid`, `sonde`, `peripetie`, `defi_case`, `trame`, `role`, `tenir`, `erreur_du_jour`, `voile`, `sous_le_voile`, `page_temoin`, `palissement`, `sorts`, `lumiere`, `marche`, `un_de_pose`, `un_de_joue`, `main`, `camp`, `cordee_offerte`, `lettre`, `comptes`) ; `seance_escalier` (0 à 6) : séance du chapitre 1 où la nouveauté s'ouvre, 0 = hors escalier — dans une partie qui monte l'escalier, la ligne ne se dit pas avant cette séance. `cle` et `seance_escalier` sont refusées sur tout autre moment. Identifiants `olu-pf-<cle>`. Olu dit le geste, jamais de morale. La clé `main` a son évènement, `main_prise` : la première main qu'un écran garde dans la partie alors qu'un autre écran de la même équipe est connecté (`lib/glEquipeEtat.js › direLaPremiereMain`) ; au tableau, rien. Une seule clé n'a aucun évènement : `comptes` (« Le Marché et « Mon sac » s’ouvrent depuis le compte de chacun. »), que la tablette d'équipe dit elle-même, une fois par onglet, quand un tour est ouvert et que le Marché l'est aussi.
 - `expression` ∈ `neutre | joie | curieux | surpris | agace | pensif | explique | peur`.
@@ -388,7 +388,9 @@ d'une carte vers elle-même ; les **cycles sont permis** (la rétroaction du pla
 
 « Réparer la trame » : `mesures[]` (`code`, `texte`), puis par plateau (`chapitres[]`) :
 `especes[]` (`code`, `menace`, `mesures[]` acceptées, au moins une), `a_classer[]` (**six**
-espèces, `categorie` ∈ `en_danger`, `fragile`, `pas_menace`) et la `lecon` du plateau. La liste à
+espèces, `categorie` ∈ `en_danger`, `fragile`, `pas_menace`, et un `indice` : ce qu'un naturaliste
+observe, 120 caractères au plus, jamais « danger », « fragile » ni « menacé » ; servi avec la carte,
+`DEC-134`) et la `lecon` du plateau. La liste à
 ranger est écrite dans le fichier : l'app ne la tire pas au hasard et ne lit pas le statut en
 base. La clé `classement` (statuts par catégorie) est une note de construction, jamais servie.
 
@@ -404,7 +406,9 @@ base. La clé `classement` (statuts par catégorie) est une note de construction
 | `cartes[]` | `code` (fiche `SP####` du biome du jeu — du pays de la carte pour `pays` —, ou carte générique `DEC-…` avec `generique: true`), `nom`, `categorie` (jamais servie), `pourquoi` (servi quand la carte est bien rangée), `indice` (obligatoire pour `pays`) |
 
 Contrôles : 4 à 12 cartes par jeu ; chaque rôle a au moins une carte ; une carte `DEC-…` est
-générique, et elle seule ; une espèce absente de la base est un avertissement (une erreur en
+générique, et elle seule ; les détritivores (termites, bousier, ténébrion, cloportes, lombric,
+larve de lucane, petites bêtes de la litière) sont des **consommateurs**, les décomposeurs sont
+les champignons et les bactéries (`DEC-131`) ; une espèce absente de la base est un avertissement (une erreur en
 strict), une espèce d'un autre biome une erreur.
 
 ### `trame-adaptations.json`

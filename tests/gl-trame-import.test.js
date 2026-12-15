@@ -94,7 +94,7 @@ test('jeu d’exemple : à blanc sans écriture, puis réel et idempotent', asyn
     aClasser: 6,
     rangerFamilles: 2,
     rangerJeux: 3,
-    rangerCartes: 24,
+    rangerCartes: 25, // DEC-131 : « Bactéries du sol » rejoint le jeu de la savane.
     adaptations: 2,
     adaptationCartes: 18,
     adaptationLiens: 12,
@@ -111,6 +111,14 @@ test('jeu d’exemple : à blanc sans écriture, puis réel et idempotent', asyn
     'SELECT lecon FROM gl_trame_reparer_a_classer WHERE plateau = 1 LIMIT 1',
   );
   assert.ok(lecon.lecon);
+  // DEC-134 : l'indice de chaque espèce à ranger est lu et gardé.
+  const indices = await db.queryAll(
+    'SELECT species_code, indice FROM gl_trame_reparer_a_classer WHERE plateau = 1 ORDER BY ordre',
+  );
+  assert.deepEqual(
+    indices.map((r) => [r.species_code, r.indice]),
+    lire('trame-reparer').chapitres[0].a_classer.map((e) => [e.code, e.indice]),
+  );
   const discuter = await db.queryOne(
     "SELECT pourquoi FROM gl_trame_liens WHERE biome = 'jungle_afc' AND nature = 'a_discuter' LIMIT 1",
   );
@@ -179,6 +187,15 @@ test('tolérant : le réseau invalide est écarté, l’autre est écrit ; stric
   reparer.chapitres[0].especes[0].mesures = ['M99'];
   const rep2 = await IMPORTERS['trame-reparer'](db, reparer, {});
   assert.ok(rep2.errors.some((e) => /mesure M99 inconnue/.test(e)));
+  // Un indice trop long ou portant une chaîne interdite écarte le plateau.
+  const indiceLong = lire('trame-reparer');
+  indiceLong.chapitres[0].a_classer[0].indice = 'x'.repeat(256);
+  const rep3 = await IMPORTERS['trame-reparer'](db, indiceLong, {});
+  assert.ok(rep3.errors.some((e) => /indice de SP\d{4} > 255/.test(e)));
+  const indiceInterdit = lire('trame-reparer');
+  indiceInterdit.chapitres[0].a_classer[0].indice = 'La classe a perdu le fil';
+  const rep4 = await IMPORTERS['trame-reparer'](db, indiceInterdit, {});
+  assert.ok(rep4.errors.some((e) => /chaîne interdite/.test(e)));
   // Remise au propre pour les suites suivantes.
   for (const fichier of FICHIERS) await runImports(db, { fichier, dossier: EXEMPLE });
 });

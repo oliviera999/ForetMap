@@ -167,7 +167,13 @@ export function GLTenirMoment({
   const puce = (p) =>
     p.geste === 'trame' ? (
       <li key={p.geste}>
-        <GLDefisEntree gameId={gameId} label={p.libelle} boutonProps={{ 'data-geste': 'trame' }} />
+        <GLDefisEntree
+          gameId={gameId}
+          label={p.libelle}
+          adresse="vous"
+          table={table}
+          boutonProps={{ 'data-geste': 'trame' }}
+        />
       </li>
     ) : (
       <li key={p.geste}>

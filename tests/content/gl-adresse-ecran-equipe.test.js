@@ -103,6 +103,8 @@ const SOURCES_GARDE_FOUS = [
   // Panne réseau dite à un élève sur son compte (au « tu ») : partagée avec ForêtMap, elle
   // atteint les écrans G&L depuis le lot 5.
   path.join('src', 'shared', 'networkFailureMessages.js'),
+  // La veillée (chantier « recette », lot veillee-1) : ses deux adresses, contrôlées plus bas.
+  path.join('src', 'gl', 'components', 'defis', 'veilleeTextes.js'),
 ];
 
 test('écrans de séance et connexion : aucun mot interdit dans les sources', () => {
@@ -148,5 +150,52 @@ test('la ligne « un seul écran joue à la fois » parle à l’équipe', () =>
   assert.equal(
     lignes.find((l) => l.id === 'olu-pf-main')?.texte,
     'Un seul écran joue à la fois. Vous voyez ce que fait votre camarade ; à la prochaine action, cet écran reprend la main.',
+  );
+});
+
+/**
+ * La veillée (DEC-132, DEC-133, DEC-135) : chaque texte existe à deux adresses. Celle de
+ * l'équipe (tablette d'équipe, défi lancé par le prof) parle au « vous » ; celle de l'élève (son
+ * compte) au « tu ». Un écran ne mélange pas les deux.
+ */
+async function textesDeLaVeillee() {
+  const { pathToFileURL } = require('node:url');
+  const mod = await import(
+    pathToFileURL(path.join(ROOT, 'src', 'gl', 'components', 'defis', 'veilleeTextes.js')).href
+  );
+  /** Toutes les chaînes d'une adresse (fonctions appelées avec des valeurs d'exemple). */
+  const chaines = (t) => {
+    const out = [];
+    const visiter = (v, cle) => {
+      if (typeof v === 'string') out.push([cle, v]);
+      else if (typeof v === 'function') out.push([cle, String(v(3, 6))]);
+      else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) visiter(x, k);
+    };
+    visiter(t, '');
+    return out;
+  };
+  return { vous: chaines(mod.VEILLEE_TEXTES.vous), tu: chaines(mod.VEILLEE_TEXTES.tu) };
+}
+
+const VOUVOIEMENT_RE = /(^|[^\p{L}])(vous|votre|vos)(?=[^\p{L}]|$)|\p{L}ez(?=[\s.,:;!?]|$)/iu;
+
+test('la veillée : au « vous » pour l’équipe, au « tu » pour un élève, jamais les deux', async () => {
+  const { vous, tu } = await textesDeLaVeillee();
+  assert.ok(vous.length >= 20 && tu.length === vous.length);
+  const tutoie = vous.filter(([, texte]) => tutoiement(texte)).map(([k, x]) => `${k} : ${x}`);
+  assert.deepEqual(tutoie, [], `Veillée de l'équipe au « tu » :\n${tutoie.join('\n')}`);
+  const vouvoie = tu
+    .filter(([, texte]) => VOUVOIEMENT_RE.test(texte))
+    .map(([k, x]) => `${k} : ${x}`);
+  assert.deepEqual(vouvoie, [], `Veillée d'un élève au « vous » :\n${vouvoie.join('\n')}`);
+  // Les consignes de l'équipe, mot pour mot (sources/textes.md, section 4.2).
+  const consigne = (cle) => vous.find(([k]) => k === cle)?.[1];
+  assert.equal(
+    consigne('retisser'),
+    'Reliez les cartes : chaque flèche va de celui qui est mangé vers celui qui mange. Touchez une carte, puis celle qui la mange.',
+  );
+  assert.equal(
+    consigne('ranger:pays'),
+    'Lisez l’indice de chaque carte, puis rangez-la dans le pays où elle vit.',
   );
 });

@@ -1,5 +1,5 @@
 {
-  "format": "olu-lignes v2 — commentateur de match ; {equipe} nom d'équipe, {n} nombre, {biome} nom du biome ; moment `oiseau` = après le passage de l'oiseau (Olu se fige pendant) ; moment `erreur` = erreur volontaire avec sa correction ; moment `bourse_pleine` = au moins 3 membres d'une équipe au plafond, dit une fois par séance à l'écran d'équipe (E5) ; moment `premiere_fois` = dite une seule fois par partie (ou par équipe quand la ligne porte {equipe}), à la première occurrence de l'évènement `cle` ; `seance_escalier` = séance du chapitre 1 où la nouveauté s'ouvre (0 = hors escalier) (M8) ; `quand` (facultatif) = conditions sur l'évènement, toutes à tenir, pour que la ligne se dise : `evenement`, `verdict`, `correct`, `faces`, `des`, `pourUneAutre`, `sort`, `raison`, `sansEffet` (src/shared/glOluQuandCore.js), une ligne précise passe avant une générique ; {case} nom de la case d'arrivée (moment `arrivee`) ; moments `main` (la main passe), `question_posee`, `arrivee`, `sonde` (par verdict), `camp` (lot L1)",
+  "format": "olu-lignes v2 — commentateur de match ; {equipe} nom d'équipe, {n} nombre, {biome} nom du biome ; moment `oiseau` = après le passage de l'oiseau (Olu se fige pendant) ; moment `erreur` = erreur volontaire avec sa correction ; moment `bourse_pleine` = au moins 3 membres d'une équipe au plafond, dit une fois par séance à l'écran d'équipe (E5) ; moment `premiere_fois` = dite une seule fois par partie (ou par équipe quand la ligne porte {equipe}), à la première occurrence de l'évènement `cle` ; `seance_escalier` = séance du chapitre 1 où la nouveauté s'ouvre (0 = hors escalier) (M8) ; `quand` (facultatif) = conditions sur l'évènement, toutes à tenir, pour que la ligne se dise : `evenement`, `verdict`, `correct`, `faces`, `des`, `pourUneAutre`, `sort`, `raison`, `sansEffet` (src/shared/glOluQuandCore.js), une ligne précise passe avant une générique ; {case} nom de la case d'arrivée (moment `arrivee`) ; moments `main` (la main passe), `question_posee`, `arrivee`, `sonde` (par verdict), `camp` (lot L1) ; moment `veillee` = dit à l'ouverture de la veillée, après « Tour terminé » (chantier recette, DEC-133)",
   "lignes": [
     {
       "id": "olu-01",
@@ -968,6 +968,20 @@
       "moment": "peripetie",
       "expression": "joie",
       "texte": "Encore une péripétie ! Un voyage sans surprise, ce serait bien long.",
+      "variables": []
+    },
+    {
+      "id": "olu-105",
+      "moment": "veillee",
+      "expression": "joie",
+      "texte": "La veillée commence. Un défi réussi, et une page se révèle sur le paysage.",
+      "variables": []
+    },
+    {
+      "id": "olu-106",
+      "moment": "veillee",
+      "expression": "pensif",
+      "texte": "Ici, on se met d'accord, puis on vérifie ensemble.",
       "variables": []
     },
     {

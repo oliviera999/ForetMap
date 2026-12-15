@@ -71,10 +71,17 @@ function solution(biome, niveau) {
   ];
 }
 
+/** Placer, puis « Vérifier ensemble » (DEC-132) : la réussite ne se constate qu'à la vérification. */
 async function reussir(token, type, unite, etat) {
   const cree = await ouvrir(token, { type, unite });
   assert.equal(cree.status, 201, JSON.stringify(cree.body));
-  const res = await sauver(token, cree.body.defi.id, cree.body.defi.revision, etat);
+  const pose = await sauver(token, cree.body.defi.id, cree.body.defi.revision, etat);
+  assert.equal(pose.status, 200, JSON.stringify(pose.body));
+  assert.equal(pose.body.defi.statut, 'en_cours', 'aucun verdict avant la vérification');
+  const res = await sauver(token, cree.body.defi.id, pose.body.defi.revision, {
+    ...etat,
+    verifie: true,
+  });
   assert.equal(res.status, 200, JSON.stringify(res.body));
   assert.equal(res.body.defi.statut, 'reussi', JSON.stringify(res.body.defi).slice(0, 400));
   return res.body;
@@ -196,33 +203,68 @@ test('Retisser : classement de ses flèches, sauvegarde stricte, fin de niveau �
   const repris = await ouvrir(gnome.token, { type: 'retisser', unite: 'jungle_afc:5' });
   assert.equal(repris.body.defi.id, defi.id);
 
-  // Une flèche à l'envers et une flèche non prévue : expliquées, jamais refusées.
+  // Vérifier sans aucune flèche : refusé (DEC-132), rien n'est écrit.
+  const vide = await sauver(gnome.token, defi.id, 0, { fleches: [], verifie: true });
+  assert.equal(vide.status, 409, JSON.stringify(vide.body));
+  assert.equal(vide.body.code, 'DEFI_VERIFIER_INCOMPLET');
+  assert.equal(vide.body.error, 'Placez toutes les cartes avant de vérifier.');
+
+  // Une flèche à l'envers et une flèche non prévue : posées sans aucun verdict.
+  const deuxFleches = [
+    { de: 'SP0023', vers: 'SP0045' },
+    { de: 'DEC', vers: 'SP0045' },
+  ];
   const essai = await sauver(gnome.token, defi.id, 0, {
-    fleches: [
-      { de: 'SP0023', vers: 'SP0045' },
-      { de: 'DEC', vers: 'SP0045' },
-      { de: 'SP0045', vers: 'INCONNUE' },
-    ],
+    fleches: [...deuxFleches, { de: 'SP0045', vers: 'INCONNUE' }],
     positions: { SP0045: { x: 250, y: 12.34 } },
     intrus: 'écarté',
+    verdict: {
+      n: 9,
+      complet: true,
+      fleches: [{ de: 'DEC', vers: 'SP0045', classement: 'trouvee' }],
+    },
   });
   assert.equal(essai.status, 200, JSON.stringify(essai.body));
   assert.deepEqual(
-    essai.body.defi.fleches.map((f) => f.classement),
-    ['inversee', 'a_discuter'],
+    essai.body.defi.fleches.map((f) => [f.classement, f.message]),
+    [
+      ['posee', ''],
+      ['posee', ''],
+    ],
   );
-  assert.match(essai.body.defi.fleches[0].message, /de celui qui est mangé vers celui qui mange/);
+  assert.equal(essai.body.defi.posees, 2);
+  assert.equal(essai.body.defi.manquent, null);
+  assert.equal(essai.body.defi.verifications, 0, 'le verdict de l’écran est ignoré');
   assert.deepEqual(essai.body.defi.positions, { SP0045: { x: 100, y: 12.3 } });
   assert.equal(essai.body.defi.revision, 1);
   assert.equal(essai.body.defi.complet, false);
   assert.equal(essai.body.reussite, null);
 
+  // « Vérifier ensemble » : le sens s'explique, un lien non prévu reçoit « Pas encore. », et
+  // le nombre de liens qui manquent est dit.
+  const verifie = await sauver(gnome.token, defi.id, 1, { fleches: deuxFleches, verifie: true });
+  assert.equal(verifie.status, 200, JSON.stringify(verifie.body));
+  assert.deepEqual(
+    verifie.body.defi.fleches.map((f) => f.classement),
+    ['inversee', 'a_discuter'],
+  );
+  assert.equal(
+    verifie.body.defi.fleches[0].message,
+    'Regarde le sens : la flèche va de celui qui est mangé vers celui qui mange.',
+  );
+  assert.equal(verifie.body.defi.fleches[1].message, 'Pas encore.');
+  assert.ok(verifie.body.defi.manquent >= 1);
+  assert.equal(verifie.body.defi.verifications, 1);
+  assert.equal(verifie.body.defi.statut, 'en_cours');
+
   // Révision dépassée (un autre appareil a enregistré) : 409, rien n'est écrit.
   const conflit = await sauver(gnome.token, defi.id, 0, { fleches: [] });
   assert.equal(conflit.status, 409, JSON.stringify(conflit.body));
   assert.equal(conflit.body.code, 'edit_conflict');
-  assert.equal(conflit.body.revision, 1);
-  assert.equal((await voir(gnome.token, defi.id)).body.defi.fleches.length, 2);
+  assert.equal(conflit.body.revision, 2);
+  const relu = (await voir(gnome.token, defi.id)).body.defi;
+  assert.equal(relu.fleches.length, 2);
+  assert.equal(relu.fleches[0].classement, 'inversee', 'le verdict se relit');
   const sansRevision = await request(app)
     .put(api(`/defis/${defi.id}`))
     .set(auth(gnome.token))
@@ -233,11 +275,21 @@ test('Retisser : classement de ses flèches, sauvegarde stricte, fin de niveau �
   const trop = [];
   for (const de of defi.cartes)
     for (const vers of defi.cartes) trop.push({ de: de.code, vers: vers.code });
-  const borne = await sauver(gnome.token, defi.id, 1, { fleches: [...trop, ...trop, ...trop] });
+  const borne = await sauver(gnome.token, defi.id, 2, { fleches: [...trop, ...trop, ...trop] });
   assert.ok(borne.body.defi.fleches.length <= 60);
 
-  const fin = await sauver(gnome.token, defi.id, 2, { fleches: solution('jungle_afc', 5) });
+  // La solution posée ne réussit pas seule : il faut vérifier.
+  const posee = await sauver(gnome.token, defi.id, 3, { fleches: solution('jungle_afc', 5) });
+  assert.equal(posee.body.defi.statut, 'en_cours');
+  assert.equal(posee.body.defi.complet, false);
+  assert.ok(posee.body.defi.fleches.every((f) => f.classement === 'posee'));
+  const fin = await sauver(gnome.token, defi.id, 4, {
+    fleches: solution('jungle_afc', 5),
+    verifie: true,
+  });
   assert.equal(fin.status, 200, JSON.stringify(fin.body));
+  assert.equal(fin.body.defi.verifications, 2);
+  assert.equal(fin.body.defi.manquent, 0);
   assert.equal(fin.body.defi.statut, 'reussi');
   assert.equal(fin.body.defi.complet, true);
   const { piste, lumiere, ...reussite } = fin.body.reussite;
@@ -305,7 +357,10 @@ test('Retisser : classement de ses flèches, sauvegarde stricte, fin de niveau �
   assert.ok(!libelle.body.includes('joueur-'));
 
   // Enregistrer à nouveau un défi réussi ne récompense pas deux fois ; le niveau 7 s'ouvre.
-  const encore = await sauver(gnome.token, defi.id, 3, { fleches: solution('jungle_afc', 5) });
+  const encore = await sauver(gnome.token, defi.id, 5, {
+    fleches: solution('jungle_afc', 5),
+    verifie: true,
+  });
   assert.equal(encore.body.reussite, null);
   const liste = await lister(gnome.token);
   const niveau7 = liste.body.defis.find((d) => d.unite === 'jungle_afc:7');
@@ -400,6 +455,14 @@ test('La trame altérée : réseau déjà tissé, « Pas encore » sans la répo
   const brouillon = await sauver(licorne.token, defi.id, 0, { predictions: justes });
   assert.equal(brouillon.body.defi.verification, null);
   assert.equal(brouillon.body.defi.statut, 'en_cours');
+  // Vérifier avec une carte sans prédiction : refusé.
+  const { [zebre]: _sansZebre, ...presqueTout } = justes;
+  const incomplet = await sauver(licorne.token, defi.id, 1, {
+    predictions: presqueTout,
+    verifie: true,
+  });
+  assert.equal(incomplet.status, 409);
+  assert.equal(incomplet.body.code, 'DEFI_VERIFIER_INCOMPLET');
   const presque = await sauver(licorne.token, defi.id, 1, {
     predictions: { ...justes, [zebre]: 'disparait' },
     verifie: true,
@@ -407,8 +470,23 @@ test('La trame altérée : réseau déjà tissé, « Pas encore » sans la répo
   assert.equal(presque.body.defi.complet, false);
   const carte = presque.body.defi.verification.find((c) => c.code === zebre);
   assert.deepEqual(carte, { code: zebre, juste: false, message: 'Pas encore.' });
+  // La carte fausse retourne à la pile ; les justes restent fixées, même si l'écran les change.
+  assert.equal(presque.body.defi.predictions[zebre], undefined);
   assert.equal(presque.body.defi.pourAllerPlusLoin, null);
-  const fin = await sauver(licorne.token, defi.id, 2, { predictions: justes, verifie: true });
+  const autre = model.cartes.find((c) => c.code !== lion && c.code !== zebre).code;
+  const deplace = await sauver(licorne.token, defi.id, 2, {
+    predictions: { ...justes, [autre]: justes[autre] === 'rien' ? 'augmente' : 'rien' },
+  });
+  assert.equal(deplace.body.defi.predictions[autre], justes[autre]);
+  // Reposée, la carte fausse perd son verdict, et elle seule.
+  assert.equal(
+    deplace.body.defi.verification.find((c) => c.code === zebre),
+    undefined,
+    'le verdict de la carte reposée est effacé',
+  );
+  assert.ok(deplace.body.defi.verification.find((c) => c.code === autre)?.juste);
+  assert.equal(deplace.body.defi.statut, 'en_cours');
+  const fin = await sauver(licorne.token, defi.id, 3, { predictions: justes, verifie: true });
   assert.equal(fin.body.defi.statut, 'reussi');
   assert.ok(fin.body.defi.verification.every((c) => c.juste && c.message !== 'Pas encore.'));
   assert.match(fin.body.defi.pourAllerPlusLoin, /^Avec plus de /);
@@ -424,11 +502,14 @@ test('Les fils cachés et Réparer : mêmes règles ; la leçon n’arrive qu’
   assert.equal(f.body.defi.liens, undefined);
   const inverse = await sauver(licorne.token, f.body.defi.id, 0, {
     fleches: [{ de: 'B', vers: 'A' }],
+    verifie: true,
   });
   assert.equal(inverse.body.defi.fleches[0].classement, 'inversee');
   assert.match(inverse.body.defi.fleches[0].message, /de la cause vers son effet/);
+  assert.equal(inverse.body.defi.manquent, fils.liens.length);
   const finFils = await sauver(licorne.token, f.body.defi.id, 1, {
     fleches: fils.liens.map((l) => ({ de: l.de, vers: l.vers })),
+    verifie: true,
   });
   assert.equal(finFils.body.defi.statut, 'reussi');
 
@@ -441,19 +522,32 @@ test('Les fils cachés et Réparer : mêmes règles ; la leçon n’arrive qu’
     defi.aClasser.every((e) => e.categorie === undefined),
     'les catégories restent au serveur',
   );
+  // DEC-134 : chaque espèce à ranger est servie avec son indice.
+  const indices = Object.fromEntries(ch.a_classer.map((e) => [e.code, e.indice]));
+  assert.ok(defi.aClasser.every((e) => e.indice && e.indice === indices[e.code]));
   assert.equal(defi.lecon, null);
   assert.deepEqual(defi.especes, []);
   const bon = Object.fromEntries(ch.a_classer.map((e) => [e.code, e.categorie]));
-  const mal = await sauver(autreGnome.token, defi.id, 0, {
-    rangement: { ...bon, [ch.a_classer[0].code]: 'pas_menace' },
+  const premier = ch.a_classer[0].code;
+  const faux = bon[premier] === 'pas_menace' ? 'fragile' : 'pas_menace';
+  // Placer sans vérifier : aucun verdict, même tout juste.
+  const place = await sauver(autreGnome.token, defi.id, 0, { rangement: bon });
+  assert.equal(place.body.defi.rangementVerifie, null);
+  assert.equal(place.body.defi.rangementComplet, false);
+  assert.equal(place.body.defi.lecon, null);
+  const mal = await sauver(autreGnome.token, defi.id, 1, {
+    rangement: { ...bon, [premier]: faux },
+    verifie: true,
   });
   assert.equal(mal.body.defi.rangementComplet, false);
   assert.equal(mal.body.defi.lecon, null);
   assert.equal(
-    mal.body.defi.rangementVerifie.find((c) => c.code === ch.a_classer[0].code).message,
+    mal.body.defi.rangementVerifie.find((c) => c.code === premier).message,
     'Pas encore.',
   );
-  const range = await sauver(autreGnome.token, defi.id, 1, { rangement: bon });
+  assert.equal(mal.body.defi.rangement[premier], undefined, 'rendue à la pile');
+  assert.equal(mal.body.defi.verifications, 1);
+  const range = await sauver(autreGnome.token, defi.id, 2, { rangement: bon, verifie: true });
   assert.equal(range.body.defi.rangementComplet, true);
   assert.equal(range.body.defi.lecon, ch.lecon);
   assert.equal(range.body.defi.especes.length, ch.especes.length);
@@ -465,12 +559,17 @@ test('Les fils cachés et Réparer : mêmes règles ; la leçon n’arrive qu’
   assert.equal(range.body.defi.requises, 2);
   assert.equal(range.body.defi.statut, 'en_cours');
   const [e1, e2] = ch.especes;
-  const fin = await sauver(autreGnome.token, defi.id, 2, {
+  const etatFinal = {
     rangement: bon,
     leconLue: true,
     mesures: { [e1.code]: [e1.mesures[0]], [e2.code]: [e2.mesures[0]] },
     pourquoi: 'p'.repeat(400),
-  });
+  };
+  // Les mesures choisies ne réussissent pas seules : on les vérifie à leur tour.
+  const choisies = await sauver(autreGnome.token, defi.id, 3, etatFinal);
+  assert.equal(choisies.body.defi.statut, 'en_cours');
+  assert.deepEqual(choisies.body.defi.mesuresVerifiees, []);
+  const fin = await sauver(autreGnome.token, defi.id, 4, { ...etatFinal, verifie: true });
   assert.equal(fin.body.defi.statut, 'reussi');
   assert.equal(fin.body.defi.pourquoi.length, 280);
 
@@ -517,6 +616,7 @@ test('indices : gratuits, en échelle, sans effet sur la récompense', async () 
   const fin = await sauver(autreGnome.token, id, 0, {
     fleches: solution('jungle_afc', 5),
     indices: 0,
+    verifie: true,
   });
   assert.equal(fin.body.defi.indices, 4);
   assert.equal(fin.body.reussite.premiere, true);
@@ -565,6 +665,7 @@ test('mode équipe : tablette hors tour ou prof ; chaque membre présent est com
   assert.equal((await voir(autreTablette.token, cree.body.defi.id)).status, 403);
   const fin = await sauver(tablette.token, cree.body.defi.id, 0, {
     fleches: solution('jungle_afc', 5),
+    verifie: true,
   });
   assert.equal(fin.status, 200, JSON.stringify(fin.body));
   assert.equal(fin.body.defi.statut, 'reussi');
@@ -593,10 +694,17 @@ test('mode équipe : tablette hors tour ou prof ; chaque membre présent est com
   assert.equal(prof.status, 201, JSON.stringify(prof.body));
   assert.equal(prof.body.defi.mode, 'equipe');
   const parLeProf = await sauver(ctx.adminToken, prof.body.defi.id, 0, {
-    fleches: [{ de: 'A', vers: 'B' }],
+    fleches: [
+      { de: 'A', vers: 'B' },
+      { de: 'C', vers: 'B' },
+    ],
+    verifie: true,
   });
   assert.equal(parLeProf.status, 200);
   assert.equal(parLeProf.body.defi.trouvees, 1);
+  // En équipe, l'écran parle à l'équipe : « Regardez le sens », au « vous ».
+  const aLEnvers = parLeProf.body.defi.fleches.find((f) => f.classement === 'inversee');
+  if (aLEnvers) assert.match(aLEnvers.message, /^Regardez le sens/);
   const listeProf = await lister(ctx.adminToken, `?teamId=${team(3).id}`);
   assert.equal(listeProf.body.mode, 'equipe');
   assert.deepEqual(listeProf.body.types.map(rubrique), ['alteree', 'fils', ...COMMUNS]);
@@ -938,14 +1046,34 @@ test('Le bon rôle : « Pas encore. » sans la réponse, le pourquoi d’une car
   });
   assert.equal(essai.status, 200, JSON.stringify(essai.body));
   assert.deepEqual(essai.body.defi.rangement, { [a.code]: a.categorie, [b.code]: autre });
-  assert.deepEqual(essai.body.defi.rangementVerifie, [
+  assert.deepEqual(essai.body.defi.rangementVerifie, [], 'aucun verdict avant de vérifier');
+  // Vérifier avant que tout soit placé : refusé.
+  const tropTot = await sauver(licorneC.token, defi.id, 1, {
+    rangement: { [a.code]: a.categorie, [b.code]: autre },
+    verifie: true,
+  });
+  assert.equal(tropTot.status, 409);
+  assert.equal(tropTot.body.code, 'DEFI_VERIFIER_INCOMPLET');
+  const juste = Object.fromEntries(jeu.cartes.map((c) => [c.code, c.categorie]));
+  const verifie = await sauver(licorneC.token, defi.id, 1, {
+    rangement: { ...juste, [b.code]: autre },
+    verifie: true,
+  });
+  assert.equal(verifie.status, 200, JSON.stringify(verifie.body));
+  const verdicts = verifie.body.defi.rangementVerifie;
+  assert.deepEqual(
+    verdicts.find((c) => c.code === a.code),
     { code: a.code, juste: true, message: a.pourquoi },
+  );
+  assert.deepEqual(
+    verdicts.find((c) => c.code === b.code),
     { code: b.code, juste: false, message: 'Pas encore.' },
-  ]);
-  assert.equal(essai.body.defi.statut, 'en_cours');
-  assert.equal(essai.body.defi.bilan, null);
+  );
+  assert.equal(verifie.body.defi.rangement[b.code], undefined, 'rendue à la pile');
+  assert.equal(verifie.body.defi.statut, 'en_cours');
+  assert.equal(verifie.body.defi.bilan, null);
   assert.ok(
-    !JSON.stringify(essai.body).includes(b.pourquoi),
+    !JSON.stringify(verifie.body).includes(b.pourquoi),
     'le pourquoi d’une carte mal rangée reste au serveur',
   );
   // Indices : comment chercher, jamais la colonne d'une carte.
@@ -955,9 +1083,7 @@ test('Le bon rôle : « Pas encore. » sans la réponse, le pourquoi d’une car
   assert.equal(indice.status, 200, JSON.stringify(indice.body));
   assert.match(indice.body.indice.message, /chaque être vivant a un rôle/);
 
-  const fin = await sauver(licorneC.token, defi.id, 1, {
-    rangement: Object.fromEntries(jeu.cartes.map((c) => [c.code, c.categorie])),
-  });
+  const fin = await sauver(licorneC.token, defi.id, 2, { rangement: juste, verifie: true });
   assert.equal(fin.body.defi.statut, 'reussi', JSON.stringify(fin.body.defi).slice(0, 300));
   assert.equal(fin.body.defi.bilan, jeu.bilan);
   assert.equal(fin.body.reussite.premiere, true);
@@ -993,6 +1119,7 @@ test('Le bon pays : un indice par carte, les pays du registre des biomes ; Les f
   assert.match(indice.body.indice.message, /l’indice dit comment elle vit/);
   const finPays = await sauver(autreGnome.token, p.body.defi.id, 0, {
     rangement: Object.fromEntries(pays.cartes.map((c) => [c.code, c.categorie])),
+    verifie: true,
   });
   assert.equal(finPays.body.defi.statut, 'reussi');
   assert.equal(finPays.body.defi.bilan, pays.bilan);
@@ -1006,6 +1133,7 @@ test('Le bon pays : un indice par carte, les pays du registre des biomes ; Les f
   const [premier] = adapt.liens;
   const inverse = await sauver(autreGnome.token, a.body.defi.id, 0, {
     fleches: [{ de: premier.vers, vers: premier.de }],
+    verifie: true,
   });
   assert.equal(inverse.body.defi.fleches[0].classement, 'inversee');
   assert.match(inverse.body.defi.fleches[0].message, /part du milieu/);
@@ -1015,6 +1143,7 @@ test('Le bon pays : un indice par carte, les pays du registre des biomes ; Les f
   assert.match(aide.body.indice.message, /part du milieu/);
   const finAdapt = await sauver(autreGnome.token, a.body.defi.id, 1, {
     fleches: adapt.liens.map((l) => ({ de: l.de, vers: l.vers })),
+    verifie: true,
   });
   assert.equal(finAdapt.body.defi.statut, 'reussi');
   assert.match(finAdapt.body.defi.critere, /mène à l’espèce qui y répond/);
@@ -1171,6 +1300,7 @@ test('ordre servi (API) : les fils de l’adaptation arrivent mélangés, le mê
   if (defi.statut !== 'reussi') {
     const fin = await sauver(dernier.token, defi.id, defi.revision, {
       fleches: adapt.liens.map((l) => ({ de: l.de, vers: l.vers })),
+      verifie: true,
     });
     assert.equal(fin.body.defi.statut, 'reussi', JSON.stringify(fin.body).slice(0, 300));
     assert.equal(ordreDe(fin).join(' '), ordres[ordres.length - 1], 'réussi, le même ordre');
@@ -1231,6 +1361,7 @@ test('Lumière venue de la Trame : plafonnée au palier de la partie ; au plafon
     assert.equal(ouvert.status, 201, JSON.stringify(ouvert.body));
     const fin = await sauver(ctx.adminToken, ouvert.body.defi.id, ouvert.body.defi.revision, {
       fleches: fleches.map((l) => ({ de: l.de, vers: l.vers })),
+      verifie: true,
     });
     assert.equal(fin.status, 200, JSON.stringify(fin.body));
     assert.equal(fin.body.defi.statut, 'reussi');

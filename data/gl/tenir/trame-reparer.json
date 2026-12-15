@@ -31,12 +31,12 @@
     {"code": "SP0103", "menace": "Son territoire est coupé en morceaux par les champs et les routes.", "mesures": ["M1", "M9"]}
    ],
    "a_classer": [
-    {"code": "SP0023", "categorie": "en_danger"},
-    {"code": "SP0107", "categorie": "en_danger"},
-    {"code": "SP0095", "categorie": "fragile"},
-    {"code": "SP0097", "categorie": "fragile"},
-    {"code": "SP0099", "categorie": "pas_menace"},
-    {"code": "SP0101", "categorie": "pas_menace"}
+    {"code": "SP0023", "categorie": "en_danger", "indice": "Sa forêt est coupée et on le chasse pour sa viande : il en reste de moins en moins."},
+    {"code": "SP0107", "categorie": "en_danger", "indice": "Beaucoup meurent en mangeant des carcasses empoisonnées : on en voit bien moins qu'avant."},
+    {"code": "SP0095", "categorie": "fragile", "indice": "Il vit encore dans les grands parcs, mais il a disparu de nombreuses régions."},
+    {"code": "SP0097", "categorie": "fragile", "indice": "On la voit encore dans les savanes, mais ses troupeaux ont beaucoup diminué en trente ans."},
+    {"code": "SP0099", "categorie": "pas_menace", "indice": "Plus d'un million de gnous traversent chaque année les plaines de l'Est africain."},
+    {"code": "SP0101", "categorie": "pas_menace", "indice": "Elle vit dans presque toute l'Afrique, même près des villages."}
    ],
    "lecon": "Sous les tropiques, beaucoup de grandes espèces sont déjà en danger : la forêt recule et le braconnage continue."
   },
@@ -50,12 +50,12 @@
     {"code": "SP0166", "menace": "On capture les petits pour les vendre, et sa forêt recule.", "mesures": ["M10", "M1", "M3"]}
    ],
    "a_classer": [
-    {"code": "SP0003", "categorie": "en_danger"},
-    {"code": "SP0166", "categorie": "en_danger"},
-    {"code": "SP0005", "categorie": "fragile"},
-    {"code": "SP0170", "categorie": "fragile"},
-    {"code": "SP0001", "categorie": "pas_menace"},
-    {"code": "SP0163", "categorie": "pas_menace"}
+    {"code": "SP0003", "categorie": "en_danger", "indice": "Il en reste quelques centaines à peine dans le désert."},
+    {"code": "SP0166", "categorie": "en_danger", "indice": "Ses forêts de cèdres reculent, et on capture des petits pour les vendre."},
+    {"code": "SP0005", "categorie": "fragile", "indice": "On la croise encore, mais la chasse et les troupeaux la font reculer."},
+    {"code": "SP0170", "categorie": "fragile", "indice": "Il plane encore dans quelques montagnes, mais il est devenu rare."},
+    {"code": "SP0001", "categorie": "pas_menace", "indice": "On le trouve dans tout le Sahara, souvent près des campements."},
+    {"code": "SP0163", "categorie": "pas_menace", "indice": "Il est si nombreux qu'il vient retourner les champs, et même les jardins."}
    ],
    "lecon": "Au désert et autour de la Méditerranée, les espèces menacées le sont surtout par la chasse, les troupeaux et la sécheresse."
   },
@@ -68,12 +68,12 @@
     {"code": "SP0233", "menace": "Les landes brûlent ou disparaissent sous les cultures.", "mesures": ["M3", "M1"]}
    ],
    "a_classer": [
-    {"code": "SP0241", "categorie": "en_danger"},
-    {"code": "SP0081", "categorie": "fragile"},
-    {"code": "SP0240", "categorie": "fragile"},
-    {"code": "SP0233", "categorie": "fragile"},
-    {"code": "SP0069", "categorie": "pas_menace"},
-    {"code": "SP0243", "categorie": "pas_menace"}
+    {"code": "SP0241", "categorie": "en_danger", "indice": "Il ne vit que dans des prés humides où poussent une plante et une fourmi bien précises : ces prés disparaissent."},
+    {"code": "SP0081", "categorie": "fragile", "indice": "Sa larve a besoin de vieux bois mort, qu'on enlève souvent des forêts."},
+    {"code": "SP0240", "categorie": "fragile", "indice": "Sa chenille ne mange qu'une plante des prés humides : quand on les draine, il recule."},
+    {"code": "SP0233", "categorie": "fragile", "indice": "En France, elle est devenue bien plus rare en trente ans."},
+    {"code": "SP0069", "categorie": "pas_menace", "indice": "On le voit souvent au bord des forêts et des champs, partout en Europe."},
+    {"code": "SP0243", "categorie": "pas_menace", "indice": "Elle couvre des landes entières, de la Bretagne à l'Écosse."}
    ],
    "lecon": "Près de chez nous, ce sont souvent de petites espèces discrètes qui sont fragiles : un papillon, un scarabée, un oiseau des landes."
   },
@@ -84,12 +84,12 @@
     {"code": "SP0049", "menace": "La banquise, son terrain de chasse, fond.", "mesures": ["M8"]}
    ],
    "a_classer": [
-    {"code": "SP0047", "categorie": "fragile"},
-    {"code": "SP0049", "categorie": "fragile"},
-    {"code": "SP0052", "categorie": "pas_menace"},
-    {"code": "SP0050", "categorie": "pas_menace"},
-    {"code": "SP0137", "categorie": "pas_menace"},
-    {"code": "SP0142", "categorie": "pas_menace"}
+    {"code": "SP0047", "categorie": "fragile", "indice": "Les troupeaux sont encore immenses, mais beaucoup diminuent depuis trente ans."},
+    {"code": "SP0049", "categorie": "fragile", "indice": "Il chasse sur la banquise, et la banquise fond plus tôt chaque printemps."},
+    {"code": "SP0052", "categorie": "pas_menace", "indice": "Certaines années, la toundra en grouille."},
+    {"code": "SP0050", "categorie": "pas_menace", "indice": "On le trouve tout autour du pôle Nord, d'un continent à l'autre."},
+    {"code": "SP0137", "categorie": "pas_menace", "indice": "Il est nombreux dans les forêts du Nord, du Canada à la Sibérie."},
+    {"code": "SP0142", "categorie": "pas_menace", "indice": "Presque disparu il y a cent ans, il est revenu dans beaucoup de rivières."}
    ],
    "lecon": "Dans les Grands Froids, presque aucune espèce n'est classée « en danger » aujourd'hui. Pourtant leur milieu change très vite : la liste des espèces menacées se révise régulièrement."
   }

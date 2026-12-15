@@ -15,12 +15,12 @@
         {
           "code": "consommateur",
           "nom": "Consommateur",
-          "aide": "mange d'autres êtres vivants, vivants ou morts"
+          "aide": "mange d'autres êtres vivants, ou leurs restes"
         },
         {
           "code": "decomposeur",
           "nom": "Décomposeur",
-          "aide": "transforme la matière morte et la rend au sol"
+          "aide": "champignon ou bactérie : transforme la matière morte en éléments pour le sol"
         }
       ]
     },
@@ -87,8 +87,8 @@
         {
           "code": "DEC-TERMITES",
           "nom": "Termites du bois mort",
-          "categorie": "decomposeur",
-          "pourquoi": "Ils mangent le bois mort et le rendent au sol.",
+          "categorie": "consommateur",
+          "pourquoi": "Ils mangent le bois mort : ce sont des consommateurs, et leurs déchets nourrissent les décomposeurs.",
           "generique": true
         }
       ],
@@ -141,14 +141,21 @@
         {
           "code": "SP0109",
           "nom": "Termite (Macrotermes)",
-          "categorie": "decomposeur",
-          "pourquoi": "Il transforme l'herbe sèche et le bois mort : la matière retourne au sol."
+          "categorie": "consommateur",
+          "pourquoi": "Il mange l'herbe sèche et le bois mort : c'est un consommateur. Il cultive même un champignon dans sa termitière pour l'aider à digérer."
         },
         {
           "code": "DEC-BOUSIER",
           "nom": "Bousier",
+          "categorie": "consommateur",
+          "pourquoi": "Ce scarabée mange les bouses et les enterre : c'est un consommateur, qui apporte la matière aux décomposeurs du sol.",
+          "generique": true
+        },
+        {
+          "code": "DEC-BACTERIES",
+          "nom": "Bactéries du sol",
           "categorie": "decomposeur",
-          "pourquoi": "Ce scarabée enterre et mange les bouses : il les rend au sol, où les plantes les reprennent.",
+          "pourquoi": "Invisibles, elles transforment ce qui reste de l'herbe, des bouses et des animaux morts en éléments que les racines reprennent.",
           "generique": true
         }
       ],
@@ -208,8 +215,8 @@
         {
           "code": "DEC-TENEBRION",
           "nom": "Scarabée ténébrion",
-          "categorie": "decomposeur",
-          "pourquoi": "Il grignote les débris de plantes mortes que le vent rassemble au pied des dunes.",
+          "categorie": "consommateur",
+          "pourquoi": "Il grignote les débris de plantes mortes au pied des dunes : il mange de la matière morte, c'est un consommateur.",
           "generique": true
         }
       ],
@@ -269,8 +276,8 @@
         {
           "code": "DEC-CLOPORTES",
           "nom": "Cloportes",
-          "categorie": "decomposeur",
-          "pourquoi": "Ils grignotent les feuilles mortes de la litière et les réduisent en miettes.",
+          "categorie": "consommateur",
+          "pourquoi": "Ils mangent les feuilles mortes et les réduisent en miettes : des consommateurs, qui préparent le travail des champignons.",
           "generique": true
         }
       ],
@@ -323,14 +330,21 @@
         {
           "code": "SP0262",
           "nom": "Lombric commun",
-          "categorie": "decomposeur",
-          "pourquoi": "Il avale les feuilles mortes avec la terre et les rend au sol."
+          "categorie": "consommateur",
+          "pourquoi": "Il avale les feuilles mortes avec la terre : c'est un consommateur, qui mélange le sol et aide les décomposeurs."
         },
         {
           "code": "SP0081",
           "nom": "Lucane cerf-volant",
+          "categorie": "consommateur",
+          "pourquoi": "Sa larve mange du bois mort pendant plusieurs années : c'est un consommateur."
+        },
+        {
+          "code": "DEC-CHAMPIGNONS",
+          "nom": "Champignons de la litière",
           "categorie": "decomposeur",
-          "pourquoi": "Sa larve mange du bois mort pendant plusieurs années."
+          "pourquoi": "Leurs filaments transforment les feuilles et les branches tombées en éléments que les racines reprennent.",
+          "generique": true
         }
       ],
       "bilan": "Le lierre n'est pas un parasite : il se sert de l'arbre comme d'une échelle, pas comme d'un repas."
@@ -450,8 +464,8 @@
         {
           "code": "DEC-LITIERE",
           "nom": "Petites bêtes de la litière",
-          "categorie": "decomposeur",
-          "pourquoi": "Elles grignotent les aiguilles tombées et les rendent au sol.",
+          "categorie": "consommateur",
+          "pourquoi": "Elles grignotent les aiguilles tombées : ce sont des consommateurs, qui préparent le travail des champignons.",
           "generique": true
         }
       ],

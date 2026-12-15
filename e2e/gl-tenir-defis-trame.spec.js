@@ -7,11 +7,13 @@ const catalogue = require('../data/gl/tenir/trame-reseaux.json');
 const ranger = require('../data/gl/tenir/trame-ranger.json');
 const adaptations = require('../data/gl/tenir/trame-adaptations.json');
 
-// « Tenir à deux », lot 3 — défis de la Trame.
-// Une tablette d'équipe (Gnomes, hors tour) relève un Retisser niveau 5 de bout en bout ; un
-// téléphone d'élève (Licorne, avec compte) relève une trame altérée en mode liste ; le prof lit
-// le suivi dans sa console. Aucune ressource ne bouge.
-// Captures : docs/captures/tenir-v2/defis-*.png.
+// « Tenir à deux », lot 3 — défis de la Trame ; chantier « recette », lot veillee-1 : la veillée
+// (« Le défi du soir », « Autres défis ») et « Vérifier ensemble » (DEC-132) — on place sans
+// verdict, puis on vérifie.
+// Une tablette d'équipe (Gnomes, hors tour) relève un Retisser niveau 5 de bout en bout, puis
+// « Le bon rôle » par « Vérifier ensemble » ; un téléphone d'élève (Licorne, avec compte) relève
+// une trame altérée en mode liste ; le prof lit le suivi dans sa console. Aucune ressource ne bouge.
+// Captures : docs/captures/tenir-v2/defis-*.png, docs/captures/gl-recette/veillee-1/*.png.
 
 const GL = { 'X-Foretmap-Product': 'gl' };
 const BIOME = 'savane';
@@ -42,6 +44,33 @@ async function semerPagesDeVeillee() {
   }
 }
 
+/** Ouvre un défi de la veillée : « Commencer » s'il est le défi du soir, sinon le tiroir. */
+async function ouvrirDefi(page, type, unite) {
+  await expect(page.getByTestId('gl-defis')).toBeVisible();
+  const bouton = page.getByTestId(`gl-defi-ouvrir-${type}-${unite}`);
+  if (await bouton.count()) {
+    const tiroir = page.getByTestId('gl-veillee-tiroir');
+    if (!(await tiroir.evaluate((el) => el.open))) await tiroir.locator('summary').click();
+    await bouton.click();
+  } else {
+    await page.getByTestId('gl-veillee-commencer').click();
+  }
+  await expect(page.getByTestId('gl-defi')).toBeVisible();
+}
+
+/** « Vérifier ensemble » : le bouton s'allume après le délai de débat (8 s par défaut). */
+async function verifier(page) {
+  const bouton = page.getByTestId('gl-trame-verifier');
+  await expect(bouton).toBeEnabled({ timeout: 20_000 });
+  await bouton.click();
+}
+
+/** Toucher une tuile, puis sa colonne (DEC-135). */
+async function placer(page, code, colonne) {
+  await page.getByTestId(`gl-trame-tuile-bouton-${code}`).click();
+  await page.getByTestId(`gl-trame-ranger-vers-${colonne}`).click();
+}
+
 async function sansIntro(page) {
   await page.addInitScript(() => {
     try {
@@ -69,6 +98,13 @@ test.describe('GL — défis de la Trame', () => {
       data: { value: true },
     });
     expect(leve.ok(), await leve.text()).toBeTruthy();
+    // « Vérifier ensemble » s'allume après le délai de débat (DEC-132) : 8 s, la valeur par
+    // défaut (une autre suite a pu le laisser à 0).
+    const debat = await request.put('/api/gl/admin/settings/gameplay.tenir_delai_debat_secondes', {
+      headers: prof,
+      data: { value: 8 },
+    });
+    expect(debat.ok(), await debat.text()).toBeTruthy();
     const profil = await request.put(api('/tenir/profil'), {
       headers: prof,
       data: { profil: 'complet', overrides: { surface: 'tablette' } },
@@ -102,13 +138,22 @@ test.describe('GL — défis de la Trame', () => {
     });
     expect(acceptee.ok(), await acceptee.text()).toBeTruthy();
     await expect(page.getByTestId('gl-team-session')).toBeVisible();
+    await expect(page.getByTestId('gl-defis-entree-bouton')).toHaveText('La veillée');
     await page.getByTestId('gl-defis-entree-bouton').click();
     await expect(page.getByTestId('gl-defis')).toBeVisible();
-    // Les Gnomes retissent et réparent ; les défis des Licornes ne leur sont pas proposés.
-    await expect(page.getByTestId(`gl-defi-ouvrir-retisser-${BIOME}:5`)).toBeEnabled();
-    await expect(page.getByTestId(`gl-defi-ouvrir-retisser-${BIOME}:7`)).toBeDisabled();
+    // La veillée (DEC-133, DEC-135) : un défi du soir, puis le tiroir « Autres défis ».
+    await expect(page.getByTestId('gl-defis-plein').locator('h2')).toHaveText('La veillée');
+    await expect(page.getByTestId('gl-veillee-sous-titre')).toHaveText('Retissez la Trame');
+    await expect(page.getByTestId('gl-veillee-soir')).toContainText('Le défi du soir');
+    await expect(page.getByTestId('gl-veillee-commencer')).toHaveText('Commencer');
+    await page.screenshot({ path: 'docs/captures/gl-recette/veillee-1/veillee-tablette-1024.png' });
+    // Les Gnomes retissent et réparent ; les défis des Licornes ne leur sont pas proposés. Aucun
+    // niveau fermé n'est montré : seul le prochain (DEC-108).
+    await expect(page.getByTestId(`gl-defi-ouvrir-retisser-${BIOME}:7`)).toHaveCount(0);
+    await expect(page.getByTestId('gl-defis')).not.toContainText('s’ouvre quand');
+    await expect(page.getByTestId('gl-veillee-prochain')).toHaveText('Prochain niveau : 7 cartes');
     await expect(page.locator('[data-testid^="gl-defi-ouvrir-alteree-"]')).toHaveCount(0);
-    await page.getByTestId(`gl-defi-ouvrir-retisser-${BIOME}:5`).click();
+    await ouvrirDefi(page, 'retisser', `${BIOME}:5`);
 
     const board = page.getByTestId('gl-trame-board');
     await expect(board).toBeVisible();
@@ -119,11 +164,18 @@ test.describe('GL — défis de la Trame', () => {
       await page.getByTestId(`gl-trame-carte-${de}`).click();
       await page.getByTestId(`gl-trame-carte-${vers}`).click();
     };
-    // Une flèche dans le mauvais sens : dite, jamais punie — on la retire.
+    // Une flèche dans le mauvais sens : posée sans verdict ; « Vérifier ensemble » la dit — au
+    // « vous », sur l'écran de l'équipe —, jamais punie ; on la retire.
     const [premier] = modele.liens;
     await relier(premier.vers, premier.de);
+    await expect(page.getByTestId('gl-trame-compteur')).toHaveText('1 flèche posée');
+    await expect(page.locator('.gl-trame-legende li.is-posee')).toHaveCount(1);
+    await expect(page.getByTestId('gl-trame-verifier')).toHaveText('Vérifier ensemble');
+    await expect(page.getByTestId('gl-trame-attente')).toContainText('Mettez-vous d’accord');
+    await verifier(page);
     const inversee = page.locator('.gl-trame-legende li.is-inversee');
-    await expect(inversee).toContainText('Regarde le sens');
+    await expect(inversee).toContainText('Regardez le sens');
+    await expect(page.getByTestId('gl-trame-manquent')).toContainText('Il manque encore');
     await page
       .getByRole('button', {
         name: `Retirer la flèche de la carte « ${nom[premier.vers]} » vers la carte « ${nom[premier.de]} »`,
@@ -138,22 +190,119 @@ test.describe('GL — défis de la Trame', () => {
     );
     for (const [i, l] of modele.liens.entries()) {
       await relier(l.de, l.vers);
-      await expect(page.getByTestId('gl-trame-trouvees')).toHaveText(`Liens trouvés : ${i + 1}`);
+      await expect(page.getByTestId('gl-trame-compteur')).toHaveText(
+        i === 0 ? '1 flèche posée' : `${i + 1} flèches posées`,
+      );
     }
-    await expect(page.getByTestId('gl-defi-reussi')).toHaveCount(0);
-    await page.getByTestId('gl-defi').scrollIntoViewIfNeeded();
-    await page.getByTestId('gl-trame-trouvees').scrollIntoViewIfNeeded();
-    await page.screenshot({ path: 'docs/captures/tenir-v2/defis-retisser-tablette.png' });
     await relier(sommet.code, dec);
+    // Tout est posé : rien n'est jugé tant que l'équipe ne vérifie pas.
+    await expect(page.getByTestId('gl-defi-reussi')).toHaveCount(0);
+    await expect(page.locator('.gl-trame-legende li.is-trouvee')).toHaveCount(0);
+    await page.getByTestId('gl-trame-verification').scrollIntoViewIfNeeded();
+    await page.screenshot({ path: 'docs/captures/tenir-v2/defis-retisser-tablette.png' });
+    await page.screenshot({
+      path: 'docs/captures/gl-recette/veillee-1/defi-avant-verification-1024.png',
+    });
+    await verifier(page);
     const reussi = page.getByTestId('gl-defi-reussi');
     await expect(reussi).toBeVisible();
     await expect(reussi).not.toContainText(/gemme|cœur/i);
     await expect(reussi).toBeInViewport();
+    await expect(reussi).toContainText('une page de veillée se révèle sur le paysage');
+    await expect(reussi).toContainText('trouvez-la !');
     await page.screenshot({ path: 'docs/captures/tenir-v2/defis-retisser-reussi.png' });
-    // Retour à la liste : le niveau suivant s'est ouvert.
+    await page.screenshot({
+      path: 'docs/captures/gl-recette/veillee-1/defi-apres-verification-1024.png',
+    });
+    // Retour à la veillée : le niveau suivant s'est ouvert.
     await page.getByRole('button', { name: 'Retour aux défis' }).click();
-    await expect(page.getByTestId(`gl-defi-ouvrir-retisser-${BIOME}:7`)).toBeEnabled();
+    await expect(page.getByTestId('gl-defis')).toBeVisible();
+    const sept = page.getByTestId(`gl-defi-ouvrir-retisser-${BIOME}:7`);
+    if (!(await sept.count())) {
+      await expect(page.getByTestId('gl-veillee-soir-nom')).toContainText('7 cartes');
+    }
+
+    // « Le bon rôle » par « Vérifier ensemble » : une carte à côté revient à la pile.
+    const jeuRole = ranger.jeux.find((j) => j.code === `role-${BIOME}`);
+    await ouvrirDefi(page, 'ranger', `role:${BIOME}`);
+    await expect(page.getByTestId('gl-trame-tout-placer')).toHaveText(
+      'Placez toutes les cartes avant de vérifier.',
+    );
+    await expect(page.getByTestId('gl-trame-verifier')).toHaveCount(0);
+    const [aCote] = jeuRole.cartes;
+    const ailleurs = ranger.familles.role.categories.find((c) => c.code !== aCote.categorie).code;
+    for (const c of jeuRole.cartes) {
+      await placer(page, c.code, c.code === aCote.code ? ailleurs : c.categorie);
+    }
+    await expect(page.getByTestId('gl-trame-compteur')).toHaveText(
+      `${jeuRole.cartes.length} sur ${jeuRole.cartes.length} placées`,
+    );
+    await verifier(page);
+    const pasEncore = page.getByTestId(`gl-trame-retour-${aCote.code}`);
+    await expect(pasEncore).toHaveText('Pas encore.');
+    await expect(page.getByTestId('gl-trame-pile')).toContainText(aCote.nom);
+    await expect(page.getByTestId('gl-defi')).not.toContainText(aCote.pourquoi);
+    await expect(page.getByTestId('gl-defi-reussi')).toHaveCount(0);
+    await placer(page, aCote.code, aCote.categorie);
+    await verifier(page);
+    await expect(page.getByTestId('gl-defi-reussi')).toBeVisible();
+    await expect(page.getByTestId(`gl-trame-retour-${aCote.code}`)).toContainText(aCote.pourquoi);
     await tablette.close();
+
+    // --- La veillée sur deux autres formats : tablette 1280 × 800, téléphone 390 × 844 -------
+    for (const [largeur, hauteur, nomCapture] of [
+      [1280, 800, 'veillee-tablette-1280.png'],
+      [390, 844, 'veillee-telephone-390.png'],
+    ]) {
+      const format = await browser.newContext({
+        viewport: { width: largeur, height: hauteur },
+        deviceScaleFactor: 1,
+      });
+      const ecran = await format.newPage();
+      ecran.setDefaultTimeout(20_000);
+      const eleveGnome = ctx.players.find((p) => Number(p.teamId) === Number(gnomes.id));
+      await mountGlSession(ecran, {
+        token: eleveGnome.token,
+        auth: {
+          userType: 'gl_player',
+          roleSlug: 'gl_player',
+          displayName: eleveGnome.pseudo,
+          userId: String(eleveGnome.id),
+          teamId: Number(eleveGnome.teamId),
+        },
+        tab: 'seuil',
+      });
+      await ecran.getByTestId('gl-defis-entree-bouton').click();
+      await expect(ecran.getByTestId('gl-veillee-sous-titre')).toHaveText('Retisse la Trame');
+      await expect(ecran.getByTestId('gl-veillee-soir')).toBeVisible();
+      // Cibles de 48 px au moins, texte de 18 px au moins (DEC-135).
+      const mesures = await ecran.evaluate(() => {
+        const vue = document.querySelector('[data-testid="gl-defis-plein"]');
+        const cibles = [...vue.querySelectorAll('button, summary')].filter(
+          (el) => el.getBoundingClientRect().height > 0,
+        );
+        const textes = [...vue.querySelectorAll('p, li, h5, summary, button')].filter(
+          (el) => el.getBoundingClientRect().height > 0,
+        );
+        const nom = (el) =>
+          `${el.tagName.toLowerCase()}.${String(el.className).split(' ').join('.')} « ${el.textContent.trim().slice(0, 30)} »`;
+        return {
+          petitesCibles: cibles
+            .filter((el) => el.getBoundingClientRect().height < 48)
+            .map((el) => `${nom(el)} ${Math.round(el.getBoundingClientRect().height)} px`),
+          petitsTextes: textes
+            .filter((el) => parseFloat(getComputedStyle(el).fontSize) < 18)
+            .map((el) => `${nom(el)} ${getComputedStyle(el).fontSize}`),
+        };
+      });
+      expect(mesures.petitesCibles, `${largeur} px`).toEqual([]);
+      expect(mesures.petitsTextes, `${largeur} px`).toEqual([]);
+      expect(
+        await ecran.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
+      ).toBe(true);
+      await ecran.screenshot({ path: `docs/captures/gl-recette/veillee-1/${nomCapture}` });
+      await format.close();
+    }
 
     // --- Téléphone d'un élève (Licorne, avec compte) : la trame altérée, mode liste ----------
     const licornes = ctx.teams.find((t) => t.type === 'unicorn');
@@ -181,7 +330,7 @@ test.describe('GL — défis de la Trame', () => {
     await expect(tel.getByTestId('gl-defis')).toBeVisible();
     const retiree = savane.scenarios_trame_alteree[0];
     await expect(tel.locator('[data-testid^="gl-defi-ouvrir-retisser-"]')).toHaveCount(0);
-    await tel.getByTestId(`gl-defi-ouvrir-alteree-${BIOME}:${retiree}`).click();
+    await ouvrirDefi(tel, 'alteree', `${BIOME}:${retiree}`);
     const liste = tel.getByTestId('gl-trame-board');
     await expect(liste).toBeVisible();
     await expect(liste).toHaveAttribute('data-mode', 'liste');
@@ -200,7 +349,7 @@ test.describe('GL — défis de la Trame', () => {
       const valeur = c.code === touchee.code ? 'rien' : juste(c.code);
       await tel.getByTestId(`gl-trame-prediction-${c.code}-${valeur}`).click();
     }
-    await tel.getByTestId('gl-trame-verifier').click();
+    await verifier(tel);
     const retour = tel.getByTestId(`gl-trame-retour-${touchee.code}`);
     await expect(retour).toContainText('Pas encore');
     await expect(retour).not.toContainText(/faux|raté|perdu/i);
@@ -208,7 +357,7 @@ test.describe('GL — défis de la Trame', () => {
     await retour.scrollIntoViewIfNeeded();
     await tel.screenshot({ path: 'docs/captures/tenir-v2/defis-alteree-telephone.png' });
     await tel.getByTestId(`gl-trame-prediction-${touchee.code}-${juste(touchee.code)}`).click();
-    await tel.getByTestId('gl-trame-verifier').click();
+    await verifier(tel);
     await expect(tel.getByTestId('gl-defi-reussi')).toBeVisible();
     await expect(tel.getByTestId('gl-defi-reussi')).toContainText('page de veillée');
     await telephone.close();
@@ -247,7 +396,7 @@ test.describe('GL — défis de la Trame', () => {
     // Le prof lance un défi pour l'autre équipe de Gnomes : plateau libre sur le grand écran.
     const autres = ctx.teams.filter((t) => t.type === 'gnome')[1];
     await pageProf.getByTestId(`gl-defis-console-equipe-${autres.id}`).click();
-    await pageProf.getByTestId(`gl-defi-ouvrir-retisser-${BIOME}:5`).click();
+    await ouvrirDefi(pageProf, 'retisser', `${BIOME}:5`);
     await expect(pageProf.getByTestId('gl-trame-board')).toHaveAttribute('data-mode', 'plateau');
     await consoleProf.close();
 
@@ -316,24 +465,29 @@ test.describe('GL — défis de la Trame', () => {
     const licorne = await ouvrirSeuil(membre('unicorn'), { width: 1024, height: 768 });
     const tab = licorne.page;
     // Les trois défis communs sont proposés à côté de ceux de son peuple.
-    await expect(tab.locator('[data-type="ranger"][data-famille="role"]')).toBeVisible();
-    await expect(tab.locator('[data-type="ranger"][data-famille="pays"]')).toBeVisible();
-    await expect(tab.locator('[data-type="adaptation"]')).toBeVisible();
-    await tab.getByTestId(`gl-defi-ouvrir-ranger-role:${BIOME}`).click();
+    // (Le défi du soir en haut, les autres au tiroir « Autres défis ».)
+    await expect(tab.locator('[data-type="ranger"][data-famille="role"]')).toBeAttached();
+    await expect(tab.locator('[data-type="ranger"][data-famille="pays"]')).toBeAttached();
+    await expect(tab.locator('[data-type="adaptation"]')).toBeAttached();
+    await ouvrirDefi(tab, 'ranger', `role:${BIOME}`);
     const jeu = ranger.jeux.find((j) => j.code === `role-${BIOME}`);
     await expect(tab.getByTestId('gl-defi')).toHaveAttribute('data-type', 'ranger');
-    await expect(tab.getByTestId('gl-defi')).toContainText(ranger.familles.role.consigne);
-    // Une carte dans la mauvaise colonne : « Pas encore. », sans la réponse.
+    await expect(tab.getByTestId('gl-defi')).toContainText(
+      ranger.familles.role.consigne.replace(/'/g, '’'),
+    );
+    // Une carte dans la mauvaise colonne : à la vérification, « Pas encore. », sans la réponse.
     const [premiere] = jeu.cartes;
     const autre = ranger.familles.role.categories.find((c) => c.code !== premiere.categorie).code;
-    await tab.getByTestId(`gl-trame-ranger-${premiere.code}-${autre}`).click();
+    for (const c of jeu.cartes) {
+      await placer(tab, c.code, c.code === premiere.code ? autre : c.categorie);
+    }
+    await verifier(tab);
     const retour = tab.getByTestId(`gl-trame-retour-${premiere.code}`);
     await expect(retour).toContainText('Pas encore.');
     await expect(retour).not.toContainText(premiere.pourquoi);
     await expect(tab.getByTestId('gl-defi')).not.toContainText(/faux|raté|perdu/i);
-    for (const c of jeu.cartes) {
-      await tab.getByTestId(`gl-trame-ranger-${c.code}-${c.categorie}`).click();
-    }
+    await placer(tab, premiere.code, premiere.categorie);
+    await verifier(tab);
     await expect(retour).toContainText(premiere.pourquoi);
     await expect(tab.getByTestId('gl-defi-reussi')).toBeVisible();
     await expect(tab.getByTestId('gl-defi-reussi')).not.toContainText(/gemme|cœur/i);
@@ -342,15 +496,14 @@ test.describe('GL — défis de la Trame', () => {
     await tab.screenshot({ path: 'docs/captures/tenir-v2/defis-bon-role-tablette.png' });
     await tab.getByRole('button', { name: 'Retour aux défis' }).click();
 
-    await tab.getByTestId('gl-defi-ouvrir-ranger-pays:p1').click();
+    await ouvrirDefi(tab, 'ranger', 'pays:p1');
     const pays = ranger.jeux.find((j) => j.code === 'pays-p1');
     await expect(tab.getByTestId(`gl-trame-indice-${pays.cartes[0].code}`)).toContainText(
       pays.cartes[0].indice,
     );
     await tab.screenshot({ path: 'docs/captures/tenir-v2/defis-bon-pays-tablette.png' });
-    for (const c of pays.cartes) {
-      await tab.getByTestId(`gl-trame-ranger-${c.code}-${c.categorie}`).click();
-    }
+    for (const c of pays.cartes) await placer(tab, c.code, c.categorie);
+    await verifier(tab);
     await expect(tab.getByTestId('gl-defi-reussi')).toBeVisible();
     await expect(tab.getByTestId('gl-trame-bilan')).toHaveText(pays.bilan);
     await licorne.contexte.close();
@@ -358,7 +511,7 @@ test.describe('GL — défis de la Trame', () => {
     // --- Un Gnome : « Les fils de l'adaptation », sur le plateau de flèches ------------------
     const gnome = await ouvrirSeuil(membre('gnome'), { width: 1024, height: 768 });
     const g = gnome.page;
-    await g.getByTestId(`gl-defi-ouvrir-adaptation-adaptation:${BIOME}`).click();
+    await ouvrirDefi(g, 'adaptation', `adaptation:${BIOME}`);
     const board = g.getByTestId('gl-trame-board');
     await expect(board).toBeVisible();
     const modele = core.buildAdaptation(adaptations.biomes.find((b) => b.biome === BIOME));
@@ -366,9 +519,10 @@ test.describe('GL — défis de la Trame', () => {
       await g.getByTestId(`gl-trame-carte-${de}`).click();
       await g.getByTestId(`gl-trame-carte-${vers}`).click();
     };
-    // Un fil à l'envers : dit, jamais puni — on le retire.
+    // Un fil à l'envers : dit à la vérification, jamais puni — on le retire.
     const [fil] = modele.liens;
     await relier(fil.vers, fil.de);
+    await verifier(g);
     const inversee = g.locator('.gl-trame-legende li.is-inversee');
     await expect(inversee).toContainText('Regarde le sens');
     const nom = Object.fromEntries(modele.cartes.map((c) => [c.code, c.nom]));
@@ -379,6 +533,7 @@ test.describe('GL — défis de la Trame', () => {
       .click();
     await expect(inversee).toHaveCount(0);
     for (const l of modele.liens) await relier(l.de, l.vers);
+    await verifier(g);
     await expect(g.getByTestId('gl-defi-reussi')).toBeVisible();
     await g.getByTestId('gl-defi').scrollIntoViewIfNeeded();
     await g.screenshot({ path: 'docs/captures/tenir-v2/defis-adaptation-tablette.png' });
