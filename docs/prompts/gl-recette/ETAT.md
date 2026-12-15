@@ -25,7 +25,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-recette-integrati
 | `reseau-1` | exploit | 1 | — | fumée | Opus | en cours (lancé à 12 h 03) |
 | `console-1` | ecrans | 1 | — | fumée | Opus | en cours (lancé à 12 h 03) |
 | `pistes-1` | donnees | 1 | — | fumée | Opus | en cours (lancé à 12 h 03) |
-| `tablette-5` | ecrans | 1 | `console-1` | fumée | Opus | en cours (lancé à 12 h 03) |
+| `tablette-5` | ecrans | 1 | `console-1` | fumée | Opus | à faire |
 | `projection-3` | projection | 2 | — | fumée | Opus | à faire |
 | `des-1` | ecrans | 2 | — | fumée | Opus | à faire |
 | `veillee-donnees` | donnees | 3 | — | fumée | Opus | à faire |
