@@ -6,6 +6,7 @@ import {
   setGlSocketIoAllowWebsocket,
 } from '../realtime/glSocketClient.js';
 import { jitteredRefreshDelay } from '../../utils/realtimeRefreshDelay.js';
+import { relireSansTempsReel } from '../realtime/glRelectureSansTempsReel.js';
 import { GL_TEMPS_REEL_REFUSE } from '../constants/tempsReel.js';
 import { registerSkipMarkerArrival } from '../utils/glMarkerArrivalSkip.js';
 import { GL_MODULE_DEFAULTS, normalizeGlModules, isModuleEnabled } from '../constants/modules.js';
@@ -235,10 +236,14 @@ export function useGlGameRuntime({
   const reloadGame = useCallback(async () => {
     const seq = ++reloadSeqRef.current;
     if (isGuest || !activeGameId) return null;
+    // Lot reseau-1 (DEC-128) : instant de la demande, que l'écran d'équipe compare à celui du
+    // tour relu après un geste (le plus frais des deux fait foi).
+    const demandeA = Date.now();
     try {
       const data = await apiGL(`/api/gl/games/${activeGameId}`);
       if (seq !== reloadSeqRef.current) return null;
-      setGameState(toGameViewModel(data));
+      const vm = toGameViewModel(data);
+      setGameState(vm ? { ...vm, demandeA } : vm);
       setError('');
       return 'ok';
     } catch (err) {
@@ -325,9 +330,12 @@ export function useGlGameRuntime({
       }, jitteredRefreshDelay(0));
     };
     socket.on('gl:game:equipe', onEquipe);
+    // Lot reseau-1 (DEC-128) : temps réel coupé plus de 10 s → relecture toutes les 5 s.
+    const arreterRelecture = relireSansTempsReel(socket, reloadGame);
     return () => {
       vivant = false;
       if (reloadTimer) clearTimeout(reloadTimer);
+      arreterRelecture();
       socket.off('gl:game:event', onEvent);
       socket.off('gl:game:equipe', onEquipe);
       unsubGame();
