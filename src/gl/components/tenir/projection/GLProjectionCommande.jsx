@@ -6,6 +6,7 @@ import { useGlTenirRetour } from '../../../hooks/useGlTenirRetour.js';
 import { maintenantVousPouvez } from '../../../../shared/glSortMomentsCore.js';
 import { TEXTES_DU_MOMENT } from '../../../utils/glTenirMoment.js';
 import { equipesQuiSuivent } from '../../../utils/glProjectionColonne.js';
+import { dernierJet, plusGrandId } from '../../../utils/glProjectionMoments.js';
 import { GLButton } from '../../ui/GLButton.jsx';
 import { GLTenirQuestionCard } from '../GLTenirQuestionCard.jsx';
 import { GLTourDesSaisie } from '../../mj/GLTourDesSaisie.jsx';
@@ -13,6 +14,12 @@ import { GLPageTexte } from '../../GLPageTexte.jsx';
 
 /** Un refus reste lisible au tableau ce temps-là (ms), puis s'efface ; le geste suivant aussi. */
 export const MESSAGE_COMMANDE_MS = 12000;
+
+/**
+ * Après un jet, le geste suivant attend la fin des dés et du pion sur la projection (`DEC-130`) —
+ * jamais plus longtemps que cela (ms) : aucune attente sans sortie.
+ */
+export const ATTENTE_JET_MAX_MS = 25000;
 
 /** Le libellé de l'interrupteur du bandeau. */
 export const LIBELLE_INTERRUPTEUR = 'Les élèves jouent au tableau';
@@ -172,6 +179,9 @@ function fouillesEnMots(n) {
  *   « Pages à faire tenir » et l'équipe qui la lit (lot projection-3) : sa question de lecture
  *   se pose ici, en plein écran, comme une question de case
  * @param {Function} [p.onFinLecture] la lecture est finie (page tenue, fermée, refusée)
+ * @param {number} [p.jetFiniJusqua] identifiant du dernier jet que la projection a joué en entier
+ *   (dés, total, pion) ; `Infinity` quand elle ne l'anime pas (mouvement réduit, hors tableau).
+ *   Après « Lancer », la commande attend ce jet-là pour montrer le geste suivant (`DEC-130`).
  * @param {boolean} [p.derniereFinie] la dernière équipe de l'ordre a dit « Nous avons fini »
  * @param {Function} [p.onDerniereFinie] la dernière équipe touche « Nous avons fini »
  */
@@ -189,6 +199,7 @@ export function GLProjectionCommande({
   onDerniereFinie = null,
   lecture = null,
   onFinLecture = null,
+  jetFiniJusqua = Number.POSITIVE_INFINITY,
 }) {
   const ouverte = commandeOuverte({ tour, teamId, api });
   const appel = api || apiGL;
@@ -251,6 +262,26 @@ export function GLProjectionCommande({
     questionPosee: questionPosee && !questionCase,
   });
 
+  // Les dés dans l'ordre (`DEC-130`) : après un jet accepté, le geste suivant attend que la
+  // projection ait montré les dés, le total et le pion — même si le tour relu par le compte du
+  // prof arrive avant. Mouvement réduit (`jetFiniJusqua` infini) : tout de suite.
+  const cleMain = `${round?.number ?? 0}:${teamId ?? ''}`;
+  const [attenteJet, setAttenteJet] = useState(null);
+  const attenteCourante = attenteJet && attenteJet.cle === cleMain ? attenteJet : null;
+  const jetAttendu = attenteCourante
+    ? dernierJet(events, { depuisId: attenteCourante.depuisId })
+    : null;
+  const enAttenteDuJet =
+    !!attenteCourante && (!jetAttendu || jetAttendu.id > Number(jetFiniJusqua));
+  useEffect(() => {
+    if (attenteJet && !enAttenteDuJet) setAttenteJet(null);
+  }, [attenteJet, enAttenteDuJet]);
+  useEffect(() => {
+    if (!attenteJet) return undefined;
+    const timer = setTimeout(() => setAttenteJet(null), ATTENTE_JET_MAX_MS);
+    return () => clearTimeout(timer);
+  }, [attenteJet]);
+
   // Une question de la commande est à l'écran : la projection floute son plateau — avant la
   // peinture (effet de mise en page), pour que le dessin ne se lise jamais, même une image.
   const questionOuverte = !!questionCase || !!questionPage || !!questionLecture;
@@ -264,8 +295,8 @@ export function GLProjectionCommande({
   const plateauArme = !!chasse?.fouilleMode;
   const sondeArmee = plateauArme && !!chasse?.sondeMode;
   const fouilleArmee = plateauArme && !sondeArmee;
-  const sondeProposee = ouverte && geste === 'sonder' && !questionOuverte;
-  const fouilleOuverte = ouverte && geste === 'fouiller' && !questionOuverte;
+  const sondeProposee = ouverte && geste === 'sonder' && !questionOuverte && !enAttenteDuJet;
+  const fouilleOuverte = ouverte && geste === 'fouiller' && !questionOuverte && !enAttenteDuJet;
   useEffect(() => {
     if (!armer) return;
     if (sondeProposee && !plateauArme) armer(true, { sonde: true });
@@ -339,14 +370,24 @@ export function GLProjectionCommande({
     [acquitter],
   );
 
+  // Le jet accepté : la commande attend ses dés et son pion (`DEC-130`, ci-dessus).
+  const lancer = (body) =>
+    agir(async () => {
+      const fait = await tourApi.lancer(body);
+      if (fait?.total != null && !fait.enAttente && Number.isFinite(jetFiniJusqua)) {
+        setAttenteJet({ cle: cleMain, depuisId: plusGrandId(events) });
+      }
+      return fait;
+    });
+
   if (!ouverte) return null;
   // Grisé le temps d'un appel (point d'attention 1 : deux écrans peuvent agir).
   const occupe = enCours || tourApi.busy || caseQuestion.busy || !!chasse?.busy;
 
   let corps = null;
   // Tant que le compte du prof n'a pas lu le tour, aucun geste ne s'affiche (jamais un bouton
-  // grisé en attendant).
-  if (!tourApi.tour && !questionCase && !questionPage && !questionLecture) {
+  // grisé en attendant) ; après un jet, rien tant que les dés et le pion ne sont pas joués.
+  if (enAttenteDuJet || (!tourApi.tour && !questionCase && !questionPage && !questionLecture)) {
     corps = null;
   } else if (questionLecture) {
     const feuillet = questionLecture.feuillet || null;
@@ -416,7 +457,7 @@ export function GLProjectionCommande({
             desMode="physique"
             gros
             disabled={occupe}
-            onLancer={(body) => agir(() => tourApi.lancer(body))}
+            onLancer={lancer}
           />
         </div>
       ) : (
@@ -425,7 +466,7 @@ export function GLProjectionCommande({
           className="gl-projection-commande__geste"
           data-geste="lancer"
           disabled={occupe}
-          onClick={() => agir(() => tourApi.lancer({ mode: 'serveur' }))}
+          onClick={() => lancer({ mode: 'serveur' })}
         >
           <span className="gl-projection-commande__des" aria-hidden="true">
             {Array.from({ length: des === 1 ? 1 : 2 }, (_, i) => (
@@ -487,7 +528,7 @@ export function GLProjectionCommande({
     ? finDeLOrdreDuTour({ tenir: gameState?.tenir, round }) === 'voile' && !derniereFinie
     : !!suivante;
   const fin =
-    tourApi.tour && fini && finJouable && !questionOuverte && !fouilleArmee ? (
+    tourApi.tour && fini && finJouable && !questionOuverte && !fouilleArmee && !enAttenteDuJet ? (
       <div className="gl-projection-commande__fin" data-testid="gl-projection-commande-fin">
         <GLButton
           type="button"

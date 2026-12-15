@@ -680,6 +680,77 @@ describe('gestes du prof en appui long (projection-3)', () => {
   });
 });
 
+describe('GLProjectionCommande — les dés dans l’ordre (projection-3, DEC-130)', () => {
+  /** Le tour relu par le compte du prof passe à « dés lancés » dès que le jet est accepté. */
+  function brancherJet() {
+    let lance = false;
+    const api = vi.fn(async (path, method = 'GET') => {
+      const p = String(path);
+      if (method === 'GET' && p.endsWith('/tenir/tour')) {
+        return leTour({ equipe: lance ? { hasRolledDiceThisRound: true } : {} });
+      }
+      if (method === 'POST' && p.endsWith('/tenir/lancer')) {
+        lance = true;
+        return { ok: true, mode: 'serveur', total: 5 };
+      }
+      return { ok: true };
+    });
+    return api;
+  }
+  const jet = {
+    id: 10,
+    teamId: EQUIPE,
+    eventType: 'dice_roll',
+    payload: { faces: [2, 3], total: 5 },
+  };
+  const monterJet = (props) =>
+    render(
+      <GLProjectionCommande
+        gameId={GAME}
+        tour={leTour()}
+        gameState={{ events: [] }}
+        teamId={EQUIPE}
+        chasse={chasseFactice()}
+        {...props}
+      />,
+    );
+
+  test('le tour relu arrive avant les dés : le geste suivant attend la fin du jet sur la projection', async () => {
+    const api = brancherJet();
+    const { rerender } = monterJet({ api, jetFiniJusqua: 0 });
+    fireEvent.click(await screen.findByRole('button', { name: 'Lancer les dés' }));
+    await waitFor(() => expect(appels(api, '/tenir/lancer')).toHaveLength(1));
+    await act(async () => {});
+    // Le compte du prof sait déjà que les dés sont lancés : rien ne s'affiche encore.
+    expect(screen.queryByRole('button', { name: /Fouiller/ })).toBeNull();
+    const avecJet = (jetFiniJusqua) => (
+      <GLProjectionCommande
+        gameId={GAME}
+        tour={leTour({ equipe: { hasRolledDiceThisRound: true } })}
+        gameState={{ events: [jet] }}
+        teamId={EQUIPE}
+        chasse={chasseFactice()}
+        api={api}
+        jetFiniJusqua={jetFiniJusqua}
+      />
+    );
+    // Les dés roulent sur la projection, puis le pion : toujours rien.
+    rerender(avecJet(0));
+    await act(async () => {});
+    expect(screen.queryByRole('button', { name: /Fouiller/ })).toBeNull();
+    // Le jet est joué en entier : « Fouiller » paraît.
+    rerender(avecJet(10));
+    expect(await screen.findByRole('button', { name: /Fouiller/ })).toBeTruthy();
+  });
+
+  test('mouvement réduit (aucune animation) : le geste suivant tout de suite', async () => {
+    const api = brancherJet();
+    monterJet({ api });
+    fireEvent.click(await screen.findByRole('button', { name: 'Lancer les dés' }));
+    expect(await screen.findByRole('button', { name: /Fouiller/ })).toBeTruthy();
+  });
+});
+
 describe('GLProjectionInterrupteur', () => {
   test('« Les élèves jouent au tableau » : un interrupteur, qui bascule', () => {
     const onChange = vi.fn();

@@ -41,6 +41,13 @@ import { GLProjectionGesteDuProf, gesteDuProf } from './projection/GLProjectionG
 import { useProjectionPilote } from '../../hooks/useProjectionPilote.js';
 import { useGlChasse } from '../../hooks/useGlChasse.js';
 import { useGlTenirTour } from '../../hooks/useGlTenirTour.js';
+import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js';
+import { dernierDeGris, dernierJet, plusGrandId } from '../../utils/glProjectionMoments.js';
+import {
+  DES_ATTENTE_MAX_MS,
+  DES_RESULTAT_MS,
+  DES_ROULEMENT_MS,
+} from './projection/GLProjectionDes.jsx';
 
 /** Ordinal du monde, selon le numéro de plateau du chapitre (1 à 4). */
 const ORDINAUX_DU_MONDE = Object.freeze({
@@ -139,6 +146,21 @@ export const OLU_ERREUR_APPEL = "Une bêtise s'est glissée. Qui la trouve ?";
 export const OLU_QUI_LA_TROUVEE = "Qui l'a trouvée ?";
 /** Un refus d'un geste du prof reste lisible ce temps-là au tableau (ms). */
 const MESSAGE_PROF_MS = 12000;
+
+/**
+ * Des dés que la projection n'a pas pu montrer (carte ouverte, file des surcouches) ne retiennent
+ * ni le pion ni le geste suivant au-delà de ce délai (ms) : aucune attente sans sortie.
+ */
+export const DES_RETENUE_MAX_MS = DES_ATTENTE_MAX_MS + DES_ROULEMENT_MS + DES_RESULTAT_MS + 2000;
+
+/** Un saut de pion d'une case (ms) : le pas de `useGLBoardMascotMotion` (`MAP_VIEW_MASCOT_MOVE_MS`). */
+const PION_CASE_MS = 550;
+
+/** Le temps que le pion met à avancer de `total` cases, case par case (ms, `DEC-130`). */
+export function dureeDuPion(total) {
+  const cases = Math.min(12, Math.max(1, Math.trunc(Math.abs(Number(total) || 0)) || 1));
+  return cases * PION_CASE_MS + 300;
+}
 
 /**
  * Ce que la projection montre de l'erreur du jour d'Olu (pur, décision 15), ou `null` :
@@ -410,6 +432,77 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
   const carteOuverte = carteDisponible && (vueChoisie ? vueChoisie === 'carte' : accroche);
   const titreCarte = accroche ? 'À la prochaine séance' : 'La page du jour';
   const boardMovement = useMemo(() => resolveBoardMovementConfig(state?.game || {}), [state?.game]);
+  // Les dés dans l'ordre (lot projection-3, `DEC-130`) : d'abord les dés, puis le total, puis le
+  // pion qui avance, et seulement ensuite le geste suivant. Ce qui était dans la partie à la
+  // première lecture est déjà vu (comme `GLProjectionMoments`). Mouvement réduit : tout de suite.
+  const reduit = usePrefersReducedMotion();
+  const [baseDes, setBaseDes] = useState(null);
+  useEffect(() => {
+    if (state && baseDes == null) setBaseDes(plusGrandId(state.events));
+  }, [state, baseDes]);
+  // `desFinis` : dés (jet ou dé gris) montrés jusqu'à cet évènement ; `jetsFinis` : jet et pion.
+  const [desFinis, setDesFinis] = useState(0);
+  const [jetsFinis, setJetsFinis] = useState(0);
+  const animer = baseDes != null && !reduit;
+  const auTableau = tour?.surface === 'tableau';
+  const jetVu =
+    animer && auTableau
+      ? dernierJet(state?.events, { depuisId: Math.max(baseDes, jetsFinis) })
+      : null;
+  const desDuJet = !!jetVu && jetVu.id > desFinis;
+  const grisVu = animer
+    ? dernierDeGris(state?.events, { depuisId: Math.max(baseDes, desFinis) })
+    : null;
+  // La commande ne montre le geste suivant qu'une fois le jet joué en entier jusqu'ici.
+  const jetFiniJusqua =
+    animer && auTableau ? Math.max(baseDes, jetsFinis) : Number.POSITIVE_INFINITY;
+  const minuteursPion = useRef([]);
+  useEffect(
+    () => () => {
+      minuteursPion.current.forEach(clearTimeout);
+    },
+    [],
+  );
+  const desFinisDansLaProjection = useCallback((fini) => {
+    const id = Number(fini?.id) || 0;
+    setDesFinis((v) => Math.max(v, id));
+    if (fini?.type !== 'jet') return;
+    minuteursPion.current.push(
+      setTimeout(() => setJetsFinis((v) => Math.max(v, id)), dureeDuPion(fini.total)),
+    );
+  }, []);
+  // Aucune attente sans sortie : des dés jamais montrés ne retiennent rien bien longtemps.
+  const idJetVu = jetVu?.id ?? null;
+  const idGrisVu = grisVu?.id ?? null;
+  useEffect(() => {
+    if (idJetVu == null) return undefined;
+    const timer = setTimeout(() => {
+      setDesFinis((v) => Math.max(v, idJetVu));
+      setJetsFinis((v) => Math.max(v, idJetVu));
+    }, DES_RETENUE_MAX_MS);
+    return () => clearTimeout(timer);
+  }, [idJetVu]);
+  useEffect(() => {
+    if (idGrisVu == null) return undefined;
+    const timer = setTimeout(() => setDesFinis((v) => Math.max(v, idGrisVu)), DES_RETENUE_MAX_MS);
+    return () => clearTimeout(timer);
+  }, [idGrisVu]);
+  // Le pion de l'équipe qui a lancé reste sur sa case tant que ses dés roulent : le plateau
+  // reçoit sa position d'avant le jet (la dernière lue sans dés en cours).
+  const teamGelee = desDuJet ? jetVu.teamId : null;
+  const teamsServies = state?.teams;
+  const teamsStables = useRef(teamsServies);
+  useEffect(() => {
+    if (teamGelee == null) teamsStables.current = teamsServies;
+  }, [teamsServies, teamGelee]);
+  const teamsDuPlateau = useMemo(() => {
+    const liste = teamsServies || [];
+    if (teamGelee == null) return liste;
+    const avant = (teamsStables.current || []).find((t) => Number(t.id) === Number(teamGelee));
+    if (!avant) return liste;
+    return liste.map((t) => (Number(t.id) === Number(teamGelee) ? avant : t));
+  }, [teamsServies, teamGelee]);
+  const jetEnCours = !!jetVu;
   // L'erreur du jour d'Olu : sur le plateau seulement (la carte « À la prochaine séance » prime).
   const erreurOlu = carteOuverte || auCamp ? null : erreurDOluEnProjection(round, tour?.teams);
   // Une question de case est posée : le plateau se floute (décision 27). Au tableau, une seule
@@ -523,7 +616,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
         auCamp,
         derniereFinie,
         finDeLOrdre: finDeLOrdreDuTour({ tenir: state?.tenir, round }),
-        desEnCours: false,
+        desEnCours: !!grisVu,
       })
     : null;
   const ouvrirTour = tourProf.ouvrir;
@@ -808,7 +901,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                   presentation="projection"
                   chapter={state.game}
                   markers={markers}
-                  teams={teams}
+                  teams={teamsDuPlateau}
                   gameId={state.game.id}
                   watchTeamId={null}
                   onMarkerClick={NOOP}
@@ -867,6 +960,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                     onDerniereFinie={declarerDerniereFinie}
                     lecture={lecture}
                     onFinLecture={finLecture}
+                    jetFiniJusqua={jetFiniJusqua}
                   />
                 ) : null}
                 {questionPilotee ? null : gesteProf}
@@ -890,6 +984,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
               monde={monde}
               peripetiePassable={commandeActive}
               onPasserPeripetie={passerPeripetie}
+              onDesFinis={desFinisDansLaProjection}
             />
             <aside className="gl-projection__cote" data-testid="gl-projection-cote">
               <ul className="gl-projection__teams" aria-label="Les équipes">
@@ -920,7 +1015,8 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                 teams={tour?.teams || []}
                 table={table.active}
                 enabled={Boolean(state && tour)}
-                masquee={questionOuverte}
+                // Olu se tait pendant les dés (`DEC-130`), jusqu'au pion arrivé.
+                masquee={questionOuverte || jetEnCours}
               />
               {tour?.lumiere?.active ? (
                 <ProjectionLumiere total={tour.lumiere.total} palier={tour.lumiere.palier} />

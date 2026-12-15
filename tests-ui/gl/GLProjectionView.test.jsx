@@ -1971,6 +1971,63 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
     });
   });
 
+  test('les dés dans l’ordre : les dés, puis le pion, puis le geste suivant ; Olu se tait (DEC-130)', async () => {
+    partie();
+    // Après le jet : l'évènement des dés et l'équipe sur sa nouvelle case arrivent ensemble.
+    let lance = false;
+    const etatApres = {
+      game: { id: 9, name: 'Classe 6e', chapter_plateau_number: 1 },
+      markers: [
+        { id: 1, x_pct: 5, y_pct: 20, order_index: 0, event_type: 'start' },
+        { id: 2, x_pct: 15, y_pct: 20, order_index: 1, event_type: 'question' },
+      ],
+      teams: [
+        { id: 3, name: 'Licornes A', type: 'unicorn', position_marker_id: 2 },
+        { id: 5, name: 'Gnomes B', type: 'gnome', position_marker_id: 2 },
+      ],
+      events: [
+        {
+          id: 10,
+          teamId: 3,
+          eventType: 'dice_roll',
+          payload: { faces: [1], total: 1, mode: 'serveur', unDe: true },
+          createdAt: new Date().toISOString(),
+        },
+      ],
+      tenir: { state: { voilePosition: -1 } },
+    };
+    const lireAvant = apiGlMock.getMockImplementation();
+    apiGlMock.mockImplementation((path) => {
+      if (lance && path === '/api/gl/games/9') return Promise.resolve(etatApres);
+      if (lance && path === '/api/gl/games/9/tenir/tour')
+        return Promise.resolve(leTour({ aLance: true }));
+      return lireAvant(path);
+    });
+    const compteAvant = apiCompteMock.getMockImplementation();
+    apiCompteMock.mockImplementation((path, method = 'GET') => {
+      if (method === 'POST' && path.endsWith('/tenir/lancer')) {
+        lance = true;
+        return Promise.resolve({ ok: true, mode: 'serveur', total: 1 });
+      }
+      if (lance && method === 'GET' && path.endsWith('/tenir/tour')) {
+        return Promise.resolve(leTour({ aLance: true }));
+      }
+      return compteAvant(path, method);
+    });
+    render(<GLProjectionView gameId={9} token="t" />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Lancer les dés' }));
+    const position = () =>
+      boardMock.mock.calls.at(-1)[0].teams.find((t) => Number(t.id) === 3).position_marker_id;
+    await screen.findByTestId('gl-projection-des');
+    // Les dés roulent : le pion n'a pas bougé, aucun geste suivant.
+    expect(position()).toBe(1);
+    expect(screen.queryByRole('button', { name: /Fouiller/ })).toBeNull();
+    expect(screen.queryByTestId('gl-projection-olu-bulle')).toBeNull();
+    // Les dés posés : le pion avance, puis seulement « Fouiller ».
+    await waitFor(() => expect(position()).toBe(2), { timeout: 6000 });
+    expect(await screen.findByRole('button', { name: /Fouiller/ }, { timeout: 4000 })).toBeTruthy();
+  }, 15000);
+
   test('interrupteur éteint : ni cellule de commande, ni grille pilotée', async () => {
     sessionStorage.setItem('gl_projection_pilote_9', '0');
     partie();
