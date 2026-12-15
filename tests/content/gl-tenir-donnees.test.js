@@ -40,8 +40,9 @@ const EXPECTED = {
   // chantier « décisions », lot moteur-4) + 4 erreurs du plateau 1 (olu-78 à olu-81) + 3 lignes
   // de l'oiseau (olu-oiseau-02 à 04) — chantier « décisions », lot contenu-1 — + 15 lignes des
   // moments du tour au tableau (olu-90 à olu-104 : main, question posée, arrivée, sonde, camp,
-  // péripétie ; plan du 14/12/2026, lot L1).
-  'olu-lignes': ['lignes', 124],
+  // péripétie ; plan du 14/12/2026, lot L1) + 2 lignes de la veillée (olu-105, olu-106 ; chantier
+  // « recette », lot veillee-donnees, DEC-133).
+  'olu-lignes': ['lignes', 126],
   parures: ['parures', 12],
   sorts: ['sorts', 25],
 };

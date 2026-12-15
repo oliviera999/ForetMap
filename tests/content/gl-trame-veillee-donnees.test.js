@@ -115,3 +115,20 @@ test('Réparer : les 24 espèces à ranger portent un indice court, sans la rép
     assert.equal(findForbiddenString(e.indice), null, `${ou} : chaîne interdite`);
   }
 });
+
+test('Olu : deux lignes du moment `veillee` (DEC-133)', () => {
+  const json = readJson('olu-lignes');
+  const veillee = json.lignes.filter((l) => l.moment === 'veillee');
+  assert.deepEqual(
+    veillee.map((l) => [l.id, l.expression, l.texte]),
+    [
+      [
+        'olu-105',
+        'joie',
+        'La veillée commence. Un défi réussi, et une page se révèle sur le paysage.',
+      ],
+      ['olu-106', 'pensif', "Ici, on se met d'accord, puis on vérifie ensemble."],
+    ],
+  );
+  for (const l of veillee) assert.equal(findForbiddenString(l.texte), null, l.id);
+});
