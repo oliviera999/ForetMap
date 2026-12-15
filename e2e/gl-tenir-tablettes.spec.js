@@ -24,6 +24,8 @@ const { servirPlateau } = require('./fixtures/gl-plateau.fixture');
 const TABLETTE = { viewport: { width: 1024, height: 768 }, deviceScaleFactor: 2 };
 const GL = { 'X-Foretmap-Product': 'gl' };
 const APRES = 'docs/captures/ecrans-de-seance/apres';
+/** Chantier « recette », lot des-1 : les dés sur la tablette (DEC-130). */
+const RECETTE = 'docs/captures/gl-recette/des-1';
 
 /** Où sont le plateau et la carte du moment, et la page défile-t-elle ? */
 async function mesures(page) {
@@ -295,15 +297,31 @@ test.describe('GL — tablettes d’équipe par le lien de classe', () => {
       await expect(des).toBeVisible();
       await expect(t.page.getByTestId('gl-tour-des')).toHaveCount(0);
       await expect(des.getByTestId('gl-dice-cube')).toHaveCount(2);
+      if (t === tablettes[0]) {
+        await t.page.screenshot({ path: `${RECETTE}/tablette-des-roulent-1024x768.png` });
+      }
       await expect(des.getByTestId('gl-tenir-des-texte')).toHaveText(/^[1-6] \+ [1-6] = \d{1,2}$/);
       const faces = await des
         .getByTestId('gl-dice-cube')
         .evaluateAll((cubes) => cubes.map((c) => Number(c.getAttribute('data-value'))));
       const texte = await des.getByTestId('gl-tenir-des-texte').innerText();
       expect(texte).toBe(`${faces[0]} + ${faces[1]} = ${faces[0] + faces[1]}`);
-      // Puis le pion avance, puis seulement le geste suivant, sous « Vous avancez de… ».
+      if (t === tablettes[0]) {
+        await t.page.screenshot({ path: `${RECETTE}/tablette-des-faces-1024x768.png` });
+      }
+      // Puis le pion avance, puis seulement la suite : « Vous avancez de… » au-dessus du geste
+      // suivant, ou le jet à garder quand Relance est encore possible.
       await expect(des).toHaveCount(0, { timeout: 15_000 });
-      await expect(t.page.getByTestId('gl-tenir-apres-jet')).toHaveText(/^Vous avancez /);
+      const suite = t.page.locator(
+        '[data-testid="gl-tenir-apres-jet"], [data-testid="gl-tenir-jet-suspens"]',
+      );
+      await expect(suite).toBeVisible();
+      if (await t.page.getByTestId('gl-tenir-apres-jet').isVisible()) {
+        await expect(t.page.getByTestId('gl-tenir-apres-jet')).toHaveText(/^Vous avancez /);
+      }
+      if (t === tablettes[0]) {
+        await t.page.screenshot({ path: `${RECETTE}/tablette-apres-les-des-1024x768.png` });
+      }
     };
     await Promise.all([jeter(tablettes[0]), jeter(tablettes[2])]);
     await expect
