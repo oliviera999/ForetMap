@@ -43,6 +43,15 @@ before(async () => {
 });
 
 const fouiller = (token) => request(app).post(api('/chasse/fouiller')).set(auth(token)).send(ZONE);
+/** Texte de la bonne réponse d'une question posée (la question de secours vient du corpus). */
+async function bonneReponse(question) {
+  const q = await db.queryOne(
+    `SELECT reponse_correcte, choix_a, choix_b, choix_c, choix_d, choix_e
+       FROM gl_qcm_questions WHERE question_code = ?`,
+    [question.questionCode],
+  );
+  return String(q[`choix_${String(q.reponse_correcte).toLowerCase()}`] || '').trim();
+}
 const repondre = (token, question, choix) =>
   request(app)
     .post(api('/chasse/repondre'))
@@ -105,7 +114,8 @@ test('réponse perdue : le carnet ressert la question à l’appareil qui a foui
   assert.equal(projection.body.questionOuverte, undefined);
 
   // Elle se répond ; l'autre présentation de la même fouille ne vaut plus.
-  const juste = await repondre(licorne.token, ouverte.question, (c) => c.text === BONNE);
+  const bonne = await bonneReponse(ouverte.question);
+  const juste = await repondre(licorne.token, ouverte.question, (c) => c.text === bonne);
   assert.equal(juste.status, 200, JSON.stringify(juste.body));
   assert.equal(juste.body.correct, true);
   const encore = await request(app).get(api('/chasse')).set(auth(licorne.token));
@@ -127,7 +137,8 @@ test('une seule réponse par fouille : la question d’origine et sa reprise par
   ]);
   assert.ok(use, 'la reprise a consommé le jeton de la fouille');
   // La question d'origine, arrivée en retard, ne se répond plus : une réponse par fouille.
-  const tardive = await repondre(licorne.token, questionPerdue, (c) => c.text === BONNE);
+  const bonne = await bonneReponse(questionPerdue);
+  const tardive = await repondre(licorne.token, questionPerdue, (c) => c.text === bonne);
   assert.equal(tardive.status, 409, JSON.stringify(tardive.body));
   assert.equal(tardive.body.code, 'JETON_DEJA_UTILISE');
 });
