@@ -167,7 +167,8 @@ la retrouve.
   question de secours n'était plus une question d'exemple) : corrigé en `d8913d0c9`, vert sur les deux bases). Échecs
   hors G&L, instables ou connus : `remote-media` et polices des tutoriels (chemin du worktree `/.claude/`, connus), et
   selon la passe `api.test.js` (stats/me, tasks logs, assigned_count), `security-access-controls` R9 ou
-  `audit-fm-lot5-visibilite` T4, qui passent relancés seuls.
+  `audit-fm-lot5-visibilite` T4 ; après fusion aussi `mcp-domain-tasks`, `student-referents-visibility` et
+  `tasks-group-visibility` (21 tests) — tous passent relancés seuls.
 - `npm run test:content` : 292 verts.
 - `npm run build` (production) et `npm run check:runtime` : conformes. `npm run check:bundle` : CSS de `gl.html`
   309,1 Ko pour 304 — dépassement **préexistant** (308,8 Ko à la fusion de `console-1`), le lot y ajoute 0,3 Ko.
