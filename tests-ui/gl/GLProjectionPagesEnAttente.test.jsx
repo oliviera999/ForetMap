@@ -1,5 +1,5 @@
-import { describe, test, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, test, expect, vi } from 'vitest';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import {
   GLProjectionPagesEnAttente,
   TITRE_PAGES_EN_ATTENTE,
@@ -42,5 +42,57 @@ describe('GLProjectionPagesEnAttente', () => {
       />,
     );
     expect(container.textContent).toBe('');
+  });
+
+  describe('au tableau, projection pilotée (projection-3)', () => {
+    const carnet = {
+      pages: [
+        {
+          zoneKey: 'cz-1',
+          titre: 'La source',
+          etat: 'trouvee',
+          trouveePar: { id: 1, type: 'gnome' },
+        },
+      ],
+    };
+    const teams = [
+      { id: 1, name: 'Gnomes A', type: 'gnome' },
+      { id: 2, name: 'Licornes A', type: 'unicorn' },
+      { id: 3, name: 'Gnomes B', type: 'gnome' },
+      { id: 4, name: 'Licornes B', type: 'unicorn' },
+    ];
+
+    test('sans pilotage : rien ne se touche', () => {
+      render(<GLProjectionPagesEnAttente carnet={carnet} />);
+      expect(screen.queryByRole('button')).toBeNull();
+    });
+
+    test('la page se touche ; « Quelle équipe la lit ? » ne propose que l’autre peuple', () => {
+      const onLire = vi.fn();
+      render(<GLProjectionPagesEnAttente carnet={carnet} lecture={{ teams, onLire }} />);
+      expect(screen.queryByText('Quelle équipe la lit ?')).toBeNull();
+      fireEvent.click(screen.getByTestId('gl-projection-page-a-lire'));
+      const choix = screen.getByTestId('gl-projection-lecteurs');
+      expect(choix).toHaveTextContent('Quelle équipe la lit ?');
+      const noms = within(choix)
+        .getAllByRole('button')
+        .map((b) => b.textContent);
+      expect(noms).toEqual(['Licornes A', 'Licornes B']);
+      fireEvent.click(within(choix).getByRole('button', { name: 'Licornes B' }));
+      expect(onLire).toHaveBeenCalledWith('cz-1', { id: 4, name: 'Licornes B' });
+      expect(screen.queryByTestId('gl-projection-lecteurs')).toBeNull();
+      expect(
+        findForbiddenString(screen.getByTestId('gl-projection-pages-en-attente').textContent),
+      ).toBeNull();
+    });
+
+    test('retoucher la page referme le choix', () => {
+      render(<GLProjectionPagesEnAttente carnet={carnet} lecture={{ teams, onLire: vi.fn() }} />);
+      const page = screen.getByTestId('gl-projection-page-a-lire');
+      fireEvent.click(page);
+      expect(page).toHaveAttribute('aria-expanded', 'true');
+      fireEvent.click(page);
+      expect(screen.queryByTestId('gl-projection-lecteurs')).toBeNull();
+    });
   });
 });

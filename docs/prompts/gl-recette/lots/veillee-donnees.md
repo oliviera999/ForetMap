@@ -61,3 +61,10 @@ pourquoi, indices).
 
 Rien : le cron synchronise `trame-ranger`, `trame-reseaux`, `trame-reparer` et `olu-lignes` au déploiement.
 L'orchestratrice constate l'absence d'écart (section 7 bis).
+
+> Recalé (orchestratrice, 15/12, fin de la vague 1) : les deux anecdotes de `sources/textes.md` section 7
+> (`gl_species.anecdote` de `SP0181` et `SP0095`) ont été écrites en prod par le connecteur à 15 h 35. Pour qu'une base
+> neuve (`db:init`) ne diverge pas de la prod, verse-les dans une migration idempotente (étiquette
+> `mig-reparer-indice` ou une migration à toi, numérotée selon `REGLES_COMMUNES.md` section 4), chaque `UPDATE` gardé
+> par l'ancienne valeur : `UPDATE gl_species SET anecdote = '<Après>' WHERE species_code = 'SP0181' AND BINARY anecdote
+> = BINARY '<Avant>';` (idem `SP0095`), textes mot pour mot de la section 7.

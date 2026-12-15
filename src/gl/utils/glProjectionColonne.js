@@ -236,6 +236,41 @@ export function casesAVenirEnProjection({ team = null, markers = [] } = {}) {
 /** Le peuple qui lit une page trouvée par une équipe de ce type (l'autre peuple). */
 const PEUPLE_QUI_LIT = Object.freeze({ gnome: 'Licornes', unicorn: 'Gnomes', licorne: 'Gnomes' });
 
+/** Le peuple d'une équipe, d'après son type servi (`gnome`, `unicorn` ou `licorne`), ou `null`. */
+function peupleDe(type) {
+  const t = String(type || '')
+    .trim()
+    .toLowerCase();
+  if (t === 'gnome') return 'gnome';
+  if (t === 'unicorn' || t === 'licorne') return 'licorne';
+  return null;
+}
+
+/**
+ * Les équipes qui peuvent lire une page qui attend son lecteur (lot projection-3, `DEC-129`) :
+ * celles de l'autre peuple que l'équipe qui l'a trouvée — le serveur ne joint la question de
+ * lecture qu'à elles (`ouvrirPageTx`), et il rejoue ce droit à chaque geste. Dans l'ordre du
+ * tour quand il est servi.
+ *
+ * @param {{ page: { trouveePar?: { type?: string }|null }|null,
+ *   teams?: Array<{ id: number, name: string, type?: string }>, ordre?: Array<number> }} p
+ * @returns {Array<{ id: number, name: string }>}
+ */
+export function equipesLectrices({ page = null, teams = [], ordre = [] } = {}) {
+  const peuple = peupleDe(page?.trouveePar?.type);
+  if (!peuple) return [];
+  const liste = (Array.isArray(teams) ? teams : []).filter(
+    (t) => t?.id != null && nomDe(t) && peupleDe(t.type) && peupleDe(t.type) !== peuple,
+  );
+  const rang = (t) => {
+    const i = (Array.isArray(ordre) ? ordre : []).findIndex((id) => memeId(id, t.id));
+    return i < 0 ? Number.MAX_SAFE_INTEGER : i;
+  };
+  return [...liste]
+    .sort((a, b) => rang(a) - rang(b))
+    .map((t) => ({ id: Number(t.id), name: nomDe(t) }));
+}
+
 /**
  * Les pages trouvées qui attendent un lecteur de l'autre peuple (5.2 : la coopération se voit).
  * Le serveur dit quand une page attend un lecteur (`attendUnLecteur` : trouvée, pas encore
@@ -243,7 +278,8 @@ const PEUPLE_QUI_LIT = Object.freeze({ gnome: 'Licornes', unicorn: 'Gnomes', lic
  * Le titre est celui que le carnet montre (« Page 3 » tant qu'il manque) ; jamais l'indice.
  *
  * @param {{ pages?: Array<object> }|null} carnet `GET /chasse`
- * @returns {Array<{ titre: string, peupleQuiLit: 'Gnomes'|'Licornes' }>}
+ * @returns {Array<{ titre: string, peupleQuiLit: 'Gnomes'|'Licornes', zoneKey: string|null,
+ *   trouveePar: object|null }>}
  */
 export function pagesEnAttenteDeLecteur(carnet) {
   const pages = Array.isArray(carnet?.pages) ? carnet.pages : [];
@@ -261,7 +297,12 @@ export function pagesEnAttenteDeLecteur(carnet) {
           .toLowerCase()
       ];
     if (!peupleQuiLit) return;
-    out.push({ titre: String(p?.titre || '').trim() || `Page ${i + 1}`, peupleQuiLit });
+    out.push({
+      titre: String(p?.titre || '').trim() || `Page ${i + 1}`,
+      peupleQuiLit,
+      zoneKey: p?.zoneKey ?? null,
+      trouveePar: p?.trouveePar || null,
+    });
   });
   return out;
 }

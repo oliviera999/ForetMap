@@ -31,12 +31,16 @@ function lireActif(gameId) {
  * - `actif` : l'interrupteur « Les élèves jouent au tableau », mémorisé par onglet
  *   (`sessionStorage`, clé `gl_projection_pilote_${gameId}`), allumé par défaut.
  * - `api` : `apiGLCompte` quand `pilote`, `null` sinon.
+ * - `gestes` (lot projection-3) : `pilote` et `actif` — la projection porte des gestes. Ceux du
+ *   prof (ouvrir, passer en jeu, dé gris, clôture, bêtise d'Olu, sablier du tour) s'ouvrent dans
+ *   toute surface ; ceux d'équipe gardent leur porte (`commandeOuverte` : tableau, jeu, équipe
+ *   active).
  *
  * Le compte est relu à chaque changement de session (connexion, déconnexion, autre onglet).
  *
  * @param {{ gameId: number|string|null }} p
  * @returns {{ pilote: boolean, actif: boolean, setActif: (v: boolean) => void,
- *   api: Function|null }}
+ *   api: Function|null, gestes: boolean }}
  */
 export function useProjectionPilote({ gameId }) {
   const [compte, setCompte] = useState(() => getGlCompteSession());
@@ -87,5 +91,5 @@ export function useProjectionPilote({ gameId }) {
     [gameId],
   );
 
-  return { pilote, actif, setActif, api: pilote ? apiGLCompte : null };
+  return { pilote, actif, setActif, api: pilote ? apiGLCompte : null, gestes: pilote && actif };
 }

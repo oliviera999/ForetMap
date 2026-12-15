@@ -3,6 +3,7 @@ import { GLButton } from '../ui/GLButton.jsx';
 import { GLTourDesSaisie } from '../mj/GLTourDesSaisie.jsx';
 import { GLDefisEntree } from '../defis/GLDefisEntree.jsx';
 import { GLTenirQuestionCard } from './GLTenirQuestionCard.jsx';
+import { GLTenirDes } from './GLTenirDes.jsx';
 import { GLOluBulle } from './GLOluBulle.jsx';
 import { messagePourEquipe } from '../../constants/glPanneReseau.js';
 import { GLPeripetieOverlay } from './GLPeripetieOverlay.jsx';
@@ -50,6 +51,11 @@ const ETATS_APRES_JET = Object.freeze(['geste', 'sonde', 'joue', 'suivante']);
  *
  * Contrats de test gardés : `gl-tenir-maintenant` sur la carte en état `geste`, `data-geste` sur
  * le gros bouton et sur chaque puce, et les `data-testid` des blocs déplacés.
+ *
+ * Les dés (lot des-1, DEC-130) : en dés tirés par l'application, « Lancer les dés » lance d'un
+ * seul toucher (`onLancer`), sans second écran — la saisie des faces ne reste qu'en dés
+ * physiques. Pendant le jet (`desEnCours`, de `useGlTenirDes`), les cubes et l'addition prennent
+ * la place du contenu de la carte, et Olu se tait ; le geste suivant revient ensuite.
  */
 export function GLTenirMoment({
   /** Résultat de `momentDeLEquipe`. */
@@ -71,6 +77,11 @@ export function GLTenirMoment({
   jetEnSuspens = null,
   /** Dés du prochain jet (1 après une case Souffle). */
   des = 2,
+  /**
+   * Le jet de l'équipe en cours d'affichage (`useGlTenirDes().vue`) : les dés roulent, puis
+   * l'addition, puis le pion avance. `null` : rien ne se joue.
+   */
+  desEnCours = null,
   peripetie = null,
   /** Retour non acquitté (`useGlTenirRetour`). */
   retour = null,
@@ -140,7 +151,17 @@ export function GLTenirMoment({
   const pisteEnRepli = !!retour?.piste && pisteIllisible?.(retour.piste) === true;
   // Le retour du jet se lit au-dessus du geste suivant ; une question, un retour, une saisie ou
   // une péripétie qui prend la carte le cache (il ne dure pas au-delà du geste suivant).
-  const ligneDuJet = apresJet?.texte && ETATS_APRES_JET.includes(etat) ? apresJet : null;
+  // Pendant les dés (DEC-130), ni le retour du jet ni le geste suivant : ils viennent après le pion.
+  const ligneDuJet =
+    !desEnCours && apresJet?.texte && ETATS_APRES_JET.includes(etat) ? apresJet : null;
+
+  // DEC-130 : en dés tirés par l'application, le toucher de « Lancer les dés » lance (plus de
+  // second écran) ; en dés physiques, il ouvre la saisie des faces, comme avant.
+  const lanceDirect = (settings?.des_mode_effectif || 'serveur') === 'serveur' && !!onLancer;
+  const toucher = (geste) => {
+    if (geste === 'lancer' && lanceDirect) onLancer({ mode: 'serveur' });
+    else onGeste?.(geste);
+  };
 
   /** Une puce : un autre geste ouvert, ou l'entrée des défis de la Trame. */
   const puce = (p) =>
@@ -157,7 +178,7 @@ export function GLTenirMoment({
           disabled={occupe}
           title={p.role || undefined}
           data-geste={p.geste}
-          onClick={() => onGeste?.(p.geste)}
+          onClick={() => toucher(p.geste)}
         >
           {p.court}
         </GLButton>
@@ -465,7 +486,7 @@ export function GLTenirMoment({
               className="gl-tenir-moment__gros"
               disabled={occupe}
               data-geste={moment.geste}
-              onClick={() => onGeste?.(moment.geste)}
+              onClick={() => toucher(moment.geste)}
             >
               <span className="gl-tenir-moment__gros-libelle">{moment.libelle}</span>
               {moment.detail ? (
@@ -542,6 +563,8 @@ export function GLTenirMoment({
     default:
       corps = repos();
   }
+  // DEC-130 : le jet se joue d'abord — les cubes, l'addition, le pion —, la carte reprend ensuite.
+  if (desEnCours) corps = <GLTenirDes vue={desEnCours} />;
 
   return (
     <section
@@ -549,6 +572,7 @@ export function GLTenirMoment({
       aria-label="Maintenant"
       data-testid="gl-tenir-moment"
       data-etat={etat}
+      data-des={desEnCours ? desEnCours.etape : undefined}
     >
       {lignes.length ? (
         <ul className="gl-tenir-moment__lignes" data-testid="gl-tenir-lignes">
@@ -568,7 +592,9 @@ export function GLTenirMoment({
       {corps ? (
         <div
           className="gl-tenir-moment__carte"
-          data-testid={etat === 'geste' ? 'gl-tenir-maintenant' : 'gl-tenir-moment-carte'}
+          data-testid={
+            etat === 'geste' && !desEnCours ? 'gl-tenir-maintenant' : 'gl-tenir-moment-carte'
+          }
         >
           {ligneDuJet ? (
             <p
@@ -591,8 +617,9 @@ export function GLTenirMoment({
         </p>
       ))}
       {/* Table allumée (lot ecrans-11) : Olu en médaillon, sa ligne sur une note épinglée. */}
+      {/* Olu se tait pendant les dés (DEC-130) : sa ligne vient avec la case d'arrivée. */}
       <GLOluBulle
-        line={olu?.line}
+        line={desEnCours ? null : olu?.line}
         speakerName={olu?.speakerName}
         frozen={!!olu?.frozen}
         table={table}
@@ -608,7 +635,7 @@ export function GLTenirMoment({
           <GLIndicesCaravane carnet={chasse?.carnet} taille="liste" />
         </section>
       ) : null}
-      {etat === 'peripetie' ? (
+      {etat === 'peripetie' && !desEnCours ? (
         <GLPeripetieOverlay
           peripetie={peripetie}
           teamName={teamName}

@@ -40,6 +40,9 @@ import { GLProjectionVerdict } from './GLProjectionVerdict.jsx';
  * @param {object|null} [p.monde] monde en cours (scène de la péripétie)
  * @param {boolean} [p.peripetiePassable] « On passe » affiché (L6, mode piloté)
  * @param {Function} [p.onPasserPeripetie]
+ * @param {Function} [p.onDesFinis] `(courant)` : des dés (jet ou dé gris) ont fini d'être
+ *   montrés — posés, fermés d'office ou oubliés (lot projection-3 : le pion et le geste suivant
+ *   attendent ce moment, `DEC-130`)
  * @param {object} [p.queue] file des surcouches (tests)
  */
 export function GLProjectionMoments({
@@ -52,6 +55,7 @@ export function GLProjectionMoments({
   monde = null,
   peripetiePassable = false,
   onPasserPeripetie = null,
+  onDesFinis = null,
   queue = glOverlayQueue,
 }) {
   const reduit = usePrefersReducedMotion();
@@ -107,7 +111,10 @@ export function GLProjectionMoments({
         jet={courant?.jet || null}
         deGris={courant?.deGris || null}
         reducedMotion={reduit}
-        onFini={() => setDes((d) => d.slice(1))}
+        onFini={(fini) => {
+          setDes((d) => d.slice(1));
+          onDesFinis?.(fini);
+        }}
         queue={queue}
       />
       <GLProjectionVerdict

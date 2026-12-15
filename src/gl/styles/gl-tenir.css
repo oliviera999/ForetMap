@@ -1608,6 +1608,27 @@
     'plateau cote'
     'faits faits';
 }
+/* Projection pilotée (lot projection-3) : la commande a sa cellule en haut de la colonne de
+   droite ; le plateau garde toute sa hauteur et se touche en entier. */
+.gl-projection--pilotee {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'bandeau bandeau'
+    'plateau commande'
+    'plateau cote'
+    'faits faits';
+}
+/* Avec l'erreur d'Olu : la cellule de la commande descend le long du plateau, sans grandir la
+   rangée d'Olu (le plateau commence juste sous elle). */
+.gl-projection--pilotee.gl-projection--olu {
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'bandeau bandeau'
+    'olu commande'
+    'plateau commande'
+    'plateau cote'
+    'faits faits';
+}
 .gl-projection h1,
 .gl-projection h2,
 .gl-projection h4,
@@ -1695,6 +1716,20 @@
 }
 .gl-projection__olu-correction em {
   font-style: italic;
+}
+/* Projection pilotée (projection-3) : « Qui l'a trouvée ? », une équipe par bouton. */
+.gl-projection__olu-designer {
+  display: grid;
+  gap: 0.2em;
+}
+.gl-projection__olu-equipes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em;
+}
+.gl-projection .gl-projection__olu-equipe.gl-btn {
+  min-height: 64px;
+  font-size: 0.85em;
 }
 
 /* Le plateau : toute la hauteur de sa cellule, rien ne se touche. */
@@ -1999,9 +2034,6 @@
 }
 .gl-projection__carte-suite:empty {
   display: none;
-}
-.gl-projection__indice {
-  font-style: italic;
 }
 .gl-projection__carte .gl-defis-case {
   margin: 0;
@@ -2718,6 +2750,38 @@
 }
 .gl-table .gl-tenir-moment__jet {
   border-left-color: var(--gl-laiton-bord, var(--gl-accent-warm));
+}
+/* Les dés de l'équipe sur sa tablette (lot des-1, DEC-130) : à la place du contenu de la carte
+   du moment, le temps du jet. Les cubes de `GLDiceCube`, en grand ; rien à toucher. */
+.gl-tenir-des {
+  display: grid;
+  justify-items: center;
+  gap: var(--gl-space-3);
+  padding: var(--gl-space-3) 0;
+  pointer-events: none;
+}
+.gl-tenir-des__cubes {
+  display: flex;
+  gap: var(--gl-space-4);
+}
+.gl-tenir-des .gl-dice-cube {
+  width: 76px;
+  height: 76px;
+  perspective: 200px;
+}
+.gl-tenir-des .gl-dice-cube__inner {
+  padding: 8px;
+  border-width: 3px;
+}
+.gl-tenir-des .gl-dice-cube__pip {
+  width: 12px;
+  height: 12px;
+}
+.gl-tenir-des__texte {
+  margin: 0;
+  font-size: var(--text-2xl, 1.6rem);
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
 }
 .gl-tenir-moment__lien.gl-btn {
   justify-self: center;
@@ -3748,12 +3812,70 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Projection pilotée (projection-3) : une page à faire tenir se touche sur toute sa ligne ;
+   dessous, « Quelle équipe la lit ? » et une équipe par bouton. */
+.gl-projection__attente-liste li.gl-projection__attente-page {
+  overflow: visible;
+  white-space: normal;
+}
+.gl-projection__attente-toucher {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.2em 0.5em;
+  overflow: hidden;
+  border: 1px dashed var(--gl-border);
+  border-radius: var(--gl-radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.gl-projection__attente-toucher[aria-expanded='true'] {
+  border-style: solid;
+  background: var(--gl-surface-muted);
+}
+.gl-projection__lecteurs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3em;
+  padding-block: 0.25em;
+}
+.gl-projection__lecteurs-question {
+  flex-basis: 100%;
+  font-weight: var(--fw-semibold);
+}
+.gl-projection .gl-projection__lecteur.gl-btn {
+  min-height: 64px;
+  font-size: 0.9em;
+}
+/* La page lue au tableau, au-dessus de sa question de lecture. */
+.gl-projection-commande__lecture {
+  display: grid;
+  gap: 0.4em;
+  width: 100%;
+}
+.gl-projection-commande__page {
+  max-height: 30vh;
+  overflow: auto;
+  font-size: 0.85em;
+}
+.gl-projection-commande__page h3 {
+  margin: 0 0 0.2em;
+  font-size: 1.1em;
+}
 
 /* Projection — commande (L6) */
 /*
- * Projection pilotée depuis le poste du prof : le geste de l'équipe active en gros bouton, posé
- * en bas du plateau (au centre pendant une question), à toucher du fond de la salle — cibles de
- * 64 px au moins, texte en `em` du corps de la projection. Le plateau ne laisse passer le
+ * Projection pilotée depuis le poste du prof : le geste de l'équipe active en gros bouton, en
+ * haut de la colonne de droite (au centre pendant une question), à toucher du fond de la salle —
+ * cibles de 64 px au moins, texte en `em` du corps de la projection. Le plateau ne laisse passer le
  * pointeur que pendant une sonde ou une fouille armée (`is-armee`).
  */
 .gl-projection__board.is-armee .gl-board {
@@ -3764,29 +3886,57 @@
   outline: 0.2em solid var(--gl-color-accent, var(--gl-color-primary));
   outline-offset: -0.2em;
 }
-.gl-projection-commande {
+/* La cellule de la commande (lot projection-3) : en haut de la colonne de droite, jamais sur
+   le plateau. Pendant une question posée par la commande, elle passe au centre du plateau
+   flouté (le dessin ne se touche plus : la réponse ne s'y lit pas). */
+.gl-projection__pilotage {
+  grid-area: commande;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 0.35em;
+  min-width: 0;
+  max-height: 60vh;
+  max-height: 60dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.gl-projection__pilotage:empty {
+  display: none;
+}
+/* « Pages à faire tenir » dans la cellule de la commande : une carte, comme elle. */
+.gl-projection__pilotage .gl-projection__attente-liste,
+.gl-projection__pilotage .gl-projection__attente-liste li {
+  min-width: 0;
+}
+.gl-projection__pilotage .gl-projection__attente {
+  padding: 0.35em 0.6em;
+  border: 2px solid var(--gl-border);
+  border-radius: var(--gl-radius-lg);
+  background: var(--gl-surface);
+  color: var(--gl-color-text);
+}
+.gl-projection__pilotage--question {
   grid-area: plateau;
-  align-self: end;
+  align-self: center;
   justify-self: center;
   z-index: 2;
+  width: min(92%, 34em);
+  max-height: 100%;
+}
+.gl-projection-commande {
   display: grid;
   justify-items: center;
   gap: 0.35em;
   box-sizing: border-box;
-  width: min(92%, 30em);
-  max-height: 100%;
-  margin-block-end: 0.6em;
+  width: 100%;
   padding: 0.45em 0.6em;
-  overflow: auto;
   border: 2px solid var(--gl-border);
   border-radius: var(--gl-radius-lg);
   background: var(--gl-surface);
-  box-shadow: var(--gl-shadow-lg);
 }
 .gl-projection-commande--question {
-  align-self: center;
-  width: min(92%, 34em);
-  margin-block-end: 0;
+  box-shadow: var(--gl-shadow-lg);
 }
 .gl-projection-commande__geste,
 .gl-projection-commande__arreter {
@@ -3855,6 +4005,20 @@
   gap: 0.35em;
   width: 100%;
 }
+/* « Nous avons fini » (projection-3) : la dernière puce, « Main à : … » dessous. */
+.gl-projection-commande__fin {
+  display: grid;
+  gap: 0.15em;
+  width: 100%;
+  padding-block-start: 0.3em;
+  border-block-start: 1px solid var(--gl-border);
+}
+.gl-projection-commande__suite {
+  margin: 0;
+  font-size: 0.85em;
+  color: var(--gl-color-text-muted);
+  text-align: center;
+}
 .gl-projection-commande__saisie {
   width: 100%;
 }
@@ -3891,6 +4055,75 @@
 .gl-projection-commande .gl-tenir-question__actions button {
   min-height: 64px;
   font-size: 1em;
+}
+/* Gestes du prof au tableau (projection-3, DEC-129) : appui long d'une seconde. Un anneau se
+   remplit pendant l'appui ; « Maintenir une seconde » dessous. */
+.gl-projection-prof {
+  display: grid;
+  justify-items: stretch;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.45em 0.6em;
+  border: 2px solid var(--gl-border);
+  border-radius: var(--gl-radius-lg);
+  background: var(--gl-surface);
+  color: var(--gl-color-text);
+}
+.gl-appui-long {
+  display: grid;
+  gap: 0.15em;
+  width: 100%;
+}
+.gl-projection .gl-appui-long__bouton.gl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  width: 100%;
+  min-height: 64px;
+  padding: 0.3em 0.8em;
+  font-size: 1.2em;
+  font-weight: var(--fw-bold);
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.gl-appui-long__anneau {
+  flex: none;
+  width: 1.4em;
+  height: 1.4em;
+  transform: rotate(-90deg);
+}
+.gl-appui-long__anneau circle {
+  fill: none;
+  stroke-width: 4;
+}
+.gl-appui-long__fond {
+  stroke: currentColor;
+  opacity: 0.25;
+}
+.gl-appui-long__plein {
+  stroke: currentColor;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+}
+.gl-appui-long__bouton.is-maintenu .gl-appui-long__plein {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1s linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-appui-long__bouton.is-maintenu .gl-appui-long__plein {
+    transition: none;
+  }
+}
+.gl-appui-long__aide {
+  margin: 0;
+  font-size: 0.75em;
+  color: var(--gl-color-text-muted);
+  text-align: center;
+}
+.gl-projection__carte-suite .gl-projection-prof {
+  max-width: 22em;
 }
 /* L'interrupteur du bandeau, discret : « Les élèves jouent au tableau ». */
 .gl-projection-interrupteur {

@@ -61,6 +61,7 @@ vi.mock('../../src/gl/components/mj/GLTourJournal.jsx', () => ({
 
 import {
   GLProjectionView,
+  OLU_ERREUR_APPEL,
   PROJECTION_FERMEE,
   erreurDOluEnProjection,
   mentionsDEquipe,
@@ -557,9 +558,9 @@ describe('GLProjectionView', () => {
       );
       expect(carte.textContent).toContain('Premier pays. Un oiseau bleu.');
       expect(carte.textContent).toContain('Le chemin continue.');
-      expect(screen.getByTestId('gl-projection-accroche-indice').textContent).toBe(
-        'Une page dort encore : « Là où le vent se pose »',
-      );
+      // D7 : aucun indice de page à la projection, même à la clôture (projection-3).
+      expect(screen.queryByTestId('gl-projection-accroche-indice')).toBeNull();
+      expect(carte.textContent).not.toContain('Là où le vent se pose');
       // Plein écran : ni plateau, ni colonne, ni faits marquants derrière la carte.
       expect(screen.queryByTestId('gl-projection-board')).toBeNull();
       expect(screen.queryByTestId('gl-projection-cote')).toBeNull();
@@ -705,7 +706,7 @@ describe('GLProjectionView', () => {
         render(<GLProjectionView gameId={9} token="t" />);
         await waitFor(() => expect(bloc()).toBeTruthy());
         const correction = screen.getByTestId('gl-projection-olu-correction');
-        expect(correction.textContent).toBe(`Les Racines a trouvé ! ${CORRECTION}`);
+        expect(correction.textContent).toBe(`Les Racines a trouvé : ${CORRECTION}`);
         expect(correction.querySelector('em').textContent).toBe(CORRECTION);
         expect(bloc().textContent).not.toContain('Qui la trouve');
       });
@@ -1648,7 +1649,13 @@ describe('GLProjectionView — la colonne (lot L4b)', () => {
 describe('GLProjectionView — projection pilotée (lot L6)', () => {
   const iso = (ms) => new Date(ms).toISOString();
 
-  function leTour({ aLance = false, surface = 'tableau', questionDue = false } = {}) {
+  function leTour({
+    aLance = false,
+    surface = 'tableau',
+    questionDue = false,
+    phase = 'jeu',
+    round = {},
+  } = {}) {
     return {
       gameId: 9,
       roundNumber: 2,
@@ -1656,10 +1663,11 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
       desMode: 'serveur',
       round: {
         number: 2,
-        phase: 'jeu',
+        phase,
         equipeActiveId: 3,
         ordre: [3, 5],
         questionsEnAttente: questionDue ? [{ teamId: 3, markerId: 2 }] : [],
+        ...round,
       },
       teams: [
         {
@@ -1678,7 +1686,12 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
     };
   }
 
-  function partie({ tour = leTour(), events = [] } = {}) {
+  function partie({
+    tour = leTour(),
+    events = [],
+    carnet = { tenues: 0, total: 1, pages: [], empreintes: [], kraa: null },
+    ouvrirPage = null,
+  } = {}) {
     const etat = {
       game: { id: 9, name: 'Classe 6e', chapter_plateau_number: 1 },
       markers: [
@@ -1692,7 +1705,6 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
       events,
       tenir: { state: { voilePosition: -1 } },
     };
-    const carnet = { tenues: 0, total: 1, pages: [], empreintes: [], kraa: null };
     // La projection lit avec son jeton…
     apiGlMock.mockImplementation((path) => {
       if (path === '/api/gl/games/9') return Promise.resolve(etat);
@@ -1706,6 +1718,9 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
       if (method === 'GET' && path === '/api/gl/games/9/chasse') return Promise.resolve(carnet);
       if (method === 'POST' && path === '/api/gl/games/9/chasse/fouiller') {
         return Promise.resolve({ verdict: 'froid', zoneKey: null, question: null });
+      }
+      if (method === 'POST' && ouvrirPage && path.includes('/chasse/pages/')) {
+        return Promise.resolve(ouvrirPage);
       }
       return Promise.resolve({ ok: true });
     });
@@ -1722,6 +1737,317 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
     glOverlayQueue.reset();
     sessionStorage.clear();
     compteSession.current = { token: 'jeton-prof', auth: { userType: 'gl_admin' } };
+  });
+
+  test('le plateau entier se touche : la commande a sa cellule, hors du plateau (projection-3)', async () => {
+    partie();
+    render(<GLProjectionView gameId={9} token="t" />);
+    await screen.findByRole('button', { name: 'Lancer les dés' });
+    expect(screen.getByTestId('gl-projection')).toHaveClass('gl-projection--pilotee');
+    const cellule = screen.getByTestId('gl-projection-pilotage');
+    expect(within(cellule).getByTestId('gl-projection-commande')).toBeTruthy();
+    expect(
+      within(screen.getByTestId('gl-projection-board')).queryByTestId('gl-projection-commande'),
+    ).toBeNull();
+    expect(cellule).not.toHaveClass('gl-projection__pilotage--question');
+  });
+
+  test('une page trouvée par les Gnomes : touchée, une Licorne la lit, sa question en plein écran (projection-3)', async () => {
+    const carnet = {
+      tenues: 0,
+      total: 1,
+      empreintes: [],
+      kraa: null,
+      pages: [
+        {
+          zoneKey: 'cz-1',
+          etat: 'trouvee',
+          titre: 'La source',
+          attendUnLecteur: true,
+          trouveePar: { id: 5, name: 'Gnomes B', type: 'gnome' },
+        },
+      ],
+    };
+    partie({
+      tour: leTour({ aLance: true }),
+      carnet,
+      ouvrirPage: {
+        zoneKey: 'cz-1',
+        etat: 'trouvee',
+        peutTenir: true,
+        feuillet: { titre: 'La source', texte: 'Une source.' },
+        question: {
+          presentationToken: 'pl',
+          questionCode: 'L1',
+          question: 'Que garde la source ?',
+          choices: [
+            { id: 0, text: 'Une eau claire' },
+            { id: 1, text: 'Un caillou' },
+          ],
+        },
+      },
+    });
+    render(<GLProjectionView gameId={9} token="t" />);
+    const aLire = await screen.findByTestId('gl-projection-page-a-lire');
+    // En haut de la colonne, avec les gestes : plus dans le bas de la colonne.
+    expect(
+      within(screen.getByTestId('gl-projection-pilotage')).getByTestId('gl-projection-page-a-lire'),
+    ).toBe(aLire);
+    expect(
+      within(screen.getByTestId('gl-projection-cote')).queryByTestId(
+        'gl-projection-pages-en-attente',
+      ),
+    ).toBeNull();
+    fireEvent.click(aLire);
+    const lecteurs = screen.getByTestId('gl-projection-lecteurs');
+    expect(
+      within(lecteurs)
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual(['Licornes A']);
+    fireEvent.click(within(lecteurs).getByRole('button', { name: 'Licornes A' }));
+    await screen.findByTestId('gl-projection-commande-lecture');
+    const ouvertures = posts(apiCompteMock).filter(([path]) => path.includes('/ouvrir'));
+    expect(ouvertures[0][0]).toBe('/api/gl/games/9/chasse/pages/cz-1/ouvrir');
+    expect(ouvertures[0][2]).toEqual({ teamId: 3 });
+    expect(screen.getByTestId('gl-projection-board')).toHaveClass('is-question-ouverte');
+    // La question est à l'équipe qui lit, pas à l'équipe active.
+    expect(screen.queryByText(/répondez à la question/)).toBeNull();
+  });
+
+  describe('la bêtise du jour d’Olu (projection-3)', () => {
+    const oluErreur = { texte: 'Les champignons sont des plantes.', correction: '' };
+
+    test('pilotée : « Qui l’a trouvée ? », une équipe par bouton ; un toucher la désigne', async () => {
+      partie({ tour: leTour({ round: { oluErreur } }) });
+      render(<GLProjectionView gameId={9} token="t" />);
+      const bloc = await screen.findByTestId('gl-projection-olu-designer');
+      expect(bloc).toHaveTextContent("Qui l'a trouvée ?");
+      expect(
+        within(bloc)
+          .getAllByRole('button')
+          .map((b) => b.textContent),
+      ).toEqual(['Licornes A', 'Gnomes B']);
+      fireEvent.click(within(bloc).getByRole('button', { name: 'Gnomes B' }));
+      await waitFor(() =>
+        expect(
+          posts(apiCompteMock).filter(([path]) => path.endsWith('/tenir/tour/olu-corrige')),
+        ).toHaveLength(1),
+      );
+      const [[, , corps]] = posts(apiCompteMock).filter(([path]) =>
+        path.endsWith('/tenir/tour/olu-corrige'),
+      );
+      expect(corps).toEqual({ teamId: 5 });
+    });
+
+    test('pendant l’ouverture aussi, et sur les tablettes', async () => {
+      partie({ tour: leTour({ phase: 'ouverture', surface: 'tablette', round: { oluErreur } }) });
+      render(<GLProjectionView gameId={9} token="t" />);
+      expect(await screen.findByTestId('gl-projection-olu-designer')).toBeTruthy();
+    });
+
+    test('lecture seule : l’appel, sans bouton', async () => {
+      compteSession.current = null;
+      partie({ tour: leTour({ round: { oluErreur } }) });
+      render(<GLProjectionView gameId={9} token="t" />);
+      const olu = await screen.findByTestId('gl-projection-olu');
+      await act(async () => {});
+      expect(olu).toHaveTextContent(OLU_ERREUR_APPEL);
+      expect(within(olu).queryByRole('button')).toBeNull();
+    });
+
+    test('désignée : « {équipe} a trouvé : {correction} », plus de bouton', async () => {
+      partie({
+        tour: leTour({
+          round: {
+            oluErreur: { texte: oluErreur.texte, correction: 'Ce ne sont pas des plantes.' },
+            oluCorrigeTeamId: 5,
+          },
+        }),
+      });
+      render(<GLProjectionView gameId={9} token="t" />);
+      const correction = await screen.findByTestId('gl-projection-olu-correction');
+      expect(correction).toHaveTextContent('Gnomes B a trouvé : Ce ne sont pas des plantes.');
+      expect(screen.queryByTestId('gl-projection-olu-designer')).toBeNull();
+    });
+  });
+
+  describe('les gestes du prof, en appui long (projection-3)', () => {
+    const tenir = async (bouton) => {
+      fireEvent.pointerDown(bouton);
+      await act(async () => {
+        await new Promise((r) => setTimeout(r, 1050));
+      });
+      fireEvent.pointerUp(bouton);
+    };
+    const appelsProf = (fin) => posts(apiCompteMock).filter(([path]) => path.endsWith(fin));
+
+    test('aucun tour : « Ouvrir le tour », tenu une seconde', async () => {
+      partie({ tour: { ...leTour(), round: null, roundNumber: 0 } });
+      render(<GLProjectionView gameId={9} token="t" />);
+      const bouton = await screen.findByRole('button', { name: 'Ouvrir le tour' });
+      expect(screen.getByTestId('gl-projection-geste-prof')).toHaveTextContent(
+        'Maintenir une seconde',
+      );
+      fireEvent.click(bouton);
+      expect(appelsProf('/tenir/tour/ouvrir')).toHaveLength(0);
+      await tenir(bouton);
+      await waitFor(() => expect(appelsProf('/tenir/tour/ouvrir')).toHaveLength(1));
+    });
+
+    test('ouverture : « À vous de jouer » passe en jeu', async () => {
+      partie({ tour: leTour({ phase: 'ouverture' }) });
+      render(<GLProjectionView gameId={9} token="t" />);
+      await tenir(await screen.findByRole('button', { name: 'À vous de jouer' }));
+      await waitFor(() => expect(appelsProf('/tenir/tour/phase')).toHaveLength(1));
+      expect(appelsProf('/tenir/tour/phase')[0][2]).toEqual({ phase: 'jeu' });
+    });
+
+    test('la dernière équipe a fini : « Lancer le dé gris », faces tirées par le serveur', async () => {
+      partie({ tour: leTour({ aLance: true, round: { ordre: [5, 3] } }) });
+      render(<GLProjectionView gameId={9} token="t" />);
+      expect(screen.queryByRole('button', { name: 'Lancer le dé gris' })).toBeNull();
+      fireEvent.click(await screen.findByRole('button', { name: 'Nous avons fini' }));
+      await tenir(await screen.findByRole('button', { name: 'Lancer le dé gris' }));
+      await waitFor(() => expect(appelsProf('/tenir/tour/phase')).toHaveLength(1));
+      expect(appelsProf('/tenir/tour/phase')[0][2]).toEqual({
+        phase: 'souffle',
+        faces: null,
+        dort: false,
+      });
+      expect(appelsProf('/tenir/tour/equipe-suivante')).toHaveLength(0);
+    });
+
+    test('après le voile : « Clore le tour »', async () => {
+      partie({ tour: leTour({ phase: 'souffle' }) });
+      render(<GLProjectionView gameId={9} token="t" />);
+      await tenir(await screen.findByRole('button', { name: 'Clore le tour' }));
+      await waitFor(() => expect(appelsProf('/tenir/tour/phase')).toHaveLength(1));
+      expect(appelsProf('/tenir/tour/phase')[0][2]).toEqual({ phase: 'clos' });
+    });
+
+    test('tour clos : « Ouvrir le tour » sur la carte « À la prochaine séance »', async () => {
+      partie({ tour: leTour({ phase: 'clos' }) });
+      render(<GLProjectionView gameId={9} token="t" />);
+      const carte = await screen.findByTestId('gl-projection-accroche');
+      expect(await within(carte).findByRole('button', { name: 'Ouvrir le tour' })).toBeTruthy();
+    });
+
+    test('lecture seule : aucun geste du prof', async () => {
+      compteSession.current = null;
+      partie({ tour: leTour({ phase: 'ouverture' }) });
+      render(<GLProjectionView gameId={9} token="t" />);
+      await waitFor(() => expect(screen.getByTestId('stub-board')).toBeTruthy());
+      await act(async () => {});
+      expect(screen.queryByTestId('gl-projection-geste-prof')).toBeNull();
+    });
+  });
+
+  describe('le sablier du tour, depuis l’onglet piloté (projection-3)', () => {
+    const avecSablier = (auto) => ({
+      ...leTour({ aLance: true }),
+      sablier: { phase: { secondes: 60, restantSecondes: 0, enPause: false, auto } },
+    });
+    const passages = () =>
+      posts(apiCompteMock).filter(([path]) => path.endsWith('/tenir/tour/phase'));
+
+    test('réglage allumé : à la fin du sablier, le souffle, une seule fois', async () => {
+      partie({ tour: avecSablier(true) });
+      render(<GLProjectionView gameId={9} token="t" />);
+      await screen.findByTestId('gl-sablier-phase');
+      await waitFor(() => expect(passages()).toHaveLength(1));
+      expect(passages()[0][2]).toEqual({ phase: 'souffle' });
+      // Le refus du second passage (console ouverte) ne se dit pas.
+      expect(screen.queryByTestId('gl-projection-prof-message')).toBeNull();
+      await act(async () => {
+        await new Promise((r) => setTimeout(r, 600));
+      });
+      expect(passages()).toHaveLength(1);
+    });
+
+    test('réglage éteint : rien', async () => {
+      partie({ tour: avecSablier(false) });
+      render(<GLProjectionView gameId={9} token="t" />);
+      await screen.findByTestId('gl-sablier-phase');
+      await act(async () => {});
+      expect(passages()).toHaveLength(0);
+    });
+
+    test('lecture seule : rien', async () => {
+      compteSession.current = null;
+      partie({ tour: avecSablier(true) });
+      render(<GLProjectionView gameId={9} token="t" />);
+      await screen.findByTestId('gl-sablier-phase');
+      await act(async () => {});
+      expect(apiCompteMock).not.toHaveBeenCalled();
+    });
+  });
+
+  test('les dés dans l’ordre : les dés, puis le pion, puis le geste suivant ; Olu se tait (DEC-130)', async () => {
+    partie();
+    // Après le jet : l'évènement des dés et l'équipe sur sa nouvelle case arrivent ensemble.
+    let lance = false;
+    const etatApres = {
+      game: { id: 9, name: 'Classe 6e', chapter_plateau_number: 1 },
+      markers: [
+        { id: 1, x_pct: 5, y_pct: 20, order_index: 0, event_type: 'start' },
+        { id: 2, x_pct: 15, y_pct: 20, order_index: 1, event_type: 'question' },
+      ],
+      teams: [
+        { id: 3, name: 'Licornes A', type: 'unicorn', position_marker_id: 2 },
+        { id: 5, name: 'Gnomes B', type: 'gnome', position_marker_id: 2 },
+      ],
+      events: [
+        {
+          id: 10,
+          teamId: 3,
+          eventType: 'dice_roll',
+          payload: { faces: [1], total: 1, mode: 'serveur', unDe: true },
+          createdAt: new Date().toISOString(),
+        },
+      ],
+      tenir: { state: { voilePosition: -1 } },
+    };
+    const lireAvant = apiGlMock.getMockImplementation();
+    apiGlMock.mockImplementation((path) => {
+      if (lance && path === '/api/gl/games/9') return Promise.resolve(etatApres);
+      if (lance && path === '/api/gl/games/9/tenir/tour')
+        return Promise.resolve(leTour({ aLance: true }));
+      return lireAvant(path);
+    });
+    const compteAvant = apiCompteMock.getMockImplementation();
+    apiCompteMock.mockImplementation((path, method = 'GET') => {
+      if (method === 'POST' && path.endsWith('/tenir/lancer')) {
+        lance = true;
+        return Promise.resolve({ ok: true, mode: 'serveur', total: 1 });
+      }
+      if (lance && method === 'GET' && path.endsWith('/tenir/tour')) {
+        return Promise.resolve(leTour({ aLance: true }));
+      }
+      return compteAvant(path, method);
+    });
+    render(<GLProjectionView gameId={9} token="t" />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Lancer les dés' }));
+    const position = () =>
+      boardMock.mock.calls.at(-1)[0].teams.find((t) => Number(t.id) === 3).position_marker_id;
+    await screen.findByTestId('gl-projection-des');
+    // Les dés roulent : le pion n'a pas bougé, aucun geste suivant.
+    expect(position()).toBe(1);
+    expect(screen.queryByRole('button', { name: /Fouiller/ })).toBeNull();
+    expect(screen.queryByTestId('gl-projection-olu-bulle')).toBeNull();
+    // Les dés posés : le pion avance, puis seulement « Fouiller ».
+    await waitFor(() => expect(position()).toBe(2), { timeout: 6000 });
+    expect(await screen.findByRole('button', { name: /Fouiller/ }, { timeout: 4000 })).toBeTruthy();
+  }, 15000);
+
+  test('interrupteur éteint : ni cellule de commande, ni grille pilotée', async () => {
+    sessionStorage.setItem('gl_projection_pilote_9', '0');
+    partie();
+    render(<GLProjectionView gameId={9} token="t" />);
+    await screen.findByTestId('gl-projection-interrupteur');
+    await act(async () => {});
+    expect(screen.queryByTestId('gl-projection-pilotage')).toBeNull();
+    expect(screen.getByTestId('gl-projection')).not.toHaveClass('gl-projection--pilotee');
   });
 
   test('sans compte du prof : ni interrupteur, ni geste, et le plateau ne se touche pas', async () => {
@@ -1872,6 +2198,10 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
     await screen.findByRole('radio', { name: 'La mésange' });
     expect(screen.getByTestId('gl-projection-commande')).toHaveAttribute('data-geste', 'question');
     expect(screen.getByTestId('gl-projection-board')).toHaveClass('is-question-ouverte');
+    // La question passe au centre du plateau flouté (projection-3).
+    expect(screen.getByTestId('gl-projection-pilotage')).toHaveClass(
+      'gl-projection__pilotage--question',
+    );
     expect(screen.queryByTestId('gl-projection-question')).toBeNull();
   });
 

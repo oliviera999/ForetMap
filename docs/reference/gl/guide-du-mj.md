@@ -133,8 +133,8 @@ L'écran suit le tour tout seul. Si la connexion tombe, l'icône « Relire l'éc
 « Copier le lien » le copie pour un autre poste (l'adresse complète s'affiche au survol). Au vidéoprojecteur, plein écran : le bandeau (tour, phase,
 case du voile, sablier), le plateau sans aucun bouton, les équipes en fanions, la Lumière en jauge, le carnet de la
 classe, les trois derniers faits ; au-dessus du plateau, l'erreur du jour d'Olu. **Jamais une bourse.** Au voile,
-« La page du jour » ouvre la page de route du Passeur ; tour clos, « À la prochaine séance » montre la page du jour,
-l'indice d'une page qui dort et les défis à préparer (« Voir le plateau » y revient). Pendant une question de case, le
+« La page du jour » ouvre la page de route du Passeur ; tour clos, « À la prochaine séance » montre la page du jour
+et les défis à préparer, jamais un indice de page (« Voir le plateau » y revient). Pendant une question de case, le
 plateau de la projection se floute ; au tableau, la question de l'équipe active s'y lit, sans la bonne réponse. Une
 question refermée sans réponse (« Fermer », sur une tablette, au poste ou sur votre plateau) lève le flou aussitôt : elle
 reste à jouer, rien ne se retire, et le journal note « Question refermée ». « Fermer » ne referme que la question que
@@ -151,8 +151,15 @@ case, les cases à venir avec leur effet, le verdict d'une question (« bonne r�
 retour, la péripétie en plein écran, les commentaires d'Olu, les pages à faire tenir ; les plumes des fouilles ont un
 halo de couleur (bleu froid, orangé tiède, rouge-or chaud, or une page), celles des tours passés sont plus petites.
 **Ouverte dans un onglet de votre poste** (écran étendu), la projection est **jouable** pour l'équipe qui a la main :
-lancer, répondre, sonder, fouiller, passer une péripétie ; l'interrupteur « Les élèves jouent au tableau » la remet en
-simple affichage. Sur un autre ordinateur, le même lien reste en lecture seule. Détail : « [Déroulé d'une
+lancer, répondre, sonder, fouiller, passer une péripétie, « Nous avons fini » (la main passe à l'équipe suivante), et
+faire lire une page à une équipe de l'autre peuple (toucher la page dans « Pages à faire tenir »). Les boutons de la
+projection sont en haut de la colonne de droite : le plateau se touche en entier. **Vos gestes** y sont aussi, en appui
+long d'une seconde (« Maintenir une seconde ») : « Ouvrir le tour », « À vous de jouer », « Lancer le dé gris » (après
+« Nous avons fini » de la dernière équipe), « Clore le tour » ; et, sous l'erreur d'Olu, « Qui l'a trouvée ? » avec un
+bouton par équipe. Avec « Sablier du tour : passer au souffle à la fin », la projection passe au souffle d'elle-même,
+même console fermée. « Le voile dort », le bilan Team Spirit, les absences, les sorts, les corrections et le dé gris
+lancé avec un vrai dé restent à la console. L'interrupteur « Les élèves jouent au tableau » la remet en simple affichage. Sur
+un autre ordinateur, le même lien reste en lecture seule. Détail : « [Déroulé d'une
 partie](deroule-partie.md) », « Et sans tablettes ? ».
 
 Un écran que le serveur sort de la partie (élève retiré de son équipe, par exemple) affiche « Cet écran ne
