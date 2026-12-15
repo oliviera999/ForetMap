@@ -3,7 +3,7 @@ import { resolveExternalImageUrl } from '../../shared/privacy/externalAssets.js'
 import { GLGlossaryInlineText } from './GLGlossaryMarkdown.jsx';
 import { DialogShell } from '../../components/DialogShell.jsx';
 import {
-  GL_SPECIES_DETAIL_SECTIONS,
+  sectionsDeLaFicheGl,
   GL_SPECIES_TYPE_LABELS,
   GL_TAXON_RANK_LABELS,
   formatGlSpeciesFieldValue,
@@ -170,7 +170,12 @@ function SpeciesGlossarySection({ species, glossaryTerms, onOpenGlossaryTerm, gl
  *   onOpenGlossaryTerm?: (code: string) => void,
  *   glossaryLinkItems?: Array<{ glossary_code?: string, terme?: string, variantes?: string }>,
  *   lectureSeule?: boolean,
+ *   staff?: boolean,
  * }} props
+ *
+ * `staff` : l'enseignant (MJ, admin) garde les sections « Jeu » et « Référence catalogue ».
+ * Faux par défaut : un élève, une tablette d'équipe et la projection ne les voient pas
+ * (DEC-128) ; un producteur ne montre pas de « Régime alimentaire ».
  *
  * `lectureSeule` : la fiche ouverte comme **piste** depuis l'écran d'équipe (« Tenir à deux »,
  * décision I2) — une feuille à lire, puis on revient au jeu. Ni bouton d'accusé (« J'ai lu »,
@@ -187,6 +192,7 @@ export function GLSpeciesDetailModal({
   glossaryLinkItems = [],
   learningProgress,
   lectureSeule = false,
+  staff = false,
 }) {
   const [feuilletDiscovery, setFeuilletDiscovery] = useState(null);
 
@@ -342,7 +348,7 @@ export function GLSpeciesDetailModal({
         ) : null}
 
         <div className="gl-species-detail-modal__scroll">
-          {GL_SPECIES_DETAIL_SECTIONS.map((section) => (
+          {sectionsDeLaFicheGl(species, { staff }).map((section) => (
             <SpeciesDetailFieldsSection
               key={section.id}
               title={section.title}

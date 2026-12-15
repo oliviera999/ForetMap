@@ -106,6 +106,46 @@ function asTrimmed(value) {
   return String(value).trim();
 }
 
+/**
+ * Sections réservées au staff (DEC-128) : « Jeu » (présence au QCM, codes de questions) et
+ * « Référence catalogue » (code espèce, slug du biome) ne servent qu'à l'enseignant. Un élève,
+ * une tablette d'équipe ou la projection ne les voient pas.
+ */
+export const GL_SPECIES_SECTIONS_STAFF = Object.freeze(['jeu', 'reference']);
+
+/** Groupe d'un champignon (saisi en `flore`, ce n'est pas une plante : `GLSpeciesCatalog`). */
+const CHAMPIGNON_RE = /champignon|fung|fongi|mycète|mycete|lichen/i;
+/** Rôle écologique d'un producteur (« Producteur », « Producteur primaire », « Productrice »…). */
+const PRODUCTEUR_RE = /\bproduct(?:eur|rice)/i;
+
+/**
+ * L'espèce est-elle un producteur ? Lu dans les champs servis, sans rien deviner : le rôle
+ * écologique le dit (« Producteur… »), ou l'espèce est du règne végétal (`type = 'flore'`, hors
+ * champignons et lichens). Un producteur n'a pas de « Régime alimentaire » à montrer (DEC-128).
+ */
+export function estProducteurGlSpecies(species) {
+  if (!species) return false;
+  if (PRODUCTEUR_RE.test(asTrimmed(species.role_ecologique))) return true;
+  return species.type === 'flore' && !CHAMPIGNON_RE.test(asTrimmed(species.groupe));
+}
+
+/**
+ * Sections de la fiche pour ce lecteur : sans les sections du staff pour un élève, une tablette
+ * d'équipe ou la projection ; sans « Régime alimentaire » pour un producteur.
+ * @param {Record<string, unknown>|null} species
+ * @param {{ staff?: boolean }} [options]
+ */
+export function sectionsDeLaFicheGl(species, { staff = false } = {}) {
+  const producteur = estProducteurGlSpecies(species);
+  return GL_SPECIES_DETAIL_SECTIONS.filter(
+    (s) => staff || !GL_SPECIES_SECTIONS_STAFF.includes(s.id),
+  ).map((s) =>
+    producteur && s.fields.includes('regime_alimentaire')
+      ? { ...s, fields: s.fields.filter((f) => f !== 'regime_alimentaire') }
+      : s,
+  );
+}
+
 export function hasGlSpeciesFieldValue(value) {
   return asTrimmed(value).length > 0;
 }
