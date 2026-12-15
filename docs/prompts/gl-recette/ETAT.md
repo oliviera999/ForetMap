@@ -37,7 +37,7 @@ Sessions de lot lancées : 4 sur 8. Reprises lancées : 0 sur 3.
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 4 / 4 | | | | |
+| 1 | 4 / 4 | #877 | `18481764a` | v1.281.0 (`e3b435f74`) | v1.281.0 (déployée 16 h 14) | | | | |
 | 2 | 0 / 2 | | | | |
 | 3 | 0 / 2 | | | | |
 
@@ -84,10 +84,20 @@ même ; `test:content` et build verts.
 | Lot | Clé ou table | Valeur | Raison | Posé le |
 | --- | --- | --- | --- | --- |
 
+## Déploiement de la vague 1 (lu le 15/12, 16 h 27-16 h 40)
+
+- `deploy_status` : v1.281.0, révision `e3b435f74`, redémarrage par déploiement 16 h 14, schéma 410/410, rien en attente.
+- `foretmap_cron_status` : `db_backup` ok (03 h 00, 13,5 h), `auto_deploy` ok.
+- Catalogues : 19, aucun écart.
+- Image de mascotte publiée (`/api/visit/mascot-packs/09704251…/assets/idle-front.png`) : `cache-control: public, max-age=604800, stale-while-revalidate=86400` + ETag : conforme.
+- Parties 22 et 23 non touchées.
+
 ## Écritures en prod
 
 | Heure | Outil, action | Avant | Après |
 | --- | --- | --- | --- |
+| 16 h 35 | `foretmap_content_change`, `gl_species.anecdote` `SP0181` (plan `986d854e`) | « Les chèvres grimpent dans ses branches pour manger ses fruits : un spectacle unique au monde. » | « Les chèvres grimpent dans ses branches pour manger ses fruits. Plus tard, en ruminant, elles recrachent les noyaux un peu plus loin : sans le savoir, elles sèment de nouveaux arganiers. » |
+| 16 h 35 | idem, `SP0095` | « Ce sont les femelles qui chassent : les mâles défendent le territoire et la fierté contre les autres lions. » | « Ce sont surtout les lionnes qui chassent ; les mâles défendent le territoire et la troupe contre les autres lions. » |
 
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
@@ -98,6 +108,8 @@ même ; `test:content` et build verts.
 - `console-1` : les trois textes de la console (`sources/textes.md`, section 1), repris mot pour mot.
 
 ### À faire après chaque vague
+
+- Vague 1 : la fiche du lion dit encore « fierté » ailleurs que dans l'anecdote (`adaptations_cles` « Vie en groupe (fierté) », `description_courte` « groupes appelés 'fiertés' », `mots_cles`) : hors du périmètre écrit, à corriger ou non. Les deux anecdotes écrites en prod seront versées en migration par `veillee-donnees` (recalage de sa fiche).
 
 - Tout le chantier : `check:bundle` est rouge sur `main` avant le chantier (CSS de `gl.html` 308,6 Ko pour un plafond de 304) ; le chantier y ajoute 0,5 Ko en vague 1. Relever le plafond ou alléger la CSS : décision à prendre hors chantier.
 
