@@ -9,7 +9,7 @@
 
 /* ── L'écran plein de la veillée ── */
 .gl-veillee-plein {
-  font-size: max(18px, 1.125rem);
+  font-size: max(18px, var(--text-md));
   line-height: 1.45;
 }
 /* Classe doublée : passe devant les petits textes de la table (`.gl-table :is(.gl-hint, …)`). */
@@ -17,10 +17,10 @@
   font-size: max(18px, 1em);
 }
 .gl-veillee-plein.gl-veillee-plein h2 {
-  font-size: 1.6rem;
+  font-size: max(20px, var(--text-xl));
 }
 .gl-veillee-plein.gl-veillee-plein :is(h3, h4) {
-  font-size: 1.3rem;
+  font-size: max(18px, var(--text-lg));
 }
 .gl-veillee-plein :is(button, summary, .gl-btn, .gl-trame-reparer__choix label) {
   min-height: 48px;
