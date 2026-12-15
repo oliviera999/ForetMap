@@ -1,0 +1,15 @@
+{
+  "chantier": "gl-recette",
+  "cale_sur": { "main": "a96cec9", "version": "1.280.0", "derniere_migration": "410", "date": "2026-12-15" },
+  "plafonds": { "sessions_de_lot": 8, "reprises": 3 },
+  "lots": [
+    { "id": "reseau-1", "couloir": "exploit", "vague": 1, "titre": "Images des mascottes en cache, écrans à jour sans attendre le temps réel", "attend": [], "banc": "fumee", "migration": null, "modele": "opus", "effort": "high" },
+    { "id": "console-1", "couloir": "ecrans", "vague": 1, "titre": "Console : question orpheline, dés fermés, messages et noms", "attend": [], "banc": "fumee", "migration": null, "modele": "opus", "effort": "medium" },
+    { "id": "pistes-1", "couloir": "donnees", "vague": 1, "titre": "Pistes qui mènent à la réponse, questions de case dans leur thème", "attend": [], "banc": "fumee", "migration": null, "modele": "opus", "effort": "medium" },
+    { "id": "tablette-5", "couloir": "ecrans", "vague": 1, "titre": "Tablette : bourses, fouille répétée, fanions, fiche d'espèce, textes", "attend": ["console-1"], "banc": "fumee", "migration": null, "modele": "opus", "effort": "high" },
+    { "id": "projection-3", "couloir": "projection", "vague": 2, "titre": "Le tour au tableau sans la console", "attend": [], "banc": "fumee", "migration": null, "modele": "opus", "effort": "high" },
+    { "id": "des-1", "couloir": "ecrans", "vague": 2, "titre": "Les dés roulent sur la tablette, un seul toucher", "attend": [], "banc": "fumee", "migration": null, "modele": "opus", "effort": "high" },
+    { "id": "veillee-donnees", "couloir": "donnees", "vague": 3, "titre": "Détritivores consommateurs, indices de Réparer, lignes d'Olu", "attend": [], "banc": "fumee", "migration": null, "modele": "opus", "effort": "medium" },
+    { "id": "veillee-1", "couloir": "veillee", "vague": 3, "titre": "La veillée : le défi du soir, vérifier ensemble", "attend": ["veillee-donnees"], "banc": "seuils", "migration": null, "modele": "opus", "effort": "high" }
+  ]
+}
