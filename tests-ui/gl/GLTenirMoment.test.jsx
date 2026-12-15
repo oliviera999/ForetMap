@@ -496,7 +496,7 @@ describe('GLTenirMoment', () => {
     expect(onQuitterSaisie).toHaveBeenCalledTimes(1);
   });
 
-  test('pendant les dés (DEC-130) : les cubes à la place de la carte, ni geste suivant, ni retour du jet', () => {
+  test('pendant les dés (DEC-130) : les cubes à la place de la carte, ni geste suivant, ni retour du jet, ni Olu', () => {
     const moment = momentDeLEquipe({ maintenant: gestes(), phase: 'jeu' });
     const apresJet = {
       cle: 'jet:10',
@@ -521,6 +521,7 @@ describe('GLTenirMoment', () => {
     expect(document.querySelectorAll('[data-geste]')).toHaveLength(0);
     expect(screen.queryByTestId('gl-tenir-maintenant')).toBeNull();
     expect(screen.queryByTestId('gl-tenir-apres-jet')).toBeNull();
+    expect(screen.queryByTestId('gl-olu-bulle')).toBeNull();
     // Le pion a avancé : la carte reprend, le retour du jet au-dessus du geste suivant.
     rerender(
       <GLTenirMoment
@@ -537,6 +538,7 @@ describe('GLTenirMoment', () => {
     expect(screen.getByTestId('gl-tenir-apres-jet')).toHaveTextContent(
       'Vous avancez de 8 cases : Défi d’équipe.',
     );
+    expect(screen.getByTestId('gl-olu-bulle')).toBeInTheDocument();
   });
 
   test('saisie des dés physiques : la validation des faces est le gros bouton', () => {

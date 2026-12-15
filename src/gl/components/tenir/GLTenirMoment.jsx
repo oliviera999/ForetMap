@@ -55,7 +55,7 @@ const ETATS_APRES_JET = Object.freeze(['geste', 'sonde', 'joue', 'suivante']);
  * Les dés (lot des-1, DEC-130) : en dés tirés par l'application, « Lancer les dés » lance d'un
  * seul toucher (`onLancer`), sans second écran — la saisie des faces ne reste qu'en dés
  * physiques. Pendant le jet (`desEnCours`, de `useGlTenirDes`), les cubes et l'addition prennent
- * la place du contenu de la carte ; le geste suivant revient ensuite.
+ * la place du contenu de la carte, et Olu se tait ; le geste suivant revient ensuite.
  */
 export function GLTenirMoment({
   /** Résultat de `momentDeLEquipe`. */
@@ -617,8 +617,9 @@ export function GLTenirMoment({
         </p>
       ))}
       {/* Table allumée (lot ecrans-11) : Olu en médaillon, sa ligne sur une note épinglée. */}
+      {/* Olu se tait pendant les dés (DEC-130) : sa ligne vient avec la case d'arrivée. */}
       <GLOluBulle
-        line={olu?.line}
+        line={desEnCours ? null : olu?.line}
         speakerName={olu?.speakerName}
         frozen={!!olu?.frozen}
         table={table}
