@@ -26,7 +26,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-recette-integrati
 | `console-1` | ecrans | 1 | — | fumée | Opus | fusionné (`2a762730a`) |
 | `pistes-1` | donnees | 1 | — | fumée | Opus | fusionné (`191358b9d`) |
 | `tablette-5` | ecrans | 1 | `console-1` | fumée | Opus | fusionné (`03753caf3`) |
-| `projection-3` | projection | 2 | — | fumée | Opus | fusionné (17 h 30) ; reprise en cours (e2e) |
+| `projection-3` | projection | 2 | — | fumée | Opus | fusionné (17 h 30) ; reprise fusionnée (18 h 41, e2e de l'escalier) |
 | `des-1` | ecrans | 2 | — | fumée | Opus | fusionné (`677cb76ad`) |
 | `veillee-donnees` | donnees | 3 | — | fumée | Opus | à faire |
 | `veillee-1` | veillee | 3 | `veillee-donnees` | seuils | Opus | à faire |
@@ -76,6 +76,7 @@ même ; `test:content` et build verts.
 | 16 h 28 | `des-1` | `677cb76ad` | fumée vert (10/10, 5/5) | Un toucher lance ; dés qui roulent puis « a + b = total », pion, puis geste suivant ; Olu se tait. Choix sans demander : les dés s'affichent aussi au bloc « Équipe active » de la console. `check:bundle` CSS 309,6 Ko (+0,5) |
 | 17 h 30 | `projection-3` | `b458072de` | fumée vert (10/10, 5/5, avant et après fusion de l'intégration) | Un tour complet au tableau sans la console (nouvel e2e) ; D7 corrigé (« À la prochaine séance » sans indice). Pour la dernière équipe, « Nous avons fini » n'appelle aucune route : il fait apparaître « Lancer le dé gris » pour le prof. `check:bundle` CSS ≈ 313 Ko (+2,9). `npm test` : 12 échecs ForêtMap, aucun G&L |
 | 18 h 35 | clôture vague 2 | `6e20adb36` | banc : toutes les parties ok (multi-appareils : interblocages InnoDB rejoués avec succès) | lint, format, test:ui 8113, test:content 292, build, check:runtime verts ; `npm test` 4 échecs connus (`remote-media`/polices) ; `check:bundle` CSS 313 Ko (rouge connu). e2e G&L 92/97 : **`gl-tenir-escalier.spec.js:274` obsolète** (attend l'indice retiré par D7) → reprise de `projection-3` (1/3) ; `gl-tenir-projection-pilotee.spec.js:315` faux rouge (contenu laissé par `npm test`, vert sur base neuve) |
+| 18 h 41 | `projection-3` (reprise) | `3ff5c39ec` | sans objet (test seul) | `e2e/gl-tenir-escalier.spec.js` vérifie l'absence d'indice (D7) ; `gl-tenir-escalier` et `gl-tenir-projection` verts |
 
 ## Questions pour Oliv
 
