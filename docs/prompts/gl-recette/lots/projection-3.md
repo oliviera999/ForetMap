@@ -23,6 +23,10 @@ Toutes les routes existent (`src/gl/hooks/useGlTenirTour.js` : `ouvrir`, `phase`
 `useGlChasse.js` : lecture et tenue d'une page avec `pourEquipe`). **Aucune route ni aucun droit ne change** : la
 projection pilotée agit avec le compte du prof, et le serveur rejoue chaque geste.
 
+**Test rouge connu au calage** : `tests-ui/gl/GLProjectionView.test.jsx:1874` (`toHaveClass("is-question-ouverte")`,
+reçu `gl-projection__board`) échoue sur `main` depuis la PR #875 (contrôle `quality`). Il est sur ton chemin : répare-le
+(le test ou le composant, selon ce qui est juste) dans un commit à part, en premier.
+
 ## Étapes
 
 1. **Le plateau entier se touche.** Le panneau de commande sort du plateau : il se place sous le titre ou dans la
