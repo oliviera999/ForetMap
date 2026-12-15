@@ -22,7 +22,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-recette-integrati
 
 | Lot | Couloir | Vague | Attend | Banc | Modèle | État |
 | --- | --- | --- | --- | --- | --- | --- |
-| `reseau-1` | exploit | 1 | — | fumée | Opus | en cours (lancé à 12 h 03) |
+| `reseau-1` | exploit | 1 | — | fumée | Opus | fusionné (`adf1d619c`) |
 | `console-1` | ecrans | 1 | — | fumée | Opus | fusionné (`2a762730a`) |
 | `pistes-1` | donnees | 1 | — | fumée | Opus | fusionné (`191358b9d`) |
 | `tablette-5` | ecrans | 1 | `console-1` | fumée | Opus | en cours (lancé à 13 h 00) |
@@ -37,7 +37,7 @@ Sessions de lot lancées : 4 sur 8. Reprises lancées : 0 sur 3.
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 2 / 4 | | | | |
+| 1 | 3 / 4 | | | | |
 | 2 | 0 / 2 | | | | |
 | 3 | 0 / 2 | | | | |
 
@@ -70,6 +70,7 @@ même ; `test:content` et build verts.
 | --- | --- | --- | --- | --- |
 | 12 h 58 | `console-1` | `2a762730a` | fumée vert (10/10, 5/5) | `check:bundle` : CSS de gl.html 308,8 Ko pour 304, dépassement **préexistant** sur `main` (308,6 Ko) ; à suivre à la clôture de vague |
 | 13 h 25 | `pistes-1` | `191358b9d` | fumée vert (10/10, 5/5) | Cause du hors-thème dans le code (`lib/glMarkerQuestionPool.js`, thème lu dans `qcm_categorie_slug`) : 84,9 % → 0 % hors thème sur 61 000 tirages simulés. Une ligne du banc changée (`tools/gl-sim/client.js` : `choices`/`choix` comptent comme corpus, avertissement). `npm test` : échecs ForêtMap (tâches, référents, média) aussi sur l'intégration — bases de test partagées entre lots parallèles probables ; à trancher par la clôture de vague |
+| 13 h 40 | `reseau-1` | `adf1d619c` | fumée vert (15/15, deux passes) | Images de mascottes publiées en `max-age=604800` + ETag ; au repos 4-5 requêtes d'image/min/écran → 0 ; doublons 13-14 → 0 ; « Répondre » qui revenait : corrigé (carte à jour en 0 ms). Rouges préexistants : `check:bundle` CSS, 5 tests `npm test` (api, média, polices), 2 e2e de position `visit-mascot` (rouges aussi sur l'intégration seule) |
 
 ## Questions pour Oliv
 
@@ -94,3 +95,5 @@ même ; `test:content` et build verts.
 - `console-1` : les trois textes de la console (`sources/textes.md`, section 1), repris mot pour mot.
 
 ### À faire après chaque vague
+
+- `reseau-1` (vague 1) : rien à poser. Les tablettes gardent les images de mascottes une semaine : une image remplacée sous le même nom dans un pack publié peut rester affichée jusqu'à 7 jours ; la déposer sous un autre nom pour forcer. Temps réel : la cause du long-polling (WebSocket refusé derrière Tiger Protect/HTTP2) et un paragraphe prêt pour le ticket o2switch sont dans `rapports/reseau-1.md`, « Pour Oliv ».
