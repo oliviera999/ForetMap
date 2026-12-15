@@ -8,7 +8,13 @@ import {
 
 const cartes = [
   { code: 'P', nom: 'Herbe', role: 'producteur' },
-  { code: 'H', nom: 'Zèbre', role: 'consommateur', photoUrl: '/zebre.jpg', photoCredit: 'A. B.' },
+  {
+    code: 'H',
+    nom: 'Zèbre',
+    role: 'consommateur',
+    photoUrl: '/zebre.jpg',
+    photoCredit: 'A. Semadi, &amp; B. Faye',
+  },
   { code: 'C', nom: 'Lion', role: 'consommateur' },
   { code: 'DEC', nom: 'Décomposeurs du sol', role: 'decomposeur', precision: 'champignons, vers' },
 ];
@@ -39,11 +45,17 @@ describe('GLTrameBoard — plateau de cartes de la Trame', () => {
     expect(herbe.tagName).toBe('BUTTON');
     expect(screen.getByAltText('')).toBeTruthy();
     // Sur le plateau, les crédits des photos sont réunis sous le réseau.
-    expect(screen.getByTestId('gl-trame-credits').textContent).toBe('Photos : Zèbre — A. B.');
+    // Les entités HTML d'une fiche sont décodées une fois : jamais « &amp; » à l'écran.
+    expect(screen.getByTestId('gl-trame-credits').textContent).toBe(
+      'Photos : Zèbre — A. Semadi, & B. Faye',
+    );
+    // Sans photo, le nom seul : aucune icône inventée (DEC-135).
+    expect(screen.getByTestId('gl-trame-carte-P').textContent).toBe('Herbeplante');
+    expect(document.querySelector('.gl-trame-carte__picto')).toBeNull();
     expect(screen.getByText('champignons, vers')).toBeTruthy();
   });
 
-  test('classement : pictogramme et message par flèche, compteur sans total, jamais de rouge porté seul', () => {
+  test('classement : pictogramme et message par flèche ; une flèche trouvée est fixée ; jamais de rouge porté seul', () => {
     const onRetirer = vi.fn();
     render(
       <GLTrameBoard
@@ -54,7 +66,8 @@ describe('GLTrameBoard — plateau de cartes de la Trame', () => {
         mode="plateau"
       />,
     );
-    expect(screen.getByTestId('gl-trame-trouvees').textContent).toBe('Liens trouvés : 1');
+    // Le compteur et la vérification sont au défi (DEC-132), plus au plateau.
+    expect(screen.queryByTestId('gl-trame-trouvees')).toBeNull();
     const legende = screen.getByRole('list', { name: 'Flèches posées' });
     const lignes = within(legende).getAllByRole('listitem');
     expect(lignes).toHaveLength(3);
@@ -71,10 +84,34 @@ describe('GLTrameBoard — plateau de cartes de la Trame', () => {
       }),
     );
     expect(onRetirer).toHaveBeenCalledWith('C', 'H');
+    // La flèche trouvée à une vérification est fixée : elle ne se retire plus.
+    expect(
+      screen.queryByRole('button', {
+        name: 'Retirer la flèche de la carte « Herbe » vers la carte « Zèbre »',
+      }),
+    ).toBeNull();
     expect(document.querySelectorAll('line.gl-trame-trait')).toHaveLength(3);
   });
 
-  test('téléphone : mode liste « relier à… », mêmes gestes sans glisser', () => {
+  test('avant la vérification : une flèche « posée » se dessine, sans verdict ni message', () => {
+    render(
+      <GLTrameBoard
+        cartes={cartes}
+        fleches={[{ de: 'P', vers: 'H', classement: 'posee', message: '' }]}
+        onAjouter={vi.fn()}
+        onRetirer={vi.fn()}
+        mode="plateau"
+      />,
+    );
+    expect(document.querySelectorAll('line.gl-trame-trait.is-posee')).toHaveLength(1);
+    const ligne = within(screen.getByRole('list', { name: 'Flèches posées' })).getByRole(
+      'listitem',
+    );
+    expect(ligne.textContent).not.toContain('—');
+    expect(ligne.textContent).not.toMatch(/trouvé|sens|discuter|Pas encore/);
+  });
+
+  test('téléphone : la liste, une seule façon de jouer — toucher une carte, puis sa cible', () => {
     const onAjouter = vi.fn();
     const onRetirer = vi.fn();
     render(
@@ -88,15 +125,17 @@ describe('GLTrameBoard — plateau de cartes de la Trame', () => {
     );
     expect(screen.getByTestId('gl-trame-board').getAttribute('data-mode')).toBe('liste');
     expect(document.querySelector('svg')).toBeNull();
-    fireEvent.change(screen.getByTestId('gl-trame-relier-C'), { target: { value: 'DEC' } });
+    expect(screen.queryByTestId('gl-trame-relier-C')).toBeNull();
+    fireEvent.click(screen.getByTestId('gl-trame-carte-C'));
+    fireEvent.click(screen.getByTestId('gl-trame-carte-DEC'));
     expect(onAjouter).toHaveBeenCalledWith('C', 'DEC');
     expect(screen.getByText(/sert de nourriture à/, { selector: '.is-trouvee' })).toBeTruthy();
     fireEvent.click(
       screen.getByRole('button', {
-        name: 'Retirer la flèche de la carte « Herbe » vers la carte « Zèbre »',
+        name: 'Retirer la flèche de la carte « Lion » vers la carte « Zèbre »',
       }),
     );
-    expect(onRetirer).toHaveBeenCalledWith('P', 'H');
+    expect(onRetirer).toHaveBeenCalledWith('C', 'H');
   });
 
   test('trame altérée : réseau donné tissé, carte retirée grisée, lecture seule', () => {
@@ -132,7 +171,7 @@ describe('GLTrameBoard — plateau de cartes de la Trame', () => {
     );
     expect(document.querySelectorAll('line.is-suggestion')).toHaveLength(1);
     expect(screen.getByTestId('gl-trame-suggestion').textContent).toMatch(
-      /de la carte « Zèbre » vers\s+la carte « Lion »/,
+      /toi-même, de la carte « Zèbre » vers\s+la carte « Lion »/,
     );
     const pos = dispositionEnOvale(['A', 'B', 'C', 'D']);
     expect(pos).toEqual(dispositionEnOvale(['A', 'B', 'C', 'D']));

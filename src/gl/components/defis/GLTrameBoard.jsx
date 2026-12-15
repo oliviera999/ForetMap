@@ -3,6 +3,7 @@ import {
   EVIDENCE_HYPOTHESIS_DASH,
   EVIDENCE_HYPOTHESIS_OPACITY,
 } from '../../../shared/foodWebEdgeStyle.js';
+import { decoderEntites } from './veilleeTextes.js';
 
 /**
  * Trait d'un lien « incertain » : la convention du réseau trophique de l'app (tirets courts et
@@ -16,17 +17,31 @@ const estIncertain = (classement) => classement === 'a_discuter' || classement =
 
 /** Pictogramme et libellé d'un classement : rien n'est porté par la couleur seule. */
 export const TRAME_CLASSEMENT_UI = Object.freeze({
+  // « Vérifier ensemble » (DEC-132) : une flèche posée n'a pas de verdict avant la vérification.
+  posee: { picto: '→', label: 'Flèche posée' },
   trouvee: { picto: '✓', label: 'Lien trouvé' },
   inversee: { picto: '⇄', label: 'Regarde le sens' },
   a_discuter: { picto: '💬', label: 'À discuter' },
   fixe: { picto: '→', label: 'Lien du réseau' },
 });
 
+/** Rôle d'une carte, écrit sous son nom (DEC-135 : aucune icône inventée sur une tuile). */
 const ROLE_UI = Object.freeze({
-  producteur: { picto: '🌿', label: 'plante' },
-  consommateur: { picto: '🐾', label: 'animal' },
-  decomposeur: { picto: '🍄', label: 'décomposeur' },
-  fil: { picto: '🧵', label: 'fil' },
+  producteur: { label: 'plante' },
+  consommateur: { label: 'animal' },
+  decomposeur: { label: 'décomposeur' },
+});
+
+/** Petits textes du plateau, selon l'adresse de l'écran (équipe : « vous » ; élève : « tu »). */
+const BOARD_TEXTES = Object.freeze({
+  vous: Object.freeze({
+    arrivee: 'choisissez maintenant la carte d’arrivée.',
+    suggestion: 'En pointillés : un lien à tracer vous-mêmes, de la carte',
+  }),
+  tu: Object.freeze({
+    arrivee: 'choisis maintenant la carte d’arrivée.',
+    suggestion: 'En pointillés : un lien à tracer toi-même, de la carte',
+  }),
 });
 
 /** Largeur sous laquelle le plateau passe en liste (« relier à… ») : téléphone. */
@@ -61,7 +76,7 @@ export function dispositionEnOvale(codes) {
 
 function Carte({ carte, selectionnee, grisee, onToucher, disabled, compacte = false, children }) {
   const role = ROLE_UI[carte.role] || null;
-  // Photo qui ne charge pas (Wi-Fi de la classe) : le pictogramme du rôle prend sa place.
+  // Photo qui ne charge pas (Wi-Fi de la classe) : le nom seul, sans icône inventée.
   const [photoKo, setPhotoKo] = useState(false);
   return (
     <div className={`gl-trame-carte${grisee ? ' is-grisee' : ''}`}>
@@ -81,21 +96,17 @@ function Carte({ carte, selectionnee, grisee, onToucher, disabled, compacte = fa
             loading="lazy"
             onError={() => setPhotoKo(true)}
           />
-        ) : role ? (
-          <span className="gl-trame-carte__picto" aria-hidden="true">
-            {role.picto}
-          </span>
         ) : null}
         <span className="gl-trame-carte__nom">{carte.nom}</span>
-        {role && carte.role !== 'fil' ? (
-          <span className="gl-trame-carte__role gl-hint">{role.label}</span>
-        ) : null}
+        {role ? <span className="gl-trame-carte__role gl-hint">{role.label}</span> : null}
       </button>
       {carte.precision ? (
         <span className="gl-trame-carte__precision gl-hint">{carte.precision}</span>
       ) : null}
       {!compacte && carte.photoCredit ? (
-        <span className="gl-trame-carte__credit gl-hint">Photo : {carte.photoCredit}</span>
+        <span className="gl-trame-carte__credit gl-hint">
+          Photo : {decoderEntites(carte.photoCredit)}
+        </span>
       ) : null}
       {children}
     </div>
@@ -107,10 +118,12 @@ function Carte({ carte, selectionnee, grisee, onToucher, disabled, compacte = fa
  *
  * Une flèche se pose par **appui sur la carte de départ, puis sur la carte d'arrivée** (au doigt
  * comme au clavier) et se retire par appui. Chaque flèche porte un pictogramme et un libellé
- * selon son classement ; « à discuter » garde une teinte neutre — jamais de rouge. Le compteur
- * dit les liens trouvés, **sans total**.
+ * selon son classement ; « à discuter » garde une teinte neutre — jamais de rouge. Avant une
+ * vérification (DEC-132), une flèche est seulement « posée » ; une flèche trouvée à une
+ * vérification est fixée. Le compteur et le bouton de vérification sont au défi.
  *
- * Deux présentations : plateau libre (tablette, projection) et liste « relier à… » (téléphone).
+ * Deux présentations, une seule façon de jouer (DEC-135) : plateau libre (tablette,
+ * projection) et liste (téléphone) — toucher une carte, puis sa cible.
  *
  * @param {object} p
  * @param {Array} p.cartes `{ code, nom, role, photoUrl?, photoCredit?, precision? }`
@@ -135,7 +148,9 @@ export function GLTrameBoard({
   sousCarte = null,
   flecheLabel = 'sert de nourriture à',
   disabled = false,
+  adresse = 'tu',
 }) {
+  const mots = BOARD_TEXTES[adresse === 'vous' ? 'vous' : 'tu'];
   const liste = useModeListe(mode);
   const [depart, setDepart] = useState(null);
   const [annonce, setAnnonce] = useState('');
@@ -145,7 +160,8 @@ export function GLTrameBoard({
   // Demi-emprise d'une carte, en pourcentage du plateau (cartes plus petites à partir de 8).
   const demi = cartes.length > 7 ? { x: 10, y: 9 } : { x: 11.5, y: 13 };
   const credits = cartes.filter((c) => c.photoCredit);
-  const trouvees = fleches.filter((f) => f.classement === 'trouvee').length;
+  // Une flèche trouvée à une vérification est fixée : elle ne se retire plus.
+  const retirable = (f) => !lecture && f.classement !== 'fixe' && f.classement !== 'trouvee';
 
   // Le classement d'une flèche arrive du serveur : il est dit à voix haute (aria-live).
   const derniere = fleches[fleches.length - 1] || null;
@@ -164,7 +180,7 @@ export function GLTrameBoard({
     if (lecture) return;
     if (depart == null) {
       setDepart(code);
-      setAnnonce(`${nom.get(code)} : choisis maintenant la carte d’arrivée.`);
+      setAnnonce(`${nom.get(code)} : ${mots.arrivee}`);
       return;
     }
     if (depart === code) {
@@ -187,11 +203,6 @@ export function GLTrameBoard({
       data-testid="gl-trame-board"
       data-mode={liste ? 'liste' : 'plateau'}
     >
-      {!lecture ? (
-        <p className="gl-trame-board__compteur" data-testid="gl-trame-trouvees">
-          Liens trouvés : <strong>{trouvees}</strong>
-        </p>
-      ) : null}
       <p className="sr-only" role="status" aria-live="polite" data-testid="gl-trame-annonce">
         {annonce}
       </p>
@@ -202,7 +213,14 @@ export function GLTrameBoard({
             const sortantes = toutes.filter((f) => f.de === carte.code);
             return (
               <li key={carte.code} className="gl-trame-liste__ligne">
-                <Carte carte={carte} grisee={grisee === carte.code} disabled>
+                {/* DEC-135 : une seule façon de jouer — toucher une carte, puis sa cible. */}
+                <Carte
+                  carte={carte}
+                  selectionnee={depart === carte.code}
+                  grisee={grisee === carte.code}
+                  onToucher={toucher}
+                  disabled={disabled || lecture}
+                >
                   {sousCarte ? sousCarte(carte) : null}
                 </Carte>
                 <ul className="gl-trame-liste__fleches">
@@ -210,10 +228,10 @@ export function GLTrameBoard({
                     <li key={`${f.de}>${f.vers}`} className={`gl-trame-fleche is-${f.classement}`}>
                       <span aria-hidden="true">{TRAME_CLASSEMENT_UI[f.classement].picto}</span>{' '}
                       {flecheLabel} <strong>{nom.get(f.vers)}</strong>
-                      {f.classement !== 'fixe' ? (
+                      {f.classement !== 'fixe' && f.message ? (
                         <span className="gl-hint"> — {f.message}</span>
                       ) : null}
-                      {!lecture && f.classement !== 'fixe' ? (
+                      {retirable(f) ? (
                         <button
                           type="button"
                           className="gl-trame-fleche__retirer"
@@ -226,28 +244,6 @@ export function GLTrameBoard({
                     </li>
                   ))}
                 </ul>
-                {!lecture && grisee !== carte.code ? (
-                  <label className="gl-trame-liste__relier">
-                    <span>relier à…</span>
-                    <select
-                      value=""
-                      disabled={disabled}
-                      onChange={(event) => {
-                        if (event.target.value) onAjouter(carte.code, event.target.value);
-                      }}
-                      data-testid={`gl-trame-relier-${carte.code}`}
-                    >
-                      <option value="">choisir une carte</option>
-                      {cartes
-                        .filter((c) => c.code !== carte.code)
-                        .map((c) => (
-                          <option key={c.code} value={c.code}>
-                            {c.nom}
-                          </option>
-                        ))}
-                    </select>
-                  </label>
-                ) : null}
               </li>
             );
           })}
@@ -261,7 +257,7 @@ export function GLTrameBoard({
             aria-hidden="true"
           >
             <defs>
-              {['fixe', 'trouvee', 'inversee', 'a_discuter', 'suggestion'].map((k) => (
+              {['fixe', 'posee', 'trouvee', 'inversee', 'a_discuter', 'suggestion'].map((k) => (
                 <marker
                   key={k}
                   id={`gl-trame-pointe-${k}`}
@@ -348,8 +344,8 @@ export function GLTrameBoard({
               <li key={`${f.de}>${f.vers}`} className={`gl-trame-fleche is-${f.classement}`}>
                 <span aria-hidden="true">{TRAME_CLASSEMENT_UI[f.classement].picto}</span>{' '}
                 <strong>{nom.get(f.de)}</strong> → <strong>{nom.get(f.vers)}</strong>
-                <span className="gl-hint"> — {f.message}</span>
-                {!lecture ? (
+                {f.message ? <span className="gl-hint"> — {f.message}</span> : null}
+                {retirable(f) ? (
                   <button
                     type="button"
                     className="gl-trame-fleche__retirer"
@@ -365,13 +361,13 @@ export function GLTrameBoard({
       ) : null}
       {!liste && credits.length ? (
         <p className="gl-trame-carte__credit gl-hint" data-testid="gl-trame-credits">
-          Photos : {credits.map((c) => `${c.nom} — ${c.photoCredit}`).join(' ; ')}
+          Photos : {credits.map((c) => `${c.nom} — ${decoderEntites(c.photoCredit)}`).join(' ; ')}
         </p>
       ) : null}
       {!liste && suggestion ? (
         <p className="gl-hint" data-testid="gl-trame-suggestion">
-          En pointillés : un lien à tracer toi-même, de la carte « {nom.get(suggestion.de)} » vers
-          la carte « {nom.get(suggestion.vers)} ».
+          {mots.suggestion} « {nom.get(suggestion.de)} » vers la carte « {nom.get(suggestion.vers)}{' '}
+          ».
         </p>
       ) : null}
     </div>

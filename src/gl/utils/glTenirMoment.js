@@ -149,7 +149,8 @@ function habillerGeste(m, { des = 2, fouillesRestantes = null, sortsOuverts = fa
       return { ...base, libelle, detail: null, court: libelle };
     }
     case 'trame':
-      return { ...base, libelle: 'Défis de la Trame', detail: null, court: 'Défis de la Trame' };
+      // DEC-133 : « La veillée » nomme le moment (« Défis de la Trame » reste l'activité).
+      return { ...base, libelle: 'La veillée', detail: null, court: 'La veillée' };
     default:
       return { ...base, libelle: m.texte || m.geste, detail: null, court: m.texte || m.geste };
   }
