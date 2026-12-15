@@ -202,6 +202,24 @@ défi, tour fermé pour une tablette d'équipe, compte d'élève exclu du mode �
 ouvert (409 `DEFIS_FERMES`), une partie terminée n'en donne plus ; la lecture reste permise. La
 `note` d'un réseau ou d'un jeu de fils est une note d'auteur : elle n'est jamais servie.
 
+### « Vérifier ensemble » (chantier « recette », DEC-132)
+
+Un placement s'enregistre **sans verdict** : une flèche est seulement `posee`, une carte n'a pas
+de retour. L'état envoyé avec `verifie: true` demande la vérification de ce qui est placé
+(`verifierPlacement`, cœur pur) ; le serveur la refuse (409 `DEFI_VERIFIER_INCOMPLET`) si tout
+n'est pas placé (Ranger, Réparer, trame altérée) ou si aucune flèche n'est posée (Retisser,
+fils) — `peutVerifier`. Réparer se vérifie en deux temps : le classement, puis, la leçon lue, les
+mesures. À la vérification, une carte juste est **fixée** avec son « pourquoi », une carte
+fausse revient à la pile avec « Pas encore. » ; une flèche reçoit son classement (le sens
+s'explique, au « vous » en mode équipe ; un lien non prévu reçoit « Pas encore. ») et
+`manquent` dit les liens qui manquent encore (`liensManquantsRetisser` : le minimum, une flèche
+pouvant servir deux attentes). Le verdict est gardé par le serveur dans l'état (`verdict`,
+jamais lu de l'écran) ; un déplacement après une vérification efface le seul verdict de la
+carte déplacée (`poserPlacement`). **La réussite ne se constate qu'à une vérification.** Le
+nombre de vérifications (`verifications`) sert au coup de pouce de l'écran (l'indice passe au
+premier plan après trois), jamais à un classement ni au suivi du prof. Le banc place, puis
+vérifie (`trame-equipe`, assertion `TRAME-VERIFIER`).
+
 ## 5. Récompenses
 
 À la réussite, pour l'élève — ou, en mode équipe, pour chaque membre présent — dont c'est la

@@ -17,6 +17,9 @@
  *   catalogue, et jamais deux cartes d'un fil attendu côte à côte (fils cachés, fils de
  *   l'adaptation) ;
  * - `TRAME-VIERGE` (décision QV2 du 24/11) : aucune page vierge donnée par un défi ;
+ * - `TRAME-VERIFIER` (DEC-132, chantier « recette ») : le robot place, puis vérifie — un
+ *   placement ne reçoit aucun verdict et ne réussit jamais seul ; la réussite vient de la
+ *   vérification ;
  * - `LIVRE` : livre équilibré, aucun invariant violé (un défi ne donne aucune ressource).
  *
  * La séance de Trame se joue à la **dernière** séance, pas après chacune : une veillée jouée
@@ -87,6 +90,8 @@ function compteurs(ctx) {
       ordresCatalogue: 0,
       filsVoisins: 0,
       retisserVoisins: 0,
+      verdictsAvantVerifier: 0,
+      verifications: 0,
     };
   }
   return ctx.cache.trame;
@@ -133,13 +138,35 @@ async function jouerLesDefisDeLEquipe(ctx, equipe) {
         if (core.TRAME_TYPES_DE_FILS.includes(d.type)) c.filsVoisins += voisines;
         else c.retisserVoisins += voisines;
       }
-      const fin = await ctx.client.appel({
+      // DEC-132 : placer d'abord (aucun verdict), puis « Vérifier ensemble ».
+      const pose = await ctx.client.appel({
         token: ctx.mjToken,
         method: 'put',
         path: api(ctx, `/defis/${defi.id}`),
         body: { revision: defi.revision, etat },
-        geste: 'trame-reussir',
+        geste: 'trame-placer',
       });
+      if (pose.status !== 200) {
+        c.refus += 1;
+        continue;
+      }
+      const placee = pose.body.defi || {};
+      if (
+        placee.statut === 'reussi' ||
+        placee.complet === true ||
+        (placee.fleches || []).some((f) => f.classement && f.classement !== 'posee') ||
+        (placee.rangementVerifie || []).length > 0
+      ) {
+        c.verdictsAvantVerifier += 1;
+      }
+      const fin = await ctx.client.appel({
+        token: ctx.mjToken,
+        method: 'put',
+        path: api(ctx, `/defis/${defi.id}`),
+        body: { revision: placee.revision, etat: { ...etat, verifie: true } },
+        geste: 'trame-verifier',
+      });
+      c.verifications += 1;
       if (fin.status !== 200 || fin.body.defi?.statut !== 'reussi') {
         c.refus += 1;
         continue;
@@ -201,6 +228,11 @@ async function assertions(ctx) {
     'TRAME-ORDRE',
     c.ordres > 0 ? c.ordresCatalogue === 0 && c.filsVoisins === 0 : null,
     `${c.ordres} ordre(s) servi(s) : ${c.ordresCatalogue} dans l'ordre du catalogue ; ${c.filsVoisins} paire(s) de voisines liées dans les fils ; ${c.retisserVoisins} dans Retisser (réseaux trop denses aux premiers niveaux)`,
+  );
+  push(
+    'TRAME-VERIFIER',
+    c.verifications > 0 ? c.verdictsAvantVerifier === 0 && c.reussis > 0 : null,
+    `${c.verifications} vérification(s), ${c.reussis} réussite(s) ; ${c.verdictsAvantVerifier} placement(s) jugé(s) sans vérification`,
   );
   const pages = await db.queryOne(
     `SELECT COUNT(*) AS n, COALESCE(SUM(f.type = 'vierge' OR f.vierge = 1), 0) AS vierges

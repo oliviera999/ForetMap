@@ -31,6 +31,8 @@ export const GL_TABLE_IMAGES = Object.freeze({
   '--gl-cadre-licorne-img': 'GL_cadre_licorne',
   // « Mon sac » à la veillée (lot ecrans-8) : la toile près du feu.
   '--gl-veillee-toile-img': 'GL_veillee_toile',
+  // La veillée des défis de la Trame (chantier « recette », DEC-135) : le titre sur sa plaque.
+  '--gl-plaque-laiton-img': 'GL_plaque_laiton',
 });
 
 /** Pictogramme fixe du voile (« on garde l'image de voile », 24/11) : jamais une matière. */

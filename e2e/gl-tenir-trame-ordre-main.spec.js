@@ -102,6 +102,22 @@ async function reglerLaPartie(request, ctx, reglages, overrides) {
   return prof;
 }
 
+/**
+ * La veillée (chantier « recette », DEC-135) : les fils de l'adaptation sont dans le tiroir
+ * « Autres défis » (ou sont le défi du soir).
+ */
+async function ouvrirAdaptation(page) {
+  await expect(page.getByTestId('gl-defis')).toBeVisible();
+  const bouton = page.getByTestId(`gl-defi-ouvrir-adaptation-adaptation:${BIOME}`);
+  if (await bouton.count()) {
+    const tiroir = page.getByTestId('gl-veillee-tiroir');
+    if (!(await tiroir.evaluate((el) => el.open))) await tiroir.locator('summary').click();
+    await bouton.click();
+  } else {
+    await page.getByTestId('gl-veillee-commencer').click();
+  }
+}
+
 /** Codes des cartes d'un plateau de défi, dans l'ordre où l'écran les pose. */
 async function ordreALEcran(page) {
   const ids = await page
@@ -150,7 +166,7 @@ test.describe('GL — lot moteur-5 : cartes mélangées, ligne d’Olu de la mai
       });
       await page.getByTestId('gl-defis-entree-bouton').click();
       await expect(page.getByTestId('gl-defis')).toBeVisible();
-      await page.getByTestId(`gl-defi-ouvrir-adaptation-adaptation:${BIOME}`).click();
+      await ouvrirAdaptation(page);
       const board = page.getByTestId('gl-trame-board');
       await expect(board).toBeVisible();
       await expect(board).toHaveAttribute('data-mode', 'plateau');
@@ -168,7 +184,7 @@ test.describe('GL — lot moteur-5 : cartes mélangées, ligne d’Olu de la mai
       // Rechargement : le défi se rouvre sur le même ordre.
       await page.reload();
       await page.getByTestId('gl-defis-entree-bouton').click();
-      await page.getByTestId(`gl-defi-ouvrir-adaptation-adaptation:${BIOME}`).click();
+      await ouvrirAdaptation(page);
       await expect(page.getByTestId('gl-trame-board')).toBeVisible();
       expect(await ordreALEcran(page), 'le même ordre au rechargement').toEqual(ordre);
       ordres.push(ordre.join(' '));

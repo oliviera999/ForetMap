@@ -750,7 +750,9 @@ export function GLSeuilView({
       <GLCopisteMarges marges={copiste.marges} tourOuvert={ferme} />
 
       {/* Mes défis : ceux de la Trame (à son rythme), puis le défi de case à préparer. */}
-      {exp?.gameId && exp.tenir ? <GLDefisEntree gameId={exp.gameId} /> : null}
+      {exp?.gameId && exp.tenir ? (
+        <GLDefisEntree gameId={exp.gameId} adresse="tu" table={table.active} />
+      ) : null}
       {exp?.gameId ? <GLDefisCasePanel gameId={exp.gameId} /> : null}
 
       {/* Mes traversées et mes titres : absents tant qu'il n'y en a pas (jamais de bloc vide). */}

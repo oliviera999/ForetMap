@@ -496,7 +496,8 @@ test('bornes d’un état : 60 flèches entre cartes connues, textes de 280 cara
     { predictions: { C0: 'augmente', C1: 'explose', HORS: 'rien' }, verifie: true },
     codes,
   );
-  assert.deepEqual(alteree, { indices: 0, predictions: { C0: 'augmente' }, verifie: true });
+  // `verifie` est une demande, jamais un état gardé (DEC-132) : le serveur la lit à la réception.
+  assert.deepEqual(alteree, { indices: 0, predictions: { C0: 'augmente' } });
   const reparer = core.normaliserEtat(
     'reparer',
     {
@@ -516,7 +517,6 @@ test('bornes d’un état : 60 flèches entre cartes connues, textes de 280 cara
   assert.deepEqual(core.normaliserEtat('alteree', { predictions: { C0: 'rien' } }, null), {
     indices: 0,
     predictions: {},
-    verifie: false,
   });
 });
 
@@ -717,4 +717,257 @@ test('fils de l’adaptation : le moteur des fils cachés, du milieu vers l’es
     ),
     { indices: 0, fleches: [{ de: 'A', vers: 'B' }], positions: {} },
   );
+});
+
+// ---------------------------------------------------------------------
+// « Vérifier ensemble » (DEC-132)
+// ---------------------------------------------------------------------
+
+const JEU_A_RANGER = core.buildRanger(
+  {
+    famille: 'role',
+    cartes: [
+      { code: 'A', nom: 'Herbe', categorie: 'producteur', pourquoi: 'Elle fabrique sa matière.' },
+      { code: 'B', nom: 'Zèbre', categorie: 'consommateur', pourquoi: 'Il mange l’herbe.' },
+      { code: 'C', nom: 'Champignon', categorie: 'decomposeur', pourquoi: 'Il défait le mort.' },
+    ],
+  },
+  [{ code: 'producteur' }, { code: 'consommateur' }, { code: 'decomposeur' }],
+);
+
+test('vérifier ensemble : ranger — refus si tout n’est pas placé, juste fixée, fausse rendue à la pile', () => {
+  const v0 = core.verdictVide();
+  assert.equal(
+    core.peutVerifier('ranger', JEU_A_RANGER, { rangement: { A: 'producteur' } }, v0),
+    false,
+  );
+  const place = { rangement: { A: 'producteur', B: 'decomposeur', C: 'decomposeur' } };
+  assert.equal(core.peutVerifier('ranger', JEU_A_RANGER, place, v0), true);
+  // Poser ne juge rien.
+  const pose = core.poserPlacement('ranger', place, v0);
+  assert.deepEqual(pose.verdict.cartes, {});
+  assert.equal(pose.verdict.n, 0);
+  const { etat, verdict } = core.verifierPlacement('ranger', JEU_A_RANGER, place, v0);
+  assert.equal(verdict.n, 1);
+  assert.equal(verdict.complet, false);
+  assert.deepEqual(verdict.cartes.A, {
+    valeur: 'producteur',
+    juste: true,
+    message: 'Elle fabrique sa matière.',
+  });
+  assert.deepEqual(verdict.cartes.B, { valeur: null, juste: false, message: 'Pas encore.' });
+  assert.equal(etat.rangement.B, undefined, 'la carte fausse retourne à la pile');
+  assert.ok(!JSON.stringify(verdict).includes('consommateur'), 'jamais la bonne place');
+  // Une carte juste reste fixée ; reposer la carte fausse efface son seul verdict.
+  const deplace = core.poserPlacement(
+    'ranger',
+    { rangement: { A: 'decomposeur', B: 'producteur', C: 'decomposeur' } },
+    verdict,
+  );
+  assert.equal(deplace.etat.rangement.A, 'producteur');
+  assert.equal(deplace.verdict.cartes.B, undefined);
+  assert.ok(deplace.verdict.cartes.A.juste);
+  assert.ok(deplace.verdict.cartes.C.juste);
+  // La réussite ne se constate qu'à la vérification.
+  const tout = { rangement: { A: 'producteur', B: 'consommateur', C: 'decomposeur' } };
+  assert.equal(core.poserPlacement('ranger', tout, deplace.verdict).verdict.complet, false);
+  const fin = core.verifierPlacement('ranger', JEU_A_RANGER, tout, deplace.verdict);
+  assert.equal(fin.verdict.complet, true);
+  assert.equal(fin.verdict.n, 2);
+});
+
+test('vérifier ensemble : retisser — aucune flèche, refus ; sens expliqué, lien non prévu « Pas encore. », liens manquants', () => {
+  const model = core.buildReseau(reseau('savane'), 5);
+  const v0 = core.verdictVide();
+  assert.equal(core.peutVerifier('retisser', model, { fleches: [] }, v0), false);
+  const [lien] = model.liens;
+  const inconnu = model.cartes.find(
+    (a) =>
+      a.role !== 'decomposeur' &&
+      model.cartes.some(
+        (b) =>
+          b.code !== a.code &&
+          b.role !== 'decomposeur' &&
+          !model.liens.some(
+            (l) => (l.de === a.code && l.vers === b.code) || (l.de === b.code && l.vers === a.code),
+          ),
+      ),
+  );
+  const cible = model.cartes.find(
+    (b) =>
+      b.code !== inconnu.code &&
+      b.role !== 'decomposeur' &&
+      !model.liens.some(
+        (l) =>
+          (l.de === inconnu.code && l.vers === b.code) ||
+          (l.de === b.code && l.vers === inconnu.code),
+      ),
+  );
+  const fleches = [
+    { de: lien.de, vers: lien.vers },
+    { de: lien.vers, vers: lien.de },
+    { de: inconnu.code, vers: cible.code },
+  ];
+  const tu = core.verifierPlacement('retisser', model, { fleches }, v0);
+  assert.deepEqual(
+    tu.verdict.fleches.map((f) => f.classement),
+    ['trouvee', 'inversee', 'a_discuter'],
+  );
+  assert.equal(
+    tu.verdict.fleches[1].message,
+    'Regarde le sens : la flèche va de celui qui est mangé vers celui qui mange.',
+  );
+  assert.equal(tu.verdict.fleches[2].message, 'Pas encore.');
+  assert.ok(tu.verdict.manquent >= 1);
+  assert.equal(tu.verdict.complet, false);
+  const vous = core.verifierPlacement('retisser', model, { fleches }, v0, { adresse: 'vous' });
+  assert.equal(
+    vous.verdict.fleches[1].message,
+    'Regardez le sens : la flèche va de celui qui est mangé vers celui qui mange.',
+  );
+  // La flèche trouvée reste fixée ; retirer une autre flèche efface son seul verdict, et le
+  // nombre de liens manquants (les flèches ont bougé).
+  const apres = core.poserPlacement('retisser', { fleches: [fleches[2]] }, tu.verdict);
+  assert.deepEqual(
+    apres.etat.fleches.map((f) => `${f.de}>${f.vers}`),
+    [`${inconnu.code}>${cible.code}`, `${lien.de}>${lien.vers}`],
+  );
+  assert.deepEqual(
+    apres.verdict.fleches.map((f) => f.classement),
+    ['trouvee', 'a_discuter'],
+  );
+  assert.equal(apres.verdict.manquent, null);
+  // Sans bouger, les liens manquants restent dits.
+  assert.equal(
+    core.poserPlacement('retisser', { fleches }, tu.verdict).verdict.manquent,
+    tu.verdict.manquent,
+  );
+});
+
+test('liens manquants de Retisser : le minimum de flèches pour finir, une flèche sert deux attentes', () => {
+  for (const r of RESEAUX) {
+    for (const niveau of core.TRAME_NIVEAUX) {
+      const model = core.buildReseau(r, niveau);
+      const dec = model.decomposeurs[0];
+      if (!dec) continue;
+      const solution = [
+        ...model.liens.map((l) => ({ de: l.de, vers: l.vers })),
+        ...model.cartes
+          .filter((c) => c.code !== dec && (c.role === 'producteur' || c === model.cartes[0]))
+          .map((c) => ({ de: c.code, vers: dec })),
+      ];
+      assert.equal(core.isRetisserComplet(model, solution), true, `${r.biome}:${niveau}`);
+      assert.equal(core.liensManquantsRetisser(model, solution), 0);
+      const n = core.liensManquantsRetisser(model, []);
+      assert.ok(n >= 1, `${r.biome}:${niveau}`);
+      // Jamais plus que ce qu'une solution pose.
+      assert.ok(n <= solution.length, `${r.biome}:${niveau} : ${n} > ${solution.length}`);
+    }
+  }
+  // Une plante seule, un animal qui la mange, un décomposeur : deux flèches au moins
+  // (plante → animal sert la plante et l'animal ; une flèche vers les décomposeurs).
+  const petit = core.buildReseau(
+    {
+      cartes: [
+        { code: 'P', nom: 'Herbe', role: 'producteur' },
+        { code: 'A', nom: 'Zèbre', role: 'consommateur' },
+        { code: 'D', nom: 'Décomposeurs', role: 'decomposeur', generique: true },
+      ],
+      liens: [{ de: 'P', vers: 'A' }],
+    },
+    3,
+  );
+  assert.equal(core.liensManquantsRetisser(petit, []), 2);
+  assert.equal(core.liensManquantsRetisser(petit, [{ de: 'P', vers: 'A' }]), 1);
+});
+
+test('vérifier ensemble : trame altérée et Réparer — tout placé, puis classement, leçon, mesures', () => {
+  const model = core.buildReseau(reseau('savane'), 9);
+  const lion = model.cartes.find((c) => c.nom.startsWith('Lion')).code;
+  const effets = core.cascade(model, lion).effets;
+  const justes = Object.fromEntries(
+    model.cartes.filter((c) => c.code !== lion).map((c) => [c.code, effets[c.code] || 'rien']),
+  );
+  const v0 = core.verdictVide();
+  const [premier] = Object.keys(justes);
+  const { [premier]: _x, ...sauf } = justes;
+  assert.equal(
+    core.peutVerifier('alteree', model, { predictions: sauf }, v0, { retiree: lion }),
+    false,
+  );
+  const ok = core.verifierPlacement('alteree', model, { predictions: justes }, v0, {
+    retiree: lion,
+  });
+  assert.equal(ok.verdict.complet, true);
+
+  const reparer = {
+    aClasser: [
+      { code: 'E1', categorie: 'en_danger' },
+      { code: 'E2', categorie: 'fragile' },
+    ],
+    especes: [
+      { code: 'E1', mesures: ['M1'] },
+      { code: 'E2', mesures: ['M2'] },
+    ],
+  };
+  const rangement = { E1: 'en_danger', E2: 'pas_menace' };
+  assert.equal(
+    core.peutVerifier('reparer', reparer, { rangement: { E1: 'en_danger' } }, v0),
+    false,
+  );
+  const un = core.verifierPlacement('reparer', reparer, { rangement, mesures: {} }, v0);
+  assert.equal(core.rangementVerifieComplet(reparer, un.verdict), false);
+  assert.equal(un.etat.rangement.E2, undefined);
+  const deux = core.verifierPlacement(
+    'reparer',
+    reparer,
+    { rangement: { E1: 'en_danger', E2: 'fragile' }, mesures: {} },
+    un.verdict,
+  );
+  assert.equal(core.rangementVerifieComplet(reparer, deux.verdict), true);
+  assert.equal(deux.verdict.complet, false);
+  // Les mesures : la leçon lue, deux espèces choisies, puis vérifier.
+  const choix = { E1: ['M1'], E2: ['M9'] };
+  assert.equal(
+    core.peutVerifier('reparer', reparer, { ...deux.etat, mesures: choix }, deux.verdict),
+    false,
+    'leçon pas encore lue',
+  );
+  const etat = { ...deux.etat, leconLue: true, mesures: choix };
+  assert.equal(core.peutVerifier('reparer', reparer, etat, deux.verdict), true);
+  const trois = core.verifierPlacement('reparer', reparer, etat, deux.verdict);
+  assert.equal(trois.verdict.mesures.E1.juste, true);
+  assert.equal(trois.verdict.mesures.E2.juste, false);
+  assert.match(trois.verdict.mesures.E2.message, /^Pas encore\./);
+  const equipe = core.verifierPlacement('reparer', reparer, etat, deux.verdict, {
+    adresse: 'vous',
+  });
+  assert.equal(
+    equipe.verdict.mesures.E2.message,
+    'Pas encore. Relisez la menace : que faudrait-il changer ?',
+  );
+  assert.deepEqual(trois.etat.mesures.E2, undefined, 'mesure fausse retirée');
+  assert.equal(trois.verdict.complet, false);
+  const fin = core.verifierPlacement(
+    'reparer',
+    reparer,
+    { ...trois.etat, mesures: { E1: ['M1'], E2: ['M2'] } },
+    trois.verdict,
+  );
+  assert.equal(fin.verdict.complet, true);
+  assert.equal(fin.verdict.n, 4);
+});
+
+test('verdict relu de la base : tolérant, une carte fausse n’a jamais de place gardée', () => {
+  assert.deepEqual(core.lireVerdict(null), core.verdictVide());
+  const v = core.lireVerdict({
+    n: -3,
+    cartes: { A: { valeur: 'producteur', juste: false, message: 'Pas encore.' }, B: 'x' },
+    fleches: [{ de: 'A' }, { de: 'A', vers: 'B', classement: 'trouvee', message: 'Lien trouvé.' }],
+    manquent: 2.5,
+  });
+  assert.equal(v.n, 0);
+  assert.deepEqual(v.cartes, { A: { valeur: null, juste: false, message: 'Pas encore.' } });
+  assert.equal(v.fleches.length, 1);
+  assert.equal(v.manquent, null);
 });

@@ -2,27 +2,75 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom';
 import { useOverlayHistoryBack } from '../../../shared/platform/useOverlayHistoryBack.js';
 import { GLButton } from '../ui/GLButton.jsx';
+import { GLIconePeinte } from '../GLIconePeinte.jsx';
+import { useGlTableDeJeu } from '../../utils/glTableDeJeu.js';
+import { textesVeillee } from './veilleeTextes.js';
 
 const GLDefisView = lazy(() =>
   import('./GLDefisView.jsx').then((m) => ({ default: m.GLDefisView })),
 );
 
+/** Durée du scintillement de la page révélée sur le plateau, à la fermeture de la veillée. */
+export const SCINTILLEMENT_MS = 2400;
+
 /**
- * Entrée « Défis » (Seuil de l'élève, tablette d'équipe hors tour) : un bouton, puis les défis
- * de la Trame **en plein écran** — le plateau de cartes a besoin de toute la largeur de la
- * tablette. Rien n'est chargé tant que l'élève n'a pas touché le bouton ; « Fermer », Échap ou
- * le retour du navigateur ramènent à l'écran d'où l'on vient.
- *
- * `boutonProps` : attributs en plus sur le bouton (la carte du moment y pose `data-geste`).
+ * À la fermeture de la veillée, la page qu'un défi vient de révéler scintille sur le plateau de
+ * la tablette (une animation courte ; en mouvement réduit, la feuille de style la remplace par un
+ * contour fixe). Rien si le plateau n'est pas à l'écran (compte d'un élève).
+ * @param {string[]} zones clés des zones révélées
+ * @param {Document} [doc]
+ * @returns {number} contours touchés
  */
-export function GLDefisEntree({ gameId, label = 'Défis de la Trame', boutonProps = null }) {
+export function scintillerPagesRevelees(
+  zones,
+  doc = typeof document !== 'undefined' ? document : null,
+) {
+  if (!doc || !zones?.length) return 0;
+  let n = 0;
+  for (const zone of new Set(zones.map(String))) {
+    const cle = String(zone).replace(/["\\]/g, '');
+    for (const el of doc.querySelectorAll(`.gl-chasse-contour[data-zone-key="${cle}"]`)) {
+      el.classList.add('gl-veillee-scintille');
+      n += 1;
+      setTimeout(() => el.classList.remove('gl-veillee-scintille'), SCINTILLEMENT_MS);
+    }
+  }
+  return n;
+}
+
+/**
+ * Entrée de la veillée (DEC-133 : « La veillée » nomme le moment ; « Défis de la Trame » reste
+ * le nom de l'activité) — Seuil de l'élève (« Mon sac »), tablette d'équipe hors tour : un
+ * bouton, puis la veillée **en plein écran**, posée sur la table de jeu (toile de la veillée,
+ * plaque de laiton, symbole de la Trame), titre « La veillée » et sous-titre « Retissez la
+ * Trame » (« Retisse la Trame » pour un élève). Rien n'est chargé tant que le bouton n'est pas
+ * touché ; « Fermer », Échap ou le retour du navigateur ramènent à l'écran d'où l'on vient.
+ *
+ * `adresse` : `vous` (tablette d'équipe) ou `tu` (compte d'un élève). `table` : la table de jeu
+ * est allumée (`modules.table_de_jeu_enabled`). `boutonProps` : attributs en plus sur le bouton
+ * (la carte du moment y pose `data-geste`).
+ */
+export function GLDefisEntree({
+  gameId,
+  label = 'La veillée',
+  adresse = 'tu',
+  table = true,
+  boutonProps = null,
+}) {
   const [ouvert, setOuvert] = useState(false);
   const fermerRef = useRef(null);
   const boutonRef = useRef(null);
+  const revelees = useRef([]);
+  const decor = useGlTableDeJeu(table);
+  const t = textesVeillee(adresse);
   const fermer = useCallback(() => {
     setOuvert(false);
     // Le focus revient au bouton qui a ouvert la vue.
     boutonRef.current?.focus?.();
+    const zones = revelees.current;
+    revelees.current = [];
+    // Après le retrait de la feuille : le plateau est de nouveau à l'écran.
+    if (zones.length) setTimeout(() => scintillerPagesRevelees(zones), 0);
   }, []);
   useOverlayHistoryBack(ouvert, fermer);
 
@@ -39,14 +87,24 @@ export function GLDefisEntree({ gameId, label = 'Défis de la Trame', boutonProp
   if (!gameId) return null;
   const vue = ouvert ? (
     <div
-      className="gl-defis-plein"
+      className={`gl-defis-plein gl-veillee-plein${decor.className ? ` ${decor.className}` : ''}`}
+      style={decor.style}
       role="dialog"
       aria-modal="true"
-      aria-label={label}
+      aria-label={t.titre}
       data-testid="gl-defis-plein"
+      data-table={decor.active ? 'true' : undefined}
     >
-      <header className="gl-defis-plein__tete">
-        <h2>{label}</h2>
+      <header className="gl-defis-plein__tete gl-veillee-plein__tete">
+        <div className="gl-veillee-plein__titre">
+          <GLIconePeinte cle="GL_symbole_trame" className="gl-veillee-plein__symbole" />
+          <div>
+            <h2>{t.titre}</h2>
+            <p className="gl-veillee-plein__sous-titre" data-testid="gl-veillee-sous-titre">
+              {t.sousTitre}
+            </p>
+          </div>
+        </div>
         <GLButton
           ref={fermerRef}
           type="button"
@@ -59,7 +117,14 @@ export function GLDefisEntree({ gameId, label = 'Défis de la Trame', boutonProp
       </header>
       <div className="gl-defis-plein__corps">
         <Suspense fallback={<div className="gl-tab-loading" role="status" aria-busy="true" />}>
-          <GLDefisView gameId={gameId} />
+          <GLDefisView
+            gameId={gameId}
+            veillee
+            table={decor.active}
+            onReussite={(r) => {
+              if (r?.piste) revelees.current.push(String(r.piste));
+            }}
+          />
         </Suspense>
       </div>
     </div>
