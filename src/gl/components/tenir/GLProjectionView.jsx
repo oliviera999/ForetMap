@@ -439,6 +439,10 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
   // lecture seule ne s'affiche pas en double.
   const [questionDeLaCommande, setQuestionDeLaCommande] = useState(false);
   const questionPilotee = commandeActive && questionDeLaCommande;
+  // Projection pilotée (lot projection-3, étape 1) : la commande a sa cellule, en haut de la
+  // colonne de droite — elle ne couvre jamais le plateau, qui se touche en entier. Seule une
+  // question qu'elle pose passe au centre, par-dessus le plateau flouté.
+  const pilotee = pilotage.pilote && pilotage.actif && !carteOuverte && !auCamp;
   const passerPeripetie = useCallback(
     (p) => {
       const api = pilotage.api;
@@ -514,7 +518,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
       <div
         className={`gl-projection${carteOuverte ? ' gl-projection--carte' : ''}${
           erreurOlu ? ' gl-projection--olu' : ''
-        }${table.active ? ` ${table.className}` : ''}`}
+        }${pilotee ? ' gl-projection--pilotee' : ''}${table.active ? ` ${table.className}` : ''}`}
         style={racine.style}
         {...racine.attributs}
         data-testid="gl-projection"
@@ -685,18 +689,27 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                 />
               ) : null}
             </section>
-            {commandeActive ? (
-              <GLProjectionCommande
-                gameId={gameId}
-                tour={tour}
-                gameState={state}
-                api={pilotage.api}
-                teamId={equipeActiveId}
-                chasse={chasse}
-                questionPosee={questionPoseeALActive}
-                onQuestion={setQuestionDeLaCommande}
-                onRelire={relire}
-              />
+            {pilotee ? (
+              <div
+                className={`gl-projection__pilotage${
+                  questionPilotee ? ' gl-projection__pilotage--question' : ''
+                }`}
+                data-testid="gl-projection-pilotage"
+              >
+                {commandeActive ? (
+                  <GLProjectionCommande
+                    gameId={gameId}
+                    tour={tour}
+                    gameState={state}
+                    api={pilotage.api}
+                    teamId={equipeActiveId}
+                    chasse={chasse}
+                    questionPosee={questionPoseeALActive}
+                    onQuestion={setQuestionDeLaCommande}
+                    onRelire={relire}
+                  />
+                ) : null}
+              </div>
             ) : null}
             {questionMontree ? (
               <ProjectionQuestion

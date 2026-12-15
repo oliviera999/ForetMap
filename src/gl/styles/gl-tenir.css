@@ -1608,6 +1608,24 @@
     'plateau cote'
     'faits faits';
 }
+/* Projection pilotée (lot projection-3) : la commande a sa cellule en haut de la colonne de
+   droite ; le plateau garde toute sa hauteur et se touche en entier. */
+.gl-projection--pilotee {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'bandeau bandeau'
+    'plateau commande'
+    'plateau cote'
+    'faits faits';
+}
+.gl-projection--pilotee.gl-projection--olu {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'bandeau bandeau'
+    'olu commande'
+    'plateau cote'
+    'faits faits';
+}
 .gl-projection h1,
 .gl-projection h2,
 .gl-projection h4,
@@ -3751,9 +3769,9 @@
 
 /* Projection — commande (L6) */
 /*
- * Projection pilotée depuis le poste du prof : le geste de l'équipe active en gros bouton, posé
- * en bas du plateau (au centre pendant une question), à toucher du fond de la salle — cibles de
- * 64 px au moins, texte en `em` du corps de la projection. Le plateau ne laisse passer le
+ * Projection pilotée depuis le poste du prof : le geste de l'équipe active en gros bouton, en
+ * haut de la colonne de droite (au centre pendant une question), à toucher du fond de la salle —
+ * cibles de 64 px au moins, texte en `em` du corps de la projection. Le plateau ne laisse passer le
  * pointeur que pendant une sonde ou une fouille armée (`is-armee`).
  */
 .gl-projection__board.is-armee .gl-board {
@@ -3764,29 +3782,42 @@
   outline: 0.2em solid var(--gl-color-accent, var(--gl-color-primary));
   outline-offset: -0.2em;
 }
-.gl-projection-commande {
+/* La cellule de la commande (lot projection-3) : en haut de la colonne de droite, jamais sur
+   le plateau. Pendant une question posée par la commande, elle passe au centre du plateau
+   flouté (le dessin ne se touche plus : la réponse ne s'y lit pas). */
+.gl-projection__pilotage {
+  grid-area: commande;
+  display: grid;
+  gap: 0.35em;
+  min-width: 0;
+  max-height: 60vh;
+  max-height: 60dvh;
+  overflow: auto;
+}
+.gl-projection__pilotage:empty {
+  display: none;
+}
+.gl-projection__pilotage--question {
   grid-area: plateau;
-  align-self: end;
+  align-self: center;
   justify-self: center;
   z-index: 2;
+  width: min(92%, 34em);
+  max-height: 100%;
+}
+.gl-projection-commande {
   display: grid;
   justify-items: center;
   gap: 0.35em;
   box-sizing: border-box;
-  width: min(92%, 30em);
-  max-height: 100%;
-  margin-block-end: 0.6em;
+  width: 100%;
   padding: 0.45em 0.6em;
-  overflow: auto;
   border: 2px solid var(--gl-border);
   border-radius: var(--gl-radius-lg);
   background: var(--gl-surface);
-  box-shadow: var(--gl-shadow-lg);
 }
 .gl-projection-commande--question {
-  align-self: center;
-  width: min(92%, 34em);
-  margin-block-end: 0;
+  box-shadow: var(--gl-shadow-lg);
 }
 .gl-projection-commande__geste,
 .gl-projection-commande__arreter {

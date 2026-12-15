@@ -1724,6 +1724,29 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
     compteSession.current = { token: 'jeton-prof', auth: { userType: 'gl_admin' } };
   });
 
+  test('le plateau entier se touche : la commande a sa cellule, hors du plateau (projection-3)', async () => {
+    partie();
+    render(<GLProjectionView gameId={9} token="t" />);
+    await screen.findByRole('button', { name: 'Lancer les dés' });
+    expect(screen.getByTestId('gl-projection')).toHaveClass('gl-projection--pilotee');
+    const cellule = screen.getByTestId('gl-projection-pilotage');
+    expect(within(cellule).getByTestId('gl-projection-commande')).toBeTruthy();
+    expect(
+      within(screen.getByTestId('gl-projection-board')).queryByTestId('gl-projection-commande'),
+    ).toBeNull();
+    expect(cellule).not.toHaveClass('gl-projection__pilotage--question');
+  });
+
+  test('interrupteur éteint : ni cellule de commande, ni grille pilotée', async () => {
+    sessionStorage.setItem('gl_projection_pilote_9', '0');
+    partie();
+    render(<GLProjectionView gameId={9} token="t" />);
+    await screen.findByTestId('gl-projection-interrupteur');
+    await act(async () => {});
+    expect(screen.queryByTestId('gl-projection-pilotage')).toBeNull();
+    expect(screen.getByTestId('gl-projection')).not.toHaveClass('gl-projection--pilotee');
+  });
+
   test('sans compte du prof : ni interrupteur, ni geste, et le plateau ne se touche pas', async () => {
     compteSession.current = null;
     partie();
@@ -1872,6 +1895,10 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
     await screen.findByRole('radio', { name: 'La mésange' });
     expect(screen.getByTestId('gl-projection-commande')).toHaveAttribute('data-geste', 'question');
     expect(screen.getByTestId('gl-projection-board')).toHaveClass('is-question-ouverte');
+    // La question passe au centre du plateau flouté (projection-3).
+    expect(screen.getByTestId('gl-projection-pilotage')).toHaveClass(
+      'gl-projection__pilotage--question',
+    );
     expect(screen.queryByTestId('gl-projection-question')).toBeNull();
   });
 
