@@ -268,11 +268,9 @@ test.describe('GL — escalier du chapitre 1', () => {
     const accroche = ecran.page.getByTestId('gl-projection-accroche');
     await expect(accroche).toBeVisible({ timeout: 30_000 });
     await expect(accroche).toContainText('À la prochaine séance');
-    // L'indice d'une zone qui dort encore (la page du Passeur, elle, vient du corpus : ses mots
-    // sont les siens, relus ailleurs).
-    const indice = ecran.page.getByTestId('gl-projection-accroche-indice');
-    await expect(indice).toContainText('Une page dort encore');
-    await expect(indice).not.toContainText(INTERDITS);
+    // D7 (lot projection-3) : aucun indice de page à la projection, même à la clôture.
+    await expect(ecran.page.getByTestId('gl-projection-accroche-indice')).toHaveCount(0);
+    await expect(accroche).not.toContainText('Une page dort encore');
     // Mode tableau : la carte remplace l'écran, rien ne défile.
     await expect(ecran.page.getByTestId('gl-projection')).toHaveAttribute('data-vue', 'carte');
     await expect(ecran.page.getByTestId('gl-projection-board')).toHaveCount(0);
