@@ -1904,3 +1904,127 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     });
   });
 });
+
+/**
+ * Chantier « recette », lot des-1 (DEC-130) : en dés tirés par l'application, un seul toucher
+ * lance ; les dés roulent sur la tablette, retombent sur les faces servies, l'addition se lit,
+ * puis le pion avance, puis seulement le geste suivant.
+ */
+describe('GLTenirEcranEquipe — les dés roulent sur la tablette (DEC-130)', () => {
+  /** Un plateau de test qui dit où il montre chaque équipe (comme `GLMapView`, il lit `gameState`). */
+  function PlateauDeTest({ gameState: etat }) {
+    return (
+      <ul data-testid="plateau-de-test">
+        {(etat?.teams || []).map((t) => (
+          <li key={t.id} data-testid={`pion-${t.id}`}>
+            {String(t.position_marker_id ?? '')}
+          </li>
+        ))}
+      </ul>
+    );
+  }
+  const etatDeDepart = {
+    ...gameState,
+    teams: [
+      { id: 2, name: 'Licornes A', type: 'unicorn', position_marker_id: 1 },
+      { id: 3, name: 'Gnomes A', type: 'gnome', position_marker_id: 1 },
+    ],
+    events: [{ id: 1, eventType: 'tour_ouvert', payload: { roundNumber: 1 } }],
+  };
+  const apresLeJet = {
+    ...etatDeDepart,
+    teams: [
+      { id: 2, name: 'Licornes A', type: 'unicorn', position_marker_id: 9 },
+      { id: 3, name: 'Gnomes A', type: 'gnome', position_marker_id: 1 },
+    ],
+    events: [
+      ...etatDeDepart.events,
+      {
+        id: 2,
+        teamId: 2,
+        eventType: 'dice_roll',
+        payload: { mode: 'serveur', faces: [5, 3], total: 8, serverRoll: true, roundNumber: 1 },
+      },
+    ],
+  };
+  const vue = (etat) => (
+    <GLTenirEcranEquipe
+      gameState={etat}
+      tenir={tenirWith()}
+      teamId={2}
+      onReloadGame={vi.fn()}
+      onJeter={vi.fn()}
+      board={<PlateauDeTest gameState={etat} />}
+    />
+  );
+
+  beforeEach(() => {
+    apiGlMock.mockReset();
+    resetGlTenirOluCache();
+    window.sessionStorage.clear();
+    brancher({ round: { number: 1, phase: 'jeu' } });
+  });
+
+  test('un toucher lance : les cubes roulent, puis les faces servies, l’addition, puis le pion', async () => {
+    const { rerender } = render(vue(etatDeDepart));
+    const gros = await screen.findByRole('button', { name: /Lancer les dés/ });
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      fireEvent.click(gros);
+      // Pas de second écran : le jet part tout de suite.
+      expect(screen.queryByTestId('gl-tour-des')).toBeNull();
+      const appelsLancer = () =>
+        apiGlMock.mock.calls.filter(
+          ([p, m]) => m === 'POST' && String(p).endsWith('/tenir/lancer'),
+        );
+      await waitFor(() => expect(appelsLancer()).toHaveLength(1));
+      expect(appelsLancer()[0][2]).toEqual({ mode: 'serveur' });
+      expect(screen.getByTestId('gl-tenir-des')).toHaveAttribute('data-etape', 'attente');
+      expect(screen.getAllByTestId('gl-dice-cube')).toHaveLength(2);
+
+      // Le jet servi arrive : le pion reste à sa case tant que l'addition n'est pas lue.
+      rerender(vue(apresLeJet));
+      expect(screen.getByTestId('gl-tenir-des')).toHaveAttribute('data-etape', 'roule');
+      expect(screen.getByTestId('pion-2')).toHaveTextContent('1');
+      await act(async () => {
+        vi.advanceTimersByTime(1000);
+      });
+      expect(screen.getByTestId('gl-tenir-des')).toHaveAttribute('data-etape', 'pose');
+      expect(
+        screen.getAllByTestId('gl-dice-cube').map((c) => c.getAttribute('data-value')),
+      ).toEqual(['5', '3']);
+      expect(screen.getByTestId('gl-tenir-des-texte')).toHaveTextContent('5 + 3 = 8');
+      expect(screen.getByTestId('pion-2')).toHaveTextContent('1');
+      // Aucun geste pendant les dés.
+      expect(gestesMontres()).toEqual([]);
+
+      await act(async () => {
+        vi.advanceTimersByTime(1200);
+      });
+      expect(screen.getByTestId('gl-tenir-des')).toHaveAttribute('data-etape', 'pion');
+      expect(screen.getByTestId('pion-2')).toHaveTextContent('9');
+
+      await act(async () => {
+        vi.advanceTimersByTime(3000);
+      });
+      expect(screen.queryByTestId('gl-tenir-des')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test('un jet refusé : les cubes s’arrêtent, la carte revient', async () => {
+    brancher(
+      { round: { number: 1, phase: 'jeu' } },
+      {
+        '/tenir/lancer': () => {
+          throw new Error('Le jet de ce tour est déjà fait.');
+        },
+      },
+    );
+    render(vue(etatDeDepart));
+    fireEvent.click(await screen.findByRole('button', { name: /Lancer les dés/ }));
+    await screen.findByText('Le jet de ce tour est déjà fait.');
+    expect(screen.queryByTestId('gl-tenir-des')).toBeNull();
+  });
+});

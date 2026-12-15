@@ -290,7 +290,20 @@ test.describe('GL — tablettes d’équipe par le lien de classe', () => {
       // DEC-130 : dés tirés par l'application, le gros bouton de la carte du moment lance d'un
       // seul toucher — plus de second écran « Lancer n dés ».
       await t.page.locator('.gl-tenir-moment__gros[data-geste="lancer"]').click();
+      // Les dés roulent sur la tablette, retombent sur les faces servies, puis l'addition.
+      const des = t.page.getByTestId('gl-tenir-des');
+      await expect(des).toBeVisible();
       await expect(t.page.getByTestId('gl-tour-des')).toHaveCount(0);
+      await expect(des.getByTestId('gl-dice-cube')).toHaveCount(2);
+      await expect(des.getByTestId('gl-tenir-des-texte')).toHaveText(/^[1-6] \+ [1-6] = \d{1,2}$/);
+      const faces = await des
+        .getByTestId('gl-dice-cube')
+        .evaluateAll((cubes) => cubes.map((c) => Number(c.getAttribute('data-value'))));
+      const texte = await des.getByTestId('gl-tenir-des-texte').innerText();
+      expect(texte).toBe(`${faces[0]} + ${faces[1]} = ${faces[0] + faces[1]}`);
+      // Puis le pion avance, puis seulement le geste suivant, sous « Vous avancez de… ».
+      await expect(des).toHaveCount(0, { timeout: 15_000 });
+      await expect(t.page.getByTestId('gl-tenir-apres-jet')).toHaveText(/^Vous avancez /);
     };
     await Promise.all([jeter(tablettes[0]), jeter(tablettes[2])]);
     await expect
