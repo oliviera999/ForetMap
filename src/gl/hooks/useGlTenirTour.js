@@ -5,6 +5,8 @@ import { apiGL } from '../services/apiGL.js';
  * « Tenir à deux » — lecture du tour (`GET /api/gl/games/:id/tenir/tour`) et actions du moteur.
  * La vérité est côté serveur : chaque action recharge (`refresh`) puis appelle `onChanged`
  * (reloadGame) — la prod est en long-polling, aucun état dérivé n'est conservé côté client.
+ * Le geste n'est plus « occupé » dès que le tour est relu (lot reseau-1) : `onChanged` se
+ * termine ensuite, sans griser la carte du moment.
  *
  * `teamId` : l'écran agit pour cette équipe depuis le poste du prof (surface « tableau »). Les
  * gestes d'équipe (lancer, garder le jet, présences, péripétie) portent alors son identifiant,
@@ -23,6 +25,9 @@ export function useGlTenirTour({
   api = apiGL,
 }) {
   const [tour, setTour] = useState(null);
+  // Lot reseau-1 (DEC-128) : instant où la lecture affichée a été demandée. L'écran d'équipe le
+  // compare à celui de l'état de la partie pour savoir lequel des deux est le plus frais.
+  const [demandeA, setDemandeA] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   // J14 : relectures lancées en parallèle (clé du tour, version d'équipe, geste) — seule la
@@ -38,10 +43,12 @@ export function useGlTenirTour({
       const garderErreur = options?.garderErreur === true;
       sequenceRef.current += 1;
       const numero = sequenceRef.current;
+      const debut = Date.now();
       try {
         const data = await api(`/api/gl/games/${gameId}/tenir/tour`);
         if (numero !== sequenceRef.current) return data;
         setTour(data);
+        setDemandeA(debut);
         if (!garderErreur) setError('');
         return data;
       } catch (err) {
@@ -66,6 +73,10 @@ export function useGlTenirTour({
       try {
         const result = await fn();
         await refresh();
+        // Lot reseau-1 (DEC-128) : le tour relu porte l'état d'après le geste — la carte du
+        // moment est à jour, le geste suivant s'ouvre sans attendre la relecture de la partie
+        // (jusqu'à 13 s sur le Wi-Fi du lycée le 15/12) ni le temps réel.
+        setBusy(false);
         await onChanged?.();
         return result;
       } catch (err) {
@@ -103,6 +114,7 @@ export function useGlTenirTour({
 
   return {
     tour,
+    demandeA,
     error,
     busy,
     refresh,

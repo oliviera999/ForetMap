@@ -49,6 +49,10 @@ const {
 } = require('../../lib/visitMascotPackHelpers');
 const { logAudit } = require('../../lib/auditLog');
 const {
+  readVisitMascotPackPublishState,
+  invalidateVisitMascotPackPublishState,
+} = require('../../lib/visitMascotPackPublishCache');
+const {
   parseMascotPackZipBuffer,
   buildMascotPackZipBuffer,
   buildVisitExportArchive,
@@ -547,24 +551,39 @@ async function resolveVariantOf(raw, selfCatalogId, selfPackId) {
   return { value: base.catalog_id };
 }
 
+/**
+ * En-tête de cache d'une image de pack (lot reseau-1, DEC-128). Pack **publié** : une semaine
+ * dans le cache du navigateur, puis un jour servi tel quel pendant la revalidation (l'`ETag` et
+ * `Last-Modified` de `sendFile` la rendent légère) — les images des états animés ne repartent
+ * plus au réseau à chaque changement d'état. Pack **non publié** (brouillon, aperçu du studio) :
+ * jamais dans un cache partagé, revalidé à chaque usage.
+ */
+const MASCOT_ASSET_CACHE_PUBLISHED = 'public, max-age=604800, stale-while-revalidate=86400';
+const MASCOT_ASSET_CACHE_DRAFT = 'private, no-cache';
+
+function loadVisitMascotPackPublishRow(packId) {
+  return queryOne('SELECT id, is_published FROM visit_mascot_packs WHERE id = ? LIMIT 1', [packId]);
+}
+
 router.get(
   '/mascot-packs/:packId/assets/:filename',
   authenticate,
   validate({ params: packAssetParamsSchema('packId') }),
   mascotRoute(ERRORS_PACK, async (req, res) => {
     const { packId, filename } = req.validatedParams;
-    const row = await queryOne(
-      'SELECT id, is_published FROM visit_mascot_packs WHERE id = ? LIMIT 1',
-      [packId],
-    );
-    if (!row) return res.status(404).json({ error: 'Pack introuvable' });
-    const published = !!Number(row.is_published);
+    // Statut gardé en mémoire (cinq minutes au plus, invalidé par les routes du studio) : plus
+    // une requête SQL par image.
+    const state = await readVisitMascotPackPublishState(packId, loadVisitMascotPackPublishRow);
+    if (!state) return res.status(404).json({ error: 'Pack introuvable' });
+    const { published } = state;
     if (!canReadVisitMascotPackAsset(req, packId, filename, published)) {
       return res.status(403).json({ error: 'Accès refusé' });
     }
     const rel = `${visitMascotPackAssetRelativeDir(packId)}/${filename}`;
     const abs = getAbsolutePath(rel);
     if (!fs.existsSync(abs)) return res.status(404).json({ error: 'Fichier introuvable' });
+    // Posé avant `sendFile`, qui n'écrase pas un `Cache-Control` déjà là.
+    res.set('Cache-Control', published ? MASCOT_ASSET_CACHE_PUBLISHED : MASCOT_ASSET_CACHE_DRAFT);
     return res.type('image/png').sendFile(abs, { dotfiles: 'allow' }, (err) => {
       if (err && !res.headersSent) res.status(404).json({ error: 'Fichier introuvable' });
     });
@@ -907,6 +926,8 @@ router.put(
         WHERE id = ?`,
       [label, packJson, isPublished, visitListed, variantOf, now, packId],
     );
+    // Publication ou retrait : la route des images relit le statut à la prochaine image.
+    invalidateVisitMascotPackPublishState(packId);
     await refreshVisitMascotPackThumbnail(packId, packJson);
     const row = await queryOne('SELECT * FROM visit_mascot_packs WHERE id = ? LIMIT 1', [packId]);
     await logAudit('visit_mascot_pack_update', 'visit_mascot_pack', packId, label, {
@@ -1164,6 +1185,7 @@ router.post(
       );
     }
 
+    invalidateVisitMascotPackPublishState(packUuid);
     await refreshVisitMascotPackThumbnail(packUuid, validated.pack);
     const row = await queryOne('SELECT * FROM visit_mascot_packs WHERE id = ? LIMIT 1', [packUuid]);
     const autoDeclared = Array.isArray(validated.autoDeclaredStates)
@@ -1236,6 +1258,7 @@ router.delete(
     }
     await removeVisitMascotPackUploadDir(packId);
     await execute('DELETE FROM visit_mascot_packs WHERE id = ?', [packId]);
+    invalidateVisitMascotPackPublishState(packId);
     await logAudit(
       'visit_mascot_pack_delete',
       'visit_mascot_pack',

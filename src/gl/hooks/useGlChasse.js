@@ -74,13 +74,22 @@ export function useGlChasse({
     refresh().then(reprendreQuestion);
   }, [refresh, reprendreQuestion]);
 
+  /**
+   * Un geste : `fn` l'envoie ; `appliquer(result)` montre aussitôt ce que la réponse porte
+   * (verdict, question, page) — avant la relecture du carnet et celle de la partie (lot
+   * reseau-1, DEC-128 : le 15/12, le verdict d'une sonde arrivait 8 s après le toucher).
+   */
   const run = useCallback(
-    async (fn) => {
+    async (fn, appliquer = null) => {
       setBusy(true);
       setError('');
       try {
         const result = await fn();
+        if (result) appliquer?.(result);
         await refresh();
+        // Lot reseau-1 (DEC-128) : le carnet relu porte l'état d'après le geste ; le plateau
+        // n'attend pas la relecture de la partie pour se rendre.
+        setBusy(false);
         await onChanged?.();
         return result;
       } catch (err) {
@@ -112,28 +121,30 @@ export function useGlChasse({
     async ({ x, y, teamId: nommee = null, sonde = sondeMode }) => {
       // Une équipe nommée par l'appelant prime ; sinon celle du poste du prof, s'il y en a une.
       const equipe = nommee ?? pourEquipe;
-      const result = await run(() =>
-        api(`/api/gl/games/${gameId}/chasse/fouiller`, 'POST', {
-          x,
-          y,
-          ...(equipe != null ? { teamId: equipe } : {}),
-          ...(sonde ? { sonde: true } : {}),
-        }),
+      const result = await run(
+        () =>
+          api(`/api/gl/games/${gameId}/chasse/fouiller`, 'POST', {
+            x,
+            y,
+            ...(equipe != null ? { teamId: equipe } : {}),
+            ...(sonde ? { sonde: true } : {}),
+          }),
+        (reponse) => {
+          setDernierVerdict({
+            verdict: reponse.verdict,
+            zoneKey: reponse.zoneKey,
+            ...(sonde ? { sonde: true } : {}),
+            at: Date.now(),
+          });
+          if (reponse.question) {
+            setQuestion({ zoneKey: reponse.zoneKey, question: reponse.question });
+          }
+          setFouilleMode(false);
+        },
       );
-      if (result) {
-        setDernierVerdict({
-          verdict: result.verdict,
-          zoneKey: result.zoneKey,
-          ...(sonde ? { sonde: true } : {}),
-          at: Date.now(),
-        });
-        if (result.question) setQuestion({ zoneKey: result.zoneKey, question: result.question });
-        setFouilleMode(false);
-      } else if (!sonde) {
-        // La fouille a pu être jouée sans que sa réponse arrive (DEC-128) : sa question se
-        // reprend dans le carnet relu.
-        reprendreQuestion(await refresh());
-      }
+      // La fouille a pu être jouée sans que sa réponse arrive (DEC-128) : sa question se reprend
+      // dans le carnet relu.
+      if (!result && !sonde) reprendreQuestion(await refresh());
       return result;
     },
     [gameId, run, sondeMode, setFouilleMode, pourEquipe, api, refresh, reprendreQuestion],
@@ -143,30 +154,30 @@ export function useGlChasse({
     async (choiceId, nommee = null) => {
       if (!question?.question) return null;
       const equipe = nommee ?? pourEquipe;
-      const result = await run(() =>
-        repondreSansPerte(
-          `/api/gl/games/${gameId}/chasse/repondre`,
-          {
-            presentationToken: question.question.presentationToken,
-            questionCode: question.question.questionCode,
-            choiceId,
-            ...(equipe != null ? { teamId: equipe } : {}),
-          },
-          api,
-        ),
+      return run(
+        () =>
+          repondreSansPerte(
+            `/api/gl/games/${gameId}/chasse/repondre`,
+            {
+              presentationToken: question.question.presentationToken,
+              questionCode: question.question.questionCode,
+              choiceId,
+              ...(equipe != null ? { teamId: equipe } : {}),
+            },
+            api,
+          ),
+        (result) => {
+          setQuestion(null);
+          setDernierVerdict({
+            verdict: result.correct ? 'page_trouvee' : 'pas_encore',
+            zoneKey: result.zoneKey || question.zoneKey,
+            feedback: result.feedback,
+            // M22 : après un « pas encore », où lire la réponse (fiche ou mot du glossaire).
+            piste: result.piste || null,
+            at: Date.now(),
+          });
+        },
       );
-      if (result) {
-        setQuestion(null);
-        setDernierVerdict({
-          verdict: result.correct ? 'page_trouvee' : 'pas_encore',
-          zoneKey: result.zoneKey || question.zoneKey,
-          feedback: result.feedback,
-          // M22 : après un « pas encore », où lire la réponse (fiche ou mot du glossaire).
-          piste: result.piste || null,
-          at: Date.now(),
-        });
-      }
-      return result;
     },
     [gameId, run, question, pourEquipe, api],
   );
@@ -174,15 +185,15 @@ export function useGlChasse({
   const ouvrir = useCallback(
     async (zoneKey, nommee = null) => {
       const equipe = nommee ?? pourEquipe;
-      const result = await run(() =>
-        api(
-          `/api/gl/games/${gameId}/chasse/pages/${encodeURIComponent(zoneKey)}/ouvrir`,
-          'POST',
-          equipe != null ? { teamId: equipe } : {},
-        ),
+      return run(
+        () =>
+          api(
+            `/api/gl/games/${gameId}/chasse/pages/${encodeURIComponent(zoneKey)}/ouvrir`,
+            'POST',
+            equipe != null ? { teamId: equipe } : {},
+          ),
+        (result) => setPage({ zoneKey, ...result }),
       );
-      if (result) setPage({ zoneKey, ...result });
-      return result;
     },
     [gameId, run, pourEquipe, api],
   );
@@ -191,32 +202,31 @@ export function useGlChasse({
     async (choiceId, nommee = null) => {
       if (!page?.question) return null;
       const equipe = nommee ?? pourEquipe;
-      const result = await run(() =>
-        repondreSansPerte(
-          `/api/gl/games/${gameId}/chasse/pages/${encodeURIComponent(page.zoneKey)}/tenir`,
-          {
-            presentationToken: page.question.presentationToken,
-            questionCode: page.question.questionCode,
-            choiceId,
-            ...(equipe != null ? { teamId: equipe } : {}),
-          },
-          api,
-        ),
+      return run(
+        () =>
+          repondreSansPerte(
+            `/api/gl/games/${gameId}/chasse/pages/${encodeURIComponent(page.zoneKey)}/tenir`,
+            {
+              presentationToken: page.question.presentationToken,
+              questionCode: page.question.questionCode,
+              choiceId,
+              ...(equipe != null ? { teamId: equipe } : {}),
+            },
+            api,
+          ),
+        (result) =>
+          setPage((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  etat: result.etat || prev.etat,
+                  peutTenir: result.correct ? false : prev.peutTenir,
+                  question: result.correct ? null : result.question || prev.question,
+                  feedback: result.feedback,
+                }
+              : prev,
+          ),
       );
-      if (result) {
-        setPage((prev) =>
-          prev
-            ? {
-                ...prev,
-                etat: result.etat || prev.etat,
-                peutTenir: result.correct ? false : prev.peutTenir,
-                question: result.correct ? null : result.question || prev.question,
-                feedback: result.feedback,
-              }
-            : prev,
-        );
-      }
-      return result;
     },
     [gameId, run, page, pourEquipe, api],
   );
