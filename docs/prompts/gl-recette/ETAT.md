@@ -25,7 +25,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-recette-integrati
 | `reseau-1` | exploit | 1 | — | fumée | Opus | fusionné (`adf1d619c`) |
 | `console-1` | ecrans | 1 | — | fumée | Opus | fusionné (`2a762730a`) |
 | `pistes-1` | donnees | 1 | — | fumée | Opus | fusionné (`191358b9d`) |
-| `tablette-5` | ecrans | 1 | `console-1` | fumée | Opus | en cours (lancé à 13 h 00) |
+| `tablette-5` | ecrans | 1 | `console-1` | fumée | Opus | fusionné (`03753caf3`) |
 | `projection-3` | projection | 2 | — | fumée | Opus | à faire |
 | `des-1` | ecrans | 2 | — | fumée | Opus | à faire |
 | `veillee-donnees` | donnees | 3 | — | fumée | Opus | à faire |
@@ -37,7 +37,7 @@ Sessions de lot lancées : 4 sur 8. Reprises lancées : 0 sur 3.
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 3 / 4 | | | | |
+| 1 | 4 / 4 | | | | |
 | 2 | 0 / 2 | | | | |
 | 3 | 0 / 2 | | | | |
 
@@ -71,6 +71,7 @@ même ; `test:content` et build verts.
 | 12 h 58 | `console-1` | `2a762730a` | fumée vert (10/10, 5/5) | `check:bundle` : CSS de gl.html 308,8 Ko pour 304, dépassement **préexistant** sur `main` (308,6 Ko) ; à suivre à la clôture de vague |
 | 13 h 25 | `pistes-1` | `191358b9d` | fumée vert (10/10, 5/5) | Cause du hors-thème dans le code (`lib/glMarkerQuestionPool.js`, thème lu dans `qcm_categorie_slug`) : 84,9 % → 0 % hors thème sur 61 000 tirages simulés. Une ligne du banc changée (`tools/gl-sim/client.js` : `choices`/`choix` comptent comme corpus, avertissement). `npm test` : échecs ForêtMap (tâches, référents, média) aussi sur l'intégration — bases de test partagées entre lots parallèles probables ; à trancher par la clôture de vague |
 | 13 h 40 | `reseau-1` | `adf1d619c` | fumée vert (15/15, deux passes) | Images de mascottes publiées en `max-age=604800` + ETag ; au repos 4-5 requêtes d'image/min/écran → 0 ; doublons 13-14 → 0 ; « Répondre » qui revenait : corrigé (carte à jour en 0 ms). Rouges préexistants : `check:bundle` CSS, 5 tests `npm test` (api, média, polices), 2 e2e de position `visit-mascot` (rouges aussi sur l'intégration seule) |
+| 14 h 35 | `tablette-5` | `03753caf3` | vert (passes répétées ; variance du banc constatée aussi sans le lot) | Bourses servies à sa seule équipe dans toutes les phases ; question ressservie après réponse perdue (`questionOuverte`) ; une 500 isolée (interblocage MariaDB sur `/tenir/lancer`, machine chargée, non reproduite) à surveiller. D7 au tableau à « Tour terminé » : confié à `projection-3` (ligne « Recalé » ajoutée à sa fiche) |
 
 ## Questions pour Oliv
 
@@ -91,6 +92,7 @@ même ; `test:content` et build verts.
 
 ### À relire
 
+- `tablette-5` : aucun texte nouveau ; Olu se tait davantage sur la tablette (plus de « À {équipe} de lancer ! » pour l'équipe nommée) ; le fanion de « Équipe Gnomes 189 » dit « Gnomes 189 ».
 - `pistes-1` : les 20 phrases proposées pour les pistes « non » (rapport `rapports/pistes-1.md`, « À relire par Oliv » ; rien d'écrit) ; six questions de case avec « attaqu… » (`QCM0295`, `0275`, `0197`, `0366`, `0235`, `0415`) à reformuler ou non ; la spirale à 20 % (`tenir_questions_spirale`) à garder ou non.
 - `console-1` : les trois textes de la console (`sources/textes.md`, section 1), repris mot pour mot.
 

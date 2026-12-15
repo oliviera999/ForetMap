@@ -88,3 +88,8 @@ Peut toucher : `src/gl/components/tenir/projection/*`, `src/gl/components/tenir/
 ## À poser en prod
 
 Rien. Le réglage du sablier reste éteint : c'est Oliv qui l'allume s'il veut (`OLIV.md`).
+
+> Recalé (orchestratrice, 15/12, après la fusion de `tablette-5`) : à « Tour terminé », la projection affiche la carte
+> « À la prochaine séance » avec « Une page dort encore : « {indice} » », un indice de page au tableau, ce que **D7**
+> interdit. Corrige-le dans `GLProjectionView` (rapport `rapports/tablette-5.md`, « Ce que les lots suivants doivent
+> savoir »).
