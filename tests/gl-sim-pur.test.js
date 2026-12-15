@@ -262,12 +262,13 @@ test('crible élève : mot interdit du moteur, mot de corpus en avertissement, b
     {
       feuillet: { texte: 'Le corbeau est arrivé.' },
       question: 'Qui attaque ?',
+      choices: ['Les lions s’attaquent au bétail.'],
       displayText: 'Krâ',
     },
     { membres: [] },
   );
   assert.equal(corpus.moteur.length, 0);
-  assert.equal(corpus.corpus.length, 3);
+  assert.equal(corpus.corpus.length, 4);
   const fuite = controlerCorpsEleve(
     {
       roster: [
