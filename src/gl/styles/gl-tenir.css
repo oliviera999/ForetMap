@@ -1714,6 +1714,20 @@
 .gl-projection__olu-correction em {
   font-style: italic;
 }
+/* Projection pilotée (projection-3) : « Qui l'a trouvée ? », une équipe par bouton. */
+.gl-projection__olu-designer {
+  display: grid;
+  gap: 0.2em;
+}
+.gl-projection__olu-equipes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em;
+}
+.gl-projection .gl-projection__olu-equipe.gl-btn {
+  min-height: 64px;
+  font-size: 0.85em;
+}
 
 /* Le plateau : toute la hauteur de sa cellule, rien ne se touche. */
 .gl-projection__board {

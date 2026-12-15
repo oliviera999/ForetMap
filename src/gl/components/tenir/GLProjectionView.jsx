@@ -38,6 +38,7 @@ import {
 } from './projection/GLProjectionCommande.jsx';
 import { useProjectionPilote } from '../../hooks/useProjectionPilote.js';
 import { useGlChasse } from '../../hooks/useGlChasse.js';
+import { useGlTenirTour } from '../../hooks/useGlTenirTour.js';
 
 /** Ordinal du monde, selon le numéro de plateau du chapitre (1 à 4). */
 const ORDINAUX_DU_MONDE = Object.freeze({
@@ -118,8 +119,24 @@ export function mentionsDEquipe(team, voile, round = null) {
 
 const NOOP = () => {};
 
+/** Les équipes du tour dans l'ordre servi (`round.ordre`), les autres ensuite. */
+function ordreDesEquipes(round, teams = []) {
+  const ordre = Array.isArray(round?.ordre) ? round.ordre.map(Number) : [];
+  const rang = (t) => {
+    const i = ordre.indexOf(Number(t.id));
+    return i < 0 ? Number.MAX_SAFE_INTEGER : i;
+  };
+  return [...(Array.isArray(teams) ? teams : [])]
+    .filter((t) => t?.id != null && t.name)
+    .sort((a, b) => rang(a) - rang(b));
+}
+
 /** Sous la phrase d'Olu, en projection (décision 15). */
 export const OLU_ERREUR_APPEL = "Une bêtise s'est glissée. Qui la trouve ?";
+/** Projection pilotée, avant que le prof désigne l'équipe (`sources/textes.md`, section 3). */
+export const OLU_QUI_LA_TROUVEE = "Qui l'a trouvée ?";
+/** Un refus d'un geste du prof reste lisible ce temps-là au tableau (ms). */
+const MESSAGE_PROF_MS = 12000;
 
 /**
  * Ce que la projection montre de l'erreur du jour d'Olu (pur, décision 15), ou `null` :
@@ -461,6 +478,51 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
     [ouvrirPage],
   );
   const finLecture = useCallback(() => setLecture(null), []);
+  // Les gestes du prof au tableau (lot projection-3, `DEC-129`) : la bêtise d'Olu désignée d'un
+  // toucher ; ouvrir, passer en jeu, le dé gris et la clôture en appui long. Avec le compte du
+  // prof dans cet onglet et l'interrupteur allumé, quelle que soit la surface ; jamais ailleurs.
+  const profActif = pilotage.pilote && pilotage.actif;
+  const tourProf = useGlTenirTour({
+    gameId,
+    enabled: false,
+    api: pilotage.api || apiGL,
+    onChanged: relire,
+  });
+  const [messageProf, setMessageProf] = useState('');
+  const verrouProf = useRef(false);
+  const [profOccupe, setProfOccupe] = useState(false);
+  const derniereErreurProf = tourProf.derniereErreur;
+  const agirProf = useCallback(
+    async (fn) => {
+      if (verrouProf.current) return;
+      verrouProf.current = true;
+      setProfOccupe(true);
+      setMessageProf('');
+      try {
+        await fn();
+        const erreur = derniereErreurProf();
+        if (erreur) setMessageProf(erreur);
+      } finally {
+        verrouProf.current = false;
+        setProfOccupe(false);
+      }
+    },
+    [derniereErreurProf],
+  );
+  useEffect(() => {
+    if (!messageProf) return undefined;
+    const timer = setTimeout(() => setMessageProf(''), MESSAGE_PROF_MS);
+    return () => clearTimeout(timer);
+  }, [messageProf]);
+  const oluCorrige = tourProf.oluCorrige;
+  const designerOlu =
+    profActif && erreurOlu?.etat === 'phrase'
+      ? {
+          equipes: ordreDesEquipes(round, tour?.teams || []),
+          occupe: profOccupe,
+          onDesigner: (teamId) => agirProf(() => oluCorrige(teamId)),
+        }
+      : null;
   // La commande se ferme (fin du jeu, interrupteur, carte) : la lecture en cours s'oublie.
   const fermerPageRef = useRef(chasse.closePage);
   fermerPageRef.current = chasse.closePage;
@@ -670,7 +732,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
           </section>
         ) : (
           <>
-            {erreurOlu ? <ProjectionErreurOlu erreur={erreurOlu} /> : null}
+            {erreurOlu ? <ProjectionErreurOlu erreur={erreurOlu} designer={designerOlu} /> : null}
             {/* Pendant une question posée, le plateau se floute et sort de l'arbre
               d'accessibilité, comme sur l'écran d'équipe : la réponse ne s'y lit pas. */}
             <section
@@ -721,6 +783,15 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                 }`}
                 data-testid="gl-projection-pilotage"
               >
+                {messageProf ? (
+                  <p
+                    className="gl-projection-commande__message"
+                    role="alert"
+                    data-testid="gl-projection-prof-message"
+                  >
+                    {messageProf}
+                  </p>
+                ) : null}
                 {commandeActive ? (
                   <GLProjectionCommande
                     gameId={gameId}
@@ -874,7 +945,7 @@ function ProjectionQuestion({ question, equipe }) {
  * L'erreur du jour d'Olu, en bloc fixe au-dessus du plateau : la tête d'Olu, « Olu : « … » » et,
  * dessous, l'appel à la trouver ; puis l'équipe qui l'a trouvée et la correction en italique.
  */
-function ProjectionErreurOlu({ erreur }) {
+function ProjectionErreurOlu({ erreur, designer = null }) {
   const { narrator } = useGlNarrator();
   return (
     <section
@@ -904,9 +975,28 @@ function ProjectionErreurOlu({ erreur }) {
                 className="gl-projection__olu-correction"
                 data-testid="gl-projection-olu-correction"
               >
-                {erreur.equipe ? <strong>{erreur.equipe} a trouvé ! </strong> : null}
+                {erreur.equipe ? <strong>{erreur.equipe} a trouvé : </strong> : null}
                 <em>{erreur.correction}</em>
               </p>
+            ) : designer ? (
+              // Projection pilotée : le prof désigne l'équipe d'un toucher (`oluCorrige`).
+              <div className="gl-projection__olu-designer" data-testid="gl-projection-olu-designer">
+                <p className="gl-projection__olu-appel">{OLU_QUI_LA_TROUVEE}</p>
+                <div className="gl-projection__olu-equipes">
+                  {designer.equipes.map((t) => (
+                    <GLButton
+                      key={t.id}
+                      type="button"
+                      variant="secondary"
+                      className="gl-projection__olu-equipe"
+                      disabled={designer.occupe}
+                      onClick={() => designer.onDesigner(t.id)}
+                    >
+                      {t.name}
+                    </GLButton>
+                  ))}
+                </div>
+              </div>
             ) : (
               <p className="gl-projection__olu-appel">{OLU_ERREUR_APPEL}</p>
             )}

@@ -61,6 +61,7 @@ vi.mock('../../src/gl/components/mj/GLTourJournal.jsx', () => ({
 
 import {
   GLProjectionView,
+  OLU_ERREUR_APPEL,
   PROJECTION_FERMEE,
   erreurDOluEnProjection,
   mentionsDEquipe,
@@ -705,7 +706,7 @@ describe('GLProjectionView', () => {
         render(<GLProjectionView gameId={9} token="t" />);
         await waitFor(() => expect(bloc()).toBeTruthy());
         const correction = screen.getByTestId('gl-projection-olu-correction');
-        expect(correction.textContent).toBe(`Les Racines a trouvé ! ${CORRECTION}`);
+        expect(correction.textContent).toBe(`Les Racines a trouvé : ${CORRECTION}`);
         expect(correction.querySelector('em').textContent).toBe(CORRECTION);
         expect(bloc().textContent).not.toContain('Qui la trouve');
       });
@@ -1648,7 +1649,13 @@ describe('GLProjectionView — la colonne (lot L4b)', () => {
 describe('GLProjectionView — projection pilotée (lot L6)', () => {
   const iso = (ms) => new Date(ms).toISOString();
 
-  function leTour({ aLance = false, surface = 'tableau', questionDue = false } = {}) {
+  function leTour({
+    aLance = false,
+    surface = 'tableau',
+    questionDue = false,
+    phase = 'jeu',
+    round = {},
+  } = {}) {
     return {
       gameId: 9,
       roundNumber: 2,
@@ -1656,10 +1663,11 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
       desMode: 'serveur',
       round: {
         number: 2,
-        phase: 'jeu',
+        phase,
         equipeActiveId: 3,
         ordre: [3, 5],
         questionsEnAttente: questionDue ? [{ teamId: 3, markerId: 2 }] : [],
+        ...round,
       },
       teams: [
         {
@@ -1793,6 +1801,63 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
     expect(ouvertures[0][0]).toBe('/api/gl/games/9/chasse/pages/cz-1/ouvrir');
     expect(ouvertures[0][2]).toEqual({ teamId: 3 });
     expect(screen.getByTestId('gl-projection-board')).toHaveClass('is-question-ouverte');
+  });
+
+  describe('la bêtise du jour d’Olu (projection-3)', () => {
+    const oluErreur = { texte: 'Les champignons sont des plantes.', correction: '' };
+
+    test('pilotée : « Qui l’a trouvée ? », une équipe par bouton ; un toucher la désigne', async () => {
+      partie({ tour: leTour({ round: { oluErreur } }) });
+      render(<GLProjectionView gameId={9} token="t" />);
+      const bloc = await screen.findByTestId('gl-projection-olu-designer');
+      expect(bloc).toHaveTextContent("Qui l'a trouvée ?");
+      expect(
+        within(bloc)
+          .getAllByRole('button')
+          .map((b) => b.textContent),
+      ).toEqual(['Licornes A', 'Gnomes B']);
+      fireEvent.click(within(bloc).getByRole('button', { name: 'Gnomes B' }));
+      await waitFor(() =>
+        expect(
+          posts(apiCompteMock).filter(([path]) => path.endsWith('/tenir/tour/olu-corrige')),
+        ).toHaveLength(1),
+      );
+      const [[, , corps]] = posts(apiCompteMock).filter(([path]) =>
+        path.endsWith('/tenir/tour/olu-corrige'),
+      );
+      expect(corps).toEqual({ teamId: 5 });
+    });
+
+    test('pendant l’ouverture aussi, et sur les tablettes', async () => {
+      partie({ tour: leTour({ phase: 'ouverture', surface: 'tablette', round: { oluErreur } }) });
+      render(<GLProjectionView gameId={9} token="t" />);
+      expect(await screen.findByTestId('gl-projection-olu-designer')).toBeTruthy();
+    });
+
+    test('lecture seule : l’appel, sans bouton', async () => {
+      compteSession.current = null;
+      partie({ tour: leTour({ round: { oluErreur } }) });
+      render(<GLProjectionView gameId={9} token="t" />);
+      const olu = await screen.findByTestId('gl-projection-olu');
+      await act(async () => {});
+      expect(olu).toHaveTextContent(OLU_ERREUR_APPEL);
+      expect(within(olu).queryByRole('button')).toBeNull();
+    });
+
+    test('désignée : « {équipe} a trouvé : {correction} », plus de bouton', async () => {
+      partie({
+        tour: leTour({
+          round: {
+            oluErreur: { texte: oluErreur.texte, correction: 'Ce ne sont pas des plantes.' },
+            oluCorrigeTeamId: 5,
+          },
+        }),
+      });
+      render(<GLProjectionView gameId={9} token="t" />);
+      const correction = await screen.findByTestId('gl-projection-olu-correction');
+      expect(correction).toHaveTextContent('Gnomes B a trouvé : Ce ne sont pas des plantes.');
+      expect(screen.queryByTestId('gl-projection-olu-designer')).toBeNull();
+    });
   });
 
   test('interrupteur éteint : ni cellule de commande, ni grille pilotée', async () => {
