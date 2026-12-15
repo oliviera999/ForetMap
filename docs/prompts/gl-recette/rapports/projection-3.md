@@ -3,8 +3,8 @@
 **État** : `faite`
 
 Décisions : `DEC-129`, `DEC-130`, D7 (recalage de l'orchestratrice). Branche `claude/gl-recette-projection-3`, partie
-de `c8f1e2396` (intégration, vague 2 lancée) ; l'intégration n'a pas bougé pendant le lot (`git merge` : rien à
-fusionner). Aucune route, aucun droit, aucune migration.
+de `c8f1e2396` (intégration, vague 2 lancée), fusionnée en fin de lot avec l'intégration `043859e58` (après `des-1`) :
+sans conflit (`des-1` ne touche que la tablette). Aucune route, aucun droit, aucune migration.
 
 ## Commits
 
@@ -21,7 +21,7 @@ fusionner). Aucune route, aucun droit, aucune migration.
 - `8f6281486` feat(gl): `useProjectionPilote` rend `gestes` (compte du prof et interrupteur allumé)
 - `006b767b7` chore(gl): doc de référence et fragment de changelog
 - `e56dc023a` feat(gl): un tour complet au tableau sans la console (e2e, captures, corrections vues à l'e2e)
-- puis ce rapport.
+- `23d98a2a3` ce rapport ; `780249b91` fusion de l'intégration ; puis sa mise à jour.
 
 ## Étapes livrées
 
@@ -102,6 +102,12 @@ Aucune.
 ## Migrations
 
 Aucune.
+
+## Après la fusion de l'intégration (`des-1`)
+
+Relancés : lint, format, `test:ui` (1 échec instable hors lot, `GLSpellsEditorPanel` « changer de catégorie », vert
+seul), build de production, e2e `gl-tenir-projection-pilotee` (2/2), banc fumée (10/10, 5/5, aucune violation, aucune
+5xx, aucune fuite). `check:bundle` : CSS de `gl.html` à 313 Ko (le dépassement d'avant, plus `des-1`).
 
 ## Banc
 
