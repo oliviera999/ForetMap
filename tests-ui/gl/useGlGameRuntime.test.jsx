@@ -12,15 +12,20 @@ import { GL_DEFAULT_GAMEPLAY } from '../../src/gl/utils/glGameplayRules.js';
 import { GL_TEMPS_REEL_REFUSE } from '../../src/gl/constants/tempsReel.js';
 
 function makeFakeSocket() {
+  // Plusieurs écouteurs par évènement, comme une vraie socket (lot reseau-1 : la relecture de
+  // secours écoute aussi `connect` et `disconnect`) ; `handlers[event]()` les appelle tous.
   const handlers = {};
+  const listeners = {};
   return {
     handlers,
     connected: false,
     on: vi.fn((event, cb) => {
-      handlers[event] = cb;
+      (listeners[event] ||= []).push(cb);
+      handlers[event] = (...args) => listeners[event].forEach((fn) => fn(...args));
     }),
-    off: vi.fn((event) => {
-      delete handlers[event];
+    off: vi.fn((event, cb) => {
+      listeners[event] = (listeners[event] || []).filter((fn) => cb && fn !== cb);
+      if (!listeners[event].length) delete handlers[event];
     }),
     emit: vi.fn(),
     close: vi.fn(),

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { apiGL } from '../../services/apiGL.js';
 import { GL_EQUIPE_ETAT_EVENT } from '../../services/glEquipeEtatEvents.js';
 import { acquireGlSocket, subscribeGlGame } from '../../realtime/glSocketClient.js';
+import { relireSansTempsReel } from '../../realtime/glRelectureSansTempsReel.js';
 import { toGameViewModel } from '../../utils/glAppShellHelpers.js';
 import { resolveBoardMovementConfig } from '../../utils/glBoardPath.js';
 import { useGlChasse } from '../../hooks/useGlChasse.js';
@@ -56,10 +57,14 @@ export function GLTeamSessionView({ auth, token, modules = null, onQuit, onEnded
   const reloadGame = useCallback(async () => {
     const seq = ++reloadSeqRef.current;
     if (!gameId) return null;
+    // Lot reseau-1 (DEC-128) : instant de la demande, comparé à celui du tour relu après un
+    // geste (`useGlTenirEquipe`) — le plus frais des deux fait foi.
+    const demandeA = Date.now();
     try {
       const data = await apiGL(`/api/gl/games/${gameId}`);
       if (seq !== reloadSeqRef.current) return null;
-      setGameState(toGameViewModel(data));
+      const vm = toGameViewModel(data);
+      setGameState(vm ? { ...vm, demandeA } : vm);
       setError('');
       return 'ok';
     } catch (err) {
@@ -113,9 +118,12 @@ export function GLTeamSessionView({ auth, token, modules = null, onQuit, onEnded
     socket.on('gl:game:event', onEvent);
     // M13 : la main de l'équipe a changé, ou un appareil demande à la rejoindre.
     socket.on('gl:game:equipe', onEvent);
+    // Lot reseau-1 (DEC-128) : temps réel coupé plus de 10 s → relecture toutes les 5 s.
+    const arreterRelecture = relireSansTempsReel(socket, reloadGame);
     return () => {
       vivant = false;
       if (timer) clearTimeout(timer);
+      arreterRelecture();
       socket.off('gl:game:event', onEvent);
       socket.off('gl:game:equipe', onEvent);
       unsubscribe();
