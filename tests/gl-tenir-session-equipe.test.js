@@ -123,7 +123,7 @@ test('ouverture du lien : classe, partie, équipes, phase — aucun nom d’él�
   assert.equal(sansEquipe.status, 404);
 });
 
-test('hors tour : la tablette lit sa partie sans aucune bourse, et ne fait aucun geste', async () => {
+test('hors tour : la tablette lit sa partie avec les bourses de son équipe seule, et ne fait aucun geste', async () => {
   const team = equipe(0);
   const s = await ouvrirSession(team.id);
   assert.equal(s.gameId, Number(ctx.game.id));
@@ -136,11 +136,18 @@ test('hors tour : la tablette lit sa partie sans aucune bourse, et ne fait aucun
     etat.body.roster.every((r) => Number(r.teamId) === Number(team.id)),
     'la tablette ne reçoit que l’effectif de son équipe, jamais les noms du reste de la classe',
   );
+  // DEC-128 : la tablette garde les bourses de ses membres dans toutes les phases (gemmes
+  // seulement : les cœurs ne sont servis à personne).
   for (const r of etat.body.roster) {
-    assert.equal('healthPoints' in r, false, 'aucune bourse hors tour');
-    assert.equal('powerPoints' in r, false);
+    assert.equal('healthPoints' in r, false, 'aucun cœur');
+    assert.equal(r.powerPoints, 5, 'la bourse de chaque membre de l’équipe reste servie');
   }
-  assert.deepEqual(etat.body.vitality?.byPlayerId || {}, {});
+  for (const pid of Object.keys(etat.body.vitality?.byPlayerId || {})) {
+    assert.ok(
+      membres(team.id).some((p) => Number(p.id) === Number(pid)),
+      'aucune bourse d’une autre équipe',
+    );
+  }
   assert.deepEqual(etat.body.tenir.reserves, []);
   assert.ok(Object.values(etat.body.tenir.permissions).every((v) => v === false));
 
@@ -250,6 +257,31 @@ test('quatre sessions d’équipe jouent un tour complet en parallèle', async (
 
   await phase('souffle', { dort: true });
   await phase('clos');
+
+  // DEC-128 : tour clos (« Tour terminé »), chaque tablette garde les bourses de SON équipe ;
+  // aucune d'une autre équipe, et la projection n'en reçoit aucune.
+  for (const [i, s] of sessions.entries()) {
+    const clos = await request(app).get(api('')).set(auth(s.token));
+    assert.equal(clos.status, 200, JSON.stringify(clos.body));
+    assert.equal(clos.body.tenir.tablette.horsTour, true);
+    assert.ok(clos.body.roster.length > 0);
+    for (const r of clos.body.roster) {
+      assert.equal(Number(r.teamId), Number(equipe(i).id), 'son effectif seulement');
+      assert.equal(typeof r.powerPoints, 'number', 'bourse servie tour clos');
+    }
+    for (const pid of Object.keys(clos.body.vitality?.byPlayerId || {})) {
+      assert.ok(
+        membres(equipe(i).id).some((p) => Number(p.id) === Number(pid)),
+        'aucune bourse d’une autre équipe dans la vitalité',
+      );
+    }
+  }
+  const jeton = await request(app).post(api('/projection-token')).set(auth(ctx.adminToken));
+  assert.equal(jeton.status, 201, JSON.stringify(jeton.body));
+  const projete = await request(app).get(api('')).set(auth(jeton.body.token));
+  assert.equal(projete.status, 200, JSON.stringify(projete.body));
+  assert.ok(!/powerPoints|healthPoints/.test(JSON.stringify(projete.body.roster || [])));
+  assert.deepEqual(projete.body.vitality?.byPlayerId || {}, {});
 
   // Journal : un geste de tablette est signé de l'équipe, jamais d'un élève.
   const gestes = await db.queryAll(

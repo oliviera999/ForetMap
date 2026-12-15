@@ -1,4 +1,5 @@
 import { GLGlossaryMarkdown } from './GLGlossaryMarkdown.jsx';
+import { guillemetsInsecables } from '../utils/glGuillemets.js';
 
 /**
  * Texte d'une page (ou d'un texte de catalogue lu comme une page) rendu en Markdown
@@ -24,10 +25,13 @@ const LIEN_MD = /\[([^\]]+)\]\([^)]*\)/g;
  * @returns {string}
  */
 export function texteDePagePourMarkdown(texte) {
-  return String(texte ?? '')
-    .replace(BALISE_HTML, '')
-    .replace(IMAGE_MD, '$1')
-    .replace(LIEN_MD, '$1');
+  // DEC-128 : une espace insécable à l'intérieur des guillemets (`utils/glGuillemets.js`).
+  return guillemetsInsecables(
+    String(texte ?? '')
+      .replace(BALISE_HTML, '')
+      .replace(IMAGE_MD, '$1')
+      .replace(LIEN_MD, '$1'),
+  );
 }
 
 /**

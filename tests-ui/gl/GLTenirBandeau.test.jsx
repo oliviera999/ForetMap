@@ -41,8 +41,17 @@ describe('GLTenirBandeau', () => {
     ).toBeLessThanOrEqual(12);
     expect(bourses[1]).toHaveAttribute('title', 'joueur-au-nom-long');
     expect(bourses[1]).toHaveTextContent('💎 0');
-    // Solde tu par le serveur (tablette hors tour) : le nom seul, jamais un zéro inventé.
+    // Solde tu par le serveur : le nom seul, jamais un zéro inventé.
     expect(bourses[2].textContent).toBe('joueur-c');
+  });
+
+  test('tour terminé (DEC-128) : les pastilles gardent leurs gemmes', () => {
+    render(<GLTenirBandeau team={team} round={{ number: 2, phase: 'clos' }} membres={membres} />);
+    const bourses = within(screen.getByTestId('gl-tenir-bourses')).getAllByRole('listitem');
+    expect(bourses).toHaveLength(3);
+    expect(bourses[0]).toHaveTextContent('joueur-a');
+    expect(bourses[0]).toHaveTextContent('💎 4');
+    expect(bourses[1]).toHaveTextContent('💎 0');
   });
 
   test('poste du prof (`boursesMasquees`) : aucune bourse, aucun pseudo dans le bandeau', () => {

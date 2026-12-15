@@ -641,7 +641,8 @@ describe('useGlTenirOlu — la phrase qui correspond (quand)', () => {
         ]}
       />,
     );
-    expect(bulle().textContent).toMatch(/Chaud|Brûlant/);
+    // DEC-128 : « Chaud » ne reste pas après la fouille tiède de la même équipe qui l'a dépassé.
+    expect(bulle()).toBeNull();
     // Un pas libre (aucune ligne `avance_libre`) : la phrase de repli « Les dés ont parlé »
     // n'est plus dite.
     rerender(<Bulle events={[...depart, evt(53, 'avance_libre', { cases: 2 }, 2)]} />);
@@ -661,5 +662,152 @@ describe('useGlTenirOlu — la phrase qui correspond (quand)', () => {
   test('lignePleine connaît `{case}`', () => {
     expect(lignePleine('Sur « {case} ».', { case: 'La mare' })).toBe(true);
     expect(lignePleine('Sur « {case} ».', { case: '' })).toBe(false);
+  });
+});
+
+// Chantier « recette », lot tablette-5 (DEC-128) : Olu parle à l'équipe, pas d'elle ; il ne parle
+// pas après coup.
+describe('useGlTenirOlu — DEC-128', () => {
+  const LIGNES_128 = [
+    { id: 'olu-90', moment: 'main', expression: 'joie', texte: 'À {equipe} de lancer !' },
+    {
+      id: 'olu-95',
+      moment: 'question_posee',
+      expression: 'pensif',
+      texte: 'Une question pour {equipe}. Prenez le temps d’en parler : se tromper ne coûte rien.',
+    },
+    {
+      id: 'olu-chasse',
+      moment: 'fouille',
+      texte: 'Une page dort ici. Répondez à ce que vous voyez.',
+    },
+    {
+      id: 'olu-pf-equipe',
+      moment: 'premiere_fois',
+      expression: 'neutre',
+      texte: '{equipe} prend la main.',
+    },
+  ];
+  const MOMENTS_128 = {
+    equipe_active: 'main',
+    marker_question_presented: 'question_posee',
+    fouille: 'fouille',
+  };
+  const EQUIPES = [
+    { id: 2, name: 'Equipe Gnomes 189' },
+    { id: 3, name: 'Equipe Licornes 787' },
+  ];
+  function BulleDe({ events, teamId = null }) {
+    const olu = useGlTenirOlu({ gameId: 7, events, teams: EQUIPES, teamId });
+    return <GLOluBulle line={olu.line} speakerName={olu.speakerName} frozen={olu.frozen} />;
+  }
+
+  beforeEach(() => {
+    resetGlTenirOluCache();
+    apiGlMock.mockReset();
+    apiGlMock.mockResolvedValue({ lignes: LIGNES_128, moments: MOMENTS_128 });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  async function monter(teamId = null) {
+    const depart = [evt(0, 'tour_ouvert')];
+    const vue = render(<BulleDe events={depart} teamId={teamId} />);
+    await waitFor(() => expect(apiGlMock).toHaveBeenCalled());
+    await act(async () => {});
+    return { ...vue, depart };
+  }
+
+  test('sur la tablette de l’équipe nommée, « À {equipe} de lancer » et « Une question pour {equipe} » se taisent', async () => {
+    const { rerender, depart } = await monter(2);
+    rerender(<BulleDe teamId={2} events={[...depart, evt(1, 'equipe_active', { teamId: 2 })]} />);
+    expect(bulle()).toBeNull();
+    rerender(
+      <BulleDe
+        teamId={2}
+        events={[
+          ...depart,
+          evt(1, 'equipe_active', { teamId: 2 }),
+          evt(2, 'marker_question_presented', {}, 2),
+        ]}
+      />,
+    );
+    expect(bulle()).toBeNull();
+  });
+
+  test('sur la tablette d’une autre équipe, et en projection, la ligne se dit', async () => {
+    const autre = await monter(3);
+    autre.rerender(
+      <BulleDe teamId={3} events={[...autre.depart, evt(1, 'equipe_active', { teamId: 2 })]} />,
+    );
+    expect(bulle().textContent).toContain('À Equipe Gnomes 189 de lancer !');
+    autre.unmount();
+    const projection = await monter(null);
+    projection.rerender(
+      <BulleDe events={[...projection.depart, evt(1, 'marker_question_presented', {}, 2)]} />,
+    );
+    expect(bulle().textContent).toContain('Une question pour Equipe Gnomes 189.');
+  });
+
+  test('une ligne « première fois » qui nomme l’équipe de l’écran ne se dit pas', async () => {
+    const { rerender, depart } = await monter(2);
+    rerender(
+      <BulleDe
+        teamId={2}
+        events={[...depart, evt(1, 'main_prise', { olu: [{ id: 'olu-pf-equipe' }] }, 2)]}
+      />,
+    );
+    expect(bulle()).toBeNull();
+  });
+
+  test('Olu ne parle pas après coup : un évènement plus récent de la même équipe jette la ligne', async () => {
+    // Projection : « À … de lancer ! » ne reste pas après le jet de l'équipe.
+    const { rerender, depart } = await monter(null);
+    const main = evt(1, 'equipe_active', { teamId: 3 });
+    rerender(<BulleDe events={[...depart, main]} />);
+    expect(bulle().textContent).toContain('À Equipe Licornes 787 de lancer !');
+    rerender(<BulleDe events={[...depart, main, evt(2, 'dice_roll', { total: 7 }, 3)]} />);
+    expect(bulle()).toBeNull();
+    // Arrivés ensemble (relecture en retard), la ligne déjà dépassée ne se dit pas du tout.
+    rerender(
+      <BulleDe
+        events={[
+          ...depart,
+          main,
+          evt(2, 'dice_roll', { total: 7 }, 3),
+          evt(3, 'equipe_active', { teamId: 2 }),
+          evt(4, 'dice_roll', { total: 5 }, 2),
+        ]}
+      />,
+    );
+    expect(bulle()).toBeNull();
+    // L'évènement d'une autre équipe ne la dépasse pas.
+    const suite = [
+      ...depart,
+      main,
+      evt(2, 'dice_roll', { total: 7 }, 3),
+      evt(3, 'equipe_active', { teamId: 2 }),
+      evt(4, 'dice_roll', { total: 5 }, 2),
+      evt(5, 'equipe_active', { teamId: 3 }),
+    ];
+    rerender(<BulleDe events={suite} />);
+    expect(bulle().textContent).toContain('À Equipe Licornes 787 de lancer !');
+    rerender(<BulleDe events={[...suite, evt(6, 'page_revelee', { zoneKey: 'z' }, 2)]} />);
+    expect(bulle().textContent).toContain('À Equipe Licornes 787 de lancer !');
+  });
+
+  test('tablette : la ligne de la fouille ne reste pas après la réponse de l’équipe', async () => {
+    const { rerender, depart } = await monter(2);
+    const fouille = evt(1, 'fouille', { verdict: 'zone', zoneKey: 'z' }, 2);
+    rerender(<BulleDe teamId={2} events={[...depart, fouille]} />);
+    expect(bulle().textContent).toContain('Une page dort ici.');
+    rerender(
+      <BulleDe
+        teamId={2}
+        events={[...depart, fouille, evt(2, 'pas_encore', { kind: 'chasse', zoneKey: 'z' }, 2)]}
+      />,
+    );
+    expect(bulle()).toBeNull();
   });
 });

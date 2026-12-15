@@ -5259,11 +5259,14 @@ img.gl-gemme {
 }
 
 @media (min-width: 640px) {
+  /* DEC-128 : une hauteur définie — sans elle, la rangée « 1fr » prenait la hauteur du texte, la
+     photo se centrait loin sous le pli (un bandeau à l'ouverture) et la colonne ne défilait pas. */
   .gl-species-detail-modal__body--has-photo {
     display: grid;
     grid-template-columns: minmax(200px, 38%) minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
     align-items: stretch;
+    height: min(92dvh, 920px);
   }
 
   .gl-species-detail-modal__body--has-photo .gl-species-detail-modal__head {
@@ -5273,6 +5276,7 @@ img.gl-gemme {
   .gl-species-detail-modal__body--has-photo .gl-species-detail-modal__hero {
     grid-column: 1;
     grid-row: 2;
+    justify-content: flex-start;
     max-height: none;
     height: 100%;
     min-height: 0;
@@ -5282,6 +5286,8 @@ img.gl-gemme {
 
   .gl-species-detail-modal__body--has-photo .gl-species-detail-modal__hero img {
     max-height: min(72dvh, 520px);
+    min-height: 0;
+    flex-shrink: 1;
   }
 
   .gl-species-detail-modal__body--has-photo .gl-species-detail-modal__scroll {

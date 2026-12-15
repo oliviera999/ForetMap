@@ -76,12 +76,13 @@ describe('GLSpeciesDetailModal', () => {
     expect(container.firstChild).toBeNull();
   });
 
-  test('affiche les sections et champs renseignés', () => {
+  test('affiche les sections et champs renseignés (staff)', () => {
     render(
       <GLSpeciesDetailModal
         species={fullSpecies}
         biomeNom="Désert chaud (Sahara)"
         onClose={vi.fn()}
+        staff
       />,
     );
     const dialog = screen.getByRole('dialog');
@@ -94,6 +95,74 @@ describe('GLSpeciesDetailModal', () => {
     expect(within(dialog).getByRole('link', { name: 'Fennec' })).toBeInTheDocument();
     expect(within(dialog).getByText('désert, renard')).toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: 'Biome' })).toBeInTheDocument();
+  });
+
+  test('DEC-128 : staff, les sections « Jeu » et « Référence catalogue » restent', () => {
+    render(<GLSpeciesDetailModal species={fullSpecies} onClose={vi.fn()} staff />);
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByText('Présent dans le QCM')).toBeInTheDocument();
+    expect(within(dialog).getByText('Code espèce')).toBeInTheDocument();
+    expect(within(dialog).getByText('Biome (slug)')).toBeInTheDocument();
+  });
+
+  test('DEC-128 : élève, tablette ou projection — ni « Jeu », ni « Référence catalogue »', () => {
+    for (const props of [{}, { lectureSeule: true }]) {
+      const { unmount } = render(
+        <GLSpeciesDetailModal species={fullSpecies} onClose={vi.fn()} {...props} />,
+      );
+      const dialog = screen.getByRole('dialog');
+      expect(dialog).not.toHaveTextContent('Présent dans le QCM');
+      expect(dialog).not.toHaveTextContent('Code espèce');
+      expect(dialog).not.toHaveTextContent('Biome (slug)');
+      expect(dialog).not.toHaveTextContent('SP0001');
+      expect(dialog).not.toHaveTextContent('Référence catalogue');
+      expect(within(dialog).queryByRole('heading', { name: 'Jeu' })).toBeNull();
+      // Le reste de la fiche est là.
+      expect(within(dialog).getByText('Prédateur nocturne')).toBeInTheDocument();
+      expect(within(dialog).getByText('Omnivore')).toBeInTheDocument();
+      unmount();
+    }
+  });
+
+  test('DEC-128 : un producteur ne montre pas de « Régime alimentaire »', () => {
+    const arganier = {
+      ...fullSpecies,
+      species_code: 'SP0181',
+      type: 'flore',
+      nom_commun: 'Arganier',
+      groupe: 'Arbres',
+      role_ecologique: 'Arbre clé de l’écosystème',
+      regime_alimentaire: 'Plante',
+    };
+    const { unmount } = render(
+      <GLSpeciesDetailModal species={arganier} onClose={vi.fn()} lectureSeule />,
+    );
+    expect(screen.getByRole('dialog')).not.toHaveTextContent('Régime alimentaire');
+    unmount();
+    // Le rôle écologique le dit aussi (« Producteur… »), quel que soit le type saisi.
+    const { unmount: u2 } = render(
+      <GLSpeciesDetailModal
+        species={{ ...fullSpecies, role_ecologique: 'Producteur primaire' }}
+        onClose={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole('dialog')).not.toHaveTextContent('Régime alimentaire');
+    u2();
+    // Un champignon (saisi en flore) n'est pas un producteur : son régime reste.
+    render(
+      <GLSpeciesDetailModal
+        species={{
+          ...fullSpecies,
+          type: 'flore',
+          groupe: 'Champignons',
+          role_ecologique: 'Décomposeur',
+          regime_alimentaire: 'Bois mort',
+        }}
+        onClose={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole('dialog')).toHaveTextContent('Régime alimentaire');
+    expect(screen.getByRole('dialog')).toHaveTextContent('Bois mort');
   });
 
   test('affiche le rang taxonomique quand il est renseigné', () => {
@@ -259,6 +328,7 @@ describe('GLSpeciesDetailModal', () => {
           species_code: 'SP9999',
         }}
         onClose={vi.fn()}
+        staff
       />,
     );
     expect(screen.queryByText('Écologie')).not.toBeInTheDocument();

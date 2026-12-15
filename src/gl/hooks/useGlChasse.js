@@ -58,9 +58,21 @@ export function useGlChasse({
     }
   }, [gameId, enabled, api]);
 
+  /**
+   * DEC-128 — reprise d'une question de zone : une fouille jouée dont la réponse s'est perdue
+   * (réseau qui décroche, requête renvoyée puis refusée `ETAT_PERIME`, écran rechargé) laisse sa
+   * question ouverte au serveur ; le carnet la ressert à l'appareil qui tient la main
+   * (`questionOuverte`). L'écran la reprend s'il n'en montre aucune.
+   */
+  const reprendreQuestion = useCallback((data) => {
+    const ouverte = data?.questionOuverte;
+    if (!ouverte?.question) return;
+    setQuestion((prev) => prev || { zoneKey: ouverte.zoneKey, question: ouverte.question });
+  }, []);
+
   useEffect(() => {
-    refresh();
-  }, [refresh]);
+    refresh().then(reprendreQuestion);
+  }, [refresh, reprendreQuestion]);
 
   /**
    * Un geste : `fn` l'envoie ; `appliquer(result)` montre aussitôt ce que la réponse porte
@@ -109,7 +121,7 @@ export function useGlChasse({
     async ({ x, y, teamId: nommee = null, sonde = sondeMode }) => {
       // Une équipe nommée par l'appelant prime ; sinon celle du poste du prof, s'il y en a une.
       const equipe = nommee ?? pourEquipe;
-      return run(
+      const result = await run(
         () =>
           api(`/api/gl/games/${gameId}/chasse/fouiller`, 'POST', {
             x,
@@ -117,19 +129,25 @@ export function useGlChasse({
             ...(equipe != null ? { teamId: equipe } : {}),
             ...(sonde ? { sonde: true } : {}),
           }),
-        (result) => {
+        (reponse) => {
           setDernierVerdict({
-            verdict: result.verdict,
-            zoneKey: result.zoneKey,
+            verdict: reponse.verdict,
+            zoneKey: reponse.zoneKey,
             ...(sonde ? { sonde: true } : {}),
             at: Date.now(),
           });
-          if (result.question) setQuestion({ zoneKey: result.zoneKey, question: result.question });
+          if (reponse.question) {
+            setQuestion({ zoneKey: reponse.zoneKey, question: reponse.question });
+          }
           setFouilleMode(false);
         },
       );
+      // La fouille a pu être jouée sans que sa réponse arrive (DEC-128) : sa question se reprend
+      // dans le carnet relu.
+      if (!result && !sonde) reprendreQuestion(await refresh());
+      return result;
     },
-    [gameId, run, sondeMode, setFouilleMode, pourEquipe, api],
+    [gameId, run, sondeMode, setFouilleMode, pourEquipe, api, refresh, reprendreQuestion],
   );
 
   const repondre = useCallback(

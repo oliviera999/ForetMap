@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 import { GLButton } from '../ui/GLButton.jsx';
 import { resteDeDebat } from '../../../shared/glMainCore.js';
+import { guillemetsInsecables } from '../../utils/glGuillemets.js';
 
 /**
  * Carte de question « Tenir à deux » (chasse ou lecture) : énoncé, choix, un bouton. Le
@@ -81,7 +82,7 @@ export function GLTenirQuestionCard({
       </div>
       {feedback ? (
         <p className="gl-tenir-question__feedback" role="status">
-          {feedback}
+          {guillemetsInsecables(feedback)}
         </p>
       ) : null}
       {reste > 0 ? (
