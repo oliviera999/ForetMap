@@ -101,3 +101,17 @@ test('Retisser : la carte « Décomposeurs du sol » dit champignons et bactéri
   assert.ok(dec.length >= 7);
   for (const e of dec) assert.equal(e.precision, 'champignons et bactéries du sol');
 });
+
+test('Réparer : les 24 espèces à ranger portent un indice court, sans la réponse (DEC-134)', () => {
+  const json = readJson('trame-reparer');
+  const aClasser = json.chapitres.flatMap((ch) => ch.a_classer);
+  assert.equal(aClasser.length, 24);
+  for (const e of aClasser) {
+    const ou = `${e.code} (${e.categorie})`;
+    assert.equal(typeof e.indice, 'string', `${ou} : indice`);
+    assert.ok(e.indice.trim().length > 0, `${ou} : indice vide`);
+    assert.ok(e.indice.length <= 120, `${ou} : indice de ${e.indice.length} caractères`);
+    assert.doesNotMatch(e.indice, /danger|fragile|menac/i, `${ou} : l'indice dit la catégorie`);
+    assert.equal(findForbiddenString(e.indice), null, `${ou} : chaîne interdite`);
+  }
+});

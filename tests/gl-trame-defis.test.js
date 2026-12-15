@@ -441,6 +441,9 @@ test('Les fils cachés et Réparer : mêmes règles ; la leçon n’arrive qu’
     defi.aClasser.every((e) => e.categorie === undefined),
     'les catégories restent au serveur',
   );
+  // DEC-134 : chaque espèce à ranger est servie avec son indice.
+  const indices = Object.fromEntries(ch.a_classer.map((e) => [e.code, e.indice]));
+  assert.ok(defi.aClasser.every((e) => e.indice && e.indice === indices[e.code]));
   assert.equal(defi.lecon, null);
   assert.deepEqual(defi.especes, []);
   const bon = Object.fromEntries(ch.a_classer.map((e) => [e.code, e.categorie]));

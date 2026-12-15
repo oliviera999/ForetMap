@@ -117,27 +117,33 @@
       "a_classer": [
         {
           "code": "SP0023",
-          "categorie": "en_danger"
+          "categorie": "en_danger",
+          "indice": "Sa forêt est coupée et on le chasse pour sa viande : il en reste de moins en moins."
         },
         {
           "code": "SP0107",
-          "categorie": "en_danger"
+          "categorie": "en_danger",
+          "indice": "Beaucoup meurent en mangeant des carcasses empoisonnées : on en voit bien moins qu'avant."
         },
         {
           "code": "SP0095",
-          "categorie": "fragile"
+          "categorie": "fragile",
+          "indice": "Il vit encore dans les grands parcs, mais il a disparu de nombreuses régions."
         },
         {
           "code": "SP0097",
-          "categorie": "fragile"
+          "categorie": "fragile",
+          "indice": "On la voit encore dans les savanes, mais ses troupeaux ont beaucoup diminué en trente ans."
         },
         {
           "code": "SP0099",
-          "categorie": "pas_menace"
+          "categorie": "pas_menace",
+          "indice": "Plus d'un million de gnous traversent chaque année les plaines de l'Est africain."
         },
         {
           "code": "SP0101",
-          "categorie": "pas_menace"
+          "categorie": "pas_menace",
+          "indice": "Elle vit dans presque toute l'Afrique, même près des villages."
         }
       ],
       "lecon": "Sous les tropiques, beaucoup de grandes espèces sont déjà en danger : la forêt recule et le braconnage continue."

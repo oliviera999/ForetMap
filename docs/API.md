@@ -1374,7 +1374,7 @@ trame altérée (trois scénarios par biome), `p<plateau>` pour les fils cachés
     `retiree`, `predictions`, `verification: [{ code, juste, message }] | null` (après
     « Vérifier » : la bonne prédiction reçoit son explication, les autres « Pas encore », jamais
     la réponse), `complet`, `message`, `pourAllerPlusLoin` (une fois tout juste). Jamais la cascade.
-  - Réparer : `aClasser: [{ code, nom }]`, `categories`, `rangement`, `rangementVerifie`,
+  - Réparer : `aClasser: [{ code, nom, indice }]` (`indice` : ce qu'un naturaliste observe de l'espèce, ou `null` ; jamais la catégorie), `categories`, `rangement`, `rangementVerifie`,
     `rangementComplet`, puis, une fois les six espèces rangées : `lecon`, `especes: [{ code, nom,
     menace, signalee }]`, `mesures: [{ code, texte }]`, `mesuresVerifiees`, `requises` ; `choix`,
     `leconLue`, `pourquoi`, `complet`. Jamais les catégories ni les mesures acceptées.
