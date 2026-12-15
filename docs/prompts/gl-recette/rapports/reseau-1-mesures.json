@@ -1,0 +1,217 @@
+{
+  "avant": {
+    "date": "2026-12-15T12:15:55.189Z",
+    "reseauSimule": {
+      "latenceMs": 150,
+      "debitKbits": 8000
+    },
+    "fenetreS": 60,
+    "packs": [
+      {
+        "fichiers": 24
+      },
+      {
+        "fichiers": 18
+      },
+      {
+        "fichiers": 24
+      }
+    ],
+    "enTetesImage": {
+      "cacheControl": "public, max-age=0",
+      "etag": "oui"
+    },
+    "ecrans": {
+      "tablette": {
+        "chargement": {
+          "dureeS": 31,
+          "entrees": 42,
+          "auReseau": 42,
+          "completes": 42,
+          "revalidees": 0,
+          "depuisLeCache": 0,
+          "octets": 783239,
+          "fichiersDistincts": 42,
+          "doublons": 0,
+          "maxParFichier": 1,
+          "requetesParMinute": 80.9
+        },
+        "fenetre": {
+          "dureeS": 60,
+          "entrees": 5,
+          "auReseau": 5,
+          "completes": 0,
+          "revalidees": 5,
+          "depuisLeCache": 0,
+          "octets": 1500,
+          "fichiersDistincts": 5,
+          "doublons": 0,
+          "maxParFichier": 1,
+          "requetesParMinute": 5
+        },
+        "tour": {
+          "dureeS": 47,
+          "entrees": 33,
+          "auReseau": 33,
+          "completes": 24,
+          "revalidees": 9,
+          "depuisLeCache": 0,
+          "octets": 397707,
+          "fichiersDistincts": 31,
+          "doublons": 2,
+          "maxParFichier": 2,
+          "requetesParMinute": 41.8
+        },
+        "total": {
+          "dureeS": 139,
+          "entrees": 80,
+          "auReseau": 80,
+          "completes": 66,
+          "revalidees": 14,
+          "depuisLeCache": 0,
+          "octets": 1182446,
+          "fichiersDistincts": 66,
+          "doublons": 14,
+          "maxParFichier": 3,
+          "requetesParMinute": 34.6
+        },
+        "tempsReel": {
+          "requetes": 56,
+          "parMinute": 25.2,
+          "dureeMedianeMs": 187
+        }
+      },
+      "projection": {
+        "chargement": {
+          "dureeS": 25,
+          "entrees": 42,
+          "auReseau": 42,
+          "completes": 42,
+          "revalidees": 0,
+          "depuisLeCache": 0,
+          "octets": 783239,
+          "fichiersDistincts": 42,
+          "doublons": 0,
+          "maxParFichier": 1,
+          "requetesParMinute": 100.7
+        },
+        "fenetre": {
+          "dureeS": 60,
+          "entrees": 4,
+          "auReseau": 4,
+          "completes": 0,
+          "revalidees": 4,
+          "depuisLeCache": 0,
+          "octets": 1200,
+          "fichiersDistincts": 2,
+          "doublons": 2,
+          "maxParFichier": 2,
+          "requetesParMinute": 4
+        },
+        "tour": {
+          "dureeS": 47,
+          "entrees": 33,
+          "auReseau": 33,
+          "completes": 24,
+          "revalidees": 9,
+          "depuisLeCache": 0,
+          "octets": 397707,
+          "fichiersDistincts": 29,
+          "doublons": 4,
+          "maxParFichier": 2,
+          "requetesParMinute": 41.8
+        },
+        "total": {
+          "dureeS": 132,
+          "entrees": 79,
+          "auReseau": 79,
+          "completes": 66,
+          "revalidees": 13,
+          "depuisLeCache": 0,
+          "octets": 1182146,
+          "fichiersDistincts": 66,
+          "doublons": 13,
+          "maxParFichier": 5,
+          "requetesParMinute": 35.8
+        },
+        "tempsReel": {
+          "requetes": 30,
+          "parMinute": 14.1,
+          "dureeMedianeMs": 323
+        }
+      },
+      "tabletteB": {
+        "chargement": {
+          "dureeS": 20,
+          "entrees": 66,
+          "auReseau": 66,
+          "completes": 66,
+          "revalidees": 0,
+          "depuisLeCache": 0,
+          "octets": 1178246,
+          "fichiersDistincts": 66,
+          "doublons": 0,
+          "maxParFichier": 1,
+          "requetesParMinute": 198
+        },
+        "fenetre": null,
+        "tour": {
+          "dureeS": 6,
+          "entrees": 0,
+          "auReseau": 0,
+          "completes": 0,
+          "revalidees": 0,
+          "depuisLeCache": 0,
+          "octets": 0,
+          "fichiersDistincts": 0,
+          "doublons": 0,
+          "maxParFichier": 0,
+          "requetesParMinute": 0
+        },
+        "total": {
+          "dureeS": 26,
+          "entrees": 66,
+          "auReseau": 66,
+          "completes": 66,
+          "revalidees": 0,
+          "depuisLeCache": 0,
+          "octets": 1178246,
+          "fichiersDistincts": 66,
+          "doublons": 0,
+          "maxParFichier": 1,
+          "requetesParMinute": 150.8
+        },
+        "tempsReel": {
+          "requetes": 14,
+          "parMinute": 39.5,
+          "dureeMedianeMs": 174
+        }
+      }
+    },
+    "gestes": {
+      "jetDuProfVuSurLaTablette": {
+        "apparitionMs": 1159
+      },
+      "reponseDeCase": {
+        "carteAJourMs": 1567,
+        "reaffiche": true,
+        "reaffichageMs": 848
+      },
+      "sonde": {
+        "carteAJourMs": 355,
+        "reaffiche": false,
+        "reaffichageMs": 0
+      },
+      "fouille": {
+        "carteAJourMs": 464,
+        "reaffiche": false,
+        "reaffichageMs": 0
+      },
+      "jetDeLaTablette": {
+        "carteAJourMs": 200,
+        "reaffiche": false,
+        "reaffichageMs": 0
+      }
+    }
+  }
+}
