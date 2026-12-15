@@ -36,6 +36,10 @@ const CLES_CORPUS = new Set([
   'titre',
   'title',
   'question',
+  // Choix d'une question de QCM (`choices`, `choix`) : du contenu de `gl_qcm_questions`, comme
+  // l'énoncé (lot `pistes-1` : une case qui tire dans son thème sert plus souvent une même question).
+  'choices',
+  'choix',
   'text',
   'feedback',
   'description',

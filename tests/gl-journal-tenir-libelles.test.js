@@ -91,3 +91,27 @@ test('jet de dés : bénéficiaire au camp nommé ; côté MJ préfixé par l’
   assert.match(mj.body, /^L’équipe « Gnomes A » — /);
   assert.match(mj.body, /Le voile peut avancer/);
 });
+
+test('recette du 15/12 (DEC-128) : en cours de phrase, le nom de l’équipe garde sa casse', () => {
+  const nom = 'Équipe Gnomes 755';
+  assert.equal(
+    presentTenirJournalEvent('turn_change', {}, { teamLabel: nom }).body,
+    'C’est au tour de l’équipe « Équipe Gnomes 755 ».',
+  );
+  const passe = presentTenirJournalEvent(
+    'turn_change',
+    { passe: true, motif: 'la cloche' },
+    { teamLabel: nom },
+  ).body;
+  assert.ok(passe.includes('c’est au tour de l’équipe « Équipe Gnomes 755 »'), passe);
+  const carnet = presentJournalEvent(
+    { eventType: 'feuillet_effaced', payload: { titre: 'Le gland' }, teamId: 1 },
+    { teamsById: buildTeamsById([{ id: 1, name: nom }]), forPlayer: true },
+  );
+  assert.equal(carnet.body, '« Le gland » s’efface du carnet de l’équipe « Équipe Gnomes 755 ».');
+  const autre = presentJournalEvent(
+    { eventType: 'evenement_inconnu_xyz', payload: {}, teamId: 1 },
+    { teamsById: buildTeamsById([{ id: 1, name: nom }]), forPlayer: true },
+  );
+  assert.equal(autre.body, 'Un évènement concerne l’équipe « Équipe Gnomes 755 ».');
+});

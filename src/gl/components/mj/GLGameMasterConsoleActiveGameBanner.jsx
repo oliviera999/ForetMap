@@ -440,7 +440,8 @@ export default function GLGameMasterConsoleActiveGameBanner({
             ) : null}
           </div>
         )}
-        {editGameForm.boardMovementMode === 'numbered_path' ? (
+        {/* Texte du jeu classique : une partie « Tenir à deux » avance par ses dés (DEC-128). */}
+        {editGameForm.boardMovementMode === 'numbered_path' && !tenirMode ? (
           <p className="gl-hint">
             Les repères sont numérotés selon leur ordre sur la carte. Au démarrage, chaque équipe
             est placée sur le repère de départ ; le MJ avance avec le dé virtuel (score = nombre de
