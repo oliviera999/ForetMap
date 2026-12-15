@@ -46,6 +46,7 @@ async function semerPagesDeVeillee() {
 
 /** Ouvre un défi de la veillée : « Commencer » s'il est le défi du soir, sinon le tiroir. */
 async function ouvrirDefi(page, type, unite) {
+  await expect(page.getByTestId('gl-defis')).toBeVisible();
   const bouton = page.getByTestId(`gl-defi-ouvrir-${type}-${unite}`);
   if (await bouton.count()) {
     const tiroir = page.getByTestId('gl-veillee-tiroir');
@@ -97,6 +98,13 @@ test.describe('GL — défis de la Trame', () => {
       data: { value: true },
     });
     expect(leve.ok(), await leve.text()).toBeTruthy();
+    // « Vérifier ensemble » s'allume après le délai de débat (DEC-132) : 8 s, la valeur par
+    // défaut (une autre suite a pu le laisser à 0).
+    const debat = await request.put('/api/gl/admin/settings/gameplay.tenir_delai_debat_secondes', {
+      headers: prof,
+      data: { value: 8 },
+    });
+    expect(debat.ok(), await debat.text()).toBeTruthy();
     const profil = await request.put(api('/tenir/profil'), {
       headers: prof,
       data: { profil: 'complet', overrides: { surface: 'tablette' } },
@@ -276,13 +284,19 @@ test.describe('GL — défis de la Trame', () => {
         const textes = [...vue.querySelectorAll('p, li, h5, summary, button')].filter(
           (el) => el.getBoundingClientRect().height > 0,
         );
+        const nom = (el) =>
+          `${el.tagName.toLowerCase()}.${String(el.className).split(' ').join('.')} « ${el.textContent.trim().slice(0, 30)} »`;
         return {
-          cible: Math.min(...cibles.map((el) => el.getBoundingClientRect().height)),
-          texte: Math.min(...textes.map((el) => parseFloat(getComputedStyle(el).fontSize))),
+          petitesCibles: cibles
+            .filter((el) => el.getBoundingClientRect().height < 48)
+            .map((el) => `${nom(el)} ${Math.round(el.getBoundingClientRect().height)} px`),
+          petitsTextes: textes
+            .filter((el) => parseFloat(getComputedStyle(el).fontSize) < 18)
+            .map((el) => `${nom(el)} ${getComputedStyle(el).fontSize}`),
         };
       });
-      expect(mesures.cible).toBeGreaterThanOrEqual(48);
-      expect(mesures.texte).toBeGreaterThanOrEqual(18);
+      expect(mesures.petitesCibles, `${largeur} px`).toEqual([]);
+      expect(mesures.petitsTextes, `${largeur} px`).toEqual([]);
       expect(
         await ecran.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
       ).toBe(true);
@@ -451,9 +465,10 @@ test.describe('GL — défis de la Trame', () => {
     const licorne = await ouvrirSeuil(membre('unicorn'), { width: 1024, height: 768 });
     const tab = licorne.page;
     // Les trois défis communs sont proposés à côté de ceux de son peuple.
-    await expect(tab.locator('[data-type="ranger"][data-famille="role"]')).toBeVisible();
-    await expect(tab.locator('[data-type="ranger"][data-famille="pays"]')).toBeVisible();
-    await expect(tab.locator('[data-type="adaptation"]')).toBeVisible();
+    // (Le défi du soir en haut, les autres au tiroir « Autres défis ».)
+    await expect(tab.locator('[data-type="ranger"][data-famille="role"]')).toBeAttached();
+    await expect(tab.locator('[data-type="ranger"][data-famille="pays"]')).toBeAttached();
+    await expect(tab.locator('[data-type="adaptation"]')).toBeAttached();
     await ouvrirDefi(tab, 'ranger', `role:${BIOME}`);
     const jeu = ranger.jeux.find((j) => j.code === `role-${BIOME}`);
     await expect(tab.getByTestId('gl-defi')).toHaveAttribute('data-type', 'ranger');

@@ -107,6 +107,7 @@ async function reglerLaPartie(request, ctx, reglages, overrides) {
  * « Autres défis » (ou sont le défi du soir).
  */
 async function ouvrirAdaptation(page) {
+  await expect(page.getByTestId('gl-defis')).toBeVisible();
   const bouton = page.getByTestId(`gl-defi-ouvrir-adaptation-adaptation:${BIOME}`);
   if (await bouton.count()) {
     const tiroir = page.getByTestId('gl-veillee-tiroir');

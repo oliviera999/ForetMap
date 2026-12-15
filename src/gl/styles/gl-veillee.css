@@ -12,13 +12,14 @@
   font-size: max(18px, 1.125rem);
   line-height: 1.45;
 }
-.gl-veillee-plein * {
+/* Classe doublée : passe devant les petits textes de la table (`.gl-table :is(.gl-hint, …)`). */
+.gl-veillee-plein.gl-veillee-plein * {
   font-size: max(18px, 1em);
 }
-.gl-veillee-plein h2 {
+.gl-veillee-plein.gl-veillee-plein h2 {
   font-size: 1.6rem;
 }
-.gl-veillee-plein :is(h3, h4) {
+.gl-veillee-plein.gl-veillee-plein :is(h3, h4) {
   font-size: 1.3rem;
 }
 .gl-veillee-plein :is(button, summary, .gl-btn, .gl-trame-reparer__choix label) {
@@ -48,6 +49,8 @@
 
 /* Sur la table : le bois autour, la plaque de laiton du titre, la toile sous les défis. */
 .gl-veillee-plein.gl-table {
+  --gl-table-corps: 18px;
+  --gl-table-petit: 18px;
   --gl-veillee-toile-repli: color-mix(in srgb, var(--gl-parchemin) 78%, var(--gl-cuir));
   --gl-veillee-lueur: radial-gradient(
     110% 70% at 50% 0%,
@@ -74,6 +77,13 @@
 }
 .gl-veillee-plein.gl-table .gl-veillee-plein__tete :is(h2, p) {
   color: var(--gl-grave);
+}
+/* « Fermer » sur un jeton de parchemin : lisible sur le laiton, au-dessus de ses ornements. */
+.gl-veillee-plein.gl-table .gl-veillee-plein__tete .gl-btn {
+  border: 1px solid var(--gl-laiton-bord);
+  background: var(--gl-parchemin);
+  color: var(--gl-encre);
+  text-shadow: none;
 }
 .gl-veillee-plein.gl-table .gl-defis-plein__corps {
   margin: var(--gl-space-2) var(--gl-space-3) var(--gl-space-3);
