@@ -26,12 +26,12 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-recette-integrati
 | `console-1` | ecrans | 1 | — | fumée | Opus | fusionné (`2a762730a`) |
 | `pistes-1` | donnees | 1 | — | fumée | Opus | fusionné (`191358b9d`) |
 | `tablette-5` | ecrans | 1 | `console-1` | fumée | Opus | fusionné (`03753caf3`) |
-| `projection-3` | projection | 2 | — | fumée | Opus | fusionné (17 h 30) |
+| `projection-3` | projection | 2 | — | fumée | Opus | fusionné (17 h 30) ; reprise en cours (e2e) |
 | `des-1` | ecrans | 2 | — | fumée | Opus | fusionné (`677cb76ad`) |
 | `veillee-donnees` | donnees | 3 | — | fumée | Opus | à faire |
 | `veillee-1` | veillee | 3 | `veillee-donnees` | seuils | Opus | à faire |
 
-Sessions de lot lancées : 6 sur 8. Reprises lancées : 0 sur 3.
+Sessions de lot lancées : 6 sur 8. Reprises lancées : 1 sur 3 (`projection-3`, e2e obsolète).
 
 ## Vagues
 
@@ -75,6 +75,7 @@ même ; `test:content` et build verts.
 | 15 h 05 | clôture vague 1 | `ece96e5ad` | 15/15 ok (multi-appareils : 41 interblocages InnoDB rejoués avec succès) | lint, format, test:ui 8055, test:content, build, check:runtime, e2e G&L 93/93 verts. Rouges présents aussi sur `main` : 4 `remote-media`/polices (chemin `/.claude/`), `check:bundle` CSS gl.html 309,1 Ko (main 308,6, plafond 304 ; +0,5 Ko du chantier), 3 tests `api.test.js` sur base neuve (zones vide). Fragments reportés dans CHANGELOG |
 | 16 h 28 | `des-1` | `677cb76ad` | fumée vert (10/10, 5/5) | Un toucher lance ; dés qui roulent puis « a + b = total », pion, puis geste suivant ; Olu se tait. Choix sans demander : les dés s'affichent aussi au bloc « Équipe active » de la console. `check:bundle` CSS 309,6 Ko (+0,5) |
 | 17 h 30 | `projection-3` | `b458072de` | fumée vert (10/10, 5/5, avant et après fusion de l'intégration) | Un tour complet au tableau sans la console (nouvel e2e) ; D7 corrigé (« À la prochaine séance » sans indice). Pour la dernière équipe, « Nous avons fini » n'appelle aucune route : il fait apparaître « Lancer le dé gris » pour le prof. `check:bundle` CSS ≈ 313 Ko (+2,9). `npm test` : 12 échecs ForêtMap, aucun G&L |
+| 18 h 35 | clôture vague 2 | `6e20adb36` | banc : toutes les parties ok (multi-appareils : interblocages InnoDB rejoués avec succès) | lint, format, test:ui 8113, test:content 292, build, check:runtime verts ; `npm test` 4 échecs connus (`remote-media`/polices) ; `check:bundle` CSS 313 Ko (rouge connu). e2e G&L 92/97 : **`gl-tenir-escalier.spec.js:274` obsolète** (attend l'indice retiré par D7) → reprise de `projection-3` (1/3) ; `gl-tenir-projection-pilotee.spec.js:315` faux rouge (contenu laissé par `npm test`, vert sur base neuve) |
 
 ## Questions pour Oliv
 
