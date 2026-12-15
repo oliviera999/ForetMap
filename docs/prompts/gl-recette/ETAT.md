@@ -28,10 +28,10 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-recette-integrati
 | `tablette-5` | ecrans | 1 | `console-1` | fumée | Opus | fusionné (`03753caf3`) |
 | `projection-3` | projection | 2 | — | fumée | Opus | fusionné (17 h 30) ; reprise fusionnée (18 h 41, e2e de l'escalier) |
 | `des-1` | ecrans | 2 | — | fumée | Opus | fusionné (`677cb76ad`) |
-| `veillee-donnees` | donnees | 3 | — | fumée | Opus | en cours (lancé à 19 h 22) |
-| `veillee-1` | veillee | 3 | `veillee-donnees` | seuils | Opus | à faire |
+| `veillee-donnees` | donnees | 3 | — | fumée | Opus | fusionné (20 h 21) |
+| `veillee-1` | veillee | 3 | `veillee-donnees` | seuils | Opus | en cours (lancé à 20 h 22) |
 
-Sessions de lot lancées : 7 sur 8. Reprises lancées : 1 sur 3 (`projection-3`, e2e obsolète).
+Sessions de lot lancées : 8 sur 8. Reprises lancées : 1 sur 3 (`projection-3`, e2e obsolète).
 
 ## Vagues
 
@@ -77,6 +77,7 @@ même ; `test:content` et build verts.
 | 17 h 30 | `projection-3` | `b458072de` | fumée vert (10/10, 5/5, avant et après fusion de l'intégration) | Un tour complet au tableau sans la console (nouvel e2e) ; D7 corrigé (« À la prochaine séance » sans indice). Pour la dernière équipe, « Nous avons fini » n'appelle aucune route : il fait apparaître « Lancer le dé gris » pour le prof. `check:bundle` CSS ≈ 313 Ko (+2,9). `npm test` : 12 échecs ForêtMap, aucun G&L |
 | 18 h 35 | clôture vague 2 | `6e20adb36` | banc : toutes les parties ok (multi-appareils : interblocages InnoDB rejoués avec succès) | lint, format, test:ui 8113, test:content 292, build, check:runtime verts ; `npm test` 4 échecs connus (`remote-media`/polices) ; `check:bundle` CSS 313 Ko (rouge connu). e2e G&L 92/97 : **`gl-tenir-escalier.spec.js:274` obsolète** (attend l'indice retiré par D7) → reprise de `projection-3` (1/3) ; `gl-tenir-projection-pilotee.spec.js:315` faux rouge (contenu laissé par `npm test`, vert sur base neuve) |
 | 18 h 41 | `projection-3` (reprise) | `3ff5c39ec` | sans objet (test seul) | `e2e/gl-tenir-escalier.spec.js` vérifie l'absence d'indice (D7) ; `gl-tenir-escalier` et `gl-tenir-projection` verts |
+| 20 h 21 | `veillee-donnees` | `fecb6333e` | fumée vert (10/10, 5/5) | Migration `411_gl_trame_reparer_indice.sql` (colonne `indice` ; anecdotes SP0181 et SP0095 gardées par l'ancien texte, sans effet en prod où elles sont déjà écrites). 8 détritivores en `consommateur` (`trame-ranger`), `precision` dans `trame-reseaux`, 24 indices de Réparer, `olu-105`/`olu-106` (moment `veillee`). test:content 297, test:ui 8113 ; `npm test` 11 échecs ForêtMap hors lot |
 
 ## Questions pour Oliv
 
@@ -115,6 +116,7 @@ même ; `test:content` et build verts.
 
 ### À relire
 
+- `veillee-donnees` : deux indices de Réparer douteux, copiés mot pour mot de `sources/textes.md` § 6 : Addax « quelques centaines » (moins de 100 adultes à l'état sauvage selon l'UICN), Damier « ne mange qu'une plante ». Textes qui rangent encore un détritivore parmi les décomposeurs, réécriture proposée dans `rapports/veillee-donnees.md`, rien changé : SP0109 (rôle `decomposeur` dans Retisser), `olu-64`, critère `d-p3-recycleurs`, `QCM0010`, `QCM0099`, rôle écologique de SP0081, page `page-savane`.
 - `projection-3` : un seul texte composé, « Tenir la page · {équipe} » ; choix du lot : pour la dernière équipe, « Nous avons fini » fait apparaître « Lancer le dé gris » au lieu d'appeler « Équipe suivante » (refusée par le serveur).
 - `des-1` : phrase changée dans `docs/reference/gl/deroule-partie.md` (étape 1 du tour) ; deux phrases de `docs/GL_TENIR_A_DEUX_REGLES.md` (l. 26 et 445, `DEC-110`) devenues fausses, proposition dans `rapports/des-1.md`, « Pour les règles » ; les dés aussi au poste du prof (choix du lot). En séance : environ 2,5 à 3 s entre le toucher et le geste suivant.
 - `tablette-5` : aucun texte nouveau ; Olu se tait davantage sur la tablette (plus de « À {équipe} de lancer ! » pour l'équipe nommée) ; le fanion de « Équipe Gnomes 189 » dit « Gnomes 189 ».
