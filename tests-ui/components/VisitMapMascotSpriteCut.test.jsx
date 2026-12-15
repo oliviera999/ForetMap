@@ -4,6 +4,8 @@ import { render, act, waitFor } from '@testing-library/react';
 import VisitMapMascotSpriteCut, {
   collectSpriteCutFrameUrls,
   whenSpriteCutSrcReady,
+  resetSpriteCutPreloadForTests,
+  spriteCutPreloadedCount,
 } from '../../src/components/VisitMapMascotSpriteCut.jsx';
 import { VISIT_MASCOT_STATE } from '../../src/utils/visitMascotState.js';
 
@@ -32,6 +34,7 @@ describe('collectSpriteCutFrameUrls', () => {
 
 describe('whenSpriteCutSrcReady', () => {
   beforeEach(() => {
+    resetSpriteCutPreloadForTests();
     vi.stubGlobal(
       'Image',
       class {
@@ -92,8 +95,122 @@ describe('whenSpriteCutSrcReady', () => {
   });
 });
 
+// Lot reseau-1 de G&L (DEC-128) : une image chargée ne repart jamais au réseau en changeant
+// d'état ou de frame — un seul élément `Image` par URL et par écran, gardé vivant.
+describe('préchargement des frames : un seul chargement par image', () => {
+  let crees;
+  let enAttente;
+  beforeEach(() => {
+    resetSpriteCutPreloadForTests();
+    crees = [];
+    enAttente = [];
+    vi.stubGlobal(
+      'Image',
+      class {
+        constructor() {
+          this.complete = false;
+          this.naturalWidth = 0;
+          this.onload = null;
+          this.onerror = null;
+          crees.push(this);
+        }
+        set src(v) {
+          this._src = v;
+          enAttente.push(this);
+        }
+        get src() {
+          return this._src;
+        }
+      },
+    );
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    resetSpriteCutPreloadForTests();
+  });
+  const charger = (img) => {
+    img.complete = true;
+    img.naturalWidth = 20;
+    img.onload?.();
+  };
+
+  it('attendre deux fois la même frame ne crée qu’une image, et les deux attentes aboutissent', () => {
+    const a = vi.fn();
+    const b = vi.fn();
+    whenSpriteCutSrcReady('/f0.png', a);
+    whenSpriteCutSrcReady('/f0.png', b);
+    expect(crees).toHaveLength(1);
+    charger(enAttente[0]);
+    expect(a).toHaveBeenCalledWith('/f0.png');
+    expect(b).toHaveBeenCalledWith('/f0.png');
+    // Plus tard (frame suivante, changement d'état) : servie aussitôt, sans nouvelle image.
+    const c = vi.fn();
+    whenSpriteCutSrcReady('/f0.png', c);
+    expect(c).toHaveBeenCalledWith('/f0.png');
+    expect(crees).toHaveLength(1);
+    expect(spriteCutPreloadedCount()).toBe(1);
+  });
+
+  it('une image en erreur sort de la table : elle sera retentée', () => {
+    whenSpriteCutSrcReady('/casse.png', () => {});
+    enAttente[0].onerror?.();
+    expect(spriteCutPreloadedCount()).toBe(0);
+    whenSpriteCutSrcReady('/casse.png', () => {});
+    expect(crees).toHaveLength(2);
+  });
+
+  it('le composant précharge tout le pack une fois ; un changement d’état ne recrée aucune image', async () => {
+    const pack = {
+      id: 'pack-reseau',
+      renderer: 'sprite_cut',
+      spriteCut: {
+        frameWidth: 40,
+        frameHeight: 48,
+        stateFrames: {
+          idle: { srcs: ['/r-idle-0.png', '/r-idle-1.png'], fps: 2 },
+          walking: { srcs: ['/r-walk-0.png'], fps: 8 },
+        },
+      },
+    };
+    const { rerender } = render(
+      <VisitMapMascotSpriteCut
+        mascotId="pack-reseau"
+        mascotState={VISIT_MASCOT_STATE.IDLE}
+        mascotConfig={pack}
+        fallback={<span>fb</span>}
+      />,
+    );
+    expect(crees).toHaveLength(3);
+    await act(async () => {
+      enAttente.forEach(charger);
+    });
+    await act(async () => {
+      rerender(
+        <VisitMapMascotSpriteCut
+          mascotId="pack-reseau"
+          mascotState={VISIT_MASCOT_STATE.WALKING}
+          mascotConfig={pack}
+          fallback={<span>fb</span>}
+        />,
+      );
+    });
+    await act(async () => {
+      rerender(
+        <VisitMapMascotSpriteCut
+          mascotId="pack-reseau"
+          mascotState={VISIT_MASCOT_STATE.IDLE}
+          mascotConfig={pack}
+          fallback={<span>fb</span>}
+        />,
+      );
+    });
+    expect(crees).toHaveLength(3);
+  });
+});
+
 describe('VisitMapMascotSpriteCut', () => {
   beforeEach(() => {
+    resetSpriteCutPreloadForTests();
     vi.stubGlobal(
       'Image',
       class {

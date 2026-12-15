@@ -38,15 +38,55 @@ export function collectSpriteCutFrameUrls(spriteCut) {
   return out;
 }
 
-/** URLs déjà préchargées (module) : évite de re-télécharger les frames à chaque changement d'état. */
-const preloadedSpriteCutUrls = new Set();
+/**
+ * Images préchargées (module, une fois par écran) : URL → `{ img, attente }`. L'élément `Image`
+ * reste vivant tant que l'écran l'est : le navigateur garde l'image décodée dans son cache
+ * mémoire, et un changement d'état (marche → inspect), comme chaque frame d'une animation, la
+ * reprend sans repartir au réseau (lot reseau-1 de G&L, DEC-128 : sur la tablette, la même
+ * image partait jusqu'à cinq fois). Une image en erreur sort de la table : elle sera retentée.
+ * @type {Map<string, { img: HTMLImageElement, attente: Set<() => void> }>}
+ */
+const preloadedSpriteCutImages = new Map();
+/** Borne de la table : une dizaine de packs complets. Au-delà, la plus ancienne sort. */
+const PRELOAD_MAX_IMAGES = 600;
+
+function preloadEntry(url) {
+  let entry = preloadedSpriteCutImages.get(url);
+  if (entry) return entry;
+  const img = new Image();
+  entry = { img, attente: new Set() };
+  const courant = entry;
+  img.onload = () => {
+    const rappels = [...courant.attente];
+    courant.attente.clear();
+    for (const rappel of rappels) rappel();
+  };
+  img.onerror = () => {
+    if (preloadedSpriteCutImages.get(url) === courant) preloadedSpriteCutImages.delete(url);
+  };
+  // Inscrite avant `src` : une image déjà en cache peut se charger aussitôt.
+  preloadedSpriteCutImages.set(url, entry);
+  img.decoding = 'async';
+  img.src = url;
+  if (preloadedSpriteCutImages.size > PRELOAD_MAX_IMAGES) {
+    preloadedSpriteCutImages.delete(preloadedSpriteCutImages.keys().next().value);
+  }
+  return entry;
+}
 
 function preloadSpriteCutUrl(url) {
   const u = String(url || '').trim();
-  if (!u || preloadedSpriteCutUrls.has(u)) return;
-  preloadedSpriteCutUrls.add(u);
-  const img = new Image();
-  img.src = u;
+  if (u) preloadEntry(u);
+}
+
+/** Vide la table des images préchargées — réservé aux tests. */
+export function resetSpriteCutPreloadForTests() {
+  preloadedSpriteCutImages.clear();
+}
+
+/** Nombre d'images préchargées gardées (tests). */
+export function spriteCutPreloadedCount() {
+  return preloadedSpriteCutImages.size;
 }
 
 /** Durée par frame (ms) : `frameDwellMs` si aligné sur `srcs`, sinon uniforme depuis `fps`. */
@@ -69,16 +109,20 @@ function computeDwellMsForSrcs(stateSpec, srcsLength) {
 export function whenSpriteCutSrcReady(wantedSrc, onReady) {
   const url = String(wantedSrc || '').trim();
   if (!url) return () => {};
+  // La même image que le préchargement : aucun nouvel élément, donc aucune nouvelle requête.
+  const entry = preloadEntry(url);
+  if (entry.img.complete && entry.img.naturalWidth > 0) {
+    onReady(url);
+    return () => {};
+  }
   let cancelled = false;
-  const img = new Image();
   const apply = () => {
     if (!cancelled) onReady(url);
   };
-  img.onload = apply;
-  img.src = url;
-  if (img.complete && img.naturalWidth > 0) apply();
+  entry.attente.add(apply);
   return () => {
     cancelled = true;
+    entry.attente.delete(apply);
   };
 }
 
