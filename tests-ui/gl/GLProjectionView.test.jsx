@@ -1931,6 +1931,46 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
     });
   });
 
+  describe('le sablier du tour, depuis l’onglet piloté (projection-3)', () => {
+    const avecSablier = (auto) => ({
+      ...leTour({ aLance: true }),
+      sablier: { phase: { secondes: 60, restantSecondes: 0, enPause: false, auto } },
+    });
+    const passages = () =>
+      posts(apiCompteMock).filter(([path]) => path.endsWith('/tenir/tour/phase'));
+
+    test('réglage allumé : à la fin du sablier, le souffle, une seule fois', async () => {
+      partie({ tour: avecSablier(true) });
+      render(<GLProjectionView gameId={9} token="t" />);
+      await screen.findByTestId('gl-sablier-phase');
+      await waitFor(() => expect(passages()).toHaveLength(1));
+      expect(passages()[0][2]).toEqual({ phase: 'souffle' });
+      // Le refus du second passage (console ouverte) ne se dit pas.
+      expect(screen.queryByTestId('gl-projection-prof-message')).toBeNull();
+      await act(async () => {
+        await new Promise((r) => setTimeout(r, 600));
+      });
+      expect(passages()).toHaveLength(1);
+    });
+
+    test('réglage éteint : rien', async () => {
+      partie({ tour: avecSablier(false) });
+      render(<GLProjectionView gameId={9} token="t" />);
+      await screen.findByTestId('gl-sablier-phase');
+      await act(async () => {});
+      expect(passages()).toHaveLength(0);
+    });
+
+    test('lecture seule : rien', async () => {
+      compteSession.current = null;
+      partie({ tour: avecSablier(true) });
+      render(<GLProjectionView gameId={9} token="t" />);
+      await screen.findByTestId('gl-sablier-phase');
+      await act(async () => {});
+      expect(apiCompteMock).not.toHaveBeenCalled();
+    });
+  });
+
   test('interrupteur éteint : ni cellule de commande, ni grille pilotée', async () => {
     sessionStorage.setItem('gl_projection_pilote_9', '0');
     partie();

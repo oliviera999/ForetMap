@@ -540,6 +540,28 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
   const gesteProf = geste ? (
     <GLProjectionGesteDuProf geste={geste} occupe={profOccupe} onGeste={faireGesteDuProf} />
   ) : null;
+  // Le sablier du tour (étape 6) : réglage « passer au souffle à la fin » allumé, l'onglet piloté
+  // fait ce que fait la console (`GLTourScreen`) — à la fin du sablier de phase, il passe au
+  // souffle (dé gris tiré par le serveur), une fois par phase, même console fermée. Les deux
+  // ouverts : le serveur refuse le second passage, sans rien dire ici.
+  const sablierAuto = profActif && !!tour?.sablier?.phase?.auto && round?.phase === 'jeu';
+  const clePhaseAuto = `${tour?.roundNumber ?? 0}:${round?.phase ?? ''}`;
+  const autoFaitRef = useRef(null);
+  const apiProf = pilotage.api;
+  const sablierPhaseFini = useCallback(() => {
+    if (!sablierAuto || !apiProf || autoFaitRef.current === clePhaseAuto) return;
+    autoFaitRef.current = clePhaseAuto;
+    apiProf(
+      `/api/gl/games/${gameId}/tenir/tour/phase`,
+      'POST',
+      { phase: 'souffle' },
+      { perimeSilencieux: true },
+    )
+      .catch(() => {
+        /* déjà passé par la console (ou un autre onglet) : rien à dire au tableau */
+      })
+      .finally(relire);
+  }, [sablierAuto, apiProf, clePhaseAuto, gameId, relire]);
   const oluCorrige = tourProf.oluCorrige;
   const designerOlu =
     profActif && erreurOlu?.etat === 'phrase'
@@ -690,6 +712,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                 enPause={tour.sablier.phase.enPause}
                 doneHint="le sablier a sonné"
                 testId="gl-sablier-phase"
+                onDone={sablierAuto ? sablierPhaseFini : null}
               />
             ) : null}
             {/* Projection pilotée (lot L6) : seulement là où le compte du prof est connecté. */}
