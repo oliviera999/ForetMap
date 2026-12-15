@@ -472,7 +472,9 @@ describe('GLTeamSessionView — tablette d’équipe', () => {
       const retour = await jusquAuPasEncore();
       fireEvent.click(within(retour).getByRole('button', { name: 'Ouvrir la fiche' }));
       const repli = await screen.findByTestId('gl-tenir-piste-repli');
-      expect(repli.textContent).toBe('La piste : la fiche « Fourmi magnan », dans La nature.');
+      expect(repli.textContent).toBe(
+        'La piste : la fiche «\u00A0Fourmi magnan\u00A0», dans La nature.',
+      );
       expect(screen.queryByRole('dialog')).toBeNull();
       expect(screen.queryByRole('button', { name: 'Ouvrir la fiche' })).toBeNull();
       // Le refus du serveur n'est pas montré à l'équipe.

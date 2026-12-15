@@ -368,7 +368,10 @@ describe('chaînes interdites côté élève (spec § 2)', () => {
     expect(container.querySelector('[data-testid="gl-tenir-piste-reponse"]')).toBeNull();
     rerender(ecran(avec, { tablette: true }));
     const piste = container.querySelector('[data-testid="gl-tenir-piste-reponse"]');
-    expect(piste.textContent).toContain('La réponse se trouve dans la fiche « Fourmi magnan ».');
+    // DEC-128 : une espace insécable à l'intérieur des guillemets (`utils/glGuillemets.js`).
+    expect(piste.textContent).toContain(
+      'La réponse se trouve dans la fiche «\u00A0Fourmi magnan\u00A0».',
+    );
     expect(piste.querySelector('button')).toBeNull();
     expect(container.querySelector('[data-testid="gl-tenir-retour"]').textContent).toContain(
       'Pas encore : la page dort encore ici.',
