@@ -1618,11 +1618,14 @@
     'plateau cote'
     'faits faits';
 }
+/* Avec l'erreur d'Olu : la cellule de la commande descend le long du plateau, sans grandir la
+   rangée d'Olu (le plateau commence juste sous elle). */
 .gl-projection--pilotee.gl-projection--olu {
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
   grid-template-areas:
     'bandeau bandeau'
     'olu commande'
+    'plateau commande'
     'plateau cote'
     'faits faits';
 }
@@ -3857,14 +3860,29 @@
 .gl-projection__pilotage {
   grid-area: commande;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
   gap: 0.35em;
   min-width: 0;
   max-height: 60vh;
   max-height: 60dvh;
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 .gl-projection__pilotage:empty {
   display: none;
+}
+/* « Pages à faire tenir » dans la cellule de la commande : une carte, comme elle. */
+.gl-projection__pilotage .gl-projection__attente-liste,
+.gl-projection__pilotage .gl-projection__attente-liste li {
+  min-width: 0;
+}
+.gl-projection__pilotage .gl-projection__attente {
+  padding: 0.35em 0.6em;
+  border: 2px solid var(--gl-border);
+  border-radius: var(--gl-radius-lg);
+  background: var(--gl-surface);
+  color: var(--gl-color-text);
 }
 .gl-projection__pilotage--question {
   grid-area: plateau;
@@ -4011,7 +4029,13 @@
 .gl-projection-prof {
   display: grid;
   justify-items: stretch;
+  box-sizing: border-box;
   width: 100%;
+  padding: 0.45em 0.6em;
+  border: 2px solid var(--gl-border);
+  border-radius: var(--gl-radius-lg);
+  background: var(--gl-surface);
+  color: var(--gl-color-text);
 }
 .gl-appui-long {
   display: grid;

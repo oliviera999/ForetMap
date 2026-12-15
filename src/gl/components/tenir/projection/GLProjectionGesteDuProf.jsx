@@ -59,7 +59,7 @@ export function gesteDuProf({
  * Un bouton qui ne part qu'après un appui tenu `APPUI_LONG_MS` (geste du prof au tableau,
  * `DEC-129`) : un anneau se remplit pendant l'appui ; relâché avant, rien ne part. « Maintenir
  * une seconde » est écrit dessous. Au clavier : Espace ou Entrée tenus. Un appui ne part qu'une
- * fois.
+ * fois. Le pointeur est capturé pendant l'appui (une relecture de l'écran ne l'interrompt pas).
  *
  * @param {object} p
  * @param {string} p.libelle
@@ -80,13 +80,14 @@ export function GLAppuiLong({ libelle, onAppui, disabled = false, geste, aide = 
     setMaintenu(false);
   }, []);
   const commencer = useCallback(() => {
-    if (disabled || timer.current) return;
+    if (disabled || timer.current) return false;
     setMaintenu(true);
     timer.current = setTimeout(() => {
       timer.current = null;
       setMaintenu(false);
       onAppuiRef.current?.();
     }, APPUI_LONG_MS);
+    return true;
   }, [disabled]);
   useEffect(() => () => timer.current && clearTimeout(timer.current), []);
   useEffect(() => {
@@ -102,11 +103,19 @@ export function GLAppuiLong({ libelle, onAppui, disabled = false, geste, aide = 
         data-maintenu={maintenu ? 'true' : undefined}
         disabled={disabled}
         aria-describedby={aideId}
-        onPointerDown={commencer}
+        // Le pointeur est capturé le temps de l'appui : un écran qui se relit (temps réel) et
+        // déplace le bouton sous le doigt ne l'interrompt pas ; seul le relâcher l'arrête.
+        onPointerDown={(e) => {
+          if (!commencer()) return;
+          try {
+            e.currentTarget.setPointerCapture?.(e.pointerId);
+          } catch (_) {
+            /* capture indisponible : l'appui vaut quand même */
+          }
+        }}
         onPointerUp={arreter}
-        onPointerLeave={arreter}
         onPointerCancel={arreter}
-        onBlur={arreter}
+        onLostPointerCapture={arreter}
         onContextMenu={(e) => e.preventDefault()}
         onKeyDown={(e) => {
           if (!touche(e)) return;

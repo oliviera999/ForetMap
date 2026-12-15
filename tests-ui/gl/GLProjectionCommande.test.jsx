@@ -631,7 +631,7 @@ describe('gestes du prof en appui long (projection-3)', () => {
     }
   });
 
-  test('le doigt qui glisse hors du bouton annule ; au clavier, Espace tenu', () => {
+  test('un appui interrompu (pointeur annulé) ne part pas ; au clavier, Espace tenu', () => {
     vi.useFakeTimers();
     try {
       const onAppui = vi.fn();
@@ -639,7 +639,7 @@ describe('gestes du prof en appui long (projection-3)', () => {
       const bouton = screen.getByRole('button', { name: 'Ouvrir le tour' });
       fireEvent.pointerDown(bouton);
       act(() => vi.advanceTimersByTime(500));
-      fireEvent.pointerLeave(bouton);
+      fireEvent.pointerCancel(bouton);
       act(() => vi.advanceTimersByTime(1000));
       expect(onAppui).not.toHaveBeenCalled();
       fireEvent.keyDown(bouton, { key: ' ' });

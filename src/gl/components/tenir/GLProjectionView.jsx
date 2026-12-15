@@ -832,7 +832,9 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
             markers={markers}
             sablier={tour?.sablier || null}
             surface={tour?.surface || null}
-            questionPosee={questionPoseeALActive || questionPilotee}
+            // Une question de lecture est posée à une autre équipe : l'équipe active n'a rien à
+            // répondre (projection-3).
+            questionPosee={questionPoseeALActive || (questionPilotee && !lecture)}
           />
           {error ? <p className="gl-error-banner gl-projection__erreur">{error}</p> : null}
         </header>
@@ -963,6 +965,19 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                     jetFiniJusqua={jetFiniJusqua}
                   />
                 ) : null}
+                {/* Au tableau, pendant le jeu : « Pages à faire tenir » se touche, en haut de la
+                  colonne avec les autres gestes (plus dans le bas de la colonne). */}
+                {carnet && lectureOuverte ? (
+                  <GLProjectionPagesEnAttente
+                    carnet={carnet}
+                    lecture={{
+                      teams: tour?.teams || [],
+                      ordre: round?.ordre || [],
+                      busy: !!chasse.busy,
+                      onLire: lirePage,
+                    }}
+                  />
+                ) : null}
                 {questionPilotee ? null : gesteProf}
               </div>
             ) : null}
@@ -1022,21 +1037,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                 <ProjectionLumiere total={tour.lumiere.total} palier={tour.lumiere.palier} />
               ) : null}
               {carnet ? <ProjectionCarnet carnet={carnet} /> : null}
-              {carnet ? (
-                <GLProjectionPagesEnAttente
-                  carnet={carnet}
-                  lecture={
-                    lectureOuverte
-                      ? {
-                          teams: tour?.teams || [],
-                          ordre: round?.ordre || [],
-                          busy: !!chasse.busy,
-                          onLire: lirePage,
-                        }
-                      : null
-                  }
-                />
-              ) : null}
+              {carnet && !lectureOuverte ? <GLProjectionPagesEnAttente carnet={carnet} /> : null}
             </aside>
             <footer className="gl-projection__faits" data-testid="gl-projection-faits">
               {/* Au camp : ce qui change au chapitre suivant, pour toute la classe. */}

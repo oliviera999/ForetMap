@@ -1788,7 +1788,17 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
       },
     });
     render(<GLProjectionView gameId={9} token="t" />);
-    fireEvent.click(await screen.findByTestId('gl-projection-page-a-lire'));
+    const aLire = await screen.findByTestId('gl-projection-page-a-lire');
+    // En haut de la colonne, avec les gestes : plus dans le bas de la colonne.
+    expect(
+      within(screen.getByTestId('gl-projection-pilotage')).getByTestId('gl-projection-page-a-lire'),
+    ).toBe(aLire);
+    expect(
+      within(screen.getByTestId('gl-projection-cote')).queryByTestId(
+        'gl-projection-pages-en-attente',
+      ),
+    ).toBeNull();
+    fireEvent.click(aLire);
     const lecteurs = screen.getByTestId('gl-projection-lecteurs');
     expect(
       within(lecteurs)
@@ -1801,6 +1811,8 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
     expect(ouvertures[0][0]).toBe('/api/gl/games/9/chasse/pages/cz-1/ouvrir');
     expect(ouvertures[0][2]).toEqual({ teamId: 3 });
     expect(screen.getByTestId('gl-projection-board')).toHaveClass('is-question-ouverte');
+    // La question est à l'équipe qui lit, pas à l'équipe active.
+    expect(screen.queryByText(/répondez à la question/)).toBeNull();
   });
 
   describe('la bêtise du jour d’Olu (projection-3)', () => {
