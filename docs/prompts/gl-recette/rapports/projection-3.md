@@ -166,3 +166,8 @@ Rien. Le réglage du sablier reste éteint (`OLIV.md`).
   doc de référence (`guide-du-mj.md`, `deroule-partie.md`) est à jour.
 - Le dossier scratchpad est partagé entre sessions : un journal de banc ou de test au nom générique peut être écrasé
   par une autre session ; lire `reports/gl-sim/` de son arbre de travail.
+
+## Reprise (clôture de la vague 2)
+
+`e2e/gl-tenir-escalier.spec.js` attendait encore l'indice sur la carte « À la prochaine séance » : remplacé par une
+vérification d'absence (D7), test seul. `gl-tenir-escalier` et `gl-tenir-projection` verts (chromium, base dédiée).
