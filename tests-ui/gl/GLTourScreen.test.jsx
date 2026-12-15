@@ -1,6 +1,7 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, fireEvent, act, within } from '@testing-library/react';
 import { GLTourScreen } from '../../src/gl/components/mj/GLTourScreen.jsx';
+import { MESSAGE_REFUS_MS } from '../../src/gl/components/mj/glMessageRefus.js';
 import { useGlModeSeance } from '../../src/gl/utils/glModeSeance.js';
 
 const apiGlMock = vi.fn();
@@ -711,11 +712,15 @@ describe('GLTourScreen', () => {
       await waitFor(() => expect(appel('/tenir/tour').length).toBeGreaterThan(0));
       const lecturesAvant = appel('/tenir/tour').length;
       fireEvent.click(bouton);
+      // DEC-128 : le refus se lit une fois, dans le bandeau de l'écran du tour ; plus en haut
+      // de la console.
       await waitFor(() =>
-        expect(showFailure).toHaveBeenCalledWith('L’équipe active a déjà changé.'),
+        expect(screen.getByTestId('gl-tour-refus')).toHaveTextContent(
+          'L’équipe active a déjà changé.',
+        ),
       );
+      expect(showFailure).not.toHaveBeenCalled();
       expect(appel('/tenir/tour').length).toBeGreaterThan(lecturesAvant);
-      expect(screen.getAllByRole('alert')[0]).toHaveTextContent('L’équipe active a déjà changé.');
     });
 
     test('J14 : « Actualiser » relit aussi le bloc « Équipe active » et l’état de la partie', async () => {
@@ -1160,9 +1165,13 @@ describe('GLTourScreen — erreurs des gestes, clôture, réserves', () => {
     monterConsole({ showFailure });
     fireEvent.click(await screen.findByRole('button', { name: 'Passer en jeu' }));
     await waitFor(() =>
-      expect(showFailure).toHaveBeenCalledWith('Les présences ne sont pas confirmées.'),
+      expect(screen.getByTestId('gl-tour-refus')).toHaveTextContent(
+        'Les présences ne sont pas confirmées.',
+      ),
     );
-    expect(showFailure).toHaveBeenCalledTimes(1);
+    // Une seule fois à l'écran (DEC-128) : rien en haut de la console.
+    expect(screen.getAllByText('Les présences ne sont pas confirmées.')).toHaveLength(1);
+    expect(showFailure).not.toHaveBeenCalled();
   });
 
   test('J18 : « Clore le chapitre » refusé — l’échec est dit, le bouton reste grisé pendant l’appel', async () => {
@@ -1189,7 +1198,9 @@ describe('GLTourScreen — erreurs des gestes, clôture, réserves', () => {
     await act(async () => {
       refuserFin();
     });
-    await waitFor(() => expect(showFailure).toHaveBeenCalledWith('Partie déjà close'));
+    await waitFor(() =>
+      expect(screen.getByTestId('gl-tour-refus')).toHaveTextContent('Partie déjà close'),
+    );
     await waitFor(() => expect(clore).not.toBeDisabled());
     expect(fins()).toHaveLength(1);
   });
@@ -1280,5 +1291,219 @@ describe('GLTourScreen — tour resté ouvert', () => {
     monter({ ...tourView().round, phase: 'clos', resteOuvert: true, ouvertLe: '2026-11-23' });
     await screen.findByRole('button', { name: 'Ouvrir le tour' });
     expect(screen.queryByTestId('gl-tour-reste-ouvert')).toBeNull();
+  });
+});
+
+describe('GLTourScreen — question de case restée sur une tablette (DEC-128)', () => {
+  const monter = ({ dues = [], sessions = [], surface = 'tablette', presenter = null } = {}) => {
+    apiGlMock.mockReset();
+    apiGlMock.mockImplementation(async (path, method, body) => {
+      if (path.endsWith('/tenir/tour')) {
+        return tourView({
+          surface,
+          round: { ...tourView().round, equipeActiveId: null, questionsEnAttente: dues },
+        });
+      }
+      if (path.endsWith('/tenir/sessions')) return { sessions, demandes: [] };
+      if (path.includes('/journal/')) return { events: [], teams: [] };
+      if (method === 'POST' && path.includes('/present-question')) {
+        return presenter ? presenter(path, body) : { ok: true };
+      }
+      return { ok: true };
+    });
+    return render(
+      <GLTourScreen
+        game={{ id: 7 }}
+        teams={teams}
+        roster={[]}
+        tenir={{ ...tenir, surface }}
+        token="tok"
+        onReloadGame={vi.fn()}
+      />,
+    );
+  };
+
+  test('une question attend une équipe dont la tablette est connectée : la ligne et « La poser ici »', async () => {
+    monter({ dues: [{ teamId: 1, markerId: 31 }], sessions: [{ id: 5, teamId: 1 }] });
+    const ligne = await screen.findByTestId('gl-tour-question-attente-1');
+    expect(ligne).toHaveTextContent('Une question attend sa réponse sur la tablette de l’équipe.');
+    expect(within(ligne).getByRole('button', { name: 'La poser ici' })).toBeInTheDocument();
+    // L'autre équipe n'a rien qui l'attende : ni ligne, ni bouton.
+    expect(screen.queryByTestId('gl-tour-question-attente-2')).toBeNull();
+  });
+
+  test('sans question en attente : ni la ligne, ni le bouton', async () => {
+    monter({ dues: [] });
+    await waitFor(() => expect(screen.getAllByTestId(/gl-tour-team-/)).toHaveLength(2));
+    expect(screen.queryByTestId(/gl-tour-question-attente-/)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'La poser ici' })).toBeNull();
+  });
+
+  test('aucune tablette de l’équipe connectée : la console dit que sa question attendra ici', async () => {
+    monter({ dues: [{ teamId: 2, markerId: 31 }], sessions: [{ id: 5, teamId: 1 }] });
+    await waitFor(() =>
+      expect(screen.getByTestId('gl-tour-question-attente-2')).toHaveTextContent(
+        'Aucune tablette de cette équipe n’est connectée : sa question attendra ici.',
+      ),
+    );
+  });
+
+  test('« La poser ici » présente la question pour cette équipe, puis la montre dans sa carte', async () => {
+    const presenter = vi.fn(async () => ({
+      questionCode: 'q-31',
+      presentation: {
+        presentationToken: 'jeton',
+        question: 'Qui mange le gland ?',
+        choices: [
+          { id: 'a', text: 'Le geai' },
+          { id: 'b', text: 'Le lierre' },
+        ],
+      },
+    }));
+    monter({ dues: [{ teamId: 1, markerId: 31 }], sessions: [], presenter });
+    fireEvent.click(await screen.findByRole('button', { name: 'La poser ici' }));
+    await waitFor(() =>
+      expect(presenter).toHaveBeenCalledWith('/api/gl/games/7/markers/31/present-question', {
+        teamId: 1,
+      }),
+    );
+    const carte = screen.getByTestId('gl-tour-team-1');
+    expect(await within(carte).findByText('Qui mange le gland ?')).toBeInTheDocument();
+    expect(within(carte).getByText('Le geai')).toBeInTheDocument();
+  });
+
+  test('au tableau, la carte ne double pas le bloc « Équipe active »', async () => {
+    monter({ dues: [{ teamId: 1, markerId: 31 }], surface: 'tableau' });
+    await waitFor(() => expect(screen.getAllByTestId(/gl-tour-team-/).length).toBeGreaterThan(0));
+    expect(screen.queryByTestId(/gl-tour-question-attente-/)).toBeNull();
+  });
+});
+
+describe('GLTourScreen — dés fermés après le jet (DEC-128)', () => {
+  const monter = (round, equipes) => {
+    apiGlMock.mockReset();
+    apiGlMock.mockImplementation(async (path) => {
+      if (path.endsWith('/tenir/tour')) {
+        const vue = tourView({ surface: 'tablette' });
+        return {
+          ...vue,
+          round: { ...vue.round, equipeActiveId: null, ...round },
+          teams: vue.teams.map((t) => ({ ...t, ...(equipes[t.id] || {}) })),
+        };
+      }
+      if (path.endsWith('/tenir/sessions')) return { sessions: [] };
+      if (path.includes('/journal/')) return { events: [], teams: [] };
+      return { ok: true };
+    });
+    return render(
+      <GLTourScreen
+        game={{ id: 7 }}
+        teams={teams}
+        roster={[]}
+        tenir={{ ...tenir, surface: 'tablette' }}
+        token="tok"
+        onReloadGame={vi.fn()}
+      />,
+    );
+  };
+
+  test('une équipe qui a lancé ce tour n’a plus de saisie de jet ; « Corriger la position… » reste', async () => {
+    monter({}, { 1: { hasRolledDiceThisRound: true } });
+    const lance = await screen.findByTestId('gl-tour-team-1');
+    await waitFor(() => expect(lance).toHaveTextContent('dés lancés'));
+    expect(within(lance).queryByRole('button', { name: /Saisir le jet/ })).toBeNull();
+    expect(
+      within(lance).getByRole('button', { name: 'Corriger la position…' }),
+    ).toBeInTheDocument();
+    const autre = screen.getByTestId('gl-tour-team-2');
+    expect(within(autre).getByRole('button', { name: /Saisir le jet/ })).toBeInTheDocument();
+  });
+
+  test('une Relance armée par un sort (servie dans les effets du tour) rouvre la saisie', async () => {
+    monter(
+      { effets: [{ kind: 'relance', teamId: 1, sourceTeamId: 1, payload: {} }] },
+      { 1: { hasRolledDiceThisRound: true } },
+    );
+    const lance = await screen.findByTestId('gl-tour-team-1');
+    await waitFor(() =>
+      expect(within(lance).getByRole('button', { name: /Saisir le jet/ })).toBeInTheDocument(),
+    );
+  });
+
+  test('une Relance déjà consommée ne rouvre rien', async () => {
+    monter(
+      { effets: [{ kind: 'relance', teamId: 1, payload: { consomme: 1 } }] },
+      { 1: { hasRolledDiceThisRound: true } },
+    );
+    const lance = await screen.findByTestId('gl-tour-team-1');
+    await waitFor(() => expect(lance).toHaveTextContent('dés lancés'));
+    expect(within(lance).queryByRole('button', { name: /Saisir le jet/ })).toBeNull();
+  });
+});
+
+describe('GLTourScreen — un refus ne reste pas collé (DEC-128)', () => {
+  test('« Dés déjà lancés » s’efface au bout de 12 s, et au geste réussi suivant', async () => {
+    let refuser = true;
+    apiGlMock.mockReset();
+    apiGlMock.mockImplementation(async (path, method) => {
+      if (path.endsWith('/tenir/tour')) return tourView({ surface: 'tablette' });
+      if (path.endsWith('/tenir/sessions')) return { sessions: [] };
+      if (path.includes('/journal/')) return { events: [], teams: [] };
+      if (method === 'POST' && path.endsWith('/tenir/lancer')) {
+        if (refuser) throw new Error('Dés déjà lancés pour ce tour');
+        return { ok: true };
+      }
+      return { ok: true };
+    });
+    render(
+      <GLTourScreen
+        game={{ id: 7 }}
+        teams={teams}
+        roster={[]}
+        tenir={{ ...tenir, surface: 'tablette' }}
+        token="tok"
+        onReloadGame={vi.fn()}
+      />,
+    );
+    const carte = await screen.findByTestId('gl-tour-team-1');
+    const saisir = await within(carte).findByRole('button', { name: /Saisir le jet/ });
+    vi.useFakeTimers();
+    try {
+      // `vi.waitFor` avance lui-même les minuteurs factices (par pas de 50 ms).
+      await act(async () => {
+        fireEvent.click(saisir);
+      });
+      await vi.waitFor(() =>
+        expect(screen.getByTestId('gl-tour-refus')).toHaveTextContent(
+          'Dés déjà lancés pour ce tour',
+        ),
+      );
+      // Encore là bien avant l'échéance, parti après.
+      await act(async () => {
+        vi.advanceTimersByTime(MESSAGE_REFUS_MS - 2000);
+      });
+      expect(screen.getByTestId('gl-tour-refus')).toBeInTheDocument();
+      await act(async () => {
+        vi.advanceTimersByTime(2100);
+      });
+      expect(screen.queryByTestId('gl-tour-refus')).toBeNull();
+
+      // Refusé à nouveau, puis un geste réussi : le message part tout de suite.
+      await act(async () => {
+        fireEvent.click(within(carte).getByRole('button', { name: /Saisir le jet/ }));
+      });
+      await vi.waitFor(() => expect(screen.getByTestId('gl-tour-refus')).toBeInTheDocument());
+      refuser = false;
+      await act(async () => {
+        fireEvent.click(
+          within(screen.getByTestId('gl-tour-team-2')).getByRole('button', {
+            name: /Saisir le jet/,
+          }),
+        );
+      });
+      await vi.waitFor(() => expect(screen.queryByTestId('gl-tour-refus')).toBeNull());
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

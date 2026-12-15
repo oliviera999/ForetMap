@@ -824,6 +824,14 @@
 .gl-tour-presence {
   margin: var(--gl-space-1) 0;
 }
+/* Question de case restée sur une tablette (recette du 15/12, DEC-128). */
+.gl-tour-question-attente {
+  margin: var(--gl-space-2) 0 0;
+  padding: var(--gl-space-1) var(--gl-space-2);
+  border-left: 3px solid var(--line-warning);
+  background: var(--accent-warning);
+  color: var(--ink-warning);
+}
 .gl-tour-presence__pastille {
   display: inline-block;
   padding: 0 var(--gl-space-2);

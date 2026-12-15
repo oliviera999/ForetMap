@@ -256,7 +256,7 @@ test('« Passer la question » : réservé au prof, soldée sans effet ; puis «
   assert.equal(trace.payload.motif, 'la cloche sonne bientôt');
   assert.equal(
     presentTenirJournalEvent('turn_change', trace.payload, { teamLabel: 'Les Lucioles' }).body,
-    'Le prof passe à l’équipe suivante : c’est au tour de l’équipe « les lucioles » — la cloche sonne bientôt.',
+    'Le prof passe à l’équipe suivante : c’est au tour de l’équipe « Les Lucioles » — la cloche sonne bientôt.',
   );
   const etatEleve = await request(app)
     .get(`/api/gl/games/${ctx.game.id}`)

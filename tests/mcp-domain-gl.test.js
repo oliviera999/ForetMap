@@ -382,6 +382,21 @@ test('gl_seance : avant (catalogues, partie, phase, lien, défis à juger) et ap
   );
   assert.equal(apres.data.defisRecus.length, 1);
   assert.deepEqual(Object.keys(apres.data.questions).sort(), ['justes', 'posees', 'reponses']);
+  assert.equal(apres.data.questionsSansReponse, 0);
+  // Recette du 15/12 (DEC-128) : une question de case due au tour et jamais posée est comptée ;
+  // une question soldée ne l'est pas.
+  await execute(
+    `INSERT INTO gl_game_tenir_effets (game_id, round_number, kind, team_id, payload_json, created_at)
+     VALUES (?, 1, 'question_case', ?, '{"markerId": 991}', NOW()),
+            (?, 1, 'question_case', ?, '{"markerId": 992, "issue": "repondue"}', NOW())`,
+    [gameId, teamId, gameId, teamId],
+  );
+  const apresQuestion = await call('gl_seance', { action: 'apres', game_id: gameId });
+  assert.equal(apresQuestion.data.questionsSansReponse, 1);
+  await execute(
+    "DELETE FROM gl_game_tenir_effets WHERE game_id = ? AND kind = 'question_case' AND JSON_EXTRACT(payload_json, '$.markerId') IN (991, 992)",
+    [gameId],
+  );
   // Défis de la Trame : des comptes par type, jamais un nom ni un rang.
   assert.deepEqual(Object.keys(apres.data.defisTrame).sort(), [
     'adaptation',

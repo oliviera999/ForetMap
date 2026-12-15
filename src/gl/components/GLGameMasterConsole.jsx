@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useState, Suspense } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, Suspense } from 'react';
 // Styles admin/MJ : extraits de gl-theme.css, livrés avec le chunk lazy de cette vue.
 import '../styles/gl-admin.css';
 import { apiGL, getGlToken } from '../services/apiGL.js';
 import { GLTourScreen } from './mj/GLTourScreen.jsx';
+import { MESSAGE_REFUS_MS } from './mj/glMessageRefus.js';
 import { lazyAvecReprise } from '../utils/lazyAvecReprise.jsx';
 import { GLErreurTexte } from './ui/GLErreurTexte.jsx';
 import {
@@ -38,6 +39,28 @@ const GLDefisConsolePanel = lazyAvecReprise(() =>
 const GLCopisteMargesProf = lazyAvecReprise(() =>
   import('./mj/GLCopisteMargesProf.jsx').then((m) => ({ default: m.GLCopisteMargesProf })),
 );
+
+/** Clé `sessionStorage` du filtre de classe de la liste des parties. */
+export const CLE_FILTRE_CLASSE_PARTIES = 'gl.console.filtreClasseParties';
+
+/** Filtre de classe gardé pour la session du navigateur, ou `null` s'il n'y en a pas. */
+function lireFiltreClasseParties() {
+  try {
+    return typeof window === 'undefined'
+      ? null
+      : window.sessionStorage.getItem(CLE_FILTRE_CLASSE_PARTIES);
+  } catch (_) {
+    return null;
+  }
+}
+
+function ecrireFiltreClasseParties(valeur) {
+  try {
+    window.sessionStorage.setItem(CLE_FILTRE_CLASSE_PARTIES, String(valeur ?? ''));
+  } catch (_) {
+    /* stockage indisponible (navigation privée) : le filtre vaut pour ce chargement */
+  }
+}
 
 function MjSectionFallback() {
   return <p className="gl-hint">Chargement de la section…</p>;
@@ -97,7 +120,18 @@ export function GLGameMasterConsole({
   const [feedback, setFeedback] = useState(null);
   const [games, setGames] = useState([]);
   const [gamesStatusFilter, setGamesStatusFilter] = useState('');
-  const [gamesClassFilter, setGamesClassFilter] = useState('');
+  // Le filtre de classe de la liste des parties tient le temps de la session du navigateur
+  // (recette du 15/12, `DEC-128`) : un choix gardé, « Toutes » compris, n'est plus remplacé par
+  // la première classe au chargement.
+  const [gamesClassFilter, setGamesClassFilterState] = useState(
+    () => lireFiltreClasseParties() ?? '',
+  );
+  const filtreClasseGarde = useRef(lireFiltreClasseParties() !== null);
+  const setGamesClassFilter = useCallback((valeur) => {
+    filtreClasseGarde.current = true;
+    ecrireFiltreClasseParties(valeur);
+    setGamesClassFilterState(valeur);
+  }, []);
   const [teamForm, setTeamForm] = useState({ ...DEFAULT_TEAM_FORM });
   const [editingTeamId, setEditingTeamId] = useState(null);
   // « Tous » : le menu mascotte montre aussi les packs de l'autre peuple et les packs sans peuple.
@@ -121,8 +155,8 @@ export function GLGameMasterConsole({
   }, [activeClasses, createClassId]);
 
   useEffect(() => {
-    if (gamesClassFilter !== '' || activeClasses.length === 0) return;
-    setGamesClassFilter(String(activeClasses[0].id));
+    if (filtreClasseGarde.current || gamesClassFilter !== '' || activeClasses.length === 0) return;
+    setGamesClassFilterState(String(activeClasses[0].id));
   }, [activeClasses, gamesClassFilter]);
 
   const teams = useMemo(
@@ -393,6 +427,13 @@ export function GLGameMasterConsole({
     const id = setTimeout(() => setFeedback(null), 5000);
     return () => clearTimeout(id);
   }, [feedback]);
+  // Un refus ne reste pas collé en haut de la console (recette du 15/12, `DEC-128`) : il
+  // s'efface au geste réussi suivant (`showSuccess`) ou au bout de `MESSAGE_REFUS_MS`.
+  useEffect(() => {
+    if (!actionError) return undefined;
+    const id = setTimeout(() => setActionError(''), MESSAGE_REFUS_MS);
+    return () => clearTimeout(id);
+  }, [actionError]);
 
   useEffect(() => {
     if (selectedTeamId !== effectiveSelectedTeamId && effectiveSelectedTeamId != null) {
@@ -554,7 +595,7 @@ export function GLGameMasterConsole({
     setBusy(true);
     setActionError('');
     try {
-      const label = type === 'gnome' ? 'Equipe Gnomes' : 'Equipe Licornes';
+      const label = type === 'gnome' ? 'Équipe Gnomes' : 'Équipe Licornes';
       const mascotId = defaultMascotByType(type);
       await apiGL(`/api/gl/games/${game.id}/teams`, 'POST', {
         name: `${label} ${Date.now().toString().slice(-3)}`,
