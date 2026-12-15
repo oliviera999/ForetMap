@@ -218,7 +218,24 @@ async function loadCarnet(req, res, gameId) {
       }),
     };
   }
-  return { ...carnet, viewerTeamId, fouilles, veillee };
+  // DEC-128 : la question d'une fouille dont la réponse s'est perdue, à l'appareil qui a fouillé
+  // (il tient la main) ; jamais au prof ni à la projection (`lib/glChasse.js › questionOuverte`).
+  let questionOuverte = null;
+  if (viewerTeamId != null && (viewer.kind === 'player' || viewer.kind === 'team')) {
+    questionOuverte = await chasse.questionOuverte(db, {
+      gameId,
+      teamId: viewerTeamId,
+      porteur: equipeEtat.porteurDeLAuth(req.glAuth),
+      roundNumber: Number(ctx.game.current_round_number) || 0,
+    });
+  }
+  return {
+    ...carnet,
+    viewerTeamId,
+    fouilles,
+    veillee,
+    ...(questionOuverte ? { questionOuverte } : {}),
+  };
 }
 
 router.get(

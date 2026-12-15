@@ -384,4 +384,116 @@ test.describe('GL — lot tablette-2 : la fouille montre les indices ; tiroir et
 
     await tablette.context.close();
   });
+
+  // Chantier « recette », lot tablette-5 (DEC-128) : après un « Pas encore » sur la question
+  // d'une zone, la deuxième fouille de l'équipe au même endroit pose sa question (première ou
+  // non) — la carte ne passe pas au geste suivant sans elle.
+  test('tablette : une deuxième fouille sur la même zone pose sa question', async ({
+    browser,
+    request,
+  }) => {
+    test.setTimeout(300_000);
+    const ctx = await createTenirGame({ stamp: Date.now(), plateau: 1, playerCount: 8 });
+    await importExempleChasse(db, { game: ctx.game });
+    const gameId = Number(ctx.game.id);
+    prof = { Authorization: `Bearer ${ctx.adminToken}`, ...GL };
+    const api = (path) => `/api/gl/games/${gameId}${path}`;
+    const poster = async (path, data = {}) => {
+      const res = await request.post(api(path), { headers: prof, data });
+      expect(res.ok(), `${path} : ${await res.text()}`).toBeTruthy();
+      return res.json();
+    };
+    for (const [cle, value] of Object.entries({
+      'gameplay.tenir_enabled': true,
+      'gameplay.tenir_delai_debat_secondes': 0,
+    })) {
+      const res = await request.put(`/api/gl/admin/settings/${cle}`, {
+        headers: prof,
+        data: { value },
+      });
+      expect(res.ok(), await res.text()).toBeTruthy();
+    }
+    const profil = await request.put(api('/tenir/profil'), {
+      headers: prof,
+      data: { profil: 'complet', overrides: { surface: 'tablette', des_mode: 'physique' } },
+    });
+    expect(profil.ok(), await profil.text()).toBeTruthy();
+
+    const licornes = ctx.teams.find((t) => t.type === 'unicorn');
+    const lien = await (
+      await request.get(`/api/gl/classes/${ctx.cls.id}/lien`, { headers: prof })
+    ).json();
+    const jeton = new URL(lien.url, 'http://gl.local/').searchParams.get('classe');
+    const tablette = await ouvrir(browser);
+    const page = tablette.page;
+    await page.goto(`/?classe=${encodeURIComponent(jeton)}`);
+    await page.getByTestId(`gl-class-link-team-${licornes.id}`).click();
+    await expect(page.getByTestId('gl-class-link-attente')).toBeVisible();
+    await poster('/tenir/sessions/accepter-tout');
+    await expect(page.getByTestId('gl-team-session')).toBeVisible();
+    await poster('/tenir/tour/ouvrir');
+    await poster('/tenir/tour/phase', { phase: 'jeu' });
+    const moment = page.getByTestId('gl-tenir-moment');
+    const fouiller = page.locator('[data-geste="fouiller"]').first();
+    await attendre(page, (timeout) => expect(fouiller).toBeVisible({ timeout }));
+
+    // Première fouille : la question de la zone, puis une réponse qui n'est pas la bonne.
+    await fouiller.click();
+    await toucher(page, ZONE_1);
+    await expect(moment).toHaveAttribute('data-etat', 'question', { timeout: 20_000 });
+    const question = page.getByTestId('gl-tenir-question');
+    await question.getByTestId('gl-tenir-choix').filter({ hasText: 'Le sable chante' }).click();
+    await question.getByRole('button', { name: 'Répondre' }).click();
+    await expect(moment).not.toHaveAttribute('data-etat', 'question', { timeout: 20_000 });
+    await expect(page.getByTestId('gl-tenir-equipe')).toContainText('Pas encore');
+
+    await page.getByRole('button', { name: 'Continuer' }).click();
+
+    // Deuxième fouille, au même endroit : une question s'affiche encore.
+    await expect(fouiller).toBeVisible({ timeout: 20_000 });
+    await fouiller.click();
+    await toucher(page, ZONE_1);
+    await expect(moment).toHaveAttribute('data-etat', 'question', { timeout: 20_000 });
+    await expect(page.getByTestId('gl-tenir-question')).toHaveCount(1);
+    const fouilles = await db.queryAll(
+      "SELECT payload_json FROM gl_game_events WHERE game_id = ? AND event_type = 'fouille' ORDER BY id",
+      [gameId],
+    );
+    expect(fouilles).toHaveLength(2);
+    // Rien ne la referme après coup : la question reste jusqu’à la réponse.
+    await page.waitForTimeout(1500);
+    await expect(moment).toHaveAttribute('data-etat', 'question');
+    await expect(page.getByTestId('gl-tenir-equipe')).not.toContainText(INTERDITS);
+    await question.getByTestId('gl-tenir-choix').filter({ hasText: 'Le sable chante' }).click();
+    await question.getByRole('button', { name: 'Répondre' }).click();
+    await expect(moment).not.toHaveAttribute('data-etat', 'question', { timeout: 20_000 });
+
+    // Tour suivant : la réponse de la fouille se perd en route (le serveur l'a jouée, la
+    // connexion coupe avant la réponse ; l'app renvoie, la version d'état refuse). La question
+    // se reprend quand même, depuis le carnet relu.
+    await poster('/tenir/tour/phase', { phase: 'souffle', dort: true });
+    await poster('/tenir/tour/phase', { phase: 'clos' });
+    await poster('/tenir/tour/ouvrir');
+    await poster('/tenir/tour/phase', { phase: 'jeu' });
+    await attendre(page, (timeout) => expect(fouiller).toBeVisible({ timeout }));
+    await page.route(
+      '**/chasse/fouiller',
+      async (route) => {
+        await route.fetch();
+        await route.abort('connectionreset');
+      },
+      { times: 1 },
+    );
+    await fouiller.click();
+    await toucher(page, ZONE_1);
+    await expect(moment).toHaveAttribute('data-etat', 'question', { timeout: 30_000 });
+    await expect(page.getByTestId('gl-tenir-question')).toHaveCount(1);
+    const jouees = await db.queryAll(
+      "SELECT id FROM gl_game_events WHERE game_id = ? AND event_type = 'fouille'",
+      [gameId],
+    );
+    expect(jouees, 'la fouille perdue est jouée une fois, pas deux').toHaveLength(3);
+
+    await tablette.context.close();
+  });
 });

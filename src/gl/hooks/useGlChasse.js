@@ -58,9 +58,21 @@ export function useGlChasse({
     }
   }, [gameId, enabled, api]);
 
+  /**
+   * DEC-128 — reprise d'une question de zone : une fouille jouée dont la réponse s'est perdue
+   * (réseau qui décroche, requête renvoyée puis refusée `ETAT_PERIME`, écran rechargé) laisse sa
+   * question ouverte au serveur ; le carnet la ressert à l'appareil qui tient la main
+   * (`questionOuverte`). L'écran la reprend s'il n'en montre aucune.
+   */
+  const reprendreQuestion = useCallback((data) => {
+    const ouverte = data?.questionOuverte;
+    if (!ouverte?.question) return;
+    setQuestion((prev) => prev || { zoneKey: ouverte.zoneKey, question: ouverte.question });
+  }, []);
+
   useEffect(() => {
-    refresh();
-  }, [refresh]);
+    refresh().then(reprendreQuestion);
+  }, [refresh, reprendreQuestion]);
 
   const run = useCallback(
     async (fn) => {
@@ -117,10 +129,14 @@ export function useGlChasse({
         });
         if (result.question) setQuestion({ zoneKey: result.zoneKey, question: result.question });
         setFouilleMode(false);
+      } else if (!sonde) {
+        // La fouille a pu être jouée sans que sa réponse arrive (DEC-128) : sa question se
+        // reprend dans le carnet relu.
+        reprendreQuestion(await refresh());
       }
       return result;
     },
-    [gameId, run, sondeMode, setFouilleMode, pourEquipe, api],
+    [gameId, run, sondeMode, setFouilleMode, pourEquipe, api, refresh, reprendreQuestion],
   );
 
   const repondre = useCallback(
