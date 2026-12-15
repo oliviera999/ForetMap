@@ -9,6 +9,65 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : tablette (bourses, fouille répétée, fanions, fiche d’espèce, textes)
+
+- La tablette d’une équipe garde les bourses de ses membres dans toutes les phases, « Tour terminé » compris ; jamais
+  celles d’une autre équipe, jamais en projection (`DEC-128`).
+- Une fouille qui tombe dans une zone pose toujours sa question, première ou non. Si la réponse de la fouille se perd
+  (réseau qui décroche, écran rechargé), le carnet (`GET /chasse`, champ `questionOuverte`) ressert la question à
+  l’appareil qui a fouillé ; la question d’origine et sa reprise partagent leur présentation : une seule réponse
+  vaut. L’évènement `fouille` porte le code de la question posée.
+- Fanions : le nom sans « Équipe » ni « Equipe » en tête (« Gnomes 189 »), coupé à la fin seulement s’il dépasse ;
+  nom entier au survol et pour un lecteur d’écran. Sur l’écran d’une équipe, son pion passe devant les autres et son
+  fanion prend le bord doré de la table de jeu (jamais en projection).
+- Fiche d’espèce : les sections « Jeu » et « Référence catalogue » sont réservées au prof ; « Régime alimentaire » ne
+  s’affiche pas pour un producteur ; la photo prend sa hauteur dès l’ouverture.
+- Olu ne dit plus, sur la tablette d’une équipe, une ligne qui la nomme (« À {équipe} de lancer ! », « Une question
+  pour {équipe}. … ») ; une ligne dépassée par un évènement plus récent de la même équipe ne s’affiche plus.
+- Une espace insécable après « et avant » dans les retours, les pistes et les pages (les guillemets ne restent plus
+  seuls en bout de ligne).
+
+### Corrigé — G&L : images des mascottes en cache, écrans à jour sans attendre le temps réel
+
+Chantier « recette », lot `reseau-1` (`DEC-128`), après la recette du 15/12/2026 (tablette et projection lentes sur le Wi-Fi du lycée).
+
+- **Images des mascottes en cache** : la route `GET /api/visit/mascot-packs/:packId/assets/:filename` sert un pack publié en `Cache-Control: public, max-age=604800, stale-while-revalidate=86400` avec `ETag` (un brouillon reste en `private, no-cache`). Le statut « publié » se lit une fois et se garde en mémoire (`lib/visitMascotPackPublishCache.js`, invalidé par les routes du studio, relu après cinq minutes) au lieu d'une requête SQL par image. Côté client (`VisitMapMascotSpriteCut`, partagé par les pions et l'oiseau de G&L et le guide de la Visite), chaque frame est préchargée une fois par écran et gardée vivante : un changement d'état ne repart plus au réseau. Mesure locale : 4 à 5 requêtes d'image par minute et par écran au repos avant, 0 après ; plus aucun doublon.
+- **L'écran d'équipe se met à jour sans attendre** : après un geste, le tour relu fait foi tant que l'état de la partie, demandé avant le geste, n'est pas relu — « Répondre à la question » ne revient plus après la réponse. Le geste n'est plus « occupé » pendant la relecture de la partie ; le verdict d'une fouille ou d'une sonde s'affiche dès la réponse du serveur.
+- **Temps réel coupé** : au-delà de 10 s sans connexion, la tablette d'équipe, le compte d'un élève et la console relisent l'état toutes les 5 s jusqu'au retour (`src/gl/realtime/glRelectureSansTempsReel.js`).
+- **Mesure** : `e2e/gl-reseau-mesure.spec.js`, hors suite (`GL_RESEAU_MESURE=1`) ; séries « avant » et « après » dans `docs/prompts/gl-recette/rapports/reseau-1-mesures.json`.
+- Docs : `docs/API.md` (en-têtes de la route des images), `docs/EXPLOITATION.md` (temps réel : filet G&L, images des mascottes). Tests : `tests/visit-mascot-asset-cache.test.js`, `tests-ui/gl/reseau1-ecran-a-jour.test.jsx`, `tests-ui/components/VisitMapMascotSpriteCut.test.jsx`.
+
+### Corrigé — G&L : une case question reste dans son thème
+
+- Une case « Carte question flore » (faune, géologie…) tire maintenant une question de son thème : le
+  tirage « Tenir à deux » lisait le thème dans le pool de la case, vide sur les plateaux 1 à 4, et pas
+  dans la colonne `qcm_categorie_slug` qui le porte ; une case flore du plateau 2 pouvait tirer une
+  question sur les lycaons (recette du 15/12). La spirale (une question sur cinq sur un milieu déjà
+  traversé) garde le thème ; faute de question du thème, le tirage reprend tous les thèmes du milieu.
+  Sur 61 000 tirages simulés (base du banc) : 84,9 % hors thème avant, 0 % après.
+- Nouveau script en lecture seule `scripts/gl-audit-pistes.js` : pour chaque zone de chasse, la cible
+  de la piste d'un « Pas encore » et si la bonne réponse s'y lit (M22).
+- Contrôle de contenu : chaque zone de chasse porte une fiche ou un mot pour sa piste ; les deux
+  anecdotes corrigées (arganier, lion d'Afrique) restent courtes et sans chaîne interdite.
+
+### Corrigé — G&L : console du prof (question orpheline, dés fermés, messages et noms)
+
+- Écran du tour, hors tableau : une question de case restée sur la tablette d’une équipe se signale sur sa carte
+  (« Une question attend sa réponse sur la tablette de l’équipe. », ou « Aucune tablette de cette équipe n’est
+  connectée : sa question attendra ici. ») et « La poser ici » la présente pour l’équipe, comme au tableau
+  (`DEC-128`).
+- Outil MCP `gl_seance`, action `apres` : champ `questionsSansReponse` (questions de case dues au tour et jamais
+  posées).
+- Une équipe qui a lancé ses dés ce tour n’a plus de saisie de jet sur sa carte (sauf Relance armée) ; « Corriger la
+  position… » reste.
+- Un message de refus ne s’affiche plus qu’une fois (bandeau de l’écran du tour) et s’efface au geste réussi suivant
+  ou au bout de 12 s ; même délai pour le haut de la console et le panneau des tablettes.
+- Les équipes ajoutées depuis la console s’appellent « Équipe Gnomes … » / « Équipe Licornes … » (accent) ; le texte
+  du dé virtuel du jeu classique ne s’affiche plus pour une partie « Tenir à deux » ; le filtre de classe de la liste
+  des parties se garde pour la session du navigateur.
+- Journal : en cours de phrase, seul le début du groupe passe en minuscule ; le nom de l’équipe garde sa casse
+  (« c’est au tour de l’équipe « Équipe Gnomes 755 » »).
+
 ### Ajouté / Corrigé — G&L : au tableau, les élèves jouent sur la projection (vague 2) et relectures de la vague 1
 
 Plan `docs/superpowers/plans/2026-12-14-gl-tableau-projection.md`, lot L6, puis corrections des relectures garde-fous et science.
