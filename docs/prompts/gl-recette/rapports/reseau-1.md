@@ -3,7 +3,7 @@
 **État** : `faite`.
 
 Décision : `DEC-128`. Branche `claude/gl-recette-reseau-1`, créée depuis `origin/claude/gl-recette-integration`
-(`a0bcfe2`), puis fusion de `d5ee189` (doc seule).
+(`a0bcfe2`), puis fusions de `d5ee189` (doc seule) et de `8123b6c` (intégration avec `pistes-1`), sans conflit.
 
 ## Commits
 
@@ -223,6 +223,12 @@ Régime fumée, une passe après les changements (`foretmap_reseau_1_sim`, grain
 - `multi-appareils` : 5 sur 5, 0 réponse 5xx, 0 doublon sur 143 gestes simultanés, 0 fuite de bourse.
 - Attendus manqués (avertissements) : `partGnomes`, `equipesSousVoile`, `doublePlafond` — ceux déjà manqués au départ
   du chantier précédent ; rien de plus.
+- **Seconde passe après la fusion de l'intégration** (`8123b6c`, lots `pistes-1` et suivants, qui apportent du code) :
+  **vert** aussi — `ensemble-unifie` 10/10, `multi-appareils` 5/5, 0 réponse 5xx, 0 fuite de bourse, assertions
+  vraies. Attendus manqués : les mêmes, plus `carnetComplet` à « moyenne » P2 (déjà manqué à certains plateaux au
+  départ ; il varie d'une passe à l'autre). Tests rejoués après la fusion : `tests-ui/gl` (324 fichiers, verts ; un
+  test de `GLQcmQuestionEditorPanel.photo` instable sous la charge du banc, vert seul) et les tests serveur des zones
+  fusionnées et de ce lot (65 verts).
 - Le banc signale, comme « contenu, non bloquant », des mots de sa liste dans le corpus servi : « corbeau » dans les
   pages de Sélène (permis par les règles) et « ennemi » dans le texte de la page de chasse `cz-p1-08` (« L'année
   était sèche à pierre fendre… »). Ces textes ne viennent pas de ce lot ; je le signale pour la relecture des pages.
