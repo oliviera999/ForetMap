@@ -86,6 +86,7 @@ export const TRAME_MESSAGES_EQUIPE = Object.freeze({
   inverseeFils: 'Regardez le sens : la flèche va de la cause vers son effet.',
   inverseeAdaptation:
     'Regardez le sens : le chemin part du milieu, passe par le problème, et arrive à l’espèce.',
+  mesureFausse: 'Pas encore. Relisez la menace : que faudrait-il changer ?',
 });
 
 const texte = (v) => (v == null ? '' : String(v).trim());
@@ -1009,7 +1010,8 @@ export function verifierPlacement(type, model, etat, verdict, opts = {}) {
     if (m.juste) {
       v.mesures[m.code] = { valeurs: choisies, juste: true, message: m.message };
     } else {
-      v.mesures[m.code] = { valeurs: [], juste: false, message: m.message };
+      const message = adresse === 'vous' ? TRAME_MESSAGES_EQUIPE.mesureFausse : m.message;
+      v.mesures[m.code] = { valeurs: [], juste: false, message };
       delete e.mesures[m.code];
     }
   }

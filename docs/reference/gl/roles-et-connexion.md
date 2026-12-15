@@ -461,7 +461,7 @@ Une équipe joue sa séance sur une tablette de la classe, **sans qu'aucun élè
   « Relire l'écran » n'apparaît que si la connexion tombe. C'est le même écran que celui d'un
   élève connecté et que le bloc « Équipe active » de votre console. Le détail est dans le
   [guide du MJ](guide-du-mj.md).
-- **Quand aucun tour n'est ouvert, la tablette propose les « Défis de la Trame »** de son
+- **Quand aucun tour n'est ouvert, la tablette propose « La veillée »** : les défis de la Trame de son
   peuple, et les trois défis ouverts aux deux peuples, pour l'équipe : aucune bourse n'y est touchée, et la réussite vaut pour chaque membre
   présent. Un élève connecté avec son compte les retrouve dans « Mon sac », pour lui seul.
 - **La tablette d'équipe ne touche la bourse de personne.** Elle

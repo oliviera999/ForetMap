@@ -939,6 +939,13 @@ test('vérifier ensemble : trame altérée et Réparer — tout placé, puis cla
   assert.equal(trois.verdict.mesures.E1.juste, true);
   assert.equal(trois.verdict.mesures.E2.juste, false);
   assert.match(trois.verdict.mesures.E2.message, /^Pas encore\./);
+  const equipe = core.verifierPlacement('reparer', reparer, etat, deux.verdict, {
+    adresse: 'vous',
+  });
+  assert.equal(
+    equipe.verdict.mesures.E2.message,
+    'Pas encore. Relisez la menace : que faudrait-il changer ?',
+  );
   assert.deepEqual(trois.etat.mesures.E2, undefined, 'mesure fausse retirée');
   assert.equal(trois.verdict.complet, false);
   const fin = core.verifierPlacement(
