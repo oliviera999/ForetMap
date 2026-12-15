@@ -23,21 +23,21 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-recette-integrati
 | Lot | Couloir | Vague | Attend | Banc | Modèle | État |
 | --- | --- | --- | --- | --- | --- | --- |
 | `reseau-1` | exploit | 1 | — | fumée | Opus | en cours (lancé à 12 h 03) |
-| `console-1` | ecrans | 1 | — | fumée | Opus | en cours (lancé à 12 h 03) |
+| `console-1` | ecrans | 1 | — | fumée | Opus | fusionné (`2a762730a`) |
 | `pistes-1` | donnees | 1 | — | fumée | Opus | en cours (lancé à 12 h 03) |
-| `tablette-5` | ecrans | 1 | `console-1` | fumée | Opus | à faire |
+| `tablette-5` | ecrans | 1 | `console-1` | fumée | Opus | en cours (lancé à 13 h 00) |
 | `projection-3` | projection | 2 | — | fumée | Opus | à faire |
 | `des-1` | ecrans | 2 | — | fumée | Opus | à faire |
 | `veillee-donnees` | donnees | 3 | — | fumée | Opus | à faire |
 | `veillee-1` | veillee | 3 | `veillee-donnees` | seuils | Opus | à faire |
 
-Sessions de lot lancées : 3 sur 8. Reprises lancées : 0 sur 3.
+Sessions de lot lancées : 4 sur 8. Reprises lancées : 0 sur 3.
 
 ## Vagues
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 0 / 4 | | | | |
+| 1 | 1 / 4 | | | | |
 | 2 | 0 / 2 | | | | |
 | 3 | 0 / 2 | | | | |
 
@@ -68,6 +68,7 @@ même ; `test:content` et build verts.
 
 | Heure | Lot | Commit | Banc | Remarque |
 | --- | --- | --- | --- | --- |
+| 12 h 58 | `console-1` | `2a762730a` | fumée vert (10/10, 5/5) | `check:bundle` : CSS de gl.html 308,8 Ko pour 304, dépassement **préexistant** sur `main` (308,6 Ko) ; à suivre à la clôture de vague |
 
 ## Questions pour Oliv
 
@@ -87,5 +88,7 @@ même ; `test:content` et build verts.
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
 ### À relire
+
+- `console-1` : les trois textes de la console (`sources/textes.md`, section 1), repris mot pour mot.
 
 ### À faire après chaque vague
