@@ -58,6 +58,11 @@ describe('useProjectionPilote', () => {
     await waitFor(() => expect(result.current.pilote).toBe(true));
     expect(apiGLCompteMock).toHaveBeenCalledWith('/api/gl/games/12/tenir/tour');
     expect(typeof result.current.api).toBe('function');
+    // Interrupteur allumé : la projection porte des gestes (projection-3) ; éteint, aucun.
+    expect(result.current.gestes).toBe(true);
+    act(() => result.current.setActif(false));
+    expect(result.current.gestes).toBe(false);
+    expect(result.current.pilote).toBe(true);
   });
 
   test('compte du prof refusé par le serveur (autre classe) : pas pilote', async () => {
@@ -70,6 +75,7 @@ describe('useProjectionPilote', () => {
     await waitFor(() => expect(apiGLCompteMock).toHaveBeenCalled());
     expect(result.current.pilote).toBe(false);
     expect(result.current.api).toBeNull();
+    expect(result.current.gestes).toBe(false);
   });
 
   test('le compte se déconnecte : la projection repasse en lecture seule', async () => {

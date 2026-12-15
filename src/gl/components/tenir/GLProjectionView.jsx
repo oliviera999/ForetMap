@@ -576,7 +576,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
   // Les gestes du prof au tableau (lot projection-3, `DEC-129`) : la bêtise d'Olu désignée d'un
   // toucher ; ouvrir, passer en jeu, le dé gris et la clôture en appui long. Avec le compte du
   // prof dans cet onglet et l'interrupteur allumé, quelle que soit la surface ; jamais ailleurs.
-  const profActif = pilotage.pilote && pilotage.actif;
+  const profActif = pilotage.gestes;
   const tourProf = useGlTenirTour({
     gameId,
     enabled: false,
