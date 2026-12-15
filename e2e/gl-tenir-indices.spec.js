@@ -436,13 +436,36 @@ test.describe('GL — lot tablette-2 : la fouille montre les indices ; tiroir et
     const moment = page.getByTestId('gl-tenir-moment');
     const fouiller = page.locator('[data-geste="fouiller"]').first();
     await attendre(page, (timeout) => expect(fouiller).toBeVisible({ timeout }));
+    // Un choix qui n'est pas la bonne réponse de la question posée par la dernière fouille (son
+    // code est sur l'évènement `fouille`, DEC-128) : la question de secours n'est pas toujours
+    // une question d'exemple.
+    const mauvaiseReponse = async () => {
+      const evt = await db.queryOne(
+        "SELECT payload_json FROM gl_game_events WHERE game_id = ? AND event_type = 'fouille' ORDER BY id DESC LIMIT 1",
+        [gameId],
+      );
+      const code = JSON.parse(evt.payload_json).questionCode;
+      const q = await db.queryOne(
+        `SELECT reponse_correcte, choix_a, choix_b, choix_c, choix_d, choix_e
+           FROM gl_qcm_questions WHERE question_code = ?`,
+        [code],
+      );
+      const bonne = `choix_${String(q.reponse_correcte).toLowerCase()}`;
+      return ['choix_a', 'choix_b', 'choix_c', 'choix_d', 'choix_e']
+        .filter((c) => c !== bonne && String(q[c] || '').trim())
+        .map((c) => String(q[c]).trim())[0];
+    };
 
     // Première fouille : la question de la zone, puis une réponse qui n'est pas la bonne.
     await fouiller.click();
     await toucher(page, ZONE_1);
     await expect(moment).toHaveAttribute('data-etat', 'question', { timeout: 20_000 });
     const question = page.getByTestId('gl-tenir-question');
-    await question.getByTestId('gl-tenir-choix').filter({ hasText: 'Le sable chante' }).click();
+    await question
+      .getByTestId('gl-tenir-choix')
+      .filter({ hasText: await mauvaiseReponse() })
+      .first()
+      .click();
     await question.getByRole('button', { name: 'Répondre' }).click();
     await expect(moment).not.toHaveAttribute('data-etat', 'question', { timeout: 20_000 });
     await expect(page.getByTestId('gl-tenir-equipe')).toContainText('Pas encore');
@@ -464,7 +487,11 @@ test.describe('GL — lot tablette-2 : la fouille montre les indices ; tiroir et
     await page.waitForTimeout(1500);
     await expect(moment).toHaveAttribute('data-etat', 'question');
     await expect(page.getByTestId('gl-tenir-equipe')).not.toContainText(INTERDITS);
-    await question.getByTestId('gl-tenir-choix').filter({ hasText: 'Le sable chante' }).click();
+    await question
+      .getByTestId('gl-tenir-choix')
+      .filter({ hasText: await mauvaiseReponse() })
+      .first()
+      .click();
     await question.getByRole('button', { name: 'Répondre' }).click();
     await expect(moment).not.toHaveAttribute('data-etat', 'question', { timeout: 20_000 });
 
