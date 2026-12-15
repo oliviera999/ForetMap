@@ -5,6 +5,7 @@ import { useGlQuestionDeCase } from '../../../hooks/useGlQuestionDeCase.js';
 import { useGlTenirRetour } from '../../../hooks/useGlTenirRetour.js';
 import { maintenantVousPouvez } from '../../../../shared/glSortMomentsCore.js';
 import { TEXTES_DU_MOMENT } from '../../../utils/glTenirMoment.js';
+import { equipesQuiSuivent } from '../../../utils/glProjectionColonne.js';
 import { GLButton } from '../../ui/GLButton.jsx';
 import { GLTenirQuestionCard } from '../GLTenirQuestionCard.jsx';
 import { GLTourDesSaisie } from '../../mj/GLTourDesSaisie.jsx';
@@ -23,6 +24,27 @@ const DROITS_DU_POSTE = Object.freeze({ lancer: true, repondre: true, fouiller: 
 
 /** Ordre des gestes (celui de la carte du moment, `ORDRE_DES_GESTES`, sans lire ni sorts). */
 const ORDRE = Object.freeze(['repondre', 'lancer', 'sonder', 'fouiller']);
+
+/** Textes de la fin du tour d'une équipe au tableau (`sources/textes.md`, section 3, `DEC-129`). */
+export const TEXTE_NOUS_AVONS_FINI = 'Nous avons fini';
+export const TEXTE_PUIS_LE_VOILE = 'Puis le voile avance';
+export const texteMainA = (equipe) => `Main à : ${equipe}`;
+
+/**
+ * Le geste du voile ouvert après la dernière équipe de l'ordre (pur ; mêmes règles que la console,
+ * `GLTourScreen`) : `voile` (le dé gris), `suite` tant que l'escalier du chapitre 1 tient le voile
+ * fermé, `dort` quand le voile est éteint pour la partie. Seul `voile` se joue au tableau : les
+ * deux autres restent à la console.
+ *
+ * @param {{ tenir?: object|null, round?: object|null }} p `gameState.tenir`, tour servi
+ * @returns {'voile'|'suite'|'dort'}
+ */
+export function finDeLOrdreDuTour({ tenir = null, round = null } = {}) {
+  const modules = tenir?.escalier?.modules;
+  const voileFerme = !!tenir?.escalier && Array.isArray(modules) && !modules.includes('voile');
+  if (voileFerme || round?.souffle?.ferme) return 'suite';
+  return tenir?.settings?.voile === false ? 'dort' : 'voile';
+}
 
 /**
  * La commande s'ouvre-t-elle ? (pur) Seulement avec le compte du prof (`api`), au tableau,
@@ -55,8 +77,13 @@ export function commandeOuverte({ tour = null, teamId = null, api = null } = {})
  * @param {object|null} p.vue l'équipe dans `GET /tenir/tour` (`teams[]`)
  * @param {Array<object>} [p.events] évènements de la partie
  * @param {boolean} [p.questionPosee] une question de case est déjà posée à l'équipe ailleurs
+ * `fini` (lot projection-3, `DEC-129`) : l'équipe n'a plus de geste obligatoire — ses dés sont
+ * lancés (ou elle est au camp) et sa question de case, s'il y en a une, est répondue ou tentée.
+ * Le serveur refuse de passer la main avant (`QUESTION_DUE`) ; les fouilles et la sonde restantes
+ * ne la retiennent pas.
+ *
  * @returns {{ geste: 'repondre'|'lancer'|'sonder'|'fouiller'|null,
- *   questionDue: object|null, fouillesRestantes: number|null, des: number }}
+ *   questionDue: object|null, fouillesRestantes: number|null, des: number, fini: boolean }}
  */
 export function gesteDeLaCommande({
   round = null,
@@ -70,7 +97,7 @@ export function gesteDeLaCommande({
     (round?.questionsEnAttente || []).find((q) => Number(q.teamId) === Number(teamId)) || null;
   const fouillesRestantes =
     vue?.fouilles?.restantes != null ? Math.max(0, Number(vue.fouilles.restantes) || 0) : null;
-  const rien = { geste: null, questionDue, fouillesRestantes, des };
+  const rien = { geste: null, questionDue, fouillesRestantes, des, fini: false };
   if (!round || round.phase !== 'jeu' || !vue || questionPosee) return rien;
   const tentee =
     !!questionDue &&
@@ -95,7 +122,8 @@ export function gesteDeLaCommande({
     defis: false,
   }).map((m) => m.geste);
   const ordre = tentee ? [...ORDRE.filter((g) => g !== 'repondre'), 'repondre'] : ORDRE;
-  return { ...rien, geste: ordre.find((g) => ouverts.includes(g)) || null };
+  const retenue = ouverts.includes('lancer') || (ouverts.includes('repondre') && !tentee);
+  return { ...rien, geste: ordre.find((g) => ouverts.includes(g)) || null, fini: !retenue };
 }
 
 function fouillesEnMots(n) {
@@ -117,7 +145,13 @@ function fouillesEnMots(n) {
  * - La sonde : le plateau de la projection s'arme seul (« Sondez le paysage : touchez un
  *   dessin. »), comme sur l'écran d'équipe. « Fouiller » arme le plateau ; « Arrêter de
  *   fouiller » le désarme. La fouille d'une page qui dort ouvre sa question ici.
- * - Pas de sorts, pas de voile, pas d'« Équipe suivante » : la console les garde.
+ * - « Nous avons fini » (lot projection-3, `DEC-129`) : quand l'équipe n'a plus de geste
+ *   obligatoire, la dernière puce, avec « Main à : {équipe} » dessous. Un toucher passe la main
+ *   (`equipeSuivante`, sans motif : « Passer » et son motif restent à la console). Pour la
+ *   dernière équipe de l'ordre, « Puis le voile avance » : le toucher le dit à la projection
+ *   (`onDerniereFinie`), qui offre alors au prof « Lancer le dé gris ». Quand le voile ne se
+ *   joue pas au dé gris (escalier, voile éteint), la console garde la fin du tour.
+ * - Pas de sorts, pas de « Passer » : la console les garde.
  *
  * Un geste refusé (refus du serveur, état périmé) : son message en français, et la projection
  * se relit (`onRelire`). Un double appui n'envoie qu'un geste.
@@ -133,6 +167,8 @@ function fouillesEnMots(n) {
  * @param {Function} [p.onQuestion] `(ouverte: boolean)` : une question de la commande est à
  *   l'écran (la projection floute son plateau et ne montre pas sa lecture seule)
  * @param {Function} [p.onRelire] relit la projection
+ * @param {boolean} [p.derniereFinie] la dernière équipe de l'ordre a dit « Nous avons fini »
+ * @param {Function} [p.onDerniereFinie] la dernière équipe touche « Nous avons fini »
  */
 export function GLProjectionCommande({
   gameId,
@@ -144,6 +180,8 @@ export function GLProjectionCommande({
   questionPosee = false,
   onQuestion = null,
   onRelire = null,
+  derniereFinie = false,
+  onDerniereFinie = null,
 }) {
   const ouverte = commandeOuverte({ tour, teamId, api });
   const appel = api || apiGL;
@@ -191,7 +229,7 @@ export function GLProjectionCommande({
   const vue = vueDuProf || (tour?.teams || []).find((t) => Number(t.id) === Number(teamId)) || null;
   const questionCase = ouverte ? caseQuestion.question : null;
   const questionPage = ouverte ? chasse?.question || null : null;
-  const { geste, questionDue, fouillesRestantes, des } = gesteDeLaCommande({
+  const { geste, questionDue, fouillesRestantes, des, fini } = gesteDeLaCommande({
     round,
     teamId,
     vue,
@@ -381,12 +419,43 @@ export function GLProjectionCommande({
     );
   }
 
-  if (!corps && !message && !retour) return null;
+  // « Nous avons fini » : la dernière puce, sous les gestes encore ouverts (jamais pendant une
+  // question ni une fouille armée : le toucher du plateau passe d'abord).
+  const ordreDuTour = Array.isArray(round?.ordre) ? round.ordre : [];
+  const derniere =
+    ordreDuTour.length > 0 && Number(ordreDuTour[ordreDuTour.length - 1]) === Number(teamId);
+  const suivante = derniere ? null : equipesQuiSuivent(round, tour?.teams || [])[0] || null;
+  const finJouable = derniere
+    ? finDeLOrdreDuTour({ tenir: gameState?.tenir, round }) === 'voile' && !derniereFinie
+    : !!suivante;
+  const fin =
+    tourApi.tour && fini && finJouable && !questionOuverte && !fouilleArmee ? (
+      <div className="gl-projection-commande__fin" data-testid="gl-projection-commande-fin">
+        <GLButton
+          type="button"
+          className="gl-projection-commande__geste"
+          data-geste="fini"
+          disabled={occupe}
+          onClick={() =>
+            derniere
+              ? onDerniereFinie?.()
+              : agir(() => tourApi.equipeSuivante({ equipeAttendue: Number(teamId) }))
+          }
+        >
+          {TEXTE_NOUS_AVONS_FINI}
+        </GLButton>
+        <p className="gl-projection-commande__suite">
+          {derniere ? TEXTE_PUIS_LE_VOILE : texteMainA(suivante.name)}
+        </p>
+      </div>
+    ) : null;
+
+  if (!corps && !fin && !message && !retour) return null;
   return (
     <section
       className={`gl-projection-commande${questionOuverte ? ' gl-projection-commande--question' : ''}`}
       data-testid="gl-projection-commande"
-      data-geste={questionOuverte ? 'question' : geste || undefined}
+      data-geste={questionOuverte ? 'question' : geste || (fin ? 'fini' : undefined)}
       aria-label="Jouer au tableau"
     >
       {retour && !questionOuverte ? (
@@ -399,6 +468,7 @@ export function GLProjectionCommande({
         </p>
       ) : null}
       {corps}
+      {fin}
       {message ? (
         <p
           className="gl-projection-commande__message"

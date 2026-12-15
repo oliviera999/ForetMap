@@ -443,6 +443,12 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
   // colonne de droite — elle ne couvre jamais le plateau, qui se touche en entier. Seule une
   // question qu'elle pose passe au centre, par-dessus le plateau flouté.
   const pilotee = pilotage.pilote && pilotage.actif && !carteOuverte && !auCamp;
+  // La dernière équipe de l'ordre a dit « Nous avons fini » (étape 2) : le prof peut lancer le dé
+  // gris. Ne vaut que pour ce tour et cette équipe ; un rechargement la redemande.
+  const cleDerniere = `${round?.number ?? 0}:${equipeActiveId ?? ''}`;
+  const [derniereFinieA, setDerniereFinieA] = useState(null);
+  const derniereFinie = derniereFinieA === cleDerniere;
+  const declarerDerniereFinie = useCallback(() => setDerniereFinieA(cleDerniere), [cleDerniere]);
   const passerPeripetie = useCallback(
     (p) => {
       const api = pilotage.api;
@@ -707,6 +713,8 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                     questionPosee={questionPoseeALActive}
                     onQuestion={setQuestionDeLaCommande}
                     onRelire={relire}
+                    derniereFinie={derniereFinie}
+                    onDerniereFinie={declarerDerniereFinie}
                   />
                 ) : null}
               </div>

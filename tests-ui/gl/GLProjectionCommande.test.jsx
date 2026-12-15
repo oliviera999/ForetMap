@@ -7,8 +7,13 @@ vi.mock('../../src/gl/services/apiGL.js', () => ({
   apiGL: (...args) => apiGlMock(...args),
 }));
 
-const { GLProjectionCommande, GLProjectionInterrupteur, commandeOuverte, gesteDeLaCommande } =
-  await import('../../src/gl/components/tenir/projection/GLProjectionCommande.jsx');
+const {
+  GLProjectionCommande,
+  GLProjectionInterrupteur,
+  commandeOuverte,
+  gesteDeLaCommande,
+  finDeLOrdreDuTour,
+} = await import('../../src/gl/components/tenir/projection/GLProjectionCommande.jsx');
 
 const GAME = 7;
 const EQUIPE = 5;
@@ -192,6 +197,38 @@ describe('gesteDeLaCommande (pur)', () => {
         questionPosee: true,
       }).geste,
     ).toBeNull();
+  });
+});
+
+describe('« Nous avons fini » (pur, projection-3)', () => {
+  const round = leTour().round;
+  test('fini une fois les dés lancés, la question de case répondue ou tentée', () => {
+    expect(gesteDeLaCommande({ round, teamId: EQUIPE, vue: vueEquipe() }).fini).toBe(false);
+    const lance = vueEquipe({ hasRolledDiceThisRound: true });
+    // Les fouilles restantes ne retiennent pas l'équipe.
+    expect(gesteDeLaCommande({ round, teamId: EQUIPE, vue: lance })).toMatchObject({
+      geste: 'fouiller',
+      fini: true,
+    });
+    const due = { ...round, questionsEnAttente: [{ teamId: EQUIPE, markerId: 40 }] };
+    expect(gesteDeLaCommande({ round: due, teamId: EQUIPE, vue: lance }).fini).toBe(false);
+    const events = [
+      {
+        eventType: 'pas_encore',
+        teamId: EQUIPE,
+        payload: { kind: 'case', markerId: 40, roundNumber: 3 },
+      },
+    ];
+    expect(gesteDeLaCommande({ round: due, teamId: EQUIPE, vue: lance, events }).fini).toBe(true);
+  });
+
+  test('le geste du voile après la dernière équipe : dé gris, suite de l’escalier, voile éteint', () => {
+    expect(finDeLOrdreDuTour({ tenir: { settings: {} }, round: {} })).toBe('voile');
+    expect(
+      finDeLOrdreDuTour({ tenir: { escalier: { modules: ['chasse'] }, settings: {} }, round: {} }),
+    ).toBe('suite');
+    expect(finDeLOrdreDuTour({ tenir: {}, round: { souffle: { ferme: true } } })).toBe('suite');
+    expect(finDeLOrdreDuTour({ tenir: { settings: { voile: false } }, round: {} })).toBe('dort');
   });
 });
 
@@ -402,6 +439,89 @@ describe('GLProjectionCommande', () => {
       servir(leTour());
     });
     expect(screen.getByRole('button', { name: 'Lancer les dés' })).toBeEnabled();
+  });
+});
+
+describe('GLProjectionCommande — « Nous avons fini » (projection-3)', () => {
+  const lance = { hasRolledDiceThisRound: true };
+  const enOrdre = (ordre) => leTour({ equipe: lance, round: { ordre } });
+
+  test('avant les dés : pas de « Nous avons fini »', async () => {
+    const tour = leTour({ round: { ordre: [EQUIPE, 6] } });
+    monter({ tour, api: brancher({ tour }) });
+    await screen.findByRole('button', { name: 'Lancer les dés' });
+    expect(screen.queryByRole('button', { name: 'Nous avons fini' })).toBeNull();
+  });
+
+  test('dés lancés : « Fouiller » puis, dernière puce, « Nous avons fini » et « Main à : … » ; un toucher passe la main sans motif', async () => {
+    const tour = enOrdre([EQUIPE, 6]);
+    const onRelire = vi.fn();
+    const { api } = monter({ tour, api: brancher({ tour }), onRelire });
+    const fini = await screen.findByRole('button', { name: 'Nous avons fini' });
+    const commande = screen.getByTestId('gl-projection-commande');
+    const gestes = [...commande.querySelectorAll('button[data-geste]')].map((b) => b.dataset.geste);
+    expect(gestes).toEqual(['fouiller', 'fini']);
+    expect(screen.getByTestId('gl-projection-commande-fin')).toHaveTextContent('Main à : Gnomes B');
+    await act(async () => {
+      fireEvent.click(fini);
+      fireEvent.click(fini);
+    });
+    await waitFor(() => expect(appels(api, '/tenir/tour/equipe-suivante')).toHaveLength(1));
+    expect(appels(api, '/tenir/tour/equipe-suivante')[0][2]).toEqual({ equipeAttendue: EQUIPE });
+    await waitFor(() => expect(onRelire).toHaveBeenCalled());
+  });
+
+  test('une question de case due, jamais tentée : pas de « Nous avons fini »', async () => {
+    const tour = leTour({
+      equipe: lance,
+      round: { ordre: [EQUIPE, 6], questionsEnAttente: [{ teamId: EQUIPE, markerId: 40 }] },
+    });
+    monter({ tour, api: brancher({ tour }) });
+    await screen.findByRole('button', { name: 'Répondre à la question' });
+    expect(screen.queryByRole('button', { name: 'Nous avons fini' })).toBeNull();
+  });
+
+  test('pendant une fouille armée : pas de « Nous avons fini »', async () => {
+    const tour = enOrdre([EQUIPE, 6]);
+    monter({ tour, api: brancher({ tour }), chasse: chasseFactice({ fouilleMode: true }) });
+    await screen.findByRole('button', { name: 'Arrêter de fouiller' });
+    expect(screen.queryByRole('button', { name: 'Nous avons fini' })).toBeNull();
+  });
+
+  test('dernière équipe : « Puis le voile avance » ; le toucher le dit à la projection, sans appel', async () => {
+    const tour = enOrdre([6, EQUIPE]);
+    const onDerniereFinie = vi.fn();
+    const { api, rerender } = monter({ tour, api: brancher({ tour }), onDerniereFinie });
+    const fini = await screen.findByRole('button', { name: 'Nous avons fini' });
+    expect(screen.getByTestId('gl-projection-commande-fin')).toHaveTextContent(
+      'Puis le voile avance',
+    );
+    fireEvent.click(fini);
+    expect(onDerniereFinie).toHaveBeenCalledTimes(1);
+    expect(appels(api, '/tenir/tour/equipe-suivante')).toHaveLength(0);
+    rerender(
+      <GLProjectionCommande
+        gameId={GAME}
+        tour={tour}
+        gameState={{ events: [] }}
+        teamId={EQUIPE}
+        chasse={chasseFactice()}
+        api={api}
+        derniereFinie
+      />,
+    );
+    expect(screen.queryByRole('button', { name: 'Nous avons fini' })).toBeNull();
+  });
+
+  test('dernière équipe, voile éteint ou escalier fermé : la console garde la fin du tour', async () => {
+    const tour = enOrdre([6, EQUIPE]);
+    monter({
+      tour,
+      api: brancher({ tour }),
+      gameState: { events: [], tenir: { settings: { voile: false } } },
+    });
+    await screen.findByRole('button', { name: /Fouiller/ });
+    expect(screen.queryByRole('button', { name: 'Nous avons fini' })).toBeNull();
   });
 });
 

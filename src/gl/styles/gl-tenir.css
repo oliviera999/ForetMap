@@ -3886,6 +3886,20 @@
   gap: 0.35em;
   width: 100%;
 }
+/* « Nous avons fini » (projection-3) : la dernière puce, « Main à : … » dessous. */
+.gl-projection-commande__fin {
+  display: grid;
+  gap: 0.15em;
+  width: 100%;
+  padding-block-start: 0.3em;
+  border-block-start: 1px solid var(--gl-border);
+}
+.gl-projection-commande__suite {
+  margin: 0;
+  font-size: 0.85em;
+  color: var(--gl-color-text-muted);
+  text-align: center;
+}
 .gl-projection-commande__saisie {
   width: 100%;
 }
