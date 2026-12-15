@@ -220,7 +220,7 @@ test.describe('GL — l’erreur du jour d’Olu, visible des élèves', () => {
     await poster('/tenir/tour/olu-corrige', { teamId: licornes.id });
     const trouvee = ecran.page.getByTestId('gl-projection-olu-correction');
     await expect(trouvee).toBeVisible({ timeout: 30_000 });
-    await expect(trouvee).toContainText(`${licornes.name} a trouvé !`);
+    await expect(trouvee).toContainText(`${licornes.name} a trouvé :`);
     await expect(trouvee.locator('em')).toHaveText(correction);
     p = await sansDefiler();
     expect(p.page).toBeLessThanOrEqual(p.vue);

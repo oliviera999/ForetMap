@@ -6,6 +6,7 @@ import {
   equipesQuiSuivent,
   ordreDuTour,
   pagesEnAttenteDeLecteur,
+  equipesLectrices,
   phraseDArrivee,
   sablierDEquipe,
 } from '../../src/gl/utils/glProjectionColonne.js';
@@ -435,9 +436,20 @@ describe('pagesEnAttenteDeLecteur — la coopération se voit (5.2)', () => {
         { etat: 'tenue', titre: 'Le gué', trouveePar: { name: 'Gnomes B', type: 'gnome' } },
       ],
     };
-    expect(pagesEnAttenteDeLecteur(carnet)).toEqual([
+    expect(pagesEnAttenteDeLecteur(carnet)).toMatchObject([
       { titre: 'La source', peupleQuiLit: 'Licornes' },
       { titre: 'Page 3', peupleQuiLit: 'Gnomes' },
+    ]);
+    expect(JSON.stringify(pagesEnAttenteDeLecteur(carnet))).not.toContain('Sous la pierre');
+  });
+
+  test('chaque page porte sa clé de zone et l’équipe qui l’a trouvée (lecture au tableau)', () => {
+    const trouveePar = { id: 4, name: 'Gnomes B', type: 'gnome' };
+    const carnet = {
+      pages: [{ zoneKey: 'cz-1', etat: 'trouvee', titre: 'La source', trouveePar }],
+    };
+    expect(pagesEnAttenteDeLecteur(carnet)).toEqual([
+      { titre: 'La source', peupleQuiLit: 'Licornes', zoneKey: 'cz-1', trouveePar },
     ]);
   });
 
@@ -454,6 +466,29 @@ describe('pagesEnAttenteDeLecteur — la coopération se voit (5.2)', () => {
     };
     expect(pagesEnAttenteDeLecteur(carnet)).toEqual([]);
     expect(pagesEnAttenteDeLecteur(null)).toEqual([]);
+  });
+});
+
+describe('equipesLectrices — qui peut lire une page (projection-3)', () => {
+  const teams = [
+    { id: 1, name: 'Gnomes A', type: 'gnome' },
+    { id: 2, name: 'Licornes A', type: 'unicorn' },
+    { id: 3, name: 'Gnomes B', type: 'gnome' },
+    { id: 4, name: 'Licornes B', type: 'licorne' },
+  ];
+  test('seulement l’autre peuple que l’équipe qui l’a trouvée, dans l’ordre du tour', () => {
+    const page = { trouveePar: { id: 1, type: 'gnome' } };
+    expect(equipesLectrices({ page, teams, ordre: [4, 3, 2, 1] })).toEqual([
+      { id: 4, name: 'Licornes B' },
+      { id: 2, name: 'Licornes A' },
+    ]);
+    expect(
+      equipesLectrices({ page: { trouveePar: { type: 'unicorn' } }, teams }).map((t) => t.id),
+    ).toEqual([1, 3]);
+  });
+  test('sans découvreuse connue : personne', () => {
+    expect(equipesLectrices({ page: { trouveePar: null }, teams })).toEqual([]);
+    expect(equipesLectrices({ page: null, teams })).toEqual([]);
   });
 });
 

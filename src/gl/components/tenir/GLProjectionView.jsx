@@ -35,9 +35,19 @@ import {
   GLProjectionCommande,
   GLProjectionInterrupteur,
   commandeOuverte,
+  finDeLOrdreDuTour,
 } from './projection/GLProjectionCommande.jsx';
+import { GLProjectionGesteDuProf, gesteDuProf } from './projection/GLProjectionGesteDuProf.jsx';
 import { useProjectionPilote } from '../../hooks/useProjectionPilote.js';
 import { useGlChasse } from '../../hooks/useGlChasse.js';
+import { useGlTenirTour } from '../../hooks/useGlTenirTour.js';
+import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js';
+import { dernierDeGris, dernierJet, plusGrandId } from '../../utils/glProjectionMoments.js';
+import {
+  DES_ATTENTE_MAX_MS,
+  DES_RESULTAT_MS,
+  DES_ROULEMENT_MS,
+} from './projection/GLProjectionDes.jsx';
 
 /** Ordinal du monde, selon le numéro de plateau du chapitre (1 à 4). */
 const ORDINAUX_DU_MONDE = Object.freeze({
@@ -118,8 +128,39 @@ export function mentionsDEquipe(team, voile, round = null) {
 
 const NOOP = () => {};
 
+/** Les équipes du tour dans l'ordre servi (`round.ordre`), les autres ensuite. */
+function ordreDesEquipes(round, teams = []) {
+  const ordre = Array.isArray(round?.ordre) ? round.ordre.map(Number) : [];
+  const rang = (t) => {
+    const i = ordre.indexOf(Number(t.id));
+    return i < 0 ? Number.MAX_SAFE_INTEGER : i;
+  };
+  return [...(Array.isArray(teams) ? teams : [])]
+    .filter((t) => t?.id != null && t.name)
+    .sort((a, b) => rang(a) - rang(b));
+}
+
 /** Sous la phrase d'Olu, en projection (décision 15). */
 export const OLU_ERREUR_APPEL = "Une bêtise s'est glissée. Qui la trouve ?";
+/** Projection pilotée, avant que le prof désigne l'équipe (`sources/textes.md`, section 3). */
+export const OLU_QUI_LA_TROUVEE = "Qui l'a trouvée ?";
+/** Un refus d'un geste du prof reste lisible ce temps-là au tableau (ms). */
+const MESSAGE_PROF_MS = 12000;
+
+/**
+ * Des dés que la projection n'a pas pu montrer (carte ouverte, file des surcouches) ne retiennent
+ * ni le pion ni le geste suivant au-delà de ce délai (ms) : aucune attente sans sortie.
+ */
+export const DES_RETENUE_MAX_MS = DES_ATTENTE_MAX_MS + DES_ROULEMENT_MS + DES_RESULTAT_MS + 2000;
+
+/** Un saut de pion d'une case (ms) : le pas de `useGLBoardMascotMotion` (`MAP_VIEW_MASCOT_MOVE_MS`). */
+const PION_CASE_MS = 550;
+
+/** Le temps que le pion met à avancer de `total` cases, case par case (ms, `DEC-130`). */
+export function dureeDuPion(total) {
+  const cases = Math.min(12, Math.max(1, Math.trunc(Math.abs(Number(total) || 0)) || 1));
+  return cases * PION_CASE_MS + 300;
+}
 
 /**
  * Ce que la projection montre de l'erreur du jour d'Olu (pur, décision 15), ou `null` :
@@ -256,7 +297,7 @@ const RELOAD_JITTER_MS = 500;
  * refusée à une session de projection.
  *
  * À la clôture du tour, la carte « À la prochaine séance » remplace l'écran (page du jour,
- * indice d'une page qui dort, défis à préparer) ; « Voir le plateau » y ramène. Pendant le
+ * défis à préparer ; jamais un indice de page, D7) ; « Voir le plateau » y ramène. Pendant le
  * souffle et au camp, la page du jour s'ouvre de la même façon, à la demande.
  *
  * Une projection est une session invitée : le runtime de l'application ne charge ni n'écoute rien
@@ -379,10 +420,9 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
   const teams = state?.teams || [];
   const auCamp = state?.game?.status === 'ended';
   const page = round?.passeur || null;
-  // Fin de séance : le tour est clos, la partie continue. L'indice est celui de la première
-  // page qui dort encore (jamais un titre, jamais une zone : un indice déjà public).
-  const indiceEndormi =
-    (carnet?.pages || []).find((p) => p.etat === 'endormie' && p.indice)?.indice || null;
+  // Fin de séance : le tour est clos, la partie continue. Aucun indice de page à la projection
+  // (D7 du plan du 14/12, recalé au lot projection-3) : les indices restent sur les écrans
+  // d'équipe.
   const accroche = round?.phase === 'clos' && !auCamp;
   // La carte plein écran : d'office à la clôture du tour ; à la demande dès qu'il y a une page
   // du jour (souffle, camp). Le choix de l'écran ne vaut que pour le moment où il a été fait.
@@ -392,6 +432,77 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
   const carteOuverte = carteDisponible && (vueChoisie ? vueChoisie === 'carte' : accroche);
   const titreCarte = accroche ? 'À la prochaine séance' : 'La page du jour';
   const boardMovement = useMemo(() => resolveBoardMovementConfig(state?.game || {}), [state?.game]);
+  // Les dés dans l'ordre (lot projection-3, `DEC-130`) : d'abord les dés, puis le total, puis le
+  // pion qui avance, et seulement ensuite le geste suivant. Ce qui était dans la partie à la
+  // première lecture est déjà vu (comme `GLProjectionMoments`). Mouvement réduit : tout de suite.
+  const reduit = usePrefersReducedMotion();
+  const [baseDes, setBaseDes] = useState(null);
+  useEffect(() => {
+    if (state && baseDes == null) setBaseDes(plusGrandId(state.events));
+  }, [state, baseDes]);
+  // `desFinis` : dés (jet ou dé gris) montrés jusqu'à cet évènement ; `jetsFinis` : jet et pion.
+  const [desFinis, setDesFinis] = useState(0);
+  const [jetsFinis, setJetsFinis] = useState(0);
+  const animer = baseDes != null && !reduit;
+  const auTableau = tour?.surface === 'tableau';
+  const jetVu =
+    animer && auTableau
+      ? dernierJet(state?.events, { depuisId: Math.max(baseDes, jetsFinis) })
+      : null;
+  const desDuJet = !!jetVu && jetVu.id > desFinis;
+  const grisVu = animer
+    ? dernierDeGris(state?.events, { depuisId: Math.max(baseDes, desFinis) })
+    : null;
+  // La commande ne montre le geste suivant qu'une fois le jet joué en entier jusqu'ici.
+  const jetFiniJusqua =
+    animer && auTableau ? Math.max(baseDes, jetsFinis) : Number.POSITIVE_INFINITY;
+  const minuteursPion = useRef([]);
+  useEffect(
+    () => () => {
+      minuteursPion.current.forEach(clearTimeout);
+    },
+    [],
+  );
+  const desFinisDansLaProjection = useCallback((fini) => {
+    const id = Number(fini?.id) || 0;
+    setDesFinis((v) => Math.max(v, id));
+    if (fini?.type !== 'jet') return;
+    minuteursPion.current.push(
+      setTimeout(() => setJetsFinis((v) => Math.max(v, id)), dureeDuPion(fini.total)),
+    );
+  }, []);
+  // Aucune attente sans sortie : des dés jamais montrés ne retiennent rien bien longtemps.
+  const idJetVu = jetVu?.id ?? null;
+  const idGrisVu = grisVu?.id ?? null;
+  useEffect(() => {
+    if (idJetVu == null) return undefined;
+    const timer = setTimeout(() => {
+      setDesFinis((v) => Math.max(v, idJetVu));
+      setJetsFinis((v) => Math.max(v, idJetVu));
+    }, DES_RETENUE_MAX_MS);
+    return () => clearTimeout(timer);
+  }, [idJetVu]);
+  useEffect(() => {
+    if (idGrisVu == null) return undefined;
+    const timer = setTimeout(() => setDesFinis((v) => Math.max(v, idGrisVu)), DES_RETENUE_MAX_MS);
+    return () => clearTimeout(timer);
+  }, [idGrisVu]);
+  // Le pion de l'équipe qui a lancé reste sur sa case tant que ses dés roulent : le plateau
+  // reçoit sa position d'avant le jet (la dernière lue sans dés en cours).
+  const teamGelee = desDuJet ? jetVu.teamId : null;
+  const teamsServies = state?.teams;
+  const teamsStables = useRef(teamsServies);
+  useEffect(() => {
+    if (teamGelee == null) teamsStables.current = teamsServies;
+  }, [teamsServies, teamGelee]);
+  const teamsDuPlateau = useMemo(() => {
+    const liste = teamsServies || [];
+    if (teamGelee == null) return liste;
+    const avant = (teamsStables.current || []).find((t) => Number(t.id) === Number(teamGelee));
+    if (!avant) return liste;
+    return liste.map((t) => (Number(t.id) === Number(teamGelee) ? avant : t));
+  }, [teamsServies, teamGelee]);
+  const jetEnCours = !!jetVu;
   // L'erreur du jour d'Olu : sur le plateau seulement (la carte « À la prochaine séance » prime).
   const erreurOlu = carteOuverte || auCamp ? null : erreurDOluEnProjection(round, tour?.teams);
   // Une question de case est posée : le plateau se floute (décision 27). Au tableau, une seule
@@ -439,6 +550,132 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
   // lecture seule ne s'affiche pas en double.
   const [questionDeLaCommande, setQuestionDeLaCommande] = useState(false);
   const questionPilotee = commandeActive && questionDeLaCommande;
+  // Projection pilotée (lot projection-3, étape 1) : la commande a sa cellule, en haut de la
+  // colonne de droite — elle ne couvre jamais le plateau, qui se touche en entier. Seule une
+  // question qu'elle pose passe au centre, par-dessus le plateau flouté.
+  const pilotee = pilotage.pilote && pilotage.actif && !carteOuverte && !auCamp;
+  // La dernière équipe de l'ordre a dit « Nous avons fini » (étape 2) : le prof peut lancer le dé
+  // gris. Ne vaut que pour ce tour et cette équipe ; un rechargement la redemande.
+  const cleDerniere = `${round?.number ?? 0}:${equipeActiveId ?? ''}`;
+  const [derniereFinieA, setDerniereFinieA] = useState(null);
+  const derniereFinie = derniereFinieA === cleDerniere;
+  const declarerDerniereFinie = useCallback(() => setDerniereFinieA(cleDerniere), [cleDerniere]);
+  // Une page trouvée lue par une équipe de l'autre peuple (étape 3), au tableau, pendant le jeu :
+  // la page touchée dans « Pages à faire tenir », l'équipe choisie ; la commande pose sa question.
+  const [lecture, setLecture] = useState(null);
+  const ouvrirPage = chasse.ouvrir;
+  const lirePage = useCallback(
+    async (zoneKey, equipe) => {
+      setLecture({ zoneKey, teamId: Number(equipe.id), name: equipe.name });
+      const ouverte = await ouvrirPage(zoneKey, Number(equipe.id));
+      if (!ouverte) setLecture(null);
+    },
+    [ouvrirPage],
+  );
+  const finLecture = useCallback(() => setLecture(null), []);
+  // Les gestes du prof au tableau (lot projection-3, `DEC-129`) : la bêtise d'Olu désignée d'un
+  // toucher ; ouvrir, passer en jeu, le dé gris et la clôture en appui long. Avec le compte du
+  // prof dans cet onglet et l'interrupteur allumé, quelle que soit la surface ; jamais ailleurs.
+  const profActif = pilotage.gestes;
+  const tourProf = useGlTenirTour({
+    gameId,
+    enabled: false,
+    api: pilotage.api || apiGL,
+    onChanged: relire,
+  });
+  const [messageProf, setMessageProf] = useState('');
+  const verrouProf = useRef(false);
+  const [profOccupe, setProfOccupe] = useState(false);
+  const derniereErreurProf = tourProf.derniereErreur;
+  const agirProf = useCallback(
+    async (fn) => {
+      if (verrouProf.current) return;
+      verrouProf.current = true;
+      setProfOccupe(true);
+      setMessageProf('');
+      try {
+        await fn();
+        const erreur = derniereErreurProf();
+        if (erreur) setMessageProf(erreur);
+      } finally {
+        verrouProf.current = false;
+        setProfOccupe(false);
+      }
+    },
+    [derniereErreurProf],
+  );
+  useEffect(() => {
+    if (!messageProf) return undefined;
+    const timer = setTimeout(() => setMessageProf(''), MESSAGE_PROF_MS);
+    return () => clearTimeout(timer);
+  }, [messageProf]);
+  // Le geste du prof du moment (étape 5), en appui long : un seul à la fois.
+  const geste = profActif
+    ? gesteDuProf({
+        tour,
+        auCamp,
+        derniereFinie,
+        finDeLOrdre: finDeLOrdreDuTour({ tenir: state?.tenir, round }),
+        desEnCours: !!grisVu,
+      })
+    : null;
+  const ouvrirTour = tourProf.ouvrir;
+  const changerPhase = tourProf.phase;
+  const faireGesteDuProf = (g) =>
+    agirProf(() => {
+      if (g === 'ouvrir') return ouvrirTour();
+      if (g === 'jeu') return changerPhase('jeu');
+      // Le dé gris : faces tirées par le serveur, comme « Le voile avance » de la console.
+      if (g === 'deGris') return changerPhase('souffle', { faces: null, dort: false });
+      if (g === 'clore') return changerPhase('clos');
+      return null;
+    });
+  const gesteProf = geste ? (
+    <GLProjectionGesteDuProf geste={geste} occupe={profOccupe} onGeste={faireGesteDuProf} />
+  ) : null;
+  // Le sablier du tour (étape 6) : réglage « passer au souffle à la fin » allumé, l'onglet piloté
+  // fait ce que fait la console (`GLTourScreen`) — à la fin du sablier de phase, il passe au
+  // souffle (dé gris tiré par le serveur), une fois par phase, même console fermée. Les deux
+  // ouverts : le serveur refuse le second passage, sans rien dire ici.
+  const sablierAuto = profActif && !!tour?.sablier?.phase?.auto && round?.phase === 'jeu';
+  const clePhaseAuto = `${tour?.roundNumber ?? 0}:${round?.phase ?? ''}`;
+  const autoFaitRef = useRef(null);
+  const apiProf = pilotage.api;
+  const sablierPhaseFini = useCallback(() => {
+    if (!sablierAuto || !apiProf || autoFaitRef.current === clePhaseAuto) return;
+    autoFaitRef.current = clePhaseAuto;
+    apiProf(
+      `/api/gl/games/${gameId}/tenir/tour/phase`,
+      'POST',
+      { phase: 'souffle' },
+      { perimeSilencieux: true },
+    )
+      .catch(() => {
+        /* déjà passé par la console (ou un autre onglet) : rien à dire au tableau */
+      })
+      .finally(relire);
+  }, [sablierAuto, apiProf, clePhaseAuto, gameId, relire]);
+  const oluCorrige = tourProf.oluCorrige;
+  const designerOlu =
+    profActif && erreurOlu?.etat === 'phrase'
+      ? {
+          equipes: ordreDesEquipes(round, tour?.teams || []),
+          occupe: profOccupe,
+          onDesigner: (teamId) => agirProf(() => oluCorrige(teamId)),
+        }
+      : null;
+  // La commande se ferme (fin du jeu, interrupteur, carte) : la lecture en cours s'oublie.
+  const fermerPageRef = useRef(chasse.closePage);
+  fermerPageRef.current = chasse.closePage;
+  useEffect(() => {
+    if (commandeActive || !lecture) return;
+    setLecture(null);
+    fermerPageRef.current?.();
+  }, [commandeActive, lecture]);
+  // Au tableau seulement, pendant le jeu (la commande est ouverte), jamais par-dessus une
+  // question ni une lecture déjà en cours.
+  const lectureOuverte =
+    commandeActive && !questionPilotee && !questionsPosees.length && !lecture && !chasse.page;
   const passerPeripetie = useCallback(
     (p) => {
       const api = pilotage.api;
@@ -514,7 +751,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
       <div
         className={`gl-projection${carteOuverte ? ' gl-projection--carte' : ''}${
           erreurOlu ? ' gl-projection--olu' : ''
-        }${table.active ? ` ${table.className}` : ''}`}
+        }${pilotee ? ' gl-projection--pilotee' : ''}${table.active ? ` ${table.className}` : ''}`}
         style={racine.style}
         {...racine.attributs}
         data-testid="gl-projection"
@@ -568,6 +805,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                 enPause={tour.sablier.phase.enPause}
                 doneHint="le sablier a sonné"
                 testId="gl-sablier-phase"
+                onDone={sablierAuto ? sablierPhaseFini : null}
               />
             ) : null}
             {/* Projection pilotée (lot L6) : seulement là où le compte du prof est connecté. */}
@@ -594,7 +832,9 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
             markers={markers}
             sablier={tour?.sablier || null}
             surface={tour?.surface || null}
-            questionPosee={questionPoseeALActive || questionPilotee}
+            // Une question de lecture est posée à une autre équipe : l'équipe active n'a rien à
+            // répondre (projection-3).
+            questionPosee={questionPoseeALActive || (questionPilotee && !lecture)}
           />
           {error ? <p className="gl-error-banner gl-projection__erreur">{error}</p> : null}
         </header>
@@ -612,9 +852,15 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                 </blockquote>
               ) : null}
               <div className="gl-projection__carte-suite">
-                {accroche && indiceEndormi ? (
-                  <p className="gl-projection__indice" data-testid="gl-projection-accroche-indice">
-                    Une page dort encore : « {indiceEndormi} »
+                {/* Projection pilotée : « Ouvrir le tour » sur la carte de fin de tour. */}
+                {gesteProf}
+                {profActif && messageProf ? (
+                  <p
+                    className="gl-projection-commande__message"
+                    role="alert"
+                    data-testid="gl-projection-prof-message"
+                  >
+                    {messageProf}
                   </p>
                 ) : null}
                 {/* À la clôture du tour : les défis à préparer pour la semaine (jamais le critère). */}
@@ -641,7 +887,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
           </section>
         ) : (
           <>
-            {erreurOlu ? <ProjectionErreurOlu erreur={erreurOlu} /> : null}
+            {erreurOlu ? <ProjectionErreurOlu erreur={erreurOlu} designer={designerOlu} /> : null}
             {/* Pendant une question posée, le plateau se floute et sort de l'arbre
               d'accessibilité, comme sur l'écran d'équipe : la réponse ne s'y lit pas. */}
             <section
@@ -657,7 +903,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                   presentation="projection"
                   chapter={state.game}
                   markers={markers}
-                  teams={teams}
+                  teams={teamsDuPlateau}
                   gameId={state.game.id}
                   watchTeamId={null}
                   onMarkerClick={NOOP}
@@ -685,18 +931,55 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                 />
               ) : null}
             </section>
-            {commandeActive ? (
-              <GLProjectionCommande
-                gameId={gameId}
-                tour={tour}
-                gameState={state}
-                api={pilotage.api}
-                teamId={equipeActiveId}
-                chasse={chasse}
-                questionPosee={questionPoseeALActive}
-                onQuestion={setQuestionDeLaCommande}
-                onRelire={relire}
-              />
+            {pilotee ? (
+              <div
+                className={`gl-projection__pilotage${
+                  questionPilotee ? ' gl-projection__pilotage--question' : ''
+                }`}
+                data-testid="gl-projection-pilotage"
+              >
+                {messageProf ? (
+                  <p
+                    className="gl-projection-commande__message"
+                    role="alert"
+                    data-testid="gl-projection-prof-message"
+                  >
+                    {messageProf}
+                  </p>
+                ) : null}
+                {commandeActive ? (
+                  <GLProjectionCommande
+                    gameId={gameId}
+                    tour={tour}
+                    gameState={state}
+                    api={pilotage.api}
+                    teamId={equipeActiveId}
+                    chasse={chasse}
+                    questionPosee={questionPoseeALActive}
+                    onQuestion={setQuestionDeLaCommande}
+                    onRelire={relire}
+                    derniereFinie={derniereFinie}
+                    onDerniereFinie={declarerDerniereFinie}
+                    lecture={lecture}
+                    onFinLecture={finLecture}
+                    jetFiniJusqua={jetFiniJusqua}
+                  />
+                ) : null}
+                {/* Au tableau, pendant le jeu : « Pages à faire tenir » se touche, en haut de la
+                  colonne avec les autres gestes (plus dans le bas de la colonne). */}
+                {carnet && lectureOuverte ? (
+                  <GLProjectionPagesEnAttente
+                    carnet={carnet}
+                    lecture={{
+                      teams: tour?.teams || [],
+                      ordre: round?.ordre || [],
+                      busy: !!chasse.busy,
+                      onLire: lirePage,
+                    }}
+                  />
+                ) : null}
+                {questionPilotee ? null : gesteProf}
+              </div>
             ) : null}
             {questionMontree ? (
               <ProjectionQuestion
@@ -716,6 +999,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
               monde={monde}
               peripetiePassable={commandeActive}
               onPasserPeripetie={passerPeripetie}
+              onDesFinis={desFinisDansLaProjection}
             />
             <aside className="gl-projection__cote" data-testid="gl-projection-cote">
               <ul className="gl-projection__teams" aria-label="Les équipes">
@@ -746,13 +1030,14 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                 teams={tour?.teams || []}
                 table={table.active}
                 enabled={Boolean(state && tour)}
-                masquee={questionOuverte}
+                // Olu se tait pendant les dés (`DEC-130`), jusqu'au pion arrivé.
+                masquee={questionOuverte || jetEnCours}
               />
               {tour?.lumiere?.active ? (
                 <ProjectionLumiere total={tour.lumiere.total} palier={tour.lumiere.palier} />
               ) : null}
               {carnet ? <ProjectionCarnet carnet={carnet} /> : null}
-              {carnet ? <GLProjectionPagesEnAttente carnet={carnet} /> : null}
+              {carnet && !lectureOuverte ? <GLProjectionPagesEnAttente carnet={carnet} /> : null}
             </aside>
             <footer className="gl-projection__faits" data-testid="gl-projection-faits">
               {/* Au camp : ce qui change au chapitre suivant, pour toute la classe. */}
@@ -818,7 +1103,7 @@ function ProjectionQuestion({ question, equipe }) {
  * L'erreur du jour d'Olu, en bloc fixe au-dessus du plateau : la tête d'Olu, « Olu : « … » » et,
  * dessous, l'appel à la trouver ; puis l'équipe qui l'a trouvée et la correction en italique.
  */
-function ProjectionErreurOlu({ erreur }) {
+function ProjectionErreurOlu({ erreur, designer = null }) {
   const { narrator } = useGlNarrator();
   return (
     <section
@@ -848,9 +1133,28 @@ function ProjectionErreurOlu({ erreur }) {
                 className="gl-projection__olu-correction"
                 data-testid="gl-projection-olu-correction"
               >
-                {erreur.equipe ? <strong>{erreur.equipe} a trouvé ! </strong> : null}
+                {erreur.equipe ? <strong>{erreur.equipe} a trouvé : </strong> : null}
                 <em>{erreur.correction}</em>
               </p>
+            ) : designer ? (
+              // Projection pilotée : le prof désigne l'équipe d'un toucher (`oluCorrige`).
+              <div className="gl-projection__olu-designer" data-testid="gl-projection-olu-designer">
+                <p className="gl-projection__olu-appel">{OLU_QUI_LA_TROUVEE}</p>
+                <div className="gl-projection__olu-equipes">
+                  {designer.equipes.map((t) => (
+                    <GLButton
+                      key={t.id}
+                      type="button"
+                      variant="secondary"
+                      className="gl-projection__olu-equipe"
+                      disabled={designer.occupe}
+                      onClick={() => designer.onDesigner(t.id)}
+                    >
+                      {t.name}
+                    </GLButton>
+                  ))}
+                </div>
+              </div>
             ) : (
               <p className="gl-projection__olu-appel">{OLU_ERREUR_APPEL}</p>
             )}

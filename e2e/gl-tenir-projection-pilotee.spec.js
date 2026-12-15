@@ -22,6 +22,7 @@ const TABLEAU = { viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 
 const GL = { 'X-Foretmap-Product': 'gl' };
 const INTERDITS = /faux|raté|perdu|monstre|ennemi|attaque|poursui|classement|corbeau|krâ|kraa/i;
 const CAPTURES = 'docs/captures/gl-tableau/l6';
+const CAPTURES_LOT = 'docs/captures/gl-recette/projection-3';
 /** Un point du paysage loin des zones d'exemple (cz-p1-01 vers (0,35 ; 0,30), cz-p1-02 vers (0,55 ; 0,30)). */
 const LOIN = { x: 0.9, y: 0.12 };
 
@@ -69,6 +70,26 @@ async function toucher(page, p) {
     .first()
     .boundingBox();
   await page.mouse.click(image.x + image.width * p.x, image.y + image.height * p.y);
+}
+
+/** Appui long d'une seconde sur un geste du prof (`DEC-129`) : relâché après 1,2 s. */
+async function maintenir(page, bouton) {
+  await bouton.scrollIntoViewIfNeeded();
+  await bouton.hover();
+  await page.mouse.down();
+  await page.waitForTimeout(1_200);
+  await page.mouse.up();
+}
+
+/** Deux captures du même écran : 1920 × 1080, puis 1280 × 720. */
+async function capturer(page, nom) {
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${CAPTURES_LOT}/${nom}-1920x1080.png` });
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${CAPTURES_LOT}/${nom}-1280x720.png` });
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.waitForTimeout(300);
 }
 
 /** Réglages du jeu posés par la route du serveur e2e (autre processus : son cache suit). */
@@ -222,17 +243,13 @@ test.describe('GL — lot L6 : la projection pilotée depuis le poste du prof', 
     //    puis la sonde arme le plateau projeté.
     const onPasse = page.getByRole('button', { name: 'On passe' });
     const consigneSonde = commande.getByText('Sondez le paysage : touchez un dessin.');
-    let peripetieVue = false;
-    await expect(async () => {
-      if (await onPasse.isVisible()) {
-        if (!peripetieVue) {
-          peripetieVue = true;
-          await page.screenshot({ path: `${CAPTURES}/projection-3-peripetie-1920x1080.png` });
-        }
-        await onPasse.click();
-      }
-      await expect(consigneSonde).toBeVisible({ timeout: 4_000 });
-    }).toPass({ timeout: 60_000 });
+    // La péripétie attend la fin du verdict (file des surcouches) : la consigne de la sonde peut
+    // paraître avant elle, dans la colonne (projection-3). On attend la péripétie, on la passe.
+    await expect(onPasse).toBeVisible({ timeout: 60_000 });
+    await page.screenshot({ path: `${CAPTURES}/projection-3-peripetie-1920x1080.png` });
+    await onPasse.click();
+    await expect(onPasse).toHaveCount(0, { timeout: 20_000 });
+    await expect(consigneSonde).toBeVisible({ timeout: 30_000 });
     await expect(plateau).toHaveClass(/is-armee/);
     await expect(plateau).toHaveAttribute('data-armee', 'sonde');
     await page.waitForTimeout(600);
@@ -292,6 +309,223 @@ test.describe('GL — lot L6 : la projection pilotée depuis le poste du prof', 
     });
 
     await ailleurs.close();
+    await poste.close();
+  });
+
+  test('un tour complet au tableau, sans toucher la console (projection-3)', async ({
+    browser,
+    request,
+  }) => {
+    test.setTimeout(420_000);
+    const ctx = await createTenirGame({ stamp: Date.now(), plateau: 1, playerCount: 8 });
+    await importExempleChasse(db, { game: ctx.game });
+    const gameId = Number(ctx.game.id);
+    const prof = { Authorization: `Bearer ${ctx.adminToken}`, ...GL };
+    profPourNettoyer = prof;
+    const api = (path) => `/api/gl/games/${gameId}${path}`;
+    const lireLeTour = async () =>
+      (await request.get(api('/tenir/tour'), { headers: prof })).json();
+    await regler(request, prof, {
+      'gameplay.tenir_enabled': true,
+      'gameplay.tenir_delai_debat_secondes': 0,
+      // L'erreur du jour d'Olu (comme `gl-tenir-erreur-olu`) : la classe la désigne au tableau.
+      'gameplay.tenir_olu_erreur_du_jour': true,
+    });
+    // Dés physiques saisis au tableau (le chemin est connu), sans péripétie, sans défi de case ni
+    // vent : chaque équipe pose ses dés, la main passe, le voile avance.
+    const profil = await request.put(api('/tenir/profil'), {
+      headers: prof,
+      data: {
+        profil: 'complet',
+        overrides: {
+          surface: 'tableau',
+          des_mode: 'physique',
+          peripeties: false,
+          defis_case: false,
+          vent: false,
+          chapardeur: false,
+        },
+      },
+    });
+    expect(profil.ok(), await profil.text()).toBeTruthy();
+    // Toutes les équipes sur la case 1 : 1 + 1 les pose sur l'Étape (rang 3).
+    await db.execute('UPDATE gl_teams SET position_marker_id = ? WHERE game_id = ?', [
+      ctx.markers[1].id,
+      gameId,
+    ]);
+    // Une page trouvée par les Gnomes A attend son lecteur chez les Licornes.
+    const gnomesA = ctx.teams.find((t) => t.name === 'Gnomes A');
+    const zone = await db.queryOne('SELECT id FROM gl_chasse_zones WHERE zone_key = ?', [
+      'cz-p1-01',
+    ]);
+    await db.execute(
+      `INSERT INTO gl_game_chasse_pages (game_id, zone_id, etat, trouvee_par_team_id, trouvee_at, updated_at)
+       VALUES (?, ?, 'trouvee', ?, NOW(), NOW())
+       ON DUPLICATE KEY UPDATE etat = 'trouvee', trouvee_par_team_id = VALUES(trouvee_par_team_id)`,
+      [gameId, zone.id, gnomesA.id],
+    );
+    await request.get(api('/tenir'), { headers: prof });
+    const jetonProjection = await (
+      await request.post(api('/projection-token'), { headers: prof, data: {} })
+    ).json();
+    const lienProjection =
+      jetonProjection.url || `/?projection=${encodeURIComponent(jetonProjection.token)}`;
+
+    // Le poste du prof : son compte est dans ce navigateur (la console n'est jamais touchée).
+    const poste = await browser.newContext(TABLEAU);
+    const consolePage = await poste.newPage();
+    await preparer(consolePage);
+    await mountGlSession(consolePage, {
+      token: ctx.adminToken,
+      auth: { userType: 'gl_admin', roleSlug: 'gl_admin', displayName: 'MJ e2e' },
+      tab: 'mj',
+    });
+    await expect(consolePage.getByRole('heading', { name: 'Console MJ' })).toBeVisible();
+    const page = await poste.newPage();
+    await preparer(page);
+    await page.goto(lienProjection);
+    const projection = page.getByTestId('gl-projection');
+    const commande = page.getByTestId('gl-projection-commande');
+    const gesteProf = page.getByTestId('gl-projection-geste-prof');
+    await expect(page.getByTestId('gl-projection-interrupteur')).toBeVisible({ timeout: 30_000 });
+
+    // 1. Aucun tour : « Ouvrir le tour », en appui long. Un simple clic ne fait rien.
+    const ouvrir = gesteProf.getByRole('button', { name: 'Ouvrir le tour' });
+    await expect(ouvrir).toBeVisible({ timeout: 30_000 });
+    await expect(gesteProf).toContainText('Maintenir une seconde');
+    expect((await ouvrir.boundingBox()).height).toBeGreaterThanOrEqual(64);
+    await capturer(page, 'prof-1-ouvrir-le-tour');
+    await ouvrir.click();
+    await page.waitForTimeout(1_500);
+    expect((await lireLeTour()).round).toBeFalsy();
+    await maintenir(page, ouvrir);
+    await expect
+      .poll(async () => (await lireLeTour()).round?.phase, { timeout: 20_000 })
+      .toBe('ouverture');
+
+    // 2. Ouverture : « À vous de jouer ».
+    const jouer = gesteProf.getByRole('button', { name: 'À vous de jouer' });
+    await expect(jouer).toBeVisible({ timeout: 30_000 });
+    await maintenir(page, jouer);
+    await expect
+      .poll(async () => (await lireLeTour()).round?.phase, { timeout: 20_000 })
+      .toBe('jeu');
+
+    // 3. La bêtise du jour : « Qui l'a trouvée ? », un toucher désigne l'équipe.
+    const tour = await lireLeTour();
+    const ordre = tour.round.ordre.map(Number);
+    expect(ordre).toHaveLength(4);
+    const nomDe = (id) => ctx.teams.find((t) => Number(t.id) === Number(id)).name;
+    const designer = page.getByTestId('gl-projection-olu-designer');
+    if (tour.round.oluErreur?.texte) {
+      await expect(designer).toContainText("Qui l'a trouvée ?", { timeout: 30_000 });
+      await capturer(page, 'olu-1-qui-l-a-trouvee');
+      await designer.getByRole('button', { name: nomDe(ordre[1]), exact: true }).click();
+      await expect(page.getByTestId('gl-projection-olu-correction')).toContainText(
+        `${nomDe(ordre[1])} a trouvé :`,
+        { timeout: 30_000 },
+      );
+      await expect(designer).toHaveCount(0);
+    }
+
+    // 4. Les quatre équipes : les dés d'abord, puis « Nous avons fini ».
+    for (let i = 0; i < ordre.length; i += 1) {
+      const equipe = ordre[i];
+      await expect
+        .poll(async () => Number((await lireLeTour()).round.equipeActiveId), { timeout: 30_000 })
+        .toBe(equipe);
+      await attendre(page, (timeout) =>
+        expect(commande.getByLabel('Dé 1')).toBeVisible({ timeout }),
+      );
+      if (i === 0) await capturer(page, 'commande-1-lancer');
+      await commande.getByLabel('Dé 1').selectOption('1');
+      await commande.getByLabel('Dé 2').selectOption('1');
+      await commande.getByRole('button', { name: 'Saisir le jet (2)' }).click();
+      // Les dés paraissent avant le geste suivant (`DEC-130`).
+      const fini = commande.getByRole('button', { name: 'Nous avons fini' });
+      await expect(page.getByTestId('gl-projection-des')).toBeVisible({ timeout: 30_000 });
+      await expect(fini).toHaveCount(0);
+      await expect(fini).toBeVisible({ timeout: 30_000 });
+      const fin = page.getByTestId('gl-projection-commande-fin');
+      if (i < ordre.length - 1) {
+        await expect(fin).toContainText(`Main à : ${nomDe(ordre[i + 1])}`);
+      } else {
+        await expect(fin).toContainText('Puis le voile avance');
+      }
+      // « Nous avons fini » est la dernière puce, sous « Fouiller ».
+      const gestes = await commande
+        .locator('button[data-geste]')
+        .evaluateAll((els) => els.map((e) => e.dataset.geste));
+      expect(gestes.at(-1)).toBe('fini');
+      if (i === 0) {
+        await capturer(page, 'commande-2-nous-avons-fini');
+        // Une page trouvée par les Gnomes, lue par une équipe des Licornes, au tableau.
+        await page.getByTestId('gl-projection-page-a-lire').click();
+        const lecteurs = page.getByTestId('gl-projection-lecteurs');
+        await expect(lecteurs).toContainText('Quelle équipe la lit ?');
+        const noms = (await lecteurs.getByRole('button').allInnerTexts()).map((t) => t.trim());
+        expect(noms.sort()).toEqual(['Licornes A', 'Licornes B']);
+        await capturer(page, 'lecture-1-quelle-equipe');
+        await lecteurs.getByRole('button', { name: 'Licornes B' }).click();
+        const lecture = page.getByTestId('gl-projection-commande-lecture');
+        await expect(lecture).toBeVisible({ timeout: 30_000 });
+        await expect(lecture).toContainText('Tenir la page · Licornes B');
+        await expect(page.getByTestId('gl-projection-board')).toHaveClass(/is-question-ouverte/);
+        await capturer(page, 'lecture-2-question');
+        await lecture
+          .getByTestId('gl-tenir-choix')
+          .filter({ hasText: 'Que la forêt respire' })
+          .click();
+        await lecture.getByRole('button', { name: 'Tenir' }).click();
+        await expect(page.getByTestId('gl-projection-commande-retour-lecture')).toBeVisible({
+          timeout: 30_000,
+        });
+        const page1 = await db.queryOne(
+          'SELECT etat, tenue_par_team_id FROM gl_game_chasse_pages WHERE game_id = ? AND zone_id = ?',
+          [gameId, zone.id],
+        );
+        expect(page1.etat).toBe('tenue');
+        expect(Number(page1.tenue_par_team_id)).toBe(
+          Number(ctx.teams.find((t) => t.name === 'Licornes B').id),
+        );
+        await expect(fini).toBeVisible({ timeout: 30_000 });
+      }
+      await expect(projection).not.toContainText(INTERDITS);
+      await fini.click();
+    }
+
+    // 5. La dernière équipe a fini : « Lancer le dé gris », en appui long.
+    const deGris = gesteProf.getByRole('button', { name: 'Lancer le dé gris' });
+    await expect(deGris).toBeVisible({ timeout: 30_000 });
+    await capturer(page, 'prof-2-de-gris');
+    await maintenir(page, deGris);
+    await expect
+      .poll(async () => (await lireLeTour()).round?.phase, { timeout: 20_000 })
+      .toBe('souffle');
+    await expect(page.getByTestId('gl-projection-des')).toBeVisible({ timeout: 30_000 });
+
+    // 6. Après le voile : « Clore le tour » ; la carte « À la prochaine séance », sans indice.
+    const clore = gesteProf.getByRole('button', { name: 'Clore le tour' });
+    await expect(clore).toBeVisible({ timeout: 30_000 });
+    await maintenir(page, clore);
+    await expect
+      .poll(async () => (await lireLeTour()).round?.phase, { timeout: 20_000 })
+      .toBe('clos');
+    const accroche = page.getByTestId('gl-projection-accroche');
+    await expect(accroche).toBeVisible({ timeout: 30_000 });
+    await expect(accroche).not.toContainText('Une page dort encore');
+    await expect(accroche.getByRole('button', { name: 'Ouvrir le tour' })).toBeVisible();
+    await capturer(page, 'prof-3-a-la-prochaine-seance');
+    await expect(projection).not.toContainText(INTERDITS);
+    await expect(projection).not.toContainText('💎');
+
+    // La console n'a servi qu'à porter le compte du prof : aucun geste n'en est parti.
+    const gestesConsole = await db.queryAll(
+      `SELECT event_type FROM gl_game_events WHERE game_id = ? AND event_type = 'turn_change'
+         AND JSON_EXTRACT(COALESCE(payload_json, '{}'), '$.passe') = true`,
+      [gameId],
+    );
+    expect(gestesConsole).toHaveLength(0);
     await poste.close();
   });
 });

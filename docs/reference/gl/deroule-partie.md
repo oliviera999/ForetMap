@@ -120,8 +120,8 @@ d'Olu ? », toucher le nom de l'équipe qui l'a trouvée (la correction s'affich
 
 ### 4. Tour terminé (trente secondes) · « Clore le tour »
 
-- La projection passe sur **« À la prochaine séance »** : la page du jour, l'indice d'une page qui dort encore, les
-  défis à préparer. Laissez-la pendant l'activité (« Voir le plateau » revient au plateau).
+- La projection passe sur **« À la prochaine séance »** : la page du jour et les défis à préparer (jamais un indice de
+  page). Laissez-la pendant l'activité (« Voir le plateau » revient au plateau).
 - Une équipe qui finit l'activité en avance peut jouer aux **défis de la Trame** sur sa tablette.
 
 ### 5. Fin de l'activité (une minute)
@@ -208,11 +208,25 @@ a la main : un élève vient au tableau (souris sans fil, ou tableau interactif)
 - répond à la question de la case (« Répondre à la question », puis les choix en grandes lignes, « Valider ») ;
 - sonde après une bonne réponse (le paysage s'arme seul : « Sondez le paysage : touchez un dessin. ») ;
 - fouille (« Fouiller », puis toucher le dessin ; « Arrêter de fouiller ») ;
-- passe une péripétie (« On passe »).
+- passe une péripétie (« On passe ») ;
+- fait lire une page trouvée par l'autre peuple : toucher la page dans « Pages à faire tenir », puis « Quelle équipe la
+  lit ? » (seules les équipes de l'autre peuple sont proposées) ; la question de lecture s'affiche en grand ;
+- finit son tour : « Nous avons fini », dessous « Main à : {équipe} » (pour la dernière équipe, « Puis le voile
+  avance »). Le bouton paraît une fois les dés lancés et la question de case répondue ou tentée ; les fouilles et la
+  sonde restantes restent au-dessus.
+
+Les boutons de la projection sont en haut de la colonne de droite : le plateau se touche en entier. À un jet, la
+projection montre d'abord les dés, puis le total, puis le pion qui avance, et seulement ensuite le geste suivant.
+
+**Vos gestes au tableau**, en appui long d'une seconde (un anneau se remplit, « Maintenir une seconde » dessous ;
+relâché avant, rien ne part) : « Ouvrir le tour », « À vous de jouer », « Lancer le dé gris » (après « Nous avons fini »
+de la dernière équipe), « Clore le tour ». Sous l'erreur d'Olu : « Qui l'a trouvée ? » et un bouton par équipe (un
+toucher). Avec le réglage « Sablier du tour : passer au souffle à la fin », la projection passe au souffle d'elle-même.
 
 L'interrupteur **« Les élèves jouent au tableau »**, en haut de la projection, coupe ces boutons (la projection redevient
-un simple affichage). Le même lien ouvert sur un **autre** ordinateur reste en lecture seule. Les sorts, « Le voile »,
-« Équipe suivante » et les corrections restent à votre console.
+un simple affichage). Le même lien ouvert sur un **autre** ordinateur reste en lecture seule. Les sorts, « Passer » (avec
+son motif), « Le voile dort », le bilan Team Spirit, les absences, les corrections et le dé gris lancé avec un vrai
+dé restent à votre console.
 
 **Ce que la classe voit à la projection** : le geste attendu (« Licornes A : lancez les dés »), l'ordre du tour et le
 sablier de l'équipe ; les dés qui roulent puis l'addition (« 5 + 3 = 8 ») ; l'arrivée et l'effet de la case ; les cases
