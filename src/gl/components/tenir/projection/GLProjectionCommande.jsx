@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { apiGL } from '../../../services/apiGL.js';
 import { useGlTenirTour } from '../../../hooks/useGlTenirTour.js';
 import { useGlQuestionDeCase } from '../../../hooks/useGlQuestionDeCase.js';
@@ -199,9 +199,10 @@ export function GLProjectionCommande({
     questionPosee: questionPosee && !questionCase,
   });
 
-  // Une question de la commande est à l'écran : la projection floute son plateau.
+  // Une question de la commande est à l'écran : la projection floute son plateau — avant la
+  // peinture (effet de mise en page), pour que le dessin ne se lise jamais, même une image.
   const questionOuverte = !!questionCase || !!questionPage;
-  useEffect(() => {
+  useLayoutEffect(() => {
     onQuestion?.(questionOuverte);
   }, [questionOuverte, onQuestion]);
 
