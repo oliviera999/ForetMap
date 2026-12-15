@@ -38,7 +38,7 @@
         {
           "code": "DEC",
           "nom": "Décomposeurs du sol",
-          "precision": "champignons, bactéries, vers et petites bêtes de la litière",
+          "precision": "champignons et bactéries du sol",
           "role": "decomposeur",
           "generique": true
         },
@@ -174,7 +174,7 @@
         {
           "code": "DEC",
           "nom": "Décomposeurs du sol",
-          "precision": "champignons, bactéries, vers et petites bêtes de la litière",
+          "precision": "champignons et bactéries du sol",
           "role": "decomposeur",
           "generique": true
         },

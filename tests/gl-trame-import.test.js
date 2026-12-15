@@ -94,7 +94,7 @@ test('jeu d’exemple : à blanc sans écriture, puis réel et idempotent', asyn
     aClasser: 6,
     rangerFamilles: 2,
     rangerJeux: 3,
-    rangerCartes: 24,
+    rangerCartes: 25, // DEC-131 : « Bactéries du sol » rejoint le jeu de la savane.
     adaptations: 2,
     adaptationCartes: 18,
     adaptationLiens: 12,

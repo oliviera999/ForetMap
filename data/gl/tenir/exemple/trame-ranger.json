@@ -15,12 +15,12 @@
         {
           "code": "consommateur",
           "nom": "Consommateur",
-          "aide": "mange d'autres êtres vivants, vivants ou morts"
+          "aide": "mange d'autres êtres vivants, ou leurs restes"
         },
         {
           "code": "decomposeur",
           "nom": "Décomposeur",
-          "aide": "transforme la matière morte et la rend au sol"
+          "aide": "champignon ou bactérie : transforme la matière morte en éléments pour le sol"
         }
       ]
     },
@@ -87,8 +87,8 @@
         {
           "code": "DEC-TERMITES",
           "nom": "Termites du bois mort",
-          "categorie": "decomposeur",
-          "pourquoi": "Ils mangent le bois mort et le rendent au sol.",
+          "categorie": "consommateur",
+          "pourquoi": "Ils mangent le bois mort : ce sont des consommateurs, et leurs déchets nourrissent les décomposeurs.",
           "generique": true
         }
       ],
@@ -141,14 +141,21 @@
         {
           "code": "SP0109",
           "nom": "Termite (Macrotermes)",
-          "categorie": "decomposeur",
-          "pourquoi": "Il transforme l'herbe sèche et le bois mort : la matière retourne au sol."
+          "categorie": "consommateur",
+          "pourquoi": "Il mange l'herbe sèche et le bois mort : c'est un consommateur. Il cultive même un champignon dans sa termitière pour l'aider à digérer."
         },
         {
           "code": "DEC-BOUSIER",
           "nom": "Bousier",
+          "categorie": "consommateur",
+          "pourquoi": "Ce scarabée mange les bouses et les enterre : c'est un consommateur, qui apporte la matière aux décomposeurs du sol.",
+          "generique": true
+        },
+        {
+          "code": "DEC-BACTERIES",
+          "nom": "Bactéries du sol",
           "categorie": "decomposeur",
-          "pourquoi": "Ce scarabée enterre et mange les bouses : il les rend au sol, où les plantes les reprennent.",
+          "pourquoi": "Invisibles, elles transforment ce qui reste de l'herbe, des bouses et des animaux morts en éléments que les racines reprennent.",
           "generique": true
         }
       ],
