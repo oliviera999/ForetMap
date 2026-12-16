@@ -28,7 +28,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-recette-integrati
 | `tablette-5` | ecrans | 1 | `console-1` | fumée | Opus | fusionné (`03753caf3`) |
 | `projection-3` | projection | 2 | — | fumée | Opus | fusionné (`b458072de`) ; reprise fusionnée (`3ff5c39ec`, e2e de l'escalier) |
 | `des-1` | ecrans | 2 | — | fumée | Opus | fusionné (`677cb76ad`) |
-| `veillee-donnees` | donnees | 3 | — | fumée | Opus | fusionné (20 h 21) |
+| `veillee-donnees` | donnees | 3 | — | fumée | Opus | fusionné (`fecb6333e`) |
 | `veillee-1` | veillee | 3 | `veillee-donnees` | seuils | Opus | fusionné (`8cd2c0a19`) ; vérificateur vert |
 
 Sessions de lot lancées : 8 sur 8. Reprises lancées : 1 sur 3 (`projection-3`, e2e obsolète).
