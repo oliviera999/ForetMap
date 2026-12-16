@@ -20,10 +20,10 @@ chiffres peut être demandé pour une écriture en prod).
    « avant » et « après »).
 2. Sur une partie de test : regarder le voile sur la tablette et la projection (plateau 2, sable) ; ouvrir une fiche
    d'espèce et lancer sa question de validation (le fond doit être flouté comme le plateau).
-3. **Les médaillons d'Olu** : quatre images dans la médiathèque, clés `GL_olu_portrait_p1` (otocyon), `_p2` (fennec),
-   `_p3` (renard roux, la copie du médaillon actuel suffit), `_p4` (renard roux boréal) ; même cadre de laiton, même
-   pose, même sac et même boussole que `GL_olu_portrait`. Tant qu'une clé manque, l'écran garde le médaillon actuel.
-   Claude peut préparer les prompts Gemini (skill `gl-visuels-gemini`).
+3. **Les médaillons d'Olu** : faits le 16/12 avec Gemini (le médaillon actuel comme seule référence) et versés avec le
+   kit dans `data/gl/medias-table/` (`GL_olu_portrait_p1` otocyon, `_p2` fennec, `_p3` renard roux = copie du
+   médaillon actuel, `_p4` renard roux boréal). Le semis les pose dans la médiathèque au déploiement. Rien à faire,
+   sauf les regarder ; pour en changer un, téléverse une autre image sous le même nom dans la médiathèque G&L.
 
 ## Après la vague 2 (projection)
 

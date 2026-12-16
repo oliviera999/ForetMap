@@ -40,8 +40,11 @@ Décisions : `DEC-139`, `DEC-142`. Textes : `sources/textes.md`, section 5. Audi
    `GL_olu_portrait_p1` (otocyon), `_p2` (fennec), `_p3` (renard roux), `_p4` (renard roux boréal, taïga et toundra) ;
    **repli** sur `GL_olu_portrait` quand la clé n'existe pas dans la médiathèque (`useIconePeinte` rend rien), puis sur
    le portrait actuel (`MascotSpeaker`) comme aujourd'hui. Branche la prop sur la tablette d'équipe
-   (`GLTenirEcranEquipe` → bulle d'Olu) ; la projection la branchera dans `projection-4`. Aucune image n'est ajoutée
-   par ce lot : Oliv les verse (`OLIV.md`).
+   (`GLTenirEcranEquipe` → bulle d'Olu) ; la projection la branchera dans `projection-4`. Les quatre images sont déjà
+   dans `data/gl/medias-table/` (`GL_olu_portrait_p1.png` à `_p4.png`, 512 × 512, fond transparent, versées avec le
+   kit le 16/12) : le semis de la médiathèque (`lib/glMediasTableSeed.js`) les pose au démarrage du serveur quand la
+   clé manque. Ce lot n'ajoute ni ne retouche aucune image ; il vérifie seulement, sur le banc local, que les quatre
+   clés se résolvent après `npm run db:migrate`.
 
 ## Ce qui ne change pas
 

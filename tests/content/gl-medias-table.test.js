@@ -2,7 +2,7 @@
 
 /**
  * Matières de la table de jeu G&L (`data/gl/medias-table/`, DEC-119), semées au démarrage
- * par `lib/glMediasTableSeed.js`. Contrôle statique du dossier : les 41 images du kit sont
+ * par `lib/glMediasTableSeed.js`. Contrôle statique du dossier : les 45 images du kit (41 du 24/11, 4 médaillons d'Olu du 16/12) sont
  * là, chacune sous une clé distincte, et chaque clé que le front demande par
  * `img('GL_…')` dans `src/gl/` a son fichier — sinon elle resterait sur son repli.
  */
@@ -26,8 +26,8 @@ function walk(dir, out = []) {
   return out;
 }
 
-test('les 41 images du kit, sous des clés distinctes préfixées GL_', () => {
-  assert.strictEqual(FILES.length, 41, FILES.join(', '));
+test('les 45 images du kit, sous des clés distinctes préfixées GL_', () => {
+  assert.strictEqual(FILES.length, 45, FILES.join(', '));
   for (const name of FILES) assert.match(name, /^GL_[a-z0-9_]+\.(png|webp)$/, name);
   assert.strictEqual(new Set(KEYS).size, KEYS.length, 'deux fichiers donneraient la même clé');
 });

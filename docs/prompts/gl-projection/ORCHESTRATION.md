@@ -246,5 +246,5 @@ Un lot qui rend `faite` avec une liste « À relire par Oliv » (textes proposé
 Quand la vague 2 est sur `main` et déployée (ou que plus rien ne peut avancer) : un message court, en français,
 tutoiement : ce qui est en prod (version), les lots faits et laissés, les descriptions de cases posées et celles que la
 garde a laissées, les captures à regarder (`docs/captures/gl-projection/<lot>/`, en 1024 × 768 et 1280 × 800 d'abord),
-les textes à relire, ce qui reste à Oliv (`OLIV.md`, section « Après le chantier », dont les quatre médaillons
-d'Olu), les écritures faites en prod. Mets `ETAT.md` à jour une dernière fois.
+les textes à relire, ce qui reste à Oliv (`OLIV.md`, section « Après le chantier » ; les quatre médaillons
+d'Olu sont dans `data/gl/medias-table/` : dis s'ils se résolvent en prod), les écritures faites en prod. Mets `ETAT.md` à jour une dernière fois.
