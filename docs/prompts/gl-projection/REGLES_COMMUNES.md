@@ -205,6 +205,13 @@ dis-le.
 
 Lint, format, tests et build t'aident à trouver une erreur ; lance-les (section 6). Ils ne remplacent pas le banc.
 
+**Budget de l'écran de connexion G&L** (constaté le 16/12 sur `main` = `1a8922c`) : `npm run check:bundle` est déjà
+rouge au départ (`gl.html`, CSS 313 Ko pour un plafond de 304 Ko, depuis la vague 3 du chantier « recette »). Ce
+n'est pas à toi de le réparer, mais **ne l'aggrave pas** : un style propre à la projection, au voile, à la carte de la
+case ou au flou va dans une feuille chargée avec l'écran de jeu ou de projection, jamais dans une feuille que l'écran de
+connexion charge. Écris dans ton rapport le chiffre CSS de `gl.html` avant et après ton lot ; s'il monte, dis
+pourquoi. L'orchestratrice décide à l'intégration (chargement à la demande ou plafond relevé et justifié).
+
 ## 6. Fin de session
 
 1. Vérifications : `npm run lint && npm run format:check`, `npm run test:ui`, `npm test`, `npm run test:content` si tu
