@@ -1,7 +1,7 @@
 # Lot `olu-1` — Olu : médaillon par monde, file en pause, « première fois » dite une fois
 
 Couloir `olu` · vague 1 · attend : — · banc : fumée · migration : — · Opus, effort élevé.
-Décisions : `DEC-139`, `DEC-142`. Textes : `sources/textes.md`, section 5. Audit : `sources/audit.md`, § 7.
+Décisions : `DEC-139`, `DEC-142`, `DEC-145`. Textes : `sources/textes.md`, section 5. Audit : `sources/audit.md`, § 7.
 
 ## Constat (code lu sur `1a8922c`, journal de la partie 24 lu en prod le 16/12)
 
@@ -37,11 +37,11 @@ Décisions : `DEC-139`, `DEC-142`. Textes : `sources/textes.md`, section 5. Audi
    (`npm run test:content`). `olu-96`, `olu-97` : `"actif": false`.
 4. **Médaillon par monde** (`DEC-142`) : `GLOluBulle` choisit la clé de médiathèque selon le numéro de plateau du
    chapitre (`gameState.game.chapter_plateau_number`, passé par l'écran : nouvelle prop `plateau`) :
-   `GL_olu_portrait_p1` (otocyon), `_p2` (fennec), `_p3` (renard roux), `_p4` (renard roux boréal, taïga et toundra) ;
+   `GL_olu_portrait_p1` (otocyon), `_p2` (fennec), `_p3` (renard roux), `_p4` (renard polaire, taïga et toundra, `DEC-145`) ;
    **repli** sur `GL_olu_portrait` quand la clé n'existe pas dans la médiathèque (`useIconePeinte` rend rien), puis sur
    le portrait actuel (`MascotSpeaker`) comme aujourd'hui. Branche la prop sur la tablette d'équipe
    (`GLTenirEcranEquipe` → bulle d'Olu) ; la projection la branchera dans `projection-4`. Les quatre images sont déjà
-   dans `data/gl/medias-table/` (`GL_olu_portrait_p1.png` à `_p4.png`, 512 × 512, fond transparent, versées avec le
+   dans `data/gl/medias-table/` (`GL_olu_portrait_p1.png` à `_p4.png`, 512 × 512 ; `GL_olu_portrait_p4_taiga.png`, le renard roux boréal, n'est pas branché ; fond transparent, versées avec le
    kit le 16/12) : le semis de la médiathèque (`lib/glMediasTableSeed.js`) les pose au démarrage du serveur quand la
    clé manque. Ce lot n'ajoute ni ne retouche aucune image ; il vérifie seulement, sur le banc local, que les quatre
    clés se résolvent après `npm run db:migrate`.

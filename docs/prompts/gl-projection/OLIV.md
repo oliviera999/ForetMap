@@ -6,7 +6,7 @@ chiffres peut être demandé pour une écriture en prod).
 
 ## Avant de lancer
 
-1. Fusionner la PR du kit (elle vaut feu vert pour `DEC-137` à `DEC-144`). Pour retirer un lot : le dire à Claude
+1. Fusionner la PR du kit (elle vaut feu vert pour `DEC-137` à `DEC-145`). Pour retirer un lot : le dire à Claude
    avant, il sort du kit.
 2. Ouvrir une session Claude Code sur `oliviera999/ForetMap`, droit de pousser, Opus, effort élevé, le connecteur
    `foretmap` dans la session, et y coller le bloc de `claude/PROMPT_Opus_orchestration_GL_projection.md` (projet
@@ -22,7 +22,7 @@ chiffres peut être demandé pour une écriture en prod).
    d'espèce et lancer sa question de validation (le fond doit être flouté comme le plateau).
 3. **Les médaillons d'Olu** : faits le 16/12 avec Gemini (le médaillon actuel comme seule référence) et versés avec le
    kit dans `data/gl/medias-table/` (`GL_olu_portrait_p1` otocyon, `_p2` fennec, `_p3` renard roux = copie du
-   médaillon actuel, `_p4` renard roux boréal). Le semis les pose dans la médiathèque au déploiement. Rien à faire,
+   médaillon actuel, `_p4` renard polaire ; le renard roux boréal est gardé sous `_p4_taiga`, non utilisé). Le semis les pose dans la médiathèque au déploiement. Rien à faire,
    sauf les regarder ; pour en changer un, téléverse une autre image sous le même nom dans la médiathèque G&L.
 
 ## Après la vague 2 (projection)

@@ -7,8 +7,9 @@ onglets et des moments, portrait d'Olu) et les 6 de « Mon sac » (`GL_icone_sac
 
 Le 16/12/2026, les quatre médaillons d'Olu par monde (chantier « projection », `DEC-142`), faits avec Gemini à partir
 de `GL_olu_portrait` : `GL_olu_portrait_p1` (otocyon, savane), `GL_olu_portrait_p2` (fennec, Sahara),
-`GL_olu_portrait_p3` (renard roux, copie de `GL_olu_portrait`), `GL_olu_portrait_p4` (renard roux boréal, taïga ;
-oreilles plus petites, loi d'Allen). 512 × 512, fond transparent, même cadre de laiton, même sac et même boussole.
+`GL_olu_portrait_p3` (renard roux, copie de `GL_olu_portrait`), `GL_olu_portrait_p4` (renard polaire, toundra ; les
+plus petites oreilles du set, loi d'Allen ; `DEC-145`) et `GL_olu_portrait_p4_taiga` (renard roux boréal, taïga ; gardé,
+non branché). 512 × 512, fond transparent, même cadre de laiton, même sac et même boussole.
 
 Le nom du fichier est la clé de la médiathèque (le front les cherche par `img('GL_…')`, sans tenir compte du préfixe
 `GL_`). Au 08/12/2026, la médiathèque de prod n'en contenait aucune : le chantier « interface joueurs » (lot

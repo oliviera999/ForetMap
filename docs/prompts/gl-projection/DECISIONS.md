@@ -22,13 +22,14 @@ jour. Heures de Casablanca.
 | `DEC-141` | 11 h 07 | « Quand une question hors plateau est posée, il faut le même floutage d'arrière plan que sur le plateau. » | Un seul flou pour toutes les questions, celui du plateau pendant une question de case : tablette (lecture d'une page et sa question), questions de validation, projection en lecture seule pendant une question de zone ou de lecture. | `flou-1`, `projection-4` |
 | `DEC-142` | 12 h 13 | « boréal » | Médaillon d'Olu au plateau 4 : le renard roux boréal. | `olu-1` |
 | `DEC-143` | 12 h 13 | « pas forcément pour les tablettes, je ne l'ai pas mais c'est pas du HD » | Au tableau, les équipes n'ont pas forcément de tablette. Le vidéoprojecteur de la salle n'est pas en HD (résolution exacte non relevée) : la projection se conçoit et se vérifie d'abord en 1024 × 768 et 1280 × 800, puis 1280 × 720 et 1920 × 1080. | `projection-4`, `case-1` |
+| `DEC-145` | 14 h 51 (à la voix) | « C'est un renard polaire. » ; « Ouais, j'en veux un en plus pour la toundra. Mais euh, ce sera celui-là qui sera utilisé pour le plateau 4. » | Médaillon d'Olu au plateau 4 : le **renard polaire** (`GL_olu_portrait_p4`), pour la taïga comme pour la toundra. Le renard roux boréal reste dans la médiathèque (`GL_olu_portrait_p4_taiga`), sans être utilisé. Remplace la ligne « P4 » de `DEC-142`. | `olu-1` |
 | `DEC-144` | 12 h 13 | « Fais les réécritures et prépare le prompt orchestrateur » | 40 descriptions de cases réécrites (P2 à P4 : 38 au « tu » ou à consigne, 2 qui nomment « la Grise », refusée par le filtre du dépôt), versées par migration gardée par l'ancien texte. Chantier « projection » en deux vagues. | tous |
 
 ## Choix de Claude, retirables
 
 - Six lots, cinq couloirs, deux vagues ; Opus partout ; effort élevé sauf `cases-textes` et `flou-1` (moyen).
-- **P4 : un seul médaillon** (renard roux boréal) pour la taïga et la toundra. Oliv a dit « boréal » ; le contexte
-  du projet nommait aussi le renard polaire pour la toundra : à confirmer, un médaillon de plus se branche sans code.
+- **P4 : un seul médaillon** pour la taïga et la toundra : le renard polaire depuis `DEC-145` (le renard roux boréal
+  de `DEC-142` est gardé sous `GL_olu_portrait_p4_taiga`, non branché).
 - Médaillons P1 otocyon, P2 fennec, P3 renard roux (le médaillon actuel) : du contexte du projet (§ 3, loi d'Allen).
 - Grille « le plateau d'abord » : colonne de 24 vw, police `min(1.4vw, 2.5vh)`, plancher de lecture 0,85 em ; bascule
   4:3 sous un rapport de 3:2 (plateau pleine largeur, bande basse).
