@@ -2,7 +2,9 @@
 
 Couloir `projection` · vague 2 · attend : `olu-1`, `flou-1` · banc : fumée · migration : — · Opus, effort élevé.
 Décisions : `DEC-137` (titre, faits, jetons), `DEC-139` (Olu unique), `DEC-141` (flou en lecture seule), `DEC-143`
-(pas de tablette au tableau, vidéoprojecteur non HD). D7 tient (aucun indice en projection). Audit : `sources/audit.md`,
+(pas de tablette au tableau, vidéoprojecteur non HD), `DEC-148` (indices de l'équipe active au tableau pendant sa fouille,
+étape 11), `DEC-149` et `DEC-152` (règles, étape 10). D7 tient en lecture seule (aucun indice en projection quand les
+équipes ont leur tablette). Audit : `sources/audit.md`,
 § 2 à 5, § 7 (O2, O4, O5), § 10.2 ; maquettes `Projection_carte_de_la_case_voile_A.jpg` (sans la carte, qui est
 `case-1`) et `Projection_question_de_zone_flou.jpg`. Textes : `sources/textes.md`, sections 3 et 4.
 
@@ -80,7 +82,24 @@ Décisions : `DEC-137` (titre, faits, jetons), `DEC-139` (Olu unique), `DEC-141`
    `sources/textes.md`, section 4. Aucun moment fort du voile ne reste par-dessus après le passage à `clos` (vérifie).
 10. **Règles** : réécris `docs/GL_TENIR_A_DEUX_REGLES.md`, § 3, « La projection » (bandeau, colonne, Olu, jetons,
     plus de faits marquants, flou en lecture seule, plus la phrase « La projection et la console du prof ne changent
-    pas » de `DEC-107` pour la projection) ; `docs/reference/gl/guide-du-mj.md`, « La projection ».
+    pas » de `DEC-107` pour la projection) ; `docs/reference/gl/guide-du-mj.md`, « La projection ». Dans le même
+    passage des règles : (a) les lignes l. 26 et 445 qui disent encore « Lancer 2 dés » / « Pas maintenant » prennent
+    le texte de `rapports/des-1.md`, « Pour les règles » (chantier « recette », `DEC-149`) ; (b) § M9 et § 13 :
+    `questions_spirale` **10** (« une question sur dix »), prod 10 ; `surface` prod **tableau** ; `chapardeur` prod
+    **true** (« rallumé le 16/12/2026 ») ; `delai_fiche_secondes` prod 3 600 inchangé (`DEC-152`) ; (c) la règle D7
+    (« pas d'indices en projection ») reçoit son exception de l'étape 11 (`DEC-148`).
+11. **Indices au tableau pendant la fouille** (`DEC-148`, Oliv, 16/12 : « Indices dans la colonne ») : en surface
+    **tableau** (pilotée), pendant la fouille ou la sonde de l'équipe active, l'étage (3) de la colonne montre, à la
+    place des cases à venir, « Les indices de {équipe} », puis les indices des pages qui dorment encore, numérotés,
+    texte entier, 0,9 em (la même liste que la carte du moment de la tablette, `DEC-106`, même source et même
+    ordre) ; coupés en fondu si trop longs, jamais de défilement. La liste disparaît dès la fin de la fouille (geste
+    « Arrêter de fouiller », fouilles épuisées, question de zone posée, changement d'équipe ou de phase). En 4:3, elle
+    prend la place de la bande basse le temps de la fouille. **En lecture seule (surface tablette), rien ne change** :
+    D7 tient, l'équipe a ses indices sur sa tablette. Aucun polygone, aucune zone, aucun état « chaud / froid » n'est
+    ajouté à l'écran. Avec ces indices, la ligne d'Olu `olu-pf-chercher` (« … lisez un indice, puis touchez le paysage
+    là où il vous mène ») devient juste au tableau : ne la change pas. Test e2e : surface tableau, fouille de l'équipe
+    active → liste visible avec le bon nombre d'indices ; fin de fouille → liste partie ; surface tablette → jamais de
+    liste ; captures 1024 × 768, 1280 × 800, 1920 × 1080.
 
 ## Ce qui ne change pas
 

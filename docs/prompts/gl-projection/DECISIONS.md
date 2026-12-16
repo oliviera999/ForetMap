@@ -24,12 +24,20 @@ jour. Heures de Casablanca.
 | `DEC-143` | 12 h 13 | « pas forcément pour les tablettes, je ne l'ai pas mais c'est pas du HD » | Au tableau, les équipes n'ont pas forcément de tablette. Le vidéoprojecteur de la salle n'est pas en HD (résolution exacte non relevée) : la projection se conçoit et se vérifie d'abord en 1024 × 768 et 1280 × 800, puis 1280 × 720 et 1920 × 1080. | `projection-4`, `case-1` |
 | `DEC-145` | 14 h 51 (à la voix) | « C'est un renard polaire. » ; « Ouais, j'en veux un en plus pour la toundra. Mais euh, ce sera celui-là qui sera utilisé pour le plateau 4. » | Médaillon d'Olu au plateau 4 : le **renard polaire** (`GL_olu_portrait_p4`), pour la taïga comme pour la toundra. Le renard roux boréal reste dans la médiathèque (`GL_olu_portrait_p4_taiga`), sans être utilisé. Remplace la ligne « P4 » de `DEC-142`. | `olu-1` |
 | `DEC-146` | 14 h 52 (à la voix) | « Ouais, bah option un pour le CSS, je suis d'accord. » | Le CSS de l'écran de connexion G&L (313 Ko pour un plafond de 304) s'allège au lieu de relever le plafond : `gl-tenir.css` et `gl-table.css` chargées avec l'application, plus à la connexion (essai de Claude : 221 Ko) ; plafond abaissé (cliquet). | `css-1` |
+| `DEC-148` | 15 h 30 (questions) | « Indices dans la colonne » | Au tableau (surface tableau, pilotée), pendant la fouille ou la sonde de l'équipe active, ses indices s'affichent dans la colonne de la projection ; en lecture seule, D7 tient. `olu-pf-chercher` devient juste. | `projection-4` |
+| `DEC-149` | 15 h 30 (questions) | « Contenus et règles » | Corrections scientifiques (biocénose P1, termite, défi « recycleurs », lion « troupe », deux indices de Réparer, réécritures de `veillee-donnees`) ; règles des dés à jour. | `cases-textes`, `projection-4` |
+| `DEC-150` | 15 h 45 (questions) | « Tout appliquer » (pistes) | Trois pistes réordonnées, seize phrases ajoutées aux ressources visées. | `cases-textes` |
+| `DEC-151` | 15 h 45 (questions) | « Appliquer les réécritures » | Six questions avec « attaqu… » réécrites. | `cases-textes` |
+| `DEC-152` | 15 h 45 (questions) | « Garder 1 heure » ; « Tableau » ; « Le rallumer » ; « 10 % » | Réglages : verrou des fiches 1 h (inchangé) ; surface par défaut tableau, chapardeur rallumé, spirale 10 % — **posés en prod par Claude le 16/12** ; défaut du dépôt pour la spirale à 10. | `cases-textes`, `projection-4` |
+| `DEC-153` | 15 h 45 (questions) | « Ce qui fait tenir » | Accroche de connexion : « De l'équateur au pôle, découvre ce qui fait tenir le monde vivant. » | `css-1` |
+| `DEC-154` | 15 h 30 (questions) | « Images en WebP » | Images de la table en WebP, remplacement prudent en prod (empreinte du PNG livré). | `medias-2` |
+| `DEC-155` | 15 h 30 (questions) | « Alléger la tablette » | Chargement à la demande dans le shell connecté, plafond posé. | `allege-2` |
 | `DEC-147` | 14 h 58 (à la voix) | « Oui, là c'est éteint. » | `olu-96` et `olu-97` (lignes d'arrivée de l'ancien jeu, jamais dites) passent `actif: false` : choix de Claude validé par Oliv. | `olu-1` |
 | `DEC-144` | 12 h 13 | « Fais les réécritures et prépare le prompt orchestrateur » | 40 descriptions de cases réécrites (P2 à P4 : 38 au « tu » ou à consigne, 2 qui nomment « la Grise », refusée par le filtre du dépôt), versées par migration gardée par l'ancien texte. Chantier « projection » en deux vagues. | tous |
 
 ## Choix de Claude, retirables
 
-- Sept lots, six couloirs, deux vagues ; Opus partout ; effort élevé sauf `cases-textes`, `flou-1` et `css-1` (moyen).
+- Neuf lots, sept couloirs, deux vagues ; Opus partout ; effort élevé sauf `flou-1`, `css-1` et `medias-2` (moyen).
 - **P4 : un seul médaillon** pour la taïga et la toundra : le renard polaire depuis `DEC-145` (le renard roux boréal
   de `DEC-142` est gardé sous `GL_olu_portrait_p4_taiga`, non branché).
 - Médaillons P1 otocyon, P2 fennec, P3 renard roux (le médaillon actuel) : du contexte du projet (§ 3, loi d'Allen).
@@ -48,7 +56,7 @@ jour. Heures de Casablanca.
 
 ## En attente d'Oliv (hors chantier)
 
-- **Indices au tableau sans tablette** : D7 interdit les indices en projection, et `DEC-143` dit que les équipes
+- **Réglé** (`DEC-148`) — **Indices au tableau sans tablette** : D7 interdit les indices en projection, et `DEC-143` dit que les équipes
   n'ont pas forcément de tablette ; au tableau sans tablette, la fouille se joue donc sans indice. Options : une feuille
   d'indices imprimée par chapitre ; les indices des pages qui dorment dans la colonne de la projection pendant la
   fouille de l'équipe active (défait D7 en partie) ; rien. Tant que ce n'est pas tranché, `olu-pf-chercher` (« lisez un

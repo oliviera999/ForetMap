@@ -54,3 +54,10 @@ verrou), e2e ForêtMap qui ouvrent une question de validation, banc fumée.
 ## À poser en prod
 
 Rien.
+
+## Ajout du 16/12 (audit élargi, B8)
+
+**Focus clavier de la veillée** : `src/gl/styles/gl-veillee.css` n'a aucune règle `:focus-visible` (40 dans
+`gl-theme.css`). Parcours la veillée au clavier (Tab) ; si un bouton ou une tuile n'a pas d'anneau visible, ajoute dans
+`gl-veillee.css` un `:focus-visible` qui reprend le jeton d'anneau du thème (même couleur, même épaisseur). Rien d'autre
+ne change ; capture avant / après d'un élément sous le focus.

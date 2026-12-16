@@ -5,7 +5,7 @@ lit `REGLES_COMMUNES.md` et sa fiche.
 
 Calé le 16/12/2026 sur `main` = `1a8922c` (v1.283.0, servie en prod), dernière migration `411`. Né de l'audit de la
 projection du 16/12 (copie : `sources/audit.md` ; projet Claude, `claude/Audit_projection_GL_2026-12-16.md`) et des
-décisions d'Oliv du même jour (`DEC-137` à `DEC-147`, dont « Fais les réécritures et prépare le prompt
+décisions d'Oliv du même jour (`DEC-137` à `DEC-155`, dont « Fais les réécritures et prépare le prompt
 orchestrateur », 12 h 13). Après le chantier « recette » (`docs/prompts/gl-recette/`, fini le 15/12, v1.283.0) : n'en
 relance rien. Parties en prod : 22, 23 et 24 (classe 601), parties de test d'Oliv, live ; aucune séance jouée en
 classe.
@@ -19,8 +19,8 @@ classe.
 - Tu prépares (section 3), tu lances un sous-agent par lot (section 4), tu fusionnes chaque lot fini dans la branche
   d'intégration `claude/gl-projection-integration` (section 6), tu portes chaque vague sur `main` (section 7), tu
   finis le déploiement (section 7 bis), tu rends compte (section 11).
-- **Un seul lot à la fois par couloir** (`donnees`, `olu`, `voile`, `ecrans`, `build`, `projection`), donc six sous-agents
-  de lot au plus ; trois en pratique (section 5, « machine saturée »).
+- **Un seul lot à la fois par couloir** (`donnees`, `olu`, `voile`, `ecrans`, `build`, `medias`, `projection`), donc sept
+  sous-agents de lot au plus ; trois en pratique (section 5, « machine saturée »).
 - **Aucune CI n'est attendue** (Oliv, 24/11 : « Il n'y a que le banc qui fera foi »). Tu fusionnes quand le banc est
   vert ; aucun `gh pr checks`. `gh` GraphQL répond 403 dans une session Claude Code : passe par `git` et `gh api`
   (REST). Cette règle d'Oliv l'emporte sur la phrase de `CLAUDE.md` « la CI de la PR doit être verte avant de
@@ -37,23 +37,26 @@ classe.
 
 ## 2. Le plan
 
-`plan.json` porte ce tableau pour un script. Plafonds : 7 sessions de lot, 3 reprises.
+`plan.json` porte ce tableau pour un script. Plafonds : 9 sessions de lot, 3 reprises.
 
 | Lot | Couloir | Vague | Titre | Attend | Banc | Modèle, effort |
 | --- | --- | --- | --- | --- | --- | --- |
-| `cases-textes` | donnees | 1 | Les descriptions des cases au « vous » (40 cases, P2 à P4) | — | fumée | Opus, moyen |
+| `cases-textes` | donnees | 1 | Les descriptions des cases au « vous » (40 cases, P2 à P4), corrections de contenu | — | fumée | Opus, élevé |
 | `olu-1` | olu | 1 | Olu : médaillon par monde, file en pause, « première fois » dite une fois | — | fumée | Opus, élevé |
 | `voile-1` | voile | 1 | Le voile qui efface (rendu A) | — | fumée | Opus, élevé |
 | `flou-1` | ecrans | 1 | Le même flou derrière toutes les questions (tablette, validation) | — | fumée | Opus, moyen |
 | `css-1` | build | 1 | Alléger le CSS de l'écran de connexion G&L | — | fumée | Opus, moyen |
+| `medias-2` | medias | 1 | Les images de la table en WebP | — | fumée | Opus, moyen |
 | `projection-4` | projection | 2 | La projection « le plateau d'abord » | `olu-1`, `flou-1` | fumée | Opus, élevé |
 | `case-1` | projection | 2 | La carte de la case | `projection-4`, `cases-textes` | fumée | Opus, élevé |
+| `allege-2` | build | 2 | Alléger ce que la tablette charge après le lien de classe | `css-1` | fumée | Opus, élevé |
 
-- **Vague 1 — préalables** (5 lots, indépendants) : données des cases, Olu, voile, flou, CSS de l'écran de connexion
-  (`css-1`, `DEC-146` : `npm run check:bundle` redevient vert). Chacun est visible seul et peut partir en classe.
-- **Vague 2 — la projection** (2 lots, à la suite dans le même couloir).
+- **Vague 1 — préalables** (6 lots, indépendants) : données des cases et corrections de contenu, Olu, voile, flou, CSS de
+  l'écran de connexion (`css-1`, `DEC-146` : `npm run check:bundle` redevient vert), images en WebP (`medias-2`). Chacun est visible seul et peut partir en classe.
+- **Vague 2 — la projection et l'allègement** (3 lots : `projection-4` puis `case-1` dans le même couloir ; `allege-2`
+  en parallèle, couloir `build`).
 
-Une migration : `cases-textes`, étiquette `mig-cases-descriptions`. Numérotation : `REGLES_COMMUNES.md` (section 4,
+Deux migrations, toutes deux de `cases-textes` : étiquettes `mig-cases-descriptions` et `mig-contenus-corrections`. Numérotation : `REGLES_COMMUNES.md` (section 4,
 « Migrations ») et section 6 ci-dessous. Les textes d'élève de tous les lots sont dans `sources/textes.md` et
 `sources/descriptions-cases-p2-p4.json`, mot pour mot.
 

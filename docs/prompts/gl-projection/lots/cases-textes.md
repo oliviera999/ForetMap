@@ -1,7 +1,8 @@
 # Lot `cases-textes` — Les descriptions des cases au « vous »
 
-Couloir `donnees` · vague 1 · attend : — · banc : fumée · migration : `mig-cases-descriptions` · Opus, effort moyen.
-Décisions : `DEC-144` (et `DEC-138`, dont la carte de la case montrera ces textes). Textes : `sources/textes.md`,
+Couloir `donnees` · vague 1 · attend : — · banc : fumée · migrations : `mig-cases-descriptions`, `mig-contenus-corrections` ·
+Opus, effort élevé.
+Décisions : `DEC-144`, `DEC-149` à `DEC-152` (étapes 4 à 9 : `sources/corrections-contenu.md`) (et `DEC-138`, dont la carte de la case montrera ces textes). Textes : `sources/textes.md`,
 section 1, et `sources/descriptions-cases-p2-p4.json`, mot pour mot.
 
 ## Constat (prod lue le 16/12/2026)
@@ -32,6 +33,16 @@ désigne toute la classe) ; deux nomment « la Grise », que le filtre du dépô
    « caravane » au sens d'un groupe autre que la classe ; et que chaque « avant » et « après » figure dans la
    migration. Un test de migration sur base neuve : appliquée deux fois, zéro erreur.
 3. **Instantané du banc** : n'y touche pas (il date du 7/11 et sert au moteur, pas aux textes) ; dis-le.
+4. **Science** (`sources/corrections-contenu.md` § 1, `DEC-149`) : biocénose du plateau 1, termite, défi
+   « recycleurs », lion, deux indices de Réparer, réécritures de `rapports/veillee-donnees.md`.
+5. **Pistes** (§ 2, `DEC-150`) : trois inversions dans `chasse-zones.json`, seize phrases ajoutées aux ressources (deux
+   « à vérifier » / « à écrire » : relis la question avant, et mets-les dans « à relire par Oliv »).
+6. **Six questions « attaqu… »** (§ 3, `DEC-151`).
+7. **Réglages par défaut** (§ 4, `DEC-152`) : `questions_spirale` à 10 dans le catalogue et le registre.
+8. **Migration** `mig-contenus-corrections` pour tout ce qui est en base (biocénose, lion, ressources des pistes,
+   questions), gardée par l'ancien texte comme à l'étape 1 ; idempotente, deux passages sur base neuve sans erreur.
+9. **Tests de contenu** : le termite n'est plus `decomposeur` ; aucune des six questions ne contient « attaqu » ;
+   chaque phrase du § 2 figure dans la migration ; `questions_spirale` vaut 10 dans `reglages-defaut.json`.
 
 ## Ce qui ne change pas
 
@@ -40,7 +51,9 @@ nettoyage est hors chantier) ; les cases question.
 
 ## Fichiers
 
-Peut toucher : `migrations/`, `sql/schema_fingerprint.json`, `tests/content/`, `changelog.d/`, ton rapport.
+Peut toucher : `migrations/`, `sql/schema_fingerprint.json`, `tests/content/`, `data/gl/tenir/` (`trame-reseaux.json`,
+`defis-cases.json`, `trame-reparer.json`, `chasse-zones.json`, `reglages-defaut.json` et `exemple/` si un test y lit le
+texte), le registre des réglages pour le seul défaut de la spirale, `changelog.d/`, ton rapport.
 
 ## Vérifications
 
