@@ -32,12 +32,16 @@ jour. Heures de Casablanca.
 | `DEC-153` | 15 h 45 (questions) | « Ce qui fait tenir » | Accroche de connexion : « De l'équateur au pôle, découvre ce qui fait tenir le monde vivant. » | `css-1` |
 | `DEC-154` | 15 h 30 (questions) | « Images en WebP » | Images de la table en WebP, remplacement prudent en prod (empreinte du PNG livré). | `medias-2` |
 | `DEC-155` | 15 h 30 (questions) | « Alléger la tablette » | Chargement à la demande dans le shell connecté, plafond posé. | `allege-2` |
+| `DEC-156` | 15 h 51 | « 1 à 4 » (option 1) | Le rôle illustré : vignette de la carte Job du peuple de l'équipe à côté de la plaque du rôle (tablette) et au-dessus du geste (projection pilotée). | `cartes-1` |
+| `DEC-157` | 15 h 51 | « 1 à 4 » (option 2) | Le bilan Team Spirit en cartes dessinées sur la console : toucher = carte retirée (grisée) ; même format enregistré. | `cartes-1` |
+| `DEC-158` | 15 h 51 | « 1 à 4 » (option 3) | Moment Lumière en fin de séance sur la projection : total des cartes gardées par la classe, jamais par équipe, jamais une carte retirée. | `cartes-1` |
+| `DEC-159` | 15 h 51 | « 1 à 4 » (option 4) | Les rôles du jour : rotation calculée et gardée par l'app à l'ouverture du tour, montrée en projection et sur la tablette, échange possible à la console ; toujours conseillés. | `roles-1` |
 | `DEC-147` | 14 h 58 (à la voix) | « Oui, là c'est éteint. » | `olu-96` et `olu-97` (lignes d'arrivée de l'ancien jeu, jamais dites) passent `actif: false` : choix de Claude validé par Oliv. | `olu-1` |
 | `DEC-144` | 12 h 13 | « Fais les réécritures et prépare le prompt orchestrateur » | 40 descriptions de cases réécrites (P2 à P4 : 38 au « tu » ou à consigne, 2 qui nomment « la Grise », refusée par le filtre du dépôt), versées par migration gardée par l'ancien texte. Chantier « projection » en deux vagues. | tous |
 
 ## Choix de Claude, retirables
 
-- Neuf lots, sept couloirs, deux vagues ; Opus partout ; effort élevé sauf `flou-1`, `css-1` et `medias-2` (moyen).
+- Onze lots, sept couloirs, deux vagues ; Opus partout ; effort élevé sauf `flou-1`, `css-1` et `medias-2` (moyen).
 - **P4 : un seul médaillon** pour la taïga et la toundra : le renard polaire depuis `DEC-145` (le renard roux boréal
   de `DEC-142` est gardé sous `GL_olu_portrait_p4_taiga`, non branché).
 - Médaillons P1 otocyon, P2 fennec, P3 renard roux (le médaillon actuel) : du contexte du projet (§ 3, loi d'Allen).
@@ -54,7 +58,15 @@ jour. Heures de Casablanca.
   élève garde son fond actuel (plus fort).
 - Pas de fusion sur `main` ni d'écriture en prod le jeudi de 8 h à 15 h.
 
+- Cartes (`cartes-1`, `roles-1`) : vignette du peuple de l'équipe ; bilan dans l'ordre des règles (1-2 Question, 3 Écoute,
+  4 Orga, 5 Règles, 6 Équipe) ; moment Lumière de 6 s avant la carte de fin, dès la séance 1 (sans jauge avant la
+  séance 4) ; rotation `(i + k) mod 5` sur l'ordre d'appartenance, repartie à chaque chapitre ; prénom affiché, jamais le
+  nom de famille.
+
 ## En attente d'Oliv (hors chantier)
+
+- **Les six cartes Team Spirit** : les règles v4.1 disent « Question ×2, Écoute, Orga, Règles, Équipe » ; le jeu imprimé
+  du 24/11 « Règles, Orga, Écoute ×2, Équipe, Question ×2, Joker ». Défaut du lot : les règles.
 
 - **Réglé** (`DEC-148`) — **Indices au tableau sans tablette** : D7 interdit les indices en projection, et `DEC-143` dit que les équipes
   n'ont pas forcément de tablette ; au tableau sans tablette, la fouille se joue donc sans indice. Options : une feuille

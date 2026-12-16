@@ -11,6 +11,12 @@ de `GL_olu_portrait` : `GL_olu_portrait_p1` (otocyon, savane), `GL_olu_portrait_
 plus petites oreilles du set, loi d'Allen ; `DEC-145`) et `GL_olu_portrait_p4_taiga` (renard roux boréal, taïga ; gardé,
 non branché). 512 × 512, fond transparent, même cadre de laiton, même sac et même boussole.
 
+Le 16/12/2026 aussi, les vignettes des cartes en papier (chantier « projection », `DEC-156` à `DEC-158`), tirées des
+cartes imprimables du 24/11 (Drive « Cartes_GL_24nov ») : 360 px de large, WebP, coins transparents.
+`GL_carte_job_<peuple>_<rôle>` (peuple `gnome` ou `licorne` ; rôle `gestionnaire`, `eclaireur`, `operateur`,
+`secretaire`, `assistant` ; le dessin suit la carte du peuple : Gnome Éclaireuse, Opératrice, Assistant ; Licorne
+Éclaireur, Opérateur, Assistante) et `GL_carte_ts_<peuple>_<carte>` (`question`, `ecoute`, `orga`, `regles`, `equipe`).
+
 Le nom du fichier est la clé de la médiathèque (le front les cherche par `img('GL_…')`, sans tenir compte du préfixe
 `GL_`). Au 08/12/2026, la médiathèque de prod n'en contenait aucune : le chantier « interface joueurs » (lot
 `medias-1`, `DEC-119`) les sème au démarrage du serveur quand elles manquent. Une image remplacée à la main dans la

@@ -5,7 +5,7 @@ lit `REGLES_COMMUNES.md` et sa fiche.
 
 Calé le 16/12/2026 sur `main` = `1a8922c` (v1.283.0, servie en prod), dernière migration `411`. Né de l'audit de la
 projection du 16/12 (copie : `sources/audit.md` ; projet Claude, `claude/Audit_projection_GL_2026-12-16.md`) et des
-décisions d'Oliv du même jour (`DEC-137` à `DEC-155`, dont « Fais les réécritures et prépare le prompt
+décisions d'Oliv du même jour (`DEC-137` à `DEC-159`, dont « Fais les réécritures et prépare le prompt
 orchestrateur », 12 h 13). Après le chantier « recette » (`docs/prompts/gl-recette/`, fini le 15/12, v1.283.0) : n'en
 relance rien. Parties en prod : 22, 23 et 24 (classe 601), parties de test d'Oliv, live ; aucune séance jouée en
 classe.
@@ -37,7 +37,7 @@ classe.
 
 ## 2. Le plan
 
-`plan.json` porte ce tableau pour un script. Plafonds : 9 sessions de lot, 3 reprises.
+`plan.json` porte ce tableau pour un script. Plafonds : 11 sessions de lot, 3 reprises.
 
 | Lot | Couloir | Vague | Titre | Attend | Banc | Modèle, effort |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -49,14 +49,17 @@ classe.
 | `medias-2` | medias | 1 | Les images de la table en WebP | — | fumée | Opus, moyen |
 | `projection-4` | projection | 2 | La projection « le plateau d'abord » | `olu-1`, `flou-1` | fumée | Opus, élevé |
 | `case-1` | projection | 2 | La carte de la case | `projection-4`, `cases-textes` | fumée | Opus, élevé |
+| `cartes-1` | projection | 2 | Les cartes en papier visibles dans l'app (rôle, bilan, Lumière) | `case-1`, `medias-2` | fumée | Opus, élevé |
+| `roles-1` | projection | 2 | Les rôles du jour, distribués par l'app | `cartes-1` | fumée | Opus, élevé |
 | `allege-2` | build | 2 | Alléger ce que la tablette charge après le lien de classe | `css-1` | fumée | Opus, élevé |
 
 - **Vague 1 — préalables** (6 lots, indépendants) : données des cases et corrections de contenu, Olu, voile, flou, CSS de
   l'écran de connexion (`css-1`, `DEC-146` : `npm run check:bundle` redevient vert), images en WebP (`medias-2`). Chacun est visible seul et peut partir en classe.
-- **Vague 2 — la projection et l'allègement** (3 lots : `projection-4` puis `case-1` dans le même couloir ; `allege-2`
-  en parallèle, couloir `build`).
+- **Vague 2 — la projection, les cartes et l'allègement** (5 lots : `projection-4`, `case-1`, `cartes-1` puis
+  `roles-1` à la suite dans le couloir `projection` ; `allege-2` en parallèle, couloir `build`).
 
-Deux migrations, toutes deux de `cases-textes` : étiquettes `mig-cases-descriptions` et `mig-contenus-corrections`. Numérotation : `REGLES_COMMUNES.md` (section 4,
+Trois migrations : `mig-cases-descriptions` et `mig-contenus-corrections` (`cases-textes`), `mig-roles-du-jour`
+(`roles-1`). Numérotation : `REGLES_COMMUNES.md` (section 4,
 « Migrations ») et section 6 ci-dessous. Les textes d'élève de tous les lots sont dans `sources/textes.md` et
 `sources/descriptions-cases-p2-p4.json`, mot pour mot.
 
