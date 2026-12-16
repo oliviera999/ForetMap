@@ -26,10 +26,10 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-recette-integrati
 | `console-1` | ecrans | 1 | — | fumée | Opus | fusionné (`2a762730a`) |
 | `pistes-1` | donnees | 1 | — | fumée | Opus | fusionné (`191358b9d`) |
 | `tablette-5` | ecrans | 1 | `console-1` | fumée | Opus | fusionné (`03753caf3`) |
-| `projection-3` | projection | 2 | — | fumée | Opus | fusionné (17 h 30) ; reprise fusionnée (18 h 41, e2e de l'escalier) |
+| `projection-3` | projection | 2 | — | fumée | Opus | fusionné (`b458072de`) ; reprise fusionnée (`3ff5c39ec`, e2e de l'escalier) |
 | `des-1` | ecrans | 2 | — | fumée | Opus | fusionné (`677cb76ad`) |
-| `veillee-donnees` | donnees | 3 | — | fumée | Opus | fusionné (20 h 21) ; clôture verte (23 h 00) |
-| `veillee-1` | veillee | 3 | `veillee-donnees` | seuils | Opus | fusionné (21 h 30) ; vérificateur vert (22 h 25) |
+| `veillee-donnees` | donnees | 3 | — | fumée | Opus | fusionné (20 h 21) |
+| `veillee-1` | veillee | 3 | `veillee-donnees` | seuils | Opus | fusionné (`8cd2c0a19`) ; vérificateur vert |
 
 Sessions de lot lancées : 8 sur 8. Reprises lancées : 1 sur 3 (`projection-3`, e2e obsolète).
 
@@ -39,7 +39,7 @@ Sessions de lot lancées : 8 sur 8. Reprises lancées : 1 sur 3 (`projection-3`,
 | --- | --- | --- | --- | --- | --- |
 | 1 | 4 / 4 | #877 | `18481764a` | v1.281.0 (`e3b435f74`) | v1.281.0 (déployée 15 h 14) |
 | 2 | 2 / 2 | #878 | `b41ba42c1` | v1.282.0 (`56dc859db`) | v1.282.0 (déployée 18 h 46) |
-| 3 | 2 / 2 | | | | |
+| 3 | 2 / 2 | #879 | `080e02db5` | v1.283.0 (`1a8922c4d`) | v1.283.0 (déployée 15/12 vers 23 h 06-23 h 10) |
 
 ## Mesures de départ du banc
 
@@ -108,6 +108,15 @@ même ; `test:content` et build verts.
 - Catalogues : 19, aucun écart.
 - Rien à écrire (aucune migration, aucun réglage à poser). Parties 22 et 23 non touchées.
 
+## Déploiement de la vague 3 (lu le 16/12, 06 h 55-06 h 58)
+
+- `deploy_status` : v1.283.0, révision `1a8922c4d`, `dist` construit le 15/12 à 23 h 06, version servie à 23 h 10 ; schéma **411/411**, rien en attente (migration `411_gl_trame_reparer_indice.sql` appliquée par le déploiement).
+- `foretmap_db_status` : schéma 411/411 ; même dérive hors G&L qu'en vague 2 (index `visit_tutorials.idx_visit_tutorials_active_sort`), non touchée.
+- `foretmap_cron_status` : `db_backup` ok (16/12, 03 h 00 serveur, 5 h), `auto_deploy` ok ; rapport de santé du 16/12 « green ».
+- Catalogues : 19, **aucun écart**. Le cron a synchronisé le 15/12 à 23 h 10 `olu-lignes` (126), `trame-reseaux` (8), `trame-reparer` (15) et `trame-ranger` (12), sans erreur ni avertissement : les quatre attendus de la vague 3 sont à jour.
+- Redémarrages : la nuit du 15 au 16/12 a encore des arrêts « passenger-stdin » (verdict `hard_kills`, 3), comme au départ : ticket o2switch, hors chantier.
+- Rien à écrire. Parties 22 et 23 non touchées.
+
 ## Écritures en prod
 
 | Heure | Outil, action | Avant | Après |
@@ -129,8 +138,16 @@ même ; `test:content` et build verts.
 
 ### À faire après chaque vague
 
+- Vague 2-3 : une dérive d'index hors G&L en prod (`visit_tutorials.idx_visit_tutorials_active_sort`, `map_id` manquant en tête) signalée « à reprendre en migration » par `foretmap_db_status` : hors chantier.
+
 - Vague 1 : la fiche du lion dit encore « fierté » ailleurs que dans l'anecdote (`adaptations_cles` « Vie en groupe (fierté) », `description_courte` « groupes appelés 'fiertés' », `mots_cles`) : hors du périmètre écrit, à corriger ou non. Les deux anecdotes écrites en prod seront versées en migration par `veillee-donnees` (recalage de sa fiche).
 
 - Tout le chantier : `check:bundle` est rouge sur `main` avant le chantier (CSS de `gl.html` 308,6 Ko pour un plafond de 304) ; le chantier y ajoute 0,5 Ko en vague 1. Relever le plafond ou alléger la CSS : décision à prendre hors chantier.
 
 - `reseau-1` (vague 1) : rien à poser. Les tablettes gardent les images de mascottes une semaine : une image remplacée sous le même nom dans un pack publié peut rester affichée jusqu'à 7 jours ; la déposer sous un autre nom pour forcer. Temps réel : la cause du long-polling (WebSocket refusé derrière Tiger Protect/HTTP2) et un paragraphe prêt pour le ticket o2switch sont dans `rapports/reseau-1.md`, « Pour Oliv ».
+
+## Fin du chantier (16/12, 07 h 00)
+
+Les trois vagues sont sur `main` et en prod (v1.283.0). Les 8 lots sont fusionnés ; aucun laissé de côté. 8 sessions de
+lot sur 8, 1 reprise sur 3, aucune question posée à Oliv, deux écritures en prod (les anecdotes de la vague 1). Rapport
+final envoyé à Oliv dans la session.
