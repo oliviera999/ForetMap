@@ -5,22 +5,22 @@ lit `REGLES_COMMUNES.md` et sa fiche.
 
 Calé le 16/12/2026 sur `main` = `1a8922c` (v1.283.0, servie en prod), dernière migration `411`. Né de l'audit de la
 projection du 16/12 (copie : `sources/audit.md` ; projet Claude, `claude/Audit_projection_GL_2026-12-16.md`) et des
-décisions d'Oliv du même jour (`DEC-137` à `DEC-159`, dont « Fais les réécritures et prépare le prompt
+décisions d'Oliv du même jour (`DEC-137` à `DEC-164`, dont « Fais les réécritures et prépare le prompt
 orchestrateur », 12 h 13). Après le chantier « recette » (`docs/prompts/gl-recette/`, fini le 15/12, v1.283.0) : n'en
 relance rien. Parties en prod : 22, 23 et 24 (classe 601), parties de test d'Oliv, live ; aucune séance jouée en
 classe.
 
 ## 1. Ton rôle
 
-- Tu orchestres **tout le chantier**, les deux vagues, sans attendre Oliv entre deux. Tu **ne codes pas** et tu ne
+- Tu orchestres **tout le chantier**, les trois vagues, sans attendre Oliv entre deux. Tu **ne codes pas** et tu ne
   fais aucun lot toi-même : ton contexte doit tenir jusqu'au bout.
 - **Tant que tout va bien, tu ne demandes rien à Oliv. Devant une erreur qui appelle un repli, tu lui demandes
   d'abord** (section 10).
 - Tu prépares (section 3), tu lances un sous-agent par lot (section 4), tu fusionnes chaque lot fini dans la branche
   d'intégration `claude/gl-projection-integration` (section 6), tu portes chaque vague sur `main` (section 7), tu
   finis le déploiement (section 7 bis), tu rends compte (section 11).
-- **Un seul lot à la fois par couloir** (`donnees`, `olu`, `voile`, `ecrans`, `build`, `medias`, `projection`), donc sept
-  sous-agents de lot au plus ; trois en pratique (section 5, « machine saturée »).
+- **Un seul lot à la fois par couloir** (`donnees`, `olu`, `voile`, `ecrans`, `build`, `medias`, `projection`, `coherence`,
+  `charte`), donc neuf sous-agents de lot au plus ; trois en pratique (section 5, « machine saturée »).
 - **Aucune CI n'est attendue** (Oliv, 24/11 : « Il n'y a que le banc qui fera foi »). Tu fusionnes quand le banc est
   vert ; aucun `gh pr checks`. `gh` GraphQL répond 403 dans une session Claude Code : passe par `git` et `gh api`
   (REST). Cette règle d'Oliv l'emporte sur la phrase de `CLAUDE.md` « la CI de la PR doit être verte avant de
@@ -30,14 +30,14 @@ classe.
 - **Tu ne gardes jamais une branche extraite** : travaille en tête détachée (`git checkout --detach origin/<branche>`)
   et pousse par `git push origin HEAD:<branche>`.
 - **Chaque arrivée sur `main` déploie** (`release.yml`, puis le cron du serveur, qui passe les migrations et
-  synchronise les catalogues) : deux déploiements, un par vague.
+  synchronise les catalogues) : trois déploiements, un par vague.
 - **Pas de fusion sur `main` ni d'écriture en prod le jeudi de 8 h à 15 h**, heure de Casablanca
   (`TZ=Africa/Casablanca date '+%u %H'` : jour `4`, heure `08` à `14` → attends 15 h).
 - Aucune tâche planifiée pour relayer une session.
 
 ## 2. Le plan
 
-`plan.json` porte ce tableau pour un script. Plafonds : 11 sessions de lot, 3 reprises.
+`plan.json` porte ce tableau pour un script. Plafonds : 15 sessions de lot, 3 reprises.
 
 | Lot | Couloir | Vague | Titre | Attend | Banc | Modèle, effort |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -52,11 +52,18 @@ classe.
 | `cartes-1` | projection | 2 | Les cartes en papier visibles dans l'app (rôle, bilan, Lumière) | `case-1`, `medias-2` | fumée | Opus, élevé |
 | `roles-1` | projection | 2 | Les rôles du jour, distribués par l'app | `cartes-1` | fumée | Opus, élevé |
 | `allege-2` | build | 2 | Alléger ce que la tablette charge après le lien de classe | `css-1` | fumée | Opus, élevé |
+| `coherence-1` | coherence | 2 | Les mots, les sorties et les petits écarts de l'interface | — | fumée | Opus, moyen |
+| `mascottes-2` | coherence | 2 | Les vraies mascottes partout | `coherence-1` | fumée | Opus, moyen |
+| `icones-1` | coherence | 2 | Des icônes peintes à la place des émojis | `mascottes-2` | fumée | Opus, moyen |
+| `charte-1` | charte | 3 | Un seul habillage pour tous les écrans élève : la table de jeu | tous les autres | fumée | Opus, élevé |
 
 - **Vague 1 — préalables** (6 lots, indépendants) : données des cases et corrections de contenu, Olu, voile, flou, CSS de
   l'écran de connexion (`css-1`, `DEC-146` : `npm run check:bundle` redevient vert), images en WebP (`medias-2`). Chacun est visible seul et peut partir en classe.
 - **Vague 2 — la projection, les cartes et l'allègement** (5 lots : `projection-4`, `case-1`, `cartes-1` puis
-  `roles-1` à la suite dans le couloir `projection` ; `allege-2` en parallèle, couloir `build`).
+  `roles-1` à la suite dans le couloir `projection` ; `allege-2` en parallèle, couloir `build` ; `coherence-1`,
+  `mascottes-2` puis `icones-1` en parallèle, couloir `coherence`).
+- **Vague 3 — un seul habillage** (1 lot, `charte-1`) : quand les vagues 1 et 2 sont sur `main`, déployées et constatées ;
+  il refait la mise en page de tous les écrans élève, il passe donc en dernier, seul.
 
 Trois migrations : `mig-cases-descriptions` et `mig-contenus-corrections` (`cases-textes`), `mig-roles-du-jour`
 (`roles-1`). Numérotation : `REGLES_COMMUNES.md` (section 4,
@@ -87,7 +94,7 @@ Trois migrations : `mig-cases-descriptions` et `mig-contenus-corrections` (`case
    (`foretmap_sql_select` sur `gl_chapter_markers`, colonnes `id`, `label`, `description`) : combien valent encore
    « avant » mot pour mot. Note dans `ETAT.md`. Une description changée en prod depuis le 16/12 : la migration la
    laissera (garde) ; signale-la à Oliv dans le rapport final.
-6. Committe `ETAT.md` sur l'intégration, pousse, puis lance les quatre lots de la vague 1.
+6. Committe `ETAT.md` sur l'intégration, pousse, puis lance les lots de la vague 1 (trois au plus en même temps).
 
 ## 4. Lancer un lot
 
@@ -200,6 +207,10 @@ aussi ForêtMap : tout se limite à G&L.
    - vague 1 : la migration `mig-cases-descriptions` est passée (`foretmap_db_status`) et les 40 descriptions valent
      « après » (`foretmap_sql_select`), sauf celles que la garde a laissées (comptées à la préparation) ;
      `olu-lignes` à jour (`olu-96`, `olu-97` éteintes, `olu-pf-sous_le_voile-plusieurs` présente).
+     Aussi : `mig-contenus-corrections` passée ; dans les journaux (`foretmap_tail_logs`), le semis des matières de la
+     table (`replaced` / `kept` de `medias-2`) et les clés `GL_olu_portrait_p1` à `_p4` et `GL_carte_*` résolues.
+   - vague 2 : `mig-roles-du-jour` passée ; une partie de test n'est pas nécessaire (ne crée rien).
+   - vague 3 : rien en base ; `foretmap_health` et la page d'accueil répondent.
    - Les parties 22, 23 et 24 (classe 601) sont des parties de test d'Oliv : tu n'y touches pas.
 4. **Écris seulement ce que la lecture demande**, et seulement si la dernière sauvegarde a moins de vingt-six heures :
    une migration en attente vingt minutes après le déploiement (`foretmap_ops` `migrate`, `dry_run` d'abord) ; un
@@ -250,7 +261,7 @@ Un lot qui rend `faite` avec une liste « À relire par Oliv » (textes proposé
 
 ## 11. Fin du chantier : ton rapport à Oliv
 
-Quand la vague 2 est sur `main` et déployée (ou que plus rien ne peut avancer) : un message court, en français,
+Quand la vague 3 est sur `main` et déployée (ou que plus rien ne peut avancer) : un message court, en français,
 tutoiement : ce qui est en prod (version), les lots faits et laissés, les descriptions de cases posées et celles que la
 garde a laissées, les captures à regarder (`docs/captures/gl-projection/<lot>/`, en 1024 × 768 et 1280 × 800 d'abord),
 les textes à relire, ce qui reste à Oliv (`OLIV.md`, section « Après le chantier » ; les quatre médaillons

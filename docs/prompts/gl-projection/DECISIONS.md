@@ -36,12 +36,17 @@ jour. Heures de Casablanca.
 | `DEC-157` | 15 h 51 | « 1 à 4 » (option 2) | Le bilan Team Spirit en cartes dessinées sur la console : toucher = carte retirée (grisée) ; même format enregistré. | `cartes-1` |
 | `DEC-158` | 15 h 51 | « 1 à 4 » (option 3) | Moment Lumière en fin de séance sur la projection : total des cartes gardées par la classe, jamais par équipe, jamais une carte retirée. | `cartes-1` |
 | `DEC-159` | 15 h 51 | « 1 à 4 » (option 4) | Les rôles du jour : rotation calculée et gardée par l'app à l'ouverture du tour, montrée en projection et sur la tablette, échange possible à la console ; toujours conseillés. | `roles-1` |
+| `DEC-160` | 16 h 03 | « Les 6 » | Le bilan Team Spirit compte les six cartes des règles (Question ×2, Écoute, Orga, Règles, Équipe) ; le jeu imprimé (Écoute ×2, Joker) est à aligner hors chantier. | `cartes-1` |
+| `DEC-161` | 16 h 30 (questions) | « Tout en table de jeu » | Tous les écrans élève passent à l'habillage de la table de jeu ; la console du prof et l'administration gardent l'habillage du site. | `charte-1` |
+| `DEC-162` | 16 h 30 (questions) | « L'or » | Un seul bouton principal côté élève : l'or ; secondaire en contour laiton ; discret en lien. | `charte-1` |
+| `DEC-163` | 16 h 30 (questions) | « Revenir au jeu / Fermer » | « Revenir au jeu » pour ce qui s'ouvre par-dessus la table, « Fermer » pour un tiroir ou un panneau ; jamais de « × » seul ; plus de « Fermer » dans une question. | `coherence-1` |
+| `DEC-164` | 16 h 30 (questions) | « coherence-1, charte-1, mascottes-2, icones-1 » | Quatre lots de cohérence de l'interface (audit du 16/12). | `coherence-1`, `charte-1`, `mascottes-2`, `icones-1` |
 | `DEC-147` | 14 h 58 (à la voix) | « Oui, là c'est éteint. » | `olu-96` et `olu-97` (lignes d'arrivée de l'ancien jeu, jamais dites) passent `actif: false` : choix de Claude validé par Oliv. | `olu-1` |
 | `DEC-144` | 12 h 13 | « Fais les réécritures et prépare le prompt orchestrateur » | 40 descriptions de cases réécrites (P2 à P4 : 38 au « tu » ou à consigne, 2 qui nomment « la Grise », refusée par le filtre du dépôt), versées par migration gardée par l'ancien texte. Chantier « projection » en deux vagues. | tous |
 
 ## Choix de Claude, retirables
 
-- Onze lots, sept couloirs, deux vagues ; Opus partout ; effort élevé sauf `flou-1`, `css-1` et `medias-2` (moyen).
+- Quinze lots, neuf couloirs, trois vagues ; Opus partout ; effort élevé sauf `flou-1`, `css-1` et `medias-2` (moyen).
 - **P4 : un seul médaillon** pour la taïga et la toundra : le renard polaire depuis `DEC-145` (le renard roux boréal
   de `DEC-142` est gardé sous `GL_olu_portrait_p4_taiga`, non branché).
 - Médaillons P1 otocyon, P2 fennec, P3 renard roux (le médaillon actuel) : du contexte du projet (§ 3, loi d'Allen).
@@ -65,8 +70,8 @@ jour. Heures de Casablanca.
 
 ## En attente d'Oliv (hors chantier)
 
-- **Les six cartes Team Spirit** : les règles v4.1 disent « Question ×2, Écoute, Orga, Règles, Équipe » ; le jeu imprimé
-  du 24/11 « Règles, Orga, Écoute ×2, Équipe, Question ×2, Joker ». Défaut du lot : les règles.
+- **Réglé** (`DEC-160`, « Les 6 ») — les six cartes des règles. Hors chantier : aligner le jeu imprimé du 24/11 (une
+  « Écoute » de trop, le Joker).
 
 - **Réglé** (`DEC-148`) — **Indices au tableau sans tablette** : D7 interdit les indices en projection, et `DEC-143` dit que les équipes
   n'ont pas forcément de tablette ; au tableau sans tablette, la fouille se joue donc sans indice. Options : une feuille

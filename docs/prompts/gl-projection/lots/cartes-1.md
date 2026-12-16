@@ -32,7 +32,7 @@ un geste ou rend visible ce qui est réussi, jamais une équipe qui a perdu une 
    vignette.
 2. **Bilan en cartes** (`DEC-157`). Dans `GLTeamSpiritPanel`, chaque case numérotée devient la vignette de la carte du
    peuple de l'équipe, dans l'ordre des règles : 1 et 2 `question`, 3 `ecoute`, 4 `orga`, 5 `regles`, 6 `equipe`
-   (à confirmer par Oliv : le jeu imprimé du 24/11 compte deux « Écoute » et un Joker, voir « À trancher »). Un toucher
+   (`DEC-160`, Oliv : « Les 6 »). Un toucher
    retire la carte : elle se grise (opacité 0,35, niveaux de gris) et porte « retirée » pour les lecteurs d'écran ; un
    second toucher la rend. Le format enregistré ne change pas (mêmes numéros) ; les anciens bilans s'affichent comme
    avant. Cibles ≥ 44 px ; tablette et poste du prof.
@@ -61,7 +61,3 @@ Peut toucher : `src/gl/components/tenir/GLTenirMoment.jsx`, `src/gl/components/t
 (nouvelle fonction), `src/shared/glSortMomentsCore.js` (export seulement), `lib/glTour.js` et la route du bilan (évènement
 `lumiere_bilan`), `src/gl/styles/gl-tenir.css`, `gl-table.css`, tests, règles, guide, `changelog.d/`, ton rapport.
 
-## À trancher par Oliv (le lot avance avec le défaut)
-
-- **Ordre et contenu des six cartes** : règles v4.1 « Question ×2, Écoute, Orga, Règles, Équipe » ; jeu imprimé du
-  24/11 « Règles, Orga, Écoute ×2, Équipe, Question ×2, Joker ». Défaut : les règles.
