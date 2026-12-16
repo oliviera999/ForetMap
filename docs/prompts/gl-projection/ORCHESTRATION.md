@@ -5,7 +5,7 @@ lit `REGLES_COMMUNES.md` et sa fiche.
 
 Calé le 16/12/2026 sur `main` = `1a8922c` (v1.283.0, servie en prod), dernière migration `411`. Né de l'audit de la
 projection du 16/12 (copie : `sources/audit.md` ; projet Claude, `claude/Audit_projection_GL_2026-12-16.md`) et des
-décisions d'Oliv du même jour (`DEC-137` à `DEC-146`, dont « Fais les réécritures et prépare le prompt
+décisions d'Oliv du même jour (`DEC-137` à `DEC-147`, dont « Fais les réécritures et prépare le prompt
 orchestrateur », 12 h 13). Après le chantier « recette » (`docs/prompts/gl-recette/`, fini le 15/12, v1.283.0) : n'en
 relance rien. Parties en prod : 22, 23 et 24 (classe 601), parties de test d'Oliv, live ; aucune séance jouée en
 classe.

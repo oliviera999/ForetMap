@@ -6,7 +6,7 @@ chiffres peut être demandé pour une écriture en prod).
 
 ## Avant de lancer
 
-1. Fusionner la PR du kit (elle vaut feu vert pour `DEC-137` à `DEC-146`). Pour retirer un lot : le dire à Claude
+1. Fusionner la PR du kit (elle vaut feu vert pour `DEC-137` à `DEC-147`). Pour retirer un lot : le dire à Claude
    avant, il sort du kit.
 2. Ouvrir une session Claude Code sur `oliviera999/ForetMap`, droit de pousser, Opus, effort élevé, le connecteur
    `foretmap` dans la session, et y coller le bloc de `claude/PROMPT_Opus_orchestration_GL_projection.md` (projet
