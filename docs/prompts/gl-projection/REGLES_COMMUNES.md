@@ -206,11 +206,11 @@ dis-le.
 Lint, format, tests et build t'aident à trouver une erreur ; lance-les (section 6). Ils ne remplacent pas le banc.
 
 **Budget de l'écran de connexion G&L** (constaté le 16/12 sur `main` = `1a8922c`) : `npm run check:bundle` est déjà
-rouge au départ (`gl.html`, CSS 313 Ko pour un plafond de 304 Ko, depuis la vague 3 du chantier « recette »). Ce
-n'est pas à toi de le réparer, mais **ne l'aggrave pas** : un style propre à la projection, au voile, à la carte de la
-case ou au flou va dans une feuille chargée avec l'écran de jeu ou de projection, jamais dans une feuille que l'écran de
-connexion charge. Écris dans ton rapport le chiffre CSS de `gl.html` avant et après ton lot ; s'il monte, dis
-pourquoi. L'orchestratrice décide à l'intégration (chargement à la demande ou plafond relevé et justifié).
+rouge au départ (`gl.html`, CSS 313 Ko pour un plafond de 304 Ko, depuis la vague 3 du chantier « recette »). Le lot
+`css-1` le répare (`DEC-146`) en sortant `gl-tenir.css` et `gl-table.css` de l'écran de connexion. Toi, **ne l'aggrave
+pas** : un style propre à la projection, au voile, à la carte de la case ou au flou va dans `gl-tenir.css`,
+`gl-table.css` ou une feuille importée par un composant chargé à la demande, jamais dans une feuille importée par
+`src/gl/main.jsx`. Écris dans ton rapport le chiffre CSS de `gl.html` avant et après ton lot ; s'il monte, dis pourquoi.
 
 ## 6. Fin de session
 

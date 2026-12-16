@@ -1,12 +1,13 @@
 {
   "chantier": "gl-projection",
   "cale_sur": { "main": "1a8922c", "version": "1.283.0", "derniere_migration": "411", "date": "2026-12-16" },
-  "plafonds": { "sessions_de_lot": 6, "reprises": 3 },
+  "plafonds": { "sessions_de_lot": 7, "reprises": 3 },
   "lots": [
     { "id": "cases-textes", "couloir": "donnees", "vague": 1, "titre": "Les descriptions des cases au « vous » (40 cases, P2 à P4)", "attend": [], "banc": "fumee", "migration": "mig-cases-descriptions", "modele": "opus", "effort": "medium" },
     { "id": "olu-1", "couloir": "olu", "vague": 1, "titre": "Olu : médaillon par monde, file en pause, « première fois » dite une fois", "attend": [], "banc": "fumee", "migration": null, "modele": "opus", "effort": "high" },
     { "id": "voile-1", "couloir": "voile", "vague": 1, "titre": "Le voile qui efface (rendu A)", "attend": [], "banc": "fumee", "migration": null, "modele": "opus", "effort": "high" },
     { "id": "flou-1", "couloir": "ecrans", "vague": 1, "titre": "Le même flou derrière toutes les questions (tablette, validation)", "attend": [], "banc": "fumee", "migration": null, "modele": "opus", "effort": "medium" },
+    { "id": "css-1", "couloir": "build", "vague": 1, "titre": "Alléger le CSS de l'écran de connexion G&L", "attend": [], "banc": "fumee", "migration": null, "modele": "opus", "effort": "medium" },
     { "id": "projection-4", "couloir": "projection", "vague": 2, "titre": "La projection « le plateau d'abord »", "attend": ["olu-1", "flou-1"], "banc": "fumee", "migration": null, "modele": "opus", "effort": "high" },
     { "id": "case-1", "couloir": "projection", "vague": 2, "titre": "La carte de la case", "attend": ["projection-4", "cases-textes"], "banc": "fumee", "migration": null, "modele": "opus", "effort": "high" }
   ]
