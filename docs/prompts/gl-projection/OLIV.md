@@ -1,0 +1,38 @@
+# Chantier G&L « projection » : ce qu'Oliv fait, et quand
+
+Le chantier tourne seul : un prompt, deux vagues, six lots. **Devant une erreur, il ne fait aucun repli sans toi** :
+question groupée, une fois par demi-heure au plus. Garde la session sous la main, et ta boîte mail (un code à six
+chiffres peut être demandé pour une écriture en prod).
+
+## Avant de lancer
+
+1. Fusionner la PR du kit (elle vaut feu vert pour `DEC-137` à `DEC-144`). Pour retirer un lot : le dire à Claude
+   avant, il sort du kit.
+2. Ouvrir une session Claude Code sur `oliviera999/ForetMap`, droit de pousser, Opus, effort élevé, le connecteur
+   `foretmap` dans la session, et y coller le bloc de `claude/PROMPT_Opus_orchestration_GL_projection.md` (projet
+   Claude), tel quel.
+3. Si possible : relever la résolution du vidéoprojecteur (réglages d'affichage du PC branché dessus) et la dire à
+   Claude ; le chantier vise d'abord 1024 × 768 et 1280 × 800.
+
+## Après la vague 1 (préalables ; peut partir en classe)
+
+1. Relire les 40 descriptions de cases posées par la migration (`sources/descriptions-cases-p2-p4.json`, colonnes
+   « avant » et « après »).
+2. Sur une partie de test : regarder le voile sur la tablette et la projection (plateau 2, sable) ; ouvrir une fiche
+   d'espèce et lancer sa question de validation (le fond doit être flouté comme le plateau).
+3. **Les médaillons d'Olu** : quatre images dans la médiathèque, clés `GL_olu_portrait_p1` (otocyon), `_p2` (fennec),
+   `_p3` (renard roux, la copie du médaillon actuel suffit), `_p4` (renard roux boréal) ; même cadre de laiton, même
+   pose, même sac et même boussole que `GL_olu_portrait`. Tant qu'une clé manque, l'écran garde le médaillon actuel.
+   Claude peut préparer les prompts Gemini (skill `gl-visuels-gemini`).
+
+## Après la vague 2 (projection)
+
+1. Ouvrir la projection d'une partie de test **sur le vrai vidéoprojecteur** et la lire du fond de la salle : plateau,
+   bandeau d'une ligne, colonne, Olu sous le plateau, carte de la case à l'arrivée d'une équipe.
+2. Jouer une question de zone depuis une tablette (surface tablette) : la projection floute son plateau et montre la
+   carte neutre, sans le texte de la question.
+
+## Après le chantier
+
+1. Trancher les indices au tableau sans tablette (`DECISIONS.md`, « En attente d'Oliv »).
+2. Si tu veux un médaillon polaire pour la toundra, le dire : une clé de plus.

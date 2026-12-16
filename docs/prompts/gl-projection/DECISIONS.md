@@ -1,0 +1,53 @@
+# Chantier G&L « projection » : registre des décisions
+
+Suite des registres `docs/prompts/gl-decisions/DECISIONS.md` (`DEC-001` à `DEC-104`),
+`docs/prompts/gl-interface/DECISIONS.md` (`DEC-105` à `DEC-120`), `docs/prompts/gl-finitions/DECISIONS.md`
+(`DEC-121` à `DEC-126`) et `docs/prompts/gl-recette/DECISIONS.md` (`DEC-127` à `DEC-136`), tous valables. Un
+identifiant ne se réutilise jamais. Le plan du 14/12 (`docs/superpowers/plans/2026-12-14-gl-tableau-projection.md`,
+décisions D1 à D10 du prof) reste valable : ce chantier n'en défait rien, en particulier **D7 (la projection ne
+montre jamais les indices)**. La décision 34 du chantier « décisions » (« le voile pâlit la peinture… jamais une
+forme, jamais une teinte sombre ») tient aussi.
+
+Source : l'audit de la projection du 16/12/2026 sur v1.283.0 (`sources/audit.md`) et la conversation avec Oliv du même
+jour. Heures de Casablanca.
+
+## Décisions d'Oliv (16/12/2026)
+
+| Id | Heure | Mots d'Oliv | Décision | Lots |
+| --- | --- | --- | --- | --- |
+| `DEC-137` | 10 h 45 | « pour les choix oui, oui, et oui » | Projection : le titre du monde sort du bandeau (le cartouche peint du plateau le dit) ; le pied « faits marquants » disparaît pendant le tour ; le carnet passe en jetons (un par page, liseré à la couleur de l'équipe qui l'a trouvée ; « trouvée par {équipe} » en toutes lettres seulement au camp). | `projection-4` |
+| `DEC-138` | 10 h 45 | « Il manque également la description de la case et ses effets en popover quand une équipe arrive sur une case » | La carte de la case : à l'arrivée d'une équipe sur une case, la projection montre le nom de la case, sa description (base) et son effet (moteur), accrochée à la case. | `case-1` |
+| `DEC-139` | 10 h 45 ; 12 h 13 | « Il y a également au moins un problème avec olu. Analyse la situation. » ; « Fais les réécritures et prépare le prompt orchestrateur » | Correctifs d'Olu de l'audit (§ 7, O1 à O5) : un seul Olu sur la projection, médaillon par monde, file en pause quand il se tait, file vidée au changement de phase, une ligne « première fois » dite une fois, lignes d'arrivée éteintes. | `olu-1`, `projection-4`, `case-1` |
+| `DEC-140` | 11 h 07 ; 12 h 09 | « Le voile n'est pas très visible, peut-on le renforcer (flou assombrissement...) » ; « A pour le voile » | Le voile rendu A, « effacement » : flou, gris éclairci, brume crème, liseré de fils dorés sur tout le bord, anneau au front ; jamais assombri (la décision 34 tient). | `voile-1` |
+| `DEC-141` | 11 h 07 | « Quand une question hors plateau est posée, il faut le même floutage d'arrière plan que sur le plateau. » | Un seul flou pour toutes les questions, celui du plateau pendant une question de case : tablette (lecture d'une page et sa question), questions de validation, projection en lecture seule pendant une question de zone ou de lecture. | `flou-1`, `projection-4` |
+| `DEC-142` | 12 h 13 | « boréal » | Médaillon d'Olu au plateau 4 : le renard roux boréal. | `olu-1` |
+| `DEC-143` | 12 h 13 | « pas forcément pour les tablettes, je ne l'ai pas mais c'est pas du HD » | Au tableau, les équipes n'ont pas forcément de tablette. Le vidéoprojecteur de la salle n'est pas en HD (résolution exacte non relevée) : la projection se conçoit et se vérifie d'abord en 1024 × 768 et 1280 × 800, puis 1280 × 720 et 1920 × 1080. | `projection-4`, `case-1` |
+| `DEC-144` | 12 h 13 | « Fais les réécritures et prépare le prompt orchestrateur » | 40 descriptions de cases réécrites (P2 à P4 : 38 au « tu » ou à consigne, 2 qui nomment « la Grise », refusée par le filtre du dépôt), versées par migration gardée par l'ancien texte. Chantier « projection » en deux vagues. | tous |
+
+## Choix de Claude, retirables
+
+- Six lots, cinq couloirs, deux vagues ; Opus partout ; effort élevé sauf `cases-textes` et `flou-1` (moyen).
+- **P4 : un seul médaillon** (renard roux boréal) pour la taïga et la toundra. Oliv a dit « boréal » ; le contexte
+  du projet nommait aussi le renard polaire pour la toundra : à confirmer, un médaillon de plus se branche sans code.
+- Médaillons P1 otocyon, P2 fennec, P3 renard roux (le médaillon actuel) : du contexte du projet (§ 3, loi d'Allen).
+- Grille « le plateau d'abord » : colonne de 24 vw, police `min(1.4vw, 2.5vh)`, plancher de lecture 0,85 em ; bascule
+  4:3 sous un rapport de 3:2 (plateau pleine largeur, bande basse).
+- Carte de la case : 8 s, accrochée à la case, du côté opposé au pion ; pas de carte sur une case question, au départ,
+  au camp, ni sur une péripétie ; sur la tablette, la description s'ajoute sous la ligne « Vous avancez de… », sans
+  seconde fenêtre.
+- `olu-96` et `olu-97` éteintes (`actif: false`) : une ligne qui redit une carte qu'on lit déjà.
+- En projection en lecture seule, **jamais le texte d'une question de zone** : il dirait aux autres équipes où dort la
+  page ; une carte neutre à la place. Au tableau (projection pilotée), la question reste montrée en grand, comme
+  aujourd'hui : c'est là que l'équipe y répond.
+- Question de validation : le flou du plateau sur un voile vert pétrole à 25 % ; la question de case du plateau d'un
+  élève garde son fond actuel (plus fort).
+- Pas de fusion sur `main` ni d'écriture en prod le jeudi de 8 h à 15 h.
+
+## En attente d'Oliv (hors chantier)
+
+- **Indices au tableau sans tablette** : D7 interdit les indices en projection, et `DEC-143` dit que les équipes
+  n'ont pas forcément de tablette ; au tableau sans tablette, la fouille se joue donc sans indice. Options : une feuille
+  d'indices imprimée par chapitre ; les indices des pages qui dorment dans la colonne de la projection pendant la
+  fouille de l'équipe active (défait D7 en partie) ; rien. Tant que ce n'est pas tranché, `olu-pf-chercher` (« lisez un
+  indice, puis touchez le paysage ») ne change pas.
+- La résolution exacte du vidéoprojecteur.
