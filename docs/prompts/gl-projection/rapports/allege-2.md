@@ -190,6 +190,8 @@ Régime : fumée (le lot ne touche pas au moteur). Une passe, à la fin, sur la 
 - `multi-appareils --runs 5 --seed 14` : **vert** — 5 sur 5, 0 échec, 0 5xx, 0 fuite ;
   attendus 10/12 (manqués : `equipesSousVoile`, `partGnomes`). Interblocages InnoDB rejoués
   par le serveur (attendus dans ce scénario).
+- Rejoué après la fusion de `projection-4` : mêmes résultats (10 + 5 exécutions, 0 échec, 0 5xx,
+  0 fuite ; attendus manqués identiques).
 
 ## Vérifications
 
@@ -204,6 +206,18 @@ Régime : fumée (le lot ne touche pas au moteur). Une passe, à la fin, sur la 
   retombent à leur place les trois échecs du départ : instables selon l'état de la base, sans
   lien avec ce lot (aucun code serveur touché hors miroir `lib/visit-pack/`).
 - `tests/gl-shell-lazy.test.js` (32), `tests/bundle-budget.test.js` (7) : verts.
+- **Après la fusion de l'intégration** (`projection-4`, commit `c6cd409d9`), tout est rejoué :
+  `npm run test:ui` 964 fichiers, 8 169 tests verts ; `check:bundle` vert (912,6 Ko / 329,4 Ko
+  pour le shell) ; e2e de la projection, des tablettes, du flou, du carnet et du voile
+  (8 fichiers) : 14 réussis, 1 instable réussi au second essai (`gl-tenir-tablettes`, « quatre
+  tablettes… » : la carte du moment encore sur `geste` au lieu de `jet_suspens`, temps réel sous
+  charge, sans panneau chargé à la demande en jeu ; il avait réussi du premier coup dans la passe
+  complète) ; `npm test` : 7 900 tests, 15 échecs, tous des listes de tâches de ForêtMap et le
+  réseau sortant ; rejoués sur une base de test neuve, les six fichiers concernés
+  (`api`, `audit-fm-lot5-visibilite`, `mcp-domain-tasks`, `security-access-controls`,
+  `student-referents-visibility`, `tasks-group-visibility`) ne gardent que les trois échecs du
+  départ : la base `foretmap_allege_2_test`, remplie par trois passes, dépasse la limite des
+  listes de tâches des tests. Banc rejoué : vert, mêmes attendus manqués (voir « Banc »).
 - `npm run build` (avec `NODE_ENV=production` : le shell de session exporte `NODE_ENV=test`, et
   `check:bundle` refuse un build de développement) et `npm run check:runtime` : verts.
 - `npm run check:bundle` : vert (trois plafonds).
