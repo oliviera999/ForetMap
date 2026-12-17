@@ -98,14 +98,6 @@ export function GLLoreGlossaryPopover({
             {term?.categorie_label || term?.categorie}
           </p>
           <h3 id={titleId}>{term?.terme || '…'}</h3>
-          <button
-            type="button"
-            className="gl-lore-glossary-popover__close"
-            onClick={() => onClose?.()}
-            aria-label="Fermer"
-          >
-            ✕
-          </button>
         </header>
         {loading ? <p className="gl-hint">Chargement…</p> : null}
         {error ? <p className="gl-error">{error}</p> : null}
@@ -157,7 +149,7 @@ export function GLLoreGlossaryPopover({
             </GLButton>
           ) : null}
           <GLButton type="button" onClick={() => onClose?.()}>
-            Fermer
+            Revenir au jeu
           </GLButton>
         </footer>
       </div>

@@ -218,7 +218,7 @@ export function GLQcmPopover({
                     Re-mélanger
                   </GLButton>
                   <GLButton type="button" variant="ghost" onClick={closeAnimated}>
-                    Fermer
+                    Plus tard
                   </GLButton>
                 </div>
               </footer>

@@ -52,14 +52,6 @@ export function GLZoneContentPopover({
       >
         <header className="gl-zone-content-popover__head">
           <h3>{zone?.label || 'Zone'}</h3>
-          <button
-            type="button"
-            className="gl-zone-content-popover__close"
-            onClick={closeAnimated}
-            aria-label="Fermer"
-          >
-            ✕
-          </button>
         </header>
 
         {error ? <p className="gl-error">{error}</p> : null}
@@ -96,7 +88,7 @@ export function GLZoneContentPopover({
 
         <footer className="gl-zone-content-popover__foot">
           <GLButton type="button" variant="secondary" onClick={closeAnimated}>
-            Fermer
+            Revenir au jeu
           </GLButton>
         </footer>
       </div>

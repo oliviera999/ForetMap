@@ -14,7 +14,7 @@ import {
   porteeParLeVent,
   TEXTE_VENT_DE_LA_CARAVANE,
 } from '../../utils/glTenirMoment.js';
-import { PHASE_AUCUN_TOUR, phaseEleve } from '../../constants/tenirPhases.js';
+import { PHASE_AUCUN_TOUR, PHASE_TITRE_CLOS, phaseEleve } from '../../constants/tenirPhases.js';
 import { MusicPlayer } from '../MusicPlayer.jsx';
 import { resolvePlateauMusicBiomeSlug } from '../../utils/glPlateauMusicProgress.js';
 import { GL_ICONE_VOILE, tableDeJeuActive, useGlTableDeJeu } from '../../utils/glTableDeJeu.js';
@@ -170,7 +170,8 @@ export const CARTE_SANS_PAGE = 'La caravane se repose. À la prochaine séance !
  */
 export function ligneDuTour(round) {
   if (!round || !Number(round.number)) return '';
-  const phase = phaseEleve(round.phase);
+  // « Tour 3 · Terminé » (lot coherence-1) : le mot « Tour » ne se répète pas.
+  const phase = round.phase === 'clos' ? PHASE_TITRE_CLOS : phaseEleve(round.phase);
   return phase ? `Tour ${round.number} · ${phase}` : `Tour ${round.number}`;
 }
 /** Un refus d'un geste du prof reste lisible ce temps-là au tableau (ms). */

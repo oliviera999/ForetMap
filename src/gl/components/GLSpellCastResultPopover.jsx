@@ -152,14 +152,6 @@ export function GLSpellCastResultPopover({ open = false, result = null, onClose 
             </span>
             {result.spellName || 'Sortilège'}
           </h3>
-          <button
-            type="button"
-            className="gl-spell-popover__close"
-            onClick={requestClose}
-            aria-label="Fermer le récapitulatif du sortilège"
-          >
-            ✕
-          </button>
         </header>
 
         <div className="gl-spell-popover__content fade-in">

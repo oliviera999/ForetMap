@@ -3,7 +3,7 @@ import { GLButton } from '../ui/GLButton.jsx';
 /**
  * Pied de l'assistant de lancement.
  * Composant feuille prop-driven : à l'étape « fund », boutons « Ne pas lancer » / Lancer ;
- * sinon un simple bouton Fermer. Toutes les actions remontent via callbacks
+ * sinon un simple bouton « Revenir au jeu ». Toutes les actions remontent via callbacks
  * (les appels de sort restent dans le parent).
  *
  * @param {string} step étape courante du wizard
@@ -46,7 +46,7 @@ export function GLSpellCastFooter({
         </>
       ) : (
         <GLButton type="button" variant="ghost" onClick={onClose}>
-          Fermer
+          Revenir au jeu
         </GLButton>
       )}
     </footer>

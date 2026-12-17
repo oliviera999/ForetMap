@@ -328,7 +328,20 @@ export function GLAuthView({
           <GLButton type="submit" variant="primary" loading={busy && !guestBusy}>
             {busy && !guestBusy ? '…' : GL_AUTH_CTA_LABEL}
           </GLButton>
+          {/* Deux liens sous le bouton (coherence-1) : le code de la classe, le mot de passe
+              oublié ; les autres entrées dans « Plus ». */}
           <div className="gl-auth-liens" data-testid="gl-auth-liens">
+            {onClassCode ? (
+              <button
+                type="button"
+                className="gl-auth-lien"
+                onClick={onClassCode}
+                disabled={busy}
+                data-testid="gl-auth-class-code"
+              >
+                J’ai le code de la classe
+              </button>
+            ) : null}
             <button
               type="button"
               className="gl-auth-lien"
@@ -342,39 +355,35 @@ export function GLAuthView({
             >
               {showForgot ? 'Masquer mot de passe oublié' : 'Mot de passe oublié ?'}
             </button>
-            {onClassCode ? (
-              <button
-                type="button"
-                className="gl-auth-lien"
-                onClick={onClassCode}
-                disabled={busy}
-                data-testid="gl-auth-class-code"
-              >
-                J’ai le code de la classe
-              </button>
-            ) : null}
-            {guestModeEnabled ? (
-              <button
-                type="button"
-                className="gl-auth-lien"
-                onClick={enterGuestMode}
-                disabled={busy}
-                aria-busy={guestBusy || undefined}
-              >
-                {guestBusy ? 'Découvrir sans compte…' : 'Découvrir sans compte'}
-              </button>
-            ) : null}
-            {allowGoogle ? (
-              <button
-                type="button"
-                className="gl-auth-lien"
-                onClick={() => startGlGoogleAuth()}
-                disabled={busy}
-              >
-                Continuer avec Google
-              </button>
-            ) : null}
           </div>
+          {guestModeEnabled || allowGoogle ? (
+            <details className="gl-auth-plus" data-testid="gl-auth-plus">
+              <summary className="gl-auth-lien">Plus</summary>
+              <div className="gl-auth-liens">
+                {guestModeEnabled ? (
+                  <button
+                    type="button"
+                    className="gl-auth-lien"
+                    onClick={enterGuestMode}
+                    disabled={busy}
+                    aria-busy={guestBusy || undefined}
+                  >
+                    {guestBusy ? 'Découvrir sans compte…' : 'Découvrir sans compte'}
+                  </button>
+                ) : null}
+                {allowGoogle ? (
+                  <button
+                    type="button"
+                    className="gl-auth-lien"
+                    onClick={() => startGlGoogleAuth()}
+                    disabled={busy}
+                  >
+                    Continuer avec Google
+                  </button>
+                ) : null}
+              </div>
+            </details>
+          ) : null}
         </form>
 
         {showForgot ? (

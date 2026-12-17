@@ -34,19 +34,19 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-projection-integr
 | `cartes-1` | projection | 2 | `case-1`, `medias-2` | fumée | Opus, élevé | en cours (lancé après la fusion de `case-1`) |
 | `roles-1` | projection | 2 | `cartes-1` | fumée | Opus, élevé | en cours (lancé après la fusion de `case-1`) |
 | `allege-2` | build | 2 | `css-1` | fumée | Opus, élevé | fusionné (`573566a55`, option A) |
-| `coherence-1` | coherence | 2 | — | fumée | Opus, moyen | en cours (lancé à 13 h 56) |
-| `mascottes-2` | coherence | 2 | `coherence-1` | fumée | Opus, moyen | à faire |
-| `icones-1` | coherence | 2 | `mascottes-2` | fumée | Opus, moyen | à faire |
+| `coherence-1` | coherence | 2 | — | fumée | Opus, moyen | fusionné (`4037b75de`) |
+| `mascottes-2` | coherence | 2 | `coherence-1` | fumée | Opus, moyen | en cours (lancé à 16 h 30) |
+| `icones-1` | coherence | 2 | `mascottes-2` | fumée | Opus, moyen | en cours (lancé à 16 h 30) |
 | `charte-1` | charte | 3 | tous les autres | fumée | Opus, élevé | à faire |
 
-Sessions de lot lancées : 11 sur 15. Reprises lancées : 0 sur 3.
+Sessions de lot lancées : 12 sur 15. Reprises lancées : 0 sur 3.
 
 ## Vagues
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 6 / 6 | #881 (créneau du jeudi levé par Oliv à 13 h 20 : « Non c'est bon vas-y. On ne joue pas actuellement ») | `611c2ce` | v1.284.0 (`33fde2e`, 13 h 27) | v1.284.0 (13 h 32) |
-| 2 | 2 / 8 | | | | |
+| 2 | 3 / 8 | | | | |
 | 3 | 0 / 1 | | | | |
 
 ## Mesures de départ du banc
@@ -86,6 +86,7 @@ Alertes : seulement des avertissements (attendus d'équilibrage ci-dessus, 200 m
 | 12 h 30 | clôture vague 1 | `202e919` | EU 10/10 (mesures de départ à l'identique), MA 5/5 | `main` déjà contenu ; `412`, `413` au-dessus de `411` ; six fragments reportés dans `CHANGELOG.md` ; lint, format, `test:ui` 8 146, `test:content` 314/0, build, `check:runtime`, `check:bundle` verts (CSS connexion G&L 223,8 / 228 Ko ; JS ForêtMap 510,9 / 511 Ko, 0,1 Ko de marge) ; `npm test` 4 instables connus ; e2e G&L 99/0 sur base neuve (un échec `gl-tenir-projection-pilotee.spec.js:315` sur base salie par `npm test`, passe sur base neuve et sur `main`) |
 | après réponse | `projection-4` | `77020aa19` | fumée vert (EU 10/10, MA 5/5, attendus = départ) | aucune migration ; plateau 54-55 % en 16:9, 86 % de largeur en 4:3 (pas pleine largeur : la bande basse ne tenait pas) ; au camp, la carte s'ouvre seule avec « Ce qui change » ; règles et guide du MJ réécrits |
 | après réponse | `case-1` | `61d44c752` | fumée vert (attendus = départ) | aucune migration ; carte de la case 8 s (nom, description, effet, « Puis : … ») ; description sous « Vous avancez de… » sur la tablette ; `phraseDArrivee` supprimée |
+| 16 h 30 | `coherence-1` | `4037b75de` | fumée vert (EU 10/10, MA 5/5, attendus = départ) | aucune migration ; étape 6 écartée (« La veillée » déjà là depuis `DEC-133`) ; e2e à rejouer à la clôture : `gl-tenir-tablettes`, `gl-tenir-escalier`, `gl-tenir-ecrans-relus`, `gl-tenir-projection`, `a11y` ; hors couloir : `ligneDuTour` de `GLProjectionView.jsx` (« Tour {n} · Terminé ») |
 
 ## Questions pour Oliv
 
@@ -141,7 +142,16 @@ Alertes : seulement des avertissements (attendus d'équilibrage ci-dessus, 200 m
   « Voir le plateau » contient un mot refusé sur l'écran d'un élève (mis en liste blanche du test de contenu) :
   proposition « Revoir le chemin ». Captures aux quatre tailles dans `docs/captures/gl-projection/projection-4/`.
 
+- `coherence-1` : deux phrases du carnet réécrites au « tu » (« la caravane les a toutes trouvées ! », « Cette page dort
+  encore : cherche-la dans le paysage pour la lire. ») ; « Plus », « Plus tard » ; **la question d'une page (fouille)
+  garde « Fermer »** sur la tablette (`DEC-163` dit « plus de Fermer dans une question » : l'ôter ou la renommer ?) ;
+  l'étiquette « OLU » reste dans la visite guidée (composant partagé avec ForêtMap) ; « Aucune partie n'est en cours
+  pour cette classe » (avant connexion) : proposition « Aucun voyage n'est en cours… ».
+
 ### À faire après chaque vague
+
+- `coherence-1` (vague 2) : une carte « Image de test » **avec** image dans le bandeau de connexion
+  (`brand.slots.card_*`) s'afficherait encore : à retirer dans les réglages de marque si elle existe (à lire en prod).
 
 - Lots suivants qui touchent le JS de ForêtMap : 0,1 Ko de marge sous le plafond de 511 Ko (`check:bundle`).
 

@@ -148,7 +148,7 @@ describe('La table de jeu — le bandeau', () => {
     const round = { number: 3, phase: 'souffle' };
     const { rerender } = render(<GLTenirBandeau team={team} round={round} table />);
     const phase = screen.getByTestId('gl-tenir-phase');
-    expect(phase).toHaveTextContent('Tour 3 — Le voile avance');
+    expect(phase).toHaveTextContent('Tour 3 · Le voile avance');
     expect(phase.querySelector('img')).toHaveAttribute('alt', '');
     rerender(<GLTenirBandeau team={team} round={round} />);
     expect(screen.getByTestId('gl-tenir-phase').querySelector('img')).toBeNull();

@@ -354,8 +354,10 @@ describe('GLTenirMoment', () => {
     fireEvent.click(screen.getByLabelText('Des insectes'));
     fireEvent.click(screen.getByRole('button', { name: 'Valider' }));
     expect(repondre).toHaveBeenCalledWith('a');
-    fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
-    expect(fermer).toHaveBeenCalled();
+    // DEC-163 : la question de case reste due ; l'écran d'un élève n'offre aucune sortie.
+    expect(screen.queryByRole('button', { name: 'Fermer' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Plus tard' })).toBeNull();
+    expect(fermer).not.toHaveBeenCalled();
   });
 
   test('question de page (fouille) : « Une page dort ici »', () => {

@@ -81,8 +81,8 @@ describe('GLBoardMarkers', () => {
         markerPathNumbers={pathNumbers}
       />,
     );
-    expect(screen.getByRole('button', { name: 'Repère 1 — Départ' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Repère 2 — Arrivée' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Repère 1 · Départ' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Repère 2 · Arrivée' })).toBeTruthy();
     expect(document.querySelectorAll('.gl-board-marker__path-number')).toHaveLength(2);
     expect(document.querySelector('.gl-board-marker__path-number')?.textContent).toBe('1');
   });
@@ -129,7 +129,7 @@ describe('GLBoardMarkers', () => {
       />,
     );
     expect(screen.queryByRole('button')).toBeNull();
-    const repere = screen.getByRole('img', { name: 'Repère 3 — Étape' });
+    const repere = screen.getByRole('img', { name: 'Repère 3 · Étape' });
     expect(repere.tagName).toBe('SPAN');
     expect(repere.getAttribute('type')).toBeNull();
     expect(repere.className).toBe(
@@ -221,11 +221,11 @@ describe('GLBoardMarkers — cases gravées (`graves`)', () => {
 
   test('le nom et l’infobulle gardent le mot de la case', () => {
     render(<GLBoardMarkers graves markers={REPERES} markerPathNumbers={NUMEROS} />);
-    expect(screen.getByRole('button', { name: 'Repère 1 — Départ' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Repère 1 · Départ' })).toBeTruthy();
     // Le libellé ne dit pas la sorte : le mot s'y ajoute.
-    const gue = screen.getByRole('button', { name: 'Repère 2 — Le gué (Question)' });
-    expect(gue).toHaveAttribute('title', 'Repère 2 — Le gué (Question)');
-    expect(screen.getByRole('button', { name: 'Repère 3 — Trame 1' })).toBeTruthy();
+    const gue = screen.getByRole('button', { name: 'Repère 2 · Le gué (Question)' });
+    expect(gue).toHaveAttribute('title', 'Repère 2 · Le gué (Question)');
+    expect(screen.getByRole('button', { name: 'Repère 3 · Trame 1' })).toBeTruthy();
   });
 
   test('statique (projection) : gravé aussi, toujours une image nommée', () => {

@@ -122,4 +122,31 @@ describe('GLBrandHub', () => {
     expect(cardImageDimensions('4/0')).toEqual({ width: 800, height: 600 });
     expect(cardImageDimensions(undefined)).toEqual({ width: 800, height: 600 });
   });
+
+  it('cadre vide (coherence-1) : une image du bandeau en panne ne laisse rien', () => {
+    const sondes = [];
+    const ImageAvant = window.Image;
+    window.Image = class {
+      constructor() {
+        sondes.push(this);
+      }
+    };
+    try {
+      render(<GLBrandHub slots={{ hero: slots.hero }} />);
+      expect(screen.getByRole('img', { name: 'Gnomes & Licornes' })).toBeTruthy();
+      expect(sondes).toHaveLength(1);
+      act(() => sondes[0].onerror());
+      expect(screen.queryByRole('img', { name: 'Gnomes & Licornes' })).toBeNull();
+      expect(document.querySelector('.gl-brand-hub')).toBeNull();
+    } finally {
+      window.Image = ImageAvant;
+    }
+  });
+
+  it('cadre vide (coherence-1) : une carte sans image n’est pas montrée', () => {
+    const { container } = render(
+      <GLBrandHub slots={{ card_world: { imageUrl: '', title: 'Un monde', tab: 'world' } }} />,
+    );
+    expect(container.querySelector('.gl-brand-hub')).toBeNull();
+  });
 });

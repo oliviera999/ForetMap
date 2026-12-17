@@ -247,15 +247,20 @@ export function GLClassLinkEntry({
               </span>{' '}
               ; touchez alors votre équipe pour la renvoyer.
             </p>
-            <GLButton type="button" variant="ghost" onClick={() => setAttente(null)}>
+            <GLButton
+              type="button"
+              variant="ghost"
+              className="gl-btn--full"
+              onClick={() => setAttente(null)}
+            >
               Changer d’équipe
             </GLButton>
           </div>
         ) : (
           <div className="gl-class-link__teams">
+            {/* La classe seule : le nom de la partie n'est jamais montré à un élève (coherence-1). */}
             <p>
               <strong>{opened.className}</strong>
-              {opened.game ? ` · ${opened.game.name}` : ''}
             </p>
             {opened.game ? (
               <>

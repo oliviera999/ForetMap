@@ -66,6 +66,12 @@ test.describe('Accessibilité — Gnomes & Licornes', () => {
     await page.goto('/');
     await page.evaluate(() => localStorage.setItem('gl_intro_seen', '1'));
     await page.reload();
+    // coherence-1 : « Découvrir sans compte » est rangé dans « Plus ».
+    await page
+      .getByTestId('gl-auth-plus')
+      .locator('summary')
+      .click({ timeout: 20_000 })
+      .catch(() => {});
     const cta = page.getByRole('button', { name: 'Découvrir sans compte' });
     // Attendre le rendu : un `count()` immédiat après `reload()` renvoie 0 et faisait
     // sauter le scénario — un écran sauté n'entre jamais dans l'inventaire.

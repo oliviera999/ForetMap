@@ -35,7 +35,7 @@ export function GLBoardTurnHud({
       ) : null}
       {activeTeamRolled ? (
         <span className="gl-board-turn-hud__hint" data-testid="gl-board-turn-dice-done">
-          {activeTeamName ? `Dés lancés — ${activeTeamName}` : 'Dés déjà lancés ce tour'}
+          {activeTeamName ? `Dés lancés · ${activeTeamName}` : 'Dés déjà lancés ce tour'}
         </span>
       ) : null}
     </div>

@@ -60,7 +60,7 @@ export function GLPeripetieOverlay({
   if (!montree) return null;
   const contenu = (
     <>
-      <h2 id="gl-peripetie-titre">Péripétie{teamName ? ` — ${teamName}` : ''}</h2>
+      <h2 id="gl-peripetie-titre">Péripétie{teamName ? ` · ${teamName}` : ''}</h2>
       <GLPageTexte texte={peripetie.texte} className="gl-peripetie-overlay__texte" />
       <p className="gl-hint" aria-live="polite">
         {reste} s

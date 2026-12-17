@@ -28,9 +28,9 @@ describe('GLSeleneCarnetView', () => {
     });
   });
 
-  test('affiche le titre Carnet de Sélène', async () => {
+  test('affiche le titre « Le carnet »', async () => {
     render(<GLSeleneCarnetView gameState={{ game: { id: 1 }, teams: [{ id: 2 }] }} />);
-    expect(await screen.findByRole('heading', { name: 'Carnet de Sélène' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Le carnet' })).toBeTruthy();
     expect(await screen.findByText('Feuillet test')).toBeTruthy();
   });
 
@@ -105,18 +105,18 @@ describe('GLSeleneCarnetView', () => {
     expect(screen.queryByRole('button', { name: /dort encore/ })).not.toBeInTheDocument();
   });
 
-  test('« Vue voyage / Vue liasse » sont des sous-onglets', async () => {
+  test('l’interrupteur « Dans l’ordre du voyage » / « En liasse »', async () => {
     render(<GLSeleneCarnetView gameState={{ game: { id: 1 }, teams: [{ id: 2 }] }} />);
     await screen.findByText('Feuillet test');
-    const barre = screen.getByRole('tablist', { name: 'Ordre des pages' });
+    const barre = screen.getByRole('group', { name: 'Ordre des pages' });
     expect(barre).toHaveClass('gl-subtabs');
-    expect(screen.getByRole('tab', { name: 'Vue voyage' })).toHaveAttribute(
-      'aria-selected',
+    expect(screen.getByRole('button', { name: 'Dans l’ordre du voyage' })).toHaveAttribute(
+      'aria-pressed',
       'true',
     );
-    await userEvent.click(screen.getByRole('tab', { name: 'Vue liasse' }));
-    expect(screen.getByRole('tab', { name: 'Vue liasse' })).toHaveAttribute(
-      'aria-selected',
+    await userEvent.click(screen.getByRole('button', { name: 'En liasse' }));
+    expect(screen.getByRole('button', { name: 'En liasse' })).toHaveAttribute(
+      'aria-pressed',
       'true',
     );
     expect(screen.getByRole('heading', { name: 'Liasse I' })).toBeInTheDocument();
@@ -154,7 +154,7 @@ describe('GLSeleneCarnetView', () => {
     ]);
     await userEvent.click(screen.getByRole('button', { name: 'Endormies' }));
     expect(
-      screen.getByText('Aucune page ne dort encore : vous les avez toutes trouvées !'),
+      screen.getByText('Aucune page ne dort encore : la caravane les a toutes trouvées !'),
     ).toBeInTheDocument();
     expect(container.textContent).not.toMatch(/verrouill/i);
   });
@@ -201,7 +201,7 @@ describe('GLSeleneCarnetView', () => {
 
   test('le compteur et les filtres sont masqués pour le MJ', async () => {
     render(<GLSeleneCarnetView gameState={{ game: { id: 1 }, teams: [{ id: 2 }] }} isMj />);
-    await screen.findByRole('heading', { name: 'Carnet de Sélène' });
+    await screen.findByRole('heading', { name: 'Le carnet' });
     expect(screen.queryByTestId('gl-selene-pages-lues')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Endormies' })).not.toBeInTheDocument();
   });

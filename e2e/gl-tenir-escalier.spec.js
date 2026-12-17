@@ -149,7 +149,7 @@ test.describe('GL — escalier du chapitre 1', () => {
     await expect(equipe).not.toContainText(INTERDITS);
     // Plus d'en-tête de session, plus de mot de surface, plus de bouton « Actualiser ».
     await expect(page.getByTestId('gl-tenir-bandeau')).toContainText(gnomes.name);
-    await expect(page.getByTestId('gl-tenir-phase')).toHaveText('Tour 1 — À vous de jouer');
+    await expect(page.getByTestId('gl-tenir-phase')).toHaveText('Tour 1 · À vous de jouer');
     await expect(equipe).not.toContainText(/tablette|Actualiser|Maintenant, vous pouvez/);
     await expect(page.getByTestId('gl-tenir-reconnexion')).toHaveCount(0);
 
@@ -251,7 +251,7 @@ test.describe('GL — escalier du chapitre 1', () => {
     // Pendant que le voile avance, la tablette ne propose plus rien : elle le dit.
     await etat('souffle');
     await expect(page.getByTestId('gl-tenir-moment-souffle')).toContainText('Le voile avance.');
-    await expect(page.getByTestId('gl-tenir-phase')).toHaveText('Tour 1 — Le voile avance');
+    await expect(page.getByTestId('gl-tenir-phase')).toHaveText('Tour 1 · Le voile avance');
     await expect(equipe.locator('[data-geste]')).toHaveCount(0);
     await poster('/tenir/tour/phase', { phase: 'clos' });
     await etat('clos');

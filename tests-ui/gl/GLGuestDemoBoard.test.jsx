@@ -151,7 +151,7 @@ describe('GLGuestDemoBoard — vitrine « Tenir à deux »', () => {
     fireEvent.click(document.querySelector('[data-geste="lire"]'));
     const dialogue = await screen.findByRole('dialog', { name: 'Page : Page 2' });
     expect(dialogue).toHaveTextContent('Texte de Page 2.');
-    expect(dialogue).toHaveTextContent('Carnet de Sélène');
+    expect(dialogue).toHaveTextContent('Le carnet');
     // Garde-fou 5 : une seule monnaie, aucun cœur ; et le texte de zone du jeu classique (titre,
     // bulle) ne s'affiche plus.
     const page2 = document.body.textContent;
@@ -242,7 +242,7 @@ describe('GLGuestDemoBoard — vitrine « Tenir à deux »', () => {
       fireEvent.click(screen.getByTestId('gl-tenir-continuer'));
       fireEvent.click(document.querySelector('[data-geste="lire"]'));
       const dialogue = await screen.findByRole('dialog');
-      fireEvent.click(within(dialogue).getAllByRole('button', { name: 'Fermer' }).at(-1));
+      fireEvent.click(within(dialogue).getAllByRole('button', { name: 'Revenir au jeu' }).at(-1));
     }
     const mur = await screen.findByTestId('gl-guest-demo-wall');
     expect(mur).toHaveTextContent('c’est ton prof qui te le donne');

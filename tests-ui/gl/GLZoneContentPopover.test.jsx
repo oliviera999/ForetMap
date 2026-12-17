@@ -23,7 +23,7 @@ describe('GLZoneContentPopover', () => {
     const dialog = screen.getByRole('dialog', { name: /Zone : Clairière/i });
     expect(screen.getByText(/Bienvenue/)).toBeTruthy();
     expect(screen.getByText('Vue')).toBeTruthy();
-    const closeButtons = screen.getAllByRole('button', { name: 'Fermer' });
+    const closeButtons = screen.getAllByRole('button', { name: 'Revenir au jeu' });
     fireEvent.click(closeButtons[closeButtons.length - 1]);
     // Fermeture animée : classe de sortie posée, `onClose` à la fin de l'animation.
     expect(dialog).toHaveClass('fm-is-exiting');
