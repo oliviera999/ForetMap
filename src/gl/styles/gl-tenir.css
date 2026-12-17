@@ -4000,6 +4000,127 @@
   );
 }
 
+/* Projection — la carte de la case (lot case-1, DEC-138) */
+/* À l'arrivée d'une équipe, sur le plateau : un anneau doré autour de la case, un trait de rappel
+   et la carte, du côté opposé au pion, jamais hors du plateau. La couche couvre la cellule du
+   plateau sans rien intercepter ; en pilotée, la carte se touche (elle se ferme). */
+.gl-projection__board {
+  position: relative;
+}
+.gl-projection-carte-case {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.gl-projection-carte-case__trait {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.gl-projection-carte-case__trait line {
+  stroke: var(--gl-laiton-bord);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.gl-projection-carte-case__anneau {
+  position: absolute;
+  left: var(--gl-cc-x, 50%);
+  top: var(--gl-cc-y, 50%);
+  width: var(--gl-cc-diametre, 3em);
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  border: 0.22em solid var(--gl-laiton-bord);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 0.12em var(--gl-reflet),
+    0 0 0.6em var(--gl-reflet);
+  transform: translate(-50%, -50%);
+}
+.gl-projection-carte-case__carte {
+  position: absolute;
+  left: var(--gl-cc-left, 0%);
+  top: var(--gl-cc-top, 0%);
+  display: grid;
+  gap: 0.3em;
+  box-sizing: border-box;
+  width: min(18em, 92%);
+  margin: 0;
+  padding: 0.55em 0.8em 0.65em;
+  border: 2px solid var(--gl-laiton-bord);
+  border-radius: var(--gl-radius-lg);
+  background: var(--gl-parchemin-grain), var(--gl-parchemin);
+  box-shadow: var(--gl-ombre-carte);
+  color: var(--gl-encre);
+  font: inherit;
+  text-align: start;
+  animation: gl-carte-case-entre 220ms ease-out;
+}
+.gl-projection-carte-case__carte.is-mesure {
+  visibility: hidden;
+  animation: none;
+}
+.gl-projection-carte-case__carte--pilotee {
+  min-height: 48px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.gl-projection-carte-case__titre {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  font-size: 1.3em;
+  font-weight: var(--fw-bold);
+  line-height: 1.15;
+}
+.gl-projection-carte-case__symbole {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.4em;
+  height: 1.4em;
+}
+.gl-projection-carte-case__symbole .gl-symbole-grave {
+  width: 100%;
+  height: 100%;
+}
+.gl-projection-carte-case__description {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 1em;
+  line-height: 1.25;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+.gl-projection-carte-case__effet {
+  font-size: 1.1em;
+  font-weight: var(--fw-bold);
+  line-height: 1.2;
+}
+.gl-projection-carte-case__puis {
+  font-size: 1em;
+  line-height: 1.2;
+}
+@keyframes gl-carte-case-entre {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-projection-carte-case__carte {
+    animation: none;
+  }
+}
+
 /* Projection — moments (L4a) */
 /* Les dés et le verdict, au tableau : une carte posée au centre du plateau (même zone que la
    question de case), lisible du fond de la salle. Jamais par-dessus une question : la file des

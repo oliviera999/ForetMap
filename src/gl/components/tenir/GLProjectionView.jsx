@@ -24,6 +24,7 @@ import { GLMascotCatalogProvider } from '../../context/GLMascotCatalogContext.js
 import { useGlOverlay } from '../../utils/glOverlayQueue.js';
 import { GLMomentFort } from './GLMomentFort.jsx';
 import { GLProjectionMoments } from './projection/GLProjectionMoments.jsx';
+import { GLProjectionCarteCase } from './projection/GLProjectionCarteCase.jsx';
 import { mondeEnCours, racineDuMonde } from '../../utils/glMondeDeLaTable.js';
 import { useGlTourSons } from '../../hooks/useGlTourSons.js';
 import { GL_TEMPS_REEL_REFUSE } from '../../constants/tempsReel.js';
@@ -961,6 +962,22 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                   {...(commandeActive
                     ? { fouilleMode: plateauArme, onFouille: fouillerDepuisLaProjection }
                     : {})}
+                />
+              ) : null}
+              {/* La carte de la case (lot case-1, `DEC-138`) : à l'arrivée d'une équipe, ce que
+                dit sa case, accrochée à elle, après les dés et le pion. */}
+              {state?.game && markers.length ? (
+                <GLProjectionCarteCase
+                  pret={Boolean(state && tour)}
+                  events={state?.events}
+                  markers={markers}
+                  jetFiniJusqua={jetFiniJusqua}
+                  pionAttendu={animer && auTableau}
+                  animer={!reduit}
+                  geste={plateauArme || derniereFinie}
+                  pilotee={commandeActive}
+                  table={table.active}
+                  delaiDuPion={dureeDuPion}
                 />
               ) : null}
             </section>
