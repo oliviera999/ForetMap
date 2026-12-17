@@ -29,6 +29,20 @@
   min-width: 48px;
   min-height: 48px;
 }
+/* Au clavier (audit du 16/12, B8) : les tuiles, les colonnes, « Autres défis » et les petits
+   boutons de la veillée prennent l'anneau du thème (celui de `.gl-btn:focus-visible`) au lieu
+   de l'anneau du navigateur, peu visible sur le parchemin. */
+.gl-veillee-plein
+  :is(
+    summary,
+    .gl-veillee-tuile__bouton,
+    .gl-veillee-colonne__cible,
+    .gl-trame-fleche__retirer,
+    .gl-trame-reparer__choix input
+  ):focus-visible {
+  outline: 2px solid var(--gl-border-focus);
+  outline-offset: 2px;
+}
 .gl-veillee-plein__titre {
   display: flex;
   align-items: center;
