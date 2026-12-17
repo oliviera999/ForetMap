@@ -124,7 +124,8 @@ Régime **fumée**, une passe à la fin (`--runs 5 --seed 14`), base `foretmap_c
 Attendus manqués (avertissements) : moyenne P1 8/11 (equipesSousVoile, carnetComplet, partGnomes), P2 7/10 (idem),
 P3 9/10 (equipesSousVoile), P4 8/11 (equipesSousVoile, partGnomes, doublePlafond) ; difficulte P1 10/10, P2 7/9, P3 7/9
 (equipesSousVoile, partGnomes), P4 7/10 (+ doublePlafond) ; multi-appareils P1 11/12 (partGnomes). Carnet complet à
-60 % pile à moyenne P1 et P2. Mêmes manques que la passe du lot `veillee-donnees` (chantier « recette ») ; le lot ne
+60 % pile à moyenne P1 et P2. Attendus manqués d'`ensemble-unifie` identiques, plateau par plateau, aux mesures de
+départ (`ETAT.md`) ; `multi-appareils` en manque deux de moins (voile, carnet). Aucun manque en plus ; le lot ne
 touche pas au moteur. Le défaut `questions_spirale` passe à 10, mais les scénarios jouent la prod par défaut et ce
 changement ne joue qu'à partir du plateau 2 sur le tirage du biome des questions de case : aucun attendu n'y est lié.
 
