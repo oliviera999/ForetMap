@@ -9,6 +9,86 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : descriptions des cases au « vous », corrections de contenu du 16/12
+
+- **Descriptions des cases** (`DEC-144`) : les quarante descriptions des plateaux 2 à 4
+  (`gl_chapter_markers.description`), que la carte de la case montrera à toute la classe, parlent
+  à l'équipe, au « vous » ; plus de bout de consigne sous une case qui fait avancer, plus de « la
+  Grise », « Sélène » avec son accent, plus de perte annoncée que le moteur neutralise. Migration
+  `412_gl_cases_descriptions_vous.sql`, gardée par le libellé et l'ancien texte (35 `UPDATE` pour
+  40 cases ; les six « Sentier de pisteur » en un seul). Le plateau 1 et les libellés ne changent pas.
+- **Science** (`DEC-149`) : le termite est un consommateur dans « Retisser » (`trame-reseaux.json`) ;
+  le défi « Les recycleurs » distingue détritivores et décomposeurs ; indices de Réparer de
+  l'addax (« moins d'une centaine ») et du damier ; la correction d'Olu sur les termites
+  (`olu-64`) ; en base : biocénose du plateau 1 (vautours charognards, champignons et bactéries
+  décomposeurs), lion « troupe », lucane « consommateur de bois mort », page de la savane, retours
+  de `QCM0010` et `QCM0099`.
+- **Pistes** (`DEC-150`) : la ressource qui porte la réponse passe en premier (`cz-p2-03`,
+  `cz-p2-08`, `cz-p4-06`) ; quatorze phrases ajoutées aux fiches et aux mots du glossaire visés.
+- **Six questions** (`DEC-151`) : plus de « attaqu… » (`QCM0295`, `QCM0275`, `QCM0197`, `QCM0235`,
+  `QCM0415`, `QCM0366`) ; retours réécrits au ton « Pas encore ».
+- **Réglage** (`DEC-152`) : `questions_spirale` à 10 par défaut (une question sur dix).
+- Migration `413_gl_contenus_corrections_2026_12_16.sql` (gardes par l'ancien texte, idempotente) ;
+  tests `tests/content/gl-cases-descriptions.test.js`,
+  `tests/content/gl-contenus-corrections-2026-12-16.test.js`,
+  `tests/gl-projection-cases-textes-rejeu.test.js`.
+
+### Modifié — G&L : le voile qui efface (rendu A)
+
+- Table de jeu : le voile se voit mieux, sans jamais assombrir (`DEC-140`, la décision 34 tient). Le long du chemin
+  recouvert, la peinture du plateau s'efface : floutée, toute grise, éclaircie et moins contrastée, sous une brume
+  crème ; un liseré de fils dorés cerne tout le bord, et un anneau doré en pointillé entoure la case du voile (il
+  remplace les quatre fils au front). Les pages pâlies gardent leur cercle, avec le même rendu.
+- Le calque du voile prend le rapport de l'image du plateau (1376 × 768 par défaut, ou celui de l'image chargée) : la
+  bande a la même largeur à l'horizontale et à la verticale (20 unités de la largeur, contre 14 étirées).
+- Bande, brume, liseré et anneau glissent ensemble en 1,6 s quand le voile avance ; d'un coup en mouvement réduit.
+  Pions, fanions, empreintes et contours de zones restent au-dessus. Table de jeu éteinte : inchangée.
+
+### Modifié — G&L : le même flou derrière toutes les questions (lot flou-1, DEC-141)
+
+- Un jeton `--gl-flou-question` (`blur(14px) saturate(0.3) brightness(0.75)`, `gl-theme.css`) porte le flou de la question ; le plateau de la tablette et celui de la projection l'utilisent.
+- Tablette d'équipe : une page ouverte avec sa question de lecture (« Tenir la page ») floute le plateau, comme une question de case ; le carnet ouvert sans question le laisse net.
+- Questions de validation (fiche d'espèce, page, mot du glossaire), en G&L seulement : la fenêtre prend le même flou sur un fond léger ; le titre et la photo de la fiche ne se lisent plus derrière. ForêtMap ne change pas.
+- La veillée au clavier : les tuiles, les colonnes, « Autres défis » et les petits boutons prennent l'anneau de focus du thème (audit du 16/12, B8).
+
+### Modifié — G&L : Olu, médaillon par monde, file en pause, « première fois » dite une fois
+
+- **Médaillon d'Olu par monde** (`DEC-142`, `DEC-145`) : sur la table de jeu de la tablette d'équipe, Olu parle depuis
+  le portrait du monde du chapitre — otocyon (plateau 1), fennec (2), renard roux (3), renard polaire (4) — avec repli
+  sur le médaillon commun, puis sur son portrait actuel (`GLOluBulle`, prop `plateau`).
+- **File d'Olu en pause** (`DEC-139`) : `useGlTenirOlu` accepte `enPause` ; la ligne en cours garde son temps restant,
+  la file attend et reprend ensuite, une ligne dépassée pendant la pause tombe (`DEC-128`). Sans `enPause`, rien ne
+  change ; la projection le branchera.
+- **Une « première fois » dite une fois** (`DEC-139`) : sur un écran sans équipe (projection, console), une ligne
+  désignée pour plusieurs équipes dans le même lot se dit une fois ; « {n} équipes sont sous le voile… » (nouvelle
+  ligne `olu-pf-sous_le_voile-plusieurs`) remplace trois lignes de 9 s.
+- **Lignes d'arrivée éteintes** : `olu-96` et `olu-97` passent `actif: false` (elles redisaient une carte qu'on lit
+  déjà).
+
+### Modifié — G&L : les images de la table de jeu en WebP
+
+- **Matières de la table et de « Mon sac »** (`DEC-154`) : les 44 PNG de `data/gl/medias-table/`
+  deviennent des WebP du même nom de base (qualité 85, transparence sans perte) ; l'icône et les
+  quatre images du sac passent à 512 px, les six médaillons d'Olu à 256 px, le reste garde sa
+  taille. 6 336 Ko → 457 Ko pour ces images ; au premier écran de la tablette, les images de la
+  médiathèque passent de 736 Ko à 104 Ko. Les clés et l'apparence ne changent pas.
+- **Remplacement prudent en prod** : le semis du démarrage (`lib/glMediasTableSeed.js`) remplace
+  par le WebP une clé dont le fichier est un PNG livré par le dépôt, reconnu par son empreinte
+  (`data/gl/medias-table/empreintes-png.json`, octets puis pixels, toutes versions de l'historique
+  git) ; une image retouchée ou téléversée à la main n'est jamais touchée. Nouvelle ligne de journal
+  « Matières de la table : remplacées en WebP » (`replaced`, `kept`, `failed`).
+
+### Modifié — G&L : écran de connexion allégé, nouvelle phrase d'appel
+
+- **CSS de l'écran de connexion** (`DEC-146`) : `gl-tenir.css` et `gl-table.css` se chargent avec
+  l'application (`GLAppShell`, `GLClassLinkEntry`), plus à l'écran de connexion. Les jetons de la
+  table de jeu passent à la fin de `gl-theme.css` ; les autres règles de la table que lit la
+  connexion y sont recopiées mot pour mot (garde-fou `tests/gl-login-entry-lazy.test.js`). CSS de
+  `gl.html` : 313 Ko → 223,7 Ko ; plafond de `check:bundle` abaissé de 304 à 228 Ko.
+- **Phrase d'appel** (`DEC-153`) : « De l'équateur au pôle, découvre ce qui fait tenir le monde
+  vivant. »
+- **Profil** : « Mise à jour impossible. », avec son accent.
+
 ### Modifié — G&L : la veillée, le défi du soir, « Vérifier ensemble »
 
 - **« Vérifier ensemble »** (`DEC-132`) dans tous les défis de la Trame : on place sans verdict ;
