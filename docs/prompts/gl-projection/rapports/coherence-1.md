@@ -4,8 +4,11 @@
 
 `faite` — voir « Vérifications » et « Banc » pour les résultats chiffrés.
 
-Branche `claude/gl-projection-coherence-1`, partie de `origin/claude/gl-projection-integration` (à jour au
-17/12/2026 : la fusion de fin de lot n'a rien apporté).
+Branche `claude/gl-projection-coherence-1`, partie de `origin/claude/gl-projection-integration`. La fusion de fin
+de lot a apporté `projection-4` : deux conflits réglés (le guide du MJ, où « Plus tard » est repris dans le nouveau
+texte de la projection ; le test de la projection, « Tour 3 · Terminé »). **Fichier d'un autre couloir** :
+`GLProjectionView.jsx`, `ligneDuTour` (de `projection-4`) dit « Terminé » au tour clos (`PHASE_TITRE_CLOS`), une
+ligne, pour que « Tour {n} · Terminé » vaille partout.
 
 ## Commits
 
@@ -22,6 +25,8 @@ Branche `claude/gl-projection-coherence-1`, partie de `origin/claude/gl-projecti
 | `1480fae9e` | 10 — connexion, choix d'équipe, tiroir                                           |
 | `3a6346624` | 9 (suite) — plus de vignette sans image au-dessus de la connexion ; 5 (suite)    |
 | `ae8510917` | captures avant / après                                                           |
+| `e1a75be3e` | 3 (suite) — style du médaillon hors de la copie des règles de la table (garde `css-1`) |
+| `926516546` | fusion de l'intégration (`projection-4`)                                         |
 
 ## Étapes livrées
 
@@ -150,7 +155,9 @@ Aucune.
 - `npm run check:bundle` : vert. **CSS de `gl.html` : 223,8 Ko avant (clôture de `css-1`), 224,1 Ko après** (+0,3 Ko :
   le médaillon peint de l'aide, le « Plus » de la connexion ; la règle de la vignette vide a été retirée). JS de
   ForêtMap inchangé (510,9 Ko).
-- E2E (sous le verrou) : `gl-table-connexion-vitrine`, `gl-carnet-nature-mots`, `gl-tenir-indices`,
+- Après la fusion : `test:ui` (966 fichiers, 8 172 tests), `test:content` (317), lint et format verts ; banc et
+  tests serveur G&L rejoués (section suivante).
+- E2E (sous le verrou, avant la fusion) : `gl-table-connexion-vitrine`, `gl-carnet-nature-mots`, `gl-tenir-indices`,
   `gl-guest-discovery` : verts après correction des contrats (une passe rouge sur `gl-carnet-nature-mots` avant de
   suivre l'interrupteur, corrigée). Non relancés faute de temps machine : `gl-tenir-tablettes`, `gl-tenir-escalier`,
   `gl-tenir-ecrans-relus`, `gl-tenir-projection`, `a11y` (contrats mis à jour, à rejouer par l'orchestratrice).
@@ -173,6 +180,8 @@ Aucune.
 - `multi-appareils --runs 5 --seed 14` : 5 sur 5, `echecs` 0, aucune 5xx ; attendus 10/12 (manqués
   `equipesSousVoile`, `partGnomes` ; un de moins qu'au départ).
 - Le lot ne touche ni au moteur ni aux routes : aucun seuil à relever.
+- **Après la fusion de `projection-4`**, banc rejoué : `ensemble-unifie` 10/10, `multi-appareils` 5/5, `echecs` 0,
+  attendus manqués identiques à la passe d'avant ; tests serveur G&L (`tests/gl*.test.js`, 2 635) tous verts.
 
 **`npm test`** (sous la charge des autres sessions, 7 853 tests) : 13 échecs au passage complet.
 - Deux étaient de ce lot, corrigés (`e1a75be3e` et `3a6346624`) puis rejoués seuls, verts :
