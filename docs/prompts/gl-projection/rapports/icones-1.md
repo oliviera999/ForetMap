@@ -124,3 +124,25 @@ Rien.
   **et** à `ICONES_A_FAIRE.md` (sinon `GLPicto.test.jsx` tombe), ou son image au dossier — alors on la retire de la
   liste (le test le vérifie aussi).
 - `--gl-picto-cote` règle la taille ; une image nouvelle n'a besoin d'aucun code.
+
+## Reprise (17/12)
+
+État : **faite**. Constat de l'orchestratrice : sur l'intégration, `npm run test:content` tombait dans
+`tests/content/gl-medias-table.test.js` (« chaque clé complète demandée par img("GL_…") dans src/gl a son
+fichier ») : les dix-neuf clés `GL_icone_…` des pictos encore à peindre, plus le préfixe `GL_icone_sort_`, n'ont
+pas de fichier dans `data/gl/medias-table/`.
+
+Correction, dans le test seul (aucun changement de code ni d'écran) :
+
+- le test lit la première colonne des tableaux de `data/gl/medias-table/ICONES_A_FAIRE.md` ; une clé demandée par
+  le front sans fichier passe si elle y est listée, et seulement dans ce cas ;
+- une clé qui finit par `_` (préfixe de gabarit, `GL_PICTO_SORT_PREFIXE`) n'est plus prise pour une clé ;
+- nouveau test : la liste « à faire » se lit (non vide) et ne contient que des `GL_icone_…`, pour qu'elle ne
+  devienne pas une porte de sortie pour d'autres matières.
+
+La garde reste vraie : une clé inventée (`GL_icone_bidon`, ajoutée à titre d'essai puis retirée) fait toujours
+tomber le test. Quand une icône sera peinte et versée dans le dossier, le compte « 66 images du kit » du premier
+test devra être relevé dans le même commit, et la ligne peut quitter `ICONES_A_FAIRE.md`.
+
+Vérifications de la reprise : `npm run test:content` vert (318 réussis, 0 échec), `npm run test:ui` vert
+(974 fichiers), Prettier et ESLint propres sur le test. Pas de banc (le moteur n'est pas touché).
