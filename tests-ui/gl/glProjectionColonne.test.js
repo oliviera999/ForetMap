@@ -12,16 +12,15 @@ import {
   ordreDuTour,
   pagesEnAttenteDeLecteur,
   equipesLectrices,
-  phraseDArrivee,
   sablierDEquipe,
 } from '../../src/gl/utils/glProjectionColonne.js';
 import { tenirCaseEffetSummary } from '../../src/shared/glTenirCaseEffetCore.js';
-import { findForbiddenString } from '../../src/shared/glGardeFousCore.js';
 
 /**
  * Lot L4b (plan « le tour au tableau », 14/12/2026) — la colonne de la projection : qui joue,
- * quoi faire, qui suit, le sablier de l'équipe, la phrase d'arrivée, les cases à venir, les
- * pages qui attendent un lecteur.
+ * quoi faire, qui suit, le sablier de l'équipe, les cases à venir, les pages qui attendent un
+ * lecteur. (La phrase d'arrivée, `phraseDArrivee`, est partie au lot case-1 : la carte de la case
+ * la remplace.)
  */
 const T0 = Date.parse('2026-12-14T10:00:00.000Z');
 const a = (ms) => new Date(T0 + ms).toISOString();
@@ -221,179 +220,6 @@ describe('sablierDEquipe — le sablier de l’équipe active (T7)', () => {
     ).toBe(null);
     expect(sablierDEquipe({ ...base, surface: 'tableau', equipeSecondes: null })).toBe(null);
     expect(sablierDEquipe({ ...base, surface: 'tableau', events: [] })).toBe(null);
-  });
-});
-
-describe('phraseDArrivee — « {équipe} avance de {n} cases : {case}. {effet} » (D4)', () => {
-  const SOUFFLE = { id: 41, label: 'Brume du col', event_type: 'souffle', order_index: 9 };
-  const TRAME = { id: 42, label: 'Fils de la forêt', event_type: 'trame', order_index: 10 };
-  const ETAPE = { id: 43, label: 'Clairière', event_type: 'step', order_index: 11 };
-  const MARKERS = [SOUFFLE, TRAME, ETAPE];
-  const TEAMS = [LICORNES, GNOMES];
-
-  function jet(marker, { total = 5, equipe = 3, extra = [] } = {}) {
-    return [
-      {
-        id: 10,
-        teamId: equipe,
-        eventType: 'dice_roll',
-        payload: { total, faces: [2, 3], beneficiaryTeamId: equipe, roundNumber: 2 },
-        createdAt: a(0),
-      },
-      {
-        id: 11,
-        teamId: equipe,
-        eventType: 'move',
-        payload: { markerId: marker.id, markerLabel: marker.label, index: 9, fromDice: true },
-        createdAt: a(0),
-      },
-      ...extra,
-    ];
-  }
-
-  /** Le résumé que le moteur écrit à l'arrivée sur une case qui se joue. */
-  const effetMoteur = (marker, effectSummary, id = 12) => ({
-    id,
-    teamId: 3,
-    eventType: 'marker_effect',
-    payload: { markerId: marker.id, markerLabel: marker.label, effectSummary },
-    createdAt: a(0),
-  });
-
-  test('case Souffle : l’effet écrit par le moteur à l’arrivée', () => {
-    const effet = tenirCaseEffetSummary(SOUFFLE, 'unicorn');
-    expect(effet).toMatch(/Souffle/);
-    const phrase = phraseDArrivee({
-      events: jet(SOUFFLE, { extra: [effetMoteur(SOUFFLE, effet)] }),
-      teams: TEAMS,
-      markers: MARKERS,
-      round: ROUND,
-    });
-    expect(phrase).toEqual({
-      cle: 'jet:10',
-      texte: `Licornes A avance de 5 cases : Brume du col. ${effet}`,
-    });
-  });
-
-  test('case Trame, un seul point : « d’une case »', () => {
-    const effet = tenirCaseEffetSummary(TRAME, 'unicorn');
-    expect(effet).toMatch(/Trame/);
-    const phrase = phraseDArrivee({
-      events: jet(TRAME, { total: 1, extra: [effetMoteur(TRAME, effet)] }),
-      teams: TEAMS,
-      markers: MARKERS,
-      round: ROUND,
-    });
-    expect(phrase.texte).toBe(`Licornes A avance d’une case : Fils de la forêt. ${effet}`);
-  });
-
-  test('le résumé du moteur fait foi (Sentier) : jamais le noyau recalculé', () => {
-    const sentier = 'Sentier : la case Souffle n’a aucun effet sur l’équipe.';
-    const phrase = phraseDArrivee({
-      events: jet(SOUFFLE, { extra: [effetMoteur(SOUFFLE, sentier)] }),
-      teams: TEAMS,
-      markers: MARKERS,
-      round: ROUND,
-    });
-    expect(phrase.texte).toBe(`Licornes A avance de 5 cases : Brume du col. ${sentier}`);
-  });
-
-  test('sans `marker_effect` (case posée sans se jouer, relance possible) : aucun effet', () => {
-    const phrase = phraseDArrivee({
-      events: jet(SOUFFLE),
-      teams: TEAMS,
-      markers: MARKERS,
-      round: ROUND,
-    });
-    expect(phrase.texte).toBe('Licornes A avance de 5 cases : Brume du col.');
-    expect(phrase.texte).not.toContain(tenirCaseEffetSummary(SOUFFLE, 'unicorn'));
-  });
-
-  test('une case sans effet : la phrase sans seconde partie', () => {
-    const phrase = phraseDArrivee({
-      events: jet(ETAPE),
-      teams: TEAMS,
-      markers: MARKERS,
-      round: ROUND,
-    });
-    expect(phrase.texte).toBe('Licornes A avance de 5 cases : Clairière.');
-  });
-
-  test('une case « avance de 2 » qui enchaîne : le jet seul, la case du jet, son effet ; rien d’additionné', () => {
-    const avance = { id: 44, label: 'Vent arrière', event_type: 'step', order_index: 12 };
-    const resume = 'Vent arrière : avancez de 2 cases.';
-    const phrase = phraseDArrivee({
-      events: jet(avance, {
-        total: 4,
-        extra: [
-          effetMoteur(avance, resume),
-          {
-            id: 13,
-            teamId: 3,
-            eventType: 'move',
-            payload: {
-              markerId: ETAPE.id,
-              markerLabel: ETAPE.label,
-              source: 'marker_effect',
-              moveDelta: 2,
-              skipDestinationEffects: true,
-            },
-            createdAt: a(0),
-          },
-        ],
-      }),
-      teams: TEAMS,
-      markers: [...MARKERS, avance],
-      round: ROUND,
-    });
-    expect(phrase.texte).toBe(`Licornes A avance de 4 cases : Vent arrière. ${resume}`);
-    expect(phrase.texte).not.toMatch(/6 cases|Clairière/);
-  });
-
-  test('rien : jet d’une autre équipe, geste suivant fait, hors jeu, sans équipe active', () => {
-    expect(
-      phraseDArrivee({
-        events: jet(SOUFFLE, { equipe: 5 }),
-        teams: TEAMS,
-        markers: MARKERS,
-        round: ROUND,
-      }),
-    ).toBe(null);
-    const suivi = jet(SOUFFLE, {
-      extra: [{ id: 13, teamId: 3, eventType: 'fouille', payload: {}, createdAt: a(60000) }],
-    });
-    expect(phraseDArrivee({ events: suivi, teams: TEAMS, markers: MARKERS, round: ROUND })).toBe(
-      null,
-    );
-    expect(
-      phraseDArrivee({
-        events: jet(SOUFFLE),
-        teams: TEAMS,
-        markers: MARKERS,
-        round: { ...ROUND, phase: 'souffle' },
-      }),
-    ).toBe(null);
-    expect(
-      phraseDArrivee({
-        events: jet(SOUFFLE),
-        teams: TEAMS,
-        markers: MARKERS,
-        round: { ...ROUND, equipeActiveId: null },
-      }),
-    ).toBe(null);
-    expect(phraseDArrivee()).toBe(null);
-  });
-
-  test('aucun mot interdit', () => {
-    for (const m of MARKERS) {
-      const phrase = phraseDArrivee({
-        events: jet(m, { extra: [effetMoteur(m, tenirCaseEffetSummary(m, 'unicorn'))] }),
-        teams: TEAMS,
-        markers: MARKERS,
-        round: ROUND,
-      });
-      expect(findForbiddenString(phrase.texte)).toBe(null);
-    }
   });
 });
 

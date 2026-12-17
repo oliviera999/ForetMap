@@ -512,7 +512,8 @@ function instant(e) {
  * @param {{ number?: number, phase?: string }|null} [p.round]
  * @param {Array<{ id: number, label?: string|null, event_type?: string }>} [p.markers] cases du
  *   plateau (`gameState.markers`) : le libellé d'une case que l'évènement ne porte pas
- * @returns {null | { cle: string, cases: number, libelle: string, texte: string }}
+ * @returns {null | { cle: string, cases: number, libelle: string, texte: string,
+ *   description: string }} `description` : celle de la case nommée (base), vide sans texte
  */
 export function retourDuJet({ events = [], teamId = null, round = null, markers = [] } = {}) {
   if (teamId == null || round?.phase !== 'jeu') return null;
@@ -563,7 +564,15 @@ export function retourDuJet({ events = [], teamId = null, round = null, markers 
     String(marker?.label || '').trim() ||
     libelleCase(ap.index, '') ||
     sorteDeCase({ eventType: marker?.event_type }).mot;
-  return { cle: `jet:${jet.id ?? i}`, cases: net, libelle, texte: phraseDuJet(net, libelle) };
+  // Lot case-1 (`DEC-138`) : la description de la case nommée, lue en italique sous la ligne.
+  const description = String(marker?.description || '').trim();
+  return {
+    cle: `jet:${jet.id ?? i}`,
+    cases: net,
+    libelle,
+    texte: phraseDuJet(net, libelle),
+    description,
+  };
 }
 
 /** Ce que lit l'équipe que le vent de la caravane a posée (tablette et projection). */

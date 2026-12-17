@@ -563,6 +563,44 @@ describe('GLTenirMoment', () => {
     expect(onLancer).toHaveBeenCalledWith({ mode: 'physique', faces: [4, 3] });
   });
 
+  test('lot case-1 : la description de la case, en italique, sous « Vous avancez de… »', () => {
+    const apresJet = {
+      cle: 'jet:10',
+      cases: 4,
+      libelle: 'Éclaircie bienvenue',
+      texte: 'Vous avancez de 4 cases : Éclaircie bienvenue.',
+      description: 'Le soleil perce les nuages.',
+    };
+    const maintenant = maintenantVousPouvez({
+      perms: TOUT_OUVERT,
+      phase: 'jeu',
+      aLance: true,
+      fouillesRestantes: 2,
+    });
+    const moment = momentDeLEquipe({ maintenant, phase: 'jeu' });
+    const { rerender } = render(
+      <GLTenirMoment moment={moment} gameId={7} apresJet={apresJet} onGeste={vi.fn()} />,
+    );
+    const ligne = screen.getByTestId('gl-tenir-apres-jet');
+    const description = screen.getByTestId('gl-tenir-apres-jet-case');
+    expect(description).toHaveTextContent('Le soleil perce les nuages.');
+    expect(description).toHaveClass('gl-tenir-moment__jet-case');
+    expect(ligne.nextElementSibling).toBe(description);
+    // Pas de seconde fenêtre : aucune boîte de dialogue.
+    expect(screen.queryByRole('dialog')).toBeNull();
+    // Sans description : la ligne seule.
+    rerender(
+      <GLTenirMoment
+        moment={moment}
+        gameId={7}
+        apresJet={{ ...apresJet, description: '' }}
+        onGeste={vi.fn()}
+      />,
+    );
+    expect(screen.getByTestId('gl-tenir-apres-jet')).toBeInTheDocument();
+    expect(screen.queryByTestId('gl-tenir-apres-jet-case')).toBeNull();
+  });
+
   test('retour du jet (DEC-110) : la ligne d’état au-dessus du geste suivant, cachée par une question', () => {
     const apresJet = {
       cle: 'jet:10',
