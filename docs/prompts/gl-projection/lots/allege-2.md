@@ -44,3 +44,24 @@ partagé doit devenir chargeable à la demande (testé côté ForêtMap aussi), 
 
 Fermeture statique du shell nettement plus légère (chiffres avant / après dans le rapport), plafond posé, captures
 identiques, `npm run check:bundle`, `npm run test:ui`, `npm test`, e2e `gl-*` et banc de fumée verts.
+
+## Recalé après la vague 1 (orchestratrice, 17/12/2026)
+
+La vague 1 (`cases-textes`, `olu-1`, `voile-1`, `flou-1`, `css-1`, `medias-2`) est sur `main` (PR #881). Ses rapports
+sont dans `docs/prompts/gl-projection/rapports/` ; lis la section « Ce que les lots suivants doivent savoir » de ceux
+que ce lot touche. Pour tous :
+- Un style du jeu connecté (projection, voile, carte de la case, flou, table) va dans `gl-tenir.css`, `gl-table.css`
+  ou une feuille chargée à la demande, jamais dans ce que charge l'écran de connexion (`css-1`, plafond 228 Ko,
+  223,8 Ko à la clôture). Ces deux feuilles l'emportent désormais sur les feuilles partagées (`.shared-btn`…) à
+  précision égale, comme en développement. Les jetons de `.gl-table` sont à la fin de `gl-theme.css`.
+- Le flou derrière une question est le jeton `var(--gl-flou-question)` : ne jamais réécrire sa valeur (`flou-1`).
+- `check:bundle` : le JS de ForêtMap est à 510,9 Ko pour un plafond de 511 ; un lot qui y ajoute du code doit en
+  retirer autant ou le charger à la demande.
+- Le shell exporte `DB_NAME=foretmap_test`, que dotenv n'écrase pas : exporte `DB_NAME` et `TEST_DB_NAME` à tes bases
+  dédiées. Le scratchpad est partagé entre sessions de lot : travaille dans un sous-dossier au nom de ton lot. Ne fais
+  pas tourner `npm test` et le banc en même temps (interblocages MariaDB) ; restaure `docs/captures/` après les e2e
+  (`git checkout -- docs/captures/gl-projection`) sauf tes propres captures.
+- `css-1` : `gl-tenir.css` et `gl-table.css` ne sont plus importées par `src/gl/main.jsx` mais en tête de
+  `GLAppShell.jsx` et de `GLClassLinkEntry.jsx` ; Rolldown les range dans un morceau commun `gl-table-*.css`. Un
+  chargement à la demande dans le shell connecté ne doit pas les faire passer avant les feuilles partagées (sinon
+  l'allure des boutons change à nouveau) : vérifie l'ordre des feuilles en prod (`npm run build`, `dist/`).
