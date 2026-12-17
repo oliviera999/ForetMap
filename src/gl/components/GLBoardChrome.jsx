@@ -2,6 +2,7 @@ import { GLBoardActionButton } from './GLBoardActionButton.jsx';
 import { IconClose } from '../../shared/icons.jsx';
 import { GLVirtualDiceDock } from './GLVirtualDiceDock.jsx';
 import { GLBoardTurnHud } from './GLBoardTurnHud.jsx';
+import { GLPicto, GL_PICTOS } from './GLPicto.jsx';
 
 /**
  * Chrome superposé à la carte plateau : outils (coins), barre mobile (actions),
@@ -79,7 +80,7 @@ export function GLBoardChrome({
           {canSpellCast ? (
             <GLBoardActionButton
               tone="primary"
-              icon="✨"
+              icon={<GLPicto {...GL_PICTOS.sort} />}
               label="Lancer un sortilège"
               labelShort="Sortilège"
               testId="gl-board-hud-spell"

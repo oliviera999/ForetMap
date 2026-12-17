@@ -15,6 +15,7 @@ import { GLSeuilGardeRobe } from './GLSeuilGardeRobe.jsx';
 import { GLCopisteMarges, GLCopisteNouvelleNote, useCopisteMarges } from './GLCopisteMarges.jsx';
 import { GLVitalityCounts } from './GLVitalityDisplay.jsx';
 import { GLIconePeinte } from './GLIconePeinte.jsx';
+import { GLPicto, GLPictoSort, GL_PICTOS, cleIconeSort } from './GLPicto.jsx';
 import { peupleDeLEquipe, tableDeJeuActive, useGlTableDeJeu } from '../utils/glTableDeJeu.js';
 import {
   GL_VOYAGEUR_SFX_CHANGED_EVENT,
@@ -26,8 +27,8 @@ import {
 const SEEN_LEVEL_KEY = 'gl_voyageur_seen_level';
 
 const REGARD_META = {
-  proche: { label: 'Regard du proche', emoji: '🍄' },
-  loin: { label: 'Regard du loin', emoji: '🦄' },
+  proche: { label: 'Regard du proche', emoji: '🍄', picto: GL_PICTOS.regardProche },
+  loin: { label: 'Regard du loin', emoji: '🦄', picto: GL_PICTOS.regardLoin },
 };
 
 const EXPEDITION_STATUS = {
@@ -78,13 +79,26 @@ export function buildSeuilSuggestions(data, modules) {
   const proche = data.regards?.proche?.points ?? 0;
   const loin = data.regards?.loin?.points ?? 0;
   const forProche = [
-    { id: 'species', icon: '🦋', label: 'Étudie une espèce dans La nature', tab: 'biodiversite' },
-    { id: 'glossary', icon: '📚', label: 'Apprends un mot du glossaire', tab: 'glossary' },
+    {
+      id: 'species',
+      icon: '🦋',
+      picto: GL_PICTOS.espece,
+      label: 'Étudie une espèce dans La nature',
+      tab: 'biodiversite',
+    },
+    {
+      id: 'glossary',
+      icon: '📚',
+      picto: GL_PICTOS.glossaire,
+      label: 'Apprends un mot du glossaire',
+      tab: 'glossary',
+    },
   ];
   const forLoin = [
     {
       id: 'carnet',
       icon: '📒',
+      picto: GL_PICTOS.carnet,
       label: 'Relis tes pages',
       tab: 'selene-carnet',
       module: 'loreCarnetEnabled',
@@ -92,6 +106,7 @@ export function buildSeuilSuggestions(data, modules) {
     {
       id: 'journal',
       icon: '📔',
+      picto: GL_PICTOS.journal,
       label: 'Écris un article dans Mon journal',
       tab: 'my-journal',
       module: 'playerJournalEnabled',
@@ -99,6 +114,7 @@ export function buildSeuilSuggestions(data, modules) {
     {
       id: 'lore',
       icon: '📜',
+      picto: GL_PICTOS.lexique,
       label: 'Découvre un mot du lexique du voyage',
       tab: 'lore-glossary',
       module: 'loreGlossaryEnabled',
@@ -116,6 +132,7 @@ export function buildSeuilSuggestions(data, modules) {
     out.push({
       id: 'spell',
       icon: readySpell.emoji,
+      picto: { cle: cleIconeSort(readySpell.code), repli: readySpell.emoji || '' },
       label: `Ton sortilège ${readySpell.name} est prêt`,
       anchor: 'gl-seuil-grimoire',
     });
@@ -123,6 +140,7 @@ export function buildSeuilSuggestions(data, modules) {
     out.push({
       id: 'board',
       icon: '🗺️',
+      picto: GL_PICTOS.chemin,
       label: 'Rejoins ton expédition sur le chemin',
       tab: 'maps',
     });
@@ -170,10 +188,7 @@ function RegardBar({ regard, data }) {
   return (
     <div className={`gl-seuil-regard gl-seuil-regard--${regard}`}>
       <span className="gl-seuil-regard__nom">
-        <span className="foretmap-emoji-text-mixed" aria-hidden>
-          {meta.emoji}
-        </span>{' '}
-        {meta.label}
+        <GLPicto {...meta.picto} /> {meta.label}
       </span>
       <div
         className="gl-seuil-regard__bar"
@@ -275,8 +290,8 @@ function SpellCard({ spell, onCast, loadTargets }) {
       onAnimationEnd={() => setJustCast(false)}
     >
       <div className="gl-seuil-spell__head">
-        <span className="gl-seuil-spell__emoji foretmap-emoji-text-mixed" aria-hidden>
-          {spell.emoji}
+        <span className="gl-seuil-spell__emoji" aria-hidden>
+          <GLPictoSort sort={spell} repli={spell.emoji || ''} />
         </span>
         <div>
           <strong>{spell.name}</strong>
@@ -576,9 +591,7 @@ export function GLSeuilView({
             aria-pressed={!sfxMuted}
             onClick={() => setVoyageurSfxMuted(!sfxMuted)}
           >
-            <span className="foretmap-emoji-text-mixed" aria-hidden>
-              {sfxMuted ? '🔇' : '🔊'}
-            </span>{' '}
+            <GLPicto {...(sfxMuted ? GL_PICTOS.sonCoupe : GL_PICTOS.son)} />{' '}
             {sfxMuted ? 'Sons coupés' : 'Sons activés'}
           </button>
         ) : null}
@@ -604,9 +617,13 @@ export function GLSeuilView({
             {suggestions.map((s) => (
               <li key={s.id}>
                 <button type="button" className="gl-seuil-tonight__item" onClick={() => go(s)}>
-                  <span className="foretmap-emoji-text-mixed" aria-hidden>
-                    {s.icon}
-                  </span>
+                  {s.picto ? (
+                    <GLPicto {...s.picto} />
+                  ) : (
+                    <span className="foretmap-emoji-text-mixed" aria-hidden>
+                      {s.icon}
+                    </span>
+                  )}
                   <span>{s.label}</span>
                 </button>
               </li>

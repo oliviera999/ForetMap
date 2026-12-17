@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { GLVitalityCounts } from './GLVitalityDisplay.jsx';
 import { buildMapRosterGroups, formatPlayerLabel } from '../utils/glSpellCastRules.js';
+import { GLPicto, GL_PICTOS } from './GLPicto.jsx';
 
 // Ensemble unifié (M1) : une partie « Tenir » ne sert que des gemmes — `health` reste `null`
 // et l'affichage ne montre aucun cœur.
@@ -94,7 +95,7 @@ export function GLGameBoardRoster({
                 ) : null}
                 {hasRolledDice ? (
                   <span className="gl-map-roster-group__turn-badge gl-map-roster-group__dice-badge">
-                    🎲
+                    <GLPicto {...GL_PICTOS.de} />
                   </span>
                 ) : null}
               </header>

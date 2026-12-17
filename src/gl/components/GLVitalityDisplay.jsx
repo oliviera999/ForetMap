@@ -1,4 +1,5 @@
 import { GLGemme } from './GLGemme.jsx';
+import { GLPicto, GL_PICTOS } from './GLPicto.jsx';
 
 // Libellés d'aide adaptés aux enfants (9–12 ans) : expliquent « ce que c'est »
 // derrière les cœurs et les gemmes, réutilisés en title + aria-label.
@@ -22,9 +23,7 @@ export function GLVitalityCounts({
           title={HEALTH_HELP}
           aria-label={HEALTH_HELP}
         >
-          <span className="foretmap-emoji-text-mixed" aria-hidden>
-            ❤️
-          </span>{' '}
+          <GLPicto {...GL_PICTOS.coeur} />{' '}
           <span className="gl-vitality-count-value">{Number(health) || 0}</span>
         </span>
       )}
@@ -70,7 +69,7 @@ export function GLVitalityBadge({
           title="Une plume est posée sur ta bourse : une gemme est partie au nid. Une page trouvée la rendra à qui en a besoin ; sinon, elle te reviendra à la fin du chapitre si ta bourse a de la place."
           aria-label="Plume : une gemme au nid"
         >
-          🪶
+          <GLPicto {...GL_PICTOS.plume} />
         </span>
       ) : null}
     </span>
@@ -141,8 +140,8 @@ export function GLVitalityAdjustButtons({
         <GLVitalityCounts health={health} power={power} />
       </div>
       <div className="gl-vitality-adjust-row">
-        <span className="gl-vitality-adjust-label foretmap-emoji-text-mixed" aria-hidden>
-          ❤️
+        <span className="gl-vitality-adjust-label" aria-hidden>
+          <GLPicto {...GL_PICTOS.coeur} />
         </span>
         <button
           type="button"

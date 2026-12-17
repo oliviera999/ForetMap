@@ -2149,6 +2149,16 @@ img.gl-gemme {
   font-size: var(--gl-gemme-cote, 1em);
 }
 
+/* Les pictos peints d'un écran d'élève (`DEC-164`, `GLPicto`) : la taille suit le texte. */
+img.gl-picto {
+  display: inline-block;
+  flex: none;
+  width: var(--gl-picto-cote, 1.2em);
+  height: var(--gl-picto-cote, 1.2em);
+  vertical-align: middle;
+  object-fit: contain;
+}
+
 /* Le prix d'un sort (`DEC-115`, `GLSortPrix`) : « 2 » + la gemme, jamais coupé en deux lignes. */
 .gl-sort-prix {
   white-space: nowrap;

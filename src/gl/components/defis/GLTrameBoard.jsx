@@ -4,6 +4,7 @@ import {
   EVIDENCE_HYPOTHESIS_OPACITY,
 } from '../../../shared/foodWebEdgeStyle.js';
 import { decoderEntites } from './veilleeTextes.js';
+import { GLPicto, GL_PICTOS } from '../GLPicto.jsx';
 
 /**
  * Trait d'un lien « incertain » : la convention du réseau trophique de l'app (tirets courts et
@@ -21,9 +22,19 @@ export const TRAME_CLASSEMENT_UI = Object.freeze({
   posee: { picto: '→', label: 'Flèche posée' },
   trouvee: { picto: '✓', label: 'Lien trouvé' },
   inversee: { picto: '⇄', label: 'Regarde le sens' },
-  a_discuter: { picto: '💬', label: 'À discuter' },
+  a_discuter: { picto: '💬', peint: GL_PICTOS.discuter, label: 'À discuter' },
   fixe: { picto: '→', label: 'Lien du réseau' },
 });
+
+/**
+ * Le picto d'un classement : l'icône peinte quand il en a une (`DEC-164`), sinon son signe ;
+ * ✓, ⇄ et → restent du texte, à la couleur du thème.
+ */
+function PictoDuClassement({ classement }) {
+  const ui = TRAME_CLASSEMENT_UI[classement];
+  if (!ui) return null;
+  return ui.peint ? <GLPicto cle={ui.peint.cle} repli={ui.picto} /> : ui.picto;
+}
 
 /** Rôle d'une carte, écrit sous son nom (DEC-135 : aucune icône inventée sur une tuile). */
 const ROLE_UI = Object.freeze({
@@ -226,7 +237,9 @@ export function GLTrameBoard({
                 <ul className="gl-trame-liste__fleches">
                   {sortantes.map((f) => (
                     <li key={`${f.de}>${f.vers}`} className={`gl-trame-fleche is-${f.classement}`}>
-                      <span aria-hidden="true">{TRAME_CLASSEMENT_UI[f.classement].picto}</span>{' '}
+                      <span aria-hidden="true">
+                        <PictoDuClassement classement={f.classement} />
+                      </span>{' '}
                       {flecheLabel} <strong>{nom.get(f.vers)}</strong>
                       {f.classement !== 'fixe' && f.message ? (
                         <span className="gl-hint"> · {f.message}</span>
@@ -342,7 +355,9 @@ export function GLTrameBoard({
             .filter((f) => TRAME_CLASSEMENT_UI[f.classement])
             .map((f) => (
               <li key={`${f.de}>${f.vers}`} className={`gl-trame-fleche is-${f.classement}`}>
-                <span aria-hidden="true">{TRAME_CLASSEMENT_UI[f.classement].picto}</span>{' '}
+                <span aria-hidden="true">
+                  <PictoDuClassement classement={f.classement} />
+                </span>{' '}
                 <strong>{nom.get(f.de)}</strong> → <strong>{nom.get(f.vers)}</strong>
                 {f.message ? <span className="gl-hint"> · {f.message}</span> : null}
                 {retirable(f) ? (

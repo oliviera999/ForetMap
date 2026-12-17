@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { GLButton } from './ui/GLButton.jsx';
 import { GLField } from './ui/GLField.jsx';
 import { GLInput } from './ui/GLInput.jsx';
+import { GLPicto, GL_PICTOS } from './GLPicto.jsx';
 
 /**
  * Panneaux du Marché v2 « Tenir à deux » : la place (annonces), le don, le comptoir (parures).
@@ -20,11 +21,17 @@ function sideLabel(side, heartsTradable) {
       </span>,
     );
   }
-  if (side.coeurs && heartsTradable) parts.push(<span key="coeurs">❤️ {side.coeurs}</span>);
+  if (side.coeurs && heartsTradable)
+    parts.push(
+      <span key="coeurs">
+        <GLPicto {...GL_PICTOS.coeur} /> {side.coeurs}
+      </span>,
+    );
   if (Array.isArray(side.feuillets) && side.feuillets.length) {
     parts.push(
       <span key="pages">
-        📜 {side.feuillets.length} page{side.feuillets.length > 1 ? 's' : ''}
+        <GLPicto {...GL_PICTOS.page} /> {side.feuillets.length} page
+        {side.feuillets.length > 1 ? 's' : ''}
       </span>,
     );
   }

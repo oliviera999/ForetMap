@@ -4,6 +4,7 @@ import { useGlTrameDefi } from '../../hooks/useGlTrameDefi.js';
 import { GLTrameBoard } from './GLTrameBoard.jsx';
 import { resteDeDebat } from '../../../shared/glMainCore.js';
 import { adresseDuMode, consigneDuDefi, textesVeillee } from './veilleeTextes.js';
+import { GLPicto, GL_PICTOS } from '../GLPicto.jsx';
 
 const PREDICTIONS = Object.freeze([
   ['augmente', '↑', 'il y en a plus'],
@@ -686,8 +687,7 @@ export function GLDefiPlayer({
       ) : null}
       {indiceOuvert && indice ? (
         <p className="gl-defi__indice" role="status" data-testid="gl-defi-indice-texte">
-          <span aria-hidden="true">💡 </span>
-          {indice.message}
+          <GLPicto {...GL_PICTOS.piste} /> {indice.message}
         </p>
       ) : null}
       {/* Au-dessus du plateau : la réussite se voit sans avoir à défiler. */}

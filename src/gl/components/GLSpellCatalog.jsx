@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { apiGL } from '../services/apiGL.js';
 import { glSpellCasterKindBadge, GL_SPELL_CATEGORY_LABELS } from '../utils/glSpellFieldLabels.js';
 import { GLSortPrix, prixDuSort } from './GLSortPrix.jsx';
+import { GLPictoSort } from './GLPicto.jsx';
 
 /**
  * `duChapitre` : la ligne du sort dans `game.chapter_spells` — en « Tenir à deux », elle porte
@@ -21,7 +22,7 @@ function GLSpellTile({ spell, duChapitre = null, onSelect }) {
       onClick={() => onSelect(spell)}
     >
       <span className="gl-spell-tile__emoji" aria-hidden="true">
-        {spell.emoji || '✨'}
+        <GLPictoSort sort={spell} />
       </span>
       <span className="gl-spell-tile__labels">
         <span className="gl-spell-tile__name">{nom}</span>

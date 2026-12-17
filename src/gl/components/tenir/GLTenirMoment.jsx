@@ -22,17 +22,22 @@ import {
 } from '../../utils/glTenirMoment.js';
 import { pisteFicheEnRepli } from '../../constants/tenirTextes.js';
 import { GLIconePeinte, useIconePeinte } from '../GLIconePeinte.jsx';
+import { GLPicto, GL_PICTOS } from '../GLPicto.jsx';
 import { GL_ICONE_VOILE, plaqueDeRole } from '../../utils/glTableDeJeu.js';
 import { guillemetsInsecables } from '../../utils/glGuillemets.js';
 
-/** Pictogramme (décoratif) des états où il n'y a rien à toucher. */
+/**
+ * Pictogramme (décoratif) des états où il n'y a rien à toucher : l'icône peinte de la
+ * médiathèque, l'émoji tant qu'elle manque (`DEC-164`, lot icones-1).
+ */
 const PICTOS = Object.freeze({
-  jet_attente: '🎲',
-  joue: '👀',
-  souffle: '🌫️',
-  camp: '⛺',
-  clos: '🌙',
-  attente: '⏳',
+  jet_attente: GL_PICTOS.de,
+  joue: GL_PICTOS.regard,
+  // Table éteinte, l'émoji d'avant (lot ecrans-7) ; table allumée, l'icône du voile, plus bas.
+  souffle: Object.freeze({ cle: null, repli: GL_PICTOS.voile.repli }),
+  camp: GL_PICTOS.camp,
+  clos: GL_PICTOS.lune,
+  attente: GL_PICTOS.sablier,
 });
 
 /** États de la carte où le retour du jet (« Vous avancez de… ») se lit, au-dessus du geste. */
@@ -240,7 +245,7 @@ export function GLTenirMoment({
   );
   // Table allumée, l'état « Le voile avance. » porte le pictogramme peint du voile (un repère
   // fixe, à côté du texte), jamais l'émoji ; sans image, le texte seul.
-  let pictogramme = PICTOS[etat] || null;
+  let pictogramme = PICTOS[etat] ? <GLPicto {...PICTOS[etat]} taille="1em" /> : null;
   if (table && etat === 'souffle') {
     pictogramme = iconeVoile ? (
       <img

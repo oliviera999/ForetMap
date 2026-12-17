@@ -4,6 +4,7 @@ import { useGLVirtualDice } from '../hooks/useGLVirtualDice.js';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion.js';
 import { GLVirtualDicePopover } from './GLVirtualDicePopover.jsx';
 import { GLBoardActionButton } from './GLBoardActionButton.jsx';
+import { GLPicto, GL_PICTOS } from './GLPicto.jsx';
 
 export function GLVirtualDiceDock({
   themeStyle = null,
@@ -100,7 +101,7 @@ export function GLVirtualDiceDock({
         ref={fabRef}
         tone="tool"
         active={open}
-        icon="🎲"
+        icon={<GLPicto {...GL_PICTOS.de} />}
         label={showLabel ? 'Dés' : null}
         testId={testId}
         title={
