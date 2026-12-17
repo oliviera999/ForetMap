@@ -420,7 +420,12 @@ export function GLTenirEcranEquipe({
   else if (lectureOuverte) reflexion = 'lecture';
   else if (moment.etat === 'sonde') reflexion = 'sonde';
   else if (moment.fouille) reflexion = 'fouille';
-  const oluDuMoment = { ...olu, line: ligneDOluPendant(reflexion, olu, teamId) };
+  // DEC-142 : le médaillon d'Olu est celui du monde du chapitre (`plateau`).
+  const oluDuMoment = {
+    ...olu,
+    line: ligneDOluPendant(reflexion, olu, teamId),
+    plateau: gameState?.game?.chapter_plateau_number ?? null,
+  };
   // La présence se dit dans la carte du moment tant que l'équipe n'a rien joué ; ensuite, dans
   // le tiroir. Jamais aux deux endroits à la fois, et jamais à l'élève qui regarde le tour.
   const presenceAuTiroir = moment.presence || spectateur ? null : presence;
