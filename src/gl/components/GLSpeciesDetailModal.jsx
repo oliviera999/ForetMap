@@ -64,6 +64,7 @@ function buildSpeciesDetailRows(
   glossaryLinkItems,
   onOpenGlossaryTerm,
   lectureSeule = false,
+  eleve = false,
 ) {
   return fields
     .map((key) => {
@@ -76,7 +77,7 @@ function buildSpeciesDetailRows(
       if (!hasGlSpeciesFieldValue(value)) return null;
       return (
         <div key={key} className="gl-species-detail-modal__row">
-          <dt>{getGlSpeciesFieldLabel(key)}</dt>
+          <dt>{getGlSpeciesFieldLabel(key, { eleve })}</dt>
           <dd>
             <SpeciesFieldValue
               fieldKey={key}
@@ -101,6 +102,7 @@ function SpeciesDetailFieldsSection({
   glossaryLinkItems,
   onOpenGlossaryTerm,
   lectureSeule = false,
+  eleve = false,
 }) {
   const rows = buildSpeciesDetailRows(
     species,
@@ -109,6 +111,7 @@ function SpeciesDetailFieldsSection({
     glossaryLinkItems,
     onOpenGlossaryTerm,
     lectureSeule,
+    eleve,
   );
   if (rows.length === 0) return null;
   return (
@@ -341,7 +344,7 @@ export function GLSpeciesDetailModal({
               <figcaption>
                 {[species.photo_credit, species.photo_licence]
                   .filter((v) => hasGlSpeciesFieldValue(v))
-                  .join(' — ')}
+                  .join(' · ')}
               </figcaption>
             ) : null}
           </figure>
@@ -358,6 +361,7 @@ export function GLSpeciesDetailModal({
               glossaryLinkItems={mergedGlossaryLinkItems}
               onOpenGlossaryTerm={lectureSeule ? undefined : onOpenGlossaryTerm}
               lectureSeule={lectureSeule}
+              eleve={!staff}
             />
           ))}
           {/* Lecture seule : les termes liés sont des boutons vers le glossaire — pas ici. */}
