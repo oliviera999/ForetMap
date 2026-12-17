@@ -2035,6 +2035,12 @@
   );
   mask-image: linear-gradient(to bottom, var(--gl-color-text) calc(100% - 1.6em), transparent);
 }
+/* « Pages à faire tenir » dans l'étage élastique : une ligne coupée en points de suspension. */
+.gl-projection__elastique .gl-projection__attente,
+.gl-projection__elastique .gl-projection__attente-liste,
+.gl-projection__elastique .gl-projection__attente-liste li {
+  min-width: 0;
+}
 /* Les indices de l'équipe active, au tableau, pendant sa fouille (DEC-148). */
 .gl-projection__indices {
   display: flex;
@@ -2367,6 +2373,12 @@
     grid-area: commande;
     width: 14em;
     max-height: 100%;
+  }
+  /* En question, la commande couvre le plateau et la bande d'Olu : sa boîte vient de la
+     surcouche, pas de la colonne. */
+  .gl-projection__cote > .gl-projection__pilotage.gl-projection__pilotage--question {
+    width: auto;
+    max-height: none;
   }
   .gl-projection__cote > .gl-projection__teams {
     grid-area: equipes;
