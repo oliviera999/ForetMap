@@ -1,7 +1,7 @@
 import { DialogShell } from '../../shared/components/DialogShell.jsx';
-import { MascotSpeaker } from '../../shared/components/MascotSpeaker.jsx';
 import { GL_COMPRENDRE_LABEL } from '../constants/app-runtime.js';
 import { GLButton } from './ui/GLButton.jsx';
+import { GLOluMedaillonPeint } from './GLOluMedaillonPeint.jsx';
 import { GLWorldView } from './GLWorldView.jsx';
 import { GLRulesView } from './GLRulesView.jsx';
 import { GLLoreGlossaryView } from './GLLoreGlossaryView.jsx';
@@ -43,12 +43,7 @@ export function GLComprendrePanel({
     >
       <h3 className="fm-help-dialog__title gl-help-dialog__title">
         {narrator ? (
-          <MascotSpeaker
-            className="fm-help-dialog__portrait gl-help-dialog__portrait"
-            narrator={narrator}
-            expression="neutre"
-            size="face"
-          />
+          <GLOluMedaillonPeint className="fm-help-dialog__portrait gl-help-dialog__portrait" />
         ) : null}
         <span>{GL_COMPRENDRE_LABEL}</span>
       </h3>
