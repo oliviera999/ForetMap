@@ -1,0 +1,363 @@
+{
+  "description": "Empreintes SHA-256 des PNG livrés dans ce dossier (toutes versions de l'historique git, chantier « projection », lot medias-2, DEC-154). « fichier » : octets du PNG ; « pixels » : pixels RGBA 8 bits décodés (une image semée est ré-encodée à l'enregistrement, ses octets changent mais pas ses pixels). Une image de la médiathèque qui a l'une de ces empreintes est remplacée par le WebP du dépôt ; toute autre est gardée.",
+  "images": {
+    "GL_cadre_gnome": [
+      {
+        "fichier": "8f29c421c8ee96cce13b6e9be925b026dfb8732e819c9f18e3b2267c2ba0513b",
+        "pixels": "e4e97a3fc9adc7c267a8b10bd852306a21e4d11ecca904842ade9946b2e18b53",
+        "largeur": 948,
+        "hauteur": 498
+      }
+    ],
+    "GL_cadre_licorne": [
+      {
+        "fichier": "e5f79c070d4e1dfd1d9fbdd7fa1e90ef871106de2ab5e385b87d33631b2b34bb",
+        "pixels": "249649d7a64dc7506f83702a5a38338c91981f3c773b42d54e864f43b8f2f077",
+        "largeur": 948,
+        "hauteur": 498
+      }
+    ],
+    "GL_gemme_verre": [
+      {
+        "fichier": "55ec26bc88f3292fdcf3adfae64da87e8ef0917687d8a767b63af8df1241c64e",
+        "pixels": "1a2b6c39115026abdfeba08a903d33e9ab731efa7a4de0150bd8d1b0fb600800",
+        "largeur": 235,
+        "hauteur": 243
+      }
+    ],
+    "GL_icone_camp": [
+      {
+        "fichier": "299ffe3feb5c01c38620f6ad0a3085d0c4b51bb3398945864055debf2215b55d",
+        "pixels": "ae68d35304cf4164e60268e723f53f3912793922b8f67825094717bc05dbca70",
+        "largeur": 150,
+        "hauteur": 142
+      }
+    ],
+    "GL_icone_caravane": [
+      {
+        "fichier": "d91f762fbe748805be041656a2487ea1c0ae3adcdf3537e0e6d957a5d8fc7d74",
+        "pixels": "0a13e64485dd3c999ffaf8903d1964820e044bfa786cd62f7dfcaf8b69e4e6dd",
+        "largeur": 117,
+        "hauteur": 199
+      }
+    ],
+    "GL_icone_carnet": [
+      {
+        "fichier": "5e56b8dc6445526f3e803b634901f6dd330c89764fc832f22c6da29b7031cb64",
+        "pixels": "531c9efde7ff1f1e6e7781d6fc26975ed63cd738a189bdd75d5bacabea7042e3",
+        "largeur": 157,
+        "hauteur": 144
+      }
+    ],
+    "GL_icone_chemin": [
+      {
+        "fichier": "5deb34d8f9230cbac634e7b810f73d64ad09baa733eba307df67bbe0160a85f2",
+        "pixels": "01209812eea2e3de3495775b61ce265e56604cdd60115155fc8d66517596531b",
+        "largeur": 163,
+        "hauteur": 120
+      }
+    ],
+    "GL_icone_comprendre": [
+      {
+        "fichier": "f118f59fc10f53de9160d5e44cf1ddcd6c118f0bbf871c5bbb9298e854e1d9dc",
+        "pixels": "eb7b0f71853d967d665add6268f4a6a0973a4a8c0861f64f24480900237187ba",
+        "largeur": 161,
+        "hauteur": 153
+      }
+    ],
+    "GL_icone_gemme": [
+      {
+        "fichier": "d70a1252050fe6990db4ecaf95c64ed8594423a014d52272d0546f76792cc3a1",
+        "pixels": "daf87bdd05540badbdbe9316cdbc02b2a812d8d92cbb9e29a3b9c8e440b5c8c8",
+        "largeur": 91,
+        "hauteur": 97
+      }
+    ],
+    "GL_icone_grimoire": [
+      {
+        "fichier": "eb811e08263a707ca87233d573d2b3e81ccb9965e2ab355b70fdbb2493ef76ad",
+        "pixels": "c47542a462dce6dcfbac1fd3e79078d0a4a4bc3c71a709f23f50c27a0e273563",
+        "largeur": 166,
+        "hauteur": 140
+      }
+    ],
+    "GL_icone_lumiere": [
+      {
+        "fichier": "d7b1a0882a115b18ef84b9b5bd4d31073389894149476bb39c79f2d45f70badc",
+        "pixels": "881f7ea1c84d5aa67fc49b89645f45e92f872a77dbe6e575e4c487b09fe0c648",
+        "largeur": 118,
+        "hauteur": 172
+      }
+    ],
+    "GL_icone_nature": [
+      {
+        "fichier": "23b2ea0690797b5b77727a13089f7e12da2803c096a20faeec5623ca63ec2ff3",
+        "pixels": "591241f35b5b6ef03169bd96ff9e01c9142e74d932fa4d5e7ba378002b6828b1",
+        "largeur": 126,
+        "hauteur": 151
+      }
+    ],
+    "GL_icone_oiseau": [
+      {
+        "fichier": "24b32ff7ab877e07de851bf9a9c3e7534610f1bab840c0bf994aec59b6eb1150",
+        "pixels": "93d73f73b2f62fc9b877036a2ba5ff8cc58db228b543c8208429f7f530fd855b",
+        "largeur": 174,
+        "hauteur": 120
+      }
+    ],
+    "GL_icone_sac": [
+      {
+        "fichier": "8cd4800e89fbcdb239f1d52e2e8ff6432bda0d9bf1a3a9ab70c40559fda85a28",
+        "pixels": "08ee6a03c1fad6b425ce4ad8369c925d845d98ec343cfe20aef36b250730bc83",
+        "largeur": 1024,
+        "hauteur": 1024
+      }
+    ],
+    "GL_icone_seuil": [
+      {
+        "fichier": "67250d0e212b859bd88273b4ad9982a40a2a6f98ca9b2218252f12da4a2b5d8b",
+        "pixels": "681a8fcb91277e4ec94a7c2c4d7ed61b787b98e379802f10ed387cfd70239071",
+        "largeur": 129,
+        "hauteur": 187
+      }
+    ],
+    "GL_icone_voile": [
+      {
+        "fichier": "1b6327617bc89c2bfc37e3d25549ea274f591cdcf888c556544cb9149a7b3966",
+        "pixels": "61550fef441699da2467a3edb1ac1a6dbce7f9e39feac27552d8bf6e8347dd84",
+        "largeur": 133,
+        "hauteur": 132
+      }
+    ],
+    "GL_olu_portrait": [
+      {
+        "fichier": "087b19d7ded71ad07dd555997dc5fa347948e5d09dec9655c247b10ea8bc87c1",
+        "pixels": "f6eaadc44ed467f46536cff3a75eda360c09b8c0ee229c5c25f642f5411b0034",
+        "largeur": 512,
+        "hauteur": 512
+      }
+    ],
+    "GL_olu_portrait_p1": [
+      {
+        "fichier": "faa7a4f6aa64687c3a6b954c2b3f6f656104eb30c0d8689af7d1dc77b3fa3b7f",
+        "pixels": "a3f36b9ac862ef4f694dfe7a176169664ae1720f3091175cf42013ed949af6af",
+        "largeur": 512,
+        "hauteur": 512
+      }
+    ],
+    "GL_olu_portrait_p2": [
+      {
+        "fichier": "2cb2e227a0385e89ad824645420bf72420ded63d4378abe85212a9ab56f88ecd",
+        "pixels": "5f9624c7352caa1e037080c34b888ab729eb8e6b8f8d1e9e0ed890b6432d4c25",
+        "largeur": 512,
+        "hauteur": 512
+      }
+    ],
+    "GL_olu_portrait_p3": [
+      {
+        "fichier": "087b19d7ded71ad07dd555997dc5fa347948e5d09dec9655c247b10ea8bc87c1",
+        "pixels": "f6eaadc44ed467f46536cff3a75eda360c09b8c0ee229c5c25f642f5411b0034",
+        "largeur": 512,
+        "hauteur": 512
+      }
+    ],
+    "GL_olu_portrait_p4": [
+      {
+        "fichier": "1b61e30cf2e2e656852b086869986c8e0f2f4887832c03c3ebccf8e3889842e6",
+        "pixels": "3ece98ba3f53cf41de401551fcd41fa754ac7e46065aea9459026aa154769094",
+        "largeur": 512,
+        "hauteur": 512
+      },
+      {
+        "fichier": "3c75916c8fdc61db060de432e67cc3759e27e70bb3e5c5e77684ffddbc96c2c5",
+        "pixels": "31c6a0ebb3bcd17121372093d984b8272398e43d96b97b451122edf0c495c235",
+        "largeur": 512,
+        "hauteur": 512
+      }
+    ],
+    "GL_olu_portrait_p4_taiga": [
+      {
+        "fichier": "3c75916c8fdc61db060de432e67cc3759e27e70bb3e5c5e77684ffddbc96c2c5",
+        "pixels": "31c6a0ebb3bcd17121372093d984b8272398e43d96b97b451122edf0c495c235",
+        "largeur": 512,
+        "hauteur": 512
+      }
+    ],
+    "GL_pierre_vierge": [
+      {
+        "fichier": "8916b39e73e467d734df52a844fbe6d881d379e0d69a147593dcae400a10f751",
+        "pixels": "3342aa5dcf0feb560ec248d8e1171c47ce5436c9340da7bef306a9ce6e71b4aa",
+        "largeur": 156,
+        "hauteur": 156
+      }
+    ],
+    "GL_plaque_laiton": [
+      {
+        "fichier": "2e185ff5cb9105e6da35cd2f753f39d5496eae59bf41978a87eb357c4ab0860a",
+        "pixels": "da1e92a0250cf6e23320569f13e86103489280c7d0962c254335066f20c8c691",
+        "largeur": 337,
+        "hauteur": 120
+      }
+    ],
+    "GL_plume_chaud": [
+      {
+        "fichier": "6e88efacbc36d29c1c7080a46c7d05f71649cde09eaf3d4f745377a6e577ee00",
+        "pixels": "03a811c5cc1eca8d5c52e2351d5d15d3080a4ef72e98fc8a69c6852f3c375888",
+        "largeur": 117,
+        "hauteur": 424
+      }
+    ],
+    "GL_plume_froid": [
+      {
+        "fichier": "6caecb364746c075d423503bc9ff0cf0c05f217a557d494072c0a7421a8a24ef",
+        "pixels": "a30533a4d414e9ee16df4a33f9aebd19d035c39b3bbed1fdc4c59b63ab6a7596",
+        "largeur": 284,
+        "hauteur": 94
+      }
+    ],
+    "GL_plume_page": [
+      {
+        "fichier": "9d7dde88ab877011d906b2f5bbbb79cdab734892c1519bec23d2fff87da67a0e",
+        "pixels": "3450935139b81ceb1c337c71a1ece56c7474cf9eaa9c2d317acc2c5c2359598a",
+        "largeur": 114,
+        "hauteur": 419
+      }
+    ],
+    "GL_plume_tiede": [
+      {
+        "fichier": "1166c797f65f14f7f72d75bf7afc8b5218238063d141e84414adc29c48464be3",
+        "pixels": "7f7c14e9faa664437414815ada029dac61bcd6e52ec6c4964b6b95a6c81c1cfc",
+        "largeur": 196,
+        "hauteur": 372
+      }
+    ],
+    "GL_sac_gnome_ferme": [
+      {
+        "fichier": "d4d2918fc59da2c591aef26e690a66e039de8846d15d27fc7152833ed67cb81c",
+        "pixels": "6f60208818f076d93ed2066741c27e1ac0048f5f20ad087fb5a0a20215a3ff07",
+        "largeur": 1024,
+        "hauteur": 1024
+      }
+    ],
+    "GL_sac_gnome_ouvert": [
+      {
+        "fichier": "8d9ee04edc4051b2455b6b16d49b738effb1606e361f457dbc452d4aec56a0aa",
+        "pixels": "518620189d3acb5b5058ac65b5cc8405af5e558339d7c7c099f1daa3e2c3fdf3",
+        "largeur": 1024,
+        "hauteur": 1024
+      }
+    ],
+    "GL_sac_licorne_ferme": [
+      {
+        "fichier": "c19386397ef61c8873562a5188d8ae19a6691dc826137abaf299932240f19566",
+        "pixels": "11961cd651cc560422993dbeb42e303d793b8b0f3356d568daf6b5370db196f7",
+        "largeur": 1024,
+        "hauteur": 1024
+      }
+    ],
+    "GL_sac_licorne_ouvert": [
+      {
+        "fichier": "382ed3965c055865712f1a9c213cfdb3fb265405985179261083a7ebeb5ccccb",
+        "pixels": "95006d140d9982342dace496707656c7b88618690d2527afc2eb4568827deb63",
+        "largeur": 1024,
+        "hauteur": 1024
+      }
+    ],
+    "GL_socle": [
+      {
+        "fichier": "4cc3632f5dec99479e6cff2629129eadda44a4a3a5cc426c15c1f556e2419732",
+        "pixels": "b4d92ea9e604ab18ea5eb91cffd7b0dd6bedf590c8e1f21d044ffbc6351910a0",
+        "largeur": 280,
+        "hauteur": 212
+      }
+    ],
+    "GL_symbole_camp": [
+      {
+        "fichier": "c9e23e80b90797e34ed3e4f36e7810bd1480097d5e222430d699160df93b1702",
+        "pixels": "c2f69a32895b2980e079cadc73df2c785bedd1040e0fdec95190a7b49ea93e61",
+        "largeur": 155,
+        "hauteur": 155
+      }
+    ],
+    "GL_symbole_defi": [
+      {
+        "fichier": "87fbbf539a756cf6c506ec68ec48825b5fa51299d29971a3d1ee10776882788b",
+        "pixels": "ff918de909c08f49292a20acc52d7c9408a71fee80b73c025645abff98a91f8b",
+        "largeur": 156,
+        "hauteur": 156
+      }
+    ],
+    "GL_symbole_depart": [
+      {
+        "fichier": "6a8f539e0ac737a2e9726a3e4c15c3bfb77c6520408af00a72b25494ff33394d",
+        "pixels": "b9116454aeaf3dcfdbb0e7a716469494c4fd63c441787d55a208169bc56ada37",
+        "largeur": 156,
+        "hauteur": 156
+      }
+    ],
+    "GL_symbole_etape": [
+      {
+        "fichier": "4380d10ad9ac859e02480d0bd1e4e85705229806fca85799858f998da05c2976",
+        "pixels": "a2ad5879c83fc8c49ab0b572ceab3c6e5971f6d7953b1925196a97a482f8a02d",
+        "largeur": 155,
+        "hauteur": 155
+      }
+    ],
+    "GL_symbole_frontiere": [
+      {
+        "fichier": "b6dc08ef48fa43be04d64a704a4087b4cccb7ad738324fc57fc56febdadc7862",
+        "pixels": "ac94134a12059044d9224ef2c829ce39a0baa2f0e4f7625cccfb32596a088b2d",
+        "largeur": 156,
+        "hauteur": 156
+      }
+    ],
+    "GL_symbole_peripetie": [
+      {
+        "fichier": "a8812b47505cd6dd54e3bea4f57b07bc04e2de1c29478c9677867e158c09786d",
+        "pixels": "133d90cfd331b2bd9a88edf202e1a658e59789f426ff5e3f6a305a9b9ad94d23",
+        "largeur": 156,
+        "hauteur": 156
+      }
+    ],
+    "GL_symbole_question": [
+      {
+        "fichier": "8b615ea82490dd6a8bcdd065f3070ab30fb14ecdb1aaa5675e18188ad88b1b9f",
+        "pixels": "eb52631e7b04113f5a356cb8eb8cc0dfa2a482f1c818a5d2273bd891e63ab5bb",
+        "largeur": 156,
+        "hauteur": 156
+      }
+    ],
+    "GL_symbole_raccourci": [
+      {
+        "fichier": "a4e1a14bedbc0b17c5be5fdaae196190cec440ce641464ab381fd873e1f46a66",
+        "pixels": "bbb0a62bb4823e51f486faaddc044e5d63abd6250c2b7b5d964f9f1b9cef4065",
+        "largeur": 155,
+        "hauteur": 155
+      }
+    ],
+    "GL_symbole_recit": [
+      {
+        "fichier": "0bbad92e758c78754af683f9eccdcb16897b16731aae6fbced199d10e4d6cde4",
+        "pixels": "018eaccfef25846d921fc64fe9ac70963193f0f26cf5bbf3edc3736aed5793b6",
+        "largeur": 156,
+        "hauteur": 156
+      }
+    ],
+    "GL_symbole_souffle": [
+      {
+        "fichier": "a122ddf6dc989ca303d0f78a3f44f3c6e0b7dc0504953a7c9491039d327182e2",
+        "pixels": "79568a35c3bde41ca4d5b36730a94007a6545984f3e85cf80a79c5aa96ce16b6",
+        "largeur": 157,
+        "hauteur": 157
+      }
+    ],
+    "GL_symbole_trame": [
+      {
+        "fichier": "105360b6fe20c5f5dcfbdc8a3573ebea1cb3e2653f0848b2e305f231115b199a",
+        "pixels": "1a6df2489292e33231b64232cb1bd801c2c882abb509a408b19a0f57d37ff9a0",
+        "largeur": 156,
+        "hauteur": 156
+      }
+    ]
+  }
+}
