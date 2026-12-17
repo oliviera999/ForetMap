@@ -4801,6 +4801,42 @@
   z-index: 12;
 }
 
+/* Les rôles du jour à la console du prof (lot roles-1) : une ligne repliable par équipe. */
+.gl-tour-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.75rem;
+  margin: 0.5rem 0;
+}
+.gl-tour-roles__equipe {
+  min-width: min(100%, 18rem);
+}
+.gl-tour-roles__equipe > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: var(--fw-bold);
+}
+.gl-tour-roles__liste {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.25rem 0;
+  padding: 0;
+  list-style: none;
+}
+.gl-tour-roles__eleve {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.5rem;
+}
+.gl-tour-roles__eleve.is-choisi {
+  outline: 2px solid var(--gl-color-primary);
+  outline-offset: 2px;
+  border-radius: var(--gl-radius-md);
+}
+
 /* Les rôles du jour dans le tiroir « L'équipe » (lot roles-1) : le rôle, puis le prénom. */
 .gl-tenir-tiroir__roles-liste {
   display: grid;
