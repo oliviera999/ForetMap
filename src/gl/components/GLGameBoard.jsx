@@ -1136,7 +1136,7 @@ export function GLGameBoard({
             </p>
             <div className="gl-inline-actions">
               <GLButton type="button" onClick={() => setCampGeste(null)}>
-                Fermer
+                Revenir au jeu
               </GLButton>
             </div>
           </>

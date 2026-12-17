@@ -327,7 +327,7 @@ export function GLSpeciesDetailModal({
               </GLButton>
             ) : (
               <GLButton type="button" variant="secondary" onClick={onClose}>
-                Fermer
+                Revenir au jeu
               </GLButton>
             )}
           </div>

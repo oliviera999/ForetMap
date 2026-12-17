@@ -136,13 +136,13 @@ classe, les trois derniers faits ; au-dessus du plateau, l'erreur du jour d'Olu.
 « La page du jour » ouvre la page de route du Passeur ; tour clos, « À la prochaine séance » montre la page du jour
 et les défis à préparer, jamais un indice de page (« Voir le plateau » y revient). Pendant une question de case, le
 plateau de la projection se floute ; au tableau, la question de l'équipe active s'y lit, sans la bonne réponse. Une
-question refermée sans réponse (« Fermer », sur une tablette, au poste ou sur votre plateau) lève le flou aussitôt : elle
-reste à jouer, rien ne se retire, et le journal note « Question refermée ». « Fermer » ne referme que la question que
+question refermée sans réponse (« Plus tard », au poste ou sur votre plateau ; la tablette d'une équipe n'offre pas de
+sortie : la question reste due) lève le flou aussitôt : elle
+reste à jouer, rien ne se retire, et le journal note « Question refermée ». « Plus tard » ne referme que la question que
 **cet écran** a montrée : si la tablette a repris la question après votre plateau, fermer votre fenêtre laisse la
-question à l'écran de l'équipe, et le flou reste tant qu'elle répond (à l'inverse, après votre « Re-mélanger »,
-c'est la fenêtre de la tablette qui ne referme rien). Pour lever le flou d'une question laissée par une tablette
+question à l'écran de l'équipe, et le flou reste tant qu'elle répond. Pour lever le flou d'une question laissée par une tablette
 (rechargée, retirée, élève absent) : présentez-la depuis votre plateau (touchez la case question, ou « Répondre à la
-question » au tableau) puis « Fermer », ou, au tableau, « Passer la question » depuis votre poste ; sinon le flou se
+question » au tableau) puis « Plus tard », ou, au tableau, « Passer la question » depuis votre poste ; sinon le flou se
 lève seul au bout de quinze minutes.
 
 **Au tableau, la projection montre tout le tour de l'équipe active** : ce qu'elle doit faire (« Licornes A : lancez les

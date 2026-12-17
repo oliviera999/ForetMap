@@ -373,7 +373,7 @@ test.describe('GL — tablettes d’équipe par le lien de classe', () => {
     await expect(lignes).toHaveCount(0, { timeout: 15_000 });
     const assistant = potier.getByRole('dialog');
     if (await assistant.isVisible()) {
-      await assistant.getByRole('button', { name: 'Fermer' }).first().click();
+      await assistant.getByRole('button', { name: 'Revenir au jeu' }).first().click();
     }
     await expect(assistant).toBeHidden({ timeout: 15_000 });
     const fermerSorts = potier.getByRole('button', { name: 'Fermer les sorts' });
@@ -774,7 +774,7 @@ test.describe('GL — tablettes d’équipe par le lien de classe', () => {
     }
     const assistant = pageEleve.getByRole('dialog');
     if (await assistant.isVisible()) {
-      await assistant.getByRole('button', { name: 'Fermer' }).first().click();
+      await assistant.getByRole('button', { name: 'Revenir au jeu' }).first().click();
     }
 
     // --- La version d'état : les deux tablettes jettent les dés au même instant -------------

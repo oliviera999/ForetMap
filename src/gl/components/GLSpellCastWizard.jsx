@@ -401,7 +401,7 @@ export function GLSpellCastWizard({
             ) : null}
           </div>
           <GLButton type="button" variant="ghost" onClick={requestClose}>
-            Fermer
+            Revenir au jeu
           </GLButton>
         </header>
 

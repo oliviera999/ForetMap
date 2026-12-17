@@ -95,14 +95,9 @@ export function GLVirtualDicePopover({
     >
       <header className="gl-dice-popover__header">
         <h3 className="gl-dice-popover__title">Dés virtuels</h3>
-        <button
-          type="button"
-          className="gl-dice-popover__close"
-          aria-label="Fermer"
-          onClick={closeAnimated}
-        >
-          ✕
-        </button>
+        <GLButton type="button" variant="ghost" size="sm" onClick={closeAnimated}>
+          <span aria-hidden="true">✕</span> Revenir au jeu
+        </GLButton>
       </header>
 
       <p className="gl-dice-popover__hint">
@@ -180,7 +175,7 @@ export function GLVirtualDicePopover({
               onClick={onReset}
               data-testid="gl-dice-edit-count"
             >
-              {disableReroll ? 'Fermer' : 'Modifier le nombre'}
+              {disableReroll ? 'Revenir au jeu' : 'Modifier le nombre'}
             </GLButton>
           </div>
         ) : (

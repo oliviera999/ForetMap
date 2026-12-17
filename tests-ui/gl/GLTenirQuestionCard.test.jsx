@@ -103,3 +103,27 @@ describe('GLTenirQuestionCard — les choix de réponse en boutons', () => {
     for (const radio of screen.getAllByRole('radio')) expect(radio).toBeDisabled();
   });
 });
+
+describe('GLTenirQuestionCard — la sortie (DEC-163)', () => {
+  afterEach(() => cleanup());
+
+  test('sans onClose : aucune sortie, la question reste due', () => {
+    render(<GLTenirQuestionCard question={QUESTION} onAnswer={() => {}} />);
+    expect(screen.queryByRole('button', { name: 'Fermer' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Plus tard' })).toBeNull();
+  });
+
+  test('au poste du prof : « Plus tard »', () => {
+    const onClose = vi.fn();
+    render(
+      <GLTenirQuestionCard
+        question={QUESTION}
+        onAnswer={() => {}}
+        onClose={onClose}
+        closeLabel="Plus tard"
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Plus tard' }));
+    expect(onClose).toHaveBeenCalled();
+  });
+});

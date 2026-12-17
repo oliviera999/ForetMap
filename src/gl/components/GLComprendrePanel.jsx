@@ -40,8 +40,6 @@ export function GLComprendrePanel({
       overlayClassName="fm-modal-overlay gl-help-dialog-overlay"
       dialogClassName="fm-help-dock-dialog gl-help-dialog gl-comprendre fade-in"
       ariaLabel={GL_COMPRENDRE_LABEL}
-      showCloseButton
-      closeButtonLabel="Fermer"
     >
       <h3 className="fm-help-dialog__title gl-help-dialog__title">
         {narrator ? (
@@ -100,7 +98,7 @@ export function GLComprendrePanel({
       </ul>
       <div className="fm-help-dialog__actions gl-help-dialog__actions">
         <GLButton type="button" variant="ghost" onClick={onClose}>
-          Fermer
+          Revenir au jeu
         </GLButton>
       </div>
     </DialogShell>

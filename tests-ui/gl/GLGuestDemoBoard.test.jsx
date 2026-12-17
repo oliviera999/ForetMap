@@ -242,7 +242,7 @@ describe('GLGuestDemoBoard — vitrine « Tenir à deux »', () => {
       fireEvent.click(screen.getByTestId('gl-tenir-continuer'));
       fireEvent.click(document.querySelector('[data-geste="lire"]'));
       const dialogue = await screen.findByRole('dialog');
-      fireEvent.click(within(dialogue).getAllByRole('button', { name: 'Fermer' }).at(-1));
+      fireEvent.click(within(dialogue).getAllByRole('button', { name: 'Revenir au jeu' }).at(-1));
     }
     const mur = await screen.findByTestId('gl-guest-demo-wall');
     expect(mur).toHaveTextContent('c’est ton prof qui te le donne');

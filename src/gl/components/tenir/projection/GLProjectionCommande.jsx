@@ -423,6 +423,7 @@ export function GLProjectionCommande({
         disabled={occupe}
         onAnswer={(choiceId) => agir(() => caseQuestion.repondre(choiceId))}
         onClose={caseQuestion.fermer}
+        closeLabel="Plus tard"
       />
     );
   } else if (questionPage) {

@@ -225,16 +225,6 @@ export function GLGlossaryPopover({
           ) : (
             <h3 id={titleId}>{term?.terme || 'Glossaire scientifique'}</h3>
           )}
-          {lectureSeule ? null : (
-            <button
-              type="button"
-              className="gl-glossary-popover__close"
-              onClick={requestClose}
-              aria-label="Fermer la fiche glossaire"
-            >
-              ✕
-            </button>
-          )}
         </header>
 
         {error ? <p className="gl-error gl-glossary-popover__error">{error}</p> : null}
@@ -326,11 +316,13 @@ export function GLGlossaryPopover({
         ) : null}
 
         <footer className="gl-glossary-popover__footer">
-          {lectureSeule ? (
-            <GLButton type="button" onClick={requestClose} data-testid="gl-piste-revenir">
-              Revenir au jeu
-            </GLButton>
-          ) : null}
+          <GLButton
+            type="button"
+            onClick={requestClose}
+            data-testid={lectureSeule ? 'gl-piste-revenir' : 'gl-glossary-revenir'}
+          >
+            Revenir au jeu
+          </GLButton>
           {activeGlossaryCode && learningProgress && !lectureSeule ? (
             <GLLearningAcknowledgeButton
               acknowledgePath={`/api/gl/learning/glossary/${encodeURIComponent(activeGlossaryCode)}`}
