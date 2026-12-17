@@ -202,6 +202,18 @@ bas sur la tablette de l'équipe concernée ; au voile, la musique pâlit un ins
 Les rôles sont des conseils, jamais un verrou : l'écran appelle le rôle (« Éclaireuse ou Éclaireur, à toi »), mais
 n'importe quel membre peut toucher. Ils tournent à chaque cours.
 
+**Les rôles du jour.** Vous n'avez plus à les distribuer à la main : à « Ouvrir le tour », l'application donne un rôle
+à chaque élève présent, en tournant d'une séance à l'autre (la première séance d'un chapitre, équipes rebrassées,
+repart du début). À quatre présents, l'Assistante ou l'Assistant fait aussi l'Opératrice ou l'Opérateur ; à moins de
+quatre, un élève peut porter deux rôles. Si vous enregistrez une absence pendant l'ouverture (ou si l'équipe dit
+« Il manque quelqu'un ? »), la distribution se refait entre les présents. À la projection, « Les rôles du jour »
+s'affichent quand le tour s'ouvre (une colonne par équipe : la carte Job, le rôle et le prénom), jusqu'à « Passer
+en jeu » ; en projection pilotée, un toucher les ferme. Sur votre console, sous le bandeau du tour, une ligne
+repliable « Rôles du jour » par équipe : touchez « Échanger » sur un élève, puis sur un autre de la même équipe, et
+les deux échangent leurs rôles pour ce tour (la séance suivante repart du calcul). Sur la tablette, la plaque dit qui
+porte le rôle du geste (« Gestionnaire, à toi : Inès »), le tiroir « L'équipe » liste les rôles du jour, et « Mon
+sac » d'un élève lui dit « Aujourd'hui, tu es Secrétaire. ». Le prénom, jamais le nom de famille ; rien au journal.
+
 **La question de case et la sonde.** Juste : l'équipe avance d'une case de plus (de trois si elle est sous le voile) et
 reçoit une sonde ; la carte dit « Sondez le paysage : touchez un dessin. ». La sonde dit « chaud », « tiède » ou
 « froid », jamais une page ; dans une zone où une page dort, au moins « chaud » ; les deux fouilles restent. Une sonde
