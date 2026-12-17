@@ -27,13 +27,13 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-projection-integr
 | `olu-1` | olu | 1 | — | fumée | Opus, élevé | fusionné (`e8564e0c6`) |
 | `voile-1` | voile | 1 | — | fumée | Opus, élevé | fusionné (`6b5680537`) |
 | `flou-1` | ecrans | 1 | — | fumée | Opus, moyen | fusionné (`e434b1d30`) |
-| `css-1` | build | 1 | — | fumée | Opus, moyen | bloquée (`210e41c`, question à Oliv) |
+| `css-1` | build | 1 | — | fumée | Opus, moyen | fusionné (`573566a55`, option A) |
 | `medias-2` | medias | 1 | — | fumée | Opus, moyen | fusionné (`e357d800a`) |
 | `projection-4` | projection | 2 | `olu-1`, `flou-1` | fumée | Opus, élevé | à faire |
 | `case-1` | projection | 2 | `projection-4`, `cases-textes` | fumée | Opus, élevé | à faire |
 | `cartes-1` | projection | 2 | `case-1`, `medias-2` | fumée | Opus, élevé | à faire |
 | `roles-1` | projection | 2 | `cartes-1` | fumée | Opus, élevé | à faire |
-| `allege-2` | build | 2 | `css-1` | fumée | Opus, élevé | bloquée (`210e41c`, question à Oliv) |
+| `allege-2` | build | 2 | `css-1` | fumée | Opus, élevé | fusionné (`573566a55`, option A) |
 | `coherence-1` | coherence | 2 | — | fumée | Opus, moyen | à faire |
 | `mascottes-2` | coherence | 2 | `coherence-1` | fumée | Opus, moyen | à faire |
 | `icones-1` | coherence | 2 | `mascottes-2` | fumée | Opus, moyen | à faire |
@@ -45,7 +45,7 @@ Sessions de lot lancées : 6 sur 15. Reprises lancées : 0 sur 3.
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 5 / 6 | | | | |
+| 1 | 6 / 6 | | | | |
 | 2 | 0 / 8 | | | | |
 | 3 | 0 / 1 | | | | |
 
@@ -82,12 +82,13 @@ Alertes : seulement des avertissements (attendus d'équilibrage ci-dessus, 200 m
 | 8 h 50 | `voile-1` | `6b5680537` | fumée vert (EU 10/10, MA 5/5, attendus = départ) | aucune migration ; e2e `gl-voile-rendu.spec.js` ; hors fiche : `GLChasseLayer` juge encore « sous le voile » une plume à 7 unités (ancien trait de 14) |
 | 9 h 30 | `medias-2` | `e357d800a` | fumée vert (15/15, attendus = départ) | aucune migration ; 44 PNG → WebP (6 336 → 457 Ko) ; remplacement prudent par empreinte de pixels (`empreintes-png.json`) |
 | 9 h 30 | `flou-1` | `e434b1d30` | fumée vert (15/15, attendus = départ) | aucune migration ; jeton `--gl-flou-question` ; e2e `gl-flou-question.spec.js` ; `css-1` reste fusionnable sans conflit après lui |
+| après réponse | `css-1` | `573566a55` | fumée vert (avant et après fusion de `voile-1`) | option A ; 313 → ≈ 224 Ko, plafond 228 ; nouvelle phrase d'appel (`DEC-153`) ; trois boutons du jeu connecté changent d'allure en prod |
 
 ## Questions pour Oliv
 
 | Heure | Erreur ou question | Options | Recommandation | Réponse |
 | --- | --- | --- | --- | --- |
-| 9 h 22 | `css-1` bloquée : sortir `gl-tenir.css` et `gl-table.css` de la connexion (313 → 223,7 Ko, plafond 228, `check:bundle` vert) change trois boutons du jeu connecté en prod (gros bouton de la carte du moment, « Pas maintenant » en gris, commandes de la projection pilotée), parce que ces feuilles passent après `map-action-*.css` ; la fiche interdit toute différence visible | A : garder (les boutons prennent l'allure du développement) ; B : un commit retire les déclarations que la prod ignore aujourd'hui (aucun changement visible) ; C : renoncer, contre `DEC-146` | B | |
+| 9 h 22 | `css-1` bloquée : sortir `gl-tenir.css` et `gl-table.css` de la connexion (313 → 223,7 Ko, plafond 228, `check:bundle` vert) change trois boutons du jeu connecté en prod (gros bouton de la carte du moment, « Pas maintenant » en gris, commandes de la projection pilotée), parce que ces feuilles passent après `map-action-*.css` ; la fiche interdit toute différence visible | A : garder (les boutons prennent l'allure du développement) ; B : un commit retire les déclarations que la prod ignore aujourd'hui (aucun changement visible) ; C : renoncer, contre `DEC-146` | B | Oliv : « Pour le css, n'hésite pas à faire des changements d'interface. Tu as carte blanche pour faire ce qui te semble pertinent. » → option A (l'allure que décrit `gl-tenir.css`) |
 
 ## À poser en prod
 
@@ -115,6 +116,10 @@ Alertes : seulement des avertissements (attendus d'équilibrage ci-dessus, 200 m
 
 - `voile-1` : la puce « Le voile » de `docs/reference/gl/carte-du-royaume.md` ; le rendu sur les captures `apres-*`
   (le liseré doré est discret sur le sable du plateau 2).
+
+- `css-1` (option A) : en prod, le gros bouton de la carte du moment (libellé et détail l'un sous l'autre), « Pas
+  maintenant » en gris et les commandes de la projection pilotée (1,3 em, 64 px) prennent l'allure du développement ;
+  captures dans `docs/captures/gl-projection/css-1/`. Nouvelle phrase d'appel de la connexion.
 
 ### À faire après chaque vague
 
