@@ -218,6 +218,12 @@ Régime : fumée (le lot ne touche pas au moteur). Une passe, à la fin, sur la 
   `student-referents-visibility`, `tasks-group-visibility`) ne gardent que les trois échecs du
   départ : la base `foretmap_allege_2_test`, remplie par trois passes, dépasse la limite des
   listes de tâches des tests. Banc rejoué : vert, mêmes attendus manqués (voir « Banc »).
+- **Seconde fusion** (`case-1`, commit `c0bc9fc08`) : `npm run lint` (0 erreur),
+  `format:check`, `test:ui` (965 fichiers, 8 192 tests) verts ; `check:bundle` vert (shell :
+  912,8 Ko de JS, 331,7 Ko de CSS sous 950 / 342) ; `npm test` sur une base de test recréée :
+  7 918 tests, **exactement les 7 échecs du départ** (trois créations de tâche en 400, relais
+  média, polices locales) ; banc rejoué, vert (10 + 5 exécutions, 0 échec, 0 5xx, 0 fuite,
+  mêmes attendus manqués).
 - `npm run build` (avec `NODE_ENV=production` : le shell de session exporte `NODE_ENV=test`, et
   `check:bundle` refuse un build de développement) et `npm run check:runtime` : verts.
 - `npm run check:bundle` : vert (trois plafonds).
