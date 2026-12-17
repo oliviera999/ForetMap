@@ -187,27 +187,31 @@ test.describe('GL — l’erreur du jour d’Olu, visible des élèves', () => {
       timeout: 30_000,
     });
 
-    // --- La projection : le bloc fixe, sans la correction, sans défilement --------------------
+    // --- La projection : la bulle unique d'Olu, sous le plateau (lot projection-4, DEC-139) ---
     const jetonProjection = await poster('/projection-token');
     const ecran = await ouvrir(browser, TABLEAU);
     await servirPlateau(ecran.page);
     await ecran.page.goto(
       jetonProjection.url || `/?projection=${encodeURIComponent(jetonProjection.token)}`,
     );
-    const bloc = ecran.page.getByTestId('gl-projection-olu');
+    const bloc = ecran.page.getByTestId('gl-projection-olu-bulle');
     await expect(bloc).toBeVisible({ timeout: 30_000 });
-    await expect(ecran.page.getByTestId('gl-projection-olu-phrase')).toHaveText(
-      `Olu : « ${erreur.texte} »`,
-    );
-    await expect(bloc).toContainText("Une bêtise s'est glissée. Qui la trouve ?");
+    await expect(bloc.getByTestId('gl-olu-betise-texte')).toHaveText(erreur.texte, {
+      timeout: 30_000,
+    });
+    await expect(bloc.getByTestId('gl-olu-betise-titre')).toHaveText('La bêtise du jour');
     await expect(bloc).not.toContainText(correction);
     await expect(bloc).not.toContainText(INTERDITS);
+    // Un seul Olu à l'écran.
+    await expect(ecran.page.locator('[data-testid="gl-olu-bulle"]')).toHaveCount(1);
+    await expect(ecran.page.getByTestId('gl-projection-olu')).toHaveCount(0);
     const sansDefiler = () =>
       ecran.page.evaluate(() => ({
         page: document.documentElement.scrollHeight,
         vue: window.innerHeight,
-        bloc: document.querySelector('[data-testid="gl-projection-olu"]').getBoundingClientRect()
-          .bottom,
+        bloc: document
+          .querySelector('[data-testid="gl-projection-olu-bulle"]')
+          .getBoundingClientRect().bottom,
       }));
     let p = await sansDefiler();
     expect(p.page, 'la projection ne défile pas').toBeLessThanOrEqual(p.vue);
@@ -218,10 +222,9 @@ test.describe('GL — l’erreur du jour d’Olu, visible des élèves', () => {
 
     // --- Le prof désigne l'équipe qui a trouvé : la correction paraît des deux côtés ---------
     await poster('/tenir/tour/olu-corrige', { teamId: licornes.id });
-    const trouvee = ecran.page.getByTestId('gl-projection-olu-correction');
+    const trouvee = ecran.page.getByTestId('gl-olu-betise-trouvee');
     await expect(trouvee).toBeVisible({ timeout: 30_000 });
-    await expect(trouvee).toContainText(`${licornes.name} a trouvé :`);
-    await expect(trouvee.locator('em')).toHaveText(correction);
+    await expect(trouvee).toHaveText(`${licornes.name} a trouvé : ${correction}`);
     p = await sansDefiler();
     expect(p.page).toBeLessThanOrEqual(p.vue);
     await ecran.page.screenshot({

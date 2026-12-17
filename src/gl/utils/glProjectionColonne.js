@@ -326,3 +326,111 @@ export function compteursDEquipe(team, round) {
   }
   return out;
 }
+
+/** Cases à venir montrées au plus dans la colonne (lot projection-4, étape 4). */
+export const CASES_A_VENIR_MAX = 5;
+
+/** Le symbole d'une case sans sorte (une étape du chemin) : rien à en dire au tableau. */
+const SYMBOLE_SANS_SORTE = 'GL_symbole_etape';
+
+/**
+ * Les cases à venir qui valent une ligne dans la colonne (lot projection-4, `DEC-137`) : celles
+ * qui ont un effet ou un symbole, jamais une simple étape du chemin ; `CASES_A_VENIR_MAX` au plus.
+ *
+ * @param {Array<{ symbole?: string, effet?: string }>} cases `casesAVenirEnProjection`
+ * @returns {Array<object>}
+ */
+export function casesAVenirUtiles(cases = []) {
+  return (Array.isArray(cases) ? cases : [])
+    .filter(
+      (c) => String(c?.effet || '').trim() || (c?.symbole && c.symbole !== SYMBOLE_SANS_SORTE),
+    )
+    .slice(0, CASES_A_VENIR_MAX);
+}
+
+/** L'équipe qui joue après l'équipe active (mention « ensuite »), ou `null`. */
+export function equipeEnsuite(round, teams = []) {
+  return equipesQuiSuivent(round, teams)[0] || null;
+}
+
+/** Une question de zone ou de lecture ne vaut que ce temps-là (ms), comme une question de case. */
+export const QUESTION_HORS_CASE_MAX_MS = 15 * 60 * 1000;
+
+/** Le peuple d'une équipe (`gnome` ou `licorne`), d'après une entrée de `tour.teams`. */
+function peupleDeLEquipe(teams, teamId) {
+  const team = (Array.isArray(teams) ? teams : []).find((t) => memeId(t?.id, teamId));
+  return peupleDe(team?.type);
+}
+
+/**
+ * Les questions de zone et de lecture ouvertes sur une tablette, lues dans le journal (pur ; lot
+ * projection-4, `DEC-141`) : la projection en lecture seule floute son plateau tant qu'il y en a
+ * une, et ne montre qu'une carte neutre — jamais l'énoncé (une question de zone dirait où dort la
+ * page).
+ *
+ * - **zone** : une `fouille` au verdict `zone` d'une équipe, sans `page_trouvee` ni `pas_encore`
+ *   (`kind: 'chasse'`) de cette équipe après elle ; une nouvelle fouille de l'équipe la referme ;
+ * - **lecture** : une `page_lue` d'une équipe qui peut faire tenir la page (l'autre peuple que
+ *   l'équipe qui l'a trouvée, page pas encore tenue), sans `page_tenue` ni `pas_encore`
+ *   (`kind: 'lecture'`) de cette équipe après elle ; une autre page lue la remplace.
+ *
+ * Pendant le jeu, sur le tour en cours seulement ; une question plus vieille que
+ * `QUESTION_HORS_CASE_MAX_MS` n'est plus ouverte (aucune attente sans sortie).
+ *
+ * @param {object} p
+ * @param {object|null} p.round tour servi
+ * @param {Array<object>} [p.events] évènements de la partie, dans l'ordre
+ * @param {{ pages?: Array<object> }|null} [p.carnet] `GET /chasse`
+ * @param {Array<{ id: number, name?: string, type?: string }>} [p.teams] `tour.teams`
+ * @param {number} [p.maintenant] horloge de l'écran (ms)
+ * @returns {Array<{ teamId: number, kind: 'zone'|'lecture' }>}
+ */
+export function questionsHorsCaseEnProjection({
+  round = null,
+  events = [],
+  carnet = null,
+  teams = [],
+  maintenant = Date.now(),
+} = {}) {
+  if (!round || round.phase !== 'jeu') return [];
+  const liste = Array.isArray(events) ? events : [];
+  let debut = 0;
+  for (const e of liste) {
+    if (e?.eventType === 'tour_ouvert' && Number(e.payload?.roundNumber) === Number(round.number)) {
+      debut = Number(e.id) || 0;
+    }
+  }
+  const pages = Array.isArray(carnet?.pages) ? carnet.pages : [];
+  const ouvertes = new Map();
+  for (const e of liste) {
+    if ((Number(e?.id) || 0) < debut || e?.teamId == null) continue;
+    const teamId = Number(e.teamId);
+    const cle = (kind) => `${kind}:${teamId}`;
+    if (e.eventType === 'fouille') {
+      if (e.payload?.verdict === 'zone') ouvertes.set(cle('zone'), { teamId, kind: 'zone', e });
+      else ouvertes.delete(cle('zone'));
+    } else if (e.eventType === 'page_trouvee' || e.eventType === 'page_reparee') {
+      ouvertes.delete(cle('zone'));
+    } else if (e.eventType === 'pas_encore') {
+      if (e.payload?.kind === 'chasse') ouvertes.delete(cle('zone'));
+      if (e.payload?.kind === 'lecture') ouvertes.delete(cle('lecture'));
+    } else if (e.eventType === 'page_lue') {
+      const page = pages.find((p) => p?.zoneKey != null && p.zoneKey === e.payload?.zoneKey);
+      const trouveur = peupleDe(page?.trouveePar?.type);
+      const lecteur = peupleDeLEquipe(teams, teamId);
+      const peutTenir =
+        !!page && page.etat !== 'tenue' && !!trouveur && !!lecteur && trouveur !== lecteur;
+      if (peutTenir) ouvertes.set(cle('lecture'), { teamId, kind: 'lecture', e });
+      else ouvertes.delete(cle('lecture'));
+    } else if (e.eventType === 'page_tenue') {
+      ouvertes.delete(cle('lecture'));
+    }
+  }
+  const out = [];
+  for (const { teamId, kind, e } of ouvertes.values()) {
+    const at = Date.parse(e?.createdAt ?? '');
+    if (Number.isFinite(at) && maintenant - at > QUESTION_HORS_CASE_MAX_MS) continue;
+    out.push({ teamId, kind });
+  }
+  return out;
+}
