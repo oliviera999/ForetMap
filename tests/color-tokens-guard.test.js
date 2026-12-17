@@ -48,6 +48,7 @@ const PRODUCT_ENTRIES = [
 // Exception datée (chantier G&L « décisions », lot ecrans-7, 30/11/2026) : la table de jeu
 // (décision 34) pose sa propre palette de matières — bois, parchemin, laiton, chêne, argent,
 // verre —, déclarée une seule fois en custom properties en tête de `src/gl/styles/gl-table.css`
+// (à la fin de `src/gl/styles/gl-theme.css` depuis le lot css-1 du chantier « projection »)
 // (la feuille ne peut pas vivre dans `src/shared/styles/`, budget de l'écran de connexion).
 // Le plafond monte exactement du nombre de ces littéraux (626 avant le lot).
 const CEILING_CSS_HEX = 648;

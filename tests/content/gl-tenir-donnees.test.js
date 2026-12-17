@@ -42,7 +42,8 @@ const EXPECTED = {
   // moments du tour au tableau (olu-90 à olu-104 : main, question posée, arrivée, sonde, camp,
   // péripétie ; plan du 14/12/2026, lot L1) + 2 lignes de la veillée (olu-105, olu-106 ; chantier
   // « recette », lot veillee-donnees, DEC-133).
-  'olu-lignes': ['lignes', 126],
+  // DEC-139 (lot olu-1) : + olu-pf-sous_le_voile-plusieurs.
+  'olu-lignes': ['lignes', 127],
   parures: ['parures', 12],
   sorts: ['sorts', 25],
 };

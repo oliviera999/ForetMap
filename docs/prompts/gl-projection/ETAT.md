@@ -1,0 +1,136 @@
+# Chantier G&L « projection » : état
+
+Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-projection-integration`, mis à jour après chaque fusion.
+
+## Départ
+
+- Commit de `main` au départ : `dbf8362` (v1.283.1), dernière migration `411`
+- Date et heure (Casablanca) : jeudi 17/12/2026, 7 h 05 (créneau du jeudi 8 h - 15 h : aucune fusion sur `main` ni
+  écriture en prod avant 15 h)
+- Écarts avec le calage du kit (`1a8922c`, v1.283.0) : seulement les commits du kit lui-même (PR #880 : médaillons
+  d'Olu `6e6b457`, renard polaire P4 `9795ae3`, docs du kit) et le `chore(release)` v1.283.1. Aucune fiche à recaler.
+- Kit : PR #880 déjà fusionnée sur `main` (`ede4b29`) au départ.
+- Outils constatés : pousser une branche (oui, `claude/gl-projection-integration` créée) ; API REST (oui) ; MariaDB
+  (démarrée, `mysqld is alive`) ; sous-agent `gl-projection-lot` (présent) ; connecteur `foretmap` (présent).
+- Prod lue (17/12, 7 h 12) : version 1.283.1 (diagnostics ; un worker répondait encore 1.283.0 à 12 s de vie), schéma
+  411 / 411, aucune migration en attente ; catalogues : 19 fichiers à jour, aucun écart (dernier rapport 15/12 23 h 10) ;
+  parties : 22, 23, 24 live (classe 601, tests d'Oliv), 21, 15, 11 closes ; descriptions de cases encore « avant » :
+  **40 sur 40** ; arrêts « passenger-stdin » sur 24 h : 20 (verdict `host_idle_stops`, aucun arrêt brutal, aucun crash).
+
+## Lots
+
+États : `à faire`, `en cours (lancé à …)`, `faite`, `fusionné (<commit>)`, `partielle`, `bloquée`.
+
+| Lot | Couloir | Vague | Attend | Banc | Modèle, effort | État |
+| --- | --- | --- | --- | --- | --- | --- |
+| `cases-textes` | donnees | 1 | — | fumée | Opus, élevé | fusionné (`e099bf368`) |
+| `olu-1` | olu | 1 | — | fumée | Opus, élevé | fusionné (`e8564e0c6`) |
+| `voile-1` | voile | 1 | — | fumée | Opus, élevé | fusionné (`6b5680537`) |
+| `flou-1` | ecrans | 1 | — | fumée | Opus, moyen | fusionné (`e434b1d30`) |
+| `css-1` | build | 1 | — | fumée | Opus, moyen | fusionné (`573566a55`, option A) |
+| `medias-2` | medias | 1 | — | fumée | Opus, moyen | fusionné (`e357d800a`) |
+| `projection-4` | projection | 2 | `olu-1`, `flou-1` | fumée | Opus, élevé | à faire |
+| `case-1` | projection | 2 | `projection-4`, `cases-textes` | fumée | Opus, élevé | à faire |
+| `cartes-1` | projection | 2 | `case-1`, `medias-2` | fumée | Opus, élevé | à faire |
+| `roles-1` | projection | 2 | `cartes-1` | fumée | Opus, élevé | à faire |
+| `allege-2` | build | 2 | `css-1` | fumée | Opus, élevé | fusionné (`573566a55`, option A) |
+| `coherence-1` | coherence | 2 | — | fumée | Opus, moyen | à faire |
+| `mascottes-2` | coherence | 2 | `coherence-1` | fumée | Opus, moyen | à faire |
+| `icones-1` | coherence | 2 | `mascottes-2` | fumée | Opus, moyen | à faire |
+| `charte-1` | charte | 3 | tous les autres | fumée | Opus, élevé | à faire |
+
+Sessions de lot lancées : 6 sur 15. Reprises lancées : 0 sur 3.
+
+## Vagues
+
+| Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 6 / 6 | | | | |
+| 2 | 0 / 8 | | | | |
+| 3 | 0 / 1 | | | | |
+
+## Mesures de départ du banc
+
+Vérificateur sur `dbf8362` (17/12 matin). Étapes : `npm ci`, `db:init`, `test:ui` (8 123 tests), `test:content`
+(298/307, 9 ignorés), `build`, `gl:sim:db` verts. `npm test` : 7 échecs instables hors G&L (4 `remote-media` connus,
+3 `api.test.js` création de tâche 400, non reproduits seuls). `multi-appareils` passage 1 : 4/5, un 500 sur
+`POST /tenir/lancer` (`ER_LOCK_DEADLOCK` sur `gl_game_events`, `lib/glTour.js:2266`, rejeux épuisés) pendant que
+`npm test` tournait sur le même serveur MariaDB ; relancé seul, 5/5 vert (32 interblocages rejoués, aucun fatal). À
+retenir : un 5xx d'interblocage sous charge n'est pas une régression de lot.
+
+| Scénario · classe · plateau | carnet | écart L-G | gemmes sorts/élève | reculs lumière (moy · somme) | voile méd/moy % | pages trouvées | attendus manqués |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| ens.-unifié · moyenne · P1 | 60 % | -0,47 | 1,11 | 0,8 · 4 | 50 / 40 | 7,6 | voile, carnet, partGnomes |
+| ens.-unifié · moyenne · P2 | 60 % | -0,59 | 1,02 | 0,6 · 3 | 50 / 45 | 7,6 | voile, carnet, partGnomes |
+| ens.-unifié · moyenne · P3 | 20 % | 0,58 | 1,01 | 0,4 · 2 | 75 / 80 | 8,0 | voile |
+| ens.-unifié · moyenne · P4 | 20 % | -0,76 | 0,78 | 0,6 · 3 | 100 / 95 | 9,0 | voile, partGnomes, doublePlafond |
+| ens.-unifié · difficulté · P1 | 0 % | 1,18 | 0,78 | 0,8 · 4 | 0 / 10 | 7,2 | aucun |
+| ens.-unifié · difficulté · P2 | 20 % | 1,95 | 0,90 | 0,6 · 3 | 75 / 50 | 6,8 | voile, partGnomes |
+| ens.-unifié · difficulté · P3 | 40 % | -0,10 | 0,72 | 0,8 · 4 | 100 / 80 | 8,2 | voile, partGnomes |
+| ens.-unifié · difficulté · P4 | 40 % | -0,45 | 0,78 | 0,6 · 3 | 100 / 90 | 8,2 | voile, partGnomes, doublePlafond |
+| multi-appareils · moyenne · P1 (seul, n=5) | 60 % | -2,30 | 0,75 | 0,8 · 4 | 75 / 70 | 7,8 | voile, carnet, partGnomes |
+
+Alertes : seulement des avertissements (attendus d'équilibrage ci-dessus, 200 mots interdits par exécution en mode
+`souple` dans le corpus — « corbeau », « ennemi » —, interblocages rejoués). Aucun échec d'attendu.
+
+## Journal des fusions
+
+| Heure | Lot | Commit | Banc | Remarque |
+| --- | --- | --- | --- | --- |
+| 8 h 10 | `cases-textes` | `e099bf368` | fumée vert (EU 10/10, MA 5/5, attendus = départ) | migrations `412` (descriptions, 40 cases) et `413` (corrections) ; touche `olu-64` dans `olu-lignes.json` |
+| 8 h 30 | `olu-1` | `e8564e0c6` | fumée vert (EU 10/10, MA 5/5, attendus = départ ou mieux) | aucune migration ; `npm test` : instables hors G&L, dont « R9 » de `security-access-controls` (tâches ForêtMap, même famille que `api.test.js`) |
+| 8 h 50 | `voile-1` | `6b5680537` | fumée vert (EU 10/10, MA 5/5, attendus = départ) | aucune migration ; e2e `gl-voile-rendu.spec.js` ; hors fiche : `GLChasseLayer` juge encore « sous le voile » une plume à 7 unités (ancien trait de 14) |
+| 9 h 30 | `medias-2` | `e357d800a` | fumée vert (15/15, attendus = départ) | aucune migration ; 44 PNG → WebP (6 336 → 457 Ko) ; remplacement prudent par empreinte de pixels (`empreintes-png.json`) |
+| 9 h 30 | `flou-1` | `e434b1d30` | fumée vert (15/15, attendus = départ) | aucune migration ; jeton `--gl-flou-question` ; e2e `gl-flou-question.spec.js` ; `css-1` reste fusionnable sans conflit après lui |
+| après réponse | `css-1` | `573566a55` | fumée vert (avant et après fusion de `voile-1`) | option A ; 313 → ≈ 224 Ko, plafond 228 ; nouvelle phrase d'appel (`DEC-153`) ; trois boutons du jeu connecté changent d'allure en prod |
+| 12 h 30 | clôture vague 1 | `202e919` | EU 10/10 (mesures de départ à l'identique), MA 5/5 | `main` déjà contenu ; `412`, `413` au-dessus de `411` ; six fragments reportés dans `CHANGELOG.md` ; lint, format, `test:ui` 8 146, `test:content` 314/0, build, `check:runtime`, `check:bundle` verts (CSS connexion G&L 223,8 / 228 Ko ; JS ForêtMap 510,9 / 511 Ko, 0,1 Ko de marge) ; `npm test` 4 instables connus ; e2e G&L 99/0 sur base neuve (un échec `gl-tenir-projection-pilotee.spec.js:315` sur base salie par `npm test`, passe sur base neuve et sur `main`) |
+
+## Questions pour Oliv
+
+| Heure | Erreur ou question | Options | Recommandation | Réponse |
+| --- | --- | --- | --- | --- |
+| 9 h 22 | `css-1` bloquée : sortir `gl-tenir.css` et `gl-table.css` de la connexion (313 → 223,7 Ko, plafond 228, `check:bundle` vert) change trois boutons du jeu connecté en prod (gros bouton de la carte du moment, « Pas maintenant » en gris, commandes de la projection pilotée), parce que ces feuilles passent après `map-action-*.css` ; la fiche interdit toute différence visible | A : garder (les boutons prennent l'allure du développement) ; B : un commit retire les déclarations que la prod ignore aujourd'hui (aucun changement visible) ; C : renoncer, contre `DEC-146` | B | Oliv : « Pour le css, n'hésite pas à faire des changements d'interface. Tu as carte blanche pour faire ce qui te semble pertinent. » → option A (l'allure que décrit `gl-tenir.css`) |
+
+## À poser en prod
+
+| Lot | Clé ou table | Valeur | Raison | Posé le |
+| --- | --- | --- | --- | --- |
+
+## Écritures en prod
+
+| Heure | Outil, action | Avant | Après |
+| --- | --- | --- | --- |
+
+## Pour Oliv (rassemblé depuis les rapports de lot)
+
+### À relire
+
+- `cases-textes` (rapport `rapports/cases-textes.md`, « À relire par Oliv ») : deux phrases de piste **non écrites**
+  parce qu'elles recopiaient la bonne réponse (`cz-p3-06` Drosera / `QCM0636`, `cz-p4-09` pergélisol / `QCM0385`),
+  avec propositions ; textes écrits par le lot (`cz-p4-07` Bœuf musqué, retours de `QCM0275`, `QCM0197`, `QCM0366`) ;
+  points scientifiques douteux laissés tels quels : la page de la savane dit encore que les termites mangent les restes
+  des proies (proposition dans le rapport), « Tapis de glands » (« certains germeront »), lombric et lucane encore
+  `decomposeur` dans le réseau « Forêt tempérée ».
+
+- `olu-1` : la ligne nouvelle `olu-pf-sous_le_voile-plusieurs` (texte de la fiche) et la phrase du guide du MJ sur
+  les médaillons d'Olu par monde.
+
+- `voile-1` : la puce « Le voile » de `docs/reference/gl/carte-du-royaume.md` ; le rendu sur les captures `apres-*`
+  (le liseré doré est discret sur le sable du plateau 2).
+
+- `css-1` (option A) : en prod, le gros bouton de la carte du moment (libellé et détail l'un sous l'autre), « Pas
+  maintenant » en gris et les commandes de la projection pilotée (1,3 em, 64 px) prennent l'allure du développement ;
+  captures dans `docs/captures/gl-projection/css-1/`. Nouvelle phrase d'appel de la connexion.
+
+### À faire après chaque vague
+
+- Lots suivants qui touchent le JS de ForêtMap : 0,1 Ko de marge sous le plafond de 511 Ko (`check:bundle`).
+
+- Vague 1, à constater par l'orchestratrice (`medias-2`) : au premier démarrage après déploiement, le journal porte
+  « Matières de la table : remplacées en WebP », `replaced` = 44 (moins les images retouchées en prod), puis 0.
+- `voile-1` : vérifier le rendu du voile en vraie séance (plateau peint, vidéoprojecteur non HD).
+
+- Vague 1, à constater par l'orchestratrice : plus aucun ancien texte de case ; les mots du glossaire `GL0162`,
+  `GL0239`, `GL0070`, `GL0245`, `GL0015` et `GL0280` portent leur phrase en fin d'`exemple`. Rien à poser.
+- Hors chantier : les libellés d'effet des cases (`event_config_json.effects.*.label`) tutoient encore sur 16 textes
+  (P1 à P4).

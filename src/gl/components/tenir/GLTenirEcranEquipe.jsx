@@ -415,12 +415,25 @@ export function GLTenirEcranEquipe({
   // panneau « Lire », ou une page ouverte et sa question), sonde, fouille —, la bulle d'Olu ne dit
   // jamais l'erreur du jour : la ligne propre à l'état s'il y en a une, sinon elle se tait.
   const lectureOuverte = !!chasse?.page || (tiroir.ouvert && tiroir.section === 'carnet');
+  // DEC-141 : une page ouverte avec sa question de lecture (« Tenir la page ») floute aussi le
+  // plateau, du même flou qu'une question de case. Le tiroir ouvert sans question : plateau net.
+  const questionDeLecture =
+    tiroir.ouvert &&
+    tiroir.section === 'carnet' &&
+    !!chasse?.page?.peutTenir &&
+    !!chasse?.page?.question;
+  const plateauFloute = questionOuverte || questionDeLecture;
   let reflexion = null;
   if (questionOuverte) reflexion = 'question';
   else if (lectureOuverte) reflexion = 'lecture';
   else if (moment.etat === 'sonde') reflexion = 'sonde';
   else if (moment.fouille) reflexion = 'fouille';
-  const oluDuMoment = { ...olu, line: ligneDOluPendant(reflexion, olu, teamId) };
+  // DEC-142 : le médaillon d'Olu est celui du monde du chapitre (`plateau`).
+  const oluDuMoment = {
+    ...olu,
+    line: ligneDOluPendant(reflexion, olu, teamId),
+    plateau: gameState?.game?.chapter_plateau_number ?? null,
+  };
   // La présence se dit dans la carte du moment tant que l'équipe n'a rien joué ; ensuite, dans
   // le tiroir. Jamais aux deux endroits à la fois, et jamais à l'élève qui regarde le tour.
   const presenceAuTiroir = moment.presence || spectateur ? null : presence;
@@ -462,14 +475,15 @@ export function GLTenirEcranEquipe({
         auTableau={auTableauHorsPoste}
       />
       <div className="gl-tenir-ecran__corps">
-        {/* Pendant une question (case ou zone), le plateau se floute et sort de l'arbre
-            d'accessibilité : la réponse ne se lit pas sur le dessin (décision 27). */}
+        {/* Pendant une question (case, zone ou lecture d'une page), le plateau se floute et sort
+            de l'arbre d'accessibilité : la réponse ne se lit pas sur le dessin (décision 27,
+            DEC-141). */}
         <div
           className={`gl-tenir-ecran__plateau${moment.fouille ? ' is-fouille' : ''}${
-            questionOuverte ? ' is-question-ouverte' : ''
+            plateauFloute ? ' is-question-ouverte' : ''
           }`}
           data-testid="gl-tenir-plateau"
-          aria-hidden={questionOuverte ? 'true' : undefined}
+          aria-hidden={plateauFloute ? 'true' : undefined}
         >
           {plateau}
         </div>

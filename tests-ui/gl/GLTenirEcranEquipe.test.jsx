@@ -1025,6 +1025,71 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     expect(screen.queryByTestId('gl-tenir-changer-equipe')).toBeNull();
   });
 
+  // DEC-141 : la page ouverte avec sa question de lecture floute le plateau comme une question
+  // de case ; le carnet ouvert sans question le laisse net.
+  test('lecture d’une page : plateau flouté pendant sa question, net sans question', async () => {
+    brancher({
+      round: { number: 1, phase: 'jeu' },
+      teams: [{ id: 2, hasRolledDiceThisRound: false }],
+    });
+    const carnet = {
+      pages: [
+        {
+          zoneKey: 'z1',
+          etat: 'trouvee',
+          attendUnLecteur: true,
+          trouveePar: { type: 'gnome', name: 'Gnomes A' },
+        },
+      ],
+      total: 1,
+      fouilles: { restantes: 0, quota: 2, sousVoile: false },
+    };
+    const base = {
+      carnet,
+      fouilleMode: false,
+      setFouilleMode: vi.fn(),
+      refresh: vi.fn(),
+      ouvrir: vi.fn(),
+      closePage: vi.fn(),
+      tenir: vi.fn(),
+    };
+    const page = {
+      zoneKey: 'z1',
+      etat: 'trouvee',
+      peutTenir: true,
+      feuillet: { titre: 'La mare', texte: 'Un texte.' },
+      question: {
+        questionCode: 'L-P1-01',
+        presentationToken: 'jeton',
+        question: 'Qui vit dans la mare ?',
+        choices: [
+          { id: 'c1', text: 'La grenouille' },
+          { id: 'c2', text: 'Le chameau' },
+        ],
+      },
+    };
+    const tenir = tenirWith({ lire: true, tenir: true });
+    const { rerender } = render(ecran({ chasse: base, tenir }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Lire/ }));
+    await screen.findByTestId('gl-tenir-tiroir');
+    // Le carnet ouvert, sans page ni question : rien à cacher, le plateau reste net.
+    expect(screen.getByTestId('gl-tenir-plateau')).not.toHaveClass('is-question-ouverte');
+
+    rerender(ecran({ chasse: { ...base, page }, tenir }));
+    await screen.findByTestId('gl-carnet-page-ouverte');
+    expect(screen.getByTestId('gl-tenir-plateau')).toHaveClass('is-question-ouverte');
+    expect(screen.getByTestId('gl-tenir-plateau')).toHaveAttribute('aria-hidden', 'true');
+
+    // La page ouverte sans question (déjà tenue) : plateau net.
+    rerender(
+      ecran({ chasse: { ...base, page: { ...page, etat: 'tenue', question: null } }, tenir }),
+    );
+    await waitFor(() =>
+      expect(screen.getByTestId('gl-tenir-plateau')).not.toHaveClass('is-question-ouverte'),
+    );
+    expect(screen.getByTestId('gl-tenir-plateau')).not.toHaveAttribute('aria-hidden');
+  });
+
   test('tablette d’équipe : « Changer d’équipe » dans le tiroir, pas de badges', async () => {
     const onChangerEquipe = vi.fn();
     render(ecran({ tablette: true, onChangerEquipe }));

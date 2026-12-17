@@ -178,3 +178,67 @@ test('G&L : staticImportSources lit imports et réexports, pas les import() dyna
     './reexport.js',
   ]);
 });
+
+// Chantier G&L « projection », lot css-1 (`DEC-146`) : les feuilles du jeu (`gl-tenir.css`,
+// `gl-table.css`) se chargent avec l'application, pas à l'écran de connexion.
+const FEUILLES_DU_JEU = ['src/gl/styles/gl-tenir.css', 'src/gl/styles/gl-table.css'];
+
+for (const feuille of FEUILLES_DU_JEU) {
+  test(`G&L : l’écran de connexion n’importe pas statiquement ${feuille}`, () => {
+    assert.ok(fs.existsSync(path.join(ROOT, feuille)), `${feuille} a été déplacée`);
+    assert.ok(
+      !graph.parents.has(feuille),
+      `Feuille du jeu revenue à l'écran de connexion : ${chainTo(graph.parents, feuille)}`,
+    );
+    const main = fs.readFileSync(path.join(ROOT, ENTRY), 'utf8');
+    assert.ok(!main.includes(path.basename(feuille)), `${ENTRY} ne nomme plus ${feuille}`);
+  });
+}
+
+test('G&L : le shell connecté et l’entrée d’équipe importent les feuilles du jeu, dans l’ordre', () => {
+  for (const file of [
+    'src/gl/components/app/GLAppShell.jsx',
+    'src/gl/components/tenir/GLClassLinkEntry.jsx',
+  ]) {
+    const sources = staticImportSources(fs.readFileSync(path.join(ROOT, file), 'utf8'));
+    const tenir = sources.indexOf('../../styles/gl-tenir.css');
+    const table = sources.indexOf('../../styles/gl-table.css');
+    assert.ok(tenir >= 0 && table >= 0, `${file} importe gl-tenir.css et gl-table.css`);
+    // `gl-table.css` habille `gl-tenir.css` sous `.gl-table` : elle vient après.
+    assert.ok(tenir < table, `${file} : gl-tenir.css avant gl-table.css`);
+  }
+});
+
+/** Blocs de premier niveau (règles et @media) d'un texte CSS, commentaires retirés. */
+function blocsCss(css) {
+  const texte = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const blocs = [];
+  let profondeur = 0;
+  let debut = 0;
+  for (let i = 0; i < texte.length; i += 1) {
+    if (texte[i] === '{') profondeur += 1;
+    if (texte[i] === '}') {
+      profondeur -= 1;
+      if (profondeur === 0) {
+        blocs.push(texte.slice(debut, i + 1).trim());
+        debut = i + 1;
+      }
+    }
+  }
+  return blocs.filter(Boolean);
+}
+
+test('G&L : la copie des règles de la table pour l’écran de connexion suit gl-table.css', () => {
+  const theme = fs.readFileSync(path.join(ROOT, 'src/gl/styles/gl-theme.css'), 'utf8');
+  const repere = theme.indexOf("La table de jeu à l'écran de connexion (lot css-1");
+  assert.ok(repere > 0, 'gl-theme.css porte la copie de l’écran de connexion');
+  const copie = blocsCss(theme.slice(theme.indexOf('*/', repere) + 2));
+  assert.ok(copie.length >= 5, 'la copie n’est pas vide');
+  const source = blocsCss(fs.readFileSync(path.join(ROOT, 'src/gl/styles/gl-table.css'), 'utf8'));
+  for (const bloc of copie) {
+    assert.ok(
+      source.includes(bloc),
+      `Règle copiée dans gl-theme.css absente de gl-table.css, ou changée : ${bloc.slice(0, 80)}…`,
+    );
+  }
+});

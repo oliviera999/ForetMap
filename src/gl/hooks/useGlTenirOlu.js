@@ -153,6 +153,55 @@ export function ligneDOluPendant(reflexion, olu, teamId = null) {
   return OLU_REPLIEE;
 }
 
+/** Suffixe de la variante d'une ligne « première fois » dite pour plusieurs équipes (DEC-139). */
+export const SUFFIXE_PLUSIEURS = '-plusieurs';
+
+/**
+ * DEC-139 — « une ligne première fois dite une fois » (pur). Sur un écran sans équipe
+ * (projection, console), quand un même lot d'évènements désigne la même ligne pour plusieurs
+ * équipes, elle se dit une fois, à la place de sa première occurrence : si elle nomme l'équipe
+ * (`{equipe}`) et que le catalogue a sa variante `<id>-plusieurs`, la variante, avec `n` = nombre
+ * d'équipes ; sinon la première occurrence seulement. L'écran d'une équipe n'appelle pas ceci :
+ * chacune entend la sienne.
+ *
+ * @param {Array<{ ligne: { id: string, texte: string }, e: object, equipeId: any }>} designees
+ *   les lignes désignées du lot, dans l'ordre
+ * @param {Array<{ id: string }>} [lignes] catalogue d'Olu
+ * @param {(d: object) => boolean} [peutDire] l'écran sait-il dire cette occurrence (le nom de
+ *   son équipe connu) ? Sans variante, c'est la première qu'il sait dire qui reste.
+ * @returns {Array<{ ligne: object, e: object, equipeId: any, n?: number }>}
+ */
+export function premieresFoisUneFois(designees = [], lignes = [], peutDire = () => true) {
+  const parLigne = new Map();
+  for (const d of designees) {
+    const id = d?.ligne?.id;
+    if (!parLigne.has(id)) parLigne.set(id, []);
+    parLigne.get(id).push(d);
+  }
+  const out = [];
+  for (const [id, occurrences] of parLigne) {
+    const premiere = occurrences[0];
+    const equipes = new Set(
+      occurrences
+        .map((d) => d.equipeId)
+        .filter((v) => v != null && v !== '')
+        .map(Number),
+    );
+    const variante =
+      equipes.size > 1 && /\{equipe\}/.test(String(premiere.ligne.texte || ''))
+        ? (Array.isArray(lignes) ? lignes : []).find((l) => l.id === `${id}${SUFFIXE_PLUSIEURS}`)
+        : null;
+    if (variante) {
+      out.push({ ligne: variante, e: premiere.e, equipeId: null, n: equipes.size });
+      continue;
+    }
+    // Sans variante : la première occurrence qu'on sait dire (une ligne qui nomme une équipe
+    // inconnue de l'écran ne se dit pas).
+    out.push(occurrences.find((d) => peutDire(d)) || premiere);
+  }
+  return out;
+}
+
 /**
  * Évènements qui changent la phase du tour : la file des lignes de l'ancienne phase est
  * abandonnée, et la ligne de la nouvelle passe aussitôt (DEC-107).
@@ -226,6 +275,12 @@ const nommeLEquipeDeLEcran = (texte, equipeEvt, teamId) =>
  * que désigne le lot d'évènements, ou la ligne ordinaire du dernier évènement du lot qui en a
  * une (le dé gris, avant le `tour_phase` qui le suit). Sans ligne nouvelle, l'ancienne s'efface.
  *
+ * `enPause` (DEC-139, lot olu-1 ; la projection le passe quand Olu se tait) : tant qu'il est
+ * vrai, la ligne en cours garde son temps restant gelé, aucune ligne de la file ne passe, et les
+ * nouveaux évènements s'ajoutent à la file comme d'habitude. À la reprise, le temps restant
+ * repart, puis la file ; une ligne qu'un évènement plus récent de la même équipe a dépassée
+ * pendant la pause tombe (DEC-128). Absent ou faux : rien ne change.
+ *
  * `ligneDuFil` : la dernière ligne dite, hors erreur du jour, avec l'évènement qui l'a portée
  * (`evenement`, `equipeEvt`) ; l'écran d'équipe y lit la ligne propre à l'état
  * (`ligneDOluPendant`).
@@ -242,6 +297,7 @@ export function useGlTenirOlu({
   onLigneDeLEcranDite = null,
   round = null,
   phaseDAbord = false,
+  enPause = false,
 }) {
   // Catalogue lu, rangé avec sa partie : au changement de partie, celui de l'ancienne ne sert
   // pas un instant de trop (le cache de la nouvelle, s'il existe, est servi d'emblée).
@@ -259,6 +315,12 @@ export function useGlTenirOlu({
   const timerRef = useRef(null);
   const tenueJusquaRef = useRef(0);
   const { speakerName, frozen } = useGlNarrator();
+  // DEC-139 — Olu se tait (`enPause`) : `pauseRef` garde l'instant où la pause a commencé et le
+  // temps qui restait à la ligne en cours ; `null` hors pause.
+  const pauseEnCours = enPause === true;
+  const pauseRef = useRef(null);
+  const enPauseRef = useRef(pauseEnCours);
+  enPauseRef.current = pauseEnCours;
 
   // Les lignes en file (« première fois », ligne de l'écran) se disent une à une, chacune le
   // temps d'être lue.
@@ -274,7 +336,8 @@ export function useGlTenirOlu({
     }
   };
   const lancerLaFile = useRef(() => {
-    if (!fileRef.current.length || timerRef.current) return;
+    // En pause, la file attend la reprise.
+    if (enPauseRef.current || !fileRef.current.length || timerRef.current) return;
     const attente = tenueJusquaRef.current - Date.now();
     if (attente > 0) timerRef.current = setTimeout(() => direSuivanteRef.current(), attente);
     else direSuivanteRef.current();
@@ -283,6 +346,8 @@ export function useGlTenirOlu({
   // Lecture au montage et au changement de partie. Après un échec (J21), le catalogue se relit
   // au prochain évènement : jamais sur l'évènement même qui a vu l'échec, pour ne pas boucler.
   const listeEvents = Array.isArray(events) ? events : [];
+  const listeEventsRef = useRef(listeEvents);
+  listeEventsRef.current = listeEvents;
   const derniereCle = listeEvents.length ? cleDe(listeEvents[listeEvents.length - 1]) : null;
   const derniereCleRef = useRef(derniereCle);
   derniereCleRef.current = derniereCle;
@@ -343,45 +408,61 @@ export function useGlTenirOlu({
       if (timerRef.current) clearTimeout(timerRef.current);
       timerRef.current = null;
       tenueJusquaRef.current = 0;
+      if (pauseRef.current) pauseRef.current.reste = 0;
     }
 
     // « Première fois » : les lignes désignées par le serveur, mises en file, dites une à une.
+    // DEC-139 : sur un écran sans équipe (projection, console), une ligne désignée pour
+    // plusieurs équipes dans le même lot se dit une fois (`premieresFoisUneFois`).
+    const designees = [];
     for (const e of nouveaux) {
       for (const o of Array.isArray(e?.payload?.olu) ? e.payload.olu : []) {
         const ligne = data.lignes.find((l) => l.id === o?.id);
         if (!ligne) continue;
-        const equipeId = o.teamId ?? e.payload?.teamId ?? e.teamId;
-        const equipe = teamNames.get(Number(equipeId)) || '';
-        // Une ligne qui nomme une équipe ne se dit pas sans son nom, ni sur l'écran de
-        // l'équipe qu'elle nomme (DEC-128).
-        if (/\{equipe\}/.test(ligne.texte) && !equipe) continue;
-        if (nommeLEquipeDeLEcran(ligne.texte, equipeId, teamId)) continue;
-        fileRef.current.push({
-          id: `${ligne.id}-${cleDe(e)}`,
-          texte: renderOluLine(ligne.texte, { equipe }),
-          expression: ligne.expression || 'neutre',
-          moment: 'premiere_fois',
-          evenement: e?.eventType || null,
-          equipeEvt: equipeDe(e),
-          cleEvt: cleDe(e),
-        });
+        designees.push({ ligne, e, equipeId: o.teamId ?? e.payload?.teamId ?? e.teamId });
       }
+    }
+    const aDire =
+      teamId == null
+        ? premieresFoisUneFois(designees, data.lignes, (d) =>
+            lignePleine(d.ligne.texte, { equipe: teamNames.get(Number(d.equipeId)) || '' }),
+          )
+        : designees;
+    for (const { ligne, e, equipeId, n } of aDire) {
+      const equipe = teamNames.get(Number(equipeId)) || '';
+      const vars = n != null ? { n } : { equipe };
+      // Une ligne qui nomme une équipe ne se dit pas sans son nom, ni sur l'écran de
+      // l'équipe qu'elle nomme (DEC-128).
+      if (!lignePleine(ligne.texte, vars)) continue;
+      if (nommeLEquipeDeLEcran(ligne.texte, equipeId, teamId)) continue;
+      fileRef.current.push({
+        id: `${ligne.id}-${cleDe(e)}`,
+        texte: renderOluLine(ligne.texte, vars),
+        expression: ligne.expression || 'neutre',
+        moment: 'premiere_fois',
+        evenement: e?.eventType || null,
+        equipeEvt: equipeDe(e),
+        cleEvt: cleDe(e),
+      });
     }
     // DEC-128 : une ligne en file, ou à l'écran, qu'un évènement plus récent de la même équipe a
     // déjà dépassée ne se dit plus (« Olu ne parle pas après coup »).
     fileRef.current = fileRef.current.filter((l) => !ligneDepassee(l, list));
     const depassee = ligneDepassee(lineRef.current, list);
     if (depassee) {
-      // La ligne à l'écran ne tient plus la bulle : la suivante passe aussitôt.
+      // La ligne à l'écran ne tient plus la bulle : la suivante passe aussitôt (à la reprise,
+      // en pause).
       tenueJusquaRef.current = 0;
       if (timerRef.current) clearTimeout(timerRef.current);
       timerRef.current = null;
+      if (pauseRef.current) pauseRef.current.reste = 0;
     }
     if (fileRef.current.length) {
       lancerLaFile();
       return;
     }
-    // Une ligne « première fois » encore à l'écran garde la bulle le temps d'être lue.
+    // Une ligne « première fois » encore à l'écran garde la bulle le temps d'être lue (en
+    // pause, tant qu'il lui restait du temps : `tenueJusquaRef` vaut alors l'infini).
     if (Date.now() < tenueJusquaRef.current) return;
 
     const ligneOrdinaire = (evt) => {
@@ -443,6 +524,39 @@ export function useGlTenirOlu({
     else if (changePhase || depassee) setLine(null);
   }, [events, data, enabled, teamNames, teamId, phaseDAbord, lancerLaFile, setLine]);
 
+  // DEC-139 — la pause : la ligne en cours garde son temps restant, la file attend ; à la
+  // reprise, le temps restant repart, puis la file. DEC-128 tient : une ligne dépassée pendant
+  // la pause tombe.
+  useEffect(() => {
+    if (pauseEnCours) {
+      if (pauseRef.current) return;
+      const debut = Date.now();
+      const reste = Math.max(0, tenueJusquaRef.current - debut);
+      pauseRef.current = { debut, reste };
+      if (timerRef.current) clearTimeout(timerRef.current);
+      timerRef.current = null;
+      // Une ligne qui avait encore du temps tient la bulle toute la pause.
+      tenueJusquaRef.current = reste > 0 ? Number.POSITIVE_INFINITY : 0;
+      return;
+    }
+    const pause = pauseRef.current;
+    if (!pause) return;
+    pauseRef.current = null;
+    const reprise = Date.now();
+    tenueJusquaRef.current = pause.reste > 0 ? reprise + pause.reste : 0;
+    // L'instant où la ligne a pris la bulle avance de la durée de la pause (le retour à
+    // l'erreur du jour garde son compte).
+    setLineBrute((l) =>
+      l?.at ? { ...l, at: l.at + Math.max(0, reprise - Math.max(pause.debut, l.at)) } : l,
+    );
+    const list = listeEventsRef.current;
+    fileRef.current = fileRef.current.filter((l) => !ligneDepassee(l, list));
+    const depassee = ligneDepassee(lineRef.current, list);
+    if (depassee) tenueJusquaRef.current = 0;
+    if (fileRef.current.length) lancerLaFile();
+    else if (depassee) setLine(null);
+  }, [pauseEnCours, lancerLaFile, setLine]);
+
   // La ligne que l'écran dit lui-même : une fois par montage, dès que le catalogue est lu.
   const ligneDeLEcranId = ligneDeLEcran?.id || null;
   const ligneDeLEcranRef = useRef(ligneDeLEcran);
@@ -477,17 +591,19 @@ export function useGlTenirOlu({
   const ligneAt = line?.at || 0;
   // Une ligne dite par-dessus l'erreur du jour lui rend la bulle, le temps d'être lue écoulé.
   useEffect(() => {
-    if (!ligneErreur || !ligneAt) return undefined;
+    if (!ligneErreur || !ligneAt || pauseEnCours) return undefined;
     const reste = ligneAt + OLU_PREMIERE_FOIS_MS - Date.now();
     if (reste <= 0) return undefined;
     const timer = setTimeout(() => setRelecture((n) => n + 1), reste + 20);
     return () => clearTimeout(timer);
-  }, [ligneErreur, ligneAt]);
+  }, [ligneErreur, ligneAt, pauseEnCours]);
 
   let affichee = line
     ? { id: line.id, texte: line.texte, expression: line.expression, moment: line.moment }
     : null;
-  if (ligneErreur && (!line || Date.now() >= ligneAt + OLU_PREMIERE_FOIS_MS)) {
+  // En pause, le temps de la ligne est gelé : on compte jusqu'au début de la pause.
+  const maintenantVu = pauseEnCours && pauseRef.current ? pauseRef.current.debut : Date.now();
+  if (ligneErreur && (!line || maintenantVu >= ligneAt + OLU_PREMIERE_FOIS_MS)) {
     affichee = ligneErreur;
   }
   const ligneDuFil = line

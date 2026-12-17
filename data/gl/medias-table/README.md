@@ -22,6 +22,18 @@ Le nom du fichier est la clé de la médiathèque (le front les cherche par `img
 `medias-1`, `DEC-119`) les sème au démarrage du serveur quand elles manquent. Une image remplacée à la main dans la
 médiathèque n'est jamais réécrite par ce semis.
 
+## Format et tailles
+
+Depuis le 17/12/2026 (chantier « projection », lot `medias-2`, `DEC-154`), toutes les images du dossier sont en
+**WebP**, qualité 85, transparence intacte (canal alpha sans perte), même nom de base que les anciens PNG
+(`GL_icone_sac.png` → `GL_icone_sac.webp`) : la clé ne change pas. Tailles : `GL_icone_sac` et les quatre `GL_sac_*`
+en 512 × 512 (les sacs s'affichent au plus à 220 px dans « Mon sac ») ; les six `GL_olu_portrait*` en 256 × 256 (72 px
+sur la tablette, 112 px en projection) ; toutes les autres à leur taille d'origine. Les images du dossier sont passées de
+7 500 Ko à 1 622 Ko (les 44 PNG : 6 336 Ko ; leurs WebP : 457 Ko).
+
+Une nouvelle image s'ajoute en WebP. `empreintes-png.json` ne se modifie pas à la main : il garde l'empreinte SHA-256
+de chaque PNG livré auparavant (toutes versions de l'historique git), pour le remplacement prudent ci-dessous.
+
 ## Le semis
 
 `lib/glMediasTableSeed.js`, appelé au démarrage du serveur (`server.js`, dès que la base répond, sans retarder la
@@ -30,12 +42,21 @@ livrées). Pour chaque `.png` ou `.webp` de ce dossier :
 
 - la clé se calcule comme pour un téléversement : nom sans extension, sans le préfixe `GL_`, en minuscules
   (`GL_table_bois.webp` → `table_bois`) ;
-- si la médiathèque résout déjà cette clé, rien n'est touché ;
+- si la médiathèque résout déjà cette clé, rien n'est touché, sauf dans le cas du remplacement prudent ci-dessous ;
 - sinon le fichier est enregistré dans la médiathèque **G&L** par le même chemin qu'un envoi depuis l'administration
   (métadonnées retirées, vignette, index `_keys.json`, manifestes).
 
 Le journal porte une ligne « Semis des matières de la table de jeu » avec `inserted`, `skipped`, `failed` et
-`durationMs`. Un fichier illisible est compté dans `failed` et n'arrête pas les suivants. `GL_MEDIAS_TABLE_SEED=0`
+`durationMs`.
+
+**Remplacement prudent des PNG** (`DEC-154`). Une installation semée avant le 17/12/2026 sert encore les PNG. Pour
+chaque WebP du dossier dont le nom figure dans `empreintes-png.json`, si la clé est présente et que le fichier qu'elle
+désigne en médiathèque **est un PNG livré** (même empreinte des octets, ou, comme l'enregistrement ré-encode l'image
+pour en retirer les métadonnées, même empreinte des pixels RGBA décodés), le WebP le remplace par le même chemin qu'un
+envoi depuis l'administration. Une image retouchée ou téléversée à la main n'a pas ces empreintes : elle n'est jamais
+touchée. L'ancien PNG reste dans la médiathèque, sans clé. Le journal porte alors une ligne « Matières de la table :
+remplacées en WebP » avec `replaced`, `kept` (clés déjà en WebP ou retouchées) et `failed`. Au passage suivant, le
+fichier de la clé est le WebP : plus rien n'est remplacé. Un fichier illisible est compté dans `failed` et n'arrête pas les suivants. `GL_MEDIAS_TABLE_SEED=0`
 désactive le semis ; en `NODE_ENV=test`, il ne tourne que si `GL_MEDIAS_TABLE_SEED=1`.
 
 ## Remplacer une image
@@ -44,6 +65,7 @@ désactive le semis ; en `NODE_ENV=test`, il ne tourne que si `GL_MEDIAS_TABLE_S
   sous le **même nom de fichier** (`GL_table_bois.webp`, par exemple). La clé pointe alors vers le nouvel envoi, et le
   semis ne la réécrit plus jamais.
 - **Pour les installations à venir** : remplacer le fichier ici, sous le même nom, et committer. Une installation
-  qui a déjà la clé garde son image ; pour lui faire prendre la nouvelle, la téléverser comme ci-dessus.
+  qui a déjà la clé garde son image (le remplacement prudent ne vaut que pour les anciens PNG livrés) ; pour lui faire
+  prendre la nouvelle, la téléverser comme ci-dessus.
 - Supprimer une image de la médiathèque la fait semer de nouveau au démarrage suivant : pour s'en passer, en
   téléverser une autre sous le même nom plutôt que de la supprimer.

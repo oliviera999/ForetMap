@@ -80,7 +80,12 @@ const BUNDLE_BUDGETS = Object.freeze({
     // Objectif de `DEC-125` : 600 Ko de JS décodé (atteint) — `TARGET_JS_KB` reste celui de
     // ForêtMap ; celui de G&L est `targetJsKb`.
     jsKb: 363,
-    cssKb: 304,
+    // CSS 304 → 228 le 17/12/2026 (chantier G&L « projection », lot css-1, `DEC-146`) :
+    // `gl-tenir.css` et `gl-table.css` se chargent avec l'application (`GLAppShell`,
+    // `GLClassLinkEntry`), plus à l'écran de connexion ; les règles de la table qu'il lit sont
+    // recopiées à la fin de `gl-theme.css`. Mesure : 313 Ko avant, 223,7 Ko après.
+    // Plafond = mesure + 5 Ko au plus.
+    cssKb: 228,
     targetJsKb: 600,
   }),
 });

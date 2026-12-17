@@ -260,7 +260,7 @@
       "expression": "explique",
       "texte": "Les termites mangent de la viande.",
       "variables": [],
-      "correction": "Elles mangent du bois et des végétaux morts ; ce sont des décomposeurs."
+      "correction": "Ils mangent du bois et des végétaux morts : ce sont des consommateurs, qui aident les décomposeurs."
     },
     {
       "id": "olu-65",
@@ -370,7 +370,8 @@
       "quand": {
         "evenement": "marker_arrival",
         "sansEffet": false
-      }
+      },
+      "actif": false
     },
     {
       "id": "olu-98",
@@ -484,6 +485,17 @@
       "texte": "{equipe} est sous le voile. Il lui reste une fouille, et elle avance encore : on en ressort vite.",
       "variables": [
         "equipe"
+      ]
+    },
+    {
+      "id": "olu-pf-sous_le_voile-plusieurs",
+      "moment": "premiere_fois",
+      "cle": "sous_le_voile_plusieurs",
+      "seance_escalier": 3,
+      "expression": "pensif",
+      "texte": "{n} équipes sont sous le voile. Il leur reste une fouille, et elles avancent encore : on en ressort vite.",
+      "variables": [
+        "n"
       ]
     },
     {

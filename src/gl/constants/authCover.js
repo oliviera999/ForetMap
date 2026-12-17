@@ -25,14 +25,18 @@ export const GL_AUTH_TAGLINES = Object.freeze([
   Object.freeze({
     id: 'emerveillement',
     registre: 'Émerveillement',
-    // DEC-112 (lot compte-1) : l'accroche ne dit plus la disparition (thèse anti-catastrophiste).
+    // DEC-112 (lot compte-1) : l'accroche ne dit plus la disparition (thèse anti-catastrophiste) ;
+    // la phrase d'appel non plus depuis DEC-153 (`GL_AUTH_BASELINE`, ci-dessous).
     text: 'Tout un monde vivant, à regarder de près.',
   }),
 ]);
 
-/** Phrase d'appel, au « tu » : l'écran de connexion parle à un élève. */
+/**
+ * Phrase d'appel, au « tu » : l'écran de connexion parle à un élève. DEC-153 (choix d'Oliv,
+ * 16/12/2026) : elle invite à découvrir, sans dire la disparition.
+ */
 export const GL_AUTH_BASELINE =
-  "De l'équateur au pôle, réécris le monde vivant avant qu'il ne s'efface.";
+  "De l'équateur au pôle, découvre ce qui fait tenir le monde vivant.";
 
 /**
  * Quatrième de couverture (≈ 85 mots) — dépliée à la demande sur la page de garde
