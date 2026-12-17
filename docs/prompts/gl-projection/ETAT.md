@@ -29,23 +29,23 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-projection-integr
 | `flou-1` | ecrans | 1 | — | fumée | Opus, moyen | fusionné (`e434b1d30`) |
 | `css-1` | build | 1 | — | fumée | Opus, moyen | fusionné (`573566a55`, option A) |
 | `medias-2` | medias | 1 | — | fumée | Opus, moyen | fusionné (`e357d800a`) |
-| `projection-4` | projection | 2 | `olu-1`, `flou-1` | fumée | Opus, élevé | à faire |
+| `projection-4` | projection | 2 | `olu-1`, `flou-1` | fumée | Opus, élevé | en cours (lancé à 14 h 15) |
 | `case-1` | projection | 2 | `projection-4`, `cases-textes` | fumée | Opus, élevé | à faire |
 | `cartes-1` | projection | 2 | `case-1`, `medias-2` | fumée | Opus, élevé | à faire |
 | `roles-1` | projection | 2 | `cartes-1` | fumée | Opus, élevé | à faire |
 | `allege-2` | build | 2 | `css-1` | fumée | Opus, élevé | fusionné (`573566a55`, option A) |
-| `coherence-1` | coherence | 2 | — | fumée | Opus, moyen | à faire |
+| `coherence-1` | coherence | 2 | — | fumée | Opus, moyen | en cours (lancé à 14 h 15) |
 | `mascottes-2` | coherence | 2 | `coherence-1` | fumée | Opus, moyen | à faire |
 | `icones-1` | coherence | 2 | `mascottes-2` | fumée | Opus, moyen | à faire |
 | `charte-1` | charte | 3 | tous les autres | fumée | Opus, élevé | à faire |
 
-Sessions de lot lancées : 6 sur 15. Reprises lancées : 0 sur 3.
+Sessions de lot lancées : 9 sur 15. Reprises lancées : 0 sur 3.
 
 ## Vagues
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 6 / 6 | | | | |
+| 1 | 6 / 6 | #881 (créneau du jeudi levé par Oliv à 13 h 20 : « Non c'est bon vas-y. On ne joue pas actuellement ») | `611c2ce` | v1.284.0 (`33fde2e`, 13 h 27) | v1.284.0 (13 h 32) |
 | 2 | 0 / 8 | | | | |
 | 3 | 0 / 1 | | | | |
 
@@ -96,10 +96,23 @@ Alertes : seulement des avertissements (attendus d'équilibrage ci-dessus, 200 m
 | Lot | Clé ou table | Valeur | Raison | Posé le |
 | --- | --- | --- | --- | --- |
 
+## Constats en prod
+
+- Vague 1 (17/12, 13 h 32 - 14 h 10) : v1.284.0, révision `33fde2e`, schéma 413 / 413 (`412` et `413` passées par le
+  déploiement) ; dernière sauvegarde 02 h 00 (< 26 h) ; catalogues : aucun écart (synchronisés au démarrage de 13 h 32 :
+  `reglages-defaut`, `chasse-zones`, `olu-lignes`, `defis-cases`, `trame-reseaux`, `trame-reparer`) ; les **40
+  descriptions** valent « après » (aucune laissée par la garde) ; `olu-96` et `olu-97` `actif = 0`,
+  `olu-pf-sous_le_voile-plusieurs` présente ; journal : « Matières de la table : remplacées en WebP » (le connecteur
+  masque les comptes) ; index public des médias : `olu_portrait_p1` à `_p4` et `_p4_taiga` en WebP (résolus),
+  20 clés `carte_*` ; **7 images gardées en PNG** (posées le 08/12 : `cadre_gnome`, `cadre_licorne`, `olu_portrait`,
+  `sac_gnome_ferme`, `sac_gnome_ouvert`, `sac_licorne_ferme`, `sac_licorne_ouvert`), donc différentes du PNG livré :
+  gardées comme prévu.
+
 ## Écritures en prod
 
 | Heure | Outil, action | Avant | Après |
 | --- | --- | --- | --- |
+| — | Vague 1 : aucune écriture (rien en attente) | | |
 
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
