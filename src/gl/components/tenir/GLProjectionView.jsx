@@ -18,12 +18,14 @@ import { PHASE_AUCUN_TOUR, PHASE_TITRE_CLOS, phaseEleve } from '../../constants/
 import { MusicPlayer } from '../MusicPlayer.jsx';
 import { resolvePlateauMusicBiomeSlug } from '../../utils/glPlateauMusicProgress.js';
 import { GL_ICONE_VOILE, tableDeJeuActive, useGlTableDeJeu } from '../../utils/glTableDeJeu.js';
-import { GLIconePeinte } from '../GLIconePeinte.jsx';
+import { GLIconePeinte, useIconePeinte } from '../GLIconePeinte.jsx';
+import { gesteQuiAttendLEquipe, vignetteDeRole } from '../../utils/glCartesEnPapier.js';
 import { GLPageTexte } from '../GLPageTexte.jsx';
 import { GLMascotCatalogProvider } from '../../context/GLMascotCatalogContext.jsx';
 import { useGlOverlay } from '../../utils/glOverlayQueue.js';
 import { GLMomentFort } from './GLMomentFort.jsx';
 import { GLProjectionMoments } from './projection/GLProjectionMoments.jsx';
+import { GLProjectionLumiere } from './projection/GLProjectionLumiere.jsx';
 import { GLProjectionCarteCase } from './projection/GLProjectionCarteCase.jsx';
 import { mondeEnCours, racineDuMonde } from '../../utils/glMondeDeLaTable.js';
 import { useGlTourSons } from '../../hooks/useGlTourSons.js';
@@ -1023,6 +1025,15 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                   }
                   ensuite={ensuiteId != null && Number(ensuiteId) === Number(t.id)}
                   fanion={table.active}
+                  geste={
+                    commandeActive
+                      ? null
+                      : gesteQuiAttendLEquipe({
+                          round,
+                          team: t,
+                          questionPosee: questionPoseeALActive,
+                        })
+                  }
                 />
               ))}
             </ul>
@@ -1087,6 +1098,14 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
           questionOuverte={questionOuverte || (carteOuverte && accroche)}
           active={table.active}
           monde={monde}
+        />
+        {/* Le moment Lumière (lot cartes-1, `DEC-158`) : au bilan Team Spirit, 6 s par-dessus
+          l'écran, avant la carte « À la prochaine séance » qui se lit ensuite. Le total de la
+          classe seul. */}
+        <GLProjectionLumiere
+          pret={Boolean(state && tour)}
+          events={state?.events}
+          lumiere={tour?.lumiere || null}
         />
       </div>
     </GLMascotCatalogProvider>
@@ -1207,7 +1226,21 @@ function ProjectionQuestion({ question, equipe }) {
  * sa bourse. `fanion` (table de jeu) : un fanion à la couleur de l'équipe, sa mascotte en
  * médaillon — le nom et la case restent sur du parchemin. Sans lui : la pastille d'avant.
  */
-function ProjectionEquipe({ team, fiche, voile, active, ensuite = false, round, fanion = false }) {
+function ProjectionEquipe({
+  team,
+  fiche,
+  voile,
+  active,
+  ensuite = false,
+  round,
+  fanion = false,
+  geste = null,
+}) {
+  // En lecture seule (lot cartes-1, `DEC-156`) : la carte Job du geste qui attend l'équipe active,
+  // en petit. Le tour ne dit pas l'effectif d'une équipe à la projection : rôle d'une équipe de
+  // cinq. Sans image, rien (le bandeau dit déjà ce que l'équipe doit faire).
+  const vignette = vignetteDeRole(geste, 5, team.type);
+  const imageDuRole = useIconePeinte(vignette?.cle || null);
   const mentions = [...(ensuite ? ['ensuite'] : []), ...mentionsDEquipe(team, voile, round)];
   // Lot L4b : « dés lancés », fouilles restantes (servies à la projection par L3).
   const compteurs = compteursDEquipe(team, round);
@@ -1266,6 +1299,17 @@ function ProjectionEquipe({ team, fiche, voile, active, ensuite = false, round, 
           </span>
         ) : null}
       </div>
+      {vignette && imageDuRole ? (
+        <img
+          src={imageDuRole}
+          alt={vignette.nom}
+          className="gl-carte-papier gl-projection__team-carte"
+          decoding="async"
+          draggable={false}
+          data-testid="gl-projection-team-carte-role"
+          data-carte={vignette.cle}
+        />
+      ) : null}
     </li>
   );
 }

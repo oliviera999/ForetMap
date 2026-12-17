@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { apiGL } from '../../services/apiGL.js';
 import { GLButton } from '../ui/GLButton.jsx';
+import { useIconePeinte } from '../GLIconePeinte.jsx';
+import { peupleDeLEquipe } from '../../utils/glTableDeJeu.js';
+import { carteTeamSpirit } from '../../utils/glCartesEnPapier.js';
 
 /** Cartes Team Spirit d'une équipe à chaque séance. */
 const CARTES = 6;
@@ -28,6 +31,46 @@ export function ligneDuBilan(item) {
     note,
     aVerifier: n > 0,
   };
+}
+
+/**
+ * Une carte Team Spirit du bilan (lot cartes-1, `DEC-157`) : la vignette de la carte du peuple de
+ * l'équipe, dans l'ordre des règles (1 et 2 Question, 3 Écoute, 4 Orga, 5 Règles, 6 Équipe). Un
+ * toucher la retire (grisée), un second la rend. Sans image (peuple inconnu, médiathèque sans la
+ * carte) : le numéro, comme avant. Le nom du bouton garde « Carte {n} retirée — {équipe} »,
+ * enfoncé quand elle est retirée.
+ */
+function CarteDuBilan({ numero, peuple, retiree, equipe, disabled, onToggle }) {
+  const carte = carteTeamSpirit(numero, peuple);
+  const url = useIconePeinte(carte?.cle || null);
+  return (
+    <button
+      type="button"
+      className={`gl-team-spirit__carte${retiree ? ' is-retiree' : ''}${url ? ' has-image' : ''}`}
+      aria-pressed={retiree}
+      aria-label={`Carte ${numero} retirée — ${equipe}`}
+      title={carte ? `${carte.nom}${retiree ? ' · retirée' : ''}` : undefined}
+      data-carte={numero}
+      disabled={disabled}
+      onClick={onToggle}
+    >
+      {url ? (
+        <img
+          src={url}
+          alt=""
+          aria-hidden="true"
+          className="gl-carte-papier gl-team-spirit__vignette"
+          decoding="async"
+          draggable={false}
+          data-testid="gl-team-spirit-vignette"
+        />
+      ) : retiree ? (
+        'retirée'
+      ) : (
+        numero
+      )}
+    </button>
+  );
 }
 
 /**
@@ -133,22 +176,17 @@ export function GLTeamSpiritPanel({
               ) : null}
             </span>
             <div className="gl-team-spirit__cartes" role="group" aria-label={`Cartes — ${t.name}`}>
-              {Array.from({ length: CARTES }, (_, i) => i + 1).map((carte) => {
-                const retiree = retirees.includes(carte);
-                return (
-                  <button
-                    key={carte}
-                    type="button"
-                    className={`gl-team-spirit__carte${retiree ? ' is-retiree' : ''}`}
-                    aria-pressed={retiree}
-                    aria-label={`Carte ${carte} retirée — ${t.name}`}
-                    disabled={disabled}
-                    onClick={() => basculer(t.id, carte)}
-                  >
-                    {retiree ? 'retirée' : carte}
-                  </button>
-                );
-              })}
+              {Array.from({ length: CARTES }, (_, i) => i + 1).map((carte) => (
+                <CarteDuBilan
+                  key={carte}
+                  numero={carte}
+                  peuple={peupleDeLEquipe(t)}
+                  retiree={retirees.includes(carte)}
+                  equipe={t.name}
+                  disabled={disabled}
+                  onToggle={() => basculer(t.id, carte)}
+                />
+              ))}
             </div>
             <input
               type="text"

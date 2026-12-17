@@ -219,13 +219,14 @@ export function tourEstJoue({ aLance = false, auCamp = false, fouilles = null } 
  * `rolePlaque` : le rôle que dit la plaque de la carte (« …, à toi »). C'est celui du gros geste,
  * sauf quand la liste des sorts est dépliée dessous : la plaque prend alors le rôle du panneau
  * ouvert (l'Assistante ou l'Assistant), et la carte n'appelle jamais deux rôles à la fois
- * (DEC-110, « une seule mention du rôle par carte »).
+ * (DEC-110, « une seule mention du rôle par carte »). `gestePlaque` : le geste dont la plaque dit
+ * le rôle (lot cartes-1, `DEC-156` : la vignette de la carte Job à côté d'elle), `null` sans rôle.
  *
  * `relire` : l'équipe attend (aucun tour ouvert, tour qui s'ouvre, ou tour joué au tableau) — sous
  * la carte, la colonne lui propose de relire ses indices (DEC-106). Jamais au poste du prof.
  *
  * @returns {{ etat: string, texte: string|null, geste: string|null, role: string|null,
- *   rolePlaque: string|null,
+ *   rolePlaque: string|null, gestePlaque: string|null,
  *   libelle: string|null, detail: string|null, fouille: boolean, sonde: boolean, sorts: boolean,
  *   presence: boolean, relire: boolean, origine: string|null, spectateur: boolean,
  *   fin: 'equipe'|'voile'|'suite'|'dort'|null, passer: boolean, passerQuestion: boolean,
@@ -265,6 +266,7 @@ export function momentDeLEquipe({
     geste: null,
     role: null,
     rolePlaque: null,
+    gestePlaque: null,
     libelle: null,
     detail: null,
     fouille: false,
@@ -309,7 +311,7 @@ export function momentDeLEquipe({
   const lancer = gestes.find((m) => m.geste === 'lancer') || null;
   if (saisieDes && lancer) {
     const role = lancer.role || null;
-    return dire('saisie_des', { geste: 'lancer', role, rolePlaque: role });
+    return dire('saisie_des', { geste: 'lancer', role, rolePlaque: role, gestePlaque: 'lancer' });
   }
   if (jetEnAttente) return dire('jet_attente', { texte: TEXTES_DU_MOMENT.jet_attente });
   const fouilleEnCours = fouilleMode && gestes.some((m) => m.geste === 'fouiller');
@@ -333,6 +335,7 @@ export function momentDeLEquipe({
       geste: 'sonder',
       role: sonder.role || null,
       rolePlaque: sonder.role || null,
+      gestePlaque: 'sonder',
       texte: TEXTES_DU_MOMENT.sonde,
       fouille: true,
       sonde: true,
@@ -377,6 +380,7 @@ export function momentDeLEquipe({
       geste: principal.geste,
       role: principal.role,
       rolePlaque: sortsSousLeGeste && jeter ? jeter.role || null : principal.role,
+      gestePlaque: sortsSousLeGeste && jeter ? 'jeter' : principal.geste,
       texte: principal.texte,
       libelle: principal.libelle,
       detail: principal.detail,
