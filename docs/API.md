@@ -680,6 +680,32 @@ tableau, rien ne change.
   dit seulement si l'équipe a déclaré quelque chose, `presences.requise` que le geste « Il
   manque quelqu'un ? » est proposé (tablette, tour ouvert).
 
+#### Les rôles du jour (chantier « projection », lot roles-1, `DEC-159`)
+
+Les cinq rôles de chaque équipe sont distribués par l'application à l'ouverture du tour et
+gardés (`gl_game_team_roles`, une ligne par élève et par tour, `role` en SET) : membres présents
+triés par identifiant, séance du chapitre `k` = numéro du tour − 1, le membre `i` prend le rôle
+`(i + k) mod 5` ; à quatre présents ou moins, pas d'Opératrice ou d'Opérateur distinct (rotation
+sur quatre rôles) ; moins de quatre, les rôles restants à qui en a le moins. **Rien n'est
+contrôlé** : aucune route ne lit un rôle pour accorder ou refuser un geste.
+
+- `GET /api/gl/games/:id/tenir/tour` : chaque équipe porte `effectif` (élèves qui ont un rôle ce
+  jour, servi à tous) et `rolesDuJour` = `[{ playerId, role, prenom }]` (une ligne par rôle,
+  dans l'ordre gestionnaire, eclaireur, operateur, secretaire, assistant ; `prenom` = prénom,
+  sinon pseudo, jamais le nom de famille), servi **au prof, à la projection et à l'équipe
+  elle-même** seulement.
+- `GET /api/gl/games/:id/tenir/roles-du-jour` — élève, tablette ou prof. Lecture légère (« Mon
+  sac ») : `{ roundNumber, phase, mesRoles: [role], equipes: [{ teamId, roles }] }` (son équipe
+  pour un élève ou une tablette, toutes pour le prof ; `mesRoles` vide hors compte d'élève).
+- `POST /api/gl/games/:id/tenir/tour/roles/echanger` `{ teamId, playerIds: [a, b] }` —
+  `gl.game.manage`. Les deux membres échangent leurs rôles pour ce tour (le tour suivant repart
+  du calcul). 400 `ROLES_ECHANGE_INVALIDE` (même élève, ou l'un des deux sans rôle dans cette
+  équipe), 409 `AUCUN_TOUR`. Évènement `roles_echanges` (`{ roundNumber, teamId }`, aucun
+  prénom).
+- Les absences changées **pendant l'ouverture** (`…/tenir/tour/absences`,
+  `…/tenir/presences`, `…/tenir/presences/arrivee`) refont la distribution (un échange est
+  alors oublié) ; en jeu, rien ne bouge.
+
 #### Pot de sort : partage automatique et « pas moi » (lot 2)
 
 - Le pot d'un sort « Tenir » (`draft`) porte `presents` (membres présents des équipes du pot,
