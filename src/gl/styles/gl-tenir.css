@@ -2463,6 +2463,10 @@
   .gl-projection__team-nom {
     flex: 0 1 auto;
   }
+  /* Une ligne par équipe : la carte Job de l'équipe active tient dans sa ligne (lot cartes-1). */
+  .gl-projection__team-carte {
+    height: 1.3em;
+  }
   .gl-projection__team-mentions {
     flex: 0 1 auto;
     font-size: 0.85em;
