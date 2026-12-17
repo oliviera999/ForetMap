@@ -14,7 +14,8 @@ avec `c75b5fe` (mesures de départ, documentation seule).
 | `edc62d9` | 3 — catalogue : variante `olu-pf-sous_le_voile-plusieurs`, `olu-96` et `olu-97` éteintes |
 | `21c6155` | 4 — médaillon d'Olu par monde (prop `plateau`), branché sur la tablette d'équipe |
 | `dd0f860` | fusion de l'intégration |
-| (dernier) | rapport, entrée `changelog.d/`, compte du catalogue dans `tests/content/gl-tenir-donnees.test.js` |
+| `80f214a` | rapport, entrée `changelog.d/`, compte du catalogue dans `tests/content/gl-tenir-donnees.test.js` |
+| `79098d6` | fusion de l'intégration (`cfaf413`, lot `cases-textes`) |
 
 ## Étapes livrées
 
@@ -92,6 +93,11 @@ tournait sur le même serveur MariaDB (interblocages rejoués, aucun fatal) :
 - `multi-appareils` : 5/5 `ok`, `echecs` 0 ; attendus manqués : voile, partGnomes (un de moins qu'au départ).
 
 **Banc vert.** Aucune alerte.
+
+Deuxième passe après la fusion de `cfaf413` (lot `cases-textes`, migrations 412-413, `lib/glSettings.js`), sur une base
+du banc refaite : `ensemble-unifie` 10/10 `ok`, mêmes attendus ; `multi-appareils` 5/5 `ok`, un seul attendu manqué
+(equipesSousVoile). Après cette fusion : tests Olu backend et `schema-fingerprint` (49), `test:content` (324, 0
+échec), `tests-ui/gl` (2 716) verts ; `npm test` complet non relancé (la fusion n'apporte rien sur le chemin d'Olu).
 
 ## Vérifications
 
