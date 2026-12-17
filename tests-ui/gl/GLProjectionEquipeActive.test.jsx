@@ -1,13 +1,12 @@
 import { describe, test, expect, vi, afterEach } from 'vitest';
-import { render, screen, act } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { GLProjectionEquipeActive } from '../../src/gl/components/tenir/projection/GLProjectionEquipeActive.jsx';
-import { PHRASE_ARRIVEE_MS } from '../../src/gl/utils/glProjectionColonne.js';
 import { tenirCaseEffetSummary } from '../../src/shared/glTenirCaseEffetCore.js';
-import { findForbiddenString } from '../../src/shared/glGardeFousCore.js';
 
 /**
- * Lot L4b — le bandeau de l'équipe active en projection : quoi faire, qui suit, son sablier
- * (au tableau seulement), la phrase d'arrivée six secondes.
+ * Lot L4b, recalé au lot projection-4 (`DEC-137`) — dans le bandeau d'une ligne : quoi faire et
+ * son sablier (au tableau seulement). « Puis : … » et la phrase d'arrivée n'y sont plus (l'équipe
+ * suivante porte « ensuite » dans la colonne ; la carte de la case remplacera la phrase).
  */
 const SOUFFLE = { id: 41, label: 'Brume du col', event_type: 'souffle', order_index: 1 };
 const TEAMS = [
@@ -33,7 +32,7 @@ afterEach(() => {
 });
 
 describe('GLProjectionEquipeActive', () => {
-  test('au tableau : l’action, « Puis : … », le sablier de l’équipe en lecture seule', () => {
+  test('au tableau : l’action et le sablier de l’équipe en lecture seule, sans « Puis : … »', () => {
     render(
       <GLProjectionEquipeActive
         round={ROUND}
@@ -46,7 +45,8 @@ describe('GLProjectionEquipeActive', () => {
     expect(screen.getByTestId('gl-projection-action').textContent).toBe(
       'Licornes A : lancez les dés',
     );
-    expect(screen.getByTestId('gl-projection-ordre').textContent).toBe('Puis : Gnomes B');
+    expect(screen.queryByTestId('gl-projection-ordre')).toBeNull();
+    expect(document.body.textContent).not.toContain('Puis :');
     const sablier = screen.getByTestId('gl-projection-sablier-equipe');
     expect(sablier.textContent).toMatch(/2:(29|30)/);
     // Lecture seule : aucun bouton de réglage.
@@ -84,8 +84,7 @@ describe('GLProjectionEquipeActive', () => {
     );
   });
 
-  test('la phrase d’arrivée, avec l’effet écrit par le moteur, se lit six secondes puis s’efface', () => {
-    vi.useFakeTimers();
+  test('après le jet : plus de phrase d’arrivée (projection-4) ; l’action reste', () => {
     const t0 = Date.now();
     const events = [
       ...evenementsDeJeu(t0),
@@ -103,7 +102,6 @@ describe('GLProjectionEquipeActive', () => {
         payload: { markerId: 41, markerLabel: 'Brume du col', index: 1 },
         createdAt: iso(t0),
       },
-      // Le résumé que le moteur écrit à l'arrivée : la seule source de l'effet.
       {
         id: 12,
         teamId: 3,
@@ -114,24 +112,10 @@ describe('GLProjectionEquipeActive', () => {
     ];
     const lance = TEAMS.map((t) => (t.id === 3 ? { ...t, hasRolledDiceThisRound: true } : t));
     render(
-      <GLProjectionEquipeActive
-        round={ROUND}
-        teams={lance}
-        events={events}
-        markers={[SOUFFLE]}
-        surface="tableau"
-      />,
+      <GLProjectionEquipeActive round={ROUND} teams={lance} events={events} surface="tableau" />,
     );
-    const phrase = screen.getByTestId('gl-projection-arrivee');
-    expect(phrase.textContent).toBe(
-      `Licornes A avance de 5 cases : Brume du col. ${tenirCaseEffetSummary(SOUFFLE, 'unicorn')}`,
-    );
-    expect(findForbiddenString(phrase.textContent)).toBe(null);
-    act(() => {
-      vi.advanceTimersByTime(PHRASE_ARRIVEE_MS + 10);
-    });
     expect(screen.queryByTestId('gl-projection-arrivee')).toBeNull();
-    // Le bandeau d'action reste.
+    expect(document.body.textContent).not.toContain('avance de 5 cases');
     expect(screen.getByTestId('gl-projection-action').textContent).toBe(
       'Licornes A a joué ses dés et ses fouilles.',
     );
