@@ -83,6 +83,7 @@ Alertes : seulement des avertissements (attendus d'équilibrage ci-dessus, 200 m
 | 9 h 30 | `medias-2` | `e357d800a` | fumée vert (15/15, attendus = départ) | aucune migration ; 44 PNG → WebP (6 336 → 457 Ko) ; remplacement prudent par empreinte de pixels (`empreintes-png.json`) |
 | 9 h 30 | `flou-1` | `e434b1d30` | fumée vert (15/15, attendus = départ) | aucune migration ; jeton `--gl-flou-question` ; e2e `gl-flou-question.spec.js` ; `css-1` reste fusionnable sans conflit après lui |
 | après réponse | `css-1` | `573566a55` | fumée vert (avant et après fusion de `voile-1`) | option A ; 313 → ≈ 224 Ko, plafond 228 ; nouvelle phrase d'appel (`DEC-153`) ; trois boutons du jeu connecté changent d'allure en prod |
+| 12 h 30 | clôture vague 1 | `202e919` | EU 10/10 (mesures de départ à l'identique), MA 5/5 | `main` déjà contenu ; `412`, `413` au-dessus de `411` ; six fragments reportés dans `CHANGELOG.md` ; lint, format, `test:ui` 8 146, `test:content` 314/0, build, `check:runtime`, `check:bundle` verts (CSS connexion G&L 223,8 / 228 Ko ; JS ForêtMap 510,9 / 511 Ko, 0,1 Ko de marge) ; `npm test` 4 instables connus ; e2e G&L 99/0 sur base neuve (un échec `gl-tenir-projection-pilotee.spec.js:315` sur base salie par `npm test`, passe sur base neuve et sur `main`) |
 
 ## Questions pour Oliv
 
@@ -122,6 +123,8 @@ Alertes : seulement des avertissements (attendus d'équilibrage ci-dessus, 200 m
   captures dans `docs/captures/gl-projection/css-1/`. Nouvelle phrase d'appel de la connexion.
 
 ### À faire après chaque vague
+
+- Lots suivants qui touchent le JS de ForêtMap : 0,1 Ko de marge sous le plafond de 511 Ko (`check:bundle`).
 
 - Vague 1, à constater par l'orchestratrice (`medias-2`) : au premier démarrage après déploiement, le journal porte
   « Matières de la table : remplacées en WebP », `replaced` = 44 (moins les images retouchées en prod), puis 0.
