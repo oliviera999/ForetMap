@@ -27,13 +27,13 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-projection-integr
 | `olu-1` | olu | 1 | — | fumée | Opus, élevé | fusionné (`e8564e0c6`) |
 | `voile-1` | voile | 1 | — | fumée | Opus, élevé | fusionné (`6b5680537`) |
 | `flou-1` | ecrans | 1 | — | fumée | Opus, moyen | en cours (lancé à 7 h 30) |
-| `css-1` | build | 1 | — | fumée | Opus, moyen | en cours (lancé à 8 h 40) |
+| `css-1` | build | 1 | — | fumée | Opus, moyen | bloquée (`210e41c`, question à Oliv) |
 | `medias-2` | medias | 1 | — | fumée | Opus, moyen | en cours (lancé à 8 h 50) |
 | `projection-4` | projection | 2 | `olu-1`, `flou-1` | fumée | Opus, élevé | à faire |
 | `case-1` | projection | 2 | `projection-4`, `cases-textes` | fumée | Opus, élevé | à faire |
 | `cartes-1` | projection | 2 | `case-1`, `medias-2` | fumée | Opus, élevé | à faire |
 | `roles-1` | projection | 2 | `cartes-1` | fumée | Opus, élevé | à faire |
-| `allege-2` | build | 2 | `css-1` | fumée | Opus, élevé | en cours (lancé à 8 h 40) |
+| `allege-2` | build | 2 | `css-1` | fumée | Opus, élevé | bloquée (`210e41c`, question à Oliv) |
 | `coherence-1` | coherence | 2 | — | fumée | Opus, moyen | à faire |
 | `mascottes-2` | coherence | 2 | `coherence-1` | fumée | Opus, moyen | à faire |
 | `icones-1` | coherence | 2 | `mascottes-2` | fumée | Opus, moyen | à faire |
@@ -85,6 +85,7 @@ Alertes : seulement des avertissements (attendus d'équilibrage ci-dessus, 200 m
 
 | Heure | Erreur ou question | Options | Recommandation | Réponse |
 | --- | --- | --- | --- | --- |
+| 9 h 50 | `css-1` bloquée : sortir `gl-tenir.css` et `gl-table.css` de la connexion (313 → 223,7 Ko, plafond 228, `check:bundle` vert) change trois boutons du jeu connecté en prod (gros bouton de la carte du moment, « Pas maintenant » en gris, commandes de la projection pilotée), parce que ces feuilles passent après `map-action-*.css` ; la fiche interdit toute différence visible | A : garder (les boutons prennent l'allure du développement) ; B : un commit retire les déclarations que la prod ignore aujourd'hui (aucun changement visible) ; C : renoncer, contre `DEC-146` | B | |
 
 ## À poser en prod
 
