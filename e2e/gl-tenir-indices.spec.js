@@ -264,8 +264,9 @@ test.describe('GL — lot tablette-2 : la fouille montre les indices ; tiroir et
       'gl-indices-caravane',
       'fouiller',
     ]);
+    // Les rôles du jour (lot roles-1) : la plaque ajoute le prénom de qui porte le rôle.
     await expect(page.getByTestId('gl-tenir-plaque-role')).toHaveText(
-      'Éclaireuse ou Éclaireur, à toi',
+      /^Éclaireuse ou Éclaireur, à toi\s: \S.*$/,
     );
     const liste = carte.getByTestId('gl-indices-caravane');
     await expect(liste).toHaveAttribute('data-taille', 'carte');
