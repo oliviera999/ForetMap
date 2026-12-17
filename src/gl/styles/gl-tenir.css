@@ -4801,6 +4801,22 @@
   z-index: 12;
 }
 
+/* Les rôles du jour dans le tiroir « L'équipe » (lot roles-1) : le rôle, puis le prénom. */
+.gl-tenir-tiroir__roles-liste {
+  display: grid;
+  gap: 0.2em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gl-tenir-tiroir__role {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25em 0.75em;
+}
+
 /*
  * « Les rôles du jour » à la projection (lot roles-1, DEC-159) : quand le tour s'ouvre, par-dessus
  * l'écran jusqu'au passage en jeu. Une colonne par équipe ; en 4:3, deux équipes par rangée. Hors

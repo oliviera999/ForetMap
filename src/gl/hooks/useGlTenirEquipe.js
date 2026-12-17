@@ -6,6 +6,7 @@ import { useGlQuestionDeCase } from './useGlQuestionDeCase.js';
 import { GL_EQUIPE_ETAT_EVENT } from '../services/glEquipeEtatEvents.js';
 import { MESSAGE_ETAT_PERIME } from '../../shared/glMainCore.js';
 import { maintenantVousPouvez } from '../../shared/glSortMomentsCore.js';
+import { effectifDuJour } from '../../shared/glRolesDuJourCore.js';
 import { PERIPETIE_MAX_MS } from '../utils/glProjectionMoments.js';
 
 /**
@@ -291,7 +292,9 @@ export function useGlTenirEquipe({
     pagesATenir,
     sortsOuverts: sortsOuvertsParLEscalier && sortsDisponibles,
     defis: settings?.defis !== false,
-    effectif: mates.length,
+    // Les rôles du jour (lot roles-1) : l'effectif de la distribution — à quatre présents,
+    // l'Assistante ou l'Assistant répond ; sans rôles du jour, l'équipe entière, comme avant.
+    effectif: effectifDuJour(maVue?.rolesDuJour) || mates.length,
   });
   // Cordée offerte (lot 2) : l'équipe partenaire ne paie rien et n'a rien à accepter ; son écran
   // lui dit simplement qui l'encorde ce tour.

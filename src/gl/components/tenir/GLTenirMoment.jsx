@@ -25,6 +25,7 @@ import { GLIconePeinte, useIconePeinte } from '../GLIconePeinte.jsx';
 import { GLPicto, GL_PICTOS } from '../GLPicto.jsx';
 import { GL_ICONE_VOILE, plaqueDeRole } from '../../utils/glTableDeJeu.js';
 import { vignetteDeRole } from '../../utils/glCartesEnPapier.js';
+import { effectifDuJour, prenomsDuGeste } from '../../../shared/glRolesDuJourCore.js';
 import { guillemetsInsecables } from '../../utils/glGuillemets.js';
 
 /**
@@ -155,14 +156,21 @@ export function GLTenirMoment({
    * gauche de la plaque du rôle (lot cartes-1, `DEC-156`). `null` : la plaque seule.
    */
   peuple = null,
+  /**
+   * Les rôles du jour de l'équipe (lot roles-1, `DEC-159` ; `GET /tenir/tour`, `rolesDuJour`) :
+   * la plaque ajoute le prénom de qui porte le rôle du geste (« Gestionnaire, à toi : Inès »).
+   * Un conseil : n'importe quel membre peut toucher. `null` : la plaque seule.
+   */
+  rolesDuJour = null,
 }) {
   const iconeVoile = useIconePeinte(table ? GL_ICONE_VOILE : null);
+  // L'effectif des rôles du jour (à quatre, l'Assistante ou l'Assistant répond), sinon l'équipe.
+  const effectif = effectifDuJour(rolesDuJour) || membres?.length || 5;
+  const aUnRole = !!moment && !!(moment.rolePlaque ?? moment.role);
   // La carte Job du rôle appelé (`DEC-156`) : son dessin, ou rien tant qu'il n'est pas dans la
   // médiathèque (la plaque garde son texte). Sans rôle (« Toute l'équipe »), pas de vignette.
-  const vignette =
-    moment && (moment.rolePlaque ?? moment.role)
-      ? vignetteDeRole(moment.gestePlaque, membres?.length || 5, peuple)
-      : null;
+  const vignette = aUnRole ? vignetteDeRole(moment.gestePlaque, effectif, peuple) : null;
+  const prenomDuRole = aUnRole ? prenomsDuGeste(rolesDuJour, moment.gestePlaque, effectif) : null;
   const imageDuRole = useIconePeinte(vignette?.cle || null);
   if (!moment) return null;
   const { etat } = moment;
@@ -254,6 +262,7 @@ export function GLTenirMoment({
   const textePlaque = (
     <p className="gl-tenir-moment__role" data-testid="gl-tenir-plaque-role">
       {plaqueDeRole(moment.rolePlaque ?? moment.role, table)}
+      {prenomDuRole ? ` : ${prenomDuRole}` : null}
     </p>
   );
   const plaque =

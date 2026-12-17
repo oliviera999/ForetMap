@@ -12,6 +12,7 @@ import { boursesDeLEquipe, casesEnPastilles } from '../../utils/glTenirMoment.js
 import { tableDeJeuActive } from '../../utils/glTableDeJeu.js';
 import { GLSymboleGrave } from './glSymbolesGraves.jsx';
 import { GLIconePeinte } from '../GLIconePeinte.jsx';
+import { NOMS_DES_ROLES, rolesParEleve } from '../../../shared/glRolesDuJourCore.js';
 
 /** Titre de la légende des plumes de l'oiseau (table de jeu, lot ecrans-10). */
 export const TITRE_DES_PLUMES = 'Les plumes de l’oiseau';
@@ -26,6 +27,9 @@ export const LEGENDE_DES_PLUMES = Object.freeze([
   Object.freeze({ cle: 'GL_plume_chaud', mot: 'chaud' }),
   Object.freeze({ cle: 'GL_plume_page', mot: 'une page dort ici' }),
 ]);
+
+/** Titre de la liste des rôles du jour dans le tiroir (lot roles-1). */
+export const TITRE_ROLES_DU_JOUR_TIROIR = 'Les rôles du jour';
 
 /** Nom du panneau de lecture (geste « Lire ») pour un lecteur d'écran (DEC-113). */
 export const NOM_DU_PANNEAU_DE_LECTURE = 'Les pages de la caravane';
@@ -84,6 +88,11 @@ export function GLTenirTiroir({
   onArrivee = null,
   /** Change à chaque évènement du tour : le défi à préparer se relit. */
   cleDeRelecture = '',
+  /**
+   * Les rôles du jour de l'équipe (lot roles-1, `DEC-159`) : `[{ playerId, role, prenom }]`,
+   * listés en tête du tiroir. Des conseils : rien ne dit qui doit faire quoi. `null` : rien.
+   */
+  rolesDuJour = null,
 }) {
   const fermerRef = useRef(null);
   const carnetRef = useRef(null);
@@ -122,6 +131,7 @@ export function GLTenirTiroir({
   const symboles = tableDeJeuActive(modules) && !auPoste;
   const bourses = auPoste ? [] : boursesDeLEquipe(membres);
   const sansCompte = tablette || auPoste;
+  const roles = rolesParEleve(rolesDuJour);
   return (
     <aside
       id={id}
@@ -159,6 +169,23 @@ export function GLTenirTiroir({
         </div>
       ) : (
         <div className="gl-tenir-tiroir__corps">
+          {/* Les rôles du jour (lot roles-1) : qui porte quel rôle aujourd'hui, distribués par
+              l'application à l'ouverture du tour. */}
+          {roles.length ? (
+            <section className="gl-tenir-tiroir__roles" data-testid="gl-tenir-tiroir-roles">
+              <h3>{TITRE_ROLES_DU_JOUR_TIROIR}</h3>
+              <ul className="gl-tenir-tiroir__roles-liste">
+                {roles.map((e) => (
+                  <li key={e.playerId} className="gl-tenir-tiroir__role">
+                    <span className="gl-tenir-tiroir__role-nom">
+                      {e.roles.map((r) => NOMS_DES_ROLES[r]).join(' et ')}
+                    </span>
+                    {e.prenom ? <strong>{e.prenom}</strong> : null}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
           {/* Sur un téléphone, le bandeau n'a pas la place : les bourses sont ici. */}
           {bourses.length ? (
             <section className="gl-tenir-tiroir__bourses" data-testid="gl-tenir-tiroir-bourses">
