@@ -75,3 +75,12 @@ test('DEC-149 : la correction d’Olu ne range plus les termites parmi les déco
     assert.equal(findForbiddenString(l.correction), null);
   }
 });
+
+test('DEC-150 : la ressource qui porte la réponse passe en premier (trois pistes)', () => {
+  const { zones } = lire('chasse-zones.json');
+  const zone = (cle) => zones.find((z) => z.zone_key === cle);
+  assert.equal(zone('cz-p2-03').especes[0], 'SP0004', 'cz-p2-03 : l’oryx avant l’addax');
+  assert.deepEqual(zone('cz-p2-03').especes, ['SP0004', 'SP0003']);
+  assert.deepEqual(zone('cz-p2-08').glossaire, ['GL0082', 'GL0279'], 'cz-p2-08 : « endémique »');
+  assert.deepEqual(zone('cz-p4-06').especes, ['SP0052', 'SP0054'], 'cz-p4-06 : le lemming');
+});
