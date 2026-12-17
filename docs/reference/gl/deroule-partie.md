@@ -7,7 +7,7 @@
 ## Le matériel
 
 - **Votre poste** : la console, onglet « Jouer le tour ».
-- **Le vidéoprojecteur** : la projection (lien ouvert depuis votre poste, réglée pour 1920 × 1080). Aucune bourse ne
+- **Le vidéoprojecteur** : la projection (lien ouvert depuis votre poste, conçue d'abord pour un vidéoprojecteur qui n'est pas en HD : 1024 × 768, 1280 × 800). Aucune bourse ne
   s'y affiche. La musique du monde se joue là, et seulement là. Partie jouée sur tablettes : aucun geste de jeu ne s'y
   fait. Partie jouée au tableau : voir « Et sans tablettes ? ».
 - **Quatre tablettes**, une par équipe, et la **feuille du QR de la classe** (imprimée une fois pour l'année).

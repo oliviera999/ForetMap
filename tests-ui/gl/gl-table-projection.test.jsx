@@ -127,7 +127,8 @@ describe('projection — table de jeu', () => {
     await waitFor(() => expect(screen.getByTestId('stub-board')).toBeTruthy());
     const tour = screen.getByTestId('gl-projection-tour');
     expect(tour).toHaveTextContent('Le voile avance');
-    expect(tour).toHaveTextContent('le voile est à la case 9');
+    // Lot projection-4 : la case du voile a sa place à elle dans le bandeau, en toutes phases.
+    expect(screen.getByTestId('gl-projection-voile')).toHaveTextContent('voile : case 9');
     expect(screen.getByText('sous le voile')).toBeInTheDocument();
     // Aucune image dans la médiathèque : pas de pictogramme, et rien à sa place.
     expect(document.querySelector('.gl-icone-voile')).toBeNull();

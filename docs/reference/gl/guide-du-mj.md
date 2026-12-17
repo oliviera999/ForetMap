@@ -93,7 +93,7 @@ C'est votre poste pendant le tour, en **mode séance** : la barre du haut se ré
 - **Le voile** : à la fin du tour, « Le voile avance » tire le dé gris (plus le bonus du plateau : 3, 4, 5 puis 6) ;
   « Le voile dort » le laisse en place une semaine ; « Passer à la suite » tant que l'escalier tient le voile fermé.
 - **L'erreur du jour d'Olu** : Olu glisse une erreur exprès à l'ouverture du tour ; elle s'affiche en projection
-  (« Une bêtise s'est glissée. Qui la trouve ? ») et sur chaque écran d'équipe, sous « La bêtise du jour » — mais
+  (dans la bulle d'Olu, sous le plateau) et sur chaque écran d'équipe, sous « La bêtise du jour » — mais
   jamais pendant qu'une question, une fouille, une sonde ou une lecture est ouverte pour l'équipe : Olu se tait alors. Sous « Qui a trouvé l'erreur d'Olu ? »,
   un bouton par équipe : la première qui la corrige gagne un point de Lumière pour la classe, et la correction
   s'affiche partout.
@@ -130,12 +130,22 @@ L'écran suit le tour tout seul. Si la connexion tombe, l'icône « Relire l'éc
 ### La projection
 
 « Lien de projection » crée un lien valable la journée : « Ouvrir la projection » l'ouvre dans un nouvel onglet,
-« Copier le lien » le copie pour un autre poste (l'adresse complète s'affiche au survol). Au vidéoprojecteur, plein écran : le bandeau (tour, phase,
-case du voile, sablier), le plateau sans aucun bouton, les équipes en fanions, la Lumière en jauge, le carnet de la
-classe, les trois derniers faits ; au-dessus du plateau, l'erreur du jour d'Olu. **Jamais une bourse.** Au voile,
-« La page du jour » ouvre la page de route du Passeur ; tour clos, « À la prochaine séance » montre la page du jour
-et les défis à préparer, jamais un indice de page (« Voir le plateau » y revient). Pendant une question de case, le
-plateau de la projection se floute ; au tableau, la question de l'équipe active s'y lit, sans la bonne réponse. Une
+« Copier le lien » le copie pour un autre poste (l'adresse complète s'affiche au survol). Au vidéoprojecteur, plein
+écran, **le plateau d'abord** : il garde la même taille tout le tour, et la projection est faite pour un
+vidéoprojecteur qui n'est pas en HD (1 024 × 768 et 1 280 × 800 d'abord). Au-dessus du plateau, un bandeau d'une ligne
+(« Tour 2 · À vous de jouer », ce que l'équipe active doit faire, « voile : case 9 », le sablier) ; dessous, Olu seul,
+sur deux lignes, avec l'erreur du jour sous « La bêtise du jour » ; à droite (en bas sur un écran 4:3), les équipes
+dans l'ordre du tour (la suivante porte « ensuite »), les cases à venir ou les pages à faire tenir, la Lumière, et
+les pages de la caravane en jetons (pointillé : elle dort ; vert : trouvée ; bleu : tenue ; gris : pâlie ; le liseré
+dit l'équipe qui l'a trouvée). « Activer le son », l'interrupteur et le bouton de la page du jour sont en petit, tout
+en bas. Plus de titre du monde au bandeau, plus de faits marquants pendant le tour : au camp, la carte du camp montre
+le monde, la page du jour et « Ce qui change ». **Jamais une bourse.** Au voile, « La page du jour » ouvre la page de
+route du Passeur ; tour clos, « À la prochaine séance » montre, sur un parchemin, la page du jour (sans page : « La
+caravane se repose. À la prochaine séance ! ») et les défis à préparer, jamais un indice de page (« Voir le plateau »
+y revient). Pendant une question de case, le plateau de la projection se floute ; au tableau, la question de l'équipe
+active s'y lit, sans la bonne réponse. Quand la projection n'est pas jouable (autre poste, ou tablettes), une question
+de zone ou de lecture posée sur une tablette floute aussi le plateau, sous une carte neutre (« Question de la zone ·
+Licornes A », « L'équipe répond sur sa tablette… ») : jamais l'énoncé. Une
 question refermée sans réponse (« Fermer », sur une tablette, au poste ou sur votre plateau) lève le flou aussitôt : elle
 reste à jouer, rien ne se retire, et le journal note « Question refermée ». « Fermer » ne referme que la question que
 **cet écran** a montrée : si la tablette a repris la question après votre plateau, fermer votre fenêtre laisse la
@@ -146,17 +156,19 @@ question » au tableau) puis « Fermer », ou, au tableau, « Passer la question
 lève seul au bout de quinze minutes.
 
 **Au tableau, la projection montre tout le tour de l'équipe active** : ce qu'elle doit faire (« Licornes A : lancez les
-dés »), l'ordre du tour et le sablier de l'équipe, les dés qui roulent puis l'addition, l'arrivée et l'effet de la
-case, les cases à venir avec leur effet, le verdict d'une question (« bonne réponse ! » ou « pas encore ») et son
-retour, la péripétie en plein écran, les commentaires d'Olu, les pages à faire tenir ; les plumes des fouilles ont un
+dés »), l'équipe qui suit (« ensuite ») et le sablier de l'équipe, les dés qui roulent puis l'addition, les cases à
+venir avec leur effet, le verdict d'une question (« bonne réponse ! » ou « pas encore ») et son retour, la péripétie
+en plein écran, les commentaires d'Olu, les pages à faire tenir ; **pendant sa fouille, ses indices** (« Les indices
+de Licornes A », les pages qui dorment encore, numérotées), pour une classe qui joue sans tablettes ; ils partent à la
+fin de la fouille ; les plumes des fouilles ont un
 halo de couleur (bleu froid, orangé tiède, rouge-or chaud, or une page), celles des tours passés sont plus petites.
 **Ouverte dans un onglet de votre poste** (écran étendu), la projection est **jouable** pour l'équipe qui a la main :
 lancer, répondre, sonder, fouiller, passer une péripétie, « Nous avons fini » (la main passe à l'équipe suivante), et
 faire lire une page à une équipe de l'autre peuple (toucher la page dans « Pages à faire tenir »). Les boutons de la
-projection sont en haut de la colonne de droite : le plateau se touche en entier. **Vos gestes** y sont aussi, en appui
-long d'une seconde (« Maintenir une seconde ») : « Ouvrir le tour », « À vous de jouer », « Lancer le dé gris » (après
-« Nous avons fini » de la dernière équipe), « Clore le tour » ; et, sous l'erreur d'Olu, « Qui l'a trouvée ? » avec un
-bouton par équipe. Avec « Sablier du tour : passer au souffle à la fin », la projection passe au souffle d'elle-même,
+projection sont en haut de la colonne de droite (à droite de la bande basse sur un écran 4:3) : le plateau se touche en
+entier. **Vos gestes** y sont aussi, en appui long d'une seconde (« Maintenir une seconde ») : « Ouvrir le tour », « À
+vous de jouer », « Lancer le dé gris » (après « Nous avons fini » de la dernière équipe), « Clore le tour » ; et, sous
+la bulle d'Olu, « Qui l'a trouvée ? » avec un bouton par équipe. Avec « Sablier du tour : passer au souffle à la fin », la projection passe au souffle d'elle-même,
 même console fermée. « Le voile dort », le bilan Team Spirit, les absences, les sorts, les corrections et le dé gris
 lancé avec un vrai dé restent à la console. L'interrupteur « Les élèves jouent au tableau » la remet en simple affichage. Sur
 un autre ordinateur, le même lien reste en lecture seule. Détail : « [Déroulé d'une

@@ -1,7 +1,12 @@
 import { describe, test, expect } from 'vitest';
 import {
   actionDeLEquipeActive,
+  CASES_A_VENIR_MAX,
   casesAVenirEnProjection,
+  casesAVenirUtiles,
+  equipeEnsuite,
+  QUESTION_HORS_CASE_MAX_MS,
+  questionsHorsCaseEnProjection,
   compteursDEquipe,
   equipesQuiSuivent,
   ordreDuTour,
@@ -503,5 +508,168 @@ describe('compteursDEquipe — les petits signes sur la pastille (5.2)', () => {
     expect(
       compteursDEquipe({ hasRolledDiceThisRound: true }, { ...ROUND, phase: 'souffle' }),
     ).toEqual([]);
+  });
+});
+
+/**
+ * Lot projection-4 (chantier « projection », 16/12/2026) — la colonne « le plateau d'abord » :
+ * les cases à venir utiles, la mention « ensuite », et les questions de zone ou de lecture lues
+ * dans le journal pour le flou en lecture seule (`DEC-141`).
+ */
+describe('projection-4 — colonne et flou en lecture seule', () => {
+  test('casesAVenirUtiles : à effet ou à symbole, jamais une simple étape ; cinq au plus', () => {
+    const cases = [
+      { cle: 'a', symbole: 'GL_symbole_etape', effet: '' },
+      { cle: 'b', symbole: 'GL_symbole_etape', effet: 'Avancez de 2 cases.' },
+      { cle: 'c', symbole: 'GL_symbole_question', effet: '' },
+      ...Array.from({ length: 6 }, (_, i) => ({ cle: `s${i}`, symbole: 'GL_symbole_souffle' })),
+    ];
+    const utiles = casesAVenirUtiles(cases);
+    expect(CASES_A_VENIR_MAX).toBe(5);
+    expect(utiles.map((c) => c.cle)).toEqual(['b', 'c', 's0', 's1', 's2']);
+    expect(casesAVenirUtiles(null)).toEqual([]);
+  });
+
+  test('equipeEnsuite : l’équipe qui joue après l’active ; personne après la dernière', () => {
+    const teams = [
+      { id: 3, name: 'Licornes A' },
+      { id: 5, name: 'Gnomes B' },
+    ];
+    expect(equipeEnsuite({ ordre: [3, 5], equipeActiveId: 3 }, teams)?.id).toBe(5);
+    expect(equipeEnsuite({ ordre: [3, 5], equipeActiveId: 5 }, teams)).toBeNull();
+    expect(equipeEnsuite({ ordre: [], equipeActiveId: 3 }, teams)).toBeNull();
+  });
+
+  describe('questionsHorsCaseEnProjection', () => {
+    const round = { number: 2, phase: 'jeu' };
+    const teams = [
+      { id: 3, name: 'Licornes A', type: 'unicorn' },
+      { id: 5, name: 'Gnomes B', type: 'gnome' },
+    ];
+    const carnet = {
+      pages: [
+        { zoneKey: 'z1', etat: 'endormie' },
+        { zoneKey: 'z2', etat: 'trouvee', trouveePar: { id: 5, type: 'gnome' } },
+      ],
+    };
+    const maintenant = Date.parse('2026-12-16T10:00:00Z');
+    const at = (ms) => new Date(maintenant - ms).toISOString();
+    const ouvert = {
+      id: 1,
+      eventType: 'tour_ouvert',
+      payload: { roundNumber: 2 },
+      createdAt: at(60000),
+    };
+    const lire = (events) =>
+      questionsHorsCaseEnProjection({
+        round,
+        events: [ouvert, ...events],
+        carnet,
+        teams,
+        maintenant,
+      });
+
+    test('une fouille au verdict « zone » : question de zone ouverte, jusqu’à la page trouvée ou un « pas encore »', () => {
+      const fouille = {
+        id: 2,
+        teamId: 3,
+        eventType: 'fouille',
+        payload: { verdict: 'zone', zoneKey: 'z1' },
+        createdAt: at(1000),
+      };
+      expect(lire([fouille])).toEqual([{ teamId: 3, kind: 'zone' }]);
+      expect(
+        lire([
+          fouille,
+          { id: 3, teamId: 3, eventType: 'page_trouvee', payload: {}, createdAt: at(500) },
+        ]),
+      ).toEqual([]);
+      expect(
+        lire([
+          fouille,
+          {
+            id: 3,
+            teamId: 3,
+            eventType: 'pas_encore',
+            payload: { kind: 'chasse' },
+            createdAt: at(500),
+          },
+        ]),
+      ).toEqual([]);
+      // Le « pas encore » d'une autre équipe ne la referme pas.
+      expect(
+        lire([
+          fouille,
+          {
+            id: 3,
+            teamId: 5,
+            eventType: 'pas_encore',
+            payload: { kind: 'chasse' },
+            createdAt: at(500),
+          },
+        ]),
+      ).toEqual([{ teamId: 3, kind: 'zone' }]);
+      // Une fouille « chaud » ou « froid » ne pose rien.
+      expect(lire([{ ...fouille, payload: { verdict: 'chaud' } }])).toEqual([]);
+    });
+
+    test('une page lue par l’autre peuple : question de lecture, jusqu’à la page tenue ou un « pas encore »', () => {
+      const lue = {
+        id: 2,
+        teamId: 3,
+        eventType: 'page_lue',
+        payload: { zoneKey: 'z2' },
+        createdAt: at(1000),
+      };
+      expect(lire([lue])).toEqual([{ teamId: 3, kind: 'lecture' }]);
+      expect(
+        lire([lue, { id: 3, teamId: 3, eventType: 'page_tenue', payload: {}, createdAt: at(500) }]),
+      ).toEqual([]);
+      expect(
+        lire([
+          lue,
+          {
+            id: 3,
+            teamId: 3,
+            eventType: 'pas_encore',
+            payload: { kind: 'lecture' },
+            createdAt: at(500),
+          },
+        ]),
+      ).toEqual([]);
+      // Lue par le peuple qui l'a trouvée : aucune question (elle ne peut pas la faire tenir).
+      expect(lire([{ ...lue, teamId: 5 }])).toEqual([]);
+    });
+
+    test('hors du jeu, hors du tour en cours, ou trop vieille : rien', () => {
+      const fouille = {
+        id: 2,
+        teamId: 3,
+        eventType: 'fouille',
+        payload: { verdict: 'zone' },
+        createdAt: at(QUESTION_HORS_CASE_MAX_MS + 1000),
+      };
+      expect(lire([fouille])).toEqual([]);
+      const recente = { ...fouille, createdAt: at(1000) };
+      expect(
+        questionsHorsCaseEnProjection({
+          round: { ...round, phase: 'souffle' },
+          events: [ouvert, recente],
+          carnet,
+          teams,
+          maintenant,
+        }),
+      ).toEqual([]);
+      // Une fouille d'avant l'ouverture du tour ne compte pas.
+      expect(
+        questionsHorsCaseEnProjection({
+          round,
+          events: [{ ...recente, id: 0 }, ouvert],
+          carnet,
+          teams,
+          maintenant,
+        }),
+      ).toEqual([]);
+    });
   });
 });

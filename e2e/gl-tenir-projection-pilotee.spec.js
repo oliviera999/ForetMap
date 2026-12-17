@@ -421,7 +421,7 @@ test.describe('GL — lot L6 : la projection pilotée depuis le poste du prof', 
       await expect(designer).toContainText("Qui l'a trouvée ?", { timeout: 30_000 });
       await capturer(page, 'olu-1-qui-l-a-trouvee');
       await designer.getByRole('button', { name: nomDe(ordre[1]), exact: true }).click();
-      await expect(page.getByTestId('gl-projection-olu-correction')).toContainText(
+      await expect(page.getByTestId('gl-olu-betise-trouvee')).toContainText(
         `${nomDe(ordre[1])} a trouvé :`,
         { timeout: 30_000 },
       );
