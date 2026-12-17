@@ -3591,6 +3591,22 @@ img.gl-gemme {
   background: var(--surface-plain);
 }
 
+/* Médaillon peint d'Olu dans l'aide et « Comprendre le jeu » (lot coherence-1). */
+.gl-olu-medaillon-peint {
+  display: inline-block;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.gl-olu-medaillon-peint img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 /* Registre « visual novel léger » : portrait latéral + bulle (§4.5). */
 .gl-narrator-scene {
   display: flex;
@@ -7839,20 +7855,4 @@ fieldset .media-library-menu__gallery {
   .gl-parents-demo.gl-table {
     background: var(--gl-table-bois-uni);
   }
-}
-
-/* Médaillon peint d'Olu dans l'aide et « Comprendre le jeu » (lot coherence-1). */
-.gl-olu-medaillon-peint {
-  display: inline-block;
-  flex: none;
-  width: 44px;
-  height: 44px;
-  overflow: hidden;
-  border-radius: 50%;
-}
-
-.gl-olu-medaillon-peint img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
