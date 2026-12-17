@@ -5,6 +5,8 @@
 // - `*_gl_cases_descriptions_vous.sql` (DEC-144) : sur un chapitre semé avec les quarante
 //   anciennes descriptions, un passage les réécrit toutes, un second ne change rien ; une case
 //   retouchée entre-temps, ou de même texte sous un autre libellé, n'est pas touchée.
+// - `*_gl_contenus_corrections_2026_12_16.sql` (DEC-149 à DEC-151) : deux passages sur la base de
+//   test, zéro erreur ; le second ne change aucune ligne.
 //
 // Les fichiers sont retrouvés par leur suffixe : le numéro est attribué à l'intégration.
 // Tests BDD partagée : exécution séquentielle ; ce qui est semé est retiré à la fin.
@@ -109,5 +111,12 @@ test('descriptions des cases : un passage réécrit les quarante, un second ne c
     ],
   );
 
+  assert.equal(await rejouer(statements), 0, 'second passage : aucune ligne changée');
+});
+
+test('corrections de contenu : deux passages sans erreur, le second ne change rien', async () => {
+  const statements = migration('_gl_contenus_corrections_2026_12_16.sql');
+  assert.ok(statements.length >= 30, `${statements.length} instructions`);
+  await rejouer(statements);
   assert.equal(await rejouer(statements), 0, 'second passage : aucune ligne changée');
 });
