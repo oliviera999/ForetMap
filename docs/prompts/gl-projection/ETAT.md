@@ -28,7 +28,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-projection-integr
 | `voile-1` | voile | 1 | — | fumée | Opus, élevé | fusionné (`6b5680537`) |
 | `flou-1` | ecrans | 1 | — | fumée | Opus, moyen | en cours (lancé à 7 h 30) |
 | `css-1` | build | 1 | — | fumée | Opus, moyen | bloquée (`210e41c`, question à Oliv) |
-| `medias-2` | medias | 1 | — | fumée | Opus, moyen | en cours (lancé à 8 h 50) |
+| `medias-2` | medias | 1 | — | fumée | Opus, moyen | fusionné (`e357d800a`) |
 | `projection-4` | projection | 2 | `olu-1`, `flou-1` | fumée | Opus, élevé | à faire |
 | `case-1` | projection | 2 | `projection-4`, `cases-textes` | fumée | Opus, élevé | à faire |
 | `cartes-1` | projection | 2 | `case-1`, `medias-2` | fumée | Opus, élevé | à faire |
@@ -45,7 +45,7 @@ Sessions de lot lancées : 6 sur 15. Reprises lancées : 0 sur 3.
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 3 / 6 | | | | |
+| 1 | 4 / 6 | | | | |
 | 2 | 0 / 8 | | | | |
 | 3 | 0 / 1 | | | | |
 
@@ -80,12 +80,13 @@ Alertes : seulement des avertissements (attendus d'équilibrage ci-dessus, 200 m
 | 8 h 10 | `cases-textes` | `e099bf368` | fumée vert (EU 10/10, MA 5/5, attendus = départ) | migrations `412` (descriptions, 40 cases) et `413` (corrections) ; touche `olu-64` dans `olu-lignes.json` |
 | 8 h 30 | `olu-1` | `e8564e0c6` | fumée vert (EU 10/10, MA 5/5, attendus = départ ou mieux) | aucune migration ; `npm test` : instables hors G&L, dont « R9 » de `security-access-controls` (tâches ForêtMap, même famille que `api.test.js`) |
 | 8 h 50 | `voile-1` | `6b5680537` | fumée vert (EU 10/10, MA 5/5, attendus = départ) | aucune migration ; e2e `gl-voile-rendu.spec.js` ; hors fiche : `GLChasseLayer` juge encore « sous le voile » une plume à 7 unités (ancien trait de 14) |
+| 9 h 30 | `medias-2` | `e357d800a` | fumée vert (15/15, attendus = départ) | aucune migration ; 44 PNG → WebP (6 336 → 457 Ko) ; remplacement prudent par empreinte de pixels (`empreintes-png.json`) |
 
 ## Questions pour Oliv
 
 | Heure | Erreur ou question | Options | Recommandation | Réponse |
 | --- | --- | --- | --- | --- |
-| 9 h 50 | `css-1` bloquée : sortir `gl-tenir.css` et `gl-table.css` de la connexion (313 → 223,7 Ko, plafond 228, `check:bundle` vert) change trois boutons du jeu connecté en prod (gros bouton de la carte du moment, « Pas maintenant » en gris, commandes de la projection pilotée), parce que ces feuilles passent après `map-action-*.css` ; la fiche interdit toute différence visible | A : garder (les boutons prennent l'allure du développement) ; B : un commit retire les déclarations que la prod ignore aujourd'hui (aucun changement visible) ; C : renoncer, contre `DEC-146` | B | |
+| 9 h 22 | `css-1` bloquée : sortir `gl-tenir.css` et `gl-table.css` de la connexion (313 → 223,7 Ko, plafond 228, `check:bundle` vert) change trois boutons du jeu connecté en prod (gros bouton de la carte du moment, « Pas maintenant » en gris, commandes de la projection pilotée), parce que ces feuilles passent après `map-action-*.css` ; la fiche interdit toute différence visible | A : garder (les boutons prennent l'allure du développement) ; B : un commit retire les déclarations que la prod ignore aujourd'hui (aucun changement visible) ; C : renoncer, contre `DEC-146` | B | |
 
 ## À poser en prod
 
@@ -116,6 +117,8 @@ Alertes : seulement des avertissements (attendus d'équilibrage ci-dessus, 200 m
 
 ### À faire après chaque vague
 
+- Vague 1, à constater par l'orchestratrice (`medias-2`) : au premier démarrage après déploiement, le journal porte
+  « Matières de la table : remplacées en WebP », `replaced` = 44 (moins les images retouchées en prod), puis 0.
 - `voile-1` : vérifier le rendu du voile en vraie séance (plateau peint, vidéoprojecteur non HD).
 
 - Vague 1, à constater par l'orchestratrice : plus aucun ancien texte de case ; les mots du glossaire `GL0162`,
