@@ -26,7 +26,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-projection-integr
 | `cases-textes` | donnees | 1 | — | fumée | Opus, élevé | fusionné (`e099bf368`) |
 | `olu-1` | olu | 1 | — | fumée | Opus, élevé | fusionné (`e8564e0c6`) |
 | `voile-1` | voile | 1 | — | fumée | Opus, élevé | fusionné (`6b5680537`) |
-| `flou-1` | ecrans | 1 | — | fumée | Opus, moyen | en cours (lancé à 7 h 30) |
+| `flou-1` | ecrans | 1 | — | fumée | Opus, moyen | fusionné (`e434b1d30`) |
 | `css-1` | build | 1 | — | fumée | Opus, moyen | bloquée (`210e41c`, question à Oliv) |
 | `medias-2` | medias | 1 | — | fumée | Opus, moyen | fusionné (`e357d800a`) |
 | `projection-4` | projection | 2 | `olu-1`, `flou-1` | fumée | Opus, élevé | à faire |
@@ -45,7 +45,7 @@ Sessions de lot lancées : 6 sur 15. Reprises lancées : 0 sur 3.
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 4 / 6 | | | | |
+| 1 | 5 / 6 | | | | |
 | 2 | 0 / 8 | | | | |
 | 3 | 0 / 1 | | | | |
 
@@ -81,6 +81,7 @@ Alertes : seulement des avertissements (attendus d'équilibrage ci-dessus, 200 m
 | 8 h 30 | `olu-1` | `e8564e0c6` | fumée vert (EU 10/10, MA 5/5, attendus = départ ou mieux) | aucune migration ; `npm test` : instables hors G&L, dont « R9 » de `security-access-controls` (tâches ForêtMap, même famille que `api.test.js`) |
 | 8 h 50 | `voile-1` | `6b5680537` | fumée vert (EU 10/10, MA 5/5, attendus = départ) | aucune migration ; e2e `gl-voile-rendu.spec.js` ; hors fiche : `GLChasseLayer` juge encore « sous le voile » une plume à 7 unités (ancien trait de 14) |
 | 9 h 30 | `medias-2` | `e357d800a` | fumée vert (15/15, attendus = départ) | aucune migration ; 44 PNG → WebP (6 336 → 457 Ko) ; remplacement prudent par empreinte de pixels (`empreintes-png.json`) |
+| 9 h 30 | `flou-1` | `e434b1d30` | fumée vert (15/15, attendus = départ) | aucune migration ; jeton `--gl-flou-question` ; e2e `gl-flou-question.spec.js` ; `css-1` reste fusionnable sans conflit après lui |
 
 ## Questions pour Oliv
 
