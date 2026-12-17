@@ -7,6 +7,7 @@ import {
   groupNotificationsByCategory,
   notificationLevelClass,
 } from '../../shared/notifications/notificationCenterCore.js';
+import { GLPicto, GL_PICTOS } from './GLPicto.jsx';
 
 /** Libellés lisibles des catégories G&L (la clé brute sinon). */
 const GL_CATEGORY_LABELS = Object.freeze({
@@ -44,7 +45,7 @@ export function GLNotificationsCenter({ items, unreadCount, onMarkAllRead, onCle
           onClick={() => setOpen((v) => !v)}
           aria-label={`Notifications (${unreadCount} non lues)`}
         >
-          <span aria-hidden>🔔</span>
+          <GLPicto {...GL_PICTOS.cloche} />
           {unreadCount > 0 ? <span className="gl-notifications-badge">{unreadCount}</span> : null}
         </button>
       </Tooltip>
@@ -64,7 +65,7 @@ export function GLNotificationsCenter({ items, unreadCount, onMarkAllRead, onCle
           {items.length === 0 ? (
             <p className="gl-empty gl-hint">
               <span className="gl-empty-icon" aria-hidden>
-                🔔
+                <GLPicto {...GL_PICTOS.cloche} />
               </span>
               Aucune notification.
             </p>

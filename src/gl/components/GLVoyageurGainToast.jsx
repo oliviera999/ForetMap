@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { GL_VOYAGEUR_GAIN_EVENT } from '../services/glVoyageurEvents.js';
 import { playVoyageurSound } from '../utils/glVoyageurSounds.js';
 import { useGlOverlay } from '../utils/glOverlayQueue.js';
+import { GLPicto, GL_PICTOS } from './GLPicto.jsx';
 
 const REGARD_LABELS = {
-  proche: { emoji: '🍄', label: 'regard du proche' },
-  loin: { emoji: '🦄', label: 'regard du loin' },
+  proche: { emoji: '🍄', picto: GL_PICTOS.regardProche, label: 'regard du proche' },
+  loin: { emoji: '🦄', picto: GL_PICTOS.regardLoin, label: 'regard du loin' },
 };
 
 const CHIP_LIFETIME_MS = 2600;
@@ -102,10 +103,7 @@ export function GLVoyageurGainToast({ retenu = false }) {
           key={chip.id}
           className={`gl-voyageur-gain__chip gl-voyageur-gain__chip--${chip.regard}`}
         >
-          <span className="foretmap-emoji-text-mixed" aria-hidden>
-            {REGARD_LABELS[chip.regard].emoji}
-          </span>{' '}
-          {chip.text}
+          <GLPicto {...REGARD_LABELS[chip.regard].picto} /> {chip.text}
         </span>
       ))}
     </div>

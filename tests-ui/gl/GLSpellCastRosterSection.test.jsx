@@ -63,10 +63,10 @@ describe('GLSpellCastRosterSection', () => {
     // Alice contribue 2 gemmes sur 9 → il lui en restera 7 ; 0 cœur sur 5 → 5.
     // La gemme unique (DEC-114) : `GLGemme`, repli 💎 sans médiathèque.
     expect(screen.getByText(/il te restera 7/)).toHaveTextContent('il te restera 7 💎');
-    expect(screen.getByText(/il te restera 5 ❤️/)).toBeInTheDocument();
+    expect(screen.getByText(/il te restera 5/)).toHaveTextContent('il te restera 5 ❤️');
     // Bob n'a rien engagé : 4 💎 et 3 ❤️ restants.
     expect(screen.getByText(/il te restera 4/)).toHaveTextContent('il te restera 4 💎');
-    expect(screen.getByText(/il te restera 3 ❤️/)).toBeInTheDocument();
+    expect(screen.getByText(/il te restera 3/)).toHaveTextContent('il te restera 3 ❤️');
   });
 
   test('remonte onUpdateContrib(playerId, field, value) au changement', () => {

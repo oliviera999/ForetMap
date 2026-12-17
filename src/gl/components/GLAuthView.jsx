@@ -303,7 +303,12 @@ export function GLAuthView({
           </p>
         ) : null}
         {info ? <div className="gl-success-banner">{info}</div> : null}
-        {error ? <p className="gl-error">⚠️ {error}</p> : null}
+        {error ? (
+          <p className="gl-error">
+            {/* ⚠ en texte (U+FE0E) : il prend la couleur du thème, pas celle d'un émoji. */}
+            {'\u26A0\uFE0E'} {error}
+          </p>
+        ) : null}
 
         <form onSubmit={login} className="gl-form">
           <GLField htmlFor={fieldIds.identifier} label="Ton pseudo">

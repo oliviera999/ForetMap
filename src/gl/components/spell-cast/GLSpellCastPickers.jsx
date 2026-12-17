@@ -2,6 +2,7 @@ import { GLButton } from '../ui/GLButton.jsx';
 import { glSpellCasterKindBadge, GL_TEAM_TYPE_LABELS } from '../../utils/glSpellFieldLabels.js';
 import { FENETRE_LABELS, limiteLabel } from './GLSpellCastEffectParams.jsx';
 import { GLSortPrix, prixDuSort } from '../GLSortPrix.jsx';
+import { GLPictoSort } from '../GLPicto.jsx';
 
 const PEUPLE_LABELS = { gnome: 'Gnomes', unicorn: 'Licornes', pacte: 'Pacte', classe: 'Caravane' };
 
@@ -61,7 +62,7 @@ export function GLSpellCastSpellPicker({ chapterSpells = [], onPick, playerTeamT
               onClick={() => onPick?.(String(s.spell_code))}
             >
               <span className="gl-spell-tile__emoji" aria-hidden="true">
-                {s.emoji || '✨'}
+                <GLPictoSort sort={s} />
               </span>
               <span className="gl-spell-tile__name">{s.nom || s.spell_code}</span>
               {casterBadge ? <span className="gl-badge">{casterBadge}</span> : null}

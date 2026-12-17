@@ -1,4 +1,5 @@
 import { GLBoardActionButton } from './GLBoardActionButton.jsx';
+import { GLPicto, GL_PICTOS } from './GLPicto.jsx';
 
 export function GLGameBoardHud({ chapterTitle, canSpellCast, onLaunchSpell, onOpenFullscreen }) {
   return (
@@ -8,7 +9,7 @@ export function GLGameBoardHud({ chapterTitle, canSpellCast, onLaunchSpell, onOp
         {canSpellCast ? (
           <GLBoardActionButton
             tone="primary"
-            icon="✨"
+            icon={<GLPicto {...GL_PICTOS.sort} />}
             label="Lancer un sortilège"
             testId="gl-board-header-spell"
             ariaLabel="Lancer un sortilège"

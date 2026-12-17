@@ -1,4 +1,5 @@
 import { GLGemme } from '../GLGemme.jsx';
+import { GLPictoSort } from '../GLPicto.jsx';
 
 /**
  * Le but de l'année (ensemble unifié, M19) : la Consécration, visible **grisée** dès le
@@ -17,8 +18,8 @@ export function GLButDeLAnnee({ but }) {
       aria-label={`But de l’année : ${but.nom}, ${but.cout} gemmes`}
     >
       <span className="gl-but-annee__titre">
-        <span className="foretmap-emoji-text-mixed" aria-hidden="true">
-          {but.emoji || '🏅'}
+        <span aria-hidden="true">
+          <GLPictoSort sort={but} repli="🏅" />
         </span>{' '}
         {but.nom} · {but.cout} <GLGemme />
       </span>

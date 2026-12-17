@@ -23,6 +23,7 @@ import {
   neededParams,
   buildDraftOptions,
 } from './spell-cast/GLSpellCastEffectParams.jsx';
+import { GLPictoSort } from './GLPicto.jsx';
 
 const CLOSE_MS = 200;
 
@@ -370,6 +371,7 @@ export function GLSpellCastWizard({
   const spellName =
     spellCast?.draft?.spell?.nom || activeSpell?.nom || activeSpellCode || 'Sortilège';
   const spellEmoji = spellCast?.draft?.spell?.emoji || activeSpell?.emoji || '✨';
+  const spellPicto = { code: activeSpellCode, emoji: spellEmoji };
 
   return createPortal(
     <div
@@ -391,7 +393,10 @@ export function GLSpellCastWizard({
         <header className="gl-spell-cast-panel__header">
           <div>
             <h2 id={titleId}>
-              <span aria-hidden="true">{spellEmoji}</span> Lancer&nbsp;: {spellName}
+              <span aria-hidden="true">
+                <GLPictoSort sort={spellPicto} />
+              </span>{' '}
+              Lancer&nbsp;: {spellName}
             </h2>
             {costLabel ? (
               <p className="gl-hint gl-spell-cast-panel__cost">Coût : {costLabel}</p>

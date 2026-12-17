@@ -13,6 +13,7 @@ import { GLJournalEventCard } from './GLJournalEventCard.jsx';
 import { GLImageInlineInsertControls } from './GLImageInlineInsertControls.jsx';
 
 import { useGlGameJournal } from '../hooks/useGlGameJournal.js';
+import { GLPicto, GL_PICTOS } from './GLPicto.jsx';
 
 export function GLJournalView({
   gameId,
@@ -228,7 +229,7 @@ export function GLJournalView({
         {events.length === 0 && !loading ? (
           <li className="gl-empty gl-hint">
             <span className="gl-empty-icon" aria-hidden>
-              📓
+              <GLPicto {...GL_PICTOS.journal} repli="📓" />
             </span>
             Aucun évènement pour le moment. Les actions du MJ et du plateau apparaîtront ici.
           </li>

@@ -14,6 +14,7 @@ import { GLButton } from './ui/GLButton.jsx';
 import { GLField } from './ui/GLField.jsx';
 import { GLInput } from './ui/GLInput.jsx';
 import { GLTextarea } from './ui/GLTextarea.jsx';
+import { GLPicto, GL_PICTOS } from './GLPicto.jsx';
 
 function findMySide(trade, playerId) {
   if (!trade?.sides) return null;
@@ -61,7 +62,8 @@ function GLMarketCamarades({
             ) : null
           ) : mate.healthPoints != null || mate.powerPoints != null ? (
             <span className="gl-market-classmate-vitality">
-              ❤️ {mate.healthPoints ?? '—'} · <GLGemme /> {mate.powerPoints ?? '—'}
+              <GLPicto {...GL_PICTOS.coeur} /> {mate.healthPoints ?? '—'} · <GLGemme />{' '}
+              {mate.powerPoints ?? '—'}
             </span>
           ) : null}
           {avecDon ? (
@@ -257,9 +259,9 @@ export function GLMarketView({
               ) : (
                 <>
                   <li>
-                    Les <strong>cœurs</strong> (❤️) et <strong>gemmes</strong> (<GLGemme />) sont
-                    tes points de vie et de pouvoir : ils restent sur ton compte même d’une partie à
-                    l’autre.
+                    Les <strong>cœurs</strong> (<GLPicto {...GL_PICTOS.coeur} />) et{' '}
+                    <strong>gemmes</strong> (<GLGemme />) sont tes points de vie et de pouvoir : ils
+                    restent sur ton compte même d’une partie à l’autre.
                   </li>
                   {heartsTradable ? (
                     <li>
@@ -270,9 +272,9 @@ export function GLMarketView({
                   ) : (
                     <li>
                       Seules les <strong>gemmes</strong> (<GLGemme />) s’échangent : tes{' '}
-                      <strong>cœurs</strong> (❤️) n’appartiennent qu’à toi et ne se donnent pas. Tu
-                      peux échanger des gemmes avec un camarade de la caravane ou lui en faire{' '}
-                      <strong>don</strong> (l’autre peut proposer zéro).
+                      <strong>cœurs</strong> (<GLPicto {...GL_PICTOS.coeur} />) n’appartiennent qu’à
+                      toi et ne se donnent pas. Tu peux échanger des gemmes avec un camarade de la
+                      caravane ou lui en faire <strong>don</strong> (l’autre peut proposer zéro).
                     </li>
                   )}
                 </>
@@ -386,7 +388,8 @@ export function GLMarketView({
                           {remainingAfter(selfHealthPoints, offerHealth) != null ? (
                             <span className="gl-market-remaining gl-hint">
                               tu dépenses tes cœurs — il te restera{' '}
-                              {remainingAfter(selfHealthPoints, offerHealth)} ❤️
+                              {remainingAfter(selfHealthPoints, offerHealth)}{' '}
+                              <GLPicto {...GL_PICTOS.coeur} />
                             </span>
                           ) : null}
                         </GLField>
@@ -456,14 +459,20 @@ export function GLMarketView({
                     <div className="gl-market-offer-card is-peer">
                       <h4>Offre de {peerSide?.pseudo || '…'} (ce que tu reçois)</h4>
                       <p className="gl-market-peer-offer">
-                        {heartsTradable ? `❤️ ${Number(peerSide?.offerHealth) || 0} · ` : ''}
+                        {heartsTradable ? (
+                          <>
+                            <GLPicto {...GL_PICTOS.coeur} /> {Number(peerSide?.offerHealth) || 0}{' '}
+                            ·{' '}
+                          </>
+                        ) : null}
                         <GLGemme /> {Number(peerSide?.offerPower) || 0}
                       </p>
                       {peerSide?.offerFeuillets?.length ? (
                         <ul className="gl-market-peer-feuillets">
                           {peerSide.offerFeuillets.map((feuillet) => (
                             <li key={feuillet.feuilletCode}>
-                              📜 {feuillet.titre || feuillet.feuilletCode}
+                              <GLPicto {...GL_PICTOS.page} />{' '}
+                              {feuillet.titre || feuillet.feuilletCode}
                             </li>
                           ))}
                         </ul>

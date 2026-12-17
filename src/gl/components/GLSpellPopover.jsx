@@ -12,6 +12,7 @@ import {
   GL_SPELL_FIELD_LABELS,
   GL_SPELL_STATUT_LABELS,
 } from '../utils/glSpellFieldLabels.js';
+import { GLPictoSort } from './GLPicto.jsx';
 
 const CLOSE_MS = 200;
 
@@ -188,7 +189,7 @@ export function GLSpellPopover({
           ) : (
             <h3 id={titleId}>
               <span className="gl-spell-popover__emoji" aria-hidden="true">
-                {spell?.emoji || '✨'}
+                <GLPictoSort sort={spell} />
               </span>
               {spell?.nom || 'Sortilège'}
             </h3>
