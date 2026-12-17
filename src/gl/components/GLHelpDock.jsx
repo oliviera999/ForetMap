@@ -10,7 +10,9 @@ import { useGLTour } from '../context/GLTourContext.jsx';
 import { useGlHelpContent } from '../hooks/useGlHelpContent.js';
 import { useGlNarrator } from '../hooks/useGlNarrator.js';
 import { useIconePeinte } from './GLIconePeinte.jsx';
-import { GLComprendrePanel } from './GLComprendrePanel.jsx';
+// Le panneau (aide, monde, règles, lexique) est chargé à la demande (lot allege-2).
+import { GLComprendrePanelADemande as GLComprendrePanel } from './glMorceauxADemande.js';
+import { GLMonteQuandOuvert } from '../utils/lazyAvecReprise.jsx';
 import { renderGlHelpBody } from './glHelpBody.jsx';
 
 /** Identifiant du bouton du dock (il nomme le panneau des pages de « Comprendre le jeu »). */
@@ -106,16 +108,18 @@ export function GLHelpDock({
           GL_COMPRENDRE_LABEL
         )}
       </button>
-      <GLComprendrePanel
-        open={open}
-        onClose={() => setOpen(false)}
-        aide={aideTexte ? { title: tabLabel || title, body: renderGlHelpBody(body) } : null}
-        pages={pages}
-        onOuvrirPage={onOuvrirPage}
-        onRevoirIntro={onRevoirIntro}
-        onRefaireVisite={canRunTour ? () => tour.startTour(cleVisite, { force: true }) : null}
-        narrator={narrator}
-      />
+      <GLMonteQuandOuvert ouvert={open}>
+        <GLComprendrePanel
+          open={open}
+          onClose={() => setOpen(false)}
+          aide={aideTexte ? { title: tabLabel || title, body: renderGlHelpBody(body) } : null}
+          pages={pages}
+          onOuvrirPage={onOuvrirPage}
+          onRevoirIntro={onRevoirIntro}
+          onRefaireVisite={canRunTour ? () => tour.startTour(cleVisite, { force: true }) : null}
+          narrator={narrator}
+        />
+      </GLMonteQuandOuvert>
     </div>
   );
 }

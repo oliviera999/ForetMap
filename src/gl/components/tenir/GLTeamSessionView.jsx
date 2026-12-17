@@ -8,7 +8,13 @@ import { resolveBoardMovementConfig } from '../../utils/glBoardPath.js';
 import { useGlChasse } from '../../hooks/useGlChasse.js';
 import { useGLSpellCast } from '../../hooks/useGLSpellCast.js';
 import { useGlTenirPiste } from '../../hooks/useGlTenirPiste.js';
-import { GLSpellCastWizard } from '../GLSpellCastWizard.jsx';
+// Ce qui s'ouvre par-dessus la table est chargé à la demande, puis préchargé au repos une fois le
+// plateau affiché (lot allege-2, `DEC-155`).
+import {
+  GLSpellCastWizardADemande as GLSpellCastWizard,
+  MORCEAUX_DE_LA_TABLETTE,
+} from '../glMorceauxADemande.js';
+import { GLMonteQuandOuvert, useGlPrechargeAuRepos } from '../../utils/lazyAvecReprise.jsx';
 import { GLMascotCatalogProvider } from '../../context/GLMascotCatalogContext.jsx';
 import { GLButton } from '../ui/GLButton.jsx';
 import { GLMapView } from '../GLMapView.jsx';
@@ -205,6 +211,7 @@ export function GLTeamSessionView({ auth, token, modules = null, onQuit, onEnded
     setSort({ open: true, code: code ? String(code).toUpperCase() : null });
   // La piste d'un « pas encore » s'ouvre ici, en feuille, par-dessus la carte du moment.
   const piste = useGlTenirPiste();
+  useGlPrechargeAuRepos(MORCEAUX_DE_LA_TABLETTE, !!gameState);
 
   return (
     <GLMascotCatalogProvider token={null} temoinToken={token}>
@@ -255,29 +262,31 @@ export function GLTeamSessionView({ auth, token, modules = null, onQuit, onEnded
           onRevenir={piste.revenir}
           onIllisible={piste.noterIllisible}
         />
-        <GLSpellCastWizard
-          open={sort.open && tourOuvert}
-          onClose={() => {
-            setSort({ open: false, code: null });
-            // Fermer l'assistant rend la main à l'équipe (elle expirerait seule sinon).
-            apiGL(`/api/gl/games/${gameId}/tenir/main/rendre`, 'POST', {}).catch(() => {});
-          }}
-          spellCode={sort.code}
-          teams={gameState?.teams || []}
-          gameId={gameId}
-          playerId={null}
-          playerTeamId={teamId}
-          currentTeamId={teamId}
-          contributionMode="self_only"
-          teamScope="own_team"
-          isStaff={false}
-          spellCast={spellCast}
-          roster={gameState?.roster || []}
-          pagesPalies={(chasse.carnet?.pages || []).filter((p) => p.etat === 'palie')}
-          chapterSpells={gameState?.game?.chapter_spells || []}
-          onPickSpell={(code) => setSort({ open: true, code })}
-          tablette
-        />
+        <GLMonteQuandOuvert ouvert={sort.open && tourOuvert}>
+          <GLSpellCastWizard
+            open={sort.open && tourOuvert}
+            onClose={() => {
+              setSort({ open: false, code: null });
+              // Fermer l'assistant rend la main à l'équipe (elle expirerait seule sinon).
+              apiGL(`/api/gl/games/${gameId}/tenir/main/rendre`, 'POST', {}).catch(() => {});
+            }}
+            spellCode={sort.code}
+            teams={gameState?.teams || []}
+            gameId={gameId}
+            playerId={null}
+            playerTeamId={teamId}
+            currentTeamId={teamId}
+            contributionMode="self_only"
+            teamScope="own_team"
+            isStaff={false}
+            spellCast={spellCast}
+            roster={gameState?.roster || []}
+            pagesPalies={(chasse.carnet?.pages || []).filter((p) => p.etat === 'palie')}
+            chapterSpells={gameState?.game?.chapter_spells || []}
+            onPickSpell={(code) => setSort({ open: true, code })}
+            tablette
+          />
+        </GLMonteQuandOuvert>
       </div>
     </GLMascotCatalogProvider>
   );

@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { apiGL } from '../../services/apiGL.js';
-import { GLSpeciesDetailModal } from '../GLSpeciesDetailModal.jsx';
-import { GLGlossaryPopover } from '../GLGlossaryPopover.jsx';
+// Chargés à la demande (lot allege-2) : la fiche et le mot portent le rendu Markdown.
+import { GLGlossaryPopoverADemande, GLSpeciesDetailModalADemande } from '../glMorceauxADemande.js';
 
 /**
  * La piste d'un « pas encore », ouverte en **feuille** par-dessus la carte du moment (« Tenir à
@@ -50,15 +50,21 @@ export function GLTenirPiste({ piste = null, onRevenir, onIllisible = null }) {
 
   if (!piste || !code) return null;
   if (estFiche) {
-    return fiche ? <GLSpeciesDetailModal species={fiche} lectureSeule onClose={onRevenir} /> : null;
+    return fiche ? (
+      <Suspense fallback={null}>
+        <GLSpeciesDetailModalADemande species={fiche} lectureSeule onClose={onRevenir} />
+      </Suspense>
+    ) : null;
   }
   return (
-    <GLGlossaryPopover
-      open
-      glossaryCode={code}
-      lectureSeule
-      showFullGlossaryLink={false}
-      onClose={onRevenir}
-    />
+    <Suspense fallback={null}>
+      <GLGlossaryPopoverADemande
+        open
+        glossaryCode={code}
+        lectureSeule
+        showFullGlossaryLink={false}
+        onClose={onRevenir}
+      />
+    </Suspense>
   );
 }

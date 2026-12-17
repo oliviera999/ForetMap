@@ -23,7 +23,7 @@ import { useGlOverlay } from '../../utils/glOverlayQueue.js';
 import { biomeDuChapitre, mondeEnCours, racineDuMonde } from '../../utils/glMondeDeLaTable.js';
 import { useGlTourSons } from '../../hooks/useGlTourSons.js';
 import { ligneDOluPendant } from '../../hooks/useGlTenirOlu.js';
-import { questionsPoseesEnProjection } from './GLProjectionView.jsx';
+import { questionsPoseesEnProjection } from '../../utils/glProjectionMoments.js';
 import {
   aucunGesteDuTour,
   bandeauxDuMoment,

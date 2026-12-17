@@ -42,7 +42,13 @@ import { useProjectionPilote } from '../../hooks/useProjectionPilote.js';
 import { useGlChasse } from '../../hooks/useGlChasse.js';
 import { useGlTenirTour } from '../../hooks/useGlTenirTour.js';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js';
-import { dernierDeGris, dernierJet, plusGrandId } from '../../utils/glProjectionMoments.js';
+import {
+  dernierDeGris,
+  dernierJet,
+  plusGrandId,
+  QUESTION_POSEE_MAX_MS,
+  questionsPoseesEnProjection,
+} from '../../utils/glProjectionMoments.js';
 import {
   DES_ATTENTE_MAX_MS,
   DES_RESULTAT_MS,
@@ -194,77 +200,9 @@ export function erreurDOluEnProjection(round, teams = []) {
   return { etat: 'phrase', texte, correction: '', equipe: '' };
 }
 
-/** Une présentation de question ne vaut que quinze minutes : passé ce délai, elle n'est plus posée. */
-export const QUESTION_POSEE_MAX_MS = 15 * 60 * 1000;
-
-/**
- * Les questions de case **posées** à cet instant (pur ; décision 27, lot ecrans-4) : tant qu'une
- * question est posée, la projection floute son plateau — la réponse ne se lit pas sur le dessin.
- *
- * Une question est posée quand elle est encore due (`round.questionsEnAttente`), qu'elle a été
- * présentée ce tour-ci (`marker_question_presented`) et qu'aucune réponse ne l'a suivie
- * (`qcm_answer` : un « pas encore » la laisse due, mais elle n'est plus à l'écran tant qu'on ne la
- * représente pas ; `question_case_passee` : elle n'attend plus ; `question_case_fermee` : refermée
- * sans réponse, elle reste due mais n'est plus à l'écran — audit du 01/12, J17). Seulement
- * pendant le jeu.
- *
- * `texte` et `choix` viennent de l'évènement de présentation, dans l'ordre montré à l'équipe ;
- * la bonne réponse n'y figure jamais.
- *
- * @param {object} p
- * @param {object|null} p.round tour servi (`GET /tenir/tour`)
- * @param {Array<object>} [p.events] évènements de la partie (`GET /games/:id`)
- * @param {number} [p.maintenant] horloge de l'écran (ms)
- * @returns {Array<{ teamId: number, markerId: number, texte: string|null, choix: string[] }>}
- */
-export function questionsPoseesEnProjection({
-  round = null,
-  events = [],
-  maintenant = Date.now(),
-}) {
-  if (!round || round.phase !== 'jeu') return [];
-  const dues = Array.isArray(round.questionsEnAttente) ? round.questionsEnAttente : [];
-  if (!dues.length) return [];
-  const liste = Array.isArray(events) ? events : [];
-  // Seuls les évènements du tour en cours comptent.
-  let debut = 0;
-  for (const e of liste) {
-    if (e?.eventType === 'tour_ouvert' && Number(e.payload?.roundNumber) === Number(round.number)) {
-      debut = Number(e.id) || 0;
-    }
-  }
-  const posees = [];
-  for (const q of dues) {
-    let presentee = null;
-    for (const e of liste) {
-      if ((Number(e?.id) || 0) < debut) continue;
-      if (Number(e.teamId) !== Number(q.teamId)) continue;
-      if (Number(e.payload?.markerId) !== Number(q.markerId)) continue;
-      if (e.eventType === 'marker_question_presented') presentee = e;
-      else if (
-        e.eventType === 'qcm_answer' ||
-        e.eventType === 'question_case_passee' ||
-        e.eventType === 'question_case_fermee'
-      ) {
-        presentee = null;
-      }
-    }
-    if (!presentee) continue;
-    const age = maintenant - new Date(presentee.createdAt || 0).getTime();
-    if (Number.isFinite(age) && presentee.createdAt && age > QUESTION_POSEE_MAX_MS) continue;
-    const texte = String(presentee.payload?.question || '').trim();
-    const choix = Array.isArray(presentee.payload?.choices)
-      ? presentee.payload.choices.map((c) => String(c ?? '').trim()).filter(Boolean)
-      : [];
-    posees.push({
-      teamId: Number(q.teamId),
-      markerId: Number(q.markerId),
-      texte: texte || null,
-      choix,
-    });
-  }
-  return posees;
-}
+// Les questions posées (pures) vivent dans `glProjectionMoments.js` : l'écran d'équipe les lit
+// aussi, sans charger la projection (lot allege-2). Réexportées ici pour les lecteurs existants.
+export { QUESTION_POSEE_MAX_MS, questionsPoseesEnProjection };
 
 /**
  * Lien de projection révoqué (clôture du chapitre) ou échu : le serveur refuse la relecture.

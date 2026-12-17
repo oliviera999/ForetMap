@@ -1,4 +1,4 @@
-import { lazy } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { GLButton } from '../components/ui/GLButton.jsx';
 import { isDeviceOffline } from '../../shared/networkStatus.js';
 
@@ -96,4 +96,99 @@ export function lazyAvecReprise(charger, options) {
   return lazy(() =>
     importerAvecReprise(charger, options).catch(() => ({ default: GLMorceauIndisponible })),
   );
+}
+
+/**
+ * Un morceau chargé à la demande qui ne sert pas au premier écran (chantier « projection »,
+ * lot allege-2, `DEC-155`) : une question, une fiche, un mot du glossaire, l'assistant de sort…
+ * Il quitte la fermeture statique du shell connecté (ce que la tablette charge avant d'afficher
+ * le plateau), puis se précharge au repos (`useGlPrechargeAuRepos`). Une fois chargé, il se
+ * rend **sans détour par `Suspense`** : l'écran l'affiche comme avant, sans image vide.
+ *
+ * Mêmes reprises que `lazyAvecReprise` ; un échec définitif montre `GLMorceauIndisponible`.
+ * `Composant.precharger()` lance le chargement (sans jamais lever) et rend une promesse.
+ * @param {() => Promise<{ default: import('react').ComponentType<any> }>} charger
+ * @param {Parameters<typeof importerAvecReprise>[1]} [options]
+ */
+export function morceauADemande(charger, options) {
+  let charge = null;
+  let enCours = null;
+  const charger1 = () => {
+    if (!enCours) {
+      enCours = importerAvecReprise(charger, options).then(
+        (module) => {
+          charge = module;
+          return module;
+        },
+        (err) => {
+          enCours = null;
+          throw err;
+        },
+      );
+    }
+    return enCours;
+  };
+  const Paresseux = lazy(() => charger1().catch(() => ({ default: GLMorceauIndisponible })));
+  function Morceau(props) {
+    if (charge) {
+      const Charge = charge.default;
+      return <Charge {...props} />;
+    }
+    return <Paresseux {...props} />;
+  }
+  Morceau.precharger = () =>
+    charger1().then(
+      () => true,
+      () => false,
+    );
+  return Morceau;
+}
+
+/**
+ * Monte un morceau à la demande la première fois qu'il s'ouvre, puis le garde monté (comme
+ * avant : un panneau fermé ne rendait rien, mais restait dans l'arbre). Fermé et jamais ouvert,
+ * rien n'est rendu ni chargé. Le repli d'attente est vide : un panneau qui s'ouvre par-dessus la
+ * table ne décale rien.
+ * @param {{ ouvert: boolean, children: import('react').ReactNode, repli?: import('react').ReactNode }} p
+ */
+export function GLMonteQuandOuvert({ ouvert, children, repli = null }) {
+  const [monte, setMonte] = useState(!!ouvert);
+  if (ouvert && !monte) setMonte(true);
+  if (!monte && !ouvert) return null;
+  return <Suspense fallback={repli}>{children}</Suspense>;
+}
+
+/** Délai avant de précharger, une fois le premier écran affiché (ms). */
+export const PRECHARGE_APRES_MS = 1500;
+
+/**
+ * Précharge des morceaux à la demande quand l'écran est au repos, après le premier affichage :
+ * ils sont prêts quand l'équipe en a besoin, sans peser sur l'arrivée du plateau.
+ * @param {Array<{ precharger?: () => Promise<boolean> }>} morceaux liste **stable** (module)
+ * @param {boolean} [actif]
+ */
+export function useGlPrechargeAuRepos(morceaux, actif = true) {
+  useEffect(() => {
+    if (!actif || typeof window === 'undefined') return undefined;
+    let annule = false;
+    let idRepos = null;
+    const lancer = () => {
+      if (annule) return;
+      for (const m of morceaux) m?.precharger?.();
+    };
+    const minuteur = setTimeout(() => {
+      if (typeof window.requestIdleCallback === 'function') {
+        idRepos = window.requestIdleCallback(lancer, { timeout: 3000 });
+      } else {
+        lancer();
+      }
+    }, PRECHARGE_APRES_MS);
+    return () => {
+      annule = true;
+      clearTimeout(minuteur);
+      if (idRepos != null && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idRepos);
+      }
+    };
+  }, [morceaux, actif]);
 }
