@@ -7694,3 +7694,131 @@ fieldset .media-library-menu__gallery {
   width: var(--gl-mascot-size, 48px);
   height: var(--gl-mascot-size, 48px);
 }
+
+/*
+ * ── Jetons de la table de jeu (lot css-1, `DEC-146`) ──
+ * Venus de `gl-table.css`, qui ne se charge plus qu'avec l'application (`GLAppShell`,
+ * `GLClassLinkEntry`) : l'écran de connexion et son repli de chargement (`GLAuthView`,
+ * `GLTableBackdrop`) posent `.gl-table` et lisent le bois et le parchemin. La palette reste
+ * déclarée une seule fois (cliquet de `tests/color-tokens-guard.test.js`). Doc et garde-fous de
+ * la table : en tête de `gl-table.css`.
+ */
+.gl-table {
+  /* Bois : l'image en `cover`, centrée, sans répétition (sa vignette sombre n'est pas
+     raccordable) ; repli : un dégradé radial brun. */
+  --gl-table-bois-uni: #2b1d13;
+  --gl-table-bois-repli: radial-gradient(
+    120% 90% at 50% 40%,
+    #4a3424 0%,
+    var(--gl-table-bois-uni) 70%,
+    #1d130c 100%
+  );
+  --gl-table-bois:
+    var(--gl-table-bois-img, none) center / cover no-repeat, var(--gl-table-bois-repli);
+  /* Parchemin : un grain de bruit SVG très léger (opacité 0,05). */
+  --gl-parchemin: #f2e8d5;
+  --gl-parchemin-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23g)' opacity='.05'/%3E%3C/svg%3E");
+  --gl-encre: #2a2018;
+  /* Laiton : les arrêts sous le texte restent AA avec le texte gravé (4,8:1 au plus sombre) ;
+     l'ombre du métal (#8a6a26) passe au bord bas. */
+  --gl-laiton: linear-gradient(180deg, #e8cc8a 0%, #d2ad5c 55%, #b8933f 100%);
+  --gl-laiton-bord: #8a6a26;
+  --gl-grave: #3a2a10;
+  --gl-grave-ombre: 0 1px 0 rgba(255, 240, 200, 0.6);
+  --gl-chene-bord: #6b4a2b;
+  --gl-chene-lumiere: #8b6440;
+  --gl-chene-ombre: #3f2a17;
+  --gl-argent-bord: #c9d3dc;
+  --gl-argent-lumiere: #eef2f6;
+  --gl-argent-lisere: #16324f;
+  --gl-cuir: #5a3b25;
+  /* Encre douce (aides, conseils) : AA sur parchemin (7:1). */
+  --gl-encre-douce: #5a4a3a;
+  /* Ombres et filets : une teinte chacun, réutilisée partout (cliquet des couleurs). */
+  --gl-ombre: rgba(0, 0, 0, 0.35);
+  --gl-ombre-forte: rgba(0, 0, 0, 0.45);
+  --gl-filet: rgba(90, 59, 37, 0.35);
+  --gl-reflet: rgba(255, 250, 230, 0.7);
+  --gl-ombre-carte: 0 6px 18px var(--gl-ombre);
+}
+
+/*
+ * ── La table de jeu à l'écran de connexion (lot css-1, `DEC-146`) ──
+ * Les autres règles de la table que lit l'écran de connexion, recopiées ici **mot pour mot**
+ * depuis `gl-table.css`, qui reste la source (garde-fou `tests/gl-login-entry-lazy.test.js`).
+ * Une fois le jeu chargé, la copie de `gl-table.css`, plus tardive, reprend la main.
+ */
+.gl-table {
+  --gl-table-corps: 16px;
+  --gl-table-petit: 15px;
+  font-family: var(--gl-font-body, var(--font-sans));
+  font-size: var(--gl-table-corps);
+}
+.gl-table
+  :is(
+    small,
+    .gl-hint,
+    .gl-btn--sm,
+    .gl-board-action,
+    .gl-tenir-bourse,
+    .gl-tenir-case,
+    .gl-tenir-moment__role,
+    .gl-vitality-badge
+  ) {
+  font-size: max(var(--gl-table-petit), var(--text-sm));
+}
+.gl-table :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--gl-font-body, var(--font-sans));
+  font-weight: var(--fw-bold);
+}
+.gl-table .gl-btn,
+.gl-table .gl-btn--sm,
+.gl-table .gl-board-action {
+  min-height: 48px;
+}
+.gl-auth.gl-table {
+  align-self: stretch;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  align-content: start;
+  background: var(--gl-table-bois);
+}
+.gl-auth.gl-table > * {
+  width: min(100%, 960px);
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+.gl-auth.gl-table .gl-auth-card,
+.gl-parents-demo.gl-table > * {
+  --gl-surface: var(--gl-parchemin);
+  --gl-surface-muted: var(--gl-parchemin);
+  --gl-color-text: var(--gl-encre);
+  --gl-color-text-muted: var(--gl-encre-douce);
+  border: 1px solid var(--gl-filet);
+  border-radius: 14px;
+  background: var(--gl-parchemin-grain), var(--gl-parchemin);
+  color: var(--gl-encre);
+  box-shadow: var(--gl-ombre-carte);
+}
+.gl-auth.gl-table .gl-auth-card {
+  max-width: 680px;
+}
+/* « Vos données » et la version : jamais sur le bois, une étiquette de parchemin. */
+.gl-auth.gl-table :is(.gl-auth-privacy, .gl-auth-version) {
+  width: fit-content;
+  padding: 4px 14px;
+  border-radius: var(--gl-radius-pill);
+  background: var(--gl-parchemin);
+  color: var(--gl-encre);
+}
+
+@media (max-width: 640px) {
+  .gl-projection.gl-table,
+  .gl-auth.gl-table,
+  .gl-parents-demo.gl-table {
+    background: var(--gl-table-bois-uni);
+  }
+}

@@ -33,9 +33,6 @@ import '../shared/styles/map-fullscreen.css';
 import '../shared/styles/empty-state.css';
 import './styles/gl-base.css';
 import './styles/gl-theme.css';
-import './styles/gl-tenir.css';
-// La table de jeu (lot ecrans-7) : après `gl-tenir.css`, elle l'habille sous `.gl-table`.
-import './styles/gl-table.css';
 import { Suspense } from 'react';
 import { AppGL } from './AppGL.jsx';
 import { ErrorBoundary } from '../components/ErrorBoundary.jsx';

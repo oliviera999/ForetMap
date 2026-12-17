@@ -1,3 +1,7 @@
+// Feuilles du jeu chargées avec l'application, pas à l'écran de connexion (`DEC-146`).
+import '../../styles/gl-tenir.css';
+// La table de jeu (lot ecrans-7) : après `gl-tenir.css`, elle l'habille sous `.gl-table`.
+import '../../styles/gl-table.css';
 import { useCallback, useEffect, useState } from 'react';
 import { apiGL, apiGLAvecJeton } from '../../services/apiGL.js';
 import { messagePourEquipe } from '../../constants/glPanneReseau.js';
