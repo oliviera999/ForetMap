@@ -39,8 +39,9 @@ export const GL_TABLE_IMAGES = Object.freeze({
 export const GL_ICONE_VOILE = 'GL_icone_voile';
 
 /**
- * Couleurs des jetons de la table, recopiées de `gl-table.css` (le test de contraste les lit
- * ici et vérifie qu'elles sont bien celles de la feuille). Tout texte posé sur une matière est
+ * Couleurs des jetons de la table, recopiées des jetons de `.gl-table` (à la fin de `gl-theme.css`
+ * depuis le lot css-1 ; le test de contraste les lit ici et vérifie qu'elles sont bien celles de
+ * la feuille). Tout texte posé sur une matière est
  * AA : jamais sur le bois, toujours sur parchemin, plaque ou carte.
  */
 export const GL_TABLE_COULEURS = Object.freeze({

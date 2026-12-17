@@ -26,9 +26,10 @@ describe('authCover (page de garde GL)', () => {
   test('CTA et baseline conformes au lore', () => {
     expect(GL_AUTH_CTA_LABEL).toBe('Franchir le miroir');
     expect(GL_AUTH_BASELINE).toMatch(/équateur au pôle/i);
-    // Décision du 20/11 : la phrase d'appel tutoie et ne nomme plus le Souffle comme une force.
+    // Décision du 20/11 : la phrase d'appel tutoie et ne nomme plus le Souffle comme une force ;
+    // DEC-153 (16/12) : elle ne dit plus la disparition.
     expect(GL_AUTH_BASELINE).toBe(
-      "De l'équateur au pôle, réécris le monde vivant avant qu'il ne s'efface.",
+      "De l'équateur au pôle, découvre ce qui fait tenir le monde vivant.",
     );
   });
 

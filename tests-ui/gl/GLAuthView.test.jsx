@@ -110,7 +110,9 @@ describe('GLAuthView', () => {
   test('affiche la page de garde (titre, accroche tournante, baseline, CTA miroir)', async () => {
     render(<GLAuthView onLogin={() => {}} />);
 
-    expect(await screen.findByText(/réécris le monde vivant/i)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/découvre ce qui fait tenir le monde vivant/i),
+    ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Franchir le miroir' })).toBeInTheDocument();
     const tagline = screen.getByTestId('gl-auth-tagline');
     expect(tagline.textContent.trim().length).toBeGreaterThan(0);

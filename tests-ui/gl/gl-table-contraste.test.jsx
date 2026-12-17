@@ -10,9 +10,13 @@ import { GL_TABLE_COULEURS } from '../../src/gl/utils/glTableDeJeu.js';
  * sont lues dans l'utilitaire, et le test vérifie qu'elles sont bien celles de la feuille.
  */
 
-const FEUILLE = fs
-  .readFileSync(path.join(process.cwd(), 'src', 'gl', 'styles', 'gl-table.css'), 'utf8')
-  .toLowerCase();
+// Les jetons de `.gl-table` vivent à la fin de `gl-theme.css` depuis le lot css-1 du chantier
+// « projection » (`DEC-146`) : l'écran de connexion les lit sans charger `gl-table.css`.
+const THEME = fs.readFileSync(
+  path.join(process.cwd(), 'src', 'gl', 'styles', 'gl-theme.css'),
+  'utf8',
+);
+const FEUILLE = THEME.slice(THEME.indexOf('Jetons de la table de jeu (lot css-1')).toLowerCase();
 
 function luminance(hex) {
   const n = hex.replace('#', '');
