@@ -90,9 +90,10 @@ test('budget : le shell connecté de Gnomes & Licornes a son plafond (DEC-155)',
   const budget = BUNDLE_BUDGETS[GL_SHELL_ENTRY];
   assert.ok(budget, 'plafond du shell connecté');
   assert.strictEqual(budget.label, 'Gnomes & Licornes (shell connecté)');
-  // Lot allege-2 : 912,7 Ko de JS et 321,8 Ko de CSS mesurés après ; plafond à 5 % au plus.
-  assert.ok(budget.jsKb <= Math.ceil(912.7 * 1.05), `plafond JS ${budget.jsKb} Ko trop large`);
-  assert.ok(budget.cssKb <= Math.ceil(321.8 * 1.05), `plafond CSS ${budget.cssKb} Ko trop large`);
+  // Lot allege-2 : 912,6 Ko de JS et 329,4 Ko de CSS mesurés après (projection-4 fusionné) ;
+  // plafond à 5 % au plus.
+  assert.ok(budget.jsKb <= Math.ceil(912.6 * 1.05), `plafond JS ${budget.jsKb} Ko trop large`);
+  assert.ok(budget.cssKb <= Math.ceil(329.4 * 1.05), `plafond CSS ${budget.cssKb} Ko trop large`);
   // Bien en dessous de la mesure d'avant (1 474,6 Ko) : un retour en arrière échoue.
   assert.ok(budget.jsKb < 1474);
   assert.strictEqual(budget.targetJsKb, null);

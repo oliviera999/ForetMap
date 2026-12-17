@@ -114,10 +114,12 @@ const BUNDLE_BUDGETS = Object.freeze({
     // projection, le Markdown, le réseau trophique, les paramètres d'effets des sorts et Zod
     // partent à la demande (`src/gl/components/glMorceauxADemande.js`, garde-fou
     // `tests/gl-shell-lazy.test.js`). Mesure : 1 474,6 Ko de JS en 72 fichiers et 325,4 Ko de
-    // CSS avant, 912,7 Ko en 61 fichiers et 321,8 Ko de CSS après. Plafond = mesure + 4 %
-    // environ (5 % au plus, `DEC-155`) : les lots de la vague 2 ajoutent du code à la tablette.
+    // CSS avant, 912,7 Ko en 61 fichiers et 321,8 Ko de CSS après ; 912,6 Ko et 329,4 Ko une fois
+    // fusionné le lot projection-4 (ses styles vont dans `gl-table.css`, que le shell charge).
+    // Plafond = mesure + 4 % environ (5 % au plus, `DEC-155`) : les lots de la vague 2 ajoutent
+    // du code et des styles à la tablette.
     jsKb: 950,
-    cssKb: 335,
+    cssKb: 342,
     // Pas d'objectif chiffré : le plafond seul fait foi (cliquet).
     targetJsKb: null,
   }),

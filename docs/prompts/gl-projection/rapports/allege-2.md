@@ -34,6 +34,10 @@ Même méthode, sur la branche (`npm run build` de production) :
 | Écran de connexion G&L (`gl.html`) — CSS | 223,8 Ko | 223,8 Ko | inchangé |
 | Écran de connexion ForêtMap — JS | 510,9 Ko, 16 fichiers | 511,3 Ko, 18 fichiers | +0,4 Ko (voir « Choix ») |
 
+Après la fusion de l'intégration (lot `projection-4`, `fe0b1fe34`) : 912,6 Ko de JS et
+**329,4 Ko de CSS** (les styles de la projection vont dans `gl-table.css`, que le shell charge) ;
+les plafonds sont posés sur ces mesures-là.
+
 Ce qui a quitté la fermeture du shell : le rendu Markdown (`marked` + DOMPurify, 86 Ko, et
 `markdown.js`, 7,5 Ko), Zod (≈ 83 Ko : il était presque tout le morceau
 `visitMascotInteractionEvents-*.js`, 101 Ko), le réseau trophique (`FoodWebGraph` 37 Ko et son
@@ -104,7 +108,7 @@ fausse d'Olu, question tirée, nom et numéro de la partie) — même mise en pa
    (assistant de sort, préchargement de la tablette), `GLTenirPiste` (fiche, mot), `GLHelpDock`
    (« Comprendre le jeu »), `GLPeripetieOverlay` et `GLCarnetClasseView` (texte des pages).
 3. Plafond « Gnomes & Licornes (shell connecté) » dans `scripts/check-bundle-budget.js` :
-   950 Ko de JS, 335 Ko de CSS ; tests dans `tests/bundle-budget.test.js`.
+   950 Ko de JS, 342 Ko de CSS ; tests dans `tests/bundle-budget.test.js`.
 4. Captures, mesures, e2e `gl-*` (voir « Vérifications »).
 
 ## Étapes écartées
@@ -146,8 +150,8 @@ fichiers, 1 474,6 Ko — la fiche disait 472 Ko et 1 471 Ko sur `1a8922c`).
 - **Préchargement au repos** : 1,5 s après le premier écran, puis `requestIdleCallback`
   (délai 3 s au plus). Tablette : `MORCEAUX_DE_LA_TABLETTE` (huit morceaux) ; compte d'élève :
   `MORCEAUX_DU_COMPTE` ; projection : rien de plus.
-- **Plafond du shell à + 4 % environ** (950 / 912,7 Ko ; 335 / 321,8 Ko), sous les 5 % de la
-  fiche : les lots de la vague 2 ajoutent du code à la tablette (`cartes-1`, `roles-1`,
+- **Plafond du shell à + 4 % environ** (950 / 912,6 Ko ; 342 / 329,4 Ko, mesures après fusion
+  de projection-4), sous les 5 % de la fiche : les lots de la vague 2 ajoutent du code à la tablette (`cartes-1`, `roles-1`,
   `charte-1`).
 - **Plafond de l'écran de connexion de ForêtMap 511 → 512 Ko**, justifié dans le script :
   aucun code ForêtMap ajouté. Le shell de G&L ne charge plus d'emblée la fiche ni le bouton
@@ -230,8 +234,9 @@ Rien à poser en prod (aucun réglage, aucun catalogue, aucune donnée).
   (piège de `questionsPoseesEnProjection`).
 - **Tests UI** : un composant servi par un morceau n'est pas là au premier rendu tant qu'il n'a
   pas été chargé ; attendre (`findBy…`, `waitFor`) ou appeler `Morceau.precharger()` avant.
-- **Plafond « shell connecté G&L »** : 950 Ko de JS, 335 Ko de CSS (912,7 / 321,8 à la clôture de
-  ce lot). Un lot qui ajoute au premier écran de la tablette le mesure
+- **Plafond « shell connecté G&L »** : 950 Ko de JS, 342 Ko de CSS (912,6 / 329,4 à la clôture de
+  ce lot). La CSS du shell comprend `gl-table.css` et `gl-tenir.css` : un style de projection
+  (règle de `css-1`) y compte aussi. Un lot qui ajoute au premier écran de la tablette le mesure
   (`node scripts/check-bundle-budget.js --report`).
 - **Plafond ForêtMap** : 512 Ko (511,3 Ko à la clôture).
 - Les zones feuillet se lisent par `useGlFeuilletZones(plateau)`, plus par

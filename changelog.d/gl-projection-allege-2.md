@@ -16,6 +16,6 @@
 - **Garde-fou** : `tests/gl-shell-lazy.test.js` nomme le chemin d'un module lourd revenu dans le
   shell connecté.
 - **Plafond** : `npm run check:bundle` mesure aussi le « shell connecté G&L » (fermeture statique
-  de `GLAppShell`, JS et CSS), plafond 950 Ko de JS et 335 Ko de CSS, même cliquet que les
+  de `GLAppShell`, JS et CSS), plafond 950 Ko de JS et 342 Ko de CSS, même cliquet que les
   autres. Le plafond de l'écran de connexion de ForêtMap passe de 511 à 512 Ko : aucun code
   ajouté, deux petits morceaux partagés en plus (+0,4 Ko d'imports).
