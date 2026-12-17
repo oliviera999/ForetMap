@@ -34,8 +34,15 @@ afterEach(() => {
 });
 
 describe('GLProjectionOlu — Olu se tait quand le jeu passe', () => {
-  test('les surcouches qui le font taire : péripétie, question, retour, dés, verdict', () => {
-    expect([...OLU_SE_TAIT].sort()).toEqual(['des', 'peripetie', 'question', 'retour', 'verdict']);
+  test('les surcouches qui le font taire : péripétie, question, retour, dés, verdict, carte de la case', () => {
+    expect([...OLU_SE_TAIT].sort()).toEqual([
+      'case',
+      'des',
+      'peripetie',
+      'question',
+      'retour',
+      'verdict',
+    ]);
   });
 
   test('sans surcouche : la bulle parle', () => {
