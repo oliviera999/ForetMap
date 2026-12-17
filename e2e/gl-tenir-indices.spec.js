@@ -374,12 +374,21 @@ test.describe('GL — lot tablette-2 : la fouille montre les indices ; tiroir et
     await expect(plumes.getByRole('heading', { name: 'Les plumes de l’oiseau' })).toBeVisible();
     await expect(plumes.locator('li')).toHaveText(['froid', 'tiède', 'chaud', 'une page dort ici']);
     await expect(tiroir.getByTestId('gl-tenir-reserve')).toContainText('Réserve de la caravane');
-    // Plus de carnet, plus d'indices, plus de phrase de rôle.
+    // Plus de carnet, plus d'indices, plus de phrase de rôle (DEC-106). La liste « Les rôles du
+    // jour » (DEC-159, lot roles-1) y a sa place : « Secrétaire » n'est permis que dans ce bloc.
     await expect(tiroir.getByTestId('gl-tenir-tiroir-carnet')).toHaveCount(0);
     await expect(tiroir.getByTestId('gl-carnet-classe')).toHaveCount(0);
     await expect(tiroir).not.toContainText('Carnet de la caravane');
     await expect(tiroir).not.toContainText('dort sous les feuilles');
-    await expect(tiroir).not.toContainText('Secrétaire');
+    await expect(tiroir).not.toContainText(/C['’]est le moment de/);
+    const horsRolesDuJour = await tiroir.evaluate((el) => {
+      const copie = el.cloneNode(true);
+      copie.querySelectorAll('[data-testid="gl-tenir-tiroir-roles"]').forEach((n) => n.remove());
+      return copie.textContent;
+    });
+    expect(horsRolesDuJour, 'aucune phrase de rôle hors de « Les rôles du jour »').not.toContain(
+      'Secrétaire',
+    );
     await expect(tiroir).not.toContainText(INTERDITS);
     await expect(tiroir.getByTestId('gl-tenir-changer-equipe')).toBeVisible();
     m = await mesures(page);
