@@ -27,6 +27,7 @@ ligne, pour que « Tour {n} · Terminé » vaille partout.
 | `ae8510917` | captures avant / après                                                           |
 | `e1a75be3e` | 3 (suite) — style du médaillon hors de la copie des règles de la table (garde `css-1`) |
 | `926516546` | fusion de l'intégration (`projection-4`)                                         |
+| `e6f928f26` | fusion de l'intégration (`case-1`, sans conflit)                                 |
 
 ## Étapes livrées
 
@@ -182,6 +183,9 @@ Aucune.
 - Le lot ne touche ni au moteur ni aux routes : aucun seuil à relever.
 - **Après la fusion de `projection-4`**, banc rejoué : `ensemble-unifie` 10/10, `multi-appareils` 5/5, `echecs` 0,
   attendus manqués identiques à la passe d'avant ; tests serveur G&L (`tests/gl*.test.js`, 2 635) tous verts.
+- **Après la fusion de `case-1`** (`e6f928f26`, aucun code serveur) : `test:ui` (967 fichiers, 8 195 tests),
+  `test:content`, lint et format verts ; banc rejoué, 10/10 et 5/5, `echecs` 0, mêmes attendus manqués
+  (`multi-appareils` P1 : `carnetComplet`, `partGnomes`, variation d'une passe à l'autre).
 
 **`npm test`** (sous la charge des autres sessions, 7 853 tests) : 13 échecs au passage complet.
 - Deux étaient de ce lot, corrigés (`e1a75be3e` et `3a6346624`) puis rejoués seuls, verts :
