@@ -31,8 +31,8 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-projection-integr
 | `medias-2` | medias | 1 | — | fumée | Opus, moyen | fusionné (`e357d800a`) |
 | `projection-4` | projection | 2 | `olu-1`, `flou-1` | fumée | Opus, élevé | fusionné (`77020aa19`) |
 | `case-1` | projection | 2 | `projection-4`, `cases-textes` | fumée | Opus, élevé | fusionné (`61d44c752`) |
-| `cartes-1` | projection | 2 | `case-1`, `medias-2` | fumée | Opus, élevé | fusionné (`fdbb770d2`) ; reprise 2 en cours (19 h 45) |
-| `roles-1` | projection | 2 | `cartes-1` | fumée | Opus, élevé | fusionné (`fdbb770d2`) ; reprise 2 en cours (19 h 45) |
+| `cartes-1` | projection | 2 | `case-1`, `medias-2` | fumée | Opus, élevé | fusionné (`fdbb770d2`) ; reprise 2 fusionnée (`a9ce0e8ae`) |
+| `roles-1` | projection | 2 | `cartes-1` | fumée | Opus, élevé | fusionné (`fdbb770d2`) ; reprise 2 fusionnée (`a9ce0e8ae`) |
 | `allege-2` | build | 2 | `css-1` | fumée | Opus, élevé | fusionné (`573566a55`, option A) |
 | `coherence-1` | coherence | 2 | — | fumée | Opus, moyen | fusionné (`4037b75de`) |
 | `mascottes-2` | coherence | 2 | `coherence-1` | fumée | Opus, moyen | fusionné (`3affec3f6`) |
@@ -93,6 +93,7 @@ Alertes : seulement des avertissements (attendus d'équilibrage ci-dessus, 200 m
 | 18 h 30 | `cartes-1` | `fdbb770d2` | fumée vert (EU 10/10, MA 5/5, attendus = départ) | aucune migration ; carte Job du rôle, bilan Team Spirit en cartes, moment Lumière (évènement public `lumiere_bilan`, total de la classe) ; hors fiche : en 4:3 et 1280 × 720 pilotée, la carte passe à gauche du geste (commande 18 em) ; limite : effectif non servi par `GET /tenir/tour` (« Opératrice ou Opérateur » à quatre en projection) → ligne ajoutée à la fiche `roles-1` ; testé avant la fusion d'`icones-1` (sans conflit) |
 | 19 h 45 | `roles-1` | `6b50ba3e4` | fumée vert (EU 10/10, MA 5/5, attendus = départ) | migration `414_gl_roles_du_jour.sql` (rôles de l'élève dans une colonne `SET`) ; trois e2e d'autres lots adaptés (prénom sur la plaque, moment des rôles) ; signale deux échecs hors lot → reprises : `test:content` `gl-medias-table` (clés `GL_icone_*` d'`icones-1` sans fichier) et e2e `gl-tenir-indices` (plaque du rôle enveloppée par `cartes-1`) ; règles § 3 « jamais un nom d'élève » à la projection devenu faux (proposition au rapport) |
 | après reprise | `icones-1` (reprise 1) | `b7ed00945` | sans objet (moteur non touché) | `tests/content/gl-medias-table.test.js` accepte les clés `GL_icone_*` listées dans `ICONES_A_FAIRE.md` ; garde vérifiée (clé inventée → rouge) ; `test:content` 318/0 |
+| après reprise | `cartes-1` (reprise 2) | `a9ce0e8ae` | non relancé (balisage seul) | `data-testid="gl-tenir-role-ligne"`, contrat de `gl-tenir-indices` et du test UI ; e2e de projection et tablette verts ; reste rouge : `gl-tenir-indices.spec.js:382` exige « Secrétaire » absent du tiroir « L'équipe » (`DEC-106`, « plus de phrase de rôle ») alors que la fiche `roles-1` (`DEC-159`) y met la liste des rôles du jour → assertion resserrée à la clôture de vague |
 
 ## Questions pour Oliv
 
