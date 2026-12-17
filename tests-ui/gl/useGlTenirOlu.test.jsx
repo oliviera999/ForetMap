@@ -17,6 +17,7 @@ import {
   ligneDOluPendant,
   OLU_REPLIEE,
   lignePleine,
+  premieresFoisUneFois,
 } from '../../src/gl/hooks/useGlTenirOlu.js';
 import { GLOluBulle } from '../../src/gl/components/tenir/GLOluBulle.jsx';
 
@@ -931,5 +932,112 @@ describe('useGlTenirOlu — la file en pause (DEC-139)', () => {
     });
     expect(bulle().textContent).toContain('Troisième ligne.');
     expect(bulle().textContent).not.toContain('Deuxième ligne.');
+  });
+});
+
+/**
+ * DEC-139 (lot olu-1) — une ligne « première fois » désignée pour plusieurs équipes dans le même
+ * lot se dit une fois sur un écran sans équipe : sa variante `-plusieurs` avec `{n}`, sinon la
+ * première occurrence. L'écran d'une équipe ne change pas.
+ */
+describe('useGlTenirOlu — une « première fois » dite une fois (DEC-139)', () => {
+  const VOILE = { id: 'olu-pf-voile', moment: 'premiere_fois', texte: 'Voici le dé gris.' };
+  const SOUS = {
+    id: 'olu-pf-sous_le_voile',
+    moment: 'premiere_fois',
+    expression: 'pensif',
+    texte: '{equipe} est sous le voile.',
+  };
+  const PLUSIEURS = {
+    id: 'olu-pf-sous_le_voile-plusieurs',
+    moment: 'premiere_fois',
+    expression: 'pensif',
+    texte: '{n} équipes sont sous le voile.',
+  };
+  const EQUIPES = [
+    { id: 2, name: 'Gnomes A' },
+    { id: 3, name: 'Licornes B' },
+    { id: 4, name: 'Gnomes C' },
+  ];
+  const deGris = evt(1, 'voile_avance', {
+    olu: [
+      { id: 'olu-pf-voile' },
+      { id: 'olu-pf-sous_le_voile', teamId: 2 },
+      { id: 'olu-pf-sous_le_voile', teamId: 3 },
+      { id: 'olu-pf-sous_le_voile', teamId: 4 },
+    ],
+  });
+  function BulleVoile({ events, teamId = null }) {
+    const olu = useGlTenirOlu({ gameId: 7, events, teams: EQUIPES, teamId });
+    return <GLOluBulle line={olu.line} speakerName={olu.speakerName} frozen={olu.frozen} />;
+  }
+  const dites = [];
+  async function ecouter(teamId = null) {
+    dites.length = 0;
+    const depart = [evt(0, 'tour_ouvert')];
+    const { rerender } = render(<BulleVoile events={depart} teamId={teamId} />);
+    await waitFor(() => expect(apiGlMock).toHaveBeenCalled());
+    await act(async () => {});
+    vi.useFakeTimers();
+    rerender(<BulleVoile events={[...depart, deGris]} teamId={teamId} />);
+    for (let i = 0; i < 6; i += 1) {
+      const texte = bulle()?.textContent || '';
+      if (texte && dites[dites.length - 1] !== texte) dites.push(texte);
+      act(() => {
+        vi.advanceTimersByTime(OLU_PREMIERE_FOIS_MS);
+      });
+    }
+    return dites.map((t) => t.replace(/^OLU : /, ''));
+  }
+
+  beforeEach(() => {
+    resetGlTenirOluCache();
+    apiGlMock.mockReset();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  test('projection : trois équipes sous le voile → une ligne, « 3 équipes sont sous le voile. »', async () => {
+    apiGlMock.mockResolvedValue({ lignes: [VOILE, SOUS, PLUSIEURS], moments: {} });
+    expect(await ecouter()).toEqual(['Voici le dé gris.', '3 équipes sont sous le voile.']);
+  });
+
+  test('sans variante au catalogue : la première occurrence seulement', async () => {
+    apiGlMock.mockResolvedValue({ lignes: [VOILE, SOUS], moments: {} });
+    expect(await ecouter()).toEqual(['Voici le dé gris.', 'Gnomes A est sous le voile.']);
+  });
+
+  test('écran d’une équipe : inchangé, chacune entend la sienne (sauf la ligne qui la nomme)', async () => {
+    apiGlMock.mockResolvedValue({ lignes: [VOILE, SOUS, PLUSIEURS], moments: {} });
+    expect(await ecouter(3)).toEqual([
+      'Voici le dé gris.',
+      'Gnomes A est sous le voile.',
+      'Gnomes C est sous le voile.',
+    ]);
+  });
+
+  test('premieresFoisUneFois (pur) : une seule équipe, la ligne telle quelle ; sans `{equipe}`, la première', () => {
+    const e = evt(1, 'voile_avance');
+    const une = premieresFoisUneFois([{ ligne: SOUS, e, equipeId: 2 }], [SOUS, PLUSIEURS]);
+    expect(une).toEqual([{ ligne: SOUS, e, equipeId: 2 }]);
+    const sansEquipe = premieresFoisUneFois(
+      [
+        { ligne: VOILE, e, equipeId: 2 },
+        { ligne: VOILE, e, equipeId: 3 },
+      ],
+      [VOILE, { id: 'olu-pf-voile-plusieurs', texte: '{n} fois.' }],
+    );
+    expect(sansEquipe).toEqual([{ ligne: VOILE, e, equipeId: 2 }]);
+    // Sans variante, la première occurrence que l'écran sait dire.
+    const dicible = premieresFoisUneFois(
+      [
+        { ligne: SOUS, e, equipeId: 99 },
+        { ligne: SOUS, e, equipeId: 3 },
+      ],
+      [SOUS],
+      (d) => d.equipeId !== 99,
+    );
+    expect(dicible).toEqual([{ ligne: SOUS, e, equipeId: 3 }]);
   });
 });

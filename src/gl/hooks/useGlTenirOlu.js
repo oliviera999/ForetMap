@@ -153,6 +153,55 @@ export function ligneDOluPendant(reflexion, olu, teamId = null) {
   return OLU_REPLIEE;
 }
 
+/** Suffixe de la variante d'une ligne « première fois » dite pour plusieurs équipes (DEC-139). */
+export const SUFFIXE_PLUSIEURS = '-plusieurs';
+
+/**
+ * DEC-139 — « une ligne première fois dite une fois » (pur). Sur un écran sans équipe
+ * (projection, console), quand un même lot d'évènements désigne la même ligne pour plusieurs
+ * équipes, elle se dit une fois, à la place de sa première occurrence : si elle nomme l'équipe
+ * (`{equipe}`) et que le catalogue a sa variante `<id>-plusieurs`, la variante, avec `n` = nombre
+ * d'équipes ; sinon la première occurrence seulement. L'écran d'une équipe n'appelle pas ceci :
+ * chacune entend la sienne.
+ *
+ * @param {Array<{ ligne: { id: string, texte: string }, e: object, equipeId: any }>} designees
+ *   les lignes désignées du lot, dans l'ordre
+ * @param {Array<{ id: string }>} [lignes] catalogue d'Olu
+ * @param {(d: object) => boolean} [peutDire] l'écran sait-il dire cette occurrence (le nom de
+ *   son équipe connu) ? Sans variante, c'est la première qu'il sait dire qui reste.
+ * @returns {Array<{ ligne: object, e: object, equipeId: any, n?: number }>}
+ */
+export function premieresFoisUneFois(designees = [], lignes = [], peutDire = () => true) {
+  const parLigne = new Map();
+  for (const d of designees) {
+    const id = d?.ligne?.id;
+    if (!parLigne.has(id)) parLigne.set(id, []);
+    parLigne.get(id).push(d);
+  }
+  const out = [];
+  for (const [id, occurrences] of parLigne) {
+    const premiere = occurrences[0];
+    const equipes = new Set(
+      occurrences
+        .map((d) => d.equipeId)
+        .filter((v) => v != null && v !== '')
+        .map(Number),
+    );
+    const variante =
+      equipes.size > 1 && /\{equipe\}/.test(String(premiere.ligne.texte || ''))
+        ? (Array.isArray(lignes) ? lignes : []).find((l) => l.id === `${id}${SUFFIXE_PLUSIEURS}`)
+        : null;
+    if (variante) {
+      out.push({ ligne: variante, e: premiere.e, equipeId: null, n: equipes.size });
+      continue;
+    }
+    // Sans variante : la première occurrence qu'on sait dire (une ligne qui nomme une équipe
+    // inconnue de l'écran ne se dit pas).
+    out.push(occurrences.find((d) => peutDire(d)) || premiere);
+  }
+  return out;
+}
+
 /**
  * Évènements qui changent la phase du tour : la file des lignes de l'ancienne phase est
  * abandonnée, et la ligne de la nouvelle passe aussitôt (DEC-107).
@@ -363,26 +412,38 @@ export function useGlTenirOlu({
     }
 
     // « Première fois » : les lignes désignées par le serveur, mises en file, dites une à une.
+    // DEC-139 : sur un écran sans équipe (projection, console), une ligne désignée pour
+    // plusieurs équipes dans le même lot se dit une fois (`premieresFoisUneFois`).
+    const designees = [];
     for (const e of nouveaux) {
       for (const o of Array.isArray(e?.payload?.olu) ? e.payload.olu : []) {
         const ligne = data.lignes.find((l) => l.id === o?.id);
         if (!ligne) continue;
-        const equipeId = o.teamId ?? e.payload?.teamId ?? e.teamId;
-        const equipe = teamNames.get(Number(equipeId)) || '';
-        // Une ligne qui nomme une équipe ne se dit pas sans son nom, ni sur l'écran de
-        // l'équipe qu'elle nomme (DEC-128).
-        if (/\{equipe\}/.test(ligne.texte) && !equipe) continue;
-        if (nommeLEquipeDeLEcran(ligne.texte, equipeId, teamId)) continue;
-        fileRef.current.push({
-          id: `${ligne.id}-${cleDe(e)}`,
-          texte: renderOluLine(ligne.texte, { equipe }),
-          expression: ligne.expression || 'neutre',
-          moment: 'premiere_fois',
-          evenement: e?.eventType || null,
-          equipeEvt: equipeDe(e),
-          cleEvt: cleDe(e),
-        });
+        designees.push({ ligne, e, equipeId: o.teamId ?? e.payload?.teamId ?? e.teamId });
       }
+    }
+    const aDire =
+      teamId == null
+        ? premieresFoisUneFois(designees, data.lignes, (d) =>
+            lignePleine(d.ligne.texte, { equipe: teamNames.get(Number(d.equipeId)) || '' }),
+          )
+        : designees;
+    for (const { ligne, e, equipeId, n } of aDire) {
+      const equipe = teamNames.get(Number(equipeId)) || '';
+      const vars = n != null ? { n } : { equipe };
+      // Une ligne qui nomme une équipe ne se dit pas sans son nom, ni sur l'écran de
+      // l'équipe qu'elle nomme (DEC-128).
+      if (!lignePleine(ligne.texte, vars)) continue;
+      if (nommeLEquipeDeLEcran(ligne.texte, equipeId, teamId)) continue;
+      fileRef.current.push({
+        id: `${ligne.id}-${cleDe(e)}`,
+        texte: renderOluLine(ligne.texte, vars),
+        expression: ligne.expression || 'neutre',
+        moment: 'premiere_fois',
+        evenement: e?.eventType || null,
+        equipeEvt: equipeDe(e),
+        cleEvt: cleDe(e),
+      });
     }
     // DEC-128 : une ligne en file, ou à l'écran, qu'un évènement plus récent de la même équipe a
     // déjà dépassée ne se dit plus (« Olu ne parle pas après coup »).
