@@ -663,6 +663,16 @@ body.gl-body {
   cursor: default;
   opacity: 0.6;
 }
+/* « Plus » (coherence-1) : les entrées secondaires de la connexion, repliées. */
+.gl-auth-plus {
+  text-align: center;
+}
+.gl-auth-plus > summary {
+  list-style: none;
+}
+.gl-auth-plus > summary::-webkit-details-marker {
+  display: none;
+}
 
 .gl-panel {
   background: var(--gl-surface);

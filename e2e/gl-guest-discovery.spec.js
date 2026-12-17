@@ -19,6 +19,7 @@ test.describe('Gnomes & Licornes — Mode Découverte', () => {
     await page.goto('/');
     await page.evaluate(() => localStorage.setItem('gl_intro_seen', '1'));
     await page.reload();
+    await page.getByTestId('gl-auth-plus').locator('summary').click();
     await page.getByRole('button', { name: 'Découvrir sans compte' }).click();
 
     await expect(page.getByRole('status').filter({ hasText: 'Mode découverte' })).toBeVisible({
@@ -59,6 +60,7 @@ test.describe('Gnomes & Licornes — Mode Découverte', () => {
     await page.goto('/');
     await page.evaluate(() => localStorage.setItem('gl_intro_seen', '1'));
     await page.reload();
+    await page.getByTestId('gl-auth-plus').locator('summary').click();
     await page.getByRole('button', { name: 'Découvrir sans compte' }).click();
     await expect(page.getByTestId('gl-tenir-equipe')).toBeVisible({ timeout: 30_000 });
 

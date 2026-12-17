@@ -247,7 +247,12 @@ export function GLClassLinkEntry({
               </span>{' '}
               ; touchez alors votre équipe pour la renvoyer.
             </p>
-            <GLButton type="button" variant="ghost" onClick={() => setAttente(null)}>
+            <GLButton
+              type="button"
+              variant="ghost"
+              className="gl-btn--full"
+              onClick={() => setAttente(null)}
+            >
               Changer d’équipe
             </GLButton>
           </div>

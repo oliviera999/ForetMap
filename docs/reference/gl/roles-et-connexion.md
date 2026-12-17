@@ -142,7 +142,7 @@ Trois façons d'entrer :
 
 Quand le **mode découverte est activé** (interrupteur « Découvrir sans compte » des
 **Réglages plateforme**, rubrique « Accès sans compte », à la main de l'Admin — il est activé
-par défaut), l'écran de connexion propose un bouton
+par défaut), l'écran de connexion propose, sous « Plus », le lien
 « Découvrir sans compte ». L'invité navigue alors en lecture seule : un tour d'essai de
 « Tenir à deux » (lancer les dés, fouiller, lire les quatre premières pages — voir
 [presentation.md](presentation.md)), puis un message qui rappelle que le compte vient du prof,

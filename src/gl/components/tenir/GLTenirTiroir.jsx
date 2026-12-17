@@ -220,13 +220,6 @@ export function GLTenirTiroir({
           ) : null}
           {/* Rappel du défi à préparer : il vit aussi dans la carte du moment, tour terminé. */}
           {auPoste ? null : <GLDefisCasePanel gameId={gameId} refreshKey={cleDeRelecture} />}
-          <GLPresencePanel
-            presence={presence}
-            mates={membres}
-            busy={occupe}
-            onConfirmer={(absents) => onPresences?.(absents)}
-            onArrivee={(playerId) => onArrivee?.(playerId)}
-          />
           {/* Les demandes d'appareil se règlent dans la carte du moment : ici, seul le mot dit à
               l'élève qui regarde ce tour. */}
           <GLEquipeAppareils gameId={gameId} equipe={null} spectateur={spectateur} />
@@ -249,17 +242,28 @@ export function GLTenirTiroir({
               ) : null}
             </section>
           )}
-          {tablette && !auPoste && onChangerEquipe ? (
-            <GLButton
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={onChangerEquipe}
-              data-testid="gl-tenir-changer-equipe"
-            >
-              Changer d’équipe
-            </GLButton>
-          ) : null}
+          {/* Les réglages de l'équipe, en bas, séparés du jeu (coherence-1) : les présences
+              (« Il manque quelqu'un ? »), puis « Changer d'équipe ». */}
+          <section className="gl-tenir-tiroir__reglages" data-testid="gl-tenir-tiroir-reglages">
+            <GLPresencePanel
+              presence={presence}
+              mates={membres}
+              busy={occupe}
+              onConfirmer={(absents) => onPresences?.(absents)}
+              onArrivee={(playerId) => onArrivee?.(playerId)}
+            />
+            {tablette && !auPoste && onChangerEquipe ? (
+              <GLButton
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={onChangerEquipe}
+                data-testid="gl-tenir-changer-equipe"
+              >
+                Changer d’équipe
+              </GLButton>
+            ) : null}
+          </section>
         </div>
       )}
     </aside>
