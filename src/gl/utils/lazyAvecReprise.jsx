@@ -130,7 +130,10 @@ export function morceauADemande(charger, options) {
   };
   const Paresseux = lazy(() => charger1().catch(() => ({ default: GLMorceauIndisponible })));
   function Morceau(props) {
-    if (charge) {
+    // Choisi une fois pour toutes au montage : passer de `Paresseux` au composant chargé sur un
+    // rendu suivant changerait le type de l'élément et remonterait le panneau (état perdu).
+    const [direct] = useState(() => charge !== null);
+    if (direct) {
       const Charge = charge.default;
       return <Charge {...props} />;
     }

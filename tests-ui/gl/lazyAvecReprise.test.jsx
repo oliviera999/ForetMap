@@ -1,4 +1,4 @@
-import { Suspense } from 'react';
+import { Suspense, useState } from 'react';
 import { describe, test, expect, vi, afterEach } from 'vitest';
 import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import {
@@ -127,6 +127,35 @@ describe('morceauADemande — ce qui ne sert pas au premier écran (lot allege-2
     Morceau.precharger();
     expect(await screen.findByText('La fiche')).toBeInTheDocument();
     expect(charger).toHaveBeenCalledTimes(1);
+  });
+
+  test('monté avant la fin du chargement, il n’est jamais remonté ensuite (état gardé)', async () => {
+    let montages = 0;
+    function Compteur({ titre }) {
+      const [n] = useState(() => {
+        montages += 1;
+        return montages;
+      });
+      return (
+        <p>
+          {titre} #{n}
+        </p>
+      );
+    }
+    const Morceau = morceauADemande(vi.fn().mockResolvedValue({ default: Compteur }), sansAttendre);
+    const { rerender } = render(
+      <Suspense fallback={null}>
+        <Morceau titre="La question" />
+      </Suspense>,
+    );
+    expect(await screen.findByText('La question #1')).toBeInTheDocument();
+    rerender(
+      <Suspense fallback={null}>
+        <Morceau titre="La question, relue" />
+      </Suspense>,
+    );
+    expect(screen.getByText('La question, relue #1')).toBeInTheDocument();
+    expect(montages).toBe(1);
   });
 
   test('un préchargement raté ne lève pas, et le montage réessaie', async () => {
