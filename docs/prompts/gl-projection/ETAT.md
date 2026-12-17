@@ -35,18 +35,18 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-projection-integr
 | `roles-1` | projection | 2 | `cartes-1` | fumée | Opus, élevé | en cours (lancé après la fusion de `case-1`) |
 | `allege-2` | build | 2 | `css-1` | fumée | Opus, élevé | fusionné (`573566a55`, option A) |
 | `coherence-1` | coherence | 2 | — | fumée | Opus, moyen | fusionné (`4037b75de`) |
-| `mascottes-2` | coherence | 2 | `coherence-1` | fumée | Opus, moyen | en cours (lancé à 16 h 30) |
-| `icones-1` | coherence | 2 | `mascottes-2` | fumée | Opus, moyen | en cours (lancé à 16 h 30) |
+| `mascottes-2` | coherence | 2 | `coherence-1` | fumée | Opus, moyen | fusionné (`3affec3f6`) |
+| `icones-1` | coherence | 2 | `mascottes-2` | fumée | Opus, moyen | fusionné (`3affec3f6`) |
 | `charte-1` | charte | 3 | tous les autres | fumée | Opus, élevé | à faire |
 
-Sessions de lot lancées : 12 sur 15. Reprises lancées : 0 sur 3.
+Sessions de lot lancées : 13 sur 15. Reprises lancées : 0 sur 3.
 
 ## Vagues
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 6 / 6 | #881 (créneau du jeudi levé par Oliv à 13 h 20 : « Non c'est bon vas-y. On ne joue pas actuellement ») | `611c2ce` | v1.284.0 (`33fde2e`, 13 h 27) | v1.284.0 (13 h 32) |
-| 2 | 4 / 8 | | | | |
+| 2 | 5 / 8 | | | | |
 | 3 | 0 / 1 | | | | |
 
 ## Mesures de départ du banc
@@ -87,7 +87,8 @@ Alertes : seulement des avertissements (attendus d'équilibrage ci-dessus, 200 m
 | après réponse | `projection-4` | `77020aa19` | fumée vert (EU 10/10, MA 5/5, attendus = départ) | aucune migration ; plateau 54-55 % en 16:9, 86 % de largeur en 4:3 (pas pleine largeur : la bande basse ne tenait pas) ; au camp, la carte s'ouvre seule avec « Ce qui change » ; règles et guide du MJ réécrits |
 | après réponse | `case-1` | `61d44c752` | fumée vert (attendus = départ) | aucune migration ; carte de la case 8 s (nom, description, effet, « Puis : … ») ; description sous « Vous avancez de… » sur la tablette ; `phraseDArrivee` supprimée |
 | 16 h 30 | `coherence-1` | `4037b75de` | fumée vert (EU 10/10, MA 5/5, attendus = départ) | aucune migration ; étape 6 écartée (« La veillée » déjà là depuis `DEC-133`) ; e2e à rejouer à la clôture : `gl-tenir-tablettes`, `gl-tenir-escalier`, `gl-tenir-ecrans-relus`, `gl-tenir-projection`, `a11y` ; hors couloir : `ligneDuTour` de `GLProjectionView.jsx` (« Tour {n} · Terminé ») |
-| 16 h 50 | `allege-2` | `8f9e0d6c6` | fumée vert (rejoué après `projection-4` et `case-1`) | aucune migration ; tablette avant le plateau 1 474,6 → 914,1 Ko de JS ; plafond « shell connecté G&L » 950 Ko JS / 342 Ko CSS ; **plafond JS de l'entrée ForêtMap relevé 511 → 512 Ko** (0,4 Ko d'imports du découpage, 511,3 Ko ; l'autre issue coûtait 8,4 Ko à la tablette) — gardé, signalé à Oliv ; constantes des mascottes de la Visite déplacées (réexportées à l'identique, miroir `lib/visit-pack/` à jour) ; après la fusion de `coherence-1`, `npm test`, banc et e2e non rejoués par le lot : la clôture de vague les rejoue |
+| 17 h 07 | `allege-2` | `8f9e0d6c6` | fumée vert (rejoué après `projection-4` et `case-1`) | aucune migration ; tablette avant le plateau 1 474,6 → 914,1 Ko de JS ; plafond « shell connecté G&L » 950 Ko JS / 342 Ko CSS ; **plafond JS de l'entrée ForêtMap relevé 511 → 512 Ko** (0,4 Ko d'imports du découpage, 511,3 Ko ; l'autre issue coûtait 8,4 Ko à la tablette) — gardé, signalé à Oliv ; constantes des mascottes de la Visite déplacées (réexportées à l'identique, miroir `lib/visit-pack/` à jour) ; après la fusion de `coherence-1`, `npm test`, banc et e2e non rejoués par le lot : la clôture de vague les rejoue |
+| après réponse | `mascottes-2` | `3affec3f6` | fumée vert (15/15, attendus = départ) | aucune migration ; `POST /api/gl/class-link/open` sert `mascotImage` par équipe (packs publiés seulement, jamais l'oiseau témoin) ; e2e `gl-mascottes-peintes.spec.js` ; `npm test` complet lancé avant la fusion d'`allege-2` seulement |
 
 ## Questions pour Oliv
 
@@ -152,6 +153,10 @@ Alertes : seulement des avertissements (attendus d'équilibrage ci-dessus, 200 m
 - `allege-2` : le plafond JS de l'écran de connexion de ForêtMap passe de 511 à 512 Ko (aucun code ForêtMap ajouté ;
   0,4 Ko d'imports dus au découpage de la tablette G&L, qui gagne 560 Ko). Gardé par l'orchestratrice ; à défaire
   si tu préfères (coût : 8,4 Ko de plus sur la tablette).
+
+- `mascottes-2` : « Mon sac » montrait déjà la mascotte peinte en local avant le lot ; la cause vue par l'audit n'est
+  pas reproduite (toutes les équipes des parties en cours ont un pack publié). `expedition.mascotImage` sert de
+  filet : **à vérifier sur une vraie tablette**. Captures dans `docs/captures/gl-projection/mascottes-2/`.
 
 ### À faire après chaque vague
 
