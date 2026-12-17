@@ -20,6 +20,10 @@
  * Le script le détecte et échoue avec une consigne plutôt que de comparer des choux et des
  * carottes.
  *
+ * Depuis le 17/12/2026 (chantier G&L « projection », lot allege-2, `DEC-155`), le shell connecté
+ * de Gnomes & Licornes (`GL_SHELL_ENTRY`, ce que la tablette d'équipe charge après le lien de
+ * classe) a aussi son plafond : une entrée dynamique du manifeste, mesurée de la même façon.
+ *
  * Usage : node scripts/check-bundle-budget.js [--report] [--dist <dossier>]
  *   --report : affiche le détail par fichier sans échouer (mesures avant/après d'une PR).
  * Exporte ses fonctions pour `tests/bundle-budget.test.js`.
@@ -33,6 +37,12 @@ const TAG = '[bundle-budget]';
 
 /** Objectif de l'audit U1 pour le JS décodé de l'écran de connexion (Ko). */
 const TARGET_JS_KB = 400;
+
+/**
+ * Le shell connecté de Gnomes & Licornes : une entrée dynamique du manifeste (pas une page
+ * HTML), mesurée comme les autres — elle et ses imports statiques, récursivement.
+ */
+const GL_SHELL_ENTRY = 'src/gl/components/app/GLAppShell.jsx';
 
 /**
  * Plafonds par entrée HTML (Ko décodés, 1 Ko = 1 024 octets). Mesures de référence au
@@ -64,7 +74,14 @@ const BUNDLE_BUDGETS = Object.freeze({
     // CSS 372 → 365 le 24/11/2026 : `main` était passé à 372,9 Ko (plafond franchi). Les
     // styles du studio narrateur et de l'administration des comptes quittent `src/index.css`
     // pour des feuilles importées par leurs écrans (chargés à la demande) : 359,8 Ko après.
-    jsKb: 511,
+    // 511 → 512 le 17/12/2026 (chantier G&L « projection », lot allege-2, `DEC-155`) : aucun code
+    // ForêtMap ajouté. Le shell connecté de G&L ne charge plus d'emblée la fiche d'espèce ni le
+    // bouton d'accusé de lecture : `biodivEnums`/`enumCore` et `learningGatingEvents`, rangés
+    // jusque-là avec la visionneuse d'images (morceau commun aux deux produits), sortent en deux
+    // petits morceaux que l'écran de connexion importe en plus (+0,4 Ko d'imports). Les y garder
+    // coûtait 8,4 Ko à la tablette ; un `manualChunks` les faisait tomber dans l'écran de
+    // connexion de G&L. Mesure : 510,9 Ko sur l'intégration, 511,3 Ko après.
+    jsKb: 512,
     // CSS 365 → 360 le 24/11/2026 : styles des réglages et de la médiathèque chargés avec leurs
     // vues (`src/components/admin-console.css`). Mesure : 359,8 Ko sur `main`, 355,6 Ko après.
     cssKb: 360,
@@ -87,6 +104,22 @@ const BUNDLE_BUDGETS = Object.freeze({
     // Plafond = mesure + 5 Ko au plus.
     cssKb: 228,
     targetJsKb: 600,
+  }),
+  [GL_SHELL_ENTRY]: Object.freeze({
+    label: 'Gnomes & Licornes (shell connecté)',
+    // Chantier G&L « projection », lot allege-2 (`DEC-155`, 17/12/2026) : ce que la tablette
+    // d'équipe charge après le lien de classe, avant d'afficher le plateau — le shell connecté
+    // (`GLAppShell`, chargé à la demande par `AppGL`) et sa fermeture statique, écran de
+    // connexion compris. Les panneaux par-dessus la table, les onglets d'un compte, la
+    // projection, le Markdown, le réseau trophique, les paramètres d'effets des sorts et Zod
+    // partent à la demande (`src/gl/components/glMorceauxADemande.js`, garde-fou
+    // `tests/gl-shell-lazy.test.js`). Mesure : 1 474,6 Ko de JS en 72 fichiers et 325,4 Ko de
+    // CSS avant, 912,7 Ko en 61 fichiers et 321,8 Ko de CSS après. Plafond = mesure + 4 %
+    // environ (5 % au plus, `DEC-155`) : les lots de la vague 2 ajoutent du code à la tablette.
+    jsKb: 950,
+    cssKb: 335,
+    // Pas d'objectif chiffré : le plafond seul fait foi (cliquet).
+    targetJsKb: null,
   }),
 });
 
@@ -191,9 +224,11 @@ function main(argv = process.argv.slice(2)) {
       continue;
     }
     const measure = measureClosure(closure, sizeOf);
+    const objectif =
+      budget.targetJsKb === null ? '' : `, objectif ${budget.targetJsKb ?? TARGET_JS_KB}`;
     console.log(
       `${TAG} ${budget.label} : JS ${toKb(measure.jsBytes)} Ko (${measure.jsCount} fichiers, ` +
-        `plafond ${budget.jsKb}, objectif ${budget.targetJsKb ?? TARGET_JS_KB}) · CSS ${toKb(measure.cssBytes)} Ko ` +
+        `plafond ${budget.jsKb}${objectif}) · CSS ${toKb(measure.cssBytes)} Ko ` +
         `(plafond ${budget.cssKb})`,
     );
     if (report) {
@@ -207,8 +242,9 @@ function main(argv = process.argv.slice(2)) {
       failed = true;
       console.error(`${TAG} ${entryKey} : budget dépassé — ${failures.join(' ; ')}.`);
       console.error(
-        `${TAG} Un module ajouté à l'écran de connexion ? Le charger à la demande (import()), ` +
-          'ou justifier la hausse dans la PR. Détail : node scripts/check-bundle-budget.js --report',
+        `${TAG} Un module ajouté ${entryKey === GL_SHELL_ENTRY ? 'au premier écran de la tablette' : "à l'écran de connexion"} ? ` +
+          'Le charger à la demande (import()), ou justifier la hausse dans la PR. ' +
+          'Détail : node scripts/check-bundle-budget.js --report',
       );
     }
   }
@@ -222,6 +258,7 @@ if (require.main === module) {
 module.exports = {
   BUNDLE_BUDGETS,
   TARGET_JS_KB,
+  GL_SHELL_ENTRY,
   DEV_BUILD_MARKERS,
   collectStaticClosure,
   measureClosure,
