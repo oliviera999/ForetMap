@@ -43,8 +43,9 @@ les mascottes des équipes, et où dorment, dans les dessins, les pages du carne
   page, avec un indice d'une ligne (dans le carnet de la classe) et une question sur le détail dessiné. Leur contour
   exact n'est jamais montré aux élèves ; il apparaît pour toute la classe quand la zone est révélée.
 - **Les plumes de l'oiseau**, là où les équipes ont fouillé ou sondé (voir plus bas).
-- **Le voile** : la peinture du plateau perd sa couleur le long du chemin, du départ jusqu'à la dernière case
-  recouverte. Une page pâlie désature sa zone. Au bord, quelques fils dorés effilochés.
+- **Le voile** : la peinture du plateau s'efface le long du chemin, du départ jusqu'à la dernière case recouverte :
+  floue, grise, éclaircie, sous une brume crème. Une page pâlie s'efface de même. Tout le bord est cerné d'un liseré
+  de fils dorés, et un anneau doré en pointillé entoure la case du voile.
 - **Le fil doré de la Trame** : chaque page tenue tire un fil doré de sa zone vers le chemin. Le même or pour toutes
   les équipes : un progrès de la caravane, jamais un classement.
 

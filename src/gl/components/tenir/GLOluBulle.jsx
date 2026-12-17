@@ -7,6 +7,16 @@ import { useIconePeinte } from '../GLIconePeinte.jsx';
 /** Clé de médiathèque du médaillon peint d'Olu (lot ecrans-11) ; sans elle, le portrait actuel. */
 export const GL_OLU_PORTRAIT = 'GL_olu_portrait';
 
+/**
+ * Le médaillon d'Olu par monde (DEC-139, DEC-142, DEC-145 ; loi d'Allen) : plateau 1 l'otocyon,
+ * 2 le fennec, 3 le renard roux, 4 le renard polaire (taïga et toundra). Clé de médiathèque
+ * `GL_olu_portrait_p<n>` ; `null` hors des plateaux 1 à 4 (le médaillon commun sert alors).
+ */
+export function cleOluPortrait(plateau) {
+  const n = Number(plateau);
+  return [1, 2, 3, 4].includes(n) ? `${GL_OLU_PORTRAIT}_p${n}` : null;
+}
+
 /** Taille du médaillon (px) : 72 sur la tablette, 112 en projection. */
 export const OLU_MEDAILLON_PX = Object.freeze({ tablette: 72, projection: 112 });
 
@@ -17,8 +27,9 @@ export const TITRE_BETISE_DU_JOUR = 'La bêtise du jour';
  * Bulle d'Olu commentateur (« Tenir à deux ») : une ligne par événement, cachée tant qu'Olu
  * est figé (passage de l'oiseau). Aucun texte n'est inventé côté client hors repli.
  *
- * Table de jeu (lot ecrans-11, étape 2) : Olu parle depuis un **médaillon peint**
- * (`GL_olu_portrait` ; repli : son portrait actuel, `MascotSpeaker`, dans un cercle de laiton),
+ * Table de jeu (lot ecrans-11, étape 2) : Olu parle depuis un **médaillon peint** — celui du
+ * monde quand l'écran passe `plateau` (DEC-142, `cleOluPortrait`), sinon `GL_olu_portrait` ;
+ * repli : son portrait actuel, `MascotSpeaker`, dans un cercle de laiton —
  * posé dans un coin ; sa ligne devient une **note épinglée** sur parchemin (punaise de laiton,
  * − 1,5°). Le texte ne change pas, mot pour mot. Sans `table` (console du prof, interrupteur
  * coupé) : le paragraphe d'avant.
@@ -36,11 +47,15 @@ export function GLOluBulle({
   frozen = false,
   table = false,
   surface = 'tablette',
+  plateau = null,
 }) {
   if (!line || frozen) return null;
-  if (line.moment === 'repliee') return <GLOluRepliee line={line} table={table} />;
-  if (line.moment === 'erreur') return <GLOluBetise line={line} table={table} />;
-  if (table) return <GLOluNote line={line} speakerName={speakerName} surface={surface} />;
+  if (line.moment === 'repliee')
+    return <GLOluRepliee line={line} table={table} plateau={plateau} />;
+  if (line.moment === 'erreur') return <GLOluBetise line={line} table={table} plateau={plateau} />;
+  if (table) {
+    return <GLOluNote line={line} speakerName={speakerName} surface={surface} plateau={plateau} />;
+  }
   return (
     <p
       className={`gl-olu-bulle gl-olu-bulle--${line.expression || 'neutre'}`}
@@ -54,9 +69,14 @@ export function GLOluBulle({
   );
 }
 
-/** Le médaillon d'Olu (table de jeu) : son portrait peint, ou son portrait actuel en repli. */
-function GLOluMedaillon({ expression }) {
-  const portrait = useIconePeinte(GL_OLU_PORTRAIT);
+/**
+ * Le médaillon d'Olu (table de jeu) : le portrait peint du monde (`plateau`, `cleOluPortrait`),
+ * sinon le portrait peint commun (`GL_olu_portrait`), sinon son portrait actuel en repli.
+ */
+function GLOluMedaillon({ expression, plateau = null }) {
+  const portraitDuMonde = useIconePeinte(cleOluPortrait(plateau));
+  const portraitCommun = useIconePeinte(GL_OLU_PORTRAIT);
+  const portrait = portraitDuMonde || portraitCommun;
   const { narrator } = useGlNarrator();
   return (
     <span
@@ -80,7 +100,7 @@ function GLOluMedaillon({ expression }) {
 }
 
 /** Olu en portrait : le médaillon dans un coin, la note épinglée. */
-function GLOluNote({ line, speakerName, surface }) {
+function GLOluNote({ line, speakerName, surface, plateau }) {
   const reduit = usePrefersReducedMotion();
   const taille = OLU_MEDAILLON_PX[surface] || OLU_MEDAILLON_PX.tablette;
   return (
@@ -92,7 +112,7 @@ function GLOluNote({ line, speakerName, surface }) {
       data-testid="gl-olu-portrait"
       data-reduit={reduit ? 'true' : undefined}
     >
-      <GLOluMedaillon expression={line.expression} />
+      <GLOluMedaillon expression={line.expression} plateau={plateau} />
       <p
         className={`gl-olu-bulle gl-olu-bulle--${line.expression || 'neutre'} gl-olu-note`}
         role="status"
@@ -111,7 +131,7 @@ function GLOluNote({ line, speakerName, surface }) {
  * L'erreur du jour (DEC-107) : pas la bulle du guide — une bulle à part, d'une autre teinte,
  * sous son étiquette. Sur la table, le médaillon d'Olu reste dans son coin : c'est lui qui la dit.
  */
-function GLOluBetise({ line, table }) {
+function GLOluBetise({ line, table, plateau }) {
   const bulle = (
     <div
       className={`gl-olu-betise${table ? ' gl-olu-betise--table' : ''}`}
@@ -140,14 +160,14 @@ function GLOluBetise({ line, table }) {
       style={{ '--gl-olu-medaillon': `${OLU_MEDAILLON_PX.tablette}px` }}
       data-testid="gl-olu-portrait"
     >
-      <GLOluMedaillon expression={line.expression} />
+      <GLOluMedaillon expression={line.expression} plateau={plateau} />
       {bulle}
     </div>
   );
 }
 
 /** La bulle repliée sur la tête d'Olu : aucun texte, rien à lire (DEC-107). */
-function GLOluRepliee({ line, table }) {
+function GLOluRepliee({ line, table, plateau }) {
   const { narrator } = useGlNarrator();
   if (table) {
     return (
@@ -157,7 +177,7 @@ function GLOluRepliee({ line, table }) {
         data-testid="gl-olu-repliee"
         aria-hidden="true"
       >
-        <GLOluMedaillon expression={line.expression} />
+        <GLOluMedaillon expression={line.expression} plateau={plateau} />
       </div>
     );
   }

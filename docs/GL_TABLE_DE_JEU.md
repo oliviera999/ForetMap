@@ -396,17 +396,24 @@ outil de la console.
 
 ### Le voile pâlit la peinture
 
-Plus de bande grise : une seconde couche de l'image du plateau (la même, aucune image de plus),
-filtrée comme `grayscale(0.9) sepia(0.25) brightness(1.15) contrast(0.75)` (la chaîne composée en
-une matrice `feColorMatrix`, `matricePalir` de `GLVoileLayer.jsx`), est révélée par un masque SVG
-construit sur la polyligne des cases jusqu'à la position du voile : trait de 14 unités du repère
-0-100, bord fibreux (`feTurbulence` 0,9), flou (`feGaussianBlur` 2,5). Une page pâlie désature
-aussi sa zone (cercle de rayon 6 autour de son centre public). Au bord, quelques fils dorés
-effilochés : la Trame qui se défait. Quand le voile avance ou recule, la perte de couleur glisse
-en 1,6 s ; en mouvement réduit, elle change d'un coup. Jamais de forme, de visage, de teinte
-sombre ni d'ombre qui avance ; `GL_icone_voile` ne se pose pas sur le plateau (elle n'accompagne
-que des mots). `aria-label="le voile"` et `data-position` sont gardés. L'image est peinte deux
-fois : voir le rapport du lot pour le coût de rendu mesuré.
+Plus de bande grise : le voile **pâlit et efface** la peinture (rendu A « effacement », `DEC-140`,
+lot `voile-1` du chantier « projection »). Le calque SVG prend le rapport de l'image du plateau
+(1376 × 768 par défaut, ou la taille naturelle de l'image chargée, la même que celle du cadre du
+plateau) : les cases y sont converties et le trait a la même largeur dans les deux directions. Un
+masque construit sur la polyligne des cases jusqu'à la position du voile (trait de 20 unités du
+repère 0-100 de la largeur, bord fibreux `feTurbulence` et flou) révèle une seconde couche de
+l'image du plateau (la même, aucune image de plus), floutée (4 px à l'échelle d'une image de
+1376 px), toute grise (`feColorMatrix type="saturate" values="0"`), éclaircie et moins contrastée
+(`feComponentTransfer` linéaire, pente 0,62, décalage 0,34), puis une brume crème (`#f6efe0`, 30 %).
+Sous la couche pâlie, la même polyligne, plus large de 16 px, en fils dorés fibreux (`#d4a93a`) :
+il n'en reste qu'un liseré sur tout le bord. Autour de la case du voile, un anneau doré en
+pointillé (`#c9a227`). Une page pâlie garde son cercle (rayon 6 unités de la largeur autour de son
+centre public), avec le même rendu. Quand le voile avance ou recule, bande, brume, liseré et anneau
+glissent ensemble en 1,6 s ; en mouvement réduit, d'un coup. Pions, fanions, empreintes et contours
+de zones sont dessinés au-dessus, jamais pâlis. Jamais de forme, de visage, de teinte sombre ni
+d'ombre qui avance ; `GL_icone_voile` ne se pose pas sur le plateau (elle n'accompagne que des
+mots). `aria-label="le voile"` et `data-position` sont gardés. L'image est peinte deux fois : voir
+le rapport du lot `ecrans-9` pour le coût de rendu mesuré.
 
 ### Le fil doré de la Trame
 

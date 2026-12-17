@@ -24,28 +24,28 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-projection-integr
 | Lot | Couloir | Vague | Attend | Banc | Modèle, effort | État |
 | --- | --- | --- | --- | --- | --- | --- |
 | `cases-textes` | donnees | 1 | — | fumée | Opus, élevé | fusionné (`e099bf368`) |
-| `olu-1` | olu | 1 | — | fumée | Opus, élevé | en cours (lancé à 7 h 20) |
-| `voile-1` | voile | 1 | — | fumée | Opus, élevé | à faire |
+| `olu-1` | olu | 1 | — | fumée | Opus, élevé | fusionné (`e8564e0c6`) |
+| `voile-1` | voile | 1 | — | fumée | Opus, élevé | fusionné (`6b5680537`) |
 | `flou-1` | ecrans | 1 | — | fumée | Opus, moyen | en cours (lancé à 7 h 30) |
-| `css-1` | build | 1 | — | fumée | Opus, moyen | à faire |
-| `medias-2` | medias | 1 | — | fumée | Opus, moyen | à faire |
+| `css-1` | build | 1 | — | fumée | Opus, moyen | en cours (lancé à 8 h 40) |
+| `medias-2` | medias | 1 | — | fumée | Opus, moyen | en cours (lancé à 8 h 50) |
 | `projection-4` | projection | 2 | `olu-1`, `flou-1` | fumée | Opus, élevé | à faire |
 | `case-1` | projection | 2 | `projection-4`, `cases-textes` | fumée | Opus, élevé | à faire |
 | `cartes-1` | projection | 2 | `case-1`, `medias-2` | fumée | Opus, élevé | à faire |
 | `roles-1` | projection | 2 | `cartes-1` | fumée | Opus, élevé | à faire |
-| `allege-2` | build | 2 | `css-1` | fumée | Opus, élevé | à faire |
+| `allege-2` | build | 2 | `css-1` | fumée | Opus, élevé | en cours (lancé à 8 h 40) |
 | `coherence-1` | coherence | 2 | — | fumée | Opus, moyen | à faire |
 | `mascottes-2` | coherence | 2 | `coherence-1` | fumée | Opus, moyen | à faire |
 | `icones-1` | coherence | 2 | `mascottes-2` | fumée | Opus, moyen | à faire |
 | `charte-1` | charte | 3 | tous les autres | fumée | Opus, élevé | à faire |
 
-Sessions de lot lancées : 3 sur 15. Reprises lancées : 0 sur 3.
+Sessions de lot lancées : 6 sur 15. Reprises lancées : 0 sur 3.
 
 ## Vagues
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 1 / 6 | | | | |
+| 1 | 3 / 6 | | | | |
 | 2 | 0 / 8 | | | | |
 | 3 | 0 / 1 | | | | |
 
@@ -78,6 +78,8 @@ Alertes : seulement des avertissements (attendus d'équilibrage ci-dessus, 200 m
 | Heure | Lot | Commit | Banc | Remarque |
 | --- | --- | --- | --- | --- |
 | 8 h 10 | `cases-textes` | `e099bf368` | fumée vert (EU 10/10, MA 5/5, attendus = départ) | migrations `412` (descriptions, 40 cases) et `413` (corrections) ; touche `olu-64` dans `olu-lignes.json` |
+| 8 h 30 | `olu-1` | `e8564e0c6` | fumée vert (EU 10/10, MA 5/5, attendus = départ ou mieux) | aucune migration ; `npm test` : instables hors G&L, dont « R9 » de `security-access-controls` (tâches ForêtMap, même famille que `api.test.js`) |
+| 8 h 50 | `voile-1` | `6b5680537` | fumée vert (EU 10/10, MA 5/5, attendus = départ) | aucune migration ; e2e `gl-voile-rendu.spec.js` ; hors fiche : `GLChasseLayer` juge encore « sous le voile » une plume à 7 unités (ancien trait de 14) |
 
 ## Questions pour Oliv
 
@@ -105,7 +107,15 @@ Alertes : seulement des avertissements (attendus d'équilibrage ci-dessus, 200 m
   des proies (proposition dans le rapport), « Tapis de glands » (« certains germeront »), lombric et lucane encore
   `decomposeur` dans le réseau « Forêt tempérée ».
 
+- `olu-1` : la ligne nouvelle `olu-pf-sous_le_voile-plusieurs` (texte de la fiche) et la phrase du guide du MJ sur
+  les médaillons d'Olu par monde.
+
+- `voile-1` : la puce « Le voile » de `docs/reference/gl/carte-du-royaume.md` ; le rendu sur les captures `apres-*`
+  (le liseré doré est discret sur le sable du plateau 2).
+
 ### À faire après chaque vague
+
+- `voile-1` : vérifier le rendu du voile en vraie séance (plateau peint, vidéoprojecteur non HD).
 
 - Vague 1, à constater par l'orchestratrice : plus aucun ancien texte de case ; les mots du glossaire `GL0162`,
   `GL0239`, `GL0070`, `GL0245`, `GL0015` et `GL0280` portent leur phrase en fin d'`exemple`. Rien à poser.

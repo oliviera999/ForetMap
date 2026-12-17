@@ -53,7 +53,7 @@ const emettre = (eventType, payload = {}, teamId = null, gameId = ctx.game.id) =
 
 before(async () => {
   await db.initSchema();
-  // Le catalogue réel des lignes (les 25 « première fois » comprises).
+  // Le catalogue réel des lignes (les 26 « première fois » comprises, variante du voile incluse).
   const rep = await IMPORTERS['olu-lignes'](db, CATALOGUE, {});
   assert.deepEqual(rep.errors, []);
   ctx = await createTenirGame({
@@ -67,11 +67,15 @@ before(async () => {
   ]);
 });
 
-test('catalogue : 25 lignes « première fois », une par clé, avec leur séance de l’escalier ; aucune ne gronde', () => {
-  assert.equal(PREMIERES.length, 25);
+test('catalogue : 26 lignes « première fois », une par clé, avec leur séance de l’escalier ; aucune ne gronde', () => {
+  assert.equal(PREMIERES.length, 26);
   assert.deepEqual(PREMIERES.map((l) => l.cle).sort(), [...olu.PREMIERE_FOIS_CLES].sort());
   for (const l of PREMIERES) {
-    assert.equal(l.id, `olu-pf-${l.cle}`);
+    // DEC-139 : la variante « plusieurs équipes » de `sous_le_voile` porte l'id de sa ligne,
+    // suffixé (`-plusieurs`), que l'écran sans équipe cherche.
+    const id =
+      l.cle === 'sous_le_voile_plusieurs' ? 'olu-pf-sous_le_voile-plusieurs' : `olu-pf-${l.cle}`;
+    assert.equal(l.id, id);
     assert.ok(Number.isInteger(l.seance_escalier) && l.seance_escalier >= 0, l.id);
     assert.equal(findForbiddenString(l.texte), null, l.id);
     assert.ok(l.texte.length <= 240, l.id);
@@ -192,6 +196,14 @@ test('évènement → clés : ce qu’Olu dirait, dans l’ordre (pur)', () => {
     }),
     ['voile', 'sous_le_voile@3', 'sous_le_voile@5', 'palissement'],
   );
+  // DEC-139 : trois équipes sous le voile, trois clés `sous_le_voile` — jamais la variante
+  // « plusieurs », que seul l'écran sans équipe dit.
+  assert.deepEqual(cles({ eventType: 'voile_avance', payload: { teamsUnderVoile: [1, 2, 3] } }), [
+    'voile',
+    'sous_le_voile@1',
+    'sous_le_voile@2',
+    'sous_le_voile@3',
+  ]);
   assert.deepEqual(cles({ eventType: 'voile_avance', payload: {} }), ['voile']);
   assert.deepEqual(cles({ eventType: 'dice_roll' }), []);
   assert.deepEqual(cles({ eventType: null, payload: null }), []);
@@ -203,8 +215,9 @@ test('évènement → clés : ce qu’Olu dirait, dans l’ordre (pur)', () => {
   assert.deepEqual(cles({ eventType: 'main_prise', surface: 'hybride' }), ['main']);
   assert.deepEqual(cles({ eventType: 'main_prise', surface: 'tableau' }), []);
   assert.ok(olu.PREMIERE_FOIS_EVENT_TYPES.includes('main_prise'));
-  // Chaque clé a un déclencheur — sauf « les comptes », que la tablette d'équipe dit elle-même
-  // (aucun évènement ne la désigne).
+  // Chaque clé a un déclencheur — sauf « les comptes », que la tablette d'équipe dit elle-même,
+  // et la variante « plusieurs équipes » du voile, que l'écran sans équipe dit à la place de la
+  // ligne répétée (DEC-139) : aucun évènement ne les désigne.
   const declenchees = new Set(
     [
       { eventType: 'tour_ouvert', plateau: 4, escalier: s(5) },
@@ -227,7 +240,7 @@ test('évènement → clés : ce qu’Olu dirait, dans l’ordre (pur)', () => {
   );
   assert.deepEqual(
     olu.PREMIERE_FOIS_CLES.filter((c) => !declenchees.has(c)),
-    ['comptes'],
+    ['comptes', 'sous_le_voile_plusieurs'],
   );
 });
 
@@ -375,7 +388,9 @@ test('GET /tenir/olu : les lignes « première fois » sont servies avec les aut
   const res = await request(app).get(api('/tenir/olu')).set(auth(ctx.players[0].token));
   assert.equal(res.status, 200, JSON.stringify(res.body).slice(0, 200));
   const premieres = res.body.lignes.filter((l) => l.moment === 'premiere_fois');
-  assert.equal(premieres.length, 25);
+  // Les 25 lignes d'avant, plus la variante « plusieurs équipes » du voile (DEC-139).
+  assert.equal(premieres.length, 26);
+  assert.ok(premieres.some((l) => l.id === 'olu-pf-sous_le_voile-plusieurs'));
   assert.ok(premieres.every((l) => l.id.startsWith('olu-pf-') && l.texte));
   assert.ok(res.body.lignes.every((l) => l.correction === undefined));
 });
