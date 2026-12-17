@@ -1,0 +1,77 @@
+'use strict';
+
+/**
+ * Chantier G&L « projection », lot `cases-textes`, étapes 4 à 9 — corrections de contenu du
+ * 16/12/2026 (`docs/prompts/gl-projection/sources/corrections-contenu.md`). Étape CI « Contenu
+ * pédagogique ».
+ *
+ * - DEC-149 (science) : le termite est un consommateur ; le défi « recycleurs » distingue
+ *   détritivores et décomposeurs ; deux indices de Réparer corrigés ; la correction d'Olu sur les
+ *   termites (réécriture du rapport `veillee-donnees` du chantier « recette »).
+ *
+ * Porte sur les catalogues : aucune base n'est lue.
+ */
+
+const fs = require('node:fs');
+const path = require('node:path');
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { findForbiddenString } = require('../../lib/shared/glGardeFousCore');
+
+const ROOT = path.join(__dirname, '..', '..');
+const TENIR = path.join(ROOT, 'data', 'gl', 'tenir');
+const lire = (...p) => JSON.parse(fs.readFileSync(path.join(TENIR, ...p), 'utf8'));
+
+test('DEC-149 : le termite n’est plus un décomposeur dans « Retisser » (catalogue et exemple)', () => {
+  for (const fichier of [['trame-reseaux.json'], ['exemple', 'trame-reseaux.json']]) {
+    const { reseaux } = lire(...fichier);
+    const termites = reseaux.flatMap((r) => r.especes.filter((e) => e.code === 'SP0109'));
+    assert.ok(termites.length >= 1, `${fichier.join('/')} : le termite est au réseau`);
+    for (const t of termites) {
+      assert.equal(t.role, 'consommateur', `${fichier.join('/')} : SP0109 ${t.role}`);
+    }
+  }
+});
+
+test('DEC-149 : le défi « recycleurs » distingue détritivores et décomposeurs', () => {
+  const defis = lire('defis-cases.json');
+  const tous = Object.values(defis.plateaux).flat();
+  const d = tous.find((x) => x.code === 'd-p3-recycleurs');
+  assert.ok(d, 'd-p3-recycleurs présent');
+  assert.equal(
+    d.critere,
+    'Trois recycleurs justes : des détritivores (ver de terre, cloporte, collembole, larve de lucane) et des décomposeurs (champignons, bactéries).',
+  );
+  assert.equal(d.notion, 'décomposeurs et détritivores, recyclage de la matière');
+});
+
+test('DEC-149 : indices de Réparer de l’addax et du damier', () => {
+  const json = lire('trame-reparer.json');
+  const indices = new Map();
+  const visiter = (v) => {
+    if (Array.isArray(v)) v.forEach(visiter);
+    else if (v && typeof v === 'object') {
+      if (v.code && typeof v.indice === 'string') indices.set(v.code, v.indice);
+      Object.values(v).forEach(visiter);
+    }
+  };
+  visiter(json);
+  assert.equal(indices.get('SP0003'), "Il en reste moins d'une centaine dans le désert.");
+  assert.equal(
+    indices.get('SP0240'),
+    'Sa chenille vit surtout sur une plante des prés humides : quand on les draine, il recule.',
+  );
+});
+
+test('DEC-149 : la correction d’Olu ne range plus les termites parmi les décomposeurs', () => {
+  const attendu =
+    'Ils mangent du bois et des végétaux morts : ce sont des consommateurs, qui aident les décomposeurs.';
+  for (const fichier of [['olu-lignes.json'], ['exemple', 'olu-lignes.json']]) {
+    const json = lire(...fichier);
+    const lignes = Array.isArray(json) ? json : json.lignes;
+    const l = lignes.find((x) => x.id === 'olu-64');
+    assert.ok(l, `${fichier.join('/')} : olu-64`);
+    assert.equal(l.correction, attendu, fichier.join('/'));
+    assert.equal(findForbiddenString(l.correction), null);
+  }
+});

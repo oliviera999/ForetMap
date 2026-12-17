@@ -56,7 +56,7 @@
     {"code": "SP0097", "nom": "Girafe", "role": "consommateur"},
     {"code": "SP0101", "nom": "Hyène tachetée", "role": "consommateur"},
     {"code": "SP0107", "nom": "Vautour africain", "role": "consommateur", "regime": "charognard", "precision": "mange les animaux déjà morts"},
-    {"code": "SP0109", "nom": "Termite (Macrotermes)", "role": "decomposeur"},
+    {"code": "SP0109", "nom": "Termite (Macrotermes)", "role": "consommateur"},
     {"code": "SP0115", "nom": "Andropogon (herbe à éléphant)", "role": "producteur"},
     {"code": "SP0102", "nom": "Buffle d'Afrique", "role": "consommateur"}
    ],
