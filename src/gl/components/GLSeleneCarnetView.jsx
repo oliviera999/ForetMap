@@ -242,7 +242,7 @@ export function GLSeleneCarnetView({
             <p className="gl-hint">
               {filterMode === 'found'
                 ? 'Aucune page trouvée pour le moment.'
-                : 'Aucune page ne dort encore : vous les avez toutes trouvées !'}
+                : 'Aucune page ne dort encore : la caravane les a toutes trouvées !'}
             </p>
           ) : null}
           {viewMode === 'liasse' ? (
@@ -281,7 +281,7 @@ export function GLSeleneCarnetView({
 
         <section className={`gl-selene-carnet__reader ${modeClass}`}>
           {!active ? (
-            <p className="gl-hint">Sélectionnez une page dans la liste.</p>
+            <p className="gl-hint">Choisis une page dans la liste.</p>
           ) : (
             <div
               className={
@@ -305,8 +305,7 @@ export function GLSeleneCarnetView({
                 ) : null}
                 {activeLocked ? (
                   <p className="gl-hint gl-selene-carnet__locked">
-                    🔒 Page non découverte — trouvez-la sur la carte (traversée d’une zone de page)
-                    pour la lire.
+                    🔒 Page pas encore trouvée : cherche-la dans le paysage pour la lire.
                   </p>
                 ) : null}
                 {(() => {

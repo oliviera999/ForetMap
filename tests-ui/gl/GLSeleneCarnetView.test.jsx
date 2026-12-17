@@ -154,7 +154,7 @@ describe('GLSeleneCarnetView', () => {
     ]);
     await userEvent.click(screen.getByRole('button', { name: 'Endormies' }));
     expect(
-      screen.getByText('Aucune page ne dort encore : vous les avez toutes trouvées !'),
+      screen.getByText('Aucune page ne dort encore : la caravane les a toutes trouvées !'),
     ).toBeInTheDocument();
     expect(container.textContent).not.toMatch(/verrouill/i);
   });
