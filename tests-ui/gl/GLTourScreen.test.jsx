@@ -294,7 +294,7 @@ describe('GLTourScreen', () => {
     await waitFor(() =>
       expect(vu.mock.lastCall[0]).toMatchObject({
         partie: 'Sixième B — chapitre 1',
-        tour: 'Tour 1 — À vous de jouer',
+        tour: 'Tour 1 · À vous de jouer',
       }),
     );
     unmount();

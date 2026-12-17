@@ -24,9 +24,9 @@ describe('GLSpellCastFooter', () => {
     expect(screen.getByText('Lancer le sortilège')).toBeInTheDocument();
   });
 
-  test('hors étape fund, rend uniquement Fermer', () => {
+  test('hors étape fund, rend uniquement « Revenir au jeu »', () => {
     renderFooter({ step: 'team' });
-    expect(screen.getByText('Fermer')).toBeInTheDocument();
+    expect(screen.getByText('Revenir au jeu')).toBeInTheDocument();
     expect(screen.queryByText('Lancer le sortilège')).not.toBeInTheDocument();
   });
 
@@ -51,10 +51,10 @@ describe('GLSpellCastFooter', () => {
     expect(onCancelDraft).toHaveBeenCalledTimes(1);
   });
 
-  test('remonte onClose au clic sur Fermer', () => {
+  test('remonte onClose au clic sur « Revenir au jeu »', () => {
     const onClose = vi.fn();
     renderFooter({ step: 'spell', onClose });
-    fireEvent.click(screen.getByText('Fermer'));
+    fireEvent.click(screen.getByText('Revenir au jeu'));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

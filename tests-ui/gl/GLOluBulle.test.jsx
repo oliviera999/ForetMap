@@ -57,7 +57,8 @@ describe('GLOluBulle — Olu en portrait', () => {
     expect(bulle).toHaveClass('gl-olu-note');
     expect(bulle).toHaveAttribute('data-moment', 'fouille');
     expect(bulle.querySelector('.gl-olu-note__punaise')).not.toBeNull();
-    expect(bulle.textContent).toBe('OLU : On fouille.');
+    // Avec le médaillon, la phrase seule (lot coherence-1) : le portrait dit qui parle.
+    expect(bulle.textContent).toBe('On fouille.');
     // 72 px sur la tablette.
     expect(screen.getByTestId('gl-olu-portrait').style.getPropertyValue('--gl-olu-medaillon')).toBe(
       `${OLU_MEDAILLON_PX.tablette}px`,
@@ -89,7 +90,8 @@ describe('GLOluBulle — Olu en portrait', () => {
     const bulle = screen.getByTestId('gl-olu-bulle');
     expect(bulle.tagName).toBe('P');
     expect(bulle).not.toHaveClass('gl-olu-note');
-    expect(bulle.textContent).toBe('OLU : On fouille.');
+    // Sans médaillon : « Olu : », jamais « OLU : » (lot coherence-1).
+    expect(bulle.textContent).toBe('Olu : On fouille.');
     expect(screen.queryByTestId('gl-olu-medaillon')).toBeNull();
     expect(imgMock).not.toHaveBeenCalled();
   });

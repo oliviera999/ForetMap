@@ -174,7 +174,12 @@ describe('GLTenirTiroir', () => {
       'gl-tenir-reserve',
     ]);
     expect(tous.indexOf('gl-bestiaire')).toBeGreaterThan(tous.indexOf('gl-tenir-reserve'));
-    expect(tous.at(-1)).toBe('gl-tenir-changer-equipe');
+    // coherence-1, étape 10 : les réglages (présences, « Changer d'équipe ») ferment le tiroir,
+    // dans leur propre section, séparée du jeu.
+    expect(tous.at(-1)).toBe('gl-tenir-tiroir-reglages');
+    const reglages = screen.getByTestId('gl-tenir-tiroir-reglages');
+    expect(within(reglages).getByTestId('gl-tenir-changer-equipe')).toBeInTheDocument();
+    expect(reglages.lastElementChild).toHaveAttribute('data-testid', 'gl-tenir-changer-equipe');
   });
 
   test('DEC-106 : le tiroir « L’équipe » n’a plus le carnet, ni ses indices, ni la phrase de rôle', async () => {

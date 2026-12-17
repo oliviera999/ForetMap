@@ -51,7 +51,7 @@ export function GLTenirBandeau({
 }) {
   if (!team) return null;
   const bourses = boursesMasquees ? [] : boursesDeLEquipe(membres);
-  // « Tour 3 — À vous de jouer » (au tableau : « … — Le tour se joue au tableau ») ; aucun tour
+  // « Tour 3 · À vous de jouer » (au tableau : « … · Le tour se joue au tableau ») ; aucun tour
   // ouvert : rien (la carte du moment le dit).
   const titre = titreDuTour(round, { auTableau });
   return (

@@ -1,11 +1,15 @@
-import { Suspense } from 'react';
+import { Suspense, useState } from 'react';
 import { describe, test, expect, vi, afterEach } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import {
+  GLMonteQuandOuvert,
   GLMorceauIndisponible,
   importerAvecReprise,
   lazyAvecReprise,
+  morceauADemande,
+  PRECHARGE_APRES_MS,
   REPRISES_DU_MORCEAU,
+  useGlPrechargeAuRepos,
 } from '../../src/gl/utils/lazyAvecReprise.jsx';
 
 const sansAttendre = { attendre: () => Promise.resolve(), delaiMaxMs: 0 };
@@ -83,5 +87,147 @@ describe('lazyAvecReprise — un morceau qui ne se charge pas (K8)', () => {
       importerAvecReprise(charger, { attendre, pauses: [10, 30], delaiMaxMs: 0 }),
     ).rejects.toThrow('non');
     expect(attendre.mock.calls.map((c) => c[0])).toEqual([10, 30]);
+  });
+});
+
+describe('morceauADemande — ce qui ne sert pas au premier écran (lot allege-2)', () => {
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  function Panneau({ titre }) {
+    return <p>{titre}</p>;
+  }
+
+  test('préchargé, il se rend tout de suite, sans repli d’attente', async () => {
+    const charger = vi.fn().mockResolvedValue({ default: Panneau });
+    const Morceau = morceauADemande(charger, sansAttendre);
+    await expect(Morceau.precharger()).resolves.toBe(true);
+    render(
+      <Suspense fallback={<p>en attente</p>}>
+        <Morceau titre="La question" />
+      </Suspense>,
+    );
+    // Rendu synchrone : aucune attente, le repli ne paraît jamais.
+    expect(screen.getByText('La question')).toBeInTheDocument();
+    expect(screen.queryByText('en attente')).toBeNull();
+    expect(charger).toHaveBeenCalledTimes(1);
+  });
+
+  test('pas encore chargé : un seul chargement, partagé avec le préchargement', async () => {
+    const charger = vi.fn().mockResolvedValue({ default: Panneau });
+    const Morceau = morceauADemande(charger, sansAttendre);
+    render(
+      <Suspense fallback={<p>en attente</p>}>
+        <Morceau titre="La fiche" />
+      </Suspense>,
+    );
+    Morceau.precharger();
+    expect(await screen.findByText('La fiche')).toBeInTheDocument();
+    expect(charger).toHaveBeenCalledTimes(1);
+  });
+
+  test('monté avant la fin du chargement, il n’est jamais remonté ensuite (état gardé)', async () => {
+    let montages = 0;
+    function Compteur({ titre }) {
+      const [n] = useState(() => {
+        montages += 1;
+        return montages;
+      });
+      return (
+        <p>
+          {titre} #{n}
+        </p>
+      );
+    }
+    const Morceau = morceauADemande(vi.fn().mockResolvedValue({ default: Compteur }), sansAttendre);
+    const { rerender } = render(
+      <Suspense fallback={null}>
+        <Morceau titre="La question" />
+      </Suspense>,
+    );
+    expect(await screen.findByText('La question #1')).toBeInTheDocument();
+    rerender(
+      <Suspense fallback={null}>
+        <Morceau titre="La question, relue" />
+      </Suspense>,
+    );
+    expect(screen.getByText('La question, relue #1')).toBeInTheDocument();
+    expect(montages).toBe(1);
+  });
+
+  test('un préchargement raté ne lève pas, et le montage réessaie', async () => {
+    const charger = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('réseau'))
+      .mockRejectedValueOnce(new Error('réseau'))
+      .mockRejectedValueOnce(new Error('réseau'))
+      .mockResolvedValue({ default: Panneau });
+    const Morceau = morceauADemande(charger, sansAttendre);
+    await expect(Morceau.precharger()).resolves.toBe(false);
+    render(
+      <Suspense fallback={null}>
+        <Morceau titre="Le mot" />
+      </Suspense>,
+    );
+    expect(await screen.findByText('Le mot')).toBeInTheDocument();
+  });
+
+  test('échec définitif : « Recharger », comme lazyAvecReprise', async () => {
+    const Morceau = morceauADemande(
+      vi.fn().mockRejectedValue(new TypeError('Failed to fetch')),
+      sansAttendre,
+    );
+    render(
+      <Suspense fallback={null}>
+        <Morceau />
+      </Suspense>,
+    );
+    expect(await screen.findByTestId('gl-morceau-indisponible')).toBeInTheDocument();
+  });
+
+  test('GLMonteQuandOuvert : rien ni chargé ni rendu avant la première ouverture, puis gardé monté', async () => {
+    const charger = vi.fn().mockResolvedValue({
+      default: ({ open }) => (open ? <p>ouvert</p> : <p>fermé, encore monté</p>),
+    });
+    const Morceau = morceauADemande(charger, sansAttendre);
+    const { rerender } = render(
+      <GLMonteQuandOuvert ouvert={false}>
+        <Morceau open={false} />
+      </GLMonteQuandOuvert>,
+    );
+    expect(charger).not.toHaveBeenCalled();
+    rerender(
+      <GLMonteQuandOuvert ouvert>
+        <Morceau open />
+      </GLMonteQuandOuvert>,
+    );
+    expect(await screen.findByText('ouvert')).toBeInTheDocument();
+    rerender(
+      <GLMonteQuandOuvert ouvert={false}>
+        <Morceau open={false} />
+      </GLMonteQuandOuvert>,
+    );
+    expect(screen.getByText('fermé, encore monté')).toBeInTheDocument();
+  });
+
+  test('useGlPrechargeAuRepos : après le premier écran, et seulement actif', () => {
+    vi.useFakeTimers();
+    const a = { precharger: vi.fn() };
+    const b = { precharger: vi.fn() };
+    const liste = [a, b];
+    const { rerender } = renderHook(({ actif }) => useGlPrechargeAuRepos(liste, actif), {
+      initialProps: { actif: false },
+    });
+    act(() => vi.advanceTimersByTime(PRECHARGE_APRES_MS * 3));
+    expect(a.precharger).not.toHaveBeenCalled();
+    rerender({ actif: true });
+    act(() => vi.advanceTimersByTime(PRECHARGE_APRES_MS - 1));
+    expect(a.precharger).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(4000));
+    expect(a.precharger).toHaveBeenCalledTimes(1);
+    expect(b.precharger).toHaveBeenCalledTimes(1);
   });
 });

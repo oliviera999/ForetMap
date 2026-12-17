@@ -4,22 +4,12 @@
  */
 import { z } from 'zod';
 import { VISIT_MASCOT_STATE } from './visitMascotState.js';
+import {
+  VISIT_MASCOT_INTERACTION_EVENT,
+  VISIT_MASCOT_INTERACTION_EVENT_KEYS,
+} from './visitMascotInteractionEventIds.js';
 
-export const VISIT_MASCOT_INTERACTION_EVENT = {
-  MASCOT_DRAG_VERY_LARGE: 'mascotDragVeryLarge',
-  MASCOT_DRAG_LARGE: 'mascotDragLarge',
-  MARKER_MARKED_SEEN: 'markerMarkedSeen',
-  MARKER_MARKED_SEEN_HAPPY: 'markerMarkedSeenHappy',
-  MAP_READ_OPEN: 'mapReadOpen',
-  MARKER_INSPECT_OPEN: 'markerInspectOpen',
-  // Déclencheur général (palette élargie) : tap/clic direct sur la mascotte.
-  MASCOT_TAP: 'mascotTap',
-};
-
-/** @type {string[]} */
-export const VISIT_MASCOT_INTERACTION_EVENT_KEYS = Object.freeze(
-  Object.values(VISIT_MASCOT_INTERACTION_EVENT),
-);
+export { VISIT_MASCOT_INTERACTION_EVENT, VISIT_MASCOT_INTERACTION_EVENT_KEYS };
 
 export const interactionRuleSchema = z
   .object({

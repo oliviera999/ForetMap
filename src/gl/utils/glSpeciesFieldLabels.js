@@ -33,6 +33,19 @@ export const GL_SPECIES_FIELD_LABELS = {
   photo_licence_url: 'URL licence photo',
 };
 
+/**
+ * Libellés de la fiche **côté élève** (lot coherence-1) : la fiche ouverte depuis la table, le
+ * compte ou la projection. L'administration garde `GL_SPECIES_FIELD_LABELS`.
+ */
+export const GL_SPECIES_FIELD_LABELS_ELEVE = Object.freeze({
+  description_courte: 'En bref',
+  role_ecologique: 'Son rôle',
+  adaptations_cles: 'Ses astuces pour vivre là',
+});
+
+/** Le crédit et la licence de la photo passent en petit sous l'image : hors de la liste. */
+const CHAMPS_SOUS_L_IMAGE = Object.freeze(['photo_credit', 'photo_licence']);
+
 export const GL_SPECIES_TYPE_LABELS = {
   faune: 'Faune',
   flore: 'Flore',
@@ -139,19 +152,27 @@ export function sectionsDeLaFicheGl(species, { staff = false } = {}) {
   const producteur = estProducteurGlSpecies(species);
   return GL_SPECIES_DETAIL_SECTIONS.filter(
     (s) => staff || !GL_SPECIES_SECTIONS_STAFF.includes(s.id),
-  ).map((s) =>
-    producteur && s.fields.includes('regime_alimentaire')
-      ? { ...s, fields: s.fields.filter((f) => f !== 'regime_alimentaire') }
-      : s,
-  );
+  ).map((s) => {
+    const fields = s.fields.filter(
+      (f) =>
+        !(producteur && f === 'regime_alimentaire') &&
+        // Côté élève, le crédit photo se lit en petit sous l'image (coherence-1).
+        !(!staff && CHAMPS_SOUS_L_IMAGE.includes(f)),
+    );
+    return fields.length === s.fields.length ? s : { ...s, fields };
+  });
 }
 
 export function hasGlSpeciesFieldValue(value) {
   return asTrimmed(value).length > 0;
 }
 
-export function getGlSpeciesFieldLabel(key) {
-  return GL_SPECIES_FIELD_LABELS[key] || key;
+/**
+ * @param {string} key
+ * @param {{ eleve?: boolean }} [options] `eleve` : les libellés de la fiche côté élève.
+ */
+export function getGlSpeciesFieldLabel(key, { eleve = false } = {}) {
+  return (eleve && GL_SPECIES_FIELD_LABELS_ELEVE[key]) || GL_SPECIES_FIELD_LABELS[key] || key;
 }
 
 /**

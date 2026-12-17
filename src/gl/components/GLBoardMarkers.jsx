@@ -88,7 +88,7 @@ export function GLBoardMarkers({
         : appearance.ariaLabel;
     const ariaLabel =
       pathNumber != null
-        ? `Repère ${pathNumber}${nomDuRepere ? ` — ${nomDuRepere}` : ''}`
+        ? `Repère ${pathNumber}${nomDuRepere ? ` · ${nomDuRepere}` : ''}`
         : nomDuRepere;
     // Projection (`statique`) : la case se lit, elle ne se touche pas — une image nommée, pas
     // un bouton (ni clic, ni focus clavier).

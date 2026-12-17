@@ -987,7 +987,7 @@ describe('useGlTenirOlu — une « première fois » dite une fois (DEC-139)', (
         vi.advanceTimersByTime(OLU_PREMIERE_FOIS_MS);
       });
     }
-    return dites.map((t) => t.replace(/^OLU : /, ''));
+    return dites.map((t) => t.replace(/^Olu : /, ''));
   }
 
   beforeEach(() => {

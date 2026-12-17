@@ -152,6 +152,6 @@ describe('GLCarnetClasseView', () => {
       },
     };
     render(<GLCarnetClasseView chasse={avecNom} />);
-    expect(screen.getByTestId('gl-carnet-marge').textContent).toMatch(/— plume-a/);
+    expect(screen.getByTestId('gl-carnet-marge').textContent).toMatch(/· plume-a/);
   });
 });

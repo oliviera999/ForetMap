@@ -59,20 +59,12 @@ export function GLFeuilletDiscoveryPopover({
       >
         <header className="gl-feui-discovery__head">
           <p className="gl-feui-discovery__eyebrow">
-            {zone?.label ? `Zone · ${zone.label}` : 'Carnet de Sélène'}
+            {zone?.label ? `Zone · ${zone.label}` : 'Le carnet'}
           </p>
           <h3>{feuillet?.titre || 'Page'}</h3>
           {feuillet?.incipit ? (
             <p className="gl-feui-discovery__incipit">{feuillet.incipit}</p>
           ) : null}
-          <button
-            type="button"
-            className="gl-feui-discovery__close"
-            onClick={() => onClose?.()}
-            aria-label="Fermer"
-          >
-            ✕
-          </button>
         </header>
 
         {error ? <p className="gl-error">{error}</p> : null}
@@ -122,7 +114,7 @@ export function GLFeuilletDiscoveryPopover({
 
         <footer className="gl-feui-discovery__foot">
           <GLButton type="button" variant="ghost" onClick={() => onClose?.()}>
-            Fermer
+            Revenir au jeu
           </GLButton>
           {showMarkRead ? (
             <GLButton

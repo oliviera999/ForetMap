@@ -580,9 +580,7 @@ describe('GLProjectionView', () => {
       expect(screen.queryByTestId('gl-projection-cote')).toBeNull();
       expect(screen.queryByTestId('gl-projection-faits')).toBeNull();
       // Le bandeau reste : la classe lit « Tour terminé ».
-      expect(screen.getByTestId('gl-projection-tour').textContent).toContain(
-        'Tour 3 · Tour terminé',
-      );
+      expect(screen.getByTestId('gl-projection-tour').textContent).toContain('Tour 3 · Terminé');
       // En bas à droite du parchemin : « Voir le plateau » (projection-4, étape 9).
       expect(
         carte.querySelector(

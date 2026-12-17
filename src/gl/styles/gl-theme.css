@@ -663,6 +663,16 @@ body.gl-body {
   cursor: default;
   opacity: 0.6;
 }
+/* « Plus » (coherence-1) : les entrées secondaires de la connexion, repliées. */
+.gl-auth-plus {
+  text-align: center;
+}
+.gl-auth-plus > summary {
+  list-style: none;
+}
+.gl-auth-plus > summary::-webkit-details-marker {
+  display: none;
+}
 
 .gl-panel {
   background: var(--gl-surface);
@@ -892,10 +902,6 @@ body.gl-body {
 
 button.gl-brand-hub__card {
   cursor: pointer;
-}
-
-.gl-brand-hub__card-image--placeholder {
-  background: var(--gl-color-secondary);
 }
 
 .gl-brand-hub__card-title {
@@ -3583,6 +3589,22 @@ img.gl-gemme {
 .gl-help-panel__portrait {
   border: 1.5px solid var(--gl-select-border);
   background: var(--surface-plain);
+}
+
+/* Médaillon peint d'Olu dans l'aide et « Comprendre le jeu » (lot coherence-1). */
+.gl-olu-medaillon-peint {
+  display: inline-block;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.gl-olu-medaillon-peint img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 /* Registre « visual novel léger » : portrait latéral + bulle (§4.5). */

@@ -1,5 +1,5 @@
 import { describe, test, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { GLPageTexte, texteDePagePourMarkdown } from '../../src/gl/components/GLPageTexte.jsx';
 import { GLCarnetClasseView } from '../../src/gl/components/tenir/GLCarnetClasseView.jsx';
 import { GLSeuilLettre } from '../../src/gl/components/GLSeuilPagesVoyageur.jsx';
@@ -51,7 +51,9 @@ describe('GLPageTexte', () => {
 });
 
 describe('le texte des pages en Markdown, partout où un élève le lit', () => {
-  test('carnet de la caravane : la page ouverte', () => {
+  // Le carnet et la péripétie chargent le rendu à la demande (lot allege-2) : le texte se lit
+  // tout de suite, la mise en forme arrive avec le morceau.
+  test('carnet de la caravane : la page ouverte', async () => {
     const chasse = {
       carnet: { total: 1, tenues: 0, trouvees: 1, pages: [] },
       busy: false,
@@ -68,7 +70,8 @@ describe('le texte des pages en Markdown, partout où un élève le lit', () => 
       closePage: vi.fn(),
     };
     render(<GLCarnetClasseView chasse={chasse} />);
-    attendMarkdown(screen.getByTestId('gl-carnet-page-ouverte'));
+    expect(screen.getByTestId('gl-carnet-page-ouverte').textContent).toContain('Un mot et deux.');
+    await waitFor(() => attendMarkdown(screen.getByTestId('gl-carnet-page-ouverte')));
   });
 
   test('« Ma Lettre » : le texte de l’amorce choisie', () => {
@@ -86,8 +89,8 @@ describe('le texte des pages en Markdown, partout où un élève le lit', () => 
     attendMarkdown(container.querySelector('.gl-seuil-spell__desc'));
   });
 
-  test('péripétie', () => {
+  test('péripétie', async () => {
     render(<GLPeripetieOverlay peripetie={{ id: 'per-1', texte: PAGE_MD }} onPasser={vi.fn()} />);
-    attendMarkdown(screen.getByRole('dialog'));
+    await waitFor(() => attendMarkdown(screen.getByRole('dialog')));
   });
 });

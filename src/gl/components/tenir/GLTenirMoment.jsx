@@ -347,7 +347,6 @@ export function GLTenirMoment({
               delaiSecondes={Number(settings?.delai_debat_secondes) || 0}
               disabled={!!caseQuestion?.busy}
               onAnswer={(choiceId) => caseQuestion?.repondre(choiceId)}
-              onClose={caseQuestion?.fermer}
             />
             {lienPasserQuestion}
           </>

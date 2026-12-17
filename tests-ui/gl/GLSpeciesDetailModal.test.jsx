@@ -186,10 +186,10 @@ describe('GLSpeciesDetailModal', () => {
     ).toHaveAttribute('href', 'https://www.catalogueoflife.org/');
   });
 
-  test('ferme via Échap et bouton Fermer', async () => {
+  test('ferme via Échap et bouton « Revenir au jeu »', async () => {
     const onClose = vi.fn();
     render(<GLSpeciesDetailModal species={fullSpecies} onClose={onClose} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Fermer' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Revenir au jeu' }));
     expect(onClose).toHaveBeenCalledTimes(1);
     onClose.mockClear();
     fireEvent.keyDown(document, { key: 'Escape' });

@@ -29,6 +29,10 @@ export function firstMascotPackFrame(entry) {
  * du provider n'a pas fini son premier chargement (`loaded` faux), un emplacement vide de même
  * taille remplace le repli : pas de « flash » de l'ancien dessin (`data-gl-mascot-render="loading"`).
  *
+ * `imageSrc` (lot `mascottes-2`) : l'image d'idle servie avec l'équipe (`mascotImage` du lien de
+ * classe ou de « Mon sac »), pour un écran qui n'a pas le catalogue. Elle sert quand le catalogue
+ * ne connaît pas le pack ; la silhouette ne reste qu'en repli d'une image absente ou en erreur.
+ *
  * Les `data-*` stables (`data-gl-mascot-id`, `data-gl-mascot-type`, `data-gl-mascot-render`)
  * servent aux tests.
  */
@@ -39,17 +43,18 @@ export function GLMascotAvatar({
   fallbackPrimaryColor,
   fallbackSecondaryColor,
   fallbackLabel,
+  imageSrc = null,
 }) {
   const { mascots, loaded = true } = useGLMascotCatalog();
   const id = String(mascotId || '').trim();
   const pack = id && Array.isArray(mascots) ? mascots.find((m) => m?.id === id) || null : null;
-  const frame = firstMascotPackFrame(pack);
+  const frame = firstMascotPackFrame(pack) || String(imageSrc || '').trim() || null;
   const [brokenFrame, setBrokenFrame] = useState(null);
   const palette = getGlMascotById(mascotId);
   const type = pack?.type || palette?.type || fallbackType || 'gnome';
   const label = pack?.label || palette?.label || fallbackLabel || mascotId || 'mascotte';
   const showFrame = Boolean(frame) && brokenFrame !== frame;
-  if (!pack && !loaded) {
+  if (!pack && !frame && !loaded) {
     return (
       <span
         className="gl-mascot-avatar gl-mascot-attente"

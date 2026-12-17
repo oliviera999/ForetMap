@@ -240,7 +240,7 @@ bourses). Geste par geste :
 
 1. « Lancer les dés » ; la case d'arrivée s'applique.
 2. Sur une case question : « Répondre à la question », puis, après une bonne réponse, la sonde (toucher un dessin du
-   plateau du bloc). Si la classe ne veut pas répondre : « Passer la question ». « Fermer » referme la question sans
+   plateau du bloc). Si la classe ne veut pas répondre : « Passer la question ». « Plus tard » referme la question sans
    y répondre : elle reste à jouer (la main ne passe toujours pas), et la projection lève son flou. Une question
    présentée depuis la console se **lit** à la projection mais s'y répond depuis la console ; pour que les élèves
    répondent au tableau, présentez-la depuis la projection.
