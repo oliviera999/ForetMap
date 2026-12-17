@@ -1,6 +1,6 @@
 import { GLButton } from '../ui/GLButton.jsx';
 import { GLTenirQuestionCard } from './GLTenirQuestionCard.jsx';
-import { GLPageTexte } from '../GLPageTexte.jsx';
+import { GLPageTexteADemande as GLPageTexte } from '../GLPageTexteADemande.jsx';
 import { encorePagesDeVeillee } from '../../constants/tenirTextes.js';
 
 const ETAT_LABELS = {

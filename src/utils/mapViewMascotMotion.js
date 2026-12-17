@@ -3,7 +3,7 @@
  */
 
 import { VISIT_MASCOT_STATE } from './visitMascotState.js';
-import { VISIT_MASCOT_INTERACTION_EVENT } from './visitMascotInteractionEvents.js';
+import { VISIT_MASCOT_INTERACTION_EVENT } from './visitMascotInteractionEventIds.js';
 
 /**
  * Durée du déplacement de la mascotte — **source unique** côté JS (Visite, carte de travail,

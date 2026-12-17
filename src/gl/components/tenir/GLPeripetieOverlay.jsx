@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { GLButton } from '../ui/GLButton.jsx';
-import { GLPageTexte } from '../GLPageTexte.jsx';
+import { GLPageTexteADemande as GLPageTexte } from '../GLPageTexteADemande.jsx';
 import { useGlOverlay } from '../../utils/glOverlayQueue.js';
 import { useSceneDuMonde } from '../../utils/glMondeDeLaTable.js';
 

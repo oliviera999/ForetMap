@@ -8,7 +8,7 @@ import {
   sanitizeDialogProfile,
   VISIT_MASCOT_DIALOG_EVENT,
   VISIT_MASCOT_DIALOG_EVENT_KEYS,
-} from './visitMascotDialogEvents.js';
+} from './visitMascotDialogEventsCore.js';
 import { resolveVisitMascotEntry } from './visitMascotCatalog.js';
 
 /**
