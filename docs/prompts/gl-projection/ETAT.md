@@ -23,10 +23,10 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-projection-integr
 
 | Lot | Couloir | Vague | Attend | Banc | Modèle, effort | État |
 | --- | --- | --- | --- | --- | --- | --- |
-| `cases-textes` | donnees | 1 | — | fumée | Opus, élevé | en cours (lancé à 7 h 20) |
+| `cases-textes` | donnees | 1 | — | fumée | Opus, élevé | fusionné (`e099bf368`) |
 | `olu-1` | olu | 1 | — | fumée | Opus, élevé | en cours (lancé à 7 h 20) |
 | `voile-1` | voile | 1 | — | fumée | Opus, élevé | à faire |
-| `flou-1` | ecrans | 1 | — | fumée | Opus, moyen | en cours (lancé à 7 h 50) |
+| `flou-1` | ecrans | 1 | — | fumée | Opus, moyen | en cours (lancé à 7 h 30) |
 | `css-1` | build | 1 | — | fumée | Opus, moyen | à faire |
 | `medias-2` | medias | 1 | — | fumée | Opus, moyen | à faire |
 | `projection-4` | projection | 2 | `olu-1`, `flou-1` | fumée | Opus, élevé | à faire |
@@ -45,7 +45,7 @@ Sessions de lot lancées : 3 sur 15. Reprises lancées : 0 sur 3.
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 0 / 6 | | | | |
+| 1 | 1 / 6 | | | | |
 | 2 | 0 / 8 | | | | |
 | 3 | 0 / 1 | | | | |
 
@@ -77,6 +77,7 @@ Alertes : seulement des avertissements (attendus d'équilibrage ci-dessus, 200 m
 
 | Heure | Lot | Commit | Banc | Remarque |
 | --- | --- | --- | --- | --- |
+| 8 h 10 | `cases-textes` | `e099bf368` | fumée vert (EU 10/10, MA 5/5, attendus = départ) | migrations `412` (descriptions, 40 cases) et `413` (corrections) ; touche `olu-64` dans `olu-lignes.json` |
 
 ## Questions pour Oliv
 
@@ -97,4 +98,16 @@ Alertes : seulement des avertissements (attendus d'équilibrage ci-dessus, 200 m
 
 ### À relire
 
+- `cases-textes` (rapport `rapports/cases-textes.md`, « À relire par Oliv ») : deux phrases de piste **non écrites**
+  parce qu'elles recopiaient la bonne réponse (`cz-p3-06` Drosera / `QCM0636`, `cz-p4-09` pergélisol / `QCM0385`),
+  avec propositions ; textes écrits par le lot (`cz-p4-07` Bœuf musqué, retours de `QCM0275`, `QCM0197`, `QCM0366`) ;
+  points scientifiques douteux laissés tels quels : la page de la savane dit encore que les termites mangent les restes
+  des proies (proposition dans le rapport), « Tapis de glands » (« certains germeront »), lombric et lucane encore
+  `decomposeur` dans le réseau « Forêt tempérée ».
+
 ### À faire après chaque vague
+
+- Vague 1, à constater par l'orchestratrice : plus aucun ancien texte de case ; les mots du glossaire `GL0162`,
+  `GL0239`, `GL0070`, `GL0245`, `GL0015` et `GL0280` portent leur phrase en fin d'`exemple`. Rien à poser.
+- Hors chantier : les libellés d'effet des cases (`event_config_json.effects.*.label`) tutoient encore sur 16 textes
+  (P1 à P4).
