@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import {
   glImageFrameToImgFillStyle,
   glImageFrameToWrapStyle,
@@ -26,7 +27,24 @@ export function cardImageDimensions(aspectRatio) {
  */
 export function GLBrandHub({ slots, onOpenTab, compact = false }) {
   const hero = slots?.hero;
-  const heroImage = String(hero?.imageUrl || '').trim();
+  const heroUrl = String(hero?.imageUrl || '').trim();
+  // Cadres vides (coherence-1) : une image du bandeau qui ne se charge pas n'y laisse rien.
+  const [heroEnPanne, setHeroEnPanne] = useState('');
+  const heroImage = heroUrl && heroEnPanne !== heroUrl ? heroUrl : '';
+  // Le fond CSS ne dit pas qu'il a échoué : une sonde (même URL, servie par le cache) le dit.
+  useEffect(() => {
+    if (!heroUrl || typeof Image === 'undefined') return undefined;
+    const sonde = new Image();
+    let actif = true;
+    sonde.onerror = () => {
+      if (actif) setHeroEnPanne(heroUrl);
+    };
+    sonde.src = heroUrl;
+    return () => {
+      actif = false;
+      sonde.onerror = null;
+    };
+  }, [heroUrl]);
   const heroFrame = normalizeGlImageFrame(hero?.frame, 'brand-hero');
   const cards = CARD_SLOT_IDS.map((id) => ({ id, ...slots?.[id] })).filter(
     (card) => String(card?.imageUrl || '').trim() || String(card?.title || '').trim(),
