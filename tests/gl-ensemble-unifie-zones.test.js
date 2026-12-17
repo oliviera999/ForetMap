@@ -496,7 +496,8 @@ test('catalogue réel : cz-p2-08 est active avec ep-I-06 (L5) ; 36 zones, toutes
   const p208 = zones.find((z) => z.zone_key === 'cz-p2-08');
   assert.equal(p208.feuillet_code, 'ep-I-06');
   assert.equal(p208.question_code, 'GQCM9305');
-  assert.deepEqual(p208.glossaire, ['GL0279', 'GL0082']);
+  // DEC-150 (chantier « projection ») : « endémique », qui porte la réponse, passe en premier.
+  assert.deepEqual(p208.glossaire, ['GL0082', 'GL0279']);
   assert.ok(Array.isArray(p208.polygone) && p208.polygone.length >= 3, 'géométrie en clair');
   // Les cinq questions réécrites, et leur thème de secours aligné sur leur catégorie.
   const parZone = Object.fromEntries(zones.map((z) => [z.zone_key, z]));

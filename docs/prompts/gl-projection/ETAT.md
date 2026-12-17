@@ -23,10 +23,10 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-projection-integr
 
 | Lot | Couloir | Vague | Attend | Banc | Modèle, effort | État |
 | --- | --- | --- | --- | --- | --- | --- |
-| `cases-textes` | donnees | 1 | — | fumée | Opus, élevé | à faire |
-| `olu-1` | olu | 1 | — | fumée | Opus, élevé | à faire |
+| `cases-textes` | donnees | 1 | — | fumée | Opus, élevé | fusionné (`e099bf368`) |
+| `olu-1` | olu | 1 | — | fumée | Opus, élevé | en cours (lancé à 7 h 20) |
 | `voile-1` | voile | 1 | — | fumée | Opus, élevé | à faire |
-| `flou-1` | ecrans | 1 | — | fumée | Opus, moyen | à faire |
+| `flou-1` | ecrans | 1 | — | fumée | Opus, moyen | en cours (lancé à 7 h 30) |
 | `css-1` | build | 1 | — | fumée | Opus, moyen | à faire |
 | `medias-2` | medias | 1 | — | fumée | Opus, moyen | à faire |
 | `projection-4` | projection | 2 | `olu-1`, `flou-1` | fumée | Opus, élevé | à faire |
@@ -39,25 +39,45 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-projection-integr
 | `icones-1` | coherence | 2 | `mascottes-2` | fumée | Opus, moyen | à faire |
 | `charte-1` | charte | 3 | tous les autres | fumée | Opus, élevé | à faire |
 
-Sessions de lot lancées : 0 sur 15. Reprises lancées : 0 sur 3.
+Sessions de lot lancées : 3 sur 15. Reprises lancées : 0 sur 3.
 
 ## Vagues
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 0 / 6 | | | | |
+| 1 | 1 / 6 | | | | |
 | 2 | 0 / 8 | | | | |
 | 3 | 0 / 1 | | | | |
 
 ## Mesures de départ du banc
 
-(scénario · classe · plateau ; carnet, écart L-G, gemmes sorts/élève, reculs lumière, voile méd/moy %, pages
-trouvées, attendus manqués) — vérificateur lancé à 7 h 10 sur `dbf8362`, en cours.
+Vérificateur sur `dbf8362` (17/12 matin). Étapes : `npm ci`, `db:init`, `test:ui` (8 123 tests), `test:content`
+(298/307, 9 ignorés), `build`, `gl:sim:db` verts. `npm test` : 7 échecs instables hors G&L (4 `remote-media` connus,
+3 `api.test.js` création de tâche 400, non reproduits seuls). `multi-appareils` passage 1 : 4/5, un 500 sur
+`POST /tenir/lancer` (`ER_LOCK_DEADLOCK` sur `gl_game_events`, `lib/glTour.js:2266`, rejeux épuisés) pendant que
+`npm test` tournait sur le même serveur MariaDB ; relancé seul, 5/5 vert (32 interblocages rejoués, aucun fatal). À
+retenir : un 5xx d'interblocage sous charge n'est pas une régression de lot.
+
+| Scénario · classe · plateau | carnet | écart L-G | gemmes sorts/élève | reculs lumière (moy · somme) | voile méd/moy % | pages trouvées | attendus manqués |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| ens.-unifié · moyenne · P1 | 60 % | -0,47 | 1,11 | 0,8 · 4 | 50 / 40 | 7,6 | voile, carnet, partGnomes |
+| ens.-unifié · moyenne · P2 | 60 % | -0,59 | 1,02 | 0,6 · 3 | 50 / 45 | 7,6 | voile, carnet, partGnomes |
+| ens.-unifié · moyenne · P3 | 20 % | 0,58 | 1,01 | 0,4 · 2 | 75 / 80 | 8,0 | voile |
+| ens.-unifié · moyenne · P4 | 20 % | -0,76 | 0,78 | 0,6 · 3 | 100 / 95 | 9,0 | voile, partGnomes, doublePlafond |
+| ens.-unifié · difficulté · P1 | 0 % | 1,18 | 0,78 | 0,8 · 4 | 0 / 10 | 7,2 | aucun |
+| ens.-unifié · difficulté · P2 | 20 % | 1,95 | 0,90 | 0,6 · 3 | 75 / 50 | 6,8 | voile, partGnomes |
+| ens.-unifié · difficulté · P3 | 40 % | -0,10 | 0,72 | 0,8 · 4 | 100 / 80 | 8,2 | voile, partGnomes |
+| ens.-unifié · difficulté · P4 | 40 % | -0,45 | 0,78 | 0,6 · 3 | 100 / 90 | 8,2 | voile, partGnomes, doublePlafond |
+| multi-appareils · moyenne · P1 (seul, n=5) | 60 % | -2,30 | 0,75 | 0,8 · 4 | 75 / 70 | 7,8 | voile, carnet, partGnomes |
+
+Alertes : seulement des avertissements (attendus d'équilibrage ci-dessus, 200 mots interdits par exécution en mode
+`souple` dans le corpus — « corbeau », « ennemi » —, interblocages rejoués). Aucun échec d'attendu.
 
 ## Journal des fusions
 
 | Heure | Lot | Commit | Banc | Remarque |
 | --- | --- | --- | --- | --- |
+| 8 h 10 | `cases-textes` | `e099bf368` | fumée vert (EU 10/10, MA 5/5, attendus = départ) | migrations `412` (descriptions, 40 cases) et `413` (corrections) ; touche `olu-64` dans `olu-lignes.json` |
 
 ## Questions pour Oliv
 
@@ -78,4 +98,16 @@ trouvées, attendus manqués) — vérificateur lancé à 7 h 10 sur `dbf8362`, 
 
 ### À relire
 
+- `cases-textes` (rapport `rapports/cases-textes.md`, « À relire par Oliv ») : deux phrases de piste **non écrites**
+  parce qu'elles recopiaient la bonne réponse (`cz-p3-06` Drosera / `QCM0636`, `cz-p4-09` pergélisol / `QCM0385`),
+  avec propositions ; textes écrits par le lot (`cz-p4-07` Bœuf musqué, retours de `QCM0275`, `QCM0197`, `QCM0366`) ;
+  points scientifiques douteux laissés tels quels : la page de la savane dit encore que les termites mangent les restes
+  des proies (proposition dans le rapport), « Tapis de glands » (« certains germeront »), lombric et lucane encore
+  `decomposeur` dans le réseau « Forêt tempérée ».
+
 ### À faire après chaque vague
+
+- Vague 1, à constater par l'orchestratrice : plus aucun ancien texte de case ; les mots du glossaire `GL0162`,
+  `GL0239`, `GL0070`, `GL0245`, `GL0015` et `GL0280` portent leur phrase en fin d'`exemple`. Rien à poser.
+- Hors chantier : les libellés d'effet des cases (`event_config_json.effects.*.label`) tutoient encore sur 16 textes
+  (P1 à P4).
