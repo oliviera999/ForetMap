@@ -584,7 +584,7 @@ export function GLProjectionCommande({
           className="gl-projection-commande__role-nom"
           aria-hidden={imageDuRole ? 'true' : undefined}
         >
-          {prenomDuRole ? `${roleDuGeste.nom} : ${prenomDuRole}` : roleDuGeste.nom}
+          {prenomDuRole ? `${roleDuGeste.nom}\u00a0: ${prenomDuRole}` : roleDuGeste.nom}
         </p>
       </div>
     ) : null;

@@ -339,7 +339,7 @@ describe('GLProjectionCommande', () => {
     monter({ tour, api: brancher({ tour }) });
     await screen.findByRole('button', { name: 'Lancer les dés' });
     expect(screen.getByTestId('gl-projection-commande-role').textContent).toBe(
-      'Gestionnaire : Inès',
+      'Gestionnaire\u00a0: Inès',
     );
   });
 

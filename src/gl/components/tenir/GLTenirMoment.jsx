@@ -262,7 +262,8 @@ export function GLTenirMoment({
   const textePlaque = (
     <p className="gl-tenir-moment__role" data-testid="gl-tenir-plaque-role">
       {plaqueDeRole(moment.rolePlaque ?? moment.role, table)}
-      {prenomDuRole ? ` : ${prenomDuRole}` : null}
+      {/* Espace insécable avant le deux-points : il ne commence jamais une ligne. */}
+      {prenomDuRole ? `\u00a0: ${prenomDuRole}` : null}
     </p>
   );
   const plaque =
