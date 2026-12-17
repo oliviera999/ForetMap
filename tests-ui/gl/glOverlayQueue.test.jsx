@@ -35,7 +35,7 @@ beforeEach(() => {
 });
 
 describe('glOverlayQueue — la file', () => {
-  test('l’ordre fixe : intro, visite d’Olu, péripétie, question, retour, verdict, dés, moment fort, gain ou badge, notification', () => {
+  test('l’ordre fixe : intro, visite d’Olu, péripétie, question, retour, verdict, dés, carte de la case, moment fort, gain ou badge, notification', () => {
     expect(GL_OVERLAY_ORDER).toEqual([
       'intro',
       'visite',
@@ -44,6 +44,7 @@ describe('glOverlayQueue — la file', () => {
       'retour',
       'verdict',
       'des',
+      'case',
       'moment',
       'gain',
       'notification',

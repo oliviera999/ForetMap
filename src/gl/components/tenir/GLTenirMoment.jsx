@@ -87,7 +87,8 @@ export function GLTenirMoment({
   retour = null,
   /**
    * Retour du jet de l'équipe (`retourDuJet`, DEC-110) : « Vous avancez de 7 cases : … », ligne
-   * d'état en tête de la carte, au-dessus du geste suivant. `null` : rien.
+   * d'état en tête de la carte, au-dessus du geste suivant ; sa `description` (celle de la case,
+   * lot case-1) en italique dessous. `null` : rien.
    */
   apresJet = null,
   /** Présences de l'équipe pour ce tour (`{ absents }`), ou `null`. */
@@ -609,6 +610,12 @@ export function GLTenirMoment({
               data-testid="gl-tenir-apres-jet"
             >
               {ligneDuJet.texte}
+            </p>
+          ) : null}
+          {/* Lot case-1 (`DEC-138`) : ce que dit la case, en italique, sous « Vous avancez de… ». */}
+          {ligneDuJet?.description ? (
+            <p className="gl-tenir-moment__jet-case" data-testid="gl-tenir-apres-jet-case">
+              {ligneDuJet.description}
             </p>
           ) : null}
           {corps}
