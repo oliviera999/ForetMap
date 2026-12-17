@@ -17,6 +17,7 @@ import {
   ligneDOluPendant,
   OLU_REPLIEE,
   lignePleine,
+  premieresFoisUneFois,
 } from '../../src/gl/hooks/useGlTenirOlu.js';
 import { GLOluBulle } from '../../src/gl/components/tenir/GLOluBulle.jsx';
 
@@ -809,5 +810,234 @@ describe('useGlTenirOlu — DEC-128', () => {
       />,
     );
     expect(bulle()).toBeNull();
+  });
+});
+
+/**
+ * DEC-139 (lot olu-1) — « Olu se tait » : la file se met en pause. La ligne en cours garde son
+ * temps restant, la file attend, les nouveaux évènements s'y ajoutent ; à la reprise, le temps
+ * restant repart, puis la file. DEC-128 tient : une ligne dépassée pendant la pause tombe.
+ */
+describe('useGlTenirOlu — la file en pause (DEC-139)', () => {
+  const LIGNES_PAUSE = [
+    { id: 'olu-pf-un', moment: 'premiere_fois', expression: 'neutre', texte: 'Première ligne.' },
+    { id: 'olu-pf-deux', moment: 'premiere_fois', expression: 'neutre', texte: 'Deuxième ligne.' },
+    {
+      id: 'olu-pf-trois',
+      moment: 'premiere_fois',
+      expression: 'neutre',
+      texte: 'Troisième ligne.',
+    },
+  ];
+  const EQUIPES = [
+    { id: 2, name: 'Gnomes A' },
+    { id: 3, name: 'Licornes B' },
+  ];
+  function BullePause({ events, enPause }) {
+    const olu = useGlTenirOlu({ gameId: 7, events, teams: EQUIPES, enPause });
+    return <GLOluBulle line={olu.line} speakerName={olu.speakerName} frozen={olu.frozen} />;
+  }
+
+  beforeEach(() => {
+    resetGlTenirOluCache();
+    apiGlMock.mockReset();
+    apiGlMock.mockResolvedValue({ lignes: LIGNES_PAUSE, moments: {} });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  async function monter() {
+    const depart = [evt(0, 'tour_ouvert')];
+    const vue = render(<BullePause events={depart} enPause={false} />);
+    await waitFor(() => expect(apiGlMock).toHaveBeenCalled());
+    await act(async () => {});
+    vi.useFakeTimers();
+    return { ...vue, depart };
+  }
+
+  test('temps gelé, file retenue, nouveaux évènements en file ; à la reprise, le reste puis la file', async () => {
+    const { rerender, depart } = await monter();
+    const lot = [
+      ...depart,
+      evt(1, 'tour_phase', { olu: [{ id: 'olu-pf-un' }, { id: 'olu-pf-deux' }] }),
+    ];
+    rerender(<BullePause events={lot} enPause={false} />);
+    expect(bulle().textContent).toContain('Première ligne.');
+    act(() => {
+      vi.advanceTimersByTime(4000);
+    });
+    // Olu se tait : rien ne passe, aussi longtemps que dure la pause.
+    rerender(<BullePause events={lot} enPause />);
+    act(() => {
+      vi.advanceTimersByTime(60000);
+    });
+    expect(bulle().textContent).toContain('Première ligne.');
+    // Un évènement arrive pendant la pause : sa ligne rejoint la file.
+    const suite = [...lot, evt(2, 'un_de_pose', { olu: [{ id: 'olu-pf-trois' }] })];
+    rerender(<BullePause events={suite} enPause />);
+    act(() => {
+      vi.advanceTimersByTime(30000);
+    });
+    expect(bulle().textContent).toContain('Première ligne.');
+    // Reprise : la première ligne finit son temps (5 s), puis la deuxième, puis la troisième.
+    rerender(<BullePause events={suite} enPause={false} />);
+    act(() => {
+      vi.advanceTimersByTime(OLU_PREMIERE_FOIS_MS - 4000 - 50);
+    });
+    expect(bulle().textContent).toContain('Première ligne.');
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
+    expect(bulle().textContent).toContain('Deuxième ligne.');
+    act(() => {
+      vi.advanceTimersByTime(OLU_PREMIERE_FOIS_MS);
+    });
+    expect(bulle().textContent).toContain('Troisième ligne.');
+  });
+
+  test('pause sans ligne en cours : les lignes arrivées attendent la reprise, puis passent aussitôt', async () => {
+    const { rerender, depart } = await monter();
+    rerender(<BullePause events={depart} enPause />);
+    const lot = [...depart, evt(1, 'un_de_pose', { olu: [{ id: 'olu-pf-un' }] })];
+    rerender(<BullePause events={lot} enPause />);
+    act(() => {
+      vi.advanceTimersByTime(20000);
+    });
+    expect(bulle()).toBeNull();
+    rerender(<BullePause events={lot} enPause={false} />);
+    expect(bulle().textContent).toContain('Première ligne.');
+  });
+
+  test('DEC-128 à la reprise : une ligne dépassée pendant la pause tombe, celle d’une autre équipe reste', async () => {
+    const { rerender, depart } = await monter();
+    const lot = [
+      ...depart,
+      evt(1, 'fouille', { olu: [{ id: 'olu-pf-un' }, { id: 'olu-pf-deux' }] }, 2),
+      evt(2, 'fouille', { olu: [{ id: 'olu-pf-trois' }] }, 3),
+    ];
+    rerender(<BullePause events={lot} enPause={false} />);
+    expect(bulle().textContent).toContain('Première ligne.');
+    rerender(<BullePause events={lot} enPause />);
+    // Les Gnomes A jouent encore pendant la pause : leurs deux lignes sont dépassées.
+    const suite = [...lot, evt(3, 'dice_roll', { total: 6 }, 2)];
+    rerender(<BullePause events={suite} enPause />);
+    act(() => {
+      vi.advanceTimersByTime(20000);
+    });
+    rerender(<BullePause events={suite} enPause={false} />);
+    expect(bulle().textContent).toContain('Troisième ligne.');
+    act(() => {
+      vi.advanceTimersByTime(OLU_PREMIERE_FOIS_MS * 3);
+    });
+    expect(bulle().textContent).toContain('Troisième ligne.');
+    expect(bulle().textContent).not.toContain('Deuxième ligne.');
+  });
+});
+
+/**
+ * DEC-139 (lot olu-1) — une ligne « première fois » désignée pour plusieurs équipes dans le même
+ * lot se dit une fois sur un écran sans équipe : sa variante `-plusieurs` avec `{n}`, sinon la
+ * première occurrence. L'écran d'une équipe ne change pas.
+ */
+describe('useGlTenirOlu — une « première fois » dite une fois (DEC-139)', () => {
+  const VOILE = { id: 'olu-pf-voile', moment: 'premiere_fois', texte: 'Voici le dé gris.' };
+  const SOUS = {
+    id: 'olu-pf-sous_le_voile',
+    moment: 'premiere_fois',
+    expression: 'pensif',
+    texte: '{equipe} est sous le voile.',
+  };
+  const PLUSIEURS = {
+    id: 'olu-pf-sous_le_voile-plusieurs',
+    moment: 'premiere_fois',
+    expression: 'pensif',
+    texte: '{n} équipes sont sous le voile.',
+  };
+  const EQUIPES = [
+    { id: 2, name: 'Gnomes A' },
+    { id: 3, name: 'Licornes B' },
+    { id: 4, name: 'Gnomes C' },
+  ];
+  const deGris = evt(1, 'voile_avance', {
+    olu: [
+      { id: 'olu-pf-voile' },
+      { id: 'olu-pf-sous_le_voile', teamId: 2 },
+      { id: 'olu-pf-sous_le_voile', teamId: 3 },
+      { id: 'olu-pf-sous_le_voile', teamId: 4 },
+    ],
+  });
+  function BulleVoile({ events, teamId = null }) {
+    const olu = useGlTenirOlu({ gameId: 7, events, teams: EQUIPES, teamId });
+    return <GLOluBulle line={olu.line} speakerName={olu.speakerName} frozen={olu.frozen} />;
+  }
+  const dites = [];
+  async function ecouter(teamId = null) {
+    dites.length = 0;
+    const depart = [evt(0, 'tour_ouvert')];
+    const { rerender } = render(<BulleVoile events={depart} teamId={teamId} />);
+    await waitFor(() => expect(apiGlMock).toHaveBeenCalled());
+    await act(async () => {});
+    vi.useFakeTimers();
+    rerender(<BulleVoile events={[...depart, deGris]} teamId={teamId} />);
+    for (let i = 0; i < 6; i += 1) {
+      const texte = bulle()?.textContent || '';
+      if (texte && dites[dites.length - 1] !== texte) dites.push(texte);
+      act(() => {
+        vi.advanceTimersByTime(OLU_PREMIERE_FOIS_MS);
+      });
+    }
+    return dites.map((t) => t.replace(/^OLU : /, ''));
+  }
+
+  beforeEach(() => {
+    resetGlTenirOluCache();
+    apiGlMock.mockReset();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  test('projection : trois équipes sous le voile → une ligne, « 3 équipes sont sous le voile. »', async () => {
+    apiGlMock.mockResolvedValue({ lignes: [VOILE, SOUS, PLUSIEURS], moments: {} });
+    expect(await ecouter()).toEqual(['Voici le dé gris.', '3 équipes sont sous le voile.']);
+  });
+
+  test('sans variante au catalogue : la première occurrence seulement', async () => {
+    apiGlMock.mockResolvedValue({ lignes: [VOILE, SOUS], moments: {} });
+    expect(await ecouter()).toEqual(['Voici le dé gris.', 'Gnomes A est sous le voile.']);
+  });
+
+  test('écran d’une équipe : inchangé, chacune entend la sienne (sauf la ligne qui la nomme)', async () => {
+    apiGlMock.mockResolvedValue({ lignes: [VOILE, SOUS, PLUSIEURS], moments: {} });
+    expect(await ecouter(3)).toEqual([
+      'Voici le dé gris.',
+      'Gnomes A est sous le voile.',
+      'Gnomes C est sous le voile.',
+    ]);
+  });
+
+  test('premieresFoisUneFois (pur) : une seule équipe, la ligne telle quelle ; sans `{equipe}`, la première', () => {
+    const e = evt(1, 'voile_avance');
+    const une = premieresFoisUneFois([{ ligne: SOUS, e, equipeId: 2 }], [SOUS, PLUSIEURS]);
+    expect(une).toEqual([{ ligne: SOUS, e, equipeId: 2 }]);
+    const sansEquipe = premieresFoisUneFois(
+      [
+        { ligne: VOILE, e, equipeId: 2 },
+        { ligne: VOILE, e, equipeId: 3 },
+      ],
+      [VOILE, { id: 'olu-pf-voile-plusieurs', texte: '{n} fois.' }],
+    );
+    expect(sansEquipe).toEqual([{ ligne: VOILE, e, equipeId: 2 }]);
+    // Sans variante, la première occurrence que l'écran sait dire.
+    const dicible = premieresFoisUneFois(
+      [
+        { ligne: SOUS, e, equipeId: 99 },
+        { ligne: SOUS, e, equipeId: 3 },
+      ],
+      [SOUS],
+      (d) => d.equipeId !== 99,
+    );
+    expect(dicible).toEqual([{ ligne: SOUS, e, equipeId: 3 }]);
   });
 });
