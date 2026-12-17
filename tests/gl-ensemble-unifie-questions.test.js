@@ -107,7 +107,8 @@ test('réglages : plafond {1: 2, 2: 3, 3: 3, 4: 3}, spirale 20 % (une question s
     4: 3,
   });
   assert.deepEqual(PLAFOND_DIFFICULTE_DEFAUT, { 1: 2, 2: 3, 3: 3, 4: 3 });
-  assert.equal(DEFAULT_GAMEPLAY.tenirQuestionsSpirale, 20);
+  // DEC-152 (16/12/2026) : une question sur dix (posé en prod le même jour).
+  assert.equal(DEFAULT_GAMEPLAY.tenirQuestionsSpirale, 10);
   assert.equal(resolvePlafondDifficulte(null, 1), 2);
   assert.equal(resolvePlafondDifficulte({ questions_difficulte_max_par_plateau: { 1: 4 } }, 1), 4);
   assert.equal(resolveSpirale({ questions_spirale: 20 }), 0.2);
