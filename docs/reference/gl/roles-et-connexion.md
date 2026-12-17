@@ -505,7 +505,7 @@ suffit de choisir l'une des deux.
 
 Pour une partie « Tenir à deux », le MJ génère depuis la console un **lien de projection** valable
 la journée (douze heures). Ouvert sur le vidéoprojecteur, il montre sur un seul écran le tour, le
-plateau, les équipes, le voile, le carnet de la classe et les derniers faits marquants — **en
+plateau, les équipes, le voile et les pages de la caravane — **en
 lecture seule**, sans aucun geste de jeu, sans aucune bourse, sans le motif d'un retrait. Ses deux
 seuls boutons changent l'affichage (« La page du jour » ou « À la prochaine séance », et « Voir le
 plateau ») ; le détail est dans le [guide du MJ](guide-du-mj.md). Le lien s'éteint à la clôture

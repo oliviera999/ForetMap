@@ -320,6 +320,13 @@ const LISTE_BLANCHE = [
     'Les équipes rencontrent ces questions sur le plateau',
     'vitrine des parents',
   ],
+  // — Projection (lot projection-4) : le bouton du parchemin de fin de tour, texte d'avant ce
+  //   chantier, que la détection voit depuis que son `onClick` n'a plus de `=>` ——————————
+  [
+    'src/gl/components/tenir/GLProjectionView.jsx',
+    'Voir le plateau',
+    'bouton de la carte « À la prochaine séance » (projection-3) : à relire par Oliv',
+  ],
   // — À relire par Oliv : phrases à réécrire au-delà du mot (rapport du lot ecrans-6) ——
   [
     'src/gl/components/GLMarketView.jsx',

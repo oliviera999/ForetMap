@@ -154,7 +154,8 @@ function fouillesEnMots(n) {
  *   dessin. »), comme sur l'écran d'équipe. « Fouiller » arme le plateau ; « Arrêter de
  *   fouiller » le désarme. La fouille d'une page qui dort ouvre sa question ici.
  * - « Nous avons fini » (lot projection-3, `DEC-129`) : quand l'équipe n'a plus de geste
- *   obligatoire, la dernière puce, avec « Main à : {équipe} » dessous. Un toucher passe la main
+ *   obligatoire, la dernière puce, en bouton secondaire (contour, lot projection-4), avec
+ *   « Main à : {équipe} » dessous. Un toucher passe la main
  *   (`equipeSuivante`, sans motif : « Passer » et son motif restent à la console). Pour la
  *   dernière équipe de l'ordre, « Puis le voile avance » : le toucher le dit à la projection
  *   (`onDerniereFinie`), qui offre alors au prof « Lancer le dé gris ». Quand le voile ne se
@@ -533,6 +534,7 @@ export function GLProjectionCommande({
       <div className="gl-projection-commande__fin" data-testid="gl-projection-commande-fin">
         <GLButton
           type="button"
+          variant="secondary"
           className="gl-projection-commande__geste"
           data-geste="fini"
           disabled={occupe}

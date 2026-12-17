@@ -60,8 +60,8 @@ vi.mock('../../src/gl/components/mj/GLTourJournal.jsx', () => ({
 }));
 
 import {
+  CARTE_SANS_PAGE,
   GLProjectionView,
-  OLU_ERREUR_APPEL,
   PROJECTION_FERMEE,
   erreurDOluEnProjection,
   mentionsDEquipe,
@@ -177,11 +177,14 @@ describe('GLProjectionView', () => {
     expect(props.tenirLayers.voilePosition).toBe(8);
     expect(props.tenirLayers.carnet.total).toBe(3);
     expect(props.markers).toHaveLength(2);
-    expect(screen.getByText(/le voile est à la case 9/)).toBeTruthy();
+    expect(screen.getByTestId('gl-projection-voile').textContent).toBe('voile : case 9');
     expect(screen.getByText(/case 2/)).toBeTruthy();
-    expect(screen.getByText('dort encore')).toBeTruthy();
-    expect(screen.getByText('pâlie')).toBeTruthy();
-    expect(screen.getByText(/^tenue/).textContent).toBe('tenue par Les Lucioles');
+    // Le carnet en jetons (projection-4, `DEC-137`) : l'état en mots est le nom du jeton, lu et
+    // pas écrit.
+    expect(screen.getByRole('img', { name: 'dort encore' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'pâlie' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'tenue par Les Lucioles' })).toBeTruthy();
+    expect(screen.queryByText('dort encore')).toBeNull();
     expect(document.body.textContent).not.toMatch(/endormie|palie\b|revelee|trouvee|reparee/);
   });
 
@@ -264,7 +267,9 @@ describe('GLProjectionView', () => {
       return Promise.resolve(null);
     });
     render(<GLProjectionView gameId={9} token="jeton-projection" refreshKey={0} />);
-    await waitFor(() => expect(screen.getByText('Tropiques africains')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Le prof ouvre bientôt le tour.')).toBeTruthy());
+    // Le bandeau ne dit plus le titre du monde (projection-4, `DEC-137`).
+    expect(screen.queryByText('Tropiques africains')).toBeNull();
     // Aucun tour ouvert : les mêmes mots que l'écran d'équipe, jamais « en attente ».
     expect(screen.getByTestId('gl-projection-tour').textContent).toBe(
       'Le prof ouvre bientôt le tour.',
@@ -331,11 +336,13 @@ describe('GLProjectionView', () => {
         return Promise.resolve(null);
       });
 
-    test('« Activer le son » dans le bandeau ; après le clic, il disparaît et le choix est mémorisé', async () => {
+    test('« Activer le son » dans les outils du bas de la colonne ; après le clic, il disparaît et le choix est mémorisé', async () => {
       partie();
       render(<GLProjectionView gameId={9} token="t" />);
       const lecteur = await screen.findByTestId('gl-plateau-music');
-      expect(lecteur.closest('.gl-projection__banner')).toBeTruthy();
+      // Lot projection-4 : les outils quittent le bandeau, en petit sous le carnet.
+      expect(lecteur.closest('.gl-projection__banner')).toBeNull();
+      expect(lecteur.closest('.gl-projection__outils')).toBeTruthy();
       expect(lecteur).toHaveAttribute('data-son', 'a-activer');
       // Aucune lecture avant le geste : la piste n'est même pas cherchée.
       expect(plateauAudioMock).not.toHaveBeenCalled();
@@ -475,7 +482,7 @@ describe('GLProjectionView', () => {
     const PAGE = { titre: 'Premier pays. Un oiseau bleu.', texte: 'Le chemin continue.' };
     const texteVisible = () => screen.getByTestId('gl-projection').textContent;
 
-    test('pendant le jeu : bandeau, plateau, équipes en pastilles, carnet en pages, trois faits', async () => {
+    test('pendant le jeu : bandeau d’une ligne, plateau, équipes en pastilles, carnet en jetons, plus de faits (projection-4)', async () => {
       partie({ lumiere: { active: true, total: 12, palier: 100 } });
       render(<GLProjectionView gameId={9} token="t" />);
       await waitFor(() => expect(screen.getByTestId('stub-board')).toBeTruthy());
@@ -483,16 +490,16 @@ describe('GLProjectionView', () => {
       expect(racine.dataset.vue).toBe('plateau');
       expect(racine.classList.contains('gl-projection--carte')).toBe(false);
 
-      // Bandeau : le monde (jamais le nom de la partie), le tour et sa phase en mots d'élève,
-      // le sablier.
-      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
-        'Premier monde · Tropiques africains',
-      );
+      // Bandeau (lot projection-4, `DEC-137`) : plus de titre du monde (le cartouche peint du
+      // plateau le dit), jamais le nom de la partie ; le tour et sa phase en mots d'élève, la case
+      // du voile, le sablier.
+      expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
+      expect(texteVisible()).not.toContain('Tropiques africains');
       expect(texteVisible()).not.toContain('Classe 6e');
-      expect(screen.getByTestId('gl-projection-tour').textContent).toBe(
-        'Tour 3 · À vous de jouer · le voile est à la case 2',
-      );
-      expect(screen.getByTestId('gl-sablier-phase')).toBeTruthy();
+      const bandeau = racine.querySelector('.gl-projection__banner');
+      expect(screen.getByTestId('gl-projection-tour').textContent).toBe('Tour 3 · À vous de jouer');
+      expect(within(bandeau).getByTestId('gl-projection-voile').textContent).toBe('voile : case 2');
+      expect(within(bandeau).getByTestId('gl-sablier-phase')).toBeTruthy();
 
       // À droite : une pastille par équipe (mascotte, nom, case, ce qui la concerne).
       const pastilles = [...racine.querySelectorAll('.gl-projection__team')];
@@ -514,22 +521,29 @@ describe('GLProjectionView', () => {
       expect(jauge.getAttribute('max')).toBe('100');
       expect(jauge.getAttribute('value')).toBe('12');
 
-      // Le carnet en pages : le titre une fois trouvée, jamais l'indice ; l'état en mots.
-      const pages = [...racine.querySelectorAll('.gl-projection__page')];
-      expect(pages.map((p) => p.textContent)).toEqual([
-        'Page 1dort encore',
-        'Un oiseau bleutrouvée par Les Racines',
-        'La colonnetenue par Les Crinières',
+      // Le carnet en jetons (`DEC-137`) : un par page, son état en mots pour un lecteur d'écran
+      // (lu, pas écrit), jamais l'indice ; le titre du carnet ne change pas.
+      const carnet = screen.getByTestId('gl-projection-carnet');
+      expect(within(carnet).getByRole('heading').textContent).toBe(
+        'Les pages de la caravane · 1 tenue sur 3',
+      );
+      const jetons = within(carnet).getAllByTestId('gl-projection-jeton');
+      expect(jetons.map((j) => j.className.replace('gl-projection__jeton ', ''))).toEqual([
+        'gl-projection__jeton--dort',
+        'gl-projection__jeton--trouvee',
+        'gl-projection__jeton--tenue',
       ]);
+      expect(
+        within(carnet)
+          .getAllByRole('img')
+          .map((i) => i.getAttribute('aria-label')),
+      ).toEqual(['dort encore', 'trouvée par Les Racines', 'tenue par Les Crinières']);
+      expect(carnet.textContent).toBe('Les pages de la caravane · 1 tenue sur 3');
       expect(texteVisible()).not.toContain('Là où');
 
-      // En bas : les trois derniers faits marquants, pas le journal entier.
-      expect(
-        within(screen.getByTestId('gl-projection-faits')).getByTestId('stub-journal'),
-      ).toBeTruthy();
-      const journal = journalMock.mock.calls.at(-1)[0];
-      expect(journal.marquants).toBe(true);
-      expect(journal.limit).toBe(3);
+      // Plus de pied « faits marquants » pendant le tour (`DEC-137`).
+      expect(screen.queryByTestId('gl-projection-faits')).toBeNull();
+      expect(journalMock).not.toHaveBeenCalled();
 
       // Rien à toucher pendant le jeu (hors « Activer le son », une fois par poste, lot
       // ecrans-5), et aucun mot interdit.
@@ -567,6 +581,12 @@ describe('GLProjectionView', () => {
       expect(screen.queryByTestId('gl-projection-faits')).toBeNull();
       // Le bandeau reste : la classe lit « Tour terminé ».
       expect(screen.getByTestId('gl-projection-tour').textContent).toContain('Tour 3 · Terminé');
+      // En bas à droite du parchemin : « Voir le plateau » (projection-4, étape 9).
+      expect(
+        carte.querySelector(
+          '.gl-projection__carte-pied [data-testid="gl-projection-voir-plateau"]',
+        ),
+      ).not.toBeNull();
 
       fireEvent.click(screen.getByRole('button', { name: 'Voir le plateau' }));
       expect(screen.queryByTestId('gl-projection-accroche')).toBeNull();
@@ -576,6 +596,17 @@ describe('GLProjectionView', () => {
       fireEvent.click(screen.getByRole('button', { name: 'À la prochaine séance' }));
       expect(screen.getByTestId('gl-projection-accroche')).toBeTruthy();
       expect(screen.queryByTestId('stub-board')).toBeNull();
+    });
+
+    test('à la clôture, sans page du jour : « La caravane se repose. À la prochaine séance ! »', async () => {
+      partie({ phase: 'clos', passeur: null });
+      render(<GLProjectionView gameId={9} token="t" />);
+      const carte = await screen.findByTestId('gl-projection-accroche');
+      expect(within(carte).getByTestId('gl-projection-carte-repos').textContent).toBe(
+        CARTE_SANS_PAGE,
+      );
+      expect(CARTE_SANS_PAGE).toBe('La caravane se repose. À la prochaine séance !');
+      expect(findForbiddenString(carte.textContent)).toBeNull();
     });
 
     test('DEC-116 : le texte de la page se lit en Markdown, sans astérisque ni lien', async () => {
@@ -645,21 +676,29 @@ describe('GLProjectionView', () => {
       expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Activer le son']);
     });
 
-    test('au camp : pas de carte d’office ; « Ce qui change » prend la place des faits marquants', async () => {
+    test('au camp : la carte du camp d’office — le monde, la page du jour, « Ce qui change » (projection-4)', async () => {
       partie({ phase: 'clos', status: 'ended', passeur: PAGE });
       render(<GLProjectionView gameId={9} token="t" />);
-      await waitFor(() => expect(screen.getByTestId('stub-board')).toBeTruthy());
+      const carte = await screen.findByTestId('gl-projection-camp');
       expect(screen.queryByTestId('gl-projection-accroche')).toBeNull();
       expect(screen.queryByTestId('stub-journal')).toBeNull();
-      // L'appel peut partir après l'affichage du plateau (CI chargée) : on l'attend.
+      // La carte du camp porte le monde et son chapitre (`titreDeProjection`, `DEC-117`).
+      expect(within(carte).getByRole('heading', { level: 2 }).textContent).toBe(
+        'Premier monde · Tropiques africains',
+      );
+      expect(carte.textContent).toContain('Le chemin continue.');
+      // « Ce qui change » est passé du pied « faits » à la carte du camp.
       await waitFor(() =>
         expect(
           apiGlMock.mock.calls.some(([p]) => p === '/api/gl/games/9/tenir/ce-qui-change'),
         ).toBe(true),
       );
-      // La page du jour reste à portée d'un clic.
-      fireEvent.click(screen.getByRole('button', { name: 'La page du jour' }));
-      expect(screen.getByTestId('gl-projection-page').textContent).toContain('Le chemin continue.');
+      expect(screen.queryByTestId('gl-projection-faits')).toBeNull();
+      // Le plateau reste à portée d'un clic, et la carte se rouvre.
+      fireEvent.click(screen.getByRole('button', { name: 'Voir le plateau' }));
+      expect(screen.getByTestId('stub-board')).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: 'Premier monde · Tropiques africains' }));
+      expect(screen.getByTestId('gl-projection-camp')).toBeTruthy();
     });
 
     // Lot ecrans-2, étape 2 : la pastille de l'équipe que le vent a posée le dit, jusqu'à son jet.
@@ -677,39 +716,44 @@ describe('GLProjectionView', () => {
     describe('erreur du jour d’Olu', () => {
       const ERREUR = { id: 'olu-55', texte: 'Au pôle Nord, on croise des manchots.' };
       const CORRECTION = 'Les manchots vivent dans l’hémisphère Sud.';
-      const bloc = () => screen.queryByTestId('gl-projection-olu');
+      // Lot projection-4 (`DEC-139`) : un seul Olu, sous le plateau — la bêtise du jour est la
+      // ligne de fond de sa bulle, comme sur la tablette (`ligneErreurDuJour`, `GLOluBetise`).
+      const bloc = () => document.querySelector('[data-betise="true"]');
 
       test.each(['ouverture', 'jeu'])(
-        'en %s : la phrase et l’appel, sans la correction',
+        'en %s : « La bêtise du jour » et la phrase, sans la correction, dans la bulle unique',
         async (phase) => {
           partie({ phase, tourEnPlus: { oluErreur: ERREUR, oluCorrigeTeamId: null } });
           render(<GLProjectionView gameId={9} token="t" />);
           await waitFor(() => expect(bloc()).toBeTruthy());
-          expect(screen.getByTestId('gl-projection-olu-phrase').textContent).toBe(
-            'Olu : « Au pôle Nord, on croise des manchots. »',
-          );
-          expect(bloc().textContent).toContain("Une bêtise s'est glissée. Qui la trouve ?");
+          expect(screen.getByTestId('gl-olu-betise-titre').textContent).toBe('La bêtise du jour');
+          expect(screen.getByTestId('gl-olu-betise-texte').textContent).toBe(ERREUR.texte);
           expect(bloc().textContent).not.toContain('hémisphère');
-          expect(screen.getByTestId('gl-projection').classList.contains('gl-projection--olu')).toBe(
-            true,
-          );
+          // Un seul Olu : l'ancien bloc au-dessus du plateau a disparu.
+          expect(screen.queryByTestId('gl-projection-olu')).toBeNull();
+          expect(document.querySelectorAll('[data-testid="gl-olu-bulle"]')).toHaveLength(1);
+          expect(
+            screen.getByTestId('gl-projection-sous').contains(screen.getByTestId('gl-olu-bulle')),
+          ).toBe(true);
+          expect(
+            within(screen.getByTestId('gl-projection-cote')).queryByTestId('gl-olu-bulle'),
+          ).toBeNull();
           expect(findForbiddenString(bloc().textContent)).toBeNull();
         },
       );
 
-      test('trouvée : le nom de l’équipe, puis la correction en italique', async () => {
+      test('trouvée : « {équipe} a trouvé : {correction} » sous la phrase', async () => {
         partie({
           tourEnPlus: { oluErreur: { ...ERREUR, correction: CORRECTION }, oluCorrigeTeamId: 7 },
         });
         render(<GLProjectionView gameId={9} token="t" />);
         await waitFor(() => expect(bloc()).toBeTruthy());
-        const correction = screen.getByTestId('gl-projection-olu-correction');
-        expect(correction.textContent).toBe(`Les Racines a trouvé : ${CORRECTION}`);
-        expect(correction.querySelector('em').textContent).toBe(CORRECTION);
-        expect(bloc().textContent).not.toContain('Qui la trouve');
+        expect(screen.getByTestId('gl-olu-betise-trouvee').textContent).toBe(
+          `Les Racines a trouvé : ${CORRECTION}`,
+        );
       });
 
-      test('au souffle : le bloc s’efface', async () => {
+      test('au souffle : la bêtise s’efface', async () => {
         partie({
           phase: 'souffle',
           tourEnPlus: { oluErreur: { ...ERREUR, correction: CORRECTION }, oluCorrigeTeamId: 7 },
@@ -719,7 +763,7 @@ describe('GLProjectionView', () => {
         expect(bloc()).toBeNull();
       });
 
-      test('à la clôture : la carte prime ; sur le plateau, la correction seule', async () => {
+      test('à la clôture : la carte prime ; sur le plateau, plus de bêtise (comme la tablette)', async () => {
         partie({
           phase: 'clos',
           passeur: PAGE,
@@ -729,8 +773,7 @@ describe('GLProjectionView', () => {
         await screen.findByTestId('gl-projection-accroche');
         expect(bloc()).toBeNull();
         fireEvent.click(screen.getByRole('button', { name: 'Voir le plateau' }));
-        expect(bloc().dataset.etat).toBe('correction');
-        expect(bloc().textContent).toBe(CORRECTION);
+        expect(bloc()).toBeNull();
       });
 
       test('sans erreur servie (réglage coupé, marche 2 pas montée) : rien', async () => {
@@ -738,9 +781,6 @@ describe('GLProjectionView', () => {
         render(<GLProjectionView gameId={9} token="t" />);
         await waitFor(() => expect(screen.getByTestId('stub-board')).toBeTruthy());
         expect(bloc()).toBeNull();
-        expect(screen.getByTestId('gl-projection').classList.contains('gl-projection--olu')).toBe(
-          false,
-        );
       });
 
       test('erreurDOluEnProjection : jamais la correction avant le geste du prof', () => {
@@ -1569,42 +1609,78 @@ describe('GLProjectionView — la colonne (lot L4b)', () => {
     glOverlayQueue.reset();
   });
 
-  test('le bandeau, les compteurs, les cases à venir, Olu, les pages qui attendent un lecteur', async () => {
+  test('le bandeau, « ensuite », les compteurs, les cases à venir, Olu sous le plateau (projection-4)', async () => {
     partie();
     render(<GLProjectionView gameId={9} token="t" />);
     await waitFor(() => expect(screen.getByTestId('gl-projection-action')).toBeTruthy());
     expect(screen.getByTestId('gl-projection-action').textContent).toBe(
       'Licornes A : lancez les dés',
     );
-    expect(screen.getByTestId('gl-projection-ordre').textContent).toBe('Puis : Gnomes B');
+    // Plus de « Puis : … » : l'équipe qui joue après l'équipe active porte « ensuite ».
+    expect(screen.queryByTestId('gl-projection-ordre')).toBeNull();
+    const ensuite = screen.getByTestId('gl-projection-ensuite');
+    expect(ensuite.textContent).toBe('ensuite');
+    expect(ensuite.closest('.gl-projection__team')).toHaveAttribute('data-team-id', '5');
+    expect(screen.getAllByTestId('gl-projection-ensuite')).toHaveLength(1);
+    // Les équipes dans l'ordre du tour, l'active cerclée.
+    const equipes = [...document.querySelectorAll('.gl-projection__team')];
+    expect(equipes.map((e) => e.dataset.teamId)).toEqual(['3', '5']);
+    expect(equipes[0]).toHaveClass('is-active');
     expect(screen.getByTestId('gl-projection-sablier-equipe').textContent).toMatch(/2:\d\d/);
-    // Les pastilles : dés lancés, fouilles restantes.
+    // Les pastilles : mentions et compteurs sur une même ligne.
     const compteurs = screen.getAllByTestId('gl-projection-compteurs').map((c) => c.textContent);
-    expect(compteurs).toEqual(['2 fouilles restantes', 'dés lancés1 fouille restante']);
-    // Les cases à venir de l'équipe active, avec l'effet du noyau.
+    expect(compteurs).toEqual(['2 fouilles restantes', 'dés lancés', '1 fouille restante']);
+    // Les cases à venir de l'équipe active, avec l'effet du noyau, dans l'étage élastique.
     const aVenir = screen.getByTestId('gl-projection-cases-a-venir');
+    expect(aVenir.closest('[data-testid="gl-projection-elastique"]')).toHaveAttribute(
+      'data-sorte',
+      'cases',
+    );
     expect(aVenir.textContent).toContain('Brume du col');
     expect(aVenir.textContent).toContain(tenirCaseEffetSummary(BRUME, 'unicorn'));
-    // Olu commente le dernier évènement, dans la colonne.
+    // Avant le jet, les cases à venir ont la place : « Pages à faire tenir » attend.
+    expect(screen.queryByTestId('gl-projection-pages-en-attente')).toBeNull();
+    // Olu commente le dernier évènement, sous le plateau (plus dans la colonne).
     await waitFor(() =>
       expect(screen.getByTestId('gl-projection-olu-bulle').textContent).toContain(
         'Gnomes B avance de 4 cases.',
       ),
     );
     expect(
-      within(screen.getByTestId('gl-projection-cote')).getByTestId('gl-projection-olu-bulle'),
+      within(screen.getByTestId('gl-projection-sous')).getByTestId('gl-projection-olu-bulle'),
     ).toBeTruthy();
-    // Sous le carnet : la page des Gnomes attend une équipe des Licornes.
-    expect(screen.getByTestId('gl-projection-pages-en-attente').textContent).toContain(
-      'La source : une équipe des Licornes peut la faire tenir.',
-    );
-    // Les faits marquants : trois.
-    expect(journalMock.mock.calls.at(-1)[0]).toMatchObject({ limit: 3, marquants: true });
-    // Jamais un indice, une bourse, un mot interdit.
+    expect(
+      within(screen.getByTestId('gl-projection-cote')).queryByTestId('gl-projection-olu-bulle'),
+    ).toBeNull();
+    // Plus de faits marquants pendant le tour.
+    expect(screen.queryByTestId('gl-projection-faits')).toBeNull();
+    // Jamais un indice (lecture seule, D7), une bourse, un mot interdit.
     const texte = screen.getByTestId('gl-projection').textContent;
     expect(texte).not.toMatch(/Sous la grande pierre|Là où l’eau chante|bourse/i);
+    expect(screen.queryByTestId('gl-projection-indices')).toBeNull();
     expect(document.querySelector('.gl-tenir-bourse')).toBeNull();
     expect(findForbiddenString(texte)).toBe(null);
+  });
+
+  test('après le jet de l’équipe active : « Pages à faire tenir » prend l’étage élastique', async () => {
+    partie({ question: true });
+    // La question posée tient le plateau : on la retire pour ne garder que l'après-jet.
+    const base = apiGlMock.getMockImplementation();
+    apiGlMock.mockImplementation(async (path) => {
+      const data = await base(path);
+      if (path === '/api/gl/games/9/tenir/tour') data.round.questionsEnAttente = [];
+      return data;
+    });
+    render(<GLProjectionView gameId={9} token="t" />);
+    const attente = await screen.findByTestId('gl-projection-pages-en-attente');
+    expect(attente.textContent).toContain(
+      'La source : une équipe des Licornes peut la faire tenir.',
+    );
+    expect(attente.closest('[data-testid="gl-projection-elastique"]')).toHaveAttribute(
+      'data-sorte',
+      'pages',
+    );
+    expect(screen.queryByTestId('gl-projection-cases-a-venir')).toBeNull();
   });
 
   test('Olu se tait pendant une péripétie, et revient ensuite', async () => {
@@ -1737,12 +1813,14 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
     compteSession.current = { token: 'jeton-prof', auth: { userType: 'gl_admin' } };
   });
 
-  test('le plateau entier se touche : la commande a sa cellule, hors du plateau (projection-3)', async () => {
+  test('le plateau entier se touche : la commande est le premier étage de la colonne (projection-4)', async () => {
     partie();
     render(<GLProjectionView gameId={9} token="t" />);
     await screen.findByRole('button', { name: 'Lancer les dés' });
-    expect(screen.getByTestId('gl-projection')).toHaveClass('gl-projection--pilotee');
+    // Plus de variante de grille pilotée : la commande ne pousse jamais le plateau.
+    expect(screen.getByTestId('gl-projection')).not.toHaveClass('gl-projection--pilotee');
     const cellule = screen.getByTestId('gl-projection-pilotage');
+    expect(screen.getByTestId('gl-projection-cote').firstElementChild).toBe(cellule);
     expect(within(cellule).getByTestId('gl-projection-commande')).toBeTruthy();
     expect(
       within(screen.getByTestId('gl-projection-board')).queryByTestId('gl-projection-commande'),
@@ -1787,15 +1865,13 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
     });
     render(<GLProjectionView gameId={9} token="t" />);
     const aLire = await screen.findByTestId('gl-projection-page-a-lire');
-    // En haut de la colonne, avec les gestes : plus dans le bas de la colonne.
+    // Dans l'étage élastique de la colonne (projection-4), touchable au tableau.
     expect(
-      within(screen.getByTestId('gl-projection-pilotage')).getByTestId('gl-projection-page-a-lire'),
-    ).toBe(aLire);
-    expect(
-      within(screen.getByTestId('gl-projection-cote')).queryByTestId(
-        'gl-projection-pages-en-attente',
+      within(screen.getByTestId('gl-projection-elastique')).getByTestId(
+        'gl-projection-page-a-lire',
       ),
-    ).toBeNull();
+    ).toBe(aLire);
+    expect(screen.getAllByTestId('gl-projection-pages-en-attente')).toHaveLength(1);
     fireEvent.click(aLire);
     const lecteurs = screen.getByTestId('gl-projection-lecteurs');
     expect(
@@ -1821,6 +1897,8 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
       render(<GLProjectionView gameId={9} token="t" />);
       const bloc = await screen.findByTestId('gl-projection-olu-designer');
       expect(bloc).toHaveTextContent("Qui l'a trouvée ?");
+      // Sous la bulle d'Olu, sous le plateau (projection-4).
+      expect(screen.getByTestId('gl-projection-sous').contains(bloc)).toBe(true);
       expect(
         within(bloc)
           .getAllByRole('button')
@@ -1844,14 +1922,15 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
       expect(await screen.findByTestId('gl-projection-olu-designer')).toBeTruthy();
     });
 
-    test('lecture seule : l’appel, sans bouton', async () => {
+    test('lecture seule : la bêtise dans la bulle d’Olu, sans bouton', async () => {
       compteSession.current = null;
       partie({ tour: leTour({ round: { oluErreur } }) });
       render(<GLProjectionView gameId={9} token="t" />);
-      const olu = await screen.findByTestId('gl-projection-olu');
+      const olu = await screen.findByTestId('gl-projection-olu-bulle');
       await act(async () => {});
-      expect(olu).toHaveTextContent(OLU_ERREUR_APPEL);
+      expect(within(olu).getByTestId('gl-olu-betise-texte')).toHaveTextContent(oluErreur.texte);
       expect(within(olu).queryByRole('button')).toBeNull();
+      expect(screen.queryByTestId('gl-projection-olu-designer')).toBeNull();
     });
 
     test('désignée : « {équipe} a trouvé : {correction} », plus de bouton', async () => {
@@ -1864,7 +1943,7 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
         }),
       });
       render(<GLProjectionView gameId={9} token="t" />);
-      const correction = await screen.findByTestId('gl-projection-olu-correction');
+      const correction = await screen.findByTestId('gl-olu-betise-trouvee');
       expect(correction).toHaveTextContent('Gnomes B a trouvé : Ce ne sont pas des plantes.');
       expect(screen.queryByTestId('gl-projection-olu-designer')).toBeNull();
     });
@@ -2140,6 +2219,98 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
     await waitFor(() =>
       expect(screen.getByTestId('gl-projection-board')).not.toHaveClass('is-armee'),
     );
+  });
+
+  // Lot projection-4, étape 11 (`DEC-148`) : au tableau, pendant la fouille de l'équipe active,
+  // ses indices dans la colonne ; la liste part avec la fin de la fouille.
+  test('au tableau, pendant la fouille : « Les indices de {équipe} », numérotés ; partis à la fin de la fouille', async () => {
+    const carnet = {
+      tenues: 0,
+      total: 3,
+      pages: [
+        { zoneKey: 'z1', indice: 'Sous la grande pierre plate.', etat: 'endormie' },
+        { zoneKey: 'z2', indice: 'Là où l’eau chante.', etat: 'trouvee' },
+        { zoneKey: 'z3', indice: 'Au pied du baobab.', etat: 'revelee' },
+      ],
+      empreintes: [],
+      kraa: null,
+    };
+    partie({ tour: leTour({ aLance: true }), carnet });
+    render(<GLProjectionView gameId={9} token="t" />);
+    const fouiller = await screen.findByRole('button', { name: /Fouiller/ });
+    expect(screen.queryByTestId('gl-projection-indices')).toBeNull();
+    act(() => {
+      fireEvent.click(fouiller);
+    });
+    const indices = await screen.findByTestId('gl-projection-indices');
+    expect(within(indices).getByRole('heading').textContent).toBe('Les indices de Licornes A');
+    // Les pages qui dorment encore, dans l'ordre du carnet, texte entier (la trouvée n'y est pas).
+    expect(
+      within(indices)
+        .getAllByTestId('gl-projection-indice')
+        .map((l) => l.textContent),
+    ).toEqual(['1Sous la grande pierre plate.', '2Au pied du baobab.']);
+    expect(indices.closest('[data-testid="gl-projection-elastique"]')).toHaveAttribute(
+      'data-sorte',
+      'indices',
+    );
+    // Aucun polygone, aucune zone, aucun « chaud / froid » de plus.
+    expect(boardMock.mock.calls.at(-1)[0].showPlateauZones).toBe(false);
+    // « Arrêter de fouiller » : la liste part.
+    fireEvent.click(screen.getByRole('button', { name: 'Arrêter de fouiller' }));
+    await waitFor(() => expect(screen.queryByTestId('gl-projection-indices')).toBeNull());
+  });
+
+  test('surface « Tablettes » : jamais d’indices au tableau (D7)', async () => {
+    const carnet = {
+      tenues: 0,
+      total: 1,
+      pages: [{ zoneKey: 'z1', indice: 'Sous la grande pierre plate.', etat: 'endormie' }],
+      empreintes: [],
+      kraa: null,
+    };
+    partie({ tour: leTour({ aLance: true, surface: 'tablette' }), carnet });
+    render(<GLProjectionView gameId={9} token="t" />);
+    await waitFor(() => expect(screen.getByTestId('stub-board')).toBeTruthy());
+    await act(async () => {});
+    expect(screen.queryByTestId('gl-projection-indices')).toBeNull();
+    expect(screen.getByTestId('gl-projection').textContent).not.toContain('Sous la grande pierre');
+  });
+
+  // Lot projection-4, étape 8 (`DEC-141`) : en lecture seule, une question de zone ou de lecture
+  // posée sur une tablette floute le plateau, sous une carte neutre — jamais l'énoncé.
+  test('lecture seule, question de zone sur une tablette : plateau flouté, carte neutre, jamais l’énoncé', async () => {
+    compteSession.current = null;
+    const maintenant = Date.now();
+    partie({
+      tour: leTour({ aLance: true, surface: 'tablette' }),
+      events: [
+        {
+          id: 1,
+          eventType: 'tour_ouvert',
+          payload: { roundNumber: 2 },
+          createdAt: new Date(maintenant - 60000).toISOString(),
+        },
+        {
+          id: 2,
+          teamId: 5,
+          eventType: 'fouille',
+          payload: { verdict: 'zone', zoneKey: 'z1', questionCode: 'GQ-1' },
+          createdAt: new Date(maintenant - 2000).toISOString(),
+        },
+      ],
+    });
+    render(<GLProjectionView gameId={9} token="t" />);
+    const carte = await screen.findByTestId('gl-projection-question-neutre');
+    expect(carte).toHaveAttribute('data-kind', 'zone');
+    expect(within(carte).getByRole('heading').textContent).toBe('Question de la zone · Gnomes B');
+    expect(carte.textContent).toContain(
+      "L'équipe répond sur sa tablette. Parlez-en ensemble, puis choisissez.",
+    );
+    expect(screen.getByTestId('gl-projection-board')).toHaveClass('is-question-ouverte');
+    expect(screen.getByTestId('gl-plateau-music')).toHaveAttribute('data-attenue', 'true');
+    expect(screen.queryByTestId('gl-projection-question')).toBeNull();
+    expect(findForbiddenString(carte.textContent)).toBeNull();
   });
 
   test('une question présentée par la console : lecture seule, aucun bouton de réponse', async () => {

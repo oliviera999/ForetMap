@@ -4,7 +4,8 @@ const { createTenirGame, importExempleChasse } = require('../tests/helpers/glTen
 
 // Chantier « écrans de séance », étape 3 — la projection en mode tableau, à 1920×1080.
 // Une grille plein écran lue du fond de la salle : bandeau, plateau, équipes en pastilles,
-// carnet en pages, trois faits marquants. Rien ne défile, rien ne se touche pendant le jeu.
+// carnet en jetons (lot projection-4 : plus de titre du monde ni de faits marquants pendant le
+// tour, `DEC-137`). Rien ne défile, rien ne se touche pendant le jeu.
 // À la clôture du tour, la carte « À la prochaine séance » remplace l'écran.
 // Captures : docs/captures/ecrans-de-seance/apres/projection-*.png.
 
@@ -47,7 +48,7 @@ async function mesures(page) {
       carte: boite('.gl-projection__carte'),
       coteCoupe: cote ? cote.scrollHeight - cote.clientHeight : null,
       corps: parseFloat(getComputedStyle(document.querySelector('.gl-projection')).fontSize),
-      titre: parseFloat(getComputedStyle(document.querySelector('.gl-projection h1')).fontSize),
+      titres: document.querySelectorAll('.gl-projection h1').length,
     };
   });
 }
@@ -128,10 +129,10 @@ test.describe('GL — projection, mode tableau', () => {
       await expect(pastille).toContainText(`case ${3 + i * 2}`);
       await expect(pastille.locator('.gl-mascot-avatar')).toBeVisible();
     }
-    // Le carnet de la classe en pages : des états en mots, jamais un indice.
-    const pages = page.locator('.gl-projection__page');
-    expect(await pages.count()).toBeGreaterThan(0);
-    await expect(pages.first()).toContainText('dort encore');
+    // Le carnet de la classe en jetons : l'état en mots pour un lecteur d'écran, jamais un indice.
+    const jetons = page.getByTestId('gl-projection-jeton');
+    expect(await jetons.count()).toBeGreaterThan(0);
+    await expect(jetons.first().getByRole('img')).toHaveAttribute('aria-label', 'dort encore');
     await expect(page.getByTestId('gl-projection-carnet')).not.toContainText('Là où');
     // Rien à toucher pendant le jeu : les cases du plateau elles-mêmes ne sont plus des boutons.
     // Seule exception (lot ecrans-5) : « Activer le son », touché une fois sur le poste.
@@ -144,18 +145,18 @@ test.describe('GL — projection, mode tableau', () => {
 
     const jeu = await mesures(page);
     sansDefilement(jeu);
-    // Corps de texte lisible du fond de la salle, titres au double.
-    expect(jeu.corps).toBeGreaterThanOrEqual(20);
+    // Corps de texte lisible du fond de la salle ; plus de titre du monde au bandeau.
+    expect(jeu.corps).toBeGreaterThanOrEqual(14);
     expect(jeu.corps).toBeLessThanOrEqual(32);
-    expect(jeu.titre).toBeCloseTo(jeu.corps * 2, 0);
-    // Le plateau à gauche, sur environ 70 % de la largeur ; la colonne à droite, sans coupe.
+    expect(jeu.titres).toBe(0);
+    // Le plateau à gauche, sur les trois quarts de la largeur (colonne de 24 vw) ; la colonne à
+    // droite, sans coupe ; plus de pied « faits » pendant le tour.
     expect(jeu.plateau.x).toBeLessThan(40);
-    expect(jeu.plateau.w / jeu.vue.w).toBeGreaterThan(0.62);
-    expect(jeu.plateau.w / jeu.vue.w).toBeLessThan(0.72);
+    expect(jeu.plateau.w / jeu.vue.w).toBeGreaterThan(0.7);
     expect(jeu.image.h).toBeGreaterThan(jeu.vue.h * 0.55);
     expect(jeu.cote.x).toBeGreaterThan(jeu.plateau.droite - 1);
     expect(jeu.coteCoupe, 'la colonne de droite tient sans défiler').toBeLessThanOrEqual(1);
-    expect(jeu.faits.bas).toBeLessThanOrEqual(jeu.vue.h);
+    expect(jeu.faits).toBeNull();
     await page.screenshot({ path: `${CAPTURES}/projection-1920x1080.png` });
 
     // --- Le souffle : le voile avance et pâlit la peinture ; le fait marquant paraît en bas -----
@@ -175,11 +176,8 @@ test.describe('GL — projection, mode tableau', () => {
     await expect(plateau.locator('.gl-board-marker__emoji')).toHaveCount(0);
     expect(await plateau.locator('.gl-board-marker--grave').count()).toBeGreaterThan(0);
     await expect(plateau.getByTestId('gl-board-mascot-fanion')).toHaveCount(ctx.teams.length);
-    const faits = page.getByTestId('gl-projection-faits');
-    await expect(faits).toContainText('Le voile avance', { timeout: 15_000 });
-    expect(await faits.locator('li').count()).toBeLessThanOrEqual(3);
-    // Ni jet ni réglage dans les faits marquants.
-    await expect(faits).not.toContainText('Jet de dés');
+    // Plus de pied « faits marquants » pendant le tour (`DEC-137`).
+    await expect(page.getByTestId('gl-projection-faits')).toHaveCount(0);
     sansDefilement(await mesures(page));
     await page.screenshot({ path: `${CAPTURES}/projection-souffle-1920x1080.png` });
 
@@ -200,9 +198,9 @@ test.describe('GL — projection, mode tableau', () => {
     expect(fin.carte.bas).toBeGreaterThan(fin.vue.h - 40);
     await page.screenshot({ path: `${CAPTURES}/projection-accroche-1920x1080.png` });
 
-    // DEC-117 : le bandeau dit le monde et le chapitre, jamais le nom de la partie.
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Premier monde · /);
-    await expect(page.getByRole('heading', { level: 1 })).not.toContainText(ctx.game.name);
+    // DEC-137 : le titre du monde a quitté le bandeau ; jamais le nom de la partie.
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(0);
+    await expect(projection).not.toContainText(ctx.game.name);
     // DEC-116 : une page à astérisques se lit en Markdown (lot textes-1). La page du tour est
     // réécrite en base, puis la projection rechargée.
     await db.execute(

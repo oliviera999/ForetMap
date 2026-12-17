@@ -1,19 +1,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { apiGL } from '../../services/apiGL.js';
 import { acquireGlSocket, subscribeGlGame } from '../../realtime/glSocketClient.js';
-import { GLTourJournal } from '../mj/GLTourJournal.jsx';
 import { GLGameBoard } from '../GLGameBoard.jsx';
 import { GLMascotAvatar } from '../GLMascotAvatar.jsx';
-import { MascotSpeaker } from '../../../shared/components/MascotSpeaker.jsx';
-import { useGlNarrator } from '../../hooks/useGlNarrator.js';
 import { GLButton } from '../ui/GLButton.jsx';
 import { numeroCase } from '../../../shared/glCaseNumeroCore.js';
 import { GLSablier } from './GLSablier.jsx';
 import { GLDefisCasePanel } from './GLDefisCasePanel.jsx';
 import { GLCeQuiChange } from './GLCeQuiChange.jsx';
 import { resolveBoardMovementConfig } from '../../utils/glBoardPath.js';
-import { porteeParLeVent, TEXTE_VENT_DE_LA_CARAVANE } from '../../utils/glTenirMoment.js';
-import { PHASE_AUCUN_TOUR, titreDuTour } from '../../constants/tenirPhases.js';
+import {
+  indicesQuiDorment,
+  porteeParLeVent,
+  TEXTE_VENT_DE_LA_CARAVANE,
+} from '../../utils/glTenirMoment.js';
+import { PHASE_AUCUN_TOUR, PHASE_TITRE_CLOS, phaseEleve } from '../../constants/tenirPhases.js';
 import { MusicPlayer } from '../MusicPlayer.jsx';
 import { resolvePlateauMusicBiomeSlug } from '../../utils/glPlateauMusicProgress.js';
 import { GL_ICONE_VOILE, tableDeJeuActive, useGlTableDeJeu } from '../../utils/glTableDeJeu.js';
@@ -28,9 +29,19 @@ import { useGlTourSons } from '../../hooks/useGlTourSons.js';
 import { GL_TEMPS_REEL_REFUSE } from '../../constants/tempsReel.js';
 import { GLProjectionEquipeActive } from './projection/GLProjectionEquipeActive.jsx';
 import { GLProjectionCasesAVenir } from './projection/GLProjectionCasesAVenir.jsx';
-import { GLProjectionOlu } from './projection/GLProjectionOlu.jsx';
+import { GLProjectionOlu, OLU_QUI_LA_TROUVEE } from './projection/GLProjectionOlu.jsx';
 import { GLProjectionPagesEnAttente } from './projection/GLProjectionPagesEnAttente.jsx';
-import { compteursDEquipe } from '../../utils/glProjectionColonne.js';
+import { GLProjectionIndices } from './projection/GLProjectionIndices.jsx';
+import { GLProjectionQuestionNeutre } from './projection/GLProjectionQuestionNeutre.jsx';
+import { useRatioDuPlateau } from './projection/useRatioDuPlateau.js';
+import {
+  casesAVenirEnProjection,
+  casesAVenirUtiles,
+  compteursDEquipe,
+  equipeEnsuite,
+  pagesEnAttenteDeLecteur,
+  questionsHorsCaseEnProjection,
+} from '../../utils/glProjectionColonne.js';
 import {
   GLProjectionCommande,
   GLProjectionInterrupteur,
@@ -140,10 +151,22 @@ function ordreDesEquipes(round, teams = []) {
     .sort((a, b) => rang(a) - rang(b));
 }
 
-/** Sous la phrase d'Olu, en projection (décision 15). */
-export const OLU_ERREUR_APPEL = "Une bêtise s'est glissée. Qui la trouve ?";
-/** Projection pilotée, avant que le prof désigne l'équipe (`sources/textes.md`, section 3). */
-export const OLU_QUI_LA_TROUVEE = "Qui l'a trouvée ?";
+/** Projection pilotée, avant que le prof désigne l'équipe : sous la bulle d'Olu (lot projection-4). */
+export { OLU_QUI_LA_TROUVEE };
+
+/** Sans page du jour, la carte « À la prochaine séance » (`sources/textes.md`, section 4). */
+export const CARTE_SANS_PAGE = 'La caravane se repose. À la prochaine séance !';
+
+/**
+ * Le tour et sa phase, en tête du bandeau (lot projection-4, `sources/textes.md`, section 4) :
+ * « Tour 3 · À vous de jouer » ; « Tour 3 » si la phase est inconnue ; rien sans tour.
+ */
+export function ligneDuTour(round) {
+  if (!round || !Number(round.number)) return '';
+  // « Tour 3 · Terminé » (lot coherence-1) : le mot « Tour » ne se répète pas.
+  const phase = round.phase === 'clos' ? PHASE_TITRE_CLOS : phaseEleve(round.phase);
+  return phase ? `Tour ${round.number} · ${phase}` : `Tour ${round.number}`;
+}
 /** Un refus d'un geste du prof reste lisible ce temps-là au tableau (ms). */
 const MESSAGE_PROF_MS = 12000;
 
@@ -424,13 +447,20 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
   // (D7 du plan du 14/12, recalé au lot projection-3) : les indices restent sur les écrans
   // d'équipe.
   const accroche = round?.phase === 'clos' && !auCamp;
-  // La carte plein écran : d'office à la clôture du tour ; à la demande dès qu'il y a une page
-  // du jour (souffle, camp). Le choix de l'écran ne vaut que pour le moment où il a été fait.
-  const carteDisponible = accroche || !!page;
+  // La carte plein écran : d'office à la clôture du tour et au camp (lot projection-4 : « Ce qui
+  // change » y passe, `DEC-137`) ; à la demande dès qu'il y a une page du jour (souffle). Le choix
+  // de l'écran ne vaut que pour le moment où il a été fait.
+  const carteDisponible = accroche || auCamp || !!page;
   const moment = `${round?.number ?? 0}:${round?.phase ?? ''}:${state?.game?.status ?? ''}`;
   const vueChoisie = choix.moment === moment ? choix.vue : null;
-  const carteOuverte = carteDisponible && (vueChoisie ? vueChoisie === 'carte' : accroche);
-  const titreCarte = accroche ? 'À la prochaine séance' : 'La page du jour';
+  const carteDOffice = accroche || auCamp;
+  const carteOuverte = carteDisponible && (vueChoisie ? vueChoisie === 'carte' : carteDOffice);
+  // La carte du camp porte le monde et son chapitre (`titreDeProjection`, `DEC-117`).
+  const titreCarte = accroche
+    ? 'À la prochaine séance'
+    : auCamp
+      ? titreDeProjection(state?.game)
+      : 'La page du jour';
   const boardMovement = useMemo(() => resolveBoardMovementConfig(state?.game || {}), [state?.game]);
   // Les dés dans l'ordre (lot projection-3, `DEC-130`) : d'abord les dés, puis le total, puis le
   // pion qui avance, et seulement ensuite le geste suivant. Ce qui était dans la partie à la
@@ -693,7 +723,19 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
     },
     [pilotage.api, gameId, equipeActiveId, relire],
   );
-  const questionOuverte = questionsPosees.length > 0 || questionPilotee;
+  // Lecture seule (lot projection-4, `DEC-141`) : une question de zone ou de lecture posée sur une
+  // tablette floute aussi le plateau, sous une carte neutre (jamais l'énoncé). Au tableau, la
+  // commande pose ces questions elle-même, en grand : rien ne change.
+  const questionsHorsCase = commandeActive
+    ? []
+    : questionsHorsCaseEnProjection({
+        round,
+        events: state?.events,
+        carnet,
+        teams: tour?.teams || [],
+      });
+  const questionOuverte =
+    questionsPosees.length > 0 || questionPilotee || questionsHorsCase.length > 0;
   // La question tient sa place dans la file des surcouches (lot ecrans-10) : la page arrachée
   // ne vole jamais par-dessus.
   useGlOverlay('question', questionOuverte);
@@ -744,153 +786,145 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
     plateau: chapterPlateauNumber,
     onPalir: () => setPalir((n) => n + 1),
   });
+  // Le plateau a le rapport de sa peinture (lot projection-4, étape 1) : sa boîte ne change plus
+  // pendant le tour, quoi que la bande d'Olu ou la colonne montrent.
+  const celluleDuPlateau = useRef(null);
+  const ratio = useRatioDuPlateau(celluleDuPlateau, carteOuverte);
+  const styleRacine = {
+    ...(racine.style || {}),
+    '--gl-plateau-ratio': `${ratio.largeur} / ${ratio.hauteur}`,
+    '--gl-plateau-ratio-n': String(ratio.largeur / ratio.hauteur),
+  };
+  // La colonne (lot projection-4, étape 4) : les équipes dans l'ordre du tour, la suivante
+  // marquée « ensuite ».
+  const equipesDuTour = ordreDesEquipes(round, tour?.teams || []);
+  const ensuiteId = equipeEnsuite(round, tour?.teams || [])?.id ?? null;
+  const equipeActive =
+    equipeActiveId != null
+      ? (tour?.teams || []).find((t) => Number(t.id) === Number(equipeActiveId)) || null
+      : null;
+  // L'étage élastique : au tableau, pendant la fouille ou la sonde de l'équipe active, ses indices
+  // (`DEC-148`) ; sinon ses cases à venir avant son jet ; sinon « Pages à faire tenir » ; sinon rien.
+  const indicesAuTableau = commandeActive && plateauArme && !questionOuverte && !!equipeActive;
+  const casesAVenir =
+    round?.phase === 'jeu' && equipeActive && !equipeActive.hasRolledDiceThisRound
+      ? casesAVenirUtiles(casesAVenirEnProjection({ team: equipeActive, markers }))
+      : [];
+  const pagesEnAttente = pagesEnAttenteDeLecteur(carnet).length > 0;
+  let elastique = null;
+  let elastiqueSorte = null;
+  if (indicesAuTableau && indicesQuiDormentAuCarnet(carnet)) {
+    elastiqueSorte = 'indices';
+    elastique = <GLProjectionIndices carnet={carnet} equipe={equipeActive.name} />;
+  } else if (casesAVenir.length) {
+    elastiqueSorte = 'cases';
+    elastique = (
+      <GLProjectionCasesAVenir
+        round={round}
+        teams={tour?.teams || []}
+        markers={markers}
+        table={table.active}
+      />
+    );
+  } else if (carnet && pagesEnAttente) {
+    elastiqueSorte = 'pages';
+    // Au tableau, pendant le jeu : « Pages à faire tenir » se touche (lecture par l'autre peuple).
+    elastique = (
+      <GLProjectionPagesEnAttente
+        carnet={carnet}
+        lecture={
+          lectureOuverte
+            ? {
+                teams: tour?.teams || [],
+                ordre: round?.ordre || [],
+                busy: !!chasse.busy,
+                onLire: lirePage,
+              }
+            : null
+        }
+      />
+    );
+  }
   // Mascottes des équipes (plateau, pastilles, moments forts) et oiseau témoin : la projection lit
   // le catalogue de rendu (`/api/gl/mascots/affichage`), jamais une liste de choix.
   return (
     <GLMascotCatalogProvider token={null} temoinToken={token}>
       <div
         className={`gl-projection${carteOuverte ? ' gl-projection--carte' : ''}${
-          erreurOlu ? ' gl-projection--olu' : ''
-        }${pilotee ? ' gl-projection--pilotee' : ''}${table.active ? ` ${table.className}` : ''}`}
-        style={racine.style}
+          // Pilotée : la bande d'Olu garde la place de « Qui l'a trouvée ? » (lot projection-4).
+          // L'état ne change qu'avec l'interrupteur : la taille du plateau tient pendant le tour.
+          profActif ? ' gl-projection--pilote' : ''
+        }${table.active ? ` ${table.className}` : ''}`}
+        style={styleRacine}
         {...racine.attributs}
         data-testid="gl-projection"
         data-vue={carteOuverte ? 'carte' : 'plateau'}
       >
+        {/* Le bandeau d'une ligne (lot projection-4, `DEC-137`) : le tour et sa phase, l'action de
+          l'équipe active, la case du voile, les sabliers. Le titre du monde n'y est plus (le
+          cartouche peint du plateau le dit). */}
         <header className="gl-projection__banner">
-          <h1>{titreDeProjection(state?.game)}</h1>
           <p className="gl-projection__tour" data-testid="gl-projection-tour">
-            {/* Le pictogramme du voile : un repère fixe, à côté des mots qui le nomment (la phase
-              « Le voile avance », sa case). Décoratif ; sans image, le texte seul. */}
-            {table.active && round?.phase === 'souffle' ? (
-              <GLIconePeinte
-                cle={GL_ICONE_VOILE}
-                className="gl-icone-voile"
-                testId="gl-projection-icone-voile-phase"
-              />
-            ) : null}
             {/* Tant que le tour n'est pas lu, on ne dit rien : jamais un « bientôt » à tort. */}
-            <strong>{round ? titreDuTour(round) : tour ? PHASE_AUCUN_TOUR : ''}</strong>
-            {voileNumero != null ? (
-              <span className="gl-projection__voile">
-                {' '}
-                ·{' '}
-                {table.active ? (
-                  <GLIconePeinte
-                    cle={GL_ICONE_VOILE}
-                    className="gl-icone-voile"
-                    testId="gl-projection-icone-voile-case"
-                  />
-                ) : null}
-                le voile est à la case {voileNumero}
-              </span>
-            ) : null}
+            <strong>{round ? ligneDuTour(round) : tour ? PHASE_AUCUN_TOUR : ''}</strong>
           </p>
-          <div className="gl-projection__outils">
-            {/* Le son de la classe : « Activer le son » une fois sur ce poste ; la musique baisse
-              pendant qu'une question est posée. */}
-            <MusicPlayer
-              enabled={Boolean(state?.game)}
-              plateauNumber={chapterPlateauNumber}
-              introActive={chapterPlateauNumber == null && Boolean(state?.game)}
-              biomeSlug={plateauMusicBiomeSlug}
-              attenue={questionOuverte}
-              palir={palir}
-            />
-            {tour?.sablier?.phase && round?.phase === 'jeu' ? (
-              <GLSablier
-                mode="phase"
-                secondes={tour.sablier.phase.secondes}
-                restantSecondes={tour.sablier.phase.restantSecondes}
-                enPause={tour.sablier.phase.enPause}
-                doneHint="le sablier a sonné"
-                testId="gl-sablier-phase"
-                onDone={sablierAuto ? sablierPhaseFini : null}
-              />
-            ) : null}
-            {/* Projection pilotée (lot L6) : seulement là où le compte du prof est connecté. */}
-            {pilotage.pilote ? (
-              <GLProjectionInterrupteur actif={pilotage.actif} onChange={pilotage.setActif} />
-            ) : null}
-            {carteDisponible && !carteOuverte ? (
-              <GLButton
-                type="button"
-                variant="secondary"
-                size="sm"
-                data-testid="gl-projection-ouvrir-carte"
-                onClick={() => setChoix({ moment, vue: 'carte' })}
-              >
-                {titreCarte}
-              </GLButton>
-            ) : null}
-          </div>
-          {/* Lot L4b : qui joue, quoi faire, qui suit, son sablier, la phrase d'arrivée. */}
           <GLProjectionEquipeActive
             round={round}
             teams={tour?.teams || []}
             events={state?.events || []}
-            markers={markers}
             sablier={tour?.sablier || null}
             surface={tour?.surface || null}
             // Une question de lecture est posée à une autre équipe : l'équipe active n'a rien à
             // répondre (projection-3).
             questionPosee={questionPoseeALActive || (questionPilotee && !lecture)}
           />
+          {voileNumero != null ? (
+            <span className="gl-projection__voile" data-testid="gl-projection-voile">
+              {/* Le pictogramme du voile, à côté des mots qui le nomment. Décoratif ; sans image,
+                le texte seul. */}
+              {table.active ? (
+                <GLIconePeinte
+                  cle={GL_ICONE_VOILE}
+                  className="gl-icone-voile"
+                  testId="gl-projection-icone-voile-case"
+                />
+              ) : null}
+              voile : case {voileNumero}
+            </span>
+          ) : null}
+          {tour?.sablier?.phase && round?.phase === 'jeu' ? (
+            <GLSablier
+              mode="phase"
+              secondes={tour.sablier.phase.secondes}
+              restantSecondes={tour.sablier.phase.restantSecondes}
+              enPause={tour.sablier.phase.enPause}
+              doneHint="le sablier a sonné"
+              className="gl-projection__sablier-phase"
+              testId="gl-sablier-phase"
+              onDone={sablierAuto ? sablierPhaseFini : null}
+            />
+          ) : null}
           {error ? <p className="gl-error-banner gl-projection__erreur">{error}</p> : null}
         </header>
         {carteOuverte ? (
-          <section
-            className="gl-projection__carte"
-            data-testid={accroche ? 'gl-projection-accroche' : 'gl-projection-page'}
-          >
-            <h2>{accroche ? titreCarte : page?.titre || titreCarte}</h2>
-            <div className="gl-projection__carte-corps">
-              {page ? (
-                <blockquote className="gl-tour-passeur">
-                  {accroche && page.titre ? <strong>{page.titre}</strong> : null}
-                  <GLPageTexte texte={page.texte} />
-                </blockquote>
-              ) : null}
-              <div className="gl-projection__carte-suite">
-                {/* Projection pilotée : « Ouvrir le tour » sur la carte de fin de tour. */}
-                {gesteProf}
-                {profActif && messageProf ? (
-                  <p
-                    className="gl-projection-commande__message"
-                    role="alert"
-                    data-testid="gl-projection-prof-message"
-                  >
-                    {messageProf}
-                  </p>
-                ) : null}
-                {/* À la clôture du tour : les défis à préparer pour la semaine (jamais le critère). */}
-                {round?.phase === 'clos' ? (
-                  <GLDefisCasePanel
-                    gameId={gameId}
-                    refreshKey={cleRelecture}
-                    teams={teams}
-                    avecEquipe
-                  />
-                ) : null}
-              </div>
-            </div>
-            <GLButton
-              type="button"
-              variant="secondary"
-              size="sm"
-              className="gl-projection__retour"
-              data-testid="gl-projection-voir-plateau"
-              onClick={() => setChoix({ moment, vue: 'plateau' })}
-            >
-              Voir le plateau
-            </GLButton>
-          </section>
+          <ProjectionCarte
+            accroche={accroche}
+            auCamp={auCamp}
+            titre={titreCarte}
+            page={page}
+            gameId={gameId}
+            refreshKey={cleRelecture}
+            teams={teams}
+            gesteProf={gesteProf}
+            messageProf={profActif ? messageProf : ''}
+            onVoirLePlateau={() => setChoix({ moment, vue: 'plateau' })}
+          />
         ) : (
           <>
-            {erreurOlu ? <ProjectionErreurOlu erreur={erreurOlu} designer={designerOlu} /> : null}
             {/* Pendant une question posée, le plateau se floute et sort de l'arbre
               d'accessibilité, comme sur l'écran d'équipe : la réponse ne s'y lit pas. */}
             <section
+              ref={celluleDuPlateau}
               className={`gl-projection__board${questionOuverte ? ' is-question-ouverte' : ''}${
                 plateauArme ? ' is-armee' : ''
               }`}
@@ -931,61 +965,32 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                 />
               ) : null}
             </section>
-            {pilotee ? (
-              <div
-                className={`gl-projection__pilotage${
-                  questionPilotee ? ' gl-projection__pilotage--question' : ''
-                }`}
-                data-testid="gl-projection-pilotage"
-              >
-                {messageProf ? (
-                  <p
-                    className="gl-projection-commande__message"
-                    role="alert"
-                    data-testid="gl-projection-prof-message"
-                  >
-                    {messageProf}
-                  </p>
-                ) : null}
-                {commandeActive ? (
-                  <GLProjectionCommande
-                    gameId={gameId}
-                    tour={tour}
-                    gameState={state}
-                    api={pilotage.api}
-                    teamId={equipeActiveId}
-                    chasse={chasse}
-                    questionPosee={questionPoseeALActive}
-                    onQuestion={setQuestionDeLaCommande}
-                    onRelire={relire}
-                    derniereFinie={derniereFinie}
-                    onDerniereFinie={declarerDerniereFinie}
-                    lecture={lecture}
-                    onFinLecture={finLecture}
-                    jetFiniJusqua={jetFiniJusqua}
-                  />
-                ) : null}
-                {/* Au tableau, pendant le jeu : « Pages à faire tenir » se touche, en haut de la
-                  colonne avec les autres gestes (plus dans le bas de la colonne). */}
-                {carnet && lectureOuverte ? (
-                  <GLProjectionPagesEnAttente
-                    carnet={carnet}
-                    lecture={{
-                      teams: tour?.teams || [],
-                      ordre: round?.ordre || [],
-                      busy: !!chasse.busy,
-                      onLire: lirePage,
-                    }}
-                  />
-                ) : null}
-                {questionPilotee ? null : gesteProf}
-              </div>
-            ) : null}
+            {/* Sous le plateau, Olu seul (lot projection-4, `DEC-139`) : deux lignes au plus,
+              absent quand il se tait ; en pilotée, « Qui l'a trouvée ? » sous sa bulle. */}
+            <div className="gl-projection__sous" data-testid="gl-projection-sous">
+              <GLProjectionOlu
+                gameId={gameId}
+                events={state?.events || []}
+                teams={tour?.teams || []}
+                round={round}
+                plateau={chapterPlateauNumber}
+                table={table.active}
+                enabled={Boolean(state && tour)}
+                // Olu se tait pendant une question et pendant les dés (`DEC-130`), jusqu'au pion
+                // arrivé : deux états qui finissent seuls.
+                masquee={questionOuverte || jetEnCours}
+                reflexion={plateauArme || !!lecture}
+                designer={designerOlu}
+              />
+            </div>
             {questionMontree ? (
               <ProjectionQuestion
                 question={questionMontree}
                 equipe={teams.find((t) => Number(t.id) === questionMontree.teamId)?.name || ''}
               />
+            ) : null}
+            {questionsHorsCase.length ? (
+              <GLProjectionQuestionNeutre questions={questionsHorsCase} teams={tour?.teams || []} />
             ) : null}
             {/* Les moments du tour (lot L4a) : dés, dé gris, verdict, péripétie — sur le plateau,
               jamais par-dessus une question posée (file des surcouches). */}
@@ -1001,62 +1006,121 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
               onPasserPeripetie={passerPeripetie}
               onDesFinis={desFinisDansLaProjection}
             />
-            <aside className="gl-projection__cote" data-testid="gl-projection-cote">
-              <ul className="gl-projection__teams" aria-label="Les équipes">
-                {(tour?.teams || []).map((t) => (
-                  <ProjectionEquipe
-                    key={t.id}
-                    team={t}
-                    fiche={teams.find((e) => Number(e.id) === Number(t.id)) || null}
-                    voile={voile}
-                    round={round}
-                    active={
-                      round?.equipeActiveId != null && Number(round.equipeActiveId) === Number(t.id)
-                    }
-                    fanion={table.active}
-                  />
-                ))}
-              </ul>
-              {/* Lot L4b : la légende des cases, puis Olu commentateur. */}
-              <GLProjectionCasesAVenir
-                round={round}
-                teams={tour?.teams || []}
-                markers={markers}
-                table={table.active}
-              />
-              <GLProjectionOlu
-                gameId={gameId}
-                events={state?.events || []}
-                teams={tour?.teams || []}
-                table={table.active}
-                enabled={Boolean(state && tour)}
-                // Olu se tait pendant les dés (`DEC-130`), jusqu'au pion arrivé.
-                masquee={questionOuverte || jetEnCours}
-              />
-              {tour?.lumiere?.active ? (
-                <ProjectionLumiere total={tour.lumiere.total} palier={tour.lumiere.palier} />
-              ) : null}
-              {carnet ? <ProjectionCarnet carnet={carnet} /> : null}
-              {carnet && !lectureOuverte ? <GLProjectionPagesEnAttente carnet={carnet} /> : null}
-            </aside>
-            <footer className="gl-projection__faits" data-testid="gl-projection-faits">
-              {/* Au camp : ce qui change au chapitre suivant, pour toute la classe. */}
-              {auCamp ? (
-                <GLCeQuiChange gameId={gameId} />
-              ) : (
-                <GLTourJournal
-                  gameId={gameId}
-                  token={token}
-                  refreshKey={cleRelecture}
-                  limit={3}
-                  marquants
-                />
-              )}
-            </footer>
           </>
         )}
+        {/* La colonne, pleine hauteur, quatre étages ; rien n'y défile (lot projection-4). Elle
+          reste montée sur la carte (son seul étage du bas : les outils), pour que la musique ne
+          s'interrompe jamais. */}
+        <aside
+          className={`gl-projection__cote${
+            elastiqueSorte ? ` gl-projection__cote--${elastiqueSorte}` : ''
+          }`}
+          data-testid={carteOuverte ? 'gl-projection-outils-carte' : 'gl-projection-cote'}
+        >
+          {pilotee ? (
+            <div
+              className={`gl-projection__pilotage${
+                questionPilotee ? ' gl-projection__pilotage--question gl-projection__surcouche' : ''
+              }`}
+              data-testid="gl-projection-pilotage"
+            >
+              {messageProf ? (
+                <p
+                  className="gl-projection-commande__message"
+                  role="alert"
+                  data-testid="gl-projection-prof-message"
+                >
+                  {messageProf}
+                </p>
+              ) : null}
+              {commandeActive ? (
+                <GLProjectionCommande
+                  gameId={gameId}
+                  tour={tour}
+                  gameState={state}
+                  api={pilotage.api}
+                  teamId={equipeActiveId}
+                  chasse={chasse}
+                  questionPosee={questionPoseeALActive}
+                  onQuestion={setQuestionDeLaCommande}
+                  onRelire={relire}
+                  derniereFinie={derniereFinie}
+                  onDerniereFinie={declarerDerniereFinie}
+                  lecture={lecture}
+                  onFinLecture={finLecture}
+                  jetFiniJusqua={jetFiniJusqua}
+                />
+              ) : null}
+              {questionPilotee ? null : gesteProf}
+            </div>
+          ) : null}
+          {carteOuverte ? null : (
+            <ul className="gl-projection__teams" aria-label="Les équipes">
+              {equipesDuTour.map((t) => (
+                <ProjectionEquipe
+                  key={t.id}
+                  team={t}
+                  fiche={teams.find((e) => Number(e.id) === Number(t.id)) || null}
+                  voile={voile}
+                  round={round}
+                  active={
+                    round?.equipeActiveId != null && Number(round.equipeActiveId) === Number(t.id)
+                  }
+                  ensuite={ensuiteId != null && Number(ensuiteId) === Number(t.id)}
+                  fanion={table.active}
+                />
+              ))}
+            </ul>
+          )}
+          {!carteOuverte && elastique ? (
+            <div
+              className="gl-projection__elastique"
+              data-testid="gl-projection-elastique"
+              data-sorte={elastiqueSorte}
+            >
+              {elastique}
+            </div>
+          ) : null}
+          <div className="gl-projection__etat">
+            {!carteOuverte && tour?.lumiere?.active ? (
+              <ProjectionLumiere total={tour.lumiere.total} palier={tour.lumiere.palier} />
+            ) : null}
+            {!carteOuverte && carnet ? (
+              <ProjectionCarnet carnet={carnet} teams={teams} enLettres={auCamp} />
+            ) : null}
+            <div className="gl-projection__outils" data-testid="gl-projection-outils">
+              {/* Le son de la classe : « Activer le son » une fois sur ce poste ; la musique baisse
+                pendant qu'une question est posée. Toujours monté : la musique ne s'arrête pas
+                quand la carte s'ouvre. */}
+              <MusicPlayer
+                enabled={Boolean(state?.game)}
+                plateauNumber={chapterPlateauNumber}
+                introActive={chapterPlateauNumber == null && Boolean(state?.game)}
+                biomeSlug={plateauMusicBiomeSlug}
+                attenue={questionOuverte}
+                palir={palir}
+              />
+              {/* Projection pilotée (lot L6) : seulement là où le compte du prof est connecté. */}
+              {pilotage.pilote ? (
+                <GLProjectionInterrupteur actif={pilotage.actif} onChange={pilotage.setActif} />
+              ) : null}
+              {carteDisponible && !carteOuverte ? (
+                <GLButton
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  data-testid="gl-projection-ouvrir-carte"
+                  onClick={() => setChoix({ moment, vue: 'carte' })}
+                >
+                  {titreCarte}
+                </GLButton>
+              ) : null}
+            </div>
+          </div>
+        </aside>
         {/* Les moments forts du tour (lot ecrans-11) : au tableau seulement, un à la fois, jamais
-          par-dessus une question ; table éteinte, rien. */}
+          par-dessus une question ni par-dessus la carte « À la prochaine séance » ; table
+          éteinte, rien. */}
         <GLMomentFort
           pret={Boolean(state && tour)}
           round={round}
@@ -1065,7 +1129,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
           auCamp={auCamp}
           equipesDuTour={tour?.teams || null}
           teams={teams}
-          questionOuverte={questionOuverte}
+          questionOuverte={questionOuverte || (carteOuverte && accroche)}
           active={table.active}
           monde={monde}
         />
@@ -1074,104 +1138,122 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
   );
 }
 
-/**
- * La question de case posée à l'équipe active (au tableau), par-dessus le plateau flouté : son
- * énoncé et ses choix, dans l'ordre montré à l'équipe. Lecture seule, jamais la bonne réponse.
- */
-function ProjectionQuestion({ question, equipe }) {
-  return (
-    <section
-      className="gl-projection__question"
-      data-testid="gl-projection-question"
-      aria-live="polite"
-    >
-      <h2>
-        La question de la case
-        {equipe ? <span className="gl-projection__question-equipe"> · {equipe}</span> : null}
-      </h2>
-      <p className="gl-projection__question-enonce">{question.texte}</p>
-      <ul className="gl-projection__question-choix">
-        {question.choix.map((c, i) => (
-          <li key={`${i}-${c}`}>{c}</li>
-        ))}
-      </ul>
-    </section>
-  );
+/** Au moins une page dort encore avec un indice : la liste des indices a de quoi se montrer. */
+function indicesQuiDormentAuCarnet(carnet) {
+  return indicesQuiDorment(carnet).length > 0;
 }
 
 /**
- * L'erreur du jour d'Olu, en bloc fixe au-dessus du plateau : la tête d'Olu, « Olu : « … » » et,
- * dessous, l'appel à la trouver ; puis l'équipe qui l'a trouvée et la correction en italique.
+ * La carte plein écran (lot projection-4, étape 9) : un parchemin centré. « À la prochaine
+ * séance » à la clôture (la page du jour, ou `CARTE_SANS_PAGE` ; puis « Les défis à préparer »),
+ * la carte du camp (le monde et son chapitre, la page du jour, « Ce qui change »), ou la page du
+ * jour à la demande. En bas à droite : le geste du prof (« Ouvrir le tour », appui long), puis
+ * « Voir le plateau ». Jamais un indice de page (D7).
  */
-function ProjectionErreurOlu({ erreur, designer = null }) {
-  const { narrator } = useGlNarrator();
+function ProjectionCarte({
+  accroche,
+  auCamp,
+  titre,
+  page,
+  gameId,
+  refreshKey,
+  teams,
+  gesteProf,
+  messageProf,
+  onVoirLePlateau,
+}) {
   return (
     <section
-      className={`gl-projection__olu gl-projection__olu--${erreur.etat}`}
-      data-testid="gl-projection-olu"
-      data-etat={erreur.etat}
-      aria-live="polite"
+      className="gl-projection__carte"
+      data-testid={
+        accroche ? 'gl-projection-accroche' : auCamp ? 'gl-projection-camp' : 'gl-projection-page'
+      }
     >
-      <MascotSpeaker
-        className="gl-projection__olu-tete"
-        narrator={narrator}
-        expression={erreur.etat === 'phrase' ? 'complice' : 'montre'}
-        size="face"
-      />
-      <div className="gl-projection__olu-texte">
-        {erreur.etat === 'correction' ? (
-          <p className="gl-projection__olu-correction" data-testid="gl-projection-olu-correction">
-            <em>{erreur.correction}</em>
-          </p>
-        ) : (
-          <>
-            <p className="gl-projection__olu-phrase" data-testid="gl-projection-olu-phrase">
-              Olu : « {erreur.texte} »
+      <div className="gl-projection__parchemin">
+        <h2>{accroche || auCamp ? titre : page?.titre || titre}</h2>
+        <div className="gl-projection__carte-corps">
+          {page ? (
+            <blockquote className="gl-tour-passeur">
+              {(accroche || auCamp) && page.titre ? <strong>{page.titre}</strong> : null}
+              <GLPageTexte texte={page.texte} />
+            </blockquote>
+          ) : accroche ? (
+            <p className="gl-projection__carte-repos" data-testid="gl-projection-carte-repos">
+              {CARTE_SANS_PAGE}
             </p>
-            {erreur.etat === 'trouvee' ? (
-              <p
-                className="gl-projection__olu-correction"
-                data-testid="gl-projection-olu-correction"
-              >
-                {erreur.equipe ? <strong>{erreur.equipe} a trouvé : </strong> : null}
-                <em>{erreur.correction}</em>
-              </p>
-            ) : designer ? (
-              // Projection pilotée : le prof désigne l'équipe d'un toucher (`oluCorrige`).
-              <div className="gl-projection__olu-designer" data-testid="gl-projection-olu-designer">
-                <p className="gl-projection__olu-appel">{OLU_QUI_LA_TROUVEE}</p>
-                <div className="gl-projection__olu-equipes">
-                  {designer.equipes.map((t) => (
-                    <GLButton
-                      key={t.id}
-                      type="button"
-                      variant="secondary"
-                      className="gl-projection__olu-equipe"
-                      disabled={designer.occupe}
-                      onClick={() => designer.onDesigner(t.id)}
-                    >
-                      {t.name}
-                    </GLButton>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <p className="gl-projection__olu-appel">{OLU_ERREUR_APPEL}</p>
-            )}
-          </>
-        )}
+          ) : null}
+          {/* À la clôture du tour : les défis à préparer pour la semaine (jamais le critère). */}
+          {accroche ? (
+            <GLDefisCasePanel gameId={gameId} refreshKey={refreshKey} teams={teams} avecEquipe />
+          ) : null}
+          {/* Au camp : ce qui change au chapitre suivant, pour toute la classe. */}
+          {auCamp ? <GLCeQuiChange gameId={gameId} /> : null}
+        </div>
+        <div className="gl-projection__carte-pied">
+          {/* Projection pilotée : « Ouvrir le tour » sur la carte de fin de tour. */}
+          {gesteProf}
+          {messageProf ? (
+            <p
+              className="gl-projection-commande__message"
+              role="alert"
+              data-testid="gl-projection-prof-message"
+            >
+              {messageProf}
+            </p>
+          ) : null}
+          <GLButton
+            type="button"
+            variant="secondary"
+            size="sm"
+            className="gl-projection__retour"
+            data-testid="gl-projection-voir-plateau"
+            onClick={onVoirLePlateau}
+          >
+            Voir le plateau
+          </GLButton>
+        </div>
       </div>
     </section>
   );
 }
 
 /**
- * Une équipe : mascotte, nom, case, et ce qui la concerne ce tour-ci. Jamais sa bourse.
- * `fanion` (table de jeu) : un fanion à la couleur de l'équipe, sa mascotte en médaillon — le nom
- * et la case restent sur du parchemin. Sans lui : la grosse pastille d'avant.
+ * La question de case posée à l'équipe active (au tableau), par-dessus le plateau flouté et la
+ * bande d'Olu : son énoncé et ses choix, dans l'ordre montré à l'équipe. Lecture seule, jamais la
+ * bonne réponse.
  */
-function ProjectionEquipe({ team, fiche, voile, active, round, fanion = false }) {
-  const mentions = mentionsDEquipe(team, voile, round);
+function ProjectionQuestion({ question, equipe }) {
+  return (
+    <div className="gl-projection__surcouche">
+      <section
+        className="gl-projection__question"
+        data-testid="gl-projection-question"
+        data-choix={question.choix.length}
+        aria-live="polite"
+      >
+        <h2>
+          La question de la case
+          {equipe ? <span className="gl-projection__question-equipe"> · {equipe}</span> : null}
+        </h2>
+        <p className="gl-projection__question-enonce">{question.texte}</p>
+        <ul className="gl-projection__question-choix">
+          {question.choix.map((c, i) => (
+            <li key={`${i}-${c}`}>{c}</li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}
+
+/**
+ * Une équipe, dans l'ordre du tour : une ligne mascotte, nom et case ; une ligne de mentions et de
+ * compteurs (lot projection-4). L'équipe active est cerclée, la suivante porte « ensuite ». Jamais
+ * sa bourse. `fanion` (table de jeu) : un fanion à la couleur de l'équipe, sa mascotte en
+ * médaillon — le nom et la case restent sur du parchemin. Sans lui : la pastille d'avant.
+ */
+function ProjectionEquipe({ team, fiche, voile, active, ensuite = false, round, fanion = false }) {
+  const mentions = [...(ensuite ? ['ensuite'] : []), ...mentionsDEquipe(team, voile, round)];
   // Lot L4b : « dés lancés », fouilles restantes (servies à la projection par L3).
   const compteurs = compteursDEquipe(team, round);
   const mascotte = (
@@ -1186,8 +1268,8 @@ function ProjectionEquipe({ team, fiche, voile, active, round, fanion = false })
   return (
     <li
       className={`gl-projection__team gl-projection__team--${team.type}${active ? ' is-active' : ''}${
-        fanion ? ' gl-projection__team--fanion' : ''
-      }`}
+        ensuite ? ' is-ensuite' : ''
+      }${fanion ? ' gl-projection__team--fanion' : ''}`}
       style={{ '--gl-team-color': fiche?.color || undefined }}
       aria-current={active ? 'true' : undefined}
       data-team-id={team.id}
@@ -1202,10 +1284,14 @@ function ProjectionEquipe({ team, fiche, voile, active, round, fanion = false })
       <div className="gl-projection__team-texte">
         <strong className="gl-projection__team-nom">{team.name}</strong>
         <span className="gl-projection__team-case">case {numeroCase(team.pathIndex) ?? '—'}</span>
-        {mentions.length ? (
+        {mentions.length || compteurs.length ? (
           <span className="gl-projection__team-mentions">
             {mentions.map((m) => (
-              <span key={m} className="gl-projection__mention">
+              <span
+                key={m}
+                className={`gl-projection__mention${m === 'ensuite' ? ' gl-projection__mention--ensuite' : ''}`}
+                data-testid={m === 'ensuite' ? 'gl-projection-ensuite' : undefined}
+              >
                 {/* Le pictogramme du voile, à côté de la mention qui le nomme. */}
                 {fanion && /voile/.test(m) ? (
                   <GLIconePeinte cle={GL_ICONE_VOILE} className="gl-icone-voile" />
@@ -1213,12 +1299,12 @@ function ProjectionEquipe({ team, fiche, voile, active, round, fanion = false })
                 {m}
               </span>
             ))}
-          </span>
-        ) : null}
-        {compteurs.length ? (
-          <span className="gl-projection__team-compteurs" data-testid="gl-projection-compteurs">
             {compteurs.map((c) => (
-              <span key={c} className="gl-projection__compteur">
+              <span
+                key={c}
+                className="gl-projection__compteur"
+                data-testid="gl-projection-compteurs"
+              >
                 {c}
               </span>
             ))}
@@ -1229,27 +1315,43 @@ function ProjectionEquipe({ team, fiche, voile, active, round, fanion = false })
   );
 }
 
-/** La Lumière de la classe, en jauge : ce qui est réuni, sur ce qu'il faut pour le palier. */
+/** La Lumière de la classe, sur une ligne : ce qui est réuni, sur ce qu'il faut pour le palier. */
 function ProjectionLumiere({ total, palier }) {
   const max = Math.max(1, Number(palier) || 1);
   const valeur = Math.max(0, Math.min(max, Number(total) || 0));
   return (
     <div className="gl-projection__lumiere" data-testid="gl-projection-lumiere">
       <span className="gl-projection__lumiere-titre">Lumière de la caravane</span>
+      <progress max={max} value={valeur} aria-label="Lumière de la caravane" />
       <span className="gl-projection__lumiere-compte">
         {total} / {palier}
       </span>
-      <progress max={max} value={valeur} aria-label="Lumière de la caravane" />
     </div>
   );
 }
 
+/** L'apparence d'un jeton : pointillé (dort), vert (trouvée), bleu (tenue), gris (pâlie). */
+const JETON_PAR_ETAT = Object.freeze({
+  endormie: 'dort',
+  revelee: 'dort',
+  trouvee: 'trouvee',
+  reparee: 'trouvee',
+  tenue: 'tenue',
+  palie: 'palie',
+});
+
 /**
- * Le carnet de la classe, une tuile par page : son titre une fois trouvée (« Page 3 » sinon),
- * son état en mots, et l'équipe qui l'a trouvée ou tenue. Les indices restent sur les écrans
- * d'équipe : dix énigmes ne tiennent pas au tableau.
+ * Les pages de la caravane (lot projection-4, `DEC-137`) : **un jeton par page** — pointillé tant
+ * qu'elle dort, vert trouvée, bleu tenue, gris pâlie —, liseré à la couleur de l'équipe qui l'a
+ * trouvée. Son nom pour un lecteur d'écran : son état en mots, et l'équipe qui l'a trouvée ou
+ * tenue (`pageEtatLigne`), lu et pas écrit. Au camp seulement (`enLettres`), « trouvée par
+ * {équipe} » s'écrit en toutes lettres, une tuile par page. Jamais l'indice.
  */
-function ProjectionCarnet({ carnet }) {
+function ProjectionCarnet({ carnet, teams = [], enLettres = false }) {
+  const couleurDe = (equipe) =>
+    equipe?.id != null
+      ? (teams || []).find((t) => Number(t.id) === Number(equipe.id))?.color || undefined
+      : undefined;
   return (
     <section
       className="gl-projection__chasse"
@@ -1262,14 +1364,32 @@ function ProjectionCarnet({ carnet }) {
         Les pages de la caravane · {carnet.tenues} {Number(carnet.tenues) > 1 ? 'tenues' : 'tenue'}{' '}
         sur {carnet.total}
       </h2>
-      <ol className="gl-projection__carnet">
-        {(carnet.pages || []).map((p, i) => (
-          <li key={p.zoneKey} className={`gl-projection__page gl-projection__page--${p.etat}`}>
-            <strong className="gl-projection__page-titre">{p.titre || `Page ${i + 1}`}</strong>
-            <span className="gl-projection__page-etat">{pageEtatLigne(p)}</span>
-          </li>
-        ))}
-      </ol>
+      {enLettres ? (
+        <ol className="gl-projection__carnet">
+          {(carnet.pages || []).map((p, i) => (
+            <li key={p.zoneKey} className={`gl-projection__page gl-projection__page--${p.etat}`}>
+              <strong className="gl-projection__page-titre">{p.titre || `Page ${i + 1}`}</strong>
+              <span className="gl-projection__page-etat">{pageEtatLigne(p)}</span>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <ol className="gl-projection__jetons" data-testid="gl-projection-jetons">
+          {(carnet.pages || []).map((p, i) => (
+            <li
+              key={p.zoneKey ?? `p${i}`}
+              className={`gl-projection__jeton gl-projection__jeton--${
+                JETON_PAR_ETAT[String(p.etat || '')] || 'dort'
+              }`}
+              style={{ '--gl-jeton-equipe': couleurDe(p.trouveePar) }}
+              data-etat={p.etat}
+              data-testid="gl-projection-jeton"
+            >
+              <span role="img" aria-label={pageEtatLigne(p)} />
+            </li>
+          ))}
+        </ol>
+      )}
     </section>
   );
 }

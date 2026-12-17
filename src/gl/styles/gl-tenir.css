@@ -1570,64 +1570,68 @@
 }
 
 /*
- * Projection, mode tableau (chantier « écrans de séance », étape 3) : une grille plein écran,
- * lue du fond de la salle. Corps `clamp(20px, 1.4vw, 32px)`, titres au double ; tout le reste
- * se règle en `em` de ce corps. À 1920×1080, rien ne défile : le plateau prend la place qui
- * reste entre le bandeau et les faits marquants.
+ * Projection, mode tableau — « le plateau d'abord » (chantier « projection », lot projection-4 ;
+ * DEC-137, DEC-143). Une grille plein écran, lue du fond de la salle, sans défilement :
+ *
+ * - paysage (rapport 3:2 et plus) : à gauche le bandeau d'une ligne, le plateau, puis la bande
+ *   d'Olu ; à droite la colonne, pleine hauteur ;
+ * - 4:3 et 5:4 : bandeau, plateau, bande d'Olu, puis une bande basse (les équipes côte à côte, la
+ *   Lumière et le carnet, la commande à droite) ;
+ * - sous 1024 px de large : tout s'empile.
+ *
+ * Le plateau a le rapport de sa peinture (`--gl-plateau-ratio`, posé par la vue d'après l'image
+ * chargée, 1376 / 768 sinon) et une taille calculée une fois pour toutes : ni la bande d'Olu, ni
+ * la colonne ne la font varier pendant le tour. Corps `clamp(14px, min(1.4vw, 2.5vh), 32px)` ;
+ * tout le reste se règle en `em` de ce corps (plancher 0,85 em pour un texte qu'un élève lit).
  */
 .gl-projection {
+  --gl-pj-pad: 0.45em;
+  --gl-pj-gap: 0.45em;
+  --gl-pj-colonne: 24vw;
+  --gl-pj-bandeau: 2.5em;
+  /* La place gardée à Olu sous le plateau (deux lignes) ; la bande basse du 4:3. */
+  --gl-pj-sous: 3.4em;
+  --gl-pj-bas: 0px;
+  --gl-pj-largeur: calc(100vw - var(--gl-pj-colonne) - 2 * var(--gl-pj-pad) - var(--gl-pj-gap));
+  --gl-pj-haut-max: calc(
+    100dvh - 2 * var(--gl-pj-pad) - var(--gl-pj-bandeau) - var(--gl-pj-sous) - var(--gl-pj-bas) -
+      3 * var(--gl-pj-gap)
+  );
+  --gl-pj-plateau-h: min(
+    calc(var(--gl-pj-largeur) / var(--gl-plateau-ratio-n, 1.7917)),
+    var(--gl-pj-haut-max)
+  );
+  --gl-pj-plateau-w: calc(var(--gl-pj-plateau-h) * var(--gl-plateau-ratio-n, 1.7917));
+  /* Les surcouches (questions, cartes neutres) couvrent le plateau et la bande d'Olu. */
+  --gl-pj-surcouche-haut: calc(var(--gl-pj-pad) + var(--gl-pj-bandeau) + var(--gl-pj-gap));
+  --gl-pj-surcouche-droite: calc(var(--gl-pj-pad) + var(--gl-pj-colonne) + var(--gl-pj-gap));
+  --gl-pj-surcouche-bas: var(--gl-pj-pad);
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) var(--gl-pj-colonne);
+  grid-template-rows: var(--gl-pj-bandeau) var(--gl-pj-plateau-h) minmax(0, 1fr);
   grid-template-areas:
-    'bandeau bandeau'
-    'plateau cote'
-    'faits faits';
-  gap: 0.45em 0.7em;
+    'bandeau colonne'
+    'plateau colonne'
+    'sous colonne';
+  gap: var(--gl-pj-gap);
   box-sizing: border-box;
   height: 100vh;
   height: 100dvh;
-  padding: 0.45em 0.7em;
+  padding: var(--gl-pj-pad);
   overflow: hidden;
-  font-size: clamp(20px, 1.4vw, 32px);
+  font-size: clamp(14px, min(1.4vw, 2.5vh), 32px);
   line-height: 1.25;
 }
 .gl-projection--carte {
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: var(--gl-pj-bandeau) minmax(0, 1fr);
   grid-template-areas:
     'bandeau bandeau'
     'carte carte';
 }
-/* L'erreur du jour d'Olu (décision 15) : une rangée au-dessus du plateau ; la colonne de droite
-   garde toute sa hauteur. */
-.gl-projection--olu {
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
-  grid-template-areas:
-    'bandeau bandeau'
-    'olu cote'
-    'plateau cote'
-    'faits faits';
-}
-/* Projection pilotée (lot projection-3) : la commande a sa cellule en haut de la colonne de
-   droite ; le plateau garde toute sa hauteur et se touche en entier. */
-.gl-projection--pilotee {
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
-  grid-template-areas:
-    'bandeau bandeau'
-    'plateau commande'
-    'plateau cote'
-    'faits faits';
-}
-/* Avec l'erreur d'Olu : la cellule de la commande descend le long du plateau, sans grandir la
-   rangée d'Olu (le plateau commence juste sous elle). */
-.gl-projection--pilotee.gl-projection--olu {
-  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
-  grid-template-areas:
-    'bandeau bandeau'
-    'olu commande'
-    'plateau commande'
-    'plateau cote'
-    'faits faits';
+/* Pilotée : la bande d'Olu garde aussi la place de « Qui l'a trouvée ? » sous la bulle. */
+.gl-projection--pilote {
+  --gl-pj-sous: 4.8em;
 }
 .gl-projection h1,
 .gl-projection h2,
@@ -1635,106 +1639,72 @@
 .gl-projection p {
   margin: 0;
 }
-.gl-projection .gl-hint,
-.gl-projection .gl-btn {
+/* Petit, seulement pour les outils du prof et « Voir le plateau » : les gestes de l'équipe gardent
+   leur taille (1,3 em, `.gl-projection-commande__geste`). */
+.gl-projection__outils .gl-btn,
+.gl-projection .gl-projection__retour.gl-btn {
   font-size: 0.75em;
 }
 
-/* Bandeau : la partie, le tour et sa phase, le sablier. */
+/* Bandeau d'une ligne, au-dessus du plateau : le tour, l'action de l'équipe active, le voile, les
+   sabliers. Rien n'y passe à la ligne ; l'action se coupe en points de suspension. */
 .gl-projection__banner {
   grid-area: bandeau;
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.1em 1em;
-}
-.gl-projection__banner h1 {
-  flex: 0 1 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0 0.8em;
+  box-sizing: border-box;
   min-width: 0;
+  height: var(--gl-pj-bandeau);
   overflow: hidden;
-  font-size: 2em;
-  line-height: 1.1;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 .gl-projection__tour {
+  flex: none;
+  font-size: 1em;
+}
+.gl-projection__action {
   flex: 1 1 auto;
-  font-size: 1.35em;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 1.5em;
+  font-weight: var(--fw-bold);
+  line-height: 1.2;
+  color: var(--gl-color-accent, var(--gl-color-primary));
+  text-overflow: ellipsis;
 }
 .gl-projection__voile {
-  font-size: 0.74em;
-  color: var(--gl-color-text-muted);
-  white-space: nowrap;
-}
-.gl-projection__outils {
-  display: flex;
-  align-items: center;
-  gap: 0.6em;
+  flex: none;
   margin-inline-start: auto;
+  font-size: 1em;
+  color: inherit;
 }
-/* « Activer le son » (lot ecrans-5) : montré une fois sur le poste de projection. */
-.gl-projection .gl-plateau-music:empty {
-  display: none;
+.gl-projection__action + .gl-projection__voile,
+.gl-projection__sablier-equipe + .gl-projection__voile {
+  margin-inline-start: 0;
 }
-.gl-projection .gl-plateau-music__activer {
-  min-height: 44px;
-  white-space: nowrap;
+.gl-projection__banner .gl-tour-sablier {
+  flex: none;
 }
 .gl-projection .gl-tour-sablier__time {
   font-size: 1.35em;
 }
 .gl-projection__erreur {
-  flex-basis: 100%;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* L'erreur du jour d'Olu : la phrase en grand, l'appel en petit, la correction en italique. */
-.gl-projection__olu {
-  grid-area: olu;
-  display: flex;
-  align-items: center;
-  gap: 0.6em;
-  min-width: 0;
-  padding: 0.3em 0.7em;
-  border: 1px solid var(--gl-border);
-  border-inline-start: 0.2em solid var(--gl-color-accent);
-  border-radius: var(--gl-radius-lg);
-  background: var(--gl-surface);
-}
-.gl-projection__olu-texte {
-  display: grid;
-  gap: 0.15em;
-  min-width: 0;
-}
-.gl-projection__olu-phrase {
-  font-size: 1.35em;
-  font-weight: 600;
-  line-height: 1.2;
-}
-.gl-projection__olu-appel {
-  font-size: 0.8em;
-  color: var(--gl-color-text-muted);
-}
-.gl-projection__olu-correction em {
-  font-style: italic;
-}
-/* Projection pilotée (projection-3) : « Qui l'a trouvée ? », une équipe par bouton. */
-.gl-projection__olu-designer {
-  display: grid;
-  gap: 0.2em;
-}
-.gl-projection__olu-equipes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3em;
-}
-.gl-projection .gl-projection__olu-equipe.gl-btn {
-  min-height: 64px;
-  font-size: 0.85em;
-}
-
-/* Le plateau : toute la hauteur de sa cellule, rien ne se touche. */
+/* Le plateau : la taille de sa peinture, aligné en haut ; rien ne se touche. */
 .gl-projection__board {
   grid-area: plateau;
+  align-self: start;
+  justify-self: center;
+  box-sizing: border-box;
+  width: var(--gl-pj-plateau-w);
+  height: var(--gl-pj-plateau-h);
   min-width: 0;
   min-height: 0;
   overflow: hidden;
@@ -1744,6 +1714,9 @@
   pointer-events: none;
   /* Les pions se lisent du fond de la salle : mascottes et noms d'équipe agrandis. */
   --gl-board-mascot-h: clamp(54px, 5vw, 112px);
+}
+.gl-projection__board .gl-board-scene .gl-board {
+  min-height: 0;
 }
 .gl-projection__board .gl-board .gl-board-mascot .visit-map-mascot-rive-shell,
 .gl-projection__board .gl-board .gl-board-mascot .visit-map-mascot-spritesheet-shell,
@@ -1764,7 +1737,7 @@
   font-size: 0.56em;
 }
 
-/* Décision 27 : pendant une question de case posée, le plateau se floute comme celui de l'écran
+/* Décision 27, DEC-141 : pendant une question posée, le plateau se floute comme celui de l'écran
    d'équipe — la réponse ne se lit pas sur le dessin. Il redevient net dès la réponse. */
 .gl-projection__board {
   transition: filter 200ms ease;
@@ -1777,13 +1750,131 @@
     transition: none;
   }
 }
-/* La question posée à l'équipe active (au tableau) : dans la cellule du plateau, par-dessus lui. */
-.gl-projection__question {
-  grid-area: plateau;
-  align-self: center;
-  justify-self: center;
-  z-index: 1;
-  display: grid;
+
+/* Sous le plateau, Olu seul : deux lignes au plus, absent quand il se tait. */
+.gl-projection__sous {
+  grid-area: sous;
+  display: flex;
+  align-items: flex-start;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.gl-projection__sous:empty {
+  display: none;
+}
+.gl-projection__olu-bulle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15em 0.8em;
+  width: 100%;
+  min-width: 0;
+}
+.gl-projection__olu-bulle .gl-olu-portrait,
+.gl-projection__olu-bulle .gl-olu-betise,
+.gl-projection__olu-bulle .gl-olu-bulle {
+  flex: 1 1 16em;
+  min-width: 0;
+}
+.gl-projection .gl-projection__olu-bulle .gl-olu-portrait {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0;
+}
+.gl-projection .gl-projection__olu-bulle .gl-olu-medaillon {
+  position: static;
+  flex: none;
+  width: 2.3em;
+  height: 2.3em;
+}
+.gl-projection .gl-projection__olu-bulle :is(.gl-olu-note, .gl-olu-betise) {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0.25em 0.7em;
+  transform: none;
+}
+/* Deux lignes, jamais plus : le texte d'Olu se coupe en fin de deuxième ligne. */
+.gl-projection__olu-bulle :is(.gl-olu-note, .gl-olu-bulle, .gl-olu-betise__texte) {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.gl-projection__olu-bulle .gl-olu-betise {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5em;
+}
+.gl-projection__olu-bulle .gl-olu-betise__titre {
+  flex: none;
+  font-size: 0.85em;
+}
+.gl-projection__olu-bulle .gl-olu-betise__texte {
+  flex: 1 1 12em;
+  min-width: 0;
+}
+.gl-projection__olu-bulle .gl-olu-betise .gl-olu-betise__trouvee {
+  flex-basis: 100%;
+  margin-top: 0.1em;
+  padding-top: 0.1em;
+}
+/* Projection pilotée : « Qui l'a trouvée ? », une équipe par bouton, à côté de la bulle quand la
+   place y est, dessous sinon. */
+.gl-projection__olu-designer {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3em 0.5em;
+}
+.gl-projection__olu-appel {
+  font-size: 0.9em;
+  font-weight: var(--fw-semibold);
+}
+.gl-projection__olu-equipes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em;
+}
+.gl-projection .gl-projection__olu-equipe.gl-btn {
+  min-height: 44px;
+  padding-inline: 0.6em;
+  font-size: 0.8em;
+}
+
+/*
+ * Les surcouches (étape 7) : la question de case, la carte neutre d'une question de zone ou de
+ * lecture, la commande en mode question. Elles couvrent la cellule du plateau **et** la bande
+ * d'Olu ; leur bouton de validation reste dans la fenêtre (en dernier recours, la liste des choix
+ * défile, jamais le bouton).
+ */
+.gl-projection__surcouche {
+  position: absolute;
+  inset: var(--gl-pj-surcouche-haut) var(--gl-pj-surcouche-droite) var(--gl-pj-surcouche-bas)
+    var(--gl-pj-pad);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  box-sizing: border-box;
+  min-height: 0;
+  pointer-events: none;
+}
+.gl-projection__surcouche > * {
+  pointer-events: auto;
+}
+/* La question posée à l'équipe active (au tableau), par-dessus le plateau flouté. */
+.gl-projection__question,
+.gl-projection__neutre {
+  display: flex;
+  flex-direction: column;
   gap: 0.5em;
   box-sizing: border-box;
   width: min(92%, 34em);
@@ -1795,12 +1886,15 @@
   background: var(--gl-surface);
   box-shadow: var(--gl-shadow-lg);
 }
-.gl-projection__question h2 {
-  font-size: 0.8em;
+.gl-projection__question h2,
+.gl-projection__neutre h2 {
+  flex: none;
+  font-size: 0.9em;
   font-weight: 600;
   color: var(--gl-color-text-muted);
 }
 .gl-projection__question-enonce {
+  flex: none;
   font-size: 1.35em;
   font-weight: 600;
   line-height: 1.2;
@@ -1809,8 +1903,10 @@
 .gl-projection__question-choix {
   display: grid;
   gap: 0.35em;
+  min-height: 0;
   margin: 0;
   padding: 0;
+  overflow: hidden;
   list-style: none;
 }
 .gl-projection__question-choix li {
@@ -1819,15 +1915,37 @@
   border-radius: var(--gl-radius-md);
   background: var(--gl-surface-muted);
 }
+.gl-projection__neutre p {
+  font-size: 1.2em;
+  font-weight: 600;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+/* Quatre choix et plus, quand la hauteur manque : deux colonnes. */
+@media (max-height: 800px) {
+  .gl-projection__question-choix:has(> :nth-child(4)),
+  .gl-projection-commande--question .gl-tenir-question__choix:has(> :nth-child(4)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 
-/* Colonne de droite : les équipes, la Lumière, le carnet. */
+/*
+ * La colonne, pleine hauteur, en quatre étages ; rien n'y défile (`overflow: hidden`) :
+ * (1) la commande (pilotée) ; (2) les équipes ; (3) un bloc élastique, coupé en fondu (indices au
+ * tableau, cases à venir, pages à faire tenir) ; (4) la Lumière, le carnet en jetons, les outils.
+ */
 .gl-projection__cote {
-  grid-area: cote;
+  grid-area: colonne;
   display: flex;
   flex-direction: column;
-  gap: 0.5em;
+  gap: 0.3em;
+  min-width: 0;
   min-height: 0;
-  overflow-y: auto;
+  overflow: hidden;
+}
+.gl-projection__cote > * {
+  flex: none;
+  min-width: 0;
 }
 .gl-projection__teams {
   display: grid;
@@ -1840,6 +1958,7 @@
   display: flex;
   align-items: center;
   gap: 0.5em;
+  min-width: 0;
   padding: 0.2em 0.5em;
   border: 1px solid var(--gl-border);
   border-inline-start: 0.3em solid var(--gl-team-color, var(--gl-color-primary));
@@ -1847,8 +1966,8 @@
   background: var(--gl-surface);
 }
 .gl-projection__team.is-active {
-  outline: 0.12em solid var(--gl-color-accent);
-  outline-offset: -0.12em;
+  outline: 0.14em solid var(--gl-color-accent);
+  outline-offset: -0.14em;
 }
 .gl-projection__team .gl-mascot-avatar {
   flex: 0 0 auto;
@@ -1858,58 +1977,190 @@
   flex: 1 1 auto;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0 0.5em;
+  gap: 0.05em 0.5em;
   min-width: 0;
+  line-height: 1.15;
 }
 .gl-projection__team-nom {
   flex: 1 1 auto;
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .gl-projection__team-case {
   font-weight: var(--fw-semibold);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+/* Une ligne de mentions et de compteurs, fusionnés, à 0,85 em. */
 .gl-projection__team-mentions {
   display: flex;
   flex-basis: 100%;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 0.25em;
-  font-size: 0.75em;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.85em;
+  line-height: 1.1;
+  white-space: nowrap;
 }
-.gl-projection__mention {
-  padding: 0 0.5em;
+.gl-projection__mention,
+.gl-projection__compteur {
+  flex: none;
+  padding: 0 0.45em;
   border: 1px solid var(--gl-border);
   border-radius: var(--gl-radius-pill);
   background: var(--gl-surface-muted);
 }
-.gl-projection__lumiere {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: 0.1em 0.5em;
-}
-.gl-projection__lumiere-titre {
-  font-weight: var(--fw-semibold);
-}
-.gl-projection__lumiere-compte {
+.gl-projection__compteur {
+  border-style: dashed;
+  background: transparent;
   font-variant-numeric: tabular-nums;
 }
+.gl-projection__mention--ensuite {
+  border-color: var(--gl-color-accent, var(--gl-color-primary));
+  font-weight: var(--fw-semibold);
+}
+
+/* L'étage élastique : prend la place qui reste, coupé en fondu par le bas, jamais de défilement. */
+.gl-projection__cote > .gl-projection__elastique {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    var(--gl-color-text) calc(100% - 1.6em),
+    transparent
+  );
+  mask-image: linear-gradient(to bottom, var(--gl-color-text) calc(100% - 1.6em), transparent);
+}
+/* « Pages à faire tenir » dans l'étage élastique : une ligne coupée en points de suspension. */
+.gl-projection__elastique .gl-projection__attente,
+.gl-projection__elastique .gl-projection__attente-liste,
+.gl-projection__elastique .gl-projection__attente-liste li {
+  min-width: 0;
+}
+/* Les indices de l'équipe active, au tableau, pendant sa fouille (DEC-148). */
+.gl-projection__indices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25em;
+}
+.gl-projection__indices h2 {
+  font-size: 0.9em;
+}
+.gl-projection__indices-liste {
+  display: grid;
+  gap: 0.3em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9em;
+}
+.gl-projection__indice {
+  display: grid;
+  grid-template-columns: 1.5em minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0 0.35em;
+}
+.gl-projection__indice-numero {
+  display: inline-grid;
+  place-items: center;
+  width: 1.4em;
+  height: 1.4em;
+  border-radius: 50%;
+  background: var(--gl-surface-muted);
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* L'étage du bas, toujours visible : la Lumière sur une ligne, le carnet en jetons, les outils. */
+.gl-projection__cote > .gl-projection__etat {
+  display: grid;
+  gap: 0.25em;
+  margin-top: auto;
+}
+.gl-projection__lumiere {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  grid-template-areas:
+    'titre compte'
+    'barre barre';
+  align-items: baseline;
+  gap: 0.1em 0.5em;
+  font-size: 0.9em;
+}
+.gl-projection__lumiere-titre {
+  grid-area: titre;
+  overflow: hidden;
+  font-weight: var(--fw-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gl-projection__lumiere-compte {
+  grid-area: compte;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 .gl-projection__lumiere progress {
-  grid-column: 1 / -1;
+  grid-area: barre;
   width: 100%;
   height: 0.5em;
 }
-.gl-projection__chasse {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3em;
-}
+/* Le titre et les jetons se suivent : les jetons prennent la fin de la ligne du titre. */
 .gl-projection__chasse h2 {
-  font-size: 1em;
+  display: inline;
+  margin-inline-end: 0.4em;
+  font-size: 0.9em;
+  line-height: 1.6;
 }
-/* Le carnet en pages : une tuile par page, son état en mots (jamais l'indice, trop long ici). */
+/* Le carnet en jetons (DEC-137) : un par page ; pointillé = dort, vert = trouvée, bleu = tenue,
+   gris = pâlie ; liseré à la couleur de l'équipe qui l'a trouvée. */
+.gl-projection__jetons {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35em;
+  margin: 0;
+  padding: 0.15em;
+  list-style: none;
+  vertical-align: middle;
+}
+.gl-projection__carnet {
+  margin-top: 0.3em;
+}
+.gl-projection__jeton {
+  box-sizing: border-box;
+  width: 1.15em;
+  height: 1.5em;
+  border: 0.12em solid var(--gl-border);
+  border-radius: 0.2em;
+  background: var(--gl-surface);
+  box-shadow: 0 0 0 0.14em var(--gl-jeton-equipe, transparent);
+}
+.gl-projection__jeton > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.gl-projection__jeton--dort {
+  border-style: dashed;
+  border-color: var(--gl-color-text-muted);
+  background: transparent;
+}
+.gl-projection__jeton--trouvee {
+  border-color: var(--accent-success-solid);
+  background: var(--accent-success-solid);
+}
+.gl-projection__jeton--tenue {
+  border-color: var(--accent-info-solid);
+  background: var(--accent-info-solid);
+}
+.gl-projection__jeton--palie {
+  border-color: var(--gl-color-text-muted);
+  background: color-mix(in srgb, var(--gl-color-text-muted) 45%, transparent);
+}
+/* Au camp seulement : une tuile par page, « trouvée par {équipe} » en toutes lettres. */
 .gl-projection__carnet {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1917,7 +2168,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 0.75em;
+  font-size: 0.85em;
 }
 .gl-projection__page {
   display: flex;
@@ -1929,7 +2180,6 @@
   border-radius: var(--gl-radius-md);
   background: var(--gl-surface);
 }
-/* Deux lignes par tuile, jamais plus : un titre ou un nom d'équipe trop long se coupe. */
 .gl-projection__page-titre,
 .gl-projection__page-etat {
   overflow: hidden;
@@ -1953,72 +2203,72 @@
   background: var(--gl-surface-muted);
   color: var(--gl-color-text-muted);
 }
-
-/* En bas : les trois derniers faits marquants (au camp : « Ce qui change »). */
-.gl-projection__faits {
-  grid-area: faits;
-  min-height: 2.6em;
+/* Les outils du prof, en petit, sous le carnet, sur une ligne. */
+.gl-projection__outils {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3em 0.4em;
+  min-width: 0;
 }
-.gl-projection__faits .gl-tour-journal--marquants ul,
-.gl-projection__faits .gl-ce-qui-change ul {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.6em;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+/* L'interrupteur prend la place qui reste : son libellé passe à la ligne dans sa pastille
+   plutôt que de pousser les outils sur deux rangées. */
+.gl-projection__outils > .gl-projection-interrupteur {
+  flex: 1 1 8em;
+  min-width: 0;
 }
-.gl-projection__faits .gl-tour-journal--marquants li,
-.gl-projection__faits .gl-ce-qui-change li {
-  padding: 0.2em 0.6em;
-  border: 1px solid var(--gl-border);
-  border-radius: var(--gl-radius-lg);
-  background: var(--gl-surface);
+.gl-projection__outils .gl-projection-interrupteur__libelle {
+  min-width: 0;
+  line-height: 1.15;
+  text-align: start;
+  white-space: normal;
 }
-.gl-projection__faits .gl-tour-journal--marquants li p {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
+/* « Activer le son » (lot ecrans-5) : montré une fois sur le poste de projection. */
+.gl-projection .gl-plateau-music:empty {
+  display: none;
 }
-.gl-projection__faits .gl-ce-qui-change {
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.gl-projection__faits .gl-ce-qui-change h4 {
-  margin-bottom: 0.2em;
-  font-size: 1em;
+.gl-projection .gl-plateau-music__activer {
+  min-height: 44px;
+  white-space: nowrap;
 }
 
-/* La carte plein écran : « À la prochaine séance » à la clôture, la page du jour à la demande. */
+/* La carte plein écran : un parchemin centré (étape 9). « À la prochaine séance » à la clôture,
+   la carte du camp, ou la page du jour à la demande. */
 .gl-projection__carte {
   grid-area: carte;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
+}
+.gl-projection__parchemin {
   display: flex;
   flex-direction: column;
-  gap: 0.5em;
-  min-height: 0;
-  padding: 0.6em 1em;
-  overflow-y: auto;
+  gap: 0.6em;
+  box-sizing: border-box;
+  width: min(100%, 48em);
+  max-height: 100%;
+  padding: 0.8em 1.2em;
+  overflow: hidden;
   border: 1px solid var(--gl-border);
   border-radius: var(--gl-radius-lg);
   background: var(--gl-surface);
+  box-shadow: var(--gl-shadow-lg);
 }
-.gl-projection__carte > h2 {
-  font-size: 2em;
+.gl-projection__parchemin > h2 {
+  flex: none;
+  font-size: 1.8em;
   line-height: 1.1;
 }
 .gl-projection__carte-corps {
   display: flex;
   flex: 1 1 auto;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 0.6em 1.5em;
+  flex-direction: column;
+  gap: 0.6em;
+  min-height: 0;
+  overflow: hidden;
 }
 .gl-projection__carte .gl-tour-passeur {
-  flex: 3 1 24em;
-  max-width: 68ch;
   margin: 0;
   padding-inline-start: 0.8em;
   border-inline-start: 0.2em solid var(--gl-color-accent);
@@ -2026,20 +2276,35 @@
 .gl-projection__carte .gl-tour-passeur p {
   white-space: pre-line;
 }
-.gl-projection__carte-suite {
-  display: grid;
-  flex: 2 1 16em;
-  gap: 0.5em;
-  min-width: 0;
+.gl-projection__carte-repos {
+  font-size: 1.2em;
+  font-style: italic;
 }
-.gl-projection__carte-suite:empty {
-  display: none;
-}
-.gl-projection__carte .gl-defis-case {
+.gl-projection__carte .gl-defis-case,
+.gl-projection__carte .gl-ce-qui-change {
   margin: 0;
 }
-.gl-projection__retour {
-  align-self: flex-end;
+.gl-projection__carte-pied {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 0.5em 0.8em;
+}
+.gl-projection__carte-pied .gl-projection-prof {
+  width: auto;
+  min-width: 14em;
+  max-width: 22em;
+}
+/* Sur la carte, la colonne ne garde que ses outils, posés en bas à gauche. */
+.gl-projection--carte .gl-projection__cote {
+  position: absolute;
+  bottom: var(--gl-pj-pad);
+  left: var(--gl-pj-pad);
+  z-index: 1;
+  width: auto;
+  max-width: 40vw;
 }
 
 /* Le voile au tableau : bande plus opaque, cernée d'un contour — toujours sans pictogramme. */
@@ -2061,21 +2326,128 @@
   stroke-width: 0.3;
 }
 
-/* Vidéoprojecteur moins haut (720, 768 ou 800 points) : chaque page du carnet tient sur une
-   ligne, pour que la colonne de droite garde tout à l'écran. */
-@media (min-width: 1024px) and (max-height: 899px) {
-  .gl-projection__page {
-    flex-direction: row;
-    align-items: baseline;
+/*
+ * 4:3 et 5:4 (vidéoprojecteur de la salle, DEC-143) : le plateau sur toute la largeur (ou
+ * presque), la bande d'Olu, puis une bande basse en grille — à gauche les équipes, une ligne
+ * chacune ; au milieu l'étage élastique, puis la Lumière et le carnet ; à droite la commande
+ * (pilotée). Les outils du prof passent au bout de la bande d'Olu. Pendant la fouille au tableau,
+ * les indices prennent la place de la bande basse (DEC-148).
+ */
+@media (min-width: 1024px) and (max-aspect-ratio: 3/2) {
+  .gl-projection {
+    --gl-pj-colonne: 0px;
+    --gl-pj-sous: 2.8em;
+    --gl-pj-bas: 7.6em;
+    --gl-pj-largeur: calc(100vw - 2 * var(--gl-pj-pad));
+    --gl-pj-surcouche-droite: var(--gl-pj-pad);
+    --gl-pj-surcouche-bas: calc(var(--gl-pj-pad) + var(--gl-pj-bas) + var(--gl-pj-gap));
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: var(--gl-pj-bandeau) var(--gl-pj-plateau-h) minmax(0, 1fr) var(--gl-pj-bas);
+    grid-template-areas:
+      'bandeau'
+      'plateau'
+      'sous'
+      'colonne';
+    font-size: clamp(14px, 2.5vh, 32px);
+  }
+  .gl-projection--carte {
+    grid-template-rows: var(--gl-pj-bandeau) minmax(0, 1fr);
+    grid-template-areas:
+      'bandeau'
+      'carte';
+  }
+  .gl-projection--pilote {
+    --gl-pj-sous: 5em;
+  }
+  .gl-projection__cote {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'equipes elastique commande'
+      'equipes lumiere commande'
+      'outils carnet commande';
+    gap: 0.25em 0.6em;
+  }
+  .gl-projection__cote > .gl-projection__pilotage {
+    grid-area: commande;
+    width: 14em;
+    max-height: 100%;
+  }
+  /* En question, la commande couvre le plateau et la bande d'Olu : sa boîte vient de la
+     surcouche, pas de la colonne. */
+  .gl-projection__cote > .gl-projection__pilotage.gl-projection__pilotage--question {
+    width: auto;
+    max-height: none;
+  }
+  .gl-projection__cote > .gl-projection__teams {
+    grid-area: equipes;
+    align-content: start;
+    gap: 0.15em;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .gl-projection__cote > .gl-projection__elastique {
+    grid-area: elastique;
+  }
+  /* L'étage du bas se défait : la Lumière et le carnet au milieu, les outils sous les équipes. */
+  .gl-projection.gl-projection .gl-projection__cote > .gl-projection__etat {
+    display: contents;
+  }
+  .gl-projection__etat > .gl-projection__lumiere {
+    grid-area: lumiere;
+  }
+  .gl-projection__etat > .gl-projection__chasse {
+    grid-area: carnet;
+  }
+  .gl-projection__etat > .gl-projection__outils {
+    grid-area: outils;
+    align-self: end;
+  }
+  .gl-projection__etat > :is(.gl-projection__lumiere, .gl-projection__chasse) {
+    padding: 0.15em 0.5em;
+    border: 1px solid var(--gl-border);
+    border-radius: var(--gl-radius-md);
+    background: var(--gl-surface);
+  }
+  /* Une équipe par ligne : couleur au bord, nom, case, puis mentions et compteurs. */
+  .gl-projection__team,
+  .gl-projection.gl-table .gl-projection__team--fanion {
     gap: 0.4em;
+    padding: 0.05em 0.5em;
+    border-inline-start: 0.35em solid var(--gl-team-color, var(--gl-color-primary));
+    font-size: 0.85em;
   }
-  .gl-projection__page-titre {
-    flex: 0 1 auto;
-    min-width: 3.6em;
+  .gl-projection.gl-projection .gl-projection__team > .gl-mascot-avatar,
+  .gl-projection.gl-projection .gl-projection__team .gl-projection__fanion {
+    display: none;
   }
-  .gl-projection__page-etat {
+  .gl-projection__team-texte,
+  .gl-projection.gl-table .gl-projection__team-texte {
+    flex-wrap: nowrap;
+    padding: 0;
+    overflow: hidden;
+  }
+  .gl-projection__team-nom {
     flex: 0 1 auto;
-    min-width: 0;
+  }
+  .gl-projection__team-mentions {
+    flex: 0 1 auto;
+    font-size: 0.85em;
+  }
+  /* Pendant la fouille au tableau : les indices prennent la place des équipes et de l'état. */
+  .gl-projection__cote--indices {
+    grid-template-areas:
+      'elastique elastique commande'
+      'elastique elastique commande'
+      'outils elastique commande';
+  }
+  .gl-projection__cote--indices > .gl-projection__teams,
+  .gl-projection__cote--indices > .gl-projection__etat > :not(.gl-projection__outils) {
+    display: none;
+  }
+  .gl-projection--carte .gl-projection__cote {
+    display: block;
   }
 }
 
@@ -2094,12 +2466,26 @@
   .gl-projection > * {
     grid-area: auto;
   }
+  .gl-projection__banner {
+    flex-wrap: wrap;
+    height: auto;
+    white-space: normal;
+  }
   .gl-projection__board {
-    height: 62vw;
+    width: 100%;
+    height: auto;
+    aspect-ratio: var(--gl-plateau-ratio, 1376 / 768);
+  }
+  .gl-projection__surcouche,
+  .gl-projection--carte .gl-projection__cote {
+    position: static;
+    width: 100%;
+    max-height: none;
   }
   .gl-projection__cote,
-  .gl-projection__carte {
-    overflow-y: visible;
+  .gl-projection__carte,
+  .gl-projection__parchemin {
+    overflow: visible;
   }
 }
 
@@ -3695,56 +4081,9 @@
 
 /* Projection — colonne (L4b) */
 /*
- * Le bandeau de l'équipe active sous le titre (quoi faire, « Puis : … », son sablier, la phrase
- * d'arrivée), les compteurs des pastilles, les cases à venir avec leur effet, la bulle d'Olu et
- * les pages qui attendent un lecteur. Tout se règle en `em` du corps de la projection ; la
- * colonne reste compacte pour que rien ne défile à 1920 × 1080.
+ * Les cases à venir avec leur effet, et les pages qui attendent un lecteur : l'étage élastique de
+ * la colonne (lot projection-4). Libellé 0,9 em, effet 0,85 em ; la colonne les coupe en fondu.
  */
-.gl-projection__equipe-active {
-  display: flex;
-  flex-basis: 100%;
-  flex-direction: column;
-  gap: 0.15em;
-  min-width: 0;
-}
-.gl-projection__action-ligne {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.1em 0.9em;
-}
-.gl-projection__action {
-  font-size: 1.2em;
-  font-weight: var(--fw-semibold);
-  color: var(--gl-color-accent, var(--gl-color-primary));
-}
-.gl-projection__ordre {
-  font-size: 0.8em;
-  color: var(--gl-color-text-muted);
-}
-.gl-projection__sablier-equipe {
-  margin-inline-start: auto;
-}
-.gl-projection__arrivee {
-  padding: 0.1em 0.5em;
-  border-inline-start: 0.25em solid var(--gl-color-accent, var(--gl-color-primary));
-  border-radius: var(--gl-radius-md);
-  background: var(--gl-surface-muted);
-  font-size: 0.85em;
-}
-.gl-projection__team-compteurs {
-  display: flex;
-  flex-basis: 100%;
-  flex-wrap: wrap;
-  gap: 0.25em;
-  font-size: 0.7em;
-}
-.gl-projection__compteur {
-  padding: 0 0.5em;
-  border: 1px dashed var(--gl-border);
-  border-radius: var(--gl-radius-pill);
-  font-variant-numeric: tabular-nums;
-}
 .gl-projection__a-venir,
 .gl-projection__attente {
   display: flex;
@@ -3753,16 +4092,16 @@
 }
 .gl-projection__a-venir h2,
 .gl-projection__attente h2 {
-  font-size: 0.85em;
+  font-size: 0.9em;
 }
 .gl-projection__a-venir-liste,
 .gl-projection__attente-liste {
   display: grid;
-  gap: 0.15em;
+  gap: 0.2em;
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 0.7em;
+  font-size: 0.9em;
 }
 .gl-projection__a-venir-case {
   display: grid;
@@ -3800,11 +4139,9 @@
   white-space: nowrap;
 }
 .gl-projection__a-venir-effet {
-  font-size: 0.85em;
+  /* 0,85 em du corps : la liste est à 0,9 em. */
+  font-size: 0.944em;
   color: var(--gl-color-text-muted);
-}
-.gl-projection__olu-bulle {
-  font-size: 0.8em;
 }
 .gl-projection__attente-liste li {
   overflow: hidden;
@@ -3885,43 +4222,25 @@
   outline: 0.2em solid var(--gl-color-accent, var(--gl-color-primary));
   outline-offset: -0.2em;
 }
-/* La cellule de la commande (lot projection-3) : en haut de la colonne de droite, jamais sur
-   le plateau. Pendant une question posée par la commande, elle passe au centre du plateau
-   flouté (le dessin ne se touche plus : la réponse ne s'y lit pas). */
+/* La commande (lot projection-4) : le premier étage de la colonne, jamais sur le plateau ; rien
+   n'y défile. Pendant une question posée par la commande, elle passe par-dessus le plateau
+   flouté et la bande d'Olu (`.gl-projection__surcouche`) : le dessin ne se touche plus. */
 .gl-projection__pilotage {
-  grid-area: commande;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 0.35em;
   min-width: 0;
-  max-height: 60vh;
-  max-height: 60dvh;
-  overflow-x: hidden;
-  overflow-y: auto;
+  overflow: hidden;
 }
 .gl-projection__pilotage:empty {
   display: none;
 }
-/* « Pages à faire tenir » dans la cellule de la commande : une carte, comme elle. */
-.gl-projection__pilotage .gl-projection__attente-liste,
-.gl-projection__pilotage .gl-projection__attente-liste li {
-  min-width: 0;
-}
-.gl-projection__pilotage .gl-projection__attente {
-  padding: 0.35em 0.6em;
-  border: 2px solid var(--gl-border);
-  border-radius: var(--gl-radius-lg);
-  background: var(--gl-surface);
-  color: var(--gl-color-text);
-}
 .gl-projection__pilotage--question {
-  grid-area: plateau;
-  align-self: center;
-  justify-self: center;
-  z-index: 2;
+  display: flex;
+}
+.gl-projection__pilotage--question > * {
   width: min(92%, 34em);
-  max-height: 100%;
 }
 .gl-projection-commande {
   display: grid;
@@ -3935,7 +4254,46 @@
   background: var(--gl-surface);
 }
 .gl-projection-commande--question {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
   box-shadow: var(--gl-shadow-lg);
+}
+/* En question, la page lue et la liste des choix cèdent la place ; le bouton de validation reste
+   toujours dans la fenêtre (étape 7) : en dernier recours, la liste des choix défile. */
+.gl-projection-commande--question > *,
+.gl-projection-commande--question .gl-projection-commande__lecture,
+.gl-projection-commande--question .gl-tenir-question {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.gl-projection-commande--question .gl-tenir-question > *,
+.gl-projection-commande--question .gl-projection-commande__lecture > * {
+  flex: none;
+}
+.gl-projection-commande--question .gl-projection-commande__lecture > .gl-tenir-question {
+  flex: 0 1 auto;
+}
+.gl-projection-commande--question .gl-projection-commande__page {
+  flex: 0 1 auto;
+  min-height: 3em;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    var(--gl-color-text) calc(100% - 1.2em),
+    transparent
+  );
+  mask-image: linear-gradient(to bottom, var(--gl-color-text) calc(100% - 1.2em), transparent);
+}
+.gl-projection-commande--question .gl-tenir-question > .gl-tenir-question__choix {
+  display: grid;
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
 }
 .gl-projection-commande__geste,
 .gl-projection-commande__arreter {
