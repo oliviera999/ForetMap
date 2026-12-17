@@ -10,6 +10,7 @@ import { GLSeuilButEnJauge, GLSeuilSortDuSac, useSortsDuSac } from './GLSeuilSor
 import { GLDefisCasePanel } from './tenir/GLDefisCasePanel.jsx';
 import { GLDefisEntree } from './defis/GLDefisEntree.jsx';
 import { GLCeQuiChange } from './tenir/GLCeQuiChange.jsx';
+import { GLRoleDuJourSac } from './tenir/GLRoleDuJourSac.jsx';
 import { GLSeuilLettre, GLSeuilMentorat } from './GLSeuilPagesVoyageur.jsx';
 import { GLSeuilGardeRobe } from './GLSeuilGardeRobe.jsx';
 import { GLCopisteMarges, GLCopisteNouvelleNote, useCopisteMarges } from './GLCopisteMarges.jsx';
@@ -540,6 +541,7 @@ export function GLSeuilView({
             className="gl-seuil-sac__image"
           />
           {aMontrer.length ? sorts(aMontrer) : null}
+          <GLRoleDuJourSac gameId={exp.gameId} cache={enQuestion} />
           {enQuestion ? null : (
             <div className="gl-seuil-sac__gestes">
               {bourse ? (

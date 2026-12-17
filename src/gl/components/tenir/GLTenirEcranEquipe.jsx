@@ -507,6 +507,7 @@ export function GLTenirEcranEquipe({
             apresJet={retourDuJet({ events, teamId, round, markers: markersDeLaPartie })}
             presence={presence}
             membres={mates}
+            rolesDuJour={maVue?.rolesDuJour || null}
             olu={oluDuMoment}
             cleDeRelecture={cleDeRelecture}
             occupe={occupe}
@@ -570,6 +571,7 @@ export function GLTenirEcranEquipe({
           modules={modules}
           presence={presenceAuTiroir}
           membres={mates}
+          rolesDuJour={maVue?.rolesDuJour || null}
           spectateur={spectateur}
           occupe={occupe}
           onPresences={(absents) => tourApi.presences(absents)}

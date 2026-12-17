@@ -18,6 +18,8 @@ const {
 const { resolveGesteActorOrRespond, actorOf } = require('../../../lib/glActeur');
 const equipeEtat = require('../../../lib/glEquipeEtat');
 const presences = require('../../../lib/glPresences');
+const rolesDuJour = require('../../../lib/glRolesDuJour');
+const { effectifDuJour } = require('../../../lib/shared/glRolesDuJourCore');
 const { canAccessGlGame } = require('../../../lib/glGameAccess');
 const { getGameplaySettings } = require('../../../lib/glSettings');
 const { emitGlGameEvent, revalidateGlGameRoom } = require('../../../lib/realtime');
@@ -63,6 +65,7 @@ const ERROR_MESSAGES = {
   PRESENCE_PHASE: 'Les présences se confirment au début du tour',
   PRESENCE_ABSENT_INVALIDE: 'Cette personne ne fait pas partie de l’équipe',
   PRESENCE_PAS_ABSENT: 'Cette personne est déjà comptée présente',
+  ROLES_ECHANGE_INVALIDE: 'Touchez deux membres de l’équipe qui ont un rôle aujourd’hui',
 };
 
 function sendTourError(res, err) {
@@ -221,6 +224,18 @@ router.get(
     const staff = isMj(req);
     const projection = actorOf(req).kind === 'projection';
     const viewerTeamId = await equipeDuSpectateur(req, gameId);
+    // Les rôles du jour (lot roles-1, DEC-159) : l'effectif de la distribution pour tous (un
+    // nombre, sans nom) ; les prénoms au prof, à la projection de la classe et à l'équipe
+    // elle-même seulement. Jamais dans le journal.
+    const roles = roundNumber
+      ? await rolesDuJour.loadRolesDuJour(db, gameId, roundNumber)
+      : new Map();
+    const rolesDeLEquipe = (teamId) => {
+      const lignes = roles.get(Number(teamId)) || [];
+      if (!lignes.length) return {};
+      const voit = staff || projection || Number(teamId) === Number(viewerTeamId);
+      return { effectif: effectifDuJour(lignes), ...(voit ? { rolesDuJour: lignes } : {}) };
+    };
     // Chronométrage (migration 346) : durées par phase du tour courant, pour le prof seulement.
     let durees = null;
     if (staff && round) {
@@ -249,6 +264,7 @@ router.get(
           pathIndex: teamPathIndex(t, markers),
           auCamp: tour.isAtCamp(t, markers),
           casesAVenir: casesAVenir(t),
+          ...rolesDeLEquipe(t.id),
           hasRolledDiceThisRound:
             roundNumber > 0 && Number(t.last_dice_round_number || 0) >= roundNumber,
           // Console du tour (prof) et projection (au tableau, la classe voit les fouilles de
@@ -486,6 +502,81 @@ router.post(
       payload: { roundNumber, count: result.playerIds.length, redacted: true },
     });
     return res.json({ ok: true, playerIds: result.playerIds });
+  }),
+);
+
+/**
+ * POST /tenir/tour/roles/echanger { teamId, playerIds: [a, b] } — le prof échange deux membres
+ * d'une équipe dans les rôles du jour (lot roles-1, DEC-159) : chacun prend les rôles de l'autre,
+ * pour ce tour. Le tour suivant repart du calcul. Rien n'est contrôlé : un conseil, jamais un
+ * droit.
+ */
+router.post(
+  '/games/:id/tenir/tour/roles/echanger',
+  requireGlPermission('gl.game.manage'),
+  asyncHandler(async (req, res) => {
+    const gameId = parseId(req.params.id);
+    const ctx = await requireTenirGame(req, res, gameId);
+    if (!ctx) return undefined;
+    const roundNumber = Number(ctx.game.current_round_number) || 0;
+    const teamId = parseId(req.body?.teamId);
+    if (!roundNumber) return res.status(409).json({ error: ERROR_MESSAGES.AUCUN_TOUR });
+    if (!teamId) return res.status(400).json({ error: 'teamId requis' });
+    try {
+      let result;
+      await withTransaction(async (tx) => {
+        result = await rolesDuJour.echangerRolesTx(tx, {
+          gameId,
+          roundNumber,
+          teamId,
+          playerIds: Array.isArray(req.body?.playerIds) ? req.body.playerIds : [],
+          actorId: req.glAuth.userId,
+        });
+      });
+      emitAll(gameId, [result.event]);
+      return res.json({ ok: true, teamId: result.teamId });
+    } catch (err) {
+      return sendTourError(res, err);
+    }
+  }),
+);
+
+/**
+ * GET /tenir/roles-du-jour — les rôles du jour lisibles par qui demande : l'élève connecté (ses
+ * rôles, `mesRoles`, et ceux de son équipe), la tablette (son équipe), le prof (toutes les
+ * équipes). Lecture légère pour « Mon sac ». `{ roundNumber, phase, mesRoles, equipes }`.
+ */
+router.get(
+  '/games/:id/tenir/roles-du-jour',
+  requireGlAuthOrTeam,
+  asyncHandler(async (req, res) => {
+    const gameId = parseId(req.params.id);
+    if (!gameId) return res.status(400).json({ error: 'Identifiant de partie invalide' });
+    if (!(await canAccessGlGame(req.glAuth, gameId)))
+      return res.status(403).json({ error: 'Accès partie refusé' });
+    const game = await tour.loadGameRow(db, gameId);
+    if (!game) return res.status(404).json({ error: 'Partie introuvable' });
+    const roundNumber = Number(game.current_round_number) || 0;
+    const round = roundNumber
+      ? await queryOne(
+          'SELECT phase FROM gl_game_rounds WHERE game_id = ? AND round_number = ? LIMIT 1',
+          [gameId, roundNumber],
+        )
+      : null;
+    const staff = isMj(req);
+    const viewerTeamId = staff ? null : await equipeDuSpectateur(req, gameId);
+    const roles =
+      roundNumber && (staff || viewerTeamId != null)
+        ? await rolesDuJour.loadRolesDuJour(db, gameId, roundNumber, staff ? null : viewerTeamId)
+        : new Map();
+    const actor = actorOf(req);
+    const moi = actor.kind === 'player' ? Number(actor.playerId) : null;
+    const equipes = [...roles.entries()].map(([teamId, lignes]) => ({ teamId, roles: lignes }));
+    const mesRoles =
+      moi != null
+        ? equipes.flatMap((e) => e.roles.filter((l) => l.playerId === moi).map((l) => l.role))
+        : [];
+    return res.json({ roundNumber, phase: round?.phase || null, mesRoles, equipes });
   }),
 );
 
@@ -746,6 +837,12 @@ router.post(
           actorId: ctx.acteur.actorId,
           phase: ctx.phase,
         });
+        // Pendant l'ouverture, les rôles du jour de l'équipe se redistribuent (lot roles-1).
+        await rolesDuJour.recalculerSiOuvertureTx(tx, {
+          gameId,
+          roundNumber: ctx.roundNumber,
+          teamId: result.teamId,
+        });
       });
       emitAll(gameId, result.events);
       return res.json({ ok: true, teamId: result.teamId, absents: result.absents });
@@ -776,6 +873,11 @@ router.post(
           playerId,
           actorType: ctx.acteur.actorType,
           actorId: ctx.acteur.actorId,
+        });
+        await rolesDuJour.recalculerSiOuvertureTx(tx, {
+          gameId,
+          roundNumber: ctx.roundNumber,
+          teamId: result.teamId,
         });
       });
       emitAll(gameId, result.events);

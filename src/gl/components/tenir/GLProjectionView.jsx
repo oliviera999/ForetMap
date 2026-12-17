@@ -26,6 +26,7 @@ import { useGlOverlay } from '../../utils/glOverlayQueue.js';
 import { GLMomentFort } from './GLMomentFort.jsx';
 import { GLProjectionMoments } from './projection/GLProjectionMoments.jsx';
 import { GLProjectionLumiere } from './projection/GLProjectionLumiere.jsx';
+import { GLProjectionRolesDuJour } from './projection/GLProjectionRolesDuJour.jsx';
 import { GLProjectionCarteCase } from './projection/GLProjectionCarteCase.jsx';
 import { mondeEnCours, racineDuMonde } from '../../utils/glMondeDeLaTable.js';
 import { useGlTourSons } from '../../hooks/useGlTourSons.js';
@@ -1107,6 +1108,15 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
           events={state?.events}
           lumiere={tour?.lumiere || null}
         />
+        {/* Les rôles du jour (lot roles-1, `DEC-159`) : quand le tour s'ouvre, jusqu'au passage en
+          jeu ; en pilotée, un toucher le ferme. Les prénoms de la classe, jamais un nom de
+          famille. */}
+        <GLProjectionRolesDuJour
+          round={round}
+          equipesDuTour={tour?.teams || []}
+          teams={teams}
+          fermable={profActif}
+        />
       </div>
     </GLMascotCatalogProvider>
   );
@@ -1237,9 +1247,10 @@ function ProjectionEquipe({
   geste = null,
 }) {
   // En lecture seule (lot cartes-1, `DEC-156`) : la carte Job du geste qui attend l'équipe active,
-  // en petit. Le tour ne dit pas l'effectif d'une équipe à la projection : rôle d'une équipe de
-  // cinq. Sans image, rien (le bandeau dit déjà ce que l'équipe doit faire).
-  const vignette = vignetteDeRole(geste, 5, team.type);
+  // en petit. L'effectif des rôles du jour (lot roles-1) : à quatre, l'Assistante ou l'Assistant
+  // répond ; sans rôles du jour, une équipe de cinq. Sans image, rien (le bandeau dit déjà ce que
+  // l'équipe doit faire).
+  const vignette = vignetteDeRole(geste, Number(team.effectif) || 5, team.type);
   const imageDuRole = useIconePeinte(vignette?.cle || null);
   const mentions = [...(ensuite ? ['ensuite'] : []), ...mentionsDEquipe(team, voile, round)];
   // Lot L4b : « dés lancés », fouilles restantes (servies à la projection par L3).

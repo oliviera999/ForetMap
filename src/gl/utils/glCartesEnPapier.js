@@ -57,6 +57,21 @@ export function carteDeRole(geste, effectif = 5, peuple = null) {
 }
 
 /**
+ * Clé d'image de la carte Job d'un rôle (`gestionnaire`, `eclaireur`, `operateur`, `secretaire`,
+ * `assistant`) pour un peuple : les rôles du jour (lot `roles-1`). `null` sans carte.
+ *
+ * @param {string|null} role
+ * @param {string|null} [peuple]
+ * @returns {string|null}
+ */
+export function carteJobDuRole(role, peuple = null) {
+  const p = peupleDesCartes(peuple);
+  const r = String(role || '');
+  if (!p || !Object.values(CARTE_DU_GESTE).includes(r)) return null;
+  return `GL_carte_job_${p}_${r}`;
+}
+
+/**
  * La vignette du rôle d'un geste : sa clé d'image et le nom du rôle (son texte alternatif), ou
  * `null` quand le geste n'appelle aucun rôle.
  */

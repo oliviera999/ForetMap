@@ -368,3 +368,30 @@ describe('GLTenirTiroir', () => {
     expect(bouton).toHaveFocus();
   });
 });
+
+describe('GLTenirTiroir — les rôles du jour (lot roles-1)', () => {
+  test('en tête du tiroir, chaque élève avec ses rôles ; deux rôles ensemble', () => {
+    render(
+      tiroir({
+        rolesDuJour: [
+          { playerId: 10, role: 'gestionnaire', prenom: 'Inès' },
+          { playerId: 11, role: 'eclaireur', prenom: 'Malo' },
+          { playerId: 10, role: 'assistant', prenom: 'Inès' },
+        ],
+      }),
+    );
+    const roles = screen.getByTestId('gl-tenir-tiroir-roles');
+    expect(within(roles).getByRole('heading')).toHaveTextContent('Les rôles du jour');
+    const lignes = within(roles).getAllByRole('listitem');
+    expect(lignes.map((l) => l.textContent)).toEqual([
+      'Gestionnaire et Assistante ou AssistantInès',
+      'Éclaireuse ou ÉclaireurMalo',
+    ]);
+    expect(findForbiddenString(roles.textContent)).toBeNull();
+  });
+
+  test('sans rôles du jour : rien', () => {
+    render(tiroir());
+    expect(screen.queryByTestId('gl-tenir-tiroir-roles')).toBeNull();
+  });
+});

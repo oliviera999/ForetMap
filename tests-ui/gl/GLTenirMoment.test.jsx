@@ -117,6 +117,25 @@ describe('GLTenirMoment', () => {
     expect(onArreterFouille).toHaveBeenCalledTimes(1);
   });
 
+  test('rôles du jour (lot roles-1) : la plaque ajoute le prénom ; à quatre, l’Assistante ou l’Assistant répond', () => {
+    const roles = [
+      { playerId: 1, role: 'gestionnaire', prenom: 'Inès' },
+      { playerId: 2, role: 'eclaireur', prenom: 'Malo' },
+      { playerId: 3, role: 'secretaire', prenom: 'Lou' },
+      { playerId: 4, role: 'assistant', prenom: 'Sam' },
+    ];
+    const lancer = momentDeLEquipe({ maintenant: gestes(), phase: 'jeu' });
+    const { unmount } = render(
+      <GLTenirMoment moment={lancer} gameId={7} rolesDuJour={roles} table />,
+    );
+    expect(screen.getByTestId('gl-tenir-plaque-role')).toHaveTextContent(
+      /^Gestionnaire, à toi : Inès$/,
+    );
+    unmount();
+    render(<GLTenirMoment moment={lancer} gameId={7} rolesDuJour={roles} />);
+    expect(screen.getByTestId('gl-tenir-plaque-role')).toHaveTextContent(/^Gestionnaire : Inès$/);
+  });
+
   test('table de jeu, fouille armée : la plaque de l’Éclaireuse ou l’Éclaireur, la phrase, le compte', () => {
     const moment = momentDeLEquipe({
       maintenant: gestes(),
