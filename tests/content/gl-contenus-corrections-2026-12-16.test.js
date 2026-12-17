@@ -84,3 +84,22 @@ test('DEC-150 : la ressource qui porte la réponse passe en premier (trois piste
   assert.deepEqual(zone('cz-p2-08').glossaire, ['GL0082', 'GL0279'], 'cz-p2-08 : « endémique »');
   assert.deepEqual(zone('cz-p4-06').especes, ['SP0052', 'SP0054'], 'cz-p4-06 : le lemming');
 });
+
+test('DEC-152 : questions_spirale vaut 10 dans les réglages par défaut (catalogue, exemple, registre)', () => {
+  for (const fichier of [['reglages-defaut.json'], ['exemple', 'reglages-defaut.json']]) {
+    const json = lire(...fichier);
+    const profils = Object.entries(json).filter(
+      ([, v]) =>
+        v &&
+        typeof v === 'object' &&
+        'questions_spirale' in v &&
+        typeof v.questions_spirale === 'number',
+    );
+    assert.ok(profils.length >= 1, `${fichier.join('/')} : questions_spirale présent`);
+    for (const [cle, v] of profils) {
+      assert.equal(v.questions_spirale, 10, `${fichier.join('/')} › ${cle}`);
+    }
+  }
+  const { DEFAULT_GAMEPLAY } = require('../../lib/glSettings');
+  assert.equal(DEFAULT_GAMEPLAY.tenirQuestionsSpirale, 10);
+});
