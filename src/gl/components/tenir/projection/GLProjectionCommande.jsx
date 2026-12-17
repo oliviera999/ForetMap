@@ -13,6 +13,7 @@ import { GLTourDesSaisie } from '../../mj/GLTourDesSaisie.jsx';
 import { GLPageTexte } from '../../GLPageTexte.jsx';
 import { useIconePeinte } from '../../GLIconePeinte.jsx';
 import { vignetteDeRole } from '../../../utils/glCartesEnPapier.js';
+import { prenomsDuGeste } from '../../../../shared/glRolesDuJourCore.js';
 
 /** Un refus reste lisible au tableau ce temps-là (ms), puis s'efface ; le geste suivant aussi. */
 export const MESSAGE_COMMANDE_MS = 12000;
@@ -384,9 +385,13 @@ export function GLProjectionCommande({
     });
 
   // Le rôle du geste principal (lot cartes-1, `DEC-156`) : la vignette de sa carte Job et le nom
-  // du rôle, au-dessus du geste — sans « à toi » : la projection parle à la classe. Le tour ne
-  // dit pas l'effectif d'une équipe à la projection : le rôle est celui d'une équipe de cinq.
-  const roleDuGeste = vignetteDeRole(geste, 5, vue?.type) || null;
+  // du rôle, au-dessus du geste — sans « à toi » : la projection parle à la classe. Les rôles du
+  // jour (lot roles-1) : l'effectif de la distribution (à quatre, l'Assistante ou l'Assistant
+  // répond) et le prénom de qui porte le rôle, « Gestionnaire : Inès ». Sans rôles du jour, une
+  // équipe de cinq et le nom du rôle seul.
+  const effectifDuJour = Number(vue?.effectif) || 5;
+  const roleDuGeste = vignetteDeRole(geste, effectifDuJour, vue?.type) || null;
+  const prenomDuRole = roleDuGeste ? prenomsDuGeste(vue?.rolesDuJour, geste, effectifDuJour) : null;
   const imageDuRole = useIconePeinte(roleDuGeste?.cle || null);
 
   if (!ouverte) return null;
@@ -579,7 +584,7 @@ export function GLProjectionCommande({
           className="gl-projection-commande__role-nom"
           aria-hidden={imageDuRole ? 'true' : undefined}
         >
-          {roleDuGeste.nom}
+          {prenomDuRole ? `${roleDuGeste.nom} : ${prenomDuRole}` : roleDuGeste.nom}
         </p>
       </div>
     ) : null;

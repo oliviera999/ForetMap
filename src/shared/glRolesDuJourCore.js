@@ -180,6 +180,14 @@ export function prenomsDuRole(lignes, role) {
   return prenoms.length ? prenoms.join(' et ') : null;
 }
 
+/**
+ * Les prénoms de qui porte le rôle qu'appelle un geste (la plaque de la carte du moment, la
+ * commande pilotée) ; `null` sans rôle du jour.
+ */
+export function prenomsDuGeste(lignes, geste, effectif = 5) {
+  return prenomsDuRole(lignes, roleCleDuGeste(geste, effectif));
+}
+
 /** Les rôles d'un élève (clés), dans l'ordre des rôles. */
 export function rolesDeLEleve(lignes, playerId) {
   const id = Number(playerId);

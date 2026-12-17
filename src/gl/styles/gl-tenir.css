@@ -4802,6 +4802,144 @@
 }
 
 /*
+ * « Les rôles du jour » à la projection (lot roles-1, DEC-159) : quand le tour s'ouvre, par-dessus
+ * l'écran jusqu'au passage en jeu. Une colonne par équipe ; en 4:3, deux équipes par rangée. Hors
+ * pilotée, il ne se touche pas (les clics passent dessous) ; en pilotée, un toucher le ferme.
+ */
+.gl-projection-roles {
+  position: fixed;
+  inset: 0;
+  z-index: var(--fm-z-panel);
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  padding: 2.5vh 2.5vw;
+  background: color-mix(in srgb, var(--gl-color-text) 55%, transparent);
+  pointer-events: none;
+}
+.gl-projection-roles.is-fermable {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.gl-projection-roles.is-fermable:focus-visible {
+  outline: 3px solid var(--gl-color-primary);
+  outline-offset: -6px;
+}
+.gl-projection-roles__scene {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.5em;
+  box-sizing: border-box;
+  width: min(96vw, 90em);
+  max-height: 100%;
+  overflow: hidden;
+  padding: 0.7em 1em;
+  border: 1px solid var(--gl-border);
+  border-radius: var(--gl-radius-lg);
+  background: var(--gl-surface);
+  color: var(--gl-color-text);
+  box-shadow: var(--gl-shadow-lg);
+  font-size: clamp(14px, 1.55vw, 28px);
+}
+.gl-projection.gl-table .gl-projection-roles__scene {
+  border-color: var(--gl-filet);
+  background: var(--gl-parchemin-grain), var(--gl-parchemin);
+  color: var(--gl-encre);
+}
+.gl-projection-roles__titre {
+  margin: 0;
+  font-size: 1.35em;
+  text-align: center;
+}
+.gl-projection-roles__equipes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6em;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gl-projection-roles__equipes[data-equipes='1'] {
+  grid-template-columns: minmax(0, 24em);
+  justify-content: center;
+}
+.gl-projection-roles__equipes[data-equipes='2'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.gl-projection-roles__equipes[data-equipes='3'] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.gl-projection-roles__equipe {
+  display: grid;
+  align-content: start;
+  gap: 0.3em;
+  min-width: 0;
+  padding: 0.4em 0.5em;
+  border-top: 0.25em solid var(--gl-team-color, var(--gl-border));
+  border-radius: var(--gl-radius-md);
+  background: color-mix(in srgb, var(--gl-team-color, var(--gl-border)) 10%, transparent);
+}
+.gl-projection-roles__entete {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  min-width: 0;
+}
+.gl-projection-roles__nom {
+  overflow: hidden;
+  font-size: 1.1em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gl-projection-roles__liste {
+  display: grid;
+  gap: 0.25em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gl-projection-roles__role {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  min-width: 0;
+}
+.gl-projection-roles__cartes {
+  display: flex;
+  flex: none;
+  gap: 0.15em;
+}
+.gl-projection-roles__carte {
+  height: clamp(30px, 7.5vh, 96px);
+}
+.gl-projection-roles__texte {
+  display: grid;
+  min-width: 0;
+  line-height: 1.15;
+}
+.gl-projection-roles__role-nom {
+  font-size: 0.8em;
+}
+.gl-projection-roles__prenom {
+  overflow: hidden;
+  font-size: 1.1em;
+  font-weight: var(--fw-bold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 4:3 (le vidéoprojecteur d'Oliv, DEC-143) : deux équipes par rangée, cartes plus petites. */
+@media (max-aspect-ratio: 4/3) {
+  .gl-projection-roles__equipes,
+  .gl-projection-roles__equipes[data-equipes='3'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .gl-projection-roles__carte {
+    height: clamp(26px, 5vh, 72px);
+  }
+}
+
+/*
  * Le moment Lumière à la projection (lot cartes-1, DEC-158) : au bilan Team Spirit, 6 s par-dessus
  * l'écran (la carte « À la prochaine séance » reste dessous, et se lit ensuite). Les cartes
  * gardées montent vers la jauge, puis la phrase. Jamais cliquable. Mouvement réduit : les cartes

@@ -323,6 +323,26 @@ describe('GLProjectionCommande', () => {
     expect(screen.queryByTestId('gl-projection-carte-role')).toBeNull();
   });
 
+  test('rôles du jour (lot roles-1) : le prénom de qui porte le rôle, « Gestionnaire : Inès »', async () => {
+    const tour = leTour({
+      equipe: {
+        type: 'gnome',
+        effectif: 4,
+        rolesDuJour: [
+          { playerId: 1, role: 'gestionnaire', prenom: 'Inès' },
+          { playerId: 2, role: 'eclaireur', prenom: 'Malo' },
+          { playerId: 3, role: 'secretaire', prenom: 'Lou' },
+          { playerId: 4, role: 'assistant', prenom: 'Sam' },
+        ],
+      },
+    });
+    monter({ tour, api: brancher({ tour }) });
+    await screen.findByRole('button', { name: 'Lancer les dés' });
+    expect(screen.getByTestId('gl-projection-commande-role').textContent).toBe(
+      'Gestionnaire : Inès',
+    );
+  });
+
   test('un seul dé ce tour-ci : « Lancer le dé », un cube', async () => {
     const tour = leTour({ equipe: { desProchainJet: 1 } });
     monter({ tour, api: brancher({ tour }) });
