@@ -1,0 +1,120 @@
+/**
+ * Morceaux du jeu connecté chargés à la demande (chantier G&L « projection », lot allege-2,
+ * `DEC-155` : « Alléger la tablette »).
+ *
+ * Après le lien de classe, la tablette d'équipe charge le shell connecté (`GLAppShell`) et sa
+ * fermeture statique avant d'afficher le plateau. Ce qui ne sert pas à ce premier écran (le
+ * plateau, la carte du moment, la bulle d'Olu, le bandeau) en sort : les panneaux qui s'ouvrent
+ * par-dessus la table (question de case, fiche, mot du glossaire, page, assistant de sort…),
+ * les onglets d'un compte (Nature, Carnet, Caravane…) et la projection. Avec eux partent le
+ * rendu Markdown (`marked`, DOMPurify), le réseau trophique, les paramètres d'effets des sorts
+ * et l'éditeur du plateau.
+ *
+ * Ce fichier ne fait **que** des `import()` : un import statique ici ramènerait le module dans
+ * la fermeture du shell (garde-fou `tests/gl-shell-lazy.test.js`, plafond « shell connecté G&L »
+ * de `scripts/check-bundle-budget.js`).
+ *
+ * Un morceau se rend sans détour par `Suspense` une fois chargé (`morceauADemande`) ; ceux de la
+ * tablette se préchargent au repos après le premier écran (`MORCEAUX_DE_LA_TABLETTE`).
+ */
+import { morceauADemande } from '../utils/lazyAvecReprise.jsx';
+
+const nomme = (charger, nom) => morceauADemande(() => charger().then((m) => ({ default: m[nom] })));
+
+// Panneaux qui s'ouvrent par-dessus la table.
+export const GLQcmPopoverADemande = nomme(() => import('./GLQcmPopover.jsx'), 'GLQcmPopover');
+export const GLZoneContentPopoverADemande = nomme(
+  () => import('./GLZoneContentPopover.jsx'),
+  'GLZoneContentPopover',
+);
+export const GLFeuilletDiscoveryPopoverADemande = nomme(
+  () => import('./GLFeuilletDiscoveryPopover.jsx'),
+  'GLFeuilletDiscoveryPopover',
+);
+export const GLFeuilletPopoverADemande = nomme(
+  () => import('./GLFeuilletPopover.jsx'),
+  'GLFeuilletPopover',
+);
+export const GLSpeciesDetailModalADemande = nomme(
+  () => import('./GLSpeciesDetailModal.jsx'),
+  'GLSpeciesDetailModal',
+);
+export const GLGlossaryPopoverADemande = nomme(
+  () => import('./GLGlossaryPopover.jsx'),
+  'GLGlossaryPopover',
+);
+export const GLLoreGlossaryPopoverADemande = nomme(
+  () => import('./GLLoreGlossaryPopover.jsx'),
+  'GLLoreGlossaryPopover',
+);
+export const GLPageTexteADemande = nomme(() => import('./GLPageTexte.jsx'), 'GLPageTexte');
+export const GLSpellCastWizardADemande = nomme(
+  () => import('./GLSpellCastWizard.jsx'),
+  'GLSpellCastWizard',
+);
+export const GLSpellPopoverADemande = nomme(() => import('./GLSpellPopover.jsx'), 'GLSpellPopover');
+export const GLSpellCastResultPopoverADemande = nomme(
+  () => import('./GLSpellCastResultPopover.jsx'),
+  'GLSpellCastResultPopover',
+);
+export const GLProfileModalADemande = nomme(() => import('./GLProfileModal.jsx'), 'GLProfileModal');
+export const GLIntroOverlayADemande = nomme(() => import('./GLIntroOverlay.jsx'), 'GLIntroOverlay');
+// L'éditeur du plateau (prof, mode édition) : trois pièces du même module, un seul chargement.
+const chargerEditeurDuPlateau = () => import('./GLPlateauMapEditor.jsx');
+export const GLPlateauMapEditorProviderADemande = nomme(
+  chargerEditeurDuPlateau,
+  'GLPlateauMapEditorProvider',
+);
+export const GLPlateauMapEditorMapLayerADemande = nomme(
+  chargerEditeurDuPlateau,
+  'GLPlateauMapEditorMapLayer',
+);
+export const GLPlateauMapEditorPanelADemande = nomme(
+  chargerEditeurDuPlateau,
+  'GLPlateauMapEditorPanel',
+);
+
+// Onglets d'un compte et écrans d'un autre appareil.
+export const GLNatureViewADemande = nomme(() => import('./GLNatureView.jsx'), 'GLNatureView');
+export const GLCarnetViewADemande = nomme(() => import('./GLCarnetView.jsx'), 'GLCarnetView');
+export const GLCaravaneViewADemande = nomme(() => import('./GLCaravaneView.jsx'), 'GLCaravaneView');
+// « Comprendre le jeu » : le panneau du bouton d'aide et ses pages (onglet d'une découverte).
+const chargerComprendre = () => import('./GLComprendrePanel.jsx');
+export const GLComprendrePanelADemande = nomme(chargerComprendre, 'GLComprendrePanel');
+export const GLComprendrePagesADemande = nomme(chargerComprendre, 'GLComprendrePages');
+export const GLSpellsViewADemande = nomme(() => import('./GLSpellsView.jsx'), 'GLSpellsView');
+export const GLStatsViewADemande = nomme(() => import('./GLStatsView.jsx'), 'GLStatsView');
+export const GLGuestDemoBoardADemande = nomme(
+  () => import('./GLGuestDemoBoard.jsx'),
+  'GLGuestDemoBoard',
+);
+export const GLProjectionViewADemande = nomme(
+  () => import('./tenir/GLProjectionView.jsx'),
+  'GLProjectionView',
+);
+
+/**
+ * Ce que la tablette d'équipe peut ouvrir d'elle-même pendant le tour : préchargé au repos, une
+ * fois le plateau affiché, pour que rien n'attende quand une question ou une fouille s'ouvre.
+ */
+export const MORCEAUX_DE_LA_TABLETTE = Object.freeze([
+  GLQcmPopoverADemande,
+  GLZoneContentPopoverADemande,
+  GLFeuilletDiscoveryPopoverADemande,
+  GLFeuilletPopoverADemande,
+  GLSpeciesDetailModalADemande,
+  GLGlossaryPopoverADemande,
+  GLPageTexteADemande,
+  GLSpellCastWizardADemande,
+]);
+
+/** Les panneaux d'un compte d'élève (même plateau, mêmes panneaux, plus les siens). */
+export const MORCEAUX_DU_COMPTE = Object.freeze([
+  ...MORCEAUX_DE_LA_TABLETTE,
+  GLLoreGlossaryPopoverADemande,
+  GLSpellPopoverADemande,
+  GLSpellCastResultPopoverADemande,
+  GLProfileModalADemande,
+  GLStatsViewADemande,
+  GLComprendrePanelADemande,
+]);

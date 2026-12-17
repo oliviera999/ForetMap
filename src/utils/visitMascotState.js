@@ -1,4 +1,4 @@
-import { VISIT_MASCOT_DIALOG_LEGACY } from './visitMascotDialogEvents.js';
+import { VISIT_MASCOT_DIALOG_LEGACY } from './visitMascotDialogEventsCore.js';
 import { pickMascotDialogFromDefaults } from './visitMascotDialogApply.js';
 
 const VISIT_MASCOT_DIALOG = VISIT_MASCOT_DIALOG_LEGACY;
