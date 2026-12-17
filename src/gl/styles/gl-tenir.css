@@ -2406,28 +2406,6 @@
     width: 18em;
     max-height: 100%;
   }
-  /* La bande basse n'a pas la hauteur d'empiler le rôle sur le geste (lot cartes-1, DEC-156) :
-     la carte Job à gauche, sur toute la hauteur ; le nom du rôle, puis le geste, à sa droite. */
-  .gl-projection-commande--role {
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: 0.5em;
-    align-items: center;
-  }
-  .gl-projection-commande--role > * {
-    grid-column: 2;
-  }
-  .gl-projection-commande--role > .gl-projection-commande__role {
-    display: contents;
-  }
-  .gl-projection-commande--role .gl-projection-commande__carte-role {
-    grid-column: 1;
-    grid-row: 1 / span 4;
-    align-self: center;
-  }
-  .gl-projection-commande--role .gl-projection-commande__role-nom {
-    grid-column: 2;
-    font-size: 1em;
-  }
   /* En question, la commande couvre le plateau et la bande d'Olu : sa boîte vient de la
      surcouche, pas de la colonne. */
   .gl-projection__cote > .gl-projection__pilotage.gl-projection__pilotage--question {
@@ -4523,6 +4501,58 @@
   line-height: var(--lh-tight);
   text-align: center;
   text-wrap: balance;
+}
+/* La bande basse du 4:3 n'a pas la hauteur d'empiler le rôle sur le geste : la carte Job se pose
+   à gauche, sur toute la hauteur ; le nom du rôle, puis le geste, à sa droite. */
+@media (min-width: 1024px) and (max-aspect-ratio: 3/2) {
+  .gl-projection-commande--role {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.5em;
+    align-items: center;
+  }
+  .gl-projection-commande--role > * {
+    grid-column: 2;
+  }
+  .gl-projection-commande--role > .gl-projection-commande__role {
+    display: contents;
+  }
+  .gl-projection-commande--role .gl-projection-commande__carte-role {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+    align-self: center;
+  }
+  .gl-projection-commande--role .gl-projection-commande__role-nom {
+    grid-column: 2;
+    font-size: 1em;
+  }
+}
+/* En paysage peu haut (1 280 × 720), la colonne pilotée n'a plus de place libre (lot
+   projection-4) : le nom du rôle sur une ligne, en haut ; la carte Job à gauche du geste, à sa
+   hauteur ; le reste (« Nous avons fini ») sur toute la largeur, dessous. */
+@media (min-aspect-ratio: 3/2) and (max-height: 760px) {
+  .gl-projection-commande--role {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.4em;
+    align-items: center;
+  }
+  .gl-projection-commande--role > * {
+    grid-column: 1 / -1;
+  }
+  .gl-projection-commande--role > .gl-projection-commande__role {
+    display: contents;
+  }
+  .gl-projection-commande--role .gl-projection-commande__role-nom {
+    grid-column: 1 / -1;
+    order: -1;
+    font-size: 0.95em;
+  }
+  .gl-projection-commande--role .gl-projection-commande__carte-role {
+    grid-column: 1;
+    height: 3.3em;
+  }
+  .gl-projection-commande--role > .gl-projection-commande__role + * {
+    grid-column: 2;
+  }
 }
 .gl-projection-commande__arreter {
   font-size: 0.9em;
