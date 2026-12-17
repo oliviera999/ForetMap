@@ -203,7 +203,7 @@
         {
           "code": "SP0109",
           "nom": "Termite (Macrotermes)",
-          "role": "decomposeur"
+          "role": "consommateur"
         },
         {
           "code": "SP0115",

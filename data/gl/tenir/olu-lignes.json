@@ -671,7 +671,7 @@
       "expression": "explique",
       "texte": "Les termites mangent de la viande.",
       "variables": [],
-      "correction": "Ils mangent du bois et des végétaux morts : ce sont des décomposeurs.",
+      "correction": "Ils mangent du bois et des végétaux morts : ce sont des consommateurs, qui aident les décomposeurs.",
       "plateaux": [
         1
       ]

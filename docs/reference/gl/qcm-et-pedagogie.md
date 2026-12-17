@@ -30,7 +30,7 @@ ni tour. L'élève lit « Pas encore. », puis une piste vers l'endroit où la r
   secondes : le temps d'en parler. Pendant la question, le plateau se floute (la réponse ne se lit pas sur le
   dessin) ; en projection aussi. Le tirage reste dans le **thème de la case** (« Carte question flore » : une
   question de flore) ; il cherche d'abord une **question vive** du milieu de la case, puis une question du milieu
-  adaptée au plateau ; à partir du plateau 2, une question sur cinq revient sur un milieu déjà traversé, toujours
+  adaptée au plateau ; à partir du plateau 2, une question sur dix revient sur un milieu déjà traversé, toujours
   dans le thème de la case. Au tableau, tant que la question n'a pas reçu de réponse, la main ne passe pas (« Passer la question »
   l'écarte, sans effet). **Une question par jet** : une équipe que le vent, un sort ou le prof pose sur une case
   question n'y répond pas ; une équipe restée sur une case question d'un tour à l'autre relance sans nouvelle

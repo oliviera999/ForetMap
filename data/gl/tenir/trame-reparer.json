@@ -50,7 +50,7 @@
     {"code": "SP0166", "menace": "On capture les petits pour les vendre, et sa forêt recule.", "mesures": ["M10", "M1", "M3"]}
    ],
    "a_classer": [
-    {"code": "SP0003", "categorie": "en_danger", "indice": "Il en reste quelques centaines à peine dans le désert."},
+    {"code": "SP0003", "categorie": "en_danger", "indice": "Il en reste moins d'une centaine dans le désert."},
     {"code": "SP0166", "categorie": "en_danger", "indice": "Ses forêts de cèdres reculent, et on capture des petits pour les vendre."},
     {"code": "SP0005", "categorie": "fragile", "indice": "On la croise encore, mais la chasse et les troupeaux la font reculer."},
     {"code": "SP0170", "categorie": "fragile", "indice": "Il plane encore dans quelques montagnes, mais il est devenu rare."},
@@ -70,7 +70,7 @@
    "a_classer": [
     {"code": "SP0241", "categorie": "en_danger", "indice": "Il ne vit que dans des prés humides où poussent une plante et une fourmi bien précises : ces prés disparaissent."},
     {"code": "SP0081", "categorie": "fragile", "indice": "Sa larve a besoin de vieux bois mort, qu'on enlève souvent des forêts."},
-    {"code": "SP0240", "categorie": "fragile", "indice": "Sa chenille ne mange qu'une plante des prés humides : quand on les draine, il recule."},
+    {"code": "SP0240", "categorie": "fragile", "indice": "Sa chenille vit surtout sur une plante des prés humides : quand on les draine, il recule."},
     {"code": "SP0233", "categorie": "fragile", "indice": "En France, elle est devenue bien plus rare en trente ans."},
     {"code": "SP0069", "categorie": "pas_menace", "indice": "On le voit souvent au bord des forêts et des champs, partout en Europe."},
     {"code": "SP0243", "categorie": "pas_menace", "indice": "Elle couvre des landes entières, de la Bretagne à l'Écosse."}
