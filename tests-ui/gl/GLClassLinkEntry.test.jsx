@@ -55,6 +55,9 @@ describe('GLClassLinkEntry — « J’ai le code de la classe »', () => {
     fireEvent.click(continuer);
 
     await waitFor(() => screen.getByText('Touchez la mascotte de votre équipe.'));
+    // La classe seule : jamais le nom de la partie (coherence-1, étape 4).
+    expect(screen.getByText('Sixième B')).toBeTruthy();
+    expect(screen.queryByText(/Partie du jeudi/)).toBeNull();
     expect(apiGlMock).toHaveBeenCalledWith('/api/gl/class-link/open', 'POST', {
       code: 'ABCDEFGH',
     });

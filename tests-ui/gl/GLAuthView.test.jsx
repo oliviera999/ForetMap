@@ -151,17 +151,22 @@ describe('GLAuthView', () => {
       expect(enTete.children[3]).toHaveTextContent('L’aventure commence ici');
     });
 
-    test('sous « Franchir le miroir », trois liens discrets dans l’ordre, plus de boutons pleins', async () => {
+    test('sous « Franchir le miroir », deux liens discrets, les autres dans « Plus »', async () => {
       apiGlMock.mockResolvedValue(config);
       render(<GLAuthView onLogin={() => {}} config={config} onClassCode={() => {}} />);
       const liens = await screen.findByTestId('gl-auth-liens');
       await waitFor(() =>
         expect([...liens.querySelectorAll('button')].map((b) => b.textContent)).toEqual([
-          'Mot de passe oublié ?',
           'J’ai le code de la classe',
-          'Découvrir sans compte',
+          'Mot de passe oublié ?',
         ]),
       );
+      // coherence-1, étape 10 : « Découvrir sans compte » est rangé dans « Plus ».
+      const plus = screen.getByTestId('gl-auth-plus');
+      expect(plus.querySelector('summary')).toHaveTextContent('Plus');
+      expect([...plus.querySelectorAll('button')].map((b) => b.textContent)).toEqual([
+        'Découvrir sans compte',
+      ]);
       for (const lien of liens.querySelectorAll('button')) {
         expect(lien).toHaveClass('gl-auth-lien');
         expect(lien).not.toHaveClass('gl-btn');

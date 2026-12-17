@@ -16,7 +16,7 @@ describe('GLTenirBandeau', () => {
     const bandeau = screen.getByTestId('gl-tenir-bandeau');
     expect(within(bandeau).getByRole('heading', { name: 'Licornes A' })).toBeInTheDocument();
     expect(bandeau.querySelector('[data-gl-mascot-type="unicorn"]')).not.toBeNull();
-    expect(screen.getByTestId('gl-tenir-phase')).toHaveTextContent('Tour 3 — À vous de jouer');
+    expect(screen.getByTestId('gl-tenir-phase')).toHaveTextContent('Tour 3 · À vous de jouer');
     expect(bandeau.textContent).not.toMatch(/tablette|hybride|licornes ·|Actualiser/);
     expect(findForbiddenString(bandeau.textContent)).toBeNull();
   });
@@ -120,7 +120,7 @@ describe('GLTenirBandeau', () => {
   });
 
   // Lot L5 (constat T9) : au tableau, hors poste, le bandeau ne contredit plus la carte du moment.
-  test('au tableau (`auTableau`) : « Tour 1 — Le tour se joue au tableau »', () => {
+  test('au tableau (`auTableau`) : « Tour 1 · Le tour se joue au tableau »', () => {
     const { rerender } = render(
       <GLTenirBandeau
         team={team}
@@ -130,11 +130,11 @@ describe('GLTenirBandeau', () => {
       />,
     );
     expect(screen.getByTestId('gl-tenir-phase')).toHaveTextContent(
-      'Tour 1 — Le tour se joue au tableau',
+      'Tour 1 · Le tour se joue au tableau',
     );
     expect(screen.getByTestId('gl-tenir-phase')).not.toHaveTextContent('À vous de jouer');
     // Hors du tableau (surface tablette, ou poste du prof) : inchangé.
     rerender(<GLTenirBandeau team={team} round={{ number: 1, phase: 'jeu' }} membres={membres} />);
-    expect(screen.getByTestId('gl-tenir-phase')).toHaveTextContent('Tour 1 — À vous de jouer');
+    expect(screen.getByTestId('gl-tenir-phase')).toHaveTextContent('Tour 1 · À vous de jouer');
   });
 });

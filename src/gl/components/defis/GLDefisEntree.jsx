@@ -44,7 +44,7 @@ export function scintillerPagesRevelees(
  * bouton, puis la veillée **en plein écran**, posée sur la table de jeu (toile de la veillée,
  * plaque de laiton, symbole de la Trame), titre « La veillée » et sous-titre « Retissez la
  * Trame » (« Retisse la Trame » pour un élève). Rien n'est chargé tant que le bouton n'est pas
- * touché ; « Fermer », Échap ou le retour du navigateur ramènent à l'écran d'où l'on vient.
+ * touché ; « Revenir au jeu », Échap ou le retour du navigateur ramènent à l'écran d'où l'on vient.
  *
  * `adresse` : `vous` (tablette d'équipe) ou `tu` (compte d'un élève). `table` : la table de jeu
  * est allumée (`modules.table_de_jeu_enabled`). `boutonProps` : attributs en plus sur le bouton
@@ -112,7 +112,7 @@ export function GLDefisEntree({
           onClick={fermer}
           data-testid="gl-defis-fermer"
         >
-          Fermer
+          Revenir au jeu
         </GLButton>
       </header>
       <div className="gl-defis-plein__corps">

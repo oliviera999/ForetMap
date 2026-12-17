@@ -29,7 +29,7 @@ function Barre(props) {
   );
 }
 
-function EcranDuTour({ partie = 'Sixième B', tour = 'Tour 2 — À vous de jouer', actif = true }) {
+function EcranDuTour({ partie = 'Sixième B', tour = 'Tour 2 · À vous de jouer', actif = true }) {
   useDeclarerModeSeance({ actif, partie, tour });
   return <p>écran du tour</p>;
 }
@@ -54,7 +54,7 @@ describe('mode séance de la console (K7)', () => {
     );
     const barre = screen.getByTestId('gl-topbar-seance');
     expect(barre).toHaveTextContent('Sixième B');
-    expect(barre).toHaveTextContent('Tour 2 — À vous de jouer');
+    expect(barre).toHaveTextContent('Tour 2 · À vous de jouer');
     expect(screen.queryByRole('tab')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Déconnexion' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Menu' })).toHaveAttribute('aria-expanded', 'false');
@@ -84,16 +84,16 @@ describe('mode séance de la console (K7)', () => {
     const { rerender } = render(
       <>
         <Barre />
-        <EcranDuTour tour="Tour 2 — À vous de jouer" />
+        <EcranDuTour tour="Tour 2 · À vous de jouer" />
       </>,
     );
     rerender(
       <>
         <Barre />
-        <EcranDuTour tour="Tour 2 — Le voile avance" />
+        <EcranDuTour tour="Tour 2 · Le voile avance" />
       </>,
     );
-    expect(screen.getByTestId('gl-topbar-seance')).toHaveTextContent('Tour 2 — Le voile avance');
+    expect(screen.getByTestId('gl-topbar-seance')).toHaveTextContent('Tour 2 · Le voile avance');
   });
 
   test('en quittant l’écran du tour, la barre revient ; le menu déplié ne survit pas à la séance', () => {

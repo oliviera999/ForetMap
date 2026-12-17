@@ -88,6 +88,7 @@ function QuestionEnAttente({
         disabled={busy || caseQuestion.busy}
         onAnswer={(choiceId) => caseQuestion.repondre(choiceId)}
         onClose={caseQuestion.fermer}
+        closeLabel="Plus tard"
       />
     );
   }

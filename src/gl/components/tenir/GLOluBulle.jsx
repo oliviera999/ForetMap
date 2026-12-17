@@ -3,9 +3,9 @@ import '../../styles/gl-table-anim.css';
 import { useGlNarrator } from '../../hooks/useGlNarrator.js';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js';
 import { useIconePeinte } from '../GLIconePeinte.jsx';
+import { GL_OLU_PORTRAIT, nomDOlu } from '../GLOluMedaillonPeint.jsx';
 
-/** Clé de médiathèque du médaillon peint d'Olu (lot ecrans-11) ; sans elle, le portrait actuel. */
-export const GL_OLU_PORTRAIT = 'GL_olu_portrait';
+export { GL_OLU_PORTRAIT };
 
 /**
  * Le médaillon d'Olu par monde (DEC-139, DEC-142, DEC-145 ; loi d'Allen) : plateau 1 l'otocyon,
@@ -27,6 +27,9 @@ export const TITRE_BETISE_DU_JOUR = 'La bêtise du jour';
  * Bulle d'Olu commentateur (« Tenir à deux ») : une ligne par événement, cachée tant qu'Olu
  * est figé (passage de l'oiseau). Aucun texte n'est inventé côté client hors repli.
  *
+ * Le nom (lot coherence-1) : avec le médaillon, la phrase seule (le portrait dit qui parle) ;
+ * sans médaillon (texte seul), « Olu : » devant — jamais « OLU : ».
+ *
  * Table de jeu (lot ecrans-11, étape 2) : Olu parle depuis un **médaillon peint** — celui du
  * monde quand l'écran passe `plateau` (DEC-142, `cleOluPortrait`), sinon `GL_olu_portrait` ;
  * repli : son portrait actuel, `MascotSpeaker`, dans un cercle de laiton —
@@ -43,7 +46,7 @@ export const TITRE_BETISE_DU_JOUR = 'La bêtise du jour';
  */
 export function GLOluBulle({
   line,
-  speakerName = 'OLU',
+  speakerName = 'Olu',
   frozen = false,
   table = false,
   surface = 'tablette',
@@ -54,7 +57,7 @@ export function GLOluBulle({
     return <GLOluRepliee line={line} table={table} plateau={plateau} />;
   if (line.moment === 'erreur') return <GLOluBetise line={line} table={table} plateau={plateau} />;
   if (table) {
-    return <GLOluNote line={line} speakerName={speakerName} surface={surface} plateau={plateau} />;
+    return <GLOluNote line={line} surface={surface} plateau={plateau} />;
   }
   return (
     <p
@@ -63,7 +66,7 @@ export function GLOluBulle({
       data-testid="gl-olu-bulle"
       data-moment={line.moment || ''}
     >
-      {speakerName ? <strong>{speakerName} : </strong> : null}
+      {nomDOlu(speakerName) ? <strong>{nomDOlu(speakerName)} : </strong> : null}
       {line.texte}
     </p>
   );
@@ -100,7 +103,7 @@ function GLOluMedaillon({ expression, plateau = null }) {
 }
 
 /** Olu en portrait : le médaillon dans un coin, la note épinglée. */
-function GLOluNote({ line, speakerName, surface, plateau }) {
+function GLOluNote({ line, surface, plateau }) {
   const reduit = usePrefersReducedMotion();
   const taille = OLU_MEDAILLON_PX[surface] || OLU_MEDAILLON_PX.tablette;
   return (
@@ -120,7 +123,6 @@ function GLOluNote({ line, speakerName, surface, plateau }) {
         data-moment={line.moment || ''}
       >
         <span className="gl-olu-note__punaise" aria-hidden="true" />
-        {speakerName ? <strong>{speakerName} : </strong> : null}
         {line.texte}
       </p>
     </div>

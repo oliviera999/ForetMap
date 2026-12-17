@@ -229,7 +229,7 @@ export function GLTrameBoard({
                       <span aria-hidden="true">{TRAME_CLASSEMENT_UI[f.classement].picto}</span>{' '}
                       {flecheLabel} <strong>{nom.get(f.vers)}</strong>
                       {f.classement !== 'fixe' && f.message ? (
-                        <span className="gl-hint"> — {f.message}</span>
+                        <span className="gl-hint"> · {f.message}</span>
                       ) : null}
                       {retirable(f) ? (
                         <button
@@ -344,7 +344,7 @@ export function GLTrameBoard({
               <li key={`${f.de}>${f.vers}`} className={`gl-trame-fleche is-${f.classement}`}>
                 <span aria-hidden="true">{TRAME_CLASSEMENT_UI[f.classement].picto}</span>{' '}
                 <strong>{nom.get(f.de)}</strong> → <strong>{nom.get(f.vers)}</strong>
-                {f.message ? <span className="gl-hint"> — {f.message}</span> : null}
+                {f.message ? <span className="gl-hint"> · {f.message}</span> : null}
                 {retirable(f) ? (
                   <button
                     type="button"
@@ -361,7 +361,7 @@ export function GLTrameBoard({
       ) : null}
       {!liste && credits.length ? (
         <p className="gl-trame-carte__credit gl-hint" data-testid="gl-trame-credits">
-          Photos : {credits.map((c) => `${c.nom} — ${decoderEntites(c.photoCredit)}`).join(' ; ')}
+          Photos : {credits.map((c) => `${c.nom} · ${decoderEntites(c.photoCredit)}`).join(' ; ')}
         </p>
       ) : null}
       {!liste && suggestion ? (

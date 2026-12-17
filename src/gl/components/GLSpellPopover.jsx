@@ -193,14 +193,6 @@ export function GLSpellPopover({
               {spell?.nom || 'Sortilège'}
             </h3>
           )}
-          <button
-            type="button"
-            className="gl-spell-popover__close"
-            onClick={requestClose}
-            aria-label="Fermer la fiche sort"
-          >
-            ✕
-          </button>
         </header>
 
         {error ? <p className="gl-error gl-spell-popover__error">{error}</p> : null}
@@ -266,7 +258,7 @@ export function GLSpellPopover({
             </GLButton>
           ) : null}
           <GLButton type="button" variant="ghost" onClick={requestClose}>
-            Fermer
+            Revenir au jeu
           </GLButton>
         </footer>
       </div>
