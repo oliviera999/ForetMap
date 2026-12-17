@@ -23,6 +23,7 @@ import {
 import { pisteFicheEnRepli } from '../../constants/tenirTextes.js';
 import { GLIconePeinte, useIconePeinte } from '../GLIconePeinte.jsx';
 import { GL_ICONE_VOILE, plaqueDeRole } from '../../utils/glTableDeJeu.js';
+import { vignetteDeRole } from '../../utils/glCartesEnPapier.js';
 import { guillemetsInsecables } from '../../utils/glGuillemets.js';
 
 /** Pictogramme (décoratif) des états où il n'y a rien à toucher. */
@@ -144,8 +145,20 @@ export function GLTenirMoment({
    * « C'est votre tour, au tableau. ». Aucun bouton : le prof la valide au tableau. `null` : rien.
    */
   questionAuTableau = null,
+  /**
+   * Peuple de l'équipe (`gnome`, `licorne` ; `peupleDeLEquipe`) : la vignette de sa carte Job à
+   * gauche de la plaque du rôle (lot cartes-1, `DEC-156`). `null` : la plaque seule.
+   */
+  peuple = null,
 }) {
   const iconeVoile = useIconePeinte(table ? GL_ICONE_VOILE : null);
+  // La carte Job du rôle appelé (`DEC-156`) : son dessin, ou rien tant qu'il n'est pas dans la
+  // médiathèque (la plaque garde son texte). Sans rôle (« Toute l'équipe »), pas de vignette.
+  const vignette =
+    moment && (moment.rolePlaque ?? moment.role)
+      ? vignetteDeRole(moment.gestePlaque, membres?.length || 5, peuple)
+      : null;
+  const imageDuRole = useIconePeinte(vignette?.cle || null);
   if (!moment) return null;
   const { etat } = moment;
   const numeroJet = jetEnSuspens ? numeroCase(jetEnSuspens.index) : null;
@@ -233,11 +246,28 @@ export function GLTenirMoment({
    * la carte (DEC-110) : ni « C'est le moment de… » à côté d'elle, ni un second rôle quand les
    * sorts sont dépliés — elle prend alors le rôle du panneau ouvert (`rolePlaque`).
    */
-  const plaque = (
+  const textePlaque = (
     <p className="gl-tenir-moment__role" data-testid="gl-tenir-plaque-role">
       {plaqueDeRole(moment.rolePlaque ?? moment.role, table)}
     </p>
   );
+  const plaque =
+    vignette && imageDuRole ? (
+      <div className="gl-tenir-moment__role-ligne">
+        <img
+          src={imageDuRole}
+          alt={vignette.nom}
+          className="gl-carte-papier gl-tenir-moment__carte-role"
+          decoding="async"
+          draggable={false}
+          data-testid="gl-tenir-carte-role"
+          data-carte={vignette.cle}
+        />
+        {textePlaque}
+      </div>
+    ) : (
+      textePlaque
+    );
   // Table allumée, l'état « Le voile avance. » porte le pictogramme peint du voile (un repère
   // fixe, à côté du texte), jamais l'émoji ; sans image, le texte seul.
   let pictogramme = PICTOS[etat] || null;

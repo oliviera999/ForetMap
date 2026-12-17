@@ -1510,6 +1510,32 @@
   opacity: 0.55;
   border-style: dashed;
 }
+/* Le bilan en cartes (lot cartes-1, DEC-157) : la vignette de la carte du peuple ; retirée, elle
+   se grise. La carte entière se touche (44 px de large au moins). */
+.gl-team-spirit__carte.has-image {
+  padding: 2px;
+  border-color: transparent;
+}
+.gl-team-spirit__vignette {
+  height: 88px;
+  min-width: 44px;
+  transition:
+    opacity 0.2s ease,
+    filter 0.2s ease;
+}
+.gl-team-spirit__carte.is-retiree .gl-team-spirit__vignette {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+.gl-team-spirit__carte.has-image.is-retiree {
+  opacity: 1;
+  border-color: var(--line-soft);
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-team-spirit__vignette {
+    transition: none;
+  }
+}
 
 /* Piste de réponse d'une question de zone : où la lire sur le site (M22) */
 .gl-tenir-equipe__piste {
@@ -1972,6 +1998,11 @@
 .gl-projection__team .gl-mascot-avatar {
   flex: 0 0 auto;
 }
+/* En lecture seule, la carte Job du geste qui attend l'équipe active (lot cartes-1, DEC-156). */
+.gl-projection__team-carte {
+  height: 2.4em;
+  flex: none;
+}
 .gl-projection__team-texte {
   display: flex;
   flex: 1 1 auto;
@@ -2369,10 +2400,33 @@
       'outils carnet commande';
     gap: 0.25em 0.6em;
   }
+  /* 18 em (14 avant le lot cartes-1) : la carte Job du rôle se pose à gauche du geste. */
   .gl-projection__cote > .gl-projection__pilotage {
     grid-area: commande;
-    width: 14em;
+    width: 18em;
     max-height: 100%;
+  }
+  /* La bande basse n'a pas la hauteur d'empiler le rôle sur le geste (lot cartes-1, DEC-156) :
+     la carte Job à gauche, sur toute la hauteur ; le nom du rôle, puis le geste, à sa droite. */
+  .gl-projection-commande--role {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.5em;
+    align-items: center;
+  }
+  .gl-projection-commande--role > * {
+    grid-column: 2;
+  }
+  .gl-projection-commande--role > .gl-projection-commande__role {
+    display: contents;
+  }
+  .gl-projection-commande--role .gl-projection-commande__carte-role {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+    align-self: center;
+  }
+  .gl-projection-commande--role .gl-projection-commande__role-nom {
+    grid-column: 2;
+    font-size: 1em;
   }
   /* En question, la commande couvre le plateau et la bande d'Olu : sa boîte vient de la
      surcouche, pas de la colonne. */
@@ -2679,6 +2733,26 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--gl-color-text-muted);
+}
+/* Les cartes en papier dans l'app (lot cartes-1, DEC-156) : la vignette de la carte Job du rôle
+   appelé, à gauche de la plaque, qui garde son texte. */
+.gl-carte-papier {
+  display: block;
+  width: auto;
+  border-radius: 0.35em;
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--gl-color-text) 30%, transparent);
+  object-fit: contain;
+}
+.gl-tenir-moment__role-ligne {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gl-space-2);
+  justify-self: center;
+}
+.gl-tenir-moment__carte-role {
+  height: 3.2em;
+  flex: none;
 }
 .gl-tenir-moment__gros {
   display: grid;
@@ -4429,6 +4503,27 @@
   white-space: normal;
   touch-action: manipulation;
 }
+/* Le rôle du geste, au-dessus de lui (lot cartes-1, DEC-156) : la carte Job et le nom du rôle,
+   côte à côte pour ne pas prendre plus d'un étage à la colonne. */
+.gl-projection-commande__role {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-width: 0;
+}
+.gl-projection-commande__carte-role {
+  height: 4.5em;
+  flex: none;
+}
+.gl-projection-commande__role-nom {
+  margin: 0;
+  font-size: 1.4em;
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+  text-align: center;
+  text-wrap: balance;
+}
 .gl-projection-commande__arreter {
   font-size: 0.9em;
   font-weight: var(--fw-semibold);
@@ -4661,4 +4756,147 @@
 }
 .gl-board-team-pin.is-mien {
   z-index: 12;
+}
+
+/*
+ * Le moment Lumière à la projection (lot cartes-1, DEC-158) : au bilan Team Spirit, 6 s par-dessus
+ * l'écran (la carte « À la prochaine séance » reste dessous, et se lit ensuite). Les cartes
+ * gardées montent vers la jauge, puis la phrase. Jamais cliquable. Mouvement réduit : les cartes
+ * sont posées, sans voler.
+ */
+.gl-projection-lumiere {
+  position: fixed;
+  inset: 0;
+  z-index: var(--fm-z-panel);
+  display: grid;
+  place-items: center;
+  padding: 4vh 4vw;
+  background: color-mix(in srgb, var(--gl-color-text) 55%, transparent);
+  pointer-events: none;
+  animation: gl-lumiere-fondu var(--gl-lumiere-duree, 6s) ease-in-out both;
+}
+.gl-projection-lumiere__scene {
+  display: grid;
+  justify-items: center;
+  gap: 0.8em;
+  box-sizing: border-box;
+  width: min(92vw, 60em);
+  max-height: 100%;
+  padding: 0.9em 1.4em;
+  border: 1px solid var(--gl-border);
+  border-radius: var(--gl-radius-lg);
+  background: var(--gl-surface);
+  color: var(--gl-color-text);
+  box-shadow: var(--gl-shadow-lg);
+  font-size: clamp(18px, 2.2vw, 34px);
+}
+.gl-projection.gl-table .gl-projection-lumiere__scene {
+  border-color: var(--gl-filet);
+  background: var(--gl-parchemin-grain), var(--gl-parchemin);
+  color: var(--gl-encre);
+}
+.gl-projection-lumiere__jauge {
+  display: grid;
+  justify-items: center;
+  gap: 0.2em;
+  width: min(100%, 22em);
+}
+.gl-projection-lumiere__jauge-titre {
+  font-weight: var(--fw-bold);
+}
+.gl-projection-lumiere__jauge progress {
+  width: 100%;
+  height: 0.7em;
+  accent-color: var(--gl-color-accent, var(--gl-color-primary));
+}
+.gl-projection-lumiere__cartes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gl-projection-lumiere__carte img {
+  height: clamp(64px, 16vh, 150px);
+}
+.gl-projection-lumiere__carte {
+  animation: gl-lumiere-monte 3.2s ease-out both;
+  animation-delay: calc(var(--i, 0) * 0.12s);
+}
+.gl-projection-lumiere.has-jauge .gl-projection-lumiere__carte {
+  animation-name: gl-lumiere-vers-la-jauge;
+}
+.gl-projection-lumiere__texte {
+  margin: 0;
+  font-size: 1.25em;
+  font-weight: var(--fw-bold);
+  text-align: center;
+  text-wrap: balance;
+  animation: gl-lumiere-texte var(--gl-lumiere-duree, 6s) ease-out both;
+}
+@keyframes gl-lumiere-fondu {
+  0% {
+    opacity: 0;
+  }
+  6%,
+  92% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes gl-lumiere-monte {
+  0% {
+    opacity: 0;
+    transform: translateY(60%);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Avec la jauge, les cartes montent jusqu'à elle et s'y fondent. */
+@keyframes gl-lumiere-vers-la-jauge {
+  0% {
+    opacity: 0;
+    transform: translateY(60%) scale(1);
+  }
+  30% {
+    opacity: 1;
+    transform: none;
+  }
+  75% {
+    opacity: 1;
+    transform: translateY(-40%) scale(0.7);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-90%) scale(0.35);
+  }
+}
+@keyframes gl-lumiere-texte {
+  0%,
+  45% {
+    opacity: 0;
+  }
+  60%,
+  100% {
+    opacity: 1;
+  }
+}
+.gl-projection-lumiere.is-reduit,
+.gl-projection-lumiere.is-reduit * {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-projection-lumiere,
+  .gl-projection-lumiere * {
+    animation: none !important;
+  }
 }

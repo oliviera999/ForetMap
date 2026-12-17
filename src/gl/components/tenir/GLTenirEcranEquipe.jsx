@@ -493,6 +493,7 @@ export function GLTenirEcranEquipe({
             lignes={lignes}
             gameId={gameId}
             teamName={team.name}
+            peuple={peupleDeLEquipe(team)}
             pourEquipe={agirPourEquipe ? teamId : null}
             settings={settings}
             equipe={tenir.equipe || null}

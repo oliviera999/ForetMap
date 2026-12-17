@@ -7,6 +7,19 @@ vi.mock('../../src/gl/services/apiGL.js', () => ({
   apiGL: (...args) => apiGlMock(...args),
 }));
 
+// Lot cartes-1 : la médiathèque de test n'a les cartes Job que quand `images.cartes` est vrai.
+const images = vi.hoisted(() => ({ cartes: false }));
+vi.mock('../../src/gl/assets/index.js', async (importOriginal) => {
+  const reel = await importOriginal();
+  return {
+    ...reel,
+    img: (cle) =>
+      images.cartes && /^GL_carte_job_/.test(String(cle))
+        ? `/uploads/media-library/${cle}.webp`
+        : reel.GL_ASSET_PLACEHOLDER_URL,
+  };
+});
+
 const {
   GLProjectionCommande,
   GLProjectionInterrupteur,
@@ -277,6 +290,37 @@ describe('GLProjectionCommande', () => {
     expect(appels(api, '/tenir/lancer')[0][2]).toEqual({ mode: 'serveur', teamId: EQUIPE });
     expect(String(appels(api, '/tenir/lancer')[0][0])).toBe(`/api/gl/games/${GAME}/tenir/lancer`);
     await waitFor(() => expect(onRelire).toHaveBeenCalled());
+  });
+
+  test('le rôle au-dessus du geste (cartes-1, DEC-156) : la carte Job et son nom, sans « à toi »', async () => {
+    images.cartes = true;
+    try {
+      const tour = leTour({ equipe: { type: 'unicorn' } });
+      monter({ tour, api: brancher({ tour }) });
+      await screen.findByRole('button', { name: 'Lancer les dés' });
+      const role = screen.getByTestId('gl-projection-commande-role');
+      expect(role.textContent).toBe('Gestionnaire');
+      expect(screen.getByTestId('gl-projection-carte-role')).toHaveAttribute(
+        'data-carte',
+        'GL_carte_job_licorne_gestionnaire',
+      );
+      expect(screen.getByTestId('gl-projection-carte-role')).toHaveAttribute('alt', 'Gestionnaire');
+      // Le rôle vient avant le geste.
+      const section = screen.getByTestId('gl-projection-commande');
+      expect(section.firstElementChild).toBe(role);
+    } finally {
+      images.cartes = false;
+    }
+  });
+
+  test('sans image : le nom du rôle seul ; « Fouiller » appelle l’Éclaireuse ou l’Éclaireur', async () => {
+    const tour = leTour({ equipe: { type: 'gnome', hasRolledDiceThisRound: true } });
+    monter({ tour, api: brancher({ tour }) });
+    await screen.findByRole('button', { name: /Fouiller/ });
+    expect(screen.getByTestId('gl-projection-commande-role').textContent).toBe(
+      'Éclaireuse ou Éclaireur',
+    );
+    expect(screen.queryByTestId('gl-projection-carte-role')).toBeNull();
   });
 
   test('un seul dé ce tour-ci : « Lancer le dé », un cube', async () => {
