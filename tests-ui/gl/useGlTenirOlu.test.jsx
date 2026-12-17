@@ -811,3 +811,125 @@ describe('useGlTenirOlu — DEC-128', () => {
     expect(bulle()).toBeNull();
   });
 });
+
+/**
+ * DEC-139 (lot olu-1) — « Olu se tait » : la file se met en pause. La ligne en cours garde son
+ * temps restant, la file attend, les nouveaux évènements s'y ajoutent ; à la reprise, le temps
+ * restant repart, puis la file. DEC-128 tient : une ligne dépassée pendant la pause tombe.
+ */
+describe('useGlTenirOlu — la file en pause (DEC-139)', () => {
+  const LIGNES_PAUSE = [
+    { id: 'olu-pf-un', moment: 'premiere_fois', expression: 'neutre', texte: 'Première ligne.' },
+    { id: 'olu-pf-deux', moment: 'premiere_fois', expression: 'neutre', texte: 'Deuxième ligne.' },
+    {
+      id: 'olu-pf-trois',
+      moment: 'premiere_fois',
+      expression: 'neutre',
+      texte: 'Troisième ligne.',
+    },
+  ];
+  const EQUIPES = [
+    { id: 2, name: 'Gnomes A' },
+    { id: 3, name: 'Licornes B' },
+  ];
+  function BullePause({ events, enPause }) {
+    const olu = useGlTenirOlu({ gameId: 7, events, teams: EQUIPES, enPause });
+    return <GLOluBulle line={olu.line} speakerName={olu.speakerName} frozen={olu.frozen} />;
+  }
+
+  beforeEach(() => {
+    resetGlTenirOluCache();
+    apiGlMock.mockReset();
+    apiGlMock.mockResolvedValue({ lignes: LIGNES_PAUSE, moments: {} });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  async function monter() {
+    const depart = [evt(0, 'tour_ouvert')];
+    const vue = render(<BullePause events={depart} enPause={false} />);
+    await waitFor(() => expect(apiGlMock).toHaveBeenCalled());
+    await act(async () => {});
+    vi.useFakeTimers();
+    return { ...vue, depart };
+  }
+
+  test('temps gelé, file retenue, nouveaux évènements en file ; à la reprise, le reste puis la file', async () => {
+    const { rerender, depart } = await monter();
+    const lot = [
+      ...depart,
+      evt(1, 'tour_phase', { olu: [{ id: 'olu-pf-un' }, { id: 'olu-pf-deux' }] }),
+    ];
+    rerender(<BullePause events={lot} enPause={false} />);
+    expect(bulle().textContent).toContain('Première ligne.');
+    act(() => {
+      vi.advanceTimersByTime(4000);
+    });
+    // Olu se tait : rien ne passe, aussi longtemps que dure la pause.
+    rerender(<BullePause events={lot} enPause />);
+    act(() => {
+      vi.advanceTimersByTime(60000);
+    });
+    expect(bulle().textContent).toContain('Première ligne.');
+    // Un évènement arrive pendant la pause : sa ligne rejoint la file.
+    const suite = [...lot, evt(2, 'un_de_pose', { olu: [{ id: 'olu-pf-trois' }] })];
+    rerender(<BullePause events={suite} enPause />);
+    act(() => {
+      vi.advanceTimersByTime(30000);
+    });
+    expect(bulle().textContent).toContain('Première ligne.');
+    // Reprise : la première ligne finit son temps (5 s), puis la deuxième, puis la troisième.
+    rerender(<BullePause events={suite} enPause={false} />);
+    act(() => {
+      vi.advanceTimersByTime(OLU_PREMIERE_FOIS_MS - 4000 - 50);
+    });
+    expect(bulle().textContent).toContain('Première ligne.');
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
+    expect(bulle().textContent).toContain('Deuxième ligne.');
+    act(() => {
+      vi.advanceTimersByTime(OLU_PREMIERE_FOIS_MS);
+    });
+    expect(bulle().textContent).toContain('Troisième ligne.');
+  });
+
+  test('pause sans ligne en cours : les lignes arrivées attendent la reprise, puis passent aussitôt', async () => {
+    const { rerender, depart } = await monter();
+    rerender(<BullePause events={depart} enPause />);
+    const lot = [...depart, evt(1, 'un_de_pose', { olu: [{ id: 'olu-pf-un' }] })];
+    rerender(<BullePause events={lot} enPause />);
+    act(() => {
+      vi.advanceTimersByTime(20000);
+    });
+    expect(bulle()).toBeNull();
+    rerender(<BullePause events={lot} enPause={false} />);
+    expect(bulle().textContent).toContain('Première ligne.');
+  });
+
+  test('DEC-128 à la reprise : une ligne dépassée pendant la pause tombe, celle d’une autre équipe reste', async () => {
+    const { rerender, depart } = await monter();
+    const lot = [
+      ...depart,
+      evt(1, 'fouille', { olu: [{ id: 'olu-pf-un' }, { id: 'olu-pf-deux' }] }, 2),
+      evt(2, 'fouille', { olu: [{ id: 'olu-pf-trois' }] }, 3),
+    ];
+    rerender(<BullePause events={lot} enPause={false} />);
+    expect(bulle().textContent).toContain('Première ligne.');
+    rerender(<BullePause events={lot} enPause />);
+    // Les Gnomes A jouent encore pendant la pause : leurs deux lignes sont dépassées.
+    const suite = [...lot, evt(3, 'dice_roll', { total: 6 }, 2)];
+    rerender(<BullePause events={suite} enPause />);
+    act(() => {
+      vi.advanceTimersByTime(20000);
+    });
+    rerender(<BullePause events={suite} enPause={false} />);
+    expect(bulle().textContent).toContain('Troisième ligne.');
+    act(() => {
+      vi.advanceTimersByTime(OLU_PREMIERE_FOIS_MS * 3);
+    });
+    expect(bulle().textContent).toContain('Troisième ligne.');
+    expect(bulle().textContent).not.toContain('Deuxième ligne.');
+  });
+});
