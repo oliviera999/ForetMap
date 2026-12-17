@@ -4,14 +4,20 @@
  * Matières de la table de jeu G&L (`data/gl/medias-table/`, DEC-119), semées au démarrage
  * par `lib/glMediasTableSeed.js`. Contrôle statique du dossier : les 66 images du kit (41 du 24/11, 5 médaillons d'Olu et 20 cartes du 16/12) sont
  * là, chacune sous une clé distincte, et chaque clé que le front demande par
- * `img('GL_…')` dans `src/gl/` a son fichier — sinon elle resterait sur son repli.
+ * `img('GL_…')` dans `src/gl/` a son fichier — sinon elle resterait sur son repli. Depuis le
+ * lot `medias-2` (`DEC-154`), toutes sont en WebP ; `empreintes-png.json` garde l'empreinte de
+ * chaque PNG livré auparavant, pour que le semis remplace en prod ceux qui n'ont pas été retouchés.
  */
 
 const fs = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
 const assert = require('node:assert');
-const { listSeedableFiles, DEFAULT_DIR } = require('../../lib/glMediasTableSeed');
+const {
+  listSeedableFiles,
+  loadPngFingerprints,
+  DEFAULT_DIR,
+} = require('../../lib/glMediasTableSeed');
 const { deriveMediaStableKey } = require('../../lib/glAssetManifest');
 
 const FILES = listSeedableFiles(DEFAULT_DIR);
@@ -28,7 +34,7 @@ function walk(dir, out = []) {
 
 test('les 66 images du kit, sous des clés distinctes préfixées GL_', () => {
   assert.strictEqual(FILES.length, 66, FILES.join(', '));
-  for (const name of FILES) assert.match(name, /^GL_[a-z0-9_]+\.(png|webp)$/, name);
+  for (const name of FILES) assert.match(name, /^GL_[a-z0-9_]+\.webp$/, `${name} : en WebP`);
   assert.strictEqual(new Set(KEYS).size, KEYS.length, 'deux fichiers donneraient la même clé');
 });
 
@@ -47,4 +53,13 @@ test('chaque clé complète demandée par img("GL_…") dans src/gl a son fichie
   assert.ok(demanded.size > 0, 'aucune clé trouvée : le motif ne lit plus le front');
   const manquantes = [...demanded].filter((key) => !KEYS.includes(key));
   assert.deepStrictEqual(manquantes, []);
+});
+
+test('une empreinte pour chacun des 44 PNG livrés, et son WebP du même nom', () => {
+  const table = loadPngFingerprints(DEFAULT_DIR);
+  assert.strictEqual(table.size, 44, [...table.keys()].join(', '));
+  for (const [name, entry] of table) {
+    assert.ok(FILES.includes(`${name}.webp`), `${name} : le WebP du même nom existe`);
+    assert.ok(entry.fichiers.size > 0 && entry.pixels.size > 0, name);
+  }
 });

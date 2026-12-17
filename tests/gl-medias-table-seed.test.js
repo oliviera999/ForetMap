@@ -11,6 +11,7 @@
 require('./helpers/setup');
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
+const crypto = require('crypto');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -28,7 +29,9 @@ const {
   isDisabledByEnv,
   listSeedableFiles,
   DEFAULT_DIR,
+  FINGERPRINTS_FILE,
 } = require('../lib/glMediasTableSeed');
+const sharp = require('sharp');
 
 const KEYS_PATH = path.join(UPLOADS_DIR, 'media-library', '_keys.json');
 const PNG_1PX = Buffer.from(
@@ -129,11 +132,15 @@ test('médiathèque sans ces clés : toutes résolvent après le semis, dans la 
   assert.strictEqual(manifest.table_bois, 'table_bois', 'manifeste des images resynchronisé');
 });
 
-test('second passage : rien n’est réécrit (inserted 0)', async () => {
+test('second passage : rien n’est réécrit (inserted 0, replaced 0)', async () => {
   const before = loadMediaKeyIndex();
   const bilan = await seedGlMediasTable({ ignoreEnv: true });
   assert.deepStrictEqual(bilan.inserted, []);
-  assert.strictEqual(bilan.skipped.length, seededKeys.length);
+  assert.deepStrictEqual(bilan.replaced, []);
+  assert.deepStrictEqual(bilan.replaceFailed, []);
+  // Une clé qui a des empreintes de PNG est « gardée » (son fichier est le WebP), les autres
+  // sont « passées ».
+  assert.strictEqual(bilan.skipped.length + bilan.kept.length, seededKeys.length);
   const afterIndex = loadMediaKeyIndex();
   for (const key of seededKeys) {
     assert.strictEqual(afterIndex[key].relativePath, before[key].relativePath, key);
@@ -142,8 +149,8 @@ test('second passage : rien n’est réécrit (inserted 0)', async () => {
 
 test('une clé déjà posée avec un autre fichier l’emporte (image remplacée à la main)', async () => {
   const dir = makeTempDir({
-    'GL_test_seed_remplacee.png': fs.readFileSync(path.join(DEFAULT_DIR, 'GL_socle.png')),
-    'GL_test_seed_neuve.png': fs.readFileSync(path.join(DEFAULT_DIR, 'GL_socle.png')),
+    'GL_test_seed_remplacee.webp': fs.readFileSync(path.join(DEFAULT_DIR, 'GL_socle.webp')),
+    'GL_test_seed_neuve.webp': fs.readFileSync(path.join(DEFAULT_DIR, 'GL_socle.webp')),
   });
   const manuelle = await saveMediaFromBuffer(PNG_1PX, 'image/png', 'GL_test_seed_remplacee.png', {
     app: 'gl',
@@ -202,5 +209,96 @@ test('deux appels simultanés partagent le même passage', async () => {
   } finally {
     const course = resolveMediaByStableKey('test_seed_course');
     if (course) deleteMediaLibraryItem(course.relativePath, { skipManifestSync: true });
+  }
+});
+
+// ── Remplacement prudent des PNG livrés par les WebP (lot medias-2, DEC-154) ──
+
+const sha256 = (buffer) => crypto.createHash('sha256').update(buffer).digest('hex');
+
+async function pngFixture(color) {
+  return sharp({ create: { width: 24, height: 24, channels: 4, background: color } })
+    .png()
+    .toBuffer();
+}
+
+async function fingerprintOf(png) {
+  const raw = await sharp(png).ensureAlpha().raw().toBuffer();
+  return { fichier: sha256(png), pixels: sha256(raw), largeur: 24, hauteur: 24 };
+}
+
+test('clé présente avec un PNG livré → remplacée ; empreinte inconnue → gardée ; second passage → rien', async () => {
+  const livre = await pngFixture({ r: 10, g: 120, b: 40, alpha: 0.8 });
+  const retouche = await pngFixture({ r: 200, g: 20, b: 20, alpha: 1 });
+  const webp = await sharp(livre).webp({ quality: 85 }).toBuffer();
+  const dir = makeTempDir({
+    'GL_test_webp_livre.webp': webp,
+    'GL_test_webp_retouche.webp': webp,
+    [FINGERPRINTS_FILE]: JSON.stringify({
+      images: {
+        GL_test_webp_livre: [await fingerprintOf(livre)],
+        GL_test_webp_retouche: [await fingerprintOf(livre)],
+      },
+    }),
+  });
+  // Semis d'avant : les PNG livrés, ré-encodés à l'enregistrement (octets différents).
+  const ancien = await saveMediaFromBuffer(livre, 'image/png', 'GL_test_webp_livre.png', {
+    app: 'gl',
+    skipManifestSync: true,
+  });
+  assert.notStrictEqual(
+    sha256(fs.readFileSync(path.join(UPLOADS_DIR, ancien.relativePath))),
+    sha256(livre),
+    'le fichier semé a été ré-encodé : la comparaison par pixels est nécessaire',
+  );
+  const manuelle = await saveMediaFromBuffer(retouche, 'image/png', 'GL_test_webp_retouche.png', {
+    app: 'gl',
+    skipManifestSync: true,
+  });
+  try {
+    const bilan = await seedGlMediasTable({ ignoreEnv: true, dir });
+    assert.deepStrictEqual(bilan.replaced, ['test_webp_livre']);
+    assert.deepStrictEqual(bilan.kept, ['test_webp_retouche']);
+    assert.deepStrictEqual(bilan.replaceFailed, []);
+    assert.deepStrictEqual(bilan.inserted, []);
+
+    const remplacee = resolveMediaByStableKey('test_webp_livre');
+    assert.notStrictEqual(remplacee.url, ancien.url);
+    assert.match(remplacee.relativePath, /\.webp$/);
+    assert.strictEqual(loadMediaKeyIndex().test_webp_livre.app, 'gl');
+    assert.strictEqual(loadMediaKeyIndex().test_webp_livre.originalName, 'GL_test_webp_livre.webp');
+    assert.strictEqual(resolveMediaByStableKey('test_webp_retouche').url, manuelle.url);
+
+    const second = await seedGlMediasTable({ ignoreEnv: true, dir });
+    assert.deepStrictEqual(second.replaced, []);
+    assert.deepStrictEqual(second.kept.sort(), ['test_webp_livre', 'test_webp_retouche']);
+    assert.strictEqual(resolveMediaByStableKey('test_webp_livre').url, remplacee.url);
+  } finally {
+    for (const key of ['test_webp_livre', 'test_webp_retouche']) {
+      const media = resolveMediaByStableKey(key);
+      if (media) deleteMediaLibraryItem(media.relativePath, { skipManifestSync: true });
+    }
+    for (const media of [ancien, manuelle]) {
+      deleteMediaLibraryItem(media.relativePath, { skipManifestSync: true });
+    }
+  }
+});
+
+test('sans fichier d’empreintes, une clé présente n’est jamais remplacée', async () => {
+  const livre = await pngFixture({ r: 30, g: 30, b: 160, alpha: 1 });
+  const dir = makeTempDir({
+    'GL_test_webp_sans_table.webp': await sharp(livre).webp().toBuffer(),
+  });
+  const ancien = await saveMediaFromBuffer(livre, 'image/png', 'GL_test_webp_sans_table.png', {
+    app: 'gl',
+    skipManifestSync: true,
+  });
+  try {
+    const bilan = await seedGlMediasTable({ ignoreEnv: true, dir });
+    assert.deepStrictEqual(bilan.skipped, ['test_webp_sans_table']);
+    assert.deepStrictEqual(bilan.replaced, []);
+    assert.strictEqual(resolveMediaByStableKey('test_webp_sans_table').url, ancien.url);
+  } finally {
+    deleteMediaLibraryItem(ancien.relativePath, { skipManifestSync: true });
   }
 });
