@@ -31,22 +31,22 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-projection-integr
 | `medias-2` | medias | 1 | — | fumée | Opus, moyen | fusionné (`e357d800a`) |
 | `projection-4` | projection | 2 | `olu-1`, `flou-1` | fumée | Opus, élevé | fusionné (`77020aa19`) |
 | `case-1` | projection | 2 | `projection-4`, `cases-textes` | fumée | Opus, élevé | fusionné (`61d44c752`) |
-| `cartes-1` | projection | 2 | `case-1`, `medias-2` | fumée | Opus, élevé | en cours (lancé après la fusion de `case-1`) |
-| `roles-1` | projection | 2 | `cartes-1` | fumée | Opus, élevé | en cours (lancé après la fusion de `case-1`) |
+| `cartes-1` | projection | 2 | `case-1`, `medias-2` | fumée | Opus, élevé | fusionné (`fdbb770d2`) |
+| `roles-1` | projection | 2 | `cartes-1` | fumée | Opus, élevé | fusionné (`fdbb770d2`) |
 | `allege-2` | build | 2 | `css-1` | fumée | Opus, élevé | fusionné (`573566a55`, option A) |
 | `coherence-1` | coherence | 2 | — | fumée | Opus, moyen | fusionné (`4037b75de`) |
 | `mascottes-2` | coherence | 2 | `coherence-1` | fumée | Opus, moyen | fusionné (`3affec3f6`) |
 | `icones-1` | coherence | 2 | `mascottes-2` | fumée | Opus, moyen | fusionné (`3affec3f6`) |
 | `charte-1` | charte | 3 | tous les autres | fumée | Opus, élevé | à faire |
 
-Sessions de lot lancées : 13 sur 15. Reprises lancées : 0 sur 3.
+Sessions de lot lancées : 14 sur 15. Reprises lancées : 0 sur 3.
 
 ## Vagues
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 6 / 6 | #881 (créneau du jeudi levé par Oliv à 13 h 20 : « Non c'est bon vas-y. On ne joue pas actuellement ») | `611c2ce` | v1.284.0 (`33fde2e`, 13 h 27) | v1.284.0 (13 h 32) |
-| 2 | 6 / 8 | | | | |
+| 2 | 7 / 8 | | | | |
 | 3 | 0 / 1 | | | | |
 
 ## Mesures de départ du banc
@@ -90,6 +90,7 @@ Alertes : seulement des avertissements (attendus d'équilibrage ci-dessus, 200 m
 | 17 h 07 | `allege-2` | `8f9e0d6c6` | fumée vert (rejoué après `projection-4` et `case-1`) | aucune migration ; tablette avant le plateau 1 474,6 → 914,1 Ko de JS ; plafond « shell connecté G&L » 950 Ko JS / 342 Ko CSS ; **plafond JS de l'entrée ForêtMap relevé 511 → 512 Ko** (0,4 Ko d'imports du découpage, 511,3 Ko ; l'autre issue coûtait 8,4 Ko à la tablette) — gardé, signalé à Oliv ; constantes des mascottes de la Visite déplacées (réexportées à l'identique, miroir `lib/visit-pack/` à jour) ; après la fusion de `coherence-1`, `npm test`, banc et e2e non rejoués par le lot : la clôture de vague les rejoue |
 | après réponse | `mascottes-2` | `3affec3f6` | fumée vert (15/15, attendus = départ) | aucune migration ; `POST /api/gl/class-link/open` sert `mascotImage` par équipe (packs publiés seulement, jamais l'oiseau témoin) ; e2e `gl-mascottes-peintes.spec.js` ; `npm test` complet lancé avant la fusion d'`allege-2` seulement |
 | après réponse | `icones-1` | `e203f8d29` | fumée vert (EU 10/10, MA 5/5, attendus = départ) | aucune migration ; `GLPicto` / `GLPictoSort` (émoji en repli tant que l'image manque) ; liste des 49 images dans `data/gl/medias-table/ICONES_A_FAIRE.md` ; pas de captures (écrans identiques sans image nouvelle) ; `test:ui` : `GLQcmQuestionEditorPanel.photo` instable sous charge, vert seul |
+| 18 h 30 | `cartes-1` | `fdbb770d2` | fumée vert (EU 10/10, MA 5/5, attendus = départ) | aucune migration ; carte Job du rôle, bilan Team Spirit en cartes, moment Lumière (évènement public `lumiere_bilan`, total de la classe) ; hors fiche : en 4:3 et 1280 × 720 pilotée, la carte passe à gauche du geste (commande 18 em) ; limite : effectif non servi par `GET /tenir/tour` (« Opératrice ou Opérateur » à quatre en projection) → ligne ajoutée à la fiche `roles-1` ; testé avant la fusion d'`icones-1` (sans conflit) |
 
 ## Questions pour Oliv
 
@@ -161,6 +162,9 @@ Alertes : seulement des avertissements (attendus d'équilibrage ci-dessus, 200 m
 
 - `icones-1` : relire les sujets des 49 icônes à peindre (`data/gl/medias-table/ICONES_A_FAIRE.md`), puis les
   produire ; l'émoji reste en repli tant qu'une image manque.
+
+- `cartes-1` : journal « Team Spirit » — « La caravane garde {n} cartes. » ; infobulle du bilan « {Carte} · retirée » ;
+  « Lumière de la caravane » au-dessus de la jauge.
 
 ### À faire après chaque vague
 

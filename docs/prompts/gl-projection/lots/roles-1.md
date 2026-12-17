@@ -73,3 +73,9 @@ que ce lot touche. Pour tous :
   (`git checkout -- docs/captures/gl-projection`) sauf tes propres captures.
 - Migration : au-dessus de `413` (la plus haute de `main` après la vague 1), et de toute migration fusionnée entre-temps
   dans l'intégration.
+- `cartes-1` (fusionné) : `src/gl/utils/glCartesEnPapier.js` est la source des clés de cartes Job et Team Spirit.
+  `GET /tenir/tour` ne sert pas l'effectif des équipes : à quatre, la projection montre « Opératrice ou Opérateur » là
+  où la tablette montre « Assistante ou Assistant » (`vignetteDeRole` reçoit `5` dans `GLProjectionCommande` et
+  `ProjectionEquipe`). Si ce lot sert les rôles du jour dans `GET /tenir/tour`, sers aussi l'effectif de chaque équipe
+  et passe-le à `vignetteDeRole` (voir `rapports/cartes-1.md`, « Ce que les lots suivants doivent savoir »). La
+  commande pilotée a déjà un étage de plus (`gl-projection-commande--role`, 18 em en 4:3) : vérifie 1280 × 720.
