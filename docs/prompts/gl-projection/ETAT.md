@@ -46,7 +46,7 @@ Sessions de lot lancées : 13 sur 15. Reprises lancées : 0 sur 3.
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 6 / 6 | #881 (créneau du jeudi levé par Oliv à 13 h 20 : « Non c'est bon vas-y. On ne joue pas actuellement ») | `611c2ce` | v1.284.0 (`33fde2e`, 13 h 27) | v1.284.0 (13 h 32) |
-| 2 | 5 / 8 | | | | |
+| 2 | 6 / 8 | | | | |
 | 3 | 0 / 1 | | | | |
 
 ## Mesures de départ du banc
@@ -89,6 +89,7 @@ Alertes : seulement des avertissements (attendus d'équilibrage ci-dessus, 200 m
 | 16 h 30 | `coherence-1` | `4037b75de` | fumée vert (EU 10/10, MA 5/5, attendus = départ) | aucune migration ; étape 6 écartée (« La veillée » déjà là depuis `DEC-133`) ; e2e à rejouer à la clôture : `gl-tenir-tablettes`, `gl-tenir-escalier`, `gl-tenir-ecrans-relus`, `gl-tenir-projection`, `a11y` ; hors couloir : `ligneDuTour` de `GLProjectionView.jsx` (« Tour {n} · Terminé ») |
 | 17 h 07 | `allege-2` | `8f9e0d6c6` | fumée vert (rejoué après `projection-4` et `case-1`) | aucune migration ; tablette avant le plateau 1 474,6 → 914,1 Ko de JS ; plafond « shell connecté G&L » 950 Ko JS / 342 Ko CSS ; **plafond JS de l'entrée ForêtMap relevé 511 → 512 Ko** (0,4 Ko d'imports du découpage, 511,3 Ko ; l'autre issue coûtait 8,4 Ko à la tablette) — gardé, signalé à Oliv ; constantes des mascottes de la Visite déplacées (réexportées à l'identique, miroir `lib/visit-pack/` à jour) ; après la fusion de `coherence-1`, `npm test`, banc et e2e non rejoués par le lot : la clôture de vague les rejoue |
 | après réponse | `mascottes-2` | `3affec3f6` | fumée vert (15/15, attendus = départ) | aucune migration ; `POST /api/gl/class-link/open` sert `mascotImage` par équipe (packs publiés seulement, jamais l'oiseau témoin) ; e2e `gl-mascottes-peintes.spec.js` ; `npm test` complet lancé avant la fusion d'`allege-2` seulement |
+| après réponse | `icones-1` | `e203f8d29` | fumée vert (EU 10/10, MA 5/5, attendus = départ) | aucune migration ; `GLPicto` / `GLPictoSort` (émoji en repli tant que l'image manque) ; liste des 49 images dans `data/gl/medias-table/ICONES_A_FAIRE.md` ; pas de captures (écrans identiques sans image nouvelle) ; `test:ui` : `GLQcmQuestionEditorPanel.photo` instable sous charge, vert seul |
 
 ## Questions pour Oliv
 
@@ -157,6 +158,9 @@ Alertes : seulement des avertissements (attendus d'équilibrage ci-dessus, 200 m
 - `mascottes-2` : « Mon sac » montrait déjà la mascotte peinte en local avant le lot ; la cause vue par l'audit n'est
   pas reproduite (toutes les équipes des parties en cours ont un pack publié). `expedition.mascotImage` sert de
   filet : **à vérifier sur une vraie tablette**. Captures dans `docs/captures/gl-projection/mascottes-2/`.
+
+- `icones-1` : relire les sujets des 49 icônes à peindre (`data/gl/medias-table/ICONES_A_FAIRE.md`), puis les
+  produire ; l'émoji reste en repli tant qu'une image manque.
 
 ### À faire après chaque vague
 
