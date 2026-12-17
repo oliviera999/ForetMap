@@ -73,7 +73,7 @@ export function GLProfileEditor({ auth, profile, config, onSessionUpdated, onRel
         currentPassword: '',
       };
     } catch (err) {
-      setError(err.message || 'Mise a jour impossible');
+      setError(err.message || 'Mise à jour impossible.');
       throw err;
     } finally {
       setBusy(false);
