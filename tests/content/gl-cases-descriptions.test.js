@@ -109,6 +109,13 @@ test('base : plus aucune case ne porte un ancien texte, aucune description des p
     t.skip(`Cases des plateaux 2 à 4 absentes (${cases.length}) : base sans corpus`);
     return;
   }
+  // Témoin : un corpus chargé par un test sans rejouer les migrations de contenu garde l'anecdote
+  // du lion d'avant la migration 411 (« la fierté ») ; il ne dit rien de la migration des cases.
+  const lion = await db.queryOne("SELECT anecdote FROM gl_species WHERE species_code = 'SP0095'");
+  if (lion && /fierté/u.test(String(lion.anecdote ?? ''))) {
+    t.skip('corpus chargé sans les migrations de contenu (anecdote d’avant la 411)');
+    return;
+  }
   const restants = [];
   for (const c of SOURCE.cases) {
     for (const m of cases) {

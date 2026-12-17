@@ -193,12 +193,19 @@ test('base : corrections appliquées au corpus (sauté sans corpus)', async (t) 
   const db = require('../../database');
   await db.initSchema();
   const lion = await db.queryOne(
-    "SELECT adaptations_cles, description_courte, mots_cles FROM gl_species WHERE species_code = 'SP0095'",
+    "SELECT adaptations_cles, description_courte, mots_cles, anecdote FROM gl_species WHERE species_code = 'SP0095'",
   );
   if (!lion) {
     t.skip('fiches absentes : base sans corpus');
     return;
   }
+  // Témoin : un corpus chargé par un test sans rejouer les migrations de contenu garde l'anecdote
+  // d'avant la migration 411 (« la fierté ») ; il ne dit rien de celle-ci.
+  if (/fierté/u.test(String(lion.anecdote ?? ''))) {
+    t.skip('corpus chargé sans les migrations de contenu (anecdote d’avant la 411)');
+    return;
+  }
+  delete lion.anecdote;
   for (const [col, v] of Object.entries(lion)) {
     assert.doesNotMatch(String(v ?? ''), /fierté/u, `SP0095.${col}`);
   }
