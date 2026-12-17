@@ -855,7 +855,7 @@ export function GLGameBoard({
               top: `${position.yp}%`,
               '--gl-team-color': team.color || '#22c55e',
             }}
-            title={table && team.titre ? `${team.name} — ${team.titre}` : team.name}
+            title={table && team.titre ? `${team.name} · ${team.titre}` : team.name}
             // Le nom entier, même quand le fanion le coupe (DEC-128).
             aria-label={`${team.name}${etiquette || ''}`}
             // Un bouton n'accepte pas `aria-selected` (axe, `aria-allowed-attr`) : l'équipe

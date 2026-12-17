@@ -107,7 +107,7 @@ export function GLSablier({
           {temps}
         </>
       )}
-      {left === 0 ? <span className="gl-hint"> — {doneHint}</span> : null}
+      {left === 0 ? <span className="gl-hint"> · {doneHint}</span> : null}
       {reglable && ouvert ? (
         <GLSablierPanneau
           id={panneauId}

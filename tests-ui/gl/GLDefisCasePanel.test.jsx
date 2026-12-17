@@ -50,7 +50,7 @@ describe('GLDefisCasePanel — défi à préparer', () => {
   test('projection : le nom de l’équipe précède le titre', async () => {
     apiGlMock.mockResolvedValue({ defis });
     render(<GLDefisCasePanel gameId={7} avecEquipe teams={[{ id: 2, name: 'Gnomes A' }]} />);
-    await waitFor(() => screen.getByText('Gnomes A — La chaîne en trente secondes'));
+    await waitFor(() => screen.getByText('Gnomes A · La chaîne en trente secondes'));
   });
 
   test('aucun défi à préparer : rien ne s’affiche, même si la lecture échoue', async () => {

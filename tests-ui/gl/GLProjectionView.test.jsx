@@ -283,7 +283,7 @@ describe('GLProjectionView', () => {
       // Un évènement d'une autre partie ne recharge rien.
       socketEcouteurs.get('gl:game:event')({ gameId: 12, eventType: 'tour_phase' });
     });
-    await waitFor(() => expect(screen.getByText(/Tour 1 — À vous de jouer/)).toBeTruthy(), {
+    await waitFor(() => expect(screen.getByText(/Tour 1 · À vous de jouer/)).toBeTruthy(), {
       timeout: 3000,
     });
     // La rafale est regroupée : une seule relecture.
@@ -490,7 +490,7 @@ describe('GLProjectionView', () => {
       );
       expect(texteVisible()).not.toContain('Classe 6e');
       expect(screen.getByTestId('gl-projection-tour').textContent).toBe(
-        'Tour 3 — À vous de jouer · le voile est à la case 2',
+        'Tour 3 · À vous de jouer · le voile est à la case 2',
       );
       expect(screen.getByTestId('gl-sablier-phase')).toBeTruthy();
 
@@ -566,9 +566,7 @@ describe('GLProjectionView', () => {
       expect(screen.queryByTestId('gl-projection-cote')).toBeNull();
       expect(screen.queryByTestId('gl-projection-faits')).toBeNull();
       // Le bandeau reste : la classe lit « Tour terminé ».
-      expect(screen.getByTestId('gl-projection-tour').textContent).toContain(
-        'Tour 3 — Tour terminé',
-      );
+      expect(screen.getByTestId('gl-projection-tour').textContent).toContain('Tour 3 · Terminé');
 
       fireEvent.click(screen.getByRole('button', { name: 'Voir le plateau' }));
       expect(screen.queryByTestId('gl-projection-accroche')).toBeNull();

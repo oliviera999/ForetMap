@@ -244,7 +244,7 @@ test.describe('GL — tablettes d’équipe par le lien de classe', () => {
     for (const t of tablettes) {
       // L'écran passe seul au tour ouvert (temps réel) : la carte du moment montre le geste.
       await attendreEtat(t.page, 'geste');
-      await expect(t.page.getByTestId('gl-tenir-phase')).toHaveText('Tour 1 — À vous de jouer');
+      await expect(t.page.getByTestId('gl-tenir-phase')).toHaveText('Tour 1 · À vous de jouer');
       await expect(t.page.getByRole('button', { name: 'Actualiser' })).toHaveCount(0);
       // Tour ouvert : les bourses de l'équipe sont dans le bandeau.
       await expect(
@@ -603,9 +603,7 @@ test.describe('GL — tablettes d’équipe par le lien de classe', () => {
     await expect(tablettes[3].page.getByTestId('gl-tenir-moment-clos')).toContainText(
       'Le tour est terminé.',
     );
-    await expect(tablettes[3].page.getByTestId('gl-tenir-phase')).toHaveText(
-      'Tour 1 — Tour terminé',
-    );
+    await expect(tablettes[3].page.getByTestId('gl-tenir-phase')).toHaveText('Tour 1 · Terminé');
     // Hors tour, il ne reste que l'entrée des défis de la Trame ; les bourses de l'équipe
     // restent (DEC-128, chantier « recette » : « Tour terminé » ne vide plus les pastilles).
     await expect(tablettes[3].page.locator('[data-geste]:not([data-geste="trame"])')).toHaveCount(

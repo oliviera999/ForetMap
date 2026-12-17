@@ -639,7 +639,7 @@ export function GLDefiPlayer({
         <div>
           <h4>
             {titreSeul && defi.titre ? defi.titre : defi.libelle}
-            {!titreSeul && defi.titre && defi.titre !== defi.libelle ? ` — ${defi.titre}` : ''}
+            {!titreSeul && defi.titre && defi.titre !== defi.libelle ? ` · ${defi.titre}` : ''}
             {defi.niveau ? ` · ${defi.niveau} cartes` : ''}
           </h4>
           <p className="gl-defi__consigne" data-testid="gl-defi-consigne">

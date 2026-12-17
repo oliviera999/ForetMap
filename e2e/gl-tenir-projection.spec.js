@@ -115,7 +115,7 @@ test.describe('GL — projection, mode tableau', () => {
     const projection = page.getByTestId('gl-projection');
     await expect(projection).toBeVisible({ timeout: 30_000 });
     await expect(projection).toHaveAttribute('data-vue', 'plateau');
-    await expect(page.getByTestId('gl-projection-tour')).toContainText('Tour 1 — À vous de jouer');
+    await expect(page.getByTestId('gl-projection-tour')).toContainText('Tour 1 · À vous de jouer');
     // Le plateau, en scène épurée : son image est là, sans aucun bouton.
     const plateau = page.getByTestId('gl-projection-board');
     await expect(plateau.locator('[data-presentation="projection"]')).toBeVisible();
@@ -160,7 +160,7 @@ test.describe('GL — projection, mode tableau', () => {
 
     // --- Le souffle : le voile avance et pâlit la peinture ; le fait marquant paraît en bas -----
     await poster('/tenir/tour/phase', { phase: 'souffle', faces: [2] });
-    await expect(page.getByTestId('gl-projection-tour')).toContainText('Tour 1 — Le voile avance', {
+    await expect(page.getByTestId('gl-projection-tour')).toContainText('Tour 1 · Le voile avance', {
       timeout: 15_000,
     });
     const voile = plateau.getByTestId('gl-voile-layer');

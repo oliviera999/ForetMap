@@ -47,7 +47,7 @@ describe('GLTrameBoard — plateau de cartes de la Trame', () => {
     // Sur le plateau, les crédits des photos sont réunis sous le réseau.
     // Les entités HTML d'une fiche sont décodées une fois : jamais « &amp; » à l'écran.
     expect(screen.getByTestId('gl-trame-credits').textContent).toBe(
-      'Photos : Zèbre — A. Semadi, & B. Faye',
+      'Photos : Zèbre · A. Semadi, & B. Faye',
     );
     // Sans photo, le nom seul : aucune icône inventée (DEC-135).
     expect(screen.getByTestId('gl-trame-carte-P').textContent).toBe('Herbeplante');

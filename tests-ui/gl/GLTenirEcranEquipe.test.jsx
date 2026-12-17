@@ -118,7 +118,7 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     // Bandeau : l'équipe, la phase en mots d'élève, les bourses de l'équipe seulement.
     const bandeau = screen.getByTestId('gl-tenir-bandeau');
     expect(bandeau).toHaveTextContent('Licornes A');
-    expect(screen.getByTestId('gl-tenir-phase')).toHaveTextContent('Tour 1 — À vous de jouer');
+    expect(screen.getByTestId('gl-tenir-phase')).toHaveTextContent('Tour 1 · À vous de jouer');
     expect(screen.getByTestId('gl-tenir-bourses')).toHaveTextContent('joueur-a');
     expect(screen.getByTestId('gl-tenir-bourses')).toHaveTextContent('💎 4');
     expect(racine).not.toHaveTextContent('joueur-b');
@@ -440,7 +440,7 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
       'C’est votre tour, au tableau.',
     );
     expect(screen.getByTestId('gl-tenir-phase')).toHaveTextContent(
-      'Tour 1 — Le tour se joue au tableau',
+      'Tour 1 · Le tour se joue au tableau',
     );
     const bloc = screen.getByTestId('gl-tenir-question-tableau');
     expect(bloc).toHaveTextContent('Qui mange les feuilles du chêne ?');
@@ -461,7 +461,7 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     expect(screen.queryByTestId('gl-tenir-question-tableau')).toBeNull();
     expect(screen.getByTestId('gl-tenir-plateau')).not.toHaveClass('is-question-ouverte');
     expect(screen.getByTestId('gl-tenir-phase')).toHaveTextContent(
-      'Tour 1 — Le tour se joue au tableau',
+      'Tour 1 · Le tour se joue au tableau',
     );
   });
 
@@ -470,7 +470,7 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     brancher({ round });
     render(ecran({ tenir: tenirWith({}, { surface: 'tableau', round }), agirPourEquipe: true }));
     await waitFor(() => expect(screen.getByTestId('gl-tenir-phase')).toBeInTheDocument());
-    expect(screen.getByTestId('gl-tenir-phase')).toHaveTextContent('Tour 1 — À vous de jouer');
+    expect(screen.getByTestId('gl-tenir-phase')).toHaveTextContent('Tour 1 · À vous de jouer');
     expect(screen.getByTestId('gl-tenir-moment')).not.toHaveTextContent(
       'C’est votre tour, au tableau.',
     );
@@ -1146,7 +1146,7 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
         ecran({ tenir: tenirWith(TOUT, { round: { number: 1, phase: 'ouverture' } }) }),
       );
       await waitFor(() =>
-        expect(screen.getByTestId('gl-tenir-phase')).toHaveTextContent('Tour 1 — Le tour s’ouvre'),
+        expect(screen.getByTestId('gl-tenir-phase')).toHaveTextContent('Tour 1 · Le tour s’ouvre'),
       );
       expect(etatDuMoment()).toBe('attente');
       expect(screen.getByTestId('gl-tenir-moment-attente')).toHaveTextContent(
@@ -1160,7 +1160,7 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
           tenir: tenirWith(TOUT, { round: { number: 1, phase: 'jeu' }, sablier }),
         }),
       );
-      expect(screen.getByTestId('gl-tenir-phase')).toHaveTextContent('Tour 1 — À vous de jouer');
+      expect(screen.getByTestId('gl-tenir-phase')).toHaveTextContent('Tour 1 · À vous de jouer');
       expect(screen.getByTestId('gl-sablier-phase')).toBeInTheDocument();
       await waitFor(() => expect(etatDuMoment()).toBe('geste'));
       // Et l'instantané (cases à venir, présences) est relu sans geste de l'équipe.
@@ -1174,7 +1174,7 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
       const { rerender } = render(ecran());
       await screen.findByRole('button', { name: 'Répondre à la question' });
       rerender(ecran({ tenir: tenirWith(TOUT, { round: { number: 2, phase: 'ouverture' } }) }));
-      expect(screen.getByTestId('gl-tenir-phase')).toHaveTextContent('Tour 2 — Le tour s’ouvre');
+      expect(screen.getByTestId('gl-tenir-phase')).toHaveTextContent('Tour 2 · Le tour s’ouvre');
       // La question due au tour précédent n'est pas reportée sur le nouveau tour.
       expect(screen.queryByRole('button', { name: 'Répondre à la question' })).toBeNull();
       expect(gestesMontres()).toEqual([]);
@@ -1186,7 +1186,7 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
         ecran({ tenir: tenirWith({}, { round: { number: 1, phase: 'clos' } }) }),
       );
       await waitFor(() => expect(etatDuMoment()).toBe('clos'));
-      expect(screen.getByTestId('gl-tenir-phase')).toHaveTextContent('Tour 1 — Tour terminé');
+      expect(screen.getByTestId('gl-tenir-phase')).toHaveTextContent('Tour 1 · Terminé');
       expect(screen.getByTestId('gl-tenir-moment-clos')).toHaveTextContent('Le tour est terminé.');
       expect(gestesMontres()).toEqual(['trame']);
 
