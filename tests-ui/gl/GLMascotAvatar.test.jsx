@@ -65,4 +65,29 @@ describe('GLMascotAvatar', () => {
     expect(firstMascotPackFrame({ spriteCut: { stateFrames: {} } })).toBeNull();
     expect(firstMascotPackFrame(null)).toBeNull();
   });
+
+  // Lot `mascottes-2` : un écran sans catalogue (lien de classe, « Mon sac ») reçoit l'image.
+  test('imageSrc : peinte sans catalogue, la silhouette ne reste qu’en repli d’une erreur', () => {
+    catalog.mascots = [];
+    const { container } = render(
+      <GLMascotAvatar
+        mascotId="srv-gnome"
+        fallbackType="gnome"
+        fallbackLabel="Gnomes A"
+        imageSrc="/api/visit/mascot-packs/p/assets/idle_0.png"
+      />,
+    );
+    const node = container.querySelector('.gl-mascot-avatar');
+    expect(node).toHaveAttribute('data-gl-mascot-render', 'pack');
+    const img = screen.getByAltText('Gnomes A');
+    expect(img).toHaveAttribute('src', '/api/visit/mascot-packs/p/assets/idle_0.png');
+    fireEvent.error(img);
+    expect(node).toHaveAttribute('data-gl-mascot-render', 'fallback');
+    expect(container.querySelector('.gl-mascot-svg')).toBeTruthy();
+  });
+
+  test('imageSrc : le pack du catalogue passe devant', () => {
+    render(<GLMascotAvatar mascotId={PACK.id} imageSrc="/autre.png" />);
+    expect(screen.getByAltText('Licorne marine')).toHaveAttribute('src', '/uploads/p/idle_0.png');
+  });
 });

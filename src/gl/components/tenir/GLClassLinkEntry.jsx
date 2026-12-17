@@ -124,6 +124,8 @@ export function GLClassLinkEntry({
       setError('');
       try {
         const data = await apiGL('/api/gl/class-link/session', 'POST', { ...by, teamId });
+        // L'attente montre la mascotte peinte de l'équipe touchée (lot `mascottes-2`).
+        const equipe = opened?.teams?.find((t) => t.teamId === teamId) || null;
         const session = buildTeamSession(data);
         if (!session) throw new Error('Session d’équipe indisponible');
         if (data.enAttente) {
@@ -134,6 +136,7 @@ export function GLClassLinkEntry({
           setAttente({
             session,
             teamName: data.teamName || '',
+            equipe,
             // Échéance locale : la demande expire seule, même si la relecture n'aboutit pas.
             expireMs,
             // Le décompte affiché suit la durée réelle de la demande (2 min).
@@ -146,7 +149,7 @@ export function GLClassLinkEntry({
         setBusy(false);
       }
     },
-    [by, onSession],
+    [by, opened, onSession],
   );
 
   // Tant que la demande attend, l'écran relit où elle en est ; chaque issue a sa sortie.
@@ -235,6 +238,16 @@ export function GLClassLinkEntry({
           </form>
         ) : attente ? (
           <div className="gl-class-link__attente" data-testid="gl-class-link-attente">
+            {attente.equipe ? (
+              <GLMascotAvatar
+                mascotId={attente.equipe.mascotId}
+                size={72}
+                fallbackType={attente.equipe.type}
+                fallbackPrimaryColor={attente.equipe.color || undefined}
+                fallbackLabel={attente.teamName || attente.equipe.name}
+                imageSrc={attente.equipe.mascotImage}
+              />
+            ) : null}
             {attente.teamName ? (
               <p className="gl-class-link__attente-equipe">
                 <strong>{attente.teamName}</strong>
@@ -282,6 +295,7 @@ export function GLClassLinkEntry({
                           fallbackType={team.type}
                           fallbackPrimaryColor={team.color || undefined}
                           fallbackLabel={team.name}
+                          imageSrc={team.mascotImage}
                         />
                         <strong>{team.name}</strong>
                         <span className="gl-hint">{PEUPLES[team.type] || ''}</span>
