@@ -142,4 +142,11 @@ describe('GLBrandHub', () => {
       window.Image = ImageAvant;
     }
   });
+
+  it('cadre vide (coherence-1) : une carte sans image n’est pas montrée', () => {
+    const { container } = render(
+      <GLBrandHub slots={{ card_world: { imageUrl: '', title: 'Un monde', tab: 'world' } }} />,
+    );
+    expect(container.querySelector('.gl-brand-hub')).toBeNull();
+  });
 });

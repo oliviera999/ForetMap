@@ -46,8 +46,10 @@ export function GLBrandHub({ slots, onOpenTab, compact = false }) {
     };
   }, [heroUrl]);
   const heroFrame = normalizeGlImageFrame(hero?.frame, 'brand-hero');
-  const cards = CARD_SLOT_IDS.map((id) => ({ id, ...slots?.[id] })).filter(
-    (card) => String(card?.imageUrl || '').trim() || String(card?.title || '').trim(),
+  // Cadres vides (coherence-1) : une carte sans image n'est pas montrée (plus de vignette vide
+  // au-dessus de la connexion).
+  const cards = CARD_SLOT_IDS.map((id) => ({ id, ...slots?.[id] })).filter((card) =>
+    String(card?.imageUrl || '').trim(),
   );
   const [cardsRef, cardsVisible] = useScrollReveal({
     once: true,
@@ -117,12 +119,7 @@ export function GLBrandHub({ slots, onOpenTab, compact = false }) {
                       style={glImageFrameToImgFillStyle(cardFrame, 'brand-card')}
                     />
                   </div>
-                ) : (
-                  <div
-                    className="gl-brand-hub__card-image gl-brand-hub__card-image--placeholder"
-                    aria-hidden
-                  />
-                )}
+                ) : null}
                 {title ? <span className="gl-brand-hub__card-title">{title}</span> : null}
               </Tag>
             );

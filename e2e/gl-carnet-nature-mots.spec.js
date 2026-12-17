@@ -169,7 +169,7 @@ test.describe('GL — le carnet, la nature, les mots (lot compte-3)', () => {
       await barre.getByRole('tab', { name: 'Mes pages' }).click();
       await expect(page.getByRole('heading', { name: 'Le carnet' })).toBeVisible();
       await expect(page.getByTestId('gl-selene-pages-lues')).toHaveText('1 page lue');
-      await expect(page.getByRole('tablist', { name: 'Ordre des pages' })).toBeVisible();
+      await expect(page.getByRole('group', { name: 'Ordre des pages' })).toBeVisible();
       const liste = page.locator('.gl-selene-carnet__list');
       await expect(
         liste.getByRole('button', { name: /Page d'exemple tenir-ex-p1-1/ }),

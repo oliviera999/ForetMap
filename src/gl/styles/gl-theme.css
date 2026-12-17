@@ -904,11 +904,6 @@ button.gl-brand-hub__card {
   cursor: pointer;
 }
 
-.gl-brand-hub__card-image--placeholder {
-  /* Cadre sans image (coherence-1) : un fond de parchemin uni, sans mot ni motif. */
-  background: var(--gl-parchemin, #f2e8d5);
-}
-
 .gl-brand-hub__card-title {
   display: block;
   padding: 0 10px 12px;

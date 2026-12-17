@@ -305,7 +305,7 @@ export function GLSeleneCarnetView({
                 ) : null}
                 {activeLocked ? (
                   <p className="gl-hint gl-selene-carnet__locked">
-                    🔒 Page pas encore trouvée : cherche-la dans le paysage pour la lire.
+                    Cette page dort encore : cherche-la dans le paysage pour la lire.
                   </p>
                 ) : null}
                 {(() => {
