@@ -403,7 +403,12 @@ test.describe('GL — lot L6 : la projection pilotée depuis le poste du prof', 
       .poll(async () => (await lireLeTour()).round?.phase, { timeout: 20_000 })
       .toBe('ouverture');
 
-    // 2. Ouverture : « À vous de jouer ».
+    // 2. Ouverture : les rôles du jour couvrent l'écran (lot roles-1) ; un toucher les ferme.
+    // Puis « À vous de jouer ».
+    const rolesDuJour = page.getByTestId('gl-projection-roles');
+    await expect(rolesDuJour).toBeVisible({ timeout: 30_000 });
+    await rolesDuJour.click();
+    await expect(rolesDuJour).toHaveCount(0);
     const jouer = gesteProf.getByRole('button', { name: 'À vous de jouer' });
     await expect(jouer).toBeVisible({ timeout: 30_000 });
     await maintenir(page, jouer);
@@ -421,7 +426,7 @@ test.describe('GL — lot L6 : la projection pilotée depuis le poste du prof', 
       await expect(designer).toContainText("Qui l'a trouvée ?", { timeout: 30_000 });
       await capturer(page, 'olu-1-qui-l-a-trouvee');
       await designer.getByRole('button', { name: nomDe(ordre[1]), exact: true }).click();
-      await expect(page.getByTestId('gl-projection-olu-correction')).toContainText(
+      await expect(page.getByTestId('gl-olu-betise-trouvee')).toContainText(
         `${nomDe(ordre[1])} a trouvé :`,
         { timeout: 30_000 },
       );

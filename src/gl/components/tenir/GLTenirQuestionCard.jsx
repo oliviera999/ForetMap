@@ -17,6 +17,9 @@ import { guillemetsInsecables } from '../../utils/glGuillemets.js';
  * garde l'accessibilité d'un groupe de boutons radio, au clavier comme au lecteur d'écran. Après
  * le délai de débat, tant que rien n'est choisi, « Choisissez une réponse. » sous le bouton.
  * Même carte pour la question de case, de page (fouille) et de lecture (`GLCarnetClasseView`).
+ *
+ * Sortie (`DEC-163`) : sans `onClose`, aucune — la question de case reste due, l'écran d'un
+ * élève n'en offre pas. Au poste du prof, `closeLabel` « Plus tard ».
  */
 export function GLTenirQuestionCard({
   question,
@@ -26,6 +29,7 @@ export function GLTenirQuestionCard({
   feedback = null,
   onAnswer,
   onClose = null,
+  closeLabel = 'Fermer',
   delaiSecondes = 0,
 }) {
   const [choiceId, setChoiceId] = useState(null);
@@ -105,7 +109,7 @@ export function GLTenirQuestionCard({
         </GLButton>
         {onClose ? (
           <GLButton type="button" variant="ghost" onClick={onClose}>
-            Fermer
+            {closeLabel}
           </GLButton>
         ) : null}
       </div>

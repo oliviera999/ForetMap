@@ -7,7 +7,7 @@
  * - `tap` : joue un état au clic/tap sur la mascotte.
  * @see src/utils/mascotPack.js (schéma) · src/hooks/useAmbientMascotBehavior.js (moteur)
  */
-import { sanitizeDialogLines } from './visitMascotDialogEvents.js';
+import { sanitizeDialogLines } from './visitMascotDialogEventsCore.js';
 
 /** @param {object|null} entry Entrée catalogue (peut porter `customStates` / `spriteCut`). */
 export function getEntryCustomStates(entry) {

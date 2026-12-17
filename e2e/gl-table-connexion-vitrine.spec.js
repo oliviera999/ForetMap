@@ -74,7 +74,7 @@ test.describe('G&L — connexion et vitrine sur la table de jeu (lot ecrans-8)',
     // DEC-112 (lot compte-1) : une rangée de liens discrets sous « Franchir le miroir », chacun
     // de 44 px de haut, lisible (AA) ; « Revoir l'intro » sous la carte ; plus de version.
     const liens = page.getByTestId('gl-auth-liens').getByRole('button');
-    await expect(liens.first()).toHaveText('Mot de passe oublié ?');
+    await expect(liens.first()).toHaveText('J’ai le code de la classe');
     await expect(page.getByRole('button', { name: 'J’ai le code de la classe' })).toBeVisible();
     for (const hauteur of await liens.evaluateAll((els) =>
       els.map((el) => el.getBoundingClientRect().height),

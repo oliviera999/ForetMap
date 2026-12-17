@@ -474,6 +474,21 @@ describe('GLSeuilView', () => {
     expect(screen.getByText('Avec : Lina, Sam')).toBeInTheDocument();
   });
 
+  // Lot `mascottes-2` : la mascotte de l'équipe en cours, peinte, même sans catalogue chargé.
+  test('« Mon expédition » : la mascotte peinte de l’équipe (image servie avec l’expédition)', async () => {
+    const base = makeView();
+    apiGL.mockResolvedValueOnce(
+      makeView({
+        expedition: { ...base.expedition, mascotId: 'srv-ronces', mascotImage: '/img/ronces.png' },
+      }),
+    );
+    render(<GLSeuilView modules={allModules} onNavigateTab={() => {}} />);
+    const carte = await screen.findByTestId('gl-seuil-carte-expedition');
+    const avatar = carte.querySelector('.gl-mascot-avatar');
+    expect(avatar).toHaveAttribute('data-gl-mascot-render', 'pack');
+    expect(avatar.querySelector('img')).toHaveAttribute('src', '/img/ronces.png');
+  });
+
   test('« point » au singulier, « points » au pluriel', async () => {
     apiGL.mockResolvedValueOnce(makeView({ pointsToNextLevel: 1 }));
     render(<GLSeuilView modules={allModules} onNavigateTab={() => {}} />);

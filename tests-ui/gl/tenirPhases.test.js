@@ -44,8 +44,8 @@ describe('phases du tour « Tenir à deux », en mots d’élève', () => {
   });
 
   test('titre du tour : « Tour n — phase », sans clé brute', () => {
-    expect(titreDuTour({ number: 3, phase: 'jeu' })).toBe('Tour 3 — À vous de jouer');
-    expect(titreDuTour({ number: 1, phase: 'clos' })).toBe('Tour 1 — Tour terminé');
+    expect(titreDuTour({ number: 3, phase: 'jeu' })).toBe('Tour 3 · À vous de jouer');
+    expect(titreDuTour({ number: 1, phase: 'clos' })).toBe('Tour 1 · Terminé');
     expect(titreDuTour({ number: 2, phase: 'mystere' })).toBe('Tour 2');
     expect(titreDuTour(null)).toBe('');
     expect(titreDuTour({ number: 0, phase: 'jeu' })).toBe('');
@@ -63,14 +63,14 @@ describe('phases du tour « Tenir à deux », en mots d’élève', () => {
   test('au tableau (`auTableau`) : « Le tour se joue au tableau » pendant le jeu', () => {
     expect(PHASE_ELEVE_TABLEAU).toEqual({ ...PHASE_ELEVE, jeu: 'Le tour se joue au tableau' });
     expect(titreDuTour({ number: 1, phase: 'jeu' }, { auTableau: true })).toBe(
-      'Tour 1 — Le tour se joue au tableau',
+      'Tour 1 · Le tour se joue au tableau',
     );
     // Les autres phases ne changent pas.
     expect(titreDuTour({ number: 1, phase: 'souffle' }, { auTableau: true })).toBe(
-      'Tour 1 — Le voile avance',
+      'Tour 1 · Le voile avance',
     );
     expect(titreDuTour({ number: 1, phase: 'jeu' }, { auTableau: false })).toBe(
-      'Tour 1 — À vous de jouer',
+      'Tour 1 · À vous de jouer',
     );
     for (const texte of Object.values(PHASE_ELEVE_TABLEAU)) {
       expect(findForbiddenString(texte)).toBeNull();

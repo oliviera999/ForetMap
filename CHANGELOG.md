@@ -9,6 +9,171 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Ajouté — G&L : les rôles du jour, distribués par l'app
+
+- **La distribution** (`DEC-159`, lot roles-1) : à « Ouvrir le tour », l'application donne les
+  cinq rôles (Gestionnaire, Éclaireuse ou Éclaireur, Opératrice ou Opérateur, Secrétaire,
+  Assistante ou Assistant) aux membres présents de chaque équipe, en rotation d'une séance à
+  l'autre (le membre `i` prend le rôle `(i + k) mod 5` à la séance `k` du chapitre ; à quatre,
+  rotation sur quatre rôles, l'Assistante ou l'Assistant répond ; à moins de quatre, un élève peut
+  en porter deux). Cœur pur `src/shared/glRolesDuJourCore.js` (miroir `lib/shared/`), serveur
+  `lib/glRolesDuJour.js`, table `gl_game_team_roles` (migration `414_gl_roles_du_jour.sql`). Une
+  absence changée pendant l'ouverture refait la distribution. **Rien n'est contrôlé** : aucun
+  geste n'est refusé à un élève qui n'a pas le rôle.
+- **La projection** : « Les rôles du jour » quand le tour s'ouvre, une colonne par équipe
+  (mascotte, nom ; pour chaque rôle la carte Job du peuple, le nom du rôle et le prénom), deux
+  équipes par rangée en 4:3, jusqu'au passage en jeu, ou un toucher en projection pilotée. La
+  commande pilotée dit « Gestionnaire : Inès », et la vignette du rôle suit l'effectif du jour.
+- **La tablette** : la plaque de la carte du moment dit « Gestionnaire, à toi : Inès » ; le tiroir
+  « L'équipe » liste les rôles du jour ; « Mon sac » fermé dit « Aujourd'hui, tu es Secrétaire. ».
+- **La console** : sous le bandeau du tour, une ligne repliable « Rôles du jour » par équipe,
+  « Échanger » en deux touchers (`POST /api/gl/games/:id/tenir/tour/roles/echanger`, évènement
+  `roles_echanges` sans prénom). `GET /tenir/tour` sert `effectif` à tous et `rolesDuJour` au prof,
+  à la projection et à l'équipe elle-même ; lecture légère `GET /tenir/roles-du-jour`.
+
+### Modifié — G&L : des icônes peintes à la place des émojis
+
+- **`GLPicto`** (`DEC-164`, lot icones-1) : un picto d'élève est une clé de la médiathèque
+  (`GL_icone_…`) et un émoji de repli ; l'image peinte s'affiche dès que la clé existe, l'émoji
+  d'avant sinon. Aucune image n'est livrée par ce lot : sans elles, les écrans ne changent pas,
+  sauf là où l'image existe déjà (`GL_icone_camp` sur la carte « au camp » de la tablette,
+  `GL_icone_nature`, `GL_icone_carnet` et `GL_icone_chemin` dans « Ce soir, tu peux… » de
+  « Mon sac », `GL_icone_grimoire` pour un sort sans émoji).
+- **Sorts** : clé `GL_icone_sort_<code du sort>`, l'émoji du sort en repli, dans le grimoire de
+  la tablette, « Mon sac », le catalogue des sorts, l'assistant de lancement, son récapitulatif et
+  le but de l'année.
+- **Autres pictos côté élève** : carte d'attente de la tablette (dé, longue-vue, lune, sablier),
+  cœurs et pages (bourse du jeu classique, Marché, prix), plume de la bourse, loupe, cloche des
+  notifications, piste d'un défi, flèche « à discuter » de la Trame, regards et sons de
+  « Mon sac ». Le ⚠ d'une erreur de connexion s'affiche en texte, à la couleur du thème.
+- **`data/gl/medias-table/ICONES_A_FAIRE.md`** : les 49 images à peindre (clé, sujet, taille
+  d'affichage), pour une production avec Gemini, la gemme peinte en référence.
+
+### Modifié — G&L : les cartes en papier visibles dans l'app (rôle, bilan, Lumière)
+
+- **Rôle illustré** (`DEC-156`) : sur l'écran d'équipe (tablette, compte d'un élève, bloc « Équipe
+  active » du poste), la vignette de la carte Job du peuple de l'équipe se pose à gauche de la
+  plaque du rôle, qui garde son texte (`carteDeRole(geste, effectif, peuple)`,
+  `src/gl/utils/glCartesEnPapier.js` ; à quatre, l'Assistante ou l'Assistant répond et sonde). Sur
+  la projection pilotée, la carte et le nom du rôle (« Gestionnaire », sans « à toi ») au-dessus du
+  geste principal ; en 4:3, la carte à gauche du geste (commande à 18 em). En lecture seule,
+  l'équipe active porte en petit la carte du geste qui l'attend. Sans image : le texte seul ;
+  « Toute l'équipe » : pas de vignette.
+- **Bilan Team Spirit en cartes** (`DEC-157`, `DEC-160`) : chaque case du bilan est la vignette de
+  la carte du peuple de l'équipe, dans l'ordre des règles (1 et 2 Question, 3 Écoute, 4 Orga,
+  5 Règles, 6 Équipe) ; un toucher la retire (grisée), un second la rend. Format enregistré
+  inchangé (mêmes numéros) ; sans image, les numéros, comme avant.
+- **Moment Lumière** (`DEC-158`) : au premier enregistrement du bilan d'une séance, évènement public
+  `lumiere_bilan` (`{ cartesGardees, seance }`, total de la classe, rien par équipe) ; la projection
+  le joue 6 s (au plus 12 cartes gardées, mélangées, des deux peuples, montent vers la jauge, puis
+  « La caravane garde {n} cartes : la Lumière grandit. » ; sans jauge aux séances 1 à 3 : « La
+  caravane garde {n} cartes. »). Une correction du bilan ne le rejoue pas ; mouvement réduit : sans
+  vol. Journal : « La caravane garde {n} cartes. ». La Lumière se calcule comme avant.
+
+### Corrigé — G&L : les vraies mascottes partout
+
+- Au choix de l'équipe par le lien de classe, et pendant l'attente de l'acceptation, la tablette montre les mascottes
+  peintes de chaque équipe, comme sur le plateau, et plus les silhouettes de repli : `POST /api/gl/class-link/open`
+  sert, pour chaque équipe, l'image d'idle de sa mascotte (`mascotImage`, pack publié seulement, jamais l'oiseau
+  témoin ; images déjà en cache). Aucune donnée d'élève, aucune bourse.
+- « Mon sac » montre la mascotte peinte de l'équipe en cours (`expedition.mascotImage` de `GET /api/gl/voyageur/me`).
+- `GLMascotAvatar` prend `imageSrc` : la silhouette ne reste qu'en repli d'une image absente ou en erreur (lot
+  `mascottes-2`, `DEC-164`).
+
+### Modifié — G&L : la carte de la case
+
+- **Projection** (`DEC-138`) : à l'arrivée d'une équipe sur une case (par son jet, par la case de
+  plus d'une bonne réponse ou par le vent de la caravane), une fois les dés et le pion passés, une
+  carte s'accroche à la case sur le plateau (anneau doré, trait de rappel), du côté opposé au pion,
+  sans le couvrir ni sortir du plateau, 18 em au plus : symbole et nom de la case, sa description
+  (base), l'effet appliqué par le moteur (`marker_effect.payload.effectSummary`, jamais
+  `effet_mecanique`) et, si l'effet a déplacé l'équipe, « Puis : {case}. Cette case ne se joue
+  pas. ». Jamais sur une case question, au départ, au camp, avec une péripétie ni pour une équipe
+  posée par un sort. Huit secondes, ou jusqu'au geste suivant de l'équipe ; en pilotée, un toucher
+  la ferme ; mouvement réduit : même durée, sans animation. Lecture seule et pilotée, toutes
+  surfaces.
+- **File des surcouches** : un rang `case` entre les dés et le moment fort (une aide : une question
+  ou une péripétie la ferme d'office) ; Olu se tait pendant (`OLU_SE_TAIT`), sa file attend.
+- **Tablette d'équipe** : sous « Vous avancez de… », la description de la case en italique ; pas de
+  seconde fenêtre.
+- `phraseDArrivee` (`glProjectionColonne.js`), sans appelant depuis le lot `projection-4`, est
+  supprimée avec ses tests.
+
+### Corrigé — G&L : les mots, les sorties et les petits écarts de l'interface (lot coherence-1)
+
+- Sorties (`DEC-163`) : « Revenir au jeu » pour toute feuille ouverte par-dessus la table (page, zone, mot,
+  fiche, sort, dés, « Comprendre le jeu », veillée), « Fermer » pour un tiroir ou un panneau du compte ; plus
+  aucun « × » seul. La question de case n'a plus de « Fermer » sur la tablette (elle reste due) ; au poste du
+  prof et au tableau, « Plus tard ».
+- Bandeaux : « · » entre deux informations ; « Tour {n} · À vous de jouer », « Tour {n} · Terminé ».
+- Olu : avec son médaillon, la phrase seule ; sans médaillon, « Olu : » (jamais « OLU : ») ; l'aide et
+  « Comprendre le jeu » prennent le médaillon peint.
+- Choix d'équipe : la classe seule, jamais le nom de la partie ; « Changer d'équipe » et « Retour à la
+  connexion » au même poids.
+- Compte au « tu » (« Choisis une page dans la liste. »), test d'adresse étendu aux écrans du compte.
+- Le carnet : « Le carnet » en titre (plus « Carnet de Sélène »), interrupteur « Dans l'ordre du voyage » /
+  « En liasse ».
+- Fiche d'espèce côté élève : « En bref », « Son rôle », « Ses astuces pour vivre là » ; le crédit photo
+  passe en petit sous l'image.
+- Cadres vides : rien quand une image manque (bandeau de la connexion, illustrations de la nature), fond de
+  parchemin uni pour une vignette sans image.
+- Connexion : deux liens sous le bouton (« J'ai le code de la classe », « Mot de passe oublié ? »), les
+  autres sous « Plus » ; tiroir « L'équipe » : présences et « Changer d'équipe » en bas, séparés du jeu.
+
+### Modifié — G&L : la projection « le plateau d'abord »
+
+- **Grille** (`DEC-143`) : la projection se conçoit d'abord pour un vidéoprojecteur qui n'est pas
+  en HD (1024 × 768, 1280 × 800, puis 1280 × 720 et 1920 × 1080). En paysage, le bandeau, le
+  plateau et la bande d'Olu à gauche, la colonne à droite sur toute la hauteur ; en 4:3, le
+  plateau sur la largeur, la bande d'Olu, puis une bande basse. Le plateau garde le rapport de sa
+  peinture et **sa taille ne change plus pendant le tour** ; en 16:9, il couvre plus de la moitié
+  de l'écran (moins d'un tiers avant). Corps `clamp(14px, min(1.4vw, 2.5vh), 32px)`.
+- **Bandeau d'une ligne** (`DEC-137`) : « Tour {n} · {phase} », l'action de l'équipe active,
+  « voile : case {n} », les sabliers. Le titre du monde, « Puis : … », la phrase d'arrivée et les
+  outils du prof en sortent (le titre reste sur la carte du camp ; les outils passent, en petit,
+  sous le carnet).
+- **Un seul Olu** (`DEC-139`), sous le plateau, sur deux lignes : la bêtise du jour en ligne de
+  fond (comme sur la tablette), file en pause quand il se tait, vidée au changement de phase,
+  médaillon du monde ; « Qui l'a trouvée ? » sous sa bulle en projection pilotée.
+- **Colonne sans défilement** : la commande, les équipes dans l'ordre du tour (la suivante porte
+  « ensuite »), un étage élastique coupé en fondu (cases à venir utiles, cinq au plus, ou « Pages
+  à faire tenir »), la Lumière sur une ligne, le carnet **en jetons**. Plus de pied « faits
+  marquants » pendant le tour ; « Ce qui change » passe sur la carte du camp.
+- **Indices au tableau** (`DEC-148`) : en surface tableau, pendant la fouille ou la sonde de
+  l'équipe active, « Les indices de {équipe} » dans la colonne ; ils partent à la fin de la
+  fouille ; rien ne change en surface tablette (D7).
+- **Flou en lecture seule** (`DEC-141`) : une question de zone ou de lecture posée sur une tablette
+  floute le plateau sous une carte neutre, jamais l'énoncé.
+- **Surcouches et tailles** : les questions couvrent le plateau et la bande d'Olu, deux colonnes de
+  choix quand la hauteur manque, bouton de validation toujours visible ; les gestes de l'équipe
+  sortent enfin à 1,3 em (bug de spécificité), « Nous avons fini » en bouton secondaire.
+- **Carte « À la prochaine séance »** en parchemin centré (sans page : « La caravane se repose. À
+  la prochaine séance ! »), aucun moment fort par-dessus.
+- **Règles** : `docs/GL_TENIR_A_DEUX_REGLES.md` (§ 3 « La projection », dés `DEC-149`, spirale à
+  10 %, surface prod tableau, chapardeur rallumé, `DEC-152`) et le guide du MJ.
+
+### Modifié — G&L : la tablette charge moins avant d'afficher le plateau
+
+- **Chargement à la demande** (`DEC-155`, lot allege-2) : après le lien de classe, la tablette
+  d'équipe ne charge plus que le plateau, la carte du moment, la bulle d'Olu et le bandeau avant de
+  s'afficher. Les panneaux qui s'ouvrent par-dessus la table (question de case, fiche, mot du
+  glossaire, page, assistant de sort), les onglets d'un compte (Nature, Carnet, Caravane, Stats,
+  « Comprendre le jeu »), la projection et l'éditeur du plateau partent à la demande
+  (`src/gl/components/glMorceauxADemande.js`), puis se préchargent au repos une fois le plateau
+  affiché : une fois chargés, ils se rendent sans attente. Avec eux quittent la fermeture
+  statique du shell connecté le rendu Markdown (`marked`, DOMPurify), le réseau trophique, les
+  paramètres d'effets des sorts et Zod. Fermeture statique de `GLAppShell` : 1 474,6 Ko de JS en
+  72 fichiers avant, 912,7 Ko en 61 fichiers après. Aucun écran ne change.
+- **Mascottes de la Visite** (ForêtMap) : les constantes des bulles et des interactions vivent
+  dans `visitMascotDialogEventsCore.js` et `visitMascotInteractionEventIds.js`, sans Zod ; les
+  fichiers d'origine les réexportent (mêmes objets) et le miroir `lib/visit-pack/` les copie.
+- **Garde-fou** : `tests/gl-shell-lazy.test.js` nomme le chemin d'un module lourd revenu dans le
+  shell connecté.
+- **Plafond** : `npm run check:bundle` mesure aussi le « shell connecté G&L » (fermeture statique
+  de `GLAppShell`, JS et CSS), plafond 950 Ko de JS et 342 Ko de CSS, même cliquet que les
+  autres. Le plafond de l'écran de connexion de ForêtMap passe de 511 à 512 Ko : aucun code
+  ajouté, deux petits morceaux partagés en plus (+0,4 Ko d'imports).
+
 ### Corrigé — G&L : descriptions des cases au « vous », corrections de contenu du 16/12
 
 - **Descriptions des cases** (`DEC-144`) : les quarante descriptions des plateaux 2 à 4

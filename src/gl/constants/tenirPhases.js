@@ -47,6 +47,9 @@ export const PHASE_CONSOLE = Object.freeze(
  * Texte quand aucun tour n'est ouvert : la carte du moment de l'écran d'équipe, et la projection.
  * Le bandeau de l'équipe ne le répète pas (DEC-106).
  */
+/** Dans le titre du tour (« Tour 3 · Terminé ») : la phase close sans répéter « Tour ». */
+export const PHASE_TITRE_CLOS = 'Terminé';
+
 export const PHASE_AUCUN_TOUR = 'Le prof ouvre bientôt le tour.';
 
 /** Libellé élève d'une phase ; chaîne vide pour une phase inconnue ou absente (jamais la clé). */
@@ -60,13 +63,16 @@ export function phaseConsole(phase) {
 }
 
 /**
- * « Tour 3 — À vous de jouer » (ou « Tour 3 » si la phase est inconnue). `auTableau` : l'écran
- * d'une équipe au tableau, hors poste du prof — « Tour 3 — Le tour se joue au tableau ».
+ * « Tour 3 · À vous de jouer » (ou « Tour 3 » si la phase est inconnue). `auTableau` : l'écran
+ * d'une équipe au tableau, hors poste du prof — « Tour 3 · Le tour se joue au tableau ».
+ * Le tour clos se dit « Tour 3 · Terminé » (le mot « Tour » ne se répète pas). Séparateur « · »
+ * entre deux informations d'un bandeau (lot coherence-1).
  */
 export function titreDuTour(round, { auTableau = false } = {}) {
   if (!round || !Number(round.number)) return '';
   const phase = auTableau
     ? PHASE_ELEVE_TABLEAU[String(round.phase || '')] || ''
     : phaseEleve(round.phase);
-  return phase ? `Tour ${round.number} — ${phase}` : `Tour ${round.number}`;
+  const dite = round.phase === 'clos' ? PHASE_TITRE_CLOS : phase;
+  return dite ? `Tour ${round.number} · ${dite}` : `Tour ${round.number}`;
 }

@@ -91,6 +91,81 @@ test('écrans de séance : aucune chaîne ne tutoie (elles parlent à l’équip
 });
 
 /**
+ * Les écrans du compte (lot coherence-1, étape 5) : « Mon sac » (le Seuil et ses volets), le
+ * carnet, la nature, la caravane, le Marché, ton journal. L'écran parle à **un** élève : aucun
+ * « vous » ni impératif en « -ez » dans une chaîne. Le journal de la classe (`GLJournalView`) est
+ * un écran du prof : hors liste.
+ */
+const SOURCES_COMPTE = [
+  ...fs
+    .readdirSync(path.join(ROOT, 'src', 'gl', 'components'))
+    .filter((f) => /^GLSeuil.*\.jsx$/.test(f) || /^GLPlayerJournal.*\.jsx$/.test(f))
+    .map((f) => path.join('src', 'gl', 'components', f)),
+  ...[
+    'GLSeleneCarnetView.jsx',
+    'GLCarnetView.jsx',
+    'GLNatureView.jsx',
+    'GLCaravaneView.jsx',
+    'GLMarketView.jsx',
+    'GLMarketPlacePanels.jsx',
+    'GLRewardsPanel.jsx',
+  ].map((f) => path.join('src', 'gl', 'components', f)),
+];
+
+/** Lignes des écrans du compte gardées au « vous », avec leur raison (fichier → extrait). */
+const COMPTE_AU_VOUS = Object.freeze([
+  // Le compte du prof seulement : le Marché n'est pas servi à l'enseignant hors aperçu.
+  ['GLCaravaneView.jsx', 'Activez l&apos;aperçu joueur'],
+]);
+
+/** Mots en « -ez » qui ne sont pas des verbes. */
+const PAS_UN_VERBE = new Set(['chez', 'assez', 'nez', 'rez']);
+
+/** Première forme vouvoyée (pronom, possessif ou verbe en « -ez ») d'une ligne, ou `null`. */
+function vouvoiement(ligne) {
+  const pronom = /(^|[^\p{L}])(vous|votre|vos)(?=[^\p{L}]|$)/iu.exec(ligne);
+  if (pronom) return pronom[2];
+  for (const m of String(ligne).matchAll(/(^|[^\p{L}])(\p{L}+ez)(?=[^\p{L}]|$)/gu)) {
+    if (!PAS_UN_VERBE.has(m[2].toLowerCase())) return m[2];
+  }
+  return null;
+}
+
+test('la détection du « vous » laisse passer « chez » et le tutoiement', () => {
+  assert.equal(vouvoiement('Sélectionnez une page dans la liste.'), 'Sélectionnez');
+  assert.equal(vouvoiement('trouvez-la sur la carte'), 'trouvez');
+  assert.equal(vouvoiement('vous les avez toutes trouvées'), 'vous');
+  assert.equal(vouvoiement('Ta page est en relecture chez ton professeur.'), null);
+  assert.equal(vouvoiement('Choisis une page dans la liste.'), null);
+});
+
+test('écrans du compte : aucune chaîne au « vous » (elles parlent à un élève)', () => {
+  assert.ok(SOURCES_COMPTE.length >= 10, 'les écrans du compte sont listés');
+  const fautes = [];
+  for (const rel of SOURCES_COMPTE) {
+    const lignes = sansCommentaires(fs.readFileSync(path.join(ROOT, rel), 'utf8')).split('\n');
+    lignes.forEach((ligne, i) => {
+      const mot = vouvoiement(ligne);
+      if (!mot) return;
+      const excuse = COMPTE_AU_VOUS.some(
+        ([fichier, extrait]) => rel.endsWith(fichier) && ligne.includes(extrait),
+      );
+      if (!excuse) fautes.push(`${rel}:${i + 1} « ${mot} » — ${ligne.trim().slice(0, 100)}`);
+    });
+  }
+  assert.deepEqual(fautes, [], `« Vous » sur un écran du compte :\n${fautes.join('\n')}`);
+});
+
+test('le carnet du compte : « Choisis une page dans la liste. »', () => {
+  const source = fs.readFileSync(
+    path.join(ROOT, 'src', 'gl', 'components', 'GLSeleneCarnetView.jsx'),
+    'utf8',
+  );
+  assert.ok(source.includes('Choisis une page dans la liste.'));
+  assert.ok(!source.includes('Sélectionnez une page'));
+});
+
+/**
  * Garde-fous de lore sur les mêmes sources, plus les textes de la connexion et du pied de
  * l'assistant de sort retouchés par le chantier : aucun mot interdit (`glGardeFousCore`), dans
  * une chaîne comme dans un libellé. Les commentaires sont hors contrôle.

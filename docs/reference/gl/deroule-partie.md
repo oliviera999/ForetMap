@@ -7,7 +7,7 @@
 ## Le matériel
 
 - **Votre poste** : la console, onglet « Jouer le tour ».
-- **Le vidéoprojecteur** : la projection (lien ouvert depuis votre poste, réglée pour 1920 × 1080). Aucune bourse ne
+- **Le vidéoprojecteur** : la projection (lien ouvert depuis votre poste, conçue d'abord pour un vidéoprojecteur qui n'est pas en HD : 1024 × 768, 1280 × 800). Aucune bourse ne
   s'y affiche. La musique du monde se joue là, et seulement là. Partie jouée sur tablettes : aucun geste de jeu ne s'y
   fait. Partie jouée au tableau : voir « Et sans tablettes ? ».
 - **Quatre tablettes**, une par équipe, et la **feuille du QR de la classe** (imprimée une fois pour l'année).
@@ -240,7 +240,7 @@ bourses). Geste par geste :
 
 1. « Lancer les dés » ; la case d'arrivée s'applique.
 2. Sur une case question : « Répondre à la question », puis, après une bonne réponse, la sonde (toucher un dessin du
-   plateau du bloc). Si la classe ne veut pas répondre : « Passer la question ». « Fermer » referme la question sans
+   plateau du bloc). Si la classe ne veut pas répondre : « Passer la question ». « Plus tard » referme la question sans
    y répondre : elle reste à jouer (la main ne passe toujours pas), et la projection lève son flou. Une question
    présentée depuis la console se **lit** à la projection mais s'y répond depuis la console ; pour que les élèves
    répondent au tableau, présentez-la depuis la projection.

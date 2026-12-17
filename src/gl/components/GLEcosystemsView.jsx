@@ -4,14 +4,15 @@ import { useGlMarkdownWithLegacyMedia } from '../hooks/useGlMarkdownWithLegacyMe
 import { buildEcosystemSections } from '../utils/glEcosystemSections.js';
 import { prepareEcosystemSectionMarkdown } from '../utils/glEcosystemMarkdown.js';
 import { biomeAssetSlug } from '../data/biomes.registry.js';
-import { biomeImg } from '../assets/index.js';
+import { biomeImg, GL_ASSET_PLACEHOLDER_URL } from '../assets/index.js';
 import { useGlAssetsReady } from './GLFeuilletIllustration.jsx';
 
 function GLEcosystemIllustration({ biomeSlug, kind, className }) {
   const assetsReady = useGlAssetsReady();
   if (!assetsReady || !biomeSlug || !biomeAssetSlug(biomeSlug, kind)) return null;
   const src = biomeImg(biomeSlug, kind);
-  if (!src) return null;
+  // Cadres vides (coherence-1) : jamais l'image « Illustration à venir » à un élève.
+  if (!src || src === GL_ASSET_PLACEHOLDER_URL) return null;
   return (
     <figure className={className || 'gl-ecosystem-section__figure'}>
       <img src={src} alt="" loading="lazy" />

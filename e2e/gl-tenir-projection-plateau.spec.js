@@ -1,0 +1,414 @@
+const { test, expect } = require('@playwright/test');
+const db = require('../database');
+const { createTenirGame, importExempleChasse } = require('../tests/helpers/glTenirFixtures');
+const { mountGlSession } = require('./fixtures/gl.fixture');
+const { servirPlateau } = require('./fixtures/gl-plateau.fixture');
+
+// Chantier « projection », lot projection-4 — la projection « le plateau d'abord » (DEC-137,
+// DEC-139, DEC-141, DEC-143, DEC-148). Le vidéoprojecteur de la salle n'est pas en HD : chaque
+// écran se mesure d'abord en 1024 × 768 et 1280 × 800, puis en 1280 × 720 et 1920 × 1080.
+//
+// 1. Lecture seule (surface tablette, aucun compte du prof dans ce navigateur) : la page ne
+//    défile pas, la colonne non plus ; en 16:9 la peinture couvre la moitié de l'écran au moins ;
+//    sa boîte ne bouge pas d'un pixel entre l'ouverture du tour et un jet ; un seul Olu ; pendant
+//    une question de zone posée sur une tablette, le plateau se floute sous une carte neutre,
+//    jamais l'énoncé ; à la clôture, la carte « À la prochaine séance » sans moment fort dessus.
+// 2. Pilotée (surface tableau, compte du prof dans ce navigateur) : les gestes de l'équipe font
+//    1,2 fois le corps au moins ; pendant la fouille, « Les indices de {équipe} » dans la colonne,
+//    autant que de pages qui dorment encore ; à la fin de la fouille, la liste part ; le bouton
+//    « Tenir » d'une question de lecture reste dans la fenêtre.
+//
+// Captures : docs/captures/gl-projection/projection-4/<écran>-<largeur>x<hauteur>.png.
+
+const GL = { 'X-Foretmap-Product': 'gl' };
+const INTERDITS = /faux|raté|perdu|monstre|ennemi|attaque|poursui|classement|corbeau|krâ|kraa/i;
+const CAPTURES = 'docs/captures/gl-projection/projection-4';
+/** Les quatre tailles, dans l'ordre de `DEC-143`. */
+const TAILLES = [
+  { width: 1024, height: 768 },
+  { width: 1280, height: 800 },
+  { width: 1280, height: 720 },
+  { width: 1920, height: 1080 },
+];
+const nomTaille = (t) => `${t.width}x${t.height}`;
+/** Une peinture au format des plateaux (1376 × 768), sans texte, à la place du repli du dépôt. */
+const PEINTURE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="1376" height="768" viewBox="0 0 1376 768">
+  <rect width="1376" height="768" fill="#e3f0dc"/>
+  <path d="M0 500 C 260 430 450 590 700 510 S 1130 400 1376 480 V768 H0 Z" fill="#cfe5c4"/>
+  <path d="M0 400 C 220 360 360 460 600 415 S 1060 310 1376 360" fill="none" stroke="#a9d3e6" stroke-width="40" stroke-linecap="round"/>
+  <g fill="#9cc58f"><circle cx="180" cy="640" r="60"/><circle cx="1070" cy="620" r="64"/><circle cx="650" cy="680" r="52"/></g>
+</svg>`;
+const seize9 = (t) => Math.abs(t.width / t.height - 16 / 9) < 0.01;
+
+async function preparer(page) {
+  page.setDefaultTimeout(20_000);
+  await page.setExtraHTTPHeaders(GL);
+  await page.addInitScript(() => {
+    try {
+      localStorage.setItem('gl_intro_seen', '1');
+    } catch (_) {
+      /* stockage indisponible : l'intro s'affichera */
+    }
+  });
+  await servirPlateau(page);
+  await page.route('**/maps/map-foret.svg', (route) =>
+    route.fulfill({ contentType: 'image/svg+xml', body: PEINTURE_SVG }),
+  );
+}
+
+/** Réglages du jeu posés par la route du serveur e2e (autre processus : son cache suit). */
+async function regler(request, prof, reglages) {
+  for (const [cle, value] of Object.entries(reglages)) {
+    const res = await request.put(`/api/gl/admin/settings/${cle}`, {
+      headers: prof,
+      data: { value },
+    });
+    expect(res.ok(), await res.text()).toBeTruthy();
+  }
+}
+
+/** Ce que l'écran montre : la page, le plateau, la colonne, le corps, les Olu. */
+async function mesures(page) {
+  return page.evaluate(() => {
+    const boite = (sel) => {
+      const el = document.querySelector(sel);
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return { x: r.x, y: r.y, w: r.width, h: r.height, bas: r.bottom, droite: r.right };
+    };
+    const cote = document.querySelector('.gl-projection__cote');
+    return {
+      vue: { w: window.innerWidth, h: window.innerHeight },
+      page: {
+        w: document.documentElement.scrollWidth,
+        h: document.documentElement.scrollHeight,
+      },
+      plateau: boite('.gl-projection__board'),
+      cote: boite('.gl-projection__cote'),
+      coteDeborde: cote ? cote.scrollHeight - cote.clientHeight : null,
+      corps: parseFloat(getComputedStyle(document.querySelector('.gl-projection')).fontSize),
+      olus: document.querySelectorAll('[data-testid="gl-olu-bulle"]').length,
+      ancienOlu: document.querySelectorAll('[data-testid="gl-projection-olu"]').length,
+      faits: document.querySelectorAll('[data-testid="gl-projection-faits"]').length,
+      titre: document.querySelectorAll('.gl-projection h1').length,
+    };
+  });
+}
+
+/** Les contrats de l'écran, à chaque taille (étape 1, étape 4, `DEC-139`). */
+function verifier(m, taille, { plateau = true } = {}) {
+  const nom = nomTaille(taille);
+  expect(m.page.h, `${nom} : la page ne défile pas`).toBeLessThanOrEqual(m.vue.h);
+  expect(m.page.w, `${nom} : rien ne déborde en largeur`).toBeLessThanOrEqual(m.vue.w);
+  expect(m.corps, `${nom} : corps lisible`).toBeGreaterThanOrEqual(14);
+  expect(m.corps).toBeLessThanOrEqual(32);
+  expect(m.ancienOlu, `${nom} : l'ancien bloc d'Olu a disparu`).toBe(0);
+  expect(m.olus, `${nom} : un seul Olu à l'écran`).toBeLessThanOrEqual(1);
+  expect(m.titre, `${nom} : plus de titre du monde au bandeau`).toBe(0);
+  if (!plateau) return;
+  expect(m.faits, `${nom} : plus de pied « faits » pendant le tour`).toBe(0);
+  expect(m.coteDeborde, `${nom} : la colonne ne défile pas`).toBeLessThanOrEqual(0);
+  expect(m.plateau.bas, `${nom} : le plateau tient dans l'écran`).toBeLessThanOrEqual(m.vue.h);
+  if (seize9(taille)) {
+    const part = (m.plateau.w * m.plateau.h) / (m.vue.w * m.vue.h);
+    expect(
+      part,
+      `${nom} : la peinture couvre la moitié de l'écran au moins`,
+    ).toBeGreaterThanOrEqual(0.5);
+  }
+}
+
+/** Mesure et capture l'écran aux quatre tailles ; rend la boîte du plateau à chaque taille. */
+async function auxQuatreTailles(page, nom, opts = {}) {
+  const boites = {};
+  for (const taille of TAILLES) {
+    await page.setViewportSize(taille);
+    await page.waitForTimeout(700);
+    const m = await mesures(page);
+    verifier(m, taille, opts);
+    boites[nomTaille(taille)] = m.plateau;
+    await page.screenshot({ path: `${CAPTURES}/${nom}-${nomTaille(taille)}.png` });
+  }
+  return boites;
+}
+
+/** La boîte du plateau n'a pas bougé (un pixel de tolérance pour l'arrondi). */
+function memeBoite(avant, apres, nom) {
+  for (const k of ['x', 'y', 'w', 'h']) {
+    expect(
+      Math.abs(avant[k] - apres[k]),
+      `${nom} : boîte du plateau stable (${k})`,
+    ).toBeLessThanOrEqual(1);
+  }
+}
+
+test.describe('GL — projection-4 : le plateau d’abord', () => {
+  test('lecture seule : grille, plateau stable, colonne sans défilement, flou sous carte neutre, fin de tour', async ({
+    browser,
+    request,
+  }) => {
+    test.setTimeout(300_000);
+    const ctx = await createTenirGame({ stamp: Date.now(), plateau: 1, playerCount: 8 });
+    await importExempleChasse(db, { game: ctx.game });
+    const gameId = Number(ctx.game.id);
+    const prof = { Authorization: `Bearer ${ctx.adminToken}`, ...GL };
+    const api = (path) => `/api/gl/games/${gameId}${path}`;
+    const poster = async (path, data = {}) => {
+      const res = await request.post(api(path), { headers: prof, data });
+      expect(res.ok(), `${path} : ${await res.text()}`).toBeTruthy();
+      return res.json();
+    };
+    await regler(request, prof, { 'gameplay.tenir_enabled': true });
+    const profil = await request.put(api('/tenir/profil'), {
+      headers: prof,
+      data: { profil: 'complet', overrides: { surface: 'tablette', des_mode: 'serveur' } },
+    });
+    expect(profil.ok(), await profil.text()).toBeTruthy();
+    await poster('/tenir/tour/ouvrir');
+    await poster('/tenir/tour/phase', { phase: 'jeu' });
+
+    const jeton = await poster('/projection-token');
+    const contexte = await browser.newContext({ viewport: TAILLES[0], deviceScaleFactor: 1 });
+    const page = await contexte.newPage();
+    await preparer(page);
+    await page.goto(jeton.url || `/?projection=${encodeURIComponent(jeton.token)}`);
+    const projection = page.getByTestId('gl-projection');
+    await expect(projection).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId('gl-projection-tour')).toContainText('Tour 1 · À vous de jouer');
+    await expect(
+      page.getByTestId('gl-projection-board').locator('.gl-board-fit-layer img').first(),
+    ).toBeVisible();
+    await expect(page.locator('.gl-projection__team')).toHaveCount(ctx.teams.length);
+    // Le carnet en jetons : un par page, l'état en mots pour un lecteur d'écran.
+    const jetons = page.getByTestId('gl-projection-jeton');
+    expect(await jetons.count()).toBeGreaterThan(0);
+    await expect(page.getByRole('img', { name: 'dort encore' }).first()).toBeAttached();
+    await expect(projection).not.toContainText(INTERDITS);
+
+    // --- Le tour ouvert ---------------------------------------------------------------------
+    const avant = await auxQuatreTailles(page, 'tour-ouvert');
+
+    // --- Un jet : la boîte du plateau ne bouge pas -------------------------------------------
+    const [equipe] = ctx.teams;
+    await poster('/tenir/lancer', {
+      mode: 'libre',
+      teamId: equipe.id,
+      cases: 3,
+      motif: 'projection-4 (e2e)',
+    });
+    await expect(page.locator(`.gl-projection__team[data-team-id="${equipe.id}"]`)).toContainText(
+      'case 4',
+      { timeout: 20_000 },
+    );
+    const apres = await auxQuatreTailles(page, 'jet');
+    for (const taille of TAILLES) {
+      memeBoite(avant[nomTaille(taille)], apres[nomTaille(taille)], nomTaille(taille));
+    }
+
+    // --- Une question de zone posée sur une tablette : flou et carte neutre (DEC-141) --------
+    const zone = await db.queryOne(
+      `SELECT z.centre_x AS x, z.centre_y AS y FROM gl_chasse_zones z
+        WHERE z.chapter_id = ? AND z.actif = 1 AND z.centre_x IS NOT NULL
+        ORDER BY z.ordre, z.id LIMIT 1`,
+      [ctx.chapter.id],
+    );
+    expect(zone, 'une zone de chasse au plateau 1').toBeTruthy();
+    const fouille = await poster('/chasse/fouiller', {
+      x: Number(zone.x),
+      y: Number(zone.y),
+      teamId: equipe.id,
+    });
+    expect(fouille.verdict).toBe('zone');
+    const neutre = page.getByTestId('gl-projection-question-neutre');
+    await expect(neutre).toBeVisible({ timeout: 20_000 });
+    await expect(neutre).toContainText(`Question de la zone · ${equipe.name}`);
+    await expect(neutre).toContainText(
+      "L'équipe répond sur sa tablette. Parlez-en ensemble, puis choisissez.",
+    );
+    await expect(page.getByTestId('gl-projection-board')).toHaveClass(/is-question-ouverte/);
+    const enonce = String(fouille.question?.question || '').trim();
+    if (enonce) await expect(projection).not.toContainText(enonce);
+    await auxQuatreTailles(page, 'question-zone');
+
+    // --- Fin du tour : la carte « À la prochaine séance », aucun moment fort dessus ---------
+    await poster('/tenir/tour/phase', { phase: 'souffle', faces: [1] });
+    await poster('/tenir/tour/phase', { phase: 'clos' });
+    const accroche = page.getByTestId('gl-projection-accroche');
+    await expect(accroche).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByTestId('gl-moment-fort')).toHaveCount(0);
+    await expect(accroche.getByTestId('gl-projection-voir-plateau')).toBeVisible();
+    await auxQuatreTailles(page, 'fin-de-tour', { plateau: false });
+    await expect(projection).not.toContainText(INTERDITS);
+    await contexte.close();
+  });
+
+  test('pilotée : gestes à 1,3 em, indices pendant la fouille, « Tenir » dans la fenêtre', async ({
+    browser,
+    request,
+  }) => {
+    test.setTimeout(360_000);
+    const ctx = await createTenirGame({ stamp: Date.now(), plateau: 1, playerCount: 8 });
+    await importExempleChasse(db, { game: ctx.game });
+    const gameId = Number(ctx.game.id);
+    const prof = { Authorization: `Bearer ${ctx.adminToken}`, ...GL };
+    const api = (path) => `/api/gl/games/${gameId}${path}`;
+    const poster = async (path, data = {}) => {
+      const res = await request.post(api(path), { headers: prof, data });
+      expect(res.ok(), `${path} : ${await res.text()}`).toBeTruthy();
+      return res.json();
+    };
+    const lireLeTour = async () =>
+      (await request.get(api('/tenir/tour'), { headers: prof })).json();
+    await regler(request, prof, {
+      'gameplay.tenir_enabled': true,
+      'gameplay.tenir_delai_debat_secondes': 0,
+    });
+    const profil = await request.put(api('/tenir/profil'), {
+      headers: prof,
+      data: { profil: 'complet', overrides: { surface: 'tableau', des_mode: 'physique' } },
+    });
+    expect(profil.ok(), await profil.text()).toBeTruthy();
+
+    const [gnomesA, gnomesB, licornesA] = ctx.teams;
+    // Les Gnomes devant : Licornes A ouvre le tour. Une page trouvée par les Gnomes attend un
+    // lecteur des Licornes.
+    await db.execute('UPDATE gl_teams SET position_marker_id = ? WHERE id = ?', [
+      ctx.markers[8].id,
+      gnomesA.id,
+    ]);
+    await db.execute('UPDATE gl_teams SET position_marker_id = ? WHERE id = ?', [
+      ctx.markers[7].id,
+      gnomesB.id,
+    ]);
+    await request.get(api('/tenir'), { headers: prof });
+    await db.execute(
+      `UPDATE gl_game_chasse_pages p INNER JOIN gl_chasse_zones z ON z.id = p.zone_id
+          SET p.etat = 'trouvee', p.trouvee_par_team_id = ?, p.trouvee_at = NOW()
+        WHERE p.game_id = ? AND z.zone_key = 'cz-p1-02'`,
+      [gnomesB.id, gameId],
+    );
+    const ouvert = await poster('/tenir/tour/ouvrir');
+    expect(Number(ouvert.ordre[0])).toBe(Number(licornesA.id));
+    await poster('/tenir/tour/phase', { phase: 'jeu' });
+    const jeton = await poster('/projection-token');
+
+    // Le poste du prof : son compte dans ce navigateur, la projection dans un onglet.
+    const poste = await browser.newContext({ viewport: TAILLES[3], deviceScaleFactor: 1 });
+    const consolePage = await poste.newPage();
+    await preparer(consolePage);
+    await mountGlSession(consolePage, {
+      token: ctx.adminToken,
+      auth: { userType: 'gl_admin', roleSlug: 'gl_admin', displayName: 'MJ e2e' },
+      tab: 'mj',
+    });
+    await expect(consolePage.getByRole('heading', { name: 'Console MJ' })).toBeVisible();
+    const page = await poste.newPage();
+    await preparer(page);
+    await page.goto(jeton.url || `/?projection=${encodeURIComponent(jeton.token)}`);
+    const projection = page.getByTestId('gl-projection');
+    const commande = page.getByTestId('gl-projection-commande');
+    await expect(page.getByTestId('gl-projection-board')).toBeVisible({ timeout: 30_000 });
+    await expect(commande).toHaveAttribute('data-geste', 'lancer', { timeout: 30_000 });
+    // Les outils du prof, en petit, sous le carnet.
+    await expect(
+      page.getByTestId('gl-projection-outils').getByTestId('gl-projection-interrupteur'),
+    ).toBeVisible();
+    const avant = await auxQuatreTailles(page, 'pilotee-tour-ouvert');
+
+    // Le jet (1 + 2) : Licornes A s'arrête sur une étape, sans question.
+    await page.setViewportSize(TAILLES[3]);
+    await commande.getByLabel('Dé 1').selectOption('1');
+    await commande.getByLabel('Dé 2').selectOption('2');
+    await commande.getByRole('button', { name: 'Saisir le jet (3)' }).click();
+    await expect
+      .poll(async () => (await lireLeTour()).teams.find((t) => t.id === Number(licornesA.id)), {
+        timeout: 20_000,
+      })
+      .toMatchObject({ pathIndex: 3, hasRolledDiceThisRound: true });
+    const fouiller = commande.locator('button[data-geste="fouiller"]');
+    await expect(fouiller).toBeVisible({ timeout: 40_000 });
+    const apres = await auxQuatreTailles(page, 'pilotee-jet');
+    for (const taille of TAILLES) {
+      memeBoite(avant[nomTaille(taille)], apres[nomTaille(taille)], nomTaille(taille));
+      await page.setViewportSize(taille);
+      await page.waitForTimeout(300);
+      // Les gestes de l'équipe : 1,3 em, réellement appliqués (bug de spécificité corrigé).
+      const tailles = await page.evaluate(() => {
+        const corps = parseFloat(
+          getComputedStyle(document.querySelector('.gl-projection')).fontSize,
+        );
+        const gestes = [...document.querySelectorAll('button[data-geste]')].map((b) =>
+          parseFloat(getComputedStyle(b).fontSize),
+        );
+        return { corps, gestes };
+      });
+      expect(tailles.gestes.length).toBeGreaterThan(0);
+      for (const g of tailles.gestes) {
+        expect(g, `${nomTaille(taille)} : geste ≥ 1,2 × corps`).toBeGreaterThanOrEqual(
+          tailles.corps * 1.2 - 0.01,
+        );
+      }
+    }
+
+    // « Pages à faire tenir » se touche dans l'étage élastique, après le jet.
+    await expect(page.getByTestId('gl-projection-elastique')).toHaveAttribute(
+      'data-sorte',
+      'pages',
+      {
+        timeout: 20_000,
+      },
+    );
+
+    // --- La fouille : les indices de l'équipe active, autant que de pages qui dorment ------
+    const carnet = await (await request.get(api('/chasse'), { headers: prof })).json();
+    const attendus = (carnet.pages || []).filter(
+      (p) =>
+        ['endormie', 'revelee'].includes(String(p.etat || 'endormie')) &&
+        String(p.indice || '').trim(),
+    ).length;
+    expect(attendus).toBeGreaterThan(0);
+    await page.setViewportSize(TAILLES[3]);
+    await fouiller.click();
+    const indices = page.getByTestId('gl-projection-indices');
+    await expect(indices).toBeVisible({ timeout: 20_000 });
+    await expect(indices.getByRole('heading')).toHaveText(`Les indices de ${licornesA.name}`);
+    await expect(indices.getByTestId('gl-projection-indice')).toHaveCount(attendus);
+    await expect(page.getByTestId('gl-projection-board')).toHaveAttribute('data-armee', 'fouille');
+    await auxQuatreTailles(page, 'pilotee-fouille');
+    await expect(projection).not.toContainText(INTERDITS);
+    // Fin de la fouille : la liste part.
+    await page.setViewportSize(TAILLES[3]);
+    await page.getByRole('button', { name: 'Arrêter de fouiller' }).click();
+    await expect(indices).toHaveCount(0, { timeout: 20_000 });
+
+    // --- La lecture d'une page : « Tenir » reste dans la fenêtre ------------------------------
+    const aLire = page.getByTestId('gl-projection-page-a-lire');
+    await expect(aLire).toBeVisible({ timeout: 20_000 });
+    await aLire.click();
+    await page
+      .getByTestId('gl-projection-lecteurs')
+      .getByRole('button', { name: licornesA.name, exact: true })
+      .click();
+    const lecture = page.getByTestId('gl-projection-commande-lecture');
+    await expect(lecture).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByTestId('gl-projection-board')).toHaveClass(/is-question-ouverte/);
+    for (const taille of TAILLES) {
+      await page.setViewportSize(taille);
+      await page.waitForTimeout(600);
+      const tenir = lecture.getByRole('button', { name: 'Tenir' });
+      const b = await tenir.boundingBox();
+      expect(b, `${nomTaille(taille)} : « Tenir » est rendu`).toBeTruthy();
+      expect(b.y, `${nomTaille(taille)} : « Tenir » dans la fenêtre`).toBeGreaterThanOrEqual(0);
+      expect(
+        b.y + b.height,
+        `${nomTaille(taille)} : « Tenir » dans la fenêtre`,
+      ).toBeLessThanOrEqual(taille.height);
+      const m = await mesures(page);
+      expect(m.page.h).toBeLessThanOrEqual(m.vue.h);
+      await page.screenshot({ path: `${CAPTURES}/pilotee-lecture-${nomTaille(taille)}.png` });
+    }
+    await lecture.getByRole('button', { name: 'Fermer' }).click();
+    await expect(lecture).toHaveCount(0, { timeout: 20_000 });
+    await poste.close();
+  });
+});

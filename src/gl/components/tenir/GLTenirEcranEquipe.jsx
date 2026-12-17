@@ -23,7 +23,7 @@ import { useGlOverlay } from '../../utils/glOverlayQueue.js';
 import { biomeDuChapitre, mondeEnCours, racineDuMonde } from '../../utils/glMondeDeLaTable.js';
 import { useGlTourSons } from '../../hooks/useGlTourSons.js';
 import { ligneDOluPendant } from '../../hooks/useGlTenirOlu.js';
-import { questionsPoseesEnProjection } from './GLProjectionView.jsx';
+import { questionsPoseesEnProjection } from '../../utils/glProjectionMoments.js';
 import {
   aucunGesteDuTour,
   bandeauxDuMoment,
@@ -493,6 +493,7 @@ export function GLTenirEcranEquipe({
             lignes={lignes}
             gameId={gameId}
             teamName={team.name}
+            peuple={peupleDeLEquipe(team)}
             pourEquipe={agirPourEquipe ? teamId : null}
             settings={settings}
             equipe={tenir.equipe || null}
@@ -506,6 +507,7 @@ export function GLTenirEcranEquipe({
             apresJet={retourDuJet({ events, teamId, round, markers: markersDeLaPartie })}
             presence={presence}
             membres={mates}
+            rolesDuJour={maVue?.rolesDuJour || null}
             olu={oluDuMoment}
             cleDeRelecture={cleDeRelecture}
             occupe={occupe}
@@ -569,6 +571,7 @@ export function GLTenirEcranEquipe({
           modules={modules}
           presence={presenceAuTiroir}
           membres={mates}
+          rolesDuJour={maVue?.rolesDuJour || null}
           spectateur={spectateur}
           occupe={occupe}
           onPresences={(absents) => tourApi.presences(absents)}

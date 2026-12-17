@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { GLButton } from '../ui/GLButton.jsx';
-import { GLPageTexte } from '../GLPageTexte.jsx';
+import { GLPageTexteADemande as GLPageTexte } from '../GLPageTexteADemande.jsx';
 import { useGlOverlay } from '../../utils/glOverlayQueue.js';
 import { useSceneDuMonde } from '../../utils/glMondeDeLaTable.js';
 
@@ -60,7 +60,7 @@ export function GLPeripetieOverlay({
   if (!montree) return null;
   const contenu = (
     <>
-      <h2 id="gl-peripetie-titre">Péripétie{teamName ? ` — ${teamName}` : ''}</h2>
+      <h2 id="gl-peripetie-titre">Péripétie{teamName ? ` · ${teamName}` : ''}</h2>
       <GLPageTexte texte={peripetie.texte} className="gl-peripetie-overlay__texte" />
       <p className="gl-hint" aria-live="polite">
         {reste} s

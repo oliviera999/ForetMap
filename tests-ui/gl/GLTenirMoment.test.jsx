@@ -117,6 +117,25 @@ describe('GLTenirMoment', () => {
     expect(onArreterFouille).toHaveBeenCalledTimes(1);
   });
 
+  test('rôles du jour (lot roles-1) : la plaque ajoute le prénom ; à quatre, l’Assistante ou l’Assistant répond', () => {
+    const roles = [
+      { playerId: 1, role: 'gestionnaire', prenom: 'Inès' },
+      { playerId: 2, role: 'eclaireur', prenom: 'Malo' },
+      { playerId: 3, role: 'secretaire', prenom: 'Lou' },
+      { playerId: 4, role: 'assistant', prenom: 'Sam' },
+    ];
+    const lancer = momentDeLEquipe({ maintenant: gestes(), phase: 'jeu' });
+    const { unmount } = render(
+      <GLTenirMoment moment={lancer} gameId={7} rolesDuJour={roles} table />,
+    );
+    expect(screen.getByTestId('gl-tenir-plaque-role')).toHaveTextContent(
+      /^Gestionnaire, à toi : Inès$/,
+    );
+    unmount();
+    render(<GLTenirMoment moment={lancer} gameId={7} rolesDuJour={roles} />);
+    expect(screen.getByTestId('gl-tenir-plaque-role')).toHaveTextContent(/^Gestionnaire : Inès$/);
+  });
+
   test('table de jeu, fouille armée : la plaque de l’Éclaireuse ou l’Éclaireur, la phrase, le compte', () => {
     const moment = momentDeLEquipe({
       maintenant: gestes(),
@@ -354,8 +373,10 @@ describe('GLTenirMoment', () => {
     fireEvent.click(screen.getByLabelText('Des insectes'));
     fireEvent.click(screen.getByRole('button', { name: 'Valider' }));
     expect(repondre).toHaveBeenCalledWith('a');
-    fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
-    expect(fermer).toHaveBeenCalled();
+    // DEC-163 : la question de case reste due ; l'écran d'un élève n'offre aucune sortie.
+    expect(screen.queryByRole('button', { name: 'Fermer' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Plus tard' })).toBeNull();
+    expect(fermer).not.toHaveBeenCalled();
   });
 
   test('question de page (fouille) : « Une page dort ici »', () => {
@@ -561,6 +582,44 @@ describe('GLTenirMoment', () => {
     expect(screen.getByTestId('gl-tenir-quitter-saisie')).toHaveClass('gl-tenir-moment__lien');
     fireEvent.click(valider);
     expect(onLancer).toHaveBeenCalledWith({ mode: 'physique', faces: [4, 3] });
+  });
+
+  test('lot case-1 : la description de la case, en italique, sous « Vous avancez de… »', () => {
+    const apresJet = {
+      cle: 'jet:10',
+      cases: 4,
+      libelle: 'Éclaircie bienvenue',
+      texte: 'Vous avancez de 4 cases : Éclaircie bienvenue.',
+      description: 'Le soleil perce les nuages.',
+    };
+    const maintenant = maintenantVousPouvez({
+      perms: TOUT_OUVERT,
+      phase: 'jeu',
+      aLance: true,
+      fouillesRestantes: 2,
+    });
+    const moment = momentDeLEquipe({ maintenant, phase: 'jeu' });
+    const { rerender } = render(
+      <GLTenirMoment moment={moment} gameId={7} apresJet={apresJet} onGeste={vi.fn()} />,
+    );
+    const ligne = screen.getByTestId('gl-tenir-apres-jet');
+    const description = screen.getByTestId('gl-tenir-apres-jet-case');
+    expect(description).toHaveTextContent('Le soleil perce les nuages.');
+    expect(description).toHaveClass('gl-tenir-moment__jet-case');
+    expect(ligne.nextElementSibling).toBe(description);
+    // Pas de seconde fenêtre : aucune boîte de dialogue.
+    expect(screen.queryByRole('dialog')).toBeNull();
+    // Sans description : la ligne seule.
+    rerender(
+      <GLTenirMoment
+        moment={moment}
+        gameId={7}
+        apresJet={{ ...apresJet, description: '' }}
+        onGeste={vi.fn()}
+      />,
+    );
+    expect(screen.getByTestId('gl-tenir-apres-jet')).toBeInTheDocument();
+    expect(screen.queryByTestId('gl-tenir-apres-jet-case')).toBeNull();
   });
 
   test('retour du jet (DEC-110) : la ligne d’état au-dessus du geste suivant, cachée par une question', () => {

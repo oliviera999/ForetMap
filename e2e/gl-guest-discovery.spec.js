@@ -19,6 +19,7 @@ test.describe('Gnomes & Licornes — Mode Découverte', () => {
     await page.goto('/');
     await page.evaluate(() => localStorage.setItem('gl_intro_seen', '1'));
     await page.reload();
+    await page.getByTestId('gl-auth-plus').locator('summary').click();
     await page.getByRole('button', { name: 'Découvrir sans compte' }).click();
 
     await expect(page.getByRole('status').filter({ hasText: 'Mode découverte' })).toBeVisible({
@@ -59,6 +60,7 @@ test.describe('Gnomes & Licornes — Mode Découverte', () => {
     await page.goto('/');
     await page.evaluate(() => localStorage.setItem('gl_intro_seen', '1'));
     await page.reload();
+    await page.getByTestId('gl-auth-plus').locator('summary').click();
     await page.getByRole('button', { name: 'Découvrir sans compte' }).click();
     await expect(page.getByTestId('gl-tenir-equipe')).toBeVisible({ timeout: 30_000 });
 
@@ -93,10 +95,10 @@ test.describe('Gnomes & Licornes — Mode Découverte', () => {
       await expect(retour).toContainText('Page trouvée');
       await page.getByTestId('gl-tenir-continuer').click();
       await page.locator('[data-geste="lire"]').click();
-      const dialogue = page.getByRole('dialog').filter({ hasText: 'Carnet de Sélène' });
+      const dialogue = page.getByRole('dialog').filter({ hasText: 'Le carnet' });
       await expect(dialogue).toBeVisible();
       await expect(dialogue).not.toContainText(/cœur|Coût/);
-      await dialogue.getByRole('button', { name: 'Fermer' }).last().click();
+      await dialogue.getByRole('button', { name: 'Revenir au jeu' }).last().click();
       await expect(dialogue).toHaveCount(0);
     }
 

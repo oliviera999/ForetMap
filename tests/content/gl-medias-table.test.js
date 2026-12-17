@@ -7,6 +7,8 @@
  * `img('GL_…')` dans `src/gl/` a son fichier — sinon elle resterait sur son repli. Depuis le
  * lot `medias-2` (`DEC-154`), toutes sont en WebP ; `empreintes-png.json` garde l'empreinte de
  * chaque PNG livré auparavant, pour que le semis remplace en prod ceux qui n'ont pas été retouchés.
+ * Depuis le lot `icones-1` (`DEC-164`), une icône `GL_icone_…` encore à peindre peut être demandée
+ * par le front (elle garde son émoji de repli) à condition d'être listée dans `ICONES_A_FAIRE.md`.
  */
 
 const fs = require('node:fs');
@@ -22,6 +24,21 @@ const { deriveMediaStableKey } = require('../../lib/glAssetManifest');
 
 const FILES = listSeedableFiles(DEFAULT_DIR);
 const KEYS = FILES.map((name) => deriveMediaStableKey(name));
+
+/**
+ * Clés des icônes « à faire » : la première colonne des tableaux de `ICONES_A_FAIRE.md`
+ * (`| \`GL_icone_…\` | …`), ramenées à la clé stable.
+ */
+function loadIconesAFaire(dir) {
+  const text = fs.readFileSync(path.join(dir, 'ICONES_A_FAIRE.md'), 'utf8');
+  const keys = new Set();
+  for (const m of text.matchAll(/^\|\s*`(GL_icone_[a-zA-Z0-9_]+)`\s*\|/gm)) {
+    keys.add(deriveMediaStableKey(m[1]));
+  }
+  return keys;
+}
+
+const A_FAIRE = loadIconesAFaire(DEFAULT_DIR);
 
 function walk(dir, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -51,8 +68,16 @@ test('chaque clé complète demandée par img("GL_…") dans src/gl a son fichie
     }
   }
   assert.ok(demanded.size > 0, 'aucune clé trouvée : le motif ne lit plus le front');
-  const manquantes = [...demanded].filter((key) => !KEYS.includes(key));
-  assert.deepStrictEqual(manquantes, []);
+  // Une clé qui finit par `_` est un préfixe de gabarit (`GL_icone_sort_` + code), pas une clé.
+  const manquantes = [...demanded].filter(
+    (key) => !key.endsWith('_') && !KEYS.includes(key) && !A_FAIRE.has(key),
+  );
+  assert.deepStrictEqual(manquantes, [], 'clé sans fichier et absente de ICONES_A_FAIRE.md');
+});
+
+test('ICONES_A_FAIRE.md : des icônes GL_icone_… seulement, aucune autre matière', () => {
+  assert.ok(A_FAIRE.size > 0, 'aucune clé lue : le motif ne lit plus ICONES_A_FAIRE.md');
+  for (const key of A_FAIRE) assert.match(key, /^icone_[a-z0-9_]+$/, key);
 });
 
 test('une empreinte pour chacun des 44 PNG livrés, et son WebP du même nom', () => {

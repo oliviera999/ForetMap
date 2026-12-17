@@ -1,6 +1,6 @@
 import { GLButton } from '../ui/GLButton.jsx';
 import { GLTenirQuestionCard } from './GLTenirQuestionCard.jsx';
-import { GLPageTexte } from '../GLPageTexte.jsx';
+import { GLPageTexteADemande as GLPageTexte } from '../GLPageTexteADemande.jsx';
 import { encorePagesDeVeillee } from '../../constants/tenirTextes.js';
 
 const ETAT_LABELS = {
@@ -52,7 +52,7 @@ export function GLCarnetClasseView({ chasse, teamId = null, readOnly = false }) 
             <li key={p.zoneKey} className={`gl-carnet-page gl-carnet-page--${p.etat}`}>
               <div className="gl-carnet-page__texte">
                 <strong>{p.titre || p.indice}</strong>
-                {p.titre ? <span className="gl-hint"> — {p.indice}</span> : null}
+                {p.titre ? <span className="gl-hint"> · {p.indice}</span> : null}
                 <div className="gl-hint">
                   {ETAT_LABELS[p.etat] || p.etat}
                   {p.reveleePar ? ` · révélée par ${p.reveleePar.name}` : ''}
@@ -90,7 +90,7 @@ export function GLCarnetClasseView({ chasse, teamId = null, readOnly = false }) 
           <ul>
             {carnet.marge.map((m) => (
               <li key={m.feuilletCode}>
-                « {m.titre} »{m.auteur ? <span className="gl-hint"> — {m.auteur}</span> : null}
+                « {m.titre} »{m.auteur ? <span className="gl-hint"> · {m.auteur}</span> : null}
               </li>
             ))}
           </ul>

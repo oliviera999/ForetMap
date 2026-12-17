@@ -30,6 +30,41 @@ describe('GLClassLinkEntry — « J’ai le code de la classe »', () => {
     demandeMock.mockReset();
   });
 
+  // Lot `mascottes-2` : les pions peints de l'équipe, au choix comme à l'attente.
+  test('mascottes peintes : image servie avec l’équipe, au choix et pendant l’attente', async () => {
+    apiGlMock
+      .mockResolvedValueOnce({
+        ...ouverture,
+        teams: [
+          { ...ouverture.teams[0], mascotId: 'srv-g', mascotImage: '/img/gnome.png' },
+          { ...ouverture.teams[1], mascotId: 'srv-l', mascotImage: null },
+        ],
+      })
+      .mockResolvedValueOnce({
+        token: 'jeton',
+        enAttente: true,
+        demandeExpireDansSecondes: 120,
+        gameId: 7,
+        teamId: 11,
+        teamName: 'Gnomes A',
+      });
+    demandeMock.mockResolvedValue({ statut: 'en_attente' });
+    render(<GLClassLinkEntry initialToken="jeton-classe" onSession={vi.fn()} />);
+    const gnomes = await screen.findByTestId('gl-class-link-team-11');
+    expect(gnomes.querySelector('img')).toHaveAttribute('src', '/img/gnome.png');
+    expect(gnomes.querySelector('.gl-mascot-avatar').getAttribute('data-gl-mascot-render')).toBe(
+      'pack',
+    );
+    // Sans image servie : la silhouette, en repli.
+    const licornes = screen.getByTestId('gl-class-link-team-12');
+    expect(licornes.querySelector('.gl-mascot-avatar').getAttribute('data-gl-mascot-render')).toBe(
+      'fallback',
+    );
+    fireEvent.click(gnomes);
+    const attente = await screen.findByTestId('gl-class-link-attente');
+    expect(attente.querySelector('img')).toHaveAttribute('src', '/img/gnome.png');
+  });
+
   test('code saisi → équipes de la classe → mascotte touchée → demande → acceptée → session d’équipe', async () => {
     apiGlMock.mockResolvedValueOnce(ouverture).mockResolvedValueOnce({
       token: 'jeton',
@@ -55,6 +90,9 @@ describe('GLClassLinkEntry — « J’ai le code de la classe »', () => {
     fireEvent.click(continuer);
 
     await waitFor(() => screen.getByText('Touchez la mascotte de votre équipe.'));
+    // La classe seule : jamais le nom de la partie (coherence-1, étape 4).
+    expect(screen.getByText('Sixième B')).toBeTruthy();
+    expect(screen.queryByText(/Partie du jeudi/)).toBeNull();
     expect(apiGlMock).toHaveBeenCalledWith('/api/gl/class-link/open', 'POST', {
       code: 'ABCDEFGH',
     });

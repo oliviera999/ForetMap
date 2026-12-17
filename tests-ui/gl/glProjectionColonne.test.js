@@ -1,22 +1,26 @@
 import { describe, test, expect } from 'vitest';
 import {
   actionDeLEquipeActive,
+  CASES_A_VENIR_MAX,
   casesAVenirEnProjection,
+  casesAVenirUtiles,
+  equipeEnsuite,
+  QUESTION_HORS_CASE_MAX_MS,
+  questionsHorsCaseEnProjection,
   compteursDEquipe,
   equipesQuiSuivent,
   ordreDuTour,
   pagesEnAttenteDeLecteur,
   equipesLectrices,
-  phraseDArrivee,
   sablierDEquipe,
 } from '../../src/gl/utils/glProjectionColonne.js';
 import { tenirCaseEffetSummary } from '../../src/shared/glTenirCaseEffetCore.js';
-import { findForbiddenString } from '../../src/shared/glGardeFousCore.js';
 
 /**
  * Lot L4b (plan « le tour au tableau », 14/12/2026) — la colonne de la projection : qui joue,
- * quoi faire, qui suit, le sablier de l'équipe, la phrase d'arrivée, les cases à venir, les
- * pages qui attendent un lecteur.
+ * quoi faire, qui suit, le sablier de l'équipe, les cases à venir, les pages qui attendent un
+ * lecteur. (La phrase d'arrivée, `phraseDArrivee`, est partie au lot case-1 : la carte de la case
+ * la remplace.)
  */
 const T0 = Date.parse('2026-12-14T10:00:00.000Z');
 const a = (ms) => new Date(T0 + ms).toISOString();
@@ -219,179 +223,6 @@ describe('sablierDEquipe — le sablier de l’équipe active (T7)', () => {
   });
 });
 
-describe('phraseDArrivee — « {équipe} avance de {n} cases : {case}. {effet} » (D4)', () => {
-  const SOUFFLE = { id: 41, label: 'Brume du col', event_type: 'souffle', order_index: 9 };
-  const TRAME = { id: 42, label: 'Fils de la forêt', event_type: 'trame', order_index: 10 };
-  const ETAPE = { id: 43, label: 'Clairière', event_type: 'step', order_index: 11 };
-  const MARKERS = [SOUFFLE, TRAME, ETAPE];
-  const TEAMS = [LICORNES, GNOMES];
-
-  function jet(marker, { total = 5, equipe = 3, extra = [] } = {}) {
-    return [
-      {
-        id: 10,
-        teamId: equipe,
-        eventType: 'dice_roll',
-        payload: { total, faces: [2, 3], beneficiaryTeamId: equipe, roundNumber: 2 },
-        createdAt: a(0),
-      },
-      {
-        id: 11,
-        teamId: equipe,
-        eventType: 'move',
-        payload: { markerId: marker.id, markerLabel: marker.label, index: 9, fromDice: true },
-        createdAt: a(0),
-      },
-      ...extra,
-    ];
-  }
-
-  /** Le résumé que le moteur écrit à l'arrivée sur une case qui se joue. */
-  const effetMoteur = (marker, effectSummary, id = 12) => ({
-    id,
-    teamId: 3,
-    eventType: 'marker_effect',
-    payload: { markerId: marker.id, markerLabel: marker.label, effectSummary },
-    createdAt: a(0),
-  });
-
-  test('case Souffle : l’effet écrit par le moteur à l’arrivée', () => {
-    const effet = tenirCaseEffetSummary(SOUFFLE, 'unicorn');
-    expect(effet).toMatch(/Souffle/);
-    const phrase = phraseDArrivee({
-      events: jet(SOUFFLE, { extra: [effetMoteur(SOUFFLE, effet)] }),
-      teams: TEAMS,
-      markers: MARKERS,
-      round: ROUND,
-    });
-    expect(phrase).toEqual({
-      cle: 'jet:10',
-      texte: `Licornes A avance de 5 cases : Brume du col. ${effet}`,
-    });
-  });
-
-  test('case Trame, un seul point : « d’une case »', () => {
-    const effet = tenirCaseEffetSummary(TRAME, 'unicorn');
-    expect(effet).toMatch(/Trame/);
-    const phrase = phraseDArrivee({
-      events: jet(TRAME, { total: 1, extra: [effetMoteur(TRAME, effet)] }),
-      teams: TEAMS,
-      markers: MARKERS,
-      round: ROUND,
-    });
-    expect(phrase.texte).toBe(`Licornes A avance d’une case : Fils de la forêt. ${effet}`);
-  });
-
-  test('le résumé du moteur fait foi (Sentier) : jamais le noyau recalculé', () => {
-    const sentier = 'Sentier : la case Souffle n’a aucun effet sur l’équipe.';
-    const phrase = phraseDArrivee({
-      events: jet(SOUFFLE, { extra: [effetMoteur(SOUFFLE, sentier)] }),
-      teams: TEAMS,
-      markers: MARKERS,
-      round: ROUND,
-    });
-    expect(phrase.texte).toBe(`Licornes A avance de 5 cases : Brume du col. ${sentier}`);
-  });
-
-  test('sans `marker_effect` (case posée sans se jouer, relance possible) : aucun effet', () => {
-    const phrase = phraseDArrivee({
-      events: jet(SOUFFLE),
-      teams: TEAMS,
-      markers: MARKERS,
-      round: ROUND,
-    });
-    expect(phrase.texte).toBe('Licornes A avance de 5 cases : Brume du col.');
-    expect(phrase.texte).not.toContain(tenirCaseEffetSummary(SOUFFLE, 'unicorn'));
-  });
-
-  test('une case sans effet : la phrase sans seconde partie', () => {
-    const phrase = phraseDArrivee({
-      events: jet(ETAPE),
-      teams: TEAMS,
-      markers: MARKERS,
-      round: ROUND,
-    });
-    expect(phrase.texte).toBe('Licornes A avance de 5 cases : Clairière.');
-  });
-
-  test('une case « avance de 2 » qui enchaîne : le jet seul, la case du jet, son effet ; rien d’additionné', () => {
-    const avance = { id: 44, label: 'Vent arrière', event_type: 'step', order_index: 12 };
-    const resume = 'Vent arrière : avancez de 2 cases.';
-    const phrase = phraseDArrivee({
-      events: jet(avance, {
-        total: 4,
-        extra: [
-          effetMoteur(avance, resume),
-          {
-            id: 13,
-            teamId: 3,
-            eventType: 'move',
-            payload: {
-              markerId: ETAPE.id,
-              markerLabel: ETAPE.label,
-              source: 'marker_effect',
-              moveDelta: 2,
-              skipDestinationEffects: true,
-            },
-            createdAt: a(0),
-          },
-        ],
-      }),
-      teams: TEAMS,
-      markers: [...MARKERS, avance],
-      round: ROUND,
-    });
-    expect(phrase.texte).toBe(`Licornes A avance de 4 cases : Vent arrière. ${resume}`);
-    expect(phrase.texte).not.toMatch(/6 cases|Clairière/);
-  });
-
-  test('rien : jet d’une autre équipe, geste suivant fait, hors jeu, sans équipe active', () => {
-    expect(
-      phraseDArrivee({
-        events: jet(SOUFFLE, { equipe: 5 }),
-        teams: TEAMS,
-        markers: MARKERS,
-        round: ROUND,
-      }),
-    ).toBe(null);
-    const suivi = jet(SOUFFLE, {
-      extra: [{ id: 13, teamId: 3, eventType: 'fouille', payload: {}, createdAt: a(60000) }],
-    });
-    expect(phraseDArrivee({ events: suivi, teams: TEAMS, markers: MARKERS, round: ROUND })).toBe(
-      null,
-    );
-    expect(
-      phraseDArrivee({
-        events: jet(SOUFFLE),
-        teams: TEAMS,
-        markers: MARKERS,
-        round: { ...ROUND, phase: 'souffle' },
-      }),
-    ).toBe(null);
-    expect(
-      phraseDArrivee({
-        events: jet(SOUFFLE),
-        teams: TEAMS,
-        markers: MARKERS,
-        round: { ...ROUND, equipeActiveId: null },
-      }),
-    ).toBe(null);
-    expect(phraseDArrivee()).toBe(null);
-  });
-
-  test('aucun mot interdit', () => {
-    for (const m of MARKERS) {
-      const phrase = phraseDArrivee({
-        events: jet(m, { extra: [effetMoteur(m, tenirCaseEffetSummary(m, 'unicorn'))] }),
-        teams: TEAMS,
-        markers: MARKERS,
-        round: ROUND,
-      });
-      expect(findForbiddenString(phrase.texte)).toBe(null);
-    }
-  });
-});
-
 describe('casesAVenirEnProjection — la légende là où elle sert (D4)', () => {
   test('pastille du tiroir et effet du noyau, case retrouvée par son rang dans le chemin', () => {
     // Le chemin se trie par `order_index` : l'ordre du tableau ne compte pas.
@@ -503,5 +334,168 @@ describe('compteursDEquipe — les petits signes sur la pastille (5.2)', () => {
     expect(
       compteursDEquipe({ hasRolledDiceThisRound: true }, { ...ROUND, phase: 'souffle' }),
     ).toEqual([]);
+  });
+});
+
+/**
+ * Lot projection-4 (chantier « projection », 16/12/2026) — la colonne « le plateau d'abord » :
+ * les cases à venir utiles, la mention « ensuite », et les questions de zone ou de lecture lues
+ * dans le journal pour le flou en lecture seule (`DEC-141`).
+ */
+describe('projection-4 — colonne et flou en lecture seule', () => {
+  test('casesAVenirUtiles : à effet ou à symbole, jamais une simple étape ; cinq au plus', () => {
+    const cases = [
+      { cle: 'a', symbole: 'GL_symbole_etape', effet: '' },
+      { cle: 'b', symbole: 'GL_symbole_etape', effet: 'Avancez de 2 cases.' },
+      { cle: 'c', symbole: 'GL_symbole_question', effet: '' },
+      ...Array.from({ length: 6 }, (_, i) => ({ cle: `s${i}`, symbole: 'GL_symbole_souffle' })),
+    ];
+    const utiles = casesAVenirUtiles(cases);
+    expect(CASES_A_VENIR_MAX).toBe(5);
+    expect(utiles.map((c) => c.cle)).toEqual(['b', 'c', 's0', 's1', 's2']);
+    expect(casesAVenirUtiles(null)).toEqual([]);
+  });
+
+  test('equipeEnsuite : l’équipe qui joue après l’active ; personne après la dernière', () => {
+    const teams = [
+      { id: 3, name: 'Licornes A' },
+      { id: 5, name: 'Gnomes B' },
+    ];
+    expect(equipeEnsuite({ ordre: [3, 5], equipeActiveId: 3 }, teams)?.id).toBe(5);
+    expect(equipeEnsuite({ ordre: [3, 5], equipeActiveId: 5 }, teams)).toBeNull();
+    expect(equipeEnsuite({ ordre: [], equipeActiveId: 3 }, teams)).toBeNull();
+  });
+
+  describe('questionsHorsCaseEnProjection', () => {
+    const round = { number: 2, phase: 'jeu' };
+    const teams = [
+      { id: 3, name: 'Licornes A', type: 'unicorn' },
+      { id: 5, name: 'Gnomes B', type: 'gnome' },
+    ];
+    const carnet = {
+      pages: [
+        { zoneKey: 'z1', etat: 'endormie' },
+        { zoneKey: 'z2', etat: 'trouvee', trouveePar: { id: 5, type: 'gnome' } },
+      ],
+    };
+    const maintenant = Date.parse('2026-12-16T10:00:00Z');
+    const at = (ms) => new Date(maintenant - ms).toISOString();
+    const ouvert = {
+      id: 1,
+      eventType: 'tour_ouvert',
+      payload: { roundNumber: 2 },
+      createdAt: at(60000),
+    };
+    const lire = (events) =>
+      questionsHorsCaseEnProjection({
+        round,
+        events: [ouvert, ...events],
+        carnet,
+        teams,
+        maintenant,
+      });
+
+    test('une fouille au verdict « zone » : question de zone ouverte, jusqu’à la page trouvée ou un « pas encore »', () => {
+      const fouille = {
+        id: 2,
+        teamId: 3,
+        eventType: 'fouille',
+        payload: { verdict: 'zone', zoneKey: 'z1' },
+        createdAt: at(1000),
+      };
+      expect(lire([fouille])).toEqual([{ teamId: 3, kind: 'zone' }]);
+      expect(
+        lire([
+          fouille,
+          { id: 3, teamId: 3, eventType: 'page_trouvee', payload: {}, createdAt: at(500) },
+        ]),
+      ).toEqual([]);
+      expect(
+        lire([
+          fouille,
+          {
+            id: 3,
+            teamId: 3,
+            eventType: 'pas_encore',
+            payload: { kind: 'chasse' },
+            createdAt: at(500),
+          },
+        ]),
+      ).toEqual([]);
+      // Le « pas encore » d'une autre équipe ne la referme pas.
+      expect(
+        lire([
+          fouille,
+          {
+            id: 3,
+            teamId: 5,
+            eventType: 'pas_encore',
+            payload: { kind: 'chasse' },
+            createdAt: at(500),
+          },
+        ]),
+      ).toEqual([{ teamId: 3, kind: 'zone' }]);
+      // Une fouille « chaud » ou « froid » ne pose rien.
+      expect(lire([{ ...fouille, payload: { verdict: 'chaud' } }])).toEqual([]);
+    });
+
+    test('une page lue par l’autre peuple : question de lecture, jusqu’à la page tenue ou un « pas encore »', () => {
+      const lue = {
+        id: 2,
+        teamId: 3,
+        eventType: 'page_lue',
+        payload: { zoneKey: 'z2' },
+        createdAt: at(1000),
+      };
+      expect(lire([lue])).toEqual([{ teamId: 3, kind: 'lecture' }]);
+      expect(
+        lire([lue, { id: 3, teamId: 3, eventType: 'page_tenue', payload: {}, createdAt: at(500) }]),
+      ).toEqual([]);
+      expect(
+        lire([
+          lue,
+          {
+            id: 3,
+            teamId: 3,
+            eventType: 'pas_encore',
+            payload: { kind: 'lecture' },
+            createdAt: at(500),
+          },
+        ]),
+      ).toEqual([]);
+      // Lue par le peuple qui l'a trouvée : aucune question (elle ne peut pas la faire tenir).
+      expect(lire([{ ...lue, teamId: 5 }])).toEqual([]);
+    });
+
+    test('hors du jeu, hors du tour en cours, ou trop vieille : rien', () => {
+      const fouille = {
+        id: 2,
+        teamId: 3,
+        eventType: 'fouille',
+        payload: { verdict: 'zone' },
+        createdAt: at(QUESTION_HORS_CASE_MAX_MS + 1000),
+      };
+      expect(lire([fouille])).toEqual([]);
+      const recente = { ...fouille, createdAt: at(1000) };
+      expect(
+        questionsHorsCaseEnProjection({
+          round: { ...round, phase: 'souffle' },
+          events: [ouvert, recente],
+          carnet,
+          teams,
+          maintenant,
+        }),
+      ).toEqual([]);
+      // Une fouille d'avant l'ouverture du tour ne compte pas.
+      expect(
+        questionsHorsCaseEnProjection({
+          round,
+          events: [{ ...recente, id: 0 }, ouvert],
+          carnet,
+          teams,
+          maintenant,
+        }),
+      ).toEqual([]);
+    });
   });
 });

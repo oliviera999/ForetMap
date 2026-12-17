@@ -4,6 +4,7 @@ import { GLButton } from '../ui/GLButton.jsx';
 import { ROLES_EN_CONSEIL } from '../../../shared/glSortMomentsCore.js';
 import { GLButDeLAnnee } from './GLButDeLAnnee.jsx';
 import { GLSortPrix, prixDuSort } from '../GLSortPrix.jsx';
+import { GLPictoSort } from '../GLPicto.jsx';
 
 // Ensemble unifié (M1) : une seule monnaie — tout sort se paie en gemmes. Le prix se dit par
 // `GLSortPrix` (la gemme dessinée, `DEC-114` ; « 2 par case » pour la Progression, `DEC-115`).
@@ -78,7 +79,7 @@ export function GLSortsParMoment({
                   onClick={() => onJeter?.(sort.code)}
                   data-sort={sort.code}
                 >
-                  {sort.emoji ? `${sort.emoji} ` : ''}
+                  <GLPictoSort sort={sort} repli={sort.emoji || ''} />
                   {sort.nom}
                   {sort.offerte ? ' · offerte' : cout(sort)}
                 </GLButton>

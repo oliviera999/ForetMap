@@ -5,6 +5,7 @@ import { SpeechBubble } from '../../shared/components/SpeechBubble.jsx';
 import { useMediaQuery } from '../../shared/hooks/useMediaQuery.js';
 import { GLButton } from './ui/GLButton.jsx';
 import { useGlNarrator } from '../hooks/useGlNarrator.js';
+import { GLPicto, GL_PICTOS } from './GLPicto.jsx';
 
 /**
  * Aperçu d'un feuillet du carnet de voyage, **présenté par le narrateur OLU**
@@ -52,12 +53,9 @@ export function GLFeuilletPopover({
       dialogClassName="gl-feui-discovery gl-feui-boite gl-feuillet-popover fade-in"
       dialogStyle={themeStyle || undefined}
       ariaLabel={titre ? `Page : ${titre}` : 'Page'}
-      showCloseButton
-      closeButtonClassName="gl-feui-discovery__close"
-      closeButtonLabel="Fermer"
     >
       <header className="gl-feui-discovery__head">
-        <p className="gl-feui-discovery__eyebrow">Carnet de voyage</p>
+        <p className="gl-feui-discovery__eyebrow">Le carnet</p>
         <h3>{titre || 'Page'}</h3>
       </header>
 
@@ -92,7 +90,7 @@ export function GLFeuilletPopover({
           ) : null}
           {heartGain > 0 ? (
             <span className="gl-feuillet-popover__mech-item">
-              <span aria-hidden="true">❤️</span>
+              <GLPicto {...GL_PICTOS.coeur} />
               {` Gain : ${heartGain} cœur${heartGain > 1 ? 's' : ''}`}
             </span>
           ) : null}
@@ -101,7 +99,7 @@ export function GLFeuilletPopover({
 
       <footer className="gl-feui-discovery__foot">
         <GLButton type="button" onClick={() => onClose?.()}>
-          Fermer
+          Revenir au jeu
         </GLButton>
       </footer>
     </DialogShell>

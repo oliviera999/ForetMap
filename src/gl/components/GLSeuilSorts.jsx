@@ -4,6 +4,7 @@ import { SORT_MOMENTS } from '../../shared/glSortMomentsCore.js';
 import { GLButton } from './ui/GLButton.jsx';
 import { GLGemme } from './GLGemme.jsx';
 import { GLSortPrix } from './GLSortPrix.jsx';
+import { GLPictoSort } from './GLPicto.jsx';
 
 /** Les fenêtres des sorts qui se jouent depuis « Mon sac » : au camp, en veillée, au 3e trimestre. */
 export const FENETRES_DU_SAC = SORT_MOMENTS.find((m) => m.key === 'fin_chapitre').fenetres;
@@ -55,8 +56,8 @@ export function GLSeuilSortDuSac({ sort, onLancer }) {
   return (
     <li className="gl-seuil-spell is-ready" data-spell={sort.code} data-testid="gl-seuil-sort">
       <div className="gl-seuil-spell__head">
-        <span className="gl-seuil-spell__emoji foretmap-emoji-text-mixed" aria-hidden>
-          {sort.emoji || '✨'}
+        <span className="gl-seuil-spell__emoji" aria-hidden>
+          <GLPictoSort sort={sort} />
         </span>
         <div>
           <strong>{sort.nom}</strong>
@@ -97,8 +98,8 @@ export function GLSeuilButEnJauge({ but, gemmes = null }) {
   return (
     <li className="gl-seuil-spell gl-seuil-but" data-spell={but.code} data-testid="gl-seuil-but">
       <div className="gl-seuil-spell__head">
-        <span className="gl-seuil-spell__emoji foretmap-emoji-text-mixed" aria-hidden>
-          {but.emoji || '🏅'}
+        <span className="gl-seuil-spell__emoji" aria-hidden>
+          <GLPictoSort sort={but} repli="🏅" />
         </span>
         <div>
           <strong>{but.nom}</strong>

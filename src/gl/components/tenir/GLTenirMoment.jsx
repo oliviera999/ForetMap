@@ -22,17 +22,24 @@ import {
 } from '../../utils/glTenirMoment.js';
 import { pisteFicheEnRepli } from '../../constants/tenirTextes.js';
 import { GLIconePeinte, useIconePeinte } from '../GLIconePeinte.jsx';
+import { GLPicto, GL_PICTOS } from '../GLPicto.jsx';
 import { GL_ICONE_VOILE, plaqueDeRole } from '../../utils/glTableDeJeu.js';
+import { vignetteDeRole } from '../../utils/glCartesEnPapier.js';
+import { effectifDuJour, prenomsDuGeste } from '../../../shared/glRolesDuJourCore.js';
 import { guillemetsInsecables } from '../../utils/glGuillemets.js';
 
-/** Pictogramme (décoratif) des états où il n'y a rien à toucher. */
+/**
+ * Pictogramme (décoratif) des états où il n'y a rien à toucher : l'icône peinte de la
+ * médiathèque, l'émoji tant qu'elle manque (`DEC-164`, lot icones-1).
+ */
 const PICTOS = Object.freeze({
-  jet_attente: '🎲',
-  joue: '👀',
-  souffle: '🌫️',
-  camp: '⛺',
-  clos: '🌙',
-  attente: '⏳',
+  jet_attente: GL_PICTOS.de,
+  joue: GL_PICTOS.regard,
+  // Table éteinte, l'émoji d'avant (lot ecrans-7) ; table allumée, l'icône du voile, plus bas.
+  souffle: Object.freeze({ cle: null, repli: GL_PICTOS.voile.repli }),
+  camp: GL_PICTOS.camp,
+  clos: GL_PICTOS.lune,
+  attente: GL_PICTOS.sablier,
 });
 
 /** États de la carte où le retour du jet (« Vous avancez de… ») se lit, au-dessus du geste. */
@@ -87,7 +94,8 @@ export function GLTenirMoment({
   retour = null,
   /**
    * Retour du jet de l'équipe (`retourDuJet`, DEC-110) : « Vous avancez de 7 cases : … », ligne
-   * d'état en tête de la carte, au-dessus du geste suivant. `null` : rien.
+   * d'état en tête de la carte, au-dessus du geste suivant ; sa `description` (celle de la case,
+   * lot case-1) en italique dessous. `null` : rien.
    */
   apresJet = null,
   /** Présences de l'équipe pour ce tour (`{ absents }`), ou `null`. */
@@ -143,8 +151,27 @@ export function GLTenirMoment({
    * « C'est votre tour, au tableau. ». Aucun bouton : le prof la valide au tableau. `null` : rien.
    */
   questionAuTableau = null,
+  /**
+   * Peuple de l'équipe (`gnome`, `licorne` ; `peupleDeLEquipe`) : la vignette de sa carte Job à
+   * gauche de la plaque du rôle (lot cartes-1, `DEC-156`). `null` : la plaque seule.
+   */
+  peuple = null,
+  /**
+   * Les rôles du jour de l'équipe (lot roles-1, `DEC-159` ; `GET /tenir/tour`, `rolesDuJour`) :
+   * la plaque ajoute le prénom de qui porte le rôle du geste (« Gestionnaire, à toi : Inès »).
+   * Un conseil : n'importe quel membre peut toucher. `null` : la plaque seule.
+   */
+  rolesDuJour = null,
 }) {
   const iconeVoile = useIconePeinte(table ? GL_ICONE_VOILE : null);
+  // L'effectif des rôles du jour (à quatre, l'Assistante ou l'Assistant répond), sinon l'équipe.
+  const effectif = effectifDuJour(rolesDuJour) || membres?.length || 5;
+  const aUnRole = !!moment && !!(moment.rolePlaque ?? moment.role);
+  // La carte Job du rôle appelé (`DEC-156`) : son dessin, ou rien tant qu'il n'est pas dans la
+  // médiathèque (la plaque garde son texte). Sans rôle (« Toute l'équipe »), pas de vignette.
+  const vignette = aUnRole ? vignetteDeRole(moment.gestePlaque, effectif, peuple) : null;
+  const prenomDuRole = aUnRole ? prenomsDuGeste(rolesDuJour, moment.gestePlaque, effectif) : null;
+  const imageDuRole = useIconePeinte(vignette?.cle || null);
   if (!moment) return null;
   const { etat } = moment;
   const numeroJet = jetEnSuspens ? numeroCase(jetEnSuspens.index) : null;
@@ -232,14 +259,33 @@ export function GLTenirMoment({
    * la carte (DEC-110) : ni « C'est le moment de… » à côté d'elle, ni un second rôle quand les
    * sorts sont dépliés — elle prend alors le rôle du panneau ouvert (`rolePlaque`).
    */
-  const plaque = (
+  const textePlaque = (
     <p className="gl-tenir-moment__role" data-testid="gl-tenir-plaque-role">
       {plaqueDeRole(moment.rolePlaque ?? moment.role, table)}
+      {/* Espace insécable avant le deux-points : il ne commence jamais une ligne. */}
+      {prenomDuRole ? `\u00a0: ${prenomDuRole}` : null}
     </p>
   );
+  const plaque =
+    vignette && imageDuRole ? (
+      <div className="gl-tenir-moment__role-ligne" data-testid="gl-tenir-role-ligne">
+        <img
+          src={imageDuRole}
+          alt={vignette.nom}
+          className="gl-carte-papier gl-tenir-moment__carte-role"
+          decoding="async"
+          draggable={false}
+          data-testid="gl-tenir-carte-role"
+          data-carte={vignette.cle}
+        />
+        {textePlaque}
+      </div>
+    ) : (
+      textePlaque
+    );
   // Table allumée, l'état « Le voile avance. » porte le pictogramme peint du voile (un repère
   // fixe, à côté du texte), jamais l'émoji ; sans image, le texte seul.
-  let pictogramme = PICTOS[etat] || null;
+  let pictogramme = PICTOS[etat] ? <GLPicto {...PICTOS[etat]} taille="1em" /> : null;
   if (table && etat === 'souffle') {
     pictogramme = iconeVoile ? (
       <img
@@ -316,7 +362,6 @@ export function GLTenirMoment({
               delaiSecondes={Number(settings?.delai_debat_secondes) || 0}
               disabled={!!caseQuestion?.busy}
               onAnswer={(choiceId) => caseQuestion?.repondre(choiceId)}
-              onClose={caseQuestion?.fermer}
             />
             {lienPasserQuestion}
           </>
@@ -610,6 +655,12 @@ export function GLTenirMoment({
               data-testid="gl-tenir-apres-jet"
             >
               {ligneDuJet.texte}
+            </p>
+          ) : null}
+          {/* Lot case-1 (`DEC-138`) : ce que dit la case, en italique, sous « Vous avancez de… ». */}
+          {ligneDuJet?.description ? (
+            <p className="gl-tenir-moment__jet-case" data-testid="gl-tenir-apres-jet-case">
+              {ligneDuJet.description}
             </p>
           ) : null}
           {corps}

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { MascotSpeaker } from '../../shared/components/MascotSpeaker.jsx';
-import { useGlNarrator } from '../hooks/useGlNarrator.js';
+import { GLOluMedaillonPeint } from './GLOluMedaillonPeint.jsx';
 import { renderGlHelpBody } from './glHelpBody.jsx';
 
 const STORAGE_PREFIX = 'gl_help_seen:';
@@ -25,14 +24,14 @@ function writeSeen(key) {
 /**
  * Affiche un encadré d'aide contextuelle GL avec mémorisation par clé.
  *
- * L'en-tête porte le portrait `face` du narrateur OLU — décoratif (`aria-hidden`), donc
+ * L'en-tête porte le médaillon peint d'Olu (`GL_olu_portrait`, lot coherence-1 ; repli : le
+ * portrait `face` du narrateur) — décoratif (`aria-hidden`), donc
  * jamais porteur d'information, et éteint par le seul interrupteur global partagé avec
  * ForetMap (`docs/MASCOT_NARRATEUR_OLU.md` §8.2 et §9.4).
  */
 export function GLHelpPanel({ helpKey, title, body, defaultOpen = true }) {
   const [seen, setSeen] = useState(true);
   const [open, setOpen] = useState(defaultOpen);
-  const { narrator } = useGlNarrator();
 
   useEffect(() => {
     setSeen(readSeen(helpKey));
@@ -43,12 +42,7 @@ export function GLHelpPanel({ helpKey, title, body, defaultOpen = true }) {
     <aside className={`gl-help-panel ${seen ? 'is-seen' : 'is-pulse'}`}>
       <header>
         <strong className="gl-help-panel__title">
-          <MascotSpeaker
-            className="gl-help-panel__portrait"
-            narrator={narrator}
-            expression="neutre"
-            size="face"
-          />
+          <GLOluMedaillonPeint className="gl-help-panel__portrait" />
           <span>{title || 'Aide'}</span>
         </strong>
         <button

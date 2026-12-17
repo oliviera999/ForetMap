@@ -5,6 +5,7 @@ import { useDialogA11y } from '../../shared/platform/useDialogA11y.js';
 import { usePrefersReducedMotion } from '../../shared/hooks/usePrefersReducedMotion.js';
 import { fetchSpellDetail } from '../utils/glSpellDetailCache.js';
 import { GLButton } from './ui/GLButton.jsx';
+import { GLPictoSort } from './GLPicto.jsx';
 
 const CLOSE_MS = 200;
 
@@ -148,18 +149,10 @@ export function GLSpellCastResultPopover({ open = false, result = null, onClose 
         <header className="gl-spell-popover__header">
           <h3 id={titleId}>
             <span className="gl-spell-popover__emoji" aria-hidden="true">
-              {result.spellEmoji || '✨'}
+              <GLPictoSort sort={{ code: result.spellCode, emoji: result.spellEmoji }} />
             </span>
             {result.spellName || 'Sortilège'}
           </h3>
-          <button
-            type="button"
-            className="gl-spell-popover__close"
-            onClick={requestClose}
-            aria-label="Fermer le récapitulatif du sortilège"
-          >
-            ✕
-          </button>
         </header>
 
         <div className="gl-spell-popover__content fade-in">

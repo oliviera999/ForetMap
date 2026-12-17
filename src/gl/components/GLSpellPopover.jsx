@@ -12,6 +12,7 @@ import {
   GL_SPELL_FIELD_LABELS,
   GL_SPELL_STATUT_LABELS,
 } from '../utils/glSpellFieldLabels.js';
+import { GLPictoSort } from './GLPicto.jsx';
 
 const CLOSE_MS = 200;
 
@@ -188,19 +189,11 @@ export function GLSpellPopover({
           ) : (
             <h3 id={titleId}>
               <span className="gl-spell-popover__emoji" aria-hidden="true">
-                {spell?.emoji || '✨'}
+                <GLPictoSort sort={spell} />
               </span>
               {spell?.nom || 'Sortilège'}
             </h3>
           )}
-          <button
-            type="button"
-            className="gl-spell-popover__close"
-            onClick={requestClose}
-            aria-label="Fermer la fiche sort"
-          >
-            ✕
-          </button>
         </header>
 
         {error ? <p className="gl-error gl-spell-popover__error">{error}</p> : null}
@@ -266,7 +259,7 @@ export function GLSpellPopover({
             </GLButton>
           ) : null}
           <GLButton type="button" variant="ghost" onClick={requestClose}>
-            Fermer
+            Revenir au jeu
           </GLButton>
         </footer>
       </div>

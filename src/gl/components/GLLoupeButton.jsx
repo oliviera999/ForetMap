@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { apiGL } from '../services/apiGL.js';
 import { GL_VOYAGEUR_GAIN_EVENT } from '../services/glVoyageurEvents.js';
 import { playVoyageurSound } from '../utils/glVoyageurSounds.js';
+import { GLPicto, GL_PICTOS } from './GLPicto.jsx';
 
 /**
  * État du sortilège « Loupe » partagé entre toutes les questions ouvertes : une lecture de
@@ -89,14 +90,12 @@ export function GLLoupeButton({ presentationToken, onEliminate, disabled = false
           disabled={busy || disabled}
           title="Sortilège du voyageur : écarte une mauvaise réponse"
         >
-          <span className="foretmap-emoji-text-mixed" aria-hidden>
-            🔍
-          </span>{' '}
-          Loupe
+          <GLPicto {...GL_PICTOS.loupe} /> Loupe
         </button>
       ) : !usedHere ? (
         <span className="gl-loupe__hint">
-          🔍 Loupe : encore {spell.pointsToRecharge} point(s) pour la recharger
+          <GLPicto {...GL_PICTOS.loupe} /> Loupe : encore {spell.pointsToRecharge} point(s) pour la
+          recharger
         </span>
       ) : null}
       {message ? (

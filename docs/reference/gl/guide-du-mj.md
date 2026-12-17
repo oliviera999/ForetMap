@@ -93,7 +93,7 @@ C'est votre poste pendant le tour, en **mode séance** : la barre du haut se ré
 - **Le voile** : à la fin du tour, « Le voile avance » tire le dé gris (plus le bonus du plateau : 3, 4, 5 puis 6) ;
   « Le voile dort » le laisse en place une semaine ; « Passer à la suite » tant que l'escalier tient le voile fermé.
 - **L'erreur du jour d'Olu** : Olu glisse une erreur exprès à l'ouverture du tour ; elle s'affiche en projection
-  (« Une bêtise s'est glissée. Qui la trouve ? ») et sur chaque écran d'équipe, sous « La bêtise du jour » — mais
+  (dans la bulle d'Olu, sous le plateau) et sur chaque écran d'équipe, sous « La bêtise du jour » — mais
   jamais pendant qu'une question, une fouille, une sonde ou une lecture est ouverte pour l'équipe : Olu se tait alors. Sous « Qui a trouvé l'erreur d'Olu ? »,
   un bouton par équipe : la première qui la corrige gagne un point de Lumière pour la classe, et la correction
   s'affiche partout.
@@ -101,8 +101,12 @@ C'est votre poste pendant le tour, en **mode séance** : la barre du haut se ré
   « Retrait » (il reste avec son équipe, ne verse pas au pot, regarde sans jouer depuis son compte ; il reçoit
   quand même la gemme d'une page que son équipe fait tenir) ; le retrait se lève seul à la fin du tour. « Mot de passe
   oublié » tire un mot de passe provisoire, affiché une fois, sur votre écran.
-- **Le bilan Team Spirit** (au voile ou tour clos) : « Bilan Team Spirit », six cartes gardées par défaut par équipe ;
-  ne touchez que celles qui ont été retirées.
+- **Le bilan Team Spirit** (au voile ou tour clos) : « Bilan Team Spirit », six cartes gardées par défaut par équipe,
+  dessinées comme les cartes en papier du peuple de l'équipe (Question, Question, Écoute, Orga, Règles, Équipe) ;
+  touchez seulement celles qui ont été retirées : elles se grisent (un second toucher rend la carte). Au premier
+  enregistrement du bilan de la séance, la projection montre six secondes les cartes gardées par la classe (« La
+  caravane garde 18 cartes : la Lumière grandit. »), jamais le compte d'une équipe ; une correction du bilan ne le
+  rejoue pas.
 
 ### La tablette d'équipe, en trois choses
 
@@ -112,7 +116,7 @@ bloc « Équipe active » :
 1. **Le plateau**, grand, avec un seul bouton « Recentrer ». Son bord devient doré pendant une fouille. Pendant une
    question, il se floute : la réponse ne se lit pas sur le dessin.
 2. **La carte du moment** : une seule chose à la fois — le geste à faire, en gros bouton, le rôle écrit au-dessus
-   (« Gestionnaire », puis « Lancer les dés ») ; les autres gestes ouverts en petites puces. Un geste fermé n'est pas
+   (« Gestionnaire », puis « Lancer les dés »), à côté du dessin de la carte Job de ce rôle ; les autres gestes ouverts en petites puces. Un geste fermé n'est pas
    affiché, jamais grisé. Après un « pas encore », la piste s'ouvre par-dessus la carte (la fiche ou le mot du
    glossaire où lire), puis « Revenir au jeu ». Pendant une fouille ou une sonde, la carte montre les indices des
    pages qui dorment encore, numérotés. Quand l'équipe attend (avant que vous n'ouvriez le tour, ou quand le tour se
@@ -130,33 +134,47 @@ L'écran suit le tour tout seul. Si la connexion tombe, l'icône « Relire l'éc
 ### La projection
 
 « Lien de projection » crée un lien valable la journée : « Ouvrir la projection » l'ouvre dans un nouvel onglet,
-« Copier le lien » le copie pour un autre poste (l'adresse complète s'affiche au survol). Au vidéoprojecteur, plein écran : le bandeau (tour, phase,
-case du voile, sablier), le plateau sans aucun bouton, les équipes en fanions, la Lumière en jauge, le carnet de la
-classe, les trois derniers faits ; au-dessus du plateau, l'erreur du jour d'Olu. **Jamais une bourse.** Au voile,
-« La page du jour » ouvre la page de route du Passeur ; tour clos, « À la prochaine séance » montre la page du jour
-et les défis à préparer, jamais un indice de page (« Voir le plateau » y revient). Pendant une question de case, le
-plateau de la projection se floute ; au tableau, la question de l'équipe active s'y lit, sans la bonne réponse. Une
-question refermée sans réponse (« Fermer », sur une tablette, au poste ou sur votre plateau) lève le flou aussitôt : elle
-reste à jouer, rien ne se retire, et le journal note « Question refermée ». « Fermer » ne referme que la question que
+« Copier le lien » le copie pour un autre poste (l'adresse complète s'affiche au survol). Au vidéoprojecteur, plein
+écran, **le plateau d'abord** : il garde la même taille tout le tour, et la projection est faite pour un
+vidéoprojecteur qui n'est pas en HD (1 024 × 768 et 1 280 × 800 d'abord). Au-dessus du plateau, un bandeau d'une ligne
+(« Tour 2 · À vous de jouer », ce que l'équipe active doit faire, « voile : case 9 », le sablier) ; dessous, Olu seul,
+sur deux lignes, avec l'erreur du jour sous « La bêtise du jour » ; à droite (en bas sur un écran 4:3), les équipes
+dans l'ordre du tour (la suivante porte « ensuite »), les cases à venir ou les pages à faire tenir, la Lumière, et
+les pages de la caravane en jetons (pointillé : elle dort ; vert : trouvée ; bleu : tenue ; gris : pâlie ; le liseré
+dit l'équipe qui l'a trouvée). « Activer le son », l'interrupteur et le bouton de la page du jour sont en petit, tout
+en bas. Plus de titre du monde au bandeau, plus de faits marquants pendant le tour : au camp, la carte du camp montre
+le monde, la page du jour et « Ce qui change ». **Jamais une bourse.** Au voile, « La page du jour » ouvre la page de
+route du Passeur ; tour clos, « À la prochaine séance » montre, sur un parchemin, la page du jour (sans page : « La
+caravane se repose. À la prochaine séance ! ») et les défis à préparer, jamais un indice de page (« Voir le plateau »
+y revient). Pendant une question de case, le plateau de la projection se floute ; au tableau, la question de l'équipe
+active s'y lit, sans la bonne réponse. Quand la projection n'est pas jouable (autre poste, ou tablettes), une question
+de zone ou de lecture posée sur une tablette floute aussi le plateau, sous une carte neutre (« Question de la zone ·
+Licornes A », « L'équipe répond sur sa tablette… ») : jamais l'énoncé. Une
+question refermée sans réponse (« Plus tard », au poste ou sur votre plateau ; la tablette d'une équipe n'offre pas de
+sortie : la question reste due) lève le flou aussitôt : elle
+reste à jouer, rien ne se retire, et le journal note « Question refermée ». « Plus tard » ne referme que la question que
 **cet écran** a montrée : si la tablette a repris la question après votre plateau, fermer votre fenêtre laisse la
-question à l'écran de l'équipe, et le flou reste tant qu'elle répond (à l'inverse, après votre « Re-mélanger »,
-c'est la fenêtre de la tablette qui ne referme rien). Pour lever le flou d'une question laissée par une tablette
+question à l'écran de l'équipe, et le flou reste tant qu'elle répond. Pour lever le flou d'une question laissée par une tablette
 (rechargée, retirée, élève absent) : présentez-la depuis votre plateau (touchez la case question, ou « Répondre à la
-question » au tableau) puis « Fermer », ou, au tableau, « Passer la question » depuis votre poste ; sinon le flou se
+question » au tableau) puis « Plus tard », ou, au tableau, « Passer la question » depuis votre poste ; sinon le flou se
 lève seul au bout de quinze minutes.
 
 **Au tableau, la projection montre tout le tour de l'équipe active** : ce qu'elle doit faire (« Licornes A : lancez les
-dés »), l'ordre du tour et le sablier de l'équipe, les dés qui roulent puis l'addition, l'arrivée et l'effet de la
-case, les cases à venir avec leur effet, le verdict d'une question (« bonne réponse ! » ou « pas encore ») et son
-retour, la péripétie en plein écran, les commentaires d'Olu, les pages à faire tenir ; les plumes des fouilles ont un
+dés »), l'équipe qui suit (« ensuite ») et le sablier de l'équipe, les dés qui roulent puis l'addition, les cases à
+venir avec leur effet, le verdict d'une question (« bonne réponse ! » ou « pas encore ») et son retour, la péripétie
+en plein écran, les commentaires d'Olu, les pages à faire tenir ; **pendant sa fouille, ses indices** (« Les indices
+de Licornes A », les pages qui dorment encore, numérotées), pour une classe qui joue sans tablettes ; ils partent à la
+fin de la fouille ; les plumes des fouilles ont un
 halo de couleur (bleu froid, orangé tiède, rouge-or chaud, or une page), celles des tours passés sont plus petites.
 **Ouverte dans un onglet de votre poste** (écran étendu), la projection est **jouable** pour l'équipe qui a la main :
 lancer, répondre, sonder, fouiller, passer une péripétie, « Nous avons fini » (la main passe à l'équipe suivante), et
-faire lire une page à une équipe de l'autre peuple (toucher la page dans « Pages à faire tenir »). Les boutons de la
-projection sont en haut de la colonne de droite : le plateau se touche en entier. **Vos gestes** y sont aussi, en appui
-long d'une seconde (« Maintenir une seconde ») : « Ouvrir le tour », « À vous de jouer », « Lancer le dé gris » (après
-« Nous avons fini » de la dernière équipe), « Clore le tour » ; et, sous l'erreur d'Olu, « Qui l'a trouvée ? » avec un
-bouton par équipe. Avec « Sablier du tour : passer au souffle à la fin », la projection passe au souffle d'elle-même,
+faire lire une page à une équipe de l'autre peuple (toucher la page dans « Pages à faire tenir ») ; au-dessus du geste,
+la carte Job du rôle qui agit et son nom (« Gestionnaire »). En simple affichage, l'équipe active porte la petite
+carte Job du geste qui l'attend. Les boutons de la
+projection sont en haut de la colonne de droite (à droite de la bande basse sur un écran 4:3) : le plateau se touche en
+entier. **Vos gestes** y sont aussi, en appui long d'une seconde (« Maintenir une seconde ») : « Ouvrir le tour », « À
+vous de jouer », « Lancer le dé gris » (après « Nous avons fini » de la dernière équipe), « Clore le tour » ; et, sous
+la bulle d'Olu, « Qui l'a trouvée ? » avec un bouton par équipe. Avec « Sablier du tour : passer au souffle à la fin », la projection passe au souffle d'elle-même,
 même console fermée. « Le voile dort », le bilan Team Spirit, les absences, les sorts, les corrections et le dé gris
 lancé avec un vrai dé restent à la console. L'interrupteur « Les élèves jouent au tableau » la remet en simple affichage. Sur
 un autre ordinateur, le même lien reste en lecture seule. Détail : « [Déroulé d'une
@@ -183,6 +201,18 @@ bas sur la tablette de l'équipe concernée ; au voile, la musique pâlit un ins
 
 Les rôles sont des conseils, jamais un verrou : l'écran appelle le rôle (« Éclaireuse ou Éclaireur, à toi »), mais
 n'importe quel membre peut toucher. Ils tournent à chaque cours.
+
+**Les rôles du jour.** Vous n'avez plus à les distribuer à la main : à « Ouvrir le tour », l'application donne un rôle
+à chaque élève présent, en tournant d'une séance à l'autre (la première séance d'un chapitre, équipes rebrassées,
+repart du début). À quatre présents, l'Assistante ou l'Assistant fait aussi l'Opératrice ou l'Opérateur ; à moins de
+quatre, un élève peut porter deux rôles. Si vous enregistrez une absence pendant l'ouverture (ou si l'équipe dit
+« Il manque quelqu'un ? »), la distribution se refait entre les présents. À la projection, « Les rôles du jour »
+s'affichent quand le tour s'ouvre (une colonne par équipe : la carte Job, le rôle et le prénom), jusqu'à « Passer
+en jeu » ; en projection pilotée, un toucher les ferme. Sur votre console, sous le bandeau du tour, une ligne
+repliable « Rôles du jour » par équipe : touchez « Échanger » sur un élève, puis sur un autre de la même équipe, et
+les deux échangent leurs rôles pour ce tour (la séance suivante repart du calcul). Sur la tablette, la plaque dit qui
+porte le rôle du geste (« Gestionnaire, à toi : Inès »), le tiroir « L'équipe » liste les rôles du jour, et « Mon
+sac » d'un élève lui dit « Aujourd'hui, tu es Secrétaire. ». Le prénom, jamais le nom de famille ; rien au journal.
 
 **La question de case et la sonde.** Juste : l'équipe avance d'une case de plus (de trois si elle est sous le voile) et
 reçoit une sonde ; la carte dit « Sondez le paysage : touchez un dessin. ». La sonde dit « chaud », « tiède » ou

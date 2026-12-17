@@ -174,7 +174,12 @@ describe('GLTenirTiroir', () => {
       'gl-tenir-reserve',
     ]);
     expect(tous.indexOf('gl-bestiaire')).toBeGreaterThan(tous.indexOf('gl-tenir-reserve'));
-    expect(tous.at(-1)).toBe('gl-tenir-changer-equipe');
+    // coherence-1, étape 10 : les réglages (présences, « Changer d'équipe ») ferment le tiroir,
+    // dans leur propre section, séparée du jeu.
+    expect(tous.at(-1)).toBe('gl-tenir-tiroir-reglages');
+    const reglages = screen.getByTestId('gl-tenir-tiroir-reglages');
+    expect(within(reglages).getByTestId('gl-tenir-changer-equipe')).toBeInTheDocument();
+    expect(reglages.lastElementChild).toHaveAttribute('data-testid', 'gl-tenir-changer-equipe');
   });
 
   test('DEC-106 : le tiroir « L’équipe » n’a plus le carnet, ni ses indices, ni la phrase de rôle', async () => {
@@ -361,5 +366,32 @@ describe('GLTenirTiroir', () => {
     expect(onFermer).toHaveBeenCalledTimes(2);
     rerender(<Ecran ouvert={false} />);
     expect(bouton).toHaveFocus();
+  });
+});
+
+describe('GLTenirTiroir — les rôles du jour (lot roles-1)', () => {
+  test('en tête du tiroir, chaque élève avec ses rôles ; deux rôles ensemble', () => {
+    render(
+      tiroir({
+        rolesDuJour: [
+          { playerId: 10, role: 'gestionnaire', prenom: 'Inès' },
+          { playerId: 11, role: 'eclaireur', prenom: 'Malo' },
+          { playerId: 10, role: 'assistant', prenom: 'Inès' },
+        ],
+      }),
+    );
+    const roles = screen.getByTestId('gl-tenir-tiroir-roles');
+    expect(within(roles).getByRole('heading')).toHaveTextContent('Les rôles du jour');
+    const lignes = within(roles).getAllByRole('listitem');
+    expect(lignes.map((l) => l.textContent)).toEqual([
+      'Gestionnaire et Assistante ou AssistantInès',
+      'Éclaireuse ou ÉclaireurMalo',
+    ]);
+    expect(findForbiddenString(roles.textContent)).toBeNull();
+  });
+
+  test('sans rôles du jour : rien', () => {
+    render(tiroir());
+    expect(screen.queryByTestId('gl-tenir-tiroir-roles')).toBeNull();
   });
 });

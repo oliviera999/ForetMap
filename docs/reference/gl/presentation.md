@@ -103,7 +103,7 @@ cinq onglets tiennent dans la barre du bas. Olu, le narrateur, accompagne l'él�
 
 ### Pour un visiteur, sans compte
 
-Le lien « Découvrir sans compte » de l'écran de connexion ouvre l'onglet **« Découverte »** : une vitrine qui montre
+Le lien « Découvrir sans compte » de l'écran de connexion (rangé sous « Plus ») ouvre l'onglet **« Découverte »** : une vitrine qui montre
 une tablette d'équipe de « Tenir à deux », la même que celle de la classe — le plateau du premier monde avec ses
 cases gravées, la figurine de l'équipe et son fanion (une vraie mascotte du jeu), le bandeau du tour et la carte du
 moment, Olu en dessous. Le visiteur joue le tour comme une équipe :

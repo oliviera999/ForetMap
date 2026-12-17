@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   clampMapMascotPctForViewport,
   MAP_VIEW_MASCOT_MOVE_MS,
@@ -7,7 +7,6 @@ import { isQuestionMarker } from '../utils/glMarkerEventConfig.js';
 import { shouldPresentMarkerOnArrival } from '../utils/glMarkerEffects.js';
 import { GLBoardMarkers } from './GLBoardMarkers.jsx';
 import { GLBoardMascot } from './GLBoardMascot.jsx';
-import { GLQcmPopover } from './GLQcmPopover.jsx';
 import {
   AIDE_ARRIVEE_CAMP,
   GLMarkerEffectPopover,
@@ -30,15 +29,18 @@ import { useGLLoreFeuilletArrival } from '../hooks/useGLLoreFeuilletArrival.js';
 import { useGLFeuilletZoneArrival } from '../hooks/useGLFeuilletZoneArrival.js';
 import { useGLBoardFocus, useGLBoardFocusRestore } from '../hooks/useGLBoardFocus.js';
 import { BOARD_FOCUS_DEFAULTS } from '../utils/glBoardFocus.js';
-import { GLZoneContentPopover } from './GLZoneContentPopover.jsx';
-import { GLFeuilletDiscoveryPopover } from './GLFeuilletDiscoveryPopover.jsx';
-import { GLFeuilletPopover } from './GLFeuilletPopover.jsx';
 import { GLFeuilletZoneOverlay } from './GLFeuilletZoneOverlay.jsx';
+// Panneaux par-dessus la table et éditeur du plateau : chargés à la demande (lot allege-2).
 import {
-  GLPlateauMapEditorMapLayer,
-  GLPlateauMapEditorPanel,
-  GLPlateauMapEditorProvider,
-} from './GLPlateauMapEditor.jsx';
+  GLFeuilletDiscoveryPopoverADemande as GLFeuilletDiscoveryPopover,
+  GLFeuilletPopoverADemande as GLFeuilletPopover,
+  GLQcmPopoverADemande as GLQcmPopover,
+  GLZoneContentPopoverADemande as GLZoneContentPopover,
+  GLPlateauMapEditorMapLayerADemande as GLPlateauMapEditorMapLayer,
+  GLPlateauMapEditorPanelADemande as GLPlateauMapEditorPanel,
+  GLPlateauMapEditorProviderADemande as GLPlateauMapEditorProvider,
+} from './glMorceauxADemande.js';
+import { GLMonteQuandOuvert } from '../utils/lazyAvecReprise.jsx';
 import { apiGL } from '../services/apiGL.js';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion.js';
 import { GLBoardChrome } from './GLBoardChrome.jsx';
@@ -855,7 +857,7 @@ export function GLGameBoard({
               top: `${position.yp}%`,
               '--gl-team-color': team.color || '#22c55e',
             }}
-            title={table && team.titre ? `${team.name} — ${team.titre}` : team.name}
+            title={table && team.titre ? `${team.name} · ${team.titre}` : team.name}
             // Le nom entier, même quand le fanion le coupe (DEC-128).
             aria-label={`${team.name}${etiquette || ''}`}
             // Un bouton n'accepte pas `aria-selected` (axe, `aria-allowed-attr`) : l'équipe
@@ -931,10 +933,12 @@ export function GLGameBoard({
   const boardShell = (
     <div ref={boardShellRef} className={boardShellClass}>
       {feuilletZoneEditMode ? (
-        <GLPlateauMapEditorProvider {...plateauEditorProps}>
-          {boardMapCanvas}
-          <GLPlateauMapEditorPanel />
-        </GLPlateauMapEditorProvider>
+        <Suspense fallback={null}>
+          <GLPlateauMapEditorProvider {...plateauEditorProps}>
+            {boardMapCanvas}
+            <GLPlateauMapEditorPanel />
+          </GLPlateauMapEditorProvider>
+        </Suspense>
       ) : (
         boardMapCanvas
       )}
@@ -966,67 +970,75 @@ export function GLGameBoard({
         arrivalPopoverOpen={modalOpen}
       />
 
-      <GLZoneContentPopover
-        open={Boolean(zoneContentPopover)}
-        zone={zoneContentPopover?.zone}
-        popoverMarkdown={zoneContentPopover?.popoverMarkdown}
-        popoverImages={zoneContentPopover?.popoverImages}
-        loading={zoneContentPopover?.loading}
-        error={zoneContentPopover?.error}
-        onClose={closeZoneContentPopover}
-        onOpenGlossaryTerm={onOpenGlossaryTerm}
-        glossaryLinkItems={glossaryLinkItems}
-        themeStyle={brandThemeStyle}
-      />
+      <GLMonteQuandOuvert ouvert={Boolean(zoneContentPopover)}>
+        <GLZoneContentPopover
+          open={Boolean(zoneContentPopover)}
+          zone={zoneContentPopover?.zone}
+          popoverMarkdown={zoneContentPopover?.popoverMarkdown}
+          popoverImages={zoneContentPopover?.popoverImages}
+          loading={zoneContentPopover?.loading}
+          error={zoneContentPopover?.error}
+          onClose={closeZoneContentPopover}
+          onOpenGlossaryTerm={onOpenGlossaryTerm}
+          glossaryLinkItems={glossaryLinkItems}
+          themeStyle={brandThemeStyle}
+        />
+      </GLMonteQuandOuvert>
 
-      <GLFeuilletPopover
-        open={Boolean(feuilletZonePopover)}
-        titre={feuilletZonePopover?.titre}
-        popover={feuilletZonePopover?.popover}
-        coutGemme={feuilletZonePopover?.coutGemme}
-        gainCoeur={feuilletZonePopover?.gainCoeur}
-        loading={feuilletZonePopover?.loading}
-        error={feuilletZonePopover?.error}
-        onClose={closeFeuilletZonePopover}
-        themeStyle={brandThemeStyle}
-      />
+      <GLMonteQuandOuvert ouvert={Boolean(feuilletZonePopover)}>
+        <GLFeuilletPopover
+          open={Boolean(feuilletZonePopover)}
+          titre={feuilletZonePopover?.titre}
+          popover={feuilletZonePopover?.popover}
+          coutGemme={feuilletZonePopover?.coutGemme}
+          gainCoeur={feuilletZonePopover?.gainCoeur}
+          loading={feuilletZonePopover?.loading}
+          error={feuilletZonePopover?.error}
+          onClose={closeFeuilletZonePopover}
+          themeStyle={brandThemeStyle}
+        />
+      </GLMonteQuandOuvert>
 
-      <GLFeuilletDiscoveryPopover
-        open={Boolean(feuilletDiscovery)}
-        feuillet={feuilletDiscovery?.feuillet}
-        zone={feuilletDiscovery?.zone}
-        loading={feuilletDiscovery?.loading}
-        error={feuilletDiscovery?.error}
-        onClose={closeFeuilletDiscovery}
-        onMarkRead={markFeuilletRead}
-        onOpenGlossaryTerm={onOpenGlossaryTerm}
-        onOpenLoreTerm={onOpenLoreTerm}
-        glossaryLinkItems={glossaryLinkItems}
-        loreGlossaryLinkItems={loreGlossaryLinkItems}
-        themeStyle={brandThemeStyle}
-      />
+      <GLMonteQuandOuvert ouvert={Boolean(feuilletDiscovery)}>
+        <GLFeuilletDiscoveryPopover
+          open={Boolean(feuilletDiscovery)}
+          feuillet={feuilletDiscovery?.feuillet}
+          zone={feuilletDiscovery?.zone}
+          loading={feuilletDiscovery?.loading}
+          error={feuilletDiscovery?.error}
+          onClose={closeFeuilletDiscovery}
+          onMarkRead={markFeuilletRead}
+          onOpenGlossaryTerm={onOpenGlossaryTerm}
+          onOpenLoreTerm={onOpenLoreTerm}
+          glossaryLinkItems={glossaryLinkItems}
+          loreGlossaryLinkItems={loreGlossaryLinkItems}
+          themeStyle={brandThemeStyle}
+        />
+      </GLMonteQuandOuvert>
 
-      <GLQcmPopover
-        open={Boolean(questionPopover)}
-        marker={questionPopover?.marker}
-        gameId={gameId}
-        teamId={questionPopover?.teamId ?? watchTeamId}
-        presentation={questionPopover?.presentation}
-        questionCode={questionPopover?.questionCode}
-        qcmSet={questionPopover?.qcmSet}
-        loading={questionPopover?.loading}
-        error={questionPopover?.error}
-        result={questionPopover?.result}
-        onClose={closePopover}
-        onOpenGlossaryTerm={onOpenGlossaryTerm}
-        onOpenLoreTerm={onOpenLoreTerm}
-        glossaryLinkItems={glossaryLinkItems}
-        loreGlossaryLinkItems={loreGlossaryLinkItems}
-        onAnswered={onQcmAnswered}
-        onReshuffle={reshuffle}
-        onSubmitResult={setResult}
-        themeStyle={brandThemeStyle}
-      />
+      <GLMonteQuandOuvert ouvert={Boolean(questionPopover)}>
+        <GLQcmPopover
+          open={Boolean(questionPopover)}
+          marker={questionPopover?.marker}
+          gameId={gameId}
+          teamId={questionPopover?.teamId ?? watchTeamId}
+          presentation={questionPopover?.presentation}
+          questionCode={questionPopover?.questionCode}
+          qcmSet={questionPopover?.qcmSet}
+          loading={questionPopover?.loading}
+          error={questionPopover?.error}
+          result={questionPopover?.result}
+          onClose={closePopover}
+          onOpenGlossaryTerm={onOpenGlossaryTerm}
+          onOpenLoreTerm={onOpenLoreTerm}
+          glossaryLinkItems={glossaryLinkItems}
+          loreGlossaryLinkItems={loreGlossaryLinkItems}
+          onAnswered={onQcmAnswered}
+          onReshuffle={reshuffle}
+          onSubmitResult={setResult}
+          themeStyle={brandThemeStyle}
+        />
+      </GLMonteQuandOuvert>
 
       <GLMarkerEffectPopover
         open={Boolean(effectPopover)}
@@ -1136,7 +1148,7 @@ export function GLGameBoard({
             </p>
             <div className="gl-inline-actions">
               <GLButton type="button" onClick={() => setCampGeste(null)}>
-                Fermer
+                Revenir au jeu
               </GLButton>
             </div>
           </>

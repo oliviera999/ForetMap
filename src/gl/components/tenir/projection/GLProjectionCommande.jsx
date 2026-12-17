@@ -11,6 +11,9 @@ import { GLButton } from '../../ui/GLButton.jsx';
 import { GLTenirQuestionCard } from '../GLTenirQuestionCard.jsx';
 import { GLTourDesSaisie } from '../../mj/GLTourDesSaisie.jsx';
 import { GLPageTexte } from '../../GLPageTexte.jsx';
+import { useIconePeinte } from '../../GLIconePeinte.jsx';
+import { vignetteDeRole } from '../../../utils/glCartesEnPapier.js';
+import { prenomsDuGeste } from '../../../../shared/glRolesDuJourCore.js';
 
 /** Un refus reste lisible au tableau ce temps-là (ms), puis s'efface ; le geste suivant aussi. */
 export const MESSAGE_COMMANDE_MS = 12000;
@@ -154,7 +157,8 @@ function fouillesEnMots(n) {
  *   dessin. »), comme sur l'écran d'équipe. « Fouiller » arme le plateau ; « Arrêter de
  *   fouiller » le désarme. La fouille d'une page qui dort ouvre sa question ici.
  * - « Nous avons fini » (lot projection-3, `DEC-129`) : quand l'équipe n'a plus de geste
- *   obligatoire, la dernière puce, avec « Main à : {équipe} » dessous. Un toucher passe la main
+ *   obligatoire, la dernière puce, en bouton secondaire (contour, lot projection-4), avec
+ *   « Main à : {équipe} » dessous. Un toucher passe la main
  *   (`equipeSuivante`, sans motif : « Passer » et son motif restent à la console). Pour la
  *   dernière équipe de l'ordre, « Puis le voile avance » : le toucher le dit à la projection
  *   (`onDerniereFinie`), qui offre alors au prof « Lancer le dé gris ». Quand le voile ne se
@@ -380,6 +384,16 @@ export function GLProjectionCommande({
       return fait;
     });
 
+  // Le rôle du geste principal (lot cartes-1, `DEC-156`) : la vignette de sa carte Job et le nom
+  // du rôle, au-dessus du geste — sans « à toi » : la projection parle à la classe. Les rôles du
+  // jour (lot roles-1) : l'effectif de la distribution (à quatre, l'Assistante ou l'Assistant
+  // répond) et le prénom de qui porte le rôle, « Gestionnaire : Inès ». Sans rôles du jour, une
+  // équipe de cinq et le nom du rôle seul.
+  const effectifDuJour = Number(vue?.effectif) || 5;
+  const roleDuGeste = vignetteDeRole(geste, effectifDuJour, vue?.type) || null;
+  const prenomDuRole = roleDuGeste ? prenomsDuGeste(vue?.rolesDuJour, geste, effectifDuJour) : null;
+  const imageDuRole = useIconePeinte(roleDuGeste?.cle || null);
+
   if (!ouverte) return null;
   // Grisé le temps d'un appel (point d'attention 1 : deux écrans peuvent agir).
   const occupe = enCours || tourApi.busy || caseQuestion.busy || !!chasse?.busy;
@@ -423,6 +437,7 @@ export function GLProjectionCommande({
         disabled={occupe}
         onAnswer={(choiceId) => agir(() => caseQuestion.repondre(choiceId))}
         onClose={caseQuestion.fermer}
+        closeLabel="Plus tard"
       />
     );
   } else if (questionPage) {
@@ -532,6 +547,7 @@ export function GLProjectionCommande({
       <div className="gl-projection-commande__fin" data-testid="gl-projection-commande-fin">
         <GLButton
           type="button"
+          variant="secondary"
           className="gl-projection-commande__geste"
           data-geste="fini"
           disabled={occupe}
@@ -549,10 +565,36 @@ export function GLProjectionCommande({
       </div>
     ) : null;
 
+  // Sans image (clé absente de la médiathèque), le nom du rôle seul.
+  const role =
+    corps && !questionOuverte && roleDuGeste ? (
+      <div className="gl-projection-commande__role" data-testid="gl-projection-commande-role">
+        {imageDuRole ? (
+          <img
+            src={imageDuRole}
+            alt={roleDuGeste.nom}
+            className="gl-carte-papier gl-projection-commande__carte-role"
+            decoding="async"
+            draggable={false}
+            data-testid="gl-projection-carte-role"
+            data-carte={roleDuGeste.cle}
+          />
+        ) : null}
+        <p
+          className="gl-projection-commande__role-nom"
+          aria-hidden={imageDuRole ? 'true' : undefined}
+        >
+          {prenomDuRole ? `${roleDuGeste.nom}\u00a0: ${prenomDuRole}` : roleDuGeste.nom}
+        </p>
+      </div>
+    ) : null;
+
   if (!corps && !fin && !message && !retour && !retourLecture) return null;
   return (
     <section
-      className={`gl-projection-commande${questionOuverte ? ' gl-projection-commande--question' : ''}`}
+      className={`gl-projection-commande${questionOuverte ? ' gl-projection-commande--question' : ''}${
+        role ? ' gl-projection-commande--role' : ''
+      }`}
       data-testid="gl-projection-commande"
       data-geste={questionOuverte ? 'question' : geste || (fin ? 'fini' : undefined)}
       aria-label="Jouer au tableau"
@@ -575,6 +617,7 @@ export function GLProjectionCommande({
           {retour.texte}
         </p>
       ) : null}
+      {role}
       {corps}
       {fin}
       {message ? (

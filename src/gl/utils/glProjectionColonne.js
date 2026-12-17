@@ -1,18 +1,15 @@
-import { retourDuJet, casesEnPastilles } from './glTenirMoment.js';
+import { casesEnPastilles } from './glTenirMoment.js';
 import { tenirCaseEffetSummary } from '../../shared/glTenirCaseEffetCore.js';
 import { sortMarkersByPath } from '../../shared/glBoardPathCore.js';
 
 /**
  * Projection, mode tableau — la colonne (lot L4b du plan « le tour au tableau », 14/12/2026) :
- * qui joue, quoi faire, qui suit, le sablier de l'équipe, la phrase d'arrivée, les cases à venir
- * et les pages à faire tenir. Fonctions pures : elles rangent ce que le serveur sert
- * (`GET /tenir/tour`, `GET /games/:id`, `GET /chasse`), n'inventent aucun texte d'effet (le
- * résumé écrit par le moteur à l'arrivée, ou le noyau `glTenirCaseEffetCore.js` pour les cases à
- * venir) et ne montrent jamais une bourse, une réserve, un prénom ni un indice.
+ * qui joue, quoi faire, qui suit, le sablier de l'équipe, les cases à venir et les pages à faire
+ * tenir (la phrase d'arrivée est partie au lot case-1 : la carte de la case la remplace).
+ * Fonctions pures : elles rangent ce que le serveur sert (`GET /tenir/tour`, `GET /games/:id`,
+ * `GET /chasse`), n'inventent aucun texte d'effet (le noyau `glTenirCaseEffetCore.js` pour les
+ * cases à venir) et ne montrent jamais une bourse, une réserve, un prénom ni un indice.
  */
-
-/** Durée d'affichage de la phrase d'arrivée sous le bandeau (ms). */
-export const PHRASE_ARRIVEE_MS = 6000;
 
 const memeId = (a, b) => a != null && b != null && Number(a) === Number(b);
 
@@ -140,76 +137,6 @@ export function sablierDEquipe({
 }
 
 /**
- * La phrase d'arrivée de l'équipe active (D4) : « {nom} avance de {n} cases : {case}. {effet} ».
- *
- * Même fenêtre que la ligne « Vous avancez de… » de la carte du moment (`retourDuJet` de
- * `glTenirMoment.js` : du jet au geste suivant de l'équipe, pendant le jeu). Relecture de la
- * vague 1 :
- *
- * - `{n}` et `{case}` sont ceux du **jet seul** : le total des dés et la case où il a posé
- *   l'équipe (le premier `move` qui n'est pas l'effet d'une case). Une case « avance de N » qui
- *   enchaîne ne s'additionne pas : son effet le dit ;
- * - l'effet est celui que le moteur a écrit à l'arrivée sur cette case, et lui seul
- *   (`marker_effect.payload.effectSummary`, qui sait un Sentier ou le réglage des cases
- *   positives). Sans `marker_effect` — case posée sans se jouer, relance encore possible —,
- *   aucun effet : la projection ne recalcule rien. Aucun texte d'effet n'est écrit ici.
- *
- * @param {object} p
- * @param {Array<object>} [p.events] évènements de la partie, dans l'ordre
- * @param {Array<{ id: number, name: string, type?: string }>} [p.teams] `tour.teams`
- * @param {Array<object>} [p.markers] cases du chapitre (`gameState.markers`)
- * @param {{ number?: number, phase?: string, equipeActiveId?: number|null }|null} p.round
- * @returns {null|{ cle: string, texte: string }}
- */
-export function phraseDArrivee({ events = [], teams = [], markers = [], round = null } = {}) {
-  if (!round || round.equipeActiveId == null) return null;
-  const team = (Array.isArray(teams) ? teams : []).find((t) => memeId(t?.id, round.equipeActiveId));
-  const nom = nomDe(team);
-  if (!nom) return null;
-  const liste = Array.isArray(events) ? events : [];
-  const retour = retourDuJet({ events: liste, teamId: team.id, round, markers });
-  if (!retour) return null;
-
-  // Le jet et ce qui l'a suivi (tout est dans la fenêtre : `retourDuJet` l'a vérifié).
-  const jetId = Number(String(retour.cle).replace(/^jet:/, ''));
-  const debut = liste.findIndex((e) => Number(e?.id) === jetId);
-  if (debut < 0) return null;
-  const jet = liste[debut];
-  const suite = liste.slice(debut + 1).filter((e) => memeId(e?.teamId, team.id));
-  // La case où le jet seul a posé l'équipe : le premier `move` qui n'est pas l'effet d'une case.
-  const pose = suite.find((e) => e.eventType === 'move' && e.payload?.source !== 'marker_effect');
-  if (!pose) return null;
-  const n = Math.abs(Math.trunc(Number(jet.payload?.total) || 0));
-  if (!n) return null;
-  const combien = n === 1 ? 'd’une case' : `de ${n} cases`;
-  const marker = (Array.isArray(markers) ? markers : []).find(
-    (m) => pose.payload?.markerId != null && memeId(m?.id, pose.payload.markerId),
-  );
-  const libelle =
-    String(pose.payload?.markerLabel || '').trim() ||
-    String(marker?.label || '').trim() ||
-    // Sans nom de case : celui de `retourDuJet` quand aucune case n'a enchaîné.
-    (suite.some((e) => e.eventType === 'move' && e.payload?.source === 'marker_effect')
-      ? ''
-      : String(retour.libelle || '').trim());
-  if (!libelle) return null;
-  const fin = /[.!?…]$/.test(libelle) ? '' : '.';
-
-  // L'effet de cette case, tel que le moteur l'a écrit à l'arrivée (le premier `marker_effect`
-  // après la pose : une case enchaînée par un effet ne se joue pas, `skipDestinationEffects`).
-  const effetMoteur = suite.find(
-    (e) =>
-      e.eventType === 'marker_effect' &&
-      (e.payload?.markerId == null || memeId(e.payload.markerId, pose.payload?.markerId)),
-  );
-  const effet = String(effetMoteur?.payload?.effectSummary || '').trim();
-  return {
-    cle: retour.cle,
-    texte: `${nom} avance ${combien} : ${libelle}${fin}${effet ? ` ${effet}` : ''}`,
-  };
-}
-
-/**
  * Les cases à venir de l'équipe (`tour.teams[].casesAVenir`) en lignes de légende (D4) : la
  * pastille du tiroir (`casesEnPastilles` : numéro, pictogramme, symbole gravé, libellé) et
  * l'effet de la case en une ligne, par le noyau (`tenirCaseEffetSummary`), la case retrouvée par
@@ -323,6 +250,114 @@ export function compteursDEquipe(team, round) {
   if (restantes != null && Number.isFinite(Number(restantes))) {
     const r = Math.max(0, Math.trunc(Number(restantes)));
     out.push(r > 1 ? `${r} fouilles restantes` : `${r} fouille restante`);
+  }
+  return out;
+}
+
+/** Cases à venir montrées au plus dans la colonne (lot projection-4, étape 4). */
+export const CASES_A_VENIR_MAX = 5;
+
+/** Le symbole d'une case sans sorte (une étape du chemin) : rien à en dire au tableau. */
+const SYMBOLE_SANS_SORTE = 'GL_symbole_etape';
+
+/**
+ * Les cases à venir qui valent une ligne dans la colonne (lot projection-4, `DEC-137`) : celles
+ * qui ont un effet ou un symbole, jamais une simple étape du chemin ; `CASES_A_VENIR_MAX` au plus.
+ *
+ * @param {Array<{ symbole?: string, effet?: string }>} cases `casesAVenirEnProjection`
+ * @returns {Array<object>}
+ */
+export function casesAVenirUtiles(cases = []) {
+  return (Array.isArray(cases) ? cases : [])
+    .filter(
+      (c) => String(c?.effet || '').trim() || (c?.symbole && c.symbole !== SYMBOLE_SANS_SORTE),
+    )
+    .slice(0, CASES_A_VENIR_MAX);
+}
+
+/** L'équipe qui joue après l'équipe active (mention « ensuite »), ou `null`. */
+export function equipeEnsuite(round, teams = []) {
+  return equipesQuiSuivent(round, teams)[0] || null;
+}
+
+/** Une question de zone ou de lecture ne vaut que ce temps-là (ms), comme une question de case. */
+export const QUESTION_HORS_CASE_MAX_MS = 15 * 60 * 1000;
+
+/** Le peuple d'une équipe (`gnome` ou `licorne`), d'après une entrée de `tour.teams`. */
+function peupleDeLEquipe(teams, teamId) {
+  const team = (Array.isArray(teams) ? teams : []).find((t) => memeId(t?.id, teamId));
+  return peupleDe(team?.type);
+}
+
+/**
+ * Les questions de zone et de lecture ouvertes sur une tablette, lues dans le journal (pur ; lot
+ * projection-4, `DEC-141`) : la projection en lecture seule floute son plateau tant qu'il y en a
+ * une, et ne montre qu'une carte neutre — jamais l'énoncé (une question de zone dirait où dort la
+ * page).
+ *
+ * - **zone** : une `fouille` au verdict `zone` d'une équipe, sans `page_trouvee` ni `pas_encore`
+ *   (`kind: 'chasse'`) de cette équipe après elle ; une nouvelle fouille de l'équipe la referme ;
+ * - **lecture** : une `page_lue` d'une équipe qui peut faire tenir la page (l'autre peuple que
+ *   l'équipe qui l'a trouvée, page pas encore tenue), sans `page_tenue` ni `pas_encore`
+ *   (`kind: 'lecture'`) de cette équipe après elle ; une autre page lue la remplace.
+ *
+ * Pendant le jeu, sur le tour en cours seulement ; une question plus vieille que
+ * `QUESTION_HORS_CASE_MAX_MS` n'est plus ouverte (aucune attente sans sortie).
+ *
+ * @param {object} p
+ * @param {object|null} p.round tour servi
+ * @param {Array<object>} [p.events] évènements de la partie, dans l'ordre
+ * @param {{ pages?: Array<object> }|null} [p.carnet] `GET /chasse`
+ * @param {Array<{ id: number, name?: string, type?: string }>} [p.teams] `tour.teams`
+ * @param {number} [p.maintenant] horloge de l'écran (ms)
+ * @returns {Array<{ teamId: number, kind: 'zone'|'lecture' }>}
+ */
+export function questionsHorsCaseEnProjection({
+  round = null,
+  events = [],
+  carnet = null,
+  teams = [],
+  maintenant = Date.now(),
+} = {}) {
+  if (!round || round.phase !== 'jeu') return [];
+  const liste = Array.isArray(events) ? events : [];
+  let debut = 0;
+  for (const e of liste) {
+    if (e?.eventType === 'tour_ouvert' && Number(e.payload?.roundNumber) === Number(round.number)) {
+      debut = Number(e.id) || 0;
+    }
+  }
+  const pages = Array.isArray(carnet?.pages) ? carnet.pages : [];
+  const ouvertes = new Map();
+  for (const e of liste) {
+    if ((Number(e?.id) || 0) < debut || e?.teamId == null) continue;
+    const teamId = Number(e.teamId);
+    const cle = (kind) => `${kind}:${teamId}`;
+    if (e.eventType === 'fouille') {
+      if (e.payload?.verdict === 'zone') ouvertes.set(cle('zone'), { teamId, kind: 'zone', e });
+      else ouvertes.delete(cle('zone'));
+    } else if (e.eventType === 'page_trouvee' || e.eventType === 'page_reparee') {
+      ouvertes.delete(cle('zone'));
+    } else if (e.eventType === 'pas_encore') {
+      if (e.payload?.kind === 'chasse') ouvertes.delete(cle('zone'));
+      if (e.payload?.kind === 'lecture') ouvertes.delete(cle('lecture'));
+    } else if (e.eventType === 'page_lue') {
+      const page = pages.find((p) => p?.zoneKey != null && p.zoneKey === e.payload?.zoneKey);
+      const trouveur = peupleDe(page?.trouveePar?.type);
+      const lecteur = peupleDeLEquipe(teams, teamId);
+      const peutTenir =
+        !!page && page.etat !== 'tenue' && !!trouveur && !!lecteur && trouveur !== lecteur;
+      if (peutTenir) ouvertes.set(cle('lecture'), { teamId, kind: 'lecture', e });
+      else ouvertes.delete(cle('lecture'));
+    } else if (e.eventType === 'page_tenue') {
+      ouvertes.delete(cle('lecture'));
+    }
+  }
+  const out = [];
+  for (const { teamId, kind, e } of ouvertes.values()) {
+    const at = Date.parse(e?.createdAt ?? '');
+    if (Number.isFinite(at) && maintenant - at > QUESTION_HORS_CASE_MAX_MS) continue;
+    out.push({ teamId, kind });
   }
   return out;
 }

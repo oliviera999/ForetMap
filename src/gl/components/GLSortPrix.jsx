@@ -1,4 +1,5 @@
 import { GLGemme } from './GLGemme.jsx';
+import { GLPicto, GL_PICTOS } from './GLPicto.jsx';
 
 const entier = (v) => {
   const n = Number(v);
@@ -76,7 +77,7 @@ export function GLSortPrix({ sort, tenir = false, className = '' }) {
       {prix.coeurs ? (
         <>
           {n ? ' ' : ''}
-          {prix.coeurs} <span aria-hidden="true">❤️</span>
+          {prix.coeurs} <GLPicto {...GL_PICTOS.coeur} />
           <span className="gl-visually-hidden"> {mot(prix.coeurs, 'cœur')}</span>
         </>
       ) : null}

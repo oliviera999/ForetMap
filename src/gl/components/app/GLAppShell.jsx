@@ -43,19 +43,29 @@ import { useGlCompactNav } from '../../hooks/useGlCompactNav.js';
 import { useGlModeSeance } from '../../utils/glModeSeance.js';
 import { useGLOverlays } from '../../hooks/useGLOverlays.js';
 import { GLMapView } from '../GLMapView.jsx';
-import { GLNatureView } from '../GLNatureView.jsx';
-import { GLCarnetView } from '../GLCarnetView.jsx';
-import { GLCaravaneView } from '../GLCaravaneView.jsx';
-import { GLComprendrePages } from '../GLComprendrePanel.jsx';
-import { GLSpellsView } from '../GLSpellsView.jsx';
-import { GLIntroOverlay } from '../GLIntroOverlay.jsx';
-import { GLGlossaryPopover } from '../GLGlossaryPopover.jsx';
-import { GLLoreGlossaryPopover } from '../GLLoreGlossaryPopover.jsx';
 import { DialogShell } from '../../../components/DialogShell.jsx';
-import { GLSpellPopover } from '../GLSpellPopover.jsx';
-import { GLSpellCastWizard } from '../GLSpellCastWizard.jsx';
-import { GLSpellCastResultPopover } from '../GLSpellCastResultPopover.jsx';
 import { useGLSpellCast } from '../../hooks/useGLSpellCast.js';
+// Onglets d'un compte, projection et panneaux par-dessus la table : chargés à la demande (lot
+// allege-2, `DEC-155`) ; la tablette d'équipe n'en a pas besoin pour afficher son plateau.
+import {
+  GLCaravaneViewADemande as GLCaravaneView,
+  GLCarnetViewADemande as GLCarnetView,
+  GLComprendrePagesADemande as GLComprendrePages,
+  GLGlossaryPopoverADemande as GLGlossaryPopover,
+  GLGuestDemoBoardADemande as GLGuestDemoBoard,
+  GLIntroOverlayADemande as GLIntroOverlay,
+  GLLoreGlossaryPopoverADemande as GLLoreGlossaryPopover,
+  GLNatureViewADemande as GLNatureView,
+  GLProfileModalADemande as GLProfileModal,
+  GLProjectionViewADemande as GLProjectionView,
+  GLSpellCastResultPopoverADemande as GLSpellCastResultPopover,
+  GLSpellCastWizardADemande as GLSpellCastWizard,
+  GLSpellPopoverADemande as GLSpellPopover,
+  GLSpellsViewADemande as GLSpellsView,
+  GLStatsViewADemande as GLStatsView,
+  MORCEAUX_DU_COMPTE,
+} from '../glMorceauxADemande.js';
+import { GLMonteQuandOuvert, useGlPrechargeAuRepos } from '../../utils/lazyAvecReprise.jsx';
 import { useGlToasts } from '../../hooks/useGlToasts.js';
 // Vues d'onglet chargees a la demande (lazy) : restent hors du chunk gl initial.
 // Vues staff/admin (rarement chargees par un joueur) + onglets secondaires souvent module-gated.
@@ -91,7 +101,6 @@ import { GLVoyageurGainToast } from '../GLVoyageurGainToast.jsx';
 import { setVoyageurSoundsAllowed } from '../../utils/glVoyageurSounds.js';
 import { GLButton } from '../ui/GLButton.jsx';
 import { GLAppBanners } from '../GLAppBanners.jsx';
-import { GLGuestDemoBoard } from '../GLGuestDemoBoard.jsx';
 import { GLKioskAttractOverlay } from '../GLKioskAttractOverlay.jsx';
 import { useGlKioskIdleReset } from '../../hooks/useGlKioskIdleReset.js';
 import {
@@ -112,8 +121,6 @@ import {
   GL_SEEN_STORAGE_KEY,
   glTourStorageKeyFor,
 } from '../../context/GLTourContext.jsx';
-import { GLProfileModal } from '../GLProfileModal.jsx';
-import { GLStatsView } from '../GLStatsView.jsx';
 import { GLPasswordResetGate } from '../GLPasswordResetGate.jsx';
 import { useGLBrandTheme } from '../../hooks/useGLBrandTheme.js';
 import {
@@ -123,7 +130,7 @@ import {
 import { GLMascotCatalogProvider } from '../../context/GLMascotCatalogContext.jsx';
 import { GlMapOverlaySettingsProvider } from '../../context/GlMapOverlaySettingsContext.jsx';
 import { loadGlAssetRuntime } from '../../assets/index.js';
-import { getRuntimeFeuilletZonesForPlateau } from '../../data/glFeuilletZonesBundle.js';
+import { useGlFeuilletZones } from '../../hooks/useGlFeuilletZones.js';
 import { isFeuilletZoneEditMode } from '../../utils/glFeuilletZoneEditMode.js';
 import { useAppVersion } from '../../../hooks/useAppVersion.js';
 import { useGlLearningProgress } from '../../hooks/useGlLearningProgress.js';
@@ -135,7 +142,6 @@ import {
   glImpersonationBannerCopy,
 } from '../../utils/glStaffView.js';
 import { isGlGuest, isGlProjection } from '../../utils/glGuestMode.js';
-import { GLProjectionView } from '../tenir/GLProjectionView.jsx';
 import { GLTeamSessionView } from '../tenir/GLTeamSessionView.jsx';
 import { isGlTeamSession } from '../../utils/glTeamSession.js';
 import { GLTenirEcranEquipe } from '../tenir/GLTenirEcranEquipe.jsx';
@@ -558,10 +564,8 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
     loadGlAssetRuntime().catch(() => {});
     return undefined;
   }, [token]);
-  const feuilletZones = useMemo(() => {
-    if (chapterPlateauNumber == null) return [];
-    return getRuntimeFeuilletZonesForPlateau(chapterPlateauNumber);
-  }, [chapterPlateauNumber]);
+  // Chargées à la demande, avec leur validateur (lot allege-2).
+  const feuilletZones = useGlFeuilletZones(chapterPlateauNumber);
 
   const plateauMapVisibility = useMemo(
     () =>
@@ -866,6 +870,9 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
     // Setters issus de useGlGameRuntime : setters useState, références stables.
   }, [logout, markGuestQuit, setShowProfile, setGameState, setActiveGameId, setGlProfile]);
 
+  // Les panneaux d'un compte se préchargent au repos, une fois l'écran affiché (lot allege-2).
+  useGlPrechargeAuRepos(MORCEAUX_DU_COMPTE, !!session?.token && !isTeamSession && !isProjection);
+
   if (session?.token && isTeamSession) {
     return (
       <div className="gl-app gl-app--guest gl-app--team-session" style={glAppStyle}>
@@ -892,7 +899,13 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
       <div className="gl-app gl-app--guest gl-app--projection" style={glAppStyle}>
         {/* Session invitée : le runtime ne charge pas `gameState` pour elle — la vue s'abonne
             elle-même aux évènements de la partie. */}
-        <GLProjectionView gameId={Number(auth.projection.gameId)} token={token} modules={modules} />
+        <Suspense fallback={null}>
+          <GLProjectionView
+            gameId={Number(auth.projection.gameId)}
+            token={token}
+            modules={modules}
+          />
+        </Suspense>
       </div>
     );
   }
@@ -1487,31 +1500,33 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
                 Version {appVersion != null ? appVersion : '…'}
               </footer>
             ) : null}
-            <GLProfileModal
-              open={!isGuest && showProfile}
-              onClose={() => setShowProfile(false)}
-              auth={auth}
-              profile={glProfile}
-              config={glConfig}
-              onReloadProfile={reloadProfile}
-              onOpenStats={
-                showsPlayerChrome
-                  ? () => {
-                      setShowProfile(false);
-                      setShowPlayerStats(true);
-                    }
-                  : null
-              }
-              onSessionUpdated={(payload) => {
-                if (payload?.authToken || payload?.auth) {
-                  updateSession({
-                    token: payload?.authToken || token,
-                    auth: payload?.auth || auth,
-                  });
+            <GLMonteQuandOuvert ouvert={!isGuest && showProfile}>
+              <GLProfileModal
+                open={!isGuest && showProfile}
+                onClose={() => setShowProfile(false)}
+                auth={auth}
+                profile={glProfile}
+                config={glConfig}
+                onReloadProfile={reloadProfile}
+                onOpenStats={
+                  showsPlayerChrome
+                    ? () => {
+                        setShowProfile(false);
+                        setShowPlayerStats(true);
+                      }
+                    : null
                 }
-                if (payload?.profile) setGlProfile(payload.profile);
-              }}
-            />
+                onSessionUpdated={(payload) => {
+                  if (payload?.authToken || payload?.auth) {
+                    updateSession({
+                      token: payload?.authToken || token,
+                      auth: payload?.auth || auth,
+                    });
+                  }
+                  if (payload?.profile) setGlProfile(payload.profile);
+                }}
+              />
+            </GLMonteQuandOuvert>
             {showPlayerStats && showsPlayerChrome ? (
               <DialogShell
                 open={showPlayerStats}
@@ -1520,74 +1535,86 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
                 dialogClassName="fm-modal-panel gl-stats-modal-panel animate-pop fm-modal-panel--scroll-body"
                 ariaLabel="Ma bourse et mes progrès"
               >
-                <GLStatsView
-                  gemmesSeules={monnaieUnique}
-                  mode="self"
-                  auth={auth}
-                  vitalityEnabled={!!gameplaySettings.vitalityEnabled}
-                  modules={modules}
-                  compact
-                  onClose={() => setShowPlayerStats(false)}
-                />
+                <Suspense fallback={null}>
+                  <GLStatsView
+                    gemmesSeules={monnaieUnique}
+                    mode="self"
+                    auth={auth}
+                    vitalityEnabled={!!gameplaySettings.vitalityEnabled}
+                    modules={modules}
+                    compact
+                    onClose={() => setShowPlayerStats(false)}
+                  />
+                </Suspense>
               </DialogShell>
             ) : null}
-            <GLGlossaryPopover
-              open={!!glossaryPopoverCode}
-              glossaryCode={glossaryPopoverCode}
-              biomeSlugs={chapterBiomeSlugs}
-              onClose={closeGlossaryPopover}
-              onOpenFullGlossary={openGlossaryFullTab}
-              showFullGlossaryLink={tab !== 'glossary'}
-              learningProgress={learningProgress}
-              glossaryLinkItems={glossaryLinkItems}
-            />
-            <GLLoreGlossaryPopover
-              open={!!loreGlossaryPopoverCode}
-              loreCode={loreGlossaryPopoverCode}
-              onClose={closeLoreGlossaryPopover}
-              onOpenFullGlossary={openLoreGlossaryFullTab}
-              isStaff={showStaffAdminUi}
-            />
-            <GLSpellPopover
-              open={!!spellPopoverCode}
-              spellCode={spellPopoverCode}
-              onClose={closeSpellPopover}
-              canLaunch={canSpellCast}
-              onLaunchSpell={() => openSpellCastWizard(spellPopoverCode)}
-              chapterSpells={gameState?.game?.chapter_spells}
-            />
-            <GLSpellCastResultPopover
-              open={!!spellCastResult}
-              result={spellCastResult}
-              onClose={() => setSpellCastResult(null)}
-            />
-            <GLSpellCastWizard
-              open={spellCastOpen}
-              onClose={() => {
-                setSpellCastOpen(false);
-                setSpellCastInitialCode(null);
-                // Plusieurs appareils par équipe (M13) : fermer l'assistant rend la main.
-                if (gameState?.tenir?.enabled && gameState?.game?.id && !isAdmin) {
-                  apiGL(`/api/gl/games/${gameState.game.id}/tenir/main/rendre`, 'POST', {}).catch(
-                    () => {},
-                  );
-                }
-              }}
-              spellCode={spellCastInitialCode}
-              teams={gameState?.teams || []}
-              gameId={gameState?.game?.id}
-              playerId={auth?.userId != null ? Number(auth.userId) : null}
-              playerTeamId={auth?.teamId != null ? Number(auth.teamId) : null}
-              currentTeamId={currentTeamId}
-              contributionMode={gameplaySettings.spellCastContributionMode || 'self_only'}
-              teamScope={gameplaySettings.spellCastTeamScope || 'own_team'}
-              isStaff={showStaffAdminUi}
-              spellCast={spellCast}
-              roster={gameState?.roster || []}
-              pagesPalies={(chasse.carnet?.pages || []).filter((p) => p.etat === 'palie')}
-              chapterSpells={gameState?.game?.chapter_spells || []}
-              onPickSpell={(code) => setSpellCastInitialCode(code)}
-            />
+            <GLMonteQuandOuvert ouvert={!!glossaryPopoverCode}>
+              <GLGlossaryPopover
+                open={!!glossaryPopoverCode}
+                glossaryCode={glossaryPopoverCode}
+                biomeSlugs={chapterBiomeSlugs}
+                onClose={closeGlossaryPopover}
+                onOpenFullGlossary={openGlossaryFullTab}
+                showFullGlossaryLink={tab !== 'glossary'}
+                learningProgress={learningProgress}
+                glossaryLinkItems={glossaryLinkItems}
+              />
+            </GLMonteQuandOuvert>
+            <GLMonteQuandOuvert ouvert={!!loreGlossaryPopoverCode}>
+              <GLLoreGlossaryPopover
+                open={!!loreGlossaryPopoverCode}
+                loreCode={loreGlossaryPopoverCode}
+                onClose={closeLoreGlossaryPopover}
+                onOpenFullGlossary={openLoreGlossaryFullTab}
+                isStaff={showStaffAdminUi}
+              />
+            </GLMonteQuandOuvert>
+            <GLMonteQuandOuvert ouvert={!!spellPopoverCode}>
+              <GLSpellPopover
+                open={!!spellPopoverCode}
+                spellCode={spellPopoverCode}
+                onClose={closeSpellPopover}
+                canLaunch={canSpellCast}
+                onLaunchSpell={() => openSpellCastWizard(spellPopoverCode)}
+                chapterSpells={gameState?.game?.chapter_spells}
+              />
+            </GLMonteQuandOuvert>
+            <GLMonteQuandOuvert ouvert={!!spellCastResult}>
+              <GLSpellCastResultPopover
+                open={!!spellCastResult}
+                result={spellCastResult}
+                onClose={() => setSpellCastResult(null)}
+              />
+            </GLMonteQuandOuvert>
+            <GLMonteQuandOuvert ouvert={spellCastOpen}>
+              <GLSpellCastWizard
+                open={spellCastOpen}
+                onClose={() => {
+                  setSpellCastOpen(false);
+                  setSpellCastInitialCode(null);
+                  // Plusieurs appareils par équipe (M13) : fermer l'assistant rend la main.
+                  if (gameState?.tenir?.enabled && gameState?.game?.id && !isAdmin) {
+                    apiGL(`/api/gl/games/${gameState.game.id}/tenir/main/rendre`, 'POST', {}).catch(
+                      () => {},
+                    );
+                  }
+                }}
+                spellCode={spellCastInitialCode}
+                teams={gameState?.teams || []}
+                gameId={gameState?.game?.id}
+                playerId={auth?.userId != null ? Number(auth.userId) : null}
+                playerTeamId={auth?.teamId != null ? Number(auth.teamId) : null}
+                currentTeamId={currentTeamId}
+                contributionMode={gameplaySettings.spellCastContributionMode || 'self_only'}
+                teamScope={gameplaySettings.spellCastTeamScope || 'own_team'}
+                isStaff={showStaffAdminUi}
+                spellCast={spellCast}
+                roster={gameState?.roster || []}
+                pagesPalies={(chasse.carnet?.pages || []).filter((p) => p.etat === 'palie')}
+                chapterSpells={gameState?.game?.chapter_spells || []}
+                onPickSpell={(code) => setSpellCastInitialCode(code)}
+              />
+            </GLMonteQuandOuvert>
             {/*
              * Staff : les commandes flottantes du coin bas-droit tiennent dans **un seul**
              * empilement (ordre et espacement par le flex, `src/shared/styles/floating-dock.css`),
@@ -1600,7 +1627,9 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
                 {aide}
               </FloatingDock>
             )}
-            <GLIntroOverlay open={introRevue} onComplete={() => setIntroRevue(false)} />
+            <GLMonteQuandOuvert ouvert={introRevue}>
+              <GLIntroOverlay open={introRevue} onComplete={() => setIntroRevue(false)} />
+            </GLMonteQuandOuvert>
           </div>
         </GLTourProvider>
       </GLMascotCatalogProvider>

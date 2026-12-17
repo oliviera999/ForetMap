@@ -111,7 +111,7 @@ function GLGuestDemoWall({
       data-testid="gl-guest-demo-wall"
     >
       <header className="gl-feui-discovery__head">
-        <p className="gl-feui-discovery__eyebrow">Carnet de Sélène</p>
+        <p className="gl-feui-discovery__eyebrow">Le carnet</p>
         <h3 id="gl-guest-demo-wall-title">Le journal s’interrompt ici</h3>
       </header>
       <div className="gl-feui-discovery__body">

@@ -142,7 +142,7 @@ Trois façons d'entrer :
 
 Quand le **mode découverte est activé** (interrupteur « Découvrir sans compte » des
 **Réglages plateforme**, rubrique « Accès sans compte », à la main de l'Admin — il est activé
-par défaut), l'écran de connexion propose un bouton
+par défaut), l'écran de connexion propose, sous « Plus », le lien
 « Découvrir sans compte ». L'invité navigue alors en lecture seule : un tour d'essai de
 « Tenir à deux » (lancer les dés, fouiller, lire les quatre premières pages — voir
 [presentation.md](presentation.md)), puis un message qui rappelle que le compte vient du prof,
@@ -454,9 +454,10 @@ Une équipe joue sa séance sur une tablette de la classe, **sans qu'aucun élè
   seulement, pendant trois heures. Elle n'agit que lorsqu'un tour est ouvert ; le reste du
   temps elle montre le plateau et le carnet, en lecture seule.
 - **Son écran montre trois choses** : le plateau, une seule carte — ce que l'équipe a à faire
-  maintenant, le rôle écrit au-dessus — et Olu, sous un bandeau fin (équipe, phase, bourses de
-  l'équipe). Le reste (cases à venir, légende des plumes, réserve de la caravane, présences,
-  « Changer d'équipe ») est dans le tiroir « L'équipe » ; les indices des pages sont sur la carte
+  maintenant, le rôle écrit au-dessus, avec le prénom de l'élève qui porte ce rôle aujourd'hui
+  (« Gestionnaire, à toi : Inès ») — et Olu, sous un bandeau fin (équipe, phase, bourses de
+  l'équipe). Le reste (les rôles du jour, cases à venir, légende des plumes, réserve de la
+  caravane, présences, « Changer d'équipe ») est dans le tiroir « L'équipe » ; les indices des pages sont sur la carte
   pendant la fouille, et à relire quand l'équipe attend. L'écran suit le tour tout seul ; une icône
   « Relire l'écran » n'apparaît que si la connexion tombe. C'est le même écran que celui d'un
   élève connecté et que le bloc « Équipe active » de votre console. Le détail est dans le
@@ -505,7 +506,7 @@ suffit de choisir l'une des deux.
 
 Pour une partie « Tenir à deux », le MJ génère depuis la console un **lien de projection** valable
 la journée (douze heures). Ouvert sur le vidéoprojecteur, il montre sur un seul écran le tour, le
-plateau, les équipes, le voile, le carnet de la classe et les derniers faits marquants — **en
+plateau, les équipes, le voile et les pages de la caravane — **en
 lecture seule**, sans aucun geste de jeu, sans aucune bourse, sans le motif d'un retrait. Ses deux
 seuls boutons changent l'affichage (« La page du jour » ou « À la prochaine séance », et « Voir le
 plateau ») ; le détail est dans le [guide du MJ](guide-du-mj.md). Le lien s'éteint à la clôture

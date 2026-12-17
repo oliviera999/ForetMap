@@ -1,5 +1,5 @@
 import { GLSymboleGrave } from '../glSymbolesGraves.jsx';
-import { casesAVenirEnProjection } from '../../../utils/glProjectionColonne.js';
+import { casesAVenirEnProjection, casesAVenirUtiles } from '../../../utils/glProjectionColonne.js';
 
 /**
  * Projection, mode tableau — les cases à venir de l'équipe active, avant son jet (lot L4b, D4) :
@@ -7,6 +7,9 @@ import { casesAVenirEnProjection } from '../../../utils/glProjectionColonne.js';
  * symbole gravé du plateau quand la table de jeu est allumée), son libellé, et, quand elle en a
  * un, son effet en une ligne — le texte du noyau `tenirCaseEffetSummary`, jamais un texte écrit
  * ici. Après le jet, ou hors jeu, rien.
+ *
+ * Lot projection-4 : seulement les cases à effet ou à symbole, cinq au plus (`casesAVenirUtiles`) ;
+ * la colonne les coupe en fondu si la place manque, sans jamais défiler.
  *
  * @param {object} p
  * @param {object|null} p.round tour servi (`tour.round`)
@@ -18,7 +21,7 @@ export function GLProjectionCasesAVenir({ round = null, teams = [], markers = []
   if (round?.phase !== 'jeu' || round?.equipeActiveId == null) return null;
   const team = (teams || []).find((t) => Number(t.id) === Number(round.equipeActiveId)) || null;
   if (!team || team.hasRolledDiceThisRound) return null;
-  const cases = casesAVenirEnProjection({ team, markers });
+  const cases = casesAVenirUtiles(casesAVenirEnProjection({ team, markers }));
   if (!cases.length) return null;
   return (
     <section className="gl-projection__a-venir" data-testid="gl-projection-cases-a-venir">

@@ -8,6 +8,7 @@ import {
   isCasterKindAllowed,
 } from '../../utils/glSpellCastRules.js';
 import { glSpellCasterKindBadge, GL_TEAM_TYPE_LABELS } from '../../utils/glSpellFieldLabels.js';
+import { GLPicto, GL_PICTOS } from '../GLPicto.jsx';
 
 /** Barre de progression d'une ressource (gemmes / cœurs). */
 function ProgressBar({ label, current, required, emoji }) {
@@ -62,7 +63,7 @@ function RosterPlayerInputs({ player, row, required, busy, onUpdateContrib, onCo
       {required.hearts > 0 ? (
         <label className="gl-spell-cast-roster__field">
           <span className="gl-visually-hidden">Cœurs pour</span>
-          <span aria-hidden="true">❤️</span>
+          <GLPicto {...GL_PICTOS.coeur} />
           <GLInput
             type="number"
             min={0}
@@ -73,7 +74,8 @@ function RosterPlayerInputs({ player, row, required, busy, onUpdateContrib, onCo
             onBlur={(e) => onContribBlur(player.playerId, 'hearts', e.target.value)}
           />
           <span className="gl-spell-cast-roster__remaining gl-hint">
-            il te restera {remainingAfter(player.healthPoints, row.hearts)} ❤️
+            il te restera {remainingAfter(player.healthPoints, row.hearts)}{' '}
+            <GLPicto {...GL_PICTOS.coeur} />
           </span>
         </label>
       ) : null}

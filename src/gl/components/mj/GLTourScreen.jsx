@@ -13,6 +13,7 @@ import { GLTourEquipeActive } from './GLTourEquipeActive.jsx';
 import { GLTeamSpiritPanel } from './GLTeamSpiritPanel.jsx';
 import { GLTourJournal } from './GLTourJournal.jsx';
 import { GLClassLinkPanel } from './GLClassLinkPanel.jsx';
+import { GLRolesDuJourConsole } from '../tenir/GLRolesDuJourConsole.jsx';
 import { GLDemandesPanel } from './GLDemandesPanel.jsx';
 import { GLProjectionLink } from './GLProjectionLink.jsx';
 import { numeroCase } from '../../../shared/glCaseNumeroCore.js';
@@ -88,6 +89,7 @@ function QuestionEnAttente({
         disabled={busy || caseQuestion.busy}
         onAnswer={(choiceId) => caseQuestion.repondre(choiceId)}
         onClose={caseQuestion.fermer}
+        closeLabel="Plus tard"
       />
     );
   }
@@ -744,6 +746,20 @@ export function GLTourScreen({
           </p>
         ) : null}
       </header>
+      {/* Les rôles du jour (lot roles-1, DEC-159) : une ligne repliable par équipe, « Échanger »
+          en deux touchers. Des conseils : aucun geste n'est réservé à un rôle. */}
+      {round && round.phase !== 'clos' ? (
+        <GLRolesDuJourConsole
+          gameId={gameId}
+          equipes={orderedTeams}
+          busy={tourApi.busy}
+          onRefus={signalerRefus}
+          onChanged={async () => {
+            await tourApi.refresh();
+            setRefreshKey((k) => k + 1);
+          }}
+        />
+      ) : null}
 
       <div className="gl-tour-screen__layout">
         <main className="gl-tour-screen__main">

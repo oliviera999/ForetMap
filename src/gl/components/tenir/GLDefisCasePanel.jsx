@@ -39,7 +39,7 @@ export function GLDefisCasePanel({ gameId, refreshKey = 0, teams = [], avecEquip
         {aPreparer.map((d) => (
           <li key={d.id} data-defi={d.code}>
             <strong>
-              {avecEquipe && nomEquipe(d.teamId) ? `${nomEquipe(d.teamId)} — ` : ''}
+              {avecEquipe && nomEquipe(d.teamId) ? `${nomEquipe(d.teamId)} · ` : ''}
               {d.titre}
             </strong>
             <p>{d.consigne}</p>

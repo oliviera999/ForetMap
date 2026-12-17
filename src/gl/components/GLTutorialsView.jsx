@@ -10,6 +10,7 @@ import { GLRichTextEditor } from './ui/GLRichTextEditor.jsx';
 import { GLLearningAcknowledgeButton } from './GLLearningAcknowledgeButton.jsx';
 import { GLJournalImportButton } from './GLJournalImportButton.jsx';
 import { GLGlossaryMarkdown } from './GLGlossaryMarkdown.jsx';
+import { GLPicto, GL_PICTOS } from './GLPicto.jsx';
 
 const EMPTY_DRAFT = Object.freeze({
   id: null,
@@ -290,7 +291,7 @@ export function GLTutorialsView({
         {items.length === 0 ? (
           <li className="gl-empty gl-hint">
             <span className="gl-empty-icon" aria-hidden>
-              🎓
+              <GLPicto {...GL_PICTOS.tutoriel} />
             </span>
             Aucun tutoriel.
           </li>
