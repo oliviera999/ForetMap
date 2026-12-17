@@ -1162,6 +1162,14 @@ describe('retourDuJet — « Vous avancez de {n} cases : {case}. » (DEC-110)', 
     );
   });
 
+  test('lot case-1 : la description de la case nommée (base), vide sans case connue', () => {
+    const markers = [{ id: 41, label: 'Carte question faune', description: 'Une case à lire.' }];
+    expect(retourDuJet({ events: jet(), teamId: 2, round: ROUND, markers }).description).toBe(
+      'Une case à lire.',
+    );
+    expect(retourDuJet({ events: jet(), teamId: 2, round: ROUND }).description).toBe('');
+  });
+
   test('l’écran d’une autre équipe : rien', () => {
     expect(retourDuJet({ events: jet(), teamId: 5, round: ROUND })).toBeNull();
   });

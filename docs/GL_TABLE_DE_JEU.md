@@ -256,7 +256,7 @@ soit la surface) et sa bourse (celle de la barre). Sans partie « Tenir à deux 
 `src/gl/utils/glOverlayQueue.js` (`glOverlayQueue`, `useGlOverlay`).
 
 1. **Une seule surcouche à la fois**, dans un ordre fixe : intro → visite d'Olu → péripétie →
-   question → retour → verdict → dés → moment fort → gain ou badge → notification. La suivante attend que la précédente se
+   question → retour → verdict → dés → carte de la case → moment fort → gain ou badge → notification. La suivante attend que la précédente se
    ferme ; entre plusieurs qui attendent, l'ordre décide. **Le jeu passe toujours** : la
    péripétie, la question et son retour (états de la carte du moment) prennent la place tout de
    suite et ferment d'office une aide restée ouverte (intro revue, visite d'Olu — elle n'est pas

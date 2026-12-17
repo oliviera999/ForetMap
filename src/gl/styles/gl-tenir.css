@@ -3137,6 +3137,13 @@
 .gl-table .gl-tenir-moment__jet {
   border-left-color: var(--gl-laiton-bord, var(--gl-accent-warm));
 }
+/* Ce que dit la case, sous « Vous avancez de… » (lot case-1, DEC-138) : pas de seconde fenêtre. */
+.gl-tenir-moment__jet-case {
+  margin: calc(-1 * var(--gl-space-1)) 0 0;
+  padding: 0 var(--gl-space-3) 0 calc(var(--gl-space-3) + 4px);
+  font-style: italic;
+  line-height: var(--lh-tight);
+}
 /* Les dés de l'équipe sur sa tablette (lot des-1, DEC-130) : à la place du contenu de la carte
    du moment, le temps du jet. Les cubes de `GLDiceCube`, en grand ; rien à toucher. */
 .gl-tenir-des {
@@ -3998,6 +4005,127 @@
     var(--gl-lanterne-halo) 55%,
     var(--gl-lanterne-ombre) 100%
   );
+}
+
+/* Projection — la carte de la case (lot case-1, DEC-138) */
+/* À l'arrivée d'une équipe, sur le plateau : un anneau doré autour de la case, un trait de rappel
+   et la carte, du côté opposé au pion, jamais hors du plateau. La couche couvre la cellule du
+   plateau sans rien intercepter ; en pilotée, la carte se touche (elle se ferme). */
+.gl-projection__board {
+  position: relative;
+}
+.gl-projection-carte-case {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.gl-projection-carte-case__trait {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.gl-projection-carte-case__trait line {
+  stroke: var(--gl-laiton-bord);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.gl-projection-carte-case__anneau {
+  position: absolute;
+  left: var(--gl-cc-x, 50%);
+  top: var(--gl-cc-y, 50%);
+  width: var(--gl-cc-diametre, 3em);
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  border: 0.22em solid var(--gl-laiton-bord);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 0.12em var(--gl-reflet),
+    0 0 0.6em var(--gl-reflet);
+  transform: translate(-50%, -50%);
+}
+.gl-projection-carte-case__carte {
+  position: absolute;
+  left: var(--gl-cc-left, 0%);
+  top: var(--gl-cc-top, 0%);
+  display: grid;
+  gap: 0.3em;
+  box-sizing: border-box;
+  width: min(18em, 92%);
+  margin: 0;
+  padding: 0.55em 0.8em 0.65em;
+  border: 2px solid var(--gl-laiton-bord);
+  border-radius: var(--gl-radius-lg);
+  background: var(--gl-parchemin-grain), var(--gl-parchemin);
+  box-shadow: var(--gl-ombre-carte);
+  color: var(--gl-encre);
+  font: inherit;
+  text-align: start;
+  animation: gl-carte-case-entre 220ms ease-out;
+}
+.gl-projection-carte-case__carte.is-mesure {
+  visibility: hidden;
+  animation: none;
+}
+.gl-projection-carte-case__carte--pilotee {
+  min-height: 48px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.gl-projection-carte-case__titre {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  font-size: 1.3em;
+  font-weight: var(--fw-bold);
+  line-height: 1.15;
+}
+.gl-projection-carte-case__symbole {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.4em;
+  height: 1.4em;
+}
+.gl-projection-carte-case__symbole .gl-symbole-grave {
+  width: 100%;
+  height: 100%;
+}
+.gl-projection-carte-case__description {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 1em;
+  line-height: 1.25;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+.gl-projection-carte-case__effet {
+  font-size: 1.1em;
+  font-weight: var(--fw-bold);
+  line-height: 1.2;
+}
+.gl-projection-carte-case__puis {
+  font-size: 1em;
+  line-height: 1.2;
+}
+@keyframes gl-carte-case-entre {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-projection-carte-case__carte {
+    animation: none;
+  }
 }
 
 /* Projection — moments (L4a) */

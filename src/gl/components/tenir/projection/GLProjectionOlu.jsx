@@ -5,9 +5,10 @@ import { useGlOverlayActiveKind } from '../../../utils/glOverlayQueue.js';
 
 /**
  * Surcouches pendant lesquelles Olu se tait en projection : le jeu passe (péripétie, question,
- * retour), ou la classe regarde les dés et le verdict — une bulle à côté leur volerait la vedette.
+ * retour), ou la classe regarde les dés, le verdict ou la carte de la case (lot case-1) — une bulle
+ * à côté leur volerait la vedette.
  */
-export const OLU_SE_TAIT = new Set(['peripetie', 'question', 'retour', 'des', 'verdict']);
+export const OLU_SE_TAIT = new Set(['peripetie', 'question', 'retour', 'des', 'verdict', 'case']);
 
 /** Projection pilotée, avant que le prof désigne l'équipe (`sources/textes.md`, section 3). */
 export const OLU_QUI_LA_TROUVEE = "Qui l'a trouvée ?";
