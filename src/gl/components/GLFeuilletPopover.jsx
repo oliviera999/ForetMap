@@ -54,7 +54,7 @@ export function GLFeuilletPopover({
       ariaLabel={titre ? `Page : ${titre}` : 'Page'}
     >
       <header className="gl-feui-discovery__head">
-        <p className="gl-feui-discovery__eyebrow">Carnet de voyage</p>
+        <p className="gl-feui-discovery__eyebrow">Le carnet</p>
         <h3>{titre || 'Page'}</h3>
       </header>
 

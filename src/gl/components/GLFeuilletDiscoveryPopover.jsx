@@ -59,7 +59,7 @@ export function GLFeuilletDiscoveryPopover({
       >
         <header className="gl-feui-discovery__head">
           <p className="gl-feui-discovery__eyebrow">
-            {zone?.label ? `Zone · ${zone.label}` : 'Carnet de Sélène'}
+            {zone?.label ? `Zone · ${zone.label}` : 'Le carnet'}
           </p>
           <h3>{feuillet?.titre || 'Page'}</h3>
           {feuillet?.incipit ? (

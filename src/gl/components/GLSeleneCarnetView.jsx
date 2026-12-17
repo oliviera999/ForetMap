@@ -162,33 +162,33 @@ export function GLSeleneCarnetView({
   return (
     <article className="gl-panel gl-selene-carnet fade-in">
       <header className="gl-selene-carnet__head">
-        <h2>Carnet de Sélène</h2>
+        {/* Un nom par chose (coherence-1) : « Le carnet », jamais « Carnet de Sélène » en titre. */}
+        <h2>Le carnet</h2>
         <p className="gl-hint">
           Pages éparses du voyage — trouvées dans le paysage, ou lues par le prof.
         </p>
-        {/* Les deux ordres de lecture, en sous-onglets au style de la barre (`DEC-118`). */}
+        {/* Les deux ordres de lecture : un interrupteur à deux positions (coherence-1), au style
+            des sous-onglets de la barre (`DEC-118`). */}
         <div
           className="gl-subtabs gl-selene-carnet__modes"
-          role="tablist"
+          role="group"
           aria-label="Ordre des pages"
         >
           <button
             type="button"
-            role="tab"
-            aria-selected={viewMode === 'voyage'}
+            aria-pressed={viewMode === 'voyage'}
             className={viewMode === 'voyage' ? 'is-active' : ''}
             onClick={() => setViewMode('voyage')}
           >
-            Vue voyage
+            Dans l’ordre du voyage
           </button>
           <button
             type="button"
-            role="tab"
-            aria-selected={viewMode === 'liasse'}
+            aria-pressed={viewMode === 'liasse'}
             className={viewMode === 'liasse' ? 'is-active' : ''}
             onClick={() => setViewMode('liasse')}
           >
-            Vue liasse
+            En liasse
           </button>
         </div>
         {isMj ? (

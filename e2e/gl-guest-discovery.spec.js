@@ -93,10 +93,10 @@ test.describe('Gnomes & Licornes — Mode Découverte', () => {
       await expect(retour).toContainText('Page trouvée');
       await page.getByTestId('gl-tenir-continuer').click();
       await page.locator('[data-geste="lire"]').click();
-      const dialogue = page.getByRole('dialog').filter({ hasText: 'Carnet de Sélène' });
+      const dialogue = page.getByRole('dialog').filter({ hasText: 'Le carnet' });
       await expect(dialogue).toBeVisible();
       await expect(dialogue).not.toContainText(/cœur|Coût/);
-      await dialogue.getByRole('button', { name: 'Fermer' }).last().click();
+      await dialogue.getByRole('button', { name: 'Revenir au jeu' }).last().click();
       await expect(dialogue).toHaveCount(0);
     }
 
