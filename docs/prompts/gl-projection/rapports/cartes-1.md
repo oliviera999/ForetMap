@@ -101,7 +101,8 @@ carte Team Spirit montrée).
 - `momentDeLEquipe` : champ `gestePlaque` en plus.
 - Évènement `lumiere_bilan` nouveau ; textes attendus : « La caravane garde {n} cartes : la Lumière grandit. »,
   « La caravane garde {n} cartes. », « 1 carte ».
-- Aucun contrat existant modifié (noms des boutons du bilan, `gl-tenir-plaque-role` inchangés).
+- Aucun contrat existant modifié (noms des boutons du bilan, `gl-tenir-plaque-role` inchangés), sauf l'ordre des
+  blocs de la carte de fouille (voir « Reprise »).
 
 ## Migrations
 
@@ -171,3 +172,28 @@ seul, comme avant).
 - `GLProjectionLumiere` prend le rang `moment` de la file : un moment fort (`GLMomentFort`) né en même temps attend.
 - `e2e/gl-tenir-cartes-papier.spec.js` écrit ses captures dans `docs/captures/gl-projection/cartes-1/` à chaque
   passage.
+
+## Reprise (17/12, après la fusion de `roles-1` dans l'intégration)
+
+- Constat : `e2e/gl-tenir-indices.spec.js` (ordre des blocs de la carte de fouille) attendait `gl-tenir-plaque-role`
+  en premier enfant de `gl-tenir-maintenant` ; depuis ce lot, l'image de la carte Job étant semée, le premier enfant
+  est la ligne du rôle (vignette + plaque), un `DIV` sans `data-testid`.
+- Choix : garder le balisage (la ligne est ce qui donne la vignette à gauche de la plaque) et le nommer.
+  `GLTenirMoment` : `data-testid="gl-tenir-role-ligne"` sur `.gl-tenir-moment__role-ligne` (rien ne change à l'écran).
+  Contrat de l'e2e : premier bloc `gl-tenir-role-ligne`, qui contient dans l'ordre `gl-tenir-carte-role` puis
+  `gl-tenir-plaque-role` ; le reste de l'ordre (`gl-tenir-fouilles`, `gl-indices-caravane`, `fouiller`) ne change
+  pas. Sans image, la plaque reste seule en tête, comme avant (test UI existant).
+- Test UI : `tests-ui/gl/glCartesEnPapierEcrans.test.jsx` vérifie que la ligne est en tête de la carte, vignette puis
+  plaque.
+- Fusion de `origin/claude/gl-projection-integration` (`682aad3`) sans conflit.
+- Vérifications : `npm run build` ; `npm run test:ui` vert (974 fichiers, 8 255 tests) ; lint et format des fichiers
+  touchés. E2e sous le verrou : `gl-tenir-cartes-papier`, `gl-tenir-roles-du-jour`, `gl-tenir-projection-pilotee`,
+  `gl-tenir-projection`, `gl-tenir-escalier`, `gl-tenir-tablettes`, `gl-tenir-tableau` verts ;
+  `gl-tenir-indices` : 1 test sur 2 vert ; l'ordre des blocs passe désormais, et le test s'arrête plus loin, hors de
+  ce lot (ci-dessous). Captures des autres lots restaurées.
+- **Reste rouge, hors de ce lot (à trancher par l'orchestratrice)** : même test, ligne 382,
+  `await expect(tiroir).not.toContainText('Secrétaire')` (DEC-106 : « plus de phrase de rôle » dans le tiroir
+  « L'équipe »). Depuis `roles-1`, le tiroir montre « Les rôles du jour » (« Gestionnaire et Secrétaire … »), donc le
+  mot y est. `roles-1` ne l'avait pas vu : le test tombait avant, sur l'ordre des blocs. Soit l'assertion vise la
+  phrase de rôle de l'ancien tiroir et se resserre (par exemple hors du bloc des rôles du jour), soit les rôles du
+  jour sortent du tiroir : c'est une décision sur `roles-1`, non prise ici.

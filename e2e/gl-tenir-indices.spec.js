@@ -258,11 +258,17 @@ test.describe('GL — lot tablette-2 : la fouille montre les indices ; tiroir et
       'Touchez le paysage. · 2 fouilles',
     );
     // Dans l'ordre : la plaque, la phrase et le compte, les indices, « Arrêter de fouiller ».
+    // L'image de la carte Job est semée : la plaque vient dans sa ligne, la vignette à sa gauche
+    // (lot cartes-1, DEC-156).
     expect(await blocs(carte)).toEqual([
-      'gl-tenir-plaque-role',
+      'gl-tenir-role-ligne',
       'gl-tenir-fouilles',
       'gl-indices-caravane',
       'fouiller',
+    ]);
+    expect(await blocs(carte.getByTestId('gl-tenir-role-ligne'))).toEqual([
+      'gl-tenir-carte-role',
+      'gl-tenir-plaque-role',
     ]);
     // Les rôles du jour (lot roles-1) : la plaque ajoute le prénom de qui porte le rôle.
     await expect(page.getByTestId('gl-tenir-plaque-role')).toHaveText(

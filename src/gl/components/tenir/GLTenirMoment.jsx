@@ -268,7 +268,7 @@ export function GLTenirMoment({
   );
   const plaque =
     vignette && imageDuRole ? (
-      <div className="gl-tenir-moment__role-ligne">
+      <div className="gl-tenir-moment__role-ligne" data-testid="gl-tenir-role-ligne">
         <img
           src={imageDuRole}
           alt={vignette.nom}

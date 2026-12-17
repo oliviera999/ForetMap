@@ -50,6 +50,13 @@ describe('Tablette : la carte Job à gauche de la plaque (DEC-156)', () => {
     expect(carte).toHaveAttribute('data-carte', 'GL_carte_job_gnome_gestionnaire');
     expect(carte).toHaveAttribute('alt', 'Gestionnaire');
     expect(screen.getByTestId('gl-tenir-plaque-role').textContent).toBe('Gestionnaire, à toi');
+    // La ligne du rôle tient la place de la plaque, en tête de la carte : la vignette, puis la plaque.
+    const ligne = screen.getByTestId('gl-tenir-role-ligne');
+    expect([...ligne.children].map((el) => el.getAttribute('data-testid'))).toEqual([
+      'gl-tenir-carte-role',
+      'gl-tenir-plaque-role',
+    ]);
+    expect(ligne.parentElement.firstElementChild).toBe(ligne);
   });
 
   test('à quatre, la question de case appelle la carte de l’Assistante ou de l’Assistant', async () => {
