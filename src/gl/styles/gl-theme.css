@@ -94,6 +94,9 @@ body.gl-body {
   --learning-gating-panel-bg: var(--gl-surface);
   --learning-gating-panel-border: var(--gl-border);
   --learning-gating-overlay-bg: rgba(15, 23, 42, 0.55);
+  /* DEC-141 : un seul flou derrière toute question — plateau (tablette, projection) et
+     questions de validation (fiche, page, mot du glossaire). */
+  --gl-flou-question: blur(14px) saturate(0.3) brightness(0.75);
   --fm-toast-bottom: 16px;
   /* Pulsation d'attention alignée sur l'accent du produit (elle était en bleu Tailwind). */
   --attention-pulse-color: color-mix(in srgb, var(--gl-color-accent) 18%, transparent);
@@ -5482,6 +5485,15 @@ img.gl-gemme {
 
 /* Pas de `z-index` ici non plus : la coque est le `.fm-quiz-popover` partagé.
    La surcharge à 80 l'enterrait sous la barre du haut (100) et la navigation (110). */
+
+/* DEC-141 : derrière une question de validation (fiche, page, mot du glossaire), le même flou
+   que derrière la question du plateau — le titre et la photo ne se lisent plus. G&L seulement :
+   la feuille partagée (learning-gating.css) et ForetMap ne changent pas. */
+body.gl-body .fm-quiz-popover {
+  background: rgba(1, 58, 64, 0.25);
+  -webkit-backdrop-filter: var(--gl-flou-question);
+  backdrop-filter: var(--gl-flou-question);
+}
 
 .gl-learning-ack-modal {
   width: min(420px, 100%);
