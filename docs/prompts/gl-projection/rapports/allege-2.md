@@ -1,6 +1,6 @@
 # Rapport du lot `allege-2` — Alléger ce que la tablette charge après le lien de classe
 
-**État** : `faite` (voir « Banc » : passe de fumée en fin de rapport).
+**État** : `faite`.
 
 Décision : `DEC-155`. Branche : `claude/gl-projection-allege-2`, partie de
 `origin/claude/gl-projection-integration` (`1cd6af1d1`).
@@ -89,7 +89,9 @@ fausse d'Olu, question tirée, nom et numéro de la partie) — même mise en pa
 - `fe841abc6` chore(gl): allege-2 — mesure de la fermeture statique du shell connecté (avant)
 - `c1e9a974d` feat(gl): allege-2 — la tablette charge à la demande ce qui ne sert pas au plateau
 - `2c6f0f191` chore(gl): allege-2 — plafond « shell connecté G&L » dans check:bundle
-- (ce commit) chore(gl): allege-2 — captures avant / après, mesures, rapport
+- `f7fc37070` chore(gl): allege-2 — captures avant / après, mesures sur réseau bridé, rapport
+- `e63b858df` fix(gl): allege-2 — un panneau monté avant son chargement n'est plus remonté
+- (dernier) chore(gl): allege-2 — rapport final (banc, vérifications)
 
 ## Étapes livrées
 
@@ -137,6 +139,10 @@ fichiers, 1 474,6 Ko — la fiche disait 472 Ko et 1 471 Ko sur `1a8922c`).
   fermeture restent). Fermé, aucun de ces panneaux ne rendait rien ; seul l'assistant de sort
   recopie un brouillon de contributions quand il est fermé : il le recopie à son premier
   montage, même résultat.
+- **Rendu choisi au montage** (`e63b858df`) : un panneau monté avant la fin de son chargement
+  garde son chemin (`React.lazy`) ; en changer sur un rendu suivant l'aurait remonté (état
+  perdu). Trouvé à la relecture du diff, après les e2e et les captures, qui passent par le
+  chemin direct (panneaux préchargés) et ne sont pas concernés.
 - **Préchargement au repos** : 1,5 s après le premier écran, puis `requestIdleCallback`
   (délai 3 s au plus). Tablette : `MORCEAUX_DE_LA_TABLETTE` (huit morceaux) ; compte d'élève :
   `MORCEAUX_DU_COMPTE` ; projection : rien de plus.
@@ -168,15 +174,32 @@ Aucune.
 
 ## Banc
 
-Régime : fumée (le lot ne touche pas au moteur). Résultat en fin de rapport.
+Régime : fumée (le lot ne touche pas au moteur). Une passe, à la fin, sur la base
+`foretmap_allege_2_sim` (`gl:sim:db` : `refuses` vide).
+
+- `ensemble-unifie --runs 5 --seed 14` : **vert** — 10 exécutions sur 10 menées au bout,
+  0 échec, 0 réponse 5xx, 0 bourse d'une autre équipe servie, aucun mot interdit (le relevé
+  « corpus » ne trouve que « corbeau » dans les pages de Sélène, permis). Attendus manqués
+  (avertissements) : `equipesSousVoile` partout, `partGnomes` à presque tous les plateaux,
+  `carnetComplet` (moyenne P1, P2), `doublePlafond` (P4) — ceux déjà manqués au départ du
+  chantier ; le lot ne touche ni au moteur ni aux réglages.
+- `multi-appareils --runs 5 --seed 14` : **vert** — 5 sur 5, 0 échec, 0 5xx, 0 fuite ;
+  attendus 10/12 (manqués : `equipesSousVoile`, `partGnomes`). Interblocages InnoDB rejoués
+  par le serveur (attendus dans ce scénario).
 
 ## Vérifications
 
 - `npm run lint` (0 erreur), `npm run format:check` : verts.
-- `npm run test:ui` : 963 fichiers, 8 146 tests (avant), puis verts après les changements
-  (chiffres en fin de rapport).
-- `npm test` : au départ, 7 851 tests, 7 echecs déjà là (`tests/api.test.js` : trois créations de
-  tâche en 400 ; relais média et polices locales : réseau). Après : en fin de rapport.
+- `npm run test:ui` : 963 fichiers, 8 146 tests au départ ; **964 fichiers, 8 155 tests, tous
+  verts** à la fin.
+- `npm test` : au départ, 7 851 tests, 7 échecs déjà là (`tests/api.test.js` : trois créations
+  de tâche en 400 ; relais média et polices locales : réseau sortant). À la fin : 7 896 tests,
+  6 échecs, des mêmes familles (relais média, polices locales, deux listes de tâches de
+  ForêtMap). Les deux tests de listes de tâches (`tests/api.test.js` « assigned_count global »,
+  `tests/security-access-controls.test.js` « R9 ») passent sur une base de test neuve, où
+  retombent à leur place les trois échecs du départ : instables selon l'état de la base, sans
+  lien avec ce lot (aucun code serveur touché hors miroir `lib/visit-pack/`).
+- `tests/gl-shell-lazy.test.js` (32), `tests/bundle-budget.test.js` (7) : verts.
 - `npm run build` (avec `NODE_ENV=production` : le shell de session exporte `NODE_ENV=test`, et
   `check:bundle` refuse un build de développement) et `npm run check:runtime` : verts.
 - `npm run check:bundle` : vert (trois plafonds).
