@@ -1,0 +1,22 @@
+{
+  "chantier": "gl-projection",
+  "cale_sur": { "main": "1a8922c", "version": "1.283.0", "derniere_migration": "411", "date": "2026-12-16" },
+  "plafonds": { "sessions_de_lot": 15, "reprises": 3 },
+  "lots": [
+    { "id": "cases-textes", "couloir": "donnees", "vague": 1, "titre": "Les descriptions des cases au « vous » (40 cases, P2 à P4)", "attend": [], "banc": "fumee", "migration": "mig-cases-descriptions", "migrations": ["mig-cases-descriptions", "mig-contenus-corrections"], "modele": "opus", "effort": "high" },
+    { "id": "olu-1", "couloir": "olu", "vague": 1, "titre": "Olu : médaillon par monde, file en pause, « première fois » dite une fois", "attend": [], "banc": "fumee", "migration": null, "modele": "opus", "effort": "high" },
+    { "id": "voile-1", "couloir": "voile", "vague": 1, "titre": "Le voile qui efface (rendu A)", "attend": [], "banc": "fumee", "migration": null, "modele": "opus", "effort": "high" },
+    { "id": "flou-1", "couloir": "ecrans", "vague": 1, "titre": "Le même flou derrière toutes les questions (tablette, validation)", "attend": [], "banc": "fumee", "migration": null, "modele": "opus", "effort": "medium" },
+    { "id": "css-1", "couloir": "build", "vague": 1, "titre": "Alléger le CSS de l'écran de connexion G&L", "attend": [], "banc": "fumee", "migration": null, "modele": "opus", "effort": "medium" },
+    { "id": "medias-2", "couloir": "medias", "vague": 1, "titre": "Les images de la table en WebP", "attend": [], "banc": "fumee", "migration": null, "modele": "opus", "effort": "medium" },
+    { "id": "projection-4", "couloir": "projection", "vague": 2, "titre": "La projection « le plateau d'abord »", "attend": ["olu-1", "flou-1"], "banc": "fumee", "migration": null, "modele": "opus", "effort": "high" },
+    { "id": "case-1", "couloir": "projection", "vague": 2, "titre": "La carte de la case", "attend": ["projection-4", "cases-textes"], "banc": "fumee", "migration": null, "modele": "opus", "effort": "high" },
+    { "id": "cartes-1", "couloir": "projection", "vague": 2, "titre": "Les cartes en papier visibles dans l'app (rôle, bilan, Lumière)", "attend": ["case-1", "medias-2"], "banc": "fumee", "migration": null, "modele": "opus", "effort": "high" },
+    { "id": "roles-1", "couloir": "projection", "vague": 2, "titre": "Les rôles du jour, distribués par l'app", "attend": ["cartes-1"], "banc": "fumee", "migration": "mig-roles-du-jour", "modele": "opus", "effort": "high" },
+    { "id": "allege-2", "couloir": "build", "vague": 2, "titre": "Alléger ce que la tablette charge après le lien de classe", "attend": ["css-1"], "banc": "fumee", "migration": null, "modele": "opus", "effort": "high" },
+    { "id": "coherence-1", "couloir": "coherence", "vague": 2, "titre": "Les mots, les sorties et les petits écarts de l'interface", "attend": [], "banc": "fumee", "migration": null, "modele": "opus", "effort": "medium" },
+    { "id": "mascottes-2", "couloir": "coherence", "vague": 2, "titre": "Les vraies mascottes partout", "attend": ["coherence-1"], "banc": "fumee", "migration": null, "modele": "opus", "effort": "medium" },
+    { "id": "icones-1", "couloir": "coherence", "vague": 2, "titre": "Des icônes peintes à la place des émojis", "attend": ["mascottes-2"], "banc": "fumee", "migration": null, "modele": "opus", "effort": "medium" },
+    { "id": "charte-1", "couloir": "charte", "vague": 3, "titre": "Un seul habillage pour tous les écrans élève : la table de jeu", "attend": ["cases-textes", "olu-1", "voile-1", "flou-1", "css-1", "medias-2", "projection-4", "case-1", "cartes-1", "roles-1", "allege-2", "coherence-1", "mascottes-2", "icones-1"], "banc": "fumee", "migration": null, "modele": "opus", "effort": "high" }
+  ]
+}

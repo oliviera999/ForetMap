@@ -1,0 +1,368 @@
+{
+ "format": "gl-cases-descriptions/1",
+ "date": "2026-12-16",
+ "source": "prod gl_chapter_markers, lue le 16/12/2026",
+ "garde": "UPDATE seulement si libelle ET description valent encore « avant » mot pour mot",
+ "cases": [
+  {
+   "id_prod": 44,
+   "plateau": 2,
+   "ordre": 30,
+   "libelle": "Tempête de sable",
+   "avant": "Le ciel s'obscurcit. Tu te plaques au sol, aveuglé.",
+   "apres": "Le ciel s'obscurcit : une tempête de sable. Vous vous plaquez au sol, les yeux fermés, en attendant qu'elle passe.",
+   "raison": "« tu » et « aveuglé » (masculin seul)"
+  },
+  {
+   "id_prod": 189,
+   "plateau": 2,
+   "ordre": 50,
+   "libelle": "Éclaircie bienvenue",
+   "avant": "Jour brûlant, nuit glaciale : explique l'aridité.",
+   "apres": "Le vent tombe et l'air redevient clair : on voit loin entre les dunes. Vous pressez le pas.",
+   "raison": "bout de consigne (« explique l'aridité ») sous une case qui fait avancer de 2"
+  },
+  {
+   "id_prod": 48,
+   "plateau": 2,
+   "ordre": 80,
+   "libelle": "Oasis du Tafilalet",
+   "avant": "Tu atteins une oasis. Eau, dattes, ombre des palmiers.",
+   "apres": "Vous atteignez une oasis : de l'eau, des dattes, l'ombre des palmiers.",
+   "raison": "« tu » sur un écran qui parle à l'équipe"
+  },
+  {
+   "id_prod": 50,
+   "plateau": 2,
+   "ordre": 110,
+   "libelle": "Sentier de pisteur",
+   "avant": "Un sentier discret t'ouvre un raccourci.",
+   "apres": "Un sentier discret vous ouvre un raccourci.",
+   "raison": "« tu » sur un écran qui parle à l'équipe"
+  },
+  {
+   "id_prod": 52,
+   "plateau": 2,
+   "ordre": 140,
+   "libelle": "Déshydratation",
+   "avant": "Le soleil tape, tu manques d'eau.",
+   "apres": "Le soleil tape et les gourdes se vident. Vous vous mettez à l'ombre avant de repartir.",
+   "raison": "« tu » sur un écran qui parle à l'équipe"
+  },
+  {
+   "id_prod": 54,
+   "plateau": 2,
+   "ordre": 160,
+   "libelle": "Raviver la garrigue",
+   "avant": "Quelques plantes éteintes par la Grise pourraient encore renaître.",
+   "apres": "Quelques plantes de la garrigue ont pâli. Avec un peu de soin, elles pourraient encore renaître.",
+   "raison": "« la Grise » : nom refusé par le filtre des garde-fous du dépôt (FORBIDDEN_WORDS_CS)"
+  },
+  {
+   "id_prod": 56,
+   "plateau": 2,
+   "ordre": 190,
+   "libelle": "Caravane touarègue",
+   "avant": "Une caravane t'embarque pour quelques kilomètres.",
+   "apres": "Des Touaregs et leurs dromadaires vous font une place pour quelques kilomètres.",
+   "raison": "« une caravane » : le mot désigne toute la classe dans le jeu"
+  },
+  {
+   "id_prod": 59,
+   "plateau": 2,
+   "ordre": 220,
+   "libelle": "Atlas marocain",
+   "avant": "Tu descends les premiers contreforts. L'argan apparaît, puis l'olivier.",
+   "apres": "Vous descendez les premiers contreforts de l'Atlas. L'arganier apparaît, puis l'olivier.",
+   "raison": "« tu » sur un écran qui parle à l'équipe"
+  },
+  {
+   "id_prod": 61,
+   "plateau": 2,
+   "ordre": 240,
+   "libelle": "Incendie d'été",
+   "avant": "Un feu de forêt menace la garrigue. Tu détales.",
+   "apres": "Un feu de forêt gagne la garrigue. Vous vous mettez à l'abri, loin des flammes.",
+   "raison": "« tu » sur un écran qui parle à l'équipe"
+  },
+  {
+   "id_prod": 65,
+   "plateau": 2,
+   "ordre": 290,
+   "libelle": "Olivier millénaire",
+   "avant": "Tu atteins l'ombre d'un olivier de 2000 ans.",
+   "apres": "Vous atteignez l'ombre d'un olivier de 2 000 ans.",
+   "raison": "« tu » sur un écran qui parle à l'équipe"
+  },
+  {
+   "id_prod": 67,
+   "plateau": 2,
+   "ordre": 310,
+   "libelle": "Sentier de pisteur",
+   "avant": "Un sentier discret t'ouvre un raccourci.",
+   "apres": "Un sentier discret vous ouvre un raccourci.",
+   "raison": "« tu » sur un écran qui parle à l'équipe"
+  },
+  {
+   "id_prod": 69,
+   "plateau": 2,
+   "ordre": 340,
+   "libelle": "Chant des cigales",
+   "avant": "Le chant des cigales te plonge dans une transe estivale.",
+   "apres": "Le chant des cigales vous berce dans la chaleur de l'été.",
+   "raison": "« tu » ; « transe » remplacé"
+  },
+  {
+   "id_prod": 71,
+   "plateau": 2,
+   "ordre": 360,
+   "libelle": "La source claire",
+   "avant": "Sous la pierre, une eau pure que la Grise n'a pas atteinte.",
+   "apres": "Sous la pierre, une eau pure que le voile n'a pas atteinte.",
+   "raison": "« la Grise » : nom refusé par le filtre des garde-fous du dépôt (FORBIDDEN_WORDS_CS)"
+  },
+  {
+   "id_prod": 195,
+   "plateau": 2,
+   "ordre": 370,
+   "libelle": "Fanion délavé",
+   "avant": "Un signe laissé par Selene, presque effacé.",
+   "apres": "Un signe laissé par Sélène, presque effacé.",
+   "raison": "« Selene » sans accent"
+  },
+  {
+   "id_prod": 73,
+   "plateau": 2,
+   "ordre": 390,
+   "libelle": "Berger et son troupeau",
+   "avant": "Un berger te montre un sentier de transhumance.",
+   "apres": "Un berger vous montre un sentier de transhumance : le chemin que prennent les troupeaux pour monter aux pâturages d'été.",
+   "raison": "« tu » sur un écran qui parle à l'équipe"
+  },
+  {
+   "id_prod": 79,
+   "plateau": 3,
+   "ordre": 30,
+   "libelle": "Brame du cerf",
+   "avant": "Le brame d'un cerf résonne. Tu t'arrêtes pour écouter.",
+   "apres": "Le brame d'un cerf résonne dans le sous-bois. Vous vous arrêtez pour écouter.",
+   "raison": "« tu » sur un écran qui parle à l'équipe"
+  },
+  {
+   "id_prod": 83,
+   "plateau": 3,
+   "ordre": 80,
+   "libelle": "Boutis de sanglier",
+   "avant": "Tu trébuches dans un sol retourné par les sangliers.",
+   "apres": "Vous trébuchez dans la terre retournée : des sangliers ont fouillé ici pour trouver des racines et des vers.",
+   "raison": "« tu » sur un écran qui parle à l'équipe"
+  },
+  {
+   "id_prod": 198,
+   "plateau": 3,
+   "ordre": 90,
+   "libelle": "Passage dégagé",
+   "avant": "De la feuille morte à la terre noire : explique.",
+   "apres": "Un chêne couché par la tempête fait un pont sur le ruisseau. Vous passez dessus.",
+   "raison": "bout de consigne (« explique ») sous une case qui fait avancer de 2"
+  },
+  {
+   "id_prod": 85,
+   "plateau": 3,
+   "ordre": 110,
+   "libelle": "Sentier de pisteur",
+   "avant": "Un sentier discret t'ouvre un raccourci.",
+   "apres": "Un sentier discret vous ouvre un raccourci.",
+   "raison": "« tu » sur un écran qui parle à l'équipe"
+  },
+  {
+   "id_prod": 199,
+   "plateau": 3,
+   "ordre": 130,
+   "libelle": "Tapis de glands",
+   "avant": "L'écureuil en a trop caché : aubaine pour toi.",
+   "apres": "L'écureuil a caché plus de glands qu'il n'en retrouvera : ceux qu'il oublie germeront au printemps.",
+   "raison": "« aubaine pour toi » promet un gain que le moteur ne donne pas (gemme neutralisée)"
+  },
+  {
+   "id_prod": 87,
+   "plateau": 3,
+   "ordre": 140,
+   "libelle": "Cache d'écureuil",
+   "avant": "Tu découvres une cache de glands et de noisettes.",
+   "apres": "Sous la mousse, une cache de glands et de noisettes : un écureuil prépare l'hiver.",
+   "raison": "« tu » sur un écran qui parle à l'équipe"
+  },
+  {
+   "id_prod": 91,
+   "plateau": 3,
+   "ordre": 190,
+   "libelle": "Sentier balisé",
+   "avant": "Tu trouves un sentier de randonnée bien tracé.",
+   "apres": "Un sentier bien balisé file entre les chênes. Vous allongez le pas.",
+   "raison": "« tu » sur un écran qui parle à l'équipe"
+  },
+  {
+   "id_prod": 96,
+   "plateau": 3,
+   "ordre": 240,
+   "libelle": "Tapis de bruyère en fleur",
+   "avant": "Tu traverses un tapis rose de bruyère et de callune en août.",
+   "apres": "Vous traversez un tapis rose de bruyère et de callune : c'est la fin de l'été.",
+   "raison": "« tu » sur un écran qui parle à l'équipe"
+  },
+  {
+   "id_prod": 100,
+   "plateau": 3,
+   "ordre": 290,
+   "libelle": "Tourbière fondrière",
+   "avant": "Tu t'enfonces dans une tourbière spongieuse.",
+   "apres": "Le sol cède sous vos pieds : une tourbière, gorgée d'eau comme une éponge. Vous en sortez pas à pas.",
+   "raison": "« tu » sur un écran qui parle à l'équipe"
+  },
+  {
+   "id_prod": 102,
+   "plateau": 3,
+   "ordre": 310,
+   "libelle": "Sentier de pisteur",
+   "avant": "Un sentier discret t'ouvre un raccourci.",
+   "apres": "Un sentier discret vous ouvre un raccourci.",
+   "raison": "« tu » sur un écran qui parle à l'équipe"
+  },
+  {
+   "id_prod": 104,
+   "plateau": 3,
+   "ordre": 340,
+   "libelle": "Brouillard atlantique",
+   "avant": "La brume bretonne te désoriente.",
+   "apres": "La brume monte de la mer et avale le chemin. Vous avancez à tâtons.",
+   "raison": "« tu » sur un écran qui parle à l'équipe"
+  },
+  {
+   "id_prod": 108,
+   "plateau": 3,
+   "ordre": 390,
+   "libelle": "Druide de Brocéliande",
+   "avant": "Un druide t'enseigne un secret ancien.",
+   "apres": "Un druide vous confie un secret ancien de la forêt.",
+   "raison": "« tu » sur un écran qui parle à l'équipe"
+  },
+  {
+   "id_prod": 114,
+   "plateau": 4,
+   "ordre": 30,
+   "libelle": "Trace d'ours brun",
+   "avant": "Tu suis une piste fraîche d'ours. Tu fais demi-tour.",
+   "apres": "Une piste fraîche d'ours brun croise le chemin. Vous faites un détour, sans bruit.",
+   "raison": "« tu » sur un écran qui parle à l'équipe"
+  },
+  {
+   "id_prod": 203,
+   "plateau": 4,
+   "ordre": 50,
+   "libelle": "Éclaircie bienvenue",
+   "avant": "Un fil lâche, cent suivent : montre la chaîne.",
+   "apres": "Le ciel se dégage au-dessus des épicéas : la neige brille et le chemin se voit loin. Vous filez.",
+   "raison": "bout de consigne (« montre la chaîne ») sous une case qui fait avancer de 2"
+  },
+  {
+   "id_prod": 118,
+   "plateau": 4,
+   "ordre": 80,
+   "libelle": "Hutte de castor",
+   "avant": "Tu trouves une hutte de castor au bord d'une rivière.",
+   "apres": "Une hutte de castor au bord de la rivière : son barrage a fait naître un étang.",
+   "raison": "« tu » sur un écran qui parle à l'équipe"
+  },
+  {
+   "id_prod": 120,
+   "plateau": 4,
+   "ordre": 110,
+   "libelle": "Sentier de pisteur",
+   "avant": "Un sentier discret t'ouvre un raccourci.",
+   "apres": "Un sentier discret vous ouvre un raccourci.",
+   "raison": "« tu » sur un écran qui parle à l'équipe"
+  },
+  {
+   "id_prod": 126,
+   "plateau": 4,
+   "ordre": 130,
+   "libelle": "Refuge sami",
+   "avant": "Tu trouves un refuge sami chauffé.",
+   "apres": "Un refuge sami, bien chauffé : vous vous réchauffez avant de repartir.",
+   "raison": "« tu » sur un écran qui parle à l'équipe"
+  },
+  {
+   "id_prod": 122,
+   "plateau": 4,
+   "ordre": 140,
+   "libelle": "Ligne de feu",
+   "avant": "Un incendie court de cime en cime. Tu te mets à l'abri derrière une bande de terre nue.",
+   "apres": "Un incendie court de cime en cime. Vous vous mettez à l'abri derrière une bande de terre nue.",
+   "raison": "« tu » sur un écran qui parle à l'équipe"
+  },
+  {
+   "id_prod": 249,
+   "plateau": 4,
+   "ordre": 190,
+   "libelle": "L'homme assis",
+   "avant": "Dans un dernier coin vert, un homme assis t'offre le thé et te conseille de t'arrêter là. Sur les faits, il n'a pas tort. Dis pourquoi ton équipe repart.",
+   "apres": "Dans un dernier coin vert, un homme assis vous offre le thé et vous conseille de vous arrêter là. Sur les faits, il n'a pas tort. Dites pourquoi votre équipe repart.",
+   "raison": "« tu » sur un écran qui parle à l'équipe"
+  },
+  {
+   "id_prod": 219,
+   "plateau": 4,
+   "ordre": 240,
+   "libelle": "Soleil de minuit",
+   "avant": "Le soleil ne se couche pas. Tu marches sans fin.",
+   "apres": "Le soleil ne se couche pas. Vous marchez longtemps sans voir venir la nuit.",
+   "raison": "« tu » sur un écran qui parle à l'équipe"
+  },
+  {
+   "id_prod": 226,
+   "plateau": 4,
+   "ordre": 320,
+   "libelle": "Sentier de pisteur",
+   "avant": "Un sentier discret t'ouvre un raccourci.",
+   "apres": "Un sentier discret vous ouvre un raccourci.",
+   "raison": "« tu » sur un écran qui parle à l'équipe"
+  },
+  {
+   "id_prod": 252,
+   "plateau": 4,
+   "ordre": 350,
+   "libelle": "Traces de renard polaire",
+   "avant": "Il court sur la croûte de neige sans s'enfoncer. Suis ses traces : elles coupent au plus court.",
+   "apres": "Il court sur la croûte de neige sans s'enfoncer. Suivez ses traces : elles coupent au plus court.",
+   "raison": "« tu » sur un écran qui parle à l'équipe"
+  },
+  {
+   "id_prod": 229,
+   "plateau": 4,
+   "ordre": 370,
+   "libelle": "La tempête blanche",
+   "avant": "Le blizzard efface tout à un pas. On ne s'en sort qu'attachés les uns aux autres — et on y laisse des forces.",
+   "apres": "Le blizzard efface tout à un pas. Attachés les uns aux autres, vous attendez qu'il passe.",
+   "raison": "« on y laisse des forces » alors que le moteur ne retire rien (case neutralisée)"
+  },
+  {
+   "id_prod": 254,
+   "plateau": 4,
+   "ordre": 380,
+   "libelle": "Le cercle des bœufs musqués",
+   "avant": "Le troupeau se serre, cornes dehors, dos au vent. Entre deux flancs laineux, il reste une place pour toi.",
+   "apres": "Le troupeau se serre, cornes dehors, dos au vent. Entre deux flancs laineux, il reste une place pour vous.",
+   "raison": "« tu » sur un écran qui parle à l'équipe"
+  },
+  {
+   "id_prod": 231,
+   "plateau": 4,
+   "ordre": 400,
+   "libelle": "Réécrire la page",
+   "avant": "La page qui s'effaçait peut encore être réécrite, plus vite que le Souffle.",
+   "apres": "La page qui s'effaçait peut encore être réécrite : il suffit de s'y mettre ensemble.",
+   "raison": "« plus vite que le Souffle » fait du Souffle un concurrent qui court"
+  }
+ ]
+}
