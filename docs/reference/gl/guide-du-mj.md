@@ -101,8 +101,12 @@ C'est votre poste pendant le tour, en **mode séance** : la barre du haut se ré
   « Retrait » (il reste avec son équipe, ne verse pas au pot, regarde sans jouer depuis son compte ; il reçoit
   quand même la gemme d'une page que son équipe fait tenir) ; le retrait se lève seul à la fin du tour. « Mot de passe
   oublié » tire un mot de passe provisoire, affiché une fois, sur votre écran.
-- **Le bilan Team Spirit** (au voile ou tour clos) : « Bilan Team Spirit », six cartes gardées par défaut par équipe ;
-  ne touchez que celles qui ont été retirées.
+- **Le bilan Team Spirit** (au voile ou tour clos) : « Bilan Team Spirit », six cartes gardées par défaut par équipe,
+  dessinées comme les cartes en papier du peuple de l'équipe (Question, Question, Écoute, Orga, Règles, Équipe) ;
+  touchez seulement celles qui ont été retirées : elles se grisent (un second toucher rend la carte). Au premier
+  enregistrement du bilan de la séance, la projection montre six secondes les cartes gardées par la classe (« La
+  caravane garde 18 cartes : la Lumière grandit. »), jamais le compte d'une équipe ; une correction du bilan ne le
+  rejoue pas.
 
 ### La tablette d'équipe, en trois choses
 
@@ -112,7 +116,7 @@ bloc « Équipe active » :
 1. **Le plateau**, grand, avec un seul bouton « Recentrer ». Son bord devient doré pendant une fouille. Pendant une
    question, il se floute : la réponse ne se lit pas sur le dessin.
 2. **La carte du moment** : une seule chose à la fois — le geste à faire, en gros bouton, le rôle écrit au-dessus
-   (« Gestionnaire », puis « Lancer les dés ») ; les autres gestes ouverts en petites puces. Un geste fermé n'est pas
+   (« Gestionnaire », puis « Lancer les dés »), à côté du dessin de la carte Job de ce rôle ; les autres gestes ouverts en petites puces. Un geste fermé n'est pas
    affiché, jamais grisé. Après un « pas encore », la piste s'ouvre par-dessus la carte (la fiche ou le mot du
    glossaire où lire), puis « Revenir au jeu ». Pendant une fouille ou une sonde, la carte montre les indices des
    pages qui dorment encore, numérotés. Quand l'équipe attend (avant que vous n'ouvriez le tour, ou quand le tour se
@@ -164,7 +168,9 @@ fin de la fouille ; les plumes des fouilles ont un
 halo de couleur (bleu froid, orangé tiède, rouge-or chaud, or une page), celles des tours passés sont plus petites.
 **Ouverte dans un onglet de votre poste** (écran étendu), la projection est **jouable** pour l'équipe qui a la main :
 lancer, répondre, sonder, fouiller, passer une péripétie, « Nous avons fini » (la main passe à l'équipe suivante), et
-faire lire une page à une équipe de l'autre peuple (toucher la page dans « Pages à faire tenir »). Les boutons de la
+faire lire une page à une équipe de l'autre peuple (toucher la page dans « Pages à faire tenir ») ; au-dessus du geste,
+la carte Job du rôle qui agit et son nom (« Gestionnaire »). En simple affichage, l'équipe active porte la petite
+carte Job du geste qui l'attend. Les boutons de la
 projection sont en haut de la colonne de droite (à droite de la bande basse sur un écran 4:3) : le plateau se touche en
 entier. **Vos gestes** y sont aussi, en appui long d'une seconde (« Maintenir une seconde ») : « Ouvrir le tour », « À
 vous de jouer », « Lancer le dé gris » (après « Nous avons fini » de la dernière équipe), « Clore le tour » ; et, sous
