@@ -67,6 +67,8 @@ const PAIRS = Object.freeze([
   ['src/shared/glSablierCore.js', 'glSablierCore.js'],
   // « Tenir à deux » : Olu dit la phrase qui correspond à l'évènement (`quand` d'une ligne, lot L1).
   ['src/shared/glOluQuandCore.js', 'glOluQuandCore.js'],
+  // « Tenir à deux » : les rôles du jour, distribués par l'app (chantier projection, roles-1).
+  ['src/shared/glRolesDuJourCore.js', 'glRolesDuJourCore.js'],
   // Cœur des défis de la Trame (lot 3) : noyau du produit G&L, hors de src/shared/.
   ['src/gl/defis/trameCore.js', 'glTrameCore.js'],
   // Clés d'identification : issue d'une proposition (couplet, espèce, groupe, clade), migration 366.
