@@ -224,6 +224,11 @@ Régime : fumée (le lot ne touche pas au moteur). Une passe, à la fin, sur la 
   7 918 tests, **exactement les 7 échecs du départ** (trois créations de tâche en 400, relais
   média, polices locales) ; banc rejoué, vert (10 + 5 exécutions, 0 échec, 0 5xx, 0 fuite,
   mêmes attendus manqués).
+- **Troisième fusion** (`coherence-1`, `444d81a07`), faite en partant : pas de conflit ;
+  `lint`, `format:check`, `test:ui` (968 fichiers, 8 204 tests), `tests/gl-shell-lazy.test.js`
+  et `check:bundle` (shell : 914,1 Ko de JS en 62 fichiers, 332,1 Ko de CSS) verts. `npm test`,
+  le banc et les e2e n'ont **pas** été rejoués après celle-ci (ils l'avaient été après les deux
+  précédentes) : à rejouer à la fusion du lot si l'intégration a encore bougé.
 - `npm run build` (avec `NODE_ENV=production` : le shell de session exporte `NODE_ENV=test`, et
   `check:bundle` refuse un build de développement) et `npm run check:runtime` : verts.
 - `npm run check:bundle` : vert (trois plafonds).
