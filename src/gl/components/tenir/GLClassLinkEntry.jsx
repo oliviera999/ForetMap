@@ -253,9 +253,9 @@ export function GLClassLinkEntry({
           </div>
         ) : (
           <div className="gl-class-link__teams">
+            {/* La classe seule : le nom de la partie n'est jamais montré à un élève (coherence-1). */}
             <p>
               <strong>{opened.className}</strong>
-              {opened.game ? ` · ${opened.game.name}` : ''}
             </p>
             {opened.game ? (
               <>
