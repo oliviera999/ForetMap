@@ -2,6 +2,13 @@
 
 Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-projection-integration`, mis à jour après chaque fusion.
 
+## Fin du chantier (18/12/2026, 11 h 30)
+
+Les quinze lots sont sur `main` et en prod (v1.286.0) : trois vagues, PR #881, #882, #883 ; quinze sessions de lot,
+trois reprises (`icones-1`, `cartes-1`, `charte-1`) ; une question à Oliv (`css-1`, réponse « carte blanche ») ; le
+créneau du jeudi levé une fois par Oliv (vague 1, 17/12, 13 h 20). Aucune écriture en prod n'a été nécessaire : les
+migrations `412`, `413`, `414` et les catalogues sont passés par le déploiement.
+
 ## Départ
 
 - Commit de `main` au départ : `dbf8362` (v1.283.1), dernière migration `411`
@@ -47,7 +54,7 @@ Sessions de lot lancées : 15 sur 15. Reprises lancées : 3 sur 3.
 | --- | --- | --- | --- | --- | --- |
 | 1 | 6 / 6 | #881 (créneau du jeudi levé par Oliv à 13 h 20 : « Non c'est bon vas-y. On ne joue pas actuellement ») | `611c2ce` | v1.284.0 (`33fde2e`, 13 h 27) | v1.284.0 (13 h 32) |
 | 2 | 8 / 8 | #882 (17/12, 20 h 41) | `bd66d80` | v1.285.0 (`4e5e40c`, 20 h 42) | v1.285.0 (20 h 46) |
-| 3 | 1 / 1 | | | | |
+| 3 | 1 / 1 | #883 (18/12, 10 h 50) | `b03c8ea` | v1.286.0 (`c3034e3`, 10 h 51) | v1.286.0 (10 h 56) |
 
 ## Mesures de départ du banc
 
@@ -122,6 +129,8 @@ Alertes : seulement des avertissements (attendus d'équilibrage ci-dessus, 200 m
 - Vague 2 (lu le 18/12) : v1.285.0, révision `4e5e40c`, schéma 414 / 414 (`414_gl_roles_du_jour` passée par le
   déploiement) ; catalogues : aucun écart (rien de nouveau à synchroniser) ; `platform.brand` : trois vignettes
   (`card_world`, `card_rules`, `card_spells`), toutes avec image, aucune carte « Image de test ».
+- Vague 3 (18/12, 11 h 30) : v1.286.0, révision `c3034e3`, schéma 414 / 414, aucune migration attendue ; catalogues :
+  aucun écart ; `https://gl.olution.info/` répond 200.
 
 ## Écritures en prod
 
@@ -129,6 +138,7 @@ Alertes : seulement des avertissements (attendus d'équilibrage ci-dessus, 200 m
 | --- | --- | --- | --- |
 | — | Vague 1 : aucune écriture (rien en attente) | | |
 | — | Vague 2 : aucune écriture (rien en attente) | | |
+| — | Vague 3 : aucune écriture (rien en attente) | | |
 
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
