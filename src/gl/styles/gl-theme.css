@@ -7500,23 +7500,6 @@ fieldset .media-library-menu__gallery {
   margin: 6px 0;
 }
 
-.gl-loupe__btn {
-  min-height: 44px;
-  padding: 6px 14px;
-  border-radius: var(--gl-radius-pill);
-  border: 1px solid var(--gl-color-accent);
-  background: var(--gl-color-accent-soft);
-  color: var(--gl-color-primary);
-  font: inherit;
-  font-weight: var(--fw-semibold);
-  cursor: pointer;
-}
-
-.gl-loupe__btn:disabled {
-  opacity: 0.6;
-  cursor: progress;
-}
-
 .gl-loupe__hint,
 .gl-loupe__message {
   font-size: var(--text-sm);

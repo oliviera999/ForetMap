@@ -910,6 +910,8 @@ describe('GLSeuilView — sons du voyageur', () => {
     render(<GLSeuilView modules={allModules} onNavigateTab={() => {}} />);
     const btn = await screen.findByRole('button', { name: /Sons activés/ });
     expect(btn).toHaveAttribute('aria-pressed', 'true');
+    // Un bouton secondaire de la charte (`DEC-162`) : il passe par `GLButton`.
+    expect(btn).toHaveClass('gl-btn', 'gl-btn--secondary');
     await user.click(btn);
     expect(screen.getByRole('button', { name: /Sons coupés/ })).toHaveAttribute(
       'aria-pressed',

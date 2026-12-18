@@ -78,11 +78,12 @@ describe('GLTrameBoard — plateau de cartes de la Trame', () => {
     expect(lignes[2].className).toContain('is-a_discuter');
     // Le dernier classement reçu est dit à voix haute.
     expect(screen.getByTestId('gl-trame-annonce').textContent).toContain('Zèbre → Herbe');
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: 'Retirer la flèche de la carte « Lion » vers la carte « Zèbre »',
-      }),
-    );
+    const retirer = screen.getByRole('button', {
+      name: 'Retirer la flèche de la carte « Lion » vers la carte « Zèbre »',
+    });
+    // Le rang discret de la charte (`DEC-162`) : `GLButton` « ghost ».
+    expect(retirer).toHaveClass('gl-btn', 'gl-btn--ghost');
+    fireEvent.click(retirer);
     expect(onRetirer).toHaveBeenCalledWith('C', 'H');
     // La flèche trouvée à une vérification est fixée : elle ne se retire plus.
     expect(

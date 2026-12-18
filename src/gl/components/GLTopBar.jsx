@@ -6,6 +6,7 @@ import { GLAppVersionBadge } from './GLAppVersionBadge.jsx';
 import { GLBottomNav, GLMobileNavDrawer, GLNavTabButton } from './GLMobileNav.jsx';
 import { GLMascotRenderer } from './GLMascotRenderer.jsx';
 import { GLVitalityBadge } from './GLVitalityDisplay.jsx';
+import { GLButton } from './ui/GLButton.jsx';
 
 export const GL_TAB_ID_PREFIX = 'gl-tab';
 export const GL_TABPANEL_ID_PREFIX = 'gl-tabpanel';
@@ -172,19 +173,20 @@ export function GLTopBar({
         </button>
         {compteOuvert ? (
           <div className="gl-compte__menu" id={compteId}>
-            <button
+            {/* Deux boutons secondaires, contour de laiton (`DEC-162`). */}
+            <GLButton
               type="button"
-              className="gl-logout"
+              variant="secondary"
               onClick={() => {
                 setCompteOuvert(false);
                 onOpenProfile?.();
               }}
             >
               Mon profil
-            </button>
-            <button type="button" className="gl-logout" onClick={onLogout}>
+            </GLButton>
+            <GLButton type="button" variant="secondary" onClick={onLogout}>
               Déconnexion
-            </button>
+            </GLButton>
           </div>
         ) : null}
       </div>

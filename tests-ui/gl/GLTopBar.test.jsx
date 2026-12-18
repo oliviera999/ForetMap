@@ -167,6 +167,13 @@ describe('GLTopBar', () => {
       expect(bouton).toHaveAttribute('aria-expanded', 'true');
       const menu = document.getElementById(bouton.getAttribute('aria-controls'));
       expect(menu).not.toBeNull();
+      // Deux boutons secondaires de la charte (`DEC-162`), par `GLButton`.
+      for (const nom of ['Mon profil', 'Déconnexion']) {
+        expect(within(menu).getByRole('button', { name: nom })).toHaveClass(
+          'gl-btn',
+          'gl-btn--secondary',
+        );
+      }
       fireEvent.click(within(menu).getByRole('button', { name: 'Mon profil' }));
       expect(onOpenProfile).toHaveBeenCalledTimes(1);
       // Le menu s'est refermé ; on le rouvre, puis Échap le referme.

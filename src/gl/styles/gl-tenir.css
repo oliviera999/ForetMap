@@ -1324,19 +1324,13 @@
   border-radius: var(--gl-radius-lg);
 }
 .gl-trame-liste__relier select,
-.gl-trame-fleche__retirer,
 .gl-trame-prediction__bouton {
   min-height: 44px;
   font: inherit;
 }
+/* « retirer » : un bouton discret (`GLButton` « ghost », `DEC-162`). */
 .gl-trame-fleche__retirer {
   margin-left: var(--gl-space-2);
-  padding: 0 var(--gl-space-2);
-  border: 1px solid var(--gl-border);
-  border-radius: var(--gl-radius-lg);
-  background: var(--gl-surface);
-  color: inherit;
-  cursor: pointer;
 }
 .gl-trame-prediction__legende {
   display: flex;

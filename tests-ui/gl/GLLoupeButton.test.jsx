@@ -34,7 +34,10 @@ describe('GLLoupeButton (S3)', () => {
       effect: { eliminatedChoiceId: 2 },
     });
     render(<GLLoupeButton presentationToken="tok" onEliminate={onEliminate} />);
-    await user.click(await screen.findByRole('button', { name: /Loupe/ }));
+    const bouton = await screen.findByRole('button', { name: /Loupe/ });
+    // Un bouton secondaire de la charte (`DEC-162`) : il passe par `GLButton`.
+    expect(bouton).toHaveClass('gl-btn', 'gl-btn--secondary');
+    await user.click(bouton);
     expect(apiGL).toHaveBeenLastCalledWith('/api/gl/voyageur/spells/loupe/cast', 'POST', {
       target: 'tok',
     });

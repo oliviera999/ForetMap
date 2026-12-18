@@ -32,8 +32,7 @@
   }
 }
 
-.gl-marche-porte:focus-visible,
-.gl-marche-lien:focus-visible {
+.gl-marche-porte:focus-visible {
   outline: 3px solid var(--gl-border-focus);
   outline-offset: 2px;
 }
@@ -55,21 +54,12 @@
   margin-top: var(--gl-space-1);
 }
 
-/* « Les annonces » : un lien discret, seulement quand le réglage est allumé. */
+/* « Les annonces » : un bouton discret (`GLButton` « ghost », `DEC-162`), seulement quand le
+   réglage est allumé. */
 .gl-marche-lien {
   align-self: flex-start;
-  min-height: 48px;
-  padding: 0;
-  background: none;
-  border: 0;
-  color: var(--gl-color-text-muted);
-  font: inherit;
-  font-size: var(--text-sm);
-  text-decoration: underline;
-  cursor: pointer;
 }
 
 .gl-marche-lien[aria-expanded='true'] {
-  color: var(--gl-color-primary);
-  font-weight: 600;
+  font-weight: var(--fw-bold);
 }
