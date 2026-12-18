@@ -1,0 +1,1 @@
+function e(e){if(e==null)return null;let t=String(e).trim();return t?t.replace(/^\/+/,``):null}function t(t){let n=e(t);return n?`/uploads/${n}`:null}export{e as n,t};

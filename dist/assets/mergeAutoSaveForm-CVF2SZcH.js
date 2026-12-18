@@ -1,0 +1,1 @@
+function e(e,t,n){let r=e&&typeof e==`object`?e:{},i=t&&typeof t==`object`?t:{},a={...n&&typeof n==`object`?n:{}};for(let e of Object.keys(r))r[e]!==i[e]&&(a[e]=r[e]);return a}export{e as t};

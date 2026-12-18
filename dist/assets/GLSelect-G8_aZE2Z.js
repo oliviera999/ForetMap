@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime-BLXQ4ufn.js";import{en as t}from"./icons-BHoLWBGt.js";import{t as n}from"./classNames-BbNYxRS4.js";import{t as r}from"./react-vendor-CHwikKxE.js";var i=e(t()),a=r(),o=i.forwardRef(function({className:e=``,children:t,...r},i){return(0,a.jsx)(`select`,{ref:i,className:n(`gl-select`,e),...r,children:t})});export{o as t};
