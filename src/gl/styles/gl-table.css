@@ -103,10 +103,6 @@
 /* Carte du moment : une carte de jeu posée sur la table, fond parchemin. */
 .gl-table .gl-tenir-moment__carte,
 .gl-table .gl-tenir-moment__lignes li {
-  --gl-surface: var(--gl-parchemin);
-  --gl-surface-muted: var(--gl-parchemin);
-  --gl-color-text: var(--gl-encre);
-  --gl-color-text-muted: var(--gl-encre-douce);
   border-color: var(--gl-filet);
   background: var(--gl-parchemin-grain), var(--gl-parchemin);
   color: var(--gl-encre);
@@ -184,10 +180,6 @@
   color: var(--gl-parchemin);
 }
 .gl-table .gl-tenir-tiroir__corps {
-  --gl-surface: var(--gl-parchemin);
-  --gl-surface-muted: var(--gl-parchemin);
-  --gl-color-text: var(--gl-encre);
-  --gl-color-text-muted: var(--gl-encre-douce);
   margin: 0 var(--gl-space-2) var(--gl-space-2);
   border-radius: 6px;
   background: var(--gl-parchemin-grain), var(--gl-parchemin);
@@ -338,8 +330,8 @@
   padding: 4px var(--gl-space-3) 4px 4px;
   border: 1px solid var(--gl-laiton-bord);
   border-radius: var(--gl-radius-pill);
-  background: transparent;
-  color: inherit;
+  background: var(--gl-parchemin);
+  color: var(--gl-encre);
   font: inherit;
   font-weight: var(--fw-bold);
   cursor: pointer;
@@ -390,6 +382,80 @@
   .gl-table .gl-topbar--table .gl-user-name {
     max-width: 7rem;
   }
+}
+/*
+ * ── Le bandeau du compte (chantier « projection », lot charte-1, `DEC-161`) ──
+ * Le même bandeau que la tablette et la veillée : le bois, la marque sur une plaque de titre,
+ * les onglets en plaques. Une plaque, c'est un onglet, un filtre (`gl-charte.css`) ou la barre
+ * du bas : parchemin cerclé de laiton ; l'onglet ouvert, du laiton en relief. Aucun texte sur le
+ * bois. Sur « Le chemin », le bandeau de l'équipe se loge dans celui du compte
+ * (`.gl-topbar__bandeau`) : un seul bandeau.
+ */
+.gl-table .gl-topbar--table {
+  border-bottom: 3px solid var(--gl-chene-ombre);
+  background: var(--gl-table-bois);
+}
+.gl-table :is(.gl-topbar--table .gl-tab, .gl-bottom-nav) {
+  border: 1px solid var(--gl-laiton-bord);
+  border-radius: 8px;
+  background: var(--gl-parchemin);
+  color: var(--gl-encre);
+}
+.gl-table :is(.gl-topbar--table .gl-brand-title, .gl-tab.is-active, .gl-bottom-nav-item.is-active) {
+  border: 1px solid var(--gl-laiton-bord);
+  border-bottom-width: 3px;
+  border-radius: 8px;
+  background: var(--gl-laiton);
+  color: var(--gl-grave);
+  text-shadow: var(--gl-grave-ombre);
+  box-shadow:
+    inset 0 1px 0 var(--gl-reflet),
+    0 2px 4px var(--gl-ombre);
+}
+.gl-table .gl-topbar--table .gl-brand-title {
+  padding: 4px 12px;
+}
+.gl-table .gl-bottom-nav {
+  border-width: 3px 0 0;
+  border-radius: 0;
+}
+.gl-table .gl-bottom-nav-item {
+  color: var(--gl-encre);
+}
+.gl-table .gl-topbar--table:has(.gl-topbar__bandeau:not(:empty)) {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+}
+.gl-table .gl-topbar__bandeau {
+  grid-column: 1 / -1;
+}
+/* Le compte prend la place qui reste et s'y raccourcit (le nom, seul). */
+.gl-table .gl-topbar--table:has(.gl-topbar__bandeau:not(:empty)) .gl-user--table {
+  margin-inline-start: 0;
+  justify-content: flex-end;
+}
+.gl-table .gl-topbar__bandeau:empty {
+  display: none;
+}
+.gl-table .gl-topbar__bandeau .gl-tenir-bandeau {
+  border: 1px solid var(--gl-laiton-bord);
+  border-bottom-width: 3px;
+  border-radius: 8px;
+}
+.gl-app--ecran-equipe.gl-table .gl-tenir-ecran:not(:has(> .gl-tenir-bandeau)) {
+  grid-template-rows: minmax(0, 1fr);
+}
+/* La page d'un onglet : une feuille de parchemin posée sur la table. « Mon sac » et l'écran
+   d'équipe ont leur matière. */
+.gl-app.gl-table {
+  background: var(--gl-table-bois);
+}
+.gl-app.gl-table:not(.gl-app--ecran-equipe) .gl-main:not(:has(.gl-seuil)) {
+  margin-block: 12px;
+  border: 1px solid var(--gl-filet);
+  border-radius: 14px;
+  background: var(--gl-parchemin-grain), var(--gl-parchemin);
+  box-shadow: var(--gl-ombre-carte);
 }
 /*
  * Pseudo long (chantier « finitions », DEC-124) : c'est le nom, et lui seul, qui se raccourcit
@@ -446,7 +512,9 @@
 
 /* Une seule couche de matière sur un petit écran : bois uni, cadres minces. */
 @media (max-width: 640px) {
-  .gl-tenir-ecran.gl-table {
+  .gl-tenir-ecran.gl-table,
+  .gl-app.gl-table,
+  .gl-table .gl-topbar--table {
     --gl-cadre-largeur: 6px;
     background: var(--gl-table-bois-uni);
   }
@@ -495,11 +563,6 @@
 .gl-projection.gl-table {
   --gl-table-corps: 22px;
   --gl-table-petit: 17px;
-  --gl-surface: var(--gl-parchemin);
-  --gl-surface-muted: var(--gl-parchemin);
-  --gl-color-text: var(--gl-encre);
-  --gl-color-text-muted: var(--gl-encre-douce);
-  --gl-border: var(--gl-filet);
   background: var(--gl-table-bois);
   color: var(--gl-encre);
 }
@@ -605,10 +668,6 @@
 }
 .gl-auth.gl-table .gl-auth-card,
 .gl-parents-demo.gl-table > * {
-  --gl-surface: var(--gl-parchemin);
-  --gl-surface-muted: var(--gl-parchemin);
-  --gl-color-text: var(--gl-encre);
-  --gl-color-text-muted: var(--gl-encre-douce);
   border: 1px solid var(--gl-filet);
   border-radius: 14px;
   background: var(--gl-parchemin-grain), var(--gl-parchemin);

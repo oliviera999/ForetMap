@@ -12,13 +12,19 @@ import { useGlTenirEquipe } from '../../hooks/useGlTenirEquipe.js';
 import { useGlTenirRetour } from '../../hooks/useGlTenirRetour.js';
 import { useGlTenirTiroir } from '../../hooks/useGlTenirTiroir.js';
 import { useGlTempsReelCoupe } from '../../hooks/useGlTempsReelCoupe.js';
+import { createPortal } from 'react-dom';
 import { GLTenirBandeau } from './GLTenirBandeau.jsx';
 import { GLTenirMoment } from './GLTenirMoment.jsx';
 import { useGlTenirDes } from './GLTenirDes.jsx';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js';
 import { GLTenirTiroir } from './GLTenirTiroir.jsx';
 import { OLU_LIGNE_COMPTES } from '../../constants/tenirTextes.js';
-import { peupleDeLEquipe, tableDeJeuActive, useGlTableDeJeu } from '../../utils/glTableDeJeu.js';
+import {
+  peupleDeLEquipe,
+  tableDeJeuActive,
+  useGlTableDeJeu,
+  useGlTableSurLeCorps,
+} from '../../utils/glTableDeJeu.js';
 import { useGlOverlay } from '../../utils/glOverlayQueue.js';
 import { biomeDuChapitre, mondeEnCours, racineDuMonde } from '../../utils/glMondeDeLaTable.js';
 import { useGlTourSons } from '../../hooks/useGlTourSons.js';
@@ -113,10 +119,16 @@ export function GLTenirEcranEquipe({
    * relit (tour, carnet, état de la partie) sans être remonté, la saisie en cours reste.
    */
   relecture = 0,
+  /**
+   * « Le chemin » du compte d'un élève (lot charte-1, `DEC-161`) : l'élément du bandeau du compte
+   * (`GLTopBar`) où le bandeau de l'équipe se loge, pour n'en montrer qu'un. `null` : à sa place.
+   */
+  emplacementBandeau = null,
 }) {
   // La table de jeu (lot ecrans-7) : sur la tablette et le compte d'un élève, jamais au poste
   // du prof (la console reste l'outil ForêtMap, décision 34).
   const table = useGlTableDeJeu(!agirPourEquipe && tableDeJeuActive(modules));
+  useGlTableSurLeCorps(table.active);
   // La couleur du monde en cours et la nuit polaire (lot ecrans-11) : le monde de la musique,
   // celui de la case la plus avancée jamais atteinte. Table éteinte ou poste du prof : rien.
   const markersDeLaPartie = gameState?.markers;
@@ -445,6 +457,27 @@ export function GLTenirEcranEquipe({
       ? cloneElement(board, { gameState: { ...board.props.gameState, teams: jetDes.teams } })
       : board;
 
+  const bandeauDeLEquipe = (
+    <GLTenirBandeau
+      team={team}
+      round={round}
+      sablier={sablier}
+      membres={mates}
+      boursesMasquees={agirPourEquipe}
+      tiroirOuvert={tiroir.ouvert}
+      tiroirId={tiroirId}
+      nouveaute={tiroir.nouveau}
+      onTiroir={tiroir.basculer}
+      reconnexion={tempsReelCoupe || !!etatPerime}
+      onReconnecter={relire}
+      occupe={occupe}
+      table={table.active}
+      auTableau={auTableauHorsPoste}
+    />
+  );
+  const bandeauLoge =
+    emplacementBandeau && table.active ? createPortal(bandeauDeLEquipe, emplacementBandeau) : null;
+
   return (
     <section
       className={`gl-tenir-ecran${tablette ? ' gl-tenir-ecran--tablette' : ''}${
@@ -458,22 +491,7 @@ export function GLTenirEcranEquipe({
       data-surface={tenir.surface || undefined}
       data-poste={agirPourEquipe ? 'true' : undefined}
     >
-      <GLTenirBandeau
-        team={team}
-        round={round}
-        sablier={sablier}
-        membres={mates}
-        boursesMasquees={agirPourEquipe}
-        tiroirOuvert={tiroir.ouvert}
-        tiroirId={tiroirId}
-        nouveaute={tiroir.nouveau}
-        onTiroir={tiroir.basculer}
-        reconnexion={tempsReelCoupe || !!etatPerime}
-        onReconnecter={relire}
-        occupe={occupe}
-        table={table.active}
-        auTableau={auTableauHorsPoste}
-      />
+      {bandeauLoge || bandeauDeLEquipe}
       <div className="gl-tenir-ecran__corps">
         {/* Pendant une question (case, zone ou lecture d'une page), le plateau se floute et sort
             de l'arbre d'accessibilité : la réponse ne se lit pas sur le dessin (décision 27,

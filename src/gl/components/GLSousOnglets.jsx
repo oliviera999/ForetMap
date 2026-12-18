@@ -1,3 +1,4 @@
+import '../styles/gl-charte.css';
 /**
  * Barre de sous-onglets d'un regroupement de la navigation (« Le carnet », « La nature », « La
  * caravane », « Comprendre le jeu »). Elle ne montre que les sous-onglets qu'on lui donne : un

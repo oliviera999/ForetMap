@@ -5,6 +5,7 @@ import {
 } from '../../../shared/foodWebEdgeStyle.js';
 import { decoderEntites } from './veilleeTextes.js';
 import { GLPicto, GL_PICTOS } from '../GLPicto.jsx';
+import { GLButton } from '../ui/GLButton.jsx';
 
 /**
  * Trait d'un lien « incertain » : la convention du réseau trophique de l'app (tirets courts et
@@ -245,14 +246,16 @@ export function GLTrameBoard({
                         <span className="gl-hint"> · {f.message}</span>
                       ) : null}
                       {retirable(f) ? (
-                        <button
+                        <GLButton
                           type="button"
+                          variant="ghost"
+                          size="sm"
                           className="gl-trame-fleche__retirer"
                           onClick={() => onRetirer?.(f.de, f.vers)}
                           aria-label={`Retirer la flèche de la carte « ${nom.get(f.de)} » vers la carte « ${nom.get(f.vers)} »`}
                         >
                           retirer
-                        </button>
+                        </GLButton>
                       ) : null}
                     </li>
                   ))}
@@ -361,14 +364,16 @@ export function GLTrameBoard({
                 <strong>{nom.get(f.de)}</strong> → <strong>{nom.get(f.vers)}</strong>
                 {f.message ? <span className="gl-hint"> · {f.message}</span> : null}
                 {retirable(f) ? (
-                  <button
+                  <GLButton
                     type="button"
+                    variant="ghost"
+                    size="sm"
                     className="gl-trame-fleche__retirer"
                     onClick={() => onRetirer?.(f.de, f.vers)}
                     aria-label={`Retirer la flèche de la carte « ${nom.get(f.de)} » vers la carte « ${nom.get(f.vers)} »`}
                   >
                     retirer
-                  </button>
+                  </GLButton>
                 ) : null}
               </li>
             ))}

@@ -1,3 +1,4 @@
+import '../styles/gl-charte.css';
 import { DialogShell } from '../../components/DialogShell.jsx';
 import { GLGemme } from './GLGemme.jsx';
 import { MascotSpeaker } from '../../shared/components/MascotSpeaker.jsx';

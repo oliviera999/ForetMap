@@ -1,3 +1,4 @@
+import '../styles/gl-charte.css';
 import { DialogShell } from '../../components/DialogShell.jsx';
 import { GLProfileEditor } from './GLProfileEditor.jsx';
 import { GLButton } from './ui/GLButton.jsx';

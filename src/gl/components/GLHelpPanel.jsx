@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { GLOluMedaillonPeint } from './GLOluMedaillonPeint.jsx';
+import { GLButton } from './ui/GLButton.jsx';
 import { renderGlHelpBody } from './glHelpBody.jsx';
 
 const STORAGE_PREFIX = 'gl_help_seen:';
@@ -45,8 +46,9 @@ export function GLHelpPanel({ helpKey, title, body, defaultOpen = true }) {
           <GLOluMedaillonPeint className="gl-help-panel__portrait" />
           <span>{title || 'Aide'}</span>
         </strong>
-        <button
-          type="button"
+        <GLButton
+          variant="secondary"
+          size="sm"
           onClick={() => {
             setOpen((v) => !v);
             if (!seen) {
@@ -56,7 +58,7 @@ export function GLHelpPanel({ helpKey, title, body, defaultOpen = true }) {
           }}
         >
           {open ? 'Masquer' : 'Voir l’aide'}
-        </button>
+        </GLButton>
       </header>
       {open ? <div className="gl-help-panel-body">{renderGlHelpBody(body)}</div> : null}
     </aside>
