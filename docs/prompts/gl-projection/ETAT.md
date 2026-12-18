@@ -37,16 +37,16 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-projection-integr
 | `coherence-1` | coherence | 2 | — | fumée | Opus, moyen | fusionné (`4037b75de`) |
 | `mascottes-2` | coherence | 2 | `coherence-1` | fumée | Opus, moyen | fusionné (`3affec3f6`) |
 | `icones-1` | coherence | 2 | `mascottes-2` | fumée | Opus, moyen | fusionné (`3affec3f6`) ; reprise 1 fusionnée (`b7ed00945`) |
-| `charte-1` | charte | 3 | tous les autres | fumée | Opus, élevé | à faire |
+| `charte-1` | charte | 3 | tous les autres | fumée | Opus, élevé | en cours (lancé le 18/12) |
 
-Sessions de lot lancées : 14 sur 15. Reprises lancées : 2 sur 3.
+Sessions de lot lancées : 15 sur 15. Reprises lancées : 2 sur 3.
 
 ## Vagues
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 6 / 6 | #881 (créneau du jeudi levé par Oliv à 13 h 20 : « Non c'est bon vas-y. On ne joue pas actuellement ») | `611c2ce` | v1.284.0 (`33fde2e`, 13 h 27) | v1.284.0 (13 h 32) |
-| 2 | 8 / 8 | | | | |
+| 2 | 8 / 8 | #882 (17/12, 20 h 41) | `bd66d80` | v1.285.0 (`4e5e40c`, 20 h 42) | v1.285.0 (20 h 46) |
 | 3 | 0 / 1 | | | | |
 
 ## Mesures de départ du banc
@@ -117,12 +117,16 @@ Alertes : seulement des avertissements (attendus d'équilibrage ci-dessus, 200 m
   20 clés `carte_*` ; **7 images gardées en PNG** (posées le 08/12 : `cadre_gnome`, `cadre_licorne`, `olu_portrait`,
   `sac_gnome_ferme`, `sac_gnome_ouvert`, `sac_licorne_ferme`, `sac_licorne_ouvert`), donc différentes du PNG livré :
   gardées comme prévu.
+- Vague 2 (lu le 18/12) : v1.285.0, révision `4e5e40c`, schéma 414 / 414 (`414_gl_roles_du_jour` passée par le
+  déploiement) ; catalogues : aucun écart (rien de nouveau à synchroniser) ; `platform.brand` : trois vignettes
+  (`card_world`, `card_rules`, `card_spells`), toutes avec image, aucune carte « Image de test ».
 
 ## Écritures en prod
 
 | Heure | Outil, action | Avant | Après |
 | --- | --- | --- | --- |
 | — | Vague 1 : aucune écriture (rien en attente) | | |
+| — | Vague 2 : aucune écriture (rien en attente) | | |
 
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 

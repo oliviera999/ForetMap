@@ -50,3 +50,24 @@ compte), tests UI et e2e, `docs/reference/gl/*` si une capture y figure, `change
 
 Tous les écrans élève dans un seul habillage, captures avant / après, plus aucun bouton principal sarcelle côté élève,
 tests et banc verts.
+
+## Recalé après les vagues 1 et 2 (orchestratrice, 18/12/2026)
+
+Les quatorze autres lots sont sur `main` (v1.285.0, PR #881 et #882). Lis la section « Ce que les lots suivants
+doivent savoir » des rapports `docs/prompts/gl-projection/rapports/*.md` que ce lot touche, en particulier `css-1`,
+`coherence-1`, `cartes-1`, `roles-1`, `icones-1` et `allege-2`. Pour tous :
+- Un style du jeu connecté va dans `gl-tenir.css`, `gl-table.css` ou une feuille chargée à la demande, jamais dans ce
+  que charge l'écran de connexion (CSS 224,2 / 228 Ko ; JS 358,3 / 363). Ces deux feuilles l'emportent sur les
+  feuilles partagées (`.shared-btn`…) à précision égale. Les jetons de `.gl-table` sont à la fin de `gl-theme.css`.
+  Shell connecté : JS 922,3 / 950 Ko, CSS 340 / 342 Ko (`tests/gl-shell-lazy.test.js`) : 2 Ko de marge en CSS — un
+  habillage commun doit remplacer des règles, pas s'y ajouter.
+- Le flou derrière une question est le jeton `var(--gl-flou-question)`.
+- `allege-2` : les panneaux, onglets et écrans du compte sont chargés à la demande
+  (`src/gl/components/glMorceauxADemande.js`) : leurs feuilles aussi ; vérifie l'ordre des feuilles en build de prod.
+- Les icônes passent par `GLPicto` (émoji en repli) ; les mascottes par `GLMascotAvatar` avec `imageSrc`.
+- La console du prof et l'administration gardent l'habillage du site (`DEC-161`).
+- Le shell exporte `DB_NAME=foretmap_test`, que dotenv n'écrase pas : exporte `DB_NAME` et `TEST_DB_NAME` à tes bases
+  dédiées. Le scratchpad est partagé : travaille dans un sous-dossier au nom du lot. Ne fais pas tourner `npm test`,
+  les e2e et le banc en même temps. Restaure `docs/captures/` après les e2e, sauf tes captures.
+- Échec connu hors chantier : `e2e/a11y.spec.js`, `label-content-name-mismatch` sur `.user-badge` ForêtMap (déjà sur
+  `main` avant le chantier) ; l'a11y des écrans G&L passe et doit continuer à passer.
