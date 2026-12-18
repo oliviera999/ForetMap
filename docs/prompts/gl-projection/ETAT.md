@@ -37,9 +37,9 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-projection-integr
 | `coherence-1` | coherence | 2 | — | fumée | Opus, moyen | fusionné (`4037b75de`) |
 | `mascottes-2` | coherence | 2 | `coherence-1` | fumée | Opus, moyen | fusionné (`3affec3f6`) |
 | `icones-1` | coherence | 2 | `mascottes-2` | fumée | Opus, moyen | fusionné (`3affec3f6`) ; reprise 1 fusionnée (`b7ed00945`) |
-| `charte-1` | charte | 3 | tous les autres | fumée | Opus, élevé | en cours (lancé le 18/12) |
+| `charte-1` | charte | 3 | tous les autres | fumée | Opus, élevé | partielle (`28ce833`) ; reprise 3 en cours (18/12) |
 
-Sessions de lot lancées : 15 sur 15. Reprises lancées : 2 sur 3.
+Sessions de lot lancées : 15 sur 15. Reprises lancées : 3 sur 3.
 
 ## Vagues
 
@@ -94,6 +94,7 @@ Alertes : seulement des avertissements (attendus d'équilibrage ci-dessus, 200 m
 | 19 h 45 | `roles-1` | `6b50ba3e4` | fumée vert (EU 10/10, MA 5/5, attendus = départ) | migration `414_gl_roles_du_jour.sql` (rôles de l'élève dans une colonne `SET`) ; trois e2e d'autres lots adaptés (prénom sur la plaque, moment des rôles) ; signale deux échecs hors lot → reprises : `test:content` `gl-medias-table` (clés `GL_icone_*` d'`icones-1` sans fichier) et e2e `gl-tenir-indices` (plaque du rôle enveloppée par `cartes-1`) ; règles § 3 « jamais un nom d'élève » à la projection devenu faux (proposition au rapport) |
 | après reprise | `icones-1` (reprise 1) | `b7ed00945` | sans objet (moteur non touché) | `tests/content/gl-medias-table.test.js` accepte les clés `GL_icone_*` listées dans `ICONES_A_FAIRE.md` ; garde vérifiée (clé inventée → rouge) ; `test:content` 318/0 |
 | après reprise | `cartes-1` (reprise 2) | `a9ce0e8ae` | non relancé (balisage seul) | `data-testid="gl-tenir-role-ligne"`, contrat de `gl-tenir-indices` et du test UI ; e2e de projection et tablette verts ; reste rouge : `gl-tenir-indices.spec.js:382` exige « Secrétaire » absent du tiroir « L'équipe » (`DEC-106`, « plus de phrase de rôle ») alors que la fiche `roles-1` (`DEC-159`) y met la liste des rôles du jour → assertion resserrée à la clôture de vague |
+| 18/12 | `charte-1` | — | fumée vert | **partielle** : habillage de la table de jeu sur tous les écrans d'élève (bois, plaques, parchemin, bouton principal or), console et ForêtMap inchangés ; reste : `<button>` natifs côté élève pas encore par `GLButton` (1 converti, habillés par CSS) → reprise 3 ; CSS shell connecté 341,8 / 342 Ko ; `npm test` coupé à 5 233 tests (échecs `api.test.js`, `mcp-domain-ops.test.js` à comparer à `main`) |
 
 ## Questions pour Oliv
 
