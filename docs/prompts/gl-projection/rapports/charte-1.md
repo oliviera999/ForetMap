@@ -2,16 +2,20 @@
 
 ## État
 
-`partielle` — l'habillage commun est posé et appliqué à tous les écrans d'élève relevés (compte, tablette,
-téléphone, connexion, feuilles), « Mon sac » prend la page, « Le chemin » n'a plus qu'un bandeau, plus aucun bouton
-principal sarcelle côté élève. Reste partiel : le passage des `<button>` natifs côté élève par `GLButton` (un seul
-converti, voir « Étapes écartées »). Banc vert, tests verts.
+`faite` (reprise du 18/12) — l'habillage commun est posé et appliqué à tous les écrans d'élève relevés (compte,
+tablette, téléphone, connexion, feuilles), « Mon sac » prend la page, « Le chemin » n'a plus qu'un bandeau, plus aucun
+bouton principal sarcelle côté élève, et les boutons d'action d'élève passent par `GLButton` (voir « Reprise ») ; les
+`<button>` natifs restants côté élève sont des onglets, filtres, cartes, lignes et boutons-icônes, listés avec leur
+raison. Banc vert, tests verts (échecs de `npm test` tous hors lot, constatés aussi sur `origin/main`).
 
 ## Commits
 
 - `e801fb605` chore(gl): charte-1 — relevé des écrans d'élève et captures avant (étape 1)
 - `96856c5be` feat(gl): charte-1 — un seul habillage pour les écrans d'élève, la table de jeu (étapes 2, 3 et 5)
-- commit du rapport (ce fichier)
+- `28ce833d6` docs(gl): charte-1 — rapport du lot
+- Reprise : fusion de `origin/claude/gl-projection-integration` (`a912cb31f`, docs seulement) ;
+  `46074f524` fix(gl): charte-1 — les boutons d'action d'élève passent par GLButton (DEC-162) ;
+  `32508988c` chore(gl): charte-1 — captures après de « Mon sac », changelog ; commit de ce rapport.
 
 ## Étapes livrées
 
@@ -83,11 +87,7 @@ Mêmes écrans, mêmes noms, mêmes formats. Planche avant / après (même nom d
 
 ## Étapes écartées (raison)
 
-- **`<button>` natifs → `GLButton`** : un seul converti (`GLHelpPanel`). Il en reste 158 dans `src/gl` (admin compris) ;
-  côté élève ce sont surtout des onglets, filtres, cartes et boutons-icônes, que l'habillage couvre par CSS (plaques,
-  `<button>` des formulaires en or). Les passer un à un par `GLButton` touche des dizaines de fichiers et leurs tests
-  de sélecteurs : je ne l'ai pas fait dans ce lot (budget de contexte), à reprendre (liste par `git grep -c "<button"
-  -- 'src/gl/**/*.jsx'`, en commençant par `GLSeuilView`, `GLSeleneCarnetView`, `GLMarketView`, `GLVitalityDisplay`).
+- **`<button>` natifs → `GLButton`** : fait à la reprise (voir « Reprise »).
 - **Compte à rebours dans le bouton désactivé** (« Valider · 6 s ») : c'est un texte (couloir `coherence-1`), non
   touché.
 
@@ -113,6 +113,10 @@ Mêmes écrans, mêmes noms, mêmes formats. Planche avant / après (même nom d
   `banner`, trois rangs de bouton sous la table seulement, `gl-charte.css` hors du shell).
 - Nouveau sélecteur : `.gl-topbar__bandeau` (une `<section>`), `body.gl-body--table`.
 - `e2e/gl-table-de-jeu.spec.js` (`getByRole('banner')` sur le compte pendant un tour) : vert grâce à la `<section>`.
+- Reprise : classes retirées `.gl-seuil__sfx`, `.gl-loupe__btn`, `.gl-logout` (menu du compte d'un élève seulement) ;
+  les boutons gardent leur nom accessible, leurs `aria-*` et leurs test-id. Assertions ajoutées (`gl-btn--secondary`
+  ou `gl-btn--ghost`) dans `GLSeuilView`, `GLTopBar`, `GLLoupeButton`, `GLMarcheDeuxPortes`, `GLTrameBoard`
+  (`tests-ui/gl/`).
 
 ## Migrations
 
@@ -125,7 +129,7 @@ arrêt, 0 réponse 5xx, aucune violation, aucune bourse d'une autre équipe, auc
 `partGnomes`, `equipesSousVoile`, `carnetComplet`, `doublePlafond` selon les plateaux, déjà manqués au départ ; rien
 en plus (le lot ne touche pas au moteur).
 
-## Vérifications
+## Vérifications (premier passage ; voir « Reprise » pour l’état final)
 
 - `npm run lint`, `npm run format:check` : verts. `npm run test:ui` : 975 fichiers, 8 263 tests verts.
 - `npm test` : coupé par mon délai à 25 min (5 233 tests passés) ; 4 échecs hors G&L et hors de ce lot
@@ -143,6 +147,100 @@ en plus (le lot ne touche pas au moteur).
 - `gl-table-contraste`, `gl-table-typographie` : verts.
 - Relecture : pas de sous-agent lançable ici ; grille `gl-relecteur-garde-fous` appliquée au diff : aucun texte
   d'élève nouveau ni changé (seul « Voir l'aide », inchangé, passe par `GLButton`). Pas de contenu scientifique.
+
+## Reprise (18/12)
+
+Demande : passer par `GLButton` les boutons d'action des écrans d'élève ; relancer `npm test` en entier ; fusionner
+l'intégration ; banc, e2e, `test:ui`, lint, format, `check:bundle`.
+
+### Boutons convertis (`GLButton`, rangs de `DEC-162`)
+
+| Écran | Bouton | Rang |
+| --- | --- | --- |
+| Mon sac (`GLSeuilView`) | « Sons activés / Sons coupés » (`aria-pressed` gardé) | secondaire (contour de laiton) |
+| Barre du compte (`GLTopBar`, menu sous le nom) | « Mon profil », « Déconnexion » (étaient sarcelle pleine) | secondaire |
+| Question (`GLLoupeButton`, dans `GLQcmModal` / `GLQcmPopover`) | « Loupe » | secondaire |
+| Marché (`GLMarketView`) | « Les annonces » (`aria-expanded` gardé) | discret (lien) |
+| Défis de la Trame (`GLTrameBoard`, deux listes) | « retirer » (nom accessible inchangé) | discret |
+
+Déjà par `GLButton` avant la reprise : tous les boutons d'action de la tablette, du tiroir, de la veillée, de « Mon
+sac » (« Lancer », « Rejoindre le chemin », « Fermer »), du Marché, des feuilles, et « Voir l'aide ».
+
+Les règles CSS que ces boutons portaient à la main sont **retirées** (`.gl-seuil__sfx`, `.gl-loupe__btn`, le corps de
+`.gl-marche-lien`, celui de `.gl-trame-fleche__retirer`) : `check:bundle` après la reprise, **shell connecté CSS 341,8
+→ 341,3 Ko** (plafond 342), JS 923 → 922,9 Ko ; **connexion G&L CSS 225,2 → 224,9 Ko** (plafond 228), JS 358,5 Ko.
+
+Seul changement visible (captures `apres/compte-mon-sac-*` refaites, les autres inchangées à l'œil) : « Sons activés »
+passe de la pastille au bouton cerclé de laiton. « Mon profil » / « Déconnexion » (menu ouvert, hors captures)
+passent du sarcelle plein au contour de laiton ; la Loupe, du pastel ocre au contour de laiton ; « Les annonces » et
+« retirer » prennent l'encre et le soulignement du rang discret.
+
+### `<button>` natifs gardés côté élève, et pourquoi
+
+Ce ne sont pas des boutons d'action au sens de `DEC-162` ; l'habillage les couvre déjà par CSS.
+
+- **Onglets et interrupteurs à plaques** : `GLMobileNav` (barre basse et « Plus »), `GLSousOnglets`,
+  `GLBiodiversityView`, `GLEcosystemsView`, catégories de `GLSpellCatalog`, biomes de `GLSpeciesCatalog`, onglets de
+  `GLMarketView`, les deux ordres de lecture de `GLSeleneCarnetView` (`.gl-subtabs`, plaques de `gl-charte.css`).
+- **Filtres** : « Toutes / Trouvées / Endormies » de `GLSeleneCarnetView` (plaques).
+- **Cartes et lignes cliquables** : pages du carnet (`GLSeleneCarnetView`), « Ce soir, tu peux… », gestes et lignes
+  repliées de `GLSeuilView` / `GLSeuilBadges`, échanges en cours (`GLMarketView`), portes du Marché
+  (`GLMarketPlacePanels`), tuiles d'espèces et de sorts (`GLSpeciesCatalog`, `GLSpellCatalog`,
+  `GLSpellCastPickers`), mots des glossaires (`GLGlossaryView`, `GLLoreGlossaryView`), tutoriels
+  (`GLTutorialsView`), équipes du choix d'équipe (`GLClassLinkEntry`), tuiles, colonnes et choix de prédiction de la
+  veillée (`GLDefiPlayer`, cartes de `GLTrameBoard`), pages à lire de la projection, pions et figurines du plateau
+  (`GLGameBoard`, `GLBoardMascot`).
+- **Pastilles de mot** (`.gl-glossary-chip`) : `GLQcmModal`, `GLQcmPopover`, `GLSpeciesDetailModal`,
+  `GLGlossaryPopover`.
+- **Boutons-icônes et commandes du plateau** : bourse de la barre (`GLVitalityDisplay`, `GLVitalityBadge`, un
+  compteur qui ouvre la bourse), cloche (`GLNotificationsCenter`), « Comprendre le jeu » du bandeau (`GLHelpDock`,
+  plaque ou icône peinte), médaillon et nom du compte (`gl-compte__bouton`), dés (`GLVirtualDicePopover` : − et +),
+  zoom et « Recentrer » du plateau (`GLPctMapCanvas`).
+- **Liens discrets de la connexion** (`.gl-auth-lien`, `GLAuthView`) : ils sont déjà le rang discret de `DEC-162`
+  (`DEC-112`) et prennent l'encre de la carte ou de la pastille où ils sont posés ; `GLButton` « ghost » les
+  grossirait (graisse, marge, 48 px) et leur imposerait l'encre de la table, sans les rapprocher de `DEC-162`, en
+  ajoutant des surcharges à la feuille de connexion.
+- **« Passer l'intro »** (`GLIntroOverlay`) et l'écran d'attente du kiosque (`GLKioskAttractOverlay`) : posés sur le
+  noir de la cinématique, hors de la table ; un rang de parchemin y serait illisible.
+- `GLVitalityDisplay` : ses boutons − / + (`GLVitalityAdjustButtons`) ne servent qu'à l'administration (feuille des
+  équipes) ; rien à changer côté élève.
+
+Console du prof et administration : inchangées (le sablier réglable, la présence, l'interrupteur de la projection,
+« Menu » du mode séance, les éditeurs gardent leurs boutons).
+
+### `npm test` en entier (sans limite de temps)
+
+7 928 tests, 7 921 verts, 5 échecs, 2 sautés (30 min). Aucun ne touche au lot (aucun code serveur changé) :
+
+| Échec | Fichier | Sur `origin/main` ? |
+| --- | --- | --- |
+| « GET /api/tasks côté élève expose assigned_count global » (tâche absente de la liste) | `tests/api.test.js` | **oui** : `origin/main` (`4e5e40cfc`) sur la même base de test échoue au même test ; sur une base neuve, `origin/main` échoue à trois autres tests du même fichier (stats élève, journal de tâche : 400 à la création). Fichier sensible à l'état de la base, ForêtMap. |
+| « Relais média — validation des URL » et « téléchargement et cache » (403 au lieu de 200) | `tests/remote-media.test.js` | non, et ma branche non plus **hors de cette copie** : ils passent sur ma branche extraite ailleurs (`/tmp/…/br-wt`). Cause : le chemin de cette copie de travail contient `.claude/` (fichier « caché » que le serveur refuse de servir). Artefact de l'environnement. |
+| « Polices locales des fiches tutoriels » (404) | `tests/remote-media.test.js` | idem : passe sur ma branche hors du chemin `.claude/`. |
+
+`tests/mcp-domain-ops.test.js` : **vert** sur ma branche (suite entière et isolé) et sur `origin/main` ; l'échec
+`db_migration_status` du premier passage ne s'est pas reproduit.
+
+### Fusion de l'intégration
+
+`origin/claude/gl-projection-integration` avait bougé d'un commit de documentation (`a912cb31f`, `ETAT.md`) : fusionné,
+sans conflit, sans code.
+
+### Vérifications de la reprise
+
+- Banc (fumée) : `gl:sim:db`, `ensemble-unifie` (5 exéc., graine 14) et `multi-appareils` (5 exéc., graine 14) :
+  **vert** — toutes les exécutions « ok », 0 réponse 5xx, 0 fuite de bourse, aucune violation ni mot interdit.
+  Attendus manqués : `equipesSousVoile`, `carnetComplet`, `partGnomes`, `doublePlafond` selon les plateaux, déjà
+  manqués au départ ; rien en plus.
+- e2e (verrou) : `gl-market`, `gl-profile`, `gl-table-de-jeu`, `gl-tenir-defis-trame`, `gl-tenir-trame-ordre-main`,
+  `gl-mon-sac`, `gl-seuil`, `gl-cinq-onglets`, `gl-responsive-accessibility`, `gl-topbar-pseudo-long`,
+  `gl-table-connexion-vitrine`, `gl-tenir-tablettes` : **29 verts** ; relevé `gl-charte-1-captures` (phase `apres`)
+  vert. Captures des autres chantiers restaurées.
+- `npm run test:ui` : 975 fichiers, 8 263 tests verts (dont `gl-table-contraste`, `gl-table-typographie`,
+  `gl-charte-habillage`). `npm run lint` : 0 erreur ; `npm run format:check` : vert.
+- `NODE_ENV=production npm run build` + `npm run check:runtime` : conformes. `check:bundle` : chiffres ci-dessus.
+- Relecture : pas de sous-agent lançable ici ; grille `gl-relecteur-garde-fous` appliquée au diff : aucun texte
+  d'élève nouveau ni changé (les libellés convertis sont recopiés tels quels). Pas de contenu scientifique.
 
 ## Pour les règles
 
@@ -167,7 +265,11 @@ Rien à poser en prod.
 - Un composant qui affiche `.gl-subtabs` hors de `GLSousOnglets` importe `gl-charte.css` (sinon pastilles du site).
 - `GLTenirEcranEquipe` prend `emplacementBandeau` (élément) ; `GLTopBar` prend `emplacementBandeau` (ref de rappel).
   Le shell les relie sur « Le chemin », table allumée.
-- Budget du shell connecté : 341,8 / 342 Ko de CSS — il n'y a plus de marge : un style du compte va dans une feuille
-  chargée à la demande (`gl-charte.css` ou celle de l'écran).
-- Idées hors lot : passer les `<button>` natifs d'élève par `GLButton` ; le bandeau « Mon sac » (titre sur la toile)
+- Budget du shell connecté : 341,3 / 342 Ko de CSS après la reprise — presque plus de marge : un style du compte va
+  dans une feuille chargée à la demande (`gl-charte.css` ou celle de l'écran).
+- Un nouveau bouton d'action d'élève passe par `GLButton` (`primary` or, `secondary` laiton, `ghost` lien) : pas de
+  `<button>` natif habillé à la main ; un natif reste réservé aux onglets, filtres, cartes, lignes et icônes.
+- `npm test` dans une copie de travail sous `.claude/worktrees/` : `tests/remote-media.test.js` y échoue (chemin
+  « caché ») ; il passe ailleurs.
+- Idées hors lot : le bandeau « Mon sac » (titre sur la toile)
   pourrait prendre la plaque de titre ; le bloc « Comment fonctionne le marché ? » garde une teinte d'info rosée.
