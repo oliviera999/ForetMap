@@ -1,3 +1,4 @@
+import '../styles/gl-charte.css';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { lockBodyScroll } from '../../shared/platform/bodyScrollLock.js';
 import { createPortal } from 'react-dom';

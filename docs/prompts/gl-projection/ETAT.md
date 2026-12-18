@@ -37,17 +37,17 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-projection-integr
 | `coherence-1` | coherence | 2 | — | fumée | Opus, moyen | fusionné (`4037b75de`) |
 | `mascottes-2` | coherence | 2 | `coherence-1` | fumée | Opus, moyen | fusionné (`3affec3f6`) |
 | `icones-1` | coherence | 2 | `mascottes-2` | fumée | Opus, moyen | fusionné (`3affec3f6`) ; reprise 1 fusionnée (`b7ed00945`) |
-| `charte-1` | charte | 3 | tous les autres | fumée | Opus, élevé | à faire |
+| `charte-1` | charte | 3 | tous les autres | fumée | Opus, élevé | fusionné (`cafbd7236`, après reprise 3) |
 
-Sessions de lot lancées : 14 sur 15. Reprises lancées : 2 sur 3.
+Sessions de lot lancées : 15 sur 15. Reprises lancées : 3 sur 3.
 
 ## Vagues
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 6 / 6 | #881 (créneau du jeudi levé par Oliv à 13 h 20 : « Non c'est bon vas-y. On ne joue pas actuellement ») | `611c2ce` | v1.284.0 (`33fde2e`, 13 h 27) | v1.284.0 (13 h 32) |
-| 2 | 8 / 8 | | | | |
-| 3 | 0 / 1 | | | | |
+| 2 | 8 / 8 | #882 (17/12, 20 h 41) | `bd66d80` | v1.285.0 (`4e5e40c`, 20 h 42) | v1.285.0 (20 h 46) |
+| 3 | 1 / 1 | | | | |
 
 ## Mesures de départ du banc
 
@@ -94,6 +94,8 @@ Alertes : seulement des avertissements (attendus d'équilibrage ci-dessus, 200 m
 | 19 h 45 | `roles-1` | `6b50ba3e4` | fumée vert (EU 10/10, MA 5/5, attendus = départ) | migration `414_gl_roles_du_jour.sql` (rôles de l'élève dans une colonne `SET`) ; trois e2e d'autres lots adaptés (prénom sur la plaque, moment des rôles) ; signale deux échecs hors lot → reprises : `test:content` `gl-medias-table` (clés `GL_icone_*` d'`icones-1` sans fichier) et e2e `gl-tenir-indices` (plaque du rôle enveloppée par `cartes-1`) ; règles § 3 « jamais un nom d'élève » à la projection devenu faux (proposition au rapport) |
 | après reprise | `icones-1` (reprise 1) | `b7ed00945` | sans objet (moteur non touché) | `tests/content/gl-medias-table.test.js` accepte les clés `GL_icone_*` listées dans `ICONES_A_FAIRE.md` ; garde vérifiée (clé inventée → rouge) ; `test:content` 318/0 |
 | après reprise | `cartes-1` (reprise 2) | `a9ce0e8ae` | non relancé (balisage seul) | `data-testid="gl-tenir-role-ligne"`, contrat de `gl-tenir-indices` et du test UI ; e2e de projection et tablette verts ; reste rouge : `gl-tenir-indices.spec.js:382` exige « Secrétaire » absent du tiroir « L'équipe » (`DEC-106`, « plus de phrase de rôle ») alors que la fiche `roles-1` (`DEC-159`) y met la liste des rôles du jour → assertion resserrée à la clôture de vague |
+| 18/12 | `charte-1` | — | fumée vert | **partielle** : habillage de la table de jeu sur tous les écrans d'élève (bois, plaques, parchemin, bouton principal or), console et ForêtMap inchangés ; reste : `<button>` natifs côté élève pas encore par `GLButton` (1 converti, habillés par CSS) → reprise 3 ; CSS shell connecté 341,8 / 342 Ko ; `npm test` coupé à 5 233 tests (échecs `api.test.js`, `mcp-domain-ops.test.js` à comparer à `main`) |
+| 18/12 | `charte-1` (reprise 3) | `cafbd7236` | fumée vert | boutons d'action d'élève par `GLButton` (secondaire : « Sons activés », « Mon profil », « Déconnexion », Loupe ; discret : « Les annonces », « retirer ») ; onglets, filtres, cartes, boutons-icônes natifs (habillés par CSS) ; CSS shell 341,3 / 342, connexion 224,9 / 228 ; `npm test` entier : 5 échecs, aucun du lot (`api.test.js` « assigned_count » rouge aussi sur `main` ; `remote-media` dû au chemin `.claude/`) ; `mcp-domain-ops` vert |
 
 ## Questions pour Oliv
 
@@ -117,12 +119,16 @@ Alertes : seulement des avertissements (attendus d'équilibrage ci-dessus, 200 m
   20 clés `carte_*` ; **7 images gardées en PNG** (posées le 08/12 : `cadre_gnome`, `cadre_licorne`, `olu_portrait`,
   `sac_gnome_ferme`, `sac_gnome_ouvert`, `sac_licorne_ferme`, `sac_licorne_ouvert`), donc différentes du PNG livré :
   gardées comme prévu.
+- Vague 2 (lu le 18/12) : v1.285.0, révision `4e5e40c`, schéma 414 / 414 (`414_gl_roles_du_jour` passée par le
+  déploiement) ; catalogues : aucun écart (rien de nouveau à synchroniser) ; `platform.brand` : trois vignettes
+  (`card_world`, `card_rules`, `card_spells`), toutes avec image, aucune carte « Image de test ».
 
 ## Écritures en prod
 
 | Heure | Outil, action | Avant | Après |
 | --- | --- | --- | --- |
 | — | Vague 1 : aucune écriture (rien en attente) | | |
+| — | Vague 2 : aucune écriture (rien en attente) | | |
 
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 

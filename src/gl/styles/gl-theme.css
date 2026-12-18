@@ -7500,23 +7500,6 @@ fieldset .media-library-menu__gallery {
   margin: 6px 0;
 }
 
-.gl-loupe__btn {
-  min-height: 44px;
-  padding: 6px 14px;
-  border-radius: var(--gl-radius-pill);
-  border: 1px solid var(--gl-color-accent);
-  background: var(--gl-color-accent-soft);
-  color: var(--gl-color-primary);
-  font: inherit;
-  font-weight: var(--fw-semibold);
-  cursor: pointer;
-}
-
-.gl-loupe__btn:disabled {
-  opacity: 0.6;
-  cursor: progress;
-}
-
 .gl-loupe__hint,
 .gl-loupe__message {
   font-size: var(--text-sm);
@@ -7746,8 +7729,11 @@ fieldset .media-library-menu__gallery {
  * `GLTableBackdrop`) posent `.gl-table` et lisent le bois et le parchemin. La palette reste
  * déclarée une seule fois (cliquet de `tests/color-tokens-guard.test.js`). Doc et garde-fous de
  * la table : en tête de `gl-table.css`.
+ * `body.gl-body--table` (lot charte-1) : le compte d'un élève ; ses feuilles s'ouvrent hors de
+ * la racine (portails), elles lisent les mêmes jetons.
  */
-.gl-table {
+.gl-table,
+.gl-body--table {
   /* Bois : l'image en `cover`, centrée, sans répétition (sa vignette sombre n'est pas
      raccordable) ; repli : un dégradé radial brun. */
   --gl-table-bois-uni: #2b1d13;
@@ -7784,6 +7770,52 @@ fieldset .media-library-menu__gallery {
   --gl-filet: rgba(90, 59, 37, 0.35);
   --gl-reflet: rgba(255, 250, 230, 0.7);
   --gl-ombre-carte: 0 6px 18px var(--gl-ombre);
+}
+
+/*
+ * ── Un seul habillage pour l'élève (chantier « projection », lot charte-1, `DEC-161`) ──
+ * Sous une racine de la table et dans le compte d'un élève, les jetons du site prennent la
+ * matière de la table (parchemin, encre, filet), et un bouton a trois rangs (`DEC-162`) :
+ * principal en or et en relief (celui de « Lancer les dés »), secondaire en contour de laiton,
+ * discret en lien ; désactivé, le même, estompé. La console du prof et l'administration ne
+ * portent ni l'un ni l'autre : elles gardent l'habillage du site.
+ */
+:is(.gl-table, body.gl-body--table) {
+  --gl-surface: var(--gl-parchemin);
+  --gl-surface-muted: var(--gl-parchemin);
+  --gl-surface-elevated: var(--gl-parchemin);
+  --gl-color-text: var(--gl-encre);
+  --gl-color-text-muted: var(--gl-encre-douce);
+  --gl-color-link: var(--gl-color-primary);
+  --gl-border: var(--gl-filet);
+  /* Ocre sombre : AA sur le parchemin, et sous un texte clair. */
+  --gl-color-accent: color-mix(in srgb, var(--gl-laiton-bord) 70%, var(--gl-grave));
+  --gl-select-ink: var(--gl-grave);
+}
+:is(.gl-table, .gl-body--table)
+  :is(.gl-btn--primary, :where(.gl-form, .gl-inline-actions) button:not(.gl-btn, .gl-auth-lien)) {
+  border: 1px solid var(--gl-laiton-bord);
+  border-bottom-width: 3px;
+  background: var(--gl-laiton);
+  color: var(--gl-grave);
+  font-weight: var(--fw-bold);
+  text-shadow: var(--gl-grave-ombre);
+  box-shadow:
+    inset 0 1px 0 var(--gl-reflet),
+    0 3px 8px var(--gl-ombre);
+}
+:is(.gl-table, .gl-body--table) .gl-btn--secondary {
+  border-color: var(--gl-laiton-bord);
+  background: var(--gl-parchemin);
+  color: var(--gl-encre);
+}
+:is(.gl-table, .gl-body--table) .gl-btn--ghost {
+  border-color: transparent;
+  background: none;
+  color: var(--gl-encre);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  box-shadow: none;
 }
 
 /*
@@ -7837,10 +7869,6 @@ fieldset .media-library-menu__gallery {
 }
 .gl-auth.gl-table .gl-auth-card,
 .gl-parents-demo.gl-table > * {
-  --gl-surface: var(--gl-parchemin);
-  --gl-surface-muted: var(--gl-parchemin);
-  --gl-color-text: var(--gl-encre);
-  --gl-color-text-muted: var(--gl-encre-douce);
   border: 1px solid var(--gl-filet);
   border-radius: 14px;
   background: var(--gl-parchemin-grain), var(--gl-parchemin);

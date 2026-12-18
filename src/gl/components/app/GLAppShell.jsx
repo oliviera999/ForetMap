@@ -16,7 +16,11 @@ import {
   GL_COMPRENDRE_LABEL,
 } from '../../constants/app-runtime.js';
 import { isModuleEnabled } from '../../constants/modules.js';
-import { tableDeJeuActive, useGlTableDeJeu } from '../../utils/glTableDeJeu.js';
+import {
+  tableDeJeuActive,
+  useGlTableDeJeu,
+  useGlTableSurLeCorps,
+} from '../../utils/glTableDeJeu.js';
 import {
   readStoredGlTab,
   isGlAdminRole,
@@ -669,6 +673,12 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
   // Table de jeu (lot ecrans-7) : posée sur la racine du compte d'un élève, jamais pour le staff
   // ni pour un invité (vitrine, borne : lot ecrans-8). L'écran d'équipe la pose lui-même.
   const tableCompte = useGlTableDeJeu(!isGuest && !isStaff && tableDeJeuActive(modules));
+  // Un seul habillage (lot charte-1, `DEC-161`) : les feuilles d'un élève s'ouvrent hors de la
+  // racine (portails sur `body`) ; elles y lisent la table.
+  useGlTableSurLeCorps(tableCompte.active);
+  // Sur « Le chemin », l'élément du bandeau du compte où se loge celui de l'équipe : un seul
+  // bandeau (lot charte-1).
+  const [emplacementBandeau, setEmplacementBandeau] = useState(null);
 
   useEffect(() => {
     const nextTitle = String(glConfig?.title || '').trim();
@@ -788,6 +798,7 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
     String(gameState?.game?.status || '') === 'live' &&
     (gameState.teams || []).some((t) => Number(t.id) === Number(auth.teamId));
   const ecranEquipePleinEcran = ecranEquipeEnTrois && tab === 'maps';
+  const bandeauDansLaBarre = ecranEquipePleinEcran && tableCompte.active;
   // Surcouches (lot ecrans-8) : pendant un tour ouvert, sur l'écran d'équipe, ni visite guidée ni
   // toast de gain ; pendant une question, rien n'est consultable.
   const tourSurEcranEquipe = ecranEquipePleinEcran && tourDuSac.ouvert;
@@ -1046,6 +1057,7 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
           onOuvrirPiste={ouvrirPiste}
           token={token}
           board={plateau('tenir')}
+          emplacementBandeau={bandeauDansLaBarre ? emplacementBandeau : null}
         />
       );
     }
@@ -1224,6 +1236,7 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
               seance={modeSeance}
               table={tableCompte.active}
               actions={commandesDeLaBarre}
+              emplacementBandeau={bandeauDansLaBarre ? setEmplacementBandeau : undefined}
             />
 
             {showsPlayerChrome && !isGuest && isModuleEnabled(modules, 'voyageurEnabled') ? (

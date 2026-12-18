@@ -157,6 +157,8 @@ describe('Le Marché à deux portes (DEC-109)', () => {
     expect(screen.queryByTestId('gl-market-place')).toBeNull();
     const lien = screen.getByRole('button', { name: 'Les annonces' });
     expect(lien).toHaveAttribute('aria-expanded', 'false');
+    // Le rang discret de la charte (`DEC-162`) : `GLButton` « ghost ».
+    expect(lien).toHaveClass('gl-btn', 'gl-btn--ghost', 'gl-marche-lien');
 
     fireEvent.click(lien);
     expect(lien).toHaveAttribute('aria-expanded', 'true');

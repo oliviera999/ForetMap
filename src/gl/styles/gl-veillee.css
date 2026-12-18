@@ -71,10 +71,6 @@
     color-mix(in srgb, #ffb45c 40%, transparent) 0%,
     transparent 72%
   );
-  --gl-surface: var(--gl-parchemin);
-  --gl-color-text: var(--gl-encre);
-  --gl-color-text-muted: var(--gl-encre-douce);
-  --gl-border: var(--gl-filet);
   background: var(--gl-table-bois);
   color: var(--gl-encre);
 }

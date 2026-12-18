@@ -1,0 +1,35 @@
+/*
+ * ── Un seul habillage pour l'élève : les plaques et la feuille (chantier « projection »,
+ *    lot charte-1, `DEC-161`) ──
+ * Chargée à la demande avec les écrans du compte qui en ont besoin (`GLSousOnglets`, les
+ * feuilles) : le shell connecté n'en paie pas le poids. Les jetons, les boutons et le bandeau du
+ * compte sont dans `gl-theme.css` et `gl-table.css`.
+ *
+ * Les onglets et filtres d'un écran (`.gl-subtabs`) : des plaques, comme les onglets du bandeau
+ * — parchemin cerclé de laiton ; l'onglet ouvert, du laiton en relief. Plus de pastilles sarcelle.
+ */
+.gl-table :is(.gl-subtabs, .gl-species-catalog__tabs) button {
+  border: 1px solid var(--gl-laiton-bord);
+  border-radius: 8px;
+  background: var(--gl-parchemin);
+  color: var(--gl-encre);
+}
+.gl-table :is(.gl-subtabs, .gl-species-catalog__tabs) button.is-active {
+  border-bottom-width: 3px;
+  background: var(--gl-laiton);
+  color: var(--gl-grave);
+  text-shadow: var(--gl-grave-ombre);
+  box-shadow:
+    inset 0 1px 0 var(--gl-reflet),
+    0 2px 4px var(--gl-ombre);
+}
+
+/*
+ * La feuille : un parchemin unique pour tout ce qui s'ouvre par-dessus (piste, fiche, mot, aide,
+ * sort, « Comprendre le jeu »). Hors de la racine (portail sur `body`) : `body.gl-body--table`.
+ */
+.gl-body--table :is(.fm-modal-panel, .gl-help-dialog, .gl-feui-boite, .fm-quiz-popover__panel) {
+  border: 1px solid var(--gl-laiton-bord);
+  background: var(--gl-parchemin-grain), var(--gl-parchemin);
+  color: var(--gl-encre);
+}

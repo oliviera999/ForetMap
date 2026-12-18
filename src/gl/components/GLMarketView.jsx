@@ -542,14 +542,16 @@ export function GLMarketView({
     <section className="gl-market-view fade-in" data-testid="gl-marche-deux-portes">
       <GLMarchePortes porte={porteOuverte} onPorte={setPorte} comptoir={paruresEnabled} />
       {annoncesOuvertes ? (
-        <button
+        <GLButton
           type="button"
+          variant="ghost"
+          size="sm"
           className="gl-marche-lien"
           aria-expanded={porteOuverte === 'annonces'}
           onClick={() => setPorte(porteOuverte === 'annonces' ? null : 'annonces')}
         >
           Les annonces
-        </button>
+        </GLButton>
       ) : null}
       {porteOuverte === 'annonces' ? null : <GLMarcheDeuxPortesRegles comptoir={paruresEnabled} />}
       {place.error ? <p className="gl-error-banner">{place.error}</p> : null}

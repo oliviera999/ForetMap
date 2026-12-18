@@ -3,6 +3,7 @@ import { apiGL } from '../services/apiGL.js';
 import { GL_VOYAGEUR_GAIN_EVENT } from '../services/glVoyageurEvents.js';
 import { playVoyageurSound } from '../utils/glVoyageurSounds.js';
 import { GLPicto, GL_PICTOS } from './GLPicto.jsx';
+import { GLButton } from './ui/GLButton.jsx';
 
 /**
  * État du sortilège « Loupe » partagé entre toutes les questions ouvertes : une lecture de
@@ -83,15 +84,16 @@ export function GLLoupeButton({ presentationToken, onEliminate, disabled = false
   return (
     <div className="gl-loupe">
       {spell.charged && !usedHere ? (
-        <button
+        <GLButton
           type="button"
-          className="gl-loupe__btn"
+          variant="secondary"
+          size="sm"
           onClick={cast}
           disabled={busy || disabled}
           title="Sortilège du voyageur : écarte une mauvaise réponse"
         >
           <GLPicto {...GL_PICTOS.loupe} /> Loupe
-        </button>
+        </GLButton>
       ) : !usedHere ? (
         <span className="gl-loupe__hint">
           <GLPicto {...GL_PICTOS.loupe} /> Loupe : encore {spell.pointsToRecharge} point(s) pour la

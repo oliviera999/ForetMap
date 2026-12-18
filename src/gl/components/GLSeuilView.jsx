@@ -587,15 +587,16 @@ export function GLSeuilView({
           <p>Ton voyage avance à ton rythme, même entre deux séances.</p>
         </div>
         {soundsAllowed ? (
-          <button
+          <GLButton
             type="button"
-            className="gl-seuil__sfx"
+            variant="secondary"
+            size="sm"
             aria-pressed={!sfxMuted}
             onClick={() => setVoyageurSfxMuted(!sfxMuted)}
           >
             <GLPicto {...(sfxMuted ? GL_PICTOS.sonCoupe : GL_PICTOS.son)} />{' '}
             {sfxMuted ? 'Sons coupés' : 'Sons activés'}
-          </button>
+          </GLButton>
         ) : null}
       </header>
 

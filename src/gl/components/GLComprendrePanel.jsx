@@ -1,3 +1,4 @@
+import '../styles/gl-charte.css';
 import { DialogShell } from '../../shared/components/DialogShell.jsx';
 import { GL_COMPRENDRE_LABEL } from '../constants/app-runtime.js';
 import { GLButton } from './ui/GLButton.jsx';
