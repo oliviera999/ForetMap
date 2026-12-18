@@ -1,3 +1,4 @@
+import '../styles/gl-charte.css';
 import { useEffect, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useDialogA11y } from '../../shared/platform/useDialogA11y.js';

@@ -59,6 +59,11 @@ export function GLTopBar({
    * son empilement flottant.
    */
   actions = null,
+  /**
+   * Sur « Le chemin » du compte d'un élève (lot charte-1, `DEC-161`) : ref de rappel de
+   * l'élément où se loge le bandeau de l'équipe — un seul bandeau. Absent : rien.
+   */
+  emplacementBandeau = undefined,
 }) {
   const isScrolled = useStickyHeaderScrolled();
   const [compteOuvert, setCompteOuvert] = useState(false);
@@ -309,6 +314,10 @@ export function GLTopBar({
         ) : null}
 
         {table && !isGuestMode ? compteTable : userChrome}
+        {/* Une section : le bandeau logé (un `<header>`) n'y devient pas un second repère « banner ». */}
+        {emplacementBandeau ? (
+          <section className="gl-topbar__bandeau" ref={emplacementBandeau} />
+        ) : null}
         {enSeance ? (
           <button
             type="button"

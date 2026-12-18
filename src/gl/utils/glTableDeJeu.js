@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { img, GL_ASSET_PLACEHOLDER_URL } from '../assets/index.js';
 import { useGlAssetsReady } from '../components/GLFeuilletIllustration.jsx';
 
@@ -126,6 +126,29 @@ export function useGlTableDeJeu(active) {
     // `pret` relit la médiathèque une fois l'index chargé.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, pret]);
+}
+
+/** Classe de `body` quand un écran d'élève est sur la table (lot charte-1, `DEC-161`). */
+export const GL_TABLE_CLASSE_CORPS = 'gl-body--table';
+let ecransSurLaTable = 0;
+
+/**
+ * Les feuilles d'un élève (fiche, mot, aide, « Comprendre le jeu »…) s'ouvrent hors de la racine
+ * de la table, en portail sur `body` : tant qu'un écran d'élève est sur la table (compte, écran
+ * d'équipe), `body` porte `gl-body--table` et elles en lisent la matière. Compté : deux écrans
+ * montés ensemble (le compte et son écran d'équipe) ne se l'ôtent pas l'un à l'autre.
+ * @param {boolean} active
+ */
+export function useGlTableSurLeCorps(active) {
+  useEffect(() => {
+    if (!active || typeof document === 'undefined') return undefined;
+    ecransSurLaTable += 1;
+    document.body.classList.add(GL_TABLE_CLASSE_CORPS);
+    return () => {
+      ecransSurLaTable = Math.max(0, ecransSurLaTable - 1);
+      if (!ecransSurLaTable) document.body.classList.remove(GL_TABLE_CLASSE_CORPS);
+    };
+  }, [active]);
 }
 
 /** Plaque de rôle sans rôle appelé : toute l'équipe peut jouer (texte d'avant, inchangé). */

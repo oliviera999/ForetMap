@@ -1081,11 +1081,6 @@
   width: 100%;
 }
 .gl-class-link.gl-table {
-  --gl-surface: var(--gl-parchemin);
-  --gl-surface-muted: var(--gl-parchemin);
-  --gl-color-text: var(--gl-encre);
-  --gl-color-text-muted: var(--gl-encre-douce);
-  --gl-border: var(--gl-filet);
   box-sizing: border-box;
   max-width: none;
   min-height: 100dvh;

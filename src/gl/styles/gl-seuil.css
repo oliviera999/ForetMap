@@ -117,11 +117,10 @@
     color-mix(in srgb, var(--gl-veillee-feu) 40%, transparent) 0%,
     transparent 72%
   );
-  --gl-surface: var(--gl-parchemin);
-  --gl-surface-muted: var(--gl-parchemin);
-  --gl-color-text: var(--gl-encre);
-  --gl-color-text-muted: var(--gl-encre-douce);
-  --gl-border: var(--gl-filet);
+  /* Les jetons du site : la charte de la table (`gl-theme.css`, lot charte-1). « Mon sac »
+     prend toute la page, plus une colonne au milieu. */
+  width: 100%;
+  box-sizing: border-box;
   padding: 16px;
   border-radius: 14px;
   color: var(--gl-encre);
@@ -214,21 +213,7 @@
   font-weight: var(--fw-bold);
 }
 
-/* Boutons d'action : des plaques de laiton. */
-.gl-seuil.gl-table .gl-btn--primary {
-  border: 1px solid var(--gl-laiton-bord);
-  border-bottom-width: 3px;
-  background: var(--gl-laiton);
-  color: var(--gl-grave);
-  font-weight: var(--fw-bold);
-  text-shadow: var(--gl-grave-ombre);
-  box-shadow: inset 0 1px 0 var(--gl-reflet);
-}
-
-.gl-seuil.gl-table .gl-btn--primary:focus-visible {
-  outline: 2px solid var(--gl-encre);
-  outline-offset: 2px;
-}
+/* Boutons d'action : la charte de la table (`gl-theme.css`, lot charte-1). */
 
 /* Une seule couche de matière sur un petit écran : bois uni, toile sans image. */
 @media (max-width: 640px) {
