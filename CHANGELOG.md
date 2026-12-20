@@ -9,6 +9,14 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Documentation — audit « shared », duplication et bugs potentiels (toutes apps, 20/12/2026)
+
+- `docs/AUDIT_SHARED_REFACTO_BUGS_2026-12-20.md` (lecture seule, aucun code modifié) : ce qui peut passer dans
+  `src/shared/` sans changement de comportement (13 lots ordonnés, pièges de chemin), copies front ↔ serveur à
+  verser dans `sync-shared-cores`, duplication factorisable (front et backend), éléments d'une surface utiles aux
+  autres, suivi de l'audit de convergence de septembre, et 21 bugs potentiels, dont 10 correctifs posés sur un seul
+  des deux jumeaux ForêtMap / G&L. Indexé dans `docs/audits/README.md`.
+
 ### Modifié — G&L : un seul habillage pour les écrans d'élève, la table de jeu (chantier « projection », lot charte-1)
 
 - Le compte d'un élève prend l'habillage de la table (`DEC-161`) : le bandeau du compte est en bois, la marque sur une

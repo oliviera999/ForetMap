@@ -107,18 +107,19 @@ décision passée.
 
 ### Transversaux / code / BDD
 
-| Document                                                                  |
-| ------------------------------------------------------------------------- |
-| [`AUDIT_GENERAL_2026-06.md`](../AUDIT_GENERAL_2026-06.md)                 |
-| [`AUDIT_GENERAL_2026-08.md`](../AUDIT_GENERAL_2026-08.md)                 |
-| [`AUDIT_GENERAL_2026-08-26.md`](../AUDIT_GENERAL_2026-08-26.md)           |
-| [`AUDIT_CODE_2026-07.md`](../AUDIT_CODE_2026-07.md)                       |
-| [`AUDIT_OPTIMISATION.md`](../AUDIT_OPTIMISATION.md)                       |
-| [`AUDIT_BDD_2026-08.md`](../AUDIT_BDD_2026-08.md)                         |
-| [`AUDIT_BUGS_2026-07.md`](../AUDIT_BUGS_2026-07.md)                       |
-| [`AUDIT_BUGS_INCOHERENCES.md`](../AUDIT_BUGS_INCOHERENCES.md)             |
-| [`AUDIT_REFACTORING_APP_2026-08.md`](../AUDIT_REFACTORING_APP_2026-08.md) |
-| [`AUDIT_APP_ET_JEU_2026-08.md`](../AUDIT_APP_ET_JEU_2026-08.md)           |
+| Document                                                                                |
+| --------------------------------------------------------------------------------------- |
+| [`AUDIT_GENERAL_2026-06.md`](../AUDIT_GENERAL_2026-06.md)                               |
+| [`AUDIT_GENERAL_2026-08.md`](../AUDIT_GENERAL_2026-08.md)                               |
+| [`AUDIT_GENERAL_2026-08-26.md`](../AUDIT_GENERAL_2026-08-26.md)                         |
+| [`AUDIT_CODE_2026-07.md`](../AUDIT_CODE_2026-07.md)                                     |
+| [`AUDIT_OPTIMISATION.md`](../AUDIT_OPTIMISATION.md)                                     |
+| [`AUDIT_BDD_2026-08.md`](../AUDIT_BDD_2026-08.md)                                       |
+| [`AUDIT_BUGS_2026-07.md`](../AUDIT_BUGS_2026-07.md)                                     |
+| [`AUDIT_BUGS_INCOHERENCES.md`](../AUDIT_BUGS_INCOHERENCES.md)                           |
+| [`AUDIT_REFACTORING_APP_2026-08.md`](../AUDIT_REFACTORING_APP_2026-08.md)               |
+| [`AUDIT_SHARED_REFACTO_BUGS_2026-12-20.md`](../AUDIT_SHARED_REFACTO_BUGS_2026-12-20.md) |
+| [`AUDIT_APP_ET_JEU_2026-08.md`](../AUDIT_APP_ET_JEU_2026-08.md)                         |
 
 ### ForetMap — domaines
 
