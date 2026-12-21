@@ -16,6 +16,22 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   verser dans `sync-shared-cores`, duplication factorisable (front et backend), éléments d'une surface utiles aux
   autres, suivi de l'audit de convergence de septembre, et 21 bugs potentiels, dont 10 correctifs posés sur un seul
   des deux jumeaux ForêtMap / G&L. Indexé dans `docs/audits/README.md`.
+### Interne — tests instables
+
+- `tests-ui/gl/GLQcmQuestionEditorPanel.photo.test.jsx` (« Entrée vaut sortie du champ », « changer l'adresse vide
+  crédit et licence »…) : `findByDisplayValue` rendait la main dès que la fiche chargée était affichée, avant les
+  effets de ce rendu (brouillon d'adresse remis à zéro au changement de fiche, origine de la photo, ligne de base de
+  l'enregistrement automatique). Quand l'ordonnanceur de React passait après le `setTimeout(0)` de Testing Library
+  (machine chargée), la frappe du test arrivait avant l'effet de changement de fiche, qui l'effaçait : ni avis, ni
+  PUT. La fiche est désormais ouverte et posée dans `act` avant toute frappe.
+- `tests-ui/components/pedago/college-c3-FoodWebView.test.jsx` (« Pour aller plus loin ») : même course. Arrivée depuis
+  une fiche, la vue recharge le réseau sur la carte où vit l'espèce ; le clic du test partait sur le graphe du premier
+  chargement et déclenchait le second (« Chargement… », graphe introuvable). La vue est montée et posée dans `act`.
+- `tests/gl-tenir-projection-donnees.test.js` remettait à `NULL` les retours des questions présentées pendant le test,
+  tirées au hasard dans le pool du plateau qui contient le catalogue réel : les retours d'auteur d'une vraie question
+  étaient effacés, et le test de contenu `pedago-qcm-raisonnement` (« GQCM91xx ») tombait à l'occasion quand
+  `GQCM9103` ou `GQCM9107` avait été tirée. Les retours d'origine sont maintenant relevés puis rendus tels quels.
+- Aucun délai augmenté, aucun test sauté ; aucun fichier de production modifié.
 
 ### Modifié — G&L : un seul habillage pour les écrans d'élève, la table de jeu (chantier « projection », lot charte-1)
 
