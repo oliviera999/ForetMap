@@ -2,15 +2,31 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, AccountDeletedError, isLikelyNetworkTransportFailure } from '../services/api';
 import {
   applyVisitSeenQueueToSet,
+  dropOwnerlessVisitSeenEntries,
   enqueueVisitSeenAction,
   flushVisitSeenQueue,
   isBrowserOnline,
-  loadVisitSeenQueue,
   replaceQueuedVisitSeenAction,
   safeVisitProgressPayload,
+  visitSeenOwnerFromAccountKey,
+  visitSeenOwnerStudentId,
+  visitSeenQueueFor,
 } from '../utils/visitProgressClient.js';
+import {
+  currentSessionAccountKey,
+  subscribeSessionAccountChanges,
+} from '../utils/sessionAccountIdentity.js';
 import { itemSeenKey } from '../utils/visitMediaGallery.js';
 import { useAppDialogs } from '../shared/components/AppDialogsProvider.jsx';
+
+/**
+ * Propriétaire de la file « vu » pour la session stockée **à cet instant** (relu à chaque
+ * opération : sur une tablette partagée, le compte peut changer pendant que la Visite reste
+ * montée). `null` si l'identité est illisible : rien n'est mis en file ni rejoué.
+ */
+function readVisitSeenOwner() {
+  return visitSeenOwnerFromAccountKey(currentSessionAccountKey());
+}
 
 /**
  * Progression « vu » de la visite avec support hors-ligne.
@@ -19,6 +35,11 @@ import { useAppDialogs } from '../shared/components/AppDialogsProvider.jsx';
  * (file d'attente localStorage, compactage, flush) vit dans utils/visitProgressClient.js ;
  * ce hook n'orchestre que les états React et les effets navigateur (online/offline,
  * visibilitychange, flush après chargement).
+ *
+ * La file hors ligne est **propre au compte** (tablette partagée) : seules les entrées de la
+ * session courante sont comptées, affichées et rejouées ; celles d'un autre compte attendent
+ * leur auteur. Un changement de session recalcule le compteur et rejoue la file du nouveau
+ * compte.
  *
  * @param {object} params
  * @param {(() => void)|undefined} params.onForceLogout compte supprimé (401 deleted).
@@ -54,28 +75,52 @@ export function useVisitSeenSync({
   seenRef.current = seen;
   const [savingSeen, setSavingSeen] = useState(false);
   const [isOnline, setIsOnline] = useState(() => isBrowserOnline());
-  const [pendingSyncCount, setPendingSyncCount] = useState(() => loadVisitSeenQueue().length);
+  /** Compte propriétaire de la file affichée (suit `foretmap_session_changed`). */
+  const [queueOwner, setQueueOwner] = useState(readVisitSeenOwner);
+  const [pendingSyncCount, setPendingSyncCount] = useState(
+    () => visitSeenQueueFor(queueOwner).length,
+  );
   /** idle | pending | syncing | synced | error */
   const [syncStatus, setSyncStatus] = useState(() =>
-    loadVisitSeenQueue().length > 0 ? 'pending' : 'idle',
+    visitSeenQueueFor(queueOwner).length > 0 ? 'pending' : 'idle',
   );
   const visitSeenFlushInFlightRef = useRef(false);
+
+  // Ménage de l'ancienne file sans propriétaire, puis suivi des changements de session.
+  useEffect(() => {
+    dropOwnerlessVisitSeenEntries();
+    return subscribeSessionAccountChanges(() => setQueueOwner(readVisitSeenOwner()));
+  }, []);
+
+  // Changement de compte : le compteur et l'état reflètent la file du nouveau compte seulement.
+  useEffect(() => {
+    const count = visitSeenQueueFor(queueOwner).length;
+    setPendingSyncCount(count);
+    setSyncStatus((prev) => {
+      if (prev === 'syncing') return prev;
+      if (count > 0) return 'pending';
+      return prev === 'pending' || prev === 'error' ? 'idle' : prev;
+    });
+  }, [queueOwner]);
 
   /** Applique la progression serveur (corps brut de `/api/visit/progress`) + rejoue la file locale. */
   const applyServerProgress = useCallback((progressBody) => {
     const { seen: progressSeen } = safeVisitProgressPayload(progressBody);
+    const owner = readVisitSeenOwner();
     const nextSeen = applyVisitSeenQueueToSet(
       new Set(progressSeen.map((r) => itemSeenKey(r.target_type, r.target_id))),
+      owner,
     );
     setSeen(nextSeen);
-    const queueLen = loadVisitSeenQueue().length;
+    const queueLen = visitSeenQueueFor(owner).length;
     setPendingSyncCount(queueLen);
     if (queueLen > 0) setSyncStatus((prev) => (prev === 'syncing' ? prev : 'pending'));
   }, []);
 
   const flushVisitSeenQueueNow = useCallback(async () => {
     if (!isBrowserOnline() || visitSeenFlushInFlightRef.current) return;
-    const queue = loadVisitSeenQueue();
+    const owner = readVisitSeenOwner();
+    const queue = visitSeenQueueFor(owner);
     if (queue.length === 0) {
       setPendingSyncCount(0);
       setSyncStatus('idle');
@@ -84,9 +129,21 @@ export function useVisitSeenSync({
     visitSeenFlushInFlightRef.current = true;
     setSyncStatus('syncing');
     try {
-      const result = await flushVisitSeenQueue(async (action) => {
-        await api('/api/visit/seen', 'POST', action);
-      });
+      // `student_id` : garde serveur en plus du filtre local — si la session a changé entre
+      // la relecture et l'envoi, le serveur refuse (403) au lieu d'inscrire le « vu » sur un
+      // autre compte ; l'entrée reste alors en file pour son auteur.
+      const studentId = visitSeenOwnerStudentId(owner);
+      const result = await flushVisitSeenQueue(
+        async (action) => {
+          await api(
+            '/api/visit/seen',
+            'POST',
+            studentId ? { ...action, student_id: studentId } : action,
+          );
+        },
+        owner,
+        { isCurrentOwner: () => readVisitSeenOwner() === owner },
+      );
       setPendingSyncCount(result.remaining);
       if (result.remaining > 0) {
         setSyncStatus('error');
@@ -129,19 +186,24 @@ export function useVisitSeenSync({
     return () => document.removeEventListener('visibilitychange', onVisibility);
   }, [flushVisitSeenQueueNow]);
 
+  // Fin de chargement, retour en ligne ou arrivée d'un autre compte : rejoue sa file.
   useEffect(() => {
     if (loading || !isOnline) return;
-    if (loadVisitSeenQueue().length > 0) void flushVisitSeenQueueNow();
-  }, [loading, isOnline, flushVisitSeenQueueNow]);
+    if (visitSeenQueueFor(queueOwner).length > 0) void flushVisitSeenQueueNow();
+  }, [loading, isOnline, queueOwner, flushVisitSeenQueueNow]);
 
   const queueSeenChangeLocally = useCallback((payloadType, payloadId, nextSeen) => {
-    const compact = enqueueVisitSeenAction({
-      target_type: payloadType,
-      target_id: payloadId,
-      seen: nextSeen,
-    });
+    const compact = enqueueVisitSeenAction(
+      {
+        target_type: payloadType,
+        target_id: payloadId,
+        seen: nextSeen,
+      },
+      readVisitSeenOwner(),
+    );
     setPendingSyncCount(compact.length);
-    setSyncStatus('pending');
+    // Identité illisible : rien n'a été mis en file (cf. `visitSeenOwnerFromAccountKey`).
+    setSyncStatus(compact.length > 0 ? 'pending' : 'idle');
   }, []);
 
   /**
@@ -178,11 +240,14 @@ export function useVisitSeenSync({
           target_id: payloadId,
           seen: nextSeen,
         });
-        const compact = replaceQueuedVisitSeenAction({
-          target_type: payloadType,
-          target_id: payloadId,
-          seen: nextSeen,
-        });
+        const compact = replaceQueuedVisitSeenAction(
+          {
+            target_type: payloadType,
+            target_id: payloadId,
+            seen: nextSeen,
+          },
+          readVisitSeenOwner(),
+        );
         setPendingSyncCount(compact.length);
         if (compact.length === 0) setSyncStatus((prev) => (prev === 'syncing' ? prev : 'idle'));
         else setSyncStatus((prev) => (prev === 'syncing' ? prev : 'pending'));

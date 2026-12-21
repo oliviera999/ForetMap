@@ -19,7 +19,12 @@ import { PLANT_OBSERVATION_QUEUE_STORAGE_KEY } from './plantObservationQueue.js'
 import { JOURNAL_DRAFT_QUEUE_STORAGE_KEY } from './journalDraftQueue.js';
 import { TUTORIAL_READ_QUEUE_STORAGE_KEY } from './tutorialReadQueue.js';
 import { clearOfflinePhotosForUser } from './offlinePhotoStore.js';
-import { VISIT_SEEN_QUEUE_STORAGE_KEY } from './visitProgressClient.js';
+import {
+  VISIT_SEEN_QUEUE_STORAGE_KEY,
+  loadVisitSeenQueue,
+  saveVisitSeenQueue,
+  visitSeenItemBelongsToUserId,
+} from './visitProgressClient.js';
 import { PEDAGO_SESSION_STORAGE_KEY } from './pedagoSessionScope.js';
 
 /** Files dont chaque entrée porte `user_id` : on ne retire que celles du compte qui sort. */
@@ -43,8 +48,17 @@ export async function clearOfflinePhotosForAccount(userId) {
   }
 }
 
-/** File sans auteur (progression de visite) : elle appartient à la session qui se ferme. */
-export const SHARED_QUEUE_KEYS = Object.freeze([VISIT_SEEN_QUEUE_STORAGE_KEY]);
+/**
+ * Files sans auteur par entrée, vidées entières à la déconnexion. Aucune à ce jour : la file
+ * « vu » de la visite (`VISIT_SEEN_QUEUE_STORAGE_KEY`) porte désormais un propriétaire par
+ * entrée (`owner`, tablettes partagées) et se traite comme les autres files par compte.
+ */
+export const SHARED_QUEUE_KEYS = Object.freeze([]);
+
+/** « Vu » de visite en attente pour ce compte (propriétaire `userType:<userId>`). */
+function visitSeenEntriesOf(uid) {
+  return loadVisitSeenQueue().filter((item) => visitSeenItemBelongsToUserId(item, uid));
+}
 
 function readQueue(key) {
   const raw = safeLocalStorageReadJson(key, []);
@@ -69,6 +83,7 @@ export function countPendingLocalActions(userId) {
     for (const key of PER_ACCOUNT_QUEUE_KEYS) {
       count += readQueue(key).filter((item) => belongsTo(item, uid)).length;
     }
+    count += visitSeenEntriesOf(uid).length;
   }
   for (const key of SHARED_QUEUE_KEYS) count += readQueue(key).length;
   return count;
@@ -88,6 +103,14 @@ export function clearLocalDataForAccount(userId) {
     else if (kept.length !== queue.length) safeLocalStorageWriteJson(key, kept);
   }
   for (const key of SHARED_QUEUE_KEYS) safeLocalStorageRemoveItem(key);
+  // File « vu » de la visite : seules les entrées du compte qui sort partent ; celles d'un autre
+  // compte (ou du visiteur anonyme de ce navigateur) attendent leur auteur.
+  if (uid) {
+    const visitQueue = loadVisitSeenQueue();
+    const keptVisit = visitQueue.filter((item) => !visitSeenItemBelongsToUserId(item, uid));
+    if (keptVisit.length === 0) safeLocalStorageRemoveItem(VISIT_SEEN_QUEUE_STORAGE_KEY);
+    else if (keptVisit.length !== visitQueue.length) saveVisitSeenQueue(keptVisit);
+  }
   try {
     if (typeof sessionStorage !== 'undefined')
       sessionStorage.removeItem(PEDAGO_SESSION_STORAGE_KEY);
