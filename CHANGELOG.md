@@ -25,6 +25,7 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - Pendant le chargement, le titre remplacé par un squelette laissait le dialogue sans nom accessible : il garde
   « Glossaire scientifique » par `aria-label` (modèle `GLLoreGlossaryPopover`). L'erreur est annoncée
   (`role="alert"`), comme dans la fiche ForetMap.
+
 ### Documentation — audit « shared », duplication et bugs potentiels (toutes apps, 20/12/2026)
 
 - `docs/AUDIT_SHARED_REFACTO_BUGS_2026-12-20.md` (lecture seule, aucun code modifié) : ce qui peut passer dans
@@ -497,6 +498,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
 - **Réglage (O5)** : `platform.guest_mode_enabled` entre au registre comme booléen strict (une chaîne est refusée en 400 : `"false"` comme `"true"` coupaient le mode) et s'affiche dans Réglages plateforme, rubrique « Accès sans compte » (outil MCP `gl_settings` compris).
 - **Écrans (O4, M2, M3)** : « Le lexique du voyage » n'apparaît plus dans l'onglet « Le monde G&L » d'un invité ; un refus `guestBlocked` se lit « Cette page s'ouvre avec ton compte. ». Vitrine `?demo=parents` avec le mode coupé : la phrase « La découverte est fermée pour le moment » s'affiche ; une borne `?kiosque=1` ne montre plus le formulaire de connexion au public (écran neutre, nouvel essai chaque minute) et rouvre seule une session invitée expirée (`src/gl/hooks/useGlDemoAutoEntry.js`).
 - Docs : `docs/reference/gl/roles-et-connexion.md`, `docs/API.md`, `docs/GL_TESTS.md`. Tests : `tests/gl-guest-decouverte-audit.test.js`, `tests/rate-limit-key.test.js`, `tests-ui/gl/gl-decouverte-sans-compte.test.jsx`, `tests-ui/gl/apiGL.test.js`.
+
 ### Corrigé — G&L : vitrine de découverte fidèle à « Tenir à deux », sans cœurs ni culs-de-sac
 
 - « Découvrir sans compte » montre désormais une tablette d'équipe de « Tenir à deux » au lieu du plateau du jeu classique : le plateau du premier monde en présentation `tenir` (`GLGameBoard` : cases gravées, figurine et son fanion, lanterne, plumes de l'oiseau, voile), le bandeau (`GLTenirBandeau`) et la carte du moment (`GLTenirMoment`), pilotée par le vrai `momentDeLEquipe`. Le visiteur lance deux dés (« Les dés font 3 et 4. Vous avancez de 7 cases : … »), la figurine marche de case en case sur les cases du chapitre du plateau 1 (chemin de repli si elles ne se lisent pas), fouille deux fois par tour (« froid », « tiède », « chaud », page trouvée), lit la page trouvée ; le tour fini, le voile avance et le tour suivant s'ouvre seul. Tout reste local, rien n'est écrit. Logique pure dans `src/gl/utils/glVitrineTenir.js`.
@@ -699,6 +701,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
 - Le texte des pages se lit en Markdown (italique, gras, paragraphes) au lieu d'afficher ses astérisques : projection (« À la prochaine séance », « La page du jour »), page ouverte du carnet de la caravane, amorce de « Ma Lettre », péripétie. Rendu de la page « Le récit », sans lien, sans image, sans HTML brut (`DEC-116`).
 - La projection prend pour titre le monde et le chapitre (« Premier monde · Tropiques africains ») ; le nom de la partie n'y apparaît plus (`DEC-117`).
 - Les dix textes des sorts réécrits et posés en prod le 08/12 sont alignés mot pour mot dans `data/gl/tenir/sorts.json` ; un test de contenu garde les textes servis sans identifiant interne et dans la bonne adresse (« vous » pour un sort d'équipe, jamais pour un sort d'élève) (`DEC-115`).
+
 ### Ajouté — connexion Google : retour autorisé vers `buildiot.olution.info` (site externe)
 
 - `lib/products.js` : `EXTERNAL_RETURN_HOST_PREFIXES` (`buildiot.`) — site statique des guides de soudure n3-universal, hébergé hors de l'application. Il n'est pas un produit du registre (pas d'entrée HTML, de PWA ni d'API) ; seul le retour OAuth le concerne. `routes/auth.js` l'ajoute à la liste des préfixes acceptés pour `return_origin` (même règle de domaine parent : aucune redirection ouverte).
@@ -765,6 +768,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
   prises de contrôle sont coupées tout de suite, même pendant une passe en cours.
 - `docs/API.md` : statut `erreur` et totaux de la synchronisation, code `FICHIER_ABSENT`, sockets
   revérifiées au détachement.
+
 ### Corrigé — G&L : chemin d'un chapitre en jeu et studio de carte (audit du 3 décembre 2026, lot C)
 
 - **C29, rang des zones** : `gl_chasse_zones.rang_case` est recalculé dans la même transaction à
@@ -783,6 +787,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
 - **E39** : la réponse du POST d'un nouveau repère ne vide plus le formulaire quand le prof a ouvert
   un autre repère, ou relancé un ajout, pendant l'envoi.
 - Docs : `docs/API.md` (repères), `docs/reference/gl/carte-du-royaume.md`.
+
 ### Corrigé — G&L : composition des équipes « Tenir à deux » (lot I, audit du 3 décembre 2026)
 
 - **C30** : en « Tenir à deux », les épingles de l'aperçu de composition sont enfin appliquées. Une
@@ -798,6 +803,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
   la contrainte de peuple. Libellés des avertissements « Tenir » ajoutés au dialogue.
 - Doc : `docs/API.md` (codes d'avertissement, dont `TENIR_FOUR_TEAMS` et `TENIR_PEOPLE_INVERTED`),
   `docs/reference/gl/guide-du-mj.md` (épingles et verrous en « Tenir à deux »).
+
 ### Corrigé — G&L : temps réel côté client et guide du MJ (audit du 3 décembre 2026, lot F)
 
 - **J31** : un écran qui s'abonne à une salle déjà refusée par le serveur (assistant de sort,
@@ -809,6 +815,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
   Les accusés suivants ne préviennent que les nouveaux abonnés ; un évènement reçu lève l'attente.
 - **J26** (doc) : `docs/reference/gl/guide-du-mj.md`, « La projection » : comment lever le flou
   d'une question laissée par une tablette ; « Autre question » → « Re-mélanger ».
+
 ### Corrections — G&L : case qui mène au camp, nid au Seuil (audit du 3 décembre 2026, lot A)
 
 - **M25** — Une case « avance de N » qui pose l'équipe au camp vaut maintenant arrivée, comme le
@@ -825,6 +832,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
   retour « à la prochaine page trouvée » à l'élève visité.
 - Tests : `tests/gl-tenir-vent-camp.test.js` (deux cas M25), `tests/gl-tenir-chapardeur.test.js`
   (cinq cas M26). Docs : règles § 4 et § 13, `deroule-partie.md`, `economie-marche-sorts.md`.
+
 ### Corrigé — G&L : Marché et sorts (audit du 3 décembre 2026, lot B)
 
 - **S29, S30** (décision du prof : option A) : un échange repris depuis une **autre** annonce en
@@ -844,6 +852,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
   pot ramène aux paramètres, « Ne pas lancer » aussi (paramètres remis à zéro).
 - **S33** : `docs/API.md`, `docs/GL_TENIR_A_DEUX_REGLES.md` et
   `docs/reference/gl/economie-marche-sorts.md` remis d'accord avec le code.
+
 ### Tests — G&L et ForetMap : tests et e2e instables (audit du 3 décembre 2026, lot H)
 
 - **T8** — `e2e/gl-users-admin.spec.js` : les deux scénarios « Voir comme » filtrent l'écran sur la
@@ -868,6 +877,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
 - **T11** — `tests/gl-voile.test.js` : les rangs de case de `cz-p1-01` et `cz-p1-02` et le plancher
   de pâlissement sont lus avant la suite et rendus tels quels (ligne supprimée si elle était
   absente), au lieu de laisser 2 et 10 et de forcer le plancher à 8.
+
 ### Corrigé — G&L : hook d'enregistrement automatique et éditeurs d'administration (audit du 3 décembre 2026, lot E)
 
 - **E41** — `useDebouncedAutoSave` (partagé avec ForetMap) : l'échec de l'envoi d'une fiche
@@ -887,6 +897,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
 - **E40, E40 bis** — Confirmations « danger » : le bouton rouge dit « Revenir au fichier » (zones de
   chasse), « Abandonner les réglages » (grimoire), « Remettre la version du fichier » (sort du
   grimoire) et « Détacher » (comptes maître du jeu), au lieu de « Supprimer ».
+
 ### Corrigé — G&L : camp atteint par un geste du prof (lot J, audit du 3 décembre 2026)
 
 - En « Tenir à deux », le prof qui pose lui-même une équipe sur le camp choisit désormais si le
@@ -960,6 +971,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
   repères est journalisée (`gl_chapters_import_sync_reperes`).
 - **C26 bis** : `POST /api/gl/chapters/admin/:id/markers` relit le repère créé par son `insertId`
   (en création parallèle, une réponse pouvait porter le repère d'un autre appel).
+
 ### Corrections — G&L : imports et administration serveur (audit du 2 décembre 2026, lot D)
 
 - **C24 — import des sorts** : la lecture verrouillante des sorts réglés à l'écran ne rend plus un
@@ -982,6 +994,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
   (nouveaux), `tests/gl-chasse-zones-admin.test.js`, `tests/media-library-usage.test.js`,
   `tests/gl-media-library-suppression.test.js`. Docs : `docs/API.md`,
   `docs/reference/gl/carte-du-royaume.md`.
+
 ### Corrigé — G&L : report des retours de zone corrigés en prod (audit du 2 décembre 2026, C25)
 
 - **Migration `405_gl_zones_retours_corriges_prod.sql`** : reprend tel quel le SQL appliqué en prod
@@ -995,6 +1008,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
   remplacements de la 405 avant de générer : la 404, déjà appliquée en prod, ne change pas.
 - Tests : `tests/gl-migration-zones-reecritures.test.js` rejoue la 404 puis la 405 (état final =
   fixture, second passage sans effet, gardes de la 405 sur un retour, un énoncé et la photo).
+
 ### Corrigé — G&L : écrans d'administration de contenus (audit du 2 décembre 2026, lot G)
 
 - **E34 et N3, zones de chasse** : « Revenir au contour du fichier » et « Effacer » demandent une
@@ -1008,6 +1022,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
   (`onDirtyChange`) ; le panneau des sortilèges demande confirmation avant d'ouvrir un autre sort,
   un nouveau sort ou une autre catégorie. Docs de référence `carte-du-royaume.md`,
   `qcm-et-pedagogie.md` et `economie-marche-sorts.md` mises à jour.
+
 ### Corrigé — G&L : console du MJ, formulaire de partie (lot H de l'audit du 2 décembre 2026)
 
 - **J28** : l'enregistrement automatique du formulaire de partie n'envoie plus le chapitre que
@@ -1023,6 +1038,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
   de remise à zéro ne dépend plus que de la partie : un chapitre ou un nom saisi pendant un envoi
   n'est plus écrasé, et part à l'enregistrement suivant.
 - Doc : `docs/reference/gl/guide-du-mj.md` (confirmation du changement de chapitre).
+
 ### Corrigé — G&L : moteur, question coupée, camp, chapardeur (audit du 2 décembre 2026, lot B)
 
 - **M23** : réglage « questions de case » coupé, une trace écrite avant la coupure n'est plus
@@ -1040,6 +1056,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
   recevoir : le nid reste en place jusqu'à la prochaine page (choix du prof, § 13.4 point 4).
 - **Doc** : `docs/API.md`, `docs/GL_TENIR_A_DEUX_REGLES.md` § 13, `economie-marche-sorts.md` ;
   `guide-du-mj.md` explique le plateau du prof face à Relance (aucun code).
+
 ### Corrections — G&L : front de jeu et temps réel (audit du 2 décembre 2026, lot I)
 
 - **J26 — « Fermer » une question de case** : la fermeture ne referme plus la présentation d'un
@@ -1060,6 +1077,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
   (`reessayer()`, une fois par série de refus) ; le journal de partie se relit au retour.
   Commentaire de la durée du jeton G&L corrigé dans `lib/realtime.js`.
 - Docs : `docs/API.md`, `docs/reference/gl/guide-du-mj.md`, `docs/reference/gl/deroule-partie.md`.
+
 ### Corrigé — G&L : jetons staff et comptes (audit du 2 décembre 2026, lot A)
 
 - **A21** : le jeton staff porte `staffUserId`, le compte ForetMap auquel la ligne `gl_admins`
@@ -1083,6 +1101,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
 - Tests : `tests/gl-staff-token-binding.test.js` (vraies connexions) ; doc `docs/API.md` et
   `docs/reference/gl/roles-et-connexion.md`. Avant déploiement : lire en prod
   `security.jwt_ttl_base_seconds`, qui borne la fenêtre des jetons anciens.
+
 ### Corrigé — G&L : sorts et Marché (audit du 2 décembre 2026, lot C)
 
 - **S27** : une Bourrasque ou une Progression qui pose une équipe au camp vaut arrivée (décision
@@ -1109,6 +1128,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
   **S24** (doc seule) : le donneur déduit le plafond du receveur par sa propre bourse, accepté.
 - Docs : `docs/API.md`, `docs/GL_TENIR_A_DEUX_REGLES.md`, `docs/reference/gl/`
   (`economie-marche-sorts.md`, `deroule-partie.md`, `chapitres-et-progression.md`).
+
 ### Tests — G&L : lot K de l'audit du 2 décembre 2026 (T5 à T7, tests instables)
 
 - **T5 — `tests/gl-tour-phases.test.js`** ne dépend plus de l'ordre des fichiers : il fixe le bonus
@@ -1126,6 +1146,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
   joueurs des classes du test, leur compte passerelle `users`, puis les classes portant son
   tampon. Ses classes `is_demo = 1` ne détournent plus la partie de démonstration de l'e2e
   `gl-demo-modes`.
+
 ### Corrections — Enregistrement automatique des éditeurs (audit G&L du 2 décembre 2026, lot F)
 
 - **E31 (régression de #826)** : `useDebouncedAutoSave` ne renvoie plus, par défaut, la saisie
@@ -1205,6 +1226,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
   flux : bourse de départ, réserve de la caravane ; un sort remboursé est déduit des dépenses ; les
   échanges du Marché restent lus dans leur table. Une partie sans grand livre (avant la migration
   334) garde l'ancien calcul (`lib/glPlayerStats.js`).
+
 ### Correctif — G&L : une page trouvée en « Tenir » ne coûte aucune gemme et ne montre aucun solde
 
 - En partie « Tenir à deux », trouver une page (étude d'une espèce, terme du glossaire, page
@@ -1218,6 +1240,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
   au lieu d'un refus `TEAM_EMPTY` qui perdait la page après avoir consommé la « première étude ».
   Sur la présentation de page, l'ancien `400` devient un succès sans débit.
 - Audit du 01/12/2026, constats M18 et M20 (lot A).
+
 ### Tests — tri des tâches par importance indépendant du volume de la base (1er décembre 2026)
 
 - **`tests/tasks-importance.test.js`** : le cas « GET /api/tasks trie par importance puis date
@@ -1248,6 +1271,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
 - **Panneau d'audit** : nouvelle liste « image(s) facultative(s) absente(s) », sous le nom de
   fichier à téléverser (`GL_…`). Au 01/12, la prod n'en a aucune des 34.
 - Tests : `tests/gl-media-keys-table-de-jeu.test.js`, `tests-ui/gl/GLContentLibraryAuditPanel.test.jsx`.
+
 ### Correctif — G&L : changer le chapitre ou le peuple d'une partie démarrée (lot N, audit du 01/12)
 
 - **P4** : en jeu classique, changer le chapitre d'une partie en pause replace les équipes sur la
@@ -1259,6 +1283,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
   compris (« Partie démarrée : le peuple d'une équipe ne change plus »).
 - **A19** : la clôture d'une partie « Tenir » et le rebrassage des équipes revérifient aussitôt la
   salle temps réel : la projection révoquée ne reçoit plus rien.
+
 ### Correctif — G&L : écrans d'administration isolés et éditeur de QCM (audit du 01/12, lot I)
 
 - **Fond des repères (E24, régression)** : deux réglages touchés coup sur coup ne s'écrasent plus.
@@ -1276,6 +1301,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
 - **Code mort (E30)** : suppression des restes du studio de packs GL (`glMascotPackToVisit.js` et
   son test, `MascotPackSpriteCutPreview.jsx`, `MascotPackValidationList.jsx`,
   `glPackValidationUi.js`) ; inventaires de style en ligne et de frontières d'import purgés.
+
 ### Correctif — G&L : Marché, annonces, don et bourses privées (audit du 01/12, lot E)
 
 - **S19** : un élève qui répond à une annonce alors qu'il a déjà un échange en cours avec l'auteur
@@ -1289,6 +1315,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
 - **S13 (reprise)** : migration `403` — les anciens `vitality_change` des parties « Tenir » sont
   marqués privés comme les nouveaux ; un élève d'une autre équipe n'y lit plus soldes ni motif. Jeu
   classique intact, rejeu sans effet.
+
 ### Tests — G&L : quatre tests instables stabilisés (audit du 01/12, lot L)
 
 - **T1** `tests-ui/gl/MusicPlayer.test.jsx` : la piste de la toundra dépend du biome demandé, plus
@@ -1301,6 +1328,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
 - **T4** `tests/gl-ensemble-unifie-zones.test.js` : une partie par test, prérequis posés dans le test
   (question de zone déjà posée, zone trouvée) ; zones et questions de lecture photographiées puis
   restaurées, écritures remises en `finally` ; codes de glossaire tirés libres en base.
+
 ### Correctif — G&L : catalogues, sorts écartés, codes de sorts, questions de zone (lot F)
 
 - **Sort écarté à la synchronisation** (audit du 01/12/2026, C20) : un sort de `sorts.json` refusé
@@ -1316,6 +1344,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
   gardé par l'ancien énoncé exact, sans effet en prod. L'import strict de
   `qcm-feedbacks-zones.json` repasse sur une base construite depuis le dépôt. L'import signale un
   retour du fichier non écrit parce que la colonne est déjà rédigée.
+
 ### Correctif — G&L : temps réel, retour en salle et coupures (audit du 01/12, lot K)
 
 - **A18** : un écran sorti du direct par la revérification du serveur (élève retiré de son équipe,
@@ -1327,6 +1356,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
   l'ancien écran du flux temps réel, au lieu d'attendre la passe des 60 s.
 - **A20** : la revérification coupe une socket dont le jeton a expiré ; un écran de projection
   laissé ouvert ne reçoit plus le direct au-delà de ses douze heures.
+
 ### Correctif — éditeurs à enregistrement automatique : quitter une fiche ne perd ni n'écrase plus rien
 
 - **Fiche quittée pendant un enregistrement** (audit G&L du 01/12, E23) : fermer la fiche, changer
@@ -1346,6 +1376,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
   pendant un envoi met en file un instantané (valeur, `onSave`, fiche) qui part à la fin de
   l'envoi, même si la fiche a changé. Les deux hooks servent aussi ForetMap (éditeur de quiz,
   fresque, tâches, tutoriels…).
+
 ### Correctif — G&L : Relais, limites par trimestre, sort éteint (audit du 01/12/2026, lot D)
 
 - **Relais** : il ne fait venir qu'une équipe strictement derrière le lanceur (une équipe sur la
@@ -1361,6 +1392,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
 - **Migration 402** : index `(player_id, spell_code, status, cast_at)` sur
   `gl_spell_cast_drafts` ; le recompte verrouillé de la limite par élève (Esquive, Consécration)
   ne verrouille plus les pots des autres classes (S20).
+
 ### Correctif — G&L : offre du Marché refusée, jet de dés, guide du MJ (lot J du 01/12)
 
 - **Marché (J23)** : quand l'envoi d'une offre est refusé (Marché en pause, offres figées…), la
@@ -1371,6 +1403,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
 - **Guide du MJ (J25)** : § « Le tour au tableau » complété par le refus « L'équipe active a déjà
   changé. » (double appui ou deux postes) et par « Actualiser », qui relit aussi le bloc
   « Équipe active » sans perdre la saisie.
+
 ### Correctif — G&L : administration serveur et comptes (lot G de l'audit du 1er décembre 2026)
 
 - **Zones de chasse (C22)** : une zone retracée ou effacée à l'écran porte « modifiée à l'écran » et
@@ -1393,6 +1426,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
   (`GET /api/gl/admin/staff`, `POST /api/gl/admin/staff/:id/detacher-foretmap`). Le lien
   `foretmap_user_id` est remis à vide et le geste est journalisé (`gl_staff_detach_foretmap`). Le
   message de refus de la connexion indique ce recours.
+
 ### Corrigé — G&L « Tenir à deux » : cases question, arrivées, sorts de la séance (audit du 01/12, lot B)
 
 - **Une case question ne se joue qu'après un jet (M12)** : un élève ou une tablette ne présente
@@ -1421,6 +1455,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
   notée due, y compris deux tests de `tests/gl-tenir-plusieurs-appareils.test.js`) ; Vitest du hook
   d'arrivée, du réglage et du moment. Docs : `docs/API.md`, règles
   §§ 3, 4, 10, guides de référence du MJ.
+
 ### Correctif — G&L : question refermée, aperçu des honneurs (audit du 1er décembre 2026, lot M)
 
 - **Question refermée (J17)** : « Fermer » une question de case sans y répondre (tablette, compte
@@ -1447,6 +1482,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
   ordre de fusion, migrations 402 à 404 réservées ; points restés ouverts avec leur choix par défaut.
 - Décisions cochées au § 12 de l'audit du 01/12 et au § 13.4 de l'audit du 30/11 ; index
   `docs/audits/README.md` mis à jour. Aucun code applicatif modifié.
+
 ### Correctif — G&L : une page trouvée ne diffuse plus les soldes de l'équipe
 
 - En partie « Tenir à deux », l'évènement d'une page découverte qui porte le nouveau solde de chaque
@@ -1498,6 +1534,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
 - Tests `tests/gl-players-import-class-resolution.test.js` et
   `tests/gl-staff-login-no-takeover.test.js` ; `docs/API.md` et
   `docs/reference/gl/roles-et-connexion.md` mis à jour.
+
 ### Corrigé — G&L : imports, catalogues, éditeur de sorts (audit des bugs du 30/11, lot 7) (01/12/2026)
 
 - **C13** — Trame : en import tolérant (synchronisation du démarrage), une ligne écartée ne
@@ -1520,6 +1557,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
   seul un sort de classe payé en cartes (la Lumière, `SL050`) peut coûter 0.
 - **S17** — Deux créations de sort simultanées ne finissent plus en 500 `ER_DUP_ENTRY` : la
   création reprend au code suivant (cinq essais au plus).
+
 ### Corrigé — G&L : évènements de partie, bourses privées et jet en attente (audit du 30/11, lot 5)
 
 - **S13** : en partie « Tenir », le geste du prof sur une bourse (`POST …/vitality/player|team`)
@@ -1537,6 +1575,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
   courante. Un déplacement du MJ consomme toujours le jet.
 - Tests : `tests/gl-tenir-vitality-privee.test.js`, `tests/gl-vitality-evenement-emis.test.js`,
   `tests/gl-numbered-path-jet-en-attente.test.js` (nouveaux), `tests/gl-games-runtime.test.js`.
+
 ### Corrections — G&L : relectures d'état et temps réel côté écran (audit du 30/11, lot 4)
 
 - **`reloadGame`** (`useGlGameRuntime.js`, `GLTeamSessionView.jsx`) : chaque relecture de la
@@ -1553,6 +1592,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
   rechargement de la page.
 - Tests : `tests-ui/gl/useGlGameRuntime.test.jsx`, `GLTeamSessionView.test.jsx`,
   `useGlTenirOlu.test.jsx`, et le nouveau `useGlTenirEquipePeripetie.test.jsx`.
+
 ### Corrigé — G&L : Marché et voyageur (audit des bugs du 30/11, lot 13)
 
 - **S6** : une partie « Tenir à deux » **en pause** garde les garde-fous du Marché (Marché coupé,
@@ -1567,6 +1607,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
   tours de jeu. »), sans consommer la charge.
 - Tests : `tests/gl-tenir-marche-pause.test.js`, `tests/gl-marche-annonce-second-repondant.test.js`,
   `tests/gl-voyageur-flair-veillee.test.js` ; `docs/API.md` (Marché v2, grimoire du voyageur).
+
 ### Corrections — G&L : temps réel et tablettes (audit du 30/11, lot 15)
 
 - **A13** — une socket G&L n'était revérifiée qu'à l'abonnement : une tablette déconnectée, un
@@ -1588,6 +1629,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
   `tests-ui/gl/GLClassLinkPanel.test.jsx`.
 - Doc : `docs/API.md` (temps réel, sessions d'équipe), `docs/GL_ARCHITECTURE.md` (temps réel),
   `docs/reference/gl/roles-et-connexion.md` (tablettes, « Tout accepter » et sa limite).
+
 ### Corrigé — G&L : défis de la Trame (audit des bugs du 30/11, lot 8)
 
 - **C15** : les défis de la Trame ne se jouent plus sur une partie en brouillon (avant le
@@ -1600,6 +1642,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
   forcé `tests/gl-trame-pages-concurrentes.test.js`.
 - **P12** : l'export CSV du suivi des défis passe par `lib/shared/csvCell.js` : un nom ou une
   équipe qui commence par `=`, `+`, `-` ou `@` est neutralisé.
+
 ### Corrigé — G&L : tour, fin de l'ordre, honneurs, surfaces (audit du 30/11, lot 1)
 
 - **J13 (serveur)** : `POST …/tenir/tour/equipe-suivante` accepte `equipeAttendue` (facultatif) ;
@@ -1616,6 +1659,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
 - **M9** : l'aperçu des honneurs du prof compte la première arrivée au camp (Avant-garde).
 - **M10** : test qui fige la décision du 1er décembre (page tenue hors phase « jeu » = veillée,
   limite de la semaine comprise) ; une phrase au § 6 des règles.
+
 ### Correctifs — G&L : parties et équipes (lot 10 de l'audit du 30/11)
 
 - **P2** : `PUT /api/gl/games/:id/teams/:teamId` ne change plus la mascotte quand `mascotId` est
@@ -1634,6 +1678,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
 - **P13** : en partie « Tenir à deux » démarrée, le peuple d'une équipe ne change plus
   (`409 PEUPLE_VERROUILLE`) ; la console grise le menu « Type » avec une aide. Le jeu classique
   n'est pas concerné.
+
 ### Corrigé — G&L : éditeurs à liste (audit des bugs du 30/11, lot 11)
 
 - **E15** — sorts et espèces : changer de catégorie ou de biome avec une fiche ouverte ferme la
@@ -1650,6 +1695,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
 - **E22** — listes filtrées : « dernière réponse gagne » dans `useAdminCrud.loadList` (sorts,
   espèces, glossaire G&L, éditeurs de QCM), dans la gestion des utilisateurs G&L et dans le
   glossaire élève. Sans partie chargée, le glossaire élève ne se recharge plus en boucle.
+
 ### Corrigé — G&L : chasse sous gestes simultanés et Trame d'une équipe vide (audit du 30/11, lot 2)
 
 - **M7** (`lib/glChasse.js`) : les comptages qui décident d'un geste de chasse lisent le dernier
@@ -1664,6 +1710,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
   rien (`reason: 'TEAM_EMPTY'`, deltas à zéro au journal). La route `vitality.js` garde l'erreur.
 - Tests : `tests/gl-chasse-concurrence.test.js` (rejeux déterministes et gestes parallèles),
   `tests/gl-tenir-trame-equipe-vide.test.js`.
+
 ### Corrigé — G&L : sorts, contrôles rejoués au bon moment (audit du 30/11, lot 6)
 
 - **S14** : à l'ouverture d'un pot, l'équipe se contrôle avant la fenêtre, la limite, le chemin et
@@ -1685,6 +1732,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
 - Tests : `gl-spell-cast-autre-equipe-sonde`, `gl-tenir-limite-concurrente`,
   `gl-spell-cast-self-only-tenir`, `gl-spell-cast-classique-autre-equipe` (nouveaux), cas ajoutés
   à `gl-relance-reglage` et `gl-progression-pas-libre`. Doc : `docs/API.md`.
+
 ### Corrigé — G&L : console « Jouer le tour » et écran d'équipe (audit du 30/11, lot 3)
 
 - **J13 (écran)** : au tableau, « Équipe suivante » (bloc « Équipe active » et carte de l'équipe
@@ -1706,6 +1754,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
 - **J20** : au tableau, les cartes d'équipe de la console ne montrent plus la réserve (garde-fou des
   bourses privées) ; elle reste visible en tablette et en hybride.
 - **J22** : un jet saisi refusé garde la saisie des dés et les faces tapées.
+
 ### Correctifs — G&L : écrans d'administration et gestes isolés (audit du 30/11, lot 12)
 
 - **E14** — Marché : le montant tapé dans une offre n'est plus effacé quand un autre échange de
@@ -1738,6 +1787,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
 - Tests : `GLMarketViewOffre`, `GLFoodWebPanel`, `GLMarkerBackgroundSettings`, `useGlTrameDefi`
   (nouveaux) ; cas ajoutés dans `useGLKingdomZoneEditor`, `GLSeuilView`, `GLIntroAdminPanel`,
   `useGLVirtualDice`, `GLMarkerEffectPopover`.
+
 ### Corrections — G&L : contenus servis et champs écrasés (lot 9 de l'audit du 30/11) (01/12/2026)
 
 - **C9** : une espèce archivée n'est plus servie aux joueurs : `GET /api/gl/species/:code` répond
@@ -1757,6 +1807,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
   réordonnancement de liasse, et garde la saisie en cours quand on archive.
 - **P14** : envoi d'un asset de pack mascotte : identifiant non entier → 400, pack absent → 404
   avant toute écriture, plus de fichier orphelin ni de 500.
+
 ### Correctifs — G&L : comptes et jetons invités (audit du 30/11, lot 14)
 
 - **A11** — la validité d'un jeton invité est relue à chaque requête, dans l'hydratation
@@ -1814,6 +1865,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
   l'enregistrement, classe d'import de joueurs choisie par son nom, offre du Marché effacée.
   État des 39 constats restés ouverts le 19/11 (37 présents). Lots et décisions proposés ;
   indexé dans `docs/audits/README.md`. Aucun code modifié.
+
 ### Corrigé — G&L : les vraies mascottes des équipes sur la projection et la tablette d'équipe
 
 - **Le bug** : sur la projection et sur la tablette d'équipe, les mascottes des équipes
@@ -2147,6 +2199,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
   aussi inscrite et créditée à la validation. Le refus est maintenant le même que pour
   une inscription individuelle : idée encore en discussion, tâche déjà faite, date de
   départ non atteinte, projet clos.
+
 ### Corrigé — Cartes : même règle d'occupation de l'écran partout (Carte, Cartes & tâches, Visite)
 
 - **Onglet « Carte & Zones » / « Carte » seul : la carte remplit enfin l'écran.** Le panneau de
@@ -2533,6 +2586,7 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
   plus d'après le code du sort : sens d'un déplacement parmi ses `choix` (un seul choix → rien à
   demander), bénéficiaire d'un héritage. Un sort d'effet `compte_aide: true` compte comme aide
   (honneur Passeurs), en plus de la liste historique.
+
 ### Modifié — G&L : kit du chantier « décisions », amendement du 29/11
 
 - **Documentation seulement** (`docs/prompts/gl-decisions/`, `.claude/agents/gl-decisions-lot.md`) : aucun code,
@@ -2584,12 +2638,14 @@ sans cycle de marche (alors qu’un clic sur le vide animait correctement).
   la Visite.
 - Tests : `tests-ui/hooks/useMapViewMascot.test.jsx`. Doc :
   `docs/reference/foretmap/carte-et-zones.md`.
+
 ### Modifié — inscription n3boss au-delà des places prévues
 
 - Un n3boss (ou compte habilité à inscrire pour un n3beur) peut dépasser
   `required_students` : affectation individuelle, affectation rapide et affectation de
   groupe. Le plafond reste opposable aux auto-inscriptions élèves.
 - Doc de référence (tâches / guide du prof) et `docs/API.md` alignés.
+
 ### Ajouté — flèches ↑↓ d'ordre global des tâches (hors projet)
 
 - Sections Tâches (prof `tasks.manage`) : flèches ↑↓ à gauche de chaque carte pour changer
@@ -2719,6 +2775,7 @@ sans cycle de marche (alors qu’un clic sur le vide animait correctement).
 - `forceLogout` nullifie `studentRef` immédiatement (aligné sur `handleLogout`).
 - `fetchAll` et le rafraîchissement temps réel ignorent les réponses si le compte ou le
   jeton a changé pendant l’attente réseau (S1–S4, S6–S7).
+
 ### Ajouté — audit du code ForetMap hors G&L (26/11/2026)
 
 - Instantané [`docs/AUDIT_CODE_FORETMAP_2026-11-26.md`](docs/AUDIT_CODE_FORETMAP_2026-11-26.md)
@@ -2952,6 +3009,7 @@ Décisions d'Oliv du 22/11/2026 (1, 2, 3, 8) ; audit des restrictions du cycle 3
 
 - La fixture anonymisée pseudonymise aussi les noms et pseudos restés dans des tables du jeu
   (`joueur<id>`, règle appliquée par le flux d'export et contrôlée en CI).
+
 ### Corrigé — barre basse sur téléphone, plein écran carte en séance, suite de tests
 
 - **Contenu sous la barre basse (hors séance)** : sous 1024 px, le raccourci `padding:12px`
@@ -3000,6 +3058,7 @@ observations ») et celui de l'aperçu de tutoriel (« Marquer comme lu »). Apr
 - Tests : `SessionsResumeBanner.test.jsx` (emprise publiée puis retirée) ; garde e2e dans
   `pedago-session-phone.spec.js` (fiche défilée à fond au-dessus du bandeau — échoue sur
   l'ancien CSS).
+
 ### Corrigé — Visite : la mascotte ne sort plus de l'écran à l'ouverture d'une fiche
 
 **Changement visible :** cliquer un lieu fait désormais **zoomer sur la mascotte** pendant
@@ -3055,6 +3114,7 @@ profil → Niveau de contenu → Complet (vue gestion) → Enregistrer** (demand
   et « Mon profil ». JS de connexion 508,8 → 504,6 Ko ; plafond abaissé de 509 à 507 Ko.
 - Doc de référence (`niveaux-pedagogiques-biodiversite.md`, guide du prof, comptes), `API.md`,
   `MCP.md`.
+
 ### Modifié — prise de contrôle sans double authentification
 
 - `POST /api/auth/admin/impersonate` ne refuse plus une session administrateur non validée
@@ -3097,6 +3157,7 @@ des référents existants. **Inerte tant que `tasks.student_referent_enabled` re
 - **Refactorisation** : règle de progression partagée (`lib/tasks/progressionCredit.js`),
   recopie unique des jonctions au clonage (`writeTaskJoinRows`), chargeur unique des
   référents.
+
 ### Chantier collège — affichage simplifié, identique de la 6e à la 3e (novembre 2026)
 
 Un seul affichage « collège » simplifié de la 6e à la 3e, Visite sans compte comprise ; le palier
@@ -3394,6 +3455,7 @@ bundle abaissé de 775 à **509 Ko** (`scripts/check-bundle-budget.js`).
   `tests-ui/hooks/useForetmapRealtime.test.jsx` (chargement à la demande, démontage avant la
   fin du chargement), `tests-ui/components/AuthScreen.test.jsx`.
 - G&L et le plan : aucun fichier modifié, aucun module partagé touché.
+
 ### Ajouté — Visite : une vignette par guide dans le sélecteur (UI/UX lot J, U1 et U4)
 
 Lot J du chantier UI/UX (`docs/AUDIT_UI_UX_2026-11-19.md`) : la vignette de pack livrée par le
@@ -3416,6 +3478,7 @@ lot 2 est enfin écrite et affichée.
 - Tests : `tests/visit-mascot-thumbnail-wiring.test.js`,
   `tests-ui/components/visit/VisitMascotPickerThumbnails.test.jsx`,
   `tests-ui/hooks/useVisitMascotLazyPacksThumbnails.test.jsx`, e2e `visit-mascot-thumbnails`.
+
 ### Corrigé — carte : plus de repère intouchable sous une pastille de regroupement (UI/UX lot I)
 
 Suite du chantier UI/UX (`docs/AUDIT_UI_UX_2026-11-19.md`, U5 « Suite donnée »). Sur
@@ -3437,6 +3500,7 @@ Visite de la carte Forêt (iPhone 13) avant correction.
 - Tests : `tests-ui/shared/clusterMarkersSeparation.test.js`, e2e
   `e2e/visit-markers-touch.spec.js`. Docs : audit U5, référence « Carte et zones », « Visite et
   mascottes », « Plan » et « Plan e-nov ».
+
 ### Corrigé — CI au vert : rejeu de la migration 375, tests instables (UI/UX lot H)
 
 Lot H du chantier UI/UX (`docs/AUDIT_UI_UX_2026-11-19.md` § 4). Aucun changement de
@@ -3508,6 +3572,7 @@ partaient avec l'écran de connexion et la Visite publique, qui n'en affichent r
   publique sans préchargement, aucune erreur de console.
 - Aucun changement visible ni de comportement métier ; G&L n'est pas concerné (`gl.html` a sa
   propre entrée).
+
 ### Ajouté — Contenus de terrain du 20/11/2026 repris en migration
 
 - **Migration `contenus_terrain_2026_11_20`** : les contenus écrits directement en production
