@@ -307,7 +307,14 @@ imprimable avec la liste des étapes et ce QR code (le QR mène au Plan).
 Le plan est une application installable : une fois ouvert, il garde en mémoire la carte, les
 lieux et les parcours. Sans réseau, il s'affiche quand même avec les dernières données connues
 et un bandeau **« Hors ligne — plan mémorisé »**. C'est ce qui le rend utilisable dans un
-bâtiment où le téléphone ne capte pas.
+bâtiment où le téléphone ne capte pas. Il faut donc l'avoir **ouvert une fois avec du réseau**
+sur l'appareil (le QR code de l'entrée suffit) ; un lien vers un lieu ou un parcours s'ouvre
+ensuite hors ligne comme l'accueil.
+
+Quand une nouvelle version du plan est publiée, l'appareil la récupère en arrière-plan et
+l'affiche **au chargement suivant** — pas de bandeau ni de rechargement imposé pendant qu'on
+consulte le plan. Le plan e-nov fonctionne de la même façon ; le plan des personnels, lui, ne
+garde que l'habillage (voir sa page).
 
 ### Aide intégrée
 

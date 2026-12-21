@@ -119,15 +119,29 @@ const PWA_PROFILES = Object.freeze({
   }),
   gl: Object.freeze({
     staticPrecache: Object.freeze(['/gl/favicon.svg', '/gl/logo.png']),
-    // Contenus éditoriaux du jeu : consultables sans réseau, rafraîchis en arrière-plan.
-    apiStaleWhileRevalidate: Object.freeze([
-      '/api/gl/content/help',
-      '/api/gl/content/narrator',
-      '/api/gl/content/pages',
-      '/api/gl/settings/public',
-    ]),
-    // État de partie : toujours le réseau d'abord, le cache n'est qu'un filet.
-    apiNetworkFirst: Object.freeze(['/api/gl/chapters', '/api/gl/maps']),
+    /**
+     * HTML en **réseau d'abord** (pas en coquille d'application) : le jeu ne vit qu'avec le
+     * serveur, et ses écrans sont chargés à la demande (≈ 3 Mo de chunks dynamiques, non
+     * précachés). Une coquille servie depuis le cache après un déploiement référencerait des
+     * chunks que le serveur n'a plus ; en réseau d'abord, une page ouverte en ligne est
+     * toujours celle du serveur — comme avant l'activation du service worker (audit du
+     * 20/12/2026, B3) — et la copie ne sert que hors ligne ou après 4 s sans réponse.
+     */
+    htmlStrategy: 'network-first',
+    /**
+     * Contenus éditoriaux du jeu (aide, narrateur) : consultables sans réseau, rafraîchis en
+     * arrière-plan. Lectures identiques pour tout joueur ; avec un jeton, la copie est
+     * cloisonnée par compte (`__fm_sw_user`) et purgée à la déconnexion (`useGLSession`).
+     * `/api/gl/content/pages` et `/api/gl/settings/public` n'y figurent plus : aucune route
+     * ne les sert (une entrée qui ne sert rien finit par mentir sur ce qui est caché).
+     */
+    apiStaleWhileRevalidate: Object.freeze(['/api/gl/content/help', '/api/gl/content/narrator']),
+    /**
+     * Liste des chapitres (même charge pour tout lecteur) : réseau d'abord, le cache n'est
+     * qu'un filet. Aucune lecture d'état de partie, de joueur ou de temps réel n'est mise en
+     * cache. `/api/gl/maps` n'y figure plus : la route n'existe pas.
+     */
+    apiNetworkFirst: Object.freeze(['/api/gl/chapters']),
   }),
   plan: Object.freeze({
     // Toutes les icônes candidates du dossier `/plan/` + favicons (celles présentes seulement).
@@ -306,6 +320,7 @@ function buildProductPwa(product, { viteManifest, exists, foretManifestExtra }) 
     apiNetworkFirstPatterns: [...(profile.apiNetworkFirstPatterns || [])],
     outboxSync: !!profile.outboxSync,
     offlinePath: OFFLINE_PATH,
+    ...(profile.htmlStrategy ? { htmlStrategy: profile.htmlStrategy } : {}),
   });
   const icons = listProductIcons(product, { exists });
   const manifest = renderWebManifest(product, {

@@ -9,6 +9,25 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Ajouté — Service worker actif sur G&L, le Plan, le plan des personnels et e-nov (audit du 20/12/2026, B3)
+
+- Les quatre entrées enregistrent désormais leur service worker, avec le même appel que ForêtMap
+  (`src/gl/main.jsx`, `src/plan/main.jsx`, `src/staff/main.jsx`, `src/enov/main.jsx`) : le build les générait
+  et le serveur les servait, mais aucun n'était activé. Le Plan tient enfin sa promesse « Hors ligne — plan
+  mémorisé sur cet appareil ». `gl.html` lie son manifest (et sa couleur de thème) : le jeu s'installe sur
+  l'écran d'accueil.
+- Mise à jour sans bandeau dans ces applications : le HTML de G&L part du réseau d'abord (une page ouverte en
+  ligne est toujours la version du serveur, ses écrans chargés à la demande ne sont pas précachés) ; les plans
+  gardent la coquille et affichent la nouvelle version au chargement suivant. ForêtMap ne change pas.
+- Profil de cache G&L corrigé : `/api/gl/content/pages`, `/api/gl/settings/public` et `/api/gl/maps` (aucune
+  route) sont retirés ; restent l'aide et le narrateur (`stale-while-revalidate`) et la liste des chapitres
+  (réseau d'abord), cloisonnés par compte. Aucune lecture de partie, de joueur ou de temps réel n'est gardée.
+- Déconnexion G&L : les copies du service worker propres au compte et les photos `/uploads/` sont retirées
+  (tablette partagée). Purges promues dans `src/shared/pwa/swCachePurge.js`, réexportées par
+  `src/utils/localDataCleanup.js` (contrat ForêtMap inchangé).
+- Gabarit (`swTemplate.js`) : une navigation sans réponse du réseau retrouve la coquille précachée même quand
+  l'adresse porte une requête (`/?map=…`, `/?lti=…`), au lieu de la page hors ligne.
+
 ### Modifié — G&L : un seul habillage pour les écrans d'élève, la table de jeu (chantier « projection », lot charte-1)
 
 - Le compte d'un élève prend l'habillage de la table (`DEC-161`) : le bandeau du compte est en bois, la marque sur une
