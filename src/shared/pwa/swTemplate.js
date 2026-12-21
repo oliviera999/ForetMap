@@ -405,15 +405,32 @@ function hasWaitingUpdate() {
 }
 
 /**
+ * Repli d'une navigation que le réseau n'a pas servie : la coquille précachée par cette
+ * version, cherchée **sans la requête** (\`?map=…\`, \`?lti=…\`), sinon la page hors ligne.
+ * Le précache range la coquille sous son seul chemin (\`/\`) : chercher l'adresse complète la
+ * manquait, et une adresse de plan ou de jeu porteuse d'une requête tombait sur la page hors
+ * ligne alors que l'application était sur l'appareil (audit du 20/12/2026, B3).
+ */
+function shellOrOfflinePage(request) {
+  const shellKey = new URL(request.url).pathname;
+  return caches
+    .open(CACHE_NAME)
+    .then((cache) => cache.match(shellKey))
+    .catch(() => undefined)
+    .then((cached) => cached || caches.match(OFFLINE_PATH));
+}
+
+/**
  * Coquille d'application : la page HTML précachée par cette version, servie sans attendre le
  * réseau. Clé sans la requête (\`?code=\`, \`?lti=…\`) : le HTML est un fichier statique, la
  * requête ne sert qu'au script de la page. Sans copie, ou si une version attend d'être
- * appliquée, on retombe sur le network-first avec délai (puis la page hors ligne).
+ * appliquée, on retombe sur le network-first avec délai (puis la coquille, puis la page hors
+ * ligne).
  */
 function appShell(request, event) {
   const shellKey = new URL(request.url).pathname;
   const fallbackToNetwork = () =>
-    networkFirst(request, () => caches.match(OFFLINE_PATH), { event, timeoutMs: NETWORK_TIMEOUT_MS });
+    networkFirst(request, () => shellOrOfflinePage(request), { event, timeoutMs: NETWORK_TIMEOUT_MS });
   if (hasWaitingUpdate()) return fallbackToNetwork();
   return caches
     .open(CACHE_NAME)
@@ -562,14 +579,14 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   // HTML : coquille de cette version tout de suite (défaut) ; sinon network-first, repli
-  // vers la page hors ligne.
+  // vers la coquille précachée puis la page hors ligne.
   if (isHtmlEntry(url.pathname)) {
     if (HTML_STRATEGY === 'app-shell') {
       event.respondWith(appShell(event.request, event));
       return;
     }
     event.respondWith(
-      networkFirst(event.request, () => caches.match(OFFLINE_PATH), {
+      networkFirst(event.request, () => shellOrOfflinePage(event.request), {
         event,
         timeoutMs: NETWORK_TIMEOUT_MS,
       }),

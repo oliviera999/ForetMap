@@ -41,6 +41,8 @@ import { lazyScreen } from '../shared/lazyScreen.jsx';
 import { GLLoginFrame, GLShellLoading } from './components/app/GLLoginFrame.jsx';
 import { GLShellLoadBoundary } from './components/app/GLShellLoadBoundary.jsx';
 import { installDragReleaseClickGuard } from '../shared/platform/dragReleaseClickGuard.js';
+import { withAppBase } from '../shared/appBase.js';
+import { registerServiceWorker } from '../shared/pwa/registerServiceWorker.js';
 
 // Notice « Vos données » : page à part, chargée à la demande (lot `allege-1`, `DEC-125`). Les
 // fournisseurs de dialogues et de visionneuse vivent avec le jeu connecté
@@ -76,3 +78,11 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     )}
   </ErrorBoundary>,
 );
+
+// Service worker du produit (`/sw.js`, servi selon le host par `lib/pwaRoutes.js`) : même
+// enregistrement et même politique de mise à jour que ForêtMap (`src/main.jsx`), détaillés
+// dans `src/shared/pwa/registerServiceWorker.js`. Pas de bandeau de mise à jour ici : le HTML
+// du jeu part du réseau d'abord (`PWA_PROFILES.gl`, scripts/build-pwa.js), donc une page
+// ouverte en ligne est toujours la version du serveur ; le service worker lui-même passe à la
+// nouvelle version quand plus aucun onglet G&L ne l'utilise.
+registerServiceWorker({ swUrl: withAppBase('/sw.js') });

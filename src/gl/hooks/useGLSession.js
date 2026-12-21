@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { clearGlSession, getGlSession, saveGlSession } from '../services/apiGL.js';
 import { GL_SESSION_CHANGED_EVENT } from '../services/glSessionEvents.js';
+import {
+  purgeCachedAuthenticatedApi,
+  purgeCachedUserMedia,
+} from '../../shared/pwa/swCachePurge.js';
 
 /** Même contenu → même objet : un évènement sans changement ne relance aucun effet. */
 function memeSession(a, b) {
@@ -46,6 +50,11 @@ export function useGLSession() {
 
   const logout = useCallback(() => {
     clearGlSession();
+    // Tablette partagée : les copies gardées par le service worker sous le jeton qui sort
+    // (`__fm_sw_user`) et les photos déposées (`/uploads/`, carnet du joueur) quittent
+    // l'appareil avec la session, comme à la déconnexion de ForêtMap. Meilleur effort.
+    void purgeCachedAuthenticatedApi();
+    void purgeCachedUserMedia();
     // Quitter une session d'onglet (équipe, projection) rend la main au compte éventuellement
     // ouvert.
     setSession(getGlSession());

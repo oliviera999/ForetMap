@@ -351,3 +351,100 @@ test('buildPwa échoue proprement sans manifeste Vite', () => {
   const { distDir, publicDir } = makeTempDirs();
   assert.throws(() => buildPwa({ distDir, publicDir }), /manifeste Vite introuvable/);
 });
+
+// ── Activation du service worker sur tous les produits (audit du 20/12/2026, B3) ─────────
+//
+// Le build produisait un service worker et un manifest par produit, mais seul ForêtMap
+// enregistrait le sien : G&L, le Plan, le plan des personnels et e-nov n'en avaient aucun
+// d'actif (« plan mémorisé sur cet appareil » jamais tenu), et `gl.html` ne liait pas son
+// manifest.
+
+const REPO_ROOT = path.join(__dirname, '..');
+
+/** Script d'entrée (`/src/…/main.jsx`) déclaré par une entrée HTML Vite. */
+function entryScriptOf(htmlSource) {
+  const match = /<script type="module" src="\/(src\/[^"]+)"><\/script>/.exec(htmlSource);
+  return match ? match[1] : null;
+}
+
+test('chaque entrée HTML lie le manifest et son script enregistre le service worker du produit', () => {
+  for (const product of Object.values(PRODUCTS)) {
+    const html = fs.readFileSync(path.join(REPO_ROOT, product.htmlEntry), 'utf8');
+    assert.match(
+      html,
+      /<link rel="manifest" href="\/manifest\.json" \/>/,
+      `${product.htmlEntry} : manifest non lié`,
+    );
+    const script = entryScriptOf(html);
+    assert.ok(script, `${product.htmlEntry} : script d'entrée introuvable`);
+    const source = fs.readFileSync(path.join(REPO_ROOT, script), 'utf8');
+    assert.match(
+      source,
+      /import \{ registerServiceWorker \} from '(\.\.?\/)+shared\/pwa\/registerServiceWorker\.js';/,
+      `${script} : registerServiceWorker non importé`,
+    );
+    // Même appel que ForêtMap : `/sw.js` préfixé par la base de l'application, servi selon le
+    // host par `lib/pwaRoutes.js` (scope = la racine du produit).
+    assert.ok(
+      source.includes("registerServiceWorker({ swUrl: withAppBase('/sw.js') });"),
+      `${script} : service worker non enregistré`,
+    );
+  }
+});
+
+test('G&L : HTML en réseau d’abord ; les plans gardent la coquille (hors ligne avec requête)', () => {
+  const gl = buildProductPwa(PRODUCTS.gl, { viteManifest: FAKE_VITE_MANIFEST, exists: () => true });
+  assert.match(gl.serviceWorker, /const HTML_STRATEGY = "network-first";/);
+  for (const id of ['foret', 'plan', 'staff', 'enov']) {
+    const built = buildProductPwa(PRODUCTS[id], {
+      viteManifest: FAKE_VITE_MANIFEST,
+      exists: () => true,
+    });
+    assert.match(built.serviceWorker, /const HTML_STRATEGY = "app-shell";/, id);
+  }
+});
+
+test('G&L : aucune lecture de partie, de joueur ou de temps réel en cache ; pas d’entrée morte', () => {
+  const profile = PWA_PROFILES.gl;
+  const cached = [
+    ...profile.apiStaleWhileRevalidate,
+    ...profile.apiNetworkFirst,
+    ...(profile.apiStaleWhileRevalidatePatterns || []),
+    ...(profile.apiNetworkFirstPatterns || []),
+  ];
+  const forbidden = [
+    '/api/gl/games',
+    '/api/gl/auth',
+    '/api/gl/player-journal',
+    '/api/gl/journal',
+    '/api/gl/voyageur',
+    '/api/gl/rewards',
+    '/api/gl/market',
+    '/api/gl/learning',
+    '/api/gl/class-link',
+    '/api/gl/admin',
+    '/socket.io',
+  ];
+  for (const entry of cached) {
+    for (const prefix of forbidden) {
+      assert.ok(!entry.includes(prefix), `${entry} : lecture propre à une partie ou à un joueur`);
+    }
+  }
+  // Chaque entrée exacte est lue par le front G&L : une entrée que rien n'appelle finit par
+  // mentir sur ce qui est caché (`/api/gl/maps`, `/api/gl/settings/public`, retirées).
+  const glSources = [];
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (/\.(js|jsx)$/.test(entry.name)) glSources.push(fs.readFileSync(full, 'utf8'));
+    }
+  };
+  walk(path.join(REPO_ROOT, 'src', 'gl'));
+  for (const entry of [...profile.apiStaleWhileRevalidate, ...profile.apiNetworkFirst]) {
+    assert.ok(
+      glSources.some((source) => source.includes(`'${entry}'`)),
+      `${entry} : aucun appel dans src/gl`,
+    );
+  }
+});

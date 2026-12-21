@@ -32,6 +32,8 @@ import { AppDialogsProvider } from '../shared/components/AppDialogsProvider.jsx'
 import { isPrivacyNoticePath } from '../shared/privacy/privacyNoticePath.js';
 import { PrivacyNoticePage } from '../shared/privacy/PrivacyNoticePage.jsx';
 import { installDragReleaseClickGuard } from '../shared/platform/dragReleaseClickGuard.js';
+import { withAppBase } from '../shared/appBase.js';
+import { registerServiceWorker } from '../shared/pwa/registerServiceWorker.js';
 
 installDragReleaseClickGuard();
 
@@ -66,3 +68,10 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     )}
   </ErrorBoundary>,
 );
+
+// Service worker du produit (`/sw.js`, servi selon le host par `lib/pwaRoutes.js`) : même
+// enregistrement et même politique de mise à jour que ForêtMap (`src/main.jsx`), détaillés
+// dans `src/shared/pwa/registerServiceWorker.js`. Pas de bandeau de mise à jour ici : une
+// nouvelle version s'affiche au chargement suivant, car tant qu'elle attend d'être activée,
+// la navigation repasse par le réseau (`hasWaitingUpdate`, src/shared/pwa/swTemplate.js).
+registerServiceWorker({ swUrl: withAppBase('/sw.js') });
