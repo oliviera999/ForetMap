@@ -28,7 +28,15 @@ const RETOUR_FAUX = 'Non, c’est faux : la forêt respire quand le soleil se l�
 const RETOUR_JUSTE = '✅ Oui : la forêt respire.';
 let ctx;
 let ctxClassique;
-const questionsTouchees = new Set();
+/**
+ * Retours d'origine des questions touchées, rendus tels quels à la fin. La question présentée est
+ * tirée au hasard dans le pool du plateau, qui contient le **catalogue réel** (jungle, savane) :
+ * remettre ces champs à `NULL`, comme avant, effaçait les retours d'auteur d'une vraie question
+ * (`GQCM9103`, `GQCM9107`…) et faisait tomber, à l'occasion, le test de contenu
+ * `pedago-qcm-raisonnement` lancé ensuite sur la même base (CI, job `test`).
+ */
+const retoursAvant = new Map();
+const CHAMPS_RETOUR = ['feedback_correct', 'feedback_a', 'feedback_b', 'feedback_c', 'feedback_d'];
 
 /** Texte de la bonne réponse d'une question, puis l'indice du choix correspondant (ou non). */
 async function choixDe(presentation, questionCode, { juste }) {
@@ -46,7 +54,15 @@ async function choixDe(presentation, questionCode, { juste }) {
 
 /** Retours d'auteur posés sur la question présentée (amorce « Non » et émoji à retirer). */
 async function poserRetours(questionCode) {
-  questionsTouchees.add(questionCode);
+  if (!retoursAvant.has(questionCode)) {
+    retoursAvant.set(
+      questionCode,
+      await queryOne(
+        `SELECT ${CHAMPS_RETOUR.join(', ')} FROM gl_qcm_questions WHERE question_code = ?`,
+        [questionCode],
+      ),
+    );
+  }
   await execute(
     `UPDATE gl_qcm_questions
         SET feedback_correct = ?, feedback_a = ?, feedback_b = ?, feedback_c = ?, feedback_d = ?
@@ -103,12 +119,11 @@ before(async () => {
 });
 
 after(async () => {
-  for (const code of questionsTouchees) {
+  for (const [code, avant] of retoursAvant) {
     await execute(
-      `UPDATE gl_qcm_questions
-          SET feedback_correct = NULL, feedback_a = NULL, feedback_b = NULL, feedback_c = NULL, feedback_d = NULL
+      `UPDATE gl_qcm_questions SET ${CHAMPS_RETOUR.map((c) => `${c} = ?`).join(', ')}
         WHERE question_code = ?`,
-      [code],
+      [...CHAMPS_RETOUR.map((c) => avant?.[c] ?? null), code],
     );
   }
 });

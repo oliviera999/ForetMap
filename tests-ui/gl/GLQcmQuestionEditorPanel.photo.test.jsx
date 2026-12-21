@@ -122,6 +122,28 @@ describe('adressePhotoValide (aide pure, E36)', () => {
   });
 });
 
+const attendre = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Ouvre la question QF777 et rend le champ d'adresse de la photo, une fois React à l'arrêt.
+ *
+ * Test instable (≈ 2 échecs sur 5 sous charge, CI de PR sans rapport) : `findByDisplayValue`
+ * rendait la main dès que le DOM affichait la fiche chargée, alors que les effets de ce rendu
+ * (`PhotoUrlField` : brouillon remis à `null` au changement de fiche, origine de la photo ;
+ * autosave : ligne de base) n'étaient pas encore passés — React les programme dans une tâche à
+ * part, que le `setTimeout(0)` de Testing Library ne précède pas toujours. La frappe du test
+ * arrivait avant eux et l'effet de changement de fiche l'effaçait : pas d'avis, pas de PUT.
+ * Le chargement (réponses simulées immédiates) se termine ici à l'intérieur d'`act`, qui
+ * applique rendus **et** effets avant de rendre la main.
+ */
+async function ouvrirQuestion() {
+  render(<GLQcmQuestionEditorPanel initialQuestionCode="QF777" />);
+  await act(async () => {
+    await attendre(0);
+  });
+  return screen.getByDisplayValue(ORIGINE.photo_url);
+}
+
 describe('GLQcmQuestionEditorPanel — photo changée (E13)', () => {
   beforeEach(() => {
     apiGlMock.mockReset();
@@ -138,8 +160,7 @@ describe('GLQcmQuestionEditorPanel — photo changée (E13)', () => {
   });
 
   test('changer l’adresse vide crédit et licence et affiche le message', async () => {
-    render(<GLQcmQuestionEditorPanel initialQuestionCode="QF777" />);
-    const url = await screen.findByDisplayValue(ORIGINE.photo_url);
+    const url = await ouvrirQuestion();
     expect(screen.getByDisplayValue('Jean Photographe')).toBeInTheDocument();
 
     fireEvent.change(url, { target: { value: 'https://upload.wikimedia.org/fennec.jpg' } });
@@ -152,8 +173,6 @@ describe('GLQcmQuestionEditorPanel — photo changée (E13)', () => {
     ).toBeInTheDocument();
   });
 });
-
-const attendre = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 describe('GLQcmQuestionEditorPanel — adresse de photo enregistrée à la sortie du champ (E36)', () => {
   beforeEach(() => {
@@ -173,8 +192,7 @@ describe('GLQcmQuestionEditorPanel — adresse de photo enregistrée à la sorti
   const puts = () => apiGlMock.mock.calls.filter(([, method]) => method === 'PUT');
 
   test('la frappe seule n’enregistre rien ; la sortie du champ enregistre l’adresse', async () => {
-    render(<GLQcmQuestionEditorPanel initialQuestionCode="QF777" />);
-    const url = await screen.findByDisplayValue(ORIGINE.photo_url);
+    const url = await ouvrirQuestion();
 
     fireEvent.change(url, { target: { value: 'https://upload.wikimedia.org/fennec.jpg' } });
     expect(url).toHaveValue('https://upload.wikimedia.org/fennec.jpg');
@@ -196,8 +214,7 @@ describe('GLQcmQuestionEditorPanel — adresse de photo enregistrée à la sorti
   }, 8000);
 
   test('Entrée vaut sortie du champ', async () => {
-    render(<GLQcmQuestionEditorPanel initialQuestionCode="QF777" />);
-    const url = await screen.findByDisplayValue(ORIGINE.photo_url);
+    const url = await ouvrirQuestion();
     fireEvent.change(url, { target: { value: '/uploads/gl/qcm/fennec.jpg' } });
     fireEvent.keyDown(url, { key: 'Enter' });
     await waitFor(() => expect(puts().length).toBeGreaterThan(0), { timeout: 3000 });
@@ -205,8 +222,7 @@ describe('GLQcmQuestionEditorPanel — adresse de photo enregistrée à la sorti
   }, 8000);
 
   test('adresse vidée puis remise : aucun PUT intermédiaire, métadonnées gardées', async () => {
-    render(<GLQcmQuestionEditorPanel initialQuestionCode="QF777" />);
-    const url = await screen.findByDisplayValue(ORIGINE.photo_url);
+    const url = await ouvrirQuestion();
 
     fireEvent.change(url, { target: { value: '' } });
     await attendre(1000);
@@ -222,8 +238,7 @@ describe('GLQcmQuestionEditorPanel — adresse de photo enregistrée à la sorti
   }, 8000);
 
   test('adresse vidée à la sortie du champ : retrait de la photo, enregistré', async () => {
-    render(<GLQcmQuestionEditorPanel initialQuestionCode="QF777" />);
-    const url = await screen.findByDisplayValue(ORIGINE.photo_url);
+    const url = await ouvrirQuestion();
     fireEvent.change(url, { target: { value: '' } });
     fireEvent.blur(url);
     await waitFor(() => expect(puts().length).toBeGreaterThan(0), { timeout: 3000 });
@@ -231,8 +246,7 @@ describe('GLQcmQuestionEditorPanel — adresse de photo enregistrée à la sorti
   }, 8000);
 
   test('adresse invalide : rien n’est enregistré, un message le dit', async () => {
-    render(<GLQcmQuestionEditorPanel initialQuestionCode="QF777" />);
-    const url = await screen.findByDisplayValue(ORIGINE.photo_url);
+    const url = await ouvrirQuestion();
     fireEvent.change(url, { target: { value: 'http://exemple.fr/fennec.jpg' } });
     fireEvent.blur(url);
 
