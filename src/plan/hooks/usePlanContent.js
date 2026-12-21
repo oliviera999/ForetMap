@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { useLatestRequest } from '../../shared/hooks/useLatestRequest.js';
 import { fetchPlanContent, submitPlanAccessCode } from '../planApi.js';
 import { accessKindFromBody } from '../utils/planAccessKind.js';
 import { planPlacesFromContent } from '../utils/planPlaces.js';
@@ -80,9 +81,17 @@ export function usePlanContent(
    * saisit à nouveau un code / se reconnecte (`allowContent`).
    */
   const holdGateRef = useRef(false);
+  /**
+   * Seule la dernière lecture partie fait foi. L'effet annule la sienne au changement de
+   * carte, mais `reload()` (« Réessayer », re-choix d'un plan qui n'a pas pu être chargé) part
+   * sans signal : une réponse lente ne doit pas écraser celle d'un plan choisi depuis.
+   */
+  const latestRequest = useLatestRequest();
 
   const load = useCallback(
     async (signal, { bypassCache = false } = {}) => {
+      const isCurrent = latestRequest();
+      const stale = () => Boolean(signal?.aborted) || !isCurrent();
       setLoading(true);
       try {
         const pendingLinkCode = pendingLinkCodeRef.current;
@@ -94,7 +103,7 @@ export function usePlanContent(
         const data = bypassCache
           ? await fetchPlanContent(mapId, variant, { bypassCache: true })
           : await fetchPlanContent(mapId, variant);
-        if (signal?.aborted) return;
+        if (stale()) return;
         // Déconnexion : ignorer une 200 issue d'un cache qui n'a pas encore oublié la charge.
         if (holdGateRef.current) {
           return;
@@ -104,7 +113,7 @@ export function usePlanContent(
         setAccessRequired(false);
         setAuthRequired(false);
       } catch (err) {
-        if (signal?.aborted) return;
+        if (stale()) return;
         if (err?.status === 401 && err?.body?.auth_required) {
           // Refus malgré un jeton mémorisé : il ne vaut plus rien ici (expiré, accès retiré).
           if (variant.getToken?.()) variant.onTokenRefused?.();
@@ -124,10 +133,10 @@ export function usePlanContent(
           setError(err instanceof Error ? err : new Error(String(err)));
         }
       } finally {
-        if (!signal?.aborted) setLoading(false);
+        if (!stale()) setLoading(false);
       }
     },
-    [mapId, onLinkCodeSettled, variant],
+    [latestRequest, mapId, onLinkCodeSettled, variant],
   );
 
   useEffect(() => {

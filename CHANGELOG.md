@@ -17,6 +17,11 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - Plan des personnels, « Signaler ou proposer » : toucher un autre lieu remet le formulaire à zéro. Le brouillon tapé
   sur un lieu ne part plus attaché au suivant, et « Message envoyé » ne reste plus affiché sur les fiches suivantes
   (`PlanPlaceSheet`, B9).
+- Plans (public, e-nov, personnels) : changer de plan quand la lecture échoue (hors ligne et plan jamais ouvert sur
+  l'appareil, réseau coupé, erreur serveur) ne reste plus sans effet. Le plan précédent reste affiché et consultable,
+  un message le dit et propose « Réessayer » ou « Garder le plan affiché » ; re-choisir le même plan relance la
+  lecture. Une relecture lente ne peut plus écraser le plan choisi depuis (`AppPlan`, `usePlanContent` avec
+  `useLatestRequest`, B10).
 
 ### Modifié — G&L : un seul habillage pour les écrans d'élève, la table de jeu (chantier « projection », lot charte-1)
 

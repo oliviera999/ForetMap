@@ -147,6 +147,24 @@ export function AppPlan({ variant = PLAN_VARIANT }) {
     onLinkCodeSettled: stripLinkCodeFromAddress,
   });
   /**
+   * La lecture du plan a échoué alors qu'un plan est déjà à l'écran (hors ligne et plan absent
+   * du cache, réseau coupé, erreur serveur) : le plan précédent reste consultable, mais il
+   * faut le dire et laisser réessayer — sans quoi changer de plan « ne faisait rien », et
+   * re-choisir le même plan ne relançait rien (audit du 20/12/2026, B10).
+   */
+  const mapLoadFailed = Boolean(error && content && mapId !== String(map?.id || ''));
+  /** Message refermé : il ne revient qu'avec la prochaine lecture en échec. */
+  const [loadErrorDismissed, setLoadErrorDismissed] = useState(false);
+  useEffect(() => {
+    if (loading) setLoadErrorDismissed(false);
+  }, [loading]);
+  const loadErrorVisible = Boolean(error && content && !loading && !loadErrorDismissed);
+  const requestedMapLabel = useMemo(() => {
+    if (!mapLoadFailed) return '';
+    const entry = (maps || []).find((item) => String(item.id) === mapId);
+    return String(entry?.label || '').trim();
+  }, [mapLoadFailed, maps, mapId]);
+  /**
    * Clés de stockage **de la carte réellement servie**, et non de celle demandée : `mapId`
    * vaut `''` quand on laisse le serveur choisir, et deux plans partageraient alors la même
    * mémoire de filtres et de parcours.
@@ -1048,9 +1066,16 @@ export function AppPlan({ variant = PLAN_VARIANT }) {
   const selectMap = useCallback(
     (nextMapId) => {
       const id = String(nextMapId || '').trim();
-      if (!id || id === String(map?.id || '')) return;
+      // Le plan affiché ne se re-choisit pas — sauf quand la lecture d'un autre a échoué :
+      // y revenir réaligne alors le plan demandé (mémoire, adresse) sur celui qu'on voit.
+      if (!id || (id === String(map?.id || '') && !mapLoadFailed)) return;
       safeLocalStorageWriteJson(MAP_ID_STORAGE_KEY, id);
-      setMapId(id);
+      // Re-choisir le plan dont la lecture a échoué : `setMapId` ne changerait rien, on relance.
+      if (id === mapId) {
+        if (mapLoadFailed) reload();
+      } else {
+        setMapId(id);
+      }
       setSettingsOpen(false);
       setFiltersOpen(false);
       setResultsOpen(false);
@@ -1072,8 +1097,20 @@ export function AppPlan({ variant = PLAN_VARIANT }) {
         window.history.replaceState(null, '', buildRouteUrl(window.location, ''));
       }
     },
-    [MAP_ID_STORAGE_KEY, map, resetForMapChange, variant],
+    [MAP_ID_STORAGE_KEY, map, mapId, mapLoadFailed, reload, resetForMapChange, variant],
   );
+
+  /**
+   * Renoncer au plan qui n'a pas pu être chargé : le plan demandé (mémoire de l'appareil,
+   * adresse) redevient celui qu'on voit, pour qu'un rechargement de page — hors ligne surtout —
+   * ne retombe pas sur un plan illisible. Rien d'autre n'est réinitialisé : on reste où l'on est.
+   */
+  const keepDisplayedMap = useCallback(() => {
+    const id = String(map?.id || '');
+    if (!id) return;
+    safeLocalStorageWriteJson(MAP_ID_STORAGE_KEY, id);
+    setMapId(id);
+  }, [MAP_ID_STORAGE_KEY, map]);
 
   /**
    * Déconnexion. Le serveur oublie le laissez-passer (cookie `HttpOnly`), l'appareil oublie
@@ -1373,6 +1410,37 @@ export function AppPlan({ variant = PLAN_VARIANT }) {
         <p className="plan-offline" role="status">
           Hors ligne — plan mémorisé sur cet appareil.
         </p>
+      ) : null}
+
+      {loadErrorVisible ? (
+        <div
+          className={`plan-load-error${offline ? ' plan-load-error--below-offline' : ''}`}
+          role="alert"
+          data-testid="plan-load-error"
+        >
+          <p className="plan-load-error__text">
+            {mapLoadFailed
+              ? `${requestedMapLabel ? `Le plan « ${requestedMapLabel} »` : 'Ce plan'} n’a pas pu être chargé. Le plan affiché reste le précédent.`
+              : 'Le plan n’a pas pu être actualisé.'}
+          </p>
+          <button type="button" className="plan-load-error__btn" onClick={() => reload()}>
+            Réessayer
+          </button>
+          {mapLoadFailed ? (
+            <button type="button" className="plan-load-error__btn" onClick={keepDisplayedMap}>
+              Garder le plan affiché
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="plan-load-error__close"
+              aria-label="Fermer ce message"
+              onClick={() => setLoadErrorDismissed(true)}
+            >
+              ×
+            </button>
+          )}
+        </div>
       ) : null}
 
       {!activeRoute && resumableRouteSlug ? (

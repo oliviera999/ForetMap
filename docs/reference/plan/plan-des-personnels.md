@@ -235,6 +235,9 @@ Si l'établissement propose plusieurs plans (voir ci-dessous), on choisit ici ce
 regarde. Le choix est retenu sur l'appareil, et porté par l'adresse : un lien copié rouvre le
 même plan. Changer de plan repart de zéro pour la recherche, le lieu ouvert et le parcours —
 les **filtres** restent mémorisés **par plan** (on retrouve ceux qu'on y avait laissés).
+Si le plan choisi ne se charge pas (réseau coupé, serveur indisponible), le plan précédent
+reste affiché et un message propose **« Réessayer »** ou **« Garder le plan affiché »** ;
+re-choisir le même plan relance aussi la lecture.
 
 La liste des plans proposés se règle dans **Réglages → Plan Lyautey → Plan des personnels**,
 champ **« Autres plans proposés aux personnels »**. Elle est **propre à cette surface** : un

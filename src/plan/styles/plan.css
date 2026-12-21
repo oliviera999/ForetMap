@@ -783,6 +783,62 @@ body.plan-body {
   transform: translateX(-50%);
 }
 
+/*
+ * Lecture du plan en échec alors qu'un plan est déjà affiché (changement de plan hors ligne,
+ * réseau coupé) : le plan précédent reste consultable, le message dit pourquoi rien n'a changé
+ * et propose de réessayer. Même rang que le bandeau « hors ligne », juste en dessous s'il est là.
+ */
+.plan-load-error {
+  position: absolute;
+  left: 50%;
+  top: calc(env(safe-area-inset-top, 0px) + 96px);
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2, 8px);
+  width: max-content;
+  max-width: calc(100% - 2 * var(--space-3, 12px));
+  margin: 0;
+  padding: 4px 4px 4px 12px;
+  border-radius: 14px;
+  background: #9f1239;
+  color: var(--surface-plain);
+  font-size: var(--text-sm, 0.9rem);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+  transform: translateX(-50%);
+}
+
+.plan-load-error--below-offline {
+  top: calc(env(safe-area-inset-top, 0px) + 136px);
+}
+
+.plan-load-error__text {
+  flex: 1 1 12rem;
+  margin: 0;
+}
+
+.plan-load-error__btn,
+.plan-load-error__close {
+  flex: 0 0 auto;
+  min-width: var(--tap-target, 44px);
+  min-height: var(--tap-target, 44px);
+  padding: 0 var(--space-3, 12px);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--surface-plain);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.plan-load-error__close {
+  padding: 0;
+  border-color: transparent;
+  font-size: 1.2rem;
+}
+
 /* --- Carte plein écran ---------------------------------------------------------------- */
 
 .plan-main {

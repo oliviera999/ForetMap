@@ -1,5 +1,5 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { abandonAllOverlays } from '../../src/shared/platform/overlayHistory.js';
 import { resetBottomSheetInsets } from '../../src/shared/ui/bottomSheetInset.js';
 
@@ -198,6 +198,98 @@ describe('AppPlan — réglages : plan affiché', () => {
     );
     expect(await screen.findByRole('button', { name: 'Gymnase' })).toBeTruthy();
     expect(JSON.parse(window.localStorage.getItem('plan:map-id'))).toBe('');
+  });
+});
+
+/**
+ * Changer de plan quand la lecture échoue (hors ligne et plan absent du cache, réseau coupé,
+ * erreur serveur). Le plan précédent reste consultable, mais l'échec se voit et se rattrape :
+ * avant, rien ne se passait, le plan choisi était pourtant mémorisé, et le re-choisir ne
+ * relançait rien — seule issue, recharger la page (audit du 20/12/2026, B10).
+ */
+describe('AppPlan — réglages : plan qui n’a pas pu être chargé', () => {
+  async function failSwitchToAnnexe() {
+    render(<AppPlan />);
+    await screen.findByRole('button', { name: 'Gymnase' });
+    await openSettings();
+    planApiMock.fetchPlanContent.mockRejectedValue(new Error('Failed to fetch'));
+    fireEvent.click(screen.getByRole('button', { name: /Annexe Roches Noires/ }));
+    return screen.findByTestId('plan-load-error');
+  }
+
+  test('l’échec est annoncé, et le plan précédent reste consultable', async () => {
+    const banner = await failSwitchToAnnexe();
+    expect(banner.textContent).toContain('Le plan « Annexe Roches Noires » n’a pas pu être chargé');
+    expect(screen.getByRole('button', { name: 'Gymnase' })).toBeTruthy();
+  });
+
+  test('« Réessayer » relance la lecture du plan choisi', async () => {
+    const banner = await failSwitchToAnnexe();
+    planApiMock.fetchPlanContent.mockResolvedValue(CONTENT_ANNEXE);
+    fireEvent.click(within(banner).getByRole('button', { name: 'Réessayer' }));
+
+    expect(await screen.findByRole('button', { name: 'Atelier' })).toBeTruthy();
+    expect(planApiMock.fetchPlanContent).toHaveBeenLastCalledWith('annexe', expect.anything());
+    await waitFor(() => expect(screen.queryByTestId('plan-load-error')).toBeNull());
+  });
+
+  test('re-choisir le même plan relance la lecture', async () => {
+    // Sans passer par le message : c'est le geste naturel, et il ne relançait rien.
+    render(<AppPlan />);
+    await screen.findByRole('button', { name: 'Gymnase' });
+    await openSettings();
+    planApiMock.fetchPlanContent.mockRejectedValue(new Error('Failed to fetch'));
+    fireEvent.click(screen.getByRole('button', { name: /Annexe Roches Noires/ }));
+    await waitFor(() =>
+      expect(planApiMock.fetchPlanContent).toHaveBeenLastCalledWith('annexe', expect.anything()),
+    );
+    await act(async () => {});
+    const callsBefore = planApiMock.fetchPlanContent.mock.calls.length;
+    planApiMock.fetchPlanContent.mockResolvedValue(CONTENT_ANNEXE);
+    await openSettings();
+    fireEvent.click(screen.getByRole('button', { name: /Annexe Roches Noires/ }));
+
+    expect(await screen.findByRole('button', { name: 'Atelier' })).toBeTruthy();
+    expect(planApiMock.fetchPlanContent.mock.calls.length).toBeGreaterThan(callsBefore);
+  });
+
+  test('« Garder le plan affiché » réaligne le plan mémorisé et l’adresse', async () => {
+    const banner = await failSwitchToAnnexe();
+    expect(JSON.parse(window.localStorage.getItem('plan:map-id'))).toBe('annexe');
+    planApiMock.fetchPlanContent.mockResolvedValue(CONTENT_LYAUTEY);
+    fireEvent.click(within(banner).getByRole('button', { name: 'Garder le plan affiché' }));
+
+    expect(JSON.parse(window.localStorage.getItem('plan:map-id'))).toBe('lyautey');
+    await waitFor(() => expect(window.location.search).toContain('map_id=lyautey'));
+    await waitFor(() => expect(screen.queryByTestId('plan-load-error')).toBeNull());
+    expect(screen.getByRole('button', { name: 'Gymnase' })).toBeTruthy();
+  });
+
+  test('plan affiché qui ne se relit pas : le message se ferme, et revient au prochain échec', async () => {
+    render(<AppPlan />);
+    await screen.findByRole('button', { name: 'Gymnase' });
+    await openSettings();
+    // Le changement de plan échoue, on garde le plan affiché… dont la relecture échoue aussi.
+    planApiMock.fetchPlanContent.mockRejectedValue(new Error('Failed to fetch'));
+    fireEvent.click(screen.getByRole('button', { name: /Annexe Roches Noires/ }));
+    const banner = await screen.findByTestId('plan-load-error');
+    fireEvent.click(within(banner).getByRole('button', { name: 'Garder le plan affiché' }));
+    // Le plan affiché ne se relit pas non plus : il reste à l'écran, le message le dit.
+    const refreshBanner = await screen.findByText('Le plan n’a pas pu être actualisé.');
+    expect(screen.getByRole('button', { name: 'Gymnase' })).toBeTruthy();
+    fireEvent.click(
+      within(refreshBanner.closest('[data-testid="plan-load-error"]')).getByRole('button', {
+        name: 'Fermer ce message',
+      }),
+    );
+    expect(screen.queryByTestId('plan-load-error')).toBeNull();
+
+    // Nouvelle tentative, nouvel échec : le message revient.
+    await openSettings();
+    fireEvent.click(screen.getByRole('button', { name: /Annexe Roches Noires/ }));
+    expect((await screen.findByTestId('plan-load-error')).textContent).toContain(
+      'n’a pas pu être chargé',
+    );
   });
 });
 
