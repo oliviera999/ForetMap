@@ -89,7 +89,10 @@ const GLGameMasterConsole = lazy(() =>
   import('../GLGameMasterConsole.jsx').then((m) => ({ default: m.GLGameMasterConsole })),
 );
 import { useGLMascotStateMachine } from '../../hooks/useGLMascotStateMachine.js';
-import { useGLNotificationCenter } from '../../hooks/useGLNotificationCenter.js';
+import {
+  glNotificationAccountKey,
+  useGLNotificationCenter,
+} from '../../hooks/useGLNotificationCenter.js';
 const GLJournalView = lazy(() =>
   import('../GLJournalView.jsx').then((m) => ({ default: m.GLJournalView })),
 );
@@ -814,7 +817,9 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
     [tenirChasseEnabled, chasse.carnet, gameState?.tenir?.state?.voilePosition],
   );
 
-  const notifications = useGLNotificationCenter();
+  // Centre mémorisé par compte : sur une tablette partagée, l'élève suivant ne voit pas les
+  // narrations du précédent.
+  const notifications = useGLNotificationCenter(glNotificationAccountKey(auth));
   const pushNotification = notifications.push;
   // Une narration = une entrée : l'effet ne dépend que de la narration et de `push` (stable), et
   // l'id est tiré de l'horodatage de la narration pour que la déduplication par id joue.

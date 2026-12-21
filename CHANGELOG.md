@@ -9,6 +9,14 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — Tablettes partagées : l'état mémorisé suit le compte, plus l'appareil (audit du 20/12/2026)
+
+- G&L : le centre de notifications (la cloche) était gardé sous une clé commune à tous les comptes de l'appareil
+  (`gl_notifications`) : l'élève suivant voyait les narrations du précédent. Il est désormais gardé par compte
+  (`gl_notifications:<userType>:<userId>`, joueur ou personnel) ; une session invitée ne garde rien sur l'appareil.
+  Le hook suit le changement de compte sans démontage du shell. L'ancienne clé commune est supprimée sans être
+  attribuée à un compte.
+
 ### Corrigé — G&L : une narration du MJ ne fait plus boucler l'écran (audit du 20/12/2026, B4)
 
 - Chaque narration faisait tourner l'écran de jeu en boucle pendant la durée du bandeau (« Maximum update depth
