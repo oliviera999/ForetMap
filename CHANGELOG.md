@@ -17,6 +17,15 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   une entrée déjà en tête à l'identique, et `GLAppShell` ne dépend plus que de la narration et de `push`, avec un id
   tiré de l'horodatage de la narration (`narration-<ts>`). Clé de stockage `gl_notifications` inchangée.
 
+### Corrigé — G&L : fiche du glossaire, une seule requête et un dialogue toujours nommé (audit du 20/12/2026, B17)
+
+- Ouverte sans biomes (piste « Tenir à deux »), la fiche `GLGlossaryPopover` envoyait deux requêtes à chaque ouverture :
+  le défaut `biomeSlugs = []` était un tableau neuf à chaque rendu. Défaut constant et chargement indexé sur le
+  contenu des biomes (`biomeSlugs.join(',')`).
+- Pendant le chargement, le titre remplacé par un squelette laissait le dialogue sans nom accessible : il garde
+  « Glossaire scientifique » par `aria-label` (modèle `GLLoreGlossaryPopover`). L'erreur est annoncée
+  (`role="alert"`), comme dans la fiche ForetMap.
+
 ### Modifié — G&L : un seul habillage pour les écrans d'élève, la table de jeu (chantier « projection », lot charte-1)
 
 - Le compte d'un élève prend l'habillage de la table (`DEC-161`) : le bandeau du compte est en bois, la marque sur une
