@@ -16,6 +16,10 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   ForêtMap : plafond recompté et insertion sous verrou de l'article (`SELECT … FOR UPDATE`), nom de fichier à suffixe
   aléatoire (deux envois de la même milliseconde ne s'écrasent plus), fichier retiré si l'insertion n'a pas lieu
   (plafond atteint, article supprimé entre-temps, erreur).
+- ForêtMap, profil (`PATCH /api/students/:id/profile`, `PATCH /api/auth/me/profile`) : le contrôle d'unicité du pseudo
+  et de l'e-mail passe avant la photo (ordre de G&L). Un refus 409 n'efface plus l'ancienne photo (qui restait
+  référencée en base, donc en 404) et ne laisse plus la nouvelle orpheline sous `uploads/` ; l'ancienne n'est retirée
+  du disque qu'une fois l'enregistrement réussi, la nouvelle l'est si l'enregistrement échoue.
 
 ### Modifié — G&L : un seul habillage pour les écrans d'élève, la table de jeu (chantier « projection », lot charte-1)
 
