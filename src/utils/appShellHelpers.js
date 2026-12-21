@@ -12,6 +12,7 @@ import {
   KNOWN_TAB_VALUES,
 } from '../constants/app-runtime';
 import { safeLocalStorageGetItem } from '../shared/platform/browserStorage.js';
+import { decodeBase64UrlJson as decodeSharedBase64UrlJson } from '../shared/platform/base64UrlJson.js';
 
 export const OAUTH_ERROR_MESSAGES = {
   oauth_not_configured: 'Connexion Google indisponible (configuration serveur incomplète).',
@@ -69,13 +70,12 @@ export function oauthFeedbackDurationMs(message) {
   return 5000;
 }
 
-/** Décode un payload base64url (retour OAuth dans le hash d'URL) en objet JSON. */
+/**
+ * Décode un payload base64url (retour OAuth dans le hash d'URL) en objet JSON, texte lu en
+ * UTF-8 (audit 2026-12-20, B7). Lève sur une charge illisible (géré par l'appelant).
+ */
 export function decodeBase64UrlJson(value) {
-  const normalized = String(value || '')
-    .replace(/-/g, '+')
-    .replace(/_/g, '/');
-  const padded = normalized + '='.repeat((4 - (normalized.length % 4)) % 4);
-  return JSON.parse(window.atob(padded));
+  return decodeSharedBase64UrlJson(value);
 }
 
 /** Onglet mémorisé en localStorage, replié selon le rôle visiteur ou élève. */

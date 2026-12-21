@@ -1,3 +1,5 @@
+import { decodeBase64UrlJson } from '../../shared/platform/base64UrlJson.js';
+
 /** Type JWT invité Mode Découverte (miroir serveur `GL_GUEST_USER_TYPE`). */
 export const GL_GUEST_USER_TYPE = 'gl_guest';
 
@@ -24,12 +26,15 @@ export function readProjectionTokenFromUrl(
   }
 }
 
-/** Charge utile (non vérifiée) d'un JWT : suffit à construire la session cliente d'une projection. */
+/**
+ * Charge utile (non vérifiée) d'un JWT : suffit à construire la session cliente d'une
+ * projection. Texte lu en UTF-8 (audit 2026-12-20, B7) ; `null` si illisible.
+ */
 export function decodeJwtPayload(token) {
   try {
     const part = String(token).split('.')[1];
-    const json = atob(part.replace(/-/g, '+').replace(/_/g, '/'));
-    return JSON.parse(json);
+    if (!part) return null;
+    return decodeBase64UrlJson(part);
   } catch (_) {
     return null;
   }

@@ -4,6 +4,7 @@ import {
 } from '../shared/platform/browserStorage.js';
 import { buildApiHttpErrorMessage } from '../shared/apiTransport.js';
 import { resetCelebratedRewards } from '../shared/rewards/celebratedRewards.js';
+import { decodeBase64UrlJson } from '../shared/platform/base64UrlJson.js';
 import { fetchJsonWithRetry } from '../shared/fetchJsonWithRetry.js';
 import {
   NETWORK_FAILURE_STAFF_MESSAGE,
@@ -128,14 +129,15 @@ export class AccountDeletedError extends Error {
   }
 }
 
+/**
+ * Charge (non vérifiée) du JWT. Elle porte `displayName` et `roleDisplayName` : texte lu en
+ * UTF-8, sinon « Hélène » devenait « HÃ©lÃ¨ne » (audit 2026-12-20, B7). `null` si illisible.
+ */
 function decodeJwtPayload(token) {
   try {
     const parts = String(token || '').split('.');
     if (parts.length < 2) return null;
-    const normalized = parts[1].replace(/-/g, '+').replace(/_/g, '/');
-    const padded = normalized + '='.repeat((4 - (normalized.length % 4)) % 4);
-    const json = atob(padded);
-    return JSON.parse(json);
+    return decodeBase64UrlJson(parts[1]);
   } catch (_) {
     return null;
   }

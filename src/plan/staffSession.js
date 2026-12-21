@@ -16,16 +16,16 @@ import {
   safeLocalStorageSetItem,
   safeLocalStorageRemoveItem,
 } from '../shared/platform/browserStorage.js';
+import { decodeBase64UrlJson } from '../shared/platform/base64UrlJson.js';
 
 const TOKEN_STORAGE_KEY = 'staffplan_auth_token';
 
-/** Décode la charge base64url déposée par `buildOAuthFrontendRedirect` côté serveur. */
+/**
+ * Décode la charge base64url déposée par `buildOAuthFrontendRedirect` côté serveur (texte lu
+ * en UTF-8, audit 2026-12-20, B7). Lève sur une charge illisible (géré par l'appelant).
+ */
 function decodeOAuthPayload(value) {
-  const normalized = String(value || '')
-    .replace(/-/g, '+')
-    .replace(/_/g, '/');
-  const padded = normalized + '='.repeat((4 - (normalized.length % 4)) % 4);
-  return JSON.parse(window.atob(padded));
+  return decodeBase64UrlJson(value);
 }
 
 /** Jeton mémorisé, ou `''`. */
