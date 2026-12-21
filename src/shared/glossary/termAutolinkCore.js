@@ -8,8 +8,7 @@
  *   - front ForetMap : `src/utils/foretmapGlossaryAutolink.js` ;
  *   - front G&L : `src/gl/utils/glGlossaryAutolink.js`, `src/gl/utils/glLoreGlossaryAutolink.js` ;
  *   - serveur (tutoriels) : `lib/foretmapGlossaryAutolink.js`.
- * `src/utils/termAutolink.js`, `src/utils/glTermAutolink.js` et
- * `lib/term-autolink/termAutolink.js` ne sont plus que des réexportations de compatibilité.
+ * `lib/term-autolink/termAutolink.js` n'est plus qu'une réexportation de compatibilité.
  *
  * Les glossaires ne diffèrent que par trois points de variation :
  *   - `codeField` : nom du champ de code sur les items (`glossary_code` / `lore_code`) ;

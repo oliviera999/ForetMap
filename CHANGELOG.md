@@ -16,6 +16,9 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   frontières d'import. Aucun comportement ne change.
 - Les autoliens propres à G&L (`glGlossaryAutolink`, `glLoreGlossaryAutolink`) passent de `src/utils/` à
   `src/gl/utils/` (et non dans `shared` : seul G&L les importe) ; 9 imports sortent de la baseline.
+- Six fichiers de réexportation que seuls des tests importaient encore sont supprimés (`src/utils/mapWheelZoom.js`,
+  `forumHelpers.js`, `glTermAutolink.js`, `termAutolink.js`, `src/components/rewards/rewardsUi.js`,
+  `RewardCelebration.jsx`) ; les tests visent directement les modules de `src/shared/`.
 
 ### Modifié — G&L : un seul habillage pour les écrans d'élève, la table de jeu (chantier « projection », lot charte-1)
 

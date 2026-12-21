@@ -9,9 +9,9 @@ vi.mock('../../../src/services/api.js', () => ({
 }));
 
 import { MyRewardsPanel } from '../../../src/components/rewards/MyRewardsPanel.jsx';
-import { RewardCelebration } from '../../../src/components/rewards/RewardCelebration.jsx';
+import { RewardCelebration } from '../../../src/shared/rewards/RewardCelebration.jsx';
 import { RewardsShowcase } from '../../../src/components/rewards/RewardsShowcase.jsx';
-import { pluralizeUnit, progressLabel } from '../../../src/components/rewards/rewardsUi.js';
+import { pluralizeUnit, progressLabel } from '../../../src/shared/rewards/rewardsCore.js';
 import { resetCelebratedRewards } from '../../../src/shared/rewards/useRewardsCelebration.js';
 
 /**

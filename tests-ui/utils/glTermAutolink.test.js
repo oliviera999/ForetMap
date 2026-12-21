@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { createTermAutolink } from '../../src/utils/glTermAutolink.js';
+import { createTermAutolink } from '../../src/shared/glossary/termAutolinkCore.js';
 import {
   mergeGlossaryLinkItems,
   buildGlossaryLinkEntries,
