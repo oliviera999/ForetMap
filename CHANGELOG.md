@@ -18,6 +18,14 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   `password_must_reset` retombe à 0 et l'événement `gl.auth.password_reset.confirm.teacher` est journalisé (libellé
   ajouté au catalogue du journal). Nouveau `peekPasswordResetTokenType` (`lib/passwordReset.js`) : lit le type d'un
   jeton valide sans le consommer.
+- `POST /api/gl/auth/staff/login` et `POST /api/gl/auth/login` (B2) : le verrou anti-force-brute est indexé sur le
+  **compte** vérifié, plus sur l'identifiant saisi — même modèle que `/api/auth/login` (CDG-13). Quand l'identifiant ne
+  désigne qu'un compte `users` (enseignant, ou joueur via son compte lié), le budget est **celui de ForetMap**
+  (`login`, `user:<id>`) : alterner pseudo, e-mail, casse ou produit ne le multiplie plus. Identifiant ambigu
+  (plusieurs comptes) ou inconnu : budget de l'identifiant normalisé, comme avant. Un refus avec le bon mot de passe
+  (élève sur la connexion MJ, compte inactif, sans droits MJ) ne compte plus comme un échec — il verrouillerait aussi
+  la connexion ForetMap. Messages et codes inchangés. Cible calculée par `resolveGlLoginThrottleTarget`
+  (`lib/gl/authRouteHelpers.js`).
 
 ### Modifié — G&L : un seul habillage pour les écrans d'élève, la table de jeu (chantier « projection », lot charte-1)
 

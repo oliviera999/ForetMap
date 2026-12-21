@@ -16,6 +16,8 @@ const {
   canGlStaffImpersonate,
   glStaffRoleSlugToDbRole,
   isGlStaffDbRole,
+  GL_LOGIN_THROTTLE_SCOPE,
+  resolveGlLoginThrottleTarget,
 } = require('../lib/gl/authRouteHelpers');
 
 test('parseCsvLowercaseSet: parse, trim, lowercase, filtre les vides', () => {
@@ -172,4 +174,56 @@ test('isGlStaffDbRole: admin/mj uniquement', () => {
   assert.equal(isGlStaffDbRole('MJ'), true);
   assert.equal(isGlStaffDbRole('player'), false);
   assert.equal(isGlStaffDbRole(null), false);
+});
+
+test('resolveGlLoginThrottleTarget (B2) : un compte sans ambiguïté → budget du compte, partagé avec ForetMap', () => {
+  // Repli staff seul (connexion MJ) : même portée et même clé que `/api/auth/login` (CDG-13).
+  assert.deepEqual(
+    resolveGlLoginThrottleTarget({ identifier: 'Prof', staffAccount: { id: 't-1' } }),
+    { scope: 'login', key: 'user:t-1' },
+  );
+  // Un joueur dont le mot de passe vit sur son compte `users` lié.
+  assert.deepEqual(
+    resolveGlLoginThrottleTarget({ identifier: 'lea', players: [{ id: 7, user_id: 'u-7' }] }),
+    { scope: 'login', key: 'user:u-7' },
+  );
+  // Le joueur et le repli staff désignent le même compte : pas d'ambiguïté.
+  assert.deepEqual(
+    resolveGlLoginThrottleTarget({
+      identifier: 'lea@ecole.local',
+      players: [{ id: 7, user_id: 'u-7' }],
+      staffAccount: { id: 'u-7' },
+    }),
+    { scope: 'login', key: 'user:u-7' },
+  );
+  // Joueur sans compte lié (hachage G&L hérité seulement) : clé du joueur, portée G&L.
+  assert.deepEqual(resolveGlLoginThrottleTarget({ identifier: 'lea', players: [{ id: 7 }] }), {
+    scope: GL_LOGIN_THROTTLE_SCOPE,
+    key: 'gl_player:7',
+  });
+});
+
+test('resolveGlLoginThrottleTarget (B2) : aucun compte ou plusieurs → identifiant saisi, portée G&L', () => {
+  assert.deepEqual(resolveGlLoginThrottleTarget({ identifier: 'Inconnu' }), {
+    scope: GL_LOGIN_THROTTLE_SCOPE,
+    key: 'Inconnu',
+  });
+  assert.deepEqual(
+    resolveGlLoginThrottleTarget({
+      identifier: 'lea',
+      players: [
+        { id: 7, user_id: 'u-7' },
+        { id: 8, user_id: 'u-8' },
+      ],
+    }),
+    { scope: GL_LOGIN_THROTTLE_SCOPE, key: 'lea' },
+  );
+  assert.deepEqual(
+    resolveGlLoginThrottleTarget({
+      identifier: 'lea',
+      players: [{ id: 7, user_id: 'u-7' }],
+      staffAccount: { id: 't-1' },
+    }),
+    { scope: GL_LOGIN_THROTTLE_SCOPE, key: 'lea' },
+  );
 });

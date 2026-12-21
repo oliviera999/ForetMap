@@ -134,9 +134,12 @@ Trois façons d'entrer :
 > son propre mot de passe, peut encore utiliser son ancien mot de passe de jeu **une
 > dernière fois** : il devient alors son mot de passe unique. Personne n'est bloqué.
 
-- **Trop d'essais** : après cinq mots de passe faux sur le même identifiant, le compte est
-  bloqué 30 secondes, puis de plus en plus longtemps (jusqu'à 15 minutes). Cela ne concerne
-  que ce compte : les autres élèves de la classe ne sont pas gênés.
+- **Trop d'essais** : après cinq mots de passe faux sur le même compte, il est bloqué
+  30 secondes, puis de plus en plus longtemps (jusqu'à 15 minutes). Changer d'identifiant
+  (pseudo de jeu, e-mail, majuscules) ne remet pas le compteur à zéro, et les essais faits
+  dans le jeu et dans ForetMap s'additionnent : c'est le même mot de passe. Un mot de passe
+  juste qui ne permet pas d'entrer (compte désactivé, élève sur la connexion MJ) ne compte
+  pas. Cela ne concerne que ce compte : les autres élèves de la classe ne sont pas gênés.
 
 ### Le mode invité (« Découvrir sans compte »)
 
