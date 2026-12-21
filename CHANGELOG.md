@@ -21,6 +21,7 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   résultat n'est stocké que si elle n'a pas bougé (patron de `lib/shared/settingsStore.js`). Invariant documenté dans
   `database.js` (incrément après l'écriture / après `commit()`). Limite connue non traitée : compteurs par processus.
 - Test : `tests/version-cache-race.test.js`.
+
 ### Corrigé — Plan et parcours : reprise d'un parcours, signalement d'un lieu, changement de plan (audit du 20/12/2026)
 
 - Reprise d'un parcours (Visite, carte de travail, les trois plans) : passer par une autre carte qui a des parcours
@@ -34,6 +35,7 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   un message le dit et propose « Réessayer » ou « Garder le plan affiché » ; re-choisir le même plan relance la
   lecture. Une relecture lente ne peut plus écraser le plan choisi depuis (`AppPlan`, `usePlanContent` avec
   `useLatestRequest`, B10).
+
 ### Corrigé — Tablettes partagées : l'état mémorisé suit le compte, plus l'appareil (audit du 20/12/2026)
 
 - G&L : le centre de notifications (la cloche) était gardé sous une clé commune à tous les comptes de l'appareil
@@ -94,6 +96,7 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   étaient effacés, et le test de contenu `pedago-qcm-raisonnement` (« GQCM91xx ») tombait à l'occasion quand
   `GQCM9103` ou `GQCM9107` avait été tirée. Les retours d'origine sont maintenant relevés puis rendus tels quels.
 - Aucun délai augmenté, aucun test sauté ; aucun fichier de production modifié.
+
 ### Corrigé — Centre de notifications : avis d'état, préférences et compteurs gardés par compte
 
 - Les clés `foretmap_notifications_{items,prefs,metrics}_<rôle>` étaient communes à tous les comptes d'un même rôle :
@@ -119,6 +122,7 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - Budget de l'écran de connexion : la clé et le prédicat d'appartenance de la file vivent dans un module minimal
   (`src/utils/visitSeenQueueOwner.js`) ; `localDataCleanup.js`, chargé avant la connexion, n'embarque plus
   `visitProgressClient.js` (JS de l'écran de connexion 511,3 → 510,4 Ko).
+
 ### Corrigé — accents corrompus dans le retour de connexion Google et la lecture des jetons
 
 - Le serveur encode la charge du retour OAuth (`#oauth=`) et celle des JWT en UTF-8 ; les
@@ -148,6 +152,7 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - Tests : `tests-ui/components/FMLearningGatingSettings.test.jsx` (nouveau, l'écran n'en avait
   aucun), compléments dans `tests-ui/gl/GLGatingSettingsFreeDelay.test.jsx` et
   `tests-ui/shared/GatingPolicyEditor.test.jsx`.
+
 ### Corrigé — correctifs « jumeaux » côté serveur (carnet G&L, photo de profil, exports CSV)
 
 - G&L, carnet du joueur : un `PUT /api/gl/player-journal/me/articles/:id` sans `bodyMarkdown` n'efface plus le texte
@@ -164,6 +169,7 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   l'export CSV du connecteur (`foretmap_export` ; un nombre, y compris un DECIMAL relu en chaîne, garde son format).
   Les exports « Tenir à deux » (Team Spirit, badges) utilisent la règle partagée au lieu d'une copie locale : un nombre
   négatif n'est plus préfixé d'une apostrophe.
+
 ### Corrigé — Authentification G&L : lien de réinitialisation enseignant et verrou anti-force-brute (audit du 20/12/2026, B1, B2)
 
 - `POST /api/gl/auth/reset-password` (B1) : avec un lien **enseignant** (MJ / admin), le plancher de 12 caractères est
@@ -181,6 +187,7 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   (élève sur la connexion MJ, compte inactif, sans droits MJ) ne compte plus comme un échec — il verrouillerait aussi
   la connexion ForetMap. Messages et codes inchangés. Cible calculée par `resolveGlLoginThrottleTarget`
   (`lib/gl/authRouteHelpers.js`).
+
 ### Ajouté — Service worker actif sur G&L, le Plan, le plan des personnels et e-nov (audit du 20/12/2026, B3)
 
 - Les quatre entrées enregistrent désormais leur service worker, avec le même appel que ForêtMap
@@ -199,6 +206,7 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   `src/utils/localDataCleanup.js` (contrat ForêtMap inchangé).
 - Gabarit (`swTemplate.js`) : une navigation sans réponse du réseau retrouve la coquille précachée même quand
   l'adresse porte une requête (`/?map=…`, `/?lti=…`), au lieu de la page hors ligne.
+
 ### Interne — rangement « partagé de fait » : temps réel, autoliens G&L, shims morts, noyaux front ↔ serveur
 
 - Les trois utilitaires temps réel communs à ForêtMap et G&L (`realtimeRefreshDelay`, `realtimeAuthRejection`,
