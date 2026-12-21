@@ -217,10 +217,9 @@ router.get(
     }
     const mapId = String(resolved.map.id);
     res.set('Cache-Control', planContentCacheControl(settings));
-    const cached = planContentCache.get(mapId);
-    if (cached) return res.json(cached);
-    const payload = await buildPlanContent(resolved.map, settings, { surface: PLAN_SURFACE });
-    planContentCache.set(mapId, payload);
+    const payload = await planContentCache.getOrLoad(mapId, () =>
+      buildPlanContent(resolved.map, settings, { surface: PLAN_SURFACE }),
+    );
     res.json(payload);
   }),
 );

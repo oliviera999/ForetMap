@@ -202,14 +202,12 @@ router.get(
     }
     const mapId = String(resolved.map.id);
     res.set('Cache-Control', enovContentCacheControl(settings));
-    const cached = enovContentCache.get(mapId);
-    if (cached) return res.json(cached);
-    const enov = await loadEnovHighlightSettings();
-    const payload = await buildPlanContent(resolved.map, settings, {
-      surface: ENOV_SURFACE,
-      enov,
-    });
-    enovContentCache.set(mapId, payload);
+    const payload = await enovContentCache.getOrLoad(mapId, async () =>
+      buildPlanContent(resolved.map, settings, {
+        surface: ENOV_SURFACE,
+        enov: await loadEnovHighlightSettings(),
+      }),
+    );
     res.json(payload);
   }),
 );
