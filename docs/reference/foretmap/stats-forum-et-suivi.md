@@ -187,6 +187,12 @@ qu'un événement. Ils passent tout seuls en « lu » dès que la situation disp
 Dans le panneau, les préférences permettent de masquer une famille (Mes tâches, Messages,
 Propositions, Validations, Échéances…).
 
+Les avis d'état, ces préférences et les compteurs du panneau sont gardés **sur l'appareil, pour
+chaque compte** (depuis décembre 2026) : sur une tablette partagée, l'élève suivant ne voit ni
+les avis, ni les familles masquées de l'élève précédent. Sans compte connecté, rien n'est gardé.
+Ceux enregistrés par une version antérieure (communs à tous les comptes d'un même rôle) ont été
+effacés une fois, à la mise à jour : chacun retrouve les préférences par défaut.
+
 ### Les liens directs
 
 Une tâche, un lieu ou un sujet du forum peut s'ouvrir par un **lien direct** (collé dans un

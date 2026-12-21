@@ -9,6 +9,16 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — Centre de notifications : avis d'état, préférences et compteurs gardés par compte
+
+- Les clés `foretmap_notifications_{items,prefs,metrics}_<rôle>` étaient communes à tous les comptes d'un même rôle :
+  sur une tablette partagée, l'élève suivant voyait les avis, les familles masquées et les compteurs du précédent. Elles
+  sont désormais suffixées par le compte (`…_<rôle>:<userType>:<userId>`) ; sans compte identifié, le centre vit en
+  mémoire seulement. Un changement de session (`foretmap_session_changed`, autre onglet) recharge l'état du nouveau
+  compte, anti-doublon compris.
+- Les anciennes clés communes sont supprimées au premier chargement, jamais attribuées à un compte (préférences remises
+  aux valeurs par défaut une fois).
+
 ### Corrigé — Visite : la file hors ligne des « vu » suit le compte, pas la tablette
 
 - Sur une tablette partagée, un « vu » enregistré hors ligne par l'élève A pouvait être rejoué au retour du réseau sous
