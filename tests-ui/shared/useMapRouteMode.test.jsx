@@ -170,6 +170,98 @@ describe('useMapRouteMode', () => {
     expect(localStorage.getItem(storageKey)).toBe(null);
   });
 
+  /**
+   * Changement de carte : la clé de reprise (carte affichée) et la liste des parcours (contenu
+   * chargé) ne changent pas dans le même rendu. Tant que les parcours sont ceux de l'autre
+   * carte, la reprise de la nouvelle ne doit pas être jugée « orpheline » et effacée
+   * (audit du 20/12/2026, B8).
+   */
+  describe('changement de carte et reprise mémorisée', () => {
+    const routeA = { slug: 'ra', steps: [] };
+    const routeB = { slug: 'rb', steps: [] };
+
+    test('Visite / carte : la clé change avant les parcours, la reprise de B survit', () => {
+      const keyA = mapRouteResumeStorageKey('visit', 'A');
+      const keyB = mapRouteResumeStorageKey('visit', 'B');
+      localStorage.setItem(keyB, JSON.stringify({ slug: 'rb', index: 3 }));
+      const routesA = [routeA];
+      const routesB = [routeB];
+      const { result, rerender } = renderHook((props) => useMapRouteMode(props), {
+        initialProps: { routes: routesA, places: [], storageKey: keyA },
+      });
+      // L'identifiant de carte passe à B, le contenu de B n'est pas encore arrivé.
+      rerender({ routes: routesA, places: [], storageKey: keyB });
+      act(() => result.current.resetForMapChange());
+      rerender({ routes: routesA, places: [], storageKey: keyB });
+      // Le contenu de B arrive.
+      rerender({ routes: routesB, places: [], storageKey: keyB });
+      expect(JSON.parse(localStorage.getItem(keyB))).toEqual({ slug: 'rb', index: 3 });
+      expect(result.current.resumableRouteSlug).toBe('rb');
+      expect(result.current.resumableRouteIndex).toBe(3);
+    });
+
+    test('Plan : clé et parcours changent ensemble, la reprise de B survit', () => {
+      localStorage.setItem('plan:route-resume:A', JSON.stringify({ slug: 'ra', index: 2 }));
+      localStorage.setItem('plan:route-resume:B', JSON.stringify({ slug: 'rb', index: 3 }));
+      const { result, rerender } = renderHook((props) => useMapRouteMode(props), {
+        initialProps: { routes: [routeA], places: [], storageKey: 'plan:route-resume:A' },
+      });
+      expect(result.current.resumableRouteSlug).toBe('ra');
+      // `selectMap` réinitialise alors que la clé est encore celle de A…
+      act(() => result.current.resetForMapChange());
+      // … puis le contenu de B arrive : clé et parcours changent dans le même rendu.
+      rerender({ routes: [routeB], places: [], storageKey: 'plan:route-resume:B' });
+      expect(JSON.parse(localStorage.getItem('plan:route-resume:B'))).toEqual({
+        slug: 'rb',
+        index: 3,
+      });
+      expect(result.current.resumableRouteSlug).toBe('rb');
+      // La reprise de A, elle non plus, n'a pas été touchée.
+      expect(localStorage.getItem('plan:route-resume:A')).not.toBe(null);
+    });
+
+    test('aller-retour B → A → B : « Reprendre » est toujours là sur B', () => {
+      const keyA = mapRouteResumeStorageKey('visit', 'A');
+      const keyB = mapRouteResumeStorageKey('visit', 'B');
+      const routesA = [routeA];
+      const routesB = [{ ...route, slug: 'rb' }];
+      const { result, rerender } = renderHook((props) => useMapRouteMode(props), {
+        initialProps: { routes: routesB, places, storageKey: keyB },
+      });
+      act(() => result.current.startRoute(routesB[0]));
+      act(() => result.current.goToRouteIndex(2));
+      act(() => result.current.exitRoute());
+      expect(result.current.resumableRouteSlug).toBe('rb');
+      // Vers A : clé d'abord, contenu ensuite.
+      rerender({ routes: routesB, places, storageKey: keyA });
+      act(() => result.current.resetForMapChange());
+      rerender({ routes: routesA, places, storageKey: keyA });
+      // Retour sur B : clé d'abord, contenu ensuite.
+      rerender({ routes: routesA, places, storageKey: keyB });
+      act(() => result.current.resetForMapChange());
+      rerender({ routes: routesB, places, storageKey: keyB });
+      expect(result.current.resumableRouteSlug).toBe('rb');
+      act(() => result.current.resumeRoute());
+      expect(result.current.routeIndex).toBe(2);
+    });
+
+    test('une fois le contenu de la carte arrivé, une reprise orpheline s’efface encore', () => {
+      const keyA = mapRouteResumeStorageKey('visit', 'A');
+      const keyB = mapRouteResumeStorageKey('visit', 'B');
+      localStorage.setItem(keyB, JSON.stringify({ slug: 'depublie', index: 1 }));
+      const routesA = [routeA];
+      const { result, rerender } = renderHook((props) => useMapRouteMode(props), {
+        initialProps: { routes: routesA, places: [], storageKey: keyA },
+      });
+      rerender({ routes: routesA, places: [], storageKey: keyB });
+      act(() => result.current.resetForMapChange());
+      expect(result.current.resumableRouteSlug).toBe('depublie');
+      rerender({ routes: [routeB], places: [], storageKey: keyB });
+      expect(result.current.resumableRouteSlug).toBe('');
+      expect(localStorage.getItem(keyB)).toBe(null);
+    });
+  });
+
   test('la clé de reprise est propre à une surface et à une carte', () => {
     expect(mapRouteResumeStorageKey('visit', 'c1')).toBe('foretmap:visit:route-resume:c1');
     expect(mapRouteResumeStorageKey('map', 'c1')).not.toBe(mapRouteResumeStorageKey('visit', 'c1'));

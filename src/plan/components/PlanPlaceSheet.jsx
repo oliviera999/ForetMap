@@ -275,7 +275,11 @@ export function PlanPlaceSheet({
           </ul>
         </section>
       ) : null}
-      {onSuggest ? <PlaceSuggestionForm onSubmit={onSuggest} /> : null}
+      {/* Remonté à chaque lieu : la feuille reste ouverte d'un lieu à l'autre, et le brouillon
+          ou « Message envoyé » d'un lieu ne doit pas suivre vers le suivant (audit 20/12, B9). */}
+      {onSuggest ? (
+        <PlaceSuggestionForm key={`${place.kind}:${place.id}`} onSubmit={onSuggest} />
+      ) : null}
       {editUrl ? (
         <p className="plan-place__edit">
           <a href={editUrl} target="_blank" rel="noopener noreferrer">

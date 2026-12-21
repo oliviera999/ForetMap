@@ -283,7 +283,8 @@ sauter une étape ou quitter le parcours à tout moment. Après avoir quitté, l
 **« Reprendre le parcours »** rend la main **à l'étape où l'on s'était arrêté** — et non au
 début —, et la puce **Parcours** reste une autre entrée (un court message le rappelle). Cette
 position est mémorisée sur l'appareil, et sur lui seul : elle survit à la fermeture de la page,
-elle ne quitte jamais le téléphone. Démarrer un parcours depuis la puce repart de l'étape 1 ;
+elle ne quitte jamais le téléphone. Elle est retenue **plan par plan** : passer par un autre plan
+puis revenir retrouve le bouton « Reprendre le parcours ». Démarrer un parcours depuis la puce repart de l'étape 1 ;
 un parcours dépublié entre-temps ne laisse pas de bouton qui ne mènerait nulle part. Un lien direct par parcours (`?parcours=…`) permet d'imprimer
 un **QR code** à l'accueil : le visiteur scanne et arrive sur la vue d'ensemble du parcours. Si l'affiche a survécu au
 parcours — dépublié, supprimé, renommé — le plan le **dit** (« Ce parcours n'est plus
@@ -309,6 +310,13 @@ lieux et les parcours. Sans réseau, il s'affiche quand même avec les dernière
 et un bandeau **« Hors ligne — plan mémorisé »**. C'est ce qui le rend utilisable dans un
 bâtiment où le téléphone ne capte pas.
 
+Si l'on choisit, sans réseau, un autre plan que le téléphone n'a encore jamais ouvert (ou si
+le serveur ne répond pas), le plan affiché **reste à l'écran**, toujours consultable, et un
+message le dit : « Le plan « … » n'a pas pu être chargé. Le plan affiché reste le précédent. ».
+Deux boutons l'accompagnent : **« Réessayer »** (une fois le réseau revenu ; re-choisir le même
+plan dans ⚙️ fait la même chose) et **« Garder le plan affiché »**, qui renonce au changement —
+le plan retenu sur l'appareil et dans l'adresse redevient celui qu'on regarde.
+
 ### Aide intégrée
 
 Un bouton **« ? »** à droite du titre, dans la barre du haut, ouvre une aide courte :
@@ -327,7 +335,8 @@ quelque chose à y faire, donc jamais sur un plan public à carte unique.
   proposés »), on choisit ici celui qu'on regarde. Le choix est retenu sur l'appareil et
   inscrit dans l'adresse : un lien copié après avoir changé de plan rouvre le bon plan.
   Changer de plan **repart de zéro** pour la recherche, le lieu ouvert et le parcours en
-  cours. Les **filtres de catégories**, eux, sont mémorisés **par plan** : en revenant sur un
+  cours. Si le plan choisi ne se charge pas (hors ligne, réseau coupé), un message le dit et
+  propose de réessayer (voir « Le plan hors ligne »). Les **filtres de catégories**, eux, sont mémorisés **par plan** : en revenant sur un
   plan déjà visité, on retrouve le filtre qu'on y avait laissé (sauf si l'établissement a
   changé les catégories cochées d'office — voir ci-dessous).
 - **Se déconnecter** — n'apparaît que si le plan est fermé par un **code d'accès** : c'est

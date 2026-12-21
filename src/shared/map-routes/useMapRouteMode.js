@@ -11,6 +11,10 @@ import { nextRouteIndex, resolveRouteSteps } from './mapRouteSteps.js';
 /**
  * Lecture défensive de la reprise mémorisée : la valeur vient du navigateur, elle peut avoir
  * été écrite par une version antérieure — ou à la main.
+ *
+ * La reprise en mémoire garde la clé (donc la carte) dont elle a été lue (`key`) : au
+ * changement de carte, l'état peut encore porter celle de la carte quittée pendant un rendu,
+ * et il ne faut pas la confronter aux parcours de la nouvelle (audit du 20/12/2026, B8).
  */
 function readStoredResume(storageKey) {
   if (!storageKey) return null;
@@ -18,7 +22,11 @@ function readStoredResume(storageKey) {
   const slug = String(raw?.slug || '').trim();
   if (!slug) return null;
   const index = Number(raw?.index);
-  return { slug, index: Number.isFinite(index) && index > 0 ? Math.floor(index) : 0 };
+  return {
+    slug,
+    index: Number.isFinite(index) && index > 0 ? Math.floor(index) : 0,
+    key: storageKey,
+  };
 }
 
 /**
@@ -111,7 +119,8 @@ export function useMapRouteMode({
   const persistResume = useCallback(
     (value) => {
       if (!storageKey) return;
-      if (value?.slug) safeLocalStorageWriteJson(storageKey, value);
+      if (value?.slug)
+        safeLocalStorageWriteJson(storageKey, { slug: value.slug, index: value.index });
       else safeLocalStorageRemoveItem(storageKey);
     },
     [storageKey],
@@ -155,11 +164,11 @@ export function useMapRouteMode({
     setPeekPlace(null);
     onExitExtra?.();
     if (!slug) return;
-    const next = { slug, index };
+    const next = { slug, index, key: storageKey };
     setResume(next);
     persistResume(next);
     onExit?.(slug);
-  }, [activeRouteSlug, onExit, onExitExtra, persistResume]);
+  }, [activeRouteSlug, onExit, onExitExtra, persistResume, storageKey]);
 
   const resumeRoute = useCallback(() => {
     const route = routes.find((r) => r.slug === resume?.slug);
@@ -224,16 +233,34 @@ export function useMapRouteMode({
   }, [storageKey]);
 
   /**
+   * Carte à laquelle appartient la liste `routes` reçue : la clé courante au moment où cette
+   * liste est arrivée. Au changement de carte, la clé change tout de suite, mais la Visite et
+   * la carte de travail gardent les parcours de la carte quittée jusqu'à la réponse du
+   * serveur : tant que la liste n'a pas changé depuis, elle reste attribuée à l'ancienne clé.
+   * Le Plan, lui, change clé et parcours dans le même rendu (les deux viennent du contenu).
+   */
+  const routesOwnerRef = useRef({ routes, key: storageKey });
+
+  /**
    * Une reprise mémorisée qui ne désigne plus rien (parcours dépublié, supprimé, renommé, ou
    * carte changée depuis) ne doit pas laisser un bouton « Reprendre » qui ne fait rien.
-   * Le contenu chargé fait foi ; on attend qu'il arrive avant de conclure.
+   * Le contenu chargé fait foi ; on attend qu'il arrive avant de conclure — et on ne conclut
+   * que si la reprise **et** les parcours désignent la carte de la clé courante. Sinon, la
+   * reprise de la nouvelle carte était effacée du stockage, jugée sur les parcours de
+   * l'ancienne (audit du 20/12/2026, B8).
    */
   useEffect(() => {
+    if (routesOwnerRef.current.routes !== routes) {
+      routesOwnerRef.current = { routes, key: storageKey };
+    }
     if (!resume?.slug || routes.length === 0) return;
+    if (storageKey && (resume.key !== storageKey || routesOwnerRef.current.key !== storageKey)) {
+      return;
+    }
     if (routes.some((route) => route.slug === resume.slug)) return;
     setResume(null);
     persistResume(null);
-  }, [routes, resume, persistResume]);
+  }, [routes, resume, persistResume, storageKey]);
 
   return {
     activeRoute,

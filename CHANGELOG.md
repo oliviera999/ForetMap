@@ -21,6 +21,19 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   résultat n'est stocké que si elle n'a pas bougé (patron de `lib/shared/settingsStore.js`). Invariant documenté dans
   `database.js` (incrément après l'écriture / après `commit()`). Limite connue non traitée : compteurs par processus.
 - Test : `tests/version-cache-race.test.js`.
+### Corrigé — Plan et parcours : reprise d'un parcours, signalement d'un lieu, changement de plan (audit du 20/12/2026)
+
+- Reprise d'un parcours (Visite, carte de travail, les trois plans) : passer par une autre carte qui a des parcours
+  n'efface plus le « Reprendre » mémorisé de la carte qu'on retrouve. La reprise n'est jugée « orpheline » que sur les
+  parcours de sa propre carte (`useMapRouteMode`, B8).
+- Plan des personnels, « Signaler ou proposer » : toucher un autre lieu remet le formulaire à zéro. Le brouillon tapé
+  sur un lieu ne part plus attaché au suivant, et « Message envoyé » ne reste plus affiché sur les fiches suivantes
+  (`PlanPlaceSheet`, B9).
+- Plans (public, e-nov, personnels) : changer de plan quand la lecture échoue (hors ligne et plan jamais ouvert sur
+  l'appareil, réseau coupé, erreur serveur) ne reste plus sans effet. Le plan précédent reste affiché et consultable,
+  un message le dit et propose « Réessayer » ou « Garder le plan affiché » ; re-choisir le même plan relance la
+  lecture. Une relecture lente ne peut plus écraser le plan choisi depuis (`AppPlan`, `usePlanContent` avec
+  `useLatestRequest`, B10).
 
 ### Corrigé — G&L : une narration du MJ ne fait plus boucler l'écran (audit du 20/12/2026, B4)
 
