@@ -9,6 +9,23 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — réglages de validation des lectures : un champ vidé n'enregistre plus 0, et le délai par défaut affiché est le bon
+
+- **ForêtMap, _Paramètres administrateur → Pédagogie → Validation des lectures_** (audit
+  shared/refacto/bugs du 20/12/2026, B6) : les champs chiffrés (seuil, questions d'affilée,
+  erreurs tolérées) s'enregistraient à chaque chiffre tapé, et un champ vidé enregistrait 0
+  ou le minimum (`Number('')` vaut 0) — vider « Questions posées d'affilée » donnait 1. Ils
+  s'enregistrent désormais en quittant le champ, et un champ vide ne change rien. Le champ
+  « délai libre » suit enfin la liste voisine : choisir « 24 h » puis passer dans le champ ne
+  remet plus l'ancien délai. Même patron que l'écran G&L (audit 19/11, E12).
+- **Phrase d'aide fausse** (B18) : les deux écrans (ForêtMap et G&L) annonçaient « 6 h par
+  défaut » alors que le défaut est 1 h depuis septembre ; la phrase lit maintenant
+  `DEFAULT_RETRY_COOLDOWN_HOURS`. Même lecture pour le repli de l'écran ForêtMap et de
+  l'éditeur de politique partagé (`GatingPolicyEditor`), où un seuil vidé partait aussi à 0.
+- Tests : `tests-ui/components/FMLearningGatingSettings.test.jsx` (nouveau, l'écran n'en avait
+  aucun), compléments dans `tests-ui/gl/GLGatingSettingsFreeDelay.test.jsx` et
+  `tests-ui/shared/GatingPolicyEditor.test.jsx`.
+
 ### Modifié — G&L : un seul habillage pour les écrans d'élève, la table de jeu (chantier « projection », lot charte-1)
 
 - Le compte d'un élève prend l'habillage de la table (`DEC-161`) : le bandeau du compte est en bois, la marque sur une

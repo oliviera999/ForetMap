@@ -25,8 +25,9 @@ const TYPE_TABS = [
 // jamais via /api/gl/admin/settings/:key qui ne connaît pas ces clés.
 //
 // Même découpage et mêmes phrases d'aide que l'écran ForetMap : un MJ ou un admin règle le
-// dispositif sans lire la doc technique. Le délai de verrou se règle en heures (6 h par
-// défaut) et sa sévérité en trois niveaux (lot 2 de l'audit validation quiz 2026-09).
+// dispositif sans lire la doc technique. Le délai de verrou se règle en heures
+// (`DEFAULT_RETRY_COOLDOWN_HOURS` par défaut) et sa sévérité en trois niveaux (lot 2 de l'audit
+// validation quiz 2026-09).
 
 function clampInt(value, min, max, fallback) {
   // `Number('')` vaut 0 : un champ vidé rend la valeur de repli, pas zéro (audit 2026-11-19, E12).
@@ -284,7 +285,8 @@ export function GLGatingSettings() {
             </select>
           </label>
           <span className="gl-hint">
-            En heures ; 6 h par défaut. Valeur libre (0 à 8760 h) :{' '}
+            En heures ; {retryHoursLabel(DEFAULT_RETRY_COOLDOWN_HOURS)} par défaut. Valeur libre (0
+            à 8760 h) :{' '}
             <input
               type="number"
               min={0}

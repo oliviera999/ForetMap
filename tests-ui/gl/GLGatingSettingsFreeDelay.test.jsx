@@ -1,6 +1,8 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { GLGatingSettings } from '../../src/gl/components/settings/GLGatingSettings.jsx';
+import { DEFAULT_RETRY_COOLDOWN_HOURS } from '../../src/shared/utils/cooldownDuration.js';
+import { retryHoursLabel } from '../../src/shared/utils/learningGatingPolicyText.js';
 
 /** Audit des bugs G&L du 19/11/2026, E12 : champ « valeur libre » du délai, non contrôlé. */
 
@@ -82,5 +84,13 @@ describe('GLGatingSettings — délai libre (audit 19/11, E12)', () => {
     await waitFor(() =>
       expect(puts()).toEqual([{ key: 'gating.retry_cooldown_hours', value: 30 }]),
     );
+  });
+
+  test('la phrase d’aide annonce le délai par défaut réel, pas « 6 h » (audit 20/12, B18)', async () => {
+    render(<GLGatingSettings />);
+    await screen.findByLabelText('Délai en heures (valeur libre)');
+    const expected = `${retryHoursLabel(DEFAULT_RETRY_COOLDOWN_HOURS)} par défaut`;
+    expect(screen.getByText(new RegExp(expected))).toBeInTheDocument();
+    expect(screen.queryByText(/6 h par défaut/)).toBeNull();
   });
 });
