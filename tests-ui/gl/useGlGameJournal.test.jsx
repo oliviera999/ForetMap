@@ -42,7 +42,7 @@ vi.mock('../../src/gl/services/apiGL.js', () => ({
 }));
 
 const DELAI_MS = 200;
-vi.mock('../../src/utils/realtimeRefreshDelay', () => ({
+vi.mock('../../src/shared/realtime/realtimeRefreshDelay', () => ({
   jitteredRefreshDelay: () => DELAI_MS,
   RT_REFRESH_JITTER_MS: 600,
 }));

@@ -9,6 +9,12 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Interne — rangement « partagé de fait » : temps réel, autoliens G&L, shims morts, noyaux front ↔ serveur
+
+- Les trois utilitaires temps réel communs à ForêtMap et G&L (`realtimeRefreshDelay`, `realtimeAuthRejection`,
+  `socketIoClientOptions`) passent de `src/utils/` à `src/shared/realtime/` ; 7 imports G&L sortent de la baseline des
+  frontières d'import. Aucun comportement ne change.
+
 ### Modifié — G&L : un seul habillage pour les écrans d'élève, la table de jeu (chantier « projection », lot charte-1)
 
 - Le compte d'un élève prend l'habillage de la table (`DEC-161`) : le bandeau du compte est en bois, la marque sur une

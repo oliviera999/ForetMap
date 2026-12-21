@@ -27,7 +27,7 @@ import {
   resetGlSocketClientForTests,
   glSocketClientOpenCount,
 } from '../../src/gl/realtime/glSocketClient.js';
-import { getSocketIoClientOptions } from '../../src/utils/socketIoClientOptions.js';
+import { getSocketIoClientOptions } from '../../src/shared/realtime/socketIoClientOptions.js';
 
 describe('glSocketClient', () => {
   beforeEach(() => {

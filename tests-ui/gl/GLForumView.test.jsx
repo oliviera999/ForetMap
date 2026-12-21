@@ -18,7 +18,7 @@ vi.mock('../../src/gl/realtime/glSocketClient.js', () => ({
   })),
 }));
 
-vi.mock('../../src/utils/realtimeRefreshDelay', () => ({
+vi.mock('../../src/shared/realtime/realtimeRefreshDelay', () => ({
   jitteredRefreshDelay: () => 0,
 }));
 

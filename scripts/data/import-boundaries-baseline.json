@@ -5,7 +5,6 @@
     "src/gl/components/GLChaptersAdminView -> src/components/MediaLibraryMenu",
     "src/gl/components/GLFeuilletPopover -> src/components/DialogShell",
     "src/gl/components/GLFoodWebPanel -> src/components/pedago/FoodWebGraph",
-    "src/gl/components/GLForumView -> src/utils/realtimeRefreshDelay",
     "src/gl/components/GLGameBoard -> src/components/DialogShell",
     "src/gl/components/GLGameBoard -> src/utils/mapViewMascotMotion",
     "src/gl/components/GLGameBoard -> src/utils/visitMascotCatalog",
@@ -44,15 +43,9 @@
     "src/gl/hooks/useGLGuestFeuilletArrival -> src/utils/mapViewMascotMotion",
     "src/gl/hooks/useGLLoreFeuilletArrival -> src/utils/mapViewMascotMotion",
     "src/gl/hooks/useGLMarkerArrival -> src/utils/mapViewMascotMotion",
-    "src/gl/hooks/useGLMarketTrade -> src/utils/realtimeRefreshDelay",
     "src/gl/hooks/useGLMascotStateMachine -> src/utils/visitMascotState",
-    "src/gl/hooks/useGLSpellCast -> src/utils/realtimeRefreshDelay",
     "src/gl/hooks/useGLZoneContentArrival -> src/utils/mapViewMascotMotion",
     "src/gl/hooks/useGLZonePresence -> src/utils/mapViewMascotMotion",
-    "src/gl/hooks/useGlGameJournal -> src/utils/realtimeRefreshDelay",
-    "src/gl/hooks/useGlGameRuntime -> src/utils/realtimeRefreshDelay",
-    "src/gl/main -> src/components/ErrorBoundary",
-    "src/gl/realtime/glSocketClient -> src/utils/realtimeAuthRejection",
-    "src/gl/realtime/glSocketClient -> src/utils/socketIoClientOptions"
+    "src/gl/main -> src/components/ErrorBoundary"
   ]
 }
