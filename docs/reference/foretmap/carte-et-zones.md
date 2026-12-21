@@ -323,6 +323,8 @@ Composer un parcours :
   où l'on s'était arrêté, sur les trois surfaces, et **même après un rechargement de page**.
   Relancer le parcours depuis la liste, lui, repart de la première étape. L'avancement vit sur
   l'appareil, et sur lui seul : il n'est ni enregistré côté serveur, ni transmis à quiconque.
+  Il est retenu **carte par carte** : passer par une autre carte puis revenir retrouve le
+  bouton « Reprendre le parcours ».
   Un parcours dépublié entre-temps ne laisse pas de bouton qui ne mènerait nulle part.
 - Rien n'est dupliqué : une étape **pointe** vers un lieu existant. Renommer le lieu renomme
   l'étape ; supprimer le lieu laisse une étape signalée « lieu introuvable », à retirer.

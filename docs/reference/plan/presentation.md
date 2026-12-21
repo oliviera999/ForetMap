@@ -283,7 +283,8 @@ sauter une étape ou quitter le parcours à tout moment. Après avoir quitté, l
 **« Reprendre le parcours »** rend la main **à l'étape où l'on s'était arrêté** — et non au
 début —, et la puce **Parcours** reste une autre entrée (un court message le rappelle). Cette
 position est mémorisée sur l'appareil, et sur lui seul : elle survit à la fermeture de la page,
-elle ne quitte jamais le téléphone. Démarrer un parcours depuis la puce repart de l'étape 1 ;
+elle ne quitte jamais le téléphone. Elle est retenue **plan par plan** : passer par un autre plan
+puis revenir retrouve le bouton « Reprendre le parcours ». Démarrer un parcours depuis la puce repart de l'étape 1 ;
 un parcours dépublié entre-temps ne laisse pas de bouton qui ne mènerait nulle part. Un lien direct par parcours (`?parcours=…`) permet d'imprimer
 un **QR code** à l'accueil : le visiteur scanne et arrive sur la vue d'ensemble du parcours. Si l'affiche a survécu au
 parcours — dépublié, supprimé, renommé — le plan le **dit** (« Ce parcours n'est plus

@@ -9,6 +9,12 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — Plan et parcours : reprise d'un parcours, signalement d'un lieu, changement de plan (audit du 20/12/2026)
+
+- Reprise d'un parcours (Visite, carte de travail, les trois plans) : passer par une autre carte qui a des parcours
+  n'efface plus le « Reprendre » mémorisé de la carte qu'on retrouve. La reprise n'est jugée « orpheline » que sur les
+  parcours de sa propre carte (`useMapRouteMode`, B8).
+
 ### Modifié — G&L : un seul habillage pour les écrans d'élève, la table de jeu (chantier « projection », lot charte-1)
 
 - Le compte d'un élève prend l'habillage de la table (`DEC-161`) : le bandeau du compte est en bois, la marque sur une
