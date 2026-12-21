@@ -216,7 +216,9 @@ démonstration** du [Guide du MJ](guide-du-mj.md#une-partie-de-démonstration-po
   e-mail et on reçoit un lien de réinitialisation valable une heure. La procédure
   fonctionne pour les joueurs (si leur compte a une adresse e-mail) comme pour le
   staff. La réponse à l'écran est toujours neutre, pour ne pas révéler quels comptes
-  existent.
+  existent. Un mot de passe refusé (trop court, par exemple moins de 12 caractères pour le
+  staff) ne fait pas perdre le lien : on peut réessayer avec le même lien tant qu'il est
+  valable.
 - **Réinitialisation par le MJ** : sur la fiche d'un joueur, une seule commande de
   **réinitialisation du mot de passe** permet d'en poser un nouveau. Le joueur est
   **déconnecté partout** (jeu et ForetMap) : un mot de passe changé invalide les sessions

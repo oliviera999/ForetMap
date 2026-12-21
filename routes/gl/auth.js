@@ -39,6 +39,7 @@ const {
   EMAIL_RE,
   createPasswordResetToken,
   consumePasswordResetToken,
+  peekPasswordResetTokenType,
   getPasswordMinLength,
   getPasswordMinLengthFor,
   makeResetUrl,
@@ -662,14 +663,31 @@ router.post(
   asyncHandler(async (req, res) => {
     const token = normalizeOptionalString(req.body?.token);
     const password = req.body?.password;
-    if (!token || !password) {
+    // Un mot de passe qui n'est pas une chaîne (`{"password":12345678}`) passait le contrôle de
+    // longueur, puis devenait le mot de passe d'un joueur ou faisait lever bcrypt (500) une fois
+    // le jeton consommé : il vaut « absent », comme côté ForetMap (A9 ; B1, audit du 20/12/2026).
+    if (!token || typeof password !== 'string' || !password) {
       return res.status(400).json({ error: 'Token et nouveau mot de passe requis' });
     }
     const minPasswordLen = await getPasswordMinLength();
-    if (String(password).length < minPasswordLen) {
+    if (password.length < minPasswordLen) {
       return res
         .status(400)
         .json({ error: `Mot de passe trop court (min ${minPasswordLen} caractères)` });
+    }
+
+    // G7 : un token enseignant impose le plancher ForetMap (même `users.password_hash`), jamais
+    // inférieur à celui des comptes à privilèges. Il se vérifie AVANT de consommer le jeton —
+    // un mot de passe refusé ne doit pas griller le lien (B1) — d'où la lecture du type sans
+    // consommation : le plancher joueur, plus bas, reste celui des liens joueur.
+    const tokenType = await peekPasswordResetTokenType(token, ['gl_player', 'teacher']);
+    if (tokenType === 'teacher') {
+      const staffMinLen = await getPasswordMinLengthFor('teacher');
+      if (password.length < staffMinLen) {
+        return res
+          .status(400)
+          .json({ error: `Mot de passe trop court (min ${staffMinLen} caractères)` });
+      }
     }
 
     const playerId = await consumePasswordResetToken('gl_player', token);
@@ -687,20 +705,21 @@ router.post(
 
     const teacherId = await consumePasswordResetToken('teacher', token);
     if (teacherId) {
-      // G7 : le token appartient à un enseignant → même plancher que ForetMap (même
-      // `users.password_hash`), jamais inférieur à celui des comptes à privilèges.
-      const staffMinLen = await getPasswordMinLengthFor('teacher');
-      if (String(password).length < staffMinLen) {
-        return res
-          .status(400)
-          .json({ error: `Mot de passe trop court (min ${staffMinLen} caractères)` });
-      }
+      // Même écriture que `/api/auth/teacher/reset-password` : `password_must_reset` retombe
+      // (A10) et l'événement est journalisé.
       const passwordHash = await bcrypt.hash(password, 10);
       await execute(
-        "UPDATE users SET password_hash = ?, updated_at = NOW() WHERE id = ? AND user_type = 'teacher'",
+        "UPDATE users SET password_hash = ?, password_must_reset = 0, updated_at = NOW() WHERE id = ? AND user_type = 'teacher'",
         [passwordHash, teacherId],
       );
       await bumpUserTokenEpoch(teacherId);
+      await logSecurityEvent('gl.auth.password_reset.confirm.teacher', {
+        req,
+        actorUserType: 'teacher',
+        actorUserId: String(teacherId),
+        targetType: 'teacher',
+        targetId: String(teacherId),
+      });
       return res.json({ ok: true });
     }
 

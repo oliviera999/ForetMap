@@ -9,6 +9,16 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — Authentification G&L : lien de réinitialisation enseignant et verrou anti-force-brute (audit du 20/12/2026, B1, B2)
+
+- `POST /api/gl/auth/reset-password` (B1) : avec un lien **enseignant** (MJ / admin), le plancher de 12 caractères est
+  vérifié **avant** de consommer le jeton — un mot de passe de 8 à 11 caractères ne grille plus le lien. Un mot de
+  passe qui n'est pas une chaîne est refusé (`400`, jeton intact) au lieu de devenir le mot de passe d'un joueur ou de
+  faire lever bcrypt (`500` après consommation). Comme `/api/auth/teacher/reset-password` (A9, A10) :
+  `password_must_reset` retombe à 0 et l'événement `gl.auth.password_reset.confirm.teacher` est journalisé (libellé
+  ajouté au catalogue du journal). Nouveau `peekPasswordResetTokenType` (`lib/passwordReset.js`) : lit le type d'un
+  jeton valide sans le consommer.
+
 ### Modifié — G&L : un seul habillage pour les écrans d'élève, la table de jeu (chantier « projection », lot charte-1)
 
 - Le compte d'un élève prend l'habillage de la table (`DEC-161`) : le bandeau du compte est en bois, la marque sur une
