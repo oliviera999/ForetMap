@@ -20,6 +20,11 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   et de l'e-mail passe avant la photo (ordre de G&L). Un refus 409 n'efface plus l'ancienne photo (qui restait
   référencée en base, donc en 404) et ne laisse plus la nouvelle orpheline sous `uploads/` ; l'ancienne n'est retirée
   du disque qu'une fois l'enregistrement réussi, la nouvelle l'est si l'enregistrement échoue.
+- Exports CSV : la neutralisation des formules de tableur (AP3, `lib/shared/csvCell.js`) couvre aussi l'export des
+  joueurs G&L (`GET /api/gl/admin/players/export`, format inchangé : séparateur `,`, cellules entre guillemets) et
+  l'export CSV du connecteur (`foretmap_export` ; un nombre, y compris un DECIMAL relu en chaîne, garde son format).
+  Les exports « Tenir à deux » (Team Spirit, badges) utilisent la règle partagée au lieu d'une copie locale : un nombre
+  négatif n'est plus préfixé d'une apostrophe.
 
 ### Modifié — G&L : un seul habillage pour les écrans d'élève, la table de jeu (chantier « projection », lot charte-1)
 
