@@ -16,6 +16,7 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   verser dans `sync-shared-cores`, duplication factorisable (front et backend), éléments d'une surface utiles aux
   autres, suivi de l'audit de convergence de septembre, et 21 bugs potentiels, dont 10 correctifs posés sur un seul
   des deux jumeaux ForêtMap / G&L. Indexé dans `docs/audits/README.md`.
+
 ### Interne — tests instables
 
 - `tests-ui/gl/GLQcmQuestionEditorPanel.photo.test.jsx` (« Entrée vaut sortie du champ », « changer l'adresse vide
