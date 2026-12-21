@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { readJsonStorage, writeJsonStorage } from '../../shared/notifications/storage.js';
 
 const STORAGE_KEY = 'gl_notifications';
@@ -31,6 +31,19 @@ export function useGLNotificationCenter() {
       read: false,
     };
     setItems((prev) => {
+      // Même entrée déjà en tête (même id, même contenu) : aucun changement d'état, donc aucun
+      // rendu de plus — un effet qui repousse la même notification ne peut pas boucler.
+      const head = prev[0];
+      if (
+        head &&
+        head.id === next.id &&
+        head.category === next.category &&
+        head.title === next.title &&
+        head.body === next.body &&
+        head.ts === next.ts
+      ) {
+        return prev;
+      }
       const merged = [next, ...prev.filter((item) => item.id !== next.id)];
       return merged.slice(0, MAX_NOTIFICATIONS);
     });
@@ -46,5 +59,10 @@ export function useGLNotificationCenter() {
 
   const unreadCount = items.reduce((acc, item) => acc + (item.read ? 0 : 1), 0);
 
-  return { items, push, markAllRead, clear, unreadCount };
+  // Objet de retour mémoïsé : un appelant peut le mettre dans les dépendances d'un effet sans
+  // relancer l'effet à chaque rendu (boucle de rendu B4 avec `push` dans un effet).
+  return useMemo(
+    () => ({ items, push, markAllRead, clear, unreadCount }),
+    [items, push, markAllRead, clear, unreadCount],
+  );
 }
