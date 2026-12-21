@@ -21,6 +21,7 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   résultat n'est stocké que si elle n'a pas bougé (patron de `lib/shared/settingsStore.js`). Invariant documenté dans
   `database.js` (incrément après l'écriture / après `commit()`). Limite connue non traitée : compteurs par processus.
 - Test : `tests/version-cache-race.test.js`.
+
 ### Corrigé — G&L : une narration du MJ ne fait plus boucler l'écran (audit du 20/12/2026, B4)
 
 - Chaque narration faisait tourner l'écran de jeu en boucle pendant la durée du bandeau (« Maximum update depth
