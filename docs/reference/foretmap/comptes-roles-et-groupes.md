@@ -116,8 +116,9 @@ chaque rôle a le droit de faire, comment les élèves sont organisés en groupe
   bloqué (mais ne peut pas changer le mot de passe à sa place).
 - **Connexion refusée** : un seul message (« Identifiant ou mot de passe incorrect »), que le
   compte existe ou non ; après cinq échecs sur un même compte, quel que soit l'identifiant
-  utilisé (pseudo, e-mail, pseudo de jeu), la connexion est bloquée quelques dizaines de
-  secondes, puis de plus en plus longtemps. « Compte inactif » n'apparaît qu'avec le bon mot
+  utilisé (pseudo, e-mail, pseudo de jeu) — essais faits depuis la connexion de Gnomes &
+  Licornes compris —, la connexion est bloquée quelques dizaines de secondes, puis de plus
+  en plus longtemps. « Compte inactif » n'apparaît qu'avec le bon mot
   de passe.
 - **Le code de classe** : à l'inscription, l'élève peut saisir le code fourni par son
   professeur. Bon code → son compte rejoint directement le groupe et reçoit le rôle

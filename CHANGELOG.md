@@ -164,6 +164,23 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   l'export CSV du connecteur (`foretmap_export` ; un nombre, y compris un DECIMAL relu en chaîne, garde son format).
   Les exports « Tenir à deux » (Team Spirit, badges) utilisent la règle partagée au lieu d'une copie locale : un nombre
   négatif n'est plus préfixé d'une apostrophe.
+### Corrigé — Authentification G&L : lien de réinitialisation enseignant et verrou anti-force-brute (audit du 20/12/2026, B1, B2)
+
+- `POST /api/gl/auth/reset-password` (B1) : avec un lien **enseignant** (MJ / admin), le plancher de 12 caractères est
+  vérifié **avant** de consommer le jeton — un mot de passe de 8 à 11 caractères ne grille plus le lien. Un mot de
+  passe qui n'est pas une chaîne est refusé (`400`, jeton intact) au lieu de devenir le mot de passe d'un joueur ou de
+  faire lever bcrypt (`500` après consommation). Comme `/api/auth/teacher/reset-password` (A9, A10) :
+  `password_must_reset` retombe à 0 et l'événement `gl.auth.password_reset.confirm.teacher` est journalisé (libellé
+  ajouté au catalogue du journal). Nouveau `peekPasswordResetTokenType` (`lib/passwordReset.js`) : lit le type d'un
+  jeton valide sans le consommer.
+- `POST /api/gl/auth/staff/login` et `POST /api/gl/auth/login` (B2) : le verrou anti-force-brute est indexé sur le
+  **compte** vérifié, plus sur l'identifiant saisi — même modèle que `/api/auth/login` (CDG-13). Quand l'identifiant ne
+  désigne qu'un compte `users` (enseignant, ou joueur via son compte lié), le budget est **celui de ForetMap**
+  (`login`, `user:<id>`) : alterner pseudo, e-mail, casse ou produit ne le multiplie plus. Identifiant ambigu
+  (plusieurs comptes) ou inconnu : budget de l'identifiant normalisé, comme avant. Un refus avec le bon mot de passe
+  (élève sur la connexion MJ, compte inactif, sans droits MJ) ne compte plus comme un échec — il verrouillerait aussi
+  la connexion ForetMap. Messages et codes inchangés. Cible calculée par `resolveGlLoginThrottleTarget`
+  (`lib/gl/authRouteHelpers.js`).
 
 ### Modifié — G&L : un seul habillage pour les écrans d'élève, la table de jeu (chantier « projection », lot charte-1)
 
