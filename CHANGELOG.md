@@ -16,6 +16,11 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   (`gl_notifications:<userType>:<userId>`, joueur ou personnel) ; une session invitée ne garde rien sur l'appareil.
   Le hook suit le changement de compte sans démontage du shell. L'ancienne clé commune est supprimée sans être
   attribuée à un compte.
+- ForêtMap : le repère « déjà lu » des « Messages reçus sur les lieux » était commun à tous les comptes de l'appareil
+  (`foretmap_place_messages_last_seen`) : sur un poste partagé, le second gestionnaire trouvait « lus » les messages
+  ouverts par le premier. Il est désormais gardé par compte (`foretmap_place_messages_last_seen:<userType>:<userId>`),
+  comme le curseur du forum ; l'ancienne clé commune est supprimée. Une réponse arrivée après une déconnexion ou un
+  changement de compte n'est plus appliquée (elle reposait les messages du compte précédent).
 
 ### Corrigé — G&L : une narration du MJ ne fait plus boucler l'écran (audit du 20/12/2026, B4)
 

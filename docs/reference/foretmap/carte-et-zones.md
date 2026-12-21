@@ -984,8 +984,9 @@ traité, jamais _par qui_.
 
 Ce qui est arrivé depuis votre dernière visite est marqué « nouveau » et compté en
 tête de liste ; « Tout marquer comme lu » remet le compteur à zéro. **Ce repère de
-lecture est propre à l'appareil** : il ne dit pas à vos collègues que vous avez lu, et
-il ne suit pas d'un ordinateur à l'autre.
+lecture est propre à votre compte, sur cet appareil** : il ne dit pas à vos collègues
+que vous avez lu, il ne suit pas d'un ordinateur à l'autre, et sur un poste partagé
+la personne qui se connecte après vous garde son propre repère.
 
 Enfin, chaque message reçu sur un lieu arrive aussi dans la **cloche de notifications**
 (rubrique « Messages ») de toutes les personnes qui traitent ces messages, **même si la

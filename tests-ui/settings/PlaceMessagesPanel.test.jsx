@@ -9,11 +9,15 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 vi.mock('../../src/services/api', () => ({
   api: vi.fn(async () => ({ items: [], total: 0 })),
   AccountDeletedError: class AccountDeletedError extends Error {},
+  SESSION_STORAGE_KEY: 'foretmap_session',
+  // Repère « déjà lu » par compte : un gestionnaire connecté.
+  getStoredSessionAccountKey: () => 'teacher:7',
 }));
 
 const { api } = await import('../../src/services/api');
 const { PlaceMessagesPanel } = await import('../../src/components/settings/PlaceMessagesPanel.jsx');
-const { PLACE_MESSAGES_SEEN_KEY } = await import('../../src/utils/placeMessagesInbox.js');
+const { placeMessagesSeenKey } = await import('../../src/utils/placeMessagesInbox.js');
+const PLACE_MESSAGES_SEEN_KEY = placeMessagesSeenKey('teacher:7');
 
 const OLD = {
   id: 'c-old',
