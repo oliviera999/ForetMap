@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { isSocketAuthRejection } from '../../src/utils/realtimeAuthRejection.js';
+import { isSocketAuthRejection } from '../../../src/shared/realtime/realtimeAuthRejection.js';
 
 describe('isSocketAuthRejection', () => {
   test('reconnaît les refus d’authentification du middleware Socket.IO', () => {

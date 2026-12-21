@@ -8,7 +8,7 @@ import {
   mergeLoreGlossaryLinkItems,
   renderGlMarkdownWithLoreGlossaryLinks,
   renderGlPlainTextWithLoreGlossaryLinks,
-} from '../../src/utils/glLoreGlossaryAutolink.js';
+} from '../../src/gl/utils/glLoreGlossaryAutolink.js';
 
 /**
  * Le module lore balaie des chaînes (`termAutolink`) : ce fichier tourne en

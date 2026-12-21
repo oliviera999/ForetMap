@@ -26,8 +26,8 @@ const load = (rel) => import(pathToFileURL(join(__dirname, '..', rel)).href);
 
 before(async () => {
   fm = await load('src/utils/foretmapGlossaryAutolink.js');
-  gl = await load('src/utils/glGlossaryAutolink.js');
-  lore = await load('src/utils/glLoreGlossaryAutolink.js');
+  gl = await load('src/gl/utils/glGlossaryAutolink.js');
+  lore = await load('src/gl/utils/glLoreGlossaryAutolink.js');
   esmCore = await load('src/shared/glossary/termAutolinkCore.js');
 });
 

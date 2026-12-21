@@ -1,7 +1,7 @@
 /**
  * Auto-liens du glossaire **ForetMap** dans du Markdown ou du texte brut.
  *
- * Pendant exact de `src/utils/glGlossaryAutolink.js` (GL) : même tronc commun
+ * Pendant exact de `src/gl/utils/glGlossaryAutolink.js` (GL) : même tronc commun
  * (`createTermAutolink`), trois points de variation seulement.
  *
  * La classe CSS `fm-glossary-inline-link` est volontairement **la même** que celle

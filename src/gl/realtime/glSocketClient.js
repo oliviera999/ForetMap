@@ -33,8 +33,8 @@
  */
 import { io } from 'socket.io-client';
 import { withAppBase } from '../../shared/appBase.js';
-import { isSocketAuthRejection } from '../../utils/realtimeAuthRejection.js';
-import { getSocketIoClientOptions } from '../../utils/socketIoClientOptions.js';
+import { isSocketAuthRejection } from '../../shared/realtime/realtimeAuthRejection.js';
+import { getSocketIoClientOptions } from '../../shared/realtime/socketIoClientOptions.js';
 import {
   glSocketIoAllowWebsocket,
   setGlSocketIoAllowWebsocket,

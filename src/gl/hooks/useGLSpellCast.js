@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { jitteredRefreshDelay } from '../../utils/realtimeRefreshDelay';
+import { jitteredRefreshDelay } from '../../shared/realtime/realtimeRefreshDelay';
 import { apiGL } from '../services/apiGL.js';
 import { acquireGlSocket, subscribeGlGame } from '../realtime/glSocketClient.js';
 import { GL_TEMPS_REEL_REFUSE, effacerRefusTempsReel } from '../constants/tempsReel.js';
@@ -59,7 +59,7 @@ export function useGLSpellCast({ token, gameId, enabled, onCastComplete }) {
   );
 
   // Le refetch déclenché par `gl:spell_cast:draft` (émis à toute la partie) est étalé
-  // comme les autres refetchs temps réel (`src/utils/realtimeRefreshDelay.js`) pour ne
+  // comme les autres refetchs temps réel (`src/shared/realtime/realtimeRefreshDelay.js`) pour ne
   // pas faire recharger tous les postes dans la même seconde.
   const draftRefreshDebounceRef = useRef(null);
   const scheduleDraftRefresh = useCallback(

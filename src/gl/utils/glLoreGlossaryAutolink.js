@@ -6,8 +6,8 @@
  * données). Comme lui, ce module balaie des **chaînes** — aucune dépendance au DOM,
  * il reste exécutable côté serveur ou dans un test sans `document`.
  */
-import { renderMarkdownToSafeHtml, sanitizeRichHtml } from '../shared/platform/markdown.js';
-import { createTermAutolink } from '../shared/glossary/termAutolinkCore.js';
+import { renderMarkdownToSafeHtml, sanitizeRichHtml } from '../../shared/platform/markdown.js';
+import { createTermAutolink } from '../../shared/glossary/termAutolinkCore.js';
 
 const autolink = createTermAutolink({
   codeField: 'lore_code',

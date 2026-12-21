@@ -31,6 +31,7 @@ const SCRIPT = path.join(ROOT, 'scripts', 'sync-shared-cores.js');
 test('la liste des paires couvre bien les noyaux attendus', () => {
   assert.deepStrictEqual(PAIRS.map(([, outName]) => outName).sort(), [
     'biodivEnums.js',
+    'cooldownDurationCore.js',
     'emojiMojibakeCore.js',
     'enumCore.js',
     'fresqueCore.js',
@@ -42,8 +43,10 @@ test('la liste des paires couvre bien les noyaux attendus', () => {
     'glMainCore.js',
     'glMarkerAppearanceCore.js',
     'glMarkerBackgroundsCore.js',
+    'glMarkerEffectsCore.js',
     'glMarkerEventConfigCore.js',
     'glOluQuandCore.js',
+    'glPointInPolygon.js',
     'glRolesDuJourCore.js',
     'glSablierCore.js',
     'glSortMomentsCore.js',
@@ -58,6 +61,7 @@ test('la liste des paires couvre bien les noyaux attendus', () => {
     'pedagoStepActions.js',
     'pedagoVisibilityCore.js',
     'platformEnums.js',
+    'pseudo.js',
     'rewardsCore.js',
     'taskCategoryGuessCore.js',
     'taskEnums.js',

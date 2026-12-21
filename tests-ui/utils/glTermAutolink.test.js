@@ -1,17 +1,17 @@
 import { describe, test, expect } from 'vitest';
-import { createTermAutolink } from '../../src/utils/glTermAutolink.js';
+import { createTermAutolink } from '../../src/shared/glossary/termAutolinkCore.js';
 import {
   mergeGlossaryLinkItems,
   buildGlossaryLinkEntries,
   autolinkPlainText,
   autolinkHtmlTextNodes,
-} from '../../src/utils/glGlossaryAutolink.js';
+} from '../../src/gl/utils/glGlossaryAutolink.js';
 import {
   mergeLoreGlossaryLinkItems,
   buildLoreGlossaryLinkEntries,
   autolinkLorePlainText,
   renderGlMarkdownWithLoreGlossaryLinks,
-} from '../../src/utils/glLoreGlossaryAutolink.js';
+} from '../../src/gl/utils/glLoreGlossaryAutolink.js';
 
 const GLOSSARY_ITEMS = [
   { glossary_code: 'GL0001', terme: 'Biome', variantes: 'biomes' },

@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import {
   jitteredRefreshDelay,
   RT_REFRESH_JITTER_MS,
-} from '../../src/utils/realtimeRefreshDelay.js';
+} from '../../../src/shared/realtime/realtimeRefreshDelay.js';
 
 /**
  * Étalement des refetchs temps réel : un événement part à toute une classe à la fois, et

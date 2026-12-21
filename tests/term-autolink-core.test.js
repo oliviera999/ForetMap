@@ -7,8 +7,8 @@
  *   - le miroir CJS `lib/term-autolink/termAutolink.js` (celui qui tourne en prod
  *     « runtime », sans dossier `src/`) ;
  *   - l'adaptateur ForetMap `lib/foretmapGlossaryAutolink.js` ;
- *   - la source ESM `src/utils/termAutolink.js` (réexportation du noyau
- *     `src/shared/glossary/termAutolinkCore.js`), chargée par import dynamique
+ *   - la source ESM du noyau
+ *     `src/shared/glossary/termAutolinkCore.js`, chargée par import dynamique
  *     (même technique que `tests/gl-glossary-autolink.test.js`), pour vérifier que
  *     le miroir n'a pas divergé.
  *
@@ -36,10 +36,12 @@ let createTermAutolinkEsm;
 let renderGlMarkdownWithGlossaryLinks;
 
 before(async () => {
-  const mod = await import(pathToFileURL(join(__dirname, '../src/utils/termAutolink.js')).href);
+  const mod = await import(
+    pathToFileURL(join(__dirname, '../src/shared/glossary/termAutolinkCore.js')).href
+  );
   createTermAutolinkEsm = mod.createTermAutolink;
   const gl = await import(
-    pathToFileURL(join(__dirname, '../src/utils/glGlossaryAutolink.js')).href
+    pathToFileURL(join(__dirname, '../src/gl/utils/glGlossaryAutolink.js')).href
   );
   renderGlMarkdownWithGlossaryLinks = gl.renderGlMarkdownWithGlossaryLinks;
 });

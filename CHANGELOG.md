@@ -199,6 +199,22 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   `src/utils/localDataCleanup.js` (contrat ForêtMap inchangé).
 - Gabarit (`swTemplate.js`) : une navigation sans réponse du réseau retrouve la coquille précachée même quand
   l'adresse porte une requête (`/?map=…`, `/?lti=…`), au lieu de la page hors ligne.
+### Interne — rangement « partagé de fait » : temps réel, autoliens G&L, shims morts, noyaux front ↔ serveur
+
+- Les trois utilitaires temps réel communs à ForêtMap et G&L (`realtimeRefreshDelay`, `realtimeAuthRejection`,
+  `socketIoClientOptions`) passent de `src/utils/` à `src/shared/realtime/` ; 7 imports G&L sortent de la baseline des
+  frontières d'import. Aucun comportement ne change.
+- Les autoliens propres à G&L (`glGlossaryAutolink`, `glLoreGlossaryAutolink`) passent de `src/utils/` à
+  `src/gl/utils/` (et non dans `shared` : seul G&L les importe) ; 9 imports sortent de la baseline.
+- Six fichiers de réexportation que seuls des tests importaient encore sont supprimés (`src/utils/mapWheelZoom.js`,
+  `forumHelpers.js`, `glTermAutolink.js`, `termAutolink.js`, `src/components/rewards/rewardsUi.js`,
+  `RewardCelebration.jsx`) ; les tests visent directement les modules de `src/shared/`.
+- Quatre copies front ↔ serveur tenues à la main sont désormais générées par `scripts/sync-shared-cores.js` (38 paires)
+  et vérifiées par `sync:shared-cores:check` : `glPointInPolygon`, `glMarkerEffects` (miroir
+  `lib/shared/glMarkerEffectsCore.js`, que `lib/glMarkerEffects.js` réexporte en y gardant la charge utile d'arrivée,
+  propre au serveur), `cooldownDuration` (→ `lib/shared/cooldownDurationCore.js`) et `pseudoValidation`
+  (→ `lib/shared/pseudo.js`). Les sources ESM deviennent la vérité ; les miroirs gardent tous leurs exports et mêmes
+  valeurs (quelques fonctions du front s'y ajoutent sans être appelées par le serveur).
 
 ### Modifié — G&L : un seul habillage pour les écrans d'élève, la table de jeu (chantier « projection », lot charte-1)
 

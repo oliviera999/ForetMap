@@ -1,7 +1,7 @@
 import { GLGlossaryInlineText } from '../GLGlossaryMarkdown.jsx';
 import { GLLoreGlossaryInlineText } from '../GLLoreGlossaryMarkdown.jsx';
-import { mergeGlossaryLinkItems } from '../../../utils/glGlossaryAutolink.js';
-import { mergeLoreGlossaryLinkItems } from '../../../utils/glLoreGlossaryAutolink.js';
+import { mergeGlossaryLinkItems } from '../../utils/glGlossaryAutolink.js';
+import { mergeLoreGlossaryLinkItems } from '../../utils/glLoreGlossaryAutolink.js';
 
 /**
  * Adaptateur glossaire G&L pour la modale d'aperçu QCM partagée (`QcmPreviewModal`) :
