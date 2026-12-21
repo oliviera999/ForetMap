@@ -9,6 +9,13 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Interne — test des journaux MCP instable
+
+- `tests/mcp-audits.test.js` (« journaux MCP : liste blanche de champs ») cherchait des nombres témoins (`4242`,
+  `31337`…) dans la ligne nettoyée, pseudonymes compris. Or un pseudonyme est 6 caractères hexadécimaux d'un HMAC à
+  sel aléatoire : environ une fois sur 6 000, il contient l'un de ces nombres (vu en CI : `id#a14242`). Les fuites
+  sont désormais cherchées hors pseudonymes, dont la forme reste vérifiée.
+
 ### Corrigé — Caches versionnés : une écriture concurrente d'une lecture ne laisse plus de valeur périmée en cache (audit du 20/12/2026, B5)
 
 - Les caches RBAC (`lib/rbac.js`), de périmètre de groupes (`lib/groupScope.js`), de périmètre de cartes
