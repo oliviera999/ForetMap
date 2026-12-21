@@ -9,6 +9,14 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : une narration du MJ ne fait plus boucler l'écran (audit du 20/12/2026, B4)
+
+- Chaque narration faisait tourner l'écran de jeu en boucle pendant la durée du bandeau (« Maximum update depth
+  exceeded ») et remplissait le centre de notifications de 50 copies de la même narration, gardées sur l'appareil.
+  Une narration donne désormais une seule entrée : le hook `useGLNotificationCenter` rend un objet mémoïsé et ignore
+  une entrée déjà en tête à l'identique, et `GLAppShell` ne dépend plus que de la narration et de `push`, avec un id
+  tiré de l'horodatage de la narration (`narration-<ts>`). Clé de stockage `gl_notifications` inchangée.
+
 ### Modifié — G&L : un seul habillage pour les écrans d'élève, la table de jeu (chantier « projection », lot charte-1)
 
 - Le compte d'un élève prend l'habillage de la table (`DEC-161`) : le bandeau du compte est en bois, la marque sur une
