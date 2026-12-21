@@ -6,7 +6,7 @@
  * `npm run sync:shared-cores` (enchaîné par le build) pour l'API sans dossier `src/`.
  * Consommateurs :
  *   - front ForetMap : `src/utils/foretmapGlossaryAutolink.js` ;
- *   - front G&L : `src/utils/glGlossaryAutolink.js`, `src/utils/glLoreGlossaryAutolink.js` ;
+ *   - front G&L : `src/gl/utils/glGlossaryAutolink.js`, `src/gl/utils/glLoreGlossaryAutolink.js` ;
  *   - serveur (tutoriels) : `lib/foretmapGlossaryAutolink.js`.
  * `src/utils/termAutolink.js`, `src/utils/glTermAutolink.js` et
  * `lib/term-autolink/termAutolink.js` ne sont plus que des réexportations de compatibilité.

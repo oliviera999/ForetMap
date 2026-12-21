@@ -39,7 +39,7 @@ before(async () => {
   const mod = await import(pathToFileURL(join(__dirname, '../src/utils/termAutolink.js')).href);
   createTermAutolinkEsm = mod.createTermAutolink;
   const gl = await import(
-    pathToFileURL(join(__dirname, '../src/utils/glGlossaryAutolink.js')).href
+    pathToFileURL(join(__dirname, '../src/gl/utils/glGlossaryAutolink.js')).href
   );
   renderGlMarkdownWithGlossaryLinks = gl.renderGlMarkdownWithGlossaryLinks;
 });

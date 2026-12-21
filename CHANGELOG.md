@@ -14,6 +14,8 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - Les trois utilitaires temps réel communs à ForêtMap et G&L (`realtimeRefreshDelay`, `realtimeAuthRejection`,
   `socketIoClientOptions`) passent de `src/utils/` à `src/shared/realtime/` ; 7 imports G&L sortent de la baseline des
   frontières d'import. Aucun comportement ne change.
+- Les autoliens propres à G&L (`glGlossaryAutolink`, `glLoreGlossaryAutolink`) passent de `src/utils/` à
+  `src/gl/utils/` (et non dans `shared` : seul G&L les importe) ; 9 imports sortent de la baseline.
 
 ### Modifié — G&L : un seul habillage pour les écrans d'élève, la table de jeu (chantier « projection », lot charte-1)
 

@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 const FORKS_ONLY = [
   // Environnement `node` : prouve que l'auto-lien n'a pas besoin du DOM, donc a besoin de la
   // version Node de DOMPurify (cf. ci-dessus).
-  'tests-ui/utils/glLoreGlossaryAutolink.test.js',
+  'tests-ui/gl/glLoreGlossaryAutolink.test.js',
   // Remplacent `globalThis.window` par un historique factice : en contexte vm, `window` est
   // l'objet global lui-même, non réassignable.
   'tests-ui/platform/overlayHistory.test.js',

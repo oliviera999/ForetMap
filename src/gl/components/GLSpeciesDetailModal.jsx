@@ -12,7 +12,7 @@ import {
   hasGlSpeciesFieldValue,
   isGlSpeciesUrlField,
 } from '../utils/glSpeciesFieldLabels.js';
-import { mergeGlossaryLinkItems } from '../../utils/glGlossaryAutolink.js';
+import { mergeGlossaryLinkItems } from '../utils/glGlossaryAutolink.js';
 import { GLButton } from './ui/GLButton.jsx';
 import { GLLearningAcknowledgeButton } from './GLLearningAcknowledgeButton.jsx';
 import { GLJournalImportButton } from './GLJournalImportButton.jsx';
