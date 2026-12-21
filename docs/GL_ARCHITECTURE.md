@@ -434,6 +434,43 @@ capabilities })`. `GLForumView` fournit `apiGL`, `/api/gl/forum/config` et le te
 - Réutilisation renderer mascotte via `VisitMapMascotRenderer`
 - Onglet admin `Contenus` pour piloter les pages éditoriales.
 
+### Surcouches UI transverses : notifications et fiches
+
+Ces surcouches vivent côté client : elles n'ajoutent pas de canal serveur et ne doivent pas
+contourner les droits rejoués par les routes `/api/gl/*`.
+
+#### Centre de notifications
+
+Le centre de notifications GL est monté par `GLAppShell` seulement si le module
+`modules.notifications_enabled` est actif et si l'utilisateur n'est pas un invité. Les éléments
+sont stockés dans `localStorage` sous la clé `gl_notifications` par `useGLNotificationCenter` :
+
+- format attendu : `id`, `category`, `title`, `body`, `ts`, `read` ;
+- limite client : 50 entrées, les plus récentes en tête ;
+- actions locales : « Tout marquer lu » et « Vider » ;
+- rendu : `GLNotificationsCenter`, regroupement et dates relatives via
+  `src/shared/notifications/notificationCenterCore.js`.
+
+Quand un effet pousse une notification, il doit fournir un `id` stable si l'événement source est
+stable. Exemple : la narration du MJ utilise `narration-${ts}`. Le hook déduplique l'entrée de tête
+et renvoie un objet mémoïsé ; un appelant peut donc dépendre de `push` (ou, par tolérance, de
+l'objet complet) sans boucle de rendu.
+
+#### Popovers de fiche glossaire
+
+`GLGlossaryPopover` charge le détail via `/api/gl/glossary/:code`, avec un cache par code + liste de
+biomes. Les contraintes à conserver :
+
+- ne pas mettre `[]` directement comme valeur par défaut de `biomeSlugs` : utiliser une constante
+  stable ;
+- dépendre d'une clé textuelle de biomes (`biomeKey`) plutôt que de l'identité du tableau, sinon une
+  ouverture peut relancer la requête à chaque rendu ;
+- garder un nom accessible pendant le chargement (`aria-label="Glossaire scientifique"` quand le
+  titre est remplacé par un squelette) ;
+- annoncer les erreurs avec `role="alert"` ;
+- en mode `lectureSeule` (piste « Tenir à deux »), n'afficher que le retour au jeu : pas d'accusé
+  « J'ai lu », pas d'import journal, pas de termes liés ni lien vers le glossaire complet.
+
 ### Cohérence esthétique avec ForetMap
 
 - GL charge directement la couche partagée puis le thème local (sans tout `index.css`) :

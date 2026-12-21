@@ -132,13 +132,15 @@ Principales zones :
 
 - **Session / shell** : `useGLSession.test.jsx`, `GLAuthView.test.jsx`, `GLTopBar.test.jsx`, `glAppShellHelpers.test.js`, `GLAppBanners.test.jsx`, `useGLOverlays.test.jsx`
 - **Plateau / carte** : `GLGameBoard.test.jsx`, `GLBoardMascot.test.jsx`, `GLBoardMarkers.test.jsx`, `useGLBoardMascotMotion.test.js`, `useGlBoardImageFit.test.js`, `useGLMarkerArrival.test.js`, `useGLKingdomZones.test.js`
-- **Glossaire / QCM** : `GLGlossaryView.test.jsx`, `GLGlossaryTermList.test.jsx`, `GLGlossaryTermForm.test.jsx`, `glGlossaryEditorForm.test.js`, `GLQcmModal.test.jsx`, `glQcmCatalogPanel.test.js`, `glQcmDisplay.test.js`
+- **Glossaire / QCM** : `GLGlossaryView.test.jsx`, `GLGlossaryTermList.test.jsx`, `GLGlossaryTermForm.test.jsx`, `glGlossaryEditorForm.test.js`, `GLGlossaryPopover.test.jsx`, `GLGlossaryPopoverChargement.test.jsx` (une requête par ouverture, nom accessible pendant le chargement, erreur annoncée), `GLQcmModal.test.jsx`, `glQcmCatalogPanel.test.js`, `glQcmDisplay.test.js`
 - **Espèces / sorts** : `GLSpeciesCatalog.test.jsx`, `GLSpeciesDetailModal.test.jsx`, `glSpeciesEditorForm.test.js`, `GLSpellCastWizard.test.jsx`, `glSpellsEditorForm.test.js`
 - **Admin contenus** : `GLContentLibraryView.test.jsx`, `GLContentLibraryAuditPanel.test.jsx`, `GLChapterMapStudio.test.jsx`, `glChapterRecitConvention.test.js`, `glStorySceneRefs.test.js`, `glChapterIllustration.test.js`
 - **MJ / feuillets** : `GLGameMasterConsole.test.jsx`, `GLFeuilletDiscoveryPopover.test.jsx`, `GLSeleneCarnetView.test.jsx`, `GLVirtualDicePopover.test.jsx`
 - **Le Seuil / voyageur** : `GLSeuilView.test.jsx`, `GLSeuilBadges.test.jsx`,
   `GLSortPrix.test.jsx`, `GLVoyageurGainToast.test.jsx`,
   `GLLoupeButton.test.jsx`, `glVoyageurSounds.test.js`
+- **Notifications** : `useGLNotificationCenter.test.jsx` (narration MJ dédupliquée par id stable,
+  absence de boucle de rendu, identité stable du hook)
 - **API client** : `apiGL.test.js`
 
 Liste complète : `Get-ChildItem tests-ui/gl -Recurse -Include *.test.js,*.test.jsx`.
