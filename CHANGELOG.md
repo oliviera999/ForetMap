@@ -9,6 +9,19 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — accents corrompus dans le retour de connexion Google et la lecture des jetons
+
+- Le serveur encode la charge du retour OAuth (`#oauth=`) et celle des JWT en UTF-8 ; les
+  trois fronts la décodaient par `atob` puis `JSON.parse`, sans `TextDecoder` : « Hélène »
+  devenait « HÃ©lÃ¨ne » (audit shared/refacto/bugs du 20/12/2026, B7). Touchés : le retour
+  OAuth de ForêtMap, de G&L et du plan des personnels, le nom du compte et du profil lus dans
+  le jeton ForêtMap (`displayName`, `roleDisplayName`), et la charge du jeton de projection G&L.
+- Un seul décodeur partagé, `src/shared/platform/base64UrlJson.js`, lit les octets en UTF-8 ;
+  chaque appelant garde son contrat d'erreur (ForêtMap et le plan lèvent, G&L et les JWT
+  rendent `null`).
+- Test : `tests-ui/platform/base64UrlJson.test.js` (nom accentué et emoji, chez chaque
+  appelant).
+
 ### Corrigé — réglages de validation des lectures : un champ vidé n'enregistre plus 0, et le délai par défaut affiché est le bon
 
 - **ForêtMap, _Paramètres administrateur → Pédagogie → Validation des lectures_** (audit
