@@ -327,8 +327,9 @@ router.get(
     });
     if (visitMap.error) return res.status(400).json({ error: visitMap.error });
     const mapId = visitMap.mapId;
-    const cached = visitContentCache.get(mapId);
-    if (cached) return res.json(await respondVisitContent(cached, req.auth));
+    // Version relevée avant les lectures : une écriture concurrente empêche la mise en cache.
+    const cacheSlot = visitContentCache.lookup(mapId);
+    if (cacheSlot.value) return res.json(await respondVisitContent(cacheSlot.value, req.auth));
     if (!(await mapExists(mapId))) return res.status(400).json({ error: 'Carte introuvable' });
 
     // Requêtes indépendantes : lancées ensemble plutôt qu'en file (huit allers-retours
@@ -690,7 +691,7 @@ router.get(
       site_species: (siteSpecies || []).map(serializePresenceEntry),
       site_species_summary: summarizePresence(siteSpecies || []),
     };
-    visitContentCache.set(mapId, payload);
+    cacheSlot.store(payload);
     res.json(await respondVisitContent(payload, req.auth));
   }),
 );

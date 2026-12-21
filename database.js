@@ -197,6 +197,14 @@ pool.on('error', (err) => {
  * chemins d'écriture RBAC passent par `execute`/`tx.execute` ; aucune connexion brute n'écrit ces
  * tables). Inclus dans la clé du cache RBAC (`lib/rbac.js`) → invalidation **prouvablement complète** :
  * toute écriture (y compris SQL direct des tests) périme instantanément le cache, sans hook par route.
+ *
+ * Invariant dont dépendent les caches versionnés (`lib/shared/versionedLookupCache.js`,
+ * `lib/shared/writeVersionCache.js`, `lib/shared/settingsStore.js`) : toute version
+ * (RBAC, données, scope groupes) est incrémentée APRÈS que l'écriture est visible — après
+ * `pool.execute` hors transaction, après `commit()` en transaction. Les caches relevant la
+ * version AVANT leur lecture, une lecture commencée avant une écriture ne peut plus être
+ * servie après elle (audit du 20/12/2026, B5). Ne pas déplacer un incrément avant l'écriture.
+ * Compteurs par processus : deux processus Node simultanés ne s'invalident pas entre eux.
  */
 let rbacWriteVersion = 0;
 const RBAC_WRITE_RE =
