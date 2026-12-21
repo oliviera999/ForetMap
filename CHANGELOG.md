@@ -31,6 +31,9 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   `POST /api/visit/seen`, 403 si la session a changé) et s'arrête si la session change en cours de rejeu.
 - Les entrées de l'ancienne file sans propriétaire sont abandonnées : rien ne dit quel compte les a faites.
 - Correctif de rebouclage du flush (horodatage de repli stable) conservé.
+- Budget de l'écran de connexion : la clé et le prédicat d'appartenance de la file vivent dans un module minimal
+  (`src/utils/visitSeenQueueOwner.js`) ; `localDataCleanup.js`, chargé avant la connexion, n'embarque plus
+  `visitProgressClient.js` (JS de l'écran de connexion 511,3 → 510,4 Ko).
 
 ### Modifié — G&L : un seul habillage pour les écrans d'élève, la table de jeu (chantier « projection », lot charte-1)
 

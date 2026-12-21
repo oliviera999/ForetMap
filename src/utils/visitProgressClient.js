@@ -17,13 +17,18 @@ import {
   safeLocalStorageWriteJson,
 } from '../shared/platform/browserStorage.js';
 
-export const VISIT_SEEN_QUEUE_STORAGE_KEY = 'foretmap_visit_seen_queue';
+import {
+  VISIT_SEEN_ANONYMOUS_OWNER,
+  VISIT_SEEN_QUEUE_STORAGE_KEY,
+  normalizeVisitSeenOwner as normalizeOwner,
+} from './visitSeenQueueOwner.js';
 
-/** Propriétaire des entrées produites sans compte connecté (cookie de visite anonyme). */
-export const VISIT_SEEN_ANONYMOUS_OWNER = 'anonymous';
-
-/** Borne d'une identité de propriétaire (`userType:userId`) : au-delà, l'entrée est rejetée. */
-const VISIT_SEEN_OWNER_MAX_LENGTH = 128;
+// Ré-exportés : point d'entrée historique de la file « vu ».
+export {
+  VISIT_SEEN_ANONYMOUS_OWNER,
+  VISIT_SEEN_QUEUE_STORAGE_KEY,
+  visitSeenItemBelongsToUserId,
+} from './visitSeenQueueOwner.js';
 
 /**
  * @typedef {{ owner: string, target_type: string, target_id: string, seen: boolean, updated_at: number }} VisitSeenQueueItem
@@ -48,15 +53,6 @@ export function visitSeenOwnerFromAccountKey(accountKey) {
   return normalizeOwner(key);
 }
 
-/** @returns {string|null} */
-function normalizeOwner(owner) {
-  const value = String(owner ?? '').trim();
-  if (!value || value.length > VISIT_SEEN_OWNER_MAX_LENGTH || value.startsWith('token:')) {
-    return null;
-  }
-  return value;
-}
-
 /**
  * Identifiant élève d'un propriétaire `student:<id>` (pour `student_id` du POST : le serveur
  * refuse alors en 403 un rejeu arrivé sous un autre compte), sinon `null`.
@@ -68,20 +64,6 @@ export function visitSeenOwnerStudentId(owner) {
   if (!value || !value.startsWith('student:')) return null;
   const id = value.slice('student:'.length).trim();
   return id || null;
-}
-
-/**
- * Le compte (identifiant brut, sans type) possède-t-il cette entrée ? Utilisé par le nettoyage
- * à la déconnexion, qui ne connaît que l'identifiant du compte qui sort.
- * @param {{ owner?: unknown }|null|undefined} item
- * @param {string|number|null|undefined} userId
- */
-export function visitSeenItemBelongsToUserId(item, userId) {
-  const uid = String(userId ?? '').trim();
-  const owner = normalizeOwner(item?.owner);
-  if (!uid || !owner || owner === VISIT_SEEN_ANONYMOUS_OWNER) return false;
-  const sep = owner.indexOf(':');
-  return sep >= 0 && owner.slice(sep + 1) === uid;
 }
 
 /**

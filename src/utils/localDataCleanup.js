@@ -19,12 +19,12 @@ import { PLANT_OBSERVATION_QUEUE_STORAGE_KEY } from './plantObservationQueue.js'
 import { JOURNAL_DRAFT_QUEUE_STORAGE_KEY } from './journalDraftQueue.js';
 import { TUTORIAL_READ_QUEUE_STORAGE_KEY } from './tutorialReadQueue.js';
 import { clearOfflinePhotosForUser } from './offlinePhotoStore.js';
+// Module minimal (clé + prédicat) : l'écran de connexion charge ce fichier, il ne doit pas
+// embarquer la file « vu » elle-même (`visitProgressClient.js`) — budget `check:bundle`.
 import {
   VISIT_SEEN_QUEUE_STORAGE_KEY,
-  loadVisitSeenQueue,
-  saveVisitSeenQueue,
   visitSeenItemBelongsToUserId,
-} from './visitProgressClient.js';
+} from './visitSeenQueueOwner.js';
 import { PEDAGO_SESSION_STORAGE_KEY } from './pedagoSessionScope.js';
 
 /** Files dont chaque entrée porte `user_id` : on ne retire que celles du compte qui sort. */
@@ -55,14 +55,16 @@ export async function clearOfflinePhotosForAccount(userId) {
  */
 export const SHARED_QUEUE_KEYS = Object.freeze([]);
 
-/** « Vu » de visite en attente pour ce compte (propriétaire `userType:<userId>`). */
-function visitSeenEntriesOf(uid) {
-  return loadVisitSeenQueue().filter((item) => visitSeenItemBelongsToUserId(item, uid));
-}
-
 function readQueue(key) {
   const raw = safeLocalStorageReadJson(key, []);
   return Array.isArray(raw) ? raw : [];
+}
+
+/** « Vu » de visite en attente pour ce compte (propriétaire `userType:<userId>`), lus bruts. */
+function visitSeenEntriesOf(uid) {
+  return readQueue(VISIT_SEEN_QUEUE_STORAGE_KEY).filter((item) =>
+    visitSeenItemBelongsToUserId(item, uid),
+  );
 }
 
 function belongsTo(item, uid) {
@@ -106,10 +108,12 @@ export function clearLocalDataForAccount(userId) {
   // File « vu » de la visite : seules les entrées du compte qui sort partent ; celles d'un autre
   // compte (ou du visiteur anonyme de ce navigateur) attendent leur auteur.
   if (uid) {
-    const visitQueue = loadVisitSeenQueue();
+    const visitQueue = readQueue(VISIT_SEEN_QUEUE_STORAGE_KEY);
     const keptVisit = visitQueue.filter((item) => !visitSeenItemBelongsToUserId(item, uid));
     if (keptVisit.length === 0) safeLocalStorageRemoveItem(VISIT_SEEN_QUEUE_STORAGE_KEY);
-    else if (keptVisit.length !== visitQueue.length) saveVisitSeenQueue(keptVisit);
+    else if (keptVisit.length !== visitQueue.length) {
+      safeLocalStorageWriteJson(VISIT_SEEN_QUEUE_STORAGE_KEY, keptVisit);
+    }
   }
   try {
     if (typeof sessionStorage !== 'undefined')
