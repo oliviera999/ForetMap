@@ -19,6 +19,12 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - Six fichiers de réexportation que seuls des tests importaient encore sont supprimés (`src/utils/mapWheelZoom.js`,
   `forumHelpers.js`, `glTermAutolink.js`, `termAutolink.js`, `src/components/rewards/rewardsUi.js`,
   `RewardCelebration.jsx`) ; les tests visent directement les modules de `src/shared/`.
+- Quatre copies front ↔ serveur tenues à la main sont désormais générées par `scripts/sync-shared-cores.js` (38 paires)
+  et vérifiées par `sync:shared-cores:check` : `glPointInPolygon`, `glMarkerEffects` (miroir
+  `lib/shared/glMarkerEffectsCore.js`, que `lib/glMarkerEffects.js` réexporte en y gardant la charge utile d'arrivée,
+  propre au serveur), `cooldownDuration` (→ `lib/shared/cooldownDurationCore.js`) et `pseudoValidation`
+  (→ `lib/shared/pseudo.js`). Les sources ESM deviennent la vérité ; les miroirs gardent tous leurs exports et mêmes
+  valeurs (quelques fonctions du front s'y ajoutent sans être appelées par le serveur).
 
 ### Modifié — G&L : un seul habillage pour les écrans d'élève, la table de jeu (chantier « projection », lot charte-1)
 

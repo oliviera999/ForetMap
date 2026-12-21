@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * Régénère les miroirs CJS `lib/shared/*Core.js` depuis les noyaux ESM de `src/shared/`
- * (source de vérité unique), pour l’API Express sans dossier src/ (déploiement runtime).
+ * Régénère les miroirs CJS `lib/shared/*.js` depuis les noyaux ESM (source de vérité unique ;
+ * surtout `src/shared/`, quelques-uns sous `src/gl/` ou `src/utils/`), pour l’API Express sans
+ * dossier src/ (déploiement runtime).
  *
  * Même motif que scripts/sync-gl-pack-server-lib.js, scripts/sync-visit-pack-server-lib.js
  * (et de l'ancien scripts/sync-term-autolink-lib.js), généralisé à plusieurs paires :
@@ -77,6 +78,15 @@ const PAIRS = Object.freeze([
   ['src/shared/glossary/termAutolinkCore.js', 'termAutolinkCore.js'],
   // Table de visibilité pédagogique (profil collège / lycée / université, règles de palier).
   ['src/shared/pedagoVisibilityCore.js', 'pedagoVisibilityCore.js'],
+  // Copies front ↔ serveur auparavant tenues à la main (audit du 20/12/2026, § 3.3).
+  // G&L : point dans un polygone (le serveur doit conclure comme l'écran du joueur).
+  ['src/gl/utils/glPointInPolygon.js', 'glPointInPolygon.js'],
+  // G&L : effets d'une case ; `lib/glMarkerEffects.js` réexporte et ajoute la charge d'arrivée.
+  ['src/gl/utils/glMarkerEffects.js', 'glMarkerEffectsCore.js'],
+  // Durées du verrou de re-tentative (ForetMap + G&L).
+  ['src/shared/utils/cooldownDuration.js', 'cooldownDurationCore.js'],
+  // Règles du pseudo utilisateur (ForetMap + G&L).
+  ['src/utils/pseudoValidation.js', 'pseudo.js'],
 ]);
 
 function banner(relSrc) {

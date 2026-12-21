@@ -1,38 +1,54 @@
-/**
- * Durées du verrou de re-tentative — miroir ESM de lib/shared/cooldownDurationCore.js.
- * Mêmes règles, mêmes textes : « 6 h », « 1 jour », « 1 j 12 h », « 45 min ».
- * Un test compare les deux implémentations (tests-ui/shared/cooldownDuration.test.js).
- */
+// =====================================================================
+// Durées du verrou de re-tentative — 100 % pur, COMMUN aux deux produits.
+//
+// Le délai se règle en HEURES (défaut 1 h) depuis le lot 2 de l'audit
+// docs/AUDIT_VALIDATION_QUIZ_2026-09.md ; il se réglait en jours (défaut 3 j), ce qui
+// faisait du verrou une sanction plutôt qu'un temps de relecture. Toutes les phrases
+// affichées à l'élève et au professeur passent par `formatHoursLabel` /
+// `formatRemainingLabel` : une seule façon d'écrire « 6 h », « 1 j 12 h », « 45 min ».
+//
+// Source de vérité : ce module ESM. Miroir CJS `lib/shared/cooldownDurationCore.js`, généré
+// par `npm run sync:shared-cores` (enchaîné par le build) pour l'API sans dossier `src/`.
+// Un test compare encore les deux (tests-ui/shared/cooldownDuration.test.js).
+// =====================================================================
 
 export const MS_PER_MINUTE = 60 * 1000;
 export const MS_PER_HOUR = 60 * MS_PER_MINUTE;
 export const MS_PER_DAY = 24 * MS_PER_HOUR;
+/** Borne haute du réglage : 365 jours. */
 export const MAX_COOLDOWN_HOURS = 365 * 24;
 
 /**
- * Délai de verrou par défaut, en heures — miroir de `DEFAULT_RETRY_COOLDOWN_HOURS`
- * (lib/shared/cooldownDurationCore.js). Le nombre était recopié à la main dans les replis
- * du front, des éditeurs de politique et des phrases d'aide : trois écrans pouvaient
- * annoncer trois valeurs différentes.
+ * Délai de verrou par défaut, en heures — SOURCE UNIQUE.
+ *
+ * Il valait 3 jours, puis 6 heures, et le nombre était recopié à la main dans une dizaine
+ * d'endroits (catalogue des réglages, résolveur de cascade, replis du front, éditeurs).
+ * Chaque changement de défaut demandait donc de les retrouver tous : le catalogue, les
+ * formulaires et les phrases d'aide pouvaient annoncer trois valeurs différentes. Tout le
+ * monde lit désormais cette constante (le serveur via le miroir CJS).
  */
 export const DEFAULT_RETRY_COOLDOWN_HOURS = 1;
 
+/** Borne le délai en heures (0 = pas de verrou). Valeur illisible → `fallback`. */
 export function clampCooldownHours(value, fallback = DEFAULT_RETRY_COOLDOWN_HOURS) {
   const n = Number(value);
   if (!Number.isFinite(n)) return fallback;
   return Math.max(0, Math.min(MAX_COOLDOWN_HOURS, Math.floor(n)));
 }
 
+/** Heures → millisecondes. */
 export function hoursToMs(hours) {
   return clampCooldownHours(hours, 0) * MS_PER_HOUR;
 }
 
+/** Heures restantes, arrondies au supérieur (0 si rien ne reste). */
 export function remainingHours(remainingMs) {
   const ms = Number(remainingMs) || 0;
   if (ms <= 0) return 0;
   return Math.ceil(ms / MS_PER_HOUR);
 }
 
+/** Jours restants, arrondis au supérieur — conservé pour les clients qui le lisaient. */
 export function remainingDays(remainingMs) {
   const ms = Number(remainingMs) || 0;
   if (ms <= 0) return 0;
@@ -43,7 +59,10 @@ function plural(n, singular, pluralForm = `${singular}s`) {
   return n > 1 ? pluralForm : singular;
 }
 
-/** Libellé d'un DÉLAI réglé (heures entières). */
+/**
+ * Libellé d'un DÉLAI réglé (heures entières) : « aucun délai », « 6 h », « 1 jour »,
+ * « 2 jours », « 1 j 12 h ».
+ */
 export function formatHoursLabel(hours) {
   const h = clampCooldownHours(hours, 0);
   if (h <= 0) return 'aucun délai';
@@ -54,7 +73,10 @@ export function formatHoursLabel(hours) {
   return `${days} j ${rest} h`;
 }
 
-/** Libellé d'un temps RESTANT (millisecondes), arrondi au supérieur. */
+/**
+ * Libellé d'un temps RESTANT (millisecondes) : « 45 min », « 3 h », « 1 j 2 h ».
+ * Arrondi au supérieur pour ne jamais promettre une levée plus tôt que la vraie.
+ */
 export function formatRemainingLabel(remainingMs) {
   const ms = Number(remainingMs) || 0;
   if (ms <= 0) return '';

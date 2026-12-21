@@ -1,8 +1,18 @@
 /**
- * Ray casting — point dans un polygone (coordonnées % 0–100).
+ * Géométrie des zones G&L (coordonnées en % 0–100).
+ *
+ * Source de vérité : ce module ESM. Miroir CJS `lib/shared/glPointInPolygon.js`, généré par
+ * `npm run sync:shared-cores` (enchaîné par le build) : le serveur doit conclure exactement
+ * comme l'écran du joueur. Une divergence d'arrondi produirait le pire des cas — une mascotte
+ * visiblement dans la zone, refusée par l'API.
+ */
+
+/**
+ * Ray casting — un point est-il dans un polygone ? Coordonnées en % (0–100).
  * @param {number} x
  * @param {number} y
  * @param {Array<{x:number,y:number}>} points
+ * @returns {boolean}
  */
 export function isPointInPolygon(x, y, points) {
   if (!Array.isArray(points) || points.length < 3) return false;
