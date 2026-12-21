@@ -219,8 +219,9 @@ router.get(
     res.set('Cache-Control', planContentCacheControl(settings));
     const cached = planContentCache.get(mapId);
     if (cached) return res.json(cached);
+    const writesAtStart = planContentCache.version();
     const payload = await buildPlanContent(resolved.map, settings, { surface: PLAN_SURFACE });
-    planContentCache.set(mapId, payload);
+    planContentCache.set(mapId, payload, writesAtStart);
     res.json(payload);
   }),
 );

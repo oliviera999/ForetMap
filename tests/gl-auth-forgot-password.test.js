@@ -116,6 +116,13 @@ test('POST /api/gl/auth/reset-password refuse un mot de passe enseignant sous le
   assert.match(String(res.body?.error || ''), /min 12/);
   const after = await queryOne('SELECT password_hash FROM users WHERE id = ?', [teacher.id]);
   assert.strictEqual(after.password_hash, teacher.password_hash);
+
+  // Le lien doit rester utilisable : le plancher se vérifie avant de consommer le jeton.
+  const retry = await request(app)
+    .post('/api/gl/auth/reset-password')
+    .send({ token: rawToken, password: 'TeacherForgot-42' })
+    .expect(200);
+  assert.strictEqual(retry.body?.ok, true);
 });
 
 test('POST /api/gl/auth/reset-password réinitialise un enseignant MJ/Admin', async () => {
@@ -132,10 +139,14 @@ test('POST /api/gl/auth/reset-password réinitialise un enseignant MJ/Admin', as
   );
 
   const newPassword = 'NewTeacherPwd-9';
+  await execute('UPDATE users SET password_must_reset = 1 WHERE id = ?', [teacher.id]);
   await request(app)
     .post('/api/gl/auth/reset-password')
     .send({ token: rawToken, password: newPassword })
     .expect(200);
+
+  const after = await queryOne('SELECT password_must_reset FROM users WHERE id = ?', [teacher.id]);
+  assert.strictEqual(Number(after.password_must_reset), 0);
 
   const login = await request(app)
     .post('/api/gl/auth/login')

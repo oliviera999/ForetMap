@@ -89,7 +89,10 @@ const GLGameMasterConsole = lazy(() =>
   import('../GLGameMasterConsole.jsx').then((m) => ({ default: m.GLGameMasterConsole })),
 );
 import { useGLMascotStateMachine } from '../../hooks/useGLMascotStateMachine.js';
-import { useGLNotificationCenter } from '../../hooks/useGLNotificationCenter.js';
+import {
+  useGLNotificationCenter,
+  useRecordNarrationNotification,
+} from '../../hooks/useGLNotificationCenter.js';
 const GLJournalView = lazy(() =>
   import('../GLJournalView.jsx').then((m) => ({ default: m.GLJournalView })),
 );
@@ -815,16 +818,7 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
   );
 
   const notifications = useGLNotificationCenter();
-  useEffect(() => {
-    if (narrationToast) {
-      notifications.push({
-        category: 'narration',
-        title: 'Narration du prof',
-        body: narrationToast.text,
-        ts: narrationToast.ts,
-      });
-    }
-  }, [narrationToast, notifications]);
+  useRecordNarrationNotification(narrationToast, notifications.push);
 
   const activeChapter = useMemo(() => {
     if (gameState?.game?.chapter_id) {

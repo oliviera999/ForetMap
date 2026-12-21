@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { readJsonStorage, writeJsonStorage } from '../../shared/notifications/storage.js';
 
 const STORAGE_KEY = 'gl_notifications';
@@ -47,4 +47,25 @@ export function useGLNotificationCenter() {
   const unreadCount = items.reduce((acc, item) => acc + (item.read ? 0 : 1), 0);
 
   return { items, push, markAllRead, clear, unreadCount };
+}
+
+/**
+ * Enregistre une narration du professeur dans le centre de notifications.
+ * `push` doit être la fonction stable du hook : dépendre de l'objet entier
+ * relancerait l'effet à chaque rendu, et `push` crée alors une nouvelle entrée.
+ */
+export function useRecordNarrationNotification(narrationToast, push) {
+  const lastTsRef = useRef(null);
+  useEffect(() => {
+    if (!narrationToast || typeof push !== 'function') return;
+    if (lastTsRef.current === narrationToast.ts) return;
+    lastTsRef.current = narrationToast.ts;
+    push({
+      id: `narration-${narrationToast.ts}`,
+      category: 'narration',
+      title: 'Narration du prof',
+      body: narrationToast.text,
+      ts: narrationToast.ts,
+    });
+  }, [narrationToast, push]);
 }

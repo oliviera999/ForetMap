@@ -39,6 +39,7 @@ const {
   EMAIL_RE,
   createPasswordResetToken,
   consumePasswordResetToken,
+  peekPasswordResetToken,
   getPasswordMinLength,
   getPasswordMinLengthFor,
   makeResetUrl,
@@ -191,6 +192,12 @@ function readCookie(req, name) {
 
 const { resolveLoginAccountByIdentifier } = require('../../lib/identity');
 const { comparePasswordConstantTime } = require('../../lib/auth/timingEqualizer');
+
+/** Clé du verrou : le compte `users` résolu, sinon l'identifiant saisi (CDG-13). */
+async function glLoginThrottleKey(identifier) {
+  const account = await resolveLoginAccountByIdentifier(identifier);
+  return account ? `user:${account.id}` : identifier;
+}
 
 async function attemptGlStaffPasswordLogin(identifier, password, { rejectStudent = false } = {}) {
   const account = await resolveLoginAccountByIdentifier(identifier);
@@ -512,7 +519,8 @@ router.post(
       return res.status(400).json({ error: 'Identifiant et mot de passe requis' });
     }
 
-    const throttled = loginThrottle.check(LOGIN_THROTTLE_SCOPE, identifier);
+    const throttleKey = await glLoginThrottleKey(identifier);
+    const throttled = loginThrottle.check(LOGIN_THROTTLE_SCOPE, throttleKey);
     if (throttled.blocked) return sendLoginThrottled(res, throttled);
 
     // Le mot de passe du joueur vit sur son compte `users` lié (unification, migration 211) ;
@@ -524,13 +532,13 @@ router.post(
     if (candidates.length > 0 && activeCandidates.length === 0) {
       // Même coût qu'une vraie vérification : un joueur désactivé ne se devine pas (AC5).
       await comparePasswordConstantTime(password, null);
-      loginThrottle.recordFailure(LOGIN_THROTTLE_SCOPE, identifier);
+      loginThrottle.recordFailure(LOGIN_THROTTLE_SCOPE, throttleKey);
       return res.status(401).json({ error: 'Identifiant ou mot de passe incorrect' });
     }
     for (const player of activeCandidates) {
       const verified = await verifyGlPlayerPassword(player, password);
       if (verified.ok) {
-        loginThrottle.clear(LOGIN_THROTTLE_SCOPE, identifier);
+        loginThrottle.clear(LOGIN_THROTTLE_SCOPE, throttleKey);
         await touchGlPlayerLastSeen(player);
         if (verified.adoptedLegacy) {
           await logSecurityEvent('gl.auth.legacy_password_adopted', {
@@ -547,10 +555,10 @@ router.post(
 
     const staffOutcome = await attemptGlStaffPasswordLogin(identifier, password);
     if (staffOutcome.ok) {
-      loginThrottle.clear(LOGIN_THROTTLE_SCOPE, identifier);
+      loginThrottle.clear(LOGIN_THROTTLE_SCOPE, throttleKey);
       return res.json(staffOutcome.session);
     }
-    loginThrottle.recordFailure(LOGIN_THROTTLE_SCOPE, identifier);
+    loginThrottle.recordFailure(LOGIN_THROTTLE_SCOPE, throttleKey);
     if (candidates.length > 0) {
       return res.status(401).json({ error: 'Identifiant ou mot de passe incorrect' });
     }
@@ -662,14 +670,28 @@ router.post(
   asyncHandler(async (req, res) => {
     const token = normalizeOptionalString(req.body?.token);
     const password = req.body?.password;
-    if (!token || !password) {
+    // Même garde que la voie ForetMap (A9) : un nombre ne doit pas passer puis faire
+    // échouer bcrypt après consommation du jeton.
+    if (!token || typeof password !== 'string' || !password) {
       return res.status(400).json({ error: 'Token et nouveau mot de passe requis' });
     }
     const minPasswordLen = await getPasswordMinLength();
-    if (String(password).length < minPasswordLen) {
+    if (password.length < minPasswordLen) {
       return res
         .status(400)
         .json({ error: `Mot de passe trop court (min ${minPasswordLen} caractères)` });
+    }
+
+    // G7 : le plancher enseignant se vérifie AVANT de consommer le jeton. Sinon un mot
+    // de passe de 8 à 11 caractères grille le lien, et le MJ doit redemander un e-mail.
+    const pendingTeacher = await peekPasswordResetToken('teacher', token);
+    if (pendingTeacher) {
+      const staffMinLen = await getPasswordMinLengthFor('teacher');
+      if (password.length < staffMinLen) {
+        return res
+          .status(400)
+          .json({ error: `Mot de passe trop court (min ${staffMinLen} caractères)` });
+      }
     }
 
     const playerId = await consumePasswordResetToken('gl_player', token);
@@ -687,20 +709,19 @@ router.post(
 
     const teacherId = await consumePasswordResetToken('teacher', token);
     if (teacherId) {
-      // G7 : le token appartient à un enseignant → même plancher que ForetMap (même
-      // `users.password_hash`), jamais inférieur à celui des comptes à privilèges.
-      const staffMinLen = await getPasswordMinLengthFor('teacher');
-      if (String(password).length < staffMinLen) {
-        return res
-          .status(400)
-          .json({ error: `Mot de passe trop court (min ${staffMinLen} caractères)` });
-      }
       const passwordHash = await bcrypt.hash(password, 10);
       await execute(
-        "UPDATE users SET password_hash = ?, updated_at = NOW() WHERE id = ? AND user_type = 'teacher'",
+        "UPDATE users SET password_hash = ?, password_must_reset = 0, updated_at = NOW() WHERE id = ? AND user_type = 'teacher'",
         [passwordHash, teacherId],
       );
       await bumpUserTokenEpoch(teacherId);
+      await logSecurityEvent('gl.auth.password_reset.confirm.teacher', {
+        req,
+        actorUserType: 'teacher',
+        actorUserId: String(teacherId),
+        targetType: 'teacher',
+        targetId: String(teacherId),
+      });
       return res.json({ ok: true });
     }
 
@@ -718,17 +739,18 @@ router.post(
       return res.status(400).json({ error: 'Identifiant et mot de passe requis' });
     }
 
-    const throttled = loginThrottle.check(LOGIN_THROTTLE_SCOPE, identifier);
+    const throttleKey = await glLoginThrottleKey(identifier);
+    const throttled = loginThrottle.check(LOGIN_THROTTLE_SCOPE, throttleKey);
     if (throttled.blocked) return sendLoginThrottled(res, throttled);
 
     const staffOutcome = await attemptGlStaffPasswordLogin(identifier, password, {
       rejectStudent: true,
     });
     if (staffOutcome.ok) {
-      loginThrottle.clear(LOGIN_THROTTLE_SCOPE, identifier);
+      loginThrottle.clear(LOGIN_THROTTLE_SCOPE, throttleKey);
       return res.json(staffOutcome.session);
     }
-    loginThrottle.recordFailure(LOGIN_THROTTLE_SCOPE, identifier);
+    loginThrottle.recordFailure(LOGIN_THROTTLE_SCOPE, throttleKey);
     return res.status(staffOutcome.status || 401).json({ error: staffOutcome.error });
   }),
 );

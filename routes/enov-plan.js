@@ -204,12 +204,13 @@ router.get(
     res.set('Cache-Control', enovContentCacheControl(settings));
     const cached = enovContentCache.get(mapId);
     if (cached) return res.json(cached);
+    const writesAtStart = enovContentCache.version();
     const enov = await loadEnovHighlightSettings();
     const payload = await buildPlanContent(resolved.map, settings, {
       surface: ENOV_SURFACE,
       enov,
     });
-    enovContentCache.set(mapId, payload);
+    enovContentCache.set(mapId, payload, writesAtStart);
     res.json(payload);
   }),
 );

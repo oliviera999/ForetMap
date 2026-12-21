@@ -329,6 +329,7 @@ router.get(
     const mapId = visitMap.mapId;
     const cached = visitContentCache.get(mapId);
     if (cached) return res.json(await respondVisitContent(cached, req.auth));
+    const writesAtStart = visitContentCache.version();
     if (!(await mapExists(mapId))) return res.status(400).json({ error: 'Carte introuvable' });
 
     // Requêtes indépendantes : lancées ensemble plutôt qu'en file (huit allers-retours
@@ -690,7 +691,7 @@ router.get(
       site_species: (siteSpecies || []).map(serializePresenceEntry),
       site_species_summary: summarizePresence(siteSpecies || []),
     };
-    visitContentCache.set(mapId, payload);
+    visitContentCache.set(mapId, payload, writesAtStart);
     res.json(await respondVisitContent(payload, req.auth));
   }),
 );

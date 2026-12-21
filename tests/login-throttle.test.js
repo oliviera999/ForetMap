@@ -158,3 +158,28 @@ test('POST /api/gl/auth/staff/login est aussi protégé par compte', async () =>
     .expect(429);
   loginThrottle.clear('gl_login', identifier);
 });
+
+test('POST /api/gl/auth/staff/login : e-mail puis pseudo partagent le même budget', async () => {
+  const id = `teacher-throttle-${stamp}`;
+  const email = `throttle.staff.${stamp}@ecole.local`;
+  const pseudo = `throttle_staff_${stamp}`;
+  const hash = await bcrypt.hash('TeacherThrottle-1', 10);
+  await execute(
+    `INSERT INTO users (id, user_type, email, pseudo, display_name, password_hash, auth_provider, is_active, created_at, updated_at)
+     VALUES (?, 'teacher', ?, ?, 'Throttle staff', ?, 'local', 1, NOW(), NOW())`,
+    [id, email, pseudo, hash],
+  );
+  for (let i = 0; i < FAILURES_BEFORE_LOCK; i += 1) {
+    const identifier = i % 2 === 0 ? email : pseudo;
+    await request(app)
+      .post('/api/gl/auth/staff/login')
+      .send({ identifier, password: 'faux' })
+      .expect(401);
+  }
+  await request(app)
+    .post('/api/gl/auth/staff/login')
+    .send({ identifier: pseudo, password: 'faux' })
+    .expect(429);
+  loginThrottle.clear('gl_login', `user:${id}`);
+  await execute('DELETE FROM users WHERE id = ?', [id]);
+});

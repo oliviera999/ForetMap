@@ -9,6 +9,13 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — narration G&L, révocation de droits, réinitialisation MJ et verrou de connexion
+
+- Une narration du professeur ne relance plus le centre de notifications en boucle : une seule entrée est enregistrée.
+- Une révocation de rôle, de périmètre de groupe ou d'accès carte prend effet même si une lecture était déjà en cours.
+- La réinitialisation du mot de passe enseignant via G&L vérifie le plancher avant de consommer le lien, et lève l'obligation de changer le mot de passe.
+- Le verrou anti-force-brute de la connexion G&L compte les échecs par compte, que l'on saisisse l'e-mail ou le pseudo.
+
 ### Modifié — G&L : un seul habillage pour les écrans d'élève, la table de jeu (chantier « projection », lot charte-1)
 
 - Le compte d'un élève prend l'habillage de la table (`DEC-161`) : le bandeau du compte est en bois, la marque sur une

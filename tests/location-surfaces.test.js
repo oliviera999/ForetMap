@@ -179,6 +179,14 @@ describe('writeVersionCache (générique, lot 4)', () => {
     assert.deepEqual(cache.get('a'), { a: 1 });
     writes += 1;
     assert.equal(cache.get('a'), null);
+    const writesAtStart = cache.version();
+    writes += 1;
+    cache.set('a', { stale: true }, writesAtStart);
+    assert.equal(
+      cache.get('a'),
+      null,
+      'une charge lue avant l’écriture ne doit pas être resservie',
+    );
     cache.set('a', { a: 2 });
     now += 100;
     assert.equal(cache.get('a'), null);
