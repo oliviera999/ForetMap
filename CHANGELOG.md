@@ -9,6 +9,14 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — correctifs « jumeaux » côté serveur (carnet G&L, photo de profil, exports CSV)
+
+- G&L, carnet du joueur : un `PUT /api/gl/player-journal/me/articles/:id` sans `bodyMarkdown` n'efface plus le texte
+  (champ absent = inchangé, comme le carnet ForêtMap). L'ajout d'illustrations reprend le correctif T10 du carnet
+  ForêtMap : plafond recompté et insertion sous verrou de l'article (`SELECT … FOR UPDATE`), nom de fichier à suffixe
+  aléatoire (deux envois de la même milliseconde ne s'écrasent plus), fichier retiré si l'insertion n'a pas lieu
+  (plafond atteint, article supprimé entre-temps, erreur).
+
 ### Modifié — G&L : un seul habillage pour les écrans d'élève, la table de jeu (chantier « projection », lot charte-1)
 
 - Le compte d'un élève prend l'habillage de la table (`DEC-161`) : le bandeau du compte est en bois, la marque sur une
