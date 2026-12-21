@@ -148,6 +148,22 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - Tests : `tests-ui/components/FMLearningGatingSettings.test.jsx` (nouveau, l'écran n'en avait
   aucun), compléments dans `tests-ui/gl/GLGatingSettingsFreeDelay.test.jsx` et
   `tests-ui/shared/GatingPolicyEditor.test.jsx`.
+### Corrigé — correctifs « jumeaux » côté serveur (carnet G&L, photo de profil, exports CSV)
+
+- G&L, carnet du joueur : un `PUT /api/gl/player-journal/me/articles/:id` sans `bodyMarkdown` n'efface plus le texte
+  (champ absent = inchangé, comme le carnet ForêtMap). L'ajout d'illustrations reprend le correctif T10 du carnet
+  ForêtMap : plafond recompté et insertion sous verrou de l'article (`SELECT … FOR UPDATE`), nom de fichier à suffixe
+  aléatoire (deux envois de la même milliseconde ne s'écrasent plus), fichier retiré si l'insertion n'a pas lieu
+  (plafond atteint, article supprimé entre-temps, erreur).
+- ForêtMap, profil (`PATCH /api/students/:id/profile`, `PATCH /api/auth/me/profile`) : le contrôle d'unicité du pseudo
+  et de l'e-mail passe avant la photo (ordre de G&L). Un refus 409 n'efface plus l'ancienne photo (qui restait
+  référencée en base, donc en 404) et ne laisse plus la nouvelle orpheline sous `uploads/` ; l'ancienne n'est retirée
+  du disque qu'une fois l'enregistrement réussi, la nouvelle l'est si l'enregistrement échoue.
+- Exports CSV : la neutralisation des formules de tableur (AP3, `lib/shared/csvCell.js`) couvre aussi l'export des
+  joueurs G&L (`GET /api/gl/admin/players/export`, format inchangé : séparateur `,`, cellules entre guillemets) et
+  l'export CSV du connecteur (`foretmap_export` ; un nombre, y compris un DECIMAL relu en chaîne, garde son format).
+  Les exports « Tenir à deux » (Team Spirit, badges) utilisent la règle partagée au lieu d'une copie locale : un nombre
+  négatif n'est plus préfixé d'une apostrophe.
 
 ### Modifié — G&L : un seul habillage pour les écrans d'élève, la table de jeu (chantier « projection », lot charte-1)
 

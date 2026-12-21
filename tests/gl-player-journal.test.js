@@ -5,7 +5,10 @@ const { test, before } = require('node:test');
 const assert = require('node:assert');
 const request = require('supertest');
 const { app } = require('../server');
-const { initSchema, execute } = require('../database');
+const fs = require('node:fs');
+const { initSchema, execute, queryOne, queryAll } = require('../database');
+const { getAbsolutePath } = require('../lib/uploads');
+const { playerJournalUploadPrefix } = require('../lib/glPlayerJournal');
 const { invalidateModulesCache, invalidateGameplayCache } = require('../lib/glSettings');
 const {
   createGlAdmin,
@@ -148,6 +151,60 @@ test('POST /me/articles/:id/assets — upload illustration', async () => {
   await request(app).get(res.body.asset.url).expect(200);
   await request(app).get(res.body.asset.url.split('?')[0]).expect(404);
   assert.strictEqual(res.body.usage.assetCount, 1);
+});
+
+test('PUT /me/articles/:id — un PUT partiel (titre seul) garde le texte', async () => {
+  const created = await request(app)
+    .post('/api/gl/player-journal/me/articles')
+    .set('Authorization', `Bearer ${playerToken}`)
+    .send({ bodyMarkdown: 'Texte à garder.' })
+    .expect(201);
+  const id = created.body.article.id;
+  const updated = await request(app)
+    .put(`/api/gl/player-journal/me/articles/${id}`)
+    .set('Authorization', `Bearer ${playerToken}`)
+    .send({ title: 'Titre seul' })
+    .expect(200);
+  assert.strictEqual(updated.body.article.title, 'Titre seul');
+  assert.strictEqual(updated.body.article.bodyMarkdown, 'Texte à garder.');
+  const row = await queryOne('SELECT body_markdown FROM gl_player_journal_articles WHERE id = ?', [
+    id,
+  ]);
+  assert.strictEqual(row.body_markdown, 'Texte à garder.');
+});
+
+test('POST /me/articles/:id/assets — envois simultanés : plafond tenu, fichiers distincts, aucun orphelin', async () => {
+  const created = await request(app)
+    .post('/api/gl/player-journal/me/articles')
+    .set('Authorization', `Bearer ${playerToken}`)
+    .send({ bodyMarkdown: '' })
+    .expect(201);
+  const id = created.body.article.id;
+  const dir = getAbsolutePath(playerJournalUploadPrefix(playerAId));
+  const filesForArticle = () =>
+    fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.startsWith(`${id}-`)) : [];
+
+  const send = () =>
+    request(app)
+      .post(`/api/gl/player-journal/me/articles/${id}/assets`)
+      .set('Authorization', `Bearer ${playerToken}`)
+      .send({ imageData: PNG_BASE64 });
+  const results = await Promise.all([send(), send(), send(), send(), send(), send()]);
+  const accepted = results.filter((r) => r.status === 201);
+  const refused = results.filter((r) => r.status === 400);
+  // Plafond = 2 (réglage du before) : jamais dépassé, même en envois simultanés.
+  assert.strictEqual(accepted.length, 2);
+  assert.strictEqual(refused.length, 4);
+
+  const rows = await queryAll(
+    'SELECT asset_path FROM gl_player_journal_article_assets WHERE article_id = ?',
+    [id],
+  );
+  assert.strictEqual(rows.length, 2);
+  // Chaque ligne pointe un fichier qui lui est propre (aucun écrasement d'un envoi par un autre).
+  assert.strictEqual(new Set(rows.map((r) => r.asset_path)).size, 2);
+  // Les envois refusés n'ont laissé aucun fichier orphelin sur le disque.
+  assert.strictEqual(filesForArticle().length, 2);
 });
 
 test('DELETE /me/articles/:id — supprime l’article', async () => {

@@ -14,7 +14,7 @@ const { initSchema } = require('../database');
 fx.enableMcpEnv();
 
 const { app } = require('../server');
-const { purgeOldExports } = require('../lib/mcp/tools/data');
+const { purgeOldExports, writeExportFile } = require('../lib/mcp/tools/data');
 const { verifySignedUploadRequest } = require('../lib/uploadsSignedUrls');
 
 const EXPORT_DIR = path.join(__dirname, '..', 'uploads', 'mcp-exports');
@@ -81,4 +81,45 @@ test('purge : fichier de plus de 24 h supprimé', () => {
   assert.ok(fs.existsSync(old));
   purgeOldExports({ apply: true });
   assert.equal(fs.existsSync(old), false);
+});
+
+test('CSV : formules de tableur neutralisées, nombres et dates inchangés (AP3)', async () => {
+  const out = await writeExportFile({
+    rows: [
+      {
+        formule: '=1+1',
+        arobase: '@x',
+        entier: -3,
+        decimal: '-2.5',
+        virgule: 'a,b',
+        date: new Date(0),
+        objet: { k: 1 },
+        vide: null,
+        texte: 'joueur-a',
+      },
+    ],
+    columns: [
+      'formule',
+      'arobase',
+      'entier',
+      'decimal',
+      'virgule',
+      'date',
+      'objet',
+      'vide',
+      'texte',
+    ],
+    format: 'csv',
+    name: 'essai-formules',
+    baseUrl: 'http://localhost',
+  });
+  written.push(out.file);
+  const lines = fs
+    .readFileSync(path.join(EXPORT_DIR, out.file), 'utf8')
+    .replace(/^\uFEFF/, '')
+    .split('\r\n');
+  assert.equal(lines[0], 'formule,arobase,entier,decimal,virgule,date,objet,vide,texte');
+  // `decimal` : un DECIMAL ou un SUM() revient en chaîne (mysql2) — un nombre littéral n'est pas
+  // une formule et garde son format.
+  assert.equal(lines[1], `'=1+1,'@x,-3,-2.5,"a,b",1970-01-01T00:00:00.000Z,"{""k"":1}",,joueur-a`);
 });

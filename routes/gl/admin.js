@@ -117,6 +117,7 @@ const router = express.Router();
 const glMediaUsageCache = createMediaLibraryUsageCache({ writeVersion: getDataWriteVersion });
 
 const { normalizeOptionalString } = require('../../lib/shared/httpHelpers');
+const { neutralizeCsvFormula } = require('../../lib/shared/csvCell');
 const asyncHandler = require('../../lib/asyncHandler');
 const { sendSafeError } = require('../../lib/safeErrorResponse');
 const { z, validate } = require('../../lib/validate');
@@ -1161,7 +1162,9 @@ router.get(
       : await queryAll(
           `${PLAYER_ADMIN_SELECT} WHERE COALESCE(c.is_demo, 0) = 0 ORDER BY p.id DESC`,
         );
-    const escapeCsv = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
+    // Format inchangé (séparateur `,`, cellules entre guillemets) ; les guillemets seuls ne
+    // neutralisent pas une formule (`"=HYPERLINK(…)"` est relu comme formule) : apostrophe AP3.
+    const escapeCsv = (value) => `"${neutralizeCsvFormula(value).replace(/"/g, '""')}"`;
     const header = ['ID', 'Prenom', 'Nom', 'Pseudo', 'Email', 'Classe', 'Actif', 'Compte'].join(
       ',',
     );

@@ -95,6 +95,8 @@ const {
   PEDAGO_CONTENT_LEVEL_STUDENT_ERROR,
   resolveVisitMascotUpdate,
   applyAvatarUpdate,
+  finalizeAvatarUpdate,
+  discardAvatarUpdate,
   findProfileUniquenessConflict,
   isDuplicateEntryError,
   verifyCurrentPassword,
@@ -477,6 +479,10 @@ router.patch(
           .json({ error: reauth.error, ...(reauth.code ? { code: reauth.code } : {}) });
       }
     }
+    // Unicité d'abord (ordre de G&L, constat B12/E2) : un refus 409 ne touche pas à la photo.
+    const conflict = await findProfileUniquenessConflict(pseudo, email, account.id);
+    if (conflict) return res.status(409).json({ error: conflict });
+
     const avatarRes = await applyAvatarUpdate({
       hasAvatarData,
       avatarDataRaw: body.avatarData,
@@ -487,9 +493,6 @@ router.patch(
     });
     if (!avatarRes.ok) return res.status(400).json({ error: avatarRes.error });
     const avatarPath = avatarRes.avatarPath;
-
-    const conflict = await findProfileUniquenessConflict(pseudo, email, account.id);
-    if (conflict) return res.status(409).json({ error: conflict });
 
     try {
       await execute(
@@ -511,19 +514,28 @@ router.patch(
       );
     } catch (err) {
       if (err && (err.errno === 1054 || err.code === 'ER_BAD_FIELD_ERROR')) {
-        await execute(
-          `UPDATE users
-              SET pseudo = ?, email = ?, description = ?, visit_mascot_catalog_id = ?,
-                  avatar_path = ?, updated_at = NOW()
-            WHERE id = ?`,
-          [pseudo, email, description, visitMascotCatalogId, avatarPath, account.id],
-        );
+        try {
+          await execute(
+            `UPDATE users
+                SET pseudo = ?, email = ?, description = ?, visit_mascot_catalog_id = ?,
+                    avatar_path = ?, updated_at = NOW()
+              WHERE id = ?`,
+            [pseudo, email, description, visitMascotCatalogId, avatarPath, account.id],
+          );
+        } catch (fallbackErr) {
+          discardAvatarUpdate(avatarRes);
+          throw fallbackErr;
+        }
       } else if (isDuplicateEntryError(err)) {
+        discardAvatarUpdate(avatarRes);
         return res.status(409).json({ error: 'Pseudo ou email déjà utilisé' });
       } else {
+        discardAvatarUpdate(avatarRes);
         throw err;
       }
     }
+    // Enregistrement réussi : l'ancienne photo (remplacée ou retirée) peut quitter le disque.
+    finalizeAvatarUpdate(avatarRes);
 
     // Toutes les colonnes SAUF password_hash : l'objet est renvoyé tel quel au front (profil complet).
     const updated = await queryOne(
