@@ -38,6 +38,9 @@ const NIVEAU_LABELS = GLOSSARY_NIVEAU_LABELS;
 
 const detailCache = createGlossaryDetailCache();
 
+// Défaut stable : un `[]` écrit dans la signature serait un tableau neuf à chaque rendu.
+const NO_BIOME_SLUGS = [];
+
 function cacheKey(code, biomeSlugs) {
   return glossaryCacheKey(code, biomeSlugs);
 }
@@ -49,7 +52,7 @@ function categoryAccent(categorie) {
 export function GLGlossaryPopover({
   open = false,
   glossaryCode = null,
-  biomeSlugs = [],
+  biomeSlugs = NO_BIOME_SLUGS,
   onClose,
   onOpenFullGlossary,
   showFullGlossaryLink = true,
@@ -63,6 +66,9 @@ export function GLGlossaryPopover({
   lectureSeule = false,
 }) {
   const titleId = useId();
+  // Clé de contenu des biomes : l'effet de chargement en dépend plutôt que de l'identité du
+  // tableau, pour qu'un tableau recréé à l'identique ne relance pas la requête.
+  const biomeKey = Array.isArray(biomeSlugs) ? biomeSlugs.filter(Boolean).join(',') : '';
   const [activeCode, setActiveCode] = useState(null);
   const [detail, setDetail] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -119,7 +125,8 @@ export function GLGlossaryPopover({
       return undefined;
     }
 
-    const key = cacheKey(activeCode, biomeSlugs);
+    const slugs = biomeKey ? biomeKey.split(',') : [];
+    const key = cacheKey(activeCode, slugs);
     const cached = detailCache.get(key);
     if (cached) {
       setDetail(cached);
@@ -133,10 +140,7 @@ export function GLGlossaryPopover({
     setError('');
     setDetail(null);
 
-    const params =
-      Array.isArray(biomeSlugs) && biomeSlugs.length > 0
-        ? `?biomeSlugs=${encodeURIComponent(biomeSlugs.filter(Boolean).join(','))}`
-        : '';
+    const params = biomeKey ? `?biomeSlugs=${encodeURIComponent(biomeKey)}` : '';
 
     apiGL(`/api/gl/glossary/${encodeURIComponent(activeCode)}${params}`)
       .then((data) => {
@@ -156,7 +160,7 @@ export function GLGlossaryPopover({
     return () => {
       cancelled = true;
     };
-  }, [open, activeCode, biomeSlugs]);
+  }, [open, activeCode, biomeKey]);
 
   useEffect(() => {
     if (!open && !isClosing) return undefined;
@@ -213,7 +217,10 @@ export function GLGlossaryPopover({
         className={`gl-glossary-popover__panel${prefersReducedMotion ? '' : ' animate-pop'}`}
         role="dialog"
         aria-modal="true"
-        aria-labelledby={titleId}
+        // Pendant le chargement, le titre cède la place à un squelette : le dialogue garde un nom
+        // par `aria-label` (modèle `GLLoreGlossaryPopover`).
+        aria-labelledby={loading && !term ? undefined : titleId}
+        aria-label={loading && !term ? 'Glossaire scientifique' : undefined}
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
         style={{ '--gl-glossary-accent': accent }}
@@ -228,7 +235,11 @@ export function GLGlossaryPopover({
           )}
         </header>
 
-        {error ? <p className="gl-error gl-glossary-popover__error">{error}</p> : null}
+        {error ? (
+          <p className="gl-error gl-glossary-popover__error" role="alert">
+            {error}
+          </p>
+        ) : null}
 
         {loading && !term && !error ? (
           <div className="gl-glossary-popover__body gl-glossary-popover__body--loading">

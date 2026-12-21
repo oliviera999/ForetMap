@@ -815,16 +815,20 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
   );
 
   const notifications = useGLNotificationCenter();
+  const pushNotification = notifications.push;
+  // Une narration = une entrée : l'effet ne dépend que de la narration et de `push` (stable), et
+  // l'id est tiré de l'horodatage de la narration pour que la déduplication par id joue.
   useEffect(() => {
     if (narrationToast) {
-      notifications.push({
+      pushNotification({
+        id: narrationToast.ts != null ? `narration-${narrationToast.ts}` : undefined,
         category: 'narration',
         title: 'Narration du prof',
         body: narrationToast.text,
         ts: narrationToast.ts,
       });
     }
-  }, [narrationToast, notifications]);
+  }, [narrationToast, pushNotification]);
 
   const activeChapter = useMemo(() => {
     if (gameState?.game?.chapter_id) {
