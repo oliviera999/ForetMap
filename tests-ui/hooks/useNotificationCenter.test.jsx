@@ -3,9 +3,16 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
 
 const apiMock = vi.hoisted(() => vi.fn(async () => ({ items: [] })));
-vi.mock('../../src/services/api', () => ({ api: apiMock }));
+// Session stockée simulée (`userType:userId`) : le stockage du centre est rangé par compte.
+const accountKeyMock = vi.hoisted(() => vi.fn(() => 'teacher:t1'));
+vi.mock('../../src/services/api', () => ({
+  api: apiMock,
+  getStoredSessionAccountKey: accountKeyMock,
+  SESSION_STORAGE_KEY: 'foretmap_session',
+}));
 
-const { useNotificationCenter } = await import('../../src/hooks/useNotificationCenter.js');
+const { useNotificationCenter, __resetNotificationLegacyPurgeForTests } =
+  await import('../../src/hooks/useNotificationCenter.js');
 
 /**
  * Notifications « d'état » (serveur indisponible, temps réel hors ligne, session non
@@ -17,7 +24,7 @@ const { useNotificationCenter } = await import('../../src/hooks/useNotificationC
  * est redevenu faux — l'affichait alors que le voyant temps réel était au vert.
  */
 
-const STORAGE_KEY = 'foretmap_notifications_items_teacher';
+const STORAGE_KEY = 'foretmap_notifications_items_teacher:teacher:t1';
 
 function mountCenter(initialProps) {
   return renderHook((props) => useNotificationCenter(props), {
@@ -31,6 +38,8 @@ function findByKey(result, key) {
 
 beforeEach(() => {
   window.localStorage.clear();
+  accountKeyMock.mockReset();
+  accountKeyMock.mockReturnValue('teacher:t1');
 });
 
 describe('useNotificationCenter — notifications d’état', () => {
@@ -131,7 +140,7 @@ describe('useNotificationCenter — notifications d’état', () => {
 
 describe('useNotificationCenter — échéances n3beur', () => {
   const student = { id: 's1', first_name: 'Lina', last_name: 'B' };
-  const STUDENT_STORAGE_KEY = 'foretmap_notifications_items_student';
+  const STUDENT_STORAGE_KEY = 'foretmap_notifications_items_student:student:s1';
 
   function isoDaysFromToday(days) {
     const d = new Date();
@@ -157,6 +166,7 @@ describe('useNotificationCenter — échéances n3beur', () => {
 
   beforeEach(() => {
     window.localStorage.removeItem(STUDENT_STORAGE_KEY);
+    accountKeyMock.mockReturnValue('student:s1');
   });
 
   it('une tâche due AUJOURD’HUI est « proche », pas « en retard »', () => {
@@ -321,5 +331,83 @@ describe('useNotificationCenter — notifications serveur', () => {
   it('sans session (visite), aucun appel serveur', () => {
     mountCenter({ serverEnabled: false });
     expect(apiMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('useNotificationCenter — tablette partagée : le centre suit le compte', () => {
+  function mountStudentCenter() {
+    return renderHook((props) => useNotificationCenter(props), {
+      initialProps: { isTeacher: false, isAdmin: false },
+    });
+  }
+
+  async function switchAccount(accountKey) {
+    accountKeyMock.mockReturnValue(accountKey);
+    await act(async () => {
+      window.dispatchEvent(new CustomEvent('foretmap_session_changed'));
+    });
+  }
+
+  it('l’élève B ne voit ni les notifications, ni les préférences, ni les compteurs de A', async () => {
+    accountKeyMock.mockReturnValue('student:a-1');
+    const { result } = mountStudentCenter();
+    act(() => {
+      result.current.addNotification({ key: 'note-a', title: 'Pour A', message: 'Privé.' });
+    });
+    act(() => result.current.updatePreference('tasks', false));
+    expect(findByKey(result, 'note-a')).not.toBeNull();
+    expect(result.current.metrics.created).toBe(1);
+
+    await switchAccount('student:b-2');
+    expect(findByKey(result, 'note-a')).toBeNull();
+    expect(result.current.prefs.tasks).not.toBe(false);
+    expect(result.current.metrics.created).toBe(0);
+    // Même clé d'anti-doublon : B reçoit bien sa propre notification.
+    act(() => {
+      result.current.addNotification({ key: 'note-a', title: 'Pour B', message: 'À lui.' });
+    });
+    expect(findByKey(result, 'note-a')?.title).toBe('Pour B');
+
+    // A revient : il retrouve son historique, pas celui de B.
+    await switchAccount('student:a-1');
+    await waitFor(() => expect(findByKey(result, 'note-a')?.title).toBe('Pour A'));
+    expect(result.current.prefs.tasks).toBe(false);
+  });
+
+  it('sans compte connecté : rien n’est écrit sur l’appareil', () => {
+    accountKeyMock.mockReturnValue('');
+    const { result } = mountStudentCenter();
+    act(() => {
+      result.current.addNotification({ key: 'k', title: 'Anonyme', message: 'Rien.' });
+    });
+    expect(findByKey(result, 'k')).not.toBeNull();
+    const notifKeys = Object.keys(window.localStorage).filter((k) =>
+      k.startsWith('foretmap_notifications_'),
+    );
+    expect(notifKeys).toEqual([]);
+  });
+
+  it('les anciennes clés communes à un rôle sont supprimées, jamais reprises', () => {
+    __resetNotificationLegacyPurgeForTests();
+    const legacy = JSON.stringify([
+      {
+        id: 'x',
+        key: 'legacy',
+        level: 'info',
+        title: 'Héritée',
+        message: 'D’un autre élève.',
+        read: false,
+        createdAt: new Date().toISOString(),
+      },
+    ]);
+    window.localStorage.setItem('foretmap_notifications_items_student', legacy);
+    window.localStorage.setItem('foretmap_notifications_prefs_student', '{"tasks":false}');
+    window.localStorage.setItem('foretmap_notifications_metrics_teacher', '{"created":9}');
+    accountKeyMock.mockReturnValue('student:b-2');
+    const { result } = mountStudentCenter();
+    expect(findByKey(result, 'legacy')).toBeNull();
+    expect(window.localStorage.getItem('foretmap_notifications_items_student')).toBeNull();
+    expect(window.localStorage.getItem('foretmap_notifications_prefs_student')).toBeNull();
+    expect(window.localStorage.getItem('foretmap_notifications_metrics_teacher')).toBeNull();
   });
 });

@@ -5,7 +5,7 @@ const { test, before } = require('node:test');
 const assert = require('node:assert');
 const request = require('supertest');
 const { app } = require('../server');
-const { initSchema } = require('../database');
+const { initSchema, execute } = require('../database');
 const { createGlAdmin, signTokens } = require('./helpers/glFixtures');
 
 let adminToken = '';
@@ -93,6 +93,41 @@ test('GET /api/gl/admin/players/export retourne un CSV', async () => {
     .expect(200);
   assert.match(String(res.text || ''), /ID,Prenom,Nom,Pseudo,Email,Classe,Actif,Compte/);
   assert.match(String(res.text || ''), new RegExp(`gl-admin-player-${stamp}`));
+});
+
+test('GET /api/gl/admin/players/export neutralise les formules de tableur (AP3)', async () => {
+  const created = await request(app)
+    .post('/api/gl/admin/players')
+    .set('Authorization', `Bearer ${adminToken}`)
+    .send({
+      classId: createdClassId,
+      firstName: 'Formule',
+      lastName: 'Piege',
+      pseudo: `gl-admin-formule-${stamp}`,
+      pin: '12345678',
+    })
+    .expect(201);
+  const formulaId = Number(created.body?.id);
+  // Saisie libre côté classe (import, fiche) : posée en base pour viser l'export seul.
+  await execute('UPDATE gl_players SET first_name = ?, last_name = ? WHERE id = ?', [
+    '@SOMME(1;2)',
+    '=HYPERLINK("http://x","y")',
+    formulaId,
+  ]);
+  const res = await request(app)
+    .get('/api/gl/admin/players/export')
+    .query({ classId: createdClassId })
+    .set('Authorization', `Bearer ${adminToken}`)
+    .expect(200);
+  const line = String(res.text || '')
+    .split('\n')
+    .find((l) => l.includes(`gl-admin-formule-${stamp}`));
+  assert.ok(line, res.text);
+  // Format inchangé (séparateur `,`, cellules entre guillemets, identifiant numérique tel quel) ;
+  // la cellule qui commence par `=` ou `@` est forcée en texte par une apostrophe.
+  assert.ok(line.startsWith(`"${formulaId}",`), line);
+  assert.ok(line.includes(`"'@SOMME(1;2)","'=HYPERLINK(""http://x"",""y"")"`), line);
+  await execute('DELETE FROM gl_players WHERE id = ?', [formulaId]);
 });
 
 test('DELETE /api/gl/admin/players/:id supprime un joueur inactif', async () => {

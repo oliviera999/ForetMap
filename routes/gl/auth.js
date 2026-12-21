@@ -39,6 +39,7 @@ const {
   EMAIL_RE,
   createPasswordResetToken,
   consumePasswordResetToken,
+  peekPasswordResetTokenType,
   getPasswordMinLength,
   getPasswordMinLengthFor,
   makeResetUrl,
@@ -57,6 +58,7 @@ const {
   canGlStaffImpersonate,
   glStaffRoleSlugToDbRole,
   isGlStaffDbRole,
+  resolveGlLoginThrottleTarget,
 } = require('../../lib/gl/authRouteHelpers');
 
 const asyncHandler = require('../../lib/asyncHandler');
@@ -142,7 +144,6 @@ function staffUnlinkedError() {
   );
 }
 
-const LOGIN_THROTTLE_SCOPE = 'gl_login';
 const LINK_THROTTLE_SCOPE = 'gl_link_foretmap';
 const LINK_IMPERSONATION_ERROR = 'Liaison indisponible pendant une prise de contrôle';
 
@@ -192,8 +193,22 @@ function readCookie(req, name) {
 const { resolveLoginAccountByIdentifier } = require('../../lib/identity');
 const { comparePasswordConstantTime } = require('../../lib/auth/timingEqualizer');
 
-async function attemptGlStaffPasswordLogin(identifier, password, { rejectStudent = false } = {}) {
-  const account = await resolveLoginAccountByIdentifier(identifier);
+/**
+ * Connexion staff par mot de passe (compte ForetMap). `account` : compte déjà résolu par
+ * l'appelant (`resolveLoginAccountByIdentifier`, `null` compris) pour indexer le verrou ; à
+ * défaut, résolu ici. Un échec porte `passwordVerified: true` quand le mot de passe était bon
+ * (compte inactif, élève, compte non MJ) : comme côté ForetMap, ce refus ne compte pas dans le
+ * budget d'échecs du compte (B2).
+ */
+async function attemptGlStaffPasswordLogin(
+  identifier,
+  password,
+  { rejectStudent = false, account: resolvedAccount } = {},
+) {
+  const account =
+    resolvedAccount !== undefined
+      ? resolvedAccount
+      : await resolveLoginAccountByIdentifier(identifier);
   // bcrypt s'exécute dans tous les cas (hachage factice si compte absent ou sans mot de
   // passe) : le temps de réponse ne trahit plus l'existence du compte (AC5, 2026-09-30).
   const passOk = await comparePasswordConstantTime(password, account?.password_hash);
@@ -206,7 +221,7 @@ async function attemptGlStaffPasswordLogin(identifier, password, { rejectStudent
   if (!passOk) return { ok: false, status: 401, error: 'Identifiant ou mot de passe incorrect' };
   // « Compte inactif » seulement avec le bon mot de passe, comme côté ForetMap (CDG-13).
   if (account.is_active != null && !Number(account.is_active)) {
-    return { ok: false, status: 401, error: 'Compte inactif' };
+    return { ok: false, passwordVerified: true, status: 401, error: 'Compte inactif' };
   }
 
   const userType = String(account.user_type || '').toLowerCase();
@@ -214,14 +229,25 @@ async function attemptGlStaffPasswordLogin(identifier, password, { rejectStudent
     if (rejectStudent) {
       return {
         ok: false,
+        passwordVerified: true,
         status: 403,
         error: 'Les comptes élèves ForetMap ne peuvent pas se connecter en tant que MJ.',
       };
     }
-    return { ok: false, status: 401, error: 'Identifiant ou mot de passe incorrect' };
+    return {
+      ok: false,
+      passwordVerified: true,
+      status: 401,
+      error: 'Identifiant ou mot de passe incorrect',
+    };
   }
   if (userType !== 'teacher') {
-    return { ok: false, status: 403, error: 'Compte non autorisé pour la connexion MJ.' };
+    return {
+      ok: false,
+      passwordVerified: true,
+      status: 403,
+      error: 'Compte non autorisé pour la connexion MJ.',
+    };
   }
 
   const loginKey = identifier.trim().toLowerCase();
@@ -245,7 +271,12 @@ async function attemptGlStaffPasswordLogin(identifier, password, { rejectStudent
     alternateLoginIdentifiers,
   });
   if (!resolved.ok) {
-    return { ok: false, status: resolved.status || 403, error: resolved.error };
+    return {
+      ok: false,
+      passwordVerified: true,
+      status: resolved.status || 403,
+      error: resolved.error,
+    };
   }
   const session = await issueGlStaffSession(resolved.admin, resolved.glRole);
   return { ok: true, session };
@@ -512,25 +543,34 @@ router.post(
       return res.status(400).json({ error: 'Identifiant et mot de passe requis' });
     }
 
-    const throttled = loginThrottle.check(LOGIN_THROTTLE_SCOPE, identifier);
-    if (throttled.blocked) return sendLoginThrottled(res, throttled);
-
     // Le mot de passe du joueur vit sur son compte `users` lié (unification, migration 211) ;
     // `verifyGlPlayerPassword` adopte encore un hash GL hérité à sa première utilisation.
     // Plusieurs joueurs peuvent répondre au même identifiant (pseudo de jeu de l'un, e-mail
     // ou pseudo du compte lié d'un autre) : le mot de passe est essayé sur chacun (A6).
     const candidates = await findGlPlayerCandidatesByIdentifier(identifier);
     const activeCandidates = candidates.filter((p) => isGlPlayerLoginActive(p));
+    // Anti-force-brute indexé sur le COMPTE quand l'identifiant n'en désigne qu'un (B2, audit
+    // du 20/12/2026) : un seul budget d'échecs, quel que soit l'identifiant saisi, partagé avec
+    // la connexion ForetMap. Résolu avant le contrôle, comme `/api/auth/login` (CDG-13).
+    const staffAccount = await resolveLoginAccountByIdentifier(identifier);
+    const throttle = resolveGlLoginThrottleTarget({
+      identifier,
+      players: activeCandidates,
+      staffAccount,
+    });
+    const throttled = loginThrottle.check(throttle.scope, throttle.key);
+    if (throttled.blocked) return sendLoginThrottled(res, throttled);
+
     if (candidates.length > 0 && activeCandidates.length === 0) {
       // Même coût qu'une vraie vérification : un joueur désactivé ne se devine pas (AC5).
       await comparePasswordConstantTime(password, null);
-      loginThrottle.recordFailure(LOGIN_THROTTLE_SCOPE, identifier);
+      loginThrottle.recordFailure(throttle.scope, throttle.key);
       return res.status(401).json({ error: 'Identifiant ou mot de passe incorrect' });
     }
     for (const player of activeCandidates) {
       const verified = await verifyGlPlayerPassword(player, password);
       if (verified.ok) {
-        loginThrottle.clear(LOGIN_THROTTLE_SCOPE, identifier);
+        loginThrottle.clear(throttle.scope, throttle.key);
         await touchGlPlayerLastSeen(player);
         if (verified.adoptedLegacy) {
           await logSecurityEvent('gl.auth.legacy_password_adopted', {
@@ -545,12 +585,16 @@ router.post(
       }
     }
 
-    const staffOutcome = await attemptGlStaffPasswordLogin(identifier, password);
+    const staffOutcome = await attemptGlStaffPasswordLogin(identifier, password, {
+      account: staffAccount,
+    });
     if (staffOutcome.ok) {
-      loginThrottle.clear(LOGIN_THROTTLE_SCOPE, identifier);
+      loginThrottle.clear(throttle.scope, throttle.key);
       return res.json(staffOutcome.session);
     }
-    loginThrottle.recordFailure(LOGIN_THROTTLE_SCOPE, identifier);
+    // Bon mot de passe mais connexion refusée (élève sans joueur, compte inactif…) : pas un
+    // échec de devinette, il ne consomme pas le budget du compte (comme côté ForetMap).
+    if (!staffOutcome.passwordVerified) loginThrottle.recordFailure(throttle.scope, throttle.key);
     if (candidates.length > 0) {
       return res.status(401).json({ error: 'Identifiant ou mot de passe incorrect' });
     }
@@ -662,14 +706,31 @@ router.post(
   asyncHandler(async (req, res) => {
     const token = normalizeOptionalString(req.body?.token);
     const password = req.body?.password;
-    if (!token || !password) {
+    // Un mot de passe qui n'est pas une chaîne (`{"password":12345678}`) passait le contrôle de
+    // longueur, puis devenait le mot de passe d'un joueur ou faisait lever bcrypt (500) une fois
+    // le jeton consommé : il vaut « absent », comme côté ForetMap (A9 ; B1, audit du 20/12/2026).
+    if (!token || typeof password !== 'string' || !password) {
       return res.status(400).json({ error: 'Token et nouveau mot de passe requis' });
     }
     const minPasswordLen = await getPasswordMinLength();
-    if (String(password).length < minPasswordLen) {
+    if (password.length < minPasswordLen) {
       return res
         .status(400)
         .json({ error: `Mot de passe trop court (min ${minPasswordLen} caractères)` });
+    }
+
+    // G7 : un token enseignant impose le plancher ForetMap (même `users.password_hash`), jamais
+    // inférieur à celui des comptes à privilèges. Il se vérifie AVANT de consommer le jeton —
+    // un mot de passe refusé ne doit pas griller le lien (B1) — d'où la lecture du type sans
+    // consommation : le plancher joueur, plus bas, reste celui des liens joueur.
+    const tokenType = await peekPasswordResetTokenType(token, ['gl_player', 'teacher']);
+    if (tokenType === 'teacher') {
+      const staffMinLen = await getPasswordMinLengthFor('teacher');
+      if (password.length < staffMinLen) {
+        return res
+          .status(400)
+          .json({ error: `Mot de passe trop court (min ${staffMinLen} caractères)` });
+      }
     }
 
     const playerId = await consumePasswordResetToken('gl_player', token);
@@ -687,20 +748,21 @@ router.post(
 
     const teacherId = await consumePasswordResetToken('teacher', token);
     if (teacherId) {
-      // G7 : le token appartient à un enseignant → même plancher que ForetMap (même
-      // `users.password_hash`), jamais inférieur à celui des comptes à privilèges.
-      const staffMinLen = await getPasswordMinLengthFor('teacher');
-      if (String(password).length < staffMinLen) {
-        return res
-          .status(400)
-          .json({ error: `Mot de passe trop court (min ${staffMinLen} caractères)` });
-      }
+      // Même écriture que `/api/auth/teacher/reset-password` : `password_must_reset` retombe
+      // (A10) et l'événement est journalisé.
       const passwordHash = await bcrypt.hash(password, 10);
       await execute(
-        "UPDATE users SET password_hash = ?, updated_at = NOW() WHERE id = ? AND user_type = 'teacher'",
+        "UPDATE users SET password_hash = ?, password_must_reset = 0, updated_at = NOW() WHERE id = ? AND user_type = 'teacher'",
         [passwordHash, teacherId],
       );
       await bumpUserTokenEpoch(teacherId);
+      await logSecurityEvent('gl.auth.password_reset.confirm.teacher', {
+        req,
+        actorUserType: 'teacher',
+        actorUserId: String(teacherId),
+        targetType: 'teacher',
+        targetId: String(teacherId),
+      });
       return res.json({ ok: true });
     }
 
@@ -718,17 +780,25 @@ router.post(
       return res.status(400).json({ error: 'Identifiant et mot de passe requis' });
     }
 
-    const throttled = loginThrottle.check(LOGIN_THROTTLE_SCOPE, identifier);
+    // Verrou du COMPTE ForetMap vérifié (B2, audit du 20/12/2026) : même portée et même clé
+    // que `/api/auth/login` (CDG-13) — alterner pseudo, e-mail, casse ou produit ne multiplie
+    // plus le budget d'échecs d'un enseignant.
+    const account = await resolveLoginAccountByIdentifier(identifier);
+    const throttle = resolveGlLoginThrottleTarget({ identifier, staffAccount: account });
+    const throttled = loginThrottle.check(throttle.scope, throttle.key);
     if (throttled.blocked) return sendLoginThrottled(res, throttled);
 
     const staffOutcome = await attemptGlStaffPasswordLogin(identifier, password, {
       rejectStudent: true,
+      account,
     });
     if (staffOutcome.ok) {
-      loginThrottle.clear(LOGIN_THROTTLE_SCOPE, identifier);
+      loginThrottle.clear(throttle.scope, throttle.key);
       return res.json(staffOutcome.session);
     }
-    loginThrottle.recordFailure(LOGIN_THROTTLE_SCOPE, identifier);
+    // Un refus avec le bon mot de passe (élève, compte inactif, sans droits MJ) ne compte pas :
+    // il verrouillerait aussi la connexion ForetMap du compte, sans rien protéger.
+    if (!staffOutcome.passwordVerified) loginThrottle.recordFailure(throttle.scope, throttle.key);
     return res.status(staffOutcome.status || 401).json({ error: staffOutcome.error });
   }),
 );

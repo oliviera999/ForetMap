@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { jitteredRefreshDelay } from '../../utils/realtimeRefreshDelay';
+import { jitteredRefreshDelay } from '../../shared/realtime/realtimeRefreshDelay';
 import { apiGL } from '../services/apiGL.js';
 import { acquireGlSocket, subscribeGlClass } from '../realtime/glSocketClient.js';
 import { GL_TEMPS_REEL_REFUSE } from '../constants/tempsReel.js';
@@ -73,7 +73,7 @@ export function useGLMarketTrade({ token, classId, enabled, onTradeCompleted }) 
 
   // `gl:market:trade-changed` part à toute la classe : sans étalement, chaque poste
   // rechargeait sa page de marché dans la même seconde. Même remède que côté ForetMap
-  // (`src/utils/realtimeRefreshDelay.js`) : un délai aléatoire dans [0, 600 ms[.
+  // (`src/shared/realtime/realtimeRefreshDelay.js`) : un délai aléatoire dans [0, 600 ms[.
   const refreshDebounceRef = useRef(null);
   const scheduleRefreshAll = useCallback(() => {
     if (refreshDebounceRef.current) clearTimeout(refreshDebounceRef.current);

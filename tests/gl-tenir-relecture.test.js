@@ -78,11 +78,18 @@ test('temps réel : un payload privé ne sort de la socket qu’avec ses clés p
 
 test('CSV : une cellule qui commence par = + - @ ne devient jamais une formule', () => {
   assert.equal(csvCell('=HYPERLINK("http://x";"y")'), '"\'=HYPERLINK(""http://x"";""y"")"');
-  assert.equal(csvCell('+33'), '"\'+33"');
-  assert.equal(csvCell('-1'), '"\'-1"');
-  assert.equal(csvCell('@x'), '"\'@x"');
+  // Règle partagée `lib/shared/csvCell.js` (E9) : apostrophe devant le déclencheur, guillemets
+  // seulement si la cellule contient `;`, `"` ou un saut de ligne.
+  assert.equal(csvCell('+33'), "'+33");
+  assert.equal(csvCell('-1'), "'-1");
+  assert.equal(csvCell('@x'), "'@x");
   assert.equal(csvCell('joueur-a'), 'joueur-a');
   assert.equal(csvCell(3), '3');
+  // Un nombre produit par le code n'est jamais préfixé, même négatif (copie locale divergente :
+  // `'-1` s'affichait tel quel dans le tableur).
+  assert.equal(csvCell(-1), '-1');
+  assert.equal(csvCell(null), '');
+  assert.equal(csvCell(undefined), '');
 });
 
 test('voyageur : sans traversée en cours, l’état porte horsExpedition', () => {

@@ -999,3 +999,76 @@ test('clé de cache : le code d’accès d’un lien (?code=) n’y entre jamais
   const plain = { url: 'https://plan.test/api/plan/content', headers: noHeaders };
   assert.strictEqual(context.cacheKeyFor(plain), plain);
 });
+
+/**
+ * Bac à sable fidèle à la Cache API sur un point : une requête se cherche par son adresse
+ * **complète**, requête comprise (`?map=…` ne retrouve pas `/`).
+ */
+function fullUrlCacheSandbox(context, initial = []) {
+  const store = new Map(initial);
+  const keyOf = (request) => {
+    const url = new URL(
+      typeof request === 'string' ? request : request.url,
+      'https://foretmap.test',
+    );
+    return `${url.pathname}${url.search}`;
+  };
+  const cache = {
+    match: (request) => Promise.resolve(store.get(keyOf(request))),
+    put: (request, response) => {
+      store.set(keyOf(request), response);
+      return Promise.resolve();
+    },
+    delete: (request) => Promise.resolve(store.delete(keyOf(request))),
+  };
+  context.caches = {
+    open: () => Promise.resolve(cache),
+    match: (request) => cache.match(request),
+    keys: () => Promise.resolve([]),
+  };
+  return store;
+}
+
+test('hors ligne, une adresse avec requête retrouve la coquille précachée, pas la page hors ligne (B3)', async () => {
+  const shell = { ok: true, body: 'coquille précachée' };
+  const offline = { body: 'offline' };
+  // Coquille + version en attente (plan resté ouvert) : la navigation repasse par le réseau.
+  {
+    const { listeners, context } = loadServiceWorker(renderServiceWorker(BASE_OPTIONS), {
+      timers: fakeTimers(),
+    });
+    context.self.registration = { waiting: {} };
+    fullUrlCacheSandbox(context, [
+      ['/', shell],
+      ['/offline.html', offline],
+    ]);
+    context.fetch = () => Promise.reject(new Error('hors ligne'));
+    const { responded } = dispatchFetch(listeners, 'https://foretmap.test/?map=batiment-a');
+    assert.deepStrictEqual(await responded, shell);
+  }
+  // Réseau d'abord (G&L) : même repli.
+  {
+    const { listeners, context } = loadServiceWorker(
+      renderServiceWorker({ ...BASE_OPTIONS, htmlStrategy: 'network-first' }),
+      { timers: fakeTimers() },
+    );
+    fullUrlCacheSandbox(context, [
+      ['/', shell],
+      ['/offline.html', offline],
+    ]);
+    context.fetch = () => Promise.reject(new Error('hors ligne'));
+    const { responded } = dispatchFetch(listeners, 'https://foretmap.test/?lti=1');
+    assert.deepStrictEqual(await responded, shell);
+  }
+  // Sans coquille pour ce chemin : la page hors ligne, comme avant.
+  {
+    const { listeners, context } = loadServiceWorker(
+      renderServiceWorker({ ...BASE_OPTIONS, htmlStrategy: 'network-first' }),
+      { timers: fakeTimers() },
+    );
+    fullUrlCacheSandbox(context, [['/offline.html', offline]]);
+    context.fetch = () => Promise.reject(new Error('hors ligne'));
+    const { responded } = dispatchFetch(listeners, 'https://foretmap.test/index.html?x=1');
+    assert.deepStrictEqual(await responded, offline);
+  }
+});

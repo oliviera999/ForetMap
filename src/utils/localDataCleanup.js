@@ -19,7 +19,13 @@ import { PLANT_OBSERVATION_QUEUE_STORAGE_KEY } from './plantObservationQueue.js'
 import { JOURNAL_DRAFT_QUEUE_STORAGE_KEY } from './journalDraftQueue.js';
 import { TUTORIAL_READ_QUEUE_STORAGE_KEY } from './tutorialReadQueue.js';
 import { clearOfflinePhotosForUser } from './offlinePhotoStore.js';
-import { VISIT_SEEN_QUEUE_STORAGE_KEY } from './visitProgressClient.js';
+import { purgeSwCacheEntries } from '../shared/pwa/swCachePurge.js';
+// Module minimal (clé + prédicat) : l'écran de connexion charge ce fichier, il ne doit pas
+// embarquer la file « vu » elle-même (`visitProgressClient.js`) — budget `check:bundle`.
+import {
+  VISIT_SEEN_QUEUE_STORAGE_KEY,
+  visitSeenItemBelongsToUserId,
+} from './visitSeenQueueOwner.js';
 import { PEDAGO_SESSION_STORAGE_KEY } from './pedagoSessionScope.js';
 
 /** Files dont chaque entrée porte `user_id` : on ne retire que celles du compte qui sort. */
@@ -43,12 +49,23 @@ export async function clearOfflinePhotosForAccount(userId) {
   }
 }
 
-/** File sans auteur (progression de visite) : elle appartient à la session qui se ferme. */
-export const SHARED_QUEUE_KEYS = Object.freeze([VISIT_SEEN_QUEUE_STORAGE_KEY]);
+/**
+ * Files sans auteur par entrée, vidées entières à la déconnexion. Aucune à ce jour : la file
+ * « vu » de la visite (`VISIT_SEEN_QUEUE_STORAGE_KEY`) porte désormais un propriétaire par
+ * entrée (`owner`, tablettes partagées) et se traite comme les autres files par compte.
+ */
+export const SHARED_QUEUE_KEYS = Object.freeze([]);
 
 function readQueue(key) {
   const raw = safeLocalStorageReadJson(key, []);
   return Array.isArray(raw) ? raw : [];
+}
+
+/** « Vu » de visite en attente pour ce compte (propriétaire `userType:<userId>`), lus bruts. */
+function visitSeenEntriesOf(uid) {
+  return readQueue(VISIT_SEEN_QUEUE_STORAGE_KEY).filter((item) =>
+    visitSeenItemBelongsToUserId(item, uid),
+  );
 }
 
 function belongsTo(item, uid) {
@@ -69,6 +86,7 @@ export function countPendingLocalActions(userId) {
     for (const key of PER_ACCOUNT_QUEUE_KEYS) {
       count += readQueue(key).filter((item) => belongsTo(item, uid)).length;
     }
+    count += visitSeenEntriesOf(uid).length;
   }
   for (const key of SHARED_QUEUE_KEYS) count += readQueue(key).length;
   return count;
@@ -88,6 +106,16 @@ export function clearLocalDataForAccount(userId) {
     else if (kept.length !== queue.length) safeLocalStorageWriteJson(key, kept);
   }
   for (const key of SHARED_QUEUE_KEYS) safeLocalStorageRemoveItem(key);
+  // File « vu » de la visite : seules les entrées du compte qui sort partent ; celles d'un autre
+  // compte (ou du visiteur anonyme de ce navigateur) attendent leur auteur.
+  if (uid) {
+    const visitQueue = readQueue(VISIT_SEEN_QUEUE_STORAGE_KEY);
+    const keptVisit = visitQueue.filter((item) => !visitSeenItemBelongsToUserId(item, uid));
+    if (keptVisit.length === 0) safeLocalStorageRemoveItem(VISIT_SEEN_QUEUE_STORAGE_KEY);
+    else if (keptVisit.length !== visitQueue.length) {
+      safeLocalStorageWriteJson(VISIT_SEEN_QUEUE_STORAGE_KEY, keptVisit);
+    }
+  }
   try {
     if (typeof sessionStorage !== 'undefined')
       sessionStorage.removeItem(PEDAGO_SESSION_STORAGE_KEY);
@@ -96,14 +124,15 @@ export function clearLocalDataForAccount(userId) {
   }
 }
 
-/** Photos et fichiers déposés par les utilisateurs (`/uploads/…`) gardés par le service worker. */
-const USER_MEDIA_PATH_RE = /\/uploads\//;
-
 /**
- * Paramètre que le service worker ajoute à la clé d'une réponse lue avec un jeton
- * (`cacheKeyFor`, src/shared/pwa/swTemplate.js) : la copie appartient à un compte.
+ * Purges des copies du service worker : communes aux produits depuis l'activation du service
+ * worker pour G&L et les plans (`src/shared/pwa/swCachePurge.js`), réexportées ici telles quelles.
  */
-export const SW_ACCOUNT_PARTITION_PARAM = '__fm_sw_user';
+export {
+  SW_ACCOUNT_PARTITION_PARAM,
+  purgeCachedAuthenticatedApi,
+  purgeCachedUserMedia,
+} from '../shared/pwa/swCachePurge.js';
 
 /** Chemins d'API des plans publics/e-nov mis en cache (stale-while-revalidate). */
 export const PLAN_CACHED_API_PATHS = Object.freeze([
@@ -114,89 +143,13 @@ export const PLAN_CACHED_API_PATHS = Object.freeze([
 ]);
 
 /**
- * Retire du cache du service worker les photos déposées par les utilisateurs. Les bundles,
- * icônes et polices restent (rien de personnel). Meilleur effort : ne rejette jamais.
- * @returns {Promise<number>} nombre d'entrées retirées
- */
-export async function purgeCachedUserMedia() {
-  try {
-    if (typeof caches === 'undefined' || typeof caches.keys !== 'function') return 0;
-    let removed = 0;
-    for (const name of await caches.keys()) {
-      const cache = await caches.open(name);
-      for (const request of await cache.keys()) {
-        let url;
-        try {
-          url = new URL(request.url);
-        } catch {
-          continue;
-        }
-        if (!USER_MEDIA_PATH_RE.test(url.pathname)) continue;
-        if (await cache.delete(request)) removed += 1;
-      }
-    }
-    return removed;
-  } catch {
-    return 0;
-  }
-}
-
-/**
- * Retire du cache du service worker les réponses d'API propres à un compte (`__fm_sw_user`).
- * À appeler à **chaque** déconnexion (même si `privacy.clear_local_data_on_logout` est faux) :
- * ces copies portent des données de compte, pas des préférences. Meilleur effort.
- * @returns {Promise<number>} nombre d'entrées retirées
- */
-export async function purgeCachedAuthenticatedApi() {
-  try {
-    if (typeof caches === 'undefined' || typeof caches.keys !== 'function') return 0;
-    let removed = 0;
-    for (const name of await caches.keys()) {
-      const cache = await caches.open(name);
-      for (const request of await cache.keys()) {
-        let url;
-        try {
-          url = new URL(request.url);
-        } catch {
-          continue;
-        }
-        if (!url.searchParams.has(SW_ACCOUNT_PARTITION_PARAM)) continue;
-        if (await cache.delete(request)) removed += 1;
-      }
-    }
-    return removed;
-  } catch {
-    return 0;
-  }
-}
-
-/**
  * Retire du cache les charges des plans publics / e-nov (laissez-passer par code).
  * Le plan des personnels ne met aucune API en cache (`PWA_PROFILES.staff`).
  * @returns {Promise<number>}
  */
-export async function purgeCachedPlanApi() {
-  try {
-    if (typeof caches === 'undefined' || typeof caches.keys !== 'function') return 0;
-    const pathSet = new Set(PLAN_CACHED_API_PATHS);
-    let removed = 0;
-    for (const name of await caches.keys()) {
-      const cache = await caches.open(name);
-      for (const request of await cache.keys()) {
-        let url;
-        try {
-          url = new URL(request.url);
-        } catch {
-          continue;
-        }
-        if (!pathSet.has(url.pathname)) continue;
-        if (await cache.delete(request)) removed += 1;
-      }
-    }
-    return removed;
-  } catch {
-    return 0;
-  }
+export function purgeCachedPlanApi() {
+  const pathSet = new Set(PLAN_CACHED_API_PATHS);
+  return purgeSwCacheEntries((url) => pathSet.has(url.pathname));
 }
 
 /**

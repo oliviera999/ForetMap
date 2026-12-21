@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { jitteredRefreshDelay } from '../../utils/realtimeRefreshDelay';
+import { jitteredRefreshDelay } from '../../shared/realtime/realtimeRefreshDelay';
 import { apiGL } from '../services/apiGL.js';
 import { acquireGlSocket, subscribeGlGame } from '../realtime/glSocketClient.js';
 

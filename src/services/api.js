@@ -3,6 +3,8 @@ import {
   safeLocalStorageRemoveItem,
 } from '../shared/platform/browserStorage.js';
 import { buildApiHttpErrorMessage } from '../shared/apiTransport.js';
+import { resetCelebratedRewards } from '../shared/rewards/celebratedRewards.js';
+import { decodeBase64UrlJson } from '../shared/platform/base64UrlJson.js';
 import { fetchJsonWithRetry } from '../shared/fetchJsonWithRetry.js';
 import {
   NETWORK_FAILURE_STAFF_MESSAGE,
@@ -127,14 +129,15 @@ export class AccountDeletedError extends Error {
   }
 }
 
+/**
+ * Charge (non vérifiée) du JWT. Elle porte `displayName` et `roleDisplayName` : texte lu en
+ * UTF-8, sinon « Hélène » devenait « HÃ©lÃ¨ne » (audit 2026-12-20, B7). `null` si illisible.
+ */
 function decodeJwtPayload(token) {
   try {
     const parts = String(token || '').split('.');
     if (parts.length < 2) return null;
-    const normalized = parts[1].replace(/-/g, '+').replace(/_/g, '/');
-    const padded = normalized + '='.repeat((4 - (normalized.length % 4)) % 4);
-    const json = atob(padded);
-    return JSON.parse(json);
+    return decodeBase64UrlJson(parts[1]);
   } catch (_) {
     return null;
   }
@@ -271,6 +274,8 @@ let windowHadSession = false;
 /** Oublie la session de cette fenêtre (déconnexion locale, ou fermeture constatée ailleurs). */
 export function markWindowSessionClosed() {
   windowHadSession = false;
+  // Session fermée ou remplacée dans un autre onglet : l'élève suivant a ses propres fêtes.
+  resetCelebratedRewards();
 }
 
 export function getAuthToken() {
@@ -332,6 +337,7 @@ export function getStoredSession() {
 
 export function saveStoredSession(next) {
   const current = getStoredSession() || {};
+  const previousAccount = sessionAccountKeyFromRaw(safeLocalStorageGetItem(SESSION_KEY, null));
   const merged = { ...current, ...(next || {}) };
   // Une session enseignant remplace toute session élève encore stockée (et inversement) :
   // sinon, au rechargement, `POST /api/students/register` partait avec un jeton prof → 403 et
@@ -356,6 +362,12 @@ export function saveStoredSession(next) {
   }
   if (!writeOk) return;
   removeLegacySessionKeys();
+  // Changement de compte sans déconnexion (impersonation, connexion par-dessus) : les badges
+  // fêtés pour le compte précédent ne valent pas pour le suivant. Un renouvellement de jeton
+  // garde la même identité.
+  if (previousAccount && sessionAccountKeyFromRaw(JSON.stringify(persisted)) !== previousAccount) {
+    resetCelebratedRewards();
+  }
   dispatchSessionChanged();
 }
 
@@ -404,6 +416,9 @@ export async function purgeCachedApiResponses() {
 
 export function clearStoredSession() {
   windowHadSession = false;
+  // Tablette partagée : la page n'est pas rechargée à la déconnexion, l'élève suivant doit
+  // voir la célébration d'un badge déjà fêté pour le précédent.
+  resetCelebratedRewards();
   safeLocalStorageRemoveItem(SESSION_KEY);
   removeLegacySessionKeys();
   void purgeCachedApiResponses();

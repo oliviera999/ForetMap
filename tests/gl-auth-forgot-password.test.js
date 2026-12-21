@@ -143,3 +143,117 @@ test('POST /api/gl/auth/reset-password réinitialise un enseignant MJ/Admin', as
     .expect(200);
   assert.strictEqual(login.body?.auth?.userType, 'gl_admin');
 });
+
+// ---------------------------------------------------------------------------
+// B1 (audit du 20/12/2026) : la voie enseignant de `/api/gl/auth/reset-password` rejoint
+// `/api/auth/teacher/reset-password` (A9, A10) — plancher vérifié AVANT de consommer le
+// jeton, mot de passe non-chaîne refusé, `password_must_reset` remis à 0, événement de
+// sécurité écrit.
+// ---------------------------------------------------------------------------
+
+async function findForgotTeacher() {
+  const teacher = await queryOne(
+    "SELECT id, password_hash FROM users WHERE user_type = 'teacher' AND LOWER(email)=LOWER(?) LIMIT 1",
+    [teacherEmail],
+  );
+  assert.ok(teacher?.id);
+  return teacher;
+}
+
+async function insertResetToken(userType, userId, rawToken) {
+  await execute(
+    `INSERT INTO password_reset_tokens (id, user_type, user_id, token_hash, expires_at, used_at)
+     VALUES (?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL 1 HOUR), NULL)`,
+    [`tok-${rawToken}`, userType, String(userId), hashResetToken(rawToken)],
+  );
+}
+
+async function tokenUsedAt(rawToken) {
+  const row = await queryOne('SELECT used_at FROM password_reset_tokens WHERE token_hash = ?', [
+    hashResetToken(rawToken),
+  ]);
+  assert.ok(row, 'jeton introuvable');
+  return row.used_at;
+}
+
+test('B1 — un mot de passe enseignant trop court ne grille pas le lien de réinitialisation', async () => {
+  const teacher = await findForgotTeacher();
+  const rawToken = `gl-teacher-keep-${stamp}`;
+  await insertResetToken('teacher', teacher.id, rawToken);
+  // 11 caractères : au-dessus du plancher joueur (8), sous celui des enseignants (12).
+  const res = await request(app)
+    .post('/api/gl/auth/reset-password')
+    .send({ token: rawToken, password: 'Abcdefgh-11' })
+    .expect(400);
+  assert.match(String(res.body?.error || ''), /min 12/);
+  assert.strictEqual(await tokenUsedAt(rawToken), null, 'le jeton ne doit pas être consommé');
+  // Le même lien sert encore avec un mot de passe conforme.
+  await request(app)
+    .post('/api/gl/auth/reset-password')
+    .send({ token: rawToken, password: 'TeacherKeep-12' })
+    .expect(200);
+  assert.notStrictEqual(await tokenUsedAt(rawToken), null);
+});
+
+test('B1 — un mot de passe non-chaîne (enseignant) → 400 sans consommer le jeton', async () => {
+  const teacher = await findForgotTeacher();
+  const rawToken = `gl-teacher-nan-${stamp}`;
+  await insertResetToken('teacher', teacher.id, rawToken);
+  const res = await request(app)
+    .post('/api/gl/auth/reset-password')
+    .send({ token: rawToken, password: 123456789012345 })
+    .expect(400);
+  assert.strictEqual(res.body?.error, 'Token et nouveau mot de passe requis');
+  assert.strictEqual(await tokenUsedAt(rawToken), null);
+  const after = await queryOne('SELECT password_hash FROM users WHERE id = ?', [teacher.id]);
+  assert.strictEqual(after.password_hash, teacher.password_hash);
+});
+
+test('B1 — un mot de passe non-chaîne (joueur) → 400 sans consommer le jeton', async () => {
+  const player = await queryOne(
+    `SELECT p.id FROM gl_players p
+      INNER JOIN users u ON u.id = p.linked_foretmap_user_id
+      WHERE LOWER(u.email) = LOWER(?) LIMIT 1`,
+    [playerEmail],
+  );
+  assert.ok(player?.id);
+  const rawToken = `gl-player-nan-${stamp}`;
+  await insertResetToken('gl_player', player.id, rawToken);
+  await request(app)
+    .post('/api/gl/auth/reset-password')
+    .send({ token: rawToken, password: 12345678 })
+    .expect(400);
+  await request(app)
+    .post('/api/gl/auth/reset-password')
+    .send({ token: rawToken, password: ['Abcdefgh-1'] })
+    .expect(400);
+  assert.strictEqual(await tokenUsedAt(rawToken), null);
+});
+
+test('B1 — la réinitialisation enseignant lève password_must_reset et journalise l’événement', async () => {
+  const teacher = await findForgotTeacher();
+  await execute('UPDATE users SET password_must_reset = 1 WHERE id = ?', [teacher.id]);
+  try {
+    const rawToken = `gl-teacher-mustreset-${stamp}`;
+    await insertResetToken('teacher', teacher.id, rawToken);
+    await request(app)
+      .post('/api/gl/auth/reset-password')
+      .send({ token: rawToken, password: 'TeacherMust-12' })
+      .expect(200);
+    const after = await queryOne('SELECT password_must_reset FROM users WHERE id = ?', [
+      teacher.id,
+    ]);
+    assert.strictEqual(Number(after.password_must_reset), 0);
+    const event = await queryOne(
+      `SELECT actor_user_type, target_type, target_id, result FROM security_events
+        WHERE action = 'gl.auth.password_reset.confirm.teacher' AND target_id = ?
+        ORDER BY id DESC LIMIT 1`,
+      [String(teacher.id)],
+    );
+    assert.ok(event, 'événement de sécurité absent');
+    assert.strictEqual(event.actor_user_type, 'teacher');
+    assert.strictEqual(event.target_type, 'teacher');
+  } finally {
+    await execute('UPDATE users SET password_must_reset = 0 WHERE id = ?', [teacher.id]);
+  }
+});

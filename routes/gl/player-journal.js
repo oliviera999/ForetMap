@@ -1,7 +1,8 @@
 'use strict';
 
 const express = require('express');
-const { queryOne, queryAll, execute } = require('../../database');
+const crypto = require('node:crypto');
+const { queryOne, queryAll, execute, withTransaction } = require('../../database');
 const { requireGlAuth, requireGlPermission } = require('../../middleware/requireGlAuth');
 const { writeBufferToDisk, deleteFile } = require('../../lib/uploads');
 const { decodeUserContentImageBuffer } = require('../../lib/userContentImages');
@@ -182,7 +183,14 @@ router.put(
     const title = Object.prototype.hasOwnProperty.call(req.body || {}, 'title')
       ? normalizeArticleTitle(req.body.title)
       : owned.title;
-    const bodyMarkdown = req.body?.bodyMarkdown != null ? String(req.body.bodyMarkdown) : '';
+    // Champ absent = texte inchangé (comme `title`), à l'image du carnet ForêtMap
+    // (`routes/user-journal.js`) : un `PUT` partiel ne doit pas effacer l'article.
+    const bodyMarkdown =
+      req.body?.bodyMarkdown != null
+        ? String(req.body.bodyMarkdown)
+        : owned.body_markdown != null
+          ? String(owned.body_markdown)
+          : '';
     const validation = await validateArticleBody(bodyMarkdown, playerId);
     if (validation.error) return res.status(400).json({ error: validation.error });
 
@@ -271,18 +279,52 @@ router.post(
     if (decoded.error) return res.status(400).json({ error: decoded.error });
 
     const prefix = playerJournalUploadPrefix(playerId);
-    const rel = `${prefix}/${articleId}-${Date.now()}-${current}.${decoded.ext}`;
+    // Suffixe aléatoire (jumeau du correctif ForêtMap) : deux envois simultanés lisaient le même
+    // `current` et pouvaient, dans la même milliseconde, viser le même fichier (l'un écrasait
+    // l'autre, et supprimer une illustration effaçait l'image de l'autre ligne).
+    const rel = `${prefix}/${articleId}-${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${decoded.ext}`;
     await writeBufferToDisk(rel, decoded.buffer);
 
     const mimeType = decoded.ext === 'jpg' ? 'image/jpeg' : `image/${decoded.ext}`;
-    const result = await execute(
-      `INSERT INTO gl_player_journal_article_assets (article_id, player_id, asset_path, mime_type, byte_size, created_at)
-       VALUES (?, ?, ?, ?, ?, NOW())`,
-      [articleId, playerId, rel, mimeType, decoded.buffer.length],
-    );
+    // Jumeau de T10 (audit du 19/11/2026, corrigé côté ForêtMap) : le plafond était compté hors
+    // verrou — des envois simultanés le dépassaient. Décompte décisif et insertion sous verrou de
+    // l'article parent (`SELECT … FOR UPDATE`), qui sérialise les ajouts d'un même article ;
+    // le fichier écrit est retiré si l'insertion n'a pas lieu.
+    let outcome;
+    try {
+      outcome = await withTransaction(async (tx) => {
+        const parent = await tx.queryOne(
+          'SELECT id FROM gl_player_journal_articles WHERE id = ? AND player_id = ? FOR UPDATE',
+          [articleId, playerId],
+        );
+        if (!parent) return { notFound: true };
+        const countRow = await tx.queryOne(
+          'SELECT COUNT(*) AS n FROM gl_player_journal_article_assets WHERE article_id = ?',
+          [articleId],
+        );
+        const lockedCount = Number(countRow?.n) || 0;
+        if (limits.maxAssets > 0 && lockedCount >= limits.maxAssets) return { limit: true };
+        const inserted = await tx.execute(
+          `INSERT INTO gl_player_journal_article_assets (article_id, player_id, asset_path, mime_type, byte_size, created_at)
+           VALUES (?, ?, ?, ?, ?, NOW())`,
+          [articleId, playerId, rel, mimeType, decoded.buffer.length],
+        );
+        return { insertId: inserted.insertId, assetCount: lockedCount + 1 };
+      });
+    } catch (err) {
+      deleteFile(rel);
+      throw err;
+    }
+    if (outcome.notFound || outcome.limit) {
+      deleteFile(rel);
+      if (outcome.notFound) return res.status(404).json({ error: 'Article introuvable' });
+      return res.status(400).json({
+        error: `Nombre maximum d’illustrations atteint (${limits.maxAssets})`,
+      });
+    }
     const asset = await queryOne(
       'SELECT id, asset_path, mime_type, byte_size, created_at FROM gl_player_journal_article_assets WHERE id = ? LIMIT 1',
-      [result.insertId],
+      [outcome.insertId],
     );
     return res.status(201).json({
       asset: {
@@ -293,7 +335,7 @@ router.post(
         createdAt: asset.created_at,
       },
       usage: {
-        assetCount: current + 1,
+        assetCount: outcome.assetCount,
         maxAssets: limits.maxAssets,
       },
     });

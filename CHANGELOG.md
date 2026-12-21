@@ -9,6 +9,13 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Interne — test des journaux MCP instable
+
+- `tests/mcp-audits.test.js` (« journaux MCP : liste blanche de champs ») cherchait des nombres témoins (`4242`,
+  `31337`…) dans la ligne nettoyée, pseudonymes compris. Or un pseudonyme est 6 caractères hexadécimaux d'un HMAC à
+  sel aléatoire : environ une fois sur 6 000, il contient l'un de ces nombres (vu en CI : `id#a14242`). Les fuites
+  sont désormais cherchées hors pseudonymes, dont la forme reste vérifiée.
+
 ### Corrigé — Caches versionnés : une écriture concurrente d'une lecture ne laisse plus de valeur périmée en cache (audit du 20/12/2026, B5)
 
 - Les caches RBAC (`lib/rbac.js`), de périmètre de groupes (`lib/groupScope.js`), de périmètre de cartes
@@ -21,6 +28,39 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   résultat n'est stocké que si elle n'a pas bougé (patron de `lib/shared/settingsStore.js`). Invariant documenté dans
   `database.js` (incrément après l'écriture / après `commit()`). Limite connue non traitée : compteurs par processus.
 - Test : `tests/version-cache-race.test.js`.
+
+### Corrigé — Plan et parcours : reprise d'un parcours, signalement d'un lieu, changement de plan (audit du 20/12/2026)
+
+- Reprise d'un parcours (Visite, carte de travail, les trois plans) : passer par une autre carte qui a des parcours
+  n'efface plus le « Reprendre » mémorisé de la carte qu'on retrouve. La reprise n'est jugée « orpheline » que sur les
+  parcours de sa propre carte (`useMapRouteMode`, B8).
+- Plan des personnels, « Signaler ou proposer » : toucher un autre lieu remet le formulaire à zéro. Le brouillon tapé
+  sur un lieu ne part plus attaché au suivant, et « Message envoyé » ne reste plus affiché sur les fiches suivantes
+  (`PlanPlaceSheet`, B9).
+- Plans (public, e-nov, personnels) : changer de plan quand la lecture échoue (hors ligne et plan jamais ouvert sur
+  l'appareil, réseau coupé, erreur serveur) ne reste plus sans effet. Le plan précédent reste affiché et consultable,
+  un message le dit et propose « Réessayer » ou « Garder le plan affiché » ; re-choisir le même plan relance la
+  lecture. Une relecture lente ne peut plus écraser le plan choisi depuis (`AppPlan`, `usePlanContent` avec
+  `useLatestRequest`, B10).
+
+### Corrigé — Tablettes partagées : l'état mémorisé suit le compte, plus l'appareil (audit du 20/12/2026)
+
+- G&L : le centre de notifications (la cloche) était gardé sous une clé commune à tous les comptes de l'appareil
+  (`gl_notifications`) : l'élève suivant voyait les narrations du précédent. Il est désormais gardé par compte
+  (`gl_notifications:<userType>:<userId>`, joueur ou personnel) ; une session invitée ne garde rien sur l'appareil.
+  Le hook suit le changement de compte sans démontage du shell. L'ancienne clé commune est supprimée sans être
+  attribuée à un compte.
+- ForêtMap : le repère « déjà lu » des « Messages reçus sur les lieux » était commun à tous les comptes de l'appareil
+  (`foretmap_place_messages_last_seen`) : sur un poste partagé, le second gestionnaire trouvait « lus » les messages
+  ouverts par le premier. Il est désormais gardé par compte (`foretmap_place_messages_last_seen:<userType>:<userId>`),
+  comme le curseur du forum ; l'ancienne clé commune est supprimée. Une réponse arrivée après une déconnexion ou un
+  changement de compte n'est plus appliquée (elle reposait les messages du compte précédent).
+- ForêtMap et G&L : l'ensemble des badges déjà fêtés (`useRewardsCelebration`) vivait au niveau du module, sans
+  identité de compte, et la déconnexion ne recharge pas la page : l'élève suivant ne voyait jamais la célébration
+  d'un badge déjà fêté pour le précédent (et le badge restait « non vu » côté serveur). L'ensemble passe dans un
+  module pur (`src/shared/rewards/celebratedRewards.js`) vidé à chaque déconnexion ou changement de compte, au point
+  central de chaque app : `clearStoredSession` / `saveStoredSession` / `markWindowSessionClosed`
+  (`src/services/api.js`) et `clearGlSession` / `saveGlSession` (`src/gl/services/apiGL.js`).
 
 ### Corrigé — G&L : une narration du MJ ne fait plus boucler l'écran (audit du 20/12/2026, B4)
 
@@ -63,6 +103,133 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   étaient effacés, et le test de contenu `pedago-qcm-raisonnement` (« GQCM91xx ») tombait à l'occasion quand
   `GQCM9103` ou `GQCM9107` avait été tirée. Les retours d'origine sont maintenant relevés puis rendus tels quels.
 - Aucun délai augmenté, aucun test sauté ; aucun fichier de production modifié.
+
+### Corrigé — Centre de notifications : avis d'état, préférences et compteurs gardés par compte
+
+- Les clés `foretmap_notifications_{items,prefs,metrics}_<rôle>` étaient communes à tous les comptes d'un même rôle :
+  sur une tablette partagée, l'élève suivant voyait les avis, les familles masquées et les compteurs du précédent. Elles
+  sont désormais suffixées par le compte (`…_<rôle>:<userType>:<userId>`) ; sans compte identifié, le centre vit en
+  mémoire seulement. Un changement de session (`foretmap_session_changed`, autre onglet) recharge l'état du nouveau
+  compte, anti-doublon compris.
+- Les anciennes clés communes sont supprimées au premier chargement, jamais attribuées à un compte (préférences remises
+  aux valeurs par défaut une fois).
+
+### Corrigé — Visite : la file hors ligne des « vu » suit le compte, pas la tablette
+
+- Sur une tablette partagée, un « vu » enregistré hors ligne par l'élève A pouvait être rejoué au retour du réseau sous
+  le compte de l'élève B connecté ensuite (la file `foretmap_visit_seen_queue` n'était rattachée à aucun compte). Chaque
+  entrée porte désormais son propriétaire (`owner` : `userType:userId`, ou `anonymous` pour un visiteur sans compte) ;
+  seules les entrées de la session courante sont comptées, affichées et rejouées. Celles d'un autre compte restent en
+  file pour leur auteur ; la déconnexion (réglage « Effacer de l'appareil… ») n'efface plus que celles du compte qui
+  sort.
+- Garde serveur en plus du filtre local : le rejeu d'une entrée d'élève envoie `student_id` (déjà accepté par
+  `POST /api/visit/seen`, 403 si la session a changé) et s'arrête si la session change en cours de rejeu.
+- Les entrées de l'ancienne file sans propriétaire sont abandonnées : rien ne dit quel compte les a faites.
+- Correctif de rebouclage du flush (horodatage de repli stable) conservé.
+- Budget de l'écran de connexion : la clé et le prédicat d'appartenance de la file vivent dans un module minimal
+  (`src/utils/visitSeenQueueOwner.js`) ; `localDataCleanup.js`, chargé avant la connexion, n'embarque plus
+  `visitProgressClient.js` (JS de l'écran de connexion 511,3 → 510,4 Ko).
+
+### Corrigé — accents corrompus dans le retour de connexion Google et la lecture des jetons
+
+- Le serveur encode la charge du retour OAuth (`#oauth=`) et celle des JWT en UTF-8 ; les
+  trois fronts la décodaient par `atob` puis `JSON.parse`, sans `TextDecoder` : « Hélène »
+  devenait « HÃ©lÃ¨ne » (audit shared/refacto/bugs du 20/12/2026, B7). Touchés : le retour
+  OAuth de ForêtMap, de G&L et du plan des personnels, le nom du compte et du profil lus dans
+  le jeton ForêtMap (`displayName`, `roleDisplayName`), et la charge du jeton de projection G&L.
+- Un seul décodeur partagé, `src/shared/platform/base64UrlJson.js`, lit les octets en UTF-8 ;
+  chaque appelant garde son contrat d'erreur (ForêtMap et le plan lèvent, G&L et les JWT
+  rendent `null`).
+- Test : `tests-ui/platform/base64UrlJson.test.js` (nom accentué et emoji, chez chaque
+  appelant).
+
+### Corrigé — réglages de validation des lectures : un champ vidé n'enregistre plus 0, et le délai par défaut affiché est le bon
+
+- **ForêtMap, _Paramètres administrateur → Pédagogie → Validation des lectures_** (audit
+  shared/refacto/bugs du 20/12/2026, B6) : les champs chiffrés (seuil, questions d'affilée,
+  erreurs tolérées) s'enregistraient à chaque chiffre tapé, et un champ vidé enregistrait 0
+  ou le minimum (`Number('')` vaut 0) — vider « Questions posées d'affilée » donnait 1. Ils
+  s'enregistrent désormais en quittant le champ, et un champ vide ne change rien. Le champ
+  « délai libre » suit enfin la liste voisine : choisir « 24 h » puis passer dans le champ ne
+  remet plus l'ancien délai. Même patron que l'écran G&L (audit 19/11, E12).
+- **Phrase d'aide fausse** (B18) : les deux écrans (ForêtMap et G&L) annonçaient « 6 h par
+  défaut » alors que le défaut est 1 h depuis septembre ; la phrase lit maintenant
+  `DEFAULT_RETRY_COOLDOWN_HOURS`. Même lecture pour le repli de l'écran ForêtMap et de
+  l'éditeur de politique partagé (`GatingPolicyEditor`), où un seuil vidé partait aussi à 0.
+- Tests : `tests-ui/components/FMLearningGatingSettings.test.jsx` (nouveau, l'écran n'en avait
+  aucun), compléments dans `tests-ui/gl/GLGatingSettingsFreeDelay.test.jsx` et
+  `tests-ui/shared/GatingPolicyEditor.test.jsx`.
+
+### Corrigé — correctifs « jumeaux » côté serveur (carnet G&L, photo de profil, exports CSV)
+
+- G&L, carnet du joueur : un `PUT /api/gl/player-journal/me/articles/:id` sans `bodyMarkdown` n'efface plus le texte
+  (champ absent = inchangé, comme le carnet ForêtMap). L'ajout d'illustrations reprend le correctif T10 du carnet
+  ForêtMap : plafond recompté et insertion sous verrou de l'article (`SELECT … FOR UPDATE`), nom de fichier à suffixe
+  aléatoire (deux envois de la même milliseconde ne s'écrasent plus), fichier retiré si l'insertion n'a pas lieu
+  (plafond atteint, article supprimé entre-temps, erreur).
+- ForêtMap, profil (`PATCH /api/students/:id/profile`, `PATCH /api/auth/me/profile`) : le contrôle d'unicité du pseudo
+  et de l'e-mail passe avant la photo (ordre de G&L). Un refus 409 n'efface plus l'ancienne photo (qui restait
+  référencée en base, donc en 404) et ne laisse plus la nouvelle orpheline sous `uploads/` ; l'ancienne n'est retirée
+  du disque qu'une fois l'enregistrement réussi, la nouvelle l'est si l'enregistrement échoue.
+- Exports CSV : la neutralisation des formules de tableur (AP3, `lib/shared/csvCell.js`) couvre aussi l'export des
+  joueurs G&L (`GET /api/gl/admin/players/export`, format inchangé : séparateur `,`, cellules entre guillemets) et
+  l'export CSV du connecteur (`foretmap_export` ; un nombre, y compris un DECIMAL relu en chaîne, garde son format).
+  Les exports « Tenir à deux » (Team Spirit, badges) utilisent la règle partagée au lieu d'une copie locale : un nombre
+  négatif n'est plus préfixé d'une apostrophe.
+
+### Corrigé — Authentification G&L : lien de réinitialisation enseignant et verrou anti-force-brute (audit du 20/12/2026, B1, B2)
+
+- `POST /api/gl/auth/reset-password` (B1) : avec un lien **enseignant** (MJ / admin), le plancher de 12 caractères est
+  vérifié **avant** de consommer le jeton — un mot de passe de 8 à 11 caractères ne grille plus le lien. Un mot de
+  passe qui n'est pas une chaîne est refusé (`400`, jeton intact) au lieu de devenir le mot de passe d'un joueur ou de
+  faire lever bcrypt (`500` après consommation). Comme `/api/auth/teacher/reset-password` (A9, A10) :
+  `password_must_reset` retombe à 0 et l'événement `gl.auth.password_reset.confirm.teacher` est journalisé (libellé
+  ajouté au catalogue du journal). Nouveau `peekPasswordResetTokenType` (`lib/passwordReset.js`) : lit le type d'un
+  jeton valide sans le consommer.
+- `POST /api/gl/auth/staff/login` et `POST /api/gl/auth/login` (B2) : le verrou anti-force-brute est indexé sur le
+  **compte** vérifié, plus sur l'identifiant saisi — même modèle que `/api/auth/login` (CDG-13). Quand l'identifiant ne
+  désigne qu'un compte `users` (enseignant, ou joueur via son compte lié), le budget est **celui de ForetMap**
+  (`login`, `user:<id>`) : alterner pseudo, e-mail, casse ou produit ne le multiplie plus. Identifiant ambigu
+  (plusieurs comptes) ou inconnu : budget de l'identifiant normalisé, comme avant. Un refus avec le bon mot de passe
+  (élève sur la connexion MJ, compte inactif, sans droits MJ) ne compte plus comme un échec — il verrouillerait aussi
+  la connexion ForetMap. Messages et codes inchangés. Cible calculée par `resolveGlLoginThrottleTarget`
+  (`lib/gl/authRouteHelpers.js`).
+
+### Ajouté — Service worker actif sur G&L, le Plan, le plan des personnels et e-nov (audit du 20/12/2026, B3)
+
+- Les quatre entrées enregistrent désormais leur service worker, avec le même appel que ForêtMap
+  (`src/gl/main.jsx`, `src/plan/main.jsx`, `src/staff/main.jsx`, `src/enov/main.jsx`) : le build les générait
+  et le serveur les servait, mais aucun n'était activé. Le Plan tient enfin sa promesse « Hors ligne — plan
+  mémorisé sur cet appareil ». `gl.html` lie son manifest (et sa couleur de thème) : le jeu s'installe sur
+  l'écran d'accueil.
+- Mise à jour sans bandeau dans ces applications : le HTML de G&L part du réseau d'abord (une page ouverte en
+  ligne est toujours la version du serveur, ses écrans chargés à la demande ne sont pas précachés) ; les plans
+  gardent la coquille et affichent la nouvelle version au chargement suivant. ForêtMap ne change pas.
+- Profil de cache G&L corrigé : `/api/gl/content/pages`, `/api/gl/settings/public` et `/api/gl/maps` (aucune
+  route) sont retirés ; restent l'aide et le narrateur (`stale-while-revalidate`) et la liste des chapitres
+  (réseau d'abord), cloisonnés par compte. Aucune lecture de partie, de joueur ou de temps réel n'est gardée.
+- Déconnexion G&L : les copies du service worker propres au compte et les photos `/uploads/` sont retirées
+  (tablette partagée). Purges promues dans `src/shared/pwa/swCachePurge.js`, réexportées par
+  `src/utils/localDataCleanup.js` (contrat ForêtMap inchangé).
+- Gabarit (`swTemplate.js`) : une navigation sans réponse du réseau retrouve la coquille précachée même quand
+  l'adresse porte une requête (`/?map=…`, `/?lti=…`), au lieu de la page hors ligne.
+
+### Interne — rangement « partagé de fait » : temps réel, autoliens G&L, shims morts, noyaux front ↔ serveur
+
+- Les trois utilitaires temps réel communs à ForêtMap et G&L (`realtimeRefreshDelay`, `realtimeAuthRejection`,
+  `socketIoClientOptions`) passent de `src/utils/` à `src/shared/realtime/` ; 7 imports G&L sortent de la baseline des
+  frontières d'import. Aucun comportement ne change.
+- Les autoliens propres à G&L (`glGlossaryAutolink`, `glLoreGlossaryAutolink`) passent de `src/utils/` à
+  `src/gl/utils/` (et non dans `shared` : seul G&L les importe) ; 9 imports sortent de la baseline.
+- Six fichiers de réexportation que seuls des tests importaient encore sont supprimés (`src/utils/mapWheelZoom.js`,
+  `forumHelpers.js`, `glTermAutolink.js`, `termAutolink.js`, `src/components/rewards/rewardsUi.js`,
+  `RewardCelebration.jsx`) ; les tests visent directement les modules de `src/shared/`.
+- Quatre copies front ↔ serveur tenues à la main sont désormais générées par `scripts/sync-shared-cores.js` (38 paires)
+  et vérifiées par `sync:shared-cores:check` : `glPointInPolygon`, `glMarkerEffects` (miroir
+  `lib/shared/glMarkerEffectsCore.js`, que `lib/glMarkerEffects.js` réexporte en y gardant la charge utile d'arrivée,
+  propre au serveur), `cooldownDuration` (→ `lib/shared/cooldownDurationCore.js`) et `pseudoValidation`
+  (→ `lib/shared/pseudo.js`). Les sources ESM deviennent la vérité ; les miroirs gardent tous leurs exports et mêmes
+  valeurs (quelques fonctions du front s'y ajoutent sans être appelées par le serveur).
 
 ### Modifié — G&L : un seul habillage pour les écrans d'élève, la table de jeu (chantier « projection », lot charte-1)
 

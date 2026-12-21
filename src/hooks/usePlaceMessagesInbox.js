@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { api } from '../services/api';
+import { SESSION_STORAGE_KEY, api, getStoredSessionAccountKey } from '../services/api';
 import {
   PLACE_MESSAGES_SEEN_EVENT,
   newestPlaceMessageDate,
+  purgeLegacyPlaceMessagesSeen,
   readPlaceMessagesLastSeen,
   unreadPlaceMessages,
   writePlaceMessagesLastSeen,
@@ -11,6 +12,17 @@ import {
 
 /** Fenêtre de regroupement des rafraîchissements déclenchés par le temps réel. */
 const REALTIME_DEBOUNCE_MS = 1500;
+
+const EMPTY_LOAD = Object.freeze({ items: [], total: 0, openTotal: 0, canSetStatus: false });
+
+/**
+ * Identité du compte connecté (`userType:userId`), chaîne vide sans compte. Le repli
+ * `token:…` de `sessionAccountKeyFromRaw` n'est pas une identité : il ne sert jamais de clé.
+ */
+function currentAccountKey() {
+  const key = String(getStoredSessionAccountKey() || '');
+  return key.startsWith('token:') ? '' : key;
+}
 
 /**
  * Messages reçus sur les lieux (zones et repères), pour la console.
@@ -23,15 +35,55 @@ const REALTIME_DEBOUNCE_MS = 1500;
  * @param {{ enabled?: boolean, limit?: number }} [options]
  */
 export function usePlaceMessagesInbox({ enabled = false, limit = 30 } = {}) {
-  const [items, setItems] = useState([]);
-  const [total, setTotal] = useState(0);
-  const [openTotal, setOpenTotal] = useState(0);
-  const [canSetStatus, setCanSetStatus] = useState(false);
+  // Compte de la session stockée : le repère « déjà lu » et la liste lui appartiennent (poste
+  // partagé de la vie scolaire, tablette de classe).
+  const [accountKey, setAccountKey] = useState(() => currentAccountKey());
+  // Liste chargée, étiquetée par le compte pour lequel elle a été demandée : celle d'un compte
+  // précédent n'est jamais rendue, ni comptée « lue » sous la clé du suivant.
+  const [loaded, setLoaded] = useState(() => ({ account: accountKey, ...EMPTY_LOAD }));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [lastSeenAt, setLastSeenAt] = useState(() => readPlaceMessagesLastSeen());
+  const [lastSeen, setLastSeen] = useState(() => ({
+    account: accountKey,
+    at: readPlaceMessagesLastSeen(accountKey),
+  }));
   const debounceRef = useRef(null);
   const mountedRef = useRef(true);
+  /**
+   * Génération des chargements : une réponse n'est appliquée que si aucun changement de compte
+   * (ni désactivation, ni chargement plus récent) n'est survenu pendant le vol — sinon les
+   * messages du compte précédent revenaient s'afficher après la déconnexion.
+   */
+  const generationRef = useRef(0);
+
+  // Changement de compte : le repère du compte précédent n'est jamais lu, ni recopié sous la
+  // clé du suivant (état dérivé pendant le rendu, sans rendu intermédiaire faux).
+  let lastSeenAt = lastSeen.at;
+  if (lastSeen.account !== accountKey) {
+    lastSeenAt = readPlaceMessagesLastSeen(accountKey);
+    setLastSeen({ account: accountKey, at: lastSeenAt });
+  }
+  const setLastSeenAt = useCallback(
+    (at) => setLastSeen({ account: accountKey, at: String(at || '') }),
+    [accountKey],
+  );
+  const current = loaded.account === accountKey ? loaded : EMPTY_LOAD;
+  const { items, total, openTotal, canSetStatus } = current;
+
+  useEffect(() => {
+    purgeLegacyPlaceMessagesSeen();
+    const sync = () => setAccountKey(currentAccountKey());
+    // Autre onglet : la session change sans évènement local.
+    const onStorage = (event) => {
+      if (event?.key == null || event.key === SESSION_STORAGE_KEY) sync();
+    };
+    window.addEventListener('foretmap_session_changed', sync);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener('foretmap_session_changed', sync);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, []);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -43,35 +95,39 @@ export function usePlaceMessagesInbox({ enabled = false, limit = 30 } = {}) {
 
   const reload = useCallback(async () => {
     if (!enabled) return;
+    generationRef.current += 1;
+    const generation = generationRef.current;
+    const isCurrent = () => mountedRef.current && generationRef.current === generation;
     setLoading(true);
     try {
       const data = await api(`/api/context-comments/recent?limit=${encodeURIComponent(limit)}`);
-      if (!mountedRef.current) return;
-      setItems(Array.isArray(data?.items) ? data.items : []);
-      setTotal(Number(data?.total || 0));
-      setOpenTotal(Number(data?.open_total || 0));
-      setCanSetStatus(!!data?.can_set_status);
+      if (!isCurrent()) return;
+      setLoaded({
+        account: accountKey,
+        items: Array.isArray(data?.items) ? data.items : [],
+        total: Number(data?.total || 0),
+        openTotal: Number(data?.open_total || 0),
+        canSetStatus: !!data?.can_set_status,
+      });
       setError('');
     } catch (err) {
-      if (!mountedRef.current) return;
+      if (!isCurrent()) return;
       setError(err?.message || 'Chargement des messages impossible.');
     } finally {
-      if (mountedRef.current) setLoading(false);
+      if (isCurrent()) setLoading(false);
     }
-  }, [enabled, limit]);
+  }, [enabled, limit, accountKey]);
 
+  // Activation, désactivation ou changement de compte (`reload` change avec le compte) : toute
+  // réponse encore en vol devient périmée, et la liste repart de zéro.
   useEffect(() => {
-    if (!enabled) {
-      setItems([]);
-      setTotal(0);
-      setOpenTotal(0);
-      setCanSetStatus(false);
-      setError('');
-      return undefined;
-    }
-    reload();
+    generationRef.current += 1;
+    setLoaded({ account: accountKey, ...EMPTY_LOAD });
+    setError('');
+    setLoading(false);
+    if (enabled) reload();
     return undefined;
-  }, [enabled, reload]);
+  }, [enabled, accountKey, reload]);
 
   // Temps réel : un commentaire créé n'importe où dans l'application redemande la liste, une
   // fois la rafale passée (une classe entière peut commenter la même zone en même temps).
@@ -92,12 +148,14 @@ export function usePlaceMessagesInbox({ enabled = false, limit = 30 } = {}) {
   // L'autre lecteur du même repère (panneau ↔ centre de notifications) l'a déplacé.
   useEffect(() => {
     const onSeen = (event) => {
+      const account = event?.detail?.account;
+      if (account != null && account !== accountKey) return;
       const next = event?.detail?.at;
-      setLastSeenAt(typeof next === 'string' ? next : readPlaceMessagesLastSeen());
+      setLastSeenAt(typeof next === 'string' ? next : readPlaceMessagesLastSeen(accountKey));
     };
     window.addEventListener(PLACE_MESSAGES_SEEN_EVENT, onSeen);
     return () => window.removeEventListener(PLACE_MESSAGES_SEEN_EVENT, onSeen);
-  }, []);
+  }, [accountKey, setLastSeenAt]);
 
   const unreadItems = useMemo(() => unreadPlaceMessages(items, lastSeenAt), [items, lastSeenAt]);
 
@@ -108,14 +166,14 @@ export function usePlaceMessagesInbox({ enabled = false, limit = 30 } = {}) {
   const markAllRead = useCallback(() => {
     const newest = newestPlaceMessageDate(items);
     if (!newest) return;
-    setLastSeenAt(writePlaceMessagesLastSeen(newest));
-  }, [items]);
+    setLastSeenAt(writePlaceMessagesLastSeen(newest, accountKey));
+  }, [items, accountKey, setLastSeenAt]);
 
   /** Premier usage : on part de maintenant, sans déclarer tout l'historique non lu. */
   useEffect(() => {
     if (!enabled || lastSeenAt || items.length === 0) return;
-    setLastSeenAt(writePlaceMessagesLastSeen(newestPlaceMessageDate(items)));
-  }, [enabled, items, lastSeenAt]);
+    setLastSeenAt(writePlaceMessagesLastSeen(newestPlaceMessageDate(items), accountKey));
+  }, [enabled, items, lastSeenAt, accountKey, setLastSeenAt]);
 
   /**
    * Pose le statut de traitement d'un message et met la liste à jour sur place.
@@ -134,16 +192,21 @@ export function usePlaceMessagesInbox({ enabled = false, limit = 30 } = {}) {
         status,
       });
       if (!mountedRef.current) return;
-      setItems((prev) =>
-        prev.map((item) =>
-          item.id === id
-            ? { ...item, place_status: status, place_status_at: new Date().toISOString() }
-            : item,
-        ),
-      );
-      if (wasOpen) setOpenTotal((prev) => Math.max(0, prev - 1));
+      setLoaded((prev) => {
+        // Compte changé pendant l'appel : la liste affichée n'est plus celle de ce message.
+        if (prev.account !== accountKey) return prev;
+        return {
+          ...prev,
+          items: prev.items.map((item) =>
+            item.id === id
+              ? { ...item, place_status: status, place_status_at: new Date().toISOString() }
+              : item,
+          ),
+          openTotal: wasOpen ? Math.max(0, prev.openTotal - 1) : prev.openTotal,
+        };
+      });
     },
-    [items],
+    [items, accountKey],
   );
 
   return {

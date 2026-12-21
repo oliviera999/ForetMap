@@ -16,7 +16,12 @@ import { DEFAULT_RETRY_COOLDOWN_HOURS } from '../../shared/utils/cooldownDuratio
 // technique : chaque réglage porte une phrase qui dit ce qu'il change pour l'élève, et
 // l'écran est découpé dans l'ordre où les questions se posent — activer, exiger quoi, que se
 // passe-t-il en cas d'erreur, que voit l'élève. Le délai de verrou se règle en heures
-// (6 h par défaut) et sa sévérité en trois niveaux (lot 2 de l'audit validation quiz 2026-09).
+// (`DEFAULT_RETRY_COOLDOWN_HOURS` par défaut) et sa sévérité en trois niveaux (lot 2 de l'audit
+// validation quiz 2026-09).
+//
+// Les champs numériques sont non contrôlés et n'enregistrent qu'en quittant le champ, une
+// valeur vide laissant le réglage tel quel : même patron que l'écran G&L (`GLGatingSettings`,
+// audit 2026-11-19, E12 ; ici audit shared/refacto/bugs 2026-12-20, B6).
 
 const MODE_OPTIONS = [
   { value: 'any', label: 'Une question réussie suffit' },
@@ -49,8 +54,11 @@ function readNumber(value, fallback) {
 }
 
 function clampInt(value, min, max, fallback) {
-  const n = Math.floor(readNumber(value, fallback));
-  return Math.max(min, Math.min(max, n));
+  // `Number('')` vaut 0 : un champ vidé rend la valeur de repli, pas zéro (audit 2026-12-20, B6).
+  if (value == null || String(value).trim() === '') return fallback;
+  const n = Number(value);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(min, Math.min(max, Math.floor(n)));
 }
 
 function Section({ step, title, intro, children }) {
@@ -88,7 +96,7 @@ export function FMLearningGatingSettings({ get, saveSetting, savingKey = '' }) {
       retryCooldownHours: get('learning.gating.retry_cooldown_hours', null),
       retryCooldownDays: get('learning.gating.retry_cooldown_days', null),
     },
-    6,
+    DEFAULT_RETRY_COOLDOWN_HOURS,
   );
   const lockMode = String(get('learning.gating.lock_mode', 'flow') || 'flow');
   const cooldownScope = String(get('learning.gating.cooldown_scope', 'resource') || 'resource');
@@ -131,9 +139,15 @@ export function FMLearningGatingSettings({ get, saveSetting, savingKey = '' }) {
     }
   }
 
-  /** Enregistre un nombre borné : l'écran ne montre jamais une valeur que le serveur refuserait. */
-  function saveBounded(key, raw, min, max, fallback) {
-    saveSetting(key, clampInt(raw, min, max, fallback));
+  /**
+   * Enregistre, en quittant un champ numérique, un nombre borné : l'écran ne montre jamais une
+   * valeur que le serveur refuserait. Un champ vidé ou une valeur inchangée n'enregistre rien,
+   * et le champ revient alors à la valeur en vigueur.
+   */
+  function commitBounded(event, key, min, max, current) {
+    const n = clampInt(event.target.value, min, max, current);
+    if (n !== current) saveSetting(key, n);
+    else event.target.value = String(current);
   }
 
   const siteForEditor = {
@@ -217,10 +231,18 @@ export function FMLearningGatingSettings({ get, saveSetting, savingKey = '' }) {
                 className="form-input"
                 min={1}
                 max={50}
-                value={defaultRequired}
+                // Champ non contrôlé : remonté quand la valeur enregistrée change (B6).
+                key={defaultRequired}
+                defaultValue={defaultRequired}
                 disabled={savingKey === 'learning.gating.default_required_correct'}
-                onChange={(e) =>
-                  saveBounded('learning.gating.default_required_correct', e.target.value, 1, 50, 1)
+                onBlur={(e) =>
+                  commitBounded(
+                    e,
+                    'learning.gating.default_required_correct',
+                    1,
+                    50,
+                    defaultRequired,
+                  )
                 }
               />
             </label>
@@ -236,10 +258,11 @@ export function FMLearningGatingSettings({ get, saveSetting, savingKey = '' }) {
               className="form-input"
               min={1}
               max={10}
-              value={maxSession}
+              key={maxSession}
+              defaultValue={maxSession}
               disabled={savingKey === 'learning.gating.max_questions_per_session'}
-              onChange={(e) =>
-                saveBounded('learning.gating.max_questions_per_session', e.target.value, 1, 10, 3)
+              onBlur={(e) =>
+                commitBounded(e, 'learning.gating.max_questions_per_session', 1, 10, maxSession)
               }
             />
           </label>
@@ -263,10 +286,11 @@ export function FMLearningGatingSettings({ get, saveSetting, savingKey = '' }) {
               className="form-input"
               min={0}
               max={10}
-              value={allowedWrong}
+              key={allowedWrong}
+              defaultValue={allowedWrong}
               disabled={savingKey === 'learning.gating.allowed_wrong_attempts'}
-              onChange={(e) =>
-                saveBounded('learning.gating.allowed_wrong_attempts', e.target.value, 0, 10, 0)
+              onBlur={(e) =>
+                commitBounded(e, 'learning.gating.allowed_wrong_attempts', 0, 10, allowedWrong)
               }
             />
           </label>
@@ -282,12 +306,9 @@ export function FMLearningGatingSettings({ get, saveSetting, savingKey = '' }) {
               disabled={savingKey === 'learning.gating.retry_cooldown_hours'}
               onChange={(e) => {
                 if (e.target.value === 'custom') return;
-                saveBounded(
+                saveSetting(
                   'learning.gating.retry_cooldown_hours',
-                  e.target.value,
-                  0,
-                  8760,
-                  DEFAULT_RETRY_COOLDOWN_HOURS,
+                  clampInt(e.target.value, 0, 8760, DEFAULT_RETRY_COOLDOWN_HOURS),
                 );
               }}
             >
@@ -302,20 +323,23 @@ export function FMLearningGatingSettings({ get, saveSetting, savingKey = '' }) {
             </select>
           </label>
           <Help>
-            En heures ; 6 h par défaut. « Aucun délai » laisse réessayer tout de suite. Valeur libre
-            (0 à 8760 h) :{' '}
+            En heures ; {retryHoursLabel(DEFAULT_RETRY_COOLDOWN_HOURS)} par défaut. « Aucun délai »
+            laisse réessayer tout de suite. Valeur libre (0 à 8760 h) :{' '}
             <input
               type="number"
               className="form-input form-input--inline"
               min={0}
               max={8760}
               aria-label="Délai en heures (valeur libre)"
+              // Champ non contrôlé : sans remontage il gardait la valeur du premier rendu quand
+              // la liste voisine en posait une autre, et la réécrivait au premier passage dans
+              // le champ (B6 ; même correctif que G&L, E12).
+              key={retryHours}
               defaultValue={retryHours}
               disabled={savingKey === 'learning.gating.retry_cooldown_hours'}
-              onBlur={(e) => {
-                const n = clampInt(e.target.value, 0, 8760, retryHours);
-                if (n !== retryHours) saveSetting('learning.gating.retry_cooldown_hours', n);
-              }}
+              onBlur={(e) =>
+                commitBounded(e, 'learning.gating.retry_cooldown_hours', 0, 8760, retryHours)
+              }
             />
           </Help>
         </div>

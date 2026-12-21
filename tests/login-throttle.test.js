@@ -12,6 +12,7 @@ const request = require('supertest');
 const bcrypt = require('bcryptjs');
 const { app } = require('../server');
 const { initSchema, execute } = require('../database');
+const { createGlAdmin, createGlClass, createGlPlayer } = require('./helpers/glFixtures');
 const {
   createLoginThrottle,
   loginThrottle,
@@ -157,4 +158,96 @@ test('POST /api/gl/auth/staff/login est aussi protégé par compte', async () =>
     .send({ identifier, password: 'faux' })
     .expect(429);
   loginThrottle.clear('gl_login', identifier);
+});
+
+// ---------------------------------------------------------------------------
+// B2 (audit du 20/12/2026) : les connexions G&L indexaient le verrou sur l'identifiant SAISI.
+// En alternant pseudo, e-mail, casse et produit, un même compte recevait plusieurs budgets
+// d'échecs. Elles suivent désormais le modèle de `/api/auth/login` (CDG-13).
+// ---------------------------------------------------------------------------
+
+test('B2 — /api/gl/auth/staff/login : un seul budget par compte, partagé avec la connexion ForetMap', async () => {
+  const teacherId = `teacher-throttle-${stamp}`;
+  const teacherPseudo = `prof_throttle_${stamp}`;
+  const teacherEmail = `prof.throttle.${stamp}@ecole.local`;
+  const teacherPassword = 'ProfThrottle-123';
+  await execute(
+    `INSERT INTO users (id, user_type, email, pseudo, display_name, password_hash, auth_provider, is_active, created_at, updated_at)
+     VALUES (?, 'teacher', ?, ?, 'Prof Throttle', ?, 'local', 1, NOW(), NOW())`,
+    [teacherId, teacherEmail, teacherPseudo, await bcrypt.hash(teacherPassword, 10)],
+  );
+  const key = `user:${teacherId}`;
+  try {
+    loginThrottle.clear('login', key);
+    const identifiers = [teacherPseudo, teacherEmail, teacherPseudo.toUpperCase()];
+    for (let i = 0; i < FAILURES_BEFORE_LOCK; i += 1) {
+      await request(app)
+        .post('/api/gl/auth/staff/login')
+        .send({ identifier: identifiers[i % identifiers.length], password: 'faux' })
+        .expect(401);
+    }
+    // Verrouillé par n'importe quel identifiant du compte…
+    await request(app)
+      .post('/api/gl/auth/staff/login')
+      .send({ identifier: teacherEmail, password: teacherPassword })
+      .expect(429);
+    // … et côté ForetMap : c'est le même mot de passe, donc le même budget.
+    await request(app)
+      .post('/api/auth/login')
+      .send({ identifier: teacherPseudo, password: teacherPassword })
+      .expect(429);
+  } finally {
+    loginThrottle.clear('login', key);
+    await execute('DELETE FROM users WHERE id = ?', [teacherId]);
+  }
+});
+
+test('B2 — /api/gl/auth/staff/login : un refus avec le bon mot de passe ne compte pas comme un échec', async () => {
+  // Un élève qui se trompe de formulaire (connexion MJ) : 403 avec le bon mot de passe. Le
+  // compter verrouillerait aussi sa connexion ForetMap, désormais sur le même budget.
+  loginThrottle.clear('login', accountKey);
+  for (let i = 0; i <= FAILURES_BEFORE_LOCK; i += 1) {
+    await request(app)
+      .post('/api/gl/auth/staff/login')
+      .send({ identifier: pseudo, password })
+      .expect(403);
+  }
+  await request(app).post('/api/auth/login').send({ identifier: pseudo, password }).expect(200);
+  loginThrottle.clear('login', accountKey);
+});
+
+test('B2 — /api/gl/auth/login : un joueur garde un seul budget, pseudo de jeu ou e-mail', async () => {
+  const admin = await createGlAdmin({ email: `mj.throttle.${stamp}@ecole.local` });
+  const cls = await createGlClass({ adminId: admin.id, name: `Classe throttle ${stamp}` });
+  const gamePseudo = `joueur_thr_${stamp}`;
+  const playerEmail = `joueur.thr.${stamp}@ecole.local`;
+  const playerPassword = 'JoueurThr-1';
+  await createGlPlayer({
+    classId: cls.id,
+    pseudo: gamePseudo,
+    password: playerPassword,
+    email: playerEmail,
+  });
+  const identifiers = [gamePseudo, playerEmail, gamePseudo.toUpperCase()];
+  for (let i = 0; i < FAILURES_BEFORE_LOCK; i += 1) {
+    await request(app)
+      .post('/api/gl/auth/login')
+      .send({ identifier: identifiers[i % identifiers.length], password: 'faux' })
+      .expect(401);
+  }
+  await request(app)
+    .post('/api/gl/auth/login')
+    .send({ identifier: playerEmail, password: playerPassword })
+    .expect(429);
+  // Le mot de passe du joueur est celui de son compte `users` lié : ForetMap partage le budget.
+  await request(app)
+    .post('/api/auth/login')
+    .send({ identifier: playerEmail, password: playerPassword })
+    .expect(429);
+  loginThrottle.reset();
+  const ok = await request(app)
+    .post('/api/gl/auth/login')
+    .send({ identifier: gamePseudo, password: playerPassword })
+    .expect(200);
+  assert.strictEqual(ok.body?.auth?.userType, 'gl_player');
 });

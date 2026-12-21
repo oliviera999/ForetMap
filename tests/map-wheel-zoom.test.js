@@ -11,7 +11,9 @@ let wheelZoomScaleFactor;
 
 describe('mapWheelZoom', () => {
   before(async () => {
-    const mod = await import(pathToFileURL(join(__dirname, '../src/utils/mapWheelZoom.js')).href);
+    const mod = await import(
+      pathToFileURL(join(__dirname, '../src/shared/pct-map/pctMapWheelZoom.js')).href
+    );
     normalizeWheelDeltaYPixels = mod.normalizeWheelDeltaYPixels;
     wheelZoomScaleFactor = mod.wheelZoomScaleFactor;
   });

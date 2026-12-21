@@ -27,15 +27,15 @@ import {
 } from '../constants/app-runtime.js';
 import { isModuleEnabled } from '../constants/modules.js';
 import { isGlGuest } from './glGuestMode.js';
+import { decodeBase64UrlJson as decodeSharedBase64UrlJson } from '../../shared/platform/base64UrlJson.js';
 
-/** Décode un payload base64url (retour OAuth dans le hash d'URL) en objet JSON, `null` si invalide. */
+/**
+ * Décode un payload base64url (retour OAuth dans le hash d'URL) en objet JSON, texte lu en
+ * UTF-8 (audit 2026-12-20, B7) ; `null` si invalide.
+ */
 export function decodeBase64UrlJson(value) {
   try {
-    const normalized = String(value || '')
-      .replace(/-/g, '+')
-      .replace(/_/g, '/');
-    const padded = normalized + '='.repeat((4 - (normalized.length % 4)) % 4);
-    return JSON.parse(atob(padded));
+    return decodeSharedBase64UrlJson(value);
   } catch (_) {
     return null;
   }

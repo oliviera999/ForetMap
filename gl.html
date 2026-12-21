@@ -7,6 +7,10 @@
     <!-- Pas de preload de la police emoji : voir index.vite.html et
          docs/AUDIT_EMOJIS_APPLE_2026-09-17.md § 4 (EMO-APL-003). -->
     <title>%BRAND_PRODUCT_NAME%</title>
+    <meta name="theme-color" content="#2b2140" />
+    <!-- Manifest du produit (servi selon le host par lib/pwaRoutes.js) : installation sur
+         l'écran d'accueil, comme ForêtMap et les plans (audit du 20/12/2026, B3). -->
+    <link rel="manifest" href="/manifest.json" />
     <link rel="icon" href="/gl/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/gl/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="icon" href="/gl/favicon-16.png" sizes="16x16" type="image/png" />

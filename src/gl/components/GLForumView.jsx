@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { apiGL } from '../services/apiGL.js';
 import { acquireGlSocket } from '../realtime/glSocketClient.js';
-import { jitteredRefreshDelay } from '../../utils/realtimeRefreshDelay';
+import { jitteredRefreshDelay } from '../../shared/realtime/realtimeRefreshDelay';
 import { createForumAdapter } from '../../shared/forum/forumAdapter.js';
 import { SharedForumView } from '../../shared/forum/SharedForumView.jsx';
 import { SharedForumMarkdown } from '../../shared/forum/SharedForumMarkdown.jsx';

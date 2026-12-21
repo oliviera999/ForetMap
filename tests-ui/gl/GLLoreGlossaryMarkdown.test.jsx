@@ -5,7 +5,7 @@ import {
   GLLoreGlossaryMarkdown,
   GLLoreGlossaryInlineText,
 } from '../../src/gl/components/GLLoreGlossaryMarkdown.jsx';
-import * as loreAutolink from '../../src/utils/glLoreGlossaryAutolink.js';
+import * as loreAutolink from '../../src/gl/utils/glLoreGlossaryAutolink.js';
 
 const LORE_ITEMS = [
   { lore_code: 'LO0001', terme: 'Sylphe', variantes: 'sylphes' },

@@ -1,7 +1,7 @@
 import {
   renderGlMarkdownWithLoreGlossaryLinks,
   renderGlPlainTextWithLoreGlossaryLinks,
-} from '../../utils/glLoreGlossaryAutolink.js';
+} from '../utils/glLoreGlossaryAutolink.js';
 import { renderMarkdownToSafeHtml } from '../../shared/platform/markdown.js';
 import { GL_LORE_GLOSSARY_CODE_ATTR } from '../../shared/utils/glossaryLinkClick.js';
 import { useGlossaryLinkedHtml } from '../../shared/hooks/useGlossaryLinkedHtml.js';

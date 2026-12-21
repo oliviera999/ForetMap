@@ -49,6 +49,8 @@ function isInherited(row, snake) {
 }
 
 function readNumber(value, fallback) {
+  // `Number('')` vaut 0 : un champ vidé rend la valeur de repli, pas zéro (audit 2026-12-20, B6).
+  if (value == null || String(value).trim() === '') return fallback;
   const n = Number(value);
   return Number.isFinite(n) ? n : fallback;
 }
@@ -359,7 +361,7 @@ export function GatingPolicyEditor({
               min={0}
               max={8760}
               aria-label="Délai en heures"
-              value={retryHours === INHERIT_VALUE ? 6 : retryHours}
+              value={retryHours === INHERIT_VALUE ? DEFAULT_RETRY_COOLDOWN_HOURS : retryHours}
               onChange={(e) => setRetryHours(e.target.value)}
             />
           )}

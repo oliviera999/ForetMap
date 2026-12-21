@@ -808,6 +808,13 @@ glossaire) :
 | Afficher les pastilles d'état                   | **Oui par défaut.** Une petite marque à côté du bouton : **✓** contrôle réussi, **?** questions restantes, **🔒** bloqué. Rien ne s'affiche là où rien n'est conditionné.                                                                                                                                                                                                                                                                                                                                           |
 | Tutoriels liés avant tâche « faite »            | **Non par défaut.** Si activé, l'élève doit avoir **lu** (validé) tous les tutoriels rattachés à la tâche avant de pouvoir la marquer comme faite.                                                                                                                                                                                                                                                                                                                                                                  |
 
+Les champs chiffrés du panneau (seuil, questions d'affilée, erreurs tolérées, délai en
+valeur libre) s'enregistrent **quand on quitte le champ**, plus à chaque chiffre tapé. Un champ
+laissé vide ne change rien : le réglage en vigueur reste et revient s'afficher. Jusqu'en
+décembre 2026, vider un champ enregistrait 0 ou le minimum (« aucun délai », « 1 question »),
+et passer dans le champ « valeur libre » après avoir choisi un délai dans la liste pouvait
+remettre l'ancien délai.
+
 Le délai de blocage dure exactement la durée choisie. Jusqu'en novembre 2026, il pouvait
 être décalé d'une heure ou deux (selon le fuseau horaire du serveur de base de données).
 Le contrôle de compréhension se passe **connecté** : un visiteur sans compte qui l'ouvre

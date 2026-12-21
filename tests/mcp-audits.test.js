@@ -738,6 +738,7 @@ test('journaux MCP : liste blanche de champs, identifiants retirés (contre-vér
   const s = createLogSanitizer();
   const out = s.sanitizeLogLine(JSON.stringify(entry));
   const text = JSON.stringify(out);
+  const textSansPseudonymes = text.replace(/\b[a-z]+#[0-9a-f]{6}\b/g, '#pseudonyme');
   assert.deepEqual(Object.keys(out).sort(), [
     'durationMs',
     'err',
@@ -770,7 +771,10 @@ test('journaux MCP : liste blanche de champs, identifiants retirés (contre-vér
     'vm-prod',
     '4242',
   ]) {
-    assert.ok(!text.includes(leak), `${leak} ne doit pas sortir : ${text}`);
+    // Les pseudonymes (`id#a14242`…) sont 6 caractères hexadécimaux d'un HMAC à sel aléatoire :
+    // ils peuvent contenir un des nombres cherchés par pur hasard (vu en CI : `id#a14242`). On
+    // cherche donc les fuites hors pseudonymes, dont la forme est vérifiée plus bas.
+    assert.ok(!textSansPseudonymes.includes(leak), `${leak} ne doit pas sortir : ${text}`);
   }
   assert.equal(out.route, 'autre', 'chemin sans gabarit Express : jamais transmis');
   assert.equal(out.requestId, reqId, 'requestId généré par le serveur conservé (corrélation)');

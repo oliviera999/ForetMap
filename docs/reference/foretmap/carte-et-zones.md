@@ -323,6 +323,8 @@ Composer un parcours :
   où l'on s'était arrêté, sur les trois surfaces, et **même après un rechargement de page**.
   Relancer le parcours depuis la liste, lui, repart de la première étape. L'avancement vit sur
   l'appareil, et sur lui seul : il n'est ni enregistré côté serveur, ni transmis à quiconque.
+  Il est retenu **carte par carte** : passer par une autre carte puis revenir retrouve le
+  bouton « Reprendre le parcours ».
   Un parcours dépublié entre-temps ne laisse pas de bouton qui ne mènerait nulle part.
 - Rien n'est dupliqué : une étape **pointe** vers un lieu existant. Renommer le lieu renomme
   l'étape ; supprimer le lieu laisse une étape signalée « lieu introuvable », à retirer.
@@ -984,8 +986,9 @@ traité, jamais _par qui_.
 
 Ce qui est arrivé depuis votre dernière visite est marqué « nouveau » et compté en
 tête de liste ; « Tout marquer comme lu » remet le compteur à zéro. **Ce repère de
-lecture est propre à l'appareil** : il ne dit pas à vos collègues que vous avez lu, et
-il ne suit pas d'un ordinateur à l'autre.
+lecture est propre à votre compte, sur cet appareil** : il ne dit pas à vos collègues
+que vous avez lu, il ne suit pas d'un ordinateur à l'autre, et sur un poste partagé
+la personne qui se connecte après vous garde son propre repère.
 
 Enfin, chaque message reçu sur un lieu arrive aussi dans la **cloche de notifications**
 (rubrique « Messages ») de toutes les personnes qui traitent ces messages, **même si la

@@ -38,7 +38,7 @@ vi.mock('../../src/gl/services/apiGL.js', () => ({
 // Délai jitteré rendu déterministe : on vérifie que le hook le DEMANDE et l'applique.
 const JITTERED_DELAY_MS = 250;
 const jitteredRefreshDelayMock = vi.fn(() => JITTERED_DELAY_MS);
-vi.mock('../../src/utils/realtimeRefreshDelay', () => ({
+vi.mock('../../src/shared/realtime/realtimeRefreshDelay', () => ({
   jitteredRefreshDelay: (...args) => jitteredRefreshDelayMock(...args),
   RT_REFRESH_JITTER_MS: 600,
 }));

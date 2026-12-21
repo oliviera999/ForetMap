@@ -26,7 +26,7 @@ const SAMPLE_ITEMS = [
 
 before(async () => {
   const mod = await import(
-    pathToFileURL(join(__dirname, '../src/utils/glGlossaryAutolink.js')).href
+    pathToFileURL(join(__dirname, '../src/gl/utils/glGlossaryAutolink.js')).href
   );
   buildGlossaryLinkEntries = mod.buildGlossaryLinkEntries;
   autolinkPlainText = mod.autolinkPlainText;

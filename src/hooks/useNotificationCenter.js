@@ -6,6 +6,11 @@ import {
 } from '../constants/notifications';
 import { api } from '../services/api';
 import { readJsonStorage, writeJsonStorage } from '../shared/notifications/storage.js';
+import { safeLocalStorageRemoveItem } from '../shared/platform/browserStorage.js';
+import {
+  currentSessionAccountKey,
+  subscribeSessionAccountChanges,
+} from '../utils/sessionAccountIdentity.js';
 import { assignmentMatchesStudent } from '../utils/task-assignments.js';
 import { daysUntil } from '../utils/badges.jsx';
 import {
@@ -45,8 +50,51 @@ function makeId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 }
 
-function makeStoreKey(prefix, roleKey) {
-  return `foretmap_notifications_${prefix}_${roleKey}`;
+const STORE_PREFIXES = ['items', 'prefs', 'metrics'];
+const STORE_ROLES = ['admin', 'teacher', 'class_teacher', 'student'];
+
+/**
+ * Clé de stockage **par compte** (`…_<rôle>:<userType>:<userId>`), ou `null` sans compte
+ * identifié : le centre vit alors en mémoire seulement. Tablette partagée (décision du
+ * mainteneur : l'état mémorisé suit le compte, pas l'appareil) — rangées par rôle seul, les
+ * notifications, préférences et compteurs d'un élève apparaissaient à l'élève suivant.
+ */
+function makeStoreKey(prefix, roleKey, accountKey) {
+  return accountKey ? `foretmap_notifications_${prefix}_${roleKey}:${accountKey}` : null;
+}
+
+/**
+ * Anciennes clés communes à tous les comptes d'un rôle (`foretmap_notifications_<x>_<rôle>`).
+ * Rien ne dit à quel compte elles appartenaient : supprimées, jamais attribuées au premier
+ * compte venu. Une fois par chargement de page.
+ */
+let legacyStoresPurged = false;
+function purgeLegacyNotificationStores() {
+  if (legacyStoresPurged) return;
+  legacyStoresPurged = true;
+  for (const prefix of STORE_PREFIXES) {
+    for (const role of STORE_ROLES) {
+      safeLocalStorageRemoveItem(`foretmap_notifications_${prefix}_${role}`);
+    }
+  }
+}
+
+/** Tests : rejoue la purge des anciennes clés communes. */
+export function __resetNotificationLegacyPurgeForTests() {
+  legacyStoresPurged = false;
+}
+
+function readStore(key, fallbackValue) {
+  return key ? readJsonStorage(key, fallbackValue) : fallbackValue;
+}
+
+function writeStore(key, value) {
+  if (key) writeJsonStorage(key, value);
+}
+
+/** `userType:userId` de la session stockée ; chaîne vide sans compte ou identité illisible. */
+function readAccountKey() {
+  return currentSessionAccountKey() || '';
 }
 
 /**
@@ -75,19 +123,34 @@ export function useNotificationCenter({
   serverEnabled = false,
 }) {
   const roleKey = roleForStorage({ isAdmin, isTeacher, isClassTeacher });
-  const notificationsStorageKey = useMemo(() => makeStoreKey('items', roleKey), [roleKey]);
-  const prefsStorageKey = useMemo(() => makeStoreKey('prefs', roleKey), [roleKey]);
-  const metricsStorageKey = useMemo(() => makeStoreKey('metrics', roleKey), [roleKey]);
+  // Compte de la session stockée : les clés de stockage lui appartiennent (tablette partagée).
+  const [accountKey, setAccountKey] = useState(readAccountKey);
+  useEffect(() => {
+    purgeLegacyNotificationStores();
+    return subscribeSessionAccountChanges(() => setAccountKey(readAccountKey()));
+  }, []);
+  const notificationsStorageKey = useMemo(
+    () => makeStoreKey('items', roleKey, accountKey),
+    [roleKey, accountKey],
+  );
+  const prefsStorageKey = useMemo(
+    () => makeStoreKey('prefs', roleKey, accountKey),
+    [roleKey, accountKey],
+  );
+  const metricsStorageKey = useMemo(
+    () => makeStoreKey('metrics', roleKey, accountKey),
+    [roleKey, accountKey],
+  );
 
   const [items, setItems] = useState([]);
   const [serverItems, setServerItems] = useState([]);
   const serverItemsRef = useRef([]);
   const [prefs, setPrefs] = useState(() => ({
     ...(NOTIFICATION_PREFS_DEFAULTS[roleKey] || {}),
-    ...readJsonStorage(prefsStorageKey, {}),
+    ...readStore(prefsStorageKey, {}),
   }));
   const [metrics, setMetrics] = useState(() =>
-    readJsonStorage(metricsStorageKey, {
+    readStore(metricsStorageKey, {
       created: 0,
       opened: 0,
       actions: 0,
@@ -111,13 +174,13 @@ export function useNotificationCenter({
 
   const persistPrefs = useCallback(
     (nextPrefs) => {
-      writeJsonStorage(prefsStorageKey, nextPrefs);
+      writeStore(prefsStorageKey, nextPrefs);
     },
     [prefsStorageKey],
   );
 
   useEffect(() => {
-    const loaded = readJsonStorage(notificationsStorageKey, []);
+    const loaded = readStore(notificationsStorageKey, []);
     const cutoff = Date.now() - KEEP_MS;
     const sanitized = (Array.isArray(loaded) ? loaded : [])
       .filter((item) => {
@@ -127,6 +190,8 @@ export function useNotificationCenter({
       .slice(0, MAX_ITEMS);
     skipNextPersistRef.current = true;
     setItems(sanitized);
+    // L'anti-doublon suit la liste chargée : celui du compte précédent ne bride pas le suivant.
+    lastSeenKeysRef.current = {};
     for (const item of sanitized) {
       if (!item?.key) continue;
       lastSeenKeysRef.current[item.key] = Date.parse(item.createdAt || '') || Date.now();
@@ -140,15 +205,15 @@ export function useNotificationCenter({
       skipNextPersistRef.current = false;
       return;
     }
-    writeJsonStorage(notificationsStorageKey, items);
+    writeStore(notificationsStorageKey, items);
   }, [items, notificationsStorageKey]);
 
-  // Rechargement des préférences quand le rôle (donc la clé de stockage) change :
+  // Rechargement des préférences quand le rôle ou le compte (donc la clé de stockage) change :
   // sinon les préférences du rôle précédent restent affichées après un passage prof/admin.
   useEffect(() => {
     setPrefs({
       ...(NOTIFICATION_PREFS_DEFAULTS[roleKey] || {}),
-      ...readJsonStorage(prefsStorageKey, {}),
+      ...readStore(prefsStorageKey, {}),
     });
   }, [prefsStorageKey, roleKey]);
 
@@ -157,7 +222,7 @@ export function useNotificationCenter({
   const skipNextMetricsPersistRef = useRef(true);
   useEffect(() => {
     skipNextMetricsPersistRef.current = true;
-    setMetrics(readJsonStorage(metricsStorageKey, { created: 0, opened: 0, actions: 0 }));
+    setMetrics(readStore(metricsStorageKey, { created: 0, opened: 0, actions: 0 }));
   }, [metricsStorageKey]);
 
   useEffect(() => {
@@ -165,7 +230,7 @@ export function useNotificationCenter({
       skipNextMetricsPersistRef.current = false;
       return;
     }
-    writeJsonStorage(metricsStorageKey, metrics);
+    writeStore(metricsStorageKey, metrics);
   }, [metrics, metricsStorageKey]);
 
   const isCategoryEnabled = useCallback(

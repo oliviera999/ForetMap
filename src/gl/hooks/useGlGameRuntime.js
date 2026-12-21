@@ -5,7 +5,7 @@ import {
   subscribeGlGame,
   setGlSocketIoAllowWebsocket,
 } from '../realtime/glSocketClient.js';
-import { jitteredRefreshDelay } from '../../utils/realtimeRefreshDelay.js';
+import { jitteredRefreshDelay } from '../../shared/realtime/realtimeRefreshDelay.js';
 import { relireSansTempsReel } from '../realtime/glRelectureSansTempsReel.js';
 import { GL_TEMPS_REEL_REFUSE } from '../constants/tempsReel.js';
 import { registerSkipMarkerArrival } from '../utils/glMarkerArrivalSkip.js';

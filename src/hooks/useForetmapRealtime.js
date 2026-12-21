@@ -8,9 +8,9 @@ import {
   getStoredSessionAccountKey,
 } from '../services/api';
 import { partitionByArchived } from '../utils/taskArchive';
-import { isSocketAuthRejection } from '../utils/realtimeAuthRejection';
-import { jitteredRefreshDelay } from '../utils/realtimeRefreshDelay';
-import { getSocketIoClientOptions } from '../utils/socketIoClientOptions';
+import { isSocketAuthRejection } from '../shared/realtime/realtimeAuthRejection';
+import { jitteredRefreshDelay } from '../shared/realtime/realtimeRefreshDelay';
+import { getSocketIoClientOptions } from '../shared/realtime/socketIoClientOptions';
 import { setForetmapSocket } from '../services/foretmapSocketRegistry';
 
 /** Après notification Socket.IO : tâches = refetch léger côté API (priorité fraîcheur). */

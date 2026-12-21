@@ -185,7 +185,9 @@ un secret partagé : il ne dit pas qui est entré, et ne remplace pas un compte.
   fait partie : c'est le public de ce plan. Ce bouton reste la bonne porte même depuis que le
   personnel participe au forum et aux commentaires, parce qu'il vérifie que le lieu visé est
   bien un lieu **que vous voyez sur ce plan**. Il fonctionne sur **chacun des plans proposés**
-  dans « Réglages → Plan affiché », pas seulement sur le plan par défaut.
+  dans « Réglages → Plan affiché », pas seulement sur le plan par défaut. Le formulaire est
+  propre à chaque lieu : toucher un autre lieu le referme et oublie un brouillon non envoyé,
+  pour qu'un message ne parte jamais attaché au mauvais lieu.
 
   **Où va le message, et qui le voit ?** Il n'est envoyé à personne par courriel : il devient
   un commentaire du lieu. Un administrateur le retrouve à deux endroits — sur la fiche du lieu
@@ -233,6 +235,9 @@ Si l'établissement propose plusieurs plans (voir ci-dessous), on choisit ici ce
 regarde. Le choix est retenu sur l'appareil, et porté par l'adresse : un lien copié rouvre le
 même plan. Changer de plan repart de zéro pour la recherche, le lieu ouvert et le parcours —
 les **filtres** restent mémorisés **par plan** (on retrouve ceux qu'on y avait laissés).
+Si le plan choisi ne se charge pas (réseau coupé, serveur indisponible), le plan précédent
+reste affiché et un message propose **« Réessayer »** ou **« Garder le plan affiché »** ;
+re-choisir le même plan relance aussi la lecture.
 
 La liste des plans proposés se règle dans **Réglages → Plan Lyautey → Plan des personnels**,
 champ **« Autres plans proposés aux personnels »**. Elle est **propre à cette surface** : un

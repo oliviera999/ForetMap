@@ -15,7 +15,7 @@ import {
   readThreadReadState,
   sameForumId,
   writeThreadReadState,
-} from '../../src/utils/forumHelpers.js';
+} from '../../../src/shared/forum/forumHelpers.js';
 
 describe('citation', () => {
   test('bloc Markdown avec l’auteur, citations imbriquées retirées', () => {

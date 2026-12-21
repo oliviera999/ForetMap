@@ -1,4 +1,11 @@
-import { isEffectMarker } from './glMarkerEventConfig.js';
+/**
+ * Effets d'une case du plateau G&L (branche par peuple, deltas, résumé affiché).
+ *
+ * Source de vérité : ce module ESM. Miroir CJS `lib/shared/glMarkerEffectsCore.js`, généré par
+ * `npm run sync:shared-cores` (enchaîné par le build) ; `lib/glMarkerEffects.js` le réexporte
+ * et y ajoute la charge utile d'arrivée, propre au serveur.
+ */
+import { isEffectMarker } from '../../shared/glMarkerEventConfigCore.js';
 import {
   peopleKeyOf,
   resolveMarkerBranchCore,
@@ -37,9 +44,17 @@ export function formatEffectDeltaSummary(effect) {
 }
 
 /**
- * Résumé de l'effet d'une case. En mode « Tenir à deux » (`options.tenir`), le texte est
- * calculé depuis l'effet réellement appliqué (noyau partagé) et jamais lu dans
- * `effet_mecanique` ; hors mode tenir, rien ne change.
+ * Résumé de l'effet d'une case pour une équipe.
+ *
+ * - Jeu classique (sans option `tenir`) : texte d'auteur `effet_mecanique` + libellé de la
+ *   branche + deltas, inchangé.
+ * - **Mode « Tenir à deux »** (`options.tenir`) : le texte est **calculé depuis l'effet
+ *   réellement appliqué** (`src/shared/glTenirCaseEffetCore.js`) et n'est jamais lu dans
+ *   `effet_mecanique`, champ d'auteur réservé au studio de plateau.
+ *
+ * @param {object} marker
+ * @param {string|null} teamType
+ * @param {{ tenir?: boolean, casesPositives?: string, sentierActif?: boolean, peripetie?: boolean }} [options]
  */
 export function formatMarkerEffectSummary(marker, teamType, options = {}) {
   if (options?.tenir) {
