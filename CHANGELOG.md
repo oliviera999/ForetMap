@@ -22,6 +22,7 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   un message le dit et propose « Réessayer » ou « Garder le plan affiché » ; re-choisir le même plan relance la
   lecture. Une relecture lente ne peut plus écraser le plan choisi depuis (`AppPlan`, `usePlanContent` avec
   `useLatestRequest`, B10).
+
 ### Corrigé — G&L : une narration du MJ ne fait plus boucler l'écran (audit du 20/12/2026, B4)
 
 - Chaque narration faisait tourner l'écran de jeu en boucle pendant la durée du bandeau (« Maximum update depth
