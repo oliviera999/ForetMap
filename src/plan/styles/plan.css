@@ -802,10 +802,10 @@ body.plan-body {
   margin: 0;
   padding: 4px 4px 4px 12px;
   border-radius: 14px;
-  background: #9f1239;
+  background: var(--ink-danger);
   color: var(--surface-plain);
   font-size: var(--text-sm, 0.9rem);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+  box-shadow: var(--shadow-panel-floating);
   transform: translateX(-50%);
 }
 
@@ -824,7 +824,7 @@ body.plan-body {
   min-width: var(--tap-target, 44px);
   min-height: var(--tap-target, 44px);
   padding: 0 var(--space-3, 12px);
-  border: 1px solid rgba(255, 255, 255, 0.7);
+  border: 1px solid currentColor;
   border-radius: 999px;
   background: transparent;
   color: var(--surface-plain);
@@ -836,7 +836,7 @@ body.plan-body {
 .plan-load-error__close {
   padding: 0;
   border-color: transparent;
-  font-size: 1.2rem;
+  font-size: var(--text-lg);
 }
 
 /* --- Carte plein écran ---------------------------------------------------------------- */
