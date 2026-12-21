@@ -161,7 +161,8 @@ et de la Fresque du Climat (🌍) ne changent pas : voir
   change selon la famille du badge — une pointe d'humour qui ne vise jamais l'élève. Pour un
   badge décerné par un adulte, OLU se contente d'introduire le mot de l'adulte. La fenêtre
   revient si l'élève reçoit un badge et revient sur l'onglet. Un badge n'est fêté qu'**une
-  fois**. Si l'élève a demandé à son appareil de **réduire les animations**, la fenêtre
+  fois** par élève : sur une tablette partagée, l'élève qui se connecte après un autre voit
+  bien la célébration d'un badge que son camarade vient d'obtenir aussi. Si l'élève a demandé à son appareil de **réduire les animations**, la fenêtre
   s'affiche sans animation et la phrase d'OLU sans effet machine à écrire.
 - « **Mes statistiques** » montre aussi le bloc « Mes badges », en consultation.
 - Pour gagner un badge vite : le raccourci **« ⚡ J'ai 15 minutes »** de l'écran Tâches montre

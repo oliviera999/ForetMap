@@ -34,6 +34,24 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   un message le dit et propose « Réessayer » ou « Garder le plan affiché » ; re-choisir le même plan relance la
   lecture. Une relecture lente ne peut plus écraser le plan choisi depuis (`AppPlan`, `usePlanContent` avec
   `useLatestRequest`, B10).
+### Corrigé — Tablettes partagées : l'état mémorisé suit le compte, plus l'appareil (audit du 20/12/2026)
+
+- G&L : le centre de notifications (la cloche) était gardé sous une clé commune à tous les comptes de l'appareil
+  (`gl_notifications`) : l'élève suivant voyait les narrations du précédent. Il est désormais gardé par compte
+  (`gl_notifications:<userType>:<userId>`, joueur ou personnel) ; une session invitée ne garde rien sur l'appareil.
+  Le hook suit le changement de compte sans démontage du shell. L'ancienne clé commune est supprimée sans être
+  attribuée à un compte.
+- ForêtMap : le repère « déjà lu » des « Messages reçus sur les lieux » était commun à tous les comptes de l'appareil
+  (`foretmap_place_messages_last_seen`) : sur un poste partagé, le second gestionnaire trouvait « lus » les messages
+  ouverts par le premier. Il est désormais gardé par compte (`foretmap_place_messages_last_seen:<userType>:<userId>`),
+  comme le curseur du forum ; l'ancienne clé commune est supprimée. Une réponse arrivée après une déconnexion ou un
+  changement de compte n'est plus appliquée (elle reposait les messages du compte précédent).
+- ForêtMap et G&L : l'ensemble des badges déjà fêtés (`useRewardsCelebration`) vivait au niveau du module, sans
+  identité de compte, et la déconnexion ne recharge pas la page : l'élève suivant ne voyait jamais la célébration
+  d'un badge déjà fêté pour le précédent (et le badge restait « non vu » côté serveur). L'ensemble passe dans un
+  module pur (`src/shared/rewards/celebratedRewards.js`) vidé à chaque déconnexion ou changement de compte, au point
+  central de chaque app : `clearStoredSession` / `saveStoredSession` / `markWindowSessionClosed`
+  (`src/services/api.js`) et `clearGlSession` / `saveGlSession` (`src/gl/services/apiGL.js`).
 
 ### Corrigé — G&L : une narration du MJ ne fait plus boucler l'écran (audit du 20/12/2026, B4)
 

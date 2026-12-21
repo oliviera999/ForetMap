@@ -2,6 +2,7 @@ import { dispatchGlSessionChanged } from './glSessionEvents.js';
 import { GL_VOYAGEUR_GAIN_EVENT } from './glVoyageurEvents.js';
 import { GL_EQUIPE_ETAT_EVENT, CODES_EQUIPE_ETAT } from './glEquipeEtatEvents.js';
 import { withAppBase } from '../../shared/appBase.js';
+import { resetCelebratedRewards } from '../../shared/rewards/celebratedRewards.js';
 import {
   buildApiHttpErrorMessage,
   gatewayUnavailableUserMessage,
@@ -81,12 +82,32 @@ function getGlCompteToken() {
   return getGlCompteSession()?.token || null;
 }
 
+/** Identité du compte d'une session (`userType:userId`), chaîne vide sans compte. */
+function sessionIdentity(value) {
+  const auth = value?.auth;
+  if (!auth || auth.userId == null) return '';
+  return `${auth.userType || ''}:${auth.userId}`;
+}
+
+/**
+ * Changement de compte (connexion par-dessus une session, impersonation, tablette d'équipe) :
+ * les badges fêtés pour le compte précédent ne valent pas pour le suivant. La page n'est pas
+ * rechargée, l'ensemble des badges fêtés survivrait sinon au changement.
+ */
+function forgetCelebrationsIfAccountChanged(previousIdentity) {
+  if (previousIdentity && sessionIdentity(readSession()) !== previousIdentity) {
+    resetCelebratedRewards();
+  }
+}
+
 export function saveGlSession(next) {
+  const previousIdentity = sessionIdentity(readSession());
   const team = readTeamSession();
   const storage = tabStorage();
   // Une session d'onglet (nouvelle, ou en cours et simplement complétée) reste dans l'onglet.
   if (storage && (isTabSession(next) || (team && !next?.token))) {
     storage.setItem(GL_TEAM_SESSION_KEY, JSON.stringify({ ...(team || {}), ...(next || {}) }));
+    forgetCelebrationsIfAccountChanged(previousIdentity);
     dispatchGlSessionChanged();
     return;
   }
@@ -95,6 +116,7 @@ export function saveGlSession(next) {
   const current = readFrom(localStorage, GL_SESSION_KEY) || {};
   const merged = { ...current, ...(next || {}) };
   localStorage.setItem(GL_SESSION_KEY, JSON.stringify(merged));
+  forgetCelebrationsIfAccountChanged(previousIdentity);
   dispatchGlSessionChanged();
 }
 
@@ -104,6 +126,9 @@ export function clearGlSession() {
   // ouvert derrière.
   if (storage && readTeamSession()) storage.removeItem(GL_TEAM_SESSION_KEY);
   else localStorage.removeItem(GL_SESSION_KEY);
+  // Tablette partagée : la page n'est pas rechargée à la déconnexion, l'élève suivant doit
+  // voir la célébration d'un badge déjà fêté pour le précédent.
+  resetCelebratedRewards();
   dispatchGlSessionChanged();
 }
 

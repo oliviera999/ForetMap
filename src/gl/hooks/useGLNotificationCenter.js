@@ -1,24 +1,77 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { readJsonStorage, writeJsonStorage } from '../../shared/notifications/storage.js';
+import { safeLocalStorageRemoveItem } from '../../shared/platform/browserStorage.js';
 
-const STORAGE_KEY = 'gl_notifications';
+/**
+ * Ancienne clé, commune à tous les comptes de l'appareil : sur une tablette de classe, l'élève
+ * suivant voyait les narrations du précédent. Elle n'est attribuée à aucun compte (rien ne dit à
+ * qui elle appartenait) : elle est supprimée.
+ */
+const LEGACY_STORAGE_KEY = 'gl_notifications';
+const STORAGE_PREFIX = 'gl_notifications:';
 const MAX_NOTIFICATIONS = 50;
 
-function safeRead() {
-  const parsed = readJsonStorage(STORAGE_KEY, []);
+let legacyPurged = false;
+function purgeLegacyStorage() {
+  if (legacyPurged) return;
+  legacyPurged = true;
+  safeLocalStorageRemoveItem(LEGACY_STORAGE_KEY);
+}
+
+/** Tests : rejoue la purge de l'ancienne clé commune. */
+export function __resetGlNotificationLegacyPurgeForTests() {
+  legacyPurged = false;
+}
+
+/**
+ * Identité du compte G&L qui possède le centre de notifications (joueur, MJ / personnel) :
+ * `userType:userId`. `null` sans compte, ou pour une session invitée (identifiant tiré au hasard
+ * à chaque session : rien n'est gardé sur l'appareil, le centre vit en mémoire seulement).
+ * @param {{ userType?: string, userId?: string|number }|null|undefined} auth
+ * @returns {string|null}
+ */
+export function glNotificationAccountKey(auth) {
+  const userType = String(auth?.userType || '').trim();
+  const userId = auth?.userId != null ? String(auth.userId).trim() : '';
+  if (!userType || !userId || userType === 'gl_guest') return null;
+  return `${userType}:${userId}`;
+}
+
+function storageKeyFor(accountKey) {
+  return accountKey ? `${STORAGE_PREFIX}${accountKey}` : null;
+}
+
+function safeRead(storageKey) {
+  if (!storageKey) return [];
+  const parsed = readJsonStorage(storageKey, []);
   return Array.isArray(parsed) ? parsed : [];
 }
 
-function safeWrite(items) {
-  writeJsonStorage(STORAGE_KEY, items);
-}
+/**
+ * Centre de notifications G&L, mémorisé **par compte** (`gl_notifications:<userType>:<userId>`).
+ * @param {string|null} [accountKey] identité du compte connecté (`glNotificationAccountKey(auth)`) ;
+ *   sans identité, le centre vit en mémoire et repart vide.
+ */
+export function useGLNotificationCenter(accountKey = null) {
+  const storageKey = storageKeyFor(accountKey);
+  const [state, setState] = useState(() => ({ storageKey, items: safeRead(storageKey) }));
 
-export function useGLNotificationCenter() {
-  const [items, setItems] = useState(() => safeRead());
+  // Changement de compte sans démonter le shell (déconnexion puis connexion d'un autre élève) :
+  // la liste du compte précédent n'est jamais affichée ni recopiée sous la clé du suivant.
+  let current = state;
+  if (state.storageKey !== storageKey) {
+    current = { storageKey, items: safeRead(storageKey) };
+    setState(current);
+  }
 
   useEffect(() => {
-    safeWrite(items);
-  }, [items]);
+    purgeLegacyStorage();
+  }, []);
+
+  // La liste est toujours écrite sous la clé du compte auquel elle appartient.
+  useEffect(() => {
+    if (state.storageKey) writeJsonStorage(state.storageKey, state.items);
+  }, [state]);
 
   const push = useCallback((notif) => {
     if (!notif || typeof notif !== 'object') return;
@@ -30,10 +83,10 @@ export function useGLNotificationCenter() {
       ts: Number(notif.ts) || Date.now(),
       read: false,
     };
-    setItems((prev) => {
+    setState((prev) => {
       // Même entrée déjà en tête (même id, même contenu) : aucun changement d'état, donc aucun
       // rendu de plus — un effet qui repousse la même notification ne peut pas boucler.
-      const head = prev[0];
+      const head = prev.items[0];
       if (
         head &&
         head.id === next.id &&
@@ -44,19 +97,20 @@ export function useGLNotificationCenter() {
       ) {
         return prev;
       }
-      const merged = [next, ...prev.filter((item) => item.id !== next.id)];
-      return merged.slice(0, MAX_NOTIFICATIONS);
+      const merged = [next, ...prev.items.filter((item) => item.id !== next.id)];
+      return { ...prev, items: merged.slice(0, MAX_NOTIFICATIONS) };
     });
   }, []);
 
   const markAllRead = useCallback(() => {
-    setItems((prev) => prev.map((item) => ({ ...item, read: true })));
+    setState((prev) => ({ ...prev, items: prev.items.map((item) => ({ ...item, read: true })) }));
   }, []);
 
   const clear = useCallback(() => {
-    setItems([]);
+    setState((prev) => ({ ...prev, items: [] }));
   }, []);
 
+  const items = current.items;
   const unreadCount = items.reduce((acc, item) => acc + (item.read ? 0 : 1), 0);
 
   // Objet de retour mémoïsé : un appelant peut le mettre dans les dépendances d'un effet sans

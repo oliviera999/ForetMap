@@ -1,7 +1,11 @@
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, act } from '@testing-library/react';
 import { useEffect } from 'react';
-import { useGLNotificationCenter } from '../../src/gl/hooks/useGLNotificationCenter.js';
+import {
+  __resetGlNotificationLegacyPurgeForTests,
+  glNotificationAccountKey,
+  useGLNotificationCenter,
+} from '../../src/gl/hooks/useGLNotificationCenter.js';
 
 // Constat B4 de l'audit du 20/12/2026 : une narration du MJ faisait boucler le rendu (l'objet
 // rendu par le hook changeait à chaque rendu et l'id de chaque `push` était aléatoire), puis
@@ -13,7 +17,7 @@ let latest = null;
 /** Même branchement que `GLAppShell` : un effet pousse la narration courante. */
 function NarrationHarness({ narrationToast }) {
   renders += 1;
-  const notifications = useGLNotificationCenter();
+  const notifications = useGLNotificationCenter('gl_player:1');
   latest = notifications;
   const pushNotification = notifications.push;
   useEffect(() => {
@@ -85,7 +89,7 @@ describe('useGLNotificationCenter', () => {
       category: 'narration',
       body: 'Le vent tourne.',
     });
-    expect(JSON.parse(localStorage.getItem('gl_notifications'))).toHaveLength(1);
+    expect(JSON.parse(localStorage.getItem('gl_notifications:gl_player:1'))).toHaveLength(1);
     expect(errorSpy).not.toHaveBeenCalled();
   });
 
@@ -116,5 +120,87 @@ describe('useGLNotificationCenter', () => {
     expect(seen.length).toBeGreaterThanOrEqual(2);
     expect(seen.at(-1)).toBe(seen[0]);
     expect(seen.at(-1).push).toBe(seen[0].push);
+  });
+});
+
+/** Shell réduit : le centre suit le compte connecté, comme dans `GLAppShell`. */
+function AccountHarness({ auth }) {
+  latest = useGLNotificationCenter(glNotificationAccountKey(auth));
+  return null;
+}
+
+// Tablette de classe partagée (décision du mainteneur : « par compte ») : la clé
+// `gl_notifications` était commune à tous les comptes de l'appareil.
+describe('useGLNotificationCenter — par compte', () => {
+  const eleveA = { userType: 'gl_player', userId: '11' };
+  const eleveB = { userType: 'gl_player', userId: '12' };
+
+  beforeEach(() => {
+    localStorage.clear();
+    latest = null;
+    __resetGlNotificationLegacyPurgeForTests();
+  });
+
+  test('identité : joueur et MJ par compte, rien pour un invité ou sans compte', () => {
+    expect(glNotificationAccountKey(eleveA)).toBe('gl_player:11');
+    expect(glNotificationAccountKey({ userType: 'gl_admin', userId: 3 })).toBe('gl_admin:3');
+    expect(glNotificationAccountKey({ userType: 'gl_guest', userId: 'guest-x' })).toBeNull();
+    expect(glNotificationAccountKey(null)).toBeNull();
+  });
+
+  test("l'élève B ne voit pas les notifications de l'élève A (même shell, même stockage)", async () => {
+    const { rerender } = render(<AccountHarness auth={eleveA} />);
+    await act(async () => {
+      latest.push({ id: 'n1', category: 'narration', title: 'Narration', body: 'Pour A', ts: 1 });
+    });
+    expect(latest.items).toHaveLength(1);
+
+    // A se déconnecte (shell monté, aucun compte), puis B se connecte.
+    await act(async () => {
+      rerender(<AccountHarness auth={null} />);
+    });
+    expect(latest.items).toHaveLength(0);
+    await act(async () => {
+      rerender(<AccountHarness auth={eleveB} />);
+    });
+    expect(latest.items).toHaveLength(0);
+    expect(latest.unreadCount).toBe(0);
+    expect(localStorage.getItem('gl_notifications:gl_player:12')).not.toContain('Pour A');
+
+    // A revient : il retrouve les siennes.
+    await act(async () => {
+      rerender(<AccountHarness auth={eleveA} />);
+    });
+    expect(latest.items.map((n) => n.body)).toEqual(['Pour A']);
+  });
+
+  test('un nouveau montage pour B (rechargement) ne lit pas les notifications de A', async () => {
+    const first = render(<AccountHarness auth={eleveA} />);
+    await act(async () => {
+      latest.push({ id: 'n1', category: 'narration', title: 'Narration', body: 'Pour A', ts: 1 });
+    });
+    first.unmount();
+    render(<AccountHarness auth={eleveB} />);
+    expect(latest.items).toHaveLength(0);
+  });
+
+  test("l'ancienne clé commune est supprimée sans être attribuée à un compte", async () => {
+    localStorage.setItem(
+      'gl_notifications',
+      JSON.stringify([{ id: 'old', category: 'narration', title: 'T', body: 'Ancien', ts: 1 }]),
+    );
+    render(<AccountHarness auth={eleveB} />);
+    expect(latest.items).toHaveLength(0);
+    expect(localStorage.getItem('gl_notifications')).toBeNull();
+  });
+
+  test('session invitée : rien n’est écrit sur l’appareil', async () => {
+    render(<AccountHarness auth={{ userType: 'gl_guest', userId: 'guest-1' }} />);
+    await act(async () => {
+      latest.push({ id: 'n1', category: 'narration', title: 'T', body: 'Invité', ts: 1 });
+    });
+    expect(latest.items).toHaveLength(1);
+    const keys = Object.keys(localStorage).filter((k) => k.startsWith('gl_notifications'));
+    expect(keys).toEqual([]);
   });
 });
