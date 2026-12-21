@@ -21,6 +21,12 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   ouverts par le premier. Il est désormais gardé par compte (`foretmap_place_messages_last_seen:<userType>:<userId>`),
   comme le curseur du forum ; l'ancienne clé commune est supprimée. Une réponse arrivée après une déconnexion ou un
   changement de compte n'est plus appliquée (elle reposait les messages du compte précédent).
+- ForêtMap et G&L : l'ensemble des badges déjà fêtés (`useRewardsCelebration`) vivait au niveau du module, sans
+  identité de compte, et la déconnexion ne recharge pas la page : l'élève suivant ne voyait jamais la célébration
+  d'un badge déjà fêté pour le précédent (et le badge restait « non vu » côté serveur). L'ensemble passe dans un
+  module pur (`src/shared/rewards/celebratedRewards.js`) vidé à chaque déconnexion ou changement de compte, au point
+  central de chaque app : `clearStoredSession` / `saveStoredSession` / `markWindowSessionClosed`
+  (`src/services/api.js`) et `clearGlSession` / `saveGlSession` (`src/gl/services/apiGL.js`).
 
 ### Corrigé — G&L : une narration du MJ ne fait plus boucler l'écran (audit du 20/12/2026, B4)
 
