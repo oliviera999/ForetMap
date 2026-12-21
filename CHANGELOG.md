@@ -14,6 +14,9 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - Reprise d'un parcours (Visite, carte de travail, les trois plans) : passer par une autre carte qui a des parcours
   n'efface plus le « Reprendre » mémorisé de la carte qu'on retrouve. La reprise n'est jugée « orpheline » que sur les
   parcours de sa propre carte (`useMapRouteMode`, B8).
+- Plan des personnels, « Signaler ou proposer » : toucher un autre lieu remet le formulaire à zéro. Le brouillon tapé
+  sur un lieu ne part plus attaché au suivant, et « Message envoyé » ne reste plus affiché sur les fiches suivantes
+  (`PlanPlaceSheet`, B9).
 
 ### Modifié — G&L : un seul habillage pour les écrans d'élève, la table de jeu (chantier « projection », lot charte-1)
 

@@ -185,7 +185,9 @@ un secret partagé : il ne dit pas qui est entré, et ne remplace pas un compte.
   fait partie : c'est le public de ce plan. Ce bouton reste la bonne porte même depuis que le
   personnel participe au forum et aux commentaires, parce qu'il vérifie que le lieu visé est
   bien un lieu **que vous voyez sur ce plan**. Il fonctionne sur **chacun des plans proposés**
-  dans « Réglages → Plan affiché », pas seulement sur le plan par défaut.
+  dans « Réglages → Plan affiché », pas seulement sur le plan par défaut. Le formulaire est
+  propre à chaque lieu : toucher un autre lieu le referme et oublie un brouillon non envoyé,
+  pour qu'un message ne parte jamais attaché au mauvais lieu.
 
   **Où va le message, et qui le voit ?** Il n'est envoyé à personne par courriel : il devient
   un commentaire du lieu. Un administrateur le retrouve à deux endroits — sur la fiche du lieu
