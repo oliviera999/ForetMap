@@ -1,12 +1,15 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, act } from '@testing-library/react';
-import { api } from '../../src/services/api';
+import { api, getStoredSessionAccountKey } from '../../src/services/api';
 import { useVisitSeenSync } from '../../src/hooks/useVisitSeenSync.js';
 import { VISIT_SEEN_QUEUE_STORAGE_KEY } from '../../src/utils/visitProgressClient.js';
 
 vi.mock('../../src/services/api', () => ({
   api: vi.fn(async () => ({})),
+  // Session stockée simulée : chaîne vide = visiteur sans compte, `student:<id>` = élève.
+  getStoredSessionAccountKey: vi.fn(() => ''),
+  SESSION_STORAGE_KEY: 'foretmap_session',
   AccountDeletedError: class AccountDeletedError extends Error {},
   isLikelyNetworkTransportFailure: (err) => String(err?.message || '').includes('Failed to fetch'),
 }));
@@ -74,6 +77,8 @@ let onLineSpy;
 beforeEach(() => {
   api.mockReset();
   api.mockImplementation(async () => ({}));
+  getStoredSessionAccountKey.mockReset();
+  getStoredSessionAccountKey.mockReturnValue('');
   window.localStorage.clear();
   onLineSpy = vi.spyOn(window.navigator, 'onLine', 'get').mockReturnValue(true);
 });
@@ -85,7 +90,7 @@ describe('useVisitSeenSync', () => {
   it('applyServerProgress construit `seen` depuis la progression serveur + rejoue la file locale', async () => {
     window.localStorage.setItem(
       VISIT_SEEN_QUEUE_STORAGE_KEY,
-      JSON.stringify([{ target_type: 'marker', target_id: 9, seen: true }]),
+      JSON.stringify([{ owner: 'anonymous', target_type: 'marker', target_id: 9, seen: true }]),
     );
     onLineSpy.mockReturnValue(false); // évite le flush automatique de la file pré-remplie
     const { apiRef } = renderHarness();
@@ -189,7 +194,7 @@ describe('useVisitSeenSync', () => {
     // de `settle` en tête de fichier.
     window.localStorage.setItem(
       VISIT_SEEN_QUEUE_STORAGE_KEY,
-      JSON.stringify([{ target_type: 'zone', target_id: 3, seen: true }]),
+      JSON.stringify([{ owner: 'anonymous', target_type: 'zone', target_id: 3, seen: true }]),
     );
     const { apiRef, rerenderWith } = renderHarness({ loading: true });
     expect(api).not.toHaveBeenCalled();
@@ -204,5 +209,68 @@ describe('useVisitSeenSync', () => {
       }),
     );
     await settle(() => expect(apiRef.current.pendingSyncCount).toBe(0));
+  });
+
+  // ── Tablette partagée : la file hors ligne suit le compte, pas l'appareil ───────────────
+
+  /** Simule une connexion / déconnexion : la session stockée change, l'évènement part. */
+  async function switchAccount(accountKey) {
+    getStoredSessionAccountKey.mockReturnValue(accountKey);
+    await act(async () => {
+      window.dispatchEvent(new CustomEvent('foretmap_session_changed'));
+    });
+  }
+
+  it('élève A hors ligne puis élève B en ligne : le « vu » de A n’est jamais envoyé sous B', async () => {
+    getStoredSessionAccountKey.mockReturnValue('student:a-1');
+    onLineSpy.mockReturnValue(false);
+    const { apiRef } = renderHarness();
+    await act(async () => apiRef.current.setItemSeen('zone', 5, true));
+    expect(apiRef.current.pendingSyncCount).toBe(1);
+
+    // A se déconnecte, B se connecte sur la même tablette, le réseau revient.
+    await switchAccount('student:b-2');
+    expect(apiRef.current.pendingSyncCount).toBe(0);
+    onLineSpy.mockReturnValue(true);
+    await act(async () => {
+      window.dispatchEvent(new Event('online'));
+    });
+    await settle(() => expect(apiRef.current.isOnline).toBe(true));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(api).not.toHaveBeenCalled();
+
+    // L'optimisme de B n'affiche pas non plus le « vu » de A.
+    act(() => apiRef.current.applyServerProgress({ seen: [] }));
+    expect(apiRef.current.seen.has('zone:5')).toBe(false);
+
+    // A revient : sa file part sous son compte, avec la garde serveur `student_id`.
+    await switchAccount('student:a-1');
+    await settle(() =>
+      expect(api).toHaveBeenCalledWith('/api/visit/seen', 'POST', {
+        target_type: 'zone',
+        target_id: '5',
+        seen: true,
+        student_id: 'a-1',
+      }),
+    );
+    await settle(() => expect(apiRef.current.pendingSyncCount).toBe(0));
+    expect(api).toHaveBeenCalledTimes(1);
+  });
+
+  it('ancienne file sans propriétaire : abandonnée au montage, jamais rejouée', async () => {
+    getStoredSessionAccountKey.mockReturnValue('student:b-2');
+    window.localStorage.setItem(
+      VISIT_SEEN_QUEUE_STORAGE_KEY,
+      JSON.stringify([{ target_type: 'zone', target_id: 3, seen: true, updated_at: 1 }]),
+    );
+    const { apiRef } = renderHarness();
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(apiRef.current.pendingSyncCount).toBe(0);
+    expect(api).not.toHaveBeenCalled();
+    expect(JSON.parse(window.localStorage.getItem(VISIT_SEEN_QUEUE_STORAGE_KEY))).toEqual([]);
   });
 });

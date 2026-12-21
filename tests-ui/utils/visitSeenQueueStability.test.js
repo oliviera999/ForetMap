@@ -18,13 +18,16 @@ import {
   enqueueVisitSeenAction,
 } from '../../src/utils/visitProgressClient.js';
 
+/** File propre à chaque compte : toutes les entrées de ce fichier appartiennent au même. */
+const OWNER = 'student:s-1';
+
 beforeEach(() => {
   window.localStorage.clear();
 });
 
 describe('file « vu » — stabilité de la normalisation', () => {
   it('une entrée sans horodatage reçoit une valeur stable, pas l’heure courante', () => {
-    const raw = [{ target_type: 'zone', target_id: 3, seen: true }];
+    const raw = [{ owner: OWNER, target_type: 'zone', target_id: 3, seen: true }];
     const first = compactVisitSeenQueue(raw);
     const second = compactVisitSeenQueue(raw);
 
@@ -35,7 +38,7 @@ describe('file « vu » — stabilité de la normalisation', () => {
   it('deux lectures consécutives du même stockage sont identiques (idempotence)', () => {
     window.localStorage.setItem(
       VISIT_SEEN_QUEUE_STORAGE_KEY,
-      JSON.stringify([{ target_type: 'zone', target_id: 3, seen: true }]),
+      JSON.stringify([{ owner: OWNER, target_type: 'zone', target_id: 3, seen: true }]),
     );
 
     const first = loadVisitSeenQueue();
@@ -47,7 +50,7 @@ describe('file « vu » — stabilité de la normalisation', () => {
   it('un horodatage invalide retombe aussi sur la valeur stable', () => {
     for (const bogus of [undefined, null, 'hier', NaN, Infinity]) {
       const [item] = compactVisitSeenQueue([
-        { target_type: 'zone', target_id: 3, seen: true, updated_at: bogus },
+        { owner: OWNER, target_type: 'zone', target_id: 3, seen: true, updated_at: bogus },
       ]);
       expect(item.updated_at).toBe(0);
     }
@@ -55,15 +58,15 @@ describe('file « vu » — stabilité de la normalisation', () => {
 
   it('un horodatage valide est préservé tel quel', () => {
     const [item] = compactVisitSeenQueue([
-      { target_type: 'zone', target_id: 3, seen: true, updated_at: 1700000000000 },
+      { owner: OWNER, target_type: 'zone', target_id: 3, seen: true, updated_at: 1700000000000 },
     ]);
     expect(item.updated_at).toBe(1700000000000);
   });
 
   it('les entrées non horodatées sont traitées comme les plus anciennes', () => {
     const queue = compactVisitSeenQueue([
-      { target_type: 'zone', target_id: 1, seen: true, updated_at: 500 },
-      { target_type: 'zone', target_id: 2, seen: true },
+      { owner: OWNER, target_type: 'zone', target_id: 1, seen: true, updated_at: 500 },
+      { owner: OWNER, target_type: 'zone', target_id: 2, seen: true },
     ]);
     expect(queue.map((i) => i.target_id)).toEqual(['2', '1']);
   });
@@ -71,11 +74,11 @@ describe('file « vu » — stabilité de la normalisation', () => {
   it('flush d’une entrée sans horodatage : la file est bien vidée', async () => {
     window.localStorage.setItem(
       VISIT_SEEN_QUEUE_STORAGE_KEY,
-      JSON.stringify([{ target_type: 'zone', target_id: 3, seen: true }]),
+      JSON.stringify([{ owner: OWNER, target_type: 'zone', target_id: 3, seen: true }]),
     );
 
     const post = vi.fn(async () => {});
-    const result = await flushVisitSeenQueue(post);
+    const result = await flushVisitSeenQueue(post, OWNER);
 
     expect(post).toHaveBeenCalledTimes(1);
     expect(result).toEqual({ synced: 1, failed: 0, remaining: 0 });
@@ -87,13 +90,13 @@ describe('file « vu » — stabilité de la normalisation', () => {
     // lectures internes de `flushVisitSeenQueue`.
     window.localStorage.setItem(
       VISIT_SEEN_QUEUE_STORAGE_KEY,
-      JSON.stringify([{ target_type: 'zone', target_id: 3, seen: true }]),
+      JSON.stringify([{ owner: OWNER, target_type: 'zone', target_id: 3, seen: true }]),
     );
 
     let now = 1000;
     const nowSpy = vi.spyOn(Date, 'now').mockImplementation(() => (now += 25));
     try {
-      const result = await flushVisitSeenQueue(async () => {});
+      const result = await flushVisitSeenQueue(async () => {}, OWNER);
       expect(result.remaining).toBe(0);
       expect(loadVisitSeenQueue()).toEqual([]);
     } finally {
@@ -104,29 +107,31 @@ describe('file « vu » — stabilité de la normalisation', () => {
   it('une entrée re-modifiée pendant le flush reste bien en file (garde préservée)', async () => {
     window.localStorage.setItem(
       VISIT_SEEN_QUEUE_STORAGE_KEY,
-      JSON.stringify([{ target_type: 'zone', target_id: 3, seen: true, updated_at: 100 }]),
+      JSON.stringify([
+        { owner: OWNER, target_type: 'zone', target_id: 3, seen: true, updated_at: 100 },
+      ]),
     );
 
     const result = await flushVisitSeenQueue(async () => {
       // Le joueur re-bascule l'élément pendant que le POST est en vol.
-      enqueueVisitSeenAction({ target_type: 'zone', target_id: 3, seen: false });
-    });
+      enqueueVisitSeenAction({ target_type: 'zone', target_id: 3, seen: false }, OWNER);
+    }, OWNER);
 
     expect(result.remaining).toBe(1);
     expect(loadVisitSeenQueue()).toEqual([
-      expect.objectContaining({ target_type: 'zone', target_id: '3', seen: false }),
+      expect.objectContaining({ owner: OWNER, target_type: 'zone', target_id: '3', seen: false }),
     ]);
   });
 
   it('un POST en échec laisse l’entrée en file', async () => {
     window.localStorage.setItem(
       VISIT_SEEN_QUEUE_STORAGE_KEY,
-      JSON.stringify([{ target_type: 'zone', target_id: 3, seen: true }]),
+      JSON.stringify([{ owner: OWNER, target_type: 'zone', target_id: 3, seen: true }]),
     );
 
     const result = await flushVisitSeenQueue(async () => {
       throw new Error('réseau');
-    });
+    }, OWNER);
 
     expect(result).toEqual({ synced: 0, failed: 1, remaining: 1 });
   });

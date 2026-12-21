@@ -94,6 +94,31 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   étaient effacés, et le test de contenu `pedago-qcm-raisonnement` (« GQCM91xx ») tombait à l'occasion quand
   `GQCM9103` ou `GQCM9107` avait été tirée. Les retours d'origine sont maintenant relevés puis rendus tels quels.
 - Aucun délai augmenté, aucun test sauté ; aucun fichier de production modifié.
+### Corrigé — Centre de notifications : avis d'état, préférences et compteurs gardés par compte
+
+- Les clés `foretmap_notifications_{items,prefs,metrics}_<rôle>` étaient communes à tous les comptes d'un même rôle :
+  sur une tablette partagée, l'élève suivant voyait les avis, les familles masquées et les compteurs du précédent. Elles
+  sont désormais suffixées par le compte (`…_<rôle>:<userType>:<userId>`) ; sans compte identifié, le centre vit en
+  mémoire seulement. Un changement de session (`foretmap_session_changed`, autre onglet) recharge l'état du nouveau
+  compte, anti-doublon compris.
+- Les anciennes clés communes sont supprimées au premier chargement, jamais attribuées à un compte (préférences remises
+  aux valeurs par défaut une fois).
+
+### Corrigé — Visite : la file hors ligne des « vu » suit le compte, pas la tablette
+
+- Sur une tablette partagée, un « vu » enregistré hors ligne par l'élève A pouvait être rejoué au retour du réseau sous
+  le compte de l'élève B connecté ensuite (la file `foretmap_visit_seen_queue` n'était rattachée à aucun compte). Chaque
+  entrée porte désormais son propriétaire (`owner` : `userType:userId`, ou `anonymous` pour un visiteur sans compte) ;
+  seules les entrées de la session courante sont comptées, affichées et rejouées. Celles d'un autre compte restent en
+  file pour leur auteur ; la déconnexion (réglage « Effacer de l'appareil… ») n'efface plus que celles du compte qui
+  sort.
+- Garde serveur en plus du filtre local : le rejeu d'une entrée d'élève envoie `student_id` (déjà accepté par
+  `POST /api/visit/seen`, 403 si la session a changé) et s'arrête si la session change en cours de rejeu.
+- Les entrées de l'ancienne file sans propriétaire sont abandonnées : rien ne dit quel compte les a faites.
+- Correctif de rebouclage du flush (horodatage de repli stable) conservé.
+- Budget de l'écran de connexion : la clé et le prédicat d'appartenance de la file vivent dans un module minimal
+  (`src/utils/visitSeenQueueOwner.js`) ; `localDataCleanup.js`, chargé avant la connexion, n'embarque plus
+  `visitProgressClient.js` (JS de l'écran de connexion 511,3 → 510,4 Ko).
 
 ### Modifié — G&L : un seul habillage pour les écrans d'élève, la table de jeu (chantier « projection », lot charte-1)
 

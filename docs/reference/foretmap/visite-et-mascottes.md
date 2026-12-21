@@ -141,7 +141,11 @@ familles.
 - **La progression « vu / non-vu »** : pour un élève connecté, elle est rattachée à son
   compte et durable ; pour un invité anonyme, elle est mémorisée environ **24 heures**
   puis s'efface. Les marquages faits hors connexion sont conservés et synchronisés au
-  retour du réseau. Sur le plan, chaque zone garde **sa couleur** ; les lieux déjà
+  retour du réseau, **pour le compte qui les a faits** (depuis décembre 2026) : sur une
+  tablette partagée, ceux de l'élève A attendent qu'A se reconnecte et ne sont jamais
+  envoyés, ni affichés, sous le compte de l'élève B connecté ensuite (ni ceux d'un invité
+  sous un compte). Les marquages hors ligne laissés par une version antérieure, dont on ne
+  sait pas quel compte les a faits, sont abandonnés à la mise à jour. Sur le plan, chaque zone garde **sa couleur** ; les lieux déjà
   **vus sont nettement plus atténués** (remplissage plus transparent, contour plus fin),
   les lieux **pas encore vus** ont un **contour plus marqué**. Il n'y a **pas** de petites
   pastilles de couleur sur chaque lieu. À l'entrée sur une carte, un **halo doux**
