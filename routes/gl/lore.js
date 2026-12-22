@@ -46,6 +46,7 @@ const {
   updateFeuilletFields,
 } = require('../../lib/glLoreFeuillets');
 const pageOfferte = require('../../lib/glPageOfferte');
+const pagePhrases = require('../../lib/glPagePhrases');
 const { maskLockedFeuillet } = require('../../lib/glLoreFeuilletPreview');
 const { getZoneFeuilletCodes } = require('../../lib/glFeuilletZonesCatalog');
 const { assembleFeuilletOverview } = require('../../lib/glFeuilletAdminOverview');
@@ -201,6 +202,14 @@ function isCopisteFeuillet(row) {
   return String(row?.type || '') === 'copiste';
 }
 
+/** `luParMoi` et `maPhrase` d'une page trouvée. Le Passeur l'a lue pour toute la classe. */
+function lecturePourLEleve({ lues, phrases }, state, code) {
+  return {
+    luParMoi: lues.has(code) || state.discovered_source === 'passeur',
+    maPhrase: phrases.get(code) || null,
+  };
+}
+
 /** GET /api/gl/lore/demo-feuillets — arc découverte visiteur (allowlist curée, indépendant du module carnet). */
 router.get(
   '/demo-feuillets',
@@ -313,6 +322,7 @@ router.get(
     const auteurMasque = await lettresAuteurMasque(playerId, foundCodes);
     const sansTitre = await pagesSansTitre(db);
     const offre = await pageOfferte.pagesOffrables(db, { playerId, gameId, settings: gameplay });
+    const lectures = await pagePhrases.lecturesDeLEleve(db, playerId);
     const items = rows.map((row) => {
       const state = playerStates.get(String(row.feuillet_code));
       const found = !!state && isFeuilletFound(state.status);
@@ -328,6 +338,7 @@ router.get(
         equipeOrigine: auteurVisible ? state.equipe_origine : null,
         apporteePar: found ? state.apportee_par : null,
         offrable: found && offre.codes.has(String(row.feuillet_code)),
+        ...(found ? lecturePourLEleve(lectures, state, String(row.feuillet_code)) : {}),
       });
       return found ? formatted : maskLockedFeuillet(formatted, previewFields);
     });
@@ -404,6 +415,7 @@ router.get(
           equipeOrigine: auteurVisible ? state.equipe_origine : null,
           apporteePar: state.apportee_par,
           offrable: offre.codes.has(code),
+          ...lecturePourLEleve(await pagePhrases.lecturesDeLEleve(db, playerId), state, code),
         }),
       });
     }
@@ -423,6 +435,65 @@ router.get(
     return res.json({
       feuillet: maskLockedFeuillet(formatted, gameplay.loreFeuilletPreviewFields),
     });
+  }),
+);
+
+const phraseBodySchema = z.object({
+  variante: z.enum(pagePhrases.VARIANTES).default('selene'),
+  index: z.number().int().min(0).max(65535),
+  gameId: glLoreFeuilletIdQueryValue.optional(),
+});
+
+/**
+ * PUT /api/gl/lore/feuillets/:code/phrase — un élève garde une phrase d'une page qu'il a
+ * (`lib/glPagePhrases.js`). En garder une autre remplace la première.
+ */
+router.put(
+  '/feuillets/:code/phrase',
+  requireGlAuth,
+  validate({ body: phraseBodySchema }),
+  asyncHandler(async (req, res) => {
+    const modules = await getGlModulesSettings();
+    if (!modules.loreCarnetEnabled)
+      return res.status(404).json({ error: 'Module carnet désactivé' });
+    if (req.glAuth.userType !== 'gl_player') {
+      return res.status(403).json({ error: 'Une phrase se garde depuis le compte d’un élève' });
+    }
+
+    const code = String(req.params.code || '').trim();
+    const playerId = req.glAuth.userId;
+    const page = await queryOne(
+      `SELECT feuillet_code, type, texte, texte_accessible FROM gl_lore_feuillets
+        WHERE feuillet_code = ? AND statut = 'actif' LIMIT 1`,
+      [code],
+    );
+    // Une page que l'élève n'a pas ne se distingue pas d'une page qui n'existe pas.
+    const possedee =
+      page &&
+      !isCopisteFeuillet(page) &&
+      (await loadPlayerFeuilletStates(db, playerId)).has(String(page.feuillet_code));
+    if (!possedee) return res.status(404).json({ error: 'Feuillet introuvable' });
+
+    const { variante, index, gameId } = req.body;
+    const gardee = await pagePhrases.garderPhrase(db, {
+      glAuth: req.glAuth,
+      page,
+      variante,
+      index,
+      gameId,
+    });
+    if (!gardee) return res.status(400).json({ error: 'Cette phrase n’est pas dans la page' });
+    const reponse = {
+      ok: true,
+      feuilletCode: String(page.feuillet_code),
+      luParMoi: true,
+      maPhrase: gardee.maPhrase,
+    };
+    if (gardee.premiereLecture) {
+      const gain = await voyageurGainFor(req.glAuth, ['feuillet']);
+      if (gain) reponse.voyageurGain = gain;
+    }
+    return res.json(reponse);
   }),
 );
 
