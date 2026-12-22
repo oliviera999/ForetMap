@@ -539,6 +539,12 @@ est dite par l'écran lui-même (`useGlTenirOlu`, option `ligneDeLEcran`), sans 
 `olu-pf-main` (« Un seul écran joue à la fois. ») vient du serveur : évènement `main_prise`, écrit
 par la garde d'équipe à la première main gardée quand un autre écran de l'équipe est connecté
 (`lib/glEquipeEtat.js › direLaPremiereMain`).
+**Lire une page** : une seule feuille, `GLPageFeuille` (à la demande, `gl-page-feuille.css`), pour les pages
+de la caravane, « Mes pages » et tout ce que `GLFeuilletDiscoveryPopover` ouvre. Rouleau à la première
+ouverture (`glPageMemoire.js`, sur l'appareil), blocs à dérouler (`glPageBlocs.js`), phrase gardée
+(`useGlPhraseGardee`), encre pâlie (`glPagePalissementCore.js`). La sortie lit `useTourOuvert`
+(`glTourOuvert.js`). Une question ou une péripétie de la file des surcouches la ferme ; le panneau « Lire »
+se ferme avec elle.
 Phases en mots d'élève : `src/gl/constants/tenirPhases.js`. Tests : `tests-ui/gl/glTenirMoment.test.js`,
 `GLTenirEcranEquipe.test.jsx`, e2e `gl-tenir-tablettes`, `gl-tenir-escalier`.
 
