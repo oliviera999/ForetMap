@@ -3,8 +3,8 @@
 /**
  * Chantier « pages », lot voies-1, étape 3 (DEC-165) : la réserve de la Trame, plateau par
  * plateau. Une page n'a qu'une voie : ni zone, ni Passeur, ni prologue, ni série des fiches.
- * Au monde 1, il en reste **six**. Le contrôle est sans objet sur une base sans le corpus des
- * pages de Sélène (CI minimale) ; il se joue sur la base du banc (`npm run gl:sim:db`).
+ * Au monde 1, il en reste **six**. Le compte est sans objet sur une base sans le corpus réel
+ * (CI minimale) ; il se joue sur la base du banc (`npm run gl:sim:db`).
  */
 
 require('../helpers/setup');
@@ -45,13 +45,13 @@ test('réserve de la Trame : aucune page d’une autre voie ; six pages au monde
       assert.ok(!passeur.has(String(f.feuillet_code)), `${ou} : page du Passeur`);
     }
   }
-  const corpus = await db.queryOne(
-    `SELECT COUNT(*) AS c FROM gl_lore_feuillets
-      WHERE statut = 'actif' AND feuillet_code IN (${RESERVE_MONDE_1.map(() => '?').join(', ')})`,
-    RESERVE_MONDE_1,
+  // Les migrations sèment ces pages sans leurs voies : le compte n'a de sens qu'avec la liste du
+  // Passeur et les séries des fiches (corpus réel, base du banc).
+  const series = await db.queryOne(
+    "SELECT COUNT(*) AS c FROM gl_lore_feuillets WHERE statut = 'actif' AND lien_canal = 'espece_pays' AND feuillet_code LIKE 'ep-%'",
   );
-  if (Number(corpus.c) !== RESERVE_MONDE_1.length) {
-    t.diagnostic('corpus des pages absent de cette base : compte non contrôlé');
+  if (!passeur.has('ep-seuil-1') || Number(series.c) < 4) {
+    t.diagnostic('corpus réel absent de cette base : compte non contrôlé');
     return;
   }
   assert.deepEqual(reserves[1], RESERVE_MONDE_1);
