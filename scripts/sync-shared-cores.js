@@ -58,6 +58,8 @@ const PAIRS = Object.freeze([
   ['src/shared/glTenirEscalierCore.js', 'glTenirEscalierCore.js'],
   // Chantier « pages » : le prologue, une page la veille de s'en servir.
   ['src/shared/glPrologueCore.js', 'glPrologueCore.js'],
+  // Chantier « pages » : les phrases d'une page (« Garde une phrase »).
+  ['src/shared/glPagePhrasesCore.js', 'glPagePhrasesCore.js'],
   // « Tenir à deux » : vérité des cases (effet appliqué = texte lu par l'élève).
   ['src/shared/glTenirCaseEffetCore.js', 'glTenirCaseEffetCore.js'],
   // « Tenir à deux » : liste unique des chaînes jamais visibles d'un élève (garde-fous § 1).
