@@ -26,7 +26,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-pages-integration
 | `donnees-1` | donnees | 1 | — | fumée | Opus | en cours (reprise 1, lancée le 22/12 à 18 h 42, `DEC-188`) |
 | `voies-1` | moteur | 1 | — | seuils | Opus | fusionné (`79805618d`) |
 | `fonds-1` | medias | 1 | — | fumée | Opus | fusionné (`78749720f`) |
-| `connexion-1` | connexion | 1 | — | fumée | Opus | en cours (lancé le 22/12 vers 17 h 55) |
+| `connexion-1` | connexion | 1 | — | fumée | Opus | fusionné (`ae723bc89`) |
 | `partage-1` | moteur | 2 | `voies-1` | seuils | Opus | à faire |
 | `feuille-1` | ecrans | 2 | `partage-1`, `fonds-1` | fumée | Opus | à faire |
 | `carnets-1` | ecrans | 2 | `feuille-1` | fumée | Opus | à faire |
@@ -39,7 +39,7 @@ Sessions de lot lancées : 4 sur 9. Reprises lancées : 1 sur 3.
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 2 / 4 | | | | |
+| 1 | 3 / 4 | | | | |
 | 2 | 0 / 4 | | | | |
 | 3 | 0 / 1 | | | | |
 
@@ -76,6 +76,7 @@ Mesuré le 22/12 sur `dfd0a12d2`, `--runs 5 --seed 14`. **Banc vert** : 0 violat
 | 22/12, 18 h 20 | `fonds-1` | `78749720f` | vert (fumée) | Les cinq scènes ouvertes par l'orchestratrice : Sélène de dos ou sous le capuchon partout. CSS connecté 341,5 / 342 Ko, JS de connexion 361,8 / 363 Ko. |
 | 22/12, 18 h 42 | `voies-1` | `79805618d` | vert (seuils) | Migration 415. `ensemble-unifie` identique au départ (sur base `_sim` neuve seulement) ; `multi-appareils` 80 / 40 / 60 / 40 % de carnets complets, départ 80 / 40 : alerte expliquée par la référence. Vérificateur lancé. |
 | 22/12, 19 h 30 | vérificateur, après `voies-1` | `1e41ab01d` | vert | `npm test`, `test:ui`, `test:content`, build et banc verts (4 échecs de `remote-media` dus au dossier `.claude/`, verts ailleurs). `ensemble-unifie` identique au départ. `multi-appareils`, carnets complets : 6 exécutions sur 30, contre 12 sur 30 au départ rejoué ; avec les passes du lot, 17 sur 50 contre 18 sur 40 : compatible avec le hasard, à regarder de nouveau à `partage-1`. CSS connecté 341,5 / 342 Ko. |
+| 22/12, 19 h 35 | `connexion-1` | `ae723bc89` | vert (fumée) | Formulaire visible sans défiler aux quatre tailles. `a11y.spec.js` : 8 écrans ForêtMap non joués (pas de compte admin en base locale), à rejouer à la clôture. Budgets : connexion JS 362,4 / 363 Ko, connecté CSS 341,1 / 342 Ko. |
 
 ## Questions pour Oliv
 
@@ -98,6 +99,7 @@ Mesuré le 22/12 sur `dfd0a12d2`, `--runs 5 --seed 14`. **Banc vert** : 0 violat
 
 ### À relire
 
+- `connexion-1` : « Gnomes & Licornes » se lit dans le bandeau, puis dans la carte juste dessous. Pour l'ôter du bandeau, vider le titre de l'image d'accueil dans les réglages de la charte.
 - `fonds-1` : captures `docs/captures/gl-pages/fonds-1/apres/`. Sur `ep-V-07`, `ep-VI-08`, `ep-VII-07`, une ligne de joue se devine, sans œil, nez ni bouche.
 - `fonds-1`, vu hors du lot, déjà là avant : « Aujourd'hui, tu es Gestionnaire et Secrétaire. » est presque illisible sur le sac fermé d'un Gnome (brun sur cuir brun).
 - `donnees-1` : `LQCM0358`, retour b, « Relis ce qui arrive à l'eau » oriente presque vers la réponse ; `ep-VIII-03`, l'incipit de prod n'a pas reçu « Ce n'est pas son vrai nom. », seul le texte l'a.
