@@ -1200,6 +1200,14 @@ sorts (`SL002` et les deux du peuple), la jauge de Lumière ; 5 le Marché, les 
   `POST …/tenir/escalier/suite` n'est pas bridé. `sorts` de l'évènement `escalier_pas` ne liste
   que les sorts réellement ouverts (un sort éteint par son réglage n'y est pas). Remis par
   `PUT …/tenir/profil`, l'escalier repart de la séance atteinte à une marche par jour.
+- **Le prologue** (chantier « pages ») : au plateau 1, les pages `ep-IV-*` entrent dans tous les
+  carnets (`discoveredSource: 'prologue'`, statut `discovered`, aucune ressource), chacune la
+  veille de s'en servir : `-01` à l'ouverture du premier tour ; à la clôture, `-05` quand
+  l'escalier passe à la séance 2, `-02` et `-03` à la 3, `-06` à la 4, `-04` à la 5, `-07` à la
+  clôture suivante, un autre jour ; ce qui manque, puis `-08`, quand toutes les équipes sont au
+  camp ou que la partie est finie. `POST …/tenir/escalier/suite` donne aussi la page de sa marche.
+  Sans escalier : la même suite, comptée sur les tours clos des jours différents. Table :
+  `src/shared/glPrologueCore.js`.
 - `POST …/tenir/tour/phase { phase: 'souffle' }` voile pas encore ouvert : `souffle: { faces: [],
   bonus: 0, total: 0, dort: true, ferme: true }`, aucun évènement `voile_avance` ni `voile_dort`.
 - Évènement `voile_avance` : `{ roundNumber, total, bonus, faces, from, to, teamsUnderVoile,
@@ -1238,7 +1246,10 @@ par le serveur. « Ce qui change » : `GET …/tenir/ce-qui-change` (tableau ci-
 
 **Une seule limite de veillée (M8).** `gameplay.tenir_pages_par_semaine` (4, surchargeable par
 partie : `pages_par_semaine`) remplace `tenir_pages_veillee_par_semaine` et
-`tenir_defis_pages_par_semaine` : un compteur par élève et par semaine ISO, toutes sources.
+`tenir_defis_pages_par_semaine` : un compteur par élève et par semaine ISO, toutes sources —
+pages tenues en veillée, pages gagnées par un défi, pages données par une fiche étudiée (chantier
+« pages » : au-delà, la fiche compte, sans page). Une page **reçue** (Passeur, prologue) n'y
+compte pas.
 `GET …/chasse` porte, pour un élève connecté seulement, `veillee: { pages: { utilisees, plafond,
 restantes } }` (`null` pour le prof, une tablette d'équipe, la projection).
 `tenir_pistes_par_semaine` (1) reste à part.
