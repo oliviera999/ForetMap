@@ -1,7 +1,7 @@
 {
   "format": 1,
   "description": "Empreinte du schéma attendu (base fraîche du dépôt), hors tables gl_* et tables étrangères connues. Régénérer : node scripts/schema-fingerprint.js --write (sur une base fraîche à jour).",
-  "migration": "414_gl_roles_du_jour.sql",
+  "migration": "415_gl_pages_selene_2026_12_22.sql",
   "tables": {
     "app_settings": {
       "columns": {
