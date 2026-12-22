@@ -17,6 +17,12 @@ cartes imprimables du 24/11 (Drive « Cartes_GL_24nov ») : 360 px de large, Web
 `secretaire`, `assistant` ; le dessin suit la carte du peuple : Gnome Éclaireuse, Opératrice, Assistant ; Licorne
 Éclaireur, Opérateur, Assistante) et `GL_carte_ts_<peuple>_<carte>` (`question`, `ecoute`, `orga`, `regles`, `equipe`).
 
+Le 22/12/2026, quatorze matières du chantier « pages » (`DEC-173`) : `GL_table_p1` à `GL_table_p4`, une table de bois par monde
+(1920 × 1080), et leur `…_portrait` (810 × 1440) pour un écran tenu debout ; `GL_veillee_toile_claire`, la toile de « Mon sac »
+(`GL_veillee_toile`, brune, est gardée mais n'est plus demandée) ; et cinq matières de la feuille de lecture (`GL_page_feuille`,
+`GL_page_feuille_nue`, `GL_page_marque_plume`, `GL_page_rouleau`, `GL_page_rouleau_ouvert`), pas encore demandées par le
+front.
+
 Le nom du fichier est la clé de la médiathèque (le front les cherche par `img('GL_…')`, sans tenir compte du préfixe
 `GL_`). Au 08/12/2026, la médiathèque de prod n'en contenait aucune : le chantier « interface joueurs » (lot
 `medias-1`, `DEC-119`) les sème au démarrage du serveur quand elles manquent. Une image remplacée à la main dans la
@@ -58,6 +64,8 @@ touchée. L'ancien PNG reste dans la médiathèque, sans clé. Le journal porte 
 remplacées en WebP » avec `replaced`, `kept` (clés déjà en WebP ou retouchées) et `failed`. Au passage suivant, le
 fichier de la clé est le WebP : plus rien n'est remplacé. Un fichier illisible est compté dans `failed` et n'arrête pas les suivants. `GL_MEDIAS_TABLE_SEED=0`
 désactive le semis ; en `NODE_ENV=test`, il ne tourne que si `GL_MEDIAS_TABLE_SEED=1`.
+
+Le même passage pose les scènes des pages de Sélène refaites sans son visage : voir `data/gl/medias-scenes/README.md`.
 
 ## Remplacer une image
 

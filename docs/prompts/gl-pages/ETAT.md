@@ -25,7 +25,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-pages-integration
 | --- | --- | --- | --- | --- | --- | --- |
 | `donnees-1` | donnees | 1 | — | fumée | Opus | bloquée (22/12, 17 h 51, `00c56ad1c`) : banc rouge ; reprise après la fusion de `voies-1` (`DEC-188`), migrations à renuméroter 416 et 417 |
 | `voies-1` | moteur | 1 | — | seuils | Opus | en cours (lancé le 22/12 à 16 h 58) |
-| `fonds-1` | medias | 1 | — | fumée | Opus | en cours (lancé le 22/12 à 16 h 58) |
+| `fonds-1` | medias | 1 | — | fumée | Opus | fusionné (`78749720f`) |
 | `connexion-1` | connexion | 1 | — | fumée | Opus | en cours (lancé le 22/12 vers 17 h 55) |
 | `partage-1` | moteur | 2 | `voies-1` | seuils | Opus | à faire |
 | `feuille-1` | ecrans | 2 | `partage-1`, `fonds-1` | fumée | Opus | à faire |
@@ -39,7 +39,7 @@ Sessions de lot lancées : 4 sur 9. Reprises lancées : 0 sur 3.
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 0 / 4 | | | | |
+| 1 | 1 / 4 | | | | |
 | 2 | 0 / 4 | | | | |
 | 3 | 0 / 1 | | | | |
 
@@ -73,6 +73,7 @@ Mesuré le 22/12 sur `dfd0a12d2`, `--runs 5 --seed 14`. **Banc vert** : 0 violat
 
 | Heure | Lot | Commit | Banc | Remarque |
 | --- | --- | --- | --- | --- |
+| 22/12, 18 h 40 | `fonds-1` | `78749720f` | vert (fumée) | Les cinq scènes ouvertes par l'orchestratrice : Sélène de dos ou sous le capuchon partout. CSS connecté 341,5 / 342 Ko, JS de connexion 361,8 / 363 Ko. |
 
 ## Questions pour Oliv
 
@@ -94,5 +95,13 @@ Mesuré le 22/12 sur `dfd0a12d2`, `--runs 5 --seed 14`. **Banc vert** : 0 violat
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
 ### À relire
+
+- `fonds-1` : captures `docs/captures/gl-pages/fonds-1/apres/`. Sur `ep-V-07`, `ep-VI-08`, `ep-VII-07`, une ligne de joue se devine, sans œil, nez ni bouche.
+- `fonds-1`, vu hors du lot, déjà là avant : « Aujourd'hui, tu es Gestionnaire et Secrétaire. » est presque illisible sur le sac fermé d'un Gnome (brun sur cuir brun).
+- `donnees-1` : `LQCM0358`, retour b, « Relis ce qui arrive à l'eau » oriente presque vers la réponse ; `ep-VIII-03`, l'incipit de prod n'a pas reçu « Ce n'est pas son vrai nom. », seul le texte l'a.
+
+### À vérifier par l'orchestratrice après la vague 1
+
+- `fonds-1` : au journal, « Scènes des pages de Sélène : images sans visage » : `replaced` + `kept` = 5, `failed` 0, `undeletedFiles` vide ; les cinq anciennes adresses répondent 404.
 
 ### À faire après chaque vague

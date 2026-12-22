@@ -2,8 +2,8 @@
 
 /**
  * Matières de la table de jeu G&L (`data/gl/medias-table/`, DEC-119), semées au démarrage
- * par `lib/glMediasTableSeed.js`. Contrôle statique du dossier : les 66 images du kit (41 du 24/11, 5 médaillons d'Olu et 20 cartes du 16/12) sont
- * là, chacune sous une clé distincte, et chaque clé que le front demande par
+ * par `lib/glMediasTableSeed.js`. Contrôle statique du dossier : les 80 images du kit (41 du 24/11, 5 médaillons d'Olu et 20 cartes du
+ * 16/12, 14 matières du 22/12 : une table par monde, la toile claire, la page) sont là, chacune sous une clé distincte, et chaque clé que le front demande par
  * `img('GL_…')` dans `src/gl/` a son fichier — sinon elle resterait sur son repli. Depuis le
  * lot `medias-2` (`DEC-154`), toutes sont en WebP ; `empreintes-png.json` garde l'empreinte de
  * chaque PNG livré auparavant, pour que le semis remplace en prod ceux qui n'ont pas été retouchés.
@@ -49,8 +49,8 @@ function walk(dir, out = []) {
   return out;
 }
 
-test('les 66 images du kit, sous des clés distinctes préfixées GL_', () => {
-  assert.strictEqual(FILES.length, 66, FILES.join(', '));
+test('les 80 images du kit, sous des clés distinctes préfixées GL_', () => {
+  assert.strictEqual(FILES.length, 80, FILES.join(', '));
   for (const name of FILES) assert.match(name, /^GL_[a-z0-9_]+\.webp$/, `${name} : en WebP`);
   assert.strictEqual(new Set(KEYS).size, KEYS.length, 'deux fichiers donneraient la même clé');
 });
@@ -62,7 +62,7 @@ test('chaque clé complète demandée par img("GL_…") dans src/gl a son fichie
     const text = fs.readFileSync(file, 'utf8');
     // Clés littérales complètes seulement (les gabarits `GL_symbole_${…}` sont exclus).
     for (const m of text.matchAll(
-      /['"`](GL_(?:table|cadre|gemme|icone|olu|plume|sac|symbole|veillee|socle|plaque|pierre)_?[a-z0-9_]*)['"`]/g,
+      /['"`](GL_(?:table|cadre|gemme|icone|olu|plume|sac|symbole|veillee|socle|plaque|pierre|page)_?[a-z0-9_]*)['"`]/g,
     )) {
       demanded.add(deriveMediaStableKey(m[1]));
     }
@@ -73,6 +73,14 @@ test('chaque clé complète demandée par img("GL_…") dans src/gl a son fichie
     (key) => !key.endsWith('_') && !KEYS.includes(key) && !A_FAIRE.has(key),
   );
   assert.deepStrictEqual(manquantes, [], 'clé sans fichier et absente de ICONES_A_FAIRE.md');
+});
+
+test('une table par monde, en largeur et en hauteur (DEC-173)', () => {
+  for (const monde of [1, 2, 3, 4]) {
+    for (const key of [`table_p${monde}`, `table_p${monde}_portrait`]) {
+      assert.ok(KEYS.includes(key), key);
+    }
+  }
 });
 
 test('ICONES_A_FAIRE.md : des icônes GL_icone_… seulement, aucune autre matière', () => {
