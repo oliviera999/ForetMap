@@ -67,8 +67,8 @@ export function GLProjectionRecit({
     if (!pret || !recit) return;
     const lue = demandeDeRejeu(recit, connues.current);
     connues.current = lue.connues;
-    if (lue.moment) setRejeu({ moment: lue.moment, n: lue.connues[lue.moment] });
-  }, [pret, recit]);
+    if (lue.moment) setRejeu({ moment: lue.moment, n: lue.connues[lue.moment], etape });
+  }, [pret, recit, etape]);
 
   const office =
     pret && taitA !== etape ? momentsDOffice({ recit, round, auCamp, vus: vu.moments }) : [];
@@ -183,6 +183,16 @@ export function GLProjectionRecit({
       finir(cours.moment, cours.pages);
     }
   }, [officeCle, finir]);
+
+  // Un moment rejoué se ferme de même quand le tour avance : sans personne pour le refermer, il ne
+  // cache pas la suite.
+  const rejeuPasse = rejeu != null && rejeu.etape !== etape;
+  useEffect(() => {
+    if (!rejeuPasse) return;
+    const cours = enTrain.current;
+    if (cours?.rejoue) finir(cours.moment, cours.pages, { rejoue: true });
+    else setRejeu(null);
+  }, [rejeuPasse, finir]);
 
   // Montré sur cet appareil, pas encore écrit par le serveur : le compte du prof l'écrit, une fois.
   const dits = useRef(new Set());

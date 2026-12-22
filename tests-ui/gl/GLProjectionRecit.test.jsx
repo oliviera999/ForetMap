@@ -255,6 +255,19 @@ describe('GLProjectionRecit', () => {
     expect(screen.queryByTestId('gl-recit')).toBe(null);
   });
 
+  test('un moment rejoué se ferme quand le tour avance', async () => {
+    const montre = (demandes) => [ouvert('ouverture', { montre: true, demandes })];
+    const { relire } = monter({ recit: montre(0), round: tour(5, 'jeu') });
+    await patienter();
+    relire({ recit: montre(1), round: tour(5, 'jeu') });
+    await patienter();
+    expect(screen.getByTestId('gl-recit')).toBeTruthy();
+    relire({ recit: montre(1), round: tour(5, 'souffle') });
+    await patienter();
+    expect(screen.queryByTestId('gl-recit')).toBe(null);
+    expect(queue.activeKind()).toBe(null);
+  });
+
   test('avant « Tour {n} » : le moment du tour et les rôles attendent, puis passent', async () => {
     const roles = [
       {
