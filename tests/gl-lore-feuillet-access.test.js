@@ -127,7 +127,51 @@ test('Joueur : feuillet trouvé = contenu lisible', async () => {
   const found = res.body.items.find((i) => i.feuilletCode === codeFound);
   assert.ok(found);
   assert.strictEqual(found.progressStatus, 'discovered');
-  assert.strictEqual(found.displayText, 'Accessible Feuillet trouvé');
+  // Chantier « pages » (DEC-172) : l'élève lit le texte de Sélène, et son résumé à part.
+  assert.strictEqual(found.texte, 'TEXTE MJ Feuillet trouvé');
+  assert.strictEqual(found.texteAccessible, 'Accessible Feuillet trouvé');
+  assert.strictEqual(found.displayText, found.texte);
+  assert.deepStrictEqual(found.equipeOrigine, { id: teamId, nom: 'Equipe Accès' });
+});
+
+test('Joueur : le texte d’une page trouvée n’est jamais coupé, même pâlie', async () => {
+  await execute(
+    'UPDATE gl_game_feuillet_states SET effacement_pct = 50 WHERE game_id = ? AND feuillet_code = ?',
+    [gameId, codeFound],
+  );
+  try {
+    const res = await request(app)
+      .get(`/api/gl/lore/feuillets/${codeFound}`)
+      .set('Authorization', `Bearer ${playerToken}`)
+      .expect(200);
+    assert.strictEqual(res.body.feuillet.effacementPct, 50);
+    assert.strictEqual(res.body.feuillet.texte, 'TEXTE MJ Feuillet trouvé');
+    assert.strictEqual(res.body.feuillet.displayText, 'TEXTE MJ Feuillet trouvé');
+  } finally {
+    await execute(
+      'UPDATE gl_game_feuillet_states SET effacement_pct = 0 WHERE game_id = ? AND feuillet_code = ?',
+      [gameId, codeFound],
+    );
+  }
+});
+
+test('Joueur : aucune note d’auteur (visageLabel, usageNote, lienNote), trouvée ou non ; le prof les garde', async () => {
+  const lire = async (token) =>
+    (
+      await request(app)
+        .get('/api/gl/lore/feuillets')
+        .set('Authorization', `Bearer ${token}`)
+        .expect(200)
+    ).body.items;
+  const eleve = await lire(playerToken);
+  assert.ok(eleve.length >= 2);
+  for (const item of eleve) {
+    for (const champ of ['visageLabel', 'usageNote', 'lienNote']) {
+      assert.ok(!(champ in item), `${item.feuilletCode} : ${champ}`);
+    }
+  }
+  const prof = (await lire(adminToken)).find((i) => i.feuilletCode === codeFound);
+  for (const champ of ['visageLabel', 'usageNote', 'lienNote']) assert.ok(champ in prof, champ);
 });
 
 test('Joueur : GET :code hors biome → 404, non trouvé dans le biome → aperçu, trouvé → contenu', async () => {
@@ -147,7 +191,7 @@ test('Joueur : GET :code hors biome → 404, non trouvé dans le biome → aper�
     .get(`/api/gl/lore/feuillets/${codeFound}`)
     .set('Authorization', `Bearer ${playerToken}`)
     .expect(200);
-  assert.strictEqual(full.body.feuillet.displayText, 'Accessible Feuillet trouvé');
+  assert.strictEqual(full.body.feuillet.displayText, 'TEXTE MJ Feuillet trouvé');
 });
 
 test('MJ : accès intégral, pas de scoping biome ni masquage', async () => {

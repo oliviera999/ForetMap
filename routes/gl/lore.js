@@ -323,6 +323,7 @@ router.get(
         discoveredBy: auteurVisible ? state.discovered_by_name : null,
         discoveredByPlayerId: auteurVisible ? state.discovered_by_player_id : null,
         discoveredSource: found ? state.discovered_source : null,
+        equipeOrigine: auteurVisible ? state.equipe_origine : null,
       });
       return found ? formatted : maskLockedFeuillet(formatted, previewFields);
     });
@@ -394,6 +395,7 @@ router.get(
           discoveredBy: auteurVisible ? state.discovered_by_name : null,
           discoveredByPlayerId: auteurVisible ? state.discovered_by_player_id : null,
           discoveredSource: state.discovered_source,
+          equipeOrigine: auteurVisible ? state.equipe_origine : null,
         }),
       });
     }
