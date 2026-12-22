@@ -27,19 +27,19 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-pages-integration
 | `voies-1` | moteur | 1 | — | seuils | Opus | fusionné (`79805618d`) |
 | `fonds-1` | medias | 1 | — | fumée | Opus | fusionné (`78749720f`) |
 | `connexion-1` | connexion | 1 | — | fumée | Opus | fusionné (`ae723bc89`) |
-| `partage-1` | moteur | 2 | `voies-1` | seuils | Opus | à faire |
+| `partage-1` | moteur | 2 | `voies-1` | seuils | Opus | en cours (lancé le 22/12 à 21 h 21) |
 | `feuille-1` | ecrans | 2 | `partage-1`, `fonds-1` | fumée | Opus | à faire |
 | `carnets-1` | ecrans | 2 | `feuille-1` | fumée | Opus | à faire |
 | `recit-1` | projection | 2 | `partage-1`, `donnees-1` | fumée | Opus | à faire |
 | `regles-1` | regles | 3 | tous | seuils | Opus | à faire |
 
-Sessions de lot lancées : 4 sur 9. Reprises lancées : 1 sur 3.
+Sessions de lot lancées : 5 sur 9. Reprises lancées : 1 sur 3.
 
 ## Vagues
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 4 / 4 | | | | |
+| 1 | 4 / 4 | #903 | `a522f41b2` | 1.287.0 (`082a58355`) | 1.287.0 (servie le 22/12 à 20 h 44) |
 | 2 | 0 / 4 | | | | |
 | 3 | 0 / 1 | | | | |
 
@@ -78,6 +78,20 @@ Mesuré le 22/12 sur `dfd0a12d2`, `--runs 5 --seed 14`. **Banc vert** : 0 violat
 | 22/12, 19 h 30 | vérificateur, après `voies-1` | `1e41ab01d` | vert | `npm test`, `test:ui`, `test:content`, build et banc verts (4 échecs de `remote-media` dus au dossier `.claude/`, verts ailleurs). `ensemble-unifie` identique au départ. `multi-appareils`, carnets complets : 6 exécutions sur 30, contre 12 sur 30 au départ rejoué ; avec les passes du lot, 17 sur 50 contre 18 sur 40 : compatible avec le hasard, à regarder de nouveau à `partage-1`. CSS connecté 341,5 / 342 Ko. |
 | 22/12, 19 h 35 | `connexion-1` | `ae723bc89` | vert (fumée) | Formulaire visible sans défiler aux quatre tailles. `a11y.spec.js` : 8 écrans ForêtMap non joués (pas de compte admin en base locale), à rejouer à la clôture. Budgets : connexion JS 362,4 / 363 Ko, connecté CSS 341,1 / 342 Ko. |
 | 22/12, 20 h 07 | `donnees-1` | `3930829af` | vert (fumée) | Migrations 416 et 417. `gl-player-journal` (envois simultanés) : un échec dans la suite entière, vert 3 fois sur 3 seul ; à surveiller à la clôture. Clôture de la vague 1 lancée. |
+| 22/12, 20 h 35 | clôture de la vague 1 | `871ce2b2e` | vert | Suite entière verte ; `ensemble-unifie` identique au départ ; `multi-appareils` 40 et 40 % de carnets complets, `partGnomes` manqué deux fois : à regarder à `partage-1`. Déjà sur `main` : `a11y.spec.js`, 7 écrans ForêtMap (`.user-badge`) ; `gl-player-journal.spec.js:186` instable. |
+
+## Contrôle de la prod, vague 1 (22/12, 21 h 20, lecture seule)
+
+- v1.287.0, révision `082a58355`, schéma 417 sans attente ; `https://gl.olution.info/` répond 200 ; 19 catalogues sans écart.
+- Passeur : 5, 7, 8 et 8 pages ; `ep-VII-tourb-1` n'y est plus, `ep-VIII-01` est au monde 4. `ep-IV-02` : nouvelle phrase, sans « au sud ».
+- `story_markdown` : ni « tiédeur » ni « grondement » dans aucun chapitre. `gameplay.lore_feuillet_acquisition_enabled` : `false`.
+- **Cinq scènes servies ouvertes une à une** : remplacées à 20 h 44, Sélène de dos ou sous le capuchon partout, aucun visage. Les empreintes
+  diffèrent du dépôt parce que le serveur réencode l'image.
+- Clés `table_p1` à `_p4` (et `_portrait`), `page_*`, `veillee_toile_claire` présentes ; huit images ouvertes, toutes en 200.
+- **Non vérifié** : la suppression des cinq anciens fichiers (adresses inconnues, compte rendu du premier passage absent des journaux). La
+  médiathèque a 7 fichiers de plus que son index et ses 3 manifestes : à regarder par Oliv.
+- Écart de schéma signalé, déjà connu et hors chantier : index `visit_tutorials.idx_visit_tutorials_active_sort`.
+- Sauvegarde du 22/12 à 3 h. Aucune écriture en prod n'a été nécessaire.
 
 ## Questions pour Oliv
 
@@ -111,4 +125,5 @@ Mesuré le 22/12 sur `dfd0a12d2`, `--runs 5 --seed 14`. **Banc vert** : 0 violat
 
 ### À faire après chaque vague
 
+- Vague 1 : dans la médiathèque G&L, vérifier qu'aucune ancienne scène avec le visage de Sélène n'est restée (aucune page ne s'en sert plus).
 - Vague 1 (`voies-1`) : au monde 1, après une clôture, regarder « Mes pages » : la page du soir y est, avec le texte de Sélène. Une partie du monde 1 déjà commencée reçoit d'un coup, à sa prochaine clôture, toutes les pages du prologue dues (en prod, les deux parties ouvertes sont aux mondes 2 et 3).
