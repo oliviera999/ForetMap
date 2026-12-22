@@ -23,7 +23,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-pages-integration
 
 | Lot | Couloir | Vague | Attend | Banc | Modèle | État |
 | --- | --- | --- | --- | --- | --- | --- |
-| `donnees-1` | donnees | 1 | — | fumée | Opus | en cours (reprise 1, lancée le 22/12 à 18 h 42, `DEC-188`) |
+| `donnees-1` | donnees | 1 | — | fumée | Opus | fusionné (`3930829af`) |
 | `voies-1` | moteur | 1 | — | seuils | Opus | fusionné (`79805618d`) |
 | `fonds-1` | medias | 1 | — | fumée | Opus | fusionné (`78749720f`) |
 | `connexion-1` | connexion | 1 | — | fumée | Opus | fusionné (`ae723bc89`) |
@@ -39,7 +39,7 @@ Sessions de lot lancées : 4 sur 9. Reprises lancées : 1 sur 3.
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 3 / 4 | | | | |
+| 1 | 4 / 4 | | | | |
 | 2 | 0 / 4 | | | | |
 | 3 | 0 / 1 | | | | |
 
@@ -77,6 +77,7 @@ Mesuré le 22/12 sur `dfd0a12d2`, `--runs 5 --seed 14`. **Banc vert** : 0 violat
 | 22/12, 18 h 42 | `voies-1` | `79805618d` | vert (seuils) | Migration 415. `ensemble-unifie` identique au départ (sur base `_sim` neuve seulement) ; `multi-appareils` 80 / 40 / 60 / 40 % de carnets complets, départ 80 / 40 : alerte expliquée par la référence. Vérificateur lancé. |
 | 22/12, 19 h 30 | vérificateur, après `voies-1` | `1e41ab01d` | vert | `npm test`, `test:ui`, `test:content`, build et banc verts (4 échecs de `remote-media` dus au dossier `.claude/`, verts ailleurs). `ensemble-unifie` identique au départ. `multi-appareils`, carnets complets : 6 exécutions sur 30, contre 12 sur 30 au départ rejoué ; avec les passes du lot, 17 sur 50 contre 18 sur 40 : compatible avec le hasard, à regarder de nouveau à `partage-1`. CSS connecté 341,5 / 342 Ko. |
 | 22/12, 19 h 35 | `connexion-1` | `ae723bc89` | vert (fumée) | Formulaire visible sans défiler aux quatre tailles. `a11y.spec.js` : 8 écrans ForêtMap non joués (pas de compte admin en base locale), à rejouer à la clôture. Budgets : connexion JS 362,4 / 363 Ko, connecté CSS 341,1 / 342 Ko. |
+| 22/12, 20 h 07 | `donnees-1` | `3930829af` | vert (fumée) | Migrations 416 et 417. `gl-player-journal` (envois simultanés) : un échec dans la suite entière, vert 3 fois sur 3 seul ; à surveiller à la clôture. Clôture de la vague 1 lancée. |
 
 ## Questions pour Oliv
 
