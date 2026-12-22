@@ -27,7 +27,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-pages-integration
 | `voies-1` | moteur | 1 | — | seuils | Opus | fusionné (`79805618d`) |
 | `fonds-1` | medias | 1 | — | fumée | Opus | fusionné (`78749720f`) |
 | `connexion-1` | connexion | 1 | — | fumée | Opus | fusionné (`ae723bc89`) |
-| `partage-1` | moteur | 2 | `voies-1` | seuils | Opus | en cours (lancé le 22/12 à 21 h 21) |
+| `partage-1` | moteur | 2 | `voies-1` | seuils | Opus | fusionné (`10f4b56c0`) |
 | `feuille-1` | ecrans | 2 | `partage-1`, `fonds-1` | fumée | Opus | à faire |
 | `carnets-1` | ecrans | 2 | `feuille-1` | fumée | Opus | à faire |
 | `recit-1` | projection | 2 | `partage-1`, `donnees-1` | fumée | Opus | à faire |
@@ -40,7 +40,7 @@ Sessions de lot lancées : 5 sur 9. Reprises lancées : 1 sur 3.
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 4 / 4 | #903 | `a522f41b2` | 1.287.0 (`082a58355`) | 1.287.0 (servie le 22/12 à 20 h 44) |
-| 2 | 0 / 4 | | | | |
+| 2 | 1 / 4 | | | | |
 | 3 | 0 / 1 | | | | |
 
 ## Mesures de départ du banc
@@ -79,6 +79,7 @@ Mesuré le 22/12 sur `dfd0a12d2`, `--runs 5 --seed 14`. **Banc vert** : 0 violat
 | 22/12, 19 h 35 | `connexion-1` | `ae723bc89` | vert (fumée) | Formulaire visible sans défiler aux quatre tailles. `a11y.spec.js` : 8 écrans ForêtMap non joués (pas de compte admin en base locale), à rejouer à la clôture. Budgets : connexion JS 362,4 / 363 Ko, connecté CSS 341,1 / 342 Ko. |
 | 22/12, 20 h 07 | `donnees-1` | `3930829af` | vert (fumée) | Migrations 416 et 417. `gl-player-journal` (envois simultanés) : un échec dans la suite entière, vert 3 fois sur 3 seul ; à surveiller à la clôture. Clôture de la vague 1 lancée. |
 | 22/12, 20 h 35 | clôture de la vague 1 | `871ce2b2e` | vert | Suite entière verte ; `ensemble-unifie` identique au départ ; `multi-appareils` 40 et 40 % de carnets complets, `partGnomes` manqué deux fois : à regarder à `partage-1`. Déjà sur `main` : `a11y.spec.js`, 7 écrans ForêtMap (`.user-badge`) ; `gl-player-journal.spec.js:186` instable. |
+| 22/12, 22 h 35 | `partage-1` | `10f4b56c0` | vert (seuils) | Migration 418. `ensemble-unifie` identique au départ. `multi-appareils`, 14 passes de chaque côté : aucune mesure ne se distingue (ni les carnets, ni `partGnomes`, à regarder depuis la vague 1). **Réponses 500 par interblocage** sur `tenir/lancer` et `chasse/fouiller`, rejeux épuisés : 2 passes sur 14 sans le lot, 1 sur 14 avec, celle-ci pendant que deux passes tournaient sur la même base de données. Rejoué seul par l'orchestratrice sur `6fab17fd2` : 3 passes, 15 parties, 0 réponse 500. Compté vert, comme au chantier « projection » (`gl-projection/ETAT.md`, « Mesures de départ »). Vérificateur lancé. |
 
 ## Contrôle de la prod, vague 1 (22/12, 21 h 20, lecture seule)
 
@@ -118,6 +119,8 @@ Mesuré le 22/12 sur `dfd0a12d2`, `--runs 5 --seed 14`. **Banc vert** : 0 violat
 - `fonds-1` : captures `docs/captures/gl-pages/fonds-1/apres/`. Sur `ep-V-07`, `ep-VI-08`, `ep-VII-07`, une ligne de joue se devine, sans œil, nez ni bouche.
 - `fonds-1`, vu hors du lot, déjà là avant : « Aujourd'hui, tu es Gestionnaire et Secrétaire. » est presque illisible sur le sac fermé d'un Gnome (brun sur cuir brun).
 - `donnees-1` : `LQCM0358`, retour b, « Relis ce qui arrive à l'eau » oriente presque vers la réponse ; `ep-VIII-03`, l'incipit de prod n'a pas reçu « Ce n'est pas son vrai nom. », seul le texte l'a.
+- `partage-1` : quatre messages d'erreur neufs, rarement vus : « Le tour est ouvert : la page s'offre quand il est clos. », « Cette page ne s'offre pas. », « Une phrase se garde depuis le compte d'un élève », « Cette phrase n'est pas dans la page ».
+- **Vu hors du lot, déjà là avant** : quand plusieurs appareils jouent au même instant sur un serveur chargé, un jet de dé ou une fouille peut rendre « Erreur serveur » (interblocage MySQL, trois essais épuisés). L'élève relance. Aucun lot de ce chantier ne le corrige : à décider par Oliv.
 
 ### À vérifier par l'orchestratrice après la vague 1
 
