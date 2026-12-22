@@ -19,6 +19,7 @@ conversation avec Oliv. Heures de Casablanca.
 | `DEC-173` | 22/12, 15 h 53 | « Il faut que l'ensemble soit esthétique. […] Dailleurs regarde les fonds d'écran de jeu aussi. » | Une table de bois par monde, une toile claire pour « Mon sac », la connexion remise en ordre. | `fonds-1`, `connexion-1` |
 | `DEC-174` | 22/12, 16 h 17 | « On passe à phase d'un prompt orchestrateur pour le code ? » | Ce chantier. | tous |
 | `DEC-187` | 22/12, 16 h 46 | « Ok » (à « j'ai vu très loin une colline entière… Je corrige ainsi ? ») | `ep-IV-02` ne dit plus « derrière moi, au sud ». **Pas encore en prod** : la migration `mig-pages-selene` le pose. | `donnees-1` |
+| `DEC-188` | 22/12, après 18 h | « oui, retire l'étiquette et garde la phrase telle quelle » | L'appareil d'un élève ne reçoit plus `modeApparition` (suite de `DEC-184` : la valeur « corbeau » d'`ep-I-02` est un mot interdit). `ep-IV-02` : « j'ai vu très loin une colline entière de la couleur d'une vieille photographie », confirmé. | `voies-1`, `donnees-1` |
 
 ## Positions de l'audit reprises dans ce chantier
 
