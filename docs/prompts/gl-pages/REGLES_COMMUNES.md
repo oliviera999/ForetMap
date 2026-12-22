@@ -215,6 +215,11 @@ avec son composant (`src/gl/components/glMorceauxADemande.js`), jamais dans `gl-
 `gl-table.css`, et il **remplace** des règles mortes plutôt qu'il ne s'ajoute. Tu ne relèves aucun plafond. Écris dans ton
 rapport les quatre chiffres avant et après.
 
+**Recalé le 22/12 (mesures de départ, `ETAT.md`)** : il ne reste que **0,7 Ko** de CSS connecté (341,3 / 342) et 1,5 Ko de
+JS de connexion (361,5 / 363). Le shell exporte `NODE_ENV=test` : lance `NODE_ENV=production npm run build` et
+`NODE_ENV=production npm run check:bundle` ; n'exporte jamais `production` pour le banc. Une seconde passe du banc le même jour
+écrase le rapport de la première : copie-le avant.
+
 ## 6. Fin de session
 
 1. Vérifications : `npm run lint && npm run format:check`, `npm run test:ui`, `npm test`, `npm run test:content` si tu
