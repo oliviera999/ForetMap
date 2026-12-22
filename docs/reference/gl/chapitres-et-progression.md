@@ -113,9 +113,10 @@ chaque lecteur présent gagne une gemme ; l'équipe qui l'a trouvée ne gagne ri
 par tous. **Le carnet complet** (toutes les pages tenues) donne une gemme à toute la classe et fait reculer le voile,
 une seule fois. En marge, les Lettres validées des élèves.
 
-Chaque élève garde aussi son **carnet personnel** (« Mes pages »), où les pages trouvées ou tenues en sa présence sont
-notées, et qui le suit d'un chapitre à l'autre. Trois filtres : « Toutes », « Trouvées », « Endormies » (les pages
-qui dorment encore ; rien n'y est dit « verrouillé »).
+Chaque élève garde aussi son **carnet personnel** (« Mes pages ») : les pages de son équipe, et celles que la classe
+partage (lues par le Passeur, tenues par la caravane, offertes par une autre équipe, arrivées avec le prologue), même
+s'il était absent. Il le suit d'un chapitre à l'autre. Recevoir une page ne donne rien : ni gemme, ni badge. Trois
+filtres : « Toutes », « Trouvées », « Endormies » (les pages qui dorment encore ; rien n'y est dit « verrouillé »).
 
 **Les pages d'ouverture.** Quelques pages ne se méritent pas : elles posent la situation (la boîte confiée à la
 classe, le pacte du seuil…). Chaque équipe les reçoit au démarrage de la partie, sans question et sans coût. Une case de la fiche de chaque page, dans l'éditeur du carnet de Sélène (onglet « Contenus »), la fait entrer ou

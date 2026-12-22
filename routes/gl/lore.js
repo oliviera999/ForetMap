@@ -472,7 +472,7 @@ router.put(
       page &&
       !isCopisteFeuillet(page) &&
       (await loadPlayerFeuilletStates(db, playerId)).has(String(page.feuillet_code));
-    if (!possedee) return res.status(404).json({ error: 'Feuillet introuvable' });
+    if (!possedee) return res.status(404).json({ error: 'Page introuvable' });
 
     const { variante, index, gameId } = req.body;
     const gardee = await pagePhrases.garderPhrase(db, {
