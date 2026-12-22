@@ -2,7 +2,7 @@
 
 - **L'élève lit le texte de Sélène** : « Mes pages » et toutes les réponses de l'API servent `texte` et son résumé
   `texteAccessible`, entiers, avec la source et l'équipe d'origine de la page. Les notes d'auteur (`visageLabel`,
-  `usageNote`, `lienNote`) ne partent plus sur l'appareil d'un élève.
+  `usageNote`, `lienNote`) et le mode d'apparition (`modeApparition`) ne partent plus sur l'appareil d'un élève.
 - **Le Passeur** : la page lue au souffle entre, lue, dans le carnet de toutes les équipes et de chaque élève, absents
   compris. Reçue, jamais gagnée : aucune gemme, aucun badge.
 - **Le prologue** (chapitre 1) : les huit pages `ep-IV-*` arrivent chacune la veille de s'en servir, au rythme de

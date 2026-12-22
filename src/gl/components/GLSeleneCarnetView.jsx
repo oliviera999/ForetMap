@@ -141,6 +141,7 @@ export function GLSeleneCarnetView({
 
   const active = items.find((item) => item.feuilletCode === activeCode) || null;
   const activeLocked = !!active && active.progressStatus === 'locked' && !isMj;
+  // Le mode d'apparition n'est servi qu'au prof (DEC-188) : la page d'un élève n'a pas d'habillage.
   const modeClass = active?.modeApparition
     ? `gl-feui-${String(active.modeApparition).replace(/_/g, '-')}`
     : '';

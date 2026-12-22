@@ -155,7 +155,13 @@ test('Joueur : le texte d’une page trouvée n’est jamais coupé, même pâli
   }
 });
 
-test('Joueur : aucune note d’auteur (visageLabel, usageNote, lienNote), trouvée ou non ; le prof les garde', async () => {
+test('Joueur : ni note d’auteur, ni mode d’apparition, page trouvée ou non ; le prof les garde', async () => {
+  // DEC-184 et DEC-188 : le mode d'apparition d'une page peut porter un mot interdit à l'élève.
+  await execute(
+    "UPDATE gl_lore_feuillets SET mode_apparition = 'corbeau' WHERE feuillet_code IN (?, ?)",
+    [codeInBiome, codeFound],
+  );
+  const PROF_SEUL = ['visageLabel', 'usageNote', 'lienNote', 'modeApparition'];
   const lire = async (token) =>
     (
       await request(app)
@@ -166,12 +172,21 @@ test('Joueur : aucune note d’auteur (visageLabel, usageNote, lienNote), trouv�
   const eleve = await lire(playerToken);
   assert.ok(eleve.length >= 2);
   for (const item of eleve) {
-    for (const champ of ['visageLabel', 'usageNote', 'lienNote']) {
+    for (const champ of PROF_SEUL) {
       assert.ok(!(champ in item), `${item.feuilletCode} : ${champ}`);
     }
   }
+  for (const code of [codeInBiome, codeFound]) {
+    const une = await request(app)
+      .get(`/api/gl/lore/feuillets/${code}`)
+      .set('Authorization', `Bearer ${playerToken}`)
+      .expect(200);
+    assert.ok(!JSON.stringify(une.body).includes('corbeau'), code);
+  }
+  assert.ok(!JSON.stringify(eleve).includes('corbeau'));
   const prof = (await lire(adminToken)).find((i) => i.feuilletCode === codeFound);
-  for (const champ of ['visageLabel', 'usageNote', 'lienNote']) assert.ok(champ in prof, champ);
+  for (const champ of PROF_SEUL) assert.ok(champ in prof, champ);
+  assert.strictEqual(prof.modeApparition, 'corbeau');
 });
 
 test('Joueur : GET :code hors biome → 404, non trouvé dans le biome → aperçu, trouvé → contenu', async () => {

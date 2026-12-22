@@ -44,7 +44,11 @@ async function etudier(ctx, player, code) {
     .send({ confirm: true, gameId: ctx.game.id });
   assert.equal(res.status, 200, JSON.stringify(res.body));
   assert.equal(res.body.success, true);
-  return res.body.feuilletRevealed?.feuilletCode || null;
+  // DEC-188 : les pages de cette série ont le mode « corbeau » ; l'élève n'en reçoit rien.
+  assert.ok(!JSON.stringify(res.body).includes('corbeau'), 'aucun mot interdit dans la réponse');
+  const page = res.body.feuilletRevealed;
+  if (page) assert.ok(!('modeApparition' in page));
+  return page?.feuilletCode || null;
 }
 
 async function pageDeSerie(code, plateau, { liasse = 'V', ouverture = 0, ordre = 0 } = {}) {
@@ -53,7 +57,7 @@ async function pageDeSerie(code, plateau, { liasse = 'V', ouverture = 0, ordre =
     `INSERT INTO gl_lore_feuillets (feuillet_code, type, titre, texte, biome_slug, plateau_number, liasse,
         mode_apparition, ordre_voyage, lien_canal, lien_pays, lien_ordre_recit, offert_ouverture,
         statut, created_at, updated_at)
-     VALUES (?, 'feuillet', ?, 'La forêt respire.', ?, ?, ?, 'carnet_route', 990, 'espece_pays', ?, ?, ?, 'actif', NOW(), NOW())`,
+     VALUES (?, 'feuillet', ?, 'La forêt respire.', ?, ?, ?, 'corbeau', 990, 'espece_pays', ?, ?, ?, 'actif', NOW(), NOW())`,
     [code, `Page ${code}`, biome, plateau, liasse, biomeToPays(biome), ordre, ouverture],
   );
 }
