@@ -37,6 +37,7 @@ const { issueProjectionToken, revokeProjectionToken } = require('../../../lib/gl
 const { requireTenirGame } = require('./tenir');
 const { phraseLaPlusGardee } = require('../../../lib/glPagePhrases');
 const glRecit = require('../../../lib/glRecit');
+const { pagesOffertes } = require('../../../lib/glPageOfferte');
 const { DICE_SIDES } = require('../../../lib/glDiceRoll');
 const glRandom = require('../../../lib/glRandom');
 const { awardGlManualToTeam } = require('../../../lib/glRewardsHooks');
@@ -394,6 +395,10 @@ router.get(
       // à la console (« Montrer ») ; le contenu vient de `GET /tenir/recit`.
       ...(staff || projection
         ? { recit: await glRecit.resumeDuRecit(db, { game, resolved }) }
+        : {}),
+      // Au camp (chapitre clos) : les pages offertes à la caravane, dites à la projection.
+      ...((staff || projection) && String(game.status) === 'ended'
+        ? { pagesOffertes: await pagesOffertes(db, gameId) }
         : {}),
       // File unique du prof (lot 2) : le compteur reste visible depuis tout l'écran du tour.
       ...(staff

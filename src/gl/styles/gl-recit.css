@@ -1,0 +1,255 @@
+/*
+ * Le récit en planches (chantier G&L « pages », lot recit-1, DEC-167, DEC-170, DEC-186). Feuille
+ * chargée à la demande avec `components/tenir/GLRecitPlanches.jsx` : la projection quand un moment
+ * se joue, « Le récit » d'un compte.
+ *
+ * L'image se voit entière (`object-fit: contain`), sur la nuit d'une salle ; le texte est toujours
+ * sur du parchemin, encre foncée (AA). Sans image, le texte seul sur sa feuille.
+ */
+.gl-recit,
+.gl-recit-liste {
+  --gl-recit-papier: var(--gl-parchemin, #f2e8d5);
+  --gl-recit-encre: var(--gl-encre, #2a2018);
+  --gl-recit-filet: var(--gl-filet, #b8933f);
+}
+.gl-recit {
+  position: fixed;
+  inset: 0;
+  z-index: var(--fm-z-panel);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 1.6vh;
+  box-sizing: border-box;
+  padding: 2vh 2.5vw;
+  background: #17110b;
+  color: var(--gl-recit-encre);
+  cursor: pointer;
+  animation: gl-recit-parait 0.5s ease-out both;
+}
+@keyframes gl-recit-parait {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Une scène : l'image entière, puis son texte sur un bandeau de parchemin. */
+.gl-recit__scene {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 1.6vh;
+  min-height: 0;
+}
+.gl-recit__image {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+}
+.gl-recit__image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.gl-recit__texte {
+  box-sizing: border-box;
+  justify-self: center;
+  width: min(100%, 46em);
+  margin: 0;
+  padding: 0.5em 1em;
+  border: 2px solid var(--gl-recit-filet);
+  border-radius: 10px;
+  background: var(--gl-recit-papier);
+  color: var(--gl-recit-encre);
+  font-size: clamp(22px, 2.5vw, 48px);
+  line-height: 1.32;
+  text-align: center;
+  text-wrap: balance;
+}
+.gl-recit__scene--texte {
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+}
+.gl-recit__scene--texte .gl-recit__texte {
+  width: min(100%, 24em);
+  padding: 1.6em 1.8em;
+  font-size: clamp(26px, 3.4vw, 64px);
+}
+
+/* Une page : la feuille de parchemin, étirée par son milieu (ses bords et sa plume restent). */
+.gl-recit__page,
+.gl-recit__phrase,
+.gl-recit-liste__page {
+  box-sizing: border-box;
+  border: 1px solid var(--gl-recit-filet);
+  border-radius: 6px;
+  background: var(--gl-recit-papier);
+  color: var(--gl-recit-encre);
+}
+.gl-recit__page.has-feuille,
+.gl-recit-liste__page.has-feuille {
+  border: 0 solid transparent;
+  border-radius: 0;
+  background: none;
+  border-image: var(--gl-recit-feuille) 90 230 270 90 fill / 40px 102px 120px 40px stretch;
+}
+.gl-recit__page {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 1.2vh;
+  justify-self: center;
+  width: min(100%, 76rem);
+  min-height: 0;
+  padding: 3.4vh 4vw 3.4vh 4.4vw;
+}
+.gl-recit__page-titre {
+  margin: 0;
+  color: inherit;
+  font-family: var(--gl-font-heading, serif);
+  font-size: clamp(24px, 2.8vw, 52px);
+  line-height: 1.15;
+  text-align: center;
+}
+.gl-recit__page-texte {
+  min-height: 0;
+  overflow: auto;
+  line-height: 1.38;
+}
+.gl-recit__page.is-longue .gl-recit__page-texte {
+  column-count: 2;
+  column-gap: 2.4em;
+  column-fill: auto;
+}
+.gl-recit__page:not(.is-longue) .gl-recit__page-texte {
+  display: grid;
+  align-content: center;
+  justify-content: center;
+}
+.gl-recit__page:not(.is-longue) .gl-page-texte {
+  max-width: 34em;
+}
+.gl-recit__page-texte .gl-page-texte p {
+  margin: 0 0 0.7em;
+}
+.gl-recit__page-texte .gl-page-texte p:last-child {
+  margin-bottom: 0;
+}
+
+/* « Suite » et « Passer » : en bas à droite, jamais sur l'image ni sur le texte. */
+.gl-recit__gestes {
+  display: flex;
+  gap: 1em;
+  align-items: center;
+  justify-content: flex-end;
+}
+.gl-recit__passer {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 1em;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #e4d8c3;
+  font: inherit;
+  font-size: 18px;
+  cursor: pointer;
+}
+.gl-recit__passer:hover {
+  text-decoration: underline;
+}
+.gl-recit__suite.gl-btn {
+  min-width: 7em;
+  min-height: 52px;
+  font-size: 20px;
+}
+.gl-recit__passer:focus-visible,
+.gl-recit__suite.gl-btn:focus-visible {
+  outline: 3px solid #ffd98a;
+  outline-offset: 3px;
+}
+
+/* La phrase gardée. */
+.gl-recit__phrase {
+  align-self: center;
+  justify-self: center;
+  width: min(100%, 24em);
+  max-height: 100%;
+  margin: 0;
+  padding: 1.1em 1.5em 1.2em;
+  overflow: auto;
+  border-width: 2px;
+  border-radius: 10px;
+  font-size: clamp(24px, 3.2vw, 60px);
+  line-height: 1.32;
+  text-align: center;
+}
+.gl-recit__phrase figcaption {
+  margin-bottom: 0.7em;
+  font-family: var(--gl-font-heading, serif);
+  font-size: 0.72em;
+}
+.gl-recit__phrase blockquote {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-style: italic;
+  text-wrap: balance;
+}
+.gl-recit__phrase p {
+  margin: 0.8em 0 0;
+  font-size: 0.72em;
+}
+
+/* « Le récit » d'un compte : une planche sous l'autre. */
+.gl-recit-liste {
+  display: grid;
+  gap: 1.6rem;
+  max-width: 52rem;
+}
+.gl-recit-liste__moment {
+  display: grid;
+  gap: 1.1rem;
+}
+.gl-recit-liste__moment > h3 {
+  margin: 0;
+}
+.gl-recit-liste__scene {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--gl-recit-filet);
+  border-radius: 10px;
+  background: var(--gl-recit-papier);
+  color: var(--gl-recit-encre);
+}
+.gl-recit-liste__scene img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.gl-recit-liste__scene figcaption {
+  margin: 0;
+  padding: 0.7rem 1rem 0.8rem;
+  color: inherit;
+  font-size: 1.0625rem;
+  font-style: normal;
+  line-height: 1.5;
+  text-align: start;
+}
+.gl-recit-liste__page {
+  padding: 1.6rem 1.8rem 1.8rem;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+.gl-recit-liste__page.has-feuille {
+  padding: 1.8rem 1.8rem 2.6rem;
+}
+.gl-recit-liste__page h4 {
+  margin: 0 0 0.6rem;
+  color: inherit;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gl-recit {
+    animation: none;
+  }
+}

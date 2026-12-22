@@ -14,6 +14,7 @@ import { GLTeamSpiritPanel } from './GLTeamSpiritPanel.jsx';
 import { GLTourJournal } from './GLTourJournal.jsx';
 import { GLClassLinkPanel } from './GLClassLinkPanel.jsx';
 import { GLRolesDuJourConsole } from '../tenir/GLRolesDuJourConsole.jsx';
+import { GLRecitConsole } from './GLRecitConsole.jsx';
 import { GLDemandesPanel } from './GLDemandesPanel.jsx';
 import { GLProjectionLink } from './GLProjectionLink.jsx';
 import { numeroCase } from '../../../shared/glCaseNumeroCore.js';
@@ -760,6 +761,12 @@ export function GLTourScreen({
           }}
         />
       ) : null}
+      {/* Le récit (lot recit-1, DEC-170) : la projection rejoue un moment ouvert. */}
+      <GLRecitConsole
+        recit={tourApi.tour?.recit || null}
+        busy={tourApi.busy}
+        onMontrer={(moment) => act(() => tourApi.montrerRecit(moment))}
+      />
 
       <div className="gl-tour-screen__layout">
         <main className="gl-tour-screen__main">

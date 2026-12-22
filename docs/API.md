@@ -699,6 +699,9 @@ contrôlé** : aucune route ne lit un rôle pour accorder ou refuser un geste.
 - `GET /api/gl/games/:id/tenir/tour` : pour le prof et la projection seulement, `recit` = `[{ moment, montre,
   demandes }]` — les moments **ouverts** du récit qui ont une planche (lot recit-1) ; leur contenu vient de
   `GET …/tenir/recit`.
+- `GET /api/gl/games/:id/tenir/tour` : chapitre clos, pour le prof et la projection seulement, `pagesOffertes`
+  = `[{ titre, equipe }]`, dans l'ordre des offres (lot recit-1, la ligne du camp) ; une page dont le titre se tait
+  n'y figure pas.
 - `GET /api/gl/games/:id/tenir/tour` : chaque équipe porte `effectif` (élèves qui ont un rôle ce
   jour, servi à tous) et `rolesDuJour` = `[{ playerId, role, prenom }]` (une ligne par rôle,
   dans l'ordre gestionnaire, eclaireur, operateur, secretaire, assistant ; `prenom` = prénom,

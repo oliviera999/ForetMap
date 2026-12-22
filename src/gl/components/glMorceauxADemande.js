@@ -74,6 +74,12 @@ export const GLPlateauMapEditorPanelADemande = nomme(
   'GLPlateauMapEditorPanel',
 );
 
+// Le récit en planches (lot recit-1) : trois pièces du même module, à la projection et au Carnet.
+const chargerRecitPlanches = () => import('./tenir/GLRecitPlanches.jsx');
+export const GLRecitPlanchesADemande = nomme(chargerRecitPlanches, 'GLRecitPlanches');
+export const GLPhraseGardeeADemande = nomme(chargerRecitPlanches, 'GLPhraseGardee');
+export const GLRecitListeADemande = nomme(chargerRecitPlanches, 'GLRecitListe');
+
 // Onglets d'un compte et écrans d'un autre appareil.
 export const GLNatureViewADemande = nomme(() => import('./GLNatureView.jsx'), 'GLNatureView');
 export const GLCarnetViewADemande = nomme(() => import('./GLCarnetView.jsx'), 'GLCarnetView');

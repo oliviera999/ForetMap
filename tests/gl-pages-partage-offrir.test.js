@@ -157,6 +157,26 @@ test('le prof offre pour une équipe ; deux gestes simultanés ne font qu’une 
   assert.equal((await offres()).length, 2);
 });
 
+test('au camp : le tour dit les pages offertes au prof, jamais à un élève', async () => {
+  const lireTour = (token) =>
+    request(app).get(`/api/gl/games/${ctx.game.id}/tenir/tour`).set(auth(token));
+  assert.equal('pagesOffertes' in (await lireTour(ctx.adminToken)).body, false, 'pas avant');
+  await db.execute("UPDATE gl_games SET status = 'ended' WHERE id = ?", [ctx.game.id]);
+  try {
+    const { body } = await lireTour(ctx.adminToken);
+    const noms = ctx.teams.map((t) => t.name);
+    assert.ok(body.pagesOffertes.length >= 1);
+    assert.equal(new Set(body.pagesOffertes.map((o) => o.titre)).size, body.pagesOffertes.length);
+    for (const o of body.pagesOffertes) {
+      assert.deepEqual(Object.keys(o), ['titre', 'equipe']);
+      assert.ok(o.titre && noms.includes(o.equipe));
+    }
+    assert.equal('pagesOffertes' in (await lireTour(donneur.token)).body, false);
+  } finally {
+    await db.execute("UPDATE gl_games SET status = 'live' WHERE id = ?", [ctx.game.id]);
+  }
+});
+
 test('hors de la partie : refusé', async () => {
   const autre = await createTenirGame({ stamp: `${stamp}x`, playerCount: 1 });
   assert.equal((await offrir(FICHE, autre.players[0].token)).status, 403);
