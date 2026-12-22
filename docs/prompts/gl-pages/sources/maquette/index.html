@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lire une page de Sélène</title>
+<meta name="claude:search" content="Maquette du jeu Gnomes et Licornes. On dénoue une page roulée, on la lit morceau par morceau, on garde une phrase, on l'offre à la caravane. Trois façons de faire arriver la page, le récit en planches illustrées et quatre fonds de table, un par monde.">
+<link href="https://fonts.googleapis.com/css2?family=Caudex:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--nuit:#1d130c;--bois:#2b1d13;--papier:#f2e8d5;--encre:#2a2018;--doux:#5a4a3a;--or:#d9b566;--fil:#f0c860}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--nuit);color:var(--papier);font:17px/1.55 Caudex,Georgia,serif;overflow-x:clip}
+h1,h2{font-weight:700;line-height:1.1;margin:0}h1{font-size:clamp(28px,5vw,42px)}h2{font-size:clamp(25px,4vw,36px)}
+p{margin:0}.l{max-width:1180px;margin:auto;padding:0 16px}
+button{font:inherit;color:inherit;cursor:pointer;min-height:48px}
+:focus-visible{outline:3px solid var(--fil);outline-offset:3px}
+.or{background:linear-gradient(#e8cc8a,#d2ad5c 55%,#b8933f);color:#3a2a10;border:1px solid #8a6a26;border-radius:9px;padding:9px 20px;font-weight:700;box-shadow:0 3px 8px #0007}
+.clair{background:none;border:0;color:var(--doux);text-decoration:underline;padding:9px 12px}
+.choix{display:flex;flex-wrap:wrap;gap:8px}.choix button{background:#3a281b;border:1px solid #6b4a2b;border-radius:9px;padding:9px 15px}
+.choix button[aria-pressed=true]{background:var(--papier);color:var(--encre);border-color:var(--papier);font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.tete{padding-block:20px 14px;display:flex;flex-wrap:wrap;gap:6px 26px;align-items:end}.tete p{color:#d8c8ae;max-width:64ch}
+.table{position:relative;height:min(82vh,760px);min-height:560px;background:center/cover;overflow:hidden;transition:background-image .5s;box-shadow:inset 0 0 90px #000a}
+.defile{position:absolute;inset:0;overflow-y:auto;padding:26px 14px 110px;scrollbar-width:thin}
+.rouleau{position:absolute;left:50%;top:42%;width:min(620px,88vw);transform:translate(-50%,-50%);background:none;border:0;padding:0;filter:drop-shadow(0 14px 16px #000a);animation:pose .7s cubic-bezier(.2,.9,.3,1.1)}
+.rouleau img{width:100%;display:block}.rouleau span,.appel{display:inline-block;margin-top:20px;background:var(--papier);color:var(--encre);border-radius:9px;padding:9px 18px;font-weight:700}
+@keyframes pose{from{transform:translate(-50%,-90%) rotate(-5deg);opacity:0}}
+.page{position:relative;width:min(600px,100%);margin:0 auto;color:var(--encre);filter:drop-shadow(0 16px 20px #000b)}
+.papier{position:relative;background:url(../images/table/GL_page_feuille_nue.webp) center/100% 100%;padding:40px clamp(26px,7vw,58px) 34px;overflow:hidden}
+.voie{color:var(--doux);font-size:15.5px}.papier h2{font-size:clamp(23px,4vw,29px);margin:5px 0 16px}
+.bloc{margin-bottom:15px;font-size:18.5px;line-height:1.6}
+.deroule{display:grid;grid-template-rows:0fr;transition:grid-template-rows .9s cubic-bezier(.3,.7,.3,1)}.deroule.vu{grid-template-rows:1fr}.deroule>div{overflow:hidden}
+.bas{display:block;width:106%;margin:-16px -3% 0;background:none;border:0;padding:0;position:relative}.bas img{width:100%;display:block}
+.bas b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#f7efdf;color:var(--encre);border:1px solid #b79a6a;border-radius:9px;padding:8px 18px;white-space:nowrap}
+.encre .bloc{animation:ecrit 1.9s linear both;-webkit-mask:linear-gradient(100deg,#000 45%,#0000 55%) 100% 0/230% 100%;mask:linear-gradient(100deg,#000 45%,#0000 55%) 100% 0/230% 100%}
+@keyframes ecrit{from{-webkit-mask-position:100% 0;mask-position:100% 0}to{-webkit-mask-position:0 0;mask-position:0 0}}
+.encre .papier{animation:palie 1.6s both}@keyframes palie{from{filter:grayscale(1) brightness(1.12) contrast(.7)}}
+.tombe{animation:tombe 1.5s cubic-bezier(.3,.6,.3,1) both .5s}@keyframes tombe{0%{transform:translate(60%,-120%) rotate(28deg) scale(.7)}45%{transform:translate(-12%,-40%) rotate(-13deg) scale(.86)}75%{transform:translate(5%,-9%) rotate(6deg)}100%{transform:none}}
+.ombre{position:absolute;width:360px;left:-380px;top:6%;opacity:.5;filter:blur(9px);animation:vole 1.9s ease-in both;pointer-events:none}@keyframes vole{to{transform:translate(calc(100vw + 760px),180px) rotate(9deg)}}
+.phrase{cursor:pointer;border-radius:3px;padding:2px 0}.garde .phrase:hover{background:#d9b56655}.phrase.or1{background:linear-gradient(#0000 78%,#d9a92f 78% 92%,#0000 92%);font-weight:700}
+.fin{border-top:1px solid #5a3b2559;padding-top:15px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.fin p{flex:1 1 100%;font-weight:700}
+.marque{position:absolute;right:26px;bottom:24px;width:46px;opacity:.75}@media(max-width:600px){.marque{display:none}}
+.reglages{padding-block:16px 40px;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr))}.reglages p{margin-bottom:7px;color:#d8c8ae}
+</style>
+<main>
+<div class="l tete"><h1>Lire une page de Sélène</h1><p>Maquette à essayer : dénoue la page, déroule-la, garde une phrase.</p></div>
+<div class="table" id="table"><div class="defile" id="defile"></div></div>
+<div class="l reglages">
+<div><p>Comment la page arrive</p><div class="choix" id="voies"></div></div>
+<div><p>Dans quel monde</p><div class="choix" id="mondes"></div></div>
+</div>
+
+<style>
+.recit{background:#0f0a07;padding:44px 0 48px}.recit .l{display:grid;gap:16px}
+.recit .txt{color:#d8c8ae;max-width:62ch}
+.film{position:relative;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:12px;scrollbar-width:none;aspect-ratio:16/9;max-height:78vh;background:#000}
+.film figure{flex:0 0 100%;margin:0;scroll-snap-align:start;position:relative;overflow:hidden}
+.film img{width:100%;height:100%;object-fit:cover;display:block}.film .vu img{animation:kb 9s ease-out both}@keyframes kb{from{transform:scale(1.13) translate(2%,1%)}}
+.film figcaption{position:absolute;inset:auto 0 0;padding:70px clamp(16px,5vw,56px) clamp(16px,3vw,34px);background:linear-gradient(#0000,#0a0604e6 62%);font-size:clamp(18px,2.7vw,31px);line-height:1.35;text-shadow:0 2px 6px #000}
+.film small{display:block;color:var(--fil);font-size:max(15px,.55em);margin-bottom:4px}
+.pas{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+@media(max-width:600px){.film{aspect-ratio:4/5}}
+</style>
+<section class="recit"><div class="l">
+<h2>Le récit se vit en classe, en trois moments</h2>
+<p class="txt">Projeté plein écran, lu par le Passeur, moins d'une minute à chaque fois. Rien n'est dit trop tôt : le moment suivant ne s'ouvre que quand la caravane y arrive. Ensuite, chacun le retrouve dans son carnet.</p>
+<div class="film" id="film" tabindex="0" aria-label="Le récit du premier monde"></div>
+<div class="pas"><button class="or" id="avant">Précédente</button><button class="or" id="apres">Suivante</button><span id="ou"></span></div>
+</div></section>
+
+<style>
+.fonds{padding:46px 0 56px;background:var(--bois)}.fonds .l{display:grid;gap:18px}
+.quatre{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr))}.quatre figure,.deux figure{margin:0}.quatre img{width:100%;display:block;border-radius:10px}
+figcaption{padding-top:7px;color:#e3d5bd}
+.deux{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr))}
+.sac{border-radius:12px;padding:20px 22px;height:270px;color:var(--encre);position:relative;background-size:cover}.sac b{font-size:27px;display:block}.sac img{position:absolute;right:18px;bottom:10px;width:150px}
+.v03 img{width:100%;border-radius:12px;display:block}
+</style>
+<section class="fonds"><div class="l">
+<h2>Quatre mondes, quatre tables</h2>
+<p>La table reste la même toute l'année. Ce qui la borde change avec le pays, et le fil doré s'effiloche vers le nord. Le centre reste sombre : le plateau et les cartes s'y posent sans gêne.</p>
+<div class="quatre" id="quatre"></div>
+<h2>« Mon sac » : le titre redevient lisible</h2>
+<div class="deux">
+<figure><div class="sac" style="background-image:url(../../../../../data/gl/medias-table/GL_veillee_toile.webp)"><b>Mon sac</b>Ton voyage avance à ton rythme, même entre deux séances.<img src="../../../../../data/gl/medias-table/GL_sac_gnome_ouvert.webp" alt=""></div><figcaption>Aujourd'hui : encre brune sur toile brune</figcaption></figure>
+<figure><div class="sac" style="background-image:url(../images/table/GL_veillee_toile_claire.webp)"><b>Mon sac</b>Ton voyage avance à ton rythme, même entre deux séances.<img src="../../../../../data/gl/medias-table/GL_sac_gnome_ouvert.webp" alt=""></div><figcaption>Proposé : lin clair, même encre</figcaption></figure></div>
+<h2>La nuit du grand bruit, sans son visage</h2>
+<figure class="v03" style="margin:0"><img src="../images/scenes/GL_recit_feuillet-action_ep-v-03_la-nuit-du-grand-bruit.webp" alt="La nuit, dans la savane, une voyageuse vue de dos et un corbeau regardent passer un éléphant."><figcaption>Image refaite pour la page V-03. L'image en ligne montre le visage de Sélène.</figcaption></figure>
+</div></section>
+</main>
+
+<script>{
+const $=i=>document.getElementById(i);
+const P={
+1:{m:'Tropiques africains',t:"J'ai dormi dans le lit d'un gorille.",x:["Chaque soir, le gorille se fait un lit. Il plie des branches autour de lui, il tasse les feuilles, il se couche. Au matin, il s'en va. Le soir d'après, il en fait un autre, ailleurs. Un lit neuf par nuit.","Hier, j'en ai trouvé un, vide. Rond, épais, bien tassé. J'étais trempée. J'ai attendu longtemps, pour être sûre que personne ne revienne. Puis je me suis couchée dedans.","Le corbeau a fait trois fois le tour du lit. Il l'a regardé, il m'a regardée, et pour la première fois il a eu pour moi une sorte de respect. J'avais pris la place d'un gorille. Dans son métier à lui, c'est du grand art.","Au matin, j'ai cru comprendre pourquoi ce lit n'avait pas servi deux fois. Les gorilles font souvent leurs besoins dedans avant de partir.","Le corbeau le savait. Le corbeau avait dormi sur une branche."]},
+2:{m:'Aride chaud',t:"Ce que le sable a écrit cette nuit.",x:["Très tôt, avant le vent, le sable se lit comme une page.","Des marques par deux, loin les unes des autres : une gerboise, qui voyage par bonds. Des traits en biais, rangés comme les barreaux d'une échelle : une vipère à cornes, qui avance de côté. Et des pattes rondes, aux bords flous, parce qu'il a du poil jusque sous les pieds : un fennec.","Le fennec venait droit vers mon sac de croûtons. À deux pas du sac, il s'était arrêté. Puis il était reparti, en courant.","Entre le sac et lui, il y avait d'autres traces. Trois doigts devant, un derrière. Elles allaient, elles revenaient, elles repartaient. Toute la nuit, on aurait dit.","J'ai regardé le corbeau. Il dormait, ou il faisait très bien semblant."]},
+3:{m:'Tempéré atlantique',t:"Un merle, en plein automne.",x:["Ce matin, un merle a chanté.","Je me suis arrêtée net. Depuis des jours, la forêt ne disait plus rien. Et là, trois notes rondes, puis une roulade. J'ai posé mon sac pour mieux écouter.","J'ai levé la tête. Pas de merle. Le corbeau, sur une branche basse, le bec à peine ouvert. C'était lui. Les corbeaux savent imiter.","Il chantait très mal. C'était le plus beau chant de l'automne.","Je lui ai demandé de recommencer. Il a poussé son cri de tous les jours et il est parti, vexé d'avoir été entendu."]},
+4:{m:'Grand Nord',t:"Quelque part dans le froid. Une bête que je n'oublierai pas.",x:["Un matin, dans la brume, une forme énorme et pâle s'est avancée. C'était un ours, mais un ours blanc, exactement de la couleur de la neige. On ne le voyait que lorsqu'il bougeait.","Il m'a regardée longtemps. J'ai cru que c'était la fin pour moi.","Il a reniflé. Il a décidé que je ne valais pas la peine. Et il est reparti, lentement.","Le corbeau, qui s'était tu (ce qui est très rare), a attendu que l'ours soit loin pour lui lancer une insulte. Très courageux, mon corbeau… une fois le danger parti."]}};
+const V={rouleau:['Le rouleau','Ta fiche mène à cette page.'],encre:["L'encre revient",'Un défi de la Trame mène à cette page.'],oiseau:["L'oiseau la dépose",'Trouvée par ton équipe.']};
+let monde=1,voie='rouleau',n=0;const D=$('defile'),T=$('table');
+const doux=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
+const phrases=s=>s.split(/(?<=[.!?…])\s+(?=[A-ZÀ-Ý«])/).map(q=>`<span class="phrase">${q}</span>`).join(' ');
+function choix(id,o,cur,f){$(id).innerHTML=Object.entries(o).map(([k,v])=>`<button data-k="${k}" aria-pressed="${k==cur()}">${v}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;f(b.dataset.k);for(const c of $(id).children)c.setAttribute('aria-pressed',c===b);arrive();T.scrollIntoView({block:'center',behavior:doux()})}}
+function arrive(){n=0;D.scrollTop=0;T.querySelector('.ombre')?.remove();T.style.backgroundImage=`url(../images/table/GL_table_p${monde}${T.clientWidth<T.clientHeight?'_portrait':''}.webp)`;
+ if(voie==='rouleau'){D.innerHTML='<button class="rouleau" id="noeud"><img src="../images/table/GL_page_rouleau.webp" alt=""><span>Dénouer la page</span></button>';$('noeud').onclick=()=>ouvre();return}
+ if(voie==='oiseau')T.insertAdjacentHTML('beforeend','<svg class="ombre" viewBox="0 0 200 110" aria-hidden="true"><path d="M100 48C82 20 44 6 4 14c26 6 38 16 46 28-10 0-18 4-24 10 22-2 44 4 60 16l-8 28 18-10 8 14 6-15 18 8-12-26c18-10 40-14 80-8-10-8-20-12-30-12 10-10 22-16 34-18-42-12-78-2-100 19z"/></svg>');
+ ouvre()}
+function ouvre(){const p=P[monde];D.innerHTML=`<article class="page ${voie==='encre'?'encre':voie==='oiseau'?'tombe':''}" id="page"><div class="papier"><p class="voie">${V[voie][1]}</p><h2>${p.t}</h2><div id="corps"></div><div id="fin"></div></div><button class="bas" id="suite"><img src="../images/table/GL_page_rouleau_ouvert.webp" alt=""><b>Dérouler la suite</b></button></article>`;
+ $('suite').onclick=suite;suite()}
+function suite(){const x=P[monde].x;$('corps').insertAdjacentHTML('beforeend',`<div class="deroule"><div><p class="bloc">${phrases(x[n])}</p></div></div>`);const d=$('corps').lastElementChild;d.offsetHeight;d.classList.add('vu');n++;
+ if(n>=x.length){$('suite').remove();fin()}
+ setTimeout(()=>{if(n>1)($('suite')||$('fin')).scrollIntoView({block:'end',behavior:doux()})},n>1?450:0)}
+function fin(){$('page').classList.add('garde');$('fin').innerHTML='<div class="fin"><p>Touche la phrase que tu veux garder.</p></div>';
+ $('corps').onclick=e=>{const s=e.target.closest('.phrase');if(!s)return;$('corps').querySelectorAll('.or1').forEach(q=>q.classList.remove('or1'));s.classList.add('or1');
+ $('fin').innerHTML='<div class="fin"><p>Gardée. Elle est dans ton carnet.</p><button class="or" id="offre">Offrir à la caravane</button><button class="clair" id="ferme">Fermer</button></div><img class="marque" src="../images/table/GL_page_marque_plume.webp" alt="">';
+ $('offre').onclick=()=>{$('offre').remove();$('fin').querySelector('p').textContent='Offerte. Toute la caravane peut la lire.'};$('ferme').onclick=arrive;$('fin').scrollIntoView({block:'end',behavior:doux()})}}
+choix('voies',Object.fromEntries(Object.entries(V).map(([k,v])=>[k,v[0]])),()=>voie,k=>voie=k);
+choix('mondes',Object.fromEntries(Object.entries(P).map(([k,v])=>[k,v.m])),()=>monde,k=>monde=+k);
+arrive();
+const R=[['Le chapitre s\'ouvre','savane-emerveillement','D\'abord la jungle, où le jour s\'éteint sous les feuilles. Puis la savane, dorée, sous un ciel sans hiver.'],['Le chapitre s\'ouvre','le-carnet-dans-la-savane','Sélène a commencé ici. Les pages de son carnet se sont dispersées dans le paysage.'],['Le chapitre s\'ouvre','page-se-recolore','Un peuple trouve une page. L\'autre la tient. C\'est ensemble que le carnet reprend ses couleurs.'],['En route','point-d-eau-tari','Au cœur de la jungle, un point d\'eau a tari. Personne ne sait pourquoi. La plus vieille des éléphantes, elle, se souvient d\'un autre chemin.'],['Au camp','lecture-du-carnet-nuit','À la nuit tombée, on ouvre le carnet. Des pages tiennent. D\'autres pâlissent encore. Demain, la route continue vers le nord.']];
+const F=$('film');F.innerHTML=R.map(r=>`<figure><img src="img/scene_${r[1]}.webp" alt=""><figcaption><small>${r[0]}</small>${r[2]}</figcaption></figure>`).join('');
+let k=0;const va=i=>{k=Math.max(0,Math.min(R.length-1,i));F.scrollTo({left:k*F.clientWidth,behavior:doux()})};
+const io=new IntersectionObserver(es=>es.forEach(e=>{e.target.classList.toggle('vu',e.isIntersecting);if(e.isIntersecting){k=[...F.children].indexOf(e.target);$('ou').textContent=`${k+1} sur ${R.length}`}}),{root:F,threshold:.6});[...F.children].forEach(f=>io.observe(f));
+$('avant').onclick=()=>va(k-1);$('apres').onclick=()=>va(k+1);F.onkeydown=e=>{if(e.key==='ArrowRight'){e.preventDefault();va(k+1)}if(e.key==='ArrowLeft'){e.preventDefault();va(k-1)}};
+$('quatre').innerHTML=Object.entries(P).map(([i,p])=>`<figure><img src="../images/table/GL_table_p${i}.webp" alt="Table de bois bordée de choses du pays"><figcaption>${p.m}</figcaption></figure>`).join('');
+}</script>
+</body></html>
