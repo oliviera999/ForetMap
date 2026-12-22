@@ -677,8 +677,8 @@
 .gl-auth.gl-table .gl-auth-card {
   max-width: 680px;
 }
-/* « Vos données » et la version : jamais sur le bois, une étiquette de parchemin. */
-.gl-auth.gl-table :is(.gl-auth-privacy, .gl-auth-version) {
+/* « Vos données » : jamais sur le bois, une étiquette de parchemin. */
+.gl-auth.gl-table .gl-auth-privacy {
   width: fit-content;
   padding: 4px 14px;
   border-radius: var(--gl-radius-pill);
