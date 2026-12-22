@@ -9,6 +9,14 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Sécurité — `mysql2` 3.24.6 → 3.27.0
+
+- Alerte haute [GHSA-f763-mv98-7rv9](https://github.com/advisories/GHSA-f763-mv98-7rv9) : `mysql2` ≤ 3.24.6 permet une
+  injection SQL quand le serveur est en mode `NO_BACKSLASH_ESCAPES`. Le dépôt ne règle pas ce mode, mais l'étape
+  bloquante `npm audit --omit=dev --audit-level=high` de la CI faisait échouer toutes les PR. Plancher de
+  `package.json` monté à `^3.27.0` ; la dépendance `named-placeholders` disparaît (le dépôt n'utilise pas
+  `namedPlaceholders`). Restent deux alertes modérées (`semver`, `uuid` via `exceljs`), sous le seuil bloquant.
+
 ### Interne — test des journaux MCP instable
 
 - `tests/mcp-audits.test.js` (« journaux MCP : liste blanche de champs ») cherchait des nombres témoins (`4242`,
