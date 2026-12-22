@@ -15,13 +15,18 @@ const assert = require('node:assert');
 const { initSchema, execute, queryAll, queryOne, splitSqlStatements } = require('../database');
 
 const MIGRATIONS_DIR = path.join(__dirname, '..', 'migrations');
-const MIGRATION_FILE = (() => {
+function migrationFile(suffixe) {
   const found = fs
     .readdirSync(MIGRATIONS_DIR)
-    .filter((f) => /^\d+_gl_histoire_chapitres\.sql$/.test(f));
-  assert.strictEqual(found.length, 1, 'une seule migration *_gl_histoire_chapitres.sql');
+    .filter((f) => /^\d+_/.test(f) && f.replace(/^\d+_/, '') === suffixe);
+  assert.strictEqual(found.length, 1, `une seule migration *_${suffixe}`);
   return path.join(MIGRATIONS_DIR, found[0]);
-})();
+}
+// Le fichier JSON est l'état après les deux : la seconde (mig-recit-tiers-secret) retire
+// « tiédeur » et « grondement » de ce que la première a posé.
+const MIGRATION_FILES = ['gl_histoire_chapitres.sql', 'gl_recit_tiers_secret.sql'].map(
+  migrationFile,
+);
 const DATA = JSON.parse(
   fs.readFileSync(
     path.join(__dirname, '..', 'data', 'gl', 'histoire', 'histoire-chapitres.json'),
@@ -34,8 +39,9 @@ const stamp = Date.now();
 const createdChapterIds = [];
 
 async function runMigration() {
-  const statements = splitSqlStatements(fs.readFileSync(MIGRATION_FILE, 'utf8'));
-  for (const stmt of statements) await execute(stmt);
+  for (const file of MIGRATION_FILES) {
+    for (const stmt of splitSqlStatements(fs.readFileSync(file, 'utf8'))) await execute(stmt);
+  }
 }
 
 async function snapshot() {

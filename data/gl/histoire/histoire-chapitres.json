@@ -6,7 +6,7 @@
       "plateau": 1,
       "chapter_id_prod": 3,
       "garde_ancien_texte": "votre première arme contre l'Effacement",
-      "story_markdown": "![Le point d'eau tari, au cœur de la jungle.](scene:point-d-eau-tari)\n\n## Chapitre 1 — Tropiques africains\n\n### *Premiers signes du Souffle*\n\n> Page de Sélène, ouverte au seuil du voyage.\n\nDe l'autre côté du miroir, la Trame s'ouvre dans toute son abondance : d'abord la jungle équatoriale, où le jour s'éteint sous la canopée, puis la savane d'or, sous un ciel sans hiver. C'est ici que Sélène a commencé son voyage, et c'est ici que vous reprenez le sien.\n\n![La savane d'or, où le voyage commence.](scene:savane-emerveillement)\n\n**Votre enjeu.** Retrouver vos marques, apprendre à *voir*. Les pages du carnet de Sélène se sont dispersées dans le paysage. Un peuple les trouve, l'autre les tient : c'est ainsi que le carnet se reconstruit.\n\n![Une page reprend ses couleurs.](scene:page-se-recolore)\n\n**Le rebondissement.** Au cœur de la jungle, un point d'eau s'est tari sans raison ; une tiédeur étrange flotte, venue de nulle part. La matriarche des éléphants vous conduit à la première page intacte de Sélène. Puis, sous vos yeux, une page pâlit et s'efface. Il faudra faire vite, et ensemble.\n\n![Penchés sur le carnet, à la nuit tombée.](scene:lecture-du-carnet-nuit)",
+      "story_markdown": "![Le point d'eau tari, au cœur de la jungle.](scene:point-d-eau-tari)\n\n## Chapitre 1 — Tropiques africains\n\n### *Premiers signes du Souffle*\n\n> Page de Sélène, ouverte au seuil du voyage.\n\nDe l'autre côté du miroir, la Trame s'ouvre dans toute son abondance : d'abord la jungle équatoriale, où le jour s'éteint sous la canopée, puis la savane d'or, sous un ciel sans hiver. C'est ici que Sélène a commencé son voyage, et c'est ici que vous reprenez le sien.\n\n![La savane d'or, où le voyage commence.](scene:savane-emerveillement)\n\n**Votre enjeu.** Retrouver vos marques, apprendre à *voir*. Les pages du carnet de Sélène se sont dispersées dans le paysage. Un peuple les trouve, l'autre les tient : c'est ainsi que le carnet se reconstruit.\n\n![Une page reprend ses couleurs.](scene:page-se-recolore)\n\n**Le rebondissement.** Au cœur de la jungle, un point d'eau s'est tari sans raison. La matriarche des éléphants vous conduit à la première page intacte de Sélène. Puis, sous vos yeux, une page pâlit et s'efface. Il faudra faire vite, et ensemble.\n\n![Penchés sur le carnet, à la nuit tombée.](scene:lecture-du-carnet-nuit)",
       "changements": [
         "Scène d'ouverture : la bonne image (point-d-eau-tari) au lieu de scene:1 = carnet-dans-la-savane ; forme markdown au lieu de <img src=\"scene:1\">, que la page élève ne résout pas",
         "Légende en double (ligne en italique sous l'image) retirée : la légende devient celle de la figure",
@@ -15,7 +15,8 @@
         "« Le compte à rebours commence. » → « Il faudra faire vite, et ensemble. » (ton anti-catastrophiste)",
         "Ligne d'auteur « *Tonalité : …* » retirée (note pour le prof, servie aux élèves)",
         "Selene → Sélène ; trois scènes de plus placées dans le texte",
-        "« Le Souffle s'annonce » (verbe d'agent) → « Premiers signes du Souffle » ; légendes sans affirmation de règle"
+        "« Le Souffle s'annonce » (verbe d'agent) → « Premiers signes du Souffle » ; légendes sans affirmation de règle",
+        "« une tiédeur étrange flotte, venue de nulle part » retiré (tiédeur : tiers secret du lexique) ; les retours de LQCM0358 suivent (22/12)"
       ]
     },
     {
@@ -36,11 +37,12 @@
       "plateau": 3,
       "chapter_id_prod": 5,
       "garde_ancien_texte": "il vient du *sud*",
-      "story_markdown": "![La forêt d'automne s'est tue.](scene:foret-automne-le-silence)\n\n## Chapitre 3 — Tempéré atlantique\n\n### *Le Silence*\n\n> Page de Sélène, à demi effacée.\n\nPlus au nord, le monde a ralenti : la forêt de chênes et de hêtres aux quatre saisons bien marquées, puis la lande battue par l'océan.\n\n**Un matin.** La forêt ne chante plus. Plus un oiseau, plus un insecte. À la place, un grondement sourd s'installe, au loin. On voudrait demander au Passeur ce qui se passe. Il ne répond pas : il rend la question.\n\n![Un ciel lourd sur la lande.](scene:menace-grise-horizon)\n\n**Retrouver sa voix.** Là où le silence s'installe, les voix s'éteignent, et avec elles le pouvoir de nommer. On ne garde sa voix qu'à plusieurs : c'est en **nommant ensemble, à voix haute**, le vivant de la lande que les voix reviennent.\n\n![Sur la lande, nommer ensemble, à voix haute.](scene:landes-nommer-ensemble)",
+      "story_markdown": "![La forêt d'automne s'est tue.](scene:foret-automne-le-silence)\n\n## Chapitre 3 — Tempéré atlantique\n\n### *Le Silence*\n\n> Page de Sélène, à demi effacée.\n\nPlus au nord, le monde a ralenti : la forêt de chênes et de hêtres aux quatre saisons bien marquées, puis la lande battue par l'océan.\n\n**Un matin.** La forêt ne chante plus. Plus un oiseau, plus un insecte. Au loin, le ciel est lourd. On voudrait demander au Passeur ce qui se passe. Il ne répond pas : il rend la question.\n\n![Un ciel lourd sur la lande.](scene:menace-grise-horizon)\n\n**Retrouver sa voix.** Là où le silence s'installe, les voix s'éteignent, et avec elles le pouvoir de nommer. On ne garde sa voix qu'à plusieurs : c'est en **nommant ensemble, à voix haute**, le vivant de la lande que les voix reviennent.\n\n![Sur la lande, nommer ensemble, à voix haute.](scene:landes-nommer-ensemble)",
       "changements": [
         "**Garde-fou du renversement spatial** : le paragraphe « Le retournement » disait d'où vient le grondement (« du sud, de derrière vous… vous croyiez marcher vers le Souffle ; il monte de derrière ») et posait « Et si le Souffle venait de chez nous ? ». Retiré : le grondement vient « au loin », le Passeur rend la question sans qu'elle soit écrite",
         "« Le Souffle menace de voler votre voix » et « vous brisez le Silence » (le Silence en adversaire) → « Retrouver sa voix » : là où le silence s'installe, les voix s'éteignent ; en nommant ensemble, elles reviennent",
-        "« quatre saisons franches » → « bien marquées » ; ligne « *Tonalité* » retirée ; Selene → Sélène ; trois scènes placées dans le texte"
+        "« quatre saisons franches » → « bien marquées » ; ligne « *Tonalité* » retirée ; Selene → Sélène ; trois scènes placées dans le texte",
+        "« un grondement sourd s'installe, au loin » → « Au loin, le ciel est lourd. » (grondement : tiers secret du lexique) (22/12)"
       ]
     },
     {
@@ -70,9 +72,9 @@
       "choix_d": "La rivière déborde après un orage.",
       "choix_e": "Les arbres perdent leurs feuilles en une nuit.",
       "reponse_correcte": "C",
-      "feedback_correct": "Oui : un point d'eau qui se vide sans raison, et une tiédeur venue de nulle part. Dans une forêt où il pleut presque tous les jours, c'est un signe que quelque chose cloche.",
+      "feedback_correct": "Oui : un point d'eau qui se vide sans raison. Dans une forêt où il pleut presque tous les jours, c'est un signe que quelque chose cloche.",
       "feedback_a": "Les éléphants restent là : la matriarche guide même les voyageurs. Relis le paragraphe « Le rebondissement ».",
-      "feedback_b": "Il ne neige pas sous l'équateur. Relis ce qui flotte dans l'air, au cœur de la jungle.",
+      "feedback_b": "Il ne neige pas sous l'équateur. Relis ce qui arrive à l'eau, au cœur de la jungle.",
       "feedback_d": "Ce qui se passe au cœur de la jungle est bien plus discret. Relis le début du rebondissement.",
       "feedback_e": "Les arbres de la forêt équatoriale gardent leurs feuilles toute l'année. Relis le rebondissement : qu'est-ce qui a changé ?"
     },
