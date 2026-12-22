@@ -27,7 +27,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-pages-integration
 | `voies-1` | moteur | 1 | — | seuils | Opus | en cours (lancé le 22/12 à 16 h 58) |
 | `fonds-1` | medias | 1 | — | fumée | Opus | en cours (lancé le 22/12 à 16 h 58) |
 | `connexion-1` | connexion | 1 | — | fumée | Opus | à faire |
-| `partage-1` | moteur | 2 | `voies-1` | seuils | Opus | en cours (lancé le 22/12 à 16 h 58) |
+| `partage-1` | moteur | 2 | `voies-1` | seuils | Opus | à faire |
 | `feuille-1` | ecrans | 2 | `partage-1`, `fonds-1` | fumée | Opus | à faire |
 | `carnets-1` | ecrans | 2 | `feuille-1` | fumée | Opus | à faire |
 | `recit-1` | projection | 2 | `partage-1`, `donnees-1` | fumée | Opus | à faire |
