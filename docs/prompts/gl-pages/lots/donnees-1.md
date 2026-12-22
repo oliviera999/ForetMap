@@ -1,7 +1,7 @@
 # Lot `donnees-1` — Les pages en base et la liste du Passeur
 
 Couloir `donnees` · vague 1 · attend : — · banc : fumée · migrations : `mig-pages-selene`, `mig-recit-tiers-secret` · Opus,
-effort moyen. Décisions : `DEC-166`, `DEC-169`, `DEC-175`. Textes : `sources/textes.md`, § 9.
+effort moyen. Décisions : `DEC-166`, `DEC-169`, `DEC-175`, `DEC-187`. Textes : `sources/textes.md`, § 9.
 
 ## Constat (22/12, prod lue par le connecteur)
 
@@ -12,6 +12,8 @@ effort moyen. Décisions : `DEC-166`, `DEC-169`, `DEC-175`. Textes : `sources/te
 - `ep-VII-tourb-1` est à la fois la page de la zone `cz-p3-10` et la première page du Passeur au plateau 3
   (`data/gl/tenir/passeur-plateau4.json`).
 - `ep-VIII-01` n'a aucune voie.
+- `ep-IV-02` dit encore en prod « derrière moi, au sud » : la dernière instruction du même fichier SQL le corrige (`DEC-187`).
+  C'est la seule du fichier qui n'a **pas** été jouée en prod le 22/12.
 - Le récit du monde 1 dit « une tiédeur étrange flotte, venue de nulle part », celui du monde 3 « un grondement sourd
   s'installe, au loin » : tiédeur et grondement sont du tiers `secret` du lexique. Le retour de `LQCM0358` redit la tiédeur.
 

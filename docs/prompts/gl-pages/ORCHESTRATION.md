@@ -5,7 +5,7 @@ lit `REGLES_COMMUNES.md` et sa fiche.
 
 Calé le 22/12/2026 sur `main` = `f081d57` (v1.286.5, servie en prod), dernière migration `414`. Né de l'audit des pages de
 Sélène du 22/12 (`sources/audit-pages.md`), du doc « lire les pages, vivre le récit, refaire les fonds »
-(`sources/lecture-recit-fonds.md`) et des réponses d'Oliv du même jour (`DEC-165` à `DEC-186`). Après le chantier « projection »
+(`sources/lecture-recit-fonds.md`) et des réponses d'Oliv du même jour (`DEC-165` à `DEC-187`). Après le chantier « projection »
 (`docs/prompts/gl-projection/`, fini) : n'en relance rien. Aucune séance jouée en classe à ce jour : **la vague 1 est ce qu'il faut
 avant la première.**
 
@@ -81,8 +81,7 @@ jamais dans le même geste. Les textes d'élève sont dans `sources/textes.md` e
    `npm run build && npm run check:bundle`.
 5. Lis la prod une fois (lecture seule) : `foretmap_health`, `gl_tenir_catalogues status`, `gl_games list`,
    `foretmap_diagnostics` (`restarts_window_hours: 24`) ; par `foretmap_sql_select`, `lien_canal`, `lien_pays`, `lien_ordre_recit` des
-   pages `ep-VI-12` à `-18`, `ep-I-02`, `sc-taiga-corbeau`, `ep-VIII-01`, et le texte d'`ep-IV-02` (Oliv l'a-t-il changé ?
-   `DECISIONS.md`, « En attente d'Oliv », point 1). Note dans `ETAT.md`.
+   pages `ep-VI-12` à `-18`, `ep-I-02`, `sc-taiga-corbeau`, `ep-VIII-01`, et le texte d'`ep-IV-02` (encore « au sud » avant la vague 1, `DEC-187`). Note dans `ETAT.md`.
 6. Committe `ETAT.md` sur l'intégration, pousse, puis lance les lots de la vague 1 (trois au plus en même temps).
 
 ## 4. Lancer un lot
@@ -194,7 +193,7 @@ aussi ForêtMap : tout se limite à G&L.
    - toutes les vagues : dix minutes après le déploiement, `gl_tenir_catalogues` `status` dit **aucun écart** ;
      `https://gl.olution.info/` répond (`foretmap_health`) ;
    - vague 1 : les trois migrations passées (`foretmap_db_status`) ; `passeur-plateau4` à jour (plateau 3 : 8 pages sans
-     `ep-VII-tourb-1` ; plateau 4 : 8 pages) ; `story_markdown` des plateaux 1 et 3 sans « tiédeur » ni « grondement » ; au journal
+     `ep-VII-tourb-1` ; plateau 4 : 8 pages) ; `story_markdown` des plateaux 1 et 3 sans « tiédeur » ni « grondement », `ep-IV-02` sans « au sud » ; au journal
      (`foretmap_tail_logs`), les cinq scènes `replaced` (ou `kept` si Oliv les a changées avant) et les clés `GL_table_p1` à `_p4`,
      `GL_page_*`, `GL_veillee_toile_claire` résolues. **Ouvre les cinq images servies** et vérifie qu'aucune ne montre un visage de
      Sélène ; une seule qui en montre un : question à Oliv tout de suite.

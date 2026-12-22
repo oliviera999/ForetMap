@@ -7,8 +7,7 @@ groupée, une fois par demi-heure au plus. Garde ta boîte mail sous la main (un
 
 1. Lire `DECISIONS.md`, surtout « Positions de l'audit reprises » (`DEC-172`, `DEC-175` à `DEC-186`) et « Choix de Claude ». Fusionner la
    PR du kit vaut accord. Pour retirer une ligne ou un lot : le dire à Claude avant.
-2. Trancher **`ep-IV-02`** (« au sud ») : toute la classe la lira à la veillée 2 (`DECISIONS.md`, « En attente », point 1).
-3. Ouvrir une session Claude Code sur `oliviera999/ForetMap`, droit de pousser, Opus, effort élevé, le connecteur `foretmap` dans la
+2. Ouvrir une session Claude Code sur `oliviera999/ForetMap`, droit de pousser, Opus, effort élevé, le connecteur `foretmap` dans la
    session, et y coller le bloc de `claude/PROMPT_Opus_orchestration_GL_pages.md`, tel quel.
 
 ## Après la vague 1 (avant la première séance)

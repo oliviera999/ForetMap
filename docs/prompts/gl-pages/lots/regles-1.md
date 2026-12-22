@@ -1,7 +1,7 @@
 # Lot `regles-1` — Les règles v4.2, le parcours complet testé, le code mort retiré
 
 Couloir `regles` · **vague 3** · attend : tous les autres · banc : **seuils** · migration : — · Opus, effort élevé.
-Décisions : toutes (`DEC-165` à `DEC-186`).
+Décisions : toutes (`DEC-165` à `DEC-187`).
 
 ## Étapes
 

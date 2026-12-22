@@ -18,6 +18,7 @@ conversation avec Oliv. Heures de Casablanca.
 | `DEC-171` | 22/12, 16 h 17 | « Oui change kes images pour le visage de Séléne » | Les cinq images qui montrent le visage de Sélène sont remplacées (`sources/images/scenes/`). | `fonds-1` |
 | `DEC-173` | 22/12, 15 h 53 | « Il faut que l'ensemble soit esthétique. […] Dailleurs regarde les fonds d'écran de jeu aussi. » | Une table de bois par monde, une toile claire pour « Mon sac », la connexion remise en ordre. | `fonds-1`, `connexion-1` |
 | `DEC-174` | 22/12, 16 h 17 | « On passe à phase d'un prompt orchestrateur pour le code ? » | Ce chantier. | tous |
+| `DEC-187` | 22/12, 16 h 46 | « Ok » (à « j'ai vu très loin une colline entière… Je corrige ainsi ? ») | `ep-IV-02` ne dit plus « derrière moi, au sud ». **Pas encore en prod** : la migration `mig-pages-selene` le pose. | `donnees-1` |
 
 ## Positions de l'audit reprises dans ce chantier
 
@@ -61,9 +62,7 @@ accord** sur les lignes qui suivent. Pour en retirer une : le dire avant, le lot
 
 ## En attente d'Oliv (hors chantier : aucun lot n'y touche)
 
-1. **`ep-IV-02`** dit « très loin derrière moi, au sud, une colline entière de la couleur d'une vieille photographie ». Les
-   directions avaient été retirées d'`ep-IV-03` et `-07` le 24/11, pas ici. Proposé : « j'ai vu très loin une colline
-   entière… ». Cette page sera lue par toute la classe à la veillée 2 : **à trancher avant la vague 1**.
+1. **Réglé** (`DEC-187`) : `ep-IV-02`.
 2. **`ep-IV-07`** (« Courir devant lui, ce serait alors courir vers lui ») : relue le 24/11 et gardée ; elle amorce la
    question de juin. Le chantier la laisse telle quelle, à la veillée 5.
 3. `ep-V-09` : Sélène brûle « un vieux feuillet déjà tout pâle » ; proposé, « un vieux bout de papier ».
