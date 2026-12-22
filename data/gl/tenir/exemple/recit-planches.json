@@ -1,0 +1,108 @@
+{
+  "format": "recit-planches v1 (exemple)",
+  "planches": [
+    {
+      "plateau": 1,
+      "moment": "ouverture",
+      "scene": "recit_01-chap1_exemple-ouverture",
+      "texte": "Planche d’exemple du monde 1.",
+      "ordre": 1,
+      "code": "rp-ex-p1-ouverture-1"
+    },
+    {
+      "plateau": 1,
+      "moment": "ouverture",
+      "feuillet_code": "tenir-ex-p1-1",
+      "ordre": 2,
+      "code": "rp-ex-p1-ouverture-2"
+    },
+    {
+      "plateau": 1,
+      "moment": "route",
+      "scene": "recit_01-chap1_exemple-route",
+      "texte": "Planche d’exemple du monde 1.",
+      "ordre": 1,
+      "code": "rp-ex-p1-route-1"
+    },
+    {
+      "plateau": 1,
+      "moment": "camp",
+      "scene": "recit_01-chap1_exemple-camp",
+      "texte": "Planche d’exemple du monde 1.",
+      "ordre": 1,
+      "code": "rp-ex-p1-camp-1"
+    },
+    {
+      "plateau": 2,
+      "moment": "ouverture",
+      "scene": "recit_02-chap2_exemple-ouverture",
+      "texte": "Planche d’exemple du monde 2.",
+      "ordre": 1,
+      "code": "rp-ex-p2-ouverture-1"
+    },
+    {
+      "plateau": 2,
+      "moment": "route",
+      "scene": "recit_02-chap2_exemple-route",
+      "texte": "Planche d’exemple du monde 2.",
+      "ordre": 1,
+      "code": "rp-ex-p2-route-1"
+    },
+    {
+      "plateau": 2,
+      "moment": "camp",
+      "scene": "recit_02-chap2_exemple-camp",
+      "texte": "Planche d’exemple du monde 2.",
+      "ordre": 1,
+      "code": "rp-ex-p2-camp-1"
+    },
+    {
+      "plateau": 3,
+      "moment": "ouverture",
+      "scene": "recit_03-chap3_exemple-ouverture",
+      "texte": "Planche d’exemple du monde 3.",
+      "ordre": 1,
+      "code": "rp-ex-p3-ouverture-1"
+    },
+    {
+      "plateau": 3,
+      "moment": "route",
+      "scene": "recit_03-chap3_exemple-route",
+      "texte": "Planche d’exemple du monde 3.",
+      "ordre": 1,
+      "code": "rp-ex-p3-route-1"
+    },
+    {
+      "plateau": 3,
+      "moment": "camp",
+      "scene": "recit_03-chap3_exemple-camp",
+      "texte": "Planche d’exemple du monde 3.",
+      "ordre": 1,
+      "code": "rp-ex-p3-camp-1"
+    },
+    {
+      "plateau": 4,
+      "moment": "ouverture",
+      "scene": "recit_04-chap4_exemple-ouverture",
+      "texte": "Planche d’exemple du monde 4.",
+      "ordre": 1,
+      "code": "rp-ex-p4-ouverture-1"
+    },
+    {
+      "plateau": 4,
+      "moment": "route",
+      "scene": "recit_04-chap4_exemple-route",
+      "texte": "Planche d’exemple du monde 4.",
+      "ordre": 1,
+      "code": "rp-ex-p4-route-1"
+    },
+    {
+      "plateau": 4,
+      "moment": "camp",
+      "scene": "recit_04-chap4_exemple-camp",
+      "texte": "Planche d’exemple du monde 4.",
+      "ordre": 1,
+      "code": "rp-ex-p4-camp-1"
+    }
+  ]
+}
