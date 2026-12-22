@@ -29,11 +29,15 @@ export const GL_TABLE_IMAGES = Object.freeze({
   '--gl-table-bois-img': 'GL_table_bois',
   '--gl-cadre-gnome-img': 'GL_cadre_gnome',
   '--gl-cadre-licorne-img': 'GL_cadre_licorne',
-  // « Mon sac » à la veillée (lot ecrans-8) : la toile près du feu.
-  '--gl-veillee-toile-img': 'GL_veillee_toile',
+  // « Mon sac » à la veillée (lot ecrans-8) : la toile près du feu, claire depuis le lot fonds-1
+  // (`DEC-173`) ; l'ancienne, brune (`GL_veillee_toile`), n'est plus demandée.
+  '--gl-veillee-toile-img': 'GL_veillee_toile_claire',
   // La veillée des défis de la Trame (chantier « recette », DEC-135) : le titre sur sa plaque.
   '--gl-plaque-laiton-img': 'GL_plaque_laiton',
 });
+
+/** Variable de la table en hauteur, lue par `gl-table.css` quand l'écran est tenu debout. */
+export const GL_TABLE_BOIS_PORTRAIT = '--gl-table-bois-portrait-img';
 
 /** Pictogramme fixe du voile (« on garde l'image de voile », 24/11) : jamais une matière. */
 export const GL_ICONE_VOILE = 'GL_icone_voile';
@@ -92,16 +96,35 @@ export function imageDeLaTable(cle, resoudre = img) {
 }
 
 /**
+ * Plateau dont l'écran prend la table, d'après la partie lue : son numéro, `0` pour un chapitre
+ * qui n'en a pas, `null` tant que la partie n'est pas lue (`variablesDeLaTable` attend alors
+ * pour demander une image : un écran n'en télécharge qu'une).
+ */
+export function plateauDeLaTable(game) {
+  return game ? Number(game.chapter_plateau_number) || 0 : null;
+}
+
+/**
  * Variables d'image de la table : une entrée par image trouvée, aucune sinon (la feuille prend
  * alors son repli). Fonction pure, pour les tests.
  * @param {(cle: string) => string} [resoudre] `img` par défaut
+ * @param {number|null} [plateau] 1 à 4 : la table de ce monde, `GL_table_bois` si son image
+ *   manque. Omis, ou hors de 1 à 4 : `GL_table_bois`. `null` : pas encore connu, aucune image de
+ *   table (le bois peint en CSS en attendant).
  * @returns {Record<string, string>}
  */
-export function variablesDeLaTable(resoudre = img) {
+export function variablesDeLaTable(resoudre = img, plateau = undefined) {
   const style = {};
-  for (const [variable, cle] of Object.entries(GL_TABLE_IMAGES)) {
+  const poser = (variable, cle) => {
     const url = imageDeLaTable(cle, resoudre);
     if (url) style[variable] = `url(${JSON.stringify(url)})`;
+  };
+  for (const [variable, cle] of Object.entries(GL_TABLE_IMAGES)) poser(variable, cle);
+  if (plateau === null) delete style['--gl-table-bois-img'];
+  // Une table par monde (lot fonds-1, `DEC-173`) : en largeur, et en hauteur.
+  if (plateau >= 1 && plateau <= 4) {
+    poser('--gl-table-bois-img', `GL_table_p${plateau}`);
+    poser(GL_TABLE_BOIS_PORTRAIT, `GL_table_p${plateau}_portrait`);
   }
   return style;
 }
@@ -111,13 +134,15 @@ export function variablesDeLaTable(resoudre = img) {
  * fini de charger (`loadGlAssetRuntime`, déjà demandé par l'application : aucun appel réseau de
  * plus), les images trouvées prennent sa place.
  * @param {boolean} active
+ * @param {number|null} [plateau] voir `variablesDeLaTable` ; omis : `GL_table_bois` (la connexion
+ *   et le choix d'équipe : le vrai monde n'a pas encore de pays)
  * @returns {{ active: boolean, className: string, style: Record<string, string>|undefined }}
  */
-export function useGlTableDeJeu(active) {
+export function useGlTableDeJeu(active, plateau = undefined) {
   const pret = useGlAssetsReady();
   return useMemo(() => {
     if (!active) return { active: false, className: '', style: undefined };
-    const style = variablesDeLaTable();
+    const style = variablesDeLaTable(img, plateau);
     return {
       active: true,
       className: GL_TABLE_CLASSE,
@@ -125,7 +150,7 @@ export function useGlTableDeJeu(active) {
     };
     // `pret` relit la médiathèque une fois l'index chargé.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, pret]);
+  }, [active, plateau, pret]);
 }
 
 /** Classe de `body` quand un écran d'élève est sur la table (lot charte-1, `DEC-161`). */

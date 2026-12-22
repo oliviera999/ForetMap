@@ -47,6 +47,7 @@ test('la liste des paires couvre bien les noyaux attendus', () => {
     'glMarkerEventConfigCore.js',
     'glOluQuandCore.js',
     'glPointInPolygon.js',
+    'glPrologueCore.js',
     'glRolesDuJourCore.js',
     'glSablierCore.js',
     'glSortMomentsCore.js',

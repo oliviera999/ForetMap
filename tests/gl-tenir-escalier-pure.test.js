@@ -229,9 +229,9 @@ test('droits : « tenir » et le Marché suivent l’escalier, pour l’équipe 
   assert.equal(droits(1, { surface: 'hybride' }).tenir, false);
   assert.equal(droits(2, { surface: 'hybride' }).tenir, true);
   assert.equal(
-    droits(2, { surface: 'tableau' }).tenir,
+    droits(2, { surface: 'tableau', phase: 'jeu' }).tenir,
     false,
-    'au tableau, le prof porte le geste',
+    'au tableau, tour ouvert, le prof porte le geste',
   );
   // Le prof, qui porte les gestes d'une équipe au tableau, monte le même escalier.
   assert.equal(droits(1, { actorKind: 'mj' }).tenir, false);

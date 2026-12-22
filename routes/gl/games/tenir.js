@@ -29,6 +29,7 @@ const {
   parseOverrides,
 } = require('../../../lib/glTenir');
 const escalier = require('../../../lib/glEscalier');
+const { prologueDeLaSuiteTx } = require('../../../lib/glPrologue');
 const { viewerFromAuth, buildTenirBlock } = require('../../../lib/glTenirView');
 const { getPlayerGameMembership } = require('../../../lib/gl/gamesRuntime');
 const { buildGeneratedPassword } = require('../../../lib/gl/adminRouteHelpers');
@@ -224,6 +225,8 @@ router.post(
       // La page témoin arrive avec la séance 3 : si un tour est ouvert, elle se pose tout de
       // suite ; sinon l'ouverture du prochain tour s'en charge.
       const game = await tx.queryOne(GAME_SELECT, [gameId]);
+      // La page du prologue que prépare cette marche arrive avec elle (DEC-167).
+      await prologueDeLaSuiteTx(tx, { game, pas: marche.pas });
       const round = await tx.queryOne(
         'SELECT phase FROM gl_game_rounds WHERE game_id = ? AND round_number = ? LIMIT 1',
         [gameId, Number(game.current_round_number) || 0],

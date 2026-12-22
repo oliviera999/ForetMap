@@ -41,6 +41,16 @@ function api(ctx, path) {
 /** Acteur d'un geste selon la surface : `{ token, acteur, teamIdBody, membres }`. */
 function acteurPour(ctx, equipe, geste, operateur) {
   const surface = ctx.partie.surface;
+  // Tour clos, au tableau comme ailleurs : l'élève lit et tient depuis son compte (chantier
+  // « pages », DEC-179).
+  if (ctx.enVeillee && surface === 'tableau' && operateur) {
+    return {
+      token: operateur.token,
+      acteur: 'eleve',
+      teamIdBody: undefined,
+      membres: equipe.membres,
+    };
+  }
   const parProf =
     surface === 'tableau' ||
     (surface === 'hybride' && ['lancer', 'repondre'].includes(geste)) ||

@@ -67,13 +67,14 @@ au-dessus).
 Le code ne dépend d'aucune image : chaque visuel a un repli CSS et prend l'image dès qu'elle
 existe dans la médiathèque sous sa clé.
 
-| Clé (forme `GL_`)  | Clé réelle      | Emploi                                                                                          | Repli                                                       |
-| ------------------ | --------------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `GL_table_bois`    | `table_bois`    | fond derrière le plateau, en `cover`                                                            | dégradé radial brun ; couleur unie sous 640 px              |
-| `GL_cadre_gnome`   | `cadre_gnome`   | cadre de la tablette d'une équipe Gnome (`border-image`, 9 tranches, `border-image-slice: 18%`) | double bord `--gl-chene-*`, ombre interne                   |
-| `GL_cadre_licorne` | `cadre_licorne` | cadre de la tablette d'une équipe Licorne                                                       | bord `--gl-argent-bord`, liseré intérieur bleu nuit de 3 px |
-| `GL_plaque_laiton` | `plaque_laiton` | facultative : aucun emploi aujourd'hui                                                          | le dégradé `--gl-laiton` est la règle                       |
-| `GL_icone_voile`   | `icone_voile`   | pictogramme fixe à côté du mot « voile »                                                        | le texte seul                                               |
+| Clé (forme `GL_`)                              | Clé réelle      | Emploi                                                                                                   | Repli                                                       |
+| ---------------------------------------------- | --------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `GL_table_bois`                                | `table_bois`    | la table commune : connexion, choix d'équipe, vitrine, élève sans partie, et repli des tables des mondes | dégradé radial brun ; couleur unie sous 640 px              |
+| `GL_table_p1` à `GL_table_p4`, et `…_portrait` | `table_p1`…     | la table du monde de la partie (lot fonds-1), en `cover` ; `_portrait` quand l'écran est tenu debout     | `GL_table_bois`                                             |
+| `GL_cadre_gnome`                               | `cadre_gnome`   | cadre de la tablette d'une équipe Gnome (`border-image`, 9 tranches, `border-image-slice: 18%`)          | double bord `--gl-chene-*`, ombre interne                   |
+| `GL_cadre_licorne`                             | `cadre_licorne` | cadre de la tablette d'une équipe Licorne                                                                | bord `--gl-argent-bord`, liseré intérieur bleu nuit de 3 px |
+| `GL_plaque_laiton`                             | `plaque_laiton` | facultative : aucun emploi aujourd'hui                                                                   | le dégradé `--gl-laiton` est la règle                       |
+| `GL_icone_voile`                               | `icone_voile`   | pictogramme fixe à côté du mot « voile »                                                                 | le texte seul                                               |
 
 Non employées ici : `GL_gemme_verre` (le jeton de verre, retiré par `DEC-114` : la gemme est
 `GL_icone_gemme`, rendue par `GLGemme`), `GL_icone_plume` (pour une plume en icône :
@@ -88,6 +89,16 @@ racine `.gl-table`, une variable par image trouvée (`--gl-table-bois-img`, `--g
 repli s'affiche d'abord, l'image ensuite. Aucun autre composant n'appelle la médiathèque pour une
 matière, et aucun appel réseau ne s'ajoute à l'index déjà chargé (chaque image trouvée reste une
 requête d'image). Une icône (le voile) passe par `GLIconePeinte` : l'image, ou rien.
+
+**Une table par monde** (chantier « pages », lot fonds-1, `DEC-173`). `useGlTableDeJeu(active, plateau)` reçoit le plateau
+du chapitre (`plateauDeLaTable(game)`) sur la tablette d'équipe, le compte d'un élève, « Mon sac », la veillée et la
+projection : `--gl-table-bois-img` prend `GL_table_p1` à `GL_table_p4` (forêt et savane ; désert et olivier ; chêne et lande ;
+neige), et `--gl-table-bois-portrait-img` son image en hauteur, lue par `gl-table.css` sous
+`@media (orientation: portrait)`. Image absente : `GL_table_bois`. Tant que la partie n'est pas lue (`plateau` à `null`), et
+pendant le chargement du jeu, aucune image de table n'est demandée : le bois peint en CSS attend, et **un écran ne
+télécharge qu'une seule image de table** (contrôlé par `e2e/gl-fonds-1-captures.spec.js`, à la demande). La connexion et le
+choix d'équipe n'ont pas de plateau : le vrai monde n'a pas encore de pays. Dans le compte, « Mon sac » fermé ne repose pas la
+table une seconde fois.
 
 ## 5. Ce que la table habille
 
@@ -306,14 +317,14 @@ automatiques : ils ne passent pas par la file.
 
 Aucune n'est versionnée : tout marche en replis (`docs/captures/gl-decisions/ecrans-8/`).
 
-| Clé (forme `GL_`)                                                                            | Emploi                                                            | Repli                                                             |
-| -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `GL_icone_sac`, `GL_icone_chemin`, `GL_icone_carnet`, `GL_icone_nature`, `GL_icone_caravane` | onglets d'un élève, 28 px                                         | le libellé seul, sans emoji                                       |
-| `GL_icone_comprendre`                                                                        | bouton « Comprendre le jeu » du dock, 28 px                       | le libellé seul, sans emoji                                       |
-| `GL_sac_gnome_ferme`, `GL_sac_licorne_ferme`                                                 | le sac fermé d'un élève, pendant le tour (facultatives)           | le bloc dans la matière du peuple (chêne ; argent et liseré bleu) |
-| `GL_sac_gnome_ouvert`, `GL_sac_licorne_ouvert`                                               | le sac ouvert, à la veillée (facultatives)                        | rien                                                              |
-| `GL_veillee_toile`                                                                           | matière de fond de la veillée (variable `--gl-veillee-toile-img`) | toile de lin unie et lueur chaude, en CSS                         |
-| `GL_gemme_verre`, `GL_table_bois`, `GL_icone_voile`                                          | déjà décrites au § 4 : bourse du sac, bois, pictogramme du voile  | § 4                                                               |
+| Clé (forme `GL_`)                                                                            | Emploi                                                                                                                                                                                         | Repli                                                             |
+| -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `GL_icone_sac`, `GL_icone_chemin`, `GL_icone_carnet`, `GL_icone_nature`, `GL_icone_caravane` | onglets d'un élève, 28 px                                                                                                                                                                      | le libellé seul, sans emoji                                       |
+| `GL_icone_comprendre`                                                                        | bouton « Comprendre le jeu » du dock, 28 px                                                                                                                                                    | le libellé seul, sans emoji                                       |
+| `GL_sac_gnome_ferme`, `GL_sac_licorne_ferme`                                                 | le sac fermé d'un élève, pendant le tour (facultatives)                                                                                                                                        | le bloc dans la matière du peuple (chêne ; argent et liseré bleu) |
+| `GL_sac_gnome_ouvert`, `GL_sac_licorne_ouvert`                                               | le sac ouvert, à la veillée (facultatives)                                                                                                                                                     | rien                                                              |
+| `GL_veillee_toile_claire`                                                                    | matière de fond de la veillée, claire depuis le lot fonds-1 (l'encre y est AA à son point le plus sombre) ; `GL_veillee_toile`, brune, n'est plus demandée (variable `--gl-veillee-toile-img`) | toile de lin unie et lueur chaude, en CSS                         |
+| `GL_gemme_verre`, `GL_table_bois`, `GL_icone_voile`                                          | déjà décrites au § 4 : bourse du sac, bois, pictogramme du voile                                                                                                                               | § 4                                                               |
 
 `GL_icone_seuil` n'est plus employée (elle ne l'a jamais été par le code de la table).
 

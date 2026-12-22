@@ -606,10 +606,6 @@ body.gl-body {
   flex-shrink: 0;
 }
 
-.gl-auth-version {
-  margin-top: 4px;
-}
-
 /*
  * Lien « Vos données » sous la carte de connexion (audit RGPD du 30/09/2026, RG1), et à côté
  * « Revoir l'intro » (`DEC-112`).
@@ -700,15 +696,59 @@ body.gl-body {
   --scroll-progress-end: var(--gl-color-topbar, #013a40);
 }
 
-.gl-auth-logo-wrap {
+/* Connexion (`DEC-173`) : un bandeau bas, l'image à gauche, le titre à côté. Le cadre deux fois
+   plus large que haut garde les deux visages entiers (image carrée : la moitié du milieu). */
+.gl-auth-bandeau {
+  --bandeau: 140px;
+  position: relative;
+  width: 100%;
+  max-width: 680px;
+  height: var(--bandeau);
+  margin: 0 auto;
+  border-radius: var(--gl-radius-lg);
+  background: var(--gl-color-topbar, #013a40);
+  overflow: hidden;
+}
+
+.gl-auth-bandeau__image {
+  height: 100%;
+  aspect-ratio: 2;
+  background-size: cover;
+}
+
+.gl-auth-bandeau__texte {
+  position: absolute;
+  inset: 0 0 0 calc(var(--bandeau) * 1.15);
+  display: grid;
+  align-content: center;
+  padding: 0 12px 0 calc(var(--bandeau) * 0.4);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--gl-color-topbar, #013a40) calc(var(--bandeau) * 0.5)
+  );
+  color: var(--surface-plain);
+  text-align: center;
+}
+
+@media (max-height: 599px) {
+  .gl-auth-bandeau {
+    --bandeau: 90px;
+  }
+}
+
+.gl-auth-tete {
   display: flex;
+  align-items: center;
   justify-content: center;
-  margin-bottom: 8px;
+  gap: 14px;
+  margin-bottom: 10px;
 }
 
 .gl-auth-logo {
-  width: 88px;
-  height: 88px;
+  flex: none;
+  width: 64px;
+  height: 64px;
   object-fit: contain;
 }
 
@@ -719,31 +759,27 @@ body.gl-body {
 
 .gl-auth-cover {
   display: grid;
-  gap: 6px;
-  text-align: center;
-  margin-bottom: 10px;
+  gap: 2px;
+  min-width: 0;
+}
+
+.gl-auth-cover > p {
+  margin: 0;
 }
 
 .gl-auth-title {
   margin: 0;
   font-family: var(--gl-font-heading, serif);
-  font-size: clamp(1.7rem, 5vw, 2.6rem);
+  font-size: clamp(1.2rem, 4vw, 1.8rem);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--gl-color-primary);
 }
 
 .gl-auth-tagline {
-  margin: 0;
   font-style: italic;
   font-size: clamp(1rem, 2.4vw, 1.2rem);
   color: var(--gl-color-link-hover, #2c5959);
-}
-
-.gl-auth-baseline {
-  margin: 2px auto 0;
-  max-width: 42ch;
-  font-size: var(--text-base);
 }
 
 .gl-auth-backcover {
@@ -815,7 +851,7 @@ body.gl-body {
 
 .gl-brand-hub__hero {
   position: relative;
-  min-height: 220px;
+  min-height: 160px;
   border-radius: var(--gl-radius-lg);
   background-color: var(--gl-color-tertiary, #bdbfb4);
   background-size: cover;
@@ -909,10 +945,6 @@ button.gl-brand-hub__card {
   padding: 0 10px 12px;
   font-weight: var(--fw-semibold);
   color: var(--gl-color-text);
-}
-
-.gl-brand-hub--compact .gl-brand-hub__hero {
-  min-height: 160px;
 }
 
 .gl-brand-page-banner {
@@ -2102,12 +2134,6 @@ a.gl-glossary-inline-link:hover,
   font-size: var(--text-sm);
   color: var(--gl-color-text-muted);
   margin: 4px 0;
-}
-
-.gl-event-log {
-  font-size: var(--text-sm);
-  color: #047857;
-  margin-top: 10px;
 }
 
 .gl-vitality-counts {
@@ -7090,56 +7116,6 @@ fieldset .media-library-menu__gallery {
   background: var(--gl-color-accent);
 }
 
-.gl-feuillet-zone-debug-panel {
-  position: fixed;
-  right: 12px;
-  bottom: 12px;
-  z-index: var(--fm-z-dock);
-  width: min(320px, calc(100vw - 24px));
-  max-height: 50vh;
-  overflow: auto;
-  padding: 0.75rem 0.9rem;
-  border-radius: var(--gl-radius-md);
-  border: 1px solid #e7dcc8;
-  background: rgba(255, 253, 248, 0.96);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-}
-
-.gl-feuillet-zone-debug-list {
-  list-style: none;
-  margin: 0.5rem 0;
-  padding: 0;
-}
-
-.gl-feuillet-zone-debug-list button {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  gap: 0.5rem;
-  text-align: left;
-  padding: 0.35rem 0.4rem;
-  border-radius: var(--gl-radius-sm);
-  border: none;
-  background: transparent;
-  cursor: pointer;
-}
-
-.gl-feuillet-zone-debug-list button.is-active {
-  background: color-mix(in srgb, var(--gl-color-primary) 12%, white);
-}
-
-.gl-feuillet-zone-debug-state {
-  font-size: 0.85em;
-  opacity: 0.75;
-}
-
-.gl-feuillet-zone-debug-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-}
-
 .gl-plateau-edit-banner {
   position: absolute;
   top: 8px;
@@ -7878,8 +7854,8 @@ fieldset .media-library-menu__gallery {
 .gl-auth.gl-table .gl-auth-card {
   max-width: 680px;
 }
-/* « Vos données » et la version : jamais sur le bois, une étiquette de parchemin. */
-.gl-auth.gl-table :is(.gl-auth-privacy, .gl-auth-version) {
+/* « Vos données » : jamais sur le bois, une étiquette de parchemin. */
+.gl-auth.gl-table .gl-auth-privacy {
   width: fit-content;
   padding: 4px 14px;
   border-radius: var(--gl-radius-pill);

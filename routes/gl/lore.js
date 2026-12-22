@@ -36,6 +36,7 @@ const {
   FEUILLET_SELECT,
   FEUILLET_ZONE_ORDER_SQL,
   formatFeuilletRow,
+  pagesSansTitre,
   loadFeuilletStates,
   resolveAccessiblePlayerBiomes,
   loadPlayerFeuilletStates,
@@ -309,17 +310,20 @@ router.get(
     const rows = await queryAll(sql, params);
     const previewFields = gameplay.loreFeuilletPreviewFields;
     const auteurMasque = await lettresAuteurMasque(playerId, foundCodes);
+    const sansTitre = await pagesSansTitre(db);
     const items = rows.map((row) => {
       const state = playerStates.get(String(row.feuillet_code));
       const found = !!state && isFeuilletFound(state.status);
       const auteurVisible = found && !auteurMasque.has(String(row.feuillet_code));
       const formatted = formatFeuilletRow(row, {
         isMj: false,
+        sansTitre: sansTitre.has(String(row.feuillet_code)),
         progressStatus: found ? state.status : 'locked',
         effacementPct: found ? state.effacement_pct : 0,
         discoveredBy: auteurVisible ? state.discovered_by_name : null,
         discoveredByPlayerId: auteurVisible ? state.discovered_by_player_id : null,
         discoveredSource: found ? state.discovered_source : null,
+        equipeOrigine: auteurVisible ? state.equipe_origine : null,
       });
       return found ? formatted : maskLockedFeuillet(formatted, previewFields);
     });
@@ -378,17 +382,20 @@ router.get(
     ]);
     const state = playerStates.get(code);
     const found = !!state && isFeuilletFound(state.status);
+    const sansTitre = (await pagesSansTitre(db)).has(code);
 
     if (found) {
       const auteurVisible = !(await lettresAuteurMasque(playerId, [code])).has(code);
       return res.json({
         feuillet: formatFeuilletRow(row, {
           isMj: false,
+          sansTitre,
           progressStatus: state.status,
           effacementPct: state.effacement_pct,
           discoveredBy: auteurVisible ? state.discovered_by_name : null,
           discoveredByPlayerId: auteurVisible ? state.discovered_by_player_id : null,
           discoveredSource: state.discovered_source,
+          equipeOrigine: auteurVisible ? state.equipe_origine : null,
         }),
       });
     }
@@ -401,6 +408,7 @@ router.get(
     }
     const formatted = formatFeuilletRow(row, {
       isMj: false,
+      sansTitre,
       progressStatus: 'locked',
       effacementPct: 0,
     });
@@ -814,6 +822,7 @@ router.get(
       getGameplaySettings(),
     ]);
     const previewFields = gameplay.loreFeuilletPreviewFields;
+    const sansTitre = await pagesSansTitre(db);
     return res.json({
       // Une note du copiste n'est candidate d'aucune zone pour un élève, même liée à la zone.
       items: candidates
@@ -823,6 +832,7 @@ router.get(
           const found = !!state && isFeuilletFound(state.status);
           const formatted = formatFeuilletRow(row, {
             isMj: false,
+            sansTitre: sansTitre.has(String(row.feuillet_code)),
             progressStatus: found ? state.status : 'locked',
             effacementPct: found ? state.effacement_pct : 0,
           });

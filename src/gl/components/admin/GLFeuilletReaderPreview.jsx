@@ -19,8 +19,8 @@ export function GLFeuilletReaderPreview({ form }) {
     return <p className="gl-hint">Aperçu vide — renseignez le contenu.</p>;
   }
 
-  // Corps : on privilégie le texte accessible, sinon le texte narratif intégral.
-  const body = form.texte_accessible || form.texte;
+  // Corps : l'élève lit le texte de Sélène (DEC-172) ; le résumé ne sert que s'il manque.
+  const body = form.texte || form.texte_accessible;
 
   return (
     <div className="gl-selene-carnet__reader gl-feuillet-preview">

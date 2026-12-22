@@ -20,6 +20,10 @@ Tu ne modifies **aucun fichier** : tu lis, tu cherches, tu rends un rapport.
   journal, lignes d'Olu, fichiers `data/gl/tenir/*.json`, migrations de contenu) : aucun mot de
   `src/shared/glGardeFousCore.js` (préfixes compris), aucun « Non » ni « faux » adressé à
   l'élève, aucun nom pour l'oiseau, aucune personnification du Souffle, niveau 6e.
+- **Images** : jamais le visage de Sélène (de dos, de trois quarts dos, ou sous son capuchon).
+  Ouvre chaque image ajoutée ou changée ; une image `recit_feuillet-action_*` doit être inscrite
+  dans `data/gl/medias-scenes/scenes-relues.json` (fichier, empreinte, date, « visage de
+  Sélène : non », contrôlé par `tests/content/gl-scenes-sans-visage.test.js`).
 - **L'erreur ne punit jamais** : aucune perte, aucun compteur d'échecs montré, aucun défi qui
   « échoue ».
 - **Ressources** : une seule monnaie, les gemmes — aucune gemme créée hors des sources admises,

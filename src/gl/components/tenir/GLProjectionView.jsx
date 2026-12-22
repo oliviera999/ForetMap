@@ -17,7 +17,12 @@ import {
 import { PHASE_AUCUN_TOUR, PHASE_TITRE_CLOS, phaseEleve } from '../../constants/tenirPhases.js';
 import { MusicPlayer } from '../MusicPlayer.jsx';
 import { resolvePlateauMusicBiomeSlug } from '../../utils/glPlateauMusicProgress.js';
-import { GL_ICONE_VOILE, tableDeJeuActive, useGlTableDeJeu } from '../../utils/glTableDeJeu.js';
+import {
+  GL_ICONE_VOILE,
+  plateauDeLaTable,
+  tableDeJeuActive,
+  useGlTableDeJeu,
+} from '../../utils/glTableDeJeu.js';
 import { GLIconePeinte, useIconePeinte } from '../GLIconePeinte.jsx';
 import { gesteQuiAttendLEquipe, vignetteDeRole } from '../../utils/glCartesEnPapier.js';
 import { GLPageTexte } from '../GLPageTexte.jsx';
@@ -279,8 +284,9 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
   // Table de jeu (lot ecrans-8) : bandeau en plaque de laiton, plateau dans un cadre neutre,
   // colonne en cartes de parchemin, équipes en fanions. Jamais une bourse, jamais de matière de
   // peuple (la projection est à toute la caravane). Interrupteur coupé : le rendu d'avant.
-  const table = useGlTableDeJeu(tableDeJeuActive(modules));
+  // Le bois est celui du monde de la partie (lot fonds-1, `DEC-173`).
   const [state, setState] = useState(null);
+  const table = useGlTableDeJeu(tableDeJeuActive(modules), plateauDeLaTable(state?.game));
   const [tour, setTour] = useState(null);
   const [carnet, setCarnet] = useState(null);
   const [error, setError] = useState('');

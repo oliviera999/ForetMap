@@ -406,6 +406,11 @@ export function GLSeuilView({
   tour = null,
   /** La bourse de l'élève (celle de la barre) : `{ gemmes, coeurs, gemmesSeules }`, ou `null`. */
   bourse = null,
+  /**
+   * Plateau de la partie de l'élève, pour la table de son monde (lot fonds-1, `DEC-173`) ; `null`
+   * tant que la partie se charge. Omis : sans partie, `GL_table_bois`.
+   */
+  plateau = undefined,
 }) {
   const {
     data,
@@ -445,7 +450,7 @@ export function GLSeuilView({
   }, [gemmes, ferme, reload]);
   // Les marges du copiste (lot contenu-6) : lues à la veillée seulement.
   const copiste = useCopisteMarges({ actif: !!data && !ferme });
-  const table = useGlTableDeJeu(tableDeJeuActive(modules));
+  const table = useGlTableDeJeu(tableDeJeuActive(modules), plateau);
   const [levelUp, setLevelUp] = useState(null);
   const [gesture, setGesture] = useState(null);
   const [sfxMuted, setSfxMuted] = useState(() => isVoyageurSfxMuted());
@@ -772,7 +777,7 @@ export function GLSeuilView({
 
       {/* Mes défis : ceux de la Trame (à son rythme), puis le défi de case à préparer. */}
       {exp?.gameId && exp.tenir ? (
-        <GLDefisEntree gameId={exp.gameId} adresse="tu" table={table.active} />
+        <GLDefisEntree gameId={exp.gameId} adresse="tu" table={table.active} plateau={plateau} />
       ) : null}
       {exp?.gameId ? <GLDefisCasePanel gameId={exp.gameId} /> : null}
 

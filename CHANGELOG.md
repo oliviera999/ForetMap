@@ -9,6 +9,57 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Modifié — G&L : une page, une voie ; le prologue ; la veillée au tableau
+
+- **L'élève lit le texte de Sélène** : « Mes pages » et toutes les réponses de l'API servent `texte` et son résumé
+  `texteAccessible`, entiers, avec la source et l'équipe d'origine de la page. Les notes d'auteur (`visageLabel`,
+  `usageNote`, `lienNote`) et le mode d'apparition (`modeApparition`) ne partent plus sur l'appareil d'un élève.
+- **Le Passeur** : la page lue au souffle entre, lue, dans le carnet de toutes les équipes et de chaque élève, absents
+  compris. Reçue, jamais gagnée : aucune gemme, aucun badge.
+- **Le prologue** (chapitre 1) : les huit pages `ep-IV-*` arrivent chacune la veille de s'en servir, au rythme de
+  l'escalier, une marche par jour au plus ; la dernière au camp.
+- **La veillée au tableau** : dans une partie jouée au tableau, un élève lit et tient une page depuis son compte, une fois
+  le tour clos. Tour ouvert, rien ne change.
+- **Les zones du royaume** ne donnent plus ni contenu ni page dans une partie « Tenir ».
+- **Un défi réussi** dit la page gagnée (`pageGagnee` : code et titre).
+
+### Corrigé — G&L : une fiche ou un défi ne donne plus la page d'une autre voie
+
+- Étudier une espèce ne donne plus jamais une page de zone, une page du Passeur ni une page du prologue ; quand la série
+  de l'espèce est épuisée, la fiche compte, sans page. Ces pages entrent dans la limite de la semaine.
+- Les défis de la Trame ne tirent plus les pages du prologue ni les pages liées à une autre voie.
+- Le journal d'une page tenue dit qui gagne : « L’équipe qui l’a lue gagne ses gemmes. »
+
+### Modifié — G&L : une page, une voie (chantier « pages », données)
+
+- **Les sept pages neuves de Sélène** (`ep-VI-12` à `ep-VI-18`), la série des fiches corrigée et les
+  retouches du 22/12, déjà en prod, sont versées au dépôt par migration. `ep-IV-02` ne dit plus « derrière
+  moi, au sud ».
+- **Le Passeur** : au monde 3, `ep-VII-tourb-1` sort de sa liste (c'est une page de zone) ; au monde 4,
+  « Le petit s'est fait une boîte » y entre, en dernier.
+- **Un mot du glossaire ne donne plus de page** : `gameplay.lore_feuillet_acquisition_enabled` vaut
+  `false` par défaut.
+- **Le récit** ne dit plus « tiédeur » (monde 1) ni « grondement » (monde 3) ; les retours de `LQCM0358` suivent.
+- Test de contenu : aucune page n'est dans deux voies (chasse, Passeur, fiches, boîte, prologue).
+
+### Modifié — G&L : une table par monde, une toile claire, des scènes sans visage
+
+- **Les cinq scènes de pages où l'on voyait le visage de Sélène sont remplacées** au démarrage du serveur, si elles n'ont pas
+  déjà été changées à la main ; légende et ordre gardés, ancien fichier supprimé du disque (`lib/glMediasScenesSeed.js`,
+  `data/gl/medias-scenes/`, `DEC-171`). Un test refuse toute scène de page versée sans avoir été relue.
+- **Une table de bois par monde** sur la tablette, le compte d'un élève, la veillée et la projection, avec une image en
+  hauteur pour un écran tenu debout ; un écran ne télécharge qu'une seule image de table (`DEC-173`). La connexion et le choix
+  d'équipe gardent la table commune.
+- **« Mon sac » ouvert repose sur une toile claire** : le titre s'y lit (contraste contrôlé sur l'image livrée).
+
+### Modifié — G&L : la page de connexion, le formulaire d'abord (`DEC-173`)
+
+- Le pseudo, le mot de passe et « Franchir le miroir » se voient sans défiler, sur tablette, ordinateur et téléphone.
+- La bannière devient un bandeau bas (140 px, 90 px sur un écran de moins de 600 px de haut) où le visage du gnome et
+  celui de la licorne restent entiers. Le cadrage posé dans l'administration s'y applique.
+- Dans la carte, le logo est à côté du titre, plus petit ; « Lire la quatrième de couverture » passe sous le bouton. Les
+  trois vignettes passent sous la carte. Aucun texte ne change.
+
 ### Sécurité — `mysql2` 3.24.6 → 3.27.0
 
 - Alerte haute [GHSA-f763-mv98-7rv9](https://github.com/advisories/GHSA-f763-mv98-7rv9) : `mysql2` ≤ 3.24.6 permet une

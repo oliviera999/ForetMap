@@ -24,6 +24,8 @@ const {
   syncAssetManifests,
   deleteMediaLibraryItem,
 } = require('../lib/mediaLibrary');
+const { registerMediaStableKey, updateMediaKeyMeta } = require('../lib/glAssetManifest');
+const { publicUploadThumbRelativePath } = require('../lib/imageThumb');
 const {
   seedGlMediasTable,
   isDisabledByEnv,
@@ -31,6 +33,7 @@ const {
   DEFAULT_DIR,
   FINGERPRINTS_FILE,
 } = require('../lib/glMediasTableSeed');
+const { SCENES_DIR, REPLACED_FINGERPRINTS_FILE } = require('../lib/glMediasScenesSeed');
 const sharp = require('sharp');
 
 const KEYS_PATH = path.join(UPLOADS_DIR, 'media-library', '_keys.json');
@@ -41,6 +44,8 @@ const PNG_1PX = Buffer.from(
 
 const seededFiles = listSeedableFiles(DEFAULT_DIR);
 const seededKeys = seededFiles.map((name) => deriveMediaStableKey(name));
+const scenesKeys = listSeedableFiles(SCENES_DIR).map((name) => deriveMediaStableKey(name));
+const toutesLesCles = [...seededKeys, ...scenesKeys];
 let originalKeys = null;
 const tempDirs = [];
 
@@ -52,14 +57,14 @@ function writeKeys(index) {
 /** Retire de l'index (et du disque) tout ce qui répond aux clés semées. */
 function purgeSeededKeys() {
   const index = loadMediaKeyIndex();
-  for (const key of seededKeys) {
+  for (const key of toutesLesCles) {
     const rel = index[key]?.relativePath;
     if (rel && (!originalKeys?.[key] || originalKeys[key].relativePath !== rel)) {
       deleteMediaLibraryItem(rel, { skipManifestSync: true });
     }
   }
   const after = loadMediaKeyIndex();
-  for (const key of seededKeys) delete after[key];
+  for (const key of toutesLesCles) delete after[key];
   writeKeys(after);
 }
 
@@ -130,6 +135,10 @@ test('médiathèque sans ces clés : toutes résolvent après le semis, dans la 
     fs.readFileSync(path.join(UPLOADS_DIR, 'media-library', '_manifest.images.json'), 'utf8'),
   );
   assert.strictEqual(manifest.table_bois, 'table_bois', 'manifeste des images resynchronisé');
+  // Les scènes des pages de Sélène suivent le même passage (DEC-171).
+  assert.deepStrictEqual(bilan.scenes.inserted, scenesKeys);
+  assert.deepStrictEqual(bilan.scenes.failed, []);
+  for (const key of scenesKeys) assert.strictEqual(manifest[key], key);
 });
 
 test('second passage : rien n’est réécrit (inserted 0, replaced 0)', async () => {
@@ -138,6 +147,8 @@ test('second passage : rien n’est réécrit (inserted 0, replaced 0)', async (
   assert.deepStrictEqual(bilan.inserted, []);
   assert.deepStrictEqual(bilan.replaced, []);
   assert.deepStrictEqual(bilan.replaceFailed, []);
+  assert.deepStrictEqual(bilan.scenes.kept, scenesKeys);
+  assert.deepStrictEqual(bilan.scenes.replaced, []);
   // Une clé qui a des empreintes de PNG est « gardée » (son fichier est le WebP), les autres
   // sont « passées ».
   assert.strictEqual(bilan.skipped.length + bilan.kept.length, seededKeys.length);
@@ -300,5 +311,77 @@ test('sans fichier d’empreintes, une clé présente n’est jamais remplacée'
     assert.strictEqual(resolveMediaByStableKey('test_webp_sans_table').url, ancien.url);
   } finally {
     deleteMediaLibraryItem(ancien.relativePath, { skipManifestSync: true });
+  }
+});
+
+// ── Scènes des pages de Sélène refaites sans son visage (lot fonds-1, DEC-171) ──
+
+test('scène : ancienne empreinte → remplacée et effacée ; autre image → gardée ; second passage → rien', async () => {
+  const jpeg = (r) =>
+    sharp({ create: { width: 64, height: 36, channels: 3, background: { r, g: 90, b: 60 } } })
+      .jpeg()
+      .toBuffer();
+  const neuve = await sharp(await jpeg(20))
+    .webp()
+    .toBuffer();
+  const poser = async (r, nom) =>
+    saveMediaFromBuffer(await jpeg(r), 'image/jpeg', nom, { app: 'gl', skipManifestSync: true });
+  const surDisque = (rel) => path.join(UPLOADS_DIR, rel);
+  const ancienne = await poser(200, 'GL_test_scene_ancienne.jpg');
+  const partagee = await poser(180, 'GL_test_scene_partagee.jpg');
+  const manuelle = await poser(120, 'GL_test_scene_manuelle.jpg');
+  registerMediaStableKey('test_scene_autre_cle', partagee.relativePath, 'autre.jpg', { app: 'gl' });
+  updateMediaKeyMeta('test_scene_ancienne', { recitCaption: 'La rivière', recitOrder: 3 });
+  const empreinte = (media) => sha256(fs.readFileSync(surDisque(media.relativePath)));
+  const vignette = surDisque(publicUploadThumbRelativePath(ancienne.relativePath));
+  assert.ok(fs.existsSync(vignette), 'la vignette de l’ancienne image existe');
+  const scenesDir = makeTempDir({
+    'GL_test_scene_ancienne.webp': neuve,
+    'GL_test_scene_manuelle.webp': neuve,
+    'GL_test_scene_neuve.webp': neuve,
+    'GL_test_scene_partagee.webp': neuve,
+    [REPLACED_FINGERPRINTS_FILE]: JSON.stringify({
+      images: {
+        test_scene_ancienne: [empreinte(ancienne)],
+        test_scene_partagee: [empreinte(partagee)],
+        test_scene_manuelle: ['0'.repeat(64)],
+      },
+    }),
+  });
+  const dir = makeTempDir({});
+  try {
+    const { scenes } = await seedGlMediasTable({ ignoreEnv: true, dir, scenesDir });
+    assert.deepStrictEqual(scenes.inserted, ['test_scene_neuve']);
+    assert.deepStrictEqual(scenes.replaced, ['test_scene_ancienne', 'test_scene_partagee']);
+    assert.deepStrictEqual(scenes.kept, ['test_scene_manuelle']);
+    assert.deepStrictEqual(scenes.failed, []);
+
+    const entree = loadMediaKeyIndex().test_scene_ancienne;
+    assert.match(entree.relativePath, /\.webp$/);
+    assert.strictEqual(entree.recitCaption, 'La rivière', 'légende gardée');
+    assert.strictEqual(entree.recitOrder, 3, 'ordre gardé');
+    assert.ok(fs.existsSync(surDisque(entree.relativePath)));
+    // L'adresse de l'ancienne image est publique : fichier et vignette ont disparu.
+    assert.deepStrictEqual(scenes.deletedFiles, [ancienne.relativePath]);
+    assert.ok(!fs.existsSync(surDisque(ancienne.relativePath)));
+    assert.ok(!fs.existsSync(vignette));
+    // Encore désigné par une autre clé : le fichier reste, et le journal le dit.
+    assert.deepStrictEqual(scenes.undeletedFiles, [partagee.relativePath]);
+    assert.ok(fs.existsSync(surDisque(partagee.relativePath)));
+    assert.strictEqual(
+      resolveMediaByStableKey('test_scene_manuelle').relativePath,
+      manuelle.relativePath,
+    );
+
+    const second = (await seedGlMediasTable({ ignoreEnv: true, dir, scenesDir })).scenes;
+    assert.deepStrictEqual([second.inserted, second.replaced, second.failed], [[], [], []]);
+    assert.strictEqual(second.kept.length, 4);
+    assert.strictEqual(loadMediaKeyIndex().test_scene_ancienne.relativePath, entree.relativePath);
+  } finally {
+    for (const [key, entry] of Object.entries(loadMediaKeyIndex())) {
+      if (key.startsWith('test_scene_')) {
+        deleteMediaLibraryItem(entry.relativePath, { skipManifestSync: true });
+      }
+    }
   }
 });

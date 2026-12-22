@@ -1,5 +1,5 @@
 {
-  "format": "passeur-plateau4 v1 — pages de route (mode carnet_route, type scene) lues au mot du Passeur en phase souffle ; une page par tour, dans l'ordre ; plateaux 1-3 : la liste complète ; plateau 4 : 7 pages choisies sur 35, sans lore secret ni corbeau nommé",
+  "format": "passeur-plateau4 v1 — pages de route (mode carnet_route, type scene) lues au mot du Passeur en phase souffle ; une page par tour, dans l'ordre ; plateaux 1-3 : la liste complète ; plateau 4 : 8 pages choisies sur 35, sans lore secret ; le corbeau n'y est nommé que dans le texte d'ep-VIII-01",
   "regle": "Le mot du Passeur affiche la page `ordre` = numéro du tour (modulo la longueur de la liste) ; une page déjà lue dans la partie n'est pas reprise tant qu'il en reste.",
   "plateaux": {
     "1": {
@@ -99,63 +99,56 @@
       ]
     },
     "3": {
-      "nb": 9,
+      "nb": 8,
       "pages": [
-        {
-          "feuillet_code": "ep-VII-tourb-1",
-          "ordre_voyage": 3023,
-          "titre": "Les landes. Ni terre ni eau.",
-          "biome_slug": "landes",
-          "ordre": 1
-        },
         {
           "feuillet_code": "ep-VII-tourb-2",
           "ordre_voyage": 3026,
           "titre": "Les landes. À plat.",
           "biome_slug": "landes",
-          "ordre": 2
+          "ordre": 1
         },
         {
           "feuillet_code": "ep-V-06",
           "ordre_voyage": 3045,
           "titre": "Troisième pays. Les arbres perdent leurs feuilles. C'est l'automne, je crois — ça fait des mois.",
           "biome_slug": "foret_caducifoliee",
-          "ordre": 3
+          "ordre": 2
         },
         {
           "feuillet_code": "ep-V-07",
           "ordre_voyage": 3055,
           "titre": "Encore l'automne. La rivière.",
           "biome_slug": "foret_caducifoliee",
-          "ordre": 4
+          "ordre": 3
         },
         {
           "feuillet_code": "ep-VII-01",
           "ordre_voyage": 3065,
           "titre": "Troisième pays, vers la fin. Le petit veut venir.",
           "biome_slug": "landes",
-          "ordre": 5
+          "ordre": 4
         },
         {
           "feuillet_code": "ep-seuil-3",
           "ordre_voyage": 3085,
           "titre": "Au bord des grands froids.",
           "biome_slug": "landes",
-          "ordre": 6
+          "ordre": 5
         },
         {
           "feuillet_code": "ep-V-08",
           "ordre_voyage": 6008,
           "titre": "Le soir d'après. J'ai recompté mes gemmes.",
           "biome_slug": "foret_caducifoliee",
-          "ordre": 7
+          "ordre": 6
         },
         {
           "feuillet_code": "ep-VI-07",
           "ordre_voyage": 7007,
           "titre": "Mes griefs contre le corbeau. Pour mémoire, le jour où je l'étranglerai.",
           "biome_slug": "landes",
-          "ordre": 8,
+          "ordre": 7,
           "avertissement": "le titre nomme le corbeau : afficher la page sans son titre côté élève, ou la passer"
         },
         {
@@ -163,13 +156,13 @@
           "ordre_voyage": 8002,
           "titre": "Les premiers jours à trois.",
           "biome_slug": "foret_caducifoliee",
-          "ordre": 9
+          "ordre": 8
         }
       ],
-      "note": "liste complète, ordre de voyage de la base ; ep-VII-tourb-1 est aussi la zone cz-p3-10 (double exposition acceptée)"
+      "note": "liste complète, ordre de voyage de la base ; ep-VII-tourb-1 retirée (page de la zone cz-p3-10) : une page, une voie (DEC-175)"
     },
     "4": {
-      "nb": 7,
+      "nb": 8,
       "pages": [
         {
           "feuillet_code": "ep-VII-04",
@@ -226,9 +219,18 @@
           "biome_slug": "toundra",
           "justification": "Avant-dernière, trois lignes : le blanc devant, « on y va surtout pour ça » ; ferme le chapitre sans rien révéler du bout de la route.",
           "ordre": 7
+        },
+        {
+          "feuillet_code": "ep-VIII-01",
+          "ordre_voyage": 4026,
+          "titre": "Quatrième pays. Le petit s'est fait une boîte.",
+          "biome_slug": "taiga",
+          "justification": "Le petit s'est fait sa boîte, une deuxième boîte et non celle de la classe (DEC-169) : à lire sans rien expliquer ; si on demande « c'est la nôtre ? », rendre la question. Le corbeau y est nommé en nom commun, dans le texte seulement.",
+          "ordre": 8
         }
       ],
-      "ecartees": "les 28 autres pages de route du plateau 4 nomment le corbeau ou touchent au bout de la route (ep-VIII-09 Le nom, ep-VIII-11 Dernière de la route, ep-VII-09 La séparation, ep-VII-07…) ; elles restent lisibles dans le carnet mais ne sont pas tirées au mot du Passeur"
+      "ecartees": "les 27 autres pages de route du plateau 4 nomment le corbeau ou touchent au bout de la route (ep-VIII-09 Le nom, ep-VIII-11 Dernière de la route, ep-VII-09 La séparation, ep-VII-07…) ; elles restent lisibles dans le carnet mais ne sont pas tirées au mot du Passeur",
+      "note": "ep-VIII-01 en dernier, hors de l'ordre de voyage (DEC-169)"
     }
   }
 }

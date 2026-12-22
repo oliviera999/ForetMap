@@ -79,7 +79,7 @@ test('GET /api/gl/auth/me refusé pour invité', async () => {
   assert.strictEqual(res.body?.guestBlocked, true);
 });
 
-test('GET /api/gl/lore/demo-feuillets borné à l’allowlist sans texte MJ', async () => {
+test('GET /api/gl/lore/demo-feuillets borné à l’allowlist, sans note d’auteur', async () => {
   const res = await request(app)
     .get('/api/gl/lore/demo-feuillets')
     .set('Authorization', `Bearer ${guestToken}`)
@@ -89,8 +89,10 @@ test('GET /api/gl/lore/demo-feuillets borné à l’allowlist sans texte MJ', as
   const codes = res.body.items.map((item) => item.feuilletCode);
   assert.deepStrictEqual(codes, [...GL_DEMO_FEUILLET_CODES]);
   for (const item of res.body.items) {
-    assert.strictEqual(item.texte, undefined);
-    assert.ok(item.displayText);
+    // DEC-172 : partout, une page se lit dans la voix de Sélène ; DEC-184 : aucune note d'auteur.
+    assert.ok(item.texte);
+    assert.strictEqual(item.displayText, item.texte);
+    for (const champ of ['visageLabel', 'usageNote', 'lienNote']) assert.ok(!(champ in item));
     assert.strictEqual(item.progressStatus, 'revealed');
   }
 });

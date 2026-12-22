@@ -9,7 +9,7 @@ vi.mock('../../src/gl/components/GLFeuilletIllustration.jsx', () => ({
 import { GLFeuilletReaderPreview } from '../../src/gl/components/admin/GLFeuilletReaderPreview.jsx';
 
 describe('GLFeuilletReaderPreview', () => {
-  test('rend le titre et le texte (texte_accessible prioritaire)', () => {
+  test('rend le titre et le texte (le texte de Sélène, comme l’élève)', () => {
     render(
       <GLFeuilletReaderPreview
         form={{
@@ -22,9 +22,9 @@ describe('GLFeuilletReaderPreview', () => {
       />,
     );
     expect(screen.getByRole('heading', { name: 'Le vieux chêne' })).toBeInTheDocument();
-    expect(screen.getByText('Version accessible du récit.')).toBeInTheDocument();
-    // Le texte narratif intégral ne doit pas primer sur le texte accessible.
-    expect(screen.queryByText('Version narrative intégrale.')).not.toBeInTheDocument();
+    // DEC-172 : l'élève lit le texte intégral ; le résumé ne le remplace pas.
+    expect(screen.getByText('Version narrative intégrale.')).toBeInTheDocument();
+    expect(screen.queryByText('Version accessible du récit.')).not.toBeInTheDocument();
   });
 
   test('affiche le message d’aperçu vide quand form est vide', () => {

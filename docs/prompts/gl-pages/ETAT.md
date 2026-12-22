@@ -1,0 +1,114 @@
+# Chantier G&L « pages » : état
+
+Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-pages-integration`, mis à jour après chaque fusion.
+
+## Départ
+
+- Commit de `main` au départ : `dfd0a12d2` (v1.286.6), dernière migration `414`. PR #900 (kit) fusionnée le 22/12 à 16 h 48.
+- Date et heure (Casablanca) : mardi 22/12/2026, 16 h 51.
+- Écarts avec le calage du kit (`f081d57`, v1.286.5) : aucun dans le code, les données ou les migrations (le kit et le bump seulement).
+- Outils constatés : pousser une branche (oui) ; API REST (oui) ; MariaDB (démarrée, 10.11) ; sous-agent `gl-pages-lot` (oui) ;
+  connecteur `foretmap` (oui).
+- Piège d'environnement : le shell exporte `DB_NAME=foretmap_test`, qui l'emporte sur `.env` ; préfixer `DB_NAME=…` pour une autre base.
+- Prod lue (16 h 54) : version 1.286.5 en mémoire, révision `dfd0a12d2` (v1.286.6) déjà déposée, schéma 414 sans attente ;
+  19 catalogues sans écart ; parties : 22 (live, plateau 3), 23 (live, plateau 2), 24 (finie), 21, 15 et 11 (finies) ;
+  arrêts « passenger-stdin » sur 24 h : 17, aucun arrêt brutal ; dernière sauvegarde le 22/12 à 3 h.
+- Pages lues en prod (`lien_canal` · `lien_pays` · `lien_ordre_recit`) : `ep-VI-12` espece_pays·1·55 ; `-13` ·1·56 ; `-14` ·2·73 ;
+  `-15` ·3·70 ; `-16` ·3·71 ; `-17` ·3·72 ; `-18` ·3·73 ; `ep-I-02` espece_pays·1·53 ; `sc-taiga-corbeau` espece_pays·4·85 ;
+  `ep-VIII-01` vide·4·82 ; `ep-VII-tourb-1` vide·vide·vide. `ep-IV-02` dit encore « derrière moi, au sud » (attendu avant la vague 1).
+
+## Lots
+
+États : `à faire`, `en cours (lancé à …)`, `faite`, `fusionné (<commit>)`, `partielle`, `bloquée`.
+
+| Lot | Couloir | Vague | Attend | Banc | Modèle | État |
+| --- | --- | --- | --- | --- | --- | --- |
+| `donnees-1` | donnees | 1 | — | fumée | Opus | fusionné (`3930829af`) |
+| `voies-1` | moteur | 1 | — | seuils | Opus | fusionné (`79805618d`) |
+| `fonds-1` | medias | 1 | — | fumée | Opus | fusionné (`78749720f`) |
+| `connexion-1` | connexion | 1 | — | fumée | Opus | fusionné (`ae723bc89`) |
+| `partage-1` | moteur | 2 | `voies-1` | seuils | Opus | à faire |
+| `feuille-1` | ecrans | 2 | `partage-1`, `fonds-1` | fumée | Opus | à faire |
+| `carnets-1` | ecrans | 2 | `feuille-1` | fumée | Opus | à faire |
+| `recit-1` | projection | 2 | `partage-1`, `donnees-1` | fumée | Opus | à faire |
+| `regles-1` | regles | 3 | tous | seuils | Opus | à faire |
+
+Sessions de lot lancées : 4 sur 9. Reprises lancées : 1 sur 3.
+
+## Vagues
+
+| Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 4 / 4 | | | | |
+| 2 | 0 / 4 | | | | |
+| 3 | 0 / 1 | | | | |
+
+## Mesures de départ du banc
+
+(scénario · classe · plateau ; carnet, écart L-G, gemmes sorts/élève, reculs lumière, voile méd/moy %, pages
+trouvées, attendus manqués)
+
+Mesuré le 22/12 sur `dfd0a12d2`, `--runs 5 --seed 14`. **Banc vert** : 0 violation, 0 réponse 5xx.
+
+| Scénario · classe · plateau | carnet | écart L-G | gemmes sorts/élève | reculs lumière | voile méd/moy % | pages trouvées | attendus manqués |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| ensemble · moyenne · P1 | 60 % | -0,47 | 1,11 | 0,8 | 50 / 40 | 7,6 | voile, carnet, partGnomes |
+| ensemble · moyenne · P2 | 60 % | -0,59 | 1,02 | 0,6 | 50 / 45 | 7,6 | voile, carnet, partGnomes |
+| ensemble · moyenne · P3 | 20 % | 0,58 | 1,01 | 0,4 | 75 / 80 | 8,0 | voile |
+| ensemble · moyenne · P4 | 20 % | -0,76 | 0,78 | 0,6 | 100 / 95 | 9,0 | voile, partGnomes, doublePlafond |
+| ensemble · difficulté · P1 | 0 % | 1,18 | 0,78 | 0,8 | 0 / 10 | 7,2 | aucun |
+| ensemble · difficulté · P2 | 20 % | 1,95 | 0,90 | 0,6 | 75 / 50 | 6,8 | voile, partGnomes |
+| ensemble · difficulté · P3 | 40 % | -0,10 | 0,72 | 0,8 | 100 / 80 | 8,2 | voile, partGnomes |
+| ensemble · difficulté · P4 | 40 % | -0,45 | 0,78 | 0,6 | 100 / 90 | 8,2 | voile, partGnomes, doublePlafond |
+| multi-appareils · P1 (passe 1) | 80 % | -1,41 | 0,82 | 0,8 | 0 / 25 | 7,8 | voile, carnet |
+| multi-appareils · P1 (passe 2) | 40 % | 0,18 | 0,92 | 1,0 | 50 / 55 | 7,2 | voile |
+
+- `ensemble-unifie` est sorti identique au départ du chantier « projection » : un écart y mérite d'être regardé.
+  `multi-appareils` varie beaucoup d'une passe à l'autre : s'en servir comme fumée.
+- `check:bundle` (Ko / plafond) : connexion JS 361,5 / 363, CSS 224,9 / 228 ; connecté JS 925,8 / 950, **CSS 341,3 / 342**.
+- Pièges : le shell exporte `NODE_ENV=test`, donc `NODE_ENV=production npm run build` et idem pour `check:bundle` (jamais
+  pour le banc) ; une seconde passe du banc le même jour écrase le rapport de la première.
+
+## Journal des fusions
+
+| Heure | Lot | Commit | Banc | Remarque |
+| --- | --- | --- | --- | --- |
+| 22/12, 18 h 20 | `fonds-1` | `78749720f` | vert (fumée) | Les cinq scènes ouvertes par l'orchestratrice : Sélène de dos ou sous le capuchon partout. CSS connecté 341,5 / 342 Ko, JS de connexion 361,8 / 363 Ko. |
+| 22/12, 18 h 42 | `voies-1` | `79805618d` | vert (seuils) | Migration 415. `ensemble-unifie` identique au départ (sur base `_sim` neuve seulement) ; `multi-appareils` 80 / 40 / 60 / 40 % de carnets complets, départ 80 / 40 : alerte expliquée par la référence. Vérificateur lancé. |
+| 22/12, 19 h 30 | vérificateur, après `voies-1` | `1e41ab01d` | vert | `npm test`, `test:ui`, `test:content`, build et banc verts (4 échecs de `remote-media` dus au dossier `.claude/`, verts ailleurs). `ensemble-unifie` identique au départ. `multi-appareils`, carnets complets : 6 exécutions sur 30, contre 12 sur 30 au départ rejoué ; avec les passes du lot, 17 sur 50 contre 18 sur 40 : compatible avec le hasard, à regarder de nouveau à `partage-1`. CSS connecté 341,5 / 342 Ko. |
+| 22/12, 19 h 35 | `connexion-1` | `ae723bc89` | vert (fumée) | Formulaire visible sans défiler aux quatre tailles. `a11y.spec.js` : 8 écrans ForêtMap non joués (pas de compte admin en base locale), à rejouer à la clôture. Budgets : connexion JS 362,4 / 363 Ko, connecté CSS 341,1 / 342 Ko. |
+| 22/12, 20 h 07 | `donnees-1` | `3930829af` | vert (fumée) | Migrations 416 et 417. `gl-player-journal` (envois simultanés) : un échec dans la suite entière, vert 3 fois sur 3 seul ; à surveiller à la clôture. Clôture de la vague 1 lancée. |
+
+## Questions pour Oliv
+
+| Heure | Erreur ou question | Options | Recommandation | Réponse |
+| --- | --- | --- | --- | --- |
+| 22/12, 18 h | `donnees-1` : le banc refuse le mot interdit « corbeau », servi à l'appareil de l'élève (champ technique `modeApparition`, non affiché) avec la page `ep-I-02`. Seule page concernée en prod, où c'est déjà le cas depuis le 22/12. | 1. Ne plus servir ce champ à l'élève (reprise de `voies-1`) ; 2. changer la valeur d'`ep-I-02` par migration ; 3. tolérer le champ dans le banc | 1 | Option 1 (`DEC-188`), transmise à `voies-1` en cours de lot |
+| 22/12, 18 h | `ep-IV-02` : le fichier SQL du kit est absent du dépôt (`.gitignore`, `*.sql`) ; la phrase est reprise de `DEC-187`. | Garder « j'ai vu très loin une colline entière de la couleur… », ou fournir le texte exact | Garder | Phrase gardée telle quelle (`DEC-188`) |
+
+## À poser en prod
+
+| Lot | Clé ou table | Valeur | Raison | Posé le |
+| --- | --- | --- | --- | --- |
+
+## Écritures en prod
+
+| Heure | Outil, action | Avant | Après |
+| --- | --- | --- | --- |
+
+## Pour Oliv (rassemblé depuis les rapports de lot)
+
+### À relire
+
+- `connexion-1` : « Gnomes & Licornes » se lit dans le bandeau, puis dans la carte juste dessous. Pour l'ôter du bandeau, vider le titre de l'image d'accueil dans les réglages de la charte.
+- `fonds-1` : captures `docs/captures/gl-pages/fonds-1/apres/`. Sur `ep-V-07`, `ep-VI-08`, `ep-VII-07`, une ligne de joue se devine, sans œil, nez ni bouche.
+- `fonds-1`, vu hors du lot, déjà là avant : « Aujourd'hui, tu es Gestionnaire et Secrétaire. » est presque illisible sur le sac fermé d'un Gnome (brun sur cuir brun).
+- `donnees-1` : `LQCM0358`, retour b, « Relis ce qui arrive à l'eau » oriente presque vers la réponse ; `ep-VIII-03`, l'incipit de prod n'a pas reçu « Ce n'est pas son vrai nom. », seul le texte l'a.
+
+### À vérifier par l'orchestratrice après la vague 1
+
+- `fonds-1` : au journal, « Scènes des pages de Sélène : images sans visage » : `replaced` + `kept` = 5, `failed` 0, `undeletedFiles` vide ; les cinq anciennes adresses répondent 404.
+
+### À faire après chaque vague
+
+- Vague 1 (`voies-1`) : au monde 1, après une clôture, regarder « Mes pages » : la page du soir y est, avec le texte de Sélène. Une partie du monde 1 déjà commencée reçoit d'un coup, à sa prochaine clôture, toutes les pages du prologue dues (en prod, les deux parties ouvertes sont aux mondes 2 et 3).

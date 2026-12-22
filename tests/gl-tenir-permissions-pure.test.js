@@ -30,14 +30,39 @@ test('une projection ne peut rien faire', () => {
   for (const geste of TENIR_GESTES) assert.equal(perms[geste], false);
 });
 
-test('tableau : aucun geste pour un élève, Marché en veillée seulement', () => {
+test('tableau : aucun geste pour un élève tour ouvert ; en veillée, Marché, lire et tenir', () => {
   const enJeu = resolveTenirPermissions({ surface: 'tableau', phase: 'jeu', actorKind: 'player' });
   for (const geste of [...gestesEquipe, ...gestesProf]) assert.equal(enJeu[geste], false);
   assert.equal(enJeu.marche, false);
-  const veillee = resolveTenirPermissions({ surface: 'tableau', phase: null, actorKind: 'player' });
-  assert.equal(veillee.marche, true);
-  const clos = resolveTenirPermissions({ surface: 'tableau', phase: 'clos', actorKind: 'player' });
-  assert.equal(clos.marche, true);
+  // DEC-179 : tant qu'un tour est ouvert, un élève ne lit ni ne tient ; tour clos, si.
+  for (const phase of ['ouverture', 'jeu', 'souffle']) {
+    const ouvert = resolveTenirPermissions({ surface: 'tableau', phase, actorKind: 'player' });
+    assert.ok(
+      TENIR_GESTES.every((g) => ouvert[g] === false),
+      phase,
+    );
+  }
+  for (const phase of [null, 'clos']) {
+    const base = { surface: 'tableau', phase, actorKind: 'player' };
+    const veillee = resolveTenirPermissions(base);
+    assert.deepEqual(
+      TENIR_GESTES.filter((g) => veillee[g]),
+      ['lire', 'tenir', 'marche'],
+      String(phase),
+    );
+    // Mêmes gardes que les autres surfaces : membre, retrait, escalier.
+    const autre = resolveTenirPermissions({ ...base, isMember: false });
+    assert.equal(autre.lire || autre.tenir, false);
+    const retrait = resolveTenirPermissions({ ...base, enRetrait: true, spectateur: true });
+    assert.equal(retrait.lire && retrait.tenir, true);
+    assert.equal(retrait.marche, false);
+    const seance1 = resolveTenirPermissions({
+      ...base,
+      settings: { escalier: true, escalier_pas: 1 },
+    });
+    assert.equal(seance1.lire, true);
+    assert.equal(seance1.tenir, false);
+  }
 });
 
 test('hybride : jeter, lancer et répondre pendant jeu, fouiller pendant la fenêtre du prof, lire toujours', () => {

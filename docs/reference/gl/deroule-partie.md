@@ -114,7 +114,7 @@ d'Olu ? », toucher le nom de l'équipe qui l'a trouvée (la correction s'affich
 - Le dé gris est tiré, plus le bonus du plateau (3, 4, 5 puis 6). « Le voile dort » le laisse en place une semaine.
   Au chapitre 1, tant que le voile n'est pas ouvert : « Passer à la suite ».
 - La **page du jour** (la page de route du Passeur) : la projection l'ouvre par « La page du jour ». Un élève la lit
-  à voix haute.
+  à voix haute. Elle entre dans le carnet de toute la caravane, absents compris.
 - La projection montre les équipes passées sous le voile et les zones pâlies. Rien n'est retiré. La musique pâlit un
   instant.
 
@@ -170,6 +170,9 @@ Une marche par jour au plus : deux tours clos le même jour n'en ouvrent qu'une.
 direct ») monte une marche quand vous voulez. Un chapitre 1 joué en quatre séances n'atteint pas la marche 5 : le
 Marché, Farce et Question s'ouvrent alors au plateau 2, à moins de toucher « Ouvrir la suite » à la séance 4. Le sort
 Relance est éteint par défaut (réglage « Sort Relance ») ; rallumé, il s'ouvre à la marche 5 avec Farce et Question.
+
+Les huit pages du prologue de Sélène suivent les marches : au chapitre 1, chacune entre dans tous les carnets la veille
+de s'en servir — la première à l'ouverture du premier tour, les autres à la clôture, la dernière au camp.
 
 Aux plateaux 2 à 4, tout est ouvert dès la première séance. Nouveaux sorts : au chapitre 2, Grand Regard, Abri,
 Cordée, Conseil, Pause, Rôle ; au chapitre 3, Esquive, Mentorat, Lettre, Choix ; au plateau 4, chaque équipe reçoit

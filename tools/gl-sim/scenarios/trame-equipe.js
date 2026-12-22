@@ -2,7 +2,7 @@
 
 /**
  * Scénario `trame-equipe` (chantier « décisions », lot moteur-5) : la séance de Trame de la
- * classe (M18, une par chapitre). À la dernière séance du chapitre 1, le tour clos, le prof joue
+ * classe (M18). Après chaque séance du chapitre 1, le tour clos, le prof joue
  * **en mode équipe**, pour chaque équipe, tous les défis de la Trame qui lui sont ouverts et que
  * le robot sait résoudre (Les fils cachés, Les fils de l'adaptation, Le bon rôle, Le bon pays,
  * Retisser niveau après niveau). Les scénarios de référence ne jouent aucun défi de la Trame :
@@ -22,11 +22,9 @@
  *   vérification ;
  * - `LIVRE` : livre équilibré, aucun invariant violé (un défi ne donne aucune ressource).
  *
- * La séance de Trame se joue à la **dernière** séance, pas après chacune : une veillée jouée
- * après des dizaines de pages gagnées par défi fait révéler, par l'étude d'une espèce, la page
- * du chapitre apportée par l'oiseau, dont le champ technique `modeApparition` porte un mot que
- * le banc refuse dans un corps servi à un élève. Ce chemin existait avant le lot et n'est pas
- * le sien (`lib/glLoreFeuilletSpeciesReveal.js`) : il est signalé dans le rapport du lot.
+ * La séance de Trame se joue après **chaque** séance : les veillées qui suivent, avec leurs
+ * études d'espèces, passent donc sous le crible des mots interdits (jusqu'au chantier « pages »,
+ * DEC-188, le champ technique `modeApparition` servi à l'élève l'interdisait).
  */
 
 const { scenario } = require('./base');
@@ -34,7 +32,7 @@ const defis = require('../../../lib/glTrameDefis');
 const core = require('../../../lib/shared/glTrameCore');
 const { checkTenirInvariantsFromDb } = require('../../../lib/glTenirInvariants');
 
-/** Séances jouées avant la séance de Trame (le prof clôt le chapitre à la dernière). */
+/** Séances du chapitre joué (le prof le clôt à la dernière). */
 const SEANCES = 3;
 
 const api = (ctx, p) => `/api/gl/games/${ctx.partie.gameId}${p}`;
@@ -185,8 +183,7 @@ async function jouerLesDefisDeLEquipe(ctx, equipe) {
   }
 }
 
-async function apresSeance(ctx, resume, seance) {
-  if (seance < SEANCES && !resume.toutesAuCamp) return;
+async function apresSeance(ctx) {
   ctx.client.setContexte({ phase: 'trame', equipe: null });
   for (const equipe of ctx.partie.equipes) await jouerLesDefisDeLEquipe(ctx, equipe);
 }
@@ -263,7 +260,7 @@ module.exports = Object.freeze({
   ...scenario({
     id: 'trame-equipe',
     description:
-      'Séance de Trame : à la dernière séance du chapitre 1, le prof joue en mode équipe les défis de la Trame de chaque équipe — cartes mélangées, aucune page vierge, un palier de Lumière venu de la Trame au plus.',
+      'Séance de Trame : après chaque séance du chapitre 1, le prof joue en mode équipe les défis de la Trame de chaque équipe — cartes mélangées, aucune page vierge, un palier de Lumière venu de la Trame au plus.',
     seances: SEANCES,
   }),
   crochets: { apresSeance },

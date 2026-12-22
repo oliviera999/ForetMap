@@ -287,6 +287,11 @@ test('coût en gemmes des pages (M18, audit du 01/12/2026) : éteint par défaut
   assert.equal(camelKeyFor(key), 'loreGemmeCostsEnabled');
 });
 
+test('page gagnée par un mot du glossaire (DEC-175) : éteinte par défaut', () => {
+  assert.equal(GL_SETTINGS_REGISTRY['gameplay.lore_feuillet_acquisition_enabled'].default, false);
+  assert.equal(DEFAULT_GAMEPLAY.loreFeuilletAcquisitionEnabled, false);
+});
+
 test('oiseau témoin (lot ecrans-10) : chaîne vide par défaut, identifiant de 120 caractères au plus', () => {
   const key = 'gameplay.oiseau_temoin_pack_id';
   assert.equal(GL_SETTINGS_REGISTRY[key].type, 'string');

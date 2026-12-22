@@ -29,13 +29,13 @@ describe('GLAuthView', () => {
     render(<GLAuthView onLogin={() => {}} />);
     const logo = await screen.findByAltText('Logo plateforme');
     expect(logo.getAttribute('src')).toBe('/uploads/gl_brand/optim/logo-abc-w512.webp');
-    expect(logo.getAttribute('width')).toBe('88');
-    expect(logo.getAttribute('height')).toBe('88');
+    expect(logo.getAttribute('width')).toBe('64');
+    expect(logo.getAttribute('height')).toBe('64');
     expect(logo.getAttribute('decoding')).toBe('async');
   });
 
   // Chantier G&L « décisions », contenu-5.4 (I8) : l'image d'accueil de la marque est montée
-  // par `GLBrandHub`, au-dessus de la carte de connexion — une seule fois.
+  // par `GLBrandBandeau`, au-dessus de la carte de connexion — une seule fois.
   test('l’image d’accueil de la marque apparaît une seule fois', async () => {
     const heroUrl = '/uploads/gl_brand/optim/hero-abc-w1600.webp';
     apiGlMock.mockResolvedValueOnce({
@@ -46,11 +46,48 @@ describe('GLAuthView', () => {
     });
     const { container } = render(<GLAuthView onLogin={() => {}} />);
     await waitFor(() => {
-      expect(container.querySelectorAll('.gl-brand-hub__hero')).toHaveLength(1);
+      expect(container.querySelectorAll('.gl-auth-bandeau')).toHaveLength(1);
     });
     const html = container.innerHTML;
     expect(html.split('hero-abc-w1600.webp').length - 1).toBe(1);
     expect(container.querySelector(`img[src="${heroUrl}"]`)).toBeNull();
+  });
+
+  // DEC-173 : le formulaire d'abord, à l'œil, au clavier et au lecteur d'écran.
+  test('ordre de la page : bandeau, formulaire, quatrième de couverture, vignettes', async () => {
+    const image = (nom) => `/uploads/gl_brand/${nom}.png`;
+    apiGlMock.mockResolvedValue({
+      title: 'G&L',
+      brand: {
+        logoUrl: image('logo'),
+        slots: {
+          hero: { imageUrl: image('hero'), title: 'Bandeau', frame: { focalX: 30, focalY: 70 } },
+          card_world: { imageUrl: image('world'), title: 'Un monde' },
+        },
+      },
+    });
+    const { container } = render(<GLAuthView onLogin={() => {}} />);
+    await screen.findByText('Un monde');
+    const suite = [
+      '.gl-auth-bandeau',
+      '.gl-auth-logo',
+      '.gl-auth-title',
+      'input[autocomplete="username"]',
+      'input[autocomplete="current-password"]',
+      'button[type="submit"]',
+      '.gl-auth-backcover',
+      '.gl-brand-hub__cards',
+    ].map((selecteur) => container.querySelector(selecteur));
+    expect(suite).not.toContain(null);
+    for (let i = 1; i < suite.length; i += 1) {
+      expect(
+        suite[i - 1].compareDocumentPosition(suite[i]) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    }
+    // Le cadrage posé dans l'administration s'applique au bandeau.
+    const cadre = container.querySelector('.gl-auth-bandeau__image');
+    expect(cadre.style.getPropertyValue('--gl-hero-focal-x')).toBe('30%');
+    expect(cadre.style.getPropertyValue('--gl-hero-focal-y')).toBe('70%');
   });
 
   test('soumet le formulaire et appelle onLogin', async () => {

@@ -98,8 +98,9 @@ async function avecGesteDEquipe(tx, gameId, ctx, geste) {
 
 /**
  * Acteur d'une lecture (tour ou veillée) : joueur → son équipe ; MJ → `teamId`. Les permissions
- * de surface sont rejouées ici (`lire`) : en `tableau`, seul le prof lit pour l'équipe ; un
- * élève en retrait lit et tient (C6) ; la partie doit être en cours. Le client ne fait que griser.
+ * de surface sont rejouées ici (`lire`) : en `tableau`, tour ouvert, seul le prof lit pour
+ * l'équipe ; tour clos, l'élève lit et tient comme sur les autres surfaces (DEC-179) ; un élève
+ * en retrait lit et tient (C6) ; la partie doit être en cours. Le client ne fait que griser.
  */
 async function resolveLectureContext(req, res, gameId, teamIdFromBody) {
   const ctx = await requireTenirGame(req, res, gameId);

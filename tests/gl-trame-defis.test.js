@@ -292,7 +292,7 @@ test('Retisser : classement de ses flèches, sauvegarde stricte, fin de niveau �
   assert.equal(fin.body.defi.manquent, 0);
   assert.equal(fin.body.defi.statut, 'reussi');
   assert.equal(fin.body.defi.complet, true);
-  const { piste, lumiere, ...reussite } = fin.body.reussite;
+  const { piste, lumiere, pageGagnee, ...reussite } = fin.body.reussite;
   assert.deepEqual(reussite, {
     premiere: true,
     page: true,
@@ -317,6 +317,11 @@ test('Retisser : classement de ses flèches, sauvegarde stricte, fin de niveau �
     [ctx.game.id, gnome.id],
   );
   assert.ok(ligne.page_feuillet_code);
+  // Chantier « pages » : la page gagnée est nommée à qui vient de réussir.
+  const titre = await db.queryOne('SELECT titre FROM gl_lore_feuillets WHERE feuillet_code = ?', [
+    ligne.page_feuillet_code,
+  ]);
+  assert.deepEqual(pageGagnee, { feuilletCode: ligne.page_feuillet_code, titre: titre.titre });
   const chasse = await db.queryOne(
     'SELECT COUNT(*) AS n FROM gl_chasse_zones WHERE feuillet_code = ?',
     [ligne.page_feuillet_code],
@@ -380,6 +385,7 @@ test('plafond : la limite de veillée atteinte, la troisième unité compte, san
   assert.deepEqual(trois.reussite, {
     premiere: true,
     page: false,
+    pageGagnee: null,
     pagesEpuisees: false,
     message: null,
     piste: null,
@@ -680,6 +686,14 @@ test('mode équipe : tablette hors tour ou prof ; chaque membre présent est com
       .sort(),
     'une ligne par membre présent',
   );
+  const promises = await db.queryAll(
+    "SELECT page_feuillet_code AS code FROM gl_trame_reussites WHERE game_id = ? AND type = 'retisser' AND unite = 'jungle_afc:5' AND mode = 'equipe' AND page_feuillet_code IS NOT NULL",
+    [ctx.game.id],
+  );
+  if (promises.length) {
+    const codes = promises.map((r) => String(r.code));
+    assert.ok(codes.includes(fin.body.reussite.pageGagnee.feuilletCode), 'une page de l’équipe');
+  } else assert.equal(fin.body.reussite.pageGagnee, null);
   assert.equal(await sommeDesBourses(), bourses, 'aucune ressource');
   // M20 : en mode équipe (la séance de Trame), la réussite ajoute 10 à la Lumière.
   assert.equal(fin.body.reussite.lumiere, 10);
@@ -812,6 +826,20 @@ test('pages de veillée : ni page de route, ni page de l’oiseau, ni titre inte
   for (const code of ['trame-test-p1-oiseau', 'trame-test-p1-route', 'trame-test-p1-apporte']) {
     assert.ok(!tirables.includes(code), `${code} ne se gagne pas par un défi`);
   }
+  // Chantier « pages » (DEC-165) : une page du prologue ou de la série des fiches a déjà sa voie.
+  await db.execute(
+    "UPDATE gl_lore_feuillets SET liasse = 'IV' WHERE feuillet_code = 'trame-test-p1-d'",
+  );
+  const sansPrologue = (await defis.pagesTirables(db, ctx.game)).map((f) => f.feuillet_code);
+  assert.ok(!sansPrologue.includes('trame-test-p1-d'), 'prologue');
+  await db.execute(
+    "UPDATE gl_lore_feuillets SET liasse = NULL, lien_canal = 'espece_pays', lien_pays = 1 WHERE feuillet_code = 'trame-test-p1-d'",
+  );
+  const sansSerie = (await defis.pagesTirables(db, ctx.game)).map((f) => f.feuillet_code);
+  assert.ok(!sansSerie.includes('trame-test-p1-d'), 'série des fiches');
+  await db.execute(
+    "UPDATE gl_lore_feuillets SET lien_canal = NULL, lien_pays = NULL WHERE feuillet_code = 'trame-test-p1-d'",
+  );
   const chasse = await db.queryAll(
     'SELECT feuillet_code FROM gl_chasse_zones WHERE feuillet_code IS NOT NULL',
   );
