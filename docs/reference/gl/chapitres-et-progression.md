@@ -43,8 +43,8 @@ choisissez pas pour une partie.
 
 En « Tenir à deux », le récit se raconte **en planches**, à la projection : une image entière et une ou deux phrases,
 en trois moments. _Ouverture_ au premier tour ; _En route_ au tour 3 (au premier monde, au premier tour joué avec le voile) ;
-_Au camp_ quand toutes les équipes y sont, ou quand le chapitre se clôt. Deux pages de Sélène s'y lisent en entier, à
-voix haute, au premier monde et au dernier. Un moment montré ou passé ne revient pas tout seul ; « Montrer », sur votre console, le rejoue.
+_Au camp_ quand toutes les équipes y sont, ou quand le chapitre se clôt. Au premier monde, deux pages de Sélène s'y lisent en entier, à
+voix haute, à l'ouverture et au camp. Un moment montré ou passé ne revient pas tout seul ; « Montrer », sur votre console, le rejoue.
 
 La page « Le récit » (onglet « Le carnet ») garde les planches des moments déjà ouverts, l'une sous l'autre, image et
 texte. Les moments à venir n'y sont pas annoncés. Elle ne porte pas de bouton « J'ai lu » : le récit se lit ensemble.

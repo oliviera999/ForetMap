@@ -11,8 +11,9 @@ import '../../styles/gl-recit.css';
  * « Le récit » du compte. Une planche porte une scène et son texte, ou une page entière.
  */
 
-/** Clé de la feuille de parchemin des pages lues (médiathèque, lot fonds-1). */
+/** Les feuilles de parchemin (médiathèque, lot fonds-1) : au tableau, avec sa plume ; au compte, nue. */
 const CLE_FEUILLE = 'GL_page_feuille';
+const CLE_FEUILLE_NUE = 'GL_page_feuille_nue';
 /** Au-delà de ce nombre de signes, une page projetée se lit sur deux colonnes. */
 const DEUX_COLONNES_SIGNES = 600;
 /** Taille du texte d'une page projetée : de la plus grande à la plus petite qui tient (px). */
@@ -28,8 +29,11 @@ function useImage(cle) {
   return { url: url !== enErreur ? url : null, onError: () => setEnErreur(url) };
 }
 
-function useFeuille() {
-  const { url } = useImage(CLE_FEUILLE);
+/** Une ponctuation double ne passe pas seule à la ligne : en grand, sur deux colonnes, ça se voit. */
+const ponctuationTenue = (texte) => String(texte || '').replace(/ (?=[?!;:»])/g, '\u00a0');
+
+function useFeuille(cle) {
+  const { url } = useImage(cle);
   return url ? { '--gl-recit-feuille': `url(${JSON.stringify(url)})` } : undefined;
 }
 
@@ -88,7 +92,7 @@ function PlancheScene({ planche }) {
 
 /** Une page entière, sur la feuille de parchemin, pour être lue à voix haute. */
 function PlanchePage({ page }) {
-  const feuille = useFeuille();
+  const feuille = useFeuille(CLE_FEUILLE);
   const texteRef = useRef(null);
   useTailleQuiTient(texteRef, page.feuilletCode);
   const longue = String(page.texte || '').length > DEUX_COLONNES_SIGNES;
@@ -100,7 +104,7 @@ function PlanchePage({ page }) {
     >
       {page.titre ? <h2 className="gl-recit__page-titre">{page.titre}</h2> : null}
       <div ref={texteRef} className="gl-recit__page-texte">
-        <GLPageTexte texte={page.texte} />
+        <GLPageTexte texte={ponctuationTenue(page.texte)} />
       </div>
     </div>
   );
@@ -265,7 +269,7 @@ export function GLPhraseGardee({ phrase, titre = null, onFin }) {
  * @param {{ moments: Array<{ moment: string, nom: string, planches: Array<object> }> }} p
  */
 export function GLRecitListe({ moments }) {
-  const feuille = useFeuille();
+  const feuille = useFeuille(CLE_FEUILLE_NUE);
   return (
     <div className="gl-recit-liste" data-testid="gl-recit-liste">
       {moments.map((m) => (
@@ -280,7 +284,7 @@ export function GLRecitListe({ moments }) {
                 data-testid="gl-recit-liste-page"
               >
                 {p.page.titre ? <h4>{p.page.titre}</h4> : null}
-                <GLPageTexte texte={p.page.texte} />
+                <GLPageTexte texte={ponctuationTenue(p.page.texte)} />
               </article>
             ) : (
               <SceneDeListe key={p.code} planche={p} />

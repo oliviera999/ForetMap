@@ -40,12 +40,13 @@
   min-height: 0;
 }
 .gl-recit__image {
-  display: grid;
-  place-items: center;
+  position: relative;
   min-width: 0;
   min-height: 0;
 }
 .gl-recit__image img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -150,7 +151,7 @@
   background: transparent;
   color: #e4d8c3;
   font: inherit;
-  font-size: 18px;
+  font-size: clamp(18px, 1.3vw, 26px);
   cursor: pointer;
 }
 .gl-recit__passer:hover {
@@ -159,7 +160,7 @@
 .gl-recit__suite.gl-btn {
   min-width: 7em;
   min-height: 52px;
-  font-size: 20px;
+  font-size: clamp(20px, 1.5vw, 30px);
 }
 .gl-recit__passer:focus-visible,
 .gl-recit__suite.gl-btn:focus-visible {
@@ -204,6 +205,7 @@
   display: grid;
   gap: 1.6rem;
   max-width: 52rem;
+  margin-top: 0.8rem;
 }
 .gl-recit-liste__moment {
   display: grid;
@@ -239,8 +241,8 @@
   font-size: 1.0625rem;
   line-height: 1.55;
 }
-.gl-recit-liste__page.has-feuille {
-  padding: 1.8rem 1.8rem 2.6rem;
+.gl-recit-liste__page .gl-page-texte p {
+  margin: 0 0 0.7em;
 }
 .gl-recit-liste__page h4 {
   margin: 0 0 0.6rem;
