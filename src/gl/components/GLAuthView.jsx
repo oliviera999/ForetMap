@@ -3,7 +3,7 @@ import { useEffect, useId, useState } from 'react';
 import { withAppBase } from '../../shared/appBase.js';
 import { apiGL } from '../services/apiGL.js';
 import { setGlSocketIoAllowWebsocket } from '../utils/glSocketIoTransport.js';
-import { GLBrandHub } from './GLBrandHub.jsx';
+import { GLBrandBandeau, GLBrandHub } from './GLBrandHub.jsx';
 import { GLIntroOverlay, hasSeenGlIntro } from './GLIntroOverlay.jsx';
 import { tableDeJeuActive, useGlTableDeJeu } from '../utils/glTableDeJeu.js';
 import { isModuleEnabled } from '../constants/modules.js';
@@ -55,6 +55,8 @@ function readResetParamsFromHash() {
  * rangée de liens discrets** (« Mot de passe oublié ? », « J'ai le code de la classe »,
  * « Découvrir sans compte »). « Revoir l'intro » est sous la carte, à côté de « Vos données ». La
  * version n'est plus affichée ici (elle reste dans « Vos données » et l'administration).
+ * Le formulaire d'abord (`DEC-173`) : bandeau bas, carte, « Vos données », puis les vignettes ;
+ * pseudo, mot de passe et bouton se voient sans défiler, de 866 × 577 à 390 × 844.
  */
 export function GLAuthView({
   onLogin,
@@ -245,6 +247,7 @@ export function GLAuthView({
     }
   }
 
+  const slots = brandSlots || config?.brand?.slots;
   const onKeyDown = (e) => e.key === 'Enter' && login(e);
   // Table de jeu (lot ecrans-8) : fond bois sous l'image d'accueil, formulaire sur une carte de
   // parchemin. Avant le miroir, le vrai monde : jamais de matière de peuple ici.
@@ -263,38 +266,29 @@ export function GLAuthView({
         }}
       />
       <ScrollProgressBar />
-      <GLBrandHub slots={brandSlots || config?.brand?.slots} />
+      <GLBrandBandeau hero={slots?.hero} />
 
       <GLSurface className="gl-auth-card fade-in" variant="elevated">
-        {platformLogoUrl ? (
-          <div className="gl-auth-logo-wrap">
+        <div className="gl-auth-tete">
+          {platformLogoUrl ? (
             <img
               src={platformLogoUrl}
               alt="Logo plateforme"
               className="gl-auth-logo"
-              width={88}
-              height={88}
+              width={64}
+              height={64}
               decoding="async"
             />
-          </div>
-        ) : null}
-
-        <header className="gl-auth-cover">
-          <h1 className="gl-auth-title">{platformTitle}</h1>
-          <p className="gl-auth-tagline" data-testid="gl-auth-tagline">
-            {tagline.text}
-          </p>
-          <p className="gl-auth-baseline gl-hint">{GL_AUTH_BASELINE}</p>
-          {platformSubtitle ? <p className="gl-hint">{platformSubtitle}</p> : null}
-        </header>
-        <details className="gl-auth-backcover">
-          <summary>Lire la quatrième de couverture</summary>
-          {GL_AUTH_BACK_COVER.map((paragraph) => (
-            <p key={paragraph.slice(0, 24)} className="gl-auth-backcover__text">
-              {paragraph}
+          ) : null}
+          <header className="gl-auth-cover">
+            <h1 className="gl-auth-title">{platformTitle}</h1>
+            <p className="gl-auth-tagline" data-testid="gl-auth-tagline">
+              {tagline.text}
             </p>
-          ))}
-        </details>
+            <p className="gl-auth-baseline gl-hint">{GL_AUTH_BASELINE}</p>
+            {platformSubtitle ? <p className="gl-hint">{platformSubtitle}</p> : null}
+          </header>
+        </div>
         <p className="gl-hint">Connecte-toi avec ton pseudo.</p>
 
         {notice ? (
@@ -436,6 +430,15 @@ export function GLAuthView({
             </GLButton>
           </div>
         ) : null}
+
+        <details className="gl-auth-backcover">
+          <summary>Lire la quatrième de couverture</summary>
+          {GL_AUTH_BACK_COVER.map((paragraph) => (
+            <p key={paragraph.slice(0, 24)} className="gl-auth-backcover__text">
+              {paragraph}
+            </p>
+          ))}
+        </details>
       </GLSurface>
       {/* Notice publique « Vos données », lisible avant toute connexion (audit RGPD du
           30/09/2026, RG1). */}
@@ -455,6 +458,8 @@ export function GLAuthView({
           </button>
         ) : null}
       </p>
+      {/* Les vignettes après le formulaire, à l'œil comme au lecteur d'écran (DEC-173). */}
+      <GLBrandHub slots={slots} sansHero />
     </main>
   );
 }
