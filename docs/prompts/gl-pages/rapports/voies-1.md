@@ -2,7 +2,7 @@
 
 ## État
 
-`faite` — les dix étapes de la fiche sont livrées. Base : intégration `4f0d2b5be`.
+`faite` — les dix étapes de la fiche, et l'ajout `DEC-188`. Intégration fusionnée en dernier : `550e25dec` (avec `fonds-1`).
 
 ## Commits
 
@@ -19,6 +19,8 @@
 | `999c41568` | le prologue |
 | `c7bc0a44d` | le banc joue la veillée du tableau depuis le compte de l'élève |
 | `4ced9e04e`, `606d479d2` | entrée du journal, captures ; empreinte du schéma |
+| `a2ec86992` | l'élève ne reçoit plus `modeApparition` (`DEC-188`) |
+| `9f2044254` | le compte de la réserve ne se contrôle que sur le corpus réel |
 
 ## Étapes livrées
 
@@ -35,6 +37,13 @@
 8. Zones du royaume inactives en « Tenir ».
 9. Journal : « L’équipe qui l’a lue gagne ses gemmes. »
 10. Banc : `ctx.enVeillee` ; scénario `tableau-pur` rejoué en plus.
+
+11. **Ajout `DEC-188`** : `modeApparition` ne part plus qu'au prof, dans toute réponse qui sert une page (liste, page, zone, fiche
+    étudiée, présentation : toutes passent par `formatFeuilletRow`). Chez l'élève, la page prend la feuille ordinaire. Les règles CSS
+    `gl-feui-*` restent : le prof les voit encore. `trame-equipe` joue maintenant les défis après **chaque** séance (contournement
+    retiré, crible inchangé). Contrôle de plus : les 44 pages des séries passées en « corbeau » dans la base `_sim`, puis
+    `trame-equipe` en 5 exécutions : vertes, avec 14 états de page donnés par une fiche. Le refus signalé par `donnees-1` ne se
+    produit plus dans ces conditions ; je n'ai pas joué ses données.
 
 ## Étapes écartées
 
@@ -60,8 +69,9 @@ Aucune.
 - `gl-lore-feuillet-species-reveal` : `pagesDuPasseur` devient `pagesHorsFiche`.
 - `gl-trame-defis` : la réussite porte `pageGagnee`.
 - `gl-lore-feuillet-access`, `gl-guest-mode`, `GLFeuilletReaderPreview` : `displayText` vaut `texte` (`DEC-172`).
-- `gl-chasse` : dans le corpus d'exemple, une page est à la fois au Passeur et dans une zone ; déjà reçue « lue » au tour 1, elle
-  devient `decouverte` sans reculer.
+- `gl-chasse` : dans le corpus d'exemple, une page peut être à la fois au Passeur et dans une zone ; déjà reçue « lue » au tour 1,
+  elle devient `decouverte` sans reculer. Le test admet `discovered` ou `read`, selon les catalogues déjà importés.
+- `gl-lore-feuillet-access`, `gl-pages-une-voie-fiches` : page de mode « corbeau », aucune trace dans une réponse d'élève.
 - `gl-journal-tenir-libelles`, `shared-cores-sync` : phrase et cœur nouveaux.
 
 ## Migrations
@@ -77,19 +87,39 @@ Régime `seuils`, graine 14, 5 exécutions, référence `ETAT.md` (`dfd0a12d2`).
 | --- | --- | --- |
 | `ensemble-unifie`, moyenne, P1 à P4 | 60/60/20/20 → 60/60/20/20 % | agrégats identiques à ma passe de référence |
 | `ensemble-unifie`, difficulté, P1 à P4 | 0/20/40/40 → 0/20/40/40 % | agrégats identiques |
-| `multi-appareils` P1, deux passes | 80 et 40 % → 80 et 40 % | écart L-G −0,44 et −0,75 (réf. −1,41 et 0,18) ; gemmes en sorts 0,72 et 0,83 (0,82 et 0,92) ; reculs 0,8 et 0,6 (0,8 et 1,0) ; voile 30 et 30 % ; pages trouvées 7,6 et 7,0 (7,8 et 7,2) |
+| `multi-appareils` P1, quatre passes | 80 et 40 % → 80, 40, 60 et 40 % | écart L-G −0,44 / −0,75 / −0,79 / −0,51 (réf. −1,41 et 0,18) ; gemmes en sorts 0,72 / 0,83 / 0,85 / 0,71 (réf. 0,82 et 0,92) ; reculs 0,8 / 0,6 / 0,8 / 0,8 (réf. 0,8 et 1,0) ; voile moyen 30 / 30 / 35 / 35 % ; pages trouvées 7,6 / 7,0 / 7,6 / 6,4 (réf. 7,8 et 7,2) |
+| `trame-equipe` P1 | non mesuré avant → 20 % | 5 exécutions vertes, défis joués après chaque séance |
 
-- **Alerte `carnetComplet` > 60 %** sur la première passe de `multi-appareils` (80 %) : la référence donne la même valeur et la
-  seconde passe 40 %. Ce scénario varie d'une passe à l'autre ; le lot ne l'explique pas et ne l'aggrave pas.
+- Passes 1 et 2 avant l'ajout `DEC-188`, passe 3 après, passe 4 après la fusion de `fonds-1`. `ensemble-unifie` a été rejoué
+  aux mêmes moments, sur base `_sim` neuve : toujours les agrégats de la référence.
+- **Sur une base `_sim` déjà jouée, `ensemble-unifie` ne redonne pas les mêmes chiffres** à graine égale (une passe faite ainsi :
+  monde 1, classe moyenne, 40 % au lieu de 60 ; vert aussi). Pour comparer à `ETAT.md`, relancer `npm run gl:sim:db` d'abord.
+- **Alerte `carnetComplet` > 60 %** : une passe sur quatre de `multi-appareils` (80 %). La référence donne aussi 80 % à une passe
+  sur deux ; rien n'indique que le lot l'explique.
+- L'écart L-G de `multi-appareils` sort des 25 % autour de chacune des deux valeurs de référence, mais reste entre elles : la
+  référence elle-même va de −1,41 à 0,18.
 - **`tableau-pur`** (2 exécutions, hors régime, sans mesure d'avant) : carnet complet 100 %, reste vert. Deux exécutions ne
   disent rien d'un effet de `DEC-179` ; à regarder à la recette, la prod joue au tableau.
 - Le banc a bien exercé le lot : 23 pages reçues du Passeur, 8 du prologue dans la base `_sim`.
 
 Budgets (avant → après) : connexion JS 361,5 → 361,5 Ko, CSS 224,9 → 224,9 ; connecté JS 925,8 → 925,8, CSS 341,3 → 341,3.
+Après la fusion de `fonds-1` : 361,8 / 224,9 ; 926,3 / 341,5.
 
 ## Vérifications
 
-@@VERIF@@
+- `lint` (0 erreur), `format:check`, `build`, `check:runtime`, `check:bundle` : verts. `test:ui` : 8 342 verts.
+- `npm test` complet, joué une fois sur l'étape 10 : 8 009 tests, 8 échecs, 2 ignorés. Trois existent sur la base de départ
+  (`stats/me` ×2, `tasks/:id/logs` visiteur). Quatre, dans `remote-media`, viennent du dossier de travail, sous
+  `.claude/` : le même fichier passe à 25/25 dans une copie hors de ce dossier. Un vrai échec, `gl-chasse`, corrigé ensuite.
+- Après `DEC-188` : 742 tests G&L touchés verts ; après la fusion de `fonds-1` : 176 verts. **La suite `npm test` entière n'a pas été
+  rejouée** après ces deux changements.
+- `test:content` : 334 tests, 0 échec, 13 ignorés. Le compte de la réserve de la Trame ne se contrôle que sur le corpus réel.
+- e2e : 16 parcours verts sur l'étape 10 (carnet, tableau, escalier, Trame, copiste, invité, Seuil) ; 5 rejoués à la fin (carnet,
+  invité), verts.
+- Relecteurs : je n'ai pas d'outil pour les lancer. J'ai appliqué moi-même la grille des garde-fous au diff : rien trouvé. Aucun
+  contenu scientifique touché.
+- Captures : `docs/captures/gl-pages/voies-1/` (« Mes pages », avant et après, trois formats). Pas de capture du plateau ni du
+  journal.
 
 ## Pour les règles
 
