@@ -322,3 +322,18 @@ test('scénarios : les identifiants attendus existent et sont décrits', () => {
   assert.equal(trouverScenario('voile-dort').prof.voileDort(2), true);
   assert.equal(trouverScenario('voile-dort').prof.voileDort(3), false);
 });
+
+// Chantier « pages », lot voies-1 (DEC-179) : la veillée au tableau se joue depuis le compte de
+// l'élève ; le tour, lui, reste au prof.
+test('banc : au tableau, le prof porte le tour et l’élève sa veillée', () => {
+  const { acteurPour } = require('../tools/gl-sim/equipe');
+  const equipe = { id: 7, membres: [1, 2] };
+  const ctx = { partie: { surface: 'tableau' }, mjToken: 'prof' };
+  const eleve = { token: 'eleve' };
+  assert.equal(acteurPour(ctx, equipe, 'lire', eleve).acteur, 'prof');
+  const soir = acteurPour({ ...ctx, enVeillee: true }, equipe, 'lire', eleve);
+  assert.deepEqual(
+    { token: soir.token, acteur: soir.acteur, teamIdBody: soir.teamIdBody },
+    { token: 'eleve', acteur: 'eleve', teamIdBody: undefined },
+  );
+});
