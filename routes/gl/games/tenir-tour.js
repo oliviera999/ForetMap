@@ -31,6 +31,7 @@ const roundPhases = require('../../../lib/glRoundPhases');
 const glSablier = require('../../../lib/glSablier');
 const { issueProjectionToken, revokeProjectionToken } = require('../../../lib/glProjection');
 const { requireTenirGame } = require('./tenir');
+const { phraseLaPlusGardee } = require('../../../lib/glPagePhrases');
 const { DICE_SIDES } = require('../../../lib/glDiceRoll');
 const glRandom = require('../../../lib/glRandom');
 const { awardGlManualToTeam } = require('../../../lib/glRewardsHooks');
@@ -78,6 +79,24 @@ function sendTourError(res, err) {
 function emitAll(gameId, events) {
   for (const evt of events || []) if (evt) emitGlGameEvent(gameId, evt);
 }
+
+/**
+ * GET /tenir/phrase-gardee — la phrase que la classe a le plus gardée depuis la clôture du tour
+ * précédent (DEC-186), pour la projection. Ni nom, ni nombre ; `null` sous deux élèves.
+ */
+router.get(
+  '/games/:id/tenir/phrase-gardee',
+  requireGlAuthOrProjection,
+  asyncHandler(async (req, res) => {
+    const gameId = parseId(req.params.id);
+    if (!gameId) return res.status(400).json({ error: 'Identifiant de partie invalide' });
+    if (!(isMj(req) || req.glAuth.projection) || !(await canAccessGlGame(req.glAuth, gameId))) {
+      return res.status(403).json({ error: 'Accès partie refusé' });
+    }
+    if (!(await requireTenirGame(req, res, gameId))) return undefined;
+    return res.json({ phraseGardee: await phraseLaPlusGardee(db, gameId) });
+  }),
+);
 
 /** Contexte d'un geste d'équipe : équipe visée, acteur, permissions rejouées côté serveur. */
 async function resolveGesteContext(req, res, gameId, { geste, teamIdFromBody = null }) {
