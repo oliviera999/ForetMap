@@ -33,6 +33,7 @@ export function GLFeuilletDiscoveryPopover({
 
   if (!open) return null;
 
+  // Servi au prof seulement (DEC-188) ; l'élève a toujours la feuille ordinaire.
   const modeClass = feuillet?.modeApparition
     ? `gl-feui-${String(feuillet.modeApparition).replace(/_/g, '-')}`
     : 'gl-feui-boite';

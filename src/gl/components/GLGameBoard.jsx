@@ -287,6 +287,11 @@ export function GLGameBoard({
   const effectOpen = Boolean(effectPopover);
   const modalOpen = qcmOpen || effectOpen;
 
+  // Une page, une voie (chantier « pages », DEC-165) : en partie « Tenir », les zones du royaume ne
+  // donnent ni contenu ni page à l'arrivée. Les pages du plateau se cherchent dans les zones de
+  // chasse ; les autres viennent du Passeur, des fiches, de la Trame et du prologue.
+  const zonesDuRoyaume = !tenirLayers && Boolean(gameId && watchTeamId != null);
+
   const {
     popover: zoneContentPopover,
     closePopover: closeZoneContentPopover,
@@ -295,7 +300,7 @@ export function GLGameBoard({
     kingdomZones,
     gameId,
     watchTeamId,
-    enabled: Boolean(gameId && watchTeamId != null),
+    enabled: zonesDuRoyaume,
     moveDelayMs: arrivalMoveDelayMs,
     qcmOpen: modalOpen,
     beforePresent: boardFocusBeforePresent,
@@ -310,7 +315,7 @@ export function GLGameBoard({
     kingdomZones,
     gameId,
     watchTeamId,
-    enabled: loreCarnetEnabled && Boolean(gameId && watchTeamId != null),
+    enabled: loreCarnetEnabled && zonesDuRoyaume,
     moveDelayMs: arrivalMoveDelayMs,
     qcmOpen: modalOpen,
     beforePresent: boardFocusBeforePresent,
