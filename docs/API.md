@@ -1440,7 +1440,10 @@ trame altérée (trois scénarios par biome), `p<plateau>` pour les fils cachés
   seul verdict. La réussite ne se constate qu'à une vérification. Le verdict est gardé par le
   serveur, jamais lu dans `etat`. Bornes rejouées : 60 flèches entre cartes
   connues, textes de 280 caractères, coordonnées de 0 à 100. `{ defi, reussite }` ; à la fin,
-  `reussite: { premiere, page, pagesEpuisees, message, piste, lumiere }`. Le prof ne joue que
+  `reussite: { premiere, page, pageGagnee, pagesEpuisees, message, piste, lumiere }` ;
+  `pageGagnee: { feuilletCode, titre }|null` nomme la page gagnée (en mode équipe, la première que
+  l'équipe gagne). Jamais une page de zone, du Passeur, du prologue (liasse IV) ni de la série des
+  fiches (`lien_canal`) ; une page déjà promise reste livrée. Le prof ne joue que
   les défis d'équipe.
   Réglages, peuple et état de la partie sont relus à chaque écriture : 409 `DEFIS_FERMES` /
   `DEFIS_EQUIPE_FERMES`, 403 `DEFI_AUTRE_PEUPLE` (valable aussi pour `…/indice`).
