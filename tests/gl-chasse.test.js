@@ -189,10 +189,17 @@ test('tour suivant : zone déjà tentée → question du thème de secours (code
   );
   assert.equal(state.status, 'discovered');
   const perso = await queryOne(
-    'SELECT status FROM gl_player_feuillet_states WHERE player_id = ? AND feuillet_code = ?',
+    'SELECT status, acquired_via FROM gl_player_feuillet_states WHERE player_id = ? AND feuillet_code = ?',
     [gnomeA().id, 'tenir-ex-p1-1'],
   );
-  assert.equal(perso.status, 'discovered', 'carnet personnel des membres présents');
+  // Dans le corpus d'exemple, cette page est aussi celle que le Passeur a lue au tour 1 : elle
+  // était déjà dans le carnet, « lue » et reçue (chantier « pages », DEC-176). La trouver en fait
+  // une découverte, sans la faire reculer.
+  assert.deepEqual(
+    { status: perso.status, via: perso.acquired_via },
+    { status: 'read', via: 'decouverte' },
+    'carnet personnel des membres présents',
+  );
   const evt = await queryOne(
     "SELECT payload_json FROM gl_game_events WHERE game_id = ? AND event_type = 'page_trouvee' ORDER BY id DESC LIMIT 1",
     [ctx.game.id],
