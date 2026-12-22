@@ -346,7 +346,7 @@ export function GLSeleneCarnetView({
                     key={active.feuilletCode}
                     resourceType="feuillet"
                     resourceRef={active.feuilletCode}
-                    title={active.titre || active.feuilletCode}
+                    title={active.titre || (isMj ? active.feuilletCode : 'Une page')}
                     acknowledgeLabel="J'ai lu"
                     learnedLabel="✓ Lu"
                     onAcknowledged={() => {
