@@ -199,6 +199,7 @@ export function GLTenirMoment({
           label={p.libelle}
           adresse="vous"
           table={table}
+          plateau={olu?.plateau ?? undefined}
           boutonProps={{ 'data-geste': 'trame' }}
         />
       </li>

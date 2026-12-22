@@ -47,7 +47,8 @@ export function scintillerPagesRevelees(
  * touché ; « Revenir au jeu », Échap ou le retour du navigateur ramènent à l'écran d'où l'on vient.
  *
  * `adresse` : `vous` (tablette d'équipe) ou `tu` (compte d'un élève). `table` : la table de jeu
- * est allumée (`modules.table_de_jeu_enabled`). `boutonProps` : attributs en plus sur le bouton
+ * est allumée (`modules.table_de_jeu_enabled`). `plateau` : celui de la partie, pour la table de
+ * son monde (lot fonds-1 ; omis : `GL_table_bois`). `boutonProps` : attributs en plus sur le bouton
  * (la carte du moment y pose `data-geste`).
  */
 export function GLDefisEntree({
@@ -55,13 +56,14 @@ export function GLDefisEntree({
   label = 'La veillée',
   adresse = 'tu',
   table = true,
+  plateau = undefined,
   boutonProps = null,
 }) {
   const [ouvert, setOuvert] = useState(false);
   const fermerRef = useRef(null);
   const boutonRef = useRef(null);
   const revelees = useRef([]);
-  const decor = useGlTableDeJeu(table);
+  const decor = useGlTableDeJeu(table, plateau);
   const t = textesVeillee(adresse);
   const fermer = useCallback(() => {
     setOuvert(false);

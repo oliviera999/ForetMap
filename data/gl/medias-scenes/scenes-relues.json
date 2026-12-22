@@ -1,0 +1,35 @@
+{
+  "note": "Toute image recit_feuillet-action_* du dépôt, regardée en grand avant d'être versée : le visage de Sélène n'y paraît pas (de dos, de trois quarts dos, ou sous son capuchon). Une image ajoutée ou changée sans être inscrite ici fait échouer tests/content/gl-scenes-sans-visage.test.js.",
+  "images": [
+    {
+      "fichier": "GL_recit_feuillet-action_ep-v-03_la-nuit-du-grand-bruit.webp",
+      "sha256": "cd027db45eb36014eab1ee682fb3c2ea6540c7fba1187846e9b12398a99c755e",
+      "relue_le": "2026-12-22",
+      "visage_de_selene": "non"
+    },
+    {
+      "fichier": "GL_recit_feuillet-action_ep-v-07_la-riviere.webp",
+      "sha256": "a3c2ef8a92e3c4655eebd27358131a71f26f9037dc931a569a2db4b5ac1506aa",
+      "relue_le": "2026-12-22",
+      "visage_de_selene": "non"
+    },
+    {
+      "fichier": "GL_recit_feuillet-action_ep-vi-08_le-carnet-et-la-falaise.webp",
+      "sha256": "7fc9280ae6b73fe62d247444ec1871712c5ff1d237ae05021bfb71301f32cd74",
+      "relue_le": "2026-12-22",
+      "visage_de_selene": "non"
+    },
+    {
+      "fichier": "GL_recit_feuillet-action_ep-vii-07_le-petit-sous-la-glace.webp",
+      "sha256": "2b759d550dc73ea75a663e97872760c8493f3106bdfb2f75dfbd8fece1056fd4",
+      "relue_le": "2026-12-22",
+      "visage_de_selene": "non"
+    },
+    {
+      "fichier": "GL_recit_feuillet-action_ep-viii-04_la-tempete-blanche.webp",
+      "sha256": "dc72ca4a8e66c6bbbdc393cff7349a12405cc1e75a96aeb4fc24488ad247bf47",
+      "relue_le": "2026-12-22",
+      "visage_de_selene": "non"
+    }
+  ]
+}

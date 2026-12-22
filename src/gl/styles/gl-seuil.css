@@ -127,6 +127,11 @@
   background: var(--gl-table-bois);
 }
 
+/* Dans le compte, la table est déjà dessous (lot fonds-1) : ses feuillages ne se doublent pas. */
+.gl-app.gl-table .gl-seuil[data-etat='ferme'] {
+  background: none;
+}
+
 .gl-seuil.gl-table .gl-seuil__header :is(h2, p) {
   color: var(--gl-encre);
 }

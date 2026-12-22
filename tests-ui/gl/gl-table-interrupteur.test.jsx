@@ -8,6 +8,8 @@ import {
   peupleDeLEquipe,
   tableDeJeuActive,
   variablesDeLaTable,
+  plateauDeLaTable,
+  GL_TABLE_BOIS_PORTRAIT,
 } from '../../src/gl/utils/glTableDeJeu.js';
 import { GL_ASSET_PLACEHOLDER_URL } from '../../src/gl/assets/index.js';
 
@@ -121,5 +123,48 @@ describe('glTableDeJeu — fonctions pures', () => {
     expect(imageDeLaTable('GL_cadre_gnome', () => GL_ASSET_PLACEHOLDER_URL)).toBeNull();
     // Les clés de la médiathèque gardent leur forme `GL_…` (la clé réelle n'a pas le préfixe).
     expect(Object.values(GL_TABLE_IMAGES).every((cle) => cle.startsWith('GL_'))).toBe(true);
+  });
+
+  describe('une table par monde (lot fonds-1, DEC-173)', () => {
+    const BOIS = '--gl-table-bois-img';
+    const toutes = (cle) => `/uploads/${cle}.webp`;
+    const sans = (prefixe) => (cle) =>
+      cle.startsWith(prefixe) ? GL_ASSET_PLACEHOLDER_URL : toutes(cle);
+
+    test('plateaux 1 à 4 : la table du monde, en largeur et en hauteur', () => {
+      for (const plateau of [1, 2, 3, 4]) {
+        const style = variablesDeLaTable(toutes, plateau);
+        expect(style[BOIS]).toBe(`url("/uploads/GL_table_p${plateau}.webp")`);
+        expect(style[GL_TABLE_BOIS_PORTRAIT]).toBe(
+          `url("/uploads/GL_table_p${plateau}_portrait.webp")`,
+        );
+      }
+    });
+
+    test('sans plateau, ou hors des quatre : la table commune, sans image en hauteur', () => {
+      for (const plateau of [undefined, 0, 5]) {
+        const style = variablesDeLaTable(toutes, plateau);
+        expect(style[BOIS]).toBe('url("/uploads/GL_table_bois.webp")');
+        expect(style).not.toHaveProperty(GL_TABLE_BOIS_PORTRAIT);
+      }
+    });
+
+    test('image du monde absente de la médiathèque : la table commune', () => {
+      const style = variablesDeLaTable(sans('GL_table_p2'), 2);
+      expect(style[BOIS]).toBe('url("/uploads/GL_table_bois.webp")');
+      expect(style).not.toHaveProperty(GL_TABLE_BOIS_PORTRAIT);
+    });
+
+    test('partie pas encore lue : aucune image de table, les autres matières oui', () => {
+      const style = variablesDeLaTable(toutes, plateauDeLaTable(undefined));
+      expect(style).not.toHaveProperty(BOIS);
+      expect(style).toHaveProperty('--gl-cadre-gnome-img');
+    });
+
+    test('plateauDeLaTable : le numéro du chapitre, 0 sans numéro, null sans partie', () => {
+      expect(plateauDeLaTable({ chapter_plateau_number: '3' })).toBe(3);
+      expect(plateauDeLaTable({ chapter_plateau_number: null })).toBe(0);
+      expect(plateauDeLaTable(null)).toBeNull();
+    });
   });
 });
