@@ -44,6 +44,8 @@ before(async () => {
   const conn = await pool.getConnection();
   try {
     await conn.beginTransaction();
+    // Une base déjà jouée garde des pages d'autres tests : on part du seul corpus (annulé à la fin).
+    await conn.query('DELETE FROM gl_lore_feuillets');
     for (const row of rows) {
       // `kingdom_zone_id` : clé étrangère vers une table absente de la base de test, inutile ici.
       const vals = row.map((v, i) => (i === zoneIdx ? null : valeur(v)));
