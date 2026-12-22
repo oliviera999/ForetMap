@@ -22,7 +22,11 @@ const rolesDuJour = require('../../../lib/glRolesDuJour');
 const { effectifDuJour } = require('../../../lib/shared/glRolesDuJourCore');
 const { canAccessGlGame } = require('../../../lib/glGameAccess');
 const { getGameplaySettings } = require('../../../lib/glSettings');
-const { emitGlGameEvent, revalidateGlGameRoom } = require('../../../lib/realtime');
+const {
+  emitGlGameEvent,
+  emitGlEquipeSignal,
+  revalidateGlGameRoom,
+} = require('../../../lib/realtime');
 const { parseId, normalizeOptionalString } = require('../../../lib/shared/httpHelpers');
 const asyncHandler = require('../../../lib/asyncHandler');
 const { resolveTenirSettings, resolveSurface, resolveDesMode } = require('../../../lib/glTenir');
@@ -32,6 +36,7 @@ const glSablier = require('../../../lib/glSablier');
 const { issueProjectionToken, revokeProjectionToken } = require('../../../lib/glProjection');
 const { requireTenirGame } = require('./tenir');
 const { phraseLaPlusGardee } = require('../../../lib/glPagePhrases');
+const glRecit = require('../../../lib/glRecit');
 const { DICE_SIDES } = require('../../../lib/glDiceRoll');
 const glRandom = require('../../../lib/glRandom');
 const { awardGlManualToTeam } = require('../../../lib/glRewardsHooks');
@@ -66,6 +71,8 @@ const ERROR_MESSAGES = {
   PRESENCE_PHASE: 'Les présences se confirment au début du tour',
   PRESENCE_ABSENT_INVALIDE: 'Cette personne ne fait pas partie de l’équipe',
   PRESENCE_PAS_ABSENT: 'Cette personne est déjà comptée présente',
+  RECIT_MOMENT_INCONNU: 'Moment du récit inconnu',
+  RECIT_MOMENT_FERME: 'Ce moment du récit n’est pas encore ouvert',
   ROLES_ECHANGE_INVALIDE: 'Touchez deux membres de l’équipe qui ont un rôle aujourd’hui',
 };
 
@@ -96,6 +103,70 @@ router.get(
     if (!(await requireTenirGame(req, res, gameId))) return undefined;
     return res.json({ phraseGardee: await phraseLaPlusGardee(db, gameId) });
   }),
+);
+
+/**
+ * GET /tenir/recit — le récit en planches (lot recit-1, DEC-167, DEC-170) : les moments **ouverts**
+ * de la partie et leurs planches (une scène et son texte, ou une page). Un moment fermé n'est pas
+ * nommé (DEC-108). `enPlanches` : ce monde a des planches.
+ */
+router.get(
+  '/games/:id/tenir/recit',
+  requireGlAuthOrProjection,
+  asyncHandler(async (req, res) => {
+    const gameId = parseId(req.params.id);
+    if (!gameId) return res.status(400).json({ error: 'Identifiant de partie invalide' });
+    if (!(await canAccessGlGame(req.glAuth, gameId))) {
+      return res.status(403).json({ error: 'Accès partie refusé' });
+    }
+    if (!(await requireTenirGame(req, res, gameId))) return undefined;
+    const game = await tour.loadGameRow(db, gameId);
+    const resolved = resolveTenirSettings(await getGameplaySettings(), game);
+    return res.json(await glRecit.vueDuRecit(db, { game, resolved }));
+  }),
+);
+
+/** Un geste du prof sur un moment du récit, puis la relecture des écrans de la partie. */
+function routeDuRecit(ecrire) {
+  return asyncHandler(async (req, res) => {
+    const gameId = parseId(req.params.id);
+    const ctx = await requireTenirGame(req, res, gameId);
+    if (!ctx) return undefined;
+    try {
+      let result;
+      await withTransaction(async (tx) => {
+        const game = await tour.loadGameRow(tx, gameId);
+        const resolved = resolveTenirSettings(ctx.settings, game);
+        result = await ecrire(tx, { game, resolved, moment: String(req.params.moment || '') }, req);
+      });
+      // Signal sans donnée, rien au journal : la projection rejoue, les carnets se relisent. Un
+      // moment montré sans page n'a rien changé pour personne.
+      if (!result?.pagesLues || result.pagesLues.length) emitGlEquipeSignal(gameId);
+      return res.json({ ok: true, ...(result || {}) });
+    } catch (err) {
+      return sendTourError(res, err);
+    }
+  });
+}
+
+/**
+ * POST /tenir/recit/:moment/montre { pages? } — la projection pilotée a montré ce moment (ou le
+ * prof l'a passé) : il ne se rejoue plus d'office. `pages` : codes des pages montrées jusqu'au
+ * bout, qui deviennent « Lue par le Passeur » pour les élèves de la partie.
+ */
+router.post(
+  '/games/:id/tenir/recit/:moment/montre',
+  requireGlPermission('gl.game.manage'),
+  routeDuRecit((tx, ctx, req) =>
+    glRecit.marquerMontreTx(tx, { ...ctx, pages: req.body?.pages || [] }),
+  ),
+);
+
+/** POST /tenir/recit/:moment/montrer — « Montrer » : la projection rejoue un moment ouvert. */
+router.post(
+  '/games/:id/tenir/recit/:moment/montrer',
+  requireGlPermission('gl.game.manage'),
+  routeDuRecit((tx, ctx) => glRecit.demanderAMontrerTx(tx, ctx)),
 );
 
 /** Contexte d'un geste d'équipe : équipe visée, acteur, permissions rejouées côté serveur. */
@@ -319,6 +390,11 @@ router.get(
       ),
       campIndex: markers.length ? markers.length - 1 : 0,
       lumiere: await tour.loadLumiere(db, gameId, resolved),
+      // Le récit en planches (lot recit-1) : les moments ouverts, à la projection (qui les joue) et
+      // à la console (« Montrer ») ; le contenu vient de `GET /tenir/recit`.
+      ...(staff || projection
+        ? { recit: await glRecit.resumeDuRecit(db, { game, resolved }) }
+        : {}),
       // File unique du prof (lot 2) : le compteur reste visible depuis tout l'écran du tour.
       ...(staff
         ? {
