@@ -63,7 +63,7 @@ n'écrit que les clés absentes ; seul `npm run gl:import:tenir -- --forcer` éc
 | `parures.json` | `code` | 12 |
 | `sorts.json` | `code` (table `gl_spells`) | 25 (19 actifs) + 5 voyageur |
 | `reglages-defaut.json` | clé de réglage `gameplay.tenir_*` | — |
-| `passeur-plateau4.json` | `(plateau, ordre)` | 7 / 7 / 9 / 7 |
+| `passeur-plateau4.json` | `(plateau, ordre)` | 5 / 7 / 8 / 8 |
 | `defis-cases.json` | `code` (table `gl_tenir_defis_cases`) | 16 (4 par plateau) |
 | `trame-reseaux.json` | `biome` (tables `gl_trame_reseaux`, `gl_trame_cartes`, `gl_trame_liens`) | 8 réseaux, 12 cartes chacun |
 | `trame-fils.json` | `plateau` (tables `gl_trame_fils_cartes`, `gl_trame_fils_liens`) | 4 plateaux, 9 cartes chacun |
@@ -321,8 +321,9 @@ l'état de la partie.
 `plateaux.<1-4>.pages[]` : `{ feuillet_code, ordre_voyage, titre, biome_slug, ordre, justification?, avertissement? }`.
 Plateaux 1-3 : toutes les pages de route (`mode_apparition = carnet_route`, type `scene`, statut
 `actif`) dans l'ordre de voyage de la base. Le chargeur du Passeur (seul) accepte une page d'un
-plateau **antérieur** avec un avertissement (`ep-VI-09`, plateau 2 en base, lu au plateau 4). Plateau 4 : 7 pages choisies (sur 35), sans lore secret
-ni corbeau nommé, chacune avec sa `justification` (réservée au prof). Le mot du Passeur affiche la
+plateau **antérieur** avec un avertissement (`ep-VI-09`, plateau 2 en base, lu au plateau 4). Une page de
+zone de chasse n'y est pas (« une page, une voie », `DEC-175` ; `tests/content/gl-pages-une-voie.test.js`). Plateau 4 : 8 pages choisies (sur 35), sans lore secret ;
+le corbeau n'est nommé que dans le texte d'`ep-VIII-01`, chacune avec sa `justification` (réservée au prof). Le mot du Passeur affiche la
 page `ordre` = numéro du tour, modulo la longueur de la liste, sans reprendre une page déjà lue dans
 la partie. Une page marquée `avertissement` nomme le corbeau dans son **titre** : l'afficher sans
 titre côté élève, ou la passer.

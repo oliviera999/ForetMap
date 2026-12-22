@@ -63,7 +63,7 @@ test('comptes attendus par fichier', () => {
     Object.entries(passeur.plateaux).map(([k, v]) => `${k}:${v.pages.length}`),
     // Plateau 1 (décision du 23/11, lot contenu-2) : cinq pages dans l'ordre du récit, sans
     // `ep-I-colonne` (page de la zone cz-p1-04) ni `ep-VI-02` (son texte écrit le cri de l'oiseau).
-    ['1:5', '2:7', '3:9', '4:7'],
+    ['1:5', '2:7', '3:8', '4:8'],
   );
   assert.deepEqual(
     passeur.plateaux['1'].pages.map((p) => p.feuillet_code),
@@ -99,22 +99,17 @@ test('badges.json (hérité) : chaque badge relié au catalogue porte le titre d
     assert.doesNotMatch(b.nom, /·/, `${b.code} : pas de point médian`);
 });
 
-test('Passeur : aucune page du plateau 1 n’est la page d’une zone active du plateau 1 (doublons des plateaux 2 à 4 listés)', (t) => {
+test('Passeur : aucune page n’est la page d’une zone active (DEC-175)', () => {
   const passeur = readJson('passeur-plateau4');
   const zones = readJson('chasse-zones').zones.filter((z) => z.actif !== false);
   const doublons = {};
   for (const [plateau, bloc] of Object.entries(passeur.plateaux)) {
-    const pagesDeZone = new Map(
-      zones.filter((z) => String(z.plateau) === plateau).map((z) => [z.feuillet_code, z.zone_key]),
-    );
+    const pagesDeZone = new Map(zones.map((z) => [z.feuillet_code, z.zone_key]));
     doublons[plateau] = bloc.pages
       .filter((p) => pagesDeZone.has(p.feuillet_code))
       .map((p) => `${p.feuillet_code} (zone ${pagesDeZone.get(p.feuillet_code)})`);
   }
-  for (const plateau of ['2', '3', '4']) {
-    t.diagnostic(`plateau ${plateau} : ${(doublons[plateau] || []).join(', ') || 'aucun doublon'}`);
-  }
-  assert.deepEqual(doublons['1'], []);
+  assert.deepEqual(doublons, { 1: [], 2: [], 3: [], 4: [] });
 });
 
 test('défis de case : 16 défis, 4 par plateau, complets, sans mot interdit ; lignes d’Olu des trois moments', () => {
