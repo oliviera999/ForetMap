@@ -5,7 +5,8 @@
  * élève, avec la probabilité `veillee` de sa persona, fait une action de veillée un soir :
  * lecture / tenue d'une page (limite `pages_par_semaine`, commune aux défis de la Trame), étude d'une espèce du biome
  * (piste : la zone liée se révèle), ou Marché (don, annonce). Le tour est clos : l'API sert
- * `via: 'veillee'`. Les gestes sont ceux d'un élève connecté (crible du client).
+ * `via: 'veillee'`. Les gestes sont ceux d'un élève connecté (crible du client), au tableau aussi :
+ * `ctx.enVeillee` dit à `acteurPour` de parler depuis le compte de l'élève.
  */
 
 const { ouvrirEtTenir, lireCarnet, marche, api } = require('./equipe');
@@ -80,20 +81,25 @@ async function jouerVeillee(ctx, { jours = 7 } = {}) {
       planning.get(jour).push({ joueur: j, equipe: eq, action });
     }
   }
-  for (let jour = 1; jour <= jours; jour += 1) {
-    ctx.horloge.avancerJours(1);
-    ctx.horloge.appliquerAuServeur();
-    for (const { joueur, equipe, action } of planning.get(jour) || []) {
-      ctx.client.setContexte({ equipe: equipe.name, equipeId: equipe.id, jour });
-      ctx.compteurs.actionsVeillee += 1;
-      if (action === 'lecture') await lectureDeVeillee(ctx, equipe, joueur);
-      else if (action === 'espece') await etudierEspece(ctx, equipe, joueur);
-      else {
-        equipe.presents = equipe.membres.map((id) => ctx.joueurs.get(id)).filter(Boolean);
-        await marche(ctx, equipe, { veillee: true });
+  ctx.enVeillee = true;
+  try {
+    for (let jour = 1; jour <= jours; jour += 1) {
+      ctx.horloge.avancerJours(1);
+      ctx.horloge.appliquerAuServeur();
+      for (const { joueur, equipe, action } of planning.get(jour) || []) {
+        ctx.client.setContexte({ equipe: equipe.name, equipeId: equipe.id, jour });
+        ctx.compteurs.actionsVeillee += 1;
+        if (action === 'lecture') await lectureDeVeillee(ctx, equipe, joueur);
+        else if (action === 'espece') await etudierEspece(ctx, equipe, joueur);
+        else {
+          equipe.presents = equipe.membres.map((id) => ctx.joueurs.get(id)).filter(Boolean);
+          await marche(ctx, equipe, { veillee: true });
+        }
+        await ctx.verifierInvariants(`veillée ${action}`, equipe);
       }
-      await ctx.verifierInvariants(`veillée ${action}`, equipe);
     }
+  } finally {
+    ctx.enVeillee = false;
   }
   // La séance suivante tombe le même jour de la semaine : l'horloge a avancé de `jours` jours.
   ctx.client.setContexte({ jour: null });

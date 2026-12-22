@@ -500,7 +500,8 @@ plateforme) ou dans le profil de la partie (console, onglet « Jeu en direct »)
   comptes de ses élèves), pendant la phase de jeu ;
 - **« Tableau (une équipe à la fois, le prof porte les gestes) »** : seul le poste du prof joue, pour
   l'équipe active, dans le bloc « Équipe active » de « Jouer le tour » ; les tablettes disent « Le tour
-  se joue au tableau. ».
+  se joue au tableau. ». Le tour clos, la veillée est la même pour tous : chaque élève lit et tient les
+  pages depuis son compte.
 
 En cours de séance, « Tout au tableau » fait passer une partie jouée sur tablettes au tableau, et
 « Rendre la main aux équipes » la rend. Le réglage livré propose « Tableau » ; la plateforme du lycée

@@ -17,7 +17,7 @@ const {
 const {
   biomeToPays,
   pickFeuilletForSpeciesStudy,
-  pagesDuPasseur,
+  pagesHorsFiche,
 } = require('../lib/glLoreFeuilletSpeciesReveal');
 
 const stamp = Date.now();
@@ -127,12 +127,12 @@ test('Tenir (lot contenu-2) : une page du Passeur ne se gagne pas par une fiche 
     [PLATEAU, PLATEAU],
   );
   try {
-    assert.deepStrictEqual(await pagesDuPasseur(db, PLATEAU), ['test-p5-a']);
-    assert.deepStrictEqual(await pagesDuPasseur(db, null), []);
+    const exclure = await pagesHorsFiche(db);
+    assert.ok(exclure.includes('test-p5-a'), 'le Passeur, tous mondes confondus');
+    assert.ok(!exclure.includes('test-p5-c'), 'une page retirée de la liste revient à la série');
     const base = { gameId, teamId, speciesCode: 'SP-T01', biomeSlug: 'toundra' };
     // Sans exclusion : la première page du pays ; avec, le canal `espece_pays` passe à la suivante.
     assert.strictEqual((await pickFeuilletForSpeciesStudy(db, base)).feuillet_code, 'test-p5-a');
-    const exclure = await pagesDuPasseur(db, PLATEAU);
     const choisi = await pickFeuilletForSpeciesStudy(db, { ...base, exclure });
     assert.strictEqual(choisi.feuillet_code, 'test-p5-b');
     // Le feuillet dédié à une espèce suit la même règle.

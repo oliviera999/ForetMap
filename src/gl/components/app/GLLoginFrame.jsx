@@ -35,8 +35,8 @@ export function GLLoginFrame({ className = '', children }) {
 }
 
 /** Le fond de la table (`.gl-table`) sous un écran d'attente ou d'échec de chargement. */
-export function GLTableBackdrop({ children }) {
-  const table = useGlTableDeJeu(tableDeJeuActive(null));
+export function GLTableBackdrop({ children, plateau = undefined }) {
+  const table = useGlTableDeJeu(tableDeJeuActive(null), plateau);
   return (
     <main
       className={`gl-auth auth-wrap${table.active ? ` ${table.className}` : ''}`}
@@ -50,11 +50,12 @@ export function GLTableBackdrop({ children }) {
 /**
  * Repli pendant le téléchargement d'un morceau du jeu : le fond de la table et le « Chargement… »
  * des onglets d'`AppGL` (`.gl-tab-loading`). Jamais une attente sans sortie : un échec passe la
- * main à `GLShellLoadBoundary`, qui propose de réessayer.
+ * main à `GLShellLoadBoundary`, qui propose de réessayer. Le bois y est celui du CSS (`plateau`
+ * pas encore connu) : l'écran qui suit demande sa seule image de table (lot fonds-1).
  */
 export function GLShellLoading() {
   return (
-    <GLTableBackdrop>
+    <GLTableBackdrop plateau={null}>
       <div className="gl-tab-loading" role="status" aria-busy="true" aria-label="Chargement" />
     </GLTableBackdrop>
   );

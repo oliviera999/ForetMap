@@ -21,6 +21,7 @@ import { GLTenirTiroir } from './GLTenirTiroir.jsx';
 import { OLU_LIGNE_COMPTES } from '../../constants/tenirTextes.js';
 import {
   peupleDeLEquipe,
+  plateauDeLaTable,
   tableDeJeuActive,
   useGlTableDeJeu,
   useGlTableSurLeCorps,
@@ -126,8 +127,12 @@ export function GLTenirEcranEquipe({
   emplacementBandeau = null,
 }) {
   // La table de jeu (lot ecrans-7) : sur la tablette et le compte d'un élève, jamais au poste
-  // du prof (la console reste l'outil ForêtMap, décision 34).
-  const table = useGlTableDeJeu(!agirPourEquipe && tableDeJeuActive(modules));
+  // du prof (la console reste l'outil ForêtMap, décision 34). Le bois est celui du monde de la
+  // partie (lot fonds-1, `DEC-173`).
+  const table = useGlTableDeJeu(
+    !agirPourEquipe && tableDeJeuActive(modules),
+    plateauDeLaTable(gameState?.game),
+  );
   useGlTableSurLeCorps(table.active);
   // La couleur du monde en cours et la nuit polaire (lot ecrans-11) : le monde de la musique,
   // celui de la case la plus avancée jamais atteinte. Table éteinte ou poste du prof : rien.
