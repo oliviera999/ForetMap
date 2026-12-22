@@ -18,6 +18,7 @@ import {
 import { isModuleEnabled } from '../../constants/modules.js';
 import {
   tableDeJeuActive,
+  plateauDeLaTable,
   useGlTableDeJeu,
   useGlTableSurLeCorps,
 } from '../../utils/glTableDeJeu.js';
@@ -675,7 +676,15 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
   }, [modules]);
   // Table de jeu (lot ecrans-7) : posée sur la racine du compte d'un élève, jamais pour le staff
   // ni pour un invité (vitrine, borne : lot ecrans-8). L'écran d'équipe la pose lui-même.
-  const tableCompte = useGlTableDeJeu(!isGuest && !isStaff && tableDeJeuActive(modules));
+  // Son bois est celui du monde de la partie (lot fonds-1, `DEC-173`) : `null` tant qu'elle se
+  // charge, `GL_table_bois` pour un élève sans partie.
+  const partieAttendue = !glProfile || !!activeGameId;
+  const plateauTable =
+    gameState?.game || partieAttendue ? plateauDeLaTable(gameState?.game) : undefined;
+  const tableCompte = useGlTableDeJeu(
+    !isGuest && !isStaff && tableDeJeuActive(modules),
+    plateauTable,
+  );
   // Un seul habillage (lot charte-1, `DEC-161`) : les feuilles d'un élève s'ouvrent hors de la
   // racine (portails sur `body`) ; elles y lisent la table.
   useGlTableSurLeCorps(tableCompte.active);
@@ -1359,6 +1368,7 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
                       }
                       onLancerSort={canSpellCast ? openSpellCastWizard : null}
                       tour={tourDuSac}
+                      plateau={plateauTable}
                       bourse={
                         playerVitality
                           ? {

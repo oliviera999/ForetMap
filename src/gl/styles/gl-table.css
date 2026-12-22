@@ -21,6 +21,14 @@
 /* ── Jetons de la table ── */
 /* Ils vivent à la fin de `gl-theme.css` (lot css-1, `DEC-146`) : l'écran de connexion pose
    `.gl-table` et lit le bois et le parchemin, sans charger cette feuille. */
+/* Écran tenu debout : la table du monde en hauteur (lot fonds-1), sinon celle en largeur. */
+@media (orientation: portrait) {
+  .gl-table.gl-table {
+    --gl-table-bois:
+      var(--gl-table-bois-portrait-img, var(--gl-table-bois-img, none)) center / cover no-repeat,
+      var(--gl-table-bois-repli);
+  }
+}
 
 /*
  * ── La tablette d'équipe dans la matière de son peuple (étape 2) ──

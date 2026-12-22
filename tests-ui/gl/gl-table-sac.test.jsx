@@ -1,6 +1,7 @@
 import { describe, test, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import sharp from 'sharp';
 import { GL_TABLE_COULEURS, GL_TABLE_IMAGES } from '../../src/gl/utils/glTableDeJeu.js';
 
 /**
@@ -77,8 +78,42 @@ describe('« Mon sac » — la toile de la veillée', () => {
   });
 
   test('l’image de la toile est facultative : une clé, et le repli dans la feuille', () => {
-    expect(GL_TABLE_IMAGES['--gl-veillee-toile-img']).toBe('GL_veillee_toile');
+    expect(GL_TABLE_IMAGES['--gl-veillee-toile-img']).toBe('GL_veillee_toile_claire');
     expect(FEUILLE).toContain('var(--gl-veillee-toile-img, none)');
+    // L'ancienne toile, brune, n'est plus demandée (lot fonds-1, DEC-173).
+    expect(Object.values(GL_TABLE_IMAGES)).not.toContain('GL_veillee_toile');
+  });
+
+  /** Le point le plus sombre d'une image livrée : le titre peut tomber n'importe où (`cover`). */
+  async function pointLePlusSombre(cle) {
+    const { data, info } = await sharp(
+      path.join(process.cwd(), 'data', 'gl', 'medias-table', `${cle}.webp`),
+    )
+      .removeAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    let sombre = [255, 255, 255];
+    let min = 1;
+    for (let i = 0; i < data.length; i += info.channels) {
+      const point = [data[i], data[i + 1], data[i + 2]];
+      const l = luminance(point);
+      if (l < min) {
+        min = l;
+        sombre = point;
+      }
+    }
+    return sombre;
+  }
+
+  test('le titre est AA sur l’image livrée, à son point le plus sombre, avec ou sans la lueur', async () => {
+    const sombre = await pointLePlusSombre(GL_TABLE_IMAGES['--gl-veillee-toile-img']);
+    expect(contraste(rgb(encre), sombre)).toBeGreaterThanOrEqual(AA);
+    expect(contraste(rgb(encre), melange(rgb(veilleeFeu), sombre, 0.4))).toBeGreaterThanOrEqual(AA);
+  });
+
+  test('l’ancienne toile n’y passait pas : la mesure voit bien le défaut', async () => {
+    const sombre = await pointLePlusSombre('GL_veillee_toile');
+    expect(contraste(rgb(encre), sombre)).toBeLessThan(AA);
   });
 
   test('tout l’habillage vit sous `.gl-table` : interrupteur coupé, rien ne s’applique', () => {
