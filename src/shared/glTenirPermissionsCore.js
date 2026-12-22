@@ -12,7 +12,7 @@ import { moduleOuvert } from './glTenirEscalierCore.js';
  * | Lancer         | prof                         | membre, pendant `jeu`                 | membre, pendant `jeu` |
  * | Répondre       | prof                         | membre, pendant `jeu`                 | membre, pendant `jeu` |
  * | Fouiller       | prof                         | membre, pendant la fenêtre du prof    | membre                |
- * | Lire / Tenir   | prof                         | membre                                | membre                |
+ * | Lire / Tenir   | prof ; membre, tour clos     | membre                                | membre                |
  * | Souffle        | prof                         | prof                                  | prof                  |
  * | Retrait, avance libre, absences, validation des dés : prof partout.
  *
@@ -105,8 +105,12 @@ export function resolveTenirPermissions(input = {}) {
     return out;
   }
   if (surface === 'tableau') {
-    // Rien pour un élève : le prof porte les cinq gestes pour l'équipe active.
-    // Le Marché reste accessible en veillée (aucun tour ouvert ou tour clos).
+    // Rien pour un élève tant qu'un tour est ouvert : le prof porte les cinq gestes pour
+    // l'équipe active. En veillée (aucun tour ouvert ou tour clos), l'élève retrouve le Marché,
+    // et il lit et tient une page comme sur les autres surfaces (chantier « pages », DEC-179) :
+    // la veillée se joue à la maison, sans le prof, quelle que soit la surface de la séance.
+    out.lire = !tourOuvert;
+    out.tenir = !tourOuvert && tenirOuvert;
     out.marche = marcheActif && !enRetrait && (!phase || phase === 'clos');
     return out;
   }

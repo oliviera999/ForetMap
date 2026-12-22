@@ -50,6 +50,8 @@ test('page tenue à deux : nomme les deux équipes et la page', () => {
   assert.match(out.body, /« Là où dort la page »/);
   assert.match(out.body, /« Gnomes A »/);
   assert.match(out.body, /« Licornes B »/);
+  // Règles v4.2 : une seule monnaie, à l'équipe qui a lu.
+  assert.ok(out.body.endsWith('L’équipe qui l’a lue gagne ses gemmes.'), out.body);
 });
 
 test('voile : avance, recul et sommeil sans personnification ; mauvaise réponse → « Pas encore »', () => {
