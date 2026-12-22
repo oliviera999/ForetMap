@@ -75,6 +75,7 @@ Mesuré le 22/12 sur `dfd0a12d2`, `--runs 5 --seed 14`. **Banc vert** : 0 violat
 | --- | --- | --- | --- | --- |
 | 22/12, 18 h 20 | `fonds-1` | `78749720f` | vert (fumée) | Les cinq scènes ouvertes par l'orchestratrice : Sélène de dos ou sous le capuchon partout. CSS connecté 341,5 / 342 Ko, JS de connexion 361,8 / 363 Ko. |
 | 22/12, 18 h 42 | `voies-1` | `79805618d` | vert (seuils) | Migration 415. `ensemble-unifie` identique au départ (sur base `_sim` neuve seulement) ; `multi-appareils` 80 / 40 / 60 / 40 % de carnets complets, départ 80 / 40 : alerte expliquée par la référence. Vérificateur lancé. |
+| 22/12, 19 h 30 | vérificateur, après `voies-1` | `1e41ab01d` | vert | `npm test`, `test:ui`, `test:content`, build et banc verts (4 échecs de `remote-media` dus au dossier `.claude/`, verts ailleurs). `ensemble-unifie` identique au départ. `multi-appareils`, carnets complets : 6 exécutions sur 30, contre 12 sur 30 au départ rejoué ; avec les passes du lot, 17 sur 50 contre 18 sur 40 : compatible avec le hasard, à regarder de nouveau à `partage-1`. CSS connecté 341,5 / 342 Ko. |
 
 ## Questions pour Oliv
 
