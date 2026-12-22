@@ -28,12 +28,12 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-pages-integration
 | `fonds-1` | medias | 1 | — | fumée | Opus | fusionné (`78749720f`) |
 | `connexion-1` | connexion | 1 | — | fumée | Opus | fusionné (`ae723bc89`) |
 | `partage-1` | moteur | 2 | `voies-1` | seuils | Opus | fusionné (`10f4b56c0`) |
-| `feuille-1` | ecrans | 2 | `partage-1`, `fonds-1` | fumée | Opus | à faire |
+| `feuille-1` | ecrans | 2 | `partage-1`, `fonds-1` | fumée | Opus | en cours (lancé le 22/12 à 22 h 31) |
 | `carnets-1` | ecrans | 2 | `feuille-1` | fumée | Opus | à faire |
-| `recit-1` | projection | 2 | `partage-1`, `donnees-1` | fumée | Opus | à faire |
+| `recit-1` | projection | 2 | `partage-1`, `donnees-1` | fumée | Opus | en cours (lancé le 22/12 à 22 h 31) |
 | `regles-1` | regles | 3 | tous | seuils | Opus | à faire |
 
-Sessions de lot lancées : 5 sur 9. Reprises lancées : 1 sur 3.
+Sessions de lot lancées : 7 sur 9. Reprises lancées : 1 sur 3.
 
 ## Vagues
 
