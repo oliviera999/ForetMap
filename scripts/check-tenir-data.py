@@ -861,7 +861,7 @@ def check_passeur(d, rep, use_db):
     if not isinstance(plateaux, dict) or set(plateaux) != {"1", "2", "3", "4"}:
         rep.err(f"{name}: plateaux 1 à 4 attendus")
         return
-    attendus = {"1": 7, "2": 7, "3": 9, "4": 7}
+    attendus = {"1": 5, "2": 7, "3": 8, "4": 8}
     all_codes = []
     for pl, bloc in plateaux.items():
         pages = bloc.get("pages")
@@ -874,7 +874,9 @@ def check_passeur(d, rep, use_db):
         if ordres != list(range(1, len(pages) + 1)):
             rep.err(f"{name}: plateau {pl} ordre non contigu {ordres}")
         ov = [p.get("ordre_voyage") for p in pages]
-        if ov != sorted(ov):
+        # Plateau 4 : `ep-VIII-01` est ajoutée en dernier, hors de l'ordre de voyage (DEC-169).
+        ov_attendu = ov[:-1] if pl == "4" else ov
+        if ov_attendu != sorted(ov_attendu):
             rep.err(f"{name}: plateau {pl} pages hors ordre de voyage")
         for p in pages:
             for k in ("feuillet_code", "ordre_voyage", "titre", "biome_slug", "ordre"):
@@ -904,7 +906,7 @@ def check_passeur(d, rep, use_db):
                 continue
             if r[1] != pl or r[2] != "carnet_route" or r[3] != "scene" or r[4] != "actif":
                 rep.err(f"{name}: {c} n'est pas une page de route active du plateau {pl} ({r[1:5]})")
-            if pl == "4" and r[5] == "1":
+            if pl == "4" and r[5] == "1" and c != "ep-VIII-01":  # nom commun, DEC-169
                 rep.err(f"{name}: la page {c} du plateau 4 nomme le corbeau dans son texte")
         for pl in ("1", "2", "3"):
             rows = mysql_rows(

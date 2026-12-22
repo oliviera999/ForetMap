@@ -151,6 +151,8 @@ test('fichier : garde-fous sur les questions, les retours et les légendes', () 
       check(`${q.question_code}/feedback_${l}`, q[`feedback_${l}`]);
     }
     check(`${q.question_code}/feedback_correct`, q.feedback_correct);
+    if (/tiédeur|grondement/i.test(JSON.stringify(q)))
+      failures.push(`${q.question_code} : mot du tiers secret`);
   }
   for (const c of DATA.chapitres) {
     for (const ref of sceneRefs(c.story_markdown))
@@ -162,6 +164,8 @@ test('fichier : garde-fous sur les questions, les retours et les légendes', () 
 test('fichier : récits sans renversement, sans amorce de la révélation, sans ligne de tonalité', () => {
   const failures = [];
   const banned = ['sud', 'derrière vous', 'chute', 'liés', 'Tonalité', "s'annonce", 'brisez'];
+  // Tiers `secret` du lexique (chantier « pages », mig-recit-tiers-secret).
+  banned.push('tiédeur', 'grondement');
   for (const c of DATA.chapitres) {
     const text = c.story_markdown;
     if (/kr[âa]/i.test(text)) failures.push(`plateau ${c.plateau} : nom de l'oiseau`);

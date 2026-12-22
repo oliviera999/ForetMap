@@ -25,6 +25,8 @@ const {
   signTokens,
 } = require('./helpers/glFixtures');
 
+const { setGlSetting } = require('./helpers/glTenirFixtures');
+
 const stamp = Date.now();
 const suffix = String(stamp).slice(-8);
 const biomeSlug = `c7b${stamp}`;
@@ -68,6 +70,8 @@ function post(path, token = playerToken) {
 
 before(async () => {
   await initSchema();
+  // Éteint par défaut (chantier « pages », DEC-175) : ce test porte sur la règle allumée.
+  await setGlSetting('gameplay.lore_feuillet_acquisition_enabled', true);
   const admin = await createGlAdmin({ email: `gl.c7.${stamp}@ecole.local` });
   const cls = await createGlClass({ name: `Classe C7 ${stamp}`, adminId: admin.id });
   // Chapitre et biome propres au run : pool d'attribution hermétique (cf. gl-feuillet-acquisition).
@@ -137,6 +141,7 @@ before(async () => {
 
 after(async () => {
   const run = (sql, params) => execute(sql, params).catch(() => {});
+  await setGlSetting('gameplay.lore_feuillet_acquisition_enabled', false);
   for (const code of FEUILLETS) {
     await run('DELETE FROM gl_game_feuillet_states WHERE feuillet_code = ?', [code]);
     await run('DELETE FROM gl_player_feuillet_states WHERE feuillet_code = ?', [code]);

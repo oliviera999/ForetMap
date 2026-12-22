@@ -45,8 +45,11 @@ async function etudier(ctx, player, code) {
   assert.equal(res.status, 200, JSON.stringify(res.body));
   assert.equal(res.body.success, true);
   // DEC-188 : les pages de cette série ont le mode « corbeau » ; l'élève n'en reçoit rien.
-  assert.ok(!JSON.stringify(res.body).includes('corbeau'), 'aucun mot interdit dans la réponse');
   const page = res.body.feuilletRevealed;
+  // Une vraie page de Sélène, elle, dit « corbeau » dans son texte (série du pays, migration 416).
+  if (!page || page.feuilletCode.startsWith(`une-voie-${court}-`)) {
+    assert.ok(!JSON.stringify(res.body).includes('corbeau'), 'aucun mot interdit dans la réponse');
+  }
   if (page) assert.ok(!('modeApparition' in page));
   return page?.feuilletCode || null;
 }

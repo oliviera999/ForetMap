@@ -183,7 +183,10 @@ test('Joueur : ni note d’auteur, ni mode d’apparition, page trouvée ou non 
       .expect(200);
     assert.ok(!JSON.stringify(une.body).includes('corbeau'), code);
   }
-  assert.ok(!JSON.stringify(eleve).includes('corbeau'));
+  // Seulement les pages du test : de vraies pages de Sélène (migration 416) disent « corbeau ».
+  const duTest = eleve.filter((i) => [codeInBiome, codeFound].includes(i.feuilletCode));
+  assert.strictEqual(duTest.length, 2);
+  assert.ok(!JSON.stringify(duTest).includes('corbeau'));
   const prof = (await lire(adminToken)).find((i) => i.feuilletCode === codeFound);
   for (const champ of PROF_SEUL) assert.ok(champ in prof, champ);
   assert.strictEqual(prof.modeApparition, 'corbeau');
