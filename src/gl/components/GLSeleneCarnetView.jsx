@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { apiGL } from '../services/apiGL.js';
-import { GLLoreGlossaryMarkdown } from './GLLoreGlossaryMarkdown.jsx';
-import { GLGlossaryMarkdown } from './GLGlossaryMarkdown.jsx';
-import { GLFeuilletIllustration, GLFeuilletCoupeIllustration } from './GLFeuilletIllustration.jsx';
-import { GLLearnAndImport } from './GLLearnAndImport.jsx';
+import { isLearnedIn } from '../utils/glLearningFields.js';
+import { GLMonteQuandOuvert } from '../utils/lazyAvecReprise.jsx';
+import { GLJournalImportButton } from './GLJournalImportButton.jsx';
+import { GLPageFeuilleADemande } from './glMorceauxADemande.js';
 import { GLTracePassage } from './GLTracePassage.jsx';
 
 function groupByLiasse(items) {
@@ -59,12 +59,49 @@ function GLSelenePageRow({ item, isMj, active, onSelect }) {
   );
 }
 
+/** « Ajouter à mon journal », une fois la page lue (le serveur le contrôle aussi). */
+function PageAuJournal({ page, lue }) {
+  const [acquise, setAcquise] = useState(false);
+  const [dejaAuJournal, setDejaAuJournal] = useState(false);
+  const code = page.feuilletCode;
+  useEffect(() => {
+    if (!lue) return undefined;
+    let annule = false;
+    const lire = (chemin, poser) =>
+      Promise.resolve()
+        .then(() => apiGL(chemin))
+        .then((res) => {
+          if (!annule) poser(res);
+        })
+        .catch(() => {});
+    lire('/api/gl/learning/me', (res) => setAcquise(isLearnedIn(res, 'feuillet', code)));
+    lire('/api/gl/player-journal/me/imports/refs', (res) =>
+      setDejaAuJournal(
+        (res?.refs || []).some(
+          (r) => r?.resourceType === 'feuillet' && String(r?.resourceRef) === code,
+        ),
+      ),
+    );
+    return () => {
+      annule = true;
+    };
+  }, [code, lue]);
+  return (
+    <GLJournalImportButton
+      resourceType="feuillet"
+      resourceRef={code}
+      title={page.titre || 'Une page'}
+      learned={acquise}
+      alreadyImported={dejaAuJournal}
+      onImported={() => setDejaAuJournal(true)}
+    />
+  );
+}
+
 export function GLSeleneCarnetView({
   gameState,
   glossaryLinkItems = [],
-  loreGlossaryLinkItems = [],
   onOpenGlossaryTerm,
-  onOpenLoreTerm,
   focusFeuilletCode = null,
   onFeuilletFocusHandled,
   isMj = false,
@@ -82,7 +119,7 @@ export function GLSeleneCarnetView({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [activeCode, setActiveCode] = useState(null);
-  const [showNarrative, setShowNarrative] = useState(isMj);
+  const [offreGameId, setOffreGameId] = useState(null);
 
   const loadList = useCallback(async () => {
     setLoading(true);
@@ -94,6 +131,7 @@ export function GLSeleneCarnetView({
       if (teamId) params.set('teamId', String(teamId));
       const data = await apiGL(`/api/gl/lore/feuillets?${params.toString()}`);
       setItems(Array.isArray(data?.items) ? data.items : []);
+      setOffreGameId(data?.offreGameId ?? null);
     } catch (err) {
       setError(err.message || 'Chargement du carnet impossible');
       setItems([]);
@@ -140,14 +178,11 @@ export function GLSeleneCarnetView({
   }, [filteredItems, viewMode]);
 
   const active = items.find((item) => item.feuilletCode === activeCode) || null;
-  const activeLocked = !!active && active.progressStatus === 'locked' && !isMj;
-  // Le mode d'apparition n'est servi qu'au prof (DEC-188) : la page d'un élève n'a pas d'habillage.
-  const modeClass = active?.modeApparition
-    ? `gl-feui-${String(active.modeApparition).replace(/_/g, '-')}`
-    : '';
 
-  async function markRead(code) {
-    if (!gameId || !teamId || !code) return;
+  /** La page passe aussi « lue » pour l'équipe (sans redescendre une page déjà tenue). */
+  async function markRead(page) {
+    const code = page?.feuilletCode;
+    if (!gameId || !teamId || !code || isFeuilletRead(page)) return;
     try {
       await apiGL(
         `/api/gl/lore/games/${gameId}/feuillets/${encodeURIComponent(code)}/read`,
@@ -192,16 +227,6 @@ export function GLSeleneCarnetView({
             En liasse
           </button>
         </div>
-        {isMj ? (
-          <label className="gl-selene-carnet__toggle">
-            <input
-              type="checkbox"
-              checked={showNarrative}
-              onChange={(e) => setShowNarrative(e.target.checked)}
-            />
-            Texte intégral
-          </label>
-        ) : null}
         {!isMj ? (
           <div className="gl-selene-carnet__progress">
             <p className="gl-selene-carnet__count" data-testid="gl-selene-pages-lues">
@@ -237,7 +262,8 @@ export function GLSeleneCarnetView({
       {error ? <p className="gl-error">{error}</p> : null}
       {loading ? <p className="gl-hint">Chargement…</p> : null}
 
-      <div className="gl-selene-carnet__layout">
+      <div>
+        <p className="gl-hint">Choisis une page dans la liste.</p>
         <aside className="gl-selene-carnet__list">
           {!loading && !filteredItems.length && items.length ? (
             <p className="gl-hint">
@@ -279,95 +305,30 @@ export function GLSeleneCarnetView({
             </ul>
           )}
         </aside>
-
-        <section className={`gl-selene-carnet__reader ${modeClass}`}>
-          {!active ? (
-            <p className="gl-hint">Choisis une page dans la liste.</p>
-          ) : (
-            <div
-              className={
-                active.imageUrl || active.feuilletCode ? 'gl-selene-carnet__spread' : undefined
-              }
-            >
-              <GLFeuilletIllustration
-                feuilletCode={activeLocked ? null : active.feuilletCode}
-                fallbackUrl={active.imageUrl}
-                figureClassName="gl-selene-carnet__illu"
-              />
-              <div className="gl-selene-carnet__content">
-                <h3>{active.titre}</h3>
-                {!activeLocked && active.discoveredBy ? (
-                  <p className="gl-hint gl-selene-carnet__discoverer">
-                    Découvert par <strong>{active.discoveredBy}</strong>
-                  </p>
-                ) : null}
-                {active.incipit ? (
-                  <p className="gl-selene-carnet__incipit">{active.incipit}</p>
-                ) : null}
-                {activeLocked ? (
-                  <p className="gl-hint gl-selene-carnet__locked">
-                    Cette page dort encore : cherche-la dans le paysage pour la lire.
-                  </p>
-                ) : null}
-                {(() => {
-                  const body = showNarrative && active.texte ? active.texte : active.displayText;
-                  return body ? (
-                    <GLLoreGlossaryMarkdown
-                      markdown={body}
-                      loreGlossaryItems={loreGlossaryLinkItems}
-                      onOpenLoreTerm={onOpenLoreTerm}
-                      className="gl-selene-carnet__text"
-                    />
-                  ) : null;
-                })()}
-                {active.imageCoupeUrl ? (
-                  <details className="gl-selene-carnet__coupe">
-                    <summary>Coupe</summary>
-                    <GLFeuilletCoupeIllustration
-                      url={active.imageCoupeUrl}
-                      figureClassName="gl-selene-carnet__illu"
-                    />
-                  </details>
-                ) : null}
-                {active.ancrageScientifique ? (
-                  <aside className="gl-selene-carnet__science">
-                    <h4>Ancrage scientifique</h4>
-                    <GLGlossaryMarkdown
-                      markdown={active.ancrageScientifique}
-                      glossaryItems={glossaryLinkItems}
-                      onOpenGlossaryTerm={onOpenGlossaryTerm}
-                    />
-                  </aside>
-                ) : null}
-                {active.feuilletCode && !activeLocked ? (
-                  <GLTracePassage type="feuillet" reference={active.feuilletCode} />
-                ) : null}
-                {active.feuilletCode && !activeLocked ? (
-                  <GLLearnAndImport
-                    key={active.feuilletCode}
-                    resourceType="feuillet"
-                    resourceRef={active.feuilletCode}
-                    title={active.titre || (isMj ? active.feuilletCode : 'Une page')}
-                    acknowledgeLabel="J'ai lu"
-                    learnedLabel="✓ Lu"
-                    onAcknowledged={() => {
-                      // DEC-118 : « J'ai lu » est la seule action — la page passe aussi « lue »
-                      // pour l'équipe (sans redescendre une page déjà tenue).
-                      if (!isFeuilletRead(active)) markRead(active.feuilletCode);
-                    }}
-                    gameId={gameId}
-                    teamId={teamId}
-                    glossaryLinkItems={glossaryLinkItems}
-                    loreGlossaryLinkItems={loreGlossaryLinkItems}
-                    onOpenGlossaryTerm={onOpenGlossaryTerm}
-                    onOpenLoreTerm={onOpenLoreTerm}
-                  />
-                ) : null}
-              </div>
-            </div>
-          )}
-        </section>
       </div>
+
+      <GLMonteQuandOuvert ouvert={!!active}>
+        <GLPageFeuilleADemande
+          open={!!active}
+          feuillet={active}
+          gameId={gameId}
+          offreGameId={offreGameId}
+          onClose={() => setActiveCode(null)}
+          showMarkRead={!isMj}
+          onMarkRead={() => markRead(active)}
+          onOfferte={loadList}
+          glossaryLinkItems={glossaryLinkItems}
+          onOpenGlossaryTerm={onOpenGlossaryTerm}
+          complement={({ lue }) =>
+            active ? (
+              <>
+                <GLTracePassage type="feuillet" reference={active.feuilletCode} />
+                <PageAuJournal key={active.feuilletCode} page={active} lue={lue} />
+              </>
+            ) : null
+          }
+        />
+      </GLMonteQuandOuvert>
     </article>
   );
 }

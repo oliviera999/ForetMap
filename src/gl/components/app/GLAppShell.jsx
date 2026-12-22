@@ -155,6 +155,7 @@ import { isGlTeamSession } from '../../utils/glTeamSession.js';
 import { GLTenirEcranEquipe } from '../tenir/GLTenirEcranEquipe.jsx';
 import { importTargetNav } from '../../utils/glJournalImportMeta.js';
 import { useGlOverlayActiveKind } from '../../utils/glOverlayQueue.js';
+import { useDeclarerTourOuvert } from '../../utils/glTourOuvert.js';
 import { useGlChasse } from '../../hooks/useGlChasse.js';
 import { reportUsage } from '../../../shared/usage/reportUsage.js';
 import { ImageLightboxProvider } from '../../../shared/components/ImageLightboxProvider.jsx';
@@ -815,6 +816,7 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
   // toast de gain ; pendant une question, rien n'est consultable.
   const tourSurEcranEquipe = ecranEquipePleinEcran && tourDuSac.ouvert;
   const surcoucheOuverte = useGlOverlayActiveKind();
+  useDeclarerTourOuvert(gameState?.tenir?.round);
   const tenirLayers = useMemo(
     () =>
       tenirChasseEnabled
@@ -1391,9 +1393,7 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
                       chasse={chasse}
                       peutLire={!!gameState?.tenir?.permissions?.lire}
                       glossaryLinkItems={glossaryLinkItems}
-                      loreGlossaryLinkItems={loreGlossaryLinkItems}
                       onOpenGlossaryTerm={openGlossaryPopover}
-                      onOpenLoreTerm={openLoreGlossaryPopover}
                       feuilletFocusCode={feuilletFocusCode}
                       onFeuilletFocusHandled={clearFeuilletFocus}
                       isMj={showStaffAdminUi}

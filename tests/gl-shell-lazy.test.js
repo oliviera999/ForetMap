@@ -44,7 +44,7 @@ const FORBIDDEN_MODULES = [
   // Les panneaux qui s'ouvrent par-dessus la table.
   'src/gl/components/GLQcmPopover.jsx',
   'src/gl/components/GLZoneContentPopover.jsx',
-  'src/gl/components/GLFeuilletDiscoveryPopover.jsx',
+  'src/gl/components/GLPageFeuille.jsx',
   'src/gl/components/GLSpeciesDetailModal.jsx',
   'src/gl/components/GLGlossaryPopover.jsx',
   'src/gl/components/GLPageTexte.jsx',

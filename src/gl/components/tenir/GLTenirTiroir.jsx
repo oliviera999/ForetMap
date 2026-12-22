@@ -100,6 +100,10 @@ export function GLTenirTiroir({
   // Par référence : un `onFermer` recréé à chaque rendu ne doit pas déplacer le focus.
   const onFermerRef = useRef(onFermer);
   onFermerRef.current = onFermer;
+  const pageOuverteRef = useRef(false);
+  useEffect(() => {
+    pageOuverteRef.current = !!chasse?.page;
+  }, [chasse?.page]);
   useOverlayHistoryBack(ouvert, () => onFermerRef.current?.());
 
   useEffect(() => {
@@ -112,7 +116,8 @@ export function GLTenirTiroir({
       fermerRef.current?.focus?.();
     }
     const onKey = (event) => {
-      if (event.key === 'Escape') onFermerRef.current?.();
+      // Une page ouverte par-dessus se ferme d'abord.
+      if (event.key === 'Escape' && !pageOuverteRef.current) onFermerRef.current?.();
     };
     document.addEventListener('keydown', onKey);
     return () => {

@@ -447,11 +447,12 @@ function GLGuestDemoTable({
       <GLFeuilletDiscoveryPopover
         open={Boolean(pageOuverte)}
         feuillet={feuilletOuvert}
-        zone={null}
+        adresse="tu"
+        pendantTour
+        premiereFois={!pages.find((p) => p.zoneId === lecture)?.lue}
         loading={lectureChargement}
         error={lectureErreur}
         onClose={fermerLecture}
-        onMarkRead={fermerLecture}
         showMarkRead={false}
         themeStyle={brandThemeStyle}
       />

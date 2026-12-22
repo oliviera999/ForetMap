@@ -38,10 +38,8 @@ export function GLLearnAndImport({
   gameId = null,
   teamId = null,
   glossaryLinkItems = [],
-  loreGlossaryLinkItems = [],
   onOpenGlossaryTerm,
-  onOpenLoreTerm,
-  /** Appelé après l'accusé réussi (carnet de Sélène : la page passe aussi « lue » pour l'équipe). */
+  /** Appelé après l'accusé réussi. */
   onAcknowledged,
 }) {
   const [learned, setLearned] = useState(false);
@@ -50,7 +48,7 @@ export function GLLearnAndImport({
 
   useEffect(() => {
     let cancelled = false;
-    // La même instance peut servir une autre ressource (carnet de Sélène : feuillet suivant) :
+    // La même instance peut servir une autre ressource :
     // sans ce retour à faux, « appris » et « déjà importé » de la précédente restaient affichés.
     setLearned(false);
     setAlreadyImported(false);
@@ -152,13 +150,12 @@ export function GLLearnAndImport({
       <GLFeuilletDiscoveryPopover
         open={!!feuilletDiscovery}
         feuillet={feuilletDiscovery}
+        gameId={gameId}
         onClose={closeFeuilletDiscovery}
         onMarkRead={markFeuilletRead}
         showMarkRead={canMarkRead}
         onOpenGlossaryTerm={onOpenGlossaryTerm}
-        onOpenLoreTerm={onOpenLoreTerm}
         glossaryLinkItems={glossaryLinkItems}
-        loreGlossaryLinkItems={loreGlossaryLinkItems}
       />
     </div>
   );

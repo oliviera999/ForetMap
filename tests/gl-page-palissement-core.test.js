@@ -3,6 +3,8 @@
 // Chantier G&L « pages », lot feuille-1 (DEC-182) : une seule façon de pâlir. L'encre s'éclaircit,
 // jamais sous 55 % ; une page toute pâle se lit encore (contraste 4,5 pour 1).
 
+const fs = require('node:fs');
+const path = require('node:path');
 const test = require('node:test');
 const assert = require('node:assert');
 const {
@@ -44,4 +46,14 @@ test('à 100 % de pâlissement, la page garde un contraste de 4,5 pour 1', () =>
   const encre = canaux(ENCRE_PALIE).map((c, i) => c * part + papier[i] * (1 - part));
   const mesure = contraste(encre, papier);
   assert.ok(mesure >= 4.5, `contraste mesuré : ${mesure.toFixed(2)}`);
+});
+
+test('la feuille emploie ce papier et cette encre', () => {
+  const css = fs.readFileSync(
+    path.join(__dirname, '..', 'src/gl/styles/gl-page-feuille.css'),
+    'utf8',
+  );
+  assert.ok(css.includes(`--feuille-papier: ${PAPIER_DE_LA_FEUILLE}`));
+  assert.equal(ENCRE_PALIE, '#000000');
+  assert.ok(css.includes('--feuille-encre-palie: black'));
 });

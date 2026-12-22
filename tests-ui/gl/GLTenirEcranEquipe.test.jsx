@@ -7,6 +7,7 @@ import { findForbiddenString } from '../../src/shared/glGardeFousCore.js';
 const apiGlMock = vi.fn();
 vi.mock('../../src/gl/services/apiGL.js', () => ({
   apiGL: (...args) => apiGlMock(...args),
+  getGlSession: () => ({ auth: { userType: 'gl_guest', teamSession: true, teamId: 2 } }),
 }));
 // Le temps réel a son propre test (`useGlTempsReelCoupe.test.jsx`) : ici, aucun socket.
 vi.mock('../../src/gl/realtime/glSocketClient.js', () => ({
@@ -1076,7 +1077,13 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     expect(screen.getByTestId('gl-tenir-plateau')).not.toHaveClass('is-question-ouverte');
 
     rerender(ecran({ chasse: { ...base, page }, tenir }));
-    await screen.findByTestId('gl-carnet-page-ouverte');
+    await screen.findByTestId('gl-page-feuille');
+    // La feuille s'ouvre pendant un tour : elle se quitte pour « revenir au jeu ».
+    expect(await screen.findByRole('button', { name: 'Revenir au jeu' })).toBeInTheDocument();
+    // Échap ferme la page, pas le panneau « Lire » qui est derrière.
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(base.closePage).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('gl-tenir-tiroir')).toBeInTheDocument();
     expect(screen.getByTestId('gl-tenir-plateau')).toHaveClass('is-question-ouverte');
     expect(screen.getByTestId('gl-tenir-plateau')).toHaveAttribute('aria-hidden', 'true');
 

@@ -27,6 +27,7 @@ import {
   useGlTableSurLeCorps,
 } from '../../utils/glTableDeJeu.js';
 import { useGlOverlay } from '../../utils/glOverlayQueue.js';
+import { useDeclarerTourOuvert } from '../../utils/glTourOuvert.js';
 import { biomeDuChapitre, mondeEnCours, racineDuMonde } from '../../utils/glMondeDeLaTable.js';
 import { useGlTourSons } from '../../hooks/useGlTourSons.js';
 import { ligneDOluPendant } from '../../hooks/useGlTenirOlu.js';
@@ -393,8 +394,22 @@ export function GLTenirEcranEquipe({
 
   // File des surcouches (lot ecrans-8) : la question et son retour sont des états de la carte du
   // moment. Ils s'affichent toujours ; ils tiennent la place pour que rien ne les recouvre.
-  useGlOverlay('question', pret && (moment.etat === 'question' || !!questionAuTableau));
+  // La question lue au tableau compte comme une question ouverte : plateau flouté (décision 27),
+  // et la bulle d'Olu ne dit pas l'erreur du jour à côté (DEC-107).
+  const questionOuverte = pret && (moment.etat === 'question' || !!questionAuTableau);
+  useGlOverlay('question', questionOuverte);
   useGlOverlay('retour', pret && moment.etat === 'retour');
+  useDeclarerTourOuvert(round);
+
+  // Une question arrive : la feuille se ferme d'elle-même (`GLPageFeuille`), et le panneau « Lire »
+  // qui l'avait ouverte ne reste pas devant la question.
+  const lireOuvert = tiroir.ouvert && tiroir.section === 'carnet';
+  const fermerTiroir = tiroir.fermer;
+  useEffect(() => {
+    if (questionOuverte && lireOuvert) fermerTiroir();
+    // À l'arrivée de la question seulement : ensuite, l'équipe rouvre ce qu'elle veut.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [questionOuverte]);
 
   if (!pret) return null;
 
@@ -425,13 +440,10 @@ export function GLTenirEcranEquipe({
     else if (geste === 'lire') tiroir.ouvrir('carnet');
     else if (geste === 'jeter') setSortsOuverts((v) => !v);
   };
-  // La question lue au tableau compte comme une question ouverte : plateau flouté (décision 27),
-  // et la bulle d'Olu ne dit pas l'erreur du jour à côté (DEC-107).
-  const questionOuverte = moment.etat === 'question' || !!questionAuTableau;
   // DEC-107 : pendant qu'on réfléchit — question de case ou de zone, lecture d'une page (le
   // panneau « Lire », ou une page ouverte et sa question), sonde, fouille —, la bulle d'Olu ne dit
   // jamais l'erreur du jour : la ligne propre à l'état s'il y en a une, sinon elle se tait.
-  const lectureOuverte = !!chasse?.page || (tiroir.ouvert && tiroir.section === 'carnet');
+  const lectureOuverte = !!chasse?.page || lireOuvert;
   // DEC-141 : une page ouverte avec sa question de lecture (« Tenir la page ») floute aussi le
   // plateau, du même flou qu'une question de case. Le tiroir ouvert sans question : plateau net.
   const questionDeLecture =

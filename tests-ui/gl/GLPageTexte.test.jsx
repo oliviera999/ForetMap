@@ -70,8 +70,7 @@ describe('le texte des pages en Markdown, partout où un élève le lit', () => 
       closePage: vi.fn(),
     };
     render(<GLCarnetClasseView chasse={chasse} />);
-    expect(screen.getByTestId('gl-carnet-page-ouverte').textContent).toContain('Un mot et deux.');
-    await waitFor(() => attendMarkdown(screen.getByTestId('gl-carnet-page-ouverte')));
+    await waitFor(() => attendMarkdown(screen.getByTestId('gl-page-encre')));
   });
 
   test('« Ma Lettre » : le texte de l’amorce choisie', () => {

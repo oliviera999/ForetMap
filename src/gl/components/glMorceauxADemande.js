@@ -27,10 +27,7 @@ export const GLZoneContentPopoverADemande = nomme(
   () => import('./GLZoneContentPopover.jsx'),
   'GLZoneContentPopover',
 );
-export const GLFeuilletDiscoveryPopoverADemande = nomme(
-  () => import('./GLFeuilletDiscoveryPopover.jsx'),
-  'GLFeuilletDiscoveryPopover',
-);
+export const GLPageFeuilleADemande = nomme(() => import('./GLPageFeuille.jsx'), 'GLPageFeuille');
 export const GLFeuilletPopoverADemande = nomme(
   () => import('./GLFeuilletPopover.jsx'),
   'GLFeuilletPopover',
@@ -100,7 +97,7 @@ export const GLProjectionViewADemande = nomme(
 export const MORCEAUX_DE_LA_TABLETTE = Object.freeze([
   GLQcmPopoverADemande,
   GLZoneContentPopoverADemande,
-  GLFeuilletDiscoveryPopoverADemande,
+  GLPageFeuilleADemande,
   GLFeuilletPopoverADemande,
   GLSpeciesDetailModalADemande,
   GLGlossaryPopoverADemande,

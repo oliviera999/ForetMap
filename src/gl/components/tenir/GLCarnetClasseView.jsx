@@ -1,6 +1,7 @@
 import { GLButton } from '../ui/GLButton.jsx';
 import { GLTenirQuestionCard } from './GLTenirQuestionCard.jsx';
-import { GLPageTexteADemande as GLPageTexte } from '../GLPageTexteADemande.jsx';
+import { GLPageFeuilleADemande } from '../glMorceauxADemande.js';
+import { GLMonteQuandOuvert } from '../../utils/lazyAvecReprise.jsx';
 import { encorePagesDeVeillee } from '../../constants/tenirTextes.js';
 
 const ETAT_LABELS = {
@@ -13,9 +14,22 @@ const ETAT_LABELS = {
 };
 
 /**
+ * D'où vient la page ouverte, vu de cette équipe (`discoveredSource` de `pageTextes.js`) : tenue
+ * par elle ou par une autre, sinon trouvée par elle. Sur un compte d'élève, la feuille préfère ce
+ * que dit le serveur.
+ */
+function sourceDeLaPage(carnet, page, teamId) {
+  const ligne = (carnet.pages || []).find((p) => p.zoneKey === page.zoneKey);
+  const estNous = (equipe) => teamId != null && Number(equipe?.id) === Number(teamId);
+  if (ligne?.tenuePar) return estNous(ligne.tenuePar) ? 'lecture' : 'caravane';
+  return estNous(ligne?.trouveePar) ? 'chasse' : null;
+}
+
+/**
  * « Les pages de la caravane » (« Tenir à deux », spec § 5 ; ex-« Carnet de la caravane », `DEC-113`) : les N pages du plateau — indice, état,
  * découvreuse, tenue par, pâlissement pour l'équipe du lecteur. Boutons « Lire » (page trouvée)
- * ; la question de lecture s'affiche quand l'équipe peut tenir la page. Aucun polygone.
+ * ; la page s'ouvre dans la feuille commune (`GLPageFeuille`), avec sa question de lecture quand
+ * l'équipe peut la tenir. Aucun polygone.
  * En dessous, « en marge » : les Lettres validées (L7), qui ne comptent pas pour le carnet.
  */
 export function GLCarnetClasseView({ chasse, teamId = null, readOnly = false }) {
@@ -96,43 +110,35 @@ export function GLCarnetClasseView({ chasse, teamId = null, readOnly = false }) 
           </ul>
         </div>
       ) : null}
-      {page ? (
-        <article className="gl-carnet-page-ouverte" data-testid="gl-carnet-page-ouverte">
-          <header>
-            <h4>{page.feuillet?.titre || page.zoneKey}</h4>
-            <GLButton type="button" variant="ghost" onClick={chasse.closePage}>
-              Fermer
-            </GLButton>
-          </header>
-          {page.palissementPct > 0 ? (
-            <p className="gl-hint">
-              Cette page a pâli pour votre équipe ({page.palissementPct} %).
-            </p>
-          ) : null}
-          <div
-            className="gl-carnet-page-ouverte__texte"
-            style={page.palissementPct > 0 ? { opacity: 1 - page.palissementPct / 100 } : undefined}
-          >
-            {page.feuillet?.incipit ? <p>{page.feuillet.incipit}</p> : null}
-            <GLPageTexte texte={page.feuillet?.texte} />
-          </div>
-          {page.peutTenir && page.question ? (
-            <GLTenirQuestionCard
-              question={page.question}
-              title="Tenir la page"
-              submitLabel="Tenir"
-              disabled={chasse.busy}
-              feedback={page.feedback || null}
-              onAnswer={(choiceId) => chasse.tenir(choiceId, teamId)}
-            />
-          ) : page.etat === 'tenue' ? (
-            <p className="gl-hint" role="status">
-              {page.feedback || 'Page tenue à deux.'}
-            </p>
-          ) : null}
-        </article>
-      ) : null}
-      {chasse.error ? <p className="gl-error-banner">{chasse.error}</p> : null}
+      <GLMonteQuandOuvert ouvert={!!page}>
+        <GLPageFeuilleADemande
+          open={!!page}
+          feuillet={
+            page
+              ? { ...page.feuillet, discoveredSource: sourceDeLaPage(carnet, page, teamId) }
+              : null
+          }
+          palissementPct={page?.palissementPct}
+          onClose={chasse.closePage}
+          question={
+            page?.peutTenir && page.question ? (
+              <>
+                <GLTenirQuestionCard
+                  question={page.question}
+                  title="Tenir la page"
+                  submitLabel="Tenir"
+                  disabled={chasse.busy}
+                  feedback={page.feedback || null}
+                  onAnswer={(choiceId) => chasse.tenir(choiceId, teamId)}
+                />
+                {chasse.error ? <p className="gl-error-banner">{chasse.error}</p> : null}
+              </>
+            ) : null
+          }
+          statut={page?.etat === 'tenue' ? page.feedback || 'Page tenue à deux.' : ''}
+        />
+      </GLMonteQuandOuvert>
+      {chasse.error && !page ? <p className="gl-error-banner">{chasse.error}</p> : null}
     </section>
   );
 }
