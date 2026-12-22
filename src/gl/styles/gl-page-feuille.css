@@ -1,0 +1,330 @@
+/*
+ * La feuille de lecture (`GLPageFeuille`, chantier « pages », lot feuille-1), chargée à la demande
+ * avec son composant. Une feuille de parchemin par-dessus l'écran : le fond défile, elle s'allonge
+ * dedans (un seul défilement). Images : médiathèque, posées en propriétés par le composant ; sans
+ * elles, un papier uni.
+ */
+.gl-page-feuille-fond {
+  position: fixed;
+  inset: 0;
+  z-index: var(--fm-z-popover);
+  display: flex;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: 1.25rem 0.75rem;
+  background: color-mix(in srgb, black 62%, transparent);
+  animation: gl-feuille-parait 0.2s ease-out;
+}
+
+.gl-page-feuille {
+  /* `--feuille-papier` et `--feuille-encre-palie` : `glPagePalissementCore.js`. */
+  --feuille-papier: #f4ecda;
+  --feuille-encre: color-mix(in srgb, var(--feuille-or) 18%, black);
+  --feuille-encre-palie: black;
+  --feuille-or: #d9a92f;
+  --gl-encre: var(--feuille-encre);
+  width: min(40rem, 100%);
+  margin: auto;
+  color: var(--feuille-encre);
+  outline: none;
+}
+
+.gl-page-feuille__papier {
+  position: relative;
+  padding: clamp(2rem, 6vw, 3rem) clamp(1.5rem, 8vw, 3.75rem);
+  border-radius: 0.4rem;
+  /* Les bords de l'image sont déchirés : le papier uni reste dessous, un peu en retrait. */
+  background:
+    var(--feuille-papier-img, none) center / 100% 100% no-repeat,
+    linear-gradient(var(--feuille-papier) 0 0) center / calc(100% - 1.5rem) calc(100% - 1.5rem)
+      no-repeat;
+}
+
+.gl-page-feuille__tete h2 {
+  margin: 0.2rem 0 1rem;
+  font-family: var(--gl-font-heading, serif);
+  font-size: var(--text-xl);
+  line-height: var(--lh-tight);
+  text-wrap: balance;
+  outline: none;
+}
+
+.gl-page-feuille__provenance,
+.gl-page-feuille__note {
+  margin: 0 0 0.6rem;
+  font-size: var(--text-base);
+  color: color-mix(in srgb, var(--feuille-encre) 82%, var(--feuille-papier));
+}
+
+.gl-page-feuille__image {
+  margin: 0 0 1rem;
+}
+
+.gl-page-feuille__image img {
+  display: block;
+  max-width: 100%;
+  max-height: 60vh;
+  margin-inline: auto;
+  border-radius: 0.3rem;
+}
+
+/* --- Le texte ------------------------------------------------------------------------------- */
+.gl-page-feuille__encre {
+  font-family: var(--gl-font-body, serif);
+  font-size: var(--text-lg);
+  line-height: var(--lh-relaxed);
+  opacity: var(--feuille-opacite, 1);
+}
+
+.is-palie > .gl-page-feuille__encre {
+  color: var(--feuille-encre-palie);
+}
+
+.gl-page-feuille__encre p {
+  margin: 0 0 0.9em;
+}
+
+.gl-page-feuille__incipit {
+  font-style: italic;
+}
+
+.gl-page-feuille__bloc {
+  scroll-margin-block: 25vh;
+  outline: none;
+}
+
+.gl-page-feuille__bloc.is-neuf {
+  animation: gl-feuille-descend 0.6s ease-out;
+}
+
+.gl-page-feuille__phrase.is-bouton {
+  border-radius: 0.2rem;
+  cursor: pointer;
+}
+
+.gl-page-feuille__phrase.is-bouton:focus-visible {
+  outline: 2px solid var(--feuille-encre);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .gl-page-feuille__phrase.is-bouton:hover {
+    background: color-mix(in srgb, var(--feuille-or) 26%, transparent);
+  }
+}
+
+.gl-page-feuille__phrase.is-choisie {
+  text-decoration: underline 0.16em color-mix(in srgb, var(--feuille-or) 55%, transparent);
+  text-underline-offset: 0.2em;
+  text-decoration-skip-ink: none;
+}
+
+.gl-page-feuille__phrase.is-gardee {
+  text-decoration-color: var(--feuille-or);
+}
+
+/* La plume se pose dans la marge, à la hauteur de la phrase : la page ne bouge pas. */
+.gl-page-feuille__phrase.is-gardee::before {
+  content: '';
+  position: absolute;
+  left: clamp(0.35rem, 1.5vw, 1rem);
+  width: clamp(1.1rem, 5vw, 2rem);
+  aspect-ratio: 1;
+  background: var(--feuille-plume-img, none) center / contain no-repeat;
+  pointer-events: none;
+}
+
+/* --- Le bas de la page, encore roulé --------------------------------------------------------- */
+.gl-page-feuille__bas {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin: 0.25rem calc(-1 * clamp(1.75rem, 9vw, 4.25rem)) 0.75rem;
+}
+
+.gl-page-feuille__bas > img {
+  width: 100%;
+  height: auto;
+  min-height: 5rem;
+  grid-area: 1 / 1;
+  object-fit: fill;
+}
+
+.gl-page-feuille__bas > .gl-btn.gl-btn {
+  grid-area: 1 / 1;
+  justify-self: center;
+}
+
+/* --- Le rouleau noué -------------------------------------------------------------------------- */
+.gl-page-feuille__corps:has(> .gl-page-feuille__rouleau) {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+}
+
+.gl-page-feuille__rouleau {
+  display: grid;
+  justify-items: center;
+  gap: 1.1rem;
+  width: min(38rem, 100%);
+  padding: 0.5rem;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  animation: gl-feuille-pose 0.5s ease-out;
+}
+
+.gl-page-feuille__rouleau img,
+.gl-page-feuille__depart img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.gl-page-feuille__etiquette {
+  display: grid;
+  place-items: center;
+  min-height: 3rem;
+  padding: 0.4rem 1.4rem;
+  border-radius: 0.6rem;
+  background: var(--feuille-papier);
+  color: var(--feuille-encre);
+  font-family: var(--gl-font-body, serif);
+  font-size: var(--text-md);
+  font-weight: var(--fw-bold);
+}
+
+.gl-page-feuille__rouleau:focus-visible {
+  outline: none;
+}
+
+.gl-page-feuille__rouleau:focus-visible .gl-page-feuille__etiquette {
+  outline: 3px solid var(--feuille-or);
+  outline-offset: 3px;
+}
+
+/* La ficelle s'efface, le rouleau s'ouvre : 0,7 s, transformations et opacité seulement. */
+.gl-page-feuille__papier.is-deroulee-du-rouleau {
+  transform-origin: top;
+  animation: gl-feuille-ouvre 0.7s ease-out;
+}
+
+.gl-page-feuille__depart {
+  position: absolute;
+  inset: 0 0 auto;
+  pointer-events: none;
+  animation: gl-feuille-s-efface 0.35s ease-in 0.2s both;
+}
+
+.gl-page-feuille__ficelle {
+  position: absolute;
+  inset: 0 0 auto;
+  animation: gl-feuille-s-efface 0.25s ease-out both;
+}
+
+/* --- Sous le texte ---------------------------------------------------------------------------- */
+.gl-page-feuille__repli {
+  margin-top: 0.75rem;
+  border-top: 1px solid color-mix(in srgb, var(--feuille-encre) 28%, transparent);
+  font-size: var(--text-md);
+}
+
+.gl-page-feuille__repli > summary {
+  min-height: 3rem;
+  padding-block: 0.7rem;
+  cursor: pointer;
+  font-weight: var(--fw-semibold);
+}
+
+.gl-page-feuille__geste,
+.gl-page-feuille__sortie {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.gl-page-feuille__geste:empty {
+  display: none;
+}
+
+.gl-page-feuille__geste > :is(p, div) {
+  margin: 0;
+}
+
+.gl-page-feuille__invite {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.gl-page-feuille__gardee {
+  font-weight: var(--fw-semibold);
+}
+
+.gl-page-feuille__echec {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.gl-page-feuille__alerte {
+  color: var(--ink-danger);
+}
+
+.gl-page-feuille .gl-btn {
+  min-height: 3rem;
+  justify-self: start;
+}
+
+/* La sortie est un lien : elle s'aligne sur le texte. */
+.gl-page-feuille :is(.gl-page-feuille__sortie, .gl-page-feuille__papier) > .gl-btn--ghost {
+  padding-inline: 0;
+}
+
+/* Sous le rouleau, elle est posée sur le fond sombre. */
+.gl-page-feuille__corps > .gl-btn--ghost.gl-btn {
+  justify-self: center;
+  color: var(--feuille-papier);
+}
+
+.gl-page-feuille__simple {
+  margin-bottom: 1rem;
+}
+
+@keyframes gl-feuille-parait {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes gl-feuille-pose {
+  from {
+    opacity: 0;
+    transform: translateY(-2.5rem) rotate(-4deg);
+  }
+}
+
+@keyframes gl-feuille-descend {
+  from {
+    opacity: 0;
+    transform: translateY(-1rem);
+  }
+}
+
+@keyframes gl-feuille-ouvre {
+  from {
+    opacity: 0.4;
+    transform: scaleY(0.2);
+  }
+}
+
+@keyframes gl-feuille-s-efface {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gl-page-feuille__bloc.is-neuf,
+  .gl-page-feuille__papier {
+    animation: gl-feuille-parait 0.2s ease-out;
+  }
+}

@@ -159,7 +159,7 @@ describe('GLSeleneCarnetView', () => {
     expect(container.textContent).not.toMatch(/verrouill/i);
   });
 
-  test('DEC-118 : une page ouverte porte un seul bouton, « J’ai lu »', async () => {
+  test('une page s’ouvre dans la feuille ; sans phrase à garder, un seul « J’ai lu »', async () => {
     vi.mocked(apiGL).mockImplementation(async (url) => {
       if (String(url).startsWith('/api/gl/lore/feuillets')) {
         return {
@@ -172,9 +172,67 @@ describe('GLSeleneCarnetView', () => {
     });
     render(<GLSeleneCarnetView gameState={{ game: { id: 1 }, teams: [{ id: 2 }] }} />);
     await userEvent.click(await screen.findByText('Page lue'));
-    expect(await screen.findAllByRole('button', { name: "J'ai lu" })).toHaveLength(1);
-    expect(screen.queryByRole('button', { name: /Marquer comme/ })).not.toBeInTheDocument();
-    expect(document.body.textContent).not.toMatch(/Marque-le comme appris/);
+    expect(await screen.findByRole('dialog', { name: 'Page lue' })).toBeTruthy();
+    expect(await screen.findAllByRole('button', { name: 'J’ai lu' })).toHaveLength(1);
+    expect(document.body.textContent).not.toMatch(/Marquer comme|Marque-le comme appris/);
+    await userEvent.click(screen.getByRole('button', { name: 'J’ai lu' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(apiGL).toHaveBeenCalledWith('/api/gl/lore/games/1/feuillets/p1/read', 'POST', {
+      teamId: 2,
+    });
+  });
+
+  test('un élève garde une phrase : la page passe lue, et peut entrer dans son journal', async () => {
+    const session = { auth: { userType: 'gl_player', userId: '7' } };
+    vi.mocked(getGlSession).mockReturnValue(session);
+    localStorage.setItem('gl_session', JSON.stringify(session));
+    let lue = false;
+    vi.mocked(apiGL).mockImplementation(async (url, methode) => {
+      const chemin = String(url);
+      if (chemin.endsWith('/phrase') && methode === 'PUT') {
+        lue = true;
+        return { ok: true, luParMoi: true, maPhrase: { index: 0, variante: 'selene' } };
+      }
+      if (chemin === '/api/gl/learning/me') return lue ? { feuillet_codes: ['p1'] } : {};
+      if (chemin.startsWith('/api/gl/lore/feuillets?')) {
+        return {
+          offreGameId: 1,
+          items: [
+            {
+              feuilletCode: 'p1',
+              titre: 'La mare',
+              texte:
+                'La mare dort encore sous la brume. Rien ne bouge avant midi. Puis un héron se pose.',
+              displayText:
+                'La mare dort encore sous la brume. Rien ne bouge avant midi. Puis un héron se pose.',
+              progressStatus: lue ? 'read' : 'discovered',
+              luParMoi: lue,
+              offrable: true,
+              ordreVoyage: 1,
+            },
+          ],
+        };
+      }
+      return {};
+    });
+    try {
+      render(<GLSeleneCarnetView gameState={{ game: { id: 1 }, teams: [{ id: 2 }] }} />);
+      await userEvent.click(await screen.findByText('La mare'));
+      expect(await screen.findByRole('button', { name: 'Offrir à la caravane' })).toBeTruthy();
+      expect(screen.queryByRole('button', { name: /journal/ })).toBeNull();
+      await userEvent.click(
+        screen.getByRole('button', { name: 'La mare dort encore sous la brume.' }),
+      );
+      expect(await screen.findByText('Gardée dans ton carnet.')).toBeTruthy();
+      expect(await screen.findByRole('button', { name: /à mon journal/ })).toBeTruthy();
+      expect(screen.queryByRole('button', { name: /J.ai lu/ })).toBeNull();
+      await userEvent.keyboard('{Escape}');
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(await screen.findByTestId('gl-selene-page-lue')).toBeTruthy();
+    } finally {
+      vi.mocked(getGlSession).mockReturnValue(null);
+      localStorage.clear();
+    }
   });
 
   // Chantier G&L « décisions », contenu-5.6 : la trace de passage d'une page ouverte, sur le

@@ -7,6 +7,7 @@ import { findForbiddenString } from '../../src/shared/glGardeFousCore.js';
 const apiGlMock = vi.fn();
 vi.mock('../../src/gl/services/apiGL.js', () => ({
   apiGL: (...args) => apiGlMock(...args),
+  getGlSession: () => ({ auth: { userType: 'gl_guest', teamSession: true, teamId: 2 } }),
 }));
 // Le temps réel a son propre test (`useGlTempsReelCoupe.test.jsx`) : ici, aucun socket.
 vi.mock('../../src/gl/realtime/glSocketClient.js', () => ({
@@ -1076,7 +1077,13 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     expect(screen.getByTestId('gl-tenir-plateau')).not.toHaveClass('is-question-ouverte');
 
     rerender(ecran({ chasse: { ...base, page }, tenir }));
-    await screen.findByTestId('gl-carnet-page-ouverte');
+    await screen.findByTestId('gl-page-feuille');
+    // La feuille s'ouvre pendant un tour : elle se quitte pour « revenir au jeu ».
+    expect(await screen.findByRole('button', { name: 'Revenir au jeu' })).toBeInTheDocument();
+    // Échap ferme la page, pas le panneau « Lire » qui est derrière.
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(base.closePage).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('gl-tenir-tiroir')).toBeInTheDocument();
     expect(screen.getByTestId('gl-tenir-plateau')).toHaveClass('is-question-ouverte');
     expect(screen.getByTestId('gl-tenir-plateau')).toHaveAttribute('aria-hidden', 'true');
 
@@ -1088,6 +1095,63 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
       expect(screen.getByTestId('gl-tenir-plateau')).not.toHaveClass('is-question-ouverte'),
     );
     expect(screen.getByTestId('gl-tenir-plateau')).not.toHaveAttribute('aria-hidden');
+  });
+
+  test('une question s’ouvre : le panneau « Lire » se ferme, puis l’équipe peut le rouvrir', async () => {
+    const etat = brancher(
+      { round: { number: 1, phase: 'jeu', questionsEnAttente: [] } },
+      {
+        '/markers/31/present-question': {
+          questionCode: 'TEX-P1-01',
+          presentation: {
+            presentationToken: 'jeton',
+            question: 'Qui disperse les graines du figuier ?',
+            choices: [
+              { id: 'c1', text: 'Le calao' },
+              { id: 'c2', text: 'Le vent seul' },
+            ],
+          },
+        },
+      },
+    );
+    const chasse = {
+      carnet: {
+        pages: [
+          {
+            zoneKey: 'z1',
+            etat: 'trouvee',
+            attendUnLecteur: true,
+            trouveePar: { type: 'gnome', name: 'Gnomes A' },
+          },
+        ],
+        tenues: 0,
+        trouvees: 1,
+        total: 1,
+        fouilles: { restantes: 0, quota: 2, sousVoile: false },
+      },
+      refresh: vi.fn(),
+      ouvrir: vi.fn(),
+      closePage: vi.fn(),
+      tenir: vi.fn(),
+    };
+    const tenir = tenirWith({ lire: true, repondre: true, tenir: true });
+    const { rerender } = render(ecran({ chasse, tenir }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Lire/ }));
+    expect(await screen.findByTestId('gl-tenir-tiroir')).toHaveAttribute('data-section', 'carnet');
+
+    etat.tour = {
+      round: { number: 1, phase: 'jeu', questionsEnAttente: [{ teamId: 2, markerId: 31 }] },
+    };
+    const events = [{ id: 1, eventType: 'dice_roll' }];
+    rerender(ecran({ chasse, tenir, gameState: { ...gameState, events } }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Répondre à la question' }));
+    await screen.findByText('Qui disperse les graines du figuier ?');
+    await waitFor(() => expect(screen.queryByTestId('gl-tenir-tiroir')).toBeNull());
+
+    // La question reste ouverte : le tiroir rouvert ne se referme pas sous les doigts.
+    fireEvent.click(screen.getByTestId('gl-tenir-tiroir-bouton'));
+    expect(await screen.findByTestId('gl-tenir-tiroir')).toBeInTheDocument();
+    expect(etatDuMoment()).toBe('question');
   });
 
   test('tablette d’équipe : « Changer d’équipe » dans le tiroir, pas de badges', async () => {

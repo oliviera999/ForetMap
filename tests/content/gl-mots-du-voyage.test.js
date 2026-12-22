@@ -96,7 +96,9 @@ const REGISTRE_ELEVE = [
   'src/gl/components/GLSpellCatalog.jsx',
   'src/gl/components/GLSpellPopover.jsx',
   'src/gl/components/GLSpellsView.jsx',
-  'src/gl/components/GLFeuilletDiscoveryPopover.jsx',
+  // La feuille de lecture commune (chantier « pages », lot feuille-1) et ses textes.
+  'src/gl/components/GLPageFeuille.jsx',
+  'src/gl/constants/pageTextes.js',
   'src/gl/components/GLFeuilletPopover.jsx',
   'src/gl/components/GLGlossaryPopover.jsx',
   'src/gl/components/GLLoreGlossaryPopover.jsx',
@@ -209,6 +211,9 @@ const CLES_MUETTES = new Set([
  * réduction des blancs.
  */
 const LISTE_BLANCHE = [
+  // — Chantier « pages » (textes.md § 3) : le Carnet de Sélène de l'élève, où sa phrase se retrouve
+  ['src/gl/constants/pageTextes.js', 'Gardée dans ton carnet.', 'le Carnet de Sélène (DEC-168)'],
+  ['src/gl/constants/pageTextes.js', 'Gardée dans votre carnet.', 'le Carnet de Sélène (DEC-168)'],
   // — Prof : écrans ou branches que seul le prof voit ————————————————————————
   ['src/gl/constants/app-runtime.js', 'Console MJ', 'onglet du prof (GL_MJ_TAB)'],
   [

@@ -270,8 +270,8 @@ describe('GLSpeciesDetailModal', () => {
       />,
     );
     await userEvent.click(screen.getByRole('button', { name: /J'ai lu/ }));
-    expect(screen.getByRole('dialog', { name: /Page : Ours polaire/i })).toBeInTheDocument();
-    expect(screen.getByText('Texte du feuillet révélé.')).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'Ours polaire' })).toBeInTheDocument();
+    expect(await screen.findByText('Texte du feuillet révélé.')).toBeInTheDocument();
   });
 
   /**

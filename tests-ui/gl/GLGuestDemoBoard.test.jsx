@@ -17,6 +17,7 @@ vi.mock('../../src/gl/components/GLGameBoard.jsx', () => ({
 
 vi.mock('../../src/gl/services/apiGL.js', () => ({
   apiGL: vi.fn(),
+  getGlSession: () => null,
 }));
 
 import { apiGL } from '../../src/gl/services/apiGL.js';
@@ -149,9 +150,11 @@ describe('GLGuestDemoBoard — vitrine « Tenir à deux »', () => {
 
     fireEvent.click(screen.getByTestId('gl-tenir-continuer'));
     fireEvent.click(document.querySelector('[data-geste="lire"]'));
-    const dialogue = await screen.findByRole('dialog', { name: 'Page : Page 2' });
-    expect(dialogue).toHaveTextContent('Texte de Page 2.');
-    expect(dialogue).toHaveTextContent('Le carnet');
+    const dialogue = await screen.findByRole('dialog', { name: 'Page 2' });
+    await waitFor(() => expect(dialogue).toHaveTextContent('Texte de Page 2.'));
+    // Un visiteur ne garde pas de phrase : une seule sortie, celle du jeu.
+    expect(within(dialogue).getByRole('button', { name: 'Revenir au jeu' })).toBeInTheDocument();
+    expect(dialogue.querySelector('[data-phrase]')).toBeNull();
     // Garde-fou 5 : une seule monnaie, aucun cœur ; et le texte de zone du jeu classique (titre,
     // bulle) ne s'affiche plus.
     const page2 = document.body.textContent;
@@ -191,7 +194,7 @@ describe('GLGuestDemoBoard — vitrine « Tenir à deux »', () => {
     await act(async () => {
       api.resoudreFeuillets({ items: [feuillet(ZONES[0].feuilletCode, 'Premier matin')] });
     });
-    expect(dialogue).toHaveTextContent('Texte de Premier matin.');
+    await waitFor(() => expect(dialogue).toHaveTextContent('Texte de Premier matin.'));
     expect(dialogue).not.toHaveTextContent('Ouverture de la page…');
   });
 

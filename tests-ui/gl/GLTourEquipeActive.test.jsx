@@ -7,6 +7,7 @@ const apiGlMock = vi.fn();
 vi.mock('../../src/gl/services/apiGL.js', () => ({
   apiGL: (...args) => apiGlMock(...args),
   getGlToken: () => 'tok',
+  getGlSession: () => ({ auth: { userType: 'gl_admin' } }),
 }));
 vi.mock('../../src/gl/realtime/glSocketClient.js', () => ({
   acquireGlSocket: () => ({ socket: null, release() {} }),

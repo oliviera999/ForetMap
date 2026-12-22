@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { feuilleDeLecture } = require('./fixtures/gl-page.fixture');
 
 test.describe('Gnomes & Licornes — Mode Découverte', () => {
   test('API invité et config guestModeEnabled', async ({ request }) => {
@@ -95,7 +96,7 @@ test.describe('Gnomes & Licornes — Mode Découverte', () => {
       await expect(retour).toContainText('Page trouvée');
       await page.getByTestId('gl-tenir-continuer').click();
       await page.locator('[data-geste="lire"]').click();
-      const dialogue = page.getByRole('dialog').filter({ hasText: 'Le carnet' });
+      const dialogue = feuilleDeLecture(page);
       await expect(dialogue).toBeVisible();
       await expect(dialogue).not.toContainText(/cœur|Coût/);
       await dialogue.getByRole('button', { name: 'Revenir au jeu' }).last().click();
