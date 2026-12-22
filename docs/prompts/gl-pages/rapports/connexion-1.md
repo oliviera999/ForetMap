@@ -57,23 +57,22 @@ Aucune.
 
 ## Vérifications
 
-- Lint, format, `check:runtime`, `test:ui` (8 334, avant la fusion de `fonds-1`), `test:content` (322) : verts.
-- E2e verts : `gl-connexion-formulaire` (refait après la fusion), `gl-table-connexion-vitrine`, `gl-guest-discovery`. Dans
+- Lint, format, `check:runtime`, `test:ui` (8 343, après les fusions), `test:content` (322, avant celle de `voies-1`) : verts.
+- E2e verts : `gl-connexion-formulaire` (refait après les fusions), `gl-table-connexion-vitrine`, `gl-guest-discovery`. Dans
   `a11y.spec.js`, huit écrans d'élève **ForêtMap** échouent : la base locale du lot n'a pas le compte admin de test
   (« Connexion admin e2e impossible »). Non rejoués.
-- `npm test` après fusion : 7 909 réussis, 8 échecs (7 au premier niveau dans le journal), hors du lot :
-  - relais média et polices des tutoriels (`remote-media.test.js`) : échouent aussi sur une base neuve, et échouaient
-    dans la passe lancée avant le lot (cette passe a fini pendant mes modifications) ;
-  - `api.test.js` : les rouges changent d'une passe à l'autre (stats × 2 et journal de tâche au départ, avant toute
-    modification ; `assigned_count` ensuite). `fonds-1` décrit les mêmes ;
-  - `tasks-group-visibility.test.js` (3) : rouge une fois, vert relancé seul. `test:content` tournait en même temps sur la
-    même base ; cause probable, non prouvée.
+- `npm test` après fusion de `fonds-1` et `voies-1` : 7 968 réussis, 4 échecs, hors du lot : relais média et polices des
+  tutoriels (`remote-media.test.js`), qui échouent aussi sur une base neuve et avant la fusion. Cause
+  non cherchée (aucun fichier du lot n'y touche).
+- Rouges intermittents vus dans des passes précédentes, absents de la dernière : quatre tests de `api.test.js` (dont trois
+  dès le départ, avant toute modification ; `fonds-1` les décrit) et `tasks-group-visibility.test.js` (une fois, pendant que
+  `test:content` tournait sur la même base ; vert relancé seul).
 - Relecture : pas de sous-agent disponible ; grille de `gl-relecteur-garde-fous` appliquée par moi au diff. Aucun texte
   visible nouveau, aucune donnée, aucun droit touché : rien à signaler.
 
 Budgets (Ko) :
 
-| | Avant | Après le lot | Après fusion de `fonds-1` | Plafond |
+| | Avant | Après le lot | Après fusion de `fonds-1` et `voies-1` | Plafond |
 | --- | --- | --- | --- | --- |
 | Connexion JS | 361,5 | 362,1 | 362,4 | 363 |
 | Connexion CSS | 224,9 | 224,5 | 224,5 | 228 |
@@ -82,9 +81,9 @@ Budgets (Ko) :
 
 ## Banc
 
-Régime fumée, une passe après fusion, `--runs 5 --seed 14`. **Vert** : aucun échec, 0 réponse 5xx, 0 fuite de bourse.
-`ensemble-unifie` : mêmes attendus manqués que les mesures de départ. `multi-appareils` : carnet et partGnomes manqués
-(au départ : voile et carnet), dans la variation connue de ce scénario. Aucune alerte.
+Régime fumée, dernière passe après fusion de `fonds-1` et `voies-1`, `--runs 5 --seed 14`. **Vert** : aucun échec, 0 réponse
+5xx, 0 fuite de bourse. `ensemble-unifie` : mêmes attendus manqués que les mesures de départ. `multi-appareils` : voile et
+partGnomes manqués (au départ : voile, plus carnet une fois sur deux), dans la variation connue de ce scénario. Aucune alerte.
 
 ## Pour les règles
 
