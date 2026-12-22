@@ -33,8 +33,11 @@
   position: relative;
   padding: clamp(2rem, 6vw, 3rem) clamp(1.5rem, 8vw, 3.75rem);
   border-radius: 0.4rem;
-  background: var(--feuille-papier-img, none) center / 100% 100% no-repeat var(--feuille-papier);
-  box-shadow: 0 16px 34px var(--gl-ombre-forte, black);
+  /* Les bords de l'image sont déchirés : le papier uni reste dessous, un peu en retrait. */
+  background:
+    var(--feuille-papier-img, none) center / 100% 100% no-repeat,
+    linear-gradient(var(--feuille-papier) 0 0) center / calc(100% - 1.5rem) calc(100% - 1.5rem)
+      no-repeat;
 }
 
 .gl-page-feuille__tete h2 {
@@ -120,13 +123,13 @@
   text-decoration-color: var(--feuille-or);
 }
 
-/* La plume se pose sur la phrase sans prendre de place : la page ne bouge pas. */
-.gl-page-feuille__phrase.is-gardee::after {
+/* La plume se pose dans la marge, à la hauteur de la phrase : la page ne bouge pas. */
+.gl-page-feuille__phrase.is-gardee::before {
   content: '';
   position: absolute;
-  width: 1.5em;
-  height: 2em;
-  margin: -1.1em 0 0 0.1em;
+  left: clamp(0.35rem, 1.5vw, 1rem);
+  width: clamp(1.1rem, 5vw, 2rem);
+  aspect-ratio: 1;
   background: var(--feuille-plume-img, none) center / contain no-repeat;
   pointer-events: none;
 }
@@ -147,8 +150,9 @@
   object-fit: fill;
 }
 
-.gl-page-feuille__bas > .gl-btn {
+.gl-page-feuille__bas > .gl-btn.gl-btn {
   grid-area: 1 / 1;
+  justify-self: center;
 }
 
 /* --- Le rouleau noué -------------------------------------------------------------------------- */
@@ -265,9 +269,20 @@
   color: var(--ink-danger);
 }
 
-.gl-page-feuille :is(.gl-btn, .gl-btn--sm) {
+.gl-page-feuille .gl-btn {
   min-height: 3rem;
   justify-self: start;
+}
+
+/* La sortie est un lien : elle s'aligne sur le texte. */
+.gl-page-feuille :is(.gl-page-feuille__sortie, .gl-page-feuille__papier) > .gl-btn--ghost {
+  padding-inline: 0;
+}
+
+/* Sous le rouleau, elle est posée sur le fond sombre. */
+.gl-page-feuille__corps > .gl-btn--ghost.gl-btn {
+  justify-self: center;
+  color: var(--feuille-papier);
 }
 
 .gl-page-feuille__simple {

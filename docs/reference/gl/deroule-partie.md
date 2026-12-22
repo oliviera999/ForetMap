@@ -147,8 +147,9 @@ piste par semaine) et le défi de case, ses traversées, « Ma garde-robe ». En
 (repliée ; dépliée, les trois badges les plus proches de leur palier, puis « Voir tous mes badges ») et **« Les pages
 de la caravane »**, qui mène à « Le carnet », où se lisent et se font tenir les pages (quatre par semaine au plus).
 Les autres onglets : « Le chemin », « Le carnet » (« Les pages de la caravane », « Mes pages », « Le récit »),
-« La nature » (biomes, espèces, mots) et « La caravane » (le Marché, « Mon journal »). Une page, une fiche ou un mot se
-valide d'un seul bouton, « J'ai lu ». Le Marché a deux portes : **« Donner »** (des gemmes ou une page, à un membre
+« La nature » (biomes, espèces, mots) et « La caravane » (le Marché, « Mon journal »). Une fiche ou un mot se valide
+d'un seul bouton, « J'ai lu » ; une page se valide en gardant une phrase (voir « Lire une page » dans
+[Chapitres et progression](chapitres-et-progression.md)). Le Marché a deux portes : **« Donner »** (des gemmes ou une page, à un membre
 de la caravane) et **« Le Comptoir »** (les parures) ; les annonces et l'échange à deux n'y paraissent que si vous
 cochez « Annonces et échanges au Marché » (Réglages → Tenir). Sur un téléphone, les cinq onglets tiennent dans la
 barre du bas ; « Comprendre le jeu » et la cloche sont en haut à droite. La visite d'Olu passe une fois par compte.

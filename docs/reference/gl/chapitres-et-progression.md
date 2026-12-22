@@ -155,10 +155,30 @@ ensuite, à chaque tour, son jet fait avancer l'équipe la plus en retard. Le pr
   rangeuse ou Bon rangeur, Veilleuse ou Veilleur, Grande voyageuse ou Grand voyageur, Deux peuples ; décernés par le
   prof : Chuchoteuse ou Chuchoteur, Correctrice ou Correcteur du renard, Esprit d'équipe.
 
+### Lire une page
+
+Une page de Sélène s'ouvre toujours de la même façon, sur la tablette de l'équipe comme sur le compte d'un élève :
+une feuille de parchemin, par-dessus l'écran.
+
+- **La première fois**, elle arrive en rouleau : on touche « Dénoue la ficelle » (« Dénouez » sur une tablette). La
+  relire l'ouvre tout de suite. Sur un appareil réglé pour réduire les animations, rien ne bouge.
+- **Une longue page se déroule** en trois à cinq fois, avec « Dérouler la suite ». Rien n'est minuté. Une page courte
+  est là d'un bloc.
+- En haut, d'où vient la page (« Trouvée dans le paysage par … », « Reçue de … », « Ta fiche mène à cette page. »).
+  En bas, « Vue en coupe » et « Ce que savent les scientifiques », repliés, quand la page en a.
+- **Un seul geste termine la lecture.** Une page à faire tenir pose sa question. Sur son compte, l'élève touche la
+  phrase qu'il veut garder : elle passe en or, avec une plume dans la marge, et la page compte comme lue. Il peut
+  changer de phrase, ou toucher « Plus tard ». Il n'y a pas de mauvaise phrase.
+- **« Offrir à la caravane »** paraît quand la page vient d'une fiche, d'un défi de la Trame ou du Marché et que le
+  tour est clos.
+- **« Lire en plus simple »** donne un résumé, quand la page en a un. L'appareil garde ce choix.
+- **Une page pâlie** se lit toujours : l'encre s'éclaircit, sans descendre sous un contraste lisible.
+- Si une question ou une péripétie arrive pendant une lecture, la feuille se ferme seule.
+
 ### « J'ai lu », et la question qui conditionne
 
-Une fiche d'espèce, un mot du glossaire, une page, le récit portent un seul bouton, « J'ai lu » ; « Le monde » et
-les biomes n'en portent pas. L'admin peut exiger une question réussie avant cette validation (conditionnement par question, onglet « Contenus »). Une mauvaise réponse ne coûte
+Une fiche d'espèce, un mot du glossaire, le récit portent un seul bouton, « J'ai lu » ; « Le monde » et
+les biomes n'en portent pas. Une page se valide en gardant une phrase, ou en répondant à sa question. L'admin peut exiger une question réussie avant cette validation (conditionnement par question, onglet « Contenus »). Une mauvaise réponse ne coûte
 aucune ressource ; le délai avant de réessayer suit le réglage « Délai après une mauvaise réponse à une fiche » (aucun
 par défaut). Étudier entièrement la fiche d'une espèce liée à une page qui dort donne une **piste** : la page se révèle
 à la classe (une piste par élève et par semaine). Le détail : [Questions et pédagogie](qcm-et-pedagogie.md).

@@ -147,7 +147,7 @@ function Offrir({ gameId, code, t, onOfferte }) {
           {etat.message}
         </p>
       ) : null}
-      <GLButton type="button" variant="ghost" loading={etat.busy} onClick={offrir}>
+      <GLButton type="button" variant="secondary" loading={etat.busy} onClick={offrir}>
         {t.offrir}
       </GLButton>
     </>
@@ -374,25 +374,27 @@ function Contenu({
               {variante === 'simple' ? t.pageDeSelene : t.enPlusSimple}
             </GLButton>
           ) : null}
-          <div className="gl-page-feuille__encre gl-page-texte" data-testid="gl-page-encre">
-            {montrerIncipit ? (
-              <p
-                className="gl-page-feuille__incipit"
-                dangerouslySetInnerHTML={{ __html: htmlDeLaPhrase(incipit) }}
-              />
-            ) : null}
-            {blocs.slice(0, visibles).map((paragraphes, i) => (
-              <Bloc
-                key={`${variante}-${i}`}
-                paragraphes={paragraphes}
-                neuf={!relecture && i > 0}
-                refBloc={i === visibles - 1 ? dernierBlocRef : null}
-                indexChoisi={indexChoisi}
-                gardee={phrase.estGardee}
-                onChoisir={choisir}
-              />
-            ))}
-          </div>
+          {blocs.length ? (
+            <div className="gl-page-feuille__encre gl-page-texte" data-testid="gl-page-encre">
+              {montrerIncipit ? (
+                <p
+                  className="gl-page-feuille__incipit"
+                  dangerouslySetInnerHTML={{ __html: htmlDeLaPhrase(incipit) }}
+                />
+              ) : null}
+              {blocs.slice(0, visibles).map((paragraphes, i) => (
+                <Bloc
+                  key={`${variante}-${i}`}
+                  paragraphes={paragraphes}
+                  neuf={!relecture && i > 0}
+                  refBloc={i === visibles - 1 ? dernierBlocRef : null}
+                  indexChoisi={indexChoisi}
+                  gardee={phrase.estGardee}
+                  onChoisir={choisir}
+                />
+              ))}
+            </div>
+          ) : null}
           {!deroulee ? (
             <div className="gl-page-feuille__bas">
               {basUrl ? <img src={basUrl} alt="" /> : null}

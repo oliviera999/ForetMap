@@ -5,6 +5,7 @@ const db = require('../database');
 const { createTenirGame, importExempleChasse } = require('../tests/helpers/glTenirFixtures');
 const { mountGlSession } = require('./fixtures/gl.fixture');
 const { servirPlateau } = require('./fixtures/gl-plateau.fixture');
+const { feuilleDeLecture: feuille, toutDerouler } = require('./fixtures/gl-page.fixture');
 
 // Chantier G&L « pages », lot feuille-1 (`DEC-168`, `DEC-172`, `DEC-182`) : une seule feuille pour
 // lire une page. Relevé des écrans avant et après, aux trois tailles : le compte d'un élève
@@ -24,9 +25,11 @@ const FORMATS = [
 const LONGUE = 'ep-VII-feu';
 const COURTE = 'ep-VI-10';
 
-async function capturer(page, nom, formats = FORMATS) {
-  for (const format of formats) {
+/** Relevé aux trois tailles ; `montrer` : ce qui doit se voir (la page défile). */
+async function capturer(page, nom, montrer = null) {
+  for (const format of FORMATS) {
     await page.setViewportSize(format);
+    await montrer?.evaluate((e) => e.scrollIntoView({ block: 'end' }));
     await page.waitForTimeout(900);
     await page.screenshot({
       path: path.join(CAPTURES, `${nom}-${format.width}x${format.height}.jpg`),
@@ -51,17 +54,6 @@ async function nouvellePage(browser) {
   });
   await servirPlateau(page);
   return { context, page };
-}
-
-const feuille = (page) => page.getByTestId('gl-page-feuille');
-
-/** Dénoue, puis déroule jusqu'au bout. */
-async function toutDerouler(page) {
-  const suite = feuille(page).getByRole('button', { name: 'Dérouler la suite' });
-  while (await suite.count()) {
-    await suite.click();
-    await page.waitForTimeout(250);
-  }
 }
 
 test.describe('G&L — feuille-1 : une seule feuille pour lire une page', () => {
@@ -174,8 +166,11 @@ test.describe('G&L — feuille-1 : une seule feuille pour lire une page', () => 
         await expect(feuille(compte.page).getByText('Gardée dans ton carnet.')).toBeVisible();
         await feuille(compte.page).locator('[data-phrase="1"]').first().scrollIntoViewIfNeeded();
         await capturer(compte.page, 'compte-phrase-gardee');
-        await feuille(compte.page).getByText('Gardée dans ton carnet.').scrollIntoViewIfNeeded();
-        await capturer(compte.page, 'compte-bas-de-page');
+        await capturer(
+          compte.page,
+          'compte-bas-de-page',
+          feuille(compte.page).getByRole('button', { name: 'Fermer' }),
+        );
         await feuille(compte.page).getByRole('button', { name: 'Fermer' }).click();
       } else {
         await capturer(compte.page, 'compte-page-longue');
@@ -210,8 +205,11 @@ test.describe('G&L — feuille-1 : une seule feuille pour lire une page', () => 
         await feuille(t).getByRole('button', { name: 'Dénouez la ficelle' }).click();
         await toutDerouler(t);
         await expect(feuille(t).getByTestId('gl-tenir-question')).toBeVisible();
-        await feuille(t).getByTestId('gl-tenir-question').scrollIntoViewIfNeeded();
-        await capturer(t, 'tablette-question');
+        await capturer(
+          t,
+          'tablette-question',
+          feuille(t).getByRole('button', { name: 'Revenir au jeu' }),
+        );
       } else {
         await expect(t.getByTestId('gl-carnet-page-ouverte')).toBeVisible();
         await t.getByTestId('gl-carnet-page-ouverte').scrollIntoViewIfNeeded();
