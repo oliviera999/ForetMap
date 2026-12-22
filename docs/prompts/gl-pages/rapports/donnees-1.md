@@ -2,33 +2,10 @@
 
 ## État
 
-**`bloquée`** — les cinq étapes sont codées et poussées, mais le **banc est rouge** : 15 exécutions sur 15 en échec.
-Le lot ne doit pas être fusionné avant la décision ci-dessous.
+**`faite`** — les cinq étapes sont livrées, l'intégration (`1e41ab01d`, avec `fonds-1` et `voies-1`) est fusionnée, le banc est vert.
 
-Message exact (14 exécutions sur 15) :
-
-> `MOT_INTERDIT` · Mot interdit « corbeau » servi à un élève (feuilletRevealed.modeApparition) sur POST /api/gl/learning/species/SP0110
-
-**Cause.** L'étape 1 fait entrer `ep-I-02` en tête de la série des fiches du monde 1. Sa colonne `mode_apparition` vaut
-`corbeau` (valeur technique d'un ENUM) et `formatFeuilletRow` (`lib/glLoreFeuillets.js`) l'envoie à l'élève sous
-`modeApparition`. Le défaut est ancien : `tools/gl-sim/scenarios/trame-equipe.js` le décrit déjà et le contourne. Il devient
-systématique ici. **La prod est dans le même cas depuis le 22/12** (`ep-I-02` y est déjà dans la série). Le mot n'est pas
-affiché : l'écran s'en sert pour une classe CSS (`GLFeuilletDiscoveryPopover.jsx`, `GLSeleneCarnetView.jsx`).
-
-**Issues possibles** (la fiche ne tranche pas ; rien n'a été fait) :
-
-1. **Ne plus servir `modeApparition` à l'élève** : même famille que `DEC-184`, même fonction que `voies-1` modifie ; revoir
-   les deux classes CSS. *Recommandée* : corrige aussi la prod.
-2. Donner à `ep-I-02` une autre valeur de `mode_apparition` (ex. `biome`) dans `mig-pages-selene` : une ligne, mais change
-   une donnée de la page que la fiche ne cite pas.
-3. Tolérer ce champ dans le banc : non recommandé, cela affaiblit le contrôle.
-
-**Diagnostic.** Sur la seule base `_sim` jetable, `mode_apparition` d'`ep-I-02` mis à `biome` à la main (rien de committé) :
-les deux scénarios passent, 15 exécutions sur 15. Ce n'est pas un banc vert du lot, seulement la preuve que c'est la seule cause.
-
-**À regarder aussi** : la quinzième exécution (`multi-appareils`, run 1) a échoué sur `HTTP_5XX`, `POST /tenir/lancer`,
-« Deadlock found when trying to get lock » (`insertGameEvent`, `appliquerJetTx`). Tests, tests d'écran et build tournaient en
-même temps sur la machine. Non reproduit à la même graine pendant le diagnostic. Aucun code du lot sur ce chemin.
+Le premier passage était `bloquée` : le banc refusait « corbeau », servi à l'élève par `modeApparition` quand `ep-I-02` entrait dans la
+série des fiches. Oliv a tranché (`DEC-188`) : le champ ne part plus à l'élève. C'est fait dans `voies-1` ; rien n'a changé ici.
 
 ## Le fichier SQL source manque au kit
 
@@ -38,9 +15,9 @@ même temps sur la machine. Non reproduit à la même graine pendant le diagnost
 - valeurs d'après : la prod, lue le 22/12 par le connecteur, en lecture seule. Pour les sept pages et `ep-VIII-03`, longueurs
   et comptes de lettres du texte identiques entre la prod et la base migrée (`MD5` est refusé par le connecteur) ;
 - valeurs d'avant (gardes) : l'instantané `data/gl/sim/contenu-prod-2026-11-07.json`, migrations rejouées ;
-- **`ep-IV-02`, déduit** : jamais joué en prod, son texte exact n'est nulle part. Seule source, la citation de `DEC-187`
-  (« j'ai vu très loin une colline entière… »). Posé : « j'ai vu très loin ~~derrière moi, au sud,~~ une colline entière de la
-  couleur… ». **À comparer au fichier d'Oliv avant la fusion.**
+- **`ep-IV-02`** : phrase déduite de `DEC-187`, puis **confirmée par Oliv** (`DEC-188`) : « j'ai vu très loin une colline entière de la
+  couleur d'une vieille photographie ». Relu en prod après la fusion, en lecture seule : l'ancienne phrase y est encore, à
+  l'identique de la garde ; la migration la remplacera au déploiement.
 
 ## Étapes livrées
 
@@ -68,30 +45,42 @@ Aucune.
 
 - `gl-histoire-migration` joue les deux migrations du récit ; `gl-histoire-chapitres` refuse « tiédeur » et « grondement ».
 - `gl-learning-premiere-consultation` et `gl-tenir-feuillet-soldes-prives` allument le réglage avant de tester la page gagnée par un mot.
+- Reprise, deux tests de `voies-1` retouchés (`gl-pages-une-voie-fiches`, `gl-lore-feuillet-access`) : ils refusaient « corbeau » dans
+  **toute** la réponse. La base neuve porte maintenant de vraies pages de Sélène, dont le texte dit « corbeau », ce qui est admis.
+  Le mot n'est plus cherché que dans les pages posées par le test ; l'absence de `modeApparition` reste vérifiée sur toutes.
+- `tests/content/gl-pages-une-voie.test.js` part du seul corpus : il comptait des pages laissées en base par d'autres tests.
 
 ## Migrations
 
-- étiquette `mig-pages-selene` → fichier `415_gl_pages_selene_2026_12_22.sql`
-- étiquette `mig-recit-tiers-secret` → fichier `416_gl_recit_tiers_secret.sql`
+- étiquette `mig-pages-selene` → fichier `416_gl_pages_selene_2026_12_22.sql`
+- étiquette `mig-recit-tiers-secret` → fichier `417_gl_recit_tiers_secret.sql`
 
-**Collision à venir** : `voies-1` a poussé `415_gl_page_acquired_via.sql`. Le second fusionné renumérote et régénère
-`sql/schema_fingerprint.json`. Les tests du lot cherchent les fichiers par suffixe.
+Numéros pris au-dessus de `415_gl_page_acquired_via.sql` (`voies-1`). Empreinte régénérée sur une base fraîche. Les tests cherchent les
+fichiers par suffixe.
 
 ## Vérifications
 
-- Lint, format, tests d'écran (8 333), build, `check:runtime` : verts. Contenu : 318 réussis, 15 sautés, 0 échec.
-- `npm test` complet : 7 920 réussis, 9 échecs. Il n'a **pas été relancé en entier** après correction ; les fichiers en cause ont
-  été rejoués seuls sur une base fraîche :
-  - 2 dus au nouveau défaut du réglage : corrigés, verts ;
-  - 3 dans `api.test.js` (400 au lieu de 201) : verts sur base fraîche, cause non cherchée (base de test réutilisée) ;
-  - `remote-media.test.js` (403 au lieu de 200) : toujours rouge, aucun fichier du lot en cause ; non vérifié sur le commit de départ.
-- Budgets (Ko), identiques aux mesures de départ : connexion JS 361,5, CSS 224,9 ; connecté JS 925,8, CSS 341,3.
-- Relecteurs : je n'ai pas d'outil pour lancer un sous-agent, j'ai appliqué leurs deux grilles moi-même. Rien de bloquant.
+- Lint, format, tests d'écran (8 342), build, `check:runtime`, `check:bundle` : verts.
+- `test:content` : 0 échec, sur base neuve (323 réussis, 15 sautés) et après la suite complète (327 réussis, 11 sautés).
+- `npm test` complet, rejoué après la dernière retouche : 7 952 réussis, 8 échecs, 2 sautés :
+  - trois dans `api.test.js` (`stats/me` ×2, `tasks/:id/logs` visiteur) : `voies-1` les a constatés sur la base de départ ;
+  - quatre signalés sous le relais média et les polices locales, que `voies-1` attribue au dossier de travail sous `.claude/` ;
+  - un dans `gl-player-journal.test.js` (envois simultanés d'images, plafond : 4 acceptés au lieu de 2) : vert trois fois sur trois rejoué seul,
+    absent du passage précédent. Aucun code du lot sur ce chemin ; cause non cherchée, à surveiller.
+- Budgets (Ko), départ → après fusion : connexion JS 361,5 → 361,8, CSS 224,9 → 224,9 ; connecté JS 925,8 → 926,3, CSS 341,3 → 341,5.
+  L'écart est celui de `fonds-1`.
+- e2e non lancés : la fiche n'en nomme aucun.
+- Relecteurs : pas d'outil pour lancer un sous-agent ; leurs deux grilles ont été appliquées à la main au premier passage. Aucun
+  texte n'a changé depuis.
 
-## Banc (fumée)
+## Banc (fumée, graine 14, 5 exécutions, base `_sim` neuve)
 
-- État livré : **rouge** (voir plus haut).
-- Diagnostic : attendus manqués d'`ensemble-unifie` identiques aux mesures de départ, plateau par plateau.
+**Vert** : 15 exécutions sur 15, aucun arrêt, aucun 5xx, aucun mot interdit du moteur.
+
+- `ensemble-unifie` : carnets complets et attendus manqués identiques aux mesures de départ, plateau par plateau.
+- `multi-appareils` : carnet complet 60 %, attendus manqués `equipesSousVoile` et `carnetComplet`, comme la passe 1 de départ.
+- `ep-I-02` et `sc-taiga-corbeau` ont bien été données par des fiches (59 et 7 états dans la base `_sim`).
+- L'erreur « Deadlock found » du premier passage n'est pas revenue ; le journal montre des interblocages rejoués avec succès.
 
 ## Pour les règles
 
@@ -99,7 +88,6 @@ Rien trouvé de faux dans `GL_TENIR_A_DEUX_REGLES.md`. À ajouter : « une page,
 
 ## À relire par Oliv
 
-- `ep-IV-02` (voir plus haut).
 - `LQCM0358`, retour b : « Relis ce qui arrive à l'eau » oriente presque vers la réponse (« Un point d'eau s'est tari sans
   raison »). Posé mot pour mot.
 - `ep-VIII-03` : l'incipit de prod n'a pas reçu « Ce n'est pas son vrai nom. », seul le texte l'a.
@@ -110,5 +98,6 @@ Rien.
 
 ## Ce que les lots suivants doivent savoir
 
-- `voies-1` : issue 1 ci-dessus ; collision de numéro 415.
+- L'identifiant `sc-taiga-corbeau` part à l'appareil de l'élève (`feuilletCode`) quand une fiche du monde 4 donne cette page. Le banc
+  le tolère, comme avant ; ne jamais l'afficher.
 - La liste du Passeur du monde 3 est renumérotée ; le moteur retient les pages lues par leur code, une partie en cours n'en relit pas.
