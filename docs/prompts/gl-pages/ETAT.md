@@ -48,7 +48,26 @@ Sessions de lot lancées : 3 sur 9. Reprises lancées : 0 sur 3.
 (scénario · classe · plateau ; carnet, écart L-G, gemmes sorts/élève, reculs lumière, voile méd/moy %, pages
 trouvées, attendus manqués)
 
-En cours (sous-agent vérificateur, lancé à 16 h 56, bases `foretmap_depart_*`).
+Mesuré le 22/12 sur `dfd0a12d2`, `--runs 5 --seed 14`. **Banc vert** : 0 violation, 0 réponse 5xx.
+
+| Scénario · classe · plateau | carnet | écart L-G | gemmes sorts/élève | reculs lumière | voile méd/moy % | pages trouvées | attendus manqués |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| ensemble · moyenne · P1 | 60 % | -0,47 | 1,11 | 0,8 | 50 / 40 | 7,6 | voile, carnet, partGnomes |
+| ensemble · moyenne · P2 | 60 % | -0,59 | 1,02 | 0,6 | 50 / 45 | 7,6 | voile, carnet, partGnomes |
+| ensemble · moyenne · P3 | 20 % | 0,58 | 1,01 | 0,4 | 75 / 80 | 8,0 | voile |
+| ensemble · moyenne · P4 | 20 % | -0,76 | 0,78 | 0,6 | 100 / 95 | 9,0 | voile, partGnomes, doublePlafond |
+| ensemble · difficulté · P1 | 0 % | 1,18 | 0,78 | 0,8 | 0 / 10 | 7,2 | aucun |
+| ensemble · difficulté · P2 | 20 % | 1,95 | 0,90 | 0,6 | 75 / 50 | 6,8 | voile, partGnomes |
+| ensemble · difficulté · P3 | 40 % | -0,10 | 0,72 | 0,8 | 100 / 80 | 8,2 | voile, partGnomes |
+| ensemble · difficulté · P4 | 40 % | -0,45 | 0,78 | 0,6 | 100 / 90 | 8,2 | voile, partGnomes, doublePlafond |
+| multi-appareils · P1 (passe 1) | 80 % | -1,41 | 0,82 | 0,8 | 0 / 25 | 7,8 | voile, carnet |
+| multi-appareils · P1 (passe 2) | 40 % | 0,18 | 0,92 | 1,0 | 50 / 55 | 7,2 | voile |
+
+- `ensemble-unifie` est sorti identique au départ du chantier « projection » : un écart y mérite d'être regardé.
+  `multi-appareils` varie beaucoup d'une passe à l'autre : s'en servir comme fumée.
+- `check:bundle` (Ko / plafond) : connexion JS 361,5 / 363, CSS 224,9 / 228 ; connecté JS 925,8 / 950, **CSS 341,3 / 342**.
+- Pièges : le shell exporte `NODE_ENV=test`, donc `NODE_ENV=production npm run build` et idem pour `check:bundle` (jamais
+  pour le banc) ; une seconde passe du banc le même jour écrase le rapport de la première.
 
 ## Journal des fusions
 
