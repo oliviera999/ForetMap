@@ -149,6 +149,8 @@ test('évènement de page : privé en « Tenir » dès qu’il porte une clé vi
 
 before(async () => {
   await initSchema();
+  // Éteint par défaut (chantier « pages », DEC-175) : la consultation d'un terme se teste allumée.
+  await setGlSetting('gameplay.lore_feuillet_acquisition_enabled', true);
   ctx = await createTenirGame({
     stamp,
     settings: { 'gameplay.lore_gemme_costs_enabled': true },
@@ -190,6 +192,7 @@ before(async () => {
 
 after(async () => {
   await setGlSetting('gameplay.lore_gemme_costs_enabled', false);
+  await setGlSetting('gameplay.lore_feuillet_acquisition_enabled', false);
 });
 
 test('« Tenir », coût allumé : étudier une espèce ne débite aucune gemme ; les soldes ne sortent pas', async () => {
