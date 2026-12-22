@@ -23,17 +23,17 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-pages-integration
 
 | Lot | Couloir | Vague | Attend | Banc | Modèle | État |
 | --- | --- | --- | --- | --- | --- | --- |
-| `donnees-1` | donnees | 1 | — | fumée | Opus | en cours (lancé le 22/12 à 16 h 58) |
+| `donnees-1` | donnees | 1 | — | fumée | Opus | bloquée (22/12, 17 h 51, `00c56ad1c`) : banc rouge ; reprise après la fusion de `voies-1` (`DEC-188`), migrations à renuméroter 416 et 417 |
 | `voies-1` | moteur | 1 | — | seuils | Opus | en cours (lancé le 22/12 à 16 h 58) |
 | `fonds-1` | medias | 1 | — | fumée | Opus | en cours (lancé le 22/12 à 16 h 58) |
-| `connexion-1` | connexion | 1 | — | fumée | Opus | à faire |
+| `connexion-1` | connexion | 1 | — | fumée | Opus | en cours (lancé le 22/12 vers 17 h 55) |
 | `partage-1` | moteur | 2 | `voies-1` | seuils | Opus | à faire |
 | `feuille-1` | ecrans | 2 | `partage-1`, `fonds-1` | fumée | Opus | à faire |
 | `carnets-1` | ecrans | 2 | `feuille-1` | fumée | Opus | à faire |
 | `recit-1` | projection | 2 | `partage-1`, `donnees-1` | fumée | Opus | à faire |
 | `regles-1` | regles | 3 | tous | seuils | Opus | à faire |
 
-Sessions de lot lancées : 3 sur 9. Reprises lancées : 0 sur 3.
+Sessions de lot lancées : 4 sur 9. Reprises lancées : 0 sur 3.
 
 ## Vagues
 
@@ -78,6 +78,8 @@ Mesuré le 22/12 sur `dfd0a12d2`, `--runs 5 --seed 14`. **Banc vert** : 0 violat
 
 | Heure | Erreur ou question | Options | Recommandation | Réponse |
 | --- | --- | --- | --- | --- |
+| 22/12, 18 h | `donnees-1` : le banc refuse le mot interdit « corbeau », servi à l'appareil de l'élève (champ technique `modeApparition`, non affiché) avec la page `ep-I-02`. Seule page concernée en prod, où c'est déjà le cas depuis le 22/12. | 1. Ne plus servir ce champ à l'élève (reprise de `voies-1`) ; 2. changer la valeur d'`ep-I-02` par migration ; 3. tolérer le champ dans le banc | 1 | Option 1 (`DEC-188`), transmise à `voies-1` en cours de lot |
+| 22/12, 18 h | `ep-IV-02` : le fichier SQL du kit est absent du dépôt (`.gitignore`, `*.sql`) ; la phrase est reprise de `DEC-187`. | Garder « j'ai vu très loin une colline entière de la couleur… », ou fournir le texte exact | Garder | Phrase gardée telle quelle (`DEC-188`) |
 
 ## À poser en prod
 
