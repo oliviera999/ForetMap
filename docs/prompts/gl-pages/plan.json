@@ -1,0 +1,16 @@
+{
+  "chantier": "gl-pages",
+  "cale_sur": { "main": "f081d57", "version": "1.286.5", "derniere_migration": "414", "date": "2026-12-22" },
+  "plafonds": { "sessions_de_lot": 9, "reprises": 3 },
+  "lots": [
+    { "id": "donnees-1", "couloir": "donnees", "vague": 1, "titre": "Les pages en base et la liste du Passeur", "attend": [], "banc": "fumee", "migrations": ["mig-pages-selene", "mig-recit-tiers-secret"], "modele": "opus", "effort": "medium" },
+    { "id": "voies-1", "couloir": "moteur", "vague": 1, "titre": "Une page, une voie ; le prologue ; la veillée au tableau", "attend": [], "banc": "seuils", "migrations": ["mig-page-acquired-via"], "modele": "opus", "effort": "high" },
+    { "id": "fonds-1", "couloir": "medias", "vague": 1, "titre": "Les cinq scènes sans visage, une table par monde, la toile claire", "attend": [], "banc": "fumee", "migrations": [], "modele": "opus", "effort": "medium" },
+    { "id": "connexion-1", "couloir": "connexion", "vague": 1, "titre": "La page de connexion : le formulaire d'abord", "attend": [], "banc": "fumee", "migrations": [], "modele": "opus", "effort": "medium" },
+    { "id": "partage-1", "couloir": "moteur", "vague": 2, "titre": "Partager une page, garder une phrase (serveur)", "attend": ["voies-1"], "banc": "seuils", "migrations": ["mig-phrases-gardees"], "modele": "opus", "effort": "high" },
+    { "id": "feuille-1", "couloir": "ecrans", "vague": 2, "titre": "La feuille : une seule façon de lire une page", "attend": ["partage-1", "fonds-1"], "banc": "fumee", "migrations": [], "modele": "opus", "effort": "high" },
+    { "id": "carnets-1", "couloir": "ecrans", "vague": 2, "titre": "« Mes pages », « Les pages de la caravane » et la page du soir", "attend": ["feuille-1"], "banc": "fumee", "migrations": [], "modele": "opus", "effort": "high" },
+    { "id": "recit-1", "couloir": "projection", "vague": 2, "titre": "Le récit en planches, la légende des jetons, la phrase gardée au tableau", "attend": ["partage-1", "donnees-1"], "banc": "fumee", "migrations": ["mig-recit-planches"], "modele": "opus", "effort": "high" },
+    { "id": "regles-1", "couloir": "regles", "vague": 3, "titre": "Les règles v4.2, le parcours complet testé, le code mort retiré", "attend": ["donnees-1", "voies-1", "fonds-1", "connexion-1", "partage-1", "feuille-1", "carnets-1", "recit-1"], "banc": "seuils", "migrations": [], "modele": "opus", "effort": "high" }
+  ]
+}

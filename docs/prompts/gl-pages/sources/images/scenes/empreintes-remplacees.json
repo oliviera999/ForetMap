@@ -1,0 +1,10 @@
+{
+  "note": "SHA-256 des octets servis en prod le 22/12/2026 pour les cinq images à remplacer. Une image d'une autre empreinte n'est jamais touchée.",
+  "images": {
+    "recit_feuillet-action_ep-v-03_la-nuit-du-grand-bruit": ["32c708bed96024c151356d7c42da4ea44c255f00d6d167aa688a43abb26822c6"],
+    "recit_feuillet-action_ep-v-07_la-riviere": ["bd01b199ef3139495e6080b75e7e8645ef551880231c9067eaffcc8918a4160c"],
+    "recit_feuillet-action_ep-vi-08_le-carnet-et-la-falaise": ["9550f534b5a02ed9840b6d3d00e86a4335e9c79d4981135e124470db88a577cc"],
+    "recit_feuillet-action_ep-vii-07_le-petit-sous-la-glace": ["a4b1fba3bddabb697f991ecd54f3f17b598e8a98c1e298dcfcc23f0cf05c6651"],
+    "recit_feuillet-action_ep-viii-04_la-tempete-blanche": ["1d7ee27cbe02eb96dae4e51ccd95aa7e6f94561ee113e8c6822bb3ca4644ba06"]
+  }
+}

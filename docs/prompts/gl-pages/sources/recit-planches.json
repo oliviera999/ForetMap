@@ -1,0 +1,156 @@
+{
+  "format": "recit-planches v1",
+  "regle": "Trois moments par monde : ouverture (premier tour), route (tour 3 ; plateau 1 : séance où le voile s'ouvre), camp. Une planche porte une scène et son texte, ou une page (feuillet_code) affichée en entier et lue par le Passeur.",
+  "planches": [
+    {
+      "plateau": 1,
+      "moment": "ouverture",
+      "scene": "recit_01-chap1_savane-emerveillement",
+      "texte": "D’abord la jungle, où le jour s’éteint sous les feuilles. Puis la savane, dorée, sous un ciel sans hiver.",
+      "ordre": 1,
+      "code": "rp-p1-ouverture-1"
+    },
+    {
+      "plateau": 1,
+      "moment": "ouverture",
+      "scene": "recit_01-chap1_le-carnet-dans-la-savane",
+      "texte": "Sélène a commencé ici. Les pages de son carnet se sont dispersées dans le paysage.",
+      "ordre": 2,
+      "code": "rp-p1-ouverture-2"
+    },
+    {
+      "plateau": 1,
+      "moment": "ouverture",
+      "scene": "recit_01-chap1_page-se-recolore",
+      "texte": "Un peuple trouve une page. L’autre la tient. C’est ensemble que le carnet reprend ses couleurs.",
+      "ordre": 3,
+      "code": "rp-p1-ouverture-3"
+    },
+    {
+      "plateau": 1,
+      "moment": "ouverture",
+      "feuillet_code": "ep-IV-01",
+      "ordre": 4,
+      "code": "rp-p1-ouverture-4"
+    },
+    {
+      "plateau": 1,
+      "moment": "route",
+      "scene": "recit_01-chap1_point-d-eau-tari",
+      "texte": "Au cœur de la jungle, un point d’eau a tari. Personne ne sait pourquoi. La plus vieille des éléphantes, elle, se souvient d’un autre chemin.",
+      "ordre": 1,
+      "code": "rp-p1-route-1"
+    },
+    {
+      "plateau": 1,
+      "moment": "camp",
+      "scene": "recit_01-chap1_lecture-du-carnet-nuit",
+      "texte": "À la nuit tombée, on ouvre le carnet. Des pages tiennent. D’autres pâlissent encore. Demain, la route continue vers le nord.",
+      "ordre": 1,
+      "code": "rp-p1-camp-1"
+    },
+    {
+      "plateau": 1,
+      "moment": "camp",
+      "feuillet_code": "ep-IV-08",
+      "ordre": 2,
+      "code": "rp-p1-camp-2"
+    },
+    {
+      "plateau": 2,
+      "moment": "ouverture",
+      "scene": "recit_02-chap2_traversee-du-sahara",
+      "texte": "Après la forêt, la soif. Ici, le sable brûle le jour et gèle la nuit.",
+      "ordre": 1,
+      "code": "rp-p2-ouverture-1"
+    },
+    {
+      "plateau": 2,
+      "moment": "route",
+      "scene": "recit_02-chap2_campement-abandonne-selene",
+      "texte": "Un feu éteint, une gourde, un fanion délavé. Quelqu’un a dormi là. Sélène est bien passée par ici.",
+      "ordre": 1,
+      "code": "rp-p2-route-1"
+    },
+    {
+      "plateau": 2,
+      "moment": "route",
+      "scene": "recit_02-chap2_reconnaissance-pays-mediterraneen",
+      "texte": "Des oliviers, des chèvres dans les arganiers, l’odeur du maquis. Vous connaissez cet endroit.",
+      "ordre": 2,
+      "code": "rp-p2-route-2"
+    },
+    {
+      "plateau": 2,
+      "moment": "camp",
+      "scene": "recit_02-chap2_la-grise-mediterranee",
+      "texte": "Les couleurs s’en vont, une branche après l’autre. Pour les garder : retrouver, nommer, faire revivre.",
+      "ordre": 1,
+      "code": "rp-p2-camp-1"
+    },
+    {
+      "plateau": 3,
+      "moment": "ouverture",
+      "scene": "recit_03-chap3_foret-automne-le-silence",
+      "texte": "Un matin, la forêt ne chante plus. Pas un oiseau, pas un insecte.",
+      "ordre": 1,
+      "code": "rp-p3-ouverture-1"
+    },
+    {
+      "plateau": 3,
+      "moment": "route",
+      "scene": "recit_03-chap3_menace-grise-horizon",
+      "texte": "Sur la lande, le ciel est lourd. On demande au Passeur ce qui se passe. Il rend la question.",
+      "ordre": 1,
+      "code": "rp-p3-route-1"
+    },
+    {
+      "plateau": 3,
+      "moment": "camp",
+      "scene": "recit_03-chap3_landes-nommer-ensemble",
+      "texte": "On ne garde sa voix qu’à plusieurs. Nommez la lande ensemble, à voix haute.",
+      "ordre": 1,
+      "code": "rp-p3-camp-1"
+    },
+    {
+      "plateau": 4,
+      "moment": "ouverture",
+      "scene": "recit_04-chap4_taiga-marche-neige",
+      "texte": "Le froid commande tout. Des sapins, encore des sapins, puis plus un arbre.",
+      "ordre": 1,
+      "code": "rp-p4-ouverture-1"
+    },
+    {
+      "plateau": 4,
+      "moment": "ouverture",
+      "scene": "recit_04-chap4_lac-gele-taiga",
+      "texte": "Le lac a gelé trop tôt. Les poissons manquent, les oiseaux partent, les renards maigrissent. Par où commencer à réparer ?",
+      "ordre": 2,
+      "code": "rp-p4-ouverture-2"
+    },
+    {
+      "plateau": 4,
+      "moment": "route",
+      "scene": "recit_05-chap5_toundra-ete-ouverture",
+      "texte": "Au-delà des arbres, la toundra fleurit sous un soleil qui ne se couche plus. Profitez-en.",
+      "ordre": 1,
+      "code": "rp-p4-route-1"
+    },
+    {
+      "plateau": 4,
+      "moment": "camp",
+      "scene": "recit_04-chap4_dernier-campement-carnet",
+      "texte": "Le dernier campement de Sélène. Son carnet s’arrête là, au milieu d’une phrase.",
+      "ordre": 1,
+      "code": "rp-p4-camp-1"
+    },
+    {
+      "plateau": 4,
+      "moment": "camp",
+      "scene": "recit_04-chap4_miroir-du-retour-se-trouble",
+      "texte": "Elle est repartie vers le nord. Au-dessus de la neige, le miroir du retour se trouble.",
+      "ordre": 2,
+      "code": "rp-p4-camp-2"
+    }
+  ]
+}
