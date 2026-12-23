@@ -26,10 +26,10 @@ Tenu par la session orchestratrice, sur la branche d'intégration de la vague en
 | `a-marque`                 | A     | fusionné dans l'intégration          | `claude/a-marque`        | `foretmap_test_a_marque`        | 52 chaînes sorties du code, garde étendue à `src/` hors G&L ; budget inchangé                    |
 | `a-serveur`                | A     | fusionné dans l'intégration          | `claude/a-serveur`       | `foretmap_test_a_serveur`       | B19, B21, F4 confirmés ; 11 tests échouent sur l’ancien code, 33 passent ; contre-preuve refaite |
 | `a-paires`                 | A     | fusionné dans l'intégration          | `claude/a-paires`        | `foretmap_test_a_paires`        | 8 paires générées (42 → 50 miroirs), 291 554 comparaisons sans écart ; suite complète 0 échec    |
-| `a-factorisation`          | A     | en cours                             | `claude/a-factorisation` | `foretmap_test_a_factorisation` |                                                                                                  |
+| `a-factorisation`          | A     | fusionné dans l'intégration          | `claude/a-factorisation` | `foretmap_test_a_factorisation` | F1, F2, F3, F5, F6, F7 ; ancien et nouveau code comparés sans écart ; suite complète 0 échec     |
 | `a-mot-de-passe`           | A     | fusionné dans l'intégration          | `claude/a-mot-de-passe`  | `foretmap_test_a_mot_de_passe`  | ajouté le 23/12 à la demande d'Oliv ; à UTC+1, 9 tests sur 13 échouent avant, 0 après            |
 | `a-fuseaux`                | A     | fusionné dans l'intégration          | `claude/a-fuseaux`       | `foretmap_test_a_fuseaux`       | ajouté le 23/12 à la demande d'Oliv ; à UTC+1, 6 tests sur 14 échouent avant, 0 après            |
-| `a-cliquet`                | A     | à faire                              |                          |                                 |                                                                                                  |
+| `a-cliquet`                | A     | fusionné dans l'intégration          | `claude/a-cliquet`       | aucune                          | connexion ForêtMap JS 512 → 511 Ko, connexion G&L CSS 228 → 222 Ko ; aucun plafond relevé        |
 | `b-racine`                 | B     | en attente du chantier G&L « pages » |                          |                                 |                                                                                                  |
 | `b-carte-texte-reseau`     | B     | en attente                           |                          |                                 |                                                                                                  |
 | `b-mascotte`               | B     | en attente                           |                          |                                 |                                                                                                  |
@@ -68,7 +68,7 @@ Tenu par la session orchestratrice, sur la branche d'intégration de la vague en
 ## Lot séparé, demandé par Oliv le 23/12
 
 - `reveil-passenger` (`claude/reveil-passenger`, depuis `main`) : rappel de l'application toutes les 15 s et cache de
-  compilation. PR à part, **fusion décidée par Oliv**.
+  compilation. PR à part (#909, brouillon), **fusion décidée par Oliv** après 5 relevés « avant » en prod.
 
 ## Hors plan, à décider par Oliv
 
@@ -86,6 +86,14 @@ Tenu par la session orchestratrice, sur la branche d'intégration de la vague en
 - `useAuthMeHydration.js:7` garde sa propre clé de compte, dérivée du jeton (hors fiche `a-identite`).
 - `requireBuildiotAuth` ignore `passwordMustReset` (PR #861 ouverte).
 - Une session Staff refusée oublie le jeton, mais pas les photos en cache.
+- `lib/mcp/oauth/store.js:337` : la purge des confirmations compare aussi une échéance UTC à `NOW()` (ménage seulement).
+- `src/shared/platform/markdown.js:86` : deux expressions en double de `locationLinksCore`.
+- `resolveLoreSettings` : quatre copies, dont une avec un champ de plus ; `lib/mcp/tools/domains/tasks.js:61` : quatrième
+  copie de `currentLocalDateOnly`.
+- Cliquet du CSS : `tests/breakpoints-guard.test.js` peut descendre à 49 et 20 ; le shell G&L (CSS) pèse 337,7 Ko pour un
+  plafond de 342 (`DEC-155`), laissé en place.
+- Marges de poids très minces pour la vague B : 0,1 Ko (connexion G&L, CSS), 0,4 Ko (connexion G&L, JS), 0,6 Ko
+  (connexion ForêtMap, JS).
 - Logo de l'établissement et fonds de plan sans `withAppBase` : défaut en sous-dossier seulement.
 
 ## Incidents
