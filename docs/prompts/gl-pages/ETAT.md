@@ -113,6 +113,7 @@ Mesuré le 22/12 sur `dfd0a12d2`, `--runs 5 --seed 14`. **Banc vert** : 0 violat
 | --- | --- | --- | --- | --- |
 | 22/12, 18 h | `donnees-1` : le banc refuse le mot interdit « corbeau », servi à l'appareil de l'élève (champ technique `modeApparition`, non affiché) avec la page `ep-I-02`. Seule page concernée en prod, où c'est déjà le cas depuis le 22/12. | 1. Ne plus servir ce champ à l'élève (reprise de `voies-1`) ; 2. changer la valeur d'`ep-I-02` par migration ; 3. tolérer le champ dans le banc | 1 | Option 1 (`DEC-188`), transmise à `voies-1` en cours de lot |
 | 22/12, 18 h | `ep-IV-02` : le fichier SQL du kit est absent du dépôt (`.gitignore`, `*.sql`) ; la phrase est reprise de `DEC-187`. | Garder « j'ai vu très loin une colline entière de la couleur… », ou fournir le texte exact | Garder | Phrase gardée telle quelle (`DEC-188`) |
+| 23/12, matin | `carnets-1` : « Lisez-la : elle ne pâlira plus. » s'affiche aux deux équipes dans « Les pages de la caravane ». | 1. L'afficher seulement à l'équipe qui doit lire ; 2. laisser tel quel | 1 | Option 1, transmise à `regles-1` en cours de lot |
 
 ## À poser en prod
 
@@ -140,7 +141,7 @@ Mesuré le 22/12 sur `dfd0a12d2`, `--runs 5 --seed 14`. **Banc vert** : 0 violat
 - `recit-1`, à trancher : la légende des jetons ne dit pas le pointillé doré ; proposition « · doré : une piste ».
 - `recit-1`, à savoir : `ep-IV-01` et `ep-IV-08` gardent des apostrophes droites, visibles en grand ; chaque scène du récit porte la petite étoile de Gemini en bas à droite ; sur la scène de la lande (plateau 3, en route), des acacias de savane se voient au loin.
 - `recit-1`, à faire : chronométrer l'ouverture du monde 1 lue devant une classe (estimée à deux minutes).
-- `carnets-1`, **à trancher** : dans « Les pages de la caravane », « Aucune page n'attend votre lecture. » peut être suivi de pages marquées « Attend d'être lue par les Licornes. Lisez-la : elle ne pâlira plus. » : on ne sait plus qui doit lire (`docs/captures/gl-pages/carnets-1/apres/compte-pages-de-la-caravane-390x844.jpg`).
+- `carnets-1`, **tranché le 23/12, confié à `regles-1`** : dans « Les pages de la caravane », « Aucune page n'attend votre lecture. » peut être suivi de pages marquées « Attend d'être lue par les Licornes. Lisez-la : elle ne pâlira plus. » : on ne sait plus qui doit lire (`docs/captures/gl-pages/carnets-1/apres/compte-pages-de-la-caravane-390x844.jpg`).
 - `carnets-1` : textes [C] des § 4 à 6 de `sources/textes.md` ; ceux du § 5 disent « vous » à côté de « tu » sur le compte d'un élève.
 - `carnets-1` : « D'autres pages dorment encore dans ce monde. » s'affiche même quand l'élève les a toutes ; le titre de page « À la classe qui vient » (corpus) contient « classe », mot écarté des écrans d'élève.
 - **Vu hors du chantier** : `npm test` ne compte pas toujours tous les tests ; `--test-force-exit` coupe la fin de `fresque-core.test.js` (30 tests comptés sur 52 ; 52 sur 52 verts sans cette option). D'autres fichiers sont peut-être coupés : non cherché.
