@@ -98,8 +98,13 @@ export function useQuizSession({ initialQuestionCode = null } = {}) {
     if (!showAnswer) return;
     let cancelled = false;
     (async () => {
-      const plants = await fetchLinkedPlantsForTerms(remediationTerms);
-      if (!cancelled) setRemediationPlants(plants);
+      try {
+        const plants = await fetchLinkedPlantsForTerms(remediationTerms);
+        if (!cancelled) setRemediationPlants(plants);
+      } catch (_) {
+        // Un confort : la réponse et son retour restent à l'écran, sans espèces proposées.
+        if (!cancelled) setRemediationPlants([]);
+      }
     })();
     return () => {
       cancelled = true;
