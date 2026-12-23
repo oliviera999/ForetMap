@@ -1,11 +1,6 @@
 {
   "description": "Violations de frontière d’import recensées (règle foretmap/import-boundaries-baseline, en avertissement). Ne retirer que des entrées résorbées : node scripts/import-boundaries-baseline.js --write",
   "violations": [
-    "src/gl/components/GLFoodWebPanel -> src/components/pedago/FoodWebGraph",
-    "src/gl/components/GLPctMapCanvas -> src/hooks/useIsCoarsePointer",
-    "src/gl/components/GLPctMapCanvas -> src/hooks/useMapOverlayTextSizePreference",
-    "src/gl/components/GLPctMapCanvas -> src/utils/mapOverlayTypography",
-    "src/gl/components/app/GLAppShell -> src/hooks/useAppVersion",
-    "src/gl/components/ui/GLMarkdownEditor -> src/components/MarkdownTextarea"
+    "src/gl/components/app/GLAppShell -> src/hooks/useAppVersion"
   ]
 }

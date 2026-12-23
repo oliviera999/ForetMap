@@ -3,7 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 
 // MarkdownTextarea est un éditeur riche (contentEditable) : on le réduit à un textarea simple
 // pour isoler le câblage propre du builder (l'éditeur riche est testé ailleurs).
-vi.mock('../../../src/components/MarkdownTextarea.jsx', () => ({
+vi.mock('../../../src/shared/richtext/MarkdownTextarea.jsx', () => ({
   MarkdownTextarea: ({ value, onChange, placeholder }) => (
     <textarea value={value} onChange={onChange} placeholder={placeholder} />
   ),

@@ -22,7 +22,7 @@ import { deleteOfflinePhoto, putOfflinePhoto } from '../../utils/offlinePhotoSto
 import { notifyOutboxChanged } from '../../services/offlineOutbox.js';
 import { AuthedImage } from '../AuthedImage.jsx';
 import { DialogShell } from '../../shared/components/DialogShell.jsx';
-import { MarkdownTextarea } from '../MarkdownTextarea.jsx';
+import { MarkdownTextarea } from '../../shared/richtext/MarkdownTextarea.jsx';
 import { MarkdownContent } from '../MarkdownContent.jsx';
 import { TimedToast } from '../../shared/components/TimedToast.jsx';
 import { useAppDialogs } from '../../shared/components/AppDialogsProvider.jsx';

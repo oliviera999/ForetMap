@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { MarkdownTextarea } from '../src/components/MarkdownTextarea.jsx';
+import { MarkdownTextarea } from '../../src/shared/richtext/MarkdownTextarea.jsx';
 
 describe('MarkdownTextarea', () => {
   it('utilise une surface WYSIWYG tout en affichant le markdown existant', () => {

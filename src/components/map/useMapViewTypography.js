@@ -10,9 +10,9 @@ import { useMemo } from 'react';
 import {
   resolveMapOverlayTypography,
   resolveMapOverlayCssVariables,
-} from '../../utils/mapOverlayTypography';
+} from '../../shared/mapOverlayTypography';
 import { resolveMapOverlayLabelLayout } from '../../utils/mapOverlayZoneLabels.js';
-import { useMapOverlayTextSizePreference } from '../../hooks/useMapOverlayTextSizePreference.js';
+import { useMapOverlayTextSizePreference } from '../../shared/hooks/useMapOverlayTextSizePreference.js';
 
 /** Réglages `map` du site, ou `null` s'ils sont absents ou mal formés. */
 function mapSettingsOf(publicSettings) {

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { DialogShell } from '../../shared/components/DialogShell.jsx';
-import { MarkdownTextarea } from '../MarkdownTextarea.jsx';
+import { MarkdownTextarea } from '../../shared/richtext/MarkdownTextarea.jsx';
 import { Tooltip } from '../../shared/components/Tooltip.jsx';
 import { resolveTooltipKey } from '../../utils/helpResolve';
 import { usePublicSettings } from '../../contexts/PublicSettingsContext.jsx';

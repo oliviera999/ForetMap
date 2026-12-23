@@ -1,4 +1,4 @@
-// Logique pure de l'éditeur de texte ForetMap (`src/components/RichTextEditor.jsx`),
+// Logique pure de l'éditeur de texte partagé (`src/shared/richtext/RichTextEditor.jsx`),
 // testée sans DOM dans `tests/rich-text-formatting.test.js`.
 
 const FORMATTING_PATTERNS = [

@@ -29,8 +29,9 @@ const FORBIDDEN_PACKAGES = [
 /** Modules du dépôt absents de l'écran de connexion. */
 const FORBIDDEN_MODULES = [
   'src/shared/platform/markdown.js',
-  'src/components/MarkdownTextarea.jsx',
-  'src/components/RichTextEditor.jsx',
+  'src/shared/richtext/MarkdownTextarea.jsx',
+  'src/shared/richtext/RichTextEditor.jsx',
+  'src/shared/styles/rich-text-editor.css',
   'src/components/TutorialPreviewModal.jsx',
   'src/components/pedago/GlossaryPopover.jsx',
   'src/components/pedago/SessionsView.jsx',

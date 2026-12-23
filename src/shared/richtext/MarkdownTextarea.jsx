@@ -1,5 +1,5 @@
 import React from 'react';
-import { LINK_INPUT_HELP } from '../shared/platform/markdown.js';
+import { LINK_INPUT_HELP } from '../platform/markdown.js';
 import { RICH_TEXT_DEFAULT_HINT, RichTextEditor } from './RichTextEditor.jsx';
 
 const PLAIN_TEXTAREA_HINT = `Mise en forme Markdown : **gras**, *italique*, ## titre, - liste. ${LINK_INPUT_HELP}`;

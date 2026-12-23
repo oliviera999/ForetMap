@@ -3,7 +3,7 @@
  * `FoodWebView.jsx`, chantier collège, flux C3).
  */
 
-import { readElsewhere, readInScope } from './foodWebGraphModel.js';
+import { readElsewhere, readInScope } from '../../shared/food-web/foodWebGraphModel.js';
 import {
   DEFAULT_EVIDENCE_LEVEL,
   INTERACTION_TYPES,

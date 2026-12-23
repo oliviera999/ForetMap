@@ -9,13 +9,13 @@ import {
   MAP_OVERLAY_MIN_ONSCREEN_LABEL_PX,
   MAP_OVERLAY_REFERENCE_BOARD_HEIGHT_PX,
   MAP_TOOLBAR_REF_FONT_PX,
-} from '../shared/typographyTokens.js';
+} from './typographyTokens.js';
 import {
   clampMapOverlaySizePercent,
   readPlateauMarkerSizePercent,
   resolveMapOverlayBoardScale,
   resolveMapOverlayScaleCssValue,
-} from '../shared/mapOverlayScale.js';
+} from './mapOverlayScale.js';
 
 /** Constantes par défaut (zones SVG + repères HTML). */
 const DEFAULT_GAP = 16;

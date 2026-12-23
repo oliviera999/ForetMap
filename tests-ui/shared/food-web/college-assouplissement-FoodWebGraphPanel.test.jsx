@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { render, fireEvent, screen } from '@testing-library/react';
-import { FoodWebGraph } from '../../../src/components/pedago/FoodWebGraph.jsx';
+import { FoodWebGraph } from '../../../src/shared/food-web/FoodWebGraph.jsx';
 
 /**
  * `nodeClickMode="panel"` (collège, décision 3 du 22/11/2026) : un clic sur une espèce ouvre

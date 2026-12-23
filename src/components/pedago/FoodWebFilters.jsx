@@ -1,4 +1,4 @@
-import { GRAPH_PRESET_LABELS } from './foodWebGraphModel.js';
+import { GRAPH_PRESET_LABELS } from '../../shared/food-web/foodWebGraphModel.js';
 
 const PRESET_KEYS = ['alimentaire', 'relations', 'all'];
 

@@ -21,7 +21,7 @@ vi.mock('../../../src/hooks/useGlossaryLinkIndex.js', () => ({
 }));
 
 // Le graphe SVG est testé à part : ici on n'a besoin que du déclencheur de sélection.
-vi.mock('../../../src/components/pedago/FoodWebGraph.jsx', () => ({
+vi.mock('../../../src/shared/food-web/FoodWebGraph.jsx', () => ({
   FoodWebGraph: ({ items = [], onSelectEdge }) => (
     <ul data-testid="foodweb-graph">
       {items.map((row) => (

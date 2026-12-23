@@ -1,14 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import {
-  INTERACTION_TYPES,
-  interactionMatterFlow,
-  interactionTypeLabel,
-} from '../../shared/foodWebTypes.js';
-import {
-  edgeEvidenceClass,
-  edgeStyleClass,
-  resolveEdgeRenderStyle,
-} from '../../shared/foodWebEdgeStyle.js';
+import { INTERACTION_TYPES, interactionMatterFlow, interactionTypeLabel } from '../foodWebTypes.js';
+import { edgeEvidenceClass, edgeStyleClass, resolveEdgeRenderStyle } from '../foodWebEdgeStyle.js';
 import { FoodWebEdgeLegend } from './FoodWebEdgeLegend.jsx';
 import {
   ENV_NODE_ID,
@@ -39,7 +31,7 @@ import {
   trophicRoleText,
   truncateNodeLabel,
 } from './foodWebGraphModel.js';
-import { IconAdd, IconClose, IconFoodweb, IconStats, IconTarget } from '../../shared/icons.jsx';
+import { IconAdd, IconClose, IconFoodweb, IconStats, IconTarget } from '../icons.jsx';
 import { FoodWebEdgeView, FoodWebNodeView, NODE_R, rovingTarget } from './FoodWebGraphElements.jsx';
 import {
   LAYOUT_CHAIN,
@@ -49,8 +41,8 @@ import {
   storeLayout,
 } from './foodWebGraphPrefs.js';
 import { exportGraphPng, exportGraphSvg } from './foodWebGraphExport.js';
-import { useFoodWebFocus } from '../../hooks/useFoodWebFocus.js';
-import { useFoodWebNodeClick } from '../../hooks/useFoodWebNodeClick.js';
+import { useFoodWebFocus } from './useFoodWebFocus.js';
+import { useFoodWebNodeClick } from './useFoodWebNodeClick.js';
 import { FoodWebNodePanel } from './FoodWebNodePanel.jsx';
 import { FoodWebGraphExportControls, FoodWebGraphZoomSearch } from './FoodWebGraphToolbar.jsx';
 

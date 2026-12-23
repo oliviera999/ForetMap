@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { RichTextEditor } from '../src/components/RichTextEditor.jsx';
+import { RichTextEditor } from '../../src/shared/richtext/RichTextEditor.jsx';
 
 function lastMarkdown(onChange) {
   return onChange.mock.calls.at(-1)?.[0]?.target?.value ?? '';

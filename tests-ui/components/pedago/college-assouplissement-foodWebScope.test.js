@@ -4,7 +4,7 @@ import {
   elsewhereText,
   readElsewhere,
   readInScope,
-} from '../../../src/components/pedago/foodWebGraphModel.js';
+} from '../../../src/shared/food-web/foodWebGraphModel.js';
 import { describeRow } from '../../../src/components/pedago/foodWebRows.js';
 
 /**

@@ -1,4 +1,4 @@
-import { MarkdownTextarea } from '../MarkdownTextarea.jsx';
+import { MarkdownTextarea } from '../../shared/richtext/MarkdownTextarea.jsx';
 import { VisitEditorialMediaIdPicker } from '../VisitEditorialPhotoUi.jsx';
 
 /**

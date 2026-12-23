@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
-import { useFoodWebFocus } from '../../src/hooks/useFoodWebFocus.js';
+import { useFoodWebFocus } from '../../../src/shared/food-web/useFoodWebFocus.js';
 
 const nodes = [{ id: 1 }, { id: 2 }, { id: 3 }];
 

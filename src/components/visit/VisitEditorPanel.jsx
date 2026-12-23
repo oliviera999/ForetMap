@@ -6,7 +6,7 @@ import {
   detectLeadingMarkerEmoji,
   stripLeadingMarkerEmoji,
 } from '../../constants/emojis';
-import { MarkdownTextarea } from '../MarkdownTextarea.jsx';
+import { MarkdownTextarea } from '../../shared/richtext/MarkdownTextarea.jsx';
 import {
   normalizeEditorialBlocks,
   resolveEditorialBlocksForEditor,

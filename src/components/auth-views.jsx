@@ -23,7 +23,7 @@ function PlainDescriptionTextarea(props) {
  * ligne), la zone de saisie simple reste : la valeur est du Markdown dans les deux cas.
  */
 const DescriptionEditorLazy = lazy(() =>
-  import('./MarkdownTextarea.jsx').then(
+  import('../shared/richtext/MarkdownTextarea.jsx').then(
     (m) => ({ default: m.MarkdownTextarea }),
     () => ({ default: PlainDescriptionTextarea }),
   ),

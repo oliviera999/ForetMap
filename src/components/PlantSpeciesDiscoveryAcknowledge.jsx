@@ -9,7 +9,7 @@ import {
 } from '../services/api';
 import { AttachmentImagesPicker } from '../shared/components/AttachmentImagesPicker.jsx';
 import { DialogShell } from '../shared/components/DialogShell.jsx';
-import { MarkdownTextarea } from './MarkdownTextarea.jsx';
+import { MarkdownTextarea } from '../shared/richtext/MarkdownTextarea.jsx';
 import { PlantDiscoveryObservedCounts } from './PlantDiscoveryObservedCounts.jsx';
 import { LearningAcknowledgeButton } from '../shared/components/LearningAcknowledgeButton.jsx';
 import { LearningQuizPopover } from '../shared/components/LearningQuizPopover.jsx';
