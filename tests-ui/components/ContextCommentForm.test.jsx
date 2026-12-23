@@ -10,7 +10,7 @@ vi.mock('../../src/components/MarkdownTextarea.jsx', () => ({
 }));
 
 // AttachmentImagesPicker dépend de services réseau : réduit à un marqueur inerte.
-vi.mock('../../src/components/attachment-images-picker', () => ({
+vi.mock('../../src/shared/components/AttachmentImagesPicker.jsx', () => ({
   AttachmentImagesPicker: () => <div data-testid="images-picker" />,
 }));
 

@@ -1,4 +1,4 @@
-import { AttachmentImagesPicker } from '../attachment-images-picker';
+import { AttachmentImagesPicker } from '../../shared/components/AttachmentImagesPicker.jsx';
 import { MarkdownTextarea } from '../MarkdownTextarea.jsx';
 
 /**

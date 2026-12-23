@@ -1,12 +1,11 @@
 /**
  * Rectangle de rendu de l’image du plan en `object-fit: contain`.
  *
- * Implémentation canonique déplacée dans le module fédérateur `zoneGeometry.js`
- * (§5.3 de `docs/AUDIT_CODE_2026-07.md`) : ré-exportée ici sous son nom historique
- * pour ne casser aucun importateur (`visit-views.jsx`, `useGlBoardImageFit.js`,
- * alias `computeBiodivMapFitRect` de `biodivMapGeometry.js`).
+ * Implémentation canonique dans le noyau carte partagé (`src/shared/pct-map/pctMapFit.js`) :
+ * ré-exportée ici sous son nom historique pour ne casser aucun importateur (alias
+ * `computeBiodivMapFitRect` de `biodivMapGeometry.js`).
  */
-export { computeMapImageContainRect } from './zoneGeometry.js';
+export { computeMapImageContainRect } from '../shared/pct-map/pctMapFit.js';
 
 /**
  * Dimensions client d’une scène carte ; en plein écran, repli viewport si le layout n’est pas encore stabilisé.

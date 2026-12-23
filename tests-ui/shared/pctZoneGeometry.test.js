@@ -1,6 +1,7 @@
 import { describe, test, expect } from 'vitest';
 
-import { parseZonePoints, computeMapImageContainRect } from '../../src/utils/zoneGeometry.js';
+import { parsePctPolygonPoints as parseZonePoints } from '../../src/shared/pct-map/pctPolygon.js';
+import { computeMapImageContainRect } from '../../src/shared/pct-map/pctMapFit.js';
 import { parseVisitZonePoints } from '../../src/utils/visitMapGeometry.js';
 import { computeMapImageContainRect as fitFromMapImageFit } from '../../src/utils/mapImageFit.js';
 import { parseZonePointsJson, computeBiodivMapFitRect } from '../../src/utils/biodivMapGeometry.js';
@@ -52,7 +53,7 @@ describe('computeMapImageContainRect', () => {
   });
 });
 
-describe('alias rétrocompatibles pointent sur le module fédérateur', () => {
+describe('alias rétrocompatibles pointent sur le noyau carte partagé', () => {
   test('parseVisitZonePoints / parseZonePointsJson === parseZonePoints', () => {
     expect(parseVisitZonePoints).toBe(parseZonePoints);
     expect(parseZonePointsJson).toBe(parseZonePoints);

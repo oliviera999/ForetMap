@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, afterEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 
-import { useGeolocation } from '../../src/hooks/useGeolocation.js';
+import { useGeolocation } from '../../src/shared/platform/useGeolocation.js';
 
 function makeGeolocationMock() {
   return {

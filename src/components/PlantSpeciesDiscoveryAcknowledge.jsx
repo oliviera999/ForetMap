@@ -7,7 +7,7 @@ import {
   getAuthToken,
   isLikelyNetworkTransportFailure,
 } from '../services/api';
-import { AttachmentImagesPicker } from './attachment-images-picker';
+import { AttachmentImagesPicker } from '../shared/components/AttachmentImagesPicker.jsx';
 import { DialogShell } from '../shared/components/DialogShell.jsx';
 import { MarkdownTextarea } from './MarkdownTextarea.jsx';
 import { PlantDiscoveryObservedCounts } from './PlantDiscoveryObservedCounts.jsx';
