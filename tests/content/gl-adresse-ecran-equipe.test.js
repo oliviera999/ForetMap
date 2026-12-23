@@ -261,6 +261,22 @@ async function textesDeLaVeillee() {
   return { vous: chaines(mod.VEILLEE_TEXTES.vous), tu: chaines(mod.VEILLEE_TEXTES.tu) };
 }
 
+test('un défi réussi : la page au carnet, « votre » pour l’équipe, « ton » pour un élève', async () => {
+  const { pathToFileURL } = require('node:url');
+  const { texteDeReussite } = await import(
+    pathToFileURL(path.join(ROOT, 'src', 'gl', 'components', 'defis', 'veilleeTextes.js')).href
+  );
+  for (const suite of [
+    { pageGagnee: { titre: 'La mare' } },
+    { piste: 'z1' },
+    { pageGagnee: { titre: 'La mare' }, piste: 'z1' },
+    {},
+  ]) {
+    assert.equal(tutoiement(texteDeReussite(suite, 'vous')), null);
+    assert.ok(!VOUVOIEMENT_RE.test(texteDeReussite(suite, 'tu')), texteDeReussite(suite, 'tu'));
+  }
+});
+
 const VOUVOIEMENT_RE = /(^|[^\p{L}])(vous|votre|vos)(?=[^\p{L}]|$)|\p{L}ez(?=[\s.,:;!?]|$)/iu;
 
 test('la veillée : au « vous » pour l’équipe, au « tu » pour un élève, jamais les deux', async () => {

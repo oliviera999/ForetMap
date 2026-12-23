@@ -224,6 +224,11 @@ const LISTE_BLANCHE = [
     '1 page neuve dans ton carnet.',
     '{…} pages neuves dans ton carnet.',
   ].map((debut) => ['src/gl/constants/mesPagesTextes.js', debut, 'le Carnet de Sélène (DEC-180)']),
+  ...['Une page rejoint votre carnet', 'Une page rejoint ton carnet'].map((debut) => [
+    'src/gl/components/defis/veilleeTextes.js',
+    debut,
+    'le Carnet de Sélène (DEC-183)',
+  ]),
   // — Prof : écrans ou branches que seul le prof voit ————————————————————————
   ['src/gl/constants/app-runtime.js', 'Console MJ', 'onglet du prof (GL_MJ_TAB)'],
   [

@@ -208,8 +208,7 @@ test.describe('GL — défis de la Trame', () => {
     await expect(reussi).toBeVisible();
     await expect(reussi).not.toContainText(/gemme|cœur/i);
     await expect(reussi).toBeInViewport();
-    await expect(reussi).toContainText('une page de veillée se révèle sur le paysage');
-    await expect(reussi).toContainText('trouvez-la !');
+    await expect(reussi).toContainText(/Une page rejoint votre carnet|Défi réussi\. La Trame/);
     await page.screenshot({ path: 'docs/captures/tenir-v2/defis-retisser-reussi.png' });
     await page.screenshot({
       path: 'docs/captures/gl-recette/veillee-1/defi-apres-verification-1024.png',
@@ -359,7 +358,9 @@ test.describe('GL — défis de la Trame', () => {
     await tel.getByTestId(`gl-trame-prediction-${touchee.code}-${juste(touchee.code)}`).click();
     await verifier(tel);
     await expect(tel.getByTestId('gl-defi-reussi')).toBeVisible();
-    await expect(tel.getByTestId('gl-defi-reussi')).toContainText('page de veillée');
+    await expect(tel.getByTestId('gl-defi-reussi')).toContainText(
+      /^Défi réussi\. (Une page rejoint ton carnet|La Trame se resserre)/,
+    );
     await telephone.close();
 
     // --- Le prof : onglet « Défis », suivi par élève, lancer pour une équipe (1920×1080) -----

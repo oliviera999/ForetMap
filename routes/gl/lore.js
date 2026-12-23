@@ -9,6 +9,7 @@ const {
 const { voyageurGainFor } = require('../../lib/glVoyageur');
 const {
   requireGlAuth,
+  requireGlAuthOrTeam,
   requireGlPermission,
   hasGlPermission,
   isMj,
@@ -335,7 +336,7 @@ router.get(
 /** GET /api/gl/lore/feuillets/:code */
 router.get(
   '/feuillets/:code',
-  requireGlAuth,
+  requireGlAuthOrTeam,
   validate({ query: glLoreFeuilletQuerySchema }),
   asyncHandler(async (req, res) => {
     const modules = await getGlModulesSettings();
@@ -375,6 +376,29 @@ router.get(
     // --- Joueur : accès conditionné à la découverte. ---
     // Une note du copiste ne se lit pas par le carnet : pour un élève, elle n'existe pas ici.
     if (isCopisteFeuillet(row)) return res.status(404).json({ error: 'Feuillet introuvable' });
+
+    // Tablette d'équipe : les pages de son équipe dans sa partie, et rien d'autre (`DEC-183`,
+    // « Lire la page » d'un défi réussi). Aucun prénom, aucun état personnel.
+    if (req.glAuth.actor?.kind === 'team') {
+      const equipe = await queryOne(
+        `SELECT status, effacement_pct, discovered_source FROM gl_game_feuillet_states
+          WHERE game_id = ? AND team_id = ? AND feuillet_code = ? LIMIT 1`,
+        [req.glAuth.gameId, req.glAuth.teamId, code],
+      );
+      if (!equipe || !isFeuilletFound(equipe.status)) {
+        return res.status(404).json({ error: 'Feuillet introuvable' });
+      }
+      return res.json({
+        offreGameId: null,
+        feuillet: formatFeuilletRow(row, {
+          isMj: false,
+          sansTitre: (await pagesSansTitre(db)).has(code),
+          progressStatus: equipe.status,
+          effacementPct: equipe.effacement_pct,
+          discoveredSource: equipe.discovered_source,
+        }),
+      });
+    }
     const playerId = req.glAuth.userId;
     const [accessibleBiomes, playerStates, gameplay] = await Promise.all([
       resolveAccessiblePlayerBiomes(db, playerId),

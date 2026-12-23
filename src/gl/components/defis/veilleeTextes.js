@@ -1,3 +1,5 @@
+import { guillemetsInsecables } from '../../utils/glGuillemets.js';
+
 /**
  * Textes de la veillée et des défis de la Trame (chantier « recette », DEC-132, DEC-133, DEC-135),
  * **mot pour mot** de `docs/prompts/gl-recette/sources/textes.md`, section 4.
@@ -24,6 +26,8 @@ const commun = Object.freeze({
   manquent: (n) => (Number(n) === 1 ? 'Il manque encore un lien.' : `Il manque encore ${n} liens.`),
   coupDePouce: 'Besoin d’un coup de pouce ? Un indice ne coûte rien.',
   reussiteCourte: 'Défi réussi. La Trame se resserre.',
+  etUnePiste: 'Et une page se révèle sur le paysage : elle dort encore.',
+  lireLaPage: 'Lire la page',
   critere: (critere) => {
     const t = String(critere || '').trim();
     return t ? `Pour finir : ${t.charAt(0).toLocaleLowerCase('fr-FR')}${t.slice(1)}` : '';
@@ -40,6 +44,7 @@ export const VEILLEE_TEXTES = Object.freeze({
     toutPlacer: 'Placez toutes les cartes avant de vérifier.',
     reussite:
       'Défi réussi. La Trame se resserre : une page de veillée se révèle sur le paysage. Elle dort encore : trouvez-la !',
+    pageGagnee: 'Une page rejoint votre carnet',
     consignes: Object.freeze({
       retisser:
         'Reliez les cartes : chaque flèche va de celui qui est mangé vers celui qui mange. Touchez une carte, puis celle qui la mange.',
@@ -64,6 +69,7 @@ export const VEILLEE_TEXTES = Object.freeze({
     toutPlacer: 'Place toutes les cartes avant de vérifier.',
     reussite:
       'Défi réussi. La Trame se resserre : une page de veillée se révèle sur le paysage. Elle dort encore : ta caravane peut la trouver !',
+    pageGagnee: 'Une page rejoint ton carnet',
     consignes: Object.freeze({
       retisser:
         'Relie les cartes : chaque flèche va de celui qui est mangé vers celui qui mange. Touche une carte, puis celle qui la mange.',
@@ -83,6 +89,25 @@ export const VEILLEE_TEXTES = Object.freeze({
 /** Les textes d'une adresse (`vous` | `tu`). */
 export function textesVeillee(adresse) {
   return VEILLEE_TEXTES[adresse === 'vous' ? 'vous' : 'tu'];
+}
+
+/**
+ * Ce que dit un défi réussi (chantier « pages », `DEC-183`, `textes.md` § 6) : la page gagnée au
+ * carnet, la piste révélée sur le paysage, les deux, ou ni l'une ni l'autre. Une page sans titre
+ * servi (un avertissement du Passeur) s'annonce sans titre.
+ * @param {{ page?: boolean, pageGagnee?: { titre?: string|null }|null, piste?: string|null,
+ *   message?: string|null }|null} reussite servie avec l'enregistrement
+ * @param {'vous'|'tu'} adresse
+ */
+export function texteDeReussite(reussite, adresse) {
+  const t = textesVeillee(adresse);
+  const gagnee = reussite?.pageGagnee || (reussite?.page ? {} : null);
+  let texte = reussite?.piste ? t.reussite : t.reussiteCourte;
+  if (gagnee) {
+    const titre = gagnee.titre ? ` : « ${gagnee.titre} »` : '';
+    texte = `Défi réussi. ${t.pageGagnee}${titre}.${reussite.piste ? ` ${t.etUnePiste}` : ''}`;
+  }
+  return guillemetsInsecables(reussite?.message ? `${texte} ${reussite.message}` : texte);
 }
 
 /** Consigne d'un défi selon l'adresse ; repli : celle que sert le catalogue. */

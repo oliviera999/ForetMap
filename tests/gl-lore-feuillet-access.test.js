@@ -14,6 +14,7 @@ const {
   assignPlayerToGameTeam,
   signTokens,
 } = require('./helpers/glFixtures');
+const { ouvrirTablette } = require('./helpers/glTenirFixtures');
 
 let adminToken = '';
 let playerToken = '';
@@ -239,6 +240,23 @@ test('Joueur : GET :code hors biome → 404, non trouvé dans le biome → aper�
     .set('Authorization', `Bearer ${playerToken}`)
     .expect(200);
   assert.strictEqual(full.body.feuillet.displayText, 'TEXTE MJ Feuillet trouvé');
+});
+
+test('Tablette d’équipe : « Lire la page » sert les pages de son équipe, et rien d’autre (DEC-183)', async () => {
+  const session = await ouvrirTablette({ gameId, teamId });
+  const lire = (chemin) =>
+    request(app).get(`/api/gl/lore/${chemin}`).set('Authorization', `Bearer ${session.token}`);
+  const page = await lire(`feuillets/${codeFound}`).expect(200);
+  assert.strictEqual(page.body.feuillet.texte, 'TEXTE MJ Feuillet trouvé');
+  assert.strictEqual(page.body.offreGameId, null);
+  assert.strictEqual(page.body.feuillet.discoveredBy, null);
+  assert.strictEqual(page.body.feuillet.maPhrase, null);
+  // Une page que l'équipe n'a pas : même réponse qu'une page qui n'existe pas, sans aperçu.
+  for (const code of [codeInBiome, codeOutBiome, 'page-qui-n-existe-pas']) {
+    await lire(`feuillets/${code}`).expect(404);
+  }
+  // La liste, elle, reste celle d'un compte.
+  await lire('feuillets').expect(403);
 });
 
 test('MJ : accès intégral, pas de scoping biome ni masquage', async () => {
