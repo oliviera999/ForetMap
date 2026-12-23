@@ -8,12 +8,14 @@ const COPIED_MS = 2000;
  * Icône discrète : copie une URL (lien direct ForetMap) dans le presse-papiers.
  * Feedback « Lien copié » puis retour à l'icône. Le calcul d'URL reste hors de
  * `src/shared` (deep links produit) : passer `url` déjà résolue.
+ * `showLabel` : écrit aussi le libellé à côté de l'icône (écran où l'icône seule ne suffit pas).
  */
 export function CopyDeepLinkButton({
   url = '',
   label = 'Copier le lien',
   className = '',
   size = 15,
+  showLabel = false,
 }) {
   const [copied, setCopied] = useState(false);
   const href = String(url || '').trim();
@@ -45,6 +47,7 @@ export function CopyDeepLinkButton({
       data-testid="copy-deep-link"
     >
       {copied ? <IconCheck size={size} /> : <IconLink size={size} />}
+      {showLabel ? <span aria-hidden="true">{title}</span> : null}
       <span className="fm-visually-hidden" aria-live="polite">
         {copied ? 'Lien copié dans le presse-papiers' : ''}
       </span>

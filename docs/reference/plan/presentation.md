@@ -92,8 +92,8 @@ du lycée apparaît aussi discrètement en bas à gauche du plan.
 7. **Un message d'accueil**, affiché une seule fois par appareil, dont le texte est réglable.
    Il apparaît **en haut de la carte**, pour ne masquer ni les commandes de zoom ni l'échelle.
 8. **Un lien direct par lieu** : l'adresse de la page contient `?lieu=…` quand une fiche est
-   ouverte, et la fiche affiche ce lien en toutes lettres. Il peut être partagé ou transformé
-   en QR code pour amener quelqu'un directement sur le bon lieu.
+   ouverte, et le bouton **« Copier le lien »** de la fiche le met dans le presse-papiers. Il
+   peut être partagé ou transformé en QR code pour amener quelqu'un directement sur le bon lieu.
 
 ### Se situer sur le plan
 

@@ -1028,7 +1028,14 @@ describe('AppPlan — affichage des repères et des zones (audit 2026-09)', () =
     const { container } = render(<AppPlan />);
     await waitFor(() => expect(screen.getByRole('heading', { name: 'Plan Lyautey' })).toBeTruthy());
     fireEvent.click(container.querySelector('.fm-pct-zone'));
-    expect(await screen.findByText(/Lien direct :/)).toBeTruthy();
-    expect(screen.getByText(/lieu=z-cdi/)).toBeTruthy();
+    const sheet = await screen.findByTestId('plan-place-sheet');
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Copier le lien' }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
+    expect(new URL(writeText.mock.calls[0][0]).searchParams.get('lieu')).toBe('z-cdi');
+    // La confirmation se lit, et l'adresse n'est plus écrite dans la fiche.
+    expect(await within(sheet).findByText('Lien copié')).toBeTruthy();
+    expect(sheet.textContent).not.toContain('lieu=z-cdi');
   });
 });

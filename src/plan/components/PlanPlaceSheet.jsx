@@ -1,5 +1,6 @@
 import { BottomSheet } from '../../shared/ui/BottomSheet.jsx';
 import { Button } from '../../shared/ui/Button.jsx';
+import { CopyDeepLinkButton } from '../../shared/components/CopyDeepLinkButton.jsx';
 import { isSecondaryHighlight, placeDisplayParts } from '../utils/planPlaces.js';
 import { PlanLinkedText } from '../utils/planLinkedText.jsx';
 import { enovSpaceTypeLabel } from '../../shared/enov/enovSpaceTypes.js';
@@ -252,7 +253,7 @@ export function PlanPlaceSheet({
           <PlanLinkedText className="plan-place__restricted-text" text={note.body} />
         </section>
       ))}
-      {shareUrl ? <p className="plan-place__share">Lien direct : {shareUrl}</p> : null}
+      <CopyDeepLinkButton className="plan-place__share" url={shareUrl} showLabel />
       {myReports.length ? (
         <section className="plan-place__reports">
           <h3 className="plan-place__reports-title">Mes signalements sur ce lieu</h3>

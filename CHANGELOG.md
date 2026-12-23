@@ -9,12 +9,13 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
-### Modifié — Plan : la photo d'un lieu s'ouvre en grand
+### Modifié — Plan : la photo d'un lieu s'ouvre en grand, le lien se copie
 
 Pour les trois plans (public, personnels, e-nov).
 
 - **Photo d'un lieu** : elle s'ouvre en grand, comme dans ForêtMap. Dans la fiche, elle est montrée entière : une photo en
   hauteur était rognée. La visionneuse ne se charge qu'à l'affichage d'une photo.
+- **« Copier le lien »** remplace l'adresse écrite en toutes lettres dans la fiche.
 
 ### Corrigé — Plan : l'adresse garde le lieu choisi
 

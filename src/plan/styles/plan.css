@@ -1182,12 +1182,23 @@ body.plan-body {
   font-size: var(--text-md, 1.05rem);
 }
 
-.plan-place__aliases,
-.plan-place__share {
+.plan-place__aliases {
   margin: 0 0 var(--space-2, 8px);
   color: var(--plan-muted);
   font-size: var(--text-sm, 0.9rem);
   overflow-wrap: anywhere;
+}
+
+/* « Copier le lien » : l'icône partagée, avec son libellé écrit à côté. */
+.plan-place__share.copy-deep-link {
+  gap: 6px;
+  min-height: 44px;
+  margin: 0 0 var(--space-2, 8px) -10px;
+  padding: 0 10px;
+  opacity: 1;
+  color: var(--plan-primary);
+  font: inherit;
+  font-size: var(--text-sm, 0.9rem);
 }
 
 .plan-place__actions {

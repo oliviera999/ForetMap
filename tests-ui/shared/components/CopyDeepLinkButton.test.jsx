@@ -37,6 +37,15 @@ describe('CopyDeepLinkButton', () => {
     });
   });
 
+  test('le libellé ne s’écrit que sur demande (showLabel)', () => {
+    const href = 'https://exemple.test/?lieu=cdi';
+    const { rerender } = render(<CopyDeepLinkButton url={href} />);
+    expect(screen.queryByText('Copier le lien')).toBeNull();
+    rerender(<CopyDeepLinkButton url={href} showLabel />);
+    expect(screen.getByText('Copier le lien')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Copier le lien' })).toBeInTheDocument();
+  });
+
   test('DeepLinkShareFooter enveloppe le bouton', () => {
     render(
       <DeepLinkShareFooter
