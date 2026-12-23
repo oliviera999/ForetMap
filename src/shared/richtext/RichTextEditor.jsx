@@ -15,6 +15,13 @@ import {
 } from './richTextCore.js';
 import {
   divBlocksToParagraphs,
+  prepareParagraphOnEnter,
+  requestParagraphSeparator,
+  restoreEditableRange,
+  rewriteEditableHtml,
+  saveEditableRange,
+} from './editableDom.js';
+import {
   escapeHtml,
   formatShortcut,
   hasMarkdownFormatting,
@@ -158,65 +165,6 @@ function findAncestorLink(root, node) {
   return null;
 }
 
-/**
- * Position du curseur sous forme de chemin d'indices depuis la racine. Réécrire
- * `innerHTML` renvoie sinon le curseur au début : après une conversion `<div>` → `<p>`,
- * la structure est identique et le même chemin retrouve le même endroit.
- */
-function nodePath(root, target) {
-  const path = [];
-  let node = target;
-  while (node && node !== root) {
-    const parent = node.parentNode;
-    if (!parent) return null;
-    path.unshift(Array.prototype.indexOf.call(parent.childNodes, node));
-    node = parent;
-  }
-  return node === root ? path : null;
-}
-
-function resolvePoint(root, point) {
-  let node = root;
-  for (const index of point.path) {
-    node = node.childNodes[index];
-    if (!node) return null;
-  }
-  const max = node.nodeType === 3 ? node.textContent.length : node.childNodes.length;
-  return { node, offset: Math.min(point.offset, max) };
-}
-
-function readCaretPath(root) {
-  if (typeof window === 'undefined' || typeof document === 'undefined') return null;
-  if (document.activeElement !== root) return null;
-  const selection = window.getSelection();
-  if (!selection || selection.rangeCount === 0) return null;
-  const range = selection.getRangeAt(0);
-  const startPath = nodePath(root, range.startContainer);
-  const endPath = nodePath(root, range.endContainer);
-  if (!startPath || !endPath) return null;
-  return {
-    start: { path: startPath, offset: range.startOffset },
-    end: { path: endPath, offset: range.endOffset },
-  };
-}
-
-function restoreCaretPath(root, saved) {
-  const selection = window.getSelection();
-  if (!selection) return;
-  const start = resolvePoint(root, saved.start);
-  const end = resolvePoint(root, saved.end);
-  const range = document.createRange();
-  if (start && end) {
-    range.setStart(start.node, start.offset);
-    range.setEnd(end.node, end.offset);
-  } else {
-    range.selectNodeContents(root);
-    range.collapse(false);
-  }
-  selection.removeAllRanges();
-  selection.addRange(range);
-}
-
 const EMPTY_LINK_PANEL = Object.freeze({
   open: false,
   text: '',
@@ -284,11 +232,7 @@ export const RichTextEditor = React.forwardRef(function RichTextEditor(
     const el = editableRef.current;
     if (!el || disabled || readOnly) return;
     const sanitized = sanitizeRichHtml(divBlocksToParagraphs(el.innerHTML), { allowImages });
-    if (el.innerHTML !== sanitized) {
-      const caret = readCaretPath(el);
-      el.innerHTML = sanitized;
-      if (caret) restoreCaretPath(el, caret);
-    }
+    if (el.innerHTML !== sanitized) rewriteEditableHtml(el, sanitized);
     let markdown = htmlToMarkdown(sanitized, { allowImages });
     if (
       Number.isFinite(Number(maxLength)) &&
@@ -345,13 +289,6 @@ export const RichTextEditor = React.forwardRef(function RichTextEditor(
     editableRef.current?.focus();
   }, []);
 
-  // Entrée doit créer des paragraphes `<p>` plutôt que des `<div>` (Chrome, Edge, Firefox).
-  // Chrome ignore ce réglage pendant l'événement de focus : on le pose aussi juste avant
-  // chaque Entrée, là où il est pris en compte à coup sûr.
-  const handleFocus = useCallback(() => {
-    runExecCommand('defaultParagraphSeparator', 'p');
-  }, []);
-
   const applyCommand = useCallback(
     (command, commandValue = null) => {
       if (disabled || readOnly) return;
@@ -363,43 +300,15 @@ export const RichTextEditor = React.forwardRef(function RichTextEditor(
     [disabled, focusEditable, readOnly, refreshActive, syncFromDom],
   );
 
-  const saveSelection = useCallback(() => {
-    const root = editableRef.current;
-    const selection = typeof window !== 'undefined' ? window.getSelection() : null;
-    if (
-      root &&
-      selection &&
-      selection.rangeCount > 0 &&
-      root.contains(selection.getRangeAt(0).commonAncestorContainer)
-    ) {
-      savedRangeRef.current = selection.getRangeAt(0).cloneRange();
-    } else {
-      savedRangeRef.current = null;
-    }
-    return selection;
-  }, []);
-
   const restoreSelection = useCallback(() => {
-    const root = editableRef.current;
-    if (!root || typeof window === 'undefined') return;
-    root.focus();
-    const selection = window.getSelection();
-    if (!selection) return;
-    selection.removeAllRanges();
-    if (savedRangeRef.current) {
-      selection.addRange(savedRangeRef.current);
-      return;
-    }
-    const range = document.createRange();
-    range.selectNodeContents(root);
-    range.collapse(false);
-    selection.addRange(range);
+    restoreEditableRange(editableRef.current, savedRangeRef.current);
   }, []);
 
   const openLinkPanel = useCallback(() => {
     if (disabled || readOnly) return;
-    const selection = saveSelection();
     const root = editableRef.current;
+    const selection = window.getSelection();
+    savedRangeRef.current = saveEditableRange(root);
     const anchorLink =
       selection && selection.anchorNode ? findAncestorLink(root, selection.anchorNode) : null;
     if (anchorLink && savedRangeRef.current?.collapsed) {
@@ -415,7 +324,7 @@ export const RichTextEditor = React.forwardRef(function RichTextEditor(
       url: anchorLink?.getAttribute('href') || '',
       error: '',
     });
-  }, [disabled, readOnly, saveSelection]);
+  }, [disabled, readOnly]);
 
   useEffect(() => {
     if (linkPanel.open) linkUrlInputRef.current?.focus();
@@ -478,14 +387,7 @@ export const RichTextEditor = React.forwardRef(function RichTextEditor(
   const handleKeyDown = useCallback(
     (event) => {
       if (event.key === 'Enter' && !event.shiftKey) {
-        runExecCommand('defaultParagraphSeparator', 'p');
-        // Une première ligne tapée dans une zone vide reste du texte nu : on la range dans
-        // un paragraphe pour que l'espacement soit le même entre toutes les lignes.
-        const root = editableRef.current;
-        const anchor = typeof window !== 'undefined' ? window.getSelection()?.anchorNode : null;
-        if (root && anchor && (anchor === root || anchor.parentNode === root)) {
-          runExecCommand('formatBlock', '<p>');
-        }
+        prepareParagraphOnEnter(editableRef.current);
         return;
       }
       if (!toolbar) return;
@@ -698,7 +600,7 @@ export const RichTextEditor = React.forwardRef(function RichTextEditor(
         aria-disabled={disabled || undefined}
         data-placeholder={placeholder}
         style={{ minHeight: `${minHeight}rem` }}
-        onFocus={handleFocus}
+        onFocus={requestParagraphSeparator}
         onInput={syncFromDom}
         onBlur={syncFromDom}
         onKeyDown={handleKeyDown}

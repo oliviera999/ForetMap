@@ -27,21 +27,6 @@ export function hasMarkdownFormatting(markdown) {
 }
 
 /**
- * Remplace les blocs `<div>` d'un `contenteditable` par des paragraphes.
- *
- * Selon le navigateur, la touche Entrée crée un `<div>` ; l'assainissement ne garde pas
- * cette balise et collerait les deux lignes (« abc<div>def</div> » → « abcdef »).
- *
- * @param {unknown} html
- * @returns {string}
- */
-export function divBlocksToParagraphs(html) {
-  return String(html ?? '')
-    .replace(/<div(?:\s[^>]*)?>/gi, '<p>')
-    .replace(/<\/div\s*>/gi, '</p>');
-}
-
-/**
  * Libellé lisible d'un raccourci clavier (« Ctrl+B », « Cmd+B » sur Mac).
  *
  * @param {string} key
