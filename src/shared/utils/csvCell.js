@@ -1,15 +1,26 @@
 /**
- * Neutralisation des formules dans une cellule CSV — miroir front de `lib/shared/csvCell.js`
- * (audit sécurité du 30/09/2026, AP3 ; garder la même règle).
+ * Cellules CSV sûres pour un tableur (audit sécurité du 30/09/2026, AP3).
  *
- * Préfixe d'une apostrophe toute cellule qui commence par `=`, `+`, `-`, `@`, tabulation ou
- * retour chariot. Source : OWASP — CSV Injection,
- * https://owasp.org/www-community/attacks/CSV_Injection
+ * Injection de formules : une cellule qui commence par `=`, `+`, `-`, `@`, tabulation ou
+ * retour chariot est interprétée comme une formule par Excel / LibreOffice / Sheets
+ * (`=HYPERLINK(…)`, DDE…). Le vecteur anonyme était l'en-tête `User-Agent` exporté dans les
+ * événements de sécurité ; le vecteur élève, le prénom / nom libres repris dans l'export des
+ * statistiques.
+ *
+ * Parade recommandée par OWASP : préfixer la cellule d'une apostrophe, qui force le texte.
+ * Source : OWASP — CSV Injection, https://owasp.org/www-community/attacks/CSV_Injection
+ *
+ * Les nombres produits par le code (`typeof value === 'number'`, ex. un compteur négatif)
+ * ne sont pas préfixés : ils ne viennent pas d'une saisie.
+ *
+ * Module pur partagé par le navigateur et le serveur ; `lib/shared/csvCell.js` est généré par
+ * `npm run sync:shared-cores`.
  */
 
-const FORMULA_TRIGGER_RE = /^[=+\-@\t\r]/;
+export const FORMULA_TRIGGER_RE = /^[=+\-@\t\r]/;
 
 /**
+ * Valeur texte neutralisée (apostrophe devant un déclencheur de formule).
  * @param {unknown} value
  * @returns {string}
  */
@@ -17,4 +28,15 @@ export function neutralizeCsvFormula(value) {
   if (typeof value === 'number' && Number.isFinite(value)) return String(value);
   const s = String(value ?? '');
   return FORMULA_TRIGGER_RE.test(s) ? `'${s}` : s;
+}
+
+/**
+ * Cellule CSV (séparateur `;`) : neutralisation des formules, puis guillemets si la valeur
+ * contient `;`, `"`, un saut de ligne ou un retour chariot.
+ * @param {unknown} value
+ * @returns {string}
+ */
+export function csvCell(value) {
+  const s = neutralizeCsvFormula(value);
+  return /[;"\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }

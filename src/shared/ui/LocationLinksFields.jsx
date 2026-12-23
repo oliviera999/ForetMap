@@ -1,6 +1,6 @@
 /**
- * Liens documentaires d'un lieu (zone / repère) — édition. Miroir de `lib/locationLinks.js`
- * (mêmes plafonds, même politique d'URL) et de `lib/locationAudience.js` (mêmes slugs).
+ * Liens documentaires d'un lieu (zone / repère) — édition. Plafonds et politique d'URL communs avec
+ * le serveur (`src/shared/locationLinksCore.js`) ; miroir de `lib/locationAudience.js` (mêmes slugs).
  *
  * Chaque ligne porte **son** audience : c'est ce qui distingue ce bloc d'un lien collé dans
  * la description. La confidentialité ne se joue plus au niveau du bloc de texte (description
@@ -16,20 +16,13 @@ import {
   normalizeAudienceGroupList,
   normalizeAudienceRoleList,
 } from './LocationAudienceFields.jsx';
+import {
+  LINK_LABEL_MAX_LENGTH as LOCATION_LINK_LABEL_MAX,
+  LOCATION_LINKS_MAX,
+  classifyLocationLinkUrl,
+} from '../locationLinksCore.js';
 
-/** Miroir de `LOCATION_LINKS_MAX` / `LINK_LABEL_MAX_LENGTH` (`lib/locationLinks.js`). */
-export const LOCATION_LINKS_MAX = 12;
-export const LOCATION_LINK_LABEL_MAX = 160;
-
-/** Miroir de `classifyLocationLinkUrl` (`lib/locationLinks.js`) — la validation fait foi côté API. */
-export function classifyLocationLinkUrl(url) {
-  const raw = String(url ?? '').trim();
-  if (!raw) return null;
-  if (/^https?:\/\/[^\s<>"'`]+$/i.test(raw)) return 'external';
-  if (/^(?:mailto|tel):[^\s<>"'`]+$/i.test(raw)) return 'contact';
-  if (/^\/(?![/\\])[^\s<>"'`]*$/.test(raw)) return 'internal';
-  return null;
-}
+export { LOCATION_LINKS_MAX, LOCATION_LINK_LABEL_MAX, classifyLocationLinkUrl };
 
 /** Ligne vide d'ajout. */
 function emptyLink() {

@@ -6,7 +6,10 @@ import {
   safeSessionStorageSetItem,
 } from '../shared/platform/browserStorage.js';
 
-export const DEFAULT_REACTION_EMOJIS = ['👍', '❤️', '😂', '😮', '😢', '😡', '🔥', '👏'];
+export {
+  DEFAULT_REACTION_EMOJIS,
+  parseReactionEmojiList,
+} from '../shared/reactionEmojiListCore.js';
 
 /** Nombre de commentaires visibles sans déplier la section (aperçu replié). */
 export const CONTEXT_COMMENT_PREVIEW_SIZE = 2;
@@ -140,19 +143,6 @@ export function countUnreadContextComments(newestId, total, cursor) {
   const seen = Number(cursor?.total);
   if (!cursor || !Number.isFinite(seen)) return current;
   return Math.min(current, Math.max(1, current - seen));
-}
-
-export function parseReactionEmojiList(rawValue) {
-  const raw = String(rawValue || '').trim();
-  if (!raw) return [...DEFAULT_REACTION_EMOJIS];
-  const tokens = raw
-    .replace(/,/g, ' ')
-    .split(/\s+/)
-    .map((item) => String(item || '').trim())
-    .filter(Boolean)
-    .filter((item) => item.length <= 16);
-  const unique = [...new Set(tokens)].slice(0, 24);
-  return unique.length > 0 ? unique : [...DEFAULT_REACTION_EMOJIS];
 }
 
 export function canModerate(authClaims) {
