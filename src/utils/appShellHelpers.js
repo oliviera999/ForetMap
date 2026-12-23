@@ -12,7 +12,6 @@ import {
   KNOWN_TAB_VALUES,
 } from '../constants/app-runtime';
 import { safeLocalStorageGetItem } from '../shared/platform/browserStorage.js';
-import { decodeBase64UrlJson as decodeSharedBase64UrlJson } from '../shared/platform/base64UrlJson.js';
 
 export const OAUTH_ERROR_MESSAGES = {
   oauth_not_configured: 'Connexion Google indisponible (configuration serveur incomplète).',
@@ -70,13 +69,8 @@ export function oauthFeedbackDurationMs(message) {
   return 5000;
 }
 
-/**
- * Décode un payload base64url (retour OAuth dans le hash d'URL) en objet JSON, texte lu en
- * UTF-8 (audit 2026-12-20, B7). Lève sur une charge illisible (géré par l'appelant).
- */
-export function decodeBase64UrlJson(value) {
-  return decodeSharedBase64UrlJson(value);
-}
+/** Charge du retour OAuth : lève si elle est illisible (géré par l'appelant). */
+export { decodeBase64UrlJson } from '../shared/platform/base64UrlJson.js';
 
 /** Onglet mémorisé en localStorage, replié selon le rôle visiteur ou élève. */
 export function readStoredTab(options = {}) {

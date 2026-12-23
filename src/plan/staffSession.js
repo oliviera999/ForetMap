@@ -17,16 +17,9 @@ import {
   safeLocalStorageRemoveItem,
 } from '../shared/platform/browserStorage.js';
 import { decodeBase64UrlJson } from '../shared/platform/base64UrlJson.js';
+import { consumeOauthHash } from '../shared/platform/oauthHash.js';
 
 const TOKEN_STORAGE_KEY = 'staffplan_auth_token';
-
-/**
- * Décode la charge base64url déposée par `buildOAuthFrontendRedirect` côté serveur (texte lu
- * en UTF-8, audit 2026-12-20, B7). Lève sur une charge illisible (géré par l'appelant).
- */
-function decodeOAuthPayload(value) {
-  return decodeBase64UrlJson(value);
-}
 
 /** Jeton mémorisé, ou `''`. */
 export function getStaffToken() {
@@ -73,26 +66,17 @@ export function forgetRefusedStaffToken() {
  */
 export function consumeStaffOauthHash() {
   if (typeof window === 'undefined') return { status: 'none' };
-  const hashRaw = window.location.hash.startsWith('#') ? window.location.hash.slice(1) : '';
-  if (!hashRaw) return { status: 'none' };
-  const params = new URLSearchParams(hashRaw);
-  const payloadRaw = params.get('oauth');
-  const errorCode = params.get('oauth_error');
-  if (!payloadRaw && !errorCode) return { status: 'none' };
+  const oauthReturn = consumeOauthHash();
+  if (!oauthReturn) return { status: 'none' };
 
-  window.history.replaceState(
-    {},
-    document.title,
-    `${window.location.pathname}${window.location.search}`,
-  );
-
-  if (errorCode) {
+  if (oauthReturn.error) {
     // `role` : le profil que le serveur a vu sur le compte. Sans lui, « ce compte n'a pas
     // l'accès » n'apprend rien — ni à la personne, ni à l'administrateur qu'elle va voir.
-    return { status: 'error', code: String(errorCode), role: String(params.get('role') || '') };
+    const role = oauthReturn.params.get('role') || '';
+    return { status: 'error', code: oauthReturn.error, role };
   }
   try {
-    const payload = decodeOAuthPayload(payloadRaw);
+    const payload = decodeBase64UrlJson(oauthReturn.payload);
     // Compte administrateur ou n3boss : pas encore de jeton, mais l'étape du second facteur
     // (double authentification), affichée avant le plan (`src/staff/main.jsx`).
     if (payload?.type === 'mfa' && payload?.mfaToken) {
