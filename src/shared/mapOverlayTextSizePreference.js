@@ -2,11 +2,8 @@ import {
   MAP_TEXT_SIZE_LEVEL_ORDER,
   MAP_TEXT_SIZE_LEVELS,
   MAP_TEXT_SIZE_STORAGE_KEY,
-} from '../shared/typographyTokens.js';
-import {
-  safeLocalStorageGetItem,
-  safeLocalStorageSetItem,
-} from '../shared/platform/browserStorage.js';
+} from './typographyTokens.js';
+import { safeLocalStorageGetItem, safeLocalStorageSetItem } from './platform/browserStorage.js';
 
 /**
  * @returns {keyof typeof MAP_TEXT_SIZE_LEVELS}

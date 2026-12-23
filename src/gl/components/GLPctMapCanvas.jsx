@@ -1,8 +1,8 @@
 import { useEffect, useMemo } from 'react';
 import { useGlMapOverlaySettings } from '../context/GlMapOverlaySettingsContext.jsx';
-import { resolveMapOverlayCssVariables } from '../../utils/mapOverlayTypography.js';
-import { useIsCoarsePointer } from '../../hooks/useIsCoarsePointer.js';
-import { useMapOverlayTextSizePreference } from '../../hooks/useMapOverlayTextSizePreference.js';
+import { resolveMapOverlayCssVariables } from '../../shared/mapOverlayTypography.js';
+import { useIsCoarsePointer } from '../../shared/hooks/useIsCoarsePointer.js';
+import { useMapOverlayTextSizePreference } from '../../shared/hooks/useMapOverlayTextSizePreference.js';
 
 const EMPTY_FIT = { offsetX: 0, offsetY: 0, width: 0, height: 0 };
 

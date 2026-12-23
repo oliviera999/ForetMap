@@ -7,7 +7,7 @@ import {
   resolveMapOverlayCssVariables,
   clampZoomGrowthPercent,
   DEFAULT_ZOOM_GROWTH_PERCENT,
-} from '../src/utils/mapOverlayTypography.js';
+} from '../src/shared/mapOverlayTypography.js';
 
 const REF = MAP_OVERLAY_REFERENCE_BOARD_HEIGHT_PX;
 

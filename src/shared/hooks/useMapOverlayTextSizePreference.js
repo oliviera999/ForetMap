@@ -1,10 +1,10 @@
 import { useCallback, useState } from 'react';
-import { MAP_TEXT_SIZE_LEVELS } from '../shared/typographyTokens.js';
+import { MAP_TEXT_SIZE_LEVELS } from '../typographyTokens.js';
 import {
   cycleMapOverlayTextSizeLevel,
   mapOverlayTextSizeLevelLabel,
   readMapOverlayTextSizeLevel,
-} from '../utils/mapOverlayTextSizePreference.js';
+} from '../mapOverlayTextSizePreference.js';
 
 /**
  * Préférence locale « taille du texte sur la carte » (localStorage).
