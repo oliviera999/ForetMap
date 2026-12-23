@@ -41,7 +41,7 @@ Sessions de lot lancées : 9 sur 9. Reprises lancées : 1 sur 3.
 | --- | --- | --- | --- | --- | --- |
 | 1 | 4 / 4 | #903 | `a522f41b2` | 1.287.0 (`082a58355`) | 1.287.0 (servie le 22/12 à 20 h 44) |
 | 2 | 4 / 4 | #904 | `8a43c33d9` | 1.288.0 (`9fafba8ac`) | 1.288.0 (servie le 23/12 vers 2 h 28) |
-| 3 | 1 / 1 | | | | |
+| 3 | 1 / 1 | #905 | `5cbe2d13d` | 1.289.0 (`10633d4a0`) | 1.289.0 (servie le 23/12 à 13 h 42) |
 
 ## Mesures de départ du banc
 
@@ -110,6 +110,16 @@ Mesuré le 22/12 sur `dfd0a12d2`, `--runs 5 --seed 14`. **Banc vert** : 0 violat
 - Aucun arrêt brutal du serveur sur 48 h. Seul écart de schéma : l'index `visit_tutorials` déjà connu.
 - Sauvegarde du 23/12 à 3 h, 23 minutes avant la fusion. Aucune écriture en prod n'a été nécessaire.
 
+## Contrôle de la prod, vague 3 (23/12, 13 h 42 à 14 h 30, lecture seule)
+
+- v1.289.0, révision `10633d4a0`, schéma 419 sans attente ; `https://gl.olution.info/` répond 200 ; 20 catalogues sans écart.
+- Dans les fichiers servis : « Lisez-la : elle ne pâlira plus. » est réservé à l'équipe attendue (`DEC-189`) ; la visite guidée dit « retrouver le fil » et l'ancienne phrase n'y est plus (`DEC-190`).
+- Non vérifié : si l'aide de l'onglet « L'histoire » a été réécrite un jour depuis l'administration, sa version enregistrée passe avant le nouveau texte (`gl_settings` n'est pas lisible par le connecteur).
+- Journal du serveur sans erreur depuis le déploiement ; redémarrage de 3,5 secondes. Sauvegarde du 23/12 à 3 h.
+- Aucune partie touchée ni créée. Aucune écriture en prod n'a été nécessaire.
+
+**Chantier terminé le 23/12/2026 : 9 lots sur 9 en prod, 9 sessions, 1 reprise, aucune écriture en prod à la main.**
+
 ## Questions pour Oliv
 
 | Heure | Erreur ou question | Options | Recommandation | Réponse |
@@ -128,6 +138,7 @@ Mesuré le 22/12 sur `dfd0a12d2`, `--runs 5 --seed 14`. **Banc vert** : 0 violat
 
 | Heure | Outil, action | Avant | Après |
 | --- | --- | --- | --- |
+| — | aucune écriture sur les trois vagues | — | — |
 
 ## Pour Oliv (rassemblé depuis les rapports de lot)
 
