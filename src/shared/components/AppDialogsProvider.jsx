@@ -122,27 +122,35 @@ export function AppDialogsProvider({ children }) {
   const [current, setCurrent] = useState(null);
   const [toast, setToast] = useState(null);
   const queueRef = useRef([]);
+  // Demande affichée, lisible hors du rendu : décider « afficher ou mettre en file » dans une
+  // fonction de mise à jour d'état y plaçait des effets de bord, que React peut rejouer.
+  const currentRef = useRef(null);
+  const nextIdRef = useRef(1);
 
-  const enqueue = useCallback((kind, opts) => {
-    return new Promise((resolve) => {
-      const request = { kind, opts: opts && typeof opts === 'object' ? opts : { message: opts } };
-      const entry = { ...request, resolve };
-      setCurrent((cur) => {
-        if (cur) {
-          queueRef.current.push(entry);
-          return cur;
-        }
-        return entry;
-      });
-    });
+  const show = useCallback((entry) => {
+    currentRef.current = entry;
+    setCurrent(entry);
   }, []);
 
-  const resolveCurrent = useCallback((result) => {
-    setCurrent((cur) => {
-      cur?.resolve(result);
-      return queueRef.current.shift() || null;
-    });
-  }, []);
+  const enqueue = useCallback(
+    (kind, opts) =>
+      new Promise((resolve) => {
+        const request = { kind, opts: opts && typeof opts === 'object' ? opts : { message: opts } };
+        const entry = { ...request, id: nextIdRef.current++, resolve };
+        if (currentRef.current) queueRef.current.push(entry);
+        else show(entry);
+      }),
+    [show],
+  );
+
+  const resolveCurrent = useCallback(
+    (result) => {
+      const answered = currentRef.current;
+      show(queueRef.current.shift() || null);
+      answered?.resolve(result);
+    },
+    [show],
+  );
 
   const confirm = useCallback((opts) => enqueue('confirm', opts), [enqueue]);
   const prompt = useCallback((opts) => enqueue('prompt', opts), [enqueue]);
@@ -160,11 +168,9 @@ export function AppDialogsProvider({ children }) {
         <ConfirmDialog request={current.opts} onResolve={resolveCurrent} />
       )}
       {current?.kind === 'prompt' && (
-        <PromptDialog
-          key={queueRef.current.length}
-          request={current.opts}
-          onResolve={resolveCurrent}
-        />
+        // Clé propre à la demande : une saisie en cours survit à la mise en file d'une autre, et
+        // le prompt suivant repart de sa propre valeur.
+        <PromptDialog key={current.id} request={current.opts} onResolve={resolveCurrent} />
       )}
       {toast && <TimedToast msg={toast} onDone={clearToast} />}
     </AppDialogsContext.Provider>

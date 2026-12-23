@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { withAppBase } from '../../shared/appBase.js';
 import { resolveExternalImageUrl } from '../../shared/privacy/externalAssets.js';
 
 /**
@@ -43,7 +44,7 @@ export function PlanTopBar({
           <span className="plan-topbar__label">
             <img
               className="plan-topbar__label-logo"
-              src={resolveExternalImageUrl(labelLogo.url)}
+              src={resolveExternalImageUrl(withAppBase(labelLogo.url))}
               alt={labelLogo.alt || ''}
               width={48}
               height={40}

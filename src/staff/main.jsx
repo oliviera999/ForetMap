@@ -33,6 +33,7 @@ import { isPrivacyNoticePath } from '../shared/privacy/privacyNoticePath.js';
 import { PrivacyNoticePage } from '../shared/privacy/PrivacyNoticePage.jsx';
 import { installDragReleaseClickGuard } from '../shared/platform/dragReleaseClickGuard.js';
 import { withAppBase } from '../shared/appBase.js';
+import { safeSessionStorageSetItem } from '../shared/platform/browserStorage.js';
 import { registerServiceWorker } from '../shared/pwa/registerServiceWorker.js';
 
 installDragReleaseClickGuard();
@@ -43,7 +44,8 @@ installDragReleaseClickGuard();
 const oauth = consumeStaffOauthHash();
 if (oauth.status === 'error') {
   // Pas de toast disponible avant le montage : le message est déposé pour l'écran d'entrée.
-  window.sessionStorage?.setItem?.(
+  // Écriture sûre : stockage bloqué, on perd le message, pas la page (rien n'est encore monté).
+  safeSessionStorageSetItem(
     'staffplan:oauth-error',
     staffOauthErrorMessage(oauth.code, oauth.role),
   );

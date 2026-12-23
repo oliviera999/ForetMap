@@ -9,6 +9,23 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — ForêtMap, plans, personnels, e-nov : huit défauts d'écran
+
+Suite de l'audit du 20/12/2026 (B20, B21, rapport du lot « service worker »).
+
+- **Plan des personnels, page blanche** : sur un navigateur qui bloque le stockage du site, un retour Google en échec
+  empêchait la page de s'ouvrir. L'écran de connexion s'affiche. Les accès « sûrs » au stockage
+  (`src/shared/platform/browserStorage.js`) tiennent maintenant leur promesse dans ce cas, partout où ils servent.
+- **Application servie dans un sous-dossier** : le code de double authentification du plan des personnels et le logo du label
+  e-nov partaient à la racine du domaine.
+- **Impression e-nov** : une carte que le réseau n'a pas rendue est nommée, avec « Réessayer ». Elle disparaissait sans un mot.
+- **Fenêtres de saisie** : une saisie en cours ne s'efface plus quand une autre demande arrive ; la fenêtre suivante ne reprend
+  plus le texte tapé dans la précédente ; aucune demande en attente ne se perd.
+- **Annonce du contrôle de compréhension** : une réponse arrivée en retard n'écrase plus celle de la liste affichée.
+- **Quiz** : si les espèces liées ne se chargent pas, le retour de la réponse reste affiché, sans erreur cachée.
+- **Déconnexion d'un plan** (personnels, ou plan fermé par un code) : les photos des lieux gardées par l'appareil sont effacées,
+  comme dans ForêtMap et G&L.
+
 ### Corrigé — G&L : « Erreur serveur » pendant le tour, et trois défauts d'écran
 
 - **« Erreur serveur » sur un dé ou une fouille** : quand une équipe lançait un sort au moment où une autre jouait, la base

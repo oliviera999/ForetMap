@@ -383,7 +383,14 @@ export function EnovPrintPage() {
     () => (typeof window === 'undefined' ? [] : readPrintMapIds(window.location.search)),
     [],
   );
-  const [state, setState] = useState({ status: 'loading', sheets: [], maps: [], error: '' });
+  /** `missing` : libellés des cartes que le réseau ou le serveur n'a pas rendues. */
+  const [state, setState] = useState({
+    status: 'loading',
+    sheets: [],
+    maps: [],
+    missing: [],
+    error: '',
+  });
   const [selectedIds, setSelectedIds] = useState(null);
   const [options, setOptions] = useState({
     orientation: 'landscape',
@@ -405,6 +412,7 @@ export function EnovPrintPage() {
         const wanted = requestedIds.length ? requestedIds : maps.map((m) => String(m.id));
         const firstId = String(first?.map?.id || '');
         const sheets = [];
+        const missing = [];
         for (const id of wanted) {
           if (id === firstId) {
             sheets.push(first);
@@ -414,10 +422,13 @@ export function EnovPrintPage() {
             sheets.push(await fetchPlanContent(id, variant));
           } catch (err) {
             if (err?.status === 401) throw err;
-            // Carte non publiée sur ce plan : on l'écarte sans bloquer les autres.
+            // Carte non publiée sur ce plan (400/404) : écartée sans bloquer les autres. Toute
+            // autre erreur se dit : la feuille manquerait au dossier sans que personne le voie.
+            if (err?.status === 400 || err?.status === 404) continue;
+            missing.push(maps.find((m) => String(m.id) === id)?.label || id);
           }
         }
-        if (!cancelled) setState({ status: 'ready', sheets, maps, error: '' });
+        if (!cancelled) setState({ status: 'ready', sheets, maps, missing, error: '' });
         reportPlanUsage('print_open', wanted.join(','), variant);
       } catch (err) {
         if (cancelled) return;
@@ -426,6 +437,7 @@ export function EnovPrintPage() {
             status: 'access',
             sheets: [],
             maps: [],
+            missing: [],
             error: '',
             accessKind: accessKindFromBody(err?.body),
           });
@@ -434,6 +446,7 @@ export function EnovPrintPage() {
             status: 'error',
             sheets: [],
             maps: [],
+            missing: [],
             error: err?.message || 'Le plan n’a pas pu être chargé.',
           });
         }
@@ -529,6 +542,17 @@ export function EnovPrintPage() {
         {state.status === 'error' ? (
           <p role="alert">
             {state.error}{' '}
+            <button type="button" onClick={() => setReloadKey((key) => key + 1)}>
+              Réessayer
+            </button>
+          </p>
+        ) : null}
+        {state.status === 'ready' && state.missing.length > 0 ? (
+          <p role="alert">
+            {state.missing.length > 1
+              ? 'Ces plans n’ont pas pu être chargés et manquent à l’impression : '
+              : 'Ce plan n’a pas pu être chargé et manque à l’impression : '}
+            {state.missing.map((label) => `« ${label} »`).join(', ')}.{' '}
             <button type="button" onClick={() => setReloadKey((key) => key + 1)}>
               Réessayer
             </button>
