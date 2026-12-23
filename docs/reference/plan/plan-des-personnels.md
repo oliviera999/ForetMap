@@ -214,7 +214,8 @@ un secret partagé : il ne dit pas qui est entré, et ne remplace pas un compte.
 
 Toujours proposé ici : on entre sur ce plan par un compte ou par un code, il y a donc toujours
 quelque chose à rendre. « Se déconnecter » retire le compte de cet appareil **et** rend le
-laissez-passer du code s'il y en avait un ; l'écran de connexion revient aussitôt.
+laissez-passer du code s'il y en avait un ; l'écran de connexion revient aussitôt. Les **photos
+des lieux** que l'appareil gardait pour s'afficher plus vite sont effacées aussi.
 
 C'est le geste à faire sur un **poste partagé** — salle des professeurs, ordinateur de la vie
 scolaire, téléphone prêté. Sans lui, l'onglet resté ouvert donnait accès aux lieux réservés et

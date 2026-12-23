@@ -39,7 +39,7 @@ import {
   submitPlanLogout,
   submitPlaceSuggestion,
 } from './planApi.js';
-import { purgeCachedPlanApi } from '../utils/localDataCleanup.js';
+import { purgeCachedPlanApi, purgeCachedUserMedia } from '../utils/localDataCleanup.js';
 import { PLAN_VARIANT, planStorageKeys } from './utils/planVariants.js';
 import { accessIntroFor } from './utils/planAccessKind.js';
 import { fingerprintCategoryDefaults } from './utils/planCategoryDefaults.js';
@@ -1130,8 +1130,9 @@ export function AppPlan({ variant = PLAN_VARIANT }) {
     stripLinkCodeFromAddress();
     setSettingsOpen(false);
     // Charge hors ligne du plan/e-nov : ne doit pas survivre au rendu du laissez-passer.
-    // Staff : aucune API en cache (`PWA_PROFILES.staff`) — purge idempotente.
-    await purgeCachedPlanApi();
+    // Staff : aucune API en cache (`PWA_PROFILES.staff`) — purge idempotente. Les photos des
+    // lieux (`/uploads/`), elles, sont gardées sur tous les plans, lieux réservés compris.
+    await Promise.all([purgeCachedPlanApi(), purgeCachedUserMedia()]);
     lockSession();
     await reload({ bypassCache: true });
   }, [forgetLinkCode, lockSession, reload, variant]);
