@@ -178,7 +178,7 @@ test('summarizeBootJournal : deux process tués sans signal -> verdict mémoire/
   assert.match(s.advice, /LVE/);
 });
 
-test('summarizeBootJournal : arrêts hébergeur répétés -> verdict inactivité (keepalive)', () => {
+test("summarizeBootJournal : arrêts hébergeur répétés -> verdict host_idle_stops, conseil sur l'attente", () => {
   const now = Date.now();
   const entries = [];
   for (let i = 1; i <= 4; i += 1) {
@@ -191,7 +191,10 @@ test('summarizeBootJournal : arrêts hébergeur répétés -> verdict inactivit�
   useTempJournal(entries);
   const s = journal.summarizeBootJournal({ now });
   assert.strictEqual(s.verdict, 'host_idle_stops');
-  assert.match(s.advice, /keepalive/);
+  assert.match(s.advice, /SIGTERM/);
+  assert.match(s.advice, /AUTO_DEPLOY_KEEPALIVE_INTERVAL/);
+  assert.doesNotMatch(s.advice, /ticket|inactivité/i);
+  assert.ok(s.advice.length <= 600, `${s.advice.length} caractères`);
 });
 
 test('summarizeBootJournal : déploiements en rafale -> verdict deploy_churn', () => {
@@ -262,7 +265,7 @@ test('summarizeBootJournal : un redémarrage depuis l’IHM admin n’est pas un
   const s = journal.summarizeBootJournal({ now });
   assert.strictEqual(s.counts.deployRestarts, 3);
   // Sans cette distinction, trois redémarrages volontaires suffisaient à rendre le
-  // verdict `host_idle_stops` et à conseiller un keepalive Passenger inutile.
+  // verdict `host_idle_stops` et à donner le conseil des arrêts de l'hébergeur, inutile.
   assert.strictEqual(s.counts.hostStops, 0);
   assert.notStrictEqual(s.verdict, 'host_idle_stops');
 });

@@ -296,7 +296,7 @@ Référence : [FAQ o2switch – Node.js](https://faq.o2switch.fr/cpanel/logiciel
 - **`GET /api/health`** — l’app répond (sans toucher à MySQL).
 - **`GET /api/health/db`** — renvoie `200` si la connexion MySQL fonctionne, **`503`** si la base est inaccessible (utile pour distinguer une panne BDD d’un problème de fichiers ou de proxy).
 - **`startup-diag.log`** — écrit par `app.js` dès son chargement (avant même `server.js`). Si ce fichier n’apparaît pas après un redémarrage cPanel, le fichier d’entrée configuré n’est pas `app.js`.
-- **`startup.log`** — écrit par `server.js` lors du `boot()`. Contient les variables d’environnement, le port, et le résultat de l’init BDD.
+- **`startup.log`** — écrit par `server.js` lors du `boot()`. Contient les variables d’environnement, le port, le résultat de l’init BDD, la durée de chargement des modules et l’état du cache de compilation (`tmp/compile-cache/`).
 
 ---
 

@@ -95,11 +95,11 @@ function describeEntry(entry) {
     if (reason === 'restart-file')
       return `${at}  ARRÊT    redémarrage par tmp/restart.txt (cron de déploiement)`;
     if (reason === 'passenger-stdin')
-      return `${at}  ARRÊT    Passenger a fermé l'entrée standard (arrêt sans signal : inactivité ou recyclage)`;
+      return `${at}  ARRÊT    Passenger a fermé l'entrée standard (arrêt sans signal, décidé par l'hébergeur)`;
     if (reason === 'exit')
       return `${at}  ARRÊT    process.exit(${entry.exitCode ?? '?'}) sans arrêt tracé`;
     if (reason === 'sigterm' || reason === 'sigint')
-      return `${at}  ARRÊT    signal ${entry.reason} — décidé par l'hébergeur (inactivité Passenger)`;
+      return `${at}  ARRÊT    signal ${entry.reason} — décidé par l'hébergeur`;
     return `${at}  ARRÊT    signal reçu ${entry.reason} (tracé) — chercher l'émetteur`;
   }
   if (entry.event === 'crash') {
@@ -245,7 +245,7 @@ async function main() {
     `    · ${c.deployRestarts ?? 0} arrêt(s) de déploiement       → normal si vous venez de pousser`,
   );
   console.log(
-    `    · ${c.hostStops ?? 0} arrêt(s) par l'hébergeur         → inactivité Passenger (démarrage à froid au retour)`,
+    `    · ${c.hostStops ?? 0} arrêt(s) par l'hébergeur         → non réglable en mutualisé (démarrage à froid au retour)`,
   );
   console.log(`    · ${c.crashes ?? 0} crash(s) applicatif(s)           → bug à corriger`);
   console.log(

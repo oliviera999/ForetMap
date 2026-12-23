@@ -9,12 +9,23 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Modifié — Exploitation : les arrêts du serveur par l'hébergeur se voient moins
+
+- **Rappel toutes les 15 s** : o2switch arrête l'application une vingtaine de fois par jour, et son support répond que ce
+  n'est pas réglable. Elle restait ensuite éteinte 47,7 s en moyenne, jusqu'à la requête suivante. De 7 h à 22 h, le script
+  de déploiement l'appelle maintenant toutes les 15 s à la fin d'un passage sans nouveau commit
+  (`AUTO_DEPLOY_KEEPALIVE_INTERVAL`, `0` pour revenir à un seul appel). Rien à changer dans la crontab.
+- **Démarrage plus court** : `app.js` active le cache de compilation de Node (`tmp/compile-cache/`). Hors prod, le chargement
+  des modules passe d'environ 610 à 460 ms ; à garder seulement si la prod le confirme. `startup.log` donne la durée de
+  chargement et l'état du cache.
+- **Diagnostic** : le conseil du verdict `host_idle_stops` ne parle plus d'inactivité ni de ticket à ouvrir.
+
 ### Modifié — CI : 40 minutes pour le job `test`, et la cause des arrêts du serveur
 
 - **CI** : la limite du job `test` passe de 30 à 40 minutes. Selon la machine prêtée par GitHub, les tests serveur prennent de
   18 à 28 minutes : 4 exécutions sur 12 étaient coupées sans qu'aucun test n'ait échoué.
 - **Arrêts `passenger-stdin`** (`docs/EXPLOITATION.md`) : ils viennent de l'hébergeur, à heures fixes, et non de
-  l'inactivité. Resserrer le keepalive n'y changerait rien ; la suite est un ticket à o2switch.
+  l'inactivité.
 
 ### Corrigé — G&L : « Erreur serveur » pendant le tour, et trois défauts d'écran
 
