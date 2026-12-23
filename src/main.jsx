@@ -1,5 +1,5 @@
 import './shared/zodJitless.js';
-import { Suspense, lazy } from 'react';
+import { Suspense } from 'react';
 import ReactDOM from 'react-dom/client';
 import './shared/fonts/foretmapFonts.js';
 import './shared/styles/tooltip.css';
@@ -9,6 +9,7 @@ import './index.css';
 import { App } from './App.jsx';
 import { ErrorBoundary } from './shared/components/ErrorBoundary.jsx';
 import { ImageLightboxProvider } from './shared/components/ImageLightboxProvider.jsx';
+import { lazyScreen } from './shared/lazyScreen.jsx';
 import { withAppBase } from './services/api';
 import { registerServiceWorker } from './shared/pwa/registerServiceWorker.js';
 import { isPrivacyNoticePath } from './shared/privacy/privacyNoticePath.js';
@@ -21,7 +22,7 @@ installDragReleaseClickGuard();
 // Chargée à la demande (audit UI/UX du 19/11/2026, U1) : son texte n'a rien à faire dans le
 // JavaScript de l'écran de connexion.
 const showPrivacyNotice = isPrivacyNoticePath(window.location.pathname);
-const PrivacyNoticePage = lazy(() =>
+const PrivacyNoticePage = lazyScreen(() =>
   import('./shared/privacy/PrivacyNoticePage.jsx').then((m) => ({ default: m.PrivacyNoticePage })),
 );
 

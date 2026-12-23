@@ -1,8 +1,5 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from 'react';
 
-import { routeEntryFocusPct } from '../shared/map-routes/mapRouteSteps.js';
-import { distanceMetersBetweenPct, formatDistanceFr } from '../shared/pct-map/positionGeometry.js';
-
 import { TutorialPreviewModal } from './TutorialPreviewModal';
 
 import { MapViewMascotOverlay } from './MapViewMascotOverlay.jsx';
@@ -41,6 +38,7 @@ import { MarkerModal } from './map/MarkerModal.jsx';
 import { MapViewLocationModals } from './map/MapViewLocationModals.jsx';
 import { useMapViewPosition } from './map/useMapViewPosition.js';
 import { useMapViewRoutes } from './map/useMapViewRoutes.js';
+import { useMapViewGuidance } from './map/useMapViewGuidance.js';
 import { useMapViewTypography } from './map/useMapViewTypography.js';
 import { useMapViewBadges } from './map/useMapViewBadges.js';
 import { useMapViewPlaceHandlers } from './map/useMapViewPlaceHandlers.js';
@@ -455,16 +453,6 @@ function MapViewImpl({
     },
     [beginRouteSteps, routeSettings.autoLocate, mapPosition],
   );
-  const routeDistanceLabel = useMemo(() => {
-    const targetPct = routeEntryFocusPct(currentRouteEntry);
-    if (!mapPosition.positionPct || !targetPct || !mapPosition.planSize) return '';
-    const meters = distanceMetersBetweenPct(
-      mapPosition.positionPct,
-      targetPct,
-      mapPosition.planSize,
-    );
-    return meters != null ? formatDistanceFr(meters) : '';
-  }, [currentRouteEntry, mapPosition.positionPct, mapPosition.planSize]);
   const [tutorialReadIds, setTutorialReadIds] = useTutorialReadIds(tutorials);
 
   const hadZoneOrMarkerSelectionRef = useRef(false);
@@ -685,6 +673,7 @@ function MapViewImpl({
     mapLocationSearchRef,
     mapSpeciesOptions,
     mapCategoryOptions,
+    mapCategoryCounts,
     matchingZoneIds,
     matchingMarkerIds,
     mapFilterResultItems,
@@ -783,9 +772,40 @@ function MapViewImpl({
     placeFocusActive: workPlaceFocusActive,
   });
 
-  const workTargetPct = useMemo(
-    () => (activeRoute ? routeEntryFocusPct(currentRouteEntry) : null),
-    [activeRoute, currentRouteEntry],
+  /** Filtres au départ du guidage : la liste reste repliée tant qu'ils ne changent pas. */
+  const [guidanceFold, setGuidanceFold] = useState(null);
+  // « Y aller » rend la carte : la fiche et la liste des résultats se replient, et le cadrage
+  // est celui du guidage, pas la vue d'avant le zoom.
+  const onGuidanceStart = useCallback(() => {
+    setGuidanceFold({ filters: mapLocationFilters });
+    placeFocus.forget();
+    clearMapMascotDetailAfterMove();
+    setSelectedZone(null);
+    setSelectedMarker(null);
+  }, [mapLocationFilters, placeFocus, clearMapMascotDetailAfterMove]);
+  const {
+    guidedPlace,
+    isGuidedPlace,
+    targetPct,
+    distanceLabel,
+    guideInsets,
+    goToFor,
+    stopGuidance,
+  } = useMapViewGuidance({
+    activeMapId,
+    enabled: mode === 'view',
+    zonesOnMap: mapZonesOnActiveMap,
+    markersOnMap: mapMarkersOnActiveMap,
+    mapPosition,
+    activeRoute,
+    currentRouteEntry,
+    onStart: onGuidanceStart,
+    focusOnPct: focusMapPct,
+  });
+  /** Le lieu visé reste en avant même si les filtres l'écartent. */
+  const getStageDimSeen = useCallback(
+    (place) => (isGuidedPlace(place) ? null : getFilterDimSeen(place)),
+    [isGuidedPlace, getFilterDimSeen],
   );
 
   const cursor = mapCursorForMode(mode);
@@ -840,6 +860,7 @@ function MapViewImpl({
         onOpenPlantCatalogPreview={onOpenPlantCatalogPreview}
         onOpenTutorialPreview={setMapTutorialPreview}
         onCloseDetail={clearMapMascotDetailAfterMove}
+        goToFor={goToFor}
         onEditZonePoints={startEditPoints}
         onRequestAdjustMarkerPosition={requestAdjustMarkerPosition}
         setToast={setToast}
@@ -967,11 +988,13 @@ function MapViewImpl({
             setFilters={setMapLocationFilters}
             speciesOptions={mapSpeciesOptions}
             categoryOptions={mapCategoryOptions}
+            categoryCounts={mapCategoryCounts}
             zoneMatchCount={matchingZoneIds.size}
             markerMatchCount={matchingMarkerIds.size}
             searchInputRef={mapLocationSearchRef}
             resultItems={mapFilterResultItems}
             resultsCollapsedByDefault={mapFiltersAtDefaults}
+            resultsFoldRequest={guidanceFold?.filters === mapLocationFilters ? guidanceFold : null}
             onSelectItem={onSelectMapFilterResult}
           />
           <div className="map-view-canvas-slot">
@@ -997,7 +1020,7 @@ function MapViewImpl({
                 onLocateToggle={mapPosition.toggle}
                 clusteringEnabled={clusterMarkersEnabled}
                 showLabels={showLabels}
-                getIsSeen={getFilterDimSeen}
+                getIsSeen={getStageDimSeen}
                 getZoneStatusDots={getStageZoneStatusDots}
                 getMarkerStatusDots={getStageMarkerStatusDots}
                 mergeStatusDots={getStageClusterStatusDots}
@@ -1010,8 +1033,10 @@ function MapViewImpl({
                 scaleCompassEffective={scaleCompassPref.effective}
                 onScaleCompassToggle={scaleCompassPref.toggle}
                 fitExtraStyle={workFitExtraStyle}
-                focusInsets={activeRoute ? routeFocusInsets || ROUTE_BAR_FALLBACK_INSETS : null}
-                targetPct={workTargetPct}
+                focusInsets={
+                  activeRoute ? routeFocusInsets || ROUTE_BAR_FALLBACK_INSETS : guideInsets
+                }
+                targetPct={targetPct}
                 routeLineAnimated={routeSettings.lineAnimated}
                 route={mode === 'view' ? stageRoute : null}
                 onViewportChange={onWorkViewportChange}
@@ -1142,8 +1167,13 @@ function MapViewImpl({
             onGoToIndex={goToRouteIndex}
             onExit={exitRoute}
             onHeight={setRouteBarHeight}
-            canLocate={!!mapPosition?.available}
-            distanceLabel={routeDistanceLabel}
+            position={mapPosition}
+            distanceLabel={distanceLabel}
+            guidedPlace={guidedPlace}
+            onStopGuidance={stopGuidance}
+            onOpenGuidedPlace={(place) =>
+              place.kind === 'marker' ? openMarkerFocused(place) : openZoneFocused(place)
+            }
           />
         </div>
       </MapFullscreenShell>

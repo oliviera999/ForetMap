@@ -11,6 +11,7 @@ import {
 } from '../../utils/visitMascotPackManager.js';
 import { findContiguousFilenameBlock } from '../../utils/mascotPackEditorFrames.js';
 import { downloadApiFile } from '../../utils/downloadApiFile.js';
+import { copyTextToClipboard } from '../../shared/platform/clipboardText.js';
 import { useOverlayHistoryBack } from '../../shared/platform/useOverlayHistoryBack.js';
 import MascotPackImagesBulkBar from './MascotPackImagesBulkBar.jsx';
 import MascotPackInteractionBulkDialog from './MascotPackInteractionBulkDialog.jsx';
@@ -181,9 +182,9 @@ export default function MascotPackImagesPanel({
   const copyUrl = useCallback((url) => {
     const value = String(url || '').trim();
     if (!value) return;
-    void navigator.clipboard.writeText(value).then(() => {
-      setCopyFeedback('URL copiée.');
-      setTimeout(() => setCopyFeedback(''), 2500);
+    void copyTextToClipboard(value).then((ok) => {
+      setCopyFeedback(ok ? 'URL copiée.' : `Copie impossible. URL : ${value}`);
+      setTimeout(() => setCopyFeedback(''), ok ? 2500 : 8000);
     });
   }, []);
 

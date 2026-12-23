@@ -9,6 +9,7 @@
  */
 import { MapRoutePicker } from '../../shared/map-routes/MapRoutePicker.jsx';
 import { MapRouteBar } from '../../shared/map-routes/MapRouteBar.jsx';
+import { MapGuideBar } from '../../shared/map-guide/MapGuideBar.jsx';
 import { isMapLocationFilterActive } from '../../utils/mapLocationFilters.js';
 import { MapLocationFiltersBar } from './MapLocationFiltersBar.jsx';
 import { MapLocationFilterResults } from './MapLocationFilterResults.jsx';
@@ -72,11 +73,13 @@ export function MapViewLocationSearch({
   setFilters,
   speciesOptions,
   categoryOptions,
+  categoryCounts,
   zoneMatchCount,
   markerMatchCount,
   searchInputRef,
   resultItems,
   resultsCollapsedByDefault = false,
+  resultsFoldRequest = null,
   onSelectItem,
 }) {
   if (!visible) return null;
@@ -87,6 +90,7 @@ export function MapViewLocationSearch({
         setFilters={setFilters}
         speciesOptions={speciesOptions}
         categoryOptions={categoryOptions}
+        categoryCounts={categoryCounts}
         zoneMatchCount={zoneMatchCount}
         markerMatchCount={markerMatchCount}
         searchInputRef={searchInputRef}
@@ -95,6 +99,7 @@ export function MapViewLocationSearch({
         <MapLocationFilterResults
           items={resultItems}
           collapsedByDefault={resultsCollapsedByDefault}
+          foldRequest={resultsFoldRequest}
           onSelectItem={onSelectItem}
         />
       ) : null}
@@ -102,7 +107,7 @@ export function MapViewLocationSearch({
   );
 }
 
-/** Reprise d'un parcours quitté, puis barre d'étape du parcours en cours. */
+/** Reprise d'un parcours quitté, barre d'étape du parcours en cours, ou barre « Y aller ». */
 export function MapViewRouteControls({
   visible,
   activeRoute,
@@ -116,14 +121,18 @@ export function MapViewRouteControls({
   onGoToIndex,
   onExit,
   onHeight,
-  canLocate,
+  position,
   distanceLabel,
+  guidedPlace,
+  onStopGuidance,
+  onOpenGuidedPlace,
 }) {
   if (!visible) return null;
+  const canLocate = !!position?.available;
   return (
     <>
       {!activeRoute && resumableRouteSlug ? (
-        <div className="map-route-resume">
+        <div className={`map-route-resume${guidedPlace ? ' map-route-resume--above-guide' : ''}`}>
           <button
             type="button"
             className="btn btn-sm btn-primary map-route-resume__btn"
@@ -150,6 +159,17 @@ export function MapViewRouteControls({
           hintManual="Le lieu est mis en avant sur la carte. Avance puis Suivant."
         />
       ) : null}
+      <MapGuideBar
+        place={guidedPlace}
+        distanceLabel={distanceLabel}
+        positionActive={!!position?.active}
+        canLocate={canLocate}
+        onStop={onStopGuidance}
+        onOpenPlace={() => onOpenGuidedPlace(guidedPlace)}
+        onLocate={position?.toggle}
+        locateLabel="Me suivre"
+        unavailableHint="Le lieu est mis en avant sur la carte ; la localisation n’est pas disponible ici."
+      />
     </>
   );
 }

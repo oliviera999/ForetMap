@@ -4324,6 +4324,11 @@
       min-width:44px;
       padding-inline:10px;
     }
+    /* Le défilement rogne ce qui dépasse : la marge laisse voir le contour de focus. */
+    .map-location-filters-categories {
+      margin:2px -4px 0;
+      padding:4px;
+    }
     .map-location-filters-panel {
       margin-top:6px;
     }
@@ -6443,6 +6448,7 @@
     .visit-detail-panel__go{display:flex;flex-direction:column;gap:4px;}
     .visit-detail-panel__go-btn{align-self:flex-start;min-height:44px;}
     .visit-detail-panel__go-hint{margin:0;}
+    .log-modal .visit-detail-panel__go{margin-bottom:12px;}
     .map-guide-bar{
       position:fixed;left:0;right:0;bottom:0;z-index:calc(var(--fm-z-modal) - 1);
       display:flex;flex-direction:column;gap:4px;
@@ -6479,6 +6485,10 @@
     /* Guidage en cours : la reprise de parcours remonte au-dessus de la barre, plutôt que
        de disparaître sous elle (les deux affordances restent atteignables). */
     .map-route-resume--above-guide{bottom:calc(16px + 96px);}
+    /* Carte de travail : les commandes et l'échelle remontent aussi au-dessus de la barre. */
+    .map-view-canvas-outer:has(.map-guide-bar) :is(.fm-pct-map-controls,.map-scale-compass){
+      bottom:76px;
+    }
     /* Filtres Visite : Parcours hors scroll des puces (même motif que `.plan-filters`). */
     .visit-map-card__chrome-filters{
       position:relative;z-index:5;overflow:visible;

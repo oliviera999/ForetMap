@@ -7,6 +7,19 @@ import {
   tokenizeSearchQuery,
 } from '../../src/shared/search/placeSearch.js';
 
+describe('buildPlaceIndex — textes propres au produit', () => {
+  test('`getExtraTexts` : cherchés, avec le poids d’un texte (derrière un nom)', () => {
+    const index = buildPlaceIndex(
+      [
+        { id: 1, name: 'Butte', especes: ['Tomate'] },
+        { id: 2, name: 'Tomates cerises' },
+      ],
+      { getExtraTexts: (place) => place.especes || [] },
+    );
+    expect(searchPlaces(index, 'tomate').map((row) => row.place.id)).toEqual([2, 1]);
+  });
+});
+
 const PLACES = [
   {
     id: 'cdi',

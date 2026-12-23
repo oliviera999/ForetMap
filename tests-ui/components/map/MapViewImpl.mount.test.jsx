@@ -491,6 +491,189 @@ function effectiveSize(rules, chain, dim) {
   return Math.max(Number.isNaN(minPx) ? 0 : minPx, Number.isNaN(fixedPx) ? 0 : fixedPx);
 }
 
+/**
+ * Recherche classée, puces de catégorie et « Y aller » (audit du 20/12/2026, O6) : ce que le
+ * Plan et la Visite savaient déjà faire, câblé de bout en bout sur la carte de travail.
+ */
+describe('MapViewImpl — trouver un lieu et s’y rendre', () => {
+  const CATS = [
+    { id: 'verger', label: 'Verger', emoji: '🍎', color: '#aa3300', applies_to: 'both' },
+    { id: 'sol', label: 'Sol vivant', emoji: '🪱', color: '#553311', applies_to: 'both' },
+    { id: 'vide', label: 'Sans lieu', emoji: '👻', applies_to: 'both' },
+  ];
+  const LIEUX = {
+    zones: [{ ...ZONES[0], category_ids: ['verger'], categories: [CATS[0]] }],
+    markers: [
+      { ...MARKERS[0], category_ids: ['sol'], categories: [CATS[1]] },
+      {
+        ...MARKERS[0],
+        id: 14,
+        label: 'Abri à outils',
+        note: 'Derrière le compost.',
+        x_pct: 80,
+        y_pct: 80,
+        category_ids: ['sol'],
+        categories: [CATS[1]],
+      },
+    ],
+  };
+  /** Calage cohérent, nord en haut (même jeu d'ancres que la Visite). */
+  const GEOREF = [
+    { xp: 10, yp: 10, lat: 48.86, lng: 2.3 },
+    { xp: 90, yp: 10, lat: 48.86, lng: 2.31 },
+    { xp: 10, yp: 90, lat: 48.85, lng: 2.3 },
+  ];
+  const MAPS_CALEES = MAPS.map((m) =>
+    m.id === 'foret' ? { ...m, gps_enabled: 1, georef: GEOREF } : m,
+  );
+  const saved = stubs.categories;
+  let watchPosition;
+
+  beforeEach(() => {
+    stubs.categories = { ...saved, categories: CATS };
+    watchPosition = vi.fn((onFix) => {
+      onFix({ coords: { latitude: 48.855, longitude: 2.305, accuracy: 5 }, timestamp: 1 });
+      return 1;
+    });
+    Object.defineProperty(navigator, 'geolocation', {
+      configurable: true,
+      value: { watchPosition, clearWatch: () => {}, getCurrentPosition: () => {} },
+    });
+  });
+  afterEach(() => {
+    stubs.categories = saved;
+    delete navigator.geolocation;
+  });
+
+  /** Ouvre un lieu par la recherche, puis vide la saisie : seule la fiche reste. */
+  async function openPlace(name, dialogName, props = {}) {
+    const { view, handlers } = renderMapView({ maps: MAPS_CALEES, ...props }, { data: LIEUX });
+    await waitForToolbar(view);
+    const search = screen.getByRole('searchbox');
+    fireEvent.change(search, { target: { value: name } });
+    const results = await screen.findByRole('listbox', { name: 'Lieux correspondants' });
+    const row = within(results)
+      .getAllByRole('option')
+      .find((option) => option.textContent.includes(name));
+    fireEvent.click(row);
+    const dialog = await screen.findByRole('dialog', { name: dialogName });
+    fireEvent.change(search, { target: { value: '' } });
+    return { view, handlers, dialog };
+  }
+  const openCompost = (props) => openPlace('Compost', 'Repère Compost', props);
+
+  test('le lieu qui porte le nom cherché passe devant celui qui le cite', async () => {
+    const { view } = renderMapView({}, { data: LIEUX });
+    await waitForToolbar(view);
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'compost' } });
+    const list = await screen.findByRole('listbox', { name: 'Lieux correspondants' });
+    expect(
+      [...list.querySelectorAll('.map-location-filter-results__title')].map((n) => n.textContent),
+    ).toEqual(['Compost', 'Abri à outils']);
+  });
+
+  test('puces de catégorie : cocher atténue le reste, « Tout » rend la carte', async () => {
+    const { view } = renderMapView({}, { data: LIEUX });
+    await waitForToolbar(view);
+    const chips = screen.getByRole('group', { name: 'Filtrer par catégorie' });
+    // Une catégorie sans lieu n'est pas proposée ; le compte est celui de la carte.
+    expect(within(chips).queryByRole('button', { name: /Sans lieu/ })).toBeNull();
+    const sol = within(chips).getByRole('button', { name: /Sol vivant\s*2/ });
+    fireEvent.click(sol);
+    expect(sol).toHaveAttribute('aria-pressed', 'true');
+    await waitFor(() =>
+      expect(view.container.querySelector('.fm-pct-zone.is-seen')).not.toBeNull(),
+    );
+    // La puce cochée dit déjà le filtre : pas de seconde étiquette pour la même chose.
+    expect(screen.queryByRole('button', { name: 'Retirer le filtre catégorie' })).toBeNull();
+    // Elle se combine avec la recherche, qui garde ses critères quand on revient à « Tout ».
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'abri' } });
+    expect(await screen.findByRole('button', { name: /Résultats \(1\)/ })).toBeInTheDocument();
+    fireEvent.click(within(chips).getByRole('button', { name: 'Tout' }));
+    expect(sol).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: /Résultats \(1\)/ })).toBeInTheDocument();
+  });
+
+  test('« Y aller » : la fiche se ferme, la barre donne la distance, « Arrêter » la retire', async () => {
+    const { dialog, handlers } = await openCompost();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Y aller' }));
+    const bar = await screen.findByRole('complementary', { name: 'Guidage vers Compost' });
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(handlers.onLocationTasksFocus).toHaveBeenLastCalledWith(null);
+    // La position s'allume toute seule, et la barre dit la distance à vol d'oiseau.
+    expect(watchPosition).toHaveBeenCalled();
+    await waitFor(() => expect(bar).toHaveTextContent(/à \d+ m à vol d’oiseau/));
+    // Toucher le nom rouvre la fiche ; le guidage continue.
+    fireEvent.click(within(bar).getByRole('button', { name: /Compost/ }));
+    const again = await screen.findByRole('dialog', { name: 'Repère Compost' });
+    expect(within(again).getByRole('button', { name: 'Revoir la direction' })).toBeInTheDocument();
+    fireEvent.click(within(again).getByRole('button', { name: 'Fermer' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    fireEvent.click(screen.getByRole('button', { name: 'Arrêter' }));
+    expect(screen.queryByTestId('map-guide-bar')).toBeNull();
+  });
+
+  test('« Y aller » replie les résultats pour rendre la carte ; une autre recherche les rouvre', async () => {
+    const { view } = renderMapView({ maps: MAPS_CALEES }, { data: LIEUX });
+    await waitForToolbar(view);
+    const search = screen.getByRole('searchbox');
+    fireEvent.change(search, { target: { value: 'compost' } });
+    const list = await screen.findByRole('listbox', { name: 'Lieux correspondants' });
+    const option = within(list).getAllByRole('option')[0];
+    option.focus();
+    fireEvent.click(option);
+    const dialog = await screen.findByRole('dialog', { name: 'Repère Compost' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Y aller' }));
+    await screen.findByTestId('map-guide-bar');
+    const toggle = screen.getByRole('button', { name: /Résultats \(2\)/ });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await waitFor(() => expect(toggle).toHaveFocus());
+    fireEvent.change(search, { target: { value: 'abri' } });
+    expect(await screen.findByRole('button', { name: /Résultats \(1\)/ })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+  });
+
+  test('le lieu visé reste en avant même quand un filtre l’écarte', async () => {
+    const { view, dialog } = await openPlace('Verger', 'Zone Verger');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Y aller' }));
+    await screen.findByTestId('map-guide-bar');
+    const chips = screen.getByRole('group', { name: 'Filtrer par catégorie' });
+    fireEvent.click(within(chips).getByRole('button', { name: /Sol vivant/ }));
+    await screen.findByRole('button', { name: /Résultats \(2\)/ });
+    expect(view.container.querySelector('.fm-pct-zone')).not.toBeNull();
+    expect(view.container.querySelector('.fm-pct-zone.is-seen')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Arrêter' }));
+    expect(view.container.querySelector('.fm-pct-zone.is-seen')).not.toBeNull();
+  });
+
+  test('carte non calée : ni bouton « Y aller », ni barre', async () => {
+    const { dialog } = await openCompost({ maps: MAPS });
+    expect(within(dialog).queryByRole('button', { name: 'Y aller' })).toBeNull();
+    expect(screen.queryByTestId('map-guide-bar')).toBeNull();
+  });
+
+  test('au doigt : puces, « Y aller » et barre de guidage mesurent au moins 44 px', async () => {
+    const { view, dialog } = await openCompost();
+    const rules = foretSheets();
+    const heightOf = (element, shell = []) =>
+      effectiveSize(rules, chainFor(element, shell), 'height');
+    const go = within(dialog).getByRole('button', { name: 'Y aller' });
+    expect(heightOf(go)).toBeGreaterThanOrEqual(TAP);
+    fireEvent.click(go);
+    await screen.findByTestId('map-guide-bar');
+    const shell = [{ tag: 'main', classes: ['main', 'app-main-shell', 'main--map-visible'] }];
+    const controls = view.container.querySelectorAll(
+      '.map-location-filters-categories button, .map-guide-bar__row button',
+    );
+    expect(controls.length).toBe(5);
+    for (const control of controls) {
+      expect(heightOf(control, shell), control.textContent).toBeGreaterThanOrEqual(TAP);
+    }
+  });
+});
+
 describe('MapViewImpl — cibles tactiles de la barre d’outils', () => {
   const rules = foretSheets();
   const SCREENS = {

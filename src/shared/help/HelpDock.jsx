@@ -25,6 +25,16 @@ import { joinClassNames } from '../utils/classNames.js';
  * @param {string} [props.storagePrefix='help_seen:'] préfixe de la clé de stockage.
  * @param {() => void} [props.onStartTour] relance de la visite guidée, si l'écran en a une.
  * @param {string} [props.tourLabel='▶ Visite guidée']
+ * @param {string} [props.tourVariant='secondary'] variante du bouton de visite.
+ * @param {string} [props.titlePrefix] pictogramme affiché devant le titre, hors du nom
+ *   accessible du dialogue.
+ * @param {string} [props.closeLabel='Fermer']
+ * @param {string} [props.tooltipText] infobulle du bouton ; par défaut, elle dit « de cet écran ».
+ * @param {boolean} [props.pulsing] pulsation **tenue par le produit** : le dock ne garde alors
+ *   aucune mémoire « déjà lu » (ForêtMap la tient dans `useHelp`). Absente : le dock la tient.
+ * @param {(key: string) => void} [props.onDismiss] « Ne plus afficher » : bouton ajouté au pied
+ *   de l'aide, qui la referme.
+ * @param {string} [props.dismissLabel='Ne plus afficher']
  * @param {object|null} [props.narrator] portrait d'en-tête (décoratif).
  * @param {string|null} [props.className] classes du conteneur ; `null` = aucun conteneur
  *   (le produit fournit déjà le sien).
@@ -32,8 +42,8 @@ import { joinClassNames } from '../utils/classNames.js';
  * @param {string} [props.overlayClassName]
  * @param {string} [props.dialogClassName]
  * @param {object} [props.classNames] classes **additionnelles** des parties internes du
- *   dialogue (`title`, `portrait`, `body`, `actions`, `tourCta`) : un produit garde ainsi ses
- *   classes historiques, les classes neutres restant posées en plus (même principe que
+ *   dialogue (`title`, `titleText`, `portrait`, `body`, `actions`, `tourCta`, `closeCta`,
+ *   `dismissCta`) : un produit garde ainsi ses classes historiques, les classes neutres restant posées en plus (même principe que
  *   `MapActionButton`, lot 3).
  * @param {(key: string) => void} [props.onOpen] crochet de métriques (ForetMap).
  */
@@ -44,6 +54,13 @@ export function HelpDock({
   storagePrefix = 'help_seen:',
   onStartTour = null,
   tourLabel = '▶ Visite guidée',
+  tourVariant = 'secondary',
+  titlePrefix = '',
+  closeLabel = 'Fermer',
+  tooltipText = '',
+  pulsing,
+  onDismiss = null,
+  dismissLabel = 'Ne plus afficher',
   narrator = null,
   className = 'fm-help-dock',
   buttonClassName = 'fm-help-btn',
@@ -64,8 +81,9 @@ export function HelpDock({
 
   if (!helpKey || body == null || body === '') return null;
 
+  const pulsingHere = pulsing ?? !seen;
   const markSeen = () => {
-    if (seen) return;
+    if (seen || pulsing !== undefined) return;
     safeLocalStorageSetItem(storageKey, '1');
     setSeen(true);
   };
@@ -80,12 +98,14 @@ export function HelpDock({
        * source du nom accessible ; l'infobulle s'y ajoute, elle ne s'y substitue pas.
        */}
       <Tooltip
-        text={onStartTour ? 'Aide et visite guidée de cet écran' : 'Aide de cet écran'}
+        text={
+          tooltipText || (onStartTour ? 'Aide et visite guidée de cet écran' : 'Aide de cet écran')
+        }
         position="left"
       >
         <button
           type="button"
-          className={`${buttonClassName}${seen ? '' : ' is-pulsing'}`}
+          className={`${buttonClassName}${pulsingHere ? ' is-pulsing' : ''}`}
           aria-label={`Ouvrir l'aide : ${title}`}
           data-help-key={helpKey}
           onClick={() => {
@@ -108,7 +128,7 @@ export function HelpDock({
           dialogClassName={joinClassNames('fm-help-dock-dialog', dialogClassName)}
           ariaLabel={title}
           showCloseButton
-          closeButtonLabel="Fermer"
+          closeButtonLabel={closeLabel}
         >
           <h3 className={partClass('title', 'fm-help-dialog__title')}>
             {narrator ? (
@@ -119,13 +139,16 @@ export function HelpDock({
                 size="face"
               />
             ) : null}
-            <span>{title}</span>
+            <span className={classNames?.titleText}>
+              {titlePrefix ? `${titlePrefix} ` : ''}
+              {title}
+            </span>
           </h3>
           <div className={partClass('body', 'fm-help-dialog__body')}>{body}</div>
           <div className={partClass('actions', 'fm-help-dialog__actions')}>
             {onStartTour ? (
               <Button
-                variant="secondary"
+                variant={tourVariant}
                 className={partClass('tourCta', 'fm-help-dialog__tour-cta')}
                 onClick={() => {
                   setOpen(false);
@@ -135,9 +158,20 @@ export function HelpDock({
                 {tourLabel}
               </Button>
             ) : null}
-            <Button variant="ghost" onClick={() => setOpen(false)}>
-              Fermer
+            <Button variant="ghost" className={classNames?.closeCta} onClick={() => setOpen(false)}>
+              {closeLabel}
             </Button>
+            {onDismiss ? (
+              <Button
+                className={classNames?.dismissCta}
+                onClick={() => {
+                  setOpen(false);
+                  onDismiss(helpKey);
+                }}
+              >
+                {dismissLabel}
+              </Button>
+            ) : null}
           </div>
         </DialogShell>
       ) : null}

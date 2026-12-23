@@ -81,6 +81,24 @@ Pour les trois plans (public, personnels, e-nov).
 - **Les trois plans** (public, personnels, e-nov) : après le choix d'un lieu dessiné dans la liste des résultats, l'adresse de
   la page perdait `?lieu=…`, ou nommait le lieu ouvert juste avant. Recharger la page ou copier son adresse ne menait donc
   plus au bon lieu. L'adresse nomme maintenant le lieu dès qu'il est choisi, pendant le zoom qui précède la fiche.
+### Ajouté — ForêtMap : ce qui existait déjà dans Gnomes & Licornes et le Plan
+
+- **Un écran qui ne se charge pas réessaie tout seul**, deux fois, avant d'afficher « Impossible de charger cet écran » et
+  « Réessayer ». Hors ligne, le message vient tout de suite et l'écran s'ouvre au retour du réseau. La feuille imprimée du
+  plan e-nov fait de même pour son QR code, et l'entrée de G&L après la connexion aussi. Une seule implémentation
+  (`src/shared/importerAvecReprise.js`), que G&L utilise.
+- **Les messages d'erreur de ForêtMap et des plans ne montrent plus « [requête …] »**. L'identifiant reste sur l'erreur, et
+  dans la console du navigateur quand la panne vient du serveur (5xx). Rien ne change dans G&L.
+- **Les boutons « Copier » de ForêtMap disent quand la copie échoue** : codes de secours, lien d'une séance, adresse d'un
+  média, rapport de tâche ou envoi refusé, studio des mascottes. Ils échouaient en silence, ou annonçaient « copié » à tort.
+- **Carte de travail : trouver un lieu et s'y rendre.** La recherche met le meilleur résultat en premier et comprend les
+  alias et les mots courants (« WC »), sans rien perdre de ce qu'elle trouvait. Des puces de catégorie filtrent en un
+  toucher. Sur une carte calée, « Y aller » donne la direction et la distance à vol d'oiseau. Modules du Plan et de la
+  Visite (`MapCategoryChips`, `MapGuideBar`, `placeSearch`). L'inventaire « Zones & repères » profite de la même recherche.
+- **L'aide « ? » de ForêtMap utilise la même fenêtre que G&L et le Plan** (`HelpDock`). « Ne plus afficher », la visite
+  guidée et les métriques sont gardés. Le bouton gagne une infobulle. Les textes réglés par l'admin (préfixe du titre,
+  « Fermer », « Ne plus afficher ») valent maintenant sur tous les écrans : carnet, fresque, biodiversité, statistiques,
+  profils et groupes affichaient encore les textes par défaut.
 
 ### Corrigé — glossaires et bulles d'aide
 

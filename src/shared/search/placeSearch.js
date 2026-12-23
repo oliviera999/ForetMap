@@ -74,12 +74,15 @@ function fieldEntry(kind, value) {
  * @param {object} [options]
  * @param {(place: object) => string} [options.getName] libellé principal (défaut : `name` ou `label`).
  * @param {(place: object) => string[]} [options.getCategoryLabels] libellés de catégories.
+ * @param {(place: object) => string[]} [options.getExtraTexts] textes propres au produit
+ *   (espèces, détails de visite de la carte de travail…), au poids d'une description.
  * @returns {Array<{ place: object, fields: Array<{ kind: string, text: string, words: string[] }> }>}
  */
 export function buildPlaceIndex(places, options = {}) {
   const {
     getName = (p) => p?.name ?? p?.label ?? '',
     getCategoryLabels = (p) => (p?.categories || []).map((c) => c?.label ?? ''),
+    getExtraTexts = () => [],
   } = options;
   return (places || []).map((place) => {
     const aliases = Array.isArray(place?.search_aliases)
@@ -95,6 +98,7 @@ export function buildPlaceIndex(places, options = {}) {
       fieldEntry('text', place?.visit_short_description),
       fieldEntry('text', place?.description),
       fieldEntry('text', place?.note),
+      ...getExtraTexts(place).map((text) => fieldEntry('text', text)),
     ].filter(Boolean);
     return { place, fields };
   });

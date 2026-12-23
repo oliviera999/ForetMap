@@ -4,13 +4,12 @@ import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-li
 import {
   GLMonteQuandOuvert,
   GLMorceauIndisponible,
-  importerAvecReprise,
   lazyAvecReprise,
   morceauADemande,
   PRECHARGE_APRES_MS,
-  REPRISES_DU_MORCEAU,
   useGlPrechargeAuRepos,
 } from '../../src/gl/utils/lazyAvecReprise.jsx';
+import { importerAvecReprise, REPRISES_DU_MORCEAU } from '../../src/shared/importerAvecReprise.js';
 
 const sansAttendre = { attendre: () => Promise.resolve(), delaiMaxMs: 0 };
 

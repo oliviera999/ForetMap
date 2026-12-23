@@ -21,6 +21,8 @@ import MascotPackStateEditor from './mascot/MascotPackStateEditor.jsx';
 import MascotPackCustomBehaviorsEditor from './mascot/MascotPackCustomBehaviorsEditor.jsx';
 import StateAliasesEditor from './mascot/StateAliasesEditor.jsx';
 import { buildStateOptions } from '../utils/visitMascotBehaviorRegistry.js';
+import { useTransientMessage } from './mascot/useTransientMessage.js';
+import { copyTextToClipboard } from '../shared/platform/clipboardText.js';
 
 /**
  * @param {{
@@ -155,13 +157,15 @@ export default function MascotPackWysiwygEditor({
     }
   }, [pack]);
 
-  const copyUnifiedForm = useCallback(() => {
-    try {
-      navigator?.clipboard?.writeText?.(unifiedFormJson);
-    } catch (_) {
-      /* presse-papiers indisponible : aperçu sélectionnable manuellement */
-    }
-  }, [unifiedFormJson]);
+  const [copyFeedback, showCopyFeedback] = useTransientMessage(2500);
+  const copyUnifiedForm = useCallback(async () => {
+    const ok = await copyTextToClipboard(unifiedFormJson);
+    showCopyFeedback(
+      ok
+        ? 'JSON copié dans le presse-papiers.'
+        : 'Copie impossible : sélectionnez le texte pour le copier à la main.',
+    );
+  }, [unifiedFormJson, showCopyFeedback]);
 
   return (
     <div className="mascot-pack-wysiwyg">
@@ -297,7 +301,12 @@ export default function MascotPackWysiwygEditor({
           style={{ marginBottom: 8 }}
         >
           Copier
-        </button>
+        </button>{' '}
+        {copyFeedback ? (
+          <span className="section-sub" role="status">
+            {copyFeedback}
+          </span>
+        ) : null}
         <pre
           className="mascot-pack-wysiwyg__unified-json"
           aria-label="Forme unifiée states[]"

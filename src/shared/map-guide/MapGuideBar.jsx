@@ -27,6 +27,7 @@ export const MAP_GUIDE_BAR_FOCUS_INSET_PX = 96;
  * @param {() => void} [props.onOpenPlace] rouvrir la fiche du lieu visé.
  * @param {() => void} [props.onLocate] activer « Me situer » depuis la barre.
  * @param {(place: object) => { emoji: string, name: string }} [props.displayParts]
+ * @param {string} [props.locateLabel] nom du bouton de position sur la carte affichée.
  * @param {string} [props.unavailableHint] phrase affichée quand la localisation est impossible.
  * @param {string} [props.testId]
  */
@@ -39,6 +40,7 @@ export function MapGuideBar({
   onOpenPlace = null,
   onLocate = null,
   displayParts = mapPlaceDisplayParts,
+  locateLabel = 'Me situer',
   unavailableHint = 'Le lieu est mis en avant sur le plan ; la localisation n’est pas disponible ici.',
   testId = 'map-guide-bar',
 }) {
@@ -83,7 +85,7 @@ export function MapGuideBar({
                 className="map-guide-bar__locate plan-guide-bar__locate"
                 onClick={onLocate || undefined}
               >
-                Me situer
+                {locateLabel}
               </button>{' '}
               pour voir la direction depuis l’endroit où vous êtes.
             </>

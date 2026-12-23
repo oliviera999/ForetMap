@@ -2,6 +2,8 @@ import { useCallback, useState } from 'react';
 import { parsePackJson, stringifyPack } from '../utils/mascotPackEditorModel.js';
 import MascotPackWysiwygEditor from './MascotPackWysiwygEditor.jsx';
 import MascotPackRenderPreview from './mascot/MascotPackRenderPreview.jsx';
+import { useTransientMessage } from './mascot/useTransientMessage.js';
+import { copyTextToClipboard } from '../shared/platform/clipboardText.js';
 
 const DEFAULT_PACK_JSON = `{
   "mascotPackVersion": 1,
@@ -38,6 +40,16 @@ export default function MascotPackToolView({
   });
   const [jsonDraft, setJsonDraft] = useState(DEFAULT_PACK_JSON);
   const [jsonError, setJsonError] = useState('');
+  const [copyFeedback, showCopyFeedback] = useTransientMessage(2500);
+
+  const copyJson = useCallback(async () => {
+    const ok = await copyTextToClipboard(jsonDraft);
+    showCopyFeedback(
+      ok
+        ? 'JSON copié dans le presse-papiers.'
+        : 'Copie impossible : sélectionnez le texte pour le copier à la main.',
+    );
+  }, [jsonDraft, showCopyFeedback]);
 
   const applyJson = useCallback(() => {
     const parsed = parsePackJson(jsonDraft);
@@ -154,13 +166,14 @@ export default function MascotPackToolView({
             <button type="button" className="btn btn-primary btn-sm" onClick={applyJson}>
               Appliquer le JSON
             </button>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              onClick={() => void navigator.clipboard.writeText(jsonDraft)}
-            >
+            <button type="button" className="btn btn-ghost btn-sm" onClick={copyJson}>
               Copier JSON
             </button>
+            {copyFeedback ? (
+              <span className="section-sub" role="status">
+                {copyFeedback}
+              </span>
+            ) : null}
             <button
               type="button"
               className="btn btn-ghost btn-sm"

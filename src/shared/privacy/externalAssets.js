@@ -13,10 +13,13 @@ import { withAppBase } from '../appBase.js';
  * (`setExternalAssetsMode`). Avant cela, la valeur `local` s'applique : c'est la plus sûre.
  */
 
-export const EXTERNAL_ASSETS_MODES = Object.freeze(['local', 'external']);
+export const EXTERNAL_ASSETS_MODES = /* @__PURE__ */ Object.freeze(['local', 'external']);
 
 /** Hôtes Wikimedia (historique) — en mode `local`, **toute** URL `https:` tierce est relayée. */
-export const PROXIED_IMAGE_HOSTS = Object.freeze(['upload.wikimedia.org', 'commons.wikimedia.org']);
+export const PROXIED_IMAGE_HOSTS = /* @__PURE__ */ Object.freeze([
+  'upload.wikimedia.org',
+  'commons.wikimedia.org',
+]);
 
 /** Familles embarquées par l'application (`src/shared/fonts/`, `/fonts/local-fonts.css`). */
 export const LOCAL_FONT_FAMILIES = Object.freeze([

@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { copyTextToClipboard } from '../platform/clipboardText.js';
 
 /**
  * Écrans de la double authentification (TOTP), partagés par l'écran de connexion, la modale
@@ -58,14 +59,12 @@ export function BackupCodesPanel({ codes, onContinue, continueLabel = 'Continuer
   const checkboxId = useId();
   const [saved, setSaved] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
   const list = Array.isArray(codes) ? codes : [];
   const copy = async () => {
-    try {
-      await navigator.clipboard?.writeText?.(list.join('\n'));
-      setCopied(true);
-    } catch (_) {
-      setCopied(false);
-    }
+    const ok = await copyTextToClipboard(list.join('\n'));
+    setCopied(ok);
+    setCopyFailed(!ok);
   };
   return (
     <div className="totp-backup-codes" data-testid="totp-backup-codes">
@@ -84,6 +83,9 @@ export function BackupCodesPanel({ codes, onContinue, continueLabel = 'Continuer
       <button type="button" className="btn btn-ghost btn-full" onClick={copy}>
         {copied ? 'Codes copiés' : 'Copier les codes'}
       </button>
+      <ErrorMessage
+        message={copyFailed ? 'Copie impossible : notez les codes ou imprimez-les.' : ''}
+      />
       <div className="totp-backup-codes__confirm">
         <input
           id={checkboxId}

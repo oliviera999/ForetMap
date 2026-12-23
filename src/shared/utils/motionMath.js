@@ -20,37 +20,14 @@ export function countUpValue(start, end, progress) {
   return Math.round(from + (to - from) * eased);
 }
 
-/** Parse rootMargin IntersectionObserver (1 à 4 valeurs, unités px). */
+/** Parse rootMargin IntersectionObserver (1 à 4 valeurs, unités px, ordre du raccourci CSS). */
 export function parseRootMargin(rootMargin = '0px') {
-  const parts = String(rootMargin).trim().split(/\s+/).filter(Boolean);
-  const toPx = (value) => {
-    const m = /^(-?\d+(?:\.\d+)?)(px)?$/.exec(String(value || '').trim());
-    return m ? Number(m[1]) : 0;
-  };
-  if (parts.length === 0) return { top: 0, right: 0, bottom: 0, left: 0 };
-  if (parts.length === 1) {
-    const v = toPx(parts[0]);
-    return { top: v, right: v, bottom: v, left: v };
-  }
-  if (parts.length === 2) {
-    const v0 = toPx(parts[0]);
-    const v1 = toPx(parts[1]);
-    return { top: v0, right: v1, bottom: v0, left: v1 };
-  }
-  if (parts.length === 3) {
-    return {
-      top: toPx(parts[0]),
-      right: toPx(parts[1]),
-      bottom: toPx(parts[2]),
-      left: toPx(parts[1]),
-    };
-  }
-  return {
-    top: toPx(parts[0]),
-    right: toPx(parts[1]),
-    bottom: toPx(parts[2]),
-    left: toPx(parts[3]),
-  };
+  const [top = 0, right = top, bottom = top, left = right] = (
+    String(rootMargin).match(/\S+/g) || []
+  )
+    .slice(0, 4)
+    .map((value) => Number(/^(-?\d+(?:\.\d+)?)(px)?$/.exec(value)?.[1] || 0));
+  return { top, right, bottom, left };
 }
 
 /**
@@ -61,17 +38,18 @@ export function parseRootMargin(rootMargin = '0px') {
 export function isElementScrollRevealVisible(el, options = {}) {
   if (!el || typeof el.getBoundingClientRect !== 'function') return false;
   const { rootMargin = '0px 0px -80px 0px', threshold = 0.08, viewport = null } = options;
-  const vp = viewport || {
-    top: 0,
-    left: 0,
-    width: typeof window !== 'undefined' ? window.innerWidth : 0,
-    height: typeof window !== 'undefined' ? window.innerHeight : 0,
-  };
+  // Sans cadre fourni, celui de la fenêtre : un élément mesurable suppose un navigateur.
+  const {
+    top = 0,
+    left = 0,
+    width,
+    height,
+  } = viewport || { width: window.innerWidth, height: window.innerHeight };
   const margin = parseRootMargin(rootMargin);
-  const rootTop = (vp.top ?? 0) - margin.top;
-  const rootLeft = (vp.left ?? 0) - margin.left;
-  const rootBottom = (vp.top ?? 0) + vp.height + margin.bottom;
-  const rootRight = (vp.left ?? 0) + vp.width + margin.right;
+  const rootTop = top - margin.top;
+  const rootLeft = left - margin.left;
+  const rootBottom = top + height + margin.bottom;
+  const rootRight = left + width + margin.right;
   const rect = el.getBoundingClientRect();
   const intersectTop = Math.max(rect.top, rootTop);
   const intersectLeft = Math.max(rect.left, rootLeft);
