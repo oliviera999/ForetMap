@@ -1,4 +1,4 @@
-import { withAppBase } from '../../services/api';
+import { withAppBase } from '../appBase.js';
 
 /**
  * Modes acceptés par `/api/auth/google/start` : `teacher` (console n3boss), `staff` (plan des

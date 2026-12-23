@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { withAppBase } from '../shared/appBase.js';
-import { TotpChallenge } from '../components/auth/TotpChallenge.jsx';
+import { TotpChallenge } from '../shared/auth/TotpChallenge.jsx';
 import { saveStaffToken } from './staffSession.js';
 
 /**
