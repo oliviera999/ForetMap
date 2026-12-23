@@ -40,6 +40,7 @@ Suite de l'audit du 20/12/2026 (R13). Aucun changement visible.
   module importe un fichier absent du miroir.
 - **Cron de déploiement** : la garde qui compare `visitMascotState.js` à son miroir suit le nouveau chemin. Un test échoue
   si un chemin surveillé n'existe plus.
+
 ### Modifié — G&L : l'éditeur de texte des feuillets et des documents de référence est habillé
 
 - **Feuillets (Contenus, « Carnet Sélène »)** : la barre de mise en forme, le panneau « Lien » et la zone de saisie
@@ -58,6 +59,7 @@ Suite de l'audit du 20/12/2026 (R7, R11, R12). Rien de visible ne change dans Fo
   CSS en moins à l'écran de connexion de ForêtMap.
 - **Réseau trophique** : `FoodWebGraph` et les dix fichiers qu'il amène passent dans `src/shared/food-web/`.
 - **Frontières d'import** : la liste des écarts tolérés entre G&L et ForêtMap passe de 21 à 16.
+
 ### Corrigé — G&L : éditeur de texte, fiches enregistrées sans saisie, import de packs mascotte
 
 Suite de l'audit du 20/12/2026 (B15, B16).
@@ -146,6 +148,7 @@ messages, mêmes journaux.
   la base. Sur un serveur à UTC+1, le lien d'une heure était refusé aussitôt (« Token invalide ou expiré »), pour les élèves,
   les joueurs, les professeurs et les MJ. La comparaison se fait maintenant en UTC (`lib/passwordReset.js`). Le lien reste
   valable une heure et ne sert qu'une fois.
+
 ### Interne — huit noyaux front ↔ serveur générés au lieu d'être recopiés
 
 - `scripts/sync-shared-cores.js` génère huit miroirs de plus (audit du 20/12/2026, § 3.3) : cellules CSV sûres, échelles de
@@ -153,6 +156,7 @@ messages, mêmes journaux.
   lieu, thème de marque. Les modules serveur ajoutent seulement ce qui leur est propre (SQL, droits, emplacements G&L).
 - Le thème de G&L reste enregistré en minuscules : le noyau de marque a une option `lowercase`, que le front n'utilise pas.
 - Le script écrit un `require` sur une ligne quand il y tient, comme Prettier. Aucun changement visible.
+
 ### Corrigé — ForêtMap et plans : le nom du logiciel et de l'établissement n'est plus écrit en dur
 
 Suite de l'audit du 20/12/2026. Une installation sous un autre nom (`FORETMAP_BRAND_*`) gardait « ForetMap » et « Lyautey »
@@ -182,6 +186,7 @@ Suite de l'audit du 20/12/2026 (B20, B21, rapport du lot « service worker »).
 - **Quiz** : si les espèces liées ne se chargent pas, le retour de la réponse reste affiché, sans erreur cachée.
 - **Déconnexion d'un plan** (personnels, ou plan fermé par un code) : les photos des lieux gardées par l'appareil sont effacées,
   comme dans ForêtMap et G&L.
+
 ### Interne — une seule identité de compte côté front
 
 - **Compte de la session** : `usePlaceMessagesInbox` n'a plus sa copie de la clé de compte ni de l'abonnement aux changements de
@@ -190,6 +195,7 @@ Suite de l'audit du 20/12/2026 (B20, B21, rapport du lot « service worker »).
   `src/shared/platform/oauthHash.js` ; chacun garde ses messages d'erreur. G&L suivra avec la vague B.
 - **Arrivée depuis Moodle** (`ltiArrivee.js`) : le ticket passe par le décodeur partagé `base64UrlJson.js`.
 - Un test (`tests-ui/platform/sourcesUniquesIdentite.test.js`) refuse le retour d'une copie. Aucun changement visible.
+
 ### Corrigé — Fresques, connexion et Marché : bugs serveur de l'audit shared (B19, B21, F4)
 
 - **Fresque, « Recommencer »** : deux demandes en même temps (double appui, deux élèves d'une équipe) ouvrent une seule
@@ -202,6 +208,7 @@ Suite de l'audit du 20/12/2026 (B20, B21, rapport du lot « service worker »).
   erreur 500 (`lib/readCookie.js`).
 - **G&L, Marché** : une classe qui quitte « Tenir à deux » puis y revient voit de nouveau se fermer les échanges et les
   annonces restés en cœurs.
+
 ### Interne — tests indépendants de l'état de la base
 
 - Dix-sept tests ne retrouvaient plus leur tâche dès que la base de test, réutilisée d'un lancement à l'autre, dépassait 200 ou
@@ -209,6 +216,7 @@ Suite de l'audit du 20/12/2026 (B20, B21, rapport du lot « service worker »).
   suppriment le tout (`isolateTasksForList`, `tests/helpers/tasksListResponse.js`). La limite de `GET /api/tasks` ne change pas.
 - `tests/gl-brand-images.test.js` : les images d'essai portent la marque du lancement ; une variante laissée sur le disque par
   un lancement interrompu ne fait plus échouer le suivant.
+
 ### Modifié — CI : 40 minutes pour le job `test`, et la cause des arrêts du serveur
 
 - **CI** : la limite du job `test` passe de 30 à 40 minutes. Selon la machine prêtée par GitHub, les tests serveur prennent de
