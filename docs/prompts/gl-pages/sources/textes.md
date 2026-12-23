@@ -60,9 +60,9 @@ Source inconnue ou absente : pas de ligne. Jamais un nom de colonne.
 
 - Parties : « À faire tenir », « À chercher », « Tenues » (repliée : « 1 page tenue » / « {n} pages tenues »)
 - États : « dort », « dort · une piste sur le paysage », « trouvée », « tenue », « pâlie »
-- Sous une page trouvée par notre équipe : « Attend d’être lue par les Licornes. » / « Attend d’être lue par les Gnomes. »
+- Sous une page qui attend un lecteur : « Attend d’être lue par les Licornes. » / « Attend d’être lue par les Gnomes. »
 - Sous une page pâlie : « Les Gnomes savent la réparer. »
-- Page de l'équipe, pas encore lue : « Lisez-la : elle ne pâlira plus. »
+- À la suite, pour l'équipe qui doit la lire seulement (`DEC-189`) : « Lisez-la : elle ne pâlira plus. »
 - Rien à faire tenir : « Aucune page n’attend votre lecture. »
 
 ## 6. Réussite d'un défi de la Trame [C ; remplace `reussite` de `veilleeTextes.js`]

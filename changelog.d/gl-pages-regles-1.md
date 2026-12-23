@@ -7,6 +7,7 @@
   tableau, tour clos, page lue à la maison, phrase gardée, fiche, page gagnée et offerte, page tenue, phrase à l'écran à
   l'ouverture suivante.
 - **Une page, une voie, vérifié en jouant** : scénario `une-voie` du banc, quatre mondes, huit séances.
+- **« Les pages de la caravane »** : « Lisez-la : elle ne pâlira plus. » ne s'affiche plus qu'à l'équipe qui doit lire la page.
 - Code sans appelant retiré : la coupe du texte d'une page (`maskFeuilletText`) et l'ancienne table des états.
 - Les contrôles d'adresse et de mots interdits lisent aussi la feuille, « Mes pages », la page du soir et les planches.
 

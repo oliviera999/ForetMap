@@ -124,10 +124,12 @@ describe('GLCarnetClasseView', () => {
       const ligne = (titre) => screen.getByText(titre).closest('li');
       expect(ligne('L’indice de piste')).toHaveTextContent('dort · une piste sur le paysage');
       expect(ligne('L’indice de pale')).toHaveTextContent('Les Gnomes savent la réparer.');
-      expect(ligne('La page deL')).not.toHaveTextContent('Attend');
-      // Notre page : qui l'attend, et ce qu'on gagne à la relire. Celle d'une autre équipe : l'attente.
+      // DEC-189 (Oliv, 23/12) : « Lisez-la… » à l'équipe qui doit lire, plus à celle qui a trouvé.
+      expect(ligne('La page deL')).toHaveTextContent(
+        'Attend d’être lue par les Gnomes.Lisez-la : elle ne pâlira plus.',
+      );
       expect(ligne('La page deG')).toHaveTextContent('Attend d’être lue par les Licornes.');
-      expect(ligne('La page deG')).toHaveTextContent('Lisez-la : elle ne pâlira plus.');
+      expect(ligne('La page deG')).not.toHaveTextContent('Lisez-la');
       expect(ligne('La page deG2')).toHaveTextContent('Attend d’être lue par les Licornes.');
       expect(ligne('La page deG2')).not.toHaveTextContent('Lisez-la');
       // Toute page trouvée ou tenue s'ouvre ; aucune page à chercher.
@@ -138,16 +140,29 @@ describe('GLCarnetClasseView', () => {
       expect(container.textContent).not.toMatch(FORBIDDEN);
     });
 
-    test('déjà lue par l’équipe : rien ne lui redemande de la lire ; vu des Licornes, les Gnomes sont attendus', () => {
+    test('« Lisez-la… » seulement à l’équipe attendue : vue des Gnomes, des Licornes, sans équipe (DEC-189)', () => {
       const lue = [
-        page('deG', 'trouvee', { trouveePar: G, protegee: true }),
+        page('deG', 'trouvee', { trouveePar: G }),
         page('deL', 'trouvee', { trouveePar: L }),
       ];
       const { rerender } = render(<GLCarnetClasseView chasse={chasse(lue)} equipe={G} />);
-      expect(screen.queryByText('Lisez-la : elle ne pâlira plus.')).toBeNull();
+      const invitees = () =>
+        screen
+          .queryAllByText('Lisez-la : elle ne pâlira plus.')
+          .map((e) => e.closest('li').querySelector('strong').textContent);
+      expect(invitees()).toEqual(['La page deL']);
+      expect(screen.getAllByText(/^Attend d’être lue par les/)).toHaveLength(2);
       rerender(<GLCarnetClasseView chasse={chasse(lue)} equipe={L} />);
+      expect(invitees()).toEqual(['La page deG']);
       expect(titres('gl-carnet-partie-a-tenir')).toEqual(['La page deG', 'La page deL']);
       expect(screen.getByText('Attend d’être lue par les Gnomes.')).toBeInTheDocument();
+      expect(screen.getByText('Attend d’être lue par les Licornes.')).toBeInTheDocument();
+      // Le prof, un compte sans équipe, ou une équipe dont l'écran ne sait pas le peuple.
+      for (const props of [{ equipe: null }, { equipe: null, teamId: 2 }, { equipe: { id: 2 } }]) {
+        rerender(<GLCarnetClasseView chasse={chasse(lue)} {...props} />);
+        expect(invitees()).toEqual([]);
+        expect(screen.getAllByText(/^Attend d’être lue par les/)).toHaveLength(2);
+      }
     });
 
     test('rien à faire tenir : la phrase, et pas de partie vide', () => {
@@ -160,7 +175,7 @@ describe('GLCarnetClasseView', () => {
       const fermee = [page('deG', 'trouvee', { trouveePar: G, attendUnLecteur: false })];
       render(<GLCarnetClasseView chasse={chasse(fermee)} equipe={L} />);
       expect(titres('gl-carnet-partie-a-tenir')).toEqual(['La page deG']);
-      expect(screen.queryByText(/Attend d’être lue/)).toBeNull();
+      expect(screen.queryByText(/Attend d’être lue|Lisez-la/)).toBeNull();
     });
 
     test('la liste courte du geste « Lire » : ces pages-là, rien d’autre', () => {

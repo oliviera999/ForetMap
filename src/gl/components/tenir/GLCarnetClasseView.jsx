@@ -11,21 +11,21 @@ import {
 import '../../styles/gl-carnets.css';
 
 /**
- * Sous une page trouvée par le peuple de l'équipe : qui peut la lire, et ce que l'équipe gagne à
- * la relire. Jamais qui ne l'a pas lue (`DEC-181`).
+ * Sous une page qui attend un lecteur : le peuple attendu. « Lisez-la… » ne se dit qu'à une équipe
+ * de ce peuple (`DEC-189`) ; équipe inconnue de l'écran (le prof, un compte sans équipe) : jamais.
+ * Jamais non plus qui ne l'a pas lue (`DEC-181`).
  */
-function CeQuElleAttend({ page, equipeId }) {
-  const parNous = equipeId != null && Number(page.trouveePar?.id) === Number(equipeId);
+function CeQuElleAttend({ page, equipe }) {
+  const peuple = page.trouveePar?.type;
+  if (!page.attendUnLecteur || !peuple) return null;
   return (
     <>
-      {page.attendUnLecteur && page.trouveePar?.type ? (
-        <span className="gl-carnet-page__suite">
-          {page.trouveePar.type === 'unicorn'
-            ? 'Attend d’être lue par les Gnomes.'
-            : 'Attend d’être lue par les Licornes.'}
-        </span>
-      ) : null}
-      {parNous && page.etat !== 'tenue' && !page.protegee ? (
+      <span className="gl-carnet-page__suite">
+        {peuple === 'unicorn'
+          ? 'Attend d’être lue par les Gnomes.'
+          : 'Attend d’être lue par les Licornes.'}
+      </span>
+      {equipe?.type && equipe.type !== peuple ? (
         <span className="gl-carnet-page__suite">Lisez-la : elle ne pâlira plus.</span>
       ) : null}
     </>
@@ -110,11 +110,13 @@ export function GLCarnetClasseView({
       {pourNous.length || autres.length ? (
         <ul className="gl-carnet-classe__pages">
           {pourNous.map((p) => (
-            <LignePage key={p.zoneKey} page={p} principal {...ligne} />
+            <LignePage key={p.zoneKey} page={p} principal {...ligne}>
+              {aTenirSeulement ? null : <CeQuElleAttend page={p} equipe={equipe} />}
+            </LignePage>
           ))}
           {autres.map((p) => (
             <LignePage key={p.zoneKey} page={p} {...ligne}>
-              <CeQuElleAttend page={p} equipeId={equipeId} />
+              <CeQuElleAttend page={p} equipe={equipe} />
             </LignePage>
           ))}
         </ul>
