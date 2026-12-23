@@ -8,9 +8,9 @@
  */
 .gl-recit,
 .gl-recit-liste {
-  --gl-recit-papier: var(--gl-parchemin, #f2e8d5);
-  --gl-recit-encre: var(--gl-encre, #2a2018);
-  --gl-recit-filet: var(--gl-filet, #b8933f);
+  --gl-recit-papier: var(--gl-parchemin, var(--gl-surface));
+  --gl-recit-encre: var(--gl-encre, var(--gl-color-text));
+  --gl-recit-filet: var(--gl-filet, var(--gl-border));
 }
 .gl-recit {
   position: fixed;
@@ -21,7 +21,7 @@
   gap: 1.6vh;
   box-sizing: border-box;
   padding: 2vh 2.5vw;
-  background: #17110b;
+  background: color-mix(in srgb, var(--gl-recit-encre) 80%, black);
   color: var(--gl-recit-encre);
   cursor: pointer;
   animation: gl-recit-parait 0.5s ease-out both;
@@ -149,7 +149,7 @@
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: #e4d8c3;
+  color: var(--gl-recit-papier);
   font: inherit;
   font-size: clamp(18px, 1.3vw, 26px);
   cursor: pointer;
@@ -164,7 +164,7 @@
 }
 .gl-recit__passer:focus-visible,
 .gl-recit__suite.gl-btn:focus-visible {
-  outline: 3px solid #ffd98a;
+  outline: 3px solid var(--gl-recit-papier);
   outline-offset: 3px;
 }
 
@@ -231,14 +231,14 @@
   margin: 0;
   padding: 0.7rem 1rem 0.8rem;
   color: inherit;
-  font-size: 1.0625rem;
+  font-size: var(--text-md);
   font-style: normal;
   line-height: 1.5;
   text-align: start;
 }
 .gl-recit-liste__page {
   padding: 1.6rem 1.8rem 1.8rem;
-  font-size: 1.0625rem;
+  font-size: var(--text-md);
   line-height: 1.55;
 }
 .gl-recit-liste__page .gl-page-texte p {

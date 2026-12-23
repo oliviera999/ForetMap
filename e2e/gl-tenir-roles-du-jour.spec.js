@@ -8,6 +8,7 @@ const {
 } = require('../tests/helpers/glFixtures');
 const { mountGlSession } = require('./fixtures/gl.fixture');
 const { servirPlateau } = require('./fixtures/gl-plateau.fixture');
+const { passerLeRecit } = require('./fixtures/gl-recit.fixture');
 
 // Chantier « projection », lot roles-1 (DEC-159) — les rôles du jour, distribués par l'app.
 //
@@ -65,6 +66,7 @@ async function ouvrir(browser, viewport = PROJECTION[0]) {
     }
   });
   await servirPlateau(page);
+  await passerLeRecit(page);
   return { context, page };
 }
 
@@ -320,6 +322,7 @@ test.describe('GL — roles-1 : les rôles du jour, distribués par l’app', ()
     page.setDefaultTimeout(20_000);
     await page.setExtraHTTPHeaders(GL);
     await servirPlateau(page);
+    await passerLeRecit(page);
     await page.goto(lien);
     await expect(page.getByTestId('gl-projection-interrupteur')).toBeVisible({ timeout: 30_000 });
     await poster('/tenir/tour/ouvrir');
