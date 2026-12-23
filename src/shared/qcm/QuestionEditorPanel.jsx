@@ -31,7 +31,8 @@ import { questionFieldLabel } from './questionFieldLabels.js';
 // - ui                                { Button, Field, Input, Select, Textarea }
 // - classes                           { section, hint, error, grid, listPane, filters,
 //                                       listActions, list, listItem, formPane, fields, actions }
-// ctx = { form, setField, refs, filters, selectedCode }
+// ctx = { form, setField, refs, filters, selectedCode, savedQuestion }
+//   savedQuestion : question rendue par le serveur au dernier enregistrement (null avant)
 
 export function QuestionEditorPanel({ config, initialQuestionCode = null, onQuestionSaved }) {
   const { api, formModule, ui, classes, questionsBase } = config;
@@ -51,6 +52,7 @@ export function QuestionEditorPanel({ config, initialQuestionCode = null, onQues
   });
   const [filterQ, setFilterQ] = useState('');
   const [sortBy, setSortBy] = useState(config.sort.initial);
+  const [savedQuestion, setSavedQuestion] = useState(null);
 
   function setFilterValue(key, value) {
     // Conserve l'identité de l'objet quand la valeur ne change pas (évite un rechargement
@@ -84,6 +86,7 @@ export function QuestionEditorPanel({ config, initialQuestionCode = null, onQues
       const scopeValue = question?.[config.scopeFilter.questionField];
       if (scopeValue) setFilterValue(config.scopeFilter.filterKey, scopeValue);
     },
+    onSaved: setSavedQuestion,
     isAutoSaveReady: (current) => isAutoSave && String(current.question || '').trim().length > 0,
     // En mode autosauvegarde, la réponse serveur ne doit pas écraser les frappes
     // saisies pendant la requête en vol (elles seraient rebaselinées comme
@@ -146,7 +149,7 @@ export function QuestionEditorPanel({ config, initialQuestionCode = null, onQues
     }, 'Enregistrement impossible');
   }
 
-  const fieldCtx = { form, setField, refs, filters, selectedCode };
+  const fieldCtx = { form, setField, refs, filters, selectedCode, savedQuestion };
 
   function renderField(key) {
     const custom = config.fieldRenderers[key];

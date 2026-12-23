@@ -115,6 +115,8 @@ const PAIRS = Object.freeze([
   ['src/shared/place-messages/placeStatus.js', 'placeStatus.js'],
   // Thème de marque ; `lib/glBrand.js` ajoute les emplacements d'image et le thème de chapitre.
   ['src/shared/brand/brandThemeCore.js', 'brandThemeCore.js'],
+  // Photo d'une question (QCM G&L, quiz ForêtMap) : adresse admise, crédit d'une photo changée.
+  ['src/shared/qcm/questionPhotoCore.js', 'questionPhotoCore.js'],
 ]);
 
 function banner(relSrc) {

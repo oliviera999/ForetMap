@@ -78,7 +78,11 @@ test('plan : coquille, recherche et fiche d’un lieu', async ({ page, request }
 
   const placeSheet = page.getByTestId('plan-place-sheet');
   await expect(placeSheet).toBeVisible({ timeout: 15_000 });
-  await expect(placeSheet.getByRole('button', { name: 'Y aller' })).toBeDisabled();
+  // « Y aller » suit le calage de la carte servie : désactivé sur la base neuve de la CI (carte
+  // non calée), actif sur une base dont le plan est calé pour la localisation.
+  const goButton = placeSheet.getByRole('button', { name: 'Y aller' });
+  if (content.map.gps_enabled && content.map.geo_anchors) await expect(goButton).toBeEnabled();
+  else await expect(goButton).toBeDisabled();
   await expect(page).toHaveURL(/lieu=/);
 
   // La carte reste vivante sous la fiche : surcouche traversante, aucun `inert` posé.
@@ -108,4 +112,52 @@ test('plan : coquille, recherche et fiche d’un lieu', async ({ page, request }
    */
   await expect(page.getByLabel('Rechercher un lieu')).toBeVisible();
   await expect(page.getByRole('button', { name: /Voir tout le plan/ })).toBeVisible();
+});
+
+/**
+ * Un lieu **dessiné** fait voler la carte vers lui avant d'ouvrir sa fiche : le recul
+ * d'historique de la feuille de résultats arrive alors en plein vol, et emportait `?lieu=`.
+ * Sur une base neuve, le premier lieu n'a pas de contour — donc pas de vol, et le scénario
+ * ci-dessus ne voyait rien. On lui en donne un dans la réponse du serveur.
+ */
+test('plan : l’adresse garde le lieu choisi pendant le zoom', async ({ page, request }) => {
+  const contentRes = await request.get('/api/plan/content');
+  expect(contentRes.ok()).toBeTruthy();
+  const content = await contentRes.json();
+  test.skip(!content.map?.map_image_url, 'La carte du plan de cette base locale n’a pas de fond.');
+  const first = (content.zones || [])[0];
+  const name = String(first?.name || '').trim();
+  const term = planSearchTerm(name);
+  test.skip(!term, 'La première zone de cette base n’a aucun mot tapable.');
+  first.points = JSON.stringify([
+    { xp: 20, yp: 20 },
+    { xp: 30, yp: 20 },
+    { xp: 30, yp: 30 },
+    { xp: 20, yp: 30 },
+  ]);
+  await page.route('**/api/plan/content*', (route) => route.fulfill({ json: content }));
+
+  await page.goto('/');
+  const search = page.getByLabel('Rechercher un lieu');
+  await expect(search).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('button', { name: /Voir tout le plan/ })).toBeVisible();
+  await search.click();
+  await search.pressSequentially(term);
+  const results = page.getByTestId('plan-results-sheet');
+  await expect(results).toBeVisible({ timeout: 15_000 });
+  await results
+    .getByRole('button', { name: planPlaceNamePattern(name) })
+    .first()
+    .click();
+
+  const placeSheet = page.getByTestId('plan-place-sheet');
+  await expect(placeSheet).toBeVisible({ timeout: 15_000 });
+  const placeParam = () => new URL(page.url()).searchParams.get('lieu');
+  await expect.poll(placeParam).toBe(String(first.id));
+
+  // « Retour » referme la fiche sans quitter le plan, et l'adresse ne nomme plus le lieu.
+  await page.goBack();
+  await expect(placeSheet).toBeHidden({ timeout: 15_000 });
+  await expect(search).toBeVisible();
+  await expect.poll(placeParam).toBeNull();
 });

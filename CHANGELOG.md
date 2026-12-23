@@ -53,6 +53,34 @@ Suite de l'audit du 20/12/2026 (O5, O7, O9, O10, O13).
   lien ne bloque personne.
 - **Interne** : `useGLBrandTheme` repose sur `useBrandTheme`. Les règles `.plant-more` et `.admin-section` passent dans
   `src/shared/styles/disclosure.css`, absente de l'écran de connexion de G&L ; l'aspect de ForêtMap ne change pas.
+### Corrigé — Gnomes & Licornes : l'import des questions du lore garde les liens bloquants
+
+- Réimporter le fichier des questions du lore, même sans rien y changer, supprimait plus de la moitié des liens bloquants entre
+  questions et lexique : ceux relus en septembre, établis d'après le texte des questions et non leurs étiquettes. Un import ne
+  retire plus un lien bloquant ; il se retire dans l'écran des liens, comme pour le quiz ForêtMap.
+
+### Corrigé — Quiz ForêtMap : photo d'une question
+
+Mêmes règles que le QCM de Gnomes & Licornes ; les deux éditeurs partagent désormais le même champ.
+
+- **Crédit et licence** : remplacer la photo d'une question vide ceux de l'ancienne photo, qui restaient attribués à la
+  nouvelle. Un avis demande de les renseigner. Même correction pour une modification faite par le connecteur.
+- **Adresse** : seules `https://…` et `/uploads/…` sont acceptées, au formulaire, par l'API et à l'import. Une question ancienne
+  dont l'adresse est hors règle reste lisible et modifiable.
+
+### Modifié — Plan : la photo d'un lieu s'ouvre en grand, le lien se copie
+
+Pour les trois plans (public, personnels, e-nov).
+
+- **Photo d'un lieu** : elle s'ouvre en grand, comme dans ForêtMap. Dans la fiche, elle est montrée entière : une photo en
+  hauteur était rognée. La visionneuse ne se charge qu'à l'affichage d'une photo.
+- **« Copier le lien »** remplace l'adresse écrite en toutes lettres dans la fiche.
+
+### Corrigé — Plan : l'adresse garde le lieu choisi
+
+- **Les trois plans** (public, personnels, e-nov) : après le choix d'un lieu dessiné dans la liste des résultats, l'adresse de
+  la page perdait `?lieu=…`, ou nommait le lieu ouvert juste avant. Recharger la page ou copier son adresse ne menait donc
+  plus au bon lieu. L'adresse nomme maintenant le lieu dès qu'il est choisi, pendant le zoom qui précède la fiche.
 
 ### Corrigé — glossaires et bulles d'aide
 

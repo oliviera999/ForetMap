@@ -191,6 +191,8 @@ coûte aucune ressource.
 Un lien « bloquant » vers une **question désactivée** est enregistré, mais ne bloque rien tant que la question n'est pas
 réactivée : l'écran le dit au moment où l'on crée le lien ou coche « bloquant ».
 
+Réimporter un tableur de questions ne retire jamais un lien bloquant : il se retire dans l'écran des liens.
+
 **« Lecteurs bloqués »**, sous l'écran des liens, montre qui ne peut plus valider (la fiche, la question, le temps
 restant) ; « Débloquer » lève le verrou aussitôt. L'Histoire d'un chapitre se valide de la même façon : voir
 [Chapitres et progression](chapitres-et-progression.md).

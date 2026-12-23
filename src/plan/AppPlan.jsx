@@ -206,6 +206,11 @@ export function AppPlan({ variant = PLAN_VARIANT }) {
   const activeRouteSlugRef = useRef('');
   const openedOnceRef = useRef(false);
   /**
+   * Lieu choisi dont la fiche n'est pas encore ouverte (`null` hors de cet intervalle) : la
+   * carte vole vers lui, `selectedPlace` ne changera qu'à l'arrivée, mais l'adresse le nomme déjà.
+   */
+  const pendingPlaceIdRef = useRef(null);
+  /**
    * Remise à zéro du guidage « Y aller », appelée à la sortie d'un parcours. Par référence :
    * `useMapGuidance` est déclaré plus bas — il a besoin des étapes que produit le mode
    * parcours — et une sortie de parcours doit malgré tout l'arrêter.
@@ -654,6 +659,7 @@ export function AppPlan({ variant = PLAN_VARIANT }) {
       setGroupPlaces(null);
       setInnovationsOpen(false);
       reportPlanUsage('place_open', String(place?.id || ''), variant);
+      pendingPlaceIdRef.current = String(place.id);
       if (typeof window !== 'undefined' && window.history?.replaceState) {
         window.history.replaceState(null, '', buildPlaceUrl(window.location, String(place.id)));
       }
@@ -679,6 +685,7 @@ export function AppPlan({ variant = PLAN_VARIANT }) {
    */
   const closePlace = useCallback(() => {
     setSelectedPlace(null);
+    pendingPlaceIdRef.current = null;
     if (typeof window !== 'undefined' && window.history?.replaceState) {
       window.history.replaceState(null, '', buildPlaceUrl(window.location, ''));
     }
@@ -709,11 +716,17 @@ export function AppPlan({ variant = PLAN_VARIANT }) {
    * L'écriture immédiate reste utile — elle suffit quand aucune surcouche n'est ouverte, par
    * exemple en cliquant directement sur la carte. Cet effet ne fait que la rétablir quand une
    * fermeture de feuille vient de l'emporter.
+   *
+   * Le recul arrive quelques millisecondes après le choix, donc **pendant** le zoom vers un lieu
+   * dessiné : `selectedPlace` vaut encore l'ancien lieu, ou aucun. `pendingPlaceIdRef` passe
+   * donc avant la sélection — sans lui, l'adresse restait sans lieu ou nommait le précédent.
    */
   useEffect(() => {
+    // La sélection a rejoint le choix : c'est elle qui fait foi désormais.
+    pendingPlaceIdRef.current = null;
     if (typeof window === 'undefined' || !window.history?.replaceState) return undefined;
     const syncPlaceParam = () => {
-      const wanted = selectedPlace ? String(selectedPlace.id) : '';
+      const wanted = pendingPlaceIdRef.current ?? (selectedPlace ? String(selectedPlace.id) : '');
       if (readPlaceIdFromLocation(window.location.search) === wanted) return;
       window.history.replaceState(null, '', buildPlaceUrl(window.location, wanted));
     };
@@ -1084,6 +1097,7 @@ export function AppPlan({ variant = PLAN_VARIANT }) {
       setInnovationsOpen(false);
       setQuery('');
       setSelectedPlace(null);
+      pendingPlaceIdRef.current = null;
       setChosenCategoryIds(null);
       resetForMapChange();
       resetGuidanceRef.current?.();
