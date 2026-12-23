@@ -31,10 +31,7 @@ describe('une seule copie dans src/', () => {
   });
 
   it('lecture du retour OAuth dans le fragment', () => {
-    expect(filesMatching(/\.get\('oauth_error'\)/)).toEqual([
-      'gl/utils/glAppShellHelpers.js', // G&L : bascule prévue en vague B du même chantier
-      'shared/platform/oauthHash.js',
-    ]);
+    expect(filesMatching(/\.get\('oauth_error'\)/)).toEqual(['shared/platform/oauthHash.js']);
   });
 
   it('clé de compte de la session stockée (repli « token:… » écarté)', () => {
