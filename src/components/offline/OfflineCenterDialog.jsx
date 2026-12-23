@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { DialogShell } from '../../shared/components/DialogShell.jsx';
+import { copyTextToClipboard } from '../../shared/platform/clipboardText.js';
 import { useDialogA11y } from '../../shared/platform/useDialogA11y';
 import { useAppDialogs } from '../../shared/components/AppDialogsProvider.jsx';
 import {
@@ -66,10 +67,9 @@ function OutboxList({ entries, onToast }) {
     return <p className="offline-center__empty">Rien en attente : tout est envoyé ✓</p>;
   }
   const copy = async (entry) => {
-    try {
-      await navigator.clipboard.writeText(entry.detail || '');
+    if (await copyTextToClipboard(entry.detail)) {
       setCopiedKey(entry.key);
-    } catch {
+    } else {
       onToast?.('Copie impossible : sélectionne le texte pour le copier à la main.');
     }
   };

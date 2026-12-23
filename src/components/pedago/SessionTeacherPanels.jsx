@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { api } from '../../services/api.js';
+import { copyTextToClipboard } from '../../shared/platform/clipboardText.js';
 import { Button } from '../../shared/ui/Button.jsx';
 
 function formatDate(iso) {
@@ -15,6 +16,7 @@ export function SessionSharePanel({ session, onClose }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -32,12 +34,9 @@ export function SessionSharePanel({ session, onClose }) {
 
   async function copyLink() {
     if (!data?.link) return;
-    try {
-      await navigator.clipboard.writeText(data.link);
-      setCopied(true);
-    } catch {
-      setCopied(false);
-    }
+    const ok = await copyTextToClipboard(data.link);
+    setCopied(ok);
+    setCopyFailed(!ok);
   }
 
   return (
@@ -66,6 +65,11 @@ export function SessionSharePanel({ session, onClose }) {
             width={200}
             height={200}
           />
+          {copyFailed && (
+            <p className="form-error" role="alert">
+              Copie impossible : sélectionnez le lien ci-dessus pour le copier à la main.
+            </p>
+          )}
           <div className="pedago-sessions__card-actions">
             <Button type="button" variant="primary" onClick={copyLink}>
               {copied ? 'Lien copié' : 'Copier le lien'}
