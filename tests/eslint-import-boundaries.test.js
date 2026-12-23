@@ -69,6 +69,23 @@ test('liste des violations recensées = état du code (ni périmée, ni incompl�
   assert.deepEqual(unlisted, [], 'nouvelles violations : à corriger (pas à ajouter à la liste)');
 });
 
+test('ESLint : src/shared n’importe aucun dossier produit, plans compris', async () => {
+  const eslint = new ESLint({ cwd: ROOT });
+  const isolationErrors = async (filePath, spec) => {
+    const [res] = await eslint.lintText(`import X from '${spec}';\nexport default X;\n`, {
+      filePath: abs(filePath),
+    });
+    return res.messages.filter((m) => m.ruleId === 'no-restricted-imports' && m.severity === 2)
+      .length;
+  };
+  for (const dir of ['components', 'gl', 'plan', 'staff', 'enov']) {
+    assert.equal(await isolationErrors('src/shared/x.js', `../${dir}/y.js`), 1, dir);
+    assert.equal(await isolationErrors('src/shared/ui/X.jsx', `../../${dir}/y.js`), 1, dir);
+  }
+  // `src/shared/enov/` est du code partagé, pas la surface `src/enov/`.
+  assert.equal(await isolationErrors('src/shared/ui/X.jsx', '../enov/enovSpaceTypes.js'), 0);
+});
+
 test('ESLint : nouvelle violation en erreur, violation recensée en avertissement', async () => {
   const eslint = new ESLint({ cwd: ROOT });
   const [fresh] = await eslint.lintText(
