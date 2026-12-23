@@ -3,18 +3,9 @@ import {
   GL_BRAND_COLOR_KEYS,
   GL_BRAND_COLOR_LABELS,
 } from '../utils/glBrandTheme.js';
+import { normalizeHexInput } from '../../shared/brand/hexColorInput.js';
+import { isValidHexColor } from '../../shared/glMarkerBackgroundsCore.js';
 import { GLButton } from './ui/GLButton.jsx';
-
-function isValidHexColor(value) {
-  return /^#[0-9a-f]{6}$/i.test(String(value || '').trim());
-}
-
-function normalizeHexInput(value) {
-  const raw = String(value || '').trim();
-  if (!raw) return '';
-  if (raw.startsWith('#')) return raw.slice(0, 7);
-  return `#${raw}`.slice(0, 7);
-}
 
 export function GLBrandColorEditor({
   value,

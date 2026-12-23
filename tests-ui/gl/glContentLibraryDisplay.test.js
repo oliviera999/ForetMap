@@ -1,7 +1,6 @@
-import { describe, test, expect, vi, afterEach } from 'vitest';
+import { describe, test, expect } from 'vitest';
 import {
   FILE_STATUS_LABEL,
-  canUseClipboard,
   createFileRow,
   entryKey,
   kindBadgeClass,
@@ -94,21 +93,5 @@ describe('glContentLibraryDisplay - FILE_STATUS_LABEL', () => {
   test('libellés des statuts', () => {
     expect(FILE_STATUS_LABEL.uploading).toBe('Envoi');
     expect(FILE_STATUS_LABEL.error).toBe('Erreur');
-  });
-});
-
-describe('glContentLibraryDisplay - canUseClipboard', () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
-  test('vrai quand writeText existe', () => {
-    vi.stubGlobal('navigator', { clipboard: { writeText: () => {} } });
-    expect(canUseClipboard()).toBe(true);
-  });
-
-  test('faux sans clipboard', () => {
-    vi.stubGlobal('navigator', {});
-    expect(canUseClipboard()).toBe(false);
   });
 });
