@@ -41,11 +41,19 @@ choisissez pas pour une partie.
 
 ### L'Histoire d'un chapitre
 
-La page « Le récit » (onglet « Le carnet ») raconte le chapitre, avec ses images et leurs légendes : une scène citée
-par son nom dans le texte s'affiche à sa place, légendée ; sans scène citée, les images forment une galerie en fin de
-page. L'épilogue est réservé au prof.
+En « Tenir à deux », le récit se raconte **en planches**, à la projection : une image entière et une ou deux phrases,
+en trois moments. _Ouverture_ au premier tour ; _En route_ au tour 3 (au premier monde, au premier tour joué avec le voile) ;
+_Au camp_ quand toutes les équipes y sont, ou quand le chapitre se clôt. Au premier monde, deux pages de Sélène s'y lisent en entier, à
+voix haute, à l'ouverture et au camp. Un moment montré ou passé ne revient pas tout seul ; « Montrer », sur votre console, le rejoue.
 
-Chaque élève **valide l'Histoire lui-même, depuis son compte** (pas depuis la tablette d'équipe), en répondant à une
+La page « Le récit » (onglet « Le carnet ») garde les planches des moments déjà ouverts, l'une sous l'autre, image et
+texte. Les moments à venir n'y sont pas annoncés. Elle ne porte pas de bouton « J'ai lu » : le récit se lit ensemble.
+
+Au jeu classique, et pour un chapitre sans planches, la page « Le récit » raconte le chapitre en un long texte, avec
+ses images et leurs légendes : une scène citée par son nom dans le texte s'affiche à sa place, légendée ; sans scène
+citée, les images forment une galerie en fin de page. L'épilogue est réservé au prof.
+
+Là, chaque élève **valide l'Histoire lui-même, depuis son compte** (pas depuis la tablette d'équipe), en répondant à une
 question tirée du texte, même si l'histoire a été lue en classe. Avant de répondre, l'écran prévient du délai
 d'attente en cas d'erreur ; après une erreur, il dit « Pas encore » et l'heure à laquelle réessayer, et le bouton
 revient seul. Après le délai, la question a tourné : jamais deux fois la même de suite (trois questions par
@@ -183,7 +191,7 @@ une feuille de parchemin, par-dessus l'écran.
 
 ### « J'ai lu », et la question qui conditionne
 
-Une fiche d'espèce, un mot du glossaire, le récit portent un seul bouton, « J'ai lu » ; « Le monde » et
+Une fiche d'espèce, un mot du glossaire, le récit d'un chapitre sans planches portent un seul bouton, « J'ai lu » ; « Le monde » et
 les biomes n'en portent pas. Une page se valide en gardant une phrase, ou en répondant à sa question. L'admin peut exiger une question réussie avant cette validation (conditionnement par question, onglet « Contenus »). Une mauvaise réponse ne coûte
 aucune ressource ; le délai avant de réessayer suit le réglage « Délai après une mauvaise réponse à une fiche » (aucun
 par défaut). Étudier entièrement la fiche d'une espèce liée à une page qui dort donne une **piste** : la page se révèle

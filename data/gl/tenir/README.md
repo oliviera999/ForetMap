@@ -64,6 +64,7 @@ n'écrit que les clés absentes ; seul `npm run gl:import:tenir -- --forcer` éc
 | `sorts.json` | `code` (table `gl_spells`) | 25 (19 actifs) + 5 voyageur |
 | `reglages-defaut.json` | clé de réglage `gameplay.tenir_*` | — |
 | `passeur-plateau4.json` | `(plateau, ordre)` | 5 / 7 / 8 / 8 |
+| `recit-planches.json` | `code` (table `gl_tenir_recit_planches`) | 19 : 17 scènes, 2 pages (7 / 4 / 3 / 5) |
 | `defis-cases.json` | `code` (table `gl_tenir_defis_cases`) | 16 (4 par plateau) |
 | `trame-reseaux.json` | `biome` (tables `gl_trame_reseaux`, `gl_trame_cartes`, `gl_trame_liens`) | 8 réseaux, 12 cartes chacun |
 | `trame-fils.json` | `plateau` (tables `gl_trame_fils_cartes`, `gl_trame_fils_liens`) | 4 plateaux, 9 cartes chacun |
@@ -327,6 +328,17 @@ le corbeau n'est nommé que dans le texte d'`ep-VIII-01`, chacune avec sa `justi
 page `ordre` = numéro du tour, modulo la longueur de la liste, sans reprendre une page déjà lue dans
 la partie. Une page marquée `avertissement` nomme le corbeau dans son **titre** : l'afficher sans
 titre côté élève, ou la passer.
+
+## `recit-planches.json`
+
+`planches[]` : `{ code, plateau, moment, ordre, scene, texte }` ou `{ code, plateau, moment, ordre, feuillet_code }`
+(chantier « pages », lot recit-1, `DEC-167`, `DEC-170`). Trois moments par monde : `ouverture` (premier tour),
+`route` (tour 3 ; au plateau 1, la séance où le voile s'ouvre), `camp`. Une planche porte **une scène et son texte, ou
+une page**, jamais les deux : la page s'affiche en entier et se lit à voix haute (« Lue par le Passeur »).
+`scene` : clé d'image de la médiathèque (`recit_0N-chapN_*`), dans la liste relue de
+`tests/content/gl-recit-planches.test.js` ; une image absente laisse le texte seul. `texte` : une ou deux phrases,
+apostrophe typographique, aucune des chaînes interdites. `ordre` : 1, 2, 3… sans trou dans un moment. Changer un texte
+change ce qui se rejoue, jamais les moments déjà ouverts d'une partie (`gl_game_recit_moments`).
 
 ## `defis-cases.json`
 

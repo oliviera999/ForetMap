@@ -1,0 +1,39 @@
+/*
+ * Les jetons des pages à la projection (chantier G&L « pages », lot recit-1) : ce que la feuille
+ * du jeu ne disait pas. Chargée à la demande avec `projection/GLProjectionCarnet.jsx` ; les
+ * jetons eux-mêmes (dort, trouvée, tenue, pâlie) restent dans `gl-tenir.css`.
+ *
+ * Deux signes en plus de la couleur, pour le vert et le bleu : le jeton tenu porte un trait blanc ;
+ * une page révélée par une piste, un pointillé doré.
+ */
+.gl-projection__jeton--piste {
+  border-style: dashed;
+  border-color: var(--gl-laiton-bord, var(--gl-color-accent));
+  background: transparent;
+}
+.gl-projection__jeton--tenue > span {
+  box-sizing: border-box;
+  width: 0.2em;
+  height: 0.8em;
+  margin: 0.23em auto;
+  border-radius: 0.1em;
+  background: var(--surface-plain);
+}
+
+/* Sur la carte plein écran : une bande sous le texte, au-dessus des boutons. */
+.gl-projection__pages-carte {
+  display: grid;
+  gap: 0.3em;
+  padding-top: 0.4em;
+  border-top: 1px solid var(--gl-filet, var(--gl-border));
+  text-align: center;
+}
+.gl-projection__pages-carte h3 {
+  display: inline;
+  margin-inline-end: 0.4em;
+  font-size: 1em;
+  line-height: 1.6;
+}
+.gl-projection__pages-carte p {
+  margin: 0;
+}

@@ -37,12 +37,14 @@ export const LUMIERE_ATTENTE_MAX_MS = 10000;
  * @param {boolean} [p.pret] la projection a lu la partie et le tour
  * @param {Array<object>} [p.events] évènements servis à la projection
  * @param {{ active?: boolean, total?: number, palier?: number }|null} [p.lumiere] `tour.lumiere`
+ * @param {boolean} [p.suspendu] le récit se joue (lot recit-1) : le moment attend sans être oublié
  * @param {object} [p.queue] file des surcouches (tests)
  */
 export function GLProjectionLumiere({
   pret = false,
   events = [],
   lumiere = null,
+  suspendu = false,
   queue = glOverlayQueue,
 }) {
   const reduit = usePrefersReducedMotion();
@@ -70,11 +72,11 @@ export function GLProjectionLumiere({
   const idCourant = courant?.id ?? null;
   // Montré : il se ferme seul au bout de 6 s. En attente de sa place : oublié passé dix secondes.
   useEffect(() => {
-    if (idCourant == null) return undefined;
+    if (idCourant == null || (suspendu && !visible)) return undefined;
     const delai = visible ? LUMIERE_MOMENT_MS : LUMIERE_ATTENTE_MAX_MS;
     const timer = setTimeout(() => setCourant((c) => (c?.id === idCourant ? null : c)), delai);
     return () => clearTimeout(timer);
-  }, [idCourant, visible]);
+  }, [idCourant, visible, suspendu]);
 
   const vignettes = useMemo(() => {
     if (!courant) return [];

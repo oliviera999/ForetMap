@@ -2,7 +2,7 @@
 
 /**
  * Audit G&L du 03/12/2026, C32 : `syncTenirCatalogues` n'avait aucun `try` autour d'un fichier.
- * Une erreur sur `sorts` (2ᵉ des 19 fichiers : dépassement d'attente de verrou 1205 sur le
+ * Une erreur sur `sorts` (2ᵉ des 20 fichiers : dépassement d'attente de verrou 1205 sur le
  * `FOR UPDATE` de `gl_spells`, ou JSON illisible) arrêtait tout : les 17 fichiers suivants non
  * synchronisés, aucune empreinte mémorisée (même pas celle de `reglages-defaut`, déjà écrit),
  * rapport inchangé, 500 au bouton. Désormais : statut `erreur` pour ce fichier, les autres

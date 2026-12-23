@@ -960,6 +960,36 @@ def check_defis_cases(d, rep):
                     rep.err(f"{name} {code}: {champ} vide")
 
 
+def check_recit(d, rep):
+    """Récit en planches (lot recit-1) : trois moments par monde, une scène ou une page."""
+    name = "recit-planches.json"
+    data = load(d, name, rep)
+    if not data:
+        return
+    items = data.get("planches")
+    if not isinstance(items, list):
+        rep.err(f"{name}: `planches` doit être une liste")
+        return
+    codes, moments = set(), {}
+    for p in items:
+        code = str(p.get("code", "?"))
+        if code in codes:
+            rep.err(f"{name} {code}: code en double")
+        codes.add(code)
+        if p.get("plateau") not in (1, 2, 3, 4) or p.get("moment") not in ("ouverture", "route", "camp"):
+            rep.err(f"{name} {code}: plateau ou moment inconnu")
+        moments.setdefault((p.get("plateau"), p.get("moment")), []).append(p.get("ordre"))
+        if bool(p.get("scene")) == bool(p.get("feuillet_code")):
+            rep.err(f"{name} {code}: une scène ou une page, jamais les deux")
+        if bool(p.get("scene")) != bool(str(p.get("texte") or "").strip()):
+            rep.err(f"{name} {code}: un texte avec une scène, aucun avec une page")
+    for pl in (1, 2, 3, 4):
+        for m in ("ouverture", "route", "camp"):
+            ordres = moments.get((pl, m), [])
+            if not ordres or ordres != list(range(1, len(ordres) + 1)):
+                rep.err(f"{name}: plateau {pl}, moment {m} : ordre {ordres}")
+
+
 def check_forbidden_everywhere(d, rep):
     for fname in sorted(os.listdir(d)):
         if not fname.endswith(".json"):
@@ -1036,6 +1066,7 @@ def main(argv):
     check_reglages(d, rep)
     check_passeur(d, rep, use_db)
     check_defis_cases(d, rep)
+    check_recit(d, rep)
     check_forbidden_everywhere(d, rep)
     if not os.path.isfile(os.path.join(d, "README.md")):
         rep.err("README.md absent")

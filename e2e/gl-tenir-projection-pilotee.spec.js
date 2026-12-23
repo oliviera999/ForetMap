@@ -3,6 +3,7 @@ const db = require('../database');
 const { createTenirGame, importExempleChasse } = require('../tests/helpers/glTenirFixtures');
 const { mountGlSession } = require('./fixtures/gl.fixture');
 const { servirPlateau } = require('./fixtures/gl-plateau.fixture');
+const { passerLeRecit } = require('./fixtures/gl-recit.fixture');
 
 // Plan « le tour au tableau » (14/12/2026), lot L6 — projection pilotée depuis le poste du prof.
 //
@@ -37,6 +38,7 @@ async function preparer(page) {
     }
   });
   await servirPlateau(page);
+  await passerLeRecit(page);
 }
 
 /** Recharge la page jusqu'à ce que l'attente passe (le temps réel peut tarder sous charge). */

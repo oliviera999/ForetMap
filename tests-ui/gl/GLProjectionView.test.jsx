@@ -69,6 +69,11 @@ import {
   QUESTION_POSEE_MAX_MS,
   titreDeProjection,
 } from '../../src/gl/components/tenir/GLProjectionView.jsx';
+import {
+  LEGENDE_JETONS,
+  pageEtatLabel,
+  pageEtatLigne,
+} from '../../src/gl/components/tenir/projection/GLProjectionCarnet.jsx';
 import { findForbiddenString } from '../../src/shared/glGardeFousCore.js';
 import { GL_PROJECTION_SON_KEY } from '../../src/gl/components/MusicPlayer.jsx';
 import { GL_TEMPS_REEL_REFUSE } from '../../src/gl/constants/tempsReel.js';
@@ -402,6 +407,7 @@ describe('GLProjectionView', () => {
       passeur = null,
       lumiere = null,
       tourEnPlus = {},
+      vueEnPlus = {},
     } = {}) =>
       apiGlMock.mockImplementation((path) => {
         if (path === '/api/gl/games/9') {
@@ -448,6 +454,7 @@ describe('GLProjectionView', () => {
             ],
             lumiere,
             sablier: { phase: { secondes: 300, restantSecondes: 120, enPause: true } },
+            ...vueEnPlus,
           });
         }
         if (path === '/api/gl/games/9/chasse') {
@@ -577,6 +584,14 @@ describe('GLProjectionView', () => {
       expect(screen.queryByTestId('gl-projection-board')).toBeNull();
       expect(screen.queryByTestId('gl-projection-cote')).toBeNull();
       expect(screen.queryByTestId('gl-projection-faits')).toBeNull();
+      // Les jetons et leur légende (lot recit-1) ; pas de page offerte à dire ici.
+      const pages = within(carte).getByTestId('gl-projection-pages-carte');
+      expect(within(pages).getAllByTestId('gl-projection-jeton')).toHaveLength(3);
+      expect(within(pages).getByTestId('gl-projection-legende').textContent).toBe(LEGENDE_JETONS);
+      expect(LEGENDE_JETONS).toBe(
+        'Pointillé : elle dort · vert : trouvée · bleu : tenue · gris : pâlie',
+      );
+      expect(screen.queryByTestId('gl-projection-pages-offertes')).toBeNull();
       // Le bandeau reste : la classe lit « Tour terminé ».
       expect(screen.getByTestId('gl-projection-tour').textContent).toContain('Tour 3 · Terminé');
       // En bas à droite du parchemin : « Voir le plateau » (projection-4, étape 9).
@@ -675,7 +690,17 @@ describe('GLProjectionView', () => {
     });
 
     test('au camp : la carte du camp d’office — le monde, la page du jour, « Ce qui change » (projection-4)', async () => {
-      partie({ phase: 'clos', status: 'ended', passeur: PAGE });
+      partie({
+        phase: 'clos',
+        status: 'ended',
+        passeur: PAGE,
+        vueEnPlus: {
+          pagesOffertes: [
+            { titre: 'Le nid', equipe: 'Les Racines' },
+            { titre: 'La fourmi', equipe: 'Les Crinières' },
+          ],
+        },
+      });
       render(<GLProjectionView gameId={9} token="t" />);
       const carte = await screen.findByTestId('gl-projection-camp');
       expect(screen.queryByTestId('gl-projection-accroche')).toBeNull();
@@ -685,6 +710,11 @@ describe('GLProjectionView', () => {
         'Premier monde · Tropiques africains',
       );
       expect(carte.textContent).toContain('Le chemin continue.');
+      // Lot recit-1 : les jetons, leur légende, et les pages offertes à la caravane.
+      expect(screen.getByTestId('gl-projection-legende').textContent).toBe(LEGENDE_JETONS);
+      expect(screen.getByTestId('gl-projection-pages-offertes').textContent).toBe(
+        'Pages offertes à la caravane : « Le nid », par Les Racines · « La fourmi », par Les Crinières.',
+      );
       // « Ce qui change » est passé du pied « faits » à la carte du camp.
       await waitFor(() =>
         expect(

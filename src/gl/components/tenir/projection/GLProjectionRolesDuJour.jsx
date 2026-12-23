@@ -50,6 +50,8 @@ function dansLOrdre(equipes, ordre) {
  * @param {Array<object>} [p.equipesDuTour] `tour.teams` (rôles du jour, effectif)
  * @param {Array<object>} [p.teams] équipes de la partie (mascotte, couleur)
  * @param {boolean} [p.fermable] projection pilotée : un toucher ferme le moment
+ * @param {boolean} [p.suspendu] le récit se joue (lot recit-1) : les rôles cèdent la place, puis
+ *   reviennent
  * @param {object} [p.queue] file des surcouches (tests)
  */
 export function GLProjectionRolesDuJour({
@@ -57,6 +59,7 @@ export function GLProjectionRolesDuJour({
   equipesDuTour = [],
   teams = [],
   fermable = false,
+  suspendu = false,
   queue = glOverlayQueue,
 }) {
   const assets = useGlAssetsReady();
@@ -64,7 +67,7 @@ export function GLProjectionRolesDuJour({
   // Le tour dont le moment a été fermé d'un toucher (ou d'office par la file) : il ne revient pas.
   const [fermeAuTour, setFermeAuTour] = useState(null);
   const actif = rolesDuJourAMontrer({ round, equipesDuTour }) && fermeAuTour !== cleTour;
-  const visible = useGlOverlay('moment', actif, {
+  const visible = useGlOverlay('moment', actif && !suspendu, {
     onEvict: () => setFermeAuTour(cleTour),
     queue,
   });

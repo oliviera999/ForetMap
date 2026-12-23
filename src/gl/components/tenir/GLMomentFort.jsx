@@ -133,6 +133,8 @@ let sequence = 0;
  * @param {boolean} [p.questionOuverte] une question de case est posée
  * @param {boolean} [p.active] table de jeu allumée
  * @param {object|null} [p.monde] monde en cours (`mondeEnCours`) : la scène du camp
+ * @param {boolean} [p.suspendu] le récit se joue (lot recit-1) : un moment né pendant ses planches
+ *   attend sa place sans être oublié
  * @param {object} [p.queue] file des surcouches (tests)
  */
 export function GLMomentFort({
@@ -146,6 +148,7 @@ export function GLMomentFort({
   questionOuverte = false,
   active = true,
   monde = null,
+  suspendu = false,
   queue = glOverlayQueue,
 }) {
   const reduit = usePrefersReducedMotion();
@@ -186,12 +189,12 @@ export function GLMomentFort({
 
   // Montré : il se ferme seul au bout de sa durée. En attente : oublié passé dix secondes.
   useEffect(() => {
-    if (idCourant == null) return undefined;
+    if (idCourant == null || (suspendu && !visible)) return undefined;
     const retirer = () => setFile((f) => f.filter((m) => m.id !== idCourant));
     const delai = visible ? duree : MOMENT_ATTENTE_MAX_MS;
     const timer = setTimeout(retirer, delai);
     return () => clearTimeout(timer);
-  }, [idCourant, visible, duree]);
+  }, [idCourant, visible, duree, suspendu]);
 
   if (!active || !courant || !visible) return null;
   return (

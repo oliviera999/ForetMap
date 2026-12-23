@@ -52,6 +52,12 @@ Une douzaine de minutes de jeu, puis l'activité du jour.
 
 ### 1. Le tour s'ouvre (une minute) · « Ouvrir le tour »
 
+- **Le récit d'abord, s'il y en a un.** Au premier tour, puis au milieu du voyage, la projection montre quelques
+  planches : une image, une ou deux phrases à lire à voix haute. « Suite » (un clic, la barre d'espace ou une flèche)
+  avance ; « Passer » referme. Au premier monde, l'ouverture compte trois planches et une page de Sélène : deux
+  minutes environ. Le tour est déjà ouvert : une tablette peut jouer pendant ce temps, et une question ferme la planche.
+- **Puis la phrase gardée**, dès le tour 2 : la phrase que la classe a le plus gardée dans les pages de Sélène, vingt
+  secondes, ou un clic. Jamais un nombre ni un prénom ; si peu d'élèves en ont gardé une, rien ne s'affiche.
 - L'ordre des équipes est fixé : la plus en retard joue d'abord. Dès le tour 2, une équipe seule en dernière place
   est poussée de trois cases par le vent ; sa carte dit « Porté par le vent : la case ne joue pas. ». Si le vent la
   pose au camp, c'est une arrivée : la phrase ne s'affiche pas, « un seul dé » s'efface, et la première équipe au camp
@@ -121,7 +127,7 @@ d'Olu ? », toucher le nom de l'équipe qui l'a trouvée (la correction s'affich
 ### 4. Tour terminé (trente secondes) · « Clore le tour »
 
 - La projection passe sur **« À la prochaine séance »** : la page du jour et les défis à préparer (jamais un indice de
-  page). Laissez-la pendant l'activité (« Voir le plateau » revient au plateau).
+  page), et les pages de la caravane en jetons, avec leur légende. Laissez-la pendant l'activité (« Voir le plateau » revient au plateau).
 - Une équipe qui finit l'activité en avance peut jouer aux **défis de la Trame** sur sa tablette.
 
 ### 5. Fin de l'activité (une minute)
@@ -191,7 +197,8 @@ une Cordée offerte.
   « Ouvrir l'enveloppe » au moment où la classe ouvre la vraie. Au camp du plateau 4 : faire souffler sur la plaque.
   En juin : « Ouvrir le double fond », et lire la lettre.
 - **Créer un nouveau lien de projection** (la clôture ferme l'ancien) pour montrer « Ce qui change » au prochain
-  chapitre : le peuple de chacun, ses nouveaux sorts, ce que le plateau apporte.
+  chapitre : le peuple de chacun, ses nouveaux sorts, ce que le plateau apporte ; et les pages offertes à la caravane,
+  avec l'équipe qui les a données.
 - Un défi de case resté sans décision s'annule sans effet.
 - Télécharger les exports (Team Spirit, badges) ; au chapitre 1, ouvrir le **test « après »** sur olution.
   L'export Team Spirit s'ouvre sur une ligne d'avertissement : la colonne « equipe » donne l'équipe **actuelle** de
