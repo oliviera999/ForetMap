@@ -7,7 +7,7 @@ import { getRoleTerms } from '../../utils/n3-terminology';
 import { useDialogA11y } from '../../shared/platform/useDialogA11y';
 import { disarmNativeFilePickerGuard } from '../../shared/platform/overlayHistory';
 import { nextLivingBeingsFromMultiSelect } from '../../utils/livingBeings';
-import { DialogShell } from '../DialogShell';
+import { DialogShell } from '../../shared/components/DialogShell.jsx';
 import { MarkdownTextarea } from '../MarkdownTextarea.jsx';
 import { TaskFormImageField } from './TaskFormImageField.jsx';
 import { TaskFormReferentsField } from './TaskFormReferentsField.jsx';

@@ -13,7 +13,7 @@ import { useCallback } from 'react';
 import { TimedToast } from '../../shared/components/TimedToast.jsx';
 import { DeepLinkShareFooter } from '../../shared/components/CopyDeepLinkButton.jsx';
 import { useExitAnimation } from '../../shared/hooks/useExitAnimation.js';
-import { DialogShell } from '../DialogShell';
+import { DialogShell } from '../../shared/components/DialogShell.jsx';
 import { ContextComments } from '../context-comments';
 import { ZoneTasksStudentPanel, ZoneTasksTeacherPanel } from './ZoneTasksPanel.jsx';
 import { ZoneTutorialsTeacherPanel } from './ZoneTutorialsPanel.jsx';

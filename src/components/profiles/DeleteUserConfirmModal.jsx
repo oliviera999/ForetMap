@@ -1,4 +1,4 @@
-import { DialogShell } from '../DialogShell';
+import { DialogShell } from '../../shared/components/DialogShell.jsx';
 
 /**
  * Modale de confirmation « Supprimer le/la … » (administration des profils).

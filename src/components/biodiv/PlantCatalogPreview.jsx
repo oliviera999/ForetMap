@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { DialogShell } from '../DialogShell';
+import { DialogShell } from '../../shared/components/DialogShell.jsx';
 import { MarkdownContent } from '../MarkdownContent.jsx';
 import { ContextComments } from '../context-comments';
 import { CatalogRemarksSection } from '../map-views';

@@ -8,7 +8,7 @@ import {
   isLikelyNetworkTransportFailure,
 } from '../services/api';
 import { AttachmentImagesPicker } from './attachment-images-picker';
-import { DialogShell } from './DialogShell';
+import { DialogShell } from '../shared/components/DialogShell.jsx';
 import { MarkdownTextarea } from './MarkdownTextarea.jsx';
 import { PlantDiscoveryObservedCounts } from './PlantDiscoveryObservedCounts.jsx';
 import { LearningAcknowledgeButton } from '../shared/components/LearningAcknowledgeButton.jsx';

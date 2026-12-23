@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { api, saveStoredSession } from '../../services/api';
 import { getRoleTerms } from '../../utils/n3-terminology';
-import { DialogShell } from '../DialogShell';
+import { DialogShell } from '../../shared/components/DialogShell.jsx';
 import { startGoogleAuth } from './startGoogleAuth.js';
 import { TotpChallenge } from './TotpChallenge.jsx';
 import { IconKey } from '../../shared/icons.jsx';

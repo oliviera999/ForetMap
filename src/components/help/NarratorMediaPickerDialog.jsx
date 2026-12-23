@@ -1,4 +1,4 @@
-import { DialogShell } from '../DialogShell';
+import { DialogShell } from '../../shared/components/DialogShell.jsx';
 import { MediaLibraryMenu } from '../MediaLibraryMenu.jsx';
 import { IconImage } from '../../shared/icons.jsx';
 import { brandText } from '../../shared/brand/brandText.js';

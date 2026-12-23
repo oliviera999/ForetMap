@@ -5,7 +5,7 @@ import { useSession } from '../../contexts/SessionContext.jsx';
 import { usePublicSettings } from '../../contexts/PublicSettingsContext.jsx';
 import { TimedToast } from '../../shared/components/TimedToast.jsx';
 import { IconCamera, IconNotebook } from '../../shared/icons.jsx';
-import { DialogShell } from '../DialogShell';
+import { DialogShell } from '../../shared/components/DialogShell.jsx';
 import { SpeciesObservationForm } from './SpeciesObservationForm.jsx';
 import { MySpeciesObservations } from './MySpeciesObservations.jsx';
 import { OBSERVATION_TEXTS as T } from './observationTexts.js';

@@ -7,7 +7,7 @@ import { useGatingSummary } from '../hooks/useGatingSummary';
 import { countGatingStates } from '../shared/utils/learningGatingState';
 import { TutorialPreviewModal, tutorialPreviewPayload } from './TutorialPreviewModal';
 import { ContextComments } from './context-comments';
-import { DialogShell } from './DialogShell';
+import { DialogShell } from '../shared/components/DialogShell.jsx';
 import { MarkdownContent } from './MarkdownContent.jsx';
 import { FixedToast } from '../shared/components/FixedToast.jsx';
 import { useAppDialogs } from '../shared/components/AppDialogsProvider.jsx';

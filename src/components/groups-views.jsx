@@ -6,7 +6,7 @@ import { HelpPanel } from './HelpPanel';
 import { resolveHelpPanelSection } from '../utils/helpResolve';
 import { usePublicSettings } from '../contexts/PublicSettingsContext.jsx';
 import { useAppDialogs } from '../shared/components/AppDialogsProvider.jsx';
-import { DialogShell } from './DialogShell';
+import { DialogShell } from '../shared/components/DialogShell.jsx';
 import { slugify } from '../utils/slugify';
 import { GROUP_KIND_LABELS } from '../utils/profilesRoleForm.js';
 import {

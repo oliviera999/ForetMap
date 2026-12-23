@@ -13,6 +13,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const path = require('node:path');
 const { ESLint } = require('eslint');
 
@@ -79,10 +80,16 @@ test('ESLint : nouvelle violation en erreur, violation recensée en avertissemen
   assert.equal(freshMsgs[0].ruleId, 'foretmap/import-boundaries');
   assert.equal(freshMsgs[0].severity, 2);
 
-  const [known] = await eslint.lintText(
-    "import DialogShell from '../../../components/DialogShell.jsx';\nexport default DialogShell;\n",
-    { filePath: abs('src/gl/components/app/GLAppShell.jsx') },
-  );
+  // Exemple pris dans la liste elle-même : elle rétrécit à chaque lot, un chemin écrit en dur
+  // cesserait d'être recensé dès sa résorption.
+  if (baseline.violations.length === 0) return;
+  const [from, to] = baseline.violations[0].split(' -> ');
+  const filePath = ['.jsx', '.js'].map((ext) => abs(from + ext)).find((f) => fs.existsSync(f));
+  assert.ok(filePath, `fichier recensé introuvable : ${from}`);
+  const spec = path.relative(path.dirname(filePath), abs(to)).split(path.sep).join('/');
+  const [known] = await eslint.lintText(`import X from '${spec}';\nexport default X;\n`, {
+    filePath,
+  });
   const knownMsgs = known.messages.filter((m) => m.ruleId?.startsWith('foretmap/'));
   assert.equal(knownMsgs.length, 1, JSON.stringify(known.messages));
   assert.equal(knownMsgs[0].ruleId, 'foretmap/import-boundaries-baseline');

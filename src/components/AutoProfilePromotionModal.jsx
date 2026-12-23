@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { DialogShell } from './DialogShell';
+import { DialogShell } from '../shared/components/DialogShell.jsx';
 
 /**
  * Célébration courte après une montée de palier automatique (progression par tâches validées).

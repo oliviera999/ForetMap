@@ -21,7 +21,7 @@ import {
 import { deleteOfflinePhoto, putOfflinePhoto } from '../../utils/offlinePhotoStore.js';
 import { notifyOutboxChanged } from '../../services/offlineOutbox.js';
 import { AuthedImage } from '../AuthedImage.jsx';
-import { DialogShell } from '../DialogShell';
+import { DialogShell } from '../../shared/components/DialogShell.jsx';
 import { MarkdownTextarea } from '../MarkdownTextarea.jsx';
 import { MarkdownContent } from '../MarkdownContent.jsx';
 import { TimedToast } from '../../shared/components/TimedToast.jsx';
