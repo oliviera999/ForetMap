@@ -11,8 +11,11 @@
 
 import { defineEnum, defineSubset } from './enumCore.js';
 
+// `@__PURE__` : une énumération que le navigateur n'utilise pas ne pèse plus dans l'écran de
+// connexion. Le serveur et les tests les construisent toutes, et contrôlent donc chaque liste.
+
 /** Milieu de vie. */
-export const HABITAT_TYPE_ENUM = defineEnum('HABITAT_TYPE_ENUM', {
+export const HABITAT_TYPE_ENUM = /* @__PURE__ */ defineEnum('HABITAT_TYPE_ENUM', {
   values: ['terrestre', 'aquatique', 'les_deux'],
   labels: { terrestre: 'Terrestre', aquatique: 'Aquatique', les_deux: 'Terrestre & aquatique' },
   columns: ['plants.habitat_type'],
@@ -22,7 +25,7 @@ export const HABITAT_TYPE_ENUM = defineEnum('HABITAT_TYPE_ENUM', {
  * Rôle trophique. `detritivore` (migration 295) : l'animal qui fragmente la matière morte,
  * distinct du décomposeur qui la minéralise. L'ordre suit la chaîne de la matière.
  */
-export const TROPHIC_ROLE_ENUM = defineEnum('TROPHIC_ROLE_ENUM', {
+export const TROPHIC_ROLE_ENUM = /* @__PURE__ */ defineEnum('TROPHIC_ROLE_ENUM', {
   values: ['producteur', 'consommateur', 'detritivore', 'decomposeur'],
   labels: {
     producteur: 'Producteur',
@@ -39,7 +42,7 @@ export const TROPHIC_ROLE_ENUM = defineEnum('TROPHIC_ROLE_ENUM', {
  * non vivante (litière, compost) ont aussi leur fiche, parce que le réseau trophique en a
  * besoin.
  */
-export const ENTITY_KIND_ENUM = defineEnum('ENTITY_KIND_ENUM', {
+export const ENTITY_KIND_ENUM = /* @__PURE__ */ defineEnum('ENTITY_KIND_ENUM', {
   values: ['taxon', 'groupe_fonctionnel', 'consortium', 'ressource'],
   labels: {
     taxon: 'Espèce ou groupe d’espèces',
@@ -82,7 +85,7 @@ export function isStudentHiddenEntity(plant) {
 }
 
 /** Cycle de vie. */
-export const LIFE_CYCLE_ENUM = defineEnum('LIFE_CYCLE_ENUM', {
+export const LIFE_CYCLE_ENUM = /* @__PURE__ */ defineEnum('LIFE_CYCLE_ENUM', {
   values: ['annuelle', 'bisannuelle', 'vivace', 'variable'],
   labels: {
     annuelle: 'Annuelle',
@@ -94,7 +97,7 @@ export const LIFE_CYCLE_ENUM = defineEnum('LIFE_CYCLE_ENUM', {
 });
 
 /** Statut biogéographique. */
-export const ORIGIN_STATUS_ENUM = defineEnum('ORIGIN_STATUS_ENUM', {
+export const ORIGIN_STATUS_ENUM = /* @__PURE__ */ defineEnum('ORIGIN_STATUS_ENUM', {
   values: ['indigene', 'introduit', 'envahissant', 'endemique', 'domestique'],
   labels: {
     indigene: 'Indigène',
@@ -107,7 +110,7 @@ export const ORIGIN_STATUS_ENUM = defineEnum('ORIGIN_STATUS_ENUM', {
 });
 
 /** Catégorie de la liste rouge de l'UICN. */
-export const IUCN_STATUS_ENUM = defineEnum('IUCN_STATUS_ENUM', {
+export const IUCN_STATUS_ENUM = /* @__PURE__ */ defineEnum('IUCN_STATUS_ENUM', {
   values: ['EX', 'EW', 'CR', 'EN', 'VU', 'NT', 'LC', 'DD', 'NE'],
   labels: {
     EX: 'EX — Éteinte',
@@ -124,7 +127,7 @@ export const IUCN_STATUS_ENUM = defineEnum('IUCN_STATUS_ENUM', {
 });
 
 /** Gravité du danger, du moins grave au plus grave. */
-export const TOXICITY_LEVEL_ENUM = defineEnum('TOXICITY_LEVEL_ENUM', {
+export const TOXICITY_LEVEL_ENUM = /* @__PURE__ */ defineEnum('TOXICITY_LEVEL_ENUM', {
   values: ['aucune', 'irritation', 'toxique', 'mortel'],
   labels: {
     aucune: 'Aucun danger connu',
@@ -136,7 +139,7 @@ export const TOXICITY_LEVEL_ENUM = defineEnum('TOXICITY_LEVEL_ENUM', {
 });
 
 /** Voies d'exposition (SET). */
-export const HAZARD_EXPOSURE_ENUM = defineEnum('HAZARD_EXPOSURE_ENUM', {
+export const HAZARD_EXPOSURE_ENUM = /* @__PURE__ */ defineEnum('HAZARD_EXPOSURE_ENUM', {
   values: [
     'ingestion',
     'contact',
@@ -157,7 +160,7 @@ export const HAZARD_EXPOSURE_ENUM = defineEnum('HAZARD_EXPOSURE_ENUM', {
 });
 
 /** Risques sanitaires (SET) : l'espèce est porteuse, pas toxique. */
-export const HEALTH_RISK_ENUM = defineEnum('HEALTH_RISK_ENUM', {
+export const HEALTH_RISK_ENUM = /* @__PURE__ */ defineEnum('HEALTH_RISK_ENUM', {
   values: [
     'rage',
     'tetanos',
@@ -200,7 +203,7 @@ export const HEALTH_RISK_ENUM = defineEnum('HEALTH_RISK_ENUM', {
  * en prod sans migration, reprise par la migration `reprise_derive_schema`. `feral` = forme
  * domestique retournée à la vie libre ; NULL = non renseigné.
  */
-export const DOMESTICATION_ENUM = defineEnum('DOMESTICATION_ENUM', {
+export const DOMESTICATION_ENUM = /* @__PURE__ */ defineEnum('DOMESTICATION_ENUM', {
   values: ['sauvage', 'semi_domestique', 'domestique', 'feral'],
   labels: {
     sauvage: 'Sauvage',
@@ -212,7 +215,7 @@ export const DOMESTICATION_ENUM = defineEnum('DOMESTICATION_ENUM', {
 });
 
 /** Type d'interaction biotique (réseau trophique). */
-export const INTERACTION_TYPE_ENUM = defineEnum('INTERACTION_TYPE_ENUM', {
+export const INTERACTION_TYPE_ENUM = /* @__PURE__ */ defineEnum('INTERACTION_TYPE_ENUM', {
   values: [
     'pollinisation',
     'herbivorie',
@@ -346,7 +349,7 @@ export const CYCLE4_ONLY_INTERACTION_TYPE_ENUM = defineSubset(
 );
 
 /** Niveau de preuve d'une interaction. */
-export const EVIDENCE_LEVEL_ENUM = defineEnum('EVIDENCE_LEVEL_ENUM', {
+export const EVIDENCE_LEVEL_ENUM = /* @__PURE__ */ defineEnum('EVIDENCE_LEVEL_ENUM', {
   values: ['bibliographie', 'observe_site', 'hypothese'],
   labels: {
     bibliographie: 'Documenté',
@@ -357,7 +360,7 @@ export const EVIDENCE_LEVEL_ENUM = defineEnum('EVIDENCE_LEVEL_ENUM', {
 });
 
 /** Efficacité d'un pollinisateur (type `pollinisation` seulement). */
-export const POLLINATION_EFFICACY_ENUM = defineEnum('POLLINATION_EFFICACY_ENUM', {
+export const POLLINATION_EFFICACY_ENUM = /* @__PURE__ */ defineEnum('POLLINATION_EFFICACY_ENUM', {
   values: ['efficace', 'accessoire', 'visiteur', 'voleur_nectar'],
   labels: {
     efficace: 'Pollinisateur efficace',
@@ -369,7 +372,7 @@ export const POLLINATION_EFFICACY_ENUM = defineEnum('POLLINATION_EFFICACY_ENUM',
 });
 
 /** Statut phénologique d'une espèce sur une carte. */
-export const PRESENCE_STATUS_ENUM = defineEnum('PRESENCE_STATUS_ENUM', {
+export const PRESENCE_STATUS_ENUM = /* @__PURE__ */ defineEnum('PRESENCE_STATUS_ENUM', {
   values: [
     'resident',
     'nicheur_migrateur',
@@ -392,7 +395,7 @@ export const PRESENCE_STATUS_ENUM = defineEnum('PRESENCE_STATUS_ENUM', {
 });
 
 /** Mode de contact sur le terrain (SET). */
-export const DETECTION_MODE_ENUM = defineEnum('DETECTION_MODE_ENUM', {
+export const DETECTION_MODE_ENUM = /* @__PURE__ */ defineEnum('DETECTION_MODE_ENUM', {
   values: ['vue', 'chant', 'trace', 'indice', 'nocturne'],
   labels: {
     vue: 'Vue',
@@ -406,7 +409,7 @@ export const DETECTION_MODE_ENUM = defineEnum('DETECTION_MODE_ENUM', {
 });
 
 /** Fréquence de contact attendue. */
-export const SPECIES_FREQUENCY_ENUM = defineEnum('SPECIES_FREQUENCY_ENUM', {
+export const SPECIES_FREQUENCY_ENUM = /* @__PURE__ */ defineEnum('SPECIES_FREQUENCY_ENUM', {
   values: ['commun', 'regulier', 'occasionnel', 'rare'],
   labels: {
     commun: 'Commun',
@@ -421,19 +424,22 @@ export const SPECIES_FREQUENCY_ENUM = defineEnum('SPECIES_FREQUENCY_ENUM', {
  * Niveau de certitude de la présence sur le site. `confirme_site` est posé par la validation
  * d'une observation d'élève (migration 307, `lib/terrain/observationService.js`).
  */
-export const PRESENCE_VALIDATION_STATUS_ENUM = defineEnum('PRESENCE_VALIDATION_STATUS_ENUM', {
-  values: ['confirme_site', 'attendu', 'a_confirmer', 'documentaire'],
-  labels: {
-    confirme_site: 'Confirmé sur le site',
-    attendu: 'Attendu',
-    a_confirmer: 'À confirmer',
-    documentaire: 'Documentaire',
+export const PRESENCE_VALIDATION_STATUS_ENUM = /* @__PURE__ */ defineEnum(
+  'PRESENCE_VALIDATION_STATUS_ENUM',
+  {
+    values: ['confirme_site', 'attendu', 'a_confirmer', 'documentaire'],
+    labels: {
+      confirme_site: 'Confirmé sur le site',
+      attendu: 'Attendu',
+      a_confirmer: 'À confirmer',
+      documentaire: 'Documentaire',
+    },
+    columns: ['map_species.validation_status'],
   },
-  columns: ['map_species.validation_status'],
-});
+);
 
 /** Rôle d'une photo de fiche (migration 303) : une valeur par ancienne colonne photo. */
-export const PLANT_PHOTO_KIND_ENUM = defineEnum('PLANT_PHOTO_KIND_ENUM', {
+export const PLANT_PHOTO_KIND_ENUM = /* @__PURE__ */ defineEnum('PLANT_PHOTO_KIND_ENUM', {
   values: [
     'photo',
     'photo_species',
@@ -454,7 +460,7 @@ export const PLANT_PHOTO_KIND_ENUM = defineEnum('PLANT_PHOTO_KIND_ENUM', {
 });
 
 /** Nature d'un nom rattaché à une fiche (migration 304). */
-export const PLANT_NAME_ALIAS_KIND_ENUM = defineEnum('PLANT_NAME_ALIAS_KIND_ENUM', {
+export const PLANT_NAME_ALIAS_KIND_ENUM = /* @__PURE__ */ defineEnum('PLANT_NAME_ALIAS_KIND_ENUM', {
   values: ['nom_secondaire', 'variante', 'synonyme'],
   labels: {
     nom_secondaire: 'Autre nom',
