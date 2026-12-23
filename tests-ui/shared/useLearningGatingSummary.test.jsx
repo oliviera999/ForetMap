@@ -107,4 +107,73 @@ describe('useLearningGatingSummary — rechargement sur changement', () => {
     await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
     await waitFor(() => expect(result.current.summaries.size).toBe(250));
   });
+
+  /** Client dont chaque réponse est livrée à la main, dans l'ordre voulu. */
+  function deferredRequest() {
+    const pending = [];
+    const request = vi.fn(
+      (path) => new Promise((resolve, reject) => pending.push({ path, resolve, reject })),
+    );
+    return { request, pending };
+  }
+
+  const mountRefs = (request, refs) =>
+    renderHook(
+      (props) =>
+        useLearningGatingSummary({
+          request,
+          basePath: '/api/learning/gating/summary',
+          resourceType: 'tutorial',
+          refs: props.refs,
+        }),
+      { initialProps: { refs } },
+    );
+
+  const item = (ref) => ({ items: [{ resource_ref: ref, required: true }] });
+
+  test('réponse périmée : elle n’écrase pas celle de la liste affichée', async () => {
+    const { request, pending } = deferredRequest();
+    const { result, rerender } = mountRefs(request, ['1']);
+    await flush();
+    rerender({ refs: ['2'] });
+    await flush();
+    expect(pending).toHaveLength(2);
+    await act(async () => pending[1].resolve(item('2')));
+    expect([...result.current.summaries.keys()]).toEqual(['2']);
+    // La première liste répond en dernier.
+    await act(async () => pending[0].resolve(item('1')));
+    expect([...result.current.summaries.keys()]).toEqual(['2']);
+  });
+
+  test('échec périmé : il ne vide pas la liste affichée', async () => {
+    const { request, pending } = deferredRequest();
+    const { result, rerender } = mountRefs(request, ['1']);
+    await flush();
+    rerender({ refs: ['2'] });
+    await flush();
+    await act(async () => pending[1].resolve(item('2')));
+    await act(async () => pending[0].reject(new Error('Délai dépassé')));
+    expect([...result.current.summaries.keys()]).toEqual(['2']);
+  });
+
+  test('liste vidée pendant l’appel : la réponse tardive est ignorée', async () => {
+    const { request, pending } = deferredRequest();
+    const { result, rerender } = mountRefs(request, ['1']);
+    await flush();
+    rerender({ refs: [] });
+    await flush();
+    await act(async () => pending[0].resolve(item('1')));
+    expect(result.current.summaries.size).toBe(0);
+  });
+
+  test('réponse périmée entre deux lots : le lot suivant ne part pas', async () => {
+    const { request, pending } = deferredRequest();
+    const refs = Array.from({ length: 250 }, (_, i) => String(i + 1));
+    const { rerender } = mountRefs(request, refs);
+    await flush();
+    rerender({ refs: ['2'] });
+    await flush();
+    await act(async () => pending[0].resolve(item('1')));
+    expect(request).toHaveBeenCalledTimes(2);
+  });
 });

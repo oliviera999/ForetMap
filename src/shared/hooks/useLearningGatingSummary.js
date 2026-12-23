@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { LEARNING_GATING_CHANGED_EVENT } from '../utils/learningGatingEvents.js';
+import { useLatestRequest } from './useLatestRequest.js';
 import { chunkIds, IDS_BATCH_SIZE_DEFAULT, IDS_DEBOUNCE_MS_DEFAULT } from '../utils/chunkIds.js';
 
 /**
@@ -50,7 +51,11 @@ export function useLearningGatingSummary({
     .filter(Boolean)
     .join(',');
 
+  const latestRequest = useLatestRequest();
+
   const load = useCallback(async () => {
+    // Ouvert même sans appel à faire : une liste vidée périme la réponse encore attendue.
+    const isCurrent = latestRequest();
     if (!enabled || !refsKey || !resourceType || typeof request !== 'function') {
       setSummaries(new Map());
       return;
@@ -64,15 +69,16 @@ export function useLearningGatingSummary({
           resourceRefs: batch.join(','),
         });
         const res = await request(`${basePath}?${params.toString()}`);
+        if (!isCurrent()) return;
         for (const item of Array.isArray(res?.items) ? res.items : []) {
           if (item?.resource_ref != null) next.set(String(item.resource_ref), item);
         }
       }
       setSummaries(next);
     } catch (_) {
-      setSummaries(new Map());
+      if (isCurrent()) setSummaries(new Map());
     }
-  }, [request, basePath, resourceType, refsKey, enabled]);
+  }, [latestRequest, request, basePath, resourceType, refsKey, enabled]);
 
   useEffect(() => {
     let cancelled = false;
