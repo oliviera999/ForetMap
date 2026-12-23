@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { AdminSection } from '../components/AdminSection.jsx';
 import { fileToDataUrl } from '../platform/fileToDataUrl.js';
 import { buildExportQuery, buildQuestionsListQuery } from './qcmCatalogPanelQuery.js';
 import { QcmPreviewModal } from './QcmPreviewModal.jsx';
@@ -35,6 +36,8 @@ export function QcmCatalogPanel({
   Input,
   Select,
   classNames = {},
+  /** Identifiant d'une section repliable à état mémorisé (G&L) ; absent : bloc toujours ouvert. */
+  adminSectionId = null,
   showQuestionList = true,
   listMaxItems = null,
   enableAdminFilters = false,
@@ -249,9 +252,8 @@ export function QcmCatalogPanel({
     }
   }
 
-  return (
-    <section className={section}>
-      <h3>{title}</h3>
+  const content = (
+    <>
       <p className={hintClass}>{hint}</p>
       {error ? <p className={errorClass}>{error}</p> : null}
       {info ? <p className={hintClass}>{info}</p> : null}
@@ -413,6 +415,26 @@ export function QcmCatalogPanel({
         onOpenLoreTerm={onOpenLoreTerm}
         glossaryUi={glossaryUi}
       />
+    </>
+  );
+
+  if (adminSectionId) {
+    // Une recherche en cours garde la section ouverte : ses résultats ne se cachent pas.
+    return (
+      <AdminSection
+        id={adminSectionId}
+        title={<h3>{title}</h3>}
+        defaultOpen
+        forceOpen={showQuestionList && search.trim() !== ''}
+      >
+        {content}
+      </AdminSection>
+    );
+  }
+  return (
+    <section className={section}>
+      <h3>{title}</h3>
+      {content}
     </section>
   );
 }

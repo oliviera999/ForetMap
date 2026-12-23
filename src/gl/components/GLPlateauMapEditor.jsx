@@ -8,6 +8,7 @@ import {
 import { useGlPlateauClickPlacement } from '../hooks/useGlPlateauClickPlacement.js';
 import { GLFeuilletZoneOverlay } from './GLFeuilletZoneOverlay.jsx';
 import { GLButton } from './ui/GLButton.jsx';
+import { copyTextToClipboard } from '../../shared/platform/clipboardText.js';
 
 const GLPlateauMapEditorContext = createContext(null);
 
@@ -198,12 +199,10 @@ function useGLPlateauMapEditorState({
 
   const copyExport = useCallback(async () => {
     const text = JSON.stringify(exportJson, null, 1);
-    try {
-      await navigator.clipboard.writeText(text);
-      setInfo('JSON copié dans le presse-papiers');
-    } catch {
-      setInfo('Copie impossible — utilisez le téléchargement');
-    }
+    const ok = await copyTextToClipboard(text);
+    setInfo(
+      ok ? 'JSON copié dans le presse-papiers' : 'Copie impossible — utilisez le téléchargement',
+    );
   }, [exportJson]);
 
   const downloadExport = useCallback(() => {

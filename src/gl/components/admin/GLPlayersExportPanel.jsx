@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { withAppBase } from '../../../shared/appBase.js';
 import { getGlToken } from '../../services/apiGL.js';
+import { GLAdminSection } from '../ui/GLAdminSection.jsx';
 import { GLButton } from '../ui/GLButton.jsx';
 
 export function GLPlayersExportPanel({ classFilter }) {
@@ -45,8 +46,7 @@ export function GLPlayersExportPanel({ classFilter }) {
   }
 
   return (
-    <section className="gl-admin-section">
-      <h3>Export joueurs</h3>
+    <GLAdminSection id="joueurs-export" title="Export joueurs">
       {error ? <p className="gl-error">{error}</p> : null}
       {info ? <p className="gl-hint">{info}</p> : null}
       <GLButton
@@ -58,6 +58,6 @@ export function GLPlayersExportPanel({ classFilter }) {
       >
         Télécharger le CSV
       </GLButton>
-    </section>
+    </GLAdminSection>
   );
 }

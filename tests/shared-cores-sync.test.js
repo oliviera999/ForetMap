@@ -61,6 +61,7 @@ test('la liste des paires couvre bien les noyaux attendus', () => {
     'glTenirEscalierCore.js',
     'glTenirPermissionsCore.js',
     'glTrameCore.js',
+    'glossarySearchCore.js',
     'idKeyLeadCore.js',
     'locationLinksCore.js',
     'moodleSyncEnums.js',

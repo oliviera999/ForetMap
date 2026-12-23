@@ -16,7 +16,7 @@ import { GLContentLibraryAnalysisTable } from './GLContentLibraryAnalysisTable.j
 import { GLContentLibraryConsultSection } from './content-library/GLContentLibraryConsultSection.jsx';
 import { GLContentLibraryFileList } from './content-library/GLContentLibraryFileList.jsx';
 import { GLContentLibraryImportActions } from './content-library/GLContentLibraryImportActions.jsx';
-import { canUseClipboard } from '../../../shared/platform/clipboardText.js';
+import { copyTextToClipboard } from '../../../shared/platform/clipboardText.js';
 import { createFileRow, entryKey } from '../../utils/glContentLibraryDisplay.js';
 
 const TINY_PNG_DATA_URL =
@@ -114,15 +114,12 @@ export function GLContentLibraryView({ onOpenSubTab }) {
     const mediaUrl = String(url || '').trim();
     if (!mediaUrl) return;
     setErr('');
-    if (!canUseClipboard()) {
-      setMsg(`URL du média : ${mediaUrl}`);
-      return;
-    }
-    try {
-      await navigator.clipboard.writeText(mediaUrl);
+    setMsg('');
+    if (await copyTextToClipboard(mediaUrl)) {
       setMsg('URL du média copiée');
-    } catch (e) {
-      setErr(e.message || 'Copie impossible');
+    } else {
+      // L'adresse reste lisible : on peut encore la sélectionner à la main.
+      setErr(`Copie impossible. URL du média : ${mediaUrl}`);
     }
   };
 

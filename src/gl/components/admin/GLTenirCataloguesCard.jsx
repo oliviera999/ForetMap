@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { apiGL } from '../../services/apiGL.js';
+import { GLAdminSection } from '../ui/GLAdminSection.jsx';
 import { GLButton } from '../ui/GLButton.jsx';
 
 /**
@@ -137,8 +138,12 @@ export function GLTenirCataloguesCard() {
   const rapport = dernier || etat?.rapport || null;
 
   return (
-    <section className="gl-tenir-catalogues" data-testid="gl-tenir-catalogues">
-      <h3>Catalogues Tenir à deux</h3>
+    <GLAdminSection
+      id="catalogues-tenir"
+      title="Catalogues Tenir à deux (zones, questions, péripéties, Olu, parures…)"
+      defaultOpen={false}
+      testId="gl-tenir-catalogues"
+    >
       <p className="gl-hint">
         Fichiers <code>data/gl/tenir/*.json</code> chargés en base au démarrage dès qu'ils changent.
         Une ligne invalide est écartée et rapportée, les autres sont écrites ; aucun état de partie
@@ -195,7 +200,7 @@ export function GLTenirCataloguesCard() {
         </GLButton>
       </div>
       {rapport ? (
-        <details className="plant-more" open={Boolean(dernier)}>
+        <details open={Boolean(dernier)}>
           <summary>
             Rapport {rapport.dryRun ? 'de vérification' : 'de synchronisation'}
             {rapport.at ? ` du ${formatDate(rapport.at)}` : ''}
@@ -209,6 +214,6 @@ export function GLTenirCataloguesCard() {
           </ul>
         </details>
       ) : null}
-    </section>
+    </GLAdminSection>
   );
 }

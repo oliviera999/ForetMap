@@ -8,6 +8,7 @@ import { apiGL } from '../../services/apiGL.js';
 import { GatingPolicyEditor } from '../../../shared/components/GatingPolicyEditor.jsx';
 import { useAppDialogs } from '../../../shared/components/AppDialogsProvider.jsx';
 import { describeSiteGatingMode } from '../../../shared/utils/learningGatingPolicyText.js';
+import { GLAdminSection } from '../ui/GLAdminSection.jsx';
 
 // G3 — écran admin du conditionnement par QCM (« marquer appris » soumis à la
 // réussite d'une question). CRUD des liens ressource ↔ question sur
@@ -200,7 +201,7 @@ export function GLLearningLinksPanel() {
     setError('');
     setInfo('');
     try {
-      await apiGL('/api/gl/learning-links', 'POST', {
+      const res = await apiGL('/api/gl/learning-links', 'POST', {
         question_dataset: createForm.question_dataset,
         resource_type: createForm.resource_type,
         resource_ref: createForm.resource_ref.trim(),
@@ -210,7 +211,7 @@ export function GLLearningLinksPanel() {
         origin: 'manual',
         status: 'approved',
       });
-      setInfo('Lien enregistré.');
+      setInfo(res?.warning ? `Lien enregistré. ⚠️ ${res.warning}` : 'Lien enregistré.');
       setCreateForm({ ...EMPTY_CREATE_FORM, question_dataset: createForm.question_dataset });
       await loadLinks();
     } catch (err) {
@@ -223,10 +224,12 @@ export function GLLearningLinksPanel() {
   async function toggleGatingFlag(link) {
     setBusy(true);
     setError('');
+    setInfo('');
     try {
-      await apiGL(`/api/gl/learning-links/${link.id}`, 'PATCH', {
+      const res = await apiGL(`/api/gl/learning-links/${link.id}`, 'PATCH', {
         is_gating: !Number(link.is_gating),
       });
+      if (res?.warning) setInfo(`⚠️ ${res.warning}`);
       await loadLinks();
     } catch (err) {
       setError(err.message || 'Mise à jour impossible');
@@ -263,8 +266,7 @@ export function GLLearningLinksPanel() {
   }
 
   return (
-    <section className="gl-admin-section fade-in">
-      <h3>Conditionnement par QCM</h3>
+    <GLAdminSection id="conditionnement" title="Conditionnement par QCM">
       <p className="gl-hint">
         Relie une ressource pédagogique (espèce, terme du glossaire, tutoriel, feuillet…) à une
         question. Quand le conditionnement est actif, l'élève doit réussir la question avant de
@@ -525,6 +527,6 @@ export function GLLearningLinksPanel() {
           </table>
         </div>
       )}
-    </section>
+    </GLAdminSection>
   );
 }

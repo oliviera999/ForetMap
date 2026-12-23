@@ -53,6 +53,7 @@ export function GLQcmCatalogPanel({
       Field={GLField}
       Input={GLInput}
       Select={GLSelect}
+      adminSectionId={`gl-qcm-${qcmSet || 'catalogue'}`}
       qcmSet={qcmSet}
       glossaryLinkItems={glossaryLinkItems}
       loreGlossaryLinkItems={loreGlossaryLinkItems}

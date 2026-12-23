@@ -104,6 +104,38 @@ test('GET /api/gl/glossary liste les termes actifs', async () => {
   assert.ok(res.body.items.length >= 50);
 });
 
+test('recherche du glossaire insensible aux accents, élève et administration (O13)', async () => {
+  const code = `GLT${String(stamp).slice(-6)}`;
+  await execute(
+    `INSERT INTO gl_glossary_terms
+       (glossary_code, terme, variantes, categorie, niveau, definition_courte, all_biomes, statut)
+     VALUES (?, 'Écorchéité', 'peau d’hêtre; mue brisée', 'ecologie', 'base',
+             'Pelage qui se détache à la rosée zébrée.', 1, 'actif')`,
+    [code],
+  );
+  try {
+    const chercher = async (url, token, q) => {
+      const res = await request(app)
+        .get(`${url}?q=${encodeURIComponent(q)}`)
+        .set('Authorization', `Bearer ${token}`)
+        .expect(200);
+      return res.body.items.some((item) => item.glossary_code === code);
+    };
+    for (const [url, token] of [
+      ['/api/gl/glossary', playerToken],
+      ['/api/gl/admin/glossary/terms', adminToken],
+    ]) {
+      assert.ok(await chercher(url, token, 'ecorcheite'), `${url} : terme sans accent`);
+      assert.ok(await chercher(url, token, 'ÉCORCH'), `${url} : terme, casse et accents`);
+      assert.ok(await chercher(url, token, 'mue brisee'), `${url} : variante`);
+      assert.ok(await chercher(url, token, 'rosee zebree'), `${url} : définition courte`);
+      assert.ok(!(await chercher(url, token, 'sans rapport')), `${url} : pas de faux positif`);
+    }
+  } finally {
+    await execute('DELETE FROM gl_glossary_terms WHERE glossary_code = ?', [code]);
+  }
+});
+
 test('GET /api/gl/glossary/:code retourne une fiche', async () => {
   const res = await request(app)
     .get('/api/gl/glossary/GL0001?biomeSlug=sahara')

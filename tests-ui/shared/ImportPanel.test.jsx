@@ -147,3 +147,31 @@ describe('ImportReportErrors', () => {
     expect(container.firstChild).toBeNull();
   });
 });
+
+describe('ImportPanel (options d’un autre produit)', () => {
+  const rapport = { totals: { received: 1 } };
+  const props = {
+    variant: 'bare',
+    onImport: async ({ setReport }) => setReport(rapport),
+    reportRenderer: () => <p>Rapport maison</p>,
+  };
+
+  test('« bare » : ni conteneur ni titre ; simulation cochée si demandé', () => {
+    const { container } = render(<ImportPanel {...props} title="Titre" defaultDryRun />);
+    expect(container.querySelector('details')).toBeNull();
+    expect(screen.queryByText('Titre')).toBeNull();
+    expect(screen.getByRole('checkbox')).toBeChecked();
+  });
+
+  test.each([
+    [false, 'effacé'],
+    [true, 'gardé'],
+  ])('keepReportOnFileChange=%s : rapport %s au choix d’un autre fichier', async (garder) => {
+    render(<ImportPanel {...props} keepReportOnFileChange={garder} />);
+    pickFile('a.csv');
+    fireEvent.click(screen.getByRole('button', { name: 'Importer' }));
+    expect(await screen.findByText('Rapport maison')).toBeTruthy();
+    pickFile('b.csv');
+    expect(Boolean(screen.queryByText('Rapport maison'))).toBe(garder);
+  });
+});

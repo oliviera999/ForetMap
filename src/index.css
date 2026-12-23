@@ -15,6 +15,7 @@
     @import './shared/styles/visit-map-mascot.css';
     @import './shared/styles/guided-tour.css';
     @import './shared/styles/tour-editor.css';
+    @import './shared/styles/disclosure.css';
     @import './shared/styles/shared-controls.css';
     @import './shared/styles/form-controls.css';
     @import './shared/styles/subtabs.css';
@@ -3315,15 +3316,7 @@
       flex-direction:column;
       gap:10px;
     }
-    .plant-more { margin-top:8px; border:1px solid rgba(183,228,199,.7); border-radius:10px; background:#fbfefc; overflow:hidden; }
-    .plant-more > summary {
-      list-style:none; cursor:pointer; padding:9px 10px;
-      font-size:var(--text-sm); font-weight:var(--fw-bold); color:var(--leaf);
-      display:flex; align-items:center; justify-content:space-between;
-    }
-    .plant-more > summary::-webkit-details-marker { display:none; }
-    .plant-more > summary::after { content:'▾'; color:#7c9a88; font-size:var(--text-sm); }
-    .plant-more[open] > summary::after { content:'▴'; }
+    /* `.plant-more` : src/shared/styles/disclosure.css (partagée avec G&L). */
     .plant-meta-grid {
       border-top:1px solid rgba(183,228,199,.6);
       display:grid; gap:8px; padding:10px;
