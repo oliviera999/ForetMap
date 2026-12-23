@@ -11,6 +11,7 @@ const {
   normalizeIdArray,
   normalizeArchivedFilter,
   archivedFilterSql,
+  currentLocalDateOnly,
 } = require('../lib/taskRouteHelpers');
 const { parseOptionalAuth } = require('../lib/tasks/taskQueries');
 const { canManageTasks } = require('../lib/taskAuthzHelpers');
@@ -652,14 +653,6 @@ router.post(
 function duplicateTitleSuffix(title) {
   const base = normalizeText(title) || 'Projet';
   return base.endsWith(' (copie)') ? base : `${base} (copie)`;
-}
-
-function currentLocalDateOnly() {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
 }
 
 // `copyLocationLinks` : ne recopier zones/repères que si la carte cible est identique à

@@ -27,6 +27,7 @@ const {
   hasLearnedResource,
   canStaffAccessPlayer,
 } = require('../../lib/glPlayerJournal');
+const { parseArticleId, parsePinned } = require('../../lib/shared/journalCore');
 const {
   normalizeResourceType,
   normalizeResourceRef,
@@ -68,26 +69,6 @@ async function journalGain(req, playerId, countBefore) {
   if (countAfter <= countBefore) return {};
   const voyageurGain = await voyageurGainFor(req.glAuth, ['journal']);
   return voyageurGain ? { voyageurGain } : {};
-}
-
-function parseArticleId(req, res) {
-  const articleId = Number(req.params.articleId);
-  if (!Number.isFinite(articleId)) {
-    res.status(400).json({ error: 'Identifiant d’article invalide' });
-    return null;
-  }
-  return articleId;
-}
-
-// Valide le corps `{ pinned: boolean }`. N'accepte QUE des booléens stricts (pas
-// de coercition « truthy ») ; renvoie null et répond 400 sinon.
-function parsePinned(req, res) {
-  const value = req.body?.pinned;
-  if (value !== true && value !== false) {
-    res.status(400).json({ error: 'Le champ « pinned » doit être un booléen' });
-    return null;
-  }
-  return value;
 }
 
 router.use(requireGlAuth);
@@ -376,12 +357,6 @@ router.delete(
   }),
 );
 
-function normalizeImportTitle(raw) {
-  const s = raw == null ? '' : String(raw).trim();
-  if (!s) return null;
-  return [...s].slice(0, 255).join('');
-}
-
 // Import d'un élément du site (appris au préalable) dans le carnet.
 router.post(
   '/me/imports',
@@ -403,7 +378,7 @@ router.post(
         .status(403)
         .json({ error: 'Marque d’abord cet élément comme appris pour l’importer' });
     }
-    const clientTitle = normalizeImportTitle(req.body?.title);
+    const clientTitle = normalizeArticleTitle(req.body?.title);
     const title =
       clientTitle ||
       (await resolveResourceTitle(db, resourceType, resourceRef)) ||

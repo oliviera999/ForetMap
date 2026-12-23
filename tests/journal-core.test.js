@@ -1,0 +1,111 @@
+'use strict';
+
+/**
+ * Noyau commun des deux carnets (`lib/shared/journalCore.js`), et l'écart voulu entre les deux
+ * extracteurs d'encarts : ForêtMap lit aussi l'ancien format G&L, pas l'inverse.
+ */
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+const core = require('../lib/shared/journalCore');
+const fm = require('../lib/fmUserJournal');
+const gl = require('../lib/glPlayerJournal');
+
+/** Réponse Express minimale : retient le code et le corps. */
+function fakeRes() {
+  return {
+    statusCode: 200,
+    body: undefined,
+    status(code) {
+      this.statusCode = code;
+      return this;
+    },
+    json(body) {
+      this.body = body;
+      return this;
+    },
+  };
+}
+
+test('truncatePlainText : balises et entités retirées, coupe en points de code', () => {
+  assert.equal(
+    core.truncatePlainText('<p>Un&nbsp;chêne &amp; un  hêtre</p>'),
+    'Un chêne & un hêtre',
+  );
+  assert.equal(core.truncatePlainText('  <br> '), null);
+  assert.equal(core.truncatePlainText(null), null);
+  assert.equal(core.truncatePlainText('🌱🌱🌱🌱', 2), '🌱🌱…');
+  assert.equal([...core.truncatePlainText('a'.repeat(300))].length, 161);
+  assert.equal([...core.truncatePlainText('a'.repeat(300), -1)].length, 161);
+});
+
+test('pickImageUrl : première adresse affichable', () => {
+  assert.equal(
+    core.pickImageUrl(null, ' ', 'data:image/png;base64,x', '/uploads/a.jpg'),
+    '/uploads/a.jpg',
+  );
+  assert.equal(core.pickImageUrl('HTTPS://ex.org/a.jpg', '/uploads/b.jpg'), 'HTTPS://ex.org/a.jpg');
+  assert.equal(core.pickImageUrl('uploads/a.jpg'), null);
+});
+
+test('makeEmbedCard : null sans titre, champs absents normalisés', () => {
+  assert.equal(core.makeEmbedCard({ title: '  ' }), null);
+  assert.deepEqual(core.makeEmbedCard({ title: ' Chêne ', excerpt: '' }), {
+    title: 'Chêne',
+    label: '',
+    imageUrl: null,
+    excerpt: null,
+  });
+});
+
+test('extracteurs : ForêtMap lit les deux formats, G&L seulement le sien', () => {
+  const neutre = '<aside class="journal-embed" data-embed-type="Glossary" data-ref=" G1 "></aside>';
+  const ancien =
+    '<aside class="gl-journal-embed" data-gl-embed-type="species" data-gl-ref="SP1"></aside>';
+  assert.deepEqual(fm.extractJournalEmbeds(neutre + ancien), [
+    { type: 'glossary', ref: 'G1' },
+    { type: 'species', ref: 'SP1' },
+  ]);
+  assert.deepEqual(gl.extractJournalEmbeds(neutre + ancien), [{ type: 'species', ref: 'SP1' }]);
+  // Attributs neutres sur une balise G&L : ignorés par G&L, prioritaires pour ForêtMap.
+  const mixte =
+    '<aside class="gl-journal-embed" data-gl-embed-type="spell" data-gl-ref="S1" data-embed-type="plant" data-ref="7"></aside>';
+  assert.deepEqual(fm.extractJournalEmbeds(mixte), [{ type: 'plant', ref: '7' }]);
+  assert.deepEqual(gl.extractJournalEmbeds(mixte), [{ type: 'spell', ref: 'S1' }]);
+  // Deux appels de suite rendent la même chose (pas de position gardée entre deux lectures).
+  assert.deepEqual(fm.extractJournalEmbeds(mixte), fm.extractJournalEmbeds(mixte));
+  assert.deepEqual(fm.extractJournalEmbeds('<aside class="journal-embed"></aside>'), []);
+});
+
+test('normalizeArticleTitle : 255 points de code au plus, null si vide', () => {
+  assert.equal(core.normalizeArticleTitle('  '), null);
+  assert.equal(core.normalizeArticleTitle(undefined), null);
+  assert.equal([...core.normalizeArticleTitle('🌱'.repeat(300))].length, 255);
+  assert.equal(fm.normalizeArticleTitle, core.normalizeArticleTitle);
+  assert.equal(gl.normalizeArticleTitle, core.normalizeArticleTitle);
+});
+
+test('parseArticleId : 400 sur un identifiant non numérique', () => {
+  const ok = fakeRes();
+  assert.equal(core.parseArticleId({ params: { articleId: '12' } }, ok), 12);
+  assert.equal(ok.body, undefined);
+  const ko = fakeRes();
+  assert.equal(core.parseArticleId({ params: { articleId: 'abc' } }, ko), null);
+  assert.equal(ko.statusCode, 400);
+  assert.deepEqual(ko.body, { error: 'Identifiant d’article invalide' });
+});
+
+test('parsePinned : booléens stricts seulement', () => {
+  for (const pinned of [true, false]) {
+    const res = fakeRes();
+    assert.equal(core.parsePinned({ body: { pinned } }, res), pinned);
+    assert.equal(res.body, undefined);
+  }
+  for (const body of [undefined, {}, { pinned: 1 }, { pinned: 'true' }, { pinned: null }]) {
+    const res = fakeRes();
+    assert.equal(core.parsePinned({ body }, res), null);
+    assert.equal(res.statusCode, 400);
+    assert.deepEqual(res.body, { error: 'Le champ « pinned » doit être un booléen' });
+  }
+});

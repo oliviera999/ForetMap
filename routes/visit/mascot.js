@@ -53,6 +53,7 @@ const {
   invalidateVisitMascotPackPublishState,
 } = require('../../lib/visitMascotPackPublishCache');
 const {
+  readMascotPackArchiveBuffer,
   parseMascotPackZipBuffer,
   buildMascotPackZipBuffer,
   buildVisitExportArchive,
@@ -274,24 +275,6 @@ async function copyVisitMascotPackAssetDirectory(fromPackId, toPackId) {
   for (const name of names) {
     await fs.promises.copyFile(path.join(fromAbs, name), path.join(toAbs, name));
   }
-}
-
-function readVisitArchiveBufferFromRequest(req) {
-  if (req.files?.archive?.[0]?.buffer) {
-    return Buffer.from(req.files.archive[0].buffer);
-  }
-  const archive = req.body?.archive;
-  if (archive && typeof archive === 'object') {
-    const b64 = String(archive.fileDataBase64 || archive.dataBase64 || '').trim();
-    if (b64) {
-      try {
-        return Buffer.from(b64, 'base64');
-      } catch (_) {
-        return null;
-      }
-    }
-  }
-  return null;
 }
 
 async function writeVisitArchiveAssetsFromMap(packUuid, assetsMap) {
@@ -1035,7 +1018,7 @@ router.post(
   requirePermission('visit.manage'),
   contentLibraryUploadMiddleware,
   mascotRoute(ERRORS_ARCHIVE, async (req, res) => {
-    let buffer = readVisitArchiveBufferFromRequest(req);
+    let buffer = readMascotPackArchiveBuffer(req);
     if (!buffer) {
       const payload = readAnalyzeUploadPayload(req);
       if (payload.archive?.buffer) buffer = payload.archive.buffer;
@@ -1093,7 +1076,7 @@ router.post(
   mascotRoute(ERRORS_PACK_ARCHIVE, async (req, res) => {
     const mode = visitArchiveImportMode(req.body);
     const targetPackId = String(req.body?.target_pack_id || '').trim();
-    let buffer = readVisitArchiveBufferFromRequest(req);
+    let buffer = readMascotPackArchiveBuffer(req);
     if (!buffer) {
       const payload = readAnalyzeUploadPayload(req);
       if (payload.archive?.buffer) buffer = payload.archive.buffer;

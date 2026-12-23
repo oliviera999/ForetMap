@@ -8,6 +8,7 @@ const os = require('os');
 const AdmZip = require('adm-zip');
 const {
   ARCHIVE_FORMAT,
+  readMascotPackArchiveBuffer,
   parseMascotPackZipBuffer,
   buildMascotPackZipBuffer,
   buildPortableVisitPack,
@@ -219,4 +220,31 @@ test('mascotPackArchive : buildVisitExportArchive (défaut) reste en stateFrames
   assert.strictEqual(built.manifest.statesForm, 'stateFrames');
   assert.ok(built.pack.stateFrames && typeof built.pack.stateFrames === 'object');
   assert.strictEqual(built.pack.states, undefined);
+});
+
+test('readMascotPackArchiveBuffer : multipart d’abord, sinon base64, sinon null', () => {
+  const zip = Buffer.from('PK-archive');
+  const b64 = zip.toString('base64');
+  const file = { archive: [{ buffer: Buffer.from('PK-fichier') }] };
+  assert.deepStrictEqual(
+    readMascotPackArchiveBuffer({ body: { archive: { fileDataBase64: b64 } } }),
+    zip,
+  );
+  assert.deepStrictEqual(
+    readMascotPackArchiveBuffer({ body: { archive: { dataBase64: b64 } } }),
+    zip,
+  );
+  assert.strictEqual(
+    readMascotPackArchiveBuffer({ files: file, body: { archive: { dataBase64: b64 } } }).toString(),
+    'PK-fichier',
+  );
+  for (const req of [
+    {},
+    { body: {} },
+    { body: { archive: b64 } },
+    { body: { archive: { fileDataBase64: '  ' } } },
+    { files: { archive: [] } },
+  ]) {
+    assert.strictEqual(readMascotPackArchiveBuffer(req), null);
+  }
 });

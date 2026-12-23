@@ -8,6 +8,8 @@ const {
   parsePositiveInt,
   parsePageQuery,
   buildInClauseParams,
+  placeholders,
+  parsePositiveId,
 } = require('../lib/shared/httpHelpers');
 
 describe('httpHelpers', () => {
@@ -42,5 +44,22 @@ describe('httpHelpers', () => {
     const filled = buildInClauseParams(['a', 'b', 'c']);
     assert.equal(filled.clause, '(?,?,?)');
     assert.deepEqual(filled.params, ['a', 'b', 'c']);
+  });
+
+  it('placeholders : un `?` par élément, séparés par « , »', () => {
+    assert.equal(placeholders([]), '');
+    assert.equal(placeholders([1]), '?');
+    assert.equal(placeholders(['a', null, 'c']), '?, ?, ?');
+  });
+
+  it('parsePositiveId : entier > 0, sinon null (décimal tronqué, sans repli)', () => {
+    assert.equal(parsePositiveId('42'), 42);
+    assert.equal(parsePositiveId(' 7 '), 7);
+    assert.equal(parsePositiveId(7.9), 7);
+    // Test « > 0 » avant troncature : 0, que les appelants traitent comme absent.
+    assert.equal(parsePositiveId(0.5), 0);
+    for (const value of [null, undefined, '', ' ', 'abc', '12abc', 0, -3, NaN, Infinity, {}]) {
+      assert.equal(parsePositiveId(value), null);
+    }
   });
 });
