@@ -1,11 +1,11 @@
 import { useMemo } from 'react';
-import VisitMapMascotRenderer from '../VisitMapMascotRenderer.jsx';
+import VisitMapMascotRenderer from '../../shared/mascot/VisitMapMascotRenderer.jsx';
 import {
   buildVisitMascotCatalogExtraFromValidated,
   buildVisitMascotCatalogExtrasFromContent,
 } from '../../utils/visitMascotPackExtras.js';
-import { buildVisitMascotSelectionOptions } from '../../utils/visitMascotCatalog.js';
-import { VISIT_MASCOT_STATE, previewMotionClass } from '../../utils/visitMascotState.js';
+import { buildVisitMascotSelectionOptions } from '../../shared/mascot/visitMascotCatalog.js';
+import { VISIT_MASCOT_STATE, previewMotionClass } from '../../shared/mascot/visitMascotState.js';
 import { STATE_LABELS } from '../../constants/mascotStateLabels.js';
 import useVisitMascotStateMachine from '../../hooks/useVisitMascotStateMachine.js';
 import { validateMascotPackV1 } from '../../utils/mascotPack.js';

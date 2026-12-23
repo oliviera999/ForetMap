@@ -2,7 +2,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import {
   clampMapMascotPctForViewport,
   MAP_VIEW_MASCOT_MOVE_MS,
-} from '../../utils/mapViewMascotMotion.js';
+} from '../../shared/mascot/mapViewMascotMotion.js';
 import { isQuestionMarker } from '../utils/glMarkerEventConfig.js';
 import { shouldPresentMarkerOnArrival } from '../utils/glMarkerEffects.js';
 import { GLBoardMarkers } from './GLBoardMarkers.jsx';
@@ -22,7 +22,7 @@ import { PlaceFocusStatusLive } from '../../shared/pct-map/PlaceFocusStatusLive.
 import { useGLBoardMascotMotion } from '../hooks/useGLBoardMascotMotion.js';
 import { useGLBoardAmbientBehavior } from '../hooks/useGLBoardAmbientBehavior.js';
 import { useGLMascotCatalog } from '../context/GLMascotCatalogContext.jsx';
-import { resolveVisitMascotEntry } from '../../utils/visitMascotCatalog.js';
+import { resolveVisitMascotEntry } from '../../shared/mascot/visitMascotCatalog.js';
 import { peutMenerAuCamp, useGLMarkerArrival } from '../hooks/useGLMarkerArrival.js';
 import { useGLZoneContentArrival } from '../hooks/useGLZoneContentArrival.js';
 import { useGLLoreFeuilletArrival } from '../hooks/useGLLoreFeuilletArrival.js';

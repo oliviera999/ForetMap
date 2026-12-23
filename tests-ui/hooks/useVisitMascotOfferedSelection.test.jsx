@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { useVisitMapMascotController } from '../../src/hooks/useVisitMapMascotController.js';
 import { invalidateVisitMascotCatalogExtras } from '../../src/hooks/useVisitMascotCatalogExtras.js';
 import { buildVisitMascotOptions } from '../../src/utils/studentProfileFields.js';
-import { getVisitMascotCatalog } from '../../src/utils/visitMascotCatalog.js';
+import { getVisitMascotCatalog } from '../../src/shared/mascot/visitMascotCatalog.js';
 import { api } from '../../src/services/api';
 
 vi.mock('../../src/services/api', () => ({ api: vi.fn() }));

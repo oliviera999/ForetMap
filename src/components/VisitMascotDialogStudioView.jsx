@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api, AccountDeletedError } from '../services/api';
 import VisitMascotDialogEditor from './VisitMascotDialogEditor.jsx';
-import { getVisitMascotCatalog } from '../utils/visitMascotCatalog.js';
+import { getVisitMascotCatalog } from '../shared/mascot/visitMascotCatalog.js';
 import {
   parseCatalogDialogOverridesJson,
   parseDialogProfileJson,

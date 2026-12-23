@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { apiGL } from '../services/apiGL.js';
 import { isQuestionMarker } from '../utils/glMarkerEventConfig.js';
 import { shouldPresentMarkerOnArrival } from '../utils/glMarkerEffects.js';
-import { MAP_VIEW_MASCOT_MOVE_MS } from '../../utils/mapViewMascotMotion.js';
+import { MAP_VIEW_MASCOT_MOVE_MS } from '../../shared/mascot/mapViewMascotMotion.js';
 import {
   consumeSkipMarkerArrival,
   registerSkipMarkerArrival,

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { usePrefersReducedMotion } from '../shared/hooks/usePrefersReducedMotion.js';
-import { VISIT_MASCOT_STATE } from '../utils/visitMascotState.js';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion.js';
+import { VISIT_MASCOT_STATE } from './visitMascotState.js';
 
 function resolveSpriteCutStateSpec(spriteCutConfig = null, mascotState = VISIT_MASCOT_STATE.IDLE) {
   const spec = spriteCutConfig?.stateFrames?.[mascotState];

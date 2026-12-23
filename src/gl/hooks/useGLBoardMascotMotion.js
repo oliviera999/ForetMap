@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { VISIT_MASCOT_STATE } from '../../utils/visitMascotState.js';
-import { useMascotTransientState } from '../../hooks/useMascotTransientState.js';
+import { VISIT_MASCOT_STATE } from '../../shared/mascot/visitMascotState.js';
+import { useMascotTransientState } from '../../shared/mascot/useMascotTransientState.js';
 import { sortMarkersByPath } from '../../shared/glBoardPathCore.js';
 import { planBoardHops } from '../utils/glBoardHops.js';
 import {
@@ -9,7 +9,7 @@ import {
   MAP_VIEW_MASCOT_INSPECT_TRANSIENT_MS,
   clampMapMascotPctForViewport,
   pickMapMascotMoveTransient,
-} from '../../utils/mapViewMascotMotion.js';
+} from '../../shared/mascot/mapViewMascotMotion.js';
 
 const DEFAULT_PCT = { xp: 50, yp: 50 };
 const EMPTY_MARKERS = Object.freeze([]);

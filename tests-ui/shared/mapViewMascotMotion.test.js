@@ -3,7 +3,7 @@ import {
   pickMapMascotMoveInteraction,
   MAP_VIEW_MASCOT_RUN_DIST_PCT,
   MAP_VIEW_MASCOT_SURPRISE_DIST_PCT,
-} from '../../src/utils/mapViewMascotMotion.js';
+} from '../../src/shared/mascot/mapViewMascotMotion.js';
 import { VISIT_MASCOT_INTERACTION_EVENT } from '../../src/utils/visitMascotInteractionEvents.js';
 
 // Le plan carte émet désormais un **événement d'interaction** (résolu par le profil du pack)

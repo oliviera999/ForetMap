@@ -4,7 +4,7 @@ import {
   getAmbientActions,
   getTapActions,
   runBehaviorAction,
-} from '../../src/utils/mascotBehaviorEngine.js';
+} from '../../src/shared/mascot/mascotBehaviorEngine.js';
 
 const entry = {
   dialogProfile: { amb: ['central'] },

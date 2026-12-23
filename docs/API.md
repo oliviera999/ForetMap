@@ -2947,7 +2947,7 @@ Contenus éditables du site (micro-CMS texte brut) :
 Mascottes de visite (public) :
 
 - **`ui.visit.mascot.allowed_ids`** — **retiré** (fusion catalogue / packs, étape 3). C'était une liste blanche d'identifiants : posée un jour, elle ignorait toute mascotte ajoutée ensuite, qui devenait invisible sans que rien ne le signale. **Être proposée aux visiteurs est désormais l'état de publication de la mascotte** (`is_published`, réglé au studio). La clé n'est plus dans le registre des réglages — **`PUT /api/settings/admin/ui.visit.mascot.allowed_ids` répond 400** — et la charge publique ne la porte plus. Une restriction héritée est reportée sur `is_published` **quand les migrations sont appliquées** (`npm run db:migrate` ; le démarrage du serveur ne les applique pas), puis effacée (`lib/visitMascotVisibility.js`).
-- **`ui.visit.mascot.default_id`** (chaîne, défaut **vide**) : mascotte par défaut, **globale à toutes les cartes**. Vide = mascotte livrée par défaut, résolue par le catalogue front (`src/utils/visitMascotCatalog.js`).
+- **`ui.visit.mascot.default_id`** (chaîne, défaut **vide**) : mascotte par défaut, **globale à toutes les cartes**. Vide = mascotte livrée par défaut, résolue par le catalogue front (`src/shared/mascot/visitMascotCatalog.js`).
 - **Aucune liste blanche d’identifiants côté serveur** : seule la **forme** de l’id est validée (`^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$`), si bien qu’un pack publié (`srv-…`) est autorisable et peut devenir la mascotte par défaut, exactement comme une mascotte livrée. Un id devenu obsolète n’est jamais réécrit en base : le front retombe sur la mascotte par défaut au rendu.
 - **Invariant** : la mascotte par défaut est toujours proposée — si elle manque à une liste restreinte, elle y est ajoutée à l’enregistrement.
 - Édition : panneau **« Mascottes de visite »** des réglages admin (vignettes animées, cases « proposée », choix du défaut). Ces deux clés sont retirées de la grille de réglages en texte libre.
@@ -3287,7 +3287,7 @@ sur la carte est tracé en trait continu, comme celui des autres zones.
 
 - **Erreurs de validation exploitables** : pour les erreurs **400** `Pack JSON invalide`, le champ **`details`** contient les chemins de champs invalides (format Zod) afin de permettre un rendu inline dans le studio (`framesBase`, `stateFrames.*`, `stateAliases`, etc.).
 
-- **`clone_from_catalog_id`** : la liste des IDs acceptés est définie **côté serveur** (`routes/visit.js`, métadonnées catalogue / templates). Elle doit rester alignée avec le catalogue frontend **`src/utils/visitMascotCatalog.js`** (aperçu studio, libellés) ; en cas d’ID inconnu, la réponse **400** inclut **`allowed_catalog_ids`**.
+- **`clone_from_catalog_id`** : la liste des IDs acceptés est définie **côté serveur** (`routes/visit.js`, métadonnées catalogue / templates). Elle doit rester alignée avec le catalogue frontend **`src/shared/mascot/visitMascotCatalog.js`** (aperçu studio, libellés) ; en cas d’ID inconnu, la réponse **400** inclut **`allowed_catalog_ids`**.
 
 Contraintes importantes :
 

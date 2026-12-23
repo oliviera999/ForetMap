@@ -28,7 +28,7 @@ import {
 } from '../utils/visitMascotPackManager.js';
 import { normalizePackStateFramesForFramesBase } from '../utils/mascotPackEditorFrames.js';
 import PackBehaviorDetailTable from './mascot/PackBehaviorDetailTable.jsx';
-import { getVisitMascotCatalog } from '../utils/visitMascotCatalog.js';
+import { getVisitMascotCatalog } from '../shared/mascot/visitMascotCatalog.js';
 import { invalidateVisitMascotCatalogExtras } from '../hooks/useVisitMascotCatalogExtras.js';
 import {
   extractMascotPackValidationIssues,

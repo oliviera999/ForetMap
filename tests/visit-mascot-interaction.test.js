@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 test('resolveVisitMascotInteraction utilise les défauts hors pack', async () => {
   const { resolveVisitMascotInteraction, VISIT_MASCOT_INTERACTION_EVENT } =
     await import('../src/utils/visitMascotInteractionApply.js');
-  const { VISIT_MASCOT_STATE } = await import('../src/utils/visitMascotState.js');
+  const { VISIT_MASCOT_STATE } = await import('../src/shared/mascot/visitMascotState.js');
   const r = resolveVisitMascotInteraction(VISIT_MASCOT_INTERACTION_EVENT.MASCOT_DRAG_VERY_LARGE, {
     mascotId: 'sprout-rive',
     extraCatalogEntries: [],
@@ -16,7 +16,7 @@ test('resolveVisitMascotInteraction utilise les défauts hors pack', async () =>
 test('resolveVisitMascotInteraction : défauts historiques de tous les événements (contrat emitMascotEvent)', async () => {
   const { resolveVisitMascotInteraction, VISIT_MASCOT_INTERACTION_EVENT } =
     await import('../src/utils/visitMascotInteractionApply.js');
-  const { VISIT_MASCOT_STATE } = await import('../src/utils/visitMascotState.js');
+  const { VISIT_MASCOT_STATE } = await import('../src/shared/mascot/visitMascotState.js');
   const ctx = { mascotId: 'sprout-rive', extraCatalogEntries: [] };
   const E = VISIT_MASCOT_INTERACTION_EVENT;
   const expectTransient = (key, state) => {
@@ -35,7 +35,7 @@ test('resolveVisitMascotInteraction : défauts historiques de tous les événeme
 test('resolveVisitMascotInteraction applique le profil pack v2', async () => {
   const { resolveVisitMascotInteraction, VISIT_MASCOT_INTERACTION_EVENT } =
     await import('../src/utils/visitMascotInteractionApply.js');
-  const { VISIT_MASCOT_STATE } = await import('../src/utils/visitMascotState.js');
+  const { VISIT_MASCOT_STATE } = await import('../src/shared/mascot/visitMascotState.js');
   const extras = [
     {
       id: 'srv-testpack',

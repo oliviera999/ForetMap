@@ -9,6 +9,18 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Interne — mascottes : le rendu et le catalogue communs dans `src/shared/mascot/`
+
+Suite de l'audit du 20/12/2026 (R13). Aucun changement visible.
+
+- **Seize modules déplacés**, sans renommage : catalogue, états, dialogues, déplacement sur la carte et moteurs de rendu
+  (Rive, planche, images découpées), utilisés par la Visite et par Gnomes & Licornes. La liste des écarts tolérés entre
+  G&L et ForêtMap passe de 21 à 6.
+- **Miroir serveur `lib/visit-pack/`** : chaque fichier porte un bandeau qui nomme sa source. La génération s'arrête si un
+  module importe un fichier absent du miroir.
+- **Cron de déploiement** : la garde qui compare `visitMascotState.js` à son miroir suit le nouveau chemin. Un test échoue
+  si un chemin surveillé n'existe plus.
+
 ### Modifié — fiche « Une erreur s'est produite » : même habillage dans toutes les applications
 
 - **Bouton « Recharger la page »** : il est habillé dans Gnomes & Licornes et dans les trois plans, où il s'affichait

@@ -6,8 +6,8 @@ import VisitMapMascotSpriteCut, {
   whenSpriteCutSrcReady,
   resetSpriteCutPreloadForTests,
   spriteCutPreloadedCount,
-} from '../../src/components/VisitMapMascotSpriteCut.jsx';
-import { VISIT_MASCOT_STATE } from '../../src/utils/visitMascotState.js';
+} from '../../src/shared/mascot/VisitMapMascotSpriteCut.jsx';
+import { VISIT_MASCOT_STATE } from '../../src/shared/mascot/visitMascotState.js';
 
 vi.mock('../../src/shared/hooks/usePrefersReducedMotion.js', () => ({
   usePrefersReducedMotion: () => true,

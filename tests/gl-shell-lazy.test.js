@@ -184,8 +184,11 @@ test('G&L shell : glMorceauxADemande.js ne fait que des import()', () => {
 // Côté ForêtMap : les constantes des mascottes de la Visite se lisent sans Zod ; les fichiers
 // d'origine les réexportent telles quelles (mêmes objets), et le miroir serveur les copie.
 const NOYAUX_SANS_ZOD = [
-  ['src/utils/visitMascotDialogEventsCore.js', 'src/utils/visitMascotDialogEvents.js'],
-  ['src/utils/visitMascotInteractionEventIds.js', 'src/utils/visitMascotInteractionEvents.js'],
+  ['src/shared/mascot/visitMascotDialogEventsCore.js', 'src/utils/visitMascotDialogEvents.js'],
+  [
+    'src/shared/mascot/visitMascotInteractionEventIds.js',
+    'src/utils/visitMascotInteractionEvents.js',
+  ],
 ];
 
 for (const [noyau, origine] of NOYAUX_SANS_ZOD) {
@@ -211,10 +214,10 @@ for (const [noyau, origine] of NOYAUX_SANS_ZOD) {
 
 test('ForêtMap : le plateau et la carte de la Visite lisent les mascottes sans Zod', () => {
   for (const file of [
-    'src/utils/mapViewMascotMotion.js',
-    'src/utils/visitMascotState.js',
-    'src/utils/visitMascotDialogApply.js',
-    'src/utils/visitMascotCustomBehaviors.js',
+    'src/shared/mascot/mapViewMascotMotion.js',
+    'src/shared/mascot/visitMascotState.js',
+    'src/shared/mascot/visitMascotDialogApply.js',
+    'src/shared/mascot/visitMascotCustomBehaviors.js',
   ]) {
     const sous = walkStaticImports(file);
     assert.ok(

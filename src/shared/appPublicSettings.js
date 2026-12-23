@@ -64,7 +64,7 @@ export const DEFAULT_PUBLIC_SETTINGS = {
   visit: {
     mascot: {
       // Vides = « pas de restriction » / « mascotte par défaut livrée » : la résolution
-      // appartient au catalogue (`src/utils/visitMascotCatalog.js`), seule source de vérité :
+      // appartient au catalogue (`src/shared/mascot/visitMascotCatalog.js`), seule source de vérité :
       // aucune copie de la liste des mascottes ici.
       allowed_ids: [],
       default_id: '',

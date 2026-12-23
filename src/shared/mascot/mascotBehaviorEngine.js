@@ -7,7 +7,7 @@
  * par le produit (`playState`, `showDialog`). FM fournit `triggerMascotTransientState`
  * mono-mascotte ; GL fournit `triggerTransient` lié à une équipe.
  *
- * @see src/utils/visitMascotCustomBehaviors.js (extraction) ·
+ * @see src/shared/mascot/visitMascotCustomBehaviors.js (extraction) ·
  *   src/hooks/useAmbientMascotBehavior.js · src/gl/hooks/useGLBoardAmbientBehavior.js
  */
 import {

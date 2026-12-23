@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { VISIT_MASCOT_STATE } from '../utils/visitMascotState.js';
+import { VISIT_MASCOT_STATE } from './visitMascotState.js';
 
 function resolveStateSpec(spritesheetConfig = null, mascotState = VISIT_MASCOT_STATE.IDLE) {
   const spec = spritesheetConfig?.stateFrames?.[mascotState];

@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 async function loadModule() {
-  return import('../src/utils/visitMascotCatalog.js');
+  return import('../src/shared/mascot/visitMascotCatalog.js');
 }
 
 test('catalogue mascotte expose un défaut valide', async () => {
