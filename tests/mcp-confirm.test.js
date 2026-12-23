@@ -209,7 +209,7 @@ test('expiration', async () => {
   const id = first.response.confirmation_id;
   const code = captured[captured.length - 1].code;
   await execute(
-    'UPDATE mcp_confirmations SET expires_at = DATE_SUB(NOW(), INTERVAL 1 MINUTE) WHERE id = ?',
+    'UPDATE mcp_confirmations SET expires_at = DATE_SUB(UTC_TIMESTAMP(), INTERVAL 1 MINUTE) WHERE id = ?',
     [id],
   );
   await assert.rejects(
