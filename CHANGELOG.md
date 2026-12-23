@@ -9,6 +9,25 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Modifié — G&L : l'éditeur de texte des feuillets et des documents de référence est habillé
+
+- **Feuillets (Contenus, « Carnet Sélène »)** : la barre de mise en forme, le panneau « Lien » et la zone de saisie
+  s'affichaient sans aucun style, boutons bruts collés et listes sans puces. Ils ont maintenant la mise en page de
+  ForêtMap, aux couleurs du jeu.
+- **Doc de référence** : la zone de saisie prend toute la largeur ; elle mesurait 177 px sur un écran d'ordinateur.
+
+### Interne — code partagé : typographie de carte, éditeur de texte et réseau trophique
+
+Suite de l'audit du 20/12/2026 (R7, R11, R12). Rien de visible ne change dans ForêtMap.
+
+- **Typographie de carte** : `mapOverlayTypography`, `mapOverlayTextSizePreference` et les hooks
+  `useMapOverlayTextSizePreference` et `useIsCoarsePointer` passent dans `src/shared/`.
+- **Éditeur de texte** : `MarkdownTextarea`, `RichTextEditor` et `richTextFormatting` passent dans `src/shared/richtext/`.
+  Leurs styles quittent `src/index.css` pour `src/shared/styles/rich-text-editor.css`, chargée avec l'éditeur : 3,7 Ko de
+  CSS en moins à l'écran de connexion de ForêtMap.
+- **Réseau trophique** : `FoodWebGraph` et les dix fichiers qu'il amène passent dans `src/shared/food-web/`.
+- **Frontières d'import** : la liste des écarts tolérés entre G&L et ForêtMap passe de 21 à 16.
+
 ### Modifié — fiche « Une erreur s'est produite » : même habillage dans toutes les applications
 
 - **Bouton « Recharger la page »** : il est habillé dans Gnomes & Licornes et dans les trois plans, où il s'affichait
