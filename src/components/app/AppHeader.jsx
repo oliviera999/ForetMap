@@ -15,6 +15,7 @@ import { AppPreviewMenu } from './AppPreviewMenu.jsx';
 import { useAppDialogs } from '../../shared/components/AppDialogsProvider.jsx';
 // Pastille `.app-version-badge` : feuille partagée avec G&L (voir `GLAppVersionBadge`).
 import '../../shared/styles/version-badge.css';
+import { getBuildBrand } from '../../shared/brand/brandNames.js';
 
 /**
  * Bouton de l'écran « Hors ligne » : nuage barré sans réseau, pastille du nombre d'envois en
@@ -130,7 +131,7 @@ export function AppHeader({
         {/* `<h1>` et non `<span>` : chaque écran a désormais un titre de niveau 1,
             que `axe` réclamait sur les six vues élève (`page-has-heading-one`).
             Les styles sont neutralisés dans `.logo-title` — rendu inchangé. */}
-        <h1 className="logo-title">ForêtMap</h1>
+        <h1 className="logo-title">{getBuildBrand().appName || 'Application'}</h1>
       </div>
       <div className="header-right">
         {!isStandaloneMode && deferredInstallPrompt && (

@@ -29,6 +29,7 @@ import {
   stepPositionsOf,
   validateRouteDraft,
 } from '../../utils/mapRoutesEditor.js';
+import { brandText } from '../../shared/brand/brandText.js';
 
 const CARD_STYLE = {
   background: 'white',
@@ -370,9 +371,10 @@ export function MapRoutesPanel({ maps = [], onMessage, onError }) {
       !(draft.surfaces || []).includes('visit') ? (
         <p style={{ ...HINT_STYLE, color: 'var(--warn, #b45309)' }} role="status">
           Publié sans <strong>Carte</strong> ni <strong>Visite</strong> : ce parcours n’apparaîtra
-          pas dans ForetMap (onglet Visite ni carte avec tâches). Cochez au moins l’une de ces
-          surfaces, et créez-le sur la <strong>même carte</strong> que celle ouverte en Visite
-          (terrains d’apprentissage — pas le plan de l’établissement réservé à planlyautey).
+          pas dans {brandText('{app}', 'l’application')} (onglet Visite ni carte avec tâches).
+          Cochez au moins l’une de ces surfaces, et créez-le sur la <strong>même carte</strong> que
+          celle ouverte en Visite (terrains d’apprentissage — pas le plan de l’établissement réservé
+          à planlyautey).
         </p>
       ) : null}
 
@@ -543,7 +545,8 @@ export function MapRoutesPanel({ maps = [], onMessage, onError }) {
               !(route.surfaces || []).includes('map') &&
               !(route.surfaces || []).includes('visit') ? (
                 <div style={{ ...HINT_STYLE, color: 'var(--warn, #b45309)' }} role="status">
-                  Invisible dans ForetMap (Visite / carte) — cochez Carte ou Visite via Éditer.
+                  Invisible dans {brandText('{app}', 'l’application')} (Visite / carte) — cochez
+                  Carte ou Visite via Éditer.
                 </div>
               ) : null}
             </div>

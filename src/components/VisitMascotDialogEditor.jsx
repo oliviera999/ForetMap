@@ -12,6 +12,7 @@ import {
   pickRandomDialogLine,
 } from '../utils/visitMascotDialogApply.js';
 import { IconClose } from '../shared/icons.jsx';
+import { brandText } from '../shared/brand/brandText.js';
 
 /**
  * @param {{
@@ -243,7 +244,7 @@ export default function VisitMascotDialogEditor({
                   className="btn btn-ghost btn-sm"
                   onClick={() => resetEventToDefaults(eventKey)}
                 >
-                  Réinitialiser ForetMap
+                  {brandText('Réinitialiser {app}', 'Réinitialiser')}
                 </button>
                 <button
                   type="button"

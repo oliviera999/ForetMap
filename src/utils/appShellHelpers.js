@@ -12,22 +12,25 @@ import {
   KNOWN_TAB_VALUES,
 } from '../constants/app-runtime';
 import { safeLocalStorageGetItem } from '../shared/platform/browserStorage.js';
+import { getBuildBrand } from '../shared/brand/brandNames.js';
+
+const { appName } = getBuildBrand();
+/** Nom du logiciel, seul (« depuis … ») puis accolé à un nom (« compte … »). */
+const APP = appName || 'l’application';
+const APP_SUFFIX = appName ? ` ${appName}` : '';
 
 export const OAUTH_ERROR_MESSAGES = {
   oauth_not_configured: 'Connexion Google indisponible (configuration serveur incomplète).',
   oauth_google_refused: 'Connexion Google annulée.',
-  oauth_invalid_state: 'Connexion Google invalide (session expirée). Réessayez depuis ForetMap.',
+  oauth_invalid_state: `Connexion Google invalide (session expirée). Réessayez depuis ${APP}.`,
   oauth_missing_code: 'Connexion Google impossible (code manquant).',
   oauth_missing_id_token: 'Connexion Google impossible (token manquant).',
   oauth_invalid_token: 'Connexion Google impossible (token invalide).',
   oauth_claims_invalid:
     'Connexion Google refusée : adresse non vérifiée chez Google, ou jeton invalide.',
-  oauth_email_not_allowed:
-    'Adresse Google non autorisée pour ForetMap. Causes possibles : domaine hors liste (ex. Gmail perso), ou adresse absente de la liste d’e-mails autorisés. Utilisez le compte Google du lycée, ou demandez à un administrateur d’autoriser votre adresse.',
-  oauth_account_not_found:
-    'Aucun compte ForetMap pour cette adresse Google. Causes possibles : compte pas encore créé, e-mail différent sur la fiche, ou création automatique Google désactivée. Demandez à un responsable de créer votre compte avec exactement cette adresse.',
-  oauth_teacher_account_not_found:
-    'Connexion enseignant Google refusée : aucun compte enseignant avec cette adresse. Causes possibles : le compte n’a pas encore été créé (Prof de classe / n3boss / admin), l’e-mail sur la fiche ForetMap est vide ou différent de Google, ou le compte a été créé comme élève/visiteur. Un administrateur doit créer (ou corriger) le compte enseignant avec exactement votre adresse Google, puis réessayez.',
+  oauth_email_not_allowed: `Adresse Google non autorisée pour ${APP}. Causes possibles : domaine hors liste (ex. Gmail perso), ou adresse absente de la liste d’e-mails autorisés. Utilisez le compte Google du lycée, ou demandez à un administrateur d’autoriser votre adresse.`,
+  oauth_account_not_found: `Aucun compte${APP_SUFFIX} pour cette adresse Google. Causes possibles : compte pas encore créé, e-mail différent sur la fiche, ou création automatique Google désactivée. Demandez à un responsable de créer votre compte avec exactement cette adresse.`,
+  oauth_teacher_account_not_found: `Connexion enseignant Google refusée : aucun compte enseignant avec cette adresse. Causes possibles : le compte n’a pas encore été créé (Prof de classe / n3boss / admin), l’e-mail sur la fiche${APP_SUFFIX} est vide ou différent de Google, ou le compte a été créé comme élève/visiteur. Un administrateur doit créer (ou corriger) le compte enseignant avec exactement votre adresse Google, puis réessayez.`,
   oauth_teacher_email_is_student:
     'Connexion enseignant Google refusée : cette adresse est déjà liée à un compte élève ou visiteur, pas à un compte enseignant. Causes possibles : une précédente connexion Google a créé un compte visiteur, ou le profil « Prof de classe » a été attribué à un compte élève. Un administrateur doit créer un vrai compte enseignant avec cette adresse (et éventuellement retirer le doublon visiteur), puis réessayez.',
   oauth_teacher_inactive:
@@ -36,8 +39,7 @@ export const OAUTH_ERROR_MESSAGES = {
     'La connexion Google des enseignants est désactivée par l’établissement. Utilisez votre identifiant et votre mot de passe.',
   oauth_account_mismatch:
     'Cette adresse est déjà rattachée à une autre identité Google. Connectez-vous avec le compte Google utilisé la première fois, ou demandez à un responsable de corriger la fiche.',
-  oauth_google_linked_elsewhere:
-    'Ce compte Google est déjà rattaché à un autre compte ForetMap que celui qui porte cette adresse (souvent un ancien compte élève ou visiteur). Un administrateur doit fusionner les deux comptes, puis réessayez.',
+  oauth_google_linked_elsewhere: `Ce compte Google est déjà rattaché à un autre compte${APP_SUFFIX} que celui qui porte cette adresse (souvent un ancien compte élève ou visiteur). Un administrateur doit fusionner les deux comptes, puis réessayez.`,
   oauth_teacher_no_role:
     'Compte enseignant sans profil de droits. Un administrateur doit attribuer un profil (ex. Prof de classe, n3boss) sur la fiche.',
   oauth_code_expired:
@@ -53,8 +55,7 @@ export const OAUTH_ERROR_MESSAGES = {
  * Avertissement après création automatique d’un compte visiteur via Google.
  * Destiné aux enseignants qui croyaient se connecter à un compte déjà créé.
  */
-export const OAUTH_VISITOR_CREATED_WARNING =
-  'Un compte visiteur vient d’être créé pour cette adresse Google. Si vous êtes enseignant (prof de classe, n3boss…), ce n’est pas le bon résultat. Causes fréquentes : compte enseignant pas encore créé, e-mail manquant ou différent sur la fiche ForetMap, ou création automatique Google activée. Demandez à un administrateur de créer (ou corriger) votre compte enseignant avec exactement cette adresse, puis reconnectez-vous avec Google.';
+export const OAUTH_VISITOR_CREATED_WARNING = `Un compte visiteur vient d’être créé pour cette adresse Google. Si vous êtes enseignant (prof de classe, n3boss…), ce n’est pas le bon résultat. Causes fréquentes : compte enseignant pas encore créé, e-mail manquant ou différent sur la fiche${APP_SUFFIX}, ou création automatique Google activée. Demandez à un administrateur de créer (ou corriger) votre compte enseignant avec exactement cette adresse, puis reconnectez-vous avec Google.`;
 
 /** Message utilisateur pour un code d'erreur OAuth (message générique si inconnu). */
 export function resolveOauthErrorMessage(code) {

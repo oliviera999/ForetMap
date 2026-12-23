@@ -13,6 +13,7 @@
  */
 
 import { clearStaffToken, forgetRefusedStaffToken, getStaffToken } from '../staffSession.js';
+import { brandText } from '../../shared/brand/brandText.js';
 
 /** Plan Lyautey public : ouvert à tous, éventuellement derrière un code de diffusion. */
 export const PLAN_VARIANT = Object.freeze({
@@ -20,7 +21,7 @@ export const PLAN_VARIANT = Object.freeze({
   apiBase: '/api/plan',
   usageProduct: 'plan',
   storagePrefix: 'plan',
-  defaultTitle: 'Plan Lyautey',
+  defaultTitle: brandText('Plan {orgShort}', 'Plan'),
   bodyClass: 'plan-body',
   /** L'entrée demande-t-elle un compte ForetMap ? */
   requiresAccount: false,
@@ -47,7 +48,7 @@ export const STAFF_PLAN_VARIANT = Object.freeze({
   apiBase: '/api/staff-plan',
   usageProduct: 'plan',
   storagePrefix: 'staff-plan',
-  defaultTitle: 'Plan personnels — Lyautey',
+  defaultTitle: brandText('Plan personnels — {orgShort}', 'Plan personnels'),
   bodyClass: 'plan-body staff-plan-body',
   requiresAccount: true,
   accessIntro: 'Réservé aux personnels du lycée.',

@@ -22,15 +22,14 @@
 
 /* global __FORETMAP_BUILD_BRAND__ */
 
-/** Repli quand la constante est absente : tests unitaires, rendu hors page (SSR, outillage). */
-const EMPTY_BRAND = Object.freeze({
-  appName: '',
-  appShortName: '',
-  orgName: '',
-  orgShortName: '',
-  glName: '',
-  glShortName: '',
-});
+const BRAND_FIELDS = [
+  'appName',
+  'appShortName',
+  'orgName',
+  'orgShortName',
+  'glName',
+  'glShortName',
+];
 
 function readInjectedBrand() {
   if (typeof __FORETMAP_BUILD_BRAND__ !== 'undefined') return __FORETMAP_BUILD_BRAND__;
@@ -43,21 +42,26 @@ function readInjectedBrand() {
  * @returns {{ appName: string, appShortName: string, orgName: string, orgShortName: string, glName: string, glShortName: string }}
  */
 export function getBuildBrand() {
+  let injected = null;
   try {
-    const injected = readInjectedBrand();
-    if (!injected || typeof injected !== 'object') return EMPTY_BRAND;
-    return {
-      appName: String(injected.appName || ''),
-      appShortName: String(injected.appShortName || ''),
-      orgName: String(injected.orgName || ''),
-      orgShortName: String(injected.orgShortName || ''),
-      glName: String(injected.glName || ''),
-      glShortName: String(injected.glShortName || ''),
-    };
+    injected = readInjectedBrand();
   } catch {
     // Accès au global refusé (contexte isolé) : la marque n'est jamais critique à l'affichage.
-    return EMPTY_BRAND;
   }
+  // Noms vides quand la constante est absente : tests unitaires, rendu hors page (outillage).
+  const names = {};
+  for (const field of BRAND_FIELDS) names[field] = String(injected?.[field] || '');
+  return names;
+}
+
+/** Pseudo donné en exemple dans les formulaires : `momo_` suivi de l'établissement. */
+export function getPseudoExample() {
+  const suffix = getBuildBrand()
+    .orgShortName.normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .match(/[a-z0-9]+/g);
+  return ['momo', ...(suffix || [])].join('_');
 }
 
 /** Nom de l'établissement, ou chaîne vide. Raccourci du cas d'usage le plus fréquent. */

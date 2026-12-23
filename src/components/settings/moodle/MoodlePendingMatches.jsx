@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { formatDateTime, memberDisplay } from '../../../utils/moodleAdminReport.js';
+import { brandText } from '../../../shared/brand/brandText.js';
 
 /**
  * Rapprochements en attente (section 8.1) : un membre Moodle a plusieurs homonymes côté
@@ -19,7 +20,7 @@ export function MoodlePendingMatches({ items, onDecide, busyId }) {
             <th scope="col">Membre Moodle</th>
             <th scope="col">Cohorte</th>
             <th scope="col">Motif</th>
-            <th scope="col">Candidats ForetMap</th>
+            <th scope="col">{brandText('Candidats {app}', 'Candidats')}</th>
             <th scope="col">Décision</th>
           </tr>
         </thead>

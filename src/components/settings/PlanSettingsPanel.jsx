@@ -6,6 +6,7 @@ import {
 import { CategoryIdsMultiSelect } from './CategoryIdsMultiSelect.jsx';
 import { MapIdsMultiSelect } from './MapIdsMultiSelect.jsx';
 import { parseCategoryIdsSetting } from '../../utils/categoryIdsSetting.js';
+import { brandText } from '../../shared/brand/brandText.js';
 
 const PLAN_KEYS = Object.freeze({
   mapId: 'ui.plan.map_id',
@@ -89,7 +90,7 @@ export function PlanSettingsPanel({
         <span>Titre</span>
         <input
           type="text"
-          defaultValue={String(get(PLAN_KEYS.title, 'Plan Lyautey') || '')}
+          defaultValue={String(get(PLAN_KEYS.title, brandText('Plan {orgShort}', 'Plan')) || '')}
           key={`title:${get(PLAN_KEYS.title, '')}`}
           disabled={readOnly || savingKey === PLAN_KEYS.title}
           onBlur={(e) => saveSetting(PLAN_KEYS.title, e.target.value, 'Titre du plan enregistré')}
