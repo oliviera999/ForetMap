@@ -234,8 +234,9 @@ process.stdout.write(JSON.stringify({
  */
 const SOFTWARE_NAME_RE = /Foret ?Map|[Ff]orêt ?[Mm]ap|FORÊT ?MAP/;
 const ORG_NAME_RE = /lyautey/i;
-/** Le nom du jeu, pas les peuples : « Gnomes », « Licornes » et « Gnomes et licornes » restent. */
-const GAME_NAME_RE = /Gnomes (?:&|et) Licornes|G&L/;
+const GAME_NAME_RE = /Gnomes|G&L/;
+/** Dans `src/gl/`, « Gnomes » seul est un peuple : seul le nom entier du jeu y est visé. */
+const GAME_NAME_IN_GL_RE = /Gnomes (?:&|et) Licornes|G&L/;
 
 /** Préfixe des messages de console, lus par les développeurs seulement. */
 const CONSOLE_PREFIX_RE = /^\[ForetMap\] /;
@@ -412,7 +413,10 @@ test('src/** : ni le logiciel ni l’établissement ne sont écrits en dur', () 
 
 test('src/** : le nom du jeu en dur ne gagne aucun fichier', () => {
   const counts = {};
-  for (const { file } of findBrandLiterals(GAME_NAME_RE)) counts[file] = (counts[file] || 0) + 1;
+  for (const { file, text } of findBrandLiterals(GAME_NAME_RE)) {
+    if (file.startsWith('src/gl/') && !GAME_NAME_IN_GL_RE.test(text)) continue;
+    counts[file] = (counts[file] || 0) + 1;
+  }
   assert.deepStrictEqual(
     counts,
     GAME_NAME_BACKLOG,
