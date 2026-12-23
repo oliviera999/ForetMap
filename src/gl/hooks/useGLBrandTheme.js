@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { normalizeGlImageFrame } from '../../shared/image-frame/glImageFrame.js';
-import { mergeBrandWithChapterTheme } from '../utils/glBrandTheme.js';
+import { DEFAULT_GL_BRAND_COLORS, mergeBrandWithChapterTheme } from '../utils/glBrandTheme.js';
 import {
   normalizeBrandAssetUrl as normalizeAssetUrl,
   normalizeBrandCore,
@@ -14,16 +14,7 @@ export const GL_CONTENT_PAGE_SLOT_BY_SLUG = {
 };
 
 export const DEFAULT_GL_BRAND = {
-  colors: {
-    primary: '#013a40',
-    secondary: '#f2e8d5',
-    tertiary: '#bdbfb4',
-    text: '#262626',
-    link: '#778c88',
-    linkHover: '#2c5959',
-    topbar: '#013a40',
-    background: '#f4fff5',
-  },
+  colors: DEFAULT_GL_BRAND_COLORS,
   fonts: {
     body: 'Caudex',
     heading: 'Cinzel',
