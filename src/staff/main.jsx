@@ -27,7 +27,7 @@ import { AppPlan } from '../plan/AppPlan.jsx';
 import { STAFF_PLAN_VARIANT } from '../plan/utils/planVariants.js';
 import { consumeStaffOauthHash, staffOauthErrorMessage } from '../plan/staffSession.js';
 import { StaffMfaGate } from '../plan/StaffMfaGate.jsx';
-import { ErrorBoundary } from '../components/ErrorBoundary.jsx';
+import { ErrorBoundary } from '../shared/components/ErrorBoundary.jsx';
 import { AppDialogsProvider } from '../shared/components/AppDialogsProvider.jsx';
 import { isPrivacyNoticePath } from '../shared/privacy/privacyNoticePath.js';
 import { PrivacyNoticePage } from '../shared/privacy/PrivacyNoticePage.jsx';

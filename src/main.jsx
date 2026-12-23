@@ -7,7 +7,7 @@ import './shared/styles/floating-dock.css';
 import './shared/styles/presence-badge.css';
 import './index.css';
 import { App } from './App.jsx';
-import { ErrorBoundary } from './components/ErrorBoundary.jsx';
+import { ErrorBoundary } from './shared/components/ErrorBoundary.jsx';
 import { ImageLightboxProvider } from './shared/components/ImageLightboxProvider.jsx';
 import { withAppBase } from './services/api';
 import { registerServiceWorker } from './shared/pwa/registerServiceWorker.js';

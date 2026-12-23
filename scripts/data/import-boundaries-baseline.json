@@ -22,7 +22,6 @@
     "src/gl/hooks/useGLMarkerArrival -> src/utils/mapViewMascotMotion",
     "src/gl/hooks/useGLMascotStateMachine -> src/utils/visitMascotState",
     "src/gl/hooks/useGLZoneContentArrival -> src/utils/mapViewMascotMotion",
-    "src/gl/hooks/useGLZonePresence -> src/utils/mapViewMascotMotion",
-    "src/gl/main -> src/components/ErrorBoundary"
+    "src/gl/hooks/useGLZonePresence -> src/utils/mapViewMascotMotion"
   ]
 }

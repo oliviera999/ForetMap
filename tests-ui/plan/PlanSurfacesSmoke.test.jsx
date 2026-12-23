@@ -74,7 +74,7 @@ vi.mock('../../src/shared/pct-map/usePctMapViewport.js', () => ({
 
 const { AppPlan } = await import('../../src/plan/AppPlan.jsx');
 const { StaffMfaGate } = await import('../../src/plan/StaffMfaGate.jsx');
-const { ErrorBoundary } = await import('../../src/components/ErrorBoundary.jsx');
+const { ErrorBoundary } = await import('../../src/shared/components/ErrorBoundary.jsx');
 const { AppDialogsProvider } = await import('../../src/shared/components/AppDialogsProvider.jsx');
 const { PLAN_VARIANT, STAFF_PLAN_VARIANT, ENOV_PLAN_VARIANT } =
   await import('../../src/plan/utils/planVariants.js');
