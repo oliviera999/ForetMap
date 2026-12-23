@@ -4,6 +4,7 @@ import {
   classifyLinkHref,
   renderMarkdownToSafeHtml,
   sanitizeRichHtml,
+  styleObjectToString,
 } from '../../../shared/platform/markdown.js';
 import {
   createRichTextTurndownService,
@@ -75,14 +76,6 @@ function markdownToEditableHtml(markdown, resolveDisplayMarkdown) {
   if (!String(html || '').trim()) return '';
   const sanitized = sanitizeRichHtml(html, { allowImages: true });
   return annotateEditorHtmlWithOriginalSrc(sanitized, originalSrcByResolved);
-}
-
-function styleObjectToString(style) {
-  return Object.entries(style || {})
-    .map(
-      ([key, value]) => `${key.replace(/[A-Z]/g, (match) => `-${match.toLowerCase()}`)}:${value}`,
-    )
-    .join(';');
 }
 
 // Instance GL : base commune, enrichie ci-dessous des règles d'images propres au produit.

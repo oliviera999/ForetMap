@@ -83,6 +83,8 @@ Aucun changement visible.
 
 - **Retour de connexion Google** : lu par `src/shared/platform/oauthHash.js`, seul lecteur restant.
 - **Barre compacte du téléphone** : `useGlCompactNav` est remplacé par `useMediaQuery`, juste dès le premier affichage.
+- **Éditeurs de texte** : ForêtMap et G&L partagent les mêmes gestes d'édition (`src/shared/richtext/editableDom.js`) et la
+  même mise en forme des styles d'image ; les copies sont supprimées.
 
 ### Modifié — fiche « Une erreur s'est produite » : même habillage dans toutes les applications
 

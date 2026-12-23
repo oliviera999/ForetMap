@@ -168,7 +168,8 @@ function parseMarkdownCached(raw) {
   return html;
 }
 
-function styleObjectToString(style) {
+/** Objet de style React → attribut `style` (`maxWidth` → `max-width`), sans échappement. */
+export function styleObjectToString(style) {
   return Object.entries(style || {})
     .map(
       ([key, value]) => `${key.replace(/[A-Z]/g, (match) => `-${match.toLowerCase()}`)}:${value}`,
