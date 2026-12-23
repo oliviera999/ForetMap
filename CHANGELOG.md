@@ -9,6 +9,17 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Ajouté — G&L : les actions du personnel sont inscrites au journal d'audit de ForêtMap
+
+- **Réseau trophique, réglages, modération** : chaque création, modification ou suppression d'un lien, chaque réglage du
+  jeu, signalement traité, sujet verrouillé ou épinglé, message ou commentaire d'élève retiré est journalisé, sans recopier
+  de texte saisi.
+- **Connexions des MJ et administrateurs du jeu** : réussies et refusées, avec leur motif, par mot de passe et par Google.
+  L'identifiant tapé n'est pas conservé. Les connexions des joueurs ne sont pas ajoutées.
+- **Auteur** : les actions du jeu déjà journalisées (imports, suppressions de joueurs ou de médias, sorts…) l'étaient sans
+  auteur. Elles portent maintenant le compte ForêtMap du MJ. Les anciennes lignes restent sans auteur.
+- Mêmes droits de lecture qu'avant ; une panne du journal ne bloque jamais l'action.
+
 ### Modifié — G&L : couper la connexion Google dans ForêtMap la coupe aussi dans le jeu
 
 - **Réglages → Sécurité, « Autoriser OAuth Google côté serveur »** vaut maintenant pour Gnomes & Licornes : bouton absent,

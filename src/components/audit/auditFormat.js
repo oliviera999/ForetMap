@@ -80,6 +80,8 @@ export function userTypeLabel(type, roleTerms) {
       return 'personnel';
     case 'gl_player':
       return 'joueur G&L';
+    case 'gl_admin':
+      return 'maître du jeu';
     case 'visitor':
       return 'visiteur';
     default:

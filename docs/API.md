@@ -5395,7 +5395,7 @@ connexions réussies, inscriptions aux tâches, réactions, réordonnancements, 
 courantes de contenu… — est masquée, **les échecs restent toujours visibles** ; `all` = vue
 étendue, **défaut**), `category` (`auth`, `security`, `users`, `tasks`, `content`, `community`,
 `settings`, `mcp`, `gl`, `other`), `actorUserId`, `actorQuery` (recherche dans le nom affiché, le
-prénom, le nom et le pseudo de l’auteur), `actorType` (`student`, `teacher`, `admin`…), `action`
+prénom, le nom et le pseudo de l’auteur), `actorType` (`student`, `teacher`, `admin`, `gl_admin`…), `action`
 (préfixe du code), `result` (`success`, `failure` = tout résultat autre que `success`, ou valeur
 exacte), `q` (texte dans le détail / le motif / l’identifiant de cible / le code d’action),
 `targetId`, `limit` 1–200 (défaut 100), `offset`.
@@ -5431,6 +5431,23 @@ Réservé à la permission **`audit.security.read`** (profil **admin** uniquemen
 table `security_events` (chaque `logAudit` y est dupliqué avec `req.ip` et le User-Agent ;
 les connexions / refus auth y écrivent aussi via `logSecurityEvent`). La déconnexion d’un
 compte **n’efface pas** ces lignes.
+
+**Personnel G&L** (MJ et administrateurs du jeu) — mêmes tables et mêmes droits de lecture.
+`actor_user_type` vaut `gl_admin` et `actor_user_id` est le compte ForêtMap lié (`null` pour une
+ligne `gl_admins` sans lien). Actions :
+
+- réseau trophique : `gl_food_web_create`, `gl_food_web_update`, `gl_food_web_delete` ;
+- réglages : `gl_settings_update` (`target_id` = clé ; `payload.value` seulement pour un booléen
+  ou un nombre, jamais un texte saisi), `gl_settings_intro_update|reset`,
+  `gl_settings_help_update|reset`, `gl_settings_tour_update` ;
+- modération : `gl_forum_report_resolve`, `gl_forum_thread_lock`, `gl_forum_thread_pin`,
+  `gl_forum_post_delete`, `gl_context_comment_delete` (ces deux dernières seulement quand le
+  message est d'une autre personne ; le texte n'est pas copié) ;
+- connexions (`security_events` seulement) : `gl.auth.login.staff`,
+  `gl.auth.login.staff.oauth_google`, réussies ou refusées avec `reason` (`account_not_found`,
+  `password_not_set`, `password_invalid`, `account_inactive`, `gl_staff_denied`, `throttled`),
+  sans l'identifiant saisi. Sur `POST /api/gl/auth/login`, commun avec les joueurs, seul un
+  compte enseignant est journalisé.
 
 | Méthode | URL                         | Description |
 | ------- | --------------------------- | ----------- |

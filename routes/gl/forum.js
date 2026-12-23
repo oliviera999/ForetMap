@@ -9,6 +9,7 @@ const { z, validate } = require('../../lib/validate');
 const { isReportsEnabled } = require('../../lib/settings');
 const { getAllowedReactionSet } = require('../../lib/shared/reactionEmojiCore');
 const { emitGlForumChanged } = require('../../lib/realtime');
+const { logAudit } = require('../../lib/auditLog');
 const forumCore = require('../../lib/shared/forumCore');
 
 const router = express.Router();
@@ -282,11 +283,19 @@ router.patch('/reports/:id', async (req, res) => {
   );
   if (outcome.error) return res.status(outcome.status).json({ error: outcome.error });
   const status = String(req.body.status).trim().toLowerCase();
+  await logAudit(
+    'gl_forum_report_resolve',
+    'gl_forum_report',
+    report.id,
+    'Traitement signalement forum G&L',
+    { req, payload: { post_id: report.post_id, status } },
+  );
   emitGlForumChanged({ reason: 'report_resolved', threadId: report.thread_id });
   return res.json({ ok: true, id: report.id, status });
 });
 
-async function setThreadFlagRoute(req, res, column, value, reasons) {
+/** `audit` : action et charge journalisées ; `reasons` : signal temps réel (posé, retiré). */
+async function setThreadFlagRoute(req, res, column, value, { audit, reasons }) {
   if (rejectNonModerator(req, res)) return undefined;
   const id = parseIntId(req, res);
   if (id == null) return undefined;
@@ -297,22 +306,34 @@ async function setThreadFlagRoute(req, res, column, value, reasons) {
   if (!thread) return res.status(404).json({ error: 'Sujet introuvable' });
   await forumCore.setThreadFlag(FORUM, id, column, value);
   const updated = await loadThreadForApi(id);
+  await logAudit(audit.action, 'gl_forum_thread', id, audit.label, {
+    req,
+    payload: audit.payload,
+  });
   emitGlForumChanged({ reason: value ? reasons[0] : reasons[1], threadId: id });
   return res.json({ ok: true, ...updated });
 }
 
 router.patch('/threads/:id/lock', (req, res) =>
-  setThreadFlagRoute(req, res, 'is_locked', !!req.body?.locked, [
-    'thread_locked',
-    'thread_unlocked',
-  ]),
+  setThreadFlagRoute(req, res, 'is_locked', !!req.body?.locked, {
+    audit: {
+      action: 'gl_forum_thread_lock',
+      label: `${req.body?.locked ? 'Verrouillage' : 'Déverrouillage'} sujet forum G&L`,
+      payload: { locked: !!req.body?.locked },
+    },
+    reasons: ['thread_locked', 'thread_unlocked'],
+  }),
 );
 
 router.patch('/threads/:id/pin', (req, res) =>
-  setThreadFlagRoute(req, res, 'is_pinned', !!req.body?.pinned, [
-    'thread_pinned',
-    'thread_unpinned',
-  ]),
+  setThreadFlagRoute(req, res, 'is_pinned', !!req.body?.pinned, {
+    audit: {
+      action: 'gl_forum_thread_pin',
+      label: `${req.body?.pinned ? 'Épinglage' : 'Désépinglage'} sujet forum G&L`,
+      payload: { pinned: !!req.body?.pinned },
+    },
+    reasons: ['thread_pinned', 'thread_unpinned'],
+  }),
 );
 
 router.delete('/posts/:id', async (req, res) => {
@@ -321,10 +342,24 @@ router.delete('/posts/:id', async (req, res) => {
   if (!post) return undefined;
   if (Number(post.is_deleted)) return res.json({ ok: true, already_deleted: true });
   const actor = actorOf(req);
-  if (!forumCore.actorOwns(post, actor) && !canModerate(req.glAuth)) {
+  const moderatorAction = !forumCore.actorOwns(post, actor);
+  if (moderatorAction && !canModerate(req.glAuth)) {
     return res.status(403).json({ error: 'Permission insuffisante' });
   }
   await forumCore.softDeletePost(FORUM, post, actor);
+  // Seule la modération est journalisée ; retirer son propre message n'en est pas une.
+  if (moderatorAction) {
+    await logAudit(
+      'gl_forum_post_delete',
+      'gl_forum_post',
+      post.id,
+      'Suppression message forum G&L',
+      {
+        req,
+        payload: { thread_id: post.thread_id, moderator_action: true },
+      },
+    );
+  }
   emitGlForumChanged({ reason: 'post_deleted', threadId: post.thread_id, postId: post.id });
   return res.json({ ok: true });
 });

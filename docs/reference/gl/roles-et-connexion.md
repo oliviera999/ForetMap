@@ -82,6 +82,14 @@ sur le compte ForetMap d'un élève, ni en changer l'e-mail (voir
 [Importer des joueurs en masse](#importer-des-joueurs-en-masse)) ; il ne modère que les
 commentaires **du jeu**, jamais ceux de ForetMap.
 
+**Les gestes du staff laissent une trace.** Les connexions des MJ et des Admins du jeu
+(réussies ou refusées), les changements de réglages, les modifications du réseau trophique et la
+modération (signalement traité, sujet verrouillé ou épinglé, message ou commentaire d'un élève
+retiré) sont inscrits au journal d'audit de ForetMap, au nom de l'enseignant. Il se lit dans
+ForetMap seulement, par les personnes qui en ont le droit : voir
+[stats-forum-et-suivi.md](../foretmap/stats-forum-et-suivi.md#laudit-et-la-médiathèque). Les
+connexions des joueurs n'y sont pas ajoutées.
+
 **Retirer un rôle ou désactiver un compte prend effet tout de suite.** Rétrograder un
 Admin en MJ (par intervention technique, voir plus haut), désactiver un joueur ou supprimer
 son compte s'applique **dès l'action suivante** de la personne concernée — même si elle est déjà connectée : elle perd
