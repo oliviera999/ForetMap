@@ -123,6 +123,8 @@ carte.
   crédit obligatoire** de La Fresque du Climat. « Ajouter à mon carnet » crée un article du
   carnet avec l'image (si le carnet est activé).
 - **Recommencer** archive la fresque (le prof peut encore la consulter) et en ouvre une neuve.
+  Si deux élèves d'une équipe appuient en même temps, une seule fresque neuve s'ouvre, la même
+  pour les deux.
 
 ### Rien ne se perd
 

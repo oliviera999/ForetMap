@@ -9,6 +9,19 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — Fresques, connexion et Marché : bugs serveur de l'audit shared (B19, B21, F4)
+
+- **Fresque, « Recommencer »** : deux demandes en même temps (double appui, deux élèves d'une équipe) ouvrent une seule
+  fresque neuve, la même pour les deux. Avant, la seconde recevait « Erreur serveur ».
+- **Fresque, enregistrement** : deux enregistrements simultanés n'écrivent plus deux fois le même geste au journal, et une
+  fresque archivée pendant un enregistrement reste archivée.
+- **Entrée depuis Moodle (LTI)** : sur une base à l'heure locale, un nonce ou un ticket déjà utilisé redevenait valable. La
+  purge se fait maintenant en UTC (`lib/lti/oidc.js`, `lib/lti/session.js`).
+- **Connexion Google et LTI** : un cookie mal encodé compte comme absent (retour à la connexion, ou 401 en LTI) au lieu d'une
+  erreur 500 (`lib/readCookie.js`).
+- **G&L, Marché** : une classe qui quitte « Tenir à deux » puis y revient voit de nouveau se fermer les échanges et les
+  annonces restés en cœurs.
+
 ### Corrigé — G&L : « Erreur serveur » pendant le tour, et trois défauts d'écran
 
 - **« Erreur serveur » sur un dé ou une fouille** : quand une équipe lançait un sort au moment où une autre jouait, la base
