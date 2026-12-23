@@ -933,7 +933,7 @@ export const KEY_META = {
     order: 25,
   },
   'integration.google.enabled': {
-    label: 'Autoriser OAuth Google côté serveur',
+    label: 'Autoriser OAuth Google côté serveur (toutes les applications, jeu compris)',
     section: 'security',
     order: 50,
   },

@@ -19,6 +19,7 @@ const {
 const { TEAM_POLICIES } = require('../../lib/gl/teamComposition');
 const { requireGlPermission } = require('../../middleware/requireGlAuth');
 const { logAudit } = require('../../lib/auditLog');
+const { logGlSettingUpdate } = require('../../lib/gl/settingsAudit');
 const { brandText } = require('../../lib/brand');
 // Appelé par l'objet module : les tests observent la revérification des sockets (E33).
 const realtime = require('../../lib/realtime');
@@ -65,6 +66,7 @@ const {
   normalizeGlHelpConfig,
   getGlHelpConfigFromDb,
   saveGlHelpConfigToDb,
+  GL_HELP_SETTINGS_KEY,
 } = require('../../lib/glHelp');
 const {
   analyzeContentLibraryBulk,
@@ -1254,11 +1256,13 @@ router.put(
         userType: 'gl',
         userId: req.glAuth.userId,
       });
+      await logGlSettingUpdate(req, key, n);
       return res.json({ ok: true });
     }
     // `upsertGlSetting` invalide le magasin (et le snapshot de test du domaine concerné) :
     // plus d'invalidation manuelle par préfixe de clé.
     await upsertGlSetting(key, value, req.glAuth.userId);
+    await logGlSettingUpdate(req, key, value);
     return res.json({ ok: true });
   }),
 );
@@ -1299,6 +1303,13 @@ router.put(
     const normalized = normalizeIntroConfig(req.body);
     // Pas de cache à invalider : getIntroConfigFromDb relit gl_settings à chaque appel.
     await upsertGlSetting(INTRO_SETTINGS_KEY, normalized, req.glAuth.userId);
+    await logAudit(
+      'gl_settings_intro_update',
+      'gl_setting',
+      INTRO_SETTINGS_KEY,
+      'Introduction du jeu mise à jour',
+      { req },
+    );
     return res.json(normalized);
   }),
 );
@@ -1310,6 +1321,13 @@ router.post(
     const normalized = normalizeIntroConfig(loadDefaultIntroConfig());
     // Pas de cache à invalider : getIntroConfigFromDb relit gl_settings à chaque appel.
     await upsertGlSetting(INTRO_SETTINGS_KEY, normalized, req.glAuth.userId);
+    await logAudit(
+      'gl_settings_intro_reset',
+      'gl_setting',
+      INTRO_SETTINGS_KEY,
+      'Introduction du jeu réinitialisée',
+      { req },
+    );
     return res.json(normalized);
   }),
 );
@@ -1328,6 +1346,13 @@ router.put(
   requireGlPermission('gl.content.manage'),
   asyncHandler(async (req, res) => {
     const normalized = await saveGlHelpConfigToDb(req.body, req.glAuth.userId);
+    await logAudit(
+      'gl_settings_help_update',
+      'gl_setting',
+      GL_HELP_SETTINGS_KEY,
+      'Textes d’aide du jeu mis à jour',
+      { req },
+    );
     return res.json(normalized);
   }),
 );
@@ -1337,6 +1362,13 @@ router.post(
   requireGlPermission('gl.content.manage'),
   asyncHandler(async (req, res) => {
     const normalized = await saveGlHelpConfigToDb(loadDefaultGlHelpConfig(), req.glAuth.userId);
+    await logAudit(
+      'gl_settings_help_reset',
+      'gl_setting',
+      GL_HELP_SETTINGS_KEY,
+      'Textes d’aide du jeu réinitialisés',
+      { req },
+    );
     return res.json(normalized);
   }),
 );

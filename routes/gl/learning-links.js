@@ -18,6 +18,7 @@ const { queryAll, queryOne, execute } = require('../../database');
 const { requireGlAuth, requireGlPermission } = require('../../middleware/requireGlAuth');
 const asyncHandler = require('../../lib/asyncHandler');
 const { getGlGatingSettings, setGlGatingSetting, GATING_KEYS } = require('../../lib/glSettings');
+const { logGlSettingUpdate } = require('../../lib/gl/settingsAudit');
 const core = require('../../lib/shared/resourceQuestionGatingCore');
 const gatingAdmin = require('../../lib/learningGatingAdmin');
 const linksBulk = require('../../lib/learningLinksBulk');
@@ -438,6 +439,7 @@ router.put(
     const key = String(body.key || '').trim();
     const result = await setGlGatingSetting(key, body.value, actor(req).userId);
     if (!result.ok) return res.status(400).json({ error: result.error });
+    await logGlSettingUpdate(req, result.key, result.value);
     return res.json({
       success: true,
       key: result.key,
@@ -466,6 +468,7 @@ router.put(
       id,
     ]);
     if (!result.affectedRows) return res.status(404).json({ error: 'Chapitre introuvable' });
+    await logGlSettingUpdate(req, `gl_chapters.${id}.gating_granularity`, granularity);
     return res.json({ success: true, chapterId: id, granularity });
   }),
 );
@@ -488,6 +491,7 @@ router.put(
       [granularity, slug],
     );
     if (!result.affectedRows) return res.status(404).json({ error: 'Scope introuvable' });
+    await logGlSettingUpdate(req, `gl_qcm_lore_scopes.${slug}.gating_granularity`, granularity);
     return res.json({ success: true, scopeSlug: slug, granularity });
   }),
 );

@@ -35,6 +35,9 @@ const adminEmail = `mascots.mj.${stamp}@ecole.local`;
 const className = `Classe Mascots ${stamp}`;
 const gameName = `Partie Mascots ${stamp}`;
 const playerPseudo = `mascots-player-${stamp}`;
+// PNG 1×1 : les routes d'envoi n'acceptent qu'une image reconnue ou une animation Rive.
+const PNG_BASE64 =
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 
 async function readZipResponseBody(agentReq) {
   const chunks = [];
@@ -352,14 +355,13 @@ test('CRUD pack mascotte GL + assets', async () => {
     .send({ name: 'Pack update GL', payload: updatedPayload })
     .expect(200);
 
-  const dataBase64 = Buffer.from('asset-test', 'utf8').toString('base64');
   await request(app)
     .post(`/api/gl/mascots/packs/${packId}/assets`)
     .set('Authorization', `Bearer ${adminToken}`)
     .send({
-      filename: 'atlas.txt',
-      mimeType: 'text/plain',
-      dataBase64,
+      filename: 'atlas.png',
+      mimeType: 'image/png',
+      dataBase64: PNG_BASE64,
     })
     .expect(201);
 
@@ -367,10 +369,10 @@ test('CRUD pack mascotte GL + assets', async () => {
     .get(`/api/gl/mascots/packs/${packId}/assets`)
     .set('Authorization', `Bearer ${adminToken}`)
     .expect(200);
-  assert.ok((assets.body?.assets || []).some((asset) => asset.filename === 'atlas.txt'));
+  assert.ok((assets.body?.assets || []).some((asset) => asset.filename === 'atlas.png'));
 
   await request(app)
-    .delete(`/api/gl/mascots/packs/${packId}/assets/atlas.txt`)
+    .delete(`/api/gl/mascots/packs/${packId}/assets/atlas.png`)
     .set('Authorization', `Bearer ${adminToken}`)
     .expect(200);
 
@@ -462,11 +464,15 @@ test('GL mascot packs : export ZIP et import create', async () => {
 });
 
 test('sprite library GL: ajout, liste, suppression', async () => {
-  const dataBase64 = Buffer.from('sprite-test', 'utf8').toString('base64');
   const created = await request(app)
     .post('/api/gl/mascots/sprite-library')
     .set('Authorization', `Bearer ${adminToken}`)
-    .send({ chapterId: 1, filename: 'sprite.txt', mimeType: 'text/plain', dataBase64 })
+    .send({
+      chapterId: 1,
+      filename: 'sprite.png',
+      mimeType: 'image/png',
+      dataBase64: PNG_BASE64,
+    })
     .expect(201);
   const id = Number(created.body?.asset?.id);
   assert.ok(Number.isFinite(id) && id > 0);

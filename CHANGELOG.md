@@ -9,6 +9,37 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Documentation — la double authentification ne protège pas l'entrée dans Gnomes & Licornes
+
+- Un n3boss ou un administrateur qui l'a activée entre toujours dans le jeu avec son mot de passe seul. Les guides le disent
+  maintenant dès les premières lignes, avec ce que cela implique. Aucun comportement ne change.
+
+### Ajouté — G&L : les actions du personnel sont inscrites au journal d'audit de ForêtMap
+
+- **Réseau trophique, réglages, modération** : chaque création, modification ou suppression d'un lien, chaque réglage du
+  jeu, signalement traité, sujet verrouillé ou épinglé, message ou commentaire d'élève retiré est journalisé, sans recopier
+  de texte saisi.
+- **Connexions des MJ et administrateurs du jeu** : réussies et refusées, avec leur motif, par mot de passe et par Google.
+  L'identifiant tapé n'est pas conservé. Les connexions des joueurs ne sont pas ajoutées.
+- **Auteur** : les actions du jeu déjà journalisées (imports, suppressions de joueurs ou de médias, sorts…) l'étaient sans
+  auteur. Elles portent maintenant le compte ForêtMap du MJ. Les anciennes lignes restent sans auteur.
+- Mêmes droits de lecture qu'avant ; une panne du journal ne bloque jamais l'action.
+
+### Modifié — G&L : couper la connexion Google dans ForêtMap la coupe aussi dans le jeu
+
+- **Réglages → Sécurité, « Autoriser OAuth Google côté serveur »** vaut maintenant pour Gnomes & Licornes : bouton absent,
+  départ refusé, et retour de Google sans session si le réglage change entre-temps. Tant qu'il reste activé (valeur par
+  défaut), rien ne change.
+- **Domaines acceptés** : la liste par défaut du jeu est celle de ForêtMap, au lieu d'une copie écrite dans son code. Les
+  adresses acceptées sont les mêmes qu'avant.
+
+### Corrigé — G&L : l'envoi direct d'un fichier de mascotte est contrôlé comme l'import d'archive
+
+- **`POST /api/gl/mascots/packs/:id/assets` et `POST /api/gl/mascots/sprite-library`** acceptaient n'importe quel fichier,
+  page HTML comprise, et le servaient publiquement. Ils n'admettent plus que PNG, JPEG, WebP, GIF (extension et signature)
+  et Rive ; le type est déduit du contenu. Refus en `400`, ou en `413` au-delà de 8 Mo au lieu d'une erreur `500`.
+  Aucun écran n'utilise ces deux routes.
+
 ### Corrigé — glossaires et bulles d'aide
 
 - **G&L, lexique du lore** : un élève qui se connectait après le MJ sur le même poste, sans recharger la page, gardait dans
