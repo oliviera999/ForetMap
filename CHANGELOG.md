@@ -9,6 +9,26 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — glossaires et bulles d'aide
+
+- **G&L, lexique du lore** : un élève qui se connectait après le MJ sur le même poste, sans recharger la page, gardait dans
+  les textes les liens vers les termes secrets du MJ. Les liens suivent maintenant le compte connecté.
+- **G&L, glossaire et lexique** : un terme enregistré ou importé met à jour les liens des textes sans recharger la page, sur
+  le poste qui a fait la modification.
+- **ForêtMap, bulles d'aide** : « Réinitialiser aux défauts » ne renvoie plus aussitôt les mêmes textes au serveur.
+
+### Interne — code partagé : fiches de glossaire et de sort, liens automatiques, panneaux d'aide
+
+Suite de l'audit du 20/12/2026 (E1, E2, E3, E4, E8).
+
+- **`useAnimatedDialog`** : fermeture animée, clavier et verrou de défilement communs aux fiches de glossaire et de sort. La
+  fiche du lexique du lore pose le même verrou que les autres.
+- **`termAutolinkRender` et `termLinkIndex`** : un seul rendu des liens automatiques et un seul cache pour les trois
+  glossaires. G&L ne demande plus deux fois le même index quand deux écrans s'ouvrent ensemble.
+- **`useAutoSavedAdminDocument`** : chargement, enregistrement automatique et réinitialisation communs aux panneaux de bulles
+  d'aide, du narrateur et de l'introduction.
+- **Petites fonctions recopiées** : une seule copie dans `src/shared/`.
+
 ### Interne — mascottes : le rendu et le catalogue communs dans `src/shared/mascot/`
 
 Suite de l'audit du 20/12/2026 (R13). Aucun changement visible.
