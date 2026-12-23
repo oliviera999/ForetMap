@@ -2590,7 +2590,10 @@ Chaque jeton porte le claim **`sessionStartedAt`** (seconde epoch), posé à la 
 
 Second facteur **TOTP** (RFC 6238 : HMAC-SHA-1, 30 s, 6 chiffres, fenêtre ±1 pas) des comptes
 dont le **profil effectif** est `admin`, `prof` (n3boss) ou de rang ≥ 400. Un élève, un
-« personnel », un « prof de classe » ou un profil G&L n'est jamais concerné. Implémentation :
+« personnel », un « prof de classe » ou un profil G&L n'est jamais concerné. **L'entrée staff G&L**
+(`/api/gl/auth/login`, `/api/gl/auth/staff/login`, Google G&L, lancement LTI vers le jeu) ne
+demande jamais ce second facteur, même pour un compte enrôlé ou en `required` : elle émet un jeton
+`product: 'gl'`, refusé par ForetMap. Implémentation :
 `lib/auth/totp.js`, `lib/auth/totpStore.js`, `lib/auth/mfaPolicy.js`, routes `routes/authTotp.js`.
 
 **Réglage `security.totp.enforcement`** (portée admin, Réglages → Sécurité) :

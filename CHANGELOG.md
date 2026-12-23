@@ -9,6 +9,11 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Documentation — la double authentification ne protège pas l'entrée dans Gnomes & Licornes
+
+- Un n3boss ou un administrateur qui l'a activée entre toujours dans le jeu avec son mot de passe seul. Les guides le disent
+  maintenant dès les premières lignes, avec ce que cela implique. Aucun comportement ne change.
+
 ### Ajouté — G&L : les actions du personnel sont inscrites au journal d'audit de ForêtMap
 
 - **Réseau trophique, réglages, modération** : chaque création, modification ou suppression d'un lien, chaque réglage du

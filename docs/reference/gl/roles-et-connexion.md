@@ -146,6 +146,11 @@ Trois façons d'entrer :
 > son propre mot de passe, peut encore utiliser son ancien mot de passe de jeu **une
 > dernière fois** : il devient alors son mot de passe unique. Personne n'est bloqué.
 
+- **Pas de code à 6 chiffres dans le jeu** : la double authentification qu'un n3boss ou un
+  administrateur active dans ForetMap ne protège que ForetMap. Il entre dans le jeu avec son mot
+  de passe seul (ou Google, ou depuis Moodle). Son mot de passe est donc la seule barrière du
+  côté du jeu : le choisir long, et ne le partager avec personne. Détail :
+  [double-authentification.md](../foretmap/double-authentification.md).
 - **Trop d'essais** : après cinq mots de passe faux sur le même compte, il est bloqué
   30 secondes, puis de plus en plus longtemps (jusqu'à 15 minutes). Changer d'identifiant
   (pseudo de jeu, e-mail, majuscules) ne remet pas le compteur à zéro, et les essais faits
