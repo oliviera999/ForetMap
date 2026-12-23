@@ -9,6 +9,69 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Modifié — G&L : une page se partage, une phrase se garde (serveur)
+
+- Une page tenue entre dans le carnet de toute la caravane, absents compris. La gemme reste aux
+  élèves qui l'ont lue.
+- Une équipe peut offrir à la caravane une page venue d'une fiche d'espèce, d'un défi de la Trame ou
+  du Marché : tour clos, une fois par page. Rien ne se paie, rien ne se gagne. Le journal du prof
+  dit l'équipe et le titre ; les autres équipes lisent le nom de l'équipe, jamais celui de l'élève.
+- Un élève peut garder une phrase de chaque page de son carnet, et en changer. La première compte
+  comme « J'ai lu ». Le bouton arrive avec la feuille de lecture.
+- Une page reçue ne compte jamais comme trouvée. Elle compte comme lue si l'élève en garde une phrase
+  ou touche « J'ai lu ».
+- Pour la projection, le serveur sait dire la phrase que la classe a le plus gardée depuis le tour
+  précédent, à partir de deux élèves, sans nom ni nombre.
+- La phrase gardée est dans l'export des données de l'élève et part avec son compte.
+- Migration `418_gl_phrases_gardees.sql`.
+
+### Modifié — G&L : une seule façon de lire une page
+
+- Une page de Sélène s'ouvre partout sur la même feuille de parchemin : tablette d'équipe, « Mes
+  pages », fiche d'espèce, « Mon journal », défi, mode découverte. Un seul défilement ; la touche
+  Échap et le retour du navigateur la ferment.
+- La première fois, elle arrive en rouleau, à dénouer. La relire l'ouvre directement.
+- Une longue page se déroule en trois à cinq fois, sans minuterie. Une page courte est là d'un bloc.
+- Un élève touche la phrase qu'il garde : elle passe en or, avec une plume dans la marge. Ce geste
+  remplace « J'ai lu » sur les pages. La case « Texte intégral » du prof disparaît : le texte est
+  toujours entier.
+- « Lire en plus simple » donne le résumé d'une page qui en a un. Une page pâlie reste lisible.
+- « Offrir à la caravane » paraît sur les pages que l'équipe peut offrir.
+- Une question ou une péripétie ferme la feuille d'office.
+
+### Modifié — G&L : le récit se raconte en planches
+
+- À la projection, le récit du monde se joue en trois moments (au premier tour, en route, au camp) :
+  une image entière, une ou deux phrases en grand, « Suite » et « Passer ». Une question ou une
+  péripétie le referme ; le tour, lui, est déjà ouvert.
+- Une page montrée jusqu'au bout devient « Lue par le Passeur » dans le carnet des élèves.
+- Sur la console du prof, une ligne « Le récit » : « Montrer » rejoue un moment déjà ouvert.
+- « Le récit » du carnet montre les planches des moments ouverts, sans long texte ni « J'ai lu ». Le
+  jeu classique et les chapitres sans planches gardent l'écran d'avant.
+- À l'ouverture d'un tour, la phrase que la classe a le plus gardée s'affiche vingt secondes, sans
+  nombre ni nom.
+- Les jetons des pages ont leur légende sur « À la prochaine séance » et au camp ; un trait blanc
+  marque une page tenue, un pointillé doré une page révélée par une piste.
+- Au camp, une ligne dit les pages offertes à la caravane et par quelle équipe.
+- Nouveau catalogue `recit-planches`, migration `419_gl_recit_planches.sql`.
+
+### Modifié — G&L : « Mes pages », « Les pages de la caravane » et la page du soir
+
+- **« Mes pages »** range les pages de l'élève par monde, le monde en cours ouvert : titre,
+  provenance, « neuve », « à lire », et la phrase qu'il a gardée. Plus de filtres, de compteurs ni
+  de pages endormies ; `GET /api/gl/lore/feuillets` ne sert plus à un élève que ses pages. Le prof
+  garde toutes les pages et choisit l'équipe dont il lit l'avancée.
+- **« Les pages de la caravane »** se lit en trois parties : « À faire tenir », « À chercher »,
+  « Tenues ». Une page trouvée s'ouvre d'un toucher sur la feuille de lecture.
+- Sur la tablette, **« Lire » ouvre la page** quand une seule attend ; à plusieurs, une liste
+  courte.
+- **« Mon sac »** annonce une fois les pages neuves et propose, à la veillée, une page du soir au
+  plus par jour. Jamais pendant un tour.
+- **Un défi réussi** nomme la page gagnée ; « Lire la page » l'ouvre, sur le compte comme sur la
+  tablette. Quand le carnet du chapitre n'a plus de page à donner, l'écran n'en annonce plus.
+- Les mots d'état d'une page ont une seule source : « dort », « dort · une piste sur le paysage »,
+  « pâlie », « trouvée », « tenue ».
+
 ### Modifié — G&L : une page, une voie ; le prologue ; la veillée au tableau
 
 - **L'élève lit le texte de Sélène** : « Mes pages » et toutes les réponses de l'API servent `texte` et son résumé
