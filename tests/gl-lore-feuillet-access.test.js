@@ -253,7 +253,9 @@ test('Tablette d’équipe : « Lire la page » sert les pages de son équipe, e
   assert.strictEqual(page.body.feuillet.maPhrase, null);
   // Une page que l'équipe n'a pas : même réponse qu'une page qui n'existe pas, sans aperçu.
   for (const code of [codeInBiome, codeOutBiome, 'page-qui-n-existe-pas']) {
-    await lire(`feuillets/${code}`).expect(404);
+    const refus = await lire(`feuillets/${code}`).expect(404);
+    // Affiché sur la feuille d'une tablette : « page », jamais « feuillet » (garde-fou 13).
+    assert.strictEqual(refus.body.error, 'Page introuvable');
   }
   // La liste, elle, reste celle d'un compte.
   await lire('feuillets').expect(403);

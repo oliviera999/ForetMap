@@ -351,8 +351,7 @@ router.get(
       `SELECT ${FEUILLET_SELECT} FROM gl_lore_feuillets f WHERE f.feuillet_code = ? LIMIT 1`,
       [code],
     );
-    if (!row || row.statut !== 'actif')
-      return res.status(404).json({ error: 'Feuillet introuvable' });
+    if (!row || row.statut !== 'actif') return res.status(404).json({ error: 'Page introuvable' });
 
     // --- MJ / Admin : accès intégral (comportement historique). ---
     if (mj) {
@@ -375,7 +374,7 @@ router.get(
 
     // --- Joueur : accès conditionné à la découverte. ---
     // Une note du copiste ne se lit pas par le carnet : pour un élève, elle n'existe pas ici.
-    if (isCopisteFeuillet(row)) return res.status(404).json({ error: 'Feuillet introuvable' });
+    if (isCopisteFeuillet(row)) return res.status(404).json({ error: 'Page introuvable' });
 
     // Tablette d'équipe : les pages de son équipe dans sa partie, et rien d'autre (`DEC-183`,
     // « Lire la page » d'un défi réussi). Aucun prénom, aucun état personnel.
@@ -386,7 +385,7 @@ router.get(
         [req.glAuth.gameId, req.glAuth.teamId, code],
       );
       if (!equipe || !isFeuilletFound(equipe.status)) {
-        return res.status(404).json({ error: 'Feuillet introuvable' });
+        return res.status(404).json({ error: 'Page introuvable' });
       }
       return res.json({
         offreGameId: null,
@@ -435,7 +434,7 @@ router.get(
     // sinon masquer jusqu'à son existence (404).
     const biome = row.biome_slug ? String(row.biome_slug) : null;
     if (!biome || !accessibleBiomes.includes(biome)) {
-      return res.status(404).json({ error: 'Feuillet introuvable' });
+      return res.status(404).json({ error: 'Page introuvable' });
     }
     const formatted = formatFeuilletRow(row, {
       isMj: false,
