@@ -93,30 +93,59 @@ before(async () => {
   );
 });
 
-test('Joueur : liste scopée aux biomes joués, feuillet hors biome exclu', async () => {
-  const res = await request(app)
-    .get('/api/gl/lore/feuillets')
-    .set('Authorization', `Bearer ${playerToken}`)
-    .expect(200);
-  const codes = res.body.items.map((i) => i.feuilletCode);
-  assert.ok(codes.includes(codeInBiome), 'feuillet du biome joué visible');
-  assert.ok(codes.includes(codeFound), 'feuillet trouvé visible');
-  assert.ok(!codes.includes(codeOutBiome), 'feuillet hors biome masqué');
+const listeDeLEleve = async () =>
+  (
+    await request(app)
+      .get('/api/gl/lore/feuillets')
+      .set('Authorization', `Bearer ${playerToken}`)
+      .expect(200)
+  ).body;
+
+test('Joueur : la liste ne sert que les pages de son carnet, jamais une page qui dort (DEC-180)', async () => {
+  const { items } = await listeDeLEleve();
+  assert.deepStrictEqual(
+    items.map((i) => i.feuilletCode),
+    [codeFound],
+  );
+  assert.ok(!JSON.stringify(items).includes('Feuillet dans le biome'));
+  assert.ok(items.every((i) => i.progressStatus !== 'locked'));
 });
 
-test('Joueur : feuillet non trouvé = aperçu (titre + incipit), pas de contenu', async () => {
-  const res = await request(app)
+test('Joueur : la page dit quand elle est arrivée ; la première arrivée compte', async () => {
+  const [avant] = (await listeDeLEleve()).items;
+  assert.ok(Date.now() - new Date(avant.arriveeLe).getTime() < 3_600_000);
+  // La même page, déjà au carnet personnel depuis longtemps : elle n'est pas neuve.
+  await execute(
+    `INSERT INTO gl_player_feuillet_states (player_id, feuillet_code, status, acquired_at)
+     SELECT player_id, ?, 'discovered', '2026-01-05 10:00:00' FROM gl_team_members WHERE team_id = ? LIMIT 1`,
+    [codeFound, teamId],
+  );
+  try {
+    const [apres] = (await listeDeLEleve()).items;
+    assert.strictEqual(new Date(apres.arriveeLe).getFullYear(), 2026);
+    assert.strictEqual(new Date(apres.arriveeLe).getMonth(), 0);
+  } finally {
+    await execute('DELETE FROM gl_player_feuillet_states WHERE feuillet_code = ?', [codeFound]);
+  }
+  const prof = await request(app)
     .get('/api/gl/lore/feuillets')
-    .set('Authorization', `Bearer ${playerToken}`)
+    .set('Authorization', `Bearer ${adminToken}`)
     .expect(200);
-  const locked = res.body.items.find((i) => i.feuilletCode === codeInBiome);
-  assert.ok(locked);
-  assert.strictEqual(locked.progressStatus, 'locked');
-  assert.strictEqual(locked.incipit, 'Incipit Feuillet dans le biome'); // aperçu défaut
-  assert.strictEqual(locked.displayText, null);
-  assert.strictEqual(locked.texteAccessible, null);
-  assert.strictEqual(locked.ideeCle, null);
-  assert.strictEqual(locked.texte, undefined);
+  assert.ok(prof.body.items.every((i) => !('arriveeLe' in i)));
+});
+
+test('Joueur sans page : un carnet vide, sans rien annoncer', async () => {
+  await execute("UPDATE gl_game_feuillet_states SET status = 'locked' WHERE feuillet_code = ?", [
+    codeFound,
+  ]);
+  try {
+    assert.deepStrictEqual(await listeDeLEleve(), { items: [], offreGameId: null });
+  } finally {
+    await execute(
+      "UPDATE gl_game_feuillet_states SET status = 'discovered' WHERE feuillet_code = ?",
+      [codeFound],
+    );
+  }
 });
 
 test('Joueur : feuillet trouvé = contenu lisible', async () => {
@@ -170,7 +199,7 @@ test('Joueur : ni note d’auteur, ni mode d’apparition, page trouvée ou non 
         .expect(200)
     ).body.items;
   const eleve = await lire(playerToken);
-  assert.ok(eleve.length >= 2);
+  assert.ok(eleve.length >= 1);
   for (const item of eleve) {
     for (const champ of PROF_SEUL) {
       assert.ok(!(champ in item), `${item.feuilletCode} : ${champ}`);
@@ -184,8 +213,8 @@ test('Joueur : ni note d’auteur, ni mode d’apparition, page trouvée ou non 
     assert.ok(!JSON.stringify(une.body).includes('corbeau'), code);
   }
   // Seulement les pages du test : de vraies pages de Sélène (migration 416) disent « corbeau ».
-  const duTest = eleve.filter((i) => [codeInBiome, codeFound].includes(i.feuilletCode));
-  assert.strictEqual(duTest.length, 2);
+  const duTest = eleve.filter((i) => i.feuilletCode === codeFound);
+  assert.strictEqual(duTest.length, 1);
   assert.ok(!JSON.stringify(duTest).includes('corbeau'));
   const prof = (await lire(adminToken)).find((i) => i.feuilletCode === codeFound);
   for (const champ of PROF_SEUL) assert.ok(champ in prof, champ);
@@ -231,10 +260,11 @@ test('Réglage plateforme : ajouter idee_cle à l’aperçu le révèle sur les 
     .expect(200);
 
   const res = await request(app)
-    .get('/api/gl/lore/feuillets')
+    .get(`/api/gl/lore/feuillets/${codeInBiome}`)
     .set('Authorization', `Bearer ${playerToken}`)
     .expect(200);
-  const locked = res.body.items.find((i) => i.feuilletCode === codeInBiome);
+  const locked = res.body.feuillet;
+  assert.strictEqual(locked.progressStatus, 'locked');
   assert.strictEqual(locked.ideeCle, 'Idée Feuillet dans le biome');
   assert.strictEqual(locked.displayText, null); // le texte reste masqué
 

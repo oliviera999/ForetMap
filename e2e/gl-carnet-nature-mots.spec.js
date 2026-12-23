@@ -168,18 +168,16 @@ test.describe('GL — le carnet, la nature, les mots (lot compte-3)', () => {
       await page.screenshot({ path: `${DOSSIER}/carnet-pages-caravane.png` });
 
       await barre.getByRole('tab', { name: 'Mes pages' }).click();
-      await expect(page.getByRole('heading', { name: 'Le carnet' })).toBeVisible();
-      await expect(page.getByTestId('gl-selene-pages-lues')).toHaveText('1 page lue');
-      await expect(page.getByRole('group', { name: 'Ordre des pages' })).toBeVisible();
-      const liste = page.locator('.gl-selene-carnet__list');
+      const liste = page.locator('.gl-mes-pages');
+      await expect(liste).toContainText(
+        'Les pages de Sélène arrivées dans ton carnet, de monde en monde.',
+      );
+      await expect(page.getByRole('group', { name: 'Ordre des pages' })).toHaveCount(0);
       await expect(
         liste.getByRole('button', { name: /Page d'exemple tenir-ex-p1-1/ }),
       ).toBeVisible();
-      await expect(page.getByTestId('gl-selene-page-lue')).toHaveCount(1);
-      await expect(page.getByTestId('gl-selene-page-dort')).toHaveCount(Number(dorment.n));
-      await expect(page.getByTestId('gl-selene-page-dort').first()).toHaveText(
-        'Une page dort encore',
-      );
+      // Une page qu'il n'a pas n'est ni montrée ni comptée (`DEC-180`).
+      expect(Number(dorment.n)).toBeGreaterThan(0);
       await expect(liste).not.toContainText('Titre qui dort');
       const texteListe = await liste.innerText();
       // Ni code de tri ni émoji collé : les seuls chiffres sont ceux des titres d'exemple.
@@ -198,7 +196,9 @@ test.describe('GL — le carnet, la nature, les mots (lot compte-3)', () => {
       await expect(feuille.getByText('Gardée dans ton carnet.')).toBeVisible();
       await page.keyboard.press('Escape');
       await expect(feuille).toHaveCount(0);
-      await expect(page.getByTestId('gl-selene-page-lue')).toHaveCount(2);
+      await expect(liste.getByRole('button', { name: /tenir-ex-p1-2/ })).toContainText(
+        'Ta phrase : «',
+      );
 
       await barre.getByRole('tab', { name: 'Le récit' }).click();
       await expect(page.getByRole('heading', { level: 2, name: 'Le récit' })).toBeVisible();

@@ -144,11 +144,7 @@ test.describe('G&L — feuille-1 : une seule feuille pour lire une page', () => 
       });
       await compte.page.getByRole('tab', { name: 'Mes pages' }).click();
       const ouvrir = (titre) =>
-        compte.page
-          .locator('.gl-selene-carnet__list')
-          .getByRole('button', { name: titre })
-          .first()
-          .click();
+        compte.page.locator('.gl-mes-pages').getByRole('button', { name: titre }).first().click();
       await ouvrir(long.titre);
       if (APRES) {
         await expect(
@@ -198,7 +194,6 @@ test.describe('G&L — feuille-1 : une seule feuille pour lire une page', () => 
       await expect(t.getByTestId('gl-team-session')).toBeVisible({ timeout: 20_000 });
       await t.reload();
       await t.getByRole('button', { name: /^Lire/ }).first().click();
-      await t.getByTestId('gl-tenir-tiroir').getByRole('button', { name: 'Lire' }).first().click();
       if (APRES) {
         await expect(feuille(t).getByRole('button', { name: 'Dénouez la ficelle' })).toBeVisible();
         await capturer(t, 'tablette-rouleau');

@@ -53,6 +53,7 @@ export function GLCarnetView({
         {activeSubTab === 'selene-carnet' ? (
           <GLSeleneCarnetView
             gameState={gameState}
+            equipe={equipe}
             glossaryLinkItems={glossaryLinkItems}
             onOpenGlossaryTerm={onOpenGlossaryTerm}
             focusFeuilletCode={feuilletFocusCode}

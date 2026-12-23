@@ -103,6 +103,7 @@ const SOURCES_COMPTE = [
     .map((f) => path.join('src', 'gl', 'components', f)),
   ...[
     'GLSeleneCarnetView.jsx',
+    'GLPageDuCarnet.jsx',
     'GLCarnetView.jsx',
     'GLNatureView.jsx',
     'GLCaravaneView.jsx',
@@ -110,6 +111,8 @@ const SOURCES_COMPTE = [
     'GLMarketPlacePanels.jsx',
     'GLRewardsPanel.jsx',
   ].map((f) => path.join('src', 'gl', 'components', f)),
+  // « Mes pages », « pages neuves » et la page du soir (chantier « pages », lot carnets-1).
+  path.join('src', 'gl', 'constants', 'mesPagesTextes.js'),
 ];
 
 /** Lignes des écrans du compte gardées au « vous », avec leur raison (fichier → extrait). */
@@ -156,13 +159,19 @@ test('écrans du compte : aucune chaîne au « vous » (elles parlent à un él�
   assert.deepEqual(fautes, [], `« Vous » sur un écran du compte :\n${fautes.join('\n')}`);
 });
 
-test('le carnet du compte : « Choisis une page dans la liste. »', () => {
-  const source = fs.readFileSync(
-    path.join(ROOT, 'src', 'gl', 'components', 'GLSeleneCarnetView.jsx'),
-    'utf8',
+test('« Mes pages » et la page du soir : les textes, mot pour mot', async () => {
+  const { pathToFileURL } = require('node:url');
+  const { MES_PAGES_TEXTES, PAGE_DU_SOIR_TEXTES } = await import(
+    pathToFileURL(path.join(ROOT, 'src', 'gl', 'constants', 'mesPagesTextes.js')).href
   );
-  assert.ok(source.includes('Choisis une page dans la liste.'));
-  assert.ok(!source.includes('Sélectionnez une page'));
+  const source = fs
+    .readFileSync(path.join(ROOT, 'docs', 'prompts', 'gl-pages', 'sources', 'textes.md'), 'utf8')
+    .replace(/\s+/g, ' ');
+  const textes = [...Object.values(MES_PAGES_TEXTES), ...Object.values(PAGE_DU_SOIR_TEXTES)]
+    .filter((t) => typeof t === 'string')
+    .concat(MES_PAGES_TEXTES.pagesNeuves(1));
+  for (const texte of textes) assert.ok(source.includes(texte), texte);
+  assert.equal(MES_PAGES_TEXTES.pagesNeuves(3), '3 pages neuves dans ton carnet.');
 });
 
 /**

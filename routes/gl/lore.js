@@ -283,34 +283,21 @@ router.get(
       return res.json({ items });
     }
 
-    // --- Joueur : liste scopée aux biomes des chapitres joués + feuillets trouvés. ---
-    // Contenu masqué (aperçu) tant que le feuillet n'a pas été trouvé sur la carte.
+    // --- Joueur : les pages de son carnet, et elles seules (`DEC-180`). Une page pas encore
+    // trouvée n'est ni servie ni comptée : l'écran dit seulement que d'autres dorment. ---
     const playerId = req.glAuth.userId;
-    const [accessibleBiomes, playerStates, gameplay] = await Promise.all([
-      resolveAccessiblePlayerBiomes(db, playerId),
+    const [playerStates, gameplay] = await Promise.all([
       loadPlayerFeuilletStates(db, playerId),
       getGameplaySettings(),
     ]);
     const foundCodes = [...playerStates.keys()];
+    if (!foundCodes.length) return res.json({ items: [], offreGameId: null });
 
-    // Rien de joué et rien de trouvé → carnet vide.
-    if (!accessibleBiomes.length && !foundCodes.length) {
-      return res.json({ items: [] });
-    }
-
-    const params = [];
-    const orParts = [];
-    if (accessibleBiomes.length) {
-      orParts.push(`f.biome_slug IN (${accessibleBiomes.map(() => '?').join(', ')})`);
-      params.push(...accessibleBiomes);
-    }
-    if (foundCodes.length) {
-      orParts.push(`f.feuillet_code IN (${foundCodes.map(() => '?').join(', ')})`);
-      params.push(...foundCodes);
-    }
     // Une note du copiste n'est jamais servie par le carnet à un élève, même trouvée.
+    const params = [...foundCodes];
     let sql = `SELECT ${FEUILLET_SELECT} FROM gl_lore_feuillets f
-               WHERE f.statut = 'actif' AND f.type <> 'copiste' AND (${orParts.join(' OR ')})`;
+               WHERE f.statut = 'actif' AND f.type <> 'copiste'
+                 AND f.feuillet_code IN (${foundCodes.map(() => '?').join(', ')})`;
     if (liasse) {
       sql += ' AND f.liasse = ?';
       params.push(liasse);
@@ -318,29 +305,28 @@ router.get(
     sql += ' ORDER BY f.ordre_voyage ASC, f.ordre_liasse ASC, f.feuillet_code ASC LIMIT 500';
 
     const rows = await queryAll(sql, params);
-    const previewFields = gameplay.loreFeuilletPreviewFields;
     const auteurMasque = await lettresAuteurMasque(playerId, foundCodes);
     const sansTitre = await pagesSansTitre(db);
     const offre = await pageOfferte.pagesOffrables(db, { playerId, gameId, settings: gameplay });
     const lectures = await pagePhrases.lecturesDeLEleve(db, playerId);
     const items = rows.map((row) => {
-      const state = playerStates.get(String(row.feuillet_code));
-      const found = !!state && isFeuilletFound(state.status);
-      const auteurVisible = found && !auteurMasque.has(String(row.feuillet_code));
-      const formatted = formatFeuilletRow(row, {
+      const code = String(row.feuillet_code);
+      const state = playerStates.get(code);
+      const auteurVisible = !auteurMasque.has(code);
+      return formatFeuilletRow(row, {
         isMj: false,
-        sansTitre: sansTitre.has(String(row.feuillet_code)),
-        progressStatus: found ? state.status : 'locked',
-        effacementPct: found ? state.effacement_pct : 0,
+        sansTitre: sansTitre.has(code),
+        progressStatus: state.status,
+        effacementPct: state.effacement_pct,
         discoveredBy: auteurVisible ? state.discovered_by_name : null,
         discoveredByPlayerId: auteurVisible ? state.discovered_by_player_id : null,
-        discoveredSource: found ? state.discovered_source : null,
+        discoveredSource: state.discovered_source,
         equipeOrigine: auteurVisible ? state.equipe_origine : null,
-        apporteePar: found ? state.apportee_par : null,
-        offrable: found && offre.codes.has(String(row.feuillet_code)),
-        ...(found ? lecturePourLEleve(lectures, state, String(row.feuillet_code)) : {}),
+        apporteePar: state.apportee_par,
+        arriveeLe: state.arrivee_at,
+        offrable: offre.codes.has(code),
+        ...lecturePourLEleve(lectures, state, code),
       });
-      return found ? formatted : maskLockedFeuillet(formatted, previewFields);
     });
     return res.json({ items, offreGameId: offre.gameId });
   }),
@@ -414,6 +400,7 @@ router.get(
           discoveredSource: state.discovered_source,
           equipeOrigine: auteurVisible ? state.equipe_origine : null,
           apporteePar: state.apportee_par,
+          arriveeLe: state.arrivee_at,
           offrable: offre.codes.has(code),
           ...lecturePourLEleve(await pagePhrases.lecturesDeLEleve(db, playerId), state, code),
         }),

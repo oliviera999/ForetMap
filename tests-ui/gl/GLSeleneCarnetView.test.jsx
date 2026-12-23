@@ -1,5 +1,5 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { GLSeleneCarnetView } from '../../src/gl/components/GLSeleneCarnetView.jsx';
 import { GLLoreGlossaryView } from '../../src/gl/components/GLLoreGlossaryView.jsx';
@@ -11,152 +11,147 @@ vi.mock('../../src/gl/services/apiGL.js', () => ({
 
 import { apiGL, getGlSession } from '../../src/gl/services/apiGL.js';
 
-describe('GLSeleneCarnetView', () => {
+const gameState = { game: { id: 1, chapter_plateau_number: 2 }, teams: [{ id: 2 }] };
+const ilYA = (jours) => new Date(Date.now() - jours * 86_400_000).toISOString();
+const page = (feuilletCode, plus = {}) => ({
+  feuilletCode,
+  titre: `Page ${feuilletCode}`,
+  progressStatus: 'discovered',
+  luParMoi: false,
+  plateauNumber: 2,
+  ordreVoyage: 1,
+  arriveeLe: ilYA(30),
+  ...plus,
+});
+const servir = (items) => vi.mocked(apiGL).mockResolvedValue({ items });
+const titres = (dans) =>
+  [...dans.querySelectorAll('.gl-mes-pages__page strong')].map((n) => n.textContent);
+
+describe('GLSeleneCarnetView — « Mes pages » (DEC-180)', () => {
   beforeEach(() => {
-    vi.mocked(apiGL).mockResolvedValue({
-      items: [
-        {
-          feuilletCode: 'test-feui',
-          titre: 'Feuillet test',
-          displayText: 'Contenu accessible',
-          liasse: 'I',
-          ordreVoyage: 1,
-          ordreLiasse: 1,
-          progressStatus: 'discovered',
-        },
-      ],
-    });
+    localStorage.clear();
+    vi.mocked(getGlSession).mockReturnValue(null);
+    servir([page('p1')]);
   });
 
-  test('affiche le titre « Le carnet »', async () => {
-    render(<GLSeleneCarnetView gameState={{ game: { id: 1 }, teams: [{ id: 2 }] }} />);
-    expect(await screen.findByRole('heading', { name: 'Le carnet' })).toBeTruthy();
-    expect(await screen.findByText('Feuillet test')).toBeTruthy();
-  });
-
-  test('DEC-118 : un seul compteur, « {k} pages lues »', async () => {
-    vi.mocked(apiGL).mockResolvedValue({
-      items: [
-        { feuilletCode: 'a', titre: 'A', progressStatus: 'read', ordreVoyage: 1 },
-        { feuilletCode: 'b', titre: 'B', progressStatus: 'held', ordreVoyage: 2 },
-        { feuilletCode: 'c', titre: 'C', progressStatus: 'discovered', ordreVoyage: 3 },
-        { feuilletCode: 'd', titre: 'D', progressStatus: 'locked', ordreVoyage: 4 },
-      ],
-    });
-    render(<GLSeleneCarnetView gameState={{ game: { id: 1 }, teams: [{ id: 2 }] }} />);
-    expect(await screen.findByTestId('gl-selene-pages-lues')).toHaveTextContent('2 pages lues');
-    expect(screen.queryByText(/du chapitre/)).not.toBeInTheDocument();
-    expect(screen.queryByText(/trouvés? \//)).not.toBeInTheDocument();
-  });
-
-  test('DEC-118 : une page lue se dit au singulier', async () => {
-    vi.mocked(apiGL).mockResolvedValue({
-      items: [{ feuilletCode: 'a', titre: 'A', progressStatus: 'read', ordreVoyage: 1 }],
-    });
-    render(<GLSeleneCarnetView gameState={{ game: { id: 1 }, teams: [{ id: 2 }] }} />);
-    expect(await screen.findByTestId('gl-selene-pages-lues')).toHaveTextContent('1 page lue');
-  });
-
-  test('DEC-118 : chaque ligne montre le titre seul, sans code de tri ni émoji collé', async () => {
-    vi.mocked(apiGL).mockResolvedValue({
-      items: [
-        {
-          feuilletCode: 'a',
-          titre: 'Le pacte du seuil',
-          progressStatus: 'read',
-          ordreVoyage: 1030,
-        },
-        {
-          feuilletCode: 'b',
-          titre: 'Ce que voit un gnome',
-          progressStatus: 'discovered',
-          ordreVoyage: 1032,
-        },
-      ],
-    });
-    const { container } = render(
-      <GLSeleneCarnetView gameState={{ game: { id: 1 }, teams: [{ id: 2 }] }} />,
-    );
-    await screen.findByText('Le pacte du seuil');
-    const lignes = [...container.querySelectorAll('.gl-selene-carnet__list li')].map(
-      (li) => li.textContent,
-    );
-    expect(lignes).toEqual(['Le pacte du seuillue', 'Ce que voit un gnome']);
-    const liste = container.querySelector('.gl-selene-carnet__list').textContent;
-    expect(liste).not.toMatch(/\d/);
-    expect(liste).not.toMatch(/·/);
-    expect(liste).not.toMatch(/\p{Extended_Pictographic}/u);
-    expect(liste).not.toMatch(/Trouvé|Non trouvé/);
-    // La marque discrète d'une page lue est à part du titre.
-    expect(screen.getByTestId('gl-selene-page-lue')).toHaveTextContent('lue');
-  });
-
-  test('DEC-118 : une page non trouvée dort encore, sans son titre, et ne s’ouvre pas', async () => {
-    vi.mocked(apiGL).mockResolvedValue({
-      items: [
-        { feuilletCode: 'a', titre: 'Trouvé A', progressStatus: 'discovered', ordreVoyage: 1 },
-        { feuilletCode: 'b', titre: 'Le corbeau', progressStatus: 'locked', ordreVoyage: 2 },
-      ],
-    });
-    render(<GLSeleneCarnetView gameState={{ game: { id: 1 }, teams: [{ id: 2 }] }} />);
-    expect(await screen.findByText('Trouvé A')).toBeTruthy();
-    expect(screen.getByTestId('gl-selene-page-dort')).toHaveTextContent('Une page dort encore');
-    expect(screen.queryByText('Le corbeau')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /dort encore/ })).not.toBeInTheDocument();
-  });
-
-  test('l’interrupteur « Dans l’ordre du voyage » / « En liasse »', async () => {
-    render(<GLSeleneCarnetView gameState={{ game: { id: 1 }, teams: [{ id: 2 }] }} />);
-    await screen.findByText('Feuillet test');
-    const barre = screen.getByRole('group', { name: 'Ordre des pages' });
-    expect(barre).toHaveClass('gl-subtabs');
-    expect(screen.getByRole('button', { name: 'Dans l’ordre du voyage' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-    await userEvent.click(screen.getByRole('button', { name: 'En liasse' }));
-    expect(screen.getByRole('button', { name: 'En liasse' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-    expect(screen.getByRole('heading', { name: 'Liasse I' })).toBeInTheDocument();
-  });
-
-  test('le filtre Endormies masque les pages trouvées', async () => {
-    vi.mocked(apiGL).mockResolvedValue({
-      items: [
-        { feuilletCode: 'a', titre: 'Trouvé A', progressStatus: 'discovered', ordreVoyage: 1 },
-        { feuilletCode: 'b', titre: 'Bloqué B', progressStatus: 'locked', ordreVoyage: 2 },
-      ],
-    });
-    render(<GLSeleneCarnetView gameState={{ game: { id: 1 }, teams: [{ id: 2 }] }} />);
-    expect(await screen.findByText('Trouvé A')).toBeTruthy();
-    await userEvent.click(screen.getByRole('button', { name: 'Endormies' }));
-    expect(screen.queryByText('Trouvé A')).not.toBeInTheDocument();
-    expect(screen.getByText('Une page dort encore')).toBeInTheDocument();
-  });
-
-  test('DEC-108 / DEC-118 : filtres « Toutes / Trouvées / Endormies », rien de « verrouillé »', async () => {
-    vi.mocked(apiGL).mockResolvedValue({
-      items: [
-        { feuilletCode: 'a', titre: 'Trouvé A', progressStatus: 'discovered', ordreVoyage: 1 },
-      ],
-    });
-    const { container } = render(
-      <GLSeleneCarnetView gameState={{ game: { id: 1 }, teams: [{ id: 2 }] }} />,
-    );
-    expect(await screen.findByText('Trouvé A')).toBeTruthy();
-    const filtres = screen.getByRole('group', { name: 'Filtrer les pages' });
-    expect([...filtres.querySelectorAll('button')].map((b) => b.textContent)).toEqual([
-      'Toutes',
-      'Trouvées',
-      'Endormies',
-    ]);
-    await userEvent.click(screen.getByRole('button', { name: 'Endormies' }));
+  test('l’accroche, sans titre « Le carnet » répété ni compteur, filtre ou liasse', async () => {
+    const { container } = render(<GLSeleneCarnetView gameState={gameState} />);
     expect(
-      screen.getByText('Aucune page ne dort encore : la caravane les a toutes trouvées !'),
+      await screen.findByText('Les pages de Sélène arrivées dans ton carnet, de monde en monde.'),
     ).toBeInTheDocument();
-    expect(container.textContent).not.toMatch(/verrouill/i);
+    await screen.findByText('Page p1');
+    expect(screen.queryByRole('heading', { name: 'Le carnet' })).toBeNull();
+    expect(screen.queryByRole('group', { name: /Ordre|Filtrer/ })).toBeNull();
+    expect(container.textContent).not.toMatch(/\d+ pages? lues?|liasse|Endormies|Toutes/i);
+  });
+
+  test('carnet vide : une phrase, aucun monde', async () => {
+    servir([]);
+    const { container } = render(<GLSeleneCarnetView gameState={gameState} />);
+    expect(await screen.findByTestId('gl-mes-pages-vide')).toHaveTextContent(
+      'Tes pages arriveront ici. La première t’attend peut-être dans une fiche d’espèce.',
+    );
+    expect(container.querySelector('details')).toBeNull();
+    expect(screen.queryByText(/dorment encore/)).toBeNull();
+  });
+
+  test('par monde : la boîte en tête, le monde en cours ouvert, les autres repliés', async () => {
+    servir([
+      page('monde1', { plateauNumber: 1, ordreVoyage: 10 }),
+      page('ep-IV-01', { plateauNumber: 1, liasse: 'IV', ordreVoyage: 2 }),
+      page('monde2', { ordreVoyage: 20 }),
+    ]);
+    render(<GLSeleneCarnetView gameState={gameState} />);
+    await screen.findByText('Page monde2');
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
+      'La boîte et le miroir',
+      'Premier monde · Tropiques africains',
+      'Deuxième monde · Aride chaud',
+    ]);
+    const monde = (n) => screen.getByTestId(`gl-mes-pages-monde-${n}`);
+    expect([0, 1, 2].map((n) => monde(n).open)).toEqual([false, false, true]);
+    expect(monde(2)).toHaveTextContent('D’autres pages dorment encore dans ce monde.');
+    expect(monde(1)).not.toHaveTextContent('dorment encore');
+  });
+
+  test('une page qui dort ne se montre pas, même servie (prof en « Voir comme »)', async () => {
+    servir([page('p1'), page('secret', { progressStatus: 'locked' })]);
+    const { container } = render(<GLSeleneCarnetView gameState={gameState} />);
+    await screen.findByText('Page p1');
+    expect(container.textContent).not.toContain('secret');
+  });
+
+  test('titre, provenance, « à lire », et « Ta phrase » sous une page relue', async () => {
+    servir([
+      page('p1', { discoveredSource: 'defi' }),
+      page('p2', {
+        ordreVoyage: 2,
+        luParMoi: true,
+        maPhrase: { texte: 'Rien ne bouge avant midi.', index: 1, variante: 'selene' },
+      }),
+    ]);
+    render(<GLSeleneCarnetView gameState={gameState} />);
+    const ligne = (await screen.findByText('Page p1')).closest('button');
+    expect(ligne).toHaveTextContent('Un défi de la Trame l’a retrouvée.');
+    expect(within(ligne).getByText('à lire')).toBeInTheDocument();
+    expect(within(ligne).queryByText('neuve')).toBeNull();
+    const relue = screen.getByText('Page p2').closest('button');
+    expect(relue).toHaveTextContent('Ta phrase : « Rien ne bouge avant midi. »');
+    expect(within(relue).queryByText('à lire')).toBeNull();
+  });
+
+  test('« neuve » : en tête de son monde ouvert, une seule visite, compte par compte', async () => {
+    const enSession = (userId) =>
+      vi.mocked(getGlSession).mockReturnValue({ auth: { userType: 'gl_player', userId } });
+    enSession(7);
+    servir([page('a', { plateauNumber: 1 })]);
+    render(<GLSeleneCarnetView gameState={gameState} />).unmount();
+    const premiere = render(<GLSeleneCarnetView gameState={gameState} />);
+    await screen.findByText('Page a');
+    premiere.unmount();
+
+    servir([
+      page('a', { plateauNumber: 1 }),
+      page('b', { plateauNumber: 1, ordreVoyage: 9, arriveeLe: ilYA(0) }),
+    ]);
+    const seconde = render(<GLSeleneCarnetView gameState={gameState} />);
+    await screen.findByText('Page b');
+    const monde1 = screen.getByTestId('gl-mes-pages-monde-1');
+    expect(monde1.open).toBe(true);
+    expect(titres(monde1)).toEqual(['Page b', 'Page a']);
+    expect(screen.getAllByText('neuve')).toHaveLength(1);
+    seconde.unmount();
+
+    // Un autre élève, même tablette : la page est neuve pour lui aussi.
+    enSession(8);
+    const autre = render(<GLSeleneCarnetView gameState={gameState} />);
+    await screen.findByText('Page b');
+    expect(screen.getAllByText('neuve')).toHaveLength(1);
+    autre.unmount();
+
+    // Le premier revient : plus rien de neuf, l'ordre du voyage.
+    enSession(7);
+    render(<GLSeleneCarnetView gameState={gameState} />);
+    await screen.findByText('Page b');
+    expect(screen.queryByText('neuve')).toBeNull();
+    expect(titres(screen.getByTestId('gl-mes-pages-monde-1'))).toEqual(['Page a', 'Page b']);
+  });
+
+  test('3 pages puis 40 : toutes là, chacune une fois', async () => {
+    for (const n of [3, 40]) {
+      servir(Array.from({ length: n }, (_, i) => page(`n${i}`, { ordreVoyage: i })));
+      const { container, unmount } = render(<GLSeleneCarnetView gameState={gameState} />);
+      await screen.findByText('Page n0');
+      expect(titres(container)).toHaveLength(n);
+      unmount();
+    }
+  });
+
+  test('un réseau en panne se dit, sans carnet « vide »', async () => {
+    vi.mocked(apiGL).mockRejectedValue(new Error('Réseau absent'));
+    render(<GLSeleneCarnetView gameState={gameState} />);
+    expect(await screen.findByText('Réseau absent')).toBeInTheDocument();
+    expect(screen.queryByTestId('gl-mes-pages-vide')).toBeNull();
   });
 
   test('une page s’ouvre dans la feuille ; sans phrase à garder, un seul « J’ai lu »', async () => {
@@ -228,7 +223,8 @@ describe('GLSeleneCarnetView', () => {
       expect(screen.queryByRole('button', { name: /J.ai lu/ })).toBeNull();
       await userEvent.keyboard('{Escape}');
       expect(screen.queryByRole('dialog')).toBeNull();
-      expect(await screen.findByTestId('gl-selene-page-lue')).toBeTruthy();
+      // De retour au carnet : la page n'est plus « à lire ».
+      await waitFor(() => expect(screen.queryByText('à lire')).toBeNull());
     } finally {
       vi.mocked(getGlSession).mockReturnValue(null);
       localStorage.clear();
@@ -257,11 +253,38 @@ describe('GLSeleneCarnetView', () => {
     }
   });
 
-  test('le compteur et les filtres sont masqués pour le MJ', async () => {
-    render(<GLSeleneCarnetView gameState={{ game: { id: 1 }, teams: [{ id: 2 }] }} isMj />);
-    await screen.findByRole('heading', { name: 'Le carnet' });
-    expect(screen.queryByTestId('gl-selene-pages-lues')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Endormies' })).not.toBeInTheDocument();
+  test('le prof : toutes les pages, les deux ordres, et l’équipe qu’il choisit', async () => {
+    vi.mocked(apiGL).mockImplementation(async (url) => ({
+      items: [
+        { feuilletCode: 'a', titre: 'A', liasse: 'I', ordreVoyage: 1, progressStatus: 'locked' },
+        {
+          feuilletCode: 'b',
+          titre: 'B',
+          liasse: 'I',
+          ordreVoyage: 2,
+          progressStatus: String(url).includes('teamId=3') ? 'read' : 'locked',
+        },
+      ],
+    }));
+    render(
+      <GLSeleneCarnetView
+        gameState={{
+          game: { id: 1 },
+          teams: [
+            { id: 2, name: 'Les Racines' },
+            { id: 3, name: 'Les Lucioles' },
+          ],
+        }}
+        isMj
+      />,
+    );
+    expect(await screen.findByText('B')).toBeInTheDocument();
+    expect(screen.queryByText('lue')).toBeNull();
+    await userEvent.selectOptions(screen.getByLabelText('Équipe'), 'Les Lucioles');
+    expect(await screen.findByText('lue')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'En liasse' }));
+    expect(screen.getByRole('heading', { name: 'Liasse I' })).toBeInTheDocument();
+    expect(screen.queryByText(/de monde en monde/)).toBeNull();
   });
 });
 
