@@ -9,6 +9,12 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — Plan : l'adresse garde le lieu choisi
+
+- **Les trois plans** (public, personnels, e-nov) : après le choix d'un lieu dessiné dans la liste des résultats, l'adresse de
+  la page perdait `?lieu=…`, ou nommait le lieu ouvert juste avant. Recharger la page ou copier son adresse ne menait donc
+  plus au bon lieu. L'adresse nomme maintenant le lieu dès qu'il est choisi, pendant le zoom qui précède la fiche.
+
 ### Corrigé — glossaires et bulles d'aide
 
 - **G&L, lexique du lore** : un élève qui se connectait après le MJ sur le même poste, sans recharger la page, gardait dans

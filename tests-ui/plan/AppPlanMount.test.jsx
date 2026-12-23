@@ -1,4 +1,4 @@
-import { describe, test, expect, vi, beforeEach } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { abandonAllOverlays } from '../../src/shared/platform/overlayHistory.js';
 import { resetBottomSheetInsets } from '../../src/shared/ui/bottomSheetInset.js';
@@ -122,6 +122,8 @@ vi.mock('../../src/shared/pct-map/useMapPosition.js', () => ({
 }));
 
 const { AppPlan } = await import('../../src/plan/AppPlan.jsx');
+const { PLAN_VARIANT, STAFF_PLAN_VARIANT, ENOV_PLAN_VARIANT } =
+  await import('../../src/plan/utils/planVariants.js');
 
 /**
  * Clé de mémoire des filtres : elle porte **la carte affichée** depuis que l'établissement
@@ -321,6 +323,98 @@ describe('AppPlan — montage', () => {
     });
 
     expect(window.location.search).toContain('lieu=z-cdi');
+  });
+
+  describe('l’adresse pendant le zoom vers le lieu', () => {
+    /**
+     * Un lieu **dessiné** fait voler la carte vers lui, et sa fiche ne s'ouvre qu'à l'arrivée
+     * (`usePlaceFocusSequence`). Le recul d'historique de la feuille de résultats arrive, lui,
+     * au bout de quelques millisecondes : en plein vol, quand rien n'est encore sélectionné.
+     */
+    let landFlight = null;
+    let goSpy = null;
+    beforeEach(async () => {
+      // Reculs différés du test précédent (jsdom les traite plus tard) : voir « lien profond ».
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 30));
+      });
+      window.history.replaceState(null, '', '/');
+      // `popTo` joue le recul à la place du navigateur, au moment voulu : sans ce bouchon, jsdom
+      // en jouerait un second, que la pile des surcouches prendrait pour un « Retour ».
+      goSpy = vi.spyOn(window.history, 'go').mockImplementation(() => {});
+      landFlight = null;
+      viewportStub.flyToPctBounds = () =>
+        new Promise((resolve) => {
+          landFlight = resolve;
+        });
+    });
+    afterEach(() => {
+      delete viewportStub.flyToPctBounds;
+      goSpy.mockRestore();
+    });
+
+    /** Cherche un lieu et le touche dans la liste : la carte est en vol au retour. */
+    async function pickFromResults(name) {
+      fireEvent.change(screen.getByLabelText('Rechercher un lieu'), { target: { value: name } });
+      const sheet = await screen.findByTestId('plan-results-sheet');
+      fireEvent.click(within(sheet).getByRole('button', { name: new RegExp(name) }));
+      expect(landFlight).toBeTypeOf('function');
+    }
+
+    /** Ce que fait le navigateur au recul : adresse d'avant la feuille, puis `popstate`. */
+    async function popTo(url) {
+      await act(async () => {
+        window.history.replaceState(null, '', url);
+        window.dispatchEvent(new PopStateEvent('popstate', { state: null }));
+        await Promise.resolve();
+      });
+    }
+
+    async function land() {
+      await act(async () => {
+        landFlight(true);
+        await Promise.resolve();
+      });
+    }
+
+    test.each([
+      ['plan public', PLAN_VARIANT],
+      ['plan des personnels', STAFF_PLAN_VARIANT],
+      ['plan e-nov', ENOV_PLAN_VARIANT],
+    ])('%s : le recul de la feuille n’emporte pas ?lieu=', async (_label, variant) => {
+      render(<AppPlan variant={variant} />);
+      await screen.findByLabelText('Rechercher un lieu');
+      await pickFromResults('CDI');
+      expect(screen.queryByTestId('plan-place-sheet')).toBeNull();
+      await popTo('/');
+      await land();
+      expect(await screen.findByTestId('plan-place-sheet')).toBeTruthy();
+      expect(window.location.search).toContain('lieu=z-cdi');
+    });
+
+    test('un autre lieu déjà ouvert : l’adresse nomme le nouveau, pas l’ancien', async () => {
+      window.history.replaceState(null, '', '/?lieu=m-gym');
+      render(<AppPlan />);
+      await screen.findByTestId('plan-place-sheet');
+      await pickFromResults('CDI');
+      await popTo('/?lieu=m-gym');
+      await land();
+      await waitFor(() => expect(window.location.search).toContain('lieu=z-cdi'));
+      expect(window.location.search).not.toContain('m-gym');
+    });
+
+    test('fiche refermée : un recul tardif ne remet pas le lieu dans l’adresse', async () => {
+      render(<AppPlan />);
+      await screen.findByLabelText('Rechercher un lieu');
+      await pickFromResults('CDI');
+      await popTo('/');
+      await land();
+      const sheet = await screen.findByTestId('plan-place-sheet');
+      fireEvent.click(within(sheet).getByRole('button', { name: 'Fermer la fiche du lieu' }));
+      await waitFor(() => expect(screen.queryByTestId('plan-place-sheet')).toBeNull());
+      await popTo('/?lieu=z-cdi');
+      expect(window.location.search).not.toContain('lieu=');
+    });
   });
 
   test('carte non calée : « Y aller » désactivé, avec la raison, et pas de bouton « Me situer »', async () => {
