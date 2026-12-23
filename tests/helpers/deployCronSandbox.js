@@ -135,7 +135,15 @@ function runCron(sandbox, baseUrl, extraEnv = {}) {
     TEST_ALERT_LOG: bashPath(alertLog),
     ...extraEnv,
   };
-  for (const key of ['DEPLOY_SECRET', 'DEPLOY_NODE_BIN_DIR', 'APP_TIMEZONE', 'AUTO_DEPLOY_LOG']) {
+  for (const key of [
+    'DEPLOY_SECRET',
+    'DEPLOY_NODE_BIN_DIR',
+    'APP_TIMEZONE',
+    'AUTO_DEPLOY_LOG',
+    'AUTO_DEPLOY_KEEPALIVE_INTERVAL',
+    'AUTO_DEPLOY_KEEPALIVE_MIN_INTERVAL',
+    'AUTO_DEPLOY_KEEPALIVE_MAX_SECONDS',
+  ]) {
     if (!(key in extraEnv)) delete env[key];
   }
   return new Promise((resolve, reject) => {
