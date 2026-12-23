@@ -9,6 +9,13 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : l'envoi direct d'un fichier de mascotte est contrôlé comme l'import d'archive
+
+- **`POST /api/gl/mascots/packs/:id/assets` et `POST /api/gl/mascots/sprite-library`** acceptaient n'importe quel fichier,
+  page HTML comprise, et le servaient publiquement. Ils n'admettent plus que PNG, JPEG, WebP, GIF (extension et signature)
+  et Rive ; le type est déduit du contenu. Refus en `400`, ou en `413` au-delà de 8 Mo au lieu d'une erreur `500`.
+  Aucun écran n'utilise ces deux routes.
+
 ### Corrigé — glossaires et bulles d'aide
 
 - **G&L, lexique du lore** : un élève qui se connectait après le MJ sur le même poste, sans recharger la page, gardait dans
