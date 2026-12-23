@@ -12,6 +12,7 @@ const {
   importQuestionsLecture,
   importQcmFeedbacksZones,
   importSorts,
+  importRecitPlanches,
   findForbiddenString,
   computeZoneGeometry,
   flattenTitres,
@@ -311,4 +312,50 @@ test('refus sorts : fenêtre inconnue, effet auto invalide ; un sort v2 retiré 
   await importSorts(db, readJson('sorts'), { dryRun: false });
   const back = await queryOne("SELECT statut FROM gl_spells WHERE spell_code = 'SL036'");
   assert.equal(back.statut, 'officiel');
+});
+
+test('planches du récit : écrites, la ligne fautive écartée, l’absente éteinte, rien en double', async () => {
+  const lire = () =>
+    queryAll(
+      "SELECT code, plateau, moment, ordre, scene, feuillet_code, texte, actif FROM gl_tenir_recit_planches WHERE code LIKE 'rp-ex-%' ORDER BY code",
+    );
+  const base = readJson('recit-planches');
+  const premier = await importRecitPlanches(db, base);
+  assert.deepEqual(premier.errors, []);
+  assert.equal(premier.upserted, base.planches.length);
+  const a = await lire();
+  assert.equal(a.length, base.planches.length);
+  const page = a.find((r) => r.feuillet_code);
+  assert.equal(page.scene, null, 'une page n’a pas de scène');
+  assert.equal(page.texte, null, 'ni de texte à elle');
+  await importRecitPlanches(db, base);
+  assert.deepEqual(await lire(), a, 'rejouée : rien ne change');
+
+  // Tolérant : une ligne écartée reste telle qu'elle était, une ligne retirée du fichier s'éteint.
+  const autre = JSON.parse(JSON.stringify(base));
+  const [fautive, , sansTexte] = autre.planches;
+  fautive.feuillet_code = 'tenir-ex-p1-2';
+  sansTexte.texte = '';
+  const retiree = autre.planches.pop();
+  const rep = await importRecitPlanches(db, autre);
+  assert.match(rep.errors.join('\n'), /une scène ou une page, jamais les deux/);
+  assert.match(rep.errors.join('\n'), /texte vide/);
+  assert.equal(rep.ecartees, 2);
+  assert.equal(rep.desactives, 1);
+  const b = await lire();
+  assert.equal(Number(b.find((r) => r.code === fautive.code).actif), 1);
+  assert.equal(Number(b.find((r) => r.code === retiree.code).actif), 0);
+
+  // Refus de ligne : mot interdit, page inconnue, moment inconnu ; strict : rien n'est écrit.
+  const mauvais = JSON.parse(JSON.stringify(base));
+  mauvais.planches[0].texte = 'Le corbeau attend.';
+  mauvais.planches[1].feuillet_code = 'page-inconnue';
+  mauvais.planches[2].moment = 'milieu';
+  const refus = await importRecitPlanches(db, mauvais, { strict: true });
+  assert.equal(refus.refuse, true);
+  assert.equal(refus.upserted, 0);
+  assert.match(refus.errors.join('\n'), /chaîne interdite « corbeau »/);
+  assert.match(refus.errors.join('\n'), /page-inconnue introuvable/);
+  assert.match(refus.errors.join('\n'), /moment « milieu » inconnu/);
+  await importRecitPlanches(db, base);
 });

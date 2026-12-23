@@ -141,7 +141,8 @@ vidéoprojecteur qui n'est pas en HD (1 024 × 768 et 1 280 × 800 d'abord). Au-
 sur deux lignes, avec l'erreur du jour sous « La bêtise du jour » ; à droite (en bas sur un écran 4:3), les équipes
 dans l'ordre du tour (la suivante porte « ensuite »), les cases à venir ou les pages à faire tenir, la Lumière, et
 les pages de la caravane en jetons (pointillé : elle dort ; vert : trouvée ; bleu : tenue ; gris : pâlie ; le liseré
-dit l'équipe qui l'a trouvée). « Activer le son », l'interrupteur et le bouton de la page du jour sont en petit, tout
+dit l'équipe qui l'a trouvée ; un trait blanc marque une page tenue, un pointillé doré une page révélée par une piste ; la
+légende est sur « À la prochaine séance » et au camp). « Activer le son », l'interrupteur et le bouton de la page du jour sont en petit, tout
 en bas. Plus de titre du monde au bandeau, plus de faits marquants pendant le tour : au camp, la carte du camp montre
 le monde, la page du jour et « Ce qui change ». **Jamais une bourse.** Au voile, « La page du jour » ouvre la page de
 route du Passeur ; tour clos, « À la prochaine séance » montre, sur un parchemin, la page du jour (sans page : « La
@@ -158,6 +159,12 @@ question à l'écran de l'équipe, et le flou reste tant qu'elle répond. Pour l
 (rechargée, retirée, élève absent) : présentez-la depuis votre plateau (touchez la case question, ou « Répondre à la
 question » au tableau) puis « Plus tard », ou, au tableau, « Passer la question » depuis votre poste ; sinon le flou se
 lève seul au bout de quinze minutes.
+
+**Le récit se joue à la projection**, à l'ouverture d'un tour, avant « Tour 1 » : ses planches plein écran, « Suite »
+ou « Passer ». Il ne retient rien : le tour est ouvert, une question ou une péripétie le referme. Sur la console, la
+ligne « Le récit » rejoue un moment déjà ouvert (« Montrer »). Ouverte dans un onglet de votre poste, la projection
+retient ce qui a été montré, et une page lue jusqu'au bout devient « Lue par le Passeur » dans le carnet des élèves. Sur
+un autre ordinateur, elle se contente de ne pas rejouer sur ce poste.
 
 **Au tableau, la projection montre tout le tour de l'équipe active** : ce qu'elle doit faire (« Licornes A : lancez les
 dés »), l'équipe qui suit (« ensuite ») et le sablier de l'équipe, les dés qui roulent puis l'addition, les cases à

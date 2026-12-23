@@ -98,6 +98,41 @@ describe('GLTourScreen', () => {
     });
   });
 
+  test('« Le récit » : un « Montrer » par moment ouvert ; aucun moment, aucune ligne', async () => {
+    const ecran = (
+      <GLTourScreen
+        game={{ id: 7 }}
+        teams={teams}
+        roster={[]}
+        tenir={tenir}
+        token="tok"
+        onReloadGame={vi.fn()}
+      />
+    );
+    const { unmount } = render(ecran);
+    await screen.findAllByText(/Gnomes A/);
+    expect(screen.queryByTestId('gl-recit-console')).toBe(null);
+    unmount();
+    apiGlMock.mockImplementation(async (path) => {
+      if (path.endsWith('/tenir/tour')) {
+        return tourView({ recit: [{ moment: 'ouverture', montre: true, demandes: 0 }] });
+      }
+      if (path.includes('/journal/')) return { events: [], teams: [] };
+      return { ok: true };
+    });
+    render(ecran);
+    const ligne = await screen.findByTestId('gl-recit-console');
+    expect(ligne.textContent).toBe('Le récitOuverture Montrer');
+    fireEvent.click(within(ligne).getByRole('button', { name: 'Montrer : Ouverture' }));
+    await waitFor(() =>
+      expect(apiGlMock).toHaveBeenCalledWith(
+        '/api/gl/games/7/tenir/recit/ouverture/montrer',
+        'POST',
+        {},
+      ),
+    );
+  });
+
   test('affiche le bandeau de phase, les cartes d’équipe dans l’ordre inverse du plateau et le sablier', async () => {
     render(
       <GLTourScreen
