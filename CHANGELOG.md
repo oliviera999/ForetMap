@@ -9,6 +9,21 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Ajouté — G&L, administration : sections repliables, import des joueurs, avertissements
+
+Suite de l'audit du 20/12/2026 (O5, O7, O9, O10, O13).
+
+- **Sections repliables** : dans « Gestion utilisateurs », et dans « Contenus » (Chapitres, Conditionnement QCM, import des
+  QCM), chaque bloc se replie et l'appareil s'en souvient.
+- **Import des joueurs** : même panneau que les imports de ForêtMap. La simulation est une case, cochée d'office. Les mots
+  de passe créés restent affichés quand on choisit un autre fichier.
+- **Copier les mots de passe des joueurs** : quand le navigateur refuse la copie, l'écran le dit ; il restait muet.
+- **Glossaire** : la recherche ignore les accents, comme dans ForêtMap (« ecosysteme » trouve « écosystème »).
+- **Conditionnement QCM** : lier une ressource à une question inactive en mode bloquant affiche un avertissement ; un tel
+  lien ne bloque personne.
+- **Interne** : `useGLBrandTheme` repose sur `useBrandTheme`. Les règles `.plant-more` et `.admin-section` passent dans
+  `src/shared/styles/disclosure.css`, absente de l'écran de connexion de G&L ; l'aspect de ForêtMap ne change pas.
+
 ### Corrigé — glossaires et bulles d'aide
 
 - **G&L, lexique du lore** : un élève qui se connectait après le MJ sur le même poste, sans recharger la page, gardait dans

@@ -333,12 +333,20 @@ fiche du compte dans ForetMap. On ne peut pas produire plus de dix archives par 
 Le staff peut créer les comptes d'une classe entière d'un coup : télécharger le
 **gabarit** (tableur), le remplir (prénom, nom, pseudo, e-mail facultatif, nom de la
 classe — qui doit déjà exister —, mot de passe facultatif), puis l'importer. Une
-**analyse à blanc** permet de vérifier le fichier avant de créer quoi que ce soit ;
+**analyse à blanc** (case « Simulation », cochée d'office : la décocher pour créer les
+comptes) permet de vérifier le fichier avant de créer quoi que ce soit ;
 le rapport signale ligne par ligne les erreurs (pseudo manquant ou déjà pris — y compris
 par le compte ForetMap d'une autre personne —, classe inconnue…). Une ligne en erreur n'empêche pas les autres d'être créées : elle figure dans
 le rapport, à côté de la liste des identifiants des joueurs créés.
 Les joueurs sont créés **sans équipe** (l'affectation se fait ensuite) et un compte
 ForetMap correspondant est automatiquement préparé pour chacun.
+
+Les mots de passe créés ne s'affichent qu'une fois : ils restent à l'écran si l'on choisit un
+autre fichier, et disparaissent au lancement suivant ou en quittant la page. « Copier pseudo +
+mot de passe » le dit si la copie a échoué : télécharger alors le CSV.
+
+Les blocs de « Gestion utilisateurs » (Classes, Joueurs, Import, Export, Comptes maître du
+jeu) se replient d'un clic sur leur titre ; l'appareil se souvient de ce choix.
 
 - **Quelle classe reçoit les élèves ?** Le nom écrit dans la colonne « Classe » (sans tenir
   compte des majuscules) doit désigner **une seule classe active**. Les classes désactivées
