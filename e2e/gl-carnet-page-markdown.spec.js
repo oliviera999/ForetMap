@@ -3,6 +3,7 @@ const db = require('../database');
 const { createTenirGame, importExempleChasse } = require('../tests/helpers/glTenirFixtures');
 const { mountGlSession } = require('./fixtures/gl.fixture');
 const { servirPlateau } = require('./fixtures/gl-plateau.fixture');
+const { lirePageEntiere } = require('./fixtures/gl-page.fixture');
 
 // Chantier G&L « interface joueurs », lot textes-1 (DEC-116) — le texte d'une page se lit en
 // Markdown dans « Les pages de la caravane » : italique et gras, jamais d'astérisque.
@@ -71,8 +72,7 @@ test.describe('GL — le texte des pages en Markdown (lot textes-1)', () => {
       });
       await page.getByRole('tab', { name: /Les pages de la caravane/ }).click();
       await page.getByRole('button', { name: 'Lire' }).first().click();
-      const ouverte = page.getByTestId('gl-carnet-page-ouverte');
-      await expect(ouverte).toBeVisible({ timeout: 20_000 });
+      const ouverte = await lirePageEntiere(page);
       const texte = ouverte.locator('.gl-page-texte');
       await expect(texte.locator('em')).toHaveText('écoute');
       await expect(texte.locator('strong')).toHaveText('au frais');

@@ -41,11 +41,19 @@ choisissez pas pour une partie.
 
 ### L'Histoire d'un chapitre
 
-La page « Le récit » (onglet « Le carnet ») raconte le chapitre, avec ses images et leurs légendes : une scène citée
-par son nom dans le texte s'affiche à sa place, légendée ; sans scène citée, les images forment une galerie en fin de
-page. L'épilogue est réservé au prof.
+En « Tenir à deux », le récit se raconte **en planches**, à la projection : une image entière et une ou deux phrases,
+en trois moments. _Ouverture_ au premier tour ; _En route_ au tour 3 (au premier monde, au premier tour joué avec le voile) ;
+_Au camp_ quand toutes les équipes y sont, ou quand le chapitre se clôt. Au premier monde, deux pages de Sélène s'y lisent en entier, à
+voix haute, à l'ouverture et au camp. Un moment montré ou passé ne revient pas tout seul ; « Montrer », sur votre console, le rejoue.
 
-Chaque élève **valide l'Histoire lui-même, depuis son compte** (pas depuis la tablette d'équipe), en répondant à une
+La page « Le récit » (onglet « Le carnet ») garde les planches des moments déjà ouverts, l'une sous l'autre, image et
+texte. Les moments à venir n'y sont pas annoncés. Elle ne porte pas de bouton « J'ai lu » : le récit se lit ensemble.
+
+Au jeu classique, et pour un chapitre sans planches, la page « Le récit » raconte le chapitre en un long texte, avec
+ses images et leurs légendes : une scène citée par son nom dans le texte s'affiche à sa place, légendée ; sans scène
+citée, les images forment une galerie en fin de page. L'épilogue est réservé au prof.
+
+Là, chaque élève **valide l'Histoire lui-même, depuis son compte** (pas depuis la tablette d'équipe), en répondant à une
 question tirée du texte, même si l'histoire a été lue en classe. Avant de répondre, l'écran prévient du délai
 d'attente en cas d'erreur ; après une erreur, il dit « Pas encore » et l'heure à laquelle réessayer, et le bouton
 revient seul. Après le délai, la question a tourné : jamais deux fois la même de suite (trois questions par
@@ -106,16 +114,23 @@ par chapitre). Au palier (100), le voile recule et la jauge repart à zéro. La 
 
 ### Le carnet de la classe
 
-Le carnet liste les pages cachées du plateau (8 aux plateaux 1 et 2, 10 aux plateaux 3 et 4), avec leur indice et leur
-état : la page dort, révélée, trouvée, tenue, pâlie, réparée ; et pour chacune, qui l'a révélée, trouvée et tenue.
+Le carnet liste les pages cachées du plateau (8 aux plateaux 1 et 2, 10 aux plateaux 3 et 4), en
+trois parties : « À faire tenir » (ce que l'équipe peut lire maintenant), « À chercher » (l'indice de chaque page qui
+dort) et « Tenues », repliée. Une page trouvée dit par quelle équipe ; elle s'ouvre d'un toucher.
 Une page est **tenue à deux** quand une équipe de l'autre peuple l'ouvre et répond juste à sa question de lecture :
 chaque lecteur présent gagne une gemme ; l'équipe qui l'a trouvée ne gagne rien de plus. Une page tenue reste lisible
 par tous. **Le carnet complet** (toutes les pages tenues) donne une gemme à toute la classe et fait reculer le voile,
 une seule fois. En marge, les Lettres validées des élèves.
 
-Chaque élève garde aussi son **carnet personnel** (« Mes pages »), où les pages trouvées ou tenues en sa présence sont
-notées, et qui le suit d'un chapitre à l'autre. Trois filtres : « Toutes », « Trouvées », « Endormies » (les pages
-qui dorment encore ; rien n'y est dit « verrouillé »).
+Chaque élève garde aussi son **carnet personnel** (« Mes pages ») : les pages de son équipe, et celles que la classe
+partage (lues par le Passeur, tenues par la caravane, offertes par une autre équipe, arrivées avec le prologue), même
+s'il était absent. Il le suit d'un chapitre à l'autre. Recevoir une page ne donne rien : ni gemme, ni badge. Ses
+pages sont rangées par monde, le monde en cours ouvert ; une page arrivée depuis sa dernière visite est dite
+« neuve », une page pas encore lue « à lire », et sa phrase gardée se relit sous le titre. Les pages qu'il n'a pas ne
+sont ni montrées ni comptées. Le prof, lui, garde toutes les pages et choisit l'équipe dont il lit l'avancée.
+
+**La page du soir.** À la veillée, « Mon sac » propose au plus une page par jour : la plus ancienne que l'élève n'a
+pas lue, le prologue d'abord. Il l'ouvre, ou touche « Plus tard » ; jamais pendant un tour.
 
 **Les pages d'ouverture.** Quelques pages ne se méritent pas : elles posent la situation (la boîte confiée à la
 classe, le pacte du seuil…). Chaque équipe les reçoit au démarrage de la partie, sans question et sans coût. Une case de la fiche de chaque page, dans l'éditeur du carnet de Sélène (onglet « Contenus »), la fait entrer ou
@@ -154,10 +169,30 @@ ensuite, à chaque tour, son jet fait avancer l'équipe la plus en retard. Le pr
   rangeuse ou Bon rangeur, Veilleuse ou Veilleur, Grande voyageuse ou Grand voyageur, Deux peuples ; décernés par le
   prof : Chuchoteuse ou Chuchoteur, Correctrice ou Correcteur du renard, Esprit d'équipe.
 
+### Lire une page
+
+Une page de Sélène s'ouvre toujours de la même façon, sur la tablette de l'équipe comme sur le compte d'un élève :
+une feuille de parchemin, par-dessus l'écran.
+
+- **La première fois**, elle arrive en rouleau : on touche « Dénoue la ficelle » (« Dénouez » sur une tablette). La
+  relire l'ouvre tout de suite. Sur un appareil réglé pour réduire les animations, rien ne bouge.
+- **Une longue page se déroule** en trois à cinq fois, avec « Dérouler la suite ». Rien n'est minuté. Une page courte
+  est là d'un bloc.
+- En haut, d'où vient la page (« Trouvée dans le paysage par … », « Reçue de … », « Ta fiche mène à cette page. »).
+  En bas, « Vue en coupe » et « Ce que savent les scientifiques », repliés, quand la page en a.
+- **Un seul geste termine la lecture.** Une page à faire tenir pose sa question. Sur son compte, l'élève touche la
+  phrase qu'il veut garder : elle passe en or, avec une plume dans la marge, et la page compte comme lue. Il peut
+  changer de phrase, ou toucher « Plus tard ». Il n'y a pas de mauvaise phrase.
+- **« Offrir à la caravane »** paraît quand la page vient d'une fiche, d'un défi de la Trame ou du Marché et que le
+  tour est clos.
+- **« Lire en plus simple »** donne un résumé, quand la page en a un. L'appareil garde ce choix.
+- **Une page pâlie** se lit toujours : l'encre s'éclaircit, sans descendre sous un contraste lisible.
+- Si une question ou une péripétie arrive pendant une lecture, la feuille se ferme seule.
+
 ### « J'ai lu », et la question qui conditionne
 
-Une fiche d'espèce, un mot du glossaire, une page, le récit portent un seul bouton, « J'ai lu » ; « Le monde » et
-les biomes n'en portent pas. L'admin peut exiger une question réussie avant cette validation (conditionnement par question, onglet « Contenus »). Une mauvaise réponse ne coûte
+Une fiche d'espèce, un mot du glossaire, le récit d'un chapitre sans planches portent un seul bouton, « J'ai lu » ; « Le monde » et
+les biomes n'en portent pas. Une page se valide en gardant une phrase, ou en répondant à sa question. L'admin peut exiger une question réussie avant cette validation (conditionnement par question, onglet « Contenus »). Une mauvaise réponse ne coûte
 aucune ressource ; le délai avant de réessayer suit le réglage « Délai après une mauvaise réponse à une fiche » (aucun
 par défaut). Étudier entièrement la fiche d'une espèce liée à une page qui dort donne une **piste** : la page se révèle
 à la classe (une piste par élève et par semaine). Le détail : [Questions et pédagogie](qcm-et-pedagogie.md).

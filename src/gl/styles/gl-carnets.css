@@ -1,0 +1,220 @@
+/*
+ * Les deux listes de pages (chantier « pages », lot carnets-1), chargées à la demande avec leurs
+ * composants : « Les pages de la caravane » (`GLCarnetClasseView`) et « Mes pages »
+ * (`GLSeleneCarnetView`).
+ */
+
+/* --- Les pages de la caravane ---------------------------------------------------------------- */
+.gl-carnet-classe__partie {
+  margin-top: var(--gl-space-3);
+}
+
+.gl-carnet-classe__partie h4 {
+  display: inline-block;
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.gl-carnet-classe__partie > summary {
+  min-height: 44px;
+  padding-block: 0.6rem;
+  cursor: pointer;
+}
+
+.gl-carnet-classe__pages {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gl-carnet-page {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.gl-carnet-classe__pages > :last-child {
+  border-bottom: 0;
+}
+
+/* L'indice (une énigme, jusqu'à 120 caractères) s'affiche en entier : il passe à la ligne,
+   jamais de troncature, et le bouton « Lire » garde sa taille. */
+.gl-carnet-page__texte {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.gl-carnet-page > .gl-btn {
+  flex: 0 0 auto;
+}
+
+.gl-carnet-page__etat,
+.gl-carnet-page__suite {
+  display: block;
+  font-size: var(--text-base);
+}
+
+.gl-carnet-page__etat {
+  color: var(--ink-muted);
+}
+
+/* Une page qui dort : son indice est une énigme, pas un titre. */
+.gl-carnet-page:is(.gl-carnet-page--endormie, .gl-carnet-page--revelee, .gl-carnet-page--palie)
+  strong {
+  font-weight: inherit;
+}
+
+/* Lettres validées : en marge des pages (L7) */
+.gl-carnet-classe__marge {
+  margin-top: var(--gl-space-3);
+  padding-left: var(--gl-space-3);
+  border-left: 3px solid var(--line-soft, currentColor);
+}
+
+.gl-carnet-classe__marge h4 {
+  margin: 0 0 var(--gl-space-1);
+}
+
+/* --- Mes pages ------------------------------------------------------------------------------- */
+.gl-mes-pages__accroche {
+  margin: 0 0 var(--gl-space-3);
+}
+
+.gl-mes-pages__monde + .gl-mes-pages__monde {
+  border-top: 1px solid var(--line-soft);
+}
+
+.gl-mes-pages__monde > summary {
+  min-height: 44px;
+  padding-block: 0.6rem;
+  cursor: pointer;
+}
+
+.gl-mes-pages__monde h3 {
+  display: inline;
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.gl-mes-pages__liste {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gl-mes-pages__page {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.6rem 0.5rem;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.gl-mes-pages__page:is(:hover, .is-active) {
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
+
+.gl-mes-pages__titre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.5rem;
+}
+
+.gl-mes-pages__pastille {
+  padding: 0 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: var(--text-sm);
+}
+
+.gl-mes-pages__pastille.is-neuve {
+  font-weight: var(--fw-bold);
+}
+
+.gl-mes-pages__provenance,
+.gl-mes-pages__phrase {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: var(--text-base);
+}
+
+.gl-mes-pages__provenance,
+.gl-mes-pages__dorment {
+  color: var(--ink-muted);
+}
+
+.gl-mes-pages__phrase {
+  font-style: italic;
+}
+
+.gl-mes-pages__dorment {
+  margin: 0;
+  padding: 0.6rem 0.5rem;
+}
+
+.gl-mes-pages__reglages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-block: 0.75rem;
+}
+
+.gl-mes-pages__reglages select {
+  min-height: 44px;
+}
+
+/* --- Les pages dans « Mon sac » : les neuves, la page du soir ---------------------------------- */
+.gl-seuil-pages-neuves {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--gl-radius-md);
+  background: var(--surface-plain);
+  color: var(--ink-strong);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.gl-page-du-soir {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: var(--gl-space-3);
+  text-align: center;
+}
+
+.gl-page-du-soir h3 {
+  margin: 0;
+}
+
+.gl-page-du-soir__rouleau {
+  width: min(70%, 260px);
+  height: auto;
+}
+
+.gl-page-du-soir__gestes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.gl-page-du-soir__gestes .gl-btn {
+  min-height: 48px;
+}

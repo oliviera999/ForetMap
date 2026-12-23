@@ -65,12 +65,12 @@ import {
   PROJECTION_FERMEE,
   erreurDOluEnProjection,
   mentionsDEquipe,
-  pageEtatLabel,
-  pageEtatLigne,
   questionsPoseesEnProjection,
   QUESTION_POSEE_MAX_MS,
   titreDeProjection,
 } from '../../src/gl/components/tenir/GLProjectionView.jsx';
+import { LEGENDE_JETONS } from '../../src/gl/components/tenir/projection/GLProjectionCarnet.jsx';
+import { pageEtatLabel, pageEtatLigne } from '../../src/shared/glPageEtats.js';
 import { findForbiddenString } from '../../src/shared/glGardeFousCore.js';
 import { GL_PROJECTION_SON_KEY } from '../../src/gl/components/MusicPlayer.jsx';
 import { GL_TEMPS_REEL_REFUSE } from '../../src/gl/constants/tempsReel.js';
@@ -80,7 +80,7 @@ import { tenirCaseEffetSummary } from '../../src/shared/glTenirCaseEffetCore.js'
 
 /**
  * Projection « Tenir à deux » : le plateau (composant de l'onglet Cartes) en lecture seule avec
- * les calques chasse + voile ; aucun état brut (« endormie » → « dort encore », « palie » →
+ * les calques chasse + voile ; aucun état brut (« endormie » → « dort », « palie » →
  * « pâlie »…) ; numéro de case humain (rang + 1) identique au journal.
  */
 describe('titreDeProjection (DEC-117)', () => {
@@ -181,10 +181,10 @@ describe('GLProjectionView', () => {
     expect(screen.getByText(/case 2/)).toBeTruthy();
     // Le carnet en jetons (projection-4, `DEC-137`) : l'état en mots est le nom du jeton, lu et
     // pas écrit.
-    expect(screen.getByRole('img', { name: 'dort encore' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'dort' })).toBeTruthy();
     expect(screen.getByRole('img', { name: 'pâlie' })).toBeTruthy();
     expect(screen.getByRole('img', { name: 'tenue par Les Lucioles' })).toBeTruthy();
-    expect(screen.queryByText('dort encore')).toBeNull();
+    expect(screen.queryByText('dort')).toBeNull();
     expect(document.body.textContent).not.toMatch(/endormie|palie\b|revelee|trouvee|reparee/);
   });
 
@@ -404,6 +404,7 @@ describe('GLProjectionView', () => {
       passeur = null,
       lumiere = null,
       tourEnPlus = {},
+      vueEnPlus = {},
     } = {}) =>
       apiGlMock.mockImplementation((path) => {
         if (path === '/api/gl/games/9') {
@@ -450,6 +451,7 @@ describe('GLProjectionView', () => {
             ],
             lumiere,
             sablier: { phase: { secondes: 300, restantSecondes: 120, enPause: true } },
+            ...vueEnPlus,
           });
         }
         if (path === '/api/gl/games/9/chasse') {
@@ -537,7 +539,7 @@ describe('GLProjectionView', () => {
         within(carnet)
           .getAllByRole('img')
           .map((i) => i.getAttribute('aria-label')),
-      ).toEqual(['dort encore', 'trouvée par Les Racines', 'tenue par Les Crinières']);
+      ).toEqual(['dort', 'trouvée par Les Racines', 'tenue par Les Crinières']);
       expect(carnet.textContent).toBe('Les pages de la caravane · 1 tenue sur 3');
       expect(texteVisible()).not.toContain('Là où');
 
@@ -579,6 +581,14 @@ describe('GLProjectionView', () => {
       expect(screen.queryByTestId('gl-projection-board')).toBeNull();
       expect(screen.queryByTestId('gl-projection-cote')).toBeNull();
       expect(screen.queryByTestId('gl-projection-faits')).toBeNull();
+      // Les jetons et leur légende (lot recit-1) ; pas de page offerte à dire ici.
+      const pages = within(carte).getByTestId('gl-projection-pages-carte');
+      expect(within(pages).getAllByTestId('gl-projection-jeton')).toHaveLength(3);
+      expect(within(pages).getByTestId('gl-projection-legende').textContent).toBe(LEGENDE_JETONS);
+      expect(LEGENDE_JETONS).toBe(
+        'Pointillé : elle dort · vert : trouvée · bleu : tenue · gris : pâlie',
+      );
+      expect(screen.queryByTestId('gl-projection-pages-offertes')).toBeNull();
       // Le bandeau reste : la classe lit « Tour terminé ».
       expect(screen.getByTestId('gl-projection-tour').textContent).toContain('Tour 3 · Terminé');
       // En bas à droite du parchemin : « Voir le plateau » (projection-4, étape 9).
@@ -677,7 +687,17 @@ describe('GLProjectionView', () => {
     });
 
     test('au camp : la carte du camp d’office — le monde, la page du jour, « Ce qui change » (projection-4)', async () => {
-      partie({ phase: 'clos', status: 'ended', passeur: PAGE });
+      partie({
+        phase: 'clos',
+        status: 'ended',
+        passeur: PAGE,
+        vueEnPlus: {
+          pagesOffertes: [
+            { titre: 'Le nid', equipe: 'Les Racines' },
+            { titre: 'La fourmi', equipe: 'Les Crinières' },
+          ],
+        },
+      });
       render(<GLProjectionView gameId={9} token="t" />);
       const carte = await screen.findByTestId('gl-projection-camp');
       expect(screen.queryByTestId('gl-projection-accroche')).toBeNull();
@@ -687,6 +707,11 @@ describe('GLProjectionView', () => {
         'Premier monde · Tropiques africains',
       );
       expect(carte.textContent).toContain('Le chemin continue.');
+      // Lot recit-1 : les jetons, leur légende, et les pages offertes à la caravane.
+      expect(screen.getByTestId('gl-projection-legende').textContent).toBe(LEGENDE_JETONS);
+      expect(screen.getByTestId('gl-projection-pages-offertes').textContent).toBe(
+        'Pages offertes à la caravane : « Le nid », par Les Racines · « La fourmi », par Les Crinières.',
+      );
       // « Ce qui change » est passé du pied « faits » à la carte du camp.
       await waitFor(() =>
         expect(
@@ -1068,21 +1093,6 @@ describe('GLProjectionView', () => {
     await waitFor(() => expect(screen.getByText('Erreur serveur')).toBeTruthy());
   });
 
-  test('pageEtatLigne : l’état, et l’équipe qui a révélé, trouvé ou tenu la page', () => {
-    const A = { name: 'Les Racines' };
-    const B = { name: 'Les Lucioles' };
-    expect(pageEtatLigne({ etat: 'endormie' })).toBe('dort encore');
-    expect(pageEtatLigne({ etat: 'revelee', reveleePar: A })).toBe('révélée par Les Racines');
-    expect(pageEtatLigne({ etat: 'trouvee', trouveePar: A })).toBe('trouvée par Les Racines');
-    // Une page tenue se dit par l'équipe qui la tient, pas par celle qui l'a trouvée.
-    expect(pageEtatLigne({ etat: 'tenue', trouveePar: A, tenuePar: B })).toBe(
-      'tenue par Les Lucioles',
-    );
-    expect(pageEtatLigne({ etat: 'palie', trouveePar: A })).toBe('pâlie');
-    expect(pageEtatLigne({ etat: 'reparee', trouveePar: A })).toBe('réparée');
-    expect(pageEtatLigne({ etat: 'trouvee' })).toBe('trouvée');
-  });
-
   test('mentionsDEquipe : au camp, sous le voile, un seul dé (ce tour-ci ou au prochain)', () => {
     expect(mentionsDEquipe({ pathIndex: 4 }, 2)).toEqual([]);
     expect(mentionsDEquipe({ pathIndex: 2 }, 2)).toEqual(['sous le voile']);
@@ -1109,19 +1119,6 @@ describe('GLProjectionView', () => {
     expect(mentionsDEquipe({ id: 8, pathIndex: 4 }, 2, tour)).toEqual([]);
     expect(mentionsDEquipe({ id: 7, pathIndex: 4 }, 2, { ...tour, phase: 'souffle' })).toEqual([]);
     expect(mentionsDEquipe({ id: 7, pathIndex: 4 }, 2)).toEqual([]);
-  });
-
-  test('pageEtatLabel : tous les états ont un libellé', () => {
-    for (const [etat, libelle] of [
-      ['endormie', 'dort encore'],
-      ['revelee', 'révélée'],
-      ['palie', 'pâlie'],
-      ['trouvee', 'trouvée'],
-      ['tenue', 'tenue'],
-      ['reparee', 'réparée'],
-    ]) {
-      expect(pageEtatLabel(etat)).toBe(libelle);
-    }
   });
 
   // Lot ecrans-11, étape 1 : la projection monte les moments forts.

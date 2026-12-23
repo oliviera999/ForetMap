@@ -31,6 +31,11 @@ import { useGlOverlay } from '../../utils/glOverlayQueue.js';
 import { GLMomentFort } from './GLMomentFort.jsx';
 import { GLProjectionMoments } from './projection/GLProjectionMoments.jsx';
 import { GLProjectionLumiere } from './projection/GLProjectionLumiere.jsx';
+import {
+  GLProjectionCarnet,
+  GLProjectionPagesDeLaCarte,
+} from './projection/GLProjectionCarnet.jsx';
+import { GLProjectionRecit } from './projection/GLProjectionRecit.jsx';
 import { GLProjectionRolesDuJour } from './projection/GLProjectionRolesDuJour.jsx';
 import { GLProjectionCarteCase } from './projection/GLProjectionCarteCase.jsx';
 import { mondeEnCours, racineDuMonde } from '../../utils/glMondeDeLaTable.js';
@@ -100,34 +105,6 @@ export function titreDeProjection(game) {
   if (!ordinal) return titre;
   const nom = titre.replace(PREFIXE_CHAPITRE, '').trim() || titre;
   return `${ordinal} monde · ${nom}`;
-}
-
-/** États d'une page du carnet → libellé affiché (jamais l'état brut). */
-export const PAGE_ETAT_LABELS = Object.freeze({
-  endormie: 'dort encore',
-  revelee: 'révélée',
-  palie: 'pâlie',
-  trouvee: 'trouvée',
-  tenue: 'tenue',
-  reparee: 'réparée',
-});
-
-export function pageEtatLabel(etat) {
-  return PAGE_ETAT_LABELS[String(etat || '')] || String(etat || '');
-}
-
-/** Équipe à nommer avec l'état d'une page : celle qui l'a révélée, trouvée ou tenue. */
-const PAGE_ETAT_PAR = Object.freeze({
-  revelee: 'reveleePar',
-  trouvee: 'trouveePar',
-  tenue: 'tenuePar',
-});
-
-/** « tenue par Les Lucioles », « trouvée par Les Racines », « dort encore »… */
-export function pageEtatLigne(page) {
-  const label = pageEtatLabel(page?.etat);
-  const equipe = page?.[PAGE_ETAT_PAR[String(page?.etat || '')]]?.name;
-  return equipe ? `${label} par ${equipe}` : label;
 }
 
 /**
@@ -294,6 +271,8 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
   const [evenements, setEvenements] = useState(0);
   // Écran choisi à la main (« Voir le plateau », ou le bouton qui rouvre la carte).
   const [choix, setChoix] = useState({ moment: '', vue: null });
+  // Le récit se joue (lot recit-1) : les autres moments du tour lui laissent la place.
+  const [recitEnCours, setRecitEnCours] = useState(false);
   // A26 (audit du 02/12) : sortie de la salle par le serveur, la projection se relit. Lien
   // révoqué (403) : « projection fermée », comme avant ; relecture passée : le message du temps
   // réel, et l'abonnement est réessayé tout de suite (une fois). Rendue à la salle : relecture.
@@ -863,6 +842,8 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
             gameId={gameId}
             refreshKey={cleRelecture}
             teams={teams}
+            carnet={carnet}
+            offertes={tour?.pagesOffertes || null}
             gesteProf={gesteProf}
             messageProf={profActif ? messageProf : ''}
             onVoirLePlateau={() => setChoix({ moment, vue: 'plateau' })}
@@ -1059,7 +1040,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
               <ProjectionLumiere total={tour.lumiere.total} palier={tour.lumiere.palier} />
             ) : null}
             {!carteOuverte && carnet ? (
-              <ProjectionCarnet carnet={carnet} teams={teams} enLettres={auCamp} />
+              <GLProjectionCarnet carnet={carnet} teams={teams} enLettres={auCamp} />
             ) : null}
             <div className="gl-projection__outils" data-testid="gl-projection-outils">
               {/* Le son de la classe : « Activer le son » une fois sur ce poste ; la musique baisse
@@ -1091,6 +1072,19 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
             </div>
           </div>
         </aside>
+        {/* Le récit en planches, puis la phrase gardée (lot recit-1, `DEC-170`, `DEC-186`) : à
+          l'ouverture d'un tour, avant « Tour {n} » ; au camp, sur la carte. Monté avant les moments
+          forts : il demande sa place dans la file le premier. */}
+        <GLProjectionRecit
+          key={`recit-${gameId}`}
+          gameId={gameId}
+          pret={Boolean(state && tour)}
+          recit={tour?.recit || null}
+          round={round}
+          auCamp={auCamp}
+          api={pilotage.api}
+          onEnCours={setRecitEnCours}
+        />
         {/* Les moments forts du tour (lot ecrans-11) : au tableau seulement, un à la fois, jamais
           par-dessus une question ni par-dessus la carte « À la prochaine séance » ; table
           éteinte, rien. */}
@@ -1105,6 +1099,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
           questionOuverte={questionOuverte || (carteOuverte && accroche)}
           active={table.active}
           monde={monde}
+          suspendu={recitEnCours}
         />
         {/* Le moment Lumière (lot cartes-1, `DEC-158`) : au bilan Team Spirit, 6 s par-dessus
           l'écran, avant la carte « À la prochaine séance » qui se lit ensuite. Le total de la
@@ -1113,6 +1108,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
           pret={Boolean(state && tour)}
           events={state?.events}
           lumiere={tour?.lumiere || null}
+          suspendu={recitEnCours}
         />
         {/* Les rôles du jour (lot roles-1, `DEC-159`) : quand le tour s'ouvre, jusqu'au passage en
           jeu ; en pilotée, un toucher le ferme. Les prénoms de la classe, jamais un nom de
@@ -1122,6 +1118,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
           equipesDuTour={tour?.teams || []}
           teams={teams}
           fermable={profActif}
+          suspendu={recitEnCours}
         />
       </div>
     </GLMascotCatalogProvider>
@@ -1151,6 +1148,8 @@ function ProjectionCarte({
   gesteProf,
   messageProf,
   onVoirLePlateau,
+  carnet = null,
+  offertes = null,
 }) {
   return (
     <section
@@ -1179,6 +1178,14 @@ function ProjectionCarte({
           {/* Au camp : ce qui change au chapitre suivant, pour toute la classe. */}
           {auCamp ? <GLCeQuiChange gameId={gameId} /> : null}
         </div>
+        {/* Les jetons et leur légende ; au camp, les pages offertes (lot recit-1). */}
+        {accroche || auCamp ? (
+          <GLProjectionPagesDeLaCarte
+            carnet={carnet}
+            teams={teams}
+            offertes={auCamp ? offertes : null}
+          />
+        ) : null}
         <div className="gl-projection__carte-pied">
           {/* Projection pilotée : « Ouvrir le tour » sur la carte de fin de tour. */}
           {gesteProf}
@@ -1343,69 +1350,5 @@ function ProjectionLumiere({ total, palier }) {
         {total} / {palier}
       </span>
     </div>
-  );
-}
-
-/** L'apparence d'un jeton : pointillé (dort), vert (trouvée), bleu (tenue), gris (pâlie). */
-const JETON_PAR_ETAT = Object.freeze({
-  endormie: 'dort',
-  revelee: 'dort',
-  trouvee: 'trouvee',
-  reparee: 'trouvee',
-  tenue: 'tenue',
-  palie: 'palie',
-});
-
-/**
- * Les pages de la caravane (lot projection-4, `DEC-137`) : **un jeton par page** — pointillé tant
- * qu'elle dort, vert trouvée, bleu tenue, gris pâlie —, liseré à la couleur de l'équipe qui l'a
- * trouvée. Son nom pour un lecteur d'écran : son état en mots, et l'équipe qui l'a trouvée ou
- * tenue (`pageEtatLigne`), lu et pas écrit. Au camp seulement (`enLettres`), « trouvée par
- * {équipe} » s'écrit en toutes lettres, une tuile par page. Jamais l'indice.
- */
-function ProjectionCarnet({ carnet, teams = [], enLettres = false }) {
-  const couleurDe = (equipe) =>
-    equipe?.id != null
-      ? (teams || []).find((t) => Number(t.id) === Number(equipe.id))?.color || undefined
-      : undefined;
-  return (
-    <section
-      className="gl-projection__chasse"
-      data-testid="gl-projection-carnet"
-      // Cible de la page arrachée (lot ecrans-10) : la feuille trouvée vole jusqu'au carnet.
-      data-gl-cible-page="carnet"
-    >
-      {/* « Carnet » ne désigne que le Carnet de Sélène (`DEC-113`, lot fin-1). */}
-      <h2>
-        Les pages de la caravane · {carnet.tenues} {Number(carnet.tenues) > 1 ? 'tenues' : 'tenue'}{' '}
-        sur {carnet.total}
-      </h2>
-      {enLettres ? (
-        <ol className="gl-projection__carnet">
-          {(carnet.pages || []).map((p, i) => (
-            <li key={p.zoneKey} className={`gl-projection__page gl-projection__page--${p.etat}`}>
-              <strong className="gl-projection__page-titre">{p.titre || `Page ${i + 1}`}</strong>
-              <span className="gl-projection__page-etat">{pageEtatLigne(p)}</span>
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <ol className="gl-projection__jetons" data-testid="gl-projection-jetons">
-          {(carnet.pages || []).map((p, i) => (
-            <li
-              key={p.zoneKey ?? `p${i}`}
-              className={`gl-projection__jeton gl-projection__jeton--${
-                JETON_PAR_ETAT[String(p.etat || '')] || 'dort'
-              }`}
-              style={{ '--gl-jeton-equipe': couleurDe(p.trouveePar) }}
-              data-etat={p.etat}
-              data-testid="gl-projection-jeton"
-            >
-              <span role="img" aria-label={pageEtatLigne(p)} />
-            </li>
-          ))}
-        </ol>
-      )}
-    </section>
   );
 }

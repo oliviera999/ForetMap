@@ -3,7 +3,8 @@ import { GLButton } from '../ui/GLButton.jsx';
 import { useGlTrameDefi } from '../../hooks/useGlTrameDefi.js';
 import { GLTrameBoard } from './GLTrameBoard.jsx';
 import { resteDeDebat } from '../../../shared/glMainCore.js';
-import { adresseDuMode, consigneDuDefi, textesVeillee } from './veilleeTextes.js';
+import { GLPageGagnee } from './GLPageGagnee.jsx';
+import { adresseDuMode, consigneDuDefi, texteDeReussite, textesVeillee } from './veilleeTextes.js';
 import { GLPicto, GL_PICTOS } from '../GLPicto.jsx';
 
 const PREDICTIONS = Object.freeze([
@@ -693,8 +694,14 @@ export function GLDefiPlayer({
       {/* Au-dessus du plateau : la réussite se voit sans avoir à défiler. */}
       {fini ? (
         <div className="gl-defi__reussi" role="status" data-testid="gl-defi-reussi" ref={reussiRef}>
-          {reussite?.page || reussite?.piste ? t.reussite : t.reussiteCourte}
-          {reussite?.message ? ` ${reussite.message}` : ''}
+          <p>{texteDeReussite(reussite, adresse)}</p>
+          {reussite?.pageGagnee?.feuilletCode ? (
+            <GLPageGagnee
+              gameId={gameId}
+              feuilletCode={reussite.pageGagnee.feuilletCode}
+              libelle={t.lireLaPage}
+            />
+          ) : null}
         </div>
       ) : null}
       {!fini && manquent > 0 ? (

@@ -46,6 +46,8 @@ const EXPECTED = {
   'olu-lignes': ['lignes', 127],
   parures: ['parures', 12],
   sorts: ['sorts', 25],
+  // Récit en planches (chantier « pages », lot recit-1) : 17 scènes et 2 pages.
+  'recit-planches': ['planches', 19],
 };
 
 test('comptes attendus par fichier', () => {
@@ -361,6 +363,7 @@ test('aucune chaîne interdite dans un champ visible des élèves', () => {
     check(`parure ${p.code}`, p.nom);
     check(`parure ${p.code}`, p.description);
   }
+  for (const p of readJson('recit-planches').planches) check(`planche ${p.code}`, p.texte);
   for (const b of readJson('badges').badges) {
     check(`badge ${b.code}`, b.nom);
     check(`badge ${b.code}`, b.critere);

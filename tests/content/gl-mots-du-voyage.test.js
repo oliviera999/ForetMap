@@ -96,7 +96,9 @@ const REGISTRE_ELEVE = [
   'src/gl/components/GLSpellCatalog.jsx',
   'src/gl/components/GLSpellPopover.jsx',
   'src/gl/components/GLSpellsView.jsx',
-  'src/gl/components/GLFeuilletDiscoveryPopover.jsx',
+  // La feuille de lecture commune (chantier « pages », lot feuille-1) et ses textes.
+  'src/gl/components/GLPageFeuille.jsx',
+  'src/gl/constants/pageTextes.js',
   'src/gl/components/GLFeuilletPopover.jsx',
   'src/gl/components/GLGlossaryPopover.jsx',
   'src/gl/components/GLLoreGlossaryPopover.jsx',
@@ -107,6 +109,11 @@ const REGISTRE_ELEVE = [
   'src/gl/components/GLAppBanners.jsx',
   'src/gl/components/GLStatsView.jsx',
   'src/gl/components/GLSeleneCarnetView.jsx',
+  // « Mes pages » et la page du soir (chantier « pages », lot carnets-1).
+  'src/gl/components/GLPageDuCarnet.jsx',
+  'src/gl/components/GLSeuilPages.jsx',
+  'src/gl/constants/mesPagesTextes.js',
+  'src/shared/glPageEtats.js',
   'src/gl/components/GLTracePassage.jsx', // traces de passage (lot contenu-5)
   'src/gl/components/GLCopisteMarges.jsx', // les marges du copiste (lot contenu-6)
   'src/gl/components/GLProfileModal.jsx',
@@ -209,6 +216,19 @@ const CLES_MUETTES = new Set([
  * réduction des blancs.
  */
 const LISTE_BLANCHE = [
+  // — Chantier « pages » (textes.md § 3) : le Carnet de Sélène de l'élève, où sa phrase se retrouve
+  ['src/gl/constants/pageTextes.js', 'Gardée dans ton carnet.', 'le Carnet de Sélène (DEC-168)'],
+  ['src/gl/constants/pageTextes.js', 'Gardée dans votre carnet.', 'le Carnet de Sélène (DEC-168)'],
+  ...[
+    'Les pages de Sélène arrivées dans ton carnet',
+    '1 page neuve dans ton carnet.',
+    '{…} pages neuves dans ton carnet.',
+  ].map((debut) => ['src/gl/constants/mesPagesTextes.js', debut, 'le Carnet de Sélène (DEC-180)']),
+  ...['Une page rejoint votre carnet', 'Une page rejoint ton carnet'].map((debut) => [
+    'src/gl/components/defis/veilleeTextes.js',
+    debut,
+    'le Carnet de Sélène (DEC-183)',
+  ]),
   // — Prof : écrans ou branches que seul le prof voit ————————————————————————
   ['src/gl/constants/app-runtime.js', 'Console MJ', 'onglet du prof (GL_MJ_TAB)'],
   [

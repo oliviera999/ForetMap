@@ -28,6 +28,8 @@ function compteursVides() {
     tentativesTenue: 0,
     pagesTenues: 0,
     pagesTenuesVeillee: 0,
+    pagesOffertes: 0,
+    phrasesGardees: 0,
     sorts: { lances: 0, refuses: 0, parCode: {} },
     dons: 0,
     annonces: 0,

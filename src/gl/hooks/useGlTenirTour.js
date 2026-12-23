@@ -146,6 +146,8 @@ export function useGlTenirTour({
       post('/peripetie/passer', { id, teamId: equipe ?? pourEquipe }),
     // « Tout au tableau » (lot 2) : le prof reprend tous les gestes, puis rend la main.
     toutAuTableau: (tableau = true) => post('/surface', { tableau }),
+    // Le récit (lot recit-1) : la projection rejoue un moment ouvert.
+    montrerRecit: (moment) => post(`/recit/${moment}/montrer`),
     // Sabliers réglables d'un clic (prof) : réglages enregistrés pour la partie, ou action
     // `pause` / `reprise` / `zero` sur le sablier de phase.
     sablier: (body) => put('/sablier', body),

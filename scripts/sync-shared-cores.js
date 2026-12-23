@@ -56,8 +56,14 @@ const PAIRS = Object.freeze([
   ['src/shared/glTenirPermissionsCore.js', 'glTenirPermissionsCore.js'],
   // « Tenir à deux », ensemble unifié (M8) : l'escalier du chapitre 1 (modules ouverts par séance).
   ['src/shared/glTenirEscalierCore.js', 'glTenirEscalierCore.js'],
+  // Récit en planches (chantier G&L « pages », lot recit-1).
+  ['src/shared/glRecitCore.js', 'glRecitCore.js'],
   // Chantier « pages » : le prologue, une page la veille de s'en servir.
   ['src/shared/glPrologueCore.js', 'glPrologueCore.js'],
+  // Chantier « pages » : les phrases d'une page (« Garde une phrase »).
+  ['src/shared/glPagePhrasesCore.js', 'glPagePhrasesCore.js'],
+  // Chantier « pages » : le pâlissement d'une page, un seul rendu.
+  ['src/shared/glPagePalissementCore.js', 'glPagePalissementCore.js'],
   // « Tenir à deux » : vérité des cases (effet appliqué = texte lu par l'élève).
   ['src/shared/glTenirCaseEffetCore.js', 'glTenirCaseEffetCore.js'],
   // « Tenir à deux » : liste unique des chaînes jamais visibles d'un élève (garde-fous § 1).

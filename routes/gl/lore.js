@@ -9,6 +9,7 @@ const {
 const { voyageurGainFor } = require('../../lib/glVoyageur');
 const {
   requireGlAuth,
+  requireGlAuthOrTeam,
   requireGlPermission,
   hasGlPermission,
   isMj,
@@ -45,6 +46,8 @@ const {
   upsertFeuilletState,
   updateFeuilletFields,
 } = require('../../lib/glLoreFeuillets');
+const pageOfferte = require('../../lib/glPageOfferte');
+const pagePhrases = require('../../lib/glPagePhrases');
 const { maskLockedFeuillet } = require('../../lib/glLoreFeuilletPreview');
 const { getZoneFeuilletCodes } = require('../../lib/glFeuilletZonesCatalog');
 const { assembleFeuilletOverview } = require('../../lib/glFeuilletAdminOverview');
@@ -200,6 +203,14 @@ function isCopisteFeuillet(row) {
   return String(row?.type || '') === 'copiste';
 }
 
+/** `luParMoi` et `maPhrase` d'une page trouvée. Le Passeur l'a lue pour toute la classe. */
+function lecturePourLEleve({ lues, phrases }, state, code) {
+  return {
+    luParMoi: lues.has(code) || state.discovered_source === 'passeur',
+    maPhrase: phrases.get(code) || null,
+  };
+}
+
 /** GET /api/gl/lore/demo-feuillets — arc découverte visiteur (allowlist curée, indépendant du module carnet). */
 router.get(
   '/demo-feuillets',
@@ -273,34 +284,21 @@ router.get(
       return res.json({ items });
     }
 
-    // --- Joueur : liste scopée aux biomes des chapitres joués + feuillets trouvés. ---
-    // Contenu masqué (aperçu) tant que le feuillet n'a pas été trouvé sur la carte.
+    // --- Joueur : les pages de son carnet, et elles seules (`DEC-180`). Une page pas encore
+    // trouvée n'est ni servie ni comptée : l'écran dit seulement que d'autres dorment. ---
     const playerId = req.glAuth.userId;
-    const [accessibleBiomes, playerStates, gameplay] = await Promise.all([
-      resolveAccessiblePlayerBiomes(db, playerId),
+    const [playerStates, gameplay] = await Promise.all([
       loadPlayerFeuilletStates(db, playerId),
       getGameplaySettings(),
     ]);
     const foundCodes = [...playerStates.keys()];
+    if (!foundCodes.length) return res.json({ items: [], offreGameId: null });
 
-    // Rien de joué et rien de trouvé → carnet vide.
-    if (!accessibleBiomes.length && !foundCodes.length) {
-      return res.json({ items: [] });
-    }
-
-    const params = [];
-    const orParts = [];
-    if (accessibleBiomes.length) {
-      orParts.push(`f.biome_slug IN (${accessibleBiomes.map(() => '?').join(', ')})`);
-      params.push(...accessibleBiomes);
-    }
-    if (foundCodes.length) {
-      orParts.push(`f.feuillet_code IN (${foundCodes.map(() => '?').join(', ')})`);
-      params.push(...foundCodes);
-    }
     // Une note du copiste n'est jamais servie par le carnet à un élève, même trouvée.
+    const params = [...foundCodes];
     let sql = `SELECT ${FEUILLET_SELECT} FROM gl_lore_feuillets f
-               WHERE f.statut = 'actif' AND f.type <> 'copiste' AND (${orParts.join(' OR ')})`;
+               WHERE f.statut = 'actif' AND f.type <> 'copiste'
+                 AND f.feuillet_code IN (${foundCodes.map(() => '?').join(', ')})`;
     if (liasse) {
       sql += ' AND f.liasse = ?';
       params.push(liasse);
@@ -308,33 +306,37 @@ router.get(
     sql += ' ORDER BY f.ordre_voyage ASC, f.ordre_liasse ASC, f.feuillet_code ASC LIMIT 500';
 
     const rows = await queryAll(sql, params);
-    const previewFields = gameplay.loreFeuilletPreviewFields;
     const auteurMasque = await lettresAuteurMasque(playerId, foundCodes);
     const sansTitre = await pagesSansTitre(db);
+    const offre = await pageOfferte.pagesOffrables(db, { playerId, gameId, settings: gameplay });
+    const lectures = await pagePhrases.lecturesDeLEleve(db, playerId);
     const items = rows.map((row) => {
-      const state = playerStates.get(String(row.feuillet_code));
-      const found = !!state && isFeuilletFound(state.status);
-      const auteurVisible = found && !auteurMasque.has(String(row.feuillet_code));
-      const formatted = formatFeuilletRow(row, {
+      const code = String(row.feuillet_code);
+      const state = playerStates.get(code);
+      const auteurVisible = !auteurMasque.has(code);
+      return formatFeuilletRow(row, {
         isMj: false,
-        sansTitre: sansTitre.has(String(row.feuillet_code)),
-        progressStatus: found ? state.status : 'locked',
-        effacementPct: found ? state.effacement_pct : 0,
+        sansTitre: sansTitre.has(code),
+        progressStatus: state.status,
+        effacementPct: state.effacement_pct,
         discoveredBy: auteurVisible ? state.discovered_by_name : null,
         discoveredByPlayerId: auteurVisible ? state.discovered_by_player_id : null,
-        discoveredSource: found ? state.discovered_source : null,
+        discoveredSource: state.discovered_source,
         equipeOrigine: auteurVisible ? state.equipe_origine : null,
+        apporteePar: state.apportee_par,
+        arriveeLe: state.arrivee_at,
+        offrable: offre.codes.has(code),
+        ...lecturePourLEleve(lectures, state, code),
       });
-      return found ? formatted : maskLockedFeuillet(formatted, previewFields);
     });
-    return res.json({ items });
+    return res.json({ items, offreGameId: offre.gameId });
   }),
 );
 
 /** GET /api/gl/lore/feuillets/:code */
 router.get(
   '/feuillets/:code',
-  requireGlAuth,
+  requireGlAuthOrTeam,
   validate({ query: glLoreFeuilletQuerySchema }),
   asyncHandler(async (req, res) => {
     const modules = await getGlModulesSettings();
@@ -349,8 +351,7 @@ router.get(
       `SELECT ${FEUILLET_SELECT} FROM gl_lore_feuillets f WHERE f.feuillet_code = ? LIMIT 1`,
       [code],
     );
-    if (!row || row.statut !== 'actif')
-      return res.status(404).json({ error: 'Feuillet introuvable' });
+    if (!row || row.statut !== 'actif') return res.status(404).json({ error: 'Page introuvable' });
 
     // --- MJ / Admin : accès intégral (comportement historique). ---
     if (mj) {
@@ -373,7 +374,30 @@ router.get(
 
     // --- Joueur : accès conditionné à la découverte. ---
     // Une note du copiste ne se lit pas par le carnet : pour un élève, elle n'existe pas ici.
-    if (isCopisteFeuillet(row)) return res.status(404).json({ error: 'Feuillet introuvable' });
+    if (isCopisteFeuillet(row)) return res.status(404).json({ error: 'Page introuvable' });
+
+    // Tablette d'équipe : les pages de son équipe dans sa partie, et rien d'autre (`DEC-183`,
+    // « Lire la page » d'un défi réussi). Aucun prénom, aucun état personnel.
+    if (req.glAuth.actor?.kind === 'team') {
+      const equipe = await queryOne(
+        `SELECT status, effacement_pct, discovered_source FROM gl_game_feuillet_states
+          WHERE game_id = ? AND team_id = ? AND feuillet_code = ? LIMIT 1`,
+        [req.glAuth.gameId, req.glAuth.teamId, code],
+      );
+      if (!equipe || !isFeuilletFound(equipe.status)) {
+        return res.status(404).json({ error: 'Page introuvable' });
+      }
+      return res.json({
+        offreGameId: null,
+        feuillet: formatFeuilletRow(row, {
+          isMj: false,
+          sansTitre: (await pagesSansTitre(db)).has(code),
+          progressStatus: equipe.status,
+          effacementPct: equipe.effacement_pct,
+          discoveredSource: equipe.discovered_source,
+        }),
+      });
+    }
     const playerId = req.glAuth.userId;
     const [accessibleBiomes, playerStates, gameplay] = await Promise.all([
       resolveAccessiblePlayerBiomes(db, playerId),
@@ -386,7 +410,9 @@ router.get(
 
     if (found) {
       const auteurVisible = !(await lettresAuteurMasque(playerId, [code])).has(code);
+      const offre = await pageOfferte.pagesOffrables(db, { playerId, gameId, settings: gameplay });
       return res.json({
+        offreGameId: offre.gameId,
         feuillet: formatFeuilletRow(row, {
           isMj: false,
           sansTitre,
@@ -396,6 +422,10 @@ router.get(
           discoveredByPlayerId: auteurVisible ? state.discovered_by_player_id : null,
           discoveredSource: state.discovered_source,
           equipeOrigine: auteurVisible ? state.equipe_origine : null,
+          apporteePar: state.apportee_par,
+          arriveeLe: state.arrivee_at,
+          offrable: offre.codes.has(code),
+          ...lecturePourLEleve(await pagePhrases.lecturesDeLEleve(db, playerId), state, code),
         }),
       });
     }
@@ -404,7 +434,7 @@ router.get(
     // sinon masquer jusqu'à son existence (404).
     const biome = row.biome_slug ? String(row.biome_slug) : null;
     if (!biome || !accessibleBiomes.includes(biome)) {
-      return res.status(404).json({ error: 'Feuillet introuvable' });
+      return res.status(404).json({ error: 'Page introuvable' });
     }
     const formatted = formatFeuilletRow(row, {
       isMj: false,
@@ -415,6 +445,65 @@ router.get(
     return res.json({
       feuillet: maskLockedFeuillet(formatted, gameplay.loreFeuilletPreviewFields),
     });
+  }),
+);
+
+const phraseBodySchema = z.object({
+  variante: z.enum(pagePhrases.VARIANTES).default('selene'),
+  index: z.number().int().min(0).max(65535),
+  gameId: glLoreFeuilletIdQueryValue.optional(),
+});
+
+/**
+ * PUT /api/gl/lore/feuillets/:code/phrase — un élève garde une phrase d'une page qu'il a
+ * (`lib/glPagePhrases.js`). En garder une autre remplace la première.
+ */
+router.put(
+  '/feuillets/:code/phrase',
+  requireGlAuth,
+  validate({ body: phraseBodySchema }),
+  asyncHandler(async (req, res) => {
+    const modules = await getGlModulesSettings();
+    if (!modules.loreCarnetEnabled)
+      return res.status(404).json({ error: 'Module carnet désactivé' });
+    if (req.glAuth.userType !== 'gl_player') {
+      return res.status(403).json({ error: 'Une phrase se garde depuis le compte d’un élève' });
+    }
+
+    const code = String(req.params.code || '').trim();
+    const playerId = req.glAuth.userId;
+    const page = await queryOne(
+      `SELECT feuillet_code, type, texte, texte_accessible FROM gl_lore_feuillets
+        WHERE feuillet_code = ? AND statut = 'actif' LIMIT 1`,
+      [code],
+    );
+    // Une page que l'élève n'a pas ne se distingue pas d'une page qui n'existe pas.
+    const possedee =
+      page &&
+      !isCopisteFeuillet(page) &&
+      (await loadPlayerFeuilletStates(db, playerId)).has(String(page.feuillet_code));
+    if (!possedee) return res.status(404).json({ error: 'Page introuvable' });
+
+    const { variante, index, gameId } = req.body;
+    const gardee = await pagePhrases.garderPhrase(db, {
+      glAuth: req.glAuth,
+      page,
+      variante,
+      index,
+      gameId,
+    });
+    if (!gardee) return res.status(400).json({ error: 'Cette phrase n’est pas dans la page' });
+    const reponse = {
+      ok: true,
+      feuilletCode: String(page.feuillet_code),
+      luParMoi: true,
+      maPhrase: gardee.maPhrase,
+    };
+    if (gardee.premiereLecture) {
+      const gain = await voyageurGainFor(req.glAuth, ['feuillet']);
+      if (gain) reponse.voyageurGain = gain;
+    }
+    return res.json(reponse);
   }),
 );
 
@@ -758,6 +847,52 @@ router.post(
       },
     );
     return res.json({ ok: true, tenir: feuillet.tenir });
+  }),
+);
+
+/**
+ * POST /api/gl/lore/games/:id/feuillets/:code/offrir — l'équipe offre une page à la caravane
+ * (`lib/glPageOfferte.js`). Un membre de l'équipe depuis son compte, ou le prof (`teamId`).
+ * Un second appel ne change rien : `dejaOfferte: true`.
+ */
+router.post(
+  '/games/:id/feuillets/:code/offrir',
+  requireGlAuth,
+  asyncHandler(async (req, res) => {
+    const modules = await getGlModulesSettings();
+    if (!modules.loreCarnetEnabled)
+      return res.status(404).json({ error: 'Module carnet désactivé' });
+
+    const gameId = parseId(req.params.id);
+    const code = String(req.params.code || '').trim();
+    if (!gameId || !code) return res.status(400).json({ error: 'Identifiants invalides' });
+    if (!(await canAccessGlGame(req.glAuth, gameId)))
+      return res.status(403).json({ error: 'Accès partie refusé' });
+    const teamCtx = await resolveTeamContext(req, gameId, req.body?.teamId);
+    if (teamCtx.error)
+      return res.status(teamCtx.error.status).json({ error: teamCtx.error.message });
+
+    const settings = await getGameplaySettings();
+    let resultat;
+    try {
+      resultat = await withTransaction((tx) =>
+        pageOfferte.offrirPageTx(tx, {
+          gameId,
+          teamId: teamCtx.teamId,
+          feuilletCode: code,
+          settings,
+          actorType: actorTypeOf(req),
+          actorId: String(req.glAuth.userId),
+        }),
+      );
+    } catch (err) {
+      const message = pageOfferte.MESSAGES[err?.message];
+      if (!message) throw err;
+      return res.status(err.status).json({ error: message, code: err.message });
+    }
+    const { events, ...reponse } = resultat;
+    for (const evt of events) emitGlGameEvent(gameId, evt);
+    return res.json({ ok: true, offrable: false, ...reponse });
   }),
 );
 

@@ -266,7 +266,7 @@ soit la surface) et sa bourse (celle de la barre). Sans partie « Tenir à deux 
 
 `src/gl/utils/glOverlayQueue.js` (`glOverlayQueue`, `useGlOverlay`).
 
-1. **Une seule surcouche à la fois**, dans un ordre fixe : intro → visite d'Olu → péripétie →
+1. **Une seule surcouche à la fois**, dans un ordre fixe : intro → visite d'Olu → récit → péripétie →
    question → retour → verdict → dés → carte de la case → moment fort → gain ou badge → notification. La suivante attend que la précédente se
    ferme ; entre plusieurs qui attendent, l'ordre décide. **Le jeu passe toujours** : la
    péripétie, la question et son retour (états de la carte du moment) prennent la place tout de
@@ -291,7 +291,13 @@ s'affichent toujours), `GLVoyageurGainToast` et `useGlRewardsFete` (gain ou badg
 `GLRewardsPanel` du tiroir et la ligne `GLSeuilBadges` de « Mon sac »). En projection (lot L4a du
 plan du 14/12/2026) : `GLProjectionVerdict` (verdict) et `GLProjectionDes` (dés, dé gris du
 voile), des aides qu'une question ou une péripétie ferme d'office, montées par
-`tenir/projection/GLProjectionMoments.jsx` (fonctions pures dans `utils/glProjectionMoments.js`). Les bandeaux
+`tenir/projection/GLProjectionMoments.jsx` (fonctions pures dans `utils/glProjectionMoments.js`) ; le
+**récit en planches** et la phrase gardée (rang `recit`, lot recit-1 des « pages », `DEC-170`, `DEC-186`) :
+`GLProjectionRecit`, une aide elle aussi, monté avant `GLMomentFort` pour demander sa place le premier.
+Tant qu'il se joue, `suspendu` retient « Tour n », la Lumière et les rôles du jour : ils paraissent
+ensuite, sans être oubliés. Son contenu (`GLRecitPlanches.jsx`, `gl-recit.css`) arrive à la demande ;
+sans contenu au bout de six secondes, il rend sa place. La mémoire de l'appareil (`localStorage`,
+`gl_recit_vu_{partie}`) évite de rejouer quand la projection n'a pas le compte du prof. Les bandeaux
 du haut de l'application (narration, tour, sort refusé) et les fenêtres qu'un élève ouvre
 lui-même (profil, bourse, « Comprendre le jeu », notifications) ne sont pas des surcouches
 automatiques : ils ne passent pas par la file.

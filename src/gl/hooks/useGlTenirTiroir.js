@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 
 /** Sections du tiroir « L'équipe » que l'écran peut ouvrir directement. */
-export const SECTIONS_DU_TIROIR = Object.freeze(['equipe', 'carnet']);
+export const SECTIONS_DU_TIROIR = Object.freeze(['equipe', 'carnet', 'a-tenir']);
 
 /**
  * « Tenir à deux » — le tiroir « L'équipe » de l'écran d'équipe : fermé par défaut, ouvert par
- * son bouton (☰) ou par le geste « Lire », qui l'ouvre sur le carnet de la classe.
+ * son bouton (☰) ou par le geste « Lire » : sur la liste des pages à faire tenir quand il y en a
+ * plusieurs (`a-tenir`), sur « Les pages de la caravane » quand il n'y en a aucune (`carnet`).
  *
  * `nouveau` : le contenu du tiroir a changé depuis la dernière fois qu'on l'a vu (empreinte de
  * `empreinteDuTiroir`, `src/gl/utils/glTenirMoment.js`). Ce qui est là à l'ouverture de l'écran

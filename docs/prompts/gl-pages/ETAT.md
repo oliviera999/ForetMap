@@ -27,20 +27,20 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-pages-integration
 | `voies-1` | moteur | 1 | — | seuils | Opus | fusionné (`79805618d`) |
 | `fonds-1` | medias | 1 | — | fumée | Opus | fusionné (`78749720f`) |
 | `connexion-1` | connexion | 1 | — | fumée | Opus | fusionné (`ae723bc89`) |
-| `partage-1` | moteur | 2 | `voies-1` | seuils | Opus | à faire |
-| `feuille-1` | ecrans | 2 | `partage-1`, `fonds-1` | fumée | Opus | à faire |
-| `carnets-1` | ecrans | 2 | `feuille-1` | fumée | Opus | à faire |
-| `recit-1` | projection | 2 | `partage-1`, `donnees-1` | fumée | Opus | à faire |
+| `partage-1` | moteur | 2 | `voies-1` | seuils | Opus | fusionné (`10f4b56c0`) |
+| `feuille-1` | ecrans | 2 | `partage-1`, `fonds-1` | fumée | Opus | fusionné (`106115f7b`) |
+| `carnets-1` | ecrans | 2 | `feuille-1` | fumée | Opus | fusionné (`404a16529`) |
+| `recit-1` | projection | 2 | `partage-1`, `donnees-1` | fumée | Opus | fusionné (`6b2a0a3a3`) |
 | `regles-1` | regles | 3 | tous | seuils | Opus | à faire |
 
-Sessions de lot lancées : 4 sur 9. Reprises lancées : 1 sur 3.
+Sessions de lot lancées : 8 sur 9. Reprises lancées : 1 sur 3.
 
 ## Vagues
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 4 / 4 | | | | |
-| 2 | 0 / 4 | | | | |
+| 1 | 4 / 4 | #903 | `a522f41b2` | 1.287.0 (`082a58355`) | 1.287.0 (servie le 22/12 à 20 h 44) |
+| 2 | 4 / 4 | | | | |
 | 3 | 0 / 1 | | | | |
 
 ## Mesures de départ du banc
@@ -78,6 +78,25 @@ Mesuré le 22/12 sur `dfd0a12d2`, `--runs 5 --seed 14`. **Banc vert** : 0 violat
 | 22/12, 19 h 30 | vérificateur, après `voies-1` | `1e41ab01d` | vert | `npm test`, `test:ui`, `test:content`, build et banc verts (4 échecs de `remote-media` dus au dossier `.claude/`, verts ailleurs). `ensemble-unifie` identique au départ. `multi-appareils`, carnets complets : 6 exécutions sur 30, contre 12 sur 30 au départ rejoué ; avec les passes du lot, 17 sur 50 contre 18 sur 40 : compatible avec le hasard, à regarder de nouveau à `partage-1`. CSS connecté 341,5 / 342 Ko. |
 | 22/12, 19 h 35 | `connexion-1` | `ae723bc89` | vert (fumée) | Formulaire visible sans défiler aux quatre tailles. `a11y.spec.js` : 8 écrans ForêtMap non joués (pas de compte admin en base locale), à rejouer à la clôture. Budgets : connexion JS 362,4 / 363 Ko, connecté CSS 341,1 / 342 Ko. |
 | 22/12, 20 h 07 | `donnees-1` | `3930829af` | vert (fumée) | Migrations 416 et 417. `gl-player-journal` (envois simultanés) : un échec dans la suite entière, vert 3 fois sur 3 seul ; à surveiller à la clôture. Clôture de la vague 1 lancée. |
+| 22/12, 20 h 35 | clôture de la vague 1 | `871ce2b2e` | vert | Suite entière verte ; `ensemble-unifie` identique au départ ; `multi-appareils` 40 et 40 % de carnets complets, `partGnomes` manqué deux fois : à regarder à `partage-1`. Déjà sur `main` : `a11y.spec.js`, 7 écrans ForêtMap (`.user-badge`) ; `gl-player-journal.spec.js:186` instable. |
+| 22/12, 22 h 31 | `partage-1` | `10f4b56c0` | vert (seuils) | Migration 418. `ensemble-unifie` identique au départ. `multi-appareils`, 14 passes de chaque côté : aucune mesure ne se distingue (ni les carnets, ni `partGnomes`, à regarder depuis la vague 1). **Réponses 500 par interblocage** sur `tenir/lancer` et `chasse/fouiller`, rejeux épuisés : 2 passes sur 14 sans le lot, 1 sur 14 avec, celle-ci pendant que deux passes tournaient sur la même base de données. Rejoué seul par l'orchestratrice sur `6fab17fd2` : 3 passes, 15 parties, 0 réponse 500. Compté vert, comme au chantier « projection » (`gl-projection/ETAT.md`, « Mesures de départ »). Vérificateur lancé. |
+| 22/12, 23 h 16 | vérificateur, après `partage-1` | `6c259a86b` | vert | `npm test` 8 002 verts (4 échecs de `remote-media` dus au dossier `.claude/`), `test:ui` 8 343, `test:content` 329, build verts. `ensemble-unifie` : les six mesures identiques au départ. `multi-appareils`, une passe : carnets 20 %, 0 réponse 500, `partGnomes` manqué. Badges de lecture un peu moins nombreux au banc (moyenne P1 : 27 contre 31) : cause non vérifiée, sans doute le nouveau comptage des pages reçues ; à regarder à `regles-1`. |
+| 22/12, 23 h 51 | `feuille-1` | `106115f7b` | vert (fumée) | Aucune migration. Captures au téléphone et à la tablette regardées par l'orchestratrice. `test:ui` entier non rejoué après la dernière correction, et seuls 6 fichiers e2e lancés : à couvrir à la clôture. `api.test.js`, 3 échecs ForêtMap (inscription en 400) : instabilité connue des chantiers précédents, présente aussi sans le lot. Budgets : connexion JS 362,5 / 363 Ko, connecté CSS 339,7 / 342 Ko. |
+| 23/12, 0 h 45 | `recit-1` | `6b2a0a3a3` | vert (fumée) | Migration 419, catalogue `recit-planches` (19 planches : 17 scènes, 2 pages). **Les 17 scènes servies en prod ouvertes une à une par l'orchestratrice : Sélène n'y figure pas.** Banc joué avant la fusion de `feuille-1`, qui ne touche pas au moteur : à rejouer à la clôture. `npm test` : 4 échecs `remote-media` ; `api.test.js` échoue si la base de test a déjà servi plusieurs fois. Connexion JS 362,5 / 363 Ko. |
+| 23/12, 1 h 37 | `carnets-1` | `404a16529` | vert (fumée) | Aucune migration. **Accès élargi, relu par l'orchestratrice** : `GET /api/gl/lore/feuillets/:code` accepte le jeton d'une tablette, pour les seules pages trouvées par son équipe dans sa partie ; sinon 404, sans prénom ni aperçu ; testé. Captures au téléphone regardées. Connecté CSS 337,6 / 342 Ko. Clôture de la vague 2 lancée. |
+
+## Contrôle de la prod, vague 1 (22/12, 21 h 20, lecture seule)
+
+- v1.287.0, révision `082a58355`, schéma 417 sans attente ; `https://gl.olution.info/` répond 200 ; 19 catalogues sans écart.
+- Passeur : 5, 7, 8 et 8 pages ; `ep-VII-tourb-1` n'y est plus, `ep-VIII-01` est au monde 4. `ep-IV-02` : nouvelle phrase, sans « au sud ».
+- `story_markdown` : ni « tiédeur » ni « grondement » dans aucun chapitre. `gameplay.lore_feuillet_acquisition_enabled` : `false`.
+- **Cinq scènes servies ouvertes une à une** : remplacées à 20 h 44, Sélène de dos ou sous le capuchon partout, aucun visage. Les empreintes
+  diffèrent du dépôt parce que le serveur réencode l'image.
+- Clés `table_p1` à `_p4` (et `_portrait`), `page_*`, `veillee_toile_claire` présentes ; huit images ouvertes, toutes en 200.
+- **Non vérifié** : la suppression des cinq anciens fichiers (adresses inconnues, compte rendu du premier passage absent des journaux). La
+  médiathèque a 7 fichiers de plus que son index et ses 3 manifestes : à regarder par Oliv.
+- Écart de schéma signalé, déjà connu et hors chantier : index `visit_tutorials.idx_visit_tutorials_active_sort`.
+- Sauvegarde du 22/12 à 3 h. Aucune écriture en prod n'a été nécessaire.
 
 ## Questions pour Oliv
 
@@ -104,6 +123,18 @@ Mesuré le 22/12 sur `dfd0a12d2`, `--runs 5 --seed 14`. **Banc vert** : 0 violat
 - `fonds-1` : captures `docs/captures/gl-pages/fonds-1/apres/`. Sur `ep-V-07`, `ep-VI-08`, `ep-VII-07`, une ligne de joue se devine, sans œil, nez ni bouche.
 - `fonds-1`, vu hors du lot, déjà là avant : « Aujourd'hui, tu es Gestionnaire et Secrétaire. » est presque illisible sur le sac fermé d'un Gnome (brun sur cuir brun).
 - `donnees-1` : `LQCM0358`, retour b, « Relis ce qui arrive à l'eau » oriente presque vers la réponse ; `ep-VIII-03`, l'incipit de prod n'a pas reçu « Ce n'est pas son vrai nom. », seul le texte l'a.
+- `partage-1` : quatre messages d'erreur neufs, rarement vus : « Le tour est ouvert : la page s'offre quand il est clos. », « Cette page ne s'offre pas. », « Une phrase se garde depuis le compte d'un élève », « Cette phrase n'est pas dans la page ».
+- `feuille-1` : les lignes « d'où vient la page » (`src/gl/constants/pageTextes.js`, textes [C]) ; la phrase de « Mon journal » vide ; la section « Lire une page » de `docs/reference/gl/chapitres-et-progression.md`. Captures : `docs/captures/gl-pages/feuille-1/apres/`.
+- `feuille-1`, à trancher : « Choisissez une réponse. » (carte de question commune) reste au « vous » sur le compte d'un élève, à côté d'une feuille au « tu ».
+- `feuille-1`, à savoir : dans le texte d'une page, les liens du lexique ont disparu (toucher une phrase sert à la garder), et les effets d'apparition choisis par le prof ne jouent plus à la lecture.
+- `recit-1` : « Le récit commence avec le premier tour. » (avant le premier tour) ; visite guidée, étape « Le récit du chapitre » : « Ce que le voyage a déjà raconté, dans l’ordre. Reviens-y dès que tu as perdu le fil — c’est fait pour. »
+- `recit-1`, à trancher : la légende des jetons ne dit pas le pointillé doré ; proposition « · doré : une piste ».
+- `recit-1`, à savoir : `ep-IV-01` et `ep-IV-08` gardent des apostrophes droites, visibles en grand ; chaque scène du récit porte la petite étoile de Gemini en bas à droite ; sur la scène de la lande (plateau 3, en route), des acacias de savane se voient au loin.
+- `recit-1`, à faire : chronométrer l'ouverture du monde 1 lue devant une classe (estimée à deux minutes).
+- `carnets-1`, **à trancher** : dans « Les pages de la caravane », « Aucune page n'attend votre lecture. » peut être suivi de pages marquées « Attend d'être lue par les Licornes. Lisez-la : elle ne pâlira plus. » : on ne sait plus qui doit lire (`docs/captures/gl-pages/carnets-1/apres/compte-pages-de-la-caravane-390x844.jpg`).
+- `carnets-1` : textes [C] des § 4 à 6 de `sources/textes.md` ; ceux du § 5 disent « vous » à côté de « tu » sur le compte d'un élève.
+- `carnets-1` : « D'autres pages dorment encore dans ce monde. » s'affiche même quand l'élève les a toutes ; le titre de page « À la classe qui vient » (corpus) contient « classe », mot écarté des écrans d'élève.
+- **Vu hors du lot, déjà là avant** : quand plusieurs appareils jouent au même instant sur un serveur chargé, un jet de dé ou une fouille peut rendre « Erreur serveur » (interblocage MySQL, trois essais épuisés). L'élève relance. Aucun lot de ce chantier ne le corrige : à décider par Oliv.
 
 ### À vérifier par l'orchestratrice après la vague 1
 
@@ -111,4 +142,5 @@ Mesuré le 22/12 sur `dfd0a12d2`, `--runs 5 --seed 14`. **Banc vert** : 0 violat
 
 ### À faire après chaque vague
 
+- Vague 1 : dans la médiathèque G&L, vérifier qu'aucune ancienne scène avec le visage de Sélène n'est restée (aucune page ne s'en sert plus).
 - Vague 1 (`voies-1`) : au monde 1, après une clôture, regarder « Mes pages » : la page du soir y est, avec le texte de Sélène. Une partie du monde 1 déjà commencée reçoit d'un coup, à sa prochaine clôture, toutes les pages du prologue dues (en prod, les deux parties ouvertes sont aux mondes 2 et 3).

@@ -104,6 +104,7 @@ chasse initialisées, les Héritages de la classe versés.
 | 397 | la sonde : `gl_game_chasse_empreintes.sonde` (0 = fouille, 1 = sonde) ; les lecteurs de fouilles ne comptent que `sonde = 0` |
 | 398 | la Lumière venue de la Trame : `gl_game_lumiere.trame_total` (ce que les défis de la Trame ont apporté dans la partie, plafonné à `tenir_lumiere_palier` par `ajouterLumiereTx`) |
 | 410 | Olu dit la phrase qui correspond (plan du 14/12/2026, lot L1) : `gl_tenir_olu_lignes.quand_json` (conditions sur l'évènement, `NULL` = toujours) |
+| 419 | le récit en planches (chantier « pages », lot recit-1) : `gl_tenir_recit_planches` (catalogue `recit-planches.json` : `code`, `plateau`, `moment`, `ordre`, `scene` ou `feuillet_code`, `texte`, `actif`) et `gl_game_recit_moments` (`game_id`, `moment`, `ouvert_at`, `montre_at`, `demandes`) : les moments ouverts et montrés d'une partie, écrits par `lib/glRecit.js` |
 
 Le chargeur `npm run gl:import:tenir -- --fichier tous|<nom> [--dry-run] [--forcer] [--strict]`
 (`lib/glTenirImport.js`, données `data/gl/tenir/`, README des clés) reste maître des catalogues ;
@@ -539,6 +540,12 @@ est dite par l'écran lui-même (`useGlTenirOlu`, option `ligneDeLEcran`), sans 
 `olu-pf-main` (« Un seul écran joue à la fois. ») vient du serveur : évènement `main_prise`, écrit
 par la garde d'équipe à la première main gardée quand un autre écran de l'équipe est connecté
 (`lib/glEquipeEtat.js › direLaPremiereMain`).
+**Lire une page** : une seule feuille, `GLPageFeuille` (à la demande, `gl-page-feuille.css`), pour les pages
+de la caravane, « Mes pages » et tout ce que `GLFeuilletDiscoveryPopover` ouvre. Rouleau à la première
+ouverture (`glPageMemoire.js`, sur l'appareil), blocs à dérouler (`glPageBlocs.js`), phrase gardée
+(`useGlPhraseGardee`), encre pâlie (`glPagePalissementCore.js`). La sortie lit `useTourOuvert`
+(`glTourOuvert.js`). Une question ou une péripétie de la file des surcouches la ferme ; le panneau « Lire »
+se ferme avec elle.
 Phases en mots d'élève : `src/gl/constants/tenirPhases.js`. Tests : `tests-ui/gl/glTenirMoment.test.js`,
 `GLTenirEcranEquipe.test.jsx`, e2e `gl-tenir-tablettes`, `gl-tenir-escalier`.
 

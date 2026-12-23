@@ -194,6 +194,22 @@ test('GL — « Marquer comme étudié » : 403 tant que la question LORE n’es
   assert.deepEqual(res.body.missing_question_codes, [loreCode]);
 });
 
+test('GL — garder une phrase ne remplace pas la question : phrase gardée, page pas acquittée', async () => {
+  await resetReaderState();
+  const res = await request(app)
+    .put(`/api/gl/lore/feuillets/${encodeURIComponent(feuilletCode)}/phrase`)
+    .set('Authorization', 'Bearer ' + glToken)
+    .send({ index: 0 })
+    .expect(200);
+  assert.equal(res.body.maPhrase.texte, 'Texte du feuillet.');
+  assert.equal(res.body.voyageurGain, undefined);
+  const ack = await queryOne(
+    "SELECT 1 AS ok FROM gl_learning_acknowledgements WHERE reader_user_id = ? AND target_type = 'feuillet'",
+    [String(player.id)],
+  );
+  assert.ok(!ack);
+});
+
 test('GL — parcours complet : présenter, répondre juste sur le jeu LORE, puis marquer étudié', async () => {
   glSettings.setGatingCacheForTests({
     enabled: true,

@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
+import { apiGL } from '../services/apiGL.js';
 import { GLGlossaryMarkdown } from './GLGlossaryMarkdown.jsx';
 import { GLChapterScenes } from './GLChapterIllustration.jsx';
 import { GLIllustrationFigure, useGlAssetsReady } from './GLFeuilletIllustration.jsx';
@@ -8,6 +9,9 @@ import { useGlMarkdownWithLegacyMedia } from '../hooks/useGlMarkdownWithLegacyMe
 import { useGLSession } from '../hooks/useGLSession.js';
 import { useGlLearningProgress } from '../hooks/useGlLearningProgress.js';
 import { GLLearningAcknowledgeButton } from './GLLearningAcknowledgeButton.jsx';
+import { GLOngletEnChargement } from './GLSousOnglets.jsx';
+import { GLRecitListeADemande } from './glMorceauxADemande.js';
+import { GLErreurTexte } from './ui/GLErreurTexte.jsx';
 
 /** Ligne de la tablette d'équipe (ou d'un invité) : la validation se fait depuis un compte. */
 export const HISTOIRE_LIGNE_TABLETTE = "Chacune et chacun valide l'histoire depuis son compte.";
@@ -97,7 +101,79 @@ function GLHistoryReading({ plateau }) {
   );
 }
 
+/** Partie « Tenir à deux » d'un monde en planches, avant son premier tour. */
+export const RECIT_PAS_COMMENCE = 'Le récit commence avec le premier tour.';
+
+/**
+ * Le récit en planches d'une partie (lot recit-1, `DEC-170`) : `GET /tenir/recit`, relu quand le
+ * tour change. `recit` : `null` tant que rien n'est lu, et pour toujours hors de « Tenir à deux ».
+ */
+function useRecitEnPlanches(gameState) {
+  const gameId = gameState?.tenir?.enabled ? gameState?.game?.id : null;
+  const etape = `${gameState?.game?.status || ''}:${gameState?.game?.current_round_number ?? ''}`;
+  const [lu, setLu] = useState({ gameId: null, recit: null, erreur: '' });
+  useEffect(() => {
+    if (!gameId) return undefined;
+    let annule = false;
+    apiGL(`/api/gl/games/${gameId}/tenir/recit`)
+      .then((recit) => !annule && setLu({ gameId, recit, erreur: '' }))
+      .catch(
+        (err) =>
+          !annule &&
+          // Une relecture qui échoue garde les planches déjà à l'écran.
+          setLu((avant) =>
+            avant.gameId === gameId && avant.recit
+              ? avant
+              : { gameId, recit: null, erreur: err?.message || 'Récit indisponible' },
+          ),
+      );
+    return () => {
+      annule = true;
+    };
+  }, [gameId, etape]);
+  if (!gameId) return { tenir: false, recit: null, erreur: '' };
+  return { tenir: true, ...(lu.gameId === gameId ? lu : { recit: null, erreur: '' }) };
+}
+
+/**
+ * « Le récit » (onglet « Le carnet »). En « Tenir à deux », dans un monde qui a ses planches : les
+ * moments **ouverts**, l'un sous l'autre — un moment fermé n'est ni montré ni annoncé
+ * (`DEC-108`) —, sans « J'ai lu ». Partout ailleurs (jeu classique, épilogue, essais) : le récit
+ * long du chapitre et ses scènes citées.
+ */
 export function GLHistoryView({ gameState, glossaryLinkItems = [], onOpenGlossaryTerm }) {
+  const { tenir, recit, erreur } = useRecitEnPlanches(gameState);
+  if (tenir && !(recit && recit.enPlanches === false)) {
+    return (
+      <article className="gl-panel gl-history fade-in">
+        <h2>Le récit</h2>
+        {erreur ? (
+          <p role="alert">
+            <GLErreurTexte message={erreur} />
+          </p>
+        ) : !recit ? (
+          <GLOngletEnChargement />
+        ) : recit.moments?.length ? (
+          <Suspense fallback={<GLOngletEnChargement />}>
+            <GLRecitListeADemande moments={recit.moments} />
+          </Suspense>
+        ) : (
+          <p>{RECIT_PAS_COMMENCE}</p>
+        )}
+      </article>
+    );
+  }
+  return (
+    <GLHistoryLong
+      gameState={gameState}
+      glossaryLinkItems={glossaryLinkItems}
+      onOpenGlossaryTerm={onOpenGlossaryTerm}
+    />
+  );
+}
+
+/** Le récit long du chapitre (`story_markdown`), ses scènes citées et « J'ai lu ». */
+function GLHistoryLong({ gameState, glossaryLinkItems, onOpenGlossaryTerm }) {
   const chapterNumber = gameState?.game?.chapter_plateau_number ?? null;
   const assetsReady = useGlAssetsReady();
   const scenes = useMemo(

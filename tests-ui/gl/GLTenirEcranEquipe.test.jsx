@@ -7,6 +7,7 @@ import { findForbiddenString } from '../../src/shared/glGardeFousCore.js';
 const apiGlMock = vi.fn();
 vi.mock('../../src/gl/services/apiGL.js', () => ({
   apiGL: (...args) => apiGlMock(...args),
+  getGlSession: () => ({ auth: { userType: 'gl_guest', teamSession: true, teamId: 2 } }),
 }));
 // Le temps réel a son propre test (`useGlTempsReelCoupe.test.jsx`) : ici, aucun socket.
 vi.mock('../../src/gl/realtime/glSocketClient.js', () => ({
@@ -87,6 +88,17 @@ const lecturesDuTour = () =>
   apiGlMock.mock.calls.filter(([p]) => String(p).endsWith('/tenir/tour')).length;
 const gestesMontres = () =>
   [...document.querySelectorAll('[data-geste]')].map((el) => el.getAttribute('data-geste'));
+
+/** Des pages trouvées par les Gnomes, qui attendent un lecteur de l'autre peuple. */
+const pagesQuiAttendent = (...cles) =>
+  cles.map((zoneKey) => ({
+    zoneKey,
+    titre: `La page ${zoneKey}`,
+    indice: `L’indice de ${zoneKey}`,
+    etat: 'trouvee',
+    attendUnLecteur: true,
+    trouveePar: { id: 1, type: 'gnome', name: 'Gnomes A' },
+  }));
 
 describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => {
   beforeEach(() => {
@@ -964,7 +976,7 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     });
   });
 
-  test('tiroir « L’équipe » : fermé par défaut ; « Lire » ouvre le carnet seul ; le bouton du bandeau, les cases à venir et « Mes badges », sans carnet', async () => {
+  test('tiroir « L’équipe » : fermé par défaut ; « Lire » ouvre la liste seule ; le bouton du bandeau, les cases à venir et « Mes badges », sans carnet', async () => {
     brancher({
       round: { number: 1, phase: 'jeu' },
       teams: [
@@ -980,14 +992,7 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     });
     const chasse = {
       carnet: {
-        pages: [
-          {
-            zoneKey: 'z1',
-            etat: 'trouvee',
-            attendUnLecteur: true,
-            trouveePar: { type: 'gnome', name: 'Gnomes A' },
-          },
-        ],
+        pages: pagesQuiAttendent('z1', 'z2'),
         total: 1,
         fouilles: { restantes: 0, quota: 2, sousVoile: false },
       },
@@ -1002,8 +1007,11 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     expect(screen.queryByTestId('gl-tenir-tiroir')).toBeNull();
     fireEvent.click(lire);
     const tiroir = await screen.findByTestId('gl-tenir-tiroir');
-    expect(tiroir).toHaveAttribute('data-section', 'carnet');
-    expect(within(tiroir).getByTestId('gl-tenir-tiroir-carnet')).toBeInTheDocument();
+    // Deux pages attendent : la liste courte de celles-là (`DEC-180`).
+    expect(tiroir).toHaveAttribute('data-section', 'a-tenir');
+    expect(tiroir).toHaveAccessibleName('À faire tenir');
+    expect(await within(tiroir).findByTestId('gl-carnet-a-tenir')).toBeInTheDocument();
+    expect(within(tiroir).queryByTestId('gl-carnet-classe')).toBeNull();
     expect(screen.getByTestId('gl-tenir-tiroir-bouton')).toHaveAttribute('aria-expanded', 'true');
     // DEC-106 : la lecture est seule dans le panneau — ni cases à venir, ni badges.
     expect(within(tiroir).queryByTestId('gl-tenir-cases-a-venir')).toBeNull();
@@ -1033,15 +1041,8 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
       teams: [{ id: 2, hasRolledDiceThisRound: false }],
     });
     const carnet = {
-      pages: [
-        {
-          zoneKey: 'z1',
-          etat: 'trouvee',
-          attendUnLecteur: true,
-          trouveePar: { type: 'gnome', name: 'Gnomes A' },
-        },
-      ],
-      total: 1,
+      pages: pagesQuiAttendent('z1', 'z2'),
+      total: 2,
       fouilles: { restantes: 0, quota: 2, sousVoile: false },
     };
     const base = {
@@ -1076,7 +1077,13 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     expect(screen.getByTestId('gl-tenir-plateau')).not.toHaveClass('is-question-ouverte');
 
     rerender(ecran({ chasse: { ...base, page }, tenir }));
-    await screen.findByTestId('gl-carnet-page-ouverte');
+    await screen.findByTestId('gl-page-feuille');
+    // La feuille s'ouvre pendant un tour : elle se quitte pour « revenir au jeu ».
+    expect(await screen.findByRole('button', { name: 'Revenir au jeu' })).toBeInTheDocument();
+    // Échap ferme la page, pas le panneau « Lire » qui est derrière.
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(base.closePage).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('gl-tenir-tiroir')).toBeInTheDocument();
     expect(screen.getByTestId('gl-tenir-plateau')).toHaveClass('is-question-ouverte');
     expect(screen.getByTestId('gl-tenir-plateau')).toHaveAttribute('aria-hidden', 'true');
 
@@ -1088,6 +1095,128 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
       expect(screen.getByTestId('gl-tenir-plateau')).not.toHaveClass('is-question-ouverte'),
     );
     expect(screen.getByTestId('gl-tenir-plateau')).not.toHaveAttribute('aria-hidden');
+  });
+
+  describe('« Lire » ouvre la page (DEC-180)', () => {
+    const chasseAvec = (pages, plus = {}) => ({
+      carnet: { pages, total: 4, fouilles: { restantes: 0, quota: 2, sousVoile: false } },
+      fouilleMode: false,
+      setFouilleMode: vi.fn(),
+      refresh: vi.fn(),
+      ouvrir: vi.fn(),
+      closePage: vi.fn(),
+      ...plus,
+    });
+    const jouer = () =>
+      brancher({
+        round: { number: 1, phase: 'jeu' },
+        teams: [{ id: 2, hasRolledDiceThisRound: true }],
+      });
+    const tenir = tenirWith({ lire: true, tenir: true });
+
+    test('une page à faire tenir : la feuille s’ouvre tout de suite, sans tiroir', async () => {
+      jouer();
+      const [une] = pagesQuiAttendent('z1');
+      // Une page que notre peuple a trouvée ne compte pas : elle attend les Gnomes.
+      const aNous = { ...une, zoneKey: 'z8', trouveePar: { id: 2, type: 'unicorn', name: 'L' } };
+      const chasse = chasseAvec([aNous, une]);
+      const { rerender } = render(ecran({ chasse, tenir }));
+      fireEvent.click(await screen.findByRole('button', { name: /^Lire/ }));
+      expect(chasse.ouvrir).toHaveBeenCalledTimes(1);
+      expect(chasse.ouvrir).toHaveBeenCalledWith('z1');
+      expect(screen.queryByTestId('gl-tenir-tiroir')).toBeNull();
+      // La page servie : la feuille, une seule, et sa question floute le plateau.
+      const page = {
+        zoneKey: 'z1',
+        etat: 'trouvee',
+        peutTenir: true,
+        feuillet: { titre: 'La mare', texte: 'Un texte.' },
+        question: { questionCode: 'L', question: 'Qui ?', choices: [{ id: 'a', text: 'Elle' }] },
+      };
+      rerender(ecran({ chasse: { ...chasse, page }, tenir }));
+      expect(await screen.findAllByTestId('gl-page-feuille')).toHaveLength(1);
+      expect(screen.getByTestId('gl-tenir-plateau')).toHaveClass('is-question-ouverte');
+    });
+
+    test('un geste déjà parti ne repart pas', async () => {
+      jouer();
+      const chasse = chasseAvec(pagesQuiAttendent('z1'), { busy: true });
+      render(ecran({ chasse, tenir }));
+      fireEvent.click(await screen.findByRole('button', { name: /^Lire/ }));
+      expect(chasse.ouvrir).not.toHaveBeenCalled();
+    });
+
+    test('trois pages : la liste courte de celles-là, sans les indices ; un toucher ouvre', async () => {
+      jouer();
+      const [une, deux, trois] = pagesQuiAttendent('z1', 'z2', 'z3');
+      const dort = { zoneKey: 'z4', etat: 'endormie', indice: 'Sous la souche' };
+      const chasse = chasseAvec([une, dort, deux, trois]);
+      render(ecran({ chasse, tenir }));
+      fireEvent.click(await screen.findByRole('button', { name: /^Lire/ }));
+      const liste = await screen.findByTestId('gl-carnet-a-tenir');
+      expect(within(liste).getByRole('heading', { name: 'À faire tenir' })).toBeInTheDocument();
+      expect(within(liste).getAllByRole('listitem')).toHaveLength(3);
+      expect(liste).not.toHaveTextContent('Sous la souche');
+      fireEvent.click(within(liste).getAllByRole('button', { name: 'Lire' })[1]);
+      expect(chasse.ouvrir).toHaveBeenCalledWith('z2', null);
+    });
+
+    test('aucune page à faire tenir : « Lire » n’est pas proposé', async () => {
+      jouer();
+      render(ecran({ chasse: chasseAvec([]), tenir }));
+      await waitFor(() => expect(etatDuMoment()).toBeTruthy());
+      expect(document.querySelector('[data-geste="lire"]')).toBeNull();
+    });
+  });
+
+  test('une question s’ouvre : le panneau « Lire » se ferme, puis l’équipe peut le rouvrir', async () => {
+    const etat = brancher(
+      { round: { number: 1, phase: 'jeu', questionsEnAttente: [] } },
+      {
+        '/markers/31/present-question': {
+          questionCode: 'TEX-P1-01',
+          presentation: {
+            presentationToken: 'jeton',
+            question: 'Qui disperse les graines du figuier ?',
+            choices: [
+              { id: 'c1', text: 'Le calao' },
+              { id: 'c2', text: 'Le vent seul' },
+            ],
+          },
+        },
+      },
+    );
+    const chasse = {
+      carnet: {
+        pages: pagesQuiAttendent('z1', 'z2'),
+        tenues: 0,
+        trouvees: 1,
+        total: 1,
+        fouilles: { restantes: 0, quota: 2, sousVoile: false },
+      },
+      refresh: vi.fn(),
+      ouvrir: vi.fn(),
+      closePage: vi.fn(),
+      tenir: vi.fn(),
+    };
+    const tenir = tenirWith({ lire: true, repondre: true, tenir: true });
+    const { rerender } = render(ecran({ chasse, tenir }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Lire/ }));
+    expect(await screen.findByTestId('gl-tenir-tiroir')).toHaveAttribute('data-section', 'a-tenir');
+
+    etat.tour = {
+      round: { number: 1, phase: 'jeu', questionsEnAttente: [{ teamId: 2, markerId: 31 }] },
+    };
+    const events = [{ id: 1, eventType: 'dice_roll' }];
+    rerender(ecran({ chasse, tenir, gameState: { ...gameState, events } }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Répondre à la question' }));
+    await screen.findByText('Qui disperse les graines du figuier ?');
+    await waitFor(() => expect(screen.queryByTestId('gl-tenir-tiroir')).toBeNull());
+
+    // La question reste ouverte : le tiroir rouvert ne se referme pas sous les doigts.
+    fireEvent.click(screen.getByTestId('gl-tenir-tiroir-bouton'));
+    expect(await screen.findByTestId('gl-tenir-tiroir')).toBeInTheDocument();
+    expect(etatDuMoment()).toBe('question');
   });
 
   test('tablette d’équipe : « Changer d’équipe » dans le tiroir, pas de badges', async () => {
@@ -1739,15 +1868,7 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
       // Une page trouvée par l'autre peuple attend un lecteur : « Lire » est ouvert.
       const aLire = chasse({
         carnet: {
-          pages: [
-            {
-              zoneKey: 'z2',
-              etat: 'trouvee',
-              titre: 'La loutre',
-              attendUnLecteur: true,
-              trouveePar: { type: 'gnome' },
-            },
-          ],
+          pages: pagesQuiAttendent('z1', 'z2'),
           fouilles: { restantes: 0, quota: 2, sousVoile: false },
         },
       });

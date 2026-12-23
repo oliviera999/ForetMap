@@ -40,7 +40,7 @@ const LEGACY_BREAKPOINTS_TOLERATED = {
     380, 390, 400, 440, 500, 520, 560, 620, 680, 760, 860, 900, 960, 1080, 1100, 1280,
   ],
   'src/gl/styles/gl-admin.css': [900],
-  'src/gl/styles/gl-theme.css': [520, 600, 860, 900, 1100],
+  'src/gl/styles/gl-theme.css': [520, 900, 1100],
   'src/shared/styles/motion.css': [769],
   // Règle déplacée telle quelle depuis index.css (pastille de version) : même seuil, pas un ajout.
   'src/shared/styles/version-badge.css': [380],

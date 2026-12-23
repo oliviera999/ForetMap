@@ -189,7 +189,8 @@ export function GLDefisView({
           Le tour est ouvert : les défis attendent la fin du tour.
         </p>
       ) : null}
-      {liste.pages?.utilisees != null ? (
+      {/* Série du chapitre épuisée : aucune page n'est promise avant de vérifier. */}
+      {liste.pages?.utilisees != null && !liste.pages.epuisees ? (
         <p className="gl-hint" data-testid="gl-defis-pages">
           {encorePagesDeVeillee(liste.pages)}
         </p>

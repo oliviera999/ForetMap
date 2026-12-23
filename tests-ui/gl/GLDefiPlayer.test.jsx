@@ -5,6 +5,7 @@ const apiGlMock = vi.fn();
 vi.mock('../../src/gl/services/apiGL.js', () => ({
   apiGL: (...args) => apiGlMock(...args),
   getGlToken: () => 'jeton',
+  getGlSession: () => ({ auth: { userType: 'gl_player', userId: 7 } }),
 }));
 
 import { GLDefiPlayer, etatDeVerification } from '../../src/gl/components/defis/GLDefiPlayer.jsx';
@@ -13,7 +14,11 @@ import {
   defisDuTiroir,
   ligneOluVeillee,
 } from '../../src/gl/components/defis/GLDefisView.jsx';
-import { textesVeillee, decoderEntites } from '../../src/gl/components/defis/veilleeTextes.js';
+import {
+  textesVeillee,
+  texteDeReussite,
+  decoderEntites,
+} from '../../src/gl/components/defis/veilleeTextes.js';
 
 const cartes = [
   { code: 'P', nom: 'Herbe', role: 'producteur' },
@@ -330,6 +335,69 @@ describe('GLDefiPlayer — « Vérifier ensemble » (DEC-132)', () => {
     ).toBeTruthy();
   });
 
+  test('réussite avec une page : « Lire la page » ouvre la feuille ; rien ne s’ouvre seul (DEC-183)', async () => {
+    apiGlMock.mockImplementation(async (path, method) => {
+      if (String(path).startsWith('/api/gl/lore/feuillets/ep-9')) {
+        return {
+          offreGameId: null,
+          feuillet: {
+            feuilletCode: 'ep-9',
+            titre: 'La mare',
+            texte: 'La mare dort encore sous la brume.',
+            progressStatus: 'discovered',
+            luParMoi: true,
+          },
+        };
+      }
+      if (method === 'POST') {
+        return { defi: retisser({ fleches: [{ de: 'P', vers: 'H', classement: 'posee' }] }) };
+      }
+      return {
+        defi: retisser({ statut: 'reussi', complet: true, revision: 1 }),
+        reussite: {
+          premiere: true,
+          page: true,
+          pageGagnee: { feuilletCode: 'ep-9', titre: 'La mare' },
+          pagesEpuisees: false,
+          message: null,
+          piste: null,
+        },
+      };
+    });
+    render(<GLDefiPlayer gameId={7} cible={{ type: 'retisser', unite: 'savane:5' }} />);
+    fireEvent.click(await screen.findByTestId('gl-trame-verifier'));
+    const reussi = await screen.findByTestId('gl-defi-reussi');
+    expect(reussi.querySelector('p').textContent).toBe(
+      'Défi réussi. Une page rejoint ton carnet : «\u00a0La mare\u00a0».',
+    );
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Lire la page' }));
+    expect(await screen.findByRole('dialog', { name: 'La mare' })).toBeTruthy();
+    expect(apiGlMock).toHaveBeenCalledWith('/api/gl/lore/feuillets/ep-9');
+  });
+
+  test('texte de réussite : page, piste, les deux, aucune, aux deux adresses', () => {
+    const page = { page: true, pageGagnee: { feuilletCode: 'x', titre: 'La mare' } };
+    const dit = (r, adresse) => texteDeReussite(r, adresse).replaceAll('\u00a0', ' ');
+    expect(dit(page, 'vous')).toBe('Défi réussi. Une page rejoint votre carnet : « La mare ».');
+    expect(dit({ ...page, piste: 'z1' }, 'tu')).toBe(
+      'Défi réussi. Une page rejoint ton carnet : « La mare ». Et une page se révèle sur le paysage : elle dort encore.',
+    );
+    for (const adresse of ['tu', 'vous']) {
+      expect(dit({ piste: 'z1' }, adresse)).toBe(textesVeillee(adresse).reussite);
+      expect(dit({}, adresse)).toBe('Défi réussi. La Trame se resserre.');
+      expect(dit(null, adresse)).toBe('Défi réussi. La Trame se resserre.');
+    }
+    // La série épuisée se dit après, et n'annonce aucune page.
+    expect(dit({ message: 'Le carnet de ce chapitre n’a plus de page en attente.' }, 'tu')).toBe(
+      'Défi réussi. La Trame se resserre. Le carnet de ce chapitre n’a plus de page en attente.',
+    );
+    // Une page du Passeur marquée « avertissement » n'a pas de titre servi.
+    expect(dit({ page: true, pageGagnee: { feuilletCode: 'x', titre: null } }, 'tu')).toBe(
+      'Défi réussi. Une page rejoint ton carnet.',
+    );
+  });
+
   test('réussite : le texte de la veillée (la page se révèle sur le paysage), jamais de ressource annoncée', async () => {
     const onReussi = vi.fn();
     apiGlMock.mockImplementation(async (path, method, body) => {
@@ -355,7 +423,14 @@ describe('GLDefiPlayer — « Vérifier ensemble » (DEC-132)', () => {
       if (!body.etat.verifie) return { defi: retisser({ revision: body.revision + 1 }) };
       return {
         defi: retisser({ statut: 'reussi', complet: true, revision: 1, verifications: 1 }),
-        reussite: { premiere: true, page: true, pagesEpuisees: false, message: null, piste: 'z1' },
+        reussite: {
+          premiere: true,
+          page: false,
+          pageGagnee: null,
+          pagesEpuisees: false,
+          message: null,
+          piste: 'z1',
+        },
       };
     });
     render(
@@ -670,6 +745,14 @@ describe('GLDefisView — la veillée (DEC-133, DEC-135)', () => {
     pages: { utilisees: 1, plafond: 2 },
     aReparer: [{ code: 'SP1', nom: 'Gorille' }],
   };
+
+  test('série de pages épuisée : aucune page promise avant de vérifier', async () => {
+    apiGlMock.mockResolvedValue({ ...liste, pages: { utilisees: 0, plafond: 2, epuisees: true } });
+    render(<GLDefisView gameId={7} />);
+    await waitFor(() => screen.getByTestId('gl-defis'));
+    expect(screen.queryByTestId('gl-defis-pages')).toBeNull();
+    expect(screen.getByTestId('gl-defis').textContent).not.toMatch(/à gagner/);
+  });
 
   test('le défi du soir et « Commencer » ; « Autres défis » ; aucun niveau fermé, seul le prochain', async () => {
     apiGlMock.mockResolvedValue(liste);

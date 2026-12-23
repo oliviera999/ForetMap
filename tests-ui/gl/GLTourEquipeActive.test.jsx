@@ -7,6 +7,7 @@ const apiGlMock = vi.fn();
 vi.mock('../../src/gl/services/apiGL.js', () => ({
   apiGL: (...args) => apiGlMock(...args),
   getGlToken: () => 'tok',
+  getGlSession: () => ({ auth: { userType: 'gl_admin' } }),
 }));
 vi.mock('../../src/gl/realtime/glSocketClient.js', () => ({
   acquireGlSocket: () => ({ socket: null, release() {} }),
@@ -328,8 +329,6 @@ describe('GLTourEquipeActive — le bloc « Équipe active » de la console, au 
     const lire = await screen.findByRole('button', { name: /^Lire/ });
     expect(lire).toHaveAttribute('data-geste', 'lire');
     fireEvent.click(lire);
-    const carnet = await screen.findByTestId('gl-tenir-tiroir-carnet');
-    fireEvent.click(within(carnet).getByRole('button', { name: 'Lire' }));
     await screen.findByText('Que compte le ruisseau ?');
     expect(appels('/chasse/pages/z9/ouvrir')[0]).toEqual([
       '/api/gl/games/7/chasse/pages/z9/ouvrir',

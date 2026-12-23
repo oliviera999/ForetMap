@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
  * **une seule surcouche à la fois**, dans un ordre fixe. Doc : `docs/GL_TABLE_DE_JEU.md`,
  * § « Surcouches ».
  *
- *   intro → visite d'Olu → péripétie → question → retour → verdict → dés → carte de la case
+ *   intro → visite d'Olu → récit → péripétie → question → retour → verdict → dés → carte de la case
  *   → moment fort → gain ou badge → notification
  *
  * - Une surcouche **demande** sa place (`request`) et la **rend** en se fermant (`release`). La
@@ -25,6 +25,9 @@ import { useEffect, useRef, useState } from 'react';
 export const GL_OVERLAY_ORDER = Object.freeze([
   'intro',
   'visite',
+  // Le récit en planches et la phrase gardée, à la projection (lot recit-1, `DEC-170`) : avant
+  // « Le tour s'ouvre ». Une aide : une question ou une péripétie la ferme d'office.
+  'recit',
   'peripetie',
   'question',
   'retour',

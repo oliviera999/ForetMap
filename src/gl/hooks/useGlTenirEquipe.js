@@ -6,6 +6,7 @@ import { useGlQuestionDeCase } from './useGlQuestionDeCase.js';
 import { GL_EQUIPE_ETAT_EVENT } from '../services/glEquipeEtatEvents.js';
 import { MESSAGE_ETAT_PERIME } from '../../shared/glMainCore.js';
 import { maintenantVousPouvez } from '../../shared/glSortMomentsCore.js';
+import { pagesAFaireTenir } from '../../shared/glPageEtats.js';
 import { effectifDuJour } from '../../shared/glRolesDuJourCore.js';
 import { PERIPETIE_MAX_MS } from '../utils/glProjectionMoments.js';
 
@@ -273,11 +274,7 @@ export function useGlTenirEquipe({
   const sortsOuvertsParLEscalier = !escalier || escalier.sorts.length > 0;
   // « Maintenant, vous pouvez… » (M8) : les gestes possibles à cet instant, chacun avec l'appel
   // du rôle (M10). Un conseil, jamais un contrôle : les gestes restent ceux des droits servis.
-  const pagesATenir = team
-    ? (chasse?.carnet?.pages || []).filter(
-        (p) => p.attendUnLecteur && p.trouveePar && p.trouveePar.type !== team.type,
-      ).length
-    : 0;
+  const pagesATenir = pagesAFaireTenir(chasse?.carnet?.pages, team);
   const maintenant = maintenantVousPouvez({
     perms,
     phase: round?.phase || null,
@@ -289,7 +286,7 @@ export function useGlTenirEquipe({
     // La sonde d'une bonne réponse de case (servie par le tour) ; sans chasse, pas de plateau
     // à toucher.
     sondesRestantes: chasse ? Number(maVue?.sondesRestantes) || 0 : 0,
-    pagesATenir,
+    pagesATenir: pagesATenir.length,
     sortsOuverts: sortsOuvertsParLEscalier && sortsDisponibles,
     defis: settings?.defis !== false,
     // Les rôles du jour (lot roles-1) : l'effectif de la distribution — à quatre présents,
