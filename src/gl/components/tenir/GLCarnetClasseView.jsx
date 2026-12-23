@@ -3,15 +3,7 @@ import { GLTenirQuestionCard } from './GLTenirQuestionCard.jsx';
 import { GLPageFeuilleADemande } from '../glMorceauxADemande.js';
 import { GLMonteQuandOuvert } from '../../utils/lazyAvecReprise.jsx';
 import { encorePagesDeVeillee } from '../../constants/tenirTextes.js';
-
-const ETAT_LABELS = {
-  endormie: 'dort encore',
-  revelee: 'révélée',
-  trouvee: 'trouvée',
-  tenue: 'tenue',
-  palie: 'pâlie',
-  reparee: 'réparée',
-};
+import { pageEtatLabel } from '../../../shared/glPageEtats.js';
 
 /**
  * D'où vient la page ouverte, vu de cette équipe (`discoveredSource` de `pageTextes.js`) : tenue
@@ -68,11 +60,10 @@ export function GLCarnetClasseView({ chasse, teamId = null, readOnly = false }) 
                 <strong>{p.titre || p.indice}</strong>
                 {p.titre ? <span className="gl-hint"> · {p.indice}</span> : null}
                 <div className="gl-hint">
-                  {ETAT_LABELS[p.etat] || p.etat}
+                  {pageEtatLabel(p.etat)}
                   {p.reveleePar ? ` · révélée par ${p.reveleePar.name}` : ''}
                   {p.trouveePar ? ` · trouvée par ${p.trouveePar.name}` : ''}
                   {p.tenuePar ? ` · tenue par ${p.tenuePar.name}` : ''}
-                  {p.palissementPct > 0 ? ` · pâlie à ${p.palissementPct} %` : ''}
                 </div>
                 {/* Lot 2 : une page trouvée attend un lecteur de l'autre peuple ; une page que
                     l'équipe a trouvée et lue ne pâlit pas sous le voile. */}

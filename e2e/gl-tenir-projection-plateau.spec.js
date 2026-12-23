@@ -182,7 +182,7 @@ test.describe('GL — projection-4 : le plateau d’abord', () => {
     // Le carnet en jetons : un par page, l'état en mots pour un lecteur d'écran.
     const jetons = page.getByTestId('gl-projection-jeton');
     expect(await jetons.count()).toBeGreaterThan(0);
-    await expect(page.getByRole('img', { name: 'dort encore' }).first()).toBeAttached();
+    await expect(page.getByRole('img', { name: 'dort', exact: true }).first()).toBeAttached();
     await expect(projection).not.toContainText(INTERDITS);
 
     // --- Le tour ouvert ---------------------------------------------------------------------

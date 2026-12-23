@@ -326,7 +326,7 @@ function SpellCard({ spell, onCast, loadTargets }) {
                       onClick={() => cast(t)}
                     >
                       {t.label}
-                      {t.effacementPct ? ` (effacé à ${t.effacementPct} %)` : ''}
+                      {t.effacementPct ? ' (pâlie)' : ''}
                     </GLButton>
                   </li>
                 ))}

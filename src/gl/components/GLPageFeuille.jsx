@@ -353,7 +353,9 @@ function Contenu({
         <>
           {pct > 0 ? (
             <p className="gl-page-feuille__note">
-              Cette page a pâli pour {adresse === 'tu' ? 'ton' : 'votre'} équipe ({pct} %).
+              {/* Le chiffre reste au prof ; l'élève voit l'encre s'éclaircir (`DEC-181`). */}
+              Cette page a pâli pour {adresse === 'tu' ? 'ton' : 'votre'} équipe
+              {personnel ? ` (${pct} %)` : ''}.
             </p>
           ) : null}
           <GLFeuilletIllustration

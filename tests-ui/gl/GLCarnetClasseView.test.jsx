@@ -62,9 +62,9 @@ describe('GLCarnetClasseView', () => {
     );
     expect(container.textContent).not.toMatch(/Carnet de la caravane/);
     expect(screen.getByText('Là où le vent se pose')).toBeInTheDocument();
-    expect(screen.getByText(/dort encore/)).toBeInTheDocument();
+    expect(screen.getByText(/dort$/)).toBeInTheDocument();
     expect(screen.getByText(/trouvée par Gnomes A/)).toBeInTheDocument();
-    expect(screen.getByText(/pâlie à 20 %/)).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/%/);
     expect(screen.getByText(/tenue par Gnomes A/)).toBeInTheDocument();
     const lire = screen.getAllByRole('button', { name: 'Lire' });
     expect(lire).toHaveLength(2);
