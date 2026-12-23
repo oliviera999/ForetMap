@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useData } from '../../contexts/DataContext.jsx';
-import { FoodWebGraph } from './FoodWebGraph.jsx';
-import { itemsForPreset } from './foodWebGraphModel.js';
+import { FoodWebGraph } from '../../shared/food-web/FoodWebGraph.jsx';
+import { itemsForPreset } from '../../shared/food-web/foodWebGraphModel.js';
 import { useGlossaryLinkIndex } from '../../hooks/useGlossaryLinkIndex.js';
 import { IconAdd, IconFoodweb } from '../../shared/icons.jsx';
 import { useBiodivPedago } from '../../contexts/BiodivPedagoContext.jsx';
@@ -29,7 +29,7 @@ import {
   FoodWebSelectionNotice,
   FoodWebSelectionPicker,
 } from './FoodWebSelectionPicker.jsx';
-import './foodWebView.css';
+import '../../shared/food-web/foodWebView.css';
 
 /** Nom et emoji d'une espèce lus dans les lignes du réseau, à défaut dans le catalogue. */
 function speciesFrom(items, plants, id) {

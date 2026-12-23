@@ -28,7 +28,7 @@ const FORBIDDEN_MODULES = [
   'src/shared/platform/markdown.js',
   'src/gl/components/GLGlossaryMarkdown.jsx',
   // Le réseau trophique.
-  'src/components/pedago/FoodWebGraph.jsx',
+  'src/shared/food-web/FoodWebGraph.jsx',
   'src/gl/components/GLFoodWebPanel.jsx',
   // Les paramètres d'effets des sorts (et l'assistant qui les porte).
   'src/gl/components/spell-cast/GLSpellCastEffectParams.jsx',

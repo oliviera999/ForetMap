@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import { LEGEND_ENTRIES, edgeStyleForType } from '../../shared/foodWebEdgeStyle.js';
-import { interactionTypeLabel } from '../../shared/foodWebTypes.js';
+import { LEGEND_ENTRIES, edgeStyleForType } from '../foodWebEdgeStyle.js';
+import { interactionTypeLabel } from '../foodWebTypes.js';
 
 const SAMPLE_W = 44;
 const SAMPLE_H = 14;

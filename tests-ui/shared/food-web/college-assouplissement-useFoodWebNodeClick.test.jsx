@@ -1,8 +1,11 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
-import { nodeActivation, useFoodWebNodeClick } from '../../src/hooks/useFoodWebNodeClick.js';
-import { ENV_NODE_ID } from '../../src/components/pedago/foodWebGraphModel.js';
+import {
+  nodeActivation,
+  useFoodWebNodeClick,
+} from '../../../src/shared/food-web/useFoodWebNodeClick.js';
+import { ENV_NODE_ID } from '../../../src/shared/food-web/foodWebGraphModel.js';
 
 /** Clic de nœud extrait de `FoodWebGraph.jsx` (chantier collège du 22/11/2026, lots 2 et 7). */
 

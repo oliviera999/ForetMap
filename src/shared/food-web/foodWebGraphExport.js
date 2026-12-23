@@ -3,7 +3,7 @@
  * C3). Le CSS de la page ne s'applique pas hors DOM : les styles utiles sont embarqués.
  */
 
-import { buildEdgeExportCss } from '../../shared/foodWebEdgeStyle.js';
+import { buildEdgeExportCss } from '../foodWebEdgeStyle.js';
 
 /** Styles embarqués pour l'export SVG/PNG (le CSS de la page ne s'applique pas hors DOM). */
 export const EXPORT_STYLE = `

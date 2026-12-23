@@ -52,7 +52,7 @@ test('validateSteps refuse un preset inconnu, nomme l’étape', () => {
 
 test('parité : mêmes clés que les cadrages du graphe (GRAPH_PRESETS)', async () => {
   const model = await import(
-    pathToFileURL(path.join(__dirname, '..', 'src', 'components', 'pedago', 'foodWebGraphModel.js'))
+    pathToFileURL(path.join(__dirname, '..', 'src', 'shared', 'food-web', 'foodWebGraphModel.js'))
       .href
   );
   assert.deepEqual([...FOODWEB_STEP_PRESETS].sort(), Object.keys(model.GRAPH_PRESETS).sort());

@@ -6,8 +6,8 @@
  * utilisés par le mode focus et la mise en évidence au survol.
  */
 
-import { interactionMatterFlow, orientInteraction } from '../../shared/foodWebTypes.js';
-import { TROPHIC_ROLE_ENUM } from '../../shared/enums/biodivEnums.js';
+import { interactionMatterFlow, orientInteraction } from '../foodWebTypes.js';
+import { TROPHIC_ROLE_ENUM } from '../enums/biodivEnums.js';
 
 /** Ancre visuelle des extrémités « environnement » (cible/source nulle). */
 export const ENV_NODE_ID = '__env__';

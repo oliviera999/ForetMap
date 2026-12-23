@@ -33,7 +33,7 @@ const FORBIDDEN_MODULES = [
   'src/shared/richtext/RichTextEditor.jsx',
   'src/shared/styles/rich-text-editor.css',
   // Le réseau trophique.
-  'src/components/pedago/FoodWebGraph.jsx',
+  'src/shared/food-web/FoodWebGraph.jsx',
   'src/gl/components/GLFoodWebPanel.jsx',
   // Le catalogue de découpe des sprites (et les packs de mascotte).
   'src/shared/mascot-pack/spriteCutCatalogEntry.js',

@@ -29,7 +29,7 @@ import {
   trophicRoleOrder,
   trophicRoleText,
   truncateNodeLabel,
-} from '../../../src/components/pedago/foodWebGraphModel.js';
+} from '../../../src/shared/food-web/foodWebGraphModel.js';
 
 const ITEMS = [
   {

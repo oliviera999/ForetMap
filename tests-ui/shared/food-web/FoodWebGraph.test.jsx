@@ -1,6 +1,6 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { render, fireEvent } from '@testing-library/react';
-import { FoodWebGraph } from '../../../src/components/pedago/FoodWebGraph.jsx';
+import { FoodWebGraph } from '../../../src/shared/food-web/FoodWebGraph.jsx';
 
 const ENV_ITEM = {
   id: 3,

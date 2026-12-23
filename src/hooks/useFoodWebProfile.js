@@ -3,7 +3,7 @@ import { useBiodivPedago } from '../contexts/BiodivPedagoContext.jsx';
 import { INTERACTION_TYPES, interactionTypeLabel } from '../shared/foodWebTypes.js';
 import { interactionTypeLabelSimple } from '../shared/enums/biodivEnums.js';
 import { foodWebProfile } from '../components/pedago/foodWebProfileModel.js';
-import { GRAPH_PRESETS } from '../components/pedago/foodWebGraphModel.js';
+import { GRAPH_PRESETS } from '../shared/food-web/foodWebGraphModel.js';
 
 /**
  * Profil d'affichage du réseau trophique, lu dans la table de visibilité par le contexte

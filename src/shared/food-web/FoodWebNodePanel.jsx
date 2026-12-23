@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef } from 'react';
-import { IconClose } from '../../shared/icons.jsx';
+import { IconClose } from '../icons.jsx';
 import { elsewhereText } from './foodWebGraphModel.js';
 import './foodWebView.css';
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { isEnvNodeId } from '../components/pedago/foodWebGraphModel.js';
+import { isEnvNodeId } from './foodWebGraphModel.js';
 
 /** Modes du clic simple sur un nœud du graphe. */
 export const NODE_CLICK_MODES = Object.freeze(['isolate', 'panel']);

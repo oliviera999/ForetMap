@@ -13,7 +13,7 @@
  * aucun lien reste trouvable par la recherche, avec la mention « aucune relation enregistrée ».
  */
 
-import { readInScope } from './foodWebGraphModel.js';
+import { readInScope } from '../../shared/food-web/foodWebGraphModel.js';
 import { normalizeSeedIds, searchKey } from './foodWebProfileModel.js';
 
 /** Nombre maximal de candidats affichés sans recherche (hors espèces phares). */

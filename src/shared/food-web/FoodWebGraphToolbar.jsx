@@ -6,7 +6,7 @@ import {
   IconZoomIn,
   IconZoomOut,
   IconZoomReset,
-} from '../../shared/icons.jsx';
+} from '../icons.jsx';
 
 /**
  * Outils du graphe du réseau trophique (sortis de `FoodWebGraph.jsx`, flux C3) : zoom,
