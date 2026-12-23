@@ -483,6 +483,46 @@ test('restart : deux « Recommencer » simultanés ouvrent une seule fresque neu
   assert.equal(events.length, 1, 'un seul « restarted » au journal');
 });
 
+test('PUT : le même état envoyé deux fois en même temps n’écrit chaque geste qu’une fois', async () => {
+  const { board } = (await createBoard(students.a.auth)).body;
+  const state = core.placeCard(model, board.state, model.lots[0].cards[0], { x: 5, y: 5 });
+  // Sans `expected_revision` : les deux enregistrements passent, l'un après l'autre.
+  const save = () =>
+    request(app).put(`/api/fresques/boards/${board.id}`).set(students.a.auth).send({ state });
+  const results = await raceOnBoard(board.id, [save, save]);
+  assert.deepEqual(
+    results.map((r) => r.status),
+    [200, 200],
+  );
+  const placed = await queryAll(
+    "SELECT id FROM fresque_board_events WHERE board_id = ? AND type = 'card_placed'",
+    [board.id],
+  );
+  assert.equal(placed.length, 1);
+});
+
+test('PUT : une fresque archivée pendant l’enregistrement reste archivée (409)', async () => {
+  const { board } = (await createBoard(students.a.auth)).body;
+  const save = () =>
+    request(app)
+      .put(`/api/fresques/boards/${board.id}`)
+      .set(students.a.auth)
+      .send({ state: board.state, expected_revision: board.revision });
+  const [res] = await raceOnBoard(board.id, [save], (tx) =>
+    tx.execute(
+      "UPDATE fresque_boards SET active_owner_key = NULL, status = 'archived' WHERE id = ?",
+      [board.id],
+    ),
+  );
+  const row = await queryOne('SELECT status, edit_revision FROM fresque_boards WHERE id = ?', [
+    board.id,
+  ]);
+  assert.equal(row.status, 'archived');
+  assert.equal(res.status, 409);
+  assert.equal(res.body.code, 'board_archived');
+  assert.equal(Number(row.edit_revision), board.revision, 'rien n’est écrit');
+});
+
 test('overview : réservé aux profs, périmètre de groupes, groupe hors périmètre 403', async () => {
   await request(app).get('/api/fresques/overview').set(students.a.auth).expect(403);
   const admin = await request(app)
