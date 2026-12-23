@@ -418,7 +418,6 @@ test.describe('GL — lot ecrans-4 : au tableau, un seul écran d’équipe', ()
       .toMatchObject({ etat: 'tenue', tenuePar: { id: Number(licornesA.id) } });
     await pageOuverte.getByRole('button', { name: 'Revenir au jeu' }).click();
     await expect(pageOuverte).toHaveCount(0);
-    await bloc.getByTestId('gl-tenir-tiroir-fermer').click();
 
     // 6. L'équipe a fini : « Équipe suivante », un seul bouton, dans la carte du moment.
     const suivante = bloc.getByRole('button', { name: 'Équipe suivante' });
