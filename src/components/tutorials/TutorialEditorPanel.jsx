@@ -1,5 +1,5 @@
 import { AutoSaveStatus } from '../../shared/components/AutoSaveStatus.jsx';
-import { MarkdownTextarea } from '../MarkdownTextarea.jsx';
+import { MarkdownTextarea } from '../../shared/richtext/MarkdownTextarea.jsx';
 import { tutorialZonePickLabel } from '../../utils/tutorialListHelpers.js';
 import {
   toggleTutorialFormLocation,

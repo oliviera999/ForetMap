@@ -1,5 +1,5 @@
 import React from 'react';
-import { MarkdownTextarea } from '../../../components/MarkdownTextarea.jsx';
+import { MarkdownTextarea } from '../../../shared/richtext/MarkdownTextarea.jsx';
 
 export const GLMarkdownEditor = React.forwardRef(function GLMarkdownEditor(
   { className = '', ...props },

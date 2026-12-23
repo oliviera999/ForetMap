@@ -1,16 +1,18 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+// Feuille chargée avec l'éditeur, jamais avec un écran de connexion (budget de poids).
+import '../styles/rich-text-editor.css';
 import {
   LINK_INPUT_HELP,
   classifyLinkHref,
   renderMarkdownToSafeHtml,
   sanitizeRichHtml,
-} from '../shared/platform/markdown.js';
+} from '../platform/markdown.js';
 import {
   createRichTextTurndownService,
   htmlToMarkdownWith,
   normalizeHtmlForCompare,
   runExecCommand,
-} from '../shared/richtext/richTextCore.js';
+} from './richTextCore.js';
 import {
   divBlocksToParagraphs,
   escapeHtml,
@@ -18,7 +20,7 @@ import {
   hasMarkdownFormatting,
   normalizeLinkInput,
   toolTitle,
-} from '../utils/richTextFormatting.js';
+} from './richTextFormatting.js';
 
 function markdownToEditableHtml(markdown, { allowImages = false } = {}) {
   const html = renderMarkdownToSafeHtml(markdown, { allowImages });
@@ -26,7 +28,7 @@ function markdownToEditableHtml(markdown, { allowImages = false } = {}) {
   return sanitizeRichHtml(html, { allowImages });
 }
 
-// Instance propre à ForetMap : pas de règle supplémentaire (GL y ajoute les siennes).
+// Pas de règle supplémentaire ici : `GLRichTextEditor` a sa propre instance et les siennes.
 const turndownService = createRichTextTurndownService();
 
 function htmlToMarkdown(html, { allowImages = false } = {}) {
@@ -631,6 +633,7 @@ export const RichTextEditor = React.forwardRef(function RichTextEditor(
                 <span>Texte à afficher</span>
                 <input
                   type="text"
+                  className="fm-input"
                   value={linkPanel.text}
                   placeholder="Exemple : la fiche"
                   onKeyDown={handleLinkPanelKeyDown}
@@ -644,6 +647,7 @@ export const RichTextEditor = React.forwardRef(function RichTextEditor(
                 <input
                   ref={linkUrlInputRef}
                   type="text"
+                  className="fm-input"
                   inputMode="url"
                   value={linkPanel.url}
                   placeholder="Exemple : www.exemple.fr"

@@ -8,7 +8,7 @@ import { useDialogA11y } from '../../shared/platform/useDialogA11y';
 import { disarmNativeFilePickerGuard } from '../../shared/platform/overlayHistory';
 import { nextLivingBeingsFromMultiSelect } from '../../utils/livingBeings';
 import { DialogShell } from '../../shared/components/DialogShell.jsx';
-import { MarkdownTextarea } from '../MarkdownTextarea.jsx';
+import { MarkdownTextarea } from '../../shared/richtext/MarkdownTextarea.jsx';
 import { TaskFormImageField } from './TaskFormImageField.jsx';
 import { TaskFormReferentsField } from './TaskFormReferentsField.jsx';
 import { TaskFormTutorialsField } from './TaskFormTutorialsField.jsx';

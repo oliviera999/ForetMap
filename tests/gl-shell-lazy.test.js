@@ -53,6 +53,8 @@ const FORBIDDEN_MODULES = [
   // L'éditeur du plateau et l'éditeur riche.
   'src/gl/components/GLPlateauMapEditor.jsx',
   'src/gl/components/ui/GLRichTextEditor.jsx',
+  'src/shared/richtext/RichTextEditor.jsx',
+  'src/shared/styles/rich-text-editor.css',
   // Les onglets d'un compte.
   'src/gl/components/GLNatureView.jsx',
   'src/gl/components/GLComprendrePanel.jsx',

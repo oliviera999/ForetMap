@@ -11,7 +11,7 @@ import { nextLivingBeingsFromMultiSelect } from '../../utils/livingBeings';
 import { useDialogA11y } from '../../shared/platform/useDialogA11y';
 import { DialogShell } from '../../shared/components/DialogShell.jsx';
 import { IconCheck, IconClose, IconDrawZone } from '../../shared/icons.jsx';
-import { MarkdownTextarea } from '../MarkdownTextarea.jsx';
+import { MarkdownTextarea } from '../../shared/richtext/MarkdownTextarea.jsx';
 import { ZoneOrMarkerEmojiField } from './ZoneOrMarkerEmojiField.jsx';
 import { LocationCategoryPicker } from './LocationCategoryPicker.jsx';
 

@@ -1,0 +1,303 @@
+/*
+ * Éditeur de texte partagé (`src/shared/richtext/MarkdownTextarea.jsx`, `RichTextEditor.jsx`).
+ *
+ * CHARGEMENT. Importée par `RichTextEditor.jsx`, jamais par une entrée : elle arrive avec
+ * l'éditeur et ne pèse sur aucun écran de connexion (`scripts/check-bundle-budget.js`).
+ *
+ * CASCADE. Sortie de `src/index.css` (23/12/2026), elle est désormais lue après elle. Aucun
+ * arbitrage ne change pour ForêtMap : les classes sont propres à l'éditeur, et les règles de
+ * contexte (`.context-comments-form .rich-text-editor`, `forum.css`) pèsent plus lourd.
+ *
+ * DEUX PRODUITS. `--forest`, `--leaf` et `--parchment` n'existent que dans ForêtMap : le repli
+ * prend la palette de Gnomes & Licornes. La dernière partie donne à G&L ce que ForêtMap tire de
+ * `src/index.css` (`.btn*`, `.markdown-content`).
+ */
+
+.markdown-textarea-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.markdown-textarea-input {
+  width: 100%;
+  min-height: 0;
+}
+
+.markdown-textarea-hint {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  line-height: 1.35;
+}
+
+.rich-text-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Barre repliée par défaut : la plupart des textes n'ont aucune mise en forme, l'état
+   initial se limite au petit bouton « Aa Mise en forme ». */
+.rich-text-editor-head {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.rich-text-editor-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  font-size: var(--text-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--ink-muted);
+}
+
+.rich-text-editor-toggle-icon {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: var(--fw-bold);
+  color: var(--forest, var(--gl-color-primary));
+}
+
+.rich-text-editor-toggle.is-open {
+  background: var(--parchment, var(--gl-select-surface-soft));
+  color: var(--forest, var(--gl-color-primary));
+}
+
+.rich-text-editor-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid var(--line-muted);
+  border-radius: 10px;
+  background: var(--surface-soft, var(--surface-plain));
+}
+
+.rich-text-editor-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  align-items: center;
+}
+
+.rich-text-editor-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+.rich-text-editor-group + .rich-text-editor-group,
+.rich-text-editor-group + .rich-text-editor-more-toggle {
+  padding-left: 6px;
+  border-left: 1px solid var(--line-muted);
+}
+
+.rich-text-editor-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 2.2rem;
+  padding: 4px 8px;
+  font-size: var(--text-sm);
+  font-weight: var(--fw-semibold);
+}
+
+.rich-text-editor-tool-icon {
+  display: inline-block;
+  min-width: 1em;
+  text-align: center;
+}
+
+.rich-text-editor-tool--bold .rich-text-editor-tool-icon {
+  font-weight: var(--fw-bold);
+}
+
+.rich-text-editor-tool--italic .rich-text-editor-tool-icon {
+  font-style: italic;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.rich-text-editor-tool--h2 .rich-text-editor-tool-icon,
+.rich-text-editor-tool--h3 .rich-text-editor-tool-icon {
+  font-weight: var(--fw-bold);
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.rich-text-editor-tool--undo .rich-text-editor-tool-icon,
+.rich-text-editor-tool--redo .rich-text-editor-tool-icon {
+  font-size: 1.1em;
+}
+
+.rich-text-editor-tool.is-active,
+.rich-text-editor-more-toggle.is-open {
+  background: color-mix(in srgb, var(--leaf, var(--gl-color-accent)) 18%, transparent);
+  color: var(--forest, var(--gl-color-primary));
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--leaf, var(--gl-color-accent)) 55%, transparent);
+}
+
+.rich-text-editor-toolbar--more {
+  padding-top: 6px;
+  border-top: 1px dashed var(--line-muted);
+}
+
+.rich-text-editor-link-panel {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--line-muted);
+}
+
+.rich-text-editor-link-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--text-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--forest, var(--gl-color-primary));
+}
+
+.rich-text-editor-link-field input {
+  min-width: revert;
+  min-height: 44px;
+  font-weight: normal;
+}
+
+/* `.fm-input` pâlit le texte d'exemple ; ici il garde la teinte du navigateur, comme avant. */
+.rich-text-editor-link-field input::placeholder {
+  color: revert;
+  opacity: revert;
+}
+
+.rich-text-editor-link-error {
+  grid-column: 1 / -1;
+  font-size: var(--text-sm);
+  color: var(--ink-danger);
+}
+
+.rich-text-editor-link-error p {
+  margin: 0 0 4px;
+}
+
+.rich-text-editor-link-error details {
+  color: var(--ink-muted);
+}
+
+.rich-text-editor-link-error summary {
+  cursor: pointer;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.rich-text-editor-link-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rich-text-editor-surface {
+  width: 100%;
+  min-height: 6.45rem;
+  padding: 10px 12px;
+  border: 1px solid var(--line-muted);
+  border-radius: 10px;
+  background: var(--surface-plain);
+  overflow: auto;
+}
+
+.rich-text-editor-surface:focus {
+  outline: 2px solid color-mix(in srgb, var(--leaf, var(--gl-color-accent)) 45%, transparent);
+  border-color: var(--leaf, var(--gl-color-accent));
+}
+
+.rich-text-editor-surface[aria-disabled='true'] {
+  background: var(--surface-sunken);
+  color: var(--ink-muted);
+  cursor: not-allowed;
+}
+
+.rich-text-editor-surface:empty::before {
+  content: attr(data-placeholder);
+  color: var(--ink-muted);
+}
+
+.rich-text-editor-hint {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  line-height: 1.35;
+}
+
+/* ── Habillage neutre, pour le produit qui ne charge pas `src/index.css` ──────────────────
+ * Spécificité nulle (`:where`) : dans ForêtMap, `.btn-ghost` et `.markdown-content …`
+ * posent les mêmes propriétés et l'emportent toujours. N'ajouter ici qu'une propriété que ces
+ * règles-là déclarent aussi, sinon elle s'appliquerait dans ForêtMap. */
+:where(.rich-text-editor .btn) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 8px 12px;
+  border: 1px solid var(--gl-border);
+  border-radius: var(--gl-radius-sm);
+  background: var(--gl-surface);
+  color: var(--gl-color-primary);
+  font-weight: var(--fw-semibold);
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  :where(.rich-text-editor .btn) {
+    min-height: 44px;
+  }
+}
+
+:where(.rich-text-editor .btn-primary) {
+  background: var(--gl-color-primary);
+  color: var(--surface-plain);
+}
+
+:where(.rich-text-editor-surface) {
+  line-height: var(--lh-relaxed);
+  word-break: break-word;
+}
+
+:where(.rich-text-editor-surface p) {
+  margin: 0 0 0.5em;
+}
+
+:where(.rich-text-editor-surface :is(h1, h2, h3, h4)) {
+  margin: 0.65em 0 0.35em;
+  line-height: 1.25;
+  color: var(--gl-color-primary);
+}
+
+:where(.rich-text-editor-surface :is(ul, ol)) {
+  margin: 0.35em 0 0.5em 1.15em;
+}
+
+:where(.rich-text-editor-surface li) {
+  margin: 0.15em 0;
+}
+
+:where(.rich-text-editor-surface a) {
+  color: var(--gl-color-accent);
+}
+
+:where(.rich-text-editor-surface blockquote) {
+  margin: 0.65em 0;
+  padding: 0.45em 0.75em;
+  border-left: 3px solid var(--gl-color-accent);
+  background: var(--gl-select-surface-soft);
+}
+
+:where(.rich-text-editor-surface hr) {
+  margin: 0.85em 0;
+}

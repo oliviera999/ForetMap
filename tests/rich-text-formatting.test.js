@@ -8,7 +8,9 @@ const { join } = require('path');
 let mod;
 
 before(async () => {
-  mod = await import(pathToFileURL(join(__dirname, '../src/utils/richTextFormatting.js')).href);
+  mod = await import(
+    pathToFileURL(join(__dirname, '../src/shared/richtext/richTextFormatting.js')).href
+  );
 });
 
 describe('hasMarkdownFormatting', () => {

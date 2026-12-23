@@ -4,7 +4,7 @@ import { api } from '../../services/api';
 import { uploadPlantPhotoRequest } from './plantPhotoUpload.js';
 import { PLANT_EMOJIS } from '../../constants/emojis';
 import { compressImageWithPreset } from '../../shared/platform/image';
-import { MarkdownTextarea } from '../MarkdownTextarea.jsx';
+import { MarkdownTextarea } from '../../shared/richtext/MarkdownTextarea.jsx';
 import {
   HAZARD_EXPOSURE_OPTIONS,
   HEALTH_RISK_OPTIONS,

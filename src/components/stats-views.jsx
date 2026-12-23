@@ -9,7 +9,7 @@ import { getRoleTerms } from '../utils/n3-terminology';
 import { StudentAvatar } from './student-avatar';
 import { DefaultAvatarCredit } from './DefaultAvatarCredit.jsx';
 import { compressImageWithPreset } from '../shared/platform/image';
-import { MarkdownTextarea } from './MarkdownTextarea.jsx';
+import { MarkdownTextarea } from '../shared/richtext/MarkdownTextarea.jsx';
 import { TotpProfileSection } from './auth/TotpProfileSection.jsx';
 import {
   estimateDataUrlBytes,

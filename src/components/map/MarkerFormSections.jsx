@@ -5,7 +5,7 @@ import { LocationAudienceFields } from '../../shared/ui/LocationAudienceFields.j
 import { LocationLinksFields } from '../../shared/ui/LocationLinksFields.jsx';
 import { LocationNotesFields } from '../../shared/ui/LocationNotesFields.jsx';
 import { nextLivingBeingsFromMultiSelect } from '../../utils/livingBeings';
-import { MarkdownTextarea } from '../MarkdownTextarea.jsx';
+import { MarkdownTextarea } from '../../shared/richtext/MarkdownTextarea.jsx';
 import {
   VisitEditorialMapPhotoImportList,
   VisitEditorialMediaIdPicker,

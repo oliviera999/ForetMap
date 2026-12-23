@@ -31,7 +31,7 @@ import {
 import { isInfrastructureLocation, locationCategoryIds } from '../../utils/locationCategories.js';
 import { zoneEmojiOf } from '../../utils/zoneDisplay.js';
 import { MarkdownContent } from '../MarkdownContent.jsx';
-import { MarkdownTextarea } from '../MarkdownTextarea.jsx';
+import { MarkdownTextarea } from '../../shared/richtext/MarkdownTextarea.jsx';
 import {
   LocationLinksFields,
   normalizeLocationLinksForForm,
