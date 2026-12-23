@@ -38,17 +38,18 @@ export function parseRootMargin(rootMargin = '0px') {
 export function isElementScrollRevealVisible(el, options = {}) {
   if (!el || typeof el.getBoundingClientRect !== 'function') return false;
   const { rootMargin = '0px 0px -80px 0px', threshold = 0.08, viewport = null } = options;
-  const vp = viewport || {
-    top: 0,
-    left: 0,
-    width: typeof window !== 'undefined' ? window.innerWidth : 0,
-    height: typeof window !== 'undefined' ? window.innerHeight : 0,
-  };
+  // Sans cadre fourni, celui de la fenêtre : un élément mesurable suppose un navigateur.
+  const {
+    top = 0,
+    left = 0,
+    width,
+    height,
+  } = viewport || { width: window.innerWidth, height: window.innerHeight };
   const margin = parseRootMargin(rootMargin);
-  const rootTop = (vp.top ?? 0) - margin.top;
-  const rootLeft = (vp.left ?? 0) - margin.left;
-  const rootBottom = (vp.top ?? 0) + vp.height + margin.bottom;
-  const rootRight = (vp.left ?? 0) + vp.width + margin.right;
+  const rootTop = top - margin.top;
+  const rootLeft = left - margin.left;
+  const rootBottom = top + height + margin.bottom;
+  const rootRight = left + width + margin.right;
   const rect = el.getBoundingClientRect();
   const intersectTop = Math.max(rect.top, rootTop);
   const intersectLeft = Math.max(rect.left, rootLeft);
