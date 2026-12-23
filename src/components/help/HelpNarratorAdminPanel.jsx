@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { IconIdea, IconWarning } from '../../shared/icons.jsx';
 
 import { api } from '../../services/api';
 import { AutoSaveStatus } from '../../shared/components/AutoSaveStatus.jsx';
-import { useAppDialogs } from '../../shared/components/AppDialogsProvider.jsx';
-import { useDebouncedAutoSave } from '../../shared/hooks/useDebouncedAutoSave.js';
+import { useAutoSavedAdminDocument } from '../../shared/hooks/useAutoSavedAdminDocument.js';
 import { MascotSpeaker } from '../../shared/components/MascotSpeaker.jsx';
 import { SpeechBubble } from '../../shared/components/SpeechBubble.jsx';
 import VisitMascotFallbackSvg from '../../shared/mascot/VisitMascotFallbackSvg.jsx';
@@ -29,7 +28,6 @@ import { NarratorPortraitCard } from './NarratorPortraitCard.jsx';
 import { NarratorMediaPickerDialog } from './NarratorMediaPickerDialog.jsx';
 import './narrator-studio.css';
 
-const NARRATOR_ENDPOINT = '/api/settings/admin/help-narrator';
 const MEDIA_ENDPOINT = '/api/settings/admin/media-library';
 
 /** Texte d'aperçu — écrit dans la voix d'OLU, sans emprunter au corpus réel. */
@@ -60,38 +58,32 @@ function formatKilobytes(size) {
  *    Enregistrement automatique, comme les autres studios prof.
  */
 export function HelpNarratorAdminPanel() {
-  const { confirm } = useAppDialogs();
-  const [draft, setDraft] = useState(null);
-  const [loadRevision, setLoadRevision] = useState(0);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [info, setInfo] = useState('');
+  const {
+    draft,
+    setDraft,
+    busy,
+    setBusy,
+    error,
+    setError,
+    info,
+    setInfo,
+    saveStatus,
+    saveError,
+    resetDefaults,
+  } = useAutoSavedAdminDocument({
+    request: api,
+    path: '/api/settings/admin/help-narrator',
+    parse: normalizeNarratorDraft,
+    savedFromReply: true,
+    messages: {
+      reset: 'Narrateur réinitialisé.',
+      confirmReset: () =>
+        'Réinitialiser le narrateur ? Le nom, la silhouette et tous les portraits affectés reviennent aux valeurs par défaut. Les images restent dans la médiathèque.',
+    },
+  });
   const [previewExpression, setPreviewExpression] = useState(DEFAULT_MASCOT_EXPRESSION);
   const [previewSurface, setPreviewSurface] = useState('tour');
   const [picker, setPicker] = useState(null);
-
-  const load = useCallback(async () => {
-    const data = await api(NARRATOR_ENDPOINT);
-    setDraft(normalizeNarratorDraft(data));
-    setLoadRevision((value) => value + 1);
-  }, []);
-
-  useEffect(() => {
-    load().catch((err) => setError(err.message || 'Chargement impossible'));
-  }, [load]);
-
-  const persist = useCallback(async () => {
-    if (!draft) return draft;
-    const saved = await api(NARRATOR_ENDPOINT, 'PUT', draft);
-    return normalizeNarratorDraft(saved);
-  }, [draft]);
-
-  const { status: saveStatus, error: saveError } = useDebouncedAutoSave({
-    value: draft,
-    resetKey: loadRevision,
-    enabled: draft != null,
-    onSave: persist,
-  });
 
   const illustrated = useMemo(() => (draft ? countIllustratedExpressions(draft) : 0), [draft]);
 
@@ -128,31 +120,6 @@ export function HelpNarratorAdminPanel() {
       );
     } catch (err) {
       setError(err.message || 'Import impossible');
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function resetNarrator() {
-    if (
-      !(await confirm({
-        message:
-          'Réinitialiser le narrateur ? Le nom, la silhouette et tous les portraits affectés reviennent aux valeurs par défaut. Les images restent dans la médiathèque.',
-        confirmLabel: 'Réinitialiser',
-        danger: true,
-      }))
-    ) {
-      return;
-    }
-    setBusy(true);
-    setError('');
-    try {
-      const data = await api(`${NARRATOR_ENDPOINT}/reset`, 'POST');
-      setDraft(normalizeNarratorDraft(data));
-      setLoadRevision((value) => value + 1);
-      setInfo('Narrateur réinitialisé.');
-    } catch (err) {
-      setError(err.message || 'Réinitialisation impossible');
     } finally {
       setBusy(false);
     }
@@ -364,7 +331,7 @@ export function HelpNarratorAdminPanel() {
 
       <div className="fm-narrator-actions">
         <AutoSaveStatus status={saveStatus} />
-        <button type="button" className="btn btn-secondary" disabled={busy} onClick={resetNarrator}>
+        <button type="button" className="btn btn-secondary" disabled={busy} onClick={resetDefaults}>
           Réinitialiser le narrateur
         </button>
       </div>

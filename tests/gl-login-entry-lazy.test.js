@@ -29,8 +29,11 @@ const FORBIDDEN_MODULES = [
   'src/gl/realtime/glSocketClient.js',
   // Le Markdown et DOMPurify.
   'src/shared/platform/markdown.js',
+  // L'éditeur de texte partagé et sa feuille.
+  'src/shared/richtext/RichTextEditor.jsx',
+  'src/shared/styles/rich-text-editor.css',
   // Le réseau trophique.
-  'src/components/pedago/FoodWebGraph.jsx',
+  'src/shared/food-web/FoodWebGraph.jsx',
   'src/gl/components/GLFoodWebPanel.jsx',
   // Le catalogue de découpe des sprites (et les packs de mascotte).
   'src/shared/mascot-pack/spriteCutCatalogEntry.js',

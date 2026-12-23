@@ -73,11 +73,7 @@ export function GLBrandBandeau({ hero }) {
   const { heroImage, heroStyle } = useHeroImage(hero);
   if (!heroImage) return null;
   return (
-    <div
-      className="gl-auth-bandeau"
-      role="img"
-      aria-label={hero?.title || 'Illustration Gnomes et Licornes'}
-    >
+    <div className="gl-auth-bandeau" role="img" aria-label={hero?.title || 'Illustration du jeu'}>
       <div className="gl-auth-bandeau__image" style={heroStyle} />
       <GLBrandHeroTexte hero={hero} className="gl-auth-bandeau__texte" />
     </div>
@@ -108,13 +104,13 @@ export function GLBrandHub({ slots, onOpenTab, compact = false, sansHero = false
   const rootClass = compact ? 'gl-brand-hub gl-brand-hub--compact' : 'gl-brand-hub';
 
   return (
-    <section className={rootClass} aria-label="Découvrir Gnomes et Licornes">
+    <section className={rootClass} aria-label="Découvrir le jeu">
       {heroImage ? (
         <div
           className="gl-brand-hub__hero hero-ken-burns"
           style={heroStyle}
           role="img"
-          aria-label={hero?.title || 'Illustration Gnomes et Licornes'}
+          aria-label={hero?.title || 'Illustration du jeu'}
         >
           <GLBrandHeroTexte hero={hero} className="gl-brand-hub__hero-overlay hero-stagger" />
         </div>

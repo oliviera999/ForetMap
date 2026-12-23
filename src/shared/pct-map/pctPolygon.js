@@ -3,8 +3,7 @@
 /**
  * Points d'un polygone de zone (JSON stocké), normalisés en pourcentages 0–100 sous la forme
  * historique `{ xp, yp }`. Promu ici au lot 4 (le calque partagé `PctZonesLayer` en a besoin,
- * et `src/shared` ne peut pas importer de code produit) ; `src/utils/zoneGeometry.js` le
- * ré-exporte sous son nom public d'origine — aucun importateur n'est cassé.
+ * et `src/shared` ne peut pas importer de code produit).
  *
  * @param {string} raw
  * @returns {{ xp: number, yp: number }[]}

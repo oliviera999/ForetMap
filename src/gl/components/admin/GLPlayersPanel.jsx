@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { apiGL } from '../../services/apiGL.js';
+import { brandText } from '../../../shared/brand/brandText.js';
 import { AutoSaveStatus } from '../../../shared/components/AutoSaveStatus.jsx';
 import { useAppDialogs } from '../../../shared/components/AppDialogsProvider.jsx';
 import { useDebouncedAutoSave } from '../../../shared/hooks/useDebouncedAutoSave.js';
@@ -73,7 +74,10 @@ export function GLPlayersPanel({
       });
       if (created?.reusedExisting) {
         setInfo(
-          'Joueur créé et rattaché à un compte ForetMap existant : l’élève garde son mot de passe ForetMap.',
+          brandText(
+            'Joueur créé et rattaché à un compte {app} existant : l’élève garde son mot de passe {app}.',
+            'Joueur créé et rattaché à un compte élève existant : l’élève garde son mot de passe.',
+          ),
         );
         setLastCredentials([]);
       } else if (created?.generatedPassword) {
@@ -232,6 +236,8 @@ export function GLPlayersPanel({
     }
   }
 
+  const accountLabel = brandText('{app}', 'Compte lié');
+
   return (
     <section className="gl-admin-section fade-in">
       <h3>Joueurs</h3>
@@ -321,7 +327,7 @@ export function GLPlayersPanel({
           { key: 'pseudo', label: 'Pseudo' },
           { key: 'nom', label: 'Nom' },
           { key: 'classe', label: 'Classe' },
-          { key: 'foretmap', label: 'ForetMap' },
+          { key: 'foretmap', label: accountLabel },
           { key: 'actif', label: 'Actif' },
           { key: 'reset', label: 'Reset mdp' },
           { key: 'actions', label: 'Actions' },
@@ -468,7 +474,7 @@ export function GLPlayersPanel({
                   <span>{className}</span>
                 </div>
                 <div className="gl-data-card-row">
-                  <span className="gl-data-card-label">ForetMap</span>
+                  <span className="gl-data-card-label">{accountLabel}</span>
                   <span>
                     {player.account_kind === 'student'
                       ? 'Compte élève'

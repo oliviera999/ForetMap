@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { canApplyAfterDryRun, formatDateTime } from '../../../utils/moodleAdminReport.js';
+import { brandText } from '../../../shared/brand/brandText.js';
 
 /**
  * Lancer une exécution : cases à cocher par cohorte de l'année, « Simuler » toujours possible,
@@ -54,7 +55,7 @@ export function MoodleRunForm({
               <th scope="col">Nom</th>
               <th scope="col">Politique</th>
               <th scope="col">Membres</th>
-              <th scope="col">Groupe ForetMap</th>
+              <th scope="col">{brandText('Groupe {app}', 'Groupe')}</th>
               <th scope="col">Dernière sync</th>
             </tr>
           </thead>

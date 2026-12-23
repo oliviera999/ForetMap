@@ -98,7 +98,7 @@ vi.mock('../../src/shared/pct-map/useMapPosition.js', () => ({
   useMapPosition: () => positionStub,
 }));
 
-vi.mock('../../src/components/auth/startGoogleAuth.js', () => ({
+vi.mock('../../src/shared/auth/startGoogleAuth.js', () => ({
   startGoogleAuth: vi.fn(),
 }));
 

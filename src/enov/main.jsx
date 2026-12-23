@@ -26,7 +26,7 @@ import './styles/enov-plan.css';
 import './print/enov-print.css';
 import { AppPlan } from '../plan/AppPlan.jsx';
 import { ENOV_PLAN_VARIANT } from '../plan/utils/planVariants.js';
-import { ErrorBoundary } from '../components/ErrorBoundary.jsx';
+import { ErrorBoundary } from '../shared/components/ErrorBoundary.jsx';
 import { AppDialogsProvider } from '../shared/components/AppDialogsProvider.jsx';
 import { isPrivacyNoticePath } from '../shared/privacy/privacyNoticePath.js';
 import { PrivacyNoticePage } from '../shared/privacy/PrivacyNoticePage.jsx';

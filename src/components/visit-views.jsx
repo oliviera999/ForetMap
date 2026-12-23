@@ -20,8 +20,8 @@ import {
   resolveHelpQuickTip,
 } from '../utils/helpResolve';
 import { getContentText } from '../utils/content';
-import { resolveMapOverlayCssVariables } from '../utils/mapOverlayTypography';
-import { useMapOverlayTextSizePreference } from '../hooks/useMapOverlayTextSizePreference.js';
+import { resolveMapOverlayCssVariables } from '../shared/mapOverlayTypography';
+import { useMapOverlayTextSizePreference } from '../shared/hooks/useMapOverlayTextSizePreference.js';
 import { MAP_OVERLAY_REFERENCE_BOARD_HEIGHT_PX } from '../shared/mapOverlayScale.js';
 import { fetchTutorialReadIds } from './TutorialReadAcknowledge';
 import {

@@ -1,6 +1,7 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import { GLGlossaryEditorPanel } from '../../src/gl/components/admin/GLGlossaryEditorPanel.jsx';
+import { useGlGlossaryLinkIndex } from '../../src/gl/hooks/useGlGlossaryLinkIndex.js';
 
 const apiGlMock = vi.fn();
 
@@ -68,5 +69,18 @@ describe('GLGlossaryEditorPanel', () => {
       },
       { timeout: 3000 },
     );
+  });
+
+  // Index d'auto-liens en cache (audit du 20/12/2026, E3).
+  test('un terme enregistré recharge l’index d’auto-liens des écrans montés', async () => {
+    const indexCalls = () =>
+      apiGlMock.mock.calls.filter(([path]) => String(path).startsWith('/api/gl/glossary?')).length;
+    renderHook(() => useGlGlossaryLinkIndex('jeton', []));
+    render(<GLGlossaryEditorPanel />);
+    fireEvent.click(await screen.findByRole('button', { name: '+ Nouveau terme' }));
+    await screen.findByDisplayValue('GL9999');
+    expect(indexCalls()).toBe(1);
+    fireEvent.change(screen.getByLabelText('Terme *'), { target: { value: 'Lisière' } });
+    await waitFor(() => expect(indexCalls()).toBe(2), { timeout: 3000 });
   });
 });

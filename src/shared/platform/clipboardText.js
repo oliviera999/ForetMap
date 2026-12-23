@@ -1,3 +1,8 @@
+/** Indique si l'API presse-papiers `navigator.clipboard.writeText` est disponible. */
+export function canUseClipboard() {
+  return typeof navigator !== 'undefined' && !!navigator.clipboard?.writeText;
+}
+
 /**
  * Copie une chaîne dans le presse-papiers.
  * Préfère `navigator.clipboard` ; repli `document.execCommand('copy')` pour les
@@ -11,7 +16,7 @@ export async function copyTextToClipboard(text) {
   if (!value) return false;
 
   try {
-    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+    if (canUseClipboard()) {
       await navigator.clipboard.writeText(value);
       return true;
     }

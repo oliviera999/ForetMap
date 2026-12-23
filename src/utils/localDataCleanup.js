@@ -19,7 +19,6 @@ import { PLANT_OBSERVATION_QUEUE_STORAGE_KEY } from './plantObservationQueue.js'
 import { JOURNAL_DRAFT_QUEUE_STORAGE_KEY } from './journalDraftQueue.js';
 import { TUTORIAL_READ_QUEUE_STORAGE_KEY } from './tutorialReadQueue.js';
 import { clearOfflinePhotosForUser } from './offlinePhotoStore.js';
-import { purgeSwCacheEntries } from '../shared/pwa/swCachePurge.js';
 // Module minimal (clé + prédicat) : l'écran de connexion charge ce fichier, il ne doit pas
 // embarquer la file « vu » elle-même (`visitProgressClient.js`) — budget `check:bundle`.
 import {
@@ -133,24 +132,6 @@ export {
   purgeCachedAuthenticatedApi,
   purgeCachedUserMedia,
 } from '../shared/pwa/swCachePurge.js';
-
-/** Chemins d'API des plans publics/e-nov mis en cache (stale-while-revalidate). */
-export const PLAN_CACHED_API_PATHS = Object.freeze([
-  '/api/plan/content',
-  '/api/plan/settings',
-  '/api/enov/content',
-  '/api/enov/settings',
-]);
-
-/**
- * Retire du cache les charges des plans publics / e-nov (laissez-passer par code).
- * Le plan des personnels ne met aucune API en cache (`PWA_PROFILES.staff`).
- * @returns {Promise<number>}
- */
-export function purgeCachedPlanApi() {
-  const pathSet = new Set(PLAN_CACHED_API_PATHS);
-  return purgeSwCacheEntries((url) => pathSet.has(url.pathname));
-}
 
 /**
  * Informe le serveur de la déconnexion pour qu'il pose `Clear-Site-Data`. Hors ligne, la

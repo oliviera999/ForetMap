@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { emitAppStatus } from '../appStatusEvents.js';
 
 export const DEFAULT_AUTO_SAVE_DEBOUNCE_MS = 800;
@@ -184,7 +184,9 @@ export function useDebouncedAutoSave({
     [useJson],
   );
 
-  useEffect(() => {
+  // Avant la peinture : un geste fait dès que la fiche paraît (la refermer, en ouvrir une autre)
+  // la comparait sinon à la fiche précédente, et l'enregistrait sans que rien ait été saisi.
+  useLayoutEffect(() => {
     if (resetKeyRef.current !== resetKey) {
       resetKeyRef.current = resetKey;
       epochRef.current += 1;

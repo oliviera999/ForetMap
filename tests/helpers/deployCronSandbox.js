@@ -95,7 +95,7 @@ function makeSandbox() {
 
 /**
  * Pousse sur l'« origin » du bac à sable un commit qui ajoute `files` ({ chemin: contenu }) ;
- * les dossiers manquants (`migrations/…`) sont créés.
+ * les dossiers manquants (`migrations/…`) sont créés. Un contenu `null` supprime le fichier.
  */
 function pushRemoteCommit(sandbox, files) {
   const work = path.join(sandbox.root, `work-${Date.now()}`);
@@ -103,6 +103,10 @@ function pushRemoteCommit(sandbox, files) {
     env: gitEnv(),
   });
   for (const [rel, content] of Object.entries(files)) {
+    if (content === null) {
+      fs.rmSync(path.join(work, rel));
+      continue;
+    }
     fs.mkdirSync(path.dirname(path.join(work, rel)), { recursive: true });
     fs.writeFileSync(path.join(work, rel), content);
   }

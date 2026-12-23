@@ -3,7 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 
 // Renderer mocké : on vérifie qu'il reçoit l'état et la mascotte courants,
 // sans charger les chunks lazy de rendu (rive/sprite_cut/spritesheet).
-vi.mock('../../../src/components/VisitMapMascotRenderer.jsx', () => ({
+vi.mock('../../../src/shared/mascot/VisitMapMascotRenderer.jsx', () => ({
   default: ({ mascotState, mascotId }) => (
     <div data-testid="mascot-renderer" data-state={mascotState} data-mascot={mascotId} />
   ),

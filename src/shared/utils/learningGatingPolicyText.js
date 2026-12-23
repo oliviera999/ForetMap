@@ -7,6 +7,7 @@ import {
   formatHoursLabel,
   DEFAULT_RETRY_COOLDOWN_HOURS,
 } from './cooldownDuration.js';
+import { brandText } from '../brand/brandText.js';
 
 function clampN(value, fallback = 1) {
   const n = Number(value);
@@ -111,7 +112,7 @@ export const SOURCE_LABELS = {
   site: 'site',
   resource: 'fiche',
   chapter: 'chapitre / scope',
-  fm_default: 'ForetMap (par élève)',
+  fm_default: brandText('{app} (par élève)', 'Application (par élève)'),
 };
 
 export function formatEffectiveSource(sourceKey, resourceType = '') {

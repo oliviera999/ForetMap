@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { StrictMode } from 'react';
 import { describe, it, expect } from 'vitest';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import {
@@ -12,7 +13,7 @@ function Harness({ onReady }) {
   return null;
 }
 
-function mount() {
+function mount(options) {
   let dialogs;
   render(
     <AppDialogsProvider>
@@ -22,6 +23,7 @@ function mount() {
         }}
       />
     </AppDialogsProvider>,
+    options,
   );
   return () => dialogs;
 }
@@ -119,6 +121,64 @@ describe('AppDialogsProvider', () => {
         ['b', false],
       ]),
     );
+  });
+
+  it('prompt ouvert : une demande mise en file pendant la saisie ne l’efface pas', async () => {
+    const get = mount();
+    act(() => {
+      get().prompt({ message: 'Titre de la zone' });
+    });
+    fireEvent.change(await screen.findByLabelText('Titre de la zone'), {
+      target: { value: 'Mare aux tritons' },
+    });
+    act(() => {
+      get().confirm({ message: 'Autre question ?' });
+      get().notify('Synchronisation terminée');
+    });
+    expect(await screen.findByText('Synchronisation terminée')).toBeTruthy();
+    expect(screen.getByLabelText('Titre de la zone').value).toBe('Mare aux tritons');
+  });
+
+  it('deux prompts à la suite : le second s’ouvre avec sa propre valeur', async () => {
+    const get = mount();
+    const results = [];
+    act(() => {
+      get()
+        .prompt({ message: 'Nom', defaultValue: 'nom' })
+        .then((r) => results.push(r));
+    });
+    fireEvent.change(await screen.findByLabelText('Nom'), { target: { value: 'Mare' } });
+    act(() => {
+      get()
+        .prompt({ message: 'Légende', defaultValue: 'légende' })
+        .then((r) => results.push(r));
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Valider' }));
+    expect((await screen.findByLabelText('Légende')).value).toBe('légende');
+    fireEvent.click(screen.getByRole('button', { name: 'Valider' }));
+    await waitFor(() => expect(results).toEqual(['Mare', 'légende']));
+  });
+
+  it('file d’attente en mode strict : chaque demande est posée une fois, et une seule', async () => {
+    // Le mode strict rejoue les fonctions de mise à jour d'état : un effet de bord dedans
+    // (empiler, dépiler) sautait une demande (promesse jamais
+    // résolue) et en reposait une autre.
+    const get = mount({ wrapper: StrictMode });
+    const results = [];
+    const messages = ['Un ?', 'Deux ?', 'Trois ?', 'Quatre ?', 'Cinq ?'];
+    for (const message of messages) {
+      act(() => {
+        get()
+          .confirm({ message })
+          .then((r) => results.push([message, r]));
+      });
+    }
+    for (const message of messages) {
+      expect(await screen.findByText(message)).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: 'Confirmer' }));
+    }
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(results).toEqual(messages.map((message) => [message, true]));
   });
 
   it('notify : affiche un toast auto-dismiss (non bloquant)', async () => {

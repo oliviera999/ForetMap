@@ -67,15 +67,11 @@ test.describe('GL — écrans relus sans rechargement', () => {
     await expect(barre).toBeVisible();
     await expect(barre).toContainText(ctx.game.name);
     await expect(barre).toContainText('Aucun tour ouvert');
-    await expect(
-      pageProf.getByRole('tablist', { name: 'Navigation Gnomes et Licornes' }),
-    ).toHaveCount(0);
+    await expect(pageProf.getByRole('tablist', { name: 'Navigation du jeu' })).toHaveCount(0);
     expect((await barre.boundingBox()).height).toBeLessThanOrEqual(64);
     // « Menu » rend les onglets ; « Réduire le menu » revient à une ligne.
     await barre.getByRole('button', { name: 'Menu' }).click();
-    await expect(
-      pageProf.getByRole('tablist', { name: 'Navigation Gnomes et Licornes' }),
-    ).toBeVisible();
+    await expect(pageProf.getByRole('tablist', { name: 'Navigation du jeu' })).toBeVisible();
     await pageProf.getByRole('button', { name: 'Réduire le menu' }).click();
     await expect(barre).toBeVisible();
 

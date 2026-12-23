@@ -93,8 +93,8 @@ export function LocationNotesFields({
   groupOptions = [],
   NoteEditor = null,
 }) {
-  // Éditeur injecté (ForetMap passe `MarkdownTextarea`) : `src/shared/**` ne peut pas importer
-  // de code produit. Sans injection, textarea nu.
+  // Éditeur injecté (ForetMap passe `MarkdownTextarea`) : l'importer ici ferait porter
+  // l'éditeur riche à qui s'en passe. Sans injection, textarea nu.
   const BodyEditor = NoteEditor || 'textarea';
   const list = Array.isArray(notes) ? notes : [];
   const atMax = list.length >= LOCATION_NOTES_MAX;

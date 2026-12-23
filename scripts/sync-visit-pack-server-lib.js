@@ -3,6 +3,12 @@
  * Copie les modules ESM de validation pack mascotte vers lib/visit-pack/
  * pour que l’API Express (`routes/visit.js`) fonctionne sans le dossier `src/`
  * (déploiement runtime / prod sans sources frontend).
+ *
+ * Les sources viennent de plusieurs dossiers, le miroir est à plat : chaque import relatif est
+ * réaligné sur l'emplacement du module dans le miroir. Un import relatif vers un module absent de
+ * `files` arrête la génération : le miroir serait incomplet, et l'API ne le dirait qu'en prod.
+ *
+ * Le module exporte `files` et `renderMirror` pour `tests/visit-pack-lib-mirror.test.js`.
  */
 const fs = require('fs');
 const path = require('path');
@@ -10,36 +16,49 @@ const path = require('path');
 const root = path.resolve(__dirname, '..');
 const outDir = path.join(root, 'lib', 'visit-pack');
 const VISIT_PACK_PACKAGE_JSON = JSON.stringify({ type: 'module' }, null, 2) + '\n';
+/** Paires source ESM (relative à la racine) → nom du miroir dans lib/visit-pack/. */
 const files = [
   ['src/utils/mascotPack.js', 'mascotPack.js'],
-  ['src/utils/visitMascotState.js', 'visitMascotState.js'],
+  ['src/shared/mascot/visitMascotState.js', 'visitMascotState.js'],
   ['src/utils/visitMascotInteractionEvents.js', 'visitMascotInteractionEvents.js'],
-  ['src/utils/visitMascotInteractionEventIds.js', 'visitMascotInteractionEventIds.js'],
+  ['src/shared/mascot/visitMascotInteractionEventIds.js', 'visitMascotInteractionEventIds.js'],
   ['src/utils/visitMascotDialogEvents.js', 'visitMascotDialogEvents.js'],
-  ['src/utils/visitMascotDialogEventsCore.js', 'visitMascotDialogEventsCore.js'],
-  ['src/utils/visitMascotDialogApply.js', 'visitMascotDialogApply.js'],
+  ['src/shared/mascot/visitMascotDialogEventsCore.js', 'visitMascotDialogEventsCore.js'],
+  ['src/shared/mascot/visitMascotDialogApply.js', 'visitMascotDialogApply.js'],
   ['src/shared/platform/browserStorage.js', 'browserStorage.js'],
-  ['src/utils/visitMascotCatalog.js', 'visitMascotCatalog.js'],
-  ['src/data/renard2-cut-manifest.js', 'data/renard2-cut-manifest.js'],
-  ['src/data/gnome1-cut-manifest.js', 'data/gnome1-cut-manifest.js'],
+  ['src/shared/mascot/visitMascotCatalog.js', 'visitMascotCatalog.js'],
+  ['src/shared/mascot/renard2-cut-manifest.js', 'data/renard2-cut-manifest.js'],
+  ['src/shared/mascot/gnome1-cut-manifest.js', 'data/gnome1-cut-manifest.js'],
 ];
+const mirrorNameBySource = new Map(files);
 
-function copyWithVisitCatalogImportFix(from, to) {
-  if (to.endsWith(`${path.sep}visitMascotCatalog.js`)) {
-    let text = fs.readFileSync(from, 'utf8');
-    // Les manifests de data sont copiés à plat sous lib/visit-pack/data/ : on
-    // réaligne tout import relatif `../data/...` (source) sur `./data/...` (miroir).
-    text = text.replace(/from '\.\.\/data\//g, "from './data/");
-    // `browserStorage.js` vit dans `src/shared/platform/` (lot 3) mais est copié à plat dans
-    // le miroir : on réaligne aussi cet import sur `./browserStorage.js`.
-    text = text.replace(
-      /from '\.\.\/shared\/platform\/browserStorage\.js'/g,
-      "from './browserStorage.js'",
-    );
-    fs.writeFileSync(to, text, 'utf8');
-    return;
-  }
-  fs.copyFileSync(from, to);
+/**
+ * Contenu du miroir d'une source : un bandeau qui nomme la source, puis le module, imports
+ * relatifs réalignés.
+ *
+ * Le bandeau n'est pas qu'indicatif : un module déplacé change son miroir. Sans lui, un
+ * déplacement pur laisserait le miroir intact, et la garde de `scripts/auto-deploy-cron.sh`
+ * (« source modifiée sans son miroir ») bloquerait le déploiement.
+ */
+function renderMirror(relSrc, text) {
+  const name = mirrorNameBySource.get(relSrc);
+  const body = text.replace(
+    /^((?:import|export)\s(?:[^'"`;]*?\sfrom\s+)?)'(\.[^']+)'/gm,
+    (_, before, specifier) => {
+      const target = path.posix.join(path.posix.dirname(relSrc), specifier);
+      const targetName = mirrorNameBySource.get(target);
+      if (!targetName) {
+        throw new Error(`${relSrc} importe ${target}, absent du miroir : l'ajouter à \`files\`.`);
+      }
+      const relative = path.posix.relative(path.posix.dirname(name), targetName);
+      return `${before}'${relative.startsWith('.') ? relative : `./${relative}`}'`;
+    },
+  );
+  return (
+    '/* Fichier généré par scripts/sync-visit-pack-server-lib.js — ne pas éditer. */\n' +
+    `/* Source : ${relSrc} — régénérer avec \`npm run sync:visit-pack-lib\`. */\n` +
+    body
+  );
 }
 
 function main() {
@@ -57,15 +76,20 @@ function main() {
     );
     process.exit(1);
   }
+  // Tout est rendu avant la première écriture : un import non couvert laisse le miroir intact.
+  const rendered = files.map(([relSrc, name]) => [
+    path.join(outDir, name),
+    renderMirror(relSrc, fs.readFileSync(path.join(root, relSrc), 'utf8')),
+  ]);
   fs.mkdirSync(outDir, { recursive: true });
   fs.writeFileSync(path.join(outDir, 'package.json'), VISIT_PACK_PACKAGE_JSON, 'utf8');
-  for (const [relSrc, name] of files) {
-    const from = path.join(root, relSrc);
-    const to = path.join(outDir, name);
+  for (const [to, text] of rendered) {
     fs.mkdirSync(path.dirname(to), { recursive: true });
-    copyWithVisitCatalogImportFix(from, to);
+    fs.writeFileSync(to, text, 'utf8');
   }
   console.log('[sync-visit-pack-server-lib] OK → lib/visit-pack/');
 }
 
-main();
+if (require.main === module) main();
+
+module.exports = { files, renderMirror };

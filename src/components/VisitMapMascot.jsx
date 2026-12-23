@@ -1,4 +1,4 @@
-import VisitMapMascotRenderer from './VisitMapMascotRenderer.jsx';
+import VisitMapMascotRenderer from '../shared/mascot/VisitMapMascotRenderer.jsx';
 import { usePctAnchorTransform } from '../shared/hooks/usePctAnchorTransform.js';
 
 /**

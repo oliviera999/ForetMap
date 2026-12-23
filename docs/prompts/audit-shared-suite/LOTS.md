@@ -97,6 +97,10 @@ datent du 20/12 : relis le code avant de t'y fier.
 
 ### `a-paires` : noyaux front ↔ serveur générés
 
+- **Recalé (23/12)** : le chantier G&L « pages » a ajouté des paires à `scripts/sync-shared-cores.js` (`glRecitCore`,
+  `glPagePhrasesCore`, `glPagePalissementCore`, `glPrologueCore`). Pars de l'état actuel du script et ne touche pas à ces
+  paires.
+
 - **Constat (§3.3).** Ces copies sont encore tenues à la main, hors `scripts/sync-shared-cores.js` :
   - `csvCell` : `src/shared/utils/csvCell.js` ↔ `lib/shared/csvCell.js`. Le CJS a `csvCell` en plus : porte-le dans
     la source ESM.

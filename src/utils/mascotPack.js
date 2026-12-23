@@ -4,7 +4,7 @@
  * @see docs/MASCOT_PACK.md
  */
 import { z } from 'zod';
-import { VISIT_MASCOT_STATE } from './visitMascotState.js';
+import { VISIT_MASCOT_STATE } from '../shared/mascot/visitMascotState.js';
 import {
   interactionProfileSchema,
   VISIT_MASCOT_INTERACTION_EVENT_KEYS,

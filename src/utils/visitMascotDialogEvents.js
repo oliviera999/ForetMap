@@ -9,9 +9,9 @@ import {
   DIALOG_LINES_MAX,
   isAcceptableDialogKey,
   sanitizeDialogProfile,
-} from './visitMascotDialogEventsCore.js';
+} from '../shared/mascot/visitMascotDialogEventsCore.js';
 
-export * from './visitMascotDialogEventsCore.js';
+export * from '../shared/mascot/visitMascotDialogEventsCore.js';
 
 const dialogLinesSchema = z.array(z.string().max(DIALOG_LINE_MAX)).max(DIALOG_LINES_MAX);
 

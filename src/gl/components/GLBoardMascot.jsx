@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { resolveVisitMascotState } from '../../utils/visitMascotState.js';
+import { resolveVisitMascotState } from '../../shared/mascot/visitMascotState.js';
 import { GLMascotRenderer } from './GLMascotRenderer.jsx';
 import { usePctAnchorTransform } from '../../shared/hooks/usePctAnchorTransform.js';
 import { useIconePeinte } from './GLIconePeinte.jsx';

@@ -647,9 +647,9 @@ if grep -Eq '(^|/)src/utils/mascotPack\.js$' <<<"$CHANGED_FILES"; then
     exit 1
   fi
 fi
-if grep -Eq '(^|/)src/utils/visitMascotState\.js$' <<<"$CHANGED_FILES"; then
+if grep -Eq '(^|/)src/shared/mascot/visitMascotState\.js$' <<<"$CHANGED_FILES"; then
   if ! grep -Eq '^lib/visit-pack/visitMascotState\.js$' <<<"$CHANGED_FILES"; then
-    log "Déploiement bloqué: src/utils/visitMascotState.js modifié sans lib/visit-pack/visitMascotState.js dans le même lot."
+    log "Déploiement bloqué: src/shared/mascot/visitMascotState.js modifié sans lib/visit-pack/visitMascotState.js dans le même lot."
     log "Action requise: npm run sync:visit-pack-lib (ou build-safe) puis commit des fichiers lib/visit-pack/."
     exit 1
   fi

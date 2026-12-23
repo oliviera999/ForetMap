@@ -11,7 +11,8 @@ const {
 } = require('../../middleware/requireGlAuth');
 const { canAccessGlGame } = require('../../lib/glGameAccess');
 const { getGlModulesSettings, getGameplaySettings } = require('../../lib/glSettings');
-const { parseGlId, resolveTeamContext } = require('../../lib/glTeamContext');
+const { resolveTeamContext } = require('../../lib/glTeamContext');
+const { parsePositiveId } = require('../../lib/shared/httpHelpers');
 const { revealFeuilletForSpeciesStudy } = require('../../lib/glLoreFeuilletSpeciesReveal');
 const { awardFeuilletFromConsultation } = require('../../lib/glFeuilletAcquisition');
 const {
@@ -217,7 +218,7 @@ async function maybeAwardFeuilletFromConsultation(req, { source, sourceRef }) {
     const gameplay = await getGameplaySettings();
     if (!gameplay.loreFeuilletAcquisitionEnabled) return null;
     if (!(gameplay.loreFeuilletAcquisitionChannels || []).includes(source)) return null;
-    const gameId = parseGlId(req.body?.gameId ?? req.glAuth.gameId);
+    const gameId = parsePositiveId(req.body?.gameId ?? req.glAuth.gameId);
     if (!gameId) return null;
     const modules = await getGlModulesSettings();
     if (!modules.loreCarnetEnabled) return null;
@@ -386,7 +387,7 @@ router.post(
     };
 
     if (first) {
-      const gameId = parseGlId(req.body?.gameId ?? req.glAuth.gameId);
+      const gameId = parsePositiveId(req.body?.gameId ?? req.glAuth.gameId);
       if (gameId) {
         const modules = await getGlModulesSettings();
         if (modules.loreCarnetEnabled && (await canAccessGlGame(req.glAuth, gameId))) {

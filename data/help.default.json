@@ -12,7 +12,7 @@
       "text": "Se connecter avec un compte n3boss (professeur).",
       "textTeacher": "Se connecter avec un compte n3boss (professeur)."
     },
-    "header.logout": { "text": "Quitter ForetMap proprement." },
+    "header.logout": { "text": "Quitter {app} proprement." },
     "header.notifications": { "text": "Nouvelles infos, rappels et petites alertes utiles." },
     "header.impersonationStop": {
       "text": "Fin de la prise de contrôle : tu retrouves ton compte admin et tes droits (diagnostic ou support terminé).",

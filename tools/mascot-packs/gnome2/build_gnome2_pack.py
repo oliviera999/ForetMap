@@ -76,7 +76,7 @@ BBOXES = {
 CENTERED = {"r0c1", "r2c4", "r3c4"}
 
 # --- Mapping etat visite canonique -> (cellules, fps) ---------------------------------
-# Etats canoniques : voir VISIT_MASCOT_STATE (src/utils/visitMascotState.js).
+# Etats canoniques : voir VISIT_MASCOT_STATE (src/shared/mascot/visitMascotState.js).
 STATE_MAP = {
     "idle": (["r1c0"], 2),  # debout de face, calme
     "walking": (["r1c2", "r1c3", "r1c4", "r1c5", "r1c6", "r1c7"], 8),  # cycle marche droite

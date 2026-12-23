@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { FoodWebGraph } from '../../components/pedago/FoodWebGraph.jsx';
+import { FoodWebGraph } from '../../shared/food-web/FoodWebGraph.jsx';
 // Les 14 types communs, et non la liste ForetMap : l'ENUM de `gl_species_interactions`
 // ignore les cinq types de la migration 272, et l'API GL les refuse (isolement des produits).
 import { INTERACTION_TYPES_CORE, interactionTypeLabel } from '../../shared/foodWebTypes.js';

@@ -21,7 +21,7 @@ import {
 } from '../utils/plantFormValues.js';
 import { formPhotosFromPlant } from '../utils/plantPhotos.js';
 import { fetchPlantDetail } from '../services/plantCatalogDetail.js';
-import { DialogShell } from './DialogShell';
+import { DialogShell } from '../shared/components/DialogShell.jsx';
 import { PlantEditForm } from './biodiv/PlantEditForm.jsx';
 import { PlantCatalogTile } from './biodiv/PlantCatalogTile.jsx';
 import { PlantImportPanel } from './biodiv/PlantImportPanel.jsx';

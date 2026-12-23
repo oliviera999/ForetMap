@@ -203,7 +203,7 @@ un secret partagé : il ne dit pas qui est entré, et ne remplace pas un compte.
   message a été traité, jamais _par qui_ — et vous ne voyez que les vôtres, jamais ceux des
   collègues. C'est ce qui manquait : jusqu'ici, signaler revenait à parler dans le vide.
 
-- **Ouvrir la console ForetMap** pour corriger le lieu — lien affiché uniquement aux comptes
+- **Ouvrir la console ForêtMap** pour corriger le lieu — lien affiché uniquement aux comptes
   qui peuvent réellement éditer zones et repères.
 
 ## Se déconnecter, changer de plan (bouton ⚙️)
@@ -214,7 +214,8 @@ un secret partagé : il ne dit pas qui est entré, et ne remplace pas un compte.
 
 Toujours proposé ici : on entre sur ce plan par un compte ou par un code, il y a donc toujours
 quelque chose à rendre. « Se déconnecter » retire le compte de cet appareil **et** rend le
-laissez-passer du code s'il y en avait un ; l'écran de connexion revient aussitôt.
+laissez-passer du code s'il y en avait un ; l'écran de connexion revient aussitôt. Les **photos
+des lieux** que l'appareil gardait pour s'afficher plus vite sont effacées aussi.
 
 C'est le geste à faire sur un **poste partagé** — salle des professeurs, ordinateur de la vie
 scolaire, téléphone prêté. Sans lui, l'onglet resté ouvert donnait accès aux lieux réservés et

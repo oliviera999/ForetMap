@@ -18,7 +18,7 @@ import {
   buildLocationNotesPayload,
   normalizeLocationNotesForForm,
 } from '../src/shared/ui/LocationNotesFields.jsx';
-import { MarkdownTextarea } from '../src/components/MarkdownTextarea.jsx';
+import { MarkdownTextarea } from '../src/shared/richtext/MarkdownTextarea.jsx';
 import { LocationLinksBlock } from '../src/components/map/LocationLinksBlock.jsx';
 
 describe('LocationLinksFields — logique de formulaire', () => {

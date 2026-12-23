@@ -45,6 +45,12 @@ describe('safeBrandColor', () => {
     expect(safeBrandColor('red', '#000000')).toBe('#000000');
     expect(safeBrandColor('', '#000000')).toBe('#000000');
   });
+
+  test('option `lowercase` : la couleur seulement, jamais le repli', () => {
+    expect(safeBrandColor(' #AABBCC ', '#000000', { lowercase: true })).toBe('#aabbcc');
+    expect(safeBrandColor('red', '#ABCDEF', { lowercase: true })).toBe('#ABCDEF');
+    expect(safeBrandColor('red', null, { lowercase: true })).toBeNull();
+  });
 });
 
 describe('normalizeBrandCore', () => {

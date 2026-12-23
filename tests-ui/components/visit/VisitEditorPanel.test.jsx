@@ -9,7 +9,7 @@ vi.mock('../../../src/services/api.js', () => ({
 
 // MarkdownTextarea est un éditeur riche (contentEditable) : réduit à un textarea simple
 // pour isoler le câblage du panneau (l'éditeur riche est testé ailleurs).
-vi.mock('../../../src/components/MarkdownTextarea.jsx', () => ({
+vi.mock('../../../src/shared/richtext/MarkdownTextarea.jsx', () => ({
   MarkdownTextarea: ({ value, onChange, placeholder }) => (
     <textarea value={value} onChange={onChange} placeholder={placeholder} />
   ),

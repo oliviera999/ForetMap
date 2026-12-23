@@ -6,6 +6,7 @@ import { PlanLinkedText } from '../utils/planLinkedText.jsx';
 import { enovSpaceTypeLabel } from '../../shared/enov/enovSpaceTypes.js';
 import { PlaceSuggestionForm } from './PlaceSuggestionForm.jsx';
 import { placeStatusClass, placeStatusLabel } from '../../shared/place-messages/placeStatus.js';
+import { brandText } from '../../shared/brand/brandText.js';
 
 /**
  * Fiche d'un lieu du plan (lot 4), en feuille basse à crans : un aperçu (nom + accroche)
@@ -283,7 +284,7 @@ export function PlanPlaceSheet({
       {editUrl ? (
         <p className="plan-place__edit">
           <a href={editUrl} target="_blank" rel="noopener noreferrer">
-            Ouvrir la console ForetMap pour corriger ce lieu
+            {brandText('Ouvrir la console {app}', 'Ouvrir la console')} pour corriger ce lieu
           </a>
         </p>
       ) : null}

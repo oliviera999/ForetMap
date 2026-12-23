@@ -2,8 +2,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, act } from '@testing-library/react';
 import useMapViewMascot from '../../src/hooks/useMapViewMascot.js';
-import { MAP_VIEW_MASCOT_MOVE_MS } from '../../src/utils/mapViewMascotMotion.js';
-import { VISIT_MASCOT_STATE } from '../../src/utils/visitMascotState.js';
+import { MAP_VIEW_MASCOT_MOVE_MS } from '../../src/shared/mascot/mapViewMascotMotion.js';
+import { VISIT_MASCOT_STATE } from '../../src/shared/mascot/visitMascotState.js';
 
 vi.mock('../../src/shared/hooks/usePrefersReducedMotion.js', () => ({
   usePrefersReducedMotion: () => false,

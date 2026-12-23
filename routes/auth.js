@@ -121,6 +121,7 @@ const { carryMfaClaims, markSessionMfa } = require('../lib/auth/mfaClaims');
 const { buildLoginResponseBody, recordLoginTouch } = require('../lib/auth/loginResponse');
 
 const { normalizeOptionalString } = require('../lib/shared/httpHelpers');
+const { readCookie } = require('../lib/readCookie');
 const { nowDbTimestamp } = require('../lib/shared/isoTimestamp');
 const {
   GOOGLE_ALLOWED_DOMAINS_DEFAULT,
@@ -134,17 +135,6 @@ const {
   validateProfileInput,
   exposeAuth,
 } = require('../lib/authRouteHelpers');
-
-function readCookie(req, name) {
-  const header = req?.headers?.cookie;
-  if (!header) return null;
-  const parts = String(header).split(';');
-  for (const part of parts) {
-    const [k, ...rest] = part.trim().split('=');
-    if (k === name) return decodeURIComponent(rest.join('=') || '');
-  }
-  return null;
-}
 
 function makeGoogleOAuthState() {
   return crypto.randomBytes(24).toString('hex');

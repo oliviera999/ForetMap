@@ -45,7 +45,7 @@ const { IdKeysView } = await import('../../src/components/pedago/IdKeysView.jsx'
 const { GlossaryView } = await import('../../src/components/pedago/GlossaryView.jsx');
 const { BiodivPedagoProvider } = await import('../../src/contexts/BiodivPedagoContext.jsx');
 const { TROPHIC_ORDER, GRAPH_PRESETS } =
-  await import('../../src/components/pedago/foodWebGraphModel.js');
+  await import('../../src/shared/food-web/foodWebGraphModel.js');
 const { INTERACTION_TYPE_ENUM } = await import('../../src/shared/enums/biodivEnums.js');
 
 /** Paires [valeur, texte] des options d'un <select>. */

@@ -57,7 +57,7 @@ const planApiMock = vi.hoisted(() => ({
 }));
 vi.mock('../../src/plan/planApi.js', () => planApiMock);
 
-vi.mock('../../src/components/auth/startGoogleAuth.js', () => ({
+vi.mock('../../src/shared/auth/startGoogleAuth.js', () => ({
   startGoogleAuth: vi.fn(),
 }));
 

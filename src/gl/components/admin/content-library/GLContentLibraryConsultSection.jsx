@@ -1,4 +1,5 @@
-import { MediaLibraryMenu } from '../../../../components/MediaLibraryMenu.jsx';
+import { MediaLibraryMenu } from '../../../../shared/components/MediaLibraryMenu.jsx';
+import { brandText } from '../../../../shared/brand/brandText.js';
 
 /**
  * Section « Consulter » de la bibliothèque de contenus G&L : encapsule le
@@ -25,7 +26,10 @@ export function GLContentLibraryConsultSection({
       <h3>Consulter</h3>
       <MediaLibraryMenu
         key={reloadKey}
-        title="Médiathèque Gnomes & Licornes (images, audio, vidéo)"
+        title={brandText(
+          'Médiathèque {gl} (images, audio, vidéo)',
+          'Médiathèque (images, audio, vidéo)',
+        )}
         fetchItems={fetchItems}
         fetchUsage={fetchUsage}
         uploadDataUrl={uploadDataUrl}

@@ -9,6 +9,7 @@ const {
   resolveLaunchDestination,
 } = require('../lib/lti/bindings');
 const { DEFAULT_LAUNCH_BINDINGS } = require('../lib/lti/settingsRegistry');
+const { resetBrandCache } = require('../lib/brand');
 
 const SETTINGS = {
   launchBindings: DEFAULT_LAUNCH_BINDINGS.map((b) => ({ ...b })),
@@ -105,4 +106,36 @@ test('custom both avec landing autre que aiguillage est ignoré (liaison)', () =
   });
   assert.strictEqual(dest.source, 'binding');
   assert.strictEqual(dest.product, 'gl');
+});
+
+test('les libellés de destination suivent la marque de l’installation', () => {
+  const saved = process.env.FORETMAP_BRAND_APP_NAME;
+  const readLabels = (appName) => {
+    if (appName === undefined) delete process.env.FORETMAP_BRAND_APP_NAME;
+    else process.env.FORETMAP_BRAND_APP_NAME = appName;
+    resetBrandCache();
+    const teacher = resolveLaunchDestination({
+      claims: claims({ courseId: 564, roles: ['Instructor'] }),
+      settings: SETTINGS,
+    });
+    const unknown = resolveLaunchDestination({
+      claims: claims({ courseId: 99999 }),
+      settings: SETTINGS,
+    });
+    return [...teacher.destinations.map((d) => d.label), unknown.error];
+  };
+  try {
+    assert.deepStrictEqual(readLabels('EdenMap'), [
+      'EdenMap (prof)',
+      'Gnomes & Licornes (MJ)',
+      'Ce cours Moodle n’est pas lié à EdenMap ni à Gnomes & Licornes',
+    ]);
+    assert.deepStrictEqual(readLabels(undefined), [
+      'ForêtMap (prof)',
+      'Gnomes & Licornes (MJ)',
+      'Ce cours Moodle n’est pas lié à ForêtMap ni à Gnomes & Licornes',
+    ]);
+  } finally {
+    readLabels(saved);
+  }
 });

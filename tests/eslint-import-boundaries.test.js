@@ -13,6 +13,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const path = require('node:path');
 const { ESLint } = require('eslint');
 
@@ -68,6 +69,23 @@ test('liste des violations recensées = état du code (ni périmée, ni incompl�
   assert.deepEqual(unlisted, [], 'nouvelles violations : à corriger (pas à ajouter à la liste)');
 });
 
+test('ESLint : src/shared n’importe aucun dossier produit, plans compris', async () => {
+  const eslint = new ESLint({ cwd: ROOT });
+  const isolationErrors = async (filePath, spec) => {
+    const [res] = await eslint.lintText(`import X from '${spec}';\nexport default X;\n`, {
+      filePath: abs(filePath),
+    });
+    return res.messages.filter((m) => m.ruleId === 'no-restricted-imports' && m.severity === 2)
+      .length;
+  };
+  for (const dir of ['components', 'gl', 'plan', 'staff', 'enov']) {
+    assert.equal(await isolationErrors('src/shared/x.js', `../${dir}/y.js`), 1, dir);
+    assert.equal(await isolationErrors('src/shared/ui/X.jsx', `../../${dir}/y.js`), 1, dir);
+  }
+  // `src/shared/enov/` est du code partagé, pas la surface `src/enov/`.
+  assert.equal(await isolationErrors('src/shared/ui/X.jsx', '../enov/enovSpaceTypes.js'), 0);
+});
+
 test('ESLint : nouvelle violation en erreur, violation recensée en avertissement', async () => {
   const eslint = new ESLint({ cwd: ROOT });
   const [fresh] = await eslint.lintText(
@@ -79,10 +97,16 @@ test('ESLint : nouvelle violation en erreur, violation recensée en avertissemen
   assert.equal(freshMsgs[0].ruleId, 'foretmap/import-boundaries');
   assert.equal(freshMsgs[0].severity, 2);
 
-  const [known] = await eslint.lintText(
-    "import DialogShell from '../../../components/DialogShell.jsx';\nexport default DialogShell;\n",
-    { filePath: abs('src/gl/components/app/GLAppShell.jsx') },
-  );
+  // Exemple pris dans la liste elle-même : elle rétrécit à chaque lot, un chemin écrit en dur
+  // cesserait d'être recensé dès sa résorption.
+  if (baseline.violations.length === 0) return;
+  const [from, to] = baseline.violations[0].split(' -> ');
+  const filePath = ['.jsx', '.js'].map((ext) => abs(from + ext)).find((f) => fs.existsSync(f));
+  assert.ok(filePath, `fichier recensé introuvable : ${from}`);
+  const spec = path.relative(path.dirname(filePath), abs(to)).split(path.sep).join('/');
+  const [known] = await eslint.lintText(`import X from '${spec}';\nexport default X;\n`, {
+    filePath,
+  });
   const knownMsgs = known.messages.filter((m) => m.ruleId?.startsWith('foretmap/'));
   assert.equal(knownMsgs.length, 1, JSON.stringify(known.messages));
   assert.equal(knownMsgs[0].ruleId, 'foretmap/import-boundaries-baseline');

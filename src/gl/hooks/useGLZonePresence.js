@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { MAP_VIEW_MASCOT_MOVE_MS } from '../../utils/mapViewMascotMotion.js';
+import { MAP_VIEW_MASCOT_MOVE_MS } from '../../shared/mascot/mapViewMascotMotion.js';
 
 /** Fenêtre de déduplication des présentations (anti double déclenchement). */
 export const PRESENT_DEDUPE_MS = 3000;

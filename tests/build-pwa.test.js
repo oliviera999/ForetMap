@@ -404,6 +404,15 @@ test('G&L : HTML en réseau d’abord ; les plans gardent la coquille (hors lign
   }
 });
 
+test('plans : la purge à la déconnexion vise exactement les API gardées hors ligne', async () => {
+  const { PLAN_CACHED_API_PATHS } = await import('../src/shared/pwa/planCachePurge.js');
+  const cached = ['plan', 'enov', 'staff'].flatMap((id) => [
+    ...(PWA_PROFILES[id].apiStaleWhileRevalidate || []),
+    ...(PWA_PROFILES[id].apiNetworkFirst || []),
+  ]);
+  assert.deepEqual([...PLAN_CACHED_API_PATHS].sort(), cached.sort());
+});
+
 test('G&L : aucune lecture de partie, de joueur ou de temps réel en cache ; pas d’entrée morte', () => {
   const profile = PWA_PROFILES.gl;
   const cached = [

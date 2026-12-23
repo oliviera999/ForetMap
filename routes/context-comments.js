@@ -1,7 +1,7 @@
 const express = require('express');
 const crypto = require('node:crypto');
 const database = require('../database');
-const { queryOne, execute } = database;
+const { queryOne } = database;
 const { requireAuth, requirePermission, hasPermission } = require('../middleware/requireTeacher');
 const asyncHandler = require('../lib/asyncHandler');
 const { z, validate } = require('../lib/validate');
@@ -36,6 +36,7 @@ const {
   listContextComments,
   countContextCommentsByContextIds,
   softDeleteContextComment,
+  createContextCommentReport,
   CONTEXT_COMMENT_COUNTS_MAX_IDS,
   CONTEXT_COMMENT_LIMITS,
   insertContextComment,
@@ -597,25 +598,8 @@ router.post(
     const comment = await loadAccessibleComment(req, req.params.id, 'id, context_type, context_id');
     if (!comment) return res.status(404).json({ error: 'Commentaire introuvable' });
 
-    const duplicate = await queryOne(
-      `SELECT id
-       FROM context_comment_reports
-      WHERE comment_id = ?
-        AND reporter_user_type = ?
-        AND reporter_user_id = ?
-        AND status = 'open'
-      LIMIT 1`,
-      [comment.id, actor.userType, actor.userId],
-    );
-    if (duplicate)
-      return res.status(409).json({ error: 'Signalement déjà envoyé pour ce commentaire' });
-
-    const created = await execute(
-      `INSERT INTO context_comment_reports
-      (comment_id, reporter_user_type, reporter_user_id, reason, status)
-     VALUES (?, ?, ?, ?, 'open')`,
-      [comment.id, actor.userType, actor.userId, reason],
-    );
+    const report = await createContextCommentReport(comment.id, actor, reason);
+    if (report.error) return res.status(report.status).json({ error: report.error });
     await logAudit(
       'context_comment_report',
       'context_comment',
@@ -626,7 +610,7 @@ router.post(
         actorUserType: actor.userType,
         actorUserId: actor.userId,
         payload: {
-          report_id: created.insertId,
+          report_id: report.reportId,
           context_type: comment.context_type,
           context_id: comment.context_id,
         },
@@ -638,7 +622,7 @@ router.post(
       contextId: comment.context_id,
       commentId: comment.id,
     });
-    return res.status(201).json({ ok: true, report_id: created.insertId });
+    return res.status(201).json({ ok: true, report_id: report.reportId });
   }),
 );
 

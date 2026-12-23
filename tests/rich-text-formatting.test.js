@@ -6,9 +6,15 @@ const { pathToFileURL } = require('url');
 const { join } = require('path');
 
 let mod;
+let editableDom;
 
 before(async () => {
-  mod = await import(pathToFileURL(join(__dirname, '../src/utils/richTextFormatting.js')).href);
+  mod = await import(
+    pathToFileURL(join(__dirname, '../src/shared/richtext/richTextFormatting.js')).href
+  );
+  editableDom = await import(
+    pathToFileURL(join(__dirname, '../src/shared/richtext/editableDom.js')).href
+  );
 });
 
 describe('hasMarkdownFormatting', () => {
@@ -51,14 +57,14 @@ describe('hasMarkdownFormatting', () => {
 describe('divBlocksToParagraphs', () => {
   it('remplace les <div> du contenteditable par des paragraphes', () => {
     assert.equal(
-      mod.divBlocksToParagraphs('abc<div>def</div><div class="x"><br></div>'),
+      editableDom.divBlocksToParagraphs('abc<div>def</div><div class="x"><br></div>'),
       'abc<p>def</p><p><br></p>',
     );
   });
 
   it('laisse intact un HTML sans <div>', () => {
-    assert.equal(mod.divBlocksToParagraphs('<p>a<br>b</p>'), '<p>a<br>b</p>');
-    assert.equal(mod.divBlocksToParagraphs(null), '');
+    assert.equal(editableDom.divBlocksToParagraphs('<p>a<br>b</p>'), '<p>a<br>b</p>');
+    assert.equal(editableDom.divBlocksToParagraphs(null), '');
   });
 });
 

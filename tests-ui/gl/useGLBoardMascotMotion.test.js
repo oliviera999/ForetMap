@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { useGLBoardMascotMotion } from '../../src/gl/hooks/useGLBoardMascotMotion.js';
-import { VISIT_MASCOT_STATE } from '../../src/utils/visitMascotState.js';
+import { VISIT_MASCOT_STATE } from '../../src/shared/mascot/visitMascotState.js';
 
 describe('useGLBoardMascotMotion', () => {
   beforeEach(() => {

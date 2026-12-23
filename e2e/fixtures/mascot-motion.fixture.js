@@ -3,10 +3,13 @@ const { join } = require('node:path');
 
 /**
  * Durée du déplacement de la mascotte, lue dans sa source unique
- * (`src/utils/mapViewMascotMotion.js`) plutôt que recopiée dans chaque scénario.
+ * (`src/shared/mascot/mapViewMascotMotion.js`) plutôt que recopiée dans chaque scénario.
  */
 function readMascotMoveMs() {
-  const src = readFileSync(join(__dirname, '../../src/utils/mapViewMascotMotion.js'), 'utf8');
+  const src = readFileSync(
+    join(__dirname, '../../src/shared/mascot/mapViewMascotMotion.js'),
+    'utf8',
+  );
   const m = /export const MAP_VIEW_MASCOT_MOVE_MS = (\d+);/.exec(src);
   if (!m) throw new Error('MAP_VIEW_MASCOT_MOVE_MS introuvable dans mapViewMascotMotion.js');
   return Number(m[1]);

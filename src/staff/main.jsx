@@ -27,12 +27,13 @@ import { AppPlan } from '../plan/AppPlan.jsx';
 import { STAFF_PLAN_VARIANT } from '../plan/utils/planVariants.js';
 import { consumeStaffOauthHash, staffOauthErrorMessage } from '../plan/staffSession.js';
 import { StaffMfaGate } from '../plan/StaffMfaGate.jsx';
-import { ErrorBoundary } from '../components/ErrorBoundary.jsx';
+import { ErrorBoundary } from '../shared/components/ErrorBoundary.jsx';
 import { AppDialogsProvider } from '../shared/components/AppDialogsProvider.jsx';
 import { isPrivacyNoticePath } from '../shared/privacy/privacyNoticePath.js';
 import { PrivacyNoticePage } from '../shared/privacy/PrivacyNoticePage.jsx';
 import { installDragReleaseClickGuard } from '../shared/platform/dragReleaseClickGuard.js';
 import { withAppBase } from '../shared/appBase.js';
+import { safeSessionStorageSetItem } from '../shared/platform/browserStorage.js';
 import { registerServiceWorker } from '../shared/pwa/registerServiceWorker.js';
 
 installDragReleaseClickGuard();
@@ -43,7 +44,8 @@ installDragReleaseClickGuard();
 const oauth = consumeStaffOauthHash();
 if (oauth.status === 'error') {
   // Pas de toast disponible avant le montage : le message est déposé pour l'écran d'entrée.
-  window.sessionStorage?.setItem?.(
+  // Écriture sûre : stockage bloqué, on perd le message, pas la page (rien n'est encore monté).
+  safeSessionStorageSetItem(
     'staffplan:oauth-error',
     staffOauthErrorMessage(oauth.code, oauth.role),
   );

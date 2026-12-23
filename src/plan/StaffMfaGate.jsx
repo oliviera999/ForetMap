@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { TotpChallenge } from '../components/auth/TotpChallenge.jsx';
+import { withAppBase } from '../shared/appBase.js';
+import { TotpChallenge } from '../shared/auth/TotpChallenge.jsx';
 import { saveStaffToken } from './staffSession.js';
 
 /**
@@ -8,7 +9,7 @@ import { saveStaffToken } from './staffSession.js';
  * directes (même origine) : le plan n'embarque pas le client HTTP de ForetMap.
  */
 async function postJson(path, method = 'GET', body) {
-  const res = await fetch(path, {
+  const res = await fetch(withAppBase(path), {
     method,
     headers: { 'Content-Type': 'application/json' },
     credentials: 'same-origin',

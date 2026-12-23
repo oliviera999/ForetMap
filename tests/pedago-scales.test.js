@@ -142,7 +142,7 @@ test('niveaux visibles : l’étape plafonne, la classe resserre', () => {
   assert.equal(curriculumNiveauxForPedagoLevel('universite'), null);
 });
 
-test('le miroir ESM reste identique au module serveur', async () => {
+test('la source ESM et le module serveur donnent les mêmes résultats', async () => {
   const ui = await import('../src/utils/pedagoScales.js');
   const constants = [
     'CURRICULUM_NIVEAU_VALUES',

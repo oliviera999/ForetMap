@@ -63,7 +63,9 @@ body.plan-body {
 /* Les feuilles basses sont montées en portail sous `body`, donc **hors** de `.plan-shell` :
    sans cette seconde cible, « Y aller » restait au vert forêt de ForetMap (#1a4731) sous une
    barre haute marine (`docs/AUDIT_PLAN_NAVIGATION_UX_2026-09-16.md` N14). */
-.plan-sheet .shared-btn--primary {
+.plan-sheet .shared-btn--primary,
+/* Fiche d'erreur racine (`ErrorBoundary`), rendue à la place de `.plan-shell`. */
+#root > div > .shared-btn--primary {
   border-color: var(--plan-primary);
   background: var(--plan-primary);
 }

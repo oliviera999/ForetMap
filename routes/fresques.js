@@ -175,9 +175,10 @@ router.post(
   handle(async (req, res) => {
     const loaded = await loadAccessibleBoard(req, res, { write: true });
     if (!loaded) return;
-    const row = await boards.restartBoard(req.auth, loaded.row);
-    emitFresqueBoardChanged(loaded.row.id, { archived: true, nextBoardId: row.id });
-    res.status(201).json({
+    const { row, created } = await boards.restartBoard(req.auth, loaded.row);
+    // Déjà recommencé par une demande simultanée : c'est elle qui a prévenu les écrans.
+    if (created) emitFresqueBoardChanged(loaded.row.id, { archived: true, nextBoardId: row.id });
+    res.status(created ? 201 : 200).json({
       board: boards.serializeBoard(row, {
         state: boards.parseState(row.state_json),
         access: { canWrite: true },

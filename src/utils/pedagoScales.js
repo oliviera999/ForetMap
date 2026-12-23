@@ -1,6 +1,7 @@
 /**
  * Échelles de niveau pédagogique — **référentiel unique des correspondances**.
- * Miroir ESM de `lib/pedagoScales.js` (parité vérifiée par `tests/pedago-scales.test.js`).
+ * Source unique : `lib/shared/pedagoScales.js` est généré par `npm run sync:shared-cores`, et
+ * `lib/pedagoScales.js` le réexporte pour l'API.
  *
  * Cinq échelles de niveau coexistent dans la base, chacune née d'un lot différent :
  *

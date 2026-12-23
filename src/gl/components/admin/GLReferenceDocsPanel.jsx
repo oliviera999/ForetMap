@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { apiGL } from '../../services/apiGL.js';
 import { AutoSaveStatus } from '../../../shared/components/AutoSaveStatus.jsx';
+import { brandText } from '../../../shared/brand/brandText.js';
 import { useAppDialogs } from '../../../shared/components/AppDialogsProvider.jsx';
 import { useDebouncedAutoSave } from '../../../shared/hooks/useDebouncedAutoSave.js';
 import { GLButton } from '../ui/GLButton.jsx';
@@ -190,11 +191,11 @@ export function GLReferenceDocsPanel({ glossaryLinkItems = [], onOpenGlossaryTer
   return (
     <section className="gl-reference-docs">
       <p className="gl-hint">
-        Documentation de référence <strong>fonctionnelle</strong> de Gnomes &amp; Licornes : ce que
-        le jeu fait aujourd’hui, en français simple, pour les professeurs, MJ et administrateurs. Ce
-        que vous écrivez ici <strong>vaut demande d’évolution</strong> — utilisez le repère{' '}
-        <code>🔧 À implémenter :</code> pour décrire un comportement souhaité mais non encore
-        développé.
+        Documentation de référence <strong>fonctionnelle</strong> {brandText('de {gl}', 'du jeu')} :
+        ce que le jeu fait aujourd’hui, en français simple, pour les professeurs, MJ et
+        administrateurs. Ce que vous écrivez ici <strong>vaut demande d’évolution</strong> —
+        utilisez le repère <code>🔧 À implémenter :</code> pour décrire un comportement souhaité
+        mais non encore développé.
       </p>
       <p className="gl-hint">
         Le texte du dépôt (<code>docs/reference/gl/</code>) sert de base. Vos modifications sont

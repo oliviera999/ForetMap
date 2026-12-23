@@ -21,8 +21,8 @@ export const TENIR_DES_ROULEMENT_APRES_MS = 400;
 export const TENIR_DES_RESULTAT_MS = 1200;
 /**
  * Un saut du pion d'une case à la suivante (ms) : la durée d'un pas du plateau
- * (`MAP_VIEW_MASCOT_MOVE_MS`, `src/utils/mapViewMascotMotion.js`, hors du périmètre importable
- * depuis G&L : `tests/eslint-import-boundaries.test.js`).
+ * (`MAP_VIEW_MASCOT_MOVE_MS`, `src/shared/mascot/mapViewMascotMotion.js`). Recopiée ici ;
+ * `tests-ui/gl/GLTenirDes.test.jsx` vérifie que les deux valeurs sont égales.
  */
 export const TENIR_DES_SAUT_MS = 550;
 /** Le pion avance : au plus ce temps avant le geste suivant (ms). */

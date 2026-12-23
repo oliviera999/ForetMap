@@ -5,8 +5,8 @@ import {
   loadVisitMascotPositionPct,
   saveVisitMascotPositionPct,
 } from '../utils/visitMascotPositionPersistence.js';
-import { resolveMascotDialogLine } from '../utils/visitMascotDialogApply.js';
-import { VISIT_MASCOT_STATE } from '../utils/visitMascotState.js';
+import { resolveMascotDialogLine } from '../shared/mascot/visitMascotDialogApply.js';
+import { VISIT_MASCOT_STATE } from '../shared/mascot/visitMascotState.js';
 import { VISIT_MASCOT_INTERACTION_EVENT } from '../utils/visitMascotInteractionEvents.js';
 import { resolveVisitMascotInteraction } from '../utils/visitMascotInteractionApply.js';
 import {
@@ -16,7 +16,7 @@ import {
   MAP_VIEW_MASCOT_HAPPY_MS,
   MAP_VIEW_MASCOT_MOVE_MS,
   pickMapMascotMoveInteraction,
-} from '../utils/mapViewMascotMotion.js';
+} from '../shared/mascot/mapViewMascotMotion.js';
 import { usePrefersReducedMotion } from '../shared/hooks/usePrefersReducedMotion.js';
 import useVisitMascotStateMachine from './useVisitMascotStateMachine.js';
 

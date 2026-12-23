@@ -1,4 +1,5 @@
 import { resolveRoleTextFrom } from '../shared/help/roleText.js';
+import { getBuildBrand } from '../shared/brand/brandNames.js';
 
 /**
  * Texte d'une entrée d'aide selon le rôle. La règle vit dans le noyau partagé
@@ -23,7 +24,7 @@ const HELP_TOOLTIPS = {
       text: 'Se connecter avec un compte n3boss (professeur).',
       textTeacher: 'Se connecter avec un compte n3boss (professeur).',
     },
-    logout: { text: 'Quitter ForetMap proprement.' },
+    logout: { text: `Quitter ${getBuildBrand().appName || 'l’application'} proprement.` },
     notifications: { text: 'Nouvelles infos, rappels et petites alertes utiles.' },
     impersonationStop: {
       text: 'Fin de la prise de contrôle : tu retrouves ton compte admin et tes droits (diagnostic ou support terminé).',

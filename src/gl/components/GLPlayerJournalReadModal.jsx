@@ -1,4 +1,5 @@
 import { JournalReadModal } from '../../shared/journal/JournalReadModal.jsx';
+import { getBuildBrand } from '../../shared/brand/brandNames.js';
 import { playerJournalAdapter } from '../services/playerJournalAdapter.js';
 import { importTypeMeta } from '../utils/glJournalImportMeta.js';
 import { GL_JOURNAL_UI } from './journalUi.js';
@@ -17,7 +18,7 @@ const TEXTS = {
   subjectLabel: playerLabel,
   fileName: (player) => `carnet-${player?.pseudo || player?.id || 'joueur'}.md`,
   empty: 'Ce joueur n’a pas encore rédigé d’article dans son carnet.',
-  productLabel: 'Gnomes & Licornes',
+  productLabel: getBuildBrand().glName,
 };
 
 /**

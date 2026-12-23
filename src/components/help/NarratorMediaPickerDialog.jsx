@@ -1,6 +1,7 @@
-import { DialogShell } from '../DialogShell';
-import { MediaLibraryMenu } from '../MediaLibraryMenu.jsx';
+import { DialogShell } from '../../shared/components/DialogShell.jsx';
+import { MediaLibraryMenu } from '../../shared/components/MediaLibraryMenu.jsx';
 import { IconImage } from '../../shared/icons.jsx';
+import { brandText } from '../../shared/brand/brandText.js';
 
 /**
  * Sélecteur d'image du studio narrateur : la médiathèque ForetMap en galerie,
@@ -47,7 +48,7 @@ export function NarratorMediaPickerDialog({
         Emplacement : <strong>{slotLabel}</strong>
       </p>
       <MediaLibraryMenu
-        title="Médiathèque ForetMap"
+        title={brandText('Médiathèque {app}', 'Médiathèque')}
         fetchItems={fetchItems}
         uploadDataUrl={uploadDataUrl}
         removeItem={async () => {}}

@@ -4,7 +4,7 @@
  *
  * Usage:
  *   node scripts/mascot-pack-validate.cjs chemin/vers/pack.json
- *   node scripts/mascot-pack-validate.cjs pack.json --generate-js src/data/mon-pack-manifest.js
+ *   node scripts/mascot-pack-validate.cjs pack.json --generate-js src/shared/mascot/mon-pack-cut-manifest.js
  */
 const fs = require('fs');
 const path = require('path');

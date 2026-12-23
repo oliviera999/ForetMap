@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../services/api.js';
-import { DialogShell } from '../DialogShell';
+import { DialogShell } from '../../shared/components/DialogShell.jsx';
 import { useDialogA11y } from '../../shared/platform/useDialogA11y';
 import { MyRewardsPanel } from './MyRewardsPanel.jsx';
 

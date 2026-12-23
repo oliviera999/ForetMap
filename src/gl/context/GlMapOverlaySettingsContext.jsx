@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { withAppBase } from '../../shared/appBase.js';
-import { DEFAULT_PUBLIC_SETTINGS, mergePublicSettings } from '../../utils/appPublicSettings.js';
+import { DEFAULT_PUBLIC_SETTINGS, mergePublicSettings } from '../../shared/appPublicSettings.js';
 
 const GlMapOverlaySettingsContext = createContext({
   mapSettings: DEFAULT_PUBLIC_SETTINGS.map,

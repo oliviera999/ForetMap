@@ -4,7 +4,7 @@ import { hasDiscoveryTour } from '../constants/discoveryTour';
 import { useTour } from '../contexts/TourContext.jsx';
 import { usePublicSettings } from '../contexts/PublicSettingsContext.jsx';
 import { MascotSpeaker } from '../shared/components/MascotSpeaker.jsx';
-import { DialogShell } from './DialogShell';
+import { DialogShell } from '../shared/components/DialogShell.jsx';
 
 function HelpPanel({
   sectionId,

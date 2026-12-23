@@ -38,7 +38,7 @@ vi.mock('../../../src/components/pedago/GlossaryTermLearnedAcknowledge.jsx', () 
   fetchLearnedGlossaryCodes: async () => [],
 }));
 
-vi.mock('../../../src/components/pedago/FoodWebGraph.jsx', () => ({
+vi.mock('../../../src/shared/food-web/FoodWebGraph.jsx', () => ({
   FoodWebGraph: ({ items = [] }) => (
     <ul data-testid="foodweb-items">
       {items.map((row) => (

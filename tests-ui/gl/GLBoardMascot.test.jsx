@@ -7,7 +7,7 @@ import {
   couleursDuFanion,
   nomDuFanion,
 } from '../../src/gl/components/GLBoardMascot.jsx';
-import { VISIT_MASCOT_STATE } from '../../src/utils/visitMascotState.js';
+import { VISIT_MASCOT_STATE } from '../../src/shared/mascot/visitMascotState.js';
 
 const team = { id: 1, mascot_id: 'gl-gnome-mousse', name: 'Équipe A' };
 const baseProps = {

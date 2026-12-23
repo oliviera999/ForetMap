@@ -1,15 +1,12 @@
 'use strict';
 
 /**
- * Le vocabulaire des statuts de traitement existe deux fois : côté serveur
- * (`lib/placeMessages.js`, qui valide les écritures et porte la migration 264) et côté front
- * (`src/shared/place-messages/placeStatus.js`, qui les affiche dans la console **et** sur le
- * plan des personnels).
+ * Le vocabulaire des statuts de traitement a une source, `src/shared/place-messages/placeStatus.js`
+ * (console **et** plan des personnels), dont le serveur (`lib/placeMessages.js`, qui valide les
+ * écritures et porte la migration 264) lit le miroir généré.
  *
- * Un miroir sans garde-fou dérive : un statut ajouté d'un seul côté donne soit une écriture
- * refusée, soit une pastille sans libellé. La charte du dépôt demande qu'un noyau partagé
- * arrive avec sa vérification (`docs/AUDIT_STRATEGIE_PLATEFORME_2026-09.md` §7, point 6) —
- * c'est ce test.
+ * La génération garantit que les deux côtés ont le même module ; ces tests vérifient ce qu'elle ne
+ * dit pas : chaque statut accepté a un libellé, et aucun ne donne une pastille muette.
  */
 
 require('./helpers/setup');

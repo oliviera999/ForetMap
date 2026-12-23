@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useGeolocation } from './useGeolocation.js';
+import { useGeolocation } from '../shared/platform/useGeolocation.js';
 import {
   applyGeoTransform,
   assessAnchorsGeoPlausibility,

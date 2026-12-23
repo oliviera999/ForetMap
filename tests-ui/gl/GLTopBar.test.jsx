@@ -227,7 +227,7 @@ describe('GLTopBar', () => {
     test('élève : cinq onglets dans l’ordre du parcours, sans emoji', () => {
       render(barre());
       const onglets = within(
-        screen.getByRole('tablist', { name: 'Navigation Gnomes et Licornes' }),
+        screen.getByRole('tablist', { name: 'Navigation du jeu' }),
       ).getAllByRole('tab');
       expect(onglets.map((o) => o.textContent)).toEqual([
         'Mon sac',

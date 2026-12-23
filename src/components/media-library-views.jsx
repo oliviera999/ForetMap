@@ -1,12 +1,10 @@
 import { useState } from 'react';
 import { api } from '../services/api';
-import { MediaLibraryMenu } from './MediaLibraryMenu.jsx';
+import { MediaLibraryMenu } from '../shared/components/MediaLibraryMenu.jsx';
 import { IconMediaLibrary, IconWarning } from '../shared/icons.jsx';
 import './admin-console.css';
-
-function canUseClipboard() {
-  return typeof navigator !== 'undefined' && !!navigator.clipboard?.writeText;
-}
+import { brandText } from '../shared/brand/brandText.js';
+import { canUseClipboard } from '../shared/platform/clipboardText.js';
 
 function MediaLibraryView({ canManage = false }) {
   const [msg, setMsg] = useState('');
@@ -60,11 +58,11 @@ function MediaLibraryView({ canManage = false }) {
   return (
     <div className="fade-in settings-admin">
       <h2 className="section-title">
-        <IconMediaLibrary size={20} /> Médiathèque ForetMap
+        <IconMediaLibrary size={20} /> {brandText('Médiathèque {app}', 'Médiathèque')}
       </h2>
       <p className="section-sub">
-        Bibliothèque des médias ForetMap (images, audio, vidéos). Cloisonnée : séparée de la
-        médiathèque Gnomes & Licornes.
+        {brandText('Bibliothèque des médias {app}', 'Bibliothèque des médias')} (images, audio,
+        vidéos). Cloisonnée : séparée de la médiathèque {brandText('{gl}', 'du jeu')}.
       </p>
       {err && (
         <div className="auth-error">
@@ -76,7 +74,7 @@ function MediaLibraryView({ canManage = false }) {
         style={{ background: 'white', border: '1px solid #e5e7eb', borderRadius: 12, padding: 12 }}
       >
         <MediaLibraryMenu
-          title="Médiathèque ForetMap (images, audio, vidéo)"
+          title={`${brandText('Médiathèque {app}', 'Médiathèque')} (images, audio, vidéo)`}
           fetchItems={fetchMediaLibrary}
           fetchUsage={fetchMediaUsage}
           uploadDataUrl={uploadMediaLibrary}

@@ -21,11 +21,13 @@ const {
   loadContextCommentReactions,
   listContextComments,
   softDeleteContextComment,
+  createContextCommentReport,
   CONTEXT_COMMENT_LIMITS,
   makeContextTypeNormalizer,
   resolveReactionToggle,
 } = require('../../lib/shared/contextCommentsCore');
 const { isReportsEnabled } = require('../../lib/settings');
+const { getActor } = require('../../lib/shared/participationGuards');
 
 const router = express.Router();
 
@@ -88,15 +90,6 @@ async function contextExists(contextType, contextId) {
     return !!row;
   }
   return false;
-}
-
-function getActor(glAuth) {
-  const userType = String(glAuth?.userType || '')
-    .trim()
-    .toLowerCase();
-  const userId = String(glAuth?.userId || '').trim();
-  if (!userType || !userId) return null;
-  return { userType, userId };
 }
 
 /**
@@ -299,19 +292,9 @@ router.post(
       'id, context_type, context_id',
     );
     if (!comment) return res.status(404).json({ error: 'Commentaire introuvable' });
-    const duplicate = await queryOne(
-      `SELECT id FROM context_comment_reports
-      WHERE comment_id = ? AND reporter_user_type = ? AND reporter_user_id = ? AND status = 'open' LIMIT 1`,
-      [comment.id, actor.userType, actor.userId],
-    );
-    if (duplicate)
-      return res.status(409).json({ error: 'Signalement déjà envoyé pour ce commentaire' });
-    const created = await execute(
-      `INSERT INTO context_comment_reports (comment_id, reporter_user_type, reporter_user_id, reason, status)
-     VALUES (?, ?, ?, ?, 'open')`,
-      [comment.id, actor.userType, actor.userId, reason],
-    );
-    return res.status(201).json({ ok: true, report_id: created.insertId });
+    const report = await createContextCommentReport(comment.id, actor, reason);
+    if (report.error) return res.status(report.status).json({ error: report.error });
+    return res.status(201).json({ ok: true, report_id: report.reportId });
   }),
 );
 

@@ -1,11 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
-
-import { MediaLibraryMenu } from '../../../components/MediaLibraryMenu.jsx';
+import { MediaLibraryMenu } from '../../../shared/components/MediaLibraryMenu.jsx';
 import { withAppBase } from '../../../shared/appBase.js';
 import { apiGL } from '../../services/apiGL.js';
 import { AutoSaveStatus } from '../../../shared/components/AutoSaveStatus.jsx';
-import { useAppDialogs } from '../../../shared/components/AppDialogsProvider.jsx';
-import { useDebouncedAutoSave } from '../../../shared/hooks/useDebouncedAutoSave.js';
+import { useAutoSavedAdminDocument } from '../../../shared/hooks/useAutoSavedAdminDocument.js';
 import { GLButton } from '../ui/GLButton.jsx';
 import { GLField } from '../ui/GLField.jsx';
 import { GLInput } from '../ui/GLInput.jsx';
@@ -28,70 +25,25 @@ function emptyDraft() {
 }
 
 export function GLIntroAdminPanel() {
-  const { confirm } = useAppDialogs();
-  // `null` tant que le chargement n'a pas abouti — et non un brouillon vide. `emptyDraft()`
-  // au montage servait de référence à l'enregistrement automatique : après un GET en échec,
-  // `loadRevision` n'avançait pas, la référence restait ce brouillon vide, et la première
-  // frappe suffisait à écrire `scenes: []` et des textes vides par-dessus l'intro en base.
-  // Même contrat que `GLHelpContentAdminPanel` et `GLReferenceDocsPanel`.
-  const [draft, setDraft] = useState(null);
-  const [loadRevision, setLoadRevision] = useState(0);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [info, setInfo] = useState('');
-
-  async function load() {
-    setError('');
-    const data = await apiGL('/api/gl/admin/content/intro');
-    setDraft(data || emptyDraft());
-    setLoadRevision((value) => value + 1);
-  }
-
-  useEffect(() => {
-    load().catch((err) => setError(err.message || 'Chargement impossible'));
-  }, []);
+  const { draft, setDraft, busy, error, info, saveStatus, saveError, reload, resetDefaults } =
+    useAutoSavedAdminDocument({
+      request: apiGL,
+      path: '/api/gl/admin/content/intro',
+      parse: (data) => data || emptyDraft(),
+      reloadAfterReset: true,
+      messages: {
+        saved: 'Intro enregistrée.',
+        reset: 'Intro réinitialisée.',
+        confirmReset: () =>
+          'Réinitialiser tous les textes et clés média depuis le modèle par défaut ?',
+      },
+    });
 
   function updateScene(sceneId, patch) {
     setDraft((prev) => ({
       ...prev,
       scenes: prev.scenes.map((scene) => (scene.id === sceneId ? { ...scene, ...patch } : scene)),
     }));
-  }
-
-  const persistIntro = useCallback(async () => {
-    await apiGL('/api/gl/admin/content/intro', 'PUT', draft);
-    setInfo('Intro enregistrée.');
-    return draft;
-  }, [draft]);
-
-  const { status: saveStatus, error: saveError } = useDebouncedAutoSave({
-    value: draft,
-    resetKey: loadRevision,
-    // Aucune écriture tant que l'intro n'a pas été relue avec succès (anti-wipe).
-    enabled: draft != null,
-    onSave: persistIntro,
-  });
-
-  async function resetDefaults() {
-    if (
-      !(await confirm({
-        message: 'Réinitialiser tous les textes et clés média depuis le modèle par défaut ?',
-        confirmLabel: 'Réinitialiser',
-        danger: true,
-      }))
-    )
-      return;
-    setBusy(true);
-    setError('');
-    try {
-      await apiGL('/api/gl/admin/content/intro/reset', 'POST');
-      setInfo('Intro réinitialisée.');
-      await load();
-    } catch (err) {
-      setError(err.message || 'Réinitialisation impossible');
-    } finally {
-      setBusy(false);
-    }
   }
 
   function openPreview() {
@@ -119,10 +71,7 @@ export function GLIntroAdminPanel() {
       <div className="gl-intro-admin">
         {error ? <p className="gl-error">⚠️ {error}</p> : <p className="gl-hint">Chargement…</p>}
         {error ? (
-          <GLButton
-            type="button"
-            onClick={() => load().catch((err) => setError(err.message || 'Chargement impossible'))}
-          >
+          <GLButton type="button" onClick={reload}>
             Réessayer
           </GLButton>
         ) : null}

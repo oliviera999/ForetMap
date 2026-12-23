@@ -1,6 +1,6 @@
 /**
  * Helpers d'affichage purs de la bibliothèque de contenus G&L.
- * Aucun état React ni effet de bord (hors `canUseClipboard` qui lit `navigator`).
+ * Aucun état React ni effet de bord.
  */
 
 export const FILE_STATUS_LABEL = {
@@ -10,11 +10,6 @@ export const FILE_STATUS_LABEL = {
   ok: 'OK',
   error: 'Erreur',
 };
-
-/** Indique si l'API presse-papiers `navigator.clipboard.writeText` est disponible. */
-export function canUseClipboard() {
-  return typeof navigator !== 'undefined' && !!navigator.clipboard?.writeText;
-}
 
 /** Résumé textuel (dry-run) d'une entrée d'analyse. */
 export function previewSummary(entry) {

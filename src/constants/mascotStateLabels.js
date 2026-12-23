@@ -1,8 +1,8 @@
 /**
  * Libellés et liste ordonnée des états d'animation de mascotte (UI éditeur WYSIWYG).
- * @see src/utils/visitMascotState.js
+ * @see src/shared/mascot/visitMascotState.js
  */
-import { VISIT_MASCOT_STATE } from '../utils/visitMascotState.js';
+import { VISIT_MASCOT_STATE } from '../shared/mascot/visitMascotState.js';
 
 /** États canoniques triés alphabétiquement (clés). */
 export const STATE_OPTIONS = Object.values(VISIT_MASCOT_STATE).sort();

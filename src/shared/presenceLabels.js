@@ -1,6 +1,8 @@
 /**
- * Miroir front des constantes `lib/shared/presenceCore.js` (pas d'import CJS ici).
- * Les valeurs doivent rester synchrones avec le cœur serveur.
+ * Présence « en ligne » : évènement, statuts et libellés, communs au navigateur et au serveur.
+ * Seuils, droits et enrichissement des lignes restent côté serveur (`lib/shared/presenceCore.js`).
+ *
+ * Module pur ; `lib/shared/presenceLabels.js` est généré par `npm run sync:shared-cores`.
  */
 export const PRESENCE_STATUS = Object.freeze({
   ONLINE: 'online',

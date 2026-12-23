@@ -7,6 +7,7 @@ import {
   isNotificationActionable,
   notificationActionLabel,
 } from '../../utils/notificationTargets.js';
+import { brandText } from '../../shared/brand/brandText.js';
 
 /**
  * Bandeaux d'état du shell authentifié — déplacés tels quels d'`App.jsx` (lot 6), dans le
@@ -51,8 +52,8 @@ export function AppNoticeBanners({
       {showIosInstallHint && !deferredInstallPrompt && !isStandaloneMode && (
         <div className="fade-in install-ios-banner" role="status" aria-live="polite">
           <span>
-            Pour installer ForetMap sur iPhone ou iPad : ouvre Safari, touche Partager, puis « Sur
-            l’écran d’accueil ».
+            {brandText('Pour installer {app}', 'Pour installer l’application')} sur iPhone ou iPad :
+            ouvre Safari, touche Partager, puis « Sur l’écran d’accueil ».
           </span>
           <button
             type="button"

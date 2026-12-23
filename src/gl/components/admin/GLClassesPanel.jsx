@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { apiGL } from '../../services/apiGL.js';
+import { brandText } from '../../../shared/brand/brandText.js';
 import { AutoSaveStatus } from '../../../shared/components/AutoSaveStatus.jsx';
 import { useAppDialogs } from '../../../shared/components/AppDialogsProvider.jsx';
 import { useDebouncedAutoSave } from '../../../shared/hooks/useDebouncedAutoSave.js';
@@ -145,6 +146,8 @@ export function GLClassesPanel({ classes, onReload }) {
     }
   }
 
+  const groupLabel = brandText('Groupe {app}', 'Groupe lié');
+
   return (
     <section className="gl-admin-section fade-in">
       <h3>Classes</h3>
@@ -170,7 +173,7 @@ export function GLClassesPanel({ classes, onReload }) {
           { key: 'school', label: 'Établissement' },
           { key: 'players', label: 'Joueurs' },
           { key: 'teams', label: 'Équipes' },
-          { key: 'foretmap', label: 'Groupe ForetMap' },
+          { key: 'foretmap', label: groupLabel },
           { key: 'status', label: 'Statut' },
           { key: 'actions', label: 'Actions' },
         ]}
@@ -296,7 +299,7 @@ export function GLClassesPanel({ classes, onReload }) {
                   <span>{policyLabel(item)}</span>
                 </div>
                 <div className="gl-data-card-row">
-                  <span className="gl-data-card-label">Groupe ForetMap</span>
+                  <span className="gl-data-card-label">{groupLabel}</span>
                   <span>{item.foretmap_group_id ? item.foretmap_group_name || 'Lié' : '—'}</span>
                 </div>
                 <div className="gl-data-card-row">

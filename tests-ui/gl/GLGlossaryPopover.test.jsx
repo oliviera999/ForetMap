@@ -45,7 +45,6 @@ describe('GLGlossaryPopover', () => {
 
   afterEach(() => {
     vi.useRealTimers();
-    document.body.classList.remove('gl-glossary-popover-open');
     document.body.style.overflow = '';
   });
 

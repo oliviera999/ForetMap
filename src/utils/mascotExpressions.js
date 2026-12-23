@@ -1,4 +1,4 @@
-import { VISIT_MASCOT_STATE } from './visitMascotState.js';
+import { VISIT_MASCOT_STATE } from '../shared/mascot/visitMascotState.js';
 import {
   MASCOT_EXPRESSION,
   MASCOT_EXPRESSIONS,

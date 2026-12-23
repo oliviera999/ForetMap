@@ -1,6 +1,6 @@
 import { describe, test, expect, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { MediaLibraryMenu } from '../../src/components/MediaLibraryMenu.jsx';
+import { MediaLibraryMenu } from '../../src/shared/components/MediaLibraryMenu.jsx';
 import { pushOverlayClose } from '../../src/shared/platform/overlayHistory.js';
 
 vi.mock('../../src/services/api.js', () => ({

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { brandText } from '../../shared/brand/brandText.js';
 import { apiGL } from '../services/apiGL.js';
 
 const CATEGORY_OPTIONS = [
@@ -70,7 +71,8 @@ export function GLLoreGlossaryView({
     <article className="gl-panel gl-lore-glossary fade-in">
       <h2>Lexique du lore</h2>
       <p className="gl-hint">
-        Vocabulaire narratif de Gnomes &amp; Licornes (distinct du glossaire SVT).
+        {brandText('Vocabulaire narratif de {gl}', 'Vocabulaire narratif du jeu')} (distinct du
+        glossaire SVT).
       </p>
       <div className="gl-glossary-filters" data-gl-tour="lore-glossary-filters">
         <label>

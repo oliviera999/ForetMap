@@ -201,7 +201,7 @@ function announceEquipeEtat(errBody, { silencieux = false } = {}) {
 export const GL_GUEST_BLOCKED_MESSAGE = 'Cette page s’ouvre avec ton compte.';
 
 function glDevUnavailableMessage() {
-  return 'Serveur indisponible — lancez l’API ForetMap (port 3000) ou vérifiez NODE_ENV et le fichier .env.';
+  return 'Serveur indisponible — lancez l’API (port 3000) ou vérifiez NODE_ENV et le fichier .env.';
 }
 
 /** Code d'une erreur levée parce que le serveur n'a pas pu être joint (panne réseau). */
@@ -220,7 +220,8 @@ export function glNetworkFailureMessage({
   session = readSession(),
   dev = import.meta.env.DEV,
 } = {}) {
-  if (dev) return glDevUnavailableMessage();
+  // `import.meta.env.DEV` écrit ici : le message de développement sort du build de production.
+  if (import.meta.env.DEV && dev) return glDevUnavailableMessage();
   if (isTabSession(session)) return GL_PANNE_RESEAU_EQUIPE;
   return networkFailureMessageFor({
     staff: isGlStaffAuth(session?.auth),
@@ -317,7 +318,7 @@ async function apiGLRaw(path, method, body, getToken = getGlToken, options = {})
           errText.includes('expired');
         if (sessionExpired) {
           clearGlSession();
-          const expiredErr = new Error('Session expirée — reconnectez-vous à Gnomes & Licornes.');
+          const expiredErr = new Error('Session expirée — reconnectez-vous.');
           expiredErr.status = 401;
           expiredErr.body = errBody;
           expiredErr.sessionExpired = true;

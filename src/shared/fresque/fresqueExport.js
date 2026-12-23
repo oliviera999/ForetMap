@@ -2,7 +2,7 @@
  * Export image (PNG) d'une fresque : cartes en vignettes, flèches, post-it, titre et, en bas,
  * la bande de crédit OBLIGATOIRE (licence CC BY-NC-ND : le crédit figure sur toute image
  * exportée). `buildExportScene` est pur (testable) ; `renderFresquePng` dessine sur un canvas.
- * Inspiré de `exportPng` du réseau trophique (`src/components/pedago/FoodWebGraph.jsx`).
+ * Inspiré de `exportPng` du réseau trophique (`src/shared/food-web/FoodWebGraph.jsx`).
  */
 
 import {

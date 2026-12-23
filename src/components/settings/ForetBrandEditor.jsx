@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { BRAND_COLOR_KEYS, normalizeBrandCore } from '../../shared/brand/brandThemeCore.js';
+import { normalizeHexInput } from '../../shared/brand/hexColorInput.js';
 import { FORETMAP_BRAND_DEFAULTS } from '../../constants/brand.js';
 
 const COLOR_LABELS = {
@@ -15,13 +16,6 @@ const COLOR_LABELS = {
 
 function isValidHex(value) {
   return /^#[0-9a-f]{6}$/i.test(String(value || '').trim());
-}
-
-function normalizeHexInput(value) {
-  const raw = String(value || '').trim();
-  if (!raw) return '';
-  if (raw.startsWith('#')) return raw.slice(0, 7);
-  return `#${raw}`.slice(0, 7);
 }
 
 /**

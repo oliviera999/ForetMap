@@ -24,7 +24,7 @@ vi.mock('../../src/gl/components/admin/GLChaptersImportExportPanel.jsx', () => (
 vi.mock('../../src/gl/components/ui/GLRichTextEditor.jsx', () => ({
   GLRichTextEditor: () => <div data-testid="stub-rich-text" />,
 }));
-vi.mock('../../src/components/MediaLibraryMenu.jsx', () => ({
+vi.mock('../../src/shared/components/MediaLibraryMenu.jsx', () => ({
   MediaLibraryMenu: () => <div data-testid="stub-media-library" />,
 }));
 vi.mock('../../src/gl/components/GLImageFrameEditor.jsx', () => ({

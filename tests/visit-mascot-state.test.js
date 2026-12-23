@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 async function loadModule() {
-  return import('../src/utils/visitMascotState.js');
+  return import('../src/shared/mascot/visitMascotState.js');
 }
 
 test('resolveVisitMascotState priorise happy sur walking', async () => {

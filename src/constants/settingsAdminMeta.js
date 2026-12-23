@@ -1,3 +1,4 @@
+import { brandText } from '../shared/brand/brandText.js';
 /**
  * Métadonnées d'affichage des réglages admin — extraites de `settings-admin-views.jsx` (O6).
  *
@@ -514,7 +515,7 @@ export const KEY_META = {
     order: 73.6,
   },
   'ui.map.plateau_marker_size_percent': {
-    label: 'Carte / plateau GL — taille des repères (% du plateau, ForetMap + GL)',
+    label: `Carte / plateau GL — taille des repères (% du plateau, ${brandText('{app}', 'application')} + GL)`,
     section: 'modules',
     order: 74,
   },

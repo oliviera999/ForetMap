@@ -2,8 +2,8 @@ import { useEffect, useRef } from 'react';
 import {
   getPeriodicTriggers,
   periodicTriggersSignature,
-} from '../utils/visitMascotCustomBehaviors.js';
-import { resolveTriggerAction, runBehaviorAction } from '../utils/mascotBehaviorEngine.js';
+} from '../shared/mascot/visitMascotCustomBehaviors.js';
+import { resolveTriggerAction, runBehaviorAction } from '../shared/mascot/mascotBehaviorEngine.js';
 
 /**
  * Moteur de comportements ambiants data-driven : joue les déclencheurs `periodic`
