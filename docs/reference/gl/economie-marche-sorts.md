@@ -195,8 +195,7 @@ l'écran « Sortilèges » n'est pas surveillé : enregistrez avant.
 
 ## ⚠️ Points d'attention
 
-- **Plateforme du lycée** : le Marché y est fermé pendant le tour (il se tient à la veillée) et le chapardeur y est
-  coupé pour le chapitre 1, à rallumer avant le plateau 2 si vous le voulez.
+- **Plateforme du lycée** : le Marché y est fermé pendant le tour (il se tient à la veillée).
 - **Un réglage de sort** vaut pour toutes les parties en cours, pas pour une seule.
 - **Plafond et prix** (bourse, sorts, parures) sont à juger après deux séances réelles.
 

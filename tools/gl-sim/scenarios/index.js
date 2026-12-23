@@ -16,6 +16,7 @@ const ensembleUnifie = require('./ensemble-unifie');
 const multiAppareils = require('./multi-appareils');
 const uneMonnaie = require('./une-monnaie');
 const trameEquipe = require('./trame-equipe');
+const uneVoie = require('./une-voie');
 
 const SCENARIOS = Object.freeze([
   ...base.SCENARIOS,
@@ -27,6 +28,7 @@ const SCENARIOS = Object.freeze([
   multiAppareils,
   uneMonnaie,
   trameEquipe,
+  uneVoie,
 ]);
 
 function trouverScenario(id) {

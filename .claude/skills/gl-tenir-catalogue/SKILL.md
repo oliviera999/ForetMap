@@ -65,6 +65,8 @@ Le reste suit seul, car tout lit `IMPORT_ORDER` :
   champ `ressource`.
 - `olu-lignes.json` : moment `premiere_fois` (une ligne par `cle`, liste `PREMIERE_FOIS_CLES` de
   `lib/glTenirOlu.js` ; `seance_escalier` 0 à 6) ; `id` de 48 caractères au plus.
+- `recit-planches.json` : trois moments par monde (`ouverture`, `route`, `camp`) ; une planche porte une
+  scène et son texte, ou une page (`feuillet_code`), jamais les deux (`src/shared/glRecitCore.js`).
 - `reglages-defaut.json` : profils `complet` et `court` seulement ; `pages_par_semaine` (limite
   de veillée unique), `escalier` ; plus de `max_health_points` (ignoré et signalé s'il revient).
 - `trame-ranger.json` (« Le bon rôle », « Le bon pays ») et `trame-adaptations.json` (« Les fils

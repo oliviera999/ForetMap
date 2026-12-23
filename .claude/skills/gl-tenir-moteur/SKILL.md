@@ -118,7 +118,9 @@ Trois écrans, aucune règle : ils rangent ce que le serveur sert. Rien n'y ouvr
   d'`AppGL` (compte d'un élève). Il reçoit le plateau par sa prop `board`
   (`<GLMapView presentation="tenir" />`) et assemble `GLTenirBandeau` (phase, sablier, bourses,
   bouton du tiroir, icône « Relire l'écran »), `GLTenirMoment` (la carte du moment) et
-  `GLTenirTiroir` (cases à venir, réserve, défi, carnet, présences).
+  `GLTenirTiroir` (cases à venir, réserve, défi, présences ; « Lire » y montre la seule liste
+  « À faire tenir » quand plusieurs pages attendent). Une page ouverte est `GLPageFeuille`, par-dessus l'écran : une
+  question ou une péripétie la ferme.
 - **La carte du moment** est une fonction pure : `momentDeLEquipe(entrée)` de
   `src/gl/utils/glTenirMoment.js` rend **un seul** état, le premier vrai de `ETATS_DU_MOMENT`
   (`peripetie`, `main_ailleurs`, `appareil`, `question`, `jet_suspens`, `saisie_des`,
@@ -173,6 +175,16 @@ Trois écrans, aucune règle : ils rangent ce que le serveur sert. Rien n'y ouvr
 - Mises en page : blocs « Écran d'équipe en trois choses », « Mise en page de l'écran
   d'équipe » et « Projection, mode tableau » à la fin de `src/gl/styles/gl-tenir.css`. Points
   de bascule de `src/shared/breakpoints.js` seulement ; pas de `style={{ … }}` nouveau.
+
+## Les pages qui arrivent (chantier « pages », 12/2026)
+
+- **Trouver** (fouille, fiche, défi, sort) et **recevoir** (Passeur, page tenue, offre, prologue) sont deux chemins :
+  une page reçue passe par `recevoirPage` (`lib/glLoreFeuillets.js`), qui n'accorde rien. Un compteur ou un badge
+  nouveau écarte ces sources tant que la page n'est pas lue (`lib/glRewardsMetrics.js`, `lib/glVoyageur.js`).
+- **Au tableau, tour clos ou sans tour**, le compte d'un élève lit et tient (`DEC-179`) ; la tablette d'équipe, non.
+- **Limite de la semaine** : `countPagesSemaine` (`lib/glChasse.js`) compte veillée, défi et fiche, jamais une page reçue.
+- **Prologue** : `lib/glPrologue.js` à l'ouverture, à la clôture, au camp. **Récit** : `lib/glRecit.js` ; la
+  projection joue seule les moments dus, puis la phrase la plus gardée, et ne retient aucun geste.
 
 ## Écrire dans une partie
 

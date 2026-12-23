@@ -5,7 +5,7 @@ description: Garde-fous non négociables de la mouture « Tenir à deux » de Gn
 
 # « Tenir à deux » — garde-fous
 
-Ils priment sur toute autre règle. Source : `docs/GL_TENIR_A_DEUX_REGLES.md` (règles v4.1) § 1,
+Ils priment sur toute autre règle. Source : `docs/GL_TENIR_A_DEUX_REGLES.md` (règles v4.2) § 1,
 et § 0 pour l'ergonomie des écrans d'élève ; l'historique des décisions est dans l'annexe A du
 même document.
 
@@ -100,6 +100,20 @@ classes, `bodyTeacher` écartés), l'aide par onglet (`title`, `body`) et les ch
 catalogues. Une exception se déclare dans `LISTE_BLANCHE` / `LISTE_BLANCHE_CATALOGUES` avec sa
 raison (écran du prof, jeu classique, vitrine, phrase à réécrire par Oliv) ; une exception qui ne
 sert plus fait échouer le test.
+
+## Les pages (règles § 5, § 6 et § 14, chantier « pages », 12/2026)
+
+- **Une page, une voie** (`DEC-175`) : paysage, Passeur, fiche, Trame, prologue ou boîte. Série épuisée : la réussite
+  compte, sans page ; jamais une page prise ailleurs. Un mot du glossaire ne donne pas de page.
+- **Recevoir n'est pas trouver** (`DEC-178`) : « reçue », « lue par le Passeur », « offerte par… », jamais « trouvée »
+  ni « gagnée » ; ni gemme, ni Lumière, ni regard, ni badge.
+- **Une page ne s'ouvre jamais d'office pendant un tour** ; à la veillée, une proposition par jour au plus, et
+  « Plus tard » est toujours là (`DEC-185`).
+- **Le texte de Sélène d'abord**, jamais coupé, jamais sous 55 % d'encre (`DEC-172`, `DEC-182`).
+- **La phrase gardée est privée** : à la projection, ni nom, ni nombre, et à partir de deux élèves (`DEC-186`).
+- **Pas de décompte d'une absence** : « Mes pages » ne montre ni ne compte une page qu'on n'a pas (`DEC-180`).
+- Textes : `src/gl/constants/pageTextes.js` (la feuille, en « vous » et en « tu »), `mesPagesTextes.js` (« Mes
+  pages », la page du soir), `src/shared/glPageEtats.js` (mots d'état), `data/gl/tenir/recit-planches.json`.
 
 ## Le copiste (règles § 1, garde-fou 14)
 

@@ -205,8 +205,6 @@ une Cordée offerte.
   l'élève, pas forcément celle du tour. Un élève absent à un tour, ou mis en retrait pendant ce tour (même un
   instant), n'a pas de ligne pour ce tour.
 - Créer la partie suivante : copier la configuration, composer automatiquement.
-- Avant le plateau 2, si vous le voulez : rallumer l'oiseau chapardeur dans les réglages (coupé pour le chapitre 1 sur
-  la plateforme du lycée).
 
 ## Et sans tablettes ?
 

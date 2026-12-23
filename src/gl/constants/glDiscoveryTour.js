@@ -324,7 +324,7 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
       {
         key: 'recit',
         title: 'Le récit du chapitre',
-        body: 'Ce que le voyage a déjà raconté, dans l’ordre. Reviens-y dès que tu as perdu le fil — c’est fait pour.',
+        body: 'Ce que le voyage a déjà raconté, dans l’ordre. Reviens-y dès que tu veux retrouver le fil — c’est fait pour.',
         bodyTeacher: 'Le récit du chapitre en cours, tel que le lisent les équipes.',
         target: null,
         placement: 'center',

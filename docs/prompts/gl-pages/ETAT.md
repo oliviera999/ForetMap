@@ -31,17 +31,17 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-pages-integration
 | `feuille-1` | ecrans | 2 | `partage-1`, `fonds-1` | fumée | Opus | fusionné (`106115f7b`) |
 | `carnets-1` | ecrans | 2 | `feuille-1` | fumée | Opus | fusionné (`404a16529`) |
 | `recit-1` | projection | 2 | `partage-1`, `donnees-1` | fumée | Opus | fusionné (`6b2a0a3a3`) |
-| `regles-1` | regles | 3 | tous | seuils | Opus | à faire |
+| `regles-1` | regles | 3 | tous | seuils | Opus | fusionné (`fabae518f`) |
 
-Sessions de lot lancées : 8 sur 9. Reprises lancées : 1 sur 3.
+Sessions de lot lancées : 9 sur 9. Reprises lancées : 1 sur 3.
 
 ## Vagues
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 4 / 4 | #903 | `a522f41b2` | 1.287.0 (`082a58355`) | 1.287.0 (servie le 22/12 à 20 h 44) |
-| 2 | 4 / 4 | | | | |
-| 3 | 0 / 1 | | | | |
+| 2 | 4 / 4 | #904 | `8a43c33d9` | 1.288.0 (`9fafba8ac`) | 1.288.0 (servie le 23/12 vers 2 h 28) |
+| 3 | 1 / 1 | | | | |
 
 ## Mesures de départ du banc
 
@@ -84,6 +84,10 @@ Mesuré le 22/12 sur `dfd0a12d2`, `--runs 5 --seed 14`. **Banc vert** : 0 violat
 | 22/12, 23 h 51 | `feuille-1` | `106115f7b` | vert (fumée) | Aucune migration. Captures au téléphone et à la tablette regardées par l'orchestratrice. `test:ui` entier non rejoué après la dernière correction, et seuls 6 fichiers e2e lancés : à couvrir à la clôture. `api.test.js`, 3 échecs ForêtMap (inscription en 400) : instabilité connue des chantiers précédents, présente aussi sans le lot. Budgets : connexion JS 362,5 / 363 Ko, connecté CSS 339,7 / 342 Ko. |
 | 23/12, 0 h 45 | `recit-1` | `6b2a0a3a3` | vert (fumée) | Migration 419, catalogue `recit-planches` (19 planches : 17 scènes, 2 pages). **Les 17 scènes servies en prod ouvertes une à une par l'orchestratrice : Sélène n'y figure pas.** Banc joué avant la fusion de `feuille-1`, qui ne touche pas au moteur : à rejouer à la clôture. `npm test` : 4 échecs `remote-media` ; `api.test.js` échoue si la base de test a déjà servi plusieurs fois. Connexion JS 362,5 / 363 Ko. |
 | 23/12, 1 h 37 | `carnets-1` | `404a16529` | vert (fumée) | Aucune migration. **Accès élargi, relu par l'orchestratrice** : `GET /api/gl/lore/feuillets/:code` accepte le jeton d'une tablette, pour les seules pages trouvées par son équipe dans sa partie ; sinon 404, sans prénom ni aperçu ; testé. Captures au téléphone regardées. Connecté CSS 337,6 / 342 Ko. Clôture de la vague 2 lancée. |
+| 23/12, 2 h 20 | clôture de la vague 2 | `c52347a62` | vert | `npm test` 8 045 verts (4 échecs `remote-media`, verts hors de `.claude/`), `test:ui` 8 448, `test:content` 333, e2e G&L 112 verts et 12 ignorés, budgets tenus (connexion JS 362,5 / 363 Ko). `ensemble-unifie` identique au départ, chapitre par chapitre. `multi-appareils`, une passe : carnets 60 %, écart L-G -1,83, `partGnomes` manqué. Non lancés : `a11y.spec.js` et les e2e hors `gl-*`. |
+| 23/12, 11 h 30 | `regles-1` | `fabae518f` | vert (seuils) | Aucune migration. `ensemble-unifie` identique avant et après le lot. `multi-appareils`, 8 passes de chaque côté : `partGnomes` sort des attendus 5 fois sur 8 sans le chantier, 6 sur 8 avec ; écart L-G dans le bruit ; badges de lecture 33,2 contre 31,0 : pas de baisse. Nouveau scénario `une-voie` : aucune page hors de sa voie. Maillon réparé : une fiche validée depuis « La nature » donne sa page même à un élève connecté avant la partie (accès à la partie contrôlé par le serveur, relu). `DEC-189` ajouté en cours de lot, après le banc (affichage seul). `npm test` non rejoué en entier après : au vérificateur. Vérificateur lancé. |
+| 23/12, 12 h 13 | vérificateur, après `regles-1` | `c2b5d32f5` | vert | `npm test` 8 041 verts (4 échecs `remote-media`, verts hors de `.claude/`, identiques sur la version en prod), `test:ui` 8 447, `test:content` 335, build et budgets tenus (connexion JS 362,5 / 363 Ko). `ensemble-unifie` identique au départ sur les 8 lignes. `multi-appareils`, une passe : carnets 20 %, écart L-G 0,01, 0 réponse 500, `partGnomes` manqué (comme 5 passes sur 8 sans le chantier). `une-voie` : comptes exacts aux quatre mondes. Clôture de la vague 3 lancée. |
+| 23/12, 13 h 35 | clôture de la vague 3 | `cb2a53d81` | vert | `npm test` 8 056 verts (4 échecs `remote-media`, verts hors de `.claude/`), `test:ui` 8 447, `test:content` 335, e2e G&L 112 verts, 12 ignorés, 1 instable, budgets tenus (connexion JS 362,5 / 363 Ko). `ensemble-unifie` identique au départ sur les 8 lignes. `multi-appareils`, une passe : carnets 80 %, écart L-G -1,85, attendus manqués voile et carnet. `DEC-190` ajouté ensuite (texte seul) : contrôles d'écran, de contenu, build et e2e de l'aide rejoués ; ni le banc, ni le reste de `npm test`. **Instable, aussi sur la version en prod** : `gl-tenir-erreur-olu.spec.js:60` (« La bêtise du jour »). Non lancés : `a11y.spec.js` et les e2e hors `gl-*`. |
 
 ## Contrôle de la prod, vague 1 (22/12, 21 h 20, lecture seule)
 
@@ -98,12 +102,22 @@ Mesuré le 22/12 sur `dfd0a12d2`, `--runs 5 --seed 14`. **Banc vert** : 0 violat
 - Écart de schéma signalé, déjà connu et hors chantier : index `visit_tutorials.idx_visit_tutorials_active_sort`.
 - Sauvegarde du 22/12 à 3 h. Aucune écriture en prod n'a été nécessaire.
 
+## Contrôle de la prod, vague 2 (23/12, 9 h 15, lecture seule)
+
+- v1.288.0, révision `9fafba8ac`, schéma 419 sans attente ; `https://gl.olution.info/` répond 200 ; 20 catalogues sans écart.
+- `recit-planches` synchronisé à 2 h 28 : 19 planches, toutes actives (17 scènes, 2 pages), aucune écartée ; réparties 7, 4, 3 et 5 par monde. `ep-IV-01` et `ep-IV-08` sont en base et actives.
+- `gl_game_recit_moments` vide : aucune partie n'a joué depuis. Les parties de la classe 601 n'ont pas été touchées, et aucune partie n'a été créée : le récit n'a donc pas été vu en prod, seulement au banc et en e2e.
+- Aucun arrêt brutal du serveur sur 48 h. Seul écart de schéma : l'index `visit_tutorials` déjà connu.
+- Sauvegarde du 23/12 à 3 h, 23 minutes avant la fusion. Aucune écriture en prod n'a été nécessaire.
+
 ## Questions pour Oliv
 
 | Heure | Erreur ou question | Options | Recommandation | Réponse |
 | --- | --- | --- | --- | --- |
 | 22/12, 18 h | `donnees-1` : le banc refuse le mot interdit « corbeau », servi à l'appareil de l'élève (champ technique `modeApparition`, non affiché) avec la page `ep-I-02`. Seule page concernée en prod, où c'est déjà le cas depuis le 22/12. | 1. Ne plus servir ce champ à l'élève (reprise de `voies-1`) ; 2. changer la valeur d'`ep-I-02` par migration ; 3. tolérer le champ dans le banc | 1 | Option 1 (`DEC-188`), transmise à `voies-1` en cours de lot |
 | 22/12, 18 h | `ep-IV-02` : le fichier SQL du kit est absent du dépôt (`.gitignore`, `*.sql`) ; la phrase est reprise de `DEC-187`. | Garder « j'ai vu très loin une colline entière de la couleur… », ou fournir le texte exact | Garder | Phrase gardée telle quelle (`DEC-188`) |
+| 23/12, matin | `carnets-1` : « Lisez-la : elle ne pâlira plus. » s'affiche aux deux équipes dans « Les pages de la caravane ». | 1. L'afficher seulement à l'équipe qui doit lire ; 2. laisser tel quel | 1 | Option 1, transmise à `regles-1` en cours de lot |
+| 23/12, 12 h 30 | Visite guidée et aide de « L'histoire » : « Reviens-y dès que tu as perdu le fil » porte un mot interdit. | 1. « dès que tu veux retrouver le fil » ; 2. garder | 1 | Option 1 (`DEC-190`), faite à la clôture de la vague 3 |
 
 ## À poser en prod
 
@@ -131,9 +145,13 @@ Mesuré le 22/12 sur `dfd0a12d2`, `--runs 5 --seed 14`. **Banc vert** : 0 violat
 - `recit-1`, à trancher : la légende des jetons ne dit pas le pointillé doré ; proposition « · doré : une piste ».
 - `recit-1`, à savoir : `ep-IV-01` et `ep-IV-08` gardent des apostrophes droites, visibles en grand ; chaque scène du récit porte la petite étoile de Gemini en bas à droite ; sur la scène de la lande (plateau 3, en route), des acacias de savane se voient au loin.
 - `recit-1`, à faire : chronométrer l'ouverture du monde 1 lue devant une classe (estimée à deux minutes).
-- `carnets-1`, **à trancher** : dans « Les pages de la caravane », « Aucune page n'attend votre lecture. » peut être suivi de pages marquées « Attend d'être lue par les Licornes. Lisez-la : elle ne pâlira plus. » : on ne sait plus qui doit lire (`docs/captures/gl-pages/carnets-1/apres/compte-pages-de-la-caravane-390x844.jpg`).
+- `carnets-1`, **tranché le 23/12, confié à `regles-1`** : dans « Les pages de la caravane », « Aucune page n'attend votre lecture. » peut être suivi de pages marquées « Attend d'être lue par les Licornes. Lisez-la : elle ne pâlira plus. » : on ne sait plus qui doit lire (`docs/captures/gl-pages/carnets-1/apres/compte-pages-de-la-caravane-390x844.jpg`).
 - `carnets-1` : textes [C] des § 4 à 6 de `sources/textes.md` ; ceux du § 5 disent « vous » à côté de « tu » sur le compte d'un élève.
 - `carnets-1` : « D'autres pages dorment encore dans ce monde. » s'affiche même quand l'élève les a toutes ; le titre de page « À la classe qui vient » (corpus) contient « classe », mot écarté des écrans d'élève.
+- `carnets-1` et `regles-1`, livré (`DEC-189`) ; à savoir : l'équipe qui a trouvé une page la protège aussi en la relisant, et plus rien à l'écran ne le lui dit.
+- `regles-1` : visite guidée, « Reviens-y dès que tu as perdu le fil » portait un mot interdit : **changé le 23/12** (`DEC-190`) ; `ep-I-02` s'intitule « Le corbeau », lu dans « Mes pages » ; section neuve du guide du maître du jeu, « Les pages de Sélène : d'où elles viennent, qui les a ». Onze planches avant / après : `docs/captures/gl-pages/regles-1/avant-apres/`.
+- `regles-1`, défauts vus et non corrigés : pendant une fouille, toucher une pierre du chemin ne fouille pas et ne dit rien ; console, « Le récit » et « Ouverture » se lisent collés ; téléphone, le rouleau s'ouvre par-dessus la fiche et « Fermer » se superpose à son texte.
+- **Vu hors du chantier** : `npm test` ne compte pas toujours tous les tests ; `--test-force-exit` coupe la fin de `fresque-core.test.js` (30 tests comptés sur 52 ; 52 sur 52 verts sans cette option). D'autres fichiers sont peut-être coupés : non cherché.
 - **Vu hors du lot, déjà là avant** : quand plusieurs appareils jouent au même instant sur un serveur chargé, un jet de dé ou une fouille peut rendre « Erreur serveur » (interblocage MySQL, trois essais épuisés). L'élève relance. Aucun lot de ce chantier ne le corrige : à décider par Oliv.
 
 ### À vérifier par l'orchestratrice après la vague 1
