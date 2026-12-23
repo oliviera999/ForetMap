@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useRef } from 'react';
 import { apiGL } from '../services/apiGL.js';
 import { useAdminCrud } from '../../shared/hooks/useAdminCrud.js';
 
@@ -11,9 +11,22 @@ import { useAdminCrud } from '../../shared/hooks/useAdminCrud.js';
  * autosave débouncé, états loading/error/info) vit dans le hook partagé, que
  * ForetMap peut désormais consommer avec son propre transport.
  *
- * Options et valeur de retour identiques à `useAdminCrud`, sans `request`.
+ * Options et valeur de retour identiques à `useAdminCrud`, sans `request`, avec en plus
+ * `onWritten` : appelé après chaque écriture réussie, y compris celle d'une fiche déjà quittée
+ * (`onSaved` ne vaut que pour la fiche ouverte).
  */
-export function useGlAdminCrud(options) {
-  const request = useCallback((path, method, body) => apiGL(path, method, body), []);
+export function useGlAdminCrud({ onWritten, ...options }) {
+  const onWrittenRef = useRef(onWritten);
+  onWrittenRef.current = onWritten;
+  const request = useCallback((path, method, body) => {
+    const reply = apiGL(path, method, body);
+    if (method && method !== 'GET') {
+      Promise.resolve(reply).then(
+        () => onWrittenRef.current?.(),
+        () => {},
+      );
+    }
+    return reply;
+  }, []);
   return useAdminCrud({ ...options, request });
 }
