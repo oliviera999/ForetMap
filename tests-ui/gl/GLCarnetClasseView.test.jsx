@@ -52,7 +52,7 @@ function chasseWith(extra = {}) {
 }
 
 describe('GLCarnetClasseView', () => {
-  test('liste les pages (indice, état, découvreuse, tenue par, pâlissement) ; « Lire » seulement sur une page trouvée', () => {
+  test('liste les pages (indice, état, découvreuse, tenue par) ; « Lire » seulement sur une page trouvée ; aucun pourcentage', () => {
     const chasse = chasseWith();
     const { container } = render(<GLCarnetClasseView chasse={chasse} />);
     // DEC-113 / DEC-118 : « Les pages de la caravane », un compteur à un seul sens.
@@ -62,9 +62,9 @@ describe('GLCarnetClasseView', () => {
     );
     expect(container.textContent).not.toMatch(/Carnet de la caravane/);
     expect(screen.getByText('Là où le vent se pose')).toBeInTheDocument();
-    expect(screen.getByText(/dort encore/)).toBeInTheDocument();
+    expect(screen.getByText(/dort$/)).toBeInTheDocument();
     expect(screen.getByText(/trouvée par Gnomes A/)).toBeInTheDocument();
-    expect(screen.getByText(/pâlie à 20 %/)).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/%/);
     expect(screen.getByText(/tenue par Gnomes A/)).toBeInTheDocument();
     const lire = screen.getAllByRole('button', { name: 'Lire' });
     expect(lire).toHaveLength(2);
@@ -72,6 +72,103 @@ describe('GLCarnetClasseView', () => {
     expect(chasse.ouvrir).toHaveBeenCalledWith('z2', null);
     expect(container.textContent).not.toMatch(FORBIDDEN);
     expect(container.querySelector('polygon')).toBeNull();
+  });
+
+  describe('les trois parties (DEC-181)', () => {
+    const page = (zoneKey, etat, plus = {}) => ({
+      zoneKey,
+      etat,
+      indice: `L’indice de ${zoneKey}`,
+      titre: ['trouvee', 'reparee', 'tenue'].includes(etat) ? `La page ${zoneKey}` : null,
+      attendUnLecteur: ['trouvee', 'reparee'].includes(etat),
+      protegee: false,
+      trouveePar: null,
+      tenuePar: null,
+      ...plus,
+    });
+    const G = { id: 1, name: 'Gnomes A', type: 'gnome' };
+    const G2 = { id: 3, name: 'Gnomes B', type: 'gnome' };
+    const L = { id: 2, name: 'Licornes A', type: 'unicorn' };
+    const pages = [
+      page('dort', 'endormie'),
+      page('piste', 'revelee'),
+      page('pale', 'palie'),
+      page('deG', 'trouvee', { trouveePar: G }),
+      page('deG2', 'reparee', { trouveePar: G2 }),
+      page('deL', 'trouvee', { trouveePar: L }),
+      page('tenue', 'tenue', { trouveePar: G, tenuePar: L }),
+    ];
+    const chasse = (liste = pages, plus = {}) =>
+      chasseWith({
+        carnet: { total: liste.length, tenues: 1, trouvees: 4, pages: liste, ...plus },
+      });
+    const titres = (partie) =>
+      [...screen.getByTestId(partie).querySelectorAll('li strong')].map((e) => e.textContent);
+
+    test('ce que l’équipe peut lire d’abord, puis ce que son peuple a trouvé ; les indices ; les tenues repliées', () => {
+      const c = chasse();
+      const { container } = render(<GLCarnetClasseView chasse={c} equipe={G} />);
+      expect(titres('gl-carnet-partie-a-tenir')).toEqual([
+        'La page deL',
+        'La page deG',
+        'La page deG2',
+      ]);
+      expect(titres('gl-carnet-partie-a-chercher')).toEqual([
+        'L’indice de dort',
+        'L’indice de piste',
+        'L’indice de pale',
+      ]);
+      expect(titres('gl-carnet-partie-tenues')).toEqual(['La page tenue']);
+      expect(screen.getByTestId('gl-carnet-partie-tenues')).not.toHaveAttribute('open');
+      expect(screen.getByTestId('gl-carnet-partie-tenues')).toHaveTextContent('1 page tenue');
+      const ligne = (titre) => screen.getByText(titre).closest('li');
+      expect(ligne('L’indice de piste')).toHaveTextContent('dort · une piste sur le paysage');
+      expect(ligne('L’indice de pale')).toHaveTextContent('Les Gnomes savent la réparer.');
+      expect(ligne('La page deL')).not.toHaveTextContent('Attend');
+      // Notre page : qui l'attend, et ce qu'on gagne à la relire. Celle d'une autre équipe : l'attente.
+      expect(ligne('La page deG')).toHaveTextContent('Attend d’être lue par les Licornes.');
+      expect(ligne('La page deG')).toHaveTextContent('Lisez-la : elle ne pâlira plus.');
+      expect(ligne('La page deG2')).toHaveTextContent('Attend d’être lue par les Licornes.');
+      expect(ligne('La page deG2')).not.toHaveTextContent('Lisez-la');
+      // Toute page trouvée ou tenue s'ouvre ; aucune page à chercher.
+      expect(container.querySelectorAll('li button')).toHaveLength(4);
+      expect(
+        screen.getByTestId('gl-carnet-partie-a-chercher').querySelectorAll('button'),
+      ).toHaveLength(0);
+      expect(container.textContent).not.toMatch(FORBIDDEN);
+    });
+
+    test('déjà lue par l’équipe : rien ne lui redemande de la lire ; vu des Licornes, les Gnomes sont attendus', () => {
+      const lue = [
+        page('deG', 'trouvee', { trouveePar: G, protegee: true }),
+        page('deL', 'trouvee', { trouveePar: L }),
+      ];
+      const { rerender } = render(<GLCarnetClasseView chasse={chasse(lue)} equipe={G} />);
+      expect(screen.queryByText('Lisez-la : elle ne pâlira plus.')).toBeNull();
+      rerender(<GLCarnetClasseView chasse={chasse(lue)} equipe={L} />);
+      expect(titres('gl-carnet-partie-a-tenir')).toEqual(['La page deG', 'La page deL']);
+      expect(screen.getByText('Attend d’être lue par les Gnomes.')).toBeInTheDocument();
+    });
+
+    test('rien à faire tenir : la phrase, et pas de partie vide', () => {
+      render(<GLCarnetClasseView chasse={chasse([page('dort', 'endormie')])} equipe={L} />);
+      expect(screen.getByText('Aucune page n’attend votre lecture.')).toBeInTheDocument();
+      expect(screen.queryByTestId('gl-carnet-partie-tenues')).toBeNull();
+    });
+
+    test('« tenir » pas encore ouvert : la page trouvée se lit, personne n’est attendu', () => {
+      const fermee = [page('deG', 'trouvee', { trouveePar: G, attendUnLecteur: false })];
+      render(<GLCarnetClasseView chasse={chasse(fermee)} equipe={L} />);
+      expect(titres('gl-carnet-partie-a-tenir')).toEqual(['La page deG']);
+      expect(screen.queryByText(/Attend d’être lue/)).toBeNull();
+    });
+
+    test('la liste courte du geste « Lire » : ces pages-là, rien d’autre', () => {
+      render(<GLCarnetClasseView chasse={chasse()} equipe={L} aTenirSeulement />);
+      expect(screen.getByRole('heading', { name: 'À faire tenir' })).toBeInTheDocument();
+      expect(titres('gl-carnet-a-tenir')).toEqual(['La page deG', 'La page deG2']);
+      expect(screen.queryByTestId('gl-carnet-classe')).toBeNull();
+    });
   });
 
   test('M8 : la semaine de veillée de l’élève — « encore N pages », puis la semaine pleine ; rien pour le prof', () => {

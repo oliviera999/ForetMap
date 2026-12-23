@@ -132,7 +132,7 @@ test.describe('GL — projection, mode tableau', () => {
     // Le carnet de la classe en jetons : l'état en mots pour un lecteur d'écran, jamais un indice.
     const jetons = page.getByTestId('gl-projection-jeton');
     expect(await jetons.count()).toBeGreaterThan(0);
-    await expect(jetons.first().getByRole('img')).toHaveAttribute('aria-label', 'dort encore');
+    await expect(jetons.first().getByRole('img')).toHaveAttribute('aria-label', 'dort');
     await expect(page.getByTestId('gl-projection-carnet')).not.toContainText('Là où');
     // Rien à toucher pendant le jeu : les cases du plateau elles-mêmes ne sont plus des boutons.
     // Seule exception (lot ecrans-5) : « Activer le son », touché une fois sur le poste.

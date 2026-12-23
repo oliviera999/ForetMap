@@ -208,12 +208,17 @@ test.describe('GL — défis de la Trame', () => {
     await expect(reussi).toBeVisible();
     await expect(reussi).not.toContainText(/gemme|cœur/i);
     await expect(reussi).toBeInViewport();
-    await expect(reussi).toContainText('une page de veillée se révèle sur le paysage');
-    await expect(reussi).toContainText('trouvez-la !');
+    // La page gagnée est nommée, et s'ouvre sur la tablette de l'équipe (`DEC-183`).
+    await expect(reussi).toContainText('Une page rejoint votre carnet');
     await page.screenshot({ path: 'docs/captures/tenir-v2/defis-retisser-reussi.png' });
     await page.screenshot({
       path: 'docs/captures/gl-recette/veillee-1/defi-apres-verification-1024.png',
     });
+    await reussi.getByRole('button', { name: 'Lire la page' }).click();
+    const pageGagnee = page.getByTestId('gl-page-feuille');
+    await expect(pageGagnee.getByRole('button', { name: 'Dénouez la ficelle' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(pageGagnee).toHaveCount(0);
     // Retour à la veillée : le niveau suivant s'est ouvert.
     await page.getByRole('button', { name: 'Retour aux défis' }).click();
     await expect(page.getByTestId('gl-defis')).toBeVisible();
@@ -359,7 +364,9 @@ test.describe('GL — défis de la Trame', () => {
     await tel.getByTestId(`gl-trame-prediction-${touchee.code}-${juste(touchee.code)}`).click();
     await verifier(tel);
     await expect(tel.getByTestId('gl-defi-reussi')).toBeVisible();
-    await expect(tel.getByTestId('gl-defi-reussi')).toContainText('page de veillée');
+    await expect(tel.getByTestId('gl-defi-reussi')).toContainText(
+      /^Défi réussi\. (Une page rejoint ton carnet|La Trame se resserre)/,
+    );
     await telephone.close();
 
     // --- Le prof : onglet « Défis », suivi par élève, lancer pour une équipe (1920×1080) -----

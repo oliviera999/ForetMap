@@ -231,14 +231,14 @@ describe('GLTenirTiroir', () => {
   });
 
   describe('geste « Lire » : le panneau s’ouvre sur le carnet, et sur lui seul', () => {
-    test('le carnet, « Lire » ouvre une page ; ni cases, ni réserve, ni badges autour', () => {
+    test('le carnet, « Lire » ouvre une page ; ni cases, ni réserve, ni badges autour', async () => {
       render(tiroir({ section: 'carnet' }));
       const panneau = screen.getByRole('dialog', { name: NOM_DU_PANNEAU_DE_LECTURE });
       expect(NOM_DU_PANNEAU_DE_LECTURE).toBe('Les pages de la caravane');
       expect(panneau).toHaveAttribute('data-section', 'carnet');
       const carnet = screen.getByTestId('gl-tenir-tiroir-carnet');
       expect(carnet).toHaveFocus();
-      expect(within(carnet).getByTestId('gl-carnet-classe')).toHaveTextContent('Le fennec');
+      expect(await within(carnet).findByTestId('gl-carnet-classe')).toHaveTextContent('Le fennec');
       fireEvent.click(within(carnet).getByRole('button', { name: 'Lire' }));
       expect(chasse.ouvrir).toHaveBeenCalledWith('z1', null);
       for (const absent of [
@@ -258,10 +258,10 @@ describe('GLTenirTiroir', () => {
       expect(within(panneau).queryByRole('heading', { name: 'L’équipe' })).toBeNull();
     });
 
-    test('sans le droit de lire (défaut) : le carnet se consulte, sans « Lire »', () => {
+    test('sans le droit de lire (défaut) : le carnet se consulte, sans « Lire »', async () => {
       render(tiroir({ section: 'carnet', peutLire: undefined }));
       const carnet = screen.getByTestId('gl-tenir-tiroir-carnet');
-      expect(within(carnet).getByTestId('gl-carnet-classe')).toBeInTheDocument();
+      expect(await within(carnet).findByTestId('gl-carnet-classe')).toBeInTheDocument();
       expect(within(carnet).queryByRole('button', { name: 'Lire' })).toBeNull();
     });
 
@@ -327,10 +327,12 @@ describe('GLTenirTiroir', () => {
     expect(screen.queryByTestId('gl-tenir-tiroir-carnet')).toBeNull();
   });
 
-  test('poste du prof, geste « Lire » : le carnet, avec « Lire »', () => {
+  test('poste du prof, geste « Lire » : le carnet, avec « Lire »', async () => {
     render(tiroir({ auPoste: true, tablette: true, section: 'carnet' }));
     expect(
-      within(screen.getByTestId('gl-tenir-tiroir-carnet')).getByRole('button', { name: 'Lire' }),
+      await within(screen.getByTestId('gl-tenir-tiroir-carnet')).findByRole('button', {
+        name: 'Lire',
+      }),
     ).toBeInTheDocument();
   });
 

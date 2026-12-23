@@ -50,7 +50,9 @@ describe('carnet de la classe : indice en entier', () => {
   });
 
   test('aucune troncature dans les styles du carnet (ni points de suspension, ni lignes limitées)', () => {
-    const css = readFileSync('src/gl/styles/gl-tenir.css', 'utf8');
+    const css = ['gl-tenir', 'gl-carnets']
+      .map((f) => readFileSync(`src/gl/styles/${f}.css`, 'utf8'))
+      .join('\n');
     const blocs =
       css.match(/\.gl-(?:carnet-page|carnet-classe|projection__carnet)[^{]*\{[^}]*\}/g) || [];
     expect(blocs.length).toBeGreaterThan(3);

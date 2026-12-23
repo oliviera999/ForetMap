@@ -54,6 +54,19 @@ describe('GLDefisEntree — la veillée en plein écran', () => {
     expect(screen.queryByTestId('gl-defis-plein')).toBeNull();
   });
 
+  test('une page ouverte par-dessus : Échap ne quitte pas la veillée (DEC-183)', async () => {
+    render(<GLDefisEntree gameId={7} />);
+    fireEvent.click(screen.getByTestId('gl-defis-entree-bouton'));
+    await waitFor(() => screen.getByTestId('gl-defis-plein'));
+    const feuille = document.body.appendChild(document.createElement('div'));
+    feuille.className = 'gl-page-feuille';
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.getByTestId('gl-defis-plein')).toBeInTheDocument();
+    feuille.remove();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByTestId('gl-defis-plein')).toBeNull();
+  });
+
   test('sans partie, aucune entrée', () => {
     const { container } = render(<GLDefisEntree gameId={null} />);
     expect(container.firstChild).toBeNull();

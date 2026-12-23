@@ -114,8 +114,9 @@ par chapitre). Au palier (100), le voile recule et la jauge repart à zéro. La 
 
 ### Le carnet de la classe
 
-Le carnet liste les pages cachées du plateau (8 aux plateaux 1 et 2, 10 aux plateaux 3 et 4), avec leur indice et leur
-état : la page dort, révélée, trouvée, tenue, pâlie, réparée ; et pour chacune, qui l'a révélée, trouvée et tenue.
+Le carnet liste les pages cachées du plateau (8 aux plateaux 1 et 2, 10 aux plateaux 3 et 4), en
+trois parties : « À faire tenir » (ce que l'équipe peut lire maintenant), « À chercher » (l'indice de chaque page qui
+dort) et « Tenues », repliée. Une page trouvée dit par quelle équipe ; elle s'ouvre d'un toucher.
 Une page est **tenue à deux** quand une équipe de l'autre peuple l'ouvre et répond juste à sa question de lecture :
 chaque lecteur présent gagne une gemme ; l'équipe qui l'a trouvée ne gagne rien de plus. Une page tenue reste lisible
 par tous. **Le carnet complet** (toutes les pages tenues) donne une gemme à toute la classe et fait reculer le voile,
@@ -123,8 +124,13 @@ une seule fois. En marge, les Lettres validées des élèves.
 
 Chaque élève garde aussi son **carnet personnel** (« Mes pages ») : les pages de son équipe, et celles que la classe
 partage (lues par le Passeur, tenues par la caravane, offertes par une autre équipe, arrivées avec le prologue), même
-s'il était absent. Il le suit d'un chapitre à l'autre. Recevoir une page ne donne rien : ni gemme, ni badge. Trois
-filtres : « Toutes », « Trouvées », « Endormies » (les pages qui dorment encore ; rien n'y est dit « verrouillé »).
+s'il était absent. Il le suit d'un chapitre à l'autre. Recevoir une page ne donne rien : ni gemme, ni badge. Ses
+pages sont rangées par monde, le monde en cours ouvert ; une page arrivée depuis sa dernière visite est dite
+« neuve », une page pas encore lue « à lire », et sa phrase gardée se relit sous le titre. Les pages qu'il n'a pas ne
+sont ni montrées ni comptées. Le prof, lui, garde toutes les pages et choisit l'équipe dont il lit l'avancée.
+
+**La page du soir.** À la veillée, « Mon sac » propose au plus une page par jour : la plus ancienne que l'élève n'a
+pas lue, le prologue d'abord. Il l'ouvre, ou touche « Plus tard » ; jamais pendant un tour.
 
 **Les pages d'ouverture.** Quelques pages ne se méritent pas : elles posent la situation (la boîte confiée à la
 classe, le pacte du seuil…). Chaque équipe les reçoit au démarrage de la partie, sans question et sans coût. Une case de la fiche de chaque page, dans l'éditeur du carnet de Sélène (onglet « Contenus »), la fait entrer ou

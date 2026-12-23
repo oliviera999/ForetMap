@@ -184,7 +184,7 @@
   border-bottom-color: var(--gl-chene-ombre);
   color: var(--gl-parchemin);
 }
-.gl-table .gl-tenir-tiroir__tete h2 {
+.gl-table .gl-tenir-tiroir__tete :is(h2, .gl-btn--ghost:not(:hover)) {
   color: var(--gl-parchemin);
 }
 .gl-table .gl-tenir-tiroir__corps {
@@ -1050,7 +1050,7 @@
   --gl-filet: var(--gl-nuit-filet);
 }
 .gl-table[data-nuit='true'] .gl-tenir-tiroir__tete,
-.gl-table[data-nuit='true'] .gl-tenir-tiroir__tete h2 {
+.gl-table[data-nuit='true'] .gl-tenir-tiroir__tete :is(h2, .gl-btn--ghost:not(:hover)) {
   color: var(--gl-nuit-texte);
 }
 .gl-table[data-nuit='true'] .gl-tenir-ecran__plateau .gl-board,

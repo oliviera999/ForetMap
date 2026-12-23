@@ -402,6 +402,20 @@ describe('Le texte simple, les replis, la pâleur', () => {
     expect(papier.style.getPropertyValue('--feuille-opacite')).toBe('0.55');
     expect(screen.getByTestId('gl-page-encre')).not.toHaveTextContent('…');
   });
+
+  test('le pourcentage reste au prof : un élève et une équipe lisent une phrase, sans chiffre', () => {
+    const pale = page({ luParMoi: true, effacementPct: 40 });
+    const { unmount } = ouvrir({ feuillet: pale });
+    expect(screen.getByText('Cette page a pâli pour ton équipe.')).toBeInTheDocument();
+    unmount();
+    etat.auth = TABLETTE;
+    const tablette = ouvrir({ feuillet: pale, premiereFois: false });
+    expect(screen.getByText('Cette page a pâli pour votre équipe.')).toBeInTheDocument();
+    tablette.unmount();
+    etat.auth = PROF;
+    ouvrir({ feuillet: pale });
+    expect(screen.getByText('Cette page a pâli pour votre équipe (40 %).')).toBeInTheDocument();
+  });
 });
 
 describe('Sortir', () => {

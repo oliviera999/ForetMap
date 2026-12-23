@@ -80,7 +80,8 @@ export function GLDefisEntree({
     if (!ouvert) return undefined;
     fermerRef.current?.focus?.();
     const onKey = (event) => {
-      if (event.key === 'Escape') fermer();
+      // Une page gagnée, ouverte par-dessus, se ferme d'abord : Échap ne quitte pas la veillée.
+      if (event.key === 'Escape' && !document.querySelector('.gl-page-feuille')) fermer();
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);

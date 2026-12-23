@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useOverlayHistoryBack } from '../../../shared/platform/useOverlayHistoryBack.js';
 import { GLButton } from '../ui/GLButton.jsx';
 import { GLRewardsPanel } from '../GLRewardsPanel.jsx';
-import { GLCarnetClasseView } from './GLCarnetClasseView.jsx';
+import { GLCarnetClasseViewADemande } from '../glMorceauxADemande.js';
+import { GLMonteQuandOuvert } from '../../utils/lazyAvecReprise.jsx';
 import { GLBestiairePanel } from './GLBestiairePanel.jsx';
 import { GLPresencePanel } from './GLPresencePanel.jsx';
 import { GLDefisCasePanel } from './GLDefisCasePanel.jsx';
@@ -33,6 +34,8 @@ export const TITRE_ROLES_DU_JOUR_TIROIR = 'Les rôles du jour';
 
 /** Nom du panneau de lecture (geste « Lire ») pour un lecteur d'écran (DEC-113). */
 export const NOM_DU_PANNEAU_DE_LECTURE = 'Les pages de la caravane';
+/** Le même panneau, quand plusieurs pages attendent une lecture (`DEC-180`). */
+export const NOM_DU_PANNEAU_A_TENIR = 'À faire tenir';
 
 /**
  * Tiroir « L'équipe » de l'écran d'équipe (« Tenir à deux », écrans de séance) : fermé par
@@ -44,8 +47,9 @@ export const NOM_DU_PANNEAU_DE_LECTURE = 'Les pages de la caravane';
  *
  * Le carnet de la caravane **n'y est plus** : les indices des pages qui dorment sont dans la
  * carte de fouille et, hors du tour, sous la carte d'attente (`GLIndicesCaravane`). Reste la
- * **lecture** d'une page trouvée, qui est un geste du tour : `section="carnet"` (geste « Lire »
- * de la carte du moment, lui seul) ouvre le même panneau sur le carnet, et sur lui seul.
+ * **lecture** d'une page trouvée, qui est un geste du tour (« Lire », lui seul) : le même panneau
+ * s'ouvre sur la liste courte des pages à faire tenir (`section="a-tenir"`), ou sur toutes les
+ * pages (`section="carnet"`). La page ouverte est rendue par l'écran d'équipe, par-dessus.
  *
  * Rien n'est rendu tant qu'il est fermé : ses panneaux ne lisent le serveur qu'à l'ouverture.
  * « Fermer », Échap ou le retour du navigateur le referment ; le focus revient d'où il venait.
@@ -62,6 +66,8 @@ export function GLTenirTiroir({
   reserve = null,
   /** Résultat de `useGlChasse` : le carnet de la classe. */
   chasse = null,
+  /** L'équipe de cet écran (`{ id, type }`) : ce qu'elle peut lire, ce qu'elle a trouvé. */
+  equipe = null,
   /**
    * Droit servi `perms.lire` : sans lui (défaut), le carnet se consulte sans bouton « Lire ».
    * Le tiroir cache un geste fermé, il ne l'ouvre jamais.
@@ -129,7 +135,10 @@ export function GLTenirTiroir({
   if (!ouvert) return null;
   // Le geste « Lire » ouvre le panneau sur le carnet, et sur lui seul ; sans carnet servi, le
   // tiroir retombe sur « L'équipe ».
-  const lecture = section === 'carnet' && !!chasse?.carnet;
+  const aTenir = section === 'a-tenir' && !!chasse?.carnet;
+  const lecture = aTenir || (section === 'carnet' && !!chasse?.carnet);
+  let nomDuPanneau = 'L’équipe';
+  if (lecture) nomDuPanneau = aTenir ? NOM_DU_PANNEAU_A_TENIR : NOM_DU_PANNEAU_DE_LECTURE;
   const cases = casesEnPastilles(casesAVenir);
   // Table de jeu (lot ecrans-9) : les cases à venir montrent le symbole gravé du plateau ;
   // l'emoji reste au poste du prof (la console) et quand l'interrupteur est coupé.
@@ -142,9 +151,9 @@ export function GLTenirTiroir({
       id={id}
       className="gl-tenir-tiroir"
       role="dialog"
-      aria-label={lecture ? NOM_DU_PANNEAU_DE_LECTURE : 'L’équipe'}
+      aria-label={nomDuPanneau}
       data-testid="gl-tenir-tiroir"
-      data-section={lecture ? 'carnet' : 'equipe'}
+      data-section={lecture ? section : 'equipe'}
     >
       {/* La lecture a son propre titre, celui du carnet : pas deux titres l'un sur l'autre. */}
       <header
@@ -169,7 +178,15 @@ export function GLTenirTiroir({
             tabIndex={-1}
             data-testid="gl-tenir-tiroir-carnet"
           >
-            <GLCarnetClasseView chasse={chasse} readOnly={!peutLire} />
+            <GLMonteQuandOuvert ouvert>
+              <GLCarnetClasseViewADemande
+                chasse={chasse}
+                equipe={equipe}
+                readOnly={!peutLire}
+                aTenirSeulement={aTenir}
+                avecFeuille={false}
+              />
+            </GLMonteQuandOuvert>
           </section>
         </div>
       ) : (

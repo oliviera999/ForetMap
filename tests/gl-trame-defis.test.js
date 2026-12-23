@@ -372,6 +372,29 @@ test('Retisser : classement de ses flèches, sauvegarde stricte, fin de niveau �
   assert.equal(niveau7.disponible, true);
   assert.equal(liste.body.defis.find((d) => d.unite === 'jungle_afc:5').statut, 'reussi');
   assert.deepEqual(liste.body.pages, { utilisees: 1, plafond: 2 });
+
+  // Plus aucune page à donner dans ce chapitre : la liste le dit avant tout défi.
+  const pool = await db.queryAll(
+    "SELECT feuillet_code FROM gl_lore_feuillets WHERE statut = 'actif' AND type <> 'copiste'",
+  );
+  const codes = pool.map((p) => p.feuillet_code);
+  const marques = codes.map(() => '?').join(', ');
+  await db.execute(
+    `UPDATE gl_lore_feuillets SET statut = 'brouillon' WHERE feuillet_code IN (${marques})`,
+    codes,
+  );
+  try {
+    assert.deepEqual((await lister(gnome.token)).body.pages, {
+      utilisees: 1,
+      plafond: 2,
+      epuisees: true,
+    });
+  } finally {
+    await db.execute(
+      `UPDATE gl_lore_feuillets SET statut = 'actif' WHERE feuillet_code IN (${marques})`,
+      codes,
+    );
+  }
 });
 
 test('plafond : la limite de veillée atteinte, la troisième unité compte, sans page', async () => {
