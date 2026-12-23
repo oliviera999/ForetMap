@@ -9,6 +9,7 @@ import {
   renderGlMarkdownWithLoreGlossaryLinks,
   renderGlPlainTextWithLoreGlossaryLinks,
 } from '../../src/gl/utils/glLoreGlossaryAutolink.js';
+import { renderGlMarkdownWithGlossaryLinks } from '../../src/gl/utils/glGlossaryAutolink.js';
 
 /**
  * Le module lore balaie des chaînes (`termAutolink`) : ce fichier tourne en
@@ -76,6 +77,14 @@ describe('glLoreGlossaryAutolink (sans DOM)', () => {
     expect(rendered).toContain(
       '<a href="#" class="gl-lore-glossary-link" data-gl-lore-code="LO0001">sylphe</a>',
     );
+  });
+
+  test('les encarts de carnet restent réservés au glossaire SVT, même demandés', () => {
+    const encart =
+      '<aside class="gl-journal-embed" data-gl-embed-type="species" data-gl-ref="GL1">x</aside>';
+    const options = { allowJournalEmbeds: true };
+    expect(renderGlMarkdownWithGlossaryLinks(encart, [], options)).toContain('<aside');
+    expect(renderGlMarkdownWithLoreGlossaryLinks(encart, [], options)).not.toContain('<aside');
   });
 
   test('mergeLoreGlossaryLinkItems fusionne sur lore_code sans doublon', () => {
