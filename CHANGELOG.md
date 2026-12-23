@@ -9,6 +9,14 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Interne — huit noyaux front ↔ serveur générés au lieu d'être recopiés
+
+- `scripts/sync-shared-cores.js` génère huit miroirs de plus (audit du 20/12/2026, § 3.3) : cellules CSV sûres, échelles de
+  niveau, auto-lien du glossaire ForêtMap, emojis de réaction, liens d'un lieu, libellés de présence, statuts d'un message de
+  lieu, thème de marque. Les modules serveur ajoutent seulement ce qui leur est propre (SQL, droits, emplacements G&L).
+- Le thème de G&L reste enregistré en minuscules : le noyau de marque a une option `lowercase`, que le front n'utilise pas.
+- Le script écrit un `require` sur une ligne quand il y tient, comme Prettier. Aucun changement visible.
+
 ### Corrigé — ForêtMap, plans, personnels, e-nov : huit défauts d'écran
 
 Suite de l'audit du 20/12/2026 (B20, B21, rapport du lot « service worker »).

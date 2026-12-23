@@ -10,6 +10,7 @@ const {
   DEFAULT_GL_BRAND,
   DEFAULT_GL_BRAND_SLOTS,
 } = require('../lib/glBrand');
+const { normalizeBrandCore } = require('../lib/shared/brandThemeCore');
 
 test('normalizeBrand conserve les slots et filtre les URLs locales', () => {
   const brand = normalizeBrand({
@@ -65,4 +66,19 @@ test('mergeBrandWithChapterTheme surcharge partiellement la charte plateforme', 
   assert.strictEqual(merged.colors.primary, '#112233');
   assert.strictEqual(merged.colors.background, '#aabbcc');
   assert.strictEqual(merged.colors.secondary, DEFAULT_GL_BRAND.colors.secondary);
+});
+
+test('normalizeBrand enregistre les couleurs en minuscules, le noyau du front les garde telles quelles', () => {
+  const raw = { colors: { primary: ' #AABBCC ', text: 'rouge' }, fonts: { body: ' Lora ' } };
+  const saved = normalizeBrand(raw);
+  assert.strictEqual(saved.colors.primary, '#aabbcc');
+  assert.strictEqual(saved.colors.text, DEFAULT_GL_BRAND.colors.text);
+  assert.strictEqual(saved.fonts.body, 'Lora');
+
+  const shown = normalizeBrandCore(raw, DEFAULT_GL_BRAND);
+  assert.strictEqual(shown.colors.primary, '#AABBCC');
+  // Seul écart entre les deux lectures d'un même thème : la casse (et les emplacements d'image).
+  const { slots, ...common } = saved;
+  assert.ok(slots.hero);
+  assert.deepStrictEqual(common, { ...shown, colors: { ...shown.colors, primary: '#aabbcc' } });
 });

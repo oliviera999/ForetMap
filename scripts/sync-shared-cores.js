@@ -111,6 +111,8 @@ const PAIRS = Object.freeze([
   ['src/shared/presenceLabels.js', 'presenceLabels.js'],
   // Statuts de traitement d'un message de lieu ; `lib/placeMessages.js` ajoute le SQL.
   ['src/shared/place-messages/placeStatus.js', 'placeStatus.js'],
+  // Thème de marque ; `lib/glBrand.js` ajoute les emplacements d'image et le thème de chapitre.
+  ['src/shared/brand/brandThemeCore.js', 'brandThemeCore.js'],
 ]);
 
 function banner(relSrc) {

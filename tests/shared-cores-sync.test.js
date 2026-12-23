@@ -31,6 +31,7 @@ const SCRIPT = path.join(ROOT, 'scripts', 'sync-shared-cores.js');
 test('la liste des paires couvre bien les noyaux attendus', () => {
   assert.deepStrictEqual(PAIRS.map(([, outName]) => outName).sort(), [
     'biodivEnums.js',
+    'brandThemeCore.js',
     'cooldownDurationCore.js',
     'csvCell.js',
     'emojiMojibakeCore.js',
@@ -210,6 +211,10 @@ test('les modules serveur réexportent leur noyau partagé, sans copie', () => {
       assert.strictEqual(mod[name], core[name], `${modulePath} : ${name} n'est pas celui du noyau`);
     }
   }
+  const brand = require('../lib/glBrand');
+  const brandCore = require(path.join(outDir, 'brandThemeCore'));
+  assert.strictEqual(brand.GL_BRAND_COLOR_KEYS, brandCore.BRAND_COLOR_KEYS);
+  assert.strictEqual(brand.normalizeRelativeAssetUrl, brandCore.normalizeBrandAssetUrl);
 });
 
 test('le réglage des emojis de réaction a pour défaut la liste du noyau', () => {
