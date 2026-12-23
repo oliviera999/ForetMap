@@ -8,6 +8,7 @@ const {
   parsePositiveInt,
   parsePageQuery,
   buildInClauseParams,
+  placeholders,
 } = require('../lib/shared/httpHelpers');
 
 describe('httpHelpers', () => {
@@ -42,5 +43,11 @@ describe('httpHelpers', () => {
     const filled = buildInClauseParams(['a', 'b', 'c']);
     assert.equal(filled.clause, '(?,?,?)');
     assert.deepEqual(filled.params, ['a', 'b', 'c']);
+  });
+
+  it('placeholders : un `?` par élément, séparés par « , »', () => {
+    assert.equal(placeholders([]), '');
+    assert.equal(placeholders([1]), '?');
+    assert.equal(placeholders(['a', null, 'c']), '?, ?, ?');
   });
 });
