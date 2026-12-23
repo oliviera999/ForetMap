@@ -9,6 +9,12 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : « Seconde chance » ne proposait aucune fiche
+
+- **Sortilège « Seconde chance »** : le délai d'attente d'une fiche est écrit en UTC, mais il était comparé à l'heure locale
+  de la base. À UTC+1, avec le délai d'une heure réglé au lycée, aucune fiche n'était proposée et le délai ne pouvait pas
+  être levé. La comparaison se fait en UTC (`lib/glVoyageur.js`). Règles et textes ne changent pas.
+
 ### Corrigé — Connecteur Claude : le code de confirmation était périmé dès son envoi
 
 - **Code à 6 chiffres reçu par e-mail** : même défaut de fuseau que le lien « mot de passe oublié ». Sur une base à UTC+1, le
