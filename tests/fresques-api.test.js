@@ -13,7 +13,7 @@ const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const request = require('supertest');
 const { app } = require('../server');
-const { initSchema, execute, queryOne, queryAll } = require('../database');
+const { initSchema, execute, queryOne, queryAll, withTransaction } = require('../database');
 const { signAuthToken } = require('../middleware/requireTeacher');
 const { ensureAdminTeacherAuthToken } = require('./helpers/adminAuth');
 const { snapshotSetting, restoreSetting } = require('./helpers/settingsSnapshot');
@@ -427,6 +427,60 @@ test('restart : archive l’ancien plateau (consultable par le prof) et en crée
     .expect(409);
   assert.equal(refused.body.code, 'board_archived');
   await request(app).post(`/api/fresques/boards/${oldId}/restart`).set(students.a.auth).expect(409);
+});
+
+/**
+ * Lance des requêtes pendant qu'une transaction tient la ligne du plateau, et ne la lâche
+ * qu'une fois qu'elles attendent toutes ce verrou en base : elles sont alors réellement en
+ * concurrence, sans aucun délai deviné. `beforeRelease(tx)` écrit juste avant de lâcher.
+ */
+async function raceOnBoard(boardId, starters, beforeRelease = async () => {}) {
+  let pending;
+  await withTransaction(async (tx) => {
+    await tx.queryOne('SELECT id FROM fresque_boards WHERE id = ? FOR UPDATE', [boardId]);
+    // `then()` déclenche l'envoi : une requête supertest ne part qu'une fois attendue.
+    pending = starters.map((start) => start().then((res) => res));
+    const deadline = Date.now() + 10_000;
+    for (;;) {
+      const [{ n }] = await queryAll(
+        `SELECT COUNT(*) AS n FROM information_schema.PROCESSLIST
+          WHERE DB = DATABASE() AND ID <> CONNECTION_ID()
+            AND INFO LIKE '%UPDATE%' AND INFO LIKE '%fresque_boards%'`,
+      );
+      if (Number(n) >= starters.length) break;
+      assert.ok(Date.now() < deadline, `requêtes en attente du verrou : ${n}/${starters.length}`);
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+    await beforeRelease(tx);
+  });
+  return Promise.all(pending);
+}
+
+test('restart : deux « Recommencer » simultanés ouvrent une seule fresque neuve, la même pour les deux', async () => {
+  const oldId = (await createBoard(students.a.auth)).body.board.id;
+  const restart = () =>
+    request(app).post(`/api/fresques/boards/${oldId}/restart`).set(students.a.auth);
+  const results = await raceOnBoard(oldId, [restart, restart]);
+  for (const res of results) if (res.body?.board?.id) createdBoardIds.add(res.body.board.id);
+  assert.deepEqual(results.map((r) => r.status).sort(), [200, 201]);
+  const [first, second] = results.map((r) => r.body);
+  assert.equal(first.board.id, second.board.id);
+  assert.notEqual(first.board.id, oldId);
+  assert.ok(first.board.state && second.board.state, 'les deux écrans reçoivent la table');
+  assert.deepEqual([first.previousBoardId, second.previousBoardId], [oldId, oldId]);
+  const active = await queryAll(
+    'SELECT id FROM fresque_boards WHERE owner_user_id = ? AND active_owner_key IS NOT NULL',
+    [students.a.id],
+  );
+  assert.deepEqual(
+    active.map((r) => r.id),
+    [first.board.id],
+  );
+  const events = await queryAll(
+    "SELECT id FROM fresque_board_events WHERE board_id = ? AND type = 'restarted'",
+    [first.board.id],
+  );
+  assert.equal(events.length, 1, 'un seul « restarted » au journal');
 });
 
 test('overview : réservé aux profs, périmètre de groupes, groupe hors périmètre 403', async () => {
