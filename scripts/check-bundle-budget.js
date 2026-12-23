@@ -81,7 +81,10 @@ const BUNDLE_BUDGETS = Object.freeze({
     // petits morceaux que l'écran de connexion importe en plus (+0,4 Ko d'imports). Les y garder
     // coûtait 8,4 Ko à la tablette ; un `manualChunks` les faisait tomber dans l'écran de
     // connexion de G&L. Mesure : 510,9 Ko sur l'intégration, 511,3 Ko après.
-    jsKb: 512,
+    // 512 → 511 le 23/12/2026 (chantier « audit shared — la suite », lot a-cliquet) : la PR #890
+    // avait allégé l'écran de connexion sans que le plafond suive. Mesure : 511,3 Ko le
+    // 17/12, 510,4 Ko à la fin de la vague A. Plafond = mesure arrondie au Ko supérieur.
+    jsKb: 511,
     // CSS 365 → 360 le 24/11/2026 : styles des réglages et de la médiathèque chargés avec leurs
     // vues (`src/components/admin-console.css`). Mesure : 359,8 Ko sur `main`, 355,6 Ko après.
     cssKb: 360,
@@ -102,7 +105,11 @@ const BUNDLE_BUDGETS = Object.freeze({
     // `GLClassLinkEntry`), plus à l'écran de connexion ; les règles de la table qu'il lit sont
     // recopiées à la fin de `gl-theme.css`. Mesure : 313 Ko avant, 223,7 Ko après.
     // Plafond = mesure + 5 Ko au plus.
-    cssKb: 228,
+    // CSS 228 → 222 le 23/12/2026 (chantier « audit shared — la suite », lot a-cliquet).
+    // Mesure : 223,7 Ko le 17/12, 221,9 Ko à la fin de la vague A. Plafond = mesure arrondie au
+    // Ko supérieur : la marge est de 0,1 Ko, mais deux builds de suite pèsent autant l'un que
+    // l'autre.
+    cssKb: 222,
     targetJsKb: 600,
   }),
   [GL_SHELL_ENTRY]: Object.freeze({

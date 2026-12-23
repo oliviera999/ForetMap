@@ -9,6 +9,15 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Interne — budget de poids : deux plafonds abaissés
+
+Aucun changement visible. Les plafonds de `npm run check:bundle` ne font que baisser ; ils suivent ici les allègements déjà
+livrés.
+
+- **Écran de connexion ForêtMap, JS** : 512 → 511 Ko (510,4 Ko mesurés).
+- **Écran de connexion G&L, CSS** : 228 → 222 Ko (221,9 Ko mesurés).
+- **Autres plafonds** : inchangés, leur mesure n'a pas baissé depuis qu'ils ont été fixés.
+
 ### Interne — serveur : fonctions recopiées ramenées à une seule version
 
 Suite de l'audit du 20/12/2026 (§ 4.2, F1, F2, F3, F5, F6, F7). Aucun changement visible : mêmes requêtes, mêmes codes, mêmes
