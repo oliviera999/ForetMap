@@ -9,6 +9,12 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — Gnomes & Licornes : l'import des questions du lore garde les liens bloquants
+
+- Réimporter le fichier des questions du lore, même sans rien y changer, supprimait plus de la moitié des liens bloquants entre
+  questions et lexique : ceux relus en septembre, établis d'après le texte des questions et non leurs étiquettes. Un import ne
+  retire plus un lien bloquant ; il se retire dans l'écran des liens, comme pour le quiz ForêtMap.
+
 ### Corrigé — Quiz ForêtMap : photo d'une question
 
 Mêmes règles que le QCM de Gnomes & Licornes ; les deux éditeurs partagent désormais le même champ.

@@ -187,6 +187,7 @@ En partie « Tenir à deux », le délai après une erreur à une fiche ou à l'
 mauvaise réponse à une fiche » (aucun par défaut) ; il prime sur le délai du conditionnement. Une mauvaise réponse ne
 coûte aucune ressource.
 
+Réimporter un tableur de questions ne retire jamais un lien bloquant : il se retire dans l'écran des liens.
 **« Lecteurs bloqués »**, sous l'écran des liens, montre qui ne peut plus valider (la fiche, la question, le temps
 restant) ; « Débloquer » lève le verrou aussitôt. L'Histoire d'un chapitre se valide de la même façon : voir
 [Chapitres et progression](chapitres-et-progression.md).

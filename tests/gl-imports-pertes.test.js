@@ -273,6 +273,29 @@ test('C6 — import QCM lore : liens des questions absentes et is_gating du MJ c
   assert.equal(Number(liens[0].is_gating), 1);
 });
 
+test('D9 — réimport : un lien bloquant sans mot-clé correspondant est gardé, un lien simple est retiré', async () => {
+  // Cas de la migration 228 : le terme figure dans l'énoncé, pas dans les étiquettes ; le lien a
+  // été relu et rendu bloquant, sous l'origine `import`.
+  await semerTermesLore();
+  const importer = () =>
+    applyQcmLoreImport(
+      deps,
+      [loreScope('lot8-scope')],
+      [loreCategorie('lot8-cat')],
+      [loreQuestion(9801, { tags: '' })],
+    );
+  await importer();
+  await poserLien('qcm_lore', 'lore_glossary', 'LQCM9801', 'LRZ8A', 1);
+  await poserLien('qcm_lore', 'lore_glossary', 'LQCM9801', 'LRZ8B', 0);
+
+  await importer();
+
+  assert.deepEqual(
+    (await liensDe('qcm_lore', 'LQCM9801')).map((l) => [l.resource_ref, Number(l.is_gating)]),
+    [['LRZ8A', 1]],
+  );
+});
+
 test('C6 — import QCM lore : une ligne en échec annule tout l’import (transaction)', async () => {
   const entetes = [
     'id',
