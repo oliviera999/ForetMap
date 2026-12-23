@@ -4,55 +4,40 @@
  * produits : `lazyScreen` (ForêtMap, plans, entrée de G&L) et `lazyAvecReprise` (sections de G&L).
  */
 
-/** Nouvelles tentatives après un premier échec de chargement. */
-export const REPRISES_DU_MORCEAU = 2;
-/** Pause avant chaque nouvelle tentative (ms). */
+/** Pause avant chaque nouvelle tentative (ms) : une tentative par pause. */
 const PAUSES_MS = [700, 1800];
+/** Nouvelles tentatives après un premier échec de chargement. */
+export const REPRISES_DU_MORCEAU = PAUSES_MS.length;
 /** Un chargement qui ne répond pas au bout de ce délai compte comme un échec (ms). */
 const DELAI_MAX_MS = 20_000;
 
-function pause(ms) {
-  return new Promise((resolve) => {
-    setTimeout(resolve, ms);
+/** Attend `ms`, puis lève `erreur` si elle est donnée. */
+const pause = (ms, erreur) =>
+  new Promise((ok, ko) => {
+    setTimeout(erreur ? ko : ok, ms, erreur);
   });
-}
-
-/** Le chargement, borné dans le temps : un morceau qui pend ne bloque pas l'écran sans fin. */
-function chargerBorne(charger, delaiMaxMs) {
-  if (!(delaiMaxMs > 0)) return charger();
-  let minuteur = null;
-  const echeance = new Promise((_, reject) => {
-    minuteur = setTimeout(() => reject(new Error('Chargement trop long')), delaiMaxMs);
-  });
-  return Promise.race([charger(), echeance]).finally(() => clearTimeout(minuteur));
-}
 
 /**
  * Charge un morceau de l'application, avec de nouvelles tentatives. Lève la dernière erreur si
- * toutes échouent.
+ * toutes échouent. Chaque tentative est bornée dans le temps : un morceau qui pend ne bloque pas
+ * l'écran sans fin (`delaiMaxMs: 0` : sans borne). (Écrit court : ce module est dans les écrans de connexion.)
  * @param {() => Promise<any>} charger `() => import('…')`
- * @param {{ reprises?: number, pauses?: number[], delaiMaxMs?: number, attendre?: (ms: number) => Promise<void>, reprendre?: () => boolean }} [options]
+ * @param {{ pauses?: number[], delaiMaxMs?: number, attendre?: (ms: number) => Promise<void>, reprendre?: () => boolean }} [options]
  *   `reprendre` : faux pour ne pas retenter (appareil hors ligne, où l'échec est certain)
  */
 export async function importerAvecReprise(
   charger,
-  {
-    reprises = REPRISES_DU_MORCEAU,
-    pauses = PAUSES_MS,
-    delaiMaxMs = DELAI_MAX_MS,
-    attendre = pause,
-    reprendre = () => true,
-  } = {},
+  { pauses = PAUSES_MS, delaiMaxMs = DELAI_MAX_MS, attendre = pause, reprendre = () => true } = {},
 ) {
-  let derniere = null;
-  for (let essai = 0; essai <= reprises; essai += 1) {
+  for (let essai = 0; ; essai += 1) {
     try {
-      return await chargerBorne(charger, delaiMaxMs);
+      const morceau = charger();
+      return await (delaiMaxMs
+        ? Promise.race([morceau, pause(delaiMaxMs, new Error('Chargement trop long'))])
+        : morceau);
     } catch (err) {
-      derniere = err;
-      if (essai >= reprises || !reprendre()) break;
-      await attendre(pauses[Math.min(essai, pauses.length - 1)] || 0);
+      if (essai >= pauses.length || !reprendre()) throw err;
+      await attendre(pauses[essai]);
     }
   }
-  throw derniere || new Error('Chargement impossible');
 }

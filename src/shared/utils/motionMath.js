@@ -20,37 +20,14 @@ export function countUpValue(start, end, progress) {
   return Math.round(from + (to - from) * eased);
 }
 
-/** Parse rootMargin IntersectionObserver (1 à 4 valeurs, unités px). */
+/** Parse rootMargin IntersectionObserver (1 à 4 valeurs, unités px, ordre du raccourci CSS). */
 export function parseRootMargin(rootMargin = '0px') {
-  const parts = String(rootMargin).trim().split(/\s+/).filter(Boolean);
-  const toPx = (value) => {
-    const m = /^(-?\d+(?:\.\d+)?)(px)?$/.exec(String(value || '').trim());
-    return m ? Number(m[1]) : 0;
-  };
-  if (parts.length === 0) return { top: 0, right: 0, bottom: 0, left: 0 };
-  if (parts.length === 1) {
-    const v = toPx(parts[0]);
-    return { top: v, right: v, bottom: v, left: v };
-  }
-  if (parts.length === 2) {
-    const v0 = toPx(parts[0]);
-    const v1 = toPx(parts[1]);
-    return { top: v0, right: v1, bottom: v0, left: v1 };
-  }
-  if (parts.length === 3) {
-    return {
-      top: toPx(parts[0]),
-      right: toPx(parts[1]),
-      bottom: toPx(parts[2]),
-      left: toPx(parts[1]),
-    };
-  }
-  return {
-    top: toPx(parts[0]),
-    right: toPx(parts[1]),
-    bottom: toPx(parts[2]),
-    left: toPx(parts[3]),
-  };
+  const [top = 0, right = top, bottom = top, left = right] = (
+    String(rootMargin).match(/\S+/g) || []
+  )
+    .slice(0, 4)
+    .map((value) => Number(/^(-?\d+(?:\.\d+)?)(px)?$/.exec(value)?.[1] || 0));
+  return { top, right, bottom, left };
 }
 
 /**

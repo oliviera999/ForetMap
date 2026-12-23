@@ -38,12 +38,7 @@ export function lazyScreen(loader, options) {
     importerAvecReprise(loader, { reprendre: canRetryNow, ...options }).catch((cause) => {
       failedScreens.add(entry);
       const error = cause instanceof Error ? cause : new Error(String(cause));
-      try {
-        error[SCREEN_LOAD_ERROR] = true;
-      } catch {
-        /* erreur gelée : elle remontera sans marque, comme avant */
-      }
-      throw error;
+      throw Object.assign(error, { [SCREEN_LOAD_ERROR]: true });
     });
   entry.reset = () => {
     entry.Component = lazy(load);
