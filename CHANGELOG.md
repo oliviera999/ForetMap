@@ -22,6 +22,10 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   alias et les mots courants (« WC »), sans rien perdre de ce qu'elle trouvait. Des puces de catégorie filtrent en un
   toucher. Sur une carte calée, « Y aller » donne la direction et la distance à vol d'oiseau. Modules du Plan et de la
   Visite (`MapCategoryChips`, `MapGuideBar`, `placeSearch`). L'inventaire « Zones & repères » profite de la même recherche.
+- **L'aide « ? » de ForêtMap utilise la même fenêtre que G&L et le Plan** (`HelpDock`). « Ne plus afficher », la visite
+  guidée et les métriques sont gardés. Le bouton gagne une infobulle. Les textes réglés par l'admin (préfixe du titre,
+  « Fermer », « Ne plus afficher ») valent maintenant sur tous les écrans : carnet, fresque, biodiversité, statistiques,
+  profils et groupes affichaient encore les textes par défaut.
 
 ### Corrigé — glossaires et bulles d'aide
 
