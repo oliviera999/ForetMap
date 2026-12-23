@@ -137,9 +137,10 @@ jobs:
     # Sans borne, une étape qui se fige consomme les 6 h du délai GitHub par défaut,
     # puis le check requis termine en `cancelled` — indiscernable d'un vrai échec, et
     # six heures de retard pour la PR (vécu le 19/08/2026 : blocage sur l'installation
-    # du navigateur Playwright). Un run sain tient en ~15 min ; 30 laisse de la marge
-    # tout en faisant échouer vite.
-    timeout-minutes: 30
+    # du navigateur Playwright). La durée dépend de la machine prêtée par GitHub : la seule
+    # étape « Run backend tests » a pris de 18 à 28 min du 21 au 23/12/2026, et 4 runs sur 12
+    # ont été coupés à 30 min sans qu'aucun test n'ait échoué. 40 laisse passer un run lent.
+    timeout-minutes: 40
     env:
       NODE_ENV: test
       DB_HOST: 127.0.0.1
