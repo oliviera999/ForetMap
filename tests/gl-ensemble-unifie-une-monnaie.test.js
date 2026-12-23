@@ -31,6 +31,8 @@ const { presentTenirJournalEvent } = require('../lib/glJournalPresentTenir');
 const { butDeLAnnee } = require('../lib/glButDeLAnnee');
 const { classeJoueTenir, gemmesDelta } = require('../lib/glTenir');
 const { getGameplaySettings } = require('../lib/glSettings');
+const { createTrade, updateOffer, listTradesForPlayer, gemmesSeules } = require('../lib/glMarket');
+const { createAnnonce, listAnnonces } = require('../lib/glMarketPlace');
 const { importParures, importSorts, importReglagesDefaut } = require('../lib/glTenirImport');
 
 const EXEMPLE = path.join(__dirname, '..', 'data', 'gl', 'tenir', 'exemple');
@@ -330,6 +332,40 @@ test('Marché d’une classe « Tenir » : une annonce et un échange restés en
     .send({ type: 'cherche', cherche: { gemmes: 1 } });
   assert.equal(neuve.status, 201, JSON.stringify(neuve.body));
   assert.ok(!('coeurs' in (neuve.body.cherche || {})));
+});
+
+test('Marché : une classe qui quitte « Tenir » puis y revient voit de nouveau se fermer ce qui parle de cœurs', async () => {
+  const jeu = await createTenirGame({ stamp: Date.now() + 21 });
+  await setGlSetting('gameplay.tenir_marche_annonces', true);
+  const [a, b, c] = jeu.players;
+  for (const p of [a, b, c]) await setPlayerBourses(p.id, 4, 4);
+  const profil = (valeur) =>
+    execute('UPDATE gl_games SET tenir_profil = ? WHERE id = ?', [valeur, jeu.game.id]);
+  const etat = async (table, colonne, id) =>
+    (await queryOne(`SELECT ${colonne} AS v FROM ${table} WHERE id = ?`, [id])).v;
+  const echangeEnCoeurs = async (x, y) => {
+    const trade = await createTrade(x.id, y.id);
+    await updateOffer(trade.id, x.id, { offerHealth: 1, offerPower: 0, offerFeuillets: [] });
+    return trade.id;
+  };
+
+  // Premier passage : la classe est « Tenir », le Marché a été lu une fois.
+  assert.equal(await gemmesSeules(jeu.cls.id), true);
+
+  // Elle repasse au jeu classique : un échange en cœurs s'ouvre, sans autre lecture du Marché.
+  await profil(null);
+  const premier = await echangeEnCoeurs(a, b);
+  await profil('complet');
+  await listTradesForPlayer(a.id);
+  assert.equal(await etat('gl_market_trades', 'status', premier), 'cancelled');
+
+  // Second aller-retour, par la place du Marché cette fois.
+  await profil(null);
+  const annonce = await createAnnonce(c.id, { type: 'offre', offre: { coeurs: 2 } });
+  await profil('complet');
+  const place = await listAnnonces(a.id);
+  assert.ok(!place.some((x) => x.id === annonce.id), 'l’annonce en cœurs n’est plus servie');
+  assert.equal(await etat('gl_market_annonces', 'statut', annonce.id), 'expiree');
 });
 
 // ---------------------------------------------------------------------
