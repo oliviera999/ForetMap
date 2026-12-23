@@ -2,7 +2,8 @@
 
 ## État
 
-`faite` — les sept étapes de la fiche. Aucun commit nouveau sur l'intégration à la fin du lot. Relecture des garde-fous faite
+`faite` — les sept étapes de la fiche. L'intégration (`203d133d0`, lot `feuille-1`) est fusionnée dans la branche ; un seul conflit, dans
+`docs/reference/gl/chapitres-et-progression.md`, où les deux phrases sont réunies. Relecture des garde-fous faite
 avec la grille de `.claude/agents/gl-relecteur-garde-fous.md` (la session n'avait pas de quoi lancer le sous-agent) : aucun
 manquement trouvé.
 
@@ -75,22 +76,20 @@ Aucune.
 ## Vérifications
 
 - Lint : 0 erreur. Format, `test:ui`, `test:content` (332), `check:runtime` : verts.
-- `npm test` : 8 014 tests, 10 échecs au passage complet.
-  - Trois gardes de feuilles de style (couleurs, tailles), dus à ce lot : corrigés, verts ensuite.
-  - `remote-media` : échecs déjà connus sous `.claude/`.
-  - `api.test.js` : trois échecs, puis un autre au passage suivant ; 72 sur 72 sur une base de test neuve. Base usée par les
-    passages répétés, aucun code du lot en cause.
-  - La suite complète n'a **pas** été relancée après ces corrections ; les fichiers en échec l'ont été, un par un.
-- e2e : récit, histoire, projection (toutes les specs G&L qui l'ouvrent), onglets, console, Seuil, découverte : verts. Le reste
-  de la suite e2e n'a pas été joué.
-- Budgets (Ko, avant → après) : connexion JS 362,4 → 362,4, CSS 224,5 → 224,5 ; connecté JS 926,8 → 927,8, CSS 341,1 → 341,1.
+- `npm test`, en entier, après la fusion et sur une base de test neuve : 8 052 tests, 4 échecs, tous dans `remote-media`
+  (connus sous `.claude/`).
+- e2e après la fusion : récit, histoire, page en Markdown, projection simple et pilotée, rôles du jour, verts. Avant la fusion
+  seulement : les autres specs G&L qui ouvrent la projection, onglets, console, Seuil, découverte, verts. Le reste de la suite
+  e2e n'a pas été joué.
+- Budgets (Ko) : connexion JS 362,4 → 362,5 (plafond 363), CSS 224,5 → 223,3 ; connecté JS 926,8 → 928,6, CSS 341,1 → 339,7. Les
+  baisses viennent de `feuille-1` ; le lot seul ajoute 1 Ko de JS et rien en CSS.
 - Captures : `docs/captures/gl-pages/recit-1/` (`avant`, `apres`). Les scènes y sont des images d'essai : celles de la
   médiathèque ne sont pas dans le dépôt.
 
 ## Banc
 
 Fumée, graine 14, cinq passes, base `_sim` : `ensemble-unifie` (10 parties) et `multi-appareils` (5) sans arrêt, 0 erreur 5xx,
-0 bourse d'autrui. Des interblocages rejoués par le serveur, comme avant ce lot. Attendus d'équilibre manqués
+0 bourse d'autrui. Des interblocages rejoués par le serveur, comme avant ce lot. Passes faites avant la fusion de `feuille-1`, qui ne touche pas au moteur. Attendus d'équilibre manqués
 (`equipesSousVoile`, `partGnomes`…) : le lot ne touche à aucune règle qui les déplace, mais je ne les ai pas comparés à une
 passe de l'intégration.
 
