@@ -3,7 +3,6 @@
 const express = require('express');
 const crypto = require('crypto');
 const fs = require('fs');
-const path = require('path');
 const { queryOne, queryAll, execute, withTransaction } = require('../../database');
 const {
   requireGlAuth,
@@ -17,18 +16,23 @@ const {
   getGlUnifiedMascotById,
 } = require('../../lib/glUnifiedMascotCatalog');
 const { validateGlMascotPack } = require('../../lib/gl-pack/mascotPack');
-const { saveBase64ToDisk, deleteFile, getAbsolutePath } = require('../../lib/uploads');
-const { stripImageMetadata } = require('../../lib/imageMetadata');
+const {
+  saveBase64ToDisk,
+  writeBufferToDisk,
+  deleteFile,
+  deleteDirectory,
+  getAbsolutePath,
+} = require('../../lib/uploads');
 const {
   readMascotPackArchiveBuffer,
   parseMascotPackZipBuffer,
   buildMascotPackZipBuffer,
   buildGlExportArchive,
   analyzeGlArchive,
+  sortGlArchiveAssets,
   rewriteGlPayloadForServerImport,
   slugifyArchiveFilename,
 } = require('../../lib/mascotPackArchive');
-const { sanitizeMascotPackAssetFilename } = require('../../lib/visitMascotPackHelpers');
 const {
   contentLibraryUploadMiddleware,
   readAnalyzeUploadPayload,
@@ -68,44 +72,58 @@ function toAssetUrl(relativePath) {
   return `/uploads/${String(relativePath).replace(/\\/g, '/')}`;
 }
 
+/**
+ * Remplace les fichiers d'un pack par ceux d'une archive. Seuls une vraie image ou un fichier
+ * Rive sont posés (`sortGlArchiveAssets`), par `writeBufferToDisk` (signature, taille,
+ * métadonnées retirées) comme pour la Visite (audit shared du 20/12/2026, B15).
+ *
+ * Tout est d'abord écrit dans un dossier d'attente : ces fichiers sont servis publiquement sous
+ * `/uploads`, et une image refusée (422, échec fermé — RG7, audit RGPD du 30/09/2026) ou trop
+ * lourde (413) ne doit pas laisser un pack à moitié remplacé.
+ */
 async function replaceGlPackAssetsFromArchive(packId, assetsMap) {
-  // Métadonnées retirées de chaque image AVANT toute suppression (RG7, audit RGPD du
-  // 30/09/2026) : ces fichiers sont servis publiquement sous /uploads, et une image refusée
-  // (422, échec fermé) ne doit pas laisser un pack à moitié remplacé.
-  const cleanedAssets = new Map();
-  for (const [zipPath, buffer] of assetsMap.entries()) {
-    if (!Buffer.isBuffer(buffer)) continue;
-    cleanedAssets.set(
-      zipPath,
-      await stripImageMetadata(buffer, { relativePath: `gl-mascot-packs/${packId}/${zipPath}` }),
-    );
-  }
-  const existing = await queryAll(
-    'SELECT asset_path FROM gl_mascot_pack_assets WHERE pack_id = ?',
-    [packId],
-  );
-  await execute('DELETE FROM gl_mascot_pack_assets WHERE pack_id = ?', [packId]);
-  for (const row of existing) {
-    if (row?.asset_path) deleteFile(row.asset_path);
-  }
-  const filenameToUploadUrl = new Map();
+  const { accepted } = sortGlArchiveAssets(assetsMap);
   const folder = `gl-mascot-packs/${packId}`;
-  for (const [zipPath, buffer] of cleanedAssets.entries()) {
-    const zipName = sanitizeMascotPackAssetFilename(path.basename(zipPath));
-    if (!zipName || !Buffer.isBuffer(buffer)) continue;
-    const hashedPrefix = crypto.createHash('sha1').update(zipName).digest('hex').slice(0, 12);
-    const diskFilename = `${hashedPrefix}-${zipName}`;
-    const relativePath = `${folder}/${diskFilename}`;
-    const absPath = getAbsolutePath(relativePath);
-    await fs.promises.mkdir(path.dirname(absPath), { recursive: true });
-    await fs.promises.writeFile(absPath, buffer);
-    const uploadUrl = toAssetUrl(relativePath);
-    filenameToUploadUrl.set(zipName, uploadUrl);
-    await execute(
-      `INSERT INTO gl_mascot_pack_assets (pack_id, filename, mime_type, asset_path, created_at)
-       VALUES (?, ?, ?, ?, NOW())`,
-      [packId, zipName, 'image/png', relativePath],
+  const stagingFolder = `gl-mascot-packs/import-${crypto.randomUUID()}`;
+  const filenameToUploadUrl = new Map();
+  try {
+    const staged = [];
+    for (const { filename, buffer, mimeType } of accepted) {
+      const hashedPrefix = crypto.createHash('sha1').update(filename).digest('hex').slice(0, 12);
+      const diskFilename = `${hashedPrefix}-${filename}`;
+      await writeBufferToDisk(`${stagingFolder}/${diskFilename}`, buffer);
+      staged.push({ filename, mimeType, diskFilename });
+    }
+    const existing = await queryAll(
+      'SELECT asset_path FROM gl_mascot_pack_assets WHERE pack_id = ?',
+      [packId],
     );
+    await execute('DELETE FROM gl_mascot_pack_assets WHERE pack_id = ?', [packId]);
+    for (const row of existing) {
+      if (row?.asset_path) deleteFile(row.asset_path);
+    }
+    await fs.promises.mkdir(getAbsolutePath(folder), { recursive: true });
+    for (const { filename, mimeType, diskFilename } of staged) {
+      const relativePath = `${folder}/${diskFilename}`;
+      await fs.promises.rename(
+        getAbsolutePath(`${stagingFolder}/${diskFilename}`),
+        getAbsolutePath(relativePath),
+      );
+      filenameToUploadUrl.set(filename, toAssetUrl(relativePath));
+      await execute(
+        `INSERT INTO gl_mascot_pack_assets (pack_id, filename, mime_type, asset_path, created_at)
+       VALUES (?, ?, ?, ?, NOW())`,
+        [packId, filename, mimeType, relativePath],
+      );
+    }
+  } catch (err) {
+    if (err?.code === 'UPLOAD_TOO_LARGE') {
+      err.status = 413;
+      err.expose = true;
+    }
+    throw err;
+  } finally {
+    deleteDirectory(stagingFolder);
   }
   return filenameToUploadUrl;
 }
@@ -545,7 +563,7 @@ router.post(
     try {
       filenameToUrl = await replaceGlPackAssetsFromArchive(packId, parsed.assets);
     } catch (err) {
-      // Image refusée (422, métadonnées non retirables) : pas de pack vide en mode création.
+      // Image refusée (422, 413) : pas de pack vide en mode création.
       if (mode === 'create') await execute('DELETE FROM gl_mascot_packs WHERE id = ?', [packId]);
       throw err;
     }

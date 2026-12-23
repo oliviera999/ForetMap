@@ -336,8 +336,8 @@ Réglage admin associé : `gl.classes.team_templates` (json, portée admin) — 
 | POST | `/api/gl/mascots/packs/:id/assets` | `{ filename, mimeType?, dataBase64 }` | `gl.content.manage` — `400` si `:id` n'est pas un entier strictement positif, `404` si le pack n'existe pas (aucun fichier écrit) (P14, audit 30/11) |
 | DELETE | `/api/gl/mascots/packs/:id/assets/:filename` | — | `gl.content.manage` |
 | GET | `/api/gl/mascots/packs/:id/export.zip` | Archive ZIP portable (`variant: gl`) | `gl.content.manage` |
-| POST | `/api/gl/mascots/packs/import/analyze` | Dry-run import ZIP (JSON ou multipart) | `gl.content.manage` |
-| POST | `/api/gl/mascots/packs/import` | `{ mode: "create"\|"replace", target_pack_id?, chapterId?, name?, archive }` | `gl.content.manage` |
+| POST | `/api/gl/mascots/packs/import/analyze` | Dry-run import ZIP (JSON ou multipart) | `gl.content.manage` — `warnings` nomme les fichiers qui seraient écartés, `assetCount` compte les fichiers admis |
+| POST | `/api/gl/mascots/packs/import` | `{ mode: "create"\|"replace", target_pack_id?, chapterId?, name?, archive }` | `gl.content.manage` — fichiers admis : PNG, JPEG, WebP, GIF (extension **et** signature) et Rive (`.riv`) ; tout autre fichier est écarté et nommé dans `warnings`, l'import continue. `413` si un fichier dépasse la taille maximale d'un envoi (8 Mo par défaut, `FORETMAP_MAX_UPLOAD_BYTES`), `422` si une image est illisible : rien n'est alors créé ni remplacé (B15, audit du 20/12) |
 | GET | `/api/gl/mascots/sprite-library` | `?chapterId=` optionnel | `gl.content.manage` |
 | POST | `/api/gl/mascots/sprite-library` | `{ chapterId?, filename, mimeType?, dataBase64 }` | `gl.content.manage` |
 | DELETE | `/api/gl/mascots/sprite-library/:id` | — | `gl.content.manage` |
