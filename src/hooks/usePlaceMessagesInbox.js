@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { SESSION_STORAGE_KEY, api, getStoredSessionAccountKey } from '../services/api';
+import { api } from '../services/api';
 import {
   PLACE_MESSAGES_SEEN_EVENT,
   newestPlaceMessageDate,
@@ -9,19 +9,19 @@ import {
   unreadPlaceMessages,
   writePlaceMessagesLastSeen,
 } from '../utils/placeMessagesInbox.js';
+import {
+  currentSessionAccountKey,
+  subscribeSessionAccountChanges,
+} from '../utils/sessionAccountIdentity.js';
 
 /** Fenêtre de regroupement des rafraîchissements déclenchés par le temps réel. */
 const REALTIME_DEBOUNCE_MS = 1500;
 
 const EMPTY_LOAD = Object.freeze({ items: [], total: 0, openTotal: 0, canSetStatus: false });
 
-/**
- * Identité du compte connecté (`userType:userId`), chaîne vide sans compte. Le repli
- * `token:…` de `sessionAccountKeyFromRaw` n'est pas une identité : il ne sert jamais de clé.
- */
-function currentAccountKey() {
-  const key = String(getStoredSessionAccountKey() || '');
-  return key.startsWith('token:') ? '' : key;
+/** `userType:userId` de la session stockée ; chaîne vide sans compte ou identité illisible. */
+function readAccountKey() {
+  return currentSessionAccountKey() || '';
 }
 
 /**
@@ -37,7 +37,7 @@ function currentAccountKey() {
 export function usePlaceMessagesInbox({ enabled = false, limit = 30 } = {}) {
   // Compte de la session stockée : le repère « déjà lu » et la liste lui appartiennent (poste
   // partagé de la vie scolaire, tablette de classe).
-  const [accountKey, setAccountKey] = useState(() => currentAccountKey());
+  const [accountKey, setAccountKey] = useState(readAccountKey);
   // Liste chargée, étiquetée par le compte pour lequel elle a été demandée : celle d'un compte
   // précédent n'est jamais rendue, ni comptée « lue » sous la clé du suivant.
   const [loaded, setLoaded] = useState(() => ({ account: accountKey, ...EMPTY_LOAD }));
@@ -72,17 +72,7 @@ export function usePlaceMessagesInbox({ enabled = false, limit = 30 } = {}) {
 
   useEffect(() => {
     purgeLegacyPlaceMessagesSeen();
-    const sync = () => setAccountKey(currentAccountKey());
-    // Autre onglet : la session change sans évènement local.
-    const onStorage = (event) => {
-      if (event?.key == null || event.key === SESSION_STORAGE_KEY) sync();
-    };
-    window.addEventListener('foretmap_session_changed', sync);
-    window.addEventListener('storage', onStorage);
-    return () => {
-      window.removeEventListener('foretmap_session_changed', sync);
-      window.removeEventListener('storage', onStorage);
-    };
+    return subscribeSessionAccountChanges(() => setAccountKey(readAccountKey()));
   }, []);
 
   useEffect(() => {
