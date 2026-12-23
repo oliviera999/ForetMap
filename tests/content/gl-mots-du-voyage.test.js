@@ -111,6 +111,7 @@ const REGISTRE_ELEVE = [
   'src/gl/components/GLSeleneCarnetView.jsx',
   // « Mes pages » et la page du soir (chantier « pages », lot carnets-1).
   'src/gl/components/GLPageDuCarnet.jsx',
+  'src/gl/components/GLSeuilPages.jsx',
   'src/gl/constants/mesPagesTextes.js',
   'src/shared/glPageEtats.js',
   'src/gl/components/GLTracePassage.jsx', // traces de passage (lot contenu-5)

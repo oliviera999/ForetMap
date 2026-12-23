@@ -12,6 +12,7 @@ import { GLDefisEntree } from './defis/GLDefisEntree.jsx';
 import { GLCeQuiChange } from './tenir/GLCeQuiChange.jsx';
 import { GLRoleDuJourSac } from './tenir/GLRoleDuJourSac.jsx';
 import { GLSeuilLettre, GLSeuilMentorat } from './GLSeuilPagesVoyageur.jsx';
+import { GLSeuilPages } from './GLSeuilPages.jsx';
 import { GLSeuilGardeRobe } from './GLSeuilGardeRobe.jsx';
 import { GLCopisteMarges, GLCopisteNouvelleNote, useCopisteMarges } from './GLCopisteMarges.jsx';
 import { GLVitalityCounts } from './GLVitalityDisplay.jsx';
@@ -616,6 +617,16 @@ export function GLSeuilView({
         }
         className="gl-seuil-sac__image gl-seuil-sac__image--ouvert"
       />
+
+      {/* Les pages arrivées, puis la page du soir. `plateau` à `null` : la partie se charge
+          encore, un tour est peut-être ouvert — on attend de le savoir. */}
+      {plateau !== null && isModuleEnabled(modules, 'loreCarnetEnabled') ? (
+        <GLSeuilPages
+          gameId={exp?.gameId ?? null}
+          teamId={exp?.teamId ?? null}
+          onNavigateTab={onNavigateTab}
+        />
+      ) : null}
 
       {/* 1. « Ce soir, tu peux… » en tête. */}
       {suggestions.length ? (

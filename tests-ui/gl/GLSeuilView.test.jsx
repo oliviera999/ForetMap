@@ -24,6 +24,13 @@ vi.mock('../../src/gl/components/tenir/GLDefisCasePanel.jsx', () => ({
   GLDefisCasePanel: () => <div data-testid="stub-gl-defis-case" />,
 }));
 
+// Même raison pour les pages neuves et la page du soir (GLSeuilPages.test.jsx).
+vi.mock('../../src/gl/components/GLSeuilPages.jsx', () => ({
+  GLSeuilPages: ({ gameId, teamId }) => (
+    <div data-testid="stub-seuil-pages" data-partie={`${gameId}/${teamId}`} />
+  ),
+}));
+
 // Les marges du copiste ont leur propre test (GLCopisteMarges.test.jsx) : simulées ici pour que
 // leur lecture ne prenne pas une réponse dans la file du Seuil. Les deux morceaux gardent une
 // trace de ce qu'ils reçoivent, pour vérifier où « Mon sac » les monte.
@@ -160,6 +167,35 @@ function vueLive(overrides = {}) {
   });
 }
 
+describe('GLSeuilView — les pages à la veillée (DEC-180, DEC-185)', () => {
+  test('avant « Ce soir, tu peux… », avec la partie de l’élève', async () => {
+    apiGL.mockResolvedValueOnce(vueLive());
+    render(<GLSeuilView modules={allModules} onNavigateTab={() => {}} />);
+    const pages = await screen.findByTestId('stub-seuil-pages');
+    expect(pages.dataset.partie).toMatch(/^1\//);
+    expect(suit(pages, screen.getByText('Ce soir, tu peux…'))).toBe(true);
+  });
+
+  test('la partie se charge encore (un tour est peut-être ouvert), ou carnet coupé : rien', async () => {
+    apiGL.mockResolvedValueOnce(vueLive());
+    const { unmount } = render(
+      <GLSeuilView modules={allModules} onNavigateTab={() => {}} plateau={null} />,
+    );
+    await screen.findByText('Ce soir, tu peux…');
+    expect(screen.queryByTestId('stub-seuil-pages')).toBeNull();
+    unmount();
+    apiGL.mockResolvedValueOnce(vueLive());
+    render(
+      <GLSeuilView
+        modules={{ ...allModules, loreCarnetEnabled: false }}
+        onNavigateTab={() => {}}
+      />,
+    );
+    await screen.findByText('Ce soir, tu peux…');
+    expect(screen.queryByTestId('stub-seuil-pages')).toBeNull();
+  });
+});
+
 describe('GLSeuilView — deux états, un seul écran (lot ecrans-8)', () => {
   const bourse = { gemmes: 4, coeurs: 3, gemmesSeules: true };
 
@@ -201,6 +237,7 @@ describe('GLSeuilView — deux états, un seul écran (lot ecrans-8)', () => {
     for (const id of [
       'stub-copiste-marges',
       'stub-copiste-nouvelle-note',
+      'stub-seuil-pages',
       'stub-gl-rewards',
       'stub-gl-defis-case',
       'sorts-du-chapitre',
