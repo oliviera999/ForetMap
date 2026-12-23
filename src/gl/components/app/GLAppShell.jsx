@@ -1420,8 +1420,9 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
                       speciesFocusCode={speciesFocusCode}
                       onSpeciesFocusHandled={clearSpeciesFocus}
                       learningProgress={isGuest ? null : learningProgress}
-                      journalImportEnabled={
-                        !isGuest && isModuleEnabled(modules, 'playerJournalEnabled')
+                      loreCarnetEnabled={
+                        auth?.userType === 'gl_player' &&
+                        isModuleEnabled(modules, 'loreCarnetEnabled')
                       }
                       canManageContent={showStaffAdminUi}
                     />

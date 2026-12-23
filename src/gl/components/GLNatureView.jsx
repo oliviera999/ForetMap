@@ -22,6 +22,8 @@ export function GLNatureView({
   speciesFocusCode,
   onSpeciesFocusHandled,
   learningProgress,
+  /** Vrai : une fiche validée nomme la partie affichée, et peut y donner une page. */
+  loreCarnetEnabled = false,
   canManageContent = false,
   /** Compte d'un élève, table de jeu allumée : sous-onglets sans emoji (lot ecrans-8). */
   sansEmoji = false,
@@ -54,7 +56,7 @@ export function GLNatureView({
             onOpenGlossaryTerm={onOpenGlossaryTerm}
             glossaryLinkItems={glossaryLinkItems}
             learningProgress={learningProgress}
-            loreCarnetEnabled={false}
+            loreCarnetEnabled={loreCarnetEnabled}
             speciesFocusCode={speciesFocusCode}
             onSpeciesFocusHandled={onSpeciesFocusHandled}
             canManageContent={canManageContent}
