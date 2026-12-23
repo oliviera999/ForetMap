@@ -121,6 +121,9 @@ Tenu par la session orchestratrice, sur la branche d'intégration de la vague en
   l'écouteur `popstate` de `src/plan/AppPlan.jsx` voit encore l'ancien lieu.
 - `AppGLShellWiring.test.jsx` : le premier test paie le chargement à froid du shell et peut dépasser le délai de 5 s sur une
   machine très chargée, avec ou sans ce chantier.
+- **Le nombre de tests backend affiché n'est pas fiable** : `--test-force-exit` coupe la fin du rapport des fichiers rapides
+  (`fresque-core` : 52 tests, 23 à 31 affichés), et le total change d'un passage à l'autre. Aucun échec n'est masqué : un
+  test rouge placé à la fin fait sortir le fichier en erreur (10 essais sur 10).
 - Marges de poids très minces pour la vague B : 0,1 Ko (connexion G&L, CSS), 0,4 Ko (connexion G&L, JS), 0,6 Ko
   (connexion ForêtMap, JS).
 - Logo de l'établissement et fonds de plan sans `withAppBase` : défaut en sous-dossier seulement.
