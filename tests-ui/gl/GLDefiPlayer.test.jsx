@@ -746,6 +746,14 @@ describe('GLDefisView — la veillée (DEC-133, DEC-135)', () => {
     aReparer: [{ code: 'SP1', nom: 'Gorille' }],
   };
 
+  test('série de pages épuisée : aucune page promise avant de vérifier', async () => {
+    apiGlMock.mockResolvedValue({ ...liste, pages: { utilisees: 0, plafond: 2, epuisees: true } });
+    render(<GLDefisView gameId={7} />);
+    await waitFor(() => screen.getByTestId('gl-defis'));
+    expect(screen.queryByTestId('gl-defis-pages')).toBeNull();
+    expect(screen.getByTestId('gl-defis').textContent).not.toMatch(/à gagner/);
+  });
+
   test('le défi du soir et « Commencer » ; « Autres défis » ; aucun niveau fermé, seul le prochain', async () => {
     apiGlMock.mockResolvedValue(liste);
     render(<GLDefisView gameId={7} />);

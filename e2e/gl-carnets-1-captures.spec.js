@@ -3,6 +3,7 @@ const path = require('node:path');
 const { test, expect } = require('@playwright/test');
 const db = require('../database');
 const { createTenirGame, importExempleChasse } = require('../tests/helpers/glTenirFixtures');
+const { initChassePagesForGame } = require('../lib/glChasse');
 const { mountGlSession } = require('./fixtures/gl.fixture');
 const { servirPlateau } = require('./fixtures/gl-plateau.fixture');
 
@@ -34,6 +35,8 @@ const PAGES = [
   ['ren-savane-01', 'espece', 14, false],
   ['ep-VI-02', 'defi', 1, false],
 ];
+
+const TITRE_DU_DEFI = 'Comment faire taire un corbeau';
 
 async function capturer(page, nom, montrer = null) {
   for (const format of FORMATS) {
@@ -133,6 +136,30 @@ test.describe('G&L — carnets-1 : les carnets et la page du soir', () => {
         );
       }
     }
+    // Le chapitre d'exemple n'a que deux zones : quatre de plus, retirées à la fin.
+    const zoneModele = await db.queryOne(
+      'SELECT zone_key FROM gl_chasse_zones WHERE chapter_id = ? AND actif = 1 ORDER BY ordre, id LIMIT 1',
+      [ctx.chapter.id],
+    );
+    const INDICES = [
+      'Je bois sans bouche, tout en haut.',
+      'Le jour s’arrête avant de me toucher.',
+      'Je tombe, et tout le monde mange.',
+      'On m’entend mieux qu’on ne me voit.',
+    ];
+    for (const [i, indice] of (APRES ? INDICES : []).entries()) {
+      await db.execute(
+        `INSERT INTO gl_chasse_zones
+           (chapter_id, zone_key, plateau, feuillet_code, titre_prive, indice, polygone_json,
+            centre_x, centre_y, geometrie_prete, question_code, theme_secours, ordre, actif, updated_at)
+         SELECT chapter_id, ?, plateau, ?, 'zone d''essai', ?, polygone_json, centre_x, centre_y,
+                geometrie_prete, question_code, theme_secours, ?, 1, NOW()
+           FROM gl_chasse_zones WHERE zone_key = ?
+         ON DUPLICATE KEY UPDATE chapter_id = VALUES(chapter_id), actif = 1`,
+        [`e2e-carnets1-${i}`, PAGES[5 + i][0], indice, 10 + i, zoneModele.zone_key],
+      );
+    }
+    if (APRES) await initChassePagesForGame(db, gameId);
     // Les pages du paysage : trois à faire tenir pour les Licornes, une tenue, le reste dort.
     const zones = await db.queryAll(
       'SELECT id FROM gl_chasse_zones WHERE chapter_id = ? AND actif = 1 ORDER BY ordre, id LIMIT 6',
@@ -180,6 +207,43 @@ test.describe('G&L — carnets-1 : les carnets et la page du soir', () => {
       await expect(c.getByTestId('gl-seuil')).toBeVisible();
       if (APRES) await expect(c.getByTestId('gl-page-du-soir')).toBeVisible();
       await capturer(c, 'compte-mon-sac');
+      if (APRES) {
+        await capturer(c, 'compte-page-du-soir', c.getByTestId('gl-page-du-soir'));
+        // Une page d'un défi réussi : la réponse du serveur est rejouée sur le vrai écran.
+        await c.route('**/api/gl/games/*/defis/*', async (route) => {
+          if (route.request().method() !== 'PUT') return route.fallback();
+          const reponse = await route.fetch();
+          const corps = await reponse.json();
+          return route.fulfill({
+            response: reponse,
+            json: {
+              defi: { ...corps.defi, statut: 'reussi' },
+              reussite: {
+                premiere: true,
+                page: true,
+                pageGagnee: { feuilletCode: 'ep-VI-02', titre: TITRE_DU_DEFI },
+                pagesEpuisees: false,
+                message: null,
+                piste: 'z',
+              },
+            },
+          });
+        });
+        await c.getByTestId('gl-defis-entree-bouton').click();
+        await c.getByTestId('gl-veillee-commencer').click();
+        const cartes = c.locator('[data-testid^="gl-trame-carte-"]');
+        await cartes.nth(0).click();
+        await cartes.nth(1).click();
+        await expect(c.getByTestId('gl-defi-reussi')).toBeVisible();
+        await capturer(c, 'compte-defi-reussi', c.getByTestId('gl-defi-reussi'));
+        await c.getByRole('button', { name: 'Lire la page' }).click();
+        await expect(c.getByTestId('gl-page-feuille')).toBeVisible();
+        await capturer(c, 'compte-defi-page');
+        // La page du soir s'est montrée : le même jour, elle ne revient pas.
+        await mountGlSession(c, session(eleve, 'seuil'));
+        await expect(c.getByText('Ce soir, tu peux…')).toBeVisible();
+        await expect(c.getByTestId('gl-page-du-soir')).toHaveCount(0);
+      }
       await mountGlSession(c, session(eleve, 'carnet'));
       await c.getByRole('tab', { name: 'Mes pages' }).click();
       await expect(c.locator('.gl-selene-carnet')).toBeVisible();
@@ -212,10 +276,28 @@ test.describe('G&L — carnets-1 : les carnets et la page du soir', () => {
       await t.getByRole('button', { name: /^Lire/ }).first().click();
       await expect(t.getByTestId('gl-tenir-tiroir')).toBeVisible();
       await capturer(t, 'tablette-lire-trois-pages');
+      if (APRES) {
+        // Une seule page attend : « Lire » ouvre la feuille tout de suite.
+        await db.execute(
+          `UPDATE gl_game_chasse_pages SET etat = 'tenue', tenue_par_team_id = ?, tenue_at = NOW()
+            WHERE game_id = ? AND zone_id IN (?, ?)`,
+          [Number(licornes.id), gameId, Number(zones[1].id), Number(zones[2].id)],
+        );
+        await t.reload();
+        await t.getByRole('button', { name: /^Lire/ }).first().click();
+        await expect(t.getByTestId('gl-page-feuille')).toBeVisible();
+        await expect(t.getByTestId('gl-tenir-tiroir')).toHaveCount(0);
+        await capturer(t, 'tablette-lire-une-page');
+      }
     } finally {
       await compte.context.close();
       await autre.context.close();
       await tablette.context.close();
+      await db.execute(
+        `DELETE p FROM gl_game_chasse_pages p
+           INNER JOIN gl_chasse_zones z ON z.id = p.zone_id WHERE z.zone_key LIKE 'e2e-carnets1-%'`,
+      );
+      await db.execute("DELETE FROM gl_chasse_zones WHERE zone_key LIKE 'e2e-carnets1-%'");
     }
   });
 });

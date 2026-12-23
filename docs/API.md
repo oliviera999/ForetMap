@@ -1392,7 +1392,8 @@ trame altérée (trois scénarios par biome), `p<plateau>` pour les fils cachés
   `{ actifs, defiDuSoir, delaiDebatSecondes, parPeuple, modeEquipe, peuple, plateau, mode, teamId, tourOuvert, types: [{ type,
   famille?, libelle }], defis: [{ type, libelle, unite, famille?, titre?, biome?, biomeNom?,
   niveau?, retiree?, retireeNom?, plateau?, disponible, statut, defiId }], pages: { utilisees,
-  plafond }, aReparer: [{ code, nom }] }`. Les défis sont ceux du peuple de l'équipe, puis les
+  plafond, epuisees? }, aReparer: [{ code, nom }] }`. `pages.epuisees: true` : le carnet du chapitre n'a plus de page à donner
+  (l'écran n'annonce plus de page à gagner). Les défis sont ceux du peuple de l'équipe, puis les
   trois défis communs, sur les deux biomes du plateau de la partie. `ranger` compte deux
   rubriques dans `types` (`famille` `role` puis `pays`). `pages` = le compteur hebdomadaire
   unique de l'élève (pages tenues en veillée comprises), `plafond` = `pages_par_semaine`. Aucune
