@@ -1,6 +1,6 @@
 // Gestes communs d'une surface `contenteditable` : paragraphes et position du curseur.
-// Repris de l'éditeur ForêtMap (`RichTextEditor.jsx`), qui les avait déjà corrects ; G&L s'en
-// sert depuis l'audit shared du 20/12/2026 (B16).
+// Une seule version pour l'éditeur ForêtMap (`RichTextEditor.jsx`), d'où ils viennent, et celui de
+// G&L (`GLRichTextEditor.jsx`) — audit shared du 20/12/2026, B16.
 
 import { runExecCommand } from './richTextCore.js';
 
