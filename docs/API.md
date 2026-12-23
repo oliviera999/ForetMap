@@ -6005,8 +6005,8 @@ d'une question (`college` / `lycee`) et la profondeur d'un terme (`base` / `appr
 seconde → terminale — ce qu'envoient les séances lycée) ou une **liste** séparée par des
 virgules (`cycle3,cycle4`). Une valeur inconnue (dont `universite`, qui n'a pas de notion
 propre) ou un identifiant mal formé donnent **400**, jamais un filtre ignoré en silence. Les
-correspondances entre toutes les échelles sont déclarées dans `lib/pedagoScales.js` (miroir
-`src/utils/pedagoScales.js`).
+correspondances entre toutes les échelles sont déclarées dans `src/utils/pedagoScales.js`
+(`lib/pedagoScales.js` côté serveur, miroir généré).
 
 ### Présentation et réponse du quiz ForetMap
 

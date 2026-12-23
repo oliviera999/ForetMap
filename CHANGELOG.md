@@ -27,6 +27,13 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   la base. Sur un serveur à UTC+1, le lien d'une heure était refusé aussitôt (« Token invalide ou expiré »), pour les élèves,
   les joueurs, les professeurs et les MJ. La comparaison se fait maintenant en UTC (`lib/passwordReset.js`). Le lien reste
   valable une heure et ne sert qu'une fois.
+### Interne — huit noyaux front ↔ serveur générés au lieu d'être recopiés
+
+- `scripts/sync-shared-cores.js` génère huit miroirs de plus (audit du 20/12/2026, § 3.3) : cellules CSV sûres, échelles de
+  niveau, auto-lien du glossaire ForêtMap, emojis de réaction, liens d'un lieu, libellés de présence, statuts d'un message de
+  lieu, thème de marque. Les modules serveur ajoutent seulement ce qui leur est propre (SQL, droits, emplacements G&L).
+- Le thème de G&L reste enregistré en minuscules : le noyau de marque a une option `lowercase`, que le front n'utilise pas.
+- Le script écrit un `require` sur une ligne quand il y tient, comme Prettier. Aucun changement visible.
 
 ### Corrigé — ForêtMap, plans, personnels, e-nov : huit défauts d'écran
 
