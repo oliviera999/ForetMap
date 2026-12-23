@@ -52,6 +52,13 @@ Suite de l'audit du 20/12/2026 (B20, B21, rapport du lot « service worker »).
   erreur 500 (`lib/readCookie.js`).
 - **G&L, Marché** : une classe qui quitte « Tenir à deux » puis y revient voit de nouveau se fermer les échanges et les
   annonces restés en cœurs.
+### Interne — tests indépendants de l'état de la base
+
+- Dix-sept tests ne retrouvaient plus leur tâche dès que la base de test, réutilisée d'un lancement à l'autre, dépassait 200 ou
+  500 tâches. Ils rangent maintenant leurs tâches dans un projet créé pour l'occasion, filtrent la liste sur ce projet, puis
+  suppriment le tout (`isolateTasksForList`, `tests/helpers/tasksListResponse.js`). La limite de `GET /api/tasks` ne change pas.
+- `tests/gl-brand-images.test.js` : les images d'essai portent la marque du lancement ; une variante laissée sur le disque par
+  un lancement interrompu ne fait plus échouer le suivant.
 
 ### Corrigé — G&L : « Erreur serveur » pendant le tour, et trois défauts d'écran
 

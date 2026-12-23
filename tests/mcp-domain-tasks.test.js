@@ -123,13 +123,30 @@ test('projet + tâches : valider détache les lieux ; archiver exclut de l’ava
 });
 
 test('to_validate, overdue, get, duplicate, add_log, set_status, delete', async () => {
+  // Projet dédié : l'outil ne lit que les 500 premières tâches de l'API, puis filtre. Sur une
+  // base de test bien remplie, la tâche du test n'y serait pas.
+  const proj = await call('foretmap_task_projects', {
+    action: 'create',
+    data: { title: `Projet retard MCP ${Date.now()}`, map_id: mapId },
+  });
+  assert.equal(proj.isError, false, proj.text);
+  const projectId = proj.data.id;
+  projectIds.push(projectId);
   const r = await call('foretmap_tasks', {
     action: 'create',
-    data: { title: 'En retard', map_id: mapId, start_date: '2020-01-01', due_date: '2020-01-10' },
+    data: {
+      title: 'En retard',
+      map_id: mapId,
+      project_id: projectId,
+      start_date: '2020-01-01',
+      due_date: '2020-01-10',
+    },
   });
+  assert.equal(r.isError, false, r.text);
   const id = r.data.id;
   taskIds.push(id);
-  const overdue = await call('foretmap_tasks', { action: 'overdue', map_id: mapId, limit: 5000 });
+  const scope = { map_id: mapId, project_id: projectId };
+  const overdue = await call('foretmap_tasks', { action: 'overdue', ...scope });
   assert.ok(overdue.data.items.some((t) => t.id === id));
   const get = await call('foretmap_tasks', { action: 'get', task_id: id });
   assert.equal(get.data.id, id);
@@ -146,7 +163,7 @@ test('to_validate, overdue, get, duplicate, add_log, set_status, delete', async 
 
   const st = await call('foretmap_tasks', { action: 'set_status', task_id: id, status: 'done' });
   assert.equal(st.isError, false, st.text);
-  const tv = await call('foretmap_tasks', { action: 'to_validate', map_id: mapId, limit: 5000 });
+  const tv = await call('foretmap_tasks', { action: 'to_validate', ...scope });
   assert.ok(tv.data.items.some((t) => t.id === id));
 
   const del = await call('foretmap_tasks', { action: 'delete', task_id: dup.data.id });
