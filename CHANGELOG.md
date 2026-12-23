@@ -9,6 +9,13 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Modifié — Plan : la photo d'un lieu s'ouvre en grand
+
+Pour les trois plans (public, personnels, e-nov).
+
+- **Photo d'un lieu** : elle s'ouvre en grand, comme dans ForêtMap. Dans la fiche, elle est montrée entière : une photo en
+  hauteur était rognée. La visionneuse ne se charge qu'à l'affichage d'une photo.
+
 ### Corrigé — Plan : l'adresse garde le lieu choisi
 
 - **Les trois plans** (public, personnels, e-nov) : après le choix d'un lieu dessiné dans la liste des résultats, l'adresse de

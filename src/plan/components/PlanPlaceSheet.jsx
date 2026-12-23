@@ -1,10 +1,10 @@
 import { BottomSheet } from '../../shared/ui/BottomSheet.jsx';
 import { Button } from '../../shared/ui/Button.jsx';
-import { resolveExternalImageUrl } from '../../shared/privacy/externalAssets.js';
 import { isSecondaryHighlight, placeDisplayParts } from '../utils/planPlaces.js';
 import { PlanLinkedText } from '../utils/planLinkedText.jsx';
 import { enovSpaceTypeLabel } from '../../shared/enov/enovSpaceTypes.js';
 import { PlaceSuggestionForm } from './PlaceSuggestionForm.jsx';
+import { PlanPlacePhoto } from './PlanPlacePhoto.jsx';
 import { placeStatusClass, placeStatusLabel } from '../../shared/place-messages/placeStatus.js';
 import { brandText } from '../../shared/brand/brandText.js';
 
@@ -200,12 +200,7 @@ export function PlanPlaceSheet({
         </ul>
       ) : null}
       {photo?.image_url ? (
-        <img
-          className="plan-place__photo"
-          src={resolveExternalImageUrl(photo.thumb_url || photo.image_url)}
-          alt={photo.caption || `Photo de ${name}`}
-          loading="lazy"
-        />
+        <PlanPlacePhoto key={photo.image_url} photo={photo} placeName={name} />
       ) : null}
       {shortDescription ? (
         <PlanLinkedText className="plan-place__lead" text={shortDescription} />
