@@ -25,6 +25,14 @@ Suite de l'audit du 20/12/2026 (B20, B21, rapport du lot « service worker »).
 - **Quiz** : si les espèces liées ne se chargent pas, le retour de la réponse reste affiché, sans erreur cachée.
 - **Déconnexion d'un plan** (personnels, ou plan fermé par un code) : les photos des lieux gardées par l'appareil sont effacées,
   comme dans ForêtMap et G&L.
+### Interne — une seule identité de compte côté front
+
+- **Compte de la session** : `usePlaceMessagesInbox` n'a plus sa copie de la clé de compte ni de l'abonnement aux changements de
+  session ; il passe par `src/utils/sessionAccountIdentity.js`, comme les notifications et la visite.
+- **Retour de connexion Google** : ForêtMap et le plan des personnels lisent le fragment de l'adresse par
+  `src/shared/platform/oauthHash.js` ; chacun garde ses messages d'erreur. G&L suivra avec la vague B.
+- **Arrivée depuis Moodle** (`ltiArrivee.js`) : le ticket passe par le décodeur partagé `base64UrlJson.js`.
+- Un test (`tests-ui/platform/sourcesUniquesIdentite.test.js`) refuse le retour d'une copie. Aucun changement visible.
 
 ### Corrigé — G&L : « Erreur serveur » pendant le tour, et trois défauts d'écran
 

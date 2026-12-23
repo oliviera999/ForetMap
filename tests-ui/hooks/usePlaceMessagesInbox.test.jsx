@@ -142,4 +142,33 @@ describe('usePlaceMessagesInbox — par compte', () => {
     );
     expect(keys).toEqual([]);
   });
+
+  it('jeton illisible : il ne sert jamais de clé de stockage', async () => {
+    accountKey = 'token:secret';
+    const { result } = renderHook(() => usePlaceMessagesInbox({ enabled: true }));
+    await waitFor(() => expect(result.current.lastSeenAt).toBe(FRESH.created_at));
+    act(() => result.current.markAllRead());
+    const { localStorage } = window;
+    const keys = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i));
+    expect(keys).toEqual([]);
+  });
+
+  it('session changée dans un autre onglet : la liste suit le nouveau compte', async () => {
+    const { result, unmount } = renderHook(() => usePlaceMessagesInbox({ enabled: true }));
+    await waitFor(() => expect(result.current.items).toHaveLength(2));
+
+    api.mockResolvedValue({ items: [OTHER], total: 1, open_total: 1 });
+    accountKey = 'teacher:2';
+    const storage = (key) => window.dispatchEvent(new StorageEvent('storage', { key }));
+    // Une autre clé du stockage n'est pas un changement de session.
+    act(() => storage('autre_cle'));
+    expect(api).toHaveBeenCalledTimes(1);
+    act(() => storage('foretmap_session'));
+    await waitFor(() => expect(result.current.items).toEqual([OTHER]));
+
+    unmount();
+    accountKey = 'teacher:3';
+    act(() => storage('foretmap_session'));
+    expect(api).toHaveBeenCalledTimes(2);
+  });
 });

@@ -3,9 +3,8 @@
  * sur un appareil partagé (tablettes de classe : décision du mainteneur, l'état suit le compte,
  * pas l'appareil).
  *
- * Duplication à résorber : `usePlaceMessagesInbox.js` (PR « stockage par compte sur tablette
- * partagée ») porte sa propre copie de `currentSessionAccountKey` et du même abonnement ; à
- * fusionner ici une fois les deux lots sur `main`.
+ * Source unique : tout état mémorisé par compte passe par `currentSessionAccountKey` et
+ * `subscribeSessionAccountChanges`, sans copie locale.
  */
 
 import { SESSION_STORAGE_KEY, getStoredSessionAccountKey } from '../services/api';
@@ -32,11 +31,11 @@ export function currentSessionAccountKey() {
 /**
  * Prévient `onChange` quand la session change dans cet onglet (`foretmap_session_changed`) ou
  * dans un autre (`storage` sur la clé de session). Renvoie la fonction de désabonnement.
+ * S'appelle depuis un effet React (donc dans un navigateur).
  * @param {() => void} onChange
  * @returns {() => void}
  */
 export function subscribeSessionAccountChanges(onChange) {
-  if (typeof window === 'undefined' || typeof onChange !== 'function') return () => {};
   const onStorage = (event) => {
     if (event?.key == null || event.key === SESSION_STORAGE_KEY) onChange();
   };
