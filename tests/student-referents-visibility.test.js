@@ -17,11 +17,13 @@ const { ensureRbacBootstrap } = require('../lib/rbac');
 const { app } = require('../server');
 const { ensureAdminTeacherAuthToken, getAdminTeacherUserId } = require('./helpers/adminAuth');
 const { snapshotSetting, restoreSetting } = require('./helpers/settingsSnapshot');
+const { tasksListItems, isolateTasksForList } = require('./helpers/tasksListResponse');
 
 const suffix = crypto.randomUUID().slice(0, 8);
 let adminToken;
 let adminId;
 let taskId;
+let isolated;
 let snapshot;
 const people = {};
 const groups = [];
@@ -57,8 +59,7 @@ async function detailFor(token) {
 }
 
 async function listRowFor(token) {
-  const { tasksListItems, TASKS_LIST_TEST_LIMIT } = require('./helpers/tasksListResponse');
-  const req = request(app).get(`/api/tasks?limit=${TASKS_LIST_TEST_LIMIT}`);
+  const req = request(app).get(isolated.listPath);
   if (token) req.set('Authorization', `Bearer ${token}`);
   return tasksListItems((await req.expect(200)).body).find((t) => t.id === taskId);
 }
@@ -84,6 +85,7 @@ test.before(async () => {
     })
     .expect(201);
   taskId = res.body.id;
+  isolated = await isolateTasksForList([taskId]);
   await execute("UPDATE task_referents SET source = 'auto' WHERE task_id = ? AND user_id = ?", [
     taskId,
     people.referent.id,
@@ -92,7 +94,7 @@ test.before(async () => {
 
 test.after(async () => {
   await restoreSetting(snapshot);
-  await execute('DELETE FROM tasks WHERE id = ?', [taskId]);
+  await isolated?.cleanup();
   for (const p of Object.values(people)) await execute('DELETE FROM users WHERE id = ?', [p.id]);
   for (const g of groups) await execute('DELETE FROM `groups` WHERE id = ?', [g]);
 });

@@ -49,7 +49,7 @@ async function createProject(body) {
   return res.body;
 }
 
-const { tasksListItems, TASKS_LIST_TEST_LIMIT } = require('./helpers/tasksListResponse');
+const { tasksListItems, isolateTasksForList } = require('./helpers/tasksListResponse');
 
 function taskIdsOf(res) {
   return tasksListItems(res.body).map((t) => t.id);
@@ -124,55 +124,56 @@ describe('Archivage des tâches', () => {
     assert.strictEqual(restored.body.archived_at ?? null, null);
   });
 
-  it('la liste par défaut masque les tâches archivées ; ?archived=archived|all les expose', async () => {
+  it('la liste par défaut masque les tâches archivées ; ?archived=archived|all les expose', async (t) => {
+    // Une tâche archivée et une active, seules dans leur projet : la portée se lit exactement.
     const task = await createTask({ title: `Tâche liste ${Date.now()}`, required_students: 1 });
+    const other = await createTask({ title: `Tâche active ${Date.now()}`, required_students: 1 });
+    const isolated = await isolateTasksForList([task.id, other.id]);
+    t.after(isolated.cleanup);
     await request(app)
       .post(`/api/tasks/${task.id}/archive`)
       .set('Authorization', `Bearer ${teacherToken}`)
       .expect(200);
 
-    // Listes paginées : on vérifie la présence via la portée `archived` (peu d’items)
-    // et la cohérence des totaux pour `active` / `all` (évite les faux négatifs si total > limit).
-    const active = await request(app)
-      .get('/api/tasks?limit=1')
-      .set('Authorization', `Bearer ${teacherToken}`)
-      .expect(200);
-    assert.ok(!taskIdsOf(active).includes(task.id), 'archivée absente de la page active');
+    const listFor = (scope) =>
+      request(app)
+        .get(`${isolated.listPath}${scope}`)
+        .set('Authorization', `Bearer ${teacherToken}`)
+        .expect(200);
+    const active = await listFor('');
+    assert.deepStrictEqual(taskIdsOf(active), [other.id], 'archivée absente de la portée active');
 
-    const onlyArchived = await request(app)
-      .get(`/api/tasks?archived=archived&limit=${TASKS_LIST_TEST_LIMIT}`)
-      .set('Authorization', `Bearer ${teacherToken}`)
-      .expect(200);
-    assert.ok(taskIdsOf(onlyArchived).includes(task.id), 'archivée présente en portée archived');
+    const onlyArchived = await listFor('&archived=archived');
+    assert.deepStrictEqual(
+      taskIdsOf(onlyArchived),
+      [task.id],
+      'seule l’archivée en portée archived',
+    );
 
-    const all = await request(app)
-      .get('/api/tasks?archived=all&limit=1')
-      .set('Authorization', `Bearer ${teacherToken}`)
-      .expect(200);
-    const totalActive = Number(active.body?.total) || 0;
-    const totalArchived = Number(onlyArchived.body?.total) || 0;
-    const totalAll = Number(all.body?.total) || 0;
+    const all = await listFor('&archived=all');
+    assert.deepStrictEqual(taskIdsOf(all).sort(), [task.id, other.id].sort());
     assert.strictEqual(
-      totalAll,
-      totalActive + totalArchived,
+      Number(all.body?.total),
+      Number(active.body?.total) + Number(onlyArchived.body?.total),
       'portée all = active + archived (totaux paginés)',
     );
-    assert.ok(totalArchived >= 1, 'au moins une tâche archivée comptée');
   });
 
-  it('un élève ne voit jamais les archives (portée forcée à active)', async () => {
+  it('un élève ne voit jamais les archives (portée forcée à active)', async (t) => {
     const task = await createTask({ title: `Tâche élève ${Date.now()}`, required_students: 1 });
+    const isolated = await isolateTasksForList([task.id]);
+    t.after(isolated.cleanup);
     await request(app)
       .post(`/api/tasks/${task.id}/archive`)
       .set('Authorization', `Bearer ${teacherToken}`)
       .expect(200);
 
     const asStudentDefault = await request(app)
-      .get('/api/tasks?limit=1')
+      .get(isolated.listPath)
       .set('Authorization', `Bearer ${studentToken}`)
       .expect(200);
     const asStudentAll = await request(app)
-      .get('/api/tasks?archived=all&limit=1')
+      .get(`${isolated.listPath}&archived=all`)
       .set('Authorization', `Bearer ${studentToken}`)
       .expect(200);
     assert.ok(

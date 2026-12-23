@@ -1,5 +1,5 @@
 'use strict';
-const { tasksListItems } = require('./helpers/tasksListResponse');
+const { tasksListItems, isolateTasksForList } = require('./helpers/tasksListResponse');
 
 require('./helpers/setup');
 const { describe, it, before } = require('node:test');
@@ -19,7 +19,7 @@ before(async () => {
 });
 
 describe('Anti-LVE — liste tâches allégée', () => {
-  it('GET /api/tasks omet species[] et recurrence_template_* ; conserve living_beings_list', async () => {
+  it('GET /api/tasks omet species[] et recurrence_template_* ; conserve living_beings_list', async (t) => {
     const mapId = 'foret';
     const taskId = `lean-task-${Date.now()}`;
     await execute(
@@ -27,14 +27,16 @@ describe('Anti-LVE — liste tâches allégée', () => {
        VALUES (?, 'Lean', 'desc', ?, 'available', 1, 'single_done', NOW())`,
       [taskId, mapId],
     );
+    const isolated = await isolateTasksForList([taskId], { mapId });
+    t.after(isolated.cleanup);
 
     const res = await request(app)
-      .get(`/api/tasks?map_id=${mapId}`)
+      .get(`${isolated.listPath}&map_id=${mapId}`)
       .set('Authorization', `Bearer ${teacherToken}`)
       .expect(200);
 
     assert.ok(Array.isArray(tasksListItems(res.body)));
-    const row = tasksListItems(res.body).find((t) => t.id === taskId);
+    const row = tasksListItems(res.body).find((item) => item.id === taskId);
     assert.ok(row, 'tâche créée présente');
     assert.equal(row.species, undefined);
     assert.ok(Array.isArray(row.living_beings_list));
@@ -44,7 +46,7 @@ describe('Anti-LVE — liste tâches allégée', () => {
     assert.ok(Array.isArray(row.assignments));
   });
 
-  it('GET /api/tasks défaut = actives seulement', async () => {
+  it('GET /api/tasks défaut = actives seulement', async (t) => {
     const mapId = 'foret';
     const activeId = `active-${Date.now()}`;
     const archivedId = `arch-${Date.now()}`;
@@ -58,20 +60,22 @@ describe('Anti-LVE — liste tâches allégée', () => {
        VALUES (?, 'B', ?, 'validated', 1, 'single_done', NOW(), NOW())`,
       [archivedId, mapId],
     );
+    const isolated = await isolateTasksForList([activeId, archivedId], { mapId });
+    t.after(isolated.cleanup);
 
     const activeRes = await request(app)
-      .get(`/api/tasks?map_id=${mapId}`)
+      .get(`${isolated.listPath}&map_id=${mapId}`)
       .set('Authorization', `Bearer ${teacherToken}`)
       .expect(200);
-    const ids = tasksListItems(activeRes.body).map((t) => t.id);
+    const ids = tasksListItems(activeRes.body).map((item) => item.id);
     assert.ok(ids.includes(activeId));
     assert.ok(!ids.includes(archivedId));
 
     const archRes = await request(app)
-      .get(`/api/tasks?map_id=${mapId}&archived=archived`)
+      .get(`${isolated.listPath}&map_id=${mapId}&archived=archived`)
       .set('Authorization', `Bearer ${teacherToken}`)
       .expect(200);
-    const archIds = tasksListItems(archRes.body).map((t) => t.id);
+    const archIds = tasksListItems(archRes.body).map((item) => item.id);
     assert.ok(archIds.includes(archivedId));
   });
 });

@@ -25,7 +25,7 @@ const {
 } = require('../lib/glBrandImages');
 const optimiser = require('../scripts/gl-brand-optimiser');
 
-const stamp = Date.now();
+const stamp = `${Date.now()}-${process.pid}`;
 const SCRATCH = `gl_brand/test-${stamp}`;
 const createdVariantUrls = new Set();
 let adminToken = '';
@@ -45,8 +45,13 @@ async function heavyImage(format, width = 2400, height = 1350) {
   return format === 'png' ? base.png().toBuffer() : base.jpeg({ quality: 92 }).toBuffer();
 }
 
+/**
+ * Le nom d'une variante vient du nom et du contenu de l'image d'origine, et les variantes sont
+ * rangées hors de `SCRATCH` : le nom porte donc la marque du lancement. Sans elle, une variante
+ * laissée sur le disque par un lancement interrompu répondrait « existante » au lieu de « creee ».
+ */
 async function writeScratch(name, buffer) {
-  const rel = `${SCRATCH}/${name}`;
+  const rel = `${SCRATCH}/${stamp}-${name}`;
   const abs = getAbsolutePath(rel);
   ensureDir(path.dirname(abs));
   await fs.promises.writeFile(abs, buffer);

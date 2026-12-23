@@ -1,5 +1,5 @@
 'use strict';
-const { tasksListItems } = require('./helpers/tasksListResponse');
+const { tasksListItems, isolateTasksForList } = require('./helpers/tasksListResponse');
 
 require('./helpers/setup');
 require('dotenv').config();
@@ -43,7 +43,7 @@ beforeEach(async () => {
 });
 
 describe('Tâches — réordonnancement global', () => {
-  it('POST /api/tasks/reorder densifie sort_order et influence GET /api/tasks', async () => {
+  it('POST /api/tasks/reorder densifie sort_order et influence GET /api/tasks', async (t) => {
     const ts = Date.now();
     const t1 = await request(app)
       .post('/api/tasks')
@@ -67,10 +67,14 @@ describe('Tâches — réordonnancement global', () => {
       .send({ task_ids: [t3.body.id, t1.body.id, t2.body.id], map_id: 'foret' })
       .expect(200);
 
-    const list = await request(app).get('/api/tasks').query({ map_id: 'foret' }).expect(200);
-    const ids = tasksListItems(list.body).map((row) => row.id);
-    const focused = ids.filter((id) => [t1.body.id, t2.body.id, t3.body.id].includes(id));
-    assert.deepStrictEqual(focused, [t3.body.id, t1.body.id, t2.body.id]);
+    // Rangées dans un projet seulement après le réordonnancement global, pour relire la liste.
+    const isolated = await isolateTasksForList([t1.body.id, t2.body.id, t3.body.id]);
+    t.after(isolated.cleanup);
+    const list = await request(app).get(`${isolated.listPath}&map_id=foret`).expect(200);
+    assert.deepStrictEqual(
+      tasksListItems(list.body).map((row) => row.id),
+      [t3.body.id, t1.body.id, t2.body.id],
+    );
 
     const so3 = await queryOne('SELECT sort_order FROM tasks WHERE id = ?', [t3.body.id]);
     const so1 = await queryOne('SELECT sort_order FROM tasks WHERE id = ?', [t1.body.id]);

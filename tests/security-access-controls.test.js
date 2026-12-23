@@ -1,5 +1,5 @@
 'use strict';
-const { tasksListItems } = require('./helpers/tasksListResponse');
+const { tasksListItems, isolateTasksForList } = require('./helpers/tasksListResponse');
 
 /**
  * Contrôle d'accès des lieux, des parcours, de la Visite et des tâches — filet de
@@ -381,7 +381,7 @@ test('R4 — Visite, compte personnel : les deux lieux réservés lui sont servi
   assert.ok(ids.includes(place.visitOnlyReserved));
 });
 
-test('R9 — tâche proposée par un élève : un anonyme n’apprend ni son nom ni son identifiant', async () => {
+test('R9 — tâche proposée par un élève : un anonyme n’apprend ni son nom ni son identifiant', async (t) => {
   const student = await createAccount('eleve_avance', { login: true });
   const proposal = await request(app)
     .post('/api/tasks/proposals')
@@ -396,10 +396,11 @@ test('R9 — tâche proposée par un élève : un anonyme n’apprend ni son nom
   const taskId = proposal.body.id || proposal.body.task?.id;
   assert.ok(taskId, 'identifiant de la tâche proposée');
   created.tasks.push(taskId);
+  const isolated = await isolateTasksForList([taskId]);
+  t.after(isolated.cleanup);
 
-  const { TASKS_LIST_TEST_LIMIT } = require('./helpers/tasksListResponse');
-  const list = await request(app).get(`/api/tasks?limit=${TASKS_LIST_TEST_LIMIT}`).expect(200);
-  const listed = tasksListItems(list.body).find((t) => t.id === taskId);
+  const list = await request(app).get(isolated.listPath).expect(200);
+  const listed = tasksListItems(list.body).find((row) => row.id === taskId);
   assert.ok(listed, 'la tâche reste listée');
   assert.ok(!JSON.stringify(listed).includes('Nomsurete'), 'nom de l’élève servi à un anonyme');
   assert.equal(listed.proposed_by_student_id, null);
@@ -418,7 +419,7 @@ test('R9 — tâche proposée par un élève : un anonyme n’apprend ni son nom
   assert.equal(staff.body.proposed_by_student_id, student.userId);
 });
 
-test('R9 — référents : un anonyme ne reçoit pas leur identité', async () => {
+test('R9 — référents : un anonyme ne reçoit pas leur identité', async (t) => {
   const referent = await createAccount('eleve_chevronne');
   const created1 = await request(app)
     .post('/api/tasks')
@@ -430,19 +431,20 @@ test('R9 — référents : un anonyme ne reçoit pas leur identité', async () =
     });
   assert.equal(created1.status, 201, JSON.stringify(created1.body));
   created.tasks.push(created1.body.id);
+  const isolated = await isolateTasksForList([created1.body.id]);
+  t.after(isolated.cleanup);
 
-  const { TASKS_LIST_TEST_LIMIT } = require('./helpers/tasksListResponse');
-  const list = await request(app).get(`/api/tasks?limit=${TASKS_LIST_TEST_LIMIT}`).expect(200);
-  const listed = tasksListItems(list.body).find((t) => t.id === created1.body.id);
+  const list = await request(app).get(isolated.listPath).expect(200);
+  const listed = tasksListItems(list.body).find((row) => row.id === created1.body.id);
   assert.ok(listed);
   assert.deepEqual(listed.referents_linked, []);
   assert.deepEqual(listed.referent_user_ids, []);
 
   const staff = await request(app)
-    .get(`/api/tasks?limit=${TASKS_LIST_TEST_LIMIT}`)
+    .get(isolated.listPath)
     .set('Authorization', `Bearer ${adminToken}`)
     .expect(200);
-  const staffRow = tasksListItems(staff.body).find((t) => t.id === created1.body.id);
+  const staffRow = tasksListItems(staff.body).find((row) => row.id === created1.body.id);
   assert.ok((staffRow.referent_user_ids || []).includes(referent.userId));
 });
 

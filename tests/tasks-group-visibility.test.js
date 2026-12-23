@@ -1,4 +1,4 @@
-const { tasksListItems } = require('./helpers/tasksListResponse');
+const { tasksListItems, isolateTasksForList } = require('./helpers/tasksListResponse');
 require('./helpers/setup');
 const test = require('node:test');
 const assert = require('node:assert');
@@ -25,6 +25,7 @@ const snapshots = [];
 const suffix = Date.now();
 let adminToken;
 let taskId;
+let isolated;
 const people = {};
 
 async function createGroup(label) {
@@ -73,9 +74,8 @@ function firstNames(rows) {
 }
 
 async function listRowFor(student) {
-  const { TASKS_LIST_TEST_LIMIT } = require('./helpers/tasksListResponse');
   const res = await request(app)
-    .get(`/api/tasks?limit=${TASKS_LIST_TEST_LIMIT}`)
+    .get(isolated.listPath)
     .set('Authorization', `Bearer ${student.token}`)
     .expect(200);
   return tasksListItems(res.body).find((t) => t.id === taskId);
@@ -106,6 +106,7 @@ test.before(async () => {
     })
     .expect(201);
   taskId = taskRes.body.id;
+  isolated = await isolateTasksForList([taskId]);
 
   for (const s of [people.a, people.b, people.c]) await staffAction('assign', s);
   for (const s of [people.a, people.b, people.c]) {
@@ -115,6 +116,7 @@ test.before(async () => {
 
 test.after(async () => {
   for (const snap of snapshots) await restoreSetting(snap);
+  await isolated?.cleanup();
 });
 
 test('inscrits : mode group (défaut) → soi et ses camarades, compteurs intacts', async () => {
