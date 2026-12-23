@@ -34,7 +34,7 @@ Tenu par la session orchestratrice, sur la branche d'intégration de la vague en
 | `b-carte-texte-reseau`     | B     | fusionné dans l'intégration                        | `claude/b-carte-texte-reseau` | `foretmap_test_b_carte_texte_reseau` | carte, éditeur riche et réseau trophique dans `src/shared/` ; CSS de connexion ForêtMap 358,6 → 354,9 Ko                                           |
 | `b-mascotte`               | B     | fusionné dans l'intégration                        | `claude/b-mascotte`           | `foretmap_test_b_mascotte`           | 16 modules dans `src/shared/mascot/` ; garde du cron suivie, blocage du déploiement évité ; suite complète 0 échec                                 |
 | `b-gl-restants`            | B     | fusionné dans l'intégration, suite courte en cours | `claude/b-gl-restants`        | `foretmap_test_b_gl_restants`        | B15, B16, marque G&L, test instable E15 expliqué (défaut du produit) ; suite complète 0 échec                                                      |
-| `b-popovers-autoliens`     | B     | en cours                                           | `claude/b-popovers-autoliens` | `foretmap_test_b_popovers_autoliens` |                                                                                                                                                    |
+| `b-popovers-autoliens`     | B     | fusionné dans l'intégration                        | `claude/b-popovers-autoliens` | `foretmap_test_b_popovers_autoliens` | mécanique commune des fiches, index d'auto-liens en cache par compte ; 27 096 rendus et 450 comparaisons sans écart                                |
 | `c-securite-gl`            | C     | en attente des réponses d'Oliv                     |                               |                                      |                                                                                                                                                    |
 | `c-adoptions-fm`           | C     | en attente                                         |                               |                                      |                                                                                                                                                    |
 | `c-adoptions-gl`           | C     | en attente                                         |                               |                                      |                                                                                                                                                    |
@@ -71,6 +71,8 @@ Tenu par la session orchestratrice, sur la branche d'intégration de la vague en
 - **Fiches espèces et sorts G&L** (`b-gl-restants`) : refermer une fiche dès son ouverture n'enregistre plus rien.
 - **Textes de G&L** (`b-gl-restants`) : « ForetMap » devient « ForêtMap » ; « Session expirée — reconnectez-vous. » et les refus
   Google ne citent plus le nom du jeu ; la barre d'onglets s'annonce « Navigation du jeu ».
+- **Lexique du lore G&L** (`b-popovers-autoliens`) : un élève connecté après le MJ, sur le même poste et sans recharger, ne
+  voit plus les liens vers les termes secrets. Un terme modifié met à jour les liens sans rechargement.
 - **Nom du logiciel** (`a-marque`) : « ForetMap » s'écrit désormais « ForêtMap » dans une cinquantaine de textes (réglages,
   aide, messages de connexion Google, écrans Moodle).
 
@@ -109,6 +111,11 @@ Tenu par la session orchestratrice, sur la branche d'intégration de la vague en
   import changé dans une source bloquerait le déploiement sans raison).
 - `NavPoles.jsx:31` et `usePctMapViewport.js:621` refont la requête de `useIsCoarsePointer` ; styles du graphe trophique en
   double entre `src/index.css` et `food-web-graph.css`.
+- **Le verrou de défilement n'a aucun effet, dans les deux produits, déjà avant ce chantier** : `html { overflow-x: hidden }`
+  (`src/index.css:122`, `gl-base.css:25`) l'annule, et la page défile derrière toute surcouche. Une correction dans
+  `bodyScrollLock.js` toucherait toutes les surcouches.
+- `GLSpellCastWizard.jsx:131` : cinquième fermeture animée, qui ignore le réglage « mouvement réduit ».
+- L'index du lore d'un joueur ne suit pas un changement de plateau ; une fiche déjà ouverte reste en cache après une édition.
 - Marges de poids très minces pour la vague B : 0,1 Ko (connexion G&L, CSS), 0,4 Ko (connexion G&L, JS), 0,6 Ko
   (connexion ForêtMap, JS).
 - Logo de l'établissement et fonds de plan sans `withAppBase` : défaut en sous-dossier seulement.

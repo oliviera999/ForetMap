@@ -1,3 +1,5 @@
+import { isValidHexColor } from '../../shared/glMarkerBackgroundsCore.js';
+
 export const GL_BRAND_COLOR_KEYS = Object.freeze([
   'primary',
   'secondary',
@@ -30,10 +32,6 @@ export const DEFAULT_GL_BRAND_COLORS = Object.freeze({
   topbar: '#013a40',
   background: '#f4fff5',
 });
-
-function isValidHexColor(value) {
-  return /^#[0-9a-f]{6}$/i.test(String(value || '').trim());
-}
 
 function safeColor(value) {
   const raw = String(value || '').trim();

@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { IconWarning } from '../../shared/icons.jsx';
 
 import { api } from '../../services/api';
 import { AutoSaveStatus } from '../../shared/components/AutoSaveStatus.jsx';
-import { useAppDialogs } from '../../shared/components/AppDialogsProvider.jsx';
-import { useDebouncedAutoSave } from '../../shared/hooks/useDebouncedAutoSave.js';
+import { useAutoSavedAdminDocument } from '../../shared/hooks/useAutoSavedAdminDocument.js';
 import { getRoleTerms } from '../../utils/n3-terminology';
 import { useSession } from '../../contexts/SessionContext.jsx';
 import { brandText } from '../../shared/brand/brandText.js';
@@ -76,66 +75,23 @@ function updateNested(setDraft, path, value) {
 }
 
 export function ForetMapHelpContentAdminPanel() {
-  const { confirm } = useAppDialogs();
   const { isN3Affiliated = false } = useSession();
   const roleTerms = getRoleTerms(isN3Affiliated);
-  const [draft, setDraft] = useState(null);
   const [section, setSection] = useState('tooltips');
-  const [loadRevision, setLoadRevision] = useState(0);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [info, setInfo] = useState('');
-
-  async function load() {
-    setError('');
-    const data = await api('/api/settings/admin/help-content');
-    setDraft(data);
-    setLoadRevision((value) => value + 1);
-  }
-
-  useEffect(() => {
-    load().catch((err) => setError(err.message || 'Chargement impossible'));
-  }, []);
-
-  const persistHelp = useCallback(async () => {
-    if (!draft) return draft;
-    await api('/api/settings/admin/help-content', 'PUT', draft);
-    setInfo('Bulles d’aide enregistrées.');
-    return draft;
-  }, [draft]);
-
-  const { status: saveStatus, error: saveError } = useDebouncedAutoSave({
-    value: draft,
-    resetKey: loadRevision,
-    enabled: draft != null,
-    onSave: persistHelp,
-  });
-
-  async function resetDefaults() {
-    if (
-      !(await confirm({
-        message: brandText(
-          'Réinitialiser tous les textes d’aide {app} aux valeurs par défaut ?',
-          'Réinitialiser tous les textes d’aide aux valeurs par défaut ?',
-        ),
-        confirmLabel: 'Réinitialiser',
-        danger: true,
-      }))
-    ) {
-      return;
-    }
-    setBusy(true);
-    setError('');
-    try {
-      const data = await api('/api/settings/admin/help-content/reset', 'POST');
-      setDraft(data);
-      setInfo('Textes réinitialisés.');
-    } catch (err) {
-      setError(err.message || 'Réinitialisation impossible');
-    } finally {
-      setBusy(false);
-    }
-  }
+  const { draft, setDraft, busy, error, info, saveStatus, saveError, resetDefaults } =
+    useAutoSavedAdminDocument({
+      request: api,
+      path: '/api/settings/admin/help-content',
+      messages: {
+        saved: 'Bulles d’aide enregistrées.',
+        reset: 'Textes réinitialisés.',
+        confirmReset: () =>
+          brandText(
+            'Réinitialiser tous les textes d’aide {app} aux valeurs par défaut ?',
+            'Réinitialiser tous les textes d’aide aux valeurs par défaut ?',
+          ),
+      },
+    });
 
   if (!draft) {
     return <p className="section-sub">Chargement des bulles d’aide…</p>;

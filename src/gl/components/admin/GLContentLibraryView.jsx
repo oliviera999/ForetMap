@@ -16,7 +16,8 @@ import { GLContentLibraryAnalysisTable } from './GLContentLibraryAnalysisTable.j
 import { GLContentLibraryConsultSection } from './content-library/GLContentLibraryConsultSection.jsx';
 import { GLContentLibraryFileList } from './content-library/GLContentLibraryFileList.jsx';
 import { GLContentLibraryImportActions } from './content-library/GLContentLibraryImportActions.jsx';
-import { canUseClipboard, createFileRow, entryKey } from '../../utils/glContentLibraryDisplay.js';
+import { canUseClipboard } from '../../../shared/platform/clipboardText.js';
+import { createFileRow, entryKey } from '../../utils/glContentLibraryDisplay.js';
 
 const TINY_PNG_DATA_URL =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO6pJkQAAAAASUVORK5CYII=';

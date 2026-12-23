@@ -3,6 +3,7 @@ import { apiGL } from '../../services/apiGL.js';
 import { AutoSaveStatus } from '../../../shared/components/AutoSaveStatus.jsx';
 import { useAppDialogs } from '../../../shared/components/AppDialogsProvider.jsx';
 import { useGlAdminCrud } from '../../hooks/useGlAdminCrud.js';
+import { invalidateGlGlossaryLinkIndex } from '../../hooks/useGlGlossaryLinkIndex.js';
 import { mergeAutoSaveForm } from '../../utils/mergeAutoSaveForm.js';
 import { GLGlossaryTermList } from './GLGlossaryTermList.jsx';
 import { GLGlossaryTermForm } from './GLGlossaryTermForm.jsx';
@@ -60,6 +61,7 @@ export function GLGlossaryEditorPanel() {
     },
     // Frappes saisies pendant l'enregistrement en vol : conservées (audit 2026-11-19, E5).
     mergeServerForm: mergeAutoSaveForm,
+    onWritten: invalidateGlGlossaryLinkIndex,
     messages: {
       updated: 'Terme mis à jour.',
       created: 'Terme créé.',
@@ -99,6 +101,7 @@ export function GLGlossaryEditorPanel() {
       return;
     await runAction(async () => {
       await apiGL(itemPath(selectedCode), 'PATCH', { statut: 'inactif' });
+      invalidateGlGlossaryLinkIndex();
       setInfo('Terme archivé.');
       await loadList();
       setForm((prev) => ({ ...prev, statut: 'inactif' }));

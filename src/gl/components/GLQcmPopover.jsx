@@ -13,11 +13,8 @@ import { GLGlossaryInlineText } from './GLGlossaryMarkdown.jsx';
 import { GLLoreGlossaryInlineText } from './GLLoreGlossaryMarkdown.jsx';
 import { mergeGlossaryLinkItems } from '../utils/glGlossaryAutolink.js';
 import { mergeLoreGlossaryLinkItems } from '../utils/glLoreGlossaryAutolink.js';
+import { isLoreQcmCode } from '../../shared/qcm/loreQcmCode.js';
 import { glossaryPropsWhileAnswering } from '../../shared/qcm/quizGlossaryReveal.js';
-
-function isLoreQcmCode(code) {
-  return /^LQCM\d+$/i.test(String(code || '').trim());
-}
 
 export function GLQcmPopover({
   open,

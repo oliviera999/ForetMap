@@ -1,11 +1,8 @@
 import { useMemo } from 'react';
+import { isLoreQcmCode } from './loreQcmCode.js';
 import { hasQcmAnswerFeedback } from './qcmFeedback.js';
 import { QcmQuestionPhoto } from './QcmQuestionPhoto.jsx';
 import { glossaryPropsWhileAnswering } from './quizGlossaryReveal.js';
-
-function isLoreQcmCode(code) {
-  return /^LQCM\d+$/i.test(String(code || '').trim());
-}
 
 /** Rendu inline neutre (texte brut) quand aucun adaptateur glossaire produit n'est fourni. */
 function PlainInlineText({ text, className = '', tag: Tag = 'span' }) {
