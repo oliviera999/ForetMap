@@ -90,6 +90,12 @@ Suite de l'audit du 20/12/2026 (B20, B21, rapport du lot « service worker »).
   suppriment le tout (`isolateTasksForList`, `tests/helpers/tasksListResponse.js`). La limite de `GET /api/tasks` ne change pas.
 - `tests/gl-brand-images.test.js` : les images d'essai portent la marque du lancement ; une variante laissée sur le disque par
   un lancement interrompu ne fait plus échouer le suivant.
+### Modifié — CI : 40 minutes pour le job `test`, et la cause des arrêts du serveur
+
+- **CI** : la limite du job `test` passe de 30 à 40 minutes. Selon la machine prêtée par GitHub, les tests serveur prennent de
+  18 à 28 minutes : 4 exécutions sur 12 étaient coupées sans qu'aucun test n'ait échoué.
+- **Arrêts `passenger-stdin`** (`docs/EXPLOITATION.md`) : ils viennent de l'hébergeur, à heures fixes, et non de
+  l'inactivité. Resserrer le keepalive n'y changerait rien ; la suite est un ticket à o2switch.
 
 ### Corrigé — G&L : « Erreur serveur » pendant le tour, et trois défauts d'écran
 
