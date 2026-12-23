@@ -1,3 +1,4 @@
+import { pageEtatLigne } from '../../../../shared/glPageEtats.js';
 import { lignePagesOffertes } from '../../../../shared/glRecitCore.js';
 import '../../../styles/gl-projection-jetons.css';
 
@@ -5,34 +6,6 @@ import '../../../styles/gl-projection-jetons.css';
  * Les pages de la caravane à la projection : les jetons, leur légende, la ligne du camp. Feuille
  * de style chargée avec la projection (`gl-projection-jetons.css`, lot recit-1).
  */
-
-/** États d'une page du carnet → libellé affiché (jamais l'état brut). */
-export const PAGE_ETAT_LABELS = Object.freeze({
-  endormie: 'dort encore',
-  revelee: 'révélée',
-  palie: 'pâlie',
-  trouvee: 'trouvée',
-  tenue: 'tenue',
-  reparee: 'réparée',
-});
-
-export function pageEtatLabel(etat) {
-  return PAGE_ETAT_LABELS[String(etat || '')] || String(etat || '');
-}
-
-/** Équipe à nommer avec l'état d'une page : celle qui l'a révélée, trouvée ou tenue. */
-const PAGE_ETAT_PAR = Object.freeze({
-  revelee: 'reveleePar',
-  trouvee: 'trouveePar',
-  tenue: 'tenuePar',
-});
-
-/** « tenue par Les Lucioles », « trouvée par Les Racines », « dort encore »… */
-export function pageEtatLigne(page) {
-  const label = pageEtatLabel(page?.etat);
-  const equipe = page?.[PAGE_ETAT_PAR[String(page?.etat || '')]]?.name;
-  return equipe ? `${label} par ${equipe}` : label;
-}
 
 /**
  * L'apparence d'un jeton : pointillé (dort), pointillé doré (une piste l'a révélée), vert

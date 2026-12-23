@@ -5,7 +5,6 @@ import { GLGameBoard } from '../GLGameBoard.jsx';
 import { GLMascotAvatar } from '../GLMascotAvatar.jsx';
 import { GLButton } from '../ui/GLButton.jsx';
 import { numeroCase } from '../../../shared/glCaseNumeroCore.js';
-import { pageEtatLigne } from '../../../shared/glPageEtats.js';
 import { GLSablier } from './GLSablier.jsx';
 import { GLDefisCasePanel } from './GLDefisCasePanel.jsx';
 import { GLCeQuiChange } from './GLCeQuiChange.jsx';

@@ -69,11 +69,8 @@ import {
   QUESTION_POSEE_MAX_MS,
   titreDeProjection,
 } from '../../src/gl/components/tenir/GLProjectionView.jsx';
-import {
-  LEGENDE_JETONS,
-  pageEtatLabel,
-  pageEtatLigne,
-} from '../../src/gl/components/tenir/projection/GLProjectionCarnet.jsx';
+import { LEGENDE_JETONS } from '../../src/gl/components/tenir/projection/GLProjectionCarnet.jsx';
+import { pageEtatLabel, pageEtatLigne } from '../../src/shared/glPageEtats.js';
 import { findForbiddenString } from '../../src/shared/glGardeFousCore.js';
 import { GL_PROJECTION_SON_KEY } from '../../src/gl/components/MusicPlayer.jsx';
 import { GL_TEMPS_REEL_REFUSE } from '../../src/gl/constants/tempsReel.js';
