@@ -464,6 +464,21 @@ de la barre d'outils (le choix reste sur l'appareil).
 
 La position est calculée dans l'appareil et n'est jamais envoyée au serveur.
 
+### « Y aller » : la direction d'un lieu
+
+Sur un plan **calé**, la fiche d'une zone ou d'un repère propose **« Y aller »**, comme sur le
+Plan et la Visite. Le bouton referme la fiche, replie la liste des résultats, allume la position
+et cadre le lieu. Une **barre** en bas de la carte donne son nom et la distance **à vol
+d'oiseau**, et une ligne droite relie la position au lieu : c'est une direction, pas un
+itinéraire. Toucher le nom rouvre la fiche ; **« Arrêter »** met fin au guidage. Le lieu visé
+reste bien visible, même si un filtre l'écarte.
+
+> ⚠️ **Points d'attention**
+>
+> - Le bouton n'apparaît ni sur une carte non calée, ni pendant un **parcours** (qui guide déjà),
+>   ni pendant l'édition de la carte. Changer de carte arrête le guidage.
+> - Si la position est refusée, la barre propose de l'activer.
+
 ### Quand la carte devient trop chargée
 
 Vu de loin, des repères qui se chevauchent sont remplacés par une **pastille chiffrée** :
@@ -770,7 +785,14 @@ En **mode consultation** (carte ouverte sans tracé ni édition de contour), une
 **zones** et les **repères** déjà chargés sur la carte active :
 
 - **Recherche libre** : tapez un nom, un mot de la description, une espèce, un mot
-  des textes visite… Plusieurs mots peuvent être combinés (tous doivent correspondre).
+  des textes visite… Plusieurs mots peuvent être combinés (tous doivent correspondre). Les
+  **alias de recherche** des lieux et les mots courants (« WC » pour « Sanitaires ») sont
+  compris, comme sur le Plan. Le **meilleur résultat vient en premier** : un lieu qui porte le
+  mot cherché passe devant un lieu qui le cite dans sa description.
+- **Puces de catégorie**, sous la recherche : une par catégorie qui a au moins un lieu sur la
+  carte, avec le nombre de lieux. Un toucher la coche ou la décoche, plusieurs peuvent être
+  cochées, **« Tout »** les décoche toutes. C'est le même filtre que « catégories » ci-dessous,
+  en un geste ; il se combine avec la recherche.
 - **Filtres** (bouton ⚙️) : type (zones seules, repères seuls), **catégories** (plusieurs
   cases cochables — un lieu sort dès qu'il porte l'une d'elles), infrastructures
   uniquement, espèce présente, présence de **tâches actives** ou de tutoriels liés. Sur
@@ -820,8 +842,8 @@ masquées.
 
 > L'**affichage** du plan en consultation (zones, repères, regroupements au dézoom,
 > boutons zoom / « Me suivre ») est aligné sur le Plan Lyautey et la Visite. La carte de
-> travail garde en revanche sa **barre d'outils** et ses **filtres de lieux** — sans les
-> puces de recherche ni de catégories du Plan.
+> travail garde en revanche sa **barre d'outils** et ses **filtres de lieux**, avec les mêmes
+> puces de catégorie que le Plan.
 > Seules les tâches **encore en jeu** comptent sur la carte : terminées (en attente
 > de validation), validées, archivées, ou rattachées à un projet terminé/validé n'affichent
 > plus de pastille de tâche et ne font plus hériter leurs tutoriels au lieu. Les tutoriels

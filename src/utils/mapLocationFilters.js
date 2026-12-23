@@ -11,6 +11,7 @@ import {
   locationHasAnyCategory,
 } from './locationCategories.js';
 import { isLocationVisibleOnSurface } from './locationSurfaceVisibility.js';
+import { buildPlaceIndex, searchPlaces } from '../shared/search/placeSearch.js';
 
 /** État par défaut des filtres carte. */
 export const MAP_LOCATION_FILTER_DEFAULTS = Object.freeze({
@@ -116,6 +117,34 @@ export function buildMarkerSearchBlob(marker) {
   appendParts(parts, visitTextParts(marker));
   appendParts(parts, locationCategoryLabels(marker));
   return normalizeMapSearchText(parts.join(' '));
+}
+
+/** Index de recherche par liste de lieux : reconstruit quand les données changent, pas à chaque lettre. */
+const searchIndexCache = new WeakMap();
+
+function placeSearchIndex(places) {
+  let index = searchIndexCache.get(places);
+  if (!index) {
+    index = buildPlaceIndex(places, {
+      getExtraTexts: (place) => {
+        const parts = speciesNamesFromLocation(place);
+        appendParts(parts, place?.visit_details_title);
+        appendParts(parts, place?.visit_details_text);
+        return parts;
+      },
+    });
+    searchIndexCache.set(places, index);
+  }
+  return index;
+}
+
+/**
+ * Pertinence de chaque lieu pour la saisie : la recherche du Plan et de la Visite (nom d'abord,
+ * alias, synonymes). Vide sans saisie.
+ * @returns {Map<object, number>}
+ */
+function relevanceByPlace(places, text) {
+  return new Map(searchPlaces(placeSearchIndex(places), text).map((r) => [r.place, r.score]));
 }
 
 function textMatches(blob, tokens) {
@@ -242,8 +271,21 @@ function markerResultSubtitle(marker) {
   return note.length > 48 ? `${note.slice(0, 45)}…` : note;
 }
 
+/** Coche ou décoche une catégorie. */
+export function toggleMapLocationCategory(filters, categoryId) {
+  const id = String(categoryId);
+  const current = (filters?.categoryIds || []).map(String);
+  const categoryIds = current.includes(id) ? current.filter((c) => c !== id) : [...current, id];
+  return { ...filters, categoryIds };
+}
+
 /**
  * Applique les filtres et produit les ensembles de correspondance + liste triée.
+ *
+ * Avec une saisie, la liste est classée par pertinence (puis par nom). La recherche classée
+ * s'ajoute à la recherche d'origine sans la remplacer : elle trouve en plus les alias et les
+ * synonymes ; ce que seule l'ancienne trouve (un emoji, un signe de ponctuation) vient en fin
+ * de liste.
  * @returns {{
  *   matchingZoneIds: Set<string>,
  *   matchingMarkerIds: Set<string>,
@@ -261,9 +303,21 @@ export function applyMapLocationFilters({
   const matchingZoneIds = new Set();
   const matchingMarkerIds = new Set();
   const resultItems = [];
+  const text = filters?.text || '';
+  const hasText = mapSearchTokens(text).length > 0;
+  const criteria = { ...filters, text: '' };
+  const relevance = new Map();
+  /** Le lieu passe-t-il les critères, et la saisie si elle existe ? */
+  const keeps = (place, matches, ranked) => {
+    if (!ranked?.has(place)) return matches(place, filters, context);
+    relevance.set(place, ranked.get(place));
+    return matches(place, criteria, context);
+  };
+  const rankedZones = hasText ? relevanceByPlace(zones, text) : null;
+  const rankedMarkers = hasText ? relevanceByPlace(markers, text) : null;
 
   for (const zone of zones) {
-    if (!zoneMatchesMapFilters(zone, filters, context)) continue;
+    if (!keeps(zone, zoneMatchesMapFilters, rankedZones)) continue;
     const id = String(zone.id);
     matchingZoneIds.add(id);
     const emojiList = context.emojiParsingList || [];
@@ -283,7 +337,7 @@ export function applyMapLocationFilters({
   }
 
   for (const marker of markers) {
-    if (!markerMatchesMapFilters(marker, filters, context)) continue;
+    if (!keeps(marker, markerMatchesMapFilters, rankedMarkers)) continue;
     const id = String(marker.id);
     matchingMarkerIds.add(id);
     resultItems.push({
@@ -297,6 +351,8 @@ export function applyMapLocationFilters({
   }
 
   resultItems.sort((a, b) => {
+    const gap = (relevance.get(b.item) || 0) - (relevance.get(a.item) || 0);
+    if (gap) return gap;
     const ta = normalizeMapSearchText(a.title);
     const tb = normalizeMapSearchText(b.title);
     if (ta !== tb) return ta.localeCompare(tb, 'fr');

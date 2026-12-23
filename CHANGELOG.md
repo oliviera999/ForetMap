@@ -18,6 +18,10 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   dans la console du navigateur quand la panne vient du serveur (5xx). Rien ne change dans G&L.
 - **Les boutons « Copier » de ForêtMap disent quand la copie échoue** : codes de secours, lien d'une séance, adresse d'un
   média, rapport de tâche ou envoi refusé, studio des mascottes. Ils échouaient en silence, ou annonçaient « copié » à tort.
+- **Carte de travail : trouver un lieu et s'y rendre.** La recherche met le meilleur résultat en premier et comprend les
+  alias et les mots courants (« WC »), sans rien perdre de ce qu'elle trouvait. Des puces de catégorie filtrent en un
+  toucher. Sur une carte calée, « Y aller » donne la direction et la distance à vol d'oiseau. Modules du Plan et de la
+  Visite (`MapCategoryChips`, `MapGuideBar`, `placeSearch`). L'inventaire « Zones & repères » profite de la même recherche.
 
 ### Corrigé — glossaires et bulles d'aide
 

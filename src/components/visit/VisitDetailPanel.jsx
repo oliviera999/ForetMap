@@ -20,6 +20,7 @@ import { VisitBiodiversityPanel } from './VisitBiodiversityPanel.jsx';
 import { VisitEditorPanel } from './VisitEditorPanel.jsx';
 import { IconCheck, IconEye } from '../../shared/icons.jsx';
 import { BottomSheet } from '../../shared/ui/BottomSheet.jsx';
+import { PlaceGoToAction } from '../../shared/map-guide/PlaceGoToAction.jsx';
 import { useMediaQuery } from '../../shared/hooks/useMediaQuery.js';
 import { MEDIA } from '../../shared/breakpoints.js';
 
@@ -575,26 +576,14 @@ export function VisitDetailPanel({
           </div>
         </details>
       )}
-      {onGoTo && canGuide ? (
-        <div className="visit-detail-panel__go">
-          <button
-            type="button"
-            className="btn btn-primary btn-sm visit-detail-panel__go-btn"
-            data-testid="visit-detail-go"
-            title="Afficher la direction et la distance depuis ta position"
-            onClick={() => onGoTo(selected)}
-          >
-            {isGuideTarget ? 'Revoir la direction' : 'Y aller'}
-          </button>
-          {/* Une seule ligne d'aide (U6) : la fiche ne se referme plus sur ordinateur, la
-              phrase qui l'annonçait n'a plus lieu d'être. */}
-          <p className="visit-detail-panel__go-hint section-sub">
-            {isGuideTarget && guideDistanceLabel
-              ? `À ${guideDistanceLabel} à vol d’oiseau.`
-              : 'Direction à vol d’oiseau, pas un itinéraire.'}
-          </p>
-        </div>
-      ) : null}
+      {/* Une seule ligne d'aide (U6) : la fiche ne se referme plus sur ordinateur, la phrase
+          qui l'annonçait n'a plus lieu d'être. */}
+      <PlaceGoToAction
+        onGoTo={onGoTo && canGuide ? () => onGoTo(selected) : null}
+        isTarget={isGuideTarget}
+        distanceLabel={guideDistanceLabel}
+        testId="visit-detail-go"
+      />
       <VisitEditorPanel
         selected={selected}
         selectedType={selectedType}

@@ -79,6 +79,7 @@ import {
   useLocationTaskAssignment,
 } from './useLocationModalState.js';
 import { IconSave } from '../../shared/icons.jsx';
+import { PlaceGoToAction } from '../../shared/map-guide/PlaceGoToAction.jsx';
 
 function ZoneInfoModal({
   zone,
@@ -109,6 +110,7 @@ function ZoneInfoModal({
   onOpenPlantCatalogPreview = null,
   focusComments = false,
   georef = null,
+  goTo = null,
 }) {
   const canEnroll = canEnrollOnTasks !== undefined ? canEnrollOnTasks : canSelfAssignTasks;
   const dialogRef = useDialogA11y(onClose);
@@ -373,6 +375,8 @@ function ZoneInfoModal({
       />
 
       <LocationModalTabBar tabs={TABS} activeTab={tab} onSelect={setTab} />
+
+      {goTo ? <PlaceGoToAction {...goTo} testId="map-place-go" /> : null}
 
       <LocationTasksShortcut
         kind="zone"
