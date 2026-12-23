@@ -46,10 +46,13 @@ function sansCommentaires(source) {
 
 /** Sources dont **toute** chaîne s'adresse à l'équipe. */
 const SOURCES_EQUIPE = [
-  ...fs
-    .readdirSync(path.join(ROOT, 'src', 'gl', 'components', 'tenir'))
-    .filter((f) => /\.(jsx|js)$/.test(f))
-    .map((f) => path.join('src', 'gl', 'components', 'tenir', f)),
+  // L'écran d'équipe, et la projection rangée dans son sous-dossier (récit, rôles, carnet).
+  ...['', 'projection'].flatMap((dossier) =>
+    fs
+      .readdirSync(path.join(ROOT, 'src', 'gl', 'components', 'tenir', dossier))
+      .filter((f) => /\.(jsx|js)$/.test(f))
+      .map((f) => path.join('src', 'gl', 'components', 'tenir', dossier, f)),
+  ),
   path.join('src', 'shared', 'glSortMomentsCore.js'),
   path.join('src', 'gl', 'constants', 'tenirPhases.js'),
   // Les mots de la carte du moment (bouton, puces, bandeaux d'une ligne, états sans geste).
@@ -175,6 +178,69 @@ test('« Mes pages » et la page du soir : les textes, mot pour mot', async () =
 });
 
 /**
+ * La feuille de lecture (`DEC-182`) est la même sur la tablette d'une équipe et sur le compte d'un
+ * élève : elle n'écrit elle-même ni « tu » ni « vous », ses deux adresses sont dans `pageTextes.js`.
+ */
+const SOURCES_DE_LA_PAGE = [
+  'GLPageFeuille.jsx',
+  'GLPageTexte.jsx',
+  path.join('defis', 'GLPageGagnee.jsx'),
+].map((f) => path.join('src', 'gl', 'components', f));
+
+test('la feuille : ses composants ne parlent à personne, ses textes à une seule adresse', async () => {
+  const { pathToFileURL } = require('node:url');
+  const adressees = SOURCES_DE_LA_PAGE.flatMap((rel) =>
+    sansCommentaires(fs.readFileSync(path.join(ROOT, rel), 'utf8'))
+      .split('\n')
+      // La ligne qui choisit l'adresse porte les deux.
+      .filter((l) => (tutoiement(l) || vouvoiement(l)) && !/'tu'.*\?.*:|\?.*'tu'.*:/.test(l))
+      .map((l) => `${rel} : ${l.trim()}`),
+  );
+  assert.deepEqual(adressees, [], `La feuille s'adresse d'elle-même :\n${adressees.join('\n')}`);
+
+  const { TEXTES_DE_LA_PAGE, provenanceDeLaPage } = await import(
+    pathToFileURL(path.join(ROOT, 'src', 'gl', 'constants', 'pageTextes.js')).href
+  );
+  assert.deepEqual(Object.keys(TEXTES_DE_LA_PAGE.tu), Object.keys(TEXTES_DE_LA_PAGE.vous));
+  const sources = [
+    ...['espece', 'defi', 'chasse', 'lecture', 'caravane', 'passeur', 'echange', 'don'],
+    ...['ouverture', 'cloture', 'prologue', 'offerte'],
+  ];
+  const provenances = (adresse) =>
+    sources.map((discoveredSource) => {
+      const page = { discoveredSource, apporteePar: { nom: 'Les Racines' } };
+      const texte = provenanceDeLaPage(page, { adresse });
+      assert.ok(texte, `d'où vient une page « ${discoveredSource} »`);
+      return texte;
+    });
+  for (const texte of [...Object.values(TEXTES_DE_LA_PAGE.tu), ...provenances('tu')]) {
+    assert.equal(vouvoiement(texte), null, texte);
+    assert.equal(findForbiddenString(texte), null, texte);
+  }
+  for (const texte of [...Object.values(TEXTES_DE_LA_PAGE.vous), ...provenances('vous')]) {
+    assert.equal(tutoiement(texte), null, texte);
+    assert.equal(findForbiddenString(texte), null, texte);
+  }
+  // Recevoir n'est pas trouver (`DEC-178`) : ces pages-là ne se disent ni trouvées ni gagnées.
+  for (const discoveredSource of ['caravane', 'passeur', 'don', 'echange', 'prologue', 'offerte']) {
+    const texte = provenanceDeLaPage({ discoveredSource, apporteePar: { nom: 'Les Racines' } });
+    assert.doesNotMatch(texte, /trouv|gagn/i, texte);
+  }
+});
+
+test('les planches du récit parlent à la caravane : jamais « tu », aucun mot interdit', () => {
+  const { planches } = JSON.parse(
+    fs.readFileSync(path.join(ROOT, 'data', 'gl', 'tenir', 'recit-planches.json'), 'utf8'),
+  );
+  const textes = planches.filter((p) => p.texte);
+  assert.ok(textes.length >= 17);
+  const fautes = textes
+    .map((p) => [p.code, tutoiement(p.texte) || findForbiddenString(p.texte)])
+    .filter(([, mot]) => mot);
+  assert.deepEqual(fautes, []);
+});
+
+/**
  * Garde-fous de lore sur les mêmes sources, plus les textes de la connexion et du pied de
  * l'assistant de sort retouchés par le chantier : aucun mot interdit (`glGardeFousCore`), dans
  * une chaîne comme dans un libellé. Les commentaires sont hors contrôle.
@@ -189,6 +255,13 @@ const SOURCES_GARDE_FOUS = [
   path.join('src', 'shared', 'networkFailureMessages.js'),
   // La veillée (chantier « recette », lot veillee-1) : ses deux adresses, contrôlées plus bas.
   path.join('src', 'gl', 'components', 'defis', 'veilleeTextes.js'),
+  // Les pages (chantier « pages ») : la feuille, « Mes pages », la page du soir, les mots d'état.
+  ...SOURCES_DE_LA_PAGE,
+  path.join('src', 'gl', 'constants', 'pageTextes.js'),
+  path.join('src', 'gl', 'constants', 'mesPagesTextes.js'),
+  path.join('src', 'gl', 'components', 'GLSeleneCarnetView.jsx'),
+  path.join('src', 'shared', 'glPageEtats.js'),
+  path.join('src', 'shared', 'glRecitCore.js'),
 ];
 
 test('écrans de séance et connexion : aucun mot interdit dans les sources', () => {

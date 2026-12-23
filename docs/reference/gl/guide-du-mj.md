@@ -267,8 +267,34 @@ poste, touchez ses gestes un à un : « Lancer les dés », « Répondre à la q
   appui compte : le second reçoit « L'équipe active a déjà changé. » et la main ne saute pas une équipe.
 - **« Actualiser »** (parmi les boutons de l'écran « Jouer le tour ») relit aussi le bloc « Équipe active », sans
   perdre une saisie en cours : utile si le bloc semble en retard sur le jeu, par exemple après ce refus.
-- Les tablettes et les comptes des élèves disent « Le tour se joue au tableau. ».
+- Les tablettes et les comptes des élèves disent « Le tour se joue au tableau. ». Le tour clos, chacun reprend la main
+  depuis son compte : lire, faire tenir une page, offrir.
 - « Rendre la main aux équipes » ramène la partie sur les tablettes.
+
+## Les pages de Sélène : d'où elles viennent, qui les a
+
+Une page n'arrive que par un chemin. Quand la série d'un chemin est finie, la réussite compte toujours, sans page de plus.
+
+| Chemin          | Ce qui la donne                                      | Qui la reçoit                          | Mondes 1 · 2 · 3 · 4 |
+| --------------- | ---------------------------------------------------- | -------------------------------------- | -------------------- |
+| Le paysage      | une fouille, puis un lecteur de l'autre peuple       | l'équipe ; tenue, toute la caravane    | 8 · 8 · 10 · 10      |
+| La page du jour | vous la faites lire, quand le voile avance           | toute la caravane, absents compris     | 5 · 7 · 8 · 8        |
+| Une fiche       | une fiche d'espèce étudiée en entier, à la maison    | l'élève, qui peut l'offrir             | 4 · 4 · 4 · 8        |
+| Un défi (Trame) | une première réussite                                | l'élève ou l'équipe, qui peut l'offrir | 6 · 3 · 9 · 9        |
+| Le prologue     | la clôture d'un tour, au premier monde               | toute la caravane                      | 8 · — · — · —        |
+| La boîte        | l'ouverture de l'année, puis le double fond, en juin | toute la caravane                      | 5 · — · — · 3        |
+
+- **Recevoir n'est pas trouver** : une page reçue ne donne ni gemme, ni Lumière, ni badge.
+- **Quatre pages par semaine** et par élève : celles d'une fiche, d'un défi, ou tenues en veillée. Une page reçue n'y
+  compte pas.
+- **« Offrir à la caravane »** : tour clos, une fois par page. Au camp, la projection dit les pages offertes et par
+  quelle équipe.
+- **La phrase gardée** : chacun garde une phrase par page, pour lui. Vous ne voyez ni qui ni combien ; la projection
+  montre la plus gardée à l'ouverture du tour suivant, dès que deux élèves ont choisi la même.
+- **Une page à lire en classe** : la page du jour et les pages du récit se lisent à voix haute ; les autres se lisent en
+  équipe ou à la maison.
+
+Comment une page se lit : [Chapitres et progression](chapitres-et-progression.md), « Lire une page ».
 
 ## Après la séance
 
@@ -320,7 +346,7 @@ poste, touchez ses gestes un à un : « Lancer les dés », « Répondre à la q
   pas (Sentier, réglage du déplacement automatique coupé), rien n'est compté et l'app le dit. Une équipe dont
   l'arrivée a déjà été comptée ne la compte pas deux fois.
 
-- Au chapitre 1 : le test « après » sur olution. Avant le plateau 2, si vous le voulez, rallumer le chapardeur.
+- Au chapitre 1 : le test « après » sur olution.
 
 ## Incidents courants
 
@@ -399,13 +425,12 @@ compte au développement suivant.
 ## ⚠️ Points d'attention
 
 - **Réglages de la plateforme du lycée.** Ce guide décrit les réglages livrés ; la plateforme du lycée en change
-  quelques-uns. Surface proposée : « Tablettes » (livré : « Tableau »). Dés : tirés par l'application sur les deux
+  quelques-uns. Dés : tirés par l'application sur les deux
   surfaces (livré : dés physiques au tableau). Sablier du tour : 8 minutes (livré : sans). Marché pendant le tour :
-  fermé (livré : ouvert). Chapardeur : coupé pour le chapitre 1 (livré : allumé). Délai après une erreur à une fiche
-  ou à l'Histoire : une heure (livré : aucun). Tutoriels et musique de zone : éteints. Le pack de l'oiseau témoin est
+  fermé (livré : ouvert). Délai après une erreur à une fiche : une heure (livré : aucun). Tutoriels et musique de zone : éteints. Le pack de l'oiseau témoin est
   posé.
 - **Une heure d'attente après une erreur.** La règle du jeu veut qu'une erreur ne coûte rien, pas même du temps ; la
-  plateforme du lycée fait attendre une heure avant de retenter une fiche ou l'Histoire. L'écart est voulu, à juger
+  plateforme du lycée fait attendre une heure avant de retenter une fiche. L'écart est voulu, à juger
   en classe ; revenir à zéro est un réglage.
 - **Le sort Relance** est éteint (réglage « Sort Relance ») : aucun écran ne le propose ; le rallumer rouvre l'attente
   « Garder ce jet » après chaque jet. Allumé, un jet qui s'arrête sur une case question attend la décision de
@@ -413,7 +438,8 @@ compte au développement suivant.
   tableau sur la carte de l'équipe active), la carte propose « Répondre » ; votre plateau ne la rouvre pas seul :
   présentez-la depuis la carte, ou à la main. Au tableau, « Équipe suivante » garde le jet d'office, puis attend la
   réponse ou « Passer la question ».
-- **La page Histoire** ne s'ouvre pas sur la tablette d'équipe : chaque élève la valide depuis son compte.
+- **Le récit** se joue à la projection et se relit sur le compte de chacun ; il n'y a plus rien à valider. Un chapitre sans
+  planches garde son long texte, que chaque élève valide depuis son compte.
 - **Les zones de chasse du plateau 1** sont encore des gabarits : à retracer sur les dessins avant la première
   séance.
 - **Clore le chapitre ferme la projection** : prévoir un nouveau lien pour le camp.

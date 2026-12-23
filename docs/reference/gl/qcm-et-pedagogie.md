@@ -149,15 +149,16 @@ de se mettre d'accord. À la vérification, une carte bien rangée reste en plac
 à la pile avec « Pas encore. », sans la réponse ; pour les flèches, l'app dit aussi combien de liens manquent encore.
 Les vérifications sont illimitées et ne coûtent rien ; après trois vérifications sans réussite, l'indice est proposé
 en premier. Les indices sont gratuits et illimités. **Récompense, sans aucune gemme** : à la première réussite d'un défi, une page du chapitre au nom de
-l'élève (dans la limite de la semaine), l'avancée d'un badge, une **piste** (une page qui dort se révèle à la classe),
+l'élève, nommée et ouverte depuis l'écran de réussite (dans la limite de la semaine, et tant que la série du chapitre dure), l'avancée d'un badge, une **piste** (une page qui dort se révèle à la classe),
 et, en équipe, de la Lumière pour la classe. Le prof suit, par élève et par défi, les réussites et les indices, dans
 l'ordre alphabétique, sans classement. Les réseaux se modifient dans les catalogues « Tenir à deux » (onglet
 « Contenus ») ; après toute modification, relisez les cascades.
 
 ### À la maison : fiches, biomes, journal
 
-- **Les fiches d'espèces et les mots du glossaire** (« La nature ») : l'élève les lit et touche « J'ai lu ». Étudier
-  entièrement la fiche d'une espèce liée à une page qui dort donne une **piste** : la page se révèle à la classe (une
+- **Les fiches d'espèces et les mots du glossaire** (« La nature ») : l'élève les lit et touche « J'ai lu ». Une fiche étudiée
+  en entier donne la page suivante d'une petite série, « l'oiseau de Sélène », dans la limite de la semaine ; un mot n'en
+  donne pas. Étudier entièrement la fiche d'une espèce liée à une page qui dort donne une **piste** : la page se révèle à la classe (une
   piste par élève et par semaine, toutes sources). Une fiche dit combien de membres de la caravane y sont déjà passés —
   jamais un prénom ni un score, rien à zéro, rien en projection. Il en va de même d'une page.
 - **Les biomes** (« Les biomes ») : un onglet par biome du chapitre ; chacun montre son **biotope**, puis sa

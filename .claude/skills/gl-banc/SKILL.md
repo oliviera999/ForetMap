@@ -65,11 +65,16 @@ Options utiles : `--seances N`, `--plateaux 1,3`, `--mots-interdits souple|stric
   assertions `COEURS` et `PARURES` sont dures, `PLAFOND` et `BOURSES-FIN` sont des signaux. À
   relancer dès qu'on touche au prix d'un sort, à un gain ou au plafond.
 
-- **Défis de la Trame** : `trame-equipe` est le seul scénario qui en joue (les scénarios de
-  référence n'en jouent aucun). À la dernière séance du chapitre 1, le prof joue en mode équipe
+- **Défis de la Trame** : `trame-equipe` et `une-voie` sont les seuls scénarios qui en jouent
+  (les scénarios de référence n'en jouent aucun). À la dernière séance du chapitre 1, le prof joue en mode équipe
   les défis de chaque équipe ; assertions `TRAME-PLAFOND` (un palier de Lumière venu de la Trame
   au plus), `TRAME-ORDRE` (cartes mélangées), `TRAME-VIERGE`. À relancer dès qu'on touche à
   `lib/glTrameDefis.js` ou à la Lumière.
+
+- **Une page, une voie** : `une-voie` joue huit séances à chacun des quatre mondes, étudie toutes
+  les fiches et réussit tous les défis d'équipe ; assertions `UNE-VOIE-1` à `UNE-VOIE-4` (pages
+  arrivées par fiche, Passeur, Trame, chasse et prologue : 4/5/6/8/8, 4/7/3/8, 4/8/9/10, 8/8/9/10 ;
+  aucune hors de sa voie). À relancer dès qu'on touche à une page, à sa liaison ou à ce qui la donne.
 
 - **L'escalier du chapitre 1** : les scénarios de référence ne le montent pas
   (`escalier: false`). Le scénario `escalier` (`base.js`) le monte, en vieillissant de 13 h la partie et sa

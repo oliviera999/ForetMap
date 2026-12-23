@@ -265,4 +265,5 @@ module.exports = Object.freeze({
   }),
   crochets: { apresSeance },
   assertions,
+  jouerLesDefisDeLEquipe,
 });

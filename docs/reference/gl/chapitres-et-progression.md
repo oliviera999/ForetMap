@@ -116,7 +116,8 @@ par chapitre). Au palier (100), le voile recule et la jauge repart à zéro. La 
 
 Le carnet liste les pages cachées du plateau (8 aux plateaux 1 et 2, 10 aux plateaux 3 et 4), en
 trois parties : « À faire tenir » (ce que l'équipe peut lire maintenant), « À chercher » (l'indice de chaque page qui
-dort) et « Tenues », repliée. Une page trouvée dit par quelle équipe ; elle s'ouvre d'un toucher.
+dort) et « Tenues », repliée. Une page trouvée dit par quelle équipe, et quel peuple doit la lire ; seule une équipe de
+ce peuple voit en plus « Lisez-la : elle ne pâlira plus. ». Toute page trouvée s'ouvre d'un toucher.
 Une page est **tenue à deux** quand une équipe de l'autre peuple l'ouvre et répond juste à sa question de lecture :
 chaque lecteur présent gagne une gemme ; l'équipe qui l'a trouvée ne gagne rien de plus. Une page tenue reste lisible
 par tous. **Le carnet complet** (toutes les pages tenues) donne une gemme à toute la classe et fait reculer le voile,
