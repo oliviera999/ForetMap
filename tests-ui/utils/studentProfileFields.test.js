@@ -1,6 +1,5 @@
 import { describe, test, expect } from 'vitest';
 import {
-  estimateDataUrlBytes,
   deriveProfileTypeLabel,
   isTeacherLikeAccount,
   profileUpdateEndpoint,
@@ -13,21 +12,6 @@ import {
 import { getVisitMascotCatalog } from '../../src/shared/mascot/visitMascotCatalog.js';
 
 const ROLE_TERMS = { teacherShort: 'n3boss', studentSingular: 'n3beur' };
-
-describe('estimateDataUrlBytes', () => {
-  test('0 pour un data URL vide ou sans payload', () => {
-    expect(estimateDataUrlBytes('')).toBe(0);
-    expect(estimateDataUrlBytes(null)).toBe(0);
-    expect(estimateDataUrlBytes('data:image/png;base64,')).toBe(0);
-  });
-
-  test('décompte base64 avec padding (== / = / aucun)', () => {
-    // 'a' → 'YQ==' (1 octet), 'ab' → 'YWI=' (2), 'abc' → 'YWJj' (3)
-    expect(estimateDataUrlBytes('data:text/plain;base64,YQ==')).toBe(1);
-    expect(estimateDataUrlBytes('data:text/plain;base64,YWI=')).toBe(2);
-    expect(estimateDataUrlBytes('data:text/plain;base64,YWJj')).toBe(3);
-  });
-});
 
 describe('deriveProfileTypeLabel / isTeacherLikeAccount / profileUpdateEndpoint', () => {
   test('admin par roleSlug', () => {

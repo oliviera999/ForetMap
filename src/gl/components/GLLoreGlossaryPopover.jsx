@@ -1,6 +1,7 @@
 import '../styles/gl-charte.css';
 import { useEffect, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useBodyScrollLock } from '../../shared/platform/bodyScrollLock.js';
 import { useDialogA11y } from '../../shared/platform/useDialogA11y.js';
 import { apiGL } from '../services/apiGL.js';
 import { GLButton } from './ui/GLButton.jsx';
@@ -43,6 +44,8 @@ export function GLLoreGlossaryPopover({
     },
     { active: open },
   );
+  // Comme les autres fiches : la page ne défile pas derrière le lexique (B17).
+  useBodyScrollLock(open);
 
   useEffect(() => {
     if (!open || !loreCode) {

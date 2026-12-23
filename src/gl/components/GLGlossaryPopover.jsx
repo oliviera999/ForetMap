@@ -1,24 +1,18 @@
 import '../styles/gl-charte.css';
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { lockBodyScroll } from '../../shared/platform/bodyScrollLock.js';
+import { useEffect, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useDialogA11y } from '../../shared/platform/useDialogA11y.js';
-import { usePrefersReducedMotion } from '../../shared/hooks/usePrefersReducedMotion.js';
+import { useAnimatedDialog } from '../../shared/hooks/useAnimatedDialog.js';
 import { apiGL } from '../services/apiGL.js';
 import { GLButton } from './ui/GLButton.jsx';
 import { GLLearningAcknowledgeButton } from './GLLearningAcknowledgeButton.jsx';
 import { GLJournalImportButton } from './GLJournalImportButton.jsx';
 import { GLGlossaryInlineText } from './GLGlossaryMarkdown.jsx';
 import {
-  GLOSSARY_CLOSE_MS,
   GLOSSARY_NIVEAU_LABELS,
   createGlossaryDetailCache,
   glossaryCacheKey,
   glossaryCategoryAccent,
 } from '../../shared/glossary/glossaryCardCore.js';
-
-// Mécanique commune aux deux fiches de glossaire (ForetMap et G&L) : noyau partagé du lot 7.
-const CLOSE_MS = GLOSSARY_CLOSE_MS;
 
 const CATEGORY_ACCENT = {
   ecologie: '#059669',
@@ -73,48 +67,15 @@ export function GLGlossaryPopover({
   const [detail, setDetail] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [isClosing, setIsClosing] = useState(false);
-  const closeTimerRef = useRef(null);
-  const prefersReducedMotion = usePrefersReducedMotion();
 
-  const requestClose = useCallback(() => {
-    if (isClosing) return;
-    if (prefersReducedMotion) {
-      onClose?.();
-      return;
-    }
-    setIsClosing(true);
-    closeTimerRef.current = window.setTimeout(() => {
-      setIsClosing(false);
-      onClose?.();
-    }, CLOSE_MS);
-  }, [isClosing, onClose, prefersReducedMotion]);
-
-  // Surcouche montée en permanence par l'application : `active` arme l'accessibilité
-  // clavier à l'ouverture (`docs/AUDIT_UI_2026-09-16.md` B1).
-  const dialogRef = useDialogA11y(
-    () => {
-      requestClose();
-    },
-    { active: open },
-  );
-
-  useEffect(
-    () => () => {
-      if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
-    },
-    [],
-  );
+  const { dialogRef, isClosing, visible, requestClose, prefersReducedMotion } = useAnimatedDialog({
+    open,
+    onClose,
+    resetKey: glossaryCode,
+  });
 
   useEffect(() => {
-    if (open) {
-      if (closeTimerRef.current) {
-        window.clearTimeout(closeTimerRef.current);
-        closeTimerRef.current = null;
-      }
-      setIsClosing(false);
-      setActiveCode(String(glossaryCode || '').trim() || null);
-    }
+    if (open) setActiveCode(String(glossaryCode || '').trim() || null);
   }, [open, glossaryCode]);
 
   useEffect(() => {
@@ -162,17 +123,6 @@ export function GLGlossaryPopover({
     };
   }, [open, activeCode, biomeKey]);
 
-  useEffect(() => {
-    if (!open && !isClosing) return undefined;
-    const body = document.body;
-    body.classList.add('gl-glossary-popover-open');
-    const releaseBodyScroll = lockBodyScroll();
-    return () => {
-      body.classList.remove('gl-glossary-popover-open');
-      releaseBodyScroll();
-    };
-  }, [open, isClosing]);
-
   function openRelatedTerm(code) {
     const next = String(code || '').trim();
     if (!next) return;
@@ -189,10 +139,10 @@ export function GLGlossaryPopover({
   function openFullGlossary() {
     const code = activeCode;
     onClose?.();
-    onOpenFullGlossary?.(code);
+    if (code) onOpenFullGlossary?.(code);
   }
 
-  if ((!open && !isClosing) || typeof document === 'undefined' || !document.body) {
+  if (!visible || typeof document === 'undefined' || !document.body) {
     return null;
   }
 

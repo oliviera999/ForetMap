@@ -1,11 +1,15 @@
-import { useEffect, useMemo, useState } from 'react';
 import { apiGL } from '../services/apiGL.js';
+import { createTermLinkIndexCache, useTermLinkIndex } from '../../shared/glossary/termLinkIndex.js';
 
-const listCache = new Map();
+const glossaryIndexCache = createTermLinkIndexCache((biomeKey) => {
+  const params = new URLSearchParams();
+  if (biomeKey) params.set('biomeSlugs', biomeKey);
+  return apiGL(`/api/gl/glossary?${params.toString()}`);
+});
 
-function cacheKey(biomeSlugs) {
-  const slugs = Array.isArray(biomeSlugs) ? biomeSlugs.filter(Boolean).sort().join(',') : '';
-  return slugs || '__all__';
+/** Le glossaire scientifique a été modifié : les écrans montés rechargent leur index. */
+export function invalidateGlGlossaryLinkIndex() {
+  glossaryIndexCache.invalidate();
 }
 
 /**
@@ -14,44 +18,9 @@ function cacheKey(biomeSlugs) {
  * @param {string[]} biomeSlugs
  */
 export function useGlGlossaryLinkIndex(authToken, biomeSlugs = []) {
-  const [items, setItems] = useState([]);
-  const slugKey = useMemo(
-    () => (Array.isArray(biomeSlugs) ? biomeSlugs.filter(Boolean).sort().join(',') : ''),
-    [biomeSlugs],
-  );
-
-  useEffect(() => {
-    if (!authToken) {
-      setItems([]);
-      return undefined;
-    }
-
-    const key = cacheKey(biomeSlugs);
-    const cached = listCache.get(key);
-    if (cached) {
-      setItems(cached);
-      return undefined;
-    }
-
-    let cancelled = false;
-    (async () => {
-      try {
-        const params = new URLSearchParams();
-        if (slugKey) params.set('biomeSlugs', slugKey);
-        const data = await apiGL(`/api/gl/glossary?${params.toString()}`);
-        const nextItems = Array.isArray(data?.items) ? data.items : [];
-        if (cancelled) return;
-        listCache.set(key, nextItems);
-        setItems(nextItems);
-      } catch {
-        if (!cancelled) setItems([]);
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [authToken, slugKey, biomeSlugs]);
-
-  return items;
+  return useTermLinkIndex(glossaryIndexCache, {
+    account: authToken,
+    key: Array.isArray(biomeSlugs) ? biomeSlugs.filter(Boolean).sort().join(',') : '',
+    enabled: Boolean(authToken),
+  });
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { apiGL } from '../../services/apiGL.js';
+import { invalidateGlGlossaryLinkIndex } from '../../hooks/useGlGlossaryLinkIndex.js';
 import { downloadGlFile } from '../../utils/downloadGlFile.js';
 import { GLButton } from '../ui/GLButton.jsx';
 import { GLField } from '../ui/GLField.jsx';
@@ -82,7 +83,10 @@ export function GLGlossaryImportPanel() {
       });
       setReport(result?.report || null);
       setInfo(dryRun ? 'Simulation terminée.' : 'Import terminé.');
-      if (!dryRun) await loadStats();
+      if (!dryRun) {
+        invalidateGlGlossaryLinkIndex();
+        await loadStats();
+      }
     } catch (err) {
       setError(err.message || 'Import impossible');
     } finally {

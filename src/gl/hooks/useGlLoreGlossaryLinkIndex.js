@@ -1,36 +1,18 @@
-import { useEffect, useState } from 'react';
 import { apiGL } from '../services/apiGL.js';
+import { createTermLinkIndexCache, useTermLinkIndex } from '../../shared/glossary/termLinkIndex.js';
 
-let listCache = null;
+const loreIndexCache = createTermLinkIndexCache(() => apiGL('/api/gl/lore/glossary/link-index'));
 
+/** Le lexique du lore a été modifié : les écrans montés rechargent leur index. */
+export function invalidateGlLoreGlossaryLinkIndex() {
+  loreIndexCache.invalidate();
+}
+
+/**
+ * Index du lexique du lore pour l'auto-lien. Il dépend du compte : le MJ y voit les termes
+ * secrets, un joueur ceux de son plateau.
+ * @param {string|null|undefined} authToken
+ */
 export function useGlLoreGlossaryLinkIndex(authToken) {
-  const [items, setItems] = useState([]);
-
-  useEffect(() => {
-    if (!authToken) {
-      setItems([]);
-      return undefined;
-    }
-    if (listCache) {
-      setItems(listCache);
-      return undefined;
-    }
-    let cancelled = false;
-    (async () => {
-      try {
-        const data = await apiGL('/api/gl/lore/glossary/link-index');
-        const nextItems = Array.isArray(data?.items) ? data.items : [];
-        if (cancelled) return;
-        listCache = nextItems;
-        setItems(nextItems);
-      } catch {
-        if (!cancelled) setItems([]);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [authToken]);
-
-  return items;
+  return useTermLinkIndex(loreIndexCache, { account: authToken, enabled: Boolean(authToken) });
 }

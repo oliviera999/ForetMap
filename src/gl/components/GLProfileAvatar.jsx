@@ -2,14 +2,8 @@ import { useRef, useState } from 'react';
 import { getGlAvatarUrl } from '../utils/glAvatar.js';
 import { GLImageFrameEditor } from './GLImageFrameEditor.jsx';
 import { cropImageDataUrl, normalizeGlImageFrame } from '../../shared/image-frame/glImageFrame.js';
+import { estimateDataUrlBytes } from '../../shared/platform/dataUrlBytes.js';
 import { GLButton } from './ui/GLButton.jsx';
-
-function estimateDataUrlBytes(dataUrl) {
-  const payload = String(dataUrl || '').split(',')[1] || '';
-  if (!payload) return 0;
-  const padding = payload.endsWith('==') ? 2 : payload.endsWith('=') ? 1 : 0;
-  return Math.floor((payload.length * 3) / 4) - padding;
-}
 
 export function GLProfileAvatar({
   profile,
