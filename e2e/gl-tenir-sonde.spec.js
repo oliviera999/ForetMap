@@ -234,6 +234,21 @@ test.describe('GL — lot moteur-4 : la question de case récompensée et la son
     expect(apres.fouilles).toMatchObject({ quota: 2, restantes: 2 });
     await page.screenshot({ path: `${CAPTURES}/tablette-4-deux-fouilles-intactes-1024x768.png` });
 
+    // --- Une fouille sur une pierre du chemin : le toucher va au paysage, la fouille part ---
+    await gros.click();
+    await expect(plateau).toHaveClass(/is-fouille/);
+    await page.waitForTimeout(800); // le plateau se cadre
+    // La pierre où se tient l'équipe : sa figurine et son fanion sont au même endroit.
+    const pierre = await plateau.locator('.gl-board-marker').nth(8).boundingBox();
+    await page.mouse.click(pierre.x + pierre.width / 2, pierre.y + pierre.height / 2);
+    await expect
+      .poll(
+        async () =>
+          (await lireLeTour()).teams.find((t) => t.id === Number(gnomes.id)).fouilles.restantes,
+        { timeout: 20_000 },
+      )
+      .toBe(1);
+
     // --- La projection : l'empreinte de la sonde est là, comme celle d'une fouille ---
     const jetonProjection = await poster('/projection-token');
     const ecran = await ouvrir(browser, TABLEAU);

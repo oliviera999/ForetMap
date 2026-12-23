@@ -190,6 +190,10 @@ Trois écrans, aucune règle : ils rangent ce que le serveur sert. Rien n'y ouvr
 
 - Une route = `withTransaction(async (tx) => …)` puis `emitAll(gameId, events)` **après** le
   commit. Les fonctions du moteur finissent par `Tx` et prennent `tx` en premier argument.
+- **Ordre des verrous** : un geste du tour appelle `verrouillerTourTx(tx, gameId)`
+  (`lib/glVerrouTour.js`) **avant toute lecture** — la partie, la ligne du tour, puis le reste. Avec
+  `{ exclusif: true }` si la transaction écrit `gl_games`. `gesteDEquipeTx` et `appliquerJetTx` le
+  font déjà. Un autre ordre s'interbloque avec un sort et finit en « Erreur serveur ».
 - **Bourses** : uniquement `applyBourseDeltaTx` (`lib/glBourses.js`) ; réserve de la caravane :
   `creditReserveTx` / `debitReserveTx`. Chaque mouvement écrit une ligne du grand livre
   (`gl_resource_ledger`, cause dans `CAUSES`). Une cause nouvelle s'ajoute à `CAUSES`.

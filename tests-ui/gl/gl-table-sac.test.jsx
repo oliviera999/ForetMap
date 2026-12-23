@@ -77,6 +77,13 @@ describe('« Mon sac » — la toile de la veillée', () => {
     expect([...etats].sort()).toEqual(['ferme', 'ouvert']);
   });
 
+  test('sac fermé : le rôle du jour se lit à l’encre sur parchemin, jamais sur le chêne', () => {
+    const regle = FEUILLE.match(/\.gl-seuil\.gl-table \.gl-seuil-sac__role \{([^}]*)\}/)?.[1] || '';
+    expect(regle).toContain('background: var(--gl-parchemin-grain), var(--gl-parchemin)');
+    expect(regle).toContain('color: var(--gl-encre)');
+    expect(contraste(rgb(encre), rgb(parchemin))).toBeGreaterThanOrEqual(AA);
+  });
+
   test('l’image de la toile est facultative : une clé, et le repli dans la feuille', () => {
     expect(GL_TABLE_IMAGES['--gl-veillee-toile-img']).toBe('GL_veillee_toile_claire');
     expect(FEUILLE).toContain('var(--gl-veillee-toile-img, none)');

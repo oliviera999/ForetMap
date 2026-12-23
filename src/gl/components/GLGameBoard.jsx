@@ -678,7 +678,7 @@ export function GLGameBoard({
     : 'gl-board-shell';
   const boardClass = `${mapFullscreen ? 'gl-board gl-board--fullscreen' : 'gl-board'}${
     table ? ' gl-board--table' : ''
-  }`;
+  }${toucherArme ? ' gl-board--vise' : ''}`;
   // Épurée, la scène n'est plus une carte posée dans la page (`gl-panel`) : elle prend la place
   // que son conteneur lui donne.
   const sceneClass = epure

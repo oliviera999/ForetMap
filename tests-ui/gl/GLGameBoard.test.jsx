@@ -1,4 +1,5 @@
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
+import fs from 'node:fs';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { GLGameBoard } from '../../src/gl/components/GLGameBoard.jsx';
 import { LOUPE_DELAI_MS } from '../../src/gl/hooks/useGlPctMapGestures.js';
@@ -157,6 +158,19 @@ describe('GLGameBoard', () => {
       rerender(plateau({ fouilleMode: false }));
       rerender(plateau({ fouilleMode: true }));
       expect(screen.getByTestId('gl-reflet-dore')).toHaveAttribute('data-passage', '2');
+    });
+
+    test('fouille armée : pierres, figurines et fanions laissent passer le toucher', () => {
+      const cadre = () => document.querySelector('.gl-board');
+      const { rerender } = render(plateau());
+      expect(cadre()).not.toHaveClass('gl-board--vise');
+      rerender(plateau({ fouilleMode: true }));
+      expect(cadre()).toHaveClass('gl-board--vise');
+      // jsdom n'applique pas les feuilles : la règle se lit (le vrai toucher : gl-tenir-sonde).
+      const feuille = fs.readFileSync('src/gl/styles/gl-tenir.css', 'utf8');
+      expect(feuille).toMatch(
+        /\.gl-board--vise :is\(\.gl-board-marker, \.gl-board-mascot, \.gl-board-team-pin\) \{\s*pointer-events: none;/,
+      );
     });
 
     test('la lanterne : montée en fouille sur la tablette, jamais au tableau ni interrupteur coupé', () => {

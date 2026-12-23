@@ -74,6 +74,9 @@ L'Éclaireuse ou l'Éclaireur **fouille** en touchant le paysage là où l'indic
   réparer. » et garde sa fouille ;
 - dans une zone déjà trouvée : rien de plus.
 
+Une pierre du chemin, une mascotte ou un fanion ne prennent pas le toucher : la fouille part au paysage qui est
+dessous. Il en va de même pour la sonde.
+
 L'Opératrice ou l'Opérateur **sonde** après une bonne réponse à une question de case : même toucher, même verdict
 (« chaud », « tiède », « froid »), mais ni question ni page, et aucune fouille dépensée ; dans une zone où une page
 dort, au moins « chaud ».

@@ -14,6 +14,13 @@
   padding: 1.25rem 0.75rem;
   background: color-mix(in srgb, black 62%, transparent);
   animation: gl-feuille-parait 0.2s ease-out;
+  transition: background-color 0.3s;
+}
+
+/* Rouleau noué : aucun papier ne couvre l'écran resté dessous (une fiche, au téléphone, se lisait
+   en travers de « Fermer »). Le voile l'éteint jusqu'à ce que la page s'ouvre. */
+.gl-page-feuille-fond:has(.gl-page-feuille__rouleau) {
+  background: color-mix(in srgb, black 92%, transparent);
 }
 
 .gl-page-feuille {

@@ -9,6 +9,17 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : « Erreur serveur » pendant le tour, et trois défauts d'écran
+
+- **« Erreur serveur » sur un dé ou une fouille** : quand une équipe lançait un sort au moment où une autre jouait, la base
+  pouvait refuser l'un des deux gestes. Dés, fouille, sonde, lecture, réponse, sort et changement de phase prennent maintenant
+  leurs verrous dans le même ordre (`lib/glVerrouTour.js`). Au banc `multi-appareils`, 23 passes avant et 23 après : de 194
+  interblocages à aucun.
+- **Fouiller sur une pierre du chemin** : la fouille ou la sonde part au paysage qui est dessous. Avant, rien ne se passait.
+- **« Fermer » sous un rouleau noué** : le fond s'assombrit tant que la page n'est pas ouverte ; le mot ne se mêle plus au
+  texte de la fiche restée dessous.
+- **« Mon sac » fermé** : « Aujourd'hui, tu es… » se lit sur du parchemin, chez les Gnomes comme chez les Licornes.
+
 ### Modifié — G&L : les règles v4.2, le parcours complet des pages contrôlé
 
 - **Règles de référence v4.2** (`docs/GL_TENIR_A_DEUX_REGLES.md`) : d'où vient une page, qui l'a, comment elle se lit, comment
