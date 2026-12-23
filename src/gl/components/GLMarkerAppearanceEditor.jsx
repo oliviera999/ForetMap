@@ -1,4 +1,4 @@
-import { MediaLibraryMenu } from '../../components/MediaLibraryMenu.jsx';
+import { MediaLibraryMenu } from '../../shared/components/MediaLibraryMenu.jsx';
 import {
   DEFAULT_QUESTION_MARKER_EMOJI,
   MAP_MARKER_EMOJI_MAX_LEN,

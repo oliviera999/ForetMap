@@ -8,7 +8,7 @@ import { compressImageWithPreset, isLikelyImageFile } from '../../shared/platfor
 import { GLChapterMapStudio } from './GLChapterMapStudio.jsx';
 import { isModuleEnabled } from '../constants/modules.js';
 import { useGlPctMapGestures } from '../hooks/useGlPctMapGestures.js';
-import { MediaLibraryMenu } from '../../components/MediaLibraryMenu.jsx';
+import { MediaLibraryMenu } from '../../shared/components/MediaLibraryMenu.jsx';
 import { GLImageSourceField } from './GLImageSourceField.jsx';
 import { GLImageFrameEditor } from './GLImageFrameEditor.jsx';
 import {

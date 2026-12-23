@@ -12,7 +12,7 @@ vi.mock('../../src/gl/services/apiGL.js', () => ({
 // E10 — on capture les fonctions passées à la médiathèque pour vérifier leur contrat
 // (`fetchItems` rend un tableau ; `removeItem(relativePath)` envoie `relative_path`).
 const mediaMenuProps = [];
-vi.mock('../../src/components/MediaLibraryMenu.jsx', () => ({
+vi.mock('../../src/shared/components/MediaLibraryMenu.jsx', () => ({
   MediaLibraryMenu: (props) => {
     mediaMenuProps.push(props);
     return <div data-testid="stub-media-library" />;

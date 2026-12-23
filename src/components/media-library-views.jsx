@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { api } from '../services/api';
-import { MediaLibraryMenu } from './MediaLibraryMenu.jsx';
+import { MediaLibraryMenu } from '../shared/components/MediaLibraryMenu.jsx';
 import { IconMediaLibrary, IconWarning } from '../shared/icons.jsx';
 import './admin-console.css';
 import { brandText } from '../shared/brand/brandText.js';

@@ -1,5 +1,5 @@
 import { DialogShell } from '../../shared/components/DialogShell.jsx';
-import { MediaLibraryMenu } from '../MediaLibraryMenu.jsx';
+import { MediaLibraryMenu } from '../../shared/components/MediaLibraryMenu.jsx';
 import { IconImage } from '../../shared/icons.jsx';
 import { brandText } from '../../shared/brand/brandText.js';
 
