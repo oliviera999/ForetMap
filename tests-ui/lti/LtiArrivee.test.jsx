@@ -39,6 +39,15 @@ describe('ltiArrivee helpers', () => {
     expect(tabForLanding('fm_tasks')).toBe('tasks');
     expect(tabForLanding('gl_game')).toBeNull();
   });
+
+  it('garde les accents, accepte le base64url et rend une liste vide sur un ticket illisible', () => {
+    const destinations = [{ id: 'fm_map', label: 'Forêt « Chênes » 🌳 ÿÿ>?', landing: 'fm_map' }];
+    const payload = Buffer.from(JSON.stringify({ destination: { destinations } }), 'utf8');
+    expect(destinationsFromTicket(`x.${payload.toString('base64url')}.y`)).toEqual(destinations);
+    for (const ticket of ['', null, 'pas-un-jwt', 'x.%%%.y', 'x..y']) {
+      expect(destinationsFromTicket(ticket)).toEqual([]);
+    }
+  });
 });
 
 describe('LtiArrivee', () => {

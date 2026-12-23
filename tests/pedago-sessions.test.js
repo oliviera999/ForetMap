@@ -1,5 +1,5 @@
 'use strict';
-const { tasksListItems } = require('./helpers/tasksListResponse');
+const { tasksListItems, isolateTasksForList } = require('./helpers/tasksListResponse');
 
 // Séances pédagogiques (pilotes A/B, migration 282).
 
@@ -330,6 +330,7 @@ test('lot 5 : lien tâche → séance (migration 286)', async () => {
     .send({ title: `Tâche séance ${stamp}`, pedago_session_id: 'college-qui-mange-qui' })
     .expect(201);
   const taskId = created.body.id;
+  const isolated = await isolateTasksForList([taskId]);
   try {
     assert.equal(created.body.pedago_session_id, 'pedago-session-college-qui-mange');
     await request(app)
@@ -337,13 +338,10 @@ test('lot 5 : lien tâche → séance (migration 286)', async () => {
       .set(auth())
       .send({ title: `Tâche KO ${stamp}`, pedago_session_id: 'seance-inexistante' })
       .expect(400);
-    const { TASKS_LIST_TEST_LIMIT } = require('./helpers/tasksListResponse');
-    const list = await request(app)
-      .get(`/api/tasks?limit=${TASKS_LIST_TEST_LIMIT}`)
-      .set(auth())
-      .expect(200);
+    const list = await request(app).get(isolated.listPath).set(auth()).expect(200);
     const listed = tasksListItems(list.body).find((t) => t.id === taskId);
-    if (listed) assert.equal(listed.pedago_session_id, 'pedago-session-college-qui-mange');
+    assert.ok(listed, 'la tâche figure dans la liste de son projet');
+    assert.equal(listed.pedago_session_id, 'pedago-session-college-qui-mange');
     const cleared = await request(app)
       .put(`/api/tasks/${taskId}`)
       .set(auth())
@@ -351,7 +349,7 @@ test('lot 5 : lien tâche → séance (migration 286)', async () => {
       .expect(200);
     assert.equal(cleared.body.pedago_session_id ?? null, null);
   } finally {
-    await execute('DELETE FROM tasks WHERE id = ?', [taskId]).catch(() => {});
+    await isolated.cleanup().catch(() => {});
   }
 });
 

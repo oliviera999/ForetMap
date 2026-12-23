@@ -24,6 +24,8 @@ const path = require('path');
 const root = path.resolve(__dirname, '..');
 const outDir = path.join(root, 'lib', 'shared');
 const TAG = '[sync-shared-cores]';
+/** Largeur de ligne du dépôt (`printWidth` de Prettier). */
+const PRINT_WIDTH = 100;
 
 /** Paires source ESM (relative à la racine) → nom du miroir dans lib/shared/. */
 const PAIRS = Object.freeze([
@@ -95,6 +97,22 @@ const PAIRS = Object.freeze([
   ['src/shared/utils/cooldownDuration.js', 'cooldownDurationCore.js'],
   // Règles du pseudo utilisateur (ForetMap + G&L).
   ['src/utils/pseudoValidation.js', 'pseudo.js'],
+  // Cellules CSV sûres pour un tableur (neutralisation des formules, règle AP3).
+  ['src/shared/utils/csvCell.js', 'csvCell.js'],
+  // Échelles de niveau ; `lib/pedagoScales.js` réexporte. Requis par le glossaire ci-dessous.
+  ['src/utils/pedagoScales.js', 'pedagoScales.js'],
+  // Glossaire ForetMap : réglages de l'auto-lien et barrière de vocabulaire du collège.
+  ['src/utils/foretmapGlossaryAutolinkCore.js', 'foretmapGlossaryAutolinkCore.js'],
+  // Emojis de réaction ; `lib/shared/reactionEmojiCore.js` ajoute la lecture du réglage en base.
+  ['src/shared/reactionEmojiListCore.js', 'reactionEmojiListCore.js'],
+  // Liens d'un lieu : plafonds et politique d'URL ; `lib/locationLinks.js` ajoute le SQL.
+  ['src/shared/locationLinksCore.js', 'locationLinksCore.js'],
+  // Présence : statuts et libellés ; `lib/shared/presenceCore.js` ajoute seuils et droits.
+  ['src/shared/presenceLabels.js', 'presenceLabels.js'],
+  // Statuts de traitement d'un message de lieu ; `lib/placeMessages.js` ajoute le SQL.
+  ['src/shared/place-messages/placeStatus.js', 'placeStatus.js'],
+  // Thème de marque ; `lib/glBrand.js` ajoute les emplacements d'image et le thème de chapitre.
+  ['src/shared/brand/brandThemeCore.js', 'brandThemeCore.js'],
 ]);
 
 function banner(relSrc) {
@@ -131,12 +149,15 @@ function rewriteImportSpecifier(spec, relSrc) {
 function esmCoreToCjs(text, relSrc) {
   let out = text;
 
-  // Imports nommés (mono ou multi-lignes) → require, en conservant la mise en forme
-  // Prettier de la liste (`{ a, b }` ou bloc indenté).
-  out = out.replace(
-    /^import\s+(\{[\s\S]*?\})\s+from\s+'([^']+)';\n/gm,
-    (_m, names, spec) => `const ${names} = require('${rewriteImportSpecifier(spec, relSrc)}');\n`,
-  );
+  // Imports nommés (mono ou multi-lignes) → require, dans la mise en forme Prettier : sur une
+  // ligne si elle tient (le chemin `./x` est plus court que celui de l'import), sinon en bloc.
+  out = out.replace(/^import\s+(\{[\s\S]*?\})\s+from\s+'([^']+)';\n/gm, (_m, names, spec) => {
+    const call = `require('${rewriteImportSpecifier(spec, relSrc)}');\n`;
+    const flat = `const ${names.replace(/\s+/g, ' ').replace(/, }$/, ' }')} = ${call}`;
+    // Un commentaire `//` dans la liste interdit de la mettre sur une ligne.
+    const fits = flat.length <= PRINT_WIDTH + 1 && !names.includes('//');
+    return fits ? flat : `const ${names} = ${call}`;
+  });
 
   // Déclarations exportées inline → déclarations nues ; les noms sont collectés pour
   // composer le bloc module.exports (dans l'ordre du fichier).

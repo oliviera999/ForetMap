@@ -7,7 +7,9 @@
  * de couleur, et le Plan Lyautey doit porter l'identité de l'établissement.
  *
  * Ce module ne contient que du calcul : validation, valeurs par défaut, variables CSS. Les
- * effets de bord (injection des polices Google, favicon) vivent dans `useBrandTheme.js`.
+ * effets de bord (injection des polices Google, favicon) vivent dans `useBrandTheme.js`. Le
+ * serveur en a le miroir généré (`lib/shared/brandThemeCore.js`), que `lib/glBrand.js` complète
+ * des emplacements d'image et du thème de chapitre de G&L.
  *
  * **Sécurité** : `logoUrl` et `faviconUrl` ne sont acceptés que sous `/uploads/` ou `/maps/`.
  * Un réglage d'apparence ne doit pas devenir un moyen d'appeler un domaine tiers depuis
@@ -56,10 +58,14 @@ export function normalizeBrandAssetUrl(value) {
   return BRAND_ASSET_PREFIXES.some((prefix) => raw.startsWith(prefix)) ? raw : '';
 }
 
-/** Couleur hexadécimale à six chiffres, ou le repli fourni. */
-export function safeBrandColor(value, fallback) {
+/**
+ * Couleur hexadécimale à six chiffres, ou le repli fourni (rendu tel quel).
+ * `lowercase` : la couleur est mise en minuscules, forme enregistrée par le serveur de G&L.
+ */
+export function safeBrandColor(value, fallback, { lowercase = false } = {}) {
   const raw = String(value || '').trim();
-  return /^#[0-9a-f]{6}$/i.test(raw) ? raw : fallback;
+  if (!/^#[0-9a-f]{6}$/i.test(raw)) return fallback;
+  return lowercase ? raw.toLowerCase() : raw;
 }
 
 function safeFontName(value, fallback) {
@@ -73,9 +79,10 @@ function safeFontName(value, fallback) {
  *
  * @param {object|null} rawBrand
  * @param {object} [defaults] valeurs par défaut du produit.
+ * @param {{ lowercase?: boolean }} [colorOptions] options de `safeBrandColor`.
  * @returns {{ colors: object, fonts: object, logoUrl: string, faviconUrl: string }}
  */
-export function normalizeBrandCore(rawBrand, defaults = NEUTRAL_BRAND_DEFAULTS) {
+export function normalizeBrandCore(rawBrand, defaults = NEUTRAL_BRAND_DEFAULTS, colorOptions) {
   const source = rawBrand && typeof rawBrand === 'object' ? rawBrand : {};
   const base = defaults && typeof defaults === 'object' ? defaults : NEUTRAL_BRAND_DEFAULTS;
   const sourceColors = source.colors && typeof source.colors === 'object' ? source.colors : {};
@@ -88,7 +95,7 @@ export function normalizeBrandCore(rawBrand, defaults = NEUTRAL_BRAND_DEFAULTS) 
     : [...(base.fonts?.googleFamilies || [])];
   const colors = {};
   for (const key of BRAND_COLOR_KEYS) {
-    colors[key] = safeBrandColor(sourceColors[key], base.colors?.[key] ?? '');
+    colors[key] = safeBrandColor(sourceColors[key], base.colors?.[key] ?? '', colorOptions);
   }
   return {
     colors,

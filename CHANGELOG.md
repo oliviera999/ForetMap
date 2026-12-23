@@ -9,6 +9,109 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Interne — budget de poids : deux plafonds abaissés
+
+Aucun changement visible. Les plafonds de `npm run check:bundle` ne font que baisser ; ils suivent ici les allègements déjà
+livrés.
+
+- **Écran de connexion ForêtMap, JS** : 512 → 511 Ko (510,4 Ko mesurés).
+- **Écran de connexion G&L, CSS** : 228 → 222 Ko (221,9 Ko mesurés).
+- **Autres plafonds** : inchangés, leur mesure n'a pas baissé depuis qu'ils ont été fixés.
+
+### Interne — serveur : fonctions recopiées ramenées à une seule version
+
+Suite de l'audit du 20/12/2026 (§ 4.2, F1, F2, F3, F5, F6, F7). Aucun changement visible : mêmes requêtes, mêmes codes, mêmes
+messages, mêmes journaux.
+
+- **Carnets ForêtMap et G&L** : fonctions communes dans `lib/shared/journalCore.js`. Seul le carnet de ForêtMap continue de
+  lire les deux formats d'encart.
+- **Packs de mascotte** : une seule lecture de l'archive reçue (`lib/mascotPackArchive.js`). Le contrôle et l'écriture des
+  images restent propres à chaque produit.
+- **`sharp` et `adm-zip`** : chargés au premier besoin par `lib/lazyModules.js` ; chaque module garde son avertissement.
+- **Signalement d'un commentaire** : une seule écriture, dans `lib/shared/contextCommentsCore.js`.
+- **Petits doublons** : date du jour, en-têtes d'import, marqueurs SQL et lecture d'un identifiant (`parsePositiveId`).
+
+### Corrigé — G&L : « Seconde chance » ne proposait aucune fiche
+
+- **Sortilège « Seconde chance »** : le délai d'attente d'une fiche est écrit en UTC, mais il était comparé à l'heure locale
+  de la base. À UTC+1, avec le délai d'une heure réglé au lycée, aucune fiche n'était proposée et le délai ne pouvait pas
+  être levé. La comparaison se fait en UTC (`lib/glVoyageur.js`). Règles et textes ne changent pas.
+
+### Corrigé — Connecteur Claude : le code de confirmation était périmé dès son envoi
+
+- **Code à 6 chiffres reçu par e-mail** : même défaut de fuseau que le lien « mot de passe oublié ». Sur une base à UTC+1, le
+  code de 10 minutes était toujours refusé (« Confirmation expirée »), et le plafond de cinq demandes en attente ne jouait
+  plus. La comparaison se fait en UTC (`lib/mcp/confirm.js`). Durée, usage unique et nombre d'essais ne changent pas.
+
+### Corrigé — « Mot de passe oublié » : le lien reçu par e-mail était périmé dès son envoi
+
+- **Lien de réinitialisation, ForêtMap et G&L** : l'échéance est écrite en UTC, mais elle était comparée à l'heure locale de
+  la base. Sur un serveur à UTC+1, le lien d'une heure était refusé aussitôt (« Token invalide ou expiré »), pour les élèves,
+  les joueurs, les professeurs et les MJ. La comparaison se fait maintenant en UTC (`lib/passwordReset.js`). Le lien reste
+  valable une heure et ne sert qu'une fois.
+### Interne — huit noyaux front ↔ serveur générés au lieu d'être recopiés
+
+- `scripts/sync-shared-cores.js` génère huit miroirs de plus (audit du 20/12/2026, § 3.3) : cellules CSV sûres, échelles de
+  niveau, auto-lien du glossaire ForêtMap, emojis de réaction, liens d'un lieu, libellés de présence, statuts d'un message de
+  lieu, thème de marque. Les modules serveur ajoutent seulement ce qui leur est propre (SQL, droits, emplacements G&L).
+- Le thème de G&L reste enregistré en minuscules : le noyau de marque a une option `lowercase`, que le front n'utilise pas.
+- Le script écrit un `require` sur une ligne quand il y tient, comme Prettier. Aucun changement visible.
+### Corrigé — ForêtMap et plans : le nom du logiciel et de l'établissement n'est plus écrit en dur
+
+Suite de l'audit du 20/12/2026. Une installation sous un autre nom (`FORETMAP_BRAND_*`) gardait « ForetMap » et « Lyautey »
+dans une cinquantaine de textes.
+
+- **Textes concernés** : titre de l'en-tête, messages de connexion Google, titres de secours des plans, « Ouvrir la console … »,
+  médiathèque, onglet du Plan et « Marque … » des réglages, écrans et messages Moodle, infobulle de déconnexion, pseudo donné en
+  exemple. Sans nom configuré, la phrase reste entière (« Quitter l'application proprement. »).
+- **Installation du lycée** : rien ne change, sauf l'orthographe. Ces textes disaient « ForetMap » ; ils disent « ForêtMap », le
+  nom affiché partout ailleurs.
+- **Garde** : `tests/brand.test.js` balaie `src/` (hors `src/gl/`) et refuse un nom en dur ; les exceptions sont listées avec leur
+  raison. Les textes de G&L restent à traiter.
+
+### Corrigé — ForêtMap, plans, personnels, e-nov : huit défauts d'écran
+
+Suite de l'audit du 20/12/2026 (B20, B21, rapport du lot « service worker »).
+
+- **Plan des personnels, page blanche** : sur un navigateur qui bloque le stockage du site, un retour Google en échec
+  empêchait la page de s'ouvrir. L'écran de connexion s'affiche. Les accès « sûrs » au stockage
+  (`src/shared/platform/browserStorage.js`) tiennent maintenant leur promesse dans ce cas, partout où ils servent.
+- **Application servie dans un sous-dossier** : le code de double authentification du plan des personnels et le logo du label
+  e-nov partaient à la racine du domaine.
+- **Impression e-nov** : une carte que le réseau n'a pas rendue est nommée, avec « Réessayer ». Elle disparaissait sans un mot.
+- **Fenêtres de saisie** : une saisie en cours ne s'efface plus quand une autre demande arrive ; la fenêtre suivante ne reprend
+  plus le texte tapé dans la précédente ; aucune demande en attente ne se perd.
+- **Annonce du contrôle de compréhension** : une réponse arrivée en retard n'écrase plus celle de la liste affichée.
+- **Quiz** : si les espèces liées ne se chargent pas, le retour de la réponse reste affiché, sans erreur cachée.
+- **Déconnexion d'un plan** (personnels, ou plan fermé par un code) : les photos des lieux gardées par l'appareil sont effacées,
+  comme dans ForêtMap et G&L.
+### Interne — une seule identité de compte côté front
+
+- **Compte de la session** : `usePlaceMessagesInbox` n'a plus sa copie de la clé de compte ni de l'abonnement aux changements de
+  session ; il passe par `src/utils/sessionAccountIdentity.js`, comme les notifications et la visite.
+- **Retour de connexion Google** : ForêtMap et le plan des personnels lisent le fragment de l'adresse par
+  `src/shared/platform/oauthHash.js` ; chacun garde ses messages d'erreur. G&L suivra avec la vague B.
+- **Arrivée depuis Moodle** (`ltiArrivee.js`) : le ticket passe par le décodeur partagé `base64UrlJson.js`.
+- Un test (`tests-ui/platform/sourcesUniquesIdentite.test.js`) refuse le retour d'une copie. Aucun changement visible.
+### Corrigé — Fresques, connexion et Marché : bugs serveur de l'audit shared (B19, B21, F4)
+
+- **Fresque, « Recommencer »** : deux demandes en même temps (double appui, deux élèves d'une équipe) ouvrent une seule
+  fresque neuve, la même pour les deux. Avant, la seconde recevait « Erreur serveur ».
+- **Fresque, enregistrement** : deux enregistrements simultanés n'écrivent plus deux fois le même geste au journal, et une
+  fresque archivée pendant un enregistrement reste archivée.
+- **Entrée depuis Moodle (LTI)** : sur une base à l'heure locale, un nonce ou un ticket déjà utilisé redevenait valable. La
+  purge se fait maintenant en UTC (`lib/lti/oidc.js`, `lib/lti/session.js`).
+- **Connexion Google et LTI** : un cookie mal encodé compte comme absent (retour à la connexion, ou 401 en LTI) au lieu d'une
+  erreur 500 (`lib/readCookie.js`).
+- **G&L, Marché** : une classe qui quitte « Tenir à deux » puis y revient voit de nouveau se fermer les échanges et les
+  annonces restés en cœurs.
+### Interne — tests indépendants de l'état de la base
+
+- Dix-sept tests ne retrouvaient plus leur tâche dès que la base de test, réutilisée d'un lancement à l'autre, dépassait 200 ou
+  500 tâches. Ils rangent maintenant leurs tâches dans un projet créé pour l'occasion, filtrent la liste sur ce projet, puis
+  suppriment le tout (`isolateTasksForList`, `tests/helpers/tasksListResponse.js`). La limite de `GET /api/tasks` ne change pas.
+- `tests/gl-brand-images.test.js` : les images d'essai portent la marque du lancement ; une variante laissée sur le disque par
+  un lancement interrompu ne fait plus échouer le suivant.
 ### Modifié — CI : 40 minutes pour le job `test`, et la cause des arrêts du serveur
 
 - **CI** : la limite du job `test` passe de 30 à 40 minutes. Selon la machine prêtée par GitHub, les tests serveur prennent de

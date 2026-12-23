@@ -1,22 +1,7 @@
 /** Logique pure du forum partagé ForetMap / G&L — réactions, modération, pagination,
  * citation et non-lus par sujet. */
 
-export const DEFAULT_REACTION_EMOJIS = ['👍', '❤️', '😂', '😮', '😢', '😡', '🔥', '👏'];
-
-/** Parse la liste d'emojis autorisés du réglage public (séparateurs espace/virgule,
- * tokens ≤ 16 caractères, dédup, max 24) ; repli sur la liste par défaut. */
-export function parseReactionEmojiList(rawValue) {
-  const raw = Array.isArray(rawValue) ? rawValue.join(' ') : String(rawValue || '').trim();
-  if (!raw) return [...DEFAULT_REACTION_EMOJIS];
-  const tokens = raw
-    .replace(/,/g, ' ')
-    .split(/\s+/)
-    .map((item) => String(item || '').trim())
-    .filter(Boolean)
-    .filter((item) => item.length <= 16);
-  const unique = [...new Set(tokens)].slice(0, 24);
-  return unique.length > 0 ? unique : [...DEFAULT_REACTION_EMOJIS];
-}
+export { DEFAULT_REACTION_EMOJIS, parseReactionEmojiList } from '../reactionEmojiListCore.js';
 
 /** Vrai si les claims ForetMap donnent le droit de modérer le forum (admin ou `forum.group.moderate`). */
 export function isForumModerator(authClaims) {

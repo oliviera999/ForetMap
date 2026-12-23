@@ -11,6 +11,7 @@ import {
   QUESTION_NIVEAU_ENUM,
   RESOURCE_LINK_STATUS_ENUM,
 } from '../../../shared/enums/pedagoEnums.js';
+import { brandText } from '../../../shared/brand/brandText.js';
 
 // Écran de rattachement « ressource ↔ questions » (professeur, permission plants.manage).
 //
@@ -424,7 +425,8 @@ export function FMLearningLinksPanel({ onOpenSettingsLearning = null }) {
       ) : null}
       {!markable ? (
         <p className="section-sub pedago-links__warning" role="status">
-          ℹ️ Ce type n&apos;a pas de validation de lecture dans ForetMap : les liens y sont
+          ℹ️ Ce type n&apos;a pas de validation de lecture dans{' '}
+          {brandText('{app}', 'l’application')} : les liens y sont
           <strong> documentaires</strong> (ils disent quelle question parle de quel contenu) et ne
           peuvent pas être rendus bloquants.
         </p>

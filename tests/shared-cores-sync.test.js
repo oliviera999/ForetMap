@@ -31,9 +31,12 @@ const SCRIPT = path.join(ROOT, 'scripts', 'sync-shared-cores.js');
 test('la liste des paires couvre bien les noyaux attendus', () => {
   assert.deepStrictEqual(PAIRS.map(([, outName]) => outName).sort(), [
     'biodivEnums.js',
+    'brandThemeCore.js',
     'cooldownDurationCore.js',
+    'csvCell.js',
     'emojiMojibakeCore.js',
     'enumCore.js',
+    'foretmapGlossaryAutolinkCore.js',
     'fresqueCore.js',
     'glBiomesRegistryCore.js',
     'glBoardPathCore.js',
@@ -59,13 +62,18 @@ test('la liste des paires couvre bien les noyaux attendus', () => {
     'glTenirPermissionsCore.js',
     'glTrameCore.js',
     'idKeyLeadCore.js',
+    'locationLinksCore.js',
     'moodleSyncEnums.js',
     'n3beurRolesCore.js',
     'pedagoEnums.js',
+    'pedagoScales.js',
     'pedagoStepActions.js',
     'pedagoVisibilityCore.js',
+    'placeStatus.js',
     'platformEnums.js',
+    'presenceLabels.js',
     'pseudo.js',
+    'reactionEmojiListCore.js',
     'rewardsCore.js',
     'taskCategoryGuessCore.js',
     'taskEnums.js',
@@ -138,6 +146,18 @@ test('la transformation gère les imports relatifs entre noyaux et refuse les in
   );
   assert.match(sub, /require\('\.\/emojiMojibakeCore'\)/);
 
+  // Liste en bloc dans l'import, mais assez courte une fois le chemin raccourci : une seule ligne,
+  // comme Prettier l'écrit (sinon `format:check` refuserait le miroir).
+  const flat = esmCoreToCjs(
+    "import {\n  PEDAGO_ETAPE_ENUM,\n  LEARNER_NIVEAU_ENUM,\n} from '../shared/enums/pedagoEnums.js';\n" +
+      'export const X = 1;\n',
+    'src/utils/pedagoScales.js',
+  );
+  assert.match(
+    flat,
+    /^const \{ PEDAGO_ETAPE_ENUM, LEARNER_NIVEAU_ENUM \} = require\('\.\/pedagoEnums'\);$/m,
+  );
+
   // Import hors liste PAIRS ou non relatif → erreur explicite (pas de miroir silencieusement cassé).
   assert.throws(
     () =>
@@ -150,4 +170,58 @@ test('la transformation gère les imports relatifs entre noyaux et refuse les in
   );
   // Fichier sans export → erreur.
   assert.throws(() => esmCoreToCjs('const X = 1;\n', 'src/shared/a.js'), /aucun export/);
+});
+
+// Paires ajoutées le 23/12/2026 (audit du 20/12/2026, § 3.3) : le module serveur doit servir la
+// fonction du miroir, pas une copie réécrite à la main.
+test('les modules serveur réexportent leur noyau partagé, sans copie', () => {
+  const REEXPORTS = {
+    '../lib/pedagoScales': ['pedagoScales', null],
+    '../lib/foretmapGlossaryAutolink': [
+      'foretmapGlossaryAutolinkCore',
+      [
+        'buildGlossaryLinkEntries',
+        'autolinkPlainText',
+        'autolinkHtmlTextNodes',
+        'isGlossaryNiveauWithinDepth',
+        'filterGlossaryItemsByDepth',
+      ],
+    ],
+    '../lib/shared/reactionEmojiCore': ['reactionEmojiListCore', ['parseReactionEmojiList']],
+    '../lib/locationLinks': [
+      'locationLinksCore',
+      [
+        'LINK_LABEL_MAX_LENGTH',
+        'LINK_URL_MAX_LENGTH',
+        'LOCATION_LINKS_MAX',
+        'classifyLocationLinkUrl',
+      ],
+    ],
+    '../lib/shared/presenceCore': ['presenceLabels', null],
+    '../lib/placeMessages': [
+      'placeStatus',
+      ['PLACE_STATUSES', 'SETTABLE_PLACE_STATUSES', 'isOpenPlaceStatus'],
+    ],
+  };
+  for (const [modulePath, [coreName, names]] of Object.entries(REEXPORTS)) {
+    const mod = require(modulePath);
+    const core = require(path.join(outDir, coreName));
+    for (const name of names || Object.keys(core)) {
+      assert.ok(name in core, `${coreName} : ${name} absent du noyau`);
+      assert.strictEqual(mod[name], core[name], `${modulePath} : ${name} n'est pas celui du noyau`);
+    }
+  }
+  const brand = require('../lib/glBrand');
+  const brandCore = require(path.join(outDir, 'brandThemeCore'));
+  assert.strictEqual(brand.GL_BRAND_COLOR_KEYS, brandCore.BRAND_COLOR_KEYS);
+  assert.strictEqual(brand.normalizeRelativeAssetUrl, brandCore.normalizeBrandAssetUrl);
+});
+
+test('le réglage des emojis de réaction a pour défaut la liste du noyau', () => {
+  const { SOCIAL_SETTINGS } = require('../lib/settings/social');
+  const { DEFAULT_REACTION_EMOJIS } = require(path.join(outDir, 'reactionEmojiListCore'));
+  assert.strictEqual(
+    SOCIAL_SETTINGS['ui.reactions.allowed_emojis'].default,
+    DEFAULT_REACTION_EMOJIS.join(' '),
+  );
 });

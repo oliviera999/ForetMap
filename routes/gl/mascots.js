@@ -20,6 +20,7 @@ const { validateGlMascotPack } = require('../../lib/gl-pack/mascotPack');
 const { saveBase64ToDisk, deleteFile, getAbsolutePath } = require('../../lib/uploads');
 const { stripImageMetadata } = require('../../lib/imageMetadata');
 const {
+  readMascotPackArchiveBuffer,
   parseMascotPackZipBuffer,
   buildMascotPackZipBuffer,
   buildGlExportArchive,
@@ -65,24 +66,6 @@ const glMascotsChapterQuerySchema = z.object({
 
 function toAssetUrl(relativePath) {
   return `/uploads/${String(relativePath).replace(/\\/g, '/')}`;
-}
-
-function readGlArchiveBufferFromRequest(req) {
-  if (req.files?.archive?.[0]?.buffer) {
-    return Buffer.from(req.files.archive[0].buffer);
-  }
-  const archive = req.body?.archive;
-  if (archive && typeof archive === 'object') {
-    const b64 = String(archive.fileDataBase64 || archive.dataBase64 || '').trim();
-    if (b64) {
-      try {
-        return Buffer.from(b64, 'base64');
-      } catch (_) {
-        return null;
-      }
-    }
-  }
-  return null;
 }
 
 async function replaceGlPackAssetsFromArchive(packId, assetsMap) {
@@ -475,7 +458,7 @@ router.post(
   requireGlPermission('gl.content.manage'),
   contentLibraryUploadMiddleware,
   asyncHandler(async (req, res) => {
-    let buffer = readGlArchiveBufferFromRequest(req);
+    let buffer = readMascotPackArchiveBuffer(req);
     if (!buffer) {
       const payload = readAnalyzeUploadPayload(req);
       if (payload.archive?.buffer) buffer = payload.archive.buffer;
@@ -513,7 +496,7 @@ router.post(
       return res.status(400).json({ error: 'chapterId invalide' });
     }
 
-    let buffer = readGlArchiveBufferFromRequest(req);
+    let buffer = readMascotPackArchiveBuffer(req);
     if (!buffer) {
       const payload = readAnalyzeUploadPayload(req);
       if (payload.archive?.buffer) buffer = payload.archive.buffer;

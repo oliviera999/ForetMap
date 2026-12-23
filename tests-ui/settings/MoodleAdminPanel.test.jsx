@@ -306,7 +306,7 @@ describe('MoodleAdminPanel', () => {
     mockApi({ [`POST ${BASE}/conflicts/7`]: resolve });
     const { onMessage } = await renderPanel();
     await screen.findByTestId('moodle-conflicts');
-    expect(screen.getByText('Retiré côté ForetMap, toujours dans Moodle')).toBeInTheDocument();
+    expect(screen.getByText('Retiré côté ForêtMap, toujours dans Moodle')).toBeInTheDocument();
     expect(screen.getByText('Zoé Martin')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Garder Moodle' }));
     await waitFor(() => expect(resolve).toHaveBeenCalledWith({ resolution: 'keep_master' }));

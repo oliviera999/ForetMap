@@ -19,19 +19,10 @@ const { nowDbTimestamp } = require('../../lib/shared/isoTimestamp');
 const { saveBase64ToDisk } = require('../../lib/uploads');
 const { syncTaskProjectCompletionForProjects } = require('../../lib/syncTaskProjectCompletion');
 const { getTaskWithAssignments } = require('../../lib/tasks/taskQueries');
-const { resolveTaskMapId } = require('../../lib/taskRouteHelpers');
+const { currentLocalDateOnly, resolveTaskMapId } = require('../../lib/taskRouteHelpers');
 const { spawnRecurringTaskNow } = require('../../lib/recurringTasks');
 
 const router = express.Router();
-
-/** Date locale du jour (`AAAA-MM-JJ`), comme la duplication d'un projet. */
-function currentLocalDateOnly() {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
 
 const SPAWN_REASONS = Object.freeze({
   not_found: [404, 'Tâche introuvable'],

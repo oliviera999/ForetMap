@@ -167,4 +167,35 @@ describe('EnovPrintPage', () => {
       expect.anything(),
     );
   });
+
+  test('carte en erreur réseau : la page la nomme et propose de réessayer', async () => {
+    let online = false;
+    planApiMock.fetchPlanContent.mockImplementation(async (mapId) => {
+      if (mapId === 'beaulieu' && !online) throw new Error('Failed to fetch');
+      return contents[mapId] || contents.lyautey;
+    });
+    render(<EnovPrintPage />);
+    // Les autres cartes restent imprimables.
+    expect(await screen.findAllByTestId('enov-print-sheet')).toHaveLength(1);
+    const alert = screen.getByRole('alert');
+    expect(alert.textContent).toContain('« Complexe sportif »');
+
+    online = true;
+    fireEvent.click(within(alert).getByRole('button', { name: 'Réessayer' }));
+    await waitFor(() => expect(screen.getAllByTestId('enov-print-sheet')).toHaveLength(2));
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  test('carte demandée par l’adresse mais non publiée (400) : écartée sans alerte', async () => {
+    window.history.replaceState(null, '', '/impression?map_id=lyautey,foret');
+    planApiMock.fetchPlanContent.mockImplementation(async (mapId) => {
+      if (mapId === 'foret') {
+        throw Object.assign(new Error('Carte introuvable'), { status: 400 });
+      }
+      return contents[mapId] || contents.lyautey;
+    });
+    render(<EnovPrintPage />);
+    expect(await screen.findAllByTestId('enov-print-sheet')).toHaveLength(1);
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
 });

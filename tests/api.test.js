@@ -1,4 +1,4 @@
-const { tasksListItems } = require('./helpers/tasksListResponse');
+const { tasksListItems, isolateTasksForList } = require('./helpers/tasksListResponse');
 require('./helpers/setup');
 const test = require('node:test');
 const assert = require('node:assert');
@@ -1096,7 +1096,7 @@ test('POST /api/tasks — danger_level et difficulty_level optionnels (null si n
   assert.strictEqual(cleared.body.difficulty_level, null);
 });
 
-test('GET /api/tasks côté élève expose assigned_count global', async () => {
+test('GET /api/tasks côté élève expose assigned_count global', async (t) => {
   const teacherToken = await getAdminAuthToken();
 
   const zones = await request(app).get('/api/zones').expect(200);
@@ -1107,6 +1107,8 @@ test('GET /api/tasks côté élève expose assigned_count global', async () => {
     .send({ title: `Tâche capacité ${Date.now()}`, zone_id: zoneId, required_students: 3 })
     .expect(201);
   const taskId = createRes.body.id;
+  const isolated = await isolateTasksForList([taskId]);
+  t.after(isolated.cleanup);
 
   const studentARes = await request(app)
     .post('/api/auth/register')
@@ -1140,10 +1142,10 @@ test('GET /api/tasks côté élève expose assigned_count global', async () => {
     .expect(200);
 
   const listRes = await request(app)
-    .get('/api/tasks?map_id=foret')
+    .get(`${isolated.listPath}&map_id=foret`)
     .set('Authorization', `Bearer ${studentARes.body.authToken}`)
     .expect(200);
-  const task = tasksListItems(listRes.body).find((t) => t.id === taskId);
+  const task = tasksListItems(listRes.body).find((row) => row.id === taskId);
   assert.ok(task);
   assert.strictEqual(Number(task.assigned_count), 2);
   assert.ok(Array.isArray(task.assignments));
@@ -1391,7 +1393,7 @@ test('POST /api/zones : description optionnelle à la création', async () => {
   assert.strictEqual(res.body.description, 'Copie / note initiale');
 });
 
-test('Zones et tâches supportent le filtrage multi-cartes', async () => {
+test('Zones et tâches supportent le filtrage multi-cartes', async (t) => {
   const token = await getAdminAuthToken();
 
   const zoneN3 = await request(app)
@@ -1422,22 +1424,29 @@ test('Zones et tâches supportent le filtrage multi-cartes', async () => {
     .expect(201);
   assert.strictEqual(n3Task.body.map_id_resolved, 'n3');
 
-  await request(app)
+  const globalTask = await request(app)
     .post('/api/tasks')
     .set('Authorization', 'Bearer ' + token)
     .send({ title: `Tâche globale ${Date.now()}`, map_id: null, required_students: 1 })
     .expect(201);
+  const isolated = await isolateTasksForList([n3Task.body.id, globalTask.body.id]);
+  t.after(isolated.cleanup);
 
-  const tasksN3 = await request(app).get('/api/tasks?map_id=n3').expect(200);
-  assert.ok(tasksListItems(tasksN3.body).some((t) => t.id === n3Task.body.id));
-  assert.ok(
-    tasksListItems(tasksN3.body).some(
-      (t) => (t.map_id_resolved || t.map_id || t.zone_map_id || null) == null,
-    ),
+  const tasksN3 = await request(app).get(`${isolated.listPath}&map_id=n3`).expect(200);
+  assert.ok(tasksListItems(tasksN3.body).some((row) => row.id === n3Task.body.id));
+  const globalRow = tasksListItems(tasksN3.body).find((row) => row.id === globalTask.body.id);
+  assert.ok(globalRow, 'une tâche sans carte figure sur toutes les cartes');
+  assert.equal(
+    globalRow.map_id_resolved || globalRow.map_id || globalRow.zone_map_id || null,
+    null,
   );
 
-  const tasksForet = await request(app).get('/api/tasks?map_id=foret').expect(200);
-  assert.ok(!tasksListItems(tasksForet.body).some((t) => t.id === n3Task.body.id));
+  const tasksForet = await request(app).get(`${isolated.listPath}&map_id=foret`).expect(200);
+  assert.deepStrictEqual(
+    tasksListItems(tasksForet.body).map((row) => row.id),
+    [globalTask.body.id],
+    'la tâche N3 est absente de la carte forêt',
+  );
 });
 
 test('Tâche liée à plusieurs zones et repères sur la même carte', async () => {

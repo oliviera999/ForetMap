@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 
 import { getAuthClaims, getStoredSession, saveStoredSession } from '../services/api';
+import { consumeOauthHash } from '../shared/platform/oauthHash.js';
 import {
   resolveOauthErrorMessage,
   decodeBase64UrlJson,
@@ -39,27 +40,20 @@ export function useOauthRedirectSession({
   onMfaChallenge,
 }) {
   useEffect(() => {
-    const hashRaw = window.location.hash.startsWith('#') ? window.location.hash.slice(1) : '';
-    if (!hashRaw) return;
-    const hashParams = new URLSearchParams(hashRaw);
-    const oauthPayload = hashParams.get('oauth');
-    const oauthError = hashParams.get('oauth_error');
-    if (!oauthPayload && !oauthError) return;
-
-    const cleanUrl = `${window.location.pathname}${window.location.search}`;
-    window.history.replaceState({}, document.title, cleanUrl);
+    const oauthReturn = consumeOauthHash();
+    if (!oauthReturn) return;
 
     const reportFeedback = (msg) => {
       if (typeof onOauthFeedback === 'function') onOauthFeedback(msg);
       else onToast(msg);
     };
 
-    if (oauthError) {
-      reportFeedback(resolveOauthErrorMessage(oauthError));
+    if (oauthReturn.error) {
+      reportFeedback(resolveOauthErrorMessage(oauthReturn.error));
       return;
     }
     try {
-      const payload = decodeBase64UrlJson(oauthPayload);
+      const payload = decodeBase64UrlJson(oauthReturn.payload);
       if (payload?.type === 'mfa' && payload?.mfaToken) {
         if (typeof onMfaChallenge === 'function') onMfaChallenge(payload);
         else reportFeedback('Double authentification requise : reconnectez-vous.');

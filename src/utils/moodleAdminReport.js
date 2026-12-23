@@ -3,6 +3,11 @@
  * d'exécution, règles d'activation du bouton « Appliquer ». Aucun accès réseau ni DOM.
  */
 
+import { brandText } from '../shared/brand/brandText.js';
+
+/** « côté … » des libellés ci-dessous : le nom du logiciel. */
+const APP_SIDE = brandText('{app}', 'application');
+
 export const RUN_MODE_LABELS = Object.freeze({
   dry_run: 'Simulation',
   apply: 'Application',
@@ -17,14 +22,14 @@ export const RUN_STATUS_LABELS = Object.freeze({
 });
 
 export const CONFLICT_KIND_LABELS = Object.freeze({
-  member_removed_on_mirror: 'Retiré côté ForetMap, toujours dans Moodle',
-  member_added_on_mirror: 'Ajouté côté ForetMap, absent de Moodle',
+  member_removed_on_mirror: `Retiré côté ${APP_SIDE}, toujours dans Moodle`,
+  member_added_on_mirror: `Ajouté côté ${APP_SIDE}, absent de Moodle`,
   name_changed: 'Nom du groupe modifié des deux côtés',
 });
 
 export const CONFLICT_RESOLUTION_LABELS = Object.freeze({
   keep_master: 'Garder Moodle',
-  apply_other: 'Appliquer le côté ForetMap',
+  apply_other: `Appliquer le côté ${APP_SIDE}`,
   ignore: 'Ignorer (accepter la divergence)',
 });
 

@@ -391,6 +391,44 @@ describe('AppPlan — réglages : déconnexion', () => {
     expect(await screen.findByRole('button', { name: /Se connecter avec Google/ })).toBeTruthy();
   });
 
+  test('plan des personnels : la déconnexion retire aussi les photos gardées par le service worker', async () => {
+    const kept = 'https://prof.example/assets/staff.js';
+    const store = new Set([
+      kept,
+      'https://prof.example/plan/logo-lyautey.png',
+      'https://prof.example/uploads/zones/12/local-technique.jpg',
+      'https://prof.example/uploads/markers/7/armoire.jpg?exp=1&sig=a',
+    ]);
+    vi.stubGlobal('caches', {
+      keys: async () => ['foretmap-staff-images'],
+      open: async () => ({
+        keys: async () => [...store].map((url) => ({ url })),
+        delete: async (req) => store.delete(req.url),
+      }),
+    });
+    try {
+      planApiMock.fetchPlanContent.mockResolvedValue({
+        ...CONTENT_LYAUTEY,
+        maps: [],
+        viewer: { via: 'account', role_slug: 'prof', can_report: false },
+      });
+      render(<AppPlan variant={STAFF_PLAN_VARIANT} />);
+      await screen.findByRole('button', { name: 'Gymnase' });
+      await openSettings();
+      planApiMock.fetchPlanContent.mockRejectedValue(
+        Object.assign(new Error('Connexion requise'), {
+          status: 401,
+          body: { auth_required: true, code_available: false },
+        }),
+      );
+      fireEvent.click(screen.getByTestId('plan-logout'));
+      expect(await screen.findByRole('button', { name: /Se connecter avec Google/ })).toBeTruthy();
+      expect([...store]).toEqual([kept, 'https://prof.example/plan/logo-lyautey.png']);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   test('déconnexion refusée : le message le dit, la session n’est pas présumée rendue', async () => {
     planApiMock.fetchPlanContent.mockResolvedValue({
       ...CONTENT_LYAUTEY,

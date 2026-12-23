@@ -7,7 +7,7 @@ import { TotpChallenge, TotpSetupSuggestion } from './auth/TotpChallenge.jsx';
 import { startGoogleAuth } from './auth/startGoogleAuth.js';
 import { IconWarning } from '../shared/icons.jsx';
 import { PrivacyNoticeLink } from '../shared/privacy/PrivacyNoticeLink.jsx';
-import { getBuildBrand } from '../shared/brand/brandNames.js';
+import { getBuildBrand, getPseudoExample } from '../shared/brand/brandNames.js';
 import { DEFAULT_AUTH_SUBTITLE, stripLeadingAppName } from '../utils/authSubtitle.js';
 
 /** Zone de saisie simple : affichée le temps que l'éditeur riche arrive, ou à sa place. */
@@ -419,7 +419,7 @@ function AuthScreen({
                       id={fieldIds.identifier}
                       value={identifier}
                       onChange={(e) => setIdentifier(e.target.value)}
-                      placeholder="momo_lyautey ou moi@exemple.com"
+                      placeholder={`${getPseudoExample()} ou moi@exemple.com`}
                       autoComplete="username"
                       autoFocus={!guestVisitOffered}
                       onKeyDown={onKey}
@@ -490,7 +490,7 @@ function AuthScreen({
                         id={fieldIds.pseudo}
                         value={pseudo}
                         onChange={(e) => setPseudo(e.target.value)}
-                        placeholder="momo_lyautey"
+                        placeholder={getPseudoExample()}
                         onKeyDown={onKey}
                       />
                     </div>

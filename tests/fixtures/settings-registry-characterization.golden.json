@@ -1640,7 +1640,7 @@
                 "textTeacher": "Se connecter avec un compte n3boss (professeur)."
               },
               "header.logout": {
-                "text": "Quitter ForetMap proprement."
+                "text": "Quitter {app} proprement."
               },
               "header.notifications": {
                 "text": "Nouvelles infos, rappels et petites alertes utiles."
@@ -6288,7 +6288,7 @@
                 "textTeacher": "Se connecter avec un compte n3boss (professeur)."
               },
               "header.logout": {
-                "text": "Quitter ForetMap proprement."
+                "text": "Quitter {app} proprement."
               },
               "header.notifications": {
                 "text": "Nouvelles infos, rappels et petites alertes utiles."

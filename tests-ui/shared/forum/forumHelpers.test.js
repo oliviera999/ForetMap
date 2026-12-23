@@ -16,6 +16,7 @@ import {
   sameForumId,
   writeThreadReadState,
 } from '../../../src/shared/forum/forumHelpers.js';
+import { parseReactionEmojiList as parseCommentReactions } from '../../../src/utils/contextCommentsHelpers.js';
 
 describe('citation', () => {
   test('bloc Markdown avec l’auteur, citations imbriquées retirées', () => {
@@ -134,6 +135,12 @@ describe('parseReactionEmojiList', () => {
 
   test('repli sur la liste par défaut si aucun token retenu', () => {
     expect(parseReactionEmojiList('a'.repeat(20))).toEqual(DEFAULT_REACTION_EMOJIS);
+  });
+
+  test('accepte un tableau, et la même fonction sert les commentaires de contexte', () => {
+    expect(parseReactionEmojiList(['👍', '❤️ 👍', null, '🔥'])).toEqual(['👍', '❤️', '🔥']);
+    expect(parseReactionEmojiList([])).toEqual(DEFAULT_REACTION_EMOJIS);
+    expect(parseCommentReactions).toBe(parseReactionEmojiList);
   });
 });
 

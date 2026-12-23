@@ -6,12 +6,13 @@ import { Button } from '../../shared/ui/Button.jsx';
 import { DataList } from '../../shared/ui/DataList.jsx';
 import { UsagePanel } from './UsagePanel.jsx';
 import { localDateInput } from '../../utils/localDateInput.js';
+import { brandText } from '../../shared/brand/brandText.js';
 
 const PRODUCTS = Object.freeze([
   { id: '', label: 'Tous les produits' },
-  { id: 'foret', label: 'ForetMap' },
+  { id: 'foret', label: brandText('{app}', 'Application') },
   { id: 'gl', label: 'Gnomes & Licornes' },
-  { id: 'plan', label: 'Plan Lyautey' },
+  { id: 'plan', label: brandText('Plan {orgShort}', 'Plan') },
 ]);
 
 const TABS = Object.freeze([

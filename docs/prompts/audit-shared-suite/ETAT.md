@@ -1,0 +1,107 @@
+# État du chantier « audit shared — la suite »
+
+Tenu par la session orchestratrice, sur la branche d'intégration de la vague en cours.
+
+## Départ
+
+- `origin/main` : `bc3945e14` (v1.289.3), dernière migration `419`.
+- PR ouvertes au départ : #908 (CI à 40 min, brouillon, autre session), #897 (doc G&L), #886 (Cursor, à fermer par
+  Oliv), #861 (buildiot).
+- Chantier G&L « pages » : fusionné (PR #903, #904, #905, #906 ; v1.289.1), aucune PR `gl-pages` ouverte. La vague B peut donc
+  suivre la vague A sans attente.
+- Outils : MariaDB 10.11 ok · `node_modules` ok · création de bases ok. Pas de `changelog.d/` : les lots écrivent dans
+  `CHANGELOG.md`.
+- Écarts depuis le calage (`dfd0a12`) : le chantier « pages » n'a touché aucun fichier d'une fiche de la vague A, sauf
+  `scripts/sync-shared-cores.js` (paires G&L ajoutées), recalé dans la fiche `a-paires`.
+- Suite backend : lancée en trois parts indépendantes (une base neuve et une copie de travail par part), une seule suite
+  à la fois sur la machine. Aucun test retiré.
+
+## Lots
+
+| Lot                        | Vague | État                                 | Branche                  | Base de test                    | Rapport (résumé)                                                                                 |
+| -------------------------- | ----- | ------------------------------------ | ------------------------ | ------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `a-tests-base`             | A     | fusionné dans l'intégration          | `claude/a-tests-base`    | `foretmap_test_a_tests_base`    | 10 fichiers de tâches et `gl-brand-images` isolés ; base + 600 tâches : 16 échecs avant, 0 après |
+| `a-identite`               | A     | fusionné dans l'intégration          | `claude/a-identite`      | `foretmap_test_a_identite`      | une identité, une lecture OAuth, un décodeur ; aucun changement de comportement                  |
+| `a-front`                  | A     | fusionné dans l'intégration          | `claude/a-front`         | `foretmap_test_a_front`         | 7 correctifs, 15 tests qui échouent sur l’ancien code ; contre-preuve refaite                    |
+| `a-marque`                 | A     | fusionné dans l'intégration          | `claude/a-marque`        | `foretmap_test_a_marque`        | 52 chaînes sorties du code, garde étendue à `src/` hors G&L ; budget inchangé                    |
+| `a-serveur`                | A     | fusionné dans l'intégration          | `claude/a-serveur`       | `foretmap_test_a_serveur`       | B19, B21, F4 confirmés ; 11 tests échouent sur l’ancien code, 33 passent ; contre-preuve refaite |
+| `a-paires`                 | A     | fusionné dans l'intégration          | `claude/a-paires`        | `foretmap_test_a_paires`        | 8 paires générées (42 → 50 miroirs), 291 554 comparaisons sans écart ; suite complète 0 échec    |
+| `a-factorisation`          | A     | fusionné dans l'intégration          | `claude/a-factorisation` | `foretmap_test_a_factorisation` | F1, F2, F3, F5, F6, F7 ; ancien et nouveau code comparés sans écart ; suite complète 0 échec     |
+| `a-mot-de-passe`           | A     | fusionné dans l'intégration          | `claude/a-mot-de-passe`  | `foretmap_test_a_mot_de_passe`  | ajouté le 23/12 à la demande d'Oliv ; à UTC+1, 9 tests sur 13 échouent avant, 0 après            |
+| `a-fuseaux`                | A     | fusionné dans l'intégration          | `claude/a-fuseaux`       | `foretmap_test_a_fuseaux`       | ajouté le 23/12 à la demande d'Oliv ; à UTC+1, 6 tests sur 14 échouent avant, 0 après            |
+| `a-cliquet`                | A     | fusionné dans l'intégration          | `claude/a-cliquet`       | aucune                          | connexion ForêtMap JS 512 → 511 Ko, connexion G&L CSS 228 → 222 Ko ; aucun plafond relevé        |
+| `b-racine`                 | B     | en attente du chantier G&L « pages » |                          |                                 |                                                                                                  |
+| `b-carte-texte-reseau`     | B     | en attente                           |                          |                                 |                                                                                                  |
+| `b-mascotte`               | B     | en attente                           |                          |                                 |                                                                                                  |
+| `b-gl-restants`            | B     | en attente                           |                          |                                 |                                                                                                  |
+| `b-popovers-autoliens`     | B     | en attente                           |                          |                                 |                                                                                                  |
+| `c-securite-gl`            | C     | en attente des réponses d'Oliv       |                          |                                 |                                                                                                  |
+| `c-adoptions-fm`           | C     | en attente                           |                          |                                 |                                                                                                  |
+| `c-adoptions-gl`           | C     | en attente                           |                          |                                 |                                                                                                  |
+| `c-adoptions-plan-donnees` | C     | en attente                           |                          |                                 |                                                                                                  |
+
+États : à faire · en cours · rendu · fusionné dans l'intégration · sur `main` · sorti du plan (raison).
+
+## Vagues
+
+| Vague | Intégration                        | Vérification locale | PR  | CI  | Fusion sur `main` |
+| ----- | ---------------------------------- | ------------------- | --- | --- | ----------------- |
+| A     | `claude/audit-suite-integration-a` |                     |     |     |                   |
+| B     | `claude/audit-suite-integration-b` |                     |     |     |                   |
+| C     | `claude/audit-suite-integration-c` |                     |     |     |                   |
+
+## Réponses d'Oliv (vague C)
+
+- …
+
+## À valider par Oliv
+
+- **Impression e-nov** (`a-front`) : un message nomme les plans qui n'ont pas pu être chargés, avec « Réessayer ».
+- **Déconnexion des trois plans** (`a-front`) : les photos gardées sur l'appareil sont effacées sur les trois plans, pas
+  seulement sur celui des personnels.
+- **Fresque** (`a-serveur`) : le second « Recommencer » simultané reçoit la fresque neuve (200) au lieu d'une erreur 500.
+- **Cookie illisible** (`a-serveur`) : retour à la connexion Google (302) ou refus LTI (401) au lieu d'une erreur 500.
+
+- **Nom du logiciel** (`a-marque`) : « ForetMap » s'écrit désormais « ForêtMap » dans une cinquantaine de textes (réglages,
+  aide, messages de connexion Google, écrans Moodle).
+
+## Lot séparé, demandé par Oliv le 23/12
+
+- `reveil-passenger` (`claude/reveil-passenger`, depuis `main`) : rappel de l'application toutes les 15 s et cache de
+  compilation. PR à part (#909, brouillon), **fusion décidée par Oliv** après 5 relevés « avant » en prod.
+
+## Hors plan, à décider par Oliv
+
+- **Même défaut de fuseau que « mot de passe oublié »** (échéance UTC comparée à `NOW()`, prod à UTC+1) : corrigé par
+  `a-mot-de-passe` et `a-fuseaux`, à la demande d'Oliv. Effet faible, seulement noté : `scripts/check-gating-policy.js:121`,
+  `scripts/purge-audit-logs.js`, `users.last_seen` (`lib/rewards/batch.js:27`, `lib/retention/accountPurge.js:90`).
+- `lib/mcp/tools/domains/tasks.js:113` : au-delà de 500 tâches, l'outil MCP peut en omettre sans le dire.
+- `routes/tasks.js:286` : tri sans départage par `id`, une tâche ex aequo peut manquer d'une page à l'autre (lu, non
+  reproduit).
+- Quatre fichiers de test dépendent de l'ordre de la suite (voir « Incidents ») : un petit lot les rendrait autonomes.
+- Marque en dur encore côté serveur (`lib/settings/help.js:24`, `lib/tutorialRouteHelpers.js`, `lib/glStaffAuth.js`,
+  `routes/gl/*`, `routes/media-library.js`) et nom du jeu en dur hors `src/gl` (16 chaînes, `GAME_NAME_BACKLOG` de
+  `tests/brand.test.js`).
+- `lib/glReponsesSurSite.js:321` neutralise ses cellules CSV moins complètement que `csvCell`.
+- `useAuthMeHydration.js:7` garde sa propre clé de compte, dérivée du jeton (hors fiche `a-identite`).
+- `requireBuildiotAuth` ignore `passwordMustReset` (PR #861 ouverte).
+- Une session Staff refusée oublie le jeton, mais pas les photos en cache.
+- `lib/mcp/oauth/store.js:337` : la purge des confirmations compare aussi une échéance UTC à `NOW()` (ménage seulement).
+- `src/shared/platform/markdown.js:86` : deux expressions en double de `locationLinksCore`.
+- `resolveLoreSettings` : quatre copies, dont une avec un champ de plus ; `lib/mcp/tools/domains/tasks.js:61` : quatrième
+  copie de `currentLocalDateOnly`.
+- Cliquet du CSS : `tests/breakpoints-guard.test.js` peut descendre à 49 et 20 ; le shell G&L (CSS) pèse 337,7 Ko pour un
+  plafond de 342 (`DEC-155`), laissé en place.
+- Marges de poids très minces pour la vague B : 0,1 Ko (connexion G&L, CSS), 0,4 Ko (connexion G&L, JS), 0,6 Ko
+  (connexion ForêtMap, JS).
+- Logo de l'établissement et fonds de plan sans `withAppBase` : défaut en sous-dossier seulement.
+
+## Incidents
+
+- Quatre fichiers de test dépendent de l'état laissé par d'autres (`gl-migration-406-contenus-audit`,
+  `gl-tenir-relecture`, `moodle-teams-mirror`, `new-features`). Le premier découpage de la suite les en séparait : échecs
+  sur `main` nu. Découpage refait en blocs contigus.
+- `main` (v1.289.4, PR #908 : CI à 40 min) fusionné dans l'intégration le 23/12.
+- Test instable déjà présent sur `main` : « … la ferme sans POST (E15) » (`GLSpeciesEditorPanel`, `GLSpellsEditorPanel`),
+  1 échec sur 36 relevé sans aucun lot. Cause probable, non prouvée : la ligne de base de `useDebouncedAutoSave`. Fichiers
+  de `src/gl`, à voir en vague B.

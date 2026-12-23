@@ -223,6 +223,10 @@ avec les **arrière-plans graphiques** activés (sinon les contours colorés dis
 Pour qu'une carte figure sur la page, elle doit être proposée sur le plan e-nov (« Autres plans
 proposés »), comme pour la bascule.
 
+Si une carte n'a pas pu être chargée (réseau coupé, serveur indisponible), la page **la nomme** et
+propose **« Réessayer »** : les autres feuilles restent imprimables, mais celle-là manquerait au
+dossier.
+
 ### Parcours
 
 Un parcours du plan public **n'est pas repris** automatiquement sur le plan e-nov. Pour un
