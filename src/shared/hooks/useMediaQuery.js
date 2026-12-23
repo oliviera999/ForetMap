@@ -3,16 +3,17 @@ import { useEffect, useState } from 'react';
 /**
  * Suit une media query CSS (partagé ForetMap + GL).
  *
- * Rend `false` au premier rendu, puis s'aligne juste après le montage : la valeur
- * ne dépend donc jamais de `window` pendant le rendu, et un environnement sans
- * `matchMedia` (tests, rendu hors navigateur) reste sur la valeur de repli plutôt
- * que de lever.
+ * Juste dès le premier rendu : un téléphone n'affiche pas un instant la mise en page
+ * d'ordinateur (repris de `useGlCompactNav`, audit shared du 20/12/2026). Un environnement
+ * sans `matchMedia` (tests, rendu hors navigateur) rend `false` plutôt que de lever.
  *
  * @param {string} query media query (ex. `(max-width: 480px)`)
  * @returns {boolean}
  */
 export function useMediaQuery(query) {
-  const [matches, setMatches] = useState(false);
+  const [matches, setMatches] = useState(
+    () => typeof window !== 'undefined' && Boolean(window.matchMedia?.(query)?.matches),
+  );
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { brandText } from '../../shared/brand/brandText.js';
 import { apiGL, saveGlSession } from '../services/apiGL.js';
 import { GLButton } from './ui/GLButton.jsx';
 import { GLField } from './ui/GLField.jsx';
@@ -13,6 +14,7 @@ export function GLForetmapLinkPanel({ enabled, profile, onReload }) {
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
 
+  const studentAccount = brandText('compte élève {app}', 'compte élève');
   const linked = profile?.linkedForetmapStudent || null;
 
   if (!enabled) return null;
@@ -27,7 +29,9 @@ export function GLForetmapLinkPanel({ enabled, profile, onReload }) {
       if (data?.authToken) saveGlSession({ token: data.authToken, auth: data.auth });
       setIdentifier('');
       setPassword('');
-      setInfo('Compte ForetMap rattaché : ton mot de passe est désormais celui de ce compte.');
+      setInfo(
+        `${brandText('Compte {app}', 'Compte élève')} rattaché : ton mot de passe est désormais celui de ce compte.`,
+      );
       onReload?.();
     } catch (err) {
       setError(err.message || 'Liaison impossible');
@@ -56,18 +60,19 @@ export function GLForetmapLinkPanel({ enabled, profile, onReload }) {
 
   return (
     <GLSurface className="gl-form fade-in">
-      <h3>Liaison ForetMap</h3>
+      <h3>{brandText('Liaison {app}', 'Liaison de compte')}</h3>
       {error ? <p className="gl-error">{error}</p> : null}
       {info ? <p className="gl-profile-ok">{info}</p> : null}
       <p className="gl-hint">
-        Ton compte de jeu et ton compte ForetMap ne font qu’un : un seul mot de passe pour les deux.
-        Si tu as déjà un compte élève ForetMap, rattache-le ici — c’est son mot de passe qui vaudra
-        ensuite partout.
+        Ton compte de jeu et ton {brandText('compte {app}', 'compte élève')} ne font qu’un : un seul
+        mot de passe pour les deux. Si tu as déjà un {studentAccount}, rattache-le ici — c’est son
+        mot de passe qui vaudra ensuite partout.
       </p>
       {linked ? (
         <>
           <p className="gl-hint">
-            Compte élève ForetMap : {linked.pseudo || linked.email || linked.id}
+            {brandText('Compte élève {app}', 'Compte élève')} :{' '}
+            {linked.pseudo || linked.email || linked.id}
           </p>
           <form className="gl-form" onSubmit={unlinkAccount}>
             <GLField label="Mot de passe actuel">
@@ -85,14 +90,19 @@ export function GLForetmapLinkPanel({ enabled, profile, onReload }) {
         </>
       ) : (
         <form className="gl-form" onSubmit={linkAccount}>
-          <GLField label="Identifiant ForetMap élève (e-mail ou pseudo)">
+          <GLField
+            label={brandText(
+              'Identifiant {app} élève (e-mail ou pseudo)',
+              'Identifiant élève (e-mail ou pseudo)',
+            )}
+          >
             <GLInput
               value={identifier}
               onChange={(event) => setIdentifier(event.target.value)}
               autoComplete="username"
             />
           </GLField>
-          <GLField label="Mot de passe ForetMap élève">
+          <GLField label={brandText('Mot de passe {app} élève', 'Mot de passe élève')}>
             <GLInput
               type="password"
               value={password}
@@ -101,7 +111,7 @@ export function GLForetmapLinkPanel({ enabled, profile, onReload }) {
             />
           </GLField>
           <GLButton type="submit" disabled={busy}>
-            {busy ? '…' : 'Rattacher mon compte élève ForetMap'}
+            {busy ? '…' : `Rattacher mon ${studentAccount}`}
           </GLButton>
         </form>
       )}

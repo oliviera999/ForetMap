@@ -6,6 +6,7 @@ import { AutoSaveStatus } from '../../shared/components/AutoSaveStatus.jsx';
 import { useAppDialogs } from '../../shared/components/AppDialogsProvider.jsx';
 import { useDebouncedAutoSave } from '../../shared/hooks/useDebouncedAutoSave.js';
 import { GLBrandHub } from './GLBrandHub.jsx';
+import { getBuildBrand } from '../../shared/brand/brandNames.js';
 import { GLBrandEditor } from './GLBrandEditor.jsx';
 import { GLGameplayTogglesList } from './settings/GLGameplayTogglesList.jsx';
 import { GLGameplayPresetsPanel } from './settings/GLGameplayPresetsPanel.jsx';
@@ -45,7 +46,7 @@ function isVitalityInputFilled(health, power) {
 export function GLSettingsView() {
   const { confirm } = useAppDialogs();
   const [settings, setSettings] = useState({});
-  const [title, setTitle] = useState('Gnomes & Licornes');
+  const [title, setTitle] = useState(() => getBuildBrand().glName);
   const [subtitle, setSubtitle] = useState('');
   const [error, setError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');

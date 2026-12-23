@@ -4,6 +4,7 @@
  * sans dépendance React. Couverts par `tests-ui/gl/glSettingsForm.test.js`.
  */
 
+import { getBuildBrand } from '../../shared/brand/brandNames.js';
 import {
   DEFAULT_MARKER_BACKGROUNDS,
   normalizeMarkerBackgrounds,
@@ -472,7 +473,7 @@ export function normalizeInitialPoints(raw) {
 export function settingsToIdentityFields(settings) {
   const next = settings || {};
   return {
-    title: String(next['platform.title'] || 'Gnomes & Licornes'),
+    title: String(next['platform.title'] || getBuildBrand().glName),
     subtitle: String(next['platform.subtitle'] || ''),
     defaultHealthPoints: normalizeInitialPoints(next['gameplay.default_health_points']),
     defaultPowerPoints: normalizeInitialPoints(next['gameplay.default_power_points']),

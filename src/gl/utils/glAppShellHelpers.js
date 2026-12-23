@@ -245,20 +245,16 @@ export function toGameViewModel(raw) {
 }
 
 /**
- * Interprète le hash OAuth (`#oauth=...` / `#oauth_error=...`) :
- * - `null` si le hash ne concerne pas OAuth ;
+ * Interprète le retour OAuth lu par `parseOauthHash` (`src/shared/platform/oauthHash.js`) :
+ * - `null` s'il n'y en a pas ;
  * - `{ kind: 'error', code }` pour un refus serveur ;
  * - `{ kind: 'session', token, auth }` pour un payload staff/joueur valide ;
  * - `{ kind: 'invalid' }` pour un payload illisible ou d'un type inconnu.
  */
-export function parseGlOauthHash(hashRaw) {
-  if (!hashRaw) return null;
-  const hashParams = new URLSearchParams(hashRaw);
-  const oauthPayload = hashParams.get('oauth');
-  const oauthError = hashParams.get('oauth_error');
-  if (!oauthPayload && !oauthError) return null;
-  if (oauthError) return { kind: 'error', code: oauthError };
-  const payload = decodeBase64UrlJson(oauthPayload);
+export function readGlOauthReturn(retour) {
+  if (!retour) return null;
+  if (retour.error) return { kind: 'error', code: retour.error };
+  const payload = decodeBase64UrlJson(retour.payload);
   const isKnownType = payload?.type === 'gl_staff' || payload?.type === 'gl_player';
   if (isKnownType && payload?.token) {
     return { kind: 'session', token: payload.token, auth: payload.auth || null };

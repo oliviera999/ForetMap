@@ -38,6 +38,31 @@ Suite de l'audit du 20/12/2026 (R7, R11, R12). Rien de visible ne change dans Fo
   CSS en moins à l'écran de connexion de ForêtMap.
 - **Réseau trophique** : `FoodWebGraph` et les dix fichiers qu'il amène passent dans `src/shared/food-web/`.
 - **Frontières d'import** : la liste des écarts tolérés entre G&L et ForêtMap passe de 21 à 16.
+### Corrigé — G&L : éditeur de texte, fiches enregistrées sans saisie, import de packs mascotte
+
+Suite de l'audit du 20/12/2026 (B15, B16).
+
+- **Éditeur de texte** : dans Chrome, la touche Entrée collait les lignes entre elles et la frappe repartait au début du
+  texte. Les paragraphes sont gardés et le curseur reste à sa place. Valider « Lien » sans adresse n'insère plus de lien
+  vide : un message demande l'adresse. « Delier » devient « Délier ».
+- **Fiches espèce et sortilège** : refermer une fiche à l'instant où elle s'affiche l'enregistrait sans aucune saisie. C'était
+  aussi la cause d'un test instable. Le correctif est dans l'enregistrement automatique commun aux deux applications.
+- **Import d'une archive de pack mascotte** : chaque fichier est contrôlé (signature et extension), comme pour la Visite. Un
+  fichier déguisé ou un SVG est écarté et signalé ; un fichier trop lourd est refusé (413) sans toucher au pack en place.
+
+### Modifié — G&L : le nom du logiciel, de l'établissement et du jeu suivent la marque configurée
+
+- **Écrans du jeu** : plus aucun nom écrit en dur. « ForetMap » s'affiche « ForêtMap ».
+- **Messages raccourcis** : session expirée et refus de connexion Google ne répètent plus le nom du jeu.
+- **Lecteurs d'écran** : la barre d'onglets s'annonce « Navigation du jeu ».
+- **Garde** : `tests/brand.test.js` balaie maintenant `src/gl/`.
+
+### Interne — G&L : retour Google et détection du téléphone par les modules partagés
+
+Aucun changement visible.
+
+- **Retour de connexion Google** : lu par `src/shared/platform/oauthHash.js`, seul lecteur restant.
+- **Barre compacte du téléphone** : `useGlCompactNav` est remplacé par `useMediaQuery`, juste dès le premier affichage.
 
 ### Modifié — fiche « Une erreur s'est produite » : même habillage dans toutes les applications
 

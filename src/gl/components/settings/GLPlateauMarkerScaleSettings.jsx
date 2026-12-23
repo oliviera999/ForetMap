@@ -1,4 +1,5 @@
 import { AutoSaveStatus } from '../../../shared/components/AutoSaveStatus.jsx';
+import { brandText } from '../../../shared/brand/brandText.js';
 import { GLField } from '../ui/GLField.jsx';
 import { GLInput } from '../ui/GLInput.jsx';
 
@@ -17,7 +18,7 @@ export function GLPlateauMarkerScaleSettings({ value, onChange, saveStatus, save
       <h4>Taille des repères sur le plateau</h4>
       <p className="gl-hint">
         Ratio repères / plateau en pourcentage (100 = référence à ~480 px de hauteur affichée).
-        Réglage partagé avec ForetMap (carte tâches et visite).
+        Réglage partagé avec {brandText('{app}', 'le site')} (carte tâches et visite).
       </p>
       <div className="gl-inline-actions">
         <GLField label="Taille des repères (%)">

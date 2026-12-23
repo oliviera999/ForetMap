@@ -7,7 +7,8 @@ import { TotpChallenge, TotpSetupSuggestion } from '../shared/auth/TotpChallenge
 import { startGoogleAuth } from '../shared/auth/startGoogleAuth.js';
 import { IconWarning } from '../shared/icons.jsx';
 import { PrivacyNoticeLink } from '../shared/privacy/PrivacyNoticeLink.jsx';
-import { getBuildBrand, getPseudoExample } from '../shared/brand/brandNames.js';
+import { getBuildBrand } from '../shared/brand/brandNames.js';
+import { getPseudoExample } from '../shared/brand/pseudoExample.js';
 import { DEFAULT_AUTH_SUBTITLE, stripLeadingAppName } from '../utils/authSubtitle.js';
 
 /** Zone de saisie simple : affichée le temps que l'éditeur riche arrive, ou à sa place. */

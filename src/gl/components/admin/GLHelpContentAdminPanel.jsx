@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { apiGL } from '../../services/apiGL.js';
+import { GL_MONDE_TAB } from '../../constants/app-runtime.js';
 import { AutoSaveStatus } from '../../../shared/components/AutoSaveStatus.jsx';
 import { useAppDialogs } from '../../../shared/components/AppDialogsProvider.jsx';
 import { useDebouncedAutoSave } from '../../../shared/hooks/useDebouncedAutoSave.js';
@@ -15,7 +16,7 @@ const TAB_LABELS = {
   'tab:maps': 'Cartes',
   'tab:nature': 'La nature',
   'tab:adventure': "L'aventure",
-  'tab:monde-gl': 'Le monde G&L',
+  'tab:monde-gl': GL_MONDE_TAB.label,
   'tab:joueurs': 'Les joueurs',
   'tab:ecosystemes': 'Écosystèmes',
   'tab:biodiversite': 'Biodiversité',

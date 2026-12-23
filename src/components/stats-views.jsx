@@ -66,7 +66,7 @@ import {
   IconUser,
   IconWarning,
 } from '../shared/icons.jsx';
-import { getPseudoExample } from '../shared/brand/brandNames.js';
+import { getPseudoExample } from '../shared/brand/pseudoExample.js';
 
 /**
  * « Mes badges » dans « Mes statistiques » : consultation (aucune célébration ici — elle a
