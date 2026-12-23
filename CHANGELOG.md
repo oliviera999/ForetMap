@@ -9,6 +9,26 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Modifié — fiche « Une erreur s'est produite » : même habillage dans toutes les applications
+
+- **Bouton « Recharger la page »** : il est habillé dans Gnomes & Licornes et dans les trois plans, où il s'affichait
+  comme un bouton brut du navigateur, haut de 21 px. Il mesure 44 px partout et suit la couleur du produit. Dans
+  ForêtMap, le dégradé vert devient un vert uni.
+- **Texte de la fiche** : il prend la police du produit.
+
+### Interne — code partagé : redirections supprimées, modules communs rangés dans `src/shared/`
+
+Suite de l'audit du 20/12/2026 (R1, R2, R5, R6, R8, R9, R10). Aucun autre changement visible.
+
+- **Redirections supprimées** : `components/DialogShell`, `components/MediaLibraryMenu`, `attachment-images-picker`,
+  `hooks/useGeolocation` et `utils/zoneGeometry`. Les écrans importent directement le module partagé.
+- **Modules déplacés** : `ErrorBoundary`, `appPublicSettings`, `TotpChallenge`, `startGoogleAuth` et la purge des plans gardés
+  hors ligne.
+- **Plans public, personnels et e-nov** : 24 Ko de JavaScript en moins à l'ouverture. Ils ne chargent plus le client d'API
+  ni les files hors ligne de ForêtMap.
+- **Frontières d'import** : `src/shared/` ne peut plus importer `src/plan/`, `src/staff/` ni `src/enov/`. La liste des
+  écarts tolérés entre G&L et ForêtMap passe de 37 à 21.
+
 ### Interne — budget de poids : deux plafonds abaissés
 
 Aucun changement visible. Les plafonds de `npm run check:bundle` ne font que baisser ; ils suivent ici les allègements déjà
