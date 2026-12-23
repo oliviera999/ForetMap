@@ -200,7 +200,7 @@ export function GLLearningLinksPanel() {
     setError('');
     setInfo('');
     try {
-      await apiGL('/api/gl/learning-links', 'POST', {
+      const res = await apiGL('/api/gl/learning-links', 'POST', {
         question_dataset: createForm.question_dataset,
         resource_type: createForm.resource_type,
         resource_ref: createForm.resource_ref.trim(),
@@ -210,7 +210,7 @@ export function GLLearningLinksPanel() {
         origin: 'manual',
         status: 'approved',
       });
-      setInfo('Lien enregistré.');
+      setInfo(res?.warning ? `Lien enregistré. ⚠️ ${res.warning}` : 'Lien enregistré.');
       setCreateForm({ ...EMPTY_CREATE_FORM, question_dataset: createForm.question_dataset });
       await loadLinks();
     } catch (err) {
@@ -223,10 +223,12 @@ export function GLLearningLinksPanel() {
   async function toggleGatingFlag(link) {
     setBusy(true);
     setError('');
+    setInfo('');
     try {
-      await apiGL(`/api/gl/learning-links/${link.id}`, 'PATCH', {
+      const res = await apiGL(`/api/gl/learning-links/${link.id}`, 'PATCH', {
         is_gating: !Number(link.is_gating),
       });
+      if (res?.warning) setInfo(`⚠️ ${res.warning}`);
       await loadLinks();
     } catch (err) {
       setError(err.message || 'Mise à jour impossible');

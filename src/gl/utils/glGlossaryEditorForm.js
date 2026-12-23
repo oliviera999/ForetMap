@@ -1,6 +1,7 @@
 // Logique pure de l'éditeur de glossaire GL (GLGlossaryEditorPanel).
 // Formulaire vierge, conversion terme↔formulaire↔payload, options de biomes,
 // filtrage de la liste. Aucune dépendance React.
+import { glossaryTermMatchesQuery } from '../../shared/glossary/glossarySearchCore.js';
 
 /** Formulaire vierge d'un terme de glossaire. */
 export const EMPTY_FORM = {
@@ -80,17 +81,15 @@ export function buildBiomeOptions(biomes) {
 
 /**
  * Filtre la liste des termes par catégorie puis par recherche texte
- * (terme + code + définition courte, insensible à la casse).
+ * (terme, variantes, code, définition courte ; sans tenir compte des accents ni de la casse).
  */
 export function filterGlossaryItems(items, { filterCategorie = '', filterQ = '' } = {}) {
   let list = items || [];
   if (filterCategorie) list = list.filter((row) => row.categorie === filterCategorie);
-  const needle = (filterQ || '').trim().toLowerCase();
-  if (needle) {
-    list = list.filter((row) => {
-      const hay = `${row.terme} ${row.glossary_code} ${row.definition_courte || ''}`.toLowerCase();
-      return hay.includes(needle);
-    });
+  if ((filterQ || '').trim()) {
+    list = list.filter((row) =>
+      glossaryTermMatchesQuery(row, filterQ, [row.glossary_code, row.definition_courte]),
+    );
   }
   return list;
 }

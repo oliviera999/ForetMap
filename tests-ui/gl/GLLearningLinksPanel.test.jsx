@@ -106,6 +106,32 @@ describe('GLLearningLinksPanel', () => {
     });
   });
 
+  test('question désactivée : l’avertissement du serveur est affiché (création et bascule)', async () => {
+    const warning = 'Question inactive : ce lien ne conditionnera rien.';
+    apiGlMock.mockImplementation(async (path, method) => {
+      if (path === '/api/gl/learning-links/settings') return SETTINGS;
+      if (method === 'POST' || method === 'PATCH') return { link: LINK, warning };
+      if (path.startsWith('/api/gl/learning-links')) return { links: [{ ...LINK, is_gating: 0 }] };
+      throw new Error(`appel inattendu: ${path}`);
+    });
+    const { unmount } = render(<GLLearningLinksPanel />);
+    await screen.findByText('QF001');
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Bloquant' }));
+    expect(await screen.findByText(/Question inactive/)).toBeInTheDocument();
+    unmount();
+
+    render(<GLLearningLinksPanel />);
+    await screen.findByText('QF001');
+    fireEvent.change(screen.getByPlaceholderText('code espèce / terme / id tutoriel…'), {
+      target: { value: 'ESP002' },
+    });
+    fireEvent.change(screen.getByPlaceholderText('QF001 / LQCM001…'), {
+      target: { value: 'QF002' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Ajouter le lien' }));
+    expect(await screen.findByText(/Lien enregistré\. ⚠️ Question inactive/)).toBeInTheDocument();
+  });
+
   test('enregistre un seuil N pour une ressource (PUT policy threshold)', async () => {
     const linksTwo = [LINK, { ...LINK, id: 8, question_code: 'QF002' }];
     let savedMode = 'inherit';

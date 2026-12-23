@@ -30,6 +30,7 @@ const {
   markItemsLearned,
 } = require('../../lib/shared/learningAckCore');
 const { z, validate } = require('../../lib/validate');
+const { glossaryTermMatchesQuery } = require('../../lib/glossarySearch');
 const asyncHandler = require('../../lib/asyncHandler');
 const { sendSafeError, looksInternal, isBusinessError } = require('../../lib/safeErrorResponse');
 const { normalizeOptionalString } = require('../../lib/shared/httpHelpers');
@@ -109,12 +110,7 @@ function filterGlossaryList(rows, { categorie, niveau, q }) {
     items = items.filter((row) => row.niveau === niveau);
   }
   if (q) {
-    const needle = String(q).toLowerCase();
-    items = items.filter((row) => {
-      const hay =
-        `${row.terme} ${row.variantes || ''} ${row.definition_courte || ''}`.toLowerCase();
-      return hay.includes(needle);
-    });
+    items = items.filter((row) => glossaryTermMatchesQuery(row, q, [row.definition_courte]));
   }
   return items;
 }
