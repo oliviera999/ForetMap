@@ -3,7 +3,6 @@
  * réponse de `/api/settings/public`, et fusion de cette réponse dans l'état.
  * Logique pure extraite de `src/App.jsx` — aucun état React ici.
  */
-import { DEFAULT_VISIT_MASCOT_ALLOWED_IDS } from '../constants/app-runtime';
 
 /** Réglages publics par défaut (utilisés tant que `/api/settings/public` n'a pas répondu). */
 export const DEFAULT_PUBLIC_SETTINGS = {
@@ -65,8 +64,9 @@ export const DEFAULT_PUBLIC_SETTINGS = {
   visit: {
     mascot: {
       // Vides = « pas de restriction » / « mascotte par défaut livrée » : la résolution
-      // appartient au catalogue (`src/utils/visitMascotCatalog.js`), seule source de vérité.
-      allowed_ids: DEFAULT_VISIT_MASCOT_ALLOWED_IDS,
+      // appartient au catalogue (`src/utils/visitMascotCatalog.js`), seule source de vérité :
+      // aucune copie de la liste des mascottes ici.
+      allowed_ids: [],
       default_id: '',
     },
   },

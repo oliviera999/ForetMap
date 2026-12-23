@@ -105,12 +105,6 @@ export const STUDENT_NAV_POLE_BY_TAB = Object.freeze({
   about: 'me',
 });
 export const GUEST_VISIT_MASCOT_CONFIRMED_KEY = 'foretmap_visit_guest_mascot_confirmed_v1';
-/**
- * Liste d'ids autorisés par défaut : **vide = aucune restriction** (toutes les mascottes
- * du registre — catalogue livré et packs publiés — sont proposées). Il n'existe donc plus
- * de copie de la liste des mascottes hors de `src/utils/visitMascotCatalog.js`.
- */
-export const DEFAULT_VISIT_MASCOT_ALLOWED_IDS = [];
 export const KNOWN_TAB_VALUES = new Set([
   'map',
   'maptasks',

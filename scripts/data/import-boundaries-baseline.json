@@ -11,7 +11,6 @@
     "src/gl/components/GLPctMapCanvas -> src/utils/mapOverlayTypography",
     "src/gl/components/app/GLAppShell -> src/hooks/useAppVersion",
     "src/gl/components/ui/GLMarkdownEditor -> src/components/MarkdownTextarea",
-    "src/gl/context/GlMapOverlaySettingsContext -> src/utils/appPublicSettings",
     "src/gl/hooks/useGLBoardAmbientBehavior -> src/utils/mascotBehaviorEngine",
     "src/gl/hooks/useGLBoardMascotMotion -> src/hooks/useMascotTransientState",
     "src/gl/hooks/useGLBoardMascotMotion -> src/utils/mapViewMascotMotion",
