@@ -629,9 +629,12 @@ describe('MapViewImpl — trouver un lieu et s’y rendre', () => {
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await waitFor(() => expect(toggle).toHaveFocus());
     fireEvent.change(search, { target: { value: 'abri' } });
-    expect(await screen.findByRole('button', { name: /Résultats \(1\)/ })).toHaveAttribute(
-      'aria-expanded',
-      'true',
+    // Le compte change un rendu avant l'ouverture (posée par un effet) : on attend l'état final.
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /Résultats \(1\)/ })).toHaveAttribute(
+        'aria-expanded',
+        'true',
+      ),
     );
   });
 
