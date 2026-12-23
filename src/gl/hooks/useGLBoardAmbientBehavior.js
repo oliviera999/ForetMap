@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { getAmbientActions, runBehaviorAction } from '../../utils/mascotBehaviorEngine.js';
+import { getAmbientActions, runBehaviorAction } from '../../shared/mascot/mascotBehaviorEngine.js';
 
 /**
  * Comportements ambiants des mascottes d'équipe sur le plateau GL : pour chaque

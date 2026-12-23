@@ -35,7 +35,7 @@ const pack = JSON.parse(fs.readFileSync(PACK_JSON, 'utf8'));
 
 /** Les états visite canoniques, lus à la source plutôt que recopiés. */
 async function canonicalStates() {
-  const mod = await import('../src/utils/visitMascotState.js');
+  const mod = await import('../src/shared/mascot/visitMascotState.js');
   return new Set(Object.values(mod.VISIT_MASCOT_STATE));
 }
 

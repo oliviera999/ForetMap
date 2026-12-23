@@ -6,7 +6,7 @@ import {
   DEFAULT_VISIT_MASCOT_INTERACTION_PROFILE,
   VISIT_MASCOT_INTERACTION_EVENT,
 } from './visitMascotInteractionEvents.js';
-import { resolveVisitMascotEntry } from './visitMascotCatalog.js';
+import { resolveVisitMascotEntry } from '../shared/mascot/visitMascotCatalog.js';
 
 /**
  * @param {unknown} profile

@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import VisitMapMascotRenderer from '../VisitMapMascotRenderer.jsx';
+import VisitMapMascotRenderer from '../../shared/mascot/VisitMapMascotRenderer.jsx';
 import { usePrefersReducedMotion } from '../../shared/hooks/usePrefersReducedMotion.js';
 import { STATE_LABELS } from '../../constants/mascotStateLabels.js';
 import useVisitMascotStateMachine from '../../hooks/useVisitMascotStateMachine.js';
@@ -18,14 +18,14 @@ import {
   applyPackAssetPreviewUrlsToSpriteCut,
   buildPackAssetPreviewByFilename,
 } from '../../utils/visitMascotPackManager.js';
-import { VISIT_MASCOT_STATE, previewMotionClass } from '../../utils/visitMascotState.js';
+import { VISIT_MASCOT_STATE, previewMotionClass } from '../../shared/mascot/visitMascotState.js';
 import {
   VISIT_MASCOT_INTERACTION_EVENT,
   VISIT_MASCOT_INTERACTION_EVENT_KEYS,
   VISIT_MASCOT_INTERACTION_LABELS,
 } from '../../utils/visitMascotInteractionEvents.js';
 import { resolveVisitMascotInteraction } from '../../utils/visitMascotInteractionApply.js';
-import { MAP_VIEW_MASCOT_HAPPY_MS as PREVIEW_HAPPY_MS } from '../../utils/mapViewMascotMotion.js';
+import { MAP_VIEW_MASCOT_HAPPY_MS as PREVIEW_HAPPY_MS } from '../../shared/mascot/mapViewMascotMotion.js';
 
 function describeInteractionResult(result) {
   if (!result || result.kind === 'none') return 'Désactivé';

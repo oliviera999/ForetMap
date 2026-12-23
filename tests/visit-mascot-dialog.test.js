@@ -37,7 +37,8 @@ test('sanitizeDialogProfile conserve les clés personnalisées valides', async (
 });
 
 test('resolveTriggerDialogLines : profil central prioritaire sur inline', async () => {
-  const { resolveTriggerDialogLines } = await import('../src/utils/visitMascotCustomBehaviors.js');
+  const { resolveTriggerDialogLines } =
+    await import('../src/shared/mascot/visitMascotCustomBehaviors.js');
   const trigger = { key: 'amb', dialog: ['inline'] };
   const entry = { dialogProfile: { amb: ['central'] } };
   assert.deepEqual(resolveTriggerDialogLines(entry, trigger), ['central']);
@@ -47,7 +48,8 @@ test('resolveTriggerDialogLines : profil central prioritaire sur inline', async 
 });
 
 test('resolveMascotDialogLine priorise pack puis catalogue puis global', async () => {
-  const { resolveMascotDialogLine } = await import('../src/utils/visitMascotDialogApply.js');
+  const { resolveMascotDialogLine } =
+    await import('../src/shared/mascot/visitMascotDialogApply.js');
   const extras = [
     {
       id: 'srv-pack',
@@ -85,7 +87,8 @@ test('resolveMascotDialogLine priorise pack puis catalogue puis global', async (
 });
 
 test('resolveMascotDialogLine accepte les clés legacy', async () => {
-  const { resolveMascotDialogLine } = await import('../src/utils/visitMascotDialogApply.js');
+  const { resolveMascotDialogLine } =
+    await import('../src/shared/mascot/visitMascotDialogApply.js');
   const line = resolveMascotDialogLine('mark_seen', {
     mascotId: 'sprout-rive',
     extraCatalogEntries: [],

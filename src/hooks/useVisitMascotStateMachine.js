@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { VISIT_MASCOT_STATE, resolveVisitMascotState } from '../utils/visitMascotState.js';
-import { getEntryCustomStateKeys } from '../utils/visitMascotCustomBehaviors.js';
-import { useMascotTransientState } from './useMascotTransientState.js';
+import { VISIT_MASCOT_STATE, resolveVisitMascotState } from '../shared/mascot/visitMascotState.js';
+import { getEntryCustomStateKeys } from '../shared/mascot/visitMascotCustomBehaviors.js';
+import { useMascotTransientState } from '../shared/mascot/useMascotTransientState.js';
 import {
   buildVisitMascotSelectionOptions,
   resolveVisitMascotEntry,
@@ -9,7 +9,7 @@ import {
   normalizeVisitMascotId,
   loadVisitMascotId,
   saveVisitMascotId,
-} from '../utils/visitMascotCatalog.js';
+} from '../shared/mascot/visitMascotCatalog.js';
 
 const VISIT_MASCOT_TRANSIENT_STATE_MS = 1500;
 

@@ -6,7 +6,7 @@ import {
   getPeriodicTriggers,
   getTapTriggers,
   periodicTriggersSignature,
-} from '../../src/utils/visitMascotCustomBehaviors.js';
+} from '../../src/shared/mascot/visitMascotCustomBehaviors.js';
 
 const entry = {
   id: 'srv-x',

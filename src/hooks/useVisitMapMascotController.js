@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { usePublicSettings } from '../contexts/PublicSettingsContext.jsx';
 import { buildVisitMascotCatalogExtrasFromContent } from '../utils/visitMascotPackExtras.js';
-import { resolveMascotDialogLine } from '../utils/visitMascotDialogApply.js';
+import { resolveMascotDialogLine } from '../shared/mascot/visitMascotDialogApply.js';
 import { VISIT_MASCOT_INTERACTION_EVENT } from '../utils/visitMascotInteractionEvents.js';
 import { resolveVisitMascotInteraction } from '../utils/visitMascotInteractionApply.js';
-import { getTapActions, runBehaviorAction } from '../utils/mascotBehaviorEngine.js';
+import { getTapActions, runBehaviorAction } from '../shared/mascot/mascotBehaviorEngine.js';
 import useAmbientMascotBehavior from './useAmbientMascotBehavior.js';
 import { useVisitMascotRegistry } from './useVisitMascotCatalogExtras.js';
 import { useVisitMascotLazyPacks } from './useVisitMascotLazyPacks.js';
@@ -22,7 +22,7 @@ import {
   MAP_VIEW_MASCOT_MOVE_MS as VISIT_MAP_MASCOT_MOVE_MS,
   MAP_VIEW_MASCOT_RUN_DIST_PCT,
   MAP_VIEW_MASCOT_SURPRISE_DIST_PCT,
-} from '../utils/mapViewMascotMotion.js';
+} from '../shared/mascot/mapViewMascotMotion.js';
 
 // Durées communes à toutes les cartes (`mapViewMascotMotion.js`), ré-exportées sous leur nom
 // historique pour les tests du contrôleur.

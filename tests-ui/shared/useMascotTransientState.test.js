@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
-import { useMascotTransientState } from '../../src/hooks/useMascotTransientState.js';
+import { useMascotTransientState } from '../../src/shared/mascot/useMascotTransientState.js';
 
 function setup(cfg = {}) {
   const states = new Map();

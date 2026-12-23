@@ -10,7 +10,7 @@ import {
   buildProfilePatchPayload,
   isProfileEmailChange,
 } from '../../src/utils/studentProfileFields.js';
-import { getVisitMascotCatalog } from '../../src/utils/visitMascotCatalog.js';
+import { getVisitMascotCatalog } from '../../src/shared/mascot/visitMascotCatalog.js';
 
 const ROLE_TERMS = { teacherShort: 'n3boss', studentSingular: 'n3beur' };
 

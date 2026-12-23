@@ -8,7 +8,7 @@ import { TutorialPreviewModal } from './TutorialPreviewModal';
 import { MapViewMascotOverlay } from './MapViewMascotOverlay.jsx';
 import { clusterMarkers } from '../shared/pct-map/clusterMarkers.js';
 import useMapViewMascot from '../hooks/useMapViewMascot.js';
-import { resolveMapViewMascotFitScale } from '../utils/mapViewMascotMotion.js';
+import { resolveMapViewMascotFitScale } from '../shared/mascot/mapViewMascotMotion.js';
 import useZoneDrawing from '../hooks/useZoneDrawing.js';
 import useZoneEditPoints from '../hooks/useZoneEditPoints.js';
 import useZoneAlignMode from '../hooks/useZoneAlignMode.js';

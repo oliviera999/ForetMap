@@ -4,7 +4,7 @@
  * options de sélection (mascotte), validation des champs et
  * estimation du poids d'un data URL d'avatar.
  */
-import { buildVisitMascotSelectionOptions } from './visitMascotCatalog.js';
+import { buildVisitMascotSelectionOptions } from '../shared/mascot/visitMascotCatalog.js';
 import { PSEUDO_RE, PSEUDO_INVALID_MSG } from './pseudoValidation';
 
 /** Poids approximatif (octets) du contenu d'un data URL base64. */

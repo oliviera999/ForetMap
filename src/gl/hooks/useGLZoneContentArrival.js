@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { apiGL } from '../services/apiGL.js';
 import { findZoneTriggeredOnMove } from '../utils/glZoneContentDetect.js';
-import { MAP_VIEW_MASCOT_MOVE_MS } from '../../utils/mapViewMascotMotion.js';
+import { MAP_VIEW_MASCOT_MOVE_MS } from '../../shared/mascot/mapViewMascotMotion.js';
 import { useGLRecentPresentation, useGLZonePresence } from './useGLZonePresence.js';
 import { awaitBeforePresent } from '../utils/glBeforePresent.js';
 
