@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from 'react';
 import { DialogShell } from '../components/DialogShell.jsx';
+import { brandText } from '../brand/brandText.js';
 
 /**
  * Modale d'import ZIP pack mascotte (visite ou GL).
@@ -133,7 +134,8 @@ export default function MascotPackArchiveImportDialog({
       <div className="dialog-panel" style={{ maxWidth: 480 }}>
         <h3 id={titleId}>Importer un pack mascotte (ZIP)</h3>
         <p className="section-sub" style={{ fontSize: 'var(--text-sm)' }}>
-          Archive portable ForetMap (JSON + images). Analysez d’abord pour vérifier le contenu.
+          {brandText('Archive portable {app}', 'Archive portable')} (JSON + images). Analysez
+          d’abord pour vérifier le contenu.
         </p>
         <label style={{ display: 'block', marginBottom: 12 }}>
           <span className="section-sub" style={{ display: 'block', marginBottom: 4 }}>

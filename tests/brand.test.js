@@ -7,7 +7,9 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
+const fs = require('node:fs');
 const path = require('node:path');
+const { Linter } = require('eslint');
 
 const brandModule = require('../lib/brand');
 const { brandText, getBrand, joinBrandSegments, normalizeBrandName, resetBrandCache } = brandModule;
@@ -219,4 +221,200 @@ process.stdout.write(JSON.stringify({
   assert.strictEqual(parsed.brandApp, 'EdenMap');
   assert.strictEqual(parsed.brandOrg, 'Collège Jean Moulin');
   assert.strictEqual(parsed.planTitle, 'Plan Collège Jean Moulin');
+});
+
+/*
+ * Garde : aucun nom de marque écrit en dur dans un texte du front (`src/**`, hors `src/gl/**`
+ * traité à part). Un nom affiché passe par `src/shared/brand/`.
+ *
+ * Le balayage lit l'arbre syntaxique, pas le texte brut : seuls comptent les chaînes, les
+ * gabarits et le texte JSX. Les commentaires, les imports et les noms de variables sont donc
+ * hors jeu. Les identifiants techniques homonymes ne sont pas visés non plus : ils s'écrivent
+ * en minuscules (`foretmap_session`), en capitales (`FORETMAP_*`) ou `X-Foretmap-*`.
+ */
+const SOFTWARE_NAME_RE = /Foret ?Map|[Ff]orêt ?[Mm]ap|FORÊT ?MAP/;
+const ORG_NAME_RE = /lyautey/i;
+const GAME_NAME_RE = /Gnomes|G&L/;
+
+/** Préfixe des messages de console, lus par les développeurs seulement. */
+const CONSOLE_PREFIX_RE = /^\[ForetMap\] /;
+
+/** Chaînes admises, avec leur raison. Une entrée qui ne sert plus fait échouer le test. */
+const BRAND_LITERAL_EXCEPTIONS = [
+  {
+    file: 'src/components/settings-admin-views.jsx',
+    text: 'proflyautey',
+    why: 'mot-clé de recherche : préfixe d’adresse du plan des personnels (`lib/products.js`)',
+  },
+  {
+    file: 'src/components/settings-admin-views.jsx',
+    text: 'Plan des personnels (proflyautey)',
+    why: 'préfixe d’adresse, le même quelle que soit la marque (`lib/products.js`)',
+  },
+  {
+    file: 'src/components/settings/StaffPlanSettingsPanel.jsx',
+    text: 'Le plan des personnels (proflyautey) affiche la',
+    why: 'préfixe d’adresse, le même quelle que soit la marque (`lib/products.js`)',
+  },
+  {
+    file: 'src/shared/ui/SurfaceVisibilityField.jsx',
+    text: 'planlyautey — visible de tous',
+    why: 'préfixe d’adresse, le même quelle que soit la marque (`lib/products.js`)',
+  },
+  {
+    file: 'src/shared/ui/SurfaceVisibilityField.jsx',
+    text: 'proflyautey — personnels connectés',
+    why: 'préfixe d’adresse, le même quelle que soit la marque (`lib/products.js`)',
+  },
+  {
+    file: 'src/components/settings/MapRoutesPanel.jsx',
+    text: 'le plan de l’établissement réservé à planlyautey',
+    why: 'préfixe d’adresse, le même quelle que soit la marque (`lib/products.js`)',
+  },
+  {
+    file: 'src/components/settings/PlanSettingsPanel.jsx',
+    text: 'https://planlyautey.example.org',
+    why: 'exemple d’adresse : le préfixe est celui que le serveur reconnaît',
+  },
+  {
+    file: 'src/components/settings/PlanSettingsPanel.jsx',
+    text: 'lyautey',
+    why: 'identifiant de carte en base (`ui.plan.map_id`), pas un libellé',
+  },
+  {
+    file: 'src/shared/pwa/swTemplate.js',
+    text: 'audit ForetMap du 19/11',
+    why: 'commentaire à l’intérieur du code généré du service worker',
+  },
+  {
+    file: 'src/plan/utils/planBrand.js',
+    text: '/plan/logo-lyautey.png',
+    why: 'chemin du logo livré, remplaçable dans l’écran d’apparence',
+  },
+];
+
+/**
+ * Nom du jeu encore en dur hors de `src/gl/**`, en nombre de chaînes par fichier. À traiter
+ * avec les textes G&L (vague B du chantier « audit shared — la suite ») : ne fait que baisser.
+ */
+const GAME_NAME_BACKLOG = {
+  'src/components/MascotPackMetaSection.jsx': 1,
+  'src/components/audit/auditFormat.js': 1,
+  'src/components/settings/MoodleAdminPanel.jsx': 2,
+  'src/components/settings/UsagePanel.jsx': 1,
+  'src/components/settings/UserTrackingPanel.jsx': 1,
+  'src/components/settings/moodle/MoodleLtiSection.jsx': 5,
+  'src/components/settings/moodle/MoodleRunForm.jsx': 1,
+  'src/components/settings/moodle/MoodleRunReport.jsx': 1,
+  'src/components/settings/moodle/MoodleToolsCard.jsx': 2,
+  'src/utils/moodleAdminReport.js': 1,
+};
+
+/** Fichiers JS/JSX de `dir`, chemins relatifs à la racine, `src/gl/` exclu. */
+function listFrontSources(dir = 'src') {
+  return fs.readdirSync(path.join(REPO_ROOT, dir), { withFileTypes: true }).flatMap((entry) => {
+    const relative = `${dir}/${entry.name}`;
+    if (entry.isDirectory()) return relative === 'src/gl' ? [] : listFrontSources(relative);
+    return /\.jsx?$/.test(entry.name) ? [relative] : [];
+  });
+}
+
+/** Chaînes, morceaux de gabarit et textes JSX d'un source, avec leur ligne. */
+function collectTexts(code, file) {
+  const linter = new Linter();
+  const messages = linter.verify(
+    code,
+    {
+      files: ['**/*.{js,jsx}'],
+      languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
+    },
+    { filename: file },
+  );
+  assert.ok(!messages.some((message) => message.fatal), `${file} illisible par le balayage`);
+  const { ast, visitorKeys } = linter.getSourceCode();
+  const texts = [];
+  const visit = (node) => {
+    let value = null;
+    if (node.type === 'Literal' && typeof node.value === 'string') value = node.value;
+    else if (node.type === 'JSXText') value = node.value;
+    else if (node.type === 'TemplateElement') value = node.value.cooked;
+    if (value) texts.push({ line: node.loc.start.line, text: value.replace(/\s+/g, ' ').trim() });
+    for (const key of visitorKeys[node.type] || []) {
+      // La source d'un import est un chemin de module, pas un texte.
+      if (key === 'source' && /^(Import|Export)/.test(node.type)) continue;
+      for (const child of [node[key]].flat()) if (child) visit(child);
+    }
+  };
+  visit(ast);
+  return texts;
+}
+
+/** Textes du front qui répondent à `pattern`, hors messages de console. */
+function findBrandLiterals(pattern) {
+  return listFrontSources().flatMap((file) => {
+    const code = fs.readFileSync(path.join(REPO_ROOT, file), 'utf8');
+    // Pré-tri sur le texte brut : une centaine de fichiers à analyser au lieu d'un millier.
+    // `&amp;` est l'écriture JSX de `&`.
+    if (!pattern.test(code.replaceAll('&amp;', '&'))) return [];
+    return collectTexts(code, file)
+      .filter(({ text }) => pattern.test(text) && !CONSOLE_PREFIX_RE.test(text))
+      .map((found) => ({ file, ...found }));
+  });
+}
+
+test('le balayage voit chaînes, gabarits et JSX, pas les commentaires ni les imports', () => {
+  const code = [
+    "import x from './ForetMap.js';",
+    '// ForetMap en commentaire',
+    "const a = 'ForetMap A';",
+    'const b = `ForetMap B ${a}`;',
+    'export const C = () => <p title="ForetMap C">ForetMap D{/* ForetMap */}</p>;',
+  ].join('\n');
+  assert.deepStrictEqual(
+    collectTexts(code, 'src/exemple.jsx')
+      .map(({ text }) => text)
+      .filter((text) => SOFTWARE_NAME_RE.test(text)),
+    ['ForetMap A', 'ForetMap B', 'ForetMap C', 'ForetMap D'],
+  );
+  for (const technical of ['foretmap_session', 'FORETMAP_BRAND_APP_NAME', 'X-Foretmap-Product']) {
+    assert.ok(!SOFTWARE_NAME_RE.test(technical), `${technical} est un identifiant technique`);
+  }
+});
+
+test('src/** (hors G&L) : ni le logiciel ni l’établissement ne sont écrits en dur', () => {
+  const used = new Set();
+  const offenders = [
+    ...findBrandLiterals(SOFTWARE_NAME_RE),
+    ...findBrandLiterals(ORG_NAME_RE),
+  ].filter(({ file, text }) => {
+    const exception = BRAND_LITERAL_EXCEPTIONS.find(
+      (item) =>
+        item.file === file &&
+        (item.text === text || (item.text.includes(' ') && text.includes(item.text))),
+    );
+    if (exception) used.add(exception);
+    return !exception;
+  });
+  assert.deepStrictEqual(
+    offenders.map(({ file, line, text }) => `${file}:${line} — ${text}`),
+    [],
+    'nom de marque en dur : passer par src/shared/brand/ (brandNames.js, brandText.js)',
+  );
+  assert.deepStrictEqual(
+    BRAND_LITERAL_EXCEPTIONS.filter((item) => !used.has(item)).map(
+      ({ file, text }) => `${file} — ${text}`,
+    ),
+    [],
+    'exception devenue inutile : la retirer de la liste',
+  );
+});
+
+test('src/** (hors G&L) : le nom du jeu en dur ne gagne aucun fichier', () => {
+  const counts = {};
+  for (const { file } of findBrandLiterals(GAME_NAME_RE)) counts[file] = (counts[file] || 0) + 1;
+  assert.deepStrictEqual(
+    counts,
+    GAME_NAME_BACKLOG,
+    'nom du jeu en dur : passer par src/shared/brand/ (glName, glShortName) et baisser la liste',
+  );
 });

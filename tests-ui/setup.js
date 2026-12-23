@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module';
 import '@testing-library/jest-dom/vitest';
 // IndexedDB en mémoire (photos hors ligne, boîte d'envoi) : jsdom n'en fournit pas.
 import 'fake-indexeddb/auto';
@@ -16,6 +17,15 @@ import { resetOfflineDbForTests } from '../src/utils/offlineDb.js';
  * sur un test qui échoue. Le délai par test (`testTimeout`, vitest.config.js) reste au-dessus.
  */
 configure({ asyncUtilTimeout: 5000 });
+
+/*
+ * Marque de l'installation de référence. En production, Vite la compile dans les bundles
+ * (`__FORETMAP_BUILD_BRAND__`) ; sans elle, les écrans rendraient ici leurs formulations de
+ * repli. Un test qui veut une autre marque remplace `globalThis.__FORETMAP_BRAND__`.
+ */
+globalThis.__FORETMAP_BRAND__ = {
+  ...createRequire(import.meta.url)('../lib/brand.js').DEFAULT_BRAND,
+};
 
 /** Node ≥22 peut exposer un localStorage natif incomplet (--localstorage-file) qui casse jsdom. */
 function installLocalStoragePolyfill() {

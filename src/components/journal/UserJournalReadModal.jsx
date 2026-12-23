@@ -4,6 +4,7 @@ import { useAuthedHtmlImages } from '../../hooks/useAuthedHtmlImages.js';
 import { AuthedImage } from '../AuthedImage.jsx';
 import { importTypeMeta } from '../../utils/fmJournalMeta.js';
 import { FM_JOURNAL_UI } from './journalUi.js';
+import { getBuildBrand } from '../../shared/brand/brandNames.js';
 
 const META = { importTypeMeta };
 
@@ -19,7 +20,7 @@ const TEXTS = {
   subjectLabel: userLabel,
   fileName: (_user, userId) => `carnet-${userId}.md`,
   empty: 'Ce compte n’a pas encore rédigé d’article dans son carnet.',
-  productLabel: 'ForetMap',
+  productLabel: getBuildBrand().appName || undefined,
 };
 
 function zoneLine(article) {

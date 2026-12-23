@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { AccessCodeGate } from '../../shared/components/AccessCodeGate.jsx';
 import { getBrandOrgName } from '../../shared/brand/brandNames.js';
+import { brandText } from '../../shared/brand/brandText.js';
 import { withAppBase } from '../../shared/appBase.js';
 import { parsePctPolygonPoints } from '../../shared/pct-map/pctPolygon.js';
 import { fetchPlanContent, reportPlanUsage, submitPlanAccessCode } from '../../plan/planApi.js';
@@ -302,7 +303,7 @@ function AnnotatedSheet({ content, options, orgName, dateLabel, planUrl }) {
           {allEntries.length === 0 ? (
             <p className="enov-print-legend__empty">
               Aucun lieu mis en avant sur cette carte. Cochez la catégorie « e-nov » sur les lieux
-              concernés dans ForetMap.
+              concernés dans {brandText('{app}', 'l’application')}.
             </p>
           ) : null}
           {plan.groups.length > 0 ? (

@@ -125,13 +125,13 @@ avait aligné la dernière fois). Ainsi elle sait _qui a bougé_ :
 - ForetMap a bougé (un prof a retiré ou ajouté quelqu'un à la main dans un groupe synchronisé,
   ou renommé le groupe) → **conflit**, la décision revient à un humain.
 
-Pour chaque conflit : le groupe, sa nature (« retiré côté ForetMap, toujours dans Moodle »,
-« ajouté côté ForetMap, absent de Moodle », « nom modifié des deux côtés »), la personne, l'état
+Pour chaque conflit : le groupe, sa nature (« retiré côté ForêtMap, toujours dans Moodle »,
+« ajouté côté ForêtMap, absent de Moodle », « nom modifié des deux côtés »), la personne, l'état
 de chaque côté. Trois issues :
 
 - **Garder Moodle** : ForetMap se réaligne sur la cohorte (l'élève est remis, le nom Moodle
   rétabli) ;
-- **Appliquer le côté ForetMap** : l'ajout fait à la main est **poussé vers Moodle** (uniquement
+- **Appliquer le côté ForêtMap** : l'ajout fait à la main est **poussé vers Moodle** (uniquement
   quand la politique de cette cohorte l'autorise — c'est le cas des n3beurs — et que la personne
   est connue de Moodle) ;
 - **Ignorer** : la divergence devient le nouvel état commun ; elle ne sera plus signalée.

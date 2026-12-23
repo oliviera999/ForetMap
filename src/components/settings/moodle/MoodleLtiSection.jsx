@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { moodleAdminApi } from '../../../services/moodleAdminApi.js';
+import { brandText } from '../../../shared/brand/brandText.js';
 
 export const LTI_SETTING_KEYS = Object.freeze({
   enabled: 'integration.lti.enabled',
@@ -11,15 +12,15 @@ export const LTI_SETTING_KEYS = Object.freeze({
 });
 
 const PRODUCTS = [
-  { id: 'fm', label: 'ForetMap' },
+  { id: 'fm', label: brandText('{app}', 'Application') },
   { id: 'gl', label: 'Gnomes & Licornes' },
   { id: 'both', label: 'Les deux' },
 ];
 
 const LANDINGS = [
   { id: 'aiguillage', label: 'Aiguillage' },
-  { id: 'fm_map', label: 'Carte ForetMap' },
-  { id: 'fm_tasks', label: 'Tâches ForetMap' },
+  { id: 'fm_map', label: brandText('Carte {app}', 'Carte') },
+  { id: 'fm_tasks', label: brandText('Tâches {app}', 'Tâches') },
   { id: 'gl_game', label: 'Partie G&L' },
   { id: 'gl_home', label: 'Accueil G&L' },
 ];
@@ -99,8 +100,8 @@ export function MoodleLtiSection({
     <div className="moodle-lti" data-testid="moodle-lti">
       <p className="section-sub" style={{ marginTop: 0 }}>
         Un élève <strong>déjà connu</strong> clique une activité du cours Moodle et arrive connecté
-        dans ForetMap ou Gnomes &amp; Licornes (nouvel onglet). Personne inconnue : refus, jamais de
-        création de compte. Les notes ne sont pas renvoyées.
+        dans {brandText('{app} ou {gl}', 'l’application ou le jeu')} (nouvel onglet). Personne
+        inconnue : refus, jamais de création de compte. Les notes ne sont pas renvoyées.
       </p>
       <label className="moodle-check">
         <input
@@ -146,7 +147,7 @@ export function MoodleLtiSection({
       </fieldset>
       <div className="field" style={{ maxWidth: 480 }}>
         <label htmlFor="lti-public-origin">
-          Adresse publique de ForetMap (vide = celle de la requête)
+          Adresse publique de {brandText('{app}', 'l’application')} (vide = celle de la requête)
         </label>
         <input
           id="lti-public-origin"
@@ -181,7 +182,9 @@ export function MoodleLtiSection({
                 );
               }}
             />
-            {t === 'fm' ? 'ForetMap (prof)' : 'Gnomes & Licornes (MJ)'}
+            {t === 'fm'
+              ? brandText('{app} (prof)', 'Application (prof)')
+              : brandText('{gl} (MJ)', 'Jeu (MJ)')}
           </label>
         ))}
       </fieldset>

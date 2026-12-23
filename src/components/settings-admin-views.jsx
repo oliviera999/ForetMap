@@ -35,6 +35,8 @@ import { useSession } from '../contexts/SessionContext.jsx';
 import { useAppDialogs } from '../shared/components/AppDialogsProvider.jsx';
 import { AdminSection } from '../shared/components/AdminSection.jsx';
 import { IconSettings, IconWarning } from '../shared/icons.jsx';
+import { getBuildBrand } from '../shared/brand/brandNames.js';
+import { brandText } from '../shared/brand/brandText.js';
 import { FORETMAP_BRAND_DEFAULTS } from '../constants/brand.js';
 import { PLAN_BRAND_DEFAULTS } from '../plan/utils/planBrand.js';
 import './admin-console.css';
@@ -42,6 +44,11 @@ import './admin-console.css';
 const ACCUEIL_SECTION_IDS = ['auth', 'modules', 'content'];
 const PEDAGO_SECTION_IDS = ['tasks', 'progression', 'imports'];
 const OPS_SECTION_IDS = ['operations', 'security', 'other'];
+
+/** Onglet des trois plans, nommé comme le Plan public. */
+const PLAN_TAB_LABEL = brandText('Plan {orgShort}', 'Plan');
+/** Nom court de l'établissement, cherchable ; aucun mot-clé si l'installation n'en a pas. */
+const ORG_KEYWORDS = [getBuildBrand().orgShortName.toLowerCase()].filter(Boolean);
 
 const SEARCH_INDEX = [
   {
@@ -107,8 +114,8 @@ const SEARCH_INDEX = [
   },
   {
     id: 'plan',
-    label: 'Plan Lyautey',
-    keywords: ['plan', 'lyautey', 'qr', 'proflyautey', 'personnels', 'prof', 'code'],
+    label: PLAN_TAB_LABEL,
+    keywords: ['plan', ...ORG_KEYWORDS, 'qr', 'proflyautey', 'personnels', 'prof', 'code'],
   },
   {
     id: 'brand',
@@ -280,7 +287,7 @@ function SettingsAdminView({
     }
     if (canCarto) tabs.push({ id: 'carto', label: 'Cartographie' });
     if (canReadSettings) {
-      tabs.push({ id: 'plan', label: 'Plan Lyautey' });
+      tabs.push({ id: 'plan', label: PLAN_TAB_LABEL });
       tabs.push({ id: 'brand', label: 'Identité visuelle' });
       tabs.push({ id: 'visit', label: 'Visite' });
     }
@@ -1017,17 +1024,21 @@ function SettingsAdminView({
           {adminSection === 'brand' && canReadSettings ? (
             <div className="settings-admin-grid">
               <ForetBrandEditor
-                title="Marque ForetMap"
+                title={brandText('Marque {app}', 'Marque de l’application')}
                 value={get('ui.foret.brand', {})}
                 defaults={FORETMAP_BRAND_DEFAULTS}
                 disabled={!canWriteSettings}
                 saving={savingKey === 'ui.foret.brand'}
                 onSave={(next) =>
-                  saveSetting('ui.foret.brand', next, 'Identité ForetMap enregistrée')
+                  saveSetting(
+                    'ui.foret.brand',
+                    next,
+                    brandText('Identité {app} enregistrée', 'Identité enregistrée'),
+                  )
                 }
               />
               <ForetBrandEditor
-                title="Marque Plan Lyautey"
+                title={`Marque ${PLAN_TAB_LABEL}`}
                 value={get('ui.plan.brand', {})}
                 defaults={PLAN_BRAND_DEFAULTS}
                 disabled={!canWriteSettings}

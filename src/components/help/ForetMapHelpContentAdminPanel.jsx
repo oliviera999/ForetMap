@@ -7,6 +7,7 @@ import { useAppDialogs } from '../../shared/components/AppDialogsProvider.jsx';
 import { useDebouncedAutoSave } from '../../shared/hooks/useDebouncedAutoSave.js';
 import { getRoleTerms } from '../../utils/n3-terminology';
 import { useSession } from '../../contexts/SessionContext.jsx';
+import { brandText } from '../../shared/brand/brandText.js';
 
 const TOOLTIP_SECTIONS = [
   { id: 'header', label: 'En-tête' },
@@ -113,7 +114,10 @@ export function ForetMapHelpContentAdminPanel() {
   async function resetDefaults() {
     if (
       !(await confirm({
-        message: 'Réinitialiser tous les textes d’aide ForetMap aux valeurs par défaut ?',
+        message: brandText(
+          'Réinitialiser tous les textes d’aide {app} aux valeurs par défaut ?',
+          'Réinitialiser tous les textes d’aide aux valeurs par défaut ?',
+        ),
         confirmLabel: 'Réinitialiser',
         danger: true,
       }))

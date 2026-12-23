@@ -203,7 +203,7 @@ un secret partagé : il ne dit pas qui est entré, et ne remplace pas un compte.
   message a été traité, jamais _par qui_ — et vous ne voyez que les vôtres, jamais ceux des
   collègues. C'est ce qui manquait : jusqu'ici, signaler revenait à parler dans le vide.
 
-- **Ouvrir la console ForetMap** pour corriger le lieu — lien affiché uniquement aux comptes
+- **Ouvrir la console ForêtMap** pour corriger le lieu — lien affiché uniquement aux comptes
   qui peuvent réellement éditer zones et repères.
 
 ## Se déconnecter, changer de plan (bouton ⚙️)

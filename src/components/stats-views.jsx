@@ -66,6 +66,7 @@ import {
   IconUser,
   IconWarning,
 } from '../shared/icons.jsx';
+import { getPseudoExample } from '../shared/brand/brandNames.js';
 
 /**
  * « Mes badges » dans « Mes statistiques » : consultation (aucune célébration ici — elle a
@@ -697,7 +698,7 @@ function StudentProfileEditor({ student, onUpdated, onClose }) {
         <input
           value={pseudo}
           onChange={(e) => setPseudo(e.target.value)}
-          placeholder="momo_lyautey"
+          placeholder={getPseudoExample()}
         />
       </div>
       <div className="field">

@@ -6,6 +6,7 @@ import {
   isStudentUnitaryCreateRole,
 } from '../../utils/createUserRoleOptions.js';
 import { MarkdownTextarea } from '../MarkdownTextarea.jsx';
+import { brandText } from '../../shared/brand/brandText.js';
 
 /**
  * Panneau « Création unitaire d'utilisateur » (administration des profils).
@@ -123,7 +124,8 @@ function CreateUserPanel({
       </h3>
       <p style={{ margin: '0 0 10px', fontSize: 'var(--text-sm)', color: 'var(--ink-soft)' }}>
         Créez un compte sans import. Action réservée aux profils disposant de la permission de
-        gestion des utilisateurs. Tous les profils ForetMap sont proposés (selon vos droits).
+        gestion des utilisateurs. {brandText('Tous les profils {app}', 'Tous les profils')} sont
+        proposés (selon vos droits).
       </p>
       <div className="profiles-admin-create-grid">
         <div className="field" style={{ margin: 0 }}>

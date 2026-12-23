@@ -4,6 +4,7 @@ import {
   formatDateTime,
   userDisplay,
 } from '../../../utils/moodleAdminReport.js';
+import { brandText } from '../../../shared/brand/brandText.js';
 
 /**
  * Conflits ouverts par la comparaison à trois (section 9) : le reflet a bougé alors que le
@@ -23,7 +24,7 @@ export function MoodleConflicts({ items, onResolve, busyId }) {
             <th scope="col">Nature</th>
             <th scope="col">Personne</th>
             <th scope="col">Côté Moodle</th>
-            <th scope="col">Côté ForetMap</th>
+            <th scope="col">{brandText('Côté {app}', 'Côté application')}</th>
             <th scope="col">Décision</th>
           </tr>
         </thead>
