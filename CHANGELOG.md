@@ -14,6 +14,8 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - **Un écran qui ne se charge pas réessaie tout seul**, deux fois, avant d'afficher « Impossible de charger cet écran » et
   « Réessayer ». Hors ligne, le message vient tout de suite et l'écran s'ouvre au retour du réseau. La feuille imprimée du
   plan e-nov fait de même pour son QR code. Une seule implémentation (`src/shared/importerAvecReprise.js`), que G&L utilise.
+- **Les messages d'erreur de ForêtMap et des plans ne montrent plus « [requête …] »**. L'identifiant reste sur l'erreur, et
+  dans la console du navigateur quand la panne vient du serveur (5xx). Rien ne change dans G&L.
 
 ### Corrigé — glossaires et bulles d'aide
 

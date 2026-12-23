@@ -1,4 +1,4 @@
-import { separerIdRequete } from '../../utils/glErreurTexte.js';
+import { separerIdRequete } from '../../../shared/apiErrorText.js';
 
 /**
  * Message d'erreur de la console : la phrase, puis l'identifiant de requête **en petit** quand

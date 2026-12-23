@@ -498,6 +498,9 @@ Au-delà de la pastille, l'application protège ce qui est déjà affiché :
   réseau ». Un compte de professeur ou d'administrateur lit une version au vouvoiement
   qui donne les pistes : vérifier la connexion de l'établissement, maintenance possible
   du site.
+- **Un message d'erreur sans code technique.** Le numéro de requête (« [requête 4f2a-…] »)
+  n'apparaît plus à la fin des messages, dans l'application comme dans les plans. Pour un
+  signalement, il reste lisible dans la console du navigateur quand la panne vient du serveur.
 
 ### Sans réseau du tout (mode avion, Wi-Fi coupé)
 
