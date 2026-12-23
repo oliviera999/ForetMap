@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { apiGL } from '../../services/apiGL.js';
 import { useAppDialogs } from '../../../shared/components/AppDialogsProvider.jsx';
+import { copyTextToClipboard } from '../../../shared/platform/clipboardText.js';
 import {
   EFFECT_TEMPLATES,
   EFFECT_TYPE_LABELS,
@@ -176,10 +177,11 @@ export function GLSpellTenirEditor({ code = null, onSaved, onCreated, onDirtyCha
 
   async function copierEntree() {
     if (!entreeFichier) return;
-    try {
-      await navigator.clipboard.writeText(JSON.stringify(entreeFichier, null, 2));
+    setInfo('');
+    setErrors([]);
+    if (await copyTextToClipboard(JSON.stringify(entreeFichier, null, 2))) {
       setInfo('Entrée copiée : à recopier dans data/gl/tenir/sorts.json pour la rendre durable.');
-    } catch (_) {
+    } else {
       setErrors(['Copie impossible : le navigateur refuse l’accès au presse-papier.']);
     }
   }
