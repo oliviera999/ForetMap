@@ -29,7 +29,7 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-pages-integration
 | `connexion-1` | connexion | 1 | — | fumée | Opus | fusionné (`ae723bc89`) |
 | `partage-1` | moteur | 2 | `voies-1` | seuils | Opus | fusionné (`10f4b56c0`) |
 | `feuille-1` | ecrans | 2 | `partage-1`, `fonds-1` | fumée | Opus | fusionné (`106115f7b`) |
-| `carnets-1` | ecrans | 2 | `feuille-1` | fumée | Opus | en cours (lancé le 22/12 à 23 h 51) |
+| `carnets-1` | ecrans | 2 | `feuille-1` | fumée | Opus | fusionné (`404a16529`) |
 | `recit-1` | projection | 2 | `partage-1`, `donnees-1` | fumée | Opus | fusionné (`6b2a0a3a3`) |
 | `regles-1` | regles | 3 | tous | seuils | Opus | à faire |
 
@@ -40,7 +40,7 @@ Sessions de lot lancées : 8 sur 9. Reprises lancées : 1 sur 3.
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 4 / 4 | #903 | `a522f41b2` | 1.287.0 (`082a58355`) | 1.287.0 (servie le 22/12 à 20 h 44) |
-| 2 | 3 / 4 | | | | |
+| 2 | 4 / 4 | | | | |
 | 3 | 0 / 1 | | | | |
 
 ## Mesures de départ du banc
@@ -83,6 +83,7 @@ Mesuré le 22/12 sur `dfd0a12d2`, `--runs 5 --seed 14`. **Banc vert** : 0 violat
 | 22/12, 23 h 16 | vérificateur, après `partage-1` | `6c259a86b` | vert | `npm test` 8 002 verts (4 échecs de `remote-media` dus au dossier `.claude/`), `test:ui` 8 343, `test:content` 329, build verts. `ensemble-unifie` : les six mesures identiques au départ. `multi-appareils`, une passe : carnets 20 %, 0 réponse 500, `partGnomes` manqué. Badges de lecture un peu moins nombreux au banc (moyenne P1 : 27 contre 31) : cause non vérifiée, sans doute le nouveau comptage des pages reçues ; à regarder à `regles-1`. |
 | 22/12, 23 h 51 | `feuille-1` | `106115f7b` | vert (fumée) | Aucune migration. Captures au téléphone et à la tablette regardées par l'orchestratrice. `test:ui` entier non rejoué après la dernière correction, et seuls 6 fichiers e2e lancés : à couvrir à la clôture. `api.test.js`, 3 échecs ForêtMap (inscription en 400) : instabilité connue des chantiers précédents, présente aussi sans le lot. Budgets : connexion JS 362,5 / 363 Ko, connecté CSS 339,7 / 342 Ko. |
 | 23/12, 0 h 45 | `recit-1` | `6b2a0a3a3` | vert (fumée) | Migration 419, catalogue `recit-planches` (19 planches : 17 scènes, 2 pages). **Les 17 scènes servies en prod ouvertes une à une par l'orchestratrice : Sélène n'y figure pas.** Banc joué avant la fusion de `feuille-1`, qui ne touche pas au moteur : à rejouer à la clôture. `npm test` : 4 échecs `remote-media` ; `api.test.js` échoue si la base de test a déjà servi plusieurs fois. Connexion JS 362,5 / 363 Ko. |
+| 23/12, 1 h 37 | `carnets-1` | `404a16529` | vert (fumée) | Aucune migration. **Accès élargi, relu par l'orchestratrice** : `GET /api/gl/lore/feuillets/:code` accepte le jeton d'une tablette, pour les seules pages trouvées par son équipe dans sa partie ; sinon 404, sans prénom ni aperçu ; testé. Captures au téléphone regardées. Connecté CSS 337,6 / 342 Ko. Clôture de la vague 2 lancée. |
 
 ## Contrôle de la prod, vague 1 (22/12, 21 h 20, lecture seule)
 
@@ -130,6 +131,9 @@ Mesuré le 22/12 sur `dfd0a12d2`, `--runs 5 --seed 14`. **Banc vert** : 0 violat
 - `recit-1`, à trancher : la légende des jetons ne dit pas le pointillé doré ; proposition « · doré : une piste ».
 - `recit-1`, à savoir : `ep-IV-01` et `ep-IV-08` gardent des apostrophes droites, visibles en grand ; chaque scène du récit porte la petite étoile de Gemini en bas à droite ; sur la scène de la lande (plateau 3, en route), des acacias de savane se voient au loin.
 - `recit-1`, à faire : chronométrer l'ouverture du monde 1 lue devant une classe (estimée à deux minutes).
+- `carnets-1`, **à trancher** : dans « Les pages de la caravane », « Aucune page n'attend votre lecture. » peut être suivi de pages marquées « Attend d'être lue par les Licornes. Lisez-la : elle ne pâlira plus. » : on ne sait plus qui doit lire (`docs/captures/gl-pages/carnets-1/apres/compte-pages-de-la-caravane-390x844.jpg`).
+- `carnets-1` : textes [C] des § 4 à 6 de `sources/textes.md` ; ceux du § 5 disent « vous » à côté de « tu » sur le compte d'un élève.
+- `carnets-1` : « D'autres pages dorment encore dans ce monde. » s'affiche même quand l'élève les a toutes ; le titre de page « À la classe qui vient » (corpus) contient « classe », mot écarté des écrans d'élève.
 - **Vu hors du lot, déjà là avant** : quand plusieurs appareils jouent au même instant sur un serveur chargé, un jet de dé ou une fouille peut rendre « Erreur serveur » (interblocage MySQL, trois essais épuisés). L'élève relance. Aucun lot de ce chantier ne le corrige : à décider par Oliv.
 
 ### À vérifier par l'orchestratrice après la vague 1
