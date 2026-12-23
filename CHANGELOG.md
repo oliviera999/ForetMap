@@ -9,6 +9,19 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — ForêtMap et plans : le nom du logiciel et de l'établissement n'est plus écrit en dur
+
+Suite de l'audit du 20/12/2026. Une installation sous un autre nom (`FORETMAP_BRAND_*`) gardait « ForetMap » et « Lyautey »
+dans une cinquantaine de textes.
+
+- **Textes concernés** : titre de l'en-tête, messages de connexion Google, titres de secours des plans, « Ouvrir la console … »,
+  médiathèque, onglet du Plan et « Marque … » des réglages, écrans et messages Moodle, infobulle de déconnexion, pseudo donné en
+  exemple. Sans nom configuré, la phrase reste entière (« Quitter l'application proprement. »).
+- **Installation du lycée** : rien ne change, sauf l'orthographe. Ces textes disaient « ForetMap » ; ils disent « ForêtMap », le
+  nom affiché partout ailleurs.
+- **Garde** : `tests/brand.test.js` balaie `src/` (hors `src/gl/`) et refuse un nom en dur ; les exceptions sont listées avec leur
+  raison. Les textes de G&L restent à traiter.
+
 ### Corrigé — ForêtMap, plans, personnels, e-nov : huit défauts d'écran
 
 Suite de l'audit du 20/12/2026 (B20, B21, rapport du lot « service worker »).
