@@ -9,6 +9,19 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Interne — serveur : fonctions recopiées ramenées à une seule version
+
+Suite de l'audit du 20/12/2026 (§ 4.2, F1, F2, F3, F5, F6, F7). Aucun changement visible : mêmes requêtes, mêmes codes, mêmes
+messages, mêmes journaux.
+
+- **Carnets ForêtMap et G&L** : fonctions communes dans `lib/shared/journalCore.js`. Seul le carnet de ForêtMap continue de
+  lire les deux formats d'encart.
+- **Packs de mascotte** : une seule lecture de l'archive reçue (`lib/mascotPackArchive.js`). Le contrôle et l'écriture des
+  images restent propres à chaque produit.
+- **`sharp` et `adm-zip`** : chargés au premier besoin par `lib/lazyModules.js` ; chaque module garde son avertissement.
+- **Signalement d'un commentaire** : une seule écriture, dans `lib/shared/contextCommentsCore.js`.
+- **Petits doublons** : date du jour, en-têtes d'import, marqueurs SQL et lecture d'un identifiant (`parsePositiveId`).
+
 ### Corrigé — G&L : « Seconde chance » ne proposait aucune fiche
 
 - **Sortilège « Seconde chance »** : le délai d'attente d'une fiche est écrit en UTC, mais il était comparé à l'heure locale
