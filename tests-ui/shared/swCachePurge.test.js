@@ -5,6 +5,7 @@ import {
   purgeSwCacheEntries,
   SW_ACCOUNT_PARTITION_PARAM,
 } from '../../src/shared/pwa/swCachePurge.js';
+import { purgeCachedPlanApi } from '../../src/shared/pwa/planCachePurge.js';
 import * as localDataCleanup from '../../src/utils/localDataCleanup.js';
 
 /** Faux Cache Storage : un `Map` d'URL par cache. */
@@ -64,5 +65,21 @@ describe('swCachePurge (commun aux produits)', () => {
       },
     });
     expect(await purgeSwCacheEntries(() => true)).toBe(0);
+  });
+});
+
+describe('purgeCachedPlanApi (plans public et e-nov)', () => {
+  test('retire content/settings plan et enov', async () => {
+    const stores = stubCaches({
+      plan: [
+        'https://plan.example/api/plan/content',
+        'https://plan.example/api/plan/settings',
+        'https://enov.example/api/enov/content',
+        'https://enov.example/api/enov/settings',
+        'https://plan.example/assets/plan.js',
+      ],
+    });
+    expect(await purgeCachedPlanApi()).toBe(4);
+    expect([...stores.get('plan').keys()]).toEqual(['https://plan.example/assets/plan.js']);
   });
 });
