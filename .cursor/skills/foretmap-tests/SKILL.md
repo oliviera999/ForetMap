@@ -57,8 +57,8 @@ Certains modules **ESM** partagés avec le build Vite sont validés par **`node 
 - `tests/visit-map-geometry.test.js` → `src/utils/visitMapGeometry.js`
 - `tests/visit-mascot-placement.test.js` → `src/utils/visitMascotPlacement.js`
 - `tests/visit-mascot-visibility.test.js` → `src/utils/visitMascotVisibility.js`
-- `tests/visit-mascot-state.test.js` → `src/utils/visitMascotState.js`
-- `tests/visit-mascot-catalog.test.js` → `src/utils/visitMascotCatalog.js`
+- `tests/visit-mascot-state.test.js` → `src/shared/mascot/visitMascotState.js`
+- `tests/visit-mascot-catalog.test.js` → `src/shared/mascot/visitMascotCatalog.js`
 
 ## Débogage / logs
 

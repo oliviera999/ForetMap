@@ -48,7 +48,7 @@ uniformes, `pack.json`, `manifest.json`, `gnome2.zip` et `preview-mapping.png`.
 
 ## Mapping état → cellules
 
-États canoniques de `VISIT_MASCOT_STATE` (`src/utils/visitMascotState.js`).
+États canoniques de `VISIT_MASCOT_STATE` (`src/shared/mascot/visitMascotState.js`).
 Repère `rNcM` = rangée N, colonne M de la planche (voir `all-sprites/`).
 
 | État         | Cellules (`rNcM`)      | fps | Intention                                 |

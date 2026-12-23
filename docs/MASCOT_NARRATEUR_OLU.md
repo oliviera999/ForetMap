@@ -202,11 +202,11 @@ Le système mascotte est **mature** ; ce plan l'étend, il ne le crée pas.
 
 | Brique                        | Emplacement                                                                                                                                           | Réutilisable pour OLU                                                          |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| Catalogue mascottes           | [`visitMascotCatalog.js`](../src/utils/visitMascotCatalog.js) (474 l.)                                                                                | ✅ entrée `olu-spritesheet` existante (l. 222)                                 |
-| Palette d'états               | [`visitMascotState.js`](../src/utils/visitMascotState.js)                                                                                             | ✅ 21 états canoniques, dont `talk`, `point`, `alert`, `search`, `sad`, `wave` |
+| Catalogue mascottes           | [`visitMascotCatalog.js`](../src/shared/mascot/visitMascotCatalog.js) (474 l.)                                                                        | ✅ entrée `olu-spritesheet` existante (l. 222)                                 |
+| Palette d'états               | [`visitMascotState.js`](../src/shared/mascot/visitMascotState.js)                                                                                     | ✅ 21 états canoniques, dont `talk`, `point`, `alert`, `search`, `sad`, `wave` |
 | Dialogues data-driven         | [`visitMascotDialogEvents.js`](../src/utils/visitMascotDialogEvents.js) (298 l.)                                                                      | ✅ modèle de clés stables + priorité de résolution                             |
 | **Fallback SVG paramétrique** | [`VisitMascotFallbackSvg.jsx`](../src/components/VisitMascotFallbackSvg.jsx)                                                                          | ✅ silhouette `olu` (l. 608), **eager, 0 KB réseau**                           |
-| Rendu animé                   | [`VisitMapMascotRenderer.jsx`](../src/components/VisitMapMascotRenderer.jsx)                                                                          | ⚠️ **à ne pas réutiliser tel quel** (cf. §4.1)                                 |
+| Rendu animé                   | [`VisitMapMascotRenderer.jsx`](../src/shared/mascot/VisitMapMascotRenderer.jsx)                                                                       | ⚠️ **à ne pas réutiliser tel quel** (cf. §4.1)                                 |
 | Aide (contenu)                | [`data/help.default.json`](../data/help.default.json) + surcharges BDD `content.help.registry` via [`lib/helpContent.js`](../lib/helpContent.js)      | ✅ 21 sections de tooltips, 7 panneaux                                         |
 | Studio prof aide              | [`ForetMapHelpContentAdminPanel.jsx`](../src/components/help/ForetMapHelpContentAdminPanel.jsx)                                                       | ✅ édition + autosave déjà en place                                            |
 | Parcours découverte           | [`discoveryTour.js`](../src/constants/discoveryTour.js) (295 l.) + [`DiscoveryTour.jsx`](../src/components/DiscoveryTour.jsx) (231 l.)                | ✅ cible n°1                                                                   |
@@ -216,7 +216,7 @@ Le système mascotte est **mature** ; ce plan l'étend, il ne le crée pas.
 ### 3.1 Deux constats de départ
 
 **(a) L'entrée `olu-spritesheet` existe mais son asset n'a jamais été versionné.**
-[`visitMascotCatalog.js`](../src/utils/visitMascotCatalog.js) déclare une grille 64×64 avec
+[`visitMascotCatalog.js`](../src/shared/mascot/visitMascotCatalog.js) déclare une grille 64×64 avec
 12 états mappés pointant vers `/assets/mascots/olu/olu-spritesheet.png` — fichier **absent du
 dépôt** (aucun commit sur ce chemin, absent de `dist/`). OLU retombe donc systématiquement sur le
 fallback SVG aujourd'hui. Les sprites à venir comblent ce trou : **prévoir de vérifier
@@ -260,7 +260,7 @@ pour le lot de réécriture — détaillé en §7.
 ### 4.1 Trois niveaux de rendu — la règle de perf
 
 Le renderer animé de la carte **ne doit pas** servir l'aide. D'après le commentaire de
-[`VisitMapMascotRenderer.jsx`](../src/components/VisitMapMascotRenderer.jsx) : `rive ~166 KB`,
+[`VisitMapMascotRenderer.jsx`](../src/shared/mascot/VisitMapMascotRenderer.jsx) : `rive ~166 KB`,
 `sprite_cut ~102 KB` en chunks lazy — auxquels s'ajoutent les frames (`public/assets/mascots/`
 pèse 1,9 Mo, dont 856 Ko pour `fox-backpack`). Déclencher cela à l'ouverture d'un panneau d'aide
 est disqualifiant sur le réseau d'un lycée.
@@ -490,7 +490,7 @@ génération, critères de recette) : **[`MASCOT_OLU_BRIEF_VISUEL.md`](./MASCOT_
 - **Cohérence** : le cadrage `bust` doit être recadrable en `face` sans perte — même axe, même
   échelle de tête. Cela permet de démarrer avec un seul asset.
 - **Spritesheet `body`** : si elle est produite, vérifier le mapping d'états déjà écrit dans
-  [`visitMascotCatalog.js:222-253`](../src/utils/visitMascotCatalog.js) (rangées et nombres de
+  [`visitMascotCatalog.js:222-253`](../src/shared/mascot/visitMascotCatalog.js) (rangées et nombres de
   frames par état) et le corriger si la planche ne correspond pas. Ce mapping n'a jamais pu être
   vérifié faute d'asset (§3.1a).
 
