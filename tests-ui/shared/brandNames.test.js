@@ -17,23 +17,29 @@ const OTHER_BRAND = {
 async function loadTexts(brand) {
   globalThis.__FORETMAP_BRAND__ = brand;
   vi.resetModules();
-  const [names, text, oauth, variants, moodle, help, gating] = await Promise.all([
-    import('../../src/shared/brand/brandNames.js'),
-    import('../../src/shared/brand/brandText.js'),
-    import('../../src/utils/appShellHelpers.js'),
-    import('../../src/plan/utils/planVariants.js'),
-    import('../../src/utils/moodleAdminReport.js'),
-    import('../../src/constants/help.js'),
-    import('../../src/shared/utils/learningGatingPolicyText.js'),
-  ]);
+  const [, pseudo, text, oauth, variants, moodle, help, gating, glRuntime, glCredentials] =
+    await Promise.all([
+      import('../../src/shared/brand/brandNames.js'),
+      import('../../src/shared/brand/pseudoExample.js'),
+      import('../../src/shared/brand/brandText.js'),
+      import('../../src/utils/appShellHelpers.js'),
+      import('../../src/plan/utils/planVariants.js'),
+      import('../../src/utils/moodleAdminReport.js'),
+      import('../../src/constants/help.js'),
+      import('../../src/shared/utils/learningGatingPolicyText.js'),
+      import('../../src/gl/constants/app-runtime.js'),
+      import('../../src/gl/utils/glPlayerCredentials.js'),
+    ]);
   return {
-    names,
+    pseudoExample: pseudo.getPseudoExample(),
     brandText: text.brandText,
     oauth: { ...oauth.OAUTH_ERROR_MESSAGES, visitor: oauth.OAUTH_VISITOR_CREATED_WARNING },
     planTitle: variants.PLAN_VARIANT.defaultTitle,
     staffTitle: variants.STAFF_PLAN_VARIANT.defaultTitle,
     conflict: moodle.CONFLICT_KIND_LABELS.member_removed_on_mirror,
     logout: help.HELP_TOOLTIPS.header.logout.text,
+    glWorldTab: glRuntime.GL_MONDE_TAB.label,
+    glCredential: glCredentials.credentialStatusLabel({ reusedExisting: true }),
     gatingSource: gating.SOURCE_LABELS.fm_default,
   };
 }
@@ -53,7 +59,9 @@ describe('textes de marque du front', () => {
     expect(texts.gatingSource).toBe('ForêtMap (par élève)');
     expect(texts.oauth.oauth_invalid_state).toMatch(/Réessayez depuis ForêtMap\.$/);
     expect(texts.oauth.oauth_account_not_found).toMatch(/^Aucun compte ForêtMap pour cette/);
-    expect(texts.names.getPseudoExample()).toBe('momo_lyautey');
+    expect(texts.pseudoExample).toBe('momo_lyautey');
+    expect(texts.glWorldTab).toBe('Le monde G&L');
+    expect(texts.glCredential).toBe('Compte ForêtMap existant (mot de passe conservé)');
   });
 
   test('autre installation : ses noms partout, aucun nom d’origine', async () => {
@@ -65,8 +73,10 @@ describe('textes de marque du front', () => {
     expect(texts.gatingSource).toBe('EdenMap (par élève)');
     expect(texts.oauth.oauth_email_not_allowed).toMatch(/non autorisée pour EdenMap\./);
     expect(texts.oauth.visitor).toMatch(/sur la fiche EdenMap,/);
-    expect(texts.names.getPseudoExample()).toBe('momo_jean_moulin');
-    expect(JSON.stringify(texts)).not.toMatch(/For[eê]tMap|Lyautey/i);
+    expect(texts.pseudoExample).toBe('momo_jean_moulin');
+    expect(texts.glWorldTab).toBe('Le monde LJ');
+    expect(texts.glCredential).toBe('Compte EdenMap existant (mot de passe conservé)');
+    expect(JSON.stringify(texts)).not.toMatch(/For[eê]tMap|Lyautey|G&L/i);
   });
 
   test('sans nom : une formulation entière, ni trou ni séparateur orphelin', async () => {
@@ -76,7 +86,9 @@ describe('textes de marque du front', () => {
     expect(texts.logout).toBe('Quitter l’application proprement.');
     expect(texts.conflict).toBe('Retiré côté application, toujours dans Moodle');
     expect(texts.oauth.oauth_account_not_found).toMatch(/^Aucun compte pour cette/);
-    expect(texts.names.getPseudoExample()).toBe('momo');
+    expect(texts.pseudoExample).toBe('momo');
+    expect(texts.glWorldTab).toBe('Le monde du jeu');
+    expect(texts.glCredential).toBe('Compte élève existant (mot de passe conservé)');
     for (const message of Object.values(texts.oauth)) expect(message).not.toMatch(/ {2}| \./);
   });
 

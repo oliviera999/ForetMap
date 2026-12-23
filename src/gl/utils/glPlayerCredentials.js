@@ -5,6 +5,7 @@
 // liste pour l'affichage et la distribution (CSV à imprimer / coller dans un tableur).
 
 import { neutralizeCsvFormula } from '../../shared/utils/csvCell.js';
+import { brandText } from '../../shared/brand/brandText.js';
 
 // AP3 (audit 30/09/2026) : noms et pseudos saisis → neutralisation des formules de tableur.
 function csvEscape(value) {
@@ -16,7 +17,12 @@ function csvEscape(value) {
  * @param {{ reusedExisting?: boolean, generated?: boolean, emailConflict?: boolean }} entry
  */
 export function credentialStatusLabel(entry) {
-  if (entry?.reusedExisting) return 'Compte ForetMap existant (mot de passe conservé)';
+  if (entry?.reusedExisting) {
+    return brandText(
+      'Compte {app} existant (mot de passe conservé)',
+      'Compte élève existant (mot de passe conservé)',
+    );
+  }
   if (entry?.generated) return 'Mot de passe généré';
   return 'Mot de passe du fichier';
 }

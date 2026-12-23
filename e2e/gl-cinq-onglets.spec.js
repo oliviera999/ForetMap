@@ -43,7 +43,7 @@ test.describe('G&L — cinq onglets et « Comprendre le jeu »', () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await ouvrirCompteEleve(page, seeded, 'seuil');
 
-    const barre = page.getByRole('tablist', { name: 'Navigation Gnomes et Licornes' });
+    const barre = page.getByRole('tablist', { name: 'Navigation du jeu' });
     await expect(barre.getByRole('tab')).toHaveText([
       'Mon sac',
       'Le chemin',
@@ -108,7 +108,7 @@ test.describe('G&L — cinq onglets et « Comprendre le jeu »', () => {
       expect(reponse.ok()).toBeTruthy();
     }
     await page.setViewportSize({ width: 1280, height: 800 });
-    const barre = page.getByRole('tablist', { name: 'Navigation Gnomes et Licornes' });
+    const barre = page.getByRole('tablist', { name: 'Navigation du jeu' });
 
     // « L'aventure » → Le carnet.
     await ouvrirCompteEleve(page, seeded, 'adventure');

@@ -66,7 +66,7 @@ export function GLParentsDemoView({ onNavigate, biomeSlugs = [], modules = null 
   // le vrai monde : jamais de matière de peuple ici (pas de `data-peuple`).
   const table = useGlTableDeJeu(tableDeJeuActive(modules));
   const brand = getBuildBrand();
-  const gameName = brand.glName || 'Gnomes & Licornes';
+  const gameName = brand.glName || 'Le jeu';
   const orgName = brand.orgName || '';
 
   return (

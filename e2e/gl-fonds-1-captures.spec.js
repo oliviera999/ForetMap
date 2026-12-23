@@ -193,7 +193,7 @@ test.describe('G&L — fonds-1 : une table par monde, la toile claire', () => {
       await expect(compte.page.getByTestId('gl-tenir-equipe')).toBeVisible({ timeout: 30_000 });
       await capturer(compte.page, `p${plateau}-compte-chemin`, complet ? [REPERE] : []);
       await compte.page
-        .getByRole('tablist', { name: 'Navigation Gnomes et Licornes' })
+        .getByRole('tablist', { name: 'Navigation du jeu' })
         .getByRole('tab', { name: 'Mon sac' })
         .click();
       await expect(compte.page.getByTestId('gl-seuil')).toHaveAttribute('data-etat', 'ferme');

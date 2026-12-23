@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 
 import { withAppBase } from '../../shared/appBase.js';
+import { getBuildBrand } from '../../shared/brand/brandNames.js';
 import { apiGL } from '../services/apiGL.js';
 import { setGlSocketIoAllowWebsocket } from '../utils/glSocketIoTransport.js';
 import { GLBrandBandeau, GLBrandHub } from './GLBrandHub.jsx';
@@ -20,6 +21,8 @@ import { GLSurface } from './ui/GLSurface.jsx';
 import { ScrollProgressBar } from '../../shared/components/ScrollProgressBar.jsx';
 import { PrivacyNoticeLink } from '../../shared/privacy/PrivacyNoticeLink.jsx';
 
+const OAUTH_ACCES_REFUSE = 'Ce compte Google n’a pas accès au jeu.';
+
 const OAUTH_ERROR_MESSAGES = {
   oauth_not_configured: 'Connexion Google indisponible (configuration serveur incomplète).',
   oauth_google_refused: 'Connexion Google annulée.',
@@ -28,10 +31,9 @@ const OAUTH_ERROR_MESSAGES = {
   oauth_missing_id_token: 'Connexion Google impossible (token manquant).',
   oauth_claims_invalid: 'Connexion Google refusée (compte non vérifié).',
   oauth_email_not_allowed: 'Adresse Google non autorisée.',
-  oauth_gl_staff_denied: 'Ce compte Google n’a pas accès Gnomes & Licornes.',
-  oauth_gl_player_denied:
-    'Aucun compte joueur Gnomes & Licornes n’est associé à cette adresse Google.',
-  oauth_gl_login_denied: 'Ce compte Google n’a pas accès Gnomes & Licornes.',
+  oauth_gl_staff_denied: OAUTH_ACCES_REFUSE,
+  oauth_gl_player_denied: 'Aucun compte joueur n’est associé à cette adresse Google.',
+  oauth_gl_login_denied: OAUTH_ACCES_REFUSE,
   oauth_server_error: 'Erreur serveur pendant la connexion Google.',
 };
 
@@ -40,9 +42,7 @@ function startGlGoogleAuth() {
 }
 
 function readResetParamsFromHash() {
-  const hashRaw = window.location.hash.startsWith('#') ? window.location.hash.slice(1) : '';
-  if (!hashRaw) return { token: '', type: '' };
-  const params = new URLSearchParams(hashRaw);
+  const params = new URLSearchParams(window.location.hash.slice(1));
   return {
     token: params.get('resetToken') || '',
     type: params.get('resetType') || '',
@@ -72,7 +72,7 @@ export function GLAuthView({
 }) {
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
-  const [platformTitle, setPlatformTitle] = useState('Gnomes & Licornes');
+  const [platformTitle, setPlatformTitle] = useState(() => getBuildBrand().glName);
   const [platformSubtitle, setPlatformSubtitle] = useState('');
   const [platformLogoUrl, setPlatformLogoUrl] = useState('');
   const [brandSlots, setBrandSlots] = useState(null);

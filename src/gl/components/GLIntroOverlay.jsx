@@ -39,7 +39,7 @@ export function GLIntroOverlay({ open, onComplete }) {
     <div className="gl-intro-overlay" data-testid="gl-intro-overlay">
       <iframe
         className="gl-intro-overlay__frame"
-        title="Introduction Gnomes et Licornes"
+        title="Introduction du jeu"
         src={withAppBase('/gl/intro/index.html')}
         allow="autoplay"
       />

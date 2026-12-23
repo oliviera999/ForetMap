@@ -1,3 +1,5 @@
+import { getBuildBrand } from '../../shared/brand/brandNames.js';
+
 export const GL_TAB_STORAGE_KEY = 'gl_active_tab';
 
 /**
@@ -108,7 +110,11 @@ export const GL_COMPRENDRE_SUB_TAB_IDS = GL_COMPRENDRE_SUB_TABS.map((tab) => tab
 export const GL_COMPRENDRE_LABEL = 'Comprendre le jeu';
 export const GL_COMPRENDRE_ICONE = 'GL_icone_comprendre';
 
-export const GL_MONDE_TAB = { id: 'monde-gl', label: 'Le monde G&L', icon: '🌍' };
+export const GL_MONDE_TAB = {
+  id: 'monde-gl',
+  label: `Le monde ${getBuildBrand().glShortName || 'du jeu'}`,
+  icon: '🌍',
+};
 
 /** Onglet plateau démo — visible uniquement en Mode Découverte. */
 export const GL_DISCOVERY_TAB = { id: 'discovery', label: 'Découverte', icon: '🧭' };
