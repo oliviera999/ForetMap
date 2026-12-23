@@ -378,6 +378,16 @@
   }
 }
 
+/* Copie refusée par le navigateur : l'adresse, sélectionnable d'un geste. */
+.copy-deep-link__failed {
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.copy-deep-link__failed > span {
+  user-select: all;
+}
+
 .copy-deep-link--inline {
   margin-left: auto;
   opacity: 0.45;

@@ -46,6 +46,22 @@ describe('CopyDeepLinkButton', () => {
     expect(screen.getByRole('button', { name: 'Copier le lien' })).toBeInTheDocument();
   });
 
+  test('copie refusée : l’adresse s’écrit, et disparaît quand la copie passe', async () => {
+    const href = 'https://exemple.test/?lieu=cdi';
+    navigator.clipboard.writeText.mockRejectedValue(new Error('refus'));
+    render(<CopyDeepLinkButton url={href} showLabel />);
+    const btn = screen.getByTestId('copy-deep-link');
+    fireEvent.click(btn);
+    expect(await screen.findByRole('alert')).toHaveTextContent(`Copie impossible`);
+    expect(screen.getByText(href)).toBeInTheDocument();
+    expect(btn).toHaveAttribute('aria-label', 'Copier le lien');
+
+    navigator.clipboard.writeText.mockResolvedValue(undefined);
+    fireEvent.click(btn);
+    await waitFor(() => expect(btn).toHaveAttribute('aria-label', 'Lien copié'));
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
   test('DeepLinkShareFooter enveloppe le bouton', () => {
     render(
       <DeepLinkShareFooter

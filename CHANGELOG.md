@@ -39,6 +39,7 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   page HTML comprise, et le servaient publiquement. Ils n'admettent plus que PNG, JPEG, WebP, GIF (extension et signature)
   et Rive ; le type est déduit du contenu. Refus en `400`, ou en `413` au-delà de 8 Mo au lieu d'une erreur `500`.
   Aucun écran n'utilise ces deux routes.
+
 ### Ajouté — G&L, administration : sections repliables, import des joueurs, avertissements
 
 Suite de l'audit du 20/12/2026 (O5, O7, O9, O10, O13).
@@ -53,6 +54,7 @@ Suite de l'audit du 20/12/2026 (O5, O7, O9, O10, O13).
   lien ne bloque personne.
 - **Interne** : `useGLBrandTheme` repose sur `useBrandTheme`. Les règles `.plant-more` et `.admin-section` passent dans
   `src/shared/styles/disclosure.css`, absente de l'écran de connexion de G&L ; l'aspect de ForêtMap ne change pas.
+
 ### Corrigé — Gnomes & Licornes : l'import des questions du lore garde les liens bloquants
 
 - Réimporter le fichier des questions du lore, même sans rien y changer, supprimait plus de la moitié des liens bloquants entre
@@ -74,13 +76,15 @@ Pour les trois plans (public, personnels, e-nov).
 
 - **Photo d'un lieu** : elle s'ouvre en grand, comme dans ForêtMap. Dans la fiche, elle est montrée entière : une photo en
   hauteur était rognée. La visionneuse ne se charge qu'à l'affichage d'une photo.
-- **« Copier le lien »** remplace l'adresse écrite en toutes lettres dans la fiche.
+- **« Copier le lien »** remplace l'adresse écrite en toutes lettres dans la fiche. Si le navigateur refuse la copie,
+  l'adresse s'écrit à côté du bouton, ici et partout où il existe dans ForêtMap ; il restait muet.
 
 ### Corrigé — Plan : l'adresse garde le lieu choisi
 
 - **Les trois plans** (public, personnels, e-nov) : après le choix d'un lieu dessiné dans la liste des résultats, l'adresse de
   la page perdait `?lieu=…`, ou nommait le lieu ouvert juste avant. Recharger la page ou copier son adresse ne menait donc
   plus au bon lieu. L'adresse nomme maintenant le lieu dès qu'il est choisi, pendant le zoom qui précède la fiche.
+
 ### Ajouté — ForêtMap : ce qui existait déjà dans Gnomes & Licornes et le Plan
 
 - **Un écran qui ne se charge pas réessaie tout seul**, deux fois, avant d'afficher « Impossible de charger cet écran » et
