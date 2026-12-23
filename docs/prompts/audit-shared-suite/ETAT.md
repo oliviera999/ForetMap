@@ -30,11 +30,11 @@ Tenu par la session orchestratrice, sur la branche d'intégration de la vague en
 | `a-mot-de-passe`           | A     | sur `main`                     | `claude/a-mot-de-passe`       | `foretmap_test_a_mot_de_passe`       | ajouté le 23/12 à la demande d'Oliv ; à UTC+1, 9 tests sur 13 échouent avant, 0 après                                                              |
 | `a-fuseaux`                | A     | sur `main`                     | `claude/a-fuseaux`            | `foretmap_test_a_fuseaux`            | ajouté le 23/12 à la demande d'Oliv ; à UTC+1, 6 tests sur 14 échouent avant, 0 après                                                              |
 | `a-cliquet`                | A     | sur `main`                     | `claude/a-cliquet`            | aucune                               | connexion ForêtMap JS 512 → 511 Ko, connexion G&L CSS 228 → 222 Ko ; aucun plafond relevé                                                          |
-| `b-racine`                 | B     | fusionné dans l'intégration    | `claude/b-racine`             | `foretmap_test_b_racine`             | redirections supprimées, `ErrorBoundary` et connexion dans `src/shared/` ; violations de frontières 37 → 21 ; 24 Ko de JS en moins sur chaque plan |
-| `b-carte-texte-reseau`     | B     | fusionné dans l'intégration    | `claude/b-carte-texte-reseau` | `foretmap_test_b_carte_texte_reseau` | carte, éditeur riche et réseau trophique dans `src/shared/` ; CSS de connexion ForêtMap 358,6 → 354,9 Ko                                           |
-| `b-mascotte`               | B     | fusionné dans l'intégration    | `claude/b-mascotte`           | `foretmap_test_b_mascotte`           | 16 modules dans `src/shared/mascot/` ; garde du cron suivie, blocage du déploiement évité ; suite complète 0 échec                                 |
-| `b-gl-restants`            | B     | fusionné dans l'intégration    | `claude/b-gl-restants`        | `foretmap_test_b_gl_restants`        | B15, B16, marque G&L, E15 (défaut du produit) ; suite courte faite : un seul éditeur, garde de marque resserrée, 5 specs G&L 12/12                 |
-| `b-popovers-autoliens`     | B     | fusionné dans l'intégration    | `claude/b-popovers-autoliens` | `foretmap_test_b_popovers_autoliens` | mécanique commune des fiches, index d'auto-liens en cache par compte ; 27 096 rendus et 450 comparaisons sans écart                                |
+| `b-racine`                 | B     | sur `main`                     | `claude/b-racine`             | `foretmap_test_b_racine`             | redirections supprimées, `ErrorBoundary` et connexion dans `src/shared/` ; violations de frontières 37 → 21 ; 24 Ko de JS en moins sur chaque plan |
+| `b-carte-texte-reseau`     | B     | sur `main`                     | `claude/b-carte-texte-reseau` | `foretmap_test_b_carte_texte_reseau` | carte, éditeur riche et réseau trophique dans `src/shared/` ; CSS de connexion ForêtMap 358,6 → 354,9 Ko                                           |
+| `b-mascotte`               | B     | sur `main`                     | `claude/b-mascotte`           | `foretmap_test_b_mascotte`           | 16 modules dans `src/shared/mascot/` ; garde du cron suivie, blocage du déploiement évité ; suite complète 0 échec                                 |
+| `b-gl-restants`            | B     | sur `main`                     | `claude/b-gl-restants`        | `foretmap_test_b_gl_restants`        | B15, B16, marque G&L, E15 (défaut du produit) ; suite courte faite : un seul éditeur, garde de marque resserrée, 5 specs G&L 12/12                 |
+| `b-popovers-autoliens`     | B     | sur `main`                     | `claude/b-popovers-autoliens` | `foretmap_test_b_popovers_autoliens` | mécanique commune des fiches, index d'auto-liens en cache par compte ; 27 096 rendus et 450 comparaisons sans écart                                |
 | `c-securite-gl`            | C     | en attente des réponses d'Oliv |                               |                                      |                                                                                                                                                    |
 | `c-adoptions-fm`           | C     | en attente                     |                               |                                      |                                                                                                                                                    |
 | `c-adoptions-gl`           | C     | en attente                     |                               |                                      |                                                                                                                                                    |
@@ -44,11 +44,11 @@ Tenu par la session orchestratrice, sur la branche d'intégration de la vague en
 
 ## Vagues
 
-| Vague | Intégration                                                                                        | Vérification locale                                                   | PR   | CI    | Fusion sur `main`            |
-| ----- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ---- | ----- | ---------------------------- |
-| A     | `claude/audit-suite-integration-a`                                                                 | verte le 23/12 (backend 8 104, interface 8 486, contenu 346, 0 échec) | #910 | verte | 23/12, `9b54045e0`, v1.289.5 |
-| B     | `claude/audit-suite-integration-b` (partie de la tête de la vague A, `main` à y fusionner ensuite) |                                                                       |      |       |                              |
-| C     | `claude/audit-suite-integration-c`                                                                 |                                                                       |      |       |                              |
+| Vague | Intégration                        | Vérification locale                                                            | PR   | CI    | Fusion sur `main`            |
+| ----- | ---------------------------------- | ------------------------------------------------------------------------------ | ---- | ----- | ---------------------------- |
+| A     | `claude/audit-suite-integration-a` | verte le 23/12 (backend 8 104, interface 8 486, contenu 346, 0 échec)          | #910 | verte | 23/12, `9b54045e0`, v1.289.5 |
+| B     | `claude/audit-suite-integration-b` | verte le 23/12 (backend 1 125 fichiers, interface 8 563, contenu 346, 0 échec) | #911 | verte | 23/12, `27ca04271`, v1.289.6 |
+| C     | `claude/audit-suite-integration-c` |                                                                                |      |       |                              |
 
 ## Réponses d'Oliv (vague C)
 
@@ -105,8 +105,8 @@ Tenu par la session orchestratrice, sur la branche d'intégration de la vague en
   plafond de 342 (`DEC-155`), laissé en place.
 - Une dizaine de composants de `src/shared/` portent encore la classe `.btn` de ForêtMap (`AppDialogsProvider`,
   `ImportPanel`, `ScreenLoadBoundary`…) : à examiner en vague C, rendu dans G&L et les plans non vérifié.
-- **Sécurité, à traiter** : `POST /api/gl/mascots/packs/:id/assets` et `/sprite-library` acceptent encore tout nom et toute
-  extension, pour des fichiers servis sous `/uploads` (relevé par `b-gl-restants`).
+- Contrôle du type à l'envoi : `POST /api/gl/mascots/packs/:id/assets` et `/sprite-library` (personnel qui gère les contenus) ne vérifient ni
+  le type ni l'extension. Risque faible : nom nettoyé, et `/uploads` fait télécharger un type inattendu (relevé par `b-gl-restants`).
 - Garde « pack mascotte » du cron : elle ne surveille que 2 des 11 sources du miroir, et compare des chemins (un simple
   import changé dans une source bloquerait le déploiement sans raison).
 - `NavPoles.jsx:31` et `usePctMapViewport.js:621` refont la requête de `useIsCoarsePointer` ; styles du graphe trophique en
