@@ -4,6 +4,7 @@ const db = require('../database');
 const { createTenirGame, importExempleChasse } = require('../tests/helpers/glTenirFixtures');
 const { mountGlSession } = require('./fixtures/gl.fixture');
 const { servirPlateau } = require('./fixtures/gl-plateau.fixture');
+const { lirePageEntiere } = require('./fixtures/gl-page.fixture');
 
 // Chantier G&L « projection », lot flou-1 (DEC-141) — le même flou derrière toutes les
 // questions : `--gl-flou-question` (blur 14 px, saturate 0,3, brightness 0,75).
@@ -117,8 +118,7 @@ test.describe('GL — le même flou derrière toutes les questions (lot flou-1)'
       await expect(plateau).not.toHaveClass(/is-question-ouverte/);
 
       await tiroir.getByRole('button', { name: 'Lire' }).first().click();
-      const ouverte = page.getByTestId('gl-carnet-page-ouverte');
-      await expect(ouverte).toBeVisible();
+      const ouverte = await lirePageEntiere(page);
       await expect(ouverte.getByTestId('gl-tenir-question')).toBeVisible();
       if (!AVANT) {
         await expect(plateau).toHaveClass(/is-question-ouverte/);

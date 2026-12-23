@@ -26,9 +26,7 @@ export function GLCarnetView({
   chasse = null,
   peutLire = false,
   glossaryLinkItems = [],
-  loreGlossaryLinkItems = [],
   onOpenGlossaryTerm,
-  onOpenLoreTerm,
   feuilletFocusCode,
   onFeuilletFocusHandled,
   isMj,
@@ -54,9 +52,7 @@ export function GLCarnetView({
           <GLSeleneCarnetView
             gameState={gameState}
             glossaryLinkItems={glossaryLinkItems}
-            loreGlossaryLinkItems={loreGlossaryLinkItems}
             onOpenGlossaryTerm={onOpenGlossaryTerm}
-            onOpenLoreTerm={onOpenLoreTerm}
             focusFeuilletCode={feuilletFocusCode}
             onFeuilletFocusHandled={onFeuilletFocusHandled}
             isMj={isMj}

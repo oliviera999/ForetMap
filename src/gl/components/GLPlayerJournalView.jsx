@@ -15,9 +15,9 @@ import { importTypeMeta } from '../utils/glJournalImportMeta.js';
 const JOURNAL_INTRO =
   "Feuillette ton journal : ce que tu as écrit et ce que tu as lu. Écris ce que tu veux, ou ajoute une page, une espèce ou un mot que tu as lu. Le prof peut le lire pour t'accompagner.";
 
-/** Seconde façon de remplir un journal vide (DEC-118 : « J'ai lu », puis l'ajout). */
+/** Seconde façon de remplir un journal vide (DEC-118 ; une page : DEC-172, on garde une phrase). */
 const JOURNAL_AJOUT =
-  "sur une page, une fiche d'espèce ou un mot, touche « J'ai lu », puis « + Ajouter à mon journal ».";
+  "garde une phrase d'une page, ou touche « J'ai lu » sur une fiche d'espèce ou un mot, puis « + Ajouter à mon journal ».";
 
 /**
  * « Mon journal » G&L : lecture-first, édition ciblée, impression livre.

@@ -380,6 +380,7 @@ export function GLSpeciesDetailModal({
         <GLFeuilletDiscoveryPopover
           open={!!feuilletDiscovery}
           feuillet={feuilletDiscovery}
+          gameId={gameId}
           onClose={closeFeuilletDiscovery}
           onMarkRead={markFeuilletRead}
           onOpenGlossaryTerm={onOpenGlossaryTerm}

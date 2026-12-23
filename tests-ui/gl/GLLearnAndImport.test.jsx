@@ -36,6 +36,7 @@ vi.mock('../../src/gl/components/GLJournalImportButton.jsx', () => ({
 
 vi.mock('../../src/gl/services/apiGL.js', () => ({
   apiGL: vi.fn().mockResolvedValue({}),
+  getGlSession: () => null,
 }));
 
 import { GLLearnAndImport } from '../../src/gl/components/GLLearnAndImport.jsx';
@@ -83,8 +84,8 @@ describe('GLLearnAndImport', () => {
       />,
     );
     await userEvent.click(screen.getByRole('button', { name: /J'ai lu/ }));
-    expect(screen.getByRole('dialog', { name: /Page : Ours polaire/i })).toBeInTheDocument();
-    expect(screen.getByText('Texte du feuillet révélé.')).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'Ours polaire' })).toBeInTheDocument();
+    expect(await screen.findByText('Texte du feuillet révélé.')).toBeInTheDocument();
   });
 
   test('transmet gameId/teamId dans requestBody', () => {

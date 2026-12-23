@@ -1,5 +1,6 @@
 import { GLGlossaryMarkdown } from './GLGlossaryMarkdown.jsx';
 import { guillemetsInsecables } from '../utils/glGuillemets.js';
+import { renderMarkdownToSafeHtml } from '../../shared/platform/markdown.js';
 
 /**
  * Texte d'une page (ou d'un texte de catalogue lu comme une page) rendu en Markdown
@@ -49,4 +50,25 @@ export function GLPageTexte({ texte, className = '', tag = 'div' }) {
       tag={tag}
     />
   );
+}
+
+/** Un début de ligne que Markdown prendrait pour une liste, un titre ou une citation. */
+const DEBUT_DE_BLOC_MD = /^(\s*)(?:(\d+)([.)])|([-+*#>]+))(?=\s)/;
+const ENVELOPPE_P = /^\s*<p>([\s\S]*?)<\/p>\s*$/;
+
+/**
+ * Un morceau du texte d'une page (une phrase), rendu en ligne : même préparation et même
+ * nettoyage que `GLPageTexte`, sans le paragraphe autour. La feuille (`GLPageFeuille`) assemble
+ * ainsi une page phrase par phrase, sans changer sa mise en page.
+ * @param {unknown} brut
+ * @returns {string} HTML nettoyé, vide si le morceau n'a rien à dire
+ */
+export function htmlDeLaPhrase(brut) {
+  const markdown = texteDePagePourMarkdown(brut).replace(
+    DEBUT_DE_BLOC_MD,
+    (_, avant, numero, point, signe) =>
+      numero ? `${avant}${numero}\\${point}` : `${avant}${signe.replace(/./g, '\\$&')}`,
+  );
+  const html = renderMarkdownToSafeHtml(markdown, { allowImages: false });
+  return html.match(ENVELOPPE_P)?.[1] ?? html;
 }

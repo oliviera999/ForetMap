@@ -1,5 +1,5 @@
 import { describe, test, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { GLCarnetClasseView } from '../../src/gl/components/tenir/GLCarnetClasseView.jsx';
 
 const FORBIDDEN =
@@ -98,7 +98,7 @@ describe('GLCarnetClasseView', () => {
     expect(screen.queryByTestId('gl-carnet-veillee-pages')).toBeNull();
   });
 
-  test('page ouverte avec question de lecture : « Tenir » envoie le choix ; le retour « Pas encore » est affiché tel quel', () => {
+  test('page ouverte avec question de lecture : « Tenir » envoie le choix ; le retour « Pas encore » est affiché tel quel', async () => {
     const chasse = chasseWith({
       page: {
         zoneKey: 'z2',
@@ -122,12 +122,41 @@ describe('GLCarnetClasseView', () => {
       },
     });
     const { container } = render(<GLCarnetClasseView chasse={chasse} teamId={4} />);
-    expect(screen.getByTestId('gl-carnet-page-ouverte')).toBeInTheDocument();
-    expect(screen.getByText('Pas encore. Relis la première ligne.')).toBeInTheDocument();
+    expect(await screen.findByText('Pas encore. Relis la première ligne.')).toBeInTheDocument();
+    expect(screen.getByTestId('gl-page-encre')).toHaveTextContent(
+      'Le ruisseau compte ses pierres.',
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
+    expect(chasse.closePage).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByLabelText('Ses pierres'));
     fireEvent.click(screen.getByRole('button', { name: 'Tenir' }));
     expect(chasse.tenir).toHaveBeenCalledWith(0, 4);
     expect(container.textContent).not.toMatch(FORBIDDEN);
+    expect(document.body.textContent).not.toMatch(FORBIDDEN);
+  });
+
+  test('d’où vient la page, vu de l’équipe ; tenue, elle le dit ; une erreur se lit une fois', async () => {
+    const ouverte = (zoneKey, etat, plus = {}) =>
+      chasseWith({
+        page: { zoneKey, etat, palissementPct: 0, feuillet: { titre: 'P', texte: 'Un mot.' } },
+        ...plus,
+      });
+    const { rerender } = render(
+      <GLCarnetClasseView chasse={ouverte('z2', 'trouvee')} teamId={1} />,
+    );
+    const dire = async (texte) =>
+      waitFor(() => expect(screen.getByTestId('gl-page-provenance')).toHaveTextContent(texte));
+    await dire('Trouvée par votre équipe.');
+    rerender(<GLCarnetClasseView chasse={ouverte('z3', 'tenue')} teamId={1} />);
+    await dire('Tenue par votre équipe.');
+    expect(screen.getByText('Page tenue à deux.')).toBeInTheDocument();
+    rerender(<GLCarnetClasseView chasse={ouverte('z3', 'tenue')} teamId={2} />);
+    await dire('Tenue par la caravane.');
+    rerender(<GLCarnetClasseView chasse={ouverte('z2', 'trouvee')} teamId={2} />);
+    expect(screen.queryByTestId('gl-page-provenance')).toBeNull();
+    rerender(<GLCarnetClasseView chasse={chasseWith({ error: 'Pas de réseau.' })} teamId={2} />);
+    expect(screen.getAllByText('Pas de réseau.')).toHaveLength(1);
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
   test('Lettre (décision 12) : une marge sans `auteur` n’affiche que le titre ; avec, le pseudo suit', () => {
     const base = chasseWith();

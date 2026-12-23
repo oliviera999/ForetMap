@@ -4,6 +4,7 @@ const db = require('../database');
 const { createTenirGame, importExempleChasse } = require('../tests/helpers/glTenirFixtures');
 const { mountGlSession } = require('./fixtures/gl.fixture');
 const { servirPlateau } = require('./fixtures/gl-plateau.fixture');
+const { lirePageEntiere } = require('./fixtures/gl-page.fixture');
 
 // Chantier G&L « interface joueurs », lot compte-3 (DEC-113, DEC-118) — le carnet, la
 // validation, la nature, les mots, sur le compte d'un élève, à 1 280 × 800 :
@@ -185,12 +186,19 @@ test.describe('GL — le carnet, la nature, les mots (lot compte-3)', () => {
       expect(texteListe.replace(/tenir-ex-p1-\d/g, '')).not.toMatch(/\d/);
       expect(texteListe).not.toMatch(/\p{Extended_Pictographic}/u);
       expect(texteListe).not.toMatch(/Non trouvé|Trouvé/);
-      // Une page ouverte : un seul bouton « J'ai lu ».
+      // Une page ouverte : la feuille de lecture ; lue en entier, on garde une phrase.
       await liste.getByRole('button', { name: /tenir-ex-p1-2/ }).click();
-      await expect(page.getByRole('button', { name: "J'ai lu" })).toHaveCount(1);
-      await expect(page.getByRole('button', { name: /Marquer comme/ })).toHaveCount(0);
+      const feuille = await lirePageEntiere(page);
+      await expect(feuille.getByText('Touche la phrase que tu veux garder.')).toBeVisible();
+      await expect(page.getByRole('button', { name: /J.ai lu|Marquer comme/ })).toHaveCount(0);
+      await expect(feuille.getByRole('button', { name: 'Plus tard' })).toBeVisible();
       await page.waitForTimeout(300);
       await page.screenshot({ path: `${DOSSIER}/carnet-mes-pages.png` });
+      await feuille.locator('[data-phrase="0"]').first().click();
+      await expect(feuille.getByText('Gardée dans ton carnet.')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(feuille).toHaveCount(0);
+      await expect(page.getByTestId('gl-selene-page-lue')).toHaveCount(2);
 
       await barre.getByRole('tab', { name: 'Le récit' }).click();
       await expect(page.getByRole('heading', { level: 2, name: 'Le récit' })).toBeVisible();

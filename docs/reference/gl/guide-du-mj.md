@@ -324,24 +324,24 @@ poste, touchez ses gestes un à un : « Lancer les dés », « Répondre à la q
 
 ## Incidents courants
 
-| Symptôme                                                      | Cause probable                                            | Geste                                                                             |
-| ------------------------------------------------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| Une tablette ne suit plus                                     | Connexion coupée                                          | Icône « Relire l'écran » ; sinon rescanner le QR, toucher la mascotte, l'accepter |
-| « L'équipe vient de jouer. Voici où vous en êtes. »           | Deux appareils ont touché en même temps                   | Rien : un seul geste a compté, l'écran s'est relu                                 |
-| Au chapitre 1, un geste manque (sorts, Marché, voile)         | L'escalier ne l'a pas encore ouvert                       | Onglet « Jeu en direct » : « Ouvrir la suite », ou décocher l'escalier            |
-| Deux tours le même jour, une seule marche                     | Une marche par jour au plus                               | Voulu ; « Ouvrir la suite » si la classe va plus vite                             |
-| Le Marché n'apparaît pas pendant le tour                      | Le Marché est fermé pendant le tour (plateforme du lycée) | Rien : il s'ouvre au tour clos et à la maison                                     |
-| La main ne passe pas à l'équipe suivante (tableau)            | Une question de case attend une réponse                   | Répondre, ou « Passer la question »                                               |
-| Au tableau, aucun dé à lancer                                 | Tour en ouverture, ou aucune équipe n'a la main           | « Passer en jeu » ; sinon « Donner la main à … »                                  |
-| Pas de bouton « Dés » sur l'onglet du plateau                 | En « Tenir à deux », les dés se lancent depuis le tour    | Écran « Jouer le tour », bloc « Équipe active »                                   |
-| Un élève ne peut pas valider « J'ai lu » (fiche, page, récit) | Question à réussir, ou délai d'attente après une erreur   | Attendre le délai annoncé ; le délai se règle dans les réglages « Tenir à deux »  |
-| Un pion est mal placé                                         | —                                                         | « Corriger la position… » (motif obligatoire)                                     |
-| Mot de passe oublié                                           | —                                                         | « Mot de passe oublié » en face de l'élève, ou gestion des comptes                |
-| Vérifier ce que voit un élève                                 | —                                                         | Prendre la main sur son compte (bandeau affiché, action tracée)                   |
-| La projection dit « Cette projection est fermée. »            | Chapitre clos, ou lien échu (douze heures)                | Nouveau « Lien de projection »                                                    |
-| Pas de musique en projection                                  | Le son n'a pas été activé sur ce poste                    | « Activer le son »                                                                |
-| L'habillage gêne en classe                                    | —                                                         | Couper l'interrupteur « Table de jeu » (admin)                                    |
-| Olu n'apparaît pas                                            | Le narrateur a été éteint côté ForetMap (réglage commun)  | ForetMap, Paramètres, Narrateur OLU                                               |
+| Symptôme                                                | Cause probable                                            | Geste                                                                             |
+| ------------------------------------------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Une tablette ne suit plus                               | Connexion coupée                                          | Icône « Relire l'écran » ; sinon rescanner le QR, toucher la mascotte, l'accepter |
+| « L'équipe vient de jouer. Voici où vous en êtes. »     | Deux appareils ont touché en même temps                   | Rien : un seul geste a compté, l'écran s'est relu                                 |
+| Au chapitre 1, un geste manque (sorts, Marché, voile)   | L'escalier ne l'a pas encore ouvert                       | Onglet « Jeu en direct » : « Ouvrir la suite », ou décocher l'escalier            |
+| Deux tours le même jour, une seule marche               | Une marche par jour au plus                               | Voulu ; « Ouvrir la suite » si la classe va plus vite                             |
+| Le Marché n'apparaît pas pendant le tour                | Le Marché est fermé pendant le tour (plateforme du lycée) | Rien : il s'ouvre au tour clos et à la maison                                     |
+| La main ne passe pas à l'équipe suivante (tableau)      | Une question de case attend une réponse                   | Répondre, ou « Passer la question »                                               |
+| Au tableau, aucun dé à lancer                           | Tour en ouverture, ou aucune équipe n'a la main           | « Passer en jeu » ; sinon « Donner la main à … »                                  |
+| Pas de bouton « Dés » sur l'onglet du plateau           | En « Tenir à deux », les dés se lancent depuis le tour    | Écran « Jouer le tour », bloc « Équipe active »                                   |
+| Un élève ne peut pas valider « J'ai lu » (fiche, récit) | Question à réussir, ou délai d'attente après une erreur   | Attendre le délai annoncé ; le délai se règle dans les réglages « Tenir à deux »  |
+| Un pion est mal placé                                   | —                                                         | « Corriger la position… » (motif obligatoire)                                     |
+| Mot de passe oublié                                     | —                                                         | « Mot de passe oublié » en face de l'élève, ou gestion des comptes                |
+| Vérifier ce que voit un élève                           | —                                                         | Prendre la main sur son compte (bandeau affiché, action tracée)                   |
+| La projection dit « Cette projection est fermée. »      | Chapitre clos, ou lien échu (douze heures)                | Nouveau « Lien de projection »                                                    |
+| Pas de musique en projection                            | Le son n'a pas été activé sur ce poste                    | « Activer le son »                                                                |
+| L'habillage gêne en classe                              | —                                                         | Couper l'interrupteur « Table de jeu » (admin)                                    |
+| Olu n'apparaît pas                                      | Le narrateur a été éteint côté ForetMap (réglage commun)  | ForetMap, Paramètres, Narrateur OLU                                               |
 
 ## Une partie de démonstration pour une réunion
 

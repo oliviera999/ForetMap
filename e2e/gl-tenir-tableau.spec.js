@@ -3,6 +3,7 @@ const db = require('../database');
 const { createTenirGame, importExempleChasse } = require('../tests/helpers/glTenirFixtures');
 const { mountGlSession } = require('./fixtures/gl.fixture');
 const { servirPlateau } = require('./fixtures/gl-plateau.fixture');
+const { lirePageEntiere } = require('./fixtures/gl-page.fixture');
 
 // Chantier G&L « décisions », lot ecrans-4 — au tableau, un seul écran d'équipe.
 //
@@ -398,8 +399,8 @@ test.describe('GL — lot ecrans-4 : au tableau, un seul écran d’équipe', ()
     await expect(bloc.getByTestId('gl-tenir-tiroir-bourses')).toHaveCount(0);
     await expect(bloc.getByTestId('gl-tenir-tiroir')).not.toContainText('💎');
     await carnet.getByRole('button', { name: 'Lire' }).first().click();
-    const pageOuverte = bloc.getByTestId('gl-carnet-page-ouverte');
-    await expect(pageOuverte).toBeVisible();
+    // La feuille de lecture s'ouvre par-dessus la console.
+    const pageOuverte = await lirePageEntiere(page);
     await page.waitForTimeout(400);
     await page.screenshot({ path: `${CAPTURES}/console-5-lire-une-page-1920x1080.png` });
     // La question de lecture passe par la même carte : toucher le texte du choix le choisit.
@@ -420,6 +421,8 @@ test.describe('GL — lot ecrans-4 : au tableau, un seul écran d’équipe', ()
         { timeout: 20_000 },
       )
       .toMatchObject({ etat: 'tenue', tenuePar: { id: Number(licornesA.id) } });
+    await pageOuverte.getByRole('button', { name: 'Revenir au jeu' }).click();
+    await expect(pageOuverte).toHaveCount(0);
     await bloc.getByTestId('gl-tenir-tiroir-fermer').click();
 
     // 6. L'équipe a fini : « Équipe suivante », un seul bouton, dans la carte du moment.

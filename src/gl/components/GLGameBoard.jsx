@@ -32,7 +32,6 @@ import { BOARD_FOCUS_DEFAULTS } from '../utils/glBoardFocus.js';
 import { GLFeuilletZoneOverlay } from './GLFeuilletZoneOverlay.jsx';
 // Panneaux par-dessus la table et éditeur du plateau : chargés à la demande (lot allege-2).
 import {
-  GLFeuilletDiscoveryPopoverADemande as GLFeuilletDiscoveryPopover,
   GLFeuilletPopoverADemande as GLFeuilletPopover,
   GLQcmPopoverADemande as GLQcmPopover,
   GLZoneContentPopoverADemande as GLZoneContentPopover,
@@ -41,6 +40,7 @@ import {
   GLPlateauMapEditorProviderADemande as GLPlateauMapEditorProvider,
 } from './glMorceauxADemande.js';
 import { GLMonteQuandOuvert } from '../utils/lazyAvecReprise.jsx';
+import { GLFeuilletDiscoveryPopover } from './GLFeuilletDiscoveryPopover.jsx';
 import { apiGL } from '../services/apiGL.js';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion.js';
 import { GLBoardChrome } from './GLBoardChrome.jsx';
@@ -386,8 +386,10 @@ export function GLGameBoard({
     watchTeamId,
     presentedZoneIds: presentedFeuilletZoneIds,
     presentedZonesReady: presentedFeuilletZonesLoaded,
+    // Jeu classique seulement : en « Tenir », une page se cherche dans le paysage.
     enabled:
       Boolean(gameId && watchTeamId != null && activeFeuilletZones.length > 0) &&
+      !tenirLayers &&
       !feuilletZoneEditMode &&
       feuilletZoneTraversalEnabled !== false,
     moveDelayMs: arrivalMoveDelayMs,
@@ -1004,22 +1006,18 @@ export function GLGameBoard({
         />
       </GLMonteQuandOuvert>
 
-      <GLMonteQuandOuvert ouvert={Boolean(feuilletDiscovery)}>
-        <GLFeuilletDiscoveryPopover
-          open={Boolean(feuilletDiscovery)}
-          feuillet={feuilletDiscovery?.feuillet}
-          zone={feuilletDiscovery?.zone}
-          loading={feuilletDiscovery?.loading}
-          error={feuilletDiscovery?.error}
-          onClose={closeFeuilletDiscovery}
-          onMarkRead={markFeuilletRead}
-          onOpenGlossaryTerm={onOpenGlossaryTerm}
-          onOpenLoreTerm={onOpenLoreTerm}
-          glossaryLinkItems={glossaryLinkItems}
-          loreGlossaryLinkItems={loreGlossaryLinkItems}
-          themeStyle={brandThemeStyle}
-        />
-      </GLMonteQuandOuvert>
+      <GLFeuilletDiscoveryPopover
+        open={Boolean(feuilletDiscovery)}
+        feuillet={feuilletDiscovery?.feuillet}
+        loading={feuilletDiscovery?.loading}
+        error={feuilletDiscovery?.error}
+        gameId={gameId}
+        onClose={closeFeuilletDiscovery}
+        onMarkRead={markFeuilletRead}
+        onOpenGlossaryTerm={onOpenGlossaryTerm}
+        glossaryLinkItems={glossaryLinkItems}
+        themeStyle={brandThemeStyle}
+      />
 
       <GLMonteQuandOuvert ouvert={Boolean(questionPopover)}>
         <GLQcmPopover

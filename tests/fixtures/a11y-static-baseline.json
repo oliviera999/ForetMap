@@ -129,10 +129,6 @@
   "src/gl/components/GLChaptersAdminView.jsx": {
     "jsx-a11y/label-has-associated-control": 4
   },
-  "src/gl/components/GLFeuilletDiscoveryPopover.jsx": {
-    "jsx-a11y/click-events-have-key-events": 1,
-    "jsx-a11y/no-noninteractive-element-interactions": 1
-  },
   "src/gl/components/GLGameMasterConsole.jsx": {
     "jsx-a11y/no-noninteractive-element-to-interactive-role": 1
   },
