@@ -1,7 +1,8 @@
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { lazyScreen } from '../shared/lazyScreen.jsx';
+import { consumeOauthHash } from '../shared/platform/oauthHash.js';
 import { useGLSession } from './hooks/useGLSession.js';
-import { defaultTabForGlAuth, parseGlOauthHash } from './utils/glAppShellHelpers.js';
+import { defaultTabForGlAuth, readGlOauthReturn } from './utils/glAppShellHelpers.js';
 import { buildProjectionSession, readProjectionTokenFromUrl } from './utils/glGuestMode.js';
 import { readClassLinkTokenFromUrl, removeClassLinkTokenFromUrl } from './utils/glTeamSession.js';
 import { isGlDemoRequested, readGlDemoModeFromUrl } from './utils/glDemoMode.js';
@@ -108,12 +109,8 @@ export function AppGL() {
   const [initialTab, setInitialTab] = useState(null);
   const [oauthNotice, setOauthNotice] = useState(null);
   useEffect(() => {
-    const hashRaw = window.location.hash.startsWith('#') ? window.location.hash.slice(1) : '';
-    const oauthResult = parseGlOauthHash(hashRaw);
+    const oauthResult = readGlOauthReturn(consumeOauthHash());
     if (!oauthResult) return;
-
-    const cleanUrl = `${window.location.pathname}${window.location.search}`;
-    window.history.replaceState({}, document.title, cleanUrl);
 
     if (oauthResult.kind === 'error') {
       setOauthNotice({ error: oauthResult.code });

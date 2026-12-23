@@ -5,7 +5,7 @@ import {
   isGlAdminRole,
   defaultTabForGlAuth,
   toGameViewModel,
-  parseGlOauthHash,
+  readGlOauthReturn,
   filterGlTabs,
   filterGlSubTabs,
   glTabLabel,
@@ -14,6 +14,7 @@ import {
   resolveGlSubTab,
   resolveGlTabDestination,
 } from '../../src/gl/utils/glAppShellHelpers.js';
+import { parseOauthHash } from '../../src/shared/platform/oauthHash.js';
 import { GL_TAB_STORAGE_KEY } from '../../src/gl/constants/app-runtime.js';
 import { GL_MODULE_DEFAULTS } from '../../src/gl/constants/modules.js';
 
@@ -118,14 +119,17 @@ describe('toGameViewModel', () => {
   });
 });
 
-describe('parseGlOauthHash', () => {
+/** Du fragment de l'adresse (avec son `#`) au résultat, comme `AppGL`. */
+const lireRetour = (hash) => readGlOauthReturn(parseOauthHash(hash));
+
+describe('readGlOauthReturn', () => {
   test('hash vide ou sans clé oauth → null', () => {
-    expect(parseGlOauthHash('')).toBeNull();
-    expect(parseGlOauthHash('foo=bar')).toBeNull();
+    expect(lireRetour('')).toBeNull();
+    expect(lireRetour('#foo=bar')).toBeNull();
   });
 
   test('oauth_error → erreur avec le code serveur', () => {
-    expect(parseGlOauthHash('oauth_error=oauth_google_refused')).toEqual({
+    expect(lireRetour('#oauth_error=oauth_google_refused')).toEqual({
       kind: 'error',
       code: 'oauth_google_refused',
     });
@@ -137,13 +141,13 @@ describe('parseGlOauthHash', () => {
       token: 'tok-s',
       auth: { userType: 'gl_admin' },
     });
-    expect(parseGlOauthHash(`oauth=${staff}`)).toEqual({
+    expect(lireRetour(`#oauth=${staff}`)).toEqual({
       kind: 'session',
       token: 'tok-s',
       auth: { userType: 'gl_admin' },
     });
     const player = encodeBase64Url({ type: 'gl_player', token: 'tok-p' });
-    expect(parseGlOauthHash(`oauth=${player}`)).toEqual({
+    expect(lireRetour(`#oauth=${player}`)).toEqual({
       kind: 'session',
       token: 'tok-p',
       auth: null,
@@ -151,11 +155,11 @@ describe('parseGlOauthHash', () => {
   });
 
   test('payload illisible, type inconnu ou token manquant → invalid', () => {
-    expect(parseGlOauthHash('oauth=%%%')).toEqual({ kind: 'invalid' });
+    expect(lireRetour('#oauth=%%%')).toEqual({ kind: 'invalid' });
     const unknown = encodeBase64Url({ type: 'autre', token: 'tok' });
-    expect(parseGlOauthHash(`oauth=${unknown}`)).toEqual({ kind: 'invalid' });
+    expect(lireRetour(`#oauth=${unknown}`)).toEqual({ kind: 'invalid' });
     const noToken = encodeBase64Url({ type: 'gl_staff' });
-    expect(parseGlOauthHash(`oauth=${noToken}`)).toEqual({ kind: 'invalid' });
+    expect(lireRetour(`#oauth=${noToken}`)).toEqual({ kind: 'invalid' });
   });
 });
 

@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { DialogShell } from '../DialogShell';
+import { DialogShell } from '../../shared/components/DialogShell.jsx';
 import { IconClose } from '../../shared/icons.jsx';
 
 /**

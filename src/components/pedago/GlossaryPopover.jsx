@@ -1,15 +1,12 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useDialogA11y } from '../../shared/platform/useDialogA11y.js';
-import { usePrefersReducedMotion } from '../../shared/hooks/usePrefersReducedMotion.js';
-import { lockBodyScroll } from '../../shared/platform/bodyScrollLock.js';
+import { useAnimatedDialog } from '../../shared/hooks/useAnimatedDialog.js';
 import { api } from '../../services/api';
 import { GlossaryMarkdown } from '../GlossaryMarkdown.jsx';
 import { useGlossaryLinkIndex } from '../../hooks/useGlossaryLinkIndex.js';
 import { useGatingSummary } from '../../hooks/useGatingSummary';
 import { IconClose, IconGlossary } from '../../shared/icons.jsx';
 import {
-  GLOSSARY_CLOSE_MS,
   GLOSSARY_NIVEAU_LABELS,
   createGlossaryDetailCache,
   glossaryCategoryAccent,
@@ -37,11 +34,10 @@ import './glossary.css';
  * thème forêt ForetMap.
  */
 
-/** Durée de l'animation de fermeture, alignée sur `.fm-glossary-popover.is-closing`. */
-// Durée de fermeture, libellés de niveau et cache viennent du noyau partagé des fiches de
-// glossaire (`src/shared/glossary/glossaryCardCore.js`, lot 7) : les deux fiches — ForetMap et
-// G&L — restent distinctes, seule leur mécanique commune est mutualisée.
-const CLOSE_MS = GLOSSARY_CLOSE_MS;
+// Libellés de niveau et cache viennent du noyau partagé des fiches de glossaire
+// (`src/shared/glossary/glossaryCardCore.js`, lot 7), la coque (fermeture animée, clavier,
+// défilement) de `useAnimatedDialog` : les deux fiches — ForetMap et G&L — restent distinctes,
+// seule leur mécanique commune est mutualisée.
 const NIVEAU_LABELS = GLOSSARY_NIVEAU_LABELS;
 
 /** Accent de couleur par catégorie, dans la palette forêt (défaut : vert feuille). */
@@ -98,46 +94,20 @@ export function GlossaryPopover({
   const [learnedCodes, setLearnedCodes] = useState(() => new Set());
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [isClosing, setIsClosing] = useState(false);
-  const closeTimerRef = useRef(null);
-  const prefersReducedMotion = usePrefersReducedMotion();
   // Collège (barrière de vocabulaire posée, flux C2) : définition courte d'abord, définition
   // complète repliée. Lycée et université : fiche entière, comme avant.
   const { palierRule } = useBiodivPedago();
   const foldFullDefinition = hasGlossaryDepthBarrier(palierRule('glossary_depth_max'));
 
-  const requestClose = useCallback(() => {
-    if (isClosing) return;
-    if (prefersReducedMotion) {
-      onClose?.();
-      return;
-    }
-    setIsClosing(true);
-    closeTimerRef.current = window.setTimeout(() => {
-      setIsClosing(false);
-      onClose?.();
-    }, CLOSE_MS);
-  }, [isClosing, onClose, prefersReducedMotion]);
-
-  // `active` : la surcouche peut rester montée alors qu'elle est fermée — sans lui,
-  // l'accessibilité clavier ne s'arme jamais (`docs/AUDIT_UI_2026-09-16.md` B1).
-  const dialogRef = useDialogA11y(requestClose, { active: open });
-
-  useEffect(
-    () => () => {
-      if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
-    },
-    [],
-  );
+  // Le verrou de défilement cohabite avec la modale de tutoriel, qui peut être ouverte dessous.
+  const { dialogRef, isClosing, visible, requestClose, prefersReducedMotion } = useAnimatedDialog({
+    open,
+    onClose,
+    resetKey: glossaryCode,
+  });
 
   useEffect(() => {
-    if (!open) return;
-    if (closeTimerRef.current) {
-      window.clearTimeout(closeTimerRef.current);
-      closeTimerRef.current = null;
-    }
-    setIsClosing(false);
-    setActiveCode(String(glossaryCode || '').trim() || null);
+    if (open) setActiveCode(String(glossaryCode || '').trim() || null);
   }, [open, glossaryCode]);
 
   // Termes déjà appris : chargés à l'ouverture, pas à chaque terme consulté.
@@ -200,17 +170,10 @@ export function GlossaryPopover({
     };
   }, [open, activeCode]);
 
-  // Verrou de défilement mutualisé (compteur partagé) : cohabite avec la modale de
-  // tutoriel, qui peut elle aussi être ouverte en dessous.
-  useEffect(() => {
-    if (!open && !isClosing) return undefined;
-    return lockBodyScroll();
-  }, [open, isClosing]);
-
   // Auto-liens dans la définition elle-même : index partagé, **privé du terme
   // affiché** pour ne pas l'auto-lier vers lui-même. Le clic reste dans le
   // popover (`openRelatedTerm`), il n'en ouvre pas un second par-dessus.
-  const glossaryIndex = useGlossaryLinkIndex({ enabled: open || isClosing });
+  const glossaryIndex = useGlossaryLinkIndex({ enabled: visible });
   const autolinkItems = useMemo(
     () => glossaryIndex.filter((item) => item?.glossary_code !== activeCode),
     [glossaryIndex, activeCode],
@@ -232,7 +195,7 @@ export function GlossaryPopover({
     if (code) onOpenFullGlossary?.(code);
   }
 
-  if ((!open && !isClosing) || typeof document === 'undefined' || !document.body) {
+  if (!visible || typeof document === 'undefined' || !document.body) {
     return null;
   }
 

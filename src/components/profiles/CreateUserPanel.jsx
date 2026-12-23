@@ -5,7 +5,7 @@ import {
   buildUnitaryCreateRoleOptions,
   isStudentUnitaryCreateRole,
 } from '../../utils/createUserRoleOptions.js';
-import { MarkdownTextarea } from '../MarkdownTextarea.jsx';
+import { MarkdownTextarea } from '../../shared/richtext/MarkdownTextarea.jsx';
 import { brandText } from '../../shared/brand/brandText.js';
 
 /**

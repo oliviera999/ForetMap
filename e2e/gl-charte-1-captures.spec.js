@@ -66,7 +66,7 @@ function authDeLEleve(eleve) {
 /** Un onglet de la barre du compte, puis un sous-onglet s'il est donné. */
 async function ouvrir(page, onglet, sousOnglet = null) {
   await page
-    .getByRole('tablist', { name: 'Navigation Gnomes et Licornes' })
+    .getByRole('tablist', { name: 'Navigation du jeu' })
     .getByRole('tab', { name: onglet })
     .first()
     .click();

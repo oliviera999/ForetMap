@@ -8,11 +8,11 @@ import { getDefaultAvatarUrl, getStudentAvatarUrl } from '../utils/avatar';
 import { getRoleTerms } from '../utils/n3-terminology';
 import { StudentAvatar } from './student-avatar';
 import { DefaultAvatarCredit } from './DefaultAvatarCredit.jsx';
+import { estimateDataUrlBytes } from '../shared/platform/dataUrlBytes.js';
 import { compressImageWithPreset } from '../shared/platform/image';
-import { MarkdownTextarea } from './MarkdownTextarea.jsx';
+import { MarkdownTextarea } from '../shared/richtext/MarkdownTextarea.jsx';
 import { TotpProfileSection } from './auth/TotpProfileSection.jsx';
 import {
-  estimateDataUrlBytes,
   deriveProfileTypeLabel,
   profileUpdateEndpoint,
   buildVisitMascotOptions,
@@ -66,7 +66,7 @@ import {
   IconUser,
   IconWarning,
 } from '../shared/icons.jsx';
-import { getPseudoExample } from '../shared/brand/brandNames.js';
+import { getPseudoExample } from '../shared/brand/pseudoExample.js';
 
 /**
  * « Mes badges » dans « Mes statistiques » : consultation (aucune célébration ici — elle a

@@ -336,8 +336,8 @@ Réglage admin associé : `gl.classes.team_templates` (json, portée admin) — 
 | POST | `/api/gl/mascots/packs/:id/assets` | `{ filename, mimeType?, dataBase64 }` | `gl.content.manage` — `400` si `:id` n'est pas un entier strictement positif, `404` si le pack n'existe pas (aucun fichier écrit) (P14, audit 30/11) |
 | DELETE | `/api/gl/mascots/packs/:id/assets/:filename` | — | `gl.content.manage` |
 | GET | `/api/gl/mascots/packs/:id/export.zip` | Archive ZIP portable (`variant: gl`) | `gl.content.manage` |
-| POST | `/api/gl/mascots/packs/import/analyze` | Dry-run import ZIP (JSON ou multipart) | `gl.content.manage` |
-| POST | `/api/gl/mascots/packs/import` | `{ mode: "create"\|"replace", target_pack_id?, chapterId?, name?, archive }` | `gl.content.manage` |
+| POST | `/api/gl/mascots/packs/import/analyze` | Dry-run import ZIP (JSON ou multipart) | `gl.content.manage` — `warnings` nomme les fichiers qui seraient écartés, `assetCount` compte les fichiers admis |
+| POST | `/api/gl/mascots/packs/import` | `{ mode: "create"\|"replace", target_pack_id?, chapterId?, name?, archive }` | `gl.content.manage` — fichiers admis : PNG, JPEG, WebP, GIF (extension **et** signature) et Rive (`.riv`) ; tout autre fichier est écarté et nommé dans `warnings`, l'import continue. `413` si un fichier dépasse la taille maximale d'un envoi (8 Mo par défaut, `FORETMAP_MAX_UPLOAD_BYTES`), `422` si une image est illisible : rien n'est alors créé ni remplacé (B15, audit du 20/12) |
 | GET | `/api/gl/mascots/sprite-library` | `?chapterId=` optionnel | `gl.content.manage` |
 | POST | `/api/gl/mascots/sprite-library` | `{ chapterId?, filename, mimeType?, dataBase64 }` | `gl.content.manage` |
 | DELETE | `/api/gl/mascots/sprite-library/:id` | — | `gl.content.manage` |
@@ -2947,7 +2947,7 @@ Contenus éditables du site (micro-CMS texte brut) :
 Mascottes de visite (public) :
 
 - **`ui.visit.mascot.allowed_ids`** — **retiré** (fusion catalogue / packs, étape 3). C'était une liste blanche d'identifiants : posée un jour, elle ignorait toute mascotte ajoutée ensuite, qui devenait invisible sans que rien ne le signale. **Être proposée aux visiteurs est désormais l'état de publication de la mascotte** (`is_published`, réglé au studio). La clé n'est plus dans le registre des réglages — **`PUT /api/settings/admin/ui.visit.mascot.allowed_ids` répond 400** — et la charge publique ne la porte plus. Une restriction héritée est reportée sur `is_published` **quand les migrations sont appliquées** (`npm run db:migrate` ; le démarrage du serveur ne les applique pas), puis effacée (`lib/visitMascotVisibility.js`).
-- **`ui.visit.mascot.default_id`** (chaîne, défaut **vide**) : mascotte par défaut, **globale à toutes les cartes**. Vide = mascotte livrée par défaut, résolue par le catalogue front (`src/utils/visitMascotCatalog.js`).
+- **`ui.visit.mascot.default_id`** (chaîne, défaut **vide**) : mascotte par défaut, **globale à toutes les cartes**. Vide = mascotte livrée par défaut, résolue par le catalogue front (`src/shared/mascot/visitMascotCatalog.js`).
 - **Aucune liste blanche d’identifiants côté serveur** : seule la **forme** de l’id est validée (`^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$`), si bien qu’un pack publié (`srv-…`) est autorisable et peut devenir la mascotte par défaut, exactement comme une mascotte livrée. Un id devenu obsolète n’est jamais réécrit en base : le front retombe sur la mascotte par défaut au rendu.
 - **Invariant** : la mascotte par défaut est toujours proposée — si elle manque à une liste restreinte, elle y est ajoutée à l’enregistrement.
 - Édition : panneau **« Mascottes de visite »** des réglages admin (vignettes animées, cases « proposée », choix du défaut). Ces deux clés sont retirées de la grille de réglages en texte libre.
@@ -3061,7 +3061,7 @@ Par défaut la section est repliée, comme les autres sections de la fiche. Le r
 permanente pour les sites qui travaillent beaucoup l’identification sur le terrain. Il ne crée
 aucun contenu : la section reste absente tant qu’aucun des trois champs de détermination n’est
 renseigné. Côté front, `ui.biodiv` est replié en `biodiv` par `mergePublicSettings`
-(`src/utils/appPublicSettings.js`), comme `ui.map` → `map`.
+(`src/shared/appPublicSettings.js`), comme `ui.map` → `map`.
 
 En plus du réglage de surface, chaque carte doit autoriser l'orientation via
 `PUT /api/settings/admin/maps/:id/georef` (`heading_up_enabled`, seulement si `gps_enabled`).
@@ -3287,7 +3287,7 @@ sur la carte est tracé en trait continu, comme celui des autres zones.
 
 - **Erreurs de validation exploitables** : pour les erreurs **400** `Pack JSON invalide`, le champ **`details`** contient les chemins de champs invalides (format Zod) afin de permettre un rendu inline dans le studio (`framesBase`, `stateFrames.*`, `stateAliases`, etc.).
 
-- **`clone_from_catalog_id`** : la liste des IDs acceptés est définie **côté serveur** (`routes/visit.js`, métadonnées catalogue / templates). Elle doit rester alignée avec le catalogue frontend **`src/utils/visitMascotCatalog.js`** (aperçu studio, libellés) ; en cas d’ID inconnu, la réponse **400** inclut **`allowed_catalog_ids`**.
+- **`clone_from_catalog_id`** : la liste des IDs acceptés est définie **côté serveur** (`routes/visit.js`, métadonnées catalogue / templates). Elle doit rester alignée avec le catalogue frontend **`src/shared/mascot/visitMascotCatalog.js`** (aperçu studio, libellés) ; en cas d’ID inconnu, la réponse **400** inclut **`allowed_catalog_ids`**.
 
 Contraintes importantes :
 

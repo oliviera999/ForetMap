@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import VisitMapMascotRenderer from '../VisitMapMascotRenderer.jsx';
-import { VISIT_MASCOT_STATE } from '../../utils/visitMascotState.js';
+import VisitMapMascotRenderer from '../../shared/mascot/VisitMapMascotRenderer.jsx';
+import { VISIT_MASCOT_STATE } from '../../shared/mascot/visitMascotState.js';
 import { registryMascotIds, findOrphanMascotIds } from '../../utils/visitMascotAdminSelection.js';
 import useVisitMascotCatalogExtras, {
   invalidateVisitMascotCatalogExtras,

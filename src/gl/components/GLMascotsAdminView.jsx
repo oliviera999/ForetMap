@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 // Styles admin/MJ : extraits de gl-theme.css, livrés avec le chunk lazy de cette vue.
 import '../styles/gl-admin.css';
 import { apiGL } from '../services/apiGL.js';
+import { brandText } from '../../shared/brand/brandText.js';
 import { GLMascotRenderer } from './GLMascotRenderer.jsx';
 import { GL_MASCOT_STATE } from '../hooks/useGLMascotStateMachine.js';
 import { GLButton } from './ui/GLButton.jsx';
@@ -122,13 +123,15 @@ export function GLMascotsAdminView({ gameState, onReloadGame }) {
     return mascots.filter((m) => (typeFilter === 'all' ? true : m.type === typeFilter));
   }, [mascots, typeFilter]);
 
+  const studio = brandText('studio {app}', 'studio');
+
   return (
     <section className="gl-panel">
       <h2>Gestion mascottes</h2>
       <p>
-        Catalogue = packs mascotte <strong>publiés</strong> au studio ForêtMap. Publier ou dépublier
-        un pack au studio suffit à le faire apparaître ou disparaître ici. Sélectionnez une équipe
-        puis assignez une mascotte ; « Tous » montre aussi les packs sans peuple.
+        Catalogue = packs mascotte <strong>publiés</strong> au {studio}. Publier ou dépublier un
+        pack au studio suffit à le faire apparaître ou disparaître ici. Sélectionnez une équipe puis
+        assignez une mascotte ; « Tous » montre aussi les packs sans peuple.
       </p>
       {error ? <p className="gl-error">{error}</p> : null}
       {info ? <p className="gl-info">{info}</p> : null}
@@ -231,8 +234,7 @@ export function GLMascotsAdminView({ gameState, onReloadGame }) {
 
       {mascots.length === 0 ? (
         <p className="gl-hint">
-          Aucun pack mascotte publié : créez et publiez des packs au studio ForêtMap (Visite →
-          Mascottes).
+          Aucun pack mascotte publié : créez et publiez des packs au {studio} (Visite → Mascottes).
         </p>
       ) : null}
     </section>

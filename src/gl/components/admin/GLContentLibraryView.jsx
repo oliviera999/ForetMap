@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { brandText } from '../../../shared/brand/brandText.js';
 import { apiGL } from '../../services/apiGL.js';
 import { apiGLMultipart, formatBytesLabel } from '../../services/apiGLUpload.js';
 import {
@@ -15,7 +16,8 @@ import { GLContentLibraryAnalysisTable } from './GLContentLibraryAnalysisTable.j
 import { GLContentLibraryConsultSection } from './content-library/GLContentLibraryConsultSection.jsx';
 import { GLContentLibraryFileList } from './content-library/GLContentLibraryFileList.jsx';
 import { GLContentLibraryImportActions } from './content-library/GLContentLibraryImportActions.jsx';
-import { canUseClipboard, createFileRow, entryKey } from '../../utils/glContentLibraryDisplay.js';
+import { canUseClipboard } from '../../../shared/platform/clipboardText.js';
+import { createFileRow, entryKey } from '../../utils/glContentLibraryDisplay.js';
 
 const TINY_PNG_DATA_URL =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO6pJkQAAAAASUVORK5CYII=';
@@ -338,9 +340,9 @@ export function GLContentLibraryView({ onOpenSubTab }) {
   return (
     <div className="gl-content-library">
       <p className="gl-hint">
-        Médiathèque Gnomes &amp; Licornes (images, audio, vidéo) et imports catalogue G&amp;L
-        (XLSX). Cloisonnée : séparée de la médiathèque ForetMap. L’analyse classe les fichiers sans
-        écrire en base ; l’application est explicite.
+        {brandText('Médiathèque {gl}', 'Médiathèque du jeu')} (images, audio, vidéo) et imports
+        catalogue (XLSX). Cloisonnée : séparée de la médiathèque {brandText('de {app}', 'du site')}.
+        L’analyse classe les fichiers sans écrire en base ; l’application est explicite.
       </p>
       <p className="gl-content-library__limits-banner">{limitsBanner}</p>
       {err ? <p className="gl-error">{err}</p> : null}

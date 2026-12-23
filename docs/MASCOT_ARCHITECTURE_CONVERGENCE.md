@@ -131,7 +131,7 @@ clé mal formée (ex. camelCase) reste rejetée — rétrocompatibilité des tes
 
 ### Étape 3 — Moteur de comportement unifié (M) ✅ réalisée
 
-Module partagé `src/utils/mascotBehaviorEngine.js` : `resolveTriggerAction(entry, trigger) → action`
+Module partagé `src/shared/mascot/mascotBehaviorEngine.js` : `resolveTriggerAction(entry, trigger) → action`
 (`{ state, durationMs, dialog, everyMs }`), `getAmbientActions` / `getTapActions`, et
 `runBehaviorAction(action, { playState, showDialog })` exécuté via les primitives du produit.
 Clients : visite (`useAmbientMascotBehavior` + tap) **et** GL (`useGLBoardAmbientBehavior`, par
@@ -192,7 +192,7 @@ dupliquée (construction manuelle de `stateFrames`/`customStates`, defaults re-c
 
 ### Étape 7 — Runtime commun (L, risque élevé) ✅ réalisée
 
-Hook partagé **`src/hooks/useMascotTransientState.js`** : factorise la mécanique « état transitoire
+Hook partagé **`src/shared/mascot/useMascotTransientState.js`** : factorise la mécanique « état transitoire
 
 - timeout + garde anti-idle » en un primitif **paramétré par arité** via une _clé_ — le runtime
   **mono** (`useVisitMascotStateMachine`, `triggerMascotTransientState`) utilise une **clé fixe** ;
@@ -209,7 +209,7 @@ visite, localStorage de l'id mascotte, aperçu/reset ; côté GL `walking`/`happ
 `snapCenter`, timers de déplacement (`moveTeamTo`/`moveTeamAlongPath`), ambiant per-équipe
 (`useGLBoardAmbientBehavior`) et états personnalisés (`GLBoardMascot`). La logique transitoire
 dupliquée (refs de timeout, garde, clamp) disparaît des deux runtimes. Couvert par
-`tests-ui/hooks/useMascotTransientState.test.js` + les suites existantes (mono/GL/ambiant) restées
+`tests-ui/shared/useMascotTransientState.test.js` + les suites existantes (mono/GL/ambiant) restées
 vertes.
 
 ### Étape 8 — Registre unifié de **sélection** (S/M) ✅ réalisée
@@ -219,7 +219,7 @@ inventorié : **« quelle mascotte, pour qui, où »** — la couche sélection/
 l'essentiel de la confusion côté exploitation.
 
 Constat avant ce lot : la liste des mascottes existait en **quatre exemplaires** (catalogue
-`src/utils/visitMascotCatalog.js`, son miroir `lib/visit-pack/`, `KNOWN_VISIT_MASCOT_IDS` dans
+`src/shared/mascot/visitMascotCatalog.js`, son miroir `lib/visit-pack/`, `KNOWN_VISIT_MASCOT_IDS` dans
 `lib/settings.js`, `DEFAULT_VISIT_MASCOT_ALLOWED_IDS` dans `src/constants/app-runtime.js`), et
 elles avaient **divergé** (`gnome1` présent au catalogue, absent des listes → mascotte
 inatteignable par l'UI). Les packs publiés vivaient à côté du système : jamais filtrés par la

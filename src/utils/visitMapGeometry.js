@@ -1,9 +1,9 @@
-import { parseZonePoints } from './zoneGeometry.js';
+import { parsePctPolygonPoints as parseZonePoints } from '../shared/pct-map/pctPolygon.js';
 
 /**
  * Points d'un polygone zone visite / carte (JSON), en pourcentages 0–100.
- * @deprecated Alias historique de {@link parseZonePoints} (`zoneGeometry.js`, module
- *   fédérateur §5.3). Conservé pour ne casser aucun importateur.
+ * @deprecated Alias historique de `parsePctPolygonPoints` (`src/shared/pct-map/pctPolygon.js`).
+ *   Conservé pour ne casser aucun importateur.
  * @type {typeof parseZonePoints}
  */
 export const parseVisitZonePoints = parseZonePoints;

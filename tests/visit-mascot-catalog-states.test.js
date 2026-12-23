@@ -27,11 +27,11 @@ const path = require('node:path');
 const PUBLIC_ROOT = path.join(__dirname, '..', 'public');
 
 async function loadCatalog() {
-  return import('../src/utils/visitMascotCatalog.js');
+  return import('../src/shared/mascot/visitMascotCatalog.js');
 }
 
 async function loadStates() {
-  return import('../src/utils/visitMascotState.js');
+  return import('../src/shared/mascot/visitMascotState.js');
 }
 
 /** Config d'animation d'une entrée, quel que soit son renderer. */

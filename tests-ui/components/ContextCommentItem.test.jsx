@@ -5,7 +5,7 @@ vi.mock('../../src/components/MarkdownContent.jsx', () => ({
   MarkdownContent: ({ children, className }) => <div className={className}>{children}</div>,
 }));
 
-vi.mock('../../src/components/attachment-images-picker', () => ({
+vi.mock('../../src/shared/components/AttachmentImagesPicker.jsx', () => ({
   UserContentImagesGrid: ({ urls }) => <div data-testid="images-grid">{(urls || []).length}</div>,
 }));
 

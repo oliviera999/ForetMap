@@ -1,4 +1,5 @@
 import { GLContentPage } from './GLContentPage.jsx';
+import { brandText } from '../../shared/brand/brandText.js';
 
 export function GLWorldView({
   auth,
@@ -10,7 +11,7 @@ export function GLWorldView({
   return (
     <GLContentPage
       slug="world"
-      fallbackTitle="Le monde de Gnomes & Licornes"
+      fallbackTitle={brandText('Le monde de {gl}', 'Le monde du jeu')}
       auth={auth}
       brandSlots={brandSlots}
       onNavigateTab={onNavigateTab}

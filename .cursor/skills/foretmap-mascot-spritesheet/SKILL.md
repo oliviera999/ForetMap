@@ -20,13 +20,13 @@ description: Méthode pour intégrer une mascotte en spritesheet (atlas, frameWi
 ## Intégration technique
 
 1. Déposer l’asset dans `public/assets/mascots/<mascot-id>/`.
-2. Déclarer la mascotte dans `src/utils/visitMascotCatalog.js`:
+2. Déclarer la mascotte dans `src/shared/mascot/visitMascotCatalog.js`:
    - `renderer: 'spritesheet'`
    - `spritesheet.src`
    - `frameWidth`, `frameHeight`
    - `stateFrames`
    - `stateAliases` si nécessaire
-3. Vérifier le rendu dans `src/components/VisitMapMascotSpritesheet.jsx`.
+3. Vérifier le rendu dans `src/shared/mascot/VisitMapMascotSpritesheet.jsx`.
 4. Vérifier la preview dans `src/hooks/useVisitMascotStateMachine.js` + `src/components/visit-views.jsx`.
 
 ## Exemple de table d’états

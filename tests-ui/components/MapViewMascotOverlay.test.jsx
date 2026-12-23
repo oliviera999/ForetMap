@@ -1,7 +1,7 @@
 import { describe, test, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 
-vi.mock('../../src/components/VisitMapMascotRenderer.jsx', () => ({
+vi.mock('../../src/shared/mascot/VisitMapMascotRenderer.jsx', () => ({
   default: ({ mascotId, mascotState }) => (
     <div data-testid="mascot-renderer" data-mascot-id={mascotId} data-state={mascotState} />
   ),

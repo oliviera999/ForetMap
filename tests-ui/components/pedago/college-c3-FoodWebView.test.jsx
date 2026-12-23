@@ -30,7 +30,7 @@ vi.mock('../../../src/contexts/PedagoSessionContext.jsx', () => ({
   usePedagoSessionContext: () => session.current,
 }));
 
-vi.mock('../../../src/components/pedago/FoodWebGraph.jsx', () => ({
+vi.mock('../../../src/shared/food-web/FoodWebGraph.jsx', () => ({
   FoodWebGraph: ({
     items = [],
     highlightPlantIds = null,

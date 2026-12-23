@@ -1,5 +1,5 @@
 import { AutoSaveStatus } from '../../shared/components/AutoSaveStatus.jsx';
-import { MediaLibraryMenu } from '../../components/MediaLibraryMenu.jsx';
+import { MediaLibraryMenu } from '../../shared/components/MediaLibraryMenu.jsx';
 import { GLButton } from './ui/GLButton.jsx';
 import {
   readZoneMusicUrls,

@@ -10,7 +10,7 @@ import {
   resolveMascotFraming,
   mascotExpressionToState,
 } from '../../src/utils/mascotExpressions.js';
-import { VISIT_MASCOT_STATE } from '../../src/utils/visitMascotState.js';
+import { VISIT_MASCOT_STATE } from '../../src/shared/mascot/visitMascotState.js';
 
 describe('mascotExpressions', () => {
   test('les 8 expressions du plan sont présentes et ordonnées', () => {

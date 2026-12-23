@@ -10,7 +10,7 @@ import {
 import {
   getEffectiveDialogProfile,
   pickRandomDialogLine,
-} from '../utils/visitMascotDialogApply.js';
+} from '../shared/mascot/visitMascotDialogApply.js';
 import { IconClose } from '../shared/icons.jsx';
 import { brandText } from '../shared/brand/brandText.js';
 

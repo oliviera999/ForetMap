@@ -11,7 +11,7 @@ const apiGLMock = vi.fn(async () => ({ items: [] }));
 vi.mock('../../src/gl/services/apiGL.js', () => ({
   apiGL: (...args) => apiGLMock(...args),
 }));
-vi.mock('../../src/components/pedago/FoodWebGraph.jsx', () => ({
+vi.mock('../../src/shared/food-web/FoodWebGraph.jsx', () => ({
   // E28 — le graphe factice expose « Voir la fiche » sur l'espèce 12 (biome « mare »).
   FoodWebGraph: ({ onOpenPlant }) => (
     <div data-testid="food-web-graph">

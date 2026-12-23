@@ -91,7 +91,7 @@ describe('apiGL', () => {
     });
 
     await expect(apiGL('/api/gl/content/world')).rejects.toMatchObject({
-      message: 'Session expirée — reconnectez-vous à Gnomes & Licornes.',
+      message: 'Session expirée — reconnectez-vous.',
       status: 401,
       sessionExpired: true,
     });

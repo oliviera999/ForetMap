@@ -1,4 +1,4 @@
-import { DialogShell } from '../DialogShell';
+import { DialogShell } from '../../shared/components/DialogShell.jsx';
 import { useDialogA11y } from '../../shared/platform/useDialogA11y';
 
 /**

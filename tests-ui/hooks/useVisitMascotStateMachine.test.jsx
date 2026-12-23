@@ -2,7 +2,7 @@
 import { describe, test, expect, beforeEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import useVisitMascotStateMachine from '../../src/hooks/useVisitMascotStateMachine.js';
-import { VISIT_MASCOT_STORAGE_KEY } from '../../src/utils/visitMascotCatalog.js';
+import { VISIT_MASCOT_STORAGE_KEY } from '../../src/shared/mascot/visitMascotCatalog.js';
 
 const PACK_EXTRAS = [
   {

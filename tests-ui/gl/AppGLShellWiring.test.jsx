@@ -127,9 +127,7 @@ describe('AppGL — montage du compte d’un élève (barre et commandes)', () =
     const barre = await screen.findByRole('banner');
     expect(barre).toBeInTheDocument();
     await waitFor(() =>
-      expect(
-        within(barre).getByRole('tablist', { name: 'Navigation Gnomes et Licornes' }),
-      ).toBeInTheDocument(),
+      expect(within(barre).getByRole('tablist', { name: 'Navigation du jeu' })).toBeInTheDocument(),
     );
     expect(within(barre).getByText('lea30753')).toBeInTheDocument();
   });

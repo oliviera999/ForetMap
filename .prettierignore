@@ -16,6 +16,9 @@ data/
 public/
 lib/visit-pack/
 lib/gl-pack/
+# Manifestes de trames générés par mascot-pack-validate --generate-js (couverts par `data/` jusqu'à
+# leur déplacement depuis src/data/).
+src/shared/mascot/*-cut-manifest.js
 # Packs mascotte générés par build_*.py (sortie déterministe, non formatée Prettier)
 tools/mascot-packs/*/pack.json
 tools/mascot-packs/*/manifest.json

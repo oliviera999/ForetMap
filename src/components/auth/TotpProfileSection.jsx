@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useState } from 'react';
-import { BackupCodesPanel, TotpEnrollment } from './TotpChallenge.jsx';
+import { BackupCodesPanel, TotpEnrollment } from '../../shared/auth/TotpChallenge.jsx';
 
 /** Profils soumis connus du navigateur (le serveur fait foi, via `/api/auth/totp/status`). */
 const SUBJECT_ROLE_SLUGS = ['admin', 'prof'];

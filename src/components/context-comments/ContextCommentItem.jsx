@@ -1,5 +1,5 @@
 import { formatDateTimeFr } from '../../shared/platform/datetime-fr';
-import { UserContentImagesGrid } from '../attachment-images-picker';
+import { UserContentImagesGrid } from '../../shared/components/AttachmentImagesPicker.jsx';
 import { MarkdownContent } from '../MarkdownContent.jsx';
 
 /**

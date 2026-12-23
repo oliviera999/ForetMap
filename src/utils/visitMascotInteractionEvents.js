@@ -3,11 +3,11 @@
  * Alignées sur les déclenchements historiques dans visit-views.jsx.
  */
 import { z } from 'zod';
-import { VISIT_MASCOT_STATE } from './visitMascotState.js';
+import { VISIT_MASCOT_STATE } from '../shared/mascot/visitMascotState.js';
 import {
   VISIT_MASCOT_INTERACTION_EVENT,
   VISIT_MASCOT_INTERACTION_EVENT_KEYS,
-} from './visitMascotInteractionEventIds.js';
+} from '../shared/mascot/visitMascotInteractionEventIds.js';
 
 export { VISIT_MASCOT_INTERACTION_EVENT, VISIT_MASCOT_INTERACTION_EVENT_KEYS };
 

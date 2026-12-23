@@ -44,11 +44,12 @@ import { resolveBoardFocusSettings } from '../../utils/glBoardFocus.js';
 import { GLAuthView } from '../GLAuthView.jsx';
 import { AppStatusSticky } from '../../../shared/components/AppStatusSticky.jsx';
 import { GLTopBar, GL_TAB_ID_PREFIX, GL_TABPANEL_ID_PREFIX } from '../GLTopBar.jsx';
-import { useGlCompactNav } from '../../hooks/useGlCompactNav.js';
+import { MEDIA } from '../../../shared/breakpoints.js';
+import { useMediaQuery } from '../../../shared/hooks/useMediaQuery.js';
 import { useGlModeSeance } from '../../utils/glModeSeance.js';
 import { useGLOverlays } from '../../hooks/useGLOverlays.js';
 import { GLMapView } from '../GLMapView.jsx';
-import { DialogShell } from '../../../components/DialogShell.jsx';
+import { DialogShell } from '../../../shared/components/DialogShell.jsx';
 import { useGLSpellCast } from '../../hooks/useGLSpellCast.js';
 // Onglets d'un compte, projection et panneaux par-dessus la table : chargés à la demande (lot
 // allege-2, `DEC-155`) ; la tablette d'équipe n'en a pas besoin pour afficher son plateau.
@@ -206,7 +207,7 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
   const kioskMode = demoActive && demoMode.kiosk;
   const guestDemoProfile = demoActive ? demoMode.profile : null;
   const [kioskAttract, setKioskAttract] = useState(() => demoMode.kiosk);
-  const compactNav = useGlCompactNav();
+  const compactNav = useMediaQuery(MEDIA.phone);
   // Console du prof : l'écran « Jouer le tour » réduit la barre du haut à une ligne.
   const modeSeance = useGlModeSeance();
   const learningProgress = useGlLearningProgress(isGuest ? null : token);

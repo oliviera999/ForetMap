@@ -224,8 +224,8 @@ process.stdout.write(JSON.stringify({
 });
 
 /*
- * Garde : aucun nom de marque écrit en dur dans un texte du front (`src/**`, hors `src/gl/**`
- * traité à part). Un nom affiché passe par `src/shared/brand/`.
+ * Garde : aucun nom de marque écrit en dur dans un texte du front (`src/**`). Un nom affiché
+ * passe par `src/shared/brand/`.
  *
  * Le balayage lit l'arbre syntaxique, pas le texte brut : seuls comptent les chaînes, les
  * gabarits et le texte JSX. Les commentaires, les imports et les noms de variables sont donc
@@ -235,6 +235,8 @@ process.stdout.write(JSON.stringify({
 const SOFTWARE_NAME_RE = /Foret ?Map|[Ff]orêt ?[Mm]ap|FORÊT ?MAP/;
 const ORG_NAME_RE = /lyautey/i;
 const GAME_NAME_RE = /Gnomes|G&L/;
+/** Dans `src/gl/`, « Gnomes » seul est un peuple : seul le nom entier du jeu y est visé. */
+const GAME_NAME_IN_GL_RE = /Gnomes (?:&|et) Licornes|G&L/;
 
 /** Préfixe des messages de console, lus par les développeurs seulement. */
 const CONSOLE_PREFIX_RE = /^\[ForetMap\] /;
@@ -294,8 +296,8 @@ const BRAND_LITERAL_EXCEPTIONS = [
 ];
 
 /**
- * Nom du jeu encore en dur hors de `src/gl/**`, en nombre de chaînes par fichier. À traiter
- * avec les textes G&L (vague B du chantier « audit shared — la suite ») : ne fait que baisser.
+ * Nom du jeu encore en dur, en nombre de chaînes par fichier. `src/gl/**` n'en a plus (vague B
+ * du chantier « audit shared — la suite ») : ne fait que baisser.
  */
 const GAME_NAME_BACKLOG = {
   'src/components/MascotPackMetaSection.jsx': 1,
@@ -310,11 +312,11 @@ const GAME_NAME_BACKLOG = {
   'src/utils/moodleAdminReport.js': 1,
 };
 
-/** Fichiers JS/JSX de `dir`, chemins relatifs à la racine, `src/gl/` exclu. */
+/** Fichiers JS/JSX de `dir`, chemins relatifs à la racine. */
 function listFrontSources(dir = 'src') {
   return fs.readdirSync(path.join(REPO_ROOT, dir), { withFileTypes: true }).flatMap((entry) => {
     const relative = `${dir}/${entry.name}`;
-    if (entry.isDirectory()) return relative === 'src/gl' ? [] : listFrontSources(relative);
+    if (entry.isDirectory()) return listFrontSources(relative);
     return /\.jsx?$/.test(entry.name) ? [relative] : [];
   });
 }
@@ -381,7 +383,7 @@ test('le balayage voit chaînes, gabarits et JSX, pas les commentaires ni les im
   }
 });
 
-test('src/** (hors G&L) : ni le logiciel ni l’établissement ne sont écrits en dur', () => {
+test('src/** : ni le logiciel ni l’établissement ne sont écrits en dur', () => {
   const used = new Set();
   const offenders = [
     ...findBrandLiterals(SOFTWARE_NAME_RE),
@@ -409,9 +411,12 @@ test('src/** (hors G&L) : ni le logiciel ni l’établissement ne sont écrits e
   );
 });
 
-test('src/** (hors G&L) : le nom du jeu en dur ne gagne aucun fichier', () => {
+test('src/** : le nom du jeu en dur ne gagne aucun fichier', () => {
   const counts = {};
-  for (const { file } of findBrandLiterals(GAME_NAME_RE)) counts[file] = (counts[file] || 0) + 1;
+  for (const { file, text } of findBrandLiterals(GAME_NAME_RE)) {
+    if (file.startsWith('src/gl/') && !GAME_NAME_IN_GL_RE.test(text)) continue;
+    counts[file] = (counts[file] || 0) + 1;
+  }
   assert.deepStrictEqual(
     counts,
     GAME_NAME_BACKLOG,

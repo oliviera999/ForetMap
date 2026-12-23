@@ -1,5 +1,5 @@
 // Noyau partagé ForetMap / GL : primitives de l'édition riche
-// (`src/components/RichTextEditor.jsx`, `src/gl/components/ui/GLRichTextEditor.jsx`).
+// (`src/shared/richtext/RichTextEditor.jsx`, `src/gl/components/ui/GLRichTextEditor.jsx`).
 //
 // **Périmètre : la conversion, jamais le composant.** Les deux éditeurs gardent
 // leur JSX, leur barre d'outils et leur état — GL porte en plus l'insertion

@@ -1,19 +1,10 @@
 /**
  * Logique pure de l'éditeur « Mon profil » (StudentProfileEditor) :
  * libellé du type de profil, endpoint de mise à jour selon le compte,
- * options de sélection (mascotte), validation des champs et
- * estimation du poids d'un data URL d'avatar.
+ * options de sélection (mascotte) et validation des champs.
  */
-import { buildVisitMascotSelectionOptions } from './visitMascotCatalog.js';
+import { buildVisitMascotSelectionOptions } from '../shared/mascot/visitMascotCatalog.js';
 import { PSEUDO_RE, PSEUDO_INVALID_MSG } from './pseudoValidation';
-
-/** Poids approximatif (octets) du contenu d'un data URL base64. */
-export function estimateDataUrlBytes(dataUrl) {
-  const payload = String(dataUrl || '').split(',')[1] || '';
-  if (!payload) return 0;
-  const padding = payload.endsWith('==') ? 2 : payload.endsWith('=') ? 1 : 0;
-  return Math.floor((payload.length * 3) / 4) - padding;
-}
 
 /**
  * Libellé du type de profil affiché (admin / prof / élève selon la terminologie). Seul le

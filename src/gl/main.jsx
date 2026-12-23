@@ -35,7 +35,7 @@ import './styles/gl-base.css';
 import './styles/gl-theme.css';
 import { Suspense } from 'react';
 import { AppGL } from './AppGL.jsx';
-import { ErrorBoundary } from '../components/ErrorBoundary.jsx';
+import { ErrorBoundary } from '../shared/components/ErrorBoundary.jsx';
 import { isPrivacyNoticePath } from '../shared/privacy/privacyNoticePath.js';
 import { lazyScreen } from '../shared/lazyScreen.jsx';
 import { GLLoginFrame, GLShellLoading } from './components/app/GLLoginFrame.jsx';

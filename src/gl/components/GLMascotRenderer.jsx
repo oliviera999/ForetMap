@@ -1,4 +1,4 @@
-import VisitMapMascotRenderer from '../../components/VisitMapMascotRenderer.jsx';
+import VisitMapMascotRenderer from '../../shared/mascot/VisitMapMascotRenderer.jsx';
 import { GLMascotAvatar } from './GLMascotAvatar.jsx';
 import { useGLMascotCatalog } from '../context/GLMascotCatalogContext.jsx';
 

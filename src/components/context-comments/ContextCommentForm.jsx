@@ -1,5 +1,5 @@
-import { AttachmentImagesPicker } from '../attachment-images-picker';
-import { MarkdownTextarea } from '../MarkdownTextarea.jsx';
+import { AttachmentImagesPicker } from '../../shared/components/AttachmentImagesPicker.jsx';
+import { MarkdownTextarea } from '../../shared/richtext/MarkdownTextarea.jsx';
 
 /**
  * Formulaire de saisie d'un commentaire contextuel (feuille prop-driven).

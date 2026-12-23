@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { VISIT_MASCOT_STATE } from '../../utils/visitMascotState.js';
+import { VISIT_MASCOT_STATE } from '../../shared/mascot/visitMascotState.js';
 
 export const GL_MASCOT_STATE = {
   IDLE: VISIT_MASCOT_STATE.IDLE,

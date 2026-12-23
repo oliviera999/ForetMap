@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { apiGL } from '../../services/apiGL.js';
+import { GL_MONDE_TAB } from '../../constants/app-runtime.js';
 import { AutoSaveStatus } from '../../../shared/components/AutoSaveStatus.jsx';
-import { useAppDialogs } from '../../../shared/components/AppDialogsProvider.jsx';
-import { useDebouncedAutoSave } from '../../../shared/hooks/useDebouncedAutoSave.js';
+import { useAutoSavedAdminDocument } from '../../../shared/hooks/useAutoSavedAdminDocument.js';
 import { GLButton } from '../ui/GLButton.jsx';
 import { GLField } from '../ui/GLField.jsx';
 import { GLInput } from '../ui/GLInput.jsx';
@@ -15,7 +15,7 @@ const TAB_LABELS = {
   'tab:maps': 'Cartes',
   'tab:nature': 'La nature',
   'tab:adventure': "L'aventure",
-  'tab:monde-gl': 'Le monde G&L',
+  'tab:monde-gl': GL_MONDE_TAB.label,
   'tab:joueurs': 'Les joueurs',
   'tab:ecosystemes': 'Écosystèmes',
   'tab:biodiversite': 'Biodiversité',
@@ -40,32 +40,24 @@ const TAB_LABELS = {
 };
 
 export function GLHelpContentAdminPanel() {
-  const { confirm } = useAppDialogs();
-  // `null` tant que le chargement n'a pas abouti — et non un brouillon vide. Un GET en
-  // échec laissait sinon un formulaire éditable rempli de valeurs par défaut, avec
-  // l'enregistrement automatique armé : une frappe suffisait à écrire ces défauts en base
-  // et à effacer les bulles d'aide personnalisées.
-  const [draft, setDraft] = useState(null);
   const [activeKey, setActiveKey] = useState('tab:maps');
-  const [loadRevision, setLoadRevision] = useState(0);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [info, setInfo] = useState('');
-
-  async function load() {
-    setError('');
-    const data = await apiGL('/api/gl/admin/content/help');
-    setDraft(data || { entries: {} });
-    setLoadRevision((value) => value + 1);
-    const keys = Object.keys(data?.entries || {});
-    if (keys.length && !keys.includes(activeKey)) {
-      setActiveKey(keys[0]);
-    }
-  }
-
-  useEffect(() => {
-    load().catch((err) => setError(err.message || 'Chargement impossible'));
-  }, []);
+  const { draft, setDraft, busy, error, info, saveStatus, saveError, reload, resetDefaults } =
+    useAutoSavedAdminDocument({
+      request: apiGL,
+      path: '/api/gl/admin/content/help',
+      parse: (data) => data || { entries: {} },
+      reloadAfterReset: true,
+      onLoaded: (loaded) => {
+        const keys = Object.keys(loaded.entries || {});
+        if (keys.length && !keys.includes(activeKey)) setActiveKey(keys[0]);
+      },
+      onChanged: invalidateGlHelpConfigCache,
+      messages: {
+        saved: 'Bulles d’aide GL enregistrées.',
+        reset: 'Textes réinitialisés.',
+        confirmReset: () => 'Réinitialiser tous les textes d’aide GL aux valeurs par défaut ?',
+      },
+    });
 
   function updateEntry(key, patch) {
     setDraft((prev) => ({
@@ -75,43 +67,6 @@ export function GLHelpContentAdminPanel() {
         [key]: { ...prev.entries[key], ...patch },
       },
     }));
-  }
-
-  const persistHelp = useCallback(async () => {
-    await apiGL('/api/gl/admin/content/help', 'PUT', draft);
-    invalidateGlHelpConfigCache();
-    setInfo('Bulles d’aide GL enregistrées.');
-    return draft;
-  }, [draft]);
-
-  const { status: saveStatus, error: saveError } = useDebouncedAutoSave({
-    value: draft,
-    resetKey: loadRevision,
-    enabled: draft != null,
-    onSave: persistHelp,
-  });
-
-  async function resetDefaults() {
-    if (
-      !(await confirm({
-        message: 'Réinitialiser tous les textes d’aide GL aux valeurs par défaut ?',
-        confirmLabel: 'Réinitialiser',
-        danger: true,
-      }))
-    )
-      return;
-    setBusy(true);
-    setError('');
-    try {
-      await apiGL('/api/gl/admin/content/help/reset', 'POST');
-      invalidateGlHelpConfigCache();
-      setInfo('Textes réinitialisés.');
-      await load();
-    } catch (err) {
-      setError(err.message || 'Réinitialisation impossible');
-    } finally {
-      setBusy(false);
-    }
   }
 
   // Tant que le chargement n'a pas abouti, on n'affiche pas de formulaire : mieux vaut une
@@ -126,10 +81,7 @@ export function GLHelpContentAdminPanel() {
           <p className="gl-hint">Chargement…</p>
         )}
         {error ? (
-          <GLButton
-            type="button"
-            onClick={() => load().catch((err) => setError(err.message || 'Chargement impossible'))}
-          >
+          <GLButton type="button" onClick={reload}>
             Réessayer
           </GLButton>
         ) : null}

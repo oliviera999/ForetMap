@@ -7,7 +7,7 @@ vi.mock('../../src/gl/services/apiGL.js', () => ({
 }));
 // Le moteur de rendu partagé avec ForêtMap n'est pas éprouvé ici : on note seulement qu'il est
 // choisi (le pack), plutôt que l'avatar de repli G&L.
-vi.mock('../../src/components/VisitMapMascotRenderer.jsx', () => ({
+vi.mock('../../src/shared/mascot/VisitMapMascotRenderer.jsx', () => ({
   default: ({ mascotId }) => <div data-testid="pack-renderer" data-mascot-id={mascotId} />,
 }));
 

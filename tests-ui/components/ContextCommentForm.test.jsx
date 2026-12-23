@@ -3,14 +3,14 @@ import { render, screen, fireEvent } from '@testing-library/react';
 
 // MarkdownTextarea est un éditeur riche (contentEditable) : réduit à un textarea simple
 // pour isoler le câblage du formulaire (l'éditeur riche est testé ailleurs).
-vi.mock('../../src/components/MarkdownTextarea.jsx', () => ({
+vi.mock('../../src/shared/richtext/MarkdownTextarea.jsx', () => ({
   MarkdownTextarea: ({ value, onChange, placeholder }) => (
     <textarea value={value} onChange={onChange} placeholder={placeholder} />
   ),
 }));
 
 // AttachmentImagesPicker dépend de services réseau : réduit à un marqueur inerte.
-vi.mock('../../src/components/attachment-images-picker', () => ({
+vi.mock('../../src/shared/components/AttachmentImagesPicker.jsx', () => ({
   AttachmentImagesPicker: () => <div data-testid="images-picker" />,
 }));
 

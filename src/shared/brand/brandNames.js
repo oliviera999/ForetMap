@@ -54,16 +54,6 @@ export function getBuildBrand() {
   return names;
 }
 
-/** Pseudo donné en exemple dans les formulaires : `momo_` suivi de l'établissement. */
-export function getPseudoExample() {
-  const suffix = getBuildBrand()
-    .orgShortName.normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .toLowerCase()
-    .match(/[a-z0-9]+/g);
-  return ['momo', ...(suffix || [])].join('_');
-}
-
 /** Nom de l'établissement, ou chaîne vide. Raccourci du cas d'usage le plus fréquent. */
 export function getBrandOrgName() {
   return getBuildBrand().orgName;

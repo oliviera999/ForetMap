@@ -12,7 +12,7 @@ export async function downloadGlFile(path, filename) {
     resolveUrl: withAppBase,
     getToken: getGlToken,
     messages: {
-      unauthorized: 'Session expirée — reconnectez-vous à Gnomes & Licornes.',
+      unauthorized: 'Session expirée — reconnectez-vous.',
       forbidden: 'Permission insuffisante (gl.content.manage requis).',
       notFound: 'Route introuvable — déployez la dernière version du serveur (modèles XLSX GL).',
     },

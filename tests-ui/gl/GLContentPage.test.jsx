@@ -42,7 +42,7 @@ describe('GLContentPage', () => {
   });
 
   test('401 : boutons Réessayer et Se reconnecter', async () => {
-    const err = new Error('Session expirée — reconnectez-vous à Gnomes & Licornes.');
+    const err = new Error('Session expirée — reconnectez-vous.');
     err.status = 401;
     apiGlMock.mockRejectedValue(err);
 

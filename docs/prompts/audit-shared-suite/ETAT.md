@@ -18,37 +18,37 @@ Tenu par la session orchestratrice, sur la branche d'intégration de la vague en
 
 ## Lots
 
-| Lot                        | Vague | État                                 | Branche                  | Base de test                    | Rapport (résumé)                                                                                 |
-| -------------------------- | ----- | ------------------------------------ | ------------------------ | ------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `a-tests-base`             | A     | fusionné dans l'intégration          | `claude/a-tests-base`    | `foretmap_test_a_tests_base`    | 10 fichiers de tâches et `gl-brand-images` isolés ; base + 600 tâches : 16 échecs avant, 0 après |
-| `a-identite`               | A     | fusionné dans l'intégration          | `claude/a-identite`      | `foretmap_test_a_identite`      | une identité, une lecture OAuth, un décodeur ; aucun changement de comportement                  |
-| `a-front`                  | A     | fusionné dans l'intégration          | `claude/a-front`         | `foretmap_test_a_front`         | 7 correctifs, 15 tests qui échouent sur l’ancien code ; contre-preuve refaite                    |
-| `a-marque`                 | A     | fusionné dans l'intégration          | `claude/a-marque`        | `foretmap_test_a_marque`        | 52 chaînes sorties du code, garde étendue à `src/` hors G&L ; budget inchangé                    |
-| `a-serveur`                | A     | fusionné dans l'intégration          | `claude/a-serveur`       | `foretmap_test_a_serveur`       | B19, B21, F4 confirmés ; 11 tests échouent sur l’ancien code, 33 passent ; contre-preuve refaite |
-| `a-paires`                 | A     | fusionné dans l'intégration          | `claude/a-paires`        | `foretmap_test_a_paires`        | 8 paires générées (42 → 50 miroirs), 291 554 comparaisons sans écart ; suite complète 0 échec    |
-| `a-factorisation`          | A     | fusionné dans l'intégration          | `claude/a-factorisation` | `foretmap_test_a_factorisation` | F1, F2, F3, F5, F6, F7 ; ancien et nouveau code comparés sans écart ; suite complète 0 échec     |
-| `a-mot-de-passe`           | A     | fusionné dans l'intégration          | `claude/a-mot-de-passe`  | `foretmap_test_a_mot_de_passe`  | ajouté le 23/12 à la demande d'Oliv ; à UTC+1, 9 tests sur 13 échouent avant, 0 après            |
-| `a-fuseaux`                | A     | fusionné dans l'intégration          | `claude/a-fuseaux`       | `foretmap_test_a_fuseaux`       | ajouté le 23/12 à la demande d'Oliv ; à UTC+1, 6 tests sur 14 échouent avant, 0 après            |
-| `a-cliquet`                | A     | fusionné dans l'intégration          | `claude/a-cliquet`       | aucune                          | connexion ForêtMap JS 512 → 511 Ko, connexion G&L CSS 228 → 222 Ko ; aucun plafond relevé        |
-| `b-racine`                 | B     | en attente du chantier G&L « pages » |                          |                                 |                                                                                                  |
-| `b-carte-texte-reseau`     | B     | en attente                           |                          |                                 |                                                                                                  |
-| `b-mascotte`               | B     | en attente                           |                          |                                 |                                                                                                  |
-| `b-gl-restants`            | B     | en attente                           |                          |                                 |                                                                                                  |
-| `b-popovers-autoliens`     | B     | en attente                           |                          |                                 |                                                                                                  |
-| `c-securite-gl`            | C     | en attente des réponses d'Oliv       |                          |                                 |                                                                                                  |
-| `c-adoptions-fm`           | C     | en attente                           |                          |                                 |                                                                                                  |
-| `c-adoptions-gl`           | C     | en attente                           |                          |                                 |                                                                                                  |
-| `c-adoptions-plan-donnees` | C     | en attente                           |                          |                                 |                                                                                                  |
+| Lot                        | Vague | État                           | Branche                       | Base de test                         | Rapport (résumé)                                                                                                                                   |
+| -------------------------- | ----- | ------------------------------ | ----------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `a-tests-base`             | A     | sur `main`                     | `claude/a-tests-base`         | `foretmap_test_a_tests_base`         | 10 fichiers de tâches et `gl-brand-images` isolés ; base + 600 tâches : 16 échecs avant, 0 après                                                   |
+| `a-identite`               | A     | sur `main`                     | `claude/a-identite`           | `foretmap_test_a_identite`           | une identité, une lecture OAuth, un décodeur ; aucun changement de comportement                                                                    |
+| `a-front`                  | A     | sur `main`                     | `claude/a-front`              | `foretmap_test_a_front`              | 7 correctifs, 15 tests qui échouent sur l’ancien code ; contre-preuve refaite                                                                      |
+| `a-marque`                 | A     | sur `main`                     | `claude/a-marque`             | `foretmap_test_a_marque`             | 52 chaînes sorties du code, garde étendue à `src/` hors G&L ; budget inchangé                                                                      |
+| `a-serveur`                | A     | sur `main`                     | `claude/a-serveur`            | `foretmap_test_a_serveur`            | B19, B21, F4 confirmés ; 11 tests échouent sur l’ancien code, 33 passent ; contre-preuve refaite                                                   |
+| `a-paires`                 | A     | sur `main`                     | `claude/a-paires`             | `foretmap_test_a_paires`             | 8 paires générées (42 → 50 miroirs), 291 554 comparaisons sans écart ; suite complète 0 échec                                                      |
+| `a-factorisation`          | A     | sur `main`                     | `claude/a-factorisation`      | `foretmap_test_a_factorisation`      | F1, F2, F3, F5, F6, F7 ; ancien et nouveau code comparés sans écart ; suite complète 0 échec                                                       |
+| `a-mot-de-passe`           | A     | sur `main`                     | `claude/a-mot-de-passe`       | `foretmap_test_a_mot_de_passe`       | ajouté le 23/12 à la demande d'Oliv ; à UTC+1, 9 tests sur 13 échouent avant, 0 après                                                              |
+| `a-fuseaux`                | A     | sur `main`                     | `claude/a-fuseaux`            | `foretmap_test_a_fuseaux`            | ajouté le 23/12 à la demande d'Oliv ; à UTC+1, 6 tests sur 14 échouent avant, 0 après                                                              |
+| `a-cliquet`                | A     | sur `main`                     | `claude/a-cliquet`            | aucune                               | connexion ForêtMap JS 512 → 511 Ko, connexion G&L CSS 228 → 222 Ko ; aucun plafond relevé                                                          |
+| `b-racine`                 | B     | fusionné dans l'intégration    | `claude/b-racine`             | `foretmap_test_b_racine`             | redirections supprimées, `ErrorBoundary` et connexion dans `src/shared/` ; violations de frontières 37 → 21 ; 24 Ko de JS en moins sur chaque plan |
+| `b-carte-texte-reseau`     | B     | fusionné dans l'intégration    | `claude/b-carte-texte-reseau` | `foretmap_test_b_carte_texte_reseau` | carte, éditeur riche et réseau trophique dans `src/shared/` ; CSS de connexion ForêtMap 358,6 → 354,9 Ko                                           |
+| `b-mascotte`               | B     | fusionné dans l'intégration    | `claude/b-mascotte`           | `foretmap_test_b_mascotte`           | 16 modules dans `src/shared/mascot/` ; garde du cron suivie, blocage du déploiement évité ; suite complète 0 échec                                 |
+| `b-gl-restants`            | B     | fusionné dans l'intégration    | `claude/b-gl-restants`        | `foretmap_test_b_gl_restants`        | B15, B16, marque G&L, E15 (défaut du produit) ; suite courte faite : un seul éditeur, garde de marque resserrée, 5 specs G&L 12/12                 |
+| `b-popovers-autoliens`     | B     | fusionné dans l'intégration    | `claude/b-popovers-autoliens` | `foretmap_test_b_popovers_autoliens` | mécanique commune des fiches, index d'auto-liens en cache par compte ; 27 096 rendus et 450 comparaisons sans écart                                |
+| `c-securite-gl`            | C     | en attente des réponses d'Oliv |                               |                                      |                                                                                                                                                    |
+| `c-adoptions-fm`           | C     | en attente                     |                               |                                      |                                                                                                                                                    |
+| `c-adoptions-gl`           | C     | en attente                     |                               |                                      |                                                                                                                                                    |
+| `c-adoptions-plan-donnees` | C     | en attente                     |                               |                                      |                                                                                                                                                    |
 
 États : à faire · en cours · rendu · fusionné dans l'intégration · sur `main` · sorti du plan (raison).
 
 ## Vagues
 
-| Vague | Intégration                        | Vérification locale | PR  | CI  | Fusion sur `main` |
-| ----- | ---------------------------------- | ------------------- | --- | --- | ----------------- |
-| A     | `claude/audit-suite-integration-a` |                     |     |     |                   |
-| B     | `claude/audit-suite-integration-b` |                     |     |     |                   |
-| C     | `claude/audit-suite-integration-c` |                     |     |     |                   |
+| Vague | Intégration                                                                                        | Vérification locale                                                   | PR   | CI    | Fusion sur `main`            |
+| ----- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ---- | ----- | ---------------------------- |
+| A     | `claude/audit-suite-integration-a`                                                                 | verte le 23/12 (backend 8 104, interface 8 486, contenu 346, 0 échec) | #910 | verte | 23/12, `9b54045e0`, v1.289.5 |
+| B     | `claude/audit-suite-integration-b` (partie de la tête de la vague A, `main` à y fusionner ensuite) |                                                                       |      |       |                              |
+| C     | `claude/audit-suite-integration-c`                                                                 |                                                                       |      |       |                              |
 
 ## Réponses d'Oliv (vague C)
 
@@ -62,6 +62,17 @@ Tenu par la session orchestratrice, sur la branche d'intégration de la vague en
 - **Fresque** (`a-serveur`) : le second « Recommencer » simultané reçoit la fresque neuve (200) au lieu d'une erreur 500.
 - **Cookie illisible** (`a-serveur`) : retour à la connexion Google (302) ou refus LTI (401) au lieu d'une erreur 500.
 
+- **Fiche « Une erreur s'est produite »** (`b-racine`) : dans G&L et les trois plans, le bouton « Recharger la page » passe
+  de 21 à 44 px, à la couleur du produit ; dans ForêtMap, le dégradé vert devient un vert uni.
+- **Éditeur de texte de G&L** (`b-carte-texte-reseau`, `b-gl-restants`) : habillé aux couleurs du jeu ; la touche Entrée crée
+  un paragraphe, le curseur reste en place, un lien vide n'est plus inséré, « Délier » corrigé.
+- **Import de pack mascotte G&L** (`b-gl-restants`) : un fichier SVG ou déguisé en image est écarté et signalé, un fichier trop
+  lourd est refusé (413).
+- **Fiches espèces et sorts G&L** (`b-gl-restants`) : refermer une fiche dès son ouverture n'enregistre plus rien.
+- **Textes de G&L** (`b-gl-restants`) : « ForetMap » devient « ForêtMap » ; « Session expirée — reconnectez-vous. » et les refus
+  Google ne citent plus le nom du jeu ; la barre d'onglets s'annonce « Navigation du jeu ».
+- **Lexique du lore G&L** (`b-popovers-autoliens`) : un élève connecté après le MJ, sur le même poste et sans recharger, ne
+  voit plus les liens vers les termes secrets. Un terme modifié met à jour les liens sans rechargement.
 - **Nom du logiciel** (`a-marque`) : « ForetMap » s'écrit désormais « ForêtMap » dans une cinquantaine de textes (réglages,
   aide, messages de connexion Google, écrans Moodle).
 
@@ -92,6 +103,27 @@ Tenu par la session orchestratrice, sur la branche d'intégration de la vague en
   copie de `currentLocalDateOnly`.
 - Cliquet du CSS : `tests/breakpoints-guard.test.js` peut descendre à 49 et 20 ; le shell G&L (CSS) pèse 337,7 Ko pour un
   plafond de 342 (`DEC-155`), laissé en place.
+- Une dizaine de composants de `src/shared/` portent encore la classe `.btn` de ForêtMap (`AppDialogsProvider`,
+  `ImportPanel`, `ScreenLoadBoundary`…) : à examiner en vague C, rendu dans G&L et les plans non vérifié.
+- **Sécurité, à traiter** : `POST /api/gl/mascots/packs/:id/assets` et `/sprite-library` acceptent encore tout nom et toute
+  extension, pour des fichiers servis sous `/uploads` (relevé par `b-gl-restants`).
+- Garde « pack mascotte » du cron : elle ne surveille que 2 des 11 sources du miroir, et compare des chemins (un simple
+  import changé dans une source bloquerait le déploiement sans raison).
+- `NavPoles.jsx:31` et `usePctMapViewport.js:621` refont la requête de `useIsCoarsePointer` ; styles du graphe trophique en
+  double entre `src/index.css` et `food-web-graph.css`.
+- **Le verrou de défilement n'a aucun effet, dans les deux produits, déjà avant ce chantier** : `html { overflow-x: hidden }`
+  (`src/index.css:122`, `gl-base.css:25`) l'annule, et la page défile derrière toute surcouche. Une correction dans
+  `bodyScrollLock.js` toucherait toutes les surcouches.
+- `GLSpellCastWizard.jsx:131` : cinquième fermeture animée, qui ignore le réglage « mouvement réduit ».
+- L'index du lore d'un joueur ne suit pas un changement de plateau ; une fiche déjà ouverte reste en cache après une édition.
+- **Plan : `?lieu=` se perd parfois après le choix d'un résultat de recherche.** `e2e/plan-mobile-shell.spec.js:82` échoue sur
+  une base remplie, y compris sur `main` v1.289.5 ; il passe sur la base neuve de la CI. Cause probable, non prouvée :
+  l'écouteur `popstate` de `src/plan/AppPlan.jsx` voit encore l'ancien lieu.
+- `AppGLShellWiring.test.jsx` : le premier test paie le chargement à froid du shell et peut dépasser le délai de 5 s sur une
+  machine très chargée, avec ou sans ce chantier.
+- **Le nombre de tests backend affiché n'est pas fiable** : `--test-force-exit` coupe la fin du rapport des fichiers rapides
+  (`fresque-core` : 52 tests, 23 à 31 affichés), et le total change d'un passage à l'autre. Aucun échec n'est masqué : un
+  test rouge placé à la fin fait sortir le fichier en erreur (10 essais sur 10).
 - Marges de poids très minces pour la vague B : 0,1 Ko (connexion G&L, CSS), 0,4 Ko (connexion G&L, JS), 0,6 Ko
   (connexion ForêtMap, JS).
 - Logo de l'établissement et fonds de plan sans `withAppBase` : défaut en sous-dossier seulement.

@@ -9,7 +9,7 @@
  *
  * Étape 1 du plan de convergence — voir `docs/MASCOT_ARCHITECTURE_CONVERGENCE.md`.
  */
-import { VISIT_MASCOT_STATE } from './visitMascotState.js';
+import { VISIT_MASCOT_STATE } from '../shared/mascot/visitMascotState.js';
 import { STATE_OPTIONS, STATE_LABELS } from '../constants/mascotStateLabels.js';
 import {
   VISIT_MASCOT_INTERACTION_EVENT_KEYS,

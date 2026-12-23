@@ -1,4 +1,4 @@
-import { DialogShell } from '../DialogShell';
+import { DialogShell } from '../../shared/components/DialogShell.jsx';
 import { IconWarning } from '../../shared/icons.jsx';
 import { isSensitiveRole } from '../../utils/profilesUserGroups.js';
 

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Button } from '../../shared/ui/Button.jsx';
 import { AccessCodeGate } from '../../shared/components/AccessCodeGate.jsx';
 import { PrivacyNoticeLink } from '../../shared/privacy/PrivacyNoticeLink.jsx';
-import { startGoogleAuth } from '../../components/auth/startGoogleAuth.js';
+import { startGoogleAuth } from '../../shared/auth/startGoogleAuth.js';
 
 /**
  * Écran d'entrée du plan des personnels (proflyautey).

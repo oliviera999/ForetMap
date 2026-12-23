@@ -268,7 +268,7 @@ contenu de chaque produit. On factorise le noyau, pas la plomberie.
 
 **Le seul vrai positif de l'axe B.** Contrairement à B2 et B3, l'examen ligne à ligne confirme
 ici de la **logique** : sur les 53 lignes communes entre
-[`RichTextEditor.jsx`](../src/components/RichTextEditor.jsx) et
+[`RichTextEditor.jsx`](../src/shared/richtext/RichTextEditor.jsx) et
 [`GLRichTextEditor.jsx`](../src/gl/components/ui/GLRichTextEditor.jsx), une quarantaine sont du
 code exécutable — configuration Turndown, garde-fou d'aller-retour, exécution de commande — et
 non des imports ou des noms de champs.

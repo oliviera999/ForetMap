@@ -60,7 +60,7 @@ describe('CSP — politique', () => {
   });
 
   it('aucun CDN tiers : le runtime Rive est servi depuis notre origine', () => {
-    // `src/utils/riveRuntime.js` remplace les URL unpkg/jsdelivr par défaut. Si cette
+    // `src/shared/mascot/riveRuntime.js` remplace les URL unpkg/jsdelivr par défaut. Si cette
     // substitution disparaissait, la politique le bloquerait — d'où ce test qui
     // fige l'intention.
     const policy = buildEnforcedPolicy();

@@ -146,7 +146,7 @@ test.describe('GL — « Mon sac », deux états (lot ecrans-8)', () => {
       // L'élève est conduit sur le chemin quand le tour s'ouvre : il revient à son sac.
       await expect(compte.page.getByTestId('gl-tenir-equipe')).toBeVisible({ timeout: 30_000 });
       await compte.page
-        .getByRole('tablist', { name: 'Navigation Gnomes et Licornes' })
+        .getByRole('tablist', { name: 'Navigation du jeu' })
         .getByRole('tab', { name: 'Mon sac' })
         .click();
       const sac = compte.page.getByTestId('gl-seuil');

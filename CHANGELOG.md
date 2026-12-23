@@ -9,6 +9,105 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — glossaires et bulles d'aide
+
+- **G&L, lexique du lore** : un élève qui se connectait après le MJ sur le même poste, sans recharger la page, gardait dans
+  les textes les liens vers les termes secrets du MJ. Les liens suivent maintenant le compte connecté.
+- **G&L, glossaire et lexique** : un terme enregistré ou importé met à jour les liens des textes sans recharger la page, sur
+  le poste qui a fait la modification.
+- **ForêtMap, bulles d'aide** : « Réinitialiser aux défauts » ne renvoie plus aussitôt les mêmes textes au serveur.
+
+### Interne — code partagé : fiches de glossaire et de sort, liens automatiques, panneaux d'aide
+
+Suite de l'audit du 20/12/2026 (E1, E2, E3, E4, E8).
+
+- **`useAnimatedDialog`** : fermeture animée, clavier et verrou de défilement communs aux fiches de glossaire et de sort. La
+  fiche du lexique du lore pose le même verrou que les autres.
+- **`termAutolinkRender` et `termLinkIndex`** : un seul rendu des liens automatiques et un seul cache pour les trois
+  glossaires. G&L ne demande plus deux fois le même index quand deux écrans s'ouvrent ensemble.
+- **`useAutoSavedAdminDocument`** : chargement, enregistrement automatique et réinitialisation communs aux panneaux de bulles
+  d'aide, du narrateur et de l'introduction.
+- **Petites fonctions recopiées** : une seule copie dans `src/shared/`.
+
+### Interne — mascottes : le rendu et le catalogue communs dans `src/shared/mascot/`
+
+Suite de l'audit du 20/12/2026 (R13). Aucun changement visible.
+
+- **Seize modules déplacés**, sans renommage : catalogue, états, dialogues, déplacement sur la carte et moteurs de rendu
+  (Rive, planche, images découpées), utilisés par la Visite et par Gnomes & Licornes. La liste des écarts tolérés entre
+  G&L et ForêtMap passe de 21 à 6.
+- **Miroir serveur `lib/visit-pack/`** : chaque fichier porte un bandeau qui nomme sa source. La génération s'arrête si un
+  module importe un fichier absent du miroir.
+- **Cron de déploiement** : la garde qui compare `visitMascotState.js` à son miroir suit le nouveau chemin. Un test échoue
+  si un chemin surveillé n'existe plus.
+
+### Modifié — G&L : l'éditeur de texte des feuillets et des documents de référence est habillé
+
+- **Feuillets (Contenus, « Carnet Sélène »)** : la barre de mise en forme, le panneau « Lien » et la zone de saisie
+  s'affichaient sans aucun style, boutons bruts collés et listes sans puces. Ils ont maintenant la mise en page de
+  ForêtMap, aux couleurs du jeu.
+- **Doc de référence** : la zone de saisie prend toute la largeur ; elle mesurait 177 px sur un écran d'ordinateur.
+
+### Interne — code partagé : typographie de carte, éditeur de texte et réseau trophique
+
+Suite de l'audit du 20/12/2026 (R7, R11, R12). Rien de visible ne change dans ForêtMap.
+
+- **Typographie de carte** : `mapOverlayTypography`, `mapOverlayTextSizePreference` et les hooks
+  `useMapOverlayTextSizePreference` et `useIsCoarsePointer` passent dans `src/shared/`.
+- **Éditeur de texte** : `MarkdownTextarea`, `RichTextEditor` et `richTextFormatting` passent dans `src/shared/richtext/`.
+  Leurs styles quittent `src/index.css` pour `src/shared/styles/rich-text-editor.css`, chargée avec l'éditeur : 3,7 Ko de
+  CSS en moins à l'écran de connexion de ForêtMap.
+- **Réseau trophique** : `FoodWebGraph` et les dix fichiers qu'il amène passent dans `src/shared/food-web/`.
+- **Frontières d'import** : la liste des écarts tolérés entre G&L et ForêtMap passe de 21 à 16.
+
+### Corrigé — G&L : éditeur de texte, fiches enregistrées sans saisie, import de packs mascotte
+
+Suite de l'audit du 20/12/2026 (B15, B16).
+
+- **Éditeur de texte** : dans Chrome, la touche Entrée collait les lignes entre elles et la frappe repartait au début du
+  texte. Les paragraphes sont gardés et le curseur reste à sa place. Valider « Lien » sans adresse n'insère plus de lien
+  vide : un message demande l'adresse. « Delier » devient « Délier ».
+- **Fiches espèce et sortilège** : refermer une fiche à l'instant où elle s'affiche l'enregistrait sans aucune saisie. C'était
+  aussi la cause d'un test instable. Le correctif est dans l'enregistrement automatique commun aux deux applications.
+- **Import d'une archive de pack mascotte** : chaque fichier est contrôlé (signature et extension), comme pour la Visite. Un
+  fichier déguisé ou un SVG est écarté et signalé ; un fichier trop lourd est refusé (413) sans toucher au pack en place.
+
+### Modifié — G&L : le nom du logiciel, de l'établissement et du jeu suivent la marque configurée
+
+- **Écrans du jeu** : plus aucun nom écrit en dur. « ForetMap » s'affiche « ForêtMap ».
+- **Messages raccourcis** : session expirée et refus de connexion Google ne répètent plus le nom du jeu.
+- **Lecteurs d'écran** : la barre d'onglets s'annonce « Navigation du jeu ».
+- **Garde** : `tests/brand.test.js` balaie maintenant `src/gl/`.
+
+### Interne — G&L : retour Google et détection du téléphone par les modules partagés
+
+Aucun changement visible.
+
+- **Retour de connexion Google** : lu par `src/shared/platform/oauthHash.js`, seul lecteur restant.
+- **Barre compacte du téléphone** : `useGlCompactNav` est remplacé par `useMediaQuery`, juste dès le premier affichage.
+- **Éditeurs de texte** : ForêtMap et G&L partagent les mêmes gestes d'édition (`src/shared/richtext/editableDom.js`) et la
+  même mise en forme des styles d'image ; les copies sont supprimées.
+
+### Modifié — fiche « Une erreur s'est produite » : même habillage dans toutes les applications
+
+- **Bouton « Recharger la page »** : il est habillé dans Gnomes & Licornes et dans les trois plans, où il s'affichait
+  comme un bouton brut du navigateur, haut de 21 px. Il mesure 44 px partout et suit la couleur du produit. Dans
+  ForêtMap, le dégradé vert devient un vert uni.
+- **Texte de la fiche** : il prend la police du produit.
+
+### Interne — code partagé : redirections supprimées, modules communs rangés dans `src/shared/`
+
+Suite de l'audit du 20/12/2026 (R1, R2, R5, R6, R8, R9, R10). Aucun autre changement visible.
+
+- **Redirections supprimées** : `components/DialogShell`, `components/MediaLibraryMenu`, `attachment-images-picker`,
+  `hooks/useGeolocation` et `utils/zoneGeometry`. Les écrans importent directement le module partagé.
+- **Modules déplacés** : `ErrorBoundary`, `appPublicSettings`, `TotpChallenge`, `startGoogleAuth` et la purge des plans gardés
+  hors ligne.
+- **Plans public, personnels et e-nov** : 24 Ko de JavaScript en moins à l'ouverture. Ils ne chargent plus le client d'API
+  ni les files hors ligne de ForêtMap.
+- **Frontières d'import** : `src/shared/` ne peut plus importer `src/plan/`, `src/staff/` ni `src/enov/`. La liste des
+  écarts tolérés entre G&L et ForêtMap passe de 37 à 21.
+
 ### Interne — budget de poids : deux plafonds abaissés
 
 Aucun changement visible. Les plafonds de `npm run check:bundle` ne font que baisser ; ils suivent ici les allègements déjà
@@ -49,6 +148,7 @@ messages, mêmes journaux.
   la base. Sur un serveur à UTC+1, le lien d'une heure était refusé aussitôt (« Token invalide ou expiré »), pour les élèves,
   les joueurs, les professeurs et les MJ. La comparaison se fait maintenant en UTC (`lib/passwordReset.js`). Le lien reste
   valable une heure et ne sert qu'une fois.
+
 ### Interne — huit noyaux front ↔ serveur générés au lieu d'être recopiés
 
 - `scripts/sync-shared-cores.js` génère huit miroirs de plus (audit du 20/12/2026, § 3.3) : cellules CSV sûres, échelles de
@@ -56,6 +156,7 @@ messages, mêmes journaux.
   lieu, thème de marque. Les modules serveur ajoutent seulement ce qui leur est propre (SQL, droits, emplacements G&L).
 - Le thème de G&L reste enregistré en minuscules : le noyau de marque a une option `lowercase`, que le front n'utilise pas.
 - Le script écrit un `require` sur une ligne quand il y tient, comme Prettier. Aucun changement visible.
+
 ### Corrigé — ForêtMap et plans : le nom du logiciel et de l'établissement n'est plus écrit en dur
 
 Suite de l'audit du 20/12/2026. Une installation sous un autre nom (`FORETMAP_BRAND_*`) gardait « ForetMap » et « Lyautey »
@@ -85,6 +186,7 @@ Suite de l'audit du 20/12/2026 (B20, B21, rapport du lot « service worker »).
 - **Quiz** : si les espèces liées ne se chargent pas, le retour de la réponse reste affiché, sans erreur cachée.
 - **Déconnexion d'un plan** (personnels, ou plan fermé par un code) : les photos des lieux gardées par l'appareil sont effacées,
   comme dans ForêtMap et G&L.
+
 ### Interne — une seule identité de compte côté front
 
 - **Compte de la session** : `usePlaceMessagesInbox` n'a plus sa copie de la clé de compte ni de l'abonnement aux changements de
@@ -93,6 +195,7 @@ Suite de l'audit du 20/12/2026 (B20, B21, rapport du lot « service worker »).
   `src/shared/platform/oauthHash.js` ; chacun garde ses messages d'erreur. G&L suivra avec la vague B.
 - **Arrivée depuis Moodle** (`ltiArrivee.js`) : le ticket passe par le décodeur partagé `base64UrlJson.js`.
 - Un test (`tests-ui/platform/sourcesUniquesIdentite.test.js`) refuse le retour d'une copie. Aucun changement visible.
+
 ### Corrigé — Fresques, connexion et Marché : bugs serveur de l'audit shared (B19, B21, F4)
 
 - **Fresque, « Recommencer »** : deux demandes en même temps (double appui, deux élèves d'une équipe) ouvrent une seule
@@ -105,6 +208,7 @@ Suite de l'audit du 20/12/2026 (B20, B21, rapport du lot « service worker »).
   erreur 500 (`lib/readCookie.js`).
 - **G&L, Marché** : une classe qui quitte « Tenir à deux » puis y revient voit de nouveau se fermer les échanges et les
   annonces restés en cœurs.
+
 ### Interne — tests indépendants de l'état de la base
 
 - Dix-sept tests ne retrouvaient plus leur tâche dès que la base de test, réutilisée d'un lancement à l'autre, dépassait 200 ou
@@ -112,6 +216,7 @@ Suite de l'audit du 20/12/2026 (B20, B21, rapport du lot « service worker »).
   suppriment le tout (`isolateTasksForList`, `tests/helpers/tasksListResponse.js`). La limite de `GET /api/tasks` ne change pas.
 - `tests/gl-brand-images.test.js` : les images d'essai portent la marque du lancement ; une variante laissée sur le disque par
   un lancement interrompu ne fait plus échouer le suivant.
+
 ### Modifié — CI : 40 minutes pour le job `test`, et la cause des arrêts du serveur
 
 - **CI** : la limite du job `test` passe de 30 à 40 minutes. Selon la machine prêtée par GitHub, les tests serveur prennent de

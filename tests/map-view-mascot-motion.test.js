@@ -8,8 +8,8 @@ import {
   MAP_VIEW_MASCOT_MAX_Y_PCT,
   MAP_VIEW_MASCOT_RUN_DIST_PCT,
   MAP_VIEW_MASCOT_SURPRISE_DIST_PCT,
-} from '../src/utils/mapViewMascotMotion.js';
-import { VISIT_MASCOT_STATE } from '../src/utils/visitMascotState.js';
+} from '../src/shared/mascot/mapViewMascotMotion.js';
+import { VISIT_MASCOT_STATE } from '../src/shared/mascot/visitMascotState.js';
 
 describe('resolveMapViewMascotFitScale', () => {
   it('vaut 1 au repos (échelle monde 1, SharedMapStage contentMode stage)', () => {

@@ -1,9 +1,7 @@
 import '../styles/gl-charte.css';
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { lockBodyScroll } from '../../shared/platform/bodyScrollLock.js';
+import { useEffect, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useDialogA11y } from '../../shared/platform/useDialogA11y.js';
-import { usePrefersReducedMotion } from '../../shared/hooks/usePrefersReducedMotion.js';
+import { useAnimatedDialog } from '../../shared/hooks/useAnimatedDialog.js';
 import { fetchSpellDetail } from '../utils/glSpellDetailCache.js';
 import { GLButton } from './ui/GLButton.jsx';
 import { GLSortPrix, prixDuSort } from './GLSortPrix.jsx';
@@ -14,8 +12,6 @@ import {
   GL_SPELL_STATUT_LABELS,
 } from '../utils/glSpellFieldLabels.js';
 import { GLPictoSort } from './GLPicto.jsx';
-
-const CLOSE_MS = 200;
 
 const CATEGORY_ACCENT = {
   vie: '#dc2626',
@@ -54,52 +50,20 @@ export function GLSpellPopover({
   const [detail, setDetail] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [isClosing, setIsClosing] = useState(false);
-  const closeTimerRef = useRef(null);
-  const prefersReducedMotion = usePrefersReducedMotion();
 
-  const requestClose = useCallback(() => {
-    if (isClosing) return;
-    if (prefersReducedMotion) {
-      onClose?.();
-      return;
-    }
-    setIsClosing(true);
-    closeTimerRef.current = window.setTimeout(() => {
-      setIsClosing(false);
-      onClose?.();
-    }, CLOSE_MS);
-  }, [isClosing, onClose, prefersReducedMotion]);
-
-  // Surcouche montée en permanence par l'application : `active` arme l'accessibilité
-  // clavier à l'ouverture (`docs/AUDIT_UI_2026-09-16.md` B1).
-  const dialogRef = useDialogA11y(
-    () => {
-      requestClose();
-    },
-    { active: open },
-  );
-
-  useEffect(
-    () => () => {
-      if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
-    },
-    [],
-  );
+  const { dialogRef, isClosing, visible, requestClose, prefersReducedMotion } = useAnimatedDialog({
+    open,
+    onClose,
+    resetKey: spellCode,
+  });
 
   useEffect(() => {
-    if (open) {
-      if (closeTimerRef.current) {
-        window.clearTimeout(closeTimerRef.current);
-        closeTimerRef.current = null;
-      }
-      setIsClosing(false);
-      setActiveCode(
-        String(spellCode || '')
-          .trim()
-          .toUpperCase() || null,
-      );
-    }
+    if (!open) return;
+    setActiveCode(
+      String(spellCode || '')
+        .trim()
+        .toUpperCase() || null,
+    );
   }, [open, spellCode]);
 
   useEffect(() => {
@@ -134,18 +98,7 @@ export function GLSpellPopover({
     };
   }, [open, activeCode]);
 
-  useEffect(() => {
-    if (!open && !isClosing) return undefined;
-    const body = document.body;
-    body.classList.add('gl-spell-popover-open');
-    const releaseBodyScroll = lockBodyScroll();
-    return () => {
-      body.classList.remove('gl-spell-popover-open');
-      releaseBodyScroll();
-    };
-  }, [open, isClosing]);
-
-  if ((!open && !isClosing) || typeof document === 'undefined' || !document.body) {
+  if (!visible || typeof document === 'undefined' || !document.body) {
     return null;
   }
 

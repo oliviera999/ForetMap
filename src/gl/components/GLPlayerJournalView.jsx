@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { getBuildBrand } from '../../shared/brand/brandNames.js';
 import { playerJournalAdapter } from '../services/playerJournalAdapter.js';
 import { useJournalFeed } from '../../shared/journal/useJournalFeed.js';
 import { JournalFeedToolbar } from '../../shared/journal/JournalFeedToolbar.jsx';
@@ -48,7 +49,7 @@ export function GLPlayerJournalView({ gameState, onNavigateTab }) {
         adapter={playerJournalAdapter}
         ui={GL_JOURNAL_UI}
         ownerLabel={ownerLabel}
-        productLabel="Gnomes & Licornes"
+        productLabel={getBuildBrand().glName}
         yearbook
         onClose={() => setBookOpen(false)}
         importTypeMeta={importTypeMeta}

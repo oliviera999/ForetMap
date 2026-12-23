@@ -1,13 +1,10 @@
 import { useState } from 'react';
 import { api } from '../services/api';
-import { MediaLibraryMenu } from './MediaLibraryMenu.jsx';
+import { MediaLibraryMenu } from '../shared/components/MediaLibraryMenu.jsx';
 import { IconMediaLibrary, IconWarning } from '../shared/icons.jsx';
 import './admin-console.css';
 import { brandText } from '../shared/brand/brandText.js';
-
-function canUseClipboard() {
-  return typeof navigator !== 'undefined' && !!navigator.clipboard?.writeText;
-}
+import { canUseClipboard } from '../shared/platform/clipboardText.js';
 
 function MediaLibraryView({ canManage = false }) {
   const [msg, setMsg] = useState('');

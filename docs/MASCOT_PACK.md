@@ -1,6 +1,6 @@
 # Mascotte visite — format « mascot pack » v1 / v2 (`sprite_cut`)
 
-Ce document décrit le JSON **mascot pack** versions **1** et **2** : source de vérité pour une mascotte, quel que soit son moteur de rendu — **`sprite_cut`** (un PNG par trame), **`spritesheet`** (une image en grille) ou **`rive`** (fichier `.riv`) —, alignée sur le catalogue [`src/utils/visitMascotCatalog.js`](../src/utils/visitMascotCatalog.js) et le moteur [`VisitMapMascotSpriteCut.jsx`](../src/components/VisitMapMascotSpriteCut.jsx).
+Ce document décrit le JSON **mascot pack** versions **1** et **2** : source de vérité pour une mascotte, quel que soit son moteur de rendu — **`sprite_cut`** (un PNG par trame), **`spritesheet`** (une image en grille) ou **`rive`** (fichier `.riv`) —, alignée sur le catalogue [`src/shared/mascot/visitMascotCatalog.js`](../src/shared/mascot/visitMascotCatalog.js) et le moteur [`VisitMapMascotSpriteCut.jsx`](../src/shared/mascot/VisitMapMascotSpriteCut.jsx).
 
 **Prod / runtime sans `src/` :** la validation Zod côté API et les clés d’**`interactionProfile`** sont servies depuis le miroir **`lib/visit-pack/`** (`mascotPack.js`, `visitMascotState.js`, `visitMascotInteractionEvents.js` — synchronisés par **`npm run build`** ou **`npm run sync:visit-pack-lib`**). Les liens ci-dessous vers `src/utils/` restent la référence **développement** ; en exploitation, vérifier la présence des mêmes noms sous **`lib/visit-pack/`** (sonde **`mascotPackLibProbe`** dans **`GET /api/admin/diagnostics`**).
 
@@ -36,7 +36,7 @@ sont acceptées ; la persistance reste en forme canonique. Conversion inverse :
 Déclencheur d'interaction **général** ajouté à la palette v2 : **`mascotTap`** (tap/clic direct sur
 la mascotte), configurable dans `interactionProfile` comme les autres événements.
 
-Runtime : le **moteur de comportement partagé** (`src/utils/mascotBehaviorEngine.js`,
+Runtime : le **moteur de comportement partagé** (`src/shared/mascot/mascotBehaviorEngine.js`,
 `resolveTriggerAction` / `runBehaviorAction`) est consommé par la visite
 (**`useAmbientMascotBehavior`** + tap) **et** par le plateau GL
 (**`useGLBoardAmbientBehavior`**, par équipe). Il lance les déclencheurs `periodic`
@@ -60,7 +60,7 @@ canoniques (déclarées en `customStates`) et **porte** les `triggers` vers `cus
 | `displayScale`       | nombre (optionnel)                            | Facteur d’affichage `0.25`–`4` (défaut `1`).                                                                                                                                                                                                   |
 | `fallbackSilhouette` | string                                        | Silhouette SVG existante (ex. `gnome`, `backpackFox2`, …).                                                                                                                                                                                     |
 | `stateAliases`       | objet (optionnel)                             | Map `état_alias → état_cible` (clés = états canoniques).                                                                                                                                                                                       |
-| `stateFrames`        | objet                                         | Clés = **états visite canoniques** uniquement (voir `VISIT_MASCOT_STATE` dans [`visitMascotState.js`](../src/utils/visitMascotState.js)).                                                                                                      |
+| `stateFrames`        | objet                                         | Clés = **états visite canoniques** uniquement (voir `VISIT_MASCOT_STATE` dans [`visitMascotState.js`](../src/shared/mascot/visitMascotState.js)).                                                                                              |
 
 ## Champs par moteur
 
@@ -137,10 +137,10 @@ Les états **absents** du pack retombent sur le comportement runtime existant (r
 npm run mascot:pack:validate -- docs/mascot-pack.example.json
 ```
 
-Génération d’un module manifeste (même idée que [`renard2-cut-manifest.js`](../src/data/renard2-cut-manifest.js)) :
+Génération d’un module manifeste (même idée que [`renard2-cut-manifest.js`](../src/shared/mascot/renard2-cut-manifest.js)) :
 
 ```bash
-node scripts/mascot-pack-validate.cjs mon-pack.json --generate-js src/data/mon-pack-manifest.js
+node scripts/mascot-pack-validate.cjs mon-pack.json --generate-js src/shared/mascot/mon-pack-cut-manifest.js
 ```
 
 Puis importer ce manifeste dans le catalogue et appeler `expandMascotPackToSpriteCut` **ou** recopier la structure `spriteCut` produite par validation côté code.
@@ -180,7 +180,7 @@ mon-pack.zip
 - **Visite** : `GET /api/visit/mascot-packs/:id/export.zip` ; import `POST …/import` (`mode: create` ou `replace` + `target_pack_id`). Studio : boutons **Exporter ZIP** / **Importer ZIP** dans `VisitMascotPackManager`.
 - **Forme `states[]` à l'export (opt-in)** : `GET …/export.zip?unified=1` (bouton **Exporter ZIP (states[])**) émet `pack.json` en **forme unifiée `states[]`** (aligné GL) au lieu de `stateFrames` ; `manifest.statesForm` vaut `unified` (sinon `stateFrames`). **L'import accepte les deux formes** : un `pack.json` en `states[]` est réécrit puis désucré par `normalizeUnifiedStates` (round-trip sans perte, `customStates` re-dérivés). La persistance serveur reste en forme canonique.
 - **Import souple — auto-déclaration des comportements personnalisés** : à l'import (`…/import` et `…/import/analyze`, **uniquement**), toute clé `stateFrames.<état>` **non canonique** et **non déclarée** dans `customStates` est **auto-déclarée** (option `autoDeclareCustomStates`, cf. `parseMascotPack`), à condition de respecter le format des clés (`^[a-z0-9]+(?:[-_][a-z0-9]+)*$`, ≤ 40 car.). Un libellé prof est dérivé de la clé (`idle_back` → « Idle back »). Cela permet d'importer **l'intégralité** d'un pack dont les états personnalisés n'ont pas été déclarés à la source (forme `stateFrames`), comme le fait déjà la forme `states[]`. Les états auto-déclarés sont remontés dans `autoDeclaredStates` et `warnings` (analyse + import). **Le studio (`POST`/`PUT` packs) garde la validation stricte** : une clé inconnue y reste une erreur (faute de frappe révélée).
-- **GL** : routes équivalentes sous `/api/gl/mascots/packs/…` (sans studio dédié : les composants du studio GL, plus montés, ont été supprimés le 01/12/2026).
+- **GL** : routes équivalentes sous `/api/gl/mascots/packs/…` (sans studio dédié : les composants du studio GL, plus montés, ont été supprimés le 01/12/2026). L'import contrôle chaque fichier comme la Visite : signature et extension (PNG, JPEG, WebP, GIF, plus Rive), taille maximale ; un fichier écarté est signalé dans `warnings`.
 - **Limites** : mêmes bornes que la médiathèque (`FORETMAP_CONTENT_LIBRARY_MAX_*`, défaut 50 Mo archive / 100 Mo décompressé / 200 fichiers).
 - **URLs externes** (`https://…`) : non téléchargées ; listées dans `manifest.warnings`.
 
@@ -195,7 +195,7 @@ Ce format ne couvre **pas** les fichiers `.riv` ni les atlases `spritesheet` : f
 
 ## Divergence ForetMap (visite) vs Gnomes & Licornes (Lot 2C)
 
-Le catalogue **visite** (`src/utils/visitMascotCatalog.js`, mascottes forêt comme `renard2-cut-spritesheet`, `tan-bird-spritesheet`, …) reste la **source de vérité** pour le studio packs mascotte (`VisitMascotPackManager`) et pour le rendu sur la carte forêt (`VisitMapMascotRenderer`). Il continue de supporter les renderers `rive`, `spritesheet`, `sprite_cut`, plus les packs serveur publiés (`srv-*`).
+Le catalogue **visite** (`src/shared/mascot/visitMascotCatalog.js`, mascottes forêt comme `renard2-cut-spritesheet`, `tan-bird-spritesheet`, …) reste la **source de vérité** pour le studio packs mascotte (`VisitMascotPackManager`) et pour le rendu sur la carte forêt (`VisitMapMascotRenderer`). Il continue de supporter les renderers `rive`, `spritesheet`, `sprite_cut`, plus les packs serveur publiés (`srv-*`).
 
 **Depuis novembre 2026, le catalogue G&L est celui des packs publiés du studio ForêtMap** (`visit_mascot_packs.is_published = 1`), et rien d’autre : `GET/POST /api/gl/mascots*` (console MJ, composition automatique) ne propose plus les mascottes SVG `gl-*` (`src/gl/utils/glMascotCatalog.js` ne sert plus que de palette au rendu de repli `GLMascotFallbackSvg`), ni les mascottes livrées supprimées au studio, ni les packs GL (`gl_mascot_packs`, vidée par la migration `343`). Publier ou dépublier un pack au studio suffit à le faire apparaître ou disparaître dans G&L. Les équipes qui pointaient vers une autre source ont été réattribuées par la migration `343` (pack publié du même peuple, sans doublon dans la partie, `NULL` faute de pack).
 

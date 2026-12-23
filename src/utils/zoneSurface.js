@@ -3,7 +3,7 @@
  * personnels : fiche zone, tracé/retouche du contour et inventaire « Zones & repères ».
  */
 import { polygonAreaM2 } from '../shared/pct-map/pctGeoTransform.js';
-import { parseZonePoints } from './zoneGeometry.js';
+import { parsePctPolygonPoints as parseZonePoints } from '../shared/pct-map/pctPolygon.js';
 
 const HECTARE_M2 = 10000;
 

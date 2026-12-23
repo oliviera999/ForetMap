@@ -1,7 +1,9 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { getBuildBrand } from '../../shared/brand/brandNames.js';
 import { useStickyHeaderScrolled } from '../../shared/hooks/useStickyHeaderScrolled.js';
 import { GL_MOBILE_PRIMARY_TAB_IDS } from '../constants/app-runtime.js';
-import { useGlCompactNav } from '../hooks/useGlCompactNav.js';
+import { MEDIA } from '../../shared/breakpoints.js';
+import { useMediaQuery } from '../../shared/hooks/useMediaQuery.js';
 import { GLAppVersionBadge } from './GLAppVersionBadge.jsx';
 import { GLBottomNav, GLMobileNavDrawer, GLNavTabButton } from './GLMobileNav.jsx';
 import { GLMascotRenderer } from './GLMascotRenderer.jsx';
@@ -86,7 +88,7 @@ export function GLTopBar({
       document.removeEventListener('keydown', fermerAEchap);
     };
   }, [compteOuvert]);
-  const compactNav = useGlCompactNav();
+  const compactNav = useMediaQuery(MEDIA.phone);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const enSeance = !!seance;
   const [menuDeplie, setMenuDeplie] = useState(false);
@@ -107,7 +109,8 @@ export function GLTopBar({
     basculeRef.current = true;
     setMenuDeplie(deplie);
   }
-  const title = String(platformTitle || 'Gnomes & Licornes');
+  const brand = getBuildBrand();
+  const title = String(platformTitle || brand.glName);
   const subtitle = String(platformSubtitle || 'Le jeu de Sciences et Technologie');
 
   const primaryTabIds = useMemo(() => new Set(GL_MOBILE_PRIMARY_TAB_IDS), []);
@@ -288,7 +291,7 @@ export function GLTopBar({
         <div className="gl-brand">
           <div className="gl-brand-header">
             {brandLogoUrl ? (
-              <img src={brandLogoUrl} alt="Logo G&L" className="gl-brand-logo" />
+              <img src={brandLogoUrl} alt={`Logo ${brand.glShortName}`} className="gl-brand-logo" />
             ) : null}
             <div>
               <div className="gl-brand-title">{title}</div>
@@ -300,7 +303,7 @@ export function GLTopBar({
         </div>
 
         {!compactNav ? (
-          <nav className="gl-tabs" role="tablist" aria-label="Navigation Gnomes et Licornes">
+          <nav className="gl-tabs" role="tablist" aria-label="Navigation du jeu">
             {tabs.map((tab) => (
               <GLNavTabButton
                 key={tab.id}

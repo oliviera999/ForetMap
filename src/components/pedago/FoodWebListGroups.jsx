@@ -2,7 +2,7 @@ import { edgeStyleForType } from '../../shared/foodWebEdgeStyle.js';
 import { GlossaryInlineText } from '../GlossaryMarkdown.jsx';
 import { IconDelete } from '../../shared/icons.jsx';
 import { describeRow } from './foodWebRows.js';
-import { elsewhereText } from './foodWebGraphModel.js';
+import { elsewhereText } from '../../shared/food-web/foodWebGraphModel.js';
 
 function FoodWebNodeButton({ node, highlightIds, onOpenPlant }) {
   if (node.id == null) {

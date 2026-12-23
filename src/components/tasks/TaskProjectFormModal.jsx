@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { useDialogA11y } from '../../shared/platform/useDialogA11y';
-import { DialogShell } from '../DialogShell';
-import { MarkdownTextarea } from '../MarkdownTextarea.jsx';
+import { DialogShell } from '../../shared/components/DialogShell.jsx';
+import { MarkdownTextarea } from '../../shared/richtext/MarkdownTextarea.jsx';
 import {
   initialLocationIds,
   normalizeTutorialIds,

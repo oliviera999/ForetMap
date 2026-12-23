@@ -52,7 +52,7 @@ function ruleBody(css, selector) {
 
 test('ANIM-19/20/23 : durées de carte centralisées, JS et CSS d’accord', async () => {
   const motion = await import(
-    pathToFileURL(join(__dirname, '../src/utils/mapViewMascotMotion.js')).href
+    pathToFileURL(join(__dirname, '../src/shared/mascot/mapViewMascotMotion.js')).href
   );
   const halo = await import(
     pathToFileURL(join(__dirname, '../src/utils/visitDiscoverHalo.js')).href

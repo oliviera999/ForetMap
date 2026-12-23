@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { api } from '../services/api';
 import { usePublicSettings } from '../contexts/PublicSettingsContext.jsx';
 import { MarkdownContent } from './MarkdownContent.jsx';
-import { MarkdownTextarea } from './MarkdownTextarea.jsx';
+import { MarkdownTextarea } from '../shared/richtext/MarkdownTextarea.jsx';
 import { createForumAdapter } from '../shared/forum/forumAdapter.js';
 import { SharedForumView } from '../shared/forum/SharedForumView.jsx';
 import {

@@ -5,7 +5,7 @@ import {
   SELECTION_DEPTH_LABELS,
   selectionDepthChoices,
 } from './foodWebSelectionModel.js';
-import './foodWebView.css';
+import '../../shared/food-web/foodWebView.css';
 
 /** Puce à bascule d'une espèce candidate : un clic ajoute ou retire. */
 function CandidateChip({ species, selected, onToggle }) {

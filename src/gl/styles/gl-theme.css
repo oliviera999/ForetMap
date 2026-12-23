@@ -5705,10 +5705,6 @@ body.gl-body .fm-quiz-popover {
 
 /* ——— Glossaire popover (fiche rapide) ——— */
 
-body.gl-glossary-popover-open {
-  overflow: hidden;
-}
-
 /* Au-dessus du popover question QCM (1450) pour les liens glossaire dans la question */
 .gl-glossary-popover {
   position: fixed;

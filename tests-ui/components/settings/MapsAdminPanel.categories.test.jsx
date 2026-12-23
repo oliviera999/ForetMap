@@ -20,7 +20,9 @@ vi.mock('../../../src/services/api', () => ({ api: apiMock }));
 vi.mock('../../../src/components/settings/MapGeorefPanel.jsx', () => ({
   MapGeorefPanel: () => null,
 }));
-vi.mock('../../../src/components/MediaLibraryMenu.jsx', () => ({ MediaLibraryMenu: () => null }));
+vi.mock('../../../src/shared/components/MediaLibraryMenu.jsx', () => ({
+  MediaLibraryMenu: () => null,
+}));
 
 const { MapsAdminPanel } = await import('../../../src/components/settings/MapsAdminPanel.jsx');
 

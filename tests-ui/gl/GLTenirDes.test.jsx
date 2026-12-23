@@ -13,7 +13,7 @@ import {
   useGlTenirDes,
 } from '../../src/gl/components/tenir/GLTenirDes.jsx';
 import { findForbiddenString } from '../../src/shared/glGardeFousCore.js';
-import { MAP_VIEW_MASCOT_MOVE_MS } from '../../src/utils/mapViewMascotMotion.js';
+import { MAP_VIEW_MASCOT_MOVE_MS } from '../../src/shared/mascot/mapViewMascotMotion.js';
 
 const EQUIPE = 2;
 const avant = [{ id: 1, teamId: EQUIPE, eventType: 'tour_ouvert', payload: {} }];
