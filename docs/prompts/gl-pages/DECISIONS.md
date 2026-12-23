@@ -21,6 +21,7 @@ conversation avec Oliv. Heures de Casablanca.
 | `DEC-187` | 22/12, 16 h 46 | « Ok » (à « j'ai vu très loin une colline entière… Je corrige ainsi ? ») | `ep-IV-02` ne dit plus « derrière moi, au sud ». **Pas encore en prod** : la migration `mig-pages-selene` le pose. | `donnees-1` |
 | `DEC-188` | 22/12, après 18 h | « oui, retire l'étiquette et garde la phrase telle quelle » | L'appareil d'un élève ne reçoit plus `modeApparition` (suite de `DEC-184` : la valeur « corbeau » d'`ep-I-02` est un mot interdit). `ep-IV-02` : « j'ai vu très loin une colline entière de la couleur d'une vieille photographie », confirmé. | `voies-1`, `donnees-1` |
 | `DEC-189` | 23/12, matin | option 1 de la question posée (`ETAT.md`, « Questions pour Oliv ») | Dans « Les pages de la caravane », « Lisez-la : elle ne pâlira plus. » ne s'affiche qu'à l'équipe qui doit lire la page ; les autres lisent seulement « Attend d'être lue par les … ». Équipe inconnue de l'écran (prof, compte sans équipe) : pas de « Lisez-la… ». Modifie `DEC-181`. | `regles-1` |
+| `DEC-190` | 23/12 | « Ok pour la phrase alternative » | Visite guidée (« Le récit du chapitre ») et aide de l'onglet « L'histoire » : « Reviens-y dès que tu veux retrouver le fil — c'est fait pour. » remplace « … dès que tu as perdu le fil… » (« perdu » est un mot interdit). Le texte du prof ne change pas. | clôture de la vague 3 |
 
 ## Positions de l'audit reprises dans ce chantier
 

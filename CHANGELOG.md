@@ -21,6 +21,8 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - **« Les pages de la caravane »** : « Lisez-la : elle ne pâlira plus. » ne s'affiche plus qu'à l'équipe qui doit lire la page.
 - Code sans appelant retiré : la coupe du texte d'une page (`maskFeuilletText`) et l'ancienne table des états.
 - Les contrôles d'adresse et de mots interdits lisent aussi la feuille, « Mes pages », la page du soir et les planches.
+- **Visite guidée et aide de « L'histoire »** : « Reviens-y dès que tu veux retrouver le fil — c'est fait pour. » remplace la phrase
+  qui portait un mot interdit (`DEC-190`).
 
 ### Corrigé — G&L : une fiche validée depuis « La nature » donne bien sa page
 
