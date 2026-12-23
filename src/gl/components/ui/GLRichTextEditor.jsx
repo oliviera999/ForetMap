@@ -12,6 +12,14 @@ import {
   runExecCommand,
 } from '../../../shared/richtext/richTextCore.js';
 import {
+  divBlocksToParagraphs,
+  prepareParagraphOnEnter,
+  requestParagraphSeparator,
+  restoreEditableRange,
+  rewriteEditableHtml,
+  saveEditableRange,
+} from '../../../shared/richtext/editableDom.js';
+import {
   glImageFrameToImgFillStyle,
   glImageFrameToWrapStyle,
   normalizeGlImageFrame,
@@ -206,10 +214,8 @@ export const GLRichTextEditor = React.forwardRef(function GLRichTextEditor(
   const syncFromDom = useCallback(() => {
     const el = editableRef.current;
     if (!el || typeof onChange !== 'function') return;
-    const sanitized = sanitizeRichHtml(el.innerHTML, { allowImages: true });
-    if (el.innerHTML !== sanitized) {
-      el.innerHTML = sanitized;
-    }
+    const sanitized = sanitizeRichHtml(divBlocksToParagraphs(el.innerHTML), { allowImages: true });
+    if (el.innerHTML !== sanitized) rewriteEditableHtml(el, sanitized);
     const markdown = htmlToMarkdown(sanitized);
     lastMarkdownRef.current = markdown;
     onChange({ target: { value: markdown } });
@@ -353,25 +359,26 @@ export const GLRichTextEditor = React.forwardRef(function GLRichTextEditor(
           onClick={async () => {
             // `createLink` agit sur la sélection courante du contenteditable : on la
             // mémorise avant l'ouverture du dialogue (dont le champ prend le focus),
-            // puis on la restaure avant d'appliquer la commande.
-            const selection = typeof window !== 'undefined' ? window.getSelection() : null;
-            const savedRange =
-              selection && selection.rangeCount > 0 ? selection.getRangeAt(0).cloneRange() : null;
-            const url = await prompt({
+            // puis on la restaure, que le lien soit posé ou non.
+            const savedRange = saveEditableRange(editableRef.current);
+            const saisie = await prompt({
               message: `URL du lien. ${LINK_INPUT_HELP}`,
               defaultValue: 'https://',
             });
-            if (!url) return;
+            restoreEditableRange(editableRef.current, savedRange);
+            if (saisie === null) return;
+            const url = saisie.trim();
+            // Le préfixe laissé tel quel n'est pas une adresse (B16, audit du 20/12/2026).
+            if (!url || url === 'https://') {
+              notify('Lien non enregistré : indiquez l’adresse du lien.');
+              return;
+            }
             // Hors politique de lien, l'ancre serait perdue à l'assainissement puis à la
             // conversion en Markdown — sans un mot pour l'auteur (même garde que
             // `RichTextEditor` côté ForetMap).
-            if (classifyLinkHref(url.trim()) === null) {
+            if (classifyLinkHref(url) === null) {
               notify(`Lien non enregistré : adresse non reconnue. ${LINK_INPUT_HELP}`);
               return;
-            }
-            if (selection && savedRange) {
-              selection.removeAllRanges();
-              selection.addRange(savedRange);
             }
             applyCommand('createLink', url);
           }}
@@ -385,7 +392,7 @@ export const GLRichTextEditor = React.forwardRef(function GLRichTextEditor(
           onClick={() => applyCommand('unlink')}
           title="Retirer le lien"
         >
-          Delier
+          Délier
         </button>
       </div>
 
@@ -394,9 +401,16 @@ export const GLRichTextEditor = React.forwardRef(function GLRichTextEditor(
         className="gl-rich-editor-surface"
         contentEditable
         suppressContentEditableWarning
+        tabIndex={0}
         role="textbox"
         aria-multiline="true"
         data-placeholder={placeholder}
+        onFocus={requestParagraphSeparator}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' && !event.shiftKey) {
+            prepareParagraphOnEnter(editableRef.current);
+          }
+        }}
         onInput={syncFromDom}
       />
 
