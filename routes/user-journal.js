@@ -38,6 +38,7 @@ const {
   isImportableResourceType,
   migrateObservationLogsOnce,
 } = require('../lib/fmUserJournal');
+const { parseArticleId, parsePinned } = require('../lib/shared/journalCore');
 
 const router = express.Router();
 
@@ -53,24 +54,6 @@ async function ensureJournalModuleEnabled(res) {
 function authUserId(req) {
   const id = String(req.auth?.userId || '').trim();
   return id || null;
-}
-
-function parseArticleId(req, res) {
-  const articleId = Number(req.params.articleId);
-  if (!Number.isFinite(articleId)) {
-    res.status(400).json({ error: 'Identifiant d’article invalide' });
-    return null;
-  }
-  return articleId;
-}
-
-function parsePinned(req, res) {
-  const value = req.body?.pinned;
-  if (value !== true && value !== false) {
-    res.status(400).json({ error: 'Le champ « pinned » doit être un booléen' });
-    return null;
-  }
-  return value;
 }
 
 function canReadObservations(auth) {
@@ -453,12 +436,6 @@ router.delete(
   }),
 );
 
-function normalizeImportTitle(raw) {
-  const s = raw == null ? '' : String(raw).trim();
-  if (!s) return null;
-  return [...s].slice(0, 255).join('');
-}
-
 router.post(
   '/me/imports',
   asyncHandler(async (req, res) => {
@@ -478,7 +455,7 @@ router.post(
         .status(403)
         .json({ error: 'Marque d’abord cet élément comme appris pour l’importer' });
     }
-    const clientTitle = normalizeImportTitle(req.body?.title);
+    const clientTitle = normalizeArticleTitle(req.body?.title);
     const title =
       clientTitle ||
       (await resolveResourceTitle(resourceType, resourceRef)) ||
