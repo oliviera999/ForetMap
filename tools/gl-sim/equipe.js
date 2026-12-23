@@ -801,6 +801,7 @@ module.exports = {
   casesDeProgression,
   SORTS,
   api,
+  appel,
   acteurPour,
   lancerSort,
   lancerDes,
