@@ -9,6 +9,12 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Ajouté — ForêtMap : ce qui existait déjà dans Gnomes & Licornes et le Plan
+
+- **Un écran qui ne se charge pas réessaie tout seul**, deux fois, avant d'afficher « Impossible de charger cet écran » et
+  « Réessayer ». Hors ligne, le message vient tout de suite et l'écran s'ouvre au retour du réseau. La feuille imprimée du
+  plan e-nov fait de même pour son QR code. Une seule implémentation (`src/shared/importerAvecReprise.js`), que G&L utilise.
+
 ### Corrigé — glossaires et bulles d'aide
 
 - **G&L, lexique du lore** : un élève qui se connectait après le MJ sur le même poste, sans recharger la page, gardait dans

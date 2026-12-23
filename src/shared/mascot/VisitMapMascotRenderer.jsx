@@ -1,4 +1,5 @@
-import { lazy, Suspense } from 'react';
+import { Suspense } from 'react';
+import { lazyScreen } from '../lazyScreen.jsx';
 import { VISIT_MASCOT_STATE } from './visitMascotState.js';
 import { resolveVisitMascotEntry, getDefaultVisitMascotId } from './visitMascotCatalog.js';
 import VisitMascotFallbackSvg from './VisitMascotFallbackSvg.jsx';
@@ -6,9 +7,9 @@ import VisitMascotFallbackSvg from './VisitMascotFallbackSvg.jsx';
 // Renderers lourds chargés à la demande : seul le renderer effectivement sélectionné est
 // téléchargé (rive ~166 KB, sprite_cut ~102 KB). Le fallback SVG (eager) sert de placeholder
 // Suspense pendant le chargement du chunk — comportement visuel identique à l'ancien fallback.
-const VisitMapMascotRive = lazy(() => import('./VisitMapMascotRive.jsx'));
-const VisitMapMascotSpritesheet = lazy(() => import('./VisitMapMascotSpritesheet.jsx'));
-const VisitMapMascotSpriteCut = lazy(() => import('./VisitMapMascotSpriteCut.jsx'));
+const VisitMapMascotRive = lazyScreen(() => import('./VisitMapMascotRive.jsx'));
+const VisitMapMascotSpritesheet = lazyScreen(() => import('./VisitMapMascotSpritesheet.jsx'));
+const VisitMapMascotSpriteCut = lazyScreen(() => import('./VisitMapMascotSpriteCut.jsx'));
 
 function VisitMapMascotRenderer({
   mascotState = VISIT_MASCOT_STATE.IDLE,

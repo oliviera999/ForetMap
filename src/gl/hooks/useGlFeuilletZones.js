@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { importerAvecReprise } from '../utils/lazyAvecReprise.jsx';
+import { importerAvecReprise } from '../../shared/importerAvecReprise.js';
 
 /**
  * Zones « feuillet » du plateau d'un chapitre (`data/zones_feuillets.json`, validé par Zod),

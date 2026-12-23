@@ -6,6 +6,8 @@ import { getAppCredits } from '../utils/appCredits.js';
 import { TotpChallenge, TotpSetupSuggestion } from '../shared/auth/TotpChallenge.jsx';
 import { startGoogleAuth } from '../shared/auth/startGoogleAuth.js';
 import { IconWarning } from '../shared/icons.jsx';
+import { importerAvecReprise } from '../shared/importerAvecReprise.js';
+import { lazyScreen } from '../shared/lazyScreen.jsx';
 import { PrivacyNoticeLink } from '../shared/privacy/PrivacyNoticeLink.jsx';
 import { getBuildBrand } from '../shared/brand/brandNames.js';
 import { getPseudoExample } from '../shared/brand/pseudoExample.js';
@@ -24,7 +26,7 @@ function PlainDescriptionTextarea(props) {
  * ligne), la zone de saisie simple reste : la valeur est du Markdown dans les deux cas.
  */
 const DescriptionEditorLazy = lazy(() =>
-  import('../shared/richtext/MarkdownTextarea.jsx').then(
+  importerAvecReprise(() => import('../shared/richtext/MarkdownTextarea.jsx')).then(
     (m) => ({ default: m.MarkdownTextarea }),
     () => ({ default: PlainDescriptionTextarea }),
   ),
@@ -34,7 +36,7 @@ const DescriptionEditorLazy = lazy(() =>
  * Avis « une séance t'attend » (lien `?seance=`) : rare, chargé à la demande pour tenir le
  * budget de l'écran de connexion (audit UI/UX du 19/11/2026, U1).
  */
-const PendingSessionNoticeLazy = lazy(() =>
+const PendingSessionNoticeLazy = lazyScreen(() =>
   import('./pedago/PendingSessionNotice.jsx').then((m) => ({ default: m.PendingSessionNotice })),
 );
 

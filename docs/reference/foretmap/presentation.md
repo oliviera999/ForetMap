@@ -595,6 +595,9 @@ attendent ; ou bouton du bandeau) rassemble :
 > - Un écran que l'appareil n'a pas encore pu garder (première ouverture de l'application
 >   interrompue, par exemple) affiche « Cet écran n'est pas encore disponible hors ligne » et
 >   s'ouvre tout seul au retour du réseau.
+> - En ligne, un écran qui n'arrive pas (Wi-Fi saturé, coupure d'une seconde) est redemandé
+>   deux fois tout seul. S'il n'arrive toujours pas : « Impossible de charger cet écran pour
+>   l'instant. » et le bouton « Réessayer ».
 > - Le « réseau trop faible » n'est reconnu qu'après trois requêtes sans réponse : les
 >   toutes premières secondes peuvent encore ressembler à une attente.
 
