@@ -301,9 +301,9 @@ export default function MascotPackWysiwygEditor({
           style={{ marginBottom: 8 }}
         >
           Copier
-        </button>
+        </button>{' '}
         {copyFeedback ? (
-          <span className="section-sub" role="status" style={{ marginLeft: 8 }}>
+          <span className="section-sub" role="status">
             {copyFeedback}
           </span>
         ) : null}
