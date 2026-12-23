@@ -9,6 +9,14 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Modifié — G&L : couper la connexion Google dans ForêtMap la coupe aussi dans le jeu
+
+- **Réglages → Sécurité, « Autoriser OAuth Google côté serveur »** vaut maintenant pour Gnomes & Licornes : bouton absent,
+  départ refusé, et retour de Google sans session si le réglage change entre-temps. Tant qu'il reste activé (valeur par
+  défaut), rien ne change.
+- **Domaines acceptés** : la liste par défaut du jeu est celle de ForêtMap, au lieu d'une copie écrite dans son code. Les
+  adresses acceptées sont les mêmes qu'avant.
+
 ### Corrigé — G&L : l'envoi direct d'un fichier de mascotte est contrôlé comme l'import d'archive
 
 - **`POST /api/gl/mascots/packs/:id/assets` et `POST /api/gl/mascots/sprite-library`** acceptaient n'importe quel fichier,

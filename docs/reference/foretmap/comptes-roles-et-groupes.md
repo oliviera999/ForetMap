@@ -35,7 +35,11 @@ chaque rôle a le droit de faire, comment les élèves sont organisés en groupe
   « Afficher "Google élève" » (cochée par défaut) retire le bouton Google des élèves de
   l'écran de connexion, et le serveur refuse alors aussi leur connexion Google. Ils se
   connectent par identifiant et mot de passe ; la connexion Google enseignant a son propre
-  réglage.
+  réglage. Ces deux cases ne concernent pas Gnomes & Licornes.
+- **Couper Google partout** : dans **Réglages → Sécurité**, « Autoriser OAuth Google côté
+  serveur » (activé par défaut) coupe la connexion Google de toutes les applications, plan des
+  personnels et Gnomes & Licornes compris. Les personnes qui n'ont que Google pour entrer
+  doivent d'abord se créer un mot de passe (« Mot de passe oublié »).
 - **Enseignants (prof de classe, n3boss, admin)** : Google ne crée **jamais** un compte
   enseignant. Le compte doit être créé avant (Profils → Comptes ou import), avec
   **exactement** l'adresse Google du lycée. Si la connexion Google enseignant échoue,

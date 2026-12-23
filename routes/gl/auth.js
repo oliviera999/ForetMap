@@ -23,6 +23,11 @@ const {
 } = require('../../lib/glProfile');
 const { readCookie } = require('../../lib/readCookie');
 const {
+  GOOGLE_ALLOWED_DOMAINS_DEFAULT,
+  GOOGLE_ALLOWED_EMAILS_DEFAULT,
+} = require('../../lib/authRouteHelpers');
+const { isGoogleLoginEnabled } = require('../../lib/auth/googleAuthService');
+const {
   makeGoogleOAuthState,
   buildOAuthFrontendRedirect,
   exchangeGoogleCode,
@@ -148,6 +153,9 @@ function staffUnlinkedError() {
 const LINK_THROTTLE_SCOPE = 'gl_link_foretmap';
 const LINK_IMPERSONATION_ERROR = 'Liaison indisponible pendant une prise de contrôle';
 
+// Même réglage et même message que ForêtMap (`integration.google.enabled`, D6 de l'audit du
+// 20/12/2026) : couper Google dans ForêtMap le coupe aussi dans le jeu.
+const GOOGLE_LOGIN_DISABLED_ERROR = 'Connexion Google désactivée par l’administrateur';
 const GL_GOOGLE_CALLBACK_PATH = '/api/gl/auth/google/callback';
 let glRedirectUriWarned = false;
 
@@ -170,11 +178,11 @@ function buildGoogleConfig(req) {
   const frontendOrigin = resolveOAuthPublicOrigin(req, process.env.GL_FRONTEND_ORIGIN);
   const allowedDomains = parseCsvLowercaseSet(
     process.env.GL_GOOGLE_OAUTH_ALLOWED_DOMAINS || process.env.GOOGLE_OAUTH_ALLOWED_DOMAINS,
-    ['pedagolyautey.org', 'lyceelyautey.org'],
+    GOOGLE_ALLOWED_DOMAINS_DEFAULT,
   );
   const allowedEmails = parseCsvLowercaseSet(
     process.env.GL_GOOGLE_OAUTH_ALLOWED_EMAILS || process.env.GOOGLE_OAUTH_ALLOWED_EMAILS,
-    [],
+    GOOGLE_ALLOWED_EMAILS_DEFAULT,
   );
   return { clientId, clientSecret, redirectUri, frontendOrigin, allowedDomains, allowedEmails };
 }
@@ -476,7 +484,7 @@ router.get(
     const allowPlayerLinkForetmap = await isForetmapLinkEnabled();
     const guestModeEnabled = await isGlGuestModeEnabled();
     const externalAssetsMode = await getSettingValue('privacy.external_assets_mode', 'local');
-    const googleReady = !!clientId;
+    const googleReady = !!clientId && Boolean(await isGoogleLoginEnabled());
     const { getSocketIoRealtimePublicConfig } = require('../../lib/socketIoTransport');
     return res.json({
       title: String(title || 'Gnomes & Licornes'),
@@ -796,6 +804,9 @@ router.post(
 router.post(
   '/google',
   asyncHandler(async (req, res) => {
+    if (!(await isGoogleLoginEnabled())) {
+      return res.status(403).json({ error: GOOGLE_LOGIN_DISABLED_ERROR });
+    }
     try {
       const idToken = normalizeOptionalString(req.body?.idToken);
       if (!idToken) return res.status(400).json({ error: 'idToken requis' });
@@ -854,6 +865,9 @@ router.post(
 router.get(
   '/google/start',
   asyncHandler(async (req, res) => {
+    if (!(await isGoogleLoginEnabled())) {
+      return res.status(403).json({ error: GOOGLE_LOGIN_DISABLED_ERROR });
+    }
     const cfg = buildGoogleConfig(req);
     if (!googleOauthConfigured(cfg)) {
       return res.status(503).json({ error: 'OAuth Google non configuré' });
@@ -898,7 +912,8 @@ router.get(
     res.clearCookie(GL_OAUTH_STATE_COOKIE, { path: '/api/gl/auth/google' });
     res.clearCookie(GL_OAUTH_MODE_COOKIE, { path: '/api/gl/auth/google' });
 
-    if (!googleOauthConfigured(cfg)) {
+    // Coupée pendant que la personne était chez Google : retour à l'écran, aucune session.
+    if (!(await isGoogleLoginEnabled()) || !googleOauthConfigured(cfg)) {
       return res.redirect(
         buildGlOAuthFrontendErrorRedirect(cfg.frontendOrigin, 'oauth_not_configured', mode),
       );

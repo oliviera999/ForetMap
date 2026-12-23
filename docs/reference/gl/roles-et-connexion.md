@@ -112,7 +112,11 @@ Trois façons d'entrer :
 
 - **Pseudo + mot de passe** : la voie ordinaire pour les joueurs comme pour le staff.
 - **« Continuer avec Google »** : réservé aux adresses du lycée (domaines autorisés,
-  configurables). Le jeu retrouve le compte joueur ou staff correspondant à l'adresse. Pour
+  configurables — les mêmes que ForêtMap, sauf liste propre au jeu). Le bouton est proposé tant
+  que la connexion Google est ouverte dans ForêtMap : quand un administrateur la coupe
+  (**Réglages → Sécurité**, « Autoriser OAuth Google côté serveur »), elle est coupée aussi dans
+  le jeu, pour les joueurs comme pour les MJ. Le bouton disparaît et une connexion commencée
+  juste avant n'aboutit pas ; chacun entre alors avec son mot de passe. Le jeu retrouve le compte joueur ou staff correspondant à l'adresse. Pour
   le **staff** (MJ, admin du jeu), l'adresse doit être celle d'un **compte enseignant
   ForetMap** : sans ce compte, la connexion est refusée, comme par mot de passe. Désactiver
   l'enseignant ou lui retirer l'accès enseignant coupe aussitôt sa session de jeu.
