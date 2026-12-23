@@ -21,6 +21,7 @@ const {
   validatePlayerProfileInput,
   validateStaffProfileInput,
 } = require('../../lib/glProfile');
+const { readCookie } = require('../../lib/readCookie');
 const {
   makeGoogleOAuthState,
   buildOAuthFrontendRedirect,
@@ -176,18 +177,6 @@ function buildGoogleConfig(req) {
     [],
   );
   return { clientId, clientSecret, redirectUri, frontendOrigin, allowedDomains, allowedEmails };
-}
-
-function readCookie(req, name) {
-  const raw = String(req.headers?.cookie || '');
-  const parts = raw.split(';').map((p) => p.trim());
-  for (const part of parts) {
-    const idx = part.indexOf('=');
-    if (idx <= 0) continue;
-    const key = part.slice(0, idx).trim();
-    if (key === name) return decodeURIComponent(part.slice(idx + 1));
-  }
-  return null;
 }
 
 const { resolveLoginAccountByIdentifier } = require('../../lib/identity');
