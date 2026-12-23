@@ -1,7 +1,8 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useStickyHeaderScrolled } from '../../shared/hooks/useStickyHeaderScrolled.js';
 import { GL_MOBILE_PRIMARY_TAB_IDS } from '../constants/app-runtime.js';
-import { useGlCompactNav } from '../hooks/useGlCompactNav.js';
+import { MEDIA } from '../../shared/breakpoints.js';
+import { useMediaQuery } from '../../shared/hooks/useMediaQuery.js';
 import { GLAppVersionBadge } from './GLAppVersionBadge.jsx';
 import { GLBottomNav, GLMobileNavDrawer, GLNavTabButton } from './GLMobileNav.jsx';
 import { GLMascotRenderer } from './GLMascotRenderer.jsx';
@@ -86,7 +87,7 @@ export function GLTopBar({
       document.removeEventListener('keydown', fermerAEchap);
     };
   }, [compteOuvert]);
-  const compactNav = useGlCompactNav();
+  const compactNav = useMediaQuery(MEDIA.phone);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const enSeance = !!seance;
   const [menuDeplie, setMenuDeplie] = useState(false);
