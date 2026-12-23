@@ -1167,8 +1167,10 @@ router.post(
     if (!acteur) return undefined;
     const teamId = acteur.teamId;
     const { confirmerArriveesTx } = require('../../../lib/glArriveeSuspendue');
+    const { verrouillerTourTx } = require('../../../lib/glVerrouTour');
     let result;
     await withTransaction(async (tx) => {
+      await verrouillerTourTx(tx, gameId);
       result = await confirmerArriveesTx(tx, {
         gameId,
         teamId,

@@ -1,4 +1,5 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
+import fs from 'node:fs';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { GLPageFeuille } from '../../src/gl/components/GLPageFeuille.jsx';
 import { glOverlayQueue } from '../../src/gl/utils/glOverlayQueue.js';
@@ -505,4 +506,13 @@ describe('Une page arrivée d’ailleurs (chasse, fiche)', () => {
     render(<GLPageFeuille feuillet={arrivee} onClose={() => {}} />);
     expect(await screen.findByRole('button', { name: 'Dénoue la ficelle' })).toBeTruthy();
   });
+});
+
+test('rouleau noué : le voile éteint l’écran du dessous, « Fermer » ne s’y mêle plus', () => {
+  // jsdom n'applique pas les feuilles : la règle se lit.
+  const feuille = fs.readFileSync('src/gl/styles/gl-page-feuille.css', 'utf8');
+  const part = feuille.match(
+    /\.gl-page-feuille-fond:has\(\.gl-page-feuille__rouleau\) \{\s*background: color-mix\(in srgb, black (\d+)%/,
+  );
+  expect(Number(part?.[1])).toBeGreaterThanOrEqual(90);
 });

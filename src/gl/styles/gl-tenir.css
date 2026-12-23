@@ -2914,6 +2914,11 @@
     transition: none;
   }
 }
+/* Sonde ou fouille armée : le toucher vise le paysage. Une pierre du chemin, une figurine ou un
+   fanion le laissent passer au dessin qui est dessous ; au clavier, ils gardent leur nom. */
+.gl-board.gl-board--vise :is(.gl-board-marker, .gl-board-mascot, .gl-board-team-pin) {
+  pointer-events: none;
+}
 /* En fouille : le plateau attend un toucher, il prend le bord doré. */
 .gl-tenir-ecran__plateau.is-fouille::after {
   content: '';

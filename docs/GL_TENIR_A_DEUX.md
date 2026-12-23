@@ -259,7 +259,8 @@ expurgé) ; `seuil_clos.honneurs` toujours `null` ; import des questions de lect
 clé étrangère sur une zone écartée ; cases Souffle « passe ton tour » sans effet (le jet suivant
 répond `TOUR_PASSE`, l'équipe fouille et lit quand même, le prof peut la porter en `libre`) ;
 interblocage InnoDB quand deux équipes jouent au même instant (`withTransaction` rejoue la
-transaction, `tests/db-transaction-deadlock-retry.test.js`).
+transaction, `tests/db-transaction-deadlock-retry.test.js` ; depuis le 23 décembre 2026, l'ordre
+des verrous évite ceux des gestes de jeu, voir « Surfaces et verrous »).
 
 ## Vérité des cases et équilibrage du 8 novembre 2026
 
@@ -344,6 +345,16 @@ Le serveur rejoue les permissions (`assertActionOuverte` pour lancer / répondre
 `resolveLectureContext` pour lire et tenir, le routeur du Marché pour toute action) ; le client ne
 fait que griser. Un élève ne force pas un mode de dés hors de sa surface, sauf vers la file de
 validation du prof.
+
+**Un seul ordre de verrous** (23 décembre 2026, `lib/glVerrouTour.js › verrouillerTourTx`). Un sort
+verrouillait la partie puis les effets du tour ; un dé ou une fouille prenaient les effets puis la
+partie (clé étrangère du premier `INSERT`). Joués au même instant, ils s'interbloquaient, et après
+deux rejeux l'équipe lisait « Erreur serveur ». Les gestes de jeu (dé, fouille, sonde, lecture,
+réponse, sort lancé, « Fermer » une question, phase, équipe suivante) prennent désormais, **avant
+toute lecture**, la partie (lecture partagée ; en exclusif pour un sort limité, la clôture et
+l'équipe suivante), puis la ligne du tour, puis le reste. Les gestes d'une même partie se suivent donc ; deux
+parties ne se gênent pas. Les gestes secondaires (parts d'un pot, présences, demandes du prof) gardent
+le rejeu de `withTransaction` pour seul filet. Tests : `tests/gl-tenir-ordre-verrous.test.js`.
 
 **Jeu en parallèle** (lot 2, 15 novembre 2026). En `hybride` comme sur `tablette`, **les équipes
 jouent en même temps** : il n'y a d'« équipe active » qu'au tableau. Ce qui en découle :

@@ -3,6 +3,7 @@ const { queryAll, queryOne, execute, withTransaction } = require('../../../datab
 const { requireGlAuthOrTeam, hasGlPermission } = require('../../../middleware/requireGlAuth');
 const { resolveGameActor, refusSiTeamSessionHorsTour } = require('../../../lib/glActeur');
 const { gardeDEquipe } = require('../../../lib/glEquipeEtat');
+const { verrouillerTourTx } = require('../../../lib/glVerrouTour');
 const { insertGameEvent } = require('../../../lib/glGameEvents');
 const { queueGlRewardsForTeam } = require('../../../lib/glRewardsHooks');
 const { emitGlGameEvent } = require('../../../lib/realtime');
@@ -161,6 +162,7 @@ async function passerQuestionDeCase(req, res, { gameId, answerCtx, settings }) {
   const events = [];
   let passees = [];
   await withTransaction(async (tx) => {
+    await verrouillerTourTx(tx, gameId);
     await tx.queryOne('SELECT id FROM gl_teams WHERE id = ? AND game_id = ? LIMIT 1 FOR UPDATE', [
       teamId,
       gameId,
@@ -347,6 +349,7 @@ router.post('/games/:id/qcm/answer', requireGlAuthOrTeam, gardeReponse, async (r
   let tenirBonus = null;
   try {
     await withTransaction(async (tx) => {
+      if (tenirMode) await verrouillerTourTx(tx, gameId);
       // Une présentation ne se joue qu'une fois : sans cette consommation, renvoyer la
       // même requête pendant les 15 min de validité du jeton recréditait l'équipe à
       // chaque appel. Dans la transaction du score — jeton consommé et point compté vont

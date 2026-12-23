@@ -181,6 +181,16 @@
   color: var(--gl-encre);
 }
 
+/* Le rôle du jour : sur parchemin, jamais à même le cuir ou le chêne. */
+.gl-seuil.gl-table .gl-seuil-sac__role {
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: var(--gl-parchemin-grain), var(--gl-parchemin);
+  color: var(--gl-encre);
+  text-align: center;
+}
+
 .gl-seuil.gl-table .gl-seuil-sac__bourse {
   min-height: 48px;
 }

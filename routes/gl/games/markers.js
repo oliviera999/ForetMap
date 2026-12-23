@@ -246,6 +246,7 @@ async function garderArriveeEnSuspens({ gameId, game, settings, teamId, acteur }
   if (!(await listEnSuspens(db, gameId, { teamId: Number(teamId) })).length) return;
   let result = null;
   await withTransaction(async (tx) => {
+    await require('../../../lib/glVerrouTour').verrouillerTourTx(tx, gameId);
     result = await confirmerArriveesTx(tx, {
       gameId,
       teamId: Number(teamId),
