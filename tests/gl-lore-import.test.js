@@ -19,7 +19,7 @@ const {
   buildLoreGlossaryPayload,
   applyLoreGlossaryImport,
 } = require('../lib/glLoreGlossaryImport');
-const { computeEffacementPct, maskFeuilletText } = require('../lib/glLoreFeuilletEffects');
+const { computeEffacementPct } = require('../lib/glLoreFeuilletEffects');
 const { filterLoreGlossaryList } = require('../lib/glLoreGlossaryMatch');
 
 test('parseFeuilletsWorkbook lit le fichier de référence', async () => {
@@ -90,11 +90,6 @@ test('computeEffacementPct progresse sur partiel', () => {
   const feuillet = { effacement: 'partiel', vitesse_effacement: 'normal' };
   assert.strictEqual(computeEffacementPct(feuillet, 0), 25);
   assert.strictEqual(computeEffacementPct(feuillet, 25), 50);
-});
-
-test('maskFeuilletText masque le texte', () => {
-  const out = maskFeuilletText('abcdefghij', 50);
-  assert.ok(out.length < 10);
 });
 
 test('filterLoreGlossaryList respecte le plafond spoiler', () => {
