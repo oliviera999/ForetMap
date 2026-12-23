@@ -9,6 +9,13 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — « Mot de passe oublié » : le lien reçu par e-mail était périmé dès son envoi
+
+- **Lien de réinitialisation, ForêtMap et G&L** : l'échéance est écrite en UTC, mais elle était comparée à l'heure locale de
+  la base. Sur un serveur à UTC+1, le lien d'une heure était refusé aussitôt (« Token invalide ou expiré »), pour les élèves,
+  les joueurs, les professeurs et les MJ. La comparaison se fait maintenant en UTC (`lib/passwordReset.js`). Le lien reste
+  valable une heure et ne sert qu'une fois.
+
 ### Corrigé — ForêtMap, plans, personnels, e-nov : huit défauts d'écran
 
 Suite de l'audit du 20/12/2026 (B20, B21, rapport du lot « service worker »).
