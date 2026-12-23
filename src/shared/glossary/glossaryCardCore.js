@@ -5,14 +5,12 @@
  * Les deux fiches — ForetMap (`components/pedago/GlossaryPopover.jsx`) et G&L
  * (`gl/components/GLGlossaryPopover.jsx`) — restent **deux composants distincts** : la fusion
  * a été écartée (leurs contenus, leurs actions et leurs thèmes diffèrent). Ce qu'elles
- * partagent vraiment tient ici : la durée de fermeture animée, les libellés de niveau, le
- * cache mémoire des fiches déjà chargées, et la résolution d'un accent de catégorie.
+ * partagent vraiment tient ici : les libellés de niveau, le cache mémoire des fiches déjà
+ * chargées, et la résolution d'un accent de catégorie ; leur coque (fermeture animée, clavier,
+ * défilement) vient de `shared/hooks/useAnimatedDialog.js`.
  *
  * Chaque produit garde **sa** palette : elle est passée en argument, jamais imposée.
  */
-
-/** Durée (ms) de l'animation de fermeture, identique dans les deux fiches. */
-export const GLOSSARY_CLOSE_MS = 200;
 
 /** Libellés des niveaux de lecture, identiques dans les deux fiches. */
 export const GLOSSARY_NIVEAU_LABELS = Object.freeze({
