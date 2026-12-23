@@ -27,3 +27,16 @@ Décisions : toutes (`DEC-165` à `DEC-187`).
 ## Fichiers
 
 `docs/`, `.claude/skills/gl-*`, `e2e/`, `tests/`, retraits de code, petites réparations (étape 1).
+
+## Recalé le 23/12 (orchestratrice)
+
+- Les lots 1 à 8 sont fusionnés et en prod (v1.288.0). Leurs rapports ont chacun une section « Pour les règles » :
+  `docs/prompts/gl-pages/rapports/*.md`.
+- À regarder au banc et à dire dans ton rapport, sans toucher aux réglages : en `multi-appareils`, `partGnomes` est manqué
+  plus souvent qu'au départ, et l'écart L-G d'une passe est à -1,83. Une passe ne prouve rien : joue-en plusieurs, seules sur la
+  machine, et compare à autant de passes sur `dfd0a12d2`. En `ensemble-unifie`, les badges de lecture sont moins nombreux
+  (moyenne, plateau 1 : 27 contre 31) : dis si le nouveau comptage des pages reçues l'explique.
+- Une réponse 500 par interblocage MySQL (`tenir/lancer`, `chasse/fouiller`) existe sans le chantier, surtout sur une machine chargée :
+  rejoue la passe seule, et donne les deux résultats. Ne la corrige pas.
+- Recrée la base `_test` avant `npm test` : `api.test.js` échoue sur une base qui a déjà servi.
+- Il reste 0,5 Ko de JS à l'écran de connexion.

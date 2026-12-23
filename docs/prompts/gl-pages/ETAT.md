@@ -31,16 +31,16 @@ Mémoire de l'orchestratrice. Écrit sur la branche `claude/gl-pages-integration
 | `feuille-1` | ecrans | 2 | `partage-1`, `fonds-1` | fumée | Opus | fusionné (`106115f7b`) |
 | `carnets-1` | ecrans | 2 | `feuille-1` | fumée | Opus | fusionné (`404a16529`) |
 | `recit-1` | projection | 2 | `partage-1`, `donnees-1` | fumée | Opus | fusionné (`6b2a0a3a3`) |
-| `regles-1` | regles | 3 | tous | seuils | Opus | à faire |
+| `regles-1` | regles | 3 | tous | seuils | Opus | en cours (lancé le 23/12 à 9 h 15) |
 
-Sessions de lot lancées : 8 sur 9. Reprises lancées : 1 sur 3.
+Sessions de lot lancées : 9 sur 9. Reprises lancées : 1 sur 3.
 
 ## Vagues
 
 | Vague | Lots fusionnés | PR vers `main` | Commit de fusion | Version de `main` après | Version servie en prod |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 4 / 4 | #903 | `a522f41b2` | 1.287.0 (`082a58355`) | 1.287.0 (servie le 22/12 à 20 h 44) |
-| 2 | 4 / 4 | | | | |
+| 2 | 4 / 4 | #904 | `8a43c33d9` | 1.288.0 (`9fafba8ac`) | 1.288.0 (servie le 23/12 vers 2 h 28) |
 | 3 | 0 / 1 | | | | |
 
 ## Mesures de départ du banc
@@ -84,6 +84,7 @@ Mesuré le 22/12 sur `dfd0a12d2`, `--runs 5 --seed 14`. **Banc vert** : 0 violat
 | 22/12, 23 h 51 | `feuille-1` | `106115f7b` | vert (fumée) | Aucune migration. Captures au téléphone et à la tablette regardées par l'orchestratrice. `test:ui` entier non rejoué après la dernière correction, et seuls 6 fichiers e2e lancés : à couvrir à la clôture. `api.test.js`, 3 échecs ForêtMap (inscription en 400) : instabilité connue des chantiers précédents, présente aussi sans le lot. Budgets : connexion JS 362,5 / 363 Ko, connecté CSS 339,7 / 342 Ko. |
 | 23/12, 0 h 45 | `recit-1` | `6b2a0a3a3` | vert (fumée) | Migration 419, catalogue `recit-planches` (19 planches : 17 scènes, 2 pages). **Les 17 scènes servies en prod ouvertes une à une par l'orchestratrice : Sélène n'y figure pas.** Banc joué avant la fusion de `feuille-1`, qui ne touche pas au moteur : à rejouer à la clôture. `npm test` : 4 échecs `remote-media` ; `api.test.js` échoue si la base de test a déjà servi plusieurs fois. Connexion JS 362,5 / 363 Ko. |
 | 23/12, 1 h 37 | `carnets-1` | `404a16529` | vert (fumée) | Aucune migration. **Accès élargi, relu par l'orchestratrice** : `GET /api/gl/lore/feuillets/:code` accepte le jeton d'une tablette, pour les seules pages trouvées par son équipe dans sa partie ; sinon 404, sans prénom ni aperçu ; testé. Captures au téléphone regardées. Connecté CSS 337,6 / 342 Ko. Clôture de la vague 2 lancée. |
+| 23/12, 2 h 20 | clôture de la vague 2 | `c52347a62` | vert | `npm test` 8 045 verts (4 échecs `remote-media`, verts hors de `.claude/`), `test:ui` 8 448, `test:content` 333, e2e G&L 112 verts et 12 ignorés, budgets tenus (connexion JS 362,5 / 363 Ko). `ensemble-unifie` identique au départ, chapitre par chapitre. `multi-appareils`, une passe : carnets 60 %, écart L-G -1,83, `partGnomes` manqué. Non lancés : `a11y.spec.js` et les e2e hors `gl-*`. |
 
 ## Contrôle de la prod, vague 1 (22/12, 21 h 20, lecture seule)
 
@@ -97,6 +98,14 @@ Mesuré le 22/12 sur `dfd0a12d2`, `--runs 5 --seed 14`. **Banc vert** : 0 violat
   médiathèque a 7 fichiers de plus que son index et ses 3 manifestes : à regarder par Oliv.
 - Écart de schéma signalé, déjà connu et hors chantier : index `visit_tutorials.idx_visit_tutorials_active_sort`.
 - Sauvegarde du 22/12 à 3 h. Aucune écriture en prod n'a été nécessaire.
+
+## Contrôle de la prod, vague 2 (23/12, 9 h 15, lecture seule)
+
+- v1.288.0, révision `9fafba8ac`, schéma 419 sans attente ; `https://gl.olution.info/` répond 200 ; 20 catalogues sans écart.
+- `recit-planches` synchronisé à 2 h 28 : 19 planches, toutes actives (17 scènes, 2 pages), aucune écartée ; réparties 7, 4, 3 et 5 par monde. `ep-IV-01` et `ep-IV-08` sont en base et actives.
+- `gl_game_recit_moments` vide : aucune partie n'a joué depuis. Les parties de la classe 601 n'ont pas été touchées, et aucune partie n'a été créée : le récit n'a donc pas été vu en prod, seulement au banc et en e2e.
+- Aucun arrêt brutal du serveur sur 48 h. Seul écart de schéma : l'index `visit_tutorials` déjà connu.
+- Sauvegarde du 23/12 à 3 h, 23 minutes avant la fusion. Aucune écriture en prod n'a été nécessaire.
 
 ## Questions pour Oliv
 
@@ -134,6 +143,7 @@ Mesuré le 22/12 sur `dfd0a12d2`, `--runs 5 --seed 14`. **Banc vert** : 0 violat
 - `carnets-1`, **à trancher** : dans « Les pages de la caravane », « Aucune page n'attend votre lecture. » peut être suivi de pages marquées « Attend d'être lue par les Licornes. Lisez-la : elle ne pâlira plus. » : on ne sait plus qui doit lire (`docs/captures/gl-pages/carnets-1/apres/compte-pages-de-la-caravane-390x844.jpg`).
 - `carnets-1` : textes [C] des § 4 à 6 de `sources/textes.md` ; ceux du § 5 disent « vous » à côté de « tu » sur le compte d'un élève.
 - `carnets-1` : « D'autres pages dorment encore dans ce monde. » s'affiche même quand l'élève les a toutes ; le titre de page « À la classe qui vient » (corpus) contient « classe », mot écarté des écrans d'élève.
+- **Vu hors du chantier** : `npm test` ne compte pas toujours tous les tests ; `--test-force-exit` coupe la fin de `fresque-core.test.js` (30 tests comptés sur 52 ; 52 sur 52 verts sans cette option). D'autres fichiers sont peut-être coupés : non cherché.
 - **Vu hors du lot, déjà là avant** : quand plusieurs appareils jouent au même instant sur un serveur chargé, un jet de dé ou une fouille peut rendre « Erreur serveur » (interblocage MySQL, trois essais épuisés). L'élève relance. Aucun lot de ce chantier ne le corrige : à décider par Oliv.
 
 ### À vérifier par l'orchestratrice après la vague 1
