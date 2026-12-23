@@ -1,5 +1,6 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { downloadGlFile } from '../../src/gl/utils/downloadGlFile.js';
 import { GLPlayersImportPanel } from '../../src/gl/components/admin/GLPlayersImportPanel.jsx';
 import {
   buildCredentialsCsv,
@@ -91,9 +92,7 @@ describe('GLPlayersImportPanel — identifiants affichés une seule fois', () =>
     const file = new File(['Prénom;Nom'], 'joueurs.csv', { type: 'text/csv' });
     const input = document.querySelector('input[type="file"]');
     fireEvent.change(input, { target: { files: [file] } });
-    fireEvent.change(screen.getByDisplayValue('Simulation (dry-run)'), {
-      target: { value: 'apply' },
-    });
+    fireEvent.click(screen.getByRole('checkbox', { name: /Simulation/ }));
     fireEvent.click(screen.getByRole('button', { name: /Lancer l’import/i }));
 
     await waitFor(() => expect(apiGLMock).toHaveBeenCalled());
@@ -171,5 +170,88 @@ describe('GLPlayersImportPanel — rapport lisible (E29)', () => {
     });
     expect(screen.getByText(/déjà inscrit à Bois Vivant/)).toBeInTheDocument();
     expect(screen.queryByText(/ForetMap/)).toBeNull();
+  });
+});
+
+/** O10 (audit « shared » du 20/12/2026) — l'import des joueurs passe par le panneau partagé. */
+describe('GLPlayersImportPanel — modèle, simulation, rapport (O10)', () => {
+  const IDENTIFIANTS = {
+    totals: { received: 1, valid: 1, created: 1, skipped_invalid: 0, reused_existing: 0 },
+    errors: [],
+    classes: [],
+    credentials: [
+      { row: 2, pseudo: 'aurore', firstName: 'Aurore', password: 'k7mnp2q4rs', generated: true },
+    ],
+  };
+  const choisir = (nom) =>
+    fireEvent.change(screen.getByLabelText('Fichier à importer'), {
+      target: { files: [new File(['Prénom;Nom'], nom, { type: 'text/csv' })] },
+    });
+  const lancer = () => fireEvent.click(screen.getByRole('button', { name: 'Lancer l’import' }));
+
+  beforeEach(() => {
+    apiGLMock.mockReset();
+    downloadGlFile.mockReset();
+  });
+
+  test('la simulation est cochée d’office : rien n’est écrit sans la décocher', async () => {
+    apiGLMock.mockResolvedValue({ report: { ...IDENTIFIANTS, credentials: [] } });
+    const onReload = vi.fn();
+    render(<GLPlayersImportPanel onReload={onReload} />);
+    expect(screen.getByRole('checkbox', { name: /Simulation/ })).toBeChecked();
+    choisir('joueurs.csv');
+    expect(screen.getByText('joueurs.csv')).toBeInTheDocument();
+    lancer();
+    expect(await screen.findByText('Simulation terminée.')).toBeInTheDocument();
+    expect(apiGLMock).toHaveBeenCalledWith(
+      '/api/gl/admin/players/import',
+      'POST',
+      expect.objectContaining({ fileName: 'joueurs.csv', dryRun: true }),
+    );
+    expect(onReload).not.toHaveBeenCalled();
+  });
+
+  test('choisir un autre fichier n’efface pas les mots de passe à distribuer', async () => {
+    apiGLMock.mockResolvedValue({ report: IDENTIFIANTS });
+    render(<GLPlayersImportPanel onReload={vi.fn()} />);
+    choisir('6a.csv');
+    fireEvent.click(screen.getByRole('checkbox', { name: /Simulation/ }));
+    lancer();
+    expect(await screen.findByText('k7mnp2q4rs')).toBeInTheDocument();
+    choisir('6b.csv');
+    expect(screen.getByText('k7mnp2q4rs')).toBeInTheDocument();
+  });
+
+  test('sans fichier : message, aucun appel ; échec du serveur : message affiché', async () => {
+    render(<GLPlayersImportPanel onReload={vi.fn()} />);
+    lancer();
+    expect(screen.getByText('Sélectionnez un fichier CSV/XLSX')).toBeInTheDocument();
+    expect(apiGLMock).not.toHaveBeenCalled();
+    apiGLMock.mockRejectedValue(new Error('Fichier illisible'));
+    choisir('joueurs.csv');
+    lancer();
+    expect(await screen.findByText('Fichier illisible')).toBeInTheDocument();
+    expect(screen.queryByText('Sélectionnez un fichier CSV/XLSX')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Lancer l’import' })).toBeEnabled();
+  });
+
+  test.each([
+    ['Modèle CSV', 'csv'],
+    ['Modèle XLSX', 'xlsx'],
+  ])('%s : téléchargé et confirmé', async (libelle, format) => {
+    downloadGlFile.mockResolvedValue();
+    render(<GLPlayersImportPanel onReload={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: libelle }));
+    expect(await screen.findByText(`${libelle} téléchargé.`)).toBeInTheDocument();
+    expect(downloadGlFile).toHaveBeenCalledWith(
+      `/api/gl/admin/players/import/template?format=${format}`,
+      `foretmap-gl-modele-joueurs.${format}`,
+    );
+  });
+
+  test('les contrôles sont ceux du jeu, pas ceux de l’application forêt', () => {
+    const { container } = render(<GLPlayersImportPanel onReload={vi.fn()} />);
+    expect(container.querySelector('.btn')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Lancer l’import' })).toHaveClass('gl-btn');
   });
 });
