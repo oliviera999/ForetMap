@@ -8,6 +8,7 @@ import { apiGL } from '../../services/apiGL.js';
 import { GatingPolicyEditor } from '../../../shared/components/GatingPolicyEditor.jsx';
 import { useAppDialogs } from '../../../shared/components/AppDialogsProvider.jsx';
 import { describeSiteGatingMode } from '../../../shared/utils/learningGatingPolicyText.js';
+import { GLAdminSection } from '../ui/GLAdminSection.jsx';
 
 // G3 — écran admin du conditionnement par QCM (« marquer appris » soumis à la
 // réussite d'une question). CRUD des liens ressource ↔ question sur
@@ -265,8 +266,7 @@ export function GLLearningLinksPanel() {
   }
 
   return (
-    <section className="gl-admin-section fade-in">
-      <h3>Conditionnement par QCM</h3>
+    <GLAdminSection id="conditionnement" title="Conditionnement par QCM">
       <p className="gl-hint">
         Relie une ressource pédagogique (espèce, terme du glossaire, tutoriel, feuillet…) à une
         question. Quand le conditionnement est actif, l'élève doit réussir la question avant de
@@ -527,6 +527,6 @@ export function GLLearningLinksPanel() {
           </table>
         </div>
       )}
-    </section>
+    </GLAdminSection>
   );
 }

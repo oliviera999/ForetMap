@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { apiGL } from '../../services/apiGL.js';
 import { downloadGlFile } from '../../utils/downloadGlFile.js';
+import { GLAdminSection } from '../ui/GLAdminSection.jsx';
 import { GLButton } from '../ui/GLButton.jsx';
 import { GLField } from '../ui/GLField.jsx';
 import { GLInput } from '../ui/GLInput.jsx';
@@ -83,8 +84,7 @@ export function GLPlayersImportPanel({ onReload }) {
   }
 
   return (
-    <section className="gl-admin-section fade-in">
-      <h3>Import joueurs (CSV / XLSX)</h3>
+    <GLAdminSection id="joueurs-import" title="Import joueurs (CSV / XLSX)">
       {error ? <p className="gl-error">{error}</p> : null}
       {info ? <p className="gl-hint">{info}</p> : null}
 
@@ -182,6 +182,6 @@ export function GLPlayersImportPanel({ onReload }) {
           )}
         </div>
       ) : null}
-    </section>
+    </GLAdminSection>
   );
 }

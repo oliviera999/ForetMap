@@ -403,19 +403,8 @@ export function GLChaptersAdminView() {
       <AutoSaveStatus status={saveStatus} className="gl-hint" />
       {info ? <p className="gl-info">{info}</p> : null}
 
-      <details className="plant-more" style={{ marginBottom: 16 }}>
-        <summary>Import / export chapitres (XLSX)</summary>
-        <div style={{ marginTop: 12 }}>
-          <GLChaptersImportExportPanel onImportApplied={handleCharteImportApplied} />
-        </div>
-      </details>
-
-      <details className="plant-more" style={{ marginBottom: 16 }}>
-        <summary>Catalogues Tenir à deux (zones, questions, péripéties, Olu, parures…)</summary>
-        <div style={{ marginTop: 12 }}>
-          <GLTenirCataloguesCard />
-        </div>
-      </details>
+      <GLChaptersImportExportPanel onImportApplied={handleCharteImportApplied} />
+      <GLTenirCataloguesCard />
 
       <div className="gl-chapters-admin-grid">
         <GLChaptersSidebar

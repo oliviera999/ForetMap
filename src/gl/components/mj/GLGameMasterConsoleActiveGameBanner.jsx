@@ -137,10 +137,7 @@ export default function GLGameMasterConsoleActiveGameBanner({
         </GLButton>
       </div>
       {compact ? (
-        <details
-          className="plant-more gl-active-game-banner-compact"
-          data-testid="gl-partie-form-repli"
-        >
+        <details className="gl-active-game-banner-compact" data-testid="gl-partie-form-repli">
           <summary>Modifier la partie (nom, chapitre, classe, réglages)</summary>
           <div style={{ marginTop: 12 }}>{renderForm()}</div>
         </details>
@@ -210,10 +207,7 @@ export default function GLGameMasterConsoleActiveGameBanner({
           </GLField>
         </div>
         {tenirMode ? (
-          <details
-            className="plant-more gl-reglages-hors-tenir"
-            data-testid="gl-reglages-hors-tenir"
-          >
+          <details className="gl-reglages-hors-tenir" data-testid="gl-reglages-hors-tenir">
             <summary>
               Réglages hors Tenir (popovers, feuillets, effacement, déplacement libre)
             </summary>

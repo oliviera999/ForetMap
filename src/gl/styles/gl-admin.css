@@ -8,6 +8,7 @@
  * Ce fichier est importé par ces vues lazy : Vite l'extrait dans leurs chunks,
  * il ne pèse donc pas sur le chargement initial de la page GL.
  */
+@import '../../shared/styles/disclosure.css';
 
 .gl-board-fit-layer .gl-kingdom-map-overlay {
   position: absolute;
@@ -1191,6 +1192,38 @@
 .gl-users-admin {
   display: grid;
   gap: 16px;
+}
+
+/* Sections repliables (GLAdminSection) : la feuille partagée, aux couleurs du jeu. */
+details.admin-section {
+  border-color: var(--gl-border);
+  border-radius: var(--gl-radius-md);
+  background: var(--gl-surface-muted);
+}
+
+.gl-users-admin > details.admin-section {
+  margin-top: 0;
+  min-width: 0;
+}
+
+details.admin-section > summary {
+  min-height: 44px;
+  padding: 4px 12px;
+  color: var(--gl-color-primary);
+}
+
+details.admin-section > summary > h3 {
+  margin: 0;
+  font-size: inherit;
+}
+
+details.admin-section > summary::after {
+  color: inherit;
+}
+
+.admin-section__body {
+  border-top-color: var(--gl-border);
+  padding: 12px;
 }
 
 .gl-admin-table-wrap {
