@@ -496,7 +496,9 @@ Deux lexiques **distincts** : glossaire SVT (`gl_glossary_*`, routes `/api/gl/gl
 
 **Zone narrative vs zone carte** : le champ Excel `zone` alimente `zone_label` / `plateau_number` ; la FK `kingdom_zone_id` reste NULL jusqu’à assignation admin (studio carte).
 
-**Accessibilité** : `texte_accessible` servi par défaut aux joueurs si présent ; bascule narratif / accessible dans le carnet.
+**Accessibilité** : le texte de Sélène (`texte`) est servi d'abord, à l'élève comme au prof ; `texte_accessible`, quand il existe, part à côté, et `GLPageFeuille` le montre par « Lire en plus simple » (choix gardé sur l'appareil, `DEC-172`). L'appareil d'un élève ne reçoit ni `visageLabel`, ni `usageNote`, ni `lienNote`, ni `modeApparition` (`DEC-184`, `DEC-188`).
+
+**Pages en « Tenir »** (chantier « pages ») : une page, une voie (contrôle : `tests/content/gl-pages-une-voie.test.js`, banc `une-voie`). Le pool du chapitre (stratégie ③ ci-dessus) ne sert plus qu'au jeu classique ; une page qui **arrive** sans être trouvée passe par `recevoirPage` (`lib/glLoreFeuillets.js`, sources `passeur`, `caravane`, `offerte`, `prologue`), sans récompense. Offre : `lib/glPageOfferte.js` ; phrase gardée : `lib/glPagePhrases.js` ; prologue : `src/shared/glPrologueCore.js` et `lib/glPrologue.js` ; récit en planches : `src/shared/glRecitCore.js`, `lib/glRecit.js`, `data/gl/tenir/recit-planches.json` ; mots d'état : `src/shared/glPageEtats.js`.
 
 Tests : `tests/gl-lore-import.test.js`, `tests/gl-lore-feuillets.test.js`, `tests/gl-lore-feuillet-preview.test.js`, `tests/gl-lore-feuillet-access.test.js`, `tests/gl-feuillet-acquisition-pure.test.js`, `tests/gl-feuillet-acquisition.test.js`, `tests-ui/gl/GLSeleneCarnetView.test.jsx`. Accès & acquisition détaillés dans `docs/AUDIT_FEUILLETS_ACCES.md`. Doc API section `/api/gl/lore/*`, données `data/gl/README.md`.
 

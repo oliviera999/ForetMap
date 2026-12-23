@@ -1,7 +1,7 @@
 # Gnomes & Licornes · L'essentiel du maître du jeu
 
 > **Pour le prof qui mène la partie.** Ce qu'il faut savoir, en deux pages. Le détail fait foi dans les
-> règles de référence (« Tenir à deux », v4.1) et dans le [guide du maître du jeu](guide-du-mj.md).
+> règles de référence (« Tenir à deux », v4.2) et dans le [guide du maître du jeu](guide-du-mj.md).
 > État décrit : version 1.275.0 de l'application, après le chantier « interface joueurs ». Pour une séance minute par minute :
 > [Déroulé d'une partie](deroule-partie.md).
 
@@ -62,7 +62,8 @@ page ; dans une zone où une page dort, elle dit au moins « chaud » ; les deux
 **Depuis leur compte** (à la maison, sur un téléphone ou un ordinateur) : cinq onglets dans la barre du bas, « Mon
 sac », « Le chemin », « Le carnet », « La nature », « La caravane » ; « Comprendre le jeu » et la cloche en haut à
 droite. « Mon sac » tient en trois cartes (« Ce soir, tu peux… », « Mon expédition », « Mes sorts ») et ne montre
-rien de verrouillé, sauf la prochaine chose qui s'ouvre. Le Marché a deux portes, « Donner » et « Le Comptoir » ; les
+rien de verrouillé, sauf la prochaine chose qui s'ouvre. Chacun y lit ses pages, tour clos, même quand le tour s'est
+joué au tableau : il garde une phrase, fait tenir une page, offre à la caravane une page gagnée chez lui. Le Marché a deux portes, « Donner » et « Le Comptoir » ; les
 annonces et l'échange à deux n'y sont que si vous cochez « Annonces et échanges au Marché » (Réglages → Tenir,
 décoché d'office). La gemme se dessine partout de la même façon. La visite d'Olu passe une fois par compte, jamais sur
 une tablette d'équipe.
@@ -80,9 +81,8 @@ fois qu'un geste arrive ; la levée du retrait à la clôture du tour ; les pré
 défaut) ; tout ce qui attend et que vous n'avez pas traité, qui se règle seul.
 
 Réglages de la plateforme du lycée, différents des réglages livrés : **le Marché est fermé pendant le tour** (il
-s'ouvre au tour clos et à la maison) ; **l'oiseau chapardeur est coupé** pour le chapitre 1 (à rallumer, si vous le
-voulez, avant le plateau 2) ; le **sablier du tour** dure 8 minutes ; les **dés** sont tirés par l'application sur les
-deux surfaces ; après une erreur à la question d'une fiche ou de l'Histoire, l'élève **attend une heure** avant de
+s'ouvre au tour clos et à la maison) ; le **sablier du tour** dure 8 minutes ; les **dés** sont tirés par l'application sur les
+deux surfaces ; après une erreur à la question d'une fiche, l'élève **attend une heure** avant de
 réessayer (voir les points d'attention).
 
 ## Ce qui attend votre geste : le panneau des demandes
