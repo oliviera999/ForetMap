@@ -3,7 +3,7 @@ import { apiGL } from '../../services/apiGL.js';
 import { useAppDialogs } from '../../../shared/components/AppDialogsProvider.jsx';
 import { GLButton } from '../ui/GLButton.jsx';
 import { GLBadge } from '../ui/GLBadge.jsx';
-import { DialogShell } from '../../../components/DialogShell.jsx';
+import { DialogShell } from '../../../shared/components/DialogShell.jsx';
 import { GLFeuilletKingdomZonePicker } from './GLFeuilletKingdomZonePicker.jsx';
 import { GLFeuilletChapterMemberships } from './GLFeuilletChapterMemberships.jsx';
 import { GLFeuilletLiasseReorder } from './GLFeuilletLiasseReorder.jsx';

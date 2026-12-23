@@ -2,7 +2,6 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import {
   pendingLossConfirmationMessage,
   purgeCachedAuthenticatedApi,
-  purgeCachedPlanApi,
   purgeCachedUserMedia,
   SW_ACCOUNT_PARTITION_PARAM,
 } from '../../src/utils/localDataCleanup.js';
@@ -52,24 +51,6 @@ describe('purgeCachedAuthenticatedApi', () => {
   test('sans Cache Storage : aucune erreur', async () => {
     vi.stubGlobal('caches', undefined);
     expect(await purgeCachedAuthenticatedApi()).toBe(0);
-  });
-});
-
-describe('purgeCachedPlanApi', () => {
-  test('retire content/settings plan et enov', async () => {
-    const cachesMap = stubCaches({
-      plan: [
-        'https://plan.example/api/plan/content',
-        'https://plan.example/api/plan/settings',
-        'https://enov.example/api/enov/content',
-        'https://enov.example/api/enov/settings',
-        'https://plan.example/assets/plan.js',
-      ],
-    });
-    expect(await purgeCachedPlanApi()).toBe(4);
-    expect([...cachesMap.get('plan')._store.keys()]).toEqual([
-      'https://plan.example/assets/plan.js',
-    ]);
   });
 });
 

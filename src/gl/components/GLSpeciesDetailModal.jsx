@@ -2,7 +2,7 @@ import '../styles/gl-charte.css';
 import { useCallback, useMemo, useState } from 'react';
 import { resolveExternalImageUrl } from '../../shared/privacy/externalAssets.js';
 import { GLGlossaryInlineText } from './GLGlossaryMarkdown.jsx';
-import { DialogShell } from '../../components/DialogShell.jsx';
+import { DialogShell } from '../../shared/components/DialogShell.jsx';
 import {
   sectionsDeLaFicheGl,
   GL_SPECIES_TYPE_LABELS,

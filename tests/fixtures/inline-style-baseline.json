@@ -1,6 +1,5 @@
 {
   "src/components/ColorPaletteField.jsx": 1,
-  "src/components/ErrorBoundary.jsx": 2,
   "src/components/MapViewBackgroundImage.jsx": 1,
   "src/components/MapViewMarkerBubble.jsx": 6,
   "src/components/MapViewMascotOverlay.jsx": 1,
@@ -206,6 +205,7 @@
   "src/gl/components/tenir/GLKraaWitness.jsx": 1,
   "src/plan/StaffMfaGate.jsx": 1,
   "src/shared/components/AppDialogsProvider.jsx": 2,
+  "src/shared/components/ErrorBoundary.jsx": 2,
   "src/shared/components/GuidedTourOverlay.jsx": 1,
   "src/shared/components/ImportPanel.jsx": 8,
   "src/shared/components/MascotSpeaker.jsx": 1,

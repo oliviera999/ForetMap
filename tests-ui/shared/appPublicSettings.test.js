@@ -1,5 +1,8 @@
 import { describe, test, expect } from 'vitest';
-import { DEFAULT_PUBLIC_SETTINGS, mergePublicSettings } from '../../src/utils/appPublicSettings';
+import {
+  DEFAULT_PUBLIC_SETTINGS,
+  mergePublicSettings,
+} from '../../src/shared/appPublicSettings.js';
 
 describe('DEFAULT_PUBLIC_SETTINGS', () => {
   test('expose les sections attendues par le shell App', () => {

@@ -39,7 +39,8 @@ import {
   submitPlanLogout,
   submitPlaceSuggestion,
 } from './planApi.js';
-import { purgeCachedPlanApi, purgeCachedUserMedia } from '../utils/localDataCleanup.js';
+import { purgeCachedPlanApi } from '../shared/pwa/planCachePurge.js';
+import { purgeCachedUserMedia } from '../shared/pwa/swCachePurge.js';
 import { PLAN_VARIANT, planStorageKeys } from './utils/planVariants.js';
 import { accessIntroFor } from './utils/planAccessKind.js';
 import { fingerprintCategoryDefaults } from './utils/planCategoryDefaults.js';

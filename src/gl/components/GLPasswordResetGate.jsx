@@ -1,4 +1,4 @@
-import { DialogShell } from '../../components/DialogShell.jsx';
+import { DialogShell } from '../../shared/components/DialogShell.jsx';
 import { GLPasswordChangeForm } from './GLPasswordChangeForm.jsx';
 
 export function GLPasswordResetGate({ open, onCompleted }) {

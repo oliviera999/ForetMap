@@ -3061,7 +3061,7 @@ Par défaut la section est repliée, comme les autres sections de la fiche. Le r
 permanente pour les sites qui travaillent beaucoup l’identification sur le terrain. Il ne crée
 aucun contenu : la section reste absente tant qu’aucun des trois champs de détermination n’est
 renseigné. Côté front, `ui.biodiv` est replié en `biodiv` par `mergePublicSettings`
-(`src/utils/appPublicSettings.js`), comme `ui.map` → `map`.
+(`src/shared/appPublicSettings.js`), comme `ui.map` → `map`.
 
 En plus du réglage de surface, chaque carte doit autoriser l'orientation via
 `PUT /api/settings/admin/maps/:id/georef` (`heading_up_enabled`, seulement si `gps_enabled`).

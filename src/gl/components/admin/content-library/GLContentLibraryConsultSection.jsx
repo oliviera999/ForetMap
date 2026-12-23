@@ -1,4 +1,4 @@
-import { MediaLibraryMenu } from '../../../../components/MediaLibraryMenu.jsx';
+import { MediaLibraryMenu } from '../../../../shared/components/MediaLibraryMenu.jsx';
 
 /**
  * Section « Consulter » de la bibliothèque de contenus G&L : encapsule le

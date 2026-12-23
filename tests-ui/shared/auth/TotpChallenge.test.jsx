@@ -1,7 +1,7 @@
 import { describe, test, expect, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { TotpChallenge } from '../../../src/components/auth/TotpChallenge.jsx';
+import { TotpChallenge } from '../../../src/shared/auth/TotpChallenge.jsx';
 
 /**
  * Étape « second facteur » de la connexion : saisie du code TOTP (ou d'un code de secours),

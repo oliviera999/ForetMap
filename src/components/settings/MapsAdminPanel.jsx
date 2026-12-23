@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../../services/api';
 import { compressImageWithPreset } from '../../shared/platform/image';
-import { MediaLibraryMenu } from '../MediaLibraryMenu.jsx';
+import { MediaLibraryMenu } from '../../shared/components/MediaLibraryMenu.jsx';
 import { AdminTextSettingField, AdminNumberSettingField } from './AdminSettingFields.jsx';
 import { MapGeorefPanel } from './MapGeorefPanel.jsx';
 import { CategoryIdsMultiSelect } from './CategoryIdsMultiSelect.jsx';

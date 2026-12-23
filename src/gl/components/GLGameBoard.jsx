@@ -49,7 +49,7 @@ import { GLGameBoardHud } from './GLGameBoardHud.jsx';
 import { plateauBoardImg, chapterIllustration, GL_ASSET_PLACEHOLDER_URL } from '../assets/index.js';
 import { resolveGlBoardImageUrl } from '../utils/glLegacyMediaUrl.js';
 import { useGlAssetsReady } from './GLFeuilletIllustration.jsx';
-import { DialogShell } from '../../components/DialogShell.jsx';
+import { DialogShell } from '../../shared/components/DialogShell.jsx';
 import { GLGameBoardRoster } from './GLGameBoardRoster.jsx';
 import {
   buildMarkerPathNumberMap,

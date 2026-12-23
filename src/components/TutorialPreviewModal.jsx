@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { TutorialReadAcknowledgeButton } from './TutorialReadAcknowledge';
-import { DialogShell } from './DialogShell';
+import { DialogShell } from '../shared/components/DialogShell.jsx';
 import { IconClose, IconTuto } from '../shared/icons.jsx';
 import { useGatingSummary } from '../hooks/useGatingSummary';
 import { privacyNoticeHref } from '../shared/privacy/privacyNoticePath.js';

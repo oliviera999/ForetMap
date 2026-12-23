@@ -5,7 +5,10 @@ const reactHooks = require('eslint-plugin-react-hooks');
 const jsxA11y = require('eslint-plugin-jsx-a11y');
 const importBoundaries = require('./scripts/lib/eslint-import-boundaries.cjs');
 
-/** Dossiers produit (ForetMap ou GL) interdits d'import depuis `src/shared/**`. */
+/**
+ * Dossiers produit (ForetMap, GL, plans) interdits d'import depuis `src/shared/**`. Les blocs qui
+ * s'en servent couvrent `src/shared/` sur deux niveaux : n'y rangez rien plus bas sans les étendre.
+ */
 const SHARED_PRODUCT_DIRS = [
   'components',
   'gl',
@@ -15,9 +18,12 @@ const SHARED_PRODUCT_DIRS = [
   'constants',
   'contexts',
   'data',
+  'plan',
+  'staff',
+  'enov',
 ];
 const SHARED_ISOLATION_MESSAGE =
-  'src/shared ne doit pas importer de code produit (ForetMap ou GL) — promouvoir le module dans src/shared ou injecter la dépendance.';
+  'src/shared ne doit pas importer de code produit (ForetMap, GL ou plans) — promouvoir le module dans src/shared ou injecter la dépendance.';
 
 /**
  * Handlers comptés comme « interaction » par `no-noninteractive-element-interactions` et

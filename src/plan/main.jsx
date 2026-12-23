@@ -24,7 +24,7 @@ import '../shared/styles/map-category-chips.css';
 import '../shared/styles/bottom-sheet.css';
 import './styles/plan.css';
 import { AppPlan } from './AppPlan.jsx';
-import { ErrorBoundary } from '../components/ErrorBoundary.jsx';
+import { ErrorBoundary } from '../shared/components/ErrorBoundary.jsx';
 import { AppDialogsProvider } from '../shared/components/AppDialogsProvider.jsx';
 import { isPrivacyNoticePath } from '../shared/privacy/privacyNoticePath.js';
 import { PrivacyNoticePage } from '../shared/privacy/PrivacyNoticePage.jsx';

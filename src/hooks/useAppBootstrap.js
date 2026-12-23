@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { api } from '../services/api';
-import { DEFAULT_PUBLIC_SETTINGS, mergePublicSettings } from '../utils/appPublicSettings';
+import { DEFAULT_PUBLIC_SETTINGS, mergePublicSettings } from '../shared/appPublicSettings.js';
 import { useAppVersion } from './useAppVersion.js';
 
 /**

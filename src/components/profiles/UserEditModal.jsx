@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { DialogShell } from '../DialogShell';
+import { DialogShell } from '../../shared/components/DialogShell.jsx';
 import { MarkdownTextarea } from '../MarkdownTextarea.jsx';
 import { Tooltip } from '../../shared/components/Tooltip.jsx';
 import { resolveTooltipKey } from '../../utils/helpResolve';

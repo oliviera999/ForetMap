@@ -1,6 +1,10 @@
 import { Component } from 'react';
 
-/** Évite la page blanche en cas d'erreur de rendu */
+/**
+ * Dernier filet des cinq entrées (ForêtMap, G&L, plans public, personnels et e-nov) : évite la
+ * page blanche en cas d'erreur de rendu. La fiche hérite de la police du produit, et son bouton
+ * porte les classes neutres de `shared-controls.css`, que chaque entrée charge.
+ */
 export class ErrorBoundary extends Component {
   constructor(props) {
     super(props);
@@ -21,7 +25,6 @@ export class ErrorBoundary extends Component {
         <div
           style={{
             padding: 24,
-            fontFamily: 'DM Sans',
             color: 'var(--forest)',
             textAlign: 'center',
             maxWidth: 400,
@@ -31,7 +34,7 @@ export class ErrorBoundary extends Component {
           <p style={{ marginBottom: 16 }}>Une erreur s’est produite.</p>
           <button
             type="button"
-            className="btn btn-primary"
+            className="shared-btn shared-btn--primary"
             onClick={() => window.location.reload()}
           >
             Recharger la page

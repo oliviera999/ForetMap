@@ -1,4 +1,4 @@
-import { DialogShell } from '../../../components/DialogShell.jsx';
+import { DialogShell } from '../../../shared/components/DialogShell.jsx';
 import { GLButton } from '../ui/GLButton.jsx';
 import { GLField } from '../ui/GLField.jsx';
 import { GLInput } from '../ui/GLInput.jsx';

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import { MediaLibraryMenu } from '../../../components/MediaLibraryMenu.jsx';
+import { MediaLibraryMenu } from '../../../shared/components/MediaLibraryMenu.jsx';
 import { withAppBase } from '../../../shared/appBase.js';
 import { apiGL } from '../../services/apiGL.js';
 import { AutoSaveStatus } from '../../../shared/components/AutoSaveStatus.jsx';

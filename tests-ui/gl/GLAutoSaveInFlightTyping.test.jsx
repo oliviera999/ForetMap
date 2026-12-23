@@ -28,7 +28,7 @@ vi.mock('../../src/gl/components/admin/GLChapterScenesAdminPanel.jsx', () => ({
 vi.mock('../../src/gl/components/admin/GLChaptersImportExportPanel.jsx', () => ({
   GLChaptersImportExportPanel: () => <div data-testid="stub-import-export" />,
 }));
-vi.mock('../../src/components/MediaLibraryMenu.jsx', () => ({
+vi.mock('../../src/shared/components/MediaLibraryMenu.jsx', () => ({
   MediaLibraryMenu: () => <div data-testid="stub-media-library" />,
 }));
 vi.mock('../../src/gl/components/admin/chapters/GLChapterMapPreview.jsx', () => ({

@@ -48,7 +48,7 @@ import { useGlCompactNav } from '../../hooks/useGlCompactNav.js';
 import { useGlModeSeance } from '../../utils/glModeSeance.js';
 import { useGLOverlays } from '../../hooks/useGLOverlays.js';
 import { GLMapView } from '../GLMapView.jsx';
-import { DialogShell } from '../../../components/DialogShell.jsx';
+import { DialogShell } from '../../../shared/components/DialogShell.jsx';
 import { useGLSpellCast } from '../../hooks/useGLSpellCast.js';
 // Onglets d'un compte, projection et panneaux par-dessus la table : chargés à la demande (lot
 // allege-2, `DEC-155`) ; la tablette d'équipe n'en a pas besoin pour afficher son plateau.
