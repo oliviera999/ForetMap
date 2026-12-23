@@ -6287,6 +6287,20 @@ affichés et ne changent rien au verrouillage. L'édition d'une question (`POST`
 /api/quiz/admin/questions`) s'exécute dans une transaction, liens par mots-clés compris, comme
 l'import du catalogue.
 
+#### Photo d'une question
+
+`POST` et `PUT /api/quiz/admin/questions` n'acceptent pour `photo_url` qu'une adresse `https://…`,
+un chemin `/uploads/…` ou une valeur vide (retrait de la photo) ; sinon `400`, et rien n'est
+enregistré. `POST /api/quiz/admin/import` applique la même règle, après sa conversion habituelle de
+`http://` en `https://` : la ligne est écartée avec une erreur `field: 'photo_url'`. Une adresse hors
+règle **déjà en base** pour cette question est acceptée tant qu'elle ne change pas.
+
+Le crédit et la licence envoyés s'écrivent tels quels, absents ils deviennent `null` : c'est
+l'éditeur qui vide ceux de l'ancienne photo quand l'adresse change. L'action `update` de l'outil MCP
+`foretmap_quiz`, qui complète la demande avec la question en base, ne reprend pas `photo_credit` ni
+`photo_licence` quand `photo_url` change. Règles : `src/shared/qcm/questionPhotoCore.js`, communes
+avec l'éditeur du QCM G&L.
+
 #### Rattacher une question en l'enregistrant
 
 `POST` et `PUT /api/quiz/admin/questions` acceptent trois champs facultatifs, en plus des champs

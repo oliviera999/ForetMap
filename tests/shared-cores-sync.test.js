@@ -73,6 +73,7 @@ test('la liste des paires couvre bien les noyaux attendus', () => {
     'platformEnums.js',
     'presenceLabels.js',
     'pseudo.js',
+    'questionPhotoCore.js',
     'reactionEmojiListCore.js',
     'rewardsCore.js',
     'taskCategoryGuessCore.js',

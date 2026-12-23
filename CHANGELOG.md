@@ -9,6 +9,15 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — Quiz ForêtMap : photo d'une question
+
+Mêmes règles que le QCM de Gnomes & Licornes ; les deux éditeurs partagent désormais le même champ.
+
+- **Crédit et licence** : remplacer la photo d'une question vide ceux de l'ancienne photo, qui restaient attribués à la
+  nouvelle. Un avis demande de les renseigner. Même correction pour une modification faite par le connecteur.
+- **Adresse** : seules `https://…` et `/uploads/…` sont acceptées, au formulaire, par l'API et à l'import. Une question ancienne
+  dont l'adresse est hors règle reste lisible et modifiable.
+
 ### Modifié — Plan : la photo d'un lieu s'ouvre en grand, le lien se copie
 
 Pour les trois plans (public, personnels, e-nov).
