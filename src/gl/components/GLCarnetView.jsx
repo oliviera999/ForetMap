@@ -25,6 +25,8 @@ export function GLCarnetView({
   gameState,
   chasse = null,
   peutLire = false,
+  /** L'équipe de l'élève (`{ id, type }`) ; `null` pour le prof. */
+  equipe = null,
   glossaryLinkItems = [],
   onOpenGlossaryTerm,
   feuilletFocusCode,
@@ -46,7 +48,7 @@ export function GLCarnetView({
 
       <div {...panneauDeSousOnglet(groupe, activeSubTab)}>
         {activeSubTab === 'pages-caravane' ? (
-          <GLCarnetClasseView chasse={chasse} readOnly={!peutLire} />
+          <GLCarnetClasseView chasse={chasse} equipe={equipe} readOnly={!peutLire} />
         ) : null}
         {activeSubTab === 'selene-carnet' ? (
           <GLSeleneCarnetView

@@ -1,33 +1,141 @@
 import { GLButton } from '../ui/GLButton.jsx';
-import { GLTenirQuestionCard } from './GLTenirQuestionCard.jsx';
-import { GLPageFeuilleADemande } from '../glMorceauxADemande.js';
-import { GLMonteQuandOuvert } from '../../utils/lazyAvecReprise.jsx';
+import { GLPageDeLaCaravane } from './GLPageDeLaCaravane.jsx';
 import { encorePagesDeVeillee } from '../../constants/tenirTextes.js';
-import { pageEtatLabel } from '../../../shared/glPageEtats.js';
+import {
+  pageEstTrouvee,
+  pageEtatLabel,
+  pageEtatLigne,
+  pagesAFaireTenir,
+  pagesTenues,
+} from '../../../shared/glPageEtats.js';
+import '../../styles/gl-carnets.css';
 
 /**
- * D'où vient la page ouverte, vu de cette équipe (`discoveredSource` de `pageTextes.js`) : tenue
- * par elle ou par une autre, sinon trouvée par elle. Sur un compte d'élève, la feuille préfère ce
- * que dit le serveur.
+ * Sous une page trouvée par le peuple de l'équipe : qui peut la lire, et ce que l'équipe gagne à
+ * la relire. Jamais qui ne l'a pas lue (`DEC-181`).
  */
-function sourceDeLaPage(carnet, page, teamId) {
-  const ligne = (carnet.pages || []).find((p) => p.zoneKey === page.zoneKey);
-  const estNous = (equipe) => teamId != null && Number(equipe?.id) === Number(teamId);
-  if (ligne?.tenuePar) return estNous(ligne.tenuePar) ? 'lecture' : 'caravane';
-  return estNous(ligne?.trouveePar) ? 'chasse' : null;
+function CeQuElleAttend({ page, equipeId }) {
+  const parNous = equipeId != null && Number(page.trouveePar?.id) === Number(equipeId);
+  return (
+    <>
+      {page.attendUnLecteur && page.trouveePar?.type ? (
+        <span className="gl-carnet-page__suite">
+          {page.trouveePar.type === 'unicorn'
+            ? 'Attend d’être lue par les Gnomes.'
+            : 'Attend d’être lue par les Licornes.'}
+        </span>
+      ) : null}
+      {parNous && page.etat !== 'tenue' && !page.protegee ? (
+        <span className="gl-carnet-page__suite">Lisez-la : elle ne pâlira plus.</span>
+      ) : null}
+    </>
+  );
+}
+
+/** Une ligne : le titre (page trouvée) ou l'indice entier, son état, et « Lire » si elle s'ouvre. */
+function LignePage({ page, onLire, occupe, principal = false, children = null }) {
+  const trouvee = pageEstTrouvee(page);
+  const tenue = page.etat === 'tenue';
+  return (
+    <li className={`gl-carnet-page gl-carnet-page--${page.etat}`}>
+      <div className="gl-carnet-page__texte">
+        <strong>{(trouvee && page.titre) || page.indice}</strong>
+        {trouvee && page.titre ? <span className="gl-hint"> · {page.indice}</span> : null}
+        <span className="gl-carnet-page__etat">
+          {trouvee ? pageEtatLigne(page) : pageEtatLabel(page.etat)}
+          {tenue && page.trouveePar ? ` · trouvée par ${page.trouveePar.name}` : ''}
+        </span>
+        {children}
+      </div>
+      {onLire && trouvee ? (
+        <GLButton
+          type="button"
+          variant={principal ? 'primary' : 'ghost'}
+          disabled={occupe}
+          onClick={() => onLire(page)}
+        >
+          Lire
+        </GLButton>
+      ) : null}
+    </li>
+  );
 }
 
 /**
- * « Les pages de la caravane » (« Tenir à deux », spec § 5 ; ex-« Carnet de la caravane », `DEC-113`) : les N pages du plateau — indice, état,
- * découvreuse, tenue par, pâlissement pour l'équipe du lecteur. Boutons « Lire » (page trouvée)
- * ; la page s'ouvre dans la feuille commune (`GLPageFeuille`), avec sa question de lecture quand
- * l'équipe peut la tenir. Aucun polygone.
+ * « Les pages de la caravane » (« Tenir à deux », spec § 5 ; chantier « pages », `DEC-181`) : les
+ * pages du paysage, en trois parties — « À faire tenir » (d'abord celles que l'équipe peut lire,
+ * puis celles que son peuple a trouvées), « À chercher » (les indices), « Tenues » (repliée).
+ * Toute page trouvée ou tenue s'ouvre sur la feuille commune. Le même composant sur l'onglet du
+ * compte et dans le tiroir de la tablette. Aucun polygone, aucun pourcentage.
+ *
+ * `aTenirSeulement` : la liste courte du geste « Lire », quand plusieurs pages attendent.
  * En dessous, « en marge » : les Lettres validées (L7), qui ne comptent pas pour le carnet.
+ *
+ * @param {object} p
+ * @param {{ id: number, type: 'gnome'|'unicorn' }|null} [p.equipe] l'équipe qui regarde ; `null`
+ *   pour le prof
+ * @param {number|null} [p.teamId] équipe au nom de laquelle on agit, si l'appelant la nomme
+ * @param {boolean} [p.avecFeuille] `false` quand l'écran rend lui-même la page ouverte
  */
-export function GLCarnetClasseView({ chasse, teamId = null, readOnly = false }) {
+export function GLCarnetClasseView({
+  chasse,
+  equipe = null,
+  teamId = null,
+  readOnly = false,
+  aTenirSeulement = false,
+  avecFeuille = true,
+}) {
   const carnet = chasse?.carnet;
   if (!carnet) return null;
-  const page = chasse.page;
+  const pages = carnet.pages || [];
+  const equipeId = equipe?.id ?? teamId;
+  const pourNous = pagesAFaireTenir(pages, equipe);
+  const cles = new Set(pourNous.map((p) => p.zoneKey));
+  const autres = aTenirSeulement
+    ? []
+    : pages.filter((p) => pageEstTrouvee(p) && p.etat !== 'tenue' && !cles.has(p.zoneKey));
+  const aChercher = pages.filter((p) => !pageEstTrouvee(p));
+  const tenues = pages.filter((p) => p.etat === 'tenue');
+  const ligne = {
+    onLire: readOnly ? null : (page) => chasse.ouvrir(page.zoneKey, teamId),
+    occupe: chasse.busy,
+  };
+  const aFaireTenir = (
+    <>
+      {!pourNous.length && (equipe || !autres.length) ? (
+        <p className="gl-hint" data-testid="gl-carnet-rien-a-tenir">
+          Aucune page n’attend votre lecture.
+        </p>
+      ) : null}
+      {pourNous.length || autres.length ? (
+        <ul className="gl-carnet-classe__pages">
+          {pourNous.map((p) => (
+            <LignePage key={p.zoneKey} page={p} principal {...ligne} />
+          ))}
+          {autres.map((p) => (
+            <LignePage key={p.zoneKey} page={p} {...ligne}>
+              <CeQuElleAttend page={p} equipeId={equipeId} />
+            </LignePage>
+          ))}
+        </ul>
+      ) : null}
+    </>
+  );
+  const erreur = chasse.error && !chasse.page ? chasse.error : '';
+  const feuille = avecFeuille ? (
+    <GLPageDeLaCaravane chasse={chasse} equipeId={equipeId} teamId={teamId} />
+  ) : null;
+
+  if (aTenirSeulement) {
+    return (
+      <section className="gl-carnet-classe gl-panel" data-testid="gl-carnet-a-tenir">
+        <h3>À faire tenir</h3>
+        {aFaireTenir}
+        {erreur ? <p className="gl-error-banner">{erreur}</p> : null}
+        {feuille}
+      </section>
+    );
+  }
   return (
     <section className="gl-carnet-classe gl-panel" data-testid="gl-carnet-classe">
       <header className="gl-carnet-classe__head">
@@ -51,43 +159,36 @@ export function GLCarnetClasseView({ chasse, teamId = null, readOnly = false }) 
           {carnet.aReparer.map((e) => e.nom).join(', ')}
         </p>
       ) : null}
-      <ol className="gl-carnet-classe__pages">
-        {(carnet.pages || []).map((p) => {
-          const lisible = ['trouvee', 'reparee', 'tenue'].includes(p.etat);
-          return (
-            <li key={p.zoneKey} className={`gl-carnet-page gl-carnet-page--${p.etat}`}>
-              <div className="gl-carnet-page__texte">
-                <strong>{p.titre || p.indice}</strong>
-                {p.titre ? <span className="gl-hint"> · {p.indice}</span> : null}
-                <div className="gl-hint">
-                  {pageEtatLabel(p.etat)}
-                  {p.reveleePar ? ` · révélée par ${p.reveleePar.name}` : ''}
-                  {p.trouveePar ? ` · trouvée par ${p.trouveePar.name}` : ''}
-                  {p.tenuePar ? ` · tenue par ${p.tenuePar.name}` : ''}
-                </div>
-                {/* Lot 2 : une page trouvée attend un lecteur de l'autre peuple ; une page que
-                    l'équipe a trouvée et lue ne pâlit pas sous le voile. */}
-                {p.protegee ? (
-                  <span className="gl-carnet-pastille gl-carnet-pastille--protegee">protégée</span>
+      <div className="gl-carnet-classe__partie" data-testid="gl-carnet-partie-a-tenir">
+        <h4>À faire tenir</h4>
+        {aFaireTenir}
+      </div>
+      {aChercher.length ? (
+        <div className="gl-carnet-classe__partie" data-testid="gl-carnet-partie-a-chercher">
+          <h4>À chercher</h4>
+          <ul className="gl-carnet-classe__pages">
+            {aChercher.map((p) => (
+              <LignePage key={p.zoneKey} page={p}>
+                {p.etat === 'palie' ? (
+                  <span className="gl-carnet-page__suite">Les Gnomes savent la réparer.</span>
                 ) : null}
-                {p.attendUnLecteur ? (
-                  <span className="gl-carnet-pastille">attend un lecteur</span>
-                ) : null}
-              </div>
-              {!readOnly && lisible ? (
-                <GLButton
-                  type="button"
-                  variant="ghost"
-                  disabled={chasse.busy}
-                  onClick={() => chasse.ouvrir(p.zoneKey, teamId)}
-                >
-                  Lire
-                </GLButton>
-              ) : null}
-            </li>
-          );
-        })}
-      </ol>
+              </LignePage>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      {tenues.length ? (
+        <details className="gl-carnet-classe__partie" data-testid="gl-carnet-partie-tenues">
+          <summary>
+            <h4>Tenues</h4> <span className="gl-hint">{pagesTenues(tenues.length)}</span>
+          </summary>
+          <ul className="gl-carnet-classe__pages">
+            {tenues.map((p) => (
+              <LignePage key={p.zoneKey} page={p} {...ligne} />
+            ))}
+          </ul>
+        </details>
+      ) : null}
       {/* L7 : les Lettres validées sont des pages de voyageurs, en marge — hors du compte. */}
       {carnet.marge?.length ? (
         <div className="gl-carnet-classe__marge" data-testid="gl-carnet-marge">
@@ -101,35 +202,8 @@ export function GLCarnetClasseView({ chasse, teamId = null, readOnly = false }) 
           </ul>
         </div>
       ) : null}
-      <GLMonteQuandOuvert ouvert={!!page}>
-        <GLPageFeuilleADemande
-          open={!!page}
-          feuillet={
-            page
-              ? { ...page.feuillet, discoveredSource: sourceDeLaPage(carnet, page, teamId) }
-              : null
-          }
-          palissementPct={page?.palissementPct}
-          onClose={chasse.closePage}
-          question={
-            page?.peutTenir && page.question ? (
-              <>
-                <GLTenirQuestionCard
-                  question={page.question}
-                  title="Tenir la page"
-                  submitLabel="Tenir"
-                  disabled={chasse.busy}
-                  feedback={page.feedback || null}
-                  onAnswer={(choiceId) => chasse.tenir(choiceId, teamId)}
-                />
-                {chasse.error ? <p className="gl-error-banner">{chasse.error}</p> : null}
-              </>
-            ) : null
-          }
-          statut={page?.etat === 'tenue' ? page.feedback || 'Page tenue à deux.' : ''}
-        />
-      </GLMonteQuandOuvert>
-      {chasse.error && !page ? <p className="gl-error-banner">{chasse.error}</p> : null}
+      {feuille}
+      {erreur ? <p className="gl-error-banner">{erreur}</p> : null}
     </section>
   );
 }

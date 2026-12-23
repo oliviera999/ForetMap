@@ -111,13 +111,11 @@ test.describe('GL — le même flou derrière toutes les questions (lot flou-1)'
       const plateau = page.getByTestId('gl-tenir-plateau');
       const lire = page.getByRole('button', { name: /^Lire/ }).first();
       await attendre(page, (timeout) => expect(lire).toBeVisible({ timeout }));
-      await lire.click();
-      const tiroir = page.getByTestId('gl-tenir-tiroir');
-      await expect(tiroir).toHaveAttribute('data-section', 'carnet');
-      // Le carnet ouvert, sans page : rien à cacher, le plateau reste net.
+      // Avant la page : rien à cacher, le plateau est net.
       await expect(plateau).not.toHaveClass(/is-question-ouverte/);
-
-      await tiroir.getByRole('button', { name: 'Lire' }).first().click();
+      await lire.click();
+      // Une seule page attend : « Lire » ouvre la feuille, sans passer par le tiroir (`DEC-180`).
+      await expect(page.getByTestId('gl-tenir-tiroir')).toHaveCount(0);
       const ouverte = await lirePageEntiere(page);
       await expect(ouverte.getByTestId('gl-tenir-question')).toBeVisible();
       if (!AVANT) {

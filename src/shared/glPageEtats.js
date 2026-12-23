@@ -39,3 +39,16 @@ export function pageEtatLigne(page) {
 
 /** « 1 page tenue », « 3 pages tenues » : la partie repliée. */
 export const pagesTenues = (n) => (Number(n) === 1 ? '1 page tenue' : `${n} pages tenues`);
+
+/**
+ * Les pages que cette équipe peut faire tenir : trouvées par l'autre peuple, pas encore tenues,
+ * une fois « tenir » ouvert (`attendUnLecteur`, servi). Sans équipe (le prof) : aucune.
+ * @param {Array<object>} pages `carnet.pages`
+ * @param {{ type?: string }|null} equipe
+ */
+export function pagesAFaireTenir(pages, equipe) {
+  if (!equipe?.type) return [];
+  return (pages || []).filter(
+    (p) => p.attendUnLecteur && p.trouveePar && p.trouveePar.type !== equipe.type,
+  );
+}

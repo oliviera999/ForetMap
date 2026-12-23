@@ -28,6 +28,11 @@ export const GLZoneContentPopoverADemande = nomme(
   'GLZoneContentPopover',
 );
 export const GLPageFeuilleADemande = nomme(() => import('./GLPageFeuille.jsx'), 'GLPageFeuille');
+// Les listes de pages (chantier « pages », lot carnets-1) : le tiroir de la tablette et l'onglet.
+export const GLCarnetClasseViewADemande = nomme(
+  () => import('./tenir/GLCarnetClasseView.jsx'),
+  'GLCarnetClasseView',
+);
 export const GLFeuilletPopoverADemande = nomme(
   () => import('./GLFeuilletPopover.jsx'),
   'GLFeuilletPopover',
@@ -98,6 +103,7 @@ export const MORCEAUX_DE_LA_TABLETTE = Object.freeze([
   GLQcmPopoverADemande,
   GLZoneContentPopoverADemande,
   GLPageFeuilleADemande,
+  GLCarnetClasseViewADemande,
   GLFeuilletPopoverADemande,
   GLSpeciesDetailModalADemande,
   GLGlossaryPopoverADemande,

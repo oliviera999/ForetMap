@@ -93,34 +93,6 @@
   gap: 0.5rem;
 }
 
-/* Carnet de la classe */
-.gl-carnet-classe__pages {
-  padding-left: 1.25rem;
-}
-.gl-carnet-page {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.35rem 0;
-  border-bottom: 1px solid var(--line-soft);
-}
-/* L'indice (une énigme, jusqu'à 120 caractères) s'affiche en entier : il passe à la ligne,
-   jamais de troncature, et le bouton « Lire » garde sa taille. */
-.gl-carnet-page__texte {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.gl-carnet-page > .gl-btn {
-  flex: 0 0 auto;
-}
-.gl-carnet-page--endormie .gl-carnet-page__texte {
-  opacity: 0.7;
-}
-.gl-carnet-page--palie .gl-carnet-page__texte {
-  color: var(--ink-muted);
-}
 /* Calque de chasse (empreintes, contours) */
 .gl-chasse-layer,
 .gl-voile-layer {
@@ -939,17 +911,6 @@
 .gl-role-conseil {
   font-style: italic;
 }
-.gl-carnet-pastille {
-  display: inline-block;
-  margin-right: var(--gl-space-1);
-  padding: 0 var(--gl-space-2);
-  border: 1px solid var(--gl-border);
-  border-radius: 999px;
-  font-size: 0.8em;
-}
-.gl-carnet-pastille--protegee {
-  border-color: var(--leaf, var(--gl-border));
-}
 .gl-board-mascot__voile {
   font-weight: 600;
 }
@@ -986,17 +947,6 @@
 .gl-demandes__piste input {
   min-height: 44px;
   width: 100%;
-}
-
-/* Lettres validées : en marge du carnet de la classe (L7) */
-.gl-carnet-classe__marge {
-  margin-top: var(--gl-space-3);
-  padding-left: var(--gl-space-3);
-  border-left: 3px solid var(--line-soft, currentColor);
-}
-
-.gl-carnet-classe__marge h4 {
-  margin: 0 0 var(--gl-space-1);
 }
 
 /* Plusieurs appareils par équipe (ensemble unifié, M13) : la main, les demandes d'appareil */

@@ -394,12 +394,7 @@ test.describe('GL — lot ecrans-4 : au tableau, un seul écran d’équipe', ()
     // 5. Lire et faire tenir : la page trouvée par les Gnomes attend une équipe de Licornes.
     await expect(gros).toHaveAttribute('data-geste', 'lire', { timeout: 30_000 });
     await gros.click();
-    const carnet = bloc.getByTestId('gl-tenir-tiroir-carnet');
-    await expect(carnet).toBeVisible();
-    await expect(bloc.getByTestId('gl-tenir-tiroir-bourses')).toHaveCount(0);
-    await expect(bloc.getByTestId('gl-tenir-tiroir')).not.toContainText('💎');
-    await carnet.getByRole('button', { name: 'Lire' }).first().click();
-    // La feuille de lecture s'ouvre par-dessus la console.
+    // Une seule page attend : la feuille de lecture s'ouvre tout de suite, par-dessus la console.
     const pageOuverte = await lirePageEntiere(page);
     await page.waitForTimeout(400);
     await page.screenshot({ path: `${CAPTURES}/console-5-lire-une-page-1920x1080.png` });

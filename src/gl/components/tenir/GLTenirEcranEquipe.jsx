@@ -18,6 +18,7 @@ import { GLTenirMoment } from './GLTenirMoment.jsx';
 import { useGlTenirDes } from './GLTenirDes.jsx';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js';
 import { GLTenirTiroir } from './GLTenirTiroir.jsx';
+import { GLPageDeLaCaravane } from './GLPageDeLaCaravane.jsx';
 import { OLU_LIGNE_COMPTES } from '../../constants/tenirTextes.js';
 import {
   peupleDeLEquipe,
@@ -212,6 +213,7 @@ export function GLTenirEcranEquipe({
     des,
     maintenant,
     encordeePar,
+    pagesATenir,
     presence,
     jetEnSuspens,
     jetEnAttente,
@@ -403,7 +405,7 @@ export function GLTenirEcranEquipe({
 
   // Une question arrive : la feuille se ferme d'elle-même (`GLPageFeuille`), et le panneau « Lire »
   // qui l'avait ouverte ne reste pas devant la question.
-  const lireOuvert = tiroir.ouvert && tiroir.section === 'carnet';
+  const lireOuvert = tiroir.ouvert && tiroir.section !== 'equipe';
   const fermerTiroir = tiroir.fermer;
   useEffect(() => {
     if (questionOuverte && lireOuvert) fermerTiroir();
@@ -430,6 +432,13 @@ export function GLTenirEcranEquipe({
   // J13, J16 : un geste en cours — du bloc, de la console (poste du prof) ou la présentation
   // d'une question — grise la carte du moment, le bandeau et le tiroir.
   const occupe = tourApi.busy || !!finDuTour?.occupe || caseQuestion.busy;
+  // « Lire » ouvre la page (`DEC-180`) : la feuille tout de suite quand une seule attend, la liste
+  // courte quand il y en a plusieurs, toutes les pages quand il n'y en a aucune.
+  const lire = () => {
+    if (pagesATenir.length > 1) tiroir.ouvrir('a-tenir');
+    else if (!pagesATenir.length) tiroir.ouvrir('carnet');
+    else if (!chasse?.busy) chasse?.ouvrir?.(pagesATenir[0].zoneKey);
+  };
   const onGeste = (geste) => {
     // Le geste suivant acquitte le retour resté à l'écran.
     acquitter();
@@ -437,7 +446,7 @@ export function GLTenirEcranEquipe({
     else if (geste === 'repondre') {
       if (questionDue) caseQuestion.presenter(questionDue.markerId);
     } else if (geste === 'fouiller') chasse?.setFouilleMode(true);
-    else if (geste === 'lire') tiroir.ouvrir('carnet');
+    else if (geste === 'lire') lire();
     else if (geste === 'jeter') setSortsOuverts((v) => !v);
   };
   // DEC-107 : pendant qu'on réfléchit — question de case ou de zone, lecture d'une page (le
@@ -446,11 +455,7 @@ export function GLTenirEcranEquipe({
   const lectureOuverte = !!chasse?.page || lireOuvert;
   // DEC-141 : une page ouverte avec sa question de lecture (« Tenir la page ») floute aussi le
   // plateau, du même flou qu'une question de case. Le tiroir ouvert sans question : plateau net.
-  const questionDeLecture =
-    tiroir.ouvert &&
-    tiroir.section === 'carnet' &&
-    !!chasse?.page?.peutTenir &&
-    !!chasse?.page?.question;
+  const questionDeLecture = !!chasse?.page?.peutTenir && !!chasse?.page?.question;
   const plateauFloute = questionOuverte || questionDeLecture;
   let reflexion = null;
   if (questionOuverte) reflexion = 'question';
@@ -599,6 +604,7 @@ export function GLTenirEcranEquipe({
           casesAVenir={casesAVenir}
           reserve={agirPourEquipe ? null : reserve}
           chasse={chasse}
+          equipe={team}
           peutLire={!!perms.lire}
           tablette={tablette}
           onChangerEquipe={onChangerEquipe}
@@ -613,6 +619,8 @@ export function GLTenirEcranEquipe({
           onArrivee={(playerId) => tourApi.arrivee(playerId)}
           cleDeRelecture={cleDeRelecture}
         />
+        {/* La page ouverte : une seule feuille, que « Lire » y mène droit ou par une liste. */}
+        <GLPageDeLaCaravane chasse={chasse} equipeId={Number(teamId)} />
       </div>
     </section>
   );

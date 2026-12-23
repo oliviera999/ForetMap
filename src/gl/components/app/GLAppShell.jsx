@@ -1392,6 +1392,11 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
                       gameState={gameState}
                       chasse={chasse}
                       peutLire={!!gameState?.tenir?.permissions?.lire}
+                      equipe={
+                        (gameState?.teams || []).find(
+                          (t) => auth?.teamId != null && Number(t.id) === Number(auth.teamId),
+                        ) || null
+                      }
                       glossaryLinkItems={glossaryLinkItems}
                       onOpenGlossaryTerm={openGlossaryPopover}
                       feuilletFocusCode={feuilletFocusCode}
