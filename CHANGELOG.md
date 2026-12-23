@@ -9,6 +9,13 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Modifié — CI : 40 minutes pour le job `test`, et la cause des arrêts du serveur
+
+- **CI** : la limite du job `test` passe de 30 à 40 minutes. Selon la machine prêtée par GitHub, les tests serveur prennent de
+  18 à 28 minutes : 4 exécutions sur 12 étaient coupées sans qu'aucun test n'ait échoué.
+- **Arrêts `passenger-stdin`** (`docs/EXPLOITATION.md`) : ils viennent de l'hébergeur, à heures fixes, et non de
+  l'inactivité. Resserrer le keepalive n'y changerait rien ; la suite est un ticket à o2switch.
+
 ### Corrigé — G&L : « Erreur serveur » pendant le tour, et trois défauts d'écran
 
 - **« Erreur serveur » sur un dé ou une fouille** : quand une équipe lançait un sort au moment où une autre jouait, la base
