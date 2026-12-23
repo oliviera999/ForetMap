@@ -1206,6 +1206,11 @@ details.admin-section {
   min-width: 0;
 }
 
+/* Section suivie d'un formulaire (Chapitres) : elle ne s'y colle pas. */
+details.admin-section + :not(.admin-section) {
+  margin-top: 16px;
+}
+
 details.admin-section > summary {
   min-height: 44px;
   padding: 4px 12px;
@@ -1805,4 +1810,21 @@ details.admin-section > summary::after {
 .gl-spell-tenir-editor .gl-code-textarea {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: var(--text-xs);
+}
+
+/* Import des joueurs — case « Simulation » sur une ligne, malgré les champs pleine largeur de
+   `.gl-form` ; toute la ligne se touche (44px). */
+.gl-form .gl-import-simulation {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.gl-form .gl-import-simulation input {
+  flex: none;
+  width: 20px;
+  min-height: 20px;
+  height: 20px;
+  margin: 0;
 }

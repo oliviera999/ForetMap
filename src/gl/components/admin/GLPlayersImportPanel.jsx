@@ -93,7 +93,7 @@ function PlayersImportReport({ report }) {
 const IMPORT_CLASS_NAMES = {
   templates: 'gl-inline-actions',
   actions: 'gl-form',
-  dryRun: 'gl-checkbox-row',
+  dryRun: 'gl-import-simulation',
 };
 
 function renderFileField(inputProps) {
