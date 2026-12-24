@@ -137,9 +137,10 @@ L'écran suit le tour tout seul. Si la connexion tombe, l'icône « Relire l'éc
 « Copier le lien » le copie pour un autre poste (l'adresse complète s'affiche au survol). Au vidéoprojecteur, plein
 écran, **le plateau d'abord** : il garde la même taille tout le tour, et la projection est faite pour un
 vidéoprojecteur qui n'est pas en HD (1 024 × 768 et 1 280 × 800 d'abord). Au-dessus du plateau, un bandeau d'une ligne
-(« Tour 2 · À vous de jouer », ce que l'équipe active doit faire, « voile : case 9 », le sablier) ; dessous, Olu seul,
-sur deux lignes, avec l'erreur du jour sous « La bêtise du jour » ; à droite (en bas sur un écran 4:3), les équipes
-dans l'ordre du tour (la suivante porte « ensuite »), les cases à venir ou les pages à faire tenir, la Lumière, et
+(« Tour 2 · À vous de jouer », ce que l'équipe active doit faire, « voile : case 9 », le sablier) ; dessous, **la bande
+de lecture**, qui montre une seule chose à la fois : les trois indices près du pion pendant une fouille au tableau,
+une ligne d'Olu, « Pages à faire tenir » après le jet, ou « La bêtise du jour » avec « Qui l'a trouvée ? » ; à droite (en bas sur un écran 4:3), les équipes
+dans l'ordre du tour (la suivante porte « ensuite »), la Lumière, et
 les pages de la caravane en jetons (pointillé : elle dort ; vert : trouvée ; bleu : tenue ; gris : pâlie ; le liseré
 dit l'équipe qui l'a trouvée ; un trait blanc marque une page tenue, un pointillé doré une page révélée par une piste ; la
 légende est sur « À la prochaine séance » et au camp). « Activer le son », l'interrupteur et le bouton de la page du jour sont en petit, tout

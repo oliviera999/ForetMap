@@ -9,6 +9,17 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Modifié — G&L : la projection se lit sur un vidéoprojecteur ordinaire (`DEC-191`)
+
+- **La bande de lecture** : ce qui se lisait dans la colonne de droite (17 px de haut en 1 280 × 720) passe sous le
+  plateau, sur toute sa largeur. Une seule chose à la fois : les indices pendant la fouille, une ligne d'Olu, « Pages à
+  faire tenir », ou la bêtise du jour.
+- **Trois indices près de votre pion** : au tableau, pendant la fouille ou la sonde, la projection montre les indices des
+  trois pages les plus proches du pion. On fouille toujours partout ; la tablette et le compte d'un élève gardent la liste
+  entière. `GET /api/gl/games/:id/chasse` sert `indicesProches`.
+- **« Qui l'a trouvée ? »** ne s'affiche plus qu'avec la bêtise du jour ; ses boutons restaient seuls sous le plateau.
+- Les cases à venir quittent la projection : le plateau les montre déjà.
+
 ### Corrigé — G&L : enregistrer une question ne débloque plus les fiches
 
 - **Liens « bloquants » vers le glossaire** : enregistrer une seule question, des biomes ou du lore, effaçait ses liens

@@ -2,6 +2,7 @@ import { GLOluBulle } from '../GLOluBulle.jsx';
 import { GLButton } from '../../ui/GLButton.jsx';
 import { useGlTenirOlu } from '../../../hooks/useGlTenirOlu.js';
 import { useGlOverlayActiveKind } from '../../../utils/glOverlayQueue.js';
+import { contenuDeLaBande } from '../../../utils/glProjectionColonne.js';
 
 /**
  * Surcouches pendant lesquelles Olu se tait en projection : le jeu passe (péripétie, question,
@@ -14,25 +15,27 @@ export const OLU_SE_TAIT = new Set(['peripetie', 'question', 'retour', 'des', 'v
 export const OLU_QUI_LA_TROUVEE = "Qui l'a trouvée ?";
 
 /**
- * Projection, mode tableau — **le seul Olu de l'écran** (lot projection-4, `DEC-139`), sous le
- * plateau : une bulle de deux lignes au plus, absente quand il se tait. Les lignes viennent de
- * `useGlTenirOlu`, comme sur la tablette :
+ * Projection, mode tableau — la bande de lecture sous le plateau, hors indices (chantier
+ * « corrections visuelles ») : **une seule chose à la fois**, choisie par `contenuDeLaBande`. Elle
+ * porte **le seul Olu de l'écran** (`DEC-139`), dont les lignes viennent de `useGlTenirOlu`, comme
+ * sur la tablette :
  *
  * - `round` : la bêtise du jour devient sa ligne de fond pendant l'ouverture et le jeu
  *   (`ligneErreurDuJour`, bulle `GLOluBetise`) ; une autre ligne passe devant le temps d'être lue ;
  * - `phaseDAbord` : au changement de phase, la file d'Olu est vidée ;
  * - `enPause` : tant qu'Olu se tait (`masquee`, ou une surcouche de `OLU_SE_TAIT` tient la file),
  *   sa file attend, puis reprend. Les deux conditions finissent seules (dés, question bornée,
- *   surcouche fermée) : aucune attente sans sortie.
+ *   fouille finie, surcouche fermée) : aucune attente sans sortie.
  *
  * La projection n'a pas de `teamId` : une ligne propre à une équipe (« vos bourses débordent ») ne
  * s'y dit jamais, et une ligne « première fois » s'y dit une fois d'office.
  *
- * `reflexion` (une fouille armée ou une lecture en cours, au tableau) : la bêtise du jour ne reste
- * pas à l'écran pendant qu'on fouille ou qu'on lit (`DEC-107`) ; les autres lignes, si.
+ * `reflexion` (une lecture en cours, au tableau) : la bêtise du jour ne reste pas à l'écran
+ * pendant qu'on lit (`DEC-107`) ; les autres lignes, si.
  *
  * `designer` (projection pilotée, bêtise pas encore trouvée) : « Qui l'a trouvée ? » et une équipe
- * par bouton, sous la bulle ; un toucher appelle `designer.onDesigner(teamId)` (`oluCorrige`).
+ * par bouton, **avec la bêtise du jour et jamais sans elle** — ni seuls, ni sous une autre ligne ;
+ * un toucher appelle `designer.onDesigner(teamId)` (`oluCorrige`).
  *
  * @param {object} p
  * @param {number|string} p.gameId
@@ -42,10 +45,13 @@ export const OLU_QUI_LA_TROUVEE = "Qui l'a trouvée ?";
  * @param {number|null} [p.plateau] numéro de plateau du chapitre (médaillon par monde)
  * @param {boolean} [p.table] table de jeu allumée (médaillon et note épinglée)
  * @param {boolean} [p.enabled] la vue a lu la partie et le tour
- * @param {boolean} [p.masquee] une question est posée, ou les dés roulent
- * @param {boolean} [p.reflexion] une fouille ou une lecture est en cours au tableau
+ * @param {boolean} [p.masquee] une question est posée, les dés roulent, ou les indices sont là
+ * @param {boolean} [p.reflexion] une lecture est en cours au tableau
  * @param {null|{ equipes: Array<{ id: number, name: string }>, occupe?: boolean,
  *   onDesigner: (teamId: number) => void }} [p.designer]
+ * @param {import('react').ReactNode} [p.pages] « Pages à faire tenir », `null` s'il n'y en a pas
+ * @param {boolean|null} [p.aLance] l'équipe active a lancé ses dés (`null` : pas d'équipe active)
+ * @param {boolean} [p.choixDePage] l'équipe choisit la page qu'elle lit
  */
 export function GLProjectionOlu({
   gameId,
@@ -58,6 +64,9 @@ export function GLProjectionOlu({
   masquee = false,
   reflexion = false,
   designer = null,
+  pages = null,
+  aLance = null,
+  choixDePage = false,
 }) {
   const surcouche = useGlOverlayActiveKind();
   const seTait = masquee || OLU_SE_TAIT.has(surcouche);
@@ -70,22 +79,27 @@ export function GLProjectionOlu({
     phaseDAbord: true,
     enPause: seTait,
   });
-  const line = olu.line && !(reflexion && olu.line.moment === 'erreur') ? olu.line : null;
-  const bulle = !seTait && line;
-  const avecDesigner = !seTait && !!designer && designer.equipes?.length > 0;
-  if (!bulle && !avecDesigner) return null;
+  if (masquee) return null;
+  const sorte = contenuDeLaBande({
+    ligne: seTait ? null : olu.line,
+    pages: !!pages,
+    aLance,
+    choixDePage,
+    reflexion,
+  });
+  if (sorte === 'pages') return pages;
+  if (sorte !== 'olu' && sorte !== 'betise') return null;
+  const avecDesigner = sorte === 'betise' && !!designer && designer.equipes?.length > 0;
   return (
     <div className="gl-projection__olu-bulle" data-testid="gl-projection-olu-bulle">
-      {bulle ? (
-        <GLOluBulle
-          line={line}
-          speakerName={olu.speakerName}
-          frozen={olu.frozen}
-          table={table}
-          surface="projection"
-          plateau={plateau}
-        />
-      ) : null}
+      <GLOluBulle
+        line={olu.line}
+        speakerName={olu.speakerName}
+        frozen={olu.frozen}
+        table={table}
+        surface="projection"
+        plateau={plateau}
+      />
       {avecDesigner ? (
         <div className="gl-projection__olu-designer" data-testid="gl-projection-olu-designer">
           <p className="gl-projection__olu-appel">{OLU_QUI_LA_TROUVEE}</p>

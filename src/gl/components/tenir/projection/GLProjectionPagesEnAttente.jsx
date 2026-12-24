@@ -8,8 +8,11 @@ export const TITRE_PAGES_EN_ATTENTE = 'Pages à faire tenir';
 /** Après le toucher d'une page, au tableau (`sources/textes.md`, section 3, `DEC-129`). */
 export const QUELLE_EQUIPE_LA_LIT = 'Quelle équipe la lit ?';
 
+/** Ce qu'attend une page trouvée : l'autre peuple, en deux mots. */
+export const attendLePeuple = (peuple) => `attend les ${peuple}`;
+
 /**
- * Projection, mode tableau — sous les pages de la caravane (lot L4b, audit § 5.2) : les pages
+ * Projection, mode tableau — dans la bande de lecture (lot L4b, audit § 5.2) : les pages
  * trouvées par un peuple qui attendent qu'une équipe de l'autre peuple les fasse tenir (le mot du
  * jeu, « tenir », plutôt que « lire »). La coopération se voit au tableau. Le titre que le carnet
  * montre, jamais l'indice ; rien quand aucune page n'attend.
@@ -29,14 +32,18 @@ export function GLProjectionPagesEnAttente({ carnet = null, lecture = null }) {
   const [choisie, setChoisie] = useState(null);
   if (!pages.length) return null;
   const pilotee = !!lecture && typeof lecture.onLire === 'function';
+  // Une page touchée garde la bande pour elle : son titre, la question et les équipes sur une ligne.
+  const ouverteIci = pilotee ? pages.find((p) => p.zoneKey && p.zoneKey === choisie) : null;
+  const montrees = ouverteIci ? [ouverteIci] : pages;
   return (
     <section className="gl-projection__attente" data-testid="gl-projection-pages-en-attente">
       <h2>{TITRE_PAGES_EN_ATTENTE}</h2>
-      <ul className="gl-projection__attente-liste">
-        {pages.map((p, i) => {
+      <ul className="gl-projection__attente-liste" data-nombre={montrees.length}>
+        {montrees.map((p, i) => {
           const ligne = (
             <>
-              <strong>{p.titre}</strong> : une équipe des {p.peupleQuiLit} peut la faire tenir.
+              <strong className="gl-projection__attente-titre">{p.titre}</strong>{' '}
+              <span className="gl-projection__attente-qui">{attendLePeuple(p.peupleQuiLit)}</span>
             </>
           );
           const lectrices =

@@ -76,7 +76,6 @@ import { GL_PROJECTION_SON_KEY } from '../../src/gl/components/MusicPlayer.jsx';
 import { GL_TEMPS_REEL_REFUSE } from '../../src/gl/constants/tempsReel.js';
 import { resetGlTenirOluCache } from '../../src/gl/hooks/useGlTenirOlu.js';
 import { glOverlayQueue } from '../../src/gl/utils/glOverlayQueue.js';
-import { tenirCaseEffetSummary } from '../../src/shared/glTenirCaseEffetCore.js';
 
 /**
  * Projection « Tenir à deux » : le plateau (composant de l'onglet Cartes) en lecture seule avec
@@ -1606,7 +1605,7 @@ describe('GLProjectionView — la colonne (lot L4b)', () => {
     glOverlayQueue.reset();
   });
 
-  test('le bandeau, « ensuite », les compteurs, les cases à venir, Olu sous le plateau (projection-4)', async () => {
+  test('le bandeau, « ensuite », les compteurs, Olu sous le plateau ; plus de cases à venir', async () => {
     partie();
     render(<GLProjectionView gameId={9} token="t" />);
     await waitFor(() => expect(screen.getByTestId('gl-projection-action')).toBeTruthy());
@@ -1627,15 +1626,10 @@ describe('GLProjectionView — la colonne (lot L4b)', () => {
     // Les pastilles : mentions et compteurs sur une même ligne.
     const compteurs = screen.getAllByTestId('gl-projection-compteurs').map((c) => c.textContent);
     expect(compteurs).toEqual(['2 fouilles restantes', 'dés lancés', '1 fouille restante']);
-    // Les cases à venir de l'équipe active, avec l'effet du noyau, dans l'étage élastique.
-    const aVenir = screen.getByTestId('gl-projection-cases-a-venir');
-    expect(aVenir.closest('[data-testid="gl-projection-elastique"]')).toHaveAttribute(
-      'data-sorte',
-      'cases',
-    );
-    expect(aVenir.textContent).toContain('Brume du col');
-    expect(aVenir.textContent).toContain(tenirCaseEffetSummary(BRUME, 'unicorn'));
-    // Avant le jet, les cases à venir ont la place : « Pages à faire tenir » attend.
+    // Les cases à venir se lisent sur le plateau : ni liste, ni étage élastique dans la colonne.
+    expect(screen.queryByTestId('gl-projection-elastique')).toBeNull();
+    expect(screen.getByTestId('gl-projection').textContent).not.toContain('Brume du col');
+    // Avant le jet, « Pages à faire tenir » attend.
     expect(screen.queryByTestId('gl-projection-pages-en-attente')).toBeNull();
     // Olu commente le dernier évènement, sous le plateau (plus dans la colonne).
     await waitFor(() =>
@@ -1659,25 +1653,21 @@ describe('GLProjectionView — la colonne (lot L4b)', () => {
     expect(findForbiddenString(texte)).toBe(null);
   });
 
-  test('après le jet de l’équipe active : « Pages à faire tenir » prend l’étage élastique', async () => {
+  test('après le jet de l’équipe active : « Pages à faire tenir » dans la bande, sous le plateau', async () => {
     partie({ question: true });
     // La question posée tient le plateau : on la retire pour ne garder que l'après-jet.
     const base = apiGlMock.getMockImplementation();
     apiGlMock.mockImplementation(async (path) => {
       const data = await base(path);
       if (path === '/api/gl/games/9/tenir/tour') data.round.questionsEnAttente = [];
+      // Olu n'a rien à dire : sa ligne passerait devant, le temps d'être lue.
+      if (path === '/api/gl/games/9/tenir/olu') data.lignes = [];
       return data;
     });
     render(<GLProjectionView gameId={9} token="t" />);
     const attente = await screen.findByTestId('gl-projection-pages-en-attente');
-    expect(attente.textContent).toContain(
-      'La source : une équipe des Licornes peut la faire tenir.',
-    );
-    expect(attente.closest('[data-testid="gl-projection-elastique"]')).toHaveAttribute(
-      'data-sorte',
-      'pages',
-    );
-    expect(screen.queryByTestId('gl-projection-cases-a-venir')).toBeNull();
+    expect(attente.textContent).toContain('La source attend les Licornes');
+    expect(attente.parentElement).toBe(screen.getByTestId('gl-projection-sous'));
   });
 
   test('Olu se tait pendant une péripétie, et revient ensuite', async () => {
@@ -1693,14 +1683,13 @@ describe('GLProjectionView — la colonne (lot L4b)', () => {
     expect(screen.getByTestId('gl-projection-olu-bulle')).toBeTruthy();
   });
 
-  test('une question posée : « répondez à la question », plus de cases à venir, Olu se tait', async () => {
+  test('une question posée : « répondez à la question », Olu se tait', async () => {
     partie({ question: true });
     render(<GLProjectionView gameId={9} token="t" />);
     await waitFor(() => expect(screen.getByTestId('gl-projection-question')).toBeTruthy());
     expect(screen.getByTestId('gl-projection-action').textContent).toBe(
       'Licornes A : répondez à la question',
     );
-    expect(screen.queryByTestId('gl-projection-cases-a-venir')).toBeNull();
     // Le catalogue d'Olu lu, la bulle reste muette tant que la question est posée (le jet de
     // Gnomes B, dernier évènement, aurait sa ligne).
     await waitFor(() =>
@@ -1862,11 +1851,9 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
     });
     render(<GLProjectionView gameId={9} token="t" />);
     const aLire = await screen.findByTestId('gl-projection-page-a-lire');
-    // Dans l'étage élastique de la colonne (projection-4), touchable au tableau.
+    // Dans la bande sous le plateau, touchable au tableau.
     expect(
-      within(screen.getByTestId('gl-projection-elastique')).getByTestId(
-        'gl-projection-page-a-lire',
-      ),
+      within(screen.getByTestId('gl-projection-sous')).getByTestId('gl-projection-page-a-lire'),
     ).toBe(aLire);
     expect(screen.getAllByTestId('gl-projection-pages-en-attente')).toHaveLength(1);
     fireEvent.click(aLire);
@@ -2218,9 +2205,9 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
     );
   });
 
-  // Lot projection-4, étape 11 (`DEC-148`) : au tableau, pendant la fouille de l'équipe active,
-  // ses indices dans la colonne ; la liste part avec la fin de la fouille.
-  test('au tableau, pendant la fouille : « Les indices de {équipe} », numérotés ; partis à la fin de la fouille', async () => {
+  // `DEC-191` : au tableau, pendant la fouille de l'équipe active, les indices servis près de son
+  // pion, dans la bande sous le plateau ; ils partent avec la fin de la fouille.
+  test('au tableau, pendant la fouille : les indices près du pion, sans numéro ; partis à la fin de la fouille', async () => {
     const carnet = {
       tenues: 0,
       total: 3,
@@ -2228,7 +2215,9 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
         { zoneKey: 'z1', indice: 'Sous la grande pierre plate.', etat: 'endormie' },
         { zoneKey: 'z2', indice: 'Là où l’eau chante.', etat: 'trouvee' },
         { zoneKey: 'z3', indice: 'Au pied du baobab.', etat: 'revelee' },
+        { zoneKey: 'z4', indice: 'Loin, tout au nord.', etat: 'endormie' },
       ],
+      indicesProches: ['z3', 'z1'],
       empreintes: [],
       kraa: null,
     };
@@ -2240,17 +2229,16 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
       fireEvent.click(fouiller);
     });
     const indices = await screen.findByTestId('gl-projection-indices');
-    expect(within(indices).getByRole('heading').textContent).toBe('Les indices de Licornes A');
-    // Les pages qui dorment encore, dans l'ordre du carnet, texte entier (la trouvée n'y est pas).
+    expect(within(indices).getByRole('heading').textContent).toBe(
+      'Deux indices près de votre pion',
+    );
+    // Dans l'ordre servi, texte entier ; les autres pages qui dorment ne s'y lisent pas.
     expect(
       within(indices)
         .getAllByTestId('gl-projection-indice')
         .map((l) => l.textContent),
-    ).toEqual(['1Sous la grande pierre plate.', '2Au pied du baobab.']);
-    expect(indices.closest('[data-testid="gl-projection-elastique"]')).toHaveAttribute(
-      'data-sorte',
-      'indices',
-    );
+    ).toEqual(['Au pied du baobab.', 'Sous la grande pierre plate.']);
+    expect(indices.parentElement).toBe(screen.getByTestId('gl-projection-sous'));
     // Aucun polygone, aucune zone, aucun « chaud / froid » de plus.
     expect(boardMock.mock.calls.at(-1)[0].showPlateauZones).toBe(false);
     // « Arrêter de fouiller » : la liste part.

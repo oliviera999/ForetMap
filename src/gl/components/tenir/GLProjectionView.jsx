@@ -9,11 +9,7 @@ import { GLSablier } from './GLSablier.jsx';
 import { GLDefisCasePanel } from './GLDefisCasePanel.jsx';
 import { GLCeQuiChange } from './GLCeQuiChange.jsx';
 import { resolveBoardMovementConfig } from '../../utils/glBoardPath.js';
-import {
-  indicesQuiDorment,
-  porteeParLeVent,
-  TEXTE_VENT_DE_LA_CARAVANE,
-} from '../../utils/glTenirMoment.js';
+import { porteeParLeVent, TEXTE_VENT_DE_LA_CARAVANE } from '../../utils/glTenirMoment.js';
 import { PHASE_AUCUN_TOUR, PHASE_TITRE_CLOS, phaseEleve } from '../../constants/tenirPhases.js';
 import { MusicPlayer } from '../MusicPlayer.jsx';
 import { resolvePlateauMusicBiomeSlug } from '../../utils/glPlateauMusicProgress.js';
@@ -42,17 +38,15 @@ import { mondeEnCours, racineDuMonde } from '../../utils/glMondeDeLaTable.js';
 import { useGlTourSons } from '../../hooks/useGlTourSons.js';
 import { GL_TEMPS_REEL_REFUSE } from '../../constants/tempsReel.js';
 import { GLProjectionEquipeActive } from './projection/GLProjectionEquipeActive.jsx';
-import { GLProjectionCasesAVenir } from './projection/GLProjectionCasesAVenir.jsx';
 import { GLProjectionOlu, OLU_QUI_LA_TROUVEE } from './projection/GLProjectionOlu.jsx';
 import { GLProjectionPagesEnAttente } from './projection/GLProjectionPagesEnAttente.jsx';
 import { GLProjectionIndices } from './projection/GLProjectionIndices.jsx';
 import { GLProjectionQuestionNeutre } from './projection/GLProjectionQuestionNeutre.jsx';
 import { useRatioDuPlateau } from './projection/useRatioDuPlateau.js';
 import {
-  casesAVenirEnProjection,
-  casesAVenirUtiles,
   compteursDEquipe,
   equipeEnsuite,
+  indicesPresDuPion,
   pagesEnAttenteDeLecteur,
   questionsHorsCaseEnProjection,
 } from '../../utils/glProjectionColonne.js';
@@ -730,35 +724,21 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
     equipeActiveId != null
       ? (tour?.teams || []).find((t) => Number(t.id) === Number(equipeActiveId)) || null
       : null;
-  // L'étage élastique : au tableau, pendant la fouille ou la sonde de l'équipe active, ses indices
-  // (`DEC-148`) ; sinon ses cases à venir avant son jet ; sinon « Pages à faire tenir » ; sinon rien.
-  const indicesAuTableau = commandeActive && plateauArme && !questionOuverte && !!equipeActive;
-  const casesAVenir =
-    round?.phase === 'jeu' && equipeActive && !equipeActive.hasRolledDiceThisRound
-      ? casesAVenirUtiles(casesAVenirEnProjection({ team: equipeActive, markers }))
-      : [];
-  const pagesEnAttente = pagesEnAttenteDeLecteur(carnet).length > 0;
-  let elastique = null;
-  let elastiqueSorte = null;
-  if (indicesAuTableau && indicesQuiDormentAuCarnet(carnet)) {
-    elastiqueSorte = 'indices';
-    elastique = <GLProjectionIndices carnet={carnet} equipe={equipeActive.name} />;
-  } else if (casesAVenir.length) {
-    elastiqueSorte = 'cases';
-    elastique = (
-      <GLProjectionCasesAVenir
-        round={round}
-        teams={tour?.teams || []}
-        markers={markers}
-        table={table.active}
-      />
-    );
-  } else if (carnet && pagesEnAttente) {
-    elastiqueSorte = 'pages';
-    // Au tableau, pendant le jeu : « Pages à faire tenir » se touche (lecture par l'autre peuple).
-    elastique = (
+  // La bande de lecture, sous le plateau (chantier « corrections visuelles ») : une seule chose à
+  // la fois. Au tableau, pendant la fouille ou la sonde de l'équipe active, les trois indices près
+  // de son pion (`DEC-191`) ; sinon ce que `contenuDeLaBande` choisit, dans `GLProjectionOlu`.
+  const indicesAuTableau =
+    commandeActive &&
+    plateauArme &&
+    !questionOuverte &&
+    !!equipeActive &&
+    indicesPresDuPion(carnet).length > 0;
+  const pagesDeLaBande =
+    carnet && pagesEnAttenteDeLecteur(carnet).length > 0 ? (
       <GLProjectionPagesEnAttente
         carnet={carnet}
+        // Au tableau, pendant le jeu : « Pages à faire tenir » se touche (lecture par l'autre
+        // peuple).
         lecture={
           lectureOuverte
             ? {
@@ -770,8 +750,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
             : null
         }
       />
-    );
-  }
+    ) : null;
   // Mascottes des équipes (plateau, pastilles, moments forts) et oiseau témoin : la projection lit
   // le catalogue de rendu (`/api/gl/mascots/affichage`), jamais une liste de choix.
   return (
@@ -910,9 +889,11 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                 />
               ) : null}
             </section>
-            {/* Sous le plateau, Olu seul (lot projection-4, `DEC-139`) : deux lignes au plus,
-              absent quand il se tait ; en pilotée, « Qui l'a trouvée ? » sous sa bulle. */}
+            {/* Sous le plateau, la bande de lecture : une seule chose à la fois, sur toute la
+              largeur, sans défilement (`contenuDeLaBande`). Le fil d'Olu reste monté : il attend,
+              puis reprend. */}
             <div className="gl-projection__sous" data-testid="gl-projection-sous">
+              {indicesAuTableau ? <GLProjectionIndices carnet={carnet} /> : null}
               <GLProjectionOlu
                 gameId={gameId}
                 events={state?.events || []}
@@ -923,9 +904,15 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                 enabled={Boolean(state && tour)}
                 // Olu se tait pendant une question et pendant les dés (`DEC-130`), jusqu'au pion
                 // arrivé : deux états qui finissent seuls.
-                masquee={questionOuverte || jetEnCours}
-                reflexion={plateauArme || !!lecture}
+                masquee={questionOuverte || jetEnCours || indicesAuTableau}
+                reflexion={plateauArme || !!lecture || !!chasse.page}
                 designer={designerOlu}
+                pages={pagesDeLaBande}
+                aLance={
+                  round?.phase === 'jeu' && equipeActive
+                    ? !!equipeActive.hasRolledDiceThisRound
+                    : null
+                }
               />
             </div>
             {questionMontree ? (
@@ -957,9 +944,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
           reste montée sur la carte (son seul étage du bas : les outils), pour que la musique ne
           s'interrompe jamais. */}
         <aside
-          className={`gl-projection__cote${
-            elastiqueSorte ? ` gl-projection__cote--${elastiqueSorte}` : ''
-          }`}
+          className="gl-projection__cote"
           data-testid={carteOuverte ? 'gl-projection-outils-carte' : 'gl-projection-cote'}
         >
           {pilotee ? (
@@ -1026,15 +1011,6 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
               ))}
             </ul>
           )}
-          {!carteOuverte && elastique ? (
-            <div
-              className="gl-projection__elastique"
-              data-testid="gl-projection-elastique"
-              data-sorte={elastiqueSorte}
-            >
-              {elastique}
-            </div>
-          ) : null}
           <div className="gl-projection__etat">
             {!carteOuverte && tour?.lumiere?.active ? (
               <ProjectionLumiere total={tour.lumiere.total} palier={tour.lumiere.palier} />
@@ -1123,11 +1099,6 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
       </div>
     </GLMascotCatalogProvider>
   );
-}
-
-/** Au moins une page dort encore avec un indice : la liste des indices a de quoi se montrer. */
-function indicesQuiDormentAuCarnet(carnet) {
-  return indicesQuiDorment(carnet).length > 0;
 }
 
 /**

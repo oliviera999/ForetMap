@@ -5,7 +5,7 @@
  * voile, oiseau ; lisible en projection), `POST /chasse/fouiller` (fouille, ou sonde avec
  * `sonde: true` : chaud, tiède ou froid, sans question ni page), `POST /chasse/repondre`,
  * `POST /chasse/pages/:zoneKey/ouvrir`, `POST /chasse/pages/:zoneKey/tenir`,
- * `GET /chasse/carnet`. Préfixe réel `/api/gl/games/:id/…` (monté par routes/gl/games.js).
+ * `GET /chasse/carnet`. Au tableau, `GET /chasse` porte `indicesProches` (`DEC-191`). Préfixe réel `/api/gl/games/:id/…` (monté par routes/gl/games.js).
  *
  * Les polygones ne sortent que vers le prof ; une mauvaise réponse ne retire rien.
  */
@@ -25,6 +25,7 @@ const asyncHandler = require('../../../lib/asyncHandler');
 const { getPlayerGameMembership } = require('../../../lib/gl/gamesRuntime');
 const { viewerFromAuth } = require('../../../lib/glTenirView');
 const chasse = require('../../../lib/glChasse');
+const { loadIndicesProches } = require('../../../lib/glIndicesProches');
 const tour = require('../../../lib/glTour');
 const { requireTenirGame } = require('./tenir');
 const { resolveGesteContext, sendTourError, emitAll } = require('./tenir-tour');
@@ -230,11 +231,22 @@ async function loadCarnet(req, res, gameId) {
       roundNumber: Number(ctx.game.current_round_number) || 0,
     });
   }
+  // `DEC-191` : au tableau, les pages les plus proches du pion de l'équipe active (des `zoneKey`,
+  // jamais une coordonnée ni une distance). Absent partout ailleurs.
+  const roundNumber = Number(ctx.game.current_round_number) || 0;
+  const indicesProches = roundNumber
+    ? await loadIndicesProches(db, {
+        game: ctx.game,
+        settings: ctx.settings,
+        round: await tour.loadRoundView(db, gameId, roundNumber),
+      })
+    : null;
   return {
     ...carnet,
     viewerTeamId,
     fouilles,
     veillee,
+    ...(indicesProches ? { indicesProches } : {}),
     ...(questionOuverte ? { questionOuverte } : {}),
   };
 }

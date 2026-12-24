@@ -96,8 +96,9 @@ describe('GLProjectionOlu — Olu se tait quand le jeu passe', () => {
     expect(screen.getByTestId('olu-bulle-texte')).toHaveTextContent('Lisez un indice.');
   });
 
-  test('pilotée : « Qui l’a trouvée ? » et une équipe par bouton, sous la bulle', () => {
+  test('pilotée : « Qui l’a trouvée ? » et une équipe par bouton, avec la bêtise du jour', () => {
     const onDesigner = vi.fn();
+    ligne.current = { id: 'erreur-2', texte: 'Une bêtise.', moment: 'erreur' };
     render(
       <GLProjectionOlu
         gameId={1}
@@ -108,6 +109,39 @@ describe('GLProjectionOlu — Olu se tait quand le jeu passe', () => {
     expect(bloc).toHaveTextContent(OLU_QUI_LA_TROUVEE);
     act(() => screen.getByRole('button', { name: 'Licornes A' }).click());
     expect(onDesigner).toHaveBeenCalledWith(3);
+  });
+
+  // Chantier « corrections visuelles » : les boutons restaient seuls sous le plateau.
+  test('« Qui l’a trouvée ? » jamais sans la bêtise du jour', () => {
+    const designer = { equipes: [{ id: 3, name: 'Licornes A' }], onDesigner: vi.fn() };
+    const { rerender } = render(<GLProjectionOlu gameId={1} designer={designer} />);
+    // Sous une autre phrase d'Olu.
+    expect(screen.getByTestId('gl-projection-olu-bulle')).toBeTruthy();
+    expect(screen.queryByTestId('gl-projection-olu-designer')).toBeNull();
+    // Olu n'a rien à dire.
+    ligne.current = null;
+    rerender(<GLProjectionOlu gameId={1} designer={designer} />);
+    expect(screen.queryByTestId('gl-projection-olu-bulle')).toBeNull();
+    // Pendant une fouille, une lecture ou une question.
+    ligne.current = { id: 'erreur-2', texte: 'Une bêtise.', moment: 'erreur' };
+    rerender(<GLProjectionOlu gameId={1} designer={designer} reflexion />);
+    expect(screen.queryByTestId('gl-projection-olu-designer')).toBeNull();
+    rerender(<GLProjectionOlu gameId={1} designer={designer} masquee />);
+    expect(screen.queryByTestId('gl-projection-olu-designer')).toBeNull();
+  });
+
+  test('« Pages à faire tenir » après le jet, à la place de la bêtise ; une autre ligne passe devant', () => {
+    ligne.current = { id: 'erreur-2', texte: 'Une bêtise.', moment: 'erreur' };
+    const pages = <p data-testid="pages">Pages</p>;
+    const { rerender } = render(<GLProjectionOlu gameId={1} pages={pages} aLance={false} />);
+    expect(screen.queryByTestId('pages')).toBeNull();
+    rerender(<GLProjectionOlu gameId={1} pages={pages} aLance />);
+    expect(screen.getByTestId('pages')).toBeTruthy();
+    expect(screen.queryByTestId('gl-projection-olu-bulle')).toBeNull();
+    ligne.current = { id: 'olu-17', texte: 'Belle équipe.' };
+    rerender(<GLProjectionOlu gameId={1} pages={pages} aLance />);
+    expect(screen.queryByTestId('pages')).toBeNull();
+    expect(screen.getByTestId('gl-projection-olu-bulle')).toBeTruthy();
   });
 
   test('une annonce (gain) ne la fait pas taire', () => {

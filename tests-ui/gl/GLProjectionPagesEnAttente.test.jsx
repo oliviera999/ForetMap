@@ -26,10 +26,7 @@ describe('GLProjectionPagesEnAttente', () => {
     expect(TITRE_PAGES_EN_ATTENTE).toBe('Pages à faire tenir');
     expect(screen.getByRole('heading')).toHaveTextContent('Pages à faire tenir');
     const lignes = screen.getAllByRole('listitem').map((li) => li.textContent);
-    expect(lignes).toEqual([
-      'La source : une équipe des Licornes peut la faire tenir.',
-      'Le gué : une équipe des Gnomes peut la faire tenir.',
-    ]);
+    expect(lignes).toEqual(['La source attend les Licornes', 'Le gué attend les Gnomes']);
     const bloc = screen.getByTestId('gl-projection-pages-en-attente').textContent;
     expect(bloc).not.toMatch(/lecteur|lire/i);
     expect(findForbiddenString(bloc)).toBeNull();
@@ -84,6 +81,20 @@ describe('GLProjectionPagesEnAttente', () => {
       expect(
         findForbiddenString(screen.getByTestId('gl-projection-pages-en-attente').textContent),
       ).toBeNull();
+    });
+
+    test('une page touchée garde la bande pour elle : les autres reviennent au retour', () => {
+      const deux = {
+        pages: [
+          ...carnet.pages,
+          { zoneKey: 'cz-2', titre: 'Le gué', etat: 'trouvee', trouveePar: { type: 'unicorn' } },
+        ],
+      };
+      render(<GLProjectionPagesEnAttente carnet={deux} lecture={{ teams, onLire: vi.fn() }} />);
+      fireEvent.click(screen.getAllByTestId('gl-projection-page-a-lire')[0]);
+      expect(screen.getAllByTestId('gl-projection-page-a-lire')).toHaveLength(1);
+      fireEvent.click(screen.getByTestId('gl-projection-page-a-lire'));
+      expect(screen.getAllByTestId('gl-projection-page-a-lire')).toHaveLength(2);
     });
 
     test('retoucher la page referme le choix', () => {
