@@ -10,13 +10,18 @@
  */
 
 require('./helpers/setup');
-const { test, before, beforeEach } = require('node:test');
+const { test, before, beforeEach, after } = require('node:test');
 const assert = require('node:assert/strict');
 const request = require('supertest');
 const { app } = require('../server');
 const db = require('../database');
 const { initSchema, execute, queryAll, queryOne } = db;
-const { createTenirGame, ouvrirTourEnJeu, setGlSetting } = require('./helpers/glTenirFixtures');
+const {
+  createTenirGame,
+  ensureTenirCorpus,
+  ouvrirTourEnJeu,
+  setGlSetting,
+} = require('./helpers/glTenirFixtures');
 const { presentTenirJournalEvent } = require('../lib/glJournalPresentTenir');
 
 const auth = (t) => ({ Authorization: `Bearer ${t}` });
@@ -154,8 +159,44 @@ const bourses = (ctx) =>
     [ctx.game.id],
   );
 
+// La base est partagée : le vrai corpus peut y être, et un tirage au hasard donnerait une question
+// dont ce fichier ne connaît pas la réponse (et dont il réécrirait les retours). Chaque case pose
+// donc une question d'exemple fixe ; cases et retours sont remis en état à la fin.
+const RETOURS = ['feedback_correct', 'feedback_a', 'feedback_b', 'feedback_c', 'feedback_d'];
+let cases = [];
+let questions = [];
+
 before(async () => {
   await initSchema();
+  const { chapters } = await ensureTenirCorpus();
+  cases = await queryAll(
+    "SELECT id, event_config_json FROM gl_chapter_markers WHERE chapter_id = ? AND event_type = 'quiz' ORDER BY order_index",
+    [chapters[1].chapter.id],
+  );
+  for (const [i, c] of cases.entries()) {
+    const fixe = { mode: 'fixed', fixedQuestionCode: `TEX-P1-0${i + 1}` };
+    await execute('UPDATE gl_chapter_markers SET event_config_json = ? WHERE id = ?', [
+      JSON.stringify({ version: 2, question: fixe }),
+      c.id,
+    ]);
+  }
+  questions = await queryAll(
+    `SELECT question_code, ${RETOURS.join(', ')} FROM gl_qcm_questions WHERE question_code LIKE 'TEX-P1-0%'`,
+  );
+});
+after(async () => {
+  for (const c of cases) {
+    await execute('UPDATE gl_chapter_markers SET event_config_json = ? WHERE id = ?', [
+      c.event_config_json,
+      c.id,
+    ]);
+  }
+  for (const q of questions) {
+    await execute(
+      `UPDATE gl_qcm_questions SET ${RETOURS.map((f) => `${f} = ?`).join(', ')} WHERE question_code = ?`,
+      [...RETOURS.map((f) => q[f]), q.question_code],
+    );
+  }
 });
 beforeEach(() => setGlSetting('gameplay.tenir_coup_de_main', true));
 
