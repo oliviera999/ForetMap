@@ -20,6 +20,7 @@ import { useGlLoupeDePrecision, useGlPctMapGestures } from '../hooks/useGlPctMap
 import { GLBoardFocusFx } from './GLBoardFocusFx.jsx';
 import { PlaceFocusStatusLive } from '../../shared/pct-map/PlaceFocusStatusLive.jsx';
 import { useGLBoardMascotMotion } from '../hooks/useGLBoardMascotMotion.js';
+import { eventailDesPions } from '../utils/glEventail.js';
 import { useGLBoardAmbientBehavior } from '../hooks/useGLBoardAmbientBehavior.js';
 import { useGLMascotCatalog } from '../context/GLMascotCatalogContext.jsx';
 import { resolveVisitMascotEntry } from '../../shared/mascot/visitMascotCatalog.js';
@@ -639,6 +640,8 @@ export function GLGameBoard({
   }
 
   const teamList = Array.isArray(teams) ? teams : [];
+  // Sur une même case, les pions s'écartent ; l'équipe qui a la main passe devant.
+  const eventail = eventailDesPions(teamList, currentTeamId);
   // « Tenir à deux », lot 2 : distance au voile, en cases, sous chaque mascotte (donnée
   // publique, calculée à l'affichage). Rien tant que le voile n'est pas sur le plateau.
   const voilePosition = tenirLayers ? Number(tenirLayers.voilePosition ?? -1) : -1;
@@ -805,8 +808,15 @@ export function GLGameBoard({
             selectable={canSelectTeam}
             isSelected={isSelected}
             onSelect={handleSelectTeam}
-            // L'équipe de l'écran passe au-dessus des autres pions (DEC-128).
-            zIndex={6 + (isSelected ? 2 : 0) + (estMien(team) ? 4 : 0)}
+            eventail={eventail.get(Number(team.id)) || null}
+            // L'équipe qui a la main passe devant, puis celle de l'écran (DEC-128).
+            zIndex={
+              6 +
+              (eventail.get(Number(team.id))?.rang || 0) +
+              (isSelected ? 2 : 0) +
+              (estMien(team) ? 4 : 0) +
+              (currentTeamId != null && Number(currentTeamId) === Number(team.id) ? 8 : 0)
+            }
             voileLabel={voileLabelForTeam(team)}
             figurine={table}
             sousVoile={table && (voileEcartForTeam(team) ?? 1) <= 0}
@@ -834,6 +844,9 @@ export function GLGameBoard({
         const etiquetteNode = etiquette ? (
           <span className="gl-visually-hidden">{etiquette}</span>
         ) : null;
+        // L'épingle suit son pion, écarté des autres sur une même case.
+        const place = eventail.get(Number(team.id));
+        const ecart = place ? { '--gl-eventail-x': place.x, '--gl-eventail-y': place.y } : null;
         if (figee) {
           // Projection : le nom de l'équipe se lit, rien ne se touche (un `span`, pas un bouton).
           // La position passe par des propriétés personnalisées ; la feuille la pose.
@@ -845,6 +858,7 @@ export function GLGameBoard({
                 '--gl-pin-x': `${position.xp}%`,
                 '--gl-pin-y': `${position.yp}%`,
                 '--gl-team-color': team.color || '#22c55e',
+                ...ecart,
               }}
               data-team-id={team.id}
               data-team-mascot={team.mascot_id || ''}
@@ -863,6 +877,7 @@ export function GLGameBoard({
               left: `${position.xp}%`,
               top: `${position.yp}%`,
               '--gl-team-color': team.color || '#22c55e',
+              ...ecart,
             }}
             title={table && team.titre ? `${team.name} · ${team.titre}` : team.name}
             // Le nom entier, même quand le fanion le coupe (DEC-128).

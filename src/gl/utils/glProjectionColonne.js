@@ -13,11 +13,30 @@ function nomDe(team) {
   return String(team?.name || '').trim();
 }
 
+/** La question de case due à une équipe (`round.questionsEnAttente`), ou `null`. */
+export function questionDueDe(round, teamId) {
+  return (round?.questionsEnAttente || []).find((q) => memeId(q?.teamId, teamId)) || null;
+}
+
+/** Cette question de case a-t-elle déjà reçu un « pas encore » pendant ce tour ? (pur) */
+export function questionDejaTentee({ round = null, events = [], question = null } = {}) {
+  if (!question) return false;
+  return (Array.isArray(events) ? events : []).some(
+    (e) =>
+      e?.eventType === 'pas_encore' &&
+      memeId(e.teamId, question.teamId) &&
+      e.payload?.kind === 'case' &&
+      memeId(e.payload?.markerId, question.markerId) &&
+      memeId(e.payload?.roundNumber, round?.number),
+  );
+}
+
 /**
  * Ce que l'équipe active doit faire, en une ligne lue du fond de la salle (T5). Pendant le jeu
  * seulement, et pour l'équipe qui a la main (`round.equipeActiveId`) :
  *
- * - une question de case lui est posée → « {nom} : répondez à la question » ;
+ * - une question de case lui est due, posée ou pas encore → « {nom} : répondez à la question » ;
+ *   déjà tentée (« pas encore »), elle passe après les autres gestes, comme dans la commande ;
  * - elle n'a pas encore lancé → « {nom} : lancez les dés » (un seul dé dû : « lancez le dé ») ;
  * - une sonde lui reste à jouer (`sondeDue`, booléen servi à la projection, sans le nombre) →
  *   « {nom} : sondez le paysage » ;
@@ -31,14 +50,23 @@ function nomDe(team) {
  *   sondeDue?: boolean, fouilles?: { restantes?: number } }|null} p.team entrée de `tour.teams`
  *   de l'équipe active
  * @param {boolean} [p.questionPosee] une question de case est posée à cette équipe
+ * @param {Array<object>} [p.events] évènements de la partie (la question a-t-elle été tentée ?)
  * @returns {null|{ texte: string }}
  */
-export function actionDeLEquipeActive({ round = null, team = null, questionPosee = false } = {}) {
+export function actionDeLEquipeActive({
+  round = null,
+  team = null,
+  questionPosee = false,
+  events = [],
+} = {}) {
   if (!round || round.phase !== 'jeu' || round.equipeActiveId == null || !team) return null;
   if (!memeId(team.id, round.equipeActiveId)) return null;
   const nom = nomDe(team);
   if (!nom) return null;
-  if (questionPosee) return { texte: `${nom} : répondez à la question` };
+  const due = questionDueDe(round, team.id);
+  const tentee = questionDejaTentee({ round, events, question: due });
+  const repondre = { texte: `${nom} : répondez à la question` };
+  if (questionPosee || (due && !tentee)) return repondre;
   if (!team.hasRolledDiceThisRound) {
     return {
       texte:
@@ -47,6 +75,7 @@ export function actionDeLEquipeActive({ round = null, team = null, questionPosee
   }
   if (team.sondeDue === true) return { texte: `${nom} : sondez le paysage` };
   if (Number(team.fouilles?.restantes) > 0) return { texte: `${nom} : fouillez le paysage` };
+  if (due) return repondre;
   return { texte: `${nom} a joué ses dés et ses fouilles.` };
 }
 
@@ -207,23 +236,19 @@ export function pagesEnAttenteDeLecteur(carnet) {
 }
 
 /**
- * Les compteurs d'une pastille d'équipe, pendant le jeu (5.2) : « dés lancés » quand l'équipe a
- * lancé ce tour, et ses fouilles restantes quand le serveur les sert (L3 ; absentes, rien).
+ * Les fouilles qui restent à l'équipe active, pendant le jeu (servies par `tour.teams`) ; `null`
+ * pour une autre équipe : le nombre ne se lit que là où il sert.
  *
- * @param {{ hasRolledDiceThisRound?: boolean, fouilles?: { restantes?: number } }|null} team
- * @param {{ phase?: string }|null} round
- * @returns {string[]}
+ * @param {{ id: number, fouilles?: { restantes?: number } }|null} team
+ * @param {{ phase?: string, equipeActiveId?: number|null }|null} round
+ * @returns {null|{ n: number, nom: string }} `nom` : pour un lecteur d'écran
  */
-export function compteursDEquipe(team, round) {
-  if (!team || round?.phase !== 'jeu') return [];
-  const out = [];
-  if (team.hasRolledDiceThisRound) out.push('dés lancés');
+export function fouillesDeLEquipeActive(team, round) {
+  if (!team || round?.phase !== 'jeu' || !memeId(team.id, round.equipeActiveId)) return null;
   const restantes = team.fouilles?.restantes;
-  if (restantes != null && Number.isFinite(Number(restantes))) {
-    const r = Math.max(0, Math.trunc(Number(restantes)));
-    out.push(r > 1 ? `${r} fouilles restantes` : `${r} fouille restante`);
-  }
-  return out;
+  if (restantes == null || !Number.isFinite(Number(restantes))) return null;
+  const n = Math.max(0, Math.trunc(Number(restantes)));
+  return { n, nom: n > 1 ? `${n} fouilles restantes` : `${n} fouille restante` };
 }
 
 /** L'équipe qui joue après l'équipe active (mention « ensuite »), ou `null`. */

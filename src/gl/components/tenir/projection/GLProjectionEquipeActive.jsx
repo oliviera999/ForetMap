@@ -31,7 +31,7 @@ export function GLProjectionEquipeActive({
     round?.equipeActiveId != null
       ? (teams || []).find((t) => Number(t.id) === Number(round.equipeActiveId)) || null
       : null;
-  const action = actionDeLEquipeActive({ round, team: active, questionPosee });
+  const action = actionDeLEquipeActive({ round, team: active, questionPosee, events });
   const temps =
     action && sablier?.actif !== false
       ? sablierDEquipe({ round, events, equipeSecondes: sablier?.equipeSecondes, surface })
@@ -43,9 +43,10 @@ export function GLProjectionEquipeActive({
         className="gl-projection__action"
         data-testid="gl-projection-action"
         aria-live="polite"
-        title={action.texte}
+        // Une seule ligne, jamais coupée : le corps descend de 33 à 20 px selon la longueur.
+        style={{ '--gl-pj-action-n': action.texte.length }}
       >
-        {action.texte}
+        <span>{action.texte}</span>
       </p>
       {temps ? (
         <GLSablier

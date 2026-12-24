@@ -20,6 +20,7 @@ import {
   useGlTableDeJeu,
 } from '../../utils/glTableDeJeu.js';
 import { GLIconePeinte, useIconePeinte } from '../GLIconePeinte.jsx';
+import { GLPicto, GL_PICTOS } from '../GLPicto.jsx';
 import { gesteQuiAttendLEquipe, vignetteDeRole } from '../../utils/glCartesEnPapier.js';
 import { GLPageTexte } from '../GLPageTexte.jsx';
 import { GLMascotCatalogProvider } from '../../context/GLMascotCatalogContext.jsx';
@@ -44,7 +45,7 @@ import { GLProjectionIndices } from './projection/GLProjectionIndices.jsx';
 import { GLProjectionQuestionNeutre } from './projection/GLProjectionQuestionNeutre.jsx';
 import { useRatioDuPlateau } from './projection/useRatioDuPlateau.js';
 import {
-  compteursDEquipe,
+  fouillesDeLEquipeActive,
   equipeEnsuite,
   indicesPresDuPion,
   pagesEnAttenteDeLecteur,
@@ -102,23 +103,26 @@ export function titreDeProjection(game) {
 }
 
 /**
- * Ce qu'une pastille d'équipe dit en plus de sa case (mêmes mots que l'écran d'équipe).
- * `round` : le tour servi ; l'équipe que le vent de la caravane a posée le dit jusqu'à son jet.
+ * Ce qu'une équipe a de particulier, en plus de sa case : un pictogramme par mention, et son nom
+ * pour un lecteur d'écran (mêmes mots que l'écran d'équipe). `round` : le tour servi ; l'équipe que
+ * le vent de la caravane a posée le dit jusqu'à son jet.
+ *
+ * @returns {Array<{ cle: 'voile'|'de'|'vent', nom: string }>}
  */
 export function mentionsDEquipe(team, voile, round = null) {
   const mentions = [];
-  if (team?.auCamp) mentions.push('au camp');
   if (voile >= 0 && team?.pathIndex != null && team.pathIndex <= voile) {
-    mentions.push('sous le voile');
+    mentions.push({ cle: 'voile', nom: 'sous le voile' });
   }
   // Le tour où le seul dé est dû, la projection le dit au présent, comme l'écran d'équipe.
   if (team?.unDe) {
-    mentions.push(
-      team.desProchainJet === 1 ? 'ce tour-ci : un seul dé' : 'au prochain tour : un seul dé',
-    );
+    mentions.push({
+      cle: 'de',
+      nom: team.desProchainJet === 1 ? 'ce tour-ci : un seul dé' : 'au prochain tour : un seul dé',
+    });
   }
   if (porteeParLeVent({ round, teamId: team?.id, aLance: !!team?.hasRolledDiceThisRound })) {
-    mentions.push(TEXTE_VENT_DE_LA_CARAVANE);
+    mentions.push({ cle: 'vent', nom: TEXTE_VENT_DE_LA_CARAVANE });
   }
   return mentions;
 }
@@ -1005,6 +1009,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                           round,
                           team: t,
                           questionPosee: questionPoseeALActive,
+                          events: state?.events,
                         })
                   }
                 />
@@ -1214,10 +1219,17 @@ function ProjectionQuestion({ question, equipe }) {
   );
 }
 
+/** Le pictogramme de chaque mention d'une équipe ; le vent n'a pas d'image peinte. */
+const PICTO_DE_MENTION = Object.freeze({
+  voile: GL_PICTOS.voile,
+  de: GL_PICTOS.de,
+  vent: Object.freeze({ cle: null, repli: '🍃' }),
+});
+
 /**
- * Une équipe, dans l'ordre du tour : une ligne mascotte, nom et case ; une ligne de mentions et de
- * compteurs (lot projection-4). L'équipe active est cerclée, la suivante porte « ensuite ». Jamais
- * sa bourse. `fanion` (table de jeu) : un fanion à la couleur de l'équipe, sa mascotte en
+ * Une équipe, dans l'ordre du tour, sur une ligne : pastille, nom, mentions en pictogrammes, case ;
+ * pour l'équipe active, ses fouilles restantes. L'équipe active est cerclée ; un lecteur d'écran
+ * entend « ensuite » sur la suivante (à l'œil, l'ordre des lignes le dit). Jamais sa bourse. `fanion` (table de jeu) : un fanion à la couleur de l'équipe, sa mascotte en
  * médaillon — le nom et la case restent sur du parchemin. Sans lui : la pastille d'avant.
  */
 function ProjectionEquipe({
@@ -1236,9 +1248,8 @@ function ProjectionEquipe({
   // l'équipe doit faire).
   const vignette = vignetteDeRole(geste, Number(team.effectif) || 5, team.type);
   const imageDuRole = useIconePeinte(vignette?.cle || null);
-  const mentions = [...(ensuite ? ['ensuite'] : []), ...mentionsDEquipe(team, voile, round)];
-  // Lot L4b : « dés lancés », fouilles restantes (servies à la projection par L3).
-  const compteurs = compteursDEquipe(team, round);
+  const mentions = mentionsDEquipe(team, voile, round);
+  const fouilles = fouillesDeLEquipeActive(team, round);
   const mascotte = (
     <GLMascotAvatar
       mascotId={fiche?.mascot_id}
@@ -1266,33 +1277,44 @@ function ProjectionEquipe({
       )}
       <div className="gl-projection__team-texte">
         <strong className="gl-projection__team-nom">{team.name}</strong>
-        <span className="gl-projection__team-case">case {numeroCase(team.pathIndex) ?? '—'}</span>
-        {mentions.length || compteurs.length ? (
-          <span className="gl-projection__team-mentions">
-            {mentions.map((m) => (
-              <span
-                key={m}
-                className={`gl-projection__mention${m === 'ensuite' ? ' gl-projection__mention--ensuite' : ''}`}
-                data-testid={m === 'ensuite' ? 'gl-projection-ensuite' : undefined}
-              >
-                {/* Le pictogramme du voile, à côté de la mention qui le nomme. */}
-                {fanion && /voile/.test(m) ? (
-                  <GLIconePeinte cle={GL_ICONE_VOILE} className="gl-icone-voile" />
-                ) : null}
-                {m}
-              </span>
-            ))}
-            {compteurs.map((c) => (
-              <span
-                key={c}
-                className="gl-projection__compteur"
-                data-testid="gl-projection-compteurs"
-              >
-                {c}
-              </span>
-            ))}
+        {ensuite ? (
+          <span className="gl-visually-hidden" data-testid="gl-projection-ensuite">
+            ensuite
           </span>
         ) : null}
+        {/* La case, et dessous ce que l'équipe a de particulier, en pictogrammes. */}
+        <span className="gl-projection__team-fin">
+          <span className="gl-projection__team-case">
+            {team.auCamp ? 'au camp' : `case ${numeroCase(team.pathIndex) ?? '—'}`}
+          </span>
+          {mentions.length || fouilles ? (
+            <span className="gl-projection__team-pictos">
+              {mentions.map((m) => (
+                <span
+                  key={m.cle}
+                  className="gl-projection__mention"
+                  data-mention={m.cle}
+                  title={m.nom}
+                >
+                  {m.cle === 'de' ? <span aria-hidden="true">1</span> : null}
+                  <GLPicto {...PICTO_DE_MENTION[m.cle]} />
+                  <span className="gl-visually-hidden">{m.nom}</span>
+                </span>
+              ))}
+              {fouilles ? (
+                <span
+                  className="gl-projection__compteur"
+                  data-testid="gl-projection-compteurs"
+                  title={fouilles.nom}
+                >
+                  <GLPicto {...GL_PICTOS.loupe} />
+                  <span aria-hidden="true">{fouilles.n}</span>
+                  <span className="gl-visually-hidden">{fouilles.nom}</span>
+                </span>
+              ) : null}
+            </span>
+          ) : null}
+        </span>
       </div>
       {vignette && imageDuRole ? (
         <img
@@ -1315,11 +1337,13 @@ function ProjectionLumiere({ total, palier }) {
   const valeur = Math.max(0, Math.min(max, Number(total) || 0));
   return (
     <div className="gl-projection__lumiere" data-testid="gl-projection-lumiere">
-      <span className="gl-projection__lumiere-titre">Lumière de la caravane</span>
-      <progress max={max} value={valeur} aria-label="Lumière de la caravane" />
-      <span className="gl-projection__lumiere-compte">
-        {total} / {palier}
+      <span className="gl-projection__lumiere-titre">
+        Lumière ·{' '}
+        <span className="gl-projection__lumiere-compte">
+          {total} / {palier}
+        </span>
       </span>
+      <progress max={max} value={valeur} aria-label="Lumière de la caravane" />
     </div>
   );
 }

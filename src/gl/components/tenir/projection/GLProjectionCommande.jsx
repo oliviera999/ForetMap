@@ -5,7 +5,11 @@ import { useGlQuestionDeCase } from '../../../hooks/useGlQuestionDeCase.js';
 import { useGlTenirRetour } from '../../../hooks/useGlTenirRetour.js';
 import { maintenantVousPouvez } from '../../../../shared/glSortMomentsCore.js';
 import { TEXTES_DU_MOMENT } from '../../../utils/glTenirMoment.js';
-import { equipesQuiSuivent } from '../../../utils/glProjectionColonne.js';
+import {
+  equipesQuiSuivent,
+  questionDejaTentee,
+  questionDueDe,
+} from '../../../utils/glProjectionColonne.js';
 import { dernierJet, plusGrandId } from '../../../utils/glProjectionMoments.js';
 import { GLButton } from '../../ui/GLButton.jsx';
 import { GLTenirQuestionCard } from '../GLTenirQuestionCard.jsx';
@@ -38,6 +42,13 @@ const ORDRE = Object.freeze(['repondre', 'lancer', 'sonder', 'fouiller']);
 
 /** Textes de la fin du tour d'une équipe au tableau (`sources/textes.md`, section 3, `DEC-129`). */
 export const TEXTE_NOUS_AVONS_FINI = 'Nous avons fini';
+/** Question posée que cette commande ne tient plus (projection rechargée). */
+export const TEXTE_REPRENDRE = 'Reprendre la question';
+/**
+ * Le temps laissé à une question en cours d'ouverture ou de réponse (ms) avant de proposer de la
+ * reprendre : l'évènement arrive par la salle avant ou après la réponse du serveur.
+ */
+export const REPRISE_APRES_MS = 1500;
 export const TEXTE_PUIS_LE_VOILE = 'Puis le voile avance';
 export const texteMainA = (equipe) => `Main à : ${equipe}`;
 
@@ -79,8 +90,8 @@ export function commandeOuverte({ tour = null, teamId = null, api = null } = {})
  * Le geste suivant de l'équipe active, au tableau (pur). Les gestes ouverts viennent de
  * `maintenantVousPouvez`, avec les droits du prof ; l'ordre est celui de la carte du moment.
  * Une question de case déjà tentée ce tour-ci (« pas encore ») passe après les autres gestes,
- * comme au poste du prof. Une question posée par un autre écran (la console) : aucun geste, elle
- * se lit en lecture seule sur la projection.
+ * comme au poste du prof. Une question déjà posée sans que cette commande la tienne (la projection
+ * a été rechargée, ou la console l'a posée) : `reprendre`, qui la présente de nouveau.
  *
  * @param {object} p
  * @param {object|null} p.round tour servi
@@ -93,7 +104,7 @@ export function commandeOuverte({ tour = null, teamId = null, api = null } = {})
  * Le serveur refuse de passer la main avant (`QUESTION_DUE`) ; les fouilles et la sonde restantes
  * ne la retiennent pas.
  *
- * @returns {{ geste: 'repondre'|'lancer'|'sonder'|'fouiller'|null,
+ * @returns {{ geste: 'reprendre'|'repondre'|'lancer'|'sonder'|'fouiller'|null,
  *   questionDue: object|null, fouillesRestantes: number|null, des: number, fini: boolean }}
  */
 export function gesteDeLaCommande({
@@ -104,22 +115,13 @@ export function gesteDeLaCommande({
   questionPosee = false,
 } = {}) {
   const des = Number(vue?.desProchainJet) || 2;
-  const questionDue =
-    (round?.questionsEnAttente || []).find((q) => Number(q.teamId) === Number(teamId)) || null;
+  const questionDue = questionDueDe(round, teamId);
   const fouillesRestantes =
     vue?.fouilles?.restantes != null ? Math.max(0, Number(vue.fouilles.restantes) || 0) : null;
   const rien = { geste: null, questionDue, fouillesRestantes, des, fini: false };
-  if (!round || round.phase !== 'jeu' || !vue || questionPosee) return rien;
-  const tentee =
-    !!questionDue &&
-    (Array.isArray(events) ? events : []).some(
-      (e) =>
-        e?.eventType === 'pas_encore' &&
-        Number(e.teamId) === Number(teamId) &&
-        e.payload?.kind === 'case' &&
-        Number(e.payload?.markerId) === Number(questionDue.markerId) &&
-        Number(e.payload?.roundNumber) === Number(round.number),
-    );
+  if (!round || round.phase !== 'jeu' || !vue) return rien;
+  if (questionPosee) return questionDue ? { ...rien, geste: 'reprendre' } : rien;
+  const tentee = questionDejaTentee({ round, events, question: questionDue });
   const ouverts = maintenantVousPouvez({
     perms: DROITS_DU_POSTE,
     phase: round.phase,
@@ -151,8 +153,9 @@ function fouillesEnMots(n) {
  *
  * - « Lancer les dés » : deux cubes dessinés ; en dés physiques, la saisie des faces.
  * - « Répondre à la question » : la question est présentée **par la projection**, ses choix en
- *   grandes lignes touchables (`GLTenirQuestionCard`). Une question présentée par la console
- *   reste en lecture seule ici (son jeton de présentation n'existe que sur la console).
+ *   grandes lignes touchables (`GLTenirQuestionCard`). Une question posée que la commande ne tient
+ *   pas (projection rechargée, question de la console) : « Reprendre la question », qui la
+ *   présente de nouveau.
  * - La sonde : le plateau de la projection s'arme seul (« Sondez le paysage : touchez un
  *   dessin. »), comme sur l'écran d'équipe. « Fouiller » arme le plateau ; « Arrêter de
  *   fouiller » le désarme. La fouille d'une page qui dort ouvre sa question ici.
@@ -387,12 +390,27 @@ export function GLProjectionCommande({
   // Le rôle du geste principal (lot cartes-1, `DEC-156`) : la vignette de sa carte Job et le nom
   // du rôle, au-dessus du geste — sans « à toi » : la projection parle à la classe. Les rôles du
   // jour (lot roles-1) : l'effectif de la distribution (à quatre, l'Assistante ou l'Assistant
-  // répond) et le prénom de qui porte le rôle, « Gestionnaire : Inès ». Sans rôles du jour, une
+  // répond) et le prénom de qui porte le rôle, en grand sous son nom. Sans rôles du jour, une
   // équipe de cinq et le nom du rôle seul.
   const effectifDuJour = Number(vue?.effectif) || 5;
-  const roleDuGeste = vignetteDeRole(geste, effectifDuJour, vue?.type) || null;
-  const prenomDuRole = roleDuGeste ? prenomsDuGeste(vue?.rolesDuJour, geste, effectifDuJour) : null;
+  const gesteDuRole = geste === 'reprendre' ? 'repondre' : geste;
+  const roleDuGeste = vignetteDeRole(gesteDuRole, effectifDuJour, vue?.type) || null;
+  const prenomDuRole = roleDuGeste
+    ? prenomsDuGeste(vue?.rolesDuJour, gesteDuRole, effectifDuJour)
+    : null;
   const imageDuRole = useIconePeinte(roleDuGeste?.cle || null);
+
+  // « Reprendre la question » : seulement si la question reste posée sans que la commande la tienne.
+  const aReprendre = ouverte && geste === 'reprendre' && !questionOuverte && !enCours;
+  const [repriseMontree, setRepriseMontree] = useState(false);
+  useEffect(() => {
+    if (!aReprendre) {
+      setRepriseMontree(false);
+      return undefined;
+    }
+    const timer = setTimeout(() => setRepriseMontree(true), REPRISE_APRES_MS);
+    return () => clearTimeout(timer);
+  }, [aReprendre]);
 
   if (!ouverte) return null;
   // Grisé le temps d'un appel (point d'attention 1 : deux écrans peuvent agir).
@@ -450,6 +468,18 @@ export function GLProjectionCommande({
         onClose={chasse.clearQuestion}
       />
     );
+  } else if (geste === 'reprendre') {
+    corps = repriseMontree ? (
+      <GLButton
+        type="button"
+        className="gl-projection-commande__geste"
+        data-geste="reprendre"
+        disabled={occupe}
+        onClick={() => agir(() => caseQuestion.presenter(questionDue?.markerId))}
+      >
+        {TEXTE_REPRENDRE}
+      </GLButton>
+    ) : null;
   } else if (geste === 'repondre') {
     corps = (
       <GLButton
@@ -503,7 +533,7 @@ export function GLProjectionCommande({
       <div className="gl-projection-commande__fouille" data-testid="gl-projection-commande-fouille">
         <p className="gl-projection-commande__consigne" role="status">
           {TEXTES_DU_MOMENT.fouille}
-          {reste ? <span className="gl-projection-commande__detail"> · {reste}</span> : null}
+          {reste ? <span className="gl-projection-commande__detail"> {reste}</span> : null}
         </p>
         <GLButton
           type="button"
@@ -584,7 +614,11 @@ export function GLProjectionCommande({
           className="gl-projection-commande__role-nom"
           aria-hidden={imageDuRole ? 'true' : undefined}
         >
-          {prenomDuRole ? `${roleDuGeste.nom}\u00a0: ${prenomDuRole}` : roleDuGeste.nom}
+          {/* Le nom du rôle en petit, le prénom en grand dessous (sans prénom, le rôle seul). */}
+          <span className={prenomDuRole ? 'gl-projection-commande__role-petit' : undefined}>
+            {roleDuGeste.nom}
+          </span>
+          {prenomDuRole ? <strong>{prenomDuRole}</strong> : null}
         </p>
       </div>
     ) : null;

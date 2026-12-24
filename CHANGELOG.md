@@ -19,6 +19,12 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   entière. `GET /api/gl/games/:id/chasse` sert `indicesProches`.
 - **« Qui l'a trouvée ? »** ne s'affiche plus qu'avec la bêtise du jour ; ses boutons restaient seuls sous le plateau.
 - Les cases à venir quittent la projection : le plateau les montre déjà.
+- **Le bandeau** tient sur une ligne, jamais coupée, en bleu profond sur l'or ; il dit « répondez à la question » dès
+  qu'une question de case est due.
+- **La colonne** : une ligne par équipe, le nom entier ; le prénom de qui porte le rôle en grand ; « Lumière · 0 / 100 »,
+  « Pages tenues · 0 / 8 ».
+- **Les pions** d'une même case s'écartent en éventail, l'équipe qui joue devant : projection, tablette et compte.
+- **« Reprendre la question »** : une projection rechargée pendant une question la présente de nouveau.
 
 ### Corrigé — G&L : enregistrer une question ne débloque plus les fiches
 

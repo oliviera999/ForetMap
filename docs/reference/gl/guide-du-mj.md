@@ -139,8 +139,9 @@ L'écran suit le tour tout seul. Si la connexion tombe, l'icône « Relire l'éc
 vidéoprojecteur qui n'est pas en HD (1 024 × 768 et 1 280 × 800 d'abord). Au-dessus du plateau, un bandeau d'une ligne
 (« Tour 2 · À vous de jouer », ce que l'équipe active doit faire, « voile : case 9 », le sablier) ; dessous, **la bande
 de lecture**, qui montre une seule chose à la fois : les trois indices près du pion pendant une fouille au tableau,
-une ligne d'Olu, « Pages à faire tenir » après le jet, ou « La bêtise du jour » avec « Qui l'a trouvée ? » ; à droite (en bas sur un écran 4:3), les équipes
-dans l'ordre du tour (la suivante porte « ensuite »), la Lumière, et
+une ligne d'Olu, « Pages à faire tenir » après le jet, ou « La bêtise du jour » avec « Qui l'a trouvée ? » ; à droite
+(en bas sur un écran 4:3), les équipes dans l'ordre du tour, une ligne chacune (un pictogramme dit « sous le voile »
+ou « un seul dé »), la Lumière, et
 les pages de la caravane en jetons (pointillé : elle dort ; vert : trouvée ; bleu : tenue ; gris : pâlie ; le liseré
 dit l'équipe qui l'a trouvée ; un trait blanc marque une page tenue, un pointillé doré une page révélée par une piste ; la
 légende est sur « À la prochaine séance » et au camp). « Activer le son », l'interrupteur et le bouton de la page du jour sont en petit, tout
@@ -168,7 +169,7 @@ retient ce qui a été montré, et une page lue jusqu'au bout devient « Lue par
 un autre ordinateur, elle se contente de ne pas rejouer sur ce poste.
 
 **Au tableau, la projection montre tout le tour de l'équipe active** : ce qu'elle doit faire (« Licornes A : lancez les
-dés »), l'équipe qui suit (« ensuite ») et le sablier de l'équipe, les dés qui roulent puis l'addition, les cases à
+dés »), l'équipe qui suit et le sablier de l'équipe, les dés qui roulent puis l'addition, les cases à
 venir avec leur effet, le verdict d'une question (« bonne réponse ! » ou « pas encore ») et son retour, la péripétie
 en plein écran, les commentaires d'Olu, les pages à faire tenir ; **pendant sa fouille, ses indices** (« Les indices
 de Licornes A », les pages qui dorment encore, numérotées), pour une classe qui joue sans tablettes ; ils partent à la

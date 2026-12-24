@@ -1,3 +1,4 @@
+import { questionDejaTentee, questionDueDe } from './glProjectionColonne.js';
 import { roleDuGeste } from '../../shared/glSortMomentsCore.js';
 
 /**
@@ -83,20 +84,29 @@ export function vignetteDeRole(geste, effectif = 5, peuple = null) {
 
 /**
  * En lecture seule, à la projection : le geste qui attend l'équipe active, dans l'ordre de la
- * phrase du bandeau (`actionDeLEquipeActive`) — répondre à la question posée, lancer, sonder,
+ * phrase du bandeau (`actionDeLEquipeActive`) — répondre à la question due, lancer, sonder,
  * fouiller —, ou `null` quand elle n'a plus de geste (ou hors jeu, ou pour une autre équipe).
  *
- * @param {{ round?: object|null, team?: object|null, questionPosee?: boolean }} p
+ * @param {{ round?: object|null, team?: object|null, questionPosee?: boolean,
+ *   events?: Array<object> }} p
  * @returns {'repondre'|'lancer'|'sonder'|'fouiller'|null}
  */
-export function gesteQuiAttendLEquipe({ round = null, team = null, questionPosee = false } = {}) {
+export function gesteQuiAttendLEquipe({
+  round = null,
+  team = null,
+  questionPosee = false,
+  events = [],
+} = {}) {
   if (!round || round.phase !== 'jeu' || round.equipeActiveId == null || !team) return null;
   if (Number(team.id) !== Number(round.equipeActiveId)) return null;
-  if (questionPosee) return 'repondre';
+  const due = questionDueDe(round, team.id);
+  if (questionPosee || (due && !questionDejaTentee({ round, events, question: due }))) {
+    return 'repondre';
+  }
   if (!team.hasRolledDiceThisRound && !team.auCamp) return 'lancer';
   if (team.sondeDue === true) return 'sonder';
   if (Number(team.fouilles?.restantes) > 0) return 'fouiller';
-  return null;
+  return due ? 'repondre' : null;
 }
 
 /**

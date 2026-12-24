@@ -1613,7 +1613,7 @@
 }
 
 /* Bandeau d'une ligne, au-dessus du plateau : le tour, l'action de l'équipe active, le voile, les
-   sabliers. Rien n'y passe à la ligne ; l'action se coupe en points de suspension. */
+   sabliers. Rien n'y passe à la ligne ni ne s'y coupe. */
 .gl-projection__banner {
   grid-area: bandeau;
   display: flex;
@@ -1630,15 +1630,18 @@
   flex: none;
   font-size: 1em;
 }
+/* L'action de l'équipe active : son corps descend de 33 à 20 px selon sa longueur
+   (`--gl-pj-action-n` caractères, un demi-cadratin chacun) et la place qui reste. */
 .gl-projection__action {
-  flex: 1 1 auto;
+  container-type: inline-size;
+  flex: 1 1 0;
   min-width: 0;
-  overflow: hidden;
-  font-size: 1.5em;
   font-weight: var(--fw-bold);
   line-height: 1.2;
-  color: var(--gl-color-accent, var(--gl-color-primary));
-  text-overflow: ellipsis;
+  color: var(--gl-color-primary);
+}
+.gl-projection__action > span {
+  font-size: clamp(20px, calc(100cqi / (var(--gl-pj-action-n, 30) * 0.5)), 33px);
 }
 .gl-projection__voile {
   flex: none;
@@ -1989,85 +1992,70 @@
 .gl-projection__team-texte {
   display: flex;
   flex: 1 1 auto;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.05em 0.5em;
+  align-items: center;
+  gap: 0.35em;
   min-width: 0;
-  line-height: 1.15;
+  line-height: 1.1;
 }
+/* Le nom entier, toujours : un nom long passe sur deux lignes serrées plutôt que d'être coupé. */
 .gl-projection__team-nom {
-  flex: 1 1 auto;
+  flex: 1 1 0;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: 0.95em;
+  overflow-wrap: anywhere;
 }
 .gl-projection__team-case {
   font-weight: var(--fw-semibold);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-/* Une ligne de mentions et de compteurs, fusionnés, à 0,85 em. */
-.gl-projection__team-mentions {
-  display: flex;
-  flex-basis: 100%;
-  flex-wrap: nowrap;
-  gap: 0.25em;
-  min-width: 0;
-  overflow: hidden;
-  font-size: 0.85em;
-  line-height: 1.1;
-  white-space: nowrap;
+/* À droite : la case, et ses pictogrammes dessous ; le nom garde toute la place. */
+.gl-projection__team-fin {
+  display: grid;
+  flex: none;
+  justify-items: end;
 }
+.gl-projection__team-pictos {
+  display: flex;
+  gap: 0.4em;
+  font-size: 0.9em;
+}
+/* Les mentions (sous le voile, un seul dé, porté par le vent) et les fouilles de l'équipe active :
+   un pictogramme, son nom pour un lecteur d'écran. */
 .gl-projection__mention,
 .gl-projection__compteur {
+  display: inline-flex;
   flex: none;
-  padding: 0 0.45em;
-  border: 1px solid var(--gl-border);
-  border-radius: var(--gl-radius-pill);
-  background: var(--gl-surface-muted);
-}
-.gl-projection__compteur {
-  border-style: dashed;
-  background: transparent;
-  font-variant-numeric: tabular-nums;
-}
-.gl-projection__mention--ensuite {
-  border-color: var(--gl-color-accent, var(--gl-color-primary));
+  align-items: center;
+  gap: 0.15em;
   font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
 }
 
 /* L'étage du bas, toujours visible : la Lumière sur une ligne, le carnet en jetons, les outils. */
 .gl-projection__cote > .gl-projection__etat {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.25em;
   margin-top: auto;
 }
 .gl-projection__lumiere {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) max-content;
-  grid-template-areas:
-    'titre compte'
-    'barre barre';
-  align-items: baseline;
-  gap: 0.1em 0.5em;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
   font-size: 0.9em;
 }
 .gl-projection__lumiere-titre {
-  grid-area: titre;
-  overflow: hidden;
+  flex: none;
   font-weight: var(--fw-semibold);
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 .gl-projection__lumiere-compte {
-  grid-area: compte;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 .gl-projection__lumiere progress {
-  grid-area: barre;
-  width: 100%;
+  flex: 1 1 0;
+  min-width: 0;
   height: 0.5em;
 }
 /* Le titre et les jetons se suivent : les jetons prennent la fin de la ligne du titre. */
@@ -2298,7 +2286,7 @@
   .gl-projection {
     --gl-pj-colonne: 0px;
     --gl-pj-sous: 2.8em;
-    --gl-pj-bas: 7.6em;
+    --gl-pj-bas: 8.6em;
     --gl-pj-largeur: calc(100vw - 2 * var(--gl-pj-pad));
     --gl-pj-surcouche-droite: var(--gl-pj-pad);
     --gl-pj-surcouche-bas: calc(var(--gl-pj-pad) + var(--gl-pj-bas) + var(--gl-pj-gap));
@@ -2326,7 +2314,7 @@
   }
   .gl-projection__cote {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto;
     grid-template-rows: auto auto minmax(0, 1fr);
     grid-template-areas:
       'equipes lumiere commande'
@@ -2334,10 +2322,10 @@
       'equipes outils commande';
     gap: 0.25em 0.6em;
   }
-  /* 18 em (14 avant le lot cartes-1) : la carte Job du rôle se pose à gauche du geste. */
+  /* 22 em : la carte Job du rôle à gauche, le geste et « Nous avons fini » côte à côte. */
   .gl-projection__cote > .gl-projection__pilotage {
     grid-area: commande;
-    width: 18em;
+    width: 22em;
     max-height: 100%;
   }
   /* En question, la commande couvre le plateau et la bande d'Olu : sa boîte vient de la
@@ -2364,18 +2352,29 @@
     grid-area: carnet;
   }
   .gl-projection__etat > .gl-projection__outils {
+    flex-wrap: nowrap;
     grid-area: outils;
     align-self: end;
   }
   .gl-projection__etat > :is(.gl-projection__lumiere, .gl-projection__chasse) {
+    align-self: start;
     padding: 0.15em 0.5em;
     border: 1px solid var(--gl-border);
     border-radius: var(--gl-radius-md);
     background: var(--gl-surface);
   }
+  .gl-projection__jetons {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.25em;
+  }
+  .gl-projection__jeton {
+    flex: 0 1 1.1em;
+    height: 1.3em;
+  }
   /* Une équipe par ligne : couleur au bord, nom, case, puis mentions et compteurs. */
   .gl-projection__team,
-  .gl-projection.gl-table .gl-projection__team--fanion {
+  .gl-projection.gl-projection.gl-table .gl-projection__team--fanion {
     gap: 0.4em;
     padding: 0.05em 0.5em;
     border-inline-start: 0.35em solid var(--gl-team-color, var(--gl-color-primary));
@@ -2391,16 +2390,15 @@
     padding: 0;
     overflow: hidden;
   }
-  .gl-projection__team-nom {
-    flex: 0 1 auto;
-  }
   /* Une ligne par équipe : la carte Job de l'équipe active tient dans sa ligne (lot cartes-1). */
   .gl-projection__team-carte {
     height: 1.3em;
   }
-  .gl-projection__team-mentions {
-    flex: 0 1 auto;
-    font-size: 0.85em;
+  .gl-projection__team-fin {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    gap: 0.4em;
   }
   .gl-projection--carte .gl-projection__cote {
     display: block;
@@ -4379,23 +4377,28 @@
   flex: none;
 }
 .gl-projection-commande__role-nom {
+  display: grid;
   margin: 0;
   font-size: 1.4em;
   font-weight: var(--fw-bold);
-  line-height: var(--lh-tight);
+  line-height: 1.1;
   text-align: center;
   text-wrap: balance;
 }
-/* La bande basse du 4:3 n'a pas la hauteur d'empiler le rôle sur le geste : la carte Job se pose
-   à gauche, sur toute la hauteur ; le nom du rôle, puis le geste, à sa droite. */
+.gl-projection-commande__role-petit {
+  font-size: 0.6em;
+  font-weight: var(--fw-semibold);
+}
+/* La bande basse du 4:3 n'a pas la hauteur d'empiler : la carte Job à gauche, sur toute la
+   hauteur ; à sa droite le nom du rôle, puis les gestes côte à côte. */
 @media (min-width: 1024px) and (max-aspect-ratio: 3/2) {
   .gl-projection-commande--role {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
     column-gap: 0.5em;
-    align-items: center;
+    align-items: start;
   }
   .gl-projection-commande--role > * {
-    grid-column: 2;
+    grid-column: 2 / -1;
   }
   .gl-projection-commande--role > .gl-projection-commande__role {
     display: contents;
@@ -4406,8 +4409,27 @@
     align-self: center;
   }
   .gl-projection-commande--role .gl-projection-commande__role-nom {
+    grid-column: 2 / -1;
+    font-size: 1.1em;
+  }
+  .gl-projection-commande--role:has(> .gl-projection-commande__fin)
+    > .gl-projection-commande__geste {
     grid-column: 2;
-    font-size: 1em;
+  }
+  .gl-projection-commande--role > .gl-projection-commande__fin {
+    grid-column: 3;
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+  .gl-projection-commande--role .gl-projection-commande__geste {
+    gap: 0 0.4em;
+    flex-wrap: wrap;
+    padding: 0.2em 0.4em;
+    font-size: 1.05em;
+  }
+  .gl-projection-commande--role > .gl-projection-commande__fouille {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
   }
 }
 /* En paysage peu haut (1 280 × 720), la colonne pilotée n'a plus de place libre (lot
@@ -4474,6 +4496,9 @@
 .gl-projection-commande__consigne {
   font-size: 1.2em;
   font-weight: var(--fw-bold);
+}
+.gl-projection-commande__consigne > .gl-projection-commande__detail {
+  display: block;
 }
 .gl-projection-commande__retour {
   padding: 0.15em 0.5em;

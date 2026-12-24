@@ -203,7 +203,7 @@ describe('gesteDeLaCommande (pur)', () => {
     );
   });
 
-  test('une question posée par la console : aucun geste (lecture seule)', () => {
+  test('une question posée que la commande ne tient pas : la reprendre', () => {
     const due = { ...round, questionsEnAttente: [{ teamId: EQUIPE, markerId: 40 }] };
     expect(
       gesteDeLaCommande({
@@ -212,6 +212,10 @@ describe('gesteDeLaCommande (pur)', () => {
         vue: vueEquipe({ hasRolledDiceThisRound: true }),
         questionPosee: true,
       }).geste,
+    ).toBe('reprendre');
+    // Posée, mais plus due (elle vient d'être répondue) : rien à reprendre.
+    expect(
+      gesteDeLaCommande({ round, teamId: EQUIPE, vue: vueEquipe(), questionPosee: true }).geste,
     ).toBeNull();
   });
 });
@@ -323,7 +327,7 @@ describe('GLProjectionCommande', () => {
     expect(screen.queryByTestId('gl-projection-carte-role')).toBeNull();
   });
 
-  test('rôles du jour (lot roles-1) : le prénom de qui porte le rôle, « Gestionnaire : Inès »', async () => {
+  test('rôles du jour (lot roles-1) : le rôle en petit, le prénom de qui le porte en grand', async () => {
     const tour = leTour({
       equipe: {
         type: 'gnome',
@@ -338,9 +342,11 @@ describe('GLProjectionCommande', () => {
     });
     monter({ tour, api: brancher({ tour }) });
     await screen.findByRole('button', { name: 'Lancer les dés' });
-    expect(screen.getByTestId('gl-projection-commande-role').textContent).toBe(
-      'Gestionnaire\u00a0: Inès',
+    const role = screen.getByTestId('gl-projection-commande-role');
+    expect(role.querySelector('.gl-projection-commande__role-petit').textContent).toBe(
+      'Gestionnaire',
     );
+    expect(role.querySelector('strong').textContent).toBe('Inès');
   });
 
   test('un seul dé ce tour-ci : « Lancer le dé », un cube', async () => {
@@ -400,14 +406,25 @@ describe('GLProjectionCommande', () => {
     await waitFor(() => expect(onQuestion).toHaveBeenLastCalledWith(false));
   });
 
-  test('une question présentée par la console reste en lecture seule : aucun bouton', async () => {
+  test('projection rechargée pendant une question : « Reprendre la question » la présente de nouveau', async () => {
     const tour = leTour({
       round: { questionsEnAttente: [{ teamId: EQUIPE, markerId: 40 }] },
       equipe: { hasRolledDiceThisRound: true },
     });
-    const { container } = monter({ tour, api: brancher({ tour }), questionPosee: true });
+    const { container, api } = monter({ tour, api: brancher({ tour }), questionPosee: true });
+    // Pas tout de suite : la question que la commande vient de poser arrive aussi par la salle.
     await act(async () => {});
     expect(container.querySelector('button')).toBeNull();
+    const bouton = await screen.findByRole(
+      'button',
+      { name: 'Reprendre la question' },
+      { timeout: 3000 },
+    );
+    fireEvent.click(bouton);
+    expect(await screen.findByText('Qui mange les feuilles ?')).toBeInTheDocument();
+    expect(
+      api.mock.calls.filter(([path]) => String(path).includes('/present-question')),
+    ).toHaveLength(1);
   });
 
   test('la sonde : le plateau s’arme de lui-même, la consigne se lit', async () => {

@@ -5,7 +5,8 @@ import {
   equipeEnsuite,
   QUESTION_HORS_CASE_MAX_MS,
   questionsHorsCaseEnProjection,
-  compteursDEquipe,
+  fouillesDeLEquipeActive,
+  questionDejaTentee,
   equipesQuiSuivent,
   ordreDuTour,
   pagesEnAttenteDeLecteur,
@@ -331,17 +332,68 @@ describe('equipesLectrices — qui peut lire une page (projection-3)', () => {
   });
 });
 
-describe('compteursDEquipe — les petits signes sur la pastille (5.2)', () => {
-  test('dés lancés, fouilles restantes servies ; rien hors jeu', () => {
+describe('fouillesDeLEquipeActive — un nombre, là où il sert', () => {
+  test('l’équipe active seule, pendant le jeu ; `null` ailleurs', () => {
+    const round = { ...ROUND, phase: 'jeu', equipeActiveId: 3 };
+    expect(fouillesDeLEquipeActive({ id: 3, fouilles: { restantes: 2 } }, round)).toEqual({
+      n: 2,
+      nom: '2 fouilles restantes',
+    });
+    expect(fouillesDeLEquipeActive({ id: 3, fouilles: { restantes: 1 } }, round).nom).toBe(
+      '1 fouille restante',
+    );
+    expect(fouillesDeLEquipeActive({ id: 4, fouilles: { restantes: 2 } }, round)).toBeNull();
+    expect(fouillesDeLEquipeActive({ id: 3 }, round)).toBeNull();
     expect(
-      compteursDEquipe({ hasRolledDiceThisRound: true, fouilles: { restantes: 2 } }, ROUND),
-    ).toEqual(['dés lancés', '2 fouilles restantes']);
-    expect(compteursDEquipe({ fouilles: { restantes: 1 } }, ROUND)).toEqual(['1 fouille restante']);
-    expect(compteursDEquipe({ hasRolledDiceThisRound: true }, ROUND)).toEqual(['dés lancés']);
-    expect(compteursDEquipe({ hasRolledDiceThisRound: false }, ROUND)).toEqual([]);
+      fouillesDeLEquipeActive(
+        { id: 3, fouilles: { restantes: 2 } },
+        { ...round, phase: 'souffle' },
+      ),
+    ).toBeNull();
+  });
+});
+
+describe('la consigne dit la question due (chantier « corrections visuelles »)', () => {
+  const round = {
+    number: 3,
+    phase: 'jeu',
+    equipeActiveId: 3,
+    questionsEnAttente: [{ teamId: 3, markerId: 40 }],
+  };
+  const team = { id: 3, name: 'Licornes A', hasRolledDiceThisRound: true };
+  const pasEncore = {
+    id: 9,
+    eventType: 'pas_encore',
+    teamId: 3,
+    payload: { kind: 'case', markerId: 40, roundNumber: 3 },
+  };
+
+  test('due, pas encore posée : « répondez à la question », avant les fouilles', () => {
     expect(
-      compteursDEquipe({ hasRolledDiceThisRound: true }, { ...ROUND, phase: 'souffle' }),
-    ).toEqual([]);
+      actionDeLEquipeActive({ round, team: { ...team, fouilles: { restantes: 2 } } }).texte,
+    ).toBe('Licornes A : répondez à la question');
+  });
+
+  test('déjà tentée : les fouilles d’abord, puis de nouveau la question', () => {
+    const events = [pasEncore];
+    expect(
+      actionDeLEquipeActive({ round, events, team: { ...team, fouilles: { restantes: 2 } } }).texte,
+    ).toBe('Licornes A : fouillez le paysage');
+    expect(
+      actionDeLEquipeActive({ round, events, team: { ...team, fouilles: { restantes: 0 } } }).texte,
+    ).toBe('Licornes A : répondez à la question');
+  });
+
+  test('questionDejaTentee : la même case, la même équipe, le même tour', () => {
+    const question = round.questionsEnAttente[0];
+    expect(questionDejaTentee({ round, events: [pasEncore], question })).toBe(true);
+    expect(
+      questionDejaTentee({ round: { ...round, number: 4 }, events: [pasEncore], question }),
+    ).toBe(false);
+    expect(questionDejaTentee({ round, events: [{ ...pasEncore, teamId: 5 }], question })).toBe(
+      false,
+    );
+    expect(questionDejaTentee({ round, events: [pasEncore], question: null })).toBe(false);
   });
 });
 

@@ -507,10 +507,18 @@ describe('GLProjectionView', () => {
       expect(pastilles).toHaveLength(2);
       expect(pastilles[0].querySelector('.gl-mascot-avatar')).not.toBeNull();
       expect(pastilles[0].style.getPropertyValue('--gl-team-color')).toBe('#65a30d');
-      expect(pastilles[0].textContent).toBe(
-        'Les Racinescase 2sous le voilece tour-ci : un seul dé',
-      );
-      expect(pastilles[1].textContent).toBe('Les Crinièrescase 7au camp');
+      // Ce qui la concerne tient en pictogrammes, avec leur nom pour un lecteur d'écran.
+      expect(pastilles[0].querySelector('.gl-projection__team-case').textContent).toBe('case 2');
+      expect(
+        [...pastilles[0].querySelectorAll('.gl-projection__mention')].map((m) => [
+          m.dataset.mention,
+          m.querySelector('.gl-visually-hidden').textContent,
+        ]),
+      ).toEqual([
+        ['voile', 'sous le voile'],
+        ['de', 'ce tour-ci : un seul dé'],
+      ]);
+      expect(pastilles[1].textContent).toBe('Les Crinièresau camp');
       // Au tableau, l'équipe dont c'est le tour se repère.
       expect(pastilles[1].classList.contains('is-active')).toBe(true);
       expect(pastilles[0].classList.contains('is-active')).toBe(false);
@@ -525,9 +533,7 @@ describe('GLProjectionView', () => {
       // Le carnet en jetons (`DEC-137`) : un par page, son état en mots pour un lecteur d'écran
       // (lu, pas écrit), jamais l'indice ; le titre du carnet ne change pas.
       const carnet = screen.getByTestId('gl-projection-carnet');
-      expect(within(carnet).getByRole('heading').textContent).toBe(
-        'Les pages de la caravane · 1 tenue sur 3',
-      );
+      expect(within(carnet).getByRole('heading').textContent).toBe('Pages tenues · 1 / 3');
       const jetons = within(carnet).getAllByTestId('gl-projection-jeton');
       expect(jetons.map((j) => j.className.replace('gl-projection__jeton ', ''))).toEqual([
         'gl-projection__jeton--dort',
@@ -539,7 +545,7 @@ describe('GLProjectionView', () => {
           .getAllByRole('img')
           .map((i) => i.getAttribute('aria-label')),
       ).toEqual(['dort', 'trouvée par Les Racines', 'tenue par Les Crinières']);
-      expect(carnet.textContent).toBe('Les pages de la caravane · 1 tenue sur 3');
+      expect(carnet.textContent).toBe('Pages tenues · 1 / 3');
       expect(texteVisible()).not.toContain('Là où');
 
       // Plus de pied « faits marquants » pendant le tour (`DEC-137`).
@@ -1092,21 +1098,21 @@ describe('GLProjectionView', () => {
     await waitFor(() => expect(screen.getByText('Erreur serveur')).toBeTruthy());
   });
 
-  test('mentionsDEquipe : au camp, sous le voile, un seul dé (ce tour-ci ou au prochain)', () => {
+  test('mentionsDEquipe : sous le voile, un seul dé (ce tour-ci ou au prochain)', () => {
     expect(mentionsDEquipe({ pathIndex: 4 }, 2)).toEqual([]);
-    expect(mentionsDEquipe({ pathIndex: 2 }, 2)).toEqual(['sous le voile']);
+    expect(mentionsDEquipe({ pathIndex: 2 }, 2)).toEqual([{ cle: 'voile', nom: 'sous le voile' }]);
     // Tant que le voile n'est pas sur le plateau, personne n'est dessous.
     expect(mentionsDEquipe({ pathIndex: 0 }, -1)).toEqual([]);
     expect(
       mentionsDEquipe({ pathIndex: 9, auCamp: true, unDe: true, desProchainJet: 2 }, 2),
-    ).toEqual(['au camp', 'au prochain tour : un seul dé']);
+    ).toEqual([{ cle: 'de', nom: 'au prochain tour : un seul dé' }]);
     expect(mentionsDEquipe({ pathIndex: 9, unDe: true, desProchainJet: 1 }, 2)).toEqual([
-      'ce tour-ci : un seul dé',
+      { cle: 'de', nom: 'ce tour-ci : un seul dé' },
     ]);
   });
 
   test('mentionsDEquipe : le vent de la caravane, jusqu’au jet de l’équipe, en ouverture ou en jeu', () => {
-    const VENT = 'Porté par le vent : la case ne joue pas.';
+    const VENT = { cle: 'vent', nom: 'Porté par le vent : la case ne joue pas.' };
     const tour = { number: 2, phase: 'jeu', ventTeamId: 7 };
     expect(mentionsDEquipe({ id: 7, pathIndex: 4 }, 2, tour)).toEqual([VENT]);
     expect(mentionsDEquipe({ id: 7, pathIndex: 4 }, 2, { ...tour, phase: 'ouverture' })).toEqual([
@@ -1623,9 +1629,12 @@ describe('GLProjectionView — la colonne (lot L4b)', () => {
     expect(equipes.map((e) => e.dataset.teamId)).toEqual(['3', '5']);
     expect(equipes[0]).toHaveClass('is-active');
     expect(screen.getByTestId('gl-projection-sablier-equipe').textContent).toMatch(/2:\d\d/);
-    // Les pastilles : mentions et compteurs sur une même ligne.
-    const compteurs = screen.getAllByTestId('gl-projection-compteurs').map((c) => c.textContent);
-    expect(compteurs).toEqual(['2 fouilles restantes', 'dés lancés', '1 fouille restante']);
+    // Les fouilles restantes : l'équipe active seulement, un pictogramme et un nombre.
+    const compteurs = screen.getAllByTestId('gl-projection-compteurs');
+    expect(compteurs).toHaveLength(1);
+    expect(compteurs[0].closest('.gl-projection__team')).toHaveClass('is-active');
+    expect(within(compteurs[0]).getByText('2 fouilles restantes')).toBeTruthy();
+    expect(document.body.textContent).not.toContain('dés lancés');
     // Les cases à venir se lisent sur le plateau : ni liste, ni étage élastique dans la colonne.
     expect(screen.queryByTestId('gl-projection-elastique')).toBeNull();
     expect(screen.getByTestId('gl-projection').textContent).not.toContain('Brume du col');
