@@ -9,6 +9,13 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Modifié — G&L : les cartes de l'accueil ouvrent la vitrine
+
+- Vitrine ouverte, les trois vignettes sous la connexion sont des boutons : « Le monde », « Les règles du jeu » et
+  « Essaie un tour » entrent sans compte sur le bon écran. Vitrine fermée, elles restent des images légendées.
+- Dans « Comprendre le jeu › Le monde », l'image perd sa légende « Un monde ».
+- Les vignettes se chargent après le formulaire : écran de connexion à 361 Ko (plafond 363 inchangé).
+
 ### Corrigé — G&L : images cassées dans « Les biomes »
 
 - Les images écrites en `<img …>` (chapitres 1 et 2) sont lues comme les autres : une image ancienne prend sa nouvelle adresse,

@@ -1,11 +1,11 @@
-import { useEffect, useId, useState } from 'react';
+import { lazy, Suspense, useEffect, useId, useState } from 'react';
 
 import { withAppBase } from '../../shared/appBase.js';
 import { getBuildBrand } from '../../shared/brand/brandNames.js';
 import { apiGL } from '../services/apiGL.js';
 import { setGlSocketIoAllowWebsocket } from '../utils/glSocketIoTransport.js';
 import { GLLogo } from './GLLogo.jsx';
-import { GLBrandBandeau, GLBrandHub } from './GLBrandHub.jsx';
+import { GLBrandBandeau } from './GLBrandBandeau.jsx';
 import { GLIntroOverlay, hasSeenGlIntro } from './GLIntroOverlay.jsx';
 import { tableDeJeuActive, useGlTableDeJeu } from '../utils/glTableDeJeu.js';
 import { isModuleEnabled } from '../constants/modules.js';
@@ -40,6 +40,34 @@ const OAUTH_ERROR_MESSAGES = {
 
 function startGlGoogleAuth() {
   window.location.assign(withAppBase('/api/gl/auth/google/start'));
+}
+
+/**
+ * Les vignettes viennent après le formulaire, avec les images de la charte : leur code se charge
+ * avec elles, pas avant (plafond de poids de l'écran de connexion). En panne, elles manquent ;
+ * la connexion, jamais.
+ */
+const GLBrandCards = lazy(() =>
+  import('./GLBrandCards.jsx').then(
+    (m) => ({ default: m.GLBrandCards }),
+    () => ({ default: () => null }),
+  ),
+);
+
+/**
+ * Les vignettes, quand la vitrine est ouverte : où chacune mène (un onglet de la session
+ * invitée), et ce qu'elle promet sur cet écran-ci. La charte garde ses propres légendes.
+ */
+const CARTES_VERS_LA_VITRINE = {
+  card_world: { tab: 'world', title: 'Le monde' },
+  card_rules: { tab: 'rules', title: 'Les règles du jeu' },
+  card_spells: { tab: 'discovery', title: 'Essaie un tour' },
+};
+
+function cartesVersLaVitrine(slots) {
+  return Object.fromEntries(
+    Object.entries(CARTES_VERS_LA_VITRINE).map(([id, vers]) => [id, { ...slots?.[id], ...vers }]),
+  );
 }
 
 function readResetParamsFromHash() {
@@ -183,7 +211,9 @@ export function GLAuthView({
     }
   }
 
-  async function enterGuestMode() {
+  /** Entre dans la vitrine ; `tab` : l'écran d'arrivée (le tour d'essai sans précision). */
+  async function enterGuestMode(tab = null) {
+    if (busy) return;
     setBusy(true);
     setGuestBusy(true);
     setError('');
@@ -194,7 +224,9 @@ export function GLAuthView({
         setError('Réponse serveur invalide');
         return;
       }
-      onLogin({ authToken: data.authToken, auth: data.auth });
+      const session = { authToken: data.authToken, auth: data.auth };
+      if (tab) onLogin(session, tab);
+      else onLogin(session);
     } catch (err) {
       setError(err.message || 'Mode découverte indisponible');
     } finally {
@@ -360,7 +392,7 @@ export function GLAuthView({
                   <button
                     type="button"
                     className="gl-auth-lien"
-                    onClick={enterGuestMode}
+                    onClick={() => enterGuestMode()}
                     disabled={busy}
                     aria-busy={guestBusy || undefined}
                   >
@@ -456,7 +488,14 @@ export function GLAuthView({
         ) : null}
       </p>
       {/* Les vignettes après le formulaire, à l'œil comme au lecteur d'écran (DEC-173). */}
-      <GLBrandHub slots={slots} sansHero />
+      {slots ? (
+        <Suspense fallback={null}>
+          <GLBrandCards
+            slots={guestModeEnabled ? cartesVersLaVitrine(slots) : slots}
+            onOpenTab={guestModeEnabled ? enterGuestMode : undefined}
+          />
+        </Suspense>
+      ) : null}
     </main>
   );
 }

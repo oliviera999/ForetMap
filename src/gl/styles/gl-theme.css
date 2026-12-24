@@ -942,7 +942,13 @@ body.gl-body {
 }
 
 button.gl-brand-hub__card {
+  font: inherit;
   cursor: pointer;
+}
+
+button.gl-brand-hub__card:focus-visible {
+  outline: 3px solid var(--gl-color-on-dark);
+  outline-offset: 3px;
 }
 
 .gl-brand-hub__card-title {

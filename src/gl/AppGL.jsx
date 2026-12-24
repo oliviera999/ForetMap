@@ -175,8 +175,8 @@ export function AppGL() {
           config={NO_CONFIG}
           oauthNotice={oauthNotice}
           onClassCode={() => openClassLink('')}
-          onLogin={(data) => {
-            setInitialTab(defaultTabForGlAuth(data?.auth));
+          onLogin={(data, tab) => {
+            setInitialTab(tab || defaultTabForGlAuth(data?.auth));
             setOauthNotice(null);
             updateSession({ token: data.authToken, auth: data.auth });
           }}

@@ -40,6 +40,52 @@ test.describe('Gnomes & Licornes — Mode Découverte', () => {
     await expect(page.getByTestId('gl-guest-demo-dice-fab')).toHaveCount(0);
   });
 
+  // Corrections visuelles, étape 10 : une vignette de l'accueil ouvre son écran de la vitrine.
+  for (const [carte, titre] of [
+    ['Le monde', 'Le monde'],
+    ['Les règles du jeu', 'Les règles'],
+    ['Essaie un tour', 'Découverte'],
+  ]) {
+    test(`la vignette « ${carte} » de l'accueil`, async ({ page }) => {
+      await page.setExtraHTTPHeaders({ 'X-Foretmap-Product': 'gl' });
+      await page.addInitScript(() => localStorage.setItem('gl_intro_seen', '1'));
+      const image = { imageUrl: '/gl/favicon-32.png' };
+      const reponse = await page.request.get('/api/gl/auth/config', {
+        headers: { 'X-Foretmap-Product': 'gl' },
+      });
+      const json = await reponse.json();
+      await page.route('**/api/gl/auth/config', async (route) => {
+        const slots = {
+          card_world: { ...image, title: 'Un monde', tab: 'world' },
+          card_rules: { ...image, title: 'Les règles du jeu', tab: 'rules' },
+          card_spells: { ...image, title: 'Les sortilèges', tab: 'spells' },
+        };
+        await route.fulfill({ json: { ...json, brand: { ...json.brand, slots } } });
+      });
+      await page.goto('/');
+      const bouton = page.getByRole('button', { name: carte, exact: true });
+      await bouton.scrollIntoViewIfNeeded();
+      expect((await bouton.boundingBox()).height).toBeGreaterThanOrEqual(44);
+      // Au clavier : le bouton prend le focus, il se voit, Entrée ouvre l'écran.
+      await page.keyboard.press('Tab');
+      await bouton.focus();
+      await expect(bouton).toHaveCSS('outline-style', 'solid');
+      await page.keyboard.press('Enter');
+      await expect(page.getByRole('status').filter({ hasText: 'Mode découverte' })).toBeVisible({
+        timeout: 30_000,
+      });
+      if (titre === 'Découverte') {
+        await expect(page.getByTestId('gl-tenir-equipe')).toBeVisible({ timeout: 30_000 });
+      } else {
+        await expect(page.getByRole('tab', { name: titre, exact: true })).toHaveAttribute(
+          'aria-selected',
+          'true',
+        );
+        await expect(page.getByText('Un monde', { exact: true })).toHaveCount(0);
+      }
+    });
+  }
+
   test('parcours invité — dés, fouille, pages et mur de fin', async ({ page }) => {
     test.setTimeout(180_000);
     // Centres des quatre pages du plateau 1 (`src/gl/data/zones_feuillets.json`), de 0 à 1.

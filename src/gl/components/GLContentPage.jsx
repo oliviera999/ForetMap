@@ -152,7 +152,7 @@ export function GLContentPage({
   return (
     <article className="gl-panel gl-markdown gl-content-page">
       <ScrollProgressBar />
-      <GLBrandPageBanner slot={pageBannerSlot} />
+      <GLBrandPageBanner slot={pageBannerSlot} sansLegende={pageSlotKey === 'card_world'} />
       <h2>{displayTitle}</h2>
 
       {savedMessage ? (

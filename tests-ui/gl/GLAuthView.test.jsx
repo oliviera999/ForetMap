@@ -72,6 +72,44 @@ describe('GLAuthView', () => {
     expect(container.querySelector(`img[src="${heroUrl}"]`)).toBeNull();
   });
 
+  describe('les vignettes de l’accueil', () => {
+    const slots = {
+      card_world: { imageUrl: '/uploads/m.webp', title: 'Un monde', tab: 'world' },
+      card_rules: { imageUrl: '/uploads/r.webp', title: 'Les règles', tab: 'rules' },
+      card_spells: { imageUrl: '/uploads/s.webp', title: 'Les sortilèges', tab: 'spells' },
+    };
+    const servir = (guestModeEnabled) =>
+      apiGlMock.mockImplementation(async (url) =>
+        url === '/api/gl/auth/guest'
+          ? { authToken: 'jeton-invite', auth: { userType: 'gl_guest' } }
+          : { title: 'G&L', guestModeEnabled, brand: { slots } },
+      );
+
+    test.each([
+      ['Le monde', 'world'],
+      ['Les règles du jeu', 'rules'],
+      ['Essaie un tour', 'discovery'],
+    ])('« %s » entre dans la vitrine, sur l’écran « %s »', async (nom, tab) => {
+      servir(true);
+      const onLogin = vi.fn();
+      render(<GLAuthView onLogin={onLogin} />);
+      fireEvent.click(await screen.findByRole('button', { name: nom }));
+      await waitFor(() => expect(onLogin).toHaveBeenCalledTimes(1));
+      expect(onLogin).toHaveBeenCalledWith(
+        { authToken: 'jeton-invite', auth: { userType: 'gl_guest' } },
+        tab,
+      );
+    });
+
+    test('vitrine fermée : des images avec leur légende, rien à toucher', async () => {
+      servir(false);
+      render(<GLAuthView onLogin={() => {}} />);
+      expect(await screen.findByText('Les sortilèges')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Les sortilèges' })).toBeNull();
+      expect(screen.queryByText('Essaie un tour')).toBeNull();
+    });
+  });
+
   // D6 (audit du 20/12/2026) : `integration.google.enabled` coupé → les deux drapeaux sont faux.
   test('le bouton Google suit les drapeaux du serveur', async () => {
     const config = { title: 'G&L', subtitle: '', guestModeEnabled: true };
