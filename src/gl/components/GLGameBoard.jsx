@@ -48,6 +48,9 @@ import { GLBoardChrome } from './GLBoardChrome.jsx';
 import { GLButton } from './ui/GLButton.jsx';
 import { GLGameBoardHud } from './GLGameBoardHud.jsx';
 import { plateauBoardImg, chapterIllustration, GL_ASSET_PLACEHOLDER_URL } from '../assets/index.js';
+
+/** Le nom d'une équipe touchée reste lisible quelques secondes sur son fanion (`DEC-195`). */
+const NOM_AU_TOUCHER_MS = 4000;
 import { resolveGlBoardImageUrl } from '../utils/glLegacyMediaUrl.js';
 import { useGlAssetsReady } from './GLFeuilletIllustration.jsx';
 import { DialogShell } from '../../shared/components/DialogShell.jsx';
@@ -156,7 +159,7 @@ export function GLGameBoard({
   tourCourant = null,
   /**
    * L'équipe de l'écran (sa tablette, ou le compte d'un de ses membres ; DEC-128) : son pion passe
-   * au-dessus des autres et son fanion prend le bord doré de la table de jeu. Ignorée en
+   * au-dessus des autres et son fanion est le seul à porter un nom (`DEC-195`). Ignorée en
    * projection (aucune mise en avant).
    */
   equipeMiseEnAvant = null,
@@ -660,17 +663,27 @@ export function GLGameBoard({
   };
   // Table de jeu (lot ecrans-9) : la figurine fait au moins 7 % de la largeur du plateau.
   const figurineMinPx = table && boardWidthPx > 0 ? boardWidthPx * 0.07 : 0;
-  // Figurine : le nom se lit sur le fanion ; l'épingle garde la sélection, `data-team-id` et le
+  // Figurine : un seul fanion porte un nom ; l'épingle garde la sélection, `data-team-id` et le
   // nom pour un lecteur d'écran, avec le titre de l'équipe et le voile, qui ne s'écrivent plus.
   const etiquetteDEpingle = (team) => {
     if (!table) return null;
     const precisions = [team.titre, voileLabelForTeam(team)].filter(Boolean);
     return precisions.length ? `, ${precisions.join(', ')}` : null;
   };
+  // Un seul nom à la fois sur le plateau (`DEC-195`) : l'équipe touchée, un moment ; sinon celle
+  // de l'écran ; sinon celle dont c'est le tour. Les autres se lisent au toucher.
+  const [equipeTouchee, setEquipeTouchee] = useState(null);
+  useEffect(() => {
+    if (equipeTouchee == null) return undefined;
+    const minuteur = setTimeout(() => setEquipeTouchee(null), NOM_AU_TOUCHER_MS);
+    return () => clearTimeout(minuteur);
+  }, [equipeTouchee]);
+  const equipeNommeeId = equipeTouchee ?? (figee ? null : equipeMiseEnAvant) ?? currentTeamId;
   const canSelectTeam = Boolean(onSelectTeam) && teamList.length > 0 && !figee;
 
   const handleSelectTeam = useCallback(
     (teamId) => {
+      setEquipeTouchee(Number(teamId));
       onSelectTeam?.(Number(teamId));
     },
     [onSelectTeam],
@@ -820,10 +833,7 @@ export function GLGameBoard({
             voileLabel={voileLabelForTeam(team)}
             figurine={table}
             sousVoile={table && (voileEcartForTeam(team) ?? 1) <= 0}
-            tourEnCours={
-              table && currentTeamId != null && Number(currentTeamId) === Number(team.id)
-            }
-            mien={table && estMien(team)}
+            nomme={table && equipeNommeeId != null && Number(equipeNommeeId) === Number(team.id)}
             tailleMinPx={figurineMinPx}
           />
         );
@@ -881,7 +891,7 @@ export function GLGameBoard({
               '--gl-eventail-y': place?.y,
             }}
             title={table && team.titre ? `${team.name} · ${team.titre}` : team.name}
-            // Le nom entier, même quand le fanion le coupe (DEC-128).
+            // Le nom entier, que le fanion le porte ou non (DEC-128, DEC-195).
             aria-label={`${team.name}${etiquette || ''}`}
             // Un bouton n'accepte pas `aria-selected` (axe, `aria-allowed-attr`) : l'équipe
             // sélectionnée se dit par `aria-pressed`, comme la figurine sélectionnable.

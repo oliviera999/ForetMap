@@ -5,19 +5,13 @@ import {
   GL_PROJECTION_SON_KEY,
   debloquerSons,
   readProjectionSonActive,
+  readProjectionSonCoupe,
+  writeProjectionSon,
 } from '../utils/glVoyageurSounds.js';
 
 // Le poste de projection retient « le son a été activé ici » (lot ecrans-5) ; la clé vit avec
 // les sons, que le tour joue au tableau sous la même condition (lot ecrans-11).
 export { GL_PROJECTION_SON_KEY, readProjectionSonActive };
-
-function writeProjectionSonActive() {
-  try {
-    localStorage.setItem(GL_PROJECTION_SON_KEY, '1');
-  } catch (_) {
-    // Stockage refusé (navigation privée…) : le son joue pour cette page, le bouton reviendra.
-  }
-}
 
 /**
  * Musique de plateau (intro, puis piste du biome) — montée **sur la projection seule** (lot
@@ -27,6 +21,9 @@ function writeProjectionSonActive() {
  * poste, un bouton « Activer le son » s'affiche ; le premier clic lance la piste et le choix est
  * mémorisé (`GL_PROJECTION_SON_KEY`). Au chargement suivant, la piste repart d'elle-même ; si le
  * navigateur la refuse quand même, le bouton revient (jamais un silence sans sortie).
+ *
+ * Une fois le son activé, « Couper le son » / « Remettre le son » reste là (corrections visuelles,
+ * étape 13) : le choix est gardé sur ce poste et coupe aussi les sons du tour (`useGlTourSons`).
  *
  * `attenue` : une question est montrée en projection, le volume baisse (× 0,4).
  * `palir` : compteur — chaque fois qu'il augmente, le voile avance et la musique pâlit (lot
@@ -45,6 +42,7 @@ export function MusicPlayer({
 }) {
   const [memorise, setMemorise] = useState(readProjectionSonActive);
   const [bloque, setBloque] = useState(false);
+  const [coupe, setCoupe] = useState(readProjectionSonCoupe);
   const unlocked = memorise && !bloque;
   const onBlocked = useCallback(() => setBloque(true), []);
   const { primeAudio } = useGLPlateauMusic({
@@ -60,12 +58,20 @@ export function MusicPlayer({
   });
 
   const activer = () => {
-    writeProjectionSonActive();
+    writeProjectionSon(true);
     setMemorise(true);
+    setCoupe(false);
     setBloque(false);
     // Le geste débloque aussi le contexte audio des sons du tour et du filtre de la musique.
     debloquerSons();
     primeAudio();
+  };
+
+  const couper = () => {
+    writeProjectionSon(false);
+    setMemorise(false);
+    setCoupe(true);
+    setBloque(false);
   };
 
   if (!enabled) return null;
@@ -74,22 +80,20 @@ export function MusicPlayer({
     <div
       className={`gl-plateau-music ${className}`.trim()}
       data-testid="gl-plateau-music"
-      data-son={unlocked ? 'actif' : 'a-activer'}
+      data-son={unlocked ? 'actif' : coupe ? 'coupe' : 'a-activer'}
       data-attenue={attenue ? 'true' : 'false'}
       data-palir={palir || 0}
     >
-      {unlocked ? null : (
-        <GLButton
-          type="button"
-          variant="secondary"
-          size="sm"
-          className="gl-plateau-music__activer"
-          data-testid="gl-projection-activer-son"
-          onClick={activer}
-        >
-          Activer le son
-        </GLButton>
-      )}
+      <GLButton
+        type="button"
+        variant="secondary"
+        size="sm"
+        className="gl-plateau-music__activer"
+        data-testid="gl-projection-activer-son"
+        onClick={unlocked ? couper : activer}
+      >
+        {unlocked ? 'Couper le son' : coupe ? 'Remettre le son' : 'Activer le son'}
+      </GLButton>
     </div>
   );
 }

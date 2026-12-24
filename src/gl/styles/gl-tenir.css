@@ -2472,8 +2472,18 @@
     font-size: 0.85em;
   }
   .gl-projection.gl-projection .gl-projection__team > .gl-mascot-avatar,
-  .gl-projection.gl-projection .gl-projection__team .gl-projection__fanion {
+  .gl-projection.gl-projection .gl-projection__team .gl-projection__medaillon {
     display: none;
+  }
+  /* Le même fanion que sur le plateau, en petit, tient lieu de bord coloré. */
+  .gl-projection.gl-projection.gl-table .gl-projection__team--fanion {
+    border-inline-start: 1px solid var(--gl-filet);
+  }
+  .gl-projection.gl-projection.gl-table .gl-projection__fanion {
+    align-self: center;
+    width: 1.7em;
+    height: 1.05em;
+    padding: 0;
   }
   .gl-projection__team-texte,
   .gl-projection.gl-table .gl-projection__team-texte {
@@ -3423,7 +3433,7 @@
 
 /*
  * 2. Les équipes en figurines : un socle de bois sous le sprite (`GL_socle`, sinon une ellipse),
- *    un fanion derrière, sur sa hampe, au nom et à la couleur de l'équipe. Sous le voile, le
+ *    un fanion derrière, sur sa hampe, à la couleur de l'équipe (un seul nom). Sous le voile, le
  *    fanion pâlit. La figurine fait au moins 7 % de la largeur du plateau (`--gl-figurine-min`,
  *    posée par le plateau) ; elle marche case par case avec son socle (même élément).
  */
@@ -3482,41 +3492,64 @@
   border-radius: 1px;
   background: var(--gl-cuir);
 }
+/* Petit et sans nom : 20 × 12 px sur un plateau de 930 px, à l'échelle au-delà (`DEC-195`). */
 .gl-board-mascot__tissu {
   position: absolute;
   top: 0;
   left: 2px;
-  display: block;
-  padding: 2px 12px 2px 5px;
-  white-space: nowrap;
+  width: calc(20px * var(--gl-fanion-k, 1));
+  height: calc(12px * var(--gl-fanion-k, 1));
 }
-.gl-board-mascot__etoffe {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  fill: var(--gl-fanion-fond);
-  filter: drop-shadow(0 1px 1px var(--gl-ombre));
-}
-.gl-board-mascot__fanion--tour .gl-board-mascot__etoffe path {
-  stroke-width: 6;
-  vector-effect: non-scaling-stroke;
-}
-.gl-board-mascot__nom {
-  position: relative;
-  display: block;
-  color: var(--gl-fanion-encre);
+.gl-board-mascot__tissu--nom {
+  width: auto;
+  height: auto;
+  padding: 0.15em 0.9em 0.15em 0.45em;
   font-family: 'Caudex', serif;
-  font-size: 11px;
+  font-size: calc(13px * var(--gl-fanion-k, 1));
   font-weight: var(--fw-bold);
   line-height: 1.2;
+  white-space: nowrap;
+}
+
+/*
+ * Le fanion d'une équipe (`GLFanion`, `DEC-195`), sur le plateau comme dans la colonne : pointe
+ * pour les Gnomes, queue fendue pour les Licornes. Deux couches de la même forme : le liseré
+ * dessous, le tissu 1 px plus petit dessus.
+ */
+.gl-fanion {
+  --gl-fanion-queue: 0.6em;
+  isolation: isolate;
+  color: var(--gl-fanion-encre);
+  filter: drop-shadow(0 1px 1px var(--gl-ombre));
+}
+.gl-fanion::before,
+.gl-fanion::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--gl-fanion-lisere);
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--gl-fanion-queue)) 0,
+    100% 50%,
+    calc(100% - var(--gl-fanion-queue)) 100%,
+    0 100%
+  );
+}
+.gl-fanion::after {
+  inset: 1px;
+  background: var(--gl-fanion-fond);
+}
+.gl-fanion--fendu::before,
+.gl-fanion--fendu::after {
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--gl-fanion-queue)) 50%, 100% 100%, 0 100%);
 }
 /* Sous le voile, le fanion pâlit : pas un mot, la couleur s'en va. */
 .gl-board-mascot__fanion--voile {
   filter: grayscale(0.85) brightness(1.1);
 }
-/* L'épingle d'une figurine : le nom est sur le fanion ; elle garde la sélection, sans cadre. */
+/* L'épingle d'une figurine : elle garde la sélection, sans cadre. */
 .gl-board-team-pin.gl-board-team-pin--figurine {
   min-width: 44px;
   min-height: 44px;
@@ -4937,14 +4970,8 @@
 
 /*
  * Chantier « recette », lot tablette-5 (DEC-128) : sur l'écran d'une équipe, son pion passe
- * au-dessus des autres et son fanion prend le bord doré de la table de jeu. Jamais en projection.
+ * au-dessus des autres ; son fanion est le seul à porter un nom (`DEC-195`). Jamais en projection.
  */
-/* Le liseré d'or du tour (`--tour`) prime : il garde sa couleur et son épaisseur. */
-.gl-board-mascot__fanion--mien:not(.gl-board-mascot__fanion--tour) .gl-board-mascot__etoffe path {
-  stroke: var(--gl-laiton-bord, #8a6a26);
-  stroke-width: 4;
-  vector-effect: non-scaling-stroke;
-}
 .gl-board-team-pin.is-mien {
   z-index: 12;
 }

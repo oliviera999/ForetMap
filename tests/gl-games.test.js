@@ -182,6 +182,37 @@ test('POST /api/gl/games/:id/teams ajoute une équipe', async () => {
   assert.strictEqual(res.body.type, 'gnome');
 });
 
+test('DEC-195 : deux équipes d’une partie n’ont jamais la même couleur', async () => {
+  const creer = (corps) =>
+    request(app)
+      .post(`/api/gl/games/${gameId}/teams`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send(corps)
+      .expect(201);
+  // Sans couleur, et en même temps : les premières libres de la palette, chacune la sienne.
+  const [un, deux] = await Promise.all([
+    creer({ name: 'Equipe couleur 1', type: 'gnome' }),
+    creer({ name: 'Equipe couleur 2', type: 'gnome' }),
+  ]);
+  assert.deepEqual([un.body.color, deux.body.color].sort(), ['#2446c8', '#ffd21f']);
+  // Une couleur déjà portée : la première libre à la place.
+  const trois = await creer({ name: 'Equipe couleur 3', type: 'unicorn', color: '#2446C8' });
+  assert.equal(trois.body.color, '#e0243a');
+  // Modifiée à la main : refus dit en clair, rien ne change ; garder la sienne passe.
+  const changer = (color) =>
+    request(app)
+      .put(`/api/gl/games/${gameId}/teams/${trois.body.id}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ color });
+  const refus = await changer('#ffd21f').expect(409);
+  assert.equal(refus.body.code, 'COULEUR_PRISE');
+  await changer('#e0243a').expect(200);
+  await changer('#f7f3e8').expect(200);
+  for (const e of [un, deux, trois]) {
+    await execute('DELETE FROM gl_teams WHERE id = ?', [e.body.id]);
+  }
+});
+
 test('POST /api/gl/games/:id/teams : 404 si partie inexistante', async () => {
   const res = await request(app)
     .post('/api/gl/games/999999/teams')

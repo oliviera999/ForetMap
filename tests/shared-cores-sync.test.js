@@ -41,6 +41,7 @@ test('la liste des paires couvre bien les noyaux attendus', () => {
     'glBiomesRegistryCore.js',
     'glBoardPathCore.js',
     'glCaseNumeroCore.js',
+    'glFanionsCore.js',
     'glGardeFousCore.js',
     'glImageFrameCore.js',
     'glMainCore.js',

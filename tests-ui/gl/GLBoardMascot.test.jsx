@@ -1,12 +1,14 @@
 // @vitest-environment jsdom
 import { describe, it, test, expect, beforeAll, vi } from 'vitest';
 import { render, fireEvent, screen } from '@testing-library/react';
+import { GLBoardMascot } from '../../src/gl/components/GLBoardMascot.jsx';
 import {
-  GLBoardMascot,
+  FANION_LISERES,
   contraste,
   couleursDuFanion,
   nomDuFanion,
-} from '../../src/gl/components/GLBoardMascot.jsx';
+} from '../../src/gl/utils/glFanion.js';
+import { PALETTE_DES_FANIONS } from '../../src/shared/glFanionsCore.js';
 import { VISIT_MASCOT_STATE } from '../../src/shared/mascot/visitMascotState.js';
 
 const team = { id: 1, mascot_id: 'gl-gnome-mousse', name: 'Équipe A' };
@@ -53,7 +55,7 @@ describe('GLBoardMascot — figurine (`figurine`)', () => {
 
   test('socle et fanion au nom de l’équipe ; plus de pilule de titre ni de voile', () => {
     const { container } = render(
-      <GLBoardMascot {...baseProps} team={equipe} figurine voileLabel="voile à 3 cases" />,
+      <GLBoardMascot {...baseProps} team={equipe} figurine nomme voileLabel="voile à 3 cases" />,
     );
     expect(screen.getByTestId('gl-board-mascot-socle')).toBeTruthy();
     const fanion = screen.getByTestId('gl-board-mascot-fanion');
@@ -63,7 +65,9 @@ describe('GLBoardMascot — figurine (`figurine`)', () => {
     expect(container.querySelector('[data-gl-board-mascot]').getAttribute('title')).toBe(
       'Équipe A',
     );
-    expect(fanion.style.getPropertyValue('--gl-fanion-fond')).toBe('#65a30d');
+    expect(fanion.querySelector('.gl-fanion').style.getPropertyValue('--gl-fanion-fond')).toBe(
+      '#65a30d',
+    );
     expect(screen.queryByTestId('gl-board-mascot-titre')).toBeNull();
     expect(screen.queryByTestId('gl-board-mascot-voile')).toBeNull();
     expect(container.textContent).not.toMatch(/voile/);
@@ -106,17 +110,15 @@ describe('GLBoardMascot — figurine (`figurine`)', () => {
     expect(nomDuFanion('Equipe Licornes du grand gué')).toBe('Licornes du…');
   });
 
-  test('DEC-128 : le fanion de l’équipe de l’écran porte le bord doré (`mien`)', () => {
-    const { rerender } = render(<GLBoardMascot {...baseProps} team={equipe} figurine mien />);
-    const fanion = screen.getByTestId('gl-board-mascot-fanion');
-    expect(fanion.classList.contains('gl-board-mascot__fanion--mien')).toBe(true);
-    expect(fanion.dataset.mien).toBe('true');
-    rerender(<GLBoardMascot {...baseProps} team={equipe} figurine />);
-    expect(
-      screen
-        .getByTestId('gl-board-mascot-fanion')
-        .classList.contains('gl-board-mascot__fanion--mien'),
-    ).toBe(false);
+  test('DEC-195 : sans `nomme`, un petit fanion sans mot ; pointe des Gnomes, queue des Licornes', () => {
+    const { rerender } = render(<GLBoardMascot {...baseProps} team={equipe} figurine />);
+    const tissu = () => screen.getByTestId('gl-board-mascot-fanion').querySelector('.gl-fanion');
+    expect(tissu().textContent).toBe('');
+    expect(tissu()).toHaveClass('gl-fanion--pointe');
+    expect(tissu()).not.toHaveClass('gl-board-mascot__tissu--nom');
+    rerender(<GLBoardMascot {...baseProps} team={{ ...equipe, type: 'unicorn' }} figurine nomme />);
+    expect(tissu().textContent).toBe('A');
+    expect(tissu()).toHaveClass('gl-fanion--fendu', 'gl-board-mascot__tissu--nom');
   });
 
   test('un nom de 20 caractères est coupé à 12, avec « … »', () => {
@@ -124,7 +126,12 @@ describe('GLBoardMascot — figurine (`figurine`)', () => {
     expect(nomDuFanion('Les Gardiens du Gué!')).toBe('Les Gardien…');
     expect(nomDuFanion('Les Racines')).toBe('Les Racines');
     render(
-      <GLBoardMascot {...baseProps} team={{ ...equipe, name: 'Les Gardiens du Gué!' }} figurine />,
+      <GLBoardMascot
+        {...baseProps}
+        team={{ ...equipe, name: 'Les Gardiens du Gué!' }}
+        figurine
+        nomme
+      />,
     );
     expect(screen.getByTestId('gl-board-mascot-fanion').textContent).toBe('Les Gardien…');
   });
@@ -141,6 +148,16 @@ describe('GLBoardMascot — figurine (`figurine`)', () => {
       const { fond, encre } = couleursDuFanion(c);
       expect(contraste(fond, encre)).toBeGreaterThanOrEqual(4.5);
     }
+    // Liseré (`DEC-195`) : brun sur un tissu clair, crème sur un tissu foncé.
+    const { creme, brun } = FANION_LISERES;
+    expect(PALETTE_DES_FANIONS.map((c) => couleursDuFanion(c).lisere)).toEqual([
+      creme,
+      brun,
+      creme,
+      brun,
+      brun,
+      creme,
+    ]);
     // Couleur absente ou illisible : la couleur des épingles.
     expect(couleursDuFanion(null).fond).toBe('#22c55e');
   });
@@ -160,6 +177,8 @@ describe('GLBoardMascot — figurine (`figurine`)', () => {
     ).toBe('-1');
     const racine = container.querySelector('[data-gl-board-mascot]');
     expect(racine.style.getPropertyValue('--gl-figurine-min')).toBe('63px');
+    // Fanion : à l'échelle au-delà de 930 px de plateau, jamais plus petit.
+    expect(racine.style.getPropertyValue('--gl-fanion-k')).toBe('1.00');
   });
 
   test('hors « Tenir » ou interrupteur coupé : les pilules d’aujourd’hui', () => {

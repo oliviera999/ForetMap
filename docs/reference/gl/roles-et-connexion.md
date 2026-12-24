@@ -552,7 +552,8 @@ Quand le MJ retire un élève d'une équipe puis l'y remet, l'écran de l'élèv
 lui-même dans la minute, sans rechargement.
 
 La musique du monde se joue **sur la projection seule** (jamais sur une tablette) : au premier
-lancement sur un poste, touchez « Activer le son ». Les sons du tour (dés, page trouvée, oiseau)
+lancement sur un poste, touchez « Activer le son » ; ensuite, « Couper le son » et « Remettre le
+son » restent au même endroit, et le poste garde votre choix. Les sons du tour (dés, page trouvée, oiseau)
 sonnent aussi en projection, et, plus bas, sur la tablette de l'équipe concernée.
 
 L'écran projeté **suit le tour tout seul** : ouverture, phase, jets, carnet — rien à recharger.

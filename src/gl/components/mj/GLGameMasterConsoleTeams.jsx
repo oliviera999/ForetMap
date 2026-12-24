@@ -226,7 +226,7 @@ export default function GLGameMasterConsoleTeams({
                 onChange={(event) =>
                   setTeamForm((prev) => ({ ...prev, color: event.target.value }))
                 }
-                placeholder="#22c55e"
+                placeholder="La première libre"
               />
             </GLField>
           </div>

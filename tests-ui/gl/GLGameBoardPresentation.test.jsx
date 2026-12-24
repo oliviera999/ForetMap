@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, test, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 
 /**
  * Les trois présentations du plateau (chantier « écrans de séance », étape 2) :
@@ -294,12 +294,9 @@ describe('GLGameBoard — figurines (lot ecrans-9)', () => {
   test('table allumée : fanions, fanion pâli sous le voile, étiquette lue sur l’épingle', () => {
     const { container } = render(<GLGameBoard {...props} tableDeJeu presentation="tenir" />);
     const fanions = screen.getAllByTestId('gl-board-mascot-fanion');
-    expect(fanions.map((f) => f.textContent)).toEqual(['Les Racines', 'Les Crinièr…']);
+    // Un seul nom à la fois (`DEC-195`) : l'équipe dont c'est le tour.
+    expect(fanions.map((f) => f.textContent)).toEqual(['', 'Les Crinièr…']);
     expect(fanions.map((f) => f.dataset.sousVoile ?? null)).toEqual(['true', null]);
-    // L'équipe dont c'est le tour : un liseré d'or sur son tissu.
-    expect(fanions[1].classList.contains('gl-board-mascot__fanion--tour')).toBe(true);
-    expect(fanions[1].querySelector('path').getAttribute('stroke')).toBe('#c9a227');
-    expect(fanions[0].querySelector('path').getAttribute('stroke')).toBeNull();
     // Aucun mot du voile ni du titre à l'écran, hors du texte réservé aux lecteurs d'écran.
     expect(screen.queryByTestId('gl-board-mascot-titre')).toBeNull();
     expect(screen.queryByTestId('gl-board-mascot-voile')).toBeNull();
@@ -311,6 +308,9 @@ describe('GLGameBoard — figurines (lot ecrans-9)', () => {
     );
     expect(epingles[1].textContent).toBe('Les Crinières, voile à 2 cases');
     expect(epingles[0].dataset.teamId).toBe('1');
+    // Une autre équipe se lit au toucher, à la place de la première.
+    fireEvent.click(epingles[0]);
+    expect(fanions.map((f) => f.textContent)).toEqual(['Les Racines', '']);
     expect(container.querySelector('.gl-board.gl-board--table')).not.toBeNull();
   });
 
@@ -337,7 +337,7 @@ describe('GLGameBoard — figurines (lot ecrans-9)', () => {
       />,
     );
     const fanions = screen.getAllByTestId('gl-board-mascot-fanion');
-    expect(fanions.map((f) => f.textContent)).toEqual(['Gnomes 189', 'Gnomes 45']);
+    expect(fanions.map((f) => f.textContent)).toEqual(['', 'Gnomes 45']);
     // Le nom entier reste pour un lecteur d'écran et au survol.
     const epingles = [...container.querySelectorAll('.gl-board-team-pin')];
     expect(epingles[0].getAttribute('aria-label')).toBe(
@@ -345,9 +345,8 @@ describe('GLGameBoard — figurines (lot ecrans-9)', () => {
     );
     expect(epingles[1].getAttribute('aria-label')).toBe('Équipe Gnomes 45, voile à 2 cases');
     expect(epingles[1].getAttribute('title')).toBe('Équipe Gnomes 45');
-    // Son pion passe au-dessus des autres ; son fanion prend le bord doré.
+    // Son pion passe au-dessus des autres.
     expect(epingles.map((e) => e.classList.contains('is-mien'))).toEqual([false, true]);
-    expect(fanions.map((f) => f.dataset.mien ?? null)).toEqual([null, 'true']);
     const pions = [...container.querySelectorAll('[data-gl-board-mascot]')];
     expect(Number(pions[1].style.zIndex)).toBeGreaterThan(Number(pions[0].style.zIndex));
   });
@@ -367,8 +366,7 @@ describe('GLGameBoard — figurines (lot ecrans-9)', () => {
       />,
     );
     const fanions = screen.getAllByTestId('gl-board-mascot-fanion');
-    expect(fanions.map((f) => f.textContent)).toEqual(['Gnomes 189', 'Licornes 787']);
-    expect(fanions.every((f) => f.dataset.mien == null)).toBe(true);
+    expect(fanions.map((f) => f.textContent)).toEqual(['', 'Licornes 787']);
     expect(container.querySelector('.gl-board-team-pin.is-mien')).toBeNull();
   });
 

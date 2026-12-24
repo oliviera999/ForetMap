@@ -9,6 +9,20 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Modifié — G&L : fanions des équipes et son de la projection
+
+- Six couleurs franches, données dans l'ordre (`DEC-195`) : bleu, jaune, rouge, crème, rose, noir. Pointe pour les
+  Gnomes, queue fendue pour les Licornes. **Un seul nom à la fois sur le plateau** : l'équipe active en projection, sa
+  propre équipe sur la tablette ; les autres fanions sont petits, leur nom se lit au toucher. Le même fanion est dans la
+  colonne de la projection. Les équipes déjà créées gardent leur couleur.
+- Projection : une fois le son activé, « Couper le son » / « Remettre le son » reste dans la colonne ; il coupe la musique
+  et les sons du tour, et le choix est gardé sur le poste.
+
+### Corrigé — G&L : deux équipes d'une partie n'ont plus la même couleur
+
+- Une équipe ajoutée à la console prenait toujours le même vert (Gnomes) ou le même violet (Licornes). Elle reçoit la
+  première couleur libre ; à la main, une couleur déjà portée est refusée.
+
 ### Modifié — G&L : le lexique du voyage et « Les mots de la nature »
 
 - Une seule liste pour les deux écrans : le mot et sa définition courte dans une vignette de parchemin, rangée par

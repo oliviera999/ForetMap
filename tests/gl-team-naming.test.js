@@ -48,12 +48,19 @@ test('pickTeamNames : distincts, vocabulaire d’abord, repli neutre puis « Éq
   assert.deepEqual(pickTeamNames({ count: 0, rng }), []);
 });
 
-test('pickTeamColors : distinctes tant que la palette suffit, jamais celles exclues', () => {
-  const colors = pickTeamColors({ count: 8, rng: createSeededRng(3), exclude: ['#22c55e'] });
-  assert.equal(new Set(colors).size, 8);
-  assert.ok(!colors.includes('#22c55e'));
-  assert.ok(colors.every((c) => TEAM_COLOR_PALETTE.includes(c)));
-  assert.equal(pickTeamColors({ count: 15, rng: createSeededRng(3) }).length, 15);
+test('pickTeamColors : la palette dans l’ordre (`DEC-195`), jamais une couleur exclue', () => {
+  assert.deepEqual(
+    [...TEAM_COLOR_PALETTE],
+    ['#2446c8', '#ffd21f', '#e0243a', '#f7f3e8', '#f472d0', '#1c1c1c'],
+  );
+  assert.deepEqual(pickTeamColors({ count: 4 }), TEAM_COLOR_PALETTE.slice(0, 4));
+  assert.deepEqual(pickTeamColors({ count: 2, exclude: ['#2446C8', '#e0243a'] }), [
+    '#ffd21f',
+    '#f7f3e8',
+  ]);
+  // Plus d'équipes que de couleurs franches : des teintes de réserve, jamais deux fois la même.
+  assert.equal(new Set(pickTeamColors({ count: 12 })).size, 12);
+  assert.equal(pickTeamColors({ count: 15 }).length, 15);
 });
 
 test('pickMascots : bon peuple, sans doublon, réduit les équipes si le vivier manque', () => {

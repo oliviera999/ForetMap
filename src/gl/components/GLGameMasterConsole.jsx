@@ -72,7 +72,8 @@ const DEFAULT_TEAM_FORM = {
   name: '',
   type: 'gnome',
   mascotId: '',
-  color: '#65a30d',
+  // Vide : la première couleur libre de la palette (`DEC-195`), choisie par le serveur.
+  color: '',
 };
 
 /**
@@ -390,7 +391,7 @@ export function GLGameMasterConsole({
           name: teamForm.name,
           type: teamForm.type,
           mascotId: teamForm.mascotId || null,
-          color: teamForm.color || '#22c55e',
+          color: teamForm.color || undefined,
         });
         showSuccess('Équipe créée.');
       }
@@ -601,7 +602,6 @@ export function GLGameMasterConsole({
         name: `${label} ${Date.now().toString().slice(-3)}`,
         type,
         mascotId,
-        color: type === 'gnome' ? '#65a30d' : '#a855f7',
       });
       await onReloadGame?.();
       showSuccess(`Équipe ${type === 'gnome' ? 'Gnome' : 'Licorne'} ajoutée.`);

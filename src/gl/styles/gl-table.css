@@ -617,13 +617,12 @@
   outline-offset: -0.14em;
 }
 .gl-projection.gl-table .gl-projection__fanion {
+  position: relative;
   display: grid;
   flex: none;
   align-self: stretch;
   place-items: center;
   padding: 0.12em 0.9em 0.12em 0.3em;
-  background: var(--gl-team-color, var(--gl-laiton-bord));
-  clip-path: polygon(0 0, 100% 0, 78% 50%, 100% 100%, 0 100%);
 }
 .gl-projection.gl-table .gl-projection__medaillon {
   display: grid;
