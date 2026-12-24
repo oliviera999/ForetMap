@@ -26,6 +26,7 @@ import {
   useGlModeSeance,
 } from '../../utils/glModeSeance.js';
 import { actionDeLEquipeActive } from '../../utils/glProjectionColonne.js';
+import { questionsPoseesEnProjection } from '../../utils/glProjectionMoments.js';
 import { GLTourAbsences } from './GLTourAbsences.jsx';
 import { GLErreurTexte } from '../ui/GLErreurTexte.jsx';
 import { useGlQuestionDeCase } from '../../hooks/useGlQuestionDeCase.js';
@@ -277,7 +278,8 @@ export function jourDuTour(jour) {
  * active » (`GLTourEquipeActive`) : l'écran de cette équipe, d'où le prof joue ses gestes pour
  * elle. Il lui faut l'état de la partie (`gameState`, pour le plateau) ; sans lui, la carte reste.
  *
- * Tant qu'il est monté, la barre du haut de l'application est en « mode séance » (une ligne).
+ * Tant qu'il est monté, la barre du haut de l'application est en « mode séance » : elle disparaît,
+ * et « Menu », dans le bandeau, la rend.
  */
 export function GLTourScreen({
   game,
@@ -302,6 +304,8 @@ export function GLTourScreen({
   const tourApi = useGlTenirTour({ gameId, enabled: !!gameId, onChanged: onReloadGame });
   const [refreshKey, setRefreshKey] = useState(0);
   const [projectionUrl, setProjectionUrl] = useState('');
+  // Pages que l'équipe active peut lire, dites par son bloc (il tient le carnet).
+  const [pagesALire, setPagesALire] = useState(0);
   const view = tourApi.tour;
   const round = view?.round || null;
   // Mêmes mots que sur l'écran des élèves ; le terme du moteur reste en infobulle.
@@ -538,6 +542,10 @@ export function GLTourScreen({
         round,
         team: { ...equipeActive, sondeDue: Number(equipeActive.sondesRestantes) > 0 },
         events,
+        questionPosee: questionsPoseesEnProjection({ round, events }).some(
+          (q) => Number(q.teamId) === Number(equipeActiveId),
+        ),
+        pagesALire,
       })
     : null;
   const allerA = (ref) => {
@@ -857,6 +865,7 @@ export function GLTourScreen({
                 token={token}
                 onReloadGame={onReloadGame}
                 relecture={relecture}
+                onPagesALire={setPagesALire}
                 finDuTour={{
                   derniere: derniereEquipe,
                   fin: finDeLOrdre,
@@ -1090,7 +1099,8 @@ export function GLTourScreen({
               Clore le chapitre
             </GLButton>
             <p className="gl-hint">
-              Au camp : « Marges du copiste », puis ouvrez l'enveloppe du monde.
+              Au camp : « Menu », « Parties », « Marges du copiste », puis ouvrez l'enveloppe du
+              monde.
             </p>
           </section>
         </main>

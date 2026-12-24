@@ -12,7 +12,7 @@ import { effectifDuJour, phraseDuSac } from '../../../shared/glRolesDuJourCore.j
  * @param {{ gameId: number|null, cache?: boolean, api?: Function }} p
  */
 export function GLRoleDuJourSac({ gameId = null, cache = false, api = apiGL }) {
-  const [roles, setRoles] = useState({ miens: [], effectif: 0 });
+  const [roles, setRoles] = useState({ miens: [], effectif: 0, fermes: [] });
   useEffect(() => {
     if (!gameId) return undefined;
     let annule = false;
@@ -22,16 +22,17 @@ export function GLRoleDuJourSac({ gameId = null, cache = false, api = apiGL }) {
       .then((data) => {
         if (annule) return;
         const miens = Array.isArray(data?.mesRoles) ? data.mesRoles : [];
-        setRoles({ miens, effectif: effectifDuJour(data?.equipes?.[0]?.roles) });
+        const fermes = Array.isArray(data?.modulesFermes) ? data.modulesFermes : [];
+        setRoles({ miens, effectif: effectifDuJour(data?.equipes?.[0]?.roles), fermes });
       })
       .catch(() => {
-        if (!annule) setRoles({ miens: [], effectif: 0 });
+        if (!annule) setRoles({ miens: [], effectif: 0, fermes: [] });
       });
     return () => {
       annule = true;
     };
   }, [gameId, api]);
-  const phrase = phraseDuSac(roles.miens, roles.effectif || 5);
+  const phrase = phraseDuSac(roles.miens, roles.effectif || 5, roles.fermes);
   if (cache || !phrase) return null;
   return (
     <p className="gl-seuil-sac__role" data-testid="gl-seuil-role-du-jour">

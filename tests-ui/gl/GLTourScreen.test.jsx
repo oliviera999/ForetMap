@@ -165,7 +165,7 @@ describe('GLTourScreen', () => {
     );
     const clore = await screen.findByRole('button', { name: 'Clore le chapitre' });
     const aide = screen.getByText(
-      "Au camp : « Marges du copiste », puis ouvrez l'enveloppe du monde.",
+      "Au camp : « Menu », « Parties », « Marges du copiste », puis ouvrez l'enveloppe du monde.",
     );
     expect(clore.parentElement).toBe(aide.parentElement);
     expect(Boolean(clore.compareDocumentPosition(aide) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(
@@ -578,6 +578,29 @@ describe('GLTourScreen', () => {
         passer: true,
         equipeAttendue: 2,
       });
+    });
+
+    test('le bandeau dit les mots de la projection : une page reste à lire', async () => {
+      const vue = tourAvec({ joue: [2] });
+      let pages = [];
+      apiGlMock.mockImplementation(async (path) => {
+        if (path.endsWith('/tenir/tour')) return vue;
+        if (path.includes('/journal/')) return { events: [], teams: [] };
+        if (path.includes('/tenir/sorts')) return { moments: [] };
+        if (path.endsWith('/chasse')) return { pages };
+        return { ok: true };
+      });
+      const { unmount } = monter();
+      const geste = () => screen.findByTestId('gl-tour-geste');
+      expect(await geste()).toHaveTextContent('Licornes A a joué ses dés et ses fouilles.');
+      unmount();
+      pages = [
+        { titre: 'Page 3', zoneKey: 'z1', attendUnLecteur: true, trouveePar: { type: 'gnome' } },
+      ];
+      monter();
+      await waitFor(async () =>
+        expect(await geste()).toHaveTextContent('Licornes A : lisez une page'),
+      );
     });
 
     test('dernière équipe de l’ordre : « Équipe suivante » est absent ; « Le voile avance » passe au voile par le geste existant', async () => {

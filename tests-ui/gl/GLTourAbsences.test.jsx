@@ -78,6 +78,26 @@ describe('GLTourAbsences — la grille de prénoms', () => {
     expect(screen.queryByTestId('gl-tour-absence-annuler')).toBeNull();
   });
 
+  test('deux prénoms touchés pendant un envoi : un seul envoi à la fois, le dernier état gagne', async () => {
+    const { tourApi, changer } = monter();
+    const rendre = [];
+    tourApi.absences.mockImplementation(() => new Promise((r) => rendre.push(r)));
+    await toucher(prenom(11));
+    await toucher(prenom(12));
+    await toucher(prenom(21));
+    expect(tourApi.absences.mock.calls).toEqual([[[11]]]);
+    // Le serveur répond au premier : la liste affichée garde les trois.
+    changer({ absences: [11] });
+    expect(prenom(21)).toHaveAttribute('aria-pressed', 'true');
+    await act(async () => rendre[0]({ ok: true }));
+    expect(tourApi.absences.mock.calls).toEqual([[[11]], [[11, 12, 21]]]);
+    // Pendant le dernier envoi, une liste du serveur l'emporte à la fin.
+    changer({ absences: [11, 12] });
+    await act(async () => rendre[1]({ ok: true }));
+    expect(tourApi.absences).toHaveBeenCalledTimes(2);
+    expect(prenom(21)).toHaveAttribute('aria-pressed', 'false');
+  });
+
   test('la liste suit le serveur ; le bloc est ouvert à l’ouverture, replié ensuite', () => {
     const { changer } = monter();
     expect(screen.getByTestId('gl-tour-absences')).toHaveAttribute('open');

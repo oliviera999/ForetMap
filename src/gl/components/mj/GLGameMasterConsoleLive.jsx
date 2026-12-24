@@ -136,7 +136,7 @@ export default function GLGameMasterConsoleLive({
 
       {canSpellCast && gameStatus === 'live' ? (
         <div className="gl-gameplay-block">
-          <h3>Sortilèges</h3>
+          <h3>Sorts</h3>
           <p className="gl-hint">
             {gemmesSeules
               ? 'Lancement collaboratif (toutes équipes) : répartissez les gemmes entre les joueurs.'
@@ -169,7 +169,7 @@ export default function GLGameMasterConsoleLive({
 
       {pendingSpellCasts.length > 0 ? (
         <div className="gl-gameplay-block gl-spell-approval-queue">
-          <h3>Sortilèges à valider ({pendingSpellCasts.length})</h3>
+          <h3>Sorts à valider ({pendingSpellCasts.length})</h3>
           <p className="gl-hint">
             {gemmesSeules
               ? 'Les gemmes ne sont débitées qu’après votre accord.'
@@ -221,7 +221,7 @@ export default function GLGameMasterConsoleLive({
 
       {castsAwaitingEffect.length > 0 ? (
         <div className="gl-gameplay-block gl-spell-effect-queue">
-          <h3>Sortilèges à appliquer ({castsAwaitingEffect.length})</h3>
+          <h3>Sorts à appliquer ({castsAwaitingEffect.length})</h3>
           <p className="gl-hint">
             {gemmesSeules
               ? 'Les gemmes sont déjà débitées. L’effet, lui, c’est vous qui l’appliquez — racontez-le, puis cochez.'

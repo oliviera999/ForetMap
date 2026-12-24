@@ -727,8 +727,10 @@ contrôlé** : aucune route ne lit un rôle pour accorder ou refuser un geste.
   sinon pseudo, jamais le nom de famille), servi **au prof, à la projection et à l'équipe
   elle-même** seulement.
 - `GET /api/gl/games/:id/tenir/roles-du-jour` — élève, tablette ou prof. Lecture légère (« Mon
-  sac ») : `{ roundNumber, phase, mesRoles: [role], equipes: [{ teamId, roles }] }` (son équipe
-  pour un élève ou une tablette, toutes pour le prof ; `mesRoles` vide hors compte d'élève).
+  sac ») : `{ roundNumber, phase, mesRoles: [role], equipes: [{ teamId, roles }],
+  modulesFermes: ['tenir', 'sorts'] }` (son équipe pour un élève ou une tablette, toutes pour le
+  prof ; `mesRoles` vide hors compte d'élève ; `modulesFermes` = ce que l'escalier du premier monde
+  n'a pas encore ouvert, vide ailleurs).
 - `POST /api/gl/games/:id/tenir/tour/roles/echanger` `{ teamId, playerIds: [a, b] }` —
   `gl.game.manage`. Les deux membres échangent leurs rôles pour ce tour (le tour suivant repart
   du calcul). 400 `ROLES_ECHANGE_INVALIDE` (même élève, ou l'un des deux sans rôle dans cette
