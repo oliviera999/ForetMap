@@ -109,6 +109,7 @@ export function GLProjectionRolesDuJour({
               <GLMascotAvatar
                 mascotId={fiche?.mascot_id}
                 size={44}
+                cadrage="buste"
                 fallbackType={team.type}
                 fallbackPrimaryColor={fiche?.color || undefined}
                 fallbackLabel={team.name}

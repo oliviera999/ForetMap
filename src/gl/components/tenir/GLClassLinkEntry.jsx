@@ -250,6 +250,7 @@ export function GLClassLinkEntry({
                 fallbackPrimaryColor={attente.equipe.color || undefined}
                 fallbackLabel={attente.teamName || attente.equipe.name}
                 imageSrc={attente.equipe.mascotImage}
+                imageCadre={attente.equipe.mascotCadre}
               />
             ) : null}
             {attente.teamName ? (
@@ -300,6 +301,7 @@ export function GLClassLinkEntry({
                           fallbackPrimaryColor={team.color || undefined}
                           fallbackLabel={team.name}
                           imageSrc={team.mascotImage}
+                          imageCadre={team.mascotCadre}
                         />
                         <strong>{team.name}</strong>
                         <span className="gl-hint">{PEUPLES[team.type] || ''}</span>

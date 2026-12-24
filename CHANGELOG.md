@@ -9,6 +9,14 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Modifié — G&L : les mascottes au milieu de leurs médaillons
+
+- Le serveur mesure le dessin de chaque mascotte (première image d'idle) et sert deux fenêtres avec le catalogue
+  (`cadre`, additif) : le dessin entier, centré, et son buste. Sans elles, l'image entière, comme avant.
+- Le buste remplit les médaillons ronds : barre du haut (image fixe), colonne de la projection, rôles du jour. Ailleurs,
+  le dessin entier est centré dans sa boîte. Le pion du plateau ne change pas.
+- Barre d'un compte d'élève : le titre écrit cède sa place un peu plus tôt, le logo portant déjà le nom du jeu.
+
 ### Modifié — G&L : les cartes de l'accueil ouvrent la vitrine
 
 - Vitrine ouverte, les trois vignettes sous la connexion sont des boutons : « Le monde », « Les règles du jeu » et

@@ -1308,6 +1308,7 @@ function ProjectionEquipe({
     <GLMascotAvatar
       mascotId={fiche?.mascot_id}
       size={56}
+      cadrage={fanion ? 'buste' : 'entier'}
       fallbackType={team.type}
       fallbackPrimaryColor={fiche?.color || undefined}
       fallbackLabel={team.name}

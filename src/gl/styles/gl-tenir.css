@@ -5086,6 +5086,9 @@
   gap: 0.4em;
   min-width: 0;
 }
+.gl-projection-roles__entete > .gl-mascot-avatar--buste {
+  border-radius: 50%;
+}
 .gl-projection-roles__nom {
   overflow: hidden;
   font-size: 1.1em;

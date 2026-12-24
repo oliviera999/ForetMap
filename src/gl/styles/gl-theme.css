@@ -3313,6 +3313,29 @@ img.gl-picto {
   justify-content: center;
 }
 
+/* Le dessin cadré (`GLMascotAvatar`, `cadrage`) : une boîte carrée, l'image posée dessous. */
+.gl-mascot-avatar--entier,
+.gl-mascot-avatar--buste {
+  position: relative;
+  flex: none;
+  width: var(--gl-mascot-size);
+  height: var(--gl-mascot-size);
+}
+
+.gl-mascot-avatar--buste {
+  overflow: hidden;
+}
+
+.gl-mascot-avatar--entier > img,
+.gl-mascot-avatar--buste > img {
+  position: absolute;
+  left: var(--gl-cadre-x);
+  top: var(--gl-cadre-y);
+  width: var(--gl-cadre-l);
+  max-width: none;
+  height: auto;
+}
+
 .gl-admin-section {
   border: 1px solid var(--gl-border);
   border-radius: var(--gl-radius-md);

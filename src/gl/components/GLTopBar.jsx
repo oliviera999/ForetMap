@@ -7,7 +7,7 @@ import { useMediaQuery } from '../../shared/hooks/useMediaQuery.js';
 import { GLAppVersionBadge } from './GLAppVersionBadge.jsx';
 import { GLLogo } from './GLLogo.jsx';
 import { GLBottomNav, GLMobileNavDrawer, GLNavTabButton } from './GLMobileNav.jsx';
-import { GLMascotRenderer } from './GLMascotRenderer.jsx';
+import { GLMascotAvatar } from './GLMascotAvatar.jsx';
 import { GLVitalityBadge } from './GLVitalityDisplay.jsx';
 import { GLButton } from './ui/GLButton.jsx';
 
@@ -168,7 +168,7 @@ export function GLTopBar({
               aria-hidden="true"
               data-testid="gl-topbar-medaillon"
             >
-              <GLMascotRenderer mascotId={playerMascotId} size={36} />
+              <GLMascotAvatar mascotId={playerMascotId} size={40} cadrage="buste" />
             </span>
           ) : null}
           <span className="gl-user-name" title={nomAffiche}>
@@ -211,7 +211,7 @@ export function GLTopBar({
       {showVersion ? <GLAppVersionBadge appVersion={appVersion} /> : null}
       {playerMascotId ? (
         <span className="gl-topbar-mascot" aria-hidden="true">
-          <GLMascotRenderer mascotId={playerMascotId} size={32} />
+          <GLMascotAvatar mascotId={playerMascotId} size={32} cadrage="buste" />
         </span>
       ) : null}
       {bourse}
