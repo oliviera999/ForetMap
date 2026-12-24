@@ -32,6 +32,14 @@ describe('GLRoleDuJourSac — « Aujourd’hui, tu es… » dans « Mon sac » (
     );
   });
 
+  test('un geste que l’escalier n’a pas ouvert ne s’annonce pas', async () => {
+    const api = vi.fn(async () => ({ mesRoles: ['secretaire'], modulesFermes: ['tenir'] }));
+    render(<GLRoleDuJourSac gameId={7} api={api} />);
+    expect((await screen.findByTestId('gl-seuil-role-du-jour')).textContent).toMatch(
+      /tu lis les pages\.$/,
+    );
+  });
+
   test('sans rôle, lecture refusée ou pendant une question : rien', async () => {
     const vide = vi.fn(async () => ({ mesRoles: [] }));
     const { unmount } = render(<GLRoleDuJourSac gameId={7} api={vide} />);

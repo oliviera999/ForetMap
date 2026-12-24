@@ -580,7 +580,7 @@ export function GLChaptersAdminView() {
               />
             </label>
             <label>
-              Sortilèges (markdown)
+              Sorts (markdown)
               <GLRichTextEditor
                 value={chapterForm.sortilegesMarkdown}
                 onChange={(event) =>

@@ -24,6 +24,9 @@ export function prenomsDeLaGrille(roster = []) {
   );
 }
 
+/** « 11,12 » → l'ensemble des absents (la clé change quand la liste du serveur change). */
+const listeDe = (cle) => new Set(cle ? cle.split(',').map(Number) : []);
+
 /** « tout le monde est là », « 1 absence », « 3 absences ». */
 function resume(nombre) {
   if (!nombre) return 'tout le monde est là';
@@ -57,17 +60,19 @@ export function GLTourAbsences({
 
   const cleServeur = absences.join(',');
   const [absents, setAbsents] = useState(() => new Set(absences.map(Number)));
-  // Plusieurs prénoms touchés de suite : chaque envoi porte la liste entière d'après le dernier
-  // toucher ; la réponse d'un envoi plus ancien ne défait pas les suivants.
+  // Un envoi porte la liste entière et remplace celle du serveur : un seul à la fois, sinon le plus
+  // ancien pourrait arriver le dernier. Les prénoms touchés pendant un envoi partent ensemble
+  // dans le suivant.
   const listeRef = useRef(absents);
-  const envois = useRef(0);
+  const enEnvoi = useRef(false);
+  const serveurRef = useRef(cleServeur);
+  serveurRef.current = cleServeur;
   const poser = (liste) => {
     listeRef.current = liste;
     setAbsents(liste);
   };
   useEffect(() => {
-    if (envois.current > 0) return;
-    poser(new Set(cleServeur ? cleServeur.split(',').map(Number) : []));
+    if (!enEnvoi.current) poser(listeDe(cleServeur));
   }, [cleServeur]);
 
   const [dernier, setDernier] = useState(null);
@@ -118,17 +123,27 @@ export function GLTourAbsences({
     else liste.delete(id);
     poser(liste);
     setDernier({ id, absent });
-    envois.current += 1;
-    const recu = await act(() => tourApi.absences([...liste]));
-    envois.current -= 1;
-    // Refusé : le prénom retrouve son état d'avant, le message est dans le bandeau.
-    if (recu == null) {
-      const retour = new Set(listeRef.current);
-      if (absent) retour.delete(id);
-      else retour.add(id);
-      poser(retour);
-      setDernier(null);
+    if (enEnvoi.current) return;
+    enEnvoi.current = true;
+    const cleAvant = serveurRef.current;
+    let gardee = avant;
+    try {
+      while (listeRef.current !== gardee) {
+        const envoyee = listeRef.current;
+        const recu = await act(() => tourApi.absences([...envoyee]));
+        if (recu == null) {
+          // Refusé : retour à la dernière liste gardée, le message est dans le bandeau.
+          poser(gardee);
+          setDernier(null);
+          break;
+        }
+        gardee = envoyee;
+      }
+    } finally {
+      enEnvoi.current = false;
     }
+    // Une liste arrivée du serveur pendant l'envoi (une tablette a dit qui manque) reprend la main.
+    if (serveurRef.current !== cleAvant) poser(listeDe(serveurRef.current));
   }
 
   async function retrait(id) {
@@ -177,7 +192,6 @@ export function GLTourAbsences({
             <GLButton
               type="button"
               variant="ghost"
-              size="sm"
               onClick={() => basculer(dernier.id)}
               data-testid="gl-tour-absence-annuler"
             >
@@ -190,7 +204,7 @@ export function GLTourAbsences({
         <p className="gl-tour-mdp" role="status" data-testid="gl-tour-mdp">
           Mot de passe provisoire de {prenoms.get(motDePasse.id)} :{' '}
           <strong>{motDePasse.valeur}</strong> (à changer à la connexion){' '}
-          <GLButton type="button" variant="ghost" size="sm" onClick={() => setMotDePasse(null)}>
+          <GLButton type="button" variant="ghost" onClick={() => setMotDePasse(null)}>
             Masquer
           </GLButton>
         </p>

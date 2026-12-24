@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { useGlChasse } from '../../hooks/useGlChasse.js';
 import { useGLSpellCast } from '../../hooks/useGLSpellCast.js';
 import { useGlTenirPiste } from '../../hooks/useGlTenirPiste.js';
@@ -8,6 +8,7 @@ import { GLSpellCastWizard } from '../GLSpellCastWizard.jsx';
 import { GLTenirEcranEquipe } from '../tenir/GLTenirEcranEquipe.jsx';
 import { GLTenirPiste } from '../tenir/GLTenirPiste.jsx';
 import { numeroCase } from '../../../shared/glCaseNumeroCore.js';
+import { pagesALirePar } from '../../utils/glProjectionColonne.js';
 
 const NOOP = () => {};
 
@@ -44,6 +45,8 @@ export function GLTourEquipeActive({
   pied = null,
   /** J14 : compteur incrémenté par « Actualiser » de la console — l'écran se relit. */
   relecture = 0,
+  /** Reçoit le nombre de pages que l'équipe peut lire, pour le geste du bandeau. */
+  onPagesALire = null,
 }) {
   const titreId = useId();
   const gameId = gameState?.game?.id || null;
@@ -58,6 +61,10 @@ export function GLTourEquipeActive({
     onChanged: onReloadGame,
     teamId,
   });
+  const pagesALire = pagesALirePar({ carnet: chasse.carnet, team }).length;
+  useEffect(() => {
+    onPagesALire?.(pagesALire);
+  }, [onPagesALire, pagesALire]);
   const [sort, setSort] = useState({ open: false, code: null });
   // La piste d'un « pas encore » : la même feuille que sur une tablette d'équipe.
   const piste = useGlTenirPiste();

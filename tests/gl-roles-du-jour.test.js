@@ -124,6 +124,18 @@ test('les prénoms : au prof, à la projection, à l’équipe elle-même ; jama
   const attendus = core.rolesDeLEleve(sac.body.equipes[0].roles, eleve.id);
   assert.ok(attendus.length >= 1);
   assert.deepEqual(sac.body.mesRoles, attendus);
+  // Hors escalier, rien n'est fermé ; à la première séance, ni « tenir » ni les sorts.
+  assert.deepEqual(sac.body.modulesFermes, []);
+  const poserPas = (json) =>
+    db.execute('UPDATE gl_games SET tenir_overrides_json = ? WHERE id = ?', [json, ctx.game.id]);
+  const [{ tenir_overrides_json: avant }] = await db.queryAll(
+    'SELECT tenir_overrides_json FROM gl_games WHERE id = ?',
+    [ctx.game.id],
+  );
+  await poserPas(JSON.stringify({ escalier: true, escalier_pas: 1 }));
+  const premiere = await request(app).get(api('/tenir/roles-du-jour')).set(auth(eleve.token));
+  assert.deepEqual(premiere.body.modulesFermes, ['tenir', 'sorts']);
+  await poserPas(typeof avant === 'string' || avant == null ? avant : JSON.stringify(avant));
   const prof = await request(app).get(api('/tenir/roles-du-jour')).set(auth(ctx.adminToken));
   assert.equal(prof.body.equipes.length, 4);
   assert.deepEqual(prof.body.mesRoles, []);

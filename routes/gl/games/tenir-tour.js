@@ -30,6 +30,7 @@ const {
 const { parseId, normalizeOptionalString } = require('../../../lib/shared/httpHelpers');
 const asyncHandler = require('../../../lib/asyncHandler');
 const { resolveTenirSettings, resolveSurface, resolveDesMode } = require('../../../lib/glTenir');
+const { moduleOuvert } = require('../../../lib/shared/glTenirEscalierCore');
 const tour = require('../../../lib/glTour');
 const roundPhases = require('../../../lib/glRoundPhases');
 const glSablier = require('../../../lib/glSablier');
@@ -646,7 +647,9 @@ router.post(
 /**
  * GET /tenir/roles-du-jour — les rôles du jour lisibles par qui demande : l'élève connecté (ses
  * rôles, `mesRoles`, et ceux de son équipe), la tablette (son équipe), le prof (toutes les
- * équipes). Lecture légère pour « Mon sac ». `{ roundNumber, phase, mesRoles, equipes }`.
+ * équipes). Lecture légère pour « Mon sac ». `{ roundNumber, phase, mesRoles, equipes,
+ * modulesFermes }` : `tenir` et `sorts` tant que l'escalier du premier monde ne les a pas ouverts
+ * (le sac n'annonce pas un geste fermé).
  */
 router.get(
   '/games/:id/tenir/roles-du-jour',
@@ -678,7 +681,15 @@ router.get(
       moi != null
         ? equipes.flatMap((e) => e.roles.filter((l) => l.playerId === moi).map((l) => l.role))
         : [];
-    return res.json({ roundNumber, phase: round?.phase || null, mesRoles, equipes });
+    const resolved = resolveTenirSettings(await getGameplaySettings(), game);
+    const modulesFermes = ['tenir', 'sorts'].filter((m) => !moduleOuvert(resolved, m));
+    return res.json({
+      roundNumber,
+      phase: round?.phase || null,
+      mesRoles,
+      equipes,
+      modulesFermes,
+    });
   }),
 );
 

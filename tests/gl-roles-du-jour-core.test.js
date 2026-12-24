@@ -170,6 +170,17 @@ test('prénoms, regroupement par élève et phrase de « Mon sac »', () => {
     core.phraseDuSac(['gestionnaire', 'assistant'], 6),
     'Aujourd’hui, tu es Gestionnaire et Assistante ou Assistant\u00a0: tu lances les dés et tu proposes les sorts.',
   );
+  // Premier monde : un geste que l'escalier n'a pas ouvert ne s'annonce pas (`DEC-108`).
+  const debut = (roles, effectif, fermes) => core.phraseDuSac(roles, effectif, fermes);
+  assert.equal(
+    debut(['secretaire'], 5, ['tenir', 'sorts']),
+    'Aujourd’hui, tu es Secrétaire\u00a0: tu lis les pages.',
+  );
+  assert.equal(debut(['assistant'], 5, ['sorts']), 'Aujourd’hui, tu es Assistante ou Assistant.');
+  assert.equal(
+    debut(['assistant'], 4, ['sorts']).split('\u00a0: ')[1],
+    'tu réponds à la question et tu sondes.',
+  );
   assert.equal(core.phraseDuSac([]), null);
   // Formes doubles, jamais de point médian.
   for (const nom of Object.values(core.NOMS_DES_ROLES)) assert.ok(!nom.includes('·'));

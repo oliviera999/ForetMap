@@ -96,7 +96,7 @@ export function GLSpellsImportPanel() {
     <section className="gl-admin-section fade-in">
       <h3>Import sortilèges (XLSX)</h3>
       <p className="gl-hint">
-        Catalogue des sorts (onglet joueur Sortilèges). Fichier attendu : feuilles{' '}
+        Catalogue des sorts (onglet « Sorts » de l'élève). Fichier attendu : feuilles{' '}
         <code>sortileges</code> et <code>categories_stats</code> (voir{' '}
         <code>data/gl/README.md</code>).
       </p>

@@ -261,7 +261,7 @@ test('mj_only : joueur refusé, staff autorisé', async () => {
     .set('Authorization', `Bearer ${tokenA}`)
     .send({ spellCode: 'SCT01', teamId: teamAId });
   assert.strictEqual(playerRes.status, 403);
-  assert.match(String(playerRes.body?.error || ''), /MJ/i);
+  assert.match(String(playerRes.body?.error || ''), /Seul le prof/);
 
   const mjToken = await signAuthToken({
     product: 'gl',
