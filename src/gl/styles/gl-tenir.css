@@ -1751,6 +1751,22 @@
   background: var(--gl-surface);
   line-height: 1.22;
 }
+/* Le retour d'une page tenue ou d'une question de page : une phrase ou deux, en grand. */
+.gl-projection__retour {
+  display: grid;
+  flex: 1 1 auto;
+  align-content: center;
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  padding: 0.25em 0.9em;
+  border: 1px solid var(--gl-border);
+  border-inline-start: 0.35em solid var(--gl-color-accent, var(--gl-color-primary));
+  border-radius: 10px;
+  background: var(--gl-surface);
+  line-height: 1.25;
+  text-wrap: pretty;
+}
 .gl-projection .gl-projection__sous h2 {
   flex: none;
   font-size: 1em;
@@ -1997,12 +2013,16 @@
   min-width: 0;
   line-height: 1.1;
 }
-/* Le nom entier, toujours : un nom long passe sur deux lignes serrées plutôt que d'être coupé. */
+/* Le nom entier, sur une ligne : son corps suit sa longueur (`--gl-pj-nom-n` caractères) ; un nom
+   très long passe sur deux lignes serrées plutôt que d'être coupé. */
 .gl-projection__team-nom {
+  container-type: inline-size;
   flex: 1 1 0;
   min-width: 0;
-  font-size: 0.95em;
   overflow-wrap: anywhere;
+}
+.gl-projection__team-nom > span {
+  font-size: clamp(0.78em, calc(100cqi / (var(--gl-pj-nom-n, 20) * 0.54)), 0.95em);
 }
 .gl-projection__team-case {
   font-weight: var(--fw-semibold);
@@ -2286,7 +2306,7 @@
   .gl-projection {
     --gl-pj-colonne: 0px;
     --gl-pj-sous: 2.8em;
-    --gl-pj-bas: 8.6em;
+    --gl-pj-bas: 9em;
     --gl-pj-largeur: calc(100vw - 2 * var(--gl-pj-pad));
     --gl-pj-surcouche-droite: var(--gl-pj-pad);
     --gl-pj-surcouche-bas: calc(var(--gl-pj-pad) + var(--gl-pj-bas) + var(--gl-pj-gap));
@@ -2314,7 +2334,7 @@
   }
   .gl-projection__cote {
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
     grid-template-rows: auto auto minmax(0, 1fr);
     grid-template-areas:
       'equipes lumiere commande'
@@ -2322,10 +2342,10 @@
       'equipes outils commande';
     gap: 0.25em 0.6em;
   }
-  /* 22 em : la carte Job du rôle à gauche, le geste et « Nous avons fini » côte à côte. */
+  /* 23 em : jusqu'à trois gestes côte à côte (fouiller, lire, « Nous avons fini »). */
   .gl-projection__cote > .gl-projection__pilotage {
     grid-area: commande;
-    width: 22em;
+    width: 23em;
     max-height: 100%;
   }
   /* En question, la commande couvre le plateau et la bande d'Olu : sa boîte vient de la
@@ -2394,11 +2414,14 @@
   .gl-projection__team-carte {
     height: 1.3em;
   }
-  .gl-projection__team-fin {
-    display: flex;
-    flex-direction: row-reverse;
-    align-items: center;
-    gap: 0.4em;
+  .gl-projection__outils > .gl-plateau-music {
+    flex: 0 0 4.2em;
+    min-width: 0;
+  }
+  .gl-projection__outils > .gl-plateau-music .gl-btn {
+    width: 100%;
+    padding-inline: 0.3em;
+    white-space: normal;
   }
   .gl-projection--carte .gl-projection__cote {
     display: block;
@@ -4363,8 +4386,13 @@
   white-space: normal;
   touch-action: manipulation;
 }
-/* Le rôle du geste, au-dessus de lui (lot cartes-1, DEC-156) : la carte Job et le nom du rôle,
-   côte à côte pour ne pas prendre plus d'un étage à la colonne. */
+/* Un geste et son rôle (`DEC-156`) : la carte Job et le nom du rôle, côte à côte, au-dessus du
+   geste. */
+.gl-projection-commande__bloc {
+  display: grid;
+  gap: 0.35em;
+  width: 100%;
+}
 .gl-projection-commande__role {
   display: flex;
   align-items: center;
@@ -4389,75 +4417,185 @@
   font-size: 0.6em;
   font-weight: var(--fw-semibold);
 }
-/* La bande basse du 4:3 n'a pas la hauteur d'empiler : la carte Job à gauche, sur toute la
-   hauteur ; à sa droite le nom du rôle, puis les gestes côte à côte. */
+/* Un sort : une petite ligne sous les gestes. */
+.gl-projection-commande__sorts {
+  margin: 0;
+  font-size: 0.75em;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+}
+/* La bande basse du 4:3 n'a pas la hauteur d'empiler : les gestes côte à côte, leur rôle
+   au-dessus ; la ligne des sorts dessous. */
 @media (min-width: 1024px) and (max-aspect-ratio: 3/2) {
-  .gl-projection-commande--role {
-    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
-    column-gap: 0.5em;
-    align-items: start;
+  .gl-projection-commande:not(.gl-projection-commande--question) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: center;
+    gap: 0.25em 0.5em;
   }
-  .gl-projection-commande--role > * {
-    grid-column: 2 / -1;
+  .gl-projection-commande:not(.gl-projection-commande--question) > p {
+    flex: 1 0 100%;
   }
-  .gl-projection-commande--role > .gl-projection-commande__role {
-    display: contents;
+  .gl-projection-commande__bloc,
+  .gl-projection-commande > .gl-projection-commande__fin {
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
   }
-  .gl-projection-commande--role .gl-projection-commande__carte-role {
-    grid-column: 1;
-    grid-row: 1 / span 4;
-    align-self: center;
+  .gl-projection-commande__bloc {
+    gap: 0.2em;
   }
-  .gl-projection-commande--role .gl-projection-commande__role-nom {
-    grid-column: 2 / -1;
-    font-size: 1.1em;
-  }
-  .gl-projection-commande--role:has(> .gl-projection-commande__fin)
-    > .gl-projection-commande__geste {
-    grid-column: 2;
-  }
-  .gl-projection-commande--role > .gl-projection-commande__fin {
-    grid-column: 3;
+  /* « Main à : … » se lit au-dessus du bouton, à la hauteur des rôles. */
+  .gl-projection-commande > .gl-projection-commande__fin {
+    display: flex;
+    flex-direction: column-reverse;
     padding-block-start: 0;
     border-block-start: 0;
   }
-  .gl-projection-commande--role .gl-projection-commande__geste {
-    gap: 0 0.4em;
-    flex-wrap: wrap;
-    padding: 0.2em 0.4em;
-    font-size: 1.05em;
+  .gl-projection-commande__carte-role {
+    height: 2.8em;
   }
-  .gl-projection-commande--role > .gl-projection-commande__fouille {
+  .gl-projection-commande__role {
+    gap: 0.3em;
+  }
+  .gl-projection-commande__role-nom {
+    font-size: 1.1em;
+  }
+  .gl-projection-commande .gl-projection-commande__geste {
+    flex-wrap: wrap;
+    gap: 0 0.4em;
+    padding: 0.2em;
+    font-size: 1em;
+  }
+  .gl-projection-commande__fouille {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: center;
   }
 }
-/* En paysage peu haut (1 280 × 720), la colonne pilotée n'a plus de place libre (lot
-   projection-4) : le nom du rôle sur une ligne, en haut ; la carte Job à gauche du geste, à sa
-   hauteur ; le reste (« Nous avons fini ») sur toute la largeur, dessous. */
-@media (min-aspect-ratio: 3/2) and (max-height: 760px) {
-  .gl-projection-commande--role {
+/* En paysage, la carte Job se pose à gauche du nom et du geste quand la hauteur manque : écran peu
+   haut (1 280 × 720), ou deux gestes à la fois (« Fouiller » et « Lire une page »). */
+@media (min-aspect-ratio: 3/2) {
+  .gl-projection-commande--deux-gestes {
+    gap: 0.2em;
+  }
+  .gl-projection-commande--deux-gestes .gl-projection-commande__bloc {
     grid-template-columns: auto minmax(0, 1fr);
-    column-gap: 0.4em;
+    gap: 0.1em 0.4em;
     align-items: center;
   }
-  .gl-projection-commande--role > * {
-    grid-column: 1 / -1;
-  }
-  .gl-projection-commande--role > .gl-projection-commande__role {
+  .gl-projection-commande--deux-gestes .gl-projection-commande__role {
     display: contents;
   }
-  .gl-projection-commande--role .gl-projection-commande__role-nom {
-    grid-column: 1 / -1;
-    order: -1;
-    font-size: 0.95em;
-  }
-  .gl-projection-commande--role .gl-projection-commande__carte-role {
-    grid-column: 1;
-    height: 3.3em;
-  }
-  .gl-projection-commande--role > .gl-projection-commande__role + * {
+  .gl-projection-commande--deux-gestes
+    .gl-projection-commande__bloc
+    > :not(.gl-projection-commande__role),
+  .gl-projection-commande--deux-gestes .gl-projection-commande__role-nom {
     grid-column: 2;
+  }
+  .gl-projection-commande--deux-gestes .gl-projection-commande__carte-role {
+    grid-row: 1 / span 2;
+    height: auto;
+    width: 2.7em;
+  }
+  .gl-projection-commande--deux-gestes .gl-projection-commande__role-nom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0 0.4em;
+    font-size: 1em;
+  }
+  .gl-projection-commande--deux-gestes .gl-projection-commande__role-petit {
+    font-size: 0.64em;
+  }
+  /* Le compte sous le mot : le geste garde ses 64 px. */
+  .gl-projection-commande--deux-gestes
+    .gl-projection-commande__bloc
+    > .gl-projection-commande__geste {
+    flex-direction: column;
+    gap: 0;
+    padding: 0.1em 0.4em;
+    font-size: 1.15em;
+  }
+  .gl-projection-commande--deux-gestes .gl-projection-commande__fin {
+    gap: 0;
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+  .gl-projection__pilotage:has(> .gl-projection-commande--deux-gestes) ~ .gl-projection__teams {
+    gap: 0.2em;
+  }
+}
+@media (min-aspect-ratio: 3/2) and (max-height: 760px) {
+  .gl-projection.gl-projection.gl-table .gl-projection__medaillon {
+    width: 1.65em;
+    height: 1.65em;
+  }
+  .gl-projection-commande__bloc {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.1em 0.4em;
+    align-items: center;
+  }
+  .gl-projection-commande__role {
+    display: contents;
+  }
+  .gl-projection-commande__bloc > :not(.gl-projection-commande__role),
+  .gl-projection-commande__role-nom {
+    grid-column: 2;
+  }
+  .gl-projection-commande__carte-role {
+    grid-row: 1 / span 2;
+    height: auto;
+    width: 2.7em;
+  }
+  .gl-projection-commande__role-nom {
+    font-size: 1em;
+  }
+  /* Trois gestes en 1 280 × 720 : le nom du rôle sur toute la largeur, la carte à la hauteur du
+     geste. */
+  .gl-projection-commande--deux-gestes .gl-projection-commande__role-nom {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .gl-projection-commande--deux-gestes .gl-projection-commande__carte-role {
+    grid-column: 1;
+    grid-row: 2;
+    width: 1.95em;
+  }
+  .gl-projection-commande--deux-gestes
+    .gl-projection-commande__bloc
+    > :not(.gl-projection-commande__role) {
+    grid-row: 2;
+  }
+  /* « Main à : … » dans le cadre du bouton, sous « Nous avons fini » : il ne se touche pas. */
+  .gl-projection-commande--deux-gestes .gl-projection-commande__fin > * {
+    grid-area: 1 / 1;
+  }
+  .gl-projection-commande--deux-gestes .gl-projection-commande__fin > .gl-btn {
+    padding-block: 0.1em 1.2em;
+    font-size: 1.15em;
+  }
+  .gl-projection-commande--deux-gestes .gl-projection-commande__suite {
+    align-self: end;
+    padding-block-end: 0.5em;
+    font-size: 0.8em;
+    pointer-events: none;
+  }
+  .gl-projection-commande--deux-gestes {
+    padding-block: 0.25em;
+  }
+  .gl-projection.gl-table
+    .gl-projection__pilotage:has(> .gl-projection-commande--deux-gestes)
+    ~ .gl-projection__etat {
+    gap: 0.05em;
+    padding-block: 0.15em;
+  }
+  .gl-projection__pilotage:has(> .gl-projection-commande--deux-gestes)
+    ~ .gl-projection__etat
+    .gl-projection__jeton {
+    height: 1.15em;
   }
 }
 .gl-projection-commande__arreter {
@@ -4652,6 +4790,7 @@
   touch-action: manipulation;
 }
 .gl-projection-interrupteur__piste {
+  flex: none;
   position: relative;
   display: inline-block;
   width: 2.2em;

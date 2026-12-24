@@ -97,6 +97,24 @@ describe('GLProjectionPagesEnAttente', () => {
       expect(screen.getAllByTestId('gl-projection-page-a-lire')).toHaveLength(2);
     });
 
+    test('« Lire une page » : les titres que l’équipe active peut lire ; un toucher ouvre, sans choisir l’équipe', () => {
+      const deux = {
+        pages: [
+          ...carnet.pages,
+          { zoneKey: 'cz-2', titre: 'Le gué', etat: 'trouvee', trouveePar: { type: 'unicorn' } },
+        ],
+      };
+      const onLire = vi.fn();
+      const pour = { id: 4, name: 'Licornes B', type: 'unicorn' };
+      render(<GLProjectionPagesEnAttente carnet={deux} lecture={{ teams, onLire, pour }} />);
+      expect(screen.getByRole('heading').textContent).toBe('Quelle page lisez-vous ?');
+      const pages = screen.getAllByTestId('gl-projection-page-a-lire');
+      expect(pages).toHaveLength(1);
+      fireEvent.click(pages[0]);
+      expect(onLire).toHaveBeenCalledWith('cz-1', pour);
+      expect(screen.queryByTestId('gl-projection-lecteurs')).toBeNull();
+    });
+
     test('retoucher la page referme le choix', () => {
       render(<GLProjectionPagesEnAttente carnet={carnet} lecture={{ teams, onLire: vi.fn() }} />);
       const page = screen.getByTestId('gl-projection-page-a-lire');

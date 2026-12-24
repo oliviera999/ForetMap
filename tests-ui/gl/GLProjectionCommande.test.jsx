@@ -310,8 +310,9 @@ describe('GLProjectionCommande', () => {
       );
       expect(screen.getByTestId('gl-projection-carte-role')).toHaveAttribute('alt', 'Gestionnaire');
       // Le rôle vient avant le geste.
-      const section = screen.getByTestId('gl-projection-commande');
-      expect(section.firstElementChild).toBe(role);
+      const lancer = screen.getByRole('button', { name: 'Lancer les dés' });
+      expect(role.compareDocumentPosition(lancer)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      expect(role.parentElement).toBe(lancer.parentElement);
     } finally {
       images.cartes = false;
     }
@@ -425,6 +426,77 @@ describe('GLProjectionCommande', () => {
     expect(
       api.mock.calls.filter(([path]) => String(path).includes('/present-question')),
     ).toHaveLength(1);
+  });
+
+  describe('« Lire une page » (chantier « corrections visuelles »)', () => {
+    const lance = (extra = {}) =>
+      leTour({
+        equipe: { type: 'gnome', hasRolledDiceThisRound: true, ...extra },
+        round: { ordre: [EQUIPE, 6] },
+      });
+
+    test('après « Fouiller », avant « Nous avons fini », avec le rôle de la ou du Secrétaire', async () => {
+      const tour = lance();
+      const onLirePage = vi.fn();
+      monter({ tour, api: brancher({ tour }), pagesALire: 2, onLirePage });
+      const lire = await screen.findByRole('button', { name: /^Lire une page/ });
+      const gestes = [...document.querySelectorAll('button[data-geste]')].map(
+        (b) => b.dataset.geste,
+      );
+      expect(gestes).toEqual(['fouiller', 'lire', 'fini']);
+      expect(lire.textContent).toContain('2 pages');
+      expect(screen.getByTestId('gl-projection-commande-role-lire').textContent).toBe('Secrétaire');
+      fireEvent.click(lire);
+      expect(onLirePage).toHaveBeenCalledTimes(1);
+    });
+
+    test('plus de fouille : il reste « Lire une page » et « Nous avons fini »', async () => {
+      const tour = lance({ fouilles: { quota: 2, restantes: 0 } });
+      monter({ tour, api: brancher({ tour }), pagesALire: 1, onLirePage: vi.fn() });
+      expect((await screen.findByRole('button', { name: /^Lire une page/ })).textContent).toContain(
+        '1 page',
+      );
+      expect(screen.queryByRole('button', { name: /Fouiller/ })).toBeNull();
+      expect(screen.getByRole('button', { name: 'Nous avons fini' })).toBeInTheDocument();
+    });
+
+    test('jamais avant les dés, pendant une fouille armée, ni sans page', async () => {
+      const avant = leTour();
+      const { unmount } = monter({ tour: avant, pagesALire: 2, onLirePage: vi.fn() });
+      await screen.findByRole('button', { name: 'Lancer les dés' });
+      expect(document.querySelector('[data-geste="lire"]')).toBeNull();
+      unmount();
+      const tour = lance();
+      monter({
+        tour,
+        api: brancher({ tour }),
+        pagesALire: 2,
+        onLirePage: vi.fn(),
+        chasse: chasseFactice({ fouilleMode: true }),
+      });
+      await screen.findByRole('button', { name: 'Arrêter de fouiller' });
+      expect(document.querySelector('[data-geste="lire"]')).toBeNull();
+    });
+  });
+
+  test('un sort : une ligne quand l’escalier les a ouverts, sans liste, ni prix, ni gemme', async () => {
+    const tour = leTour({ equipe: { type: 'gnome' } });
+    const { unmount } = monter({
+      tour,
+      api: brancher({ tour }),
+      gameState: { events: [], tenir: { enabled: true, escalier: { sorts: ['SL037'] } } },
+    });
+    expect((await screen.findByTestId('gl-projection-commande-sorts')).textContent).toBe(
+      'Assistante ou Assistant\u00a0: un sort à jeter\u00a0? Dites-le au prof.',
+    );
+    unmount();
+    monter({
+      tour,
+      api: brancher({ tour }),
+      gameState: { events: [], tenir: { enabled: true, escalier: { sorts: [] } } },
+    });
+    await screen.findByRole('button', { name: 'Lancer les dés' });
+    expect(screen.queryByTestId('gl-projection-commande-sorts')).toBeNull();
   });
 
   test('la sonde : le plateau s’arme de lui-même, la consigne se lit', async () => {
@@ -679,6 +751,26 @@ describe('GLProjectionCommande — une page lue par l’autre peuple (projection
     );
     expect(closePage).toHaveBeenCalled();
     expect(onFinLecture).toHaveBeenCalled();
+  });
+
+  test('avec la bande de lecture, le retour d’une page se lit sous le plateau, pas dans la colonne', async () => {
+    const tour = leTour({ equipe: lance, round: { ordre: [EQUIPE, 6] } });
+    const onRetour = vi.fn();
+    monter({
+      tour,
+      api: brancher({ tour }),
+      chasse: chasseFactice({
+        page: { zoneKey: 'cz-1', peutTenir: false, question: null, feedback: 'La page tient.' },
+        closePage: vi.fn(),
+      }),
+      lecture: { zoneKey: 'cz-1', teamId: 6, name: 'Gnomes B' },
+      onRetour,
+    });
+    await waitFor(() => expect(onRetour).toHaveBeenLastCalledWith('La page tient.'));
+    expect(screen.queryByTestId('gl-projection-commande-retour-lecture')).toBeNull();
+    // Le geste suivant l'efface.
+    fireEvent.click(screen.getByRole('button', { name: /Fouiller/ }));
+    await waitFor(() => expect(onRetour).toHaveBeenLastCalledWith(''));
   });
 });
 

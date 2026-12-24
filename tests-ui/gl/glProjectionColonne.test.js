@@ -9,6 +9,7 @@ import {
   questionDejaTentee,
   equipesQuiSuivent,
   ordreDuTour,
+  pagesALirePar,
   pagesEnAttenteDeLecteur,
   equipesLectrices,
   indicesPresDuPion,
@@ -382,6 +383,33 @@ describe('la consigne dit la question due (chantier « corrections visuelles »)
     expect(
       actionDeLEquipeActive({ round, events, team: { ...team, fouilles: { restantes: 0 } } }).texte,
     ).toBe('Licornes A : répondez à la question');
+  });
+
+  test('« lisez une page » quand il ne reste que ce geste', () => {
+    const calme = { ...round, questionsEnAttente: [] };
+    const dire = (restantes, pagesALire) =>
+      actionDeLEquipeActive({
+        round: calme,
+        pagesALire,
+        team: { ...team, fouilles: { restantes } },
+      }).texte;
+    expect(dire(1, 2)).toBe('Licornes A : fouillez le paysage');
+    expect(dire(0, 2)).toBe('Licornes A : lisez une page');
+    expect(dire(0, 0)).not.toContain('lisez');
+  });
+
+  test('pagesALirePar : les pages de l’autre peuple, « tenir » ouvert', () => {
+    const carnet = {
+      pages: [
+        { zoneKey: 'a', etat: 'trouvee', attendUnLecteur: true, trouveePar: { type: 'gnome' } },
+        { zoneKey: 'b', etat: 'trouvee', attendUnLecteur: true, trouveePar: { type: 'licorne' } },
+        { zoneKey: 'c', etat: 'trouvee', attendUnLecteur: false, trouveePar: { type: 'gnome' } },
+      ],
+    };
+    const cles = (type) => pagesALirePar({ carnet, team: { type } }).map((p) => p.zoneKey);
+    expect(cles('licorne')).toEqual(['a']);
+    expect(cles('gnome')).toEqual(['b']);
+    expect(pagesALirePar({ carnet, team: null })).toEqual([]);
   });
 
   test('questionDejaTentee : la même case, la même équipe, le même tour', () => {

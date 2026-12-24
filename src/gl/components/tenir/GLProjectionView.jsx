@@ -48,6 +48,7 @@ import {
   fouillesDeLEquipeActive,
   equipeEnsuite,
   indicesPresDuPion,
+  pagesALirePar,
   pagesEnAttenteDeLecteur,
   questionsHorsCaseEnProjection,
 } from '../../utils/glProjectionColonne.js';
@@ -519,8 +520,11 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
   // la page touchée dans « Pages à faire tenir », l'équipe choisie ; la commande pose sa question.
   const [lecture, setLecture] = useState(null);
   const ouvrirPage = chasse.ouvrir;
+  // « Lire une page » touché, plusieurs pages : pour quel tour et quelle équipe on choisit.
+  const [choixDePageDe, setChoixDePageDe] = useState(null);
   const lirePage = useCallback(
     async (zoneKey, equipe) => {
+      setChoixDePageDe(null);
       setLecture({ zoneKey, teamId: Number(equipe.id), name: equipe.name });
       const ouverte = await ouvrirPage(zoneKey, Number(equipe.id));
       if (!ouverte) setLecture(null);
@@ -528,6 +532,8 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
     [ouvrirPage],
   );
   const finLecture = useCallback(() => setLecture(null), []);
+  // Le retour d'une page tenue ou d'une question de page : il se lit dans la bande de lecture.
+  const [retourALire, setRetourALire] = useState('');
   // Les gestes du prof au tableau (lot projection-3, `DEC-129`) : la bêtise d'Olu désignée d'un
   // toucher ; ouvrir, passer en jeu, le dé gris et la clôture en appui long. Avec le compte du
   // prof dans cet onglet et l'interrupteur allumé, quelle que soit la surface ; jamais ailleurs.
@@ -737,6 +743,22 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
     !questionOuverte &&
     !!equipeActive &&
     indicesPresDuPion(carnet).length > 0;
+  // Le retour qu'on vient de recevoir se lit d'abord : 12 s au plus, ou jusqu'au geste suivant.
+  const retourMontre = commandeActive && !questionOuverte ? retourALire : '';
+  // « Lire une page » (commande) : les pages de l'autre peuple que l'équipe active peut lire. Une
+  // seule s'ouvre ; plusieurs, la bande montre leurs titres.
+  const pagesDeLActive = pagesALirePar({ carnet, team: equipeActive });
+  const choixDePage =
+    choixDePageDe === cleDerniere &&
+    lectureOuverte &&
+    !plateauArme &&
+    !derniereFinie &&
+    pagesDeLActive.length > 1;
+  const toucherLireUnePage = () => {
+    if (!equipeActive || !pagesDeLActive.length) return;
+    if (pagesDeLActive.length === 1) lirePage(pagesDeLActive[0].zoneKey, equipeActive);
+    else setChoixDePageDe(choixDePage ? null : cleDerniere);
+  };
   const pagesDeLaBande =
     carnet && pagesEnAttenteDeLecteur(carnet).length > 0 ? (
       <GLProjectionPagesEnAttente
@@ -749,6 +771,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                 teams: tour?.teams || [],
                 ordre: round?.ordre || [],
                 busy: !!chasse.busy,
+                pour: choixDePage ? equipeActive : null,
                 onLire: lirePage,
               }
             : null
@@ -785,8 +808,12 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
             sablier={tour?.sablier || null}
             surface={tour?.surface || null}
             // Une question de lecture est posée à une autre équipe : l'équipe active n'a rien à
-            // répondre (projection-3).
-            questionPosee={questionPoseeALActive || (questionPilotee && !lecture)}
+            // répondre (projection-3) ; si c'est elle qui lit, le bandeau le dit.
+            questionPosee={
+              questionPoseeALActive ||
+              (questionPilotee && (!lecture || lecture.teamId === Number(equipeActiveId)))
+            }
+            pagesALire={pagesDeLActive.length}
           />
           {voileNumero != null ? (
             <span className="gl-projection__voile" data-testid="gl-projection-voile">
@@ -897,7 +924,17 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
               largeur, sans défilement (`contenuDeLaBande`). Le fil d'Olu reste monté : il attend,
               puis reprend. */}
             <div className="gl-projection__sous" data-testid="gl-projection-sous">
-              {indicesAuTableau ? <GLProjectionIndices carnet={carnet} /> : null}
+              {retourMontre ? (
+                <p
+                  className="gl-projection__retour"
+                  role="status"
+                  data-testid="gl-projection-retour"
+                >
+                  {retourMontre}
+                </p>
+              ) : indicesAuTableau ? (
+                <GLProjectionIndices carnet={carnet} />
+              ) : null}
               <GLProjectionOlu
                 gameId={gameId}
                 events={state?.events || []}
@@ -908,10 +945,11 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                 enabled={Boolean(state && tour)}
                 // Olu se tait pendant une question et pendant les dés (`DEC-130`), jusqu'au pion
                 // arrivé : deux états qui finissent seuls.
-                masquee={questionOuverte || jetEnCours || indicesAuTableau}
+                masquee={questionOuverte || jetEnCours || indicesAuTableau || !!retourMontre}
                 reflexion={plateauArme || !!lecture || !!chasse.page}
                 designer={designerOlu}
                 pages={pagesDeLaBande}
+                choixDePage={choixDePage}
                 aLance={
                   round?.phase === 'jeu' && equipeActive
                     ? !!equipeActive.hasRolledDiceThisRound
@@ -982,6 +1020,10 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                   onDerniereFinie={declarerDerniereFinie}
                   lecture={lecture}
                   onFinLecture={finLecture}
+                  onRetour={setRetourALire}
+                  pagesALire={lectureOuverte ? pagesDeLActive.length : 0}
+                  choixDePage={choixDePage}
+                  onLirePage={toucherLireUnePage}
                   jetFiniJusqua={jetFiniJusqua}
                 />
               ) : null}
@@ -1010,6 +1052,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                           team: t,
                           questionPosee: questionPoseeALActive,
                           events: state?.events,
+                          pagesALire: pagesDeLActive.length,
                         })
                   }
                 />
@@ -1276,7 +1319,12 @@ function ProjectionEquipe({
         mascotte
       )}
       <div className="gl-projection__team-texte">
-        <strong className="gl-projection__team-nom">{team.name}</strong>
+        <strong
+          className="gl-projection__team-nom"
+          style={{ '--gl-pj-nom-n': String(team.name || '').length }}
+        >
+          <span>{team.name}</span>
+        </strong>
         {ensuite ? (
           <span className="gl-visually-hidden" data-testid="gl-projection-ensuite">
             ensuite

@@ -88,14 +88,15 @@ export function vignetteDeRole(geste, effectif = 5, peuple = null) {
  * fouiller —, ou `null` quand elle n'a plus de geste (ou hors jeu, ou pour une autre équipe).
  *
  * @param {{ round?: object|null, team?: object|null, questionPosee?: boolean,
- *   events?: Array<object> }} p
- * @returns {'repondre'|'lancer'|'sonder'|'fouiller'|null}
+ *   events?: Array<object>, pagesALire?: number }} p
+ * @returns {'repondre'|'lancer'|'sonder'|'fouiller'|'lire'|null}
  */
 export function gesteQuiAttendLEquipe({
   round = null,
   team = null,
   questionPosee = false,
   events = [],
+  pagesALire = 0,
 } = {}) {
   if (!round || round.phase !== 'jeu' || round.equipeActiveId == null || !team) return null;
   if (Number(team.id) !== Number(round.equipeActiveId)) return null;
@@ -106,7 +107,8 @@ export function gesteQuiAttendLEquipe({
   if (!team.hasRolledDiceThisRound && !team.auCamp) return 'lancer';
   if (team.sondeDue === true) return 'sonder';
   if (Number(team.fouilles?.restantes) > 0) return 'fouiller';
-  return due ? 'repondre' : null;
+  if (due) return 'repondre';
+  return pagesALire > 0 ? 'lire' : null;
 }
 
 /**

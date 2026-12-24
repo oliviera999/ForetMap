@@ -51,6 +51,7 @@ export function questionDejaTentee({ round = null, events = [], question = null 
  *   de l'équipe active
  * @param {boolean} [p.questionPosee] une question de case est posée à cette équipe
  * @param {Array<object>} [p.events] évènements de la partie (la question a-t-elle été tentée ?)
+ * @param {number} [p.pagesALire] pages de l'autre peuple que cette équipe peut lire
  * @returns {null|{ texte: string }}
  */
 export function actionDeLEquipeActive({
@@ -58,6 +59,7 @@ export function actionDeLEquipeActive({
   team = null,
   questionPosee = false,
   events = [],
+  pagesALire = 0,
 } = {}) {
   if (!round || round.phase !== 'jeu' || round.equipeActiveId == null || !team) return null;
   if (!memeId(team.id, round.equipeActiveId)) return null;
@@ -76,6 +78,7 @@ export function actionDeLEquipeActive({
   if (team.sondeDue === true) return { texte: `${nom} : sondez le paysage` };
   if (Number(team.fouilles?.restantes) > 0) return { texte: `${nom} : fouillez le paysage` };
   if (due) return repondre;
+  if (pagesALire > 0) return { texte: `${nom} : lisez une page` };
   return { texte: `${nom} a joué ses dés et ses fouilles.` };
 }
 
@@ -197,6 +200,21 @@ export function equipesLectrices({ page = null, teams = [], ordre = [] } = {}) {
   return [...liste]
     .sort((a, b) => rang(a) - rang(b))
     .map((t) => ({ id: Number(t.id), name: nomDe(t) }));
+}
+
+/**
+ * Les pages que cette équipe peut lire et faire tenir : trouvées par l'autre peuple, « tenir »
+ * ouvert (`pagesEnAttenteDeLecteur`).
+ *
+ * @param {{ carnet?: object|null, team?: { type?: string }|null }} p
+ * @returns {ReturnType<typeof pagesEnAttenteDeLecteur>}
+ */
+export function pagesALirePar({ carnet = null, team = null } = {}) {
+  const peuple = peupleDe(team?.type);
+  if (!peuple) return [];
+  return pagesEnAttenteDeLecteur(carnet).filter(
+    (p) => p.zoneKey && peupleDe(p.trouveePar?.type) !== peuple,
+  );
 }
 
 /**

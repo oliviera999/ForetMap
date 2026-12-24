@@ -1878,8 +1878,50 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
     expect(ouvertures[0][0]).toBe('/api/gl/games/9/chasse/pages/cz-1/ouvrir');
     expect(ouvertures[0][2]).toEqual({ teamId: 3 });
     expect(screen.getByTestId('gl-projection-board')).toHaveClass('is-question-ouverte');
-    // La question est à l'équipe qui lit, pas à l'équipe active.
-    expect(screen.queryByText(/répondez à la question/)).toBeNull();
+    // L'équipe qui joue lit elle-même : le bandeau lui dit de répondre, pas de fouiller.
+    expect(screen.getByTestId('gl-projection-action')).toHaveTextContent(
+      'Licornes A : répondez à la question',
+    );
+  });
+
+  test('« Lire une page » : une seule page s’ouvre aussitôt, pour l’équipe active', async () => {
+    partie({
+      tour: leTour({ aLance: true }),
+      carnet: {
+        tenues: 0,
+        total: 2,
+        empreintes: [],
+        kraa: null,
+        pages: [
+          {
+            zoneKey: 'cz-1',
+            etat: 'trouvee',
+            titre: 'La source',
+            attendUnLecteur: true,
+            trouveePar: { id: 5, name: 'Gnomes B', type: 'gnome' },
+          },
+          {
+            zoneKey: 'cz-2',
+            etat: 'trouvee',
+            titre: 'Le gué',
+            attendUnLecteur: true,
+            trouveePar: { id: 3, name: 'Licornes A', type: 'unicorn' },
+          },
+        ],
+      },
+      ouvrirPage: { zoneKey: 'cz-1', etat: 'trouvee', peutTenir: false, feuillet: null },
+    });
+    render(<GLProjectionView gameId={9} token="t" />);
+    // Deux pages attendent, une seule est pour les Licornes.
+    const lire = await screen.findByRole('button', { name: /^Lire une page/ });
+    expect(lire).toHaveTextContent('1 page');
+    fireEvent.click(lire);
+    await waitFor(() =>
+      expect(
+        posts(apiCompteMock).filter(([path]) => path.endsWith('/chasse/pages/cz-1/ouvrir')),
+      ).toHaveLength(1),
+    );
+    expect(screen.queryByTestId('gl-projection-lecteurs')).toBeNull();
   });
 
   describe('la bêtise du jour d’Olu (projection-3)', () => {

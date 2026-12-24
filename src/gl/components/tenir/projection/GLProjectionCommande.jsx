@@ -21,6 +21,8 @@ import { prenomsDuGeste } from '../../../../shared/glRolesDuJourCore.js';
 
 /** Un refus reste lisible au tableau ce temps-là (ms), puis s'efface ; le geste suivant aussi. */
 export const MESSAGE_COMMANDE_MS = 12000;
+/** Au-delà, un retour ne tient plus dans la colonne : il se lit dans la bande, sous le plateau. */
+export const RETOUR_COURT_MAX = 60;
 
 /**
  * Après un jet, le geste suivant attend la fin des dés et du pion sur la projection (`DEC-130`) —
@@ -44,6 +46,10 @@ const ORDRE = Object.freeze(['repondre', 'lancer', 'sonder', 'fouiller']);
 export const TEXTE_NOUS_AVONS_FINI = 'Nous avons fini';
 /** Question posée que cette commande ne tient plus (projection rechargée). */
 export const TEXTE_REPRENDRE = 'Reprendre la question';
+/** Une page trouvée par l'autre peuple attend l'équipe active. */
+export const TEXTE_LIRE = 'Lire une page';
+/** La ligne des sorts : ni liste, ni prix, ni gemmes (une bourse ne se devine pas au tableau). */
+export const texteDesSorts = (role) => `${role}\u00a0: un sort à jeter\u00a0? Dites-le au prof.`;
 /**
  * Le temps laissé à une question en cours d'ouverture ou de réponse (ms) avant de proposer de la
  * reprendre : l'évènement arrive par la salle avant ou après la réponse du serveur.
@@ -145,6 +151,41 @@ function fouillesEnMots(n) {
 }
 
 /**
+ * Le rôle d'un geste (`DEC-156`) : la vignette de sa carte Job, le nom du rôle en petit et le
+ * prénom de qui le porte ce jour-là en grand dessous. Sans image (clé absente de la médiathèque),
+ * le nom du rôle seul ; sans rôles du jour, une équipe de cinq et pas de prénom.
+ */
+function RoleDuGeste({ geste, vue, effectif, testId, carteTestId }) {
+  const role = vignetteDeRole(geste, effectif, vue?.type) || null;
+  const image = useIconePeinte(role?.cle || null);
+  if (!role) return null;
+  const prenom = prenomsDuGeste(vue?.rolesDuJour, geste, effectif);
+  return (
+    <div className="gl-projection-commande__role" data-testid={testId}>
+      {image ? (
+        <img
+          // Une image par rôle : le nom que l'agrandissement lui pose ne survit pas au rôle d'avant.
+          key={role.cle}
+          src={image}
+          alt={role.nom}
+          className="gl-carte-papier gl-projection-commande__carte-role"
+          decoding="async"
+          draggable={false}
+          data-testid={carteTestId}
+          data-carte={role.cle}
+        />
+      ) : null}
+      <p className="gl-projection-commande__role-nom" aria-hidden={image ? 'true' : undefined}>
+        <span className={prenom ? 'gl-projection-commande__role-petit' : undefined}>
+          {role.nom}
+        </span>
+        {prenom ? <strong>{prenom}</strong> : null}
+      </p>
+    </div>
+  );
+}
+
+/**
  * Projection pilotée (lot L6 du tableau ; audit du 14/12/2026, § 6 A) : sur le vidéoprojecteur,
  * le geste suivant de l'équipe active en gros bouton, à toucher par un élève (souris sans fil,
  * TBI). Les gestes partent avec le **compte du prof** (`api`, `apiGLCompte`) et le `teamId` de
@@ -166,7 +207,12 @@ function fouillesEnMots(n) {
  *   dernière équipe de l'ordre, « Puis le voile avance » : le toucher le dit à la projection
  *   (`onDerniereFinie`), qui offre alors au prof « Lancer le dé gris ». Quand le voile ne se
  *   joue pas au dé gris (escalier, voile éteint), la console garde la fin du tour.
- * - Pas de sorts, pas de « Passer » : la console les garde.
+ * - « Lire une page » (chantier « corrections visuelles ») : une page trouvée par l'autre peuple
+ *   attend l'équipe active. Après « Fouiller », avant « Nous avons fini », avec la carte de la ou
+ *   du Secrétaire. Le toucher (`onLirePage`) ouvre la page, ou montre leurs titres s'il y en a
+ *   plusieurs : l'équipe active lit, personne d'autre à choisir.
+ * - Les sorts et « Passer » restent à la console ; quand les sorts sont ouverts, une petite ligne
+ *   rappelle à qui les tient de le dire au prof.
  *
  * Un geste refusé (refus du serveur, état périmé) : son message en français, et la projection
  * se relit (`onRelire`). Un double appui n'envoie qu'un geste.
@@ -186,6 +232,11 @@ function fouillesEnMots(n) {
  *   « Pages à faire tenir » et l'équipe qui la lit (lot projection-3) : sa question de lecture
  *   se pose ici, en plein écran, comme une question de case
  * @param {Function} [p.onFinLecture] la lecture est finie (page tenue, fermée, refusée)
+ * @param {Function} [p.onRetour] reçoit le texte d'un retour long, à lire dans la bande de lecture
+ *   (vide : plus rien) ; sans elle, il se lit dans la commande
+ * @param {number} [p.pagesALire] pages que l'équipe active peut lire maintenant
+ * @param {boolean} [p.choixDePage] leurs titres sont dans la bande de lecture
+ * @param {Function} [p.onLirePage] l'équipe active touche « Lire une page »
  * @param {number} [p.jetFiniJusqua] identifiant du dernier jet que la projection a joué en entier
  *   (dés, total, pion) ; `Infinity` quand elle ne l'anime pas (mouvement réduit, hors tableau).
  *   Après « Lancer », la commande attend ce jet-là pour montrer le geste suivant (`DEC-130`).
@@ -206,6 +257,10 @@ export function GLProjectionCommande({
   onDerniereFinie = null,
   lecture = null,
   onFinLecture = null,
+  onRetour = null,
+  pagesALire = 0,
+  choixDePage = false,
+  onLirePage = null,
   jetFiniJusqua = Number.POSITIVE_INFINITY,
 }) {
   const ouverte = commandeOuverte({ tour, teamId, api });
@@ -313,7 +368,7 @@ export function GLProjectionCommande({
 
   // Le retour d'une fouille ou d'une sonde (« Sonde : chaud »…) se lit au-dessus du geste
   // suivant, jusqu'au geste d'après. Celui d'une question de case vient du verdict (L4a).
-  const { retour, acquitter } = useGlTenirRetour({
+  const { retour, acquitter: acquitterChasse } = useGlTenirRetour({
     verdict: chasse?.dernierVerdict || null,
     caseFeedback: '',
     tourCle: `${round?.number ?? 0}:${round?.phase ?? ''}:${teamId ?? ''}`,
@@ -322,6 +377,12 @@ export function GLProjectionCommande({
   // La lecture finie (page tenue, ou rien à tenir) : son retour se lit dans la commande, la page
   // se ferme, la projection le sait.
   const [retourLecture, setRetourLecture] = useState('');
+  const acquitter = useCallback(() => {
+    acquitterChasse();
+    setRetourLecture('');
+  }, [acquitterChasse]);
+  // La main passe : le retour de l'équipe d'avant ne reste pas.
+  useEffect(() => setRetourLecture(''), [teamId]);
   const fermerPage = chasse?.closePage || null;
   const finLectureRef = useRef(onFinLecture);
   finLectureRef.current = onFinLecture;
@@ -338,6 +399,20 @@ export function GLProjectionCommande({
     const timer = setTimeout(() => setRetourLecture(''), MESSAGE_COMMANDE_MS);
     return () => clearTimeout(timer);
   }, [retourLecture]);
+  // Un retour long (page tenue, question d'une page) se lit dans la bande de lecture : dans la
+  // colonne, il pousserait les gestes hors de l'écran. Il s'efface seul, ou au geste suivant.
+  const versLaBande = typeof onRetour === 'function';
+  const retourLong = retour && String(retour.texte).length > RETOUR_COURT_MAX ? retour.texte : '';
+  const retourDansLaBande = versLaBande && !questionOuverte ? retourLecture || retourLong : '';
+  useEffect(() => {
+    onRetour?.(retourDansLaBande);
+  }, [onRetour, retourDansLaBande]);
+  useEffect(() => () => onRetour?.(''), [onRetour]);
+  useEffect(() => {
+    if (!versLaBande || !retourLong) return undefined;
+    const timer = setTimeout(acquitterChasse, MESSAGE_COMMANDE_MS);
+    return () => clearTimeout(timer);
+  }, [versLaBande, retourLong, acquitterChasse]);
 
   // Un refus : son message reste lisible, puis s'efface ; la projection se relit aussitôt.
   const erreur = ouverte ? tourApi.error || caseQuestion.error || chasse?.error || '' : '';
@@ -387,18 +462,9 @@ export function GLProjectionCommande({
       return fait;
     });
 
-  // Le rôle du geste principal (lot cartes-1, `DEC-156`) : la vignette de sa carte Job et le nom
-  // du rôle, au-dessus du geste — sans « à toi » : la projection parle à la classe. Les rôles du
-  // jour (lot roles-1) : l'effectif de la distribution (à quatre, l'Assistante ou l'Assistant
-  // répond) et le prénom de qui porte le rôle, en grand sous son nom. Sans rôles du jour, une
-  // équipe de cinq et le nom du rôle seul.
+  // L'effectif de la distribution des rôles du jour (à quatre, l'Assistante ou l'Assistant
+  // répond) ; sans rôles du jour, une équipe de cinq.
   const effectifDuJour = Number(vue?.effectif) || 5;
-  const gesteDuRole = geste === 'reprendre' ? 'repondre' : geste;
-  const roleDuGeste = vignetteDeRole(gesteDuRole, effectifDuJour, vue?.type) || null;
-  const prenomDuRole = roleDuGeste
-    ? prenomsDuGeste(vue?.rolesDuJour, gesteDuRole, effectifDuJour)
-    : null;
-  const imageDuRole = useIconePeinte(roleDuGeste?.cle || null);
 
   // « Reprendre la question » : seulement si la question reste posée sans que la commande la tienne.
   const aReprendre = ouverte && geste === 'reprendre' && !questionOuverte && !enCours;
@@ -595,65 +661,106 @@ export function GLProjectionCommande({
       </div>
     ) : null;
 
-  // Sans image (clé absente de la médiathèque), le nom du rôle seul.
-  const role =
-    corps && !questionOuverte && roleDuGeste ? (
-      <div className="gl-projection-commande__role" data-testid="gl-projection-commande-role">
-        {imageDuRole ? (
-          <img
-            src={imageDuRole}
-            alt={roleDuGeste.nom}
-            className="gl-carte-papier gl-projection-commande__carte-role"
-            decoding="async"
-            draggable={false}
-            data-testid="gl-projection-carte-role"
-            data-carte={roleDuGeste.cle}
-          />
-        ) : null}
-        <p
-          className="gl-projection-commande__role-nom"
-          aria-hidden={imageDuRole ? 'true' : undefined}
+  // « Lire une page » : une fois les dés et la question passés, sous « Fouiller » ; jamais pendant
+  // une question, une fouille armée ou une sonde.
+  const lire =
+    tourApi.tour &&
+    fini &&
+    pagesALire > 0 &&
+    typeof onLirePage === 'function' &&
+    geste !== 'sonder' &&
+    geste !== 'reprendre' &&
+    !derniereFinie &&
+    !questionOuverte &&
+    !fouilleArmee &&
+    !enAttenteDuJet ? (
+      <div className="gl-projection-commande__bloc" data-testid="gl-projection-commande-lire">
+        <RoleDuGeste
+          geste="lire"
+          vue={vue}
+          effectif={effectifDuJour}
+          testId="gl-projection-commande-role-lire"
+        />
+        <GLButton
+          type="button"
+          className="gl-projection-commande__geste"
+          data-geste="lire"
+          aria-expanded={pagesALire > 1 ? (choixDePage ? 'true' : 'false') : undefined}
+          disabled={occupe}
+          onClick={() => {
+            acquitter();
+            setMessage('');
+            onLirePage();
+          }}
         >
-          {/* Le nom du rôle en petit, le prénom en grand dessous (sans prénom, le rôle seul). */}
-          <span className={prenomDuRole ? 'gl-projection-commande__role-petit' : undefined}>
-            {roleDuGeste.nom}
+          {TEXTE_LIRE}
+          <span className="gl-projection-commande__detail">
+            {pagesALire > 1 ? `${pagesALire} pages` : '1 page'}
           </span>
-          {prenomDuRole ? <strong>{prenomDuRole}</strong> : null}
-        </p>
+        </GLButton>
       </div>
     ) : null;
 
-  if (!corps && !fin && !message && !retour && !retourLecture) return null;
+  // Un sort : quand l'escalier les a ouverts et que l'équipe n'a pas fini.
+  const escalier = gameState?.tenir?.escalier || null;
+  const sortsOuverts =
+    gameState?.tenir?.enabled !== false && (!escalier || escalier.sorts?.length > 0);
+  const roleDesSorts = vignetteDeRole('jeter', effectifDuJour, vue?.type)?.nom || null;
+  const sorts =
+    sortsOuverts && roleDesSorts && !derniereFinie && !questionOuverte && !fouilleArmee ? (
+      <p className="gl-projection-commande__sorts" data-testid="gl-projection-commande-sorts">
+        {texteDesSorts(roleDesSorts)}
+      </p>
+    ) : null;
+
+  // Les retours qui se lisent ici : tous sans bande de lecture, les courts seulement avec elle.
+  const retourIci = retour && !(versLaBande && retourLong) ? retour.texte : '';
+  const lectureIci = versLaBande ? '' : retourLecture;
+  if (!corps && !lire && !fin && !message && !retourIci && !lectureIci) return null;
   return (
     <section
       className={`gl-projection-commande${questionOuverte ? ' gl-projection-commande--question' : ''}${
-        role ? ' gl-projection-commande--role' : ''
+        corps && lire ? ' gl-projection-commande--deux-gestes' : ''
       }`}
       data-testid="gl-projection-commande"
       data-geste={questionOuverte ? 'question' : geste || (fin ? 'fini' : undefined)}
       aria-label="Jouer au tableau"
     >
-      {retourLecture && !questionOuverte ? (
+      {lectureIci && !questionOuverte ? (
         <p
           className="gl-projection-commande__retour"
           role="status"
           data-testid="gl-projection-commande-retour-lecture"
         >
-          {retourLecture}
+          {lectureIci}
         </p>
       ) : null}
-      {retour && !questionOuverte ? (
+      {retourIci && !questionOuverte ? (
         <p
           className="gl-projection-commande__retour"
           role="status"
           data-testid="gl-projection-commande-retour"
         >
-          {retour.texte}
+          {retourIci}
         </p>
       ) : null}
-      {role}
-      {corps}
+      {corps && !questionOuverte ? (
+        <div className="gl-projection-commande__bloc">
+          <RoleDuGeste
+            geste={geste === 'reprendre' ? 'repondre' : geste}
+            vue={vue}
+            effectif={effectifDuJour}
+            testId="gl-projection-commande-role"
+            carteTestId="gl-projection-carte-role"
+          />
+          {corps}
+        </div>
+      ) : (
+        corps
+      )}
+      {lire}
       {fin}
+      {corps || lire || fin ? sorts : null}
       {message ? (
         <p
           className="gl-projection-commande__message"

@@ -25,6 +25,10 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   « Pages tenues · 0 / 8 ».
 - **Les pions** d'une même case s'écartent en éventail, l'équipe qui joue devant : projection, tablette et compte.
 - **« Reprendre la question »** : une projection rechargée pendant une question la présente de nouveau.
+- **« Lire une page »** : la projection jouable propose à l'équipe qui joue de lire une page trouvée par l'autre peuple,
+  avec la carte de la ou du Secrétaire. Une seule page s'ouvre ; plusieurs, on touche un titre. « Lisez une page » au
+  bandeau quand il ne reste que ce geste.
+- **Un sort** : quand les sorts sont ouverts, une petite ligne dit à qui les tient de le demander au prof.
 
 ### Corrigé — G&L : enregistrer une question ne débloque plus les fiches
 
