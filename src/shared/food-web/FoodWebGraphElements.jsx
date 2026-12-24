@@ -106,6 +106,7 @@ export const FoodWebNodeView = memo(function FoodWebNodeView({
   circleClass,
   emoji,
   photo = null,
+  photoCredit = '',
   dim = false,
   showLabel,
   labelClass,
@@ -153,6 +154,7 @@ export const FoodWebNodeView = memo(function FoodWebNodeView({
           opacity={dim ? 0.18 : undefined}
           pointerEvents="none"
           data-fw-photo={emoji}
+          data-fw-credit={photoCredit}
           onError={() => setPhotoAbsente(photo)}
         />
       ) : (

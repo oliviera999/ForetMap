@@ -145,6 +145,35 @@ test('refus répétés de la source : Retry-After respecté, puis arrêt sans ri
   assert.equal(script.lireRetryAfter(''), 60_000);
 });
 
+test('une image qui bloque se passe avec --sauf ; un échec ne consomme pas la limite', async () => {
+  const codes = [`PA${stamp}`, `PB${stamp}`];
+  assert.deepEqual(script.lireOptions([`--sauf=${codes.join(', ')}`], {}).sauf, codes);
+  const outils = (chercher) => ({ dossier, dormir: async () => {}, chercher });
+  const passees = await script.rapatrier(
+    baseDuTest,
+    { apply: true, contact: CONTACT, sauf: codes },
+    outils(async () => assert.fail('aucun appel attendu')),
+  );
+  assert.equal(passees.aFaire, 0);
+  // Coupure pendant la lecture de l'image : l'adresse suivante est essayée, l'échec est dit.
+  let appels = 0;
+  const coupee = await script.rapatrier(
+    baseDuTest,
+    { apply: true, contact: CONTACT, limite: 1 },
+    outils(async () => {
+      appels += 1;
+      return {
+        ...reponse({}),
+        arrayBuffer: async () => {
+          throw new Error('coupure');
+        },
+      };
+    }),
+  );
+  assert.equal(coupee.echecs.length, 2);
+  assert.equal(appels, 2 * photo.adressesARapatrier(SOURCE).length);
+});
+
 test('copie : WebP de 500 px, une seule demande pour deux espèces, reprise, routes servies', async () => {
   const corps = await sharp({
     create: { width: 1200, height: 600, channels: 3, background: '#336633' },

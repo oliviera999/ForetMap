@@ -176,8 +176,8 @@ test('rôles : un champignon rangé avec la flore n’est jamais producteur, un 
   const semer = async (lettre, groupe, role) => {
     const code = `SPR${String(stamp).slice(-5)}${lettre}`;
     const { insertId } = await execute(
-      `INSERT INTO gl_species (species_code, biome_slug, type, groupe, role_ecologique, nom_commun, photo_url, photo_locale, statut, created_at, updated_at)
-       VALUES (?, 'toundra', 'flore', ?, ?, ?, ?, ?, 'actif', NOW(), NOW())`,
+      `INSERT INTO gl_species (species_code, biome_slug, type, groupe, role_ecologique, nom_commun, photo_url, photo_locale, photo_credit, photo_licence, statut, created_at, updated_at)
+       VALUES (?, 'toundra', 'flore', ?, ?, ?, ?, ?, 'Une photographe', 'CC BY 4.0', 'actif', NOW(), NOW())`,
       [
         code,
         groupe,
@@ -212,6 +212,8 @@ test('rôles : un champignon rangé avec la flore n’est jamais producteur, un 
   assert.strictEqual(lien(lichen).from_photo, valeurPhotoLocale(mycorhize.code, photo));
   assert.strictEqual(lien(lichen).to_photo, null);
   assert.ok(!('from_photo_url' in lien(lichen)));
+  assert.strictEqual(lien(lichen).from_photo_credit, 'Une photographe · CC BY 4.0');
+  assert.strictEqual(lien(lichen).to_photo_credit, null);
 });
 
 test('migration 423 : les doubles de SP0261 partent, la description la plus complète reste', async () => {

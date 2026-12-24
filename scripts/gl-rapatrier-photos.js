@@ -21,7 +21,8 @@
  * Usage :
  *   node scripts/gl-rapatrier-photos.js                              # à blanc
  *   node scripts/gl-rapatrier-photos.js --apply --contact=…          # écrit
- *   node scripts/gl-rapatrier-photos.js --apply --limite=10          # dix images au plus
+ *   node scripts/gl-rapatrier-photos.js --apply --limite=10          # dix copies au plus
+ *   node scripts/gl-rapatrier-photos.js --apply --sauf=SP0012,SP0040 # passe des images qui bloquent
  */
 
 const path = require('node:path');
@@ -56,6 +57,10 @@ function lireOptions(argv, env = process.env) {
     apply: argv.includes('--apply'),
     delaiMs: Number.isFinite(delai) ? Math.max(DELAI_MIN_MS, delai) : DELAI_MIN_MS,
     limite: Number.isFinite(limite) && limite > 0 ? limite : Infinity,
+    sauf: valeur('sauf')
+      .split(',')
+      .map((code) => code.trim())
+      .filter(Boolean),
     contact: valeur('contact') || String(env.FORETMAP_MEDIA_CONTACT || '').trim(),
   };
 }
@@ -79,11 +84,13 @@ async function telecharger(photoUrl, { chercher, dormir, agent, delaiMs }) {
     if (rang > 0) await dormir(delaiMs);
     for (let essai = 1; ; essai += 1) {
       let reponse;
+      let corps = null;
       try {
         reponse = await chercher(adresse, {
           headers: { 'User-Agent': agent, Accept: 'image/*' },
           signal: AbortSignal.timeout(DELAI_REQUETE_MS),
         });
+        if (reponse.ok) corps = Buffer.from(await reponse.arrayBuffer());
       } catch (err) {
         dernier = `source injoignable (${err?.cause?.code || err?.name || 'erreur'})`;
         break;
@@ -107,12 +114,11 @@ async function telecharger(photoUrl, { chercher, dormir, agent, delaiMs }) {
         dernier = 'réponse qui n’est pas une image';
         break;
       }
-      const image = Buffer.from(await reponse.arrayBuffer());
-      if (image.length > TAILLE_MAX) {
+      if (corps.length > TAILLE_MAX) {
         dernier = 'image trop lourde';
         break;
       }
-      return { image };
+      return { image: corps };
     }
   }
   return { image: null, raison: dernier };
@@ -136,11 +142,12 @@ function ecrire(absolu, octets) {
 
 /**
  * @param {{ queryAll: Function, execute: Function }} db
- * @param {{ apply?: boolean, delaiMs?: number, limite?: number, contact?: string }} options
+ * @param {{ apply?: boolean, delaiMs?: number, limite?: number, sauf?: string[], contact?: string }} options
  * @param {{ chercher?: typeof fetch, dormir?: Function, dossier?: string, dire?: Function }} [outils]
  */
 async function rapatrier(db, options, outils = {}) {
   const { apply = false, delaiMs = DELAI_MIN_MS, limite = Infinity, contact = '' } = options;
+  const sauf = new Set(options.sauf || []);
   const { chercher = fetch, dormir = attendre, dossier = UPLOADS_DIR, dire = () => {} } = outils;
   if (apply && !contact) {
     throw new Error(
@@ -175,7 +182,7 @@ async function rapatrier(db, options, outils = {}) {
       bilan.codeRefuse.push(e.species_code);
     } else if (photoLocaleAJour(e) && fs.existsSync(path.join(dossier, relatif))) {
       bilan.dejaLa += 1;
-    } else {
+    } else if (!sauf.has(e.species_code)) {
       aFaire.push({ ...e, relatif });
     }
   }
@@ -185,7 +192,9 @@ async function rapatrier(db, options, outils = {}) {
   /** Deux espèces peuvent montrer la même photo : une seule demande à la source. */
   const dejaPrises = new Map();
   let premiere = true;
-  for (const e of aFaire.slice(0, limite)) {
+  for (const e of aFaire) {
+    // Seules les copies réussies comptent : des échecs en tête ne bloquent pas la suite.
+    if (bilan.faites >= limite) break;
     try {
       let webp = dejaPrises.get(e.photo_url);
       if (!webp) {
@@ -207,10 +216,14 @@ async function rapatrier(db, options, outils = {}) {
       }
       ecrire(path.join(dossier, e.relatif), webp);
       // La source a pu changer pendant la copie : la ligne ne s'écrit que sur la même.
-      await db.execute(
+      const ecriture = await db.execute(
         'UPDATE gl_species SET photo_locale = ? WHERE species_code = ? AND photo_url = ?',
         [valeurPhotoLocale(e.species_code, e.photo_url), e.species_code, e.photo_url],
       );
+      if (ecriture?.affectedRows === 0) {
+        bilan.echecs.push({ code: e.species_code, raison: 'la photo a changé pendant la copie' });
+        continue;
+      }
       bilan.faites += 1;
       dire(`${e.species_code} : copiée (${Math.round(webp.length / 1024)} Ko)`);
     } catch (err) {
@@ -233,7 +246,9 @@ function phrasesDuBilan(bilan, { delaiMs = DELAI_MIN_MS } = {}) {
     lignes.push(`Copiées cette fois : ${bilan.faites} · en échec : ${bilan.echecs.length}`);
     for (const e of bilan.echecs) lignes.push(`  - ${e.code} : ${e.raison}`);
     if (bilan.arret)
-      lignes.push(`Arrêt : ${bilan.arret}. Relancez plus tard : la copie reprend là.`);
+      lignes.push(
+        `Arrêt : ${bilan.arret}. Relancez plus tard : la copie reprend là (ou passez cette image avec --sauf=<code>).`,
+      );
   } else {
     lignes.push(
       `À blanc : rien n'est téléchargé ni écrit. Durée avec --apply : ${Math.ceil((bilan.aFaire * delaiMs) / 60_000)} min au moins.`,

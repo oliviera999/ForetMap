@@ -166,6 +166,11 @@ export function elsewhereText(elsewhere) {
   return `vit ailleurs : ${elsewhere.map((m) => m.label || m.id).join(', ')}`;
 }
 
+/** « Merle noir : auteur · licence » pour un nœud à photo créditée, sinon une chaîne vide. */
+export function creditDuNoeud(node) {
+  return node.photo && node.photoCredit ? `${node.name} : ${node.photoCredit}` : '';
+}
+
 /**
  * Construit le modèle de graphe orienté écologiquement.
  * Chaque arête expose `tailId`/`headId` (sens d'affichage de la flèche).
@@ -175,13 +180,13 @@ export function elsewhereText(elsewhere) {
  * explicite — sans lui, la flèche pointait vers un point vide de la scène.
  *
  * Une ligne peut porter la photo d'une extrémité (`from_photo` / `to_photo`, G&L) : le nœud reçoit
- * alors `photo`. Sans elle (ForetMap), la clé est absente.
+ * alors `photo`, et `photoCredit` (`from_photo_credit`). Sans elle (ForetMap), ces clés sont absentes.
  *
  * Un nœud hors périmètre (`outOfScope`) porte `elsewhere` (cartes où il vit, ou `null`).
  */
 export function buildGraphModel(items) {
   const nodeMap = new Map();
-  const ensure = (id, name, emoji, role, inScope, elsewhere, photo) => {
+  const ensure = (id, name, emoji, role, inScope, elsewhere, photo, photoCredit) => {
     if (id == null) return;
     const key = Number(id);
     // `inScope === false` : espèce hors de la zone/carte filtrée, gardée pour ne
@@ -196,7 +201,7 @@ export function buildGraphModel(items) {
         role: role || null,
         outOfScope,
         elsewhere: outOfScope ? elsewhere : null,
-        ...(photo ? { photo } : {}),
+        ...(photo ? { photo, photoCredit: photoCredit || '' } : {}),
       });
       return;
     }
@@ -221,6 +226,7 @@ export function buildGraphModel(items) {
       readInScope(row.from_in_scope),
       readElsewhere(row.from_elsewhere),
       row.from_photo,
+      row.from_photo_credit,
     );
     ensure(
       row.to_id,
@@ -230,6 +236,7 @@ export function buildGraphModel(items) {
       readInScope(row.to_in_scope),
       readElsewhere(row.to_elsewhere),
       row.to_photo,
+      row.to_photo_credit,
     );
     const oriented = orientInteraction(row.from_id, row.to_id, row.interaction_type);
     const tailId = oriented.tailId == null ? ENV_NODE_ID : oriented.tailId;

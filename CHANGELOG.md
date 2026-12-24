@@ -12,7 +12,8 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 ### Modifié — G&L : le réseau trophique se lit
 
 - Chaque espèce montre sa photo en pastille ronde (la copie gardée sur le site), sinon l'**emoji de son groupe**
-  (`src/shared/glGroupeEmoji.js`) au lieu d'une même pousse verte pour toutes. Les exports PNG et SVG aussi. Le réseau
+  (`src/shared/glGroupeEmoji.js`) au lieu d'une même pousse verte pour toutes. Les exports PNG et SVG aussi, avec le crédit
+  et la licence de chaque photo ; à l'écran, ils sont sous le graphe. Le réseau
   de ForêtMap ne change pas.
 - Une espèce du groupe « Champignons » n'a plus le rôle de producteur : le champignon des **mycorhizes** reçoit ses
   sucres de la plante, il est consommateur. Les lichens restent producteurs.

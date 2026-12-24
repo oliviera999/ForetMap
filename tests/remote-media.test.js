@@ -286,6 +286,26 @@ describe('Relais média — téléchargement et cache', () => {
     }
   });
 
+  it('l’adresse de contact ne part que chez Wikimedia', async () => {
+    const agents = [];
+    process.env.FORETMAP_MEDIA_CONTACT = 'https://exemple.invalid/contact';
+    try {
+      setRemoteMediaFetchForTests(async (url, options) => {
+        agents.push(options.headers['User-Agent']);
+        return agents.length === 1
+          ? fakeResponse({ status: 302, headers: { location: 'https://exemple.org/a.jpg' } })
+          : fakeResponse({ status: 404 });
+      });
+      await request(app)
+        .get('/api/media/remote')
+        .query({ url: uniqueUrl('contact') });
+      assert.match(agents[0], /exemple\.invalid/);
+      assert.ok(agents.slice(1).every((agent) => !agent.includes('exemple.invalid')));
+    } finally {
+      delete process.env.FORETMAP_MEDIA_CONTACT;
+    }
+  });
+
   it('le code de la source va au journal ; le client garde un 502', async () => {
     const lignes = [];
     const avant = logger.warn;

@@ -1,7 +1,10 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { render, fireEvent } from '@testing-library/react';
 import { FoodWebGraph } from '../../../src/shared/food-web/FoodWebGraph.jsx';
-import { serializeGraphSvg } from '../../../src/shared/food-web/foodWebGraphExport.js';
+import {
+  serializeGraphSvg,
+  tailleExport,
+} from '../../../src/shared/food-web/foodWebGraphExport.js';
 
 const ENV_ITEM = {
   id: 3,
@@ -517,7 +520,9 @@ describe('FoodWebGraph', () => {
 /** Corrections visuelles G&L, étape 17 : la photo d'une espèce dans son nœud. */
 describe('FoodWebGraph — photos des nœuds', () => {
   const PHOTO = '/uploads/gl_species/SP0001.webp?s=abc';
-  const AVEC_PHOTO = [{ ...ITEMS[0], from_photo: PHOTO }];
+  const AVEC_PHOTO = [
+    { ...ITEMS[0], from_photo: PHOTO, from_photo_credit: 'Une photographe · CC BY 4.0' },
+  ];
   const TAILLE = { width: 900, height: 560 };
 
   test('export : les zones de toucher restent invisibles (elles sortaient en disques noirs)', () => {
@@ -526,7 +531,7 @@ describe('FoodWebGraph — photos des nœuds', () => {
     const fichier = serializeGraphSvg(svg, TAILLE);
     for (const zone of ['edge-hit', 'node-hit']) {
       expect(svg.querySelector(`.pedago-foodweb-graph__${zone}`)).toBeTruthy();
-      expect(fichier).toMatch(new RegExp(`__${zone}[^}]*\\{fill:transparent\\}`));
+      expect(fichier).toMatch(new RegExp(`__${zone}[^}]*\\{fill:none\\}`));
     }
   });
 
@@ -548,6 +553,15 @@ describe('FoodWebGraph — photos des nœuds', () => {
     expect(container.querySelector('[data-fw-node="10"] text').textContent).toBe('🦊');
   });
 
+  test('à l’écran, le crédit et la licence de chaque photo sont sous le graphe', () => {
+    const { getByTestId, rerender, queryByTestId } = render(
+      <FoodWebGraph items={AVEC_PHOTO} variant="gl" />,
+    );
+    expect(getByTestId('foodweb-credits')).toHaveTextContent('Une photographe · CC BY 4.0');
+    rerender(<FoodWebGraph items={ITEMS} />);
+    expect(queryByTestId('foodweb-credits')).toBeNull();
+  });
+
   test('export : photo incorporée, emoji à défaut ; aucune adresse du site dans le fichier', () => {
     const { container } = render(<FoodWebGraph items={AVEC_PHOTO} variant="gl" />);
     const svg = container.querySelector('svg.pedago-foodweb-graph');
@@ -555,7 +569,12 @@ describe('FoodWebGraph — photos des nœuds', () => {
     const avec = serializeGraphSvg(svg, TAILLE, new Map([[PHOTO, donnees]]));
     expect(avec).toContain(donnees);
     expect(avec).not.toContain('/uploads/');
+    // Le crédit part avec le fichier, sous le graphe ; sans photo incorporée, rien ne change.
+    expect(avec).toContain('Une photographe · CC BY 4.0');
+    expect(tailleExport(svg, TAILLE, new Map([[PHOTO, donnees]])).height).toBeGreaterThan(560);
+    expect(tailleExport(svg, TAILLE, new Map([[PHOTO, null]]))).toEqual(TAILLE);
     const sans = serializeGraphSvg(svg, TAILLE, new Map([[PHOTO, null]]));
+    expect(sans).not.toContain('Photos :');
     expect(sans).not.toContain('<image');
     expect(sans).not.toContain('/uploads/');
     expect(sans).toContain('🦊');

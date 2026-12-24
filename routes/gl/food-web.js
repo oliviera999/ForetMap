@@ -50,20 +50,35 @@ const FOOD_WEB_SELECT = `si.id, si.interaction_type,
                 sf.id AS from_id, sf.nom_commun AS from_name, NULL AS from_emoji,
                 ${trophicRoleSql('sf')} AS from_role, sf.groupe AS from_groupe,
                 sf.photo_url AS from_photo_url, sf.photo_locale AS from_photo_locale,
+                sf.photo_credit AS from_photo_auteur, sf.photo_licence AS from_photo_licence,
                 st.id AS to_id, st.nom_commun AS to_name, NULL AS to_emoji,
                 ${trophicRoleSql('st')} AS to_role, st.groupe AS to_groupe,
                 st.photo_url AS to_photo_url, st.photo_locale AS to_photo_locale,
+                st.photo_credit AS to_photo_auteur, st.photo_licence AS to_photo_licence,
                 si.description`;
 
-/** Ligne servie : `from_photo` / `to_photo`, la copie locale à jour ou `null` (jamais la source). */
+/**
+ * Ligne servie : `from_photo` / `to_photo`, la copie locale à jour ou `null` (jamais la source), et
+ * `from_photo_credit` / `to_photo_credit`, « auteur · licence » de la photo servie.
+ */
 function ligneServie(row) {
   if (!row) return row;
-  const { from_photo_url, from_photo_locale, to_photo_url, to_photo_locale, ...reste } = row;
-  return {
-    ...reste,
-    from_photo: photoLocaleAJour({ photo_url: from_photo_url, photo_locale: from_photo_locale }),
-    to_photo: photoLocaleAJour({ photo_url: to_photo_url, photo_locale: to_photo_locale }),
-  };
+  const servie = { ...row };
+  for (const bout of ['from', 'to']) {
+    const lire = (champ) => {
+      const valeur = servie[`${bout}_photo_${champ}`];
+      delete servie[`${bout}_photo_${champ}`];
+      return valeur;
+    };
+    const photo = photoLocaleAJour({ photo_url: lire('url'), photo_locale: lire('locale') });
+    const credit = [lire('auteur'), lire('licence')]
+      .map((v) => String(v || '').trim())
+      .filter(Boolean)
+      .join(' · ');
+    servie[`${bout}_photo`] = photo;
+    servie[`${bout}_photo_credit`] = photo && credit ? credit : null;
+  }
+  return servie;
 }
 
 async function loadEnrichedInteraction(id) {

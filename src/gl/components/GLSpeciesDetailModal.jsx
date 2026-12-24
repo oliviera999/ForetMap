@@ -344,6 +344,7 @@ export function GLSpeciesDetailModal({
               thumbSrc={species.photo_locale || undefined}
               alt={nomCommun}
               loading="eager"
+              fallback={<p>La photo ne se charge pas pour le moment.</p>}
             />
             {hasGlSpeciesFieldValue(species.photo_credit) ||
             hasGlSpeciesFieldValue(species.photo_licence) ? (

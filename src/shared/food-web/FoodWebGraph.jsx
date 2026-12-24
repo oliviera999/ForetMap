@@ -18,6 +18,7 @@ import {
   computeTrophicLevelLayout,
   computeTrophicLevels,
   elsewhereText,
+  creditDuNoeud,
   focusSubset,
   isEnvNodeId,
   itemsForPreset,
@@ -903,6 +904,9 @@ export function FoodWebGraph({
     return <p className="section-sub">Aucun nœud à afficher.</p>;
   }
 
+  const creditsPhotos = [...new Set(renderedNodes.map(creditDuNoeud).filter(Boolean))].sort(
+    (a, b) => a.localeCompare(b, 'fr'),
+  );
   const transform = `translate(${view.tx}, ${view.ty}) scale(${view.scale})`;
 
   return (
@@ -1244,6 +1248,7 @@ export function FoodWebGraph({
                 circleClass={`pedago-foodweb-graph__node${isEnv ? ' pedago-foodweb-graph__node--env' : ''}${node.outOfScope ? ' pedago-foodweb-graph__node--outside' : ''}${highlighted || focused ? ' highlight' : ''}${dim ? ' dim' : ''}`}
                 emoji={node.emoji || '🌱'}
                 photo={node.photo}
+                photoCredit={creditDuNoeud(node)}
                 dim={dim}
                 showLabel={showLabel}
                 labelClass={`pedago-foodweb-graph__label${dim ? ' dim' : ''}`}
@@ -1321,6 +1326,17 @@ export function FoodWebGraph({
         compact={legendCompact}
         typeLabel={typeLabel === interactionTypeLabel ? null : typeLabel}
       />
+
+      {creditsPhotos.length > 0 ? (
+        <details className="pedago-foodweb-graph__help" data-testid="foodweb-credits">
+          <summary>Crédits des photos</summary>
+          <ul className="pedago-foodweb-graph__hint section-sub">
+            {creditsPhotos.map((credit) => (
+              <li key={credit}>{credit}</li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
 
       <details className="pedago-foodweb-graph__help">
         <summary>Aide : lire et manipuler le graphe</summary>
