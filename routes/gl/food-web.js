@@ -8,6 +8,7 @@ const { requireGlPermission, hasGlPermission } = require('../../middleware/requi
 const { INTERACTION_TYPES_CORE, makeFoodWebStore } = require('../../lib/shared/foodWebCore');
 const { normalizeOptionalString: normalizeBiomeSlug } = require('../../lib/shared/httpHelpers');
 const { logAudit } = require('../../lib/auditLog');
+const { photoLocaleAJour } = require('../../lib/glSpeciesPhoto');
 
 const router = express.Router();
 
@@ -31,10 +32,15 @@ const foodWebStore = makeFoodWebStore(
   },
 );
 
+/**
+ * Un champignon ne fabrique pas sa matière : jamais producteur, même rangé avec la flore (une
+ * mycorhize reçoit ses sucres de la plante). Un lichen, qui abrite une algue, reste producteur.
+ */
 function trophicRoleSql(alias) {
   return `CASE
     WHEN LOWER(COALESCE(${alias}.role_ecologique, '')) LIKE '%décompos%'
       OR LOWER(COALESCE(${alias}.role_ecologique, '')) LIKE '%decompos%' THEN 'decomposeur'
+    WHEN ${alias}.groupe = 'Champignons' THEN 'consommateur'
     WHEN ${alias}.type = 'flore' THEN 'producteur'
     ELSE 'consommateur'
   END`;
@@ -42,13 +48,26 @@ function trophicRoleSql(alias) {
 
 const FOOD_WEB_SELECT = `si.id, si.interaction_type,
                 sf.id AS from_id, sf.nom_commun AS from_name, NULL AS from_emoji,
-                ${trophicRoleSql('sf')} AS from_role,
+                ${trophicRoleSql('sf')} AS from_role, sf.groupe AS from_groupe,
+                sf.photo_url AS from_photo_url, sf.photo_locale AS from_photo_locale,
                 st.id AS to_id, st.nom_commun AS to_name, NULL AS to_emoji,
-                ${trophicRoleSql('st')} AS to_role,
+                ${trophicRoleSql('st')} AS to_role, st.groupe AS to_groupe,
+                st.photo_url AS to_photo_url, st.photo_locale AS to_photo_locale,
                 si.description`;
 
+/** Ligne servie : `from_photo` / `to_photo`, la copie locale à jour ou `null` (jamais la source). */
+function ligneServie(row) {
+  if (!row) return row;
+  const { from_photo_url, from_photo_locale, to_photo_url, to_photo_locale, ...reste } = row;
+  return {
+    ...reste,
+    from_photo: photoLocaleAJour({ photo_url: from_photo_url, photo_locale: from_photo_locale }),
+    to_photo: photoLocaleAJour({ photo_url: to_photo_url, photo_locale: to_photo_locale }),
+  };
+}
+
 async function loadEnrichedInteraction(id) {
-  return queryOne(
+  const row = await queryOne(
     `SELECT ${FOOD_WEB_SELECT}
        FROM gl_species_interactions si
        JOIN gl_species sf ON sf.id = si.from_species_id
@@ -57,6 +76,7 @@ async function loadEnrichedInteraction(id) {
       LIMIT 1`,
     [id],
   );
+  return ligneServie(row);
 }
 
 async function respondFromStoreResult(res, result, successStatus) {
@@ -100,7 +120,7 @@ router.get(
           ORDER BY si.interaction_type ASC, sf.nom_commun ASC, st.nom_commun ASC`,
         [biomeSlug, biomeSlug],
       );
-      return res.json({ biomeSlug, items });
+      return res.json({ biomeSlug, items: items.map(ligneServie) });
     }
 
     const items = await queryAll(
@@ -111,7 +131,7 @@ router.get(
         WHERE ${statutClause}
         ORDER BY si.interaction_type ASC, sf.nom_commun ASC, st.nom_commun ASC`,
     );
-    return res.json({ items });
+    return res.json({ items: items.map(ligneServie) });
   }),
 );
 

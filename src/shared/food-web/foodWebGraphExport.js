@@ -19,6 +19,7 @@ export const EXPORT_STYLE = `
   .pedago-foodweb-graph__band-label{font:600 11px sans-serif;fill:#4b5563}
   .pedago-foodweb-graph__band-rule{stroke:#d7e3da;stroke-width:1;stroke-dasharray:4 4}
   .pedago-foodweb-graph__node-emoji{font:16px sans-serif}
+  .pedago-foodweb-graph__edge-hit,.pedago-foodweb-graph__node-hit{fill:transparent}
 `;
 
 export function download(blob, filename) {
@@ -32,14 +33,66 @@ export function download(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+/** Côté d'une photo incorporée (pastille de 36 px, nette au double et un peu au-delà). */
+const PHOTO_EXPORT_PX = 96;
+
+/** Une photo du graphe, recadrée au carré, en `data:` ; `null` si elle ne se charge pas. */
+function photoEnDonnees(href) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onerror = () => resolve(null);
+    img.onload = () => {
+      try {
+        const cote = Math.min(img.naturalWidth, img.naturalHeight);
+        const canvas = document.createElement('canvas');
+        canvas.width = PHOTO_EXPORT_PX;
+        canvas.height = PHOTO_EXPORT_PX;
+        canvas
+          .getContext('2d')
+          .drawImage(
+            img,
+            (img.naturalWidth - cote) / 2,
+            (img.naturalHeight - cote) / 2,
+            cote,
+            cote,
+            0,
+            0,
+            PHOTO_EXPORT_PX,
+            PHOTO_EXPORT_PX,
+          );
+        resolve(canvas.toDataURL('image/jpeg', 0.85));
+      } catch {
+        // Image d'un autre domaine : le canevas refuse d'être relu.
+        resolve(null);
+      }
+    };
+    img.src = href;
+  });
+}
+
+/**
+ * Photos du graphe prêtes à incorporer : un fichier exporté ne va plus chercher d'image.
+ * @returns {Promise<Map<string, string|null>>} adresse → `data:` (ou `null`)
+ */
+export async function photosDuGraphe(svg) {
+  const adresses = new Set(
+    [...svg.querySelectorAll('[data-fw-photo]')].map((n) => n.getAttribute('href')),
+  );
+  return new Map(
+    await Promise.all([...adresses].map(async (href) => [href, await photoEnDonnees(href)])),
+  );
+}
+
 /**
  * Sérialise le SVG du graphe pour l'export, cadré (pan / zoom neutralisés) et autonome.
  *
  * @param {SVGSVGElement|null} svg
  * @param {{ width: number, height: number }} size
+ * @param {Map<string, string|null>} [photos] `photosDuGraphe` ; une photo sans données est
+ *   remplacée par l'emoji du nœud
  * @returns {string} chaîne vide sans SVG
  */
-export function serializeGraphSvg(svg, { width, height }) {
+export function serializeGraphSvg(svg, { width, height }, photos = new Map()) {
   if (!svg) return '';
   const clone = svg.cloneNode(true);
   clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
@@ -48,22 +101,41 @@ export function serializeGraphSvg(svg, { width, height }) {
   // neutralise pan/zoom pour un export cadré
   const inner = clone.querySelector('[data-fw-viewport]');
   if (inner) inner.setAttribute('transform', 'translate(0,0) scale(1)');
+  for (const image of clone.querySelectorAll('[data-fw-photo]')) {
+    const donnees = photos.get(image.getAttribute('href'));
+    if (donnees) {
+      image.setAttribute('href', donnees);
+    } else {
+      const texte = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      texte.setAttribute('class', 'pedago-foodweb-graph__node-emoji');
+      texte.setAttribute('text-anchor', 'middle');
+      texte.setAttribute('y', '5');
+      texte.textContent = image.getAttribute('data-fw-photo');
+      image.replaceWith(texte);
+    }
+  }
   const style = document.createElement('style');
   style.textContent = EXPORT_STYLE;
   clone.insertBefore(style, clone.firstChild);
   return new window.XMLSerializer().serializeToString(clone);
 }
 
+/** Le graphe sérialisé, photos comprises. Sans photo (ForetMap), rien n'est attendu. */
+async function graphePret(svg, size) {
+  if (!svg?.querySelector('[data-fw-photo]')) return serializeGraphSvg(svg, size);
+  return serializeGraphSvg(svg, size, await photosDuGraphe(svg));
+}
+
 /** Télécharge le graphe en SVG. */
-export function exportGraphSvg(svg, size) {
-  const str = serializeGraphSvg(svg, size);
+export async function exportGraphSvg(svg, size) {
+  const str = await graphePret(svg, size);
   if (!str) return;
   download(new Blob([str], { type: 'image/svg+xml;charset=utf-8' }), 'reseau-trophique.svg');
 }
 
 /** Télécharge le graphe en PNG (double résolution, fond blanc). */
-export function exportGraphPng(svg, size) {
-  const str = serializeGraphSvg(svg, size);
+export async function exportGraphPng(svg, size) {
+  const str = await graphePret(svg, size);
   if (!str) return;
   const scale = 2;
   const img = new Image();

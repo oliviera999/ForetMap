@@ -1,6 +1,7 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { render, fireEvent } from '@testing-library/react';
 import { FoodWebGraph } from '../../../src/shared/food-web/FoodWebGraph.jsx';
+import { serializeGraphSvg } from '../../../src/shared/food-web/foodWebGraphExport.js';
 
 const ENV_ITEM = {
   id: 3,
@@ -510,5 +511,53 @@ describe('FoodWebGraph', () => {
     fireEvent.pointerUp(svg, { pointerId: 2, clientX: 600, clientY: 280 });
     // Lever les doigts d'un pincement ne doit pas enclencher le mode focus.
     expect(queryByText(/Tout afficher/)).toBeNull();
+  });
+});
+
+/** Corrections visuelles G&L, étape 17 : la photo d'une espèce dans son nœud. */
+describe('FoodWebGraph — photos des nœuds', () => {
+  const PHOTO = '/uploads/gl_species/SP0001.webp?s=abc';
+  const AVEC_PHOTO = [{ ...ITEMS[0], from_photo: PHOTO }];
+  const TAILLE = { width: 900, height: 560 };
+
+  test('export : les zones de toucher restent invisibles (elles sortaient en disques noirs)', () => {
+    const { container } = render(<FoodWebGraph items={ITEMS} />);
+    const svg = container.querySelector('svg.pedago-foodweb-graph');
+    const fichier = serializeGraphSvg(svg, TAILLE);
+    for (const zone of ['edge-hit', 'node-hit']) {
+      expect(svg.querySelector(`.pedago-foodweb-graph__${zone}`)).toBeTruthy();
+      expect(fichier).toMatch(new RegExp(`__${zone}[^}]*\\{fill:transparent\\}`));
+    }
+  });
+
+  test('sans photo (ForetMap) : que des emojis, ni image ni découpe', () => {
+    const { container } = render(<FoodWebGraph items={ITEMS} />);
+    expect(container.querySelector('image, clipPath')).toBeNull();
+    expect(container.querySelector('.pedago-foodweb-graph__node-emoji').textContent).toBe('🦊');
+  });
+
+  test('avec photo : une pastille ronde ; si elle n’arrive pas, l’emoji revient', () => {
+    const { container } = render(<FoodWebGraph items={AVEC_PHOTO} variant="gl" />);
+    const image = container.querySelector('[data-fw-node="10"] image');
+    expect(image).toHaveAttribute('href', PHOTO);
+    const decoupe = image.getAttribute('clip-path').match(/#([\w-]+)/)[1];
+    expect(container.querySelectorAll(`clipPath#${decoupe} circle`)).toHaveLength(1);
+    expect(container.querySelector('[data-fw-node="10"] text').textContent).not.toBe('🦊');
+    fireEvent.error(image);
+    expect(container.querySelector('[data-fw-node="10"] image')).toBeNull();
+    expect(container.querySelector('[data-fw-node="10"] text').textContent).toBe('🦊');
+  });
+
+  test('export : photo incorporée, emoji à défaut ; aucune adresse du site dans le fichier', () => {
+    const { container } = render(<FoodWebGraph items={AVEC_PHOTO} variant="gl" />);
+    const svg = container.querySelector('svg.pedago-foodweb-graph');
+    const donnees = 'data:image/jpeg;base64,AAAA';
+    const avec = serializeGraphSvg(svg, TAILLE, new Map([[PHOTO, donnees]]));
+    expect(avec).toContain(donnees);
+    expect(avec).not.toContain('/uploads/');
+    const sans = serializeGraphSvg(svg, TAILLE, new Map([[PHOTO, null]]));
+    expect(sans).not.toContain('<image');
+    expect(sans).not.toContain('/uploads/');
+    expect(sans).toContain('🦊');
   });
 });

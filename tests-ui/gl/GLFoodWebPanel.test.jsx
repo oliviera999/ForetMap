@@ -13,8 +13,11 @@ vi.mock('../../src/gl/services/apiGL.js', () => ({
 }));
 vi.mock('../../src/shared/food-web/FoodWebGraph.jsx', () => ({
   // E28 — le graphe factice expose « Voir la fiche » sur l'espèce 12 (biome « mare »).
-  FoodWebGraph: ({ onOpenPlant }) => (
+  FoodWebGraph: ({ onOpenPlant, items }) => (
     <div data-testid="food-web-graph">
+      <span data-testid="emojis">
+        {items.map((i) => `${i.from_emoji}${i.to_emoji}${i.from_photo || ''}`).join('|')}
+      </span>
       <button type="button" onClick={() => onOpenPlant?.(12)}>
         Voir la fiche
       </button>
@@ -28,6 +31,24 @@ const BIOMES = [
   { slug: 'foret', nom: 'Forêt' },
   { slug: 'mare', nom: 'Mare' },
 ];
+
+test('un nœud sans photo porte l’emoji de son groupe (étape 17)', async () => {
+  apiGLMock.mockImplementation(async (chemin) =>
+    chemin.startsWith('/api/gl/food-web')
+      ? {
+          items: [
+            { id: 1, from_groupe: 'Oiseaux', from_photo: null, to_groupe: 'Annélides' },
+            { id: 2, from_groupe: 'Champignons', from_photo: '/uploads/x.webp', to_groupe: null },
+          ],
+        }
+      : { items: [] },
+  );
+  render(<GLFoodWebPanel biomes={BIOMES} />);
+  await waitFor(() =>
+    expect(screen.getByTestId('emojis')).toHaveTextContent('🐦🪱|🍄/uploads/x.webp'),
+  );
+  apiGLMock.mockImplementation(async () => ({ items: [] }));
+});
 
 describe('GLFoodWebPanel — choix du biome (E18)', () => {
   beforeEach(() => {

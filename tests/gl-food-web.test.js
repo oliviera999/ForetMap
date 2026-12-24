@@ -5,7 +5,10 @@ const { test, before } = require('node:test');
 const assert = require('node:assert');
 const request = require('supertest');
 const { app } = require('../server');
-const { initSchema, execute, queryOne } = require('../database');
+const fs = require('node:fs');
+const path = require('node:path');
+const { initSchema, execute, queryOne, queryAll, splitSqlStatements } = require('../database');
+const { valeurPhotoLocale } = require('../lib/glSpeciesPhoto');
 const { signAuthToken } = require('../middleware/requireTeacher');
 
 const stamp = Date.now();
@@ -166,4 +169,96 @@ test('la vue morte v_gl_food_web n’est pas recréée', async () => {
       WHERE table_schema = DATABASE() AND table_name = 'v_gl_food_web'`,
   );
   assert.strictEqual(Number(views.n), 0);
+});
+
+test('rôles : un champignon rangé avec la flore n’est jamais producteur, un lichen le reste', async () => {
+  const photo = `https://exemple.invalid/${stamp}.jpg`;
+  const semer = async (lettre, groupe, role) => {
+    const code = `SPR${String(stamp).slice(-5)}${lettre}`;
+    const { insertId } = await execute(
+      `INSERT INTO gl_species (species_code, biome_slug, type, groupe, role_ecologique, nom_commun, photo_url, photo_locale, statut, created_at, updated_at)
+       VALUES (?, 'toundra', 'flore', ?, ?, ?, ?, ?, 'actif', NOW(), NOW())`,
+      [
+        code,
+        groupe,
+        role,
+        `${groupe} ${stamp}`,
+        photo,
+        lettre === 'A' ? valeurPhotoLocale(code, photo) : '/uploads/gl_species/vieille.webp?s=0',
+      ],
+    );
+    return { id: insertId, code };
+  };
+  const mycorhize = await semer('A', 'Champignons', 'Symbiose racinaire');
+  const lichen = await semer('B', 'Lichens', 'Pionnier');
+  const pourriture = await semer('C', 'Champignons', 'Décomposeur du bois');
+  for (const cible of [lichen, pourriture]) {
+    await execute(
+      "INSERT INTO gl_species_interactions (from_species_id, to_species_id, interaction_type) VALUES (?, ?, 'symbiose')",
+      [mycorhize.id, cible.id],
+    );
+  }
+  const { body } = await request(app)
+    .get('/api/gl/food-web?biomeSlug=toundra')
+    .set('Authorization', `Bearer ${playerToken}`)
+    .expect(200);
+  const lien = (cible) =>
+    body.items.find((r) => r.from_id === mycorhize.id && r.to_id === cible.id);
+  assert.strictEqual(lien(lichen).from_role, 'consommateur');
+  assert.strictEqual(lien(lichen).to_role, 'producteur');
+  assert.strictEqual(lien(pourriture).to_role, 'decomposeur');
+  // La copie locale à jour, son groupe ; jamais la source ni une copie périmée.
+  assert.strictEqual(lien(lichen).from_groupe, 'Champignons');
+  assert.strictEqual(lien(lichen).from_photo, valeurPhotoLocale(mycorhize.code, photo));
+  assert.strictEqual(lien(lichen).to_photo, null);
+  assert.ok(!('from_photo_url' in lien(lichen)));
+});
+
+test('migration 423 : les doubles de SP0261 partent, la description la plus complète reste', async () => {
+  const glomus = await queryOne("SELECT id FROM gl_species WHERE species_code = 'SP0261'");
+  assert.ok(glomus, 'SP0261 absente');
+  const semer = async (lettre, nom) =>
+    (
+      await execute(
+        `INSERT INTO gl_species (species_code, biome_slug, type, nom_commun, nom_scientifique, statut, created_at, updated_at)
+         VALUES (?, 'toundra', 'flore', ?, 'Planta testa', 'actif', NOW(), NOW())`,
+        [`SPD${String(stamp).slice(-5)}${lettre}`, nom],
+      )
+    ).insertId;
+  const relier = async (cible, description, type = 'symbiose') =>
+    (
+      await execute(
+        'INSERT INTO gl_species_interactions (from_species_id, to_species_id, interaction_type, description) VALUES (?, ?, ?, ?)',
+        [glomus.id, cible, type, description],
+      )
+    ).insertId;
+  const [a1, a2, seule] = [
+    await semer('A', `Jumelle ${stamp}`),
+    await semer('B', `Jumelle ${stamp}`),
+    await semer('C', `Seule ${stamp}`),
+  ];
+  const courte = await relier(a1, 'court');
+  const longue = await relier(a2, 'une description plus complète');
+  const autreType = await relier(a1, 'court', 'nitrification');
+  const sansDouble = await relier(seule, null);
+  const [b1, b2] = [await semer('D', `Paire ${stamp}`), await semer('E', `Paire ${stamp}`)];
+  const ancien = await relier(b1, 'pareil');
+  const recent = await relier(b2, 'pareil');
+  const sql = fs.readFileSync(
+    path.join(__dirname, '../migrations/423_gl_reseau_trophique.sql'),
+    'utf8',
+  );
+  for (let passage = 0; passage < 2; passage += 1) {
+    for (const stmt of splitSqlStatements(sql)) await execute(stmt);
+  }
+  const ids = [courte, longue, autreType, sansDouble, ancien, recent];
+  const restent = await queryAll(
+    `SELECT id FROM gl_species_interactions WHERE id IN (${ids.map(() => '?').join(',')}) ORDER BY id`,
+    ids,
+  );
+  assert.deepStrictEqual(
+    restent.map((r) => r.id),
+    [longue, autreType, sansDouble, ancien],
+  );
+  await execute(`DELETE FROM gl_species WHERE species_code LIKE 'SPD${String(stamp).slice(-5)}%'`);
 });

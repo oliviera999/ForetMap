@@ -3,6 +3,7 @@ import { FoodWebGraph } from '../../shared/food-web/FoodWebGraph.jsx';
 // Les 14 types communs, et non la liste ForetMap : l'ENUM de `gl_species_interactions`
 // ignore les cinq types de la migration 272, et l'API GL les refuse (isolement des produits).
 import { INTERACTION_TYPES_CORE, interactionTypeLabel } from '../../shared/foodWebTypes.js';
+import { emojiDuGroupe } from '../../shared/glGroupeEmoji.js';
 import { apiGL } from '../services/apiGL.js';
 import { GLButton } from './ui/GLButton.jsx';
 import { GLField } from './ui/GLField.jsx';
@@ -13,6 +14,15 @@ function speciesLabel(row) {
   const name = String(row?.nom_commun || '').trim() || `Espèce ${row?.id}`;
   const scientific = String(row?.nom_scientifique || '').trim();
   return scientific ? `${name} (${scientific})` : name;
+}
+
+/** Un nœud G&L sans photo se reconnaît à l'emoji de son groupe. */
+function avecEmojis(row) {
+  return {
+    ...row,
+    from_emoji: row.from_emoji || emojiDuGroupe(row.from_groupe),
+    to_emoji: row.to_emoji || emojiDuGroupe(row.to_groupe),
+  };
 }
 
 export function GLFoodWebPanel({ biomes = [], canManage = false, onOpenSpecies }) {
@@ -41,7 +51,7 @@ export function GLFoodWebPanel({ biomes = [], canManage = false, onOpenSpecies }
     try {
       const params = biomeSlug ? `?biomeSlug=${encodeURIComponent(biomeSlug)}` : '';
       const res = await apiGL(`/api/gl/food-web${params}`);
-      setItems(Array.isArray(res?.items) ? res.items : []);
+      setItems(Array.isArray(res?.items) ? res.items.map(avecEmojis) : []);
     } catch (err) {
       setError(err?.message || 'Réseau introuvable');
       setItems([]);

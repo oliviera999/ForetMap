@@ -32,7 +32,14 @@ import {
   truncateNodeLabel,
 } from './foodWebGraphModel.js';
 import { IconAdd, IconClose, IconFoodweb, IconStats, IconTarget } from '../icons.jsx';
-import { FoodWebEdgeView, FoodWebNodeView, NODE_R, rovingTarget } from './FoodWebGraphElements.jsx';
+import {
+  FoodWebEdgeView,
+  FoodWebNodeView,
+  NODE_R,
+  PHOTO_CLIP_ID,
+  PHOTO_R,
+  rovingTarget,
+} from './FoodWebGraphElements.jsx';
 import {
   LAYOUT_CHAIN,
   LAYOUT_CIRCLE,
@@ -1038,6 +1045,11 @@ export function FoodWebGraph({
         onPointerLeave={onPointerUp}
       >
         <defs>
+          {renderedNodes.some((node) => node.photo) ? (
+            <clipPath id={PHOTO_CLIP_ID}>
+              <circle r={PHOTO_R} />
+            </clipPath>
+          ) : null}
           {INTERACTION_TYPES.map((type) => (
             <marker
               key={type}
@@ -1231,6 +1243,8 @@ export function FoodWebGraph({
                 y={pos.y}
                 circleClass={`pedago-foodweb-graph__node${isEnv ? ' pedago-foodweb-graph__node--env' : ''}${node.outOfScope ? ' pedago-foodweb-graph__node--outside' : ''}${highlighted || focused ? ' highlight' : ''}${dim ? ' dim' : ''}`}
                 emoji={node.emoji || '🌱'}
+                photo={node.photo}
+                dim={dim}
                 showLabel={showLabel}
                 labelClass={`pedago-foodweb-graph__label${dim ? ' dim' : ''}`}
                 labelText={truncateNodeLabel(node.name)}

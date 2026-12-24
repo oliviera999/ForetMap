@@ -174,11 +174,14 @@ export function elsewhereText(elsewhere) {
  * décomposition vers la litière…) sont rattachées à un nœud « environnement »
  * explicite — sans lui, la flèche pointait vers un point vide de la scène.
  *
+ * Une ligne peut porter la photo d'une extrémité (`from_photo` / `to_photo`, G&L) : le nœud reçoit
+ * alors `photo`. Sans elle (ForetMap), la clé est absente.
+ *
  * Un nœud hors périmètre (`outOfScope`) porte `elsewhere` (cartes où il vit, ou `null`).
  */
 export function buildGraphModel(items) {
   const nodeMap = new Map();
-  const ensure = (id, name, emoji, role, inScope, elsewhere) => {
+  const ensure = (id, name, emoji, role, inScope, elsewhere, photo) => {
     if (id == null) return;
     const key = Number(id);
     // `inScope === false` : espèce hors de la zone/carte filtrée, gardée pour ne
@@ -193,6 +196,7 @@ export function buildGraphModel(items) {
         role: role || null,
         outOfScope,
         elsewhere: outOfScope ? elsewhere : null,
+        ...(photo ? { photo } : {}),
       });
       return;
     }
@@ -216,6 +220,7 @@ export function buildGraphModel(items) {
       row.from_role,
       readInScope(row.from_in_scope),
       readElsewhere(row.from_elsewhere),
+      row.from_photo,
     );
     ensure(
       row.to_id,
@@ -224,6 +229,7 @@ export function buildGraphModel(items) {
       row.to_role,
       readInScope(row.to_in_scope),
       readElsewhere(row.to_elsewhere),
+      row.to_photo,
     );
     const oriented = orientInteraction(row.from_id, row.to_id, row.interaction_type);
     const tailId = oriented.tailId == null ? ENV_NODE_ID : oriented.tailId;

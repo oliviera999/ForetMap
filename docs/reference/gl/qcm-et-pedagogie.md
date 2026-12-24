@@ -156,6 +156,9 @@ l'ordre alphabétique, sans classement. Les réseaux se modifient dans les catal
 
 ### À la maison : fiches, biomes, journal
 
+- **Le réseau trophique** (« La nature », « Les espèces ») : qui est mangé par qui, dans un biome. Une espèce y porte sa
+  photo si le site en garde une copie, sinon l'emoji de son groupe (🐦 un oiseau, 🍄 un champignon ou un lichen). Un
+  champignon n'est jamais rangé avec les producteurs : les mycorhizes reçoivent leurs sucres de la plante.
 - **Les fiches d'espèces et les mots du glossaire** (« La nature ») : l'élève les lit et touche « J'ai lu ». La photo d'une fiche est une copie
   gardée sur le site, avec son auteur et sa licence. Une fiche étudiée en entier donne la page suivante d'une petite série, « l'oiseau de Sélène », dans la limite de la semaine ; un mot n'en
   donne pas. Étudier entièrement la fiche d'une espèce liée à une page qui dort donne une **piste** : la page se révèle à la classe (une
