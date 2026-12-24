@@ -14,8 +14,8 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - Chaque espèce montre sa photo en pastille ronde (la copie gardée sur le site), sinon l'**emoji de son groupe**
   (`src/shared/glGroupeEmoji.js`) au lieu d'une même pousse verte pour toutes. Les exports PNG et SVG aussi. Le réseau
   de ForêtMap ne change pas.
-- Une espèce du groupe « Champignons » n'est plus rangée avec les producteurs : les **mycorhizes** reçoivent leurs sucres
-  de la plante, elles sont consommatrices. Les lichens restent producteurs.
+- Une espèce du groupe « Champignons » n'a plus le rôle de producteur : le champignon des **mycorhizes** reçoit ses
+  sucres de la plante, il est consommateur. Les lichens restent producteurs.
 - Migration `423` : les liens des mycorhizes dessinés deux fois ne le sont plus.
 - Le champ « Rechercher une espèce » a le style des autres champs (il était gris sur gris).
 - Export PNG et SVG du réseau (G&L et ForêtMap) : des disques noirs couvraient les flèches, ils ont disparu.
