@@ -140,7 +140,7 @@ async function handleSpellCastRoute(req, res, handler) {
       return res.status(err.status).json({ error: err.message, code: err.code });
     }
     logRouteError(err, req, 'gl.spell_cast');
-    return res.status(500).json({ error: 'Erreur lors du sortilège collaboratif' });
+    return res.status(500).json({ error: 'Erreur lors du sort collaboratif' });
   }
 }
 
@@ -308,17 +308,13 @@ router.post(
           )
         : null;
       if (!evt) {
-        return res
-          .status(500)
-          .json({ error: 'Événement de sortilège introuvable après lancement' });
+        return res.status(500).json({ error: 'Événement de sort introuvable après lancement' });
       }
       const normalized = normalizeEventRow(evt);
       // Sort soumis à validation MJ : pas de débit, brouillon en attente.
       if (pending) {
         if (normalized.eventType !== 'spell_cast_request') {
-          return res
-            .status(500)
-            .json({ error: 'Événement de sortilège incohérent après soumission' });
+          return res.status(500).json({ error: 'Événement de sort incohérent après soumission' });
         }
         emitGlGameEvent(gameId, normalized);
         emitDraftChanged(gameId, { draftId: draft.id, type: 'draft_pending', draft });
@@ -333,7 +329,7 @@ router.post(
       // Badge « Épaule » (sorts d'aide) : hors transaction, jamais bloquant.
       queueGlRewardsForSpellCast(gameId, draftId);
       if (normalized.eventType !== 'spell_cast') {
-        return res.status(500).json({ error: 'Événement de sortilège incohérent après lancement' });
+        return res.status(500).json({ error: 'Événement de sort incohérent après lancement' });
       }
       emitGlGameEvent(gameId, normalized);
       for (const effectEvt of effectEvents || []) if (effectEvt) emitGlGameEvent(gameId, effectEvt);
@@ -351,7 +347,7 @@ router.post(
 );
 
 /**
- * Liste des sortilèges en attente de validation MJ (mode classique). Réservé au staff.
+ * Liste des sorts en attente de validation MJ (mode classique). Réservé au staff.
  */
 router.get('/games/:id/spell-casts/pending', requireGlAuth, async (req, res) => {
   if (!hasGlPermission(req.glAuth, 'gl.game.manage')) {
@@ -364,7 +360,7 @@ router.get('/games/:id/spell-casts/pending', requireGlAuth, async (req, res) => 
 });
 
 /**
- * Résolution MJ d'un sortilège en attente de validation (accept = débit + cast ; reject = annulé).
+ * Résolution MJ d'un sort en attente de validation (accept = débit + cast ; reject = annulé).
  * Réservé au staff disposant de gl.game.manage.
  */
 router.post('/games/:id/spell-casts/drafts/:draftId/resolve', requireGlAuth, async (req, res) => {
@@ -405,7 +401,7 @@ router.post('/games/:id/spell-casts/drafts/:draftId/resolve', requireGlAuth, asy
 });
 
 /**
- * G11 — file des sortilèges lancés dont le MJ n'a pas encore appliqué l'effet.
+ * G11 — file des sorts lancés dont le MJ n'a pas encore appliqué l'effet.
  * Le logiciel n'exécute pas les effets : cette liste est son pense-bête.
  */
 router.get('/games/:id/spell-casts/awaiting-effect', requireGlAuth, async (req, res) => {

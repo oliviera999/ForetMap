@@ -700,9 +700,9 @@ export function GLGameMasterConsole({
       });
       await loadPendingSpellCasts();
       await onReloadGame?.();
-      showSuccess(decision === 'accept' ? 'Sortilège validé.' : 'Sortilège refusé.');
+      showSuccess(decision === 'accept' ? 'Sort validé.' : 'Sort refusé.');
     } catch (err) {
-      showFailure(err.message || 'Résolution du sortilège impossible');
+      showFailure(err.message || 'Résolution du sort impossible');
     } finally {
       setBusy(false);
     }
@@ -758,7 +758,7 @@ export function GLGameMasterConsole({
    */
   function prefillNarrationFromSpell(draft) {
     const spell = draft?.spell || {};
-    const name = String(spell.nom || draft?.spellCode || 'Sortilège').trim();
+    const name = String(spell.nom || draft?.spellCode || 'Sort').trim();
     const emoji = spell.emoji ? `${spell.emoji} ` : '';
     const effect = String(spell.effetDetaille || spell.effetCourt || '').trim();
     setNarration(`${emoji}${name} — ${effect}`.trim());

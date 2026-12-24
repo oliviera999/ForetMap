@@ -149,7 +149,7 @@ function RosterPlayerRow({
         </span>
         {blockedByCasterKind ? (
           <span className="gl-hint gl-spell-cast-roster__blocked">
-            Ne peut pas contribuer à ce sortilège
+            Ne peut pas contribuer à ce sort
           </span>
         ) : null}
       </div>
@@ -221,7 +221,7 @@ export function GLSpellCastRosterSection({
       {casterKindBadge ? (
         <p className="gl-hint gl-spell-cast-panel__caster-kind">
           <span className="gl-badge">{casterKindBadge}</span> Seuls ces joueurs peuvent alimenter le
-          sortilège.
+          sort.
         </p>
       ) : null}
       {draft?.offerte ? (

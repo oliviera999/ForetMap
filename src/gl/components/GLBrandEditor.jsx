@@ -47,7 +47,7 @@ export function GLBrandEditor({ value, onChange, onStatus, disabled = false }) {
         },
         card_spells: {
           imageUrl: String(srcSlots?.card_spells?.imageUrl || '').trim(),
-          title: String(srcSlots?.card_spells?.title || 'Les sortilèges').trim(),
+          title: String(srcSlots?.card_spells?.title || 'Les sorts').trim(),
           tab: 'spells',
           frame: normalizeGlImageFrame(srcSlots?.card_spells?.frame, 'brand-card'),
         },

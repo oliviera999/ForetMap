@@ -147,13 +147,13 @@ export const GL_MJ_TAB = { id: 'mj', label: 'Console du prof', icon: '🎲' };
 /**
  * Vues que la barre d'un élève n'a plus, et que le prof garde, après les cinq onglets : le
  * journal de la partie, les statistiques de la classe, les tutoriels et le catalogue des
- * sortilèges du chapitre (`module` = clé `modules.*` requise).
+ * sorts du chapitre (`module` = clé `modules.*` requise).
  */
 export const GL_STAFF_VIEW_TABS = [
   { id: 'journal', label: 'Journal', icon: '📓', module: 'journalEnabled' },
   { id: 'stats', label: 'Statistiques', icon: '📊' },
   { id: 'tutorials', label: 'Tutoriels', icon: '🎓', module: 'tutorialsEnabled' },
-  { id: 'spells', label: 'Sortilèges', icon: '✨' },
+  { id: 'spells', label: 'Sorts', icon: '✨' },
 ];
 
 /** « Administrer » : à la fin de la barre du prof, une seule entrée pour ce qui se règle hors séance. */

@@ -291,7 +291,7 @@ export function GLSpellCastWizard({
       const amount = Number(value) || 0;
       const quantite = field === 'gems' ? gemmesEnMots(amount) : `${amount} ❤️`;
       const ok = await confirm({
-        message: `Utiliser ${quantite} du solde de ${label} pour ce sortilège ?`,
+        message: `Utiliser ${quantite} du solde de ${label} pour ce sort ?`,
         confirmLabel: 'Utiliser',
       });
       if (!ok) {
@@ -368,8 +368,7 @@ export function GLSpellCastWizard({
   );
   const showFund = step === 'fund' && (spellCast?.draft || fundLoading || spellCast?.busy);
   const isPendingApproval = spellCast?.draft?.status === 'pending_approval';
-  const spellName =
-    spellCast?.draft?.spell?.nom || activeSpell?.nom || activeSpellCode || 'Sortilège';
+  const spellName = spellCast?.draft?.spell?.nom || activeSpell?.nom || activeSpellCode || 'Sort';
   const spellEmoji = spellCast?.draft?.spell?.emoji || activeSpell?.emoji || '✨';
   const spellPicto = { code: activeSpellCode, emoji: spellEmoji };
 
@@ -454,7 +453,7 @@ export function GLSpellCastWizard({
           <p className="gl-spell-cast-panel__pending" role="status">
             {/* Une seule monnaie (M1) : un sort qui ne coûte aucun cœur n'en nomme pas. */}
             {required.hearts > 0
-              ? '⏳ Sortilège envoyé : il part quand le prof l’a vu. Tes gemmes ne bougent pas avant.'
+              ? '⏳ Sort envoyé : il part quand le prof l’a vu. Tes gemmes ne bougent pas avant.'
               : '⏳ Sort envoyé au prof. Les gemmes ne seront débitées qu’après son accord.'}
           </p>
         ) : null}

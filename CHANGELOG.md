@@ -9,6 +9,16 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Modifié — G&L : le compte d'un élève
+
+- **« Mon sac » fermé**, pendant le tour : d'abord le rôle du jour avec son geste (« Aujourd'hui, tu es Secrétaire : tu lis
+  les pages et tu les fais tenir. » ; les deux gestes quand on porte deux rôles), puis les gemmes et « Rejoindre le
+  chemin », puis un sort, seulement s'il sert à cet instant : « Mémoire » se tait si aucune page n'a pâli (champ
+  `aUneCible` de `GET /api/gl/voyageur/me`).
+- **Hors du tour**, le compte d'un élève n'affiche plus la plaque du rôle d'un autre (« Secrétaire, à toi : … »).
+- **« Sort »** partout à l'écran d'un élève, plus « sortilège » ; un test de contenu le vérifie. « En veillée : encore
+  4 pages… » est en minuscule.
+
 ### Modifié — G&L : la console du prof
 
 - « Console MJ » devient **« Console du prof »**.

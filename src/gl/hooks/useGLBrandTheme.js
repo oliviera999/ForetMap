@@ -43,7 +43,7 @@ export const DEFAULT_GL_BRAND = {
     },
     card_spells: {
       imageUrl: '',
-      title: 'Les sortilèges',
+      title: 'Les sorts',
       tab: 'spells',
       frame: normalizeGlImageFrame(null, 'brand-card'),
     },

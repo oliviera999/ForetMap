@@ -280,7 +280,7 @@ describe('GLTopBar', () => {
         'Journal',
         'Statistiques',
         'Tutoriels',
-        'Sortilèges',
+        'Sorts',
         'Administrer',
       ]);
       expect(screen.getByText('🎲')).toHaveClass('gl-tab-icon');

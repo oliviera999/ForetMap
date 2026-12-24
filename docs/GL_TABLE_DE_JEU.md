@@ -187,7 +187,7 @@ l'identifiant d'un sous-onglet ; un regroupement se replie sur son premier sous-
 - **Téléphone** (640 px et moins) : Mon sac, Le chemin, Le carnet en bas ; « Plus » pour La nature
   et La caravane.
 - **Prof** : Console du prof, les cinq onglets, puis les vues qu'il garde seul — Journal,
-  Statistiques, Tutoriels, Sortilèges —, puis « Administrer » (`GL_ADMIN_TAB`), dont Contenus,
+  Statistiques, Tutoriels, Sorts —, puis « Administrer » (`GL_ADMIN_TAB`), dont Contenus,
   Gestion utilisateurs, Gestion mascottes et Réglages plateforme sont les sous-onglets, sous leurs
   identifiants d'avant. Il ne perd aucune vue.
 - **Sessions invitées** (Mode Découverte, vitrine des parents) : leur barre ne change pas ;
@@ -211,7 +211,7 @@ l'accueil de la session.
 | `monde-gl`, `world`                                                                                    | Comprendre le jeu › Le monde                         | idem                        |
 | `rules`, `lore-glossary`                                                                               | Comprendre le jeu › Les règles, Le lexique du voyage | idem                        |
 | `tutorials`                                                                                            | Comprendre le jeu › Les règles                       | son onglet « Tutoriels »    |
-| `spells`                                                                                               | Mon sac (les sorts qui se jouent d'ici y sont)       | son onglet « Sortilèges »   |
+| `spells`                                                                                               | Mon sac (les sorts qui se jouent d'ici y sont)       | son onglet « Sorts »        |
 | `stats`                                                                                                | Mon sac, et « Ma bourse et mes progrès » s'ouvre     | son onglet « Statistiques » |
 | `journal`                                                                                              | Mon sac (« Ce qui change » s'en nourrit)             | son onglet « Journal »      |
 | `biotope`, `biocenose`                                                                                 | La nature › Les biomes, Les espèces                  | idem                        |

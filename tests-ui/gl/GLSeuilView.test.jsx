@@ -225,6 +225,12 @@ describe('GLSeuilView — deux états, un seul écran (lot ecrans-8)', () => {
     expect(sac.querySelectorAll('.gl-seuil-spell')).toHaveLength(1);
     expect(sac.querySelector('[data-spell="seconde_chance"]')).not.toBeNull();
     expect(screen.getByRole('button', { name: 'Lancer' })).toBeEnabled();
+    // L'ordre : la bourse et « Rejoindre le chemin », puis le sort.
+    expect(
+      screen
+        .getByRole('button', { name: 'Rejoindre le chemin' })
+        .compareDocumentPosition(sac.querySelector('[data-spell="seconde_chance"]')),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     // Sa bourse (écran personnel) : 4 gemmes, en jeton de verre.
     const bourseAffichee = screen.getByTestId('gl-seuil-bourse');
     expect(bourseAffichee).toHaveTextContent('4');
@@ -258,6 +264,20 @@ describe('GLSeuilView — deux états, un seul écran (lot ecrans-8)', () => {
 
     await user.click(screen.getByRole('button', { name: 'Rejoindre le chemin' }));
     expect(onNavigateTab).toHaveBeenCalledWith('maps');
+  });
+
+  test('pendant le tour, un sort sans cible à cet instant se tait', async () => {
+    const vue = vueLive();
+    vue.grimoire = vue.grimoire.map((s) =>
+      s.code === 'memoire' ? { ...s, unlocked: true, charged: true, aUneCible: false } : s,
+    );
+    apiGL.mockResolvedValueOnce(vue);
+    render(
+      <GLSeuilView modules={allModules} tour={{ ouvert: true, question: false, gameId: 1 }} />,
+    );
+    const sac = await screen.findByTestId('gl-seuil-sac');
+    expect(sac.querySelector('[data-spell="memoire"]')).toBeNull();
+    expect(sac.querySelector('[data-spell="seconde_chance"]')).not.toBeNull();
   });
 
   test('question en cours : la Loupe seule', async () => {
@@ -538,7 +558,7 @@ describe('GLSeuilView', () => {
     apiGL.mockResolvedValueOnce(makeView());
     render(<GLSeuilView modules={allModules} onNavigateTab={() => {}} />);
     const prochaine = await screen.findByTestId('gl-seuil-prochaine');
-    expect(prochaine).toHaveTextContent('Au niveau 3 : le sortilège 🪶 Mémoire.');
+    expect(prochaine).toHaveTextContent('Au niveau 3 : le sort 🪶 Mémoire.');
     expect(screen.getAllByText(/Au niveau \d+ :/)).toHaveLength(1);
     // Ni puce verrouillée, ni sort fermé, ni geste à venir : rien d'autre n'annonce un niveau.
     const racine = screen.getByTestId('gl-seuil');
@@ -911,7 +931,7 @@ describe('prochaineOuverture', () => {
   test('la chose au niveau requis le plus proche, une seule', () => {
     expect(prochaineOuverture(makeView())).toEqual({
       niveau: 3,
-      chose: 'le sortilège 🪶 Mémoire',
+      chose: 'le sort 🪶 Mémoire',
     });
   });
 
@@ -940,7 +960,7 @@ describe('prochaineOuverture', () => {
         { code: 'c', name: 'Boussole', emoji: '🧭', levelRequired: 7, unlocked: false },
       ],
     });
-    expect(prochaineOuverture(vue)).toEqual({ niveau: 7, chose: 'le sortilège 🧭 Boussole' });
+    expect(prochaineOuverture(vue)).toEqual({ niveau: 7, chose: 'le sort 🧭 Boussole' });
     expect(prochaineOuverture(null)).toBeNull();
     expect(prochaineOuverture(makeView({ grimoire: [], gestures: [] }))).toBeNull();
   });

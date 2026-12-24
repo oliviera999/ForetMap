@@ -6,7 +6,7 @@ import { GLPicto, GL_PICTOS } from './GLPicto.jsx';
 import { GLButton } from './ui/GLButton.jsx';
 
 /**
- * État du sortilège « Loupe » partagé entre toutes les questions ouvertes : une lecture de
+ * État du sort « Loupe » partagé entre toutes les questions ouvertes : une lecture de
  * `/api/gl/voyageur/me` au plus toutes les 60 s, invalidée par un gain ou un lancer.
  * `null` = indisponible (pas un joueur, module éteint, erreur) : le bouton ne s'affiche pas.
  */
@@ -36,7 +36,7 @@ function loadLoupeState() {
 
 /**
  * Bouton « 🔍 Loupe » (S3) : pendant une question, écarte une mauvaise réponse. Ne s'affiche
- * que si le sortilège est ouvert pour ce joueur ; rechargé, il le dit au lieu de disparaître.
+ * que si le sort est ouvert pour ce joueur ; rechargé, il le dit au lieu de disparaître.
  */
 export function GLLoupeButton({ presentationToken, onEliminate, disabled = false }) {
   const [spell, setSpell] = useState(null);
@@ -90,7 +90,7 @@ export function GLLoupeButton({ presentationToken, onEliminate, disabled = false
           size="sm"
           onClick={cast}
           disabled={busy || disabled}
-          title="Sortilège du voyageur : écarte un choix qui n’est pas le bon"
+          title="Sort du voyageur : écarte un choix qui n’est pas le bon"
         >
           <GLPicto {...GL_PICTOS.loupe} /> Loupe
         </GLButton>

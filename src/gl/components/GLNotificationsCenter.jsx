@@ -14,7 +14,7 @@ const GL_CATEGORY_LABELS = Object.freeze({
   game_event: 'Partie',
   chapter: 'Chapitre',
   market: 'Marché',
-  spell: 'Sortilèges',
+  spell: 'Sorts',
   moderation: 'Modération',
   system: 'Système',
 });

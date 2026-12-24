@@ -7,16 +7,28 @@ describe('GLRoleDuJourSac — « Aujourd’hui, tu es… » dans « Mon sac » (
     const api = vi.fn(async () => ({ mesRoles: ['secretaire'] }));
     render(<GLRoleDuJourSac gameId={7} api={api} />);
     expect(await screen.findByTestId('gl-seuil-role-du-jour')).toHaveTextContent(
-      'Aujourd’hui, tu es Secrétaire.',
+      'Aujourd’hui, tu es Secrétaire : tu lis les pages et tu les fais tenir.',
     );
     expect(api).toHaveBeenCalledWith('/api/gl/games/7/tenir/roles-du-jour');
+  });
+
+  test('équipe de quatre : l’Assistante ou l’Assistant lit ses deux gestes', async () => {
+    const roles = ['gestionnaire', 'eclaireur', 'secretaire', 'assistant'];
+    const api = vi.fn(async () => ({
+      mesRoles: ['assistant'],
+      equipes: [{ teamId: 1, roles: roles.map((role, i) => ({ role, playerId: i + 1 })) }],
+    }));
+    render(<GLRoleDuJourSac gameId={7} api={api} />);
+    expect(await screen.findByTestId('gl-seuil-role-du-jour')).toHaveTextContent(
+      'tu réponds à la question, tu sondes et tu proposes les sorts.',
+    );
   });
 
   test('deux rôles ensemble, en formes doubles', async () => {
     const api = vi.fn(async () => ({ mesRoles: ['eclaireur', 'assistant'] }));
     render(<GLRoleDuJourSac gameId={7} api={api} />);
     expect(await screen.findByTestId('gl-seuil-role-du-jour')).toHaveTextContent(
-      'Aujourd’hui, tu es Éclaireuse ou Éclaireur et Assistante ou Assistant.',
+      'Aujourd’hui, tu es Éclaireuse ou Éclaireur et Assistante ou Assistant : tu montres où chercher et tu proposes les sorts.',
     );
   });
 

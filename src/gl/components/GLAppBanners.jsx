@@ -184,7 +184,7 @@ export function GLAppBanners({
 
       {spellRejectedText ? (
         <FixedToast className="fm-toast--turn gl-spell-rejected-toast">
-          Sortilège refusé par le prof : <strong>{spellRejectedText}</strong>.
+          Sort refusé par le prof : <strong>{spellRejectedText}</strong>.
         </FixedToast>
       ) : null}
     </>

@@ -22,7 +22,7 @@ export function GLSpellsView({
 
   return (
     <article className="gl-panel gl-spells-panel gl-grimoire gl-markdown fade-in">
-      <Titre className="gl-spells-panel__title">Sortilèges</Titre>
+      <Titre className="gl-spells-panel__title">Sorts</Titre>
       {brandSlots?.card_spells ? <GLBrandPageBanner slot={brandSlots.card_spells} /> : null}
       {introMarkdown ? (
         <GLGlossaryMarkdown
@@ -36,7 +36,7 @@ export function GLSpellsView({
       {canSpellCast ? (
         <p className="gl-spells-launch-bar">
           <GLButton type="button" onClick={() => onLaunchSpell?.(null)}>
-            Lancer un sortilège
+            Lancer un sort
           </GLButton>
         </p>
       ) : null}

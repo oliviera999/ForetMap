@@ -1309,6 +1309,32 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
       expect(gestesMontres()).toEqual([]);
     });
 
+    test('compte d’un élève hors du tour : ni plaque ni prénom ; tablette et tour ouvert, la plaque', async () => {
+      const lire = { lire: true, tenir: true };
+      const chasse = {
+        carnet: { pages: pagesQuiAttendent('z1'), total: 1, fouilles: { restantes: 0, quota: 2 } },
+        fouilleMode: false,
+        setFouilleMode: vi.fn(),
+        refresh: vi.fn(),
+      };
+      const clos = { round: { number: 1, phase: 'clos' } };
+      const rolesDuJour = [{ playerId: 11, role: 'secretaire', prenom: 'Louise' }];
+      brancher({ ...clos, teams: [{ id: 2, rolesDuJour }] });
+      const { unmount } = render(ecran({ tenir: tenirWith(lire, clos), chasse }));
+      await waitFor(() => expect(gestesMontres()).toContain('lire'));
+      expect(screen.queryByTestId('gl-tenir-plaque-role')).toBeNull();
+      expect(document.body).not.toHaveTextContent('Louise');
+      unmount();
+      const { unmount: fin } = render(
+        ecran({ tenir: tenirWith(lire, clos), chasse, tablette: true }),
+      );
+      expect(await screen.findByTestId('gl-tenir-plaque-role')).toBeInTheDocument();
+      fin();
+      brancher();
+      render(ecran({ tenir: tenirWith({ lancer: true }) }));
+      expect(await screen.findByTestId('gl-tenir-plaque-role')).toBeInTheDocument();
+    });
+
     test('tour terminé, puis aucun tour : la carte le dit, les défis de la Trame restent en puce', async () => {
       brancher({ round: { number: 1, phase: 'clos' } });
       const { rerender } = render(

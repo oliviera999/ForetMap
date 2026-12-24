@@ -86,6 +86,7 @@ passe par `GLSortPrix` (« 2 par case » pour la Progression). Contrôle :
 | le journal de l'élève                         | « ton journal » (« carnet » = Carnet de Sélène seul) |
 | maître du jeu, MJ                             | « le prof » (« le Passeur » en fiction seulement)    |
 | l'histoire du chapitre (onglet, page)         | « Le récit »                                         |
+| sortilège                                     | « sort »                                             |
 
 Restent : dé, case, tour, équipe, carte Job, carte Team Spirit, prof, séance. Jamais « partie »,
 « MJ », « maître du jeu », « statistiques ». Avant la connexion (connexion, lien de classe,

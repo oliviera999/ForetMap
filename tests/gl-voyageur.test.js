@@ -334,6 +334,8 @@ test('Mémoire : rend lisible un feuillet effacé du carnet', async () => {
   const me = await getMe().expect(200);
   assert.ok(me.body.level >= 3, `niveau ${me.body.level}`);
   assert.equal(me.body.regards.loin.points >= 1, true);
+  // Une page a pâli : « Mémoire » dit qu'elle sert maintenant (le sac fermé la montre).
+  assert.equal(me.body.grimoire.find((s) => s.code === 'memoire').aUneCible, true);
 
   const targets = await request(app)
     .get('/api/gl/voyageur/spells/memoire/targets')

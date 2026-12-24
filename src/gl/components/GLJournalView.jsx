@@ -126,8 +126,7 @@ export function GLJournalView({
         <h2>Journal de partie</h2>
 
         <p className="gl-hint">
-          Fil chronologique des actions MJ et des évènements de jeu (déplacements, scores,
-          sortilèges…).
+          Fil chronologique des actions MJ et des évènements de jeu (déplacements, scores, sorts…).
         </p>
       </header>
 

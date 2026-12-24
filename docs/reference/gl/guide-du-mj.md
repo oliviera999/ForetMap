@@ -231,7 +231,7 @@ en jeu » ; en projection pilotée, un toucher les ferme. Sur votre console, un 
 jour » montre les quatre équipes : touchez « Échanger » sur un élève, puis sur un autre de la même équipe, et
 les deux échangent leurs rôles pour ce tour (la séance suivante repart du calcul). Sur la tablette, la plaque dit qui
 porte le rôle du geste (« Gestionnaire, à toi : Inès »), le tiroir « L'équipe » liste les rôles du jour, et « Mon
-sac » d'un élève lui dit « Aujourd'hui, tu es Secrétaire. ». Le prénom, jamais le nom de famille ; rien au journal.
+sac » d'un élève lui dit « Aujourd'hui, tu es Secrétaire : tu lis les pages et tu les fais tenir. ». Le prénom, jamais le nom de famille ; rien au journal.
 
 **La question de case et la sonde.** Juste : l'équipe avance d'une case de plus (de trois si elle est sous le voile) et
 reçoit une sonde ; la carte dit « Sondez le paysage : touchez un dessin. ». La sonde dit « chaud », « tiède » ou

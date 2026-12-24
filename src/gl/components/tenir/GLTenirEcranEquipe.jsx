@@ -553,6 +553,7 @@ export function GLTenirEcranEquipe({
             presence={presence}
             membres={mates}
             rolesDuJour={maVue?.rolesDuJour || null}
+            sansRole={!tablette && !agirPourEquipe && !tourOuvert}
             olu={oluDuMoment}
             cleDeRelecture={cleDeRelecture}
             occupe={occupe}
