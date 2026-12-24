@@ -439,10 +439,10 @@ compte au développement suivant.
 - **Réglages de la plateforme du lycée.** Ce guide décrit les réglages livrés ; la plateforme du lycée en change
   quelques-uns. Dés : tirés par l'application sur les deux
   surfaces (livré : dés physiques au tableau). Sablier du tour : 8 minutes (livré : sans). Marché pendant le tour :
-  fermé (livré : ouvert). Délai après une erreur à une fiche : une heure (livré : aucun). Tutoriels et musique de zone : éteints. Le pack de l'oiseau témoin est
+  fermé (livré : ouvert). Délai après une erreur à une fiche : dix minutes (livré : aucun). Tutoriels et musique de zone : éteints. Le pack de l'oiseau témoin est
   posé.
-- **Une heure d'attente après une erreur.** La règle du jeu veut qu'une erreur ne coûte rien, pas même du temps ; la
-  plateforme du lycée fait attendre une heure avant de retenter une fiche. L'écart est voulu, à juger
+- **Dix minutes d'attente après une erreur.** La règle du jeu veut qu'une erreur ne coûte rien, pas même du temps ; la
+  plateforme du lycée fait attendre dix minutes avant de retenter une fiche. L'écart est voulu, à juger
   en classe ; revenir à zéro est un réglage.
 - **Le sort Relance** est éteint (réglage « Sort Relance ») : aucun écran ne le propose ; le rallumer rouvre l'attente
   « Garder ce jet » après chaque jet. Allumé, un jet qui s'arrête sur une case question attend la décision de

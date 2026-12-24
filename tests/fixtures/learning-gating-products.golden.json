@@ -1192,7 +1192,7 @@
   "gl.ack.R2": {
     "ok": false,
     "status": 403,
-    "error": "Pas encore. Relis la page : tu pourras réessayer dans 48 heures.",
+    "error": "Pas encore. Relis la page : tu pourras réessayer dans 1 j 16 h.",
     "missing_question_codes": [],
     "cooldown": {
       "locked": true,

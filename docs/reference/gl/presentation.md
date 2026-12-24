@@ -169,7 +169,7 @@ recharge la page en ligne.
 ## ⚠️ Points d'attention
 
 - **Réglages de la plateforme du lycée** : ils diffèrent des réglages livrés sur quelques points (dés tirés par l'application partout, sablier du tour de 8 minutes, Marché fermé pendant le tour,
-  une heure d'attente après une erreur à une fiche, tutoriels et musique de zone
+  dix minutes d'attente après une erreur à une fiche, tutoriels et musique de zone
   éteints). Le détail est dans le [guide du maître du jeu](guide-du-mj.md).
 - **Images de la table de jeu** : tant que la médiathèque ne les a pas, les écrans montrent des dessins de repli.
 

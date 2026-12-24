@@ -70,7 +70,7 @@ async function setGating(request, adminToken, value) {
 
 /**
  * Délai de la fiche en « Tenir à deux » : quand la mouture est active, il prime sur
- * `gating.retry_cooldown_hours` (`getGlGatingSiteSettings`). 3600 s = l'heure de la décision.
+ * `gating.retry_cooldown_hours` (`getGlGatingSiteSettings`). 600 s = les dix minutes de `DEC-193`.
  */
 async function setTenirDelay(request, adminToken, seconds) {
   const res = await request.put('/api/gl/admin/settings/gameplay.tenir_delai_fiche_secondes', {
@@ -159,7 +159,7 @@ test.describe('G&L — le récit, « J’ai lu » (DEC-118)', () => {
     createdChapters.push(await useChapter(seeded, 1));
     await setJournalModule(request, seeded.adminToken, true);
     await setGating(request, seeded.adminToken, true);
-    await setTenirDelay(request, seeded.adminToken, 3600);
+    await setTenirDelay(request, seeded.adminToken, 600);
     await routeFakeMedia(page);
     await page.clock.install();
     await page.setViewportSize({ width: 1024, height: 768 });
@@ -174,13 +174,13 @@ test.describe('G&L — le récit, « J’ai lu » (DEC-118)', () => {
     );
     const warning = page.getByTestId('learning-gating-warning');
     await expect(warning).toHaveText(
-      '1 question sur ce que tu viens de lire. Si tu te trompes, tu pourras réessayer dans 1 heure.',
+      '1 question sur ce que tu viens de lire. Si tu te trompes, tu pourras réessayer dans 10 minutes.',
     );
     await page.screenshot({ path: path.join(CAPTURES, 'histoire-p1-1024.png') });
     await warning.scrollIntoViewIfNeeded();
     await page.screenshot({ path: path.join(CAPTURES, 'avertissement-sous-le-bouton.png') });
 
-    // Mauvaise réponse : « Pas encore », la piste, l'heure.
+    // Mauvaise réponse : « Pas encore », la piste, les minutes à attendre.
     await page.getByRole('button', { name: /J['’]ai lu/ }).click();
     await page.getByRole('button', { name: 'Commencer' }).click();
     const first = await readQuestion(page);
@@ -189,19 +189,19 @@ test.describe('G&L — le récit, « J’ai lu » (DEC-118)', () => {
     await expect(page.locator('.learning-gating-quiz__verdict')).toHaveText('Pas encore.');
     await expect(feedback).toContainText(first.q[`feedback_${first.badLetter}`]);
     await expect(page.locator('.learning-gating-quiz__cooldown')).toHaveText(
-      /^Relis le texte : tu pourras réessayer à \d{1,2} h \d{2}\.$/,
+      /^Relis le texte : tu pourras réessayer dans \d{1,2} min\.$/,
     );
     await page.screenshot({ path: path.join(CAPTURES, 'apres-une-mauvaise-reponse.png') });
     await page.getByRole('button', { name: 'Fermer' }).last().click();
 
     // Pendant le délai : la ligne remplace le bouton.
     await expect(page.getByTestId('learning-gating-locked')).toHaveText(
-      /^Pas encore validé\. Tu pourras réessayer à \d{1,2} h \d{2}\.$/,
+      /^Pas encore validé\. Encore \d{1,2} min\.$/,
     );
     await expect(page.getByRole('button', { name: /J['’]ai lu/ })).toHaveCount(0);
     await page.screenshot({ path: path.join(CAPTURES, 'pendant-le-delai.png') });
 
-    // Une heure plus tard : verrou expiré en base, horloge de la page avancée.
+    // Le délai passé : verrou expiré en base, horloge de la page avancée.
     await execute(
       `UPDATE gl_resource_gating_cooldowns
           SET locked_until = DATE_SUB(UTC_TIMESTAMP(), INTERVAL 1 MINUTE)

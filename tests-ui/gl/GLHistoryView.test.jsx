@@ -157,7 +157,7 @@ describe('GLHistoryView — « J’ai lu » selon le lecteur (DEC-118)', () => {
     expect(screen.queryByRole('button', { name: /J['’]ai lu/ })).toBeNull();
   });
 
-  test('pendant le délai : bouton absent, heure de réessai à la place', async () => {
+  test('pendant le délai : bouton absent, le temps qui reste à la place', async () => {
     session.auth = { userType: 'gl_player', userId: '7' };
     session.token = 'jeton';
     const until = new Date(Date.now() + 30 * 60 * 1000);
@@ -173,8 +173,7 @@ describe('GLHistoryView — « J’ai lu » selon le lecteur (DEC-118)', () => {
     };
     render(<GLHistoryView gameState={gameState(1, 'Un récit.')} />);
     const line = await screen.findByTestId('learning-gating-locked');
-    const clock = `${until.getHours()} h ${String(until.getMinutes()).padStart(2, '0')}`;
-    expect(line.textContent).toBe(`Pas encore validé. Tu pourras réessayer à ${clock}.`);
+    expect(line.textContent).toMatch(/^Pas encore validé\. Encore (29|30) min\.$/);
     expect(screen.queryByRole('button', { name: /J['’]ai lu/ })).toBeNull();
   });
 

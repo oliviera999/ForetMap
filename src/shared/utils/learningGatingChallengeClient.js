@@ -5,6 +5,8 @@ import {
   clampCooldownHours,
   cooldownRemainingLabel,
   cooldownRetryHours,
+  cooldownRetryLabel,
+  cooldownRetrySeconds,
   formatHoursLabel,
 } from './cooldownDuration.js';
 import {
@@ -143,6 +145,13 @@ export function cooldownDeadline(cooldown, nowMs = Date.now()) {
   return null;
 }
 
+/** Minutes à attendre, arrondies au supérieur, tant qu'il y en a moins de soixante ; sinon `0`. */
+function minutesRestantes(echeance, nowMs = Date.now()) {
+  const reste = echeance ? echeance.getTime() - nowMs : 0;
+  const minutes = Math.ceil(reste / 60000);
+  return minutes > 0 && minutes < 60 ? minutes : 0;
+}
+
 /**
  * Avertissement visible SOUS le bouton, avant de répondre (G&L).
  * @param {{ resourceType?: string, hours?: number, tolerance?: number, ask?: number }} params
@@ -166,14 +175,20 @@ export function buildGlAckWarning({ resourceType = '', hours = 0, tolerance = 0,
 
 /** Après une mauvaise réponse qui pose le délai (G&L) : l'heure à laquelle réessayer. */
 export function buildGlRetryAtMessage(cooldown) {
-  const clock = formatRetryClock(cooldownDeadline(cooldown));
+  const echeance = cooldownDeadline(cooldown);
+  const minutes = minutesRestantes(echeance);
+  if (minutes) return `Relis le texte : tu pourras réessayer dans ${minutes} min.`;
+  const clock = formatRetryClock(echeance);
   if (!clock) return 'Relis le texte : tu pourras réessayer plus tard.';
   return `Relis le texte : tu pourras réessayer à ${clock}.`;
 }
 
-/** Pendant le délai, sur la page, à la place du bouton (G&L). */
+/** Pendant le délai, sur la page, à la place du bouton (G&L) : « Encore 7 min » (`DEC-193`). */
 export function buildGlLockedPageMessage(cooldown) {
-  const clock = formatRetryClock(cooldownDeadline(cooldown));
+  const echeance = cooldownDeadline(cooldown);
+  const minutes = minutesRestantes(echeance);
+  if (minutes) return `Pas encore validé. Encore ${minutes} min.`;
+  const clock = formatRetryClock(echeance);
   if (!clock) return 'Pas encore validé. Tu pourras réessayer plus tard.';
   return `Pas encore validé. Tu pourras réessayer à ${clock}.`;
 }
@@ -285,6 +300,9 @@ export function buildGatingQuizIntroMessage(
   const verb = n === 1 ? 'sera posée' : 'seront posées';
   const source = retry && typeof retry === 'object' ? retry : null;
   const hours = source ? cooldownRetryHours(source) : clampCooldownHours(retry, 0);
+  // Le délai exact (G&L le sert en secondes), en libellé court et en fraction d'heure.
+  const lockLabel = source ? cooldownRetryLabel(source) : formatHoursLabel(hours);
+  const secondes = cooldownRetrySeconds(source);
   const { left } = readToleranceState(source);
   // Ce que coûte VRAIMENT la prochaine erreur : « une erreur bloque tout » était faux dès
   // qu'une tolérance était réglée, et faux aussi en portée « question seule », où seule la
@@ -294,16 +312,16 @@ export function buildGatingQuizIntroMessage(
   if (isGlVoice(options) && hours <= 0) {
     consequence = 'Si tu te trompes, tu peux réessayer tout de suite.';
   } else if (isGlVoice(options) && left <= 0) {
-    consequence = `Prends ton temps : si tu te trompes, tu pourras réessayer dans ${formatRetryDelayWords(hours)}.`;
+    consequence = `Prends ton temps : si tu te trompes, tu pourras réessayer dans ${formatRetryDelayWords(secondes == null ? hours : secondes / 3600)}.`;
   } else if (hours <= 0) {
     consequence = "Tu pourras réessayer tout de suite en cas d'erreur.";
   } else if (left > 0) {
     consequence =
       left === 1
-        ? `Attention : il te reste 1 erreur possible ; la suivante bloquera ${target} pendant ${formatHoursLabel(hours)}.`
-        : `Attention : il te reste ${left} erreurs possibles ; au-delà, ${target} sera bloquée pendant ${formatHoursLabel(hours)}.`;
+        ? `Attention : il te reste 1 erreur possible ; la suivante bloquera ${target} pendant ${lockLabel}.`
+        : `Attention : il te reste ${left} erreurs possibles ; au-delà, ${target} sera bloquée pendant ${lockLabel}.`;
   } else {
-    consequence = `Attention : une erreur bloquera ${target} pendant ${formatHoursLabel(hours)}.`;
+    consequence = `Attention : une erreur bloquera ${target} pendant ${lockLabel}.`;
   }
   // L'annonce est d'OLU ; la conséquence ne l'est pas. Un avertissement se dit à plat
   // (charte §2.2bis-4) — c'est précisément parce qu'il ne plaisante jamais là-dessus qu'on
@@ -389,7 +407,7 @@ export function buildGatingRules(challenge, options = {}) {
   }
 
   const hours = cooldownRetryHours(challenge);
-  const lockLabel = formatHoursLabel(hours);
+  const lockLabel = cooldownRetryLabel(challenge);
   const questionScoped = isQuestionScopedPolicy(challenge) && hours > 0;
   // En portée « question seule », c'est la QUESTION qui se ferme, pas la validation :
   // annoncer « la validation sera bloquée » contredisait la règle suivante.
@@ -517,13 +535,14 @@ export function buildWrongAnswerNotice(cooldown) {
   if (hours <= 0) return '';
   const { tolerance, left } = readToleranceState(cooldown);
   if (tolerance <= 0) return '';
+  const lockLabel = cooldownRetryLabel(cooldown);
   const target = isQuestionScopedLock(cooldown) ? 'cette question' : 'la validation';
   if (left <= 0) {
-    return `Attention : la prochaine erreur bloquera ${target} pendant ${formatHoursLabel(hours)}.`;
+    return `Attention : la prochaine erreur bloquera ${target} pendant ${lockLabel}.`;
   }
   return left === 1
-    ? `Il te reste 1 erreur possible : la suivante bloquera ${target} pendant ${formatHoursLabel(hours)}.`
-    : `Il te reste ${left} erreurs possibles : au-delà, ${target} sera bloquée pendant ${formatHoursLabel(hours)}.`;
+    ? `Il te reste 1 erreur possible : la suivante bloquera ${target} pendant ${lockLabel}.`
+    : `Il te reste ${left} erreurs possibles : au-delà, ${target} sera bloquée pendant ${lockLabel}.`;
 }
 
 /**

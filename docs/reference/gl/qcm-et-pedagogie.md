@@ -185,8 +185,8 @@ réessayer, la portée du blocage. Ces réglages sont communs avec ForetMap et s
 par fiche.
 
 En partie « Tenir à deux », le délai après une erreur à une fiche ou à l'Histoire suit le réglage « Délai après une
-mauvaise réponse à une fiche » (aucun par défaut) ; il prime sur le délai du conditionnement. Une mauvaise réponse ne
-coûte aucune ressource.
+mauvaise réponse à une fiche » (aucun par défaut), compté en secondes, sans arrondi ; il prime sur le délai du conditionnement. L'écran dit les
+minutes qui restent (« Encore 7 min »). Une mauvaise réponse ne coûte aucune ressource.
 
 Un lien « bloquant » vers une **question désactivée** est enregistré, mais ne bloque rien tant que la question n'est pas
 réactivée : l'écran le dit au moment où l'on crée le lien ou coche « bloquant ».
@@ -200,7 +200,7 @@ restant) ; « Débloquer » lève le verrou aussitôt. L'Histoire d'un chapitre 
 
 ## ⚠️ Points d'attention
 
-- **Une heure d'attente** après une erreur à une fiche ou à l'Histoire sur la plateforme du lycée : la règle veut
+- **Dix minutes d'attente** après une erreur à une fiche ou à l'Histoire sur la plateforme du lycée : la règle veut
   qu'une erreur ne coûte rien, pas même du temps. L'écart est voulu, à juger en classe ; revenir à zéro est un réglage.
 - **Ne pas réimporter les tableurs de juin** (questions des biomes, questions de lore) : ils remettraient d'anciennes
   versions des questions réécrites depuis dans l'application.

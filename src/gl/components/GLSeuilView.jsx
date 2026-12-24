@@ -440,7 +440,7 @@ export function GLSeuilView({
     relire: gemmes,
   });
   // Les sorts du voyageur lancés pendant cette visite : leur carte reste, avec son retour.
-  const [lances, setLances] = useState(() => new Set());
+  const [lances, setLances] = useState(() => new Map());
   // La bourse a bougé (un sort payé depuis l'assistant) : sa suite arrive (Lettre, Mentorat).
   const gemmesVues = useRef(gemmes);
   useEffect(() => {
@@ -520,7 +520,8 @@ export function GLSeuilView({
     'data-testid': 'gl-seuil',
   };
   const lancer = (code, cible) => {
-    setLances((avant) => new Set(avant).add(code));
+    const sort = (data.grimoire || []).find((s) => s.code === code);
+    if (sort) setLances((avant) => new Map(avant).set(code, sort));
     return castSpell(code, cible);
   };
   const cartesDuVoyageur = (liste, onCast = castSpell) =>
@@ -572,7 +573,15 @@ export function GLSeuilView({
   // --- Le sac ouvert, en trois cartes (`DEC-108`) ------------------------------------------------
   const gestesOuverts = (data.gestures || []).filter((g) => g.unlocked);
   // Les sorts du voyageur prêts (et ceux lancés pendant la visite, le temps de lire leur retour).
-  const sortsDuVoyageur = (data.grimoire || []).filter((s) => estPret(s) || lances.has(s.code));
+  // « Seconde chance » quitte le grimoire dès que plus aucune fiche n'attend (`DEC-193`) : sa
+  // carte reste quand même, éteinte, le temps de lire son retour.
+  const grimoire = data.grimoire || [];
+  const sortsDuVoyageur = [
+    ...[...lances.values()]
+      .filter((s) => !grimoire.some((g) => g.code === s.code))
+      .map((s) => ({ ...s, charged: false, usedThisChapter: true })),
+    ...grimoire.filter((s) => estPret(s) || lances.has(s.code)),
+  ];
   // La Consécration en jauge, tant qu'elle n'est pas elle-même dans les sorts qui se lancent.
   const butEnJauge =
     !!data.butDeLAnnee?.nom && !sortsDuSac.some((s) => s.code === data.butDeLAnnee.code);

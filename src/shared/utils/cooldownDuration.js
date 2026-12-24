@@ -74,6 +74,20 @@ export function formatHoursLabel(hours) {
 }
 
 /**
+ * Libellé d'un délai réglé **en secondes** (Gnomes & Licornes, `DEC-193`) : « aucun délai »,
+ * « 10 min », « 1 h », « 1 h 30 ». ForêtMap règle le sien en heures entières (`formatHoursLabel`).
+ */
+export function formatSecondsLabel(seconds) {
+  const s = Math.max(0, Math.trunc(Number(seconds) || 0));
+  if (s <= 0) return 'aucun délai';
+  const minutes = Math.ceil(s / 60);
+  if (minutes < 60) return `${minutes} min`;
+  if (minutes % 60 === 0) return formatHoursLabel(minutes / 60);
+  if (minutes >= 24 * 60) return formatHoursLabel(Math.ceil(minutes / 60));
+  return `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')}`;
+}
+
+/**
  * Libellé d'un temps RESTANT (millisecondes) : « 45 min », « 3 h », « 1 j 2 h ».
  * Arrondi au supérieur pour ne jamais promettre une levée plus tôt que la vraie.
  */
@@ -124,4 +138,26 @@ export function cooldownRetryHours(source) {
     return cooldownRetryHours(source.cooldown);
   }
   return 0;
+}
+
+/**
+ * Délai réglé en secondes, quand le produit le sert ainsi (champ additif de G&L :
+ * `retry_cooldown_seconds` d'un challenge, `retry_seconds` d'un bloc `cooldown`), sinon `null`.
+ */
+export function cooldownRetrySeconds(source) {
+  if (!source || typeof source !== 'object') return null;
+  const direct = source.retry_cooldown_seconds ?? source.retry_seconds;
+  if (direct != null && Number.isFinite(Number(direct))) return Math.max(0, Number(direct));
+  if (source.cooldown && typeof source.cooldown === 'object') {
+    return cooldownRetrySeconds(source.cooldown);
+  }
+  return null;
+}
+
+/** Libellé du délai réglé : en secondes s'il est servi ainsi, sinon en heures entières. */
+export function cooldownRetryLabel(source) {
+  const seconds = cooldownRetrySeconds(source);
+  return seconds != null
+    ? formatSecondsLabel(seconds)
+    : formatHoursLabel(cooldownRetryHours(source));
 }
