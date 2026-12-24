@@ -19,6 +19,7 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   des modules passe d'environ 610 à 460 ms ; à garder seulement si la prod le confirme. `startup.log` donne la durée de
   chargement et l'état du cache.
 - **Diagnostic** : le conseil du verdict `host_idle_stops` ne parle plus d'inactivité ni de ticket à ouvrir.
+
 ### Documentation — la double authentification ne protège pas l'entrée dans Gnomes & Licornes
 
 - Un n3boss ou un administrateur qui l'a activée entre toujours dans le jeu avec son mot de passe seul. Les guides le disent
