@@ -570,7 +570,7 @@ export const DETRITIVORE_LEVEL = 2;
  * Position trophique de chaque espèce, **calculée depuis le graphe affiché**.
  *
  *   niveau(espèce) = 1 + moyenne(niveau de ses proies)
- *   niveau(producteur ou espèce sans proie) = 1
+ *   niveau(producteur, ou ressource mangée sans rôle connu) = 1
  *
  * C'est la position trophique fractionnaire de Levine, « Several measures of
  * trophic structure applicable to complex food webs », J. Theor. Biol. 83(2),
@@ -588,6 +588,10 @@ export const DETRITIVORE_LEVEL = 2;
  *   affichée : la matière morte qu'il mange vaut 1 par convention, et elle manque
  *   souvent au réseau montré (isolement, niveau Collège…). Ses proies affichées
  *   affinent ensuite la valeur comme pour tout consommateur ;
+ * - un **consommateur** mangé sans nourriture affichée part lui aussi du niveau 2 :
+ *   il ne fabrique pas sa matière, sa proie ou sa plante manque seulement au
+ *   réseau montré. Il valait 1, et l'écran rangeait la daphnie ou le bison sous
+ *   « Producteurs » ;
  * - une espèce **sans aucune relation trophique** n'a pas de niveau (« non
  *   déterminé ») plutôt qu'un niveau 1 par défaut ;
  * - la valeur est **fractionnaire** : un omnivore vaut 2,5 et le dit, au lieu
@@ -634,9 +638,10 @@ export function computeTrophicLevels(nodes, edges) {
       continue;
     }
     if (!myPreys || myPreys.length === 0) {
-      // Ressource de base du réseau montré (litière, compost, détritus…) : elle
-      // est mangée sans manger. Sans lien du tout : non déterminé.
-      if (eaten.has(node.id)) levels.set(node.id, 1);
+      // Mangée sans manger : une ressource sans rôle (litière, compost, détritus…)
+      // est la base du réseau montré ; un consommateur est au moins au niveau 2.
+      // Sans lien du tout : non déterminé.
+      if (eaten.has(node.id)) levels.set(node.id, role === 'consommateur' ? 2 : 1);
       continue;
     }
     levels.set(node.id, 2);

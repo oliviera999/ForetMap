@@ -216,6 +216,42 @@ test('rôles : un champignon rangé avec la flore n’est jamais producteur, un 
   assert.strictEqual(lien(lichen).to_photo_credit, null);
 });
 
+test('rôles : le mangeur de matière morte est détritivore, son prédateur reste consommateur', async () => {
+  const semer = async (lettre, role, regime) => {
+    const { insertId } = await execute(
+      `INSERT INTO gl_species (species_code, biome_slug, type, groupe, role_ecologique, regime_alimentaire, nom_commun, statut, created_at, updated_at)
+       VALUES (?, 'toundra', 'faune', 'Insectes', ?, ?, ?, 'actif', NOW(), NOW())`,
+      [`SPM${String(stamp).slice(-5)}${lettre}`, role, regime, `Animal ${lettre} ${stamp}`],
+    );
+    return insertId;
+  };
+  const predateur = await semer('A', 'Prédateur de litière', 'Limaces, vers, débris');
+  const attendus = [
+    [
+      await semer('B', 'Ingénieur du sol profond', 'Litière tirée dans les galeries'),
+      'detritivore',
+    ],
+    [await semer('C', 'Consommateur de bois mort (larves)', 'Larve : bois mort'), 'detritivore'],
+    [await semer('D', 'Ingénieur (sols)', 'Détritivore (bois, herbes mortes)'), 'detritivore'],
+    [await semer('E', 'Charognard', 'Charognard (cadavres)'), 'consommateur'],
+  ];
+  for (const [id] of attendus) {
+    await execute(
+      "INSERT INTO gl_species_interactions (from_species_id, to_species_id, interaction_type) VALUES (?, ?, 'predation')",
+      [predateur, id],
+    );
+  }
+  const { body } = await request(app)
+    .get('/api/gl/food-web?biomeSlug=toundra')
+    .set('Authorization', `Bearer ${playerToken}`)
+    .expect(200);
+  for (const [id, role] of attendus) {
+    const lien = body.items.find((r) => r.from_id === predateur && r.to_id === id);
+    assert.strictEqual(lien.to_role, role);
+    assert.strictEqual(lien.from_role, 'consommateur');
+  }
+});
+
 test('migration 423 : les doubles de SP0261 partent, la description la plus complète reste', async () => {
   const glomus = await queryOne("SELECT id FROM gl_species WHERE species_code = 'SP0261'");
   assert.ok(glomus, 'SP0261 absente');

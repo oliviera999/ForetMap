@@ -35,6 +35,8 @@ const foodWebStore = makeFoodWebStore(
 /**
  * Un champignon ne fabrique pas sa matière : jamais producteur, même rangé avec la flore (une
  * mycorhize reçoit ses sucres de la plante). Un lichen, qui abrite une algue, reste producteur.
+ * Un animal qui mange de la matière morte (lombric, termite, larve de lucane) est détritivore : un
+ * consommateur, montré à côté des décomposeurs. Un « prédateur de litière » n'en est pas un.
  */
 function trophicRoleSql(alias) {
   return `CASE
@@ -42,6 +44,10 @@ function trophicRoleSql(alias) {
       OR LOWER(COALESCE(${alias}.role_ecologique, '')) LIKE '%decompos%' THEN 'decomposeur'
     WHEN ${alias}.groupe = 'Champignons' THEN 'consommateur'
     WHEN ${alias}.type = 'flore' THEN 'producteur'
+    WHEN LOWER(COALESCE(${alias}.role_ecologique, '')) LIKE 'détritivore%'
+      OR LOWER(COALESCE(${alias}.role_ecologique, '')) LIKE '%bois mort%'
+      OR LOWER(COALESCE(${alias}.regime_alimentaire, '')) LIKE 'détritivore%'
+      OR LOWER(COALESCE(${alias}.regime_alimentaire, '')) LIKE 'litière%' THEN 'detritivore'
     ELSE 'consommateur'
   END`;
 }

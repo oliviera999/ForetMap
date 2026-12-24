@@ -17,6 +17,9 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   de ForêtMap ne change pas.
 - Une espèce du groupe « Champignons » n'a plus le rôle de producteur : le champignon des **mycorhizes** reçoit ses
   sucres de la plante, il est consommateur. Les lichens restent producteurs.
+- Un animal dont la nourriture n'est pas dessinée n'est plus rangé sous « **Producteurs** » (daphnie, bison, marmotte…),
+  dans G&L comme dans ForêtMap : il part du niveau des consommateurs, et ses prédateurs montent d'un cran.
+- G&L : lombric, termite, crabe violoniste et larve de lucane sont « **détritivores** », à côté des décomposeurs.
 - Migration `423` : les liens des mycorhizes dessinés deux fois ne le sont plus.
 - Le champ « Rechercher une espèce » a le style des autres champs (il était gris sur gris).
 - Export PNG et SVG du réseau (G&L et ForêtMap) : des disques noirs couvraient les flèches, ils ont disparu.
