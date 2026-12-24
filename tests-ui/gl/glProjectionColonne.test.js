@@ -1,25 +1,25 @@
 import { describe, test, expect } from 'vitest';
 import {
   actionDeLEquipeActive,
-  CASES_A_VENIR_MAX,
-  casesAVenirEnProjection,
-  casesAVenirUtiles,
+  contenuDeLaBande,
   equipeEnsuite,
   QUESTION_HORS_CASE_MAX_MS,
   questionsHorsCaseEnProjection,
-  compteursDEquipe,
+  fouillesDeLEquipeActive,
+  questionDejaTentee,
   equipesQuiSuivent,
   ordreDuTour,
+  pagesALirePar,
   pagesEnAttenteDeLecteur,
   equipesLectrices,
+  indicesPresDuPion,
   sablierDEquipe,
 } from '../../src/gl/utils/glProjectionColonne.js';
-import { tenirCaseEffetSummary } from '../../src/shared/glTenirCaseEffetCore.js';
 
 /**
  * Lot L4b (plan « le tour au tableau », 14/12/2026) — la colonne de la projection : qui joue,
- * quoi faire, qui suit, le sablier de l'équipe, les cases à venir, les pages qui attendent un
- * lecteur. (La phrase d'arrivée, `phraseDArrivee`, est partie au lot case-1 : la carte de la case
+ * quoi faire, qui suit, le sablier de l'équipe, les pages qui attendent un lecteur, et la bande de
+ * lecture (chantier « corrections visuelles »). (La phrase d'arrivée, `phraseDArrivee`, est partie au lot case-1 : la carte de la case
  * la remplace.)
  */
 const T0 = Date.parse('2026-12-14T10:00:00.000Z');
@@ -223,37 +223,47 @@ describe('sablierDEquipe — le sablier de l’équipe active (T7)', () => {
   });
 });
 
-describe('casesAVenirEnProjection — la légende là où elle sert (D4)', () => {
-  test('pastille du tiroir et effet du noyau, case retrouvée par son rang dans le chemin', () => {
-    // Le chemin se trie par `order_index` : l'ordre du tableau ne compte pas.
-    const markers = [
-      { id: 3, label: 'Fils', event_type: 'trame', order_index: 2 },
-      { id: 1, label: 'Départ', event_type: 'start', order_index: 0 },
-      { id: 2, label: 'Brume', event_type: 'souffle', order_index: 1 },
-      { id: 4, label: null, event_type: 'question', order_index: 3 },
-    ];
-    const team = {
-      type: 'gnome',
-      casesAVenir: [
-        { index: 1, label: 'Brume', eventType: 'souffle', tonalite: 'souffle' },
-        { index: 2, label: 'Fils', eventType: 'trame', tonalite: 'trame' },
-        { index: 3, label: null, eventType: 'question', tonalite: null },
-      ],
-    };
-    const cases = casesAVenirEnProjection({ team, markers });
-    expect(cases.map((c) => [c.numero, c.complet, c.symbole])).toEqual([
-      [2, 'Brume', 'GL_symbole_souffle'],
-      [3, 'Fils', 'GL_symbole_trame'],
-      [4, 'Question', 'GL_symbole_question'],
-    ]);
-    expect(cases[0].effet).toBe(tenirCaseEffetSummary(markers[2], 'gnome'));
-    expect(cases[1].effet).toBe(tenirCaseEffetSummary(markers[0], 'gnome'));
-    expect(cases[2].effet).toBe('');
+describe('la bande de lecture — une seule chose, la première vraie (DEC-191)', () => {
+  const betise = { moment: 'erreur' };
+  const ligne = { moment: 'jet' };
+
+  test('indices, puis une ligne d’Olu, puis les pages après le jet, puis la bêtise, puis rien', () => {
+    const tout = { indices: true, ligne, pages: true, aLance: true };
+    expect(contenuDeLaBande(tout)).toBe('indices');
+    expect(contenuDeLaBande({ ...tout, indices: false })).toBe('olu');
+    expect(contenuDeLaBande({ ligne: betise, pages: true, aLance: true })).toBe('pages');
+    expect(contenuDeLaBande({ ligne: betise, pages: true, aLance: false })).toBe('betise');
+    expect(contenuDeLaBande({ ligne: betise, aLance: true })).toBe('betise');
+    expect(contenuDeLaBande({ pages: true, aLance: false })).toBeNull();
+    expect(contenuDeLaBande()).toBeNull();
   });
 
-  test('sans cases à venir ou sans équipe : rien', () => {
-    expect(casesAVenirEnProjection({ team: { casesAVenir: [] }, markers: [] })).toEqual([]);
-    expect(casesAVenirEnProjection()).toEqual([]);
+  test('la bêtise jamais pendant une lecture ; « Lire une page » passe devant Olu', () => {
+    expect(contenuDeLaBande({ ligne: betise, reflexion: true, aLance: true })).toBeNull();
+    expect(contenuDeLaBande({ ligne, pages: true, choixDePage: true, aLance: true })).toBe('pages');
+  });
+
+  test('sans équipe active (tablettes) : les pages quand Olu n’a rien à dire', () => {
+    expect(contenuDeLaBande({ pages: true, aLance: null })).toBe('pages');
+    expect(contenuDeLaBande({ ligne: betise, pages: true, aLance: null })).toBe('betise');
+  });
+
+  test('indicesPresDuPion : dans l’ordre servi, le texte du carnet ; une page trouvée n’y est plus', () => {
+    const carnet = {
+      indicesProches: ['z3', 'z1', 'z2', 'inconnue'],
+      pages: [
+        { zoneKey: 'z1', etat: 'endormie', indice: ' Au pied du géant : à l’ombre ' },
+        { zoneKey: 'z2', etat: 'trouvee', indice: 'Au bord de l’eau' },
+        { zoneKey: 'z3', etat: 'revelee', indice: 'Sous la pierre' },
+      ],
+    };
+    expect(indicesPresDuPion(carnet)).toEqual([
+      { cle: 'z3', texte: 'Sous la pierre' },
+      { cle: 'z1', texte: 'Au pied du géant\u00a0: à l’ombre' },
+    ]);
+    // Rien de servi (tablette, hors jeu) : rien, même si des pages dorment.
+    expect(indicesPresDuPion({ pages: carnet.pages })).toEqual([]);
+    expect(indicesPresDuPion(null)).toEqual([]);
   });
 });
 
@@ -323,39 +333,104 @@ describe('equipesLectrices — qui peut lire une page (projection-3)', () => {
   });
 });
 
-describe('compteursDEquipe — les petits signes sur la pastille (5.2)', () => {
-  test('dés lancés, fouilles restantes servies ; rien hors jeu', () => {
+describe('fouillesDeLEquipeActive — un nombre, là où il sert', () => {
+  test('l’équipe active seule, pendant le jeu ; `null` ailleurs', () => {
+    const round = { ...ROUND, phase: 'jeu', equipeActiveId: 3 };
+    expect(fouillesDeLEquipeActive({ id: 3, fouilles: { restantes: 2 } }, round)).toEqual({
+      n: 2,
+      nom: '2 fouilles restantes',
+    });
+    expect(fouillesDeLEquipeActive({ id: 3, fouilles: { restantes: 1 } }, round).nom).toBe(
+      '1 fouille restante',
+    );
+    expect(fouillesDeLEquipeActive({ id: 4, fouilles: { restantes: 2 } }, round)).toBeNull();
+    expect(fouillesDeLEquipeActive({ id: 3 }, round)).toBeNull();
     expect(
-      compteursDEquipe({ hasRolledDiceThisRound: true, fouilles: { restantes: 2 } }, ROUND),
-    ).toEqual(['dés lancés', '2 fouilles restantes']);
-    expect(compteursDEquipe({ fouilles: { restantes: 1 } }, ROUND)).toEqual(['1 fouille restante']);
-    expect(compteursDEquipe({ hasRolledDiceThisRound: true }, ROUND)).toEqual(['dés lancés']);
-    expect(compteursDEquipe({ hasRolledDiceThisRound: false }, ROUND)).toEqual([]);
+      fouillesDeLEquipeActive(
+        { id: 3, fouilles: { restantes: 2 } },
+        { ...round, phase: 'souffle' },
+      ),
+    ).toBeNull();
+  });
+});
+
+describe('la consigne dit la question due (chantier « corrections visuelles »)', () => {
+  const round = {
+    number: 3,
+    phase: 'jeu',
+    equipeActiveId: 3,
+    questionsEnAttente: [{ teamId: 3, markerId: 40 }],
+  };
+  const team = { id: 3, name: 'Licornes A', hasRolledDiceThisRound: true };
+  const pasEncore = {
+    id: 9,
+    eventType: 'pas_encore',
+    teamId: 3,
+    payload: { kind: 'case', markerId: 40, roundNumber: 3 },
+  };
+
+  test('due, pas encore posée : « répondez à la question », avant les fouilles', () => {
     expect(
-      compteursDEquipe({ hasRolledDiceThisRound: true }, { ...ROUND, phase: 'souffle' }),
-    ).toEqual([]);
+      actionDeLEquipeActive({ round, team: { ...team, fouilles: { restantes: 2 } } }).texte,
+    ).toBe('Licornes A : répondez à la question');
+  });
+
+  test('déjà tentée : les fouilles d’abord, puis de nouveau la question', () => {
+    const events = [pasEncore];
+    expect(
+      actionDeLEquipeActive({ round, events, team: { ...team, fouilles: { restantes: 2 } } }).texte,
+    ).toBe('Licornes A : fouillez le paysage');
+    expect(
+      actionDeLEquipeActive({ round, events, team: { ...team, fouilles: { restantes: 0 } } }).texte,
+    ).toBe('Licornes A : répondez à la question');
+  });
+
+  test('« lisez une page » quand il ne reste que ce geste', () => {
+    const calme = { ...round, questionsEnAttente: [] };
+    const dire = (restantes, pagesALire) =>
+      actionDeLEquipeActive({
+        round: calme,
+        pagesALire,
+        team: { ...team, fouilles: { restantes } },
+      }).texte;
+    expect(dire(1, 2)).toBe('Licornes A : fouillez le paysage');
+    expect(dire(0, 2)).toBe('Licornes A : lisez une page');
+    expect(dire(0, 0)).not.toContain('lisez');
+  });
+
+  test('pagesALirePar : les pages de l’autre peuple, « tenir » ouvert', () => {
+    const carnet = {
+      pages: [
+        { zoneKey: 'a', etat: 'trouvee', attendUnLecteur: true, trouveePar: { type: 'gnome' } },
+        { zoneKey: 'b', etat: 'trouvee', attendUnLecteur: true, trouveePar: { type: 'licorne' } },
+        { zoneKey: 'c', etat: 'trouvee', attendUnLecteur: false, trouveePar: { type: 'gnome' } },
+      ],
+    };
+    const cles = (type) => pagesALirePar({ carnet, team: { type } }).map((p) => p.zoneKey);
+    expect(cles('licorne')).toEqual(['a']);
+    expect(cles('gnome')).toEqual(['b']);
+    expect(pagesALirePar({ carnet, team: null })).toEqual([]);
+  });
+
+  test('questionDejaTentee : la même case, la même équipe, le même tour', () => {
+    const question = round.questionsEnAttente[0];
+    expect(questionDejaTentee({ round, events: [pasEncore], question })).toBe(true);
+    expect(
+      questionDejaTentee({ round: { ...round, number: 4 }, events: [pasEncore], question }),
+    ).toBe(false);
+    expect(questionDejaTentee({ round, events: [{ ...pasEncore, teamId: 5 }], question })).toBe(
+      false,
+    );
+    expect(questionDejaTentee({ round, events: [pasEncore], question: null })).toBe(false);
   });
 });
 
 /**
  * Lot projection-4 (chantier « projection », 16/12/2026) — la colonne « le plateau d'abord » :
- * les cases à venir utiles, la mention « ensuite », et les questions de zone ou de lecture lues
+ * la mention « ensuite », et les questions de zone ou de lecture lues
  * dans le journal pour le flou en lecture seule (`DEC-141`).
  */
 describe('projection-4 — colonne et flou en lecture seule', () => {
-  test('casesAVenirUtiles : à effet ou à symbole, jamais une simple étape ; cinq au plus', () => {
-    const cases = [
-      { cle: 'a', symbole: 'GL_symbole_etape', effet: '' },
-      { cle: 'b', symbole: 'GL_symbole_etape', effet: 'Avancez de 2 cases.' },
-      { cle: 'c', symbole: 'GL_symbole_question', effet: '' },
-      ...Array.from({ length: 6 }, (_, i) => ({ cle: `s${i}`, symbole: 'GL_symbole_souffle' })),
-    ];
-    const utiles = casesAVenirUtiles(cases);
-    expect(CASES_A_VENIR_MAX).toBe(5);
-    expect(utiles.map((c) => c.cle)).toEqual(['b', 'c', 's0', 's1', 's2']);
-    expect(casesAVenirUtiles(null)).toEqual([]);
-  });
-
   test('equipeEnsuite : l’équipe qui joue après l’active ; personne après la dernière', () => {
     const teams = [
       { id: 3, name: 'Licornes A' },

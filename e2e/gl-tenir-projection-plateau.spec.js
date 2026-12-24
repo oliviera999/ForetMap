@@ -14,8 +14,9 @@ const { servirPlateau } = require('./fixtures/gl-plateau.fixture');
 //    une question de zone posée sur une tablette, le plateau se floute sous une carte neutre,
 //    jamais l'énoncé ; à la clôture, la carte « À la prochaine séance » sans moment fort dessus.
 // 2. Pilotée (surface tableau, compte du prof dans ce navigateur) : les gestes de l'équipe font
-//    1,2 fois le corps au moins ; pendant la fouille, « Les indices de {équipe} » dans la colonne,
-//    autant que de pages qui dorment encore ; à la fin de la fouille, la liste part ; le bouton
+//    1,2 fois le corps au moins ; pendant la fouille, les indices des pages les plus proches du
+//    pion (trois au plus, DEC-191) dans la bande sous le plateau, tels que le serveur les choisit ;
+//    à la fin de la fouille, ils partent ; le bouton
 //    « Tenir » d'une question de lecture reste dans la fenêtre.
 //
 // Captures : docs/captures/gl-projection/projection-4/<écran>-<largeur>x<hauteur>.png.
@@ -96,7 +97,7 @@ async function mesures(page) {
 }
 
 /** Les contrats de l'écran, à chaque taille (étape 1, étape 4, `DEC-139`). */
-function verifier(m, taille, { plateau = true } = {}) {
+function verifier(m, taille, { plateau = true, part: partMin = 0.5 } = {}) {
   const nom = nomTaille(taille);
   expect(m.page.h, `${nom} : la page ne défile pas`).toBeLessThanOrEqual(m.vue.h);
   expect(m.page.w, `${nom} : rien ne déborde en largeur`).toBeLessThanOrEqual(m.vue.w);
@@ -113,10 +114,16 @@ function verifier(m, taille, { plateau = true } = {}) {
     const part = (m.plateau.w * m.plateau.h) / (m.vue.w * m.vue.h);
     expect(
       part,
-      `${nom} : la peinture couvre la moitié de l'écran au moins`,
-    ).toBeGreaterThanOrEqual(0.5);
+      `${nom} : la peinture couvre ${partMin * 100} % de l'écran au moins`,
+    ).toBeGreaterThanOrEqual(partMin);
   }
 }
+
+/**
+ * Projection pilotée : le plateau cède jusqu'à 6 % de sa hauteur à la bande de lecture, d'un coup,
+ * au montage (chantier « corrections visuelles », étape 1). Sa taille ne change pas ensuite.
+ */
+const PILOTEE = { part: 0.47 };
 
 /** Mesure et capture l'écran aux quatre tailles ; rend la boîte du plateau à chaque taille. */
 async function auxQuatreTailles(page, nom, opts = {}) {
@@ -313,7 +320,7 @@ test.describe('GL — projection-4 : le plateau d’abord', () => {
     await expect(
       page.getByTestId('gl-projection-outils').getByTestId('gl-projection-interrupteur'),
     ).toBeVisible();
-    const avant = await auxQuatreTailles(page, 'pilotee-tour-ouvert');
+    const avant = await auxQuatreTailles(page, 'pilotee-tour-ouvert', PILOTEE);
 
     // Le jet (1 + 2) : Licornes A s'arrête sur une étape, sans question.
     await page.setViewportSize(TAILLES[3]);
@@ -327,7 +334,7 @@ test.describe('GL — projection-4 : le plateau d’abord', () => {
       .toMatchObject({ pathIndex: 3, hasRolledDiceThisRound: true });
     const fouiller = commande.locator('button[data-geste="fouiller"]');
     await expect(fouiller).toBeVisible({ timeout: 40_000 });
-    const apres = await auxQuatreTailles(page, 'pilotee-jet');
+    const apres = await auxQuatreTailles(page, 'pilotee-jet', PILOTEE);
     for (const taille of TAILLES) {
       memeBoite(avant[nomTaille(taille)], apres[nomTaille(taille)], nomTaille(taille));
       await page.setViewportSize(taille);
@@ -350,40 +357,39 @@ test.describe('GL — projection-4 : le plateau d’abord', () => {
       }
     }
 
-    // « Pages à faire tenir » se touche dans l'étage élastique, après le jet.
-    await expect(page.getByTestId('gl-projection-elastique')).toHaveAttribute(
-      'data-sorte',
-      'pages',
-      {
-        timeout: 20_000,
-      },
-    );
+    // « Pages à faire tenir » se touche dans la bande, après le jet (une ligne d'Olu passe devant,
+    // le temps d'être lue).
+    const bande = page.getByTestId('gl-projection-sous');
+    await expect(bande.getByTestId('gl-projection-pages-en-attente')).toBeVisible({
+      timeout: 40_000,
+    });
 
-    // --- La fouille : les indices de l'équipe active, autant que de pages qui dorment ------
+    // --- La fouille : les indices servis, les plus proches du pion (trois au plus) ----------
     const carnet = await (await request.get(api('/chasse'), { headers: prof })).json();
-    const attendus = (carnet.pages || []).filter(
-      (p) =>
-        ['endormie', 'revelee'].includes(String(p.etat || 'endormie')) &&
-        String(p.indice || '').trim(),
-    ).length;
+    const attendus = (carnet.indicesProches || []).length;
     expect(attendus).toBeGreaterThan(0);
+    expect(attendus).toBeLessThanOrEqual(3);
     await page.setViewportSize(TAILLES[3]);
     await fouiller.click();
-    const indices = page.getByTestId('gl-projection-indices');
+    const indices = bande.getByTestId('gl-projection-indices');
     await expect(indices).toBeVisible({ timeout: 20_000 });
-    await expect(indices.getByRole('heading')).toHaveText(`Les indices de ${licornesA.name}`);
+    await expect(indices.getByRole('heading')).toHaveText(
+      ['Le dernier indice', 'Deux indices près de votre pion', 'Trois indices près de votre pion'][
+        attendus - 1
+      ],
+    );
     await expect(indices.getByTestId('gl-projection-indice')).toHaveCount(attendus);
     await expect(page.getByTestId('gl-projection-board')).toHaveAttribute('data-armee', 'fouille');
-    await auxQuatreTailles(page, 'pilotee-fouille');
+    await auxQuatreTailles(page, 'pilotee-fouille', PILOTEE);
     await expect(projection).not.toContainText(INTERDITS);
-    // Fin de la fouille : la liste part.
+    // Fin de la fouille : les indices partent.
     await page.setViewportSize(TAILLES[3]);
     await page.getByRole('button', { name: 'Arrêter de fouiller' }).click();
     await expect(indices).toHaveCount(0, { timeout: 20_000 });
 
     // --- La lecture d'une page : « Tenir » reste dans la fenêtre ------------------------------
     const aLire = page.getByTestId('gl-projection-page-a-lire');
-    await expect(aLire).toBeVisible({ timeout: 20_000 });
+    await expect(aLire).toBeVisible({ timeout: 40_000 });
     await aLire.click();
     await page
       .getByTestId('gl-projection-lecteurs')

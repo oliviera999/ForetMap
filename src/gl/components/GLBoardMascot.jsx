@@ -145,6 +145,8 @@ export function GLBoardMascot({
   mien = false,
   /** Figurine : taille minimale, en px (7 % de la largeur du plateau). */
   tailleMinPx = 0,
+  /** Plusieurs pions sur la case : l'écart de celui-ci (`eventailDesPions`), ou `null`. */
+  eventail = null,
 }) {
   const animationState = useMemo(() => {
     // L'état transitoire (déclenché par `triggerTransient`) peut être un état personnalisé
@@ -189,6 +191,7 @@ export function GLBoardMascot({
       ...(figurine && tailleMinPx > 0
         ? { '--gl-figurine-min': `${Math.round(tailleMinPx)}px` }
         : {}),
+      ...(eventail ? { '--gl-eventail-x': eventail.x, '--gl-eventail-y': eventail.y } : {}),
     },
     'data-team-id': team.id,
     'data-gl-board-mascot': '',

@@ -1,38 +1,38 @@
-import { indicesQuiDorment } from '../../../utils/glTenirMoment.js';
+import { indicesPresDuPion } from '../../../utils/glProjectionColonne.js';
 
-/** Titre de la liste, au tableau (`DEC-148`). */
-export const titreDesIndices = (equipe) => `Les indices de ${equipe}`;
+/** Titre de la bande selon le nombre d'indices (`DEC-191`). */
+export const titreDesIndices = (n) =>
+  n > 2
+    ? 'Trois indices près de votre pion'
+    : n === 2
+      ? 'Deux indices près de votre pion'
+      : 'Le dernier indice';
 
 /**
- * Projection pilotée, surface tableau — les indices de l'équipe active pendant sa fouille ou sa
- * sonde (lot projection-4, étape 11, `DEC-148`) : au tableau, les équipes n'ont pas forcément de
- * tablette (`DEC-143`) ; sans eux, « lisez un indice, puis touchez le paysage » ne se jouerait
- * pas. La même liste que la carte du moment de la tablette (`DEC-106`) : les indices des pages qui
- * dorment encore, numérotés dans l'ordre du carnet, texte entier (`indicesQuiDorment`). Aucun
- * polygone, aucune zone, aucun « chaud / froid ». La colonne la coupe en fondu si elle est trop
- * longue ; rien ne défile.
+ * Projection pilotée, surface tableau — les indices des pages les plus proches du pion pendant la
+ * fouille ou la sonde de l'équipe active (`DEC-191`, complète `DEC-148`) : trois colonnes dans la
+ * bande sous le plateau, texte entier, sans numéro (ce n'est ni un ordre, ni une liste à finir :
+ * on fouille toujours partout). Le serveur choisit (`carnet.indicesProches`) ; aucun polygone,
+ * aucune zone, aucun « chaud / froid ». La tablette et le compte gardent la liste entière.
  *
- * La vue ne la monte qu'en surface tableau, projection pilotée, pendant la fouille ou la sonde ;
- * en lecture seule, D7 tient (aucun indice au tableau).
+ * La vue ne la monte qu'en projection pilotée, pendant la fouille ou la sonde ; en lecture seule,
+ * D7 tient (aucun indice au tableau).
  *
- * @param {object} p
- * @param {{ pages?: Array<object> }|null} p.carnet `GET /chasse`
- * @param {string} p.equipe nom de l'équipe active
+ * @param {{ carnet: { pages?: Array<object>, indicesProches?: string[] }|null }} p `GET /chasse`
  */
-export function GLProjectionIndices({ carnet = null, equipe = '' }) {
-  const indices = indicesQuiDorment(carnet);
+export function GLProjectionIndices({ carnet = null }) {
+  const indices = indicesPresDuPion(carnet);
   if (!indices.length) return null;
   return (
     <section className="gl-projection__indices" data-testid="gl-projection-indices">
-      <h2>{titreDesIndices(equipe)}</h2>
-      <ol className="gl-projection__indices-liste">
+      <h2>{titreDesIndices(indices.length)}</h2>
+      <ul className="gl-projection__indices-liste" data-nombre={indices.length}>
         {indices.map((i) => (
           <li key={i.cle} className="gl-projection__indice" data-testid="gl-projection-indice">
-            <span className="gl-projection__indice-numero">{i.numero}</span>
-            <span className="gl-projection__indice-texte">{i.texte}</span>
+            {i.texte}
           </li>
         ))}
-      </ol>
+      </ul>
     </section>
   );
 }

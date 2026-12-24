@@ -137,9 +137,11 @@ L'écran suit le tour tout seul. Si la connexion tombe, l'icône « Relire l'éc
 « Copier le lien » le copie pour un autre poste (l'adresse complète s'affiche au survol). Au vidéoprojecteur, plein
 écran, **le plateau d'abord** : il garde la même taille tout le tour, et la projection est faite pour un
 vidéoprojecteur qui n'est pas en HD (1 024 × 768 et 1 280 × 800 d'abord). Au-dessus du plateau, un bandeau d'une ligne
-(« Tour 2 · À vous de jouer », ce que l'équipe active doit faire, « voile : case 9 », le sablier) ; dessous, Olu seul,
-sur deux lignes, avec l'erreur du jour sous « La bêtise du jour » ; à droite (en bas sur un écran 4:3), les équipes
-dans l'ordre du tour (la suivante porte « ensuite »), les cases à venir ou les pages à faire tenir, la Lumière, et
+(« Tour 2 · À vous de jouer », ce que l'équipe active doit faire, « voile : case 9 », le sablier) ; dessous, **la bande
+de lecture**, qui montre une seule chose à la fois : les trois indices près du pion pendant une fouille au tableau,
+une ligne d'Olu, « Pages à faire tenir » après le jet, ou « La bêtise du jour » avec « Qui l'a trouvée ? » ; à droite
+(en bas sur un écran 4:3), les équipes dans l'ordre du tour, une ligne chacune (un pictogramme dit « sous le voile »
+ou « un seul dé »), la Lumière, et
 les pages de la caravane en jetons (pointillé : elle dort ; vert : trouvée ; bleu : tenue ; gris : pâlie ; le liseré
 dit l'équipe qui l'a trouvée ; un trait blanc marque une page tenue, un pointillé doré une page révélée par une piste ; la
 légende est sur « À la prochaine séance » et au camp). « Activer le son », l'interrupteur et le bouton de la page du jour sont en petit, tout
@@ -167,16 +169,19 @@ retient ce qui a été montré, et une page lue jusqu'au bout devient « Lue par
 un autre ordinateur, elle se contente de ne pas rejouer sur ce poste.
 
 **Au tableau, la projection montre tout le tour de l'équipe active** : ce qu'elle doit faire (« Licornes A : lancez les
-dés »), l'équipe qui suit (« ensuite ») et le sablier de l'équipe, les dés qui roulent puis l'addition, les cases à
-venir avec leur effet, le verdict d'une question (« bonne réponse ! » ou « pas encore ») et son retour, la péripétie
-en plein écran, les commentaires d'Olu, les pages à faire tenir ; **pendant sa fouille, ses indices** (« Les indices
-de Licornes A », les pages qui dorment encore, numérotées), pour une classe qui joue sans tablettes ; ils partent à la
-fin de la fouille ; les plumes des fouilles ont un
+dés »), l'équipe qui suit et le sablier de l'équipe, les dés qui roulent puis l'addition, le verdict d'une question (« bonne réponse ! » ou « pas encore ») et son retour, la péripétie
+en plein écran, les commentaires d'Olu, les pages à faire tenir ; **pendant sa fouille, trois indices**
+(« Trois indices près de votre pion »), pour une classe qui joue sans tablettes : ceux des pages les plus proches du
+pion. L'équipe peut fouiller partout ; les indices partent à la fin de la fouille ; les plumes des fouilles ont un
 halo de couleur (bleu froid, orangé tiède, rouge-or chaud, or une page), celles des tours passés sont plus petites.
 **Ouverte dans un onglet de votre poste** (écran étendu), la projection est **jouable** pour l'équipe qui a la main :
-lancer, répondre, sonder, fouiller, passer une péripétie, « Nous avons fini » (la main passe à l'équipe suivante), et
-faire lire une page à une équipe de l'autre peuple (toucher la page dans « Pages à faire tenir ») ; au-dessus du geste,
-la carte Job du rôle qui agit et son nom (« Gestionnaire »). En simple affichage, l'équipe active porte la petite
+lancer, répondre, sonder, fouiller, **lire une page** trouvée par l'autre peuple (« Lire une page » ; s'il y en a
+plusieurs, on touche un titre sous le plateau), passer une péripétie, « Nous avons fini » (la main passe à l'équipe
+suivante). Une page que l'équipe ne peut pas lire elle-même se touche toujours dans « Pages à faire tenir », puis on
+choisit l'équipe. Avec chaque geste, la carte Job du rôle qui agit, son nom (« Gestionnaire ») et le prénom de l'élève
+qui le porte. Quand les sorts sont ouverts, une petite ligne rappelle à la ou au responsable des sorts de vous le dire :
+un sort se lance toujours depuis votre poste. Si vous rechargez la projection pendant une question, « Reprendre la
+question » la présente de nouveau. En simple affichage, l'équipe active porte la petite
 carte Job du geste qui l'attend. Les boutons de la
 projection sont en haut de la colonne de droite (à droite de la bande basse sur un écran 4:3) : le plateau se touche en
 entier. **Vos gestes** y sont aussi, en appui long d'une seconde (« Maintenir une seconde ») : « Ouvrir le tour », « À

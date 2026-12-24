@@ -591,9 +591,10 @@
     inset 0 0 0 1px var(--gl-reflet),
     var(--gl-ombre-carte);
 }
-.gl-projection.gl-table:not(.gl-projection--carte)
-  .gl-projection__cote
-  > :is(.gl-projection__elastique, .gl-projection__etat),
+.gl-projection.gl-table:not(.gl-projection--carte) .gl-projection__cote > .gl-projection__etat,
+.gl-projection.gl-table
+  .gl-projection__sous
+  > :is(.gl-projection__indices, .gl-projection__attente),
 .gl-projection.gl-table .gl-projection__question,
 .gl-projection.gl-table .gl-projection__neutre,
 .gl-projection.gl-table .gl-projection__parchemin {
@@ -1028,7 +1029,10 @@
 }
 .gl-projection.gl-table[data-biome]:not(.gl-projection--carte)
   .gl-projection__cote
-  > :is(.gl-projection__elastique, .gl-projection__etat),
+  > .gl-projection__etat,
+.gl-projection.gl-table[data-biome]
+  .gl-projection__sous
+  > :is(.gl-projection__indices, .gl-projection__attente),
 .gl-projection.gl-table[data-biome] .gl-projection__question,
 .gl-projection.gl-table[data-biome] .gl-projection__neutre,
 .gl-projection.gl-table[data-biome] .gl-projection__parchemin {

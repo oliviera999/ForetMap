@@ -485,14 +485,20 @@ change (`docs/API.md` inchangé).
   ordre répondre, lancer, sonder, fouiller ; une question déjà tentée passe en dernier).
   « Lancer les dés » (deux cubes dessinés ; en dés physiques, la saisie des faces) ;
   « Répondre à la question » : la question est **présentée par la projection** et ses choix se
-  touchent sur toute leur ligne (`GLTenirQuestionCard`). Une question présentée par la console
-  reste en **lecture seule** sur la projection : son jeton de présentation n'existe que sur la
-  console (`markers/:id/present-question` le rend à l'appelant seul ; l'évènement
-  `marker_question_presented` ne porte ni le jeton ni la bonne réponse). La sonde arme le
+  touchent sur toute leur ligne (`GLTenirQuestionCard`). Le jeton de présentation n'existe que
+  sur l'écran qui a posé la question (`markers/:id/present-question` le rend à l'appelant seul ;
+  l'évènement `marker_question_presented` ne porte ni le jeton ni la bonne réponse) : une question
+  posée que la commande ne tient pas (projection rechargée, question de la console) donne
+  **« Reprendre la question »**, qui la présente de nouveau, après `REPRISE_APRES_MS`. La sonde arme le
   plateau projeté d'elle-même (« Sondez le paysage : touchez un dessin. ») ; « Fouiller » l'arme,
   « Arrêter de fouiller » le désarme ; la question d'une page qui dort s'ouvre sur la projection.
-  « On passe » sur la péripétie (`GLProjectionMoments`, `peripetiePassable`). Ni sort, ni voile,
-  ni « Équipe suivante » : la console les garde.
+  « On passe » sur la péripétie (`GLProjectionMoments`, `peripetiePassable`). **« Lire une page »**
+  (`data-geste="lire"`, prop `pagesALire`, `onLirePage`) : après les dés et la question, entre
+  « Fouiller » et « Nous avons fini », pour les pages que `pagesALirePar({ carnet, team })` rend à
+  l'équipe active ; une seule s'ouvre, plusieurs passent la bande de lecture en `choixDePage`
+  (`GLProjectionPagesEnAttente`, `lecture.pour`). La ligne `gl-projection-commande-sorts`
+  (`texteDesSorts`) suit l'escalier (`tenir.escalier.sorts`) et le rôle qui tient les sorts à cet
+  effectif. Ni lancer d'un sort, ni voile, ni « Équipe suivante » : la console les garde.
 - Plateau : `GLGameBoard` en `presentation="projection"` reçoit `fouilleMode` et `onFouille`
   **seulement** en mode piloté ; le pointeur ne passe qu'à la sonde ou à la fouille armée
   (classe `is-armee` de `.gl-projection__board`). Un double toucher ne fouille qu'une fois, un

@@ -484,7 +484,7 @@ test.describe('GL — lot L6 : la projection pilotée depuis le poste du prof', 
           .filter({ hasText: 'Que la forêt respire' })
           .click();
         await lecture.getByRole('button', { name: 'Tenir' }).click();
-        await expect(page.getByTestId('gl-projection-commande-retour-lecture')).toBeVisible({
+        await expect(page.getByTestId('gl-projection-retour')).toBeVisible({
           timeout: 30_000,
         });
         const page1 = await db.queryOne(

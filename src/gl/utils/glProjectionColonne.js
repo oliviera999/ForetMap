@@ -1,14 +1,10 @@
-import { casesEnPastilles } from './glTenirMoment.js';
-import { tenirCaseEffetSummary } from '../../shared/glTenirCaseEffetCore.js';
-import { sortMarkersByPath } from '../../shared/glBoardPathCore.js';
-
 /**
- * Projection, mode tableau — la colonne (lot L4b du plan « le tour au tableau », 14/12/2026) :
- * qui joue, quoi faire, qui suit, le sablier de l'équipe, les cases à venir et les pages à faire
- * tenir (la phrase d'arrivée est partie au lot case-1 : la carte de la case la remplace).
- * Fonctions pures : elles rangent ce que le serveur sert (`GET /tenir/tour`, `GET /games/:id`,
- * `GET /chasse`), n'inventent aucun texte d'effet (le noyau `glTenirCaseEffetCore.js` pour les
- * cases à venir) et ne montrent jamais une bourse, une réserve, un prénom ni un indice.
+ * Projection, mode tableau — la colonne et la bande de lecture (lot L4b du plan « le tour au
+ * tableau », 14/12/2026 ; bande : chantier « corrections visuelles ») : qui joue, quoi faire, qui
+ * suit, le sablier de l'équipe, les trois indices près du pion et les pages à faire tenir. Les
+ * cases à venir se lisent sur le plateau (et sur la tablette). Fonctions pures : elles rangent ce
+ * que le serveur sert (`GET /tenir/tour`, `GET /games/:id`, `GET /chasse`) et ne montrent jamais
+ * une bourse, une réserve ni un prénom.
  */
 
 const memeId = (a, b) => a != null && b != null && Number(a) === Number(b);
@@ -17,11 +13,30 @@ function nomDe(team) {
   return String(team?.name || '').trim();
 }
 
+/** La question de case due à une équipe (`round.questionsEnAttente`), ou `null`. */
+export function questionDueDe(round, teamId) {
+  return (round?.questionsEnAttente || []).find((q) => memeId(q?.teamId, teamId)) || null;
+}
+
+/** Cette question de case a-t-elle déjà reçu un « pas encore » pendant ce tour ? (pur) */
+export function questionDejaTentee({ round = null, events = [], question = null } = {}) {
+  if (!question) return false;
+  return (Array.isArray(events) ? events : []).some(
+    (e) =>
+      e?.eventType === 'pas_encore' &&
+      memeId(e.teamId, question.teamId) &&
+      e.payload?.kind === 'case' &&
+      memeId(e.payload?.markerId, question.markerId) &&
+      memeId(e.payload?.roundNumber, round?.number),
+  );
+}
+
 /**
  * Ce que l'équipe active doit faire, en une ligne lue du fond de la salle (T5). Pendant le jeu
  * seulement, et pour l'équipe qui a la main (`round.equipeActiveId`) :
  *
- * - une question de case lui est posée → « {nom} : répondez à la question » ;
+ * - une question de case lui est due, posée ou pas encore → « {nom} : répondez à la question » ;
+ *   déjà tentée (« pas encore »), elle passe après les autres gestes, comme dans la commande ;
  * - elle n'a pas encore lancé → « {nom} : lancez les dés » (un seul dé dû : « lancez le dé ») ;
  * - une sonde lui reste à jouer (`sondeDue`, booléen servi à la projection, sans le nombre) →
  *   « {nom} : sondez le paysage » ;
@@ -35,14 +50,25 @@ function nomDe(team) {
  *   sondeDue?: boolean, fouilles?: { restantes?: number } }|null} p.team entrée de `tour.teams`
  *   de l'équipe active
  * @param {boolean} [p.questionPosee] une question de case est posée à cette équipe
+ * @param {Array<object>} [p.events] évènements de la partie (la question a-t-elle été tentée ?)
+ * @param {number} [p.pagesALire] pages de l'autre peuple que cette équipe peut lire
  * @returns {null|{ texte: string }}
  */
-export function actionDeLEquipeActive({ round = null, team = null, questionPosee = false } = {}) {
+export function actionDeLEquipeActive({
+  round = null,
+  team = null,
+  questionPosee = false,
+  events = [],
+  pagesALire = 0,
+} = {}) {
   if (!round || round.phase !== 'jeu' || round.equipeActiveId == null || !team) return null;
   if (!memeId(team.id, round.equipeActiveId)) return null;
   const nom = nomDe(team);
   if (!nom) return null;
-  if (questionPosee) return { texte: `${nom} : répondez à la question` };
+  const due = questionDueDe(round, team.id);
+  const tentee = questionDejaTentee({ round, events, question: due });
+  const repondre = { texte: `${nom} : répondez à la question` };
+  if (questionPosee || (due && !tentee)) return repondre;
   if (!team.hasRolledDiceThisRound) {
     return {
       texte:
@@ -51,6 +77,8 @@ export function actionDeLEquipeActive({ round = null, team = null, questionPosee
   }
   if (team.sondeDue === true) return { texte: `${nom} : sondez le paysage` };
   if (Number(team.fouilles?.restantes) > 0) return { texte: `${nom} : fouillez le paysage` };
+  if (due) return repondre;
+  if (pagesALire > 0) return { texte: `${nom} : lisez une page` };
   return { texte: `${nom} a joué ses dés et ses fouilles.` };
 }
 
@@ -136,30 +164,6 @@ export function sablierDEquipe({
   return { secondes, restantSecondes: Math.max(0, secondes - ecoule) };
 }
 
-/**
- * Les cases à venir de l'équipe (`tour.teams[].casesAVenir`) en lignes de légende (D4) : la
- * pastille du tiroir (`casesEnPastilles` : numéro, pictogramme, symbole gravé, libellé) et
- * l'effet de la case en une ligne, par le noyau (`tenirCaseEffetSummary`), la case retrouvée par
- * son `index` dans le chemin trié. Une case sans effet n'a pas de seconde ligne (`effet: ''`).
- *
- * @param {object} p
- * @param {{ type?: string, casesAVenir?: Array<object> }|null} p.team
- * @param {Array<object>} [p.markers] cases du chapitre (`gameState.markers`)
- * @returns {Array<{ cle: string, numero: number|null, icone: string, symbole: string,
- *   complet: string, effet: string }>}
- */
-export function casesAVenirEnProjection({ team = null, markers = [] } = {}) {
-  const cases = Array.isArray(team?.casesAVenir) ? team.casesAVenir : [];
-  if (!cases.length) return [];
-  const chemin = sortMarkersByPath(Array.isArray(markers) ? markers : []);
-  const pastilles = casesEnPastilles(cases);
-  return pastilles.map((p, i) => {
-    const marker = chemin[Number(cases[i]?.index)] || null;
-    const effet = marker ? String(tenirCaseEffetSummary(marker, team?.type) || '').trim() : '';
-    return { ...p, effet };
-  });
-}
-
 /** Le peuple qui lit une page trouvée par une équipe de ce type (l'autre peuple). */
 const PEUPLE_QUI_LIT = Object.freeze({ gnome: 'Licornes', unicorn: 'Gnomes', licorne: 'Gnomes' });
 
@@ -199,6 +203,21 @@ export function equipesLectrices({ page = null, teams = [], ordre = [] } = {}) {
 }
 
 /**
+ * Les pages que cette équipe peut lire et faire tenir : trouvées par l'autre peuple, « tenir »
+ * ouvert (`pagesEnAttenteDeLecteur`).
+ *
+ * @param {{ carnet?: object|null, team?: { type?: string }|null }} p
+ * @returns {ReturnType<typeof pagesEnAttenteDeLecteur>}
+ */
+export function pagesALirePar({ carnet = null, team = null } = {}) {
+  const peuple = peupleDe(team?.type);
+  if (!peuple) return [];
+  return pagesEnAttenteDeLecteur(carnet).filter(
+    (p) => p.zoneKey && peupleDe(p.trouveePar?.type) !== peuple,
+  );
+}
+
+/**
  * Les pages trouvées qui attendent un lecteur de l'autre peuple (5.2 : la coopération se voit).
  * Le serveur dit quand une page attend un lecteur (`attendUnLecteur` : trouvée, pas encore
  * tenue, et « tenir » ouvert par l'escalier) ; sans ce champ, une page `trouvee` ou `reparee`.
@@ -235,49 +254,85 @@ export function pagesEnAttenteDeLecteur(carnet) {
 }
 
 /**
- * Les compteurs d'une pastille d'équipe, pendant le jeu (5.2) : « dés lancés » quand l'équipe a
- * lancé ce tour, et ses fouilles restantes quand le serveur les sert (L3 ; absentes, rien).
+ * Les fouilles qui restent à l'équipe active, pendant le jeu (servies par `tour.teams`) ; `null`
+ * pour une autre équipe : le nombre ne se lit que là où il sert.
  *
- * @param {{ hasRolledDiceThisRound?: boolean, fouilles?: { restantes?: number } }|null} team
- * @param {{ phase?: string }|null} round
- * @returns {string[]}
+ * @param {{ id: number, fouilles?: { restantes?: number } }|null} team
+ * @param {{ phase?: string, equipeActiveId?: number|null }|null} round
+ * @returns {null|{ n: number, nom: string }} `nom` : pour un lecteur d'écran
  */
-export function compteursDEquipe(team, round) {
-  if (!team || round?.phase !== 'jeu') return [];
-  const out = [];
-  if (team.hasRolledDiceThisRound) out.push('dés lancés');
+export function fouillesDeLEquipeActive(team, round) {
+  if (!team || round?.phase !== 'jeu' || !memeId(team.id, round.equipeActiveId)) return null;
   const restantes = team.fouilles?.restantes;
-  if (restantes != null && Number.isFinite(Number(restantes))) {
-    const r = Math.max(0, Math.trunc(Number(restantes)));
-    out.push(r > 1 ? `${r} fouilles restantes` : `${r} fouille restante`);
-  }
-  return out;
-}
-
-/** Cases à venir montrées au plus dans la colonne (lot projection-4, étape 4). */
-export const CASES_A_VENIR_MAX = 5;
-
-/** Le symbole d'une case sans sorte (une étape du chemin) : rien à en dire au tableau. */
-const SYMBOLE_SANS_SORTE = 'GL_symbole_etape';
-
-/**
- * Les cases à venir qui valent une ligne dans la colonne (lot projection-4, `DEC-137`) : celles
- * qui ont un effet ou un symbole, jamais une simple étape du chemin ; `CASES_A_VENIR_MAX` au plus.
- *
- * @param {Array<{ symbole?: string, effet?: string }>} cases `casesAVenirEnProjection`
- * @returns {Array<object>}
- */
-export function casesAVenirUtiles(cases = []) {
-  return (Array.isArray(cases) ? cases : [])
-    .filter(
-      (c) => String(c?.effet || '').trim() || (c?.symbole && c.symbole !== SYMBOLE_SANS_SORTE),
-    )
-    .slice(0, CASES_A_VENIR_MAX);
+  if (restantes == null || !Number.isFinite(Number(restantes))) return null;
+  const n = Math.max(0, Math.trunc(Number(restantes)));
+  return { n, nom: n > 1 ? `${n} fouilles restantes` : `${n} fouille restante` };
 }
 
 /** L'équipe qui joue après l'équipe active (mention « ensuite »), ou `null`. */
 export function equipeEnsuite(round, teams = []) {
   return equipesQuiSuivent(round, teams)[0] || null;
+}
+
+/**
+ * Les indices proches du pion de l'équipe active (`DEC-191`), dans l'ordre servi : le serveur
+ * choisit au plus trois `zoneKey` (`carnet.indicesProches`, au tableau et en jeu seulement), le
+ * texte est celui du carnet. Une page trouvée entre deux lectures n'y figure plus.
+ *
+ * @param {{ pages?: Array<object>, indicesProches?: string[] }|null} carnet `GET /chasse`
+ * @returns {Array<{ cle: string, texte: string }>}
+ */
+export function indicesPresDuPion(carnet) {
+  const proches = Array.isArray(carnet?.indicesProches) ? carnet.indicesProches : [];
+  const pages = Array.isArray(carnet?.pages) ? carnet.pages : [];
+  return (
+    proches
+      .map((cle) => pages.find((p) => p?.zoneKey === cle))
+      .filter((p) => p && (p.etat === 'endormie' || p.etat === 'revelee'))
+      // En trois colonnes étroites, une ponctuation double ne commence jamais une ligne.
+      .map((p) => ({
+        cle: p.zoneKey,
+        texte: String(p.indice || '')
+          .trim()
+          .replace(/ ([:;!?»])/g, '\u00a0$1')
+          .replace(/« /g, '«\u00a0'),
+      }))
+      .filter((i) => i.texte)
+  );
+}
+
+/**
+ * Ce que montre la bande de lecture, sous le plateau (chantier « corrections visuelles ») : une
+ * seule chose, la première vraie. Fonction pure.
+ *
+ * 1. `indices` : une fouille ou une sonde est armée au tableau ;
+ * 2. `olu` : une ligne d'Olu, le temps d'être lue ;
+ * 3. `pages` : « Pages à faire tenir », après le jet de l'équipe active ;
+ * 4. `betise` : la bêtise du jour, avec « Qui l'a trouvée ? » ;
+ * 5. `null` : rien.
+ *
+ * `choixDePage` (l'équipe a touché « Lire une page » et choisit laquelle) : les pages d'abord.
+ * Sans équipe active (surface tablette), les pages passent après la bêtise.
+ *
+ * @param {{ indices?: boolean, ligne?: { moment?: string }|null, pages?: boolean,
+ *   aLance?: boolean|null, choixDePage?: boolean, reflexion?: boolean }} p `aLance` : l'équipe
+ *   active a lancé ses dés, `null` sans équipe active ; `reflexion` : une lecture est en cours
+ * @returns {'indices'|'olu'|'pages'|'betise'|null}
+ */
+export function contenuDeLaBande({
+  indices = false,
+  ligne = null,
+  pages = false,
+  aLance = null,
+  choixDePage = false,
+  reflexion = false,
+} = {}) {
+  if (indices) return 'indices';
+  if (pages && choixDePage) return 'pages';
+  if (ligne && ligne.moment !== 'erreur') return 'olu';
+  if (pages && aLance === true) return 'pages';
+  if (ligne && !reflexion) return 'betise';
+  return pages && aLance == null ? 'pages' : null;
 }
 
 /** Une question de zone ou de lecture ne vaut que ce temps-là (ms), comme une question de case. */

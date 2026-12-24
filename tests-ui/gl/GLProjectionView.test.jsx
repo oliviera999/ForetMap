@@ -76,7 +76,6 @@ import { GL_PROJECTION_SON_KEY } from '../../src/gl/components/MusicPlayer.jsx';
 import { GL_TEMPS_REEL_REFUSE } from '../../src/gl/constants/tempsReel.js';
 import { resetGlTenirOluCache } from '../../src/gl/hooks/useGlTenirOlu.js';
 import { glOverlayQueue } from '../../src/gl/utils/glOverlayQueue.js';
-import { tenirCaseEffetSummary } from '../../src/shared/glTenirCaseEffetCore.js';
 
 /**
  * Projection « Tenir à deux » : le plateau (composant de l'onglet Cartes) en lecture seule avec
@@ -508,10 +507,18 @@ describe('GLProjectionView', () => {
       expect(pastilles).toHaveLength(2);
       expect(pastilles[0].querySelector('.gl-mascot-avatar')).not.toBeNull();
       expect(pastilles[0].style.getPropertyValue('--gl-team-color')).toBe('#65a30d');
-      expect(pastilles[0].textContent).toBe(
-        'Les Racinescase 2sous le voilece tour-ci : un seul dé',
-      );
-      expect(pastilles[1].textContent).toBe('Les Crinièrescase 7au camp');
+      // Ce qui la concerne tient en pictogrammes, avec leur nom pour un lecteur d'écran.
+      expect(pastilles[0].querySelector('.gl-projection__team-case').textContent).toBe('case 2');
+      expect(
+        [...pastilles[0].querySelectorAll('.gl-projection__mention')].map((m) => [
+          m.dataset.mention,
+          m.querySelector('.gl-visually-hidden').textContent,
+        ]),
+      ).toEqual([
+        ['voile', 'sous le voile'],
+        ['de', 'ce tour-ci : un seul dé'],
+      ]);
+      expect(pastilles[1].textContent).toBe('Les Crinièresau camp');
       // Au tableau, l'équipe dont c'est le tour se repère.
       expect(pastilles[1].classList.contains('is-active')).toBe(true);
       expect(pastilles[0].classList.contains('is-active')).toBe(false);
@@ -526,9 +533,7 @@ describe('GLProjectionView', () => {
       // Le carnet en jetons (`DEC-137`) : un par page, son état en mots pour un lecteur d'écran
       // (lu, pas écrit), jamais l'indice ; le titre du carnet ne change pas.
       const carnet = screen.getByTestId('gl-projection-carnet');
-      expect(within(carnet).getByRole('heading').textContent).toBe(
-        'Les pages de la caravane · 1 tenue sur 3',
-      );
+      expect(within(carnet).getByRole('heading').textContent).toBe('Pages tenues · 1 / 3');
       const jetons = within(carnet).getAllByTestId('gl-projection-jeton');
       expect(jetons.map((j) => j.className.replace('gl-projection__jeton ', ''))).toEqual([
         'gl-projection__jeton--dort',
@@ -540,7 +545,7 @@ describe('GLProjectionView', () => {
           .getAllByRole('img')
           .map((i) => i.getAttribute('aria-label')),
       ).toEqual(['dort', 'trouvée par Les Racines', 'tenue par Les Crinières']);
-      expect(carnet.textContent).toBe('Les pages de la caravane · 1 tenue sur 3');
+      expect(carnet.textContent).toBe('Pages tenues · 1 / 3');
       expect(texteVisible()).not.toContain('Là où');
 
       // Plus de pied « faits marquants » pendant le tour (`DEC-137`).
@@ -1093,21 +1098,21 @@ describe('GLProjectionView', () => {
     await waitFor(() => expect(screen.getByText('Erreur serveur')).toBeTruthy());
   });
 
-  test('mentionsDEquipe : au camp, sous le voile, un seul dé (ce tour-ci ou au prochain)', () => {
+  test('mentionsDEquipe : sous le voile, un seul dé (ce tour-ci ou au prochain)', () => {
     expect(mentionsDEquipe({ pathIndex: 4 }, 2)).toEqual([]);
-    expect(mentionsDEquipe({ pathIndex: 2 }, 2)).toEqual(['sous le voile']);
+    expect(mentionsDEquipe({ pathIndex: 2 }, 2)).toEqual([{ cle: 'voile', nom: 'sous le voile' }]);
     // Tant que le voile n'est pas sur le plateau, personne n'est dessous.
     expect(mentionsDEquipe({ pathIndex: 0 }, -1)).toEqual([]);
     expect(
       mentionsDEquipe({ pathIndex: 9, auCamp: true, unDe: true, desProchainJet: 2 }, 2),
-    ).toEqual(['au camp', 'au prochain tour : un seul dé']);
+    ).toEqual([{ cle: 'de', nom: 'au prochain tour : un seul dé' }]);
     expect(mentionsDEquipe({ pathIndex: 9, unDe: true, desProchainJet: 1 }, 2)).toEqual([
-      'ce tour-ci : un seul dé',
+      { cle: 'de', nom: 'ce tour-ci : un seul dé' },
     ]);
   });
 
   test('mentionsDEquipe : le vent de la caravane, jusqu’au jet de l’équipe, en ouverture ou en jeu', () => {
-    const VENT = 'Porté par le vent : la case ne joue pas.';
+    const VENT = { cle: 'vent', nom: 'Porté par le vent : la case ne joue pas.' };
     const tour = { number: 2, phase: 'jeu', ventTeamId: 7 };
     expect(mentionsDEquipe({ id: 7, pathIndex: 4 }, 2, tour)).toEqual([VENT]);
     expect(mentionsDEquipe({ id: 7, pathIndex: 4 }, 2, { ...tour, phase: 'ouverture' })).toEqual([
@@ -1606,7 +1611,7 @@ describe('GLProjectionView — la colonne (lot L4b)', () => {
     glOverlayQueue.reset();
   });
 
-  test('le bandeau, « ensuite », les compteurs, les cases à venir, Olu sous le plateau (projection-4)', async () => {
+  test('le bandeau, « ensuite », les compteurs, Olu sous le plateau ; plus de cases à venir', async () => {
     partie();
     render(<GLProjectionView gameId={9} token="t" />);
     await waitFor(() => expect(screen.getByTestId('gl-projection-action')).toBeTruthy());
@@ -1624,18 +1629,16 @@ describe('GLProjectionView — la colonne (lot L4b)', () => {
     expect(equipes.map((e) => e.dataset.teamId)).toEqual(['3', '5']);
     expect(equipes[0]).toHaveClass('is-active');
     expect(screen.getByTestId('gl-projection-sablier-equipe').textContent).toMatch(/2:\d\d/);
-    // Les pastilles : mentions et compteurs sur une même ligne.
-    const compteurs = screen.getAllByTestId('gl-projection-compteurs').map((c) => c.textContent);
-    expect(compteurs).toEqual(['2 fouilles restantes', 'dés lancés', '1 fouille restante']);
-    // Les cases à venir de l'équipe active, avec l'effet du noyau, dans l'étage élastique.
-    const aVenir = screen.getByTestId('gl-projection-cases-a-venir');
-    expect(aVenir.closest('[data-testid="gl-projection-elastique"]')).toHaveAttribute(
-      'data-sorte',
-      'cases',
-    );
-    expect(aVenir.textContent).toContain('Brume du col');
-    expect(aVenir.textContent).toContain(tenirCaseEffetSummary(BRUME, 'unicorn'));
-    // Avant le jet, les cases à venir ont la place : « Pages à faire tenir » attend.
+    // Les fouilles restantes : l'équipe active seulement, un pictogramme et un nombre.
+    const compteurs = screen.getAllByTestId('gl-projection-compteurs');
+    expect(compteurs).toHaveLength(1);
+    expect(compteurs[0].closest('.gl-projection__team')).toHaveClass('is-active');
+    expect(within(compteurs[0]).getByText('2 fouilles restantes')).toBeTruthy();
+    expect(document.body.textContent).not.toContain('dés lancés');
+    // Les cases à venir se lisent sur le plateau : ni liste, ni étage élastique dans la colonne.
+    expect(screen.queryByTestId('gl-projection-elastique')).toBeNull();
+    expect(screen.getByTestId('gl-projection').textContent).not.toContain('Brume du col');
+    // Avant le jet, « Pages à faire tenir » attend.
     expect(screen.queryByTestId('gl-projection-pages-en-attente')).toBeNull();
     // Olu commente le dernier évènement, sous le plateau (plus dans la colonne).
     await waitFor(() =>
@@ -1659,25 +1662,21 @@ describe('GLProjectionView — la colonne (lot L4b)', () => {
     expect(findForbiddenString(texte)).toBe(null);
   });
 
-  test('après le jet de l’équipe active : « Pages à faire tenir » prend l’étage élastique', async () => {
+  test('après le jet de l’équipe active : « Pages à faire tenir » dans la bande, sous le plateau', async () => {
     partie({ question: true });
     // La question posée tient le plateau : on la retire pour ne garder que l'après-jet.
     const base = apiGlMock.getMockImplementation();
     apiGlMock.mockImplementation(async (path) => {
       const data = await base(path);
       if (path === '/api/gl/games/9/tenir/tour') data.round.questionsEnAttente = [];
+      // Olu n'a rien à dire : sa ligne passerait devant, le temps d'être lue.
+      if (path === '/api/gl/games/9/tenir/olu') data.lignes = [];
       return data;
     });
     render(<GLProjectionView gameId={9} token="t" />);
     const attente = await screen.findByTestId('gl-projection-pages-en-attente');
-    expect(attente.textContent).toContain(
-      'La source : une équipe des Licornes peut la faire tenir.',
-    );
-    expect(attente.closest('[data-testid="gl-projection-elastique"]')).toHaveAttribute(
-      'data-sorte',
-      'pages',
-    );
-    expect(screen.queryByTestId('gl-projection-cases-a-venir')).toBeNull();
+    expect(attente.textContent).toContain('La source attend les Licornes');
+    expect(attente.parentElement).toBe(screen.getByTestId('gl-projection-sous'));
   });
 
   test('Olu se tait pendant une péripétie, et revient ensuite', async () => {
@@ -1693,14 +1692,13 @@ describe('GLProjectionView — la colonne (lot L4b)', () => {
     expect(screen.getByTestId('gl-projection-olu-bulle')).toBeTruthy();
   });
 
-  test('une question posée : « répondez à la question », plus de cases à venir, Olu se tait', async () => {
+  test('une question posée : « répondez à la question », Olu se tait', async () => {
     partie({ question: true });
     render(<GLProjectionView gameId={9} token="t" />);
     await waitFor(() => expect(screen.getByTestId('gl-projection-question')).toBeTruthy());
     expect(screen.getByTestId('gl-projection-action').textContent).toBe(
       'Licornes A : répondez à la question',
     );
-    expect(screen.queryByTestId('gl-projection-cases-a-venir')).toBeNull();
     // Le catalogue d'Olu lu, la bulle reste muette tant que la question est posée (le jet de
     // Gnomes B, dernier évènement, aurait sa ligne).
     await waitFor(() =>
@@ -1862,11 +1860,9 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
     });
     render(<GLProjectionView gameId={9} token="t" />);
     const aLire = await screen.findByTestId('gl-projection-page-a-lire');
-    // Dans l'étage élastique de la colonne (projection-4), touchable au tableau.
+    // Dans la bande sous le plateau, touchable au tableau.
     expect(
-      within(screen.getByTestId('gl-projection-elastique')).getByTestId(
-        'gl-projection-page-a-lire',
-      ),
+      within(screen.getByTestId('gl-projection-sous')).getByTestId('gl-projection-page-a-lire'),
     ).toBe(aLire);
     expect(screen.getAllByTestId('gl-projection-pages-en-attente')).toHaveLength(1);
     fireEvent.click(aLire);
@@ -1882,8 +1878,50 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
     expect(ouvertures[0][0]).toBe('/api/gl/games/9/chasse/pages/cz-1/ouvrir');
     expect(ouvertures[0][2]).toEqual({ teamId: 3 });
     expect(screen.getByTestId('gl-projection-board')).toHaveClass('is-question-ouverte');
-    // La question est à l'équipe qui lit, pas à l'équipe active.
-    expect(screen.queryByText(/répondez à la question/)).toBeNull();
+    // L'équipe qui joue lit elle-même : le bandeau lui dit de répondre, pas de fouiller.
+    expect(screen.getByTestId('gl-projection-action')).toHaveTextContent(
+      'Licornes A : répondez à la question',
+    );
+  });
+
+  test('« Lire une page » : une seule page s’ouvre aussitôt, pour l’équipe active', async () => {
+    partie({
+      tour: leTour({ aLance: true }),
+      carnet: {
+        tenues: 0,
+        total: 2,
+        empreintes: [],
+        kraa: null,
+        pages: [
+          {
+            zoneKey: 'cz-1',
+            etat: 'trouvee',
+            titre: 'La source',
+            attendUnLecteur: true,
+            trouveePar: { id: 5, name: 'Gnomes B', type: 'gnome' },
+          },
+          {
+            zoneKey: 'cz-2',
+            etat: 'trouvee',
+            titre: 'Le gué',
+            attendUnLecteur: true,
+            trouveePar: { id: 3, name: 'Licornes A', type: 'unicorn' },
+          },
+        ],
+      },
+      ouvrirPage: { zoneKey: 'cz-1', etat: 'trouvee', peutTenir: false, feuillet: null },
+    });
+    render(<GLProjectionView gameId={9} token="t" />);
+    // Deux pages attendent, une seule est pour les Licornes.
+    const lire = await screen.findByRole('button', { name: /^Lire une page/ });
+    expect(lire).toHaveTextContent('1 page');
+    fireEvent.click(lire);
+    await waitFor(() =>
+      expect(
+        posts(apiCompteMock).filter(([path]) => path.endsWith('/chasse/pages/cz-1/ouvrir')),
+      ).toHaveLength(1),
+    );
+    expect(screen.queryByTestId('gl-projection-lecteurs')).toBeNull();
   });
 
   describe('la bêtise du jour d’Olu (projection-3)', () => {
@@ -2218,9 +2256,9 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
     );
   });
 
-  // Lot projection-4, étape 11 (`DEC-148`) : au tableau, pendant la fouille de l'équipe active,
-  // ses indices dans la colonne ; la liste part avec la fin de la fouille.
-  test('au tableau, pendant la fouille : « Les indices de {équipe} », numérotés ; partis à la fin de la fouille', async () => {
+  // `DEC-191` : au tableau, pendant la fouille de l'équipe active, les indices servis près de son
+  // pion, dans la bande sous le plateau ; ils partent avec la fin de la fouille.
+  test('au tableau, pendant la fouille : les indices près du pion, sans numéro ; partis à la fin de la fouille', async () => {
     const carnet = {
       tenues: 0,
       total: 3,
@@ -2228,7 +2266,9 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
         { zoneKey: 'z1', indice: 'Sous la grande pierre plate.', etat: 'endormie' },
         { zoneKey: 'z2', indice: 'Là où l’eau chante.', etat: 'trouvee' },
         { zoneKey: 'z3', indice: 'Au pied du baobab.', etat: 'revelee' },
+        { zoneKey: 'z4', indice: 'Loin, tout au nord.', etat: 'endormie' },
       ],
+      indicesProches: ['z3', 'z1'],
       empreintes: [],
       kraa: null,
     };
@@ -2240,17 +2280,16 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
       fireEvent.click(fouiller);
     });
     const indices = await screen.findByTestId('gl-projection-indices');
-    expect(within(indices).getByRole('heading').textContent).toBe('Les indices de Licornes A');
-    // Les pages qui dorment encore, dans l'ordre du carnet, texte entier (la trouvée n'y est pas).
+    expect(within(indices).getByRole('heading').textContent).toBe(
+      'Deux indices près de votre pion',
+    );
+    // Dans l'ordre servi, texte entier ; les autres pages qui dorment ne s'y lisent pas.
     expect(
       within(indices)
         .getAllByTestId('gl-projection-indice')
         .map((l) => l.textContent),
-    ).toEqual(['1Sous la grande pierre plate.', '2Au pied du baobab.']);
-    expect(indices.closest('[data-testid="gl-projection-elastique"]')).toHaveAttribute(
-      'data-sorte',
-      'indices',
-    );
+    ).toEqual(['Au pied du baobab.', 'Sous la grande pierre plate.']);
+    expect(indices.parentElement).toBe(screen.getByTestId('gl-projection-sous'));
     // Aucun polygone, aucune zone, aucun « chaud / froid » de plus.
     expect(boardMock.mock.calls.at(-1)[0].showPlateauZones).toBe(false);
     // « Arrêter de fouiller » : la liste part.

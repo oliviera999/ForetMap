@@ -347,7 +347,7 @@ test.describe('GL — roles-1 : les rôles du jour, distribués par l’app', ()
     const gestionnaire = active.rolesDuJour.find((l) => l.role === 'gestionnaire');
     const role = page.getByTestId('gl-projection-commande-role');
     await attendre(page, (timeout) =>
-      expect(role).toHaveText(new RegExp(`^Gestionnaire\\s: ${gestionnaire.prenom}$`), { timeout }),
+      expect(role).toHaveText(new RegExp(`^Gestionnaire\\s*${gestionnaire.prenom}$`), { timeout }),
     );
     for (const taille of PROJECTION) {
       await page.setViewportSize(taille);

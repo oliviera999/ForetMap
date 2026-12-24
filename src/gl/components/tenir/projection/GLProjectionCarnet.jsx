@@ -73,7 +73,13 @@ export function GLProjectionCarnet({ carnet, teams = [], enLettres = false }) {
       // Cible de la page arrachée (lot ecrans-10) : la feuille trouvée vole jusqu'au carnet.
       data-gl-cible-page="carnet"
     >
-      <TitreDesPages carnet={carnet} />
+      {enLettres ? (
+        <TitreDesPages carnet={carnet} />
+      ) : (
+        <h2>
+          Pages tenues · {carnet.tenues} / {carnet.total}
+        </h2>
+      )}
       {enLettres ? (
         <ol className="gl-projection__carnet">
           {(carnet.pages || []).map((p, i) => (
