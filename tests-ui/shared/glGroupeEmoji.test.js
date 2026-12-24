@@ -7,6 +7,7 @@ describe('glGroupeEmoji — un emoji par groupe d’espèces (corrections visuel
     expect(emojiDuGroupe('Mammifères')).toBe('🐾');
     expect(emojiDuGroupe('Arbustes nains')).toBe(emojiDuGroupe('Arbustes'));
     expect(emojiDuGroupe('mammifère')).toBe('🐾');
+    expect(emojiDuGroupe('oiseau')).toBe('🐦');
     expect(emojiDuGroupe('arbuste nain')).toBe(emojiDuGroupe('Arbustes nains'));
     expect(emojiDuGroupe(' Lichens ')).toBe(emojiDuGroupe('Champignons'));
     for (const inconnu of ['Protistes', '', null, 'toString']) {
