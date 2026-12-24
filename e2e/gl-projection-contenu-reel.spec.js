@@ -13,7 +13,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { test, expect } = require('@playwright/test');
 const { execute, queryAll } = require('../database');
-const { createPartieReelle } = require('../tests/helpers/glContenuReel');
+const { createPartieReelle, supprimerChapitreReel } = require('../tests/helpers/glContenuReel');
 const QUESTIONS_LECTURE = require('../data/gl/tenir/questions-lecture.json');
 const { mountGlSession } = require('./fixtures/gl.fixture');
 const { passerLeRecit } = require('./fixtures/gl-recit.fixture');
@@ -124,6 +124,8 @@ function releverLaScene() {
   });
   return [...new Set(fautes)];
 }
+
+test.afterAll(supprimerChapitreReel);
 
 test('la projection, un tour au contenu réel, aux cinq tailles', async ({ browser, request }) => {
   test.setTimeout(300_000);

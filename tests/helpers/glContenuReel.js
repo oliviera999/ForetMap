@@ -274,4 +274,24 @@ async function createPartieReelle({
   return { ...ctx, chapter, markers, zones };
 }
 
-module.exports = { EQUIPES, PRENOMS, createPartieReelle, ensureChapitreReel };
+/**
+ * Retire le chapitre du jeu d'essai, ses parties, ses zones et ses pages. À appeler en fin de
+ * suite : la base est partagée, et un second chapitre au plateau 1 passe pour un vrai plateau
+ * auprès des suites suivantes (`gl-tenir-sorts-ecartes`, `content/gl-marker-promises`).
+ */
+async function supprimerChapitreReel() {
+  const chapter = await queryOne('SELECT id FROM gl_chapters WHERE slug = ? LIMIT 1', [SLUG]);
+  if (!chapter) return;
+  await execute('DELETE FROM gl_games WHERE chapter_id = ?', [chapter.id]);
+  await execute('DELETE FROM gl_chasse_zones WHERE zone_key LIKE ?', [`${PREFIXE_ZONE}%`]);
+  await execute('DELETE FROM gl_chapters WHERE id = ?', [chapter.id]);
+  await execute('DELETE FROM gl_lore_feuillets WHERE feuillet_code LIKE ?', ['reel-page-%']);
+}
+
+module.exports = {
+  EQUIPES,
+  PRENOMS,
+  createPartieReelle,
+  ensureChapitreReel,
+  supprimerChapitreReel,
+};

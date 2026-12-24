@@ -1,5 +1,5 @@
 require('./helpers/setup');
-const { test, describe, before } = require('node:test');
+const { test, describe, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -8,7 +8,7 @@ const request = require('supertest');
 const db = require('../database');
 const { app } = require('../server');
 const { ouvrirTourEnJeu } = require('./helpers/glTenirFixtures');
-const { createPartieReelle } = require('./helpers/glContenuReel');
+const { createPartieReelle, supprimerChapitreReel } = require('./helpers/glContenuReel');
 const { indicesProches } = require('../lib/glIndicesProches');
 const { clePeinture, rapportDuPlateau, RAPPORT_DEFAUT } = require('../lib/glPlateauImage');
 
@@ -104,6 +104,7 @@ describe('GET /games/:id/chasse › indicesProches', () => {
     await db.initSchema();
     ctx = await createPartieReelle({ stamp: Date.now() });
   });
+  after(supprimerChapitreReel);
   const surface = (s) =>
     db.execute('UPDATE gl_games SET tenir_surface = ? WHERE id = ?', [s, ctx.game.id]);
   const lire = async (token = ctx.adminToken) => {
