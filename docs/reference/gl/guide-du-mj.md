@@ -239,7 +239,7 @@ et votre bloc « Équipe active » proposent « Un coup de main ? ». Touchez un
 question, sans la réponse déjà essayée, et répond une fois. Juste, l'équipe qui joue avance d'une case, sans sonde ; sinon,
 rien ne change. Personne n'y gagne de gemme. L'explication de l'erreur attend la fin, parce qu'elle donne souvent la réponse :
 ne la dites pas avant. « Non merci » ferme la proposition ; passer la main ou lancer le voile aussi. Pour ne plus la
-proposer : réglage « Le coup de main ».
+proposer : réglage « Coup de main au tableau ».
 
 **Les plumes de l'oiseau.** À chaque fouille ou sonde, l'oiseau vole jusqu'au point touché, s'y pose et laisse une
 plume, qui reste tout le chapitre : couchée, froid ; penchée, tiède ; droite, chaud ; dorée, une page dort ici. Quand

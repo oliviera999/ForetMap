@@ -180,6 +180,32 @@ test('« pas encore » au tableau : le coup de main est proposé, le retour atte
   assert.ok(!round.effets.some((e) => e.kind === 'coup_de_main'));
   const partie = await request(app).get(api(ctx, '')).set(auth(ctx.adminToken));
   assert.ok(!JSON.stringify(partie.body).includes(RETOUR_FAUX), 'retour jamais servi avant la fin');
+
+  // Ni le compte d'un élève, ni la projection en lecture seule ne reçoivent davantage.
+  const projection = await prof(ctx, '/projection-token');
+  assert.equal(projection.status, 201, JSON.stringify(projection.body));
+  for (const token of [ctx.players[0].token, projection.body.token]) {
+    for (const chemin of ['', '/tenir/tour']) {
+      const vu = await request(app).get(api(ctx, chemin)).set(auth(token));
+      assert.equal(vu.status, 200, JSON.stringify(vu.body));
+      const brut = JSON.stringify(vu.body);
+      assert.ok(!brut.includes(RETOUR_FAUX), `retour servi trop tôt (${chemin || 'partie'})`);
+      assert.ok(!brut.includes('"lettre"'), `réponse essayée servie (${chemin || 'partie'})`);
+    }
+  }
+});
+
+test('quitter le tableau par le profil vaut « Non merci »', async () => {
+  const ctx = await preparer();
+  await repondre(ctx, false);
+  const res = await request(app)
+    .put(api(ctx, '/tenir/profil'))
+    .set(auth(ctx.adminToken))
+    .send({ overrides: { surface: 'tablette' } });
+  assert.equal(res.status, 200, JSON.stringify(res.body));
+  assert.equal(res.body.surface, 'tablette');
+  const [refus] = await evenements(ctx, 'coup_de_main_refuse');
+  assert.match(refus.payload.retour, /forêt respire/);
 });
 
 test('la question reposée à l’équipe qui aide n’a plus la réponse essayée', async () => {

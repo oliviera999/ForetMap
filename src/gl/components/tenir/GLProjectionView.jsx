@@ -669,8 +669,9 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
   // avec la classe, sans la réponse déjà essayée.
   const coupDeMain = round?.phase === 'jeu' ? round.coupDeMain || null : null;
   const questionAide = coupDeMain?.question || null;
+  // Dès la proposition, la question est encore en jeu : le plateau reste flouté.
   const questionOuverte =
-    questionsPosees.length > 0 || questionPilotee || questionsHorsCase.length > 0 || !!questionAide;
+    questionsPosees.length > 0 || questionPilotee || questionsHorsCase.length > 0 || !!coupDeMain;
   // La question tient sa place dans la file des surcouches (lot ecrans-10) : la page arrachée
   // ne vole jamais par-dessus.
   useGlOverlay('question', questionOuverte);

@@ -15,7 +15,7 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   « Un coup de main ? », un bouton par équipe, « Non merci ». Elle retrouve la question sans la réponse déjà essayée.
   Juste, l'équipe qui joue avance d'une case, sans sonde. Ni gemme, ni score, ni badge, pour personne.
 - **Le retour de l'erreur attend la fin** : il donne souvent la réponse. Il n'est envoyé à aucun écran avant.
-- À la projection jouable et dans le bloc « Équipe active » de la console. Réglage « Le coup de main » (défaut : allumé),
+- À la projection jouable et dans le bloc « Équipe active » de la console. Réglage « Coup de main au tableau » (défaut : allumé),
   route `POST /api/gl/games/:id/tenir/coup-de-main`, migration `420`.
 
 ### Modifié — G&L : dix minutes au lieu d'une heure après une erreur sur une fiche (`DEC-193`)

@@ -195,7 +195,7 @@ describe('le coup de main — fonctions pures', () => {
       verdictEnProjection({ round: leRound(), events: [...events, ...suite], maintenant });
     expect(lire()).toMatchObject({ teamId: 5, correct: false, retour: null });
     expect(
-      lire(evt(3, 'coup_de_main', 5, { aideId: 6, correct: true, retour: 'Oui.' })),
+      lire(evt(3, 'coup_de_main', 5, { aideId: 6, correct: true, cases: 1, retour: 'Oui.' })),
     ).toMatchObject({ teamId: 6, correct: true, retour: 'Oui.', aide: true });
     expect(lire(evt(3, 'coup_de_main_refuse', 5, { retour: 'Regardez.' }))).toMatchObject({
       teamId: 5,
@@ -203,8 +203,18 @@ describe('le coup de main — fonctions pures', () => {
       retour: 'Regardez.',
     });
     expect(titreDuVerdict({ correct: true, equipe: 'Licornes A', aide: true })).toBe(
-      'Licornes A donne un coup de main !',
+      'Coup de main : bravo, Licornes A !',
     );
+    // « Pas encore » : le retour est celui de l'équipe qui joue, le titre ne nomme personne.
+    const essai = lire(
+      evt(3, 'coup_de_main', 5, { aideId: 6, correct: false, retour: 'Regardez.' }),
+    );
+    expect(essai).toMatchObject({ teamId: null, correct: false, retour: 'Regardez.' });
+    expect(titreDuVerdict({ correct: false, equipe: '' })).toBe('Pas encore');
+    // Juste, mais aucune case gagnée : pas de « coup de main » au titre.
+    expect(
+      lire(evt(3, 'coup_de_main', 5, { aideId: 6, correct: true, cases: 0 })),
+    ).not.toHaveProperty('aide');
   });
 
   test('les textes : le peuple qui aide, aucun mot interdit', () => {

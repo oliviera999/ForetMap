@@ -156,8 +156,12 @@ export function verdictEnProjection({ round = null, events = [], maintenant = Da
     .filter(Boolean)
     .reduce((a, b) => (!a || Number(b.id) > Number(a.id) ? b : a), null);
   if (!e) return null;
+  const correct = e.payload?.correct === true;
+  // « Pas encore » de l'équipe qui aide : le retour servi est celui qui attendait, dû à l'autre
+  // équipe — aucun nom au titre. Juste sans case gagnée : une bonne réponse, pas un coup de main.
   const aide = e.eventType === 'coup_de_main';
-  const equipe = aide ? e.payload?.aideId : e.teamId;
+  let equipe = e.teamId;
+  if (aide) equipe = correct ? e.payload?.aideId : null;
   const date = new Date(e.createdAt || 0).getTime();
   if (!e.createdAt || !Number.isFinite(date)) return null;
   const age = maintenant - date;
@@ -166,9 +170,9 @@ export function verdictEnProjection({ round = null, events = [], maintenant = Da
   return {
     id: Number(e.id),
     teamId: equipe == null ? null : Number(equipe),
-    correct: e.payload?.correct === true,
+    correct,
     retour: retour || null,
-    ...(aide ? { aide: true } : {}),
+    ...(aide && correct && Number(e.payload?.cases) > 0 ? { aide: true } : {}),
   };
 }
 
@@ -243,7 +247,7 @@ export function texteDuDeGris(avance) {
  */
 export function titreDuVerdict({ correct, equipe = '', aide = false }) {
   const nom = String(equipe || '').trim();
-  if (aide && correct && nom) return `${nom} donne un coup de main !`;
+  if (aide && correct && nom) return `Coup de main : bravo, ${nom} !`;
   if (!nom) return correct ? 'Bonne réponse !' : 'Pas encore';
   return correct ? `${nom} : bonne réponse !` : `${nom} : pas encore`;
 }

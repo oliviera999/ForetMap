@@ -123,7 +123,7 @@ Trois écrans, aucune règle : ils rangent ce que le serveur sert. Rien n'y ouvr
   question ou une péripétie la ferme.
 - **La carte du moment** est une fonction pure : `momentDeLEquipe(entrée)` de
   `src/gl/utils/glTenirMoment.js` rend **un seul** état, le premier vrai de `ETATS_DU_MOMENT`
-  (`peripetie`, `main_ailleurs`, `appareil`, `question`, `jet_suspens`, `saisie_des`,
+  (`peripetie`, `main_ailleurs`, `appareil`, `question`, `coup_de_main`, `jet_suspens`, `saisie_des`,
   `jet_attente`, `retour`, `geste`, `sonde`, `suivante`, `joue`, `souffle`, `camp`, `clos`,
   `attente`). Le gros bouton suit `ORDRE_DES_GESTES` (`repondre`, `lancer`, `sonder`,
   `fouiller`, `lire`, `jeter`), puis `PUCES_MAX` puces. **La sonde n'est jamais un bouton** :

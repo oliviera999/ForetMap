@@ -73,7 +73,7 @@ export function GLLoupeButton({ presentationToken, onEliminate, disabled = false
       setUsedOnToken(presentationToken);
       if (out?.effect?.eliminatedChoiceId != null) onEliminate?.(out.effect.eliminatedChoiceId);
       playVoyageurSound('loupe');
-      setMessage('🔍 Une mauvaise réponse est écartée.');
+      setMessage('🔍 Un choix qui n’est pas le bon est écarté.');
     } catch (err) {
       setMessage(err?.message || 'La Loupe n’a pas fonctionné.');
     } finally {
@@ -90,7 +90,7 @@ export function GLLoupeButton({ presentationToken, onEliminate, disabled = false
           size="sm"
           onClick={cast}
           disabled={busy || disabled}
-          title="Sortilège du voyageur : écarte une mauvaise réponse"
+          title="Sortilège du voyageur : écarte un choix qui n’est pas le bon"
         >
           <GLPicto {...GL_PICTOS.loupe} /> Loupe
         </GLButton>

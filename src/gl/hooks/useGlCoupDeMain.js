@@ -2,6 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { apiGL } from '../services/apiGL.js';
 import { repondreSansPerte } from '../utils/glReponseSansPerte.js';
 
+/** Refus d'une présentation périmée ou déjà servie (`verifyPresentation`). */
+const EXPIREE = new Set([400, 403]);
+
 /**
  * Le coup de main au tableau (`DEC-192`) : au poste du prof et sur la projection pilotée, une
  * équipe de l'autre peuple retrouve la question de case, sans la réponse déjà essayée, et répond
@@ -44,8 +47,10 @@ export function useGlCoupDeMain({
           : await api(chemin, 'POST', corps);
       } catch (err) {
         setError(err.message || 'Action impossible');
-        // Clos ailleurs, ou une autre équipe a été choisie : la question n'a plus cours ici.
-        if (String(err?.code || '').startsWith('COUP_DE_MAIN')) setQuestion(null);
+        // Clos ailleurs, autre équipe choisie, présentation expirée : la question n'a plus cours
+        // ici, les boutons des équipes reviennent. Une panne de réseau, elle, la laisse.
+        if (String(err?.code || '').startsWith('COUP_DE_MAIN') || EXPIREE.has(err?.status))
+          setQuestion(null);
         await onChanged?.();
         return null;
       } finally {
