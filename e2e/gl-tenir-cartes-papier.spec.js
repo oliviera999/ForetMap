@@ -270,15 +270,16 @@ test.describe('GL — cartes-1 : les cartes en papier dans l’app', () => {
       await page.setViewportSize(taille);
       await page.waitForTimeout(500);
       const nom = nomTaille(taille);
-      // Le nom du rôle est au-dessus du geste ; la carte au-dessus (paysage) ou à gauche (4:3,
-      // bande basse) ; le geste se voit en entier ; la colonne ne défile pas.
+      // Le nom du rôle est au-dessus du geste ; la carte au-dessus (paysage haut, et 4:3 où les
+      // gestes sont côte à côte) ou à gauche (paysage peu haut) ; le geste se voit en entier ; la
+      // colonne ne défile pas.
       const [bn, bv, bg] = await Promise.all([
         role.locator('.gl-projection-commande__role-nom').boundingBox(),
         vignette.boundingBox(),
         commande.getByRole('button', { name: 'Lancer les dés' }).boundingBox(),
       ]);
       expect(bn.y + bn.height, `${nom} : le nom au-dessus du geste`).toBeLessThanOrEqual(bg.y + 1);
-      if (taille.width / taille.height < 1.5 || taille.height <= 760) {
+      if (taille.width / taille.height >= 1.5 && taille.height <= 760) {
         expect(bv.x + bv.width, `${nom} : la carte à gauche du geste`).toBeLessThanOrEqual(
           bg.x + 1,
         );

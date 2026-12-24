@@ -4489,7 +4489,8 @@
     flex-wrap: wrap;
     gap: 0 0.4em;
     padding: 0.2em;
-    font-size: 1em;
+    font-size: 1.2em;
+    line-height: 1.15;
   }
   .gl-projection-commande__fouille {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -4539,7 +4540,7 @@
     flex-direction: column;
     gap: 0;
     padding: 0.1em 0.4em;
-    font-size: 1.15em;
+    font-size: 1.2em;
   }
   .gl-projection-commande--deux-gestes .gl-projection-commande__fin {
     gap: 0;
@@ -4597,7 +4598,7 @@
   }
   .gl-projection-commande--deux-gestes .gl-projection-commande__fin > .gl-btn {
     padding-block: 0.1em 1.2em;
-    font-size: 1.15em;
+    font-size: 1.2em;
   }
   .gl-projection-commande--deux-gestes .gl-projection-commande__suite {
     align-self: end;
