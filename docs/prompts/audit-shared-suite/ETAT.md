@@ -44,11 +44,11 @@ Tenu par la session orchestratrice, sur la branche d'intégration de la vague en
 
 ## Vagues
 
-| Vague | Intégration                        | Vérification locale                                                            | PR   | CI    | Fusion sur `main`            |
-| ----- | ---------------------------------- | ------------------------------------------------------------------------------ | ---- | ----- | ---------------------------- |
-| A     | `claude/audit-suite-integration-a` | verte le 23/12 (backend 8 104, interface 8 486, contenu 346, 0 échec)          | #910 | verte | 23/12, `9b54045e0`, v1.289.5 |
-| B     | `claude/audit-suite-integration-b` | verte le 23/12 (backend 1 125 fichiers, interface 8 563, contenu 346, 0 échec) | #911 | verte | 23/12, `27ca04271`, v1.289.6 |
-| C     | `claude/audit-suite-integration-c` |                                                                                |      |       |                              |
+| Vague | Intégration                        | Vérification locale                                                             | PR   | CI    | Fusion sur `main`            |
+| ----- | ---------------------------------- | ------------------------------------------------------------------------------- | ---- | ----- | ---------------------------- |
+| A     | `claude/audit-suite-integration-a` | verte le 23/12 (backend 8 104, interface 8 486, contenu 346, 0 échec)           | #910 | verte | 23/12, `9b54045e0`, v1.289.5 |
+| B     | `claude/audit-suite-integration-b` | verte le 23/12 (backend 1 125 fichiers, interface 8 563, contenu 346, 0 échec)  | #911 | verte | 23/12, `27ca04271`, v1.289.6 |
+| C     | `claude/audit-suite-integration-c` | verte le 24/12 (backend, interface, contenu ; deux tests trop pressés corrigés) |      |       |                              |
 
 ## Réponses d'Oliv (vague C)
 
@@ -155,8 +155,9 @@ Répartition ajustée pour éviter les conflits : D8 passe de `c-adoptions-gl` �
 - `TOTP_ENCRYPTION_KEY` est absente du `.env` de prod : personne ne peut activer la double authentification.
 - L'action en lot « rendre bloquants » de G&L n'avertit pas des questions inactives.
 - Photos des lieux : pas de cadrage enregistré (demanderait une migration).
-- `e2e/mobile-map-nav.spec.js:18` et trois scénarios du Plan échouent sur une base locale remplie ; pour le Plan, à
-  l'identique avec l'ancien build.
+- Scénarios de bout en bout rouges sur base neuve, à l'identique sur `main` v1.289.6 et hors CI : `mobile-map-nav.spec.js:18`
+  (attend que la carte disparaisse) et sept écrans élève de `a11y.spec.js` (`.user-badge` : le texte visible n'est pas dans le
+  nom accessible). Trois scénarios du Plan échouent sur une base remplie, avec l'ancien build aussi.
 - Logo de l'établissement et fonds de plan sans `withAppBase` : défaut en sous-dossier seulement.
 
 ## Incidents
@@ -170,3 +171,5 @@ Répartition ajustée pour éviter les conflits : D8 passe de `c-adoptions-gl` �
   de `src/gl`, à voir en vague B.
 - Vague C : les quatre lots réunis dépassaient de 0,1 Ko le plafond JS de connexion de ForêtMap. Plafond non relevé : quatorze
   énumérations biodiversité inutilisées par le navigateur ne sont plus embarquées (511,1 → 507,5 Ko pour 511).
+- Vague C, deux tests trop pressés, rendus patients sans changer ce qu'ils exigent : `MapViewImpl.mount.test.jsx` (liste rouverte
+  un rendu après le libellé) et `mcp-api-bridge.test.js` (journal d'audit écrit sans attente par `routes/tasks.js:890`).

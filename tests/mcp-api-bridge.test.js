@@ -248,11 +248,16 @@ test('un en-tête de marquage forgé depuis l’extérieur n’a aucun effet', a
     .send({ title: `Tâche réseau ${Date.now()}`, map_id: mapId });
   assert.equal(res.status, 201, JSON.stringify(res.body));
   createdTaskIds.push(res.body.id);
-  const row = await queryOne(
-    `SELECT payload_json FROM audit_log WHERE action = 'create_task' AND target_id = ?
-     ORDER BY id DESC LIMIT 1`,
-    [res.body.id],
-  );
+  // La route répond sans attendre l'écriture du journal : on la laisse arriver (2 s au plus).
+  let row = null;
+  for (let i = 0; i < 40 && !row; i += 1) {
+    if (i) await new Promise((resolve) => setTimeout(resolve, 50));
+    row = await queryOne(
+      `SELECT payload_json FROM audit_log WHERE action = 'create_task' AND target_id = ?
+       ORDER BY id DESC LIMIT 1`,
+      [res.body.id],
+    );
+  }
   assert.ok(row);
   assert.notEqual(parse(row.payload_json).via, 'mcp');
 });
