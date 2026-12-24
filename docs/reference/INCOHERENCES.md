@@ -288,7 +288,7 @@ les écrans d'édition : toujours « Glossaire scientifique » / « Lexique du l
 « QCM écologie » / « QCM histoire », y compris dans les imports/exports. Puis
 documentation claire de la distinction. Effort faible.
 
-**Décision :** ✅ **Livré** (2026-07-08) — nommage désambiguïsé partout : « Glossaire scientifique » vs « Lexique lore », « QCM biomes » vs « QCM lore », y compris écrans d'édition, imports/exports, statistiques et aide.
+**Décision :** ✅ **Livré** (2026-07-08) — nommage désambiguïsé partout : « Glossaire scientifique » vs « Lexique lore », « QCM biomes » vs « QCM lore », y compris écrans d'édition, imports/exports, statistiques et aide. Depuis le 24/12/2026, ces noms ne valent plus que pour les écrans du prof : l'élève lit « Les mots de la nature » et « Le lexique du voyage ».
 
 ### G5 — 🟡 Vestiges « PIN » côté GL
 

@@ -16,7 +16,19 @@ const CATEGORY_OPTIONS = [
   { value: 'geologie', label: 'Géologie' },
   { value: 'interaction', label: 'Interactions' },
   { value: 'methode_svt', label: 'Méthode SVT' },
+  { value: 'evolution', label: 'Évolution' },
 ];
+
+/** Familles que la base connaît sans libellé du serveur (table partagée avec l'autre produit). */
+const AUTRES_FAMILLES = {
+  evolution: 'Évolution',
+  cycle_de_vie: 'Cycle de vie',
+  eau_aquaponie: 'L’eau',
+  taxonomie: 'Classer les êtres vivants',
+  sol: 'Le sol',
+  paysage: 'Le paysage',
+  agroecologie: 'Agroécologie',
+};
 
 const NIVEAU_OPTIONS = [
   { value: '', label: 'Tous niveaux' },
@@ -101,9 +113,10 @@ export function GLGlossaryView({
 
   const groupes = useMemo(
     () =>
-      grouperLesMots(items, (item) => item.categorie_label || item.categorie).sort((a, b) =>
-        a.label.localeCompare(b.label, 'fr'),
-      ),
+      grouperLesMots(
+        items,
+        (item) => AUTRES_FAMILLES[item.categorie] || item.categorie_label || item.categorie,
+      ).sort((a, b) => a.label.localeCompare(b.label, 'fr')),
     [items],
   );
   const codeDe = (terme) => String(terme.glossary_code || '').trim();
@@ -114,13 +127,12 @@ export function GLGlossaryView({
       intro={
         biomeLabel ? (
           <>
-            Biomes du chapitre : <strong>{biomeLabel}</strong> — {enEquipe ? 'touchez' : 'touche'}{' '}
-            un mot pour lire sa définition.
+            Les biomes de ce monde : <strong>{biomeLabel}</strong>.{' '}
+            {enEquipe ? 'Touchez' : 'Touche'} un mot pour lire sa définition.
           </>
         ) : (
           <>
-            Aucun biome catalogue lié au chapitre — tous les termes actifs sont affichés.{' '}
-            {enEquipe ? 'Touchez' : 'Touche'} un mot pour lire sa définition.
+            Tous les mots sont là. {enEquipe ? 'Touchez' : 'Touche'} un mot pour lire sa définition.
           </>
         )
       }

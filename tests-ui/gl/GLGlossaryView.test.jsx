@@ -45,7 +45,7 @@ describe('GLGlossaryView', () => {
     await waitFor(() => {
       expect(screen.getByText('Biome')).toBeInTheDocument();
     });
-    expect(screen.getByText(/Biomes du chapitre/i)).toBeInTheDocument();
+    expect(screen.getByText(/Les biomes de ce monde/i)).toBeInTheDocument();
   });
 
   test('ouvre le popover glossaire au clic sur un terme', async () => {

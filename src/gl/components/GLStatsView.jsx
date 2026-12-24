@@ -155,7 +155,7 @@ function LearningStatsGrid({ stats, catalogTotals }) {
         <GlStatCard
           icon="📚"
           value={formatRatio(stats?.glossary_learned, catalog.glossary_total)}
-          label="Termes du glossaire scientifique appris"
+          label="Mots de la nature appris"
         />
         <GlStatCard
           icon="🎓"

@@ -64,7 +64,7 @@ describe('GLGlossaryPopover — chargement', () => {
   test('pendant le chargement, le dialogue garde un nom accessible', () => {
     vi.mocked(apiGL).mockImplementation(() => new Promise(() => {}));
     render(<GLGlossaryPopover open glossaryCode="GL9003" onClose={vi.fn()} />);
-    expect(screen.getByRole('dialog', { name: 'Glossaire scientifique' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Les mots de la nature' })).toBeInTheDocument();
   });
 
   test('une fiche introuvable est annoncée (role="alert")', async () => {
@@ -72,6 +72,6 @@ describe('GLGlossaryPopover — chargement', () => {
     render(<GLGlossaryPopover open glossaryCode="GL9004" onClose={vi.fn()} />);
     const alerte = await screen.findByRole('alert');
     expect(alerte).toHaveTextContent('Fiche introuvable');
-    expect(screen.getByRole('dialog', { name: 'Glossaire scientifique' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Les mots de la nature' })).toBeInTheDocument();
   });
 });

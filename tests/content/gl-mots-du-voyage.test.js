@@ -82,6 +82,11 @@ const REGISTRE_ELEVE = [
   ...lister('src/gl/components/defis', ['GLDefisConsolePanel.jsx']),
   ...lister('src/gl/components/spell-cast', []),
   'src/gl/constants/tempsReel.js',
+  // Les deux listes de mots (corrections visuelles, étape 12).
+  'src/gl/components/GLListeDeMots.jsx',
+  'src/gl/components/GLGlossaryView.jsx',
+  'src/gl/components/GLLoreGlossaryView.jsx',
+  'src/gl/constants/lexiqueVoyage.js',
   'src/gl/components/GLSeuilView.jsx',
   'src/gl/components/GLSeuilGardeRobe.jsx',
   'src/gl/components/GLSeuilPagesVoyageur.jsx',

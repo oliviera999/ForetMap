@@ -383,7 +383,7 @@ export function GLGameMasterConsole({
           name: teamForm.name,
           type: teamForm.type,
           mascotId: teamForm.mascotId || null,
-          color: teamForm.color || '#22c55e',
+          color: teamForm.color || undefined,
         });
         showSuccess('Équipe mise à jour.');
       } else {
@@ -622,7 +622,7 @@ export function GLGameMasterConsole({
       name: team.name || '',
       type: team.type || 'gnome',
       mascotId: team.mascot_id || '',
-      color: team.color || '#22c55e',
+      color: team.color || '',
     });
   }
 

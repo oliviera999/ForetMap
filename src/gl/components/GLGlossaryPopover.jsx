@@ -170,7 +170,7 @@ export function GLGlossaryPopover({
         // Pendant le chargement, le titre cède la place à un squelette : le dialogue garde un nom
         // par `aria-label` (modèle `GLLoreGlossaryPopover`).
         aria-labelledby={loading && !term ? undefined : titleId}
-        aria-label={loading && !term ? 'Glossaire scientifique' : undefined}
+        aria-label={loading && !term ? 'Les mots de la nature' : undefined}
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
         style={{ '--gl-glossary-accent': accent }}
@@ -181,7 +181,7 @@ export function GLGlossaryPopover({
           {loading && !term ? (
             <div className="gl-glossary-popover__skeleton gl-glossary-popover__skeleton-title" />
           ) : (
-            <h3 id={titleId}>{term?.terme || 'Glossaire scientifique'}</h3>
+            <h3 id={titleId}>{term?.terme || 'Les mots de la nature'}</h3>
           )}
         </header>
 
@@ -315,7 +315,7 @@ export function GLGlossaryPopover({
           ) : null}
           {showFullGlossaryLink && !lectureSeule ? (
             <GLButton type="button" variant="ghost" onClick={openFullGlossary}>
-              Voir le glossaire scientifique complet
+              Voir tous les mots de la nature
             </GLButton>
           ) : null}
         </footer>

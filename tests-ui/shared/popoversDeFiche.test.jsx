@@ -217,7 +217,7 @@ describe('reliquats de B17', () => {
       />,
     );
     await wait(0);
-    fireEvent.click(screen.getByRole('button', { name: /Voir le glossaire scientifique/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Voir tous les mots de la nature/ }));
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(onOpenFullGlossary).not.toHaveBeenCalled();
   });

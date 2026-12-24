@@ -152,7 +152,9 @@ describe('GLQcmPopover', () => {
         />,
       );
       expect(document.querySelectorAll('.gl-glossary-chip')).toHaveLength(0);
-      expect(screen.queryByText(/Glossaire scientifique|Lexique lore/)).not.toBeInTheDocument();
+      expect(
+        screen.queryByText(/Glossaire scientifique|Les mots de la nature|Lexique lore/),
+      ).not.toBeInTheDocument();
 
       await user.click(screen.getByLabelText('Banquise'));
       await user.click(screen.getByRole('button', { name: /C'est cette réponse !/i }));
