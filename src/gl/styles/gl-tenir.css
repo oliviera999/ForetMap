@@ -4492,6 +4492,10 @@
     font-size: 1.2em;
     line-height: 1.15;
   }
+  /* Trois gestes côte à côte : leurs libellés passent sur deux lignes, la carte cède la place. */
+  .gl-projection-commande--deux-gestes .gl-projection-commande__carte-role {
+    height: 2.1em;
+  }
   .gl-projection-commande__fouille {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: center;

@@ -95,6 +95,13 @@ function releverLaScene() {
     if (b.closest('.gl-projection__cote') && !b.closest('.gl-projection__surcouche'))
       if (r.bottom > cote.bottom + 1) fautes.push(`bouton hors de la colonne : ${nom(b)}`);
   }
+  // Le cadre de la commande, bord du bas compris, tient dans sa place.
+  const commande = racine.querySelector('.gl-projection__pilotage > .gl-projection-commande');
+  if (commande && visible(commande)) {
+    const place = commande.parentElement.getBoundingClientRect();
+    const reste = commande.getBoundingClientRect().bottom - place.bottom;
+    if (reste > 1) fautes.push(`cadre de la commande coupé de ${Math.round(reste)} px`);
+  }
   // 3. Deux blocs frères ne se recouvrent pas.
   const question = racine.querySelector('.gl-projection__surcouche');
   const blocs = [
