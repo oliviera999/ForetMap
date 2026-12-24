@@ -65,7 +65,7 @@ export function GLLoreGlossaryView({
       className="gl-lore-glossary"
       titre="Le lexique du voyage"
       intro={`Les mots de l’histoire : les lieux, les objets, les personnages. ${enEquipe ? 'Touchez' : 'Touche'} un mot pour lire ce qu’il veut dire.`}
-      tour="lore-glossary-filters"
+      data-gl-tour="lore-glossary-filters"
       recherche={search}
       onRecherche={setSearch}
       filtres={[

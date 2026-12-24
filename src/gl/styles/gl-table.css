@@ -493,13 +493,18 @@
 /* La marque ne se raccourcit pas : quand la barre n'a plus la place des cinq onglets, de la
    marque et du compte (tablette en 1024 px), elle cède sa place, plutôt que de faire défiler la
    barre ou d'y couper un onglet. Requête de conteneur : le seuil suit la largeur de la barre,
-   que fixe la somme des onglets et du compte, pas un seuil d'écran. Le logo reste : il porte
-   le nom du jeu. */
+   que fixe la somme des onglets et du compte, pas un seuil d'écran. */
 .gl-table .gl-topbar--table {
   container: gl-barre-eleve / inline-size;
 }
 @container gl-barre-eleve (max-width: 1280px) {
   .gl-table .gl-topbar--table .gl-brand-title {
+    display: none;
+  }
+}
+/* Tablette en 1024 px : le logo cède sa place à son tour, le prénom reste lisible. */
+@container gl-barre-eleve (max-width: 1090px) {
+  .gl-table .gl-topbar--table .gl-brand-logo {
     display: none;
   }
 }

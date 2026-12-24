@@ -136,7 +136,7 @@ export function GLGlossaryView({
           </>
         )
       }
-      tour="glossary-filters"
+      data-gl-tour="glossary-filters"
       recherche={search}
       onRecherche={setSearch}
       filtres={[

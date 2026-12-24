@@ -27,7 +27,8 @@ export function grouperLesMots(items, libelle) {
 export function GLListeDeMots({
   titre,
   intro,
-  tour,
+  /** Ancre de la visite d'Olu, écrite en clair à l'appel (`data-gl-tour="…"`). */
+  'data-gl-tour': ancre,
   recherche,
   onRecherche,
   filtres = [],
@@ -45,7 +46,7 @@ export function GLListeDeMots({
     <article className={`gl-panel gl-glossary fade-in${className ? ` ${className}` : ''}`}>
       <h2>{titre}</h2>
       <p className="gl-glossary__intro">{intro}</p>
-      <div className="gl-glossary__filters" data-gl-tour={tour}>
+      <div className="gl-glossary__filters" data-gl-tour={ancre}>
         <GLField label="Recherche" htmlFor={`${id}-recherche`}>
           <GLInput
             id={`${id}-recherche`}
