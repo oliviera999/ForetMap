@@ -636,6 +636,9 @@ quand l'espèce étudiée est liée au feuillet d'une page endormie (zone → `r
   `photo_sujet`, `wikipedia_title`, `wikipedia_url`, `photo_method`, et les autres champs
   facultatifs) **absente** du corps garde la valeur en base ; une clé **présente**, même vide,
   l'efface.
+- Liens vers le glossaire : `POST` / `PUT` d'une question (biomes comme lore) recalculent les liens
+  `origin = 'import'` d'après ses mots-clés, avec la règle de l'import XLSX : un lien **bloquant**
+  n'est ni retiré ni rétrogradé, un lien non bloquant qui ne correspond plus est retiré.
 - `POST /api/gl/games/:id/spell-casts/drafts` et `…/drafts/:draftId/launch` : en partie « Tenir
   à deux » sur la surface `tableau`, un joueur reçoit **403 `TENIR_PERMISSION`** (« Au tableau, ce
   sort se lance avec le prof. ») pour un sort dont la fenêtre exige la phase `jeu`. Les fenêtres

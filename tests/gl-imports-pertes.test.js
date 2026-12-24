@@ -30,6 +30,7 @@ const {
 } = require('../lib/glLoreGlossaryImport');
 const { applyQcmImport } = require('../lib/glQcmImport');
 const { applyQcmLoreImport } = require('../lib/glQcmLoreImport');
+const { upsertGlQcmLoreQuestion } = require('../lib/glQcmLoreCrud');
 const { applyFeuilletsImport, parseFeuilletsWorkbook } = require('../lib/glLoreFeuilletsImport');
 const { IMPORTERS } = require('../lib/glTenirImport');
 
@@ -294,6 +295,40 @@ test('D9 — réimport : un lien bloquant sans mot-clé correspondant est gardé
     (await liensDe('qcm_lore', 'LQCM9801')).map((l) => [l.resource_ref, Number(l.is_gating)]),
     [['LRZ8A', 1]],
   );
+});
+
+test('Enregistrer une question lore : liens bloquants gardés, lien simple retiré, nouveau lien créé', async () => {
+  await semerTermesLore();
+  await applyQcmLoreImport(
+    deps,
+    [loreScope('lot8-scope')],
+    [loreCategorie('lot8-cat')],
+    [loreQuestion(9801, { tags: 'Zlot huit alpha' })],
+  );
+  // Alpha : bloquant, correspond au mot-clé. Bêta : bloquant relu, sans mot-clé.
+  await poserLien('qcm_lore', 'lore_glossary', 'LQCM9801', 'LRZ8A', 1);
+  await poserLien('qcm_lore', 'lore_glossary', 'LQCM9801', 'LRZ8B', 1);
+  const enregistrer = (motsCles) =>
+    upsertGlQcmLoreQuestion(
+      deps,
+      { ...loreQuestion(9801), numero_dans_categorie: 9801, mots_cles: motsCles },
+      { question_code: 'LQCM9801', requireExisting: true },
+    );
+  const etat = async () =>
+    (await liensDe('qcm_lore', 'LQCM9801')).map((l) => [l.resource_ref, Number(l.is_gating)]);
+
+  await enregistrer('Zlot huit alpha, Zlot huit gamma');
+  assert.deepEqual(await etat(), [
+    ['LRZ8A', 1],
+    ['LRZ8B', 1],
+    ['LRZ8C', 0],
+  ]);
+
+  await enregistrer('');
+  assert.deepEqual(await etat(), [
+    ['LRZ8A', 1],
+    ['LRZ8B', 1],
+  ]);
 });
 
 test('C6 — import QCM lore : une ligne en échec annule tout l’import (transaction)', async () => {

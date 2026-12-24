@@ -9,6 +9,12 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : enregistrer une question ne débloque plus les fiches
+
+- **Liens « bloquants » vers le glossaire** : enregistrer une seule question, des biomes ou du lore, effaçait ses liens
+  bloquants issus d'un import ou les recréait non bloquants. Ils restent maintenant en place, comme lors d'un import. Un lien
+  se retire ou se débloque dans l'écran des liens.
+
 ### Modifié — Exploitation : les arrêts du serveur par l'hébergeur se voient moins
 
 - **Rappel toutes les 15 s** : o2switch arrête l'application une vingtaine de fois par jour, et son support répond que ce
