@@ -148,7 +148,7 @@ test.describe('GL — les marges du copiste', () => {
     await expect(page.getByTestId('gl-tour-screen')).toBeVisible();
     const clore = page.getByRole('button', { name: 'Clore le chapitre' });
     const aide = page.getByText(
-      "Au camp : « Marges du copiste », puis ouvrez l'enveloppe du monde.",
+      "Au camp : « Menu », « Parties », « Marges du copiste », puis ouvrez l'enveloppe du monde.",
     );
     await expect(aide).toBeVisible();
     await clore.scrollIntoViewIfNeeded();
