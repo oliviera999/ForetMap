@@ -166,6 +166,13 @@ d'observation** pour l'écriture naturaliste libre.
 - **L'aperçu « Présenter »** montre la question telle que l'élève la verra —
   **illustration comprise**, avec sa légende et son crédit — et permet de répondre pour
   vérifier le retour pédagogique.
+- **Changer la photo d'une question** : l'adresse doit commencer par `https://` ou par `/uploads/`
+  (une photo déposée sur le site), ou rester vide pour retirer la photo. Sinon, un message
+  s'affiche sous le champ et la question ne s'enregistre pas. Quand on remplace l'adresse, le
+  crédit et la licence de l'ancienne photo sont vidés et un avis demande de les renseigner ;
+  remettre l'adresse d'origine les rend. L'import par tableur applique la même règle d'adresse,
+  en complétant `http://` en `https://`. Une question enregistrée autrefois avec une autre
+  adresse reste modifiable tant qu'on ne change pas cette adresse.
 - **Légende de la photo** : l'élève ne la voit **qu'après avoir répondu**. Dans le catalogue
   livré, cette légende nomme le plus souvent le sujet photographié : l'afficher avant
   donnerait la réponse. Une fois la réponse validée, la photo revient avec sa légende. Dans

@@ -4,7 +4,7 @@ import { useState } from 'react';
  * Panneau d'import de fichier tableur générique (audit 2026-07, P1).
  *
  * Mutualise l'UI et l'état communs aux panneaux d'import (`TaskImportPanel`,
- * `StudentImportPanel`, `PlantImportPanel`) : conteneur repliable ou carte,
+ * `StudentImportPanel`, `PlantImportPanel`, et `GLPlayersImportPanel` dans G&L) : conteneur repliable ou carte,
  * boutons « Modèle CSV / XLSX », input fichier (même `accept`), case
  * « Simulation (sans création) », bouton Importer et rapport (totaux +
  * erreurs tronquées). Les adaptateurs ne fournissent que le spécifique :
@@ -16,7 +16,24 @@ import { useState } from 'react';
  * - slot `body` (panneaux atypiques, ex. biodiversité) : le panneau fournit le
  *   conteneur et l'état partagé (`file`, `importing`, `report`) et l'adaptateur
  *   rend son propre corps.
+ *
+ * Un produit qui n'a pas les classes de ForetMap (`.btn`…) fournit ses contrôles : `Button`,
+ * `renderFileInput`, `classNames`, `reportRenderer`.
  */
+
+/** Bouton par défaut : classes de ForetMap. */
+function ForetButton({ variant, ...props }) {
+  const className = variant === 'primary' ? 'btn btn-primary btn-sm' : 'btn btn-ghost btn-sm';
+  return <button className={className} {...props} />;
+}
+
+const DRY_RUN_LABEL_STYLE = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 6,
+  fontSize: 'var(--text-sm)',
+  color: '#374151',
+};
 
 /**
  * Clé React stable d'un bouton « Modèle » (audit ForetMap du 19/11, F6) : un libellé JSX
@@ -85,7 +102,10 @@ export function ImportReportInfos({ infos, limit = 15, moreLabel }) {
 }
 
 export function ImportPanel({
-  /** 'details' (panneau repliable .plant-more) ou 'card' (carte blanche + <h3>). */
+  /**
+   * 'details' (panneau repliable .plant-more), 'card' (carte blanche + <h3>) ou 'bare' (sans
+   * conteneur ni titre : l'appelant les fournit).
+   */
   variant = 'details',
   title,
   /** Style du conteneur (variante 'card' uniquement, ex. opacité sans permission). */
@@ -94,7 +114,7 @@ export function ImportPanel({
   titleStyle,
   /** Nœud(s) d'introduction rendus avant la rangée des modèles. */
   intro = null,
-  /** Boutons modèles : [{ key?, label, onClick }]. */
+  /** Boutons modèles : [{ key?, label, onClick, disabled? }]. */
   templateButtons = [],
   /** Style additionnel de la rangée des modèles (ex. marginBottom). */
   templateRowStyle,
@@ -102,6 +122,8 @@ export function ImportPanel({
   templatesDisabledWhenBusy = false,
   fileAccept = SPREADSHEET_IMPORT_ACCEPT,
   dryRunLabel = 'Simulation (sans création)',
+  /** Case « Simulation » cochée au départ. */
+  defaultDryRun = false,
   importLabel = 'Importer',
   importBusyLabel = 'Import…',
   /** Désactivation additionnelle du bouton Importer (ex. permission manquante). */
@@ -112,6 +134,19 @@ export function ImportPanel({
   reportBoxStyle,
   /** Rend la ligne des totaux du rapport : (report) => nœud. */
   totalsRenderer,
+  /** Rend le rapport entier à la place du bloc standard : (report) => nœud. */
+  reportRenderer,
+  /**
+   * Garde le rapport affiché quand on choisit un autre fichier (il n'est remplacé qu'au
+   * lancement suivant) : pour un rapport qu'on ne peut pas redemander, ex. des mots de passe.
+   */
+  keepReportOnFileChange = false,
+  /** Bouton du produit : { variant: 'primary' | 'secondary', onClick, disabled, children }. */
+  Button = ForetButton,
+  /** Champ fichier du produit : (inputProps) => nœud. */
+  renderFileInput = (inputProps) => <input {...inputProps} />,
+  /** Classes du produit ({ templates, actions, dryRun }) ; elles remplacent le style par défaut. */
+  classNames = {},
   errorLimit = 15,
   /** Libellé du surplus d'erreurs : (count) => texte. */
   errorsMoreLabel,
@@ -125,7 +160,7 @@ export function ImportPanel({
   body = null,
 }) {
   const [file, setFile] = useState(null);
-  const [dryRun, setDryRun] = useState(false);
+  const [dryRun, setDryRun] = useState(defaultDryRun);
   const [importing, setImporting] = useState(false);
   const [report, setReport] = useState(null);
 
@@ -149,53 +184,59 @@ export function ImportPanel({
   ) : (
     <>
       {intro}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, ...(templateRowStyle || {}) }}>
+      <div
+        className={classNames.templates}
+        style={
+          classNames.templates
+            ? templateRowStyle
+            : { display: 'flex', flexWrap: 'wrap', gap: 8, ...(templateRowStyle || {}) }
+        }
+      >
         {templateButtons.map((b, index) => (
-          <button
+          <Button
             key={importTemplateButtonKey(b, index)}
-            className="btn btn-ghost btn-sm"
+            variant="secondary"
             onClick={b.onClick}
-            disabled={templatesDisabledWhenBusy && importing}
+            disabled={(templatesDisabledWhenBusy && importing) || Boolean(b.disabled)}
           >
             {b.label}
-          </button>
+          </Button>
         ))}
       </div>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-        <input
-          type="file"
-          accept={fileAccept}
-          onChange={(e) => {
+      <div
+        className={classNames.actions}
+        style={
+          classNames.actions
+            ? undefined
+            : { display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }
+        }
+      >
+        {renderFileInput({
+          type: 'file',
+          accept: fileAccept,
+          onChange: (e) => {
             setFile(e.target.files?.[0] || null);
-            setReport(null);
-          }}
-        />
+            if (!keepReportOnFileChange) setReport(null);
+          },
+        })}
         <label
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 6,
-            fontSize: 'var(--text-sm)',
-            color: '#374151',
-          }}
+          className={classNames.dryRun}
+          style={classNames.dryRun ? undefined : DRY_RUN_LABEL_STYLE}
         >
           <input type="checkbox" checked={dryRun} onChange={(e) => setDryRun(e.target.checked)} />
           {dryRunLabel}
         </label>
-        <button
-          className="btn btn-primary btn-sm"
-          onClick={runImport}
-          disabled={importing || importDisabled}
-        >
+        <Button variant="primary" onClick={runImport} disabled={importing || importDisabled}>
           {importing ? importBusyLabel : importLabel}
-        </button>
+        </Button>
       </div>
       {file && (
         <p style={selectedFileStyle}>
           Fichier sélectionné: <strong>{file.name}</strong>
         </p>
       )}
-      {report && (
+      {report && reportRenderer ? reportRenderer(report) : null}
+      {report && !reportRenderer && (
         <div style={reportBoxStyle}>
           <div style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-strong)', marginBottom: 4 }}>
             {totalsRenderer(report)}
@@ -211,6 +252,7 @@ export function ImportPanel({
     </>
   );
 
+  if (variant === 'bare') return content;
   if (variant === 'card') {
     return (
       <div style={containerStyle}>

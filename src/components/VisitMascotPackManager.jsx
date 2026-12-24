@@ -49,6 +49,7 @@ import { useMascotPackAssets } from './mascot/useMascotPackAssets.js';
 import { useMascotPackBulkImageActions } from './mascot/useMascotPackBulkImageActions.js';
 import MascotPackArchiveImportDialog from '../shared/mascot-pack/MascotPackArchiveImportDialog.jsx';
 import { downloadApiFile } from '../utils/downloadApiFile.js';
+import { copyTextToClipboard } from '../shared/platform/clipboardText.js';
 import { fileToPngDataUrl } from '../shared/platform/image.js';
 import { MASCOT_PACK_UNSAVED_LEAVE_MSG } from '../constants/mascotPackEditor.js';
 import { useMascotPackEditorState } from '../hooks/useMascotPackEditorState.js';
@@ -1094,9 +1095,13 @@ export default function VisitMascotPackManager({
                       <button
                         type="button"
                         className="btn btn-ghost btn-sm"
-                        onClick={() => {
-                          void navigator.clipboard.writeText(jsonDraft);
-                          showJsonCopyFeedback('JSON copié dans le presse-papiers.');
+                        onClick={async () => {
+                          const ok = await copyTextToClipboard(jsonDraft);
+                          showJsonCopyFeedback(
+                            ok
+                              ? 'JSON copié dans le presse-papiers.'
+                              : 'Copie impossible : sélectionnez le texte pour le copier à la main.',
+                          );
                         }}
                       >
                         Copier

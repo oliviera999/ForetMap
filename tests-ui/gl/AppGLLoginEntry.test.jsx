@@ -63,6 +63,10 @@ import {
   GL_SHELL_LOAD_FAILED_MESSAGE,
 } from '../../src/gl/components/app/GLShellLoadBoundary.jsx';
 import { lazyScreen } from '../../src/shared/lazyScreen.jsx';
+import { REPRISES_DU_MORCEAU } from '../../src/shared/importerAvecReprise.js';
+
+/** Premier essai et reprises automatiques (`importerAvecReprise`) : le message vient après. */
+const ESSAIS_SEULS = 1 + REPRISES_DU_MORCEAU;
 
 describe('AppGL — écran de connexion allégé', () => {
   beforeEach(() => {
@@ -101,16 +105,45 @@ describe('AppGL — écran de connexion allégé', () => {
 });
 
 describe('GLShellLoadBoundary — un morceau qui ne se télécharge pas', () => {
-  afterEach(() => cleanup());
+  afterEach(() => {
+    cleanup();
+    delete window.navigator.onLine;
+  });
+
+  test('un échec passager ne montre rien : le jeu s’ouvre à la reprise', async () => {
+    let essais = 0;
+    const Morceau = lazyScreen(
+      () => {
+        essais += 1;
+        return essais === 1
+          ? Promise.reject(new Error('Failed to fetch dynamically imported module'))
+          : Promise.resolve({ default: () => <p>Le jeu est ouvert</p> });
+      },
+      { pauses: [1, 1] },
+    );
+    render(
+      <GLShellLoadBoundary>
+        <Suspense fallback={null}>
+          <Morceau />
+        </Suspense>
+      </GLShellLoadBoundary>,
+    );
+    expect(await screen.findByText('Le jeu est ouvert')).toBeInTheDocument();
+    expect(screen.queryByText(GL_SHELL_LOAD_FAILED_MESSAGE)).toBeNull();
+    expect(essais).toBe(2);
+  });
 
   test('affiche le message et « Réessayer », qui relance le téléchargement', async () => {
     let essais = 0;
-    const Morceau = lazyScreen(() => {
-      essais += 1;
-      if (essais === 1)
-        return Promise.reject(new Error('Failed to fetch dynamically imported module'));
-      return Promise.resolve({ default: () => <p>Le jeu est ouvert</p> });
-    });
+    const Morceau = lazyScreen(
+      () => {
+        essais += 1;
+        if (essais <= ESSAIS_SEULS)
+          return Promise.reject(new Error('Failed to fetch dynamically imported module'));
+        return Promise.resolve({ default: () => <p>Le jeu est ouvert</p> });
+      },
+      { pauses: [1, 1] },
+    );
     const erreurConsole = vi.spyOn(console, 'error').mockImplementation(() => {});
     render(
       <GLShellLoadBoundary>
@@ -125,11 +158,14 @@ describe('GLShellLoadBoundary — un morceau qui ne se télécharge pas', () => 
     );
     fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
     expect(await screen.findByText('Le jeu est ouvert')).toBeInTheDocument();
-    expect(essais).toBe(2);
+    expect(essais).toBe(ESSAIS_SEULS + 1);
     erreurConsole.mockRestore();
   });
 
   test('le retour du réseau relance seul le téléchargement', async () => {
+    // Hors ligne, pas de reprise : le message vient au premier échec.
+    let enLigne = false;
+    Object.defineProperty(window.navigator, 'onLine', { configurable: true, get: () => enLigne });
     let essais = 0;
     const Morceau = lazyScreen(() => {
       essais += 1;
@@ -145,6 +181,8 @@ describe('GLShellLoadBoundary — un morceau qui ne se télécharge pas', () => 
       </GLShellLoadBoundary>,
     );
     await screen.findByText(GL_SHELL_LOAD_FAILED_MESSAGE);
+    expect(essais).toBe(1);
+    enLigne = true;
     window.dispatchEvent(new Event('online'));
     await waitFor(() => expect(screen.getByText('Revenu')).toBeInTheDocument());
     erreurConsole.mockRestore();

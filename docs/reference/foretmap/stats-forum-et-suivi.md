@@ -232,6 +232,11 @@ lien** dans le presse-papiers : plus besoin de le reconstruire à la main.
   disposant de la permission dédiée. Les **créations et modifications** de zones, plantes,
   repères, groupes, tutoriels, packs mascotte, questions QCM et liens du réseau trophique y
   figurent aussi.
+  - **Gnomes & Licornes** : les gestes des MJ et des administrateurs du jeu y figurent au nom de
+    leur compte enseignant, dans la catégorie « Gnomes & Licornes » — liens du réseau trophique,
+    réglages du jeu (le nom du réglage, et sa valeur si c'est un interrupteur ou un nombre),
+    introduction, textes d'aide et visites guidées, modération (signalement traité, sujet
+    verrouillé ou épinglé, message ou commentaire d'un élève retiré, sans en recopier le texte).
   - **Chaque ligne se lit d'un coup d'œil** : ce qui s'est passé en clair (« Suppression
     tâche », « Attribution d'un profil »…), **le nom de la personne** et son type de compte,
     **ce qui a été touché** (nom de la tâche, de la zone, du compte…), l'heure et la
@@ -252,7 +257,7 @@ lien** dans le presse-papiers : plus besoin de le reconstruire à la main.
 - **Journal de sécurité (administrateurs)** : sous-onglet **Sécurité** dans Audit, réservé aux
   administrateurs. Il reprend les mêmes événements, **connexions comprises** (réussies et
   refusées, avec le motif traduit : « Mot de passe incorrect », « Compte introuvable »,
-  « Trop de tentatives »…), avec l'**adresse IP** et le **navigateur** utilisés (résumé du
+  « Trop de tentatives »…), celles du personnel dans Gnomes & Licornes aussi, avec l'**adresse IP** et le **navigateur** utilisés (résumé du
   type « Chrome · Windows », en-tête complet dans le détail). Au-delà de **6 mois**, l'adresse
   IP est raccourcie et le navigateur effacé ; au-delà d'un an, l'événement est supprimé — par
   la purge mensuelle, que l'hébergeur doit avoir installée. Mêmes filtres que l'historique,

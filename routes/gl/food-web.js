@@ -7,6 +7,7 @@ const { z, validate } = require('../../lib/validate');
 const { requireGlPermission, hasGlPermission } = require('../../middleware/requireGlAuth');
 const { INTERACTION_TYPES_CORE, makeFoodWebStore } = require('../../lib/shared/foodWebCore');
 const { normalizeOptionalString: normalizeBiomeSlug } = require('../../lib/shared/httpHelpers');
+const { logAudit } = require('../../lib/auditLog');
 
 const router = express.Router();
 
@@ -123,6 +124,15 @@ router.post(
   requireGlPermission('gl.content.manage'),
   asyncHandler(async (req, res) => {
     const result = await foodWebStore.create(req.body || {});
+    if (result.ok && result.row) {
+      await logAudit(
+        'gl_food_web_create',
+        'gl_species_interaction',
+        result.row.id,
+        result.row.interaction_type || 'interaction',
+        { req, payload: { from_id: result.row.from_id, to_id: result.row.to_id } },
+      );
+    }
     return respondFromStoreResult(res, result, 201);
   }),
 );
@@ -133,6 +143,15 @@ router.put(
   validate({ params: interactionIdParamsSchema }),
   asyncHandler(async (req, res) => {
     const result = await foodWebStore.update(Number(req.params.id), req.body || {});
+    if (result.ok) {
+      await logAudit(
+        'gl_food_web_update',
+        'gl_species_interaction',
+        Number(req.params.id),
+        result.row?.interaction_type || 'interaction',
+        { req },
+      );
+    }
     return respondFromStoreResult(res, result, 200);
   }),
 );
@@ -144,6 +163,13 @@ router.delete(
   asyncHandler(async (req, res) => {
     const result = await foodWebStore.remove(Number(req.params.id));
     if (!result.ok) return res.status(result.status).json({ error: result.error });
+    await logAudit(
+      'gl_food_web_delete',
+      'gl_species_interaction',
+      Number(req.params.id),
+      'Suppression interaction trophique G&L',
+      { req },
+    );
     return res.json({ success: true });
   }),
 );

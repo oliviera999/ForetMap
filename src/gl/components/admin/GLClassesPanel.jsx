@@ -4,6 +4,7 @@ import { brandText } from '../../../shared/brand/brandText.js';
 import { AutoSaveStatus } from '../../../shared/components/AutoSaveStatus.jsx';
 import { useAppDialogs } from '../../../shared/components/AppDialogsProvider.jsx';
 import { useDebouncedAutoSave } from '../../../shared/hooks/useDebouncedAutoSave.js';
+import { GLAdminSection } from '../ui/GLAdminSection.jsx';
 import { GLBadge } from '../ui/GLBadge.jsx';
 import { GLButton } from '../ui/GLButton.jsx';
 import { GLDataList } from '../ui/GLDataList.jsx';
@@ -149,8 +150,7 @@ export function GLClassesPanel({ classes, onReload }) {
   const groupLabel = brandText('Groupe {app}', 'Groupe lié');
 
   return (
-    <section className="gl-admin-section fade-in">
-      <h3>Classes</h3>
+    <GLAdminSection id="classes" title="Classes">
       {error ? <p className="gl-error">{error}</p> : null}
       {saveError ? <p className="gl-error">{saveError}</p> : null}
       {info ? <p className="gl-hint">{info}</p> : null}
@@ -314,6 +314,6 @@ export function GLClassesPanel({ classes, onReload }) {
           };
         })}
       />
-    </section>
+    </GLAdminSection>
   );
 }

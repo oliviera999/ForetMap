@@ -23,6 +23,11 @@ const {
 } = require('../../lib/glProfile');
 const { readCookie } = require('../../lib/readCookie');
 const {
+  GOOGLE_ALLOWED_DOMAINS_DEFAULT,
+  GOOGLE_ALLOWED_EMAILS_DEFAULT,
+} = require('../../lib/authRouteHelpers');
+const { isGoogleLoginEnabled } = require('../../lib/auth/googleAuthService');
+const {
   makeGoogleOAuthState,
   buildOAuthFrontendRedirect,
   exchangeGoogleCode,
@@ -148,6 +153,9 @@ function staffUnlinkedError() {
 const LINK_THROTTLE_SCOPE = 'gl_link_foretmap';
 const LINK_IMPERSONATION_ERROR = 'Liaison indisponible pendant une prise de contrôle';
 
+// Même réglage et même message que ForêtMap (`integration.google.enabled`, D6 de l'audit du
+// 20/12/2026) : couper Google dans ForêtMap le coupe aussi dans le jeu.
+const GOOGLE_LOGIN_DISABLED_ERROR = 'Connexion Google désactivée par l’administrateur';
 const GL_GOOGLE_CALLBACK_PATH = '/api/gl/auth/google/callback';
 let glRedirectUriWarned = false;
 
@@ -170,11 +178,11 @@ function buildGoogleConfig(req) {
   const frontendOrigin = resolveOAuthPublicOrigin(req, process.env.GL_FRONTEND_ORIGIN);
   const allowedDomains = parseCsvLowercaseSet(
     process.env.GL_GOOGLE_OAUTH_ALLOWED_DOMAINS || process.env.GOOGLE_OAUTH_ALLOWED_DOMAINS,
-    ['pedagolyautey.org', 'lyceelyautey.org'],
+    GOOGLE_ALLOWED_DOMAINS_DEFAULT,
   );
   const allowedEmails = parseCsvLowercaseSet(
     process.env.GL_GOOGLE_OAUTH_ALLOWED_EMAILS || process.env.GOOGLE_OAUTH_ALLOWED_EMAILS,
-    [],
+    GOOGLE_ALLOWED_EMAILS_DEFAULT,
   );
   return { clientId, clientSecret, redirectUri, frontendOrigin, allowedDomains, allowedEmails };
 }
@@ -187,7 +195,7 @@ const { comparePasswordConstantTime } = require('../../lib/auth/timingEqualizer'
  * l'appelant (`resolveLoginAccountByIdentifier`, `null` compris) pour indexer le verrou ; à
  * défaut, résolu ici. Un échec porte `passwordVerified: true` quand le mot de passe était bon
  * (compte inactif, élève, compte non MJ) : comme côté ForetMap, ce refus ne compte pas dans le
- * budget d'échecs du compte (B2).
+ * budget d'échecs du compte (B2). `reason` : motif journalisé, jamais montré à la personne.
  */
 async function attemptGlStaffPasswordLogin(
   identifier,
@@ -204,13 +212,19 @@ async function attemptGlStaffPasswordLogin(
   // Compte absent ou sans mot de passe (Google seul) : même message générique, sans dire que
   // le compte existe ni comment il se connecte (A15, audit G&L 30/11 ; même réponse que la
   // connexion ForetMap, `routes/auth.js`), sur `/login` comme sur `/staff/login`.
-  if (!account || !account.password_hash) {
-    return { ok: false, status: 401, error: 'Identifiant ou mot de passe incorrect' };
-  }
-  if (!passOk) return { ok: false, status: 401, error: 'Identifiant ou mot de passe incorrect' };
+  const refused = { ok: false, status: 401, error: 'Identifiant ou mot de passe incorrect' };
+  if (!account) return { ...refused, reason: 'account_not_found' };
+  if (!account.password_hash) return { ...refused, reason: 'password_not_set' };
+  if (!passOk) return { ...refused, reason: 'password_invalid' };
   // « Compte inactif » seulement avec le bon mot de passe, comme côté ForetMap (CDG-13).
   if (account.is_active != null && !Number(account.is_active)) {
-    return { ok: false, passwordVerified: true, status: 401, error: 'Compte inactif' };
+    return {
+      ok: false,
+      passwordVerified: true,
+      status: 401,
+      error: 'Compte inactif',
+      reason: 'account_inactive',
+    };
   }
 
   const userType = String(account.user_type || '').toLowerCase();
@@ -221,6 +235,7 @@ async function attemptGlStaffPasswordLogin(
         passwordVerified: true,
         status: 403,
         error: 'Les comptes élèves ForetMap ne peuvent pas se connecter en tant que MJ.',
+        reason: 'gl_staff_denied',
       };
     }
     return {
@@ -228,6 +243,7 @@ async function attemptGlStaffPasswordLogin(
       passwordVerified: true,
       status: 401,
       error: 'Identifiant ou mot de passe incorrect',
+      reason: 'gl_staff_denied',
     };
   }
   if (userType !== 'teacher') {
@@ -236,6 +252,7 @@ async function attemptGlStaffPasswordLogin(
       passwordVerified: true,
       status: 403,
       error: 'Compte non autorisé pour la connexion MJ.',
+      reason: 'gl_staff_denied',
     };
   }
 
@@ -265,10 +282,42 @@ async function attemptGlStaffPasswordLogin(
       passwordVerified: true,
       status: resolved.status || 403,
       error: resolved.error,
+      reason: 'gl_staff_denied',
     };
   }
   const session = await issueGlStaffSession(resolved.admin, resolved.glRole);
-  return { ok: true, session };
+  return { ok: true, session, admin: resolved.admin };
+}
+
+const GL_STAFF_LOGIN = 'gl.auth.login.staff';
+const GL_STAFF_GOOGLE_LOGIN = 'gl.auth.login.staff.oauth_google';
+
+/**
+ * Connexion du personnel au journal de sécurité, comme `auth.login` côté ForêtMap (D8). Ni
+ * l'identifiant saisi ni l'adresse Google n'y figurent : un mot de passe tapé dans le mauvais
+ * champ serait lisible (CDG-13), et le compte, quand il existe, est désigné par son id.
+ * @param {object} req
+ * @param {string} action
+ * @param {{ account?: { id: string, user_type?: string }|null, admin?: object, reason?: string,
+ *   payload?: object }} options `account` : compte ForêtMap visé ; `admin` : ligne `gl_admins`
+ *   ouverte, posée seulement si la connexion a réussi
+ */
+async function logGlStaffLogin(req, action, { account, admin, reason, payload } = {}) {
+  await logSecurityEvent(action, {
+    req,
+    actorUserType: admin ? 'gl_admin' : account?.user_type,
+    actorUserId: admin ? String(admin.id) : account?.id,
+    targetType: account?.user_type,
+    targetId: account?.id,
+    result: admin ? 'success' : 'failure',
+    reason: admin ? null : reason,
+    payload,
+  });
+}
+
+/** `/login` est partagé avec les joueurs : seul un compte enseignant y relève du personnel. */
+function isStaffAccount(account) {
+  return String(account?.user_type || '').toLowerCase() === 'teacher';
 }
 
 async function isForetmapLinkEnabled() {
@@ -358,7 +407,20 @@ async function issueGlStaffSession(admin, glRole) {
   return { authToken: token, auth: exposeGlAuth(claims) };
 }
 
-async function completeGlGoogleOAuth({ cfg, payload, mode }) {
+/**
+ * Connexion Google du personnel au journal. En mode `auto`, une adresse sans compte enseignant
+ * peut être celle d'un élève : rien n'est noté.
+ */
+async function logGlStaffGoogleLogin(req, { teacher, resolved, mode }) {
+  if (!teacher && mode !== 'staff') return;
+  await logGlStaffLogin(req, GL_STAFF_GOOGLE_LOGIN, {
+    account: teacher,
+    admin: resolved.ok ? resolved.admin : null,
+    reason: teacher ? 'gl_staff_denied' : 'account_not_found',
+  });
+}
+
+async function completeGlGoogleOAuth({ req, cfg, payload, mode }) {
   const email = normalizeEmail(payload?.email);
   const issuer = String(payload?.iss || '');
   const emailVerified =
@@ -416,7 +478,7 @@ async function completeGlGoogleOAuth({ cfg, payload, mode }) {
   }
 
   const teacher = await queryOne(
-    "SELECT id FROM users WHERE user_type = 'teacher' AND LOWER(email)=LOWER(?) LIMIT 1",
+    "SELECT id, user_type FROM users WHERE user_type = 'teacher' AND LOWER(email)=LOWER(?) LIMIT 1",
     [email],
   );
   const resolved = await resolveGlStaffLogin({
@@ -425,6 +487,7 @@ async function completeGlGoogleOAuth({ cfg, payload, mode }) {
     googleSub,
     teacherId: teacher?.id || null,
   });
+  await logGlStaffGoogleLogin(req, { teacher, resolved, mode: oauthMode });
   if (!resolved.ok) {
     const code = oauthMode === 'auto' ? 'oauth_gl_login_denied' : 'oauth_gl_staff_denied';
     return {
@@ -476,7 +539,7 @@ router.get(
     const allowPlayerLinkForetmap = await isForetmapLinkEnabled();
     const guestModeEnabled = await isGlGuestModeEnabled();
     const externalAssetsMode = await getSettingValue('privacy.external_assets_mode', 'local');
-    const googleReady = !!clientId;
+    const googleReady = !!clientId && Boolean(await isGoogleLoginEnabled());
     const { getSocketIoRealtimePublicConfig } = require('../../lib/socketIoTransport');
     return res.json({
       title: String(title || 'Gnomes & Licornes'),
@@ -548,7 +611,16 @@ router.post(
       staffAccount,
     });
     const throttled = loginThrottle.check(throttle.scope, throttle.key);
-    if (throttled.blocked) return sendLoginThrottled(res, throttled);
+    if (throttled.blocked) {
+      if (isStaffAccount(staffAccount)) {
+        await logGlStaffLogin(req, GL_STAFF_LOGIN, {
+          account: staffAccount,
+          reason: 'throttled',
+          payload: { retry_after_seconds: throttled.retryAfterSeconds },
+        });
+      }
+      return sendLoginThrottled(res, throttled);
+    }
 
     if (candidates.length > 0 && activeCandidates.length === 0) {
       // Même coût qu'une vraie vérification : un joueur désactivé ne se devine pas (AC5).
@@ -577,6 +649,14 @@ router.post(
     const staffOutcome = await attemptGlStaffPasswordLogin(identifier, password, {
       account: staffAccount,
     });
+    if (isStaffAccount(staffAccount)) {
+      await logGlStaffLogin(req, GL_STAFF_LOGIN, {
+        account: staffAccount,
+        admin: staffOutcome.admin,
+        reason: staffOutcome.reason,
+        payload: { via: 'identifier' },
+      });
+    }
     if (staffOutcome.ok) {
       loginThrottle.clear(throttle.scope, throttle.key);
       return res.json(staffOutcome.session);
@@ -775,11 +855,24 @@ router.post(
     const account = await resolveLoginAccountByIdentifier(identifier);
     const throttle = resolveGlLoginThrottleTarget({ identifier, staffAccount: account });
     const throttled = loginThrottle.check(throttle.scope, throttle.key);
-    if (throttled.blocked) return sendLoginThrottled(res, throttled);
+    if (throttled.blocked) {
+      await logGlStaffLogin(req, GL_STAFF_LOGIN, {
+        account,
+        reason: 'throttled',
+        payload: { retry_after_seconds: throttled.retryAfterSeconds },
+      });
+      return sendLoginThrottled(res, throttled);
+    }
 
     const staffOutcome = await attemptGlStaffPasswordLogin(identifier, password, {
       rejectStudent: true,
       account,
+    });
+    await logGlStaffLogin(req, GL_STAFF_LOGIN, {
+      account,
+      admin: staffOutcome.admin,
+      reason: staffOutcome.reason,
+      payload: { via: 'identifier' },
     });
     if (staffOutcome.ok) {
       loginThrottle.clear(throttle.scope, throttle.key);
@@ -796,6 +889,9 @@ router.post(
 router.post(
   '/google',
   asyncHandler(async (req, res) => {
+    if (!(await isGoogleLoginEnabled())) {
+      return res.status(403).json({ error: GOOGLE_LOGIN_DISABLED_ERROR });
+    }
     try {
       const idToken = normalizeOptionalString(req.body?.idToken);
       if (!idToken) return res.status(400).json({ error: 'idToken requis' });
@@ -831,7 +927,7 @@ router.post(
 
       const displayName = normalizeOptionalString(payload?.name) || email;
       const teacher = await queryOne(
-        "SELECT id FROM users WHERE user_type = 'teacher' AND LOWER(email)=LOWER(?) LIMIT 1",
+        "SELECT id, user_type FROM users WHERE user_type = 'teacher' AND LOWER(email)=LOWER(?) LIMIT 1",
         [email],
       );
       const resolved = await resolveGlStaffLogin({
@@ -840,6 +936,7 @@ router.post(
         googleSub,
         teacherId: teacher?.id || null,
       });
+      await logGlStaffGoogleLogin(req, { teacher, resolved, mode });
       if (!resolved.ok) {
         return res.status(resolved.status || 403).json({ error: resolved.error });
       }
@@ -854,6 +951,9 @@ router.post(
 router.get(
   '/google/start',
   asyncHandler(async (req, res) => {
+    if (!(await isGoogleLoginEnabled())) {
+      return res.status(403).json({ error: GOOGLE_LOGIN_DISABLED_ERROR });
+    }
     const cfg = buildGoogleConfig(req);
     if (!googleOauthConfigured(cfg)) {
       return res.status(503).json({ error: 'OAuth Google non configuré' });
@@ -898,7 +998,8 @@ router.get(
     res.clearCookie(GL_OAUTH_STATE_COOKIE, { path: '/api/gl/auth/google' });
     res.clearCookie(GL_OAUTH_MODE_COOKIE, { path: '/api/gl/auth/google' });
 
-    if (!googleOauthConfigured(cfg)) {
+    // Coupée pendant que la personne était chez Google : retour à l'écran, aucune session.
+    if (!(await isGoogleLoginEnabled()) || !googleOauthConfigured(cfg)) {
       return res.redirect(
         buildGlOAuthFrontendErrorRedirect(cfg.frontendOrigin, 'oauth_not_configured', mode),
       );
@@ -935,7 +1036,7 @@ router.get(
         );
       }
       const payload = await verifyGoogleIdToken({ idToken, audience: cfg.clientId });
-      const outcome = await completeGlGoogleOAuth({ cfg, payload, mode });
+      const outcome = await completeGlGoogleOAuth({ req, cfg, payload, mode });
       if (outcome.errorRedirect) {
         return res.redirect(outcome.errorRedirect);
       }

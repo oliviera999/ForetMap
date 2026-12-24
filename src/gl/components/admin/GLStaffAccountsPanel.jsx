@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { apiGL } from '../../services/apiGL.js';
 import { useAppDialogs } from '../../../shared/components/AppDialogsProvider.jsx';
+import { GLAdminSection } from '../ui/GLAdminSection.jsx';
 import { GLBadge } from '../ui/GLBadge.jsx';
 import { GLButton } from '../ui/GLButton.jsx';
 import { getBuildBrand } from '../../../shared/brand/brandNames.js';
@@ -76,8 +77,7 @@ export function GLStaffAccountsPanel({ currentAdminId = null }) {
   }
 
   return (
-    <section className="gl-admin-section fade-in" data-testid="gl-staff-accounts">
-      <h3>Comptes maître du jeu</h3>
+    <GLAdminSection id="comptes-mj" title="Comptes maître du jeu" testId="gl-staff-accounts">
       <p className="gl-hint">
         Chaque compte maître du jeu appartient à un seul {teacher}. Si une adresse a été
         réattribuée, ou si l’ancien titulaire est désactivé, détachez le lien : le prochain
@@ -108,6 +108,6 @@ export function GLStaffAccountsPanel({ currentAdminId = null }) {
         ))}
         {!items.length && !error ? <li className="gl-hint">Aucun compte maître du jeu.</li> : null}
       </ul>
-    </section>
+    </GLAdminSection>
   );
 }

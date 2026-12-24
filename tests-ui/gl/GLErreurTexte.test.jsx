@@ -1,7 +1,7 @@
 import { describe, test, expect, afterEach } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { GLErreurTexte } from '../../src/gl/components/ui/GLErreurTexte.jsx';
-import { sansIdRequete, separerIdRequete } from '../../src/gl/utils/glErreurTexte.js';
+import { sansIdRequete, separerIdRequete } from '../../src/shared/apiErrorText.js';
 
 describe('identifiant de requête d’une erreur (K8)', () => {
   afterEach(() => cleanup());

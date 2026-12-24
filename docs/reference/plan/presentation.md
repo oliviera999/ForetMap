@@ -83,6 +83,8 @@ du lycée apparaît aussi discrètement en bas à gauche du plan.
    le « projecteur » qui assombrit le reste du plan). Elle s'ouvre à
    **mi-hauteur**, assez haut pour qu'on lise l'essentiel sans rien faire ; on la fait
    glisser vers le haut pour tout lire, vers le bas pour la réduire puis la refermer.
+   **La photo** est montrée entière, sans être rognée ; la toucher l'**ouvre en grand**, et
+   « Retour » ou la croix ramène à la fiche.
    **Le plan reste vivant derrière elle** : on peut le déplacer et le zoomer sans fermer la
    fiche, et les commandes de la carte remontent au-dessus d'elle dès qu'il y a la place.
    Pour une **zone**, celle-ci reste mise en avant sur le plan et les autres zones
@@ -90,8 +92,8 @@ du lycée apparaît aussi discrètement en bas à gauche du plan.
 7. **Un message d'accueil**, affiché une seule fois par appareil, dont le texte est réglable.
    Il apparaît **en haut de la carte**, pour ne masquer ni les commandes de zoom ni l'échelle.
 8. **Un lien direct par lieu** : l'adresse de la page contient `?lieu=…` quand une fiche est
-   ouverte, et la fiche affiche ce lien en toutes lettres. Il peut être partagé ou transformé
-   en QR code pour amener quelqu'un directement sur le bon lieu.
+   ouverte, et le bouton **« Copier le lien »** de la fiche le met dans le presse-papiers. Il
+   peut être partagé ou transformé en QR code pour amener quelqu'un directement sur le bon lieu.
 
 ### Se situer sur le plan
 

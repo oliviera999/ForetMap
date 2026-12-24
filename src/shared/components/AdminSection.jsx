@@ -5,8 +5,7 @@ import { useState } from 'react';
  * denses en mémorisant l'état ouvert/fermé par section dans `localStorage`
  * (clé `foretmap.adminSection.<id>`), pour retrouver l'écran tel qu'on l'a laissé.
  *
- * Style : réutilise `.plant-more` (accordéons des fiches biodiversité, src/index.css)
- * complété par `.admin-section` (shared-controls.css : titre plus marqué, marge).
+ * Style : `.plant-more` et `.admin-section` (src/shared/styles/disclosure.css).
  *
  * @param {object} props
  * @param {string} props.id identifiant stable de la section (suffixe de la clé localStorage)
@@ -14,9 +13,10 @@ import { useState } from 'react';
  * @param {boolean} [props.defaultOpen] état initial quand rien n'est mémorisé
  * @param {boolean} [props.forceOpen] rend la section ouverte de force (ex. recherche active),
  *   sans persister — l'état mémorisé reprend la main quand la contrainte tombe
+ * @param {string} [props.testId] `data-testid` du `<details>`
  * @param {import('react').ReactNode} props.children contenu replié
  */
-function AdminSection({ id, title, defaultOpen = false, forceOpen = false, children }) {
+function AdminSection({ id, title, defaultOpen = false, forceOpen = false, testId, children }) {
   const storageKey = `foretmap.adminSection.${id}`;
 
   const [open, setOpen] = useState(() => {
@@ -49,7 +49,12 @@ function AdminSection({ id, title, defaultOpen = false, forceOpen = false, child
   };
 
   return (
-    <details className="plant-more admin-section" open={forceOpen || open} onToggle={handleToggle}>
+    <details
+      className="plant-more admin-section"
+      data-testid={testId}
+      open={forceOpen || open}
+      onToggle={handleToggle}
+    >
       <summary>{title}</summary>
       <div className="admin-section__body">{children}</div>
     </details>

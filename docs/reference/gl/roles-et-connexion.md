@@ -82,6 +82,14 @@ sur le compte ForetMap d'un élève, ni en changer l'e-mail (voir
 [Importer des joueurs en masse](#importer-des-joueurs-en-masse)) ; il ne modère que les
 commentaires **du jeu**, jamais ceux de ForetMap.
 
+**Les gestes du staff laissent une trace.** Les connexions des MJ et des Admins du jeu
+(réussies ou refusées), les changements de réglages, les modifications du réseau trophique et la
+modération (signalement traité, sujet verrouillé ou épinglé, message ou commentaire d'un élève
+retiré) sont inscrits au journal d'audit de ForetMap, au nom de l'enseignant. Il se lit dans
+ForetMap seulement, par les personnes qui en ont le droit : voir
+[stats-forum-et-suivi.md](../foretmap/stats-forum-et-suivi.md#laudit-et-la-médiathèque). Les
+connexions des joueurs n'y sont pas ajoutées.
+
 **Retirer un rôle ou désactiver un compte prend effet tout de suite.** Rétrograder un
 Admin en MJ (par intervention technique, voir plus haut), désactiver un joueur ou supprimer
 son compte s'applique **dès l'action suivante** de la personne concernée — même si elle est déjà connectée : elle perd
@@ -112,7 +120,11 @@ Trois façons d'entrer :
 
 - **Pseudo + mot de passe** : la voie ordinaire pour les joueurs comme pour le staff.
 - **« Continuer avec Google »** : réservé aux adresses du lycée (domaines autorisés,
-  configurables). Le jeu retrouve le compte joueur ou staff correspondant à l'adresse. Pour
+  configurables — les mêmes que ForêtMap, sauf liste propre au jeu). Le bouton est proposé tant
+  que la connexion Google est ouverte dans ForêtMap : quand un administrateur la coupe
+  (**Réglages → Sécurité**, « Autoriser OAuth Google côté serveur »), elle est coupée aussi dans
+  le jeu, pour les joueurs comme pour les MJ. Le bouton disparaît et une connexion commencée
+  juste avant n'aboutit pas ; chacun entre alors avec son mot de passe. Le jeu retrouve le compte joueur ou staff correspondant à l'adresse. Pour
   le **staff** (MJ, admin du jeu), l'adresse doit être celle d'un **compte enseignant
   ForetMap** : sans ce compte, la connexion est refusée, comme par mot de passe. Désactiver
   l'enseignant ou lui retirer l'accès enseignant coupe aussitôt sa session de jeu.
@@ -134,6 +146,11 @@ Trois façons d'entrer :
 > son propre mot de passe, peut encore utiliser son ancien mot de passe de jeu **une
 > dernière fois** : il devient alors son mot de passe unique. Personne n'est bloqué.
 
+- **Pas de code à 6 chiffres dans le jeu** : la double authentification qu'un n3boss ou un
+  administrateur active dans ForetMap ne protège que ForetMap. Il entre dans le jeu avec son mot
+  de passe seul (ou Google, ou depuis Moodle). Son mot de passe est donc la seule barrière du
+  côté du jeu : le choisir long, et ne le partager avec personne. Détail :
+  [double-authentification.md](../foretmap/double-authentification.md).
 - **Trop d'essais** : après cinq mots de passe faux sur le même compte, il est bloqué
   30 secondes, puis de plus en plus longtemps (jusqu'à 15 minutes). Changer d'identifiant
   (pseudo de jeu, e-mail, majuscules) ne remet pas le compteur à zéro, et les essais faits
@@ -333,12 +350,20 @@ fiche du compte dans ForetMap. On ne peut pas produire plus de dix archives par 
 Le staff peut créer les comptes d'une classe entière d'un coup : télécharger le
 **gabarit** (tableur), le remplir (prénom, nom, pseudo, e-mail facultatif, nom de la
 classe — qui doit déjà exister —, mot de passe facultatif), puis l'importer. Une
-**analyse à blanc** permet de vérifier le fichier avant de créer quoi que ce soit ;
+**analyse à blanc** (case « Simulation », cochée d'office : la décocher pour créer les
+comptes) permet de vérifier le fichier avant de créer quoi que ce soit ;
 le rapport signale ligne par ligne les erreurs (pseudo manquant ou déjà pris — y compris
 par le compte ForetMap d'une autre personne —, classe inconnue…). Une ligne en erreur n'empêche pas les autres d'être créées : elle figure dans
 le rapport, à côté de la liste des identifiants des joueurs créés.
 Les joueurs sont créés **sans équipe** (l'affectation se fait ensuite) et un compte
 ForetMap correspondant est automatiquement préparé pour chacun.
+
+Les mots de passe créés ne s'affichent qu'une fois : ils restent à l'écran si l'on choisit un
+autre fichier, et disparaissent au lancement suivant ou en quittant la page. « Copier pseudo +
+mot de passe » le dit si la copie a échoué : télécharger alors le CSV.
+
+Les blocs de « Gestion utilisateurs » (Classes, Joueurs, Import, Export, Comptes maître du
+jeu) se replient d'un clic sur leur titre ; l'appareil se souvient de ce choix.
 
 - **Quelle classe reçoit les élèves ?** Le nom écrit dans la colonne « Classe » (sans tenir
   compte des majuscules) doit désigner **une seule classe active**. Les classes désactivées

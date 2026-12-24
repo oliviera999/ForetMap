@@ -161,6 +161,7 @@ l'ordre alphabétique, sans classement. Les réseaux se modifient dans les catal
   donne pas. Étudier entièrement la fiche d'une espèce liée à une page qui dort donne une **piste** : la page se révèle à la classe (une
   piste par élève et par semaine, toutes sources). Une fiche dit combien de membres de la caravane y sont déjà passés —
   jamais un prénom ni un score, rien à zéro, rien en projection. Il en va de même d'une page.
+  La recherche du glossaire ne tient pas compte des accents : « ecosysteme » trouve « écosystème ».
 - **Les biomes** (« Les biomes ») : un onglet par biome du chapitre ; chacun montre son **biotope**, puis sa
   **biocénose**. Pour écrire le texte d'un chapitre, on pose les titres « Le biotope — milieu de vie » et « La
   biocénose — communauté du vivant », puis, sous chacun, un sous-titre par biome ; un sous-titre qui redit le nom du
@@ -186,6 +187,11 @@ par fiche.
 En partie « Tenir à deux », le délai après une erreur à une fiche ou à l'Histoire suit le réglage « Délai après une
 mauvaise réponse à une fiche » (aucun par défaut) ; il prime sur le délai du conditionnement. Une mauvaise réponse ne
 coûte aucune ressource.
+
+Un lien « bloquant » vers une **question désactivée** est enregistré, mais ne bloque rien tant que la question n'est pas
+réactivée : l'écran le dit au moment où l'on crée le lien ou coche « bloquant ».
+
+Réimporter un tableur de questions ne retire jamais un lien bloquant : il se retire dans l'écran des liens.
 
 **« Lecteurs bloqués »**, sous l'écran des liens, montre qui ne peut plus valider (la fiche, la question, le temps
 restant) ; « Débloquer » lève le verrou aussitôt. L'Histoire d'un chapitre se valide de la même façon : voir

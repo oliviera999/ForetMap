@@ -177,6 +177,97 @@ describe('applyMapLocationFilters', () => {
   });
 });
 
+describe('recherche classée (audit du 20/12/2026, O6)', () => {
+  const zone = (id, name, extra = {}) => ({ id, name, points: ZONE_A.points, ...extra });
+  const marker = (id, label, extra = {}) => ({ id, label, x_pct: 1, y_pct: 1, ...extra });
+  const chercher = (text, { zones = [], markers = [], filters = {} } = {}) =>
+    applyMapLocationFilters({ zones, markers, filters: { ...filters, text }, context: CTX });
+  const titres = (resultat) => resultat.resultItems.map((row) => row.title);
+
+  test('le nom passe devant la description, même contre l’ordre alphabétique', () => {
+    const r = chercher('compost', {
+      zones: [
+        zone('a', 'Abri', { description: 'Près du compost' }),
+        zone('b', 'Bac à compost'),
+        zone('c', 'Compost'),
+      ],
+    });
+    expect(titres(r)).toEqual(['Compost', 'Bac à compost', 'Abri']);
+  });
+
+  test('alias de recherche et synonymes trouvent le lieu', () => {
+    const lieux = {
+      zones: [zone('g', 'Salle G12', { search_aliases: 'labo photo ; atelier' })],
+      markers: [marker('s', 'Sanitaires')],
+    };
+    expect(titres(chercher('atelier', lieux))).toEqual(['Salle G12']);
+    expect(titres(chercher('wc', lieux))).toEqual(['Sanitaires']);
+    expect(chercher('wc', lieux).matchingMarkerIds).toEqual(new Set(['s']));
+  });
+
+  test('un synonyme ne contourne pas les autres filtres', () => {
+    const lieux = { markers: [marker('s', 'Sanitaires')] };
+    expect(titres(chercher('wc', { ...lieux, filters: { kinds: 'zones' } }))).toEqual([]);
+    expect(titres(chercher('wc', { ...lieux, filters: { hasTasks: 'yes' } }))).toEqual([]);
+  });
+
+  test('sans texte, l’ordre reste alphabétique', () => {
+    const r = chercher('', { zones: [zone('b', 'Mare'), zone('a', 'Butte')] });
+    expect(titres(r)).toEqual(['Butte', 'Mare']);
+  });
+
+  test('ce qui se trouvait se trouve encore : espèce, texte de visite, emoji, mots répartis', () => {
+    const riche = zone('r', '🌿 Butte nord', {
+      description: 'Permaculture d’été',
+      emoji: '🌿',
+      species: [{ id: 1, name: 'Tomate', scientific_name: 'Solanum lycopersicum' }],
+      living_beings_list: ['Souci'],
+      visit_subtitle: 'Côté mare',
+      visit_short_description: 'Un sol vivant',
+      visit_details_title: 'Le paillage',
+      visit_details_text: 'Feuilles mortes (hiver)',
+      categories: [CAT_POTAGER],
+    });
+    const repere = marker('m', 'Olivier', {
+      emoji: '🌳',
+      note: 'Arbre n°3',
+      species: [{ id: 2, common_name: 'Olivier d’Europe' }],
+      visit_details_text: 'Greffé en 1950',
+    });
+    const saisies = [
+      'lycopersicum',
+      'souci',
+      'mare',
+      'vivant',
+      'paillage',
+      'mortes (hiver)',
+      '🌿',
+      '🥕',
+      'potager tomate',
+      'd’été',
+      'omat',
+      'n°3',
+      '1950 europe',
+      '🌳',
+      'greffe olivier',
+    ];
+    const blobZone = buildZoneSearchBlob(riche, CTX.emojiParsingList);
+    const blobRepere = buildMarkerSearchBlob(repere);
+    for (const saisie of saisies) {
+      const mots = mapSearchTokens(saisie);
+      const attendus = [
+        mots.every((mot) => blobZone.includes(mot)) && 'r',
+        mots.every((mot) => blobRepere.includes(mot)) && 'm',
+      ].filter(Boolean);
+      expect(attendus.length, saisie).toBeGreaterThan(0);
+      const trouves = chercher(saisie, { zones: [riche], markers: [repere] }).resultItems.map(
+        (row) => row.id,
+      );
+      expect(trouves, saisie).toEqual(expect.arrayContaining(attendus));
+    }
+  });
+});
+
 describe('collectMapSpeciesOptions', () => {
   test('agrège et trie les espèces', () => {
     const opts = collectMapSpeciesOptions([ZONE_A], [MARKER_M]);

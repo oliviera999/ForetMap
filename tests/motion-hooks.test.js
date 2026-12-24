@@ -40,6 +40,15 @@ describe('motionMath', () => {
     });
   });
 
+  it('parseRootMargin suit le raccourci CSS de 0 à 3 valeurs, et ignore ce qui n’est pas en px', () => {
+    const marge = (top, right, bottom, left) => ({ top, right, bottom, left });
+    assert.deepEqual(parseRootMargin(''), marge(0, 0, 0, 0));
+    assert.deepEqual(parseRootMargin('5px'), marge(5, 5, 5, 5));
+    assert.deepEqual(parseRootMargin('1px 2'), marge(1, 2, 1, 2));
+    assert.deepEqual(parseRootMargin(' 1px  2px 3px '), marge(1, 2, 3, 2));
+    assert.deepEqual(parseRootMargin('10% 2px 3.5px 4px 9px'), marge(0, 2, 3.5, 4));
+  });
+
   it('isElementScrollRevealVisible respecte rootMargin et threshold', () => {
     const el = {
       getBoundingClientRect: () => ({

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { apiGL } from '../../services/apiGL.js';
 import { downloadGlFile } from '../../utils/downloadGlFile.js';
+import { GLAdminSection } from '../ui/GLAdminSection.jsx';
 import { GLButton } from '../ui/GLButton.jsx';
 import { GLField } from '../ui/GLField.jsx';
 import { GLInput } from '../ui/GLInput.jsx';
@@ -93,8 +94,11 @@ export function GLChaptersImportExportPanel({ onImportApplied }) {
   }
 
   return (
-    <section className="gl-admin-section fade-in">
-      <h3>Import / export chapitres (XLSX)</h3>
+    <GLAdminSection
+      id="chapitres-import"
+      title="Import / export chapitres (XLSX)"
+      defaultOpen={false}
+    >
       <p className="gl-hint">
         Fichier multi-feuilles selon la portée choisie (<code>chapitres</code>
         {scope !== 'content' ? ', reperes' : ''}
@@ -223,6 +227,6 @@ export function GLChaptersImportExportPanel({ onImportApplied }) {
           )}
         </div>
       ) : null}
-    </section>
+    </GLAdminSection>
   );
 }

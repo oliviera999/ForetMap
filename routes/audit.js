@@ -63,7 +63,15 @@ const journalFilterFields = {
   to: optionalDay,
   actorUserId: optionalText(64),
   actorQuery: optionalText(80),
-  actorType: optionalEnum(['student', 'teacher', 'admin', 'staff', 'gl_player', 'visitor']),
+  actorType: optionalEnum([
+    'student',
+    'teacher',
+    'admin',
+    'staff',
+    'gl_player',
+    'gl_admin',
+    'visitor',
+  ]),
   action: optionalText(96),
   category: optionalEnum(CATEGORY_IDS),
   mode: z.preprocess(

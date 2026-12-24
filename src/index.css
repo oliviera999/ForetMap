@@ -15,6 +15,7 @@
     @import './shared/styles/visit-map-mascot.css';
     @import './shared/styles/guided-tour.css';
     @import './shared/styles/tour-editor.css';
+    @import './shared/styles/disclosure.css';
     @import './shared/styles/shared-controls.css';
     @import './shared/styles/form-controls.css';
     @import './shared/styles/subtabs.css';
@@ -3315,15 +3316,7 @@
       flex-direction:column;
       gap:10px;
     }
-    .plant-more { margin-top:8px; border:1px solid rgba(183,228,199,.7); border-radius:10px; background:#fbfefc; overflow:hidden; }
-    .plant-more > summary {
-      list-style:none; cursor:pointer; padding:9px 10px;
-      font-size:var(--text-sm); font-weight:var(--fw-bold); color:var(--leaf);
-      display:flex; align-items:center; justify-content:space-between;
-    }
-    .plant-more > summary::-webkit-details-marker { display:none; }
-    .plant-more > summary::after { content:'▾'; color:#7c9a88; font-size:var(--text-sm); }
-    .plant-more[open] > summary::after { content:'▴'; }
+    /* `.plant-more` : src/shared/styles/disclosure.css (partagée avec G&L). */
     .plant-meta-grid {
       border-top:1px solid rgba(183,228,199,.6);
       display:grid; gap:8px; padding:10px;
@@ -4330,6 +4323,11 @@
     .map-location-filters-clear {
       min-width:44px;
       padding-inline:10px;
+    }
+    /* Le défilement rogne ce qui dépasse : la marge laisse voir le contour de focus. */
+    .map-location-filters-categories {
+      margin:2px -4px 0;
+      padding:4px;
     }
     .map-location-filters-panel {
       margin-top:6px;
@@ -6450,6 +6448,7 @@
     .visit-detail-panel__go{display:flex;flex-direction:column;gap:4px;}
     .visit-detail-panel__go-btn{align-self:flex-start;min-height:44px;}
     .visit-detail-panel__go-hint{margin:0;}
+    .log-modal .visit-detail-panel__go{margin-bottom:12px;}
     .map-guide-bar{
       position:fixed;left:0;right:0;bottom:0;z-index:calc(var(--fm-z-modal) - 1);
       display:flex;flex-direction:column;gap:4px;
@@ -6486,6 +6485,10 @@
     /* Guidage en cours : la reprise de parcours remonte au-dessus de la barre, plutôt que
        de disparaître sous elle (les deux affordances restent atteignables). */
     .map-route-resume--above-guide{bottom:calc(16px + 96px);}
+    /* Carte de travail : les commandes et l'échelle remontent aussi au-dessus de la barre. */
+    .map-view-canvas-outer:has(.map-guide-bar) :is(.fm-pct-map-controls,.map-scale-compass){
+      bottom:76px;
+    }
     /* Filtres Visite : Parcours hors scroll des puces (même motif que `.plan-filters`). */
     .visit-map-card__chrome-filters{
       position:relative;z-index:5;overflow:visible;

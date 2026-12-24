@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
+import { MapCategoryChips } from '../../shared/map-discover/MapCategoryChips.jsx';
 import { BottomSheet } from '../../shared/ui/BottomSheet.jsx';
 import { MapLocationFilterFields } from './MapLocationFilterFields.jsx';
 import { useMapLocationFiltersPanel } from '../../hooks/useMapLocationFiltersPanel.js';
@@ -7,6 +8,7 @@ import {
   MAP_LOCATION_FILTER_DEFAULTS,
   countActiveMapLocationFilters,
   isMapLocationFilterActive,
+  toggleMapLocationCategory,
 } from '../../utils/mapLocationFilters.js';
 import {
   activeMapLocationFilterChips,
@@ -16,12 +18,16 @@ import { IconClose, IconFilter } from '../../shared/icons.jsx';
 
 /**
  * Barre recherche + filtres pour zones et repères sur la carte (mode consultation).
+ *
+ * `categoryCounts` (lieux par catégorie) affiche les puces de catégorie du Plan et de la
+ * Visite sous la recherche : le même filtre que « Catégories » dans le panneau, en un geste.
  */
 export function MapLocationFiltersBar({
   filters,
   setFilters,
   speciesOptions = [],
   categoryOptions = [],
+  categoryCounts = null,
   zoneMatchCount = 0,
   markerMatchCount = 0,
   searchInputRef = null,
@@ -45,9 +51,17 @@ export function MapLocationFiltersBar({
     return () => window.clearTimeout(t);
   }, [draftText, setFilters]);
 
+  const selectedCategoryIds = useMemo(
+    () => new Set((filters.categoryIds || []).map(String)),
+    [filters.categoryIds],
+  );
+  // La puce de catégorie cochée dit déjà ce filtre : pas de seconde étiquette en dessous.
   const chips = useMemo(
-    () => activeMapLocationFilterChips(filters, speciesOptions, categoryOptions),
-    [filters, speciesOptions, categoryOptions],
+    () =>
+      activeMapLocationFilterChips(filters, speciesOptions, categoryOptions).filter(
+        (chip) => !(categoryCounts && chip.key === 'categoryIds'),
+      ),
+    [filters, speciesOptions, categoryOptions, categoryCounts],
   );
   const structuredCount = countActiveMapLocationFilters(filters);
   const filterActive = isMapLocationFilterActive(filters);
@@ -129,6 +143,20 @@ export function MapLocationFiltersBar({
           </button>
         )}
       </div>
+
+      {categoryCounts ? (
+        <div className="visit-map-card__chrome-chips map-location-filters-categories">
+          <MapCategoryChips
+            categories={categoryOptions}
+            selectedIds={selectedCategoryIds}
+            counts={categoryCounts}
+            onToggle={(id) => setFilters((prev) => toggleMapLocationCategory(prev, id))}
+            onReset={() => clearFilter('categoryIds')}
+            className="visit-chips"
+            chipClassName="visit-chip"
+          />
+        </div>
+      ) : null}
 
       {chips.length > 0 && (
         <div className="task-filters-chips" role="group" aria-label="Filtres actifs">

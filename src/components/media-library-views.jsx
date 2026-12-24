@@ -4,7 +4,7 @@ import { MediaLibraryMenu } from '../shared/components/MediaLibraryMenu.jsx';
 import { IconMediaLibrary, IconWarning } from '../shared/icons.jsx';
 import './admin-console.css';
 import { brandText } from '../shared/brand/brandText.js';
-import { canUseClipboard } from '../shared/platform/clipboardText.js';
+import { copyTextToClipboard } from '../shared/platform/clipboardText.js';
 
 function MediaLibraryView({ canManage = false }) {
   const [msg, setMsg] = useState('');
@@ -39,16 +39,12 @@ function MediaLibraryView({ canManage = false }) {
     const mediaUrl = String(url || '').trim();
     if (!mediaUrl) return;
     setErr('');
-    if (!canUseClipboard()) {
-      setMsg(`URL du média : ${mediaUrl}`);
+    if (await copyTextToClipboard(mediaUrl)) {
+      setMsg('URL du média copiée');
       return;
     }
-    try {
-      await navigator.clipboard.writeText(mediaUrl);
-      setMsg('URL du média copiée');
-    } catch (e) {
-      setErr(e.message || 'Copie impossible');
-    }
+    setMsg('');
+    setErr(`Copie impossible. URL du média : ${mediaUrl}`);
   };
 
   const manageHint = canManage

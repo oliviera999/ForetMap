@@ -4,6 +4,7 @@ import { brandText } from '../../../shared/brand/brandText.js';
 import { AutoSaveStatus } from '../../../shared/components/AutoSaveStatus.jsx';
 import { useAppDialogs } from '../../../shared/components/AppDialogsProvider.jsx';
 import { useDebouncedAutoSave } from '../../../shared/hooks/useDebouncedAutoSave.js';
+import { GLAdminSection } from '../ui/GLAdminSection.jsx';
 import { GLBadge } from '../ui/GLBadge.jsx';
 import { GLButton } from '../ui/GLButton.jsx';
 import { GLDataList } from '../ui/GLDataList.jsx';
@@ -239,8 +240,7 @@ export function GLPlayersPanel({
   const accountLabel = brandText('{app}', 'Compte lié');
 
   return (
-    <section className="gl-admin-section fade-in">
-      <h3>Joueurs</h3>
+    <GLAdminSection id="joueurs" title="Joueurs">
       {error ? <p className="gl-error">{error}</p> : null}
       {saveError ? <p className="gl-error">{saveError}</p> : null}
       {info ? <p className="gl-hint">{info}</p> : null}
@@ -512,6 +512,6 @@ export function GLPlayersPanel({
         }}
         onSubmit={resetPlayerPassword}
       />
-    </section>
+    </GLAdminSection>
   );
 }

@@ -47,7 +47,9 @@ administration, Individus) ne changent jamais. Détail :
 [Le niveau de contenu des professeurs](niveaux-pedagogiques-biodiversite.md#le-niveau-de-contenu-des-professeurs-et-du-personnel).
 
 **Le bouton « ? ».** Sur chaque écran, il ouvre l'aide contextuelle et, quand elles existent,
-les visites guidées. C'est le premier réflexe quand un écran n'est pas familier.
+les visites guidées ; une infobulle le rappelle au survol. C'est le premier réflexe quand un écran
+n'est pas familier. Le bouton attire l'œil jusqu'à ce qu'on choisisse **« Ne plus afficher »** ;
+l'aide reste ensuite accessible au même endroit.
 
 ---
 

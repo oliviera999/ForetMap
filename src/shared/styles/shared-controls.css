@@ -156,25 +156,6 @@
   flex-shrink: 0;
 }
 
-/* Accordéons des écrans admin (AdminSection.jsx — audit UI, D-3), complément de `.plant-more`
-   (src/index.css). Sélecteurs `details.…` : `.plant-more` / `.plant-more > summary` arrivent
-   APRÈS ce fichier dans la cascade d'index.css (@import en tête), une spécificité supérieure
-   est donc nécessaire pour que ces compléments gagnent. */
-details.admin-section {
-  margin-top: 12px;
-}
-
-details.admin-section > summary {
-  font-weight: var(--fw-semibold);
-  font-size: var(--text-md);
-}
-
-/* Corps de section : même respiration que `.plant-meta-grid` dans les fiches biodiversité. */
-.admin-section__body {
-  border-top: 1px solid rgba(183, 228, 199, 0.6);
-  padding: 10px;
-}
-
 /* Sous-onglets pilule (barres secondaires). Historiquement définis dans gl-theme.css alors
    que ForetMap les utilise aussi (console admin) : déplacés ici — chargé par les deux
    produits — avec des replis sur la palette hôte (audit UI, D-3). */
@@ -395,6 +376,16 @@ details.admin-section > summary {
     min-width: 36px;
     min-height: 36px;
   }
+}
+
+/* Copie refusée par le navigateur : l'adresse, sélectionnable d'un geste. */
+.copy-deep-link__failed {
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.copy-deep-link__failed > span {
+  user-select: all;
 }
 
 .copy-deep-link--inline {
