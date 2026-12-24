@@ -46,7 +46,7 @@ for (const viewport of [
     const bouton = page.getByRole('button', { name: 'Franchir le miroir' });
     await expect(bandeau).toBeVisible();
     await expect(vignettes).toBeAttached();
-    await expect(page.getByAltText('Logo plateforme')).toBeVisible();
+    await expect(page.locator('h1 img.gl-auth-logo')).toBeVisible();
 
     for (const element of [
       page.getByLabel('Ton pseudo'),

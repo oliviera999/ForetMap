@@ -18,8 +18,28 @@ describe('GLAuthView', () => {
     apiGlMock.mockResolvedValue({ title: 'G&L', subtitle: '', allowGoogleStaff: false });
   });
 
-  // Écrans de séance, étape 6 (K11) : la place du logo est réservée avant son arrivée.
-  test('le logo annonce ses dimensions et se décode hors du fil principal', async () => {
+  // DEC-194 : le logotype du jeu porte le titre et « Le livre de Sélène ».
+  test('le logotype remplace le titre et le sous-titre, le nom du jeu se dit une seule fois', async () => {
+    apiGlMock.mockResolvedValue({
+      title: 'Gnomes & Licornes',
+      subtitle: 'Le livre de Sélène',
+      brand: { slots: { hero: { imageUrl: '/uploads/h.webp', title: 'Gnomes & Licornes' } } },
+    });
+    const { container } = render(<GLAuthView onLogin={() => {}} />);
+    await waitFor(() => expect(container.querySelector('.gl-auth-bandeau')).toBeTruthy());
+    const logo = screen.getByRole('heading', { level: 1, name: 'Gnomes & Licornes' });
+    expect(logo.querySelector('img').getAttribute('src')).toMatch(
+      /^\/gl\/logo\/gl-logotype-tresse-fonce\.svg\?v=\d+$/,
+    );
+    // La place est réservée avant l'arrivée du dessin.
+    expect(logo.querySelector('img').getAttribute('width')).toBe('2213');
+    expect(logo.querySelector('img').getAttribute('decoding')).toBe('async');
+    expect(container.textContent).not.toContain('Gnomes & Licornes');
+    expect(screen.queryByText('Le livre de Sélène')).toBeNull();
+    expect(container.innerHTML.split('Gnomes &amp; Licornes')).toHaveLength(2);
+  });
+
+  test('un logo envoyé depuis la charte prime', async () => {
     apiGlMock.mockResolvedValueOnce({
       title: 'G&L',
       subtitle: '',
@@ -27,11 +47,10 @@ describe('GLAuthView', () => {
       brand: { logoUrl: '/uploads/gl_brand/optim/logo-abc-w512.webp' },
     });
     render(<GLAuthView onLogin={() => {}} />);
-    const logo = await screen.findByAltText('Logo plateforme');
-    expect(logo.getAttribute('src')).toBe('/uploads/gl_brand/optim/logo-abc-w512.webp');
-    expect(logo.getAttribute('width')).toBe('64');
-    expect(logo.getAttribute('height')).toBe('64');
-    expect(logo.getAttribute('decoding')).toBe('async');
+    const logo = await screen.findByAltText('G&L');
+    await waitFor(() =>
+      expect(logo.getAttribute('src')).toBe('/uploads/gl_brand/optim/logo-abc-w512.webp'),
+    );
   });
 
   // Chantier G&L « décisions », contenu-5.4 (I8) : l'image d'accueil de la marque est montée
@@ -83,8 +102,8 @@ describe('GLAuthView', () => {
     await screen.findByText('Un monde');
     const suite = [
       '.gl-auth-bandeau',
-      '.gl-auth-logo',
       '.gl-auth-title',
+      '.gl-auth-logo',
       'input[autocomplete="username"]',
       'input[autocomplete="current-password"]',
       'button[type="submit"]',
@@ -189,16 +208,19 @@ describe('GLAuthView', () => {
       modules: { introEnabled: true },
     };
 
-    test('ordre de la page de garde : titre, accroche, phrase d’appel, sous-titre', async () => {
+    test('ordre de la page de garde : logotype, accroche, phrase d’appel', async () => {
       apiGlMock.mockResolvedValue(config);
       const { container } = render(<GLAuthView onLogin={() => {}} config={config} />);
-      await screen.findByText('L’aventure commence ici');
-      const enTete = container.querySelector('.gl-auth-cover');
-      const ordre = [...enTete.children].map((el) => el.className);
-      expect(ordre[0]).toContain('gl-auth-title');
-      expect(ordre[1]).toContain('gl-auth-tagline');
-      expect(ordre[2]).toContain('gl-auth-baseline');
-      expect(enTete.children[3]).toHaveTextContent('L’aventure commence ici');
+      await screen.findByRole('heading', { level: 1, name: 'G&L' });
+      expect(
+        [...container.querySelector('.gl-auth-tete').children].map((el) => el.className),
+      ).toEqual(['gl-auth-title', 'gl-auth-cover']);
+      const ordre = [...container.querySelector('.gl-auth-cover').children].map(
+        (el) => el.className,
+      );
+      expect(ordre).toHaveLength(2);
+      expect(ordre[0]).toContain('gl-auth-tagline');
+      expect(ordre[1]).toContain('gl-auth-baseline');
     });
 
     test('sous « Franchir le miroir », deux liens discrets, les autres dans « Plus »', async () => {

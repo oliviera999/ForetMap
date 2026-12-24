@@ -2,7 +2,7 @@ import { describe, test, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { GLSpellsView } from '../../src/gl/components/GLSpellsView.jsx';
 
-vi.mock('../../src/gl/components/GLBrandHub.jsx', () => ({
+vi.mock('../../src/gl/components/GLBrandPageBanner.jsx', () => ({
   GLBrandPageBanner: () => null,
 }));
 

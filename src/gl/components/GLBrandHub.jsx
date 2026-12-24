@@ -55,27 +55,23 @@ function useHeroImage(hero) {
   return { heroImage, heroStyle };
 }
 
-/** Titre et sous-titre du bandeau d'accueil, posés sur l'image. */
-function GLBrandHeroTexte({ hero, className }) {
-  return (
-    <div className={className}>
-      {hero?.title ? <h2 className="gl-brand-hub__hero-title">{hero.title}</h2> : null}
-      {hero?.subtitle ? <p className="gl-brand-hub__hero-subtitle">{hero.subtitle}</p> : null}
-    </div>
-  );
-}
-
 /**
  * Bandeau bas de l'écran de connexion (`DEC-173`), au-dessus de la carte : l'image dans un cadre
- * deux fois plus large que haut, pour que les deux visages restent entiers, et le titre à côté.
+ * deux fois plus large que haut, pour que les deux visages restent entiers. Le nom du jeu n'y est
+ * pas : le logo de la carte le porte (`DEC-194`). Seul un sous-titre saisi dans la charte s'y lit.
  */
 export function GLBrandBandeau({ hero }) {
   const { heroImage, heroStyle } = useHeroImage(hero);
   if (!heroImage) return null;
   return (
-    <div className="gl-auth-bandeau" role="img" aria-label={hero?.title || 'Illustration du jeu'}>
-      <div className="gl-auth-bandeau__image" style={heroStyle} />
-      <GLBrandHeroTexte hero={hero} className="gl-auth-bandeau__texte" />
+    <div className="gl-auth-bandeau">
+      <div
+        className="gl-auth-bandeau__image"
+        style={heroStyle}
+        role="img"
+        aria-label="Illustration du jeu"
+      />
+      {hero?.subtitle ? <p className="gl-auth-bandeau__texte">{hero.subtitle}</p> : null}
     </div>
   );
 }
@@ -112,7 +108,10 @@ export function GLBrandHub({ slots, onOpenTab, compact = false, sansHero = false
           role="img"
           aria-label={hero?.title || 'Illustration du jeu'}
         >
-          <GLBrandHeroTexte hero={hero} className="gl-brand-hub__hero-overlay hero-stagger" />
+          <div className="gl-brand-hub__hero-overlay hero-stagger">
+            {hero?.title ? <h2 className="gl-brand-hub__hero-title">{hero.title}</h2> : null}
+            {hero?.subtitle ? <p className="gl-brand-hub__hero-subtitle">{hero.subtitle}</p> : null}
+          </div>
         </div>
       ) : null}
 
@@ -160,33 +159,5 @@ export function GLBrandHub({ slots, onOpenTab, compact = false, sansHero = false
         </div>
       ) : null}
     </section>
-  );
-}
-
-/** Bannière d'une page éditoriale (carte associée au slug GL). */
-export function GLBrandPageBanner({ slot }) {
-  const imageUrl = String(slot?.imageUrl || '').trim();
-  const title = String(slot?.title || '').trim();
-  const frame = normalizeGlImageFrame(slot?.frame, 'brand-banner');
-  const [bannerRef, bannerVisible] = useScrollReveal({ once: true, threshold: 0.15 });
-  if (!imageUrl) return null;
-  return (
-    <figure
-      ref={bannerRef}
-      className={`gl-brand-page-banner scroll-reveal${bannerVisible ? ' is-visible' : ''}`}
-    >
-      <div
-        className="gl-brand-page-banner__image-wrap"
-        style={glImageFrameToWrapStyle(frame, 'brand-banner')}
-      >
-        <img
-          src={imageUrl}
-          alt={title || ''}
-          loading="lazy"
-          style={glImageFrameToImgFillStyle(frame, 'brand-banner')}
-        />
-      </div>
-      {title ? <figcaption>{title}</figcaption> : null}
-    </figure>
   );
 }

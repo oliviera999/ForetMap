@@ -444,7 +444,7 @@ app.get('/favicon.ico', (req, res) => {
   if (faviconProduct.assetsDir) {
     const productFavicon = path.join(staticRoot, faviconProduct.assetsDir, 'favicon.ico');
     if (fs.existsSync(productFavicon)) {
-      // GL stocke un PNG sous le nom favicon.ico ; ForetMap / Plan un vrai ICO.
+      // Un PNG rangé sous le nom favicon.ico se sert comme un PNG.
       const head = Buffer.alloc(8);
       const fd = fs.openSync(productFavicon, 'r');
       try {

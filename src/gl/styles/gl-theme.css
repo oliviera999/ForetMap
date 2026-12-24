@@ -249,13 +249,12 @@ body.gl-body {
   gap: 10px;
 }
 
+/* Le logo dit lui-même son fond (`GLLogo`) : ni cadre, ni marge, largeur libre. */
 .gl-brand-logo {
-  width: 48px;
-  height: 48px;
+  flex: none;
+  width: auto;
+  height: 40px;
   object-fit: contain;
-  border-radius: var(--gl-radius-sm);
-  background: rgba(255, 255, 255, 0.1);
-  padding: 3px;
 }
 
 .gl-brand-subtitle {
@@ -696,7 +695,7 @@ body.gl-body {
   --scroll-progress-end: var(--gl-color-topbar, #013a40);
 }
 
-/* Connexion (`DEC-173`) : un bandeau bas, l'image à gauche, le titre à côté. Le cadre deux fois
+/* Connexion (`DEC-173`) : un bandeau bas, l'image au milieu, fondue sur ses côtés. Le cadre deux fois
    plus large que haut garde les deux visages entiers (image carrée : la moitié du milieu). */
 .gl-auth-bandeau {
   --bandeau: 140px;
@@ -713,20 +712,17 @@ body.gl-body {
 .gl-auth-bandeau__image {
   height: 100%;
   aspect-ratio: 2;
+  margin: 0 auto;
   background-size: cover;
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
 }
 
 .gl-auth-bandeau__texte {
   position: absolute;
-  inset: 0 0 0 calc(var(--bandeau) * 1.15);
-  display: grid;
-  align-content: center;
-  padding: 0 12px 0 calc(var(--bandeau) * 0.4);
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--gl-color-topbar, #013a40) calc(var(--bandeau) * 0.5)
-  );
+  inset: auto 0 0;
+  margin: 0;
+  padding: 4px 12px;
+  background: color-mix(in srgb, var(--gl-color-topbar, #013a40) 85%, transparent);
   color: var(--surface-plain);
   text-align: center;
 }
@@ -739,17 +735,26 @@ body.gl-body {
 
 .gl-auth-tete {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: 6px 18px;
   margin-bottom: 10px;
 }
 
+/* Le logotype : trois fois plus large que haut ; un logo carré de la charte garde la hauteur. */
 .gl-auth-logo {
-  flex: none;
-  width: 64px;
-  height: 64px;
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: 84px;
   object-fit: contain;
+}
+
+@media (max-height: 599px) {
+  .gl-auth-logo {
+    height: 64px;
+  }
 }
 
 .gl-auth-card {
@@ -758,6 +763,7 @@ body.gl-body {
 }
 
 .gl-auth-cover {
+  text-align: center;
   display: grid;
   gap: 2px;
   min-width: 0;
@@ -768,11 +774,10 @@ body.gl-body {
 }
 
 .gl-auth-title {
+  flex: none;
+  max-width: 100%;
   margin: 0;
-  font-family: var(--gl-font-heading, serif);
-  font-size: clamp(1.2rem, 4vw, 1.8rem);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  line-height: 1;
   color: var(--gl-color-primary);
 }
 
@@ -2983,53 +2988,6 @@ img.gl-picto {
   gap: 2px 0;
 }
 
-.gl-marker-event-pool__header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.gl-marker-event-pool__list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  max-height: 240px;
-  overflow: auto;
-  border: 1px solid var(--gl-border);
-  border-radius: var(--gl-radius-sm);
-  background: var(--surface-plain);
-}
-
-.gl-marker-event-pool__list li {
-  border-bottom: 1px solid var(--surface-sunken);
-  padding: 6px 8px;
-}
-
-.gl-marker-event-pool__list label {
-  display: grid;
-  grid-template-columns: auto auto 1fr;
-  gap: 8px;
-  align-items: start;
-  cursor: pointer;
-}
-
-.gl-marker-event-pool__code {
-  font-family: ui-monospace, monospace;
-  font-size: var(--text-sm);
-}
-
-.gl-marker-event-pool__meta {
-  font-size: var(--text-xs);
-  color: var(--gl-color-text-muted);
-}
-
-.gl-marker-event-pool__question {
-  grid-column: 2 / -1;
-  font-size: var(--text-base);
-}
-
 .gl-qcm-popover-overlay {
   /* Portail sur body : reprendre les jetons GL (définis sur .gl-app en inline style) */
   --gl-color-primary: #013a40;
@@ -3958,28 +3916,6 @@ img.gl-picto {
   margin: 0 0 10px;
 }
 
-.gl-player-journal__quotas {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 20px;
-  margin: 10px 0 12px;
-  padding: 10px 12px;
-  border-radius: var(--gl-radius-control);
-  background: color-mix(in srgb, var(--surface-plain) 88%, var(--gl-color-secondary) 12%);
-  border: 1px solid var(--gl-select-surface);
-}
-
-.gl-player-journal__quota {
-  font-size: var(--text-base);
-  font-weight: var(--fw-semibold);
-  color: var(--gl-color-primary);
-}
-
-.gl-player-journal__quota.is-over {
-  color: var(--ink-danger);
-}
-
 .gl-player-journal__saved {
   color: var(--accent-success-deep);
 }
@@ -4091,80 +4027,11 @@ img.gl-picto {
   margin: 0 0 4px;
 }
 
-/* Éléments importés dans le carnet */
-.gl-player-journal__import {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  border: 1px solid var(--gl-select-surface);
-  border-left: 4px solid var(--gl-color-primary);
-}
-
-.gl-player-journal__import-main {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-
-.gl-player-journal__import-icon {
-  font-size: var(--text-xl);
-  line-height: 1;
-}
-
-.gl-player-journal__import-kind {
-  margin: 0;
-  font-size: var(--text-sm);
-  font-weight: var(--fw-semibold);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: var(--gl-color-primary);
-}
-
-.gl-player-journal__import-title {
-  margin: 2px 0;
-  font-size: var(--text-md);
-}
-
-.gl-player-journal__import-actions {
-  flex: 0 0 auto;
-}
-
 .gl-journal-import {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-}
-
-.gl-journal-import__hint {
-  font-style: italic;
-}
-
-.gl-journal-import__done {
-  background: color-mix(in srgb, var(--surface-plain) 70%, var(--accent-success-solid) 30%);
-  color: #14532d;
-}
-
-.gl-journal-import__error {
-  display: block;
-  margin-top: 4px;
-}
-
-.gl-player-journal-read-imports {
-  margin-top: 8px;
-  border-top: 1px solid var(--gl-border);
-  padding-top: 10px;
-}
-
-.gl-player-journal-read-imports ul {
-  list-style: none;
-  padding: 0;
-  margin: 6px 0 0;
-  display: grid;
-  gap: 4px;
 }
 
 .gl-journal-embed {
@@ -4191,8 +4058,7 @@ img.gl-picto {
 }
 
 /* Entrée épinglée du carnet : léger surlignage pour la repérer en tête de fil. */
-.gl-player-journal__article.is-pinned,
-.gl-player-journal__import.is-pinned {
+.gl-player-journal__article.is-pinned {
   border-left: 4px solid var(--gl-color-primary);
   background: color-mix(in srgb, var(--surface-plain) 92%, var(--gl-color-primary) 8%);
 }

@@ -4,6 +4,7 @@ import { withAppBase } from '../../shared/appBase.js';
 import { getBuildBrand } from '../../shared/brand/brandNames.js';
 import { apiGL } from '../services/apiGL.js';
 import { setGlSocketIoAllowWebsocket } from '../utils/glSocketIoTransport.js';
+import { GLLogo } from './GLLogo.jsx';
 import { GLBrandBandeau, GLBrandHub } from './GLBrandHub.jsx';
 import { GLIntroOverlay, hasSeenGlIntro } from './GLIntroOverlay.jsx';
 import { tableDeJeuActive, useGlTableDeJeu } from '../utils/glTableDeJeu.js';
@@ -73,7 +74,6 @@ export function GLAuthView({
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [platformTitle, setPlatformTitle] = useState(() => getBuildBrand().glName);
-  const [platformSubtitle, setPlatformSubtitle] = useState('');
   const [platformLogoUrl, setPlatformLogoUrl] = useState('');
   const [brandSlots, setBrandSlots] = useState(null);
   const [modules, setModules] = useState(config?.modules || null);
@@ -112,7 +112,6 @@ export function GLAuthView({
     apiGL('/api/gl/auth/config')
       .then((data) => {
         if (data?.title) setPlatformTitle(String(data.title));
-        if (data?.subtitle) setPlatformSubtitle(String(data.subtitle));
         if (data?.brand?.logoUrl) setPlatformLogoUrl(String(data.brand.logoUrl));
         if (data?.brand?.slots) setBrandSlots(data.brand.slots);
         if (data?.modules) setModules(data.modules);
@@ -133,7 +132,6 @@ export function GLAuthView({
   useEffect(() => {
     if (!config || typeof config !== 'object') return;
     if (config.title) setPlatformTitle(String(config.title));
-    if (config.subtitle) setPlatformSubtitle(String(config.subtitle));
     if (config?.brand?.logoUrl) setPlatformLogoUrl(String(config.brand.logoUrl));
     if (config?.brand?.slots) setBrandSlots(config.brand.slots);
     if (config?.modules) {
@@ -270,23 +268,22 @@ export function GLAuthView({
 
       <GLSurface className="gl-auth-card fade-in" variant="elevated">
         <div className="gl-auth-tete">
-          {platformLogoUrl ? (
-            <img
-              src={platformLogoUrl}
-              alt="Logo plateforme"
+          {/* Le logotype porte le titre et « Le livre de Sélène » (`DEC-194`). */}
+          <h1 className="gl-auth-title">
+            <GLLogo
+              fond="clair"
+              couple="tresse"
+              forme="logotype"
+              logoUrl={platformLogoUrl}
+              alt={platformTitle}
               className="gl-auth-logo"
-              width={64}
-              height={64}
-              decoding="async"
             />
-          ) : null}
+          </h1>
           <header className="gl-auth-cover">
-            <h1 className="gl-auth-title">{platformTitle}</h1>
             <p className="gl-auth-tagline" data-testid="gl-auth-tagline">
               {tagline.text}
             </p>
             <p className="gl-auth-baseline gl-hint">{GL_AUTH_BASELINE}</p>
-            {platformSubtitle ? <p className="gl-hint">{platformSubtitle}</p> : null}
           </header>
         </div>
         <p className="gl-hint">Connecte-toi avec ton pseudo.</p>

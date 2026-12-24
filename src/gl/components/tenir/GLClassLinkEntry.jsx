@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { apiGL, apiGLAvecJeton } from '../../services/apiGL.js';
 import { messagePourEquipe } from '../../constants/glPanneReseau.js';
 import { GLButton } from '../ui/GLButton.jsx';
+import { GLLogo } from '../GLLogo.jsx';
 import { GLMascotAvatar } from '../GLMascotAvatar.jsx';
 import { buildTeamSession, normalizeClassCode } from '../../utils/glTeamSession.js';
 import { tableDeJeuActive, useGlTableDeJeu } from '../../utils/glTableDeJeu.js';
@@ -57,6 +58,8 @@ export function GLClassLinkEntry({
   onCancel = null,
   /** Modules G&L s'ils sont connus ; inconnus (aucune session), la table de jeu est allumée. */
   modules = null,
+  /** Logo de la charte, s'il y en a un : il prime sur le logotype du jeu. */
+  logoUrl = '',
 }) {
   const [code, setCode] = useState('');
   const [opened, setOpened] = useState(null);
@@ -202,6 +205,7 @@ export function GLClassLinkEntry({
       data-testid="gl-class-link"
     >
       <div className="gl-class-link__carte">
+        <GLLogo fond="clair" forme="logotype" logoUrl={logoUrl} className="gl-class-link__logo" />
         <h2>{opened ? 'Votre équipe' : 'J’ai le code de la classe'}</h2>
         {notice ? (
           <p className="gl-hint" role="status">

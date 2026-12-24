@@ -5,6 +5,7 @@ import { GL_MOBILE_PRIMARY_TAB_IDS } from '../constants/app-runtime.js';
 import { MEDIA } from '../../shared/breakpoints.js';
 import { useMediaQuery } from '../../shared/hooks/useMediaQuery.js';
 import { GLAppVersionBadge } from './GLAppVersionBadge.jsx';
+import { GLLogo } from './GLLogo.jsx';
 import { GLBottomNav, GLMobileNavDrawer, GLNavTabButton } from './GLMobileNav.jsx';
 import { GLMascotRenderer } from './GLMascotRenderer.jsx';
 import { GLVitalityBadge } from './GLVitalityDisplay.jsx';
@@ -290,11 +291,12 @@ export function GLTopBar({
       >
         <div className="gl-brand">
           <div className="gl-brand-header">
-            {brandLogoUrl ? (
-              <img src={brandLogoUrl} alt={`Logo ${brand.glShortName}`} className="gl-brand-logo" />
-            ) : null}
+            {/* Le logo porte le nom ; le titre écrit, que les barres étroites masquent, se tait. */}
+            <GLLogo logoUrl={brandLogoUrl} alt={title} className="gl-brand-logo" />
             <div>
-              <div className="gl-brand-title">{title}</div>
+              <div className="gl-brand-title" aria-hidden="true">
+                {title}
+              </div>
               {!compactNav && !(table && !isGuestMode) ? (
                 <div className="gl-brand-subtitle">{subtitle}</div>
               ) : null}

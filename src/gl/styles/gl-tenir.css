@@ -1098,6 +1098,13 @@
   width: min(100%, 44rem);
   margin: 0 auto;
 }
+.gl-class-link__logo {
+  justify-self: center;
+  width: auto;
+  max-width: 100%;
+  height: 72px;
+  object-fit: contain;
+}
 .gl-class-link.gl-table .gl-class-link__carte {
   padding: var(--gl-space-4);
   border: 1px solid var(--gl-filet);

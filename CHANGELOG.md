@@ -9,6 +9,15 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Modifié — G&L : le logo du jeu (`DEC-194`)
+
+- **Un logo par fond** : clair sur le bois, foncé sur le parchemin, sans cadre ni pavé. Les deux couples alternent :
+  gnome à la barbe dans la barre du haut et à l'arrivée par le lien de classe, gnome à la tresse sur la connexion.
+- **Connexion** : le logotype remplace l'image, le titre et « Le livre de Sélène » ; le bandeau peint n'a plus de titre.
+- **Application installée** : icônes 192 et 512, `maskable` 192 et 512, 180 px, fond pétrole `#013a40` ; favicons neufs, le
+  16 px dessiné à part. Adresses versionnées. `npm run icons:gl -- <dossier logo_gl>` recopie les fichiers livrés.
+- Un logo envoyé depuis la charte prime toujours. Migration `421` : l'ancien logo opaque est retiré de la charte, et lui seul.
+
 ### Ajouté — G&L : le coup de main (`DEC-192`)
 
 - **Au tableau, après un « pas encore » à une question de case**, une équipe de l'autre peuple peut répondre une fois :

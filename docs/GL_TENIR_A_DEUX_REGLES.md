@@ -499,6 +499,7 @@ Décisions appliquées par le chantier « interface joueurs » (onze lots, trois
   - `DEC-191` : au tableau, pendant la fouille ou la sonde, **trois indices, ceux des pages les plus proches du pion**, dans la bande sous le plateau. On fouille toujours partout. Complète `DEC-148`.
   - `DEC-192` : **le coup de main**. Au tableau, après un « pas encore » à une question de case, une équipe de l'autre peuple répond une fois ; juste, l'équipe qui joue avance d'une case (§ 4).
   - `DEC-193` : après une erreur sur une fiche, **dix minutes** d'attente au lieu d'une heure (réglage `delai_fiche_secondes` à 600 en prod, compté en secondes ; le défaut reste 0). « Seconde chance » ne se montre que si une fiche attend (§ 10, § 14).
+  - `DEC-194` : **le logo**. Les deux couples, en alternance : la licorne avec le gnome à la barbe (barre du haut, lien de classe, icônes), ou avec le gnome à la tresse (connexion). Clair sur le bois, foncé sur le parchemin ; un logo envoyé depuis la charte prime.
 
 **Réglages retirés par l'ensemble unifié** : `fouilles_reparation_gnome`, `fouille_sous_voile`, l'option `ressource_peuple` de `cases_positives`, `cartes_vers_cases` (PR 1a) ; le profil `prologue`, `pages_veillee_par_semaine` et `defis_pages_par_semaine` (PR 2) ; `max_health_points` (PR 4 : il a quitté le catalogue, les réglages résolus d'une partie et l'écran des réglages « Tenir »).
 

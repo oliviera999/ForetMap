@@ -303,10 +303,6 @@
 .gl-table .gl-topbar--table .gl-brand {
   flex: none;
 }
-.gl-table .gl-topbar--table .gl-brand-logo {
-  width: 40px;
-  height: 40px;
-}
 .gl-table .gl-topbar--table .gl-brand-title {
   white-space: nowrap;
 }

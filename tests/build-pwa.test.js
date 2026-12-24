@@ -57,6 +57,7 @@ function makeTempDirs() {
   const publicDir = path.join(base, 'public');
   fs.mkdirSync(path.join(distDir, '.vite'), { recursive: true });
   fs.mkdirSync(path.join(publicDir, 'gl'), { recursive: true });
+  fs.mkdirSync(path.join(publicDir, 'gl', 'logo'), { recursive: true });
   fs.mkdirSync(path.join(publicDir, 'plan'), { recursive: true });
   // Fichiers statiques « présents » : un sous-ensemble volontairement partiel.
   for (const rel of [
@@ -67,7 +68,7 @@ function makeTempDirs() {
     'favicon.ico',
     'offline.html',
     'gl/favicon.svg',
-    'gl/logo.png',
+    'gl/logo/gl-logo-clair.svg',
     'gl/favicon-32.png',
     'gl/apple-touch-icon.png',
     'plan/favicon.svg',
@@ -193,8 +194,10 @@ test('buildProductPwa : seuls les bundles de la bonne entrée sont précachés',
   assert.ok(!gl.precache.includes('/assets/main-AAA.js'));
   assert.ok(!gl.precache.includes('/assets/plan-PPP.js'));
   assert.ok(!gl.precache.includes('/assets/icons-III.js'));
-  assert.ok(gl.precache.includes('/gl.html') && gl.precache.includes('/gl/favicon.svg'));
-  assert.ok(gl.precache.includes('/gl/logo.png') && gl.precache.includes('/offline.html'));
+  const version = `?v=${PRODUCTS.gl.iconVersion}`;
+  assert.ok(gl.precache.includes('/gl.html') && gl.precache.includes(`/gl/favicon.svg${version}`));
+  assert.ok(gl.precache.includes(`/gl/logo/gl-logo-clair.svg${version}`));
+  assert.ok(gl.precache.includes('/offline.html'));
   assert.match(gl.cacheName, /^foretmap-gl-[0-9a-f]{8}$/);
   assert.ok(gl.serviceWorker.includes(gl.cacheName));
 
@@ -332,7 +335,9 @@ test('buildPwa écrit les SW et manifests de tous les produits + copies sw.js/ma
   assert.strictEqual(glManifest.name, 'Gnomes & Licornes');
   assert.deepStrictEqual(
     glManifest.icons.map((icon) => icon.src),
-    ['/gl/apple-touch-icon.png', '/gl/favicon-32.png'],
+    ['/gl/apple-touch-icon.png', '/gl/favicon-32.png'].map(
+      (src) => `${src}?v=${PRODUCTS.gl.iconVersion}`,
+    ),
   );
   assert.strictEqual(glManifest.shortcuts, undefined);
 
