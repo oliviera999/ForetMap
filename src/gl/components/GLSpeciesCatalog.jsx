@@ -44,9 +44,10 @@ function GLSpeciesTile({ species, onSelect, isLearned }) {
       onClick={() => onSelect(species)}
     >
       <span className="gl-species-tile__media" aria-hidden="true">
-        {species.photo_url ? (
+        {species.photo_locale || species.photo_url ? (
           <FallbackImage
             src={species.photo_url}
+            thumbSrc={species.photo_locale || undefined}
             thumbWidth={250}
             fallback={<span className="gl-species-tile__placeholder" />}
           />

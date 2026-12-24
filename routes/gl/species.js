@@ -24,6 +24,7 @@ const {
 } = require('../../lib/shared/learningAckCore');
 const { z, validate } = require('../../lib/validate');
 const asyncHandler = require('../../lib/asyncHandler');
+const { avecPhotoLocale } = require('../../lib/glSpeciesPhoto');
 const { sendSafeError, looksInternal, isBusinessError } = require('../../lib/safeErrorResponse');
 const { normalizeOptionalString } = require('../../lib/shared/httpHelpers');
 /** Filtres de requête optionnels (`?q=`, `?categorie=`…) : chaîne rognée ou `null`. */
@@ -98,7 +99,7 @@ router.get(
             taxon_source, taxon_source_url, groupe, famille,
             statut_iucn, endemique, role_ecologique, adaptations_cles, taille_adulte, poids_adulte,
             regime_alimentaire, longevite, reproduction, observation_terrain, description_courte,
-            anecdote, present_dans_qcm, mots_cles, wikipedia_title, wikipedia_url, photo_url, photo_credit,
+            anecdote, present_dans_qcm, mots_cles, wikipedia_title, wikipedia_url, photo_url, photo_locale, photo_credit,
             photo_licence, photo_licence_url, statut
        FROM gl_species
       WHERE biome_slug = ? AND statut = 'actif'
@@ -110,7 +111,7 @@ router.get(
     const learnedCodes = await loadSpeciesLearnedCodes(req.glAuth);
     const items = markItemsLearned(
       itemsRaw.map((row) => ({
-        ...row,
+        ...avecPhotoLocale(row),
         glossaryTerms: matchGlossaryTermsForSpecies(row.mots_cles, glossaryByKey),
       })),
       learnedCodes,
@@ -163,14 +164,14 @@ async function loadAdminSpeciesDetail(code) {
             taxon_source, taxon_source_url, groupe, famille,
             statut_iucn, endemique, role_ecologique, adaptations_cles, taille_adulte, poids_adulte,
             regime_alimentaire, longevite, reproduction, observation_terrain, description_courte,
-            anecdote, present_dans_qcm, mots_cles, wikipedia_title, wikipedia_url, photo_url, photo_credit,
+            anecdote, present_dans_qcm, mots_cles, wikipedia_title, wikipedia_url, photo_url, photo_locale, photo_credit,
             photo_licence, photo_licence_url, statut
        FROM gl_species
       WHERE species_code = ?
       LIMIT 1`,
     [code],
   );
-  return row || null;
+  return row ? avecPhotoLocale(row) : null;
 }
 
 function filterSpeciesAdminList(rows, { type, q }) {

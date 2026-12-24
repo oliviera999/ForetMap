@@ -97,6 +97,25 @@ describe('GLSpeciesDetailModal', () => {
     expect(within(dialog).getByRole('button', { name: 'Biome' })).toBeInTheDocument();
   });
 
+  test('photo : la copie locale, avec le crédit et la licence de la source', () => {
+    const { container } = render(
+      <GLSpeciesDetailModal
+        species={{
+          ...fullSpecies,
+          photo_locale: '/uploads/gl_species/SP0001.webp?s=abc',
+          photo_credit: 'Une photographe',
+          photo_licence: 'CC BY 4.0',
+        }}
+        onClose={vi.fn()}
+      />,
+    );
+    expect(container.ownerDocument.querySelector('figure img')).toHaveAttribute(
+      'src',
+      '/uploads/gl_species/SP0001.webp?s=abc',
+    );
+    expect(screen.getByText('Une photographe · CC BY 4.0')).toBeInTheDocument();
+  });
+
   test('DEC-128 : staff, les sections « Jeu » et « Référence catalogue » restent', () => {
     render(<GLSpeciesDetailModal species={fullSpecies} onClose={vi.fn()} staff />);
     const dialog = screen.getByRole('dialog');

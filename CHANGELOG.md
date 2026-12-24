@@ -9,6 +9,15 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : les photos des espèces s'affichent
+
+- Chaque photo d'espèce peut avoir une **copie sur le site** (`gl_species.photo_locale`, migration `422`), servie d'abord ;
+  la source, le crédit et la licence restent affichés. La copie se fait à la main : `scripts/gl-rapatrier-photos.js`, à
+  blanc par défaut, `--apply` pour écrire (voir `docs/EXPLOITATION.md`). Si la photo d'une fiche change, l'ancienne copie
+  n'est plus servie.
+- Relais d'images (`/api/media/remote`) : au-delà de quatre téléchargements, une demande attend son tour (15 s au plus) au
+  lieu d'échouer ; le code de la source va au journal ; `FORETMAP_MEDIA_CONTACT` donne à Wikimedia l'adresse qu'il exige.
+
 ### Modifié — G&L : le compte d'un élève
 
 - **« Mon sac » fermé**, pendant le tour : d'abord le rôle du jour avec son geste (« Aujourd'hui, tu es Secrétaire : tu lis

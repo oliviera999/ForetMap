@@ -156,8 +156,8 @@ l'ordre alphabétique, sans classement. Les réseaux se modifient dans les catal
 
 ### À la maison : fiches, biomes, journal
 
-- **Les fiches d'espèces et les mots du glossaire** (« La nature ») : l'élève les lit et touche « J'ai lu ». Une fiche étudiée
-  en entier donne la page suivante d'une petite série, « l'oiseau de Sélène », dans la limite de la semaine ; un mot n'en
+- **Les fiches d'espèces et les mots du glossaire** (« La nature ») : l'élève les lit et touche « J'ai lu ». La photo d'une fiche est une copie
+  gardée sur le site, avec son auteur et sa licence. Une fiche étudiée en entier donne la page suivante d'une petite série, « l'oiseau de Sélène », dans la limite de la semaine ; un mot n'en
   donne pas. Étudier entièrement la fiche d'une espèce liée à une page qui dort donne une **piste** : la page se révèle à la classe (une
   piste par élève et par semaine, toutes sources). Une fiche dit combien de membres de la caravane y sont déjà passés —
   jamais un prénom ni un score, rien à zéro, rien en projection. Il en va de même d'une page.

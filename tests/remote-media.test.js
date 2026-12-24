@@ -20,6 +20,7 @@ const {
 const { buildEnforcedPolicy } = require('../lib/csp');
 const { localizeTutorialExternalAssets } = require('../lib/tutorialViewExternalAssets');
 const { resolveLocalFontFile } = require('../lib/localFonts');
+const logger = require('../lib/logger');
 
 const PNG_BYTES = Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex');
 
@@ -233,6 +234,77 @@ describe('Relais média — téléchargement et cache', () => {
     const res = await request(app).get('/api/media/remote').query({ url });
     assert.strictEqual(res.status, 502);
     assert.strictEqual(seen.length, 1, 'la cible interne ne doit jamais être contactée');
+  });
+
+  /** Six images demandées ensemble ; `debloquer()` laisse répondre la source. */
+  function sixDemandes(nom) {
+    let debloquer;
+    const verrou = new Promise((resolve) => {
+      debloquer = resolve;
+    });
+    const etat = { enCours: 0, maximum: 0, appels: 0 };
+    setRemoteMediaFetchForTests(async () => {
+      etat.appels += 1;
+      etat.enCours += 1;
+      etat.maximum = Math.max(etat.maximum, etat.enCours);
+      await verrou;
+      etat.enCours -= 1;
+      return fakeResponse({ headers: { 'content-type': 'image/png' } });
+    });
+    const urls = Array.from({ length: 6 }, (_, i) => uniqueUrl(`${nom}${i}`));
+    const reponses = urls.map((url) =>
+      request(app)
+        .get('/api/media/remote')
+        .query({ url })
+        .then((res) => res.status),
+    );
+    return { etat, urls, reponses, debloquer };
+  }
+
+  it('au-delà de quatre téléchargements, la demande attend son tour', async () => {
+    const { etat, urls, reponses, debloquer } = sixDemandes('file');
+    setTimeout(debloquer, 300);
+    assert.deepStrictEqual(await Promise.all(reponses), [200, 200, 200, 200, 200, 200]);
+    assert.strictEqual(etat.maximum, 4);
+    assert.strictEqual(etat.appels, 6);
+    urls.forEach(clearCacheFor);
+  });
+
+  it('une attente trop longue finit en 503, et le créneau suivant reste bon', async () => {
+    process.env.FORETMAP_REMOTE_MEDIA_WAIT_MS = '150';
+    try {
+      const { urls, reponses, debloquer } = sixDemandes('attente');
+      setTimeout(debloquer, 700);
+      const codes = (await Promise.all(reponses)).sort();
+      assert.deepStrictEqual(codes, [200, 200, 200, 200, 503, 503]);
+      urls.forEach(clearCacheFor);
+      const url = uniqueUrl('apres');
+      await request(app).get('/api/media/remote').query({ url }).expect(200);
+      clearCacheFor(url);
+    } finally {
+      delete process.env.FORETMAP_REMOTE_MEDIA_WAIT_MS;
+    }
+  });
+
+  it('le code de la source va au journal ; le client garde un 502', async () => {
+    const lignes = [];
+    const avant = logger.warn;
+    logger.warn = (champs, message) => lignes.push({ ...champs, message });
+    try {
+      setRemoteMediaFetchForTests(async () =>
+        fakeResponse({ status: 429, headers: { 'retry-after': '30' } }),
+      );
+      await request(app)
+        .get('/api/media/remote')
+        .query({ url: uniqueUrl('refus') })
+        .expect(502);
+    } finally {
+      logger.warn = avant;
+    }
+    const ligne = lignes.find((l) => l.sourceStatus);
+    assert.strictEqual(ligne.sourceStatus, 429);
+    assert.strictEqual(ligne.retryAfter, '30');
+    assert.strictEqual(ligne.host, 'upload.wikimedia.org');
   });
 
   it('refuse un contenu qui n’est pas une image', async () => {
