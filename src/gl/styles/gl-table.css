@@ -71,7 +71,8 @@
 
 /* Le plateau peint est posé sur la table : le bois remplace le fond sombre de `.gl-board`
    (lot ecrans-6), qui reste le repli quand la table est éteinte. */
-.gl-table .gl-tenir-ecran__plateau .gl-board {
+/* Le bois passe sous le plateau : on le voit dans la bande transparente des plateaux peints. */
+.gl-table :is(.gl-tenir-ecran__plateau, .gl-projection__board) .gl-board {
   border-color: var(--gl-ombre-forte);
   background: var(--gl-table-bois);
 }
@@ -522,7 +523,7 @@
     --gl-cadre-largeur: 6px;
     background: var(--gl-table-bois-uni);
   }
-  .gl-table .gl-tenir-ecran__plateau .gl-board {
+  .gl-table :is(.gl-tenir-ecran__plateau, .gl-projection__board) .gl-board {
     background: var(--gl-table-bois-uni);
   }
 }

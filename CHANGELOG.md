@@ -9,6 +9,12 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : la bande blanche de 113 images de la médiathèque
+
+- Au démarrage, `lib/glMediasBandesTrim.js` ôte la bande blanche du bord droit et du bas des images de juin 2026, reconnues par
+  leur empreinte (`data/gl/medias-bandes/`) : 108 sont rognées ; sur les 5 plateaux, dont les dimensions ne bougent pas, la bande
+  devient transparente. Une image changée à la main n'est jamais touchée. Originaux copiés dans `backups/gl-medias-bandes/`.
+
 ### Modifié — G&L : le logo du jeu (`DEC-194`)
 
 - **Un logo par fond** : clair sur le bois, foncé sur le parchemin, sans cadre ni pavé. Les deux couples alternent :
