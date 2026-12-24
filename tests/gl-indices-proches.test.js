@@ -22,19 +22,20 @@ const zone = (id, x, y, plus = {}) => ({
 });
 
 describe('Trois indices près du pion (DEC-191) — choix pur', () => {
-  test('les trois plus proches, la plus proche d’abord, sans rien d’autre que des clés', () => {
-    const zones = [zone(1, 0.9, 0.5), zone(2, 0.2, 0.5), zone(3, 0.4, 0.5), zone(4, 0.6, 0.5)];
+  test('les trois plus proches, dans l’ordre du chapitre (jamais la plus proche d’abord), des clés seules', () => {
+    const zones = [zone(1, 0.9, 0.5), zone(2, 0.6, 0.5), zone(3, 0.4, 0.5), zone(4, 0.2, 0.5)];
     const out = indicesProches({ zones, pion: { x: 0.1, y: 0.5 }, rapport: 0.5 });
     assert.deepEqual(out, ['z2', 'z3', 'z4']);
   });
 
   test('la distance se mesure sur l’image : dy vaut moins que dx sur une peinture large', () => {
-    const zones = [zone(1, 0.75, 0.5), zone(2, 0.5, 0.1)];
+    // Deux pages plus proches des deux façons : la troisième place se joue entre z1 et z2.
+    const zones = [zone(1, 0.75, 0.5), zone(2, 0.5, 0.1), zone(3, 0.52, 0.5), zone(4, 0.48, 0.5)];
     const pion = { x: 0.5, y: 0.5 };
     // En coordonnées normalisées, z1 (0,25) est plus près que z2 (0,40) ; sur une image deux
     // fois plus large que haute, z2 n'est plus qu'à 0,20.
-    assert.deepEqual(indicesProches({ zones, pion, rapport: 1 }), ['z1', 'z2']);
-    assert.deepEqual(indicesProches({ zones, pion, rapport: 0.5 }), ['z2', 'z1']);
+    assert.deepEqual(indicesProches({ zones, pion, rapport: 1 }), ['z1', 'z3', 'z4']);
+    assert.deepEqual(indicesProches({ zones, pion, rapport: 0.5 }), ['z2', 'z3', 'z4']);
   });
 
   test('égalité départagée par l’ordre ; pages trouvées, tenues ou pâlies écartées', () => {

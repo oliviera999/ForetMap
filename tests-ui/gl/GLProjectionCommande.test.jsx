@@ -423,9 +423,10 @@ describe('GLProjectionCommande', () => {
     );
     fireEvent.click(bouton);
     expect(await screen.findByText('Qui mange les feuilles ?')).toBeInTheDocument();
-    expect(
-      api.mock.calls.filter(([path]) => String(path).includes('/present-question')),
-    ).toHaveLength(1);
+    const appels = api.mock.calls.filter(([path]) => String(path).includes('/present-question'));
+    expect(appels).toHaveLength(1);
+    // La même question, pas un nouveau tirage.
+    expect(appels[0][2]).toEqual({ teamId: EQUIPE, reprendre: true });
   });
 
   describe('« Lire une page » (chantier « corrections visuelles »)', () => {

@@ -846,7 +846,6 @@ export function GLGameBoard({
         ) : null;
         // L'épingle suit son pion, écarté des autres sur une même case.
         const place = eventail.get(Number(team.id));
-        const ecart = place ? { '--gl-eventail-x': place.x, '--gl-eventail-y': place.y } : null;
         if (figee) {
           // Projection : le nom de l'équipe se lit, rien ne se touche (un `span`, pas un bouton).
           // La position passe par des propriétés personnalisées ; la feuille la pose.
@@ -858,7 +857,8 @@ export function GLGameBoard({
                 '--gl-pin-x': `${position.xp}%`,
                 '--gl-pin-y': `${position.yp}%`,
                 '--gl-team-color': team.color || '#22c55e',
-                ...ecart,
+                '--gl-eventail-x': place?.x,
+                '--gl-eventail-y': place?.y,
               }}
               data-team-id={team.id}
               data-team-mascot={team.mascot_id || ''}
@@ -877,7 +877,8 @@ export function GLGameBoard({
               left: `${position.xp}%`,
               top: `${position.yp}%`,
               '--gl-team-color': team.color || '#22c55e',
-              ...ecart,
+              '--gl-eventail-x': place?.x,
+              '--gl-eventail-y': place?.y,
             }}
             title={table && team.titre ? `${team.name} · ${team.titre}` : team.name}
             // Le nom entier, même quand le fanion le coupe (DEC-128).

@@ -143,7 +143,7 @@ Un tour est un objet serveur à **phases** : `ouverture` → `jeu` → `souffle`
   - Un arrêt déjà joué par le moteur du tour (Sentier compris) n'est pas rejoué quand l'écran présente la case (`present-arrival`).
   - Il se consomme au **premier lancer** du tour suivant (un dé tiré par l'app, ou une seule face saisie) ; le sort Relance, quand il est allumé (§ 10), relance ce seul dé.
   - Il s'efface si l'équipe arrive au camp, et à la clôture de la partie.
-  - Il s'affiche aussitôt sur l'écran d'équipe, la console et la projection : « Au prochain tour : un seul dé », puis « Ce tour-ci : un seul dé ».
+  - Il s'affiche aussitôt sur l'écran d'équipe et la console : « Au prochain tour : un seul dé », puis « Ce tour-ci : un seul dé ». La projection montre un pictogramme (un dé et « 1 ») sur la ligne de l'équipe, avec la même phrase pour nom accessible.
 - **Cases positives** du plateau : leur mouvement, sans ressource (réglage `cases_positives` : `neutre` | `brut`, défaut `neutre`). Une case dont l'auteur avait écrit un recul ne fait pas reculer.
 - **Vérité des cases** : le texte d'effet montré à l'élève à l'arrivée (écran d'équipe, popover, journal, projection) est **calculé depuis l'effet réellement appliqué** et jamais lu dans `effet_mecanique`, champ d'auteur réservé au studio de plateau ; le contrôle `gl_marker_promises` refuse toute promesse affichée que le moteur ne tient pas.
 - **Péripéties** : une case événement sans texte, et (réglage `peripeties_cases_neutres`) une case `behavior` sans effet de tonalité négative ou neutre, tire une consigne du fichier `peripeties.json` (par biome) ; la description de la case reste affichée au-dessus ; bouton « on passe ».

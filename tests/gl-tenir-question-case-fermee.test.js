@@ -25,6 +25,7 @@ const db = require('../database');
 const { initSchema, execute, queryOne } = db;
 const { createTenirGame, ouvrirTablette, ouvrirTourEnJeu } = require('./helpers/glTenirFixtures');
 const { presentTenirJournalEvent, TENIR_EVENT_TYPES } = require('../lib/glJournalPresentTenir');
+const { codeDeLaQuestionOuverte } = require('../lib/glQuestionCaseFermee');
 const { findForbiddenString } = require('../lib/shared/glGardeFousCore');
 
 const auth = (t) => ({ Authorization: `Bearer ${t}` });
@@ -145,6 +146,44 @@ test('tablette : « Fermer » écrit question_case_fermee et rend la main ; un s
   const refermee = await fermer(ctx, tablette.token, { markerId: markerQuestion(ctx) });
   assert.equal(refermee.body.fermee, true);
   assert.equal(await evenementsFermes(ctx, team.id), 2);
+});
+
+test('« Reprendre la question » : la question restée ouverte, la même ; fermée ou répondue, un tirage ordinaire', async () => {
+  const ctx = await nouvellePartie('tableau');
+  const { equipe_active_id: active } = await queryOne(
+    'SELECT equipe_active_id FROM gl_game_rounds WHERE game_id = ? AND round_number = 1',
+    [ctx.game.id],
+  );
+  const teamId = Number(active);
+  await amenerSurLaQuestion(ctx, teamId);
+  const presenter = async (body) => {
+    const res = await request(app)
+      .post(api(ctx, `/markers/${markerQuestion(ctx)}/present-question`))
+      .set(auth(ctx.adminToken))
+      .send({ teamId, ...body });
+    assert.equal(res.status, 200, JSON.stringify(res.body));
+    return res.body;
+  };
+  const cle = {
+    gameId: Number(ctx.game.id),
+    teamId,
+    markerId: markerQuestion(ctx),
+    roundNumber: 1,
+  };
+  assert.equal(await codeDeLaQuestionOuverte(db, cle), null, 'due, jamais présentée');
+  const premiere = await presenter({ reprendre: true });
+  assert.equal(await codeDeLaQuestionOuverte(db, cle), premiere.questionCode);
+  for (let i = 0; i < 4; i += 1) {
+    const reprise = await presenter({ reprendre: true });
+    assert.equal(reprise.questionCode, premiere.questionCode, 'la même question');
+    assert.notEqual(
+      reprise.presentation.presentationToken,
+      premiere.presentation.presentationToken,
+      'un jeton neuf',
+    );
+  }
+  await fermer(ctx, ctx.adminToken, { markerId: markerQuestion(ctx), teamId });
+  assert.equal(await codeDeLaQuestionOuverte(db, cle), null, 'fermée : plus rien à reprendre');
 });
 
 test('prof au tableau : l’équipe vient du corps ; la question reste due et retient toujours la main (QUESTION_DUE)', async () => {

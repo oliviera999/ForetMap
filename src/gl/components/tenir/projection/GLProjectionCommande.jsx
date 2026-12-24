@@ -541,7 +541,9 @@ export function GLProjectionCommande({
         className="gl-projection-commande__geste"
         data-geste="reprendre"
         disabled={occupe}
-        onClick={() => agir(() => caseQuestion.presenter(questionDue?.markerId))}
+        onClick={() =>
+          agir(() => caseQuestion.presenter(questionDue?.markerId, { reprendre: true }))
+        }
       >
         {TEXTE_REPRENDRE}
       </GLButton>

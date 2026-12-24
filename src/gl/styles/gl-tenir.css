@@ -4221,6 +4221,28 @@
 .gl-projection__attente-qui {
   white-space: nowrap;
 }
+/* Quatre pages et plus : le titre passe à gauche, les pages sur deux rangs. À sept ou huit (toutes
+   les pages d'un monde), quatre par rang, un peu plus petites : aucune ne sort de la bande. */
+.gl-projection__attente:has(:is([data-nombre='4'], [data-nombre='5'], [data-nombre='6'])),
+.gl-projection__attente:has(:is([data-nombre='7'], [data-nombre='8'])) {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.6em;
+}
+.gl-projection__attente:has(:is([data-nombre='4'], [data-nombre='5'], [data-nombre='6'])) h2,
+.gl-projection__attente:has(:is([data-nombre='7'], [data-nombre='8'])) h2 {
+  flex: 0 0 min-content;
+}
+.gl-projection__attente-liste:is([data-nombre='4'], [data-nombre='5'], [data-nombre='6']) {
+  flex: 1 1 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.gl-projection__attente-liste:is([data-nombre='7'], [data-nombre='8']) {
+  flex: 1 1 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  font-size: 0.88em;
+  line-height: 1.12;
+}
 /* Projection pilotée (projection-3) : une page à faire tenir se touche sur toute sa case ; touchée,
    elle reste seule, avec « Quelle équipe la lit ? » et une équipe par bouton à sa droite. */
 .gl-projection__attente-toucher {

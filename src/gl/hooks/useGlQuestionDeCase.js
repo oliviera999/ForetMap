@@ -27,7 +27,8 @@ export function useGlQuestionDeCase({ gameId, onChanged = null, teamId = null, a
   const presentationEnCours = useRef(false);
 
   const presenter = useCallback(
-    async (markerId) => {
+    // `reprendre` : la question déjà posée et restée ouverte (projection rechargée), la même.
+    async (markerId, { reprendre = false } = {}) => {
       if (!gameId || !markerId || presentationEnCours.current) return null;
       presentationEnCours.current = true;
       setBusy(true);
@@ -36,7 +37,10 @@ export function useGlQuestionDeCase({ gameId, onChanged = null, teamId = null, a
         const data = await api(
           `/api/gl/games/${gameId}/markers/${markerId}/present-question`,
           'POST',
-          pourEquipe != null ? { teamId: pourEquipe } : {},
+          {
+            ...(pourEquipe != null ? { teamId: pourEquipe } : {}),
+            ...(reprendre ? { reprendre: true } : {}),
+          },
         );
         setFeedback('');
         setQuestion({

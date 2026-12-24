@@ -432,15 +432,27 @@ router.post(
         });
       }
     }
-    const canPresent = await canPresentMarkerQuestion(
-      { queryAll },
-      {
-        gameId,
-        teamId,
-        markerId,
-        retriggerMode: settings.markerQuestionRetrigger,
-      },
-    );
+    // « Reprendre la question » : la question déjà posée et restée ouverte, la même (étape 2).
+    const codeRepris =
+      tenir && req.body?.reprendre === true
+        ? await require('../../../lib/glQuestionCaseFermee').codeDeLaQuestionOuverte(db, {
+            gameId,
+            teamId,
+            markerId,
+            roundNumber: Number(game.current_round_number) || 0,
+          })
+        : null;
+    const canPresent = codeRepris
+      ? true
+      : await canPresentMarkerQuestion(
+          { queryAll },
+          {
+            gameId,
+            teamId,
+            markerId,
+            retriggerMode: settings.markerQuestionRetrigger,
+          },
+        );
     if (!canPresent) {
       return res
         .status(409)
@@ -469,27 +481,29 @@ router.post(
       questionCfg &&
       questionCfg.mode !== 'fixed' &&
       String(questionCfg.set || 'biome') !== 'lore';
-    const draw = tirageTenir
-      ? await drawTenirCaseQuestion(
-          { queryAll, queryOne },
-          {
-            gameId,
-            teamId,
-            marker: markerRow,
+    const draw = codeRepris
+      ? { questionCode: codeRepris }
+      : tirageTenir
+        ? await drawTenirCaseQuestion(
+            { queryAll, queryOne },
+            {
+              gameId,
+              teamId,
+              marker: markerRow,
+              chapterBiomeSlugs,
+              plateau: chapterPlateauNumber,
+              resolved: resolveTenirSettings(settings, game),
+              excludeCodes,
+            },
+          )
+        : await drawQuestionFromMarker(
+            { queryAll, queryOne },
+            markerRow,
             chapterBiomeSlugs,
-            plateau: chapterPlateauNumber,
-            resolved: resolveTenirSettings(settings, game),
             excludeCodes,
-          },
-        )
-      : await drawQuestionFromMarker(
-          { queryAll, queryOne },
-          markerRow,
-          chapterBiomeSlugs,
-          excludeCodes,
-          chapterPlateauNumber,
-          { tenir: tenirPartie },
-        );
+            chapterPlateauNumber,
+            { tenir: tenirPartie },
+          );
     if (draw.error || !draw.questionCode) {
       return res.status(404).json({ error: draw.error || 'Aucune question disponible' });
     }

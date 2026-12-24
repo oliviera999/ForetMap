@@ -12,6 +12,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { test, expect } = require('@playwright/test');
+const { execute, queryAll } = require('../database');
 const { createPartieReelle } = require('../tests/helpers/glContenuReel');
 const QUESTIONS_LECTURE = require('../data/gl/tenir/questions-lecture.json');
 const { mountGlSession } = require('./fixtures/gl.fixture');
@@ -229,6 +230,41 @@ test('la projection, un tour au contenu réel, aux cinq tailles', async ({ brows
     await expect(commande.locator('button[data-geste="fouiller"]')).toBeVisible();
     await expect(page.getByTestId('gl-projection-page-a-lire')).toHaveCount(3, { timeout: 40_000 });
     await mesurer('2-apres-jet', ['[data-testid="gl-projection-page-a-lire"]']);
+  });
+
+  await test.step('huit pages attendent : elles tiennent toutes dans la bande', async () => {
+    const avant = await queryAll(
+      'SELECT zone_id, etat, trouvee_par_team_id FROM gl_game_chasse_pages WHERE game_id = ?',
+      [id],
+    );
+    const licorne = ctx.teams.find((t) => t.type !== 'gnome').id;
+    await execute(
+      "UPDATE gl_game_chasse_pages SET etat = 'trouvee', trouvee_par_team_id = COALESCE(trouvee_par_team_id, ?), trouvee_at = NOW() WHERE game_id = ?",
+      [licorne, id],
+    );
+    await page.reload();
+    const aLire = page.getByTestId('gl-projection-page-a-lire');
+    await expect(aLire).toHaveCount(8, { timeout: 40_000 });
+    await mesurer('2b-huit-pages', ['[data-testid="gl-projection-page-a-lire"]']);
+    await commande.locator('button[data-geste="lire"]').click();
+    await expect(aLire).toHaveCount(7);
+    await mesurer('2c-sept-pages-a-choisir', ['[data-testid="gl-projection-page-a-lire"]']);
+    // Six pages : trois par rang.
+    await execute(
+      "UPDATE gl_game_chasse_pages SET etat = 'endormie' WHERE game_id = ? ORDER BY zone_id LIMIT 2",
+      [id],
+    );
+    await page.reload();
+    await expect(aLire).toHaveCount(6, { timeout: 40_000 });
+    await mesurer('2d-six-pages', ['[data-testid="gl-projection-page-a-lire"]']);
+    for (const p of avant) {
+      await execute(
+        'UPDATE gl_game_chasse_pages SET etat = ?, trouvee_par_team_id = ? WHERE game_id = ? AND zone_id = ?',
+        [p.etat, p.trouvee_par_team_id, id, p.zone_id],
+      );
+    }
+    await page.reload();
+    await expect(aLire).toHaveCount(3, { timeout: 40_000 });
   });
 
   await test.step('la fouille : trois indices près du pion', async () => {
