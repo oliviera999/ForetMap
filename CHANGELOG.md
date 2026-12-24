@@ -9,6 +9,24 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Ajouté — G&L : le coup de main (`DEC-192`)
+
+- **Au tableau, après un « pas encore » à une question de case**, une équipe de l'autre peuple peut répondre une fois :
+  « Un coup de main ? », un bouton par équipe, « Non merci ». Elle retrouve la question sans la réponse déjà essayée.
+  Juste, l'équipe qui joue avance d'une case, sans sonde. Ni gemme, ni score, ni badge, pour personne.
+- **Le retour de l'erreur attend la fin** : il donne souvent la réponse. Il n'est envoyé à aucun écran avant.
+- À la projection jouable et dans le bloc « Équipe active » de la console. Réglage « Coup de main au tableau » (défaut : allumé),
+  route `POST /api/gl/games/:id/tenir/coup-de-main`, migration `420`.
+
+### Modifié — G&L : dix minutes au lieu d'une heure après une erreur sur une fiche (`DEC-193`)
+
+- **Le délai se compte en secondes, sans arrondi** : `gameplay.tenir_delai_fiche_secondes` à 600 fait attendre dix
+  minutes ; il en aurait donné soixante. Champs additifs `retry_cooldown_seconds` et `retry_seconds`, G&L seulement ;
+  ForêtMap garde ses heures entières. Le défaut reste 0, la valeur de la plateforme se pose après le déploiement.
+- **« Encore 7 min »** : à la place du bouton, l'écran dit les minutes qui restent, et les décompte seul.
+- **« Seconde chance »** ne se montre dans « Mon sac » que si une fiche attend vraiment. Les textes de « Seconde
+  chance » et de la Loupe sont réécrits.
+
 ### Modifié — G&L : la projection se lit sur un vidéoprojecteur ordinaire (`DEC-191`)
 
 - **La bande de lecture** : ce qui se lisait dans la colonne de droite (17 px de haut en 1 280 × 720) passe sous le

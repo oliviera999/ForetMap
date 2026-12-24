@@ -155,6 +155,14 @@ export function LearningAcknowledgeButton({
     return () => clearTimeout(timer);
   }, [pageLocked, lockDeadlineMs, gatingResource]);
 
+  // « Encore 7 min » décompte seul, sans toucher à l'échéance.
+  const [, setBattement] = useState(0);
+  useEffect(() => {
+    if (!pageLocked) return undefined;
+    const timer = setInterval(() => setBattement((n) => n + 1), 15000);
+    return () => clearInterval(timer);
+  }, [pageLocked]);
+
   const resetModal = useCallback(() => {
     setChecked(false);
     setError('');
@@ -374,7 +382,7 @@ export function LearningAcknowledgeButton({
     );
   }
 
-  // G&L, pendant le délai : le bouton est absent (pas grisé), remplacé par l'heure de réessai.
+  // G&L, pendant le délai : le bouton est absent (pas grisé), remplacé par le temps qui reste.
   if (pageLocked && !modalOpen) {
     return (
       <p className="learning-gating-locked-line" role="status" data-testid="learning-gating-locked">
@@ -427,7 +435,10 @@ export function LearningAcknowledgeButton({
     Number(gatingSummary.ask_count) > 0
       ? buildGlAckWarning({
           resourceType: gatingResource?.resourceType || '',
-          hours: Number(gatingSummary.retry_hours) || 0,
+          hours:
+            gatingSummary.retry_seconds == null
+              ? Number(gatingSummary.retry_hours) || 0
+              : Number(gatingSummary.retry_seconds) / 3600,
           tolerance: Math.max(
             0,
             (Number(gatingSummary.allowed_wrong_attempts) || 0) -

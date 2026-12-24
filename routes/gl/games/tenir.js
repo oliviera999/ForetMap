@@ -140,6 +140,7 @@ router.put(
     // Les surcharges se relisent et se réécrivent sous le verrou de la partie : sans lui, un
     // tour clos entre la lecture et l'écriture voyait son pas d'escalier remplacé par l'ancien.
     let resolved = null;
+    const evenements = [];
     await withTransaction(async (tx) => {
       const row = await tx.queryOne(
         'SELECT tenir_overrides_json FROM gl_games WHERE id = ? LIMIT 1 FOR UPDATE',
@@ -167,6 +168,16 @@ router.put(
       // console grisait les dés de toutes les équipes, retour d'un prof, 12/2026).
       if (resolved.surface === 'tableau') {
         await require('../../../lib/glTour').assurerEquipeActiveTx(tx, { gameId });
+      } else {
+        // Le coup de main ne vit qu'au tableau (`DEC-192`) : « Non merci » d'office.
+        evenements.push(
+          ...(await require('../../../lib/glCoupDeMain').refuserEnAttenteTx(tx, {
+            gameId,
+            roundNumber: Number(game.current_round_number) || 0,
+            actorType: 'mj',
+            actorId: String(req.glAuth.userId),
+          })),
+        );
       }
     });
     const evt = await insertGameEvent(db, {
@@ -176,7 +187,7 @@ router.put(
       eventType: 'tenir_profil',
       payload: { profil, surface: resolved.surface, overrides: resolved.overrides },
     });
-    emitGlGameEvent(gameId, evt);
+    for (const e of [...evenements, evt]) emitGlGameEvent(gameId, e);
     return res.json({ ok: true, profil, surface: resolved.surface, settings: resolved });
   }),
 );

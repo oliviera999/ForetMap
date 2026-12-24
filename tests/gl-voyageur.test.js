@@ -191,9 +191,12 @@ test('GET /me — joueur neuf : niveau 1, grimoire verrouillé, expédition en c
   assert.equal(res.body.points, 0);
   assert.equal(res.body.stage.name, 'Graine');
   assert.equal(res.body.affinity.key, 'eveil');
-  // « Tenir à deux » : Seconde chance s'ouvre dès le niveau 1, le reste attend.
-  assert.equal(res.body.grimoire.find((s) => s.code === 'seconde_chance').unlocked, true);
-  assert.ok(res.body.grimoire.filter((s) => s.code !== 'seconde_chance').every((s) => !s.unlocked));
+  // DEC-193 : aucune fiche n'attend, « Seconde chance » ne se montre pas ; le reste attend.
+  assert.equal(
+    res.body.grimoire.some((s) => s.code === 'seconde_chance'),
+    false,
+  );
+  assert.ok(res.body.grimoire.every((s) => !s.unlocked));
   assert.equal(res.body.grimoire.find((s) => s.code === 'messager').perimetre, 'hors_perimetre');
   assert.equal(res.body.expedition.teamName, 'Les Ronces');
   assert.equal(res.body.expedition.teamType, 'unicorn');
@@ -215,12 +218,6 @@ test('Seconde chance : ouverte dès le niveau 1 (Mémoire fermée avant le 3), l
   assert.equal(locked.body.code, 'SPELL_LOCKED');
 
   await addAcks(playerId, 'species', 5, 'sp');
-  const me = await getMe().expect(200);
-  assert.equal(me.body.level, 2);
-  const spell = me.body.grimoire.find((s) => s.code === 'seconde_chance');
-  assert.equal(spell.unlocked, true);
-  assert.equal(spell.charged, true);
-
   const ref = `sp-lock-${stamp}`;
   await execute(
     `INSERT INTO gl_resource_gating_cooldowns
@@ -228,6 +225,11 @@ test('Seconde chance : ouverte dès le niveau 1 (Mémoire fermée avant le 3), l
      VALUES ('gl_player', ?, 'species', ?, DATE_ADD(NOW(), INTERVAL 2 HOUR))`,
     [String(playerId), ref],
   );
+  const me = await getMe().expect(200);
+  assert.equal(me.body.level, 2);
+  const spell = me.body.grimoire.find((s) => s.code === 'seconde_chance');
+  assert.equal(spell.unlocked, true);
+  assert.equal(spell.charged, true);
   const targets = await request(app)
     .get('/api/gl/voyageur/spells/seconde_chance/targets')
     .set('Authorization', `Bearer ${playerToken}`)
@@ -305,6 +307,13 @@ test('Seconde chance : cible absente → 404, charge non consommée', async () =
     .send({ target: 'species:inexistante' })
     .expect(404);
   assert.equal(res.body.code, 'TARGET_NOT_FOUND');
+  // Une fiche attend : le sort se montre, et il est encore prêt.
+  await execute(
+    `INSERT INTO gl_resource_gating_cooldowns
+       (reader_user_type, reader_user_id, resource_type, resource_ref, locked_until)
+     VALUES ('gl_player', ?, 'species', ?, DATE_ADD(NOW(), INTERVAL 2 HOUR))`,
+    [String(playerId), `sp-lock3-${stamp}`],
+  );
   const me = await getMe().expect(200);
   assert.equal(me.body.grimoire.find((s) => s.code === 'seconde_chance').charged, true);
 });

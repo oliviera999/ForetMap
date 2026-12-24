@@ -32,7 +32,7 @@ const { invalidateModulesCache, getGameplaySettings } = require('../lib/glSettin
 const { checkTenirInvariantsFromDb } = require('../lib/glTenirInvariants');
 const { findForbiddenString } = require('../lib/shared/glGardeFousCore');
 const { resolveEffectiveGatingPolicy } = require('../lib/shared/gatingPolicyLayersCore');
-const { heuresDuDelai, delaiFicheForceHeures } = require('../lib/glDelaiFiche');
+const { delaiFicheForceSecondes } = require('../lib/glDelaiFiche');
 const lm = require('../lib/glLettreMentorat');
 
 let ctx;
@@ -465,12 +465,8 @@ test('garde-fou 11 : un Mentorat que le prof n’a pas écouté repasse en « pa
 });
 
 test('délai des fiches : 0 par défaut — le réglage prime sur toutes les couches du conditionnement', async () => {
-  assert.equal(heuresDuDelai(0), 0);
-  assert.equal(heuresDuDelai(1), 1, 'arrondi à l’heure supérieure');
-  assert.equal(heuresDuDelai(3600), 1);
-  assert.equal(heuresDuDelai(3601), 2);
   await setGlSetting('gameplay.tenir_delai_fiche_secondes', 0);
-  assert.equal(await delaiFicheForceHeures(), 0);
+  assert.equal(await delaiFicheForceSecondes(), 0);
 
   const couches = {
     perResource: { retry_cooldown_hours: 12 },
@@ -481,7 +477,7 @@ test('délai des fiches : 0 par défaut — le réglage prime sur toutes les cou
   assert.equal(resolveEffectiveGatingPolicy(couches).retryCooldownHours, 12, 'sans réglage imposé');
   const force = resolveEffectiveGatingPolicy({
     ...couches,
-    site: { ...couches.site, retryCooldownForcedHours: 0 },
+    site: { ...couches.site, retryCooldownForcedSeconds: 0 },
   });
   assert.equal(force.retryCooldownHours, 0, 'aucun délai en mode « Tenir »');
   assert.equal(force.effectiveSources.retryCooldownHours, 'product');
@@ -489,10 +485,38 @@ test('délai des fiches : 0 par défaut — le réglage prime sur toutes les cou
   // Les réglages de site servis au moteur G&L portent la valeur imposée.
   const { GATING_PRODUCTS } = require('../lib/pedago/gatingProducts');
   const site = await GATING_PRODUCTS.gl.loadSiteSettings();
-  assert.equal(site.retryCooldownForcedHours, 0);
+  assert.equal(site.retryCooldownForcedSeconds, 0);
+
+  // DEC-193 : le délai se compte en secondes ; dix minutes ne deviennent jamais une heure.
+  const attendus = [
+    [600, 1, '10 min'],
+    [3600, 1, '1 h'],
+    [5400, 2, '1 h 30'],
+  ];
+  for (const [secondes, heures, libelle] of attendus) {
+    await setGlSetting('gameplay.tenir_delai_fiche_secondes', secondes);
+    assert.equal(await delaiFicheForceSecondes(), secondes);
+    const politique = resolveEffectiveGatingPolicy({
+      ...couches,
+      site: await GATING_PRODUCTS.gl.loadSiteSettings(),
+    });
+    assert.equal(politique.retryCooldownSeconds, secondes);
+    assert.equal(politique.retryCooldownHours, heures, 'les heures restent servies, arrondies');
+    assert.equal(politique.retryCooldownLabel, libelle);
+  }
+  await setGlSetting('gameplay.tenir_delai_fiche_secondes', 0);
+
+  // ForêtMap : ni champ en secondes, ni libellé changé.
+  const fm = resolveEffectiveGatingPolicy({
+    perResource: { retry_cooldown_hours: 1 },
+    site: { enabled: true, retryCooldownHours: 6 },
+    product: 'fm',
+  });
+  assert.equal('retryCooldownSeconds' in fm, false);
+  assert.equal(fm.retryCooldownLabel, '1 h');
 });
 
-test('grimoire du voyageur : Plume sortie ; « Seconde chance » seulement si un délai est réglé', async () => {
+test('grimoire du voyageur : Plume sortie ; « Seconde chance » seulement si une fiche attend', async () => {
   const eleve = membres(3)[1];
   await setGlSetting('gameplay.tenir_delai_fiche_secondes', 0);
   let me = await moi(eleve);
@@ -512,9 +536,27 @@ test('grimoire du voyageur : Plume sortie ; « Seconde chance » seulement si un
     .send({ target: 'x' });
   assert.equal(plume.status, 404, 'la Plume n’existe plus');
 
-  // Retour en arrière d'un réglage : le délai revient, « Seconde chance » avec lui.
-  await setGlSetting('gameplay.tenir_delai_fiche_secondes', 3600);
-  assert.equal(await delaiFicheForceHeures(), 1);
+  // Le délai revient : tant qu'aucune fiche n'attend, « Seconde chance » ne se montre pas.
+  await setGlSetting('gameplay.tenir_delai_fiche_secondes', 600);
+  me = await moi(eleve);
+  assert.equal(
+    me.body.grimoire.some((s) => s.code === 'seconde_chance'),
+    false,
+  );
+  // Un « pas encore » sur une fiche : dix minutes d'attente, et le sort sert.
+  const { registerResourceCooldown } = require('../lib/learningGatingCooldown');
+  const pose = await registerResourceCooldown(db, {
+    product: 'gl',
+    reader: { reader_user_type: 'gl_player', reader_user_id: String(eleve.id) },
+    resourceType: 'species',
+    resourceRef: 'SP0001',
+    retryHours: 1,
+    retrySeconds: 600,
+  });
+  assert.equal(pose.retry_seconds, 600);
+  assert.equal(pose.retry_label, '10 min');
+  assert.ok(pose.remaining_ms > 590000 && pose.remaining_ms <= 600000, String(pose.remaining_ms));
+  assert.match(pose.remaining_label, /^(9|10) min$/);
   me = await moi(eleve);
   assert.deepEqual(
     me.body.grimoire.map((s) => s.code),

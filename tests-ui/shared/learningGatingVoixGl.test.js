@@ -14,6 +14,7 @@ import {
 
 // Lot contenu-3 : voix G&L du conditionnement. Les textes ForêtMap ne changent pas (sans
 // l'option, mêmes phrases qu'avant).
+import { cooldownRetryLabel, formatSecondsLabel } from '../../src/shared/utils/cooldownDuration.js';
 
 describe('voix G&L — délai en toutes lettres et heure de réessai', () => {
   it('formatRetryDelayWords', () => {
@@ -58,6 +59,28 @@ describe('voix G&L — délai en toutes lettres et heure de réessai', () => {
     expect(gl0).toContain('Si tu te trompes, tu peux réessayer tout de suite.');
   });
 
+  it('délai servi en secondes (`DEC-193`) : « 10 minutes », jamais « 1 heure »', () => {
+    const gl = buildGatingQuizIntroMessage(
+      1,
+      'x',
+      { retry_cooldown_hours: 1, retry_cooldown_seconds: 600 },
+      's',
+      { voix: 'gl' },
+    );
+    expect(gl).toContain('tu pourras réessayer dans 10 minutes.');
+    expect(gl).not.toContain('heure');
+    expect(cooldownRetryLabel({ retry_cooldown_hours: 1, retry_cooldown_seconds: 600 })).toBe(
+      '10 min',
+    );
+    expect(cooldownRetryLabel({ retry_cooldown_hours: 1 })).toBe('1 h');
+    expect([0, 600, 3600, 5400].map(formatSecondsLabel)).toEqual([
+      'aucun délai',
+      '10 min',
+      '1 h',
+      '1 h 30',
+    ]);
+  });
+
   it('après une erreur et pendant le délai : l’heure, jamais « erreur commise »', () => {
     const until = new Date(2026, 10, 24, 15, 42, 0).toISOString();
     expect(buildGlRetryAtMessage({ locked: true, locked_until: until })).toBe(
@@ -74,6 +97,15 @@ describe('voix G&L — délai en toutes lettres et heure de réessai', () => {
     };
     expect(buildCooldownLockMessage(lock, 'x', { voix: 'gl' })).toBe(
       'Pas encore validé. Tu pourras réessayer à 15 h 42.',
+    );
+    // Moins d'une heure à attendre : les minutes qui restent (`DEC-193`), jamais « 1 h ».
+    const bientot = {
+      locked: true,
+      locked_until: new Date(Date.now() + 6.5 * 60000).toISOString(),
+    };
+    expect(buildGlLockedPageMessage(bientot)).toBe('Pas encore validé. Encore 7 min.');
+    expect(buildGlRetryAtMessage(bientot)).toBe(
+      'Relis le texte : tu pourras réessayer dans 7 min.',
     );
     // ForêtMap : texte d'avant.
     expect(buildCooldownLockMessage(lock, 'x')).toContain('Une erreur a été commise');

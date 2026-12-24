@@ -595,7 +595,10 @@ describe('GLSeuilView', () => {
         emptyMessage: '',
       })
       .mockResolvedValueOnce({ success: true })
-      .mockResolvedValueOnce(makeView());
+      // Plus aucune fiche n'attend (`DEC-193`) : le serveur ne sert plus le sort.
+      .mockResolvedValueOnce(
+        makeView({ grimoire: makeView().grimoire.filter((s) => s.code !== 'seconde_chance') }),
+      );
     render(<GLSeuilView modules={allModules} onNavigateTab={() => {}} />);
     await user.click(await screen.findByRole('button', { name: 'Lancer' }));
     await user.click(await screen.findByRole('button', { name: 'Fennec' }));
@@ -603,6 +606,9 @@ describe('GLSeuilView', () => {
       target: 'species:fennec',
     });
     expect(await screen.findByText(/Seconde chance lancé sur « Fennec »/)).toBeInTheDocument();
+    // Sa carte reste, le temps de lire ce retour ; elle ne se relance pas.
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Lancer' })).toBeNull());
+    expect(screen.getByText(/Seconde chance lancé sur « Fennec »/)).toBeInTheDocument();
   });
 
   test('niveau monté depuis la dernière visite : célébration', async () => {

@@ -169,7 +169,7 @@ describe('LearningAcknowledgeButton — voix G&L (lot contenu-3)', () => {
   test('pendant le délai, le bouton est absent ; il revient seul à l’échéance', () => {
     vi.useFakeTimers();
     try {
-      const until = new Date(Date.now() + 60 * 1000);
+      const until = new Date(Date.now() + 7 * 60 * 1000);
       render(
         <LearningAcknowledgeButton
           voix="gl"
@@ -180,11 +180,15 @@ describe('LearningAcknowledgeButton — voix G&L (lot contenu-3)', () => {
         />,
       );
       expect(screen.queryByRole('button', { name: /Marquer comme lu/ })).toBeNull();
-      expect(screen.getByTestId('learning-gating-locked').textContent).toMatch(
-        /^Pas encore validé\. Tu pourras réessayer à \d{1,2} h \d{2}\.$/,
-      );
+      const ligne = () => screen.getByTestId('learning-gating-locked').textContent;
+      expect(ligne()).toBe('Pas encore validé. Encore 7 min.');
+      // Le temps qui reste décompte seul.
       act(() => {
-        vi.advanceTimersByTime(61 * 1000);
+        vi.advanceTimersByTime(3 * 60 * 1000);
+      });
+      expect(ligne()).toBe('Pas encore validé. Encore 4 min.');
+      act(() => {
+        vi.advanceTimersByTime(4 * 60 * 1000 + 1000);
       });
       expect(screen.getByRole('button', { name: /Marquer comme lu/ })).toBeInTheDocument();
       expect(screen.queryByTestId('learning-gating-locked')).toBeNull();

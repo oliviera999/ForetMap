@@ -102,6 +102,12 @@ export function sonsDuTour({
       case 'qcm_answer':
         if (e.payload?.correct === true) sons.push({ kind: 'bonne-reponse', options: {} });
         break;
+      case 'coup_de_main':
+        sons.push({
+          kind: e.payload?.correct === true ? 'bonne-reponse' : 'pas-encore',
+          options: {},
+        });
+        break;
       case 'pas_encore':
         sons.push({ kind: 'pas-encore', options: {} });
         break;

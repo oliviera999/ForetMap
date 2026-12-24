@@ -100,6 +100,8 @@ export function gesteQuiAttendLEquipe({
 } = {}) {
   if (!round || round.phase !== 'jeu' || round.equipeActiveId == null || !team) return null;
   if (Number(team.id) !== Number(round.equipeActiveId)) return null;
+  // Pendant un coup de main (`DEC-192`), l'équipe active attend : aucun de ses gestes.
+  if (Number(round.coupDeMain?.teamId) === Number(team.id)) return null;
   const due = questionDueDe(round, team.id);
   if (questionPosee || (due && !questionDejaTentee({ round, events, question: due }))) {
     return 'repondre';

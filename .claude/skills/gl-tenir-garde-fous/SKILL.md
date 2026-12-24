@@ -20,8 +20,8 @@ même document.
 4. **L'erreur ne punit jamais.** Côté élève : « Pas encore… », « à discuter ». Jamais « Non »,
    jamais « faux ». Un défi n'échoue pas. Le mot « erreur » reste permis (l'erreur du jour d'Olu).
    Une erreur ne coûte ni case, ni ressource, ni fouille, ni tour, ni temps d'attente. Écart
-   voulu, à juger en classe : la prod règle `tenir_delai_fiche_secondes` à 3 600 (une heure
-   avant de retenter une fiche ou l'Histoire ; règles § 14). Ne pas le « corriger » dans le code.
+   voulu, à juger en classe : la prod règle `tenir_delai_fiche_secondes` à 600 (dix
+   minutes avant de retenter une fiche ou l'Histoire ; règles § 14, `DEC-193`). Ne pas le « corriger » dans le code.
 5. **Aucune gemme pour un défi**, une bonne réponse, une lecture, une fouille (réparation
    comprise), un badge. Les gemmes viennent des pages tenues, de la Trame, du carnet complet,
    du Marché. **Une seule monnaie** (M1) : les cœurs ont quitté « Tenir à deux » — aucun écran,

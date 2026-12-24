@@ -55,9 +55,9 @@ citée, les images forment une galerie en fin de page. L'épilogue est réservé
 
 Là, chaque élève **valide l'Histoire lui-même, depuis son compte** (pas depuis la tablette d'équipe), en répondant à une
 question tirée du texte, même si l'histoire a été lue en classe. Avant de répondre, l'écran prévient du délai
-d'attente en cas d'erreur ; après une erreur, il dit « Pas encore » et l'heure à laquelle réessayer, et le bouton
+d'attente en cas d'erreur ; après une erreur, il dit « Pas encore » et le temps qui reste (« Encore 7 min »), et le bouton
 revient seul. Après le délai, la question a tourné : jamais deux fois la même de suite (trois questions par
-plateau). Valider l'Histoire ne rapporte rien. Sur la plateforme du lycée, le délai vaut une heure (voir les points
+plateau). Valider l'Histoire ne rapporte rien. Sur la plateforme du lycée, le délai vaut dix minutes (voir les points
 d'attention).
 
 ### Quatre équipes, deux peuples, rebrassées à chaque chapitre
@@ -200,7 +200,7 @@ par défaut). Étudier entièrement la fiche d'une espèce liée à une page qui
 
 ## ⚠️ Points d'attention
 
-- **Une heure d'attente après une erreur** (fiche, Histoire) sur la plateforme du lycée : la règle veut qu'une erreur
+- **Dix minutes d'attente après une erreur** (fiche, Histoire) sur la plateforme du lycée : la règle veut qu'une erreur
   ne coûte rien, pas même du temps. L'écart est voulu, à juger en classe ; revenir à zéro est un réglage.
 - **L'ancien chapitre 5** (« Toundra arctique », mis de côté, sans plateau) reste dans la liste : son récit dévoile la
   fin du voyage. Ne le montrez pas aux élèves.

@@ -93,6 +93,70 @@
   gap: 0.5rem;
 }
 
+/* Le coup de main (`DEC-192`) : un bouton par équipe de l'autre peuple, puis « Non merci ». */
+.gl-coup-de-main {
+  display: grid;
+  gap: 0.4em;
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+}
+.gl-coup-de-main > *,
+.gl-coup-de-main__titre {
+  margin: 0;
+}
+.gl-coup-de-main__titre {
+  font-size: 1.25em;
+  line-height: 1.2;
+}
+.gl-coup-de-main__phrase {
+  line-height: 1.25;
+}
+.gl-coup-de-main__equipes {
+  display: grid;
+  gap: 0.4em;
+}
+.gl-coup-de-main .gl-btn {
+  width: 100%;
+  min-height: 48px;
+  white-space: normal;
+  line-height: 1.15;
+}
+.gl-projection-commande .gl-coup-de-main .gl-btn {
+  min-height: 64px;
+  font-size: 1.2em;
+}
+.gl-projection-commande .gl-coup-de-main .gl-coup-de-main__non {
+  min-height: 48px;
+  font-size: 1.1em;
+}
+.gl-projection-commande .gl-coup-de-main__phrase {
+  font-size: 0.95em;
+}
+@media (min-width: 1024px) and (max-aspect-ratio: 3/2) {
+  /* 4:3 : la commande est large et basse, les deux équipes et « Non merci » sur un rang. */
+  .gl-projection-commande .gl-coup-de-main {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .gl-projection-commande .gl-coup-de-main > * {
+    grid-column: 1 / -1;
+  }
+  .gl-projection-commande .gl-coup-de-main > .gl-coup-de-main__equipes {
+    grid-column: span 2;
+  }
+  .gl-projection-commande .gl-coup-de-main > .gl-coup-de-main__non {
+    grid-column: span 1;
+    min-height: 64px;
+  }
+  .gl-projection-commande .gl-coup-de-main .gl-btn {
+    font-size: 1em;
+  }
+  .gl-projection-commande .gl-coup-de-main__equipes {
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    grid-auto-flow: column;
+  }
+}
+
 /* Calque de chasse (empreintes, contours) */
 .gl-chasse-layer,
 .gl-voile-layer {
@@ -4574,6 +4638,21 @@
   }
 }
 @media (min-aspect-ratio: 3/2) and (max-height: 760px) {
+  /* Le coup de main se serre : la Lumière et les pages tenues restent entières au bas. */
+  .gl-projection .gl-projection-commande .gl-coup-de-main,
+  .gl-projection .gl-projection-commande .gl-coup-de-main__equipes {
+    gap: 0.25em;
+  }
+  .gl-projection .gl-projection-commande .gl-coup-de-main__titre {
+    font-size: 1.15em;
+  }
+  .gl-projection .gl-projection-commande .gl-coup-de-main__phrase {
+    line-height: 1.15;
+  }
+  .gl-projection .gl-projection-commande .gl-coup-de-main .gl-coup-de-main__non {
+    min-height: 48px;
+    padding-block: 0;
+  }
   .gl-projection.gl-projection.gl-table .gl-projection__medaillon {
     width: 1.65em;
     height: 1.65em;

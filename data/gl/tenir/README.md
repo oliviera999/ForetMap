@@ -298,7 +298,7 @@ rembourse jamais.
 `voyageur` : grimoire individuel gratuit, un usage par chapitre, débloqué par le niveau du Seuil
 (Messager hors périmètre). Cette section est **documentaire** (la vérité est `lib/glVoyageur.js`).
 La Plume en est sortie ; « Seconde chance » porte une `condition` : elle n'existe que si
-`tenir_delai_fiche_secondes` > 0.
+`tenir_delai_fiche_secondes` > 0, et ne se montre que si une fiche attend (`DEC-193`).
 
 ## `reglages-defaut.json`
 

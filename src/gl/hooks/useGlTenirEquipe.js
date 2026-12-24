@@ -3,6 +3,7 @@ import { apiGL } from '../services/apiGL.js';
 import { useGlTenirTour } from './useGlTenirTour.js';
 import { useGlTenirOlu } from './useGlTenirOlu.js';
 import { useGlQuestionDeCase } from './useGlQuestionDeCase.js';
+import { useGlCoupDeMain } from './useGlCoupDeMain.js';
 import { GL_EQUIPE_ETAT_EVENT } from '../services/glEquipeEtatEvents.js';
 import { MESSAGE_ETAT_PERIME } from '../../shared/glMainCore.js';
 import { maintenantVousPouvez } from '../../shared/glSortMomentsCore.js';
@@ -210,6 +211,20 @@ export function useGlTenirEquipe({
       ? roundLu
       : roundServi;
   }, [roundServi, roundLu, tourPlusFrais]);
+  // Le coup de main (`DEC-192`) : au tableau, joué depuis le poste du prof (ou la projection qu'il
+  // pilote). L'écran d'un élève n'en montre rien : il regarde le tableau.
+  const coupDeMain = useGlCoupDeMain({
+    gameId,
+    coup:
+      pourEquipe != null && Number(round?.coupDeMain?.teamId) === Number(teamId)
+        ? round.coupDeMain
+        : null,
+    onChanged: async () => {
+      await rafraichirTour();
+      onReloadGame?.();
+    },
+    onRetour: caseQuestion.direRetour,
+  });
   // L'erreur du jour d'Olu passe dans la bulle de l'écran d'équipe (décision 15) : sans
   // `erreurDuJour`, le hook ne lui donne pas le tour. Au changement de phase, la ligne de la
   // nouvelle phase passe aussitôt, devant la file de l'ancienne (DEC-107) ; ce que la bulle tait
@@ -319,6 +334,7 @@ export function useGlTenirEquipe({
     gameId,
     tourApi,
     caseQuestion,
+    coupDeMain,
     olu,
     perms,
     events,

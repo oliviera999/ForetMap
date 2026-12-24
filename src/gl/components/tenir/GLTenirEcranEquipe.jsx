@@ -192,6 +192,7 @@ export function GLTenirEcranEquipe({
     gameId,
     tourApi,
     caseQuestion,
+    coupDeMain,
     olu,
     perms,
     events,
@@ -328,6 +329,7 @@ export function GLTenirEcranEquipe({
     appareils: spectateur || demandesEchues === cleDemandes ? 0 : demandes,
     questionCase: !!caseQuestion.question,
     questionChasse: !!chasse?.question,
+    coupDeMain: !!coupDeMain.coup,
     jetEnSuspens: jetAGarder,
     saisieDes: pending === 'lancer',
     jetEnAttente,
@@ -398,7 +400,9 @@ export function GLTenirEcranEquipe({
   // moment. Ils s'affichent toujours ; ils tiennent la place pour que rien ne les recouvre.
   // La question lue au tableau compte comme une question ouverte : plateau flouté (décision 27),
   // et la bulle d'Olu ne dit pas l'erreur du jour à côté (DEC-107).
-  const questionOuverte = pret && (moment.etat === 'question' || !!questionAuTableau);
+  // Le coup de main (DEC-192) garde la question en jeu, de la proposition à la réponse.
+  const questionOuverte =
+    pret && (moment.etat === 'question' || moment.etat === 'coup_de_main' || !!questionAuTableau);
   useGlOverlay('question', questionOuverte);
   useGlOverlay('retour', pret && moment.etat === 'retour');
   useDeclarerTourOuvert(round);
@@ -431,7 +435,7 @@ export function GLTenirEcranEquipe({
   });
   // J13, J16 : un geste en cours — du bloc, de la console (poste du prof) ou la présentation
   // d'une question — grise la carte du moment, le bandeau et le tiroir.
-  const occupe = tourApi.busy || !!finDuTour?.occupe || caseQuestion.busy;
+  const occupe = tourApi.busy || !!finDuTour?.occupe || caseQuestion.busy || coupDeMain.busy;
   // « Lire » ouvre la page (`DEC-180`) : la feuille tout de suite quand une seule attend, la liste
   // courte quand il y en a plusieurs, toutes les pages quand il n'y en a aucune.
   const lire = () => {
@@ -538,6 +542,7 @@ export function GLTenirEcranEquipe({
             settings={settings}
             equipe={tenir.equipe || null}
             caseQuestion={caseQuestion}
+            coupDeMain={coupDeMain}
             chasse={chasse}
             jetEnSuspens={jetAGarder}
             des={des}
@@ -551,7 +556,7 @@ export function GLTenirEcranEquipe({
             olu={oluDuMoment}
             cleDeRelecture={cleDeRelecture}
             occupe={occupe}
-            erreurs={[tourApi.error, caseQuestion.error, chasse?.error]}
+            erreurs={[tourApi.error, caseQuestion.error, coupDeMain.error, chasse?.error]}
             onGeste={onGeste}
             onArreterFouille={() => chasse?.setFouilleMode(false)}
             onContinuer={acquitter}

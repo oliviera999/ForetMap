@@ -3,6 +3,7 @@ import { GLButton } from '../ui/GLButton.jsx';
 import { GLTourDesSaisie } from '../mj/GLTourDesSaisie.jsx';
 import { GLDefisEntree } from '../defis/GLDefisEntree.jsx';
 import { GLTenirQuestionCard } from './GLTenirQuestionCard.jsx';
+import { GLCoupDeMain } from './GLCoupDeMain.jsx';
 import { GLTenirDes } from './GLTenirDes.jsx';
 import { GLOluBulle } from './GLOluBulle.jsx';
 import { messagePourEquipe } from '../../constants/glPanneReseau.js';
@@ -79,6 +80,8 @@ export function GLTenirMoment({
   equipe = null,
   /** Résultat de `useGlQuestionDeCase`. */
   caseQuestion = null,
+  /** Résultat de `useGlCoupDeMain` (poste du prof, au tableau ; `DEC-192`). */
+  coupDeMain = null,
   /** Résultat de `useGlChasse`. */
   chasse = null,
   jetEnSuspens = null,
@@ -375,6 +378,15 @@ export function GLTenirMoment({
             onClose={chasse?.clearQuestion}
           />
         );
+      break;
+    case 'coup_de_main':
+      corps = (
+        <GLCoupDeMain
+          coupDeMain={coupDeMain}
+          delaiSecondes={Number(settings?.delai_debat_secondes) || 0}
+          disabled={occupe}
+        />
+      );
       break;
     case 'jet_suspens':
       corps = jetEnSuspens ? (

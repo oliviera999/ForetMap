@@ -234,6 +234,13 @@ question par le vent, un sort ou par vous n'y répond pas, et votre plateau n'ou
 due. Vous pouvez toujours la présenter à la main. Le réglage « Question de case » coupé, la case question devient une
 case ordinaire : aucune question, et la main passe. Le détail des questions : [Questions et pédagogie](qcm-et-pedagogie.md).
 
+**Un coup de main** (au tableau). L'équipe qui joue répond « pas encore » à sa question de case : la projection jouable
+et votre bloc « Équipe active » proposent « Un coup de main ? ». Touchez une équipe de l'autre peuple : elle retrouve la
+question, sans la réponse déjà essayée, et répond une fois. Juste, l'équipe qui joue avance d'une case, sans sonde ; sinon,
+rien ne change. Personne n'y gagne de gemme. L'explication de l'erreur attend la fin, parce qu'elle donne souvent la réponse :
+ne la dites pas avant. « Non merci » ferme la proposition ; passer la main ou lancer le voile aussi. Pour ne plus la
+proposer : réglage « Coup de main au tableau ».
+
 **Les plumes de l'oiseau.** À chaque fouille ou sonde, l'oiseau vole jusqu'au point touché, s'y pose et laisse une
 plume, qui reste tout le chapitre : couchée, froid ; penchée, tiède ; droite, chaud ; dorée, une page dort ici. Quand
 une page tient, l'oiseau reprend les plumes autour de sa zone. La légende est dans le tiroir « L'équipe ».
@@ -432,10 +439,10 @@ compte au développement suivant.
 - **Réglages de la plateforme du lycée.** Ce guide décrit les réglages livrés ; la plateforme du lycée en change
   quelques-uns. Dés : tirés par l'application sur les deux
   surfaces (livré : dés physiques au tableau). Sablier du tour : 8 minutes (livré : sans). Marché pendant le tour :
-  fermé (livré : ouvert). Délai après une erreur à une fiche : une heure (livré : aucun). Tutoriels et musique de zone : éteints. Le pack de l'oiseau témoin est
+  fermé (livré : ouvert). Délai après une erreur à une fiche : dix minutes (livré : aucun). Tutoriels et musique de zone : éteints. Le pack de l'oiseau témoin est
   posé.
-- **Une heure d'attente après une erreur.** La règle du jeu veut qu'une erreur ne coûte rien, pas même du temps ; la
-  plateforme du lycée fait attendre une heure avant de retenter une fiche. L'écart est voulu, à juger
+- **Dix minutes d'attente après une erreur.** La règle du jeu veut qu'une erreur ne coûte rien, pas même du temps ; la
+  plateforme du lycée fait attendre dix minutes avant de retenter une fiche. L'écart est voulu, à juger
   en classe ; revenir à zéro est un réglage.
 - **Le sort Relance** est éteint (réglage « Sort Relance ») : aucun écran ne le propose ; le rallumer rouvre l'attente
   « Garder ce jet » après chaque jet. Allumé, un jet qui s'arrête sur une case question attend la décision de

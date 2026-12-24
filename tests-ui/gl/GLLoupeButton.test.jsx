@@ -42,7 +42,7 @@ describe('GLLoupeButton (S3)', () => {
       target: 'tok',
     });
     expect(onEliminate).toHaveBeenCalledWith(2);
-    expect(await screen.findByText(/Une mauvaise réponse est écartée/)).toBeInTheDocument();
+    expect(await screen.findByText(/Un choix qui n’est pas le bon est écarté/)).toBeInTheDocument();
   });
 
   test('sortilège à recharger : le dit au lieu d’un bouton', async () => {

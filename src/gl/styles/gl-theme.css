@@ -2965,53 +2965,6 @@ img.gl-picto {
   gap: 2px 0;
 }
 
-.gl-marker-event-pool__header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.gl-marker-event-pool__list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  max-height: 240px;
-  overflow: auto;
-  border: 1px solid var(--gl-border);
-  border-radius: var(--gl-radius-sm);
-  background: var(--surface-plain);
-}
-
-.gl-marker-event-pool__list li {
-  border-bottom: 1px solid var(--surface-sunken);
-  padding: 6px 8px;
-}
-
-.gl-marker-event-pool__list label {
-  display: grid;
-  grid-template-columns: auto auto 1fr;
-  gap: 8px;
-  align-items: start;
-  cursor: pointer;
-}
-
-.gl-marker-event-pool__code {
-  font-family: ui-monospace, monospace;
-  font-size: var(--text-sm);
-}
-
-.gl-marker-event-pool__meta {
-  font-size: var(--text-xs);
-  color: var(--gl-color-text-muted);
-}
-
-.gl-marker-event-pool__question {
-  grid-column: 2 / -1;
-  font-size: var(--text-base);
-}
-
 .gl-qcm-popover-overlay {
   /* Portail sur body : reprendre les jetons GL (définis sur .gl-app en inline style) */
   --gl-color-primary: #013a40;

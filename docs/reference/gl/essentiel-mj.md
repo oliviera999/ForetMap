@@ -82,7 +82,7 @@ défaut) ; tout ce qui attend et que vous n'avez pas traité, qui se règle seul
 
 Réglages de la plateforme du lycée, différents des réglages livrés : **le Marché est fermé pendant le tour** (il
 s'ouvre au tour clos et à la maison) ; le **sablier du tour** dure 8 minutes ; les **dés** sont tirés par l'application sur les
-deux surfaces ; après une erreur à la question d'une fiche, l'élève **attend une heure** avant de
+deux surfaces ; après une erreur à la question d'une fiche, l'élève **attend dix minutes** avant de
 réessayer (voir les points d'attention).
 
 ## Ce qui attend votre geste : le panneau des demandes
@@ -179,7 +179,7 @@ seule.
   nouveau lien pour montrer le camp.
 - **Les zones de chasse du plateau 1** sont encore des gabarits, pas posées sur les dessins : à retracer avant la
   première séance, sinon la fouille tient de la loterie.
-- **Une heure d'attente après une erreur** (fiche, Histoire) : c'est le réglage de la plateforme du lycée. La règle
+- **Dix minutes d'attente après une erreur** (fiche, Histoire) : c'est le réglage de la plateforme du lycée. La règle
   veut qu'une erreur ne coûte rien, pas même du temps ; l'écart est voulu, à juger en classe (revenir à
   zéro est un réglage).
 - **Images de la table de jeu** : elles sont livrées avec l'application et posées dans la médiathèque au démarrage du

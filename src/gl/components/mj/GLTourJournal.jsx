@@ -19,6 +19,7 @@ export const FAITS_MARQUANTS = Object.freeze([
   'peripetie',
   'dice_roll',
   'qcm_answer',
+  'coup_de_main',
   'spell_effect',
   'page_revelee',
 ]);
@@ -26,7 +27,8 @@ export const FAITS_MARQUANTS = Object.freeze([
 /** Un évènement est-il un fait marquant ? Une réponse ne l'est que juste (`payload.correct`). */
 export function estFaitMarquant(evt) {
   if (!FAITS_MARQUANTS.includes(evt?.eventType)) return false;
-  if (evt.eventType === 'qcm_answer') return evt.payload?.correct === true;
+  if (evt.eventType === 'qcm_answer' || evt.eventType === 'coup_de_main')
+    return evt.payload?.correct === true;
   return true;
 }
 

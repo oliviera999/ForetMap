@@ -290,6 +290,7 @@ test('scénarios : les identifiants attendus existent et sont décrits', () => {
     'hybride-reference',
     'tablette-reference',
     'tableau-pur',
+    'tableau-sans-coup-de-main',
     'classe-en-difficulte',
     'classe-experte',
     'effectif-24',

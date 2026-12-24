@@ -30,10 +30,10 @@ test.describe('GL — Le Seuil (voyageur)', () => {
     });
     expect(enable.ok()).toBeTruthy();
     // Ensemble unifié (M23) : sans délai d'attente (0, défaut), « Seconde chance » n'a plus
-    // d'objet et sort du grimoire. Ce scénario joue le retour en arrière : un délai d'une heure.
+    // d'objet et sort du grimoire. Ce scénario joue le retour en arrière : dix minutes.
     const delai = await request.put('/api/gl/admin/settings/gameplay.tenir_delai_fiche_secondes', {
       headers: { Authorization: `Bearer ${seeded.adminToken}` },
-      data: { value: 3600 },
+      data: { value: 600 },
     });
     expect(delai.ok()).toBeTruthy();
 

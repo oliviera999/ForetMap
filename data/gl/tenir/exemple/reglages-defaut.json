@@ -14,6 +14,7 @@
     "des_count": 2,
     "des_physiques_validation": "prof",
     "questions_de_case": true,
+    "coup_de_main": true,
     "questions_difficulte_max_par_plateau": {
       "1": 2,
       "2": 3,
