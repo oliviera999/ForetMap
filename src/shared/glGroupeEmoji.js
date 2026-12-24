@@ -35,7 +35,7 @@ const cleDuGroupe = (groupe) =>
   String(groupe || '')
     .trim()
     .toLocaleLowerCase('fr')
-    .replace(/s(?=\s|$)/g, '');
+    .replace(/(s|(?<=eau)x)(?=\s|$)/g, '');
 
 const PAR_CLE = new Map(
   Object.entries(EMOJI_PAR_GROUPE).map(([groupe, emoji]) => [cleDuGroupe(groupe), emoji]),
