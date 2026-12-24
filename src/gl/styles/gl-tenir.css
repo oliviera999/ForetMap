@@ -1572,6 +1572,24 @@
   min-height: 240px;
 }
 
+/* Plusieurs pions sur une case : ils s'écartent en éventail, en parts de la largeur du pion
+   (`eventailDesPions`). `translate` s'ajoute à `transform`, que la marche anime. */
+.gl-board .gl-board-mascot .visit-map-mascot-inner {
+  translate: calc(var(--gl-eventail-x, 0) * 100%) calc(var(--gl-eventail-y, 0) * -100%);
+  transition: translate 0.3s ease;
+}
+
+.gl-board-team-pin {
+  translate: calc(var(--gl-eventail-x, 0) * var(--gl-board-mascot-h) * 0.9)
+    calc(var(--gl-eventail-y, 0) * var(--gl-board-mascot-h) * -1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gl-board .gl-board-mascot .visit-map-mascot-inner {
+    transition: none;
+  }
+}
+
 /* Projection : rien ne se touche ; le nom de l'équipe n'est plus un bouton. */
 .gl-board-team-pin--statique {
   left: var(--gl-pin-x, 50%);
