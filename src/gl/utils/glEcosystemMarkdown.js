@@ -7,11 +7,10 @@ import { biomeAssetSlug } from '../data/biomes.registry.js';
 import {
   LEGACY_BASENAME_ALIASES,
   legacyMediaBasename,
+  mapMarkdownImages,
   normalizeLegacyMediaBasename,
   resolveLegacyGlStableKey,
 } from './glLegacyMediaUrl.js';
-
-const MD_IMAGE_RE = /!\[([^\]]*)\]\(([^)]+)\)/g;
 
 /**
  * Titres génériques exacts `## Biotope` / `## Biocénose`, retirés du markdown. L’écran ne rend
@@ -80,19 +79,18 @@ export function markdownImageMatchesCatalogKeys(href, keys) {
 }
 
 /**
+ * Retire les images déjà affichées en tête, et leur légende.
  * @param {string} markdown
  * @param {Set<string>} keys
  */
 export function stripMarkdownCatalogImages(markdown, keys) {
   const raw = String(markdown ?? '');
   if (!raw || !keys?.size) return raw.trim();
-  const cleaned = raw
-    .replace(MD_IMAGE_RE, (match, _alt, href) =>
-      markdownImageMatchesCatalogKeys(href, keys) ? '' : match,
-    )
+  return mapMarkdownImages(raw, (href) =>
+    markdownImageMatchesCatalogKeys(href, keys) ? null : undefined,
+  )
     .replace(/\n{3,}/g, '\n\n')
     .trim();
-  return cleaned;
 }
 
 /** Retire les titres `## Biotope` / `## Biocénose` redondants avec l’UI. */

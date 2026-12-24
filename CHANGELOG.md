@@ -9,6 +9,11 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : images cassées dans « Les biomes »
+
+- Les images écrites en `<img …>` (chapitres 1 et 2) sont lues comme les autres : une image ancienne prend sa nouvelle adresse,
+  une image déjà montrée en tête disparaît **avec sa légende**, une image introuvable ne laisse ni icône cassée ni légende.
+
 ### Corrigé — G&L : la bande blanche de 113 images de la médiathèque
 
 - Au démarrage, `lib/glMediasBandesTrim.js` ôte la bande blanche du bord droit et du bas des images de juin 2026, reconnues par

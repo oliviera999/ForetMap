@@ -37,7 +37,9 @@ function resolveUrlFromKey(stableKey) {
 
 function migrateMarkdownField(markdown) {
   let next = migrateStoryHeroToSceneRef(markdown);
-  next = applyGlLegacyMediaRefs(next, (stableKey) => resolveUrlFromKey(stableKey));
+  next = applyGlLegacyMediaRefs(next, (stableKey) => resolveUrlFromKey(stableKey), {
+    garderNonResolues: true,
+  });
   return next;
 }
 
