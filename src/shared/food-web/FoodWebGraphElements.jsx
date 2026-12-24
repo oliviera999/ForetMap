@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useState } from 'react';
 
 /**
  * Éléments SVG mémoïsés du graphe du réseau trophique (sortis de `FoodWebGraph.jsx`, flux C3
@@ -7,6 +7,10 @@ import { memo } from 'react';
  */
 
 export const NODE_R = 20;
+/** Photo d'un nœud, en pastille : le liseré du nœud reste visible autour. */
+export const PHOTO_R = 18;
+/** Découpe ronde des photos, posée une fois par graphe qui en montre. */
+export const PHOTO_CLIP_ID = 'fw-photo-rond';
 /** Rayon de la cible de toucher (invisible) : 44 px de diamètre, règle tactile projet. */
 export const HIT_R = 22;
 
@@ -101,6 +105,9 @@ export const FoodWebNodeView = memo(function FoodWebNodeView({
   y,
   circleClass,
   emoji,
+  photo = null,
+  photoCredit = '',
+  dim = false,
   showLabel,
   labelClass,
   labelText,
@@ -112,6 +119,9 @@ export const FoodWebNodeView = memo(function FoodWebNodeView({
   tabIndex,
   handlers,
 }) {
+  // Une photo qui n'arrive pas laisse sa place à l'emoji.
+  const [photoAbsente, setPhotoAbsente] = useState(null);
+  const photoMontree = photo && photoAbsente !== photo ? photo : null;
   return (
     <g
       transform={`translate(${x}, ${y})`}
@@ -132,9 +142,26 @@ export const FoodWebNodeView = memo(function FoodWebNodeView({
     >
       <circle r={HIT_R} className="pedago-foodweb-graph__node-hit" aria-hidden="true" />
       <circle r={NODE_R} className={circleClass} />
-      <text className="pedago-foodweb-graph__node-emoji" textAnchor="middle" y={5}>
-        {emoji}
-      </text>
+      {photoMontree ? (
+        <image
+          href={photoMontree}
+          x={-PHOTO_R}
+          y={-PHOTO_R}
+          width={PHOTO_R * 2}
+          height={PHOTO_R * 2}
+          preserveAspectRatio="xMidYMid slice"
+          clipPath={`url(#${PHOTO_CLIP_ID})`}
+          opacity={dim ? 0.18 : undefined}
+          pointerEvents="none"
+          data-fw-photo={emoji}
+          data-fw-credit={photoCredit}
+          onError={() => setPhotoAbsente(photo)}
+        />
+      ) : (
+        <text className="pedago-foodweb-graph__node-emoji" textAnchor="middle" y={5}>
+          {emoji}
+        </text>
+      )}
       {showLabel ? (
         <text
           className={labelClass}

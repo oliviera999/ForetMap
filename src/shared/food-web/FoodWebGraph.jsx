@@ -18,6 +18,7 @@ import {
   computeTrophicLevelLayout,
   computeTrophicLevels,
   elsewhereText,
+  creditDuNoeud,
   focusSubset,
   isEnvNodeId,
   itemsForPreset,
@@ -32,7 +33,14 @@ import {
   truncateNodeLabel,
 } from './foodWebGraphModel.js';
 import { IconAdd, IconClose, IconFoodweb, IconStats, IconTarget } from '../icons.jsx';
-import { FoodWebEdgeView, FoodWebNodeView, NODE_R, rovingTarget } from './FoodWebGraphElements.jsx';
+import {
+  FoodWebEdgeView,
+  FoodWebNodeView,
+  NODE_R,
+  PHOTO_CLIP_ID,
+  PHOTO_R,
+  rovingTarget,
+} from './FoodWebGraphElements.jsx';
 import {
   LAYOUT_CHAIN,
   LAYOUT_CIRCLE,
@@ -896,6 +904,9 @@ export function FoodWebGraph({
     return <p className="section-sub">Aucun nœud à afficher.</p>;
   }
 
+  const creditsPhotos = [...new Set(renderedNodes.map(creditDuNoeud).filter(Boolean))].sort(
+    (a, b) => a.localeCompare(b, 'fr'),
+  );
   const transform = `translate(${view.tx}, ${view.ty}) scale(${view.scale})`;
 
   return (
@@ -1038,6 +1049,11 @@ export function FoodWebGraph({
         onPointerLeave={onPointerUp}
       >
         <defs>
+          {renderedNodes.some((node) => node.photo) ? (
+            <clipPath id={PHOTO_CLIP_ID}>
+              <circle r={PHOTO_R} />
+            </clipPath>
+          ) : null}
           {INTERACTION_TYPES.map((type) => (
             <marker
               key={type}
@@ -1231,6 +1247,9 @@ export function FoodWebGraph({
                 y={pos.y}
                 circleClass={`pedago-foodweb-graph__node${isEnv ? ' pedago-foodweb-graph__node--env' : ''}${node.outOfScope ? ' pedago-foodweb-graph__node--outside' : ''}${highlighted || focused ? ' highlight' : ''}${dim ? ' dim' : ''}`}
                 emoji={node.emoji || '🌱'}
+                photo={node.photo}
+                photoCredit={creditDuNoeud(node)}
+                dim={dim}
                 showLabel={showLabel}
                 labelClass={`pedago-foodweb-graph__label${dim ? ' dim' : ''}`}
                 labelText={truncateNodeLabel(node.name)}
@@ -1307,6 +1326,17 @@ export function FoodWebGraph({
         compact={legendCompact}
         typeLabel={typeLabel === interactionTypeLabel ? null : typeLabel}
       />
+
+      {creditsPhotos.length > 0 ? (
+        <details className="pedago-foodweb-graph__help" data-testid="foodweb-credits">
+          <summary>Crédits des photos</summary>
+          <ul className="pedago-foodweb-graph__hint section-sub">
+            {creditsPhotos.map((credit) => (
+              <li key={credit}>{credit}</li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
 
       <details className="pedago-foodweb-graph__help">
         <summary>Aide : lire et manipuler le graphe</summary>

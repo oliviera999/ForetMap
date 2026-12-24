@@ -9,6 +9,30 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Modifié — G&L : le réseau trophique se lit
+
+- Chaque espèce montre sa photo en pastille ronde (la copie gardée sur le site), sinon l'**emoji de son groupe**
+  (`src/shared/glGroupeEmoji.js`) au lieu d'une même pousse verte pour toutes. Les exports PNG et SVG aussi, avec le crédit
+  et la licence de chaque photo ; à l'écran, ils sont sous le graphe. Le réseau
+  de ForêtMap ne change pas.
+- Une espèce du groupe « Champignons » n'a plus le rôle de producteur : le champignon des **mycorhizes** reçoit ses
+  sucres de la plante, il est consommateur. Les lichens restent producteurs.
+- Un animal dont la nourriture n'est pas dessinée n'est plus rangé sous « **Producteurs** » (daphnie, bison, marmotte…),
+  dans G&L comme dans ForêtMap : il part du niveau des consommateurs, et ses prédateurs montent d'un cran.
+- G&L : lombric, termite, crabe violoniste et larve de lucane sont « **détritivores** », à côté des décomposeurs.
+- Migration `423` : les liens des mycorhizes dessinés deux fois ne le sont plus.
+- Le champ « Rechercher une espèce » a le style des autres champs (il était gris sur gris).
+- Export PNG et SVG du réseau (G&L et ForêtMap) : des disques noirs couvraient les flèches, ils ont disparu.
+
+### Corrigé — G&L : les photos des espèces s'affichent
+
+- Chaque photo d'espèce peut avoir une **copie sur le site** (`gl_species.photo_locale`, migration `422`), servie d'abord ;
+  la source, le crédit et la licence restent affichés. La copie se fait à la main : `scripts/gl-rapatrier-photos.js`, à
+  blanc par défaut, `--apply` pour écrire (voir `docs/EXPLOITATION.md`). Si la photo d'une fiche change, l'ancienne copie
+  n'est plus servie.
+- Relais d'images (`/api/media/remote`) : au-delà de quatre téléchargements, une demande attend son tour (15 s au plus) au
+  lieu d'échouer ; le code de la source va au journal ; `FORETMAP_MEDIA_CONTACT` donne à Wikimedia l'adresse qu'il exige.
+
 ### Modifié — G&L : le compte d'un élève
 
 - **« Mon sac » fermé**, pendant le tour : d'abord le rôle du jour avec son geste (« Aujourd'hui, tu es Secrétaire : tu lis

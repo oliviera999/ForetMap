@@ -27,6 +27,31 @@ describe('GLSpeciesCatalog', () => {
     expect(screen.queryByText(/Aucun biome du catalogue/i)).not.toBeInTheDocument();
   });
 
+  test('vignettes : la copie locale d’abord, la source sinon', async () => {
+    const espece = (n, extra) => ({
+      species_code: `SP000${n}`,
+      type: 'faune',
+      groupe: 'Mammifères',
+      nom_commun: `Animal ${n}`,
+      ...extra,
+    });
+    vi.mocked(apiGL).mockResolvedValue({
+      biome: { slug: 'sahara', nom: 'Désert' },
+      items: [
+        espece(1, {
+          photo_url: 'https://example.com/a.jpg',
+          photo_locale: '/uploads/gl_species/SP0001.webp?s=abc',
+        }),
+        espece(2, { photo_url: 'https://example.com/b.jpg', photo_locale: null }),
+      ],
+    });
+    const { container } = render(<GLSpeciesCatalog biomes={[{ slug: 'sahara', nom: 'Désert' }]} />);
+    await screen.findByText('Animal 1');
+    const sources = [...container.querySelectorAll('img')].map((i) => i.getAttribute('src'));
+    expect(sources[0]).toBe('/uploads/gl_species/SP0001.webp?s=abc');
+    expect(decodeURIComponent(sources[1])).toContain('https://example.com/b.jpg');
+  });
+
   test('DEC-118 : les animaux puis les plantes, en tuiles compactes, sans nom latin', async () => {
     vi.mocked(apiGL).mockResolvedValue({
       biome: { slug: 'sahara', nom: 'Désert chaud (Sahara)' },

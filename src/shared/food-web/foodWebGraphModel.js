@@ -166,6 +166,11 @@ export function elsewhereText(elsewhere) {
   return `vit ailleurs : ${elsewhere.map((m) => m.label || m.id).join(', ')}`;
 }
 
+/** « Merle noir : auteur · licence » pour un nœud à photo créditée, sinon une chaîne vide. */
+export function creditDuNoeud(node) {
+  return node.photo && node.photoCredit ? `${node.name} : ${node.photoCredit}` : '';
+}
+
 /**
  * Construit le modèle de graphe orienté écologiquement.
  * Chaque arête expose `tailId`/`headId` (sens d'affichage de la flèche).
@@ -174,11 +179,14 @@ export function elsewhereText(elsewhere) {
  * décomposition vers la litière…) sont rattachées à un nœud « environnement »
  * explicite — sans lui, la flèche pointait vers un point vide de la scène.
  *
+ * Une ligne peut porter la photo d'une extrémité (`from_photo` / `to_photo`, G&L) : le nœud reçoit
+ * alors `photo`, et `photoCredit` (`from_photo_credit`). Sans elle (ForetMap), ces clés sont absentes.
+ *
  * Un nœud hors périmètre (`outOfScope`) porte `elsewhere` (cartes où il vit, ou `null`).
  */
 export function buildGraphModel(items) {
   const nodeMap = new Map();
-  const ensure = (id, name, emoji, role, inScope, elsewhere) => {
+  const ensure = (id, name, emoji, role, inScope, elsewhere, photo, photoCredit) => {
     if (id == null) return;
     const key = Number(id);
     // `inScope === false` : espèce hors de la zone/carte filtrée, gardée pour ne
@@ -193,6 +201,7 @@ export function buildGraphModel(items) {
         role: role || null,
         outOfScope,
         elsewhere: outOfScope ? elsewhere : null,
+        ...(photo ? { photo, photoCredit: photoCredit || '' } : {}),
       });
       return;
     }
@@ -216,6 +225,8 @@ export function buildGraphModel(items) {
       row.from_role,
       readInScope(row.from_in_scope),
       readElsewhere(row.from_elsewhere),
+      row.from_photo,
+      row.from_photo_credit,
     );
     ensure(
       row.to_id,
@@ -224,6 +235,8 @@ export function buildGraphModel(items) {
       row.to_role,
       readInScope(row.to_in_scope),
       readElsewhere(row.to_elsewhere),
+      row.to_photo,
+      row.to_photo_credit,
     );
     const oriented = orientInteraction(row.from_id, row.to_id, row.interaction_type);
     const tailId = oriented.tailId == null ? ENV_NODE_ID : oriented.tailId;
@@ -557,7 +570,7 @@ export const DETRITIVORE_LEVEL = 2;
  * Position trophique de chaque espèce, **calculée depuis le graphe affiché**.
  *
  *   niveau(espèce) = 1 + moyenne(niveau de ses proies)
- *   niveau(producteur ou espèce sans proie) = 1
+ *   niveau(producteur, ou ressource mangée sans rôle connu) = 1
  *
  * C'est la position trophique fractionnaire de Levine, « Several measures of
  * trophic structure applicable to complex food webs », J. Theor. Biol. 83(2),
@@ -575,6 +588,10 @@ export const DETRITIVORE_LEVEL = 2;
  *   affichée : la matière morte qu'il mange vaut 1 par convention, et elle manque
  *   souvent au réseau montré (isolement, niveau Collège…). Ses proies affichées
  *   affinent ensuite la valeur comme pour tout consommateur ;
+ * - un **consommateur** mangé sans nourriture affichée part lui aussi du niveau 2 :
+ *   il ne fabrique pas sa matière, sa proie ou sa plante manque seulement au
+ *   réseau montré. Il valait 1, et l'écran rangeait la daphnie ou le bison sous
+ *   « Producteurs » ;
  * - une espèce **sans aucune relation trophique** n'a pas de niveau (« non
  *   déterminé ») plutôt qu'un niveau 1 par défaut ;
  * - la valeur est **fractionnaire** : un omnivore vaut 2,5 et le dit, au lieu
@@ -621,9 +638,10 @@ export function computeTrophicLevels(nodes, edges) {
       continue;
     }
     if (!myPreys || myPreys.length === 0) {
-      // Ressource de base du réseau montré (litière, compost, détritus…) : elle
-      // est mangée sans manger. Sans lien du tout : non déterminé.
-      if (eaten.has(node.id)) levels.set(node.id, 1);
+      // Mangée sans manger : une ressource sans rôle (litière, compost, détritus…)
+      // est la base du réseau montré ; un consommateur est au moins au niveau 2.
+      // Sans lien du tout : non déterminé.
+      if (eaten.has(node.id)) levels.set(node.id, role === 'consommateur' ? 2 : 1);
       continue;
     }
     levels.set(node.id, 2);

@@ -156,8 +156,15 @@ l'ordre alphabétique, sans classement. Les réseaux se modifient dans les catal
 
 ### À la maison : fiches, biomes, journal
 
-- **Les fiches d'espèces et les mots du glossaire** (« La nature ») : l'élève les lit et touche « J'ai lu ». Une fiche étudiée
-  en entier donne la page suivante d'une petite série, « l'oiseau de Sélène », dans la limite de la semaine ; un mot n'en
+- **Le réseau trophique** (« La nature », « Les espèces ») : qui est mangé par qui, et qui vit avec qui, dans un biome.
+  Une espèce y porte sa photo si le site en garde une copie, sinon l'emoji de son groupe (🐦 un oiseau, 🍄 un champignon
+  ou un lichen). Un champignon n'a jamais le rôle de producteur : celui des mycorhizes reçoit ses sucres de la plante. Un
+  lichen garde ce rôle : il abrite une algue qui fabrique sa matière avec la lumière. Les mangeurs de
+  matière morte (lombric, termite, larve de lucane) sont montrés comme « détritivores », à côté des décomposeurs ; la
+  Trame, elle, les range avec les décomposeurs. Un animal dont la nourriture n'est pas dessinée est rangé avec les
+  consommateurs primaires : le graphe ne sait pas ce qu'il mange.
+- **Les fiches d'espèces et les mots du glossaire** (« La nature ») : l'élève les lit et touche « J'ai lu ». La photo d'une fiche est une copie
+  gardée sur le site, avec son auteur et sa licence. Une fiche étudiée en entier donne la page suivante d'une petite série, « l'oiseau de Sélène », dans la limite de la semaine ; un mot n'en
   donne pas. Étudier entièrement la fiche d'une espèce liée à une page qui dort donne une **piste** : la page se révèle à la classe (une
   piste par élève et par semaine, toutes sources). Une fiche dit combien de membres de la caravane y sont déjà passés —
   jamais un prénom ni un score, rien à zéro, rien en projection. Il en va de même d'une page.

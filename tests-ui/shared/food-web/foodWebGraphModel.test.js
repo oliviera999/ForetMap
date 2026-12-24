@@ -518,6 +518,24 @@ describe('niveaux trophiques calculés', () => {
     expect(computeTrophicLevels(web.nodes, web.edges).size).toBe(0);
   });
 
+  test('un consommateur mangé dont la nourriture n’est pas affichée n’est pas un producteur', () => {
+    const web = buildGraphModel([
+      {
+        id: 1,
+        interaction_type: 'predation',
+        from_id: 1,
+        from_name: 'Libellule',
+        from_role: 'consommateur',
+        to_id: 2,
+        to_name: 'Daphnie',
+        to_role: 'consommateur',
+      },
+    ]);
+    const levels = computeTrophicLevels(web.nodes, web.edges);
+    expect(levels.get(2)).toBe(2);
+    expect(levels.get(1)).toBe(3);
+  });
+
   test('un cycle ne fait pas diverger le calcul', () => {
     const web = buildGraphModel([
       {

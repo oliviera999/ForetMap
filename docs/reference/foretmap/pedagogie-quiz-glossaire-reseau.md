@@ -505,6 +505,9 @@ d'observation** pour l'écriture naturaliste libre.
   - les **décomposeurs ne sont pas un étage de plus** : ils occupent une voie à part, sur le
     côté, avec les espèces dont le niveau n'est pas déterminable (aucune relation « mange »
     enregistrée). C'est un point scientifique, pas un détail d'affichage.
+  - un **animal mangé dont la nourriture n'est pas affichée** compte lui aussi au **niveau 2** : il ne fabrique pas sa
+    matière, il n'est donc jamais rangé avec les producteurs. Le graphe ne sait pas ce qu'il mange : un prédateur dans ce
+    cas est placé un peu trop bas, jusqu'à ce qu'un lien vers sa proie soit ajouté ;
   - les **détritivores** (vers de terre, cloportes, collemboles…) mangent de la matière
     morte, comme un herbivore mange une plante : ils comptent au **niveau 2**, même quand
     leur nourriture n'est pas affichée. Un oiseau qui mange des vers de terre apparaît donc
